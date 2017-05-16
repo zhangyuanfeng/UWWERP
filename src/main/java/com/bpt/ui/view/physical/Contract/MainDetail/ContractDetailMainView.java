@@ -110,7 +110,7 @@ import com.vaadin.ui.VerticalLayout;
 
 @SuppressWarnings("serial")
 @Component
-@UIScope
+// @UIScope
 public class ContractDetailMainView extends CustomComponent {
 
 	private VerticalLayout mainInfoLayout;
@@ -346,7 +346,7 @@ public class ContractDetailMainView extends CustomComponent {
 		table.setColumnHeader("fileName", StringConstants.FILE_NAME);
 		table.setColumnHeader("attachmentType", StringConstants.Attachment_Type);
 		table.setColumnHeader("upLoadUser", StringConstants.UpLoad_User);
-		table.setColumnHeader("uploadTime", StringConstants.File_Upload_Time);		
+		table.setColumnHeader("uploadTime", StringConstants.File_Upload_Time);
 		table.setColumnHeader("action", StringConstants.ACTION);
 		// 附件类型
 		table.addGeneratedColumn("attachmentType", new ColumnGenerator() {
@@ -362,14 +362,15 @@ public class ContractDetailMainView extends CustomComponent {
 				typeBox.setItemCaptionPropertyId("name");
 				// 如果数据库该附件类型已存入，则取出
 				typeBox.setValue(contractEventFile.getAttachmentType());
-				//附件类型为contract draft 的不允许修改，防止操作员直接将draft改为sign(合同由comfirm转为sign时,必须有sign类型附件)
-				if(contractEventFile.getAttachmentType()!=null){
-                      if(contractEventFile.getAttachmentType().getId()==ItemConstants.ITWM_ATTACHMENT_Contract_Draft){
-                	     typeBox.setEnabled(false);
-                         }else{
-                	    typeBox.setEnabled(true);
-                    }
-				}					
+				// 附件类型为contract draft
+				// 的不允许修改，防止操作员直接将draft改为sign(合同由comfirm转为sign时,必须有sign类型附件)
+				if (contractEventFile.getAttachmentType() != null) {
+					if (contractEventFile.getAttachmentType().getId() == ItemConstants.ITWM_ATTACHMENT_Contract_Draft) {
+						typeBox.setEnabled(false);
+					} else {
+						typeBox.setEnabled(true);
+					}
+				}
 				// ComboBox的值改变时间
 				typeBox.addValueChangeListener(e -> {
 					contractEventFile.setAttachmentType((Item) typeBox.getValue());
@@ -505,16 +506,16 @@ public class ContractDetailMainView extends CustomComponent {
 		// operation.addComponent(Edit);
 		// operation.setComponentAlignment(Edit, Alignment.MIDDLE_LEFT);
 		mainInfoPanel.addHeaderComponents(amend);
-		
+
 		amendCancel = new Button(StringConstants.Amend_Cancel);
 		amendCancel.addStyleName("erp-btn erp-primary");
-		mainInfoPanel.addHeaderComponents(amendCancel);			
-				
-		//Amend合同提交审批
+		mainInfoPanel.addHeaderComponents(amendCancel);
+
+		// Amend合同提交审批
 		amendPost = new Button("Amend Post");
 		amendPost.addStyleName("erp-btn erp-primary");
 		mainInfoPanel.addHeaderComponents(amendPost);
-		
+
 		// 提交主信息
 		ConSubmit = new Button(StringConstants.SUBMIT_CONTRACT);
 		ConSubmit.addStyleName("erp-btn erp-primary");
@@ -553,26 +554,26 @@ public class ContractDetailMainView extends CustomComponent {
 			contractService.save(contract);
 			buildEditMainInfo();
 		});
-		
-		amendCancel.addClickListener(e->{
+
+		amendCancel.addClickListener(e -> {
 			ContactAmendCancelMessagBox();
 		});
-		
-		//amendPost操作处理 启动审批流程
-		
-		amendPost.addClickListener(e->{
+
+		// amendPost操作处理 启动审批流程
+
+		amendPost.addClickListener(e -> {
 
 			if (contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractAmend) {
 				ProcessDefinition processDefintition = repositoryService.createProcessDefinitionQuery()
 						.processDefinitionKey("ContractAmend").latestVersion().singleResult();
-	
+
 				Map<String, String> variables = new HashMap<String, String>();
 				variables.put("costCenter", contract.getCostCenter().getCostCenterCode());
 				variables.put("eventType", "Contract");
 				variables.put("eventAction", "Submit");
 				variables.put("eventUser", getCurrentUser().getUserid());
 				variables.put("eventId", new Integer(contract.getId()).toString());
-	
+
 				formService.submitStartFormData(processDefintition.getId(), variables);
 			}
 
@@ -587,59 +588,55 @@ public class ContractDetailMainView extends CustomComponent {
 					taskService.complete(task.getId());
 				}
 			}
-			
+
 			UI.getCurrent().getNavigator().navigateTo(ContractView.CONTRACT_VIEW);
-			ContractView view =(ContractView)UI.getCurrent().getNavigator().getCurrentView();
+			ContractView view = (ContractView) UI.getCurrent().getNavigator().getCurrentView();
 			ContractStatus cs = new ContractStatus();
 			cs.setStatusName("Contract Amend Posted");
 			view.updateData(cs);
 		});
-		
+
 		StatusSigned.addClickListener(e -> {
-			//判断是否有上传sign状态下的合同文件
-			int count=0;
-			for(ContractEventFile contractEventFile:contractEventFileList){
-				if(contractEventFile.getAttachmentType()!=null && contractEventFile.getAttachmentType().getId() == ItemConstants.ITWM_ATTACHMENT_Signed_Contract){
-					count=count+1;
+			// 判断是否有上传sign状态下的合同文件
+			int count = 0;
+			for (ContractEventFile contractEventFile : contractEventFileList) {
+				if (contractEventFile.getAttachmentType() != null && contractEventFile.getAttachmentType()
+						.getId() == ItemConstants.ITWM_ATTACHMENT_Signed_Contract) {
+					count = count + 1;
 				}
 			}
-			if(count < 1){
+			if (count < 1) {
 				NotificationUtil.error("Upload attachments must have a Signed Contract type.");
 				return;
 			}
-			
-/*			// 最近上传附件时间
-			Date lastDate = contractEventFileService.findLastUploadTimeByContract(contract);
 
-			if (lastDate != null) {
-				if (lastDate.compareTo(contract.getUpdateTime()) < 0) {
-					System.out.println("File Date" + lastDate);
-					System.out.println("Contract Date" + contract.getUpdateTime());
-					NotificationUtil.error("Please upload a new file.");
-					return;
-				} else {
-					ContractStatus status = contractStatusService
-							.findById(ItemConstants.CONTRACT_STATUS_ContractSigned);
-					contract.setStatusId(status);
-					contractService.save(contract);
-
-					UI.getCurrent().getNavigator().navigateTo(ContractView.CONTRACT_VIEW);
-					ContractView view = (ContractView) UI.getCurrent().getNavigator().getCurrentView();
-					view.updateData(status);
-				}
-			} else {
-				NotificationUtil.error("Please upload the file.");
-				return;
-			}                      */
-			ContractStatus status = contractStatusService
-					.findById(ItemConstants.CONTRACT_STATUS_ContractSigned);
+			/*
+			 * // 最近上传附件时间 Date lastDate =
+			 * contractEventFileService.findLastUploadTimeByContract(contract);
+			 * 
+			 * if (lastDate != null) { if
+			 * (lastDate.compareTo(contract.getUpdateTime()) < 0) {
+			 * System.out.println("File Date" + lastDate);
+			 * System.out.println("Contract Date" + contract.getUpdateTime());
+			 * NotificationUtil.error("Please upload a new file."); return; }
+			 * else { ContractStatus status = contractStatusService
+			 * .findById(ItemConstants.CONTRACT_STATUS_ContractSigned);
+			 * contract.setStatusId(status); contractService.save(contract);
+			 * 
+			 * UI.getCurrent().getNavigator().navigateTo(ContractView.
+			 * CONTRACT_VIEW); ContractView view = (ContractView)
+			 * UI.getCurrent().getNavigator().getCurrentView();
+			 * view.updateData(status); } } else {
+			 * NotificationUtil.error("Please upload the file."); return; }
+			 */
+			ContractStatus status = contractStatusService.findById(ItemConstants.CONTRACT_STATUS_ContractSigned);
 			contract.setStatusId(status);
 			contractService.save(contract);
 
 			UI.getCurrent().getNavigator().navigateTo(ContractView.CONTRACT_VIEW);
 			ContractView view = (ContractView) UI.getCurrent().getNavigator().getCurrentView();
 			view.updateData(status);
-			
+
 		});
 
 		StatusFulfilled.addClickListener(e -> {
@@ -1031,7 +1028,7 @@ public class ContractDetailMainView extends CustomComponent {
 		});
 		UI.getCurrent().addWindow(box);
 	}
-	
+
 	// 编辑合同主信息
 	private void buildEditMainInfo() {
 
@@ -1040,8 +1037,8 @@ public class ContractDetailMainView extends CustomComponent {
 		Contract tmpContract = new Contract();
 		BeanUtils.copyProperties(this.contract, tmpContract);
 
-		if (this.contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractAmend ||
-				this.contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractAmendReject ) {
+		if (this.contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractAmend
+				|| this.contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractAmendReject) {
 			amendContract = contractAmendService.findOne(this.contract.getId());
 			if (amendContract != null) {
 				BeanUtils.copyProperties(amendContract, contract);
@@ -1066,13 +1063,13 @@ public class ContractDetailMainView extends CustomComponent {
 
 		// ****************************** Line 1 *****************************
 		// Contract Reference
-		Label ContractReference = new Label(StringConstants.CONTRACT_REFERENCEE+":");
+		Label ContractReference = new Label(StringConstants.CONTRACT_REFERENCEE + ":");
 		ContractReference.addStyleName("erp-form-label");
 		refName = new Label(contract.getContractId());
 		refName.addStyleName("erp-form-label");
 
 		// Role
-		Label Role = new Label(StringConstants.CONTRACT_BUY_SELL+":");
+		Label Role = new Label(StringConstants.CONTRACT_BUY_SELL + ":");
 		Role.addStyleName("erp-form-label");
 
 		roleValue = new OptionGroup();
@@ -1092,7 +1089,7 @@ public class ContractDetailMainView extends CustomComponent {
 		roleValue.addStyleName("horizontal");
 
 		// Status
-		Label statusLabel = new Label(StringConstants.CONTRACT_STATUS+":");
+		Label statusLabel = new Label(StringConstants.CONTRACT_STATUS + ":");
 		statusLabel.addStyleName("erp-form-label");
 
 		statusValue = new Label();
@@ -1101,7 +1098,7 @@ public class ContractDetailMainView extends CustomComponent {
 
 		// ****************************** Line 2 *****************************
 		// Offer Counterparty
-		Label offerCounterparty = new Label(StringConstants.CONTRACT_OFFER_COUNTERPARTY+":");
+		Label offerCounterparty = new Label(StringConstants.CONTRACT_OFFER_COUNTERPARTY + ":");
 		offerCounterparty.addStyleName("erp-form-label");
 
 		offerCounterpartyValue = new ComboBox();
@@ -1115,7 +1112,7 @@ public class ContractDetailMainView extends CustomComponent {
 		offerCounterpartyValue.setValue(contract.getOfferCounterparty());
 
 		// Contract Counterparty:
-		Label Counterparty = new Label(StringConstants.CONTRACT_COUNTERPARTY+":");
+		Label Counterparty = new Label(StringConstants.CONTRACT_COUNTERPARTY + ":");
 		Counterparty.addStyleName("erp-form-label");
 		CounterpartyValue = new ComboBox();
 		CounterpartyValue.addStyleName("erp-form-control");
@@ -1133,7 +1130,7 @@ public class ContractDetailMainView extends CustomComponent {
 			CounterpartyValue.setValue(contract.getOfferCounterparty());
 
 		// LC issuer
-		Label Scounterparty = new Label(StringConstants.LC_BENEFICIARY+":");
+		Label Scounterparty = new Label(StringConstants.LC_BENEFICIARY + ":");
 		Scounterparty.addStyleName("erp-form-label");
 		SCounterpartyValue = new ComboBox();
 		SCounterpartyValue.addStyleName("erp-form-control");
@@ -1147,7 +1144,7 @@ public class ContractDetailMainView extends CustomComponent {
 
 		// ****************************** Line 3 *****************************
 		// Settlement Counterparty
-		Label Icounterparty = new Label(StringConstants.SETTLEMENT_COUNTERPARTY+":");
+		Label Icounterparty = new Label(StringConstants.SETTLEMENT_COUNTERPARTY + ":");
 		Icounterparty.addStyleName("erp-form-label");
 		ICounterpartyValue = new ComboBox();
 		ICounterpartyValue.addStyleName("erp-form-control");
@@ -1160,7 +1157,7 @@ public class ContractDetailMainView extends CustomComponent {
 		ICounterpartyValue.setValue(contract.getInvoiceCounterpartyId());
 
 		// Regard as Counterparty
-		Label regardCounterparty = new Label(StringConstants.REGARD_AS_COUNTERPARY+":");
+		Label regardCounterparty = new Label(StringConstants.REGARD_AS_COUNTERPARY + ":");
 		Counterparty.addStyleName("erp-form-label");
 		regardCounterpartyValue = new ComboBox();
 		regardCounterpartyValue.addStyleName("erp-form-control");
@@ -1181,7 +1178,7 @@ public class ContractDetailMainView extends CustomComponent {
 		regardCounterpartyValue.select(contract.getRegardCounterpartyId());
 
 		// Broker
-		Label Broker = new Label(StringConstants.BROKER+":");
+		Label Broker = new Label(StringConstants.BROKER + ":");
 		Broker.addStyleName("erp-form-label");
 		BrokerValue = new ComboBox();
 		BrokerValue.addStyleName("erp-form-control");
@@ -1195,7 +1192,7 @@ public class ContractDetailMainView extends CustomComponent {
 
 		// ****************************** Line 4 *****************************
 		// Contract Date
-		Label ContractDate = new Label(StringConstants.CONTRACT_DATE+":");
+		Label ContractDate = new Label(StringConstants.CONTRACT_DATE + ":");
 		ContractDate.addStyleName("erp-form-label");
 		contractDateValue = new DateField();
 		contractDateValue.addStyleName("erp-form-control");
@@ -1206,7 +1203,7 @@ public class ContractDetailMainView extends CustomComponent {
 			contractDateValue.setValue(contract.getContractDate());
 		}
 
-		Label offerConfirmationDate = new Label(StringConstants.OFFER_CONFIRMATION_DATE+":");
+		Label offerConfirmationDate = new Label(StringConstants.OFFER_CONFIRMATION_DATE + ":");
 		offerConfirmationDate.addStyleName("erp-form-label");
 		offerConfirmationDateValue = new DateField();
 		offerConfirmationDateValue.addStyleName("erp-form-control");
@@ -1214,7 +1211,7 @@ public class ContractDetailMainView extends CustomComponent {
 		offerConfirmationDateValue.setValue(contract.getOfferConfirmationDate());
 
 		// 录入日期，BE-482
-		Label createDateLabel = new Label(StringConstants.CREATE_DATE+":");
+		Label createDateLabel = new Label(StringConstants.CREATE_DATE + ":");
 		createDateLabel.addStyleName("erp-form-label");
 		createDateValue = new DateField();
 		createDateValue.addStyleName("erp-form-control");
@@ -1238,24 +1235,24 @@ public class ContractDetailMainView extends CustomComponent {
 		contractTypeValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
 		contractTypeValue.setItemCaptionPropertyId("name");
 		contractTypeValue.setValue(contract.getContractTypeId());
-		
+
 		contractTypeValue.addValueChangeListener(e -> {
 			boolean visible = false;
 			if (contractTypeValue.getValue() != null) {
 				Item type = (Item) contractTypeValue.getValue();
-				
+
 				if (type.getName().startsWith("LTC")) {
 					visible = true;
 				}
 			}
-			
+
 			LongTermAmount.setVisible(visible);
 			longTermAmountTxt.setVisible(visible);
 			longTermAmountTxt.setRequired(visible);
 		});
-		
+
 		String typeValue = contract.getContractTypeId() == null ? "" : contract.getContractTypeId().getName();
-		
+
 		// Contract Type
 		LongTermAmount = new Label("Long Term Amount:");
 		LongTermAmount.addStyleName("erp-form-label");
@@ -1265,9 +1262,10 @@ public class ContractDetailMainView extends CustomComponent {
 		longTermAmountTxt.setVisible(typeValue.startsWith("LTC"));
 		longTermAmountTxt.setRequired(typeValue.startsWith("LTC"));
 		longTermAmountTxt.setRequiredError("Long Term Amount can not be null.");
-		longTermAmountTxt.addValidator(new RegexpValidator("^\\d{1,10}(.\\d{0,3})?$", "The Long Term Amount is a Double and has 1-3 decimal places."));
+		longTermAmountTxt.addValidator(new RegexpValidator("^\\d{1,10}(.\\d{0,3})?$",
+				"The Long Term Amount is a Double and has 1-3 decimal places."));
 		longTermAmountTxt.setValue(NumberUtils.doubleToString(contract.getLongTermAmount()));
-		
+
 		longTermAmountTxt.addValueChangeListener(e -> {
 			try {
 				longTermAmountTxt.validate();
@@ -1276,9 +1274,9 @@ public class ContractDetailMainView extends CustomComponent {
 				longTermAmountTxt.setValidationVisible(true);
 			}
 		});
-		
+
 		// Counterparty Ref
-		Label CounterpartyRef = new Label(StringConstants.COUNTERPARY_REF+":");
+		Label CounterpartyRef = new Label(StringConstants.COUNTERPARY_REF + ":");
 		CounterpartyRef.addStyleName("erp-form-label");
 		CounterpartyRefValue = new TextField();
 		CounterpartyRefValue.addStyleName("erp-form-control");
@@ -1288,7 +1286,7 @@ public class ContractDetailMainView extends CustomComponent {
 				.addValidator(new StringLengthValidator("The Counterparty Ref must be 0-50 characters.", 0, 50, true));
 
 		// CIQ Due Date
-		Label ciqDueDateLabel = new Label(StringConstants.CIQ_DUE_DATE_AFTER_NOR+":");
+		Label ciqDueDateLabel = new Label(StringConstants.CIQ_DUE_DATE_AFTER_NOR + ":");
 		ciqDueDateLabel.addStyleName("erp-form-label");
 
 		HorizontalLayout ciqLayout = new HorizontalLayout();
@@ -1302,7 +1300,7 @@ public class ContractDetailMainView extends CustomComponent {
 
 		// ****************************** Line 6 *****************************
 		// Trader
-		Label Trader = new Label(StringConstants.TRADER+":");
+		Label Trader = new Label(StringConstants.TRADER + ":");
 		Trader.addStyleName("erp-form-label");
 		TraderValue = new ComboBox();
 		TraderValue.addStyleName("erp-form-control");
@@ -1317,7 +1315,7 @@ public class ContractDetailMainView extends CustomComponent {
 		TraderValue.setValue(contract.getTraderId());
 
 		// Cost Center
-		Label CostCenter = new Label(StringConstants.INT_BU+":");
+		Label CostCenter = new Label(StringConstants.INT_BU + ":");
 		CostCenter.addStyleName("erp-form-label");
 		TeamValue = new ComboBox();
 		TeamValue.addStyleName("erp-form-control");
@@ -1401,7 +1399,7 @@ public class ContractDetailMainView extends CustomComponent {
 		});
 
 		// Operation User
-		Label OperationUser = new Label(StringConstants.OPERATION_USERR+":");
+		Label OperationUser = new Label(StringConstants.OPERATION_USERR + ":");
 		OperationUser.addStyleName("erp-form-label");
 		OperationUserValue = new ComboBox();
 		OperationUserValue.setEnabled(false);
@@ -1418,7 +1416,7 @@ public class ContractDetailMainView extends CustomComponent {
 
 		// ****************************** Line 7 *****************************
 		// Payment Terms
-		Label PaymentTerms = new Label(StringConstants.PAYMENT_TERMS+":");
+		Label PaymentTerms = new Label(StringConstants.PAYMENT_TERMS + ":");
 		PaymentTerms.addStyleName("erp-form-label");
 		PaymentTermsValue = new ComboBox();
 		PaymentTermsValue.setRequired(true);
@@ -1439,24 +1437,24 @@ public class ContractDetailMainView extends CustomComponent {
 		Item its = (Item) PaymentTermsValue.getValue();
 		if (its != null) {
 			if (its.getName().equals("L/C")) {
-				paymentDueDate.setValue(StringConstants.LATEST_LC_ISSUE_DATE+":");
+				paymentDueDate.setValue(StringConstants.LATEST_LC_ISSUE_DATE + ":");
 			} else {
-				paymentDueDate.setValue(StringConstants.LATEST_PAYMENT_DUE_DATE+":");
+				paymentDueDate.setValue(StringConstants.LATEST_PAYMENT_DUE_DATE + ":");
 			}
 		} else {
-			paymentDueDate.setValue(StringConstants.LATEST_LC_ISSUE_DATE+":");
+			paymentDueDate.setValue(StringConstants.LATEST_LC_ISSUE_DATE + ":");
 		}
 
 		PaymentTermsValue.addValueChangeListener(e -> {
 			Item it = (Item) PaymentTermsValue.getValue();
 			if (it != null) {
 				if (it.getName().equals("L/C")) {
-					paymentDueDate.setValue(StringConstants.LATEST_LC_ISSUE_DATE+":");
+					paymentDueDate.setValue(StringConstants.LATEST_LC_ISSUE_DATE + ":");
 				} else {
-					paymentDueDate.setValue(StringConstants.LATEST_PAYMENT_DUE_DATE+":");
+					paymentDueDate.setValue(StringConstants.LATEST_PAYMENT_DUE_DATE + ":");
 				}
 			} else {
-				paymentDueDate.setValue(StringConstants.LATEST_LC_ISSUE_DATE+":");
+				paymentDueDate.setValue(StringConstants.LATEST_LC_ISSUE_DATE + ":");
 			}
 
 		});
@@ -1497,7 +1495,7 @@ public class ContractDetailMainView extends CustomComponent {
 		}
 		VerticalLayout varyLayout = new VerticalLayout();
 		Label dayLabel = new Label("days");
-		if(paymentDueDatePre.getValue().equals("DD")){
+		if (paymentDueDatePre.getValue().equals("DD")) {
 			dayLabel.setVisible(false);
 		}
 		paymentDueDateLayout.addComponents(paymentDueDatePre, varyLayout, dayLabel);
@@ -1512,12 +1510,11 @@ public class ContractDetailMainView extends CustomComponent {
 		varyLayout.addComponent(paymentDueDateTxt);
 		varyLayout.setComponentAlignment(paymentDueDateTxt, Alignment.MIDDLE_LEFT);
 
-		
-		//mainInfo.addComponent(dayLabel, 2 , 6);
-		
+		// mainInfo.addComponent(dayLabel, 2 , 6);
+
 		varyLayout.addComponent(paymentDueDateTxt);
 		varyLayout.setComponentAlignment(paymentDueDateTxt, Alignment.MIDDLE_LEFT);
-		
+
 		paymentDueDateDte = new DateField();
 		varyLayout.addComponent(paymentDueDateDte);
 		varyLayout.setComponentAlignment(paymentDueDateDte, Alignment.MIDDLE_LEFT);
@@ -1591,7 +1588,7 @@ public class ContractDetailMainView extends CustomComponent {
 			}
 
 		});
-		
+
 		mainInfo.addComponent(ContractReference, 0, 0);
 		mainInfo.addComponent(refName, 1, 0);
 		mainInfo.addComponent(Role, 2, 0);
@@ -1637,7 +1634,7 @@ public class ContractDetailMainView extends CustomComponent {
 
 		// ****************************** Line 8 *****************************
 		// Payment Terms Remarks
-		Label paymentTermsRemarksLabel = new Label(StringConstants.PAYMENT_TERMS_REMARKS+":");
+		Label paymentTermsRemarksLabel = new Label(StringConstants.PAYMENT_TERMS_REMARKS + ":");
 		paymentTermsRemarksLabel.addStyleName("erp-form-label");
 		mainInfo.addComponent(paymentTermsRemarksLabel, 0, 7);
 
@@ -1651,7 +1648,7 @@ public class ContractDetailMainView extends CustomComponent {
 
 		// ****************************** Line 9 *****************************
 		// Strategy
-		Label strategyLabel = new Label(StringConstants.STRATEGYY+":");
+		Label strategyLabel = new Label(StringConstants.STRATEGYY + ":");
 		strategyLabel.addStyleName("erp-form-label");
 		mainInfo.addComponent(strategyLabel, 0, 8);
 
@@ -1665,7 +1662,7 @@ public class ContractDetailMainView extends CustomComponent {
 
 		// ****************************** Line 10 *****************************
 		// Additional Remarks
-		Label additionalRemarksLabel = new Label(StringConstants.ADDITIONAL_REMARKS+":");
+		Label additionalRemarksLabel = new Label(StringConstants.ADDITIONAL_REMARKS + ":");
 		additionalRemarksLabel.addStyleName("erp-form-label");
 		mainInfo.addComponent(additionalRemarksLabel, 0, 9);
 
@@ -1748,8 +1745,7 @@ public class ContractDetailMainView extends CustomComponent {
 		initEvent();
 
 	}
-	
-	
+
 	private void initEvent() {
 		Submit.addClickListener(e -> {
 			if (!check())
@@ -1761,7 +1757,7 @@ public class ContractDetailMainView extends CustomComponent {
 			initDate(contract);
 			mainInfoPanel.removeAllHeaderComponents();
 			mainInfoPanel.addHeaderComponents(Edit);
-			mainInfoPanel.addHeaderComponents(amend);	
+			mainInfoPanel.addHeaderComponents(amend);
 			mainInfoPanel.addHeaderComponents(amendPost);
 			mainInfoPanel.addHeaderComponents(amendCancel);
 			mainInfoPanel.addHeaderComponents(ConSubmit);
@@ -1822,20 +1818,20 @@ public class ContractDetailMainView extends CustomComponent {
 			NotificationUtil.error("Contract Type can not be null");
 			return false;
 		}
-		
+
 		Item type = (Item) contractTypeValue.getValue();
 		if (type.getName().startsWith("LTC")) {
 			if (longTermAmountTxt.getValue() == null || longTermAmountTxt.getValue().equals("")) {
 				NotificationUtil.error("Long Term Amount can not be null");
 				return false;
 			}
-			
+
 			if (!longTermAmountTxt.getValue().matches("^\\d{1,10}(.\\d{0,3})?")) {
 				NotificationUtil.error("The Long Term Amount is a Double and has 1-3 decimal places.");
 				return false;
 			}
 		}
-		
+
 		if (TraderValue.getValue() == null || TraderValue.getValue().equals("")) {
 			NotificationUtil.error("Trader can not be null");
 			return false;
@@ -1859,7 +1855,7 @@ public class ContractDetailMainView extends CustomComponent {
 
 	// 更新主信息
 	private void UpdateMainInfo() {
-		
+
 		SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
 		contract.setRoleId((Item) roleValue.getValue());
 		contract.setContractDate(contractDateValue.getValue());
@@ -1871,9 +1867,9 @@ public class ContractDetailMainView extends CustomComponent {
 		contract.setPaymentTermId((Item) PaymentTermsValue.getValue());
 		contract.setUpdateBy(getCurrentUser());
 		contract.setUpdateTime(new Date());
-		
+
 		Item type = (Item) contractTypeValue.getValue();
-		
+
 		if (type.getName().startsWith("LTC")) {
 			contract.setLongTermAmount(NumberUtils.parseDouble(longTermAmountTxt.getValue()));
 		} else {
@@ -1901,7 +1897,7 @@ public class ContractDetailMainView extends CustomComponent {
 			contract.setCounterpartyRef(null);
 		else
 			contract.setCounterpartyRef(CounterpartyRefValue.getValue());
-		
+
 		if (paymentDueDatePre.getValue() == null && paymentDueDatePre.getValue().equals(""))
 			contract.setPaymentDueDate(null);
 		else {
@@ -1956,13 +1952,13 @@ public class ContractDetailMainView extends CustomComponent {
 		}
 
 		// 如果合同在标注状态 则合同修改时 保存到合同表的amendxml字段中
-		if (contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractAmend||
-				contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractAmendReject	) {
+		if (contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractAmend
+				|| contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractAmendReject) {
 			ContractAmend contractAmend = contractAmendService.findOne(this.contract.getId());
 			ContractStatus Amendstatus = new ContractStatus();
-			if(contractAmend != null){
+			if (contractAmend != null) {
 				Amendstatus = contractAmend.getStatusId();
-			}else{
+			} else {
 				Amendstatus.setId(ItemConstants.CONTRACT_STATUS_ContractConfirmed);
 			}
 			BeanUtils.copyProperties(contract, contractAmend);
@@ -1992,19 +1988,19 @@ public class ContractDetailMainView extends CustomComponent {
 		mainInfoPanel.addBodyContent(mainInfo);
 		// *********************** Line 1 **************************************
 		// Contract Reference
-		Label ContractReference = new Label(StringConstants.CONTRACT_REFERENCEE+":");
+		Label ContractReference = new Label(StringConstants.CONTRACT_REFERENCEE + ":");
 		ContractReference.addStyleName("erp-control-label");
 		refName = new Label();
 		refName.addStyleName("erp-form-control");
 
 		// Role
-		Label Role = new Label(StringConstants.CONTRACT_BUY_SELL+":");
+		Label Role = new Label(StringConstants.CONTRACT_BUY_SELL + ":");
 		Role.addStyleName("erp-control-label");
 		role = new Label();
 		role.addStyleName("erp-form-control");
 
 		// Status
-		Label Status = new Label(StringConstants.CONTRACT_STATUS+":");
+		Label Status = new Label(StringConstants.CONTRACT_STATUS + ":");
 		Status.addStyleName("erp-control-label");
 		status = new Label();
 		status.addStyleName("erp-form-control");
@@ -2012,83 +2008,83 @@ public class ContractDetailMainView extends CustomComponent {
 		// *********************** Line 2 **************************************
 
 		// Offer Counterparty
-		Label OfferCounterparty = new Label(StringConstants.CONTRACT_OFFER_COUNTERPARTY+":");
+		Label OfferCounterparty = new Label(StringConstants.CONTRACT_OFFER_COUNTERPARTY + ":");
 		OfferCounterparty.addStyleName("erp-control-label");
 		offerCounterparty = new Label();
 		offerCounterparty.addStyleName("erp-form-control");
 
 		// Contract Counterparty
-		Label Counterparty = new Label(StringConstants.CONTRACT_COUNTERPARTY+":");
+		Label Counterparty = new Label(StringConstants.CONTRACT_COUNTERPARTY + ":");
 		Counterparty.addStyleName("erp-control-label");
 		counterparty = new Label();
 		counterparty.addStyleName("erp-form-control");
 
 		// LC issuer
-		Label Scounterparty = new Label(StringConstants.LC_BENEFICIARY+":");
+		Label Scounterparty = new Label(StringConstants.LC_BENEFICIARY + ":");
 		Scounterparty.addStyleName("erp-control-label");
 		scounterparty = new Label();
 		scounterparty.addStyleName("erp-form-control");
 
 		// *********************** Line 3 **************************************
 		// Settlement Counterparty
-		Label Icounterparty = new Label(StringConstants.SETTLEMENT_COUNTERPARTY+":");
+		Label Icounterparty = new Label(StringConstants.SETTLEMENT_COUNTERPARTY + ":");
 		Icounterparty.addStyleName("erp-control-label");
 		icounterparty = new Label();
 		icounterparty.addStyleName("erp-form-control");
 
 		// Regard as Counterparty
-		Label RegardCounterparty = new Label(StringConstants.REGARD_AS_COUNTERPARY+":");
+		Label RegardCounterparty = new Label(StringConstants.REGARD_AS_COUNTERPARY + ":");
 		RegardCounterparty.addStyleName("erp-control-label");
 		regardCounterparty = new Label();
 		regardCounterparty.addStyleName("erp-form-control");
 
 		// Broker
-		Label Broker = new Label(StringConstants.BROKER+":");
+		Label Broker = new Label(StringConstants.BROKER + ":");
 		Broker.addStyleName("erp-control-label");
 		broker = new Label();
 		broker.addStyleName("erp-form-control");
 
 		// *********************** Line 4 **************************************
 		// Contract Date
-		Label ContractDate = new Label(StringConstants.CONTRACT_DATE+":");
+		Label ContractDate = new Label(StringConstants.CONTRACT_DATE + ":");
 		ContractDate.addStyleName("erp-control-label");
 		contractDate = new Label();
 		contractDate.addStyleName("erp-form-control");
 
-		Label OfferConfirmationDate = new Label(StringConstants.OFFER_CONFIRMATION_DATE+":");
+		Label OfferConfirmationDate = new Label(StringConstants.OFFER_CONFIRMATION_DATE + ":");
 		// OfferConfirmationDate.setVisible(false);
 		OfferConfirmationDate.addStyleName("erp-control-label");
-		
+
 		offerConfirmationDate = new Label();
 		// offerConfirmationDate.setVisible(false);
 		offerConfirmationDate.addStyleName("erp-form-control");
 
 		// 录入日期，BE-482
-		Label createDateLabel = new Label(StringConstants.CREATE_DATE+":");
+		Label createDateLabel = new Label(StringConstants.CREATE_DATE + ":");
 		createDateLabel.addStyleName("erp-control-label");
 		createDate = new Label();
 		createDate.addStyleName("erp-form-control");
 
 		// *********************** Line 5 **************************************
 		// Contract Type
-		Label ContractType = new Label(StringConstants.CONTRACT_TYPE+":");
+		Label ContractType = new Label(StringConstants.CONTRACT_TYPE + ":");
 		ContractType.addStyleName("erp-control-label");
 		contractType = new Label();
 		contractType.addStyleName("erp-form-control");
-		
+
 		LongTermAmount = new Label("　");
 		LongTermAmount.addStyleName("erp-control-label");
 		longTermAmount = new Label();
 		longTermAmount.addStyleName("erp-form-control");
 
 		// Counterparty Ref
-		Label CounterpartyRef = new Label(StringConstants.COUNTERPARY_REF+":");
+		Label CounterpartyRef = new Label(StringConstants.COUNTERPARY_REF + ":");
 		CounterpartyRef.addStyleName("erp-control-label");
 		counterpartyRef = new Label();
 		counterpartyRef.addStyleName("erp-form-control");
 
 		// CIQ Due Date
-		Label CiqDueDateLabel = new Label(StringConstants.CIQ_DUE_DATE_AFTER_NOR+":");
+		Label CiqDueDateLabel = new Label(StringConstants.CIQ_DUE_DATE_AFTER_NOR + ":");
 		CiqDueDateLabel.addStyleName("erp-control-label");
 
 		/* 水平布局 */
@@ -2097,37 +2093,36 @@ public class ContractDetailMainView extends CustomComponent {
 
 		// *********************** Line 6 **************************************
 		// Trader
-		Label Trader = new Label(StringConstants.TRADER+":");
+		Label Trader = new Label(StringConstants.TRADER + ":");
 		Trader.addStyleName("erp-control-label");
 		trader = new Label();
 		trader.addStyleName("erp-form-control");
 
 		// Cost Center
-		Label CostCenter = new Label(StringConstants.INT_BU+":");
+		Label CostCenter = new Label(StringConstants.INT_BU + ":");
 		CostCenter.addStyleName("erp-control-label");
 		costCenter = new Label();
 		costCenter.addStyleName("erp-form-control");
 
 		// Operation User
-		Label OperationUser = new Label(StringConstants.OPERATION_USERR+":");
+		Label OperationUser = new Label(StringConstants.OPERATION_USERR + ":");
 		OperationUser.addStyleName("erp-control-label");
 		operationUser = new Label();
 		operationUser.addStyleName("erp-form-control");
 
 		// *********************** Line 7 **************************************
 		// Payment Terms
-		Label PaymentTerms = new Label(StringConstants.PAYMENT_TERMS+":");
+		Label PaymentTerms = new Label(StringConstants.PAYMENT_TERMS + ":");
 		PaymentTerms.addStyleName("erp-control-label");
 		paymentTerm = new Label();
 		paymentTerm.addStyleName("erp-form-control");
-		
+
 		// PaymentDueDate
 		PaymentDueDate = new Label();
 		PaymentDueDate.addStyleName("erp-control-label");
 		paymentDueDate = new Label();
 		paymentDueDate.addStyleName("erp-form-control");
-		
-		
+
 		mainInfo.addComponent(ContractReference, 0, 0);
 		mainInfo.addComponent(refName, 1, 0);
 		mainInfo.addComponent(Role, 2, 0);
@@ -2173,7 +2168,7 @@ public class ContractDetailMainView extends CustomComponent {
 
 		// *********************** Line 8 **************************************
 		// Payment Terms Remarks
-		Label PaymentTermsRemarksLabel = new Label(StringConstants.PAYMENT_TERMS_REMARKS+":");
+		Label PaymentTermsRemarksLabel = new Label(StringConstants.PAYMENT_TERMS_REMARKS + ":");
 		PaymentTermsRemarksLabel.addStyleName("erp-control-label");
 		mainInfo.addComponent(PaymentTermsRemarksLabel, 0, 7);
 		paymentTermsRemarksLabel = new Label();
@@ -2182,7 +2177,7 @@ public class ContractDetailMainView extends CustomComponent {
 
 		// *********************** Line 9 **************************************
 		// Strategy
-		Label StrategyLabel = new Label(StringConstants.STRATEGYY+":");
+		Label StrategyLabel = new Label(StringConstants.STRATEGYY + ":");
 		StrategyLabel.addStyleName("erp-control-label");
 		mainInfo.addComponent(StrategyLabel, 0, 8);
 		strategyLabel = new Label();
@@ -2191,7 +2186,7 @@ public class ContractDetailMainView extends CustomComponent {
 
 		// *********************** Line 10 ************************************
 		// Additional Remarks
-		Label AdditionalRemarksLabel = new Label(StringConstants.ADDITIONAL_REMARKS+":");
+		Label AdditionalRemarksLabel = new Label(StringConstants.ADDITIONAL_REMARKS + ":");
 		AdditionalRemarksLabel.addStyleName("erp-control-label");
 		mainInfo.addComponent(AdditionalRemarksLabel, 0, 9);
 		additionalRemarksLabel = new Label("Additional Remarks:");
@@ -2205,15 +2200,28 @@ public class ContractDetailMainView extends CustomComponent {
 	public void initDate(Contract initContract) {
 		this.contract = initContract;
 		this.amendContract = null;
-		
-		//Amend状态的合同 需要从数据库中重新取得最新的信息,防止修改后 直接显示修改效果
-		
+
+		// Amend状态的合同 需要从数据库中重新取得最新的信息,防止修改后 直接显示修改效果
+
 		if (contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractAmend
 				|| contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractAmendPost
-				|| contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractAmendReject){
+				|| contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractAmendReject) {
 			this.amendContract = contractAmendService.findOne(contract.getId());
 			this.contract = contractService.findById(contract.getId());
 		}
+		
+		mainInfoLayout.removeAllComponents();
+		buildMainInfo();
+		mainInfoPanel.removeAllHeaderComponents();
+		mainInfoPanel.addHeaderComponents(Edit);
+		mainInfoPanel.addHeaderComponents(amend);
+		mainInfoPanel.addHeaderComponents(amendPost);
+		mainInfoPanel.addHeaderComponents(amendCancel);
+		mainInfoPanel.addHeaderComponents(ConSubmit);
+		mainInfoPanel.addHeaderComponents(ConCancel);
+		mainInfoPanel.addHeaderComponents(StatusSigned);
+		mainInfoPanel.addHeaderComponents(StatusFulfilled);
+		mainInfoPanel.addBottomComponents(commAdd, "left");
 
 		//
 		updateTable();
@@ -2336,34 +2344,33 @@ public class ContractDetailMainView extends CustomComponent {
 		String amendTxt = "";
 		if (contract.getContractDate() != null) {
 			txt = sdf.format(contract.getContractDate());
-		}else{
+		} else {
 			txt = "";
 		}
-		
+
 		if (amendContract != null && amendContract.getContractDate() != null) {
 			amendTxt = sdf.format(amendContract.getContractDate());
-		}else{
+		} else {
 			amendTxt = "";
 		}
-		
+
 		contractDate.setValue(getAmend(txt, amendTxt));
 
 		offerConfirmationDate.setContentMode(ContentMode.HTML);
 
 		if (contract.getOfferConfirmationDate() != null) {
 			txt = sdf.format(contract.getOfferConfirmationDate());
-		}else{
+		} else {
 			txt = "";
 		}
-		
+
 		if (amendContract != null && amendContract.getOfferConfirmationDate() != null) {
 			amendTxt = sdf.format(amendContract.getOfferConfirmationDate());
-		}else{
+		} else {
 			amendTxt = "";
 		}
 		offerConfirmationDate.setValue(getAmend(txt, amendTxt));
 
-		
 		createDate.setValue(null);
 		if (contract.getCreateTime() != null) {
 			createDate.setValue(sdf.format(contract.getCreateTime()));
@@ -2380,7 +2387,7 @@ public class ContractDetailMainView extends CustomComponent {
 			} else {
 				contractType.setValue(txt);
 			}
-			
+
 			if (txt.startsWith("LTC")) {
 				LongTermAmount.setValue("Long Term Amount:");
 				longTermAmount.setValue(NumberUtils.doubleToString(contract.getLongTermAmount()));
@@ -2394,16 +2401,16 @@ public class ContractDetailMainView extends CustomComponent {
 		if (contract.getCiqDueDate() != null) {
 			txt = contract.getCiqDueDate().toString();
 			// ciqDueDateLabel.setValue(contract.getCiqDueDate().toString());
-		}else{
+		} else {
 			txt = "";
 		}
 
 		if (amendContract != null && amendContract.getCiqDueDate() != null) {
 			amendTxt = amendContract.getCiqDueDate().toString();
-		}else{
+		} else {
 			amendTxt = "";
 		}
-		ciqDueDateLabel.setValue(this.getAmend(txt, amendTxt)+" Days");
+		ciqDueDateLabel.setValue(this.getAmend(txt, amendTxt) + " Days");
 
 		trader.setValue(null);
 		trader.setContentMode(ContentMode.HTML);
@@ -2445,7 +2452,7 @@ public class ContractDetailMainView extends CustomComponent {
 			}
 			// operationUser.setValue(contract.getOperationUserId().getUserid());
 		}
-		
+
 		// zcx 初始化显示
 		paymentDueDate.setValue(null);
 		paymentDueDate.setContentMode(ContentMode.HTML);
@@ -2480,12 +2487,11 @@ public class ContractDetailMainView extends CustomComponent {
 			} else {
 				amendTxt = " ";
 			}
-		}else{
+		} else {
 			amendTxt = "";
 		}
 		paymentDueDate.setValue(this.getAmend(txt, amendTxt));
 
-		
 		paymentTerm.setValue(null);
 		paymentTerm.setContentMode(ContentMode.HTML);
 		if (contract.getPaymentTermId() != null) {
@@ -2499,19 +2505,18 @@ public class ContractDetailMainView extends CustomComponent {
 			}
 
 		}
-		
-		//根据paymentterm的值来定义label的值sj
-		if (paymentTerm.getValue()!=null&&!paymentTerm.getValue().equals("")) {
+
+		// 根据paymentterm的值来定义label的值sj
+		if (paymentTerm.getValue() != null && !paymentTerm.getValue().equals("")) {
 			if (paymentTerm.getValue().equals("L/C")) {
-				PaymentDueDate.setValue(StringConstants.LATEST_LC_ISSUE_DATE+":");
+				PaymentDueDate.setValue(StringConstants.LATEST_LC_ISSUE_DATE + ":");
 			} else {
-				PaymentDueDate.setValue(StringConstants.LATEST_PAYMENT_DUE_DATE+":");
+				PaymentDueDate.setValue(StringConstants.LATEST_PAYMENT_DUE_DATE + ":");
 			}
 		} else {
-			PaymentDueDate.setValue(StringConstants.LATEST_LC_ISSUE_DATE+":");
+			PaymentDueDate.setValue(StringConstants.LATEST_LC_ISSUE_DATE + ":");
 		}
-		
-		
+
 		paymentTermsRemarksLabel.setValue(null);
 		paymentTermsRemarksLabel.setContentMode(ContentMode.HTML);
 		if (contract.getPaymentTermsRemarks() != null) {
@@ -2524,13 +2529,13 @@ public class ContractDetailMainView extends CustomComponent {
 
 		strategyLabel.setValue(null);
 		strategyLabel.setContentMode(ContentMode.HTML);
-		
+
 		if (contract.getStrategy() != null) {
 			txt = contract.getStrategy();
-		}else{
+		} else {
 			txt = "";
 		}
-		
+
 		if (amendContract != null && amendContract.getStrategy() != null) {
 			amendTxt = amendContract.getStrategy();
 		}
@@ -2540,13 +2545,13 @@ public class ContractDetailMainView extends CustomComponent {
 		additionalRemarksLabel.setContentMode(ContentMode.HTML);
 		if (contract.getAdditionalRemarks() != null) {
 			txt = contract.getAdditionalRemarks();
-		}else{
+		} else {
 			txt = "";
 		}
-		
+
 		if (amendContract != null && amendContract.getAdditionalRemarks() != null) {
 			amendTxt = amendContract.getAdditionalRemarks();
-		}else{
+		} else {
 			amendTxt = "";
 		}
 
@@ -2602,7 +2607,7 @@ public class ContractDetailMainView extends CustomComponent {
 			StatusSigned.setVisible(false);
 			ConCancel.setVisible(false);
 			ConSubmit.setVisible(false);
-		}  else if (contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractFulfill) {
+		} else if (contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractFulfill) {
 			Edit.setVisible(false);
 			upload.setEnabled(false);
 			StatusSigned.setVisible(false);
@@ -2656,12 +2661,12 @@ public class ContractDetailMainView extends CustomComponent {
 			for (Contractresource resourceItem : resourceList) {
 				List<ContractResourcePriceAmend> amendProvisionalPriceList = null;
 				List<ContractResourcePriceAmend> amendFinalPriceList = null;
-				
+
 				ContractresourceAmend amendResource = null;
-				
+
 				if (contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractAmend
 						|| contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractAmendPost
-						|| contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractAmendReject){
+						|| contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractAmendReject) {
 					amendResource = contractresourceAmendService.findOne(resourceItem.getId());
 				}
 
@@ -2699,7 +2704,7 @@ public class ContractDetailMainView extends CustomComponent {
 				commodityInfoPanel.addBodyContent(commodityInfo);
 
 				// ************* Line 1 *****************
-				Label Commodity = new Label(StringConstants.COMMODITY+":");
+				Label Commodity = new Label(StringConstants.COMMODITY + ":");
 				Commodity.addStyleName("erp-control-label");
 				Label CommodityValue = new Label();
 				CommodityValue.setContentMode(ContentMode.HTML);
@@ -2718,7 +2723,7 @@ public class ContractDetailMainView extends CustomComponent {
 
 				CommodityValue.addStyleName("erp-form-control");
 
-				Label Brand = new Label(StringConstants.Brand+":");
+				Label Brand = new Label(StringConstants.Brand + ":");
 				Brand.addStyleName("erp-control-label");
 				Label BrandValue = new Label();
 				BrandValue.setContentMode(ContentMode.HTML);
@@ -2734,12 +2739,13 @@ public class ContractDetailMainView extends CustomComponent {
 				BrandValue.addStyleName("erp-form-control");
 
 				// ************* Line 2 *****************
-				Label commodityNameCn = new Label(StringConstants.Commodity_CN+":");
+				Label commodityNameCn = new Label(StringConstants.Commodity_CN + ":");
 				commodityNameCn.addStyleName("erp-control-label");
-				Label commodityNameCnValue = new Label(resourceItem.getCommodity()==null?"":resourceItem.getCommodity().getCnName());
+				Label commodityNameCnValue = new Label(
+						resourceItem.getCommodity() == null ? "" : resourceItem.getCommodity().getCnName());
 				commodityNameCnValue.addStyleName("erp-form-control");
 
-				Label Quantity = new Label(StringConstants.QUANTITY+":");
+				Label Quantity = new Label(StringConstants.QUANTITY + ":");
 				Quantity.addStyleName("erp-control-label");
 				Label QuantityValue = new Label(NumberUtils.doubleToString(new Double(resourceItem.getQuantity())));
 				QuantityValue.addStyleName("erp-form-control");
@@ -2769,7 +2775,7 @@ public class ContractDetailMainView extends CustomComponent {
 				Tolerance.addStyleName("erp-form-control");
 
 				// ************* Line 3 *****************
-				Label unitform = new Label(StringConstants.Unit+":");
+				Label unitform = new Label(StringConstants.Unit + ":");
 				unitform.addStyleName("erp-control-label");
 				Label unit = new Label();
 				unit.setContentMode(ContentMode.HTML);
@@ -2783,7 +2789,7 @@ public class ContractDetailMainView extends CustomComponent {
 
 				unit.addStyleName("erp-form-control");
 
-				Label currency = new Label(StringConstants.Currency+":");
+				Label currency = new Label(StringConstants.Currency + ":");
 				currency.addStyleName("erp-control-label");
 				Label cuurencyValue = new Label();
 				cuurencyValue.setContentMode(ContentMode.HTML);
@@ -2799,7 +2805,7 @@ public class ContractDetailMainView extends CustomComponent {
 
 				// ************* Line 4 *****************
 
-				Label priceshortform = new Label(StringConstants.Price_Short_Form+":");
+				Label priceshortform = new Label(StringConstants.Price_Short_Form + ":");
 				priceshortform.addStyleName("erp-control-label");
 				Label priceshortformValue = new Label();
 				priceshortformValue.setContentMode(ContentMode.HTML);
@@ -2813,7 +2819,7 @@ public class ContractDetailMainView extends CustomComponent {
 				priceshortformValue.addStyleName("erp-form-control");
 
 				// ************* Line 5 *****************
-				Label priceformula = new Label(StringConstants.Price_Details+":");
+				Label priceformula = new Label(StringConstants.Price_Details + ":");
 				priceformula.addStyleName("erp-control-label");
 				Label priceformulaValue = new Label();
 				amendTxt = "";
@@ -2828,7 +2834,7 @@ public class ContractDetailMainView extends CustomComponent {
 
 				// ************* Line 6 *****************
 				// Laycan Start Date
-				Label laycanStartDateLabel = new Label(StringConstants.Laycan_Start_Date+":");
+				Label laycanStartDateLabel = new Label(StringConstants.Laycan_Start_Date + ":");
 				laycanStartDateLabel.addStyleName("erp-control-label");
 
 				Label laycanStartDateValue = new Label();
@@ -2850,7 +2856,7 @@ public class ContractDetailMainView extends CustomComponent {
 				laycanStartDateValue.addStyleName("erp-form-control");
 
 				// Laycan End Date
-				Label laycanEndDateLabel = new Label(StringConstants.Laycan_End_Date+":");
+				Label laycanEndDateLabel = new Label(StringConstants.Laycan_End_Date + ":");
 				laycanEndDateLabel.addStyleName("erp-control-label");
 				Label laycanEndDateValue = new Label();
 				laycanEndDateValue.setContentMode(ContentMode.HTML);
@@ -2872,7 +2878,7 @@ public class ContractDetailMainView extends CustomComponent {
 
 				// ************* Line 7 *****************
 				// Load Port
-				Label loadPortLabel = new Label(StringConstants.Load_Port+":");
+				Label loadPortLabel = new Label(StringConstants.Load_Port + ":");
 				loadPortLabel.addStyleName("erp-control-label");
 				Label loadPortValue = new Label();
 
@@ -2912,7 +2918,7 @@ public class ContractDetailMainView extends CustomComponent {
 				// loadEndDateValue.addStyleName("erp-form-control");
 
 				// Discharging Port
-				Label dischargingPortLabel = new Label(StringConstants.Discharging_Port+":");
+				Label dischargingPortLabel = new Label(StringConstants.Discharging_Port + ":");
 				dischargingPortLabel.addStyleName("erp-control-label");
 				Label dischargingPortValue = new Label();
 				dischargingPortValue.setContentMode(ContentMode.HTML);
@@ -2942,7 +2948,7 @@ public class ContractDetailMainView extends CustomComponent {
 
 				// ************* Line 8 *****************
 				// Incoterms
-				Label incotermsLabel = new Label(StringConstants.Incoterms+":");
+				Label incotermsLabel = new Label(StringConstants.Incoterms + ":");
 				incotermsLabel.addStyleName("erp-control-label");
 				Label incotermsValue = new Label();
 				incotermsValue.setContentMode(ContentMode.HTML);
@@ -2958,7 +2964,7 @@ public class ContractDetailMainView extends CustomComponent {
 				incotermsValue.setWidth("100%");
 
 				// Settlement
-				Label settlementLabel = new Label(StringConstants.Weight_Settlement+":");
+				Label settlementLabel = new Label(StringConstants.Weight_Settlement + ":");
 				settlementLabel.addStyleName("erp-control-label");
 				Label settlementValue = new Label();
 				settlementValue.setContentMode(ContentMode.HTML);
@@ -2974,7 +2980,7 @@ public class ContractDetailMainView extends CustomComponent {
 				settlementValue.addStyleName("erp-form-control");
 				settlementValue.setWidth("100%");
 
-				Label priceUintLabel = new Label(StringConstants.Unit_Settlement+":");
+				Label priceUintLabel = new Label(StringConstants.Unit_Settlement + ":");
 				priceUintLabel.addStyleName("erp-control-label");
 				Label priceUintValue = new Label();
 				priceUintValue.setContentMode(ContentMode.HTML);
@@ -2989,7 +2995,7 @@ public class ContractDetailMainView extends CustomComponent {
 				priceUintValue.addStyleName("erp-form-control");
 				priceUintValue.setWidth("100%");
 
-				Label feSettlementLabel = new Label(StringConstants.Fe_Settlement+":");
+				Label feSettlementLabel = new Label(StringConstants.Fe_Settlement + ":");
 				feSettlementLabel.addStyleName("erp-control-label");
 				Label feSettlementValue = new Label();
 				feSettlementValue.setContentMode(ContentMode.HTML);
@@ -3004,7 +3010,7 @@ public class ContractDetailMainView extends CustomComponent {
 				feSettlementValue.addStyleName("erp-form-control");
 				feSettlementValue.setWidth("100%");
 
-				Label chemicalSettlementLabel = new Label(StringConstants.Chemical_Settlement+":");
+				Label chemicalSettlementLabel = new Label(StringConstants.Chemical_Settlement + ":");
 				chemicalSettlementLabel.addStyleName("erp-control-label");
 				Label chemicalSettlementValue = new Label();
 				chemicalSettlementValue.setContentMode(ContentMode.HTML);
@@ -3023,7 +3029,7 @@ public class ContractDetailMainView extends CustomComponent {
 
 				// ************* Line 10 *****************
 				// Floor Price Applicable:
-				Label isFloorPriceLabel = new Label(StringConstants.Floor_Price_Applicable+":");
+				Label isFloorPriceLabel = new Label(StringConstants.Floor_Price_Applicable + ":");
 				isFloorPriceLabel.addStyleName("erp-control-label");
 				CheckBox isFloorPriceValue = new CheckBox();
 				isFloorPriceValue.setEnabled(false);
@@ -3034,7 +3040,7 @@ public class ContractDetailMainView extends CustomComponent {
 
 				// ************* Line 11 *****************
 				// Floor Price Details
-				Label floorPriceDetailsLabel = new Label(StringConstants.Floor_Price_Details+":");
+				Label floorPriceDetailsLabel = new Label(StringConstants.Floor_Price_Details + ":");
 				floorPriceDetailsLabel.addStyleName("erp-control-label");
 				Label floorPriceDetailsValue = new Label();
 				floorPriceDetailsValue.setContentMode(ContentMode.HTML);
@@ -3050,7 +3056,7 @@ public class ContractDetailMainView extends CustomComponent {
 
 				// ************* Line 12 *****************
 				// Notes
-				Label memoLabel = new Label(StringConstants.Notes+":");
+				Label memoLabel = new Label(StringConstants.Notes + ":");
 				memoLabel.addStyleName("erp-control-label");
 				Label memoValue = new Label();
 				memoValue.setContentMode(ContentMode.HTML);
@@ -3066,7 +3072,7 @@ public class ContractDetailMainView extends CustomComponent {
 				memoValue.setWidth("100%");
 
 				// Turntime
-				Label turntimeLabel = new Label(StringConstants.Turntime+":");
+				Label turntimeLabel = new Label(StringConstants.Turntime + ":");
 				turntimeLabel.addStyleName("erp-control-label");
 				Label turntimeValue = new Label();
 				turntimeValue.setContentMode(ContentMode.HTML);
@@ -3081,7 +3087,7 @@ public class ContractDetailMainView extends CustomComponent {
 				turntimeLabel.addStyleName("erp-form-control");
 
 				// Demurrage Rate
-				Label demurrageRateLabel = new Label(StringConstants.Demurrage_Rate+":");
+				Label demurrageRateLabel = new Label(StringConstants.Demurrage_Rate + ":");
 				demurrageRateLabel.addStyleName("erp-control-label");
 				Label demurrageRateValue = new Label();
 				demurrageRateValue.setContentMode(ContentMode.HTML);
@@ -3095,7 +3101,7 @@ public class ContractDetailMainView extends CustomComponent {
 				demurrageRateLabel.addStyleName("erp-form-control");
 
 				// Latest shipment Date
-				Label latestShipmentDateLabel = new Label(StringConstants.Latest_shipment_Date+":");
+				Label latestShipmentDateLabel = new Label(StringConstants.Latest_shipment_Date + ":");
 				latestShipmentDateLabel.addStyleName("erp-control-label");
 				Label latestShipmentDateValue = new Label();
 				latestShipmentDateValue.setContentMode(ContentMode.HTML);
@@ -3116,7 +3122,7 @@ public class ContractDetailMainView extends CustomComponent {
 				latestShipmentDateValue.addStyleName("erp-form-control");
 
 				// Latest Arrival Date
-				Label latestArrivalPeriodDateLabel = new Label(StringConstants.Latest_Arrival_Date+":");
+				Label latestArrivalPeriodDateLabel = new Label(StringConstants.Latest_Arrival_Date + ":");
 				latestArrivalPeriodDateLabel.addStyleName("erp-control-label");
 				Label latestArrivalPeriodDateValue = new Label();
 				latestArrivalPeriodDateValue.setContentMode(ContentMode.HTML);
@@ -3137,7 +3143,7 @@ public class ContractDetailMainView extends CustomComponent {
 				latestArrivalPeriodDateValue.addStyleName("erp-form-control");
 
 				// latestLcDate
-				Label latestLcDateLabel = new Label(StringConstants.LATEST_LC_DATE+":");
+				Label latestLcDateLabel = new Label(StringConstants.LATEST_LC_DATE + ":");
 				latestLcDateLabel.addStyleName("erp-control-label");
 				Label latestLcDateValue = new Label();
 				latestLcDateValue.setContentMode(ContentMode.HTML);
@@ -3158,7 +3164,7 @@ public class ContractDetailMainView extends CustomComponent {
 				latestLcDateValue.addStyleName("erp-form-control");
 
 				// latestLcDateDesc
-				Label latestLcDateDescLabel = new Label(StringConstants.LATEST_LC_DATE_DESC+":");
+				Label latestLcDateDescLabel = new Label(StringConstants.LATEST_LC_DATE_DESC + ":");
 				latestLcDateDescLabel.addStyleName("erp-control-label");
 				Label latestLcDateDescValue = new Label();
 				latestLcDateDescValue.setContentMode(ContentMode.HTML);
@@ -3173,7 +3179,7 @@ public class ContractDetailMainView extends CustomComponent {
 				latestLcDateDescValue.addStyleName("erp-form-control");
 
 				// latestCiqDate
-				Label latestCiqDateLabel = new Label(StringConstants.LATEST_CIQ_DATE+":");
+				Label latestCiqDateLabel = new Label(StringConstants.LATEST_CIQ_DATE + ":");
 				latestCiqDateLabel.addStyleName("erp-control-label");
 				Label latestCiqDateValue = new Label();
 				latestCiqDateValue.setContentMode(ContentMode.HTML);
@@ -3194,7 +3200,7 @@ public class ContractDetailMainView extends CustomComponent {
 				latestCiqDateValue.addStyleName("erp-form-control");
 
 				// latestCiqDateDesc
-				Label latestCiqDateDescLabel = new Label(StringConstants.LATEST_CIQ_DATE_DESC+":");
+				Label latestCiqDateDescLabel = new Label(StringConstants.LATEST_CIQ_DATE_DESC + ":");
 				latestCiqDateDescLabel.addStyleName("erp-control-label");
 				Label latestCiqDateDescValue = new Label();
 				latestCiqDateDescValue.setContentMode(ContentMode.HTML);
@@ -3298,7 +3304,7 @@ public class ContractDetailMainView extends CustomComponent {
 						&& amendResource != null && amendProvisionalPriceList != null) {
 					provisionalPriceTable.addStyleName("erp-table erp-table-striped erp-table-border-red");
 				}
-				
+
 				provisionalPriceTable.setCaption("Provisional Price");
 				provisionalPriceTable.setWidth("90%");
 				BeanItemContainer provisionalPriceContainer = new BeanItemContainer<ContractResourcePrice>(
@@ -3664,6 +3670,7 @@ public class ContractDetailMainView extends CustomComponent {
 
 	}
 
+
 	// 刷新附件表格
 	private List<Item> updateTable() {
 		List<Item> list = itemService.findByGroup(ItemConstants.GROUP_ATTACHMENT_TYPE);
@@ -3756,20 +3763,20 @@ public class ContractDetailMainView extends CustomComponent {
 				commodityInfoPanel.addBodyContent(commodityInfo);
 
 				// ************* Line 1 *****************
-				Label Commodity = new Label(StringConstants.COMMODITY+":");
+				Label Commodity = new Label(StringConstants.COMMODITY + ":");
 				Commodity.addStyleName("erp-control-label");
 				Label CommodityValue = new Label(
 						resourceItem.getCommodity() == null ? "" : resourceItem.getCommodity().getGroup().getName());
 				CommodityValue.addStyleName("erp-form-control");
 
-				Label Brand = new Label(StringConstants.Brand+":");
+				Label Brand = new Label(StringConstants.Brand + ":");
 				Brand.addStyleName("erp-control-label");
 				Label BrandValue = new Label(
 						resourceItem.getCommodity() == null ? "" : resourceItem.getCommodity().getName());
 				BrandValue.addStyleName("erp-form-control");
 
 				// ************* Line 2 *****************
-				Label Quantity = new Label(StringConstants.QUANTITY+":");
+				Label Quantity = new Label(StringConstants.QUANTITY + ":");
 				Quantity.addStyleName("erp-control-label");
 				Label QuantityValue = new Label(NumberUtils.doubleToString(new Double(resourceItem.getQuantity())));
 				QuantityValue.addStyleName("erp-form-control");
@@ -3781,12 +3788,12 @@ public class ContractDetailMainView extends CustomComponent {
 				Tolerance.addStyleName("erp-form-control");
 
 				// ************* Line 3 *****************
-				Label unitform = new Label(StringConstants.Unit+":");
+				Label unitform = new Label(StringConstants.Unit + ":");
 				unitform.addStyleName("erp-control-label");
 				Label unit = new Label(resourceItem.getUint() == null ? "" : resourceItem.getUint().getName());
 				unit.addStyleName("erp-form-control");
 
-				Label currency = new Label(StringConstants.Currency+":");
+				Label currency = new Label(StringConstants.Currency + ":");
 				currency.addStyleName("erp-control-label");
 				Label cuurencyValue = new Label(
 						resourceItem.getCurrency() == null ? "" : resourceItem.getCurrency().getName());
@@ -3794,20 +3801,20 @@ public class ContractDetailMainView extends CustomComponent {
 
 				// ************* Line 4 *****************
 
-				Label priceshortform = new Label(StringConstants.Price_Short_Form+":");
+				Label priceshortform = new Label(StringConstants.Price_Short_Form + ":");
 				priceshortform.addStyleName("erp-control-label");
 				Label priceshortformValue = new Label(resourceItem.getPriceDetail());
 				priceshortformValue.addStyleName("erp-form-control");
 
 				// ************* Line 5 *****************
-				Label priceformula = new Label(StringConstants.Price_Details+":");
+				Label priceformula = new Label(StringConstants.Price_Details + ":");
 				priceformula.addStyleName("erp-control-label");
 				Label priceformulaValue = new Label(resourceItem.getPriceFormula());
 				priceformulaValue.addStyleName("erp-form-control");
 
 				// ************* Line 6 *****************
 				// Laycan Start Date
-				Label laycanStartDateLabel = new Label(StringConstants.Laycan_Start_Date+":");
+				Label laycanStartDateLabel = new Label(StringConstants.Laycan_Start_Date + ":");
 				laycanStartDateLabel.addStyleName("erp-control-label");
 
 				Label laycanStartDateValue;
@@ -3818,7 +3825,7 @@ public class ContractDetailMainView extends CustomComponent {
 				laycanStartDateValue.addStyleName("erp-form-control");
 
 				// Laycan End Date
-				Label laycanEndDateLabel = new Label(StringConstants.Laycan_End_Date+":");
+				Label laycanEndDateLabel = new Label(StringConstants.Laycan_End_Date + ":");
 				laycanEndDateLabel.addStyleName("erp-control-label");
 				Label laycanEndDateValue;
 				if (resourceItem.getLaycanEndDate() != null)
@@ -3829,14 +3836,14 @@ public class ContractDetailMainView extends CustomComponent {
 
 				// ************* Line 7 *****************
 				// Load Port
-				Label loadPortLabel = new Label(StringConstants.Load_Port+":");
+				Label loadPortLabel = new Label(StringConstants.Load_Port + ":");
 				loadPortLabel.addStyleName("erp-control-label");
 				Label loadPortValue = new Label(
 						resourceItem.getLoadPort() == null ? "" : resourceItem.getLoadPort().getName());
 				loadPortValue.addStyleName("erp-form-control");
 
 				// Discharging Port
-				Label dischargingPortLabel = new Label(StringConstants.Discharging_Port+":");
+				Label dischargingPortLabel = new Label(StringConstants.Discharging_Port + ":");
 				dischargingPortLabel.addStyleName("erp-control-label");
 				Label dischargingPortValue = new Label(
 						resourceItem.getDischargingPort() == null ? "" : resourceItem.getDischargingPort().getName());
@@ -3844,7 +3851,7 @@ public class ContractDetailMainView extends CustomComponent {
 
 				// ************* Line 8 *****************
 				// Incoterms
-				Label incotermsLabel = new Label(StringConstants.Incoterms+":");
+				Label incotermsLabel = new Label(StringConstants.Incoterms + ":");
 				incotermsLabel.addStyleName("erp-control-label");
 				Label incotermsValue = new Label(
 						resourceItem.getIncoterms() == null ? "" : resourceItem.getIncoterms().getName());
@@ -3852,28 +3859,28 @@ public class ContractDetailMainView extends CustomComponent {
 				incotermsValue.setWidth("100%");
 
 				// Settlement
-				Label settlementLabel = new Label(StringConstants.Weight_Settlement+":");
+				Label settlementLabel = new Label(StringConstants.Weight_Settlement + ":");
 				settlementLabel.addStyleName("erp-control-label");
 				Label settlementValue = new Label(
 						resourceItem.getSettlement() == null ? "" : resourceItem.getSettlement().getName());
 				settlementValue.addStyleName("erp-form-control");
 				settlementValue.setWidth("100%");
 
-				Label priceUintLabel = new Label(StringConstants.Unit_Settlement+":");
+				Label priceUintLabel = new Label(StringConstants.Unit_Settlement + ":");
 				priceUintLabel.addStyleName("erp-control-label");
 				Label priceUintValue = new Label(
 						resourceItem.getPriceUint() == null ? "" : resourceItem.getPriceUint().getName());
 				priceUintValue.addStyleName("erp-form-control");
 				priceUintValue.setWidth("100%");
 
-				Label feSettlementLabel = new Label(StringConstants.Fe_Settlement+":");
+				Label feSettlementLabel = new Label(StringConstants.Fe_Settlement + ":");
 				feSettlementLabel.addStyleName("erp-control-label");
 				Label feSettlementValue = new Label(
 						resourceItem.getFeSettlement() == null ? "" : resourceItem.getFeSettlement().getName());
 				feSettlementValue.addStyleName("erp-form-control");
 				feSettlementValue.setWidth("100%");
 
-				Label chemicalSettlementLabel = new Label(StringConstants.Chemical_Settlement+":");
+				Label chemicalSettlementLabel = new Label(StringConstants.Chemical_Settlement + ":");
 				chemicalSettlementLabel.addStyleName("erp-control-label");
 				Label chemicalSettlementValue = new Label(resourceItem.getChemicalSettlement() == null ? ""
 						: resourceItem.getChemicalSettlement().getName());
@@ -3882,7 +3889,7 @@ public class ContractDetailMainView extends CustomComponent {
 
 				// ************* Line 10 *****************
 				// Floor Price Applicable:
-				Label isFloorPriceLabel = new Label(StringConstants.Floor_Price_Applicable+":");
+				Label isFloorPriceLabel = new Label(StringConstants.Floor_Price_Applicable + ":");
 				isFloorPriceLabel.addStyleName("erp-control-label");
 				CheckBox isFloorPriceValue = new CheckBox();
 				isFloorPriceValue.setEnabled(false);
@@ -3893,7 +3900,7 @@ public class ContractDetailMainView extends CustomComponent {
 
 				// ************* Line 11 *****************
 				// Floor Price Details
-				Label floorPriceDetailsLabel = new Label(StringConstants.Floor_Price_Details+":");
+				Label floorPriceDetailsLabel = new Label(StringConstants.Floor_Price_Details + ":");
 				floorPriceDetailsLabel.addStyleName("erp-control-label");
 				Label floorPriceDetailsValue = new Label(
 						resourceItem.getFloorPriceDetails() == null ? "" : resourceItem.getFloorPriceDetails());
@@ -3902,27 +3909,27 @@ public class ContractDetailMainView extends CustomComponent {
 
 				// ************* Line 12 *****************
 				// Notes
-				Label memoLabel = new Label(StringConstants.Notes+":");
+				Label memoLabel = new Label(StringConstants.Notes + ":");
 				memoLabel.addStyleName("erp-control-label");
 				Label memoValue = new Label(resourceItem.getMemo() == null ? "" : resourceItem.getMemo());
 				memoValue.addStyleName("erp-form-control");
 				memoValue.setWidth("100%");
 
 				// Turntime
-				Label turntimeLabel = new Label(StringConstants.Turntime+":");
+				Label turntimeLabel = new Label(StringConstants.Turntime + ":");
 				turntimeLabel.addStyleName("erp-control-label");
 				Label turntimeValue = new Label(resourceItem.getTurntime() == null ? "" : resourceItem.getTurntime());
 				turntimeLabel.addStyleName("erp-form-control");
 
 				// Demurrage Rate
-				Label demurrageRateLabel = new Label(StringConstants.Demurrage_Rate+":");
+				Label demurrageRateLabel = new Label(StringConstants.Demurrage_Rate + ":");
 				demurrageRateLabel.addStyleName("erp-control-label");
 				Label demurrageRateValue = new Label(
 						resourceItem.getDemurrageRate() == null ? "" : resourceItem.getDemurrageRate().toString());
 				demurrageRateLabel.addStyleName("erp-form-control");
 
 				// Latest shipment Date
-				Label latestShipmentDateLabel = new Label(StringConstants.Latest_shipment_Date+":");
+				Label latestShipmentDateLabel = new Label(StringConstants.Latest_shipment_Date + ":");
 				latestShipmentDateLabel.addStyleName("erp-control-label");
 				Label latestShipmentDateValue;
 				if (resourceItem.getLatestShipmentDate() != null)
@@ -3932,7 +3939,7 @@ public class ContractDetailMainView extends CustomComponent {
 				latestShipmentDateValue.addStyleName("erp-form-control");
 
 				// Latest Arrival Date
-				Label latestArrivalPeriodDateLabel = new Label(StringConstants.Latest_Arrival_Date+":");
+				Label latestArrivalPeriodDateLabel = new Label(StringConstants.Latest_Arrival_Date + ":");
 				latestArrivalPeriodDateLabel.addStyleName("erp-control-label");
 				Label latestArrivalPeriodDateValue;
 				if (resourceItem.getLatestArrivalPeriodDate() != null)
@@ -3942,21 +3949,21 @@ public class ContractDetailMainView extends CustomComponent {
 				latestArrivalPeriodDateValue.addStyleName("erp-form-control");
 
 				// latestLcDateDesc
-				Label latestLcDateDescLabel = new Label(StringConstants.LATEST_LC_DATE_DESC+":");
+				Label latestLcDateDescLabel = new Label(StringConstants.LATEST_LC_DATE_DESC + ":");
 				latestLcDateDescLabel.addStyleName("erp-control-label");
 				Label latestLcDateDescValue = new Label(
 						resourceItem.getLatestLcDateDesc() == null ? "" : resourceItem.getLatestLcDateDesc());
 				latestLcDateDescValue.addStyleName("erp-form-control");
 
 				// latestCiqDateDesc
-				Label latestCiqDateDescLabel = new Label(StringConstants.LATEST_CIQ_DATE_DESC+":");
+				Label latestCiqDateDescLabel = new Label(StringConstants.LATEST_CIQ_DATE_DESC + ":");
 				latestCiqDateDescLabel.addStyleName("erp-control-label");
 				Label latestCiqDateDescValue = new Label(
 						resourceItem.getLatestCiqDateDesc() == null ? "" : resourceItem.getLatestCiqDateDesc());
 				latestCiqDateDescValue.addStyleName("erp-form-control");
 
 				// preInsurance
-				Label preInsuranceLabel = new Label(StringConstants.PRE_INSURANCE+":");
+				Label preInsuranceLabel = new Label(StringConstants.PRE_INSURANCE + ":");
 				preInsuranceLabel.addStyleName("erp-control-label");
 
 				Label preInsuranceGroupValue = new Label();
@@ -4118,7 +4125,8 @@ public class ContractDetailMainView extends CustomComponent {
 
 				Item finalPriceType = new Item();
 				finalPriceType.setId(ItemConstants.ITEM_FINAL_PRICE);
-				finalPriceContainer.addAll(contractresourcePriceService.findByContractResourceAndPriceType(resourceItem, finalPriceType));
+				finalPriceContainer.addAll(
+						contractresourcePriceService.findByContractResourceAndPriceType(resourceItem, finalPriceType));
 				finalPriceTable.setPageLength(finalPriceTable.getItemIds().size());
 
 				finalPriceTable.addGeneratedColumn("uom", new ColumnGenerator() {
@@ -4315,7 +4323,6 @@ public class ContractDetailMainView extends CustomComponent {
 		return cheResource;
 
 	}
-
 
 	private String getAmend(String txt, String amendTxt) {
 		if (amendTxt != null && !amendTxt.equals("") && !amendTxt.equals(txt)) {
