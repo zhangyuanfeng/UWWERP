@@ -694,7 +694,7 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 
 			// Detail集赋予contractPayment
 			for (ContractPaymentDetail tmp : contractPaymentDetails) {
-				tmp.setPayment(contractPayment);
+				tmp.setPaymentId(contractPayment.getId());
 			}
 
 			// 批量新增Details
@@ -829,7 +829,7 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 
 			// Detail集赋予contractPayment
 			for (ContractPaymentDetail tmp : contractPaymentDetails) {
-				tmp.setPayment(contractPayment);
+				tmp.setPaymentId(contractPayment.getId());
 			}
 
 			// 批量新增Details
@@ -1023,7 +1023,7 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 				PaymentDetail = new ContractPaymentDetail();
 				PaymentDetail.setAmount(new Double(payAmount.getValue().equals("") ? "0" : payAmount.getValue()));
 				PaymentDetail.setContractInvoice(invoice);
-				PaymentDetail.setPayment(contractPayment);
+				PaymentDetail.setPaymentId(contractPayment.getId());
 				PaymentDetail.setCurrency(invoice.getCurrency());
 			}
 

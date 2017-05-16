@@ -224,6 +224,7 @@ public class StringConstants {
 	public static final String DELETE = "Delete";
 	public static final String SAVE = "Save";
 	public static final String SUBMIT = "Submit";
+	public static final String EditPenalty = "Eidt Penatly";
 
 	public static final String LASTNAME = "姓";
 	public static final String FIRSTNAME = "名";

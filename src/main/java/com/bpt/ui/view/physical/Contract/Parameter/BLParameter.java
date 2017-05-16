@@ -224,37 +224,36 @@ public class BLParameter extends CustomComponent {
 					resourceComponent.setDisportDeclaration(null);
 					resourceComponent.setPriceComponent(priceIndex);
 					resourceComponent.setComponentName(propertyName);
-				}
-
-				// 根据PriceIndex是否是第一种做特殊处理
-				if (priceIndex.getId().equals(ItemConstants.PRICE_COMPONENT_BL)) {
-					if (resourceComponent.getId() == null || resourceComponent.getValue() == null) {
-						// 取提单值
-						resourceComponent.setValue(ladingbill.getWeight());
-					}
-				} else {
-					if (resourceComponent.getId() == null || resourceComponent.getValue() == null) {
-						if (priceIndex.getId().equals(ItemConstants.PRICE_INDEX_WMT)) {
+					// 根据PriceIndex是否是第一种做特殊处理
+					if (priceIndex.getId().equals(ItemConstants.PRICE_COMPONENT_BL)) {
+						if (resourceComponent.getId() == null || resourceComponent.getValue() == null) {
+							// 取提单值
 							resourceComponent.setValue(ladingbill.getWeight());
-						} else if (isSell) {
-							ResourceComponent component = resourceComponentService
-							.findByContractresourceAndBlAndDisportDeclarationAndPriceComponentAndEvent(
-									resource, ladingbill, null, priceIndex,null);
-							if (component != null && component.getValue() != null) {
-								resourceComponent.setValue(component.getValue());
-							} else {
-								Ladingbill pBLlist = blMappingService.findParentByChildBL(ladingbill);
-								if (pBLlist != null) {
-									ResourceComponent resourcecomponentPBuyEvent = resourceComponentService
-									.findByContractresourceAndBlAndDisportDeclarationAndPriceComponentAndEvent(
-											resource, pBLlist, null, priceIndex,null);
-									if (resourcecomponentPBuyEvent != null
-											&& resourcecomponentPBuyEvent.getValue() != null)
-										resourceComponent.setValue(resourcecomponentPBuyEvent.getValue());
+						}
+					} else {
+						if (resourceComponent.getId() == null || resourceComponent.getValue() == null) {
+							if (priceIndex.getId().equals(ItemConstants.PRICE_INDEX_WMT)) {
+								resourceComponent.setValue(ladingbill.getWeight());
+							} else if (isSell) {
+								ResourceComponent component = resourceComponentService
+								.findByContractresourceAndBlAndDisportDeclarationAndPriceComponentAndEvent(
+										resource.getCounterpartyResource(), ladingbill, null, priceIndex,null);
+								if (component != null && component.getValue() != null) {
+									resourceComponent.setValue(component.getValue());
+								} else {
+									Ladingbill pBLlist = blMappingService.findParentByChildBL(ladingbill);
+									if (pBLlist != null) {
+										ResourceComponent resourcecomponentPBuyEvent = resourceComponentService
+										.findByContractresourceAndBlAndDisportDeclarationAndPriceComponentAndEvent(
+												resource.getCounterpartyResource(), pBLlist, null, priceIndex,null);
+										if (resourcecomponentPBuyEvent != null
+												&& resourcecomponentPBuyEvent.getValue() != null)
+											resourceComponent.setValue(resourcecomponentPBuyEvent.getValue());
+									}
 								}
 							}
+	
 						}
-
 					}
 				}
 

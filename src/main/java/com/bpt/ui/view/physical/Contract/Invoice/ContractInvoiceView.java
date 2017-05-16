@@ -11,9 +11,11 @@ import org.springframework.stereotype.Component;
 
 import com.bpt.entity.Contract;
 import com.bpt.entity.ContractInvoice;
+import com.bpt.entity.ContractPayment;
 import com.bpt.entity.ContractPaymentDetail;
 import com.bpt.service.ContractInvoiceService;
 import com.bpt.service.ContractPaymentDetailService;
+import com.bpt.service.ContractPaymentService;
 import com.bpt.service.ItemService;
 import com.bpt.ui.component.ERPPanel;
 import com.bpt.util.NotificationUtil;
@@ -42,6 +44,7 @@ public class ContractInvoiceView extends CustomComponent  implements View, Invoi
 
 	private Table table ;
 
+	@Autowired
 	private ContractInvoiceService contractInvoiceService;
 
 	@Autowired
@@ -49,6 +52,9 @@ public class ContractInvoiceView extends CustomComponent  implements View, Invoi
 
 	@Autowired
 	private ContractPaymentDetailService contractPaymentDetailService;
+	
+	@Autowired
+	private ContractPaymentService contractPaymentService;
 
 	private BeanItemContainer<ContractInvoice> container;
 
@@ -270,7 +276,8 @@ public class ContractInvoiceView extends CustomComponent  implements View, Invoi
 		Set<ContractPaymentDetail> conList = new HashSet<>();
 		for(ContractPaymentDetail contractPaymentDetail:contractPaymentDetailList){
 			// 如果该付款的状态不是Cancel
-			if(contractPaymentDetail.getPayment().getPaymentStatus().getId()!=ItemConstants.ITEM_PAYMENT_CANCEL){
+			ContractPayment payment = contractPaymentService.findById(contractPaymentDetail.getPaymentId());
+			if(payment!=null&&payment.getPaymentStatus().getId()!=ItemConstants.ITEM_PAYMENT_CANCEL){
 				conList.add(contractPaymentDetail);
 			}
 		}

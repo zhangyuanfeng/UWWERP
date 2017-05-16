@@ -14,10 +14,12 @@ import org.springframework.stereotype.Component;
 import org.tepi.filtertable.paged.PagedFilterTable;
 
 import com.bpt.entity.ContractInvoice;
+import com.bpt.entity.ContractPayment;
 import com.bpt.entity.ContractPaymentDetail;
 import com.bpt.entity.Item;
 import com.bpt.service.ContractInvoiceService;
 import com.bpt.service.ContractPaymentDetailService;
+import com.bpt.service.ContractPaymentService;
 import com.bpt.service.InvoiceSearchService;
 import com.bpt.service.ItemService;
 import com.bpt.ui.view.physical.Contract.Invoice.AddContractInvoiceWindow;
@@ -63,7 +65,9 @@ public class InvoiceSearch extends CustomComponent {
 	private ContractPaymentDetailService contractPaymentDetailService;
 	@Autowired
 	private InvoiceSearchService invoiceSearchService;
-
+	@Autowired
+	private ContractPaymentService contractPaymentService;
+	
 	private MenuBar statusMenuBar;
 	private Button setRequest;
 	private Button addInvoice;
@@ -293,7 +297,8 @@ public class InvoiceSearch extends CustomComponent {
 		Set<ContractPaymentDetail> conList = new HashSet<>();
 		for(ContractPaymentDetail contractPaymentDetail:contractPaymentDetailList){
 			// 如果该付款的状态不是Cancel
-			if(contractPaymentDetail.getPayment().getPaymentStatus().getId()!=ItemConstants.ITEM_PAYMENT_CANCEL){
+			ContractPayment payment = contractPaymentService.findById(contractPaymentDetail.getPaymentId());
+			if(payment!=null&&payment.getPaymentStatus().getId()!=ItemConstants.ITEM_PAYMENT_CANCEL){
 				conList.add(contractPaymentDetail);
 			}
 		}

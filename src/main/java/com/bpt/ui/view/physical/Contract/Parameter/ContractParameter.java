@@ -382,7 +382,7 @@ public class ContractParameter extends CustomComponent {
 				});
 				
 				//不是WMT和DMT的指标可以添加子项
-				Button addBtn=new Button(StringConstants.ADD);
+				Button addBtn=new Button(StringConstants.EditPenalty);
 				addBtn.addStyleName("erp-btn erp-dark");
 				//未实例化的不添加按钮
 				if(resourceComponent.getId()!=null){

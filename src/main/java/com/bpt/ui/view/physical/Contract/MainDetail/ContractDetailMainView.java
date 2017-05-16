@@ -2251,8 +2251,12 @@ public class ContractDetailMainView extends CustomComponent {
 		if (contract.getOfferCounterparty() != null) {
 			String txt = contract.getOfferCounterparty().getCompanyCode();
 			if (amendContract != null) {
-				String amendTxt = amendContract.getOfferCounterparty().getCompanyCode();
-				offerCounterparty.setValue(this.getAmend(txt, amendTxt));
+				if(amendContract.getOfferCounterparty() !=null ){
+					String amendTxt = amendContract.getOfferCounterparty().getCompanyCode();
+					offerCounterparty.setValue(this.getAmend(txt, amendTxt));
+				}else{
+					offerCounterparty.setValue(this.getAmend(txt, ""));
+				}
 			} else {
 				offerCounterparty.setValue(txt);
 			}

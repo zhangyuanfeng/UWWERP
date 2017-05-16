@@ -874,8 +874,6 @@ public class IntentionDetailView extends CustomComponent {
 		ContractStatus status = contractStatusService.findById(ItemConstants.CONTRACT_STATUS_ContractDraft);
 		contract.setStatusId(status);
 
-		contract.setCreateBy(getCurrentUser());
-		contract.setCreateTime(new Date());
 		contract.setUpdateBy(getCurrentUser());
 		contract.setUpdateTime(new Date());
 
