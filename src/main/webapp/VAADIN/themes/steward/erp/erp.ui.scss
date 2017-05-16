@@ -108,6 +108,9 @@
   .erp-txt-white {
     color: #ffffff !important;
   }
+  .erp-txt-black {
+    color: #0D0D0D !important;
+  }
   .erp-txt-zs {
     color: #A567E2 !important;
   }
@@ -1257,5 +1260,9 @@ color:red;
 
   .erp-sidebar-toggle.erp-btn.erp-dark{
     background: transparent;
+  }
+  
+  .erp-calendar{
+  	background: white;
   }
 }

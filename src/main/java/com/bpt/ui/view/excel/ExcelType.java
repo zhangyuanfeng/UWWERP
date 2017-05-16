@@ -3,12 +3,14 @@ package com.bpt.ui.view.excel;
 import com.bpt.ui.view.excel.market.MarketElementExcelView;
 import com.bpt.ui.view.excel.market.MarketElementManageView;
 import com.bpt.ui.view.excel.market.approval.MarketElementTmpApproval;
+import com.bpt.ui.view.excel.market.summary.MarketElementSummaryView;
 
 public enum ExcelType {
 
-	MARKET_EXCEL("市场数据", MarketElementExcelView.MARKET_ELEMENT_EXCEL_VIEW, "市场数据Excel导入、模版"),
+	MARKET_EXCEL("市场数据导入", MarketElementExcelView.MARKET_ELEMENT_EXCEL_VIEW, "市场数据Excel导入、模版"),
 	MARKET_APPROVAL("市场数据审批",MarketElementTmpApproval.MARK_ETELEMENT_TMP_APPROVAL,"市场数据审批"),
-    MARKET_MANAGE("市场数据查询",MarketElementManageView.MARKET_ELEMENT_MANAGE_VIEW,"市场数据查询");	
+    MARKET_MANAGE("市场数据查询",MarketElementManageView.MARKET_ELEMENT_MANAGE_VIEW,"市场数据查询"),
+	MARKET_SUMMARY("市场数据摘要", MarketElementSummaryView.MARKET_ELEMENT__VIEW,"市场数据摘要");	
 
 	/**
 	 * 模块

@@ -10915,6 +10915,10 @@ div.v-layout.v-horizontal.v-widget {
 	color: #ffffff !important;
 }
 
+.steward .erp-txt-black {
+	color: #0D0D0D !important;
+}
+
 .steward .erp-txt-zs {
 	color: #A567E2 !important;
 }
@@ -12065,6 +12069,10 @@ div.v-layout.v-horizontal.v-widget {
 
 .steward .erp-sidebar-toggle.erp-btn.erp-dark {
 	background: transparent;
+}
+
+.steward .erp-calendar {
+	background: white;
 }
 
 .steward .erp-clearfix:before, .steward .erp-clearfix:after {
