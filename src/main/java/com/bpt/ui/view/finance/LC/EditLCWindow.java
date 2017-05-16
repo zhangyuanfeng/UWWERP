@@ -3,7 +3,9 @@ package com.bpt.ui.view.finance.LC;
 import java.text.DecimalFormat;
 import java.text.SimpleDateFormat;
 import java.util.Date;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import java.util.Vector;
 
 import org.activiti.engine.TaskService;
@@ -11,17 +13,25 @@ import org.activiti.engine.task.Task;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 
+import com.bpt.configure.FtpSource;
 import com.bpt.entity.Company;
+import com.bpt.entity.Contract;
+import com.bpt.entity.ContractEventFile;
+import com.bpt.entity.ContractShipmentEvent;
 import com.bpt.entity.Item;
 import com.bpt.entity.ItemGroup;
 import com.bpt.entity.LcResourceMapping;
 import com.bpt.entity.Letterofcredit;
 import com.bpt.entity.User;
 import com.bpt.service.CompanyService;
+import com.bpt.service.ContractEventFileService;
+import com.bpt.service.ContractShipmentEventService;
 import com.bpt.service.ItemService;
 import com.bpt.service.LCResourceService;
 import com.bpt.service.LCService;
+import com.bpt.ui.component.MessageBox;
 import com.bpt.util.EnumUtil;
+import com.bpt.util.FtpFileReceiver;
 import com.bpt.util.NotificationUtil;
 import com.bpt.util.NumberUtils;
 import com.constant.ItemConstants;
@@ -30,6 +40,9 @@ import com.constant.StringConstants;
 import com.vaadin.data.Validator.InvalidValueException;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.data.validator.StringLengthValidator;
+import com.vaadin.server.FileDownloader;
+import com.vaadin.server.FontAwesome;
+import com.vaadin.server.StreamResource;
 import com.vaadin.server.VaadinSession;
 import com.vaadin.ui.AbstractSelect.ItemCaptionMode;
 import com.vaadin.ui.Alignment;
@@ -41,7 +54,11 @@ import com.vaadin.ui.HorizontalLayout;
 import com.vaadin.ui.Label;
 import com.vaadin.ui.Table;
 import com.vaadin.ui.Table.ColumnGenerator;
+import com.vaadin.ui.Upload.SucceededEvent;
+import com.vaadin.ui.Upload.SucceededListener;
 import com.vaadin.ui.TextField;
+import com.vaadin.ui.UI;
+import com.vaadin.ui.Upload;
 import com.vaadin.ui.VerticalLayout;
 import com.vaadin.ui.Window;
 
@@ -103,14 +120,26 @@ public class EditLCWindow extends Window {
 	private List<LcResourceMapping> LcResourceMappingList;
 	
 	private LCFinanceRefresh lcRefresh;
-		
+	
 	private TaskService taskService;
 	private EnumUtil eu;
+	
+	private ApplicationContext context;
+	
+	private Set<ContractEventFile> contractEventFileList = new HashSet<ContractEventFile>();
+	private Upload upload;
+	private FtpSource ftpSource;
+    private ContractEventFileService contractEventFileService;
+    private BeanItemContainer<ContractEventFile> contractEventFileContainer;
+    private Table fileTable;
+    private ContractShipmentEventService contractShipmentEventService;
+    private  ContractShipmentEvent  contractShipmentEvent;
+    
 	
 	public EditLCWindow(@Autowired ApplicationContext context, LCFinanceRefresh lcRefresh)  {  
 		super(); // Set window caption			
 		center();
-		
+		this.context=context;
 		this.lcRefresh = lcRefresh;
 		
 		itemService = context.getBean(ItemService.class);
@@ -124,6 +153,10 @@ public class EditLCWindow extends Window {
 		LcResourceMappingList = new Vector<LcResourceMapping>(); 
 				
 		taskService = context.getBean(TaskService.class);
+		
+		contractShipmentEventService=context.getBean(ContractShipmentEventService.class);
+		
+		contractEventFileService=context.getBean(ContractEventFileService.class);
 		
 		eu = context.getBean(EnumUtil.class);
 		//Panel panel = new Panel();
@@ -460,6 +493,10 @@ public class EditLCWindow extends Window {
 		financeGrid.addComponent(LCDate, 4, 1);
 		financeGrid.addComponent(LCDateValue, 5, 1);
 		
+		//附件表格布局
+		VerticalLayout tableLayout=buildFile();
+		mainLayout.addComponents(tableLayout);
+		
 		// 提交
 		HorizontalLayout ActionLayout = new HorizontalLayout();
 		mainLayout.addComponent(ActionLayout);
@@ -522,6 +559,10 @@ public class EditLCWindow extends Window {
 				lc = lcService.save(lc);
 			}
 			
+			for(ContractEventFile contractEventFile:contractEventFileList){
+				
+				contractEventFileService.save(contractEventFile);
+			}
 		    commitAfter();						
 		});
 		
@@ -716,6 +757,28 @@ public class EditLCWindow extends Window {
 				rejected.setVisible(false);
 			}
 			
+			//由信用证找到合同
+			List<LcResourceMapping>  lcResourceMappingList=
+			        lcResourceService.findByLetterofcredit(lc);
+			Contract contractt=null;
+			for(LcResourceMapping lcResourceMapping:lcResourceMappingList){			
+				contractt = lcResourceMapping.getResource().getContract();
+			}
+			//获得合同的事件
+			Item eventItem=itemService.findById(ItemConstants.ITEM_CONTRACT);
+			contractShipmentEvent  =
+		         contractShipmentEventService.findByContractAndEventId(contractt, eventItem);
+			
+			List<ContractEventFile> contractEventFileListt=
+			    contractEventFileService.findByEventLinkTypeAndEventLinkId("LC", lc.getId());
+			
+			contractEventFileList.clear();
+			for(ContractEventFile contractEventFile:contractEventFileListt){
+				contractEventFileList.add(contractEventFile);
+			}
+			
+			contractEventFileContainer.removeAllItems();
+			contractEventFileContainer.addAll(contractEventFileListt);
 	}
 	
 
@@ -744,4 +807,139 @@ public class EditLCWindow extends Window {
 	private User getCurrentUser() {
         return (User) VaadinSession.getCurrent().getAttribute(User.class.getName());
     }
+	
+	//附件布局
+	private VerticalLayout buildFile(){
+		VerticalLayout  filelayout=new VerticalLayout();
+		Label attachLabel=new Label(StringConstants.Attachment_upload);
+		FtpFileReceiver receiver = new FtpFileReceiver();
+		upload = new Upload(null, receiver);
+		upload.addStyleName("erp-primary");
+		
+		fileTable = new Table();
+		fileTable.addStyleName("erp-table erp-table-striped");
+		fileTable.setWidth("100%");
+
+		contractEventFileContainer = new BeanItemContainer<ContractEventFile>(ContractEventFile.class);
+		fileTable.setContainerDataSource(contractEventFileContainer);
+		fileTable.setColumnHeader("fileName", StringConstants.FILE_NAME);
+		fileTable.setColumnHeader("attachmentType", StringConstants.Attachment_Type);
+		fileTable.setColumnHeader("upLoadUser", StringConstants.UpLoad_User);
+		fileTable.setColumnHeader("uploadTime", StringConstants.File_Upload_Time);		
+		fileTable.setColumnHeader("action", StringConstants.ACTION);
+
+		// 附件类型
+		fileTable.addGeneratedColumn("attachmentType", new ColumnGenerator() {
+			@Override
+			public Object generateCell(Table source, Object itemId, Object columnId) {
+				ContractEventFile contractEventFile = (ContractEventFile) itemId;
+
+				return new Label(contractEventFile.getAttachmentType().getName());
+
+			}
+		});
+		fileTable.addGeneratedColumn("upLoadUser", new ColumnGenerator() {
+			@Override
+			public Object generateCell(Table source, Object itemId, Object columnId) {
+				ContractEventFile contractEventFile = (ContractEventFile) itemId;
+				if (contractEventFile.getUpLoadUser() == null)
+					return null;
+				else
+					return new Label(contractEventFile.getUpLoadUser().getUserid());
+			}
+		});
+
+		fileTable.addGeneratedColumn("action", new ColumnGenerator() {
+			@Override
+			public Object generateCell(final Table source, final Object itemId, Object columnId) {
+				ContractEventFile contractEventFile = (ContractEventFile) itemId;
+				HorizontalLayout operationLayout = new HorizontalLayout();
+				// Download Button
+				Button downloadButton = new Button(FontAwesome.DOWNLOAD);
+				String oldname = contractEventFile.getFileName();
+				String newName = contractEventFile.getFileLocation();
+				FileDownloader fileDownloader = new FileDownloader(
+						new StreamResource(context.getBean(FtpSource.class, newName), oldname));
+				fileDownloader.extend(downloadButton);
+
+				// Delete Button
+				Button deleteBtn = new Button(FontAwesome.TRASH_O);
+				deleteBtn.addClickListener(e -> {
+					// 删除的弹窗
+					UI.getCurrent().addWindow(buildDeleteFileMessageBox(contractEventFile));
+				});
+				operationLayout.addComponents(downloadButton, deleteBtn);
+
+				return operationLayout;
+			}
+		});
+		fileTable.setPageLength(5);
+		fileTable.setVisibleColumns("fileName", "attachmentType", "upLoadUser", "uploadTime", "action");
+
+		filelayout.addComponents(attachLabel, upload, fileTable);
+	    //附件类型
+	    Item typeItem=itemService.findById(ItemConstants.ITEM_LC_SWIFT);
+
+		// 点击上传
+		ftpSource = context.getBean(FtpSource.class, receiver);
+		upload.addSucceededListener(new SucceededListener() {
+			@Override
+			public void uploadSucceeded(SucceededEvent event) {
+				// create object
+				ContractEventFile contractEventFile = new ContractEventFile();
+				contractEventFile.setFileName(receiver.getOldName());
+				contractEventFile.setFileLocation(receiver.getNewName());
+				contractEventFile.setUploadTime(new Date());
+				contractEventFile.setEventLinkType("LC");
+				contractEventFile.setUpLoadUser(getCurrentUser());
+				contractEventFile.setContractShipmentEvent(contractShipmentEvent);
+				contractEventFile.setAttachmentType(typeItem);
+				contractEventFile.setEventLinkId(lc.getId());
+				if (!contractEventFile.getFileName().equals("") && contractEventFile.getFileName() != null) {
+					ftpSource.uploadFileFtp();
+					contractEventFileList.add(contractEventFile);					
+					contractEventFileContainer.removeAllItems();
+					contractEventFileContainer.addAll(contractEventFileList);
+				}else {
+					NotificationUtil.error("Please select the correct file upload ");
+				}					
+			}
+		});
+		return filelayout;
+		
+	}
+	
+	public MessageBox buildDeleteFileMessageBox(ContractEventFile contractEventFile) {
+		MessageBox box = new MessageBox();
+		box.setBtnDeleteIcon();
+		box.setInfo("Are you sure you want to delete ？");
+		box.setYesBtnEvent(e -> {
+			box.close();
+			deleteFile(contractEventFile);
+		});
+		box.setNoBtnEvent(e -> {
+			box.close();
+		});
+		return box;
+	}
+
+	private void deleteFile(ContractEventFile contractEventFile) {
+		if (contractEventFile.getId() == null) {
+			// Delete this file from FTP
+			ftpSource.deleteFileFtp(contractEventFile.getFileLocation());
+		} else {
+			// Delete this file from FTP
+			ftpSource.deleteFileFtp(contractEventFile.getFileLocation());
+			// Delete this file from DB
+			contractEventFileService.delete(contractEventFile);
+		}
+		contractEventFileList.remove(contractEventFile);
+		contractEventFileContainer.removeAllItems();
+		contractEventFileContainer.addAll(contractEventFileList);
+		table.setPageLength(table.getItemIds().size());
+
+	}
+
+
+	
 }

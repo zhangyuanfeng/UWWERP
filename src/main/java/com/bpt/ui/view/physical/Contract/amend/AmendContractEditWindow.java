@@ -1,5 +1,7 @@
 package com.bpt.ui.view.physical.Contract.amend;
 
+import java.text.DateFormat;
+import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.List;
 
@@ -73,6 +75,9 @@ public class AmendContractEditWindow extends Window{
 	private ComboBox TeamValue;
 	private BeanItemContainer<CompanyTeam> TeamContainer;
 	private Button saveBtn;
+	private Label paymentDueDate;
+	private Label dayLabel;
+	private DateField paymentDueDateDte;
     @Autowired
 	private ItemService itemService;
     @Autowired
@@ -150,7 +155,20 @@ public class AmendContractEditWindow extends Window{
 			NotificationUtil.error("PaymentTermsValue can not be null");
 			return false;
 		}
-
+		if (paymentDueDateDte.isVisible()){
+			if(paymentDueDateDte.getValue() == null){
+				NotificationUtil.error("Date can not be null");
+				return false;
+			}
+		}
+		
+		if(paymentDueDateTxt.isVisible()){
+			if(paymentDueDateTxt.getValue().trim().equals("")){
+				NotificationUtil.error("Date can not be null");
+				return false;
+			}
+		}
+			
 		return true;
 	}
 	
@@ -218,10 +236,20 @@ public class AmendContractEditWindow extends Window{
 		if (offerCounterpartyValue.getValue() != null)
 			contract.setOfferCounterparty((Company) offerCounterpartyValue.getValue());
 
+		SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
+		
 		if (paymentDueDatePre.getValue() == null )
 			contract.setPaymentDueDate(null);
-		else
-			contract.setPaymentDueDate(paymentDueDatePre.getValue() + paymentDueDateTxt.getValue());
+		else{
+			if (paymentDueDatePre.getValue().equals("DD")) {
+				String d = "";
+				if (paymentDueDateDte.getValue() != null)
+					d = sdf.format(paymentDueDateDte.getValue());
+				contract.setPaymentDueDate(paymentDueDatePre.getValue() + d);
+			} else {
+				contract.setPaymentDueDate(paymentDueDatePre.getValue() + paymentDueDateTxt.getValue());
+			}
+		}
 
 		if (TeamValue.getValue() != null) {
 			contract.setCostCenter((CompanyTeam) TeamValue.getValue());
@@ -447,9 +475,10 @@ public class AmendContractEditWindow extends Window{
 
 		// ****************************** Line 7 *****************************
 		// PaymentDueDate
-		Label paymentDueDate = new Label(StringConstants.Payment_Due_Date);
+		paymentDueDate = new Label();
+		paymentDueDate.addStyleName("erp-form-label");
 		HorizontalLayout paymentDueDateLayout = new HorizontalLayout();
-		paymentDueDateLayout.setWidth("200px");
+		paymentDueDateLayout.setWidth("250px");
 		paymentDueDatePre = new ComboBox();
 		paymentDueDatePre.setWidth("80px");
 		paymentDueDatePre.setNullSelectionItemId("");
@@ -463,9 +492,25 @@ public class AmendContractEditWindow extends Window{
 		paymentDueDatePre.addItem("DD");
 		paymentDueDatePre.setItemCaption("DD", StringConstants.DD);
 		
+		VerticalLayout varyLayout = new VerticalLayout();
+		dayLabel = new Label("days");
 		paymentDueDateTxt = new TextField();
-		paymentDueDateTxt.setWidth("100px");
-		paymentDueDateLayout.addComponents(paymentDueDatePre, paymentDueDateTxt);
+		paymentDueDateTxt.setWidth("70px");
+		paymentDueDateTxt.setRequired(true);
+		paymentDueDateTxt.addValidator(new RegexpValidator("^\\d{1,10}$", "The Days is a positive Integer."));
+		paymentDueDateLayout.addComponents(paymentDueDatePre, varyLayout,dayLabel);
+		
+		varyLayout.addComponent(paymentDueDateTxt);
+		varyLayout.setComponentAlignment(paymentDueDateTxt, Alignment.MIDDLE_LEFT);
+		
+		paymentDueDateDte = new DateField();
+		varyLayout.addComponent(paymentDueDateDte);
+		varyLayout.setComponentAlignment(paymentDueDateDte, Alignment.MIDDLE_LEFT);
+		paymentDueDateDte.setVisible(true);
+		paymentDueDateDte.setRequired(true);
+		paymentDueDateDte.setWidth("120px");
+		paymentDueDateDte.setDateFormat("yyyy-MM-dd");
+		paymentDueDateDte.setRequiredError("Date can not be null.");
 
 		// Payment Terms
 		Label PaymentTerms = new Label(StringConstants.Payment_Terms);
@@ -543,10 +588,10 @@ public class AmendContractEditWindow extends Window{
 		grid.addComponent(TraderValue, 1, 5);
 		grid.addComponent(CostCenter, 2, 5);
 		grid.addComponent(TeamValue, 3, 5);
-		grid.addComponent(paymentDueDate, 0, 6);
-		grid.addComponent(paymentDueDateLayout, 1, 6);
-		grid.addComponent(PaymentTerms, 2, 6);
-		grid.addComponent(PaymentTermsValue, 3, 6);
+		grid.addComponent(PaymentTerms, 0, 6);
+		grid.addComponent(PaymentTermsValue, 1, 6);
+		grid.addComponent(paymentDueDate, 2, 6);
+		grid.addComponent(paymentDueDateLayout, 3, 6);
 		grid.addComponent(paymentTermsRemarksLabel, 0, 7);
 		grid.addComponent(paymentTermsRemarksValue, 1, 7, 5, 7);
 		grid.addComponent(strategyLabel, 0, 8);
@@ -593,10 +638,82 @@ public class AmendContractEditWindow extends Window{
 		TeamValue.setValue(contract.getCostCenter());
 		
 		OperationUserValue.setValue(contract.getOperationUserId());
-				
-		paymentDueDateTxt.setValue(contract.getPaymentDueDate());
 		
 		PaymentTermsValue.setValue(contract.getPaymentTermId());
+						
+		Item its = (Item) PaymentTermsValue.getValue();
+		if (its != null) {
+			if (its.getName().equals("L/C")) {
+				paymentDueDate.setValue(StringConstants.LATEST_LC_ISSUE_DATE+":");
+			} else {
+				paymentDueDate.setValue(StringConstants.LATEST_PAYMENT_DUE_DATE+":");
+				paymentDueDatePre.addItem("BD");
+				paymentDueDatePre.setItemCaption("BD", "Before Laycan Start");
+			}
+		} else {
+			paymentDueDate.setValue(StringConstants.LATEST_LC_ISSUE_DATE+":");
+		}
+		
+		String name = contract.getPaymentDueDate();
+		String lastName = "";
+		if (name != null) {
+			String preName = name.substring(0, 2);
+			if (preName.equals("LD")) {
+				paymentDueDatePre.select("LD");
+			} else if (preName.equals("CD")) {
+				paymentDueDatePre.select("CD");
+			} else if (preName.equals("DD")) {
+				paymentDueDatePre.select("DD");
+			} else if (preName.equals("BD")){
+				paymentDueDatePre.select("BD");
+			}
+		}
+		if(paymentDueDatePre.getValue().equals("DD")){
+			dayLabel.setVisible(false);
+		}		
+		if (contract.getPaymentDueDate() != null) {
+			String paymentDueDatevalue = contract.getPaymentDueDate();
+			if (!StringUtils.isTrimEmpty(paymentDueDatevalue)) {
+				if (paymentDueDatevalue.startsWith("DD")) {
+					paymentDueDatePre.select("DD");
+
+					String str = paymentDueDatevalue.substring(2, paymentDueDatevalue.length());
+					Date date = null;
+					DateFormat df = new SimpleDateFormat("yyyy-MM-dd");
+					try {
+						if (!StringUtils.isTrimEmpty(str))
+							date = df.parse(str);
+					} catch (java.text.ParseException e1) {
+						e1.printStackTrace();
+					}
+					dayLabel.setVisible(false);
+					paymentDueDateDte.setValue(date);
+					paymentDueDateDte.setVisible(true);
+					paymentDueDateDte.setRequired(true);
+
+					paymentDueDateTxt.setVisible(false);
+					paymentDueDateTxt.setRequired(false);
+
+				} else {
+					if (paymentDueDatevalue.startsWith("LD")) {
+						paymentDueDatePre.select("LD");
+					} else if (paymentDueDatevalue.startsWith("CD")) {
+						paymentDueDatePre.select("CD");
+					} else if (paymentDueDatevalue.startsWith("BD")){
+						paymentDueDatePre.select("BD");
+					}
+
+					paymentDueDateDte.setVisible(false);
+					paymentDueDateDte.setRequired(false);
+					dayLabel.setVisible(true);
+					paymentDueDateTxt.setValue(paymentDueDatevalue.substring(2, paymentDueDatevalue.length()));
+					paymentDueDateTxt.setVisible(true);
+					paymentDueDateTxt.setRequired(true);
+				}
+			}
+		}
+
+		//paymentDueDateTxt.setValue(contract.getPaymentDueDate());
 				
 		if (contract.getPaymentTermsRemarks() != null && !contract.getPaymentTermsRemarks().equals(""))
 			paymentTermsRemarksValue.setValue(contract.getPaymentTermsRemarks());
@@ -729,6 +846,49 @@ public class AmendContractEditWindow extends Window{
 				ICounterpartyValue.setValue(company);
 			}
 		});
+		
+		PaymentTermsValue.addValueChangeListener(e -> {
+			Item it = (Item) PaymentTermsValue.getValue();
+			if (it != null) {
+				if (it.getName().equals("L/C")) {
+					paymentDueDate.setValue(StringConstants.LATEST_LC_ISSUE_DATE+":");
+					if(!paymentDueDatePre.getItemCaption("BD").equals("")){
+						paymentDueDatePre.removeItem("BD");	
+					}
+				} else {
+					paymentDueDate.setValue(StringConstants.LATEST_PAYMENT_DUE_DATE+":");
+					paymentDueDatePre.addItem("BD");
+					paymentDueDatePre.setItemCaption("BD", "Before Laycan Start");
+				}
+			} else {
+				paymentDueDate.setValue(StringConstants.LATEST_LC_ISSUE_DATE+":");
+				if(!paymentDueDatePre.getItemCaption("BD").equals("")){
+					paymentDueDatePre.removeItem("BD");	
+				}
+			}
+		});
+		
+		paymentDueDatePre.addValueChangeListener(e -> {
+			if (paymentDueDatePre.getValue() != null) {
+				if (paymentDueDatePre.getValue().equals("DD")) {
+					paymentDueDateDte.setVisible(true);
+					paymentDueDateDte.setRequired(true);
+
+					dayLabel.setVisible(false);
+					paymentDueDateTxt.setVisible(false);
+					paymentDueDateTxt.setRequired(false);
+				} else if (paymentDueDatePre.getValue().equals("LD") || paymentDueDatePre.getValue().equals("CD") || paymentDueDatePre.getValue().equals("BD")) {
+					paymentDueDateDte.setVisible(false);
+					paymentDueDateDte.setRequired(false);
+
+					paymentDueDateTxt.setValue("");
+					dayLabel.setVisible(true);
+					paymentDueDateTxt.setVisible(true);
+					paymentDueDateTxt.setRequired(true);
+				}
+			}
+
+		});		
 	}
 
 	private User getCurrentUser() {

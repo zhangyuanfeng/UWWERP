@@ -1436,31 +1436,6 @@ public class ContractDetailMainView extends CustomComponent {
 
 		Label paymentDueDate = new Label();
 
-		Item its = (Item) PaymentTermsValue.getValue();
-		if (its != null) {
-			if (its.getName().equals("L/C")) {
-				paymentDueDate.setValue(StringConstants.LATEST_LC_ISSUE_DATE+":");
-			} else {
-				paymentDueDate.setValue(StringConstants.LATEST_PAYMENT_DUE_DATE+":");
-			}
-		} else {
-			paymentDueDate.setValue(StringConstants.LATEST_LC_ISSUE_DATE+":");
-		}
-
-		PaymentTermsValue.addValueChangeListener(e -> {
-			Item it = (Item) PaymentTermsValue.getValue();
-			if (it != null) {
-				if (it.getName().equals("L/C")) {
-					paymentDueDate.setValue(StringConstants.LATEST_LC_ISSUE_DATE+":");
-				} else {
-					paymentDueDate.setValue(StringConstants.LATEST_PAYMENT_DUE_DATE+":");
-				}
-			} else {
-				paymentDueDate.setValue(StringConstants.LATEST_LC_ISSUE_DATE+":");
-			}
-
-		});
-
 		// zcx最后付款日期
 
 		paymentDueDate.addStyleName("erp-form-label");
@@ -1481,6 +1456,41 @@ public class ContractDetailMainView extends CustomComponent {
 		paymentDueDatePre.addItem("DD");
 		paymentDueDatePre.setItemCaption("DD", "Determine the date");
 		paymentDueDatePre.select("DD");
+		//payment terms的值为lc时，不添加'Before Laycan Start' BE-691
+		Item its = (Item) PaymentTermsValue.getValue();
+		if (its != null) {
+			if (its.getName().equals("L/C")) {
+				paymentDueDate.setValue(StringConstants.LATEST_LC_ISSUE_DATE+":");
+			} else {
+				paymentDueDate.setValue(StringConstants.LATEST_PAYMENT_DUE_DATE+":");
+				paymentDueDatePre.addItem("BD");
+				paymentDueDatePre.setItemCaption("BD", "Before Laycan Start");
+			}
+		} else {
+			paymentDueDate.setValue(StringConstants.LATEST_LC_ISSUE_DATE+":");
+		}
+			
+		PaymentTermsValue.addValueChangeListener(e -> {
+			Item it = (Item) PaymentTermsValue.getValue();
+			if (it != null) {
+				if (it.getName().equals("L/C")) {
+					paymentDueDate.setValue(StringConstants.LATEST_LC_ISSUE_DATE+":");
+					if(!paymentDueDatePre.getItemCaption("BD").equals("")){
+						paymentDueDatePre.removeItem("BD");	
+					}
+				} else {
+					paymentDueDate.setValue(StringConstants.LATEST_PAYMENT_DUE_DATE+":");
+					paymentDueDatePre.addItem("BD");
+					paymentDueDatePre.setItemCaption("BD", "Before Laycan Start");
+				}
+			} else {
+				paymentDueDate.setValue(StringConstants.LATEST_LC_ISSUE_DATE+":");
+				if(!paymentDueDatePre.getItemCaption("BD").equals("")){
+					paymentDueDatePre.removeItem("BD");	
+				}
+			}
+		});
+
 
 		String name = contract.getPaymentDueDate();
 		String lastName = "";
@@ -1492,6 +1502,8 @@ public class ContractDetailMainView extends CustomComponent {
 				paymentDueDatePre.select("CD");
 			} else if (preName.equals("DD")) {
 				paymentDueDatePre.select("DD");
+			} else if (preName.equals("BD")){
+				paymentDueDatePre.select("BD");
 			}
 			lastName = name.substring(2, name.length());
 		}
@@ -1555,6 +1567,8 @@ public class ContractDetailMainView extends CustomComponent {
 						paymentDueDatePre.select("LD");
 					} else if (paymentDueDatevalue.startsWith("CD")) {
 						paymentDueDatePre.select("CD");
+					} else if (paymentDueDatevalue.startsWith("BD")){
+						paymentDueDatePre.select("BD");
 					}
 
 					paymentDueDateDte.setVisible(false);
@@ -1578,8 +1592,7 @@ public class ContractDetailMainView extends CustomComponent {
 					dayLabel.setVisible(false);
 					paymentDueDateTxt.setVisible(false);
 					paymentDueDateTxt.setRequired(false);
-				} else if (paymentDueDatePre.getValue().equals("LD") || paymentDueDatePre.getValue().equals("CD")) {
-					System.out.println("CD/LD");
+				} else if (paymentDueDatePre.getValue().equals("LD") || paymentDueDatePre.getValue().equals("CD") || paymentDueDatePre.getValue().equals("BD")) {
 					paymentDueDateDte.setVisible(false);
 					paymentDueDateDte.setRequired(false);
 
@@ -2474,6 +2487,8 @@ public class ContractDetailMainView extends CustomComponent {
 				txt = lastName + " days after Contract Date";
 			} else if (preName.equals("DD")) {
 				txt = "Determine the date " + lastName;
+			} else if (preName.equals("BD")) {
+				txt = lastName + " days before Laycan Start";
 			}
 		}
 		if (amendContract != null) {
@@ -2488,6 +2503,8 @@ public class ContractDetailMainView extends CustomComponent {
 					amendTxt = lastName + " days after Contract Date";
 				} else if (preName.equals("DD")) {
 					amendTxt = "Determine the date " + lastName;
+				} else if (preName.equals("BD")) {
+					txt = lastName + " days before Laycan Start";
 				}
 			} else {
 				amendTxt = " ";
