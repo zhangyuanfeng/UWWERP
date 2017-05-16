@@ -2375,6 +2375,8 @@ public class ContractDetailMainView extends CustomComponent {
 
 		contractType.setContentMode(ContentMode.HTML);
 		contractType.setValue(null);
+		txt ="";
+		amendTxt = "";
 		if (contract.getContractTypeId() != null) {
 
 			txt = contract.getContractTypeId().getName();
@@ -2409,6 +2411,8 @@ public class ContractDetailMainView extends CustomComponent {
 		}
 		ciqDueDateLabel.setValue(this.getAmend(txt, amendTxt)+" Days");
 
+		txt ="";
+		amendTxt = "";
 		trader.setValue(null);
 		trader.setContentMode(ContentMode.HTML);
 		if (contract.getTraderId() != null) {
@@ -2423,6 +2427,8 @@ public class ContractDetailMainView extends CustomComponent {
 			// trader.setValue(contract.getTraderId().getUserid());
 		}
 
+		txt ="";
+		amendTxt = "";
 		costCenter.setValue(null);
 		costCenter.setContentMode(ContentMode.HTML);
 
@@ -2437,6 +2443,8 @@ public class ContractDetailMainView extends CustomComponent {
 			// costCenter.setValue(contract.getCostCenter().getName());
 		}
 
+		txt ="";
+		amendTxt = "";
 		operationUser.setValue(null);
 		operationUser.setContentMode(ContentMode.HTML);
 		if (contract.getOperationUserId() != null) {
@@ -2489,7 +2497,8 @@ public class ContractDetailMainView extends CustomComponent {
 		}
 		paymentDueDate.setValue(this.getAmend(txt, amendTxt));
 
-		
+		txt ="";
+		amendTxt = "";
 		paymentTerm.setValue(null);
 		paymentTerm.setContentMode(ContentMode.HTML);
 		if (contract.getPaymentTermId() != null) {
@@ -2515,7 +2524,8 @@ public class ContractDetailMainView extends CustomComponent {
 			PaymentDueDate.setValue(StringConstants.LATEST_LC_ISSUE_DATE+":");
 		}
 		
-		
+		txt ="";
+		amendTxt = "";
 		paymentTermsRemarksLabel.setValue(null);
 		paymentTermsRemarksLabel.setContentMode(ContentMode.HTML);
 		if (contract.getPaymentTermsRemarks() != null) {
@@ -2526,9 +2536,10 @@ public class ContractDetailMainView extends CustomComponent {
 		}
 		paymentTermsRemarksLabel.setValue(this.getAmend(txt, amendTxt));
 
+		txt ="";
+		amendTxt = "";
 		strategyLabel.setValue(null);
 		strategyLabel.setContentMode(ContentMode.HTML);
-		
 		if (contract.getStrategy() != null) {
 			txt = contract.getStrategy();
 		}else{

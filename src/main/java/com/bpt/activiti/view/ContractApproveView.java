@@ -599,6 +599,8 @@ public class ContractApproveView extends CustomComponent {
 			createDate.setValue(sdf.format(contract.getCreateTime()));
 		}
 
+		txt ="";
+		amendTxt = "";
 		contractType.setValue(null);
 		contractType.setContentMode(ContentMode.HTML);
 		if (contract.getContractTypeId() != null){
@@ -619,7 +621,8 @@ public class ContractApproveView extends CustomComponent {
 
 		ciqDueDateLabel.setContentMode(ContentMode.HTML);
 		ciqDueDateLabel.setValue(null);
-
+		txt ="";
+		amendTxt = "";
 		if (contract.getCiqDueDate() != null) {
 			txt = contract.getCiqDueDate().toString();
 			// ciqDueDateLabel.setValue(contract.getCiqDueDate().toString());
@@ -634,6 +637,8 @@ public class ContractApproveView extends CustomComponent {
 		}
 		ciqDueDateLabel.setValue(this.getAmend(txt, amendTxt)+" Days");
 		
+		txt ="";
+		amendTxt = "";
 		trader.setValue(null);
 		trader.setContentMode(ContentMode.HTML);
 		if (contract.getTraderId() != null){
@@ -648,6 +653,8 @@ public class ContractApproveView extends CustomComponent {
 //			trader.setValue(contract.getTraderId().getUserid());
 		}
 
+		txt ="";
+		amendTxt = "";
 		costCenter.setValue(null);
 		costCenter.setContentMode(ContentMode.HTML);
 		
@@ -662,6 +669,8 @@ public class ContractApproveView extends CustomComponent {
 //			costCenter.setValue(contract.getCostCenter().getName());
 		}
 
+		txt ="";
+		amendTxt = "";
 		operationUser.setValue(null);
 		operationUser.setContentMode(ContentMode.HTML);
 		if (contract.getOperationUserId() != null){
@@ -708,12 +717,12 @@ public class ContractApproveView extends CustomComponent {
 			}
 		}
 		
-		
 		paymentDueDate.setValue(this.getAmend(txt, amendTxt));
 
+		txt ="";
+		amendTxt = "";
 		paymentTerm.setValue(null);
 		paymentTerm.setContentMode(ContentMode.HTML);
-		
 		if (contract.getPaymentTermId() != null){
 
 			txt = contract.getPaymentTermId().getName();
@@ -736,9 +745,10 @@ public class ContractApproveView extends CustomComponent {
 			}
 		}
 		
+		txt ="";
+		amendTxt = "";
 		paymentTermsRemarksLabel.setValue(null);
 		paymentTermsRemarksLabel.setContentMode(ContentMode.HTML);
-		
 		if (contract.getPaymentTermsRemarks() != null){
 			txt = contract.getPaymentTermsRemarks();
 		}
@@ -747,6 +757,8 @@ public class ContractApproveView extends CustomComponent {
 		}
 		paymentTermsRemarksLabel.setValue(this.getAmend(txt, amendTxt));
 
+		txt ="";
+		amendTxt = "";
 		strategyLabel.setValue(null);
 		strategyLabel.setContentMode(ContentMode.HTML);
 		if (contract.getStrategy() != null){
@@ -756,8 +768,9 @@ public class ContractApproveView extends CustomComponent {
 			amendTxt = amendContract.getStrategy();
 		}
 		strategyLabel.setValue(this.getAmend(txt, amendTxt));
-		
 
+		txt ="";
+		amendTxt = "";
 		additionalRemarksLabel.setValue(null);
 		additionalRemarksLabel.setContentMode(ContentMode.HTML);
 		if (contract.getAdditionalRemarks() != null){
@@ -768,7 +781,6 @@ public class ContractApproveView extends CustomComponent {
 		}
 
 		additionalRemarksLabel.setValue(this.getAmend(txt, amendTxt));
-		
 	
 		Item contractEvent = new Item();
 		contractEvent.setId(ItemConstants.ITEM_CONTRACT);
