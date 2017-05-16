@@ -202,6 +202,9 @@ public class ItemConstants {
 
 	public static final int ITEM_LB_PENDING_APPROVE = 266;
 	public static final int ITEM_LB_APPROVED = 267;
+	
+	//lc swift
+	public static final int ITEM_LC_SWIFT=321;
 
 	// 采购费
 	public static final int ITEM_Provisional_Price_Cost = 29;

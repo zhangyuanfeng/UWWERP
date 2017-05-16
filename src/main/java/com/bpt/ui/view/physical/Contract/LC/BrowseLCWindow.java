@@ -3,26 +3,40 @@ package com.bpt.ui.view.physical.Contract.LC;
 import java.math.BigDecimal;
 import java.text.DecimalFormat;
 import java.text.SimpleDateFormat;
+import java.util.Date;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 
+import com.bpt.configure.FtpSource;
+import com.bpt.entity.ContractEventFile;
+import com.bpt.entity.ContractShipmentEvent;
+import com.bpt.entity.Item;
 import com.bpt.entity.LcResourceMapping;
 import com.bpt.entity.Letterofcredit;
 import com.bpt.entity.PriceIndex;
 import com.bpt.entity.ResourceComponent;
+import com.bpt.service.ContractEventFileService;
+import com.bpt.service.ContractShipmentEventService;
 import com.bpt.service.LCResourceService;
 import com.bpt.service.PriceIndexService;
 import com.bpt.service.ResourceComponentService;
+import com.bpt.ui.component.MessageBox;
 import com.bpt.ui.view.physical.Contract.LC.template.ImportApproval;
 import com.bpt.ui.view.physical.Contract.LC.template.LCApplication;
 import com.bpt.ui.view.physical.Contract.LC.template.LCExcelTemplate;
+import com.bpt.util.FtpFileReceiver;
+import com.bpt.util.NotificationUtil;
 import com.bpt.util.NumberUtils;
 import com.bpt.util.StringUtils;
+import com.constant.ItemConstants;
 import com.constant.StringConstants;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.server.FileDownloader;
+import com.vaadin.server.FontAwesome;
 import com.vaadin.server.StreamResource;
 import com.vaadin.ui.Alignment;
 import com.vaadin.ui.Button;
@@ -30,7 +44,11 @@ import com.vaadin.ui.GridLayout;
 import com.vaadin.ui.HorizontalLayout;
 import com.vaadin.ui.Label;
 import com.vaadin.ui.Table;
+import com.vaadin.ui.UI;
+import com.vaadin.ui.Upload;
 import com.vaadin.ui.Table.ColumnGenerator;
+import com.vaadin.ui.Upload.SucceededEvent;
+import com.vaadin.ui.Upload.SucceededListener;
 import com.vaadin.ui.VerticalLayout;
 import com.vaadin.ui.Window;
 
@@ -85,12 +103,20 @@ public class BrowseLCWindow extends Window {
 	
 	private ApplicationContext context;
 
+	private Set<ContractEventFile> contractEventFileList = new HashSet<ContractEventFile>();
+    private ContractEventFileService contractEventFileService;
+    private BeanItemContainer<ContractEventFile> contractEventFileContainer;
+    private Table fileTable;
+    private ContractShipmentEventService contractShipmentEventService;
+    private  ContractShipmentEvent  contractShipmentEvent;
+	
 	public BrowseLCWindow(@Autowired ApplicationContext context) {
 		super(); // Set window caption
 		center();
 		lcResourceService=context.getBean(LCResourceService.class);
 		priceComponentService=context.getBean(PriceIndexService.class);
 		resourceComponentService=context.getBean(ResourceComponentService.class);
+		contractEventFileService=context.getBean(ContractEventFileService.class);
 		this.context = context;
         initUI();
 	}
@@ -398,6 +424,11 @@ public class BrowseLCWindow extends Window {
 		financeGrid.addComponent(IssuingBankLabel, 3, 1);
 		financeGrid.addComponent(LCDate, 4, 1);
 		financeGrid.addComponent(LCDateLabel, 5, 1);
+		
+		//附件表格布局
+		VerticalLayout tableLayout=buildFile();
+		mainLayout.addComponents(tableLayout);
+
 
 		HorizontalLayout ActionLayout = new HorizontalLayout();
 		ActionLayout.addStyleName("erp-mb-15");
@@ -633,6 +664,84 @@ public class BrowseLCWindow extends Window {
 		StreamResource importApprovalResource = new StreamResource(importApprovalTemplate, "Import_Approval.xlsx"); 
 		FileDownloader importApprovalDownloader = new FileDownloader(importApprovalResource); 
 		importApprovalDownloader.extend(importApprovalDownload);
+		
+		List<ContractEventFile> contractEventFileListt=
+			    contractEventFileService.findByEventLinkTypeAndEventLinkId("LC", letterofcredit.getId());
+			
+			contractEventFileList.clear();
+			for(ContractEventFile contractEventFile:contractEventFileListt){
+				contractEventFileList.add(contractEventFile);
+			}
+			
+			contractEventFileContainer.removeAllItems();
+			contractEventFileContainer.addAll(contractEventFileListt);
+		
 	}
 	
+	//附件布局
+	private VerticalLayout buildFile(){
+		VerticalLayout  filelayout=new VerticalLayout();
+		Label attachLabel=new Label(StringConstants.Attachment_upload);
+		
+		fileTable = new Table();
+		fileTable.addStyleName("erp-table erp-table-striped");
+		fileTable.setWidth("100%");
+
+		contractEventFileContainer = new BeanItemContainer<ContractEventFile>(ContractEventFile.class);
+		fileTable.setContainerDataSource(contractEventFileContainer);
+		fileTable.setColumnHeader("fileName", StringConstants.FILE_NAME);
+		fileTable.setColumnHeader("attachmentType", StringConstants.Attachment_Type);
+		fileTable.setColumnHeader("upLoadUser", StringConstants.UpLoad_User);
+		fileTable.setColumnHeader("uploadTime", StringConstants.File_Upload_Time);		
+		fileTable.setColumnHeader("action", StringConstants.ACTION);
+
+		// 附件类型
+		fileTable.addGeneratedColumn("attachmentType", new ColumnGenerator() {
+			@Override
+			public Object generateCell(Table source, Object itemId, Object columnId) {
+				ContractEventFile contractEventFile = (ContractEventFile) itemId;
+
+				return new Label(contractEventFile.getAttachmentType().getName());
+
+			}
+		});
+		fileTable.addGeneratedColumn("upLoadUser", new ColumnGenerator() {
+			@Override
+			public Object generateCell(Table source, Object itemId, Object columnId) {
+				ContractEventFile contractEventFile = (ContractEventFile) itemId;
+				if (contractEventFile.getUpLoadUser() == null)
+					return null;
+				else
+					return new Label(contractEventFile.getUpLoadUser().getUserid());
+			}
+		});
+
+		fileTable.addGeneratedColumn("action", new ColumnGenerator() {
+			@Override
+			public Object generateCell(final Table source, final Object itemId, Object columnId) {
+				ContractEventFile contractEventFile = (ContractEventFile) itemId;
+				HorizontalLayout operationLayout = new HorizontalLayout();
+				// Download Button
+				Button downloadButton = new Button(FontAwesome.DOWNLOAD);
+				String oldname = contractEventFile.getFileName();
+				String newName = contractEventFile.getFileLocation();
+				FileDownloader fileDownloader = new FileDownloader(
+						new StreamResource(context.getBean(FtpSource.class, newName), oldname));
+				fileDownloader.extend(downloadButton);
+
+				operationLayout.addComponent(downloadButton);
+
+				return operationLayout;
+			}
+		});
+		fileTable.setPageLength(5);
+		fileTable.setVisibleColumns("fileName", "attachmentType", "upLoadUser", "uploadTime", "action");
+
+		filelayout.addComponents(attachLabel, fileTable);
+	    //附件类型
+
+		return filelayout;
+		
+	}
+		
 }
