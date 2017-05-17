@@ -1086,7 +1086,6 @@ public class AddLCWindow extends Window implements AddLC {
 			 // lc.setAvailableBy((Item) AvailableByValue.getValue());
 			 lc.setLcDate(LCDateValue.getValue());
 			 // lc.setExpiryDate(ExpiryDateValue.getValue());
-
 			 if (ExpiryDatePre.getValue() == null && ExpiryDatePre.getValue().equals(""))
 				 lc.setExpiryDateDesc(null);
 			 else {

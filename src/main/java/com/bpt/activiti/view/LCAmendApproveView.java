@@ -673,6 +673,16 @@ public class LCAmendApproveView extends CustomComponent {
 			ImportedLabel.setValue(letterofcredit.getImported());
 		}
 
+		if(!letterofcredit.getLcCurrency().getName().equals(letterofcreditHistory.getLcCurrency().getName())){
+			lcCurrencyLabelOld.addStyleName("erp-txt-lineth");
+			lcCurrencyLabelOld.setValue(letterofcreditHistory.getLcCurrency().getName());
+			LCCurrencyLabel.addStyleName("erp-txt-red");
+			LCCurrencyLabel.setValue(letterofcredit.getLcCurrency().getName());
+		}else{
+			LCCurrencyLabel.setValue(letterofcredit.getLcCurrency().getName());
+		}
+		
+
 		if (letterofcredit.getRequestDate() != null) {
 			if (letterofcreditHistory.getRequestDate() != null) {
 				if (!sdf.format(letterofcredit.getRequestDate())
@@ -835,18 +845,18 @@ public class LCAmendApproveView extends CustomComponent {
 				LCDateLabel.setValue(sdf.format(letterofcredit.getLcDate()));
 		}
 
-		if (letterofcredit.getExpiryDate() != null) {
-			if (letterofcreditHistory.getExpiryDate() != null) {
-				if (!sdf.format(letterofcredit.getExpiryDate())
-						.equals(sdf.format(letterofcreditHistory.getExpiryDate()))) {
+		if (letterofcredit.getExpiryDateDesc() != null) {
+			if (letterofcreditHistory.getExpiryDateDesc() != null) {
+				if (!(letterofcredit.getExpiryDateDesc())
+						.equals(letterofcreditHistory.getExpiryDateDesc())) {
 					expiryDateLabelOld.addStyleName("erp-txt-lineth");
-					expiryDateLabelOld.setValue(sdf.format(letterofcreditHistory.getExpiryDate()));
+					expiryDateLabelOld.setValue(letterofcreditHistory.getExpiryDateDesc());
 					ExpiryDateLabel.addStyleName("erp-txt-red");
-					ExpiryDateLabel.setValue(sdf.format(letterofcredit.getExpiryDate()));
+					ExpiryDateLabel.setValue(letterofcredit.getExpiryDateDesc());
 				} else
-					ExpiryDateLabel.setValue(sdf.format(letterofcredit.getExpiryDate()));
+					ExpiryDateLabel.setValue(letterofcredit.getExpiryDateDesc());
 			} else
-				ExpiryDateLabel.setValue(sdf.format(letterofcredit.getExpiryDate()));
+				ExpiryDateLabel.setValue(letterofcredit.getExpiryDateDesc());
 		}
 
 		if (letterofcredit.getPlaceOfExpiry() != null) {
