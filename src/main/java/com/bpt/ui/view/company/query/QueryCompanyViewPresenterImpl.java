@@ -21,7 +21,7 @@ public class QueryCompanyViewPresenterImpl implements QueryCompanyViewPresneter 
 	private ItemService itemService;
 	@Autowired
 	private CompanyService companyService;
-
+	
 	private QueryCompanyView companyView;
 
 	public QueryCompanyViewPresenterImpl() {
@@ -75,4 +75,5 @@ public class QueryCompanyViewPresenterImpl implements QueryCompanyViewPresneter 
 	public Item getCompanyType() {
 		return this.companyType;
 	}
+	
 }

@@ -508,7 +508,7 @@ public class AddLCWindow extends Window implements AddLC {
 		LCAmountValue.setRequiredError("L/C Amount can not be null.");
 		LCAmountValue.addValidator(new RegexpValidator("^[-+]?[0-9]+(.\\d{0,3})?$",
 				"The L/C Amount is a Double and has 1-3 decimal places."));
-		LCAmountValue.setEnabled(false);
+		//LCAmountValue.setEnabled(false);
 		LCAmountValue.setValue("0");
 
 		LCAmountValue.addValueChangeListener(e -> {
@@ -608,11 +608,11 @@ public class AddLCWindow extends Window implements AddLC {
 		LCAmountCalculation.addStyleName("erp-form-label");
 		LCAmountCalculationValue = new TextField();
 		LCAmountCalculationValue.addStyleName("erp-form-control");
-		LCAmountCalculationValue.setRequired(true);
-		LCAmountCalculationValue.setRequiredError("L/C Amount Rmeark can not be null.");
-		LCAmountCalculationValue.addValidator(
-				new StringLengthValidator("The L/C Amount Remark must be 1-255 characters.", 1, 255, false));
+		//LCAmountCalculationValue.setRequired(true);
+		//LCAmountCalculationValue.setRequiredError("L/C Amount Rmeark can not be null.");
+		//LCAmountCalculationValue.addValidator( new StringLengthValidator("The L/C Amount Remark must be 1-255 characters.", 1, 255, false));
 
+		/*
 		LCAmountCalculationValue.addValueChangeListener(e -> {
 			try {
 				LCAmountCalculationValue.validate();
@@ -623,6 +623,8 @@ public class AddLCWindow extends Window implements AddLC {
 				submit.setEnabled(false);
 			}
 		});
+		*/
+		
 
 		Label LCCurrency = new Label(StringConstants.LC_Currency);
 		LCCurrency.addStyleName("erp-form-label");
@@ -849,6 +851,7 @@ public class AddLCWindow extends Window implements AddLC {
 		HorizontalLayout financeLayout = new HorizontalLayout();
 		mainLayout.addComponents(financeLayout);
 
+		//新增LC时，finance下方的内容不允许修改，BE-659
 		Label financeLabel = new Label(StringConstants.Finance);
 		financeLayout.addComponent(financeLabel);
 		financeLayout.setExpandRatio(financeLabel, 1.0f);
@@ -864,6 +867,7 @@ public class AddLCWindow extends Window implements AddLC {
 		Label LCReference = new Label(StringConstants.LC_No);
 		LCReference.addStyleName("erp-form-label");
 		LCReferenceValue = new TextField();
+		LCReferenceValue.setEnabled(false);
 		LCReferenceValue.addStyleName("erp-form-control");
 		LCReferenceValue.addValidator(new StringLengthValidator("L/C Ref. must be 0-50 characters.", 0, 50, true));
 
@@ -883,6 +887,7 @@ public class AddLCWindow extends Window implements AddLC {
 		Label LCDesc = new Label(StringConstants.LC_SHORT_DESC);
 		LCDesc.addStyleName("erp-form-label");
 		LCDescValue = new TextField();
+		LCDescValue.setEnabled(false);
 		LCDescValue.addStyleName("erp-form-control");
 		LCDescValue.addValidator(new StringLengthValidator("L/C Short Desc. must be 0-255 characters.", 0, 255, true));
 
@@ -902,6 +907,7 @@ public class AddLCWindow extends Window implements AddLC {
 		Label LCType = new Label(StringConstants.LC_Type);
 		LCType.addStyleName("erp-form-label");
 		LCTypeValue = new ComboBox();
+		LCTypeValue.setEnabled(false);
 		LCTypeValue.addStyleName("erp-form-control");
 		ItemGroup LCTypeValueGroup = new ItemGroup();
 		LCTypeValueGroup.setId(ItemConstants.GROUP_LC_TYPE);
@@ -915,6 +921,7 @@ public class AddLCWindow extends Window implements AddLC {
 		Label IssuingBank = new Label(StringConstants.Issuing_Bank);
 		IssuingBank.addStyleName("erp-form-label");
 		IssuingBankValue = new ComboBox();
+		IssuingBankValue.setEnabled(false);
 		IssuingBankValue.addStyleName("erp-form-control");
 		List<Company> IssuingBankValueList = companyService.findByCompanyTypeId(34);
 		BeanItemContainer<Company> IssuingBankValueContainer = new BeanItemContainer<Company>(Company.class);
@@ -926,6 +933,7 @@ public class AddLCWindow extends Window implements AddLC {
 		Label LCDate = new Label(StringConstants.Date_of_Issue);
 		LCDate.addStyleName("erp-form-label");
 		LCDateValue = new DateField();
+		LCDateValue.setEnabled(false);
 		LCDateValue.addStyleName("erp-form-control");
 		LCDateValue.setDateFormat("yyyy-MM-dd");
 
@@ -1425,15 +1433,9 @@ public class AddLCWindow extends Window implements AddLC {
 		table.setColumnHeader("price",StringConstants.Provisional_Price);
 		table.setColumnHeader("ppCalculation",StringConstants.Provisional_Price_Remark);
 		table.setColumnHeader("priceUint",StringConstants.Uint_Settlement);
+		table.setColumnHeader("calculationTotal",StringConstants.Total_Amount);
 
 		table.addGeneratedColumn("resourceRef", new ColumnGenerator() { // or
-			// instead
-			// of
-			// "Action"
-			// you
-			// can
-			// add
-			// ""
 			@Override
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
 				LcResourceMapping elementData = (LcResourceMapping) itemId;
@@ -1443,13 +1445,6 @@ public class AddLCWindow extends Window implements AddLC {
 		});
 
 		table.addGeneratedColumn("quantity", new ColumnGenerator() { // or
-			// instead
-			// of
-			// "Action"
-			// you
-			// can
-			// add
-			// ""
 			@Override
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
 				LcResourceMapping elementData = (LcResourceMapping) itemId;
@@ -1459,13 +1454,6 @@ public class AddLCWindow extends Window implements AddLC {
 		});
 
 		table.addGeneratedColumn("allquantity", new ColumnGenerator() { // or
-			// instead
-			// of
-			// "Action"
-			// you
-			// can
-			// add
-			// ""
 			@Override
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
 				LcResourceMapping elementData = (LcResourceMapping) itemId;
@@ -1485,10 +1473,6 @@ public class AddLCWindow extends Window implements AddLC {
 		});
 
 		table.addGeneratedColumn("price", new ColumnGenerator() { // or instead
-			// of
-			// "Action"
-			// you can
-			// add ""
 			@Override
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
 				LcResourceMapping elementData = (LcResourceMapping) itemId;
@@ -1498,13 +1482,6 @@ public class AddLCWindow extends Window implements AddLC {
 		});
 
 		table.addGeneratedColumn("ppCalculation", new ColumnGenerator() { // or
-			// instead
-			// of
-			// "Action"
-			// you
-			// can
-			// add
-			// ""
 			@Override
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
 				LcResourceMapping elementData = (LcResourceMapping) itemId;
@@ -1514,24 +1491,26 @@ public class AddLCWindow extends Window implements AddLC {
 		});
 
 		table.addGeneratedColumn("priceUint", new ColumnGenerator() { // or
-			// instead
-			// of
-			// "Action"
-			// you
-			// can
-			// add
-			// ""
 			@Override
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
 				LcResourceMapping elementData = (LcResourceMapping) itemId;
-				if (elementData.getResource().getPriceUint() != null)
+				if (elementData.getUintSettlement() == null)
 					return new Label();
 				else
-					return new Label(elementData.getResource().getPriceUint().getName());
+					return new Label(elementData.getUintSettlement());
+			}
+		});
+		
+		table.addGeneratedColumn("calculationTotal", new ColumnGenerator() { // or
+			@Override
+			public Object generateCell(final Table source, final Object itemId, Object columnId) {
+				LcResourceMapping elementData = (LcResourceMapping) itemId;
+				return new Label(NumberUtils.doubleToString(elementData.getCalculationTotal()));
+
 			}
 		});
 
-		table.setVisibleColumns("resourceRef", "quantity", "allquantity", "price", "ppCalculation", "priceUint");
+		table.setVisibleColumns("resourceRef", "quantity", "allquantity", "price", "ppCalculation", "priceUint", "calculationTotal");
 		table.setPageLength(table.getItemIds().size());
 
 		return table;
@@ -1549,8 +1528,8 @@ public class AddLCWindow extends Window implements AddLC {
 		if (!ObjectUtils.isEmpty(LcResourceMappingList)) {
 			for (LcResourceMapping lcresource : LcResourceMappingList) {
 				BigDecimal amount = new BigDecimal(0);
-				if (lcresource.getAmount() != null && lcresource.getQunatity() != null)
-					amount = new BigDecimal(lcresource.getAmount()).multiply(new BigDecimal(lcresource.getQunatity()));
+				if (lcresource.getCalculationTotal() != null)
+					amount = new BigDecimal(lcresource.getCalculationTotal());
 
 				totalAmount = totalAmount.add(amount);
 

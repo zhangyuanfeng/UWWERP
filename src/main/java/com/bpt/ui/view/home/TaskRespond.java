@@ -2,6 +2,8 @@ package com.bpt.ui.view.home;
 
 import java.util.Date;
 
+import org.activiti.engine.task.Task;
+
 
 /**
  * 将查询到的Task传给TaskRespond,使表格能够筛选(表格的筛选功能是依据实体类的数据类型，需要体现数据类型，原有的Task不能体现出
@@ -22,6 +24,8 @@ public class TaskRespond {
 	private Date taskTime;
 	
 	private String eventUser;
+	
+	private Task task;
 
 	public String getTaskId() {
 		return taskId;
@@ -69,6 +73,14 @@ public class TaskRespond {
 
 	public void setEventUser(String eventUser) {
 		this.eventUser = eventUser;
+	}
+
+	public Task getTask() {
+		return task;
+	}
+
+	public void setTask(Task task) {
+		this.task = task;
 	}
 	
 	

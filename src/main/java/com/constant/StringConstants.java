@@ -118,13 +118,43 @@ public class StringConstants {
 	// 合同
 	public static final String COUNTER_PARTY = "CounterParty";
 	public static final String ORIGIN = "Origin";
-	public static final String CREATE_DATE = "Create Date";
+	//public static final String CREATE_DATE = "Create Date";
 	public static final String TEAM = "Team";
 	public static final String LAYCAN = "Laycan";
 	public static final String ADD_POST_CONTRACT = "Add Post Contract";
 	public static final String SAVE_CONTRACT = "Save Contract";
 	public static final String SUBMIT_CONTRACT = "Submit Contract";
 	public static final String EDIT_CONTRACT = "Edit Contract";
+	public static final String CONTRACT_REFERENCEE="Contract Reference";
+	public static final String CONTRACT_BUY_SELL="Buy/Sell";
+	public static final String CONTRACT_ROLE="Role";
+	public static final String CONTRACT_STATUS="Status";
+	public static final String CONTRACT_OFFER_COUNTERPARTY="Offer Counterparty";
+	public static final String CONTRACT_COUNTERPARTY="Contract Counterparty";
+	public static final String LC_BENEFICIARY="LC Beneficiary";
+	public static final String SETTLEMENT_COUNTERPARTY="Settlement Counterparty";
+	public static final String REGARD_AS_COUNTERPARY="Regard As";
+	public static final String BROKER="Broker";
+	public static final String CONTRACT_DATE="Contract Date";
+	public static final String OFFER_CONFIRMATION_DATE="Offer Confirmation Date";
+	public static final String CREATE_DATE = "Creation Date";
+	public static final String CONTRACT_TYPE="Contract Type";
+	public static final String COUNTERPARY_REF="Counterparty Ref";
+	public static final String CIQ_DUE_DATE_AFTER_NOR="CIQ Due Date(After NOR)";
+	public static final String TRADER="Trader";
+	public static final String INT_BU="Int. BU";
+	public static final String OPERATION_USERR="Operation User";
+	public static final String PAYMENT_TERMS="Payment Terms";
+	public static final String LATEST_LC_ISSUE_DATE="Latest LC Issue Date";
+	public static final String LATEST_PAYMENT_DUE_DATE="Latest Payment Due Date";	
+	public static final String PAYMENT_TERMS_REMARKS="Payment Terms Remarks";
+	public static final String STRATEGYY="Strategy";
+	public static final String ADDITIONAL_REMARKS="Additional Remarks";
+	public static final String CANCEL="Cancel";
+	public static final String BUSSINESS_TEAM="Bussiness Team";
+	public static final String PAYMENT_DUE_DATE="Payment Due Date";
+	
+	
 
 	// 意向
 	public static final String REVOKE = "Revoke"; // 撤销
@@ -162,7 +192,17 @@ public class StringConstants {
 	public static final String BL_DISCHARGE_PORT = "Discharge Port";
 	public static final String LOADING_PORT = "Loading Port";
 	public static final String BL_WEIGHT = "Weight";
-
+	
+	//parameter
+	public static final String PARAMETER_NAME="ParameterName";
+	public static final String LESS_THAN="LessThan";
+	public static final String GREATER_THAN="GreaterThan";
+	public static final String DETAIL="Detail";
+	public static final String DETAIL_CAN_NOT_BE_NULL="Detail can not be null";
+	public static final String GREATERTHAN_OR_LESSTHAN_CAN_NOT_BE_NULL_AT_LEAST="GreaterThan or lessThan can not be null at least";
+	public static final String GREATERTHAN_VALUE_CAN_NOT_BE_GIGGER_THAN_LESSTHAN_VALUE="GreaterThan Value can not be bigger than LessThan Value";
+	
+	
 	// 历史
 	public static final String TRANSACTION_DETAIL_INFO = "业务详细信息";
 	public static final String FORGET_PASSWORD = "忘记密码";
@@ -184,6 +224,7 @@ public class StringConstants {
 	public static final String DELETE = "Delete";
 	public static final String SAVE = "Save";
 	public static final String SUBMIT = "Submit";
+	public static final String EditPenalty = "Eidt Penatly";
 
 	public static final String LASTNAME = "姓";
 	public static final String FIRSTNAME = "名";
@@ -622,6 +663,7 @@ public class StringConstants {
 	public static final String COMPANY_INFO = "Information";
 	public static final String COMPANY_CODE = "Code";
 	public static final String COMPANY_TYPE = "Type";
+	public static final String COMPANY_STATUS="Status";
 	public static final String COMPANY_NAME = "Name";
 	public static final String COMPANY_NAME_CN = "Name CN";
 	public static final String COMPANY_ADDRESS = "Address";
@@ -657,18 +699,21 @@ public class StringConstants {
 	public static final String COMMODITY_MANUFACTORY = "Manufactory";
 	public static final String COMMODITY_GRADE = "Grade";
 	public static final String COMMODITY_DESC = "Description";
-	public static final String ADD_COMMODITY = "Add Comodity";
-	public static final String EDIT_COMMODITY = "Edit Comodity Details";
-	public static final String COMMODITY_NAME_CANNOT_BE_NULL = "Comodity Name can not be null.";
-	public static final String COMMODITY_NAME_ALREADY_EXISTS = "Comodity Name already exists.";
-	public static final String COMMODITY_NAME_SHORT_CANNOT_BE_NULL = "Comodity Short Name can not be null.";
+	public static final String ADD_COMMODITY = "Add Commodity";
+	public static final String EDIT_COMMODITY = "Edit Commodity Details";
+	public static final String COMMODITY_NAME_CANNOT_BE_NULL = "Commodity Name can not be null.";
+	public static final String COMMODITY_NAME_ALREADY_EXISTS = "Commodity Name already exists.";
+	public static final String COMMODITY_NAME_SHORT_CANNOT_BE_NULL = "Commodity Short Name can not be null.";
+	public static final String COMMODITY_DESCRIPTION="Commodity Description";
 
-	public static final String TYPICALVALUE_COMMODITY = "Comodity";
+	public static final String TYPICALVALUE_COMMODITY = "Commodity";
 	public static final String TYPICALVALUE_PARAMETERCODE = "Parameter Code";
 	public static final String TYPICALVALUE_STANDARDVALUE = "Standard Value";
+	public static final String MAX_VALUE = "max value";
+	public static final String MIN_VALUE = "min value";
 	public static final String ADD_TYPICALVALUE = "Add Typical Value";
 	public static final String EDIT_TYPICALVALUE = "Edit Typical Value";
-	public static final String TYPICALVALUE_COMMODITY_CANNOT_BE_NULL = "Comodity can not be null.";
+	public static final String TYPICALVALUE_COMMODITY_CANNOT_BE_NULL = "Commodity can not be null.";
 	public static final String TYPICALVALUE_PARAMETERCODE_CANNOT_BE_NULL = "Parameter Code can not be null.";
 	public static final String TYPICALVALUE_STANDARDVALUE_CANNOT_BE_NULL = "Standard Value can not be null and greater than 0.";
 	public static final String TYPICALVALUE_ALREADY_EXISTS = "The Parameter Code of the Comodity already exists.";
@@ -725,7 +770,7 @@ public class StringConstants {
 	public static final String Contract_Counterparty = "Contract Counterparty";
 	public static final String LC_Counterparty = "LC Counterparty";
 	public static final String Settlement_Counterparty = "Settlement Counterparty";
-	public static final String Regard_as_Counterpart = "Regard as Counterparty";
+	public static final String Regard_as_Counterpart = "Regard As";
 	public static final String Broker = "Broker";
 	public static final String Contract_Date = "Contract Date";
 	public static final String Offer_Confirmation_Date = "Offer Confirmation Date";
@@ -880,7 +925,7 @@ public class StringConstants {
 	public static final String Edit_Event = "Edit Event";
 	public static final String Laycan_Start_Date = "Laycan Start Date";
 	public static final String Laycan_End_Date = "Laycan End Date";
-	public static final String Latest_shipment_Date = "Latest shipment Date";
+	public static final String Latest_shipment_Date = "Latest Shipment Date";
 	public static final String Latest_Arrival_Date = "Latest Arrival Date";
 	public static final String Resource_Cost = "Resource Cost";
 	public static final String Ratio = "Ratio";

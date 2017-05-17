@@ -3,6 +3,8 @@ package com.bpt.ui.view.activiti;
 import java.io.InputStream;
 import java.util.Date;
 import java.util.List;
+import java.util.Set;
+
 import org.activiti.engine.FormService;
 import org.activiti.engine.HistoryService;
 import org.activiti.engine.ManagementService;
@@ -23,6 +25,7 @@ import com.bpt.activiti.view.NoticeOfArrivalView;
 import com.bpt.activiti.view.PaymentApproveView;
 import com.bpt.entity.Contract;
 import com.bpt.entity.ContractCost;
+import com.bpt.entity.ContractEventFile;
 import com.bpt.entity.ContractInvoice;
 import com.bpt.entity.ContractPayment;
 import com.bpt.entity.ContractShipmentEvent;
@@ -30,6 +33,7 @@ import com.bpt.entity.Item;
 import com.bpt.entity.Letterofcredit;
 import com.bpt.entity.User;
 import com.bpt.service.ContractCostService;
+import com.bpt.service.ContractEventFileService;
 import com.bpt.service.ContractInvoiceService;
 import com.bpt.service.ContractPaymentService;
 import com.bpt.service.ContractService;
@@ -89,6 +93,8 @@ public class NoticeView extends CustomComponent implements BaseView, View {
 	public ContractInvoiceService contractInvoiceService;
 	@Autowired
 	public ContractPaymentService contractPaymentService;
+	@Autowired
+	public ContractEventFileService contractEventFileService;
 	@Autowired
 	private ContractShipmentEventService contractShipmentEventService;
 	@Autowired
@@ -225,6 +231,16 @@ public class NoticeView extends CustomComponent implements BaseView, View {
 					contractPayment.setPayRole(it);
 				}
 				contractPaymentService.save(contractPayment);
+				
+				// 查询并转换附件的类型
+				Set<ContractEventFile> list = contractEventFileService.findByContractShipmentEvent(payment);
+				for(ContractEventFile contractEventFile:list){
+					contractEventFile.setEventLinkId(contractPayment.getId());
+					contractEventFile.setEventLinkType("Payment");
+					contractEventFile.setUploadTime(new Date());
+					contractEventFile.setUpLoadUser(getCurrentUser());
+					contractEventFileService.save(contractEventFile);
+				}
 
 				UI.getCurrent().getNavigator().navigateTo(ContractDetail.CONTRACT_DETAIL);
 				ContractDetail view = (ContractDetail) UI.getCurrent().getNavigator().getCurrentView();

@@ -39,22 +39,10 @@ public class AddLCDetailWindow extends Window implements ResourceCardRefresh {
 
 	private ContractresourceService contractResourceService;
 
-	private LCResourceService lcResourceService;
-	private ItemService itemService;
-	private ContractresourcePriceService contractresourcePriceService;
-	private ExpressionCalculateService expressionCalculateService;
-	private PriceIndexService priceComponentService;
-	private ResourceComponentService resourceComponentService;
-
 	private ApplicationContext context;
 
-	private Label ResourceRef;
-
-	// private Table table;
 	private VerticalLayout cardLayout;
 	private List<ResourceCard> cards = new ArrayList<>();
-
-	private int tableIds;
 
 	private List<LcResourceMapping> LCDetailList;
 
@@ -63,29 +51,16 @@ public class AddLCDetailWindow extends Window implements ResourceCardRefresh {
 	// 2017-02-21 BE-49
 	private Contract contract;
 
-	private AddLC window;
-
 	public AddLCDetailWindow(@Autowired ApplicationContext context, AddLC window) {
 		super(); // Set window caption
 		center();
 
-		this.window = window;
 		this.context = context;
 		contractResourceService = context.getBean(ContractresourceService.class);
-		lcResourceService = context.getBean(LCResourceService.class);
 
-		contractresourcePriceService = context.getBean(ContractresourcePriceService.class);
-		expressionCalculateService = context.getBean(ExpressionCalculateService.class);
-		priceComponentService = context.getBean(PriceIndexService.class);
-		resourceComponentService = context.getBean(ResourceComponentService.class);
-		itemService = context.getBean(ItemService.class);
-
-		LCDetailList = new Vector();
+		LCDetailList = new Vector<>();
 
 		VerticalLayout mainLayout = new VerticalLayout();
-		// mainLayout.setSpacing(true);
-		// mainLayout.setMargin(true);
-		// mainLayout.setHeight("600px");
 		mainLayout.addStyleName("erp-p-15 erp-componentAutoHeight erp-scrollable-y");
 		mainLayout.setSpacing(true);
 
@@ -116,6 +91,7 @@ public class AddLCDetailWindow extends Window implements ResourceCardRefresh {
 
 		cardLayout = new VerticalLayout();
 		mainLayout.addComponent(cardLayout);
+		cardLayout.addStyleName("erp-componentAutoHeight erp-scrollable-y");
 		cardLayout.setWidth("100%");
 		cardLayout.setSpacing(true);
 
@@ -186,6 +162,8 @@ public class AddLCDetailWindow extends Window implements ResourceCardRefresh {
 		cardLayout.removeAllComponents();
 
 		if (!ObjectUtils.isEmpty(LCDetailList)) {
+			cardLayout.setHeight("510px");
+			
 			for (LcResourceMapping lcResourceMapping : LCDetailList) {
 				if (lcResourceMapping.getResource() == null) {
 					continue;
@@ -209,6 +187,10 @@ public class AddLCDetailWindow extends Window implements ResourceCardRefresh {
 			NotificationUtil.error("The Resource does not exist.");
 
 			return;
+		}
+		
+		if (cards.size() == 0) {
+			cardLayout.setHeight("510px");
 		}
 
 		LcResourceMapping LCDetail = new LcResourceMapping();

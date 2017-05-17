@@ -197,7 +197,7 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 
 		Label CounterParty = new Label(StringConstants.COUNTER_PARTY);
 		CounterpartyValue = new ComboBox();
-		List<Company> CounterpartyValueList = companyService.findAll();
+		List<Company> CounterpartyValueList = companyService.findActiveAll();
 		BeanItemContainer<Company> CounterpartyValueContainer = new BeanItemContainer<Company>(Company.class);
 		CounterpartyValueContainer.addAll(CounterpartyValueList);
 		CounterpartyValue.setContainerDataSource(CounterpartyValueContainer);
@@ -379,7 +379,7 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 
 			}
 			AddContractInvoiceDetailWindow addContractInvoiceDetailWindow = new AddContractInvoiceDetailWindow(context,
-					this, companyService.findAll());
+					this, companyService.findActiveAll());
 			addContractInvoiceDetailWindow.initData((Company) CounterpartyValue.getValue(), contract,
 					InvoiceDetailList);
 			UI.getCurrent().addWindow(addContractInvoiceDetailWindow);
@@ -1166,12 +1166,12 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 						flag.setReadOnly(true);
 						
 						BigDecimal percentageTmp = new BigDecimal(payAmountTmp).multiply(new BigDecimal(100))
-								.divide(new BigDecimal(amountValue), 2, BigDecimal.ROUND_UP);
+								.divide(new BigDecimal(amountValue), 2, BigDecimal.ROUND_HALF_UP);
 						
 						if (percentageTmp.compareTo(new BigDecimal(0.1)) < 0)
 							percentage.setValue("") ;
 						else {
-							percentageTmp = percentageTmp.setScale(1, BigDecimal.ROUND_UP);
+							percentageTmp = percentageTmp.setScale(1, BigDecimal.ROUND_HALF_UP);
 							percentage.setValue(percentageTmp.toString());
 						}
 					}
@@ -1535,12 +1535,12 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 						flag.setReadOnly(true);
 						
 						BigDecimal percentageTmp = new BigDecimal(payAmountValue).multiply(new BigDecimal(100))
-								.divide(new BigDecimal(amountValue), 2, BigDecimal.ROUND_UP);
+								.divide(new BigDecimal(amountValue), 2, BigDecimal.ROUND_HALF_UP);
 						
 						if (percentageTmp.compareTo(new BigDecimal(0.1)) < 0)
 							percentage.setValue("") ;
 						else {
-							percentageTmp = percentageTmp.setScale(1, BigDecimal.ROUND_UP);
+							percentageTmp = percentageTmp.setScale(1, BigDecimal.ROUND_HALF_UP);
 							percentage.setValue(percentageTmp.toString());
 						}
 					}

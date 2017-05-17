@@ -55,7 +55,9 @@ public class MarketElementPdfHandler {
 		// 文件中特定字符串，以此来区分不同日报文件
 		String metalBulletin = "METAL BULLETIN IRON ORE INDICES  - DAILY MARKET REPORT";
 		String plattsTsi = "SBB STEEL MARKETS DAILY";
-
+		String baltic = "BALTIC";
+		
+		//全部转化为大写再比较
 		if (text.contains(metalBulletin)) {
 			date = getMetalBulletinDate(text);
 			priceIndexs.addAll(priceComponentService.findByComponentDesc("Metal Bulletin"));
@@ -63,8 +65,9 @@ public class MarketElementPdfHandler {
 			date = getPlattsTsiDate(text);
 			priceIndexs.addAll(priceComponentService.findByComponentDesc("PLATTS"));
 			priceIndexs.addAll(priceComponentService.findByComponentDesc("TSI"));
-		} else {
-
+		} else if (text.contains(baltic) ) {
+			date = getBalticDate(text);
+			priceIndexs.addAll(priceComponentService.findByComponentDesc("BALTIC"));
 		}
 
 		// 获取路径描述
@@ -75,7 +78,7 @@ public class MarketElementPdfHandler {
 			// 声明临时变量
 			String temp = text;
 			System.out.println(pdfPathDescription.getPriceIndex().getComponentName());
-			
+
 			String[] nodes = pdfPathDescription.getNodes();
 
 			for (int i = 0; i < nodes.length; i++) {
@@ -96,7 +99,8 @@ public class MarketElementPdfHandler {
 
 					String[] sp = temp.split("\\s+");
 
-					Pattern p = Pattern.compile("(\\d+(?:\\.\\d+))");
+					//Pattern p = Pattern.compile("(\\d+(?:\\.\\d+))");
+					Pattern p = Pattern.compile("(\\d+(\\.\\d+)?)");
 					String sub = sp[pdfPathDescription.getSpaceCount() - 1];
 					Matcher m = p.matcher(sub);// skip spaces
 					m.find();
@@ -104,7 +108,10 @@ public class MarketElementPdfHandler {
 
 					// check for negative
 					boolean negative = false;
-					int index = sub.indexOf(String.valueOf(d));
+					String value = String.valueOf(d);
+					value = value.replaceAll("0+?$", "");// 去掉多余的0
+					value = value.replaceAll("[.]$", "");// 如最后一位是.则去掉
+					int index = sub.indexOf(value);
 					if (index == 0) {
 
 					} else {
@@ -191,6 +198,25 @@ public class MarketElementPdfHandler {
 
 		index = text.lastIndexOf("\n");
 		text = text.substring(index, text.length());
+
+		text = text.trim();
+
+		SimpleDateFormat formater = new SimpleDateFormat("dd MMM yyyy", Locale.US);
+		Date date = null;
+		try {
+			date = formater.parse(text);
+		} catch (ParseException e) {
+			date = new Date();
+		}
+		return date;
+	}
+
+	private Date getBalticDate(String text) {
+		int index = text.indexOf(":");
+		text = text.substring(index + 1);
+
+		index = text.indexOf("\n");
+		text = text.substring(0, index);
 
 		text = text.trim();
 

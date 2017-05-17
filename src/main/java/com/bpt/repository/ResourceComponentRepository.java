@@ -8,6 +8,7 @@ import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.bpt.entity.Commodity;
+import com.bpt.entity.CommodityTypicalValue;
 import com.bpt.entity.ContractShipmentEvent;
 import com.bpt.entity.Contractresource;
 import com.bpt.entity.DisportDeclaration;
@@ -36,7 +37,7 @@ public interface ResourceComponentRepository extends CrudRepository<ResourceComp
 	public ResourceComponent findByContractresourceAndBlAndDisportDeclarationAndPriceComponent(Contractresource contractresource,
 			Ladingbill bl, DisportDeclaration disportDeclaration, PriceIndex priceComponent);
 	
-	public ResourceComponent findByContractresourceAndEventAndBlAndDisportDeclarationAndPriceComponent(Contractresource contractresource,
+	public List<ResourceComponent> findByContractresourceAndEventAndBlAndDisportDeclarationAndPriceComponent(Contractresource contractresource,
 			ContractShipmentEvent event,Ladingbill bl, DisportDeclaration disportDeclaration, PriceIndex priceComponent);
 	
 	public List<ResourceComponent> findByContractresourceAndEventAndBlAndDisportDeclaration(Contractresource contractresource,
@@ -73,4 +74,10 @@ public interface ResourceComponentRepository extends CrudRepository<ResourceComp
 	
 	@Query("select r FROM ResourceComponent r WHERE r.contractresource=?1 and r.priceComponent.componentType=?2")
 	public List<ResourceComponent> findByContractresourceAndComponentType(Contractresource contractresource, Item componentType);
+	
+	@Query("select r FROM ResourceComponent r WHERE r.contractresource=?1")
+	public List<ResourceComponent> findByContractresource(Contractresource contractresourcee);
+	
+	@Query("select r FROM ResourceComponent r WHERE r.bl=?1")
+	public List<ResourceComponent> findByBl(Ladingbill bl);
 }

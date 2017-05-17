@@ -1,6 +1,8 @@
 package com.bpt.ui.view.physical.Contract.LC;
 
 import java.text.DecimalFormat;
+import java.text.SimpleDateFormat;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 import org.springframework.stereotype.Component;
@@ -92,6 +94,19 @@ public class ContractDetailLCView extends CustomComponent implements LCRefresh {
 		table.setColumnHeader("allocatedCurrValue", StringConstants.ATCC);
 		table.setColumnHeader("action", StringConstants.ACTION);
 
+		SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
+		table.addGeneratedColumn("lcDate", new ColumnGenerator() { // or instead of "Action" you can add ""
+			@Override
+			public Object generateCell(final Table source, final Object itemId, Object columnId) {
+				Letterofcredit elementData = (Letterofcredit) itemId;
+				if(elementData.getLcDate()!=null)
+					return new Label(sdf.format(elementData.getLcDate()));
+				else
+					return new Label();
+
+			}
+		});
+		
 		table.addGeneratedColumn("status", new ColumnGenerator() { // or instead of "Action" you can add ""
 			@Override
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {

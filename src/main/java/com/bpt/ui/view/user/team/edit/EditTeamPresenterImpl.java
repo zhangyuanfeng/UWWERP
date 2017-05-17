@@ -30,7 +30,7 @@ public class EditTeamPresenterImpl implements EditTeamPresenter {
 	}
 
 	public void findOne(Integer id) {
-		editView.initCompanyCombox(companyService.findAll());
+		editView.initCompanyCombox(companyService.findActiveAll());
 		
 		team = teamService.findOne(id);
 		

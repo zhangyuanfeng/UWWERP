@@ -240,7 +240,7 @@ public class ConfirmPaymentWindow extends Window implements InvoiceSelect{
 			contractPayment.setPaymentStatus(statusd);
 			contractPaymentService.save(contractPayment);
 			for (ContractPaymentDetail tmp : contractPaymentDetails) {
-				tmp.setPayment(contractPayment);
+				tmp.setPaymentId(contractPayment.getId());
 			}
 			contractPaymentDetailService.save(contractPaymentDetails);	
 			submitAfter();
@@ -425,7 +425,7 @@ public class ConfirmPaymentWindow extends Window implements InvoiceSelect{
 				paymentDetail = new ContractPaymentDetail();				
 				paymentDetail.setAmount(new Double(payAmount.getValue()));
 				paymentDetail.setContractInvoice(invoice);
-				paymentDetail.setPayment(contractPayment);
+				paymentDetail.setPaymentId(contractPayment.getId());
 				paymentDetail.setCurrency(invoice.getCurrency());				
 			}			
 			contractPaymentDetails.add(paymentDetail);

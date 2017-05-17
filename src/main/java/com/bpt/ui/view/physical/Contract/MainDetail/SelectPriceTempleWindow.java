@@ -74,11 +74,14 @@ public class SelectPriceTempleWindow extends Window {
 		searchBtn.addClickListener(e -> {
 			templeContainer.removeAllItems();
 			PriceTemplate pt = (PriceTemplate) searchTextField.getValue();
+			List<PriceTemplate> list = new ArrayList<>();
 			if (pt != null) {
-				List<PriceTemplate> list = priceTemplateService.findByTtemplateNameAndPriceType(pt.getTemplateName(),
-						priceType);
-				templeContainer.addAll(list);
+				list.addAll(priceTemplateService.findByTtemplateNameAndPriceType(pt.getTemplateName(), priceType));
+			} else {
+				list.addAll(priceTemplateService.findByTtemplateNameAndPriceType("%", priceType));
 			}
+			templeContainer.addAll(list);
+
 			// 清空集合
 			tempMap.clear();
 			selectedSet.clear();
@@ -159,7 +162,7 @@ public class SelectPriceTempleWindow extends Window {
 		templeTable.setColumnHeader("componentDetail", StringConstants.COMPONENT_DETAIL);
 		templeTable.setColumnHeader("uomType", StringConstants.UOM_TYPE);
 		templeTable.setColumnHeader("accuracy", StringConstants.PRECISION);
-		templeTable.setPageLength(3);
+		templeTable.setPageLength(5);
 
 		templeTable.addGeneratedColumn("select", new ColumnGenerator() {
 
@@ -245,7 +248,7 @@ public class SelectPriceTempleWindow extends Window {
 		searchTextField.setContainerDataSource(priceTemplateValueContainer);
 		searchTextField.setItemCaptionMode(ItemCaptionMode.PROPERTY);
 		searchTextField.setItemCaptionPropertyId("templateName");
-		searchTextField.setNullSelectionAllowed(false);
+		//searchTextField.setNullSelectionAllowed(false);
 		searchLayout.addComponent(searchTextField);
 
 		searchBtn = new Button(StringConstants.Search);

@@ -58,10 +58,11 @@ public class PriceTemplateService {
 	public List<PriceTemplate> findByTtemplateNameAndPriceType(String name, Item priceType) {
 		return priceTemplateRepository.findByTemplateNameAndPriceType(name, priceType);
 	}
-	
-	public List<PriceTemplate> findByTemplateNameAndPriceTypeAndComponentName(String name, Item priceType,String componentName){
-		return priceTemplateRepository.findByTemplateNameAndPriceTypeAndComponentName(name,priceType,componentName);
-		
+
+	public List<PriceTemplate> findByTemplateNameAndPriceTypeAndComponentName(String name, Item priceType,
+			String componentName) {
+		return priceTemplateRepository.findByTemplateNameAndPriceTypeAndComponentName(name, priceType, componentName);
+
 	}
 
 	public void delete(PriceTemplate priceTemplate) {
@@ -84,8 +85,34 @@ public class PriceTemplateService {
 						int dataType = condition.getDataType();
 						String str = condition.getStrList().get(0);
 						if (dataType == 1) {
-							Predicate codePredicate = cb.like(root.get("accuracy"), "%" + new Integer(str) + "%");
-							predicateList.add(codePredicate);
+							Predicate codePredicate = cb.equal(root.get("accuracy"), new Integer(str));
+
+							Predicate templateNamePredicate = cb.like(cb.lower(root.get("templateName")),
+									"%" + StringUtils.trimSpaces(str).toLowerCase() + "%");
+
+							Predicate componentNamePredicate = cb.like(cb.lower(root.get("componentName")),
+									"%" + StringUtils.trimSpaces(str).toLowerCase() + "%");
+
+							Predicate componentDetailPredicate = cb.like(cb.lower(root.get("componentDetail")),
+									"%" + StringUtils.trimSpaces(str).toLowerCase() + "%");
+
+							predicateList.add(cb.or(codePredicate, templateNamePredicate, componentNamePredicate,
+									componentDetailPredicate));
+						}
+						if (dataType == 2) {
+							Predicate codePredicate = cb.equal(root.get("accuracy"), new Double(str));
+
+							Predicate templateNamePredicate = cb.like(cb.lower(root.get("templateName")),
+									"%" + StringUtils.trimSpaces(str).toLowerCase() + "%");
+
+							Predicate componentNamePredicate = cb.like(cb.lower(root.get("componentName")),
+									"%" + StringUtils.trimSpaces(str).toLowerCase() + "%");
+
+							Predicate componentDetailPredicate = cb.like(cb.lower(root.get("componentDetail")),
+									"%" + StringUtils.trimSpaces(str).toLowerCase() + "%");
+
+							predicateList.add(cb.or(codePredicate, templateNamePredicate, componentNamePredicate,
+									componentDetailPredicate));
 						}
 						if (dataType == 3) {// 3 字符
 							Predicate templateNamePredicate = cb.like(cb.lower(root.get("templateName")),
@@ -121,10 +148,8 @@ public class PriceTemplateService {
 
 	}
 
-
-	public List<PriceTemplate> findByPriceType(Item priceType){
+	public List<PriceTemplate> findByPriceType(Item priceType) {
 		return priceTemplateRepository.findByPriceType(priceType);
 	}
-
 
 }

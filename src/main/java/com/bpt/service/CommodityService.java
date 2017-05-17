@@ -5,6 +5,7 @@ import java.util.List;
 
 import javax.persistence.criteria.CriteriaBuilder;
 import javax.persistence.criteria.CriteriaQuery;
+import javax.persistence.criteria.JoinType;
 import javax.persistence.criteria.Predicate;
 import javax.persistence.criteria.Root;
 
@@ -27,24 +28,24 @@ public class CommodityService {
 	public Commodity findById(int id) {
 		return commodityRepository.findById(id);
 	}
-	
+
 	public Commodity findByName(String name) {
 		if (StringUtils.isEmpty(name)) {
 			return null;
 		}
-		
+
 		return commodityRepository.findByName(StringUtils.formatSpaces(name));
 	}
 
 	public List<Commodity> findByGroupId(Item gourpid) {
 		return commodityRepository.findByGroup(gourpid);
 	}
-	
+
 	public List<Commodity> findByCountryId(int countryId) {
 		return commodityRepository.findByCountryId(countryId);
 	}
-	
-	public List<Commodity> findAll(){
+
+	public List<Commodity> findAll() {
 		return commodityRepository.findAll();
 	}
 
@@ -55,9 +56,9 @@ public class CommodityService {
 	public void delete(Commodity contract) {
 		commodityRepository.delete(contract);
 	}
-	
+
 	public List<Commodity> queryByCondition(List<Condition> conditionList) {
-		 return commodityRepository.findAll(new Specification<Commodity>(){
+		return commodityRepository.findAll(new Specification<Commodity>() {
 
 			@Override
 			public Predicate toPredicate(Root<Commodity> root, CriteriaQuery<?> query, CriteriaBuilder cb) {
@@ -66,50 +67,55 @@ public class CommodityService {
 				List<Predicate> predicateList = new ArrayList<Predicate>();
 				// 其他条件
 				for (Condition condition : conditionList) {
+					System.out.println(condition.getDataType().intValue());
+					System.out.println(condition.getScopeType());
+					System.out.println(condition.getStrList());
 					// 获取范围类型
 					int scopeType = condition.getScopeType();
-					if (scopeType == 4)  {// 4：等于（整形、浮点型）或者包含于（字符型）
+					if (scopeType == 4) {// 4：等于（整形、浮点型）或者包含于（字符型）
 						int dataType = condition.getDataType();
 						String str = condition.getStrList().get(0);
-						if(dataType==3){// 3 字符
+						if (dataType == 3) {// 3 字符
 							Predicate shortNamePredicate = cb.like(cb.lower(root.get("shortName")),
 									"%" + StringUtils.trimSpaces(str).toLowerCase() + "%");
-							
+
 							Predicate cnNamePredicate = cb.like(cb.upper(root.get("cnName")),
 									"%" + StringUtils.trimSpaces(str).toUpperCase() + "%");
-							
+
 							Predicate namePredicate = cb.like(cb.lower(root.get("name")),
 									"%" + StringUtils.trimSpaces(str).toLowerCase() + "%");
-							
+
 							Predicate groupPredicate = cb.like(cb.lower(root.get("group").get("name")),
 									"%" + StringUtils.trimSpaces(str).toLowerCase() + "%");
-							
-							Predicate countryNamePredicate = cb.like(cb.lower(root.get("country").get("name")),
+
+							Predicate countryNamePredicate = cb.like(
+									cb.lower(root.join("country", JoinType.LEFT).get("name")),
 									"%" + StringUtils.trimSpaces(str).toLowerCase() + "%");
-							
-							Predicate manufactoryPredicate = cb.like(cb.lower(root.get("manufactory").get("companyName")),
+
+							Predicate manufactoryPredicate = cb.like(
+									cb.lower(root.join("manufactory", JoinType.LEFT).get("companyName")),
 									"%" + StringUtils.trimSpaces(str).toLowerCase() + "%");
-							
-							Predicate descPredicate = cb.like(cb.lower(root.get("description")), 
+
+							Predicate descPredicate = cb.like(cb.lower(root.get("description")),
 									"%" + StringUtils.trimSpaces(str).toLowerCase() + "%");
-							
-							Predicate gradePredicate = cb.like(cb.lower(root.get("grade")), 
+
+							Predicate gradePredicate = cb.like(cb.lower(root.get("grade")),
 									"%" + StringUtils.trimSpaces(str).toLowerCase() + "%");
-							
-							predicateList.add(cb.or(shortNamePredicate, cnNamePredicate, namePredicate, groupPredicate, 
+
+							predicateList.add(cb.or(shortNamePredicate, cnNamePredicate, namePredicate, groupPredicate,
 									countryNamePredicate, manufactoryPredicate, descPredicate, gradePredicate));
 						}
 
 					}
-				}	
+				}
 				// 返回特殊条件组合
 				Predicate[] pre = new Predicate[predicateList.size()];
 				// 排序
-				//Order order = cb.desc(root.get("id"));
-				
+				// Order order = cb.desc(root.get("id"));
+
 				return query.where(predicateList.toArray(pre)).getRestriction();
 			}
-			 
-		 });
+
+		});
 	}
 }

@@ -9,7 +9,9 @@ import java.util.Map;
 import javax.annotation.PostConstruct;
 import org.activiti.engine.FormService;
 import org.activiti.engine.RepositoryService;
+import org.activiti.engine.TaskService;
 import org.activiti.engine.repository.ProcessDefinition;
+import org.activiti.engine.task.Task;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 import org.springframework.stereotype.Component;
@@ -77,6 +79,8 @@ public class IntentionDetailView extends CustomComponent {
 	private ContractresourceService contractresourceService;
 	@Autowired
 	private UserService userService;
+	@Autowired
+	private TaskService taskService;
 	@Autowired
 	private ResourceComponentService resourceComponentService;
 
@@ -229,17 +233,30 @@ public class IntentionDetailView extends CustomComponent {
 			contract.setContractDate(new Date());
 			contractService.save(contract);
 
-			ProcessDefinition processDefintition = repositoryService.createProcessDefinitionQuery()
-					.processDefinitionKey("IntentionConfirm").latestVersion().singleResult();
+			List<Task> taskList = taskService.createTaskQuery().processVariableValueEquals("eventType", "Contract").processDefinitionKey("IntentionConfirm")
+					.processVariableValueEquals("eventId", new Integer(contract.getId()).toString()).list();
+			for (Task task : taskList) {
+				Map<String, String> processInsteanceVariables = new HashMap<>();
+				processInsteanceVariables.put("RejectedAction", "ReSubmit");
+				taskService.setVariables(task.getId(), processInsteanceVariables);
+				taskService.setAssignee(task.getId(), getCurrentUser().getUserid());
+				taskService.complete(task.getId());
+			}
 
-			Map<String, String> variables = new HashMap<String, String>();
-			variables.put("costCenter", contract.getCostCenter().getCostCenterCode());
-			variables.put("eventType", "Contract");
-			variables.put("eventAction", "Submit");
-			variables.put("eventUser", getCurrentUser().getUserid());
-			variables.put("eventId", new Integer(contract.getId()).toString());
+			if(taskList.size() == 0){
+				ProcessDefinition processDefintition = repositoryService.createProcessDefinitionQuery()
+						.processDefinitionKey("IntentionConfirm").latestVersion().singleResult();
+	
+				Map<String, String> variables = new HashMap<String, String>();
+				variables.put("costCenter", contract.getCostCenter().getCostCenterCode());
+				variables.put("eventType", "Contract");
+				variables.put("eventAction", "Submit");
+				variables.put("eventUser", getCurrentUser().getUserid());
+				variables.put("eventId", new Integer(contract.getId()).toString());
+				formService.submitStartFormData(processDefintition.getId(), variables);
+			}
 
-			formService.submitStartFormData(processDefintition.getId(), variables);
+
 			UI.getCurrent().getNavigator().navigateTo(IntentionView.INTENTION_VIEW);
 			IntentionView view = (IntentionView) UI.getCurrent().getNavigator().getCurrentView();
 			view.refresh();
@@ -874,8 +891,6 @@ public class IntentionDetailView extends CustomComponent {
 		ContractStatus status = contractStatusService.findById(ItemConstants.CONTRACT_STATUS_ContractDraft);
 		contract.setStatusId(status);
 
-		contract.setCreateBy(getCurrentUser());
-		contract.setCreateTime(new Date());
 		contract.setUpdateBy(getCurrentUser());
 		contract.setUpdateTime(new Date());
 
@@ -996,10 +1011,23 @@ public class IntentionDetailView extends CustomComponent {
 			for (Contractresource resourceItem : resourceList) {
 				// 容器
 				ERPPanel commodityPanel = new ERPPanel();
-				commodityPanel.addStyleName("erp-mr-10");
-				commodityPanel.setHeader("Resource" + i + ": " + resourceItem.getResourceRef());
-				commodityPanel.setWidth("");
 				commodityLayout.addComponent(commodityPanel);
+				
+				commodityPanel.addStyleName("erp-mr-10");
+				
+				if (contract.getRoleId() != null && contract.getRoleId().getId() != null
+						&& contract.getRoleId().getId().intValue() == ItemConstants.ITEM_ROLE_SELLER) {
+					StringBuffer sb = new StringBuffer();
+					sb.append("Batch").append(i).append(":").append(resourceItem.getResourceRef())
+							.append(" ResourceID: <").append(resourceItem.getCounterpartyResource() == null ? ""
+									: resourceItem.getCounterpartyResource().getResourceRef())
+							.append(">");
+
+					commodityPanel.setHeader(sb.toString());
+				} else
+					commodityPanel.setHeader("Resource" + i + ": " + resourceItem.getResourceRef());
+				
+				commodityPanel.setWidth("");
 
 				// gridview
 				GridLayout commodityInfo = new GridLayout(4, 11);

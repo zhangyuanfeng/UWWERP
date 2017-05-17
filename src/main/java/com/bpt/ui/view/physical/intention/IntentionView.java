@@ -139,7 +139,7 @@ public class IntentionView extends CustomComponent implements BaseView {
 					UI.getCurrent().getNavigator().navigateTo(IntentionDetail.INTENTION_DETAIL);
 					IntentionDetail view = (IntentionDetail) UI.getCurrent().getNavigator().getCurrentView();
 					view.initData(contractService.findByContractId(contractRespond.getContractRef()));
-					
+
 				}
 			}
 		});
@@ -315,6 +315,21 @@ public class IntentionView extends CustomComponent implements BaseView {
 		}
 
 	}
+	
+	public void searchOfferDraft(ContractStatus contractStatus){
+		for (MenuItem item : status.getItems()) {
+			item.setChecked(false);
+			if(item.getText().equals(contractStatus.getStatusName())){
+				item.setChecked(true);
+			}
+		}
+		offerRespond.clear();
+		offerRespond.setStatusName("Offer Draft");
+		offerRespond.setCreateBy(getCurrentUser().getId());
+		container.removeAllItems();
+		container.addAll(requestOffer.queryOffer(offerRespond));
+	}
+	
 
 	public void search(OfferRespond offerRespond) {
 		container.removeAllItems();

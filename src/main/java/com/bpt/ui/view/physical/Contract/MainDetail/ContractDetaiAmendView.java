@@ -528,7 +528,7 @@ public class ContractDetaiAmendView extends CustomComponent {
 		
 
 		// 添加商品
-		commAdd = new Button("Add Commodity");
+		commAdd = new Button(StringConstants.ADD_COMMODITY);
 		commAdd.addStyleName("erp-btn erp-primary");
 		commAdd.addClickListener(e -> {
 			addShipPartyWindow = new AddCommodityWindow(context);
@@ -668,7 +668,7 @@ public class ContractDetaiAmendView extends CustomComponent {
 
 		offerCounterpartyValue = new ComboBox();
 		offerCounterpartyValue.addStyleName("erp-form-control");
-		List<Company> offerCounterpartyValueList = companyService.findAll();
+		List<Company> offerCounterpartyValueList = companyService.findActiveAll();
 		BeanItemContainer<Company> offerCounterpartyValueContainer = new BeanItemContainer<Company>(Company.class);
 		offerCounterpartyValueContainer.addAll(offerCounterpartyValueList);
 		offerCounterpartyValue.setContainerDataSource(offerCounterpartyValueContainer);

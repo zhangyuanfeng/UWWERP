@@ -1,13 +1,18 @@
 package com.bpt.ui.view.company.edit;
 
+import java.util.List;
+import java.util.Set;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
 
 import com.bpt.entity.Company;
+import com.bpt.entity.ContractEventFile;
 import com.bpt.entity.ItemGroup;
 import com.bpt.entity.UserCompany;
 import com.bpt.service.CompanyService;
+import com.bpt.service.ContractEventFileService;
 import com.bpt.service.ItemGroupService;
 import com.bpt.service.ItemService;
 import com.bpt.service.UserCompanyService;
@@ -25,6 +30,8 @@ public class EditCompanyWindowPresenterImpl implements EditCompanyWindowPresente
 	private ItemService itemService;
 	@Autowired
 	private UserCompanyService userCompanyService;
+	@Autowired
+	private ContractEventFileService contractEventFileService;
 
 	private EditCompanyWindow view;
 
@@ -42,8 +49,8 @@ public class EditCompanyWindowPresenterImpl implements EditCompanyWindowPresente
 		return company;
 	}
 
-
-	public void save() {
+	@Override
+	public void save(Set<ContractEventFile> contractEventFileList) {
 		if (company.getCompanyCode().isEmpty()) {
 			view.showInfo(StringConstants.COMPANY_CODE_CANNOT_BE_NULL);
 			view.submitEnable();
@@ -73,6 +80,11 @@ public class EditCompanyWindowPresenterImpl implements EditCompanyWindowPresente
 		}
 		
 		companyService.save(company);
+		
+		for(ContractEventFile contractEventFile:contractEventFileList){
+			contractEventFile.setEventLinkId(company.getId());
+			contractEventFileService.save(contractEventFile);
+		}
 		
 		// 2017-02-21 BE-47
 		UserCompany userCompany = userCompanyService.findByCompany(company);
@@ -109,5 +121,10 @@ public class EditCompanyWindowPresenterImpl implements EditCompanyWindowPresente
 	@Override
 	public Company findByCompanyCode(String companyCode) {
 		return companyService.findByCode(companyCode);
+	}
+
+	@Override
+	public List<ContractEventFile> findByTypeAndId(Company company, String type) {
+		return contractEventFileService.findByEventLinkTypeAndEventLinkId(type, company.getId());
 	}
 }

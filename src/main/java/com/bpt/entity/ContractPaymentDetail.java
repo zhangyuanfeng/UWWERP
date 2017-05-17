@@ -19,9 +19,8 @@ public class ContractPaymentDetail implements Serializable, BaseEntity {
 	@Column(unique = true, nullable = false)
 	private Integer id;
 
-	@ManyToOne(fetch = FetchType.EAGER)
-	@JoinColumn(name = "payment_id")
-	private ContractPayment payment;
+	@Column(name = "payment_id")
+	private Integer paymentId;
 
 	@ManyToOne(fetch = FetchType.EAGER)
 	@JoinColumn(name = "contract_invoice_id")
@@ -44,12 +43,12 @@ public class ContractPaymentDetail implements Serializable, BaseEntity {
 		this.id = id;
 	}
 
-	public ContractPayment getPayment() {
-		return payment;
+	public Integer getPaymentId() {
+		return paymentId;
 	}
 
-	public void setPayment(ContractPayment payment) {
-		this.payment = payment;
+	public void setPaymentId(Integer paymentId) {
+		this.paymentId = paymentId;
 	}
 
 	public ContractInvoice getContractInvoice() {
@@ -84,23 +83,6 @@ public class ContractPaymentDetail implements Serializable, BaseEntity {
 		return result;
 	}
 
-/*	@Override
-	public boolean equals(Object obj) {
-		if (this == obj)
-			return true;
-		if (obj == null)
-			return false;
-		if (getClass() != obj.getClass())
-			return false;
-		ContractPaymentDetail other = (ContractPaymentDetail) obj;
-		if (id == null) {
-			if (other.id != null)
-				return false;
-		} else if (!id.equals(other.id))
-			return false;
-		return true;
-	}*/
-
 	@Override
 	public boolean entityEqual(Object obj) {
 		if (this == obj)
@@ -130,10 +112,10 @@ public class ContractPaymentDetail implements Serializable, BaseEntity {
 				return false;
 		} else if (!id.equals(other.id))
 			return false;
-		if (payment == null) {
-			if (other.payment != null)
+		if (paymentId == null) {
+			if (other.paymentId != null)
 				return false;
-		} else if (!payment.equals(other.payment))
+		} else if (paymentId != other.paymentId)
 			return false;
 		return true;
 	}

@@ -249,7 +249,7 @@ public class TempEditPriceComponentWindow extends Window {
 				if (resourcePriceQp.getContractResourcePrice().getPriceType().getId()
 						.equals(ItemConstants.ITEM_PROVISIONAL_PRICE)) {
 					int type = getEnableType(resourcePriceQp);
-					if (type == 1) {
+					if (type == 1 || type == 4 ) {
 						textField.setEnabled(true);
 					} else {
 						textField.setEnabled(false);
@@ -371,6 +371,8 @@ public class TempEditPriceComponentWindow extends Window {
 			return 2;
 		} else if (item.getId() == ItemConstants.ITEM_QP_Date_Range) {
 			return 3;
+		} else if (item.getId() == ItemConstants.ITEM_QP_LAYCAN_BEFORE) {
+			return 4;
 		}
 		return 0;
 	}

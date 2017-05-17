@@ -10,6 +10,8 @@ import org.activiti.engine.impl.el.FixedValue;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
+
+import com.bpt.entity.Company;
 import com.bpt.entity.Contract;
 import com.bpt.entity.ContractCost;
 import com.bpt.entity.ContractInvoice;
@@ -18,6 +20,7 @@ import com.bpt.entity.ContractStatus;
 import com.bpt.entity.Item;
 import com.bpt.entity.ItemGroup;
 import com.bpt.entity.Letterofcredit;
+import com.bpt.service.CompanyService;
 import com.bpt.service.ContractCostService;
 import com.bpt.service.ContractInvoiceService;
 import com.bpt.service.ContractPaymentService;
@@ -58,6 +61,9 @@ public class UpdateStatusListinerImpl implements TaskListener, ExecutionListener
     
     @Autowired
     public LCService lcService;
+    
+    @Autowired
+    public CompanyService companyService;
     
     private FixedValue statusUpdate;
 	
@@ -147,6 +153,21 @@ public class UpdateStatusListinerImpl implements TaskListener, ExecutionListener
 	        		LC.setUpdateTime(new Date());
 	        		LC.setUpdateBy(userService.findByUserid(delegateTask.getAssignee()));;
 	        		lcService.save(LC);
+	        	}
+	        }
+    	}
+    	
+    	if(costType.equals("Company")){
+    		
+    		Company company = companyService.findById(NumberUtils.parseInt(costId));
+	   
+	        if(company !=null){
+	        	ItemGroup statusGroup = new ItemGroup();
+	        	statusGroup.setId(ItemConstants.GROUP_COMPANY_STATUS_TYPE);
+	        	Item status = itemService.findByItemGroupAndName(statusGroup, statusUpdate.getValue(delegateTask).toString());
+	        	if(status!=null){
+	        		company.setCompanyStatus(status);
+	        		companyService.save(company);
 	        	}
 	        }
     	}

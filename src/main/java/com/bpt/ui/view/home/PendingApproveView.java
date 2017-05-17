@@ -17,6 +17,7 @@ import org.tepi.filtertable.paged.PagedFilterTable;
 
 import com.bpt.entity.ContractCost;
 import com.bpt.entity.User;
+import com.bpt.service.CompanyService;
 import com.bpt.service.ContractCostService;
 import com.bpt.service.ContractInvoiceService;
 import com.bpt.service.ContractPaymentService;
@@ -26,8 +27,10 @@ import com.bpt.service.LCService;
 import com.bpt.ui.view.BaseView;
 import com.bpt.ui.view.activiti.ApprovalView;
 import com.bpt.ui.view.activiti.NoticeView;
+import com.bpt.ui.view.excel.market.approval.MarketElementTmpApproval;
 import com.bpt.ui.view.finance.LC.EditLCWindow;
 import com.bpt.ui.view.finance.LC.LCFinanceRefresh;
+import com.bpt.ui.view.physical.Contract.Payment.PaymentDecorator;
 import com.bpt.util.NumberUtils;
 import com.constant.StringConstants;
 import com.vaadin.data.util.BeanItemContainer;
@@ -76,6 +79,8 @@ public class PendingApproveView extends CustomComponent implements BaseView, LCF
 	public ContractPaymentService contractPaymentService;
 	@Autowired
 	private ContractShipmentEventService contractShipmentEventService;
+	@Autowired
+	private CompanyService companyService;
 
 	private BeanItemContainer<TaskRespond> container;
 
@@ -100,6 +105,7 @@ public class PendingApproveView extends CustomComponent implements BaseView, LCF
 		contractInvoiceService = context.getBean(ContractInvoiceService.class);
 		contractPaymentService = context.getBean(ContractPaymentService.class);
 		contractShipmentEventService = context.getBean(ContractShipmentEventService.class);
+		companyService = context.getBean(CompanyService.class); 
 		init();
 	}
 
@@ -159,8 +165,8 @@ public class PendingApproveView extends CustomComponent implements BaseView, LCF
 		table.setRowHeaderMode(RowHeaderMode.INDEX);
 		table.setColumnReorderingAllowed(true);
 		table.setColumnCollapsingAllowed(true);
+		table.setFilterDecorator(new PendingApproveDecorator());
 
-		List<Task> taskList = taskService.createTaskQuery().list();
 		// 将task转换成taskRespond
 		// getTaskRespond(taskList);
 		table.setContainerDataSource(container);
@@ -180,24 +186,25 @@ public class PendingApproveView extends CustomComponent implements BaseView, LCF
 				Button Approve = new Button("Action");
 				Approve.addStyleName("link erp-txt-blue");
 				Approve.addClickListener(e -> {
-					Task elementData = taskService.createTaskQuery().taskId(taskRespond.getTaskId()).orderByTaskId()
-							.desc().singleResult();
+					Task elementData = taskRespond.getTask();
 					if (elementData.getTaskDefinitionKey().startsWith("Approve")) {
 						UI.getCurrent().getNavigator().navigateTo(ApprovalView.APPROVAL_VIEW);
 						ApprovalView view = (ApprovalView) UI.getCurrent().getNavigator().getCurrentView();
 						view.initData(elementData);
-					}
-					if (elementData.getTaskDefinitionKey().startsWith("Update")) {
+					}else if (elementData.getTaskDefinitionKey().startsWith("Update")) {
 						EditLCWindow editLCWindow = new EditLCWindow(context, PendingApproveView.this);
 						String costId = (String) taskService.getVariable(elementData.getId(), "eventId");
 						editLCWindow.initEditLCData(lcService.findById(NumberUtils.parseInt(costId)));
 						editLCWindow.setWidth("1200");
 						UI.getCurrent().addWindow(editLCWindow);
-					}
-					if (elementData.getTaskDefinitionKey().startsWith("Notice")) {
+					}else if (taskRespond.getProcessName().startsWith("Notice Of Arrival")) {
 						UI.getCurrent().getNavigator().navigateTo(NoticeView.NOTICE_VIEW);
 						NoticeView view = (NoticeView) UI.getCurrent().getNavigator().getCurrentView();
 						view.initData(elementData);
+					}else if (taskRespond.getProcessName().startsWith("Notice of Approve")) {
+						taskService.claim(taskRespond.getTaskId(), getCurrentUser().getUserid());
+						taskService.complete(taskRespond.getTaskId());
+						UI.getCurrent().getNavigator().navigateTo(MarketElementTmpApproval.MARK_ETELEMENT_TMP_APPROVAL);
 					}
 				});
 				return Approve;
@@ -256,6 +263,7 @@ public class PendingApproveView extends CustomComponent implements BaseView, LCF
 		for (Task task : taskList) {
 			// taskId
 			TaskRespond taskRespond = new TaskRespond();
+			taskRespond.setTask(task);
 			taskRespond.setTaskId(task.getId());
 			// taskProcessName
 			String processId = task.getProcessDefinitionId();
@@ -276,7 +284,9 @@ public class PendingApproveView extends CustomComponent implements BaseView, LCF
 				if (contractCost != null) {
 					refNo = contractCost.getContract().getContractId();
 				}
-			} else if (costType.equals("LC")) {
+			} else if (costType.equals("Company")) {
+				refNo = companyService.findById(NumberUtils.parseInt(costId)).getCompanyName();
+			}else if (costType.equals("LC")) {
 				refNo = lcService.findResourceRefByLcId(NumberUtils.parseInt(costId));
 			} else if (costType.equals("Payment")) {
 				refNo = contractPaymentService.findPaymentRefById(NumberUtils.parseInt(costId));
@@ -285,6 +295,8 @@ public class PendingApproveView extends CustomComponent implements BaseView, LCF
 			} else if (costType.equals("Event")) {
 				refNo = contractShipmentEventService.findById(NumberUtils.parseInt(costId)).getContract()
 						.getContractId();
+			}else if (costType.equals("MarketIndex")) {
+				refNo = costId;
 			}
 			taskRespond.setTaskRef(refNo);
 			/*-----------------------------------------------------------------------*/

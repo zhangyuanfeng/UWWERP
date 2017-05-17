@@ -294,7 +294,7 @@ public class SearchInsuranceWindow extends Window{
 		counteryPartyLabel.addStyleName("erp-form-label");
 		grid.addComponent(counteryPartyLabel, 0, 2);
 		counterPartyValue = new ComboBox();
-		List<Company> companyList = companyService.findAll();
+		List<Company> companyList = companyService.findActiveAll();
 		counterpartValueContainer = new BeanItemContainer<Company>(Company.class);
 		counterpartValueContainer.addAll(companyList);
 		counterPartyValue.setContainerDataSource(counterpartValueContainer);

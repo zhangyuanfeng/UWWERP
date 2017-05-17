@@ -91,6 +91,8 @@ public class ItemConstants {
 	public static final int GROUP_Bank_Credit_Type = 60;
 
 	public static final int GROUP_SETTLEMENT_TIMES = 69;
+	
+	public static final int GROUP_COMPANY_STATUS_TYPE = 71;
 
 	// Movement Type
 	public static final int Movement_Type = 55;
@@ -339,6 +341,8 @@ public class ItemConstants {
 	public static final int ITEM_QP_UnContinue_Period = 22;
 
 	public static final int ITEM_QP_Date_Range = 198;
+	
+	public static final int ITEM_QP_LAYCAN_BEFORE = 329;
 
 	public static final int ITEM_Load_Port_Nor_date = 199;
 
@@ -392,4 +396,10 @@ public class ItemConstants {
 	public static final int ITEM_COSTSTAGE_Provisional =308;
 	public static final int ITEM_COSTSTAGE_Adjustment =309;
 	public static final int ITEM_COSTSTAGE_Final =310;
+	// Price_Index
+	public static final int LP_D =26;
+	public static final int LP_W =27;
+	//Comapny_Status
+	public static final int COMPANY_APPROVE =317;
+	
 }

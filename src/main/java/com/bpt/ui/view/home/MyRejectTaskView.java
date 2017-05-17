@@ -146,7 +146,7 @@ public class MyRejectTaskView extends CustomComponent implements BaseView,LCFina
 		table.setRowHeaderMode(RowHeaderMode.INDEX);
 		table.setColumnReorderingAllowed(true);
 		table.setColumnCollapsingAllowed(true);
-		
+		table.setFilterDecorator(new PendingApproveDecorator());
 		
 		
 		getRejectInfoList(this.getRejectList());

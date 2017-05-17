@@ -1,21 +1,29 @@
 package com.bpt.ui.view.physical.Contract.MainDetail;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
+import org.springframework.util.ObjectUtils;
+
 import com.bpt.entity.PriceIndex;
 import com.bpt.service.ItemService;
 import com.bpt.service.PriceIndexService;
+import com.bpt.util.StringUtils;
 import com.constant.StringConstants;
-import com.vaadin.data.util.BeanItemContainer;
+import com.vaadin.server.FontAwesome;
 import com.vaadin.ui.Alignment;
 import com.vaadin.ui.Button;
-import com.vaadin.ui.ComboBox;
+import com.vaadin.ui.GridLayout;
 import com.vaadin.ui.HorizontalLayout;
 import com.vaadin.ui.Label;
 import com.vaadin.ui.Panel;
+import com.vaadin.ui.TabSheet;
 import com.vaadin.ui.TextField;
 import com.vaadin.ui.VerticalLayout;
 import com.vaadin.ui.Window;
-import com.vaadin.ui.AbstractSelect.ItemCaptionMode;
 
 @SuppressWarnings("serial")
 public class EditPriceFormulaWindow extends Window  {
@@ -28,6 +36,10 @@ public class EditPriceFormulaWindow extends Window  {
 	private Label priceExpressionLabel;
 	
 	private TextField newExpression;
+	
+	private TextField searchText;
+	private TabSheet tabSheet;
+	private GridLayout grid;
 	// 提交
 	private Button submitButton;
 	// 返回
@@ -50,7 +62,6 @@ public class EditPriceFormulaWindow extends Window  {
 		VerticalLayout mainLayout = new VerticalLayout();
 		mainLayout.setSpacing(true);
 		mainLayout.setMargin(true);
-		
 		
 		priceExpressionLabel = new Label(StringConstants.Price_Formula);
 		mainLayout.addComponent(priceExpressionLabel);
@@ -146,29 +157,26 @@ public class EditPriceFormulaWindow extends Window  {
 		});
 		calLayout.addComponent(comm);
 		
-		HorizontalLayout elementLayout = new HorizontalLayout();
-		
+		VerticalLayout elementLayout = new VerticalLayout();
 		mainLayout.addComponent(elementLayout);
 		
-		ComboBox elementNameBox = new ComboBox();
-		elementLayout.addComponent(elementNameBox);
-
-		BeanItemContainer<PriceIndex> elementName = new BeanItemContainer<PriceIndex>(PriceIndex.class);
-		elementName.addAll(priceComponentService.findAll());
-		elementNameBox.setContainerDataSource(elementName);
-		elementNameBox.setItemCaptionMode(ItemCaptionMode.PROPERTY);
-		elementNameBox.setItemCaptionPropertyId("componentCode");
-	
+		HorizontalLayout optionLayout = new HorizontalLayout();
+		elementLayout.addComponent(optionLayout);
 		
-		Button addElement = new Button(StringConstants.ADD);
-		elementLayout.addComponent(addElement);
+		searchText = new TextField();
+		optionLayout.addComponent(searchText);
+		searchText.addStyleName("erp-form-control");
 		
-
-		addElement.addClickListener(e -> {
-			if (elementNameBox.getValue() != null)
-				expressionAdd(((PriceIndex)elementNameBox.getValue()).getComponentCode());	
-		});
-				
+		searchText.addValueChangeListener(e -> search());
+		
+		Button searchBtn = new Button(FontAwesome.SEARCH);
+		optionLayout.addComponent(searchBtn);
+		searchBtn.addStyleName("erp-input-addon");
+		
+		tabSheet = new TabSheet();
+		elementLayout.addComponent(tabSheet);
+		addStyleName("erp-tabs2");
+		
 		// 提交
 		submitButton = new Button(StringConstants.SUBMIT);
 		submitButton.addStyleName("erp-btn erp-dark");
@@ -188,7 +196,12 @@ public class EditPriceFormulaWindow extends Window  {
 		setModal(true);
 	}
 	
-
+	public void search() {
+		List<PriceIndex> priceIndexList = 
+				priceComponentService.findByComponentCodeExcludePhysics(searchText.getValue());
+		buildTabSheet(priceIndexList);
+	}
+	
 	private void expressionAdd(String element){
 		
 		int i = newExpression.getCursorPosition();
@@ -204,6 +217,70 @@ public class EditPriceFormulaWindow extends Window  {
 	
 	public void initValue(String formula){
 		newExpression.setValue(formula);
+		
+		List<PriceIndex> priceIndexList = priceComponentService.findAllExcludePhysics();
+		buildTabSheet(priceIndexList);
 	}
 
+	private void buildTabSheet(List<PriceIndex> priceIndexList) {
+		tabSheet.removeAllComponents();
+		
+		if (ObjectUtils.isEmpty(priceIndexList)) {
+			return ;
+		}
+		
+		List<String> cList = new ArrayList<String>();
+		Map<String, List<String>> map = new HashMap<String, List<String>>();
+		for (PriceIndex element : priceIndexList) {
+			String code = StringUtils.ObjectToString(element.getComponentCode());
+			String c = code.substring(0, 1).toUpperCase();
+			
+			List<String> list = null;
+			if (map.containsKey(c)) {
+				list = map.get(c);
+			}
+			else {
+				list = new ArrayList<String>();
+				
+				cList.add(c);
+				map.put(c, list);
+			}
+			
+			list.add(code);
+		}
+		
+		if (ObjectUtils.isEmpty(cList)) {
+			return ;
+		}
+		
+		for (String c : cList) {
+			List<String> list = map.get(c);
+			if (ObjectUtils.isEmpty(list)) {
+				continue ;
+			}
+			
+			VerticalLayout layout = new VerticalLayout();
+			layout.setHeight("100px");
+			layout.addStyleName("erp-scrollable-y");
+			layout.setCaption(c);
+			
+			GridLayout grid = new GridLayout(5, 1);
+			layout.addComponent(grid);
+			
+			grid.setWidth("100%");
+			grid.setSpacing(true);
+			
+			for (String code : list) {
+				Button addElement = new Button(code);
+				grid.addComponent(addElement);
+				addElement.setStyleName("link");
+				
+				addElement.addClickListener(e -> {
+					expressionAdd(code);	
+				});
+			}
+			
+			tabSheet.addTab(layout);
+		}
+	}
 }

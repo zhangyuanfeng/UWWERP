@@ -246,7 +246,7 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 		gridLayout.addComponent(CounterParty, 2, 0);
 
 		CounterpartyValue = new ComboBox();
-		List<Company> CounterpartyValueList = companyService.findAll();
+		List<Company> CounterpartyValueList = companyService.findActiveAll();
 		BeanItemContainer<Company> CounterpartyValueContainer = new BeanItemContainer<Company>(Company.class);
 		CounterpartyValueContainer.addAll(CounterpartyValueList);
 		CounterpartyValue.setContainerDataSource(CounterpartyValueContainer);
@@ -694,7 +694,7 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 
 			// Detail集赋予contractPayment
 			for (ContractPaymentDetail tmp : contractPaymentDetails) {
-				tmp.setPayment(contractPayment);
+				tmp.setPaymentId(contractPayment.getId());
 			}
 
 			// 批量新增Details
@@ -829,7 +829,7 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 
 			// Detail集赋予contractPayment
 			for (ContractPaymentDetail tmp : contractPaymentDetails) {
-				tmp.setPayment(contractPayment);
+				tmp.setPaymentId(contractPayment.getId());
 			}
 
 			// 批量新增Details
@@ -1023,7 +1023,7 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 				PaymentDetail = new ContractPaymentDetail();
 				PaymentDetail.setAmount(new Double(payAmount.getValue().equals("") ? "0" : payAmount.getValue()));
 				PaymentDetail.setContractInvoice(invoice);
-				PaymentDetail.setPayment(contractPayment);
+				PaymentDetail.setPaymentId(contractPayment.getId());
 				PaymentDetail.setCurrency(invoice.getCurrency());
 			}
 
@@ -1169,7 +1169,8 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 			});
 			Label invoiceId = new Label(paymentDetail.getContractInvoice().getId().toString());
 
-			Button remove = new Button("Remove");
+			/*..*/
+			Button remove = new Button(StringConstants.Remove);
 			remove.addClickListener(new RowDeleteListener(new Integer(j)));
 
 			Object[] linesTypical = new Object[10];
@@ -1315,7 +1316,7 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 				});
 				Label invoiceId = new Label(paymentDetail.getContractInvoice().getId().toString());
 
-				Button remove = new Button("Remove");
+				Button remove = new Button(StringConstants.Remove);
 				remove.addClickListener(new RowDeleteListener(new Integer(j)));
 
 				Object[] linesTypical = new Object[10];

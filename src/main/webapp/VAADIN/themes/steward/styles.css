@@ -11674,6 +11674,12 @@ div.v-layout.v-horizontal.v-widget {
 	border-color: transparent transparent #5198df !important;
 }
 
+.steward .erp-tabs3 .v-tabsheet-tabitemcell .v-tabsheet-tabitem-selected .v-caption.v-caption {
+	color: #55595c;
+	background-color: #F8F8FF;
+	border-color: transparent transparent #F59345 !important;
+}
+
 .steward .erp-table {
 	border-left: 1px solid #ddd;
 	border-right: 1px solid #ddd;
@@ -13483,6 +13489,28 @@ div.v-layout.v-horizontal.v-widget {
 
 .steward .erp-physicalView-item .erp-physicalView-item-desc {
 	font-size: 14px;
+}
+
+.steward .erp-process-card {
+	font-size: 18px;
+	font-weight: bold;
+	color: #414B56;
+	word-break: break-all;
+	float: left;
+	margin: 0 5px 5px;
+	cursor: pointer;
+	height: 100px;
+	background: #fff;
+	border-radius: 6px;
+}
+
+.steward .erp-process-title {
+	height: 100px;
+	weight: 200px;
+	font-size: 24px;
+	font-weight: bold;
+	color: #414B56;
+	word-break: break-all;
 }
 
 .steward .erp-companyView-item {

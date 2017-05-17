@@ -1,5 +1,7 @@
 package com.bpt.ui.view.physical.Contract.Parameter;
 
+import java.text.DecimalFormat;
+import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -11,19 +13,25 @@ import java.util.concurrent.CopyOnWriteArrayList;
 import javax.annotation.PostConstruct;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.ApplicationContext;
 import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
 
+import com.bpt.entity.CommodityTypicalValue;
 import com.bpt.entity.Contract;
 import com.bpt.entity.ContractShipmentEvent;
 import com.bpt.entity.Contractresource;
 import com.bpt.entity.Item;
 import com.bpt.entity.PriceIndex;
 import com.bpt.entity.ResourceComponent;
+import com.bpt.entity.ResourceComponentPenalty;
+import com.bpt.service.CommodityTypicalValueService;
 import com.bpt.service.ContractShipmentEventService;
 import com.bpt.service.PriceIndexService;
+import com.bpt.service.ResourceComponentPenaltyService;
 import com.bpt.service.ResourceComponentService;
 import com.bpt.ui.component.ERPPanel;
+import com.bpt.ui.component.MessageBox;
 import com.bpt.util.NotificationUtil;
 import com.constant.ItemConstants;
 import com.constant.StringConstants;
@@ -34,9 +42,11 @@ import com.vaadin.ui.AbstractSelect.ItemCaptionMode;
 import com.vaadin.ui.Button;
 import com.vaadin.ui.ComboBox;
 import com.vaadin.ui.CustomComponent;
+import com.vaadin.ui.HorizontalLayout;
 import com.vaadin.ui.Table;
 import com.vaadin.ui.Table.ColumnGenerator;
 import com.vaadin.ui.TextField;
+import com.vaadin.ui.UI;
 
 @SuppressWarnings("serial")
 @Component
@@ -56,6 +66,12 @@ public class ContractParameter extends CustomComponent {
 	private ContractShipmentEventService contractShipmentEventService;
 	@Autowired
 	private ResourceComponentService resourceComponentService;
+	@Autowired
+	private CommodityTypicalValueService commodityTypicalValueService;
+	@Autowired
+	private ResourceComponentPenaltyService resourceComponentPenaltyService;
+	@Autowired
+	private ApplicationContext context;
 
 	private BeanItemContainer<ResourceComponent> container;
 	// 资源组成
@@ -87,7 +103,7 @@ public class ContractParameter extends CustomComponent {
 	private void initEvent() {
 		// 保存
 		save.addClickListener(e -> {
-			
+
 			for (ResourceComponent rresourceComponent : resourceComponents) {
 				if (rresourceComponent.getValue() == null) {
 					rresourceComponent.setValue(0D);
@@ -143,7 +159,7 @@ public class ContractParameter extends CustomComponent {
 		panel.addHeaderComponents(save);
 
 		// add按钮
-		addOneRow = new Button(StringConstants.ADD_COMPANY);
+		addOneRow = new Button(StringConstants.Add_Component);
 		addOneRow.addStyleName("erp-btn erp-primary");
 		panel.addBottomComponents(addOneRow, null);
 
@@ -202,6 +218,7 @@ public class ContractParameter extends CustomComponent {
 		table.setColumnHeader("value", StringConstants.Contract_Value);
 		table.setColumnHeader("minValue", StringConstants.Min_Value);
 		table.setColumnHeader("maxValue", StringConstants.Max_Value);
+		table.setColumnHeader("action", StringConstants.ACTION);
 
 		table.addGeneratedColumn("priceIndex", new ColumnGenerator() {
 
@@ -258,7 +275,8 @@ public class ContractParameter extends CustomComponent {
 				ResourceComponent resourceComponent = (ResourceComponent) itemId;
 				TextField valueTextField = new TextField();
 				if (resourceComponent.getValue() != null) {
-					valueTextField.setValue(resourceComponent.getValue().toString());
+					DecimalFormat formater = new DecimalFormat("##0.###");
+					valueTextField.setValue(formater.format(resourceComponent.getValue()));
 				}
 				valueTextField.addValidator(new RegexpValidator("^[-+]?[0-9]+(.\\d{0,3})?$",
 						"The Contract Value is a Double and has 1-3 decimal places."));
@@ -272,6 +290,7 @@ public class ContractParameter extends CustomComponent {
 							resourceComponent.setValue(Double.parseDouble(text));
 						}
 						save.setEnabled(true);
+						updateDmt("value");
 					} catch (InvalidValueException invalidValueException) {
 						NotificationUtil.error(invalidValueException.getMessage());
 						save.setEnabled(false);
@@ -288,7 +307,8 @@ public class ContractParameter extends CustomComponent {
 				ResourceComponent resourceComponent = (ResourceComponent) itemId;
 				TextField minValueTextField = new TextField();
 				if (resourceComponent.getMinValue() != null) {
-					minValueTextField.setValue(resourceComponent.getMinValue().toString());
+					DecimalFormat formater = new DecimalFormat("##0.###");
+					minValueTextField.setValue(formater.format(resourceComponent.getMinValue()));
 				}
 				minValueTextField.addValidator(new RegexpValidator("^[-+]?[0-9]+(.\\d{0,3})?$",
 						"The Min Value is a Double and has 1-3 decimal places."));
@@ -303,6 +323,7 @@ public class ContractParameter extends CustomComponent {
 							resourceComponent.setMinValue(Double.parseDouble(text));
 						}
 						save.setEnabled(true);
+						updateDmt("minValue");
 					} catch (InvalidValueException invalidValueException) {
 						NotificationUtil.error(invalidValueException.getMessage());
 						save.setEnabled(false);
@@ -318,7 +339,8 @@ public class ContractParameter extends CustomComponent {
 				ResourceComponent resourceComponent = (ResourceComponent) itemId;
 				TextField maxValueTextField = new TextField();
 				if (resourceComponent.getMaxValue() != null) {
-					maxValueTextField.setValue(resourceComponent.getMaxValue().toString());
+					DecimalFormat formater = new DecimalFormat("##0.###");
+					maxValueTextField.setValue(formater.format(resourceComponent.getMaxValue()));
 				}
 				maxValueTextField.addValidator(new RegexpValidator("^[-+]?[0-9]+(.\\d{0,3})?$",
 						"The Max Value is a Double and has 1-3 decimal places."));
@@ -333,6 +355,7 @@ public class ContractParameter extends CustomComponent {
 							resourceComponent.setMaxValue(Double.parseDouble(text));
 						}
 						save.setEnabled(true);
+						updateDmt("maxValue");
 					} catch (InvalidValueException invalidValueException) {
 						NotificationUtil.error(invalidValueException.getMessage());
 						save.setEnabled(false);
@@ -343,11 +366,99 @@ public class ContractParameter extends CustomComponent {
 
 		});
 
-		table.setVisibleColumns("priceIndex", "value", "minValue", "maxValue");
+		table.addGeneratedColumn("action", new ColumnGenerator() {
+
+			@Override
+			public Object generateCell(Table source, Object itemId, Object columnId) {
+				ResourceComponent resourceComponent = (ResourceComponent) itemId;
+				
+				HorizontalLayout btnLayout=new HorizontalLayout();			
+				btnLayout.setSpacing(true);
+				Button deleteBtn = new Button(StringConstants.DELETE);
+				deleteBtn.addStyleName("erp-btn erp-dark");
+				btnLayout.addComponent(deleteBtn);
+				deleteBtn.addClickListener(e -> {
+					UI.getCurrent().addWindow(buildDeleteMessageBox(resourceComponent));
+				});
+				
+				//不是WMT和DMT的指标可以添加子项
+				Button addBtn=new Button(StringConstants.EditPenalty);
+				addBtn.addStyleName("erp-btn erp-dark");
+				//未实例化的不添加按钮
+				if(resourceComponent.getId()!=null){
+					if((resourceComponent.getPriceComponent().getId()!=ItemConstants.PRICE_INDEX_WMT&&
+							resourceComponent.getPriceComponent().getId()!=ItemConstants.PRICE_INDEX_DMT)){					 
+						btnLayout.addComponent(addBtn);
+					}
+				}											
+				addBtn.addClickListener(e->{
+					BrowseResourceComponentPenaltyWindow window=context.getBean(BrowseResourceComponentPenaltyWindow.class);
+					window.initData(resourceComponent);
+					UI.getCurrent().addWindow(window);
+				});
+				
+				return btnLayout;
+			}
+
+			private MessageBox buildDeleteMessageBox(ResourceComponent resourceComponent) {
+				MessageBox box = new MessageBox();
+				box.setBtnConfirmIcon();
+				box.setInfo("Are you sure you want to delete ?");
+				box.setYesBtnEvent(e -> {
+					deleteParameter(resourceComponent,box);
+				});
+				box.setNoBtnEvent(e -> {
+					box.close();
+				});
+				return box;
+			}
+
+			
+		});
+
+		table.setVisibleColumns("priceIndex", "value", "minValue", "maxValue", "action");
 
 		return table;
 	}
 
+	public void deleteParameter(ResourceComponent resourceComponent,MessageBox box) {
+		/* 删除记录 */
+		if (resourceComponent.getPriceComponent() != null) {
+			String cpName = resourceComponent.getPriceComponent().getComponentName();
+			if (resourceComponent.getId() != null) {
+				//判断此删除对象在典型值表中有无数据，存在即不能被删除
+				CommodityTypicalValue commodityTypicalValue = commodityTypicalValueService
+						.findByCommodityAndPriceComponent(resourceComponent.getContractresource().getCommodity(), resourceComponent.getPriceComponent());
+				if (commodityTypicalValue != null || cpName.equals("WMT") || cpName.equals("MT")
+						|| cpName.equals("DMT")) {
+					NotificationUtil.error("Contract initial value cannot be deleted");
+					box.close();
+					return;
+				} else {//删除前先删除该指标下的子项
+					List<ResourceComponentPenalty> resourceComponentPenaltyList =
+							resourceComponentPenaltyService.findByResourceComponent(resourceComponent);
+
+				    for(ResourceComponentPenalty resourceComponentPenalty:resourceComponentPenaltyList){	
+							 resourceComponentPenaltyService.delete(resourceComponentPenalty);
+					}
+
+					resourceComponentService.delete(resourceComponent);
+					resourceParameter.initData(resource);
+					box.close();
+				}
+			} else {
+				resourceParameter.initData(resource);
+				box.close();
+			}
+
+		} else {
+			resourceParameter.initData(resource);
+			box.close();
+		}
+
+	}
+	
+	
 	public void initData(Contractresource resource) {
 		this.resource = resource;
 		setPanelCaption(resource);
@@ -405,6 +516,73 @@ public class ContractParameter extends CustomComponent {
 			caption = " Resource Id:" + resource.getResourceRef();
 		}
 		panel.setHeader(caption);
+	}
+
+	// 当湿吨、水份发生变化时，动态计算干吨；而干吨发生变化时，不会反过来影响湿吨、水份
+	private void updateDmt(String columnId) {
+		ResourceComponent wmtResourceComponent = null;
+		ResourceComponent dmtResourceComponent = null;
+		ResourceComponent moistureResourceComponent = null;
+		for (ResourceComponent resourceComponent : resourceComponents) {
+			PriceIndex priceIndex = resourceComponent.getPriceComponent();
+			switch (priceIndex.getId()) {
+			case ItemConstants.PRICE_INDEX_WMT:
+				wmtResourceComponent = resourceComponent;
+				break;
+			case ItemConstants.PRICE_INDEX_DMT:
+				dmtResourceComponent = resourceComponent;
+				break;
+			case ItemConstants.PRICE_INDEX_Moisture:
+				moistureResourceComponent = resourceComponent;
+				break;
+			default:
+				break;
+			}
+		}
+
+		// 水份可能没有
+		if (moistureResourceComponent == null)
+			return;
+
+		BigDecimal moistureValue = new BigDecimal(0);
+		BigDecimal wmtValue = new BigDecimal(0);
+		BigDecimal dmtValue = new BigDecimal(0);
+		if (columnId.equals("value")) {
+			if (moistureResourceComponent.getValue() != null) {
+				moistureValue = new BigDecimal(moistureResourceComponent.getValue());
+			}
+			if (wmtResourceComponent.getValue() != null) {
+				wmtValue = new BigDecimal(wmtResourceComponent.getValue());
+			}
+			dmtValue = new BigDecimal(100).subtract(moistureValue);
+			dmtValue = wmtValue.multiply(dmtValue).divide(new BigDecimal(100), 3, BigDecimal.ROUND_HALF_UP);
+
+			dmtResourceComponent.setValue(dmtValue.doubleValue());
+		} else if (columnId.equals("minValue")) {
+			if (moistureResourceComponent.getMinValue() != null) {
+				moistureValue = new BigDecimal(moistureResourceComponent.getMinValue());
+			}
+			if (wmtResourceComponent.getMinValue() != null) {
+				wmtValue = new BigDecimal(wmtResourceComponent.getMinValue());
+			}
+			dmtValue = new BigDecimal(100).subtract(moistureValue);
+			dmtValue = wmtValue.multiply(dmtValue).divide(new BigDecimal(100), 3, BigDecimal.ROUND_HALF_UP);
+
+			dmtResourceComponent.setMinValue(dmtValue.doubleValue());
+		} else if (columnId.equals("maxValue")) {
+			if (moistureResourceComponent.getMaxValue() != null) {
+				moistureValue = new BigDecimal(moistureResourceComponent.getMaxValue());
+			}
+			if (wmtResourceComponent.getMaxValue() != null) {
+				wmtValue = new BigDecimal(wmtResourceComponent.getMaxValue());
+			}
+			dmtValue = new BigDecimal(100).subtract(moistureValue);
+			dmtValue = wmtValue.multiply(dmtValue).divide(new BigDecimal(100), 3, BigDecimal.ROUND_HALF_UP);
+
+			dmtResourceComponent.setMaxValue(dmtValue.doubleValue());
+		}
+
+		table.refreshRowCache();
 	}
 
 }

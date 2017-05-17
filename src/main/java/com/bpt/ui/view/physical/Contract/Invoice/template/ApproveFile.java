@@ -29,12 +29,11 @@ import com.bpt.entity.Item;
 import com.bpt.entity.Ladingbill;
 import com.bpt.entity.ResourceComponent;
 import com.bpt.entity.Ship;
-import com.bpt.service.BLResourceMappingService;
 import com.bpt.service.ContractInvoiceDetailService;
 import com.bpt.service.ContractInvoiceOffsetService;
 import com.bpt.service.ContractShipmentEventService;
-import com.bpt.service.ContractresourcePriceService;
 import com.bpt.service.ResourceComponentService;
+import com.bpt.util.NumberUtils;
 import com.bpt.util.ObjectUtils;
 import com.bpt.util.StringUtils;
 import com.constant.ItemConstants;
@@ -45,17 +44,17 @@ public class ApproveFile {
 	
 	@Autowired
 	private ContractInvoiceDetailService contractInvoiceDetailService;
-	@Autowired
-	private BLResourceMappingService blResourceMappingService;
+//	@Autowired
+//	private BLResourceMappingService blResourceMappingService;
 	@Autowired
 	private ContractShipmentEventService contractShipmentEventService;
 	@Autowired
 	private ResourceComponentService resourceComponentService;
 	@Autowired
 	private ContractInvoiceOffsetService contractInvoiceOffsetService;
-	@Autowired
-	private ContractresourcePriceService contractresourcePriceService;
 /*	@Autowired
+	private ContractresourcePriceService contractresourcePriceService;
+	@Autowired
 	private ExpressionCalculateService expressionCalculateService;
 	@Autowired
 	private PriceComponentService priceComponentService;
@@ -110,7 +109,7 @@ public class ApproveFile {
 				
 				ContractCost contractCost = detail.getContractCost();
 				contractCostList.add(contractCost);
-				contractCost.setAmount(detail.getAmount());
+				contractCost.setPayedAmount(detail.getAmount());
 				
 				if (contractresource.getId() == null
 						&& contractCost.getContractresource() != null)
@@ -227,23 +226,6 @@ public class ApproveFile {
 		Double amount = invoice.getAmount() == null ? 0D : invoice.getAmount();
 		main.put("${grossValue}", df.format(amount));
 		
-		String quantity = StringUtils.ObjectToString(main.get("${quantity}"));
-		String quantityDry = StringUtils.ObjectToString(main.get("${quantityDry}"));
-		String uint = StringUtils.ObjectToString(main.get("${uint}"));
-		if (uint.toLowerCase().equals("dmt") && quantityDry.matches("^\\d+(.\\d*)?$")) {
-			BigDecimal price = new BigDecimal(amount);
-			price = price.divide(new BigDecimal(quantityDry), 2, BigDecimal.ROUND_HALF_UP);
-			
-			main.put("${provisionalPrice}", price.toString());
-		} else {
-			if (quantity.matches("^\\d+(.\\d*)?$")) {
-				BigDecimal price = new BigDecimal(amount);
-				price = price.divide(new BigDecimal(quantity), 2, BigDecimal.ROUND_HALF_UP);
-				
-				main.put("${provisionalPrice}", price.toString());
-			}
-		}
-		
 		// Cost
 		Map<String, List<Map<String, String>>> costList = new HashMap<>();
 		map.put("costList", costList);
@@ -252,6 +234,7 @@ public class ApproveFile {
 		costList.put("costList", costTmpList);
 		
 		BigDecimal totalShipmentValue = new BigDecimal(0);
+		BigDecimal partShipmentValue = new BigDecimal(0);
 		BigDecimal costAmount = new BigDecimal(0);
 		if (!ObjectUtils.isEmpty(contractCostList)) {
 			
@@ -269,13 +252,16 @@ public class ApproveFile {
 				else if (contractCost.getContract() != null)
 					costCenter = StringUtils.ObjectToString(contractCost.getContract().getContractId());
 				
-				Double amountOdd = contractCost.getAmount() == null ? 0D : contractCost.getAmount();
+				Double amountOdd = contractCost.getPayedAmount() == null ? 0D : contractCost.getPayedAmount();
 				
 				if (contractCost.getCostType() != null 
 						&& (contractCost.getCostType().getId().intValue() == ItemConstants.ITEM_Provisional_Price_Cost
 						|| contractCost.getCostType().getId().intValue() == ItemConstants.ITEM_Adjustment_Price_Cost
 						|| contractCost.getCostType().getId().intValue() == ItemConstants.ITEM_Final_Price_Cost)) {
-					totalShipmentValue = costAmount.add(new BigDecimal(amountOdd));
+					partShipmentValue = partShipmentValue.add(new BigDecimal(amountOdd));
+					
+					Double amountTmp = contractCost.getAmount() == null ? 0D : contractCost.getAmount();
+					totalShipmentValue = totalShipmentValue.add(new BigDecimal(amountTmp));
 				} else {
 					Map<String, String> tmp = new HashMap<String, String>();
 					costTmpList.add(tmp);
@@ -294,7 +280,39 @@ public class ApproveFile {
 		costTmp.put("${costCenter}", "Cost Total Amount");
 		costTmp.put("${costAmount}", df.format(costAmount));
 			
+		main.put("${partShipmentValue}", df.format(partShipmentValue));
 		main.put("${totalShipmentValue}", df.format(totalShipmentValue));
+		
+		BigDecimal partShipmentPCT = new BigDecimal(0);
+		if (totalShipmentValue.compareTo(new BigDecimal(0)) > 0) {
+			partShipmentPCT = partShipmentValue.multiply(new BigDecimal(100))
+					.divide(totalShipmentValue, 1, BigDecimal.ROUND_HALF_UP);
+			if (partShipmentPCT.compareTo(new BigDecimal(1)) > 0) {
+				partShipmentPCT = partShipmentPCT.setScale(0, BigDecimal.ROUND_HALF_UP);
+				main.put("${partShipmentPCT}", partShipmentPCT.intValue() + "");
+			}
+			else {
+				main.put("${partShipmentPCT}", partShipmentPCT.toString());
+			}
+		}
+		
+		if (contractresource.getIncoterms() != null)
+			main.put("${incotermsShipment}", StringUtils.ObjectToString(contractresource.getIncoterms().getName()));
+		
+		String quantity = StringUtils.ObjectToString(main.get("${quantity}"));
+		String quantityDry = StringUtils.ObjectToString(main.get("${quantityDry}"));
+		String uint = StringUtils.ObjectToString(main.get("${uint}"));
+		if (uint.toLowerCase().equals("dmt") && quantityDry.matches("^\\d+(.\\d*)?$") && NumberUtils.parseFloat(quantityDry)!=0) {
+			BigDecimal price = totalShipmentValue.divide(new BigDecimal(quantityDry), 2, BigDecimal.ROUND_HALF_UP);
+			
+			main.put("${provisionalPrice}", price.toString());
+		} else {
+			if (quantity.matches("^\\d+(.\\d*)?$") && NumberUtils.parseFloat(quantity)!=0) {
+				BigDecimal price = totalShipmentValue.divide(new BigDecimal(quantity), 2, BigDecimal.ROUND_HALF_UP);
+
+				main.put("${provisionalPrice}", price.toString());
+			}
+		}
 		
 		// Offset Invoice
 		Map<String, List<Map<String, String>>> offsetInvoiceList = new HashMap<>();
@@ -371,7 +389,7 @@ public class ApproveFile {
 		type.setId(componentType);
 		List<ResourceComponent> resourceComponentList = 
 				resourceComponentService.findByContractresourceAndComponentType(contractresource, type);
-		
+
 		if (ObjectUtils.isEmpty(resourceComponentList))
 			return ;
 		
@@ -423,6 +441,7 @@ public class ApproveFile {
 				analysisList.put(listName, new ArrayList<Map<String, String>>());
 			
 			String code =  listName + "#" + component.getPriceComponent().getComponentCode();
+
 			double value = component.getValue() == null ? 0D : component.getValue().doubleValue();
 			
 			List<Double> arr = null;
@@ -444,8 +463,9 @@ public class ApproveFile {
 			
 			arr.add(value);
 			mrk.add(mark);
+
 		}
-		
+	
 		if (ObjectUtils.isEmpty(arrList) || ObjectUtils.isEmpty(mrkList) || arrList.size() != mrkList.size())
 			return ;
 		
@@ -473,6 +493,7 @@ public class ApproveFile {
 			contractIndex = count.get(contractCode);
 			
 			if (contractIndex != index) {
+
 				contractArr = arrList.get(contractIndex);
 				contractMrk = mrkList.get(contractIndex);
 				
@@ -559,7 +580,7 @@ public class ApproveFile {
 		BigDecimal ave = new BigDecimal(0);
 		
 		if (ObjectUtils.isEmpty(arr) || ObjectUtils.isEmpty(mrk) || arr.size() != mrk.size())
-			return new BigDecimal[]{aveLP, aveCIQ, aveStt};
+			return new BigDecimal[]{aveLP, aveCIQ, aveStt, ave};
 		
 		BigDecimal sumLP = new BigDecimal(0);
 		int countLP  = 0;

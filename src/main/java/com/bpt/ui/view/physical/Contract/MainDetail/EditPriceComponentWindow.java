@@ -114,6 +114,8 @@ public class EditPriceComponentWindow extends Window {
 		gridLayout.addComponent(ComponentName, 0, 0);
 
 		ComponentNameValue = new ComboBox();
+		ComponentNameValue.setRequired(true);
+		ComponentNameValue.setRequiredError("Component Name can not be null.");
 		gridLayout.addComponent(ComponentNameValue, 1, 0);
 
 		ComponentNameValue.addValueChangeListener(e -> {
@@ -380,7 +382,7 @@ public class EditPriceComponentWindow extends Window {
 		ComponentNameValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
 		ComponentNameValue.setItemCaptionPropertyId("componentName");
 		ComponentNameValue.setNullSelectionAllowed(false);
-		ComponentNameValue.setEnabled(false);
+		ComponentNameValue.setEnabled(true);
 
 		ComponentNameValue.addValueChangeListener(e -> {
 			PriceComponentDetail priceComponentDetail = (PriceComponentDetail) ComponentNameValue.getValue();
@@ -525,6 +527,7 @@ public class EditPriceComponentWindow extends Window {
 
 			DateField EndDay = new DateField();
 
+			//根据不同的QP Type设定可以录入的字段
 			periodTypeValue.addValueChangeListener(e -> {
 				Item item = (Item) periodTypeValue.getValue();
 				if (item.getId() == ItemConstants.ITEM_QP_Continue_Period
@@ -563,6 +566,15 @@ public class EditPriceComponentWindow extends Window {
 					EndDay.setValue(elementData.getEndDay());
 					daysBefore.setEnabled(false);
 					daysAfter.setEnabled(false);
+					referenceEventValue.setValue(null);
+					referenceEventValue.setEnabled(false);
+				}else if (item.getId() == ItemConstants.ITEM_QP_LAYCAN_BEFORE) {
+					startDate.setEnabled(false);
+					EndDay.setEnabled(false);
+					daysBefore.setEnabled(true);
+					daysAfter.setEnabled(false);
+					if (elementData.getDayBefore() != null)
+						daysBefore.setValue(elementData.getDayBefore().toString());
 					referenceEventValue.setValue(null);
 					referenceEventValue.setEnabled(false);
 				}
@@ -605,6 +617,15 @@ public class EditPriceComponentWindow extends Window {
 					EndDay.setValue(elementData.getEndDay());
 					daysBefore.setEnabled(false);
 					daysAfter.setEnabled(false);
+					referenceEventValue.setValue(null);
+					referenceEventValue.setEnabled(false);
+				}else if (elementData.getId() == ItemConstants.ITEM_QP_LAYCAN_BEFORE) {
+					startDate.setEnabled(false);
+					EndDay.setEnabled(false);
+					daysBefore.setEnabled(true);
+					daysAfter.setEnabled(false);
+					if (elementData.getDayBefore() != null)
+						daysBefore.setValue(elementData.getDayBefore().toString());
 					referenceEventValue.setValue(null);
 					referenceEventValue.setEnabled(false);
 				}

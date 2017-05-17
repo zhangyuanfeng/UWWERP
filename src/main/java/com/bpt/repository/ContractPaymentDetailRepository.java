@@ -24,26 +24,31 @@ public interface ContractPaymentDetailRepository extends CrudRepository<Contract
 
 	public ContractPaymentDetail findById(Integer id);
 
-	public List<ContractPaymentDetail> findByPayment(ContractPayment type);
+	public List<ContractPaymentDetail> findByPaymentId(Integer PaymentId);
 
 	@Transactional
-	public void deleteByPayment(ContractPayment payment);
-	
-	@Query("select SUM(amount) from ContractPaymentDetail o where o.payment = ?1")
-	public Double findTotalAmountByPayment(ContractPayment payment_id);
+	public void deleteByPaymentId(Integer payment);
 
-	@Query("select SUM(o.amount) from ContractPaymentDetail o, ContractInvoiceDetail t where o.contractInvoice = t.contractInvoice and t.contractCost = ?1 and o.payment.paymentStatus = ?2")
+	@Query("select SUM(amount) from ContractPaymentDetail o where o.paymentId = ?1")
+	public Double findTotalAmountByPaymentId(Integer payment_id);
+
+	@Query("select SUM(o.amount) from ContractPaymentDetail o, ContractInvoiceDetail t , ContractPayment p where o.contractInvoice = t.contractInvoice and t.contractCost = ?1 and o.paymentId = p.id and p.paymentStatus = ?2")
 	public Double findTotalAmountByContractCostAndPaymentStatus(ContractCost type, Item Status);
-	
-	@Query("select distinct o.payment from ContractPaymentDetail o, ContractInvoiceDetail t where o.contractInvoice = t.contractInvoice and t.contractCost.contract = ?1 ")
+
+	@Query("select p from ContractPayment p where p.id in (select distinct o.paymentId from ContractPaymentDetail o, ContractInvoiceDetail t where o.contractInvoice = t.contractInvoice and t.contractCost.contract = ?1 )")
 	public List<ContractPayment> findContractPaymentByContract(Contract contract);
-	
-	public ContractPaymentDetail findByContractInvoiceAndPayment(ContractInvoice contractInvoice, ContractPayment contractPayment);
-	
-	@Query("select SUM(amount) from ContractPaymentDetail o where o.contractInvoice = ?1 AND o.payment.paymentStatus in ?2 ")
+
+	public ContractPaymentDetail findByContractInvoiceAndPaymentId(ContractInvoice contractInvoice,
+			Integer contractPayment);
+
+	@Query("select SUM(o.amount) from ContractPaymentDetail o, ContractPayment p where o.contractInvoice = ?1 and o.paymentId = p.id and p.paymentStatus in ?2 ")
 	public Double findTotalAmountByContractInvoice(ContractInvoice contractInvoice,List<Item> status);
-	
+
 	public List<ContractPaymentDetail> findByContractInvoice(ContractInvoice contractInvoice);
-	
-	
+
+	@Query("select p from ContractPayment p where p.id in (select d.paymentId from ContractPaymentDetail d where d.contractInvoice = ?1)")
+	public List<ContractPayment> findPaymentByContractInvoice(ContractInvoice contractInvoice);
+
+	@Query("select p from ContractPayment p where p.id in ( select distinct o.paymentId from ContractPaymentDetail o, ContractInvoiceDetail t where o.contractInvoice = t.contractInvoice and t.contractCost = ?1 )")
+	public List<ContractPayment> findPaymentByContractCost(ContractCost cost);
 }

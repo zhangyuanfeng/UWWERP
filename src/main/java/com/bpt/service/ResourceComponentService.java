@@ -55,18 +55,23 @@ public class ResourceComponentService {
 	
 	public ResourceComponent findByContractresourceAndBlAndEventAndPriceComponent(Contractresource contractresource,
 			Ladingbill bl, ContractShipmentEvent event, PriceIndex priceComponent){
-		return resourceComponentRepository.findByContractresourceAndBlAndEventAndPriceComponent(contractresource, bl, event, priceComponent);
+		return findByContractresourceAndBlAndDisportDeclarationAndPriceComponentAndEvent(contractresource,bl, null, priceComponent,null);
 	}
 	
 	public ResourceComponent findByContractresourceAndBlAndDisportDeclarationAndPriceComponent(Contractresource contractresource,
 			Ladingbill bl, DisportDeclaration disportDeclaration, PriceIndex priceComponent){
-		return resourceComponentRepository.findByContractresourceAndEventAndBlAndDisportDeclarationAndPriceComponent(contractresource,null, bl, disportDeclaration, priceComponent);
+		return findByContractresourceAndBlAndDisportDeclarationAndPriceComponentAndEvent(contractresource,bl, disportDeclaration, priceComponent,null);
 	}
 	
 	public ResourceComponent findByContractresourceAndBlAndDisportDeclarationAndPriceComponentAndEvent(Contractresource contractresource,
 			Ladingbill bl, DisportDeclaration disportDeclaration, PriceIndex priceComponent,ContractShipmentEvent event){
-		return resourceComponentRepository.findByContractresourceAndEventAndBlAndDisportDeclarationAndPriceComponent
+		List<ResourceComponent> result = resourceComponentRepository.findByContractresourceAndEventAndBlAndDisportDeclarationAndPriceComponent
 				(contractresource,event, bl, disportDeclaration, priceComponent);
+		if(result.size() > 0){
+			return result.get(0);
+		}else{
+			return null;
+		}
 	}
 
 	public List<String> QueryDistinctComponetNameByContractresource(Contractresource contractresource){
@@ -105,5 +110,13 @@ public class ResourceComponentService {
 	
 	public void deleteByBl(Ladingbill bl){
 		resourceComponentRepository.deleteByBl(bl);
+	}
+	
+	public List<ResourceComponent> findByContractresource(Contractresource contractresource) {
+		return resourceComponentRepository.findByContractresource(contractresource);
+	}
+	
+	public List<ResourceComponent> findByBl(Ladingbill bl) {
+		return resourceComponentRepository.findByBl(bl);
 	}
 }

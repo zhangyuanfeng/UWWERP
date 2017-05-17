@@ -1,31 +1,55 @@
 package com.bpt.ui.view.company.create;
 
+import java.text.SimpleDateFormat;
+import java.util.Date;
+import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
 
+import org.activiti.engine.FormService;
+import org.activiti.engine.RepositoryService;
+import org.activiti.engine.repository.ProcessDefinition;
+import org.activiti.engine.runtime.ProcessInstance;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
 
+import com.bpt.configure.FtpSource;
 import com.bpt.entity.Company;
+import com.bpt.entity.ContractEventFile;
 import com.bpt.entity.Item;
+import com.bpt.entity.User;
+import com.bpt.service.ContractEventFileService;
+import com.bpt.ui.component.MessageBox;
 import com.bpt.ui.view.company.query.QueryCompanyViewImpl;
+import com.bpt.util.FtpFileReceiver;
 import com.bpt.util.NotificationUtil;
 import com.bpt.util.StringUtils;
 import com.constant.StringConstants;
 import com.vaadin.data.Validator.InvalidValueException;
+import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.data.validator.StringLengthValidator;
-import com.vaadin.server.Page;
-import com.vaadin.shared.Position;
+import com.vaadin.server.FileDownloader;
+import com.vaadin.server.FontAwesome;
+import com.vaadin.server.StreamResource;
+import com.vaadin.server.VaadinSession;
 import com.vaadin.ui.Alignment;
 import com.vaadin.ui.Button;
 import com.vaadin.ui.GridLayout;
+import com.vaadin.ui.HorizontalLayout;
 import com.vaadin.ui.Label;
-import com.vaadin.ui.Notification;
+import com.vaadin.ui.Table;
 import com.vaadin.ui.TextField;
 import com.vaadin.ui.UI;
+import com.vaadin.ui.Upload;
 import com.vaadin.ui.VerticalLayout;
 import com.vaadin.ui.Window;
+import com.vaadin.ui.Table.ColumnGenerator;
+import com.vaadin.ui.Upload.SucceededEvent;
+import com.vaadin.ui.Upload.SucceededListener;
 
 @Component
 @Scope("prototype")
@@ -45,16 +69,33 @@ public class CreateCompanyWindowImpl extends Window implements CreateCompanyWind
 	private TextField companyPhone;
 	private TextField companyFax;
 	private TextField companyEmail;
+	
+	private BeanItemContainer<ContractEventFile> contractEventFileContainer;
+	private Upload upload;
+	private FtpFileReceiver receiver;
+	private FtpSource ftpSource;	
+	private Table upLoadTable ;
+	private ContractEventFileService contractEventFileService;
+	private Set<ContractEventFile> contractEventFileList = new HashSet<ContractEventFile>();
+	private ApplicationContext context;
+
+	@Autowired
+	private RepositoryService repositoryService;
+	@Autowired
+	private FormService formService;
 
 	private GridLayout grid;
 
 	private CreateCompanyWindowPresenterImpl presenter;
 
 	public CreateCompanyWindowImpl(@Autowired ApplicationContext context) {
+		this.context=context;
 		initUI();
 		initEvent();
 		
 		presenter = context.getBean(CreateCompanyWindowPresenterImpl.class, this);
+		repositoryService = context.getBean(RepositoryService.class);
+		formService = context.getBean(FormService.class);
 	}
 
 	public void initUI() {
@@ -64,6 +105,7 @@ public class CreateCompanyWindowImpl extends Window implements CreateCompanyWind
 
 		// 总布局
 		VerticalLayout mainLayout = new VerticalLayout();
+		mainLayout.setWidth("850px");
 		mainLayout.setSpacing(true);
 		mainLayout.setMargin(true);
 		setContent(mainLayout);
@@ -71,11 +113,15 @@ public class CreateCompanyWindowImpl extends Window implements CreateCompanyWind
 		//放置客户与主要联系人的信息布局
 		VerticalLayout replacePanel = buildPanel();
 		mainLayout.addComponent(replacePanel);
+		
+		//附件的表格
+		VerticalLayout filelayout=buildFileTable();
+		mainLayout.addComponent(filelayout);
 
 		// 保存按钮
 		submit = new Button(StringConstants.SAVE);
 		submit.setWidth("200px");
-		submit.addStyleName("erp-btn erp-dark");
+		submit.addStyleName("erp-btn erp-primary");
 		mainLayout.addComponent(submit);
 		mainLayout.setComponentAlignment(submit, Alignment.MIDDLE_CENTER);
 	}
@@ -83,7 +129,7 @@ public class CreateCompanyWindowImpl extends Window implements CreateCompanyWind
 	public VerticalLayout buildPanel() {
 	   //替代panel并使垂直布局具有滚动条的效果，
 		VerticalLayout replacePanel = new VerticalLayout();
-		replacePanel.setWidth("300px");
+		//replacePanel.setWidth("300px");
 		replacePanel.addStyleName("vertical-layout-scroll-hight");
 
 		//用于放置GridLayout的布局
@@ -107,14 +153,19 @@ public class CreateCompanyWindowImpl extends Window implements CreateCompanyWind
 	// 放置客户信息的GridLayout
 	public GridLayout buildCompanyGrid() {
 		
-		grid = new GridLayout(2, 8);
+		grid = new GridLayout(4, 4);
 		grid.addStyleName("erp-form");
 		grid.setWidth("100%");
+		grid.setSpacing(true);
 		
+		Label companyTypeLabel=new Label(StringConstants.COMPANY_TYPE);
+		companyTypeLabel.addStyleName("erp-control-label");
 		companyType = new Label();
-		companyType.setCaption(StringConstants.COMPANY_TYPE);
 		
-		companyCode = new TextField(StringConstants.COMPANY_CODE);
+		Label companyCodeLabel=new Label(StringConstants.COMPANY_CODE);
+		companyCodeLabel.addStyleName("erp-form-label");
+		companyCode = new TextField();
+		//companyCode.addStyleName("erp-form-control");
 		companyCode.setRequired(true);
 		companyCode.setRequiredError(StringConstants.COMPANY_CODE_CANNOT_BE_NULL);
 		companyCode.addValidator(new StringLengthValidator("The Company Code must be 1-20 characters.", 1, 20, false));
@@ -127,41 +178,66 @@ public class CreateCompanyWindowImpl extends Window implements CreateCompanyWind
 		companyTypeComboBox.setItemCaptionPropertyId("name");
 		companyTypeComboBox.setNullSelectionItemId("");
 */		
-		companyName = new TextField(StringConstants.COMPANY_NAME);
+		Label companyNameLabel=new Label(StringConstants.COMPANY_NAME);
+		companyNameLabel.addStyleName("erp-form-label");
+		companyName = new TextField();
 		companyName.setWidth("250px");
 		companyName.setRequired(true);
 		companyName.setRequiredError(StringConstants.COMPANY_NAME_CANNOT_BE_NULL);
 		companyName.addValidator(new StringLengthValidator("The Company Name must be 1-255 characters.", 1, 255, false));
 		companyName.setImmediate(true);
 		
-		companyNameCn = new TextField(StringConstants.COMPANY_NAME_CN);
+		Label companyNameCnLabel=new Label(StringConstants.COMPANY_NAME_CN);
+		companyNameCnLabel.addStyleName("erp-form-label");
+		companyNameCn = new TextField();
 		companyNameCn.setWidth("250px");
 		companyNameCn.addValidator(new StringLengthValidator("The Company Name Cn must be 1-255 characters.", 0, 255, true));
 		
-		companyAddress = new TextField(StringConstants.COMPANY_ADDRESS);
+		Label companyAddressLabel=new Label(StringConstants.COMPANY_ADDRESS);
+		companyAddressLabel.addStyleName("erp-form-label");
+		companyAddress = new TextField();
 		companyAddress.setWidth("250px");
 		companyAddress.addValidator(new StringLengthValidator("The Company Address must be 1-255 characters.", 0, 255, true));
 		
-		companyPhone = new TextField(StringConstants.COMPANY_PHONE);
+		Label companyPhoneLabel=new Label(StringConstants.COMPANY_PHONE);	
+		companyPhoneLabel.addStyleName("erp-form-label");
+		companyPhone = new TextField();
 		companyPhone.addValidator(new StringLengthValidator("The Company Phone must be 1-50 characters.", 0, 50, true));
 		
-		companyFax = new TextField(StringConstants.COMPANY_FAX);
+		Label companyFaxLabel=new Label(StringConstants.COMPANY_FAX);
+		companyFaxLabel.addStyleName("erp-form-label");
+		companyFax = new TextField();
 		companyFax.addValidator(new StringLengthValidator("The Company Fax must be 1-50 characters.", 0, 50, true));
 		
-		companyEmail = new TextField(StringConstants.COMPANY_EMAIL);
+		Label companyEmailLabel=new Label(StringConstants.COMPANY_EMAIL);
+		companyEmailLabel.addStyleName("erp-form-label");
+		companyEmail = new TextField();
 		companyEmail.setWidth("250px");
 		companyEmail.addValidator(new StringLengthValidator("The Company Email must be 1-100 characters.", 0, 100, true));
 
-//		grid.addComponent(companyCode, 0, 0); 
-//		grid.addComponent(companyTypeComboBox, 0, 1); 
-		grid.addComponent(companyType, 0, 0); 
-		grid.addComponent(companyCode, 0, 1); 
-		grid.addComponent(companyName, 0, 2);
-		grid.addComponent(companyNameCn, 0, 3);
-		grid.addComponent(companyAddress, 0, 4);
-		grid.addComponent(companyPhone, 0, 5);
-		grid.addComponent(companyFax, 0, 6);
-		grid.addComponent(companyEmail, 0, 7);
+		grid.addComponent(companyTypeLabel, 0, 0);
+		grid.addComponent(companyType, 1, 0); 
+		
+		grid.addComponent(companyCodeLabel, 2, 0);
+		grid.addComponent(companyCode, 3, 0); 
+		
+		grid.addComponent(companyNameLabel,0,1);		
+		grid.addComponent(companyName, 1, 1);
+		
+		grid.addComponent(companyNameCnLabel,2,1);		
+		grid.addComponent(companyNameCn, 3, 1);
+		
+		grid.addComponent(companyAddressLabel, 0, 2);
+		grid.addComponent(companyAddress, 1, 2);
+		
+		grid.addComponent(companyPhoneLabel, 2, 2);
+		grid.addComponent(companyPhone, 3, 2);
+		
+		grid.addComponent(companyFaxLabel, 0, 3);
+		grid.addComponent(companyFax, 1, 3);
+		
+		grid.addComponent(companyEmailLabel, 2, 3);
+		grid.addComponent(companyEmail, 3, 3);
 		
 		return grid;
 	}
@@ -266,7 +342,15 @@ public class CreateCompanyWindowImpl extends Window implements CreateCompanyWind
 			company.setCompanyFax(companyFax.getValue());
 			company.setCompanyEmail(companyEmail.getValue());
 			
-			presenter.newCompany(company);
+			presenter.newCompany(company,contractEventFileList);
+			
+			ProcessDefinition processDefintition = repositoryService.createProcessDefinitionQuery()
+					.processDefinitionKey("CompanyConfirm").latestVersion().singleResult();
+			Map<String, String> variables = new HashMap<String, String>();
+			variables.put("eventType", "Company");
+			variables.put("eventUser", getCurrentUser().getUserid());
+			variables.put("eventId", company.getId().toString() );
+			ProcessInstance processInstance = formService.submitStartFormData(processDefintition.getId(), variables);
 		});
 	}
 
@@ -373,4 +457,134 @@ public class CreateCompanyWindowImpl extends Window implements CreateCompanyWind
 		if (company.getCompanyEmail() != null)
 			companyEmail.setValue(company.getCompanyEmail());
 	}
+	
+	private VerticalLayout buildFileTable(){
+		VerticalLayout fileLayout=new VerticalLayout();
+		Label name = new Label(StringConstants.Attachment_upload);
+
+		receiver = new FtpFileReceiver();
+
+		upload = new Upload(null, receiver);
+		upload.addStyleName("erp-primary");
+		upLoadTable=new Table();
+		upLoadTable.addStyleName("erp-table erp-table-striped");
+		upLoadTable.setPageLength(3);
+		upLoadTable.setWidth("100%");
+
+		contractEventFileContainer = new BeanItemContainer<ContractEventFile>(ContractEventFile.class);
+		upLoadTable.setContainerDataSource(contractEventFileContainer);
+		upLoadTable.setColumnHeader("fileName", StringConstants.FILE_NAME);
+		upLoadTable.setColumnHeader("upLoadUser", StringConstants.UpLoad_User);
+		upLoadTable.setColumnHeader("uploadTime", StringConstants.File_Upload_Time);		
+		upLoadTable.setColumnHeader("action", StringConstants.ACTION);
+
+		upLoadTable.addGeneratedColumn("upLoadUser", new ColumnGenerator() {			
+			@Override
+			public Object generateCell(Table source, Object itemId, Object columnId) {
+				ContractEventFile contractEventFile = (ContractEventFile) itemId;
+				if(contractEventFile.getUpLoadUser()==null)
+					return null;
+				else
+					return new Label(contractEventFile.getUpLoadUser().getUserid());
+			}
+		});
+		SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
+		upLoadTable.addGeneratedColumn("uploadTime", new ColumnGenerator() {			
+			@Override
+			public Object generateCell(Table source, Object itemId, Object columnId) {
+				ContractEventFile contractEventFile = (ContractEventFile) itemId;
+				if(contractEventFile.getUploadTime()==null)
+					return null;
+				else
+					return new Label(sdf.format(contractEventFile.getUploadTime()));
+			}
+		});
+		upLoadTable.addGeneratedColumn("action", new ColumnGenerator() {
+
+			@Override
+			public Object generateCell(final Table source, final Object itemId, Object columnId) {
+				ContractEventFile contractEventFile = (ContractEventFile) itemId;
+				HorizontalLayout operationLayout = new HorizontalLayout();
+				// Download Button
+				Button downloadButton = new Button(FontAwesome.DOWNLOAD);
+				String oldname = contractEventFile.getFileName();
+				String newName = contractEventFile.getFileLocation();
+				FileDownloader fileDownloader = new FileDownloader(
+						new StreamResource(context.getBean(FtpSource.class, newName), oldname));
+				fileDownloader.extend(downloadButton);
+
+				// Delete Button
+				Button deleteBtn = new Button(FontAwesome.TRASH_O);
+				deleteBtn.addClickListener(e -> {
+					UI.getCurrent().addWindow(buildDeleteFileMessageBox(contractEventFile));});
+				operationLayout.addComponents(downloadButton, deleteBtn);
+				return operationLayout;
+			}
+		});
+		upLoadTable.setVisibleColumns("fileName","upLoadUser", "uploadTime", "action");
+		fileLayout.addComponents(name, upload, upLoadTable);
+
+		ftpSource = context.getBean(FtpSource.class, receiver);
+		upload.addSucceededListener(new SucceededListener() {
+
+			@Override
+			public void uploadSucceeded(SucceededEvent event) {
+				// create object
+				ContractEventFile contractEventFile = new ContractEventFile();
+				contractEventFile.setFileName(receiver.getOldName());
+				contractEventFile.setFileLocation(receiver.getNewName());
+				contractEventFile.setEventLinkType("Company");
+				contractEventFile.setUpLoadUser(getCurrentUser());
+				contractEventFile.setUploadTime(new Date());
+				if (!contractEventFile.getFileName().equals("") && contractEventFile.getFileName() != null) {
+					ftpSource.uploadFileFtp();
+					contractEventFileList.add(contractEventFile);
+					contractEventFileContainer.removeAllItems();
+					contractEventFileContainer.addAll(contractEventFileList);
+				} else {
+					NotificationUtil.error("Please select the correct file upload ");
+				}
+			}
+		});
+
+		return fileLayout;		
+	}	
+	
+	//  删除按钮的提示框	 
+	public MessageBox buildDeleteFileMessageBox(ContractEventFile contractEventFile){
+		MessageBox box = new MessageBox();
+		box.setBtnDeleteIcon();
+		box.setInfo("Are you sure you want to delete ？");
+		box.setYesBtnEvent(e ->{
+			box.close();
+			deleteFile(contractEventFile);
+		});
+		box.setNoBtnEvent(e ->{
+			box.close();
+		});		
+		return box;		
+	}
+
+	private void deleteFile(ContractEventFile contractEventFile) {
+		if (contractEventFile.getId() == null) {
+			// Delete this file from FTP
+			ftpSource.deleteFileFtp(contractEventFile.getFileLocation());
+		} else {
+			// Delete this file from FTP
+			ftpSource.deleteFileFtp(contractEventFile.getFileLocation());
+			// Delete this file from database
+			contractEventFileService.delete(contractEventFile);
+		}
+		// 从set中删除
+		contractEventFileList.remove(contractEventFile);
+
+		contractEventFileContainer.removeAllItems();
+		contractEventFileContainer.addAll(contractEventFileList);
+		upLoadTable.setPageLength(upLoadTable.getItemIds().size());			
+	}
+
+	private User getCurrentUser() {
+		return (User) VaadinSession.getCurrent().getAttribute(User.class.getName());
+	}
+
 }

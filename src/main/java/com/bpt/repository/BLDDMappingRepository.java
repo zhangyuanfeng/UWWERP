@@ -7,6 +7,7 @@ import org.springframework.data.repository.CrudRepository;
 import org.springframework.stereotype.Repository;
 
 import com.bpt.entity.BLDDMapping;
+import com.bpt.entity.Contract;
 import com.bpt.entity.DisportDeclaration;
 import com.bpt.entity.Ladingbill;
 
@@ -26,4 +27,5 @@ public interface BLDDMappingRepository extends CrudRepository<BLDDMapping, Integ
 
 	@Query("select SUM(l.amount) from BLDDMapping l where l.bl = ?1")
 	public Double getAssignedQty(Ladingbill bl);
+
 }

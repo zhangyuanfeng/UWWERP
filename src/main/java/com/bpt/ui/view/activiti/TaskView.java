@@ -48,6 +48,7 @@ import com.vaadin.ui.HorizontalLayout;
 import com.vaadin.ui.Image;
 import com.vaadin.ui.TabSheet;
 import com.vaadin.ui.Table;
+import com.vaadin.ui.UI;
 import com.vaadin.ui.VerticalLayout;
 
 @SuppressWarnings("serial")
@@ -148,6 +149,11 @@ public class TaskView extends CustomComponent implements BaseView, View {
 	 */
 	public void initData(Task task) {
 		this.task = task;
+		if(task==null){
+			UI.getCurrent().getNavigator().navigateTo(HomeView.HOME_VIEW);
+			HomeView view = (HomeView) UI.getCurrent().getNavigator().getCurrentView();
+			view.getPendingApproveSheet().refreshPendingList();
+		}
 		String processInstanceId = task.getProcessInstanceId();
 		// 表单信息
 		VerticalLayout documentInfo = buildDocumentInfo(processInstanceId);

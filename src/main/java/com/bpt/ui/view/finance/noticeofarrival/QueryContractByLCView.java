@@ -438,6 +438,8 @@ public class QueryContractByLCView extends CustomComponent implements BaseView {
 				contractShipmentEvent.setEventId(eventId);
 
 				contractShipmentEvent.setContract(lcResourceMapping.getResource().getContract());
+				// 加入资源
+				contractShipmentEvent.setContractresource(lcResourceMapping.getResource());
 
 				contractShipmentEvent.setEventTime(new Date());
 
@@ -456,6 +458,8 @@ public class QueryContractByLCView extends CustomComponent implements BaseView {
 					String oldName = contractEventFile.getFileName();
 					String newName = UUID.randomUUID().toString() + "." + FileUtil.getExtensionName(oldName);
 					contractEventFile.setFileLocation(newName);
+					contractEventFile.setEventLinkId(ItemConstants.ITEM_NOTICE_OF_ARRIVAL);
+					contractEventFile.setEventLinkType("Notice of Arrival");
 					// 保存
 					ftpHelper.storeFile(newName, new ByteArrayInputStream(map.get(contractEventFile)));
 				}
@@ -466,11 +470,11 @@ public class QueryContractByLCView extends CustomComponent implements BaseView {
 						.processDefinitionKey("NoticeOfArrival").latestVersion().singleResult();
 
 				Map<String, String> variables = new HashMap<String, String>();
-				if (lcResourceMapping.getResource().getContract() == null || lcResourceMapping.getResource().getContract().getCostCenter() == null)
-					variables.put("costCenter", "");
-				else
-					variables.put("costCenter", lcResourceMapping.getResource().getContract().getCostCenter().getCostCenterCode());
-				variables.put("eventType", "Event");
+                if (lcResourceMapping.getResource().getContract() == null || lcResourceMapping.getResource().getContract().getCostCenter() == null)
+                    variables.put("costCenter", "");
+                else
+                    variables.put("costCenter", lcResourceMapping.getResource().getContract().getCostCenter().getCostCenterCode());
+				variables.put("eventType", "MarketIndex");
 				variables.put("eventUser", getCurrentUser().getUserid());
 				variables.put("operaterUser", lcResourceMapping.getResource().getContract().getOperationUserId().getUserid());
 				variables.put("eventId", new Integer(contractShipmentEvent.getId()).toString());

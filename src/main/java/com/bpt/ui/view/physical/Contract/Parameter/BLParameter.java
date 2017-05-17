@@ -2,7 +2,6 @@ package com.bpt.ui.view.physical.Contract.Parameter;
 
 import java.math.BigDecimal;
 import java.util.ArrayList;
-import java.util.Iterator;
 import java.util.List;
 
 import javax.annotation.PostConstruct;
@@ -88,7 +87,7 @@ public class BLParameter extends CustomComponent {
 		// 保存
 		save.addClickListener(e -> {
 			for (ResourceComponent resourceComponent : resourceComponents) {
-				if(resourceComponent.getValue()!=null){
+				if (resourceComponent.getValue() != null) {
 					resourceComponentService.save(resourceComponent);
 				}
 			}
@@ -215,10 +214,9 @@ public class BLParameter extends CustomComponent {
 			public Object generateCell(Table source, Object itemId, Object columnId) {
 				PriceIndex priceIndex = (PriceIndex) itemId;
 
-				ResourceComponent resourceComponent = resourceComponentService
-						.findByContractresourceAndBlAndDisportDeclarationAndPriceComponent(resource, ladingbill, null,
-								priceIndex);
-
+				ResourceComponent resourceComponent = resourceComponentService.findByContractresourceAndBlAndDisportDeclarationAndPriceComponentAndEvent(
+						resource, ladingbill, null, priceIndex,null);
+				
 				if (resourceComponent == null) {
 					resourceComponent = new ResourceComponent();
 					resourceComponent.setContractresource(resource);
@@ -226,37 +224,36 @@ public class BLParameter extends CustomComponent {
 					resourceComponent.setDisportDeclaration(null);
 					resourceComponent.setPriceComponent(priceIndex);
 					resourceComponent.setComponentName(propertyName);
-				}
-
-				// 根据PriceIndex是否是第一种做特殊处理
-				if (priceIndex.getId().equals(ItemConstants.PRICE_COMPONENT_BL)) {
-					if (resourceComponent.getId() == null || resourceComponent.getValue() == null) {
-						// 取提单值
-						resourceComponent.setValue(ladingbill.getWeight());
-					}
-				} else {
-					if (resourceComponent.getId() == null || resourceComponent.getValue() == null) {
-						if (priceIndex.getId().equals(ItemConstants.PRICE_INDEX_WMT)) {
+					// 根据PriceIndex是否是第一种做特殊处理
+					if (priceIndex.getId().equals(ItemConstants.PRICE_COMPONENT_BL)) {
+						if (resourceComponent.getId() == null || resourceComponent.getValue() == null) {
+							// 取提单值
 							resourceComponent.setValue(ladingbill.getWeight());
-						} else if (isSell) {
-							ResourceComponent component = resourceComponentService
-									.findByContractresourceAndBlAndDisportDeclarationAndPriceComponent(
-											resource.getCounterpartyResource(), ladingbill, null, priceIndex);
-							if (component != null && component.getValue() != null) {
-								resourceComponent.setValue(component.getValue());
-							} else {
-								Ladingbill pBLlist = blMappingService.findParentByChildBL(ladingbill);
-								if (pBLlist != null) {
-									ResourceComponent resourcecomponentPBuyEvent = resourceComponentService
-											.findByContractresourceAndBlAndDisportDeclarationAndPriceComponent(
-													resource.getCounterpartyResource(), pBLlist, null, priceIndex);
-									if (resourcecomponentPBuyEvent != null
-											&& resourcecomponentPBuyEvent.getValue() != null)
-										resourceComponent.setValue(resourcecomponentPBuyEvent.getValue());
+						}
+					} else {
+						if (resourceComponent.getId() == null || resourceComponent.getValue() == null) {
+							if (priceIndex.getId().equals(ItemConstants.PRICE_INDEX_WMT)) {
+								resourceComponent.setValue(ladingbill.getWeight());
+							} else if (isSell) {
+								ResourceComponent component = resourceComponentService
+								.findByContractresourceAndBlAndDisportDeclarationAndPriceComponentAndEvent(
+										resource.getCounterpartyResource(), ladingbill, null, priceIndex,null);
+								if (component != null && component.getValue() != null) {
+									resourceComponent.setValue(component.getValue());
+								} else {
+									Ladingbill pBLlist = blMappingService.findParentByChildBL(ladingbill);
+									if (pBLlist != null) {
+										ResourceComponent resourcecomponentPBuyEvent = resourceComponentService
+										.findByContractresourceAndBlAndDisportDeclarationAndPriceComponentAndEvent(
+												resource.getCounterpartyResource(), pBLlist, null, priceIndex,null);
+										if (resourcecomponentPBuyEvent != null
+												&& resourcecomponentPBuyEvent.getValue() != null)
+											resourceComponent.setValue(resourcecomponentPBuyEvent.getValue());
+									}
 								}
 							}
+	
 						}
-
 					}
 				}
 
@@ -287,8 +284,8 @@ public class BLParameter extends CustomComponent {
 						return buildTextField(bLDDMapping.getAmount());
 					}
 					ResourceComponent resourceComponent = resourceComponentService
-							.findByContractresourceAndBlAndDisportDeclarationAndPriceComponent(resource, ladingbill,
-									bLDDMapping.getDisportDeclaration(), priceIndex);
+					.findByContractresourceAndBlAndDisportDeclarationAndPriceComponentAndEvent(
+							resource, ladingbill, bLDDMapping.getDisportDeclaration(), priceIndex,null);
 
 					if (resourceComponent == null) {
 						resourceComponent = new ResourceComponent();
@@ -332,8 +329,8 @@ public class BLParameter extends CustomComponent {
 
 						if (resourceComponent.getId() == null || resourceComponent.getValue() == null) {
 							ResourceComponent resourcecomponentEventCIQ = resourceComponentService
-									.findByContractresourceAndBlAndDisportDeclarationAndPriceComponent(resource,
-											ladingbill, bLDDMapping.getDisportDeclaration(), priceIndex);
+							.findByContractresourceAndBlAndDisportDeclarationAndPriceComponentAndEvent(
+									resource, ladingbill, bLDDMapping.getDisportDeclaration(), priceIndex,null);
 							if (resourcecomponentEventCIQ != null && resourcecomponentEventCIQ.getValue() != null) {
 								resourceComponent.setValue(resourcecomponentEventCIQ.getValue());
 							}

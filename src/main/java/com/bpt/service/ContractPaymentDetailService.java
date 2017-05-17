@@ -25,11 +25,11 @@ public class ContractPaymentDetailService {
 	}
 
 	public List<ContractPaymentDetail> findByPayment(ContractPayment payment) {
-		return contractPaymentDetailRepository.findByPayment(payment);
+		return contractPaymentDetailRepository.findByPaymentId(payment.getId());
 	}
 
 	public Double findTotalAmountByPayment(ContractPayment payment) {
-		return contractPaymentDetailRepository.findTotalAmountByPayment(payment);
+		return contractPaymentDetailRepository.findTotalAmountByPaymentId(payment.getId());
 	}
 
 	public Double findTotalAmountByContractCostAndPaymentStatus(ContractCost type, Item Status) {
@@ -45,7 +45,7 @@ public class ContractPaymentDetailService {
 	}
 
 	public void deleteByPayment(ContractPayment payment) {
-		contractPaymentDetailRepository.deleteByPayment(payment);
+		contractPaymentDetailRepository.deleteByPaymentId(payment.getId());
 	}
 
 	public ContractPaymentDetail findByContractInvoiceAndPayment(ContractInvoice contractInvoice,
@@ -55,7 +55,7 @@ public class ContractPaymentDetailService {
 			return null;
 		}
 
-		return contractPaymentDetailRepository.findByContractInvoiceAndPayment(contractInvoice, contractPayment);
+		return contractPaymentDetailRepository.findByContractInvoiceAndPaymentId(contractInvoice, contractPayment.getId());
 	}
 
 	public Double findTotalAmountByContractInvoice(ContractInvoice contractInvoice) {
@@ -76,8 +76,17 @@ public class ContractPaymentDetailService {
 	public List<ContractPaymentDetail> save(List<ContractPaymentDetail> contractPaymentDetails) {
 		return (List<ContractPaymentDetail>) contractPaymentDetailRepository.save(contractPaymentDetails);
 	}
-	public List<ContractPaymentDetail> findByContractInvoice(ContractInvoice contractInvoice){
+
+	public List<ContractPaymentDetail> findByContractInvoice(ContractInvoice contractInvoice) {
 		return contractPaymentDetailRepository.findByContractInvoice(contractInvoice);
-		
+
+	}
+
+	public List<ContractPayment> findContractPaymentByInvoice(ContractInvoice contractInvoice) {
+		return contractPaymentDetailRepository.findPaymentByContractInvoice(contractInvoice);
+	}
+	
+	public List<ContractPayment> findPaymentByContractCost(ContractCost cost) {
+		return contractPaymentDetailRepository.findPaymentByContractCost(cost);
 	}
 }

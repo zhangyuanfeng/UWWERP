@@ -7,7 +7,6 @@ import javax.annotation.PostConstruct;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
-import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
 
 import com.bpt.configure.FtpSource;
@@ -28,7 +27,6 @@ import com.vaadin.ui.Label;
 import com.vaadin.ui.Panel;
 import com.vaadin.ui.Table;
 import com.vaadin.ui.VerticalLayout;
-import com.vaadin.ui.Window;
 import com.vaadin.ui.Table.ColumnGenerator;
 
 @SuppressWarnings("serial")
@@ -52,55 +50,56 @@ public class NoticeOfArrivalView extends CustomComponent {
 
 	private void initUI() {
 
-
 		// 垂直布局放在Panel中
 		VerticalLayout main = new VerticalLayout();
 		main.setWidth("800px");
 
 		HorizontalLayout mainLayout = new HorizontalLayout();
+
 		mainLayout.setWidth("100%");
 		mainLayout.setSpacing(true);
 		mainLayout.setMargin(true);
 		// 表单布局放在垂直布局中
 		GridLayout gridLayout = new GridLayout(2, 4);
-		gridLayout.addStyleName("crm-form-view");
-		gridLayout.setSpacing(true);
+		gridLayout.setCaption("Detail");
+		gridLayout.addStyleName("erp-form-view");
 		gridLayout.setWidth("100%");
 		mainLayout.addComponent(gridLayout);
 
 		Label eventType = new Label(StringConstants.Event_Type);
-		eventType.addStyleName("crm-control-label");
+		eventType.addStyleName("erp-control-label");
 		gridLayout.addComponent(eventType, 0, 0);
 		gridLayout.setComponentAlignment(eventType, Alignment.MIDDLE_CENTER);
 		eventTypeLabel = new Label();
-		eventTypeLabel.addStyleName("crm-form-control");
+		eventTypeLabel.addStyleName("erp-form-control");
 		gridLayout.addComponent(eventTypeLabel, 1, 0);
 
 		Label EventName = new Label(StringConstants.Event_Name);
-		EventName.addStyleName("crm-control-label");
+		EventName.addStyleName("erp-control-label");
 		gridLayout.addComponent(EventName, 0, 1);
 		gridLayout.setComponentAlignment(EventName, Alignment.MIDDLE_CENTER);
 		EventNameLabel = new Label();
-		EventNameLabel.addStyleName("crm-form-control");
+		EventNameLabel.addStyleName("erp-form-control");
 		gridLayout.addComponent(EventNameLabel, 1, 1);
 
 		Label EventTime = new Label(StringConstants.Event_Time);
-		EventTime.addStyleName("crm-control-label");
+		EventTime.addStyleName("erp-control-label");
 		gridLayout.addComponent(EventTime, 0, 2);
 		gridLayout.setComponentAlignment(EventTime, Alignment.MIDDLE_CENTER);
 		EventTimeLabel = new Label();
-		EventTimeLabel.addStyleName("crm-form-control");
+		EventTimeLabel.addStyleName("erp-form-control");
 		gridLayout.addComponent(EventTimeLabel, 1, 2);
 
 		Label resource = new Label(StringConstants.Contract);
-		resource.addStyleName("crm-control-label");
+		resource.addStyleName("erp-control-label");
 		gridLayout.addComponent(resource, 0, 3);
 		gridLayout.setComponentAlignment(resource, Alignment.MIDDLE_CENTER);
 		resourceLabel = new Label();
-		resourceLabel.addStyleName("crm-form-control");
+		resourceLabel.addStyleName("erp-form-control");
 		gridLayout.addComponent(resourceLabel, 1, 3);
 
 		Table table = new Table();
+		table.setCaption("Attachment");
 		table.addStyleName("erp-table erp-table-striped");
 		table.setPageLength(5);
 		table.setWidth("100%");
@@ -132,7 +131,7 @@ public class NoticeOfArrivalView extends CustomComponent {
 			}
 		});
 		table.setVisibleColumns("fileName", "fileDescription", "action");
-		
+
 		Panel panel = new Panel();
 		panel.setContent(mainLayout);
 		setCompositionRoot(panel);
@@ -148,6 +147,9 @@ public class NoticeOfArrivalView extends CustomComponent {
 			EventTimeLabel.setValue(contractShipmentEvent.getEventTime().toString());
 		if (contractShipmentEvent.getContract() != null)
 			resourceLabel.setValue(contractShipmentEvent.getContract().getContractId());
+
+		//清除list之前的值
+		contractEventFileList.clear();
 		// 附件
 		if (contractShipmentEvent.getContractEventFileList() != null) {
 			for (ContractEventFile contractEventFile : contractShipmentEvent.getContractEventFileList()) {

@@ -15,23 +15,24 @@ import com.bpt.entity.ContractCost;
 import com.bpt.entity.Contractresource;
 import com.bpt.entity.Item;
 import com.bpt.entity.ItemGroup;
+import com.bpt.entity.Ladingbill;
 import com.bpt.repository.ContractCostRepository;
 import com.bpt.util.StringUtils;
 import com.constant.ItemConstants;
 
 @Service
-@CacheConfig(cacheNames="contract")
+@CacheConfig(cacheNames = "contract")
 public class ContractCostService {
 
 	@Autowired
 	private ContractCostRepository contractCostRepository;
 
-	@Cacheable(key="#p0")
+	@Cacheable(key = "#p0")
 	public ContractCost findById(int id) {
 		return contractCostRepository.findById(id);
 	}
-	
-	public String findContractContractIdById(Integer id){
+
+	public String findContractContractIdById(Integer id) {
 		return contractCostRepository.findContractContractIdById(id);
 	}
 
@@ -43,12 +44,12 @@ public class ContractCostService {
 		return contractCostRepository.findByContract(contract);
 	}
 
-	@CachePut(key="#result.id")
+	@CachePut(key = "#result.id")
 	public ContractCost save(ContractCost contract) {
 		return contractCostRepository.save(contract);
 	}
 
-	@CacheEvict(key="#p0.id")
+	@CacheEvict(key = "#p0.id")
 	public void delete(ContractCost contract) {
 		contractCostRepository.delete(contract);
 	}
@@ -70,20 +71,19 @@ public class ContractCostService {
 	}
 
 	public List<ContractCost> findByCompanyAndContract(Integer companyId, String contractId) {
-/*		if (companyId == null && StringUtils.isTrimEmpty(contractId)) {
+		/*
+		 * if (companyId == null && StringUtils.isTrimEmpty(contractId)) {
+		 * return new ArrayList<ContractCost>(); }
+		 * 
+		 * if (companyId == null) { contractId =
+		 * StringUtils.trimSpaces(contractId).toLowerCase();
+		 * 
+		 * return contractCostRepository.findByContractId(contractId); }
+		 */
+		if (companyId == null) {
 			return new ArrayList<ContractCost>();
 		}
-		
-		if (companyId == null) {
-			contractId = StringUtils.trimSpaces(contractId).toLowerCase();
 
-			return contractCostRepository.findByContractId(contractId);
-		}
-*/
-		if (companyId == null) {
-			return new ArrayList<ContractCost>();
-		}
-		
 		if (StringUtils.isTrimEmpty(contractId)) {
 			return contractCostRepository.findByCompanyId(companyId);
 		}
@@ -121,14 +121,14 @@ public class ContractCostService {
 	public List<ContractCost> findAll() {
 		return contractCostRepository.findAll();
 	}
-	
+
 	public List<ContractCost> findByCompanyAndContractAndConfirm(Integer companyId, String contractId) {
 		if (companyId == null && StringUtils.isTrimEmpty(contractId)) {
 			return new ArrayList<ContractCost>();
 		}
-		
+
 		int statusId = ItemConstants.ITEM_COST_CONFIRM;
-		
+
 		if (companyId == null) {
 			contractId = StringUtils.trimSpaces(contractId).toLowerCase();
 
@@ -146,4 +146,11 @@ public class ContractCostService {
 		return contractCostRepository.findByCompanyAndContractAndStatus(companyId, contractId, statusId);
 	}
 
+	public List<ContractCost> findByBl(Ladingbill ladingBill) {
+		return contractCostRepository.findByBl(ladingBill);
+	}
+
+	public List<ContractCost> findByContractresourceAndBl(Contractresource contractresource, Ladingbill ladingBill) {
+		return contractCostRepository.findByContractresourceAndBl(contractresource, ladingBill);
+	}
 }

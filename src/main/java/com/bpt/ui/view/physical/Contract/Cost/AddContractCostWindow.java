@@ -209,7 +209,7 @@ public class AddContractCostWindow extends Window {
 		counterpartyValue = new ComboBox();
 		counterpartyValue.setRequired(true);
 		counterpartyValue.setRequiredError("Counterparty can not be null.");
-		List<Company> counterpartyValueList = companyService.findAll();
+		List<Company> counterpartyValueList = companyService.findActiveAll();
 		BeanItemContainer<Company> counterpartyValueContainer = new BeanItemContainer<Company>(Company.class);
 		counterpartyValueContainer.addAll(counterpartyValueList);
 		counterpartyValue.setContainerDataSource(counterpartyValueContainer);
@@ -664,6 +664,7 @@ public class AddContractCostWindow extends Window {
 				detailValue.validate();
 				paymentTermValue.validate();
 				paymentRoleValue.validate();
+				costStageValue.validate();
 			} catch (InvalidValueException invalidValueException) {
 				NotificationUtil.error(invalidValueException.getMessage());
 				costCenterValue.setValidationVisible(true);
@@ -675,6 +676,7 @@ public class AddContractCostWindow extends Window {
 				detailValue.setValidationVisible(true);
 				paymentTermValue.setValidationVisible(true);
 				paymentRoleValue.setValidationVisible(true);
+				costStageValue.setValidationVisible(true);
 				submit.setEnabled(true);
 
 				return;

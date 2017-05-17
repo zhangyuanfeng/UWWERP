@@ -89,14 +89,14 @@ public class ExpressionCalculateService {
 
 	@Autowired
 	private BillLadingRepository billLadingService;
-	
+
 	@Autowired
 	private ContractCostPriceDetailRepository contractCostPriceDetailRepository;
-	
+
 	public String getCalculateExpreession(ContractResourcePrice contractResourcePrice, String ParameterPeriod) {
-		
+
 		String userexpression = contractResourcePrice.getComponentDetail();
-		
+
 		userexpression = userexpression.toUpperCase();
 
 		StringTokenizer st = new StringTokenizer(userexpression, "(,)+-*/");
@@ -111,31 +111,31 @@ public class ExpressionCalculateService {
 				}
 			}
 		}
-		
-		//按照字符串长度倒序排序
-		Collections.sort(elements,new Comparator<String>() { 
-	        public int compare(String a, String b) { 
-	        	a.compareTo(b);
-	            	if(a.length() >= b.length()){
-	            		return 1;
-	            	}else{
-	            		return -1;
-	            	}
-	            } 
-	           });
-		
-		String calculateExpreession =  contractResourcePrice.getComponentDetail().toUpperCase();
+
+		// 按照字符串长度倒序排序
+		Collections.sort(elements, new Comparator<String>() {
+			public int compare(String a, String b) {
+				a.compareTo(b);
+				if (a.length() >= b.length()) {
+					return 1;
+				} else {
+					return -1;
+				}
+			}
+		});
+
+		String calculateExpreession = contractResourcePrice.getComponentDetail().toUpperCase();
 		for (int i = 0; i < elements.size(); i++) {
-			Double elementCostValue = getCostPriceDetailValue(contractResourcePrice,elements.get(i).toString());
-			MathematicalElement elementValue ;
-			if(elementCostValue!=null){
+			Double elementCostValue = getCostPriceDetailValue(contractResourcePrice, elements.get(i).toString());
+			MathematicalElement elementValue;
+			if (elementCostValue != null) {
 				elementValue = NumberFactory.createReal(elementCostValue);
-			}else{
+			} else {
 				elementValue = getValue(contractResourcePrice, ParameterPeriod, elements.get(i).toString());
-			}	
+			}
 			calculateExpreession = calculateExpreession.replace(elements.get(i).toString(), elementValue.toString());
 		}
-		
+
 		return calculateExpreession;
 
 	}
@@ -184,7 +184,7 @@ public class ExpressionCalculateService {
 					customOperatorExpressionModel);
 
 			String userexpression = contractResourcePrice.getComponentDetail();
-			
+
 			if (StringUtils.isTrimEmpty(userexpression)) {
 				return 0D;
 			}
@@ -192,7 +192,7 @@ public class ExpressionCalculateService {
 			if (userexpression != null && userexpression.startsWith("-")) {
 				userexpression = "0" + userexpression;
 			}
-			
+
 			userexpression = userexpression.toUpperCase();
 
 			StringTokenizer st = new StringTokenizer(userexpression, "(,)+-*/");
@@ -207,7 +207,7 @@ public class ExpressionCalculateService {
 					}
 				}
 			}
-							
+
 			String expreessionString = "f(";
 			Parameters parameters = ExpressionFactory.createParameters();
 
@@ -217,16 +217,16 @@ public class ExpressionCalculateService {
 				} else {
 					expreessionString = expreessionString + "," + elements.get(i);
 				}
-				
-				Double elementCostValue = getCostPriceDetailValue(contractResourcePrice,elements.get(i).toString());
-				MathematicalElement elementValue ;
-				if(elementCostValue!=null){
+
+				Double elementCostValue = getCostPriceDetailValue(contractResourcePrice, elements.get(i).toString());
+				MathematicalElement elementValue;
+				if (elementCostValue != null) {
 					elementValue = NumberFactory.createReal(elementCostValue);
-				}else{
+				} else {
 					elementValue = getValue(contractResourcePrice, ParameterPeriod, elements.get(i).toString());
 				}
-				parameters.addParameter((String) elements.get(i),elementValue);
-				
+				parameters.addParameter((String) elements.get(i), elementValue);
+
 			}
 
 			expreessionString = expreessionString + ")=" + userexpression;
@@ -249,30 +249,32 @@ public class ExpressionCalculateService {
 		return 0.0;
 	}
 
-	public Double getCostPriceDetailValue(ContractResourcePrice contractResourcePrice,String indexName){
-		
+	public Double getCostPriceDetailValue(ContractResourcePrice contractResourcePrice, String indexName) {
+
 		PriceIndex priceIndex = priceComponentRepository.findByCode(indexName);
-		
-		ContractCostPriceDetail costPriceDetailValue =contractCostPriceDetailRepository.findByResourcePriceAndPriceIndex(contractResourcePrice, priceIndex);
-		
-		if(costPriceDetailValue == null){
+
+		ContractCostPriceDetail costPriceDetailValue = contractCostPriceDetailRepository
+				.findByResourcePriceAndPriceIndex(contractResourcePrice, priceIndex);
+
+		if (costPriceDetailValue == null) {
 			return null;
-		}else{
+		} else {
 			return costPriceDetailValue.getPriceIndexValue();
 		}
-		
+
 	}
+
 	public MathematicalElement getValue(ContractResourcePrice contractResourcePrice, String ParameterPeriod,
 			String indexName) {
 		Double value = 0.0;
 
 		PriceIndex priceIndex = priceComponentRepository.findByCode(indexName);
 
-		if(priceIndex == null){
+		if (priceIndex == null) {
 			MathematicalElement me = NumberFactory.createReal(value);
 			return me;
 		}
-		
+
 		if (priceIndex.getComponentType().getId() == 15) {
 				//装港水分需要特殊计算
 				if(priceIndex.getComponentCode().equalsIgnoreCase(StringConstants.LP_MOISTURE)){
@@ -290,32 +292,35 @@ public class ExpressionCalculateService {
 								.findByContractresourceAndComponentNameAndPriceComponent(
 										contractResourcePrice.getContractResource(), ParameterPeriod, priceWaterIndex);
 						if (resourceComponentlist != null && resourceComponentlist.size() > 0) {
-							ResourceComponent LPMComponentlist = resourceComponentRepository.findByContractresourceAndEventAndBlAndDisportDeclarationAndPriceComponent
+							List<ResourceComponent> LPMComponentlists = 
+									resourceComponentRepository.findByContractresourceAndEventAndBlAndDisportDeclarationAndPriceComponent
 									(contractResourcePrice.getContractResource(), null, resourceComponentlist.get(0).getBl(), null, priceWaterIndex);
-							value = LPMComponentlist.getValue();
+							if(LPMComponentlists!=null&&LPMComponentlists.size()>0)
+								value = LPMComponentlists.get(0).getValue();
 						}
 					}
-				}else{
-					List<ResourceComponent> resourceComponentlist = resourceComponentRepository
-							.findByContractresourceAndComponentNameAndPriceComponent(
-									contractResourcePrice.getContractResource(), ParameterPeriod, priceIndex);
-					if (resourceComponentlist != null && resourceComponentlist.size() > 0) {
-						value = resourceComponentlist.get(0).getValue();
-					}
+				} else {
+				List<ResourceComponent> resourceComponentlist = resourceComponentRepository
+						.findByContractresourceAndComponentNameAndPriceComponent(
+								contractResourcePrice.getContractResource(), ParameterPeriod, priceIndex);
+				if (resourceComponentlist != null && resourceComponentlist.size() > 0) {
+					value = resourceComponentlist.get(0).getValue();
 				}
-		} else if(priceIndex.getComponentType().getId() == 14) {
+			}
+		} else if (priceIndex.getComponentType().getId() == 14) {
 			Date startDay = new Date();
 			Date endDay = new Date();
 			Integer precisionValue = 0;
-			ResourcePriceQp resourcePriceQp = resourcePriceQPRepository.findByContractResourcePriceAndPriceIndexName(contractResourcePrice,priceIndex.getComponentCode());
-			if(resourcePriceQp==null){
+			ResourcePriceQp resourcePriceQp = getResourcePriceQp(contractResourcePrice, priceIndex.getComponentCode());
+			// resourcePriceQPRepository.findByContractResourcePriceAndPriceIndexName(contractResourcePrice,priceIndex.getComponentCode());
+			if (resourcePriceQp == null) {
 				MathematicalElement me = NumberFactory.createReal(value);
 				return me;
 			}
 			Date eventDate = getEventDate(resourcePriceQp);
 			if (resourcePriceQp != null) {
 				if (resourcePriceQp.getPeriodTypeId().getId() == ItemConstants.ITEM_QP_Event_Month) {
-					if(eventDate == null){
+					if (eventDate == null) {
 						MathematicalElement me = NumberFactory.createReal(value);
 						return me;
 					}
@@ -325,11 +330,11 @@ public class ExpressionCalculateService {
 					gcLast.set(Calendar.DAY_OF_MONTH, 1);
 					startDay = gcLast.getTime();
 					gcLast.add(Calendar.MONTH, 1);
-					gcLast.add(Calendar.DATE, -1);  
+					gcLast.add(Calendar.DATE, -1);
 					endDay = gcLast.getTime();
 					value = marketElementRepository.findByElementAndPeriod(priceIndex, startDay, endDay);
 				} else if (resourcePriceQp.getPeriodTypeId().getId() == ItemConstants.ITEM_QP_Event_MonthPlus1) {
-					if(eventDate == null){
+					if (eventDate == null) {
 						MathematicalElement me = NumberFactory.createReal(value);
 						return me;
 					}
@@ -339,11 +344,11 @@ public class ExpressionCalculateService {
 					gcLast.set(Calendar.DAY_OF_MONTH, 1);
 					startDay = gcLast.getTime();
 					gcLast.add(Calendar.MONTH, 1);
-					gcLast.add(Calendar.DATE, -1);  
+					gcLast.add(Calendar.DATE, -1);
 					endDay = gcLast.getTime();
 					value = marketElementRepository.findByElementAndPeriod(priceIndex, startDay, endDay);
 				} else if (resourcePriceQp.getPeriodTypeId().getId() == ItemConstants.ITEM_QP_Event_MonthPlus2) {
-					if(eventDate == null){
+					if (eventDate == null) {
 						MathematicalElement me = NumberFactory.createReal(value);
 						return me;
 					}
@@ -353,11 +358,11 @@ public class ExpressionCalculateService {
 					gcLast.set(Calendar.DAY_OF_MONTH, 1);
 					startDay = gcLast.getTime();
 					gcLast.add(Calendar.MONTH, 1);
-					gcLast.add(Calendar.DATE, -1);  
+					gcLast.add(Calendar.DATE, -1);
 					endDay = gcLast.getTime();
 					value = marketElementRepository.findByElementAndPeriod(priceIndex, startDay, endDay);
 				} else if (resourcePriceQp.getPeriodTypeId().getId() == ItemConstants.ITEM_QP_Event_MonthPlus3) {
-					if(eventDate == null){
+					if (eventDate == null) {
 						MathematicalElement me = NumberFactory.createReal(value);
 						return me;
 					}
@@ -367,11 +372,11 @@ public class ExpressionCalculateService {
 					gcLast.set(Calendar.DAY_OF_MONTH, 1);
 					startDay = gcLast.getTime();
 					gcLast.add(Calendar.MONTH, 1);
-					gcLast.add(Calendar.DATE, -1);  
+					gcLast.add(Calendar.DATE, -1);
 					endDay = gcLast.getTime();
 					value = marketElementRepository.findByElementAndPeriod(priceIndex, startDay, endDay);
 				} else if (resourcePriceQp.getPeriodTypeId().getId() == ItemConstants.ITEM_QP_Event_MonthPlus4) {
-					if(eventDate == null){
+					if (eventDate == null) {
 						MathematicalElement me = NumberFactory.createReal(value);
 						return me;
 					}
@@ -381,11 +386,11 @@ public class ExpressionCalculateService {
 					gcLast.set(Calendar.DAY_OF_MONTH, 1);
 					startDay = gcLast.getTime();
 					gcLast.add(Calendar.MONTH, 1);
-					gcLast.add(Calendar.DATE, -1);  
+					gcLast.add(Calendar.DATE, -1);
 					endDay = gcLast.getTime();
 					value = marketElementRepository.findByElementAndPeriod(priceIndex, startDay, endDay);
 				} else if (resourcePriceQp.getPeriodTypeId().getId() == ItemConstants.ITEM_QP_Continue_Index) {
-					if(eventDate == null){
+					if (eventDate == null) {
 						MathematicalElement me = NumberFactory.createReal(value);
 						return me;
 					}
@@ -409,7 +414,7 @@ public class ExpressionCalculateService {
 						value = totalValue / elementLists.size();
 					}
 				} else if (resourcePriceQp.getPeriodTypeId().getId() == ItemConstants.ITEM_QP_UnContinue_Index) {
-					if(eventDate == null){
+					if (eventDate == null) {
 						MathematicalElement me = NumberFactory.createReal(value);
 						return me;
 					}
@@ -432,7 +437,7 @@ public class ExpressionCalculateService {
 						value = totalValue / elementLists.size();
 					}
 				} else if (resourcePriceQp.getPeriodTypeId().getId() == ItemConstants.ITEM_QP_Continue_Period) {
-					if(eventDate == null){
+					if (eventDate == null) {
 						MathematicalElement me = NumberFactory.createReal(value);
 						return me;
 					}
@@ -451,7 +456,7 @@ public class ExpressionCalculateService {
 						endDay = resourcePriceQp.getEndDay();
 					value = marketElementRepository.findByElementAndLEPeriod(priceIndex, startDay, endDay);
 				} else if (resourcePriceQp.getPeriodTypeId().getId() == ItemConstants.ITEM_QP_UnContinue_Period) {
-					if(eventDate == null){
+					if (eventDate == null) {
 						MathematicalElement me = NumberFactory.createReal(value);
 						return me;
 					}
@@ -471,10 +476,31 @@ public class ExpressionCalculateService {
 
 					value = marketElementRepository.findByElementAndUnContinuePeriod(priceIndex, startDay, endDay,
 							eventDate, startDay2);
+				}else if (resourcePriceQp.getPeriodTypeId().getId() == ItemConstants.ITEM_QP_LAYCAN_BEFORE) {
+					if (eventDate == null) {
+						MathematicalElement me = NumberFactory.createReal(value);
+						return me;
+					}
+					GregorianCalendar gcLast = (GregorianCalendar) Calendar.getInstance();
+					gcLast.setTime(eventDate);
+					gcLast.set(Calendar.DATE, gcLast.get(Calendar.DATE) - resourcePriceQp.getDayBefore() + 1);
+
+					List<MarketElement> elementLists = new Vector();
+					SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
+					elementLists.addAll(marketElementRepository.findByElementAndBeforeIndex(priceIndex.getId(),
+							sdf.format(gcLast.getTime()), 1));
+
+					Double totalValue = 0.0;
+					for (MarketElement element : elementLists) {
+						totalValue = totalValue + element.getValue();
+					}
+					if (elementLists.size() > 0) {
+						value = totalValue / elementLists.size();
+					}
 				}
 				precisionValue = resourcePriceQp.getPrecisionValue();
 			}
-			if (value == null){
+			if (value == null) {
 				value = 0.0;
 			}
 			BigDecimal b = new BigDecimal(value);
@@ -482,9 +508,9 @@ public class ExpressionCalculateService {
 
 		}
 
-		if (value == null){
+		if (value == null) {
 			value = 0.0;
-		}		
+		}
 
 		MathematicalElement me = NumberFactory.createReal(value);
 		return me;
@@ -492,48 +518,56 @@ public class ExpressionCalculateService {
 	}
 
 	private Date getEventDate(ResourcePriceQp elementData) {
-		List<ContractShipmentEvent>  contractShipmentEvent = new Vector();
+		List<ContractShipmentEvent> contractShipmentEvent = new Vector();
 		Date LabelValue = new Date();
-		if(elementData.getReferenceEventId()==null){
+		if (elementData.getReferenceEventId() == null) {
 			return null;
 		}
-		if(elementData.getReferenceEventId().getId() == ItemConstants.ITEM_Load_Port_Nor_date){
+		if (elementData.getReferenceEventId().getId() == ItemConstants.ITEM_Load_Port_Nor_date) {
 			contractShipmentEvent = contractShipmentEventService.findByContractresourceAndSubeventType(
-						elementData.getContractResourcePrice().getContractResource(), itemService.findById(ItemConstants.ITEM_Load_Port_Nor));
-			if(contractShipmentEvent.size()>0){
+					elementData.getContractResourcePrice().getContractResource(),
+					itemService.findById(ItemConstants.ITEM_Load_Port_Nor));
+			if (contractShipmentEvent.size() > 0) {
 				LabelValue = contractShipmentEvent.get(0).getEventTime();
-			}else{
+			} else {
 				contractShipmentEvent = contractShipmentEventService.findByContractresourceAndSubeventType(
-						elementData.getContractResourcePrice().getContractResource().getCounterpartyResource(), itemService.findById(ItemConstants.ITEM_Load_Port_Nor));
-				if(contractShipmentEvent.size()>0){	
+						elementData.getContractResourcePrice().getContractResource().getCounterpartyResource(),
+						itemService.findById(ItemConstants.ITEM_Load_Port_Nor));
+				if (contractShipmentEvent.size() > 0) {
 					LabelValue = contractShipmentEvent.get(0).getEventTime();
-				}else{
+				} else {
 					LabelValue = null;
 				}
 			}
 		}
-		if(elementData.getReferenceEventId().getId() == ItemConstants.ITEM_Discharge_Port_Nor_date){
+		if (elementData.getReferenceEventId().getId() == ItemConstants.ITEM_Discharge_Port_Nor_date) {
 			contractShipmentEvent = contractShipmentEventService.findByContractresourceAndSubeventType(
-					elementData.getContractResourcePrice().getContractResource(), itemService.findById(ItemConstants.ITEM_Discharge_Port_Nor));
-			if(contractShipmentEvent.size()>0){
+					elementData.getContractResourcePrice().getContractResource(),
+					itemService.findById(ItemConstants.ITEM_Discharge_Port_Nor));
+			if (contractShipmentEvent.size() > 0) {
 				LabelValue = contractShipmentEvent.get(0).getEventTime();
-			}else{
+			} else {
 				contractShipmentEvent = contractShipmentEventService.findByContractresourceAndSubeventType(
-					elementData.getContractResourcePrice().getContractResource().getCounterpartyResource(), itemService.findById(ItemConstants.ITEM_Discharge_Port_Nor));
-				if(contractShipmentEvent.size()>0){	
+						elementData.getContractResourcePrice().getContractResource().getCounterpartyResource(),
+						itemService.findById(ItemConstants.ITEM_Discharge_Port_Nor));
+				if (contractShipmentEvent.size() > 0) {
 					LabelValue = contractShipmentEvent.get(0).getEventTime();
-				}else{
+				} else {
 					LabelValue = null;
 				}
 			}
 		}
-		if(elementData.getReferenceEventId().getId() == ItemConstants.ITEM_BL_date){
-			List<Ladingbill> bl = billLadingService.findByResource(elementData.getContractResourcePrice().getContractResource());
-			if(bl.size() > 0){
+		if (elementData.getReferenceEventId().getId() == ItemConstants.ITEM_BL_date) {
+			List<Ladingbill> bl = billLadingService
+					.findByResource(elementData.getContractResourcePrice().getContractResource());
+			if (bl.size() > 0) {
 				LabelValue = bl.get(0).getIssueDate();
-			}else{
+			} else {
 				LabelValue = null;
 			}
+		}
+		if (elementData.getPeriodTypeId().getId() == ItemConstants.ITEM_QP_LAYCAN_BEFORE) {
+			LabelValue = elementData.getContractResourcePrice().getContractResource().getLaycanStartDate();
 		}
 		return LabelValue;
 	}

@@ -18,19 +18,14 @@ import com.bpt.entity.ContractInvoice;
 import com.bpt.entity.ContractInvoiceDetail;
 import com.bpt.entity.ContractInvoiceOffset;
 import com.bpt.entity.Contractresource;
-import com.bpt.service.CompanyService;
 import com.bpt.service.ContractCostService;
 import com.bpt.service.ContractEventFileService;
 import com.bpt.service.ContractInvoiceDetailService;
 import com.bpt.service.ContractInvoiceOffsetService;
-import com.bpt.service.ItemService;
 import com.bpt.ui.view.physical.Contract.BrowContractDetailWindow;
 import com.bpt.ui.view.physical.Contract.Invoice.LinkInvoiceSelect;
-import com.bpt.util.NotificationUtil;
 import com.bpt.util.NumberUtils;
-import com.constant.ItemConstants;
 import com.constant.StringConstants;
-import com.vaadin.data.Validator.InvalidValueException;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.server.FileDownloader;
 import com.vaadin.server.FontAwesome;
@@ -64,9 +59,9 @@ public class InvoiceApproveView extends CustomComponent implements LinkInvoiceSe
 	private Label InvoiceDateValue;
 	private Label detailValue;
 
-	private ItemService itemService;
+	//private ItemService itemService;
 
-	private CompanyService companyService;
+	//private CompanyService companyService;
 
 	private ContractInvoiceDetailService contractInvoiceDetailService;
 	private ContractInvoiceOffsetService contractInvoiceOffsetService;
@@ -95,9 +90,9 @@ public class InvoiceApproveView extends CustomComponent implements LinkInvoiceSe
 	public InvoiceApproveView(@Autowired ApplicationContext context) {
 		super(); // Set window caption
 		this.context=context;
-		itemService = context.getBean(ItemService.class);
+	//	itemService = context.getBean(ItemService.class);
 
-		companyService = context.getBean(CompanyService.class);
+		//companyService = context.getBean(CompanyService.class);
 
 		contractInvoiceDetailService = context.getBean(ContractInvoiceDetailService.class);
 		contractInvoiceOffsetService = context.getBean(ContractInvoiceOffsetService.class);
@@ -207,6 +202,7 @@ public class InvoiceApproveView extends CustomComponent implements LinkInvoiceSe
 		table.setColumnHeader("costDetail", StringConstants.Cost_Detail);
 		table.setColumnHeader("amount", StringConstants.Total_Amount);
 		table.setColumnHeader("balAmount", StringConstants.Bal_Amount);
+		table.setColumnHeader("percentage", StringConstants.Percentage);
 		table.setColumnHeader("payAmount", StringConstants.Pay_Amount);
 		table.setColumnHeader("currency", StringConstants.Currency);
 
@@ -217,12 +213,13 @@ public class InvoiceApproveView extends CustomComponent implements LinkInvoiceSe
 		table.addContainerProperty("costDetail", Label.class, null);
 		table.addContainerProperty("balAmount", Label.class, null);
 		table.addContainerProperty("amount", Label.class, null);
+		table.addContainerProperty("percentage", Label.class, null);
 		table.addContainerProperty("payAmount", TextField.class, null);
 		table.addContainerProperty("currency", Label.class, null);
 		table.addContainerProperty("costId", Label.class, null);
 
 		table.setVisibleColumns("contractRef", "resrouceRef", "costId", "costType", "counterParty", "costDetail",
-				"amount", "balAmount", "payAmount", "currency");
+				"amount", "balAmount", "percentage","payAmount", "currency");
 		table.setWidth("100%");
 		mainLayout.addComponent(table);
 
@@ -405,11 +402,12 @@ public class InvoiceApproveView extends CustomComponent implements LinkInvoiceSe
 
 		linkInvoiceContainer.removeAllItems();
 		linkInvoiceContainer.addAll(InvoiceOffsetList);
-
+		DecimalFormat df = new DecimalFormat("###,###,###,##0.00");
 		j = 1;
 		//Remove table里的item
 		table.removeAllItems();
 		for (ContractInvoiceDetail invoiceDetail : InvoiceDetailList) {
+		
 			Label contractRef = new Label(invoiceDetail.getContractCost().getContract().getContractId());
 			Contractresource contractresource = invoiceDetail.getContractCost().getContractresource();
 			Label resourceRef;
@@ -421,11 +419,14 @@ public class InvoiceApproveView extends CustomComponent implements LinkInvoiceSe
 			Label costType = new Label(invoiceDetail.getContractCost().getCostType().getName());
 			Label costDetail = new Label(invoiceDetail.getContractCost().getDetail());
 			Label counterParty = new Label(invoiceDetail.getContractCost().getCompany().getCompanyCode());
-			Label amount = new Label(NumberUtils.doubleToString(invoiceDetail.getContractCost().getAmount()));
-
+			Double amountValue = invoiceDetail.getContractCost().getAmount() == null ? 0D
+					: invoiceDetail.getContractCost().getAmount();
+			Label amount = new Label(df.format(amountValue));
+			Double pg = invoiceDetail.getPercentage() == null ? 0D : invoiceDetail.getPercentage();
+			Label percentage = new Label(df.format(pg));
 			Double bal = invoiceDetail.getContractCost().getAmount() - contractInvoiceDetailService
 					.findTotalInvoiceAmountByContractCost(invoiceDetail.getContractCost());
-			Label balAmount = new Label(NumberUtils.doubleToString(bal));
+			Label balAmount = new Label(df.format(bal));
 			Label currency = new Label(invoiceDetail.getContractCost().getCurrency().getName());
 			TextField payAmount = new TextField();
 			payAmount.setEnabled(false);
@@ -435,7 +436,7 @@ public class InvoiceApproveView extends CustomComponent implements LinkInvoiceSe
 			Button remove = new Button("Remove");
 			remove.addClickListener(new RowDeleteListener(new Integer(j)));
 
-			Object[] linesTypical = new Object[10];
+			Object[] linesTypical = new Object[11];
 			linesTypical[0] = contractRef;
 			linesTypical[1] = resourceRef;
 			linesTypical[2] = costId;
@@ -444,8 +445,9 @@ public class InvoiceApproveView extends CustomComponent implements LinkInvoiceSe
 			linesTypical[4] = counterParty;
 			linesTypical[6] = amount;
 			linesTypical[7] = balAmount;
-			linesTypical[8] = payAmount;
-			linesTypical[9] = currency;
+			linesTypical[8] = percentage;
+			linesTypical[9] = payAmount;
+			linesTypical[10] = currency;
 			table.addItem(linesTypical, new Integer(j));
 			j++;
 		}
@@ -529,6 +531,7 @@ public class InvoiceApproveView extends CustomComponent implements LinkInvoiceSe
 
 	public void initEditInvoiceData(List<ContractInvoiceDetail> InvoiceDetailList) {
 		Set<Integer> existSet = new HashSet<Integer>();
+		DecimalFormat df = new DecimalFormat("###,###,###,##0.00");
 		for (ContractInvoiceDetail invoiceOldDetail : this.InvoiceDetailList) {
 			existSet.add(invoiceOldDetail.getId());
 		}
@@ -546,20 +549,23 @@ public class InvoiceApproveView extends CustomComponent implements LinkInvoiceSe
 				Label costType = new Label(invoiceDetail.getContractCost().getCostType().getName());
 				Label costDetail = new Label(invoiceDetail.getContractCost().getDetail());
 				Label counterParty = new Label(invoiceDetail.getContractCost().getCompany().getCompanyCode());
-				Label amount = new Label(NumberUtils.doubleToString(invoiceDetail.getContractCost().getAmount()));
+				Double amountValue = invoiceDetail.getContractCost().getAmount() == null ? 0D
+						: invoiceDetail.getContractCost().getAmount();
+				Label amount = new Label(df.format(amountValue));
 
 				Double bal = invoiceDetail.getContractCost().getAmount() - contractInvoiceDetailService
 						.findTotalInvoiceAmountByContractCost(invoiceDetail.getContractCost());
-				Label balAmount = new Label(NumberUtils.doubleToString(bal));
+				Label balAmount = new Label(df.format(bal));
+				Label percentage = new Label(df.format(invoiceDetail.getPercentage()));
 				Label currency = new Label(invoiceDetail.getContractCost().getCurrency().getName());
 				CurrencyValue.setValue(invoiceDetail.getContractCost().getCurrency().getName());
-				Label id = new Label(invoiceDetail.getContractCost().getId().toString());
+				//Label id = new Label(invoiceDetail.getContractCost().getId().toString());
 				TextField payAmount = new TextField();
 				Label costId = new Label(invoiceDetail.getContractCost().getId().toString());
 				Button remove = new Button("Remove");
 				remove.addClickListener(new RowDeleteListener(new Integer(j)));
 
-				Object[] linesTypical = new Object[10];
+				Object[] linesTypical = new Object[11];
 				linesTypical[0] = contractRef;
 				linesTypical[1] = resourceRef;
 				linesTypical[2] = costId;
@@ -568,8 +574,9 @@ public class InvoiceApproveView extends CustomComponent implements LinkInvoiceSe
 				linesTypical[4] = counterParty;
 				linesTypical[6] = amount;
 				linesTypical[7] = balAmount;
-				linesTypical[8] = payAmount;
-				linesTypical[9] = currency;
+				linesTypical[8] = percentage;
+				linesTypical[9] = payAmount;
+				linesTypical[10] = currency;
 				table.addItem(linesTypical, new Integer(j));
 				j++;
 			}

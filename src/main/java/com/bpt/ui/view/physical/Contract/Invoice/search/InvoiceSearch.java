@@ -1,25 +1,27 @@
 package com.bpt.ui.view.physical.Contract.Invoice.search;
 
+import java.text.SimpleDateFormat;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+
 import javax.annotation.PostConstruct;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
 import org.tepi.filtertable.paged.PagedFilterTable;
 
-import com.bpt.entity.ContractCost;
 import com.bpt.entity.ContractInvoice;
+import com.bpt.entity.ContractPayment;
 import com.bpt.entity.ContractPaymentDetail;
 import com.bpt.entity.Item;
 import com.bpt.service.ContractInvoiceService;
 import com.bpt.service.ContractPaymentDetailService;
+import com.bpt.service.ContractPaymentService;
 import com.bpt.service.InvoiceSearchService;
 import com.bpt.service.ItemService;
-import com.bpt.ui.view.physical.Contract.Cost.BrowseContractCostWindow;
-import com.bpt.ui.view.physical.Contract.Cost.search.CostResponse;
 import com.bpt.ui.view.physical.Contract.Invoice.AddContractInvoiceWindow;
 import com.bpt.ui.view.physical.Contract.Invoice.CompleteInvoiceWindow;
 import com.bpt.ui.view.physical.Contract.Invoice.InvoiceView;
@@ -40,6 +42,7 @@ import com.vaadin.ui.CustomTable;
 import com.vaadin.ui.CustomTable.ColumnGenerator;
 import com.vaadin.ui.CustomTable.RowHeaderMode;
 import com.vaadin.ui.HorizontalLayout;
+import com.vaadin.ui.Label;
 import com.vaadin.ui.MenuBar;
 import com.vaadin.ui.MenuBar.Command;
 import com.vaadin.ui.MenuBar.MenuItem;
@@ -62,7 +65,9 @@ public class InvoiceSearch extends CustomComponent {
 	private ContractPaymentDetailService contractPaymentDetailService;
 	@Autowired
 	private InvoiceSearchService invoiceSearchService;
-
+	@Autowired
+	private ContractPaymentService contractPaymentService;
+	
 	private MenuBar statusMenuBar;
 	private Button setRequest;
 	private Button addInvoice;
@@ -151,6 +156,19 @@ public class InvoiceSearch extends CustomComponent {
 		table.setColumnReorderingAllowed(true);
 		table.setColumnCollapsingAllowed(true);
 		table.setFilterDecorator(new PaymentDecorator());
+		
+		SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
+		table.addGeneratedColumn("createDate", new ColumnGenerator() {
+			@Override
+			public Object generateCell(CustomTable source, Object itemId, Object columnId) {
+				InvoiceResponse invoiceResponse = (InvoiceResponse) itemId;
+				if (invoiceResponse.getCreateDate() != null) {
+					return new Label(sdf.format(invoiceResponse.getCreateDate()));
+				} else {
+					return new Label();
+				}
+			}
+		});
 
 		table.addGeneratedColumn("action", new ColumnGenerator() {
 
@@ -279,7 +297,8 @@ public class InvoiceSearch extends CustomComponent {
 		Set<ContractPaymentDetail> conList = new HashSet<>();
 		for(ContractPaymentDetail contractPaymentDetail:contractPaymentDetailList){
 			// 如果该付款的状态不是Cancel
-			if(contractPaymentDetail.getPayment().getPaymentStatus().getId()!=ItemConstants.ITEM_PAYMENT_CANCEL){
+			ContractPayment payment = contractPaymentService.findById(contractPaymentDetail.getPaymentId());
+			if(payment!=null&&payment.getPaymentStatus().getId()!=ItemConstants.ITEM_PAYMENT_CANCEL){
 				conList.add(contractPaymentDetail);
 			}
 		}

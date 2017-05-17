@@ -24,10 +24,7 @@ public class QueryTypicalValuePresenterImpl implements QueryTypicalValuePresente
 	@Override
 	public void queryByCondition(String condition) {
 
-		if (StringUtils.isTrimEmpty(condition)) {
-			view.setTypicalValueList(typicalValueService.findAll());
-		} else {
-			view.setTypicalValueList(typicalValueService.queryByCondition(KeyDecodeUtil.decode(condition)));
-		}
+		view.setTypicalValueList(typicalValueService.queryByCondition(KeyDecodeUtil.decode(condition)));
+
 	}
 }

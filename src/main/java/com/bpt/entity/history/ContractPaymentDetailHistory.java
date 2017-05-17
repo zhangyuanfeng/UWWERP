@@ -137,11 +137,6 @@ public class ContractPaymentDetailHistory implements BaseEntityHistory {
 		} else {
 			this.contractInvoiceId = null;
 		}
-		if (contractPaymentDetail.getPayment() != null) {
-			this.paymentId = contractPaymentDetail.getPayment().getId();
-		} else {
-			this.paymentId = null;
-		}
 		this.amount = contractPaymentDetail.getAmount();
 		if (contractPaymentDetail.getCurrency() != null) {
 			this.currencyId = contractPaymentDetail.getCurrency().getId();
