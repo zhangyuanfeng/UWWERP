@@ -182,6 +182,9 @@ public class IntentionDetailView extends CustomComponent {
 		});
 		// 保存意向主项信息
 		submitBtn.addClickListener(e -> {
+		   if(!judge()){
+				return; 
+			}
 			submit();
 			buildInfo();
 			buildBtn();
@@ -842,7 +845,7 @@ public class IntentionDetailView extends CustomComponent {
 	}
 
 	// 主项中点击提交的方法
-	public void submit() {
+	public void submit() {		
 		contract = getContract();
 		contract.setContractId(intentionRef.getValue());
 		contract.setRoleId((Item) roleValueBox.getValue());
@@ -1297,5 +1300,43 @@ public class IntentionDetailView extends CustomComponent {
 		contractresourceService.save(contractresource);
 		// 克隆后刷新页面
 		refreshCommodity();
+	}
+	
+	private boolean judge(){
+		if (roleValueBox.getValue() == null || roleValueBox.getValue().equals("")) {
+			NotificationUtil.show("Role can not be null");
+			return false;
+		}
+		if (counterpartyBox.getValue() == null) {
+			NotificationUtil.show("Offer Counterparty can not be null");
+			return false;
+		}
+
+		if (costCenterBox.getValue() == null) {
+			NotificationUtil.show("Int. BU can not be null");
+			return false;
+		}
+
+		if (traderBox.getValue() == null) {
+			NotificationUtil.show("Trader can not be null");
+			return false;
+		}
+
+		if (offerDateDateField.getValue() == null) {
+			NotificationUtil.show("OfferDate can not be null");
+			return false;
+		}
+		/*if (operationUserBox.getValue() == null) {
+			NotificationUtil.show("Operation User can not be null");
+			return;
+		}*/
+		
+		if (operationUserBox.getValue() == null) {
+			NotificationUtil.show("Operation User can not be null");
+			return false;
+		}
+
+		return true;
+		
 	}
 }
