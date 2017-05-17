@@ -77,8 +77,9 @@ public class ContractAmendService {
 			return false;
 		}
 			
-		//删除原合同中所有的价格 价格QP信息
 		
+		//删除原合同中所有的价格 价格QP信息
+		/*
 		List<Contractresource> list = this.contractresourceService.findByContract(contract);
 		for (Contractresource resource:list){
 			List<ContractResourcePrice> prices = this.contractresourcePriceService.findByContractRresource(resource);
@@ -86,9 +87,8 @@ public class ContractAmendService {
 				this.resourcePriceQPService.deleteByContractResourcePrice(price);
 				this.contractresourcePriceService.delete(price);
 			}
-//			this.contractresourceService.delete(resource);
 		}
-		
+		*/
 		
 		//覆盖主合同信息
 		BeanUtils.copyProperties(contractAmend, contract);
@@ -96,7 +96,7 @@ public class ContractAmendService {
 		
 		List<Contractresource> resources = this.contractresourceService.findByContract(contract);
 		
-//	覆盖资源价格 价格QP信息
+		//	覆盖资源价格 价格QP信息
 		for (Contractresource resource:resources){
 			ContractresourceAmend amendResource = this.contractresourceAmendService.findOne(resource.getId());
 			if (amendResource==null){
@@ -104,18 +104,19 @@ public class ContractAmendService {
 			}
 			BeanUtils.copyProperties(amendResource, resource);
 			resource = this.contractresourceService.save(resource);
+			
 			List<ContractResourcePriceAmend> amendPrices = this.contractResourcePriceAmendService.findByResourceId(amendResource.getId());
 			for (ContractResourcePriceAmend amendPrice:amendPrices){
 				ContractResourcePrice price = new ContractResourcePrice();
 				BeanUtils.copyProperties(amendPrice, price);
 				price.setContractResource(resource);
-				price = this.contractresourcePriceService.save(price);
+				//price = this.contractresourcePriceService.save(price);
 				List<ResourcePriceQpAmend> amendQpPrices = this.resourcePriceQpAmendService.findByPriceId(amendPrice.getId());
 				for (ResourcePriceQpAmend amendPriceQp : amendQpPrices){
 					ResourcePriceQp priceQp = new ResourcePriceQp();
 					BeanUtils.copyProperties(amendPriceQp, priceQp);
 					priceQp.setContractResourcePrice(price);
-					this.resourcePriceQPService.save(priceQp );
+					//this.resourcePriceQPService.save(priceQp );
 				}
 				this.resourcePriceQpAmendService.delete(amendQpPrices);
 			}

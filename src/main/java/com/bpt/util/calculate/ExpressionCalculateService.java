@@ -566,6 +566,9 @@ public class ExpressionCalculateService {
 				LabelValue = null;
 			}
 		}
+		if (elementData.getPeriodTypeId().getId() == ItemConstants.ITEM_QP_LAYCAN_BEFORE) {
+			LabelValue = elementData.getContractResourcePrice().getContractResource().getLaycanStartDate();
+		}
 		return LabelValue;
 	}
 

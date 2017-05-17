@@ -410,7 +410,10 @@ public class ApprovePriceViewWindow extends Window {
 					j ++;
 				}
 			}
+			BigDecimal amountValue = new BigDecimal(amount);
+			amountValue = amountValue.setScale(2, BigDecimal.ROUND_HALF_UP);
 			DecimalFormat decimalFormat = new DecimalFormat("#,##0.00");
+			amount = amountValue.doubleValue();
 			TotalPrice.setValue("Total Price :"+decimalFormat.format(amount));
 			
 			changedValueTable.setPageLength(changedValueTable.getItemIds().size());

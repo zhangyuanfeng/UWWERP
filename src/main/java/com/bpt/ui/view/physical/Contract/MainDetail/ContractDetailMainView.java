@@ -854,7 +854,7 @@ public class ContractDetailMainView extends CustomComponent {
 			}
 
 			if (contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractRejected) {
-				List<Task> taskList = taskService.createTaskQuery().processVariableValueEquals("eventType", "Contract")
+				List<Task> taskList = taskService.createTaskQuery().processVariableValueEquals("eventType", "Contract").processDefinitionKey("ContractConfirm")
 						.processVariableValueEquals("eventId", new Integer(contract.getId()).toString()).list();
 				for (Task task : taskList) {
 					Map<String, String> processInsteanceVariables = new HashMap<>();
@@ -944,7 +944,7 @@ public class ContractDetailMainView extends CustomComponent {
 			// 保存的提示确认框
 			box.close();
 
-			List<Task> taskList = taskService.createTaskQuery().processVariableValueEquals("eventType", "Contract")
+			List<Task> taskList = taskService.createTaskQuery().processVariableValueEquals("eventType", "Contract").processDefinitionKey("ContractConfirm")
 					.processVariableValueEquals("eventId", new Integer(contract.getId()).toString()).list();
 			for (Task task : taskList) {
 				Map<String, String> processInsteanceVariables = new HashMap<>();
