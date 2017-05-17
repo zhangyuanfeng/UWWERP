@@ -1087,8 +1087,8 @@ public class ContractDetailMainView extends CustomComponent {
 		roleValue.setContainerDataSource(roleValueContainer);
 		roleValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
 		roleValue.setItemCaptionPropertyId("name");
-
 		roleValue.setValue(contract.getRoleId());
+		roleValue.setEnabled(false);
 		roleValue.addStyleName("horizontal");
 
 		// Status
@@ -1713,7 +1713,7 @@ public class ContractDetailMainView extends CustomComponent {
 			strategyValue.setEnabled(false);
 			additionalRemarksValue.setEnabled(false);
 		} else {
-			roleValue.setEnabled(true);
+			roleValue.setEnabled(false);
 			contractDateValue.setEnabled(true);
 			CounterpartyValue.setEnabled(true);
 			offerCounterpartyValue.setEnabled(true);

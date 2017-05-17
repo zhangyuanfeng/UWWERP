@@ -387,6 +387,7 @@ public class IntentionDetailView extends CustomComponent {
 		roleValueBox.setContainerDataSource(roleValueContainer);
 		roleValueBox.setItemCaptionMode(ItemCaptionMode.PROPERTY);
 		roleValueBox.setItemCaptionPropertyId("name");
+		roleValueBox.setEnabled(false);
 		infoGrid.addComponent(roleValueBox, 3, 0);
 
 		// Status
