@@ -1,11 +1,15 @@
 package com.bpt.ui.view.physical.intention.detail;
 
+import java.io.ByteArrayInputStream;
 import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
+import com.bpt.util.NotificationUtil;
 import javax.annotation.PostConstruct;
 import org.activiti.engine.FormService;
 import org.activiti.engine.RepositoryService;
@@ -13,10 +17,14 @@ import org.activiti.engine.repository.ProcessDefinition;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 import org.springframework.stereotype.Component;
+
+import com.bpt.configure.FtpHelper;
+import com.bpt.configure.FtpSource;
 import com.bpt.entity.CommodityTypicalValue;
 import com.bpt.entity.Company;
 import com.bpt.entity.CompanyTeam;
 import com.bpt.entity.Contract;
+import com.bpt.entity.ContractEventFile;
 import com.bpt.entity.ContractShipmentEvent;
 import com.bpt.entity.ContractStatus;
 import com.bpt.entity.Contractresource;
@@ -27,6 +35,7 @@ import com.bpt.entity.ResourceComponent;
 import com.bpt.entity.User;
 import com.bpt.service.CommodityTypicalValueService;
 import com.bpt.service.CompanyService;
+import com.bpt.service.ContractEventFileService;
 import com.bpt.service.ContractService;
 import com.bpt.service.ContractShipmentEventService;
 import com.bpt.service.ContractStatusService;
@@ -40,15 +49,22 @@ import com.bpt.ui.component.MessageBox;
 import com.bpt.ui.view.physical.Contract.ContractDetail;
 import com.bpt.ui.view.physical.intention.IntentionView;
 import com.bpt.util.ERPPanel;
+import com.bpt.util.FtpFileReceiver;
 import com.bpt.util.NotificationUtil;
 import com.bpt.util.NumberUtils;
 import com.bpt.util.StringUtils;
 import com.constant.ItemConstants;
 import com.constant.StringConstants;
 import com.vaadin.data.util.BeanItemContainer;
+import com.vaadin.server.FileDownloader;
+import com.vaadin.server.FontAwesome;
+import com.vaadin.server.StreamResource;
 import com.vaadin.server.VaadinSession;
 import com.vaadin.spring.annotation.UIScope;
 import com.vaadin.ui.AbstractSelect.ItemCaptionMode;
+import com.vaadin.ui.Table.ColumnGenerator;
+import com.vaadin.ui.Upload.SucceededEvent;
+import com.vaadin.ui.Upload.SucceededListener;
 import com.vaadin.ui.Button;
 import com.vaadin.ui.ComboBox;
 import com.vaadin.ui.CustomComponent;
@@ -57,8 +73,10 @@ import com.vaadin.ui.GridLayout;
 import com.vaadin.ui.HorizontalLayout;
 import com.vaadin.ui.Label;
 import com.vaadin.ui.OptionGroup;
+import com.vaadin.ui.Table;
 import com.vaadin.ui.TextField;
 import com.vaadin.ui.UI;
+import com.vaadin.ui.Upload;
 import com.vaadin.ui.VerticalLayout;
 
 @Component
@@ -79,6 +97,8 @@ public class IntentionDetailView extends CustomComponent {
 	private UserService userService;
 	@Autowired
 	private ResourceComponentService resourceComponentService;
+	@Autowired
+	private ContractEventFileService contractEventFileService;
 
 	private Contract contract;
 	private TextField intentionRef;
@@ -105,6 +125,7 @@ public class IntentionDetailView extends CustomComponent {
 	private Button deleteBtn;
 	private HorizontalLayout commodityLayout;
 	private GridLayout infoGrid;
+	private VerticalLayout fileLayout;
 
 	private AddIntentionCommodityWindow addIntentionCommodityWindow;
 
@@ -134,7 +155,7 @@ public class IntentionDetailView extends CustomComponent {
 	// 意向容器
 	private ERPPanel infoPanel;
 
-	//private ComboBox offerTypeBox;
+	// private ComboBox offerTypeBox;
 	private DateField offerDateDateField;
 
 	private Label paymentTermLLabel;
@@ -142,6 +163,14 @@ public class IntentionDetailView extends CustomComponent {
 	private Label offerTypeLLabel;
 	private ComboBox paymentTermBox;
 	private TextField statusValue;
+	private DateField offerConfirmDateField;
+
+	// ftp想关
+	private Set<ContractEventFile> contractEventFileList = new HashSet<ContractEventFile>();
+	// 配置文件列表
+	private BeanItemContainer<ContractEventFile> contractEventFileContainer = new BeanItemContainer<ContractEventFile>(
+			ContractEventFile.class);
+	private Table table;
 
 	public IntentionDetailView(@Autowired ApplicationContext context) {
 		contractService = context.getBean(ContractService.class);
@@ -308,12 +337,9 @@ public class IntentionDetailView extends CustomComponent {
 		// infoGrid.setSpacing(true);
 		infoPanel.addBodyContent(infoGrid);
 
-		/*----------------------------商品详情----------------------------------------*/
-		// 容器
-		// ERPPanel commodityPanel = new ERPPanel();
-		// commodityPanel.setWidth("");
-		// commodityPanel.setHeader("Commodity");
-		// mainLayout.addComponent(commodityPanel);
+		// 附件
+		fileLayout = new VerticalLayout();
+		mainLayout.addComponent(fileLayout);
 
 		// 布局
 		commodityLayout = new HorizontalLayout();
@@ -500,21 +526,23 @@ public class IntentionDetailView extends CustomComponent {
 			}
 		});
 
-		/*// Offer Type
-		Label offerTypeLabel = new Label(StringConstants.Offer_Type);
-		offerTypeLabel.addStyleName("erp-control-label");
-		infoGrid.addComponent(offerTypeLabel, 0, 2);
-		offerTypeBox = new ComboBox();
-		offerTypeBox.addStyleName("erp-form-control");
-		offerTypeBox.setRequired(true);
-		offerTypeBox.setRequiredError("Offer Type can not be null.");
-		List<Item> OofferTypeList = itemService.findByGroup(ItemConstants.GROUP_OFFER_TYPE);
-		BeanItemContainer<Item> offerTypeContainer = new BeanItemContainer<Item>(Item.class);
-		offerTypeContainer.addAll(OofferTypeList);
-		offerTypeBox.setContainerDataSource(offerTypeContainer);
-		offerTypeBox.setItemCaptionMode(ItemCaptionMode.PROPERTY);
-		offerTypeBox.setItemCaptionPropertyId("name");
-		infoGrid.addComponent(offerTypeBox, 1, 2);*/
+		/*
+		 * // Offer Type Label offerTypeLabel = new
+		 * Label(StringConstants.Offer_Type);
+		 * offerTypeLabel.addStyleName("erp-control-label");
+		 * infoGrid.addComponent(offerTypeLabel, 0, 2); offerTypeBox = new
+		 * ComboBox(); offerTypeBox.addStyleName("erp-form-control");
+		 * offerTypeBox.setRequired(true); offerTypeBox.setRequiredError(
+		 * "Offer Type can not be null."); List<Item> OofferTypeList =
+		 * itemService.findByGroup(ItemConstants.GROUP_OFFER_TYPE);
+		 * BeanItemContainer<Item> offerTypeContainer = new
+		 * BeanItemContainer<Item>(Item.class);
+		 * offerTypeContainer.addAll(OofferTypeList);
+		 * offerTypeBox.setContainerDataSource(offerTypeContainer);
+		 * offerTypeBox.setItemCaptionMode(ItemCaptionMode.PROPERTY);
+		 * offerTypeBox.setItemCaptionPropertyId("name");
+		 * infoGrid.addComponent(offerTypeBox, 1, 2);
+		 */
 
 		// Offer Date
 		Label offerDateLabel = new Label(StringConstants.OFFER_DATE);
@@ -664,13 +692,14 @@ public class IntentionDetailView extends CustomComponent {
 		traderLLabel.addStyleName("erp-form-control");
 		infoGrid.addComponent(traderLLabel, 5, 1);
 
-/*		// Offer Type
-		Label offerTypeLabel = new Label(StringConstants.Offer_Type);
-		offerTypeLabel.addStyleName("erp-control-label");
-		infoGrid.addComponent(offerTypeLabel, 0, 2);
-		offerTypeLLabel = new Label();
-		offerTypeLLabel.addStyleName("erp-form-control");
-		infoGrid.addComponent(offerTypeLLabel, 1, 2);*/
+		/*
+		 * // Offer Type Label offerTypeLabel = new
+		 * Label(StringConstants.Offer_Type);
+		 * offerTypeLabel.addStyleName("erp-control-label");
+		 * infoGrid.addComponent(offerTypeLabel, 0, 2); offerTypeLLabel = new
+		 * Label(); offerTypeLLabel.addStyleName("erp-form-control");
+		 * infoGrid.addComponent(offerTypeLLabel, 1, 2);
+		 */
 
 		// Offer Date
 		Label offerDateLabel = new Label(StringConstants.OFFER_DATE);
@@ -744,11 +773,12 @@ public class IntentionDetailView extends CustomComponent {
 
 		// 意向信息
 		buildInfo();
-
+		// 编辑按钮
 		buildBtn();
 
 		// Label初始化数据
 		intentionRefLabel.setValue(contract.getContractId());
+
 		if (contract.getRoleId() != null) {
 			roleLLabel.setValue(contract.getRoleId().getName());
 		} else {
@@ -787,11 +817,12 @@ public class IntentionDetailView extends CustomComponent {
 				&& (contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_IntentionDraft
 						|| contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_IntentionRejected)) {
 			commAdd.setVisible(true);
-			// infoPanel.removeStyleName("erp-card-footer-hidden");
 		} else {
 			commAdd.setVisible(false);
-			// infoPanel.addStyleName("erp-card-footer-hidden");
 		}
+
+		buildFileUpload(contract);
+		refreshUploadFile(table);
 
 	}
 
@@ -825,7 +856,7 @@ public class IntentionDetailView extends CustomComponent {
 
 		costCenterBox.setValue(contract.getCostCenter());
 
-		//offerTypeBox.setValue(contract.getOfferType());
+		// offerTypeBox.setValue(contract.getOfferType());
 		offerDateDateField.setValue(contract.getOfferDate());
 		operationUserBox.setValue(contract.getOperationUserId());
 
@@ -851,7 +882,7 @@ public class IntentionDetailView extends CustomComponent {
 		contract.setCostCenter((CompanyTeam) costCenterBox.getValue());
 		contract.setTraderId((User) traderBox.getValue());
 
-		//contract.setOfferType((Item) offerTypeBox.getValue());
+		// contract.setOfferType((Item) offerTypeBox.getValue());
 		contract.setOfferDate(offerDateDateField.getValue());
 		contract.setOperationUserId((User) operationUserBox.getValue());
 
@@ -893,6 +924,16 @@ public class IntentionDetailView extends CustomComponent {
 		createEvent.setEventTime(new Date());
 		createEvent.setParamenterUpdateNeed(1);
 		contractShipmentEventService.save(createEvent, null);
+
+		// 查询当前意向的确定邮件附件
+		List<ContractEventFile> fileList = contractEventFileService.findByEventLinkTypeAndEventLinkId("Offer",
+				contract.getId());
+		if (fileList.size() > 0) {
+			for (ContractEventFile contractEventFile : fileList) {
+				contractEventFile.setContractShipmentEvent(createEvent);
+				contractEventFileService.save(contractEventFile);
+			}
+		}
 
 		List<Contractresource> resourceList = contractresourceService.findByContract(contract);
 		// 补充资源典型值
@@ -995,9 +1036,9 @@ public class IntentionDetailView extends CustomComponent {
 				// 容器
 				ERPPanel commodityPanel = new ERPPanel();
 				commodityLayout.addComponent(commodityPanel);
-				
+
 				commodityPanel.addStyleName("erp-mr-10");
-				
+
 				if (contract.getRoleId() != null && contract.getRoleId().getId() != null
 						&& contract.getRoleId().getId().intValue() == ItemConstants.ITEM_ROLE_SELLER) {
 					StringBuffer sb = new StringBuffer();
@@ -1009,7 +1050,7 @@ public class IntentionDetailView extends CustomComponent {
 					commodityPanel.setHeader(sb.toString());
 				} else
 					commodityPanel.setHeader("Resource" + i + ": " + resourceItem.getResourceRef());
-				
+
 				commodityPanel.setWidth("");
 
 				// gridview
@@ -1040,12 +1081,12 @@ public class IntentionDetailView extends CustomComponent {
 				// ************ Line 2 ******************
 				Label commodityNameCn = new Label(StringConstants.Commodity_CN);
 				commodityNameCn.addStyleName("erp-control-label");
-				Label commodityNameCnValue = new Label(resourceItem.getCommodity()==null?"":resourceItem.getCommodity().getCnName());
+				Label commodityNameCnValue = new Label(
+						resourceItem.getCommodity() == null ? "" : resourceItem.getCommodity().getCnName());
 				commodityNameCnValue.addStyleName("erp-form-control");
 				commodityInfo.addComponent(commodityNameCn, 0, 1);
 				commodityInfo.addComponent(commodityNameCnValue, 1, 1, 3, 1);
-				
-				
+
 				Label Quantity = new Label(StringConstants.QUANTITY);
 				Quantity.addStyleName("erp-control-label");
 				Label QuantityValue = new Label(NumberUtils.doubleToString(new Double(resourceItem.getQuantity())));
@@ -1227,6 +1268,215 @@ public class IntentionDetailView extends CustomComponent {
 
 	}
 
+	// 用户上传 确认意向的邮件
+	private void buildFileUpload(Contract contract) {
+		fileLayout.removeAllComponents();
+		// 用户上传 确认意向的邮件
+		if (contract.getStatusId().getId() != ItemConstants.CONTRACT_STATUS_IntentionConfirm) {
+			return;
+		}
+
+		// 意向确认日期布局
+		VerticalLayout topLayout = new VerticalLayout();
+		topLayout.setSpacing(true);
+
+		GridLayout offConfirmDateGrid = new GridLayout(4, 1);
+		offConfirmDateGrid.addStyleName("erp-form-view");
+		offConfirmDateGrid.setSizeUndefined();
+		offConfirmDateGrid.setSpacing(true);
+
+		offConfirmDateGrid.removeAllComponents();
+		offConfirmDateGrid.removeStyleName("erp-form-view");
+		offConfirmDateGrid.setSpacing(true);
+		offConfirmDateGrid.removeStyleName("erp-form-view");
+		offConfirmDateGrid.addStyleName("erp-form");
+
+		// off_confirm_date 录入框
+		Label offerConfirmDateLabel = new Label(StringConstants.OFFER_CONFIRMATION_DATE);
+		offerConfirmDateLabel.addStyleName("erp-control-label");
+		offConfirmDateGrid.addComponent(offerConfirmDateLabel, 0, 0);
+		offerConfirmDateField = new DateField();
+		offerConfirmDateField.addStyleName("erp-form-control");
+		offerConfirmDateField.setRequired(true);
+		offerConfirmDateField.setRequiredError("Offer Confirm Date can not be null.");
+		// 意向转换合同确认时间
+		if (contract.getOfferConfirmationDate() != null) {
+			offerConfirmDateField.setValue(contract.getOfferConfirmationDate());
+		}
+		offConfirmDateGrid.addComponent(offerConfirmDateField, 1, 0);
+
+		Button confirmBtn = new Button(StringConstants.SAVE);
+		confirmBtn.addStyleName("erp-btn erp-dark erp-mr-5");
+		offConfirmDateGrid.addComponent(confirmBtn, 2, 0, 3, 0);
+
+		confirmBtn.addClickListener(e -> {
+			if (offerConfirmDateField.getValue() == null) {
+				offerConfirmDateField.setValue(new Date());
+				contractService.save(contract);
+				NotificationUtil.error("Save successfully!");
+			} else {
+				contract.setOfferConfirmationDate(offerConfirmDateField.getValue());
+				contractService.save(contract);
+				NotificationUtil.error("Save successfully!");
+			}
+
+		});
+
+		topLayout.addComponent(offConfirmDateGrid);
+		fileLayout.addComponent(topLayout);
+
+		// 上传文件布局
+		VerticalLayout rightlayout = new VerticalLayout();
+		rightlayout.setSpacing(true);
+		fileLayout.addComponent(rightlayout);
+
+		Label filename = new Label(StringConstants.Attachment_upload);
+
+		FtpFileReceiver receiver = new FtpFileReceiver();
+
+		Upload upload = new Upload(null, receiver);
+		upload.addStyleName("erp-primary");
+		upload.setEnabled(true);
+
+		// 附件类型
+		List<Item> list = itemService.findByGroup(ItemConstants.GROUP_ATTACHMENT_TYPE);
+
+		// 清空合同附件
+		contractEventFileList.clear();
+		contractEventFileContainer.removeAllItems();
+
+		// 展示上传文件表格
+		table = new Table();
+		table.addStyleName("erp-table erp-table-striped");
+		table.setWidth("100%");
+
+		table.setContainerDataSource(contractEventFileContainer);
+		table.setColumnHeader("fileName", StringConstants.FILE_NAME);
+		table.setColumnHeader("attachmentType", StringConstants.Attachment_Type);
+		table.setColumnHeader("upLoadUser", StringConstants.UpLoad_User);
+		table.setColumnHeader("uploadTime", StringConstants.File_Upload_Time);
+		table.setColumnHeader("action", StringConstants.ACTION);
+
+		// 附件类型
+		table.addGeneratedColumn("attachmentType", new ColumnGenerator() {
+			@Override
+			public Object generateCell(Table source, Object itemId, Object columnId) {
+				ContractEventFile contractEventFile = (ContractEventFile) itemId;
+				BeanItemContainer<Item> itemContainer = new BeanItemContainer<Item>(Item.class);
+				itemContainer.addAll(list);
+				// 合同类型的下拉框
+				ComboBox typeBox = new ComboBox();
+				typeBox.setContainerDataSource(itemContainer);
+				typeBox.setItemCaptionMode(ItemCaptionMode.PROPERTY);
+				typeBox.setItemCaptionPropertyId("name");
+				// 如果数据库该附件类型已存入，则取出
+				typeBox.setValue(contractEventFile.getAttachmentType());
+
+				// ComboBox的值改变时间
+				typeBox.addValueChangeListener(e -> {
+					if (typeBox.getValue() != null) {
+						contractEventFile.setAttachmentType((Item) typeBox.getValue());
+						contractEventFileService.save(contractEventFile);
+					}
+				});
+
+				return typeBox;
+
+			}
+		});
+		table.addGeneratedColumn("upLoadUser", new ColumnGenerator() {
+			@Override
+			public Object generateCell(Table source, Object itemId, Object columnId) {
+				ContractEventFile contractEventFile = (ContractEventFile) itemId;
+				if (contractEventFile.getUpLoadUser() == null)
+					return null;
+				else
+					return new Label(contractEventFile.getUpLoadUser().getUserid());
+			}
+		});
+
+		table.addGeneratedColumn("action", new ColumnGenerator() {
+			@Override
+			public Object generateCell(final Table source, final Object itemId, Object columnId) {
+				ContractEventFile contractEventFile = (ContractEventFile) itemId;
+				HorizontalLayout operationLayout = new HorizontalLayout();
+				// Download Button
+				Button downloadButton = new Button(FontAwesome.DOWNLOAD);
+				String oldname = contractEventFile.getFileName();
+				String newName = contractEventFile.getFileLocation();
+				FtpSource ftpSource = context.getBean(FtpSource.class, newName);
+				FileDownloader fileDownloader = new FileDownloader(new StreamResource(ftpSource, oldname));
+				fileDownloader.extend(downloadButton);
+
+				// Delete Button
+				Button deleteBtn = new Button(FontAwesome.TRASH_O);
+				deleteBtn.addClickListener(e -> {
+					// 删除的弹窗
+					UI.getCurrent().addWindow(buildDeleteFileMessageBox(contractEventFile, ftpSource, table));
+				});
+				operationLayout.addComponents(downloadButton, deleteBtn);
+
+				return operationLayout;
+			}
+		});
+
+		table.setVisibleColumns("fileName", "attachmentType", "upLoadUser", "uploadTime", "action");
+
+		rightlayout.addComponents(filename, upload, table);
+
+		// 点击上传
+		FtpHelper helper = context.getBean(FtpHelper.class, "/ERP/EventFile/");
+		upload.addSucceededListener(new SucceededListener() {
+			@Override
+			public void uploadSucceeded(SucceededEvent event) {
+				// create object
+				ContractEventFile contractEventFile = new ContractEventFile();
+				contractEventFile.setFileName(receiver.getOldName());
+				contractEventFile.setFileLocation(receiver.getNewName());
+				contractEventFile.setUploadTime(new Date());
+				contractEventFile.setEventLinkType("Offer");
+				contractEventFile.setUpLoadUser(getCurrentUser());
+				contractEventFile.setEventLinkId(contract.getId());
+				// 讲附件保存到FTP中，同时生成记录
+				helper.storeFile(contractEventFile.getFileLocation(),
+						new ByteArrayInputStream(receiver.getFos().toByteArray()));
+				contractEventFileService.save(contractEventFile);
+
+				// 更新Table数据
+				refreshUploadFile(table);
+
+			}
+
+		});
+	}
+
+	private void refreshUploadFile(Table table) {
+		contractEventFileList.clear();
+		contractEventFileList
+				.addAll(contractEventFileService.findByEventLinkTypeAndEventLinkId("Offer", contract.getId()));
+
+		contractEventFileContainer.removeAllItems();
+		contractEventFileContainer.addAll(contractEventFileList);
+		table.setPageLength(contractEventFileList.size());
+
+	}
+
+	// 删除文件
+	private void deleteFile(ContractEventFile contractEventFile, FtpSource ftpSource, Table table) {
+		if (contractEventFile.getId() == null) {
+			return;
+		}
+		// Delete this file from FTP and DB
+		ftpSource.deleteFileFtp(contractEventFile.getFileLocation());
+		contractEventFileService.delete(contractEventFile);
+
+		contractEventFileList.remove(contractEventFile);
+		contractEventFileContainer.removeAllItems();
+		contractEventFileContainer.addAll(contractEventFileList);
+		table.setPageLength(table.getItemIds().size());
+
+	}
+
 	public void delete(Contractresource resourceItem) {
 		// 删除资源的价格组成
 		resourceComponentService.deleteByContractresource(resourceItem);
@@ -1282,6 +1532,22 @@ public class IntentionDetailView extends CustomComponent {
 			box.close();
 		});
 		return box;
+	}
+
+	// 删除上传文件提示框
+	public MessageBox buildDeleteFileMessageBox(ContractEventFile contractEventFile, FtpSource ftpSource, Table table) {
+		MessageBox box = new MessageBox();
+		box.setBtnDeleteIcon();
+		box.setInfo("Are you sure you want to delete ？");
+		box.setYesBtnEvent(e -> {
+			box.close();
+			deleteFile(contractEventFile, ftpSource, table);
+		});
+		box.setNoBtnEvent(e -> {
+			box.close();
+		});
+		return box;
+
 	}
 
 	// 克隆资源
