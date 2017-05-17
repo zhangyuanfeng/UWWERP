@@ -393,7 +393,7 @@ public class ContractApproveView extends CustomComponent {
 		Label AdditionalRemarksLabel = new Label(StringConstants.ADDITIONAL_REMARKS);
 		AdditionalRemarksLabel.addStyleName("erp-control-label");
 		mainInfo.addComponent(AdditionalRemarksLabel, 0, 9);
-		additionalRemarksLabel = new Label("Additional Remarks:");
+		additionalRemarksLabel = new Label();
 		additionalRemarksLabel.addStyleName("erp-form-control");
 		mainInfo.addComponent(additionalRemarksLabel, 1, 9, 5, 9);
 		// 右边的上传文件文件布局
