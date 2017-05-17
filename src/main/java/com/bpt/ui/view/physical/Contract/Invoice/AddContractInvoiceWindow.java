@@ -96,15 +96,11 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 	private DateField InvoiceDateValue;
 	private TextField detailValue;
 	private ComboBox LCValue;
+	private BeanItemContainer<Letterofcredit> lcContainer;
 	private ComboBox paymentRoleValue;
-	private TextField payAmount;
 
 	private Button save;
 	private Button submit;
-
-	private Label totalAmountLab;
-
-	private Label payAmountLab;
 
 	private ItemService itemService;
 
@@ -121,8 +117,6 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 	private ContractCostService contractCostService;
 
 	private ApplicationContext context;
-
-	private Label ResourceRef;
 
 	private Contract contract;
 
@@ -308,6 +302,7 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 
 		Label paymentRole = new Label(StringConstants.Payment_Role);
 		paymentRoleValue = new ComboBox();
+		paymentRoleValue.setEnabled(false);
 		ItemGroup Group = new ItemGroup();
 		Group.setId(ItemConstants.GROUP_PAYMENT_ROLE);
 		List<Item> paymentRoleList = itemService.findByItemGroup(Group);
@@ -317,16 +312,6 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 		paymentRoleValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
 		paymentRoleValue.setItemCaptionPropertyId("name");
 		paymentRoleValue.setNullSelectionItemId("");
-		paymentRoleValue.setRequired(true);
-		paymentRoleValue.setRequiredError("Payment Role can not be null.");
-		// ZCX 当前发票的的值改变事件
-		paymentRoleValue.addValueChangeListener(e -> {
-			// 获取当前paymentRole的值付给当前对象
-			Item pay = (Item) paymentRoleValue.getValue();
-			contractInvoice.setPaymentRole(pay);
-			// 重新结算费用
-			calculateAmount();
-		});
 
 		gridLayout.addComponent(InvoiceRef, 0, 0);
 		gridLayout.addComponent(InvoiceRefValue, 1, 0);
@@ -352,10 +337,14 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 		gridLayout.addComponent(paymentRoleValue, 5, 3);
 
 		Label LCNo = new Label(StringConstants.LC_No);
-		LCValue = new ComboBox();
 		gridLayout.addComponent(LCNo, 4, 2);
-		LCValue.setNullSelectionItemId("");
+		LCValue = new ComboBox();
 		gridLayout.addComponent(LCValue, 5, 2);
+		lcContainer = new BeanItemContainer<Letterofcredit>(Letterofcredit.class);
+		LCValue.setContainerDataSource(lcContainer);
+		LCValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
+		LCValue.setItemCaptionPropertyId("lcReference");
+		LCValue.setNullSelectionItemId("");
 
 		// 关联费用
 		GridLayout costDetailGridLayout = new GridLayout(6, 1);
@@ -372,12 +361,6 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 		costDetailGridLayout.addComponent(addCost, 3, 0);
 
 		addCost.addClickListener(e -> {
-			// ZCX paymentRoleValue不为空时方可添加Cost
-			if (paymentRoleValue.getValue() == null) {
-				NotificationUtil.error("Please select Payment Role");
-				return;
-
-			}
 			AddContractInvoiceDetailWindow addContractInvoiceDetailWindow = new AddContractInvoiceDetailWindow(context,
 					this, companyService.findActiveAll());
 			addContractInvoiceDetailWindow.initData((Company) CounterpartyValue.getValue(), contract,
@@ -403,11 +386,6 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 		linkInvoiceGridLayout.addComponent(addLinkVoice, 3, 0);
 
 		addLinkVoice.addClickListener(e -> {
-			if (paymentRoleValue.getValue() == null) {
-				NotificationUtil.error("Please select Payment Role");
-				return;
-
-			}
 			AddContractInvoiceOffsetWindow addContractInvoiceOffsetWindow = context
 					.getBean(AddContractInvoiceOffsetWindow.class, this);
 			addContractInvoiceOffsetWindow.initData(this.contractInvoice, (Company) CounterpartyValue.getValue(),
@@ -947,24 +925,12 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 	}
 
 	public void initNewEvent(Contract contract) {
-		// this.contract = contract;
-
-		Item itemAP = itemService.findById(ItemConstants.ITEM_PAYMENT_ROLE_CREDIT);
-		Item itemAR = itemService.findById(ItemConstants.ITEM_PAYMENT_ROLE_DEBET);
 		contractInvoice = new ContractInvoice();
 		InvoiceDetailList = new Vector<ContractInvoiceDetail>();
 		InvoiceOffsetList = new ArrayList<>();
 		table.setPageLength(table.getItemIds().size());
 		linkInvoiceTable.setPageLength(linkInvoiceTable.size());
 		j = 1;
-		// 当从合同中添加发票时，Payment_Role设定一个初始值(规则是关联进口合同的就是AP，出口合同的是AR)
-		if (contract != null) {
-			if (contract.getRoleId().getId() == ItemConstants.ITEM_ROLE_BUYER) { // AP
-				paymentRoleValue.select(itemAP);
-			} else {
-				paymentRoleValue.select(itemAR);
-			}
-		}
 	}
 
 	// 初始化
@@ -1030,11 +996,18 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 		linkInvoiceTable.setPageLength(linkInvoiceTable.getItemIds().size());
 
 		DecimalFormat df = new DecimalFormat("0.00");
+		
+		lcContainer.removeAllItems();
+		List<Letterofcredit> lcList = new ArrayList<Letterofcredit>();
 
 		j = 1;
 		Contract lcContract = new Contract();
 		for (ContractInvoiceDetail invoiceDetail : InvoiceDetailList) {
 			ContractCost contractCost = invoiceDetail.getContractCost();
+			
+			List<Letterofcredit> list = lcResourceService.findLCByResource(contractCost.getContractresource());
+			lcList.addAll(list);
+			
 			lcContract = contractCost.getContract();
 			Label contractRef = new Label();
 			if (contractCost.getContract() != null)
@@ -1240,7 +1213,10 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 
 		calculateAmount();
 
-		initLC();
+//		initLC();
+		
+		lcContainer.addAll(lcList);
+		
 		LCValue.setValue(contractInvoice.getLc());
 		contractEventFileList.clear();
 		contractEventFileContainer.removeAllItems();
@@ -1392,27 +1368,23 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 	public void initEditInvoiceData(List<ContractInvoiceDetail> newInvoiceDetailList) {
 		DecimalFormat df = new DecimalFormat("0.00");
 
-		Boolean lcFlag = false;
-		Contract lccontract = new Contract();
+		lcContainer.removeAllItems();
+		List<Letterofcredit> lcList = new ArrayList<Letterofcredit>();
 
-		Double count = 0.0;
 		for (ContractInvoiceDetail invoiceDetail : newInvoiceDetailList) {
-			if (invoiceDetail.getContractCost() != null && invoiceDetail.getContractCost().getPaymentTerm() != null) {
-				if (invoiceDetail.getContractCost().getPaymentTerm().getId() == ItemConstants.ITEM_PAYMENT_LC) {
-					lcFlag = true;
-					lccontract = invoiceDetail.getContractCost().getContract();
-				}
-			}
-
 			ContractCost contractCost = invoiceDetail.getContractCost();
 			if (contractCost == null)
 				continue;
-
+			
 			Label contractRef = new Label(contractCost.getContract().getContractId());
 			Contractresource contractresource = contractCost.getContractresource();
 			Label resourceRef;
 			if (contractresource != null) {
-				resourceRef = new Label(contractCost.getContractresource().getResourceRef());
+				
+				List<Letterofcredit> list = lcResourceService.findLCByResource(contractresource);
+				lcList.addAll(list);
+				
+				resourceRef = new Label(contractresource.getResourceRef());
 			} else {
 				resourceRef = new Label(contractCost.getContract().getContractId());
 			}
@@ -1584,10 +1556,10 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 		setCounterParty();
 		// 调用结算
 		calculateAmount();
-		initLC();	
 
-		initLC();
-
+//		initLC();
+		
+		lcContainer.addAll(lcList);
 	}
 
 	// 关联发票数据
@@ -1670,9 +1642,13 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 		Double amount = 0.0;
 		Double totalAmount = 0.0;
 		Double payAmount = 0.0;
-		Item ss = (Item) paymentRoleValue.getValue();
+		
+		BigDecimal arAmount = new BigDecimal(0);
+		BigDecimal apAmount = new BigDecimal(0);
+		
 		for (ContractInvoiceDetail invoiceDetail : InvoiceDetailList) {
-
+			ContractCost contractCost = invoiceDetail.getContractCost();
+			
 			// 结算总金额(列脚)
 			totalAmount += invoiceDetail.getContractCost().getAmount(); 
 			// 结算付款总金额(列脚)
@@ -1686,28 +1662,67 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 				continue;
 			}
 
-			// 当 当前发票PaymentRole选中值的和列表中Cost的PaymentRole值一致 相加 / 相反时相减
-			if (ss.getName() == null || invoiceDetail.getContractCost().getPaymentRole() == null) {
-				amount += invoiceDetail.getAmount();
-			} else {
-				if (ss.getName().equals(invoiceDetail.getContractCost().getPaymentRole().getName())) {
-					amount += invoiceDetail.getAmount();
-				} else {
-					amount -= invoiceDetail.getAmount();
-				}
+			Double value = invoiceDetail.getAmount() == null ? 0D : invoiceDetail.getAmount();
+			
+			int paymentRoleId = 0;
+			if (contractCost.getPaymentRole() != null) {
+				paymentRoleId = contractCost.getPaymentRole().getId().intValue();
 			}
-
+			// 付款
+			if (paymentRoleId == ItemConstants.ITEM_PAYMENT_ROLE_CREDIT) {
+				apAmount = apAmount.add(new BigDecimal(value));
+			} else 
+			// 收款
+			if (paymentRoleId == ItemConstants.ITEM_PAYMENT_ROLE_DEBET) {
+				arAmount = arAmount.add(new BigDecimal(value));
+			}
 		}
 
 		for (Iterator<?> ids = linkInvoiceTable.getItemIds().iterator(); ids.hasNext();) {
 			int id = (Integer) ids.next();
 			com.vaadin.data.Item item = linkInvoiceTable.getItem(id);
+			
+			Label invoiceRef = (Label) (item.getItemProperty("invoiceRef").getValue());
 			TextField offsetAmountSelect = (TextField) (item.getItemProperty("offsetAmount").getValue());
-			amount -= NumberUtils.parseDouble(offsetAmountSelect.getValue());
+			
+			Double value = NumberUtils.parseDouble(offsetAmountSelect.getValue());
+			
+			ContractInvoice linkInvoice = contractInvoiceService.findByInvoiceRef(invoiceRef.getValue()); 
+			if (linkInvoice == null) 
+				continue;
+			
+			int paymentRoleId = 0;
+			if (linkInvoice.getPaymentRole() != null) {
+				paymentRoleId = linkInvoice.getPaymentRole().getId().intValue();
+			}
+			// 付款
+			if (paymentRoleId == ItemConstants.ITEM_PAYMENT_ROLE_CREDIT) {
+				apAmount = apAmount.subtract(new BigDecimal(value));
+			} else 
+			// 收款
+			if (paymentRoleId == ItemConstants.ITEM_PAYMENT_ROLE_DEBET) {
+				arAmount = arAmount.subtract(new BigDecimal(value));
+			}
 		}
 
 		DecimalFormat df = new DecimalFormat("######0.00");
 
+		amount = apAmount.subtract(arAmount).setScale(2, BigDecimal.ROUND_HALF_UP).doubleValue();
+		if (amount > 0) {
+			Item paymentRole = itemService.findById(ItemConstants.ITEM_PAYMENT_ROLE_CREDIT);
+			paymentRoleValue.setValue(paymentRole);
+			
+			Item InvoiceType = itemService.findById(ItemConstants.ITEM_INVOICE_CREDIT_NOTE);
+			InvoiceTypeValue.removeItem(InvoiceType);
+		} else {
+			Item paymentRole = itemService.findById(ItemConstants.ITEM_PAYMENT_ROLE_CREDIT);
+			paymentRoleValue.setValue(paymentRole);
+			
+			Item InvoiceType = itemService.findById(ItemConstants.ITEM_INVOICE_DEBET_NOTE);
+			InvoiceTypeValue.removeItem(InvoiceType);
+		}
+		
+		amount = Math.abs(amount);
 		AmountValue.setValue(df.format(amount));
 		
 		table.setColumnFooter("amount", df.format(totalAmount));
