@@ -941,7 +941,7 @@ public class ContractPriceCenterView extends CustomComponent {
 			}
 
 			totalamount = (new BigDecimal(unitvalue * amount * unit))
-					.setScale(contractResourcePrice.getPrecision(), BigDecimal.ROUND_HALF_UP).doubleValue();
+					.setScale(2, BigDecimal.ROUND_HALF_UP).doubleValue();
 			contractResourcePrice.setTotalValue(totalamount);
 			
 			contractResourcePrice.setCalculateExpress(expressionCalculateService.getCalculateExpreession(contractResourcePrice,
@@ -1047,7 +1047,7 @@ public class ContractPriceCenterView extends CustomComponent {
 					}
 				}
 				
-				totalamount = price.multiply(amount).multiply(unit).setScale(precision, BigDecimal.ROUND_HALF_UP);
+				totalamount = price.multiply(amount).multiply(unit).setScale(2, BigDecimal.ROUND_HALF_UP);
 				totalValue = totalValue.add(totalamount);
 			}
 

@@ -508,7 +508,7 @@ public class AddLCWindow extends Window implements AddLC {
 		LCAmountValue.setRequiredError("L/C Amount can not be null.");
 		LCAmountValue.addValidator(new RegexpValidator("^[-+]?[0-9]+(.\\d{0,3})?$",
 				"The L/C Amount is a Double and has 1-3 decimal places."));
-		LCAmountValue.setEnabled(false);
+		//LCAmountValue.setEnabled(false);
 		LCAmountValue.setValue("0");
 
 		LCAmountValue.addValueChangeListener(e -> {
@@ -608,11 +608,11 @@ public class AddLCWindow extends Window implements AddLC {
 		LCAmountCalculation.addStyleName("erp-form-label");
 		LCAmountCalculationValue = new TextField();
 		LCAmountCalculationValue.addStyleName("erp-form-control");
-		LCAmountCalculationValue.setRequired(true);
-		LCAmountCalculationValue.setRequiredError("L/C Amount Rmeark can not be null.");
-		LCAmountCalculationValue.addValidator(
-				new StringLengthValidator("The L/C Amount Remark must be 1-255 characters.", 1, 255, false));
+		//LCAmountCalculationValue.setRequired(true);
+		//LCAmountCalculationValue.setRequiredError("L/C Amount Rmeark can not be null.");
+		//LCAmountCalculationValue.addValidator( new StringLengthValidator("The L/C Amount Remark must be 1-255 characters.", 1, 255, false));
 
+		/*
 		LCAmountCalculationValue.addValueChangeListener(e -> {
 			try {
 				LCAmountCalculationValue.validate();
@@ -623,6 +623,8 @@ public class AddLCWindow extends Window implements AddLC {
 				submit.setEnabled(false);
 			}
 		});
+		*/
+		
 
 		Label LCCurrency = new Label(StringConstants.LC_Currency);
 		LCCurrency.addStyleName("erp-form-label");

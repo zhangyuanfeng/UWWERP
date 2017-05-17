@@ -527,6 +527,9 @@ public class ViewPriceComponentQPWindow extends Window {
 				LabelValue = bl.get(0).getIssueDate();
 			}
 		}
+		if (elementData.getPeriodTypeId().getId() == ItemConstants.ITEM_QP_LAYCAN_BEFORE) {
+			LabelValue = elementData.getContractResourcePrice().getContractResource().getLaycanStartDate();
+		}
 		return LabelValue;
 	}
 }
