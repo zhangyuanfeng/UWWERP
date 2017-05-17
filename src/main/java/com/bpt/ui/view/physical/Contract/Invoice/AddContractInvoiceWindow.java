@@ -1714,6 +1714,7 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 			
 			Item InvoiceType = itemService.findById(ItemConstants.ITEM_INVOICE_CREDIT_NOTE);
 			InvoiceTypeValue.removeItem(InvoiceType);
+		} else if (amount == 0) {
 		} else {
 			Item paymentRole = itemService.findById(ItemConstants.ITEM_PAYMENT_ROLE_CREDIT);
 			paymentRoleValue.setValue(paymentRole);
