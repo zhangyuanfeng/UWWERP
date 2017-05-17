@@ -31,6 +31,9 @@ public class MarketElementTmp implements Serializable, BaseEntity {
 	@Column(name = "element_date")
 	private Date date;
 
+	@Transient
+	private String result;
+
 	public MarketElementTmp() {
 	}
 
@@ -39,6 +42,14 @@ public class MarketElementTmp implements Serializable, BaseEntity {
 		this.element = element;
 		this.value = value;
 		this.date = date;
+	}
+
+	public MarketElementTmp(PriceIndex element, Double value, Date date, String result) {
+		super();
+		this.element = element;
+		this.value = value;
+		this.date = date;
+		this.result = result;
 	}
 
 	public Integer getId() {
@@ -73,13 +84,21 @@ public class MarketElementTmp implements Serializable, BaseEntity {
 		this.date = date;
 	}
 
-	@Override
-	public int hashCode() {
-		final int prime = 31;
-		int result = 1;
-		result = prime * result + ((id == null) ? 0 : id.hashCode());
+	public String getResult() {
 		return result;
 	}
+
+	public void setResult(String result) {
+		this.result = result;
+	}
+
+	// @Override
+	// public int hashCode() {
+	// final int prime = 31;
+	// int result = 1;
+	// result = prime * result + ((id == null) ? 0 : id.hashCode());
+	// return result;
+	// }
 
 	@Override
 	public boolean equals(Object obj) {

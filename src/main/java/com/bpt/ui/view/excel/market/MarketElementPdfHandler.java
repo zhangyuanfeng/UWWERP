@@ -7,10 +7,8 @@ import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Date;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
-import java.util.Map;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -32,18 +30,8 @@ public class MarketElementPdfHandler {
 	@Autowired
 	private PriceIndexService priceComponentService;
 
-	public Map<String, List<?>> decodePDFFile(FtpFileReceiver receiver) throws Exception {
-
-		Map<String, List<?>> map = new HashMap<String, List<?>>();
-
-		// 创建要返回的集合
-		List<MarketElementTmp> marketElementList = new ArrayList<MarketElementTmp>();
-		map.put("marketElementList", marketElementList);
-
-		// 创建要返回的解析提示
-		List<String> promptList = new ArrayList<String>();
-		map.put("promptList", promptList);
-
+	public List<MarketElementTmp> decodePDFFile(FtpFileReceiver receiver) throws Exception {
+		List<MarketElementTmp> marketElementTmps = new ArrayList<>();
 		// 读取文件中的文本内容
 		String text = getText(new ByteArrayInputStream(receiver.getFos().toByteArray()));
 		// 提取日期
@@ -56,8 +44,8 @@ public class MarketElementPdfHandler {
 		String metalBulletin = "METAL BULLETIN IRON ORE INDICES  - DAILY MARKET REPORT";
 		String plattsTsi = "SBB STEEL MARKETS DAILY";
 		String baltic = "BALTIC";
-		
-		//全部转化为大写再比较
+
+		// 全部转化为大写再比较
 		if (text.contains(metalBulletin)) {
 			date = getMetalBulletinDate(text);
 			priceIndexs.addAll(priceComponentService.findByComponentDesc("Metal Bulletin"));
@@ -65,7 +53,7 @@ public class MarketElementPdfHandler {
 			date = getPlattsTsiDate(text);
 			priceIndexs.addAll(priceComponentService.findByComponentDesc("PLATTS"));
 			priceIndexs.addAll(priceComponentService.findByComponentDesc("TSI"));
-		} else if (text.contains(baltic) ) {
+		} else if (text.contains(baltic)) {
 			date = getBalticDate(text);
 			priceIndexs.addAll(priceComponentService.findByComponentDesc("BALTIC"));
 		}
@@ -75,66 +63,64 @@ public class MarketElementPdfHandler {
 
 		// 根据路径描述到文本内容中找到所有匹配的参数
 		for (PdfPathDescription pdfPathDescription : pdfPathDescriptions) {
-			// 声明临时变量
-			String temp = text;
-			System.out.println(pdfPathDescription.getPriceIndex().getComponentName());
+			PriceIndex element = pdfPathDescription.getPriceIndex();
+			try {
+				// 声明临时变量
+				String temp = text;
 
-			String[] nodes = pdfPathDescription.getNodes();
+				String[] nodes = pdfPathDescription.getNodes();
 
-			for (int i = 0; i < nodes.length; i++) {
-				// 获取路径中的节点
-				String node = nodes[i].toUpperCase();
+				for (int i = 0; i < nodes.length; i++) {
+					// 获取路径中的节点
+					String node = nodes[i].toUpperCase();
 
-				// 根据节点不断缩小范围
-				int nodeIndex = temp.indexOf(node);
-				temp = temp.substring(nodeIndex);
+					// 根据节点不断缩小范围
+					int nodeIndex = temp.indexOf(node);
+					temp = temp.substring(nodeIndex);
 
-				// 如果是末级节点，则进行取值操作
-				if (i == nodes.length - 1) {
-					// 找出第一个换行
-					int eol = temp.indexOf("\n");
+					// 如果是末级节点，则进行取值操作
+					if (i == nodes.length - 1) {
+						// 找出第一个换行
+						int eol = temp.indexOf("\n");
 
-					// 取出不包括节点到换行符之间的内容
-					temp = temp.substring(node.length(), eol).trim();
+						// 取出不包括节点到换行符之间的内容
+						temp = temp.substring(node.length(), eol).trim();
 
-					String[] sp = temp.split("\\s+");
+						String[] sp = temp.split("\\s+");
 
-					//Pattern p = Pattern.compile("(\\d+(?:\\.\\d+))");
-					Pattern p = Pattern.compile("(\\d+(\\.\\d+)?)");
-					String sub = sp[pdfPathDescription.getSpaceCount() - 1];
-					Matcher m = p.matcher(sub);// skip spaces
-					m.find();
-					double d = Double.parseDouble(m.group(1));
+						// Pattern p = Pattern.compile("(\\d+(?:\\.\\d+))");
+						Pattern p = Pattern.compile("(\\d+(\\.\\d+)?)");
+						String sub = sp[pdfPathDescription.getSpaceCount() - 1];
+						Matcher m = p.matcher(sub);// skip spaces
+						m.find();
+						double d = Double.parseDouble(m.group(1));
 
-					// check for negative
-					boolean negative = false;
-					String value = String.valueOf(d);
-					value = value.replaceAll("0+?$", "");// 去掉多余的0
-					value = value.replaceAll("[.]$", "");// 如最后一位是.则去掉
-					int index = sub.indexOf(value);
-					if (index == 0) {
+						// check for negative
+						boolean negative = false;
+						String value = String.valueOf(d);
+						value = value.replaceAll("0+?$", "");// 去掉多余的0
+						value = value.replaceAll("[.]$", "");// 如最后一位是.则去掉
+						int index = sub.indexOf(value);
+						if (index == 0) {
 
-					} else {
-						if (sub.substring(index - 1, index).equalsIgnoreCase("-")) {
-							negative = true;
+						} else {
+							if (sub.substring(index - 1, index).equalsIgnoreCase("-")) {
+								negative = true;
+							}
 						}
+						if (negative) {
+							d = -1.0 * d;
+						}
+						pdfPathDescription.setValue(d);
 					}
-					if (negative) {
-						d = -1.0 * d;
-					}
-					pdfPathDescription.setValue(d);
 				}
+				marketElementTmps.add(new MarketElementTmp(element, pdfPathDescription.getValue(), date, ""));
+			} catch (Exception e) {
+				marketElementTmps.add(new MarketElementTmp(element, null, date, "Can`t parse the element!"));
 			}
-			// System.out.println(pdfPathDescription.getPriceIndex().getComponentName()
-			// + "|" + pdfPathDescription.getValue());
-
-			marketElementList
-					.add(new MarketElementTmp(pdfPathDescription.getPriceIndex(), pdfPathDescription.getValue(), date));
-
-			promptList.add("");
 		}
 
-		return map;
+		return marketElementTmps;
 	}
 
 	private String getText(InputStream inputStream) throws IOException {
