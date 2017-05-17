@@ -294,9 +294,9 @@ public class MarketElementTmpSearch extends CustomComponent {
 		selectedMap.clear();
 
 		selectedMap.clear();
-		
+
 		tabsMap.clear();
-		
+
 		tabsMap.put("Select", VerticalLayout.class.getName());
 		tabsMap.put("Date", Date.class.getName());
 		tabsMap.put("Index Name", String.class.getName());
@@ -306,7 +306,7 @@ public class MarketElementTmpSearch extends CustomComponent {
 
 		// 查询数据，并显示
 		datas = marketElementTmpSearchService.findMarketElementTmpBySql(marketElementTmpRequest);
-		
+
 		filterTable.setContainerDataSource(buildContainer());
 
 		filterTable.setVisibleColumns("Select", "Date", "Index Name", "Index Code", "Index Value", "Action");
@@ -451,7 +451,8 @@ public class MarketElementTmpSearch extends CustomComponent {
 												.findById(response.getElementId());
 
 										if (marketElementTmp != null) {
-											marketElementTmpService.approved(marketElementTmp);
+											marketElementTmpService.Rejected(marketElementTmp);
+											// marketElementTmpService.approved(marketElementTmp);
 										}
 
 										Map<Integer, MarketElementTmpResponse> selectedMap = new HashMap<Integer, MarketElementTmpResponse>();
