@@ -197,7 +197,7 @@ public class PendingApproveView extends CustomComponent implements BaseView, LCF
 						editLCWindow.initEditLCData(lcService.findById(NumberUtils.parseInt(costId)));
 						editLCWindow.setWidth("1200");
 						UI.getCurrent().addWindow(editLCWindow);
-					}else if (taskRespond.getProcessName().startsWith("Notice Of Arrival")) {
+					}else if (taskRespond.getProcessName().startsWith("Notice of Arrival")) {
 						UI.getCurrent().getNavigator().navigateTo(NoticeView.NOTICE_VIEW);
 						NoticeView view = (NoticeView) UI.getCurrent().getNavigator().getCurrentView();
 						view.initData(elementData);

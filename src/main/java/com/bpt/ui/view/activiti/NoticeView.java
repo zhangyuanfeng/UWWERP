@@ -23,6 +23,7 @@ import com.bpt.activiti.view.InvoiceApproveView;
 import com.bpt.activiti.view.LCApproveView;
 import com.bpt.activiti.view.NoticeOfArrivalView;
 import com.bpt.activiti.view.PaymentApproveView;
+import com.bpt.entity.ArrivalNotice;
 import com.bpt.entity.Contract;
 import com.bpt.entity.ContractCost;
 import com.bpt.entity.ContractEventFile;
@@ -32,6 +33,7 @@ import com.bpt.entity.ContractShipmentEvent;
 import com.bpt.entity.Item;
 import com.bpt.entity.Letterofcredit;
 import com.bpt.entity.User;
+import com.bpt.service.ArrivalNoticeService;
 import com.bpt.service.ContractCostService;
 import com.bpt.service.ContractEventFileService;
 import com.bpt.service.ContractInvoiceService;
@@ -103,6 +105,8 @@ public class NoticeView extends CustomComponent implements BaseView, View {
 	private LCResourceService lcResourceService;
 	@Autowired
 	private ApplicationContext context;
+	@Autowired
+	private ArrivalNoticeService arrivalNoticeService;
 	private Label titleLabel;
 	private Button noticeBtn;
 
@@ -193,6 +197,10 @@ public class NoticeView extends CustomComponent implements BaseView, View {
 	private void initEvent() {
 		// 操作
 		noticeBtn.addClickListener(e -> {
+			//查询由finance下的notice of arrival 录入的最晚付款日 
+			String arrivalNoticeId  = (String) taskService.getVariable(task.getId(), "ArrivalNoticeId");
+			ArrivalNotice arrivalNotice = arrivalNoticeService.findById(NumberUtils.parseInt(arrivalNoticeId));
+			
 			taskService.claim(task.getId(), getCurrentUser().getUserid());
 			taskService.complete(task.getId());
 
@@ -210,6 +218,7 @@ public class NoticeView extends CustomComponent implements BaseView, View {
 				contractPayment.setCreateBy(payment.getContract().getOperationUserId());
 				contractPayment.setUpdateTime(new Date());
 				contractPayment.setUpdateBy(payment.getContract().getOperationUserId());
+				contractPayment.setPaymentDueDate(arrivalNotice.getLastPaymentDate());
 				
 				// payment的状态
 				Item item = itemService.findById(ItemConstants.ITEM_PAYMENT_DRAFT);
@@ -367,9 +376,11 @@ public class NoticeView extends CustomComponent implements BaseView, View {
 
 		if (costType.equals("Event")) {
 			ContractShipmentEvent payment = contractShipmentEventService.findById(NumberUtils.parseInt(costId));
+			String arrivalNoticeId  = (String) taskService.getVariable(task.getId(), "ArrivalNoticeId");
+			ArrivalNotice arrivalNotice = arrivalNoticeService.findById(NumberUtils.parseInt(arrivalNoticeId));
 			if (payment != null) {
 				NoticeOfArrivalView mainView = context.getBean(NoticeOfArrivalView.class);
-				mainView.initBrowseData(payment);
+				mainView.initBrowseData(payment,arrivalNotice);
 				mainLayout.addComponent(mainView);
 			}
 		}
