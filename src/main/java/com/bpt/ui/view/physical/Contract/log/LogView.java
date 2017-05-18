@@ -1,5 +1,7 @@
 package com.bpt.ui.view.physical.Contract.log;
 
+import static org.springframework.test.web.servlet.result.MockMvcResultHandlers.log;
+
 import java.util.ArrayList;
 import java.util.List;
 
@@ -82,16 +84,27 @@ public class LogView extends CustomComponent {
 
 	public void refresh() {
 		// 根据合同查找出相关的Task
-
+		List<LogTask> logTasks = new ArrayList<>();
+		
 		List<HistoricTaskInstance> historicTaskInstances = historyService.createHistoricTaskInstanceQuery()
 				.taskVariableValueEquals("eventType", "Contract").taskVariableValueEquals("eventId", contract.getId())
 				.orderByTaskDueDate().asc().list();
+		for(HistoricTaskInstance historicTaskInstance:historicTaskInstances){
+			LogTask logTask = new LogTask();
+			logTask.setProcessId(historicTaskInstance.getProcessInstanceId());
+			logTask.setId(historicTaskInstance.getId());
+			logTask.setName(historicTaskInstance.getName());
+			logTask.setOperationDate(historicTaskInstance.getCreateTime());
+//			historyService.createHistoricTaskInstanceQuery()
+//			logTask.setUserName(historicTaskInstance.getu);
+		}
+		
 
 		List<Task> tasks = taskService.createTaskQuery().taskVariableValueEquals("eventType", "Contract")
 				.taskVariableValueEquals("eventId", contract.getId()).orderByTaskDueDate().asc().list();
 
-		List<ApprovalInfo> approvalInfos = new ArrayList<>();
+		
 		container.removeAllItems();
-		container.addAll(approvalInfos);
+	//	container.addAll(approvalInfos);
 	}
 }
