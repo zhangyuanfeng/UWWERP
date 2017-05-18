@@ -58,82 +58,36 @@ public class MarketElementExcelHandler {
 	 * @return
 	 * @throws Exception
 	 */
-	@SuppressWarnings("unchecked")
-	public Map<String, List<?>> decodeExcelFile(FtpFileReceiver receiver) throws Exception {
-		Map<String, List<?>> map = new HashMap<String, List<?>>();
+	public List<MarketElementTmp> decodeExcelFile(FtpFileReceiver receiver) throws Exception {
+		// 创建要返回的集合
+		List<MarketElementTmp> marketElementTmps = new ArrayList<MarketElementTmp>();
 
 		// 创建文档对象
 		Workbook book = buildWorkbook(receiver);
+		Sheet sheet = book.getSheetAt(0);
 
-		// 创建要返回的集合
-		List<MarketElementTmp> marketElementList = new ArrayList<MarketElementTmp>();
+		// 可用的最后一行
+		int lastRowNum = sheet.getLastRowNum();
 
-		// 创建要返回的解析提示
-		List<String> promptList = new ArrayList<String>();
+		// 所有的列信息,以列编号——列信息的形式保存
+		Map<Integer, HashMap<String, String>> columnMap = buildColumnMap(sheet);
 
-		// 遍历工作表
-		for (int s = 0; s < book.getNumberOfSheets(); s++) {
-			Sheet sheet = book.getSheetAt(s);
-
-			// 所有的列信息,以列编号——列信息的形式保存
-			Map<Integer, HashMap<String, String>> columnMap = buildColumnMap(sheet);
-
-			if (columnMap == null) {
+		// 遍历每一行数据
+		for (int i = DATA_ROW_NUM; i <= lastRowNum; i++) {
+			// 获取指定数据行
+			Row row = sheet.getRow(i);
+			// 允许为空
+			if (null == row)
 				continue;
-			}
 
-			if (columnMap.size() == 0) {
-				map.put("marketElementList", new ArrayList<MarketElementTmp>());
-				map.put("promptList", new ArrayList<String>());
-				continue;
-			}
-
-			List<MarketElementTmp> marketElements = new ArrayList<MarketElementTmp>();
-			List<String> prompts = new ArrayList<String>();
-
-			// 可用的最后一行
-			int lastRowNum = sheet.getLastRowNum();
-			int count = 0;
-
-			// 遍历每一行数据
-			for (int i = DATA_ROW_NUM; i <= lastRowNum; i++) {
-				// 获取指定数据行
-				Row row = sheet.getRow(i);
-				// 允许为空
-				if (null == row)
-					continue;
-
-				MarketElementTmp marketElement = new MarketElementTmp();
-				String prompt = buildMarketElement(marketElement, columnMap, row);
-
-				// 将生成的对象添加到集合中
-				marketElements.add(marketElement);
-				prompts.add(prompt);
-
-				count++;
-			}
-
-			if (count != 0) {
-				if (map.containsKey("marketElementList")) {
-					marketElementList = (List<MarketElementTmp>) map.get("marketElementList");
-					marketElementList.addAll(marketElements);
-					map.put("marketElementList", marketElementList);
-
-					promptList = (List<String>) map.get("promptList");
-					promptList.addAll(prompts);
-					map.put("promptList", promptList);
-
-				} else {
-					map.put("marketElementList", marketElements);
-					map.put("promptList", prompts);
-				}
-			}
+			// 将生成的对象添加到集合中
+			marketElementTmps.add(buildMarketElement(columnMap, row));
 		}
 
 		// 关闭文档资源
 		book.close();
 
-		return map;
+		return marketElementTmps;
 	}
 
 	private Workbook buildWorkbook(FtpFileReceiver receiver) throws Exception {
@@ -185,7 +139,7 @@ public class MarketElementExcelHandler {
 
 		Row row = sheet.getRow(COLUMN_ROW_NUM);
 
-		if(row == null){
+		if (row == null) {
 			return null;
 		}
 		int firstColumnNum = row.getFirstCellNum();
@@ -232,8 +186,9 @@ public class MarketElementExcelHandler {
 		return map;
 	}
 
-	private String buildMarketElement(MarketElementTmp marketElement, Map<Integer, HashMap<String, String>> columnMap,
-			Row row) {
+	private MarketElementTmp buildMarketElement(Map<Integer, HashMap<String, String>> columnMap, Row row) {
+		MarketElementTmp marketElement = new MarketElementTmp();
+
 		// 解析提示
 		StringBuffer prompt = new StringBuffer();
 
@@ -275,8 +230,8 @@ public class MarketElementExcelHandler {
 				prompt.append(tmp);
 			}
 		}
-
-		return prompt.toString();
+		marketElement.setResult(prompt.toString());
+		return marketElement;
 	}
 
 	private String setBasicColumn(MarketElementTmp marketElement, HashMap<String, String> excelColumn, Cell dataCell) {
@@ -420,7 +375,8 @@ public class MarketElementExcelHandler {
 		return "";
 	}
 
-	private String setForeignColumn(MarketElementTmp marketElement, HashMap<String, String> excelColumn, Cell dataCell) {
+	private String setForeignColumn(MarketElementTmp marketElement, HashMap<String, String> excelColumn,
+			Cell dataCell) {
 		String prompt = "";
 		String criteria = "";
 
