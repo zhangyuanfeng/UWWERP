@@ -3707,8 +3707,16 @@ public class ContractDetailMainView extends CustomComponent {
 
 	// 刷新附件表格
 	private List<Item> updateTable() {
+		List<Item> typeList = new ArrayList<Item>();
 		List<Item> list = itemService.findByGroup(ItemConstants.GROUP_ATTACHMENT_TYPE);
-		return list;
+		for(Item item : list){
+			if(item.getId()== ItemConstants.ITWM_ATTACHMENT_Contract_Draft 
+					|| item.getId()== ItemConstants.ITWM_ATTACHMENT_Signed_Contract
+					|| item.getId()== ItemConstants.ITEM_COST_DRAFT){
+				typeList.add(item);
+			}
+		}
+		return typeList;
 	}
 
 	// zcx 克隆资源
