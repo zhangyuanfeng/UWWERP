@@ -202,6 +202,10 @@ public class StringConstants {
 	public static final String GREATERTHAN_OR_LESSTHAN_CAN_NOT_BE_NULL_AT_LEAST="GreaterThan or lessThan can not be null at least";
 	public static final String GREATERTHAN_VALUE_CAN_NOT_BE_GIGGER_THAN_LESSTHAN_VALUE="GreaterThan Value can not be bigger than LessThan Value";
 	
+	//notice of arrival
+	public static final String LAST_PAYMENT_DATE="Last Payment Date";
+	public static final String LAST_PAYMENT_DATE_CAN_NOT_BE_NULL="Last Payment Date can not be null";
+	public static final String PLEASE_SELECT_A_CONTRACT="Please select a contract";
 	
 	// 历史
 	public static final String TRANSACTION_DETAIL_INFO = "业务详细信息";

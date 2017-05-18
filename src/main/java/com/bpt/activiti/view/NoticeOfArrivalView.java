@@ -1,5 +1,6 @@
 package com.bpt.activiti.view;
 
+import java.text.SimpleDateFormat;
 import java.util.HashSet;
 import java.util.Set;
 
@@ -10,6 +11,7 @@ import org.springframework.context.ApplicationContext;
 import org.springframework.stereotype.Component;
 
 import com.bpt.configure.FtpSource;
+import com.bpt.entity.ArrivalNotice;
 import com.bpt.entity.ContractEventFile;
 import com.bpt.entity.ContractShipmentEvent;
 import com.constant.StringConstants;
@@ -38,6 +40,7 @@ public class NoticeOfArrivalView extends CustomComponent {
 	private Label EventNameLabel;
 	private Label EventTimeLabel;
 	private Label resourceLabel;
+	private Label lastPaymentDateLabel;
 	private BeanItemContainer<ContractEventFile> contractEventFileContainer;
 	private Set<ContractEventFile> contractEventFileList = new HashSet<ContractEventFile>();
 	@Autowired
@@ -60,7 +63,7 @@ public class NoticeOfArrivalView extends CustomComponent {
 		mainLayout.setSpacing(true);
 		mainLayout.setMargin(true);
 		// 表单布局放在垂直布局中
-		GridLayout gridLayout = new GridLayout(2, 4);
+		GridLayout gridLayout = new GridLayout(2, 5);
 		gridLayout.setCaption("Detail");
 		gridLayout.addStyleName("erp-form-view");
 		gridLayout.setWidth("100%");
@@ -90,13 +93,21 @@ public class NoticeOfArrivalView extends CustomComponent {
 		EventTimeLabel.addStyleName("erp-form-control");
 		gridLayout.addComponent(EventTimeLabel, 1, 2);
 
-		Label resource = new Label(StringConstants.Contract);
+		Label resource = new Label(StringConstants.Contract+":");
 		resource.addStyleName("erp-control-label");
 		gridLayout.addComponent(resource, 0, 3);
 		gridLayout.setComponentAlignment(resource, Alignment.MIDDLE_CENTER);
 		resourceLabel = new Label();
 		resourceLabel.addStyleName("erp-form-control");
 		gridLayout.addComponent(resourceLabel, 1, 3);
+		
+		Label lastPaymentDate = new Label(StringConstants.LAST_PAYMENT_DATE+":");
+		lastPaymentDate.addStyleName("erp-control-label");
+		gridLayout.addComponent(lastPaymentDate, 0, 4);
+		gridLayout.setComponentAlignment(lastPaymentDate, Alignment.MIDDLE_CENTER);
+		lastPaymentDateLabel = new Label();
+		lastPaymentDateLabel.addStyleName("erp-form-control");
+		gridLayout.addComponent(lastPaymentDateLabel, 1, 4);
 
 		Table table = new Table();
 		table.setCaption("Attachment");
@@ -137,8 +148,9 @@ public class NoticeOfArrivalView extends CustomComponent {
 		setCompositionRoot(panel);
 	}
 
-	public void initBrowseData(ContractShipmentEvent contractShipmentEvent) {
+	public void initBrowseData(ContractShipmentEvent contractShipmentEvent,ArrivalNotice arrivalNotice) {
 
+		SimpleDateFormat formater = new SimpleDateFormat("yyyy-MM-dd");
 		if (contractShipmentEvent.getEventId() != null)
 			eventTypeLabel.setValue(contractShipmentEvent.getEventId().getName());
 		if (contractShipmentEvent.getEventName() != null)
@@ -147,6 +159,8 @@ public class NoticeOfArrivalView extends CustomComponent {
 			EventTimeLabel.setValue(contractShipmentEvent.getEventTime().toString());
 		if (contractShipmentEvent.getContract() != null)
 			resourceLabel.setValue(contractShipmentEvent.getContract().getContractId());
+		if(arrivalNotice!=null)
+			lastPaymentDateLabel.setValue(formater.format(arrivalNotice.getLastPaymentDate()));
 
 		//清除list之前的值
 		contractEventFileList.clear();
