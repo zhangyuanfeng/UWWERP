@@ -1292,4 +1292,6 @@ public class StringConstants {
 	public static final String LP_MOISTURE = "LP_Moisture";
 	
 	public static final String SERVER_UAT = "UAT";
+	
+	public static final String OFFER_CONFIRM_DATE ="Offer Confirm Date";
 }
