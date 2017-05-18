@@ -51,4 +51,10 @@ public interface ContractPaymentDetailRepository extends CrudRepository<Contract
 
 	@Query("select p from ContractPayment p where p.id in ( select distinct o.paymentId from ContractPaymentDetail o, ContractInvoiceDetail t where o.contractInvoice = t.contractInvoice and t.contractCost = ?1 )")
 	public List<ContractPayment> findPaymentByContractCost(ContractCost cost);
+	
+	@Query("select SUM(o.amount) from ContractPaymentDetail o, ContractInvoiceDetail t , ContractPayment p where o.contractInvoice = t.contractInvoice and t.contractCost.contract = ?1 and o.paymentId = p.id and p.paymentTerm in ?2 and p.paymentStatus = ?3")
+	public Double findSettleAmountByContract(Contract contract, List<Item> paymentTerms, Item status);
+	
+	@Query("select SUM(o.amount) from ContractPaymentDetail o, ContractInvoiceDetail t , ContractPayment p where o.contractInvoice = t.contractInvoice and t.contractCost.contract = ?1 and o.paymentId = p.id and p.paymentTerm = ?2 and p.paymentStatus = ?3")
+	public Double findTotalTRAmountByContract(Contract contract, Item paymentTerm, Item status);
 }

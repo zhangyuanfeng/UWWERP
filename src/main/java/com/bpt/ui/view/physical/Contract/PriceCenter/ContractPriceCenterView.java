@@ -28,6 +28,7 @@ import com.bpt.entity.User;
 import com.bpt.service.BLDDMappingService;
 import com.bpt.service.BLMappingService;
 import com.bpt.service.BLResourceMappingService;
+import com.bpt.service.ContractPaymentDetailService;
 import com.bpt.service.ContractShipmentEventService;
 import com.bpt.service.ContractresourcePriceService;
 import com.bpt.service.ContractresourceService;
@@ -38,6 +39,7 @@ import com.bpt.service.ResourceComponentService;
 import com.bpt.service.ResourcePriceQPService;
 import com.bpt.ui.component.ERPPanel;
 import com.bpt.util.NotificationUtil;
+import com.bpt.util.NumberUtils;
 import com.bpt.util.StringUtils;
 import com.bpt.util.calculate.ExpressionCalculateService;
 import com.constant.ItemConstants;
@@ -91,10 +93,12 @@ public class ContractPriceCenterView extends CustomComponent {
 	private BLDDMappingService blDDMappingService;
 	
 	private BLMappingService blMappingService;
+	
+	private ContractPaymentDetailService contractPaymentDetailService;
 
 	// 涓诲竷灞€
 	private VerticalLayout mainLayout;
-
+	
 	public ContractPriceCenterView(@Autowired ApplicationContext context) {
 		this.context = context;
 		contract = new Contract();
@@ -122,7 +126,9 @@ public class ContractPriceCenterView extends CustomComponent {
 		blDDMappingService = context.getBean(BLDDMappingService.class);
 		
 		blMappingService  = context.getBean(BLMappingService.class);
-
+		
+		contractPaymentDetailService  = context.getBean(ContractPaymentDetailService.class);
+		
 		setCaption(StringConstants.Price_Center);
 		setSizeFull();
 
@@ -168,10 +174,10 @@ public class ContractPriceCenterView extends CustomComponent {
 		forecasPriceTable.setColumnHeader("resource", StringConstants.Resource_Id);
 		forecasPriceTable.setColumnHeader("proUnit", StringConstants.Provisional_Unit);
 		forecasPriceTable.setColumnHeader("proTotal", StringConstants.Provisional_Total);
-		forecasPriceTable.setColumnHeader("finalUnit", StringConstants.Final_Unit);
-		forecasPriceTable.setColumnHeader("finalTotal", StringConstants.Final_Total);
 		forecasPriceTable.setColumnHeader("MTDUnit", StringConstants.MTD_Unit);
 		forecasPriceTable.setColumnHeader("MTDTotal",StringConstants.MTD_Total );
+		forecasPriceTable.setColumnHeader("finalUnit", StringConstants.Final_Unit);
+		forecasPriceTable.setColumnHeader("finalTotal", StringConstants.Final_Total);
 
 		forecasPriceTable.addStyleName("components-inside");
 
@@ -179,10 +185,10 @@ public class ContractPriceCenterView extends CustomComponent {
 		forecasPriceTable.addContainerProperty("resource", Label.class, null);
 		forecasPriceTable.addContainerProperty("proUnit", Label.class, null);
 		forecasPriceTable.addContainerProperty("proTotal", Label.class, null);
-		forecasPriceTable.addContainerProperty("finalUnit", Label.class, null);
-		forecasPriceTable.addContainerProperty("finalTotal", Label.class, null);
 		forecasPriceTable.addContainerProperty("MTDUnit", Label.class, null);
 		forecasPriceTable.addContainerProperty("MTDTotal", Label.class, null);
+		forecasPriceTable.addContainerProperty("finalUnit", Label.class, null);
+		forecasPriceTable.addContainerProperty("finalTotal", Label.class, null);
 
 		// 鏌ヨ鎵€鏈夎鍚堝悓涓婰C
 		List<Letterofcredit> lclist = lcResourceService.findIssuedLCByContract(contract);
@@ -197,16 +203,71 @@ public class ContractPriceCenterView extends CustomComponent {
 			lcAmount = lcAmount + lc.getLcAmount();
 			lcMaxAmount = lcMaxAmount + lc.getLcAmount() * (100 + lc.getPositiveTolerance()) / 100;
 		}
-
+		
+		Double settleAmount = contractPaymentDetailService.findSettleAmountByContract(contract);
+		
+		Double trAmount = contractPaymentDetailService.findTotalTRAmountByContract(contract);
+		Double lcValueBalance = lcMaxAmount - (trAmount == null ? 0D : trAmount.doubleValue());
+		
 		DecimalFormat decimalFormat = new DecimalFormat("#,##0.00");
 
-		Label LCAmountLabel = new Label("Total LC Amount: " + decimalFormat.format(lcAmount));
-		Label LCMaxAmountLabel = new Label("Total LC Max Amount: " + decimalFormat.format(lcMaxAmount));
+		CssLayout slpLayout = new CssLayout();
+		mainLayout.addComponent(slpLayout);
+		slpLayout.addStyleName("erp-pr-100");
+		slpLayout.setWidth("100%");
+		
+		Label lcValueBalanceValueLabel = new Label(decimalFormat.format(lcValueBalance));
+		slpLayout.addComponent(lcValueBalanceValueLabel);
+		lcValueBalanceValueLabel.setWidth("");
+		lcValueBalanceValueLabel.addStyleName("erp-fs-14 erp-txt-red erp-pull-right");
+		Label lcValueBalanceLabel = new Label("LC Value Balance: ");
+		slpLayout.addComponent(lcValueBalanceLabel);
+		lcValueBalanceLabel.setWidth("");
+		lcValueBalanceLabel.addStyleName("erp-fs-14 erp-pull-right erp-mr-10");
+		
+		Label lcMaxAmountValueLabel = new Label(decimalFormat.format(lcMaxAmount));
+		slpLayout.addComponent(lcMaxAmountValueLabel);
+		lcMaxAmountValueLabel.setWidth("");
+		lcMaxAmountValueLabel.addStyleName("erp-fs-14 erp-txt-red erp-pull-right erp-mr-10");
+		Label lcMaxAmountLabel = new Label("Total LC Max Amount: ");
+		slpLayout.addComponent(lcMaxAmountLabel);
+		lcMaxAmountLabel.setWidth("");
+		lcMaxAmountLabel.addStyleName("erp-fs-14 erp-pull-right erp-mr-10");
 
-		mainLayout.addComponent(LCAmountLabel);
-		mainLayout.addComponent(LCMaxAmountLabel);
+		Label lcAmountValueLabel = new Label(decimalFormat.format(lcAmount));
+		slpLayout.addComponent(lcAmountValueLabel);
+		lcAmountValueLabel.setWidth("");
+		lcAmountValueLabel.addStyleName("erp-fs-14 erp-txt-red erp-pull-right erp-mr-10");
+		Label lcAmountLabel = new Label("Total LC Amount: ");
+		slpLayout.addComponent(lcAmountLabel);
+		lcAmountLabel.setWidth("");
+		lcAmountLabel.addStyleName("erp-fs-14 erp-pull-right erp-mr-10");
+		
+		CssLayout sfbLayout = new CssLayout();
+		mainLayout.addComponent(sfbLayout);
+		sfbLayout.addStyleName("erp-pr-100");
+		sfbLayout.setWidth("100%");
+		
+		Label balanceValueLabel = new Label();
+		sfbLayout.addComponent(balanceValueLabel);
+		balanceValueLabel.setWidth("");
+		balanceValueLabel.addStyleName("erp-fs-14 erp-txt-red erp-pull-right");
+		Label balanceLabel = new Label("Balance: ");
+		sfbLayout.addComponent(balanceLabel);
+		balanceLabel.setWidth("");
+		balanceLabel.addStyleName("erp-fs-14 erp-pull-right erp-mr-10");
+		
+		Label settleAmountValueLabel = new Label(decimalFormat.format(settleAmount == null ? 0D : settleAmount.doubleValue()));
+		sfbLayout.addComponent(settleAmountValueLabel);
+		settleAmountValueLabel.setWidth("");
+		settleAmountValueLabel.addStyleName("erp-fs-14 erp-txt-red erp-pull-right erp-mr-10");
+		Label settleAmountLabel = new Label("Settled Amount: ");
+		sfbLayout.addComponent(settleAmountLabel);
+		settleAmountLabel.setWidth("");
+		settleAmountLabel.addStyleName("erp-fs-14 erp-pull-right erp-mr-10");
 
 		int blindex = 0;
+		Double finalTotal = 0.0D;
 
 		forecasPriceTable.removeAllItems();
 
@@ -285,8 +346,8 @@ public class ContractPriceCenterView extends CustomComponent {
 					}
 				}
 
-				linesTypical[6] = MTDpriceValue;
-				linesTypical[7] = MTDtotalValue;
+				linesTypical[4] = MTDpriceValue;
+				linesTypical[5] = MTDtotalValue;
 
 				String currency = resourceItem.getCurrency() == null ? "" : resourceItem.getCurrency().getName();
 				String priceUint = resourceItem.getPriceUint() == null ? "" : "/" + resourceItem.getPriceUint().getName();
@@ -300,12 +361,23 @@ public class ContractPriceCenterView extends CustomComponent {
 					finaltotalValue.setValue(MTDtotalValue.getValue());
 				}
 
-				linesTypical[4] = finalpriceValue;
-				linesTypical[5] = finaltotalValue;
+				linesTypical[6] = finalpriceValue;
+				linesTypical[7] = finaltotalValue;
 
 				forecasPriceTable.addItem(linesTypical, new Integer(blindex));
 				blindex++;
+				
+				String[] arr = StringUtils.trimSpaces(MTDtotalValue.getValue()).split("\\s+");
+				if (arr.length > 1) {
+					finalTotal += NumberUtils.parseDouble(arr[1].replaceAll(",", ""));
+				}
 			}
+			
+			Double balance = finalTotal - (settleAmount == null ? 0D : settleAmount.doubleValue());
+			if (balance > 0)
+				balanceValueLabel.setValue(decimalFormat.format(balance));
+			else
+				balanceValueLabel.setValue("0.00");
 			// ----------------------
 
 			/*--------------------------------------------------------------------------------*/
@@ -358,7 +430,7 @@ public class ContractPriceCenterView extends CustomComponent {
 			
 			Label provisionalunitValueLabel = new Label("0.00");
 			provisionalunitValueLabel.setWidth("");
-			provisionalunitValueLabel.addStyleName("erp-fs-14 erp-txt-red erp-pull-right");
+			provisionalunitValueLabel.addStyleName("erp-fs-14 erp-txt-red erp-pull-right erp-mr-10");
 			ptsLayout.addComponent(provisionalunitValueLabel);
 			Label provisionalunitLabel = new Label(StringConstants.Unit_Price);
 			provisionalunitLabel.setWidth("");
@@ -369,7 +441,7 @@ public class ContractPriceCenterView extends CustomComponent {
 			
 			Label provisionalUOMValueLabel = new Label(UOMValue);
 			provisionalUOMValueLabel.setWidth("");
-			provisionalUOMValueLabel.addStyleName("erp-fs-14 erp-txt-red erp-pull-right");
+			provisionalUOMValueLabel.addStyleName("erp-fs-14 erp-txt-red erp-pull-right erp-mr-10");
 			ptsLayout.addComponent(provisionalUOMValueLabel);
 			Label provisionalUOMLabel = new Label(StringConstants.UOM);
 			provisionalUOMLabel.setWidth("");
@@ -518,7 +590,7 @@ public class ContractPriceCenterView extends CustomComponent {
 			
 			Label finalunitValueLabel = new Label("0.00");
 			finalunitValueLabel.setWidth("");
-			finalunitValueLabel.addStyleName("erp-fs-14 erp-txt-red erp-pull-right");
+			finalunitValueLabel.addStyleName("erp-fs-14 erp-txt-red erp-pull-right erp-mr-10");
 			fptsLayout.addComponent(finalunitValueLabel);
 			Label finalunitLabel = new Label(StringConstants.Unit_Price);
 			finalunitLabel.setWidth("");
@@ -527,7 +599,7 @@ public class ContractPriceCenterView extends CustomComponent {
 			
 			Label finalUOMValueLabel = new Label(UOMValue);
 			finalUOMValueLabel.setWidth("");
-			finalUOMValueLabel.addStyleName("erp-fs-14 erp-txt-red erp-pull-right");
+			finalUOMValueLabel.addStyleName("erp-fs-14 erp-txt-red erp-pull-right erp-mr-10");
 			fptsLayout.addComponent(finalUOMValueLabel);
 			Label finalUOMLabel = new Label(StringConstants.UOM);
 			finalUOMLabel.setWidth("");

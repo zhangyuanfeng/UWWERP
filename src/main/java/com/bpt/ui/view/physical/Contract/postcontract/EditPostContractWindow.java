@@ -265,6 +265,7 @@ public class EditPostContractWindow extends Window{
 		roleValueContainer.addAll(roleValueList);
 		roleValue.setContainerDataSource(roleValueContainer);
 		roleValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
+		roleValue.setEnabled(false);
 		roleValue.setItemCaptionPropertyId("name");
 
 		// Status

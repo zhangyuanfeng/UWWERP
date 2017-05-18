@@ -1969,21 +1969,26 @@ public class AddCommodityWindow extends Window {
 			//AllcateAmountValue.setVisible(true);
 		}
 
-		if (resourceItem.getCommodity() != null)
+		if (resourceItem.getCommodity() != null) {
 			CommodityValue.setValue(resourceItem.getCommodity().getGroup());
+			
+			BrandValue.setValue(resourceItem.getCommodity());
+			commodityNameCnValue.setValue(resourceItem.getCommodity().getCnName());
+			
+			loadPortValue.setValue(resourceItem.getCommodity().getLoadPort());
+			dischargingPortValue.setValue(resourceItem.getCommodity().getDischargingPort());
+		}
 		if (resourceItem.getResourceRef() != null) {
 			ResourceRef.setValue(ResourceOrBatch + resourceItem.getResourceRef());
 		} else {
 			ResourceRef.setValue(ResourceOrBatch + resourceItem.getContract().getContractId());
 		}
-		BrandValue.setValue(resourceItem.getCommodity());
 		if(resourceItem.getCommodity()!=null){
 			Commodity comm = (Commodity)BrandValue.getValue();
 			commodityNameCnValue.setValue(comm.getCnName());
 		}else{
 			commodityNameCnValue.setValue("");
 		}
-		
 		
 		QuantityValue.setValue(NumberUtils.doubleToString(resourceItem.getQuantity()));
 		if (resourceItem.getTolerancePlus() != null)
@@ -2031,11 +2036,15 @@ public class AddCommodityWindow extends Window {
 
 		BrandValue.addValueChangeListener(e -> {
 			if (BrandValue.getValue() != null) {
-				resourceId = contractresourceService.findResourceRef(resourceItem.getContract(),
-						(Commodity) BrandValue.getValue());
-				ResourceRef.setValue(ResourceOrBatch + resourceId);
+				Commodity commodity = (Commodity) BrandValue.getValue();
 				
-				commodityNameCnValue.setValue(((Commodity)BrandValue.getValue()).getCnName());
+				resourceId = contractresourceService.findResourceRef(resourceItem.getContract(), commodity);
+				
+				ResourceRef.setValue(ResourceOrBatch + resourceId);
+				commodityNameCnValue.setValue(commodity.getCnName());
+				
+				loadPortValue.setValue(commodity.getLoadPort());
+				dischargingPortValue.setValue(commodity.getDischargingPort());
 			}
 		});
 
@@ -2145,11 +2154,15 @@ public class AddCommodityWindow extends Window {
 
 		BrandValue.addValueChangeListener(e -> {
 			if (BrandValue.getValue() != null) {
-				resourceId = contractresourceService.findResourceRef(resourceItem.getContract(),
-						(Commodity) BrandValue.getValue());
-				ResourceRef.setValue(ResourceOrBatch + resourceId);
+				Commodity commodity = (Commodity) BrandValue.getValue();
 				
-				commodityNameCnValue.setValue(((Commodity)BrandValue.getValue()).getCnName());
+				resourceId = contractresourceService.findResourceRef(resourceItem.getContract(), commodity);
+				
+				ResourceRef.setValue(ResourceOrBatch + resourceId);
+				commodityNameCnValue.setValue(commodity.getCnName());
+				
+				loadPortValue.setValue(commodity.getLoadPort());
+				dischargingPortValue.setValue(commodity.getDischargingPort());
 			}
 		});
 	}

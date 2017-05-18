@@ -271,7 +271,7 @@ public class ContractDetailCostView extends CustomComponent implements CostRefre
 							continue;
 						} else {
 							sb.append(sb.toString().equals("") ? "" : "/ ")
-									.append(tmp.getPaymentStatus()).append(": ").append(tmp.getPaymentStatus().getName());
+									.append(tmp.getPaymentRef()).append(": ").append(tmp.getPaymentStatus().getName());
 						}
 					}
 				}
