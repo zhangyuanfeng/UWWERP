@@ -195,7 +195,7 @@ public class EditLCAmendResourceWindow extends Window {
 				// (item.getItemProperty("latestShipmentDate").getValue());
 
 				LcResourceMapping LCDetail = new LcResourceMapping();
-				LCDetail.setAmount(new Double(price.getValue()));
+				LCDetail.setProvisionalPrice(new Double(price.getValue()));
 				LCDetail.setQunatity(quantity);
 				LCDetail.setPositiveTolerance(positive);
 				LCDetail.setNegativeTolerance(negative);
@@ -324,13 +324,13 @@ public class EditLCAmendResourceWindow extends Window {
 			quantityLayout.setComponentAlignment(percent, Alignment.MIDDLE_LEFT);
 
 			TextField price = new TextField();
-			price.setValue(NumberUtils.doubleToString(LCDetail.getAmount()));
+			price.setValue(NumberUtils.doubleToString(LCDetail.getProvisionalPrice()));
 			price.setRequired(true);
 			price.setRequiredError("Unit Price can not be null.");
 			price.addValidator(new RegexpValidator("^[-+]?[0-9]+(.\\d{0,4})?$",
 					"Unit Price must be a decimal up to four places precision"));
 
-			Double totalAmount = LCDetail.getAmount() * LCDetail.getQunatity();
+			Double totalAmount = LCDetail.getProvisionalPrice() * LCDetail.getQunatity();
 			Label totalamount = new Label(format.format(totalAmount));
 
 			TextField ppCalculation = new TextField();

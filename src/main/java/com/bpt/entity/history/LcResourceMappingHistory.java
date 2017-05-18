@@ -59,6 +59,11 @@ public class LcResourceMappingHistory implements BaseEntityHistory {
 
 	@Column(name = "operation_type")
 	private Integer operationType;
+	
+	private Double moisture;
+	
+	@Column(name = "provisional_price")
+	private Double provisionalPrice;
 
 	public LcResourceMappingHistory() {
 	}
@@ -175,11 +180,29 @@ public class LcResourceMappingHistory implements BaseEntityHistory {
 		this.operationType = operationType;
 	}
 
+	public Double getMoisture() {
+		return moisture;
+	}
+
+	public void setMoisture(Double moisture) {
+		this.moisture = moisture;
+	}
+
+	public Double getProvisionalPrice() {
+		return provisionalPrice;
+	}
+
+	public void setProvisionalPrice(Double provisionalPrice) {
+		this.provisionalPrice = provisionalPrice;
+	}
+
 	@Override
 	public void paste(Object obj) {
 		LcResourceMapping lcResourceMapping = (LcResourceMapping) obj;
-		this.amount = lcResourceMapping.getAmount();
+		this.provisionalPrice = lcResourceMapping.getProvisionalPrice();
 		this.qunatity = lcResourceMapping.getQunatity();
+		this.moisture = lcResourceMapping.getMoisture();
+		this.amount = lcResourceMapping.getAmount();
 		if (lcResourceMapping.getLetterofcredit() != null) {
 			this.letterofcreditId = lcResourceMapping.getLetterofcredit().getId();
 		}

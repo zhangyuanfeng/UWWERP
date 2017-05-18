@@ -7,11 +7,10 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
-
-import javax.annotation.PostConstruct;
-
 import java.util.StringTokenizer;
 import java.util.Vector;
+
+import javax.annotation.PostConstruct;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Scope;
@@ -479,11 +478,6 @@ public class ResourceCard extends CustomComponent {
 		DecimalFormat priceFormat = new DecimalFormat("############0.00000");
 		
 		qtyValue.setValue(balQtyValue.getValue());
-//		Double quantityValue = CountQuantity(resource);
-//		quantityValue = quantityValue == null ? 0D : quantityValue;
-		
-		Double quantityValue = resource.getQuantity() == null ? 0D : resource.getQuantity();
-		totalQtyValue.setValue(qtyFormat.format(quantityValue));
 		
 		Double tolerancePlus = resource.getTolerancePlus() == null ? 0D : resource.getTolerancePlus();
 		positive.setValue(format.format(tolerancePlus));
@@ -501,9 +495,137 @@ public class ResourceCard extends CustomComponent {
 		BigDecimal price = new BigDecimal(priceValue.getValue());
 		BigDecimal bal = new BigDecimal(balQtyValue.getValue());
 		
-//		BigDecimal totalamount = price.multiply(bal).setScale(3, BigDecimal.ROUND_HALF_UP);
 		BigDecimal totalamount = CountAmount(price, bal, uintSettlement);
 		totalamountValue.setValue(format.format(totalamount.doubleValue()));
+	}
+	
+	public void initEdit(LcResourceMapping lcResourceMapping, ResourceCardRefresh resourceCardRefresh) {
+		this.resource = lcResourceMapping.getResource();
+		this.lc = lcResourceMapping.getLetterofcredit();
+		this.resourceCardRefresh = resourceCardRefresh;
+		
+		this.uint = "WMT";
+		if (resource.getUint() != null && resource.getUint().getName().startsWith("DMT"))
+			this.uint = "DMT";
+		
+		this.uintSettlement = "WMT";
+		if (resource.getPriceUint() != null && resource.getPriceUint().getName().startsWith("DMT")) {
+			this.uintSettlement = "DMT";
+		}
+		
+		resourceRefValue.setValue("Resource Ref.: " + resource.getResourceRef());
+		
+		provisionalPriceType = new Item();
+		provisionalPriceType.setId(ItemConstants.ITEM_PROVISIONAL_PRICE);
+		
+		provisionaltypicalValueList = contractresourcePriceService
+				.findByContractResourceAndPriceType(resource, provisionalPriceType);
+
+		provisionalQuantityPeriod.removeAllItems();
+		provisionalQuantityPeriod.removeAllItems();
+		
+		List<String> ComponentNamelist = resourceComponentService
+				.QueryDistinctComponetNameByContractresource(resource);
+		
+		Map<String, String> nameMap = new HashMap<String, String>();
+		nameMap.put("Contract Value", "Contract Value");
+	
+		if (!ObjectUtils.isEmpty(ComponentNamelist)) {
+			for (String componentName : ComponentNamelist) {
+				if (StringUtils.isTrimEmpty(componentName)) {
+					continue;
+				}
+				
+				StringTokenizer st = new StringTokenizer(componentName, "|"); 	
+	    		Vector<String> elements = new Vector<>();
+	    		while( st.hasMoreElements() ){
+	    		    elements.addElement(st.nextToken().trim());
+	    		}
+				
+				String tmp = "Contract Value";
+				
+				if(elements.size() >= 3) {
+					String flag = (String) elements.get(1);
+					if(flag.equals("Load")){
+						tmp = "Load";
+					}
+					
+//					if(flag.equals("Disport")){	
+//						tmp = "Disport";
+//					}
+				}
+				
+				if (nameMap.containsKey(tmp)) {
+					continue ;
+				} else {
+					nameMap.put(tmp, componentName);
+				}
+			}
+		}
+		
+		Iterator<Entry<String,String>> iterator = nameMap.entrySet().iterator();
+		while (iterator.hasNext()) {
+			Entry<String,String> entry = iterator.next();
+			
+			provisionalQuantityPeriod.addItem(entry.getValue());
+			provisionalQuantityPeriod.setItemCaption(entry.getValue(), entry.getKey());
+			
+			provisionalparameterPeriod.addItem(entry.getValue());
+			provisionalparameterPeriod.setItemCaption(entry.getValue(), entry.getKey());
+		}
+		
+		DecimalFormat qtyFormat = new DecimalFormat("############0.000");
+		DecimalFormat format = new DecimalFormat("############0.00");
+		DecimalFormat priceFormat = new DecimalFormat("############0.00000");
+
+		double totalQty = resource.getQuantity() == null ? 0D : resource.getQuantity();
+		totalQtyValue.setValue(qtyFormat.format(totalQty));
+		
+		Item stausBank = itemService.findById(ItemConstants.ITEM_LC_BANK_REJECT);
+		Item stausCancel = itemService.findById(ItemConstants.ITEM_LC_BANK_Cancel);
+		
+		List<Item> status = new Vector<>();
+		status.add(stausBank);
+		status.add(stausCancel);
+		
+		Double used = 0D;
+		if(lc != null){
+			used = lcResourceService.findTotalAmountByLCAndResourceAndLC(status, resource, lc);
+		}else{
+			used = lcResourceService.findTotalAmountByLCAndResource(status, resource);
+		}
+		
+		BigDecimal bal = new BigDecimal(totalQty);
+		if(used != null)
+			bal = bal.subtract(new BigDecimal(used));
+		
+		balQtyValue.setValue(qtyFormat.format(bal.doubleValue()));
+		
+		qtyValue.setValue(balQtyValue.getValue());
+
+		Double tolerancePlus = resource.getTolerancePlus() == null ? 0D : resource.getTolerancePlus();
+		positive.setValue(format.format(tolerancePlus));
+		
+		Double toleranceMinus = resource.getToleranceMinus() == null ? 0D : resource.getToleranceMinus();
+		negative.setValue(format.format(toleranceMinus));
+		
+		if (lcResourceMapping.getProvisionalPriceCalculation() != null)
+			ppCalculationValue.setValue(lcResourceMapping.getProvisionalPriceCalculation());
+		
+		double m = lcResourceMapping.getMoisture() == null ? 0D : lcResourceMapping.getMoisture();
+		moisture = new BigDecimal(m);
+		
+		moistureValue.setValue(priceFormat.format(m));
+		
+		double p = lcResourceMapping.getProvisionalPrice() == null ? 0D : lcResourceMapping.getProvisionalPrice();
+		priceValue.setValue(priceFormat.format(p));
+		
+		contractRefValue.setValue(resource.getContract().getContractId());
+		
+		priceUintValue.setValue(uintSettlement);
+		
+		double amount = lcResourceMapping.getAmount() == null ? 0D : lcResourceMapping.getAmount();
+		totalamountValue.setValue(format.format(amount));
 	}
 	
 	private void UpdatePirce(ComboBox provisionalQuantityPeriod,
@@ -558,9 +680,7 @@ public class ResourceCard extends CustomComponent {
 		
 		DMTamount = noMoisture.multiply(WMTamount).divide(new BigDecimal(100), 5, BigDecimal.ROUND_HALF_UP);
 
-		if (ObjectUtils.isEmpty(contractResourcePrices)) {
-			totalQty = resourceItem.getQuantity() == null ? 0D : resourceItem.getQuantity();
-		} else {
+		if (!ObjectUtils.isEmpty(contractResourcePrices)){
 			for (ContractResourcePrice contractResourcePrice : contractResourcePrices) {
 				String componentName = StringUtils.ObjectToString(contractResourcePrice.getComponentName());
 				String uomType = contractResourcePrice.getUomType() == null ? "" : contractResourcePrice.getUomType().getName();
@@ -634,6 +754,11 @@ public class ResourceCard extends CustomComponent {
 		else 
 			totalQtyValue.setValue(qtyFormat.format(WMTamount));
 		
+		if (StringUtils.isTrimEmpty(totalQtyValue.getValue())) {
+			totalQty = resourceItem.getQuantity() == null ? 0D : resourceItem.getQuantity();
+			totalQtyValue.setValue(qtyFormat.format(totalQty));
+		}
+		
 		Item stausBank = itemService.findById(ItemConstants.ITEM_LC_BANK_REJECT);
 		Item stausCancel = itemService.findById(ItemConstants.ITEM_LC_BANK_Cancel);
 		
@@ -644,6 +769,10 @@ public class ResourceCard extends CustomComponent {
 		BigDecimal bal = WMTamount;
 		if (uint.startsWith("DMT"))
 			bal = DMTamount;
+		
+		if (StringUtils.isTrimEmpty(totalQtyValue.getValue())) {
+			bal = new BigDecimal(totalQty);
+		}
 		
 		Double used = 0D;
 		if(lc != null){
@@ -722,14 +851,14 @@ public class ResourceCard extends CustomComponent {
 	public LcResourceMapping getLcResourceMapping() {
 		LcResourceMapping LCDetail = new LcResourceMapping();
 		
-		LCDetail.setAmount(new Double(priceValue.getValue()));
+		LCDetail.setProvisionalPrice(new Double(priceValue.getValue()));
 		LCDetail.setQunatity(new Double(qtyValue.getValue()));
 		LCDetail.setPositiveTolerance(new Double(positive.getValue()));
 		LCDetail.setNegativeTolerance(new Double(negative.getValue()));
 		LCDetail.setResource(resource);
 		LCDetail.setProvisionalPriceCalculation(ppCalculationValue.getValue());
-		LCDetail.setCalculationTotal(new Double(totalamountValue.getValue()));
-		LCDetail.setUintSettlement(uintSettlement);
+		LCDetail.setMoisture(moisture.doubleValue());
+		LCDetail.setAmount(new Double(totalamountValue.getValue()));
 		
 		return LCDetail;
 	}

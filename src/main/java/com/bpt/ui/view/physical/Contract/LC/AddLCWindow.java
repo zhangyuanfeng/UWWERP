@@ -1474,7 +1474,7 @@ public class AddLCWindow extends Window implements AddLC {
 			@Override
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
 				LcResourceMapping elementData = (LcResourceMapping) itemId;
-				return new Label(NumberUtils.doubleToString(elementData.getAmount()));
+				return new Label(NumberUtils.doubleToString(elementData.getProvisionalPrice()));
 
 			}
 		});
@@ -1492,10 +1492,18 @@ public class AddLCWindow extends Window implements AddLC {
 			@Override
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
 				LcResourceMapping elementData = (LcResourceMapping) itemId;
-				if (elementData.getUintSettlement() == null)
+				
+				if (elementData.getResource() == null) {
 					return new Label();
-				else
-					return new Label(elementData.getUintSettlement());
+				} else {
+					String uintSettlement = "WMT";
+					if (elementData.getResource().getPriceUint() != null 
+							&& elementData.getResource().getPriceUint().getName().startsWith("DMT")) {
+						uintSettlement = "DMT";
+					}
+					
+					return new Label(uintSettlement);
+				}
 			}
 		});
 		
@@ -1503,7 +1511,7 @@ public class AddLCWindow extends Window implements AddLC {
 			@Override
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
 				LcResourceMapping elementData = (LcResourceMapping) itemId;
-				return new Label(NumberUtils.doubleToString(elementData.getCalculationTotal()));
+				return new Label(NumberUtils.doubleToString(elementData.getAmount()));
 
 			}
 		});
@@ -1526,8 +1534,8 @@ public class AddLCWindow extends Window implements AddLC {
 		if (!ObjectUtils.isEmpty(LcResourceMappingList)) {
 			for (LcResourceMapping lcresource : LcResourceMappingList) {
 				BigDecimal amount = new BigDecimal(0);
-				if (lcresource.getCalculationTotal() != null)
-					amount = new BigDecimal(lcresource.getCalculationTotal());
+				if (lcresource.getAmount() != null)
+					amount = new BigDecimal(lcresource.getAmount());
 
 				totalAmount = totalAmount.add(amount);
 
@@ -1582,7 +1590,6 @@ public class AddLCWindow extends Window implements AddLC {
 		RequestDateValue.setValue(lc.getRequestDate());
 		StatusValue.setValue(lc.getStatus().getName());
 		SightUsanceValue.setValue(lc.getSightUsance());
-		;
 		LCTypeValue.setValue(lc.getLcType());
 		ApplicationRuleValue.setValue(lc.getApplicationRule());
 		SettlementTimesValue.setValue(lc.getSettlementTimes());
@@ -1634,7 +1641,7 @@ public class AddLCWindow extends Window implements AddLC {
 		}
 
 		PlaceOfExpiryValue.setValue(lc.getPlaceOfExpiry());
-		System.out.println(lc.getLcAmount());
+
 		if (lc.getLcAmount() != null) {
 			DecimalFormat format = new DecimalFormat("#.00");
 			LCAmountValue.setValue(format.format(lc.getLcAmount()));
