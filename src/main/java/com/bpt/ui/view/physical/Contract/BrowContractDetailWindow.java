@@ -336,7 +336,7 @@ public class BrowContractDetailWindow extends Window {
 				Label AdditionalRemarksLabel = new Label(StringConstants.Additional_Remarks);
 				AdditionalRemarksLabel.addStyleName("erp-control-label");
 				mainInfo.addComponent(AdditionalRemarksLabel, 0, 9);
-				additionalRemarksLabel = new Label("Additional Remarks:");
+				additionalRemarksLabel = new Label();
 				additionalRemarksLabel.addStyleName("erp-form-control");
 				mainInfo.addComponent(additionalRemarksLabel, 1, 9, 5, 9);
 		
