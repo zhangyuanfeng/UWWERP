@@ -118,43 +118,41 @@ public class StringConstants {
 	// 合同
 	public static final String COUNTER_PARTY = "CounterParty";
 	public static final String ORIGIN = "Origin";
-	//public static final String CREATE_DATE = "Create Date";
+	// public static final String CREATE_DATE = "Create Date";
 	public static final String TEAM = "Team";
 	public static final String LAYCAN = "Laycan";
 	public static final String ADD_POST_CONTRACT = "Add Post Contract";
 	public static final String SAVE_CONTRACT = "Save Contract";
 	public static final String SUBMIT_CONTRACT = "Submit Contract";
 	public static final String EDIT_CONTRACT = "Edit Contract";
-	public static final String CONTRACT_REFERENCEE="Contract Reference";
-	public static final String CONTRACT_BUY_SELL="Buy/Sell";
-	public static final String CONTRACT_ROLE="Role";
-	public static final String CONTRACT_STATUS="Status";
-	public static final String CONTRACT_OFFER_COUNTERPARTY="Offer Counterparty";
-	public static final String CONTRACT_COUNTERPARTY="Contract Counterparty";
-	public static final String LC_BENEFICIARY="LC Beneficiary";
-	public static final String SETTLEMENT_COUNTERPARTY="Settlement Counterparty";
-	public static final String REGARD_AS_COUNTERPARY="Regard As";
-	public static final String BROKER="Broker";
-	public static final String CONTRACT_DATE="Contract Date";
-	public static final String OFFER_CONFIRMATION_DATE="Offer Confirmation Date";
+	public static final String CONTRACT_REFERENCEE = "Contract Reference";
+	public static final String CONTRACT_BUY_SELL = "Buy/Sell";
+	public static final String CONTRACT_ROLE = "Role";
+	public static final String CONTRACT_STATUS = "Status";
+	public static final String CONTRACT_OFFER_COUNTERPARTY = "Offer Counterparty";
+	public static final String CONTRACT_COUNTERPARTY = "Contract Counterparty";
+	public static final String LC_BENEFICIARY = "LC Beneficiary";
+	public static final String SETTLEMENT_COUNTERPARTY = "Settlement Counterparty";
+	public static final String REGARD_AS_COUNTERPARY = "Regard As";
+	public static final String BROKER = "Broker";
+	public static final String CONTRACT_DATE = "Contract Date";
+	public static final String OFFER_CONFIRMATION_DATE = "Offer Confirmation Date";
 	public static final String CREATE_DATE = "Creation Date";
-	public static final String CONTRACT_TYPE="Contract Type";
-	public static final String COUNTERPARY_REF="Counterparty Ref";
-	public static final String CIQ_DUE_DATE_AFTER_NOR="CIQ Due Date(After NOR)";
-	public static final String TRADER="Trader";
-	public static final String INT_BU="Int. BU";
-	public static final String OPERATION_USERR="Operation User";
-	public static final String PAYMENT_TERMS="Payment Terms";
-	public static final String LATEST_LC_ISSUE_DATE="Latest LC Issue Date";
-	public static final String LATEST_PAYMENT_DUE_DATE="Latest Payment Due Date";	
-	public static final String PAYMENT_TERMS_REMARKS="Payment Terms Remarks";
-	public static final String STRATEGYY="Strategy";
-	public static final String ADDITIONAL_REMARKS="Additional Remarks";
-	public static final String CANCEL="Cancel";
-	public static final String BUSSINESS_TEAM="Bussiness Team";
-	public static final String PAYMENT_DUE_DATE="Payment Due Date";
-	
-	
+	public static final String CONTRACT_TYPE = "Contract Type";
+	public static final String COUNTERPARY_REF = "Counterparty Ref";
+	public static final String CIQ_DUE_DATE_AFTER_NOR = "CIQ Due Date(After NOR)";
+	public static final String TRADER = "Trader";
+	public static final String INT_BU = "Int. BU";
+	public static final String OPERATION_USERR = "Operation User";
+	public static final String PAYMENT_TERMS = "Payment Terms";
+	public static final String LATEST_LC_ISSUE_DATE = "Latest LC Issue Date";
+	public static final String LATEST_PAYMENT_DUE_DATE = "Latest Payment Due Date";
+	public static final String PAYMENT_TERMS_REMARKS = "Payment Terms Remarks";
+	public static final String STRATEGYY = "Strategy";
+	public static final String ADDITIONAL_REMARKS = "Additional Remarks";
+	public static final String CANCEL = "Cancel";
+	public static final String BUSSINESS_TEAM = "Bussiness Team";
+	public static final String PAYMENT_DUE_DATE = "Payment Due Date";
 
 	// 意向
 	public static final String REVOKE = "Revoke"; // 撤销
@@ -667,7 +665,7 @@ public class StringConstants {
 	public static final String COMPANY_INFO = "Information";
 	public static final String COMPANY_CODE = "Code";
 	public static final String COMPANY_TYPE = "Type";
-	public static final String COMPANY_STATUS="Status";
+	public static final String COMPANY_STATUS = "Status";
 	public static final String COMPANY_NAME = "Name";
 	public static final String COMPANY_NAME_CN = "Name CN";
 	public static final String COMPANY_ADDRESS = "Address";
@@ -708,7 +706,7 @@ public class StringConstants {
 	public static final String COMMODITY_NAME_CANNOT_BE_NULL = "Commodity Name can not be null.";
 	public static final String COMMODITY_NAME_ALREADY_EXISTS = "Commodity Name already exists.";
 	public static final String COMMODITY_NAME_SHORT_CANNOT_BE_NULL = "Commodity Short Name can not be null.";
-	public static final String COMMODITY_DESCRIPTION="Commodity Description";
+	public static final String COMMODITY_DESCRIPTION = "Commodity Description";
 
 	public static final String TYPICALVALUE_COMMODITY = "Commodity";
 	public static final String TYPICALVALUE_PARAMETERCODE = "Parameter Code";
@@ -1147,11 +1145,18 @@ public class StringConstants {
 	public static final String Physical_Book = "Physical Book";
 	public static final String Reject = "Reject";
 	public static final String Agree = "Agree";
-	public static final String Comment = "Comment:";
+	public static final String Comment = "Comment";
 	public static final String ReSubmit = "ReSubmit";
 	public static final String Document_Info = "Document Info";
 	public static final String Pending_Task_Detail = "Pending Task Detail";
 	public static final String Document_Approval = "Document Approval";
+
+	public static final String PROCESS_BROWSE = "Process Browse";
+	public static final String PROCESS_KEY = "Process Key";
+	public static final String PROCESS_INSTANCE_ID = "Process ID";
+	public static final String START_TIME = "Start Time";
+	public static final String END_TIME = "End Time";
+
 	public static final String Task_ID = "Task ID";
 	public static final String Task_Name = "Task Name";
 	public static final String Result = "Result";
@@ -1229,10 +1234,10 @@ public class StringConstants {
 	public static final String Account_Type = "Account Type";
 	public static final String SwiftCode = "SwiftCode";
 	public static final String Bank_Account = "Bank Account";
-	public static final String Edit_Bank_Account ="Edit Bank Account";
+	public static final String Edit_Bank_Account = "Edit Bank Account";
 	public static final String New_Bank_Account = "New Bank Account";
 	public static final String Bank_Account_Detail = "Bank Account Detail";
-	public static final String Commodity_Type ="Commodity Type";
+	public static final String Commodity_Type = "Commodity Type";
 	public static final String Commodity_details = "Commodity details";
 	public static final String Typical_Value_details = "Typical Value details";
 	public static final String Bank_Credit_Limit = "Bank Credit Limit";
@@ -1294,7 +1299,7 @@ public class StringConstants {
 	public static final String CONTRACT_CREATE = "Contract Value";
 	public static final String BL = "B/L";
 	public static final String LP_MOISTURE = "LP_Moisture";
-	
+
 	public static final String SERVER_UAT = "UAT";
 	
 	public static final String OFFER_CONFIRM_DATE ="Offer Confirm Date";
