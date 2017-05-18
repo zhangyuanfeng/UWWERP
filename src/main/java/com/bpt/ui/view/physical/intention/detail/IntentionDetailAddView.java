@@ -440,10 +440,9 @@ public class IntentionDetailAddView extends CustomComponent implements BaseView 
 			
 			contract = new Contract();
 			contract.setStatusId(contractStatusService.findById(ItemConstants.CONTRACT_STATUS_IntentionDraft));
-
-			contract.setContractId(contractService.findContractSequeue());
-
 			contract.setRoleId((Item) roleValue.getValue());
+			contract.setContractId(contractService.findContractSequeue(contract.getRoleId()));
+
 			contract.setStatusId(contractStatusService.findById(ItemConstants.CONTRACT_STATUS_IntentionDraft));
 			contract.setOfferCounterparty((Company) counterpartyBox.getValue());
 			contract.setCostCenter((CompanyTeam) costCenterBox.getValue());
