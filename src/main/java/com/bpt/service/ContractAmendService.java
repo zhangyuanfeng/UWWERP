@@ -69,7 +69,7 @@ public class ContractAmendService {
 	 */
 	
 	public boolean orverRideContract(int contractId){
-	
+			
 		Contract contract = contractService.findById(contractId);
 
 		ContractAmend contractAmend = this.findOne(contractId);
@@ -96,35 +96,41 @@ public class ContractAmendService {
 		
 		List<Contractresource> resources = this.contractresourceService.findByContract(contract);
 		
+
+		
 		//	覆盖资源价格 价格QP信息
 		for (Contractresource resource:resources){
 			ContractresourceAmend amendResource = this.contractresourceAmendService.findOne(resource.getId());
+			
 			if (amendResource==null){
 				continue;
 			}
+			
 			BeanUtils.copyProperties(amendResource, resource);
 			resource = this.contractresourceService.save(resource);
 			
 			List<ContractResourcePriceAmend> amendPrices = this.contractResourcePriceAmendService.findByResourceId(amendResource.getId());
 			for (ContractResourcePriceAmend amendPrice:amendPrices){
-				ContractResourcePrice price = new ContractResourcePrice();
-				BeanUtils.copyProperties(amendPrice, price);
-				price.setContractResource(resource);
+				
+				//ContractResourcePrice price = new ContractResourcePrice();
+				//BeanUtils.copyProperties(amendPrice, price);
+				//price.setContractResource(resource);
 				//price = this.contractresourcePriceService.save(price);
 				List<ResourcePriceQpAmend> amendQpPrices = this.resourcePriceQpAmendService.findByPriceId(amendPrice.getId());
+				/*
 				for (ResourcePriceQpAmend amendPriceQp : amendQpPrices){
 					ResourcePriceQp priceQp = new ResourcePriceQp();
 					BeanUtils.copyProperties(amendPriceQp, priceQp);
 					priceQp.setContractResourcePrice(price);
 					//this.resourcePriceQPService.save(priceQp );
 				}
+				*/
 				this.resourcePriceQpAmendService.delete(amendQpPrices);
 			}
 			this.contractResourcePriceAmendService.deleteByResourceId(resource.getId());
-			this.contractresourceAmendService.delete(resource.getId());
-			
+			this.contractresourceAmendService.delete(resource.getId());	
 		}
-		
+
 		this.delete(contract.getId());
 		
 		return true;		

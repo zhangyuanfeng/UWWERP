@@ -24,7 +24,7 @@ public class OperatorMaxRealReal implements OperatorImpl {
 
 	public MathematicalElement compute(MathematicalElement leftElement, MathematicalElement rightElement) throws EvalException {
 		double tmpValue = leftElement.getRealValue(); 
-		int roundValue = new Double(rightElement.getRealValue()).intValue();
+		double roundValue = rightElement.getRealValue();
 		double result = max(tmpValue,roundValue);
 		return NumberFactory.createReal(result);
 	}
