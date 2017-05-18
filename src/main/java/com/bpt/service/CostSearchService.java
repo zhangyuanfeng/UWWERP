@@ -59,11 +59,13 @@ public class CostSearchService {
 			SimpleDateFormat format = new SimpleDateFormat("yyyy-MM-dd");
 			sql += " and cc.date <= '" + format.format(request.getApplyToDate()) + "'";
 		}
+		
 		if (request.getVesselName() != null)
 			sql += " and vs.name = '" + request.getVesselName().getName() + "'";
+		
 		if (request.getCostRole() != null)
-			sql += " and cc.payment_role = " + request.getCostRole().getId();
-//			sql += " and c.role_id = " + request.getCostRole().getId();
+			sql += " and c.role_id = " + request.getCostRole().getId();
+
 
 		if (request.getInvoiceRef() != null)
 			sql += " and cc.id in (SELECT DISTINCT(cid.cost_id) FROM contract_invoice as ci"
