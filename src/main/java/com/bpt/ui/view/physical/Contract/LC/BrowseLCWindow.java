@@ -518,7 +518,7 @@ public class BrowseLCWindow extends Window {
 		    @Override
 		    public Object generateCell(final Table source, final Object itemId, Object columnId) {
 		    	LcResourceMapping elementData = (LcResourceMapping) itemId;
-		    		return new Label(NumberUtils.doubleToString(elementData.getAmount()));
+		    		return new Label(NumberUtils.doubleToString(elementData.getProvisionalPrice()));
 		    	
 		    }
 		});
@@ -540,8 +540,8 @@ public class BrowseLCWindow extends Window {
 				LcResourceMapping elementData = (LcResourceMapping) itemId;
 				
 				BigDecimal priceValue = new BigDecimal(0);
-				if (elementData.getAmount() != null)
-					priceValue = new BigDecimal(elementData.getAmount());
+				if (elementData.getProvisionalPrice() != null)
+					priceValue = new BigDecimal(elementData.getProvisionalPrice());
 				
 				PriceIndex unitIndex = priceComponentService.findByComponentCode("Moisture");
 	    		ResourceComponent unitComponent = 

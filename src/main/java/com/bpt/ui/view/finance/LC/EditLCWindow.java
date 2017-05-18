@@ -646,7 +646,7 @@ public class EditLCWindow extends Window {
 		    @Override
 		    public Object generateCell(final Table source, final Object itemId, Object columnId) {
 		    	LcResourceMapping elementData = (LcResourceMapping) itemId;
-		    		return new Label(NumberUtils.doubleToString(elementData.getAmount()));
+		    		return new Label(NumberUtils.doubleToString(elementData.getProvisionalPrice()));
 		    	
 		    }
 		});
