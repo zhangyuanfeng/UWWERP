@@ -209,7 +209,7 @@ public class ResourceCard extends CustomComponent {
 		qtyValue.setId("quantity");
 		qtyValue.setRequired(true);
 		qtyValue.setRequiredError("Quantity can not be null.");
-		qtyValue.addValidator(new RegexpValidator("^[-+]?[0-9]+(.\\d{0,5})?$", "Quantity must be a decimal up to five places precision"));
+		qtyValue.addValidator(new RegexpValidator("^[-+]?[0-9]+(.\\d{0,8})?$", "Quantity must be a decimal up to eight places precision"));
 
 		Label plus = new Label("+");
 		quantityLayout.addComponent(plus);
@@ -252,7 +252,7 @@ public class ResourceCard extends CustomComponent {
 		priceValue = new TextField();
 		priceValue.setRequired(true);
 		priceValue.setRequiredError("Provisional Price can not be null.");
-		priceValue.addValidator(new RegexpValidator("^[-+]?[0-9]+(.\\d{0,5})?$", "Provisional Price must be a decimal up to five places precision"));
+		priceValue.addValidator(new RegexpValidator("^[-+]?[0-9]+(.\\d{0,8})?$", "Provisional Price must be a decimal up to eight places precision"));
 
 		Label contractRef = new Label(StringConstants.CONTRACT_REFERENCE);
 		contractRefValue = new Label();
@@ -269,7 +269,7 @@ public class ResourceCard extends CustomComponent {
 		
 		moistureValue.addValueChangeListener(e -> {
             if (!StringUtils.isTrimEmpty(priceValue.getValue()) && !StringUtils.isTrimEmpty(qtyValue.getValue())) {
-                if(priceValue.getValue().matches("^[-+]?[0-9]+(.\\d{0,5})?") && qtyValue.getValue().matches("^[-+]?[0-9]+(.\\d{0,5})?")){
+                if(priceValue.getValue().matches("^[-+]?[0-9]+(.\\d{0,8})?") && qtyValue.getValue().matches("^[-+]?[0-9]+(.\\d{0,5})?")){
                     BigDecimal newtotalAmount = CountAmount(new BigDecimal(priceValue.getValue()), new BigDecimal(qtyValue.getValue()), uintSettlement);
                     totalamountValue.setValue(qtyFormat.format(newtotalAmount.doubleValue()));
                 }
@@ -281,14 +281,14 @@ public class ResourceCard extends CustomComponent {
 				priceValue.validate();
 	        	
 	        	if (!StringUtils.isTrimEmpty(qtyValue.getValue()) && !StringUtils.isTrimEmpty(priceValue.getValue())) {
-					if((qtyValue.getValue().matches("^[-+]?[0-9]+(.\\d{0,5})?"))){
+					if((qtyValue.getValue().matches("^[-+]?[0-9]+(.\\d{0,8})?"))){
 //						BigDecimal priceTmp = new BigDecimal(priceValue.getValue());
 //						Double newtotalAmount = priceTmp.multiply(new BigDecimal(qtyValue.getValue()))
 //								.setScale(3, BigDecimal.ROUND_HALF_UP).doubleValue();
 						BigDecimal newtotalAmount = CountAmount(new BigDecimal(priceValue.getValue()), new BigDecimal(qtyValue.getValue()), uintSettlement);
 						totalamountValue.setValue(qtyFormat.format(newtotalAmount.doubleValue()));
 					} else {
-						NotificationUtil.error("Quantity must be a decimal up to five places precision");
+						NotificationUtil.error("Quantity must be a decimal up to eight places precision");
 						return;
 					}
 				}
@@ -306,14 +306,14 @@ public class ResourceCard extends CustomComponent {
 				qtyValue.validate();
 				
 				if (!StringUtils.isTrimEmpty(priceValue.getValue()) && !StringUtils.isTrimEmpty(qtyValue.getValue())) {
-					if((priceValue.getValue().matches("^[-+]?[0-9]+(.\\d{0,5})?"))){
+					if((priceValue.getValue().matches("^[-+]?[0-9]+(.\\d{0,8})?"))){
 //						BigDecimal priceTmp = new BigDecimal(priceValue.getValue());
 //						Double newtotalAmount = priceTmp.multiply(new BigDecimal(qtyValue.getValue()))
 //								.setScale(3, BigDecimal.ROUND_HALF_UP).doubleValue();
 						BigDecimal newtotalAmount = CountAmount(new BigDecimal(priceValue.getValue()), new BigDecimal(qtyValue.getValue()), uintSettlement);
 						totalamountValue.setValue(qtyFormat.format(newtotalAmount.doubleValue()));
 					} else {
-						NotificationUtil.error("Provisional Price must be a decimal up to five places precision");
+						NotificationUtil.error("Provisional Price must be a decimal up to eight places precision");
 						return;
 					}
 				}
