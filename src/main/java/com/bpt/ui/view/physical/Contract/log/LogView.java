@@ -1,27 +1,31 @@
 package com.bpt.ui.view.physical.Contract.log;
 
-import static org.springframework.test.web.servlet.result.MockMvcResultHandlers.log;
-
+import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.List;
 
 import javax.annotation.PostConstruct;
 
-import org.activiti.engine.task.Task;
 import org.activiti.engine.HistoryService;
-import org.activiti.engine.TaskService;
-import org.activiti.engine.history.HistoricTaskInstance;
+import org.activiti.engine.history.HistoricProcessInstance;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.ApplicationContext;
 import org.springframework.stereotype.Component;
 
 import com.bpt.entity.Contract;
-import com.bpt.ui.view.activiti.ApprovalInfo;
+import com.bpt.entity.Letterofcredit;
+import com.bpt.service.LCResourceService;
 import com.constant.StringConstants;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.spring.annotation.UIScope;
+import com.vaadin.ui.Button;
 import com.vaadin.ui.CustomComponent;
+import com.vaadin.ui.Label;
 import com.vaadin.ui.Table;
+import com.vaadin.ui.UI;
+import com.vaadin.ui.Table.ColumnGenerator;
 import com.vaadin.ui.VerticalLayout;
+import com.vaadin.ui.Window;
 
 @SuppressWarnings("serial")
 @Component
@@ -31,10 +35,12 @@ public class LogView extends CustomComponent {
 	@Autowired
 	private HistoryService historyService;
 	@Autowired
-	private TaskService taskService;
-	private Contract contract;
+	private ApplicationContext context;
+	@Autowired
+	private LCResourceService lCResourceService;
 
-	private BeanItemContainer<ApprovalInfo> container;
+	private Contract contract;
+	private BeanItemContainer<HistoricProcessInstance> container;
 
 	@PostConstruct
 	private void init() {
@@ -51,60 +57,135 @@ public class LogView extends CustomComponent {
 		mainLayout.addStyleName("erp-box-block erp-p-15");
 		setCompositionRoot(mainLayout);
 
-		Table table = buildTable();
+		Table table = buildProcessInstanceTable();
+		table.setSizeFull();
 		mainLayout.addComponent(table);
+
 	}
 
-	private Table buildTable() {
+	private Table buildProcessInstanceTable() {
 		// 表格
 		Table table = new Table();
-		table.setSizeFull();
 		table.setWidth("100%");
 		table.addStyleName("erp-table erp-table-striped");
 
-		table.setColumnHeader("taskId", StringConstants.Task_ID);
-		table.setColumnHeader("taskName", StringConstants.Task_Name);
-		table.setColumnHeader("result", StringConstants.Result);
-		table.setColumnHeader("memo", StringConstants.Comment);
+		table.setColumnHeader("processInstanceId", StringConstants.PROCESS_INSTANCE_ID);
+		table.setColumnHeader("processKey", StringConstants.PROCESS_KEY);
 		table.setColumnHeader("userName", StringConstants.User_Name);
-		table.setColumnHeader("operationDate", StringConstants.DATE);
+		table.setColumnHeader("startTime", StringConstants.START_TIME);
+		table.setColumnHeader("endTime", StringConstants.END_TIME);
+		table.setColumnHeader("action", StringConstants.ACTION);
 
-		container = new BeanItemContainer<>(ApprovalInfo.class);
+		SimpleDateFormat format = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
+		table.addGeneratedColumn("processInstanceId", new ColumnGenerator() {
+			@Override
+			public Object generateCell(Table source, Object itemId, Object columnId) {
+				HistoricProcessInstance historicProcessInstance = (HistoricProcessInstance) itemId;
+				return new Label(historicProcessInstance.getId());
+			}
+		});
+
+		table.addGeneratedColumn("processKey", new ColumnGenerator() {
+			@Override
+			public Object generateCell(Table source, Object itemId, Object columnId) {
+				HistoricProcessInstance historicProcessInstance = (HistoricProcessInstance) itemId;
+				return new Label(historicProcessInstance.getProcessDefinitionKey());
+			}
+		});
+		table.addGeneratedColumn("startTime", new ColumnGenerator() {
+			@Override
+			public Object generateCell(Table source, Object itemId, Object columnId) {
+				HistoricProcessInstance historicProcessInstance = (HistoricProcessInstance) itemId;
+				return new Label(format.format(historicProcessInstance.getStartTime()));
+			}
+		});
+		table.addGeneratedColumn("endTime", new ColumnGenerator() {
+			@Override
+			public Object generateCell(Table source, Object itemId, Object columnId) {
+				HistoricProcessInstance historicProcessInstance = (HistoricProcessInstance) itemId;
+				return new Label(format.format(historicProcessInstance.getEndTime()));
+			}
+		});
+		table.addGeneratedColumn("userName", new ColumnGenerator() {
+			@Override
+			public Object generateCell(Table source, Object itemId, Object columnId) {
+				HistoricProcessInstance historicProcessInstance = (HistoricProcessInstance) itemId;
+				String userName = (String) historyService.createHistoricVariableInstanceQuery()
+						.processInstanceId(historicProcessInstance.getId()).variableName("eventUser").singleResult()
+						.getValue();
+				return new Label(userName);
+			}
+		});
+		table.addGeneratedColumn("action", new ColumnGenerator() {
+			@Override
+			public Object generateCell(Table source, Object itemId, Object columnId) {
+				HistoricProcessInstance historicProcessInstance = (HistoricProcessInstance) itemId;
+				Button browserBtn = new Button(StringConstants.Browse);
+				browserBtn.addStyleName("link erp-txt-blue");
+				browserBtn.addClickListener((e) -> {
+					Window window = context.getBean(LogWindow.class, historicProcessInstance);
+					UI.getCurrent().addWindow(window);
+
+				});
+				return browserBtn;
+			}
+		});
+
+		container = new BeanItemContainer<>(HistoricProcessInstance.class);
 		table.setContainerDataSource(container);
 
-		table.setVisibleColumns("taskId", "taskName", "result", "memo", "userName", "operationDate");
+		table.setVisibleColumns("processInstanceId", "processKey", "userName", "startTime", "endTime", "action");
 
 		return table;
 	}
 
 	public void initData(Contract contract) {
 		this.contract = contract;
-		refresh();
+		serachProcessInstance();
 	}
 
-	public void refresh() {
-		// 根据合同查找出相关的Task
-		List<LogTask> logTasks = new ArrayList<>();
-		
-		List<HistoricTaskInstance> historicTaskInstances = historyService.createHistoricTaskInstanceQuery()
-				.taskVariableValueEquals("eventType", "Contract").taskVariableValueEquals("eventId", contract.getId())
-				.orderByTaskDueDate().asc().list();
-		for(HistoricTaskInstance historicTaskInstance:historicTaskInstances){
-			LogTask logTask = new LogTask();
-			logTask.setProcessId(historicTaskInstance.getProcessInstanceId());
-			logTask.setId(historicTaskInstance.getId());
-			logTask.setName(historicTaskInstance.getName());
-			logTask.setOperationDate(historicTaskInstance.getCreateTime());
-//			historyService.createHistoricTaskInstanceQuery()
-//			logTask.setUserName(historicTaskInstance.getu);
+	private void serachProcessInstance() {
+		List<HistoricProcessInstance> historicProcessInstances = new ArrayList<>();
+
+		// 意向
+		List<HistoricProcessInstance> offerHistoricProcessInstances = historyService
+				.createHistoricProcessInstanceQuery()
+				// 流程定义名称
+				.processDefinitionKey("IntentionConfirm")
+				// 数据类型
+				.variableValueEquals("eventType", "Contract")
+				// 数据主键
+				.variableValueEquals("eventId", contract.getId().toString()).list();
+		historicProcessInstances.addAll(offerHistoricProcessInstances);
+
+		// 合同
+		List<HistoricProcessInstance> contractHistoricProcessInstances = historyService
+				.createHistoricProcessInstanceQuery()
+				// 流程定义名称
+				.processDefinitionKey("ContractConfirm")
+				// 数据类型
+				.variableValueEquals("eventType", "Contract")
+				// 数据主键
+				.variableValueEquals("eventId", contract.getId().toString()).list();
+		historicProcessInstances.addAll(contractHistoricProcessInstances);
+
+		// 信用证
+
+		List<Letterofcredit> lcs = lCResourceService.findLCByContract(contract);
+		for (Letterofcredit lc : lcs) {
+			List<HistoricProcessInstance> lcHistoricProcessInstances = historyService
+					.createHistoricProcessInstanceQuery()
+					// 流程定义名称
+					.processDefinitionKey("LCConfirm")
+					// 数据类型
+					.variableValueEquals("eventType", "LC")
+					// 数据主键
+					.variableValueEquals("eventId", lc.getId().toString()).list();
+			historicProcessInstances.addAll(lcHistoricProcessInstances);
 		}
-		
 
-		List<Task> tasks = taskService.createTaskQuery().taskVariableValueEquals("eventType", "Contract")
-				.taskVariableValueEquals("eventId", contract.getId()).orderByTaskDueDate().asc().list();
-
-		
 		container.removeAllItems();
-	//	container.addAll(approvalInfos);
+		container.addAll(historicProcessInstances);
 	}
+
 }

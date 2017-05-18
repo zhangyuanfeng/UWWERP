@@ -77,6 +77,8 @@ public class ContractDetail extends TabSheet implements BaseView {
 		addTab(mainSheet);
 		contractDetailEventView = context.getBean(ContractDetailEventView.class);
 		addTab(contractDetailEventView);
+		logView = context.getBean(LogView.class);
+		addTab(logView);
 		parameterSheet = context.getBean(ContractDetailParameterView.class);
 		addTab(parameterSheet);
 		contractPriceCenterView = context.getBean(ContractPriceCenterView.class);
@@ -99,8 +101,6 @@ public class ContractDetail extends TabSheet implements BaseView {
 		addTab(contractDetailLandBillingView);
 		transferView = context.getBean(BLTransferView.class);
 		addTab(transferView);
-		logView = context.getBean(LogView.class);
-		addTab(logView);
 
 	}
 
@@ -134,6 +134,7 @@ public class ContractDetail extends TabSheet implements BaseView {
 			setTabVisible(true);
 		}
 		setTabVisible(contract);
+		getTab(processView).setVisible(false);
 
 		this.addSelectedTabChangeListener(new TabSheet.SelectedTabChangeListener() {
 			public void selectedTabChange(SelectedTabChangeEvent event) {

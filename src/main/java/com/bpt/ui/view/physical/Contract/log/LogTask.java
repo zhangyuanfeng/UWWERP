@@ -18,23 +18,12 @@ public class LogTask {
 
 	private Date operationDate;
 
-	// 是否正在运行，用于区分历史任务和运行任务
-	private boolean isRunning;
-
 	public String getProcessId() {
 		return processId;
 	}
 
 	public void setProcessId(String processId) {
 		this.processId = processId;
-	}
-
-	public boolean isRunning() {
-		return isRunning;
-	}
-
-	public void setRunning(boolean isRunning) {
-		this.isRunning = isRunning;
 	}
 
 	public String getId() {
@@ -84,4 +73,11 @@ public class LogTask {
 	public void setOperationDate(Date operationDate) {
 		this.operationDate = operationDate;
 	}
+
+	@Override
+	public String toString() {
+		return "LogTask [processId=" + processId + ", id=" + id + ", name=" + name + ", result=" + result + ", memo="
+				+ memo + ", userName=" + userName + ", operationDate=" + operationDate + "]";
+	}
+
 }
