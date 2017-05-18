@@ -31,7 +31,6 @@ public class AmendApproveListener implements ExecutionListener {
 		String contractId = (String)execution.getVariable("eventId");
 		
 		if (contractId!=null){
-			
 			contractAmendService.orverRideContract(new Integer(contractId));
 		}
 	}
