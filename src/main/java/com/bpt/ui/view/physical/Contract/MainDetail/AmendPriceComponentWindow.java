@@ -208,7 +208,7 @@ public class AmendPriceComponentWindow extends Window {
 
 		table = new Table();
 		table.addStyleName("erp-table erp-table-striped");
-		table.setCaption(StringConstants.QP_Detail+"777");
+		table.setCaption(StringConstants.QP_Detail);
 
 		table.setColumnHeader("priceIndexName", StringConstants.Index_Name);
 		table.setColumnHeader("precision", StringConstants.Index_Precision);
@@ -262,6 +262,8 @@ public class AmendPriceComponentWindow extends Window {
 				
 				return ;
 			}
+			
+			
 
 			PriceComponentDetail priceComponentDetail = (PriceComponentDetail) ComponentNameValue.getValue();
 			if (priceComponentDetail != null)
@@ -300,6 +302,16 @@ public class AmendPriceComponentWindow extends Window {
 				DateField startDate = (DateField) (item.getItemProperty("dateStart").getValue());
 				DateField endDate = (DateField) (item.getItemProperty("dateEnd").getValue());
 				TextField precisionValue = (TextField) (item.getItemProperty("precision").getValue());
+				
+				Item it = (Item)periodTypeValue.getValue();
+				if(it!=null){
+					if(!(it.getId()==ItemConstants.ITEM_QP_LAYCAN_BEFORE || it.getId()==ItemConstants.ITEM_QP_Date_Range) 
+							&& referenceEventValue.getValue()==null){
+						NotificationUtil.error("QP Event can not be null.");
+						submitButton.setEnabled(true);
+						return;
+					}
+				}
 				
 				try {
 					periodTypeValue.validate();
@@ -617,7 +629,7 @@ public class AmendPriceComponentWindow extends Window {
 					daysAfter.setEnabled(false);
 					referenceEventValue.setValue(null);
 					referenceEventValue.setEnabled(false);
-				}else if (elementData.getId() == ItemConstants.ITEM_QP_LAYCAN_BEFORE) {
+				}else if (elementData.getPeriodTypeId().getId() == ItemConstants.ITEM_QP_LAYCAN_BEFORE) {
 					startDate.setEnabled(false);
 					EndDay.setEnabled(false);
 					daysBefore.setEnabled(true);

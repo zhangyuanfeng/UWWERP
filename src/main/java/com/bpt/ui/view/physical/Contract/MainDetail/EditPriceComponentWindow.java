@@ -210,7 +210,7 @@ public class EditPriceComponentWindow extends Window {
 
 		table = new Table();
 		table.addStyleName("erp-table erp-table-striped");
-		table.setCaption("QP Detail222");
+		table.setCaption("QP Detail");
 
 		table.setColumnHeader("priceIndexName", StringConstants.Index_Name);
 		table.setColumnHeader("precision", StringConstants.Index_Precision);
@@ -291,10 +291,13 @@ public class EditPriceComponentWindow extends Window {
 				TextField precisionValue = (TextField) (item.getItemProperty("precision").getValue());
 
 				Item it = (Item)periodTypeValue.getValue();
-				if(!(it.getId()==ItemConstants.ITEM_QP_LAYCAN_BEFORE || it.getId()==ItemConstants.ITEM_QP_Date_Range) 
-						&& referenceEventValue.getValue()==null){
-					NotificationUtil.error("QP Event can not be null.");
-					return;
+				if(it!=null){
+					if(!(it.getId()==ItemConstants.ITEM_QP_LAYCAN_BEFORE || it.getId()==ItemConstants.ITEM_QP_Date_Range) 
+							&& referenceEventValue.getValue()==null){
+						NotificationUtil.error("QP Event can not be null.");
+						submitButton.setEnabled(true);
+						return;
+					}
 				}
 				
 				

@@ -188,7 +188,7 @@ public class EditPriceWindowForPostContract extends Window{
 
 		table = new Table();
 		table.addStyleName("erp-table erp-table-striped");
-		table.setCaption("QP Detail444");
+		table.setCaption("QP Detail");
 
 		table.setColumnHeader("priceIndexName", StringConstants.Index_Name);
 		table.setColumnHeader("precision", StringConstants.Index_Precision);
@@ -276,6 +276,16 @@ public class EditPriceWindowForPostContract extends Window{
 				DateField endDate = (DateField) (item.getItemProperty("dateEnd").getValue());
 				TextField precisionValue = (TextField) (item.getItemProperty("precision").getValue());
 
+				Item it = (Item)periodTypeValue.getValue();
+				if(it!=null){
+					if(!(it.getId()==ItemConstants.ITEM_QP_LAYCAN_BEFORE || it.getId()==ItemConstants.ITEM_QP_Date_Range) 
+							&& referenceEventValue.getValue()==null){
+						NotificationUtil.error("QP Event can not be null.");
+						submitButton.setEnabled(true);
+						return;
+					}
+				}
+				
 				PriceIndex priceIndex = priceComponentService.findByComponentCode(indexName.getValue());
 				ResourcePriceQp resourcePriceQp = container.get(iid);
 				if (periodTypeValue != null)
@@ -563,7 +573,7 @@ public class EditPriceWindowForPostContract extends Window{
 					daysAfter.setEnabled(false);
 					referenceEventValue.setValue(null);
 					referenceEventValue.setEnabled(false);
-				}else if (elementData.getId() == ItemConstants.ITEM_QP_LAYCAN_BEFORE) {
+				}else if (elementData.getPeriodTypeId().getId() == ItemConstants.ITEM_QP_LAYCAN_BEFORE) {
 					startDate.setEnabled(false);
 					EndDay.setEnabled(false);
 					daysBefore.setEnabled(true);
