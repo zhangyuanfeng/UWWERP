@@ -116,7 +116,7 @@ public class ViewPriceComponentQPWindow extends Window {
 		QPcontainer = new BeanItemContainer<ResourcePriceQp>(ResourcePriceQp.class);
 		QPtable.setContainerDataSource(QPcontainer);
 		
-		QPtable.setCaption(StringConstants.QP_Detail);
+		QPtable.setCaption(StringConstants.QP_Detail+"666");
 		
 		QPtable.setColumnHeader("priceIndexName",StringConstants.Index_Name);
 		QPtable.setColumnHeader("periodType",StringConstants.QP_Type);

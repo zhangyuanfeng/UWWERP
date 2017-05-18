@@ -142,7 +142,7 @@ public class ViewPriceComponentWindow extends Window {
 
 		table = new Table();
 		table.addStyleName("erp-table erp-table-striped");
-		table.setCaption("QP Detail");
+		table.setCaption("QP Detail333");
 
 		table.setColumnHeader("priceIndexName", StringConstants.Index_Name);
 		table.setColumnHeader("precision", StringConstants.Index_Precision);

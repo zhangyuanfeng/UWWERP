@@ -188,7 +188,7 @@ public class EditPriceWindowForPostContract extends Window{
 
 		table = new Table();
 		table.addStyleName("erp-table erp-table-striped");
-		table.setCaption("QP Detail");
+		table.setCaption("QP Detail444");
 
 		table.setColumnHeader("priceIndexName", StringConstants.Index_Name);
 		table.setColumnHeader("precision", StringConstants.Index_Precision);

@@ -208,7 +208,7 @@ public class AmendPriceComponentWindow extends Window {
 
 		table = new Table();
 		table.addStyleName("erp-table erp-table-striped");
-		table.setCaption(StringConstants.QP_Detail);
+		table.setCaption(StringConstants.QP_Detail+"777");
 
 		table.setColumnHeader("priceIndexName", StringConstants.Index_Name);
 		table.setColumnHeader("precision", StringConstants.Index_Precision);

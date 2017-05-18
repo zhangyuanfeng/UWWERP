@@ -120,7 +120,7 @@ public class TempEditPriceComponentWindow extends Window {
 
 	private Table buildTable() {
 		Table table = new Table();
-		table.setCaption(StringConstants.QP_Detail);
+		table.setCaption(StringConstants.QP_Detail+"555");
 		table.setWidth("100%");
 		table.addStyleName("erp-table erp-table-striped");
 		table.addStyleName("components-inside");
