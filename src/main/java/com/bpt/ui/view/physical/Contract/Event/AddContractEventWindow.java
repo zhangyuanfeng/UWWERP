@@ -168,6 +168,10 @@ public class AddContractEventWindow extends Window {
 				CommodityValueList.remove(item);
 				break;
 			}
+			if (item.getId().equals(ItemConstants.ITEM_NOTICE_OF_ARRIVAL)) {
+				CommodityValueList.remove(item);
+				break;
+			}
 		}
 		CommodityValueContainer = new BeanItemContainer<Item>(Item.class);
 		CommodityValueContainer.addAll(CommodityValueList);

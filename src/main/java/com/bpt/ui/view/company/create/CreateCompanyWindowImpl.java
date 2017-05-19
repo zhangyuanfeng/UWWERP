@@ -350,6 +350,7 @@ public class CreateCompanyWindowImpl extends Window implements CreateCompanyWind
 			variables.put("eventType", "Company");
 			variables.put("eventUser", getCurrentUser().getUserid());
 			variables.put("eventId", company.getId().toString() );
+			variables.put("costCenter", getCurrentUser().getUserid());
 			ProcessInstance processInstance = formService.submitStartFormData(processDefintition.getId(), variables);
 		});
 	}

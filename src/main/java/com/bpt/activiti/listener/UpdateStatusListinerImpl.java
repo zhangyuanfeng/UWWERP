@@ -267,6 +267,21 @@ public class UpdateStatusListinerImpl implements TaskListener, ExecutionListener
 	        	}
 	        }
     	}
+    	
+    	if(costType.equals("Company")){
+    		
+    		Company company = companyService.findById(NumberUtils.parseInt(costId));
+	   
+	        if(company !=null){
+	        	ItemGroup statusGroup = new ItemGroup();
+	        	statusGroup.setId(ItemConstants.GROUP_COMPANY_STATUS_TYPE);
+	        	Item status = itemService.findByItemGroupAndName(statusGroup, statusUpdate.getValue(execution).toString());
+	        	if(status!=null){
+	        		company.setCompanyStatus(status);
+	        		companyService.save(company);
+	        	}
+	        }
+    	}
 	}
 
 }
