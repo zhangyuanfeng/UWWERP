@@ -449,6 +449,13 @@ public class AmendPriceComponentWindow extends Window {
 				precision.setValue(elementData.getPrecisionValue().toString());
 			precision.addValueChangeListener(e -> {
 				try {
+					String str = precision.getValue();
+					String newStr = precision.getValue().trim().replaceAll(",", "");
+					
+					if(!str.equals(newStr)){
+						precision.setValue(newStr);
+						return;
+					}
 					precision.validate();
 					submitButton.setEnabled(true);
 				} catch (InvalidValueException invalidValueException) {
