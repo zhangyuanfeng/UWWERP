@@ -271,7 +271,7 @@ public class ContractDetailCostView extends CustomComponent implements CostRefre
 							continue;
 						} else {
 							sb.append(sb.toString().equals("") ? "" : "/ ")
-									.append(tmp.getPaymentStatus()).append(": ").append(tmp.getPaymentStatus().getName());
+									.append(tmp.getPaymentRef()).append(": ").append(tmp.getPaymentStatus().getName());
 						}
 					}
 				}
@@ -724,12 +724,14 @@ public class ContractDetailCostView extends CustomComponent implements CostRefre
 		panel.setHeader("Contract Reference: " + contract.getContractId());
 		container.removeAllItems();
 		container.addAll(contractCostService.findByContractAndCostTypeItemGroup(contract, group));
+		table.setPageLength(container.size());
 
 		group.setId(ItemConstants.GROUP_OTHER_COST_TYPE);
 
 		otherPanel.setHeader("Contract Reference: " + contract.getContractId());
 		otherContainer.removeAllItems();
 		otherContainer.addAll(contractCostService.findByContractAndCostTypeItemGroup(contract, group));
+		otherTable.setPageLength(otherContainer.size());
 	}
 
 	public Contract getContract() {
