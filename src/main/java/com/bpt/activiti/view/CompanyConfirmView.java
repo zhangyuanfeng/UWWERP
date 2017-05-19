@@ -69,13 +69,14 @@ public class CompanyConfirmView  extends CustomComponent{
 	
 	private GridLayout grid;
 
-	private EditCompanyWindowPresenter presenter;
 
 	public CompanyConfirmView(@Autowired ApplicationContext context)  {  
 		super(); // Set window caption			
 
 		this.context=context;
-		
+
+		contractEventFileService = context.getBean(ContractEventFileService.class);
+				
 		VerticalLayout mainLayout = new VerticalLayout();
 		mainLayout.setSpacing(true);
 		mainLayout.setMargin(true);
@@ -138,7 +139,7 @@ public class CompanyConfirmView  extends CustomComponent{
 			companyEmail.setValue(company.getCompanyEmail());
 		
 		contractEventFileContainer.removeAllItems();
-		List<ContractEventFile> contractEventFileeList=presenter.findByTypeAndId(company, "Company");
+		List<ContractEventFile> contractEventFileeList=contractEventFileService.findByEventLinkTypeAndEventLinkId("Company", company.getId());
 		contractEventFileContainer.addAll(contractEventFileeList);
 		
 		contractEventFileList.clear();
