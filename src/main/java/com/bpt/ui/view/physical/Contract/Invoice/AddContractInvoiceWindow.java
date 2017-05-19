@@ -779,6 +779,7 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 
 		linkInvoiceTable.setColumnHeader("invoiceRef", StringConstants.Invoice_Ref);
 		linkInvoiceTable.setColumnHeader("counterParty", StringConstants.COUNTER_PARTY);
+		linkInvoiceTable.setColumnHeader("paymentRole", StringConstants.Payment_Role);
 		linkInvoiceTable.setColumnHeader("status", StringConstants.STATUS);
 		linkInvoiceTable.setColumnHeader("amount", StringConstants.AMOUNT);
 		linkInvoiceTable.setColumnHeader("offsetAmount", StringConstants.Offset_Amount);
@@ -788,6 +789,7 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 
 		linkInvoiceTable.addContainerProperty("invoiceRef", Label.class, null);
 		linkInvoiceTable.addContainerProperty("counterParty", Label.class, null);
+		linkInvoiceTable.addContainerProperty("paymentRole", Label.class, null);
 		linkInvoiceTable.addContainerProperty("status", Label.class, null);
 		linkInvoiceTable.addContainerProperty("amount", Label.class, null);
 		linkInvoiceTable.addContainerProperty("offsetAmount", TextField.class, null);
@@ -795,7 +797,7 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 		linkInvoiceTable.addContainerProperty("detail", Label.class, null);
 		linkInvoiceTable.addContainerProperty("remove", Button.class, null);
 
-		linkInvoiceTable.setVisibleColumns("invoiceRef", "counterParty", "status", "amount", "offsetAmount", "currency",
+		linkInvoiceTable.setVisibleColumns("invoiceRef", "counterParty", "paymentRole", "status", "amount", "offsetAmount", "currency",
 				"detail", "remove");
 		return linkInvoiceTable;
 	}
@@ -948,6 +950,8 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 			Label InvoiceRef = new Label(linkInvoice.getInvoiceRef());
 			Label CounterParty = new Label(
 					linkInvoice.getCounterpartyId() == null ? "" : linkInvoice.getCounterpartyId().getCompanyCode());
+			Label paymentRole = new Label(
+					linkInvoice.getPaymentRole() == null ? "" : linkInvoice.getPaymentRole().getName());
 			Label Status = new Label(
 					linkInvoice.getInvoiceStatusId() == null ? "" : linkInvoice.getInvoiceStatusId().getName());
 			Label Amount = new Label(linkInvoice.getAmount() == null ? "" : linkInvoice.getAmount().toString());
@@ -979,15 +983,16 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 			Button remove = new Button(StringConstants.Remove);
 			remove.addClickListener(new offsetRowDeleteListener(new Integer(k)));
 
-			Object[] linesTypical = new Object[8];
+			Object[] linesTypical = new Object[9];
 			linesTypical[0] = InvoiceRef;
 			linesTypical[1] = CounterParty;
-			linesTypical[2] = Status;
-			linesTypical[3] = Amount;
-			linesTypical[4] = offsetAmount;
-			linesTypical[5] = Currency;
-			linesTypical[6] = Detail;
-			linesTypical[7] = remove;
+			linesTypical[2] = paymentRole;
+			linesTypical[3] = Status;
+			linesTypical[4] = Amount;
+			linesTypical[5] = offsetAmount;
+			linesTypical[6] = Currency;
+			linesTypical[7] = Detail;
+			linesTypical[8] = remove;
 
 			linkInvoiceTable.addItem(linesTypical, new Integer(k));
 			k++;
@@ -1571,6 +1576,8 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 			Label InvoiceRef = new Label(linkInvoice.getInvoiceRef());
 			Label CounterParty = new Label(
 					linkInvoice.getCounterpartyId() == null ? "" : linkInvoice.getCounterpartyId().getCompanyCode());
+			Label paymentRole = new Label(
+					linkInvoice.getPaymentRole() == null ? "" : linkInvoice.getPaymentRole().getName());
 			Label Status = new Label(
 					linkInvoice.getInvoiceStatusId() == null ? "" : linkInvoice.getInvoiceStatusId().getName());
 			Label Amount = new Label(linkInvoice.getAmount() == null ? "" : linkInvoice.getAmount().toString());
@@ -1601,15 +1608,16 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 			Button remove = new Button("Remove");
 			remove.addClickListener(new offsetRowDeleteListener(new Integer(k)));
 
-			Object[] linesTypical = new Object[8];
+			Object[] linesTypical = new Object[9];
 			linesTypical[0] = InvoiceRef;
 			linesTypical[1] = CounterParty;
-			linesTypical[2] = Status;
-			linesTypical[3] = Amount;
-			linesTypical[4] = offsetAmount;
-			linesTypical[5] = Currency;
-			linesTypical[6] = Detail;
-			linesTypical[7] = remove;
+			linesTypical[2] = paymentRole;
+			linesTypical[3] = Status;
+			linesTypical[4] = Amount;
+			linesTypical[5] = offsetAmount;
+			linesTypical[6] = Currency;
+			linesTypical[7] = Detail;
+			linesTypical[8] = remove;
 
 			linkInvoiceTable.addItem(linesTypical, new Integer(k));
 			k++;
@@ -1712,14 +1720,14 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 			Item paymentRole = itemService.findById(ItemConstants.ITEM_PAYMENT_ROLE_CREDIT);
 			paymentRoleValue.setValue(paymentRole);
 			
-			Item InvoiceType = itemService.findById(ItemConstants.ITEM_INVOICE_CREDIT_NOTE);
+			Item InvoiceType = itemService.findById(ItemConstants.ITEM_INVOICE_DEBET_NOTE);
 			InvoiceTypeValue.removeItem(InvoiceType);
 		} else if (amount == 0) {
 		} else {
-			Item paymentRole = itemService.findById(ItemConstants.ITEM_PAYMENT_ROLE_CREDIT);
+			Item paymentRole = itemService.findById(ItemConstants.ITEM_PAYMENT_ROLE_DEBET);
 			paymentRoleValue.setValue(paymentRole);
 			
-			Item InvoiceType = itemService.findById(ItemConstants.ITEM_INVOICE_DEBET_NOTE);
+			Item InvoiceType = itemService.findById(ItemConstants.ITEM_INVOICE_CREDIT_NOTE);
 			InvoiceTypeValue.removeItem(InvoiceType);
 		}
 		
