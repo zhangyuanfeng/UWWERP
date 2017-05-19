@@ -367,8 +367,8 @@ public class ContractView extends CustomComponent implements BaseView {
 		Contract contract = contractService.findById(contractRespond.getContractId());
 		/* 创建新草稿意向 */
 		Contract newContract = new Contract();
-		newContract.setContractId(contractService.findContractSequeue());
 		newContract.setRoleId(contract.getRoleId());
+		newContract.setContractId(contractService.findContractSequeue(contract.getRoleId()));
 		newContract.setStatusId(contractStatusService.findById(ItemConstants.CONTRACT_STATUS_IntentionDraft));
 		if (contract.getContractTypeId() != null) {
 			newContract.setContractTypeId(contract.getContractTypeId());

@@ -187,6 +187,7 @@ public class PendingApproveView extends CustomComponent implements BaseView, LCF
 				Approve.addStyleName("link erp-txt-blue");
 				Approve.addClickListener(e -> {
 					Task elementData = taskRespond.getTask();
+					System.out.println(taskRespond.getProcessName());
 					if (elementData.getTaskDefinitionKey().startsWith("Approve")) {
 						UI.getCurrent().getNavigator().navigateTo(ApprovalView.APPROVAL_VIEW);
 						ApprovalView view = (ApprovalView) UI.getCurrent().getNavigator().getCurrentView();
@@ -197,7 +198,8 @@ public class PendingApproveView extends CustomComponent implements BaseView, LCF
 						editLCWindow.initEditLCData(lcService.findById(NumberUtils.parseInt(costId)));
 						editLCWindow.setWidth("1200");
 						UI.getCurrent().addWindow(editLCWindow);
-					}else if (taskRespond.getProcessName().startsWith("Notice Of Arrival")) {
+					}else if (taskRespond.getProcessName().equals("Notice of Arrival Doc")) {
+						System.out.println("GO to View");
 						UI.getCurrent().getNavigator().navigateTo(NoticeView.NOTICE_VIEW);
 						NoticeView view = (NoticeView) UI.getCurrent().getNavigator().getCurrentView();
 						view.initData(elementData);

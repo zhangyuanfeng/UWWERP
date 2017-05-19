@@ -48,6 +48,9 @@ public interface ContractresourceRepository extends CrudRepository<Contractresou
 	@Query("select max(c.resourceRef) from Contractresource c where c.commodity = ?2 and c.contract = ?1 ")
 	public String findforResourceRef(Contract contract,Commodity commodity);
 	
+	@Query("select max(c.resourceRef) from Contractresource c where c.contract = ?1 ")
+	public String findforResourceRef(Contract contract);
+	
 	@Query("select c from Contractresource c where c.contract.id = :contractId AND lower(c.resourceRef) like %:resourceRef%")
 	public List<Contractresource> findByContractAndResourceRef(@Param("contractId") Integer contractId, @Param("resourceRef") String resourceRef);
 }

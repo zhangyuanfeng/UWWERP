@@ -12,6 +12,7 @@ import com.bpt.entity.Contract;
 import com.bpt.entity.ContractStatus;
 import com.bpt.entity.Item;
 import com.bpt.repository.ContractRepository;
+import com.constant.ItemConstants;
 
 @Service
 public class ContractService {
@@ -68,22 +69,36 @@ public class ContractService {
 		contractRepository.delete(contract);
 	}
 
-	public String findContractSequeue() {
+	public String findContractSequeue(Item contractRole) {
 
 		String contract_ref = new String("P");
-		Date current = new Date();
-		SimpleDateFormat sdf = new SimpleDateFormat("yyMM");
-		contract_ref = contract_ref + sdf.format(current);
-
-		String number = jdbcTemplate.queryForObject("select nextval2('C')", String.class);
-		if (number.length() == 1) {
-			number = "00" + number;
-		} else if (number.length() == 2) {
-			number = "0" + number;
+		if(contractRole.getId() == ItemConstants.ITEM_BUYER){
+			Date current = new Date();
+			SimpleDateFormat sdf = new SimpleDateFormat("yyMM");
+			contract_ref = contract_ref + sdf.format(current);
+	
+			String number = jdbcTemplate.queryForObject("select nextval2('C')", String.class);
+			if (number.length() == 1) {
+				number = "00" + number;
+			} else if (number.length() == 2) {
+				number = "0" + number;
+			}
+	
+			contract_ref = contract_ref + number;
+		}else{
+			Date current = new Date();
+			SimpleDateFormat sdf = new SimpleDateFormat("yy");
+			contract_ref = contract_ref + sdf.format(current);
+			String number = jdbcTemplate.queryForObject("select nextval3('S')", String.class);
+			if (number.length() == 1) {
+				number = "000" + number;
+			} else if (number.length() == 2) {
+				number = "00" + number;
+			}else if (number.length() == 3) {
+				number = "0" + number;
+			}
+			contract_ref = contract_ref + number+"-S";
 		}
-
-		contract_ref = contract_ref + number;
-
 		return contract_ref;
 	}
 

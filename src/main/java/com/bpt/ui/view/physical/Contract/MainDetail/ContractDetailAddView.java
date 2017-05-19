@@ -833,10 +833,10 @@ public class ContractDetailAddView extends CustomComponent implements BaseView {
 		else
 			contract.setPaymentDueDate(paymentDueDatePre.getValue() + paymentDueDateTxt.getValue());
 
-		if (contractService.findContractSequeue() == null || contractService.findContractSequeue().equals(""))
+		if (contractService.findContractSequeue(contract.getRoleId()) == null || contractService.findContractSequeue(contract.getRoleId()).equals(""))
 			contract.setContractId(null);
 		else
-			contract.setContractId(contractService.findContractSequeue());
+			contract.setContractId(contractService.findContractSequeue(contract.getRoleId()));
 
 		// contract.setCostCenter((CompanyTeam) TeamValue.getValue());
 		if (TeamValue.getValue() != null) {

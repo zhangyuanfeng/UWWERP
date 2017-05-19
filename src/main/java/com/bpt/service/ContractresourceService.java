@@ -19,6 +19,7 @@ import com.bpt.repository.ContractresourceRepository;
 import com.bpt.util.Condition;
 import com.bpt.util.NumberUtils;
 import com.bpt.util.StringUtils;
+import com.constant.ItemConstants;
 
 @Service
 public class ContractresourceService {
@@ -128,27 +129,52 @@ public class ContractresourceService {
  
 	public String findResourceRef(Contract contract, Commodity commodity) {
 
-		String findResourceRef = contract.getContractId() + commodity.getShortName();
-
-		String maxRef = contractresourceRepository.findforResourceRef(contract, commodity);
-
-		String num = "01";
-
-		if (maxRef != null && maxRef.length() > 2) {
-			num = maxRef.substring(maxRef.length() - 2, maxRef.length());
-
-			if (num != null && NumberUtils.isIntegerNumber(num)) {
-				int runningnum = NumberUtils.parseInt(num);
-				runningnum = runningnum + 1;
-				num = new Integer(runningnum).toString();
-				if (num.length() == 1) {
-					num = "0" + num;
+		String resourceRef = "";
+		if(contract.getRoleId()!=null&&contract.getRoleId().getId()==ItemConstants.ITEM_BUYER){
+			String findResourceRef = contract.getContractId() + commodity.getShortName();
+	
+			String maxRef = contractresourceRepository.findforResourceRef(contract, commodity);
+	
+			String num = "";
+	
+			if (maxRef != null && maxRef.length() > 2) {
+				num = maxRef.substring(maxRef.length() - 2, maxRef.length());
+	
+				if (num != null && NumberUtils.isIntegerNumber(num)) {
+					int runningnum = NumberUtils.parseInt(num);
+					runningnum = runningnum + 1;
+					num = new Integer(runningnum).toString();
+					if (num.length() == 1) {
+						num = "0" + num;
+					}
+				} else {
+					num = "02";
 				}
-			} else {
-				num = "01";
 			}
+			
+			resourceRef = findResourceRef + num;
+		}else{
+			String findResourceRef = contract.getContractId();
+			String maxRef = contractresourceRepository.findforResourceRef(contract);
+			String num = "01";
+			
+			if (maxRef != null && maxRef.length() > 2) {
+				num = maxRef.substring(maxRef.length() - 2, maxRef.length());
+	
+				if (num != null && NumberUtils.isIntegerNumber(num)) {
+					int runningnum = NumberUtils.parseInt(num);
+					runningnum = runningnum + 1;
+					num = new Integer(runningnum).toString();
+					if (num.length() == 1) {
+						num = "0" + num;
+					}
+				} else {
+					num = "01";
+				}
+			}
+			resourceRef = findResourceRef + num;
 		}
-		return findResourceRef + num;
+		return resourceRef;
 	}
 
 	public List<Contractresource> findByContractAndResourceRef(Integer contractId, String resourceRef) {

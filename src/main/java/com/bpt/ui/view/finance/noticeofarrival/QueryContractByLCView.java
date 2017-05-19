@@ -474,7 +474,7 @@ public class QueryContractByLCView extends CustomComponent implements BaseView {
                     variables.put("costCenter", "");
                 else
                     variables.put("costCenter", lcResourceMapping.getResource().getContract().getCostCenter().getCostCenterCode());
-				variables.put("eventType", "MarketIndex");
+				variables.put("eventType", "Event");
 				variables.put("eventUser", getCurrentUser().getUserid());
 				variables.put("operaterUser", lcResourceMapping.getResource().getContract().getOperationUserId().getUserid());
 				variables.put("eventId", new Integer(contractShipmentEvent.getId()).toString());
