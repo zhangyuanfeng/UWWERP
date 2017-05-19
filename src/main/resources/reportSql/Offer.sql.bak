@@ -1,7 +1,7 @@
 SELECT
 	c.contract_id AS 'Ref',
 	cs.status_name AS 'Status',
-	itm. NAME AS 'Contract Role',
+	itm. NAME AS 'ContractRole',
 	co.company_code AS 'Counterparty',
 	rr.resourceRef AS 'ContractResourceRef',
 	cr.commodityName AS 'Commodity',
