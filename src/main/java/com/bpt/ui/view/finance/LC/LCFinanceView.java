@@ -91,8 +91,6 @@ public class LCFinanceView extends CustomComponent implements BaseView, LCFinanc
 		contentLayout.addComponent(table);
 		contentLayout.setExpandRatio(table, 1.0f);
 
-		
-		
 		initDate();
 	}
 
@@ -104,7 +102,6 @@ public class LCFinanceView extends CustomComponent implements BaseView, LCFinanc
 		List<Item> statusList = itemService.findByGroup(ItemConstants.GROUP_LC_STATUS);
 		for (Item item : statusList) {
 			status.addItem(item.getName(), new SearchCommand(item)).setCheckable(true);
-
 		}
 		return status;
 
@@ -152,9 +149,10 @@ public class LCFinanceView extends CustomComponent implements BaseView, LCFinanc
 		table.setColumnHeader("status", StringConstants.STATUS);
 		table.setColumnHeader("issuingBank", StringConstants.Issuing_Bank);
 		table.setColumnHeader("lcAmount", StringConstants.LC_Amount);
+		table.setColumnHeader("settledAmt", StringConstants.Settled_Amount);
 		table.setColumnHeader("currency", StringConstants.LC_Currency);
 		table.setColumnHeader("type", StringConstants.LC_Type);
-		table.setColumnHeader("expiryDate", StringConstants.Expiry_Date);
+		table.setColumnHeader("actualLCExpiryDate", StringConstants.Expiry_Date);
 		table.setColumnHeader("action", StringConstants.ACTION);
 
 		table.addGeneratedColumn("status", new ColumnGenerator() { // or instead
@@ -277,8 +275,8 @@ public class LCFinanceView extends CustomComponent implements BaseView, LCFinanc
 			}
 		});
 
-		table.setVisibleColumns("lcReference", "lcShortDesc", "lcDate", "imported", "status", "issuingBank", "lcAmount",
-				"currency", "type", "expiryDate", "action");
+		table.setVisibleColumns("lcReference", "lcShortDesc", "lcDate", "imported", "status", "issuingBank", "lcAmount","settledAmt",
+				"currency", "type", "actualLCExpiryDate", "action");
 		table.setSizeFull();
 
 		return table;
@@ -348,7 +346,5 @@ public class LCFinanceView extends CustomComponent implements BaseView, LCFinanc
 	public void refresh() {
 		initDate();
 	}
-
-	
 
 }

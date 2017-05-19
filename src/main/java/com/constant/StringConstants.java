@@ -959,6 +959,7 @@ public class StringConstants {
 	public static final String Date_of_Expiry = "Date of Expiry";
 	public static final String Place_of_Expiry = "Place of Expiry";
 	public static final String LC_Amount = "L/C Amount";
+	public static final String Settled_Amount = "L/C Settled";
 	public static final String APT = "Amount Positive Tolerance %";
 	public static final String ANT = "Amount Negative Tolerance %";
 	public static final String LC_Amount_Calculation = "L/C Amount Calculation";

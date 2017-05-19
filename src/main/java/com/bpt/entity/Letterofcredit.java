@@ -232,7 +232,7 @@ public class Letterofcredit implements Serializable, BaseEntity {
 
 	public Double getSettledAmt() {
 		
-		return settledAmt;
+		return settledAmt==null?0:settledAmt;
 	}
 
 	public void setSettledAmt(Double settledAmt) {
