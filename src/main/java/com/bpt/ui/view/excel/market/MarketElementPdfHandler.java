@@ -63,7 +63,7 @@ public class MarketElementPdfHandler {
 		// 提取指数
 		List<PriceIndex> priceIndexs = new ArrayList<>();
 
-		System.out.println(text);
+		// System.out.println(text);
 		// 全部转化为大写再比较
 		if (text.contains(METAL_BULLETIN_IRON_ORE_INDICES_DAILY_MARKET_REPORT)) {
 			date = getMetalBulletinDate(text);
