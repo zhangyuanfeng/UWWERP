@@ -33,7 +33,6 @@ import com.bpt.service.BLDDMappingService;
 import com.bpt.service.BLResourceMappingService;
 import com.bpt.service.ContractEventFileService;
 import com.bpt.service.ContractShipmentEventService;
-import com.bpt.service.DisportDeclarationService;
 import com.bpt.service.FileTemplateService;
 import com.bpt.service.PortService;
 import com.bpt.ui.component.ERPPanel;
@@ -89,8 +88,6 @@ public class DisportDeclarationEventCard extends CustomComponent implements Disp
 	private BLDDMappingService blDDMappingService;
 	@Autowired
 	private PortService portService;
-	@Autowired
-	private DisportDeclarationService disportDeclarationService;
 	@Autowired
 	private FileTemplateService fileTemplateService;
 	@Autowired
@@ -156,27 +153,17 @@ public class DisportDeclarationEventCard extends CustomComponent implements Disp
 			contractEventFileList.addAll(contractShipmentEvent.getContractEventFileList());
 		contractEventFileContainer.removeAllItems();
 		contractEventFileContainer.addAll(contractEventFileList);
+		
+		// 默认 初始化一个DisportDeclarationCard
+		DisportDeclaration disportDeclaration = new DisportDeclaration();
+		disportDeclaration.setResource(resource);
 
-		List<DisportDeclaration> disportDeclarationList = disportDeclarationService.findByResource(resource);
-		if (ObjectUtils.isEmpty(disportDeclarationList)) {
-			DisportDeclaration disportDeclaration = new DisportDeclaration();
-			disportDeclaration.setResource(resource);
-			
-			DisportDeclarationCard card = context.getBean(DisportDeclarationCard.class);
-			card.init(disportDeclaration, countQtyBill, DisportDeclarationEventCard.this);
-			cardLayout.addComponent(card);
-			cards.add(card);
-			refreshDisportDeclaration();
-		} else {
-			for (DisportDeclaration disportDeclaration : disportDeclarationList) {
-				DisportDeclarationCard card = context.getBean(DisportDeclarationCard.class);
-				card.init(disportDeclaration, countQtyBill, DisportDeclarationEventCard.this);
-				cardLayout.addComponent(card);
-				cards.add(card);
-				refreshDisportDeclaration();
-				card.initEditDisportDeclaration();
-			}
-		}
+		DisportDeclarationCard card = context.getBean(DisportDeclarationCard.class);
+		cardLayout.addComponent(card);
+		cards.add(card);
+		
+		card.init(disportDeclaration, countQtyBill, DisportDeclarationEventCard.this);
+		refreshDisportDeclaration();
 		
 		List<Ladingbill> ladingbillList = blResourceMappingService.findBLByResource(resource);
 		if (!ObjectUtils.isEmpty(ladingbillList)) {
@@ -250,11 +237,12 @@ public class DisportDeclarationEventCard extends CustomComponent implements Disp
 			
 			// 未分配完可以继续分配
 			DisportDeclarationCard card = context.getBean(DisportDeclarationCard.class);
+			cardLayout.addComponent(card);
+			cards.add(card);
+			
 			DisportDeclaration disportDeclaration = new DisportDeclaration();
 			disportDeclaration.setResource(resource);
 			card.init(disportDeclaration, countQtyBill, DisportDeclarationEventCard.this);
-			cardLayout.addComponent(card);
-			cards.add(card);
 			refreshDisportDeclaration();
 		});
 		
@@ -542,7 +530,7 @@ public class DisportDeclarationEventCard extends CustomComponent implements Disp
 			
 			Port port = (Port) DisportDeclarationValue.getValue();
 			if (ddIds.contains(port.getId())) {
-				NotificationUtil.error(port.getName() + " repeat selection, please choose one.");
+				NotificationUtil.error(port.getName() + " repeat selection, please choose another one.");
 				return false;
 			} else {
 				ddIds.add(port.getId());

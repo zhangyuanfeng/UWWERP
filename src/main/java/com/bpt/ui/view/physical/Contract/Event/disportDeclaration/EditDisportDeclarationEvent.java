@@ -174,16 +174,18 @@ public class EditDisportDeclarationEvent extends Window implements DisportDeclar
 			disportDeclaration.setResource(resource);
 
 			DisportDeclarationCard card = context.getBean(DisportDeclarationCard.class);
-			card.init(disportDeclaration, countQtyBill, EditDisportDeclarationEvent.this);
 			cardLayout.addComponent(card);
 			cards.add(card);
+			
+			card.init(disportDeclaration, countQtyBill, EditDisportDeclarationEvent.this);
 			refreshDisportDeclaration();
 		} else {
 			for (DisportDeclaration disportDeclaration : disportDeclarationList) {
 				DisportDeclarationCard card = context.getBean(DisportDeclarationCard.class);
-				card.init(disportDeclaration, countQtyBill, EditDisportDeclarationEvent.this);
 				cardLayout.addComponent(card);
 				cards.add(card);
+				
+				card.init(disportDeclaration, countQtyBill, EditDisportDeclarationEvent.this);
 				refreshDisportDeclaration();
 				card.initEditDisportDeclaration();
 			}
@@ -264,11 +266,12 @@ public class EditDisportDeclarationEvent extends Window implements DisportDeclar
 
 			// 未分配完可以继续分配
 			DisportDeclarationCard card = context.getBean(DisportDeclarationCard.class);
+			cardLayout.addComponent(card);
+			cards.add(card);
+			
 			DisportDeclaration disportDeclaration = new DisportDeclaration();
 			disportDeclaration.setResource(resource);
 			card.init(disportDeclaration, countQtyBill, EditDisportDeclarationEvent.this);
-			cardLayout.addComponent(card);
-			cards.add(card);
 			refreshDisportDeclaration();
 		});
 
@@ -570,7 +573,7 @@ public class EditDisportDeclarationEvent extends Window implements DisportDeclar
 			
 			Port port = (Port) DisportDeclarationValue.getValue();
 			if (ddIds.contains(port.getId())) {
-				NotificationUtil.error(port.getName() + " repeat selection, please choose one.");
+				NotificationUtil.error(port.getName() + " repeat selection, please choose another one.");
 				return false;
 			} else {
 				ddIds.add(port.getId());

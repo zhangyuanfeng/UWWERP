@@ -97,7 +97,12 @@ public class DisportDeclarationCard extends CustomComponent {
 		initUI();
 	}
 
-	// 初始化数据
+	/**
+	 * 初始化DisportDeclarationCard
+	 * @param disportDeclaration
+	 * @param countQtyBil
+	 * @param DDRefresh
+	 */
 	public void init(DisportDeclaration disportDeclaration, Map<Integer, BigDecimal> countQtyBil, DisportDeclarationEventRefresh DDRefresh) {
 		this.disportDeclaration = disportDeclaration;
 		this.countQtyBill = countQtyBil;
@@ -105,8 +110,6 @@ public class DisportDeclarationCard extends CustomComponent {
 		
 		// 代理AgentNominator
 		List<Company> agencys = companyService.findByCompanyTypeId(ItemConstants.ITEM_AGENCY);
-//		DisportAgentContainer.removeAllItems();
-//		DisportAgentContainer.addAll(agencys);
 		
 		if (!ObjectUtils.isEmpty(agencys))
 		for (Company company : agencys) {
@@ -159,6 +162,9 @@ public class DisportDeclarationCard extends CustomComponent {
 		}
 	}
 	
+	/**
+	 * 待编辑数据
+	 */
 	public void initEditDisportDeclaration() {
 		if (disportDeclaration != null && disportDeclaration.getId() != null) {
 			if (disportDeclaration.getPort() != null)
@@ -213,7 +219,9 @@ public class DisportDeclarationCard extends CustomComponent {
 		DisportDeclarationValue.setItemCaptionPropertyId("name");
 		
 		DisportDeclarationValue.addValueChangeListener(e -> {
-			DDRefresh.refreshDisportDeclaration();
+			if (DisportDeclarationValue.getValue() != null) {
+				DDRefresh.refreshDisportDeclaration();
+			}
 		});
 		
 		Label DisportAgent = new Label(StringConstants.Disport_Agent);
