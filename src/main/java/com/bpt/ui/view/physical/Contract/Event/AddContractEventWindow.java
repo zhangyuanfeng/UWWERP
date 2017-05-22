@@ -669,6 +669,17 @@ public class AddContractEventWindow extends Window {
 				if (eventType.getId().intValue() != ItemConstants.ITEM_DISPORT_DECLARATION)
 					contractShipmentEventService.save(contractShipmentEvent, contractEventFileList);
 				
+				List<ResourceComponent> resourceComponentList = getActualResultsParameter((Contractresource) resourceValue.getValue(), contractShipmentEvent);
+				if (!ObjectUtils.isEmpty(CommodityValueList)) {
+					for (ResourceComponent component : resourceComponentList) {
+						System.out.println(component.getPriceComponent().getComponentName());
+						System.out.print("<-->");
+						System.out.print(component.getValue());
+						System.out.print("<-->");
+						System.out.print(component.getComponentName());
+					}
+				}
+				
 				contractShipmentEvents.add(contractShipmentEvent);
 			}
 
@@ -977,7 +988,7 @@ public class AddContractEventWindow extends Window {
 				if (isSell) {// 卖盘
 					List<BLDDMapping> bLDDMappings = blDDMappingService.findByBl(bl);
 					if (ObjectUtils.isEmpty(bLDDMappings)) {
-						componentName = bl.getBlRef() + "|Actual Results|";
+						componentName = bl.getBlRef() + "|Actual Results";
 						
 						component.setComponentName(componentName);
 						component.setDisportDeclaration(null);
@@ -1007,10 +1018,37 @@ public class AddContractEventWindow extends Window {
 						}
 					}
 				} else {// 买盘
+					boolean nullDD = true;
 					// 获取买盘提单对应的出口提单
 					List<Ladingbill> ladingbills = blMappingService.findByParentBL(bl);
-					if (ObjectUtils.isEmpty(ladingbills)) {
-						componentName = bl.getBlRef() + "|Actual Results|";
+					for (Ladingbill tmp : ladingbills) {
+						List<BLDDMapping> bLDDMappings = blDDMappingService.findByBl(tmp);
+						if (ObjectUtils.isEmpty(bLDDMappings))
+							continue;
+						
+						for (BLDDMapping bLDDMapping : bLDDMappings) {
+							if (bLDDMapping.getDisportDeclaration() == null)
+								continue;
+							
+							nullDD = false;
+							
+							componentName = bl.getBlRef() + "|Actual Results|";
+							if (bLDDMapping.getDisportDeclaration().getPort() != null)
+								componentName += StringUtils.ObjectToString(bLDDMapping.getDisportDeclaration().getPort().getName());
+							
+							component.setComponentName(componentName);
+							component.setDisportDeclaration(bLDDMapping.getDisportDeclaration());
+							
+							name += bLDDMapping.getDisportDeclaration().getId();
+							
+							index = setList(name,mark,component, 
+									arrList,mrkList, 
+									index,count, key, componentMap);
+						}
+					}
+					
+					if (nullDD) {
+						componentName = bl.getBlRef() + "|Actual Results";
 						
 						component.setComponentName(componentName);
 						component.setDisportDeclaration(null);
@@ -1020,31 +1058,7 @@ public class AddContractEventWindow extends Window {
 						index = setList(name,mark,component, 
 								arrList,mrkList, 
 								index,count, key, componentMap);
-					} else {
-						for (Ladingbill tmp : ladingbills) {
-							List<BLDDMapping> bLDDMappings = blDDMappingService.findByBl(tmp);
-							if (ObjectUtils.isEmpty(bLDDMappings))
-								continue;
-							
-							for (BLDDMapping bLDDMapping : bLDDMappings) {
-								if (bLDDMapping.getDisportDeclaration() == null)
-									continue;
-								
-								componentName = bl.getBlRef() + "|Actual Results|";
-								if (bLDDMapping.getDisportDeclaration().getPort() != null)
-									componentName += StringUtils.ObjectToString(bLDDMapping.getDisportDeclaration().getPort().getName());
-								
-								component.setComponentName(componentName);
-								component.setDisportDeclaration(bLDDMapping.getDisportDeclaration());
-								
-								name += bLDDMapping.getDisportDeclaration().getId();
-								
-								index = setList(name,mark,component, 
-										arrList,mrkList, 
-										index,count, key, componentMap);
-							}
-						}
-					}
+					} 
 				}
 				
 				continue;
