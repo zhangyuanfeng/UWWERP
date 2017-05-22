@@ -1673,15 +1673,6 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 		Item ss = (Item) paymentRoleValue.getValue();
 		for (ContractInvoiceDetail invoiceDetail : InvoiceDetailList) {
 
-			// 结算总金额(列脚)
-			totalAmount += invoiceDetail.getContractCost().getAmount(); 
-			// 结算付款总金额(列脚)
-			if(invoiceDetail.getAmount()==null || invoiceDetail.getAmount().equals("")){
-				payAmount += 0; 
-			}else{
-				payAmount += invoiceDetail.getAmount(); 
-			}
-
 			if(invoiceDetail.getAmount()==null || invoiceDetail.getAmount().equals("")){
 				continue;
 			}
@@ -1689,11 +1680,16 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 			// 当 当前发票PaymentRole选中值的和列表中Cost的PaymentRole值一致 相加 / 相反时相减
 			if (ss.getName() == null || invoiceDetail.getContractCost().getPaymentRole() == null) {
 				amount += invoiceDetail.getAmount();
+				totalAmount += invoiceDetail.getContractCost().getAmount(); 
 			} else {
 				if (ss.getName().equals(invoiceDetail.getContractCost().getPaymentRole().getName())) {
 					amount += invoiceDetail.getAmount();
+					totalAmount += invoiceDetail.getContractCost().getAmount(); 
+					payAmount += invoiceDetail.getAmount(); 
 				} else {
 					amount -= invoiceDetail.getAmount();
+					totalAmount -= invoiceDetail.getContractCost().getAmount(); 
+					payAmount -= invoiceDetail.getAmount(); 
 				}
 			}
 
