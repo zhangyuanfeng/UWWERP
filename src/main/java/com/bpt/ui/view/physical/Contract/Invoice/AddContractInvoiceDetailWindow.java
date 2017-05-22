@@ -297,7 +297,6 @@ public class AddContractInvoiceDetailWindow extends Window {
 					select.setEnabled(false);
 					select.setVisible(false);
 				}
-				
 			}
 
 			Label resourceRef = new Label();
@@ -346,6 +345,7 @@ public class AddContractInvoiceDetailWindow extends Window {
 	public void initData(Company counterparty, Contract contract, List<ContractInvoiceDetail> selectInvoiceDetailList) {
 
 		contractCostList = new ArrayList<ContractCost>();
+		table.removeAllItems();
 		this.selectInvoiceDetailList = selectInvoiceDetailList;
 		if (contract != null)
 			contractRefValue.setValue(contract.getContractId());

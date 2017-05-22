@@ -42,8 +42,7 @@ public class ContractRequest {
 				+ " left join country cu on cu.id= m.country_id "
 				+ " GROUP BY r.contract_id )as cr on  cr.contract_id = c.id ";
 
-		sql += " WHERE (CASE WHEN cs.status_name = 'Contract Draft' then c.create_by = '"
-				+ contractRespond.getCreateBy().toString() + "' else cs.status_name like 'Contract%'  end)";
+		sql += " WHERE (cs.status_name like 'Contract%')";
 
 		String sqql = "";
 

@@ -1137,9 +1137,7 @@ public class AddCommodityWindow extends Window {
 			@Override
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
 				ContractResourcePrice elementData = (ContractResourcePrice) itemId;
-				
-
-				
+	
 				HorizontalLayout operationLayout = new HorizontalLayout();
 				Button editButton = new Button("Edit");
 				editButton.addClickListener(e -> {
@@ -1276,7 +1274,10 @@ public class AddCommodityWindow extends Window {
 		resourceItem.remove(elementData);
 		Item priceType = new Item();
 		priceType.setId(ItemConstants.ITEM_FINAL_PRICE);
-
+		
+		resourcePriceQPService.deleteByContractResourcePrice(elementData);
+		contractresourcePriceService.delete(elementData);
+		
 		finalPriceContainer.removeAllItems();
 		finalPriceContainer.addAll(getContractResourcePriceBy(resourceItem, priceType));
 		finalPriceTable.setPageLength(finalPriceContainer.size());
@@ -1307,6 +1308,8 @@ public class AddCommodityWindow extends Window {
 		resourceItem.remove(elementData);
 		Item priceType = new Item();
 		priceType.setId(ItemConstants.ITEM_PROVISIONAL_PRICE);
+		
+		contractresourcePriceService.delete(elementData);
 
 		provisionalPriceContainer.removeAllItems();
 		provisionalPriceContainer.addAll(getContractResourcePriceBy(resourceItem, priceType));
@@ -1792,15 +1795,12 @@ public class AddCommodityWindow extends Window {
 						resourcePriceQpAmend.setContractresourcePriceId(contractResourcePriceAmend.getId());
 						resourcePriceQpAmendService.save(resourcePriceQpAmend );
 					}
-				}
-				
-				resourceItem = contractresourceService.findById(resourceItem.getId());
-
-				
+				}			
+				resourceItem = contractresourceService.findById(resourceItem.getId());	
 			}else{
 				//正常修改状态下 才重建原有的价格信息
-				resourcePriceQPService.deleteByContractresource(resourceItem);
-				contractresourcePriceService.deleteByContractResource(resourceItem);
+			//	resourcePriceQPService.deleteByContractresource(resourceItem);
+			//	contractresourcePriceService.deleteByContractResource(resourceItem);
 				
 				resourceItem = contractresourceService.save(resourceItem);
 			}
@@ -1895,9 +1895,18 @@ public class AddCommodityWindow extends Window {
 		//处理价格信息
 		if (resourceItem.getContract().getStatusId().getId() != ItemConstants.CONTRACT_STATUS_ContractAmend){
 			for (ContractResourcePrice provisionalPriceItem : provisionalPriceContainer.getItemIds()) {
-				provisionalPriceItem.setContractResource(resourceItem);
+				if(provisionalPriceItem.getId()!=null){
+					//已有PRICE
+					ContractResourcePrice oldpriceItem =  contractresourcePriceService.findById(provisionalPriceItem.getId());
+					if(oldpriceItem!=null&&!oldpriceItem.getComponentDetail().equalsIgnoreCase(provisionalPriceItem.getComponentDetail())){
+						resourcePriceQPService.deleteByContractResourcePrice(provisionalPriceItem);
+					}
+
+				}else{
+					//新PRICE
+					provisionalPriceItem.setContractResource(resourceItem);
+				}
 				ContractResourcePrice priceItem = contractresourcePriceService.save(provisionalPriceItem);
-	
 				for (ResourcePriceQp resourcePriceQp : provisionalPriceItem.getResourcePriceQps()) {
 					resourcePriceQp.setContractResourcePrice(priceItem);
 					resourcePriceQPService.save(resourcePriceQp);
@@ -1905,10 +1914,17 @@ public class AddCommodityWindow extends Window {
 			}
 	
 			for (ContractResourcePrice finalPriceItem : finalPriceContainer.getItemIds()) {
-				finalPriceItem.setContractResource(resourceItem);
-	
+				if(finalPriceItem.getId()!=null){
+					//已有PRICE
+					ContractResourcePrice oldpriceItem =  contractresourcePriceService.findById(finalPriceItem.getId());
+					if(oldpriceItem!=null&&!oldpriceItem.getComponentDetail().equalsIgnoreCase(finalPriceItem.getComponentDetail())){
+						resourcePriceQPService.deleteByContractResourcePrice(oldpriceItem);
+					}
+				}else{
+					//新PRICE
+					finalPriceItem.setContractResource(resourceItem);
+				}
 				ContractResourcePrice priceItem = contractresourcePriceService.save(finalPriceItem);
-	
 				for (ResourcePriceQp resourcePriceQp : finalPriceItem.getResourcePriceQps()) {
 					resourcePriceQp.setContractResourcePrice(priceItem);
 					resourcePriceQPService.save(resourcePriceQp);

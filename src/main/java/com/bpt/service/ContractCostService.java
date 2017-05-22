@@ -163,6 +163,7 @@ public class ContractCostService {
 	}
 
 	private void loadContractCostList(List<ContractCost> ccList) {
+		rsList.clear();
 		for(ContractCost contractCost : ccList){
 			List<ContractInvoice> cidList = contractInvoiceDetailRepository.findContractInvoiceByContractCost(contractCost);
 			if(cidList==null || cidList.size()==0) {

@@ -1645,19 +1645,12 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 		
 		BigDecimal arAmount = new BigDecimal(0);
 		BigDecimal apAmount = new BigDecimal(0);
+		BigDecimal arTotalAmount = new BigDecimal(0);
+		BigDecimal apTotalAmount = new BigDecimal(0);
 		
 		for (ContractInvoiceDetail invoiceDetail : InvoiceDetailList) {
 			ContractCost contractCost = invoiceDetail.getContractCost();
 			
-			// 结算总金额(列脚)
-			totalAmount += invoiceDetail.getContractCost().getAmount(); 
-			// 结算付款总金额(列脚)
-			if(invoiceDetail.getAmount()==null || invoiceDetail.getAmount().equals("")){
-				payAmount += 0; 
-			}else{
-				payAmount += invoiceDetail.getAmount(); 
-			}
-
 			if(invoiceDetail.getAmount()==null || invoiceDetail.getAmount().equals("")){
 				continue;
 			}
@@ -1671,12 +1664,35 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 			// 付款
 			if (paymentRoleId == ItemConstants.ITEM_PAYMENT_ROLE_CREDIT) {
 				apAmount = apAmount.add(new BigDecimal(value));
+				apTotalAmount = apTotalAmount.add(new BigDecimal(invoiceDetail.getContractCost().getAmount()));
 			} else 
 			// 收款
 			if (paymentRoleId == ItemConstants.ITEM_PAYMENT_ROLE_DEBET) {
 				arAmount = arAmount.add(new BigDecimal(value));
+				arTotalAmount = arTotalAmount.add(new BigDecimal(invoiceDetail.getContractCost().getAmount()));
 			}
 		}
+		
+		DecimalFormat df = new DecimalFormat("######0.00");
+		
+		//AP vs AR
+		if(apAmount.compareTo(arAmount) > 0){
+			payAmount = apAmount.subtract(arAmount).setScale(2, BigDecimal.ROUND_HALF_UP).doubleValue();
+			table.setColumnFooter("payAmount", "AP:"+df.format(payAmount));
+		}else{
+			payAmount = arAmount.subtract(apAmount).setScale(2, BigDecimal.ROUND_HALF_UP).doubleValue();
+			table.setColumnFooter("payAmount", "AR:"+df.format(payAmount));
+		}
+		
+		
+		if(apTotalAmount.compareTo(arTotalAmount) > 0){
+			totalAmount = apTotalAmount.subtract(arTotalAmount).setScale(2, BigDecimal.ROUND_HALF_UP).doubleValue();
+			table.setColumnFooter("amount", "AP:"+df.format(totalAmount));
+		}else{
+			totalAmount = arTotalAmount.subtract(apTotalAmount).setScale(2, BigDecimal.ROUND_HALF_UP).doubleValue();
+			table.setColumnFooter("amount", "AR:"+df.format(totalAmount));
+		}
+		
 
 		for (Iterator<?> ids = linkInvoiceTable.getItemIds().iterator(); ids.hasNext();) {
 			int id = (Integer) ids.next();
@@ -1705,29 +1721,39 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 			}
 		}
 
-		DecimalFormat df = new DecimalFormat("######0.00");
-
 		amount = apAmount.subtract(arAmount).setScale(2, BigDecimal.ROUND_HALF_UP).doubleValue();
-		if (amount > 0) {
+		if (amount >= 0) {
 			Item paymentRole = itemService.findById(ItemConstants.ITEM_PAYMENT_ROLE_CREDIT);
 			paymentRoleValue.setValue(paymentRole);
-			
+
 			Item InvoiceType = itemService.findById(ItemConstants.ITEM_INVOICE_CREDIT_NOTE);
+			ItemGroup InvoiceTypeValueGroup = new ItemGroup();
+			InvoiceTypeValueGroup.setId(ItemConstants.GROUP_INVOICE_TYPE);
+			List<Item> InvoiceTypeValueList = itemService.findByItemGroup(InvoiceTypeValueGroup);
+			BeanItemContainer<Item> InvoiceTypeValueContainer = new BeanItemContainer<Item>(Item.class);
+			InvoiceTypeValueContainer.addAll(InvoiceTypeValueList);
+			InvoiceTypeValue.setContainerDataSource(InvoiceTypeValueContainer);
+			InvoiceTypeValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
+			InvoiceTypeValue.setItemCaptionPropertyId("name");
 			InvoiceTypeValue.removeItem(InvoiceType);
-		} else if (amount == 0) {
 		} else {
-			Item paymentRole = itemService.findById(ItemConstants.ITEM_PAYMENT_ROLE_CREDIT);
+			Item paymentRole = itemService.findById(ItemConstants.ITEM_PAYMENT_ROLE_DEBET);
 			paymentRoleValue.setValue(paymentRole);
-			
 			Item InvoiceType = itemService.findById(ItemConstants.ITEM_INVOICE_DEBET_NOTE);
+			ItemGroup InvoiceTypeValueGroup = new ItemGroup();
+			InvoiceTypeValueGroup.setId(ItemConstants.GROUP_INVOICE_TYPE);
+			List<Item> InvoiceTypeValueList = itemService.findByItemGroup(InvoiceTypeValueGroup);
+			BeanItemContainer<Item> InvoiceTypeValueContainer = new BeanItemContainer<Item>(Item.class);
+			InvoiceTypeValueContainer.addAll(InvoiceTypeValueList);
+			InvoiceTypeValue.setContainerDataSource(InvoiceTypeValueContainer);
+			InvoiceTypeValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
+			InvoiceTypeValue.setItemCaptionPropertyId("name");
 			InvoiceTypeValue.removeItem(InvoiceType);
 		}
 		
 		amount = Math.abs(amount);
 		AmountValue.setValue(df.format(amount));
 		
-		table.setColumnFooter("amount", df.format(totalAmount));
-		table.setColumnFooter("payAmount", df.format(payAmount));
 	}
 
 	// 获取cost对应的contractresource对应的LC
