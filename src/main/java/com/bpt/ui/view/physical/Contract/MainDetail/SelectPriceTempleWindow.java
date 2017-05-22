@@ -69,7 +69,7 @@ public class SelectPriceTempleWindow extends Window {
 		initUI();
 		initEvent();
 	}
-
+	
 	private void initEvent() {
 		searchBtn.addClickListener(e -> {
 			templeContainer.removeAllItems();

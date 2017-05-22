@@ -42,6 +42,7 @@ import com.bpt.entity.ContractresourceAmend;
 import com.bpt.entity.Item;
 import com.bpt.entity.ItemGroup;
 import com.bpt.entity.PriceIndex;
+import com.bpt.entity.ResourceComponent;
 import com.bpt.entity.ResourcePriceQp;
 import com.bpt.entity.ResourcePriceQpAmend;
 import com.bpt.entity.User;
@@ -60,6 +61,7 @@ import com.bpt.service.ContractresourceService;
 import com.bpt.service.ItemService;
 import com.bpt.service.PortService;
 import com.bpt.service.PriceIndexService;
+import com.bpt.service.ResourceComponentPenaltyService;
 import com.bpt.service.ResourceComponentService;
 import com.bpt.service.ResourcePriceQPService;
 import com.bpt.service.ResourcePriceQpAmendService;
@@ -106,6 +108,8 @@ import com.vaadin.ui.UI;
 import com.vaadin.ui.Upload;
 import com.vaadin.ui.Upload.SucceededEvent;
 import com.vaadin.ui.Upload.SucceededListener;
+import com.vaadin.ui.Window.CloseEvent;
+import com.vaadin.ui.Window.CloseListener;
 import com.vaadin.ui.VerticalLayout;
 
 @SuppressWarnings("serial")
@@ -150,6 +154,8 @@ public class ContractDetailMainView extends CustomComponent {
 	private ResourcePriceQpAmendService resourcePriceQpAmendService;
 
 	private ResourceComponentService resourceComponentService;
+	
+	private ResourceComponentPenaltyService resourceComponentPenaltyService;
 
 	private ContractShipmentEventService contractShipmentEventService;
 
@@ -290,7 +296,8 @@ public class ContractDetailMainView extends CustomComponent {
 		priceComponentService = context.getBean(PriceIndexService.class);
 		contractInvoiceService = context.getBean(ContractInvoiceService.class);
 		contractPaymentService = context.getBean(ContractPaymentService.class);
-
+		resourceComponentPenaltyService=context.getBean(ResourceComponentPenaltyService.class);
+				
 		setCaption(StringConstants.Main);
 
 		Panel panel = new Panel();
@@ -3674,6 +3681,14 @@ public class ContractDetailMainView extends CustomComponent {
 					addShipPartyWindow.setWidth("1000");
 
 					addShipPartyWindow.initData(resourceItem);
+					addShipPartyWindow.addCloseListener(new CloseListener() {
+						
+						@Override
+						public void windowClose(CloseEvent e) {
+							addShipPartyWindow.clearList();
+							
+						}
+					});
 
 					UI.getCurrent().addWindow(addShipPartyWindow);
 				});
@@ -4230,6 +4245,14 @@ public class ContractDetailMainView extends CustomComponent {
 					addShipPartyWindow = new AddCommodityWindow(context);
 					addShipPartyWindow.initData(resourceItem);
 					addShipPartyWindow.setWidth("1000");
+                    addShipPartyWindow.addCloseListener(new CloseListener() {
+						
+						@Override
+						public void windowClose(CloseEvent e) {
+							addShipPartyWindow.clearList();
+							
+						}
+					});
 					UI.getCurrent().addWindow(addShipPartyWindow);
 				});
 
@@ -4262,15 +4285,31 @@ public class ContractDetailMainView extends CustomComponent {
 	}
 
 	public void deleteContractResource(Contractresource resourceItem) {
-		//删除资源时判断是否进口，出口，进口需判断该资源是否已使用，出口补需判断
-		if(resourceItem.getContract().getRoleId().getName().equals("Sell")){
-			deleteContractResourcee(resourceItem);
-		}else if (resourceItem.getContract().getRoleId().getName().equals("Buy")){
-			Double useAmount = contractresourceService.findCounterPartyAmnout(resourceItem.getCounterpartyResource());
-			if (useAmount != null) {
-				NotificationUtil.show("This Resouce has been allocated, Cannot be delete!");
-			} else {
-				deleteContractResourcee(resourceItem);
+
+		Double useAmount = contractresourceService.findCounterPartyAmnout(resourceItem.getCounterpartyResource());
+		if (useAmount != null) {
+			NotificationUtil.show("This Resouce has been allocated, Cannot be delete!");
+		} else {
+			resourcePriceQPService.deleteByContractresource(resourceItem);
+			//删除resourceComponent之前，先删除resourceComponentPenalty
+			List<ResourceComponent> resourceComponentList = resourceComponentService.findByContractresource(resourceItem);
+			for(ResourceComponent resourceComponent:resourceComponentList){
+				resourceComponentPenaltyService.deleteByResourceComponent(resourceComponent);
+			}
+			resourceComponentService.deleteByContractresource(resourceItem);
+			contractresourcePriceService.deleteByContractResource(resourceItem);
+			contractresourceService.delete(resourceItem);
+			if (resourceItem.getCounterpartyResource() != null) {
+				Double CTuseAmount = contractresourceService
+						.findCounterPartyAmnout(resourceItem.getCounterpartyResource());
+				if (CTuseAmount != null) {
+					resourceItem.getCounterpartyResource()
+							.setBalQty(resourceItem.getCounterpartyResource().getQuantity() - CTuseAmount);
+				} else {
+					resourceItem.getCounterpartyResource()
+							.setBalQty(resourceItem.getCounterpartyResource().getQuantity());
+				}
+				contractresourceService.save(resourceItem.getCounterpartyResource());
 			}
 		}		
 	}
