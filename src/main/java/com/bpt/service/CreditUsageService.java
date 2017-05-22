@@ -39,14 +39,15 @@ public class CreditUsageService {
 				 +" LEFT JOIN item ti ON ti.id = t3.typeId"
 				 +" LEFT JOIN item tc ON tc.id = t3.cuurId" 
 				 +" LEFT JOIN ("
-				 +" select sum(lc_amount) as amount,issue_bank_id,lc_currency_id,lc_type_id from letterofcredit"
+				 +" select sum(lc_amount+ lc_amount*positive_tolerance/100) as amount,issue_bank_id,lc_currency_id,lc_type_id from letterofcredit"
 				 +" where status_id in ("
 				 + ItemConstants.ITEM_LC_Approved+","
 				 + ItemConstants.ITEM_Bank_Issued +","
 				 + ItemConstants.ITEM_LC_Submited +","
 				 + ItemConstants.ITEM_LC_SENT+","
 				 + ItemConstants.ITEM_LC_AMEND+""
-				 + ")"
+				 + ") "
+				 + "and imported = '"+ItemConstants.ITEM_LC_IMPORT_STR+"' "
 				 +" group by issue_bank_id,lc_currency_id,lc_type_id"
 				 	+" ) ts ON bc.bank = ts.issue_bank_id AND t3.cuurId = ts.lc_currency_id and typeId = ts.lc_type_id";
 

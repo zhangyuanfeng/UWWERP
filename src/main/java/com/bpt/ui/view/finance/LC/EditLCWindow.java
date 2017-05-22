@@ -86,6 +86,8 @@ public class EditLCWindow extends Window {
 	
 	private Button rejected;
 	
+	private TextField settlingAmt;
+	
 	private ItemService itemService;
 	
 	private CompanyService companyService;
@@ -465,6 +467,12 @@ public class EditLCWindow extends Window {
 		mainLayout.addComponent(ActionLayout);
 		mainLayout.setComponentAlignment(ActionLayout, Alignment.MIDDLE_CENTER);
 		
+		settlingAmt = new TextField();
+		settlingAmt.setConverter(Double.class);
+		settlingAmt.addStyleName("erp-form-control");
+		ActionLayout.addComponent(settlingAmt);
+//		ActionLayout.setComponentAlignment(settlingAmt, Alignment.MIDDLE_CENTER);
+		
 		save = new Button(StringConstants.UPDATE);
 		save.addStyleName("erp-btn erp-primary erp-mr-5");
 
@@ -476,6 +484,8 @@ public class EditLCWindow extends Window {
 		
 		ActionLayout.addComponent(rejected);
 		ActionLayout.setComponentAlignment(rejected, Alignment.MIDDLE_CENTER);
+
+		
 		
 		initEvent();
 	}
@@ -517,8 +527,13 @@ public class EditLCWindow extends Window {
 				lc = lcService.save(lc);
 			}else if (lc.getStatus().getId() == eu.getId(LCStatus.issued)){
 				Item updateToStatus = new Item();
-				updateToStatus.setId(eu.getId(LCStatus.completed));
-				lc.setStatus(updateToStatus);
+				Double s = Double.parseDouble(settlingAmt.getValue());
+				if (s.equals(lc.getSettlingAmt())){
+					updateToStatus.setId(eu.getId(LCStatus.Expired));
+					lc.setStatus(updateToStatus);
+				}
+				lc.setSettledAmt(s+lc.getSettledAmt());
+				
 				lc = lcService.save(lc);
 			}
 			
@@ -533,7 +548,8 @@ public class EditLCWindow extends Window {
 			commitAfter();	
 		});
 	}
-	
+
+
 	private Table buildTable() {
 		table = new Table();
 		table.addStyleName("erp-table erp-table-striped");
@@ -703,16 +719,24 @@ public class EditLCWindow extends Window {
 			table.setPageLength(table.getItemIds().size());
 			
 			if(lc.getStatus().getId() == ItemConstants.ITEM_LC_Pending_Approval){
+				settlingAmt.setVisible(false);
 				save.setCaption("Update Bank Info");
 				rejected.setVisible(false);
 			}else if(lc.getStatus().getId() == ItemConstants.ITEM_LC_Approved){
+				settlingAmt.setVisible(false);
 				save.setCaption("Submited to Bank");
 				rejected.setVisible(false);
 			}else if(lc.getStatus().getId() == ItemConstants.ITEM_LC_Submited){
+				settlingAmt.setVisible(false);
 				save.setCaption("LC Issued");
 				rejected.setVisible(true);
 			}else if(lc.getStatus().getId() == eu.getId(LCStatus.issued)){
-				save.setCaption(LCStatus.completed.getName());
+				settlingAmt.setValue(lc.getSettlingAmt().toString());
+				save.setCaption(LCStatus.Expired.getName());
+				rejected.setVisible(false);
+			}else{
+				settlingAmt.setVisible(false);
+				save.setVisible(false);
 				rejected.setVisible(false);
 			}
 			
