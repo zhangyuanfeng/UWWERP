@@ -189,6 +189,7 @@ public class EditPriceComponentWindow extends Window {
 		Label precision = new Label(StringConstants.PRECISION);
 		gridLayout.addComponent(precision, 0, 3);
 		PrecisionValue = new TextField();
+		
 		PrecisionValue.setRequired(true);
 		PrecisionValue.setRequiredError("Precision can not be null.");
 		PrecisionValue.addValidator(new RegexpValidator("^\\d{1,10}$", "The Precision is a positive integer."));
@@ -196,6 +197,7 @@ public class EditPriceComponentWindow extends Window {
 		gridLayout.addComponent(PrecisionValue, 1, 3);
 
 		PrecisionValue.addValueChangeListener(e -> {
+			    PrecisionValue.setValue(PrecisionValue.getValue().trim());
 			try {
 				PrecisionValue.validate();
 				submitButton.setEnabled(true);
@@ -450,6 +452,13 @@ public class EditPriceComponentWindow extends Window {
 				precision.setValue(elementData.getPrecisionValue().toString());
 			precision.addValueChangeListener(e -> {
 				try {
+					String str = precision.getValue();
+					String newStr = precision.getValue().trim().replaceAll(",", "");
+					
+					if(!str.equals(newStr)){
+						precision.setValue(newStr);
+						return;
+					}
 					precision.validate();
 					submitButton.setEnabled(true);
 				} catch (InvalidValueException invalidValueException) {
