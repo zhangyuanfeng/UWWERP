@@ -5,9 +5,11 @@ import java.text.SimpleDateFormat;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 
+import com.bpt.entity.Contract;
 import com.bpt.entity.ContractPayment;
 import com.bpt.entity.Item;
 import com.bpt.service.ContractPaymentService;
+import com.bpt.service.ContractService;
 import com.bpt.ui.view.BaseView;
 import com.bpt.ui.view.finance.FinanceView;
 import com.constant.ItemConstants;
@@ -37,12 +39,14 @@ public class ReceivePayMent extends CustomComponent implements BaseView{
 	private Table table;
 	private ApplicationContext context;
 	private ContractPaymentService contractPaymentService;
+	private ContractService contractService;
 	private Button addBtn;
 	
 	
 	public ReceivePayMent(@Autowired ApplicationContext context){
 		this.context=context;
 		contractPaymentService=context.getBean(ContractPaymentService.class);
+		contractService=context.getBean(ContractService.class);
 		initUI();
 		initData();
 		initEvent();
@@ -174,7 +178,12 @@ public class ReceivePayMent extends CustomComponent implements BaseView{
 			@Override
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
 				ContractPayment elementData = (ContractPayment) itemId;
-				return new Label(elementData.getContractId() == null ? null : elementData.getContractId().getContractId());
+				if (elementData.getContractId() != null){
+					Contract contract = contractService.findById(elementData.getContractId());
+					return new Label(contract.getContractId());
+				}else{
+					return new Label();
+				}
 
 			}
 		});
