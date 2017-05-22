@@ -110,7 +110,7 @@ import com.vaadin.ui.VerticalLayout;
 
 @SuppressWarnings("serial")
 @Component
-// @UIScope
+@UIScope
 public class ContractDetailMainView extends CustomComponent {
 
 	private VerticalLayout mainInfoLayout;
