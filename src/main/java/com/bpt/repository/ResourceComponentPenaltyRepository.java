@@ -4,7 +4,9 @@ import java.util.List;
 
 import org.springframework.data.repository.CrudRepository;
 import org.springframework.stereotype.Repository;
+import org.springframework.transaction.annotation.Transactional;
 
+import com.bpt.entity.Contractresource;
 import com.bpt.entity.ResourceComponent;
 import com.bpt.entity.ResourceComponentPenalty;
 
@@ -13,5 +15,9 @@ public interface ResourceComponentPenaltyRepository extends CrudRepository<Resou
 	
 	
 	public List<ResourceComponentPenalty> findByResourceComponent(ResourceComponent resourceComponent);
+	
+	@Transactional
+	public void deleteByResourceComponent(ResourceComponent resourceComponent);
+
 
 }
