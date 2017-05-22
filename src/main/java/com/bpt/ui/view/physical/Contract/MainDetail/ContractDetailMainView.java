@@ -4262,31 +4262,37 @@ public class ContractDetailMainView extends CustomComponent {
 	}
 
 	public void deleteContractResource(Contractresource resourceItem) {
-
-		Double useAmount = contractresourceService.findCounterPartyAmnout(resourceItem.getCounterpartyResource());
-		if (useAmount != null) {
-			NotificationUtil.show("This Resouce has been allocated, Cannot be delete!");
-		} else {
-			resourcePriceQPService.deleteByContractresource(resourceItem);
-			resourceComponentService.deleteByContractresource(resourceItem);
-			contractresourcePriceService.deleteByContractResource(resourceItem);
-			contractresourceService.delete(resourceItem);
-			if (resourceItem.getCounterpartyResource() != null) {
-				Double CTuseAmount = contractresourceService
-						.findCounterPartyAmnout(resourceItem.getCounterpartyResource());
-				if (CTuseAmount != null) {
-					resourceItem.getCounterpartyResource()
-							.setBalQty(resourceItem.getCounterpartyResource().getQuantity() - CTuseAmount);
-				} else {
-					resourceItem.getCounterpartyResource()
-							.setBalQty(resourceItem.getCounterpartyResource().getQuantity());
-				}
-				contractresourceService.save(resourceItem.getCounterpartyResource());
+		//删除资源时判断是否进口，出口，进口需判断该资源是否已使用，出口补需判断
+		if(resourceItem.getContract().getRoleId().getName().equals("Sell")){
+			deleteContractResourcee(resourceItem);
+		}else if (resourceItem.getContract().getRoleId().getName().equals("Buy")){
+			Double useAmount = contractresourceService.findCounterPartyAmnout(resourceItem.getCounterpartyResource());
+			if (useAmount != null) {
+				NotificationUtil.show("This Resouce has been allocated, Cannot be delete!");
+			} else {
+				deleteContractResourcee(resourceItem);
 			}
-
-			refreshCommodity();
+		}		
+	}
+	
+	public void deleteContractResourcee(Contractresource resourceItem){
+		resourcePriceQPService.deleteByContractresource(resourceItem);
+		resourceComponentService.deleteByContractresource(resourceItem);
+		contractresourcePriceService.deleteByContractResource(resourceItem);
+		contractresourceService.delete(resourceItem);
+		if (resourceItem.getCounterpartyResource() != null) {
+			Double CTuseAmount = contractresourceService
+					.findCounterPartyAmnout(resourceItem.getCounterpartyResource());
+			if (CTuseAmount != null) {
+				resourceItem.getCounterpartyResource()
+						.setBalQty(resourceItem.getCounterpartyResource().getQuantity() - CTuseAmount);
+			} else {
+				resourceItem.getCounterpartyResource()
+						.setBalQty(resourceItem.getCounterpartyResource().getQuantity());
+			}
+			contractresourceService.save(resourceItem.getCounterpartyResource());
 		}
-
+		refreshCommodity();
 	}
 
 	public Contract getContract() {
