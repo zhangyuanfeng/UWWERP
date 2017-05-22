@@ -88,9 +88,8 @@ public class ContractPayment implements Serializable, BaseEntity {
 	@JoinColumn(name = "payment_role_id")
 	private Item payRole;
 
-	@ManyToOne(fetch = FetchType.EAGER)
-	@JoinColumn(name = "contract_id")
-	private Contract contractId;
+	@Column(name = "contract_id")
+	private Integer contractId;
 
 	public ContractPayment() {
 	}
@@ -247,11 +246,11 @@ public class ContractPayment implements Serializable, BaseEntity {
 		this.payRole = payRole;
 	}
 
-	public Contract getContractId() {
+	public Integer getContractId() {
 		return contractId;
 	}
 
-	public void setContractId(Contract contractId) {
+	public void setContractId(Integer contractId) {
 		this.contractId = contractId;
 	}
 	

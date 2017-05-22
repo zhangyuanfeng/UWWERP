@@ -258,8 +258,8 @@ public class AddContractCostWindow extends Window {
 		Label UnitPrice = new Label(StringConstants.Unit_Price);
 		gridLayout.addComponent(UnitPrice, 2, 1);
 		unitPriceValue = new TextField();
-		unitPriceValue.addValidator(new RegexpValidator("^[-+]?[0-9]+(.\\d{0,4})?$",
-				"The Unit Price is a Double and has 1-4 decimal places."));
+		unitPriceValue.addValidator(new RegexpValidator("^[-+]?[0-9]+(.\\d{0,8})?$",
+				"The Unit Price is a Double and has 1-8 decimal places."));
 		gridLayout.addComponent(unitPriceValue, 3, 1);
 
 		unitPriceValue.addValueChangeListener(e -> {
@@ -295,7 +295,7 @@ public class AddContractCostWindow extends Window {
 		gridLayout.addComponent(Quantity, 4, 1);
 		quantityValue = new TextField();
 		quantityValue.addValidator(
-				new RegexpValidator("^[-+]?[0-9]+(.\\d{0,3})?$", "The Quality is a Double and has 1-3 decimal places."));
+				new RegexpValidator("^[-+]?[0-9]+(.\\d{0,8})?$", "The Quality is a Double and has 1-8 decimal places."));
 		gridLayout.addComponent(quantityValue, 5, 1);
 
 		quantityValue.addValueChangeListener(e -> {

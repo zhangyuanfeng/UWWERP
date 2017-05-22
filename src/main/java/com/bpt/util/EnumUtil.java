@@ -12,6 +12,7 @@ import com.bpt.entity.ItemGroup;
 import com.bpt.service.ItemGroupService;
 import com.bpt.service.ItemService;
 import com.constant.LCStatus;
+import com.constant.TRStatus;
 @Service
 public class EnumUtil implements ApplicationContextAware{
 
@@ -27,6 +28,10 @@ public class EnumUtil implements ApplicationContextAware{
 		if(val instanceof LCStatus){
 			ItemGroup ig = igs.findByName("L/C Status");
 			ret = is.findByItemGroupAndName(ig, ((LCStatus) val).getName()).getId();
+		}
+		if(val instanceof TRStatus){
+			ItemGroup ig = igs.findByName("TR Status");
+			ret = is.findByItemGroupAndName(ig, ((TRStatus) val).getName()).getId();
 		}
 		
 		return ret;

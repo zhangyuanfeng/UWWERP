@@ -972,6 +972,7 @@ public class StringConstants {
 	public static final String Date_of_Expiry = "Date of Expiry";
 	public static final String Place_of_Expiry = "Place of Expiry";
 	public static final String LC_Amount = "L/C Amount";
+	public static final String Settled_Amount = "L/C Settled";
 	public static final String APT = "Amount Positive Tolerance %";
 	public static final String ANT = "Amount Negative Tolerance %";
 	public static final String LC_Amount_Calculation = "L/C Amount Calculation";
@@ -1301,6 +1302,9 @@ public class StringConstants {
 	public static final String LP_MOISTURE = "LP_Moisture";
 
 	public static final String SERVER_UAT = "UAT";
+	
+	public static final String Remaining_Amount = "Remaining Amount";
+	public static final String Settling_Amt = "Settling Amt";
 	
 	public static final String OFFER_CONFIRM_DATE ="Offer Confirm Date";
 }

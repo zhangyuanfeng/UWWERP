@@ -194,43 +194,47 @@ public class MyRejectTaskView extends CustomComponent implements BaseView,LCFina
 
 			ExecutionEntity execEntity = (ExecutionEntity)exec;
 			
-			Task task = taskService.createTaskQuery().processDefinitionId(execEntity.getProcessDefinitionId()).list().get(0);
+			List<Task> taskList = taskService.createTaskQuery().processDefinitionId(execEntity.getProcessDefinitionId()).list();
 			
-			//taskId
-			taskRespond.setTaskId(task.getId());
-			
-			//processName
-	    	ProcessDefinition processDefinition = repositoryService.createProcessDefinitionQuery().processDefinitionId(execEntity.getProcessDefinitionId()).singleResult();
-			taskRespond.setProcessName(processDefinition.getName());
-			//taskName
-			taskRespond.setTaskName(task.getName());
-			
-			//taskRef
-	    	String costId = (String) runtimeService.getVariable(execEntity.getId(), "eventId"); 	
-	    	String costType = (String) runtimeService.getVariable(execEntity.getId(), "eventType");  	    	
-	    	String refNo = "";
-	    	
-			if (costType.equals("Contract")) {
-				refNo = contractService.findContractIdById(NumberUtils.parseInt(costId));
-			} else if (costType.equals("ComodityCost") || costType.equals("Cost")) {
-				ContractCost contractCost = contractCostService.findById(NumberUtils.parseInt(costId));
-				if (contractCost != null) {
-					refNo = contractCost.getContract().getContractId();
-				}
-			} else if (costType.equals("LC")) {
-				refNo = lcService.findResourceRefByLcId(NumberUtils.parseInt(costId));
-			} else if (costType.equals("Payment")) {
-				refNo = contractPaymentService.findPaymentRefById(NumberUtils.parseInt(costId));
-			} else if (costType.equals("Invoice")) {
-				refNo = contractInvoiceService.findInvoiceRefById(NumberUtils.parseInt(costId));
-			} 
-			
-			taskRespond.setTaskRef(refNo);
-			
-			taskRespond.setTaskTime(task.getCreateTime());
-			taskRespond.setEventUser((String) taskService.getVariable(task.getId(), "eventUser"));
-
-			taskRespondList.add(taskRespond);			
+			if(taskList.size() > 0){
+				Task task = taskService.createTaskQuery().processDefinitionId(execEntity.getProcessDefinitionId()).list().get(0);
+				
+				//taskId
+				taskRespond.setTaskId(task.getId());
+				
+				//processName
+		    	ProcessDefinition processDefinition = repositoryService.createProcessDefinitionQuery().processDefinitionId(execEntity.getProcessDefinitionId()).singleResult();
+				taskRespond.setProcessName(processDefinition.getName());
+				//taskName
+				taskRespond.setTaskName(task.getName());
+				
+				//taskRef
+		    	String costId = (String) runtimeService.getVariable(execEntity.getId(), "eventId"); 	
+		    	String costType = (String) runtimeService.getVariable(execEntity.getId(), "eventType");  	    	
+		    	String refNo = "";
+		    	
+				if (costType.equals("Contract")) {
+					refNo = contractService.findContractIdById(NumberUtils.parseInt(costId));
+				} else if (costType.equals("ComodityCost") || costType.equals("Cost")) {
+					ContractCost contractCost = contractCostService.findById(NumberUtils.parseInt(costId));
+					if (contractCost != null) {
+						refNo = contractCost.getContract().getContractId();
+					}
+				} else if (costType.equals("LC")) {
+					refNo = lcService.findResourceRefByLcId(NumberUtils.parseInt(costId));
+				} else if (costType.equals("Payment")) {
+					refNo = contractPaymentService.findPaymentRefById(NumberUtils.parseInt(costId));
+				} else if (costType.equals("Invoice")) {
+					refNo = contractInvoiceService.findInvoiceRefById(NumberUtils.parseInt(costId));
+				} 
+				
+				taskRespond.setTaskRef(refNo);
+				
+				taskRespond.setTaskTime(task.getCreateTime());
+				taskRespond.setEventUser((String) taskService.getVariable(task.getId(), "eventUser"));
+	
+				taskRespondList.add(taskRespond);	
+			}
 		}
 		container.addAll(taskRespondList);
 	}

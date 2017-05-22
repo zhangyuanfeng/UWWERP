@@ -211,7 +211,7 @@ public class NoticeView extends CustomComponent implements BaseView, View {
 
 				ContractPayment contractPayment = new ContractPayment();
 				contractPayment.setPaymentRef(contractPaymentService.findPaymentRef());
-				contractPayment.setContractId(payment.getContract());
+				contractPayment.setContractId(payment.getContract().getId());
 				contractPayment.setCounterparty(payment.getContract().getCounterpartyId());
 				contractPayment.setRequester(payment.getContract().getOperationUserId());
 				contractPayment.setCreateTime(new Date());

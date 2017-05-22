@@ -9,6 +9,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 
 import com.bpt.entity.Contract;
+import com.bpt.entity.ContractStatus;
 import com.bpt.entity.Item;
 import com.bpt.entity.Letterofcredit;
 import com.bpt.service.ItemService;
@@ -17,6 +18,7 @@ import com.bpt.ui.view.BaseView;
 import com.bpt.ui.view.finance.FinanceView;
 import com.bpt.ui.view.physical.Contract.LC.BrowseLCWindow;
 import com.bpt.util.EnumUtil;
+import com.bpt.util.ListViewAnnotation;
 import com.constant.ItemConstants;
 import com.constant.LCStatus;
 import com.constant.StringConstants;
@@ -40,7 +42,9 @@ import com.vaadin.ui.VerticalLayout;
 @SuppressWarnings("serial")
 @UIScope
 @SpringView(name = LCFinanceView.FINANCE_LC_VIEW)
+//@ListViewAnnotation(pathName="LC Pending Update",parentViewName=FinanceView.FINANCE_VIEW , viewName =LCFinanceView.FINANCE_LC_VIEW, rowEntityClass = Contract.class)
 public class LCFinanceView extends CustomComponent implements BaseView, LCFinanceRefresh {
+	
 	public final static String FINANCE_LC_VIEW = "finance_LCView";
 
 	private BeanItemContainer<Letterofcredit> container;
@@ -55,8 +59,6 @@ public class LCFinanceView extends CustomComponent implements BaseView, LCFinanc
 	private LCService lcService;
 
 	private TaskService taskService;
-	
-
 	private EnumUtil eu;
 	
 	public LCFinanceView(@Autowired ApplicationContext context) {
@@ -79,6 +81,7 @@ public class LCFinanceView extends CustomComponent implements BaseView, LCFinanc
 		VerticalLayout contentLayout = new VerticalLayout();
 		contentLayout.setSpacing(true);
 		contentLayout.setSizeFull();
+		contentLayout.addComponent(buildMenuBar());
 		mainLayout.addComponent(contentLayout);
 		mainLayout.setExpandRatio(contentLayout, 1f);
 
@@ -99,7 +102,6 @@ public class LCFinanceView extends CustomComponent implements BaseView, LCFinanc
 		List<Item> statusList = itemService.findByGroup(ItemConstants.GROUP_LC_STATUS);
 		for (Item item : statusList) {
 			status.addItem(item.getName(), new SearchCommand(item)).setCheckable(true);
-
 		}
 		return status;
 
@@ -147,9 +149,10 @@ public class LCFinanceView extends CustomComponent implements BaseView, LCFinanc
 		table.setColumnHeader("status", StringConstants.STATUS);
 		table.setColumnHeader("issuingBank", StringConstants.Issuing_Bank);
 		table.setColumnHeader("lcAmount", StringConstants.LC_Amount);
+		table.setColumnHeader("settledAmt", StringConstants.Settled_Amount);
 		table.setColumnHeader("currency", StringConstants.LC_Currency);
 		table.setColumnHeader("type", StringConstants.LC_Type);
-		table.setColumnHeader("expiryDate", StringConstants.Expiry_Date);
+		table.setColumnHeader("actualLCExpiryDate", StringConstants.Expiry_Date);
 		table.setColumnHeader("action", StringConstants.ACTION);
 
 		table.addGeneratedColumn("status", new ColumnGenerator() { // or instead
@@ -272,8 +275,8 @@ public class LCFinanceView extends CustomComponent implements BaseView, LCFinanc
 			}
 		});
 
-		table.setVisibleColumns("lcReference", "lcShortDesc", "lcDate", "imported", "status", "issuingBank", "lcAmount",
-				"currency", "type", "expiryDate", "action");
+		table.setVisibleColumns("lcReference", "lcShortDesc", "lcDate", "imported", "status", "issuingBank", "lcAmount","settledAmt",
+				"currency", "type", "actualLCExpiryDate", "action");
 		table.setSizeFull();
 
 		return table;

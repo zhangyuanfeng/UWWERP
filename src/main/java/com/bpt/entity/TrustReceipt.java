@@ -12,6 +12,7 @@ import javax.persistence.JoinColumn;
 import javax.persistence.ManyToOne;
 import javax.persistence.NamedQuery;
 import javax.persistence.Table;
+import javax.persistence.Transient;
 
 import com.bpt.aop.history.BaseEntity;
 
@@ -62,6 +63,21 @@ public class TrustReceipt implements Serializable, BaseEntity {
 
 	@Column(name = "update_time")
 	private Date updateDate;
+
+	@Column(name = "settled_amt")
+	private Double settledAmt;
+	
+	@Transient
+	private Double settlingAmt;
+	
+	public Double getSettlingAmt() {
+		return settlingAmt==null?this.amount-(this.settledAmt==null?0:this.settledAmt):settlingAmt;
+//		return settlingAmt;
+	}
+
+	public void setSettlingAmt(Double settlingAmt) {
+		this.settlingAmt = settlingAmt;
+	}
 
 	public Integer getId() {
 		return id;
@@ -159,6 +175,15 @@ public class TrustReceipt implements Serializable, BaseEntity {
 		this.updateDate = updateDate;
 	}
 
+	public Double getSettledAmt() {
+		return settledAmt==null?0:settledAmt;
+//		return settledAmt;
+	}
+
+	public void setSettledAmt(Double settledAmt) {
+		this.settledAmt = settledAmt;
+	}
+
 	@Override
 	public int hashCode() {
 		final int prime = 31;
@@ -253,6 +278,13 @@ public class TrustReceipt implements Serializable, BaseEntity {
 				return false;
 		} else if (!usageDate.equals(other.usageDate))
 			return false;
+		
+		if (settledAmt == null) {
+			if (other.settledAmt != null)
+				return false;
+		}else if (!settledAmt.equals(other.settledAmt))
+			return false;
+		
 		return true;
 	}
 
