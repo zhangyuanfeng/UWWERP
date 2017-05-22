@@ -668,18 +668,7 @@ public class AddContractEventWindow extends Window {
 
 				if (eventType.getId().intValue() != ItemConstants.ITEM_DISPORT_DECLARATION)
 					contractShipmentEventService.save(contractShipmentEvent, contractEventFileList);
-/* 测试				
-				List<ResourceComponent> resourceComponentList = getActualResultsParameter((Contractresource) resourceValue.getValue(), contractShipmentEvent);
-				if (!ObjectUtils.isEmpty(CommodityValueList)) {
-					for (ResourceComponent component : resourceComponentList) {
-						System.out.print(component.getPriceComponent().getComponentName());
-						System.out.print("<-->");
-						System.out.print(component.getValue());
-						System.out.print("<-->");
-						System.out.println(component.getComponentName());
-					}
-				}
-*/				
+
 				contractShipmentEvents.add(contractShipmentEvent);
 			}
 
