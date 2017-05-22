@@ -31,6 +31,7 @@ import com.bpt.service.PriceIndexService;
 import com.bpt.service.ResourceComponentService;
 import com.bpt.ui.component.MessageBox;
 import com.bpt.util.NotificationUtil;
+import com.bpt.util.NumberUtils;
 import com.bpt.util.ObjectUtils;
 import com.bpt.util.StringUtils;
 import com.bpt.util.calculate.ExpressionCalculateService;
@@ -754,7 +755,7 @@ public class ResourceCard extends CustomComponent {
 		else 
 			totalQtyValue.setValue(qtyFormat.format(WMTamount));
 		
-		if (StringUtils.isTrimEmpty(totalQtyValue.getValue())) {
+		if (NumberUtils.parseDouble(totalQtyValue.getValue()) == 0) {
 			totalQty = resourceItem.getQuantity() == null ? 0D : resourceItem.getQuantity();
 			totalQtyValue.setValue(qtyFormat.format(totalQty));
 		}
@@ -770,8 +771,8 @@ public class ResourceCard extends CustomComponent {
 		if (uint.startsWith("DMT"))
 			bal = DMTamount;
 		
-		if (StringUtils.isTrimEmpty(totalQtyValue.getValue())) {
-			bal = new BigDecimal(totalQty);
+		if (bal.compareTo(new BigDecimal(0)) == 0) {
+			bal = new BigDecimal(totalQtyValue.getValue());
 		}
 		
 		Double used = 0D;

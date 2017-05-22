@@ -11,6 +11,7 @@ import org.springframework.context.ApplicationContext;
 import com.bpt.configure.FtpSource;
 import com.bpt.entity.Company;
 import com.bpt.entity.Contract;
+import com.bpt.entity.ContractCost;
 import com.bpt.entity.ContractEventFile;
 import com.bpt.entity.ContractInvoice;
 import com.bpt.entity.ContractInvoiceDetail;
@@ -184,6 +185,7 @@ public class ViewContractInvoiceWindow extends Window {
 		table.setColumnHeader("resrouceRef", StringConstants.RESOURCE_REF);
 		table.setColumnHeader("costId", StringConstants.Cost_ID);
 		table.setColumnHeader("costType", StringConstants.Cost_Type);
+		table.setColumnHeader("paymentRole", StringConstants.Payment_Role);
 		table.setColumnHeader("counterParty", StringConstants.COUNTER_PARTY);
 		table.setColumnHeader("costDetail", StringConstants.Cost_Detail);
 		table.setColumnHeader("amount", StringConstants.Total_Amount);
@@ -195,6 +197,7 @@ public class ViewContractInvoiceWindow extends Window {
 		table.addContainerProperty("contractRef", Label.class, null);
 		table.addContainerProperty("resrouceRef", Label.class, null);
 		table.addContainerProperty("costType", Label.class, null);
+		table.addContainerProperty("paymentRole", Label.class, null);
 		table.addContainerProperty("counterParty", Label.class, null);
 		table.addContainerProperty("costDetail", Label.class, null);
 		table.addContainerProperty("balAmount", Label.class, null);
@@ -204,7 +207,7 @@ public class ViewContractInvoiceWindow extends Window {
 		table.addContainerProperty("currency", Label.class, null);
 		table.addContainerProperty("costId", Label.class, null);
 
-		table.setVisibleColumns("contractRef", "resrouceRef", "costId", "costType", "counterParty", "costDetail",
+		table.setVisibleColumns("contractRef", "resrouceRef", "costId", "costType", "paymentRole", "counterParty", "costDetail",
 				"amount", "balAmount", "percentage", "payAmount", "currency");
 		mainLayout.addComponent(table);
 
@@ -282,6 +285,7 @@ public class ViewContractInvoiceWindow extends Window {
 
 		linkInvoiceTable.setColumnHeader("invoiceRef", StringConstants.Invoice_Ref);
 		linkInvoiceTable.setColumnHeader("counterParty", StringConstants.COUNTER_PARTY);
+		linkInvoiceTable.setColumnHeader("paymentRole", StringConstants.Payment_Role);
 		linkInvoiceTable.setColumnHeader("status", StringConstants.STATUS);
 		linkInvoiceTable.setColumnHeader("amount", StringConstants.AMOUNT);
 		linkInvoiceTable.setColumnHeader("offsetamount", StringConstants.Offset_Amount);
@@ -306,6 +310,16 @@ public class ViewContractInvoiceWindow extends Window {
 				if (contractInvoice.getCounterpartyId() == null)
 					return null;
 				return new Label(contractInvoice.getCounterpartyId().getCompanyCode());
+			}
+		});
+		linkInvoiceTable.addGeneratedColumn("paymentRole", new ColumnGenerator() {
+
+			@Override
+			public Object generateCell(Table source, Object itemId, Object columnId) {
+				ContractInvoice contractInvoice = ((ContractInvoiceOffset) itemId).getLinkContractInvoice();
+				if (contractInvoice.getPaymentRole() == null)
+					return null;
+				return new Label(contractInvoice.getPaymentRole().getName());
 			}
 		});
 		linkInvoiceTable.addGeneratedColumn("status", new ColumnGenerator() {
@@ -362,7 +376,7 @@ public class ViewContractInvoiceWindow extends Window {
 			}
 		});
 
-		linkInvoiceTable.setVisibleColumns("invoiceRef", "counterParty", "status", "amount", "offsetamount", "currency",
+		linkInvoiceTable.setVisibleColumns("invoiceRef", "counterParty", "paymentRole", "status", "amount", "offsetamount", "currency",
 				"detail");
 		return linkInvoiceTable;
 	}
@@ -379,45 +393,64 @@ public class ViewContractInvoiceWindow extends Window {
 
 		j = 1;
 		for (ContractInvoiceDetail invoiceDetail : InvoiceDetailList) {
-			Label contractRef = new Label(invoiceDetail.getContractCost().getContract().getContractId());
-			Contractresource contractresource = invoiceDetail.getContractCost().getContractresource();
+			if (invoiceDetail.getContractCost() == null) {
+				continue;
+			}
+			
+			ContractCost contractCost = invoiceDetail.getContractCost();
+			
+			Label contractRef = new Label(contractCost.getContract().getContractId());
+			
+			Contractresource contractresource = contractCost.getContractresource();
 			Label resourceRef;
 			if (contractresource != null) {
 				resourceRef = new Label(invoiceDetail.getContractCost().getContractresource().getResourceRef());
 			} else {
 				resourceRef = new Label(invoiceDetail.getContractCost().getContract().getContractId());
 			}
-			Label costType = new Label(invoiceDetail.getContractCost().getCostType().getName());
-			Label costDetail = new Label(invoiceDetail.getContractCost().getDetail());
-			Label counterParty = new Label(invoiceDetail.getContractCost().getCompany().getCompanyCode());
+			
+			Label costType = new Label(contractCost.getCostType().getName());
+			
+			Label paymentRole = new Label();
+			if (contractCost.getPaymentRole() != null) {
+				paymentRole.setValue(contractCost.getPaymentRole().getName());
+			}
+			
+			Label costDetail = new Label(contractCost.getDetail());
+			Label counterParty = new Label(contractCost.getCompany().getCompanyCode());
 
-			Double amountValue = invoiceDetail.getContractCost().getAmount() == null ? 0D
-					: invoiceDetail.getContractCost().getAmount();
+			Double amountValue = contractCost.getAmount() == null ? 0D : contractCost.getAmount();
 			Label amount = new Label(df.format(amountValue));
 
-			Double bal = invoiceDetail.getContractCost().getAmount() - contractInvoiceDetailService
-					.findTotalInvoiceAmountByContractCost(invoiceDetail.getContractCost());
+			Double bal = contractCost.getAmount() - contractInvoiceDetailService
+					.findTotalInvoiceAmountByContractCost(contractCost);
 			Label balAmount = new Label(df.format(bal));
+			
 			Double pg = invoiceDetail.getPercentage() == null ? 0D : invoiceDetail.getPercentage();
 			Label percentage = new Label(df.format(pg));
-			Label currency = new Label(invoiceDetail.getContractCost().getCurrency().getName());
+			
+			Label currency = new Label(contractCost.getCurrency().getName());
 
 			Double payAmountValue = invoiceDetail.getAmount() == null ? 0D : invoiceDetail.getAmount();
 			Label payAmount = new Label(df.format(payAmountValue));
-			Label costId = new Label(invoiceDetail.getContractCost().getId().toString());
+			
+			Label costId = new Label(contractCost.getId().toString());
 
-			Object[] linesTypical = new Object[11];
+			Object[] linesTypical = new Object[12];
 			linesTypical[0] = contractRef;
 			linesTypical[1] = resourceRef;
 			linesTypical[2] = costId;
 			linesTypical[3] = costType;
 			linesTypical[5] = costDetail;
-			linesTypical[4] = counterParty;
-			linesTypical[6] = amount;
-			linesTypical[7] = balAmount;
-			linesTypical[8] = percentage;
-			linesTypical[9] = payAmount;
-			linesTypical[10] = currency;
+			linesTypical[4] = paymentRole;
+			linesTypical[5] = counterParty;
+			linesTypical[6] = costDetail;
+			linesTypical[7] = amount;
+			linesTypical[8] = balAmount;
+			linesTypical[9] = percentage;
+			linesTypical[10] = payAmount;
+			linesTypical[11] = currency;
+			
 			table.addItem(linesTypical, new Integer(j));
 			j++;
 		}

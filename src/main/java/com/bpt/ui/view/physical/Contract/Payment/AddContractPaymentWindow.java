@@ -1000,10 +1000,7 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 	private List<ContractPaymentDetail> checkDetailTable() {
 		List<ContractPaymentDetail> contractPaymentDetails = new ArrayList<ContractPaymentDetail>();
 
-		int count = 0;
-		String companyName = "";
-
-		for (Iterator ids = table.getItemIds().iterator(); ids.hasNext();) {
+		for (Iterator<?> ids = table.getItemIds().iterator(); ids.hasNext();) {
 			int iid = (Integer) ids.next();
 			com.vaadin.data.Item item = table.getItem(iid);
 			TextField payAmount = (TextField) (item.getItemProperty("payAmount").getValue());
@@ -1028,7 +1025,6 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 			}
 
 			contractPaymentDetails.add(PaymentDetail);
-			count++;
 		}
 
 		return contractPaymentDetails;
@@ -1037,7 +1033,7 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 	public void initNewEvent(Contract contract) {
 		this.contract = contract;
 		contractPayment = new ContractPayment();
-		PaymentDetailList = new Vector();
+		PaymentDetailList = new Vector<>();
 		List<Letterofcredit> LCValueList = lcResourceService.findLCByContract(contract);
 		BeanItemContainer<Letterofcredit> LCValueContainer = new BeanItemContainer<Letterofcredit>(
 				Letterofcredit.class);
@@ -1150,7 +1146,7 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 					}
 
 					Double totalAmount = 0.0;
-					for (Iterator ids = table.getItemIds().iterator(); ids.hasNext();) {
+					for (Iterator<?> ids = table.getItemIds().iterator(); ids.hasNext();) {
 						int iid = (Integer) ids.next();
 						com.vaadin.data.Item item = table.getItem(iid);
 						TextField payAmountSelect = (TextField) (item.getItemProperty("payAmount").getValue());
@@ -1297,7 +1293,7 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 						}
 
 						Double totalAmount = 0.0;
-						for (Iterator ids = table.getItemIds().iterator(); ids.hasNext();) {
+						for (Iterator<?> ids = table.getItemIds().iterator(); ids.hasNext();) {
 							int iid = (Integer) ids.next();
 							com.vaadin.data.Item item = table.getItem(iid);
 							TextField payAmountSelect = (TextField) (item.getItemProperty("payAmount").getValue());
@@ -1411,7 +1407,7 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 		}
 		table.removeItem(rowId);
 		Double totalAmount = 0.0;
-		for (Iterator ids = table.getItemIds().iterator(); ids.hasNext();) {
+		for (Iterator<?> ids = table.getItemIds().iterator(); ids.hasNext();) {
 			int iid = (Integer) ids.next();
 			com.vaadin.data.Item items = table.getItem(iid);
 			TextField payAmountSelect = (TextField) (items.getItemProperty("payAmount").getValue());
