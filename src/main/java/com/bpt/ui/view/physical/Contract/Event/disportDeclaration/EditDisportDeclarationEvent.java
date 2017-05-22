@@ -559,6 +559,23 @@ public class EditDisportDeclarationEvent extends Window implements DisportDeclar
 				}
 			}
 		}
+		
+		Set<Integer> ddIds = new HashSet<>();
+		for (DisportDeclarationCard card : cards) {
+			ComboBox DisportDeclarationValue = card.getDisportDeclarationValue();
+			
+			if (DisportDeclarationValue.getValue() == null) {
+				continue;
+			}
+			
+			Port port = (Port) DisportDeclarationValue.getValue();
+			if (ddIds.contains(port.getId())) {
+				NotificationUtil.error(port.getName() + " repeat selection, please choose one.");
+				return false;
+			} else {
+				ddIds.add(port.getId());
+			}
+		}
 
 		return true;
 	}
