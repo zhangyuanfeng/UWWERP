@@ -52,23 +52,27 @@ public class PriceIndexService {
 
 		return priceIndexRepository.findByCode(code);
 	}
-	
+
 	public List<PriceIndex> findAllExcludePhysics() {
 		Item physics = new Item();
 		physics.setId(ItemConstants.ITEM_PHYSICAL_COMPONENT);
-		
+
 		return priceIndexRepository.findAllExcludePhysicsOrderByComponentCode(physics);
 	}
-	
+
 	public List<PriceIndex> findByComponentCodeExcludePhysics(String componentCode) {
 		Item physics = new Item();
 		physics.setId(ItemConstants.ITEM_PHYSICAL_COMPONENT);
-		
+
 		if (StringUtils.isTrimEmpty(componentCode))
 			return priceIndexRepository.findAllExcludePhysicsOrderByComponentCode(physics);
-		
+
 		componentCode = StringUtils.trimSpaces(componentCode.toLowerCase());
-		
+
 		return priceIndexRepository.findByComponentCodeExcludePhysicsOrderByComponentCode(componentCode, physics);
+	}
+
+	public List<PriceIndex> findByPdfFileName(String pdfFileName) {
+		return priceIndexRepository.findByPdfFileName(pdfFileName);
 	}
 }
