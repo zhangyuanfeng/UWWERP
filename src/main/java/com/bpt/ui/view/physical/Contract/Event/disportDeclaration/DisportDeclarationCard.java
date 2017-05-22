@@ -9,11 +9,14 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+
 import javax.annotation.PostConstruct;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
+
 import com.bpt.entity.BLDDMapping;
 import com.bpt.entity.Company;
 import com.bpt.entity.Contract;
@@ -27,7 +30,6 @@ import com.bpt.service.BillLadingService;
 import com.bpt.service.CompanyService;
 import com.bpt.service.ContractService;
 import com.bpt.service.DisportDeclarationService;
-import com.bpt.service.PortService;
 import com.bpt.ui.component.ERPPanel;
 import com.bpt.ui.component.MessageBox;
 import com.bpt.util.NotificationUtil;
@@ -74,8 +76,6 @@ public class DisportDeclarationCard extends CustomComponent {
 	private DisportDeclarationEventRefresh DDRefresh;
 	
 	@Autowired
-	private PortService portService;
-	@Autowired
 	private CompanyService companyService;
 	@Autowired
 	private ContractService contractService;
@@ -103,11 +103,6 @@ public class DisportDeclarationCard extends CustomComponent {
 		this.countQtyBill = countQtyBil;
 		this.DDRefresh = DDRefresh;
 		
-		// 港口
-		List<Port> ports = portService.findAll();
-		DisportDeclarationContainer.removeAllItems();
-		DisportDeclarationContainer.addAll(ports);
-
 		// 代理AgentNominator
 		List<Company> agencys = companyService.findByCompanyTypeId(ItemConstants.ITEM_AGENCY);
 //		DisportAgentContainer.removeAllItems();
@@ -158,6 +153,13 @@ public class DisportDeclarationCard extends CustomComponent {
 		AgentNominatorContainer.addAll(nominators);
 		
 		blDDMappingContainer.removeAllItems();
+		
+		if (disportDeclaration != null && disportDeclaration.getId() != null) {
+			RemoveButton.setEnabled(false);
+		}
+	}
+	
+	public void initEditDisportDeclaration() {
 		if (disportDeclaration != null && disportDeclaration.getId() != null) {
 			if (disportDeclaration.getPort() != null)
 				DisportDeclarationValue.setValue(disportDeclaration.getPort());
@@ -172,10 +174,6 @@ public class DisportDeclarationCard extends CustomComponent {
 				QtyDeclaredValue.setValue(NumberUtils.doubleToString(disportDeclaration.getQuantity()));
 			
 			blDDMappingContainer.addAll(blDDMappingService.findByDisportDeclaration(disportDeclaration));
-		}
-		
-		if (disportDeclaration != null && disportDeclaration.getId() != null) {
-			RemoveButton.setEnabled(false);
 		}
 	}
 
@@ -213,6 +211,10 @@ public class DisportDeclarationCard extends CustomComponent {
 		DisportDeclarationValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
 		DisportDeclarationValue.setNewItemsAllowed(true);
 		DisportDeclarationValue.setItemCaptionPropertyId("name");
+		
+		DisportDeclarationValue.addValueChangeListener(e -> {
+			DDRefresh.refreshDisportDeclaration();
+		});
 		
 		Label DisportAgent = new Label(StringConstants.Disport_Agent);
 		DisportAgent.addStyleName("erp-control-label");
@@ -507,4 +509,20 @@ public class DisportDeclarationCard extends CustomComponent {
 	private User getCurrentUser() {
         return (User) VaadinSession.getCurrent().getAttribute(User.class.getName());
     }
+
+	public ComboBox getDisportDeclarationValue() {
+		return DisportDeclarationValue;
+	}
+
+	public void setDisportDeclarationValue(ComboBox disportDeclarationValue) {
+		DisportDeclarationValue = disportDeclarationValue;
+	}
+
+	public BeanItemContainer<Port> getDisportDeclarationContainer() {
+		return DisportDeclarationContainer;
+	}
+
+	public void setDisportDeclarationContainer(BeanItemContainer<Port> disportDeclarationContainer) {
+		DisportDeclarationContainer = disportDeclarationContainer;
+	}
 }
