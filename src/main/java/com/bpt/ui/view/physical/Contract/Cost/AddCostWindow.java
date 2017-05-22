@@ -306,8 +306,8 @@ public class AddCostWindow extends Window {
 
 		Label UnitPrice = new Label(StringConstants.Unit_Price);
 		unitPriceValue = new TextField();
-		unitPriceValue.addValidator(new RegexpValidator("^[-+]?[0-9]+(.\\d{0,3})?$",
-				"The Unit Price is a Double and has 1-3 decimal places."));
+		unitPriceValue.addValidator(new RegexpValidator("^[-+]?[0-9]+(.\\d{0,8})?$",
+				"The Unit Price is a Double and has 1-8 decimal places."));
 
 		unitPriceValue.addValueChangeListener(e -> {
 			try {
@@ -339,8 +339,8 @@ public class AddCostWindow extends Window {
 
 		Label Quantity = new Label(StringConstants.QUANTITY);
 		quantityValue = new TextField();
-		quantityValue.addValidator(new RegexpValidator("^(\\-?)\\d{1,10}(.\\d{0,2})?$",
-				"The Quality is a Double and has 1-2 decimal places."));
+		quantityValue.addValidator(new RegexpValidator("^(\\-?)\\d{1,10}(.\\d{0,8})?$",
+				"The Quality is a Double and has 1-8 decimal places."));
 
 		quantityValue.addValueChangeListener(e -> {
 			try {
