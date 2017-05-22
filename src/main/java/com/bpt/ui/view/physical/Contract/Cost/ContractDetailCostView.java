@@ -300,7 +300,9 @@ public class ContractDetailCostView extends CustomComponent implements CostRefre
 				/** 编辑cost */
 				if (!(elementData.getCostType().getId() == ItemConstants.ITEM_Provisional_Price_Cost
 						|| elementData.getCostType().getId() == ItemConstants.ITEM_Adjustment_Price_Cost
-						|| elementData.getCostType().getId() == ItemConstants.ITEM_Final_Price_Cost)) {
+						|| elementData.getCostType().getId() == ItemConstants.ITEM_Final_Price_Cost)
+						|| elementData.getStatus().getId() == ItemConstants.Item_Cost_Draft
+						) {
 					Button editButton = new Button(StringConstants.EDIT);
 					operationLayout.addComponent(editButton);
 					editButton.addStyleName("link erp-txt-blue");
@@ -592,7 +594,7 @@ public class ContractDetailCostView extends CustomComponent implements CostRefre
 				});
 
 				if (elementData.getStatus() != null
-						&& elementData.getStatus().getId() == ItemConstants.ITEM_COST_DRAFT) {
+						&& elementData.getStatus().getId() == ItemConstants.Item_Cost_Draft) {
 					Button editButton = new Button(StringConstants.EDIT);
 					operationLayout.addComponent(editButton);
 					editButton.addStyleName("link erp-txt-blue");

@@ -687,7 +687,7 @@ public class AddCostWindow extends Window {
 			}
 
 			// 存储Cost相关数据
-			saveCost(ItemConstants.ITEM_COST_DRAFT);
+			saveCost(ItemConstants.Item_Cost_Draft);
 
 			commitAfter();
 		});
