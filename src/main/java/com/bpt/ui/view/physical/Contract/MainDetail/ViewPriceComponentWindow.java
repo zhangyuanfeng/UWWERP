@@ -304,7 +304,7 @@ public class ViewPriceComponentWindow extends Window {
 					daysAfter.setEnabled(false);
 					referenceEventValue.setValue(null);
 					referenceEventValue.setEnabled(false);
-				}else if (elementData.getId() == ItemConstants.ITEM_QP_LAYCAN_BEFORE) {
+				}else if (elementData.getPeriodTypeId().getId() == ItemConstants.ITEM_QP_LAYCAN_BEFORE) {
 					startDate.setEnabled(false);
 					EndDay.setEnabled(false);
 					daysBefore.setEnabled(true);

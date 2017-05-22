@@ -277,18 +277,6 @@ public class EditPriceComponentWindow extends Window {
 
 			contractResourcePrice.setPrecision(new Integer(PrecisionValue.getValue()));
 
-			// if(contractResourcePrice.getContractResource().getId()==null){
-			// contractResourcePrice.setContractResource(null);
-			// }
-			//
-			// 保存资源价格信息
-			// contractResourcePrice =
-			// contractresourcePriceService.save(contractResourcePrice);
-			// contractResourcePrice.setContractResource(contractResource);
-
-			// BE-252 不再直接单独存储QP价格信息
-			// resourcePriceQPService.deleteByContractResourcePrice(contractResourcePrice);
-
 			List<ResourcePriceQp> newQPList = new Vector();
 
 			for (Iterator i = table.getItemIds().iterator(); i.hasNext();) {
@@ -304,6 +292,17 @@ public class EditPriceComponentWindow extends Window {
 				DateField endDate = (DateField) (item.getItemProperty("dateEnd").getValue());
 				TextField precisionValue = (TextField) (item.getItemProperty("precision").getValue());
 
+				Item it = (Item)periodTypeValue.getValue();
+				if(it!=null){
+					if(!(it.getId()==ItemConstants.ITEM_QP_LAYCAN_BEFORE || it.getId()==ItemConstants.ITEM_QP_Date_Range) 
+							&& referenceEventValue.getValue()==null){
+						NotificationUtil.error("QP Event can not be null.");
+						submitButton.setEnabled(true);
+						return;
+					}
+				}
+				
+				
 				try {
 					periodTypeValue.validate();
 					precisionValue.validate();
@@ -311,9 +310,7 @@ public class EditPriceComponentWindow extends Window {
 					NotificationUtil.show(invalidValueException.getMessage());
 					periodTypeValue.setValidationVisible(true);
 					precisionValue.setValidationVisible(true);
-
 					submitButton.setEnabled(true);
-
 					return ;
 				}
 
@@ -536,7 +533,7 @@ public class EditPriceComponentWindow extends Window {
 
 			DateField EndDay = new DateField();
 
-			//根据不同的QP Type设定可以录入的字段
+			// 根据不同的QP Type设定可以录入的字段
 			periodTypeValue.addValueChangeListener(e -> {
 				Item item = (Item) periodTypeValue.getValue();
 				if (item.getId() == ItemConstants.ITEM_QP_Continue_Period
@@ -554,6 +551,7 @@ public class EditPriceComponentWindow extends Window {
 					if (elementData.getDayBefore() != null)
 						daysBefore.setValue(elementData.getDayBefore().toString());
 					referenceEventValue.setEnabled(true);
+
 				} else if (item.getId() == ItemConstants.ITEM_QP_Event_Month
 						|| item.getId() == ItemConstants.ITEM_QP_Event_MonthPlus1
 						|| item.getId() == ItemConstants.ITEM_QP_Event_MonthPlus2
@@ -568,6 +566,7 @@ public class EditPriceComponentWindow extends Window {
 					startDate.setValue(null);
 					EndDay.setValue(null);
 					referenceEventValue.setEnabled(true);
+
 				} else if (item.getId() == ItemConstants.ITEM_QP_Date_Range) {
 					startDate.setEnabled(true);
 					EndDay.setEnabled(true);
@@ -577,7 +576,7 @@ public class EditPriceComponentWindow extends Window {
 					daysAfter.setEnabled(false);
 					referenceEventValue.setValue(null);
 					referenceEventValue.setEnabled(false);
-				}else if (item.getId() == ItemConstants.ITEM_QP_LAYCAN_BEFORE) {
+				} else if (item.getId() == ItemConstants.ITEM_QP_LAYCAN_BEFORE) {
 					startDate.setEnabled(false);
 					EndDay.setEnabled(false);
 					daysBefore.setEnabled(true);
@@ -628,7 +627,7 @@ public class EditPriceComponentWindow extends Window {
 					daysAfter.setEnabled(false);
 					referenceEventValue.setValue(null);
 					referenceEventValue.setEnabled(false);
-				}else if (elementData.getId() == ItemConstants.ITEM_QP_LAYCAN_BEFORE) {
+				} else if (elementData.getPeriodTypeId().getId() == ItemConstants.ITEM_QP_LAYCAN_BEFORE) {
 					startDate.setEnabled(false);
 					EndDay.setEnabled(false);
 					daysBefore.setEnabled(true);
@@ -714,33 +713,35 @@ public class EditPriceComponentWindow extends Window {
 		container.clear();
 		container.addAll(newContainer);
 
-		/*  BE-654
-		 *  给 UOM 和 Precision 以及每一个Price Index的 Precision 赋默认值。
+		/*
+		 * BE-654 给 UOM 和 Precision 以及每一个Price Index的 Precision 赋默认值。
 		 */
-		List<PriceComponentDetail> list = priceComponentDetailService.findByComponentDetail(PriceFormulaValue.getValue());
+		List<PriceComponentDetail> list = priceComponentDetailService
+				.findByComponentDetail(PriceFormulaValue.getValue());
 
-		if(list.size()>0){
+		if (list.size() > 0) {
 			PriceComponentDetail detail = list.get(0);
 			// 给 UOM 和 Precision 赋默认值
-			if(detail.getUom()!=null){
+			if (detail.getUom() != null) {
 				uomTypeValue.setValue(detail.getUom());
 			}
-			if(detail.getPrecisionValue()!=null){
+			if (detail.getPrecisionValue() != null) {
 				PrecisionValue.setValue(detail.getPrecisionValue().toString());
 			}
 			// 给Price Index的 Precision 赋默认值
-			for(ResourcePriceQp qp :container){
-				if(qp.getPrecisionValue()==null || qp.getPrecisionValue().equals("")){
-					List<PriceComponentIndex> Indexlist = priceComponentIndexService.findByPriceComponentAndPriceIndex(detail, qp.getPriceIndexNameId());
-					if(Indexlist.size()>0){
+			for (ResourcePriceQp qp : container) {
+				if (qp.getPrecisionValue() == null || qp.getPrecisionValue().equals("")) {
+					List<PriceComponentIndex> Indexlist = priceComponentIndexService
+							.findByPriceComponentAndPriceIndex(detail, qp.getPriceIndexNameId());
+					if (Indexlist.size() > 0) {
 						PriceComponentIndex index = Indexlist.get(0);
 						qp.setPrecisionValue(index.getPrecisionValue());
 					}
-					
+
 				}
 			}
 		}
-        
+
 		if (tableupdate) {
 			updatePriceQP = true;
 			refreshQPTable();
