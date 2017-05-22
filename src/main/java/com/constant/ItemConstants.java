@@ -142,6 +142,7 @@ public class ItemConstants {
 	public static final int ITEM_LC_AMEND = 254;
 	// 信用证改证申请
 	public static final int ITEM_LC_IMPORT = 272;
+	public static final String ITEM_LC_IMPORT_STR = "Import";
 	// 信用证改证申请
 	public static final int ITEM_LC_EXPORT = 273;
 

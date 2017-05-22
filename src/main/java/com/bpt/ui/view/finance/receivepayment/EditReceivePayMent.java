@@ -321,7 +321,7 @@ public class EditReceivePayMent extends Window implements SelectContractAfter{
 					NotificationUtil.error("Contract Ref can not be bull");
 					return;
 				}
-				contractPayment.setContractId((Contract) contractIdBox.getValue());
+				contractPayment.setContractId(((Contract) contractIdBox.getValue()).getId());
 			
 			contractPaymentService.save(contractPayment);
 

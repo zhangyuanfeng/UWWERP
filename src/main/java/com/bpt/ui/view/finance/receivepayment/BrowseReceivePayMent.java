@@ -2,10 +2,13 @@ package com.bpt.ui.view.finance.receivepayment;
 
 import javax.annotation.PostConstruct;
 
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
 
+import com.bpt.entity.Contract;
 import com.bpt.entity.ContractPayment;
+import com.bpt.service.ContractService;
 import com.bpt.util.NumberUtils;
 import com.constant.StringConstants;
 import com.vaadin.ui.GridLayout;
@@ -28,6 +31,8 @@ public class BrowseReceivePayMent extends Window{
 	private Label paymentDateValue;
 	private Label contractIdValue;
 
+	@Autowired
+	private ContractService contractService;
 
 	public BrowseReceivePayMent(){
 		
@@ -143,7 +148,8 @@ public class BrowseReceivePayMent extends Window{
 			paymentDateValue.setValue(contractPayment.getPaymentDate().toString());
 
 		if (contractPayment.getContractId() != null){
-			contractIdValue.setValue(contractPayment.getContractId().getContractId());
+			Contract contract = contractService.findById(contractPayment.getContractId());
+			contractIdValue.setValue(contract.getContractId());
 		}
 
 	}

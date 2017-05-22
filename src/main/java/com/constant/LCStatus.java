@@ -10,6 +10,7 @@ import com.bpt.util.EnumUtil;
 public enum LCStatus {
 	
 	completed ("Completed"),
+	Expired ("Expired"),
 	issued ("Issued");
 	
 	private int id;
