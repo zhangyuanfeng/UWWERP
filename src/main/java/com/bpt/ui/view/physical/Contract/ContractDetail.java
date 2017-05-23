@@ -16,6 +16,7 @@ import com.bpt.ui.view.physical.Contract.MainDetail.ContractDetailMainView;
 import com.bpt.ui.view.physical.Contract.Parameter.ContractDetailParameterView;
 import com.bpt.ui.view.physical.Contract.Payment.ContractPaymentView;
 import com.bpt.ui.view.physical.Contract.PriceCenter.ContractPriceCenterView;
+import com.bpt.ui.view.physical.Contract.log.LogView;
 import com.bpt.ui.view.physical.Contract.loi.LoiView;
 import com.bpt.ui.view.physical.Contract.process.ProcessView;
 import com.bpt.ui.view.physical.Contract.transfer.BLTransferView;
@@ -64,6 +65,8 @@ public class ContractDetail extends TabSheet implements BaseView {
 
 	private ProcessView processView;
 
+	private LogView logView;
+
 	public ContractDetail(@Autowired ApplicationContext context) {
 		setSizeFull();
 		addStyleName("erp-tabs2");
@@ -74,6 +77,8 @@ public class ContractDetail extends TabSheet implements BaseView {
 		addTab(mainSheet);
 		contractDetailEventView = context.getBean(ContractDetailEventView.class);
 		addTab(contractDetailEventView);
+		logView = context.getBean(LogView.class);
+		addTab(logView);
 		parameterSheet = context.getBean(ContractDetailParameterView.class);
 		addTab(parameterSheet);
 		contractPriceCenterView = context.getBean(ContractPriceCenterView.class);
@@ -129,6 +134,7 @@ public class ContractDetail extends TabSheet implements BaseView {
 			setTabVisible(true);
 		}
 		setTabVisible(contract);
+		getTab(processView).setVisible(false);
 
 		this.addSelectedTabChangeListener(new TabSheet.SelectedTabChangeListener() {
 			public void selectedTabChange(SelectedTabChangeEvent event) {
@@ -176,6 +182,9 @@ public class ContractDetail extends TabSheet implements BaseView {
 				}
 				if (caption.equals("B/L Transfer")) {
 					transferView.initData(contractItem);
+				}
+				if (caption.equals("Log")) {
+					logView.initData(contractItem);
 				}
 			}
 		});
@@ -269,6 +278,14 @@ public class ContractDetail extends TabSheet implements BaseView {
 
 	public void setProcessView(ProcessView processView) {
 		this.processView = processView;
+	}
+
+	public LogView getLogView() {
+		return logView;
+	}
+
+	public void setLogView(LogView logView) {
+		this.logView = logView;
 	}
 
 	@Override
