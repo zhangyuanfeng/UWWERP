@@ -5,10 +5,8 @@ import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
-import java.math.BigDecimal;
 import java.text.DecimalFormat;
 import java.text.SimpleDateFormat;
-import java.util.Date;
 import java.util.HashMap;
 import java.util.Iterator;
 import java.util.List;
@@ -51,7 +49,6 @@ import com.bpt.service.ContractInvoiceDetailService;
 import com.bpt.service.ContractPaymentDetailService;
 import com.bpt.service.ContractShipmentEventService;
 import com.bpt.service.UserMemeberService;
-import com.bpt.util.NumberUtils;
 import com.bpt.util.StringUtils;
 import com.constant.ItemConstants;
 
@@ -110,6 +107,8 @@ public class ContractPaymentWordTemplate implements ContractPaymentTemplate {
 		List<ContractPaymentDetail> contractPaymentDetails = contractPaymentDetailService
 				.findByPayment(contractPayment);
 
+		Contract contract = null;
+		
 		for (ContractPaymentDetail contractPaymentDetail : contractPaymentDetails) {
 			// 从付款明细中获取发票
 			ContractInvoice contractInvoice = contractPaymentDetail.getContractInvoice();
@@ -126,7 +125,7 @@ public class ContractPaymentWordTemplate implements ContractPaymentTemplate {
 					continue;
 				
 				// 从费用中获取合同
-				Contract contract = contractCost.getContract();
+				contract = contractCost.getContract();
 				countractRef.append(contract == null ? "" : contract.getContractId()).append("/");
 				
 				if (contractCost.getBl() != null) {
@@ -233,18 +232,12 @@ public class ContractPaymentWordTemplate implements ContractPaymentTemplate {
 		contractPaymentMap.put("${DepartmentName}", department == null ? "" : StringUtils.ObjectToString(department.getName()));
 		contractPaymentMap.put("${ShipName}", ship == null ? "" : StringUtils.ObjectToString(ship.getName()));
 		
-		if (contractPayment.getUpdateBy() == null) {
-			contractPaymentMap.put("${SubmitOperator}", "");
-		} else {
-			String SubmitOperator = StringUtils.ObjectToString(contractPayment.getUpdateBy().getFirstname());
-			SubmitOperator += StringUtils.ObjectToString(contractPayment.getUpdateBy().getLastname());
+		if (contract != null && contract.getOperationUserId() != null) {
+			User operationUser = contract.getOperationUserId();
+			String SubmitOperator = StringUtils.ObjectToString(operationUser.getLastname());
+			SubmitOperator += StringUtils.ObjectToString(operationUser.getFirstname());
+			
 			contractPaymentMap.put("${SubmitOperator}", SubmitOperator);
-		}
-		
-		if (contractPayment.getUpdateTime() == null) {
-			contractPaymentMap.put("${SubmitTime}", "");
-		} else {
-			contractPaymentMap.put("${SubmitTime}", sdf.format(contractPayment.getUpdateTime()));
 		}
 		
 		List<HistoricProcessInstance> historicProcessInstances = historyService
@@ -263,6 +256,10 @@ public class ContractPaymentWordTemplate implements ContractPaymentTemplate {
 					.processInstanceId(hpi.getId())
 					.list();
 
+			if (!contractPaymentMap.containsKey("${SubmitTime}")) {
+				contractPaymentMap.put("${SubmitTime}", sdf.format(hpi.getStartTime()));
+			}
+			
 			for (HistoricTaskInstance task : tasks) {
 				String taskName = task.getName().replaceAll("\\s+", "");
 				

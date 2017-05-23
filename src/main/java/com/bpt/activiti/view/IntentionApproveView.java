@@ -546,7 +546,7 @@ public class IntentionApproveView extends CustomComponent {
 		infoGrid.addComponent(counterpartyLLabel, 1, 1);
 
 		// Cost Center
-		Label costCenter = new Label(StringConstants.Cost_Center);
+		Label costCenter = new Label(StringConstants.INT_BU);
 		costCenter.addStyleName("erp-control-label");
 		costCenterLabel = new Label();
 		costCenterLabel.addStyleName("erp-form-control");
