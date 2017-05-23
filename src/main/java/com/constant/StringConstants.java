@@ -132,6 +132,7 @@ public class StringConstants {
 	public static final String CONTRACT_OFFER_COUNTERPARTY = "Offer Counterparty";
 	public static final String CONTRACT_COUNTERPARTY = "Contract Counterparty";
 	public static final String LC_BENEFICIARY = "LC Beneficiary";
+	public static final String LC_ISSUER = "LC Issuer";
 	public static final String SETTLEMENT_COUNTERPARTY = "Settlement Counterparty";
 	public static final String REGARD_AS_COUNTERPARY = "Regard As";
 	public static final String BROKER = "Broker";
@@ -221,7 +222,7 @@ public class StringConstants {
 	public static final String DELETE = "Delete";
 	public static final String SAVE = "Save";
 	public static final String SUBMIT = "Submit";
-	public static final String EditPenalty = "Eidt Penatly";
+	public static final String EditPenalty = "Edit Penatly";
 
 	public static final String LASTNAME = "姓";
 	public static final String FIRSTNAME = "名";

@@ -188,6 +188,7 @@ public class ContractDetailMainView extends CustomComponent {
 	private Label regardCounterparty;
 	private Label paymentDueDate;
 	private Button Edit;
+	private Label Scounterparty	;
 
 	private Button amend;
 	private Button amendCancel;
@@ -1130,7 +1131,13 @@ public class ContractDetailMainView extends CustomComponent {
 			CounterpartyValue.setValue(contract.getOfferCounterparty());
 
 		// LC issuer
-		Label Scounterparty = new Label(StringConstants.LC_BENEFICIARY + ":");
+		Label Scounterparty;
+		if(contract.getRoleId().getId()==ItemConstants.ITEM_ROLE_SELLER){
+			Scounterparty = new Label(StringConstants.LC_ISSUER + ":");
+		}else{
+			Scounterparty = new Label(StringConstants.LC_BENEFICIARY + ":");
+		}
+		
 		Scounterparty.addStyleName("erp-form-label");
 		SCounterpartyValue = new ComboBox();
 		SCounterpartyValue.addStyleName("erp-form-control");
@@ -2033,7 +2040,7 @@ public class ContractDetailMainView extends CustomComponent {
 		counterparty.addStyleName("erp-form-control");
 
 		// LC issuer
-		Label Scounterparty = new Label(StringConstants.LC_BENEFICIARY + ":");
+		Scounterparty = new Label()	;	
 		Scounterparty.addStyleName("erp-control-label");
 		scounterparty = new Label();
 		scounterparty.addStyleName("erp-form-control");
@@ -2236,6 +2243,12 @@ public class ContractDetailMainView extends CustomComponent {
 		mainInfoPanel.addHeaderComponents(StatusFulfilled);
 		mainInfoPanel.addBottomComponents(commAdd, "left");
 
+		if(contract.getRoleId().getId()==ItemConstants.ITEM_ROLE_SELLER){
+			Scounterparty.setValue(StringConstants.LC_ISSUER + ":");
+		}else{
+			Scounterparty.setValue(StringConstants.LC_BENEFICIARY + ":");
+		}
+		
 		//
 		updateTable();
 		// 初始化主项信息

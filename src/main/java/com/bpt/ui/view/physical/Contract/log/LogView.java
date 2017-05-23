@@ -103,7 +103,9 @@ public class LogView extends CustomComponent {
 			@Override
 			public Object generateCell(Table source, Object itemId, Object columnId) {
 				HistoricProcessInstance historicProcessInstance = (HistoricProcessInstance) itemId;
-				return new Label(format.format(historicProcessInstance.getEndTime()));
+				if(historicProcessInstance.getEndTime()!=null)
+					return new Label(format.format(historicProcessInstance.getEndTime()));
+				return new Label();
 			}
 		});
 		table.addGeneratedColumn("userName", new ColumnGenerator() {

@@ -76,6 +76,7 @@ public class BrowContractDetailWindow extends Window {
 	private Label paymentTerm;
 	private Label regardCounterparty;
 	private Label paymentDueDate;
+	private Label Scounterparty;
 	
 	private Button restoreSubmit;
 	
@@ -189,7 +190,7 @@ public class BrowContractDetailWindow extends Window {
 				mainInfo.addComponent(counterparty, 3, 1);
 
 				// LC issuer
-				Label Scounterparty = new Label(StringConstants.LC_BENEFICIARY);
+				Scounterparty = new Label();
 				Scounterparty.addStyleName("erp-control-label");
 				scounterparty = new Label();
 				scounterparty.addStyleName("erp-form-control");
@@ -414,6 +415,13 @@ public class BrowContractDetailWindow extends Window {
 			restoreSubmit.setVisible(false);
 		}
 
+		if(contract.getRoleId().getId()==ItemConstants.ITEM_ROLE_SELLER){
+			Scounterparty.setValue(StringConstants.LC_ISSUER + ":");
+		}else{
+			Scounterparty.setValue(StringConstants.LC_BENEFICIARY + ":");
+		}
+		
+		
 		refName.setValue(contract.getContractId());
 		role.setValue(contract.getRoleId().getName());
 		status.setValue(contract.getStatusId().getStatusName());
