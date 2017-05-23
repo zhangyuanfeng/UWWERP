@@ -304,6 +304,8 @@ public class AddIntentionCommodityWindow extends Window {
 		unitValue.setValue(itemService.findById(ItemConstants.ITEM_WMT));
 		gridLayout.addComponent(unitValue, 1, 4);
 		
+		Item WMT = itemService.findByItemGroupAndName(unitValueGroup, "WMT");
+		unitValue.select(WMT);
 
 		// Currency
 		Label Currency = new Label(StringConstants.Currency);
@@ -325,6 +327,9 @@ public class AddIntentionCommodityWindow extends Window {
 		currencyValue.setNullSelectionAllowed(false);
 		currencyValue.setValue(itemService.findById(ItemConstants.ITEM_USD));
 		gridLayout.addComponent(currencyValue, 3, 4);
+		
+		Item USD = itemService.findByItemGroupAndName(currencyValueGroup, "USD");
+		currencyValue.select(USD);
 
 		// ******************** Line 5 ****************
 		// Price Short
