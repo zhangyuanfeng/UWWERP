@@ -26,9 +26,14 @@ import com.bpt.service.ContractCostService;
 import com.bpt.service.ContractInvoiceService;
 import com.bpt.service.ContractPaymentService;
 import com.bpt.service.ContractService;
+import com.bpt.service.ContractShipmentEventService;
 import com.bpt.service.LCService;
 import com.bpt.ui.view.BaseView;
+import com.bpt.ui.view.activiti.ApprovalView;
+import com.bpt.ui.view.activiti.NoticeView;
 import com.bpt.ui.view.activiti.TaskView;
+import com.bpt.ui.view.excel.market.approval.MarketElementTmpApproval;
+import com.bpt.ui.view.finance.LC.EditLCWindow;
 import com.bpt.ui.view.finance.LC.LCFinanceRefresh;
 import com.bpt.util.NumberUtils;
 import com.constant.StringConstants;
@@ -76,6 +81,8 @@ public class MySubmitTaskView extends CustomComponent implements BaseView,LCFina
     public ContractInvoiceService contractInvoiceService;
     @Autowired
     public ContractPaymentService contractPaymentService;
+	@Autowired
+	private ContractShipmentEventService contractShipmentEventService;
     
     private BeanItemContainer<TaskRespond> container;
     
@@ -96,6 +103,7 @@ public class MySubmitTaskView extends CustomComponent implements BaseView,LCFina
 		lcService =  context.getBean(LCService.class);
 		contractInvoiceService = context.getBean(ContractInvoiceService.class);
 		contractPaymentService = context.getBean(ContractPaymentService.class);
+		contractShipmentEventService = context.getBean(ContractShipmentEventService.class);
 		init();
 	}
     
@@ -171,10 +179,17 @@ public class MySubmitTaskView extends CustomComponent implements BaseView,LCFina
 		    	Button approve = new Button("View"); 
 		    	approve.addStyleName("erp-txt-blue link");
 		    	approve.addClickListener(e->{
-		    			Task elementData=taskService.createTaskQuery().taskId(taskRespond.getTaskId()).orderByTaskId().desc().singleResult();
-			    		UI.getCurrent().getNavigator().navigateTo(TaskView.TASK_VIEW);
-			    		TaskView view = (TaskView) UI.getCurrent().getNavigator().getCurrentView();
-			    		view.initData(elementData);
+					Task elementData = taskRespond.getTask();
+					if (elementData.getTaskDefinitionKey().startsWith("Approve")) {
+						UI.getCurrent().getNavigator().navigateTo(ApprovalView.APPROVAL_VIEW);
+						ApprovalView view = (ApprovalView) UI.getCurrent().getNavigator().getCurrentView();
+						view.initData(elementData);
+					}else if (taskRespond.getProcessName().equals("Notice of Arrival Doc")) {
+						System.out.println("GO to View");
+						UI.getCurrent().getNavigator().navigateTo(NoticeView.NOTICE_VIEW);
+						NoticeView view = (NoticeView) UI.getCurrent().getNavigator().getCurrentView();
+						view.initData(elementData);
+					}
 		    	});
 
 				return approve;
@@ -235,7 +250,12 @@ public class MySubmitTaskView extends CustomComponent implements BaseView,LCFina
 				refNo = contractPaymentService.findPaymentRefById(NumberUtils.parseInt(costId));
 			} else if (costType.equals("Invoice")) {
 				refNo = contractInvoiceService.findInvoiceRefById(NumberUtils.parseInt(costId));
-			} 
+			}	else if (costType.equals("Event")) {
+				refNo = contractShipmentEventService.findById(NumberUtils.parseInt(costId)).getContract()
+						.getContractId();
+			}else if (costType.equals("MarketIndex")) {
+				refNo = costId;
+			}
 			taskRespond.setTaskRef(refNo);
 			taskRespond.setTaskRef(refNo);
 			
