@@ -53,13 +53,13 @@ public class CostView extends CustomComponent implements BaseView, CostRefresh {
 
 		// 进口费用
 		Item importCost = new Item();
-		importCost.setId(ItemConstants.ITEM_PAYMENT_ROLE_CREDIT);
+		importCost.setId(ItemConstants.ITEM_ROLE_BUYER);
 		importCostSearch = context.getBean(CostSearch.class, importCost,CostView.this);
 		tabSheet.addTab(importCostSearch, StringConstants.Import_Cost_List);
 
 		// 出口费用
 		Item exportCost = new Item();
-		exportCost.setId(ItemConstants.ITEM_PAYMENT_ROLE_DEBET);
+		exportCost.setId(ItemConstants.ITEM_ROLE_SELLER);
 		exportCostSearch = context.getBean(CostSearch.class, exportCost,CostView.this);
 		tabSheet.addTab(exportCostSearch, StringConstants.Export_Cost_List);
 		

@@ -2266,5 +2266,10 @@ public class AddCommodityWindow extends Window {
 
 		provisionalPriceTable.setPageLength(provisionalPriceContainer.getItemIds().size());
 	}
+	
+	//每次"点×"关闭窗口时，清空价格模版集合，防止下次进来时有值导致不能选
+	public void clearList(){
+		resourceItem.getContractResourcePrices().clear();
+	}
 
 }

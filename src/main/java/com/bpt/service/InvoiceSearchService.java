@@ -44,8 +44,7 @@ public class InvoiceSearchService {
 
 		// 根据参数来添加查询条件
 		if (request.getRole() != null)
-			sql += " and ci.payment_role = " + request.getRole().getId();
-//			sql += " and c.role_id = " + request.getRole().getId();
+			sql += " and c.role_id = " + request.getRole().getId();
 		if (request.getStatus() != null)
 			sql += " and ci.invoice_status_id = " + request.getStatus().getId();
 		if (request.getResourceRef() != null)

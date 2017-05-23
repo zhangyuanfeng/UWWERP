@@ -650,7 +650,7 @@ public class LCAmendWindow extends Window implements AddLC {
 			calendar.setTime(first);
 
 			for (LcResourceMapping lcresource : LcResourceMappingList) {
-				totalAmount = totalAmount + lcresource.getAmount() * lcresource.getQunatity();
+				totalAmount = totalAmount + lcresource.getProvisionalPrice() * lcresource.getQunatity();
 				// 将最早的日期赋值给LatestShipmentDateValue
 				if (calendar.getTime().compareTo(lcresource.getResource().getLatestShipmentDate()) > 0) {
 					first = lcresource.getResource().getLatestShipmentDate();
@@ -1215,7 +1215,7 @@ public class LCAmendWindow extends Window implements AddLC {
 			@Override
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
 				LcResourceMapping elementData = (LcResourceMapping) itemId;
-				return new Label(NumberUtils.doubleToString(elementData.getAmount()));
+				return new Label(NumberUtils.doubleToString(elementData.getProvisionalPrice()));
 
 			}
 		});

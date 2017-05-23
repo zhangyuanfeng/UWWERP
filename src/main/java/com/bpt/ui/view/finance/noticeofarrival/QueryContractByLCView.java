@@ -18,12 +18,14 @@ import org.activiti.engine.runtime.ProcessInstance;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 import com.bpt.configure.FtpHelper;
+import com.bpt.entity.ArrivalNotice;
 import com.bpt.entity.ContractEventFile;
 import com.bpt.entity.ContractShipmentEvent;
 import com.bpt.entity.Item;
 import com.bpt.entity.LcResourceMapping;
 import com.bpt.entity.Letterofcredit;
 import com.bpt.entity.User;
+import com.bpt.service.ArrivalNoticeService;
 import com.bpt.service.ContractShipmentEventService;
 import com.bpt.service.LCResourceService;
 import com.bpt.service.LCService;
@@ -42,6 +44,7 @@ import com.vaadin.spring.annotation.SpringView;
 import com.vaadin.ui.Button;
 import com.vaadin.ui.CheckBox;
 import com.vaadin.ui.CustomComponent;
+import com.vaadin.ui.DateField;
 import com.vaadin.ui.GridLayout;
 import com.vaadin.ui.HorizontalLayout;
 import com.vaadin.ui.Label;
@@ -75,6 +78,7 @@ public class QueryContractByLCView extends CustomComponent implements BaseView {
 	private BeanItemContainer<LcResourceMapping> contractContainer;
 	private BeanItemContainer<ContractEventFile> contractEventFileContainer;
 	private Set<LcResourceMapping> contractList = new HashSet<LcResourceMapping>();
+	private DateField lastPaymentDate;
 
 	@Autowired
 	private LCResourceService lcResourceService;
@@ -86,7 +90,9 @@ public class QueryContractByLCView extends CustomComponent implements BaseView {
 	private RepositoryService repositoryService;
 	@Autowired
 	private LCService lcService;
-
+	@Autowired
+	private ArrivalNoticeService arrivalNoticeService;
+	
 	@Autowired
 	private FormService formService;
 
@@ -253,6 +259,7 @@ public class QueryContractByLCView extends CustomComponent implements BaseView {
 
 	public VerticalLayout buildLoadLayout() {
 		VerticalLayout fileLayout = new VerticalLayout();
+		fileLayout.setSpacing(true);
 		fileLayout.setWidth("80%");
 		// 标题
 		Label caption = new Label(StringConstants.Attachment_upload);
@@ -264,7 +271,21 @@ public class QueryContractByLCView extends CustomComponent implements BaseView {
 		// 上传器
 		upload = new Upload(null, receiver);
 		upload.addStyleName("erp-primary");
-		fileLayout.addComponent(upload);
+		
+		HorizontalLayout  horLayout=new HorizontalLayout();
+		horLayout.setSpacing(true);
+		GridLayout grid=new GridLayout(2,1);
+		grid.addStyleName("erp-form");
+		Label dateLabel=new Label(StringConstants.LAST_PAYMENT_DATE);
+		dateLabel.addStyleName("erp-form-label");
+		grid.addComponent(dateLabel,0,0);
+		lastPaymentDate=new DateField();
+		lastPaymentDate.setRequired(true);
+		lastPaymentDate.addStyleName("erp-form-control");
+		grid.addComponent(lastPaymentDate,1,0);
+		horLayout.addComponents(upload,grid);
+		
+		fileLayout.addComponent(horLayout);
 
 		// 生成模版功能
 		// HorizontalLayout createTemplateLayout = buildCreateTemplate();
@@ -426,7 +447,12 @@ public class QueryContractByLCView extends CustomComponent implements BaseView {
 		// 提交按钮
 		submitBtn.addClickListener(e -> {
 			if (contractList.size() < 1) {
-				NotificationUtil.error("Please select a contract");
+				NotificationUtil.error(StringConstants.PLEASE_SELECT_A_CONTRACT);
+				return;
+			}
+			
+			if(lastPaymentDate.getValue() == null){
+				NotificationUtil.error(StringConstants.LAST_PAYMENT_DATE_CAN_NOT_BE_NULL);
 				return;
 			}
 
@@ -450,6 +476,16 @@ public class QueryContractByLCView extends CustomComponent implements BaseView {
 				lc.setDocReciveDate(new Date());
 
 				lcService.save(lc);
+				
+				//添加一个最晚付款日期,保存到notice arrival 表 BE-734
+				ArrivalNotice  arrivalNotice =new ArrivalNotice();
+				arrivalNotice.setContractId(lcResourceMapping.getResource().getContract());
+				arrivalNotice.setLcId(lc);
+				arrivalNotice.setLastPaymentDate(lastPaymentDate.getValue());
+				arrivalNotice.setCreateDate(new Date());
+				arrivalNotice.setOperatorId(getCurrentUser());
+				
+			    arrivalNoticeService.save(arrivalNotice);
 
 				// 为每个合同都追加附件
 				for (ContractEventFile contractEventFile : contractEventFileList) {
@@ -479,7 +515,8 @@ public class QueryContractByLCView extends CustomComponent implements BaseView {
 				variables.put("operaterUser", lcResourceMapping.getResource().getContract().getOperationUserId().getUserid());
 				variables.put("eventId", new Integer(contractShipmentEvent.getId()).toString());
 				variables.put("LCRef", lcResourceMapping.getLetterofcredit().getLcReference());
-
+				variables.put("ArrivalNoticeId", arrivalNotice.getId().toString());
+				
 				ProcessInstance processInstance = formService.submitStartFormData(processDefintition.getId(), variables);
 			}
 			submitAfter();

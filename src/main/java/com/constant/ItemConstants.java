@@ -284,6 +284,8 @@ public class ItemConstants {
 	public static final int ITEM_COMMERCIAL_TRADER = 10;
 	// 申请确认
 	public static final int ITEM_COST_DRAFT = 280;
+	// 费用草稿
+	public static final int Item_Cost_Draft = 127;
 	// 申请确认
 	public static final int ITEM_COST_PENDING_APPROVAL = 128;
 	// 信用证已寄出

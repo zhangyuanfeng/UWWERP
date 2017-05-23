@@ -85,8 +85,9 @@ public class MarketElementExcelView extends CustomComponent implements BaseView 
 	}
 
 	private void initUI() {
+		setSizeFull();
+		
 		// 主布局
-
 		VerticalLayout mainLayout = new VerticalLayout();
 		mainLayout.setSizeFull();
 		mainLayout.addStyleName("erp-box-block");
@@ -106,7 +107,7 @@ public class MarketElementExcelView extends CustomComponent implements BaseView 
 		operation.setHeight("40px");
 		mainLayout.addComponent(operation);
 
-		setSizeFull();
+		
 		setCompositionRoot(mainLayout);
 	}
 
@@ -114,7 +115,6 @@ public class MarketElementExcelView extends CustomComponent implements BaseView 
 
 		Table table = new Table();
 		table.addStyleName("erp-table erp-table-striped erp-table-hover");
-
 		// 加入基础字段的列标题
 		table.setColumnHeader("date", "Date");
 		table.setColumnHeader("element", "Index Code");

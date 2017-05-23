@@ -198,6 +198,7 @@ public class InvoiceApproveView extends CustomComponent implements LinkInvoiceSe
 		table.setColumnHeader("resrouceRef", StringConstants.RESOURCE_REF);
 		table.setColumnHeader("costId", StringConstants.Cost_ID);
 		table.setColumnHeader("costType", StringConstants.Cost_Type);
+		table.setColumnHeader("paymentRole", StringConstants.Payment_Role);
 		table.setColumnHeader("counterParty", StringConstants.COUNTER_PARTY);
 		table.setColumnHeader("costDetail", StringConstants.Cost_Detail);
 		table.setColumnHeader("amount", StringConstants.Total_Amount);
@@ -209,6 +210,7 @@ public class InvoiceApproveView extends CustomComponent implements LinkInvoiceSe
 		table.addContainerProperty("contractRef", Label.class, null);
 		table.addContainerProperty("resrouceRef", Label.class, null);
 		table.addContainerProperty("costType", Label.class, null);
+		table.addContainerProperty("paymentRole", Label.class, null);
 		table.addContainerProperty("counterParty", Label.class, null);
 		table.addContainerProperty("costDetail", Label.class, null);
 		table.addContainerProperty("balAmount", Label.class, null);
@@ -218,7 +220,7 @@ public class InvoiceApproveView extends CustomComponent implements LinkInvoiceSe
 		table.addContainerProperty("currency", Label.class, null);
 		table.addContainerProperty("costId", Label.class, null);
 
-		table.setVisibleColumns("contractRef", "resrouceRef", "costId", "costType", "counterParty", "costDetail",
+		table.setVisibleColumns("contractRef", "resrouceRef", "costId", "costType", "paymentRole", "counterParty", "costDetail",
 				"amount", "balAmount", "percentage","payAmount", "currency");
 		table.setWidth("100%");
 		mainLayout.addComponent(table);
@@ -263,6 +265,7 @@ public class InvoiceApproveView extends CustomComponent implements LinkInvoiceSe
 
 		linkInvoiceTable.setColumnHeader("invoiceRef", StringConstants.Invoice_Ref);
 		linkInvoiceTable.setColumnHeader("counterParty", StringConstants.COUNTER_PARTY);
+		linkInvoiceTable.setColumnHeader("paymentRole", StringConstants.Payment_Role);
 		linkInvoiceTable.setColumnHeader("status", StringConstants.STATUS);
 		linkInvoiceTable.setColumnHeader("amount", StringConstants.AMOUNT);
 		linkInvoiceTable.setColumnHeader("offsetamount", StringConstants.AMOUNT);
@@ -289,15 +292,14 @@ public class InvoiceApproveView extends CustomComponent implements LinkInvoiceSe
 				return new Label(contractInvoice.getCounterpartyId().getCompanyCode());
 			}
 		});
-		linkInvoiceTable.addGeneratedColumn("offsetamount", new ColumnGenerator() {
+		linkInvoiceTable.addGeneratedColumn("paymentRole", new ColumnGenerator() {
 
 			@Override
 			public Object generateCell(Table source, Object itemId, Object columnId) {
-				ContractInvoiceOffset contractInvoiceOffset = ((ContractInvoiceOffset) itemId);
-				DecimalFormat    df   = new DecimalFormat("######0.00");
-				if (contractInvoiceOffset.getAmount() == null)
+				ContractInvoice contractInvoice = ((ContractInvoiceOffset) itemId).getLinkContractInvoice();
+				if (contractInvoice.getPaymentRole() == null)
 					return null;
-				return new Label(df.format(contractInvoiceOffset.getAmount()));
+				return new Label(contractInvoice.getPaymentRole().getName());
 			}
 		});
 		linkInvoiceTable.addGeneratedColumn("status", new ColumnGenerator() {
@@ -318,6 +320,17 @@ public class InvoiceApproveView extends CustomComponent implements LinkInvoiceSe
 				if (contractInvoice.getCurrency() == null)
 					return null;
 				return new Label(NumberUtils.doubleToString(contractInvoice.getAmount()));
+			}
+		});
+		linkInvoiceTable.addGeneratedColumn("offsetamount", new ColumnGenerator() {
+
+			@Override
+			public Object generateCell(Table source, Object itemId, Object columnId) {
+				ContractInvoiceOffset contractInvoiceOffset = ((ContractInvoiceOffset) itemId);
+				DecimalFormat    df   = new DecimalFormat("######0.00");
+				if (contractInvoiceOffset.getAmount() == null)
+					return null;
+				return new Label(df.format(contractInvoiceOffset.getAmount()));
 			}
 		});
 		linkInvoiceTable.addGeneratedColumn("currency", new ColumnGenerator() {
@@ -342,7 +355,7 @@ public class InvoiceApproveView extends CustomComponent implements LinkInvoiceSe
 		});
 
 
-		linkInvoiceTable.setVisibleColumns("invoiceRef", "counterParty", "status", "amount","offsetamount", "currency", "detail");
+		linkInvoiceTable.setVisibleColumns("invoiceRef", "counterParty", "paymentRole", "status", "amount","offsetamount", "currency", "detail");
 		return linkInvoiceTable;
 	}
 
@@ -407,27 +420,43 @@ public class InvoiceApproveView extends CustomComponent implements LinkInvoiceSe
 		//Remove table里的item
 		table.removeAllItems();
 		for (ContractInvoiceDetail invoiceDetail : InvoiceDetailList) {
-		
-			Label contractRef = new Label(invoiceDetail.getContractCost().getContract().getContractId());
-			Contractresource contractresource = invoiceDetail.getContractCost().getContractresource();
+			if (invoiceDetail.getContractCost() == null) {
+				continue;
+			}
+			
+			ContractCost contractCost = invoiceDetail.getContractCost();
+			
+			Label contractRef = new Label(contractCost.getContract().getContractId());
+			
+			Contractresource contractresource = contractCost.getContractresource();
 			Label resourceRef;
 			if (contractresource != null) {
-				resourceRef = new Label(invoiceDetail.getContractCost().getContractresource().getResourceRef());
+				resourceRef = new Label(contractCost.getContractresource().getResourceRef());
 			} else {
-				resourceRef = new Label(invoiceDetail.getContractCost().getContract().getContractId());
+				resourceRef = new Label(contractCost.getContract().getContractId());
 			}
-			Label costType = new Label(invoiceDetail.getContractCost().getCostType().getName());
-			Label costDetail = new Label(invoiceDetail.getContractCost().getDetail());
-			Label counterParty = new Label(invoiceDetail.getContractCost().getCompany().getCompanyCode());
-			Double amountValue = invoiceDetail.getContractCost().getAmount() == null ? 0D
-					: invoiceDetail.getContractCost().getAmount();
+			
+			Label costType = new Label(contractCost.getCostType().getName());
+			
+			Label costDetail = new Label(contractCost.getDetail());
+			
+			Label paymentRole = new Label(contractCost.getPaymentRole() == null ? "" : contractCost.getPaymentRole().getName());
+			
+			Label counterParty = new Label(contractCost.getCompany().getCompanyCode());
+			
+			Double amountValue = contractCost.getAmount() == null ? 0D : contractCost.getAmount();
 			Label amount = new Label(df.format(amountValue));
+			
 			Double pg = invoiceDetail.getPercentage() == null ? 0D : invoiceDetail.getPercentage();
 			Label percentage = new Label(df.format(pg));
-			Double bal = invoiceDetail.getContractCost().getAmount() - contractInvoiceDetailService
-					.findTotalInvoiceAmountByContractCost(invoiceDetail.getContractCost());
+			
+			Double bal = contractCost.getAmount() - contractInvoiceDetailService
+					.findTotalInvoiceAmountByContractCost(contractCost);
+			
 			Label balAmount = new Label(df.format(bal));
-			Label currency = new Label(invoiceDetail.getContractCost().getCurrency().getName());
+			
+			Label currency = new Label(contractCost.getCurrency().getName());
+			
 			TextField payAmount = new TextField();
 			payAmount.setEnabled(false);
 			payAmount.setValue(NumberUtils.doubleToString(invoiceDetail.getAmount()));
@@ -436,18 +465,21 @@ public class InvoiceApproveView extends CustomComponent implements LinkInvoiceSe
 			Button remove = new Button("Remove");
 			remove.addClickListener(new RowDeleteListener(new Integer(j)));
 
-			Object[] linesTypical = new Object[11];
+			Object[] linesTypical = new Object[12];
 			linesTypical[0] = contractRef;
 			linesTypical[1] = resourceRef;
 			linesTypical[2] = costId;
 			linesTypical[3] = costType;
 			linesTypical[5] = costDetail;
-			linesTypical[4] = counterParty;
-			linesTypical[6] = amount;
-			linesTypical[7] = balAmount;
-			linesTypical[8] = percentage;
-			linesTypical[9] = payAmount;
-			linesTypical[10] = currency;
+			linesTypical[4] = paymentRole;
+			linesTypical[5] = counterParty;
+			linesTypical[6] = costDetail;
+			linesTypical[7] = amount;
+			linesTypical[8] = balAmount;
+			linesTypical[9] = percentage;
+			linesTypical[10] = payAmount;
+			linesTypical[11] = currency;
+			
 			table.addItem(linesTypical, new Integer(j));
 			j++;
 		}

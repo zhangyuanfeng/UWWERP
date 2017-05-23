@@ -174,7 +174,7 @@ public class IntentionDetailView extends CustomComponent {
 	// 配置文件列表
 	private BeanItemContainer<ContractEventFile> contractEventFileContainer = new BeanItemContainer<ContractEventFile>(
 			ContractEventFile.class);
-	private Table table;
+	
 
 	public IntentionDetailView(@Autowired ApplicationContext context) {
 		contractService = context.getBean(ContractService.class);
@@ -818,8 +818,7 @@ public class IntentionDetailView extends CustomComponent {
 		if (contract.getCostCenter() != null)
 			costCenterLabel.setValue(contract.getCostCenter().getName());
 
-		if (contract.getOfferType() != null)
-			offerTypeLLabel.setValue(contract.getOfferType().getName());
+		
 		if (contract.getOfferDate() != null) {
 			// 时间格式加上“hh:MM:ss”时，显示的并不是数据库里的时间，暂时屏蔽，只显示到日
 			SimpleDateFormat formate = new SimpleDateFormat("yyyy-MM-dd ", Locale.US);
@@ -843,7 +842,7 @@ public class IntentionDetailView extends CustomComponent {
 		}
 
 		buildFileUpload(contract);
-		refreshUploadFile(table);
+		
 
 	}
 
@@ -1365,7 +1364,7 @@ public class IntentionDetailView extends CustomComponent {
 		contractEventFileContainer.removeAllItems();
 
 		// 展示上传文件表格
-		table = new Table();
+		Table table = new Table();
 		table.addStyleName("erp-table erp-table-striped");
 		table.setWidth("100%");
 
@@ -1467,6 +1466,7 @@ public class IntentionDetailView extends CustomComponent {
 			}
 
 		});
+		refreshUploadFile(table);
 	}
 
 	private void refreshUploadFile(Table table) {

@@ -158,6 +158,7 @@ public class AddContractInvoiceDetailWindow extends Window {
 		table.setColumnHeader("contractresource", StringConstants.Cost_Center);
 		table.setColumnHeader("costType", StringConstants.Cost_Type);
 		table.setColumnHeader("counterParty", StringConstants.COUNTER_PARTY);
+		table.setColumnHeader("paymentRole", StringConstants.Payment_Role);
 		table.setColumnHeader("costDetail", StringConstants.Detail);
 		table.setColumnHeader("amount", StringConstants.Total_Amount);
 		table.setColumnHeader("balAmount", StringConstants.Bal_Amount);
@@ -169,13 +170,14 @@ public class AddContractInvoiceDetailWindow extends Window {
 		table.addContainerProperty("contractresource", Label.class, null);
 		table.addContainerProperty("costType", Label.class, null);
 		table.addContainerProperty("counterParty", Label.class, null);
+		table.addContainerProperty("paymentRole", Label.class, null);
 		table.addContainerProperty("costDetail", Label.class, null);
 		table.addContainerProperty("balAmount", Label.class, null);
 		table.addContainerProperty("amount", Label.class, null);
 		table.addContainerProperty("currency", Label.class, null);
 		table.addContainerProperty("id", Label.class, null);
 
-		table.setVisibleColumns("select", "id", "contractresource", "costType", "counterParty", "costDetail", "amount",
+		table.setVisibleColumns("select", "id", "contractresource", "costType", "counterParty", "paymentRole", "costDetail", "amount",
 				"balAmount", "currency");
 		mainLayout.addComponent(table);
 		// 提交
@@ -308,6 +310,11 @@ public class AddContractInvoiceDetailWindow extends Window {
 			Label costType = new Label();
 			if (contractCost.getCostType() != null)
 				costType.setValue(contractCost.getCostType().getName());
+			
+			Label paymentRole = new Label();
+			if (contractCost.getPaymentRole() != null) {
+				paymentRole.setValue(contractCost.getPaymentRole().getName());
+			}
 
 			Label costDetail = new Label(contractCost.getDetail());
 			Label counterParty = new Label();
@@ -326,16 +333,17 @@ public class AddContractInvoiceDetailWindow extends Window {
 
 			Label id = new Label(contractCost.getId().toString());
 
-			Object[] linesTypical = new Object[9];
+			Object[] linesTypical = new Object[10];
 			linesTypical[0] = select;
 			linesTypical[1] = id;
 			linesTypical[2] = resourceRef;
 			linesTypical[3] = costType;
 			linesTypical[4] = counterParty;
-			linesTypical[5] = costDetail;
-			linesTypical[6] = amount;
-			linesTypical[7] = balAmount;
-			linesTypical[8] = currency;
+			linesTypical[5] = paymentRole;
+			linesTypical[6] = costDetail;
+			linesTypical[7] = amount;
+			linesTypical[8] = balAmount;
+			linesTypical[9] = currency;
 			table.addItem(linesTypical, new Integer(j));
 			j++;
 		}

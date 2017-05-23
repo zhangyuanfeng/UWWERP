@@ -168,11 +168,11 @@ public class LCApplication {
 				lcMain.put("${resourceQunatityTolerance}", sb.toString());
 			
 			sb = new StringBuffer();
-			if (lcResource.getAmount() != null)
+			if (lcResource.getProvisionalPrice() != null)
 				if (resource.getCurrency() != null)
 					sb.append(resource.getCurrency().getName());
 			
-				sb.append(df.format(lcResource.getAmount()));
+				sb.append(df.format(lcResource.getProvisionalPrice()));
 				
 				if (resource.getUint() != null)
 					sb.append("/").append(resource.getUint().getName());

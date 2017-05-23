@@ -1,5 +1,6 @@
 package com.bpt.ui.view.physical.Contract.LC;
 
+import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
@@ -14,6 +15,8 @@ import com.bpt.entity.Contract;
 import com.bpt.entity.Contractresource;
 import com.bpt.entity.LcResourceMapping;
 import com.bpt.entity.Letterofcredit;
+import com.bpt.entity.PriceIndex;
+import com.bpt.entity.ResourceComponent;
 import com.bpt.service.ContractresourcePriceService;
 import com.bpt.service.ContractresourceService;
 import com.bpt.service.ItemService;
@@ -148,10 +151,6 @@ public class AddLCDetailWindow extends Window implements ResourceCardRefresh {
 
 		mainLayout.addComponent(submit);
 		mainLayout.setComponentAlignment(submit, Alignment.MIDDLE_CENTER);
-		/*
-		 * Panel panel = new Panel(); panel.setContent(mainLayout);
-		 * setContent(panel);
-		 */
 		setCaption(StringConstants.Select_Resource);
 		setContent(mainLayout);
 		setModal(true);
@@ -162,8 +161,6 @@ public class AddLCDetailWindow extends Window implements ResourceCardRefresh {
 		cardLayout.removeAllComponents();
 
 		if (!ObjectUtils.isEmpty(LCDetailList)) {
-			cardLayout.setHeight("510px");
-			
 			for (LcResourceMapping lcResourceMapping : LCDetailList) {
 				if (lcResourceMapping.getResource() == null) {
 					continue;
@@ -172,14 +169,20 @@ public class AddLCDetailWindow extends Window implements ResourceCardRefresh {
 				lcResourceMapping.setLetterofcredit(lc);
 
 				ResourceCard card = context.getBean(ResourceCard.class);
-				card.init(lcResourceMapping, AddLCDetailWindow.this);
+				card.initEdit(lcResourceMapping, AddLCDetailWindow.this);
 
 				cards.add(card);
 				cardLayout.addComponent(card);
 			}
+			
+			if (cards.size() == 1) {
+				cardLayout.setHeight("245px");
+			} else {
+				cardLayout.setHeight("495px");
+			}
 		}
 	}
-
+	
 	public void addOneRow(String resourceRef) {
 		Contractresource contractResource = contractResourceService.findByResourceRef(resourceRef);
 
@@ -190,7 +193,9 @@ public class AddLCDetailWindow extends Window implements ResourceCardRefresh {
 		}
 		
 		if (cards.size() == 0) {
-			cardLayout.setHeight("510px");
+			cardLayout.setHeight("245px");
+		} else {
+			cardLayout.setHeight("495px");
 		}
 
 		LcResourceMapping LCDetail = new LcResourceMapping();

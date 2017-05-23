@@ -147,8 +147,8 @@ public class ImportApproval {
 			
 			sb_price.append(commodityName).append(":");
 			
-			if (lcResource.getAmount() != null) {
-				sb_price.append(df.format(lcResource.getAmount()));
+			if (lcResource.getProvisionalPrice() != null) {
+				sb_price.append(df.format(lcResource.getProvisionalPrice()));
 				if (resource.getUint() != null)
 					sb_price.append("/").append(resource.getUint().getName());
 			} else {

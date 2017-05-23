@@ -7,12 +7,17 @@ import java.io.InputStream;
 import java.io.OutputStream;
 import java.math.BigDecimal;
 import java.text.DecimalFormat;
+import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 
+import org.activiti.engine.HistoryService;
+import org.activiti.engine.history.HistoricProcessInstance;
+import org.activiti.engine.history.HistoricTaskInstance;
+import org.activiti.engine.history.HistoricVariableInstance;
 import org.apache.poi.xwpf.usermodel.XWPFDocument;
 import org.apache.poi.xwpf.usermodel.XWPFParagraph;
 import org.apache.poi.xwpf.usermodel.XWPFRun;
@@ -70,6 +75,8 @@ public class ContractPaymentWordTemplate implements ContractPaymentTemplate {
 	private ContractShipmentEventService contractShipmentEventService;
 	@Autowired
 	private UserMemeberService userMemberService;
+	@Autowired
+	private HistoryService historyService;
 
 	public void initData(ContractPayment contractPayment, String templateName) {
 		this.contractPayment = contractPayment;
@@ -78,8 +85,6 @@ public class ContractPaymentWordTemplate implements ContractPaymentTemplate {
 
 	private Map<String, String> buildData() {
 
-		// 重量
-		BigDecimal quantity = new BigDecimal(0);
 		// 商品名称
 		StringBuffer commodityName = new StringBuffer();
 		// 资源编号
@@ -88,14 +93,19 @@ public class ContractPaymentWordTemplate implements ContractPaymentTemplate {
 		StringBuffer countractRef = new StringBuffer();
 		// 发票编号
 		StringBuffer invoiceRef = new StringBuffer();
+		// 提单日期
+		StringBuffer issueDate = new StringBuffer();
+		// 重量
+		StringBuffer quantity = new StringBuffer();
 		
 		// 设置船信息
 		Item eventType = new Item();
 		eventType.setId(ItemConstants.ITEM_VESSEL_NOMINATION);
 		Ship ship = null;
-		
-		Date issueDate = null;
 
+		DecimalFormat df = new DecimalFormat("#############0.00####");
+		SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
+		
 		// 获取付款所针对的付款明细
 		List<ContractPaymentDetail> contractPaymentDetails = contractPaymentDetailService
 				.findByPayment(contractPayment);
@@ -121,24 +131,17 @@ public class ContractPaymentWordTemplate implements ContractPaymentTemplate {
 				
 				if (contractCost.getBl() != null) {
 					Ladingbill bl = contractCost.getBl();
-					if (bl != null) {
-						if (issueDate == null && 
-								bl.getIssueDate() != null)
-							issueDate = bl.getIssueDate();
-						
-						Double weight = bl.getWeight() == null ? 0D : bl.getWeight();
-						
-						quantity = quantity.add(new BigDecimal(weight));
-					}
+					
+					issueDate.append(bl.getIssueDate() == null ? "" : sdf.format(bl.getIssueDate())).append(" / ");
+					quantity.append(bl.getWeight() == null ? "" : df.format(bl.getWeight())).append(" / ");
 				}
 
 				// 从费用中获取资源
 				Contractresource contractresource = contractCost.getContractresource();
 				// 费用可能是对整个合同，也可只是针对合同中某个明细开的
 				if (contractresource != null) {
-					resourceRef.append(contractresource == null ? "" : contractresource.getResourceRef()).append("/");
-					commodityName.append(contractresource == null ? "" : contractresource.getCommodity().getName())
-							.append("/");
+					resourceRef.append(contractresource == null ? "" : contractresource.getResourceRef()).append(" / ");
+					commodityName.append(contractresource == null ? "" : contractresource.getCommodity().getName()).append(" / ");
 					
 					if (ship == null) {
 						List<ContractShipmentEvent> events = 
@@ -161,32 +164,42 @@ public class ContractPaymentWordTemplate implements ContractPaymentTemplate {
 		deleteChar(resourceRef);
 		deleteChar(commodityName);
 		deleteChar(invoiceRef);
-		
-		DecimalFormat df = new DecimalFormat("#############0.00####");
+		deleteChar(issueDate);
+		deleteChar(quantity);
 
 		// 将信息转换称Map
 		Map<String, String> contractPaymentMap = new HashMap<>();
 
 		// 生成的子项信息
-		contractPaymentMap.put("${Quantity}", df.format(quantity));
 		contractPaymentMap.put("${ContractRef}", countractRef.toString());
 		contractPaymentMap.put("${ResourceRef}", resourceRef.toString());
 		contractPaymentMap.put("${CommodityName}", commodityName.toString());
 		contractPaymentMap.put("${InvoiceRef}", invoiceRef.toString());
+		contractPaymentMap.put("${LadingDate}", issueDate.toString());
+		contractPaymentMap.put("${Quantity}", quantity.toString());
 
 		// 主项信息
 		contractPaymentMap.put("${PaymentDate}",
-				contractPayment.getPaymentDate() == null ? "" : contractPayment.getPaymentDate().toString());
+				contractPayment.getCreateTime() == null ? "" : contractPayment.getCreateTime().toString());
+		
 		contractPaymentMap.put("${PaymentTerm}",
 				contractPayment.getPaymentTerm() == null ? "" : contractPayment.getPaymentTerm().getName());
+		
 		contractPaymentMap.put("${LCNO}",
 				contractPayment.getLc() == null ? "" : contractPayment.getLc().getLcReference());
-		contractPaymentMap.put("${BankName}", contractPayment.getBankAccount() == null ? ""
-				: contractPayment.getBankAccount().getBank().getCompanyName());
+		
+		if (contractPayment.getLc() == null) {
+			contractPaymentMap.put("${BankName}", "");
+		} else {
+			contractPaymentMap.put("${BankName}", contractPayment.getLc().getIssueBank() == null ? ""
+					: contractPayment.getLc().getIssueBank().getCompanyName());
+		}
+		
 		contractPaymentMap.put("${Currency}",
 				contractPayment.getCurrency() == null ? "" : contractPayment.getCurrency().getName());
+		
 		contractPaymentMap.put("${Amount}",
-				contractPayment.getAmount() == null ? "" : NumberUtils.doubleToString(contractPayment.getAmount()));
+				contractPayment.getAmount() == null ? "US$ 0.00" : "US$ " + df.format(contractPayment.getAmount()));
 		
 		// BE-349 公司名称统一为 PSU付款联系单
 		contractPaymentMap.put("${CompanyCode}", "PSU");
@@ -215,11 +228,99 @@ public class ContractPaymentWordTemplate implements ContractPaymentTemplate {
 		contractPaymentMap.put("${CounterPartyName}",
 				contractPayment.getCounterparty() == null ? "" : contractPayment.getCounterparty().getCompanyName());
 		contractPaymentMap.put("${DueDate}",
-				contractPayment.getPaymentDueDate() == null ? "" : contractPayment.getPaymentDueDate().toString());
+				contractPayment.getPaymentDueDate() == null ? "" : sdf.format(contractPayment.getPaymentDueDate()));
 		
 		contractPaymentMap.put("${DepartmentName}", department == null ? "" : StringUtils.ObjectToString(department.getName()));
 		contractPaymentMap.put("${ShipName}", ship == null ? "" : StringUtils.ObjectToString(ship.getName()));
-		contractPaymentMap.put("${LadingDate}", issueDate == null ? "" : issueDate.toString());
+		
+		if (contractPayment.getUpdateBy() == null) {
+			contractPaymentMap.put("${SubmitOperator}", "");
+		} else {
+			String SubmitOperator = StringUtils.ObjectToString(contractPayment.getUpdateBy().getFirstname());
+			SubmitOperator += StringUtils.ObjectToString(contractPayment.getUpdateBy().getLastname());
+			contractPaymentMap.put("${SubmitOperator}", SubmitOperator);
+		}
+		
+		if (contractPayment.getUpdateTime() == null) {
+			contractPaymentMap.put("${SubmitTime}", "");
+		} else {
+			contractPaymentMap.put("${SubmitTime}", sdf.format(contractPayment.getUpdateTime()));
+		}
+		
+		List<HistoricProcessInstance> historicProcessInstances = historyService
+				.createHistoricProcessInstanceQuery()
+				// 流程定义名称
+				.processDefinitionKey("PaymentConfirm")
+				// 数据类型
+				.variableValueEquals("eventType", "Payment")
+				// 数据主键
+				.variableValueEquals("eventId", contractPayment.getId().toString()).list();
+
+		for (HistoricProcessInstance hpi : historicProcessInstances) {
+			List<HistoricTaskInstance> tasks = 
+					historyService
+					.createHistoricTaskInstanceQuery()
+					.processInstanceId(hpi.getId())
+					.list();
+
+			for (HistoricTaskInstance task : tasks) {
+				String taskName = task.getName().replaceAll("\\s+", "");
+				
+				contractPaymentMap.put("${"+ taskName +"Operator}", task.getAssignee());
+				
+				contractPaymentMap.put("${"+ taskName +"Time}", sdf.format(task.getEndTime()));
+				
+				List<HistoricVariableInstance> variables = 
+						historyService
+						.createHistoricVariableInstanceQuery()
+						.taskId(task.getId())
+						.list();
+				
+				for (HistoricVariableInstance historicVariableInstance : variables) {
+					String value = historicVariableInstance.getValue().toString();
+
+					switch (historicVariableInstance.getVariableName()) {
+					case "result":
+						contractPaymentMap.put("${"+ taskName +"Result}", value);
+						break;
+					case "memo":
+						contractPaymentMap.put("${"+ taskName +"Comment}", value);
+						break;
+					default:
+						break;
+					}
+				}
+			}
+		
+		}
+		
+		if (contractPaymentMap.get("${TeamLeaderApproveOperator}") == null) {
+			contractPaymentMap.put("${TeamLeaderApproveOperator}", "");
+			contractPaymentMap.put("${TeamLeaderApproveTime}", "");
+			contractPaymentMap.put("${TeamLeaderApproveResult}", "");
+			contractPaymentMap.put("${TeamLeaderApproveComment}", "");
+		}
+		
+		if (contractPaymentMap.get("${BizDeptMgrApproveOperator}") == null) {
+			contractPaymentMap.put("${BizDeptMgrApproveOperator}", "");
+			contractPaymentMap.put("${BizDeptMgrApproveTime}", "");
+			contractPaymentMap.put("${BizDeptMgrApproveResult}", "");
+			contractPaymentMap.put("${BizDeptMgrApproveComment}", "");
+		}
+		
+		if (contractPaymentMap.get("${RiskDeptMgrApproveOperator}") == null) {
+			contractPaymentMap.put("${RiskDeptMgrApproveOperator}", "");
+			contractPaymentMap.put("${RiskDeptMgrApproveTime}", "");
+			contractPaymentMap.put("${RiskDeptMgrApproveResult}", "");
+			contractPaymentMap.put("${RiskDeptMgrApproveComment}", "");
+		}
+		
+		if (contractPaymentMap.get("${FinDeptMgrApproveOperator}") == null) {
+			contractPaymentMap.put("${FinDeptMgrApproveOperator}", "");
+			contractPaymentMap.put("${FinDeptMgrApproveTime}", "");
+			contractPaymentMap.put("${FinDeptMgrApproveResult}", "");
+			contractPaymentMap.put("${FinDeptMgrApproveComment}", "");
+		}
 
 		return contractPaymentMap;
 	}

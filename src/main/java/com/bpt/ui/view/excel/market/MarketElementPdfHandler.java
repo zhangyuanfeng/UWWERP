@@ -30,6 +30,29 @@ public class MarketElementPdfHandler {
 	@Autowired
 	private PriceIndexService priceComponentService;
 
+	// 文件中特定字符串，以此来区分不同日报文件
+	// Metal
+	private static final String METAL_BULLETIN_IRON_ORE_INDICES_DAILY_MARKET_REPORT = "METAL BULLETIN IRON ORE INDICES  - DAILY MARKET REPORT";
+	// SBB
+	private static final String SBB_STEEL_MARKETS_DAILY = "SBB STEEL MARKETS DAILY";
+	// Fixture
+	private static final String BALTIC_EXCHANGE_DAILY_FIXTURE_REPORT = "BALTIC EXCHANGE DAILY FIXTURE REPORT";
+	// BCI
+	private static final String BALTIC_EXCHANGE_CAPESIZE_INDEX = "BALTIC EXCHANGE CAPES IZE INDEX";
+	// Cape 4TC
+	private static final String BALTIC_EXCHANGE_CAPESIZE_4TC_AVERAGE = "4TC AVERAGE";
+	// BEP
+	private static final String BALTIC_EXCHANGE_PANAMAX_ASIA = "BALTIC EXCHANGE PANAMAX - AS IA (BEP AS IA)";
+	// BPI
+	private static final String BALTIC_EXCHANGE_PANAMAX_INDEX_AND_ROUTE_REPORTS = "BALTIC EXCHANGE PANAMAX INDEX AND ROUTE REPORTS";
+	// BSI
+	private static final String BALTIC_EXCHANGE_SUPRAMAX_INDEX_AND_ROUTE_REPORTS = "BALTIC EXCHANGE SUPRAMAX INDEX AND ROUTE REPORTS";
+
+	// BES-58
+	private static final String BALTIC_EXCHANGE_SUPRAMAX_ASIA_TESS_58 = "BALTIC EXCHANGE SUPRAMAX - AS IA TES S  58";
+	// BHSI
+	private static final String BALTIC_EXCHANGE_HANDYSIZE_INDEX_AND_ROUTE_REPORTS = "BALTIC EXCHANGE HANDYS IZE INDEX AND ROUTE REPORTS";
+
 	public List<MarketElementTmp> decodePDFFile(FtpFileReceiver receiver) throws Exception {
 		List<MarketElementTmp> marketElementTmps = new ArrayList<>();
 		// 读取文件中的文本内容
@@ -40,83 +63,136 @@ public class MarketElementPdfHandler {
 		// 提取指数
 		List<PriceIndex> priceIndexs = new ArrayList<>();
 
-		// 文件中特定字符串，以此来区分不同日报文件
-		String metalBulletin = "METAL BULLETIN IRON ORE INDICES  - DAILY MARKET REPORT";
-		String plattsTsi = "SBB STEEL MARKETS DAILY";
-		String baltic = "BALTIC";
-
+		// System.out.println(text);
 		// 全部转化为大写再比较
-		if (text.contains(metalBulletin)) {
+		if (text.contains(METAL_BULLETIN_IRON_ORE_INDICES_DAILY_MARKET_REPORT)) {
 			date = getMetalBulletinDate(text);
-			priceIndexs.addAll(priceComponentService.findByComponentDesc("Metal Bulletin"));
-		} else if (text.contains(plattsTsi)) {
+			priceIndexs.addAll(
+					priceComponentService.findByPdfFileName(METAL_BULLETIN_IRON_ORE_INDICES_DAILY_MARKET_REPORT));
+		} else if (text.contains(SBB_STEEL_MARKETS_DAILY)) {
 			date = getPlattsTsiDate(text);
-			priceIndexs.addAll(priceComponentService.findByComponentDesc("PLATTS"));
-			priceIndexs.addAll(priceComponentService.findByComponentDesc("TSI"));
-		} else if (text.contains(baltic)) {
-			date = getBalticDate(text);
-			priceIndexs.addAll(priceComponentService.findByComponentDesc("BALTIC"));
+			priceIndexs.addAll(priceComponentService.findByPdfFileName(SBB_STEEL_MARKETS_DAILY));
+		} else if (text.contains(BALTIC_EXCHANGE_CAPESIZE_INDEX)) {
+			date = getDefaultDate(text);
+			priceIndexs.addAll(priceComponentService.findByPdfFileName(BALTIC_EXCHANGE_CAPESIZE_INDEX));
+		} else if (text.contains(BALTIC_EXCHANGE_DAILY_FIXTURE_REPORT)) {
+			date = getDefaultDate(text);
+			priceIndexs.addAll(priceComponentService.findByPdfFileName(BALTIC_EXCHANGE_DAILY_FIXTURE_REPORT));
+
+		} else if (text.contains(BALTIC_EXCHANGE_CAPESIZE_4TC_AVERAGE)) {
+			date = getDefaultDate(text);
+			priceIndexs.addAll(priceComponentService.findByPdfFileName(BALTIC_EXCHANGE_CAPESIZE_4TC_AVERAGE));
+		} else if (text.contains(BALTIC_EXCHANGE_PANAMAX_ASIA)) {
+			date = getDefaultDate(text);
+			priceIndexs.addAll(priceComponentService.findByPdfFileName(BALTIC_EXCHANGE_PANAMAX_ASIA));
+		} else if (text.contains(BALTIC_EXCHANGE_SUPRAMAX_INDEX_AND_ROUTE_REPORTS)) {
+			date = getDefaultDate(text);
+			priceIndexs
+					.addAll(priceComponentService.findByPdfFileName(BALTIC_EXCHANGE_SUPRAMAX_INDEX_AND_ROUTE_REPORTS));
+		} else if (text.contains(BALTIC_EXCHANGE_SUPRAMAX_ASIA_TESS_58)) {
+			date = getDefaultDate(text);
+			priceIndexs.addAll(priceComponentService.findByPdfFileName(BALTIC_EXCHANGE_SUPRAMAX_ASIA_TESS_58));
+		} else if (text.contains(BALTIC_EXCHANGE_HANDYSIZE_INDEX_AND_ROUTE_REPORTS)) {
+			date = getDefaultDate(text);
+			priceIndexs
+					.addAll(priceComponentService.findByPdfFileName(BALTIC_EXCHANGE_HANDYSIZE_INDEX_AND_ROUTE_REPORTS));
+		} else if (text.contains(BALTIC_EXCHANGE_PANAMAX_INDEX_AND_ROUTE_REPORTS)) {
+			date = getDefaultDate(text);
+			priceIndexs
+					.addAll(priceComponentService.findByPdfFileName(BALTIC_EXCHANGE_PANAMAX_INDEX_AND_ROUTE_REPORTS));
 		}
 
 		// 获取路径描述
 		List<PdfPathDescription> pdfPathDescriptions = buildPdfPathDescriptions(priceIndexs);
+		if (text.contains(BALTIC_EXCHANGE_DAILY_FIXTURE_REPORT)) {
 
-		// 根据路径描述到文本内容中找到所有匹配的参数
-		for (PdfPathDescription pdfPathDescription : pdfPathDescriptions) {
-			PriceIndex element = pdfPathDescription.getPriceIndex();
-			try {
-				// 声明临时变量
-				String temp = text;
-
-				String[] nodes = pdfPathDescription.getNodes();
-
-				for (int i = 0; i < nodes.length; i++) {
-					// 获取路径中的节点
-					String node = nodes[i].toUpperCase();
-
-					// 根据节点不断缩小范围
-					int nodeIndex = temp.indexOf(node);
-					temp = temp.substring(nodeIndex);
-
-					// 如果是末级节点，则进行取值操作
-					if (i == nodes.length - 1) {
-						// 找出第一个换行
-						int eol = temp.indexOf("\n");
-
-						// 取出不包括节点到换行符之间的内容
-						temp = temp.substring(node.length(), eol).trim();
-
-						String[] sp = temp.split("\\s+");
-
-						// Pattern p = Pattern.compile("(\\d+(?:\\.\\d+))");
-						Pattern p = Pattern.compile("(\\d+(\\.\\d+)?)");
-						String sub = sp[pdfPathDescription.getSpaceCount() - 1];
-						Matcher m = p.matcher(sub);// skip spaces
-						m.find();
-						double d = Double.parseDouble(m.group(1));
-
-						// check for negative
-						boolean negative = false;
-						String value = String.valueOf(d);
-						value = value.replaceAll("0+?$", "");// 去掉多余的0
-						value = value.replaceAll("[.]$", "");// 如最后一位是.则去掉
-						int index = sub.indexOf(value);
-						if (index == 0) {
-
-						} else {
-							if (sub.substring(index - 1, index).equalsIgnoreCase("-")) {
-								negative = true;
-							}
-						}
-						if (negative) {
-							d = -1.0 * d;
-						}
-						pdfPathDescription.setValue(d);
-					}
+			int index = text.indexOf(BALTIC_EXCHANGE_DAILY_FIXTURE_REPORT);
+			text = text.substring(0, index);
+			text = text.replaceAll("\\r\\n", " ");
+			String[] values = text.split(" ");
+			for (PdfPathDescription pdfPathDescription : pdfPathDescriptions) {
+				PriceIndex element = pdfPathDescription.getPriceIndex();
+				switch (element.getComponentCode()) {
+				case "BDI":
+					marketElementTmps.add(new MarketElementTmp(element, Double.parseDouble(values[0]), date, ""));
+					break;
+				case "BCI":
+					marketElementTmps.add(new MarketElementTmp(element, Double.parseDouble(values[1]), date, ""));
+					break;
+				case "BPI":
+					marketElementTmps.add(new MarketElementTmp(element, Double.parseDouble(values[3]), date, ""));
+					break;
+				case "BSI":
+					marketElementTmps.add(new MarketElementTmp(element, Double.parseDouble(values[4]), date, ""));
+					break;
+				case "BHSI":
+					marketElementTmps.add(new MarketElementTmp(element, Double.parseDouble(values[6]), date, ""));
+					break;
+				default:
+					marketElementTmps.add(new MarketElementTmp(element, null, date, "Can`t parse the element!"));
+					break;
 				}
-				marketElementTmps.add(new MarketElementTmp(element, pdfPathDescription.getValue(), date, ""));
-			} catch (Exception e) {
-				marketElementTmps.add(new MarketElementTmp(element, null, date, "Can`t parse the element!"));
+			}
+
+		} else {
+
+			// 根据路径描述到文本内容中找到所有匹配的参数
+			for (PdfPathDescription pdfPathDescription : pdfPathDescriptions) {
+				PriceIndex element = pdfPathDescription.getPriceIndex();
+				try {
+					// 声明临时变量
+					String temp = text;
+
+					String[] nodes = pdfPathDescription.getNodes();
+
+					for (int i = 0; i < nodes.length; i++) {
+						// 获取路径中的节点
+						String node = nodes[i].toUpperCase();
+
+						// 根据节点不断缩小范围
+						int nodeIndex = temp.indexOf(node);
+						temp = temp.substring(nodeIndex);
+
+						// 如果是末级节点，则进行取值操作
+						if (i == nodes.length - 1) {
+							// 找出第一个换行
+							int eol = temp.indexOf("\n");
+
+							// 取出不包括节点到换行符之间的内容
+							temp = temp.substring(node.length(), eol).trim();
+
+							String[] sp = temp.split("\\s+");
+
+							// Pattern p = Pattern.compile("(\\d+(?:\\.\\d+))");
+							Pattern p = Pattern.compile("(\\d+(\\.\\d+)?)");
+							String sub = sp[pdfPathDescription.getSpaceCount() - 1];
+							Matcher m = p.matcher(sub);// skip spaces
+							m.find();
+							double d = Double.parseDouble(m.group(1));
+
+							// check for negative
+							boolean negative = false;
+							String value = String.valueOf(d);
+							value = value.replaceAll("0+?$", "");// 去掉多余的0
+							value = value.replaceAll("[.]$", "");// 如最后一位是.则去掉
+							int index = sub.indexOf(value);
+							if (index == 0) {
+
+							} else {
+								if (sub.substring(index - 1, index).equalsIgnoreCase("-")) {
+									negative = true;
+								}
+							}
+							if (negative) {
+								d = -1.0 * d;
+							}
+							pdfPathDescription.setValue(d);
+						}
+					}
+					marketElementTmps.add(new MarketElementTmp(element, pdfPathDescription.getValue(), date, ""));
+				} catch (Exception e) {
+					marketElementTmps.add(new MarketElementTmp(element, null, date, "Can`t parse the element!"));
+				}
 			}
 		}
 
@@ -133,20 +209,19 @@ public class MarketElementPdfHandler {
 	private List<PdfPathDescription> buildPdfPathDescriptions(List<PriceIndex> priceIndexs) {
 		List<PdfPathDescription> pdfPathDescriptions = new ArrayList<>();
 		for (PriceIndex priceIndex : priceIndexs) {
-			if (priceIndex.getPdfPathDescription() == null || priceIndex.getPdfPathDescription().isEmpty()) {
-				continue;
-			}
 			// 获取指标在pdf文件中的路径
 			String path = priceIndex.getPdfPathDescription();
 
-			// 解析路径eg:2@pathFather^pathChild
-			String[] partys = path.split("@");
 			PdfPathDescription pdfPathDescription = new PdfPathDescription();
-			pdfPathDescription.setSpaceCount(Integer.valueOf(partys[0]));
-			pdfPathDescription.setNodes(partys[1].split("#"));
 			pdfPathDescription.setPriceIndex(priceIndex);
-
+			if (path != null && !path.equals("")) {
+				// 解析路径eg:2@pathFather^pathChild
+				String[] partys = path.split("@");
+				pdfPathDescription.setSpaceCount(Integer.valueOf(partys[0]));
+				pdfPathDescription.setNodes(partys[1].split("#"));
+			}
 			pdfPathDescriptions.add(pdfPathDescription);
+
 		}
 		return pdfPathDescriptions;
 	}
@@ -197,7 +272,7 @@ public class MarketElementPdfHandler {
 		return date;
 	}
 
-	private Date getBalticDate(String text) {
+	private Date getDefaultDate(String text) {
 		int index = text.indexOf(":");
 		text = text.substring(index + 1);
 

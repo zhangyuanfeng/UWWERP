@@ -27,13 +27,12 @@ import com.bpt.aop.history.BaseEntity;
 public class LcResourceMapping implements Serializable, BaseEntity {
 	private static final long serialVersionUID = 1L;
 
-	private Double amount;
-
 	@Id
 	@GeneratedValue(strategy = GenerationType.AUTO)
 	private Integer id;
 
 	private Double qunatity;
+	private Double amount;
 
 	@ManyToOne(fetch = FetchType.EAGER)
 	@JoinColumn(name = "lc_id")
@@ -56,21 +55,12 @@ public class LcResourceMapping implements Serializable, BaseEntity {
 	@Column(name = "latest_shipment_date")
 	private Date latestShipmentDate;
 	
-	@Transient
-	private Double calculationTotal;
+	private Double moisture;
 	
-	@Transient
-	private String uintSettlement;
-
+	@Column(name = "provisional_price")
+	private Double provisionalPrice;
+	
 	public LcResourceMapping() {
-	}
-
-	public Double getAmount() {
-		return amount;
-	}
-
-	public void setAmount(Double amount) {
-		this.amount = amount;
 	}
 
 	public Integer getId() {
@@ -87,6 +77,14 @@ public class LcResourceMapping implements Serializable, BaseEntity {
 
 	public void setQunatity(Double qunatity) {
 		this.qunatity = qunatity;
+	}
+
+	public Double getAmount() {
+		return amount;
+	}
+
+	public void setAmount(Double amount) {
+		this.amount = amount;
 	}
 
 	public Letterofcredit getLetterofcredit() {
@@ -137,20 +135,20 @@ public class LcResourceMapping implements Serializable, BaseEntity {
 		this.latestShipmentDate = latestShipmentDate;
 	}
 
-	public Double getCalculationTotal() {
-		return calculationTotal;
+	public Double getMoisture() {
+		return moisture;
 	}
 
-	public void setCalculationTotal(Double calculationTotal) {
-		this.calculationTotal = calculationTotal;
+	public void setMoisture(Double moisture) {
+		this.moisture = moisture;
 	}
 
-	public String getUintSettlement() {
-		return uintSettlement;
+	public Double getProvisionalPrice() {
+		return provisionalPrice;
 	}
 
-	public void setUintSettlement(String uintSettlement) {
-		this.uintSettlement = uintSettlement;
+	public void setProvisionalPrice(Double provisionalPrice) {
+		this.provisionalPrice = provisionalPrice;
 	}
 
 	@Override
