@@ -1292,59 +1292,57 @@ public class IntentionDetailView extends CustomComponent {
 	// 用户上传 确认意向的邮件
 	private void buildFileUpload(Contract contract) {
 		fileLayout.removeAllComponents();
-		// 用户上传 确认意向的邮件
-		if (contract.getStatusId().getId() != ItemConstants.CONTRACT_STATUS_IntentionConfirm) {
-			return;
-		}
-
-		// 意向确认日期布局
-		VerticalLayout topLayout = new VerticalLayout();
-		topLayout.setSpacing(true);
-
-		GridLayout offConfirmDateGrid = new GridLayout(4, 1);
-		offConfirmDateGrid.addStyleName("erp-form-view");
-		offConfirmDateGrid.setSizeUndefined();
-		offConfirmDateGrid.setSpacing(true);
-
-		offConfirmDateGrid.removeAllComponents();
-		offConfirmDateGrid.removeStyleName("erp-form-view");
-		offConfirmDateGrid.setSpacing(true);
-		offConfirmDateGrid.removeStyleName("erp-form-view");
-		offConfirmDateGrid.addStyleName("erp-form");
 
 		// off_confirm_date 录入框
-		Label offerConfirmDateLabel = new Label(StringConstants.OFFER_CONFIRMATION_DATE);
-		offerConfirmDateLabel.addStyleName("erp-control-label");
-		offConfirmDateGrid.addComponent(offerConfirmDateLabel, 0, 0);
-		offerConfirmDateField = new DateField();
-		offerConfirmDateField.addStyleName("erp-form-control");
-		offerConfirmDateField.setRequired(true);
-		offerConfirmDateField.setRequiredError("Offer Confirm Date can not be null.");
-		// 意向转换合同确认时间
-		if (contract.getOfferConfirmationDate() != null) {
-			offerConfirmDateField.setValue(contract.getOfferConfirmationDate());
-		}
-		offConfirmDateGrid.addComponent(offerConfirmDateField, 1, 0);
+		if (contract.getStatusId().getId() != ItemConstants.CONTRACT_STATUS_IntentionConfirm) {
+			// 意向确认日期布局
+			VerticalLayout topLayout = new VerticalLayout();
+			topLayout.setSpacing(true);
+			
+			GridLayout offConfirmDateGrid = new GridLayout(4, 1);
+			offConfirmDateGrid.addStyleName("erp-form-view");
+			offConfirmDateGrid.setSizeUndefined();
+			offConfirmDateGrid.setSpacing(true);
 
-		Button confirmBtn = new Button(StringConstants.SAVE);
-		confirmBtn.addStyleName("erp-btn erp-dark erp-mr-5");
-		offConfirmDateGrid.addComponent(confirmBtn, 2, 0, 3, 0);
-
-		confirmBtn.addClickListener(e -> {
-			if (offerConfirmDateField.getValue() == null) {
-				offerConfirmDateField.setValue(new Date());
-				contractService.save(contract);
-				NotificationUtil.error("Save successfully!");
-			} else {
-				contract.setOfferConfirmationDate(offerConfirmDateField.getValue());
-				contractService.save(contract);
-				NotificationUtil.error("Save successfully!");
+			offConfirmDateGrid.removeAllComponents();
+			offConfirmDateGrid.removeStyleName("erp-form-view");
+			offConfirmDateGrid.setSpacing(true);
+			offConfirmDateGrid.removeStyleName("erp-form-view");
+			offConfirmDateGrid.addStyleName("erp-form");
+			
+			Label offerConfirmDateLabel = new Label(StringConstants.OFFER_CONFIRMATION_DATE);
+			offerConfirmDateLabel.addStyleName("erp-control-label");
+			offConfirmDateGrid.addComponent(offerConfirmDateLabel, 0, 0);
+			offerConfirmDateField = new DateField();
+			offerConfirmDateField.addStyleName("erp-form-control");
+			offerConfirmDateField.setRequired(true);
+			offerConfirmDateField.setRequiredError("Offer Confirm Date can not be null.");
+			// 意向转换合同确认时间
+			if (contract.getOfferConfirmationDate() != null) {
+				offerConfirmDateField.setValue(contract.getOfferConfirmationDate());
 			}
-
-		});
-
-		topLayout.addComponent(offConfirmDateGrid);
-		fileLayout.addComponent(topLayout);
+			offConfirmDateGrid.addComponent(offerConfirmDateField, 1, 0);
+	
+			Button confirmBtn = new Button(StringConstants.SAVE);
+			confirmBtn.addStyleName("erp-btn erp-dark erp-mr-5");
+			offConfirmDateGrid.addComponent(confirmBtn, 2, 0, 3, 0);
+	
+			confirmBtn.addClickListener(e -> {
+				if (offerConfirmDateField.getValue() == null) {
+					offerConfirmDateField.setValue(new Date());
+					contractService.save(contract);
+					NotificationUtil.error("Save successfully!");
+				} else {
+					contract.setOfferConfirmationDate(offerConfirmDateField.getValue());
+					contractService.save(contract);
+					NotificationUtil.error("Save successfully!");
+				}
+	
+			});
+	
+			topLayout.addComponent(offConfirmDateGrid);
+			fileLayout.addComponent(topLayout);
+		}
 
 		// 上传文件布局
 		VerticalLayout rightlayout = new VerticalLayout();
