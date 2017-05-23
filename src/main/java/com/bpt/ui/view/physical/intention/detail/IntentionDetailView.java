@@ -772,8 +772,6 @@ public class IntentionDetailView extends CustomComponent {
 		if (contract.getTraderId() != null)
 			traderLLabel.setValue(contract.getTraderId().getLastname() + contract.getTraderId().getFirstname());
 
-		if (contract.getOfferType() != null)
-			offerTypeLLabel.setValue(contract.getOfferType().getName());
 		if (contract.getOfferDate() != null) {
 			SimpleDateFormat formater = new SimpleDateFormat("yyyy-MM-dd hh:MM:ss");
 			offerDateLLabel.setValue(formater.format(contract.getOfferDate()));

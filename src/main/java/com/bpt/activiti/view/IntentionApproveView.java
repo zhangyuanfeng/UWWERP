@@ -561,8 +561,6 @@ public class IntentionApproveView extends CustomComponent {
 		if (contract.getCostCenter() != null)
 			costCenterLabel.setValue(contract.getCostCenter().getName());
 			
-		if (contract.getOfferType() != null)
-			offerTypeLLabel.setValue(contract.getOfferType().getName());
 		if (contract.getOfferDate() != null) {
 			SimpleDateFormat formate = new SimpleDateFormat("yyyy-MM-dd hh:MM:ss");
 			offerDateLLabel.setValue(formate.format(contract.getOfferDate()));
