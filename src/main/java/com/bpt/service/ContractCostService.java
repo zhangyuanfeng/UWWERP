@@ -12,11 +12,14 @@ import org.springframework.stereotype.Service;
 
 import com.bpt.entity.Contract;
 import com.bpt.entity.ContractCost;
+import com.bpt.entity.ContractInvoice;
+import com.bpt.entity.ContractInvoiceDetail;
 import com.bpt.entity.Contractresource;
 import com.bpt.entity.Item;
 import com.bpt.entity.ItemGroup;
 import com.bpt.entity.Ladingbill;
 import com.bpt.repository.ContractCostRepository;
+import com.bpt.repository.ContractInvoiceDetailRepository;
 import com.bpt.util.StringUtils;
 import com.constant.ItemConstants;
 
@@ -26,7 +29,11 @@ public class ContractCostService {
 
 	@Autowired
 	private ContractCostRepository contractCostRepository;
+	@Autowired
+	private ContractInvoiceDetailRepository contractInvoiceDetailRepository;
 
+	List<ContractCost> rsList = new ArrayList<ContractCost> (); 
+	
 	@Cacheable(key = "#p0")
 	public ContractCost findById(int id) {
 		return contractCostRepository.findById(id);
@@ -131,19 +138,49 @@ public class ContractCostService {
 
 		if (companyId == null) {
 			contractId = StringUtils.trimSpaces(contractId).toLowerCase();
-
-			return contractCostRepository.findByContractIdAndStatus(contractId, statusId);
+			List<ContractCost> ccList = contractCostRepository.findByContractIdAndStatus(contractId, statusId);
+			//查询发票为空或者为cancel状态下的contractCost
+			loadContractCostList(ccList);
+			
+			return rsList;
 		}
 
 		if (StringUtils.isTrimEmpty(contractId)) {
 			Item status = new Item();
 			status.setId(statusId);
-			return contractCostRepository.findByCompanyIdAndStatus(companyId, status);
+			List<ContractCost> ccList = contractCostRepository.findByCompanyIdAndStatus(companyId, status);
+			//查询发票为空或者为cancel状态下的contractCost
+			loadContractCostList(ccList);
+			
+			return rsList;
 		}
 
 		contractId = StringUtils.trimSpaces(contractId).toLowerCase();
 
-		return contractCostRepository.findByCompanyAndContractAndStatus(companyId, contractId, statusId);
+		List<ContractCost> ccList = contractCostRepository.findByCompanyAndContractAndStatus(companyId, contractId, statusId);
+		loadContractCostList(ccList);
+		return rsList;
+	}
+
+	private void loadContractCostList(List<ContractCost> ccList) {
+		rsList.clear();
+		for(ContractCost contractCost : ccList){
+			List<ContractInvoice> cidList = contractInvoiceDetailRepository.findContractInvoiceByContractCost(contractCost);
+			if(cidList==null || cidList.size()==0) {
+				rsList.add(contractCost);
+			} else {
+				boolean flag = true;
+				for(ContractInvoice contractInvoice : cidList){
+					if(contractInvoice.getInvoiceStatusId().getId() != ItemConstants.ITEM_INVOICE_CANCEL){
+						flag = false;
+					}	
+				}
+				if(flag) {
+					rsList.add(contractCost);
+				}
+			}
+
+		}
 	}
 
 	public List<ContractCost> findByBl(Ladingbill ladingBill) {

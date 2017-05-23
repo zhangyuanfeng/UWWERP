@@ -6,6 +6,7 @@ import java.util.List;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import com.bpt.entity.Contract;
 import com.bpt.entity.ContractCost;
 import com.bpt.entity.ContractInvoice;
 import com.bpt.entity.ContractPayment;
@@ -88,5 +89,31 @@ public class ContractPaymentDetailService {
 	
 	public List<ContractPayment> findPaymentByContractCost(ContractCost cost) {
 		return contractPaymentDetailRepository.findPaymentByContractCost(cost);
+	}
+	
+	public Double findTotalTRAmountByContract(Contract contract) {
+		Item paymentTerm = new Item();
+		paymentTerm.setId(ItemConstants.ITEM_PAYMENT_TERM_TR);
+		
+		Item status = new Item();
+		status.setId(ItemConstants.ITEM_PAYMENT_COMPLETED);
+		
+		return contractPaymentDetailRepository.findTotalTRAmountByContract(contract, paymentTerm, status);
+	}
+	
+	public Double findSettleAmountByContract(Contract contract) {
+		List<Item> paymentTerms = new ArrayList<>();
+		
+		Item paymentTerm = new Item();
+		paymentTerms.add(paymentTerm);
+		paymentTerm.setId(ItemConstants.ITEM_PAYMENT_TERM_TR);
+		paymentTerm = new Item();
+		paymentTerms.add(paymentTerm);
+		paymentTerm.setId(ItemConstants.ITEM_PAYMENT_TERM_TT);
+		
+		Item status = new Item();
+		status.setId(ItemConstants.ITEM_PAYMENT_COMPLETED);
+		
+		return contractPaymentDetailRepository.findSettleAmountByContract(contract, paymentTerms, status);
 	}
 }

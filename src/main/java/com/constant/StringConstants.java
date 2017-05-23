@@ -1296,4 +1296,6 @@ public class StringConstants {
 	
 	public static final String Remaining_Amount = "Remaining Amount";
 	public static final String Settling_Amt = "Settling Amt";
+	
+	public static final String OFFER_CONFIRM_DATE ="Offer Confirm Date";
 }

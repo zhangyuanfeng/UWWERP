@@ -1,0 +1,5 @@
+ALTER TABLE `item`
+ADD COLUMN `sort`  int(11) NULL AFTER `update_time`;
+
+ALTER TABLE `price_index`
+ADD COLUMN `sort`  int(11) NULL AFTER `pdf_path_description`;

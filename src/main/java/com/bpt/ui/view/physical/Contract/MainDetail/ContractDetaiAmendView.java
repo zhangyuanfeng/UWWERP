@@ -645,9 +645,9 @@ public class ContractDetaiAmendView extends CustomComponent {
 		roleValue.setContainerDataSource(roleValueContainer);
 		roleValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
 		roleValue.setItemCaptionPropertyId("name");
-
 		roleValue.setValue(contract.getRoleId());
 		roleValue.addStyleName("horizontal");
+		roleValue.setEnabled(false);
 		mainInfo.addComponent(roleValue, 3, 0);
 
 		// Status
@@ -1635,7 +1635,7 @@ public class ContractDetaiAmendView extends CustomComponent {
 		Label AdditionalRemarksLabel = new Label("Additional Remarks:");
 		AdditionalRemarksLabel.addStyleName("erp-control-label");
 		mainInfo.addComponent(AdditionalRemarksLabel, 0, 9);
-		additionalRemarksLabel = new Label("Additional Remarks:");
+		additionalRemarksLabel = new Label();
 		additionalRemarksLabel.addStyleName("erp-form-control");
 		mainInfo.addComponent(additionalRemarksLabel, 1, 9, 5, 9);
 

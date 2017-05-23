@@ -35,6 +35,9 @@ public class PriceIndex implements Serializable, BaseEntity {
 	@Column(name = "pdf_path_description")
 	private String pdfPathDescription;
 
+	@Column(name = "sort")
+	private Integer sort;
+	
 	public PriceIndex() {
 	}
 
@@ -84,6 +87,16 @@ public class PriceIndex implements Serializable, BaseEntity {
 
 	public void setPdfPathDescription(String pdfPathDescription) {
 		this.pdfPathDescription = pdfPathDescription;
+	}
+	
+	
+
+	public Integer getSort() {
+		return sort;
+	}
+
+	public void setSort(Integer sort) {
+		this.sort = sort;
 	}
 
 	@Override

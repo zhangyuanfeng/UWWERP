@@ -454,7 +454,7 @@ public class ApproveFile {
 				arrList.add(arr);
 				mrk = new ArrayList<Integer>();
 				mrkList.add(mrk);
-				
+				System.out.println(code+"**********"+index);
 				count.put(code, index);
 				key.put(index, code);
 				
@@ -488,8 +488,9 @@ public class ApproveFile {
 				continue;
 			
 			List<Integer> mrk = mrkList.get(count.get(code));
-			
+			System.out.println(currentName+"***"+code+"&&&&");
 			contractCode = superName + "_" + currentName + "_contract" + "#" + code.split("#")[1];
+			System.out.println("^^^^"+contractCode+"!!!!"+count.get(contractCode));
 			contractIndex = count.get(contractCode);
 			
 			if (contractIndex != index) {

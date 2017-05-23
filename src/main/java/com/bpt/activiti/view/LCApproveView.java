@@ -491,12 +491,20 @@ public class LCApproveView extends CustomComponent {
 			AdvisingBankLabel.setValue(letterofcredit.getAdvisingBank().getCompanyCode());
 		if (letterofcredit.getNegotiatingBank() != null)
 			NegotiatingBankLabel.setValue(letterofcredit.getNegotiatingBank().getCompanyCode());
+		if (letterofcredit.getLcCurrency() != null)
+			LCCurrencyLabel.setValue(letterofcredit.getLcCurrency().getName());
+		
+		
 		if (letterofcredit.getAvailableBy() != null)
 			AvailableByLabel.setValue(letterofcredit.getAvailableBy().getName());;
 			if (letterofcredit.getLcDate() != null)
 				LCDateLabel.setValue(sdf.format(letterofcredit.getLcDate()));
-			if (letterofcredit.getExpiryDate() != null)
-				ExpiryDateLabel.setValue(sdf.format(letterofcredit.getExpiryDate()));
+			
+			
+			if(letterofcredit.getExpiryDateDesc() !=  null){
+				ExpiryDateLabel.setValue(letterofcredit.getExpiryDateDesc());
+			}
+			
 			if (letterofcredit.getPlaceOfExpiry() != null)
 				PlaceOfExpiryLabel.setValue(letterofcredit.getPlaceOfExpiry().getName());
 			if(letterofcredit.getLcAmount()!=null){

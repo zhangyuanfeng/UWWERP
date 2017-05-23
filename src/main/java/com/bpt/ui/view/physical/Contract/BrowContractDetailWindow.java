@@ -336,7 +336,7 @@ public class BrowContractDetailWindow extends Window {
 				Label AdditionalRemarksLabel = new Label(StringConstants.Additional_Remarks);
 				AdditionalRemarksLabel.addStyleName("erp-control-label");
 				mainInfo.addComponent(AdditionalRemarksLabel, 0, 9);
-				additionalRemarksLabel = new Label("Additional Remarks:");
+				additionalRemarksLabel = new Label();
 				additionalRemarksLabel.addStyleName("erp-form-control");
 				mainInfo.addComponent(additionalRemarksLabel, 1, 9, 5, 9);
 		
@@ -477,8 +477,22 @@ public class BrowContractDetailWindow extends Window {
 			operationUser.setValue(contract.getOperationUserId().getUserid());
 
 		paymentDueDate.setValue(null);
-		if (contract.getPaymentDueDate() != null)
-			paymentDueDate.setValue(contract.getPaymentDueDate());
+		String name="";
+		String lastName = "";
+		if (contract.getPaymentDueDate() != null){
+			name=contract.getPaymentDueDate();
+			String preName = name.substring(0, 2);
+			lastName = name.substring(2, name.length());
+			if (preName.equals("LD")) {
+				paymentDueDate.setValue(lastName+" Days"+" after B/L Issue Date");	
+			} else if (preName.equals("CD")){
+				paymentDueDate.setValue(lastName+" Days"+" after Contract Date");
+			} else if (preName.equals("BD")){
+				paymentDueDate.setValue(lastName+" Days"+" Before Laycan Start");
+			} else if (preName.equals("DD")){
+				paymentDueDate.setValue("Determine the date"+lastName);
+			}
+		}
 
 		paymentTerm.setValue(null);
 		if (contract.getPaymentTermId() != null)

@@ -42,6 +42,14 @@ public class Commodity implements Serializable, BaseEntity {
 	private Company manufactory;
 
 	private String grade;
+	
+	@ManyToOne(fetch = FetchType.EAGER)
+	@JoinColumn(name = "load_port_id")
+	private Port loadPort;
+	
+	@ManyToOne(fetch = FetchType.EAGER)
+	@JoinColumn(name = "discharging_port_id")
+	private Port dischargingPort;
 
 	public Commodity() {
 	}
@@ -116,6 +124,22 @@ public class Commodity implements Serializable, BaseEntity {
 
 	public void setGrade(String grade) {
 		this.grade = grade;
+	}
+
+	public Port getLoadPort() {
+		return loadPort;
+	}
+
+	public void setLoadPort(Port loadPort) {
+		this.loadPort = loadPort;
+	}
+
+	public Port getDischargingPort() {
+		return dischargingPort;
+	}
+
+	public void setDischargingPort(Port dischargingPort) {
+		this.dischargingPort = dischargingPort;
 	}
 
 	@Override

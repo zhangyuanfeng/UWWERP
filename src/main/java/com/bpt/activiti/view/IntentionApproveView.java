@@ -1,10 +1,14 @@
 package com.bpt.activiti.view;
 
+import java.io.ByteArrayInputStream;
 import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
+
 import javax.annotation.PostConstruct;
 import org.activiti.engine.FormService;
 import org.activiti.engine.RepositoryService;
@@ -12,10 +16,14 @@ import org.activiti.engine.repository.ProcessDefinition;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 import org.springframework.stereotype.Component;
+
+import com.bpt.configure.FtpHelper;
+import com.bpt.configure.FtpSource;
 import com.bpt.entity.CommodityTypicalValue;
 import com.bpt.entity.Company;
 import com.bpt.entity.CompanyTeam;
 import com.bpt.entity.Contract;
+import com.bpt.entity.ContractEventFile;
 import com.bpt.entity.ContractShipmentEvent;
 import com.bpt.entity.ContractStatus;
 import com.bpt.entity.Contractresource;
@@ -26,6 +34,7 @@ import com.bpt.entity.ResourceComponent;
 import com.bpt.entity.User;
 import com.bpt.service.CommodityTypicalValueService;
 import com.bpt.service.CompanyService;
+import com.bpt.service.ContractEventFileService;
 import com.bpt.service.ContractService;
 import com.bpt.service.ContractShipmentEventService;
 import com.bpt.service.ContractStatusService;
@@ -39,15 +48,22 @@ import com.bpt.ui.component.MessageBox;
 import com.bpt.ui.view.physical.Contract.ContractDetail;
 import com.bpt.ui.view.physical.intention.IntentionView;
 import com.bpt.util.ERPPanel;
+import com.bpt.util.FtpFileReceiver;
 import com.bpt.util.NotificationUtil;
 import com.bpt.util.NumberUtils;
 import com.bpt.util.StringUtils;
 import com.constant.ItemConstants;
 import com.constant.StringConstants;
 import com.vaadin.data.util.BeanItemContainer;
+import com.vaadin.server.FileDownloader;
+import com.vaadin.server.FontAwesome;
+import com.vaadin.server.StreamResource;
 import com.vaadin.server.VaadinSession;
 import com.vaadin.spring.annotation.UIScope;
 import com.vaadin.ui.AbstractSelect.ItemCaptionMode;
+import com.vaadin.ui.Table.ColumnGenerator;
+import com.vaadin.ui.Upload.SucceededEvent;
+import com.vaadin.ui.Upload.SucceededListener;
 import com.vaadin.ui.Button;
 import com.vaadin.ui.ComboBox;
 import com.vaadin.ui.CustomComponent;
@@ -56,8 +72,10 @@ import com.vaadin.ui.GridLayout;
 import com.vaadin.ui.HorizontalLayout;
 import com.vaadin.ui.Label;
 import com.vaadin.ui.OptionGroup;
+import com.vaadin.ui.Table;
 import com.vaadin.ui.TextField;
 import com.vaadin.ui.UI;
+import com.vaadin.ui.Upload;
 import com.vaadin.ui.VerticalLayout;
 
 @Component
@@ -78,6 +96,8 @@ public class IntentionApproveView extends CustomComponent {
 	private UserService userService;
 	@Autowired
 	private ResourceComponentService resourceComponentService;
+	@Autowired
+	private ContractEventFileService contractEventFileService;
 
 	private Contract contract;
 	private TextField intentionRef;
@@ -100,7 +120,7 @@ public class IntentionApproveView extends CustomComponent {
 	private Label costCenterLabel;
 	private HorizontalLayout commodityLayout;
 	private GridLayout infoGrid;
-
+	private VerticalLayout fileLayout;
 
 	// 2017-02-15 BE-40
 	private ContractShipmentEventService contractShipmentEventService;
@@ -131,6 +151,13 @@ public class IntentionApproveView extends CustomComponent {
 	private Label offerTypeLLabel;
 	private ComboBox paymentTermBox;
 	private TextField statusValue;
+	
+	// ftp想关
+	private Set<ContractEventFile> contractEventFileList = new HashSet<ContractEventFile>();
+	// 配置文件列表
+	private BeanItemContainer<ContractEventFile> contractEventFileContainer = new BeanItemContainer<ContractEventFile>(
+			ContractEventFile.class);
+	private Table table;
 
 	public IntentionApproveView(@Autowired ApplicationContext context) {
 		contractService = context.getBean(ContractService.class);
@@ -152,6 +179,8 @@ public class IntentionApproveView extends CustomComponent {
 		resourceComponentService = context.getBean(ResourceComponentService.class);
 		
 		commodityTypicalValueService = context.getBean(CommodityTypicalValueService.class);
+		
+		contractEventFileService = context.getBean(ContractEventFileService.class);
 	
 		setCaption(StringConstants.Offer);
 	}
@@ -188,6 +217,10 @@ public class IntentionApproveView extends CustomComponent {
 		infoGrid.setSizeUndefined();
 		// infoGrid.setSpacing(true);
 		infoPanel.addBodyContent(infoGrid);
+		
+		// 附件
+		fileLayout = new VerticalLayout();
+		mainLayout.addComponent(fileLayout);
 
 		/*----------------------------商品详情----------------------------------------*/
 		// 容器
@@ -401,6 +434,69 @@ public class IntentionApproveView extends CustomComponent {
 	public void buildBtn() {
 		infoPanel.removeAllHeaderComponents();
 	}
+	
+	// 用户上传 确认意向的邮件
+	private void buildFileUpload(Contract contract) {
+		fileLayout.removeAllComponents();
+
+		// 附件类型
+		List<Item> list = itemService.findByGroup(ItemConstants.GROUP_ATTACHMENT_TYPE);
+
+		// 上传文件布局
+		VerticalLayout rightlayout = new VerticalLayout();
+		rightlayout.setSpacing(true);
+		
+		// 清空合同附件
+		contractEventFileList.clear();
+		contractEventFileContainer.removeAllItems();
+
+		// 展示上传文件表格
+		table = new Table();
+		table.addStyleName("erp-table erp-table-striped");
+		table.setWidth("100%");
+
+		table.setContainerDataSource(contractEventFileContainer);
+		table.setColumnHeader("fileName", StringConstants.FILE_NAME);
+		table.setColumnHeader("upLoadUser", StringConstants.UpLoad_User);
+		table.setColumnHeader("uploadTime", StringConstants.File_Upload_Time);
+		table.setColumnHeader("action", StringConstants.ACTION);
+
+		table.addGeneratedColumn("upLoadUser", new ColumnGenerator() {
+			@Override
+			public Object generateCell(Table source, Object itemId, Object columnId) {
+				ContractEventFile contractEventFile = (ContractEventFile) itemId;
+				if (contractEventFile.getUpLoadUser() == null)
+					return null;
+				else
+					return new Label(contractEventFile.getUpLoadUser().getUserid());
+			}
+		});
+
+		table.addGeneratedColumn("action", new ColumnGenerator() {
+			@Override
+			public Object generateCell(final Table source, final Object itemId, Object columnId) {
+				ContractEventFile contractEventFile = (ContractEventFile) itemId;
+				HorizontalLayout operationLayout = new HorizontalLayout();
+				// Download Button
+				Button downloadButton = new Button(FontAwesome.DOWNLOAD);
+				String oldname = contractEventFile.getFileName();
+				String newName = contractEventFile.getFileLocation();
+				FtpSource ftpSource = context.getBean(FtpSource.class, newName);
+				FileDownloader fileDownloader = new FileDownloader(new StreamResource(ftpSource, oldname));
+				fileDownloader.extend(downloadButton);
+
+				operationLayout.addComponents(downloadButton);
+
+				return operationLayout;
+			}
+		});
+
+		table.setVisibleColumns("fileName","upLoadUser", "uploadTime", "action");
+
+		rightlayout.addComponents(table);
+
+	}
+
 
 	// 编辑界面对应的按钮的创建
 	public void buildEditBtn() {
@@ -576,6 +672,14 @@ public class IntentionApproveView extends CustomComponent {
 			brokerLLabel.setValue(contract.getBroker().getCompanyName());
 
 		  CommodityInfo();
+		  
+		contractEventFileList.clear();
+		contractEventFileList
+					.addAll(contractEventFileService.findByEventLinkTypeAndEventLinkId("Offer", contract.getId()));
+
+		contractEventFileContainer.removeAllItems();
+		contractEventFileContainer.addAll(contractEventFileList);
+		table.setPageLength(contractEventFileList.size());
 	}
 
 	// 编辑后信息的更新
