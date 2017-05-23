@@ -445,6 +445,7 @@ public class IntentionApproveView extends CustomComponent {
 		// 上传文件布局
 		VerticalLayout rightlayout = new VerticalLayout();
 		rightlayout.setSpacing(true);
+		fileLayout.addComponent(rightlayout);
 		
 		// 清空合同附件
 		contractEventFileList.clear();
@@ -635,6 +636,8 @@ public class IntentionApproveView extends CustomComponent {
 		buildInfo();	
 
 		buildBtn();
+		
+		buildFileUpload(contract);
 
 		// Label初始化数据
 		intentionRefLabel.setValue(contract.getContractId());
@@ -674,8 +677,7 @@ public class IntentionApproveView extends CustomComponent {
 		  CommodityInfo();
 		  
 		contractEventFileList.clear();
-		contractEventFileList
-					.addAll(contractEventFileService.findByEventLinkTypeAndEventLinkId("Offer", contract.getId()));
+		contractEventFileList.addAll(contractEventFileService.findByEventLinkTypeAndEventLinkId("Offer", contract.getId()));
 
 		contractEventFileContainer.removeAllItems();
 		contractEventFileContainer.addAll(contractEventFileList);

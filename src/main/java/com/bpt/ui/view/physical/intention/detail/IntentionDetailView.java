@@ -1294,7 +1294,7 @@ public class IntentionDetailView extends CustomComponent {
 		fileLayout.removeAllComponents();
 
 		// off_confirm_date 录入框
-		if (contract.getStatusId().getId() != ItemConstants.CONTRACT_STATUS_IntentionConfirm) {
+		if (contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_IntentionConfirm) {
 			// 意向确认日期布局
 			VerticalLayout topLayout = new VerticalLayout();
 			topLayout.setSpacing(true);

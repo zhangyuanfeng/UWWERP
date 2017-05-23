@@ -199,8 +199,11 @@ public class ViewPriceComponentDetailWindow extends Window {
 		ResourceComponent resourceComponent = resourceComponentService
 				.findByContractresourceAndComponentNameAndPriceComponent(contractResourcePrice.getContractResource(),
 						QuantityPeriod, priceIndexWMT);
-
-		Double WMT = resourceComponent.getValue();
+		
+		Double WMT = 0D;
+		if(resourceComponent!=null){
+			WMT = resourceComponent.getValue();
+		}
 
 		if (contractResourcePrice.getComponentName().contains("Freight") && resourceComponent.getBl() != null) {
 			WMT = resourceComponent.getBl().getWeight();

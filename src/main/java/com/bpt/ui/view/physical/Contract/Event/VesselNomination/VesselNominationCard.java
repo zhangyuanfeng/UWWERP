@@ -45,7 +45,9 @@ import com.bpt.util.FtpFileReceiver;
 import com.bpt.util.NotificationUtil;
 import com.constant.ItemConstants;
 import com.constant.StringConstants;
+import com.vaadin.data.Validator.InvalidValueException;
 import com.vaadin.data.util.BeanItemContainer;
+import com.vaadin.data.validator.RegexpValidator;
 import com.vaadin.server.FileDownloader;
 import com.vaadin.server.FontAwesome;
 import com.vaadin.server.StreamResource;
@@ -359,6 +361,16 @@ public class VesselNominationCard extends CustomComponent implements ShipSubmitA
 
 		demurrageRateValue.addStyleName("erp-form-control");
 		mainInfo.addComponent(demurrageRateValue, 1, 1);
+		demurrageRateValue.addValidator(new RegexpValidator("^\\d{1,10}(.\\d{0,3})?$",
+				"Demurrage Rate is a Double and has 1-3 decimal places."));
+		demurrageRateValue.addValueChangeListener(e -> {
+			try {
+				demurrageRateValue.validate();
+			} catch (InvalidValueException invalidValueException) {
+				NotificationUtil.show(invalidValueException.getMessage());
+				demurrageRateValue.setValidationVisible(true);
+			}
+		});
 
 		// ****************************** Line 2 *****************************
 		// insured amount

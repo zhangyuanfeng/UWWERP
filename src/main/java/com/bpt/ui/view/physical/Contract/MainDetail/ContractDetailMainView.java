@@ -1891,15 +1891,15 @@ public class ContractDetailMainView extends CustomComponent {
 
 		contract.setOfferConfirmationDate(offerConfirmationDateValue.getValue());
 
-		if (ICounterpartyValue.getValue() == null)
+		if (SCounterpartyValue.getValue() == null)
 			contract.setShipCounterpartyId(null);
 		else
-			contract.setShipCounterpartyId((Company) ICounterpartyValue.getValue());
+			contract.setShipCounterpartyId((Company) SCounterpartyValue.getValue());
 
-		if (SCounterpartyValue.getValue() == null)
+		if (ICounterpartyValue.getValue() == null)
 			contract.setInvoiceCounterpartyId(null);
 		else
-			contract.setInvoiceCounterpartyId((Company) SCounterpartyValue.getValue());
+			contract.setInvoiceCounterpartyId((Company) ICounterpartyValue.getValue());
 
 		if (BrokerValue.getValue() == null)
 			contract.setBroker(null);

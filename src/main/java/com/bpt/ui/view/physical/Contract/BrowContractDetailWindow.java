@@ -540,7 +540,7 @@ public class BrowContractDetailWindow extends Window {
 						// 自定义容器
 						ERPPanel commodityInfoPanel = new ERPPanel();
 						// commodityInfoPanel.addStyleName("erp-mr-10");
-						if (contract.getRoleId() != null && contract.getRoleId().getName().equals("Seller")) {
+						if (contract.getRoleId() != null && contract.getRoleId().getId()==ItemConstants.ITEM_ROLE_SELLER) {
 							StringBuffer sb = new StringBuffer();
 							sb.append("Batch").append(i).append(":").append(resourceItem.getResourceRef())
 							.append(" ResourceID: <").append(resourceItem.getCounterpartyResource() == null ? ""
