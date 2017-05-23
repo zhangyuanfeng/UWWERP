@@ -25,7 +25,7 @@ public interface ContractPaymentRepository extends CrudRepository<ContractPaymen
 
 	public List<ContractPayment> findByPaymentStatus(Item status);
 	
-	public List<ContractPayment> findByContractId(Contract contract);
+	public List<ContractPayment> findByContractId(Integer contractId);
 
 	@Query("select SUM(amount) from ContractPayment o where o.lc = ?1")
 	public Double findTotalAmountByLC(Letterofcredit lc);
