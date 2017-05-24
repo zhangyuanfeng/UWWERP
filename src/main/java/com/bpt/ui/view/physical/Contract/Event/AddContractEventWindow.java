@@ -668,7 +668,7 @@ public class AddContractEventWindow extends Window {
 
 				if (eventType.getId().intValue() != ItemConstants.ITEM_DISPORT_DECLARATION)
 					contractShipmentEventService.save(contractShipmentEvent, contractEventFileList);
-				
+
 				contractShipmentEvents.add(contractShipmentEvent);
 			}
 
@@ -718,10 +718,6 @@ public class AddContractEventWindow extends Window {
 		contractEventFileContainer.addAll(contractEventFileList);
 
 	}
-
-	/*private User getCurrentUser() {
-		return (User) VaadinSession.getCurrent().getAttribute(User.class.getName());
-	}*/
 
 	private boolean checkSubmit(Item eventType, Contractresource contractresource) {
 		if (eventType == null || eventType.getId() == null || eventType.getId() == 0) {
@@ -919,26 +915,11 @@ public class AddContractEventWindow extends Window {
 			return list;
 		
 		List<ResourceComponent> resourceComponentList = new ArrayList<ResourceComponent>();
-		if (isSell) {// 卖盘
-			for (ResourceComponent component : resourceComponents) {
-				if (component.getBl() == null)
-					continue;
-				
-				resourceComponentList.add(component);
-			}
-		} else {// 买盘
-			// 获取买盘提单对应的出口提单
-			for (ResourceComponent component : resourceComponents) {
-				if (component.getBl() == null)
-					continue;
-				
-				List<Ladingbill> ladingbills = blMappingService.findByParentBL(component.getBl());
-				for (Ladingbill bl : ladingbills) {
-					List<ResourceComponent> tmps = resourceComponentService.findByBl(bl);
-					
-					resourceComponentList.addAll(tmps);
-				}
-			}
+		for (ResourceComponent component : resourceComponents) {
+			if (component.getBl() == null)
+				continue;
+			
+			resourceComponentList.add(component);
 		}
 		
 		List<List<Double>> arrList = new ArrayList<>();
@@ -989,26 +970,80 @@ public class AddContractEventWindow extends Window {
 			if (mark == 1) {
 				Ladingbill bl = component.getBl();
 				
-				List<BLDDMapping> bLDDMappings = blDDMappingService.findByBl(bl);
-				if (ObjectUtils.isEmpty(bLDDMappings))
-					continue;
-				
-				for (BLDDMapping bLDDMapping : bLDDMappings) {
-					if (bLDDMapping.getDisportDeclaration() == null)
-						continue;
+				if (isSell) {// 卖盘
+					List<BLDDMapping> bLDDMappings = blDDMappingService.findByBl(bl);
+					if (ObjectUtils.isEmpty(bLDDMappings)) {
+						componentName = bl.getBlRef() + "|Actual Results";
+						
+						component.setComponentName(componentName);
+						component.setDisportDeclaration(null);
+						
+						name += 0;
+						
+						index = setList(name,mark,component, 
+								arrList,mrkList, 
+								index,count, key, componentMap);
+					} else {
+						for (BLDDMapping bLDDMapping : bLDDMappings) {
+							if (bLDDMapping.getDisportDeclaration() == null)
+								continue;
+							
+							componentName = bl.getBlRef() + "|Actual Results|";
+							if (bLDDMapping.getDisportDeclaration().getPort() != null)
+								componentName += StringUtils.ObjectToString(bLDDMapping.getDisportDeclaration().getPort().getName());
+							
+							component.setComponentName(componentName);
+							component.setDisportDeclaration(bLDDMapping.getDisportDeclaration());
+							
+							name += bLDDMapping.getDisportDeclaration().getId();
+							
+							index = setList(name,mark,component, 
+									arrList,mrkList, 
+									index,count, key, componentMap);
+						}
+					}
+				} else {// 买盘
+					boolean nullDD = true;
+					// 获取买盘提单对应的出口提单
+					List<Ladingbill> ladingbills = blMappingService.findByParentBL(bl);
+					for (Ladingbill tmp : ladingbills) {
+						List<BLDDMapping> bLDDMappings = blDDMappingService.findByBl(tmp);
+						if (ObjectUtils.isEmpty(bLDDMappings))
+							continue;
+						
+						for (BLDDMapping bLDDMapping : bLDDMappings) {
+							if (bLDDMapping.getDisportDeclaration() == null)
+								continue;
+							
+							nullDD = false;
+							
+							componentName = bl.getBlRef() + "|Actual Results|";
+							if (bLDDMapping.getDisportDeclaration().getPort() != null)
+								componentName += StringUtils.ObjectToString(bLDDMapping.getDisportDeclaration().getPort().getName());
+							
+							component.setComponentName(componentName);
+							component.setDisportDeclaration(bLDDMapping.getDisportDeclaration());
+							
+							name += bLDDMapping.getDisportDeclaration().getId();
+							
+							index = setList(name,mark,component, 
+									arrList,mrkList, 
+									index,count, key, componentMap);
+						}
+					}
 					
-					componentName = bl.getBlRef() + "|Actual Results|";
-					if (bLDDMapping.getDisportDeclaration().getPort() != null)
-						componentName += StringUtils.ObjectToString(bLDDMapping.getDisportDeclaration().getPort().getName());
-					
-					component.setComponentName(componentName);
-					component.setDisportDeclaration(bLDDMapping.getDisportDeclaration());
-					
-					name += bLDDMapping.getDisportDeclaration().getId();
-					
-					index = setList(name,mark,component, 
-							arrList,mrkList, 
-							index,count, key, componentMap);
+					if (nullDD) {
+						componentName = bl.getBlRef() + "|Actual Results";
+						
+						component.setComponentName(componentName);
+						component.setDisportDeclaration(null);
+						
+						name += 0;
+						
+						index = setList(name,mark,component, 
+								arrList,mrkList, 
+								index,count, key, componentMap);
+					} 
 				}
 				
 				continue;
@@ -1023,6 +1058,48 @@ public class AddContractEventWindow extends Window {
 					arrList,mrkList, 
 					index,count, key, componentMap);
 		}
+		
+		return getResourceComponentList(contractresource, event, arrList, mrkList, count, key, componentMap);
+	}
+	
+	private int setList(String name, int mark, ResourceComponent component, 
+			List<List<Double>> arrList, List<List<Integer>> mrkList, 
+			int index, Map<String, Integer> count, Map<Integer, String> key, Map<Integer, ResourceComponent>componentMap) {
+		String code =  name + "#" + component.getPriceComponent().getComponentCode();
+		double value = component.getValue() == null ? 0D : component.getValue().doubleValue();
+		
+		List<Double> arr = null;
+		List<Integer> mrk = null;
+		if (count.containsKey(code)) {
+			arr = arrList.get(count.get(code));
+			mrk = mrkList.get(count.get(code));
+		} else {
+			arr = new ArrayList<Double>();
+			arrList.add(arr);
+			mrk = new ArrayList<Integer>();
+			mrkList.add(mrk);
+			
+			count.put(code, index);
+			key.put(index, code);
+			componentMap.put(index, component);
+			
+			index ++;
+		}
+		
+		arr.add(value);
+		mrk.add(mark);
+		
+		return index;
+	}
+	
+	private List<ResourceComponent> getResourceComponentList(Contractresource contractresource, ContractShipmentEvent event, 
+			List<List<Double>> arrList, List<List<Integer>> mrkList, 
+			Map<String, Integer> count, Map<Integer, String> key, Map<Integer, ResourceComponent> componentMap) {
+		List<ResourceComponent> list = new ArrayList<ResourceComponent>();
+		
+		if (contractresource == null || contractresource.getId() == null
+				|| event == null || event.getId() == null) 
+			return list;
 		
 		if (ObjectUtils.isEmpty(arrList) || ObjectUtils.isEmpty(mrkList) || arrList.size() != mrkList.size())
 			return list;
@@ -1039,7 +1116,7 @@ public class AddContractEventWindow extends Window {
 		if (contractresource.getChemicalSettlement() != null && !StringUtils.isTrimEmpty(contractresource.getChemicalSettlement().getName()))
 			ChemicalSettlement = contractresource.getChemicalSettlement().getName();
 		
-		index = 0;
+		int index = 0;
 		for (List<Double> arr : arrList) {
 			String code = key.get(index);
 			
@@ -1105,36 +1182,6 @@ public class AddContractEventWindow extends Window {
 		}
 
 		return list;
-	}
-	
-	private int setList(String name, int mark, ResourceComponent component, 
-			List<List<Double>> arrList, List<List<Integer>> mrkList, 
-			int index, Map<String, Integer> count, Map<Integer, String> key, Map<Integer, ResourceComponent>componentMap) {
-		String code =  name + "#" + component.getPriceComponent().getComponentCode();
-		double value = component.getValue() == null ? 0D : component.getValue().doubleValue();
-		
-		List<Double> arr = null;
-		List<Integer> mrk = null;
-		if (count.containsKey(code)) {
-			arr = arrList.get(count.get(code));
-			mrk = mrkList.get(count.get(code));
-		} else {
-			arr = new ArrayList<Double>();
-			arrList.add(arr);
-			mrk = new ArrayList<Integer>();
-			mrkList.add(mrk);
-			
-			count.put(code, index);
-			key.put(index, code);
-			componentMap.put(index, component);
-			
-			index ++;
-		}
-		
-		arr.add(value);
-		mrk.add(mark);
-		
-		return index;
 	}
 	
 	/**
