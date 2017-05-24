@@ -1,6 +1,9 @@
 package com.bpt.ui.view.physical.Contract.Invoice.template;
 
 import java.math.BigDecimal;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 import org.springframework.context.annotation.Scope;
@@ -45,6 +48,19 @@ public class InvoiceFApprove extends ApproveFile {
 				price = price.divide(new BigDecimal(quantity), 2, BigDecimal.ROUND_HALF_UP);
 				
 				main.put("${provisionalPrice}", price.toString());
+			}
+		}
+		
+		Map<String, List<Map<String, String>>> blList = (Map<String, List<Map<String, String>>>) map.get("blList");
+		List<Map<String, String>> blTmpList = (List<Map<String, String>>) blList.get("blList");
+		
+		if (blTmpList.size() == 1) {
+			Map<String, String> tmp = blTmpList.get(0);
+			if (tmp.get("subiterator_name") != null 
+					&& tmp.get("subiterator_name").equals("contract")) {
+				map.put("blList_chemicalAnalysisList_contract", new HashMap<String, List<Map<String, String>>>());
+				map.put("blList_physicalAnalysisList_contract", new HashMap<String, List<Map<String, String>>>());
+				map.put("blList_quantityAnalysisList_contract", new HashMap<String, List<Map<String, String>>>());
 			}
 		}
 		
