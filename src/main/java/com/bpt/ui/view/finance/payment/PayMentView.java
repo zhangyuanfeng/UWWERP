@@ -42,13 +42,13 @@ public class PayMentView extends CustomComponent implements BaseView {
 	@Autowired
 	private ContractPaymentService contractPaymentService;
 	private ApplicationContext context;
-	
+
 	private List<ContractPayment> paymentList = new ArrayList<>();
 
 	public PayMentView(@Autowired ApplicationContext context) {
-		this.context=context;
-		itemService=context.getBean(ItemService.class);
-		contractPaymentService=context.getBean(ContractPaymentService.class);
+		this.context = context;
+		itemService = context.getBean(ItemService.class);
+		contractPaymentService = context.getBean(ContractPaymentService.class);
 		initUI();
 		initData();
 	}
@@ -76,40 +76,43 @@ public class PayMentView extends CustomComponent implements BaseView {
 		setSizeFull();
 	}
 
-	public void initData(){
+	public void initData() {
+		paymentList.clear();
+
 		Item status = itemService.findById(ItemConstants.ITEM_APPROVED);
-		container.removeAllItems();
+
 		// 只显示 Payment Role 为 AP 的 Payment
 		List<ContractPayment> contractPaymentList = contractPaymentService.findByPaymentStatus(status);
-		for(ContractPayment contractPayment:contractPaymentList){
-			if(contractPayment.getPayRole().getId()==ItemConstants.ITEM_COST_AP){
+		for (ContractPayment contractPayment : contractPaymentList) {
+			if (contractPayment.getPayRole().getId() == ItemConstants.ITEM_COST_AP) {
 				paymentList.add(contractPayment);
 			}
 		}
+		container.removeAllItems();
 		container.addAll(paymentList);
 	}
 
-	public Table buildTable(){
+	public Table buildTable() {
 		table = new Table();
 		table.addStyleName("erp-table erp-table-striped");
 		container = new BeanItemContainer<ContractPayment>(ContractPayment.class);
 		table.setContainerDataSource(container);
 
 		table.setColumnHeader("paymentRef", StringConstants.Payment_Ref);
-		table.setColumnHeader("counterParty",  StringConstants.COUNTER_PARTY);
-		table.setColumnHeader("paymentTerm",  StringConstants.Payment_Terms);
-		table.setColumnHeader("amount",  StringConstants.AMOUNT);
-		table.setColumnHeader("currency",  StringConstants.Currency);
-		table.setColumnHeader("status",  StringConstants.STATUS);
-		table.setColumnHeader("payRole",  StringConstants.Payment_Role);
-		table.setColumnHeader("paymentDueDate",  StringConstants.Payment_Due_Date);
-		table.setColumnHeader("paymentDate",  StringConstants.Payment_Date);
+		table.setColumnHeader("counterParty", StringConstants.COUNTER_PARTY);
+		table.setColumnHeader("paymentTerm", StringConstants.Payment_Terms);
+		table.setColumnHeader("amount", StringConstants.AMOUNT);
+		table.setColumnHeader("currency", StringConstants.Currency);
+		table.setColumnHeader("status", StringConstants.STATUS);
+		table.setColumnHeader("payRole", StringConstants.Payment_Role);
+		table.setColumnHeader("paymentDueDate", StringConstants.Payment_Due_Date);
+		table.setColumnHeader("paymentDate", StringConstants.Payment_Date);
 		table.setColumnHeader("requestPaymentDate", StringConstants.Request_Date);
-		table.setColumnHeader("requestBy",  StringConstants.Request_By);
-		table.setColumnHeader("detail",  StringConstants.Detail);
-		table.setColumnHeader("action",  StringConstants.ACTION);
+		table.setColumnHeader("requestBy", StringConstants.Request_By);
+		table.setColumnHeader("detail", StringConstants.Detail);
+		table.setColumnHeader("action", StringConstants.ACTION);
 
-		table.addGeneratedColumn("paymentRef", new ColumnGenerator() { 
+		table.addGeneratedColumn("paymentRef", new ColumnGenerator() {
 			@Override
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
 				ContractPayment elementData = (ContractPayment) itemId;
@@ -117,7 +120,7 @@ public class PayMentView extends CustomComponent implements BaseView {
 			}
 		});
 
-		table.addGeneratedColumn("counterParty", new ColumnGenerator() { 
+		table.addGeneratedColumn("counterParty", new ColumnGenerator() {
 			@Override
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
 				ContractPayment elementData = (ContractPayment) itemId;
@@ -130,7 +133,7 @@ public class PayMentView extends CustomComponent implements BaseView {
 			@Override
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
 				ContractPayment elementData = (ContractPayment) itemId;
-				if(elementData.getPaymentTerm()!=null)
+				if (elementData.getPaymentTerm() != null)
 					return new Label(elementData.getPaymentTerm().getName());
 				else
 					return new Label();
@@ -138,7 +141,7 @@ public class PayMentView extends CustomComponent implements BaseView {
 			}
 		});
 
-		table.addGeneratedColumn("status", new ColumnGenerator() { 
+		table.addGeneratedColumn("status", new ColumnGenerator() {
 			@Override
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
 				ContractPayment elementData = (ContractPayment) itemId;
@@ -157,7 +160,7 @@ public class PayMentView extends CustomComponent implements BaseView {
 			}
 		});
 
-		table.addGeneratedColumn("currency", new ColumnGenerator() { 
+		table.addGeneratedColumn("currency", new ColumnGenerator() {
 
 			@Override
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
@@ -173,7 +176,7 @@ public class PayMentView extends CustomComponent implements BaseView {
 			@Override
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
 				ContractPayment elementData = (ContractPayment) itemId;
-				if(elementData.getRequester() == null)
+				if (elementData.getRequester() == null)
 					return new Label("");
 				return new Label(elementData.getRequester().getFirstname() + elementData.getRequester().getLastname());
 
@@ -184,25 +187,24 @@ public class PayMentView extends CustomComponent implements BaseView {
 			@Override
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
 				ContractPayment elementData = (ContractPayment) itemId;
-				HorizontalLayout horLayout=new HorizontalLayout();
-				Button editBtn=new Button("UpDate");		
+				HorizontalLayout horLayout = new HorizontalLayout();
+				Button editBtn = new Button("UpDate");
 				editBtn.addStyleName("link");
-				horLayout.addComponent(editBtn);		
-				editBtn.addClickListener(e->{
+				horLayout.addComponent(editBtn);
+				editBtn.addClickListener(e -> {
 					UpdatePayMentWindow window = context.getBean(UpdatePayMentWindow.class);
 					window.initData(elementData);
 					window.setWidth("1200px");
 					UI.getCurrent().addWindow(window);
 
-				});				
-				return horLayout; 
+				});
+				return horLayout;
 
 			}
 		});
 
-
 		table.setVisibleColumns("paymentRef", "counterParty", "paymentTerm", "amount", "currency", "status", "payRole",
-				"paymentDueDate", "paymentDate", "requestPaymentDate", "requestBy", "detail","action");
+				"paymentDueDate", "paymentDate", "requestPaymentDate", "requestBy", "detail", "action");
 
 		return table;
 	}
@@ -214,7 +216,7 @@ public class PayMentView extends CustomComponent implements BaseView {
 
 	@Override
 	public String getPathName() {
-		return  StringConstants.Make_Payment;
+		return StringConstants.Make_Payment;
 	}
 
 	@Override
@@ -232,17 +234,8 @@ public class PayMentView extends CustomComponent implements BaseView {
 		return FinanceView.FINANCE_VIEW;
 	}
 
-	public void refresh(){
-		Item status = itemService.findById(ItemConstants.ITEM_APPROVED);
-		container.removeAllItems();
-		// 只显示 Payment Role 为 AP 的 Payment
-		List<ContractPayment> contractPaymentList = contractPaymentService.findByPaymentStatus(status);
-		for(ContractPayment contractPayment:contractPaymentList){
-			if(contractPayment.getPayRole().getId()==ItemConstants.ITEM_COST_AP){
-				paymentList.add(contractPayment);
-			}
-		}
-		container.addAll(paymentList);
+	public void refresh() {
+		initData();
 	}
 
 }
