@@ -1848,10 +1848,6 @@ public class AddLCWindow extends Window implements AddLC {
 			NotificationUtil.error("NegativeToleranceValue of LCAmount can not be null!");
 			return false;
 		}
-		if (LCAmountCalculationValue.getValue().equals("")) {
-			NotificationUtil.error("LCAmount Remark can not be null!");
-			return false;
-		}
 		if (LCCurrencyValue.getValue() == null || LCCurrencyValue.getValue().equals("")) {
 			NotificationUtil.error("L/C Currency can not be null!");
 			return false;
