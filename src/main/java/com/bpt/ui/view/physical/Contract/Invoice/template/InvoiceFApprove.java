@@ -2,6 +2,7 @@ package com.bpt.ui.view.physical.Contract.Invoice.template;
 
 import java.math.BigDecimal;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -57,9 +58,9 @@ public class InvoiceFApprove extends ApproveFile {
 			Map<String, String> tmp = blTmpList.get(0);
 			if (tmp.get("subiterator_name") != null 
 					&& tmp.get("subiterator_name").equals("contract")) {
-				map.put("blList_chemicalAnalysisList_contract", new ArrayList<Map<String, String>>());
-				map.put("blList_physicalAnalysisList_contract", new ArrayList<Map<String, String>>());
-				map.put("blList_quantityAnalysisList_contract", new ArrayList<Map<String, String>>());
+				map.put("blList_chemicalAnalysisList_contract", new HashMap<String, List<Map<String, String>>>());
+				map.put("blList_physicalAnalysisList_contract", new HashMap<String, List<Map<String, String>>>());
+				map.put("blList_quantityAnalysisList_contract", new HashMap<String, List<Map<String, String>>>());
 			}
 		}
 		
