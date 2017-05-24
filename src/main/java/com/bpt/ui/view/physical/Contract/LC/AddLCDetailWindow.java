@@ -48,7 +48,7 @@ public class AddLCDetailWindow extends Window implements ResourceCardRefresh {
 	private List<ResourceCard> cards = new ArrayList<>();
 
 	private List<LcResourceMapping> LCDetailList;
-
+	
 	private Letterofcredit lc;
 
 	// 2017-02-21 BE-49
@@ -59,6 +59,7 @@ public class AddLCDetailWindow extends Window implements ResourceCardRefresh {
 		center();
 
 		this.context = context;
+		
 		contractResourceService = context.getBean(ContractresourceService.class);
 
 		LCDetailList = new Vector<>();

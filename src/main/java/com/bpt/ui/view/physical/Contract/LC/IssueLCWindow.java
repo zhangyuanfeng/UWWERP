@@ -543,8 +543,8 @@ public class IssueLCWindow extends Window {
 		AdvisingBankLabel.setValue(letterofcredit.getAdvisingBank().getCompanyCode());
 		if (letterofcredit.getNegotiatingBank() != null)
 		NegotiatingBankLabel.setValue(letterofcredit.getNegotiatingBank().getCompanyCode());
-		if (letterofcredit.getLatestOpenDate() != null)
-			LatestOpenDateLabel.setValue(sdf.format(letterofcredit.getLatestOpenDate()));
+		if (letterofcredit.getAvailableByBank() != null)
+			LatestOpenDateLabel.setValue(letterofcredit.getAvailableByBank().getName());
 		if (letterofcredit.getLcDate() != null)
 		LCDateLabel.setValue(sdf.format(letterofcredit.getLcDate()));
 		if (letterofcredit.getExpiryDate() != null)

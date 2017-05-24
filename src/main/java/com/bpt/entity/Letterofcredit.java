@@ -221,6 +221,11 @@ public class Letterofcredit implements Serializable, BaseEntity {
 	@Transient
 	private Double settlingAmt;
 	
+	@ManyToOne(fetch = FetchType.EAGER)
+	@JoinColumn(name = "available_by_bank")
+	private Item availableByBank;
+	
+	
 	public Double getSettlingAmt() {
 		return (settlingAmt==null)?getLcAmount()-getSettledAmt():settlingAmt;
 //		return settlingAmt;
@@ -706,6 +711,14 @@ public class Letterofcredit implements Serializable, BaseEntity {
 	public void setSettlementTimes(Item settlementTimes) {
 		this.settlementTimes = settlementTimes;
 	}
+	
+	public Item getAvailableByBank() {
+		return availableByBank;
+	}
+
+	public void setAvailableByBank(Item availableByBank) {
+		this.availableByBank = availableByBank;
+	}
 
 	@Override
 	public int hashCode() {
@@ -891,6 +904,12 @@ public class Letterofcredit implements Serializable, BaseEntity {
 				return false;
 		} else if (!lcCurrency.equals(other.lcCurrency))
 			return false;
+		if (availableByBank == null) {
+			if (other.availableByBank != null)
+				return false;
+		} else if (!availableByBank.equals(other.availableByBank))
+			return false;
+		
 		if (lcDate == null) {
 			if (other.lcDate != null)
 				return false;
