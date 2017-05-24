@@ -166,7 +166,7 @@ public class EditLCWindow extends Window {
 		//setContent(panel);
 		setCaption(StringConstants.Browse);
 		setModal(true);
-		
+		setHeight("700");
 		
 		VerticalLayout mainLayout = new VerticalLayout();
 		mainLayout.addStyleName("erp-p-15  erp-componentAutoHeight erp-scrollable-y");
