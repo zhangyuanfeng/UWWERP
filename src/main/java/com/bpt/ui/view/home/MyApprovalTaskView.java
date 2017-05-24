@@ -1,0 +1,303 @@
+package com.bpt.ui.view.home;
+
+
+import java.text.SimpleDateFormat;
+import java.util.List;
+import java.util.Vector;
+
+import org.activiti.engine.FormService;
+import org.activiti.engine.HistoryService;
+import org.activiti.engine.IdentityService;
+import org.activiti.engine.RepositoryService;
+import org.activiti.engine.RuntimeService;
+import org.activiti.engine.TaskService;
+import org.activiti.engine.history.HistoricProcessInstance;
+import org.activiti.engine.history.HistoricTaskInstance;
+import org.activiti.engine.history.HistoricVariableInstance;
+import org.activiti.engine.repository.ProcessDefinition;
+import org.activiti.engine.repository.ProcessDefinitionQuery;
+import org.activiti.engine.task.Task;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.ApplicationContext;
+import org.springframework.stereotype.Component;
+import org.tepi.filtertable.paged.PagedFilterTable;
+
+import com.bpt.entity.ContractCost;
+import com.bpt.entity.User;
+import com.bpt.service.CompanyService;
+import com.bpt.service.ContractCostService;
+import com.bpt.service.ContractInvoiceService;
+import com.bpt.service.ContractPaymentService;
+import com.bpt.service.ContractService;
+import com.bpt.service.LCService;
+import com.bpt.ui.view.BaseView;
+import com.bpt.ui.view.activiti.NoticeView;
+import com.bpt.ui.view.activiti.TaskView;
+import com.bpt.ui.view.finance.LC.LCFinanceRefresh;
+import com.bpt.ui.view.physical.Contract.log.LogWindow;
+import com.bpt.util.NumberUtils;
+import com.constant.StringConstants;
+import com.vaadin.data.util.BeanItemContainer;
+import com.vaadin.data.util.IndexedContainer;
+import com.vaadin.navigator.ViewChangeListener.ViewChangeEvent;
+import com.vaadin.server.FontAwesome;
+import com.vaadin.server.VaadinSession;
+import com.vaadin.spring.annotation.UIScope;
+import com.vaadin.ui.Button;
+import com.vaadin.ui.CustomComponent;
+import com.vaadin.ui.CustomTable;
+import com.vaadin.ui.Label;
+import com.vaadin.ui.Table;
+import com.vaadin.ui.UI;
+import com.vaadin.ui.VerticalLayout;
+import com.vaadin.ui.Window;
+import com.vaadin.ui.CustomTable.ColumnGenerator;
+import com.vaadin.ui.CustomTable.RowHeaderMode;
+
+@SuppressWarnings("serial")
+@Component
+@UIScope
+public class MyApprovalTaskView extends CustomComponent implements BaseView,LCFinanceRefresh {
+
+	public final static String HOME_VIEW = "homeView";
+	
+    @Autowired
+    TaskService taskService;
+    
+    @Autowired
+    IdentityService identityService;
+    
+    @Autowired
+    FormService formService;
+    
+    @Autowired
+    HistoryService historyService;
+    
+    @Autowired
+    RepositoryService repositoryService ;
+
+    @Autowired
+	public ContractService contractService;
+    @Autowired
+	public ContractCostService contractCostService;
+    @Autowired
+    public LCService lcService;
+    @Autowired
+    public ContractInvoiceService contractInvoiceService;
+    @Autowired
+    public ContractPaymentService contractPaymentService;
+    @Autowired
+    public RuntimeService runtimeService;
+	@Autowired
+	private CompanyService companyService;
+    @Autowired
+    public ApplicationContext context;
+    
+	private BeanItemContainer<TaskRespond> container;
+    
+    // private Table table;
+    private PagedFilterTable<IndexedContainer> table;
+    
+    private User user;
+       
+	public MyApprovalTaskView(@Autowired ApplicationContext context) {
+		setCaption(StringConstants.My_Approval_Task);
+		this.context = context;
+		
+		historyService = context.getBean(HistoryService.class);
+		taskService = context.getBean(TaskService.class);
+		identityService = context.getBean(IdentityService.class);
+		formService = context.getBean(FormService.class);
+		runtimeService = context.getBean(RuntimeService.class);
+		repositoryService = context.getBean(RepositoryService.class);
+		contractService =  context.getBean(ContractService.class);
+		contractCostService =  context.getBean(ContractCostService.class);
+		lcService =  context.getBean(LCService.class);
+		contractInvoiceService = context.getBean(ContractInvoiceService.class);
+		contractPaymentService = context.getBean(ContractPaymentService.class);
+		companyService = context.getBean(CompanyService.class); 
+		init();
+	}
+    
+	public void init() {
+		setSizeFull();
+		
+		container = new BeanItemContainer<TaskRespond>(TaskRespond.class);
+		
+		user = getCurrentUser();
+		
+		// 主布局
+		VerticalLayout mainLayout = new VerticalLayout();
+		mainLayout.addStyleName("erp-box-block");
+		setCompositionRoot(mainLayout);
+		mainLayout.setSizeFull();
+		mainLayout.setSpacing(true);
+		
+		mainLayout.addComponent(new Label(StringConstants.My_Reject_Task));
+		
+		//表格数据布局
+		VerticalLayout contentLayout = new VerticalLayout();
+		contentLayout.setSpacing(true);
+		contentLayout.setSizeFull();
+		mainLayout.addComponent(contentLayout);
+		mainLayout.setExpandRatio(contentLayout,1f);
+		//筛选功能的表格布局
+		table = buildPagedFilterTable();
+		table.setSizeFull();
+		contentLayout.addComponent(table);
+		contentLayout.setExpandRatio(table,1f);
+		//refreshRejectList();
+		// 添加主菜单
+
+	}
+	
+	@Override
+	public void enter(ViewChangeEvent event) {
+		refreshRejectList();
+	}
+	
+	public void refreshRejectList(){
+		container.removeAllItems();
+		getTaskRespondList(getRejectList());
+		table.setPageLength(table.getItemIds().size());
+	}
+
+	public void getTaskRespondList(List<HistoricTaskInstance> taskList){
+		List<TaskRespond> taskRespondList=new Vector<TaskRespond>();
+		for(HistoricTaskInstance task:taskList){
+			TaskRespond taskRespond=new TaskRespond();
+			taskRespond.setHistTask(task);
+			//taskId
+			taskRespond.setTaskId(task.getId());
+			//processName
+	    	String processId = task.getProcessDefinitionId();
+	    	ProcessDefinition processDefinition = repositoryService.createProcessDefinitionQuery().processDefinitionId(processId).singleResult();
+			taskRespond.setProcessName(processDefinition.getName());
+			//taskName
+			taskRespond.setTaskName(task.getName());
+			
+			HistoricVariableInstance eventId = historyService.createHistoricVariableInstanceQuery().processInstanceId(task.getProcessInstanceId()).variableName("eventId").singleResult();
+			HistoricVariableInstance eventType = historyService.createHistoricVariableInstanceQuery().processInstanceId(task.getProcessInstanceId()).variableName("eventType").singleResult();
+			//taskRef
+	    	String costId = eventId.getValue().toString(); 	
+	    	String costType = eventType.getValue().toString(); 	  	    	
+	    	String refNo = "";
+	    	
+			if (costType.equals("Contract")) {
+				refNo = contractService.findContractIdById(NumberUtils.parseInt(costId));
+			} else if (costType.equals("ComodityCost") || costType.equals("Cost")) {
+				ContractCost contractCost = contractCostService.findById(NumberUtils.parseInt(costId));
+				if (contractCost != null) {
+					refNo = contractCost.getContract().getContractId();
+				}
+			} else if (costType.equals("LC")) {
+				refNo = lcService.findResourceRefByLcId(NumberUtils.parseInt(costId));
+			} else if (costType.equals("Payment")) {
+				refNo = contractPaymentService.findPaymentRefById(NumberUtils.parseInt(costId));
+			} else if (costType.equals("Invoice")) {
+				refNo = contractInvoiceService.findInvoiceRefById(NumberUtils.parseInt(costId));
+			} else if (costType.equals("Company")) {
+				refNo = companyService.findById(NumberUtils.parseInt(costId)).getCompanyName();
+			}
+			
+			taskRespond.setTaskRef(refNo);
+			taskRespond.setTaskRef(refNo);
+			
+			//taskTime
+			taskRespond.setTaskTime(task.getCreateTime());
+			//eventUser
+			HistoricVariableInstance eventUser = historyService.createHistoricVariableInstanceQuery().processInstanceId(task.getProcessInstanceId()).variableName("eventUser").singleResult();
+			taskRespond.setEventUser((String) eventUser.getValue());
+
+			taskRespondList.add(taskRespond);			
+		}
+		container.addAll(taskRespondList);
+	}
+	
+	private List<HistoricTaskInstance> getRejectList(){	
+		String sql2 = "select * from act_hi_taskinst where ASSIGNEE_ = #{userId} AND ID_ IN ("
+				+"select TASK_ID_ from act_hi_varinst where NAME_ = 'result' AND TEXT_ = 'Approve' ) AND END_TIME_ > date_sub(curdate(),interval 7 day) order by END_TIME_ desc";
+		
+		List<HistoricTaskInstance> list = historyService.createNativeHistoricTaskInstanceQuery().sql(sql2).parameter("userId", (String) user.getUserid()).list();
+
+		return list;
+	}
+	
+	private PagedFilterTable<IndexedContainer> buildPagedFilterTable() {
+		table = new PagedFilterTable<IndexedContainer>();
+		table.setSizeFull();
+		table.setFilterBarVisible(true);
+		table.addStyleName("erp-table erp-table-striped");
+		
+		table.setSelectable(true);
+		table.setImmediate(true);
+		table.setMultiSelect(true);
+ 
+		table.setRowHeaderMode(RowHeaderMode.INDEX);
+		table.setColumnReorderingAllowed(true);
+		table.setColumnCollapsingAllowed(true);
+		table.setFilterDecorator(new PendingApproveDecorator());
+
+		List<HistoricTaskInstance> taskList = getRejectList();	
+		//getTaskRespondList(taskList);
+		table.setContainerDataSource(container);
+		
+		table.setColumnHeader("taskId",StringConstants.Task_Id);
+		table.setColumnHeader("processName",StringConstants.Process_Name);
+		table.setColumnHeader("taskName",StringConstants.Task_Name);
+		table.setColumnHeader("taskRef",StringConstants.Task_Reference);
+		table.setColumnHeader("taskTime",StringConstants.Approval_Time);	
+		table.setColumnHeader("eventUser",StringConstants.Submit_By);
+		table.setColumnHeader("action",StringConstants.ACTION);
+	
+		table.addGeneratedColumn("action", new ColumnGenerator(){		
+			@Override
+			public Object generateCell(CustomTable source, Object itemId, Object columnId) {
+		    	TaskRespond taskRespond = (TaskRespond) itemId;	  		    	
+		    	Button approve = new Button("View"); 
+		    	approve.addStyleName("link erp-txt-blue");
+		    	approve.addClickListener(e->{
+					UI.getCurrent().getNavigator().navigateTo(TaskView.TASK_VIEW);
+					TaskView view = (TaskView) UI.getCurrent().getNavigator().getCurrentView();
+					view.initHistData(taskRespond.getHistTask());
+		    	});
+
+				return approve;
+			}
+		});
+		
+		table.setVisibleColumns("taskId","processName","taskName","taskRef","taskTime","eventUser","action");
+		table.setWidth("100%");
+
+		return table;
+	}
+	
+	private User getCurrentUser() {
+		return (User) VaadinSession.getCurrent().getAttribute(User.class.getName());
+	}
+
+	@Override
+	public String getPathName() {
+		return "Home Page";
+	}
+
+	@Override
+	public FontAwesome getPathIcon() {
+		return FontAwesome.HOME;
+	}
+
+	@Override
+	public String getViewName() {
+		return HOME_VIEW;
+	}
+
+	@Override
+	public String getParentViewName() {
+		return null;
+	}
+
+	@Override
+	public void refresh() {
+		refreshRejectList();
+	}
+}

@@ -1435,7 +1435,10 @@ public class ContractApproveView extends CustomComponent {
 				Table provisionalPriceTable = new Table();
 				
 				provisionalPriceTable.addStyleName("erp-table erp-table-striped");
-				if (contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractAmend&&amendResource!=null&&amendProvisionalPriceList!=null){
+				if ((contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractAmend
+						||contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractAmendPost
+						||contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractAmendReject)
+						&&amendResource!=null&&amendProvisionalPriceList!=null){
 					provisionalPriceTable.addStyleName("erp-table erp-table-striped erp-table-border-red");
 				}
 				provisionalPriceTable.setCaption("Provisional Price");
@@ -1499,7 +1502,10 @@ public class ContractApproveView extends CustomComponent {
 				commodityLayout.addComponents(provisionalPriceTable);
 
 				//增加amend以后的数据
-				if (contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractAmend&&amendResource!=null&&amendProvisionalPriceList!=null&&amendProvisionalPriceList.size()>0){
+				if ((contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractAmend
+						||contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractAmendPost
+						||contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractAmendReject)
+						&&amendResource!=null&&amendProvisionalPriceList!=null&&amendProvisionalPriceList.size()>0){
 					Table amendProvisionalPriceTable = new Table();
 					amendProvisionalPriceTable.addStyleName("erp-table erp-table-striped");
 					amendProvisionalPriceTable.setCaption("Provisional Price");
@@ -1575,7 +1581,10 @@ public class ContractApproveView extends CustomComponent {
 				
 				Table finalPriceTable = new Table();
 				finalPriceTable.addStyleName("erp-table erp-table-striped");
-				if (contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractAmend&&amendResource!=null&&amendFinalPriceList!=null&&amendFinalPriceList.size()>0){
+				if ((contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractAmend
+						||contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractAmendPost
+						||contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractAmendReject)
+						&&amendResource!=null&&amendFinalPriceList!=null&&amendFinalPriceList.size()>0){
 					finalPriceTable.addStyleName("erp-table erp-table-striped erp-table-border-red");
 				}
 				finalPriceTable.setCaption("Final Price");
@@ -1642,7 +1651,10 @@ public class ContractApproveView extends CustomComponent {
 
 				commodityLayout.addComponents(finalPriceTable);
 
-				if (contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractAmend&&amendResource!=null&&amendFinalPriceList!=null&&amendFinalPriceList.size()>0){
+				if ((contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractAmend
+						||contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractAmendPost
+						||contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractAmendReject)
+						&&amendResource!=null&&amendFinalPriceList!=null&&amendFinalPriceList.size()>0){
 					
 					//amend以后的数据展示
 					Table amendFinalPriceTable = new Table();

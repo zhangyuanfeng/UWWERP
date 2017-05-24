@@ -44,6 +44,10 @@ public class CompanyService {
 		return companyRepository.findByCompanyTypeOrderByCompanyCode(gourpid);
 	}
 	
+	public List<Company> findLCIssueBank(){
+		return companyRepository.findLCIssueBank();
+	}
+	
 	public List<Company> findAll(){
 		return companyRepository.findAllOrderByCompanyCode();
 	}

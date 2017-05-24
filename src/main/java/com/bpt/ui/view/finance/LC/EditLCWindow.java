@@ -468,7 +468,7 @@ public class EditLCWindow extends Window {
 		IssuingBank.addStyleName("erp-form-label");
 		IssuingBankValue = new ComboBox();
 		IssuingBankValue.addStyleName("erp-form-control");
-		List<Company> IssuingBankValueList = companyService.findByCompanyTypeId(34);
+		List<Company> IssuingBankValueList = companyService.findLCIssueBank();
 		BeanItemContainer<Company> IssuingBankValueContainer = new BeanItemContainer<Company>(Company.class);
 		IssuingBankValueContainer.addAll(IssuingBankValueList);
 		IssuingBankValue.setContainerDataSource(IssuingBankValueContainer);
