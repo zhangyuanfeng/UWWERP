@@ -1026,7 +1026,9 @@ public class AddCommodityWindow extends Window {
 				editButton.addClickListener(e -> {
 					editPriceComponentWindow = new EditPriceComponentWindow(context);
 					//组装qp数据
-					if (AddCommodityWindow.this.resourceItem.getContract().getStatusId().getId()==ItemConstants.CONTRACT_STATUS_ContractAmend&&elementData.getId()!=null){
+					if ((AddCommodityWindow.this.resourceItem.getContract().getStatusId().getId()==ItemConstants.CONTRACT_STATUS_ContractAmend
+							|| AddCommodityWindow.this.resourceItem.getContract().getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractAmendReject)
+							&&elementData.getId()!=null){
 						//第一次点击时 缓存中没有数据
 						//不存在 第一次显示时 应取原始数据表中的数据
 
@@ -1147,7 +1149,10 @@ public class AddCommodityWindow extends Window {
 					// }
 					//组装qp数据
 					
-					if (AddCommodityWindow.this.resourceItem.getContract().getStatusId().getId()==ItemConstants.CONTRACT_STATUS_ContractAmend&&elementData.getId()!=null){
+					if ((AddCommodityWindow.this.resourceItem.getContract().getStatusId().getId()==ItemConstants.CONTRACT_STATUS_ContractAmend||
+							AddCommodityWindow.this.resourceItem.getContract().getStatusId().getId()==ItemConstants.CONTRACT_STATUS_ContractAmendReject	
+							)
+							&&elementData.getId()!=null){
 						//第一次点击时 缓存中没有数据
 						if (elementData.getResourcePriceQps().size()==0){
 							
@@ -1772,7 +1777,9 @@ public class AddCommodityWindow extends Window {
 			// æ›´æ–°æ“ä½œ
 			
 			//Amend功能主要处理这个
-			if (resourceItem.getContract().getStatusId().getId()== ItemConstants.CONTRACT_STATUS_ContractAmend){
+			if (resourceItem.getContract().getStatusId().getId()== ItemConstants.CONTRACT_STATUS_ContractAmend
+					|| resourceItem.getContract().getStatusId().getId()== ItemConstants.CONTRACT_STATUS_ContractAmendReject
+					){
 
 				ContractresourceAmend contractresourceAmend = new ContractresourceAmend();
 				BeanUtils.copyProperties(resourceItem, contractresourceAmend);
@@ -1893,7 +1900,9 @@ public class AddCommodityWindow extends Window {
 		}
 
 		//处理价格信息
-		if (resourceItem.getContract().getStatusId().getId() != ItemConstants.CONTRACT_STATUS_ContractAmend){
+		if (resourceItem.getContract().getStatusId().getId() != ItemConstants.CONTRACT_STATUS_ContractAmend
+				&& resourceItem.getContract().getStatusId().getId() != ItemConstants.CONTRACT_STATUS_ContractAmendReject
+				){
 			for (ContractResourcePrice provisionalPriceItem : provisionalPriceContainer.getItemIds()) {
 				if(provisionalPriceItem.getId()!=null){
 					//已有PRICE
@@ -1955,7 +1964,9 @@ public class AddCommodityWindow extends Window {
 		List<ContractResourcePriceAmend> amendFinalPriceList = null;
 		 
 		//在amend的状态下 修改标注以后的数据
-		if (this.resourceItem.getContract().getStatusId().getId()==ItemConstants.CONTRACT_STATUS_ContractAmend){
+		if (this.resourceItem.getContract().getStatusId().getId()==ItemConstants.CONTRACT_STATUS_ContractAmend ||
+				this.resourceItem.getContract().getStatusId().getId()==ItemConstants.CONTRACT_STATUS_ContractAmendReject
+				){
 
 			ContractresourceAmend amendResouce = this.contractresourceAmendService.findOne(resourceItem.getId());
 			if (amendResouce!=null){
@@ -2087,7 +2098,9 @@ public class AddCommodityWindow extends Window {
 		
 		List<ContractResourcePrice> provisionalPriceList = contractresourcePriceService.findByContractResourceAndPriceType(resourceItem, provisionalPriceType);
 		
-		if (this.resourceItem.getContract().getStatusId().getId()==ItemConstants.CONTRACT_STATUS_ContractAmend&&amendProvisionalPriceList!=null&&amendProvisionalPriceList.size()>0){
+		if ((this.resourceItem.getContract().getStatusId().getId()==ItemConstants.CONTRACT_STATUS_ContractAmend
+				||this.resourceItem.getContract().getStatusId().getId()==ItemConstants.CONTRACT_STATUS_ContractAmendReject)
+				&&amendProvisionalPriceList!=null&&amendProvisionalPriceList.size()>0){
 			
 			provisionalPriceList = new ArrayList<ContractResourcePrice>();
 			for (ContractResourcePriceAmend amendResourcePrice:amendProvisionalPriceList){
@@ -2118,7 +2131,9 @@ public class AddCommodityWindow extends Window {
 		
 		List<ContractResourcePrice> finalPriceList = contractresourcePriceService.findByContractResourceAndPriceType(resourceItem, finalPriceType);
 		
-		if (this.resourceItem.getContract().getStatusId().getId()==ItemConstants.CONTRACT_STATUS_ContractAmend&&amendFinalPriceList!=null&&amendFinalPriceList.size()>0){
+		if ((this.resourceItem.getContract().getStatusId().getId()==ItemConstants.CONTRACT_STATUS_ContractAmend
+				|| this.resourceItem.getContract().getStatusId().getId()==ItemConstants.CONTRACT_STATUS_ContractAmendReject)
+				&&amendFinalPriceList!=null&&amendFinalPriceList.size()>0){
 			
 			finalPriceList = new ArrayList<ContractResourcePrice>();
 			for (ContractResourcePriceAmend amendResource:amendFinalPriceList){
@@ -2186,11 +2201,6 @@ public class AddCommodityWindow extends Window {
 	public int refreshCounterPartyResourceBal(Contractresource resource) {
 		Double useAmount = contractresourceService.findCounterPartyAmnout(resource);
 		
-		//处理amend的资源
-		if (resource.getContract().getStatusId().getId()==ItemConstants.CONTRACT_STATUS_ContractAmend){
-//			resource.setAmendXml(contractresourceService.findById(resource.getId()).getAmendXml());
-		}
-		
 		if (useAmount != null) {
 			resource.setBalQty(resource.getQuantity() - useAmount);
 		} else {
@@ -2204,7 +2214,9 @@ public class AddCommodityWindow extends Window {
 	public void commitAfter() {
 		close();
 		ContractDetail view = (ContractDetail) UI.getCurrent().getNavigator().getCurrentView();
-		if (this.resourceItem.getContract().getStatusId().getId()==ItemConstants.CONTRACT_STATUS_ContractAmend){
+		if (this.resourceItem.getContract().getStatusId().getId()==ItemConstants.CONTRACT_STATUS_ContractAmend
+				|| this.resourceItem.getContract().getStatusId().getId()==ItemConstants.CONTRACT_STATUS_ContractAmendReject
+				){
 			view.getMainSheet().initDate(this.resourceItem.getContract());
 		}else{
 		

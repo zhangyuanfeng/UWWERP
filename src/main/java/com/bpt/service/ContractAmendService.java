@@ -35,6 +35,12 @@ public class ContractAmendService {
 	private ContractresourceService contractresourceService;
 	
 	@Autowired
+	private ContractCostDetailService contractCostDetailService;
+	
+	@Autowired
+	private ContractCostPriceDetailService contractCostPriceDetailService;
+	
+	@Autowired
 	private ContractresourcePriceService contractresourcePriceService;
 	
 	@Autowired
@@ -79,16 +85,18 @@ public class ContractAmendService {
 			
 		
 		//删除原合同中所有的价格 价格QP信息
-		/*
+		
 		List<Contractresource> list = this.contractresourceService.findByContract(contract);
 		for (Contractresource resource:list){
 			List<ContractResourcePrice> prices = this.contractresourcePriceService.findByContractRresource(resource);
 			for (ContractResourcePrice price:prices){
 				this.resourcePriceQPService.deleteByContractResourcePrice(price);
+				this.contractCostDetailService.deleteByResourcePrice(price);
+				this.contractCostPriceDetailService.deleteByResourcePrice(price);
 				this.contractresourcePriceService.delete(price);
 			}
 		}
-		*/
+		
 		
 		//覆盖主合同信息
 		BeanUtils.copyProperties(contractAmend, contract);
@@ -112,19 +120,22 @@ public class ContractAmendService {
 			List<ContractResourcePriceAmend> amendPrices = this.contractResourcePriceAmendService.findByResourceId(amendResource.getId());
 			for (ContractResourcePriceAmend amendPrice:amendPrices){
 				
-				//ContractResourcePrice price = new ContractResourcePrice();
-				//BeanUtils.copyProperties(amendPrice, price);
-				//price.setContractResource(resource);
-				//price = this.contractresourcePriceService.save(price);
+				ContractResourcePrice price = new ContractResourcePrice();
+				BeanUtils.copyProperties(amendPrice, price);
+				price.setContractResource(resource);
+				price.setId(null);
+				price = this.contractresourcePriceService.save(price);
+				
 				List<ResourcePriceQpAmend> amendQpPrices = this.resourcePriceQpAmendService.findByPriceId(amendPrice.getId());
-				/*
+				
 				for (ResourcePriceQpAmend amendPriceQp : amendQpPrices){
 					ResourcePriceQp priceQp = new ResourcePriceQp();
 					BeanUtils.copyProperties(amendPriceQp, priceQp);
+					priceQp.setId(null);
 					priceQp.setContractResourcePrice(price);
-					//this.resourcePriceQPService.save(priceQp );
+					this.resourcePriceQPService.save(priceQp );
 				}
-				*/
+				
 				this.resourcePriceQpAmendService.delete(amendQpPrices);
 			}
 			this.contractResourcePriceAmendService.deleteByResourceId(resource.getId());

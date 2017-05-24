@@ -2729,6 +2729,8 @@ public class ContractDetailMainView extends CustomComponent {
 				ERPPanel commodityInfoPanel = new ERPPanel();
 				// commodityInfoPanel.addStyleName("erp-mr-10");
 				commodityInfoPanel.setCaption(StringConstants.COMMODITY_DESCRIPTION);
+				
+				String resourceRefTxt = "";
 
 				if (contract.getRoleId() != null && contract.getRoleId().getId() != null
 						&& contract.getRoleId().getId().intValue() == ItemConstants.ITEM_ROLE_SELLER) {
@@ -2737,10 +2739,31 @@ public class ContractDetailMainView extends CustomComponent {
 							.append(" ResourceID: <").append(resourceItem.getCounterpartyResource() == null ? ""
 									: resourceItem.getCounterpartyResource().getResourceRef())
 							.append(">");
-
-					commodityInfoPanel.setHeader(sb.toString());
-				} else
-					commodityInfoPanel.setHeader("Resource" + i + ": " + resourceItem.getResourceRef());
+					resourceRefTxt = sb.toString();
+				} else{
+					resourceRefTxt = "Resource" + i + ": " + resourceItem.getResourceRef();
+				}
+				
+				if(amendResource != null){
+					String resourceAmendRefTxt = "";
+					if (contract.getRoleId() != null && contract.getRoleId().getId() != null
+							&& contract.getRoleId().getId().intValue() == ItemConstants.ITEM_ROLE_SELLER) {
+						StringBuffer sb = new StringBuffer();
+						sb.append("Batch").append(i).append(":").append(amendResource.getResourceRef())
+								.append(" ResourceID: <").append(amendResource.getCounterpartyResource() == null ? ""
+										: amendResource.getCounterpartyResource().getResourceRef())
+								.append(">");
+						resourceAmendRefTxt = sb.toString();
+					} else{
+						resourceAmendRefTxt = "Resource" + i + ": " + amendResource.getResourceRef();
+					}
+					
+					//resourceRefTxt = this.getAmend(resourceRefTxt,resourceAmendRefTxt);
+					resourceRefTxt = resourceAmendRefTxt;
+				}
+				
+				commodityInfoPanel.setHeader(resourceRefTxt);
+				
 				commodityLayout.addComponent(commodityInfoPanel);
 
 				// gridview
@@ -3347,7 +3370,8 @@ public class ContractDetailMainView extends CustomComponent {
 				Table provisionalPriceTable = new Table();
 
 				provisionalPriceTable.addStyleName("erp-table erp-table-striped");
-				if (contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractAmend
+				if ((contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractAmend
+						|| contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractAmendReject)
 						&& amendResource != null && amendProvisionalPriceList != null) {
 					provisionalPriceTable.addStyleName("erp-table erp-table-striped erp-table-border-red");
 				}
@@ -3392,7 +3416,8 @@ public class ContractDetailMainView extends CustomComponent {
 						Button editBtn = new Button("Edit");
 						editBtn.setStyleName("link");
 						// amend状态下 价格不允许直接修改
-						if (contract.getStatusId().getId() != ItemConstants.CONTRACT_STATUS_ContractAmend) {
+						if ((contract.getStatusId().getId() != ItemConstants.CONTRACT_STATUS_ContractAmend
+								&& contract.getStatusId().getId() != ItemConstants.CONTRACT_STATUS_ContractAmendReject)) {
 							operationLayout.addComponents(editBtn);
 						}
 						editBtn.addClickListener(e -> {
@@ -3427,7 +3452,8 @@ public class ContractDetailMainView extends CustomComponent {
 				commodityLayout.addComponents(provisionalPriceTable);
 
 				// 增加amend以后的数据
-				if (contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractAmend
+				if ((contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractAmend
+						|| contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractAmendReject)
 						&& amendResource != null && amendProvisionalPriceList != null
 						&& amendProvisionalPriceList.size() > 0) {
 					Table amendProvisionalPriceTable = new Table();
@@ -3504,7 +3530,8 @@ public class ContractDetailMainView extends CustomComponent {
 
 				Table finalPriceTable = new Table();
 				finalPriceTable.addStyleName("erp-table erp-table-striped");
-				if (contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractAmend
+				if ((contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractAmend
+						|| contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractAmendReject)
 						&& amendResource != null && amendFinalPriceList != null && amendFinalPriceList.size() > 0) {
 					finalPriceTable.addStyleName("erp-table erp-table-striped erp-table-border-red");
 				}
@@ -3587,8 +3614,9 @@ public class ContractDetailMainView extends CustomComponent {
 				finalPriceTable.setVisibleColumns("componentName", "componentDetail", "uom", "precision", "action");
 
 				commodityLayout.addComponents(finalPriceTable);
-
-				if (contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractAmend
+				
+				if ((contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractAmend
+				|| contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractAmendReject)
 						&& amendResource != null && amendFinalPriceList != null && amendFinalPriceList.size() > 0) {
 
 					// amend以后的数据展示
@@ -3664,7 +3692,10 @@ public class ContractDetailMainView extends CustomComponent {
 
 				// 草稿状态的 合同/意向 下的资源增加 clone按钮、(草稿状态下clone按钮出现、其余状态下不出现)
 				if (contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractDraft
-						|| contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractAmend) {
+						|| contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractRejected
+						|| contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractAmend
+						|| contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractAmendReject
+						) {
 					Button btnClone = new Button("Clone");
 					commodityInfoPanel.addHeaderComponents(btnClone);
 					btnClone.addStyleName("erp-btn erp-primary");
@@ -3703,7 +3734,9 @@ public class ContractDetailMainView extends CustomComponent {
 
 				if (contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractDraft
 						|| contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractRejected
-						|| contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractAmend) {
+						|| contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractAmend
+						|| contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractAmendReject
+						) {
 					commEdit.setVisible(true);
 					commDel.setVisible(true);
 				} else {

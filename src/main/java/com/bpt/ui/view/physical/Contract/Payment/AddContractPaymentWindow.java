@@ -45,6 +45,7 @@ import com.bpt.service.ContractInvoiceDetailService;
 import com.bpt.service.ContractInvoiceService;
 import com.bpt.service.ContractPaymentDetailService;
 import com.bpt.service.ContractPaymentService;
+import com.bpt.service.ContractService;
 import com.bpt.service.ContractShipmentEventService;
 import com.bpt.service.ItemService;
 import com.bpt.service.LCResourceService;
@@ -129,6 +130,8 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 	private ContractEventFileService contractEventFileService;
 
 	private ContractInvoiceDetailService contractInvoiceDetailService;
+	
+	private ContractService contractService;
 
 	private ApplicationContext context;
 
@@ -190,6 +193,8 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 		formService = context.getBean(FormService.class);
 
 		taskService = context.getBean(TaskService.class);
+		
+		contractService = context.getBean(ContractService.class);
 
 		contractShipmentEventService = context.getBean(ContractShipmentEventService.class);
 		contractEventFileService = context.getBean(ContractEventFileService.class);
@@ -1060,9 +1065,10 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 	public void initEditData(ContractPayment contractPayment) {
 
 		this.contractPayment = contractPayment;
+		this.contract = contractService.findById(contractPayment.getContractId());
 		PaymentDetailList = contractPaymentDetailService.findByPayment(contractPayment);
 		table.removeAllItems();
-
+		
 		AmountValue.setValue(NumberUtils.doubleToString(contractPayment.getAmount()));
 		table.setPageLength(table.getItemIds().size());
 		if (contractPayment.getCurrency() != null) {

@@ -2,6 +2,7 @@ package com.bpt.ui.view.home;
 
 import java.util.Date;
 
+import org.activiti.engine.history.HistoricTaskInstance;
 import org.activiti.engine.task.Task;
 
 
@@ -26,6 +27,8 @@ public class TaskRespond {
 	private String eventUser;
 	
 	private Task task;
+	
+	private HistoricTaskInstance histTask;
 
 	public String getTaskId() {
 		return taskId;
@@ -81,6 +84,14 @@ public class TaskRespond {
 
 	public void setTask(Task task) {
 		this.task = task;
+	}
+
+	public HistoricTaskInstance getHistTask() {
+		return histTask;
+	}
+
+	public void setHistTask(HistoricTaskInstance histTask) {
+		this.histTask = histTask;
 	}
 	
 	

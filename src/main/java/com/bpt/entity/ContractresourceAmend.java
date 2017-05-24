@@ -66,7 +66,7 @@ public class ContractresourceAmend implements Serializable {
 
 	@ManyToOne(fetch = FetchType.EAGER)
 	@JoinColumn(name = "counterparty_resource")
-	private ContractresourceAmend counterpartyResource;
+	private Contractresource counterpartyResource;
 
 	@ManyToOne(fetch = FetchType.EAGER)
 	@JoinColumn(name = "currency")
@@ -240,11 +240,11 @@ public class ContractresourceAmend implements Serializable {
 		this.resourceRef = resourceRef;
 	}
 
-	public ContractresourceAmend getCounterpartyResource() {
+	public Contractresource getCounterpartyResource() {
 		return counterpartyResource;
 	}
 
-	public void setCounterpartyResource(ContractresourceAmend counterpartyResource) {
+	public void setCounterpartyResource(Contractresource counterpartyResource) {
 		this.counterpartyResource = counterpartyResource;
 	}
 

@@ -281,7 +281,7 @@ public class ResourceCard extends CustomComponent {
 	        try {
 				priceValue.validate();
 	        	
-	        	if (!StringUtils.isTrimEmpty(qtyValue.getValue()) && !StringUtils.isTrimEmpty(priceValue.getValue())) {
+	        	if (!StringUtils.isTrimEmpty(qtyValue.getValue()) && !StringUtils.isTrimEmpty(priceValue.getValue())&&moisture!=null) {
 					if((qtyValue.getValue().matches("^[-+]?[0-9]+(.\\d{0,8})?"))){
 //						BigDecimal priceTmp = new BigDecimal(priceValue.getValue());
 //						Double newtotalAmount = priceTmp.multiply(new BigDecimal(qtyValue.getValue()))
@@ -306,7 +306,7 @@ public class ResourceCard extends CustomComponent {
 			try {
 				qtyValue.validate();
 				
-				if (!StringUtils.isTrimEmpty(priceValue.getValue()) && !StringUtils.isTrimEmpty(qtyValue.getValue())) {
+				if (!StringUtils.isTrimEmpty(priceValue.getValue()) && !StringUtils.isTrimEmpty(qtyValue.getValue())&&moisture!=null) {
 					if((priceValue.getValue().matches("^[-+]?[0-9]+(.\\d{0,8})?"))){
 //						BigDecimal priceTmp = new BigDecimal(priceValue.getValue());
 //						Double newtotalAmount = priceTmp.multiply(new BigDecimal(qtyValue.getValue()))
@@ -471,39 +471,41 @@ public class ResourceCard extends CustomComponent {
 			provisionalparameterPeriod.setItemCaption(entry.getValue(), entry.getKey());
 		}
 		
-		provisionalQuantityPeriod.select("Contract Value");
-		provisionalparameterPeriod.select("Contract Value");
-		
 		DecimalFormat qtyFormat = new DecimalFormat("############0.000");
 		DecimalFormat format = new DecimalFormat("############0.00");
 		DecimalFormat priceFormat = new DecimalFormat("############0.00000");
 		
-		qtyValue.setValue(balQtyValue.getValue());
-//		Double quantityValue = CountQuantity(resource);
-//		quantityValue = quantityValue == null ? 0D : quantityValue;
-		
 		Double quantityValue = resource.getQuantity() == null ? 0D : resource.getQuantity();
 		totalQtyValue.setValue(qtyFormat.format(quantityValue));
 		
-		Double tolerancePlus = resource.getTolerancePlus() == null ? 0D : resource.getTolerancePlus();
-		positive.setValue(format.format(tolerancePlus));
+		if(lcResourceMapping==null||lcResourceMapping.getAmount()==null){
+			provisionalQuantityPeriod.select("Contract Value");
+			provisionalparameterPeriod.select("Contract Value");
+			qtyValue.setValue(balQtyValue.getValue());
+			
+			Double tolerancePlus = resource.getTolerancePlus() == null ? 0D : resource.getTolerancePlus();
+			positive.setValue(format.format(tolerancePlus));	
+			Double toleranceMinus = resource.getToleranceMinus() == null ? 0D : resource.getToleranceMinus();
+			negative.setValue(format.format(toleranceMinus));
+			
+			BigDecimal price = new BigDecimal(priceValue.getValue());
+			BigDecimal bal = new BigDecimal(qtyValue.getValue());
+			BigDecimal totalamount = CountAmount(price, bal, uintSettlement);
+			totalamountValue.setValue(format.format(totalamount.doubleValue()));
+		}else{
+			ppCalculationValue.setValue(lcResourceMapping.getProvisionalPriceCalculation());
+			priceValue.setValue(lcResourceMapping.getAmount().toString());
+			qtyValue.setValue(lcResourceMapping.getQunatity().toString());
+			positive.setValue(lcResourceMapping.getPositiveTolerance().toString());
+			negative.setValue(lcResourceMapping.getNegativeTolerance().toString());
+			totalamountValue.setValue(lcResourceMapping.getCalculationTotal().toString());
+		}
 		
-		Double toleranceMinus = resource.getToleranceMinus() == null ? 0D : resource.getToleranceMinus();
-		negative.setValue(format.format(toleranceMinus));
-		
-		if (lcResourceMapping.getProvisionalPriceCalculation() != null)
-		ppCalculationValue.setValue(lcResourceMapping.getProvisionalPriceCalculation());
 		
 		contractRefValue.setValue(resource.getContract().getContractId());
-		
 		priceUintValue.setValue(uintSettlement);
 		
-		BigDecimal price = new BigDecimal(priceValue.getValue());
-		BigDecimal bal = new BigDecimal(balQtyValue.getValue());
-		
-//		BigDecimal totalamount = price.multiply(bal).setScale(3, BigDecimal.ROUND_HALF_UP);
-		BigDecimal totalamount = CountAmount(price, bal, uintSettlement);
-		totalamountValue.setValue(format.format(totalamount.doubleValue()));
+
 	}
 	
 	private void UpdatePirce(ComboBox provisionalQuantityPeriod,

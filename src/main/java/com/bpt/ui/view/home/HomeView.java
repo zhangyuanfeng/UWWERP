@@ -1,6 +1,7 @@
 package com.bpt.ui.view.home;
 
 
+import java.math.BigDecimal;
 import java.util.Date;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -30,16 +31,21 @@ public class HomeView extends TabSheet implements BaseView {
     
     private MyRejectTaskView myRejectTaskView;
     
+    private MyApprovalTaskView myApproveTaskView;
+    
 	public HomeView(@Autowired ApplicationContext context) {
 		//this.context = context;
 		setSizeFull();
-				
+		
 		addStyleName("erp-tabs2");
 		PendingApproveSheet = context.getBean(PendingApproveView.class);
 		addTab(PendingApproveSheet);
 		
 		mySubmitTaskView = context.getBean(MySubmitTaskView.class);
 		addTab(mySubmitTaskView);
+		
+		myApproveTaskView = context.getBean(MyApprovalTaskView.class);
+		addTab(myApproveTaskView);
 		
 		myRejectTaskView = context.getBean(MyRejectTaskView.class);
 		addTab(myRejectTaskView);
@@ -55,6 +61,8 @@ public class HomeView extends TabSheet implements BaseView {
 					mySubmitTaskView.refresh();
 				}else if(caption.equalsIgnoreCase(StringConstants.My_Reject_Task)){
 					myRejectTaskView.refresh();
+				}else if(caption.equalsIgnoreCase(StringConstants.My_Approval_Task)){
+					myApproveTaskView.refresh();
 				}
 			}
 		});

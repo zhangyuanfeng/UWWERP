@@ -4,6 +4,7 @@ import java.util.List;
 
 import org.springframework.data.repository.CrudRepository;
 import org.springframework.stereotype.Repository;
+import org.springframework.transaction.annotation.Transactional;
 
 import com.bpt.entity.ContractCostPriceDetail;
 import com.bpt.entity.ContractResourcePrice;
@@ -17,4 +18,7 @@ public interface ContractCostPriceDetailRepository extends CrudRepository<Contra
 	public ContractCostPriceDetail findByResourcePriceAndPriceIndex(ContractResourcePrice resourcePrice, PriceIndex priceIndex);
 	
 	public List<ContractCostPriceDetail> findByResourcePrice(ContractResourcePrice resourcePrice);
+	
+	@Transactional
+	public void deleteByResourcePrice(ContractResourcePrice contractid);
 }
