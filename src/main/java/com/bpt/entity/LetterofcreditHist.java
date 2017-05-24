@@ -49,6 +49,10 @@ public class LetterofcreditHist implements Serializable {
 	@ManyToOne(fetch = FetchType.EAGER)
 	@JoinColumn(name = "lc_currency_id")
 	private Item lcCurrency;
+	
+	@ManyToOne(fetch = FetchType.EAGER)
+	@JoinColumn(name = "available_by_bank")
+	private Item availableByBank;
 
 	@Temporal(TemporalType.DATE)
 	@Column(name = "lc_date")
@@ -664,8 +668,15 @@ public class LetterofcreditHist implements Serializable {
 	public void setVersion(Integer version) {
 		this.version = version;
 	}
-
 	
+	public Item getAvailableByBank() {
+		return availableByBank;
+	}
+
+	public void setAvailableByBank(Item availableByBank) {
+		this.availableByBank = availableByBank;
+	}
+
 	public Letterofcredit getLc() {
 		return lc;
 	}
@@ -760,6 +771,7 @@ public class LetterofcreditHist implements Serializable {
 		this.dueDate = lc.getDueDate();
 		this.docReciveDate = lc.getDocReciveDate();
 		this.actualLCExpiryDate=lc.getActualLCExpiryDate();
+		this.availableByBank = lc.getAvailableByBank();
 
 	}
 }

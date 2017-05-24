@@ -818,18 +818,18 @@ public class LCAmendApproveView extends CustomComponent {
 				NegotiatingBankLabel.setValue(letterofcredit.getNegotiatingBank().getCompanyCode());
 		}
 
-		if (letterofcredit.getAvailableBy() != null) {
-			if (letterofcreditHistory.getAvailableBy() != null) {
-				if (!letterofcredit.getAvailableBy().getName()
-						.equals(letterofcreditHistory.getAvailableBy().getName())) {
+		if (letterofcredit.getAvailableByBank() != null) {
+			if (letterofcredit.getAvailableByBank() != null) {
+				if (!letterofcredit.getAvailableByBank().getName()
+						.equals(letterofcredit.getAvailableByBank().getName())) {
 					availableByLabelOld.addStyleName("erp-txt-lineth");
-					availableByLabelOld.setValue(letterofcreditHistory.getAvailableBy().getName());
+					availableByLabelOld.setValue(letterofcreditHistory.getAvailableByBank().getName());
 					AvailableByLabel.addStyleName("erp-txt-red");
-					AvailableByLabel.setValue(letterofcredit.getAvailableBy().getName());
+					AvailableByLabel.setValue(letterofcredit.getAvailableByBank().getName());
 				} else
-					AvailableByLabel.setValue(letterofcredit.getAvailableBy().getName());
+					AvailableByLabel.setValue(letterofcredit.getAvailableByBank().getName());
 			} else
-				AvailableByLabel.setValue(letterofcredit.getAvailableBy().getName());
+				AvailableByLabel.setValue(letterofcredit.getAvailableByBank().getName());
 		}
 
 		if (letterofcredit.getLcDate() != null) {
