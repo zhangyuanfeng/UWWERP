@@ -24,6 +24,11 @@ public interface CompanyRepository extends CrudRepository<Company, Integer>, Jpa
 	@Query("select t from Company t where t.companyType.id = ?1 order by companyCode")
 	public List<Company> findByCompanyTypeOrderByCompanyCode(int type);
 
+	
+	@Query("select distinct c.bankaccount.bank from BankCreditLimit c order by amount desc ")
+	public List<Company> findLCIssueBank();
+	
+	
 	@Query("select t from Company t where t.companyStatus = ?1 order by companyCode")
 	public List<Company> findAllActiveOrderByCompanyCode(Item Status);
 	

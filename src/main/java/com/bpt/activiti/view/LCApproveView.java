@@ -459,30 +459,13 @@ public class LCApproveView extends CustomComponent {
 			@Override
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
 				LcResourceMapping elementData = (LcResourceMapping) itemId;
-				return new Label(elementData.getResource().getContract().getContractId());
+				return new Label(elementData.getResource().getResourceRef());
 
 			}
 		});
-
-		/*
-		 * table.addGeneratedColumn("resourceRef", new ColumnGenerator() { // or
-		 * instead of "Action" you can add ""
-		 * 
-		 * @Override public Object generateCell(final Table source, final Object
-		 * itemId, Object columnId) { LcResourceMapping elementData =
-		 * (LcResourceMapping) itemId; return new
-		 * Label(elementData.getResource().getResourceRef());
-		 * 
-		 * } });
-		 */
-		table.addGeneratedColumn("quantity", new ColumnGenerator() { // or
-																		// instead
-																		// of
-																		// "Action"
-																		// you
-																		// can
-																		// add
-																		// ""
+	
+		table.addGeneratedColumn("quantity", new ColumnGenerator()
+		{ // or instead of "Action" you can add ""
 			@Override
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
 				LcResourceMapping elementData = (LcResourceMapping) itemId;

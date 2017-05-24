@@ -767,7 +767,7 @@ public class StringConstants {
 	public static final String WATER = "Moisture";
 
 	// AmendContractEditWindow
-	public static final String CONTRACT_REFERENCE = "Contract Ref";
+	public static final String CONTRACT_REFERENCE = "Resource Ref";
 	public static final String BUY_SELL = "Buy/Sell";
 	public static final String Offer_Counterparty = "Offer Counterparty";
 	public static final String Contract_Counterparty = "Contract Counterparty";
@@ -1154,7 +1154,7 @@ public class StringConstants {
 	public static final String Document_Approval = "Document Approval";
 
 	public static final String PROCESS_BROWSE = "Process Browse";
-	public static final String PROCESS_KEY = "Process Key";
+	public static final String PROCESS_KEY = "Process Name";
 	public static final String PROCESS_INSTANCE_ID = "Process ID";
 	public static final String START_TIME = "Start Time";
 	public static final String END_TIME = "End Time";
@@ -1162,7 +1162,7 @@ public class StringConstants {
 	public static final String Task_ID = "Task ID";
 	public static final String Task_Name = "Task Name";
 	public static final String Result = "Result";
-	public static final String User_Name = "User Name";
+	public static final String User_Name = "Submit Name";
 	public static final String Approval_Info = "Approval Info";
 	public static final String Noticed = "Noticed";
 	public static final String My_Task_Detail = "My Task Detail";
@@ -1205,8 +1205,11 @@ public class StringConstants {
 	public static final String Usage_Date = "Usage Date";
 	public static final String Home_Page = "Home Page";
 	public static final String My_Reject_Task = "My Rejected Task";
+	public static final String My_Approval_Task = "My Approval Task";
 	public static final String Submit_By = "Submit By";
 	public static final String Task_Time = "Task Time";
+	public static final String Reject_Time = "Rejected Time";
+	public static final String Approval_Time = "Approval Time";
 	public static final String Task_Reference = "Task Reference";
 	public static final String Process_Name = "Process Name";
 	public static final String Task_Id = "Task Id";

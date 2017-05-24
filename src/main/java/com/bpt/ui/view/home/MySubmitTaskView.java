@@ -22,6 +22,7 @@ import com.bpt.entity.ContractInvoice;
 import com.bpt.entity.ContractPayment;
 import com.bpt.entity.Letterofcredit;
 import com.bpt.entity.User;
+import com.bpt.service.CompanyService;
 import com.bpt.service.ContractCostService;
 import com.bpt.service.ContractInvoiceService;
 import com.bpt.service.ContractPaymentService;
@@ -83,7 +84,9 @@ public class MySubmitTaskView extends CustomComponent implements BaseView,LCFina
     public ContractPaymentService contractPaymentService;
 	@Autowired
 	private ContractShipmentEventService contractShipmentEventService;
-    
+	@Autowired
+	private CompanyService companyService;
+	
     private BeanItemContainer<TaskRespond> container;
     
    // private Table table;
@@ -104,13 +107,12 @@ public class MySubmitTaskView extends CustomComponent implements BaseView,LCFina
 		contractInvoiceService = context.getBean(ContractInvoiceService.class);
 		contractPaymentService = context.getBean(ContractPaymentService.class);
 		contractShipmentEventService = context.getBean(ContractShipmentEventService.class);
+		companyService = context.getBean(CompanyService.class); 
 		init();
 	}
     
 	public void init() {
-		
-		System.out.println("Start Submit Task Page"+new Date());
-		
+			
 		setSizeFull();
 		
 		container = new BeanItemContainer<TaskRespond>(TaskRespond.class);
@@ -180,14 +182,13 @@ public class MySubmitTaskView extends CustomComponent implements BaseView,LCFina
 		    	approve.addStyleName("erp-txt-blue link");
 		    	approve.addClickListener(e->{
 					Task elementData = taskRespond.getTask();
-					if (elementData.getTaskDefinitionKey().startsWith("Approve")) {
-						UI.getCurrent().getNavigator().navigateTo(ApprovalView.APPROVAL_VIEW);
-						ApprovalView view = (ApprovalView) UI.getCurrent().getNavigator().getCurrentView();
-						view.initData(elementData);
-					}else if (taskRespond.getProcessName().equals("Notice of Arrival Doc")) {
-						System.out.println("GO to View");
+					if (taskRespond.getProcessName().equals("Notice of Arrival Doc")) {
 						UI.getCurrent().getNavigator().navigateTo(NoticeView.NOTICE_VIEW);
 						NoticeView view = (NoticeView) UI.getCurrent().getNavigator().getCurrentView();
+						view.initData(elementData);
+					}else{
+						UI.getCurrent().getNavigator().navigateTo(TaskView.TASK_VIEW);
+						TaskView view = (TaskView) UI.getCurrent().getNavigator().getCurrentView();
 						view.initData(elementData);
 					}
 		    	});
@@ -211,9 +212,11 @@ public class MySubmitTaskView extends CustomComponent implements BaseView,LCFina
 	public void refreshPendingList(){
 		TaskQuery usertask = taskService.createTaskQuery().processVariableValueEquals("eventUser", (String) user.getUserid());
 		List<Task> listApproveTask = new Vector<Task>();
-		for(Task task:usertask.list()){
-			listApproveTask.add(task);
+		
+		for (Task task : usertask.list()) {
+				listApproveTask.add(task);
 		}
+
 		container.removeAllItems();
 		getTaskRespondList(listApproveTask);
 		table.setPageLength(table.getItemIds().size());
@@ -225,6 +228,7 @@ public class MySubmitTaskView extends CustomComponent implements BaseView,LCFina
 			TaskRespond taskRespond=new TaskRespond();
 			//taskId
 			taskRespond.setTaskId(task.getId());
+			taskRespond.setTask(task);
 			//processName
 	    	String processId = task.getProcessDefinitionId();
 	    	ProcessDefinition processDefinition = repositoryService.createProcessDefinitionQuery().processDefinitionId(processId).singleResult();
@@ -255,7 +259,10 @@ public class MySubmitTaskView extends CustomComponent implements BaseView,LCFina
 						.getContractId();
 			}else if (costType.equals("MarketIndex")) {
 				refNo = costId;
+			}else if (costType.equals("Company")) {
+				refNo = companyService.findById(NumberUtils.parseInt(costId)).getCompanyName();
 			}
+			
 			taskRespond.setTaskRef(refNo);
 			taskRespond.setTaskRef(refNo);
 			

@@ -30,6 +30,10 @@ public class ContractCostDetailService {
 		return contractCostDetailRepository.findByCostAndResourcePrice(cost, resourcePrice);
 	}
 	
+	public void deleteByResourcePrice(ContractResourcePrice contractid){
+		contractCostDetailRepository.deleteByResourcePrice(contractid);
+	}
+	
 	public List<ContractCostDetail> findByCost(ContractCost cost) {
 		if (cost == null || cost.getId() == null)
 			return new ArrayList<ContractCostDetail>();
