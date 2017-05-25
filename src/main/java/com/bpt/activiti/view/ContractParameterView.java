@@ -424,6 +424,8 @@ public class ContractParameterView extends CustomComponent {
 						"The Max Value is a Double and has 1-3 decimal places."));
 				if (typicalValue.getValue() != null)
 					TypicalValueTypical.setValue(df.format(typicalValue.getValue()));
+				else
+					TypicalValueTypical.setValue("");
 				TypicalValueTypical.addValueChangeListener(e1 -> {
 					try {
 						String value = TypicalValueTypical.getValue();
@@ -468,7 +470,9 @@ public class ContractParameterView extends CustomComponent {
 				});
 				if (typicalValue != null && typicalValue.getMaxValue() != null)
 					MaxValueTypical.setValue(df.format(typicalValue.getMaxValue()));
-
+				else
+					MaxValueTypical.setValue("");
+				
 				TextField MinValueTypical = new TextField();
 				MinValueTypical.addValidator(new RegexpValidator("^[-+]?[0-9]+(.\\d{0,3})?$",
 						"The Max Value is a Double and has 1-3 decimal places."));
@@ -495,6 +499,8 @@ public class ContractParameterView extends CustomComponent {
 
 				if (typicalValue != null && typicalValue.getMinValue() != null)
 					MinValueTypical.setValue(df.format(typicalValue.getMinValue()));
+				else
+					MinValueTypical.setValue("");
 				
 				if (Moisture || WMT) {
 					TypicalValueTypical.addValueChangeListener(e1 -> {
@@ -628,6 +634,8 @@ public class ContractParameterView extends CustomComponent {
 								TextField oneblTextField = new TextField();
 								if (resourcecomponentEvent != null && resourcecomponentEvent.getValue() != null){
 									oneblTextField.setValue(df.format(resourcecomponentEvent.getValue()));
+								}else{
+									oneblTextField.setValue("");
 								}
 								titleListTypical.add(oneblTextField);
 
@@ -649,6 +657,8 @@ public class ContractParameterView extends CustomComponent {
 						TextField oneResultTextField = new TextField();
 						if (resourcecomponentEvent != null && resourcecomponentEvent.getValue() != null)
 							oneResultTextField.setValue(df.format(resourcecomponentEvent.getValue()));
+						else
+							oneResultTextField.setValue("");
 						titleListTypical.add(oneResultTextField);
 						
 						if (Moisture || WMT) {

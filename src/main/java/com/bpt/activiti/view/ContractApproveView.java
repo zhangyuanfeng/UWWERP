@@ -1,5 +1,6 @@
 package com.bpt.activiti.view;
 
+import java.text.DecimalFormat;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Date;
@@ -501,8 +502,11 @@ public class ContractApproveView extends CustomComponent {
 
 		if (contract.getRoleId() != null)
 			role.setValue(contract.getRoleId().getName());
+		else
+			role.setValue("");
 
 		status.setValue(contract.getStatusId().getStatusName());
+		
 		counterpartyRef.setValue(contract.getCounterpartyRef());
 
 		offerCounterparty.setContentMode(ContentMode.HTML);
@@ -923,23 +927,25 @@ public class ContractApproveView extends CustomComponent {
 				Label commodityNameCnValue = new Label(
 						resourceItem.getCommodity() == null ? "" : resourceItem.getCommodity().getCnName());
 				commodityNameCnValue.addStyleName("erp-form-control");
-
 				Quantity.addStyleName("erp-control-label");
-				Label QuantityValue = new Label(NumberUtils.doubleToString(new Double(resourceItem.getQuantity())));
+
+				DecimalFormat df = new DecimalFormat("###,###,###,##0.00");
+				Label QuantityValue = new Label(df.format(new Double(resourceItem.getQuantity())));
 				QuantityValue.addStyleName("erp-form-control");
-				Label Tolerance = new Label(
-						"+" + NumberUtils.doubleToString(new Double(resourceItem.getTolerancePlus())) + "%/-"
-								+ NumberUtils.doubleToString(new Double(resourceItem.getToleranceMinus())) + "%");
 
 				String quantityTxt = resourceItem.getQuantity().toString();
 				QuantityValue.setContentMode(ContentMode.HTML);
 
-				QuantityValue.setValue(quantityTxt);
+				QuantityValue.setValue(df.format(resourceItem.getQuantity()));
 
 				if (amendResource != null && amendResource.getQuantity() != null
 						&& !amendResource.getQuantity().equals(resourceItem.getQuantity())) {
 					QuantityValue.setValue(this.getAmend(quantityTxt, amendResource.getQuantity().toString()));
 				}
+
+				Label Tolerance = new Label(
+						"+" + NumberUtils.doubleToString(new Double(resourceItem.getTolerancePlus())) + "%/-"
+								+ NumberUtils.doubleToString(new Double(resourceItem.getToleranceMinus())) + "%");
 
 				Tolerance.setContentMode(ContentMode.HTML);
 
@@ -1469,9 +1475,9 @@ public class ContractApproveView extends CustomComponent {
 
 				provisionalPriceTable.addStyleName("erp-table erp-table-striped");
 				if ((contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractAmend
-						||contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractAmendPost
-						||contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractAmendReject)
-						&&amendResource!=null&&amendProvisionalPriceList!=null){
+						|| contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractAmendPost
+						|| contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractAmendReject)
+						&& amendResource != null && amendProvisionalPriceList != null) {
 					provisionalPriceTable.addStyleName("erp-table erp-table-striped erp-table-border-red");
 				}
 				provisionalPriceTable.setCaption("Provisional Price");
@@ -1532,11 +1538,12 @@ public class ContractApproveView extends CustomComponent {
 
 				commodityLayout.addComponents(provisionalPriceTable);
 
-				//增加amend以后的数据
+				// 增加amend以后的数据
 				if ((contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractAmend
-						||contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractAmendPost
-						||contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractAmendReject)
-						&&amendResource!=null&&amendProvisionalPriceList!=null&&amendProvisionalPriceList.size()>0){
+						|| contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractAmendPost
+						|| contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractAmendReject)
+						&& amendResource != null && amendProvisionalPriceList != null
+						&& amendProvisionalPriceList.size() > 0) {
 					Table amendProvisionalPriceTable = new Table();
 					amendProvisionalPriceTable.addStyleName("erp-table erp-table-striped");
 					amendProvisionalPriceTable.setCaption("Provisional Price");
@@ -1612,9 +1619,9 @@ public class ContractApproveView extends CustomComponent {
 				Table finalPriceTable = new Table();
 				finalPriceTable.addStyleName("erp-table erp-table-striped");
 				if ((contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractAmend
-						||contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractAmendPost
-						||contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractAmendReject)
-						&&amendResource!=null&&amendFinalPriceList!=null&&amendFinalPriceList.size()>0){
+						|| contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractAmendPost
+						|| contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractAmendReject)
+						&& amendResource != null && amendFinalPriceList != null && amendFinalPriceList.size() > 0) {
 					finalPriceTable.addStyleName("erp-table erp-table-striped erp-table-border-red");
 				}
 				finalPriceTable.setCaption("Final Price");
@@ -1686,11 +1693,11 @@ public class ContractApproveView extends CustomComponent {
 				commodityLayout.addComponents(finalPriceTable);
 
 				if ((contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractAmend
-						||contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractAmendPost
-						||contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractAmendReject)
-						&&amendResource!=null&&amendFinalPriceList!=null&&amendFinalPriceList.size()>0){
-					
-					//amend以后的数据展示
+						|| contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractAmendPost
+						|| contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractAmendReject)
+						&& amendResource != null && amendFinalPriceList != null && amendFinalPriceList.size() > 0) {
+
+					// amend以后的数据展示
 					Table amendFinalPriceTable = new Table();
 					amendFinalPriceTable.addStyleName("erp-table erp-table-striped");
 					amendFinalPriceTable.setCaption("Final Price");

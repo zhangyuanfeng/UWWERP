@@ -322,7 +322,7 @@ public class PaymentApproveView extends CustomComponent {
 	public void initData(ContractPayment contractPayment) {
 		this.contractPayment = contractPayment;
 		
-		DecimalFormat df = new DecimalFormat("##.###");
+		DecimalFormat df = new DecimalFormat("###,###,##0.00");
 		List<ContractPaymentDetail> PaymentDetailList = contractPaymentDetailService.findByPayment(contractPayment);
 		table.removeAllItems();
 
@@ -330,33 +330,61 @@ public class PaymentApproveView extends CustomComponent {
 
 		if (contractPayment.getCurrency() != null) {
 			CurrencyValue.setValue(contractPayment.getCurrency().getName());
+		}else{
+			CurrencyValue.setValue("");
 		}
+		
 
 		PaymentRefValue.setValue(contractPayment.getPaymentRef());
 		if (contractPayment.getCounterparty() != null)
 			CounterpartyValue.setValue(contractPayment.getCounterparty().getCompanyName());
+		else
+			CounterpartyValue.setValue("");
+		
 		if (contractPayment.getRequester() != null)
 			OperationUserValue.setValue(contractPayment.getRequester().getUserid());
+		else
+			OperationUserValue.setValue("");
+			
 		if (contractPayment.getPaymentTerm() != null)
 			PaymentTermsValue.setValue(contractPayment.getPaymentTerm().getName());
+		else
+			PaymentTermsValue.setValue("");	
+				
 		StatusValue.setValue(contractPayment.getPaymentStatus().getName());
 		if (contractPayment.getBankAccount() != null) {
 			AccountValue.setValue(contractPayment.getBankAccount().getAccountNo());
 			BankValue.setValue(contractPayment.getBankAccount().getBank().getCompanyName());
+		}else{
+			AccountValue.setValue("");
+			BankValue.setValue("");
 		}
 		SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
 		if (contractPayment.getPaymentDueDate() != null)
 			estimatePaymentDateValue.setValue(sdf.format(contractPayment.getPaymentDueDate()));
+		else
+			estimatePaymentDateValue.setValue("");
+					
 		if (contractPayment.getPaymentDate() != null)
 			PaymentDateValue.setValue(sdf.format(contractPayment.getPaymentDate()));
+		else
+			PaymentDateValue.setValue("");
+					
 		if (contractPayment.getRequestPaymentDate() != null)
 			requestDateValue.setValue(sdf.format(contractPayment.getRequestPaymentDate()));
+		else
+			requestDateValue.setValue("");
+					
 		if (contractPayment.getDetail() != null) {
 			detailValue.setValue(contractPayment.getDetail());
+		}else{
+			detailValue.setValue("");
 		}
 		if (contractPayment.getLc() != null)
 			LCValue.setValue(contractPayment.getLc().getLcReference());
-
+		else
+			LCValue.setValue("");
+			
 		int j = 1;
 		for (ContractPaymentDetail paymentDetail : PaymentDetailList) {
 			Label invoiceRef = new Label(paymentDetail.getContractInvoice().getInvoiceRef());
@@ -366,12 +394,12 @@ public class PaymentApproveView extends CustomComponent {
 			}
 			Label invoiceDetail = new Label(paymentDetail.getContractInvoice().getDetail());
 			Label counterParty = new Label(paymentDetail.getContractInvoice().getCounterpartyId().getCompanyCode());
-			Label amount = new Label(NumberUtils.doubleToString(paymentDetail.getContractInvoice().getAmount()));
+			Label amount = new Label(df.format(paymentDetail.getContractInvoice().getAmount()));
 
 			Double payment = contractPaymentDetailService
 					.findTotalAmountByContractInvoice(paymentDetail.getContractInvoice());
 			Label currency = new Label(paymentDetail.getContractInvoice().getCurrency().getName());
-			Label payAmount = new Label(NumberUtils.doubleToString(paymentDetail.getAmount()));
+			Label payAmount = new Label(df.format(paymentDetail.getAmount()));
 			Label invoiceId = new Label(paymentDetail.getContractInvoice().getId().toString());
 
 			Object[] linesTypical = new Object[8];
