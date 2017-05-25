@@ -188,7 +188,7 @@ public class PayMentView extends CustomComponent implements BaseView {
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
 				ContractPayment elementData = (ContractPayment) itemId;
 				HorizontalLayout horLayout = new HorizontalLayout();
-				Button editBtn = new Button("UpDate");
+				Button editBtn = new Button("Update");
 				editBtn.addStyleName("link");
 				horLayout.addComponent(editBtn);
 				editBtn.addClickListener(e -> {
