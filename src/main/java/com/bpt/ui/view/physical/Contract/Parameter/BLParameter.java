@@ -214,9 +214,10 @@ public class BLParameter extends CustomComponent {
 			public Object generateCell(Table source, Object itemId, Object columnId) {
 				PriceIndex priceIndex = (PriceIndex) itemId;
 
-				ResourceComponent resourceComponent = resourceComponentService.findByContractresourceAndBlAndDisportDeclarationAndPriceComponentAndEvent(
-						resource, ladingbill, null, priceIndex,null);
-				
+				ResourceComponent resourceComponent = resourceComponentService
+						.findByContractresourceAndBlAndDisportDeclarationAndPriceComponentAndEvent(resource, ladingbill,
+								null, priceIndex, null);
+
 				if (resourceComponent == null) {
 					resourceComponent = new ResourceComponent();
 					resourceComponent.setContractresource(resource);
@@ -236,23 +237,24 @@ public class BLParameter extends CustomComponent {
 								resourceComponent.setValue(ladingbill.getWeight());
 							} else if (isSell) {
 								ResourceComponent component = resourceComponentService
-								.findByContractresourceAndBlAndDisportDeclarationAndPriceComponentAndEvent(
-										resource.getCounterpartyResource(), ladingbill, null, priceIndex,null);
+										.findByContractresourceAndBlAndDisportDeclarationAndPriceComponentAndEvent(
+												resource.getCounterpartyResource(), ladingbill, null, priceIndex, null);
 								if (component != null && component.getValue() != null) {
 									resourceComponent.setValue(component.getValue());
 								} else {
 									Ladingbill pBLlist = blMappingService.findParentByChildBL(ladingbill);
 									if (pBLlist != null) {
 										ResourceComponent resourcecomponentPBuyEvent = resourceComponentService
-										.findByContractresourceAndBlAndDisportDeclarationAndPriceComponentAndEvent(
-												resource.getCounterpartyResource(), pBLlist, null, priceIndex,null);
+												.findByContractresourceAndBlAndDisportDeclarationAndPriceComponentAndEvent(
+														resource.getCounterpartyResource(), pBLlist, null, priceIndex,
+														null);
 										if (resourcecomponentPBuyEvent != null
 												&& resourcecomponentPBuyEvent.getValue() != null)
 											resourceComponent.setValue(resourcecomponentPBuyEvent.getValue());
 									}
 								}
 							}
-	
+
 						}
 					}
 				}
@@ -284,8 +286,8 @@ public class BLParameter extends CustomComponent {
 						return buildTextField(bLDDMapping.getAmount());
 					}
 					ResourceComponent resourceComponent = resourceComponentService
-					.findByContractresourceAndBlAndDisportDeclarationAndPriceComponentAndEvent(
-							resource, ladingbill, bLDDMapping.getDisportDeclaration(), priceIndex,null);
+							.findByContractresourceAndBlAndDisportDeclarationAndPriceComponentAndEvent(resource,
+									ladingbill, bLDDMapping.getDisportDeclaration(), priceIndex, null);
 
 					if (resourceComponent == null) {
 						resourceComponent = new ResourceComponent();
@@ -312,7 +314,7 @@ public class BLParameter extends CustomComponent {
 						PriceIndex priceIndex = (PriceIndex) itemId;
 
 						if (priceIndex.getId().equals(ItemConstants.PRICE_COMPONENT_BL)) {
-							buildTextField(bLDDMapping.getAmount());
+							return buildTextField(null);
 						}
 						ResourceComponent resourceComponent = resourceComponentService
 								.findByContractresourceAndBlAndDisportDeclarationAndPriceComponentAndEvent(resource,
@@ -329,8 +331,8 @@ public class BLParameter extends CustomComponent {
 
 						if (resourceComponent.getId() == null || resourceComponent.getValue() == null) {
 							ResourceComponent resourcecomponentEventCIQ = resourceComponentService
-							.findByContractresourceAndBlAndDisportDeclarationAndPriceComponentAndEvent(
-									resource, ladingbill, bLDDMapping.getDisportDeclaration(), priceIndex,null);
+									.findByContractresourceAndBlAndDisportDeclarationAndPriceComponentAndEvent(resource,
+											ladingbill, bLDDMapping.getDisportDeclaration(), priceIndex, null);
 							if (resourcecomponentEventCIQ != null && resourcecomponentEventCIQ.getValue() != null) {
 								resourceComponent.setValue(resourcecomponentEventCIQ.getValue());
 							}
