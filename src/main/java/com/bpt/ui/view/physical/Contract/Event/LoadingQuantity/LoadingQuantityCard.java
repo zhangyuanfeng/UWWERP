@@ -742,7 +742,18 @@ public class LoadingQuantityCard extends CustomComponent implements LadingbillSe
 		shipInfoCard.init(ship);
 
 		// 装港
-		portOfLoadingValue.setValue(contractShipmentEvent.getLoadingPort());
+		if(contractShipmentEvent.getLoadingPort()!=null){
+			portOfLoadingValue.setValue(contractShipmentEvent.getLoadingPort());
+		}else{
+			portOfLoadingValue.setValue(resource.getLoadPort());
+		}
+		
+		// 卸港
+		if(contractShipmentEvent.getUnloadingPort()!=null){
+			portOfDischargeValue.setValue(contractShipmentEvent.getUnloadingPort());
+		}else{
+			portOfDischargeValue.setValue(resource.getDischargingPort());
+		}
 
 		// 资源-提单
 		bLResourceMappings = bLResourceMappingService.findByContractResource(resource);

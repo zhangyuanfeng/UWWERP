@@ -138,7 +138,7 @@
       <conditionExpression xsi:type="tFormalExpression"><![CDATA[${ApproveAction != 'Approve'}]]></conditionExpression>
     </sequenceFlow>
     <boundaryEvent id="boundarymessage1" name="Message" attachedToRef="Approve" cancelActivity="true">
-      <messageEventDefinition></messageEventDefinition>
+      <messageEventDefinition messageRef="cancelMessage"></messageEventDefinition>
     </boundaryEvent>
     <endEvent id="endevent3" name="End"></endEvent>
     <sequenceFlow id="flow42" sourceRef="boundarymessage1" targetRef="endevent3"></sequenceFlow>
