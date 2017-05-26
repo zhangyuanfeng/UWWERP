@@ -2776,7 +2776,7 @@ public class ContractDetailMainView extends CustomComponent {
 
 	private VerticalLayout buildResourceTab(Contractresource resourceItem, int i) {
 		VerticalLayout resourceLayout = new VerticalLayout();
-
+		resourceLayout.setSpacing(true);
 		List<ContractResourcePriceAmend> amendProvisionalPriceList = null;
 		List<ContractResourcePriceAmend> amendFinalPriceList = null;
 
@@ -3107,6 +3107,22 @@ public class ContractDetailMainView extends CustomComponent {
 		incotermsValue.addStyleName("erp-form-control");
 		incotermsValue.setWidth("100%");
 
+		// Basis Port
+		Label basisPortLabel = new Label(StringConstants.BASIS_PORT + ":");
+		basisPortLabel.addStyleName("erp-control-label");
+		Label basisPortValue = new Label();
+		basisPortValue.setContentMode(ContentMode.HTML);
+		txt = resourceItem.getBasisPort() == null ? "" : resourceItem.getBasisPort().getName();
+		amendTxt = "";
+
+		if (amendResource != null) {
+			amendTxt = amendResource.getBasisPort() == null ? " " : amendResource.getBasisPort().getName();
+		}
+		basisPortValue.setValue(this.getAmend(txt, amendTxt));
+
+		basisPortValue.addStyleName("erp-form-control");
+		basisPortValue.setWidth("100%");
+
 		// Settlement
 		Label settlementLabel = new Label(StringConstants.Weight_Settlement + ":");
 		settlementLabel.addStyleName("erp-control-label");
@@ -3223,9 +3239,8 @@ public class ContractDetailMainView extends CustomComponent {
 			amendTxt = amendResource.getTurntime() == null ? " " : amendResource.getTurntime();
 		}
 		turntimeValue.setValue(this.getAmend(txt, amendTxt));
-
-		turntimeLabel.addStyleName("erp-form-control");
-
+		turntimeValue.addStyleName("erp-form-control");
+		turntimeValue.setWidth("100%");
 		// Demurrage Rate
 		Label demurrageRateLabel = new Label(StringConstants.Demurrage_Rate + ":");
 		demurrageRateLabel.addStyleName("erp-control-label");
@@ -3237,7 +3252,8 @@ public class ContractDetailMainView extends CustomComponent {
 			amendTxt = amendResource.getDemurrageRate() == null ? " " : amendResource.getDemurrageRate().toString();
 		}
 		demurrageRateValue.setValue(this.getAmend(txt, amendTxt));
-		demurrageRateLabel.addStyleName("erp-form-control");
+		demurrageRateValue.addStyleName("erp-form-control");
+		demurrageRateValue.setWidth("100%");
 
 		// Latest shipment Date
 		Label latestShipmentDateLabel = new Label(StringConstants.Latest_shipment_Date + ":");
@@ -3402,8 +3418,18 @@ public class ContractDetailMainView extends CustomComponent {
 		// commodityInfo.addComponent(dischargeEndDateValue, 3, 10);
 		commodityInfo.addComponent(latestArrivalPeriodDateLabel, 2, 9);
 		commodityInfo.addComponent(latestArrivalPeriodDateValue, 3, 9);
-		commodityInfo.addComponent(incotermsLabel, 0, 5);
-		commodityInfo.addComponent(incotermsValue, 1, 5);
+
+		Item incoterms = resourceItem.getIncoterms();
+		if (incoterms.getId() == ItemConstants.ITEM_INCOTERMS_CFR) {
+			commodityInfo.addComponent(incotermsLabel, 0, 5);
+			commodityInfo.addComponent(incotermsValue, 1, 5);
+			commodityInfo.addComponent(basisPortLabel, 2, 5);
+			commodityInfo.addComponent(basisPortValue, 3, 5);
+		} else {
+			commodityInfo.addComponent(incotermsLabel, 0, 5);
+			commodityInfo.addComponent(incotermsValue, 1, 5, 3, 5);
+		}
+
 		commodityInfo.addComponent(settlementLabel, 0, 12);
 		commodityInfo.addComponent(settlementValue, 1, 12);
 		commodityInfo.addComponent(priceUintLabel, 2, 10);

@@ -40,6 +40,9 @@ public class ContractResourcePriceHistory implements BaseEntityHistory {
 	@Column(name = "value_precision")
 	private Integer precision;
 
+	@Column(name = "is_floor_price")
+	private Boolean isFloorPrice;
+
 	@Column(name = "contractresource_price_id")
 	private Integer contractresourcePriceId;
 
@@ -104,6 +107,14 @@ public class ContractResourcePriceHistory implements BaseEntityHistory {
 
 	public void setPrecision(Integer precision) {
 		this.precision = precision;
+	}
+
+	public Boolean getIsFloorPrice() {
+		return isFloorPrice;
+	}
+
+	public void setIsFloorPrice(Boolean isFloorPrice) {
+		this.isFloorPrice = isFloorPrice;
 	}
 
 	public Integer getContractresourcePriceId() {
@@ -172,6 +183,7 @@ public class ContractResourcePriceHistory implements BaseEntityHistory {
 		} else {
 			this.uomTypeId = null;
 		}
+		this.isFloorPrice = contractResourcePrice.getIsFloorPrice();
 	}
 
 }

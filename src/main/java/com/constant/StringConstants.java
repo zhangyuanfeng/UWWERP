@@ -189,6 +189,7 @@ public class StringConstants {
 	public static final String LADING_BILL_REF = "LadingBill Ref.";
 	public static final String ISSUE_DATE = "Issue Date";
 	public static final String BL_DISCHARGE_PORT = "Discharge Port";
+	public static final String BASIS_PORT = "Basis Port";
 	public static final String LOADING_PORT = "Loading Port";
 	public static final String BL_WEIGHT = "Weight";
 
