@@ -221,7 +221,7 @@ public class IntentionDetailAddView extends CustomComponent implements BaseView 
 		counterpartyBox.setRequired(true);
 		counterpartyBox.setRequiredError("Offer Counterparty can not be null.");
 		counterpartyBox.addStyleName("erp-form-control");
-		List<Company> CounterpartyValueList = companyService.findByCompanyTypeId(10);
+		List<Company> CounterpartyValueList = companyService.findActiveByCompanyTypeId(10);
 		BeanItemContainer<Company> CounterpartyValueContainer = new BeanItemContainer<Company>(Company.class);
 		CounterpartyValueContainer.addAll(CounterpartyValueList);
 		counterpartyBox.setContainerDataSource(CounterpartyValueContainer);
@@ -370,7 +370,7 @@ public class IntentionDetailAddView extends CustomComponent implements BaseView 
 		brokerLabel.addStyleName("erp-form-label");
 		brokerBox = new ComboBox();
 		brokerBox.addStyleName("erp-form-control");
-		List<Company> BrokerValueList = companyService.findByCompanyTypeId(19);
+		List<Company> BrokerValueList = companyService.findActiveByCompanyTypeId(19);
 		BeanItemContainer<Company> BrokerValueContainer = new BeanItemContainer<Company>(Company.class);
 		BrokerValueContainer.addAll(BrokerValueList);
 		brokerBox.setContainerDataSource(BrokerValueContainer);

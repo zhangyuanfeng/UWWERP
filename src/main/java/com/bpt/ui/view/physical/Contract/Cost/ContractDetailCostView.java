@@ -1,8 +1,13 @@
 package com.bpt.ui.view.physical.Contract.Cost;
 
 import java.text.SimpleDateFormat;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
+import org.activiti.engine.RuntimeService;
+import org.activiti.engine.TaskService;
+import org.activiti.engine.task.Task;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 import org.springframework.stereotype.Component;
@@ -63,6 +68,8 @@ public class ContractDetailCostView extends CustomComponent implements CostRefre
 	private TabSheet tabSheet;
 	@Autowired
 	private ContractInvoiceDetailService contractInvoiceDetailService;
+	private TaskService taskService;
+	private RuntimeService runtimeService;
 
 	public ContractDetailCostView(@Autowired ApplicationContext context) {
 		// this.context = context;
@@ -70,6 +77,8 @@ public class ContractDetailCostView extends CustomComponent implements CostRefre
 
 		contractCostService = context.getBean(ContractCostService.class);
 		contractPaymentDetailService = context.getBean(ContractPaymentDetailService.class);
+		taskService = context.getBean(TaskService.class);
+		runtimeService = context.getBean(RuntimeService.class);
 
 		setCaption(StringConstants.Contract_Cost);
 		setSizeFull();
@@ -358,6 +367,12 @@ public class ContractDetailCostView extends CustomComponent implements CostRefre
 									}
 								}
 
+								List<Task> taskList = taskService.createTaskQuery().processVariableValueEquals("eventType", "Cost")
+										.processVariableValueEquals("eventId", new Integer(elementData.getId()).toString()).list();
+								for (Task task : taskList) {
+									runtimeService.messageEventReceived("cancelMessage", task.getExecutionId());
+								}
+								
 								if (msg.equals("")) {
 									// 选取
 									Item item = new Item();

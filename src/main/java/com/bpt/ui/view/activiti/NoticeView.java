@@ -222,14 +222,11 @@ public class NoticeView extends CustomComponent implements BaseView, View {
 						contractPayment.setLc(lc);
 					}
 				}
-				// 进口合同paymentrole 进口默认为AP 出口默认是AR
-				if (payment.getContract().getRoleId().getId() == ItemConstants.ITEM_ROLE_BUYER) {
-					Item it = itemService.findById(ItemConstants.ITEM_COST_AP);
-					contractPayment.setPayRole(it);
-				} else {
-					Item it = itemService.findById(ItemConstants.ITEM_COST_AR);
-					contractPayment.setPayRole(it);
-				}
+
+				
+				Item it = itemService.findById(ItemConstants.ITEM_COST_AP);
+				contractPayment.setPayRole(it);
+
 				contractPaymentService.save(contractPayment);
 				
 				// 查询并转换附件的类型
@@ -237,8 +234,6 @@ public class NoticeView extends CustomComponent implements BaseView, View {
 				for(ContractEventFile contractEventFile:list){
 					contractEventFile.setEventLinkId(contractPayment.getId());
 					contractEventFile.setEventLinkType("Payment");
-					contractEventFile.setUploadTime(new Date());
-					contractEventFile.setUpLoadUser(getCurrentUser());
 					contractEventFileService.save(contractEventFile);
 				}
 

@@ -9,9 +9,14 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
 
+import com.bpt.entity.Company;
 import com.bpt.entity.Contract;
+import com.bpt.entity.ContractShipmentEvent;
+import com.bpt.entity.Item;
+import com.bpt.service.ContractShipmentEventService;
 import com.bpt.service.LCResourceService;
 import com.bpt.util.NotificationUtil;
+import com.constant.ItemConstants;
 import com.constant.StringConstants;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.ui.Button;
@@ -24,6 +29,7 @@ import com.vaadin.ui.VerticalLayout;
 import com.vaadin.ui.Window;
 import com.vaadin.ui.Table.ColumnGenerator;
 import com.bpt.entity.LcResourceMapping;
+import com.bpt.entity.User;
 
 @SuppressWarnings("serial")
 @Component
@@ -33,9 +39,11 @@ public class SelectContractWindow extends Window {
 	private TextField condictionText;
 	private Button searchBtn;
 	private Table table;
-	private BeanItemContainer<Contract> contractContainer;
+	private BeanItemContainer<LcResourceMapping> contractContainer;
 	@Autowired
 	private LCResourceService lcResourceService;
+	@Autowired
+	private ContractShipmentEventService contractShipmentEventService;
 	private SelectContractAfter selectContractAfter;
 
 	public SelectContractWindow(SelectContractAfter selectContractAfter) {
@@ -71,12 +79,13 @@ public class SelectContractWindow extends Window {
 		horLayout.addComponents(condictionText, searchBtn);
 
 		table = new Table();
-		contractContainer = new BeanItemContainer<Contract>(Contract.class);
+		contractContainer = new BeanItemContainer<LcResourceMapping>(LcResourceMapping.class);
 		table.addStyleName("erp-table erp-table-striped");
 		table.setColumnHeader("contractId", StringConstants.CONTRACT_REFERENCE);
+		table.setColumnHeader("resourceId", StringConstants.RESOURCE_REF);
+		table.setColumnHeader("vessel", StringConstants.Vessel);
 		table.setColumnHeader("counterpartyId", StringConstants.COUNTER_PARTY);
-		table.setColumnHeader("contractTypeId", StringConstants.Contract_Type);
-		table.setColumnHeader("currencyId", StringConstants.CURRENCY);
+		table.setColumnHeader("lc", StringConstants.LC_No);
 		table.setColumnHeader("operationUserId", StringConstants.OPERATION_USER);
 		table.setColumnHeader("action", StringConstants.ACTION);
 		table.setContainerDataSource(contractContainer);
@@ -85,54 +94,71 @@ public class SelectContractWindow extends Window {
 		table.addGeneratedColumn("contractId", new ColumnGenerator() {
 			@Override
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
-				Contract elementData = (Contract) itemId;
-				return new Label(elementData.getContractId());
+				LcResourceMapping elementData = (LcResourceMapping) itemId;
+				return new Label(elementData.getResource().getContract().getContractId());
 
 			}
 		});
+		table.addGeneratedColumn("resourceId", new ColumnGenerator() {
+			@Override
+			public Object generateCell(final Table source, final Object itemId, Object columnId) {
+				LcResourceMapping elementData = (LcResourceMapping) itemId;
+				return new Label(elementData.getResource().getCounterpartyResource().getResourceRef());
+
+			}
+		});
+		table.addGeneratedColumn("vessel", new ColumnGenerator() {
+			@Override
+			public Object generateCell(final Table source, final Object itemId, Object columnId) {
+				LcResourceMapping elementData = (LcResourceMapping) itemId;
+				Item shipEvent = new Item();
+				shipEvent.setId(ItemConstants.ITEM_VESSEL_NOMINATION);
+				List<ContractShipmentEvent> eventList = contractShipmentEventService.findByContractresourceAndEventId(elementData.getResource().getCounterpartyResource(), shipEvent);
+				if(eventList.size() > 0 && eventList.get(0).getVessel()!=null){
+					return new Label(eventList.get(0).getVessel().getName());
+				}else{
+					return new Label("");
+				}
+
+			}
+		});
+
+		table.addGeneratedColumn("lc", new ColumnGenerator() {
+			@Override
+			public Object generateCell(final Table source, final Object itemId, Object columnId) {
+				LcResourceMapping elementData = (LcResourceMapping) itemId;
+				return new Label(elementData.getLetterofcredit().getLcReference());
+			}
+		});
+
 		table.addGeneratedColumn("counterpartyId", new ColumnGenerator() {
 			@Override
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
-				Contract elementData = (Contract) itemId;
-				return new Label(elementData.getCounterpartyId().getCompanyName());
+				LcResourceMapping elementData = (LcResourceMapping) itemId;
+				Company counterparty = elementData.getResource().getContract().getCounterpartyId();
+				return new Label(counterparty.getCompanyCode());
 
-			}
-		});
-		table.addGeneratedColumn("contractTypeId", new ColumnGenerator() {
-			@Override
-			public Object generateCell(final Table source, final Object itemId, Object columnId) {
-				Contract elementData = (Contract) itemId;
-				return new Label(elementData.getContractTypeId().getName());
-
-			}
-		});
-
-		table.addGeneratedColumn("currencyId", new ColumnGenerator() {
-			@Override
-			public Object generateCell(final Table source, final Object itemId, Object columnId) {
-				Contract elementData = (Contract) itemId;
-				return new Label(elementData.getCurrencyId() == null ? "" : elementData.getCurrencyId().getName());
 			}
 		});
 
 		table.addGeneratedColumn("operationUserId", new ColumnGenerator() {
 			@Override
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
-				Contract elementData = (Contract) itemId;
-				return new Label(elementData.getOperationUserId().getLastname()
-						+ elementData.getOperationUserId().getFirstname());
+				LcResourceMapping elementData = (LcResourceMapping) itemId;
+				User operator = elementData.getResource().getContract().getOperationUserId();
+				return new Label(operator.getLastname() + " "+ operator.getFirstname());
 
 			}
 		});
-
+		
 		table.addGeneratedColumn("action", new ColumnGenerator() {
 			@Override
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
-				Contract contract = (Contract) itemId;
+				LcResourceMapping elementData = (LcResourceMapping) itemId;
 				Button select = new Button("Select");
 				select.addStyleName("link");
 				select.addClickListener(e -> {
-					selectContractAfter.selectAfter(contract);
+					selectContractAfter.selectAfter(elementData);
 					close();
 				});
 				return select;
@@ -141,7 +167,7 @@ public class SelectContractWindow extends Window {
 		});
 
 		table.setWidth("90%");
-		table.setVisibleColumns("contractId", "counterpartyId", "contractTypeId", "currencyId", "operationUserId",
+		table.setVisibleColumns("contractId","resourceId", "counterpartyId", "vessel", "lc", "operationUserId",
 				"action");
 		mainLayout.addComponent(table);
 
@@ -152,15 +178,13 @@ public class SelectContractWindow extends Window {
 	public void initEvent() {
 		searchBtn.addClickListener(e -> {
 			if(condictionText.getValue().equals("")){
-				NotificationUtil.error("Please input a Lc. Ref");
+				NotificationUtil.error("Please input a Lc. No");
 				return;
 			}
 			
 			contractContainer.removeAllItems();
 			List<LcResourceMapping> lcResourceMappingList = lcResourceService.findByLc(condictionText.getValue());
-			for (LcResourceMapping lcResourceMapping : lcResourceMappingList) {
-				contractContainer.addItem(lcResourceMapping.getResource().getContract());
-			}
+			contractContainer.addAll(lcResourceMappingList);
 		});
 
 	}
