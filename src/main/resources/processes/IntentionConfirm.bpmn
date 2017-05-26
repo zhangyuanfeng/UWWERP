@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <definitions xmlns="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:activiti="http://activiti.org/bpmn" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:omgdc="http://www.omg.org/spec/DD/20100524/DC" xmlns:omgdi="http://www.omg.org/spec/DD/20100524/DI" typeLanguage="http://www.w3.org/2001/XMLSchema" expressionLanguage="http://www.w3.org/1999/XPath" targetNamespace="http://www.activiti.org/test">
+  <message id="cancelMessage" name="cancelMessage"></message>
   <process id="IntentionConfirm" name="Confirm Offer" isExecutable="true">
     <startEvent id="startevent1" name="Start">
       <extensionElements>
@@ -99,6 +100,11 @@
     <sequenceFlow id="Reject2" name="Reject" sourceRef="Approve3" targetRef="Reject">
       <conditionExpression xsi:type="tFormalExpression"><![CDATA[${ApproveAction != 'Approve'}]]></conditionExpression>
     </sequenceFlow>
+    <boundaryEvent id="boundarymessage1" name="Message" attachedToRef="Approve1" cancelActivity="true">
+      <messageEventDefinition messageRef="cancelMessage"></messageEventDefinition>
+    </boundaryEvent>
+    <endEvent id="endevent3" name="End"></endEvent>
+    <sequenceFlow id="flow12" name="Cancel Submit" sourceRef="boundarymessage1" targetRef="endevent3"></sequenceFlow>
   </process>
   <bpmndi:BPMNDiagram id="BPMNDiagram_IntentionConfirm">
     <bpmndi:BPMNPlane bpmnElement="IntentionConfirm" id="BPMNPlane_IntentionConfirm">
@@ -114,6 +120,9 @@
       <bpmndi:BPMNShape bpmnElement="Approve1" id="BPMNShape_Approve1">
         <omgdc:Bounds height="55.0" width="105.0" x="125.0" y="150.0"></omgdc:Bounds>
       </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape bpmnElement="boundarymessage1" id="BPMNShape_boundarymessage1">
+        <omgdc:Bounds height="30.0" width="30.0" x="110.0" y="190.0"></omgdc:Bounds>
+      </bpmndi:BPMNShape>
       <bpmndi:BPMNShape bpmnElement="Approve2" id="BPMNShape_Approve2">
         <omgdc:Bounds height="55.0" width="105.0" x="125.0" y="230.0"></omgdc:Bounds>
       </bpmndi:BPMNShape>
@@ -122,6 +131,9 @@
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape bpmnElement="Reject" id="BPMNShape_Reject">
         <omgdc:Bounds height="55.0" width="105.0" x="330.0" y="150.0"></omgdc:Bounds>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape bpmnElement="endevent3" id="BPMNShape_endevent3">
+        <omgdc:Bounds height="35.0" width="35.0" x="30.0" y="187.0"></omgdc:Bounds>
       </bpmndi:BPMNShape>
       <bpmndi:BPMNEdge bpmnElement="flow2" id="BPMNEdge_flow2">
         <omgdi:waypoint x="195.0" y="104.0"></omgdi:waypoint>
@@ -189,6 +201,13 @@
         <omgdi:waypoint x="382.0" y="205.0"></omgdi:waypoint>
         <bpmndi:BPMNLabel>
           <omgdc:Bounds height="14.0" width="30.0" x="265.0" y="340.0"></omgdc:Bounds>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge bpmnElement="flow12" id="BPMNEdge_flow12">
+        <omgdi:waypoint x="110.0" y="205.0"></omgdi:waypoint>
+        <omgdi:waypoint x="65.0" y="204.0"></omgdi:waypoint>
+        <bpmndi:BPMNLabel>
+          <omgdc:Bounds height="14.0" width="100.0" x="31.0" y="231.0"></omgdc:Bounds>
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNEdge>
     </bpmndi:BPMNPlane>

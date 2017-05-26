@@ -5,12 +5,16 @@ import java.util.List;
 
 import javax.annotation.PostConstruct;
 
+import org.activiti.engine.RuntimeService;
+import org.activiti.engine.TaskService;
+import org.activiti.engine.task.Task;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 
 import com.bpt.entity.Company;
 import com.bpt.entity.CompanyTeam;
 import com.bpt.entity.Contract;
+import com.bpt.entity.ContractStatus;
 import com.bpt.entity.Item;
 import com.bpt.entity.ItemGroup;
 import com.bpt.entity.User;
@@ -21,7 +25,9 @@ import com.bpt.service.ItemService;
 import com.bpt.service.UserMemeberService;
 import com.bpt.service.UserService;
 import com.bpt.ui.component.ERPPanel;
+import com.bpt.ui.component.MessageBox;
 import com.bpt.ui.view.BaseView;
+import com.bpt.ui.view.physical.Contract.ContractView;
 import com.bpt.ui.view.physical.intention.IntentionDetail;
 import com.bpt.ui.view.physical.intention.IntentionView;
 import com.bpt.util.NotificationUtil;
@@ -68,7 +74,6 @@ public class IntentionDetailAddView extends CustomComponent implements BaseView 
 	private UserMemeberService userMemberService;
 	@Autowired
 	private ApplicationContext context;
-	
 
 	private TextField intentionRef = new TextField();
 	private OptionGroup roleValue = new OptionGroup();
@@ -85,61 +90,12 @@ public class IntentionDetailAddView extends CustomComponent implements BaseView 
 	private Button submitBtn ;
 	private Button cancelBtn = new Button();
 
+
 	// 自定义容器
 	//private ERPPanel infoPanel;
 
 	public IntentionDetailAddView() {
-/*
-		contract = new Contract();
-		contract.setStatusId(contractStatusService.findById(ItemConstants.CONTRACT_STATUS_IntentionDraft));
-
-		intentionRef = new TextField();
-		intentionRef.clear();
-		if (contract.getContractId() != null)
-			intentionRef.setValue(contract.getContractId());
-
-		roleValue.clear();
-		if (contract.getRoleId() != null)
-			roleValue.setValue(contract.getRoleId());
-
-		counterpartyBox.clear();
-		if (contract.getCounterpartyId() != null)
-			counterpartyBox.setValue(contract.getCounterpartyId());
-
-		traderBox.clear();
-		if (contract.getTraderId() != null)
-			traderBox.setValue(contract.getTraderId());
-		else traderBox.setValue(getCurrentUser());
-		
-		operationUserBox.clear();
-		if (contract.getOperationUserId() != null)
-			operationUserBox.setValue(contract.getOperationUserId());
-		else operationUserBox.setValue(getCurrentUser());
-		
-		brokerBox.clear();
-		if (contract.getBroker() != null)
-			brokerBox.setValue(contract.getBroker());
-
-		paymentTermBox.clear();
-		if (contract.getPaymentTermId() != null)
-			paymentTermBox.setValue(contract.getPaymentTermId());
-
-		costCenterBox.clear();
-		if (contract.getCostCenter() != null)
-			costCenterBox.setValue(contract.getCostCenter());
-
-		offerDateDateField.clear();
-		if (contract.getOfferDate() != null)
-			offerDateDateField.setValue(contract.getOfferDate());
-
-		offerTypeBox.clear();
-		if (contract.getOfferType() != null)
-			offerTypeBox.setValue(contract.getOfferType());
-
-		statusValue.clear();
-		if (contract.getStatusId() != null)
-			statusValue.setValue(contract.getStatusId().getStatusName());
-*/	}
+	}
 
 	// 初始化
 	@PostConstruct
@@ -393,6 +349,7 @@ public class IntentionDetailAddView extends CustomComponent implements BaseView 
 		cancelBtn.addStyleName("erp-btn erp-secondary");
 		btnLayout.addComponent(cancelBtn);
 		btnLayout.setComponentAlignment(cancelBtn, Alignment.MIDDLE_LEFT);
+		
 		return btnLayout;
 	}
 
@@ -462,7 +419,9 @@ public class IntentionDetailAddView extends CustomComponent implements BaseView 
 		cancelBtn.addClickListener(e -> {
 			UI.getCurrent().getNavigator().navigateTo(IntentionView.INTENTION_VIEW);
 		});
+		
 	}
+	
 	private User getCurrentUser() {
 
 		return (User) VaadinSession.getCurrent().getAttribute(User.class.getName());

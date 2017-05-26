@@ -15,6 +15,7 @@ import java.util.regex.Pattern;
 
 import org.activiti.engine.FormService;
 import org.activiti.engine.RepositoryService;
+import org.activiti.engine.RuntimeService;
 import org.activiti.engine.TaskService;
 import org.activiti.engine.repository.ProcessDefinition;
 import org.activiti.engine.runtime.ProcessInstance;
@@ -136,6 +137,8 @@ public class ContractDetailMainView extends CustomComponent {
 	private PortService portService;
 
 	private TaskService taskService;
+	
+	private RuntimeService runtimeService;
 
 	private ContractresourceService contractresourceService;
 
@@ -166,7 +169,6 @@ public class ContractDetailMainView extends CustomComponent {
 	private Label strategyLabel;
 	private Label paymentTermsRemarksLabel;
 	private Label ciqDueDateLabel;
-	private HorizontalLayout layoutConfirmationDate;
 	private Label offerConfirmationDate;
 	private Label createDate;
 	private Label status;
@@ -203,6 +205,7 @@ public class ContractDetailMainView extends CustomComponent {
 	private Button StatusSigned;
 	private Button StatusFulfilled;
 	private Button StatusClosed;
+	private Button cancelPost;
 	private Upload upload;
 	private OptionGroup roleValue;
 	private DateField contractDateValue;
@@ -281,7 +284,7 @@ public class ContractDetailMainView extends CustomComponent {
 		contractShipmentEventService = context.getBean(ContractShipmentEventService.class);
 		contractEventFileService = context.getBean(ContractEventFileService.class);
 		taskService = context.getBean(TaskService.class);
-
+		runtimeService = context.getBean(RuntimeService.class);
 		contractAmendService = context.getBean(ContractAmendService.class);
 		contractresourceAmendService = context.getBean(ContractresourceAmendService.class);
 
@@ -527,6 +530,10 @@ public class ContractDetailMainView extends CustomComponent {
 		ConCancel = new Button(StringConstants.Contract_Cancel);
 		ConCancel.addStyleName("erp-btn erp-primary");
 		mainInfoPanel.addHeaderComponents(ConCancel);
+		
+		cancelPost = new Button(StringConstants.Cancel_Post);
+		cancelPost.addStyleName("erp-btn erp-primary");
+		mainInfoPanel.addHeaderComponents(cancelPost);
 
 		StatusSigned = new Button(StringConstants.Contract_Sign);
 		StatusSigned.addStyleName("erp-btn erp-primary");
@@ -552,6 +559,10 @@ public class ContractDetailMainView extends CustomComponent {
 
 		amendCancel.addClickListener(e -> {
 			ContactAmendCancelMessagBox();
+		});
+		
+		cancelPost.addClickListener(e->{
+			ContactPostCancelMessagBox();
 		});
 
 		// amendPost操作处理 启动审批流程
@@ -999,6 +1010,47 @@ public class ContractDetailMainView extends CustomComponent {
 		});
 		UI.getCurrent().addWindow(box);
 	}
+	
+	public void ContactPostCancelMessagBox() {
+		// 消息提示框
+		MessageBox box = new MessageBox();
+		box.setBtnConfirmIcon();
+		box.setInfo("Do You Want to Cancel the Apporval Loop of this Contract?");
+		box.setYesBtnEvent(e -> {
+			// 保存的提示确认框
+			box.close();
+
+			List<Task> taskList = taskService.createTaskQuery().processVariableValueEquals("eventType", "Contract")
+					.processVariableValueEquals("eventId", new Integer(contract.getId()).toString()).list();
+			boolean cancelPostFlag = true;
+			for (Task task : taskList) {
+				if(task.getName().equalsIgnoreCase("Team Leader Approve")){
+					runtimeService.messageEventReceived("cancelMessage", task.getExecutionId());
+				}else{
+					cancelPostFlag = false;
+				}
+			}
+			if(cancelPostFlag){
+				ContractStatus cs = new ContractStatus();
+				cs.setId(ItemConstants.CONTRACT_STATUS_ContractDraft);
+				contract.setStatusId(cs);
+				contractService.save(contract);
+				
+				UI.getCurrent().getNavigator().navigateTo(ContractView.CONTRACT_VIEW);
+				ContractView view = (ContractView) UI.getCurrent().getNavigator().getCurrentView();
+				cs.setStatusName("Contract Draft");
+				view.updateData(cs);
+			}else{
+				NotificationUtil.error("Team Leader has approval this contract. Can't cancel the approval loop.");
+			}
+
+		});
+		box.setNoBtnEvent(e -> {
+			box.close();
+		});
+		UI.getCurrent().addWindow(box);
+	}
+	
 
 	public void ContactAmendCancelMessagBox() {
 		// 消息提示框
@@ -1800,6 +1852,7 @@ public class ContractDetailMainView extends CustomComponent {
 			mainInfoPanel.addHeaderComponents(ConSubmit);
 			mainInfoPanel.addHeaderComponents(ConCancel);
 			mainInfoPanel.addHeaderComponents(StatusSigned);
+			mainInfoPanel.addHeaderComponents(cancelPost);
 			mainInfoPanel.addHeaderComponents(StatusFulfilled);
 			mainInfoPanel.addBottomComponents(commAdd, "left");
 		});
@@ -1816,6 +1869,7 @@ public class ContractDetailMainView extends CustomComponent {
 			mainInfoPanel.addHeaderComponents(ConSubmit);
 			mainInfoPanel.addHeaderComponents(ConCancel);
 			mainInfoPanel.addHeaderComponents(StatusSigned);
+			mainInfoPanel.addHeaderComponents(cancelPost);
 			mainInfoPanel.addHeaderComponents(StatusFulfilled);
 			mainInfoPanel.addBottomComponents(commAdd, "left");
 		});
@@ -2253,6 +2307,7 @@ public class ContractDetailMainView extends CustomComponent {
 		mainInfoPanel.addHeaderComponents(Edit);
 		mainInfoPanel.addHeaderComponents(amend);
 		mainInfoPanel.addHeaderComponents(amendPost);
+		mainInfoPanel.addHeaderComponents(cancelPost);
 		mainInfoPanel.addHeaderComponents(amendCancel);
 		mainInfoPanel.addHeaderComponents(ConSubmit);
 		mainInfoPanel.addHeaderComponents(ConCancel);
@@ -2635,6 +2690,7 @@ public class ContractDetailMainView extends CustomComponent {
 			StatusSigned.setVisible(false);
 			StatusFulfilled.setVisible(false);
 			StatusClosed.setVisible(false);
+			cancelPost.setVisible(false);
 		} else if (contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractConfirmed) {
 			Edit.setVisible(true);
 			amend.setVisible(true);
@@ -2647,6 +2703,7 @@ public class ContractDetailMainView extends CustomComponent {
 			ConCancel.setVisible(false);
 			ConSubmit.setVisible(false);
 			commAdd.setVisible(false);
+			cancelPost.setVisible(false);
 		} else if (contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractSigned) {
 			Edit.setVisible(false);
 			amend.setVisible(true);
@@ -2658,6 +2715,7 @@ public class ContractDetailMainView extends CustomComponent {
 			ConSubmit.setVisible(false);
 			commAdd.setVisible(false);
 			StatusFulfilled.setVisible(true);
+			cancelPost.setVisible(false);
 		} else if (contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractAmend
 				|| contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractAmendReject) {
 			StatusClosed.setVisible(false);
@@ -2671,6 +2729,7 @@ public class ContractDetailMainView extends CustomComponent {
 			StatusSigned.setVisible(false);
 			ConCancel.setVisible(false);
 			ConSubmit.setVisible(false);
+			cancelPost.setVisible(false);
 		} else if (contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractFulfill) {
 			Edit.setVisible(false);
 			upload.setEnabled(false);
@@ -2683,7 +2742,22 @@ public class ContractDetailMainView extends CustomComponent {
 			StatusClosed.setVisible(true);
 			amend.setVisible(true);
 			amendPost.setVisible(false);
-		} else {
+			cancelPost.setVisible(false);
+		} else if (contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractPosted){
+			cancelPost.setVisible(true);
+			Edit.setVisible(false);
+			amend.setVisible(false);
+			amendPost.setVisible(false);
+			ConSubmit.setVisible(false);
+			commAdd.setVisible(false);
+			upload.setEnabled(false);
+			ConCancel.setVisible(false);
+			StatusSigned.setVisible(false);
+			amendCancel.setVisible(false);
+			StatusFulfilled.setVisible(false);
+			StatusClosed.setVisible(false);
+		}else {
+			cancelPost.setVisible(false);
 			Edit.setVisible(false);
 			amend.setVisible(false);
 			amendPost.setVisible(false);

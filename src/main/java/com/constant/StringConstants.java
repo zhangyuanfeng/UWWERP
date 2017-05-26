@@ -1059,6 +1059,7 @@ public class StringConstants {
 	public static final String Contract_Sign = "Contract Sign";
 	public static final String Contract_Deliver = "Contract Deliver";
 	public static final String Contract_Cancel = "Contract Cancel";
+	public static final String Cancel_Post = "Cancel Post";
 	public static final String OverRide_Contract = "OverRide Contract";
 	public static final String Amend_Contract_Detail = "Amend Contract Detail";
 	public static final String Amend_Cancel = "Cancel Amend";

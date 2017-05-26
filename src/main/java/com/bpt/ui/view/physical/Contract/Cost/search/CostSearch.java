@@ -5,6 +5,9 @@ import java.util.List;
 
 import javax.annotation.PostConstruct;
 
+import org.activiti.engine.RuntimeService;
+import org.activiti.engine.TaskService;
+import org.activiti.engine.task.Task;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 import org.springframework.context.annotation.Scope;
@@ -65,6 +68,10 @@ public class CostSearch extends CustomComponent {
 	private ContractCostService contractCostService;
 	@Autowired
 	private ContractInvoiceDetailService contractInvoiceDetailService;
+	@Autowired
+	private TaskService taskService;
+	@Autowired
+	private RuntimeService runtimeService;
 
 	private CostView costView;
 	private MenuBar statusMenuBar;
@@ -257,6 +264,12 @@ public class CostSearch extends CustomComponent {
 								cost.setStatus(item);
 								contractCostService.save(cost);
 
+								List<Task> taskList = taskService.createTaskQuery().processVariableValueEquals("eventType", "ComodityCost")
+										.processVariableValueEquals("eventId", new Integer(costResponse.getCostId()).toString()).list();
+								for (Task task : taskList) {
+									runtimeService.messageEventReceived("cancelMessage", task.getExecutionId());
+								}
+								
 								refresh(item);
 							} else {
 								NotificationUtil.error(msg);
