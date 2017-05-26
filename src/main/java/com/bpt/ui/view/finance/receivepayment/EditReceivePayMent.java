@@ -14,6 +14,8 @@ import com.bpt.entity.Company;
 import com.bpt.entity.Contract;
 import com.bpt.entity.ContractPayment;
 import com.bpt.entity.Item;
+import com.bpt.entity.LcResourceMapping;
+import com.bpt.entity.Letterofcredit;
 import com.bpt.service.BankAccountService;
 import com.bpt.service.CompanyService;
 import com.bpt.service.ContractPaymentService;
@@ -55,7 +57,9 @@ public class EditReceivePayMent extends Window implements SelectContractAfter{
 	private DateField paymentDate;
 	private ComboBox contractIdBox;
 	private Button selectBtn;
-
+	private Letterofcredit lc;
+	private Label LCIdValueLabel;
+	
 	private BeanItemContainer<Contract> contractContainer;
 	@Autowired
 	private BankAccountService bankAccountService;
@@ -216,7 +220,14 @@ public class EditReceivePayMent extends Window implements SelectContractAfter{
 		contractIdBox.addStyleName("erp-form-control");
 		selectBtn.addStyleName("erp-btn erp-primary");
 		selectLayout.addComponents(contractIdBox, selectBtn);
-		editGrid.addComponent(selectLayout, 3, 2, 5, 2);
+		editGrid.addComponent(selectLayout, 3, 2);
+		
+		Label LCIdLabel = new Label(StringConstants.LC_Reference);
+		LCIdLabel.addStyleName("erp-form-label");
+		editGrid.addComponent(LCIdLabel, 4, 2);
+		
+		LCIdValueLabel.addStyleName("erp-form-control");
+		editGrid.addComponent(LCIdValueLabel, 5, 2);
 
 		Label modeLabel = new Label(StringConstants.Mode);
 		modeLabel.addStyleName("erp-form-label");
@@ -262,8 +273,9 @@ public class EditReceivePayMent extends Window implements SelectContractAfter{
 */
 		bankBox.addValueChangeListener(e -> {
 			accountValueContainer.removeAllItems();
+			Company PSU = companyService.findByCode("PSU");
 			List<BankAccount> accountValueList = bankAccountService
-					.findByCompanyAndBank((Company) counterPartyBox.getValue(), (Company) bankBox.getValue());
+					.findByCompanyAndBank(PSU, (Company) bankBox.getValue());
 			accountValueContainer.addAll(accountValueList);
 		});
 
@@ -313,15 +325,24 @@ public class EditReceivePayMent extends Window implements SelectContractAfter{
 				contractPayment.setAmount(new Double(amount.getValue()));
 
 			contractPayment.setCurrency((Item) currencyBox.getValue());
-
 			contractPayment.setBankAccount((BankAccount) accountBox.getValue());
 			contractPayment.setPaymentDate(paymentDate.getValue());
-			if(!"TT".equals(modeBox.getValue().toString()))
+			contractPayment.setLc(lc);
+			if(!"TT".equals(modeBox.getValue().toString())){
 				if(contractIdBox.getValue()==null){
 					NotificationUtil.error("Contract Ref can not be bull");
 					return;
 				}
+				Item paymentTerm = new Item();
+				paymentTerm.setId(ItemConstants.ITEM_PAYMENT_LC);
+				contractPayment.setPaymentTerm(paymentTerm);
 				contractPayment.setContractId(((Contract) contractIdBox.getValue()).getId());
+			}else{
+				Item paymentTerm = new Item();
+				paymentTerm.setId(ItemConstants.ITEM_PAYMENT_TT);
+				contractPayment.setPaymentTerm(paymentTerm);
+			}
+			contractPayment.setContractId(((Contract) contractIdBox.getValue()).getId());
 			
 			contractPaymentService.save(contractPayment);
 
@@ -358,6 +379,11 @@ public class EditReceivePayMent extends Window implements SelectContractAfter{
 			contractIdBox.setValue(contractPayment.getContractId());
 		}
 		
+		if(contractPayment.getLc()!=null){
+			LCIdValueLabel.setValue(contractPayment.getLc().getLcReference());
+			lc = contractPayment.getLc();
+		}
+		
 	}
 
 	public void submitAfter() {
@@ -369,10 +395,12 @@ public class EditReceivePayMent extends Window implements SelectContractAfter{
 	}
 
 	@Override
-	public void selectAfter(Contract contract) {
+	public void selectAfter(LcResourceMapping lcResourceMapping) {
 		contractContainer.removeAllItems();	
-		contractContainer.addItem(contract);
-		contractIdBox.setValue(contract);
+		contractContainer.addItem(lcResourceMapping.getResource().getContract());
+		contractIdBox.setValue(lcResourceMapping.getResource().getContract());
+		LCIdValueLabel.setValue(lcResourceMapping.getLetterofcredit().getLcReference());
+		lc = lcResourceMapping.getLetterofcredit();
 		
 	}
 

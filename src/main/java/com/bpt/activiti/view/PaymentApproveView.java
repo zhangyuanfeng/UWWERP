@@ -333,29 +333,47 @@ public class PaymentApproveView extends CustomComponent {
 		}
 
 		PaymentRefValue.setValue(contractPayment.getPaymentRef());
-		if (contractPayment.getCounterparty() != null)
+		if (contractPayment.getCounterparty() != null){
 			CounterpartyValue.setValue(contractPayment.getCounterparty().getCompanyName());
-		if (contractPayment.getRequester() != null)
+		}
+		if (contractPayment.getRequester() != null){
 			OperationUserValue.setValue(contractPayment.getRequester().getUserid());
-		if (contractPayment.getPaymentTerm() != null)
+		}else{
+			OperationUserValue.setValue("");
+		}
+		if (contractPayment.getPaymentTerm() != null){
 			PaymentTermsValue.setValue(contractPayment.getPaymentTerm().getName());
+		}else{
+			PaymentTermsValue.setValue("");
+		}
 		StatusValue.setValue(contractPayment.getPaymentStatus().getName());
 		if (contractPayment.getBankAccount() != null) {
 			AccountValue.setValue(contractPayment.getBankAccount().getAccountNo());
 			BankValue.setValue(contractPayment.getBankAccount().getBank().getCompanyName());
+		}else{
+			AccountValue.setValue("");
+			BankValue.setValue("");
 		}
 		SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
-		if (contractPayment.getPaymentDueDate() != null)
+		if (contractPayment.getPaymentDueDate() != null){
 			estimatePaymentDateValue.setValue(sdf.format(contractPayment.getPaymentDueDate()));
+		}else{
+			estimatePaymentDateValue.setValue("");
+		}
 		if (contractPayment.getPaymentDate() != null)
 			PaymentDateValue.setValue(sdf.format(contractPayment.getPaymentDate()));
 		if (contractPayment.getRequestPaymentDate() != null)
 			requestDateValue.setValue(sdf.format(contractPayment.getRequestPaymentDate()));
 		if (contractPayment.getDetail() != null) {
 			detailValue.setValue(contractPayment.getDetail());
+		}else{
+			detailValue.setValue("");
 		}
-		if (contractPayment.getLc() != null)
+		if (contractPayment.getLc() != null){
 			LCValue.setValue(contractPayment.getLc().getLcReference());
+		}else{
+			LCValue.setValue("");
+		}
 
 		int j = 1;
 		for (ContractPaymentDetail paymentDetail : PaymentDetailList) {

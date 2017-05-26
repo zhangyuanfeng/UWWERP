@@ -83,7 +83,6 @@ public class ContractAmendService {
 			return false;
 		}
 			
-		
 		//删除原合同中所有的价格 价格QP信息
 		
 		List<Contractresource> list = this.contractresourceService.findByContract(contract);
@@ -95,29 +94,13 @@ public class ContractAmendService {
 				this.contractCostPriceDetailService.deleteByResourcePrice(price);
 				this.contractresourcePriceService.delete(price);
 			}
-		}
-		
-		
-		//覆盖主合同信息
-		BeanUtils.copyProperties(contractAmend, contract);
-		this.contractService.save(contract);
-		
-		List<Contractresource> resources = this.contractresourceService.findByContract(contract);
-		
-
-		
-		//	覆盖资源价格 价格QP信息
-		for (Contractresource resource:resources){
+			
 			ContractresourceAmend amendResource = this.contractresourceAmendService.findOne(resource.getId());
 			
 			if (amendResource==null){
 				continue;
 			}
-			
-			BeanUtils.copyProperties(amendResource, resource);
-			resource = this.contractresourceService.save(resource);
-			
-			List<ContractResourcePriceAmend> amendPrices = this.contractResourcePriceAmendService.findByResourceId(amendResource.getId());
+			List<ContractResourcePriceAmend> amendPrices = this.contractResourcePriceAmendService.findByResourceId(resource.getId());
 			for (ContractResourcePriceAmend amendPrice:amendPrices){
 				
 				ContractResourcePrice price = new ContractResourcePrice();
@@ -136,12 +119,20 @@ public class ContractAmendService {
 					this.resourcePriceQPService.save(priceQp );
 				}
 				
-				this.resourcePriceQpAmendService.delete(amendQpPrices);
+				//this.resourcePriceQpAmendService.delete(amendQpPrices);
 			}
-			this.contractResourcePriceAmendService.deleteByResourceId(resource.getId());
-			this.contractresourceAmendService.delete(resource.getId());	
+			//this.contractResourcePriceAmendService.deleteByResourceId(resource.getId());
+			//this.contractresourceAmendService.delete(resource.getId());	
+			
+			BeanUtils.copyProperties(amendResource, resource);
+			resource.setContract(contract);
+			resource = this.contractresourceService.save(resource);
 		}
 
+		//覆盖主合同信息
+		BeanUtils.copyProperties(contractAmend, contract);
+		this.contractService.save(contract);
+		
 		this.delete(contract.getId());
 		
 		return true;		

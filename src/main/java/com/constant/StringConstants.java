@@ -1064,6 +1064,7 @@ public class StringConstants {
 	public static final String Contract_Sign = "Contract Sign";
 	public static final String Contract_Deliver = "Contract Deliver";
 	public static final String Contract_Cancel = "Contract Cancel";
+	public static final String Cancel_Post = "Cancel Post";
 	public static final String OverRide_Contract = "OverRide Contract";
 	public static final String Amend_Contract_Detail = "Amend Contract Detail";
 	public static final String Amend_Cancel = "Cancel Amend";
@@ -1198,7 +1199,7 @@ public class StringConstants {
 	public static final String Create_Time = "Create Time";
 	public static final String Add_Payment = "Add Payment";
 	public static final String Add_receive_payment = "Add receive payment";
-	public static final String Select_contract = "Select contract";
+	public static final String Select_contract = "Select Contract By L/C No";
 	public static final String Update_User = "Update User";
 	public static final String Create_User = "Create User";
 	public static final String Expire_Date = "Expire Date";
