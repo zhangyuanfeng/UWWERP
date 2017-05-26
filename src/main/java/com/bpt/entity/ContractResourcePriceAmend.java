@@ -16,8 +16,6 @@ import javax.persistence.NamedQuery;
 import javax.persistence.Table;
 import javax.persistence.Transient;
 
-import com.bpt.aop.history.BaseEntity;
-
 /**
  * The persistent class for the price_component database table.
  * 
@@ -53,6 +51,9 @@ public class ContractResourcePriceAmend implements Serializable {
 	@Column(name = "value_precision")
 	private Integer precision;
 
+	@Column(name = "is_floor_price")
+	private Boolean isFloorPrice;
+
 	// 用于临时存储增加的priceQp信息
 	@Transient
 	private List<ResourcePriceQp> resourcePriceQps = new ArrayList<ResourcePriceQp>();
@@ -67,8 +68,6 @@ public class ContractResourcePriceAmend implements Serializable {
 	public void setId(Integer id) {
 		this.id = id;
 	}
-
-
 
 	public ContractresourceAmend getContractResourceAmend() {
 		return contractResourceAmend;
@@ -118,6 +117,14 @@ public class ContractResourcePriceAmend implements Serializable {
 		this.precision = precision;
 	}
 
+	public Boolean getIsFloorPrice() {
+		return isFloorPrice;
+	}
+
+	public void setIsFloorPrice(Boolean isFloorPrice) {
+		this.isFloorPrice = isFloorPrice;
+	}
+
 	public void addResourcePriceQp(ResourcePriceQp resourcePriceQp) {
 		this.resourcePriceQps.add(resourcePriceQp);
 	}
@@ -164,7 +171,6 @@ public class ContractResourcePriceAmend implements Serializable {
 			return false;
 		return true;
 	}
-
 
 	public boolean entityEqual(Object obj) {
 		if (this == obj)
