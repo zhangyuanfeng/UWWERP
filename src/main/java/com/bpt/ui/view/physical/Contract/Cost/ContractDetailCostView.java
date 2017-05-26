@@ -367,11 +367,6 @@ public class ContractDetailCostView extends CustomComponent implements CostRefre
 									}
 								}
 
-								List<Task> taskList = taskService.createTaskQuery().processVariableValueEquals("eventType", "Cost")
-										.processVariableValueEquals("eventId", new Integer(elementData.getId()).toString()).list();
-								for (Task task : taskList) {
-									runtimeService.messageEventReceived("cancelMessage", task.getExecutionId());
-								}
 								
 								if (msg.equals("")) {
 									// 选取
@@ -382,6 +377,13 @@ public class ContractDetailCostView extends CustomComponent implements CostRefre
 									contractCostService.save(cost);
 
 									initDate(contract);
+									
+									List<Task> taskList = taskService.createTaskQuery().processVariableValueEquals("eventType", "ComodityCost")
+											.processVariableValueEquals("eventId", new Integer(elementData.getId()).toString()).list();
+									for (Task task : taskList) {
+										runtimeService.messageEventReceived("cancelMessage", task.getExecutionId());
+									}
+									
 								} else {
 									NotificationUtil.error(msg);
 									return;

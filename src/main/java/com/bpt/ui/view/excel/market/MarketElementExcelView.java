@@ -304,31 +304,18 @@ public class MarketElementExcelView extends CustomComponent implements BaseView 
 						// 如果当前临时表中存在LP_D 且日期为周三，即 需要计算LP_W的值
 						if (marketElementTmp.getElement().getComponentCode().equals("LP_D")
 								&& c.get(Calendar.DAY_OF_WEEK) == 4) {
-							Date beforeTime = new Date();
-							// 获取上周四的日期
-							beforeTime.setTime(marketElementTmp.getDate().getTime() - 6 * 24 * 60 * 60 * 1000);
-							List<MarketElement> list = marketElementService.findByDate(beforeTime,
-									marketElementTmp.getDate(), ItemConstants.LP_D);
-							Double valueNum = 0.0;
-							int count = 0;
-							for (MarketElement marketElement : list) {
-								valueNum += marketElement.getValue();
-								count = count + 1;
-							}
-							// 计算平均值
-							Double val = (valueNum + marketElementTmp.getValue()) / (count + 1);
 							SimpleDateFormat df = new SimpleDateFormat("yyyy-MM-dd");
 							MarketElementTmp tem = marketElementTmpService.findByDateAndAlement(
 									df.format(marketElementTmp.getDate()),
 									priceComponentService.findById(ItemConstants.LP_W));
 							// 如果此时临时表中上传了LP_W 则覆盖
 							if (tem != null) {
-								tem.setValue(val);
+								tem.setValue(marketElementTmp.getValue());
 								marketElementTmpService.save(tem);
 							} else {
 								// 将LP_W这条数据插入到临时表中
 								MarketElementTmp market = new MarketElementTmp();
-								market.setValue(val);
+								market.setValue(marketElementTmp.getValue());
 								market.setDate(marketElementTmp.getDate());
 								market.setElement(priceComponentService.findById(27));
 								marketElementTmpService.save(market);

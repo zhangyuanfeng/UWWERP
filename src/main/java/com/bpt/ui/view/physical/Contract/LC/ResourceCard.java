@@ -498,7 +498,7 @@ public class ResourceCard extends CustomComponent {
 			qtyValue.setValue(lcResourceMapping.getQunatity().toString());
 			positive.setValue(lcResourceMapping.getPositiveTolerance().toString());
 			negative.setValue(lcResourceMapping.getNegativeTolerance().toString());
-			totalamountValue.setValue(lcResourceMapping.getCalculationTotal().toString());
+			totalamountValue.setValue(lcResourceMapping.getAmount().toString());
 		}
 		
 		

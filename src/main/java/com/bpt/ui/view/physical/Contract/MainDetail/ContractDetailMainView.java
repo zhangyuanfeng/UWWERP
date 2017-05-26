@@ -547,13 +547,7 @@ public class ContractDetailMainView extends CustomComponent {
 		// Amend操作处理为标准的修改按钮
 		amend.addClickListener(e -> {
 			// 把当前合同的状态修改 Amend 状态
-			ContractStatus status = contractStatusService.findById(ItemConstants.CONTRACT_STATUS_ContractAmend);
-			ContractAmend contractAmend = new ContractAmend();
-			BeanUtils.copyProperties(contract, contractAmend);
-			contractAmendService.save(contractAmend);
-			contract.setStatusId(status);
-			contractService.save(contract);
-			buildEditMainInfo();
+			ContactAmendMessagBox();
 		});
 
 		amendCancel.addClickListener(e -> {
@@ -934,6 +928,29 @@ public class ContractDetailMainView extends CustomComponent {
 		contractEventFileContainer.addAll(contractEventFileList);
 		table.setPageLength(table.getItemIds().size());
 
+	}
+	
+	public void ContactAmendMessagBox() {
+		// 消息提示框
+		MessageBox box = new MessageBox();
+		box.setBtnConfirmIcon();
+		box.setInfo("Do You Want to Amend this Contract?");
+		box.setYesBtnEvent(e -> {
+			// 保存的提示确认框
+			box.close();
+			ContractStatus status = contractStatusService.findById(ItemConstants.CONTRACT_STATUS_ContractAmend);
+			ContractAmend contractAmend = new ContractAmend();
+			BeanUtils.copyProperties(contract, contractAmend);
+			contractAmendService.save(contractAmend);
+			contract.setStatusId(status);
+			contractService.save(contract);
+			buildEditMainInfo();
+
+		});
+		box.setNoBtnEvent(e -> {
+			box.close();
+		});
+		UI.getCurrent().addWindow(box);
 	}
 
 	public void ContactCancelMessagBox() {
@@ -3817,7 +3834,6 @@ public class ContractDetailMainView extends CustomComponent {
 	}
 
 	public void refreshCommodity() {
-
 		List<Contractresource> resourceList = contractresourceService.findByContract(contract);
 		commodityLayout.removeAllComponents();
 		if (resourceList.size() > 0) {
@@ -4285,6 +4301,18 @@ public class ContractDetailMainView extends CustomComponent {
 				commDel.addClickListener(e -> {
 					UI.getCurrent().addWindow(buildDeleteMessageBox(resourceItem));
 				});
+				
+				if (contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractDraft
+						|| contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractRejected
+						|| contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractAmend
+						|| contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractAmendReject
+						) {
+					commEdit.setVisible(true);
+					commDel.setVisible(true);
+				} else {
+					commEdit.setVisible(false);
+					commDel.setVisible(false);
+				}
 
 				i++;
 			}
