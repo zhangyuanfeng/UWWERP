@@ -5,12 +5,16 @@ import java.util.List;
 
 import javax.annotation.PostConstruct;
 
+import org.activiti.engine.RuntimeService;
+import org.activiti.engine.TaskService;
+import org.activiti.engine.task.Task;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 
 import com.bpt.entity.Company;
 import com.bpt.entity.CompanyTeam;
 import com.bpt.entity.Contract;
+import com.bpt.entity.ContractStatus;
 import com.bpt.entity.Item;
 import com.bpt.entity.ItemGroup;
 import com.bpt.entity.User;
@@ -21,7 +25,9 @@ import com.bpt.service.ItemService;
 import com.bpt.service.UserMemeberService;
 import com.bpt.service.UserService;
 import com.bpt.ui.component.ERPPanel;
+import com.bpt.ui.component.MessageBox;
 import com.bpt.ui.view.BaseView;
+import com.bpt.ui.view.physical.Contract.ContractView;
 import com.bpt.ui.view.physical.intention.IntentionDetail;
 import com.bpt.ui.view.physical.intention.IntentionView;
 import com.bpt.util.NotificationUtil;
@@ -69,7 +75,6 @@ public class IntentionDetailAddView extends CustomComponent implements BaseView 
 	private UserMemeberService userMemberService;
 	@Autowired
 	private ApplicationContext context;
-	
 
 	private TextField intentionRef = new TextField();
 	private OptionGroup roleValue = new OptionGroup();
@@ -85,6 +90,7 @@ public class IntentionDetailAddView extends CustomComponent implements BaseView 
 	private TextField statusValue = new TextField();
 	private Button submitBtn ;
 	private Button cancelBtn = new Button();
+
 
 	// 自定义容器
 	//private ERPPanel infoPanel;
@@ -171,7 +177,7 @@ public class IntentionDetailAddView extends CustomComponent implements BaseView 
 		counterpartyBox.setRequired(true);
 		counterpartyBox.setRequiredError("Offer Counterparty can not be null.");
 		counterpartyBox.addStyleName("erp-form-control");
-		List<Company> CounterpartyValueList = companyService.findByCompanyTypeId(10);
+		List<Company> CounterpartyValueList = companyService.findActiveByCompanyTypeId(10);
 		BeanItemContainer<Company> CounterpartyValueContainer = new BeanItemContainer<Company>(Company.class);
 		CounterpartyValueContainer.addAll(CounterpartyValueList);
 		counterpartyBox.setContainerDataSource(CounterpartyValueContainer);
@@ -332,7 +338,7 @@ public class IntentionDetailAddView extends CustomComponent implements BaseView 
 		brokerLabel.addStyleName("erp-form-label");
 		brokerBox = new ComboBox();
 		brokerBox.addStyleName("erp-form-control");
-		List<Company> BrokerValueList = companyService.findByCompanyTypeId(19);
+		List<Company> BrokerValueList = companyService.findActiveByCompanyTypeId(19);
 		BeanItemContainer<Company> BrokerValueContainer = new BeanItemContainer<Company>(Company.class);
 		BrokerValueContainer.addAll(BrokerValueList);
 		brokerBox.setContainerDataSource(BrokerValueContainer);
@@ -355,6 +361,7 @@ public class IntentionDetailAddView extends CustomComponent implements BaseView 
 		cancelBtn.addStyleName("erp-btn erp-secondary");
 		btnLayout.addComponent(cancelBtn);
 		btnLayout.setComponentAlignment(cancelBtn, Alignment.MIDDLE_LEFT);
+		
 		return btnLayout;
 	}
 
@@ -424,7 +431,9 @@ public class IntentionDetailAddView extends CustomComponent implements BaseView 
 		cancelBtn.addClickListener(e -> {
 			UI.getCurrent().getNavigator().navigateTo(IntentionView.INTENTION_VIEW);
 		});
+		
 	}
+	
 	private User getCurrentUser() {
 
 		return (User) VaadinSession.getCurrent().getAttribute(User.class.getName());

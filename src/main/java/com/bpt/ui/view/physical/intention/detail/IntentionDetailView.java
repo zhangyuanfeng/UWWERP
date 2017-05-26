@@ -13,6 +13,7 @@ import com.bpt.util.NotificationUtil;
 import javax.annotation.PostConstruct;
 import org.activiti.engine.FormService;
 import org.activiti.engine.RepositoryService;
+import org.activiti.engine.RuntimeService;
 import org.activiti.engine.TaskService;
 import org.activiti.engine.repository.ProcessDefinition;
 import org.activiti.engine.task.Task;
@@ -49,6 +50,7 @@ import com.bpt.service.UserMemeberService;
 import com.bpt.service.UserService;
 import com.bpt.ui.component.MessageBox;
 import com.bpt.ui.view.physical.Contract.ContractDetail;
+import com.bpt.ui.view.physical.Contract.ContractView;
 import com.bpt.ui.view.physical.intention.IntentionView;
 import com.bpt.util.ERPPanel;
 import com.bpt.util.FtpFileReceiver;
@@ -67,6 +69,7 @@ import com.vaadin.ui.AbstractSelect.ItemCaptionMode;
 import com.vaadin.ui.Table.ColumnGenerator;
 import com.vaadin.ui.Upload.SucceededEvent;
 import com.vaadin.ui.Upload.SucceededListener;
+import com.vaadin.ui.Alignment;
 import com.vaadin.ui.Button;
 import com.vaadin.ui.ComboBox;
 import com.vaadin.ui.CustomComponent;
@@ -103,7 +106,9 @@ public class IntentionDetailView extends CustomComponent {
 	private ResourceComponentService resourceComponentService;
 	@Autowired
 	private ContractEventFileService contractEventFileService;
-
+	@Autowired
+	private RuntimeService runtimeService;
+	
 	private Contract contract;
 	private TextField intentionRef;
 	private OptionGroup roleValueBox;
@@ -127,6 +132,7 @@ public class IntentionDetailView extends CustomComponent {
 	private Button postBtn;
 	private Button cancelBtn;
 	private Button deleteBtn;
+	private Button cancelPost;
 	private HorizontalLayout commodityLayout;
 	private GridLayout infoGrid;
 	private VerticalLayout fileLayout;
@@ -253,6 +259,11 @@ public class IntentionDetailView extends CustomComponent {
 
 		});
 
+		cancelPost.addClickListener(e->{
+			OfferPostCancelMessagBox();
+		});
+		
+		
 		// 审批
 		postBtn.addClickListener(e -> {
 			// 先判断是否有资源
@@ -381,6 +392,9 @@ public class IntentionDetailView extends CustomComponent {
 
 		deleteBtn = new Button(StringConstants.DELETE);
 		deleteBtn.addStyleName("erp-btn erp-primary");
+		
+		cancelPost = new Button(StringConstants.Cancel_Post);
+		cancelPost.addStyleName("erp-btn erp-primary");
 
 		// 提交
 		submitBtn = new Button(StringConstants.SUBMIT);
@@ -453,7 +467,7 @@ public class IntentionDetailView extends CustomComponent {
 		counterpartyBox.addStyleName("erp-form-control");
 		counterpartyBox.setRequired(true);
 		counterpartyBox.setRequiredError("Offer Counterparty can not be null.");
-		List<Company> CounterpartyValueList = companyService.findByCompanyTypeId(10);
+		List<Company> CounterpartyValueList = companyService.findActiveByCompanyTypeId(10);
 		BeanItemContainer<Company> CounterpartyValueContainer = new BeanItemContainer<Company>(Company.class);
 		CounterpartyValueContainer.addAll(CounterpartyValueList);
 		counterpartyBox.setContainerDataSource(CounterpartyValueContainer);
@@ -614,7 +628,7 @@ public class IntentionDetailView extends CustomComponent {
 		infoGrid.addComponent(brokerLabel, 0, 3);
 		brokerBox = new ComboBox();
 		brokerBox.addStyleName("erp-form-control");
-		List<Company> BrokerValueList = companyService.findByCompanyTypeId(19);
+		List<Company> BrokerValueList = companyService.findActiveByCompanyTypeId(19);
 		BeanItemContainer<Company> BrokerValueContainer = new BeanItemContainer<Company>(Company.class);
 		BrokerValueContainer.addAll(BrokerValueList);
 		brokerBox.setContainerDataSource(BrokerValueContainer);
@@ -645,7 +659,10 @@ public class IntentionDetailView extends CustomComponent {
 			infoPanel.addHeaderBtns(editBtn);
 			infoPanel.addHeaderBtns(postBtn);
 			infoPanel.addFooterCompents(commAdd, "left");
-		} else {
+		} else if(contract.getStatusId() != null
+				&& contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_IntentionPosted){
+			infoPanel.addHeaderBtns(cancelPost);
+		}else {
 			// actionLayout.setVisible(false);
 		}
 	}
@@ -1619,4 +1636,44 @@ public class IntentionDetailView extends CustomComponent {
 		return true;
 		
 	}
+	
+	public void OfferPostCancelMessagBox() {
+		// 消息提示框
+		MessageBox box = new MessageBox();
+		box.setBtnConfirmIcon();
+		box.setInfo("Do You Want to Cancel the Apporval Loop of this Offer?");
+		box.setYesBtnEvent(e -> {
+			// 保存的提示确认框
+			box.close();
+
+			List<Task> taskList = taskService.createTaskQuery().processVariableValueEquals("eventType", "Contract")
+					.processVariableValueEquals("eventId", new Integer(contract.getId()).toString()).list();
+			boolean cancelPostFlag = true;
+			for (Task task : taskList) {
+				if(task.getName().equalsIgnoreCase("Team Leader Approve")){
+					runtimeService.messageEventReceived("cancelMessage", task.getExecutionId());
+				}else{
+					cancelPostFlag = false;
+				}
+			}
+			if(cancelPostFlag){
+				ContractStatus cs = new ContractStatus();
+				cs.setId(ItemConstants.CONTRACT_STATUS_IntentionDraft);
+				contract.setStatusId(cs);
+				contractService.save(contract);
+				
+				UI.getCurrent().getNavigator().navigateTo(IntentionView.INTENTION_VIEW);
+				IntentionView view = (IntentionView) UI.getCurrent().getNavigator().getCurrentView();
+				view.refresh();
+			}else{
+				NotificationUtil.error("Team Leader has approval this offer. Can't cancel the approval loop.");
+			}
+
+		});
+		box.setNoBtnEvent(e -> {
+			box.close();
+		});
+		UI.getCurrent().addWindow(box);
+	}
+	
 }

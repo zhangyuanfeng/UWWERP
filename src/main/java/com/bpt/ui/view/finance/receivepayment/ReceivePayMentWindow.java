@@ -13,6 +13,8 @@ import com.bpt.entity.Company;
 import com.bpt.entity.Contract;
 import com.bpt.entity.ContractPayment;
 import com.bpt.entity.Item;
+import com.bpt.entity.LcResourceMapping;
+import com.bpt.entity.Letterofcredit;
 import com.bpt.entity.User;
 import com.bpt.service.BankAccountService;
 import com.bpt.service.CompanyService;
@@ -55,6 +57,9 @@ public class ReceivePayMentWindow extends Window implements SelectContractAfter 
 	private DateField paymentDate;
 	private ComboBox contractIdBox;
 	private Button selectBtn;
+	
+	private Letterofcredit lc;
+	private Label LCIdValueLabel;
 
 	private CompanyService companyService;
 	private BankAccountService bankAccountService;
@@ -200,7 +205,14 @@ public class ReceivePayMentWindow extends Window implements SelectContractAfter 
 		contractIdBox.addStyleName("erp-form-control");
 		selectBtn.addStyleName("erp-btn erp-primary");
 		selectLayout.addComponents(contractIdBox, selectBtn);
-		editGrid.addComponent(selectLayout, 3, 2, 5, 2);
+		editGrid.addComponent(selectLayout, 3, 2);
+		
+		Label LCIdLabel = new Label(StringConstants.LC_Reference);
+		LCIdLabel.addStyleName("erp-form-label");
+		editGrid.addComponent(LCIdLabel, 4, 2);
+		
+		LCIdValueLabel.addStyleName("erp-form-control");
+		editGrid.addComponent(LCIdValueLabel, 5, 2);
 		
 
 		Label modeLabel = new Label(StringConstants.Mode);
@@ -237,15 +249,6 @@ public class ReceivePayMentWindow extends Window implements SelectContractAfter 
 			}
 		});
 						
-/*		counterPartyBox.addValueChangeListener(e -> {
-			List<Company> BankValueList = bankAccountService.findCompanyBank((Company) counterPartyBox.getValue());
-			BeanItemContainer<Company> BankValueContainer = new BeanItemContainer<Company>(Company.class);
-			BankValueContainer.addAll(BankValueList);
-			bankBox.setContainerDataSource(BankValueContainer);
-			bankBox.setItemCaptionMode(ItemCaptionMode.PROPERTY);
-			bankBox.setItemCaptionPropertyId("companyCode");
-		});
-*/
 		bankBox.addValueChangeListener(e -> {
 			List<BankAccount> AccountValueList = bankAccountService
 					.findByCompanyAndBank((Company) counterPartyBox.getValue(), (Company) bankBox.getValue());
@@ -308,10 +311,6 @@ public class ReceivePayMentWindow extends Window implements SelectContractAfter 
 			payRole.setId(ItemConstants.ITEM_PAYMENT_ROLE_DEBET);
 			contractPayment.setPayRole(payRole);
 
-			Item paymentTerm = new Item();
-			paymentTerm.setId(ItemConstants.ITEM_PAYMENT_TT);
-			contractPayment.setPaymentTerm(paymentTerm);
-
 			Item paymentStatus = new Item();
 			paymentStatus.setId(ItemConstants.ITEM_PAYMENT_RECEIEVED);
 			contractPayment.setPaymentStatus(paymentStatus);
@@ -320,14 +319,21 @@ public class ReceivePayMentWindow extends Window implements SelectContractAfter 
 
 			contractPayment.setCreateTime(new Date());
 			contractPayment.setPaymentDate(paymentDate.getValue());
-		
-			if(!"TT".equals(modeBox.getValue().toString()))
+			contractPayment.setLc(lc);
+			if(!"TT".equals(modeBox.getValue().toString())){
 				if(contractIdBox.getValue()==null){
 					NotificationUtil.error("Contract Ref can not be bull");
 					return;
 				}
+				Item paymentTerm = new Item();
+				paymentTerm.setId(ItemConstants.ITEM_PAYMENT_LC);
+				contractPayment.setPaymentTerm(paymentTerm);
 				contractPayment.setContractId(((Contract) contractIdBox.getValue()).getId());
-			
+			}else{
+				Item paymentTerm = new Item();
+				paymentTerm.setId(ItemConstants.ITEM_PAYMENT_TT);
+				contractPayment.setPaymentTerm(paymentTerm);
+			}
 			contractPaymentService.save(contractPayment);
 			
 			submitAfter();
@@ -345,10 +351,13 @@ public class ReceivePayMentWindow extends Window implements SelectContractAfter 
 	}
 
 	@Override
-	public void selectAfter(Contract contract) {
+	public void selectAfter(LcResourceMapping lcResourceMapping) {
 		contractContainer.removeAllItems();	
-		contractContainer.addItem(contract);
-		contractIdBox.setValue(contract);
+		contractContainer.addItem(lcResourceMapping.getResource().getContract());
+		contractIdBox.setValue(lcResourceMapping.getResource().getContract());
+		LCIdValueLabel.setValue(lcResourceMapping.getLetterofcredit().getLcReference());
+		lc = lcResourceMapping.getLetterofcredit();
+		
 	}
 
 	public void submitAfter(){
