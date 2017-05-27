@@ -513,6 +513,8 @@ public class ContractApproveView extends CustomComponent {
 
 		if (contract.getRoleId() != null)
 			role.setValue(contract.getRoleId().getName());
+		else
+			role.setValue("");
 
 		status.setValue(contract.getStatusId().getStatusName());
 		counterpartyRef.setValue(contract.getCounterpartyRef());
@@ -638,6 +640,8 @@ public class ContractApproveView extends CustomComponent {
 		createDate.setValue(null);
 		if (contract.getCreateTime() != null) {
 			createDate.setValue(sdf.format(contract.getCreateTime()));
+		}else{
+			createDate.setValue("");
 		}
 
 		txt = "";
