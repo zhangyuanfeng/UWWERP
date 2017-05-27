@@ -137,7 +137,7 @@ public class LongTermContractAddView extends CustomComponent implements BaseView
 		ltContractRefLabel.addStyleName("erp-form-label");
 		ltContractRefTxt = new TextField();
 		ltContractRefTxt.addStyleName("erp-form-control");
-		statusTxt.setEnabled(false);
+		ltContractRefTxt.setEnabled(false);
 
 		// 状态
 		Label statusLabel = new Label(StringConstants.STATUS);
@@ -371,6 +371,7 @@ public class LongTermContractAddView extends CustomComponent implements BaseView
 		Label contractDateLabel = new Label(StringConstants.LongTermContract_Date);
 		contractDateLabel.addStyleName("erp-form-label");
 		contractDateField = new DateField();
+		contractDateField.setDateFormat("yyyy-MM-dd");
 		contractDateField.setValue(new Date());
 		contractDateField.addStyleName("erp-form-control");
 		contractDateField.setRequired(true);
@@ -391,6 +392,7 @@ public class LongTermContractAddView extends CustomComponent implements BaseView
 		Label contractExpiredDateLabel = new Label(StringConstants.LongTermContractExpired_Date);
 		contractExpiredDateLabel.addStyleName("erp-form-label");
 		contractExpiredDateField = new DateField();
+		contractExpiredDateField.setDateFormat("yyyy-MM-dd");
 		contractExpiredDateField.setValue(new Date());
 		contractExpiredDateField.addStyleName("erp-form-control");
 		contractExpiredDateField.setRequired(true);
@@ -450,7 +452,6 @@ public class LongTermContractAddView extends CustomComponent implements BaseView
 		quantityUnitBox.setItemCaptionMode(ItemCaptionMode.PROPERTY);
 		quantityUnitBox.setItemCaptionPropertyId("name");
 		quantityUnitBox.setNullSelectionAllowed(false);
-		quantityUnitBox.setValue(itemService.findById(ItemConstants.ITEM_WMT));
 		
 		Item WMT = itemService.findByItemGroupAndName(unitValueGroup, "WMT");
 		quantityUnitBox.select(WMT);
@@ -575,12 +576,15 @@ public class LongTermContractAddView extends CustomComponent implements BaseView
 			
 			longTermContract.setLtContractRef(longTermContractService.findLongTermContractSequeue());
 			
-			longTermContract.setStatus(contractStatusService.findById(ItemConstants.CONTRACT_STATUS_IntentionDraft));
+			longTermContract.setStatus(contractStatusService.findById(ItemConstants.LONG_TERM_CONTRACT_STATUS_DRAFT));
 			
 			User operator = userService.findByUserid(operatorTxt.getValue());
 			longTermContract.setOperator(operator);
 			
 			longTermContract.setContractCreateDate(new Date());
+			
+			if (counterpartyBox.getValue() != null)
+				longTermContract.setCounterparty((Company) counterpartyBox.getValue());
 			
 			if (intBuBox.getValue() != null)
 				longTermContract.setIntBu((CompanyTeam) intBuBox.getValue());

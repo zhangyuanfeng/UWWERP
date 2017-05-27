@@ -35,6 +35,7 @@ import com.vaadin.data.validator.StringLengthValidator;
 import com.vaadin.ui.AbstractSelect.ItemCaptionMode;
 import com.vaadin.ui.Alignment;
 import com.vaadin.ui.Button;
+import com.vaadin.ui.CheckBox;
 import com.vaadin.ui.ComboBox;
 import com.vaadin.ui.DateField;
 import com.vaadin.ui.GridLayout;
@@ -53,7 +54,7 @@ public class AmendPriceComponentWindow extends Window {
 	private PriceComponentDetailService priceComponentDetailService;
 
 	private PriceIndexService priceComponentService;
-	
+
 	private ContractresourcePriceService contractresourcePriceService;
 
 	private boolean newItem;
@@ -65,6 +66,8 @@ public class AmendPriceComponentWindow extends Window {
 	private TextField PriceFormulaValue;
 
 	private TextField PrecisionValue;
+
+	private CheckBox isFloorPriceValue;
 
 	private ComboBox uomTypeValue;
 
@@ -100,7 +103,7 @@ public class AmendPriceComponentWindow extends Window {
 		resourcePriceQPService = context.getBean(ResourcePriceQPService.class);
 		contractShipmentEventService = context.getBean(ContractShipmentEventService.class);
 		itemService = context.getBean(ItemService.class);
-		contractresourcePriceService = context.getBean(ContractresourcePriceService.class); 
+		contractresourcePriceService = context.getBean(ContractresourcePriceService.class);
 		priceComponentService = context.getBean(PriceIndexService.class);
 
 		Panel panel = new Panel();
@@ -108,7 +111,7 @@ public class AmendPriceComponentWindow extends Window {
 		mainLayout.setSpacing(true);
 		mainLayout.setMargin(true);
 
-		GridLayout gridLayout = new GridLayout(3, 4);
+		GridLayout gridLayout = new GridLayout(3, 5);
 		gridLayout.setSpacing(true);
 		gridLayout.setWidth("100%");
 
@@ -160,7 +163,7 @@ public class AmendPriceComponentWindow extends Window {
 		gridLayout.addComponent(EdidFormula, 2, 1);
 
 		EdidFormula.addClickListener(e -> {
-			EditPriceFormulaWindow addShipPartyWindow = new EditPriceFormulaWindow(context,PriceFormulaValue);
+			EditPriceFormulaWindow addShipPartyWindow = new EditPriceFormulaWindow(context, PriceFormulaValue);
 			addShipPartyWindow.initValue(PriceFormulaValue.getValue());
 			addShipPartyWindow.setWidth("800");
 			UI.getCurrent().addWindow(addShipPartyWindow);
@@ -204,6 +207,11 @@ public class AmendPriceComponentWindow extends Window {
 			}
 		});
 
+		Label isFloorPriceLabel = new Label(StringConstants.Floor_Price_Applicable);
+		gridLayout.addComponent(isFloorPriceLabel, 0, 4);
+
+		isFloorPriceValue = new CheckBox();
+		gridLayout.addComponent(isFloorPriceValue, 1, 4);
 		mainLayout.addComponent(gridLayout);
 
 		table = new Table();
@@ -245,7 +253,7 @@ public class AmendPriceComponentWindow extends Window {
 		submitButton.addClickListener(e -> {
 
 			submitButton.setEnabled(false);
-			
+
 			try {
 				ComponentNameValue.validate();
 				PriceFormulaValue.validate();
@@ -257,13 +265,11 @@ public class AmendPriceComponentWindow extends Window {
 				PriceFormulaValue.setValidationVisible(true);
 				uomTypeValue.setValidationVisible(true);
 				PrecisionValue.setValidationVisible(true);
-				
+
 				submitButton.setEnabled(true);
-				
-				return ;
+
+				return;
 			}
-			
-			
 
 			PriceComponentDetail priceComponentDetail = (PriceComponentDetail) ComponentNameValue.getValue();
 			if (priceComponentDetail != null)
@@ -271,11 +277,11 @@ public class AmendPriceComponentWindow extends Window {
 
 			contractResourcePrice.setComponentDetail(PriceFormulaValue.getValue());
 
-			if(uomTypeValue.getValue() != null)
+			if (uomTypeValue.getValue() != null)
 				contractResourcePrice.setUomType((Item) uomTypeValue.getValue());
-			
+
 			contractResourcePrice.setPrecision(new Integer(PrecisionValue.getValue()));
-			
+			contractResourcePrice.setIsFloorPrice(isFloorPriceValue.getValue());
 			// if(contractResourcePrice.getContractResource().getId()==null){
 			// contractResourcePrice.setContractResource(null);
 			// }
@@ -302,17 +308,18 @@ public class AmendPriceComponentWindow extends Window {
 				DateField startDate = (DateField) (item.getItemProperty("dateStart").getValue());
 				DateField endDate = (DateField) (item.getItemProperty("dateEnd").getValue());
 				TextField precisionValue = (TextField) (item.getItemProperty("precision").getValue());
-				
-				Item it = (Item)periodTypeValue.getValue();
-				if(it!=null){
-					if(!(it.getId()==ItemConstants.ITEM_QP_LAYCAN_BEFORE || it.getId()==ItemConstants.ITEM_QP_Date_Range) 
-							&& referenceEventValue.getValue()==null){
+
+				Item it = (Item) periodTypeValue.getValue();
+				if (it != null) {
+					if (!(it.getId() == ItemConstants.ITEM_QP_LAYCAN_BEFORE
+							|| it.getId() == ItemConstants.ITEM_QP_Date_Range)
+							&& referenceEventValue.getValue() == null) {
 						NotificationUtil.error("QP Event can not be null.");
 						submitButton.setEnabled(true);
 						return;
 					}
 				}
-				
+
 				try {
 					periodTypeValue.validate();
 					precisionValue.validate();
@@ -320,10 +327,10 @@ public class AmendPriceComponentWindow extends Window {
 					NotificationUtil.show(invalidValueException.getMessage());
 					periodTypeValue.setValidationVisible(true);
 					precisionValue.setValidationVisible(true);
-					
+
 					submitButton.setEnabled(true);
-					
-					return ;
+
+					return;
 				}
 
 				PriceIndex priceIndex = priceComponentService.findByComponentCode(indexName.getValue());
@@ -362,17 +369,15 @@ public class AmendPriceComponentWindow extends Window {
 				resourcePriceQp.setContractResourcePrice(contractResourcePrice);
 				resourcePriceQPService.save(resourcePriceQp);
 			}
-			
+
 			if (newItem)
 				this.contractResource.addContractResourcePrice(contractResourcePrice);
-			
-			
 
 			// 刷新父页面
 			ContractDetail view = (ContractDetail) UI.getCurrent().getNavigator().getCurrentView();
 
 			view.getMainSheet().refreshCommodity();
-			
+
 			close();
 		});
 
@@ -407,6 +412,7 @@ public class AmendPriceComponentWindow extends Window {
 		if (contractResourcePrice.getPrecision() != null)
 			PrecisionValue.setValue(contractResourcePrice.getPrecision().toString());
 		PriceFormulaValue.setValue(contractResourcePrice.getComponentDetail());
+		isFloorPriceValue.setValue(contractResourcePrice.getIsFloorPrice());
 		// container =
 		// resourcePriceQPService.findByContractResourcePrice(contractResourcePrice);
 		// 改用从类里面取数据
@@ -455,7 +461,7 @@ public class AmendPriceComponentWindow extends Window {
 			Label priceIndexName = new Label(elementData.getPriceIndexNameId().getComponentCode());
 			TextField precision = new TextField();
 			precision.setRequired(true);
-	        precision.setRequiredError("The Precision can not be null.");
+			precision.setRequiredError("The Precision can not be null.");
 			precision.addValidator(new RegexpValidator("^\\d{1,10}$", "The Precision is a positive integer."));
 			if (elementData.getPrecisionValue() != null)
 				precision.setValue(elementData.getPrecisionValue().toString());
@@ -463,8 +469,8 @@ public class AmendPriceComponentWindow extends Window {
 				try {
 					String str = precision.getValue();
 					String newStr = precision.getValue().trim().replaceAll(",", "");
-					
-					if(!str.equals(newStr)){
+
+					if (!str.equals(newStr)) {
 						precision.setValue(newStr);
 						return;
 					}
@@ -479,7 +485,7 @@ public class AmendPriceComponentWindow extends Window {
 
 			ComboBox periodTypeValue = new ComboBox();
 			periodTypeValue.setRequired(true);
-	        periodTypeValue.setRequiredError("The QP Type can not be null.");
+			periodTypeValue.setRequiredError("The QP Type can not be null.");
 			ItemGroup periodTypeValueGroup = new ItemGroup();
 			periodTypeValueGroup.setId(ItemConstants.GROUP_QUOTATION_PERIOD_TYPE);
 			List<Item> periodTypeValueList = itemService.findByItemGroup(periodTypeValueGroup);
@@ -489,17 +495,17 @@ public class AmendPriceComponentWindow extends Window {
 			periodTypeValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
 			periodTypeValue.setItemCaptionPropertyId("name");
 			periodTypeValue.setValue(elementData.getPeriodTypeId());
-			
+
 			periodTypeValue.addValueChangeListener(e -> {
-	            try {
-	               periodTypeValue.validate();
-	               submitButton.setEnabled(true);
-	            } catch (InvalidValueException invalidValueException) {
-	               NotificationUtil.show(invalidValueException.getMessage());
-	               periodTypeValue.setValidationVisible(true);
-	               submitButton.setEnabled(false);
-	            }
-	         });
+				try {
+					periodTypeValue.validate();
+					submitButton.setEnabled(true);
+				} catch (InvalidValueException invalidValueException) {
+					NotificationUtil.show(invalidValueException.getMessage());
+					periodTypeValue.setValidationVisible(true);
+					submitButton.setEnabled(false);
+				}
+			});
 
 			ComboBox referenceEventValue = new ComboBox();
 			ItemGroup referenceEventValueGroup = new ItemGroup();
@@ -585,7 +591,7 @@ public class AmendPriceComponentWindow extends Window {
 					daysAfter.setEnabled(false);
 					referenceEventValue.setValue(null);
 					referenceEventValue.setEnabled(false);
-				}else if (item.getId() == ItemConstants.ITEM_QP_LAYCAN_BEFORE) {
+				} else if (item.getId() == ItemConstants.ITEM_QP_LAYCAN_BEFORE) {
 					startDate.setEnabled(false);
 					EndDay.setEnabled(false);
 					daysBefore.setEnabled(true);
@@ -636,7 +642,7 @@ public class AmendPriceComponentWindow extends Window {
 					daysAfter.setEnabled(false);
 					referenceEventValue.setValue(null);
 					referenceEventValue.setEnabled(false);
-				}else if (elementData.getPeriodTypeId().getId() == ItemConstants.ITEM_QP_LAYCAN_BEFORE) {
+				} else if (elementData.getPeriodTypeId().getId() == ItemConstants.ITEM_QP_LAYCAN_BEFORE) {
 					startDate.setEnabled(false);
 					EndDay.setEnabled(false);
 					daysBefore.setEnabled(true);

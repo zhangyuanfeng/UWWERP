@@ -53,6 +53,9 @@ public class ContractResourcePrice implements Serializable, BaseEntity {
 	@Column(name = "value_precision")
 	private Integer precision;
 
+	@Column(name = "is_floor_price")
+	private Boolean isFloorPrice;
+
 	@Transient
 	private Double value;
 
@@ -62,7 +65,7 @@ public class ContractResourcePrice implements Serializable, BaseEntity {
 	// 用于临时存储增加的priceQp信息
 	@Transient
 	private List<ResourcePriceQp> resourcePriceQps = new ArrayList<ResourcePriceQp>();
-	
+
 	@Transient
 	private String calculateExpress;
 
@@ -138,6 +141,14 @@ public class ContractResourcePrice implements Serializable, BaseEntity {
 		this.precision = precision;
 	}
 
+	public Boolean getIsFloorPrice() {
+		return isFloorPrice;
+	}
+
+	public void setIsFloorPrice(Boolean isFloorPrice) {
+		this.isFloorPrice = isFloorPrice;
+	}
+
 	public void addResourcePriceQp(ResourcePriceQp resourcePriceQp) {
 		this.resourcePriceQps.add(resourcePriceQp);
 	}
@@ -160,7 +171,6 @@ public class ContractResourcePrice implements Serializable, BaseEntity {
 		this.resourcePriceQps.clear();
 	}
 
-	
 	/*
 	 * @Override public int hashCode() { final int prime = 62; int result = 1;
 	 * result = prime * result + ((id == null) ? 0 : id.hashCode()); return
@@ -206,6 +216,11 @@ public class ContractResourcePrice implements Serializable, BaseEntity {
 			if (other.contractResource != null)
 				return false;
 		} else if (!contractResource.equals(other.contractResource))
+			return false;
+		if (isFloorPrice == null) {
+			if (other.isFloorPrice != null)
+				return false;
+		} else if (!isFloorPrice.equals(other.isFloorPrice))
 			return false;
 		if (id == null) {
 			if (other.id != null)

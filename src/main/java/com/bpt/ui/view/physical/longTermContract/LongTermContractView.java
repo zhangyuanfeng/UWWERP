@@ -11,13 +11,11 @@ import com.bpt.entity.ContractStatus;
 import com.bpt.entity.LongTermContract;
 import com.bpt.entity.User;
 import com.bpt.service.ContractStatusService;
-import com.bpt.service.ContractresourceService;
 import com.bpt.service.LongTermContractSearchService;
 import com.bpt.service.LongTermContractService;
 import com.bpt.ui.component.MessageBox;
 import com.bpt.ui.view.BaseView;
 import com.bpt.ui.view.physical.PhysicalView;
-import com.bpt.ui.view.physical.intention.queryrespond.OfferRespond;
 import com.bpt.ui.view.physical.longTermContract.detail.LongTermContractAddView;
 import com.bpt.ui.view.physical.longTermContract.search.LongTermContractRequest;
 import com.bpt.ui.view.physical.longTermContract.search.LongTermContractResponse;
@@ -71,6 +69,8 @@ public class LongTermContractView extends CustomComponent implements BaseView {
 		longTermContractService = context.getBean(LongTermContractService.class);
 		longTermContractSearchService = context.getBean(LongTermContractSearchService.class);
 		contractStatusService = context.getBean(ContractStatusService.class);
+		
+		longTermContractRequest.setOperator(getCurrentUser());
 		
 		initUI();
 		initEvent();
@@ -219,7 +219,7 @@ public class LongTermContractView extends CustomComponent implements BaseView {
 		box.setYesBtnEvent(e -> {
 			box.close();
 			// 删除
-			deleteOffer(longTermContractResponse);
+			deleteLongTermContract(longTermContractResponse);
 		});
 		box.setNoBtnEvent(e -> {
 			box.close();
@@ -227,7 +227,7 @@ public class LongTermContractView extends CustomComponent implements BaseView {
 		return box;
 	}
 
-	public void deleteOffer(LongTermContractResponse longTermContractResponse) {
+	public void deleteLongTermContract(LongTermContractResponse longTermContractResponse) {
 
 		if (longTermContractResponse.getLongTermContractId() != null) {
 			LongTermContract contract = 
@@ -235,8 +235,8 @@ public class LongTermContractView extends CustomComponent implements BaseView {
 
 			longTermContractService.delete(contract);
 		}
+		
 		refresh();
-
 	}
 
 	public void initEvent() {
@@ -246,6 +246,7 @@ public class LongTermContractView extends CustomComponent implements BaseView {
 
 		searchBtn.addClickListener(e -> {
 			LongTermContractSearch Window = context.getBean(LongTermContractSearch.class);
+			Window.setWidth("1000px");
 			Window.initData(longTermContractRequest);
 			UI.getCurrent().addWindow(Window);
 		});
@@ -302,7 +303,7 @@ public class LongTermContractView extends CustomComponent implements BaseView {
 			for (MenuItem item : status.getItems()) {
 				item.setChecked(false);
 			}
-			if (contractStatus.getStatusName().equals(longTermContractRequest.getStatus())) {
+			if (contractStatus.equals(longTermContractRequest.getStatus())) {
 				selectedItem.setChecked(false);
 				container.removeAllItems();
 				longTermContractRequest.setStatus(null);
@@ -317,29 +318,18 @@ public class LongTermContractView extends CustomComponent implements BaseView {
 
 	}
 	
-	public void searchOfferDraft(ContractStatus contractStatus){
-		for (MenuItem item : status.getItems()) {
-			item.setChecked(false);
-			if(item.getText().equals(contractStatus.getStatusName())){
-				item.setChecked(true);
-			}
-		}
-		
-		longTermContractRequest.clear();
-		
-		container.removeAllItems();
-		container.addAll(longTermContractSearchService.findLongTermContractBySql(longTermContractRequest));
-	}
-	
-
 	public void search(LongTermContractRequest longTermContractRequest) {
 		container.removeAllItems();
 		container.addAll(longTermContractSearchService.findLongTermContractBySql(longTermContractRequest));
 	}
+	
+	private User getCurrentUser() {
+		return (User) VaadinSession.getCurrent().getAttribute(User.class.getName());
+	}
 
 	@Override
 	public String getPathName() {
-		return "Offer Book";
+		return "Long Term Contract Book";
 	}
 
 	@Override

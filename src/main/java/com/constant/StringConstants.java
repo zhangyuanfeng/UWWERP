@@ -189,6 +189,7 @@ public class StringConstants {
 	public static final String LADING_BILL_REF = "LadingBill Ref.";
 	public static final String ISSUE_DATE = "Issue Date";
 	public static final String BL_DISCHARGE_PORT = "Discharge Port";
+	public static final String BASIS_PORT = "Basis Port";
 	public static final String LOADING_PORT = "Loading Port";
 	public static final String BL_WEIGHT = "Weight";
 
@@ -943,6 +944,7 @@ public class StringConstants {
 	public static final String Add_Offset_Invoice = "Add Offset Invoice";
 	public static final String Cost_Detail = "Cost Detail";
 	public static final String Add_Cost = "Add Cost";
+	public static final String LC_ID = "L/C Num.";
 	public static final String LC_No = "L/C No";
 	public static final String Offset_Invoice = "Offset Invoice";
 	public static final String Save_Draft = "Save Draft";
@@ -1008,6 +1010,7 @@ public class StringConstants {
 	public static final String Documents_presentation_status = "Documents presentation status";
 	public static final String Keyin_Date_From = "Key-in Date From";
 	public static final String Keyin_Date = "Key-in date";
+	public static final String Operater = "Operater";
 	public static final String Finance_Operater = "Finance Operater";
 	public static final String Select_Resource = "Select Resource";
 	public static final String Browse_view = "Browse view";
@@ -1065,6 +1068,7 @@ public class StringConstants {
 	public static final String Contract_Sign = "Contract Sign";
 	public static final String Contract_Deliver = "Contract Deliver";
 	public static final String Contract_Cancel = "Contract Cancel";
+	public static final String Cancel_Post = "Cancel Post";
 	public static final String OverRide_Contract = "OverRide Contract";
 	public static final String Amend_Contract_Detail = "Amend Contract Detail";
 	public static final String Amend_Cancel = "Cancel Amend";
@@ -1199,7 +1203,7 @@ public class StringConstants {
 	public static final String Create_Time = "Create Time";
 	public static final String Add_Payment = "Add Payment";
 	public static final String Add_receive_payment = "Add receive payment";
-	public static final String Select_contract = "Select contract";
+	public static final String Select_contract = "Select Contract By L/C No";
 	public static final String Update_User = "Update User";
 	public static final String Create_User = "Create User";
 	public static final String Expire_Date = "Expire Date";

@@ -16,6 +16,7 @@ import com.bpt.entity.LongTermContract;
 import com.bpt.entity.LongTermContractCommodity;
 import com.bpt.service.CommodityService;
 import com.bpt.service.LongTermContractCommodityService;
+import com.bpt.ui.view.physical.longTermContract.LongTermContractDetail;
 import com.bpt.util.KeyDecodeUtil;
 import com.bpt.util.NotificationUtil;
 import com.bpt.util.ObjectUtils;
@@ -29,6 +30,7 @@ import com.vaadin.ui.HorizontalLayout;
 import com.vaadin.ui.Label;
 import com.vaadin.ui.Table;
 import com.vaadin.ui.TextField;
+import com.vaadin.ui.UI;
 import com.vaadin.ui.VerticalLayout;
 import com.vaadin.ui.Window;
 
@@ -153,7 +155,7 @@ public class AddLongTermContractCommodityWindow extends Window {
 			
 			longTermContractDetailView.refreshCommodity();
 
-			close();
+			commitAfter();
 		});
 
 		mainLayout.addComponent(submit);
@@ -163,6 +165,12 @@ public class AddLongTermContractCommodityWindow extends Window {
 		center();
 		setModal(true);
 		setContent(mainLayout);
+	}
+	
+	public void commitAfter() {
+		close();
+		LongTermContractDetail view = (LongTermContractDetail) UI.getCurrent().getNavigator().getCurrentView();
+		view.getMainSheet().refreshCommodity();
 	}
 
 	public void initData() {

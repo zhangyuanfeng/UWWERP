@@ -7,26 +7,28 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.BeanPropertyRowMapper;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.RowMapper;
+import org.springframework.stereotype.Service;
 
 import com.bpt.ui.view.physical.longTermContract.search.LongTermContractRequest;
 import com.bpt.ui.view.physical.longTermContract.search.LongTermContractResponse;
 import com.bpt.util.StringUtils;
 
-public abstract class LongTermContractSearchService {
+@Service
+public class LongTermContractSearchService {
 	@Autowired
 	private JdbcTemplate jdbcTemplate;
 
 	public List<LongTermContractResponse> findLongTermContractBySql(LongTermContractRequest request) {
 		RowMapper<LongTermContractResponse> rowMappernew = new BeanPropertyRowMapper<LongTermContractResponse>(LongTermContractResponse.class);
 		String sql = "SELECT ltc.id longTermContractId, ltc.lt_contract_ref ltContractRef, "
-				+ "ib.company_code intBu, ltc.counterparty counterparty, cs.status_name statusName, "
+				+ "ib.team_name intBu, ltc.counterparty counterparty, cs.status_name statusName, "
 				+ "t.userid traderUser, o.userid operatorUser, b.company_code brokerCompany, "
 				+ "ltc.contract_create_date contractCreateDate,  ltc.contract_date contractDate, "
 				+ "ltc.contract_expired_date contractExpiredDate, ltc.quantity quantity, q.name quantityUnit, "
 				+ "r.company_code regardAsCompany, ltc.counterparty_ref counterpartyRef, ltc. additional_remarks additionalRemarks "
 				+ "FROM long_term_contract ltc " 
 				+ "LEFT JOIN company_team ib ON ltc.int_bu = ib.id "
-				+ "LEFT JOIN company cp ON ltc.company = cp.id " 
+				+ "LEFT JOIN company cp ON ltc.counterparty = cp.id " 
 				+ "LEFT JOIN contract_status cs ON ltc.status_id = cs.id "
 				+ "LEFT JOIN user t ON ltc.trader_id = t.id "
 				+ "LEFT JOIN user o ON ltc.operator_id = o.id " 
@@ -49,7 +51,7 @@ public abstract class LongTermContractSearchService {
 		if (request.getTrader() != null)
 			sql += "and ltc.trader_id = " + request.getTrader().getId() + " ";
 		if (request.getOperator() != null)
-			sql += "and ltc.operator_id = " + request.getTrader().getId() + " ";
+			sql += "and ltc.operator_id = " + request.getOperator().getId() + " ";
 		if (request.getBroker() != null)
 			sql += "and ltc.broker_id = " + request.getBroker().getId() + " ";
 		if (request.getContractCreateDateFrom() != null) {

@@ -1,9 +1,9 @@
 package com.bpt.ui.view.finance.receivepayment;
 
-import com.bpt.entity.Contract;
+import com.bpt.entity.LcResourceMapping;
 
 public interface SelectContractAfter {
 
-	public void selectAfter(Contract contract);
+	public void selectAfter(LcResourceMapping lcResourceMapping);
 
 }

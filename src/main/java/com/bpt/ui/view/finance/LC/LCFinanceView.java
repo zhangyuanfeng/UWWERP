@@ -19,6 +19,7 @@ import com.bpt.ui.view.finance.FinanceView;
 import com.bpt.ui.view.physical.Contract.LC.BrowseLCWindow;
 import com.bpt.util.EnumUtil;
 import com.bpt.util.ListViewAnnotation;
+import com.bpt.util.StringUtils;
 import com.constant.ItemConstants;
 import com.constant.LCStatus;
 import com.constant.StringConstants;
@@ -51,6 +52,7 @@ public class LCFinanceView extends CustomComponent implements BaseView, LCFinanc
 
 	private ApplicationContext context;
 
+	private Item lcStatus;
 	private MenuBar status;
 	private Table table;
 	private EditLCWindow editLCWindow;
@@ -122,10 +124,17 @@ public class LCFinanceView extends CustomComponent implements BaseView, LCFinanc
 				item.setChecked(false);
 			}
 
-			selectedItem.setChecked(true);
-
 			container.removeAllItems();
-			container.addAll(lcService.findByStatus(item));
+			
+			if (item == lcStatus) {
+				selectedItem.setChecked(false);
+				container.addAll(lcService.findAll());
+				lcStatus = null;
+			} else {
+				selectedItem.setChecked(true);
+				container.addAll(lcService.findByStatus(item));
+				lcStatus = item;
+			}
 		}
 
 	}
@@ -142,9 +151,10 @@ public class LCFinanceView extends CustomComponent implements BaseView, LCFinanc
 		container = new BeanItemContainer<Letterofcredit>(Letterofcredit.class);
 		table.setContainerDataSource(container);
 
+		table.setColumnHeader("id", StringConstants.LC_ID);
 		table.setColumnHeader("lcReference", StringConstants.LC_Reference);
-		table.setColumnHeader("lcShortDesc", StringConstants.LC_SHORT_DESC);
 		table.setColumnHeader("lcDate",StringConstants.LC_Date);
+		table.setColumnHeader("beneficiary", StringConstants.Beneficiary);
 		table.setColumnHeader("imported",StringConstants.Import_Export);
 		table.setColumnHeader("status", StringConstants.STATUS);
 		table.setColumnHeader("issuingBank", StringConstants.Issuing_Bank);
@@ -153,13 +163,22 @@ public class LCFinanceView extends CustomComponent implements BaseView, LCFinanc
 		table.setColumnHeader("currency", StringConstants.LC_Currency);
 		table.setColumnHeader("type", StringConstants.LC_Type);
 		table.setColumnHeader("actualLCExpiryDate", StringConstants.Expiry_Date);
+		table.setColumnHeader("createBy", StringConstants.Operater);
 		table.setColumnHeader("action", StringConstants.ACTION);
+		
+		table.addGeneratedColumn("beneficiary", new ColumnGenerator() {
+			@Override
+			public Object generateCell(final Table source, final Object itemId, Object columnId) {
+				Letterofcredit elementData = (Letterofcredit) itemId;
+				if (elementData.getApplicant() == null)
+					return new Label();
+				else {
+					return new Label(elementData.getApplicant().getCompanyCode());
+				}
+			}
+		});
 
-		table.addGeneratedColumn("status", new ColumnGenerator() { // or instead
-																	// of
-																	// "Action"
-																	// you can
-																	// add ""
+		table.addGeneratedColumn("status", new ColumnGenerator() {
 			@Override
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
 				Letterofcredit elementData = (Letterofcredit) itemId;
@@ -168,14 +187,7 @@ public class LCFinanceView extends CustomComponent implements BaseView, LCFinanc
 			}
 		});
 
-		table.addGeneratedColumn("lcAmount", new ColumnGenerator() { // or
-																		// instead
-																		// of
-																		// "Action"
-																		// you
-																		// can
-																		// add
-																		// ""
+		table.addGeneratedColumn("lcAmount", new ColumnGenerator() {
 			@Override
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
 				Letterofcredit elementData = (Letterofcredit) itemId;
@@ -186,14 +198,7 @@ public class LCFinanceView extends CustomComponent implements BaseView, LCFinanc
 			}
 		});
 
-		table.addGeneratedColumn("issuingBank", new ColumnGenerator() { // or
-																		// instead
-																		// of
-																		// "Action"
-																		// you
-																		// can
-																		// add
-																		// ""
+		table.addGeneratedColumn("issuingBank", new ColumnGenerator() {
 			@Override
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
 				Letterofcredit elementData = (Letterofcredit) itemId;
@@ -206,14 +211,7 @@ public class LCFinanceView extends CustomComponent implements BaseView, LCFinanc
 			}
 		});
 
-		table.addGeneratedColumn("currency", new ColumnGenerator() { // or
-																		// instead
-																		// of
-																		// "Action"
-																		// you
-																		// can
-																		// add
-																		// ""
+		table.addGeneratedColumn("currency", new ColumnGenerator() {
 			@Override
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
 				Letterofcredit elementData = (Letterofcredit) itemId;
@@ -226,11 +224,7 @@ public class LCFinanceView extends CustomComponent implements BaseView, LCFinanc
 			}
 		});
 
-		table.addGeneratedColumn("type", new ColumnGenerator() { // or instead
-																	// of
-																	// "Action"
-																	// you can
-																	// add ""
+		table.addGeneratedColumn("type", new ColumnGenerator() {
 			@Override
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
 				Letterofcredit elementData = (Letterofcredit) itemId;
@@ -240,6 +234,21 @@ public class LCFinanceView extends CustomComponent implements BaseView, LCFinanc
 					return new Label();
 				}
 
+			}
+		});
+		
+		table.addGeneratedColumn("createBy", new ColumnGenerator() {
+			@Override
+			public Object generateCell(final Table source, final Object itemId, Object columnId) {
+				Letterofcredit elementData = (Letterofcredit) itemId;
+				if (elementData.getCreateBy() == null)
+					return new Label();
+				else {
+					String Operater = StringUtils.ObjectToString(elementData.getCreateBy().getLastname());
+					Operater += StringUtils.ObjectToString(elementData.getCreateBy().getFirstname());
+					
+					return new Label(Operater);
+				}
 			}
 		});
 
@@ -275,8 +284,8 @@ public class LCFinanceView extends CustomComponent implements BaseView, LCFinanc
 			}
 		});
 
-		table.setVisibleColumns("lcReference", "lcShortDesc", "lcDate", "imported", "status", "issuingBank", "lcAmount","settledAmt",
-				"currency", "type", "actualLCExpiryDate", "action");
+		table.setVisibleColumns("id", "lcReference", "lcDate", "beneficiary", "imported", "status", "issuingBank", "lcAmount","settledAmt",
+				"currency", "type", "actualLCExpiryDate", "createBy", "action");
 		table.setSizeFull();
 
 		return table;

@@ -100,6 +100,10 @@ public class ContractresourceAmend implements Serializable {
 	private Port dischargingPort;
 
 	@ManyToOne(fetch = FetchType.EAGER)
+	@JoinColumn(name = "basis_port_id")
+	private Port basisPort;
+
+	@ManyToOne(fetch = FetchType.EAGER)
 	@JoinColumn(name = "incoterms_id")
 	private Item incoterms;
 
@@ -148,11 +152,10 @@ public class ContractresourceAmend implements Serializable {
 
 	@Column(name = "latest_ciq_date_desc")
 	private String latestCiqDateDesc;
-	
+
 	@Column(name = "pre_insurance")
 	private String preInsurance;
 
-	
 	// 用于增加资源单 设置价格信息时 临时存储价格信息
 	@Transient
 	private List<ContractResourcePrice> contractResourcePrices = new ArrayList<ContractResourcePrice>();
@@ -497,6 +500,13 @@ public class ContractresourceAmend implements Serializable {
 		this.preInsurance = preInsurance;
 	}
 
+	public Port getBasisPort() {
+		return basisPort;
+	}
+
+	public void setBasisPort(Port basisPort) {
+		this.basisPort = basisPort;
+	}
 
 	@Override
 	public int hashCode() {

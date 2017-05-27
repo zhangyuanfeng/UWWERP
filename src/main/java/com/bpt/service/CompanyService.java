@@ -58,6 +58,12 @@ public class CompanyService {
 		return companyRepository.findAllActiveOrderByCompanyCode(status);
 	}
 	
+	public List<Company> findActiveByCompanyTypeId(int gourpid){
+		Item status = new Item();
+		status.setId(ItemConstants.COMPANY_APPROVE);
+		return companyRepository.findActiveByCompanyTypeId(status,gourpid);
+	}
+	
 	public Page<Company> findAll(Pageable pageable) {
 		return companyRepository.findAll(null,pageable);
 	}

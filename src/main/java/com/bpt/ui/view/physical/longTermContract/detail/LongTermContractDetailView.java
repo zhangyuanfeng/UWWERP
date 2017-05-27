@@ -241,10 +241,10 @@ public class LongTermContractDetailView extends CustomComponent {
 		mainLayout.addComponent(infoPanel);
 		
 		infoPanel.setWidth("");
-		infoPanel.setHeader("Offer Detail");
+		infoPanel.setHeader("Long Term Contract Detail");
 
 		// gridview
-		infoGrid = new GridLayout(6, 4);
+		infoGrid = new GridLayout(6, 6);
 		infoPanel.addBodyContent(infoGrid);
 		
 		infoGrid.addStyleName("erp-form-view");
@@ -285,7 +285,6 @@ public class LongTermContractDetailView extends CustomComponent {
 		infoGrid.removeAllComponents();
 		infoGrid.removeStyleName("erp-form-view");
 		infoGrid.setSpacing(true);
-		infoGrid.removeStyleName("erp-form-view");
 		infoGrid.addStyleName("erp-form");
 
 		// 长协合同号
@@ -293,7 +292,7 @@ public class LongTermContractDetailView extends CustomComponent {
 		ltContractRefLabel.addStyleName("erp-form-label");
 		ltContractRefTxt = new TextField();
 		ltContractRefTxt.addStyleName("erp-form-control");
-		statusTxt.setEnabled(false);
+		ltContractRefTxt.setEnabled(false);
 
 		// 状态
 		Label statusLabel = new Label(StringConstants.STATUS);
@@ -530,6 +529,7 @@ public class LongTermContractDetailView extends CustomComponent {
 		Label contractDateLabel = new Label(StringConstants.LongTermContract_Date);
 		contractDateLabel.addStyleName("erp-form-label");
 		contractDateField = new DateField();
+		contractDateField.setDateFormat("yyyy-MM-dd");
 		contractDateField.setValue(new Date());
 		contractDateField.addStyleName("erp-form-control");
 		contractDateField.setRequired(true);
@@ -550,6 +550,7 @@ public class LongTermContractDetailView extends CustomComponent {
 		Label contractExpiredDateLabel = new Label(StringConstants.LongTermContractExpired_Date);
 		contractExpiredDateLabel.addStyleName("erp-form-label");
 		contractExpiredDateField = new DateField();
+		contractExpiredDateField.setDateFormat("yyyy-MM-dd");
 		contractExpiredDateField.setValue(new Date());
 		contractExpiredDateField.addStyleName("erp-form-control");
 		contractExpiredDateField.setRequired(true);
@@ -609,7 +610,6 @@ public class LongTermContractDetailView extends CustomComponent {
 		quantityUnitBox.setItemCaptionMode(ItemCaptionMode.PROPERTY);
 		quantityUnitBox.setItemCaptionPropertyId("name");
 		quantityUnitBox.setNullSelectionAllowed(false);
-		quantityUnitBox.setValue(itemService.findById(ItemConstants.ITEM_WMT));
 
 		Item WMT = itemService.findByItemGroupAndName(unitValueGroup, "WMT");
 		quantityUnitBox.select(WMT);
@@ -689,91 +689,89 @@ public class LongTermContractDetailView extends CustomComponent {
 	// 显示主项信息Label界面的创建
 	public void buildInfo() {
 		infoGrid.removeAllComponents();
-		infoGrid.setSpacing(false);
-		infoGrid.addStyleName("erp-form-view");
-		infoGrid.setSpacing(false);
 		infoGrid.removeStyleName("erp-form");
+		infoGrid.setSpacing(false);
 		infoGrid.addStyleName("erp-form-view");
 
 		// 长协合同号
 		Label ltContractRef = new Label(StringConstants.LongTermContract_ref);
-		ltContractRef.addStyleName("erp-form-label");
+		ltContractRef.addStyleName("erp-control-label");
 		ltContractRefLabel = new Label();
 		ltContractRefLabel.addStyleName("erp-form-control");
 
 		// 状态
 		Label status = new Label(StringConstants.STATUS);
-		status.addStyleName("erp-form-label");
+		status.addStyleName("erp-control-label");
 		statusLabel = new Label();
 		statusLabel.addStyleName("erp-form-control");
 
 		// 对手方
 		Label counterparty = new Label(StringConstants.LongTermContract_Counterparty);
-		counterparty.addStyleName("erp-form-label");
+		counterparty.addStyleName("erp-control-label");
 		counterpartyLabel = new Label();
 		counterpartyLabel.addStyleName("erp-form-control");
 
 		// 中介方
 		Label broker = new Label(StringConstants.LongTermContract_broker);
-		broker.addStyleName("erp-form-label");
+		broker.addStyleName("erp-control-label");
 		brokerLabel = new Label();
 		brokerLabel.addStyleName("erp-form-control");
 
 		// 实际买家/等同效力方
 		Label regardAs = new Label(StringConstants.LongTermContract_regardAs);
-		regardAs.addStyleName("erp-form-label");
+		regardAs.addStyleName("erp-control-label");
 		regardAsLabel = new Label();
 		regardAsLabel.addStyleName("erp-form-control");
 
 		// Counterparty Ref.
 		Label counterpartyRef = new Label(StringConstants.COUNTERPARY_REF);
-		counterpartyRef.addStyleName("erp-form-label");
+		counterpartyRef.addStyleName("erp-control-label");
 		counterpartyRefLabel = new Label();
 		counterpartyRefLabel.addStyleName("erp-form-control");
 
 		// 交易员
 		Label trader = new Label(StringConstants.Trader);
-		trader.addStyleName("erp-form-label");
+		trader.addStyleName("erp-control-label");
 		traderLabel = new Label();
 		traderLabel.addStyleName("erp-form-control");
 
 		Label intBu = new Label(StringConstants.Int_BU);
-		intBu.addStyleName("erp-form-label");
+		intBu.addStyleName("erp-control-label");
 		intBuLabel = new Label();
 		intBuLabel.addStyleName("erp-form-control");
 
 		// 合同签署日
 		Label contractDate= new Label(StringConstants.LongTermContract_Date);
-		contractDate.addStyleName("erp-form-label");
+		contractDate.addStyleName("erp-control-label");
 		contractDateLabel = new Label();
 		contractDateLabel.addStyleName("erp-form-control");
 
 		// 合同有效期
-		Label contractExpiredDate= new Label(StringConstants.LongTermContractExpired_Date);
-		contractExpiredDate.addStyleName("erp-form-label");
+		Label contractExpiredDate = new Label(StringConstants.LongTermContractExpired_Date);
+		contractExpiredDate.addStyleName("erp-control-label");
 		contractExpiredDateLabel = new Label();
 		contractExpiredDateLabel.addStyleName("erp-form-control");
 
 		// 操作员
 		Label operator = new Label(StringConstants.OPERATION_USER);
-		operator.addStyleName("erp-form-label");
+		operator.addStyleName("erp-control-label");
 		operatorLabel = new Label();
 		operatorLabel.addStyleName("erp-form-control");
 
 		// 长协重量
-		Label quantity= new Label(StringConstants.QUANTITY);
-		operator.addStyleName("erp-form-label");
+		Label quantity = new Label(StringConstants.QUANTITY);
+		quantity.addStyleName("erp-control-label");
 		quantityLabel = new Label();
 		quantityLabel.addStyleName("erp-form-control");
 
 		// 重量单位
-		Label quantityUnit= new Label(StringConstants.Unit);
+		Label quantityUnit = new Label(StringConstants.Unit);
 		quantityUnit.addStyleName("erp-control-label");
 		quantityUnitLabel = new Label();
 		quantityUnitLabel.addStyleName("erp-form-control");
 
-		Label additionalRemarks= new Label("Additional Remarks");
-		additionalRemarks.addStyleName("erp-form-label");
+		Label additionalRemarks = new Label("Additional Remarks");
+		additionalRemarks.addStyleName("erp-control-label");
 		additionalRemarksLabel = new Label();
 		additionalRemarksLabel.addStyleName("erp-form-control");
 
@@ -908,6 +906,9 @@ public class LongTermContractDetailView extends CustomComponent {
 
 	// 主项中点击提交的方法
 	public void submit() {	
+		if (counterpartyBox.getValue() != null)
+			longTermContract.setCounterparty((Company) counterpartyBox.getValue());
+		
 		if (intBuBox.getValue() != null)
 			longTermContract.setIntBu((CompanyTeam) intBuBox.getValue());
 		

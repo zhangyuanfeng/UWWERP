@@ -54,7 +54,7 @@ public class LongTermContractSearch extends Window {
 	private ComboBox counterpartyBox;
 	private ComboBox statusBox;
 	private ComboBox traderBox;
-	private TextField operatorTxt;
+	private ComboBox operatorBox;
 	private ComboBox brokerBox;
 	private DateField contractDateFromField;
 	private DateField contractDateToField;
@@ -111,6 +111,9 @@ public class LongTermContractSearch extends Window {
 		ensurebtn.addClickListener(e -> {
 			longTermContractRequest = new LongTermContractRequest();
 			
+			if (counterpartyBox.getValue() != null)
+				longTermContractRequest.setCounterparty((Company) counterpartyBox.getValue());
+			
 			if (intBuBox.getValue() != null)
 				longTermContractRequest.setIntBu((CompanyTeam) intBuBox.getValue());
 			
@@ -132,9 +135,11 @@ public class LongTermContractSearch extends Window {
 			if (contractExpiredDateToField.getValue() != null)
 				longTermContractRequest.setContractExpiredDateTo(contractExpiredDateToField.getValue());
 			
-			longTermContractRequest.setQuantityFrom(NumberUtils.parseDouble(quantityFromTxt.getValue()));
+			if (!StringUtils.isTrimEmpty(quantityFromTxt.getValue()))
+				longTermContractRequest.setQuantityFrom(NumberUtils.parseDouble(quantityFromTxt.getValue()));
 			
-			longTermContractRequest.setQuantityTo(NumberUtils.parseDouble(quantityToTxt.getValue()));
+			if (!StringUtils.isTrimEmpty(quantityToTxt.getValue()))
+				longTermContractRequest.setQuantityTo(NumberUtils.parseDouble(quantityToTxt.getValue()));
 			
 			if (quantityUnitBox.getValue() != null)
 				longTermContractRequest.setQuantityUnit((Item) quantityUnitBox.getValue());
@@ -155,20 +160,20 @@ public class LongTermContractSearch extends Window {
 	}
 
 	public GridLayout buildGrid() {
-		GridLayout infoGrid = new GridLayout(4, 5);
+		GridLayout infoGrid = new GridLayout(4, 7);
 		infoGrid.setWidth("100%");
 		infoGrid.addStyleName("erp-form");
 		infoGrid.setSpacing(true);
 
 		// 长协合同号
 		Label ltContractRefLabel = new Label(StringConstants.LongTermContract_ref);
-		ltContractRefLabel.addStyleName("erp-form-label");
+		ltContractRefLabel.addStyleName("erp-control-label");
 		ltContractRefTxt = new TextField();
 		ltContractRefTxt.addStyleName("erp-form-control");
 
 		// 状态
 		Label statusLabel = new Label(StringConstants.STATUS);
-		statusLabel.addStyleName("erp-form-label");
+		statusLabel.addStyleName("erp-control-label");
 		statusBox = new ComboBox();
 		statusBox.addStyleName("erp-form-control");
 		List<ContractStatus> contractStatusList = contractStatusService.findStatusName("Long Term");
@@ -180,7 +185,7 @@ public class LongTermContractSearch extends Window {
 		
 		// 对手方
 		Label counterpartyLabel = new Label(StringConstants.LongTermContract_Counterparty);
-		counterpartyLabel.addStyleName("erp-form-label");
+		counterpartyLabel.addStyleName("erp-control-label");
 		counterpartyBox = new ComboBox();
 		counterpartyBox.addStyleName("erp-form-control");
 		List<Company> counterpartyList = companyService.findByCompanyTypeId(ItemConstants.ITEM_TRADER);
@@ -192,10 +197,8 @@ public class LongTermContractSearch extends Window {
 
 		// 中介方
 		Label brokerLabel = new Label(StringConstants.LongTermContract_broker);
-		brokerLabel.addStyleName("erp-form-label");
+		brokerLabel.addStyleName("erp-control-label");
 		brokerBox = new ComboBox();
-		brokerBox.setRequired(true);
-		brokerBox.setRequiredError("Long Term Contract Broker can not be null.");
 		brokerBox.addStyleName("erp-form-control");
 		List<Company> brokerList = companyService.findByCompanyTypeId(ItemConstants.ITEM_BROKER);
 		BeanItemContainer<Company> brokerContainer = new BeanItemContainer<Company>(Company.class);
@@ -206,7 +209,7 @@ public class LongTermContractSearch extends Window {
 
 		// 实际买家/等同效力方
 		Label regardAsLabel = new Label(StringConstants.LongTermContract_regardAs);
-		regardAsLabel.addStyleName("erp-form-label");
+		regardAsLabel.addStyleName("erp-control-label");
 		regardAsBox = new ComboBox();
 		regardAsBox.addStyleName("erp-form-control");
 		List<Company> regardAsList = companyService.findByCompanyTypeId(ItemConstants.ITEM_CHINESE_COMPANY);
@@ -218,13 +221,13 @@ public class LongTermContractSearch extends Window {
 
 		// Counterparty Ref.
 		Label counterpartyRefLabel = new Label(StringConstants.COUNTERPARY_REF);
-		counterpartyRefLabel.addStyleName("erp-form-label");
+		counterpartyRefLabel.addStyleName("erp-control-label");
 		counterpartyRefTxt = new TextField();
 		counterpartyRefTxt.addStyleName("erp-form-control");
 
 		// 交易员
 		Label traderLabel = new Label(StringConstants.Trader);
-		traderLabel.addStyleName("erp-form-label");
+		traderLabel.addStyleName("erp-control-label");
 		traderBox = new ComboBox();
 		traderBox.addStyleName("erp-form-control");
 		List<User> TraderValueList = userService.findTraderAndOperationUser();
@@ -236,7 +239,7 @@ public class LongTermContractSearch extends Window {
 
 		// 业务部门
 		Label intBuLabel = new Label(StringConstants.Int_BU);
-		intBuLabel.addStyleName("erp-form-label");
+		intBuLabel.addStyleName("erp-control-label");
 		intBuBox = new ComboBox();
 		intBuBox.addStyleName("erp-form-control");
 		List<CompanyTeam> teamList = userMemberService.findTeamByDepartmentName("Business Department");
@@ -246,14 +249,16 @@ public class LongTermContractSearch extends Window {
 		intBuBox.setItemCaptionMode(ItemCaptionMode.EXPLICIT);
 
 		Label contractDateLabel = new Label(StringConstants.LongTermContract_Date);
-		contractDateLabel.addStyleName("erp-form-label");
+		contractDateLabel.addStyleName("erp-control-label");
 		
 		contractDateFromField = new DateField();
+		contractDateFromField.setDateFormat("yyyy-MM-dd");
 		contractDateFromField.addStyleName("erp-form-control");
-		contractDateFromField.setWidth("100px");
+		contractDateFromField.setWidth("120px");
 		contractDateToField = new DateField();
+		contractDateFromField.setDateFormat("yyyy-MM-dd");
 		contractDateToField.addStyleName("erp-form-control");
-		contractDateToField.setWidth("100px");
+		contractDateToField.setWidth("120px");
 		
 		HorizontalLayout contractDateLayout = new HorizontalLayout();
 		contractDateLayout.addComponent(contractDateFromField);
@@ -262,33 +267,40 @@ public class LongTermContractSearch extends Window {
 
 		// 合同有效期
 		Label contractExpiredDateLabel = new Label(StringConstants.LongTermContractExpired_Date);
-		contractExpiredDateLabel.addStyleName("erp-form-label");
+		contractExpiredDateLabel.addStyleName("erp-control-label");
 		
 		contractExpiredDateFromField = new DateField();
+		contractExpiredDateFromField.setDateFormat("yyyy-MM-dd");
 		contractExpiredDateFromField.addStyleName("erp-form-control");
-		contractExpiredDateFromField.setWidth("100px");
+		contractExpiredDateFromField.setWidth("120px");
 		contractExpiredDateToField = new DateField();
+		contractExpiredDateToField.setDateFormat("yyyy-MM-dd");
 		contractExpiredDateToField.addStyleName("erp-form-control");
-		contractExpiredDateToField.setWidth("100px");
+		contractExpiredDateToField.setWidth("120px");
 		
 		HorizontalLayout contractExpiredDateLayout = new HorizontalLayout();
-		contractDateLayout.addComponent(contractExpiredDateFromField);
-		contractDateLayout.addComponent(new Label("-"));
-		contractDateLayout.addComponent(contractExpiredDateToField);
+		contractExpiredDateLayout.addComponent(contractExpiredDateFromField);
+		contractExpiredDateLayout.addComponent(new Label("-"));
+		contractExpiredDateLayout.addComponent(contractExpiredDateToField);
 
 		// 操作员
 		Label operatorLabel = new Label(StringConstants.OPERATION_USER);
-		operatorLabel.addStyleName("erp-form-label");
-		operatorTxt = new TextField();
-		operatorTxt.addStyleName("erp-form-control");
-
+		operatorLabel.addStyleName("erp-control-label");
+		operatorBox = new ComboBox();
+		operatorBox.addStyleName("erp-form-control");
+		List<User> operatorList = userService.findTraderAndOperationUser();
+		BeanItemContainer<User> operatorContainer = new BeanItemContainer<User>(User.class);
+		operatorContainer.addAll(operatorList);
+		operatorBox.setContainerDataSource(operatorContainer);
+		operatorBox.setItemCaptionMode(ItemCaptionMode.PROPERTY);
+		operatorBox.setItemCaptionPropertyId("userid");
 		// 长协重量
 		Label quantityLabel = new Label(StringConstants.QUANTITY);
-		operatorLabel.addStyleName("erp-form-label");
+		operatorLabel.addStyleName("erp-control-label");
 		
 		quantityFromTxt = new TextField();
 		quantityFromTxt.addStyleName("erp-form-control");
-		quantityFromTxt.setWidth("100px");
+		quantityFromTxt.setWidth("120px");
 		
 		quantityFromTxt.addValidator(new RegexpValidator("^(\\-?)\\d{1,10}(.\\d{0,2})?$",
 				"The Quantity is a Double and has 1-2 decimal places."));
@@ -303,7 +315,7 @@ public class LongTermContractSearch extends Window {
 		
 		quantityToTxt = new TextField();
 		quantityToTxt.addStyleName("erp-form-control");
-		quantityToTxt.setWidth("100px");
+		quantityToTxt.setWidth("120px");
 		
 		quantityToTxt.addValidator(new RegexpValidator("^(\\-?)\\d{1,10}(.\\d{0,2})?$",
 				"The Quantity is a Double and has 1-2 decimal places."));
@@ -317,9 +329,9 @@ public class LongTermContractSearch extends Window {
 		});
 		
 		HorizontalLayout quantityLayout = new HorizontalLayout();
-		contractDateLayout.addComponent(quantityFromTxt);
-		contractDateLayout.addComponent(new Label("-"));
-		contractDateLayout.addComponent(quantityToTxt);
+		quantityLayout.addComponent(quantityFromTxt);
+		quantityLayout.addComponent(new Label("-"));
+		quantityLayout.addComponent(quantityToTxt);
 
 		// 重量单位
 		Label quantityUnitLabel = new Label(StringConstants.Unit);
@@ -334,39 +346,39 @@ public class LongTermContractSearch extends Window {
 		quantityUnitBox.setContainerDataSource(unitValueContainer);
 		quantityUnitBox.setItemCaptionMode(ItemCaptionMode.PROPERTY);
 		quantityUnitBox.setItemCaptionPropertyId("name");
-		quantityUnitBox.setNullSelectionAllowed(false);
-		quantityUnitBox.setValue(itemService.findById(ItemConstants.ITEM_WMT));
 
 		infoGrid.addComponent(ltContractRefLabel, 0, 0);
 		infoGrid.addComponent(ltContractRefTxt, 1, 0);
-		infoGrid.addComponent(statusLabel, 4, 0);
-		infoGrid.addComponent(statusBox, 5, 0);
+		infoGrid.addComponent(statusLabel, 2, 0);
+		infoGrid.addComponent(statusBox, 3, 0);
 
 		infoGrid.addComponent(counterpartyLabel, 0, 1);
 		infoGrid.addComponent(counterpartyBox, 1, 1);
-		infoGrid.addComponent(brokerLabel, 2, 1);
-		infoGrid.addComponent(brokerBox, 3, 1);
-		infoGrid.addComponent(regardAsLabel, 4, 1);
-		infoGrid.addComponent(regardAsBox, 5, 1);
+		infoGrid.addComponent(regardAsLabel, 2, 1);
+		infoGrid.addComponent(regardAsBox, 3, 1);
 
 		infoGrid.addComponent(counterpartyRefLabel, 0, 2);
 		infoGrid.addComponent(counterpartyRefTxt, 1, 2);
-		infoGrid.addComponent(traderLabel, 2, 2);
-		infoGrid.addComponent(traderBox, 3, 2);
-		infoGrid.addComponent(intBuLabel, 4, 2);
-		infoGrid.addComponent(intBuBox, 5, 2);
+		infoGrid.addComponent(brokerLabel, 2, 2);
+		infoGrid.addComponent(brokerBox, 3, 2);
+		
+		infoGrid.addComponent(traderLabel, 0, 3);
+		infoGrid.addComponent(traderBox, 1, 3);
+		infoGrid.addComponent(intBuLabel, 2, 3);
+		infoGrid.addComponent(intBuBox, 3, 3);
 
-		infoGrid.addComponent(contractDateLabel, 0, 3);
-		infoGrid.addComponent(contractDateLayout, 1, 3);
-		infoGrid.addComponent(contractExpiredDateLabel, 2, 3);
-		infoGrid.addComponent(contractExpiredDateLayout, 3, 3);
-		infoGrid.addComponent(operatorLabel, 4, 3);
-		infoGrid.addComponent(operatorTxt, 5, 3);
+		infoGrid.addComponent(contractDateLabel, 0, 4);
+		infoGrid.addComponent(contractDateLayout, 1, 4);
+		infoGrid.addComponent(contractExpiredDateLabel, 2, 4);
+		infoGrid.addComponent(contractExpiredDateLayout, 3, 4);
+		
+		infoGrid.addComponent(operatorLabel, 0, 5);
+		infoGrid.addComponent(operatorBox, 1, 5);
 
-		infoGrid.addComponent(quantityLabel, 0, 4);
-		infoGrid.addComponent(quantityLayout, 1, 4);
-		infoGrid.addComponent(quantityUnitLabel, 2, 4);
-		infoGrid.addComponent(quantityUnitBox, 3, 4);
+		infoGrid.addComponent(quantityLabel, 0, 6);
+		infoGrid.addComponent(quantityLayout, 1, 6);
+		infoGrid.addComponent(quantityUnitLabel, 2, 6);
+		infoGrid.addComponent(quantityUnitBox, 3, 6);
 
 		return infoGrid;
 	}
@@ -384,7 +396,7 @@ public class LongTermContractSearch extends Window {
 		if (longTermContractRequest.getTrader() != null)
 			traderBox.setValue(longTermContractRequest.getTrader());
 		if (longTermContractRequest.getOperator() != null)
-			operatorTxt.setValue(longTermContractRequest.getOperator().getUserid());
+			operatorBox.setValue(longTermContractRequest.getOperator());
 		if (longTermContractRequest.getBroker() != null)
 			brokerBox.setValue(longTermContractRequest.getBroker());
 		if (longTermContractRequest.getContractDateFrom() != null)

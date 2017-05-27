@@ -136,6 +136,8 @@ public class EditLCWindow extends Window {
     private Table fileTable;
     private ContractShipmentEventService contractShipmentEventService;
     private  ContractShipmentEvent  contractShipmentEvent;
+    /*LC TYPE CONTAINER*/
+    private BeanItemContainer<Item> LCTypeValueContainer; 
     
 	
 	public EditLCWindow(@Autowired ApplicationContext context, LCFinanceRefresh lcRefresh)  {  
@@ -455,14 +457,8 @@ public class EditLCWindow extends Window {
 		LCType.addStyleName("erp-form-label");
 		LCTypeValue = new ComboBox();
 		LCTypeValue.addStyleName("erp-form-control");
-		ItemGroup LCTypeValueGroup = new ItemGroup();
-		LCTypeValueGroup.setId(ItemConstants.GROUP_LC_TYPE);
-		List<Item> LCTypeValueList = itemService.findByItemGroup(LCTypeValueGroup);
-		BeanItemContainer<Item> LCTypeValueContainer = new BeanItemContainer<Item>(Item.class);
-		LCTypeValueContainer.addAll(LCTypeValueList);
-		LCTypeValue.setContainerDataSource(LCTypeValueContainer);
-		LCTypeValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
-		LCTypeValue.setItemCaptionPropertyId("name");	
+			
+		
 		
 		Label IssuingBank = new Label(StringConstants.Issuing_Bank);
 		IssuingBank.addStyleName("erp-form-label");
@@ -703,6 +699,26 @@ public class EditLCWindow extends Window {
 			DecimalFormat df = new DecimalFormat("#.00");
 			
 			ImportedLabel.setValue(lc.getImported());
+			
+			/*根据lc是进口出口处理LC TYPE**/
+			if(lc.getImported().equals("Export")){
+				ItemGroup LCTypeValueGroup = new ItemGroup();
+				LCTypeValueGroup.setId(ItemConstants.LC_Export_Type);
+				List<Item> LCTypeValueList = itemService.findByItemGroup(LCTypeValueGroup);
+				LCTypeValueContainer = new BeanItemContainer<Item>(Item.class);
+				LCTypeValueContainer.addAll(LCTypeValueList);
+			}else{
+				ItemGroup LCTypeValueGroup = new ItemGroup();
+				LCTypeValueGroup.setId(ItemConstants.GROUP_LC_TYPE);
+				List<Item> LCTypeValueList = itemService.findByItemGroup(LCTypeValueGroup);
+				LCTypeValueContainer = new BeanItemContainer<Item>(Item.class);
+				LCTypeValueContainer.addAll(LCTypeValueList);
+			}
+			LCTypeValue.setContainerDataSource(LCTypeValueContainer);
+			LCTypeValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
+			LCTypeValue.setItemCaptionPropertyId("name");
+			
+			
 			if (lc.getRequestDate() != null)
 			RequestDateLabel.setValue(sdf.format(lc.getRequestDate()));
 			StatusLabel.setValue(lc.getStatus().getName());
@@ -745,9 +761,10 @@ public class EditLCWindow extends Window {
 			if (lc.getLatestShipmentDate() != null)
 				LatestShipmentDateLabel.setValue(sdf.format(lc.getLatestShipmentDate()));
 			
-			LCTypeValue.setValue(lc.getLcType());;
-			IssuingBankValue.setValue(lc.getIssueBank());;
-			LCDateValue.setValue(lc.getLcDate());;
+			LCTypeValue.setValue(lc.getLcType());
+			
+			IssuingBankValue.setValue(lc.getIssueBank());
+			LCDateValue.setValue(lc.getLcDate());
 			LCReferenceValue.setValue(lc.getLcReference());
 			LCDescValue.setValue(lc.getLcShortDesc());
 			ActualLCExpiryDateValue.setValue(lc.getActualLCExpiryDate());
@@ -788,6 +805,9 @@ public class EditLCWindow extends Window {
 			for(LcResourceMapping lcResourceMapping:lcResourceMappingList){			
 				contractt = lcResourceMapping.getResource().getContract();
 			}
+			
+			
+			
 			//获得合同的事件
 			Item eventItem=itemService.findById(ItemConstants.ITEM_CONTRACT);
 			contractShipmentEvent  =
