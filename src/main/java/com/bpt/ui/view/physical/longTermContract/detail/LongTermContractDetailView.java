@@ -611,9 +611,6 @@ public class LongTermContractDetailView extends CustomComponent {
 		quantityUnitBox.setItemCaptionPropertyId("name");
 		quantityUnitBox.setNullSelectionAllowed(false);
 
-		Item WMT = itemService.findByItemGroupAndName(unitValueGroup, "WMT");
-		quantityUnitBox.select(WMT);
-
 		quantityUnitBox.addValueChangeListener(e -> {
 			try {
 				quantityUnitBox.validate();
@@ -955,6 +952,7 @@ public class LongTermContractDetailView extends CustomComponent {
 		
 		List<LongTermContractCommodity> longTermContractCommodityList = longTermContractCommodityService.findByLongTermContract(longTermContract);
 		if (!ObjectUtils.isEmpty(longTermContractCommodityList)) {
+			int num = 1;
 			for (LongTermContractCommodity longTermContractCommodity : longTermContractCommodityList) {
 				if (longTermContractCommodity.getCommodity() == null)
 					continue;
@@ -969,7 +967,7 @@ public class LongTermContractDetailView extends CustomComponent {
 
 				commodityPanel.addStyleName("erp-mr-10");
 
-				commodityPanel.setHeader(commodity.getShortName());
+				commodityPanel.setHeader("Commodity Num. : " + num);
 
 				commodityPanel.setWidth("");
 
