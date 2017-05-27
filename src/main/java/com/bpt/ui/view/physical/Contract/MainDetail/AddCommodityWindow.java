@@ -1293,6 +1293,40 @@ public class AddCommodityWindow extends Window {
 			UI.getCurrent().addWindow(window);
 		});
 
+		// 复制首款价
+		Button copyProvisionalFinal = new Button(StringConstants.COPY_PROVISIONAL_PRICE);
+		copyProvisionalFinal.addStyleName("erp-btn erp-primary erp-mb-15");
+		finalBtnLayout.addComponent(copyProvisionalFinal);
+		copyProvisionalFinal.addClickListener((e) -> {
+			// 尾款类型
+			Item finalPriceType = itemService.findById(ItemConstants.ITEM_FINAL_PRICE);
+
+			// 首款类型
+			Item provisionalPriceType = new Item();
+			provisionalPriceType.setId(ItemConstants.ITEM_PROVISIONAL_PRICE);
+			List<ContractResourcePrice> prices = getContractResourcePriceBy(resourceItem, provisionalPriceType);
+			if (prices.size() == 0) {
+				NotificationUtil.show("Please Add the Provisional Price Before!");
+				return;
+			}
+			for (ContractResourcePrice price : prices) {
+				ContractResourcePrice finalPrice = new ContractResourcePrice();
+				finalPrice.setContractResource(price.getContractResource());
+				finalPrice.setComponentName(price.getComponentName());
+				finalPrice.setComponentDetail(price.getComponentDetail());
+				finalPrice.setUomType(price.getUomType());
+				finalPrice.setPrecision(price.getPrecision());
+				finalPrice.setIsFloorPrice(price.getIsFloorPrice());
+				finalPrice.setPriceType(finalPriceType);
+				resourceItem.addContractResourcePrice(finalPrice);
+			}
+
+			finalPriceContainer.removeAllItems();
+			finalPriceContainer.addAll(getContractResourcePriceBy(resourceItem, finalPriceType));
+			finalPriceTable.setPageLength(finalPriceContainer.size());
+
+		});
+
 		mainLayout.addComponents(finalPriceTable);
 		mainLayout.addComponent(finalBtnLayout);
 

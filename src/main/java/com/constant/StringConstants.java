@@ -1061,6 +1061,7 @@ public class StringConstants {
 	public static final String End_Date = "End Date";
 	public static final String Main_Detail = "Main Detail";
 	public static final String Main_BASIC_INFO = "Main Basic Info";
+	public static final String COPY_PROVISIONAL_PRICE = "Copy Provisional Price";
 	public static final String Main = "Main";
 	public static final String Contract_Close = "Contract Close";
 	public static final String Attachment_Type = "Attachment Type";
