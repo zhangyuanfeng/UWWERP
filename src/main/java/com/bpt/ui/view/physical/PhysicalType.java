@@ -5,6 +5,7 @@ import com.bpt.ui.view.physical.Contract.Cost.CostView;
 import com.bpt.ui.view.physical.Contract.Invoice.InvoiceView;
 import com.bpt.ui.view.physical.Contract.LC.LCView;
 import com.bpt.ui.view.physical.intention.IntentionView;
+import com.bpt.ui.view.physical.longTermContract.LongTermContractView;
 import com.bpt.ui.view.physical.noticeofdebet.NoticeDebetView;
 import com.bpt.ui.view.physical.Contract.Payment.PaymentView;
 import com.bpt.ui.view.physical.Contract.confirmpayment.ConfirmPaymentView;
@@ -20,6 +21,7 @@ import com.bpt.ui.view.physical.insurance.InsuranceMainView;
 public enum PhysicalType {
 
 //	ELEMENTDATA_HISTORY("指数", ElementDataView.ElementData_VIEW, "历史指数值"),
+	LONGTERMCONTRACT_VIEW("Long Term Contract",LongTermContractView.LONGTERMCONTRACT_VIEW,"Long Term Contract"),
 	CONTRACTiNTENTION_VIEW("Offer",IntentionView.INTENTION_VIEW,"Offer Book"),
 	CONTRACT_VIEW("Contract", ContractView.CONTRACT_VIEW, "Contract Book"),
 	COST_VIEW("Cost", CostView.CONTRACTCOST_VIEW, "Cost Book"),
