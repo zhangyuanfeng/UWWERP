@@ -1341,8 +1341,10 @@ public class AddCommodityWindow extends Window {
 		Item priceType = new Item();
 		priceType.setId(ItemConstants.ITEM_FINAL_PRICE);
 
-		resourcePriceQPService.deleteByContractResourcePrice(elementData);
-		contractresourcePriceService.delete(elementData);
+		if (elementData.getId() != null) {
+			resourcePriceQPService.deleteByContractResourcePrice(elementData);
+			contractresourcePriceService.delete(elementData);
+		}
 
 		finalPriceContainer.removeAllItems();
 		finalPriceContainer.addAll(getContractResourcePriceBy(resourceItem, priceType));
@@ -1375,7 +1377,11 @@ public class AddCommodityWindow extends Window {
 		Item priceType = new Item();
 		priceType.setId(ItemConstants.ITEM_PROVISIONAL_PRICE);
 
-		contractresourcePriceService.delete(elementData);
+		// 只有已经持久化的数据才可以这么干，需要先判断
+		if (elementData.getId() != null) {
+			resourcePriceQPService.deleteByContractResourcePrice(elementData);
+			contractresourcePriceService.delete(elementData);
+		}
 
 		provisionalPriceContainer.removeAllItems();
 		provisionalPriceContainer.addAll(getContractResourcePriceBy(resourceItem, priceType));

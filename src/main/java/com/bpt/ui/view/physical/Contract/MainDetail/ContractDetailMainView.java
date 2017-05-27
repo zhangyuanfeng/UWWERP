@@ -143,7 +143,7 @@ public class ContractDetailMainView extends CustomComponent {
 	private PortService portService;
 
 	private TaskService taskService;
-	
+
 	private RuntimeService runtimeService;
 
 	private ContractresourceService contractresourceService;
@@ -546,7 +546,7 @@ public class ContractDetailMainView extends CustomComponent {
 		ConCancel = new Button(StringConstants.Contract_Cancel);
 		ConCancel.addStyleName("erp-btn erp-primary");
 		mainInfoPanel.addHeaderComponents(ConCancel);
-		
+
 		cancelPost = new Button(StringConstants.Cancel_Post);
 		cancelPost.addStyleName("erp-btn erp-primary");
 		mainInfoPanel.addHeaderComponents(cancelPost);
@@ -576,8 +576,8 @@ public class ContractDetailMainView extends CustomComponent {
 		amendCancel.addClickListener(e -> {
 			ContactAmendCancelMessagBox();
 		});
-		
-		cancelPost.addClickListener(e->{
+
+		cancelPost.addClickListener(e -> {
 			ContactPostCancelMessagBox();
 		});
 
@@ -958,7 +958,7 @@ public class ContractDetailMainView extends CustomComponent {
 		table.setPageLength(table.getItemIds().size());
 
 	}
-	
+
 	public void ContactAmendMessagBox() {
 		// 消息提示框
 		MessageBox box = new MessageBox();
@@ -1029,7 +1029,7 @@ public class ContractDetailMainView extends CustomComponent {
 		});
 		UI.getCurrent().addWindow(box);
 	}
-	
+
 	public void ContactPostCancelMessagBox() {
 		// 消息提示框
 		MessageBox box = new MessageBox();
@@ -1043,23 +1043,23 @@ public class ContractDetailMainView extends CustomComponent {
 					.processVariableValueEquals("eventId", new Integer(contract.getId()).toString()).list();
 			boolean cancelPostFlag = true;
 			for (Task task : taskList) {
-				if(task.getName().equalsIgnoreCase("Team Leader Approve")){
+				if (task.getName().equalsIgnoreCase("Team Leader Approve")) {
 					runtimeService.messageEventReceived("cancelMessage", task.getExecutionId());
-				}else{
+				} else {
 					cancelPostFlag = false;
 				}
 			}
-			if(cancelPostFlag){
+			if (cancelPostFlag) {
 				ContractStatus cs = new ContractStatus();
 				cs.setId(ItemConstants.CONTRACT_STATUS_ContractDraft);
 				contract.setStatusId(cs);
 				contractService.save(contract);
-				
+
 				UI.getCurrent().getNavigator().navigateTo(ContractView.CONTRACT_VIEW);
 				ContractView view = (ContractView) UI.getCurrent().getNavigator().getCurrentView();
 				cs.setStatusName("Contract Draft");
 				view.updateData(cs);
-			}else{
+			} else {
 				NotificationUtil.error("Team Leader has approval this contract. Can't cancel the approval loop.");
 			}
 
@@ -1069,7 +1069,6 @@ public class ContractDetailMainView extends CustomComponent {
 		});
 		UI.getCurrent().addWindow(box);
 	}
-	
 
 	public void ContactAmendCancelMessagBox() {
 		// 消息提示框
@@ -2800,7 +2799,7 @@ public class ContractDetailMainView extends CustomComponent {
 			amend.setVisible(true);
 			amendPost.setVisible(false);
 			cancelPost.setVisible(false);
-		} else if (contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractPosted){
+		} else if (contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractPosted) {
 			cancelPost.setVisible(true);
 			Edit.setVisible(false);
 			amend.setVisible(false);
@@ -2813,7 +2812,7 @@ public class ContractDetailMainView extends CustomComponent {
 			amendCancel.setVisible(false);
 			StatusFulfilled.setVisible(false);
 			StatusClosed.setVisible(false);
-		}else {
+		} else {
 			cancelPost.setVisible(false);
 			Edit.setVisible(false);
 			amend.setVisible(false);
@@ -4018,33 +4017,33 @@ public class ContractDetailMainView extends CustomComponent {
 
 	public void deleteContractResource(Contractresource resourceItem) {
 
-		Double useAmount = contractresourceService.findCounterPartyAmnout(resourceItem.getCounterpartyResource());
+		Double useAmount = contractresourceService.findCounterPartyAmnout(resourceItem);
 		if (useAmount != null) {
 			NotificationUtil.show("This Resouce has been allocated, Cannot be delete!");
-		} else {
-			resourcePriceQPService.deleteByContractresource(resourceItem);
-			// 删除resourceComponent之前，先删除resourceComponentPenalty
-			List<ResourceComponent> resourceComponentList = resourceComponentService
-					.findByContractresource(resourceItem);
-			for (ResourceComponent resourceComponent : resourceComponentList) {
-				resourceComponentPenaltyService.deleteByResourceComponent(resourceComponent);
-			}
-			resourceComponentService.deleteByContractresource(resourceItem);
-			contractresourcePriceService.deleteByContractResource(resourceItem);
-			contractresourceService.delete(resourceItem);
-			if (resourceItem.getCounterpartyResource() != null) {
-				Double CTuseAmount = contractresourceService
-						.findCounterPartyAmnout(resourceItem.getCounterpartyResource());
-				if (CTuseAmount != null) {
-					resourceItem.getCounterpartyResource()
-							.setBalQty(resourceItem.getCounterpartyResource().getQuantity() - CTuseAmount);
-				} else {
-					resourceItem.getCounterpartyResource()
-							.setBalQty(resourceItem.getCounterpartyResource().getQuantity());
-				}
-				contractresourceService.save(resourceItem.getCounterpartyResource());
-			}
+			return;
 		}
+
+		// 删除操作
+		resourcePriceQPService.deleteByContractresource(resourceItem);
+		// 删除resourceComponent之前，先删除resourceComponentPenalty
+		List<ResourceComponent> resourceComponentList = resourceComponentService.findByContractresource(resourceItem);
+		for (ResourceComponent resourceComponent : resourceComponentList) {
+			resourceComponentPenaltyService.deleteByResourceComponent(resourceComponent);
+		}
+		resourceComponentService.deleteByContractresource(resourceItem);
+		contractresourcePriceService.deleteByContractResource(resourceItem);
+		contractresourceService.delete(resourceItem);
+		if (resourceItem.getCounterpartyResource() != null) {
+			Double CTuseAmount = contractresourceService.findCounterPartyAmnout(resourceItem.getCounterpartyResource());
+			if (CTuseAmount != null) {
+				resourceItem.getCounterpartyResource()
+						.setBalQty(resourceItem.getCounterpartyResource().getQuantity() - CTuseAmount);
+			} else {
+				resourceItem.getCounterpartyResource().setBalQty(resourceItem.getCounterpartyResource().getQuantity());
+			}
+			contractresourceService.save(resourceItem.getCounterpartyResource());
+		}
+		buildResourceInfo();
 	}
 
 	public void deleteContractResourcee(Contractresource resourceItem) {
