@@ -8,13 +8,10 @@ import org.springframework.context.ApplicationContext;
 import org.tepi.filtertable.paged.PagedFilterTable;
 
 import com.bpt.entity.ContractStatus;
-import com.bpt.entity.Contractresource;
 import com.bpt.entity.LongTermContract;
-import com.bpt.entity.LongTermContractCommodity;
 import com.bpt.entity.User;
 import com.bpt.service.ContractStatusService;
 import com.bpt.service.ContractresourceService;
-import com.bpt.service.LongTermContractCommodityService;
 import com.bpt.service.LongTermContractSearchService;
 import com.bpt.service.LongTermContractService;
 import com.bpt.ui.component.MessageBox;
@@ -65,7 +62,6 @@ public class LongTermContractView extends CustomComponent implements BaseView {
 	private LongTermContractService longTermContractService;
 	private LongTermContractSearchService longTermContractSearchService;
 	private ContractStatusService contractStatusService;
-	private ContractresourceService contractresourceService;
 	
 	private LongTermContractRequest longTermContractRequest = new LongTermContractRequest();
 
@@ -75,14 +71,9 @@ public class LongTermContractView extends CustomComponent implements BaseView {
 		longTermContractService = context.getBean(LongTermContractService.class);
 		longTermContractSearchService = context.getBean(LongTermContractSearchService.class);
 		contractStatusService = context.getBean(ContractStatusService.class);
-		contractresourceService = context.getBean(ContractresourceService.class);
 		
 		initUI();
 		initEvent();
-	}
-
-	private User getCurrentUser() {
-		return (User) VaadinSession.getCurrent().getAttribute(User.class.getName());
 	}
 
 	public void initUI() {
@@ -138,10 +129,10 @@ public class LongTermContractView extends CustomComponent implements BaseView {
 			@Override
 			public void itemClick(ItemClickEvent event) {
 				if(event.isDoubleClick()){
-					OfferRespond contractRespond = (OfferRespond) event.getItemId();
+					LongTermContractResponse contractRespond = (LongTermContractResponse) event.getItemId();
 					UI.getCurrent().getNavigator().navigateTo(LongTermContractDetail.LONGTERMCONTRACT_DETAIL);
 					LongTermContractDetail view = (LongTermContractDetail) UI.getCurrent().getNavigator().getCurrentView();
-//					view.initData(contractService.findByContractId(contractRespond.getContractRef()));
+					view.initData(longTermContractService.findById(contractRespond.getLongTermContractId()));
 				}
 			}
 		});
