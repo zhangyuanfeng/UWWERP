@@ -1,9 +1,7 @@
 package com.bpt.ui.view.physical.longTermContract.detail;
 
-import java.math.BigDecimal;
 import java.text.DecimalFormat;
 import java.util.ArrayList;
-import java.util.Iterator;
 import java.util.List;
 import java.util.Set;
 
@@ -14,10 +12,6 @@ import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
 
 import com.bpt.entity.Commodity;
-import com.bpt.entity.Company;
-import com.bpt.entity.Contract;
-import com.bpt.entity.ContractInvoice;
-import com.bpt.entity.ContractPaymentDetail;
 import com.bpt.entity.LongTermContract;
 import com.bpt.entity.LongTermContractCommodity;
 import com.bpt.service.CommodityService;
@@ -52,15 +46,13 @@ public class AddLongTermContractCommodityWindow extends Window {
 	@Autowired
 	private LongTermContractCommodityService longTermContractCommodityService;
 
-	private TextField searchText;
-	private Button searchButton;
-	private Label ResourceRef;
-
 	private Table table;
 	
 	private List<Commodity> commodityList;
 	private Set<Integer> selectCommodityIdSet;
 	private List<Commodity> selectCommodityList = new ArrayList<>();
+	
+	private LongTermContractDetailView longTermContractDetailView;
 
 	@PostConstruct
 	private void init() {
@@ -158,6 +150,8 @@ public class AddLongTermContractCommodityWindow extends Window {
 				
 				longTermContractCommodityService.save(longTermContractCommodity);
 			}
+			
+			longTermContractDetailView.refreshCommodity();
 
 			close();
 		});
@@ -262,9 +256,11 @@ public class AddLongTermContractCommodityWindow extends Window {
 		}
 	}
 
-	public void initData(LongTermContract longTermContract, Set<Integer> selectCommodityIdSet) {
+	public void initData(LongTermContract longTermContract, Set<Integer> selectCommodityIdSet, LongTermContractDetailView longTermContractDetailView) {
 		this.longTermContract = longTermContract;
 		this.selectCommodityIdSet = selectCommodityIdSet;
+		
+		this.longTermContractDetailView = longTermContractDetailView;
 		
 		initData();
 	}

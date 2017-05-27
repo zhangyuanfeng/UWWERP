@@ -26,7 +26,6 @@ import com.bpt.entity.LongTermContractCommodity;
 import com.bpt.entity.User;
 import com.bpt.service.CompanyService;
 import com.bpt.service.ContractEventFileService;
-import com.bpt.service.ContractStatusService;
 import com.bpt.service.ItemService;
 import com.bpt.service.LongTermContractCommodityService;
 import com.bpt.service.LongTermContractService;
@@ -219,7 +218,7 @@ public class LongTermContractDetailView extends CustomComponent {
 
 		commAdd.addClickListener(e -> {
 			addLongTermContractCommodityWindow = context.getBean(AddLongTermContractCommodityWindow.class);
-			addLongTermContractCommodityWindow.initData(longTermContract, selectCommodityIdSet);
+			addLongTermContractCommodityWindow.initData(longTermContract, selectCommodityIdSet, this);
 			UI.getCurrent().addWindow(addLongTermContractCommodityWindow);
 			// 刷新
 			refreshCommodity();
