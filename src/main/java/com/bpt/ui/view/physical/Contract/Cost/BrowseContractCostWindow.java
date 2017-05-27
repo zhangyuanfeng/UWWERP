@@ -46,24 +46,26 @@ public class BrowseContractCostWindow extends Window {
 	private Label paymentTermLabel;
 	private Label paymentRoleLabel;
 	private Table attachmentTable;
-	@Autowired
-	private ContractEventFileService contractEventFileService;
-	@Autowired
 	ApplicationContext context;
+	private ContractEventFileService contractEventFileService;
 	private BeanItemContainer<ContractEventFile> paymentEventFileContainer;
 	// private Set<ContractEventFile> contractEventFileList = new
 	// HashSet<ContractEventFile>();
 	// private Map<ContractEventFile,byte[]> contractEventFileMap = new
 	// HashMap<>();
 
-	public BrowseContractCostWindow() {
+	public BrowseContractCostWindow(@Autowired ApplicationContext context) {
 		super();
+		this.context = context;
+		contractEventFileService = context.getBean(ContractEventFileService.class);
 	}
 
 	@PostConstruct
 	private void initMethod() {
+		
 		center();
 		initUI();
+		
 	}
 
 	private void initUI() {
@@ -242,8 +244,11 @@ public class BrowseContractCostWindow extends Window {
 		// 查询该cost的附件
 		List<ContractEventFile> list = contractEventFileService.findByEventLinkTypeAndEventLinkId("Cost",
 				contractCost.getId());
-		paymentEventFileContainer.addAll(list);
-		attachmentTable.setPageLength(paymentEventFileContainer.size());
+		if(list.size()>0){
+			paymentEventFileContainer.addAll(list);
+			attachmentTable.setPageLength(paymentEventFileContainer.size());
+		}
+		
 
 		DecimalFormat df = new DecimalFormat("##,###.00");
 		if (contractCost.getContractresource() != null)
