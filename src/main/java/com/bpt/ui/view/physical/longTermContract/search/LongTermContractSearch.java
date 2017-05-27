@@ -1,6 +1,5 @@
 package com.bpt.ui.view.physical.longTermContract.search;
 
-import java.util.Date;
 import java.util.List;
 
 import javax.annotation.PostConstruct;
@@ -11,31 +10,33 @@ import org.springframework.stereotype.Component;
 
 import com.bpt.entity.Company;
 import com.bpt.entity.CompanyTeam;
+import com.bpt.entity.ContractStatus;
 import com.bpt.entity.Item;
 import com.bpt.entity.ItemGroup;
-import com.bpt.entity.LongTermContract;
 import com.bpt.entity.User;
 import com.bpt.service.CompanyService;
 import com.bpt.service.ContractStatusService;
 import com.bpt.service.ItemService;
-import com.bpt.service.LongTermContractService;
 import com.bpt.service.UserMemeberService;
 import com.bpt.service.UserService;
 import com.bpt.ui.view.physical.longTermContract.LongTermContractView;
-import com.bpt.util.ObjectUtils;
+import com.bpt.util.NotificationUtil;
+import com.bpt.util.NumberUtils;
 import com.bpt.util.StringUtils;
 import com.constant.ItemConstants;
 import com.constant.StringConstants;
+import com.vaadin.data.Validator.InvalidValueException;
 import com.vaadin.data.util.BeanItemContainer;
+import com.vaadin.data.validator.RegexpValidator;
 import com.vaadin.ui.AbstractSelect.ItemCaptionMode;
 import com.vaadin.ui.Alignment;
 import com.vaadin.ui.Button;
 import com.vaadin.ui.ComboBox;
 import com.vaadin.ui.DateField;
 import com.vaadin.ui.GridLayout;
+import com.vaadin.ui.HorizontalLayout;
 import com.vaadin.ui.Label;
 import com.vaadin.ui.Panel;
-import com.vaadin.ui.TextArea;
 import com.vaadin.ui.TextField;
 import com.vaadin.ui.UI;
 import com.vaadin.ui.VerticalLayout;
@@ -51,22 +52,22 @@ public class LongTermContractSearch extends Window {
 	private TextField ltContractRefTxt;
 	private ComboBox intBuBox;
 	private ComboBox counterpartyBox;
-	private TextField statusTxt;
+	private ComboBox statusBox;
 	private ComboBox traderBox;
 	private TextField operatorTxt;
 	private ComboBox brokerBox;
-	private DateField contractDateField;
-	private DateField contractExpiredDateField;
-	private TextField quantityTxt;
+	private DateField contractDateFromField;
+	private DateField contractDateToField;
+	private DateField contractExpiredDateFromField;
+	private DateField contractExpiredDateToField;
+	private TextField quantityFromTxt;
+	private TextField quantityToTxt;
 	private ComboBox quantityUnitBox;
 	private ComboBox regardAsBox;
 	private TextField counterpartyRefTxt;
 	
 	private Button ensurebtn;
 
-	private LongTermContract longTermContract;
-	@Autowired
-	private LongTermContractService longTermContractService;
 	@Autowired
 	private ItemService itemService;
 	@Autowired
@@ -108,6 +109,41 @@ public class LongTermContractSearch extends Window {
 
 	public void initEvent() {
 		ensurebtn.addClickListener(e -> {
+			longTermContractRequest = new LongTermContractRequest();
+			
+			if (intBuBox.getValue() != null)
+				longTermContractRequest.setIntBu((CompanyTeam) intBuBox.getValue());
+			
+			if (traderBox.getValue() != null)
+				longTermContractRequest.setTrader((User) traderBox.getValue());
+			
+			if (brokerBox.getValue() != null)
+				longTermContractRequest.setBroker((Company) brokerBox.getValue());
+			
+			if (contractDateFromField.getValue() != null)
+				longTermContractRequest.setContractDateFrom(contractDateFromField.getValue());
+			
+			if (contractDateToField.getValue() != null)
+				longTermContractRequest.setContractDateTo(contractDateToField.getValue());
+			
+			if (contractExpiredDateFromField.getValue() != null)
+				longTermContractRequest.setContractExpiredDateFrom(contractExpiredDateFromField.getValue());
+			
+			if (contractExpiredDateToField.getValue() != null)
+				longTermContractRequest.setContractExpiredDateTo(contractExpiredDateToField.getValue());
+			
+			longTermContractRequest.setQuantityFrom(NumberUtils.parseDouble(quantityFromTxt.getValue()));
+			
+			longTermContractRequest.setQuantityTo(NumberUtils.parseDouble(quantityToTxt.getValue()));
+			
+			if (quantityUnitBox.getValue() != null)
+				longTermContractRequest.setQuantityUnit((Item) quantityUnitBox.getValue());
+			
+			if (regardAsBox.getValue() != null)
+				longTermContractRequest.setRegardAs((Company) regardAsBox.getValue());
+			
+			longTermContractRequest.setCounterpartyRef(counterpartyRefTxt.getValue());
+			
 			sureAfter();
 		});
 	}
@@ -129,22 +165,23 @@ public class LongTermContractSearch extends Window {
 		ltContractRefLabel.addStyleName("erp-form-label");
 		ltContractRefTxt = new TextField();
 		ltContractRefTxt.addStyleName("erp-form-control");
-		infoGrid.addComponent(ltContractRefLabel, 0, 0);
-		infoGrid.addComponent(ltContractRefTxt, 1, 0);
 
 		// 状态
 		Label statusLabel = new Label(StringConstants.STATUS);
 		statusLabel.addStyleName("erp-form-label");
-		statusTxt = new TextField();
-		statusTxt.addStyleName("erp-form-control");
-		statusTxt.setEnabled(false);
-
+		statusBox = new ComboBox();
+		statusBox.addStyleName("erp-form-control");
+		List<ContractStatus> contractStatusList = contractStatusService.findStatusName("Long Term");
+		BeanItemContainer<ContractStatus> contractStatusContainer = new BeanItemContainer<ContractStatus>(ContractStatus.class);
+		contractStatusContainer.addAll(contractStatusList);
+		statusBox.setContainerDataSource(contractStatusContainer);
+		statusBox.setItemCaptionMode(ItemCaptionMode.PROPERTY);
+		statusBox.setItemCaptionPropertyId("statusName");
+		
 		// 对手方
 		Label counterpartyLabel = new Label(StringConstants.LongTermContract_Counterparty);
 		counterpartyLabel.addStyleName("erp-form-label");
 		counterpartyBox = new ComboBox();
-		counterpartyBox.setRequired(true);
-		counterpartyBox.setRequiredError("Long Term Contract Counterparty can not be null.");
 		counterpartyBox.addStyleName("erp-form-control");
 		List<Company> counterpartyList = companyService.findByCompanyTypeId(ItemConstants.ITEM_TRADER);
 		BeanItemContainer<Company> counterpartyContainer = new BeanItemContainer<Company>(Company.class);
@@ -171,8 +208,6 @@ public class LongTermContractSearch extends Window {
 		Label regardAsLabel = new Label(StringConstants.LongTermContract_regardAs);
 		regardAsLabel.addStyleName("erp-form-label");
 		regardAsBox = new ComboBox();
-		regardAsBox.setRequired(true);
-		regardAsBox.setRequiredError("Long Term Contract Regard As can not be null.");
 		regardAsBox.addStyleName("erp-form-control");
 		List<Company> regardAsList = companyService.findByCompanyTypeId(ItemConstants.ITEM_CHINESE_COMPANY);
 		BeanItemContainer<Company> regardAsContainer = new BeanItemContainer<Company>(Company.class);
@@ -191,8 +226,6 @@ public class LongTermContractSearch extends Window {
 		Label traderLabel = new Label(StringConstants.Trader);
 		traderLabel.addStyleName("erp-form-label");
 		traderBox = new ComboBox();
-		traderBox.setRequired(true);
-		traderBox.setRequiredError("Trader can not be null.");
 		traderBox.addStyleName("erp-form-control");
 		List<User> TraderValueList = userService.findTraderAndOperationUser();
 		BeanItemContainer<User> TraderValueContainer = new BeanItemContainer<User>(User.class);
@@ -205,8 +238,6 @@ public class LongTermContractSearch extends Window {
 		Label intBuLabel = new Label(StringConstants.Int_BU);
 		intBuLabel.addStyleName("erp-form-label");
 		intBuBox = new ComboBox();
-		intBuBox.setRequired(true);
-		intBuBox.setRequiredError("Int. BU can not be null.");
 		intBuBox.addStyleName("erp-form-control");
 		List<CompanyTeam> teamList = userMemberService.findTeamByDepartmentName("Business Department");
 		BeanItemContainer<CompanyTeam> intBuContainer = new BeanItemContainer<CompanyTeam>(CompanyTeam.class);
@@ -214,23 +245,36 @@ public class LongTermContractSearch extends Window {
 		intBuBox.setContainerDataSource(intBuContainer);
 		intBuBox.setItemCaptionMode(ItemCaptionMode.EXPLICIT);
 
-		// 合同签署日
 		Label contractDateLabel = new Label(StringConstants.LongTermContract_Date);
 		contractDateLabel.addStyleName("erp-form-label");
-		contractDateField = new DateField();
-		contractDateField.setValue(new Date());
-		contractDateField.addStyleName("erp-form-control");
-		contractDateField.setRequired(true);
-		contractDateField.setRequiredError("Long Term Contract Date can not be null.");
+		
+		contractDateFromField = new DateField();
+		contractDateFromField.addStyleName("erp-form-control");
+		contractDateFromField.setWidth("100px");
+		contractDateToField = new DateField();
+		contractDateToField.addStyleName("erp-form-control");
+		contractDateToField.setWidth("100px");
+		
+		HorizontalLayout contractDateLayout = new HorizontalLayout();
+		contractDateLayout.addComponent(contractDateFromField);
+		contractDateLayout.addComponent(new Label("-"));
+		contractDateLayout.addComponent(contractDateToField);
 
 		// 合同有效期
 		Label contractExpiredDateLabel = new Label(StringConstants.LongTermContractExpired_Date);
 		contractExpiredDateLabel.addStyleName("erp-form-label");
-		contractExpiredDateField = new DateField();
-		contractExpiredDateField.setValue(new Date());
-		contractExpiredDateField.addStyleName("erp-form-control");
-		contractExpiredDateField.setRequired(true);
-		contractExpiredDateField.setRequiredError("Long Term Contract Expired Date can not be null.");
+		
+		contractExpiredDateFromField = new DateField();
+		contractExpiredDateFromField.addStyleName("erp-form-control");
+		contractExpiredDateFromField.setWidth("100px");
+		contractExpiredDateToField = new DateField();
+		contractExpiredDateToField.addStyleName("erp-form-control");
+		contractExpiredDateToField.setWidth("100px");
+		
+		HorizontalLayout contractExpiredDateLayout = new HorizontalLayout();
+		contractDateLayout.addComponent(contractExpiredDateFromField);
+		contractDateLayout.addComponent(new Label("-"));
+		contractDateLayout.addComponent(contractExpiredDateToField);
 
 		// 操作员
 		Label operatorLabel = new Label(StringConstants.OPERATION_USER);
@@ -241,16 +285,47 @@ public class LongTermContractSearch extends Window {
 		// 长协重量
 		Label quantityLabel = new Label(StringConstants.QUANTITY);
 		operatorLabel.addStyleName("erp-form-label");
-		quantityTxt = new TextField();
-		quantityTxt.addStyleName("erp-form-control");
+		
+		quantityFromTxt = new TextField();
+		quantityFromTxt.addStyleName("erp-form-control");
+		quantityFromTxt.setWidth("100px");
+		
+		quantityFromTxt.addValidator(new RegexpValidator("^(\\-?)\\d{1,10}(.\\d{0,2})?$",
+				"The Quantity is a Double and has 1-2 decimal places."));
+		quantityFromTxt.addValueChangeListener(e -> {
+			try {
+				quantityFromTxt.validate();
+			} catch (InvalidValueException invalidValueException) {
+				NotificationUtil.show(invalidValueException.getMessage());
+				quantityFromTxt.setValidationVisible(true);
+			}
+		});
+		
+		quantityToTxt = new TextField();
+		quantityToTxt.addStyleName("erp-form-control");
+		quantityToTxt.setWidth("100px");
+		
+		quantityToTxt.addValidator(new RegexpValidator("^(\\-?)\\d{1,10}(.\\d{0,2})?$",
+				"The Quantity is a Double and has 1-2 decimal places."));
+		quantityToTxt.addValueChangeListener(e -> {
+			try {
+				quantityToTxt.validate();
+			} catch (InvalidValueException invalidValueException) {
+				NotificationUtil.show(invalidValueException.getMessage());
+				quantityToTxt.setValidationVisible(true);
+			}
+		});
+		
+		HorizontalLayout quantityLayout = new HorizontalLayout();
+		contractDateLayout.addComponent(quantityFromTxt);
+		contractDateLayout.addComponent(new Label("-"));
+		contractDateLayout.addComponent(quantityToTxt);
 
 		// 重量单位
 		Label quantityUnitLabel = new Label(StringConstants.Unit);
 		quantityUnitLabel.addStyleName("erp-control-label");
 		quantityUnitBox = new ComboBox();
 		quantityUnitBox.addStyleName("erp-form-control");
-		quantityUnitBox.setRequired(true);
-		quantityUnitBox.setRequiredError("Unit can not be null.");
 		ItemGroup unitValueGroup = new ItemGroup();
 		unitValueGroup.setId(ItemConstants.GROUP_QUANTITY_TYPE);
 		List<Item> unitValueList = itemService.findByItemGroup(unitValueGroup);
@@ -262,13 +337,10 @@ public class LongTermContractSearch extends Window {
 		quantityUnitBox.setNullSelectionAllowed(false);
 		quantityUnitBox.setValue(itemService.findById(ItemConstants.ITEM_WMT));
 
-		Item WMT = itemService.findByItemGroupAndName(unitValueGroup, "WMT");
-		quantityUnitBox.select(WMT);
-
 		infoGrid.addComponent(ltContractRefLabel, 0, 0);
 		infoGrid.addComponent(ltContractRefTxt, 1, 0);
 		infoGrid.addComponent(statusLabel, 4, 0);
-		infoGrid.addComponent(statusTxt, 5, 0);
+		infoGrid.addComponent(statusBox, 5, 0);
 
 		infoGrid.addComponent(counterpartyLabel, 0, 1);
 		infoGrid.addComponent(counterpartyBox, 1, 1);
@@ -285,14 +357,14 @@ public class LongTermContractSearch extends Window {
 		infoGrid.addComponent(intBuBox, 5, 2);
 
 		infoGrid.addComponent(contractDateLabel, 0, 3);
-		infoGrid.addComponent(contractDateField, 1, 3);
+		infoGrid.addComponent(contractDateLayout, 1, 3);
 		infoGrid.addComponent(contractExpiredDateLabel, 2, 3);
-		infoGrid.addComponent(contractExpiredDateField, 3, 3);
+		infoGrid.addComponent(contractExpiredDateLayout, 3, 3);
 		infoGrid.addComponent(operatorLabel, 4, 3);
 		infoGrid.addComponent(operatorTxt, 5, 3);
 
 		infoGrid.addComponent(quantityLabel, 0, 4);
-		infoGrid.addComponent(quantityTxt, 1, 4);
+		infoGrid.addComponent(quantityLayout, 1, 4);
 		infoGrid.addComponent(quantityUnitLabel, 2, 4);
 		infoGrid.addComponent(quantityUnitBox, 3, 4);
 
@@ -301,6 +373,35 @@ public class LongTermContractSearch extends Window {
 
 	public void initData(LongTermContractRequest longTermContractRequest) {
 		this.longTermContractRequest = longTermContractRequest;
+		
+		ltContractRefTxt.setValue(StringUtils.ObjectToString(longTermContractRequest.getLtContractRef()));
+		if (longTermContractRequest.getIntBu() != null)
+			intBuBox.setValue(longTermContractRequest.getIntBu());
+		if (longTermContractRequest.getCounterparty() != null)
+			counterpartyBox.setValue(longTermContractRequest.getCounterparty());
+		if (longTermContractRequest.getStatus() != null)
+			statusBox.setValue(longTermContractRequest.getStatus());
+		if (longTermContractRequest.getTrader() != null)
+			traderBox.setValue(longTermContractRequest.getTrader());
+		if (longTermContractRequest.getOperator() != null)
+			operatorTxt.setValue(longTermContractRequest.getOperator().getUserid());
+		if (longTermContractRequest.getBroker() != null)
+			brokerBox.setValue(longTermContractRequest.getBroker());
+		if (longTermContractRequest.getContractDateFrom() != null)
+			contractDateFromField.setValue(longTermContractRequest.getContractDateFrom());
+		if (longTermContractRequest.getContractDateTo() != null)
+			contractDateToField.setValue(longTermContractRequest.getContractDateTo());
+		if (longTermContractRequest.getContractExpiredDateFrom() != null)
+			contractExpiredDateFromField.setValue(longTermContractRequest.getContractExpiredDateFrom());
+		if (longTermContractRequest.getContractExpiredDateTo() != null)
+			contractExpiredDateToField.setValue(longTermContractRequest.getContractExpiredDateTo());
+		quantityFromTxt.setValue(NumberUtils.doubleToString(longTermContractRequest.getQuantityFrom()));
+		quantityToTxt.setValue(NumberUtils.doubleToString(longTermContractRequest.getQuantityTo()));
+		if (longTermContractRequest.getQuantityUnit() != null)
+			quantityUnitBox.setValue(longTermContractRequest.getQuantityUnit());
+		if (longTermContractRequest.getRegardAs() != null)
+			regardAsBox.setValue(longTermContractRequest.getRegardAs());
+		counterpartyRefTxt.setValue(StringUtils.ObjectToString(longTermContractRequest.getCounterpartyRef()));
 	}
 
 }
