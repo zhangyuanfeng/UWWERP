@@ -140,7 +140,7 @@ public class StringConstants {
 	public static final String OFFER_CONFIRMATION_DATE = "Offer Confirmation Date";
 	public static final String CREATE_DATE = "Creation Date";
 	public static final String CONTRACT_TYPE = "Contract Type";
-	public static final String COUNTERPARY_REF = "Counterparty Ref";
+	public static final String COUNTERPARY_REF = "Counterparty Ref.";
 	public static final String CIQ_DUE_DATE_AFTER_NOR = "CIQ Due Date(After NOR)";
 	public static final String TRADER = "Trader";
 	public static final String INT_BU = "Int. BU";
@@ -1316,4 +1316,14 @@ public class StringConstants {
 	public static final String Settling_Amt = "Settling Amt";
 
 	public static final String OFFER_CONFIRM_DATE = "Offer Confirm Date";
+	
+	public static final String New_LongTermContract = "New Long Term Contract";
+	public static final String LongTermContract_ref = "Long Term Contract Ref.";
+	public static final String LongTermContract_Counterparty = "Long Term Contract Counterparty";
+	public static final String LongTermContract_broker = "Long Term Contract Broker";
+	public static final String LongTermContract_regardAs = "Long Term Contract Regard As";
+	public static final String LongTermContract_Date = "Long Term Contract Date";
+	public static final String LongTermContractExpired_Date = "Long Term Contract Expired Date";
+	public static final String LongTermContract_Detail = "Long Term Contract Detail";
+	public static final String LongTermContractCreate_Date = "Long Term Contract Create Date";
 }

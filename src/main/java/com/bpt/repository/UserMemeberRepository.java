@@ -32,4 +32,7 @@ public interface UserMemeberRepository
 	
 	@Query("select t.team from UserMemeber t, CompanyDepartment d where t.team.department = d and t.user = ?1 and lower(d.name) = lower(?2)")
 	public List<CompanyTeam> findTeamByUserAndDepartmentName(User user, String department);
+	
+	@Query("select t.team from UserMemeber t, CompanyDepartment d where t.team.department = d and lower(d.name) = lower(?1)")
+	public List<CompanyTeam> findTeamByDepartmentName(String department);
 }

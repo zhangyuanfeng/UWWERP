@@ -54,6 +54,10 @@ public class UserMemeberService {
 	public List<CompanyTeam> findTeamByUserAndDepartmentName(User user, String department) {
 		return userMemeberRepository.findTeamByUserAndDepartmentName(user, department);
 	}
+	
+	public List<CompanyTeam> findTeamByDepartmentName(String department) {
+		return userMemeberRepository.findTeamByDepartmentName(department);
+	}
 
 	public UserMemeber save(UserMemeber userMemeber) {
 
