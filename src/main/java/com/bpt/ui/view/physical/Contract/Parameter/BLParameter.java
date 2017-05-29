@@ -213,10 +213,11 @@ public class BLParameter extends CustomComponent {
 			@Override
 			public Object generateCell(Table source, Object itemId, Object columnId) {
 				PriceIndex priceIndex = (PriceIndex) itemId;
+				boolean isUpdateDwt = false;
+				ResourceComponent resourceComponent = resourceComponentService
+						.findByContractresourceAndBlAndDisportDeclarationAndPriceComponentAndEvent(resource, ladingbill,
+								null, priceIndex, null);
 
-				ResourceComponent resourceComponent = resourceComponentService.findByContractresourceAndBlAndDisportDeclarationAndPriceComponentAndEvent(
-						resource, ladingbill, null, priceIndex,null);
-				
 				if (resourceComponent == null) {
 					resourceComponent = new ResourceComponent();
 					resourceComponent.setContractresource(resource);
@@ -232,32 +233,45 @@ public class BLParameter extends CustomComponent {
 						}
 					} else {
 						if (resourceComponent.getId() == null || resourceComponent.getValue() == null) {
+							// 如果没有湿吨、干吨，则均用提单量，如果存在水份，再根据水份计算
 							if (priceIndex.getId().equals(ItemConstants.PRICE_INDEX_WMT)) {
+								resourceComponent.setValue(ladingbill.getWeight());
+							} else if (priceIndex.getId().equals(ItemConstants.PRICE_INDEX_DMT)) {
 								resourceComponent.setValue(ladingbill.getWeight());
 							} else if (isSell) {
 								ResourceComponent component = resourceComponentService
-								.findByContractresourceAndBlAndDisportDeclarationAndPriceComponentAndEvent(
-										resource.getCounterpartyResource(), ladingbill, null, priceIndex,null);
+										.findByContractresourceAndBlAndDisportDeclarationAndPriceComponentAndEvent(
+												resource.getCounterpartyResource(), ladingbill, null, priceIndex, null);
 								if (component != null && component.getValue() != null) {
 									resourceComponent.setValue(component.getValue());
 								} else {
 									Ladingbill pBLlist = blMappingService.findParentByChildBL(ladingbill);
 									if (pBLlist != null) {
 										ResourceComponent resourcecomponentPBuyEvent = resourceComponentService
-										.findByContractresourceAndBlAndDisportDeclarationAndPriceComponentAndEvent(
-												resource.getCounterpartyResource(), pBLlist, null, priceIndex,null);
+												.findByContractresourceAndBlAndDisportDeclarationAndPriceComponentAndEvent(
+														resource.getCounterpartyResource(), pBLlist, null, priceIndex,
+														null);
 										if (resourcecomponentPBuyEvent != null
 												&& resourcecomponentPBuyEvent.getValue() != null)
 											resourceComponent.setValue(resourcecomponentPBuyEvent.getValue());
 									}
 								}
+
+								// 水份
+								if (priceIndex.getId().equals(ItemConstants.PRICE_INDEX_Moisture)) {
+									isUpdateDwt = true;
+								}
 							}
-	
+
 						}
 					}
 				}
-
-				return buildTextField(resourceComponent, propertyName);
+				TextField textField = buildTextField(resourceComponent, propertyName);
+				// 在水份不存在时使用默认值时，会动态更新
+				if (isUpdateDwt) {
+					updateDmt(priceIndex, textField);
+				}
+				return textField;
 			}
 		});
 	}
@@ -284,8 +298,8 @@ public class BLParameter extends CustomComponent {
 						return buildTextField(bLDDMapping.getAmount());
 					}
 					ResourceComponent resourceComponent = resourceComponentService
-					.findByContractresourceAndBlAndDisportDeclarationAndPriceComponentAndEvent(
-							resource, ladingbill, bLDDMapping.getDisportDeclaration(), priceIndex,null);
+							.findByContractresourceAndBlAndDisportDeclarationAndPriceComponentAndEvent(resource,
+									ladingbill, bLDDMapping.getDisportDeclaration(), priceIndex, null);
 
 					if (resourceComponent == null) {
 						resourceComponent = new ResourceComponent();
@@ -329,8 +343,8 @@ public class BLParameter extends CustomComponent {
 
 						if (resourceComponent.getId() == null || resourceComponent.getValue() == null) {
 							ResourceComponent resourcecomponentEventCIQ = resourceComponentService
-							.findByContractresourceAndBlAndDisportDeclarationAndPriceComponentAndEvent(
-									resource, ladingbill, bLDDMapping.getDisportDeclaration(), priceIndex,null);
+									.findByContractresourceAndBlAndDisportDeclarationAndPriceComponentAndEvent(resource,
+											ladingbill, bLDDMapping.getDisportDeclaration(), priceIndex, null);
 							if (resourcecomponentEventCIQ != null && resourcecomponentEventCIQ.getValue() != null) {
 								resourceComponent.setValue(resourcecomponentEventCIQ.getValue());
 							}
