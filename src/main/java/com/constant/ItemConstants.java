@@ -91,15 +91,15 @@ public class ItemConstants {
 	public static final int GROUP_Bank_Credit_Type = 60;
 
 	public static final int GROUP_SETTLEMENT_TIMES = 69;
-	
+
 	public static final int GROUP_COMPANY_STATUS_TYPE = 71;
 
 	// Movement Type
 	public static final int Movement_Type = 55;
-	
-	//收款类型
+
+	// 收款类型
 	public static final int Group_DN_Type = 51;
-	
+
 	// 费用阶段
 	public static final int Group_COST_STAGE = 70;
 
@@ -146,7 +146,7 @@ public class ItemConstants {
 	// 信用证改证申请
 	public static final int ITEM_LC_EXPORT = 273;
 
-	//public static final int ITEM_LC_COMPLETE = ;
+	// public static final int ITEM_LC_COMPLETE = ;
 	// 信用证银行拒绝
 	public static final int ITEM_Bank_Rejected = 151;
 	// 信用证银行批准
@@ -182,7 +182,7 @@ public class ItemConstants {
 	// 申请付款
 	public static final int ITEM_PAYMENT_REQUEST = 36;
 	// 已付款
-	public static final int ITEM_PAYMENT_COMPLETED = 38;	
+	public static final int ITEM_PAYMENT_COMPLETED = 38;
 	// 待付款
 	public static final int ITEM_APPROVED = 37;
 	// 付款Reject
@@ -203,17 +203,17 @@ public class ItemConstants {
 
 	public static final int ITEM_LB_PENDING_APPROVE = 266;
 	public static final int ITEM_LB_APPROVED = 267;
-	
-	//lc swift
-	public static final int ITEM_LC_SWIFT=321;
+
+	// lc swift
+	public static final int ITEM_LC_SWIFT = 321;
 
 	// 采购费
 	public static final int ITEM_Provisional_Price_Cost = 29;
-	
+
 	public static final int ITEM_Advance_Price_Cost = 252;
-	
+
 	public static final int ITEM_Adjustment_Price_Cost = 142;
-	
+
 	public static final int ITEM_Final_Price_Cost = 144;
 
 	public static final int ITEM_COST_REQUEST = 128;
@@ -235,11 +235,11 @@ public class ItemConstants {
 	public static final int CONTRACT_STATUS_ContractDraft = 1;
 
 	public static final int CONTRACT_STATUS_ContractRejected = 14;
-	
+
 	public static final int CONTRACT_STATUS_ContractAmend = 15;
-	
+
 	public static final int CONTRACT_STATUS_ContractAmendPost = 17;
-	
+
 	public static final int CONTRACT_STATUS_ContractAmendReject = 18;
 
 	public static final int CONTRACT_STATUS_ContractPosted = 3;
@@ -249,14 +249,14 @@ public class ItemConstants {
 	public static final int CONTRACT_STATUS_ContractSigned = 5;
 
 	public static final int CONTRACT_STATUS_ContractFulfill = 6;
-	
+
 	public static final int CONTRACT_STATUS_ContractClose = 7;
 
 	public static final int CONTRACT_STATUS_ContractCancel = 8;
 
 	public static final int CONTRACT_STATUS_OLDDRAFT = 16;
-	
-	public static final int CONTRACT_STATUS_AMEND=15;
+
+	public static final int CONTRACT_STATUS_AMEND = 15;
 
 	public static final int PRICE_INDEX_WMT = 4;
 
@@ -349,7 +349,7 @@ public class ItemConstants {
 	public static final int ITEM_QP_UnContinue_Period = 22;
 
 	public static final int ITEM_QP_Date_Range = 198;
-	
+
 	public static final int ITEM_QP_LAYCAN_BEFORE = 329;
 
 	public static final int ITEM_Load_Port_Nor_date = 199;
@@ -396,15 +396,18 @@ public class ItemConstants {
 	public static final int ITEM_COST_AR = 192;
 	// AP 催款单类型
 	public static final int ITEM_COST_AP = 191;
-	
-	//BL TRANSFER
-	public static final int ITEM_BL_TRANSFER =183;
-	
-	public static final int ITEM_COSTSTAGE_Advance =307;
-	public static final int ITEM_COSTSTAGE_Provisional =308;
-	public static final int ITEM_COSTSTAGE_Adjustment =309;
-	public static final int ITEM_COSTSTAGE_Final =310;
+
+	public static final int ITEM_INCOTERMS_CFR = 7;
+
+	// BL TRANSFER
+	public static final int ITEM_BL_TRANSFER = 183;
+
+	public static final int ITEM_COSTSTAGE_Advance = 307;
+	public static final int ITEM_COSTSTAGE_Provisional = 308;
+	public static final int ITEM_COSTSTAGE_Adjustment = 309;
+	public static final int ITEM_COSTSTAGE_Final = 310;
 	// Price_Index
+<<<<<<< HEAD
 	public static final int LP_D =26;
 	public static final int LP_W =27;
 	//Comapny_Status
@@ -412,4 +415,13 @@ public class ItemConstants {
 	//出口lc的类型
 	public static final int LC_Export_Type = 72;
 	
+=======
+	public static final int LP_D = 26;
+	public static final int LP_W = 27;
+	// Comapny_Status
+	public static final int COMPANY_APPROVE = 317;
+	//Port
+	public static final int PORT_QINGDAO = 202;
+
+>>>>>>> cc435a0c483a6284b287759b0347a7f1769aa626
 }

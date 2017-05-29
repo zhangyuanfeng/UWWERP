@@ -86,6 +86,7 @@ import com.vaadin.server.FileDownloader;
 import com.vaadin.server.FontAwesome;
 import com.vaadin.server.StreamResource;
 import com.vaadin.server.VaadinSession;
+import com.vaadin.shared.ui.MarginInfo;
 import com.vaadin.shared.ui.label.ContentMode;
 import com.vaadin.spring.annotation.UIScope;
 import com.vaadin.ui.AbstractSelect.ItemCaptionMode;
@@ -101,6 +102,7 @@ import com.vaadin.ui.HorizontalLayout;
 import com.vaadin.ui.Label;
 import com.vaadin.ui.OptionGroup;
 import com.vaadin.ui.Panel;
+import com.vaadin.ui.TabSheet;
 import com.vaadin.ui.Table;
 import com.vaadin.ui.Table.ColumnGenerator;
 import com.vaadin.ui.TextArea;
@@ -165,6 +167,8 @@ public class ContractDetailMainView extends CustomComponent {
 	private PriceIndexService priceComponentService;
 
 	private VerticalLayout commodityLayout;
+
+	private TabSheet resourceTabSheet;
 
 	private HorizontalLayout operation;
 
@@ -495,10 +499,15 @@ public class ContractDetailMainView extends CustomComponent {
 		// 主信息布局
 		commodityLayout = new VerticalLayout();
 		commodityLayout.setWidth("100%");
-		// commodityLayout.setCaption("Commodity");
+		commodityLayout.setMargin(new MarginInfo(true, false, false, false));
 		commodityLayout.setSpacing(true);
-
 		mainLayout.addComponent(commodityLayout);
+
+		// 资源TabSheet
+		resourceTabSheet = new TabSheet();
+		resourceTabSheet.setWidth("100%");
+		resourceTabSheet.addStyleName("erp-tabs2");
+		commodityLayout.addComponent(resourceTabSheet);
 
 		VerticalLayout footLayout = new VerticalLayout();
 		footLayout.setWidth("100%");
@@ -751,7 +760,8 @@ public class ContractDetailMainView extends CustomComponent {
 
 		ConSubmit.addClickListener(e -> {
 
-			if (commodityLayout == null || commodityLayout.getComponentCount() == 0) {
+			List<Contractresource> resources = contractresourceService.findByContract(contract);
+			if (resources.size() == 0) {
 				NotificationUtil.error("The Contract has no resources.");
 				return;
 			}
@@ -2838,1062 +2848,1088 @@ public class ContractDetailMainView extends CustomComponent {
 
 		table.setPageLength(table.getItemIds().size());
 
+		// 资源
+		buildResourceInfo();
+	}
+
+	private void buildResourceInfo() {
+		resourceTabSheet.removeAllComponents();
+
 		// 初始化子项资源
-		List<Contractresource> resourceList = contractresourceService.findByContract(contract);
-		commodityLayout.removeAllComponents();
-		if (resourceList.size() > 0) {
-			int i = 1;
-			for (Contractresource resourceItem : resourceList) {
-				List<ContractResourcePriceAmend> amendProvisionalPriceList = null;
-				List<ContractResourcePriceAmend> amendFinalPriceList = null;
-
-				ContractresourceAmend amendResource = null;
-
-				if (contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractAmend
-						|| contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractAmendPost
-						|| contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractAmendReject) {
-					amendResource = contractresourceAmendService.findOne(resourceItem.getId());
-				}
-
-				if (amendResource != null) {
-					amendProvisionalPriceList = contractResourcePriceAmendService
-							.findByResourceIdType(resourceItem.getId(), ItemConstants.ITEM_PROVISIONAL_PRICE);
-					amendFinalPriceList = contractResourcePriceAmendService.findByResourceIdType(resourceItem.getId(),
-							ItemConstants.ITEM_FINAL_PRICE);
-				}
-
-				SimpleDateFormat sdfhms = new SimpleDateFormat("yyyy-MM-dd");
-				// 自定义容器
-				ERPPanel commodityInfoPanel = new ERPPanel();
-				// commodityInfoPanel.addStyleName("erp-mr-10");
-				commodityInfoPanel.setCaption(StringConstants.COMMODITY_DESCRIPTION);
-				
-				String resourceRefTxt = "";
-
-				if (contract.getRoleId() != null && contract.getRoleId().getId() != null
-						&& contract.getRoleId().getId().intValue() == ItemConstants.ITEM_ROLE_SELLER) {
-					StringBuffer sb = new StringBuffer();
-					sb.append("Batch").append(i).append(":").append(resourceItem.getResourceRef())
-							.append(" ResourceID: <").append(resourceItem.getCounterpartyResource() == null ? ""
-									: resourceItem.getCounterpartyResource().getResourceRef())
-							.append(">");
-					resourceRefTxt = sb.toString();
-				} else{
-					resourceRefTxt = "Resource" + i + ": " + resourceItem.getResourceRef();
-				}
-				
-				if(amendResource != null){
-					String resourceAmendRefTxt = "";
-					if (contract.getRoleId() != null && contract.getRoleId().getId() != null
-							&& contract.getRoleId().getId().intValue() == ItemConstants.ITEM_ROLE_SELLER) {
-						StringBuffer sb = new StringBuffer();
-						sb.append("Batch").append(i).append(":").append(amendResource.getResourceRef())
-								.append(" ResourceID: <").append(amendResource.getCounterpartyResource() == null ? ""
-										: amendResource.getCounterpartyResource().getResourceRef())
-								.append(">");
-						resourceAmendRefTxt = sb.toString();
-					} else{
-						resourceAmendRefTxt = "Resource" + i + ": " + amendResource.getResourceRef();
-					}
-					
-					//resourceRefTxt = this.getAmend(resourceRefTxt,resourceAmendRefTxt);
-					resourceRefTxt = resourceAmendRefTxt;
-				}
-				
-				commodityInfoPanel.setHeader(resourceRefTxt);
-				
-				commodityLayout.addComponent(commodityInfoPanel);
-
-				// gridview
-				GridLayout commodityInfo = new GridLayout(4, 21);
-				commodityInfo.addStyleName("erp-form-view");
-				commodityInfo.setWidth("100%");
-				// commodityInfo.setSpacing(true);
-				commodityInfoPanel.addBodyContent(commodityInfo);
-
-				// ************* Line 1 *****************
-				Label Commodity = new Label(StringConstants.COMMODITY + ":");
-				Commodity.addStyleName("erp-control-label");
-				Label CommodityValue = new Label();
-				CommodityValue.setContentMode(ContentMode.HTML);
-				String commodityTxt = "";
-				if (resourceItem.getCommodity() != null && resourceItem.getCommodity().getGroup() != null) {
-					commodityTxt = resourceItem.getCommodity().getGroup().getName();
-					// CommodityValue.setValue(resourceItem.getCommodity().getGroup().getName());
-				}
-
-				if (amendResource != null && amendResource.getCommodity() != null
-						&& amendResource.getCommodity().getGroup() != null && !commodityTxt.equals("")) {
-					commodityTxt = this.getAmend(commodityTxt, amendResource.getCommodity().getGroup().getName());
-				}
-
-				CommodityValue.setValue(commodityTxt);
-
-				CommodityValue.addStyleName("erp-form-control");
-
-				Label Brand = new Label(StringConstants.Brand + ":");
-				Brand.addStyleName("erp-control-label");
-				Label BrandValue = new Label();
-				BrandValue.setContentMode(ContentMode.HTML);
-
-				if (resourceItem.getCommodity() != null) {
-					txt = resourceItem.getCommodity().getName();
-					amendTxt = "";
-					if (amendResource != null && amendResource.getCommodity() != null) {
-						amendTxt = amendResource.getCommodity().getName();
-					}
-					BrandValue.setValue(this.getAmend(txt, amendTxt));
-				}
-				BrandValue.addStyleName("erp-form-control");
-
-				// ************* Line 2 *****************
-				Label commodityNameCn = new Label(StringConstants.Commodity_CN + ":");
-				commodityNameCn.addStyleName("erp-control-label");
-				Label commodityNameCnValue = new Label(
-						resourceItem.getCommodity() == null ? "" : resourceItem.getCommodity().getCnName());
-				commodityNameCnValue.addStyleName("erp-form-control");
-
-				Label Quantity = new Label(StringConstants.QUANTITY + ":");
-				Quantity.addStyleName("erp-control-label");
-				Label QuantityValue = new Label(NumberUtils.doubleToString(new Double(resourceItem.getQuantity())));
-				QuantityValue.addStyleName("erp-form-control");
-
-				String quantityTxt = resourceItem.getQuantity().toString();
-				QuantityValue.setContentMode(ContentMode.HTML);
-
-				QuantityValue.setValue(quantityTxt);
-
-				if (amendResource != null && amendResource.getQuantity() != null
-						&& !amendResource.getQuantity().equals(resourceItem.getQuantity())) {
-					QuantityValue.setValue(this.getAmend(quantityTxt, amendResource.getQuantity().toString()));
-				}
-
-				Label Tolerance = new Label();
-				Tolerance.setContentMode(ContentMode.HTML);
-
-				txt = "+" + new Double(resourceItem.getTolerancePlus()).toString() + "%/-"
-						+ new Double(resourceItem.getToleranceMinus()).toString() + "%";
-				amendTxt = "";
-				if (amendResource != null) {
-					amendTxt = "+" + new Double(amendResource.getTolerancePlus()).toString() + "%/-"
-							+ new Double(amendResource.getToleranceMinus()).toString() + "%";
-				}
-				Tolerance.setValue(this.getAmend(txt, amendTxt));
-
-				Tolerance.addStyleName("erp-form-control");
-
-				// ************* Line 3 *****************
-				Label unitform = new Label(StringConstants.Unit + ":");
-				unitform.addStyleName("erp-control-label");
-				Label unit = new Label();
-				unit.setContentMode(ContentMode.HTML);
-				txt = resourceItem.getUint() == null ? "" : resourceItem.getUint().getName();
-				amendTxt = "";
-
-				if (amendResource != null) {
-					amendTxt = amendResource.getUint() == null ? " " : amendResource.getUint().getName();
-				}
-				unit.setValue(this.getAmend(txt, amendTxt));
-
-				unit.addStyleName("erp-form-control");
-
-				Label currency = new Label(StringConstants.Currency + ":");
-				currency.addStyleName("erp-control-label");
-				Label cuurencyValue = new Label();
-				cuurencyValue.setContentMode(ContentMode.HTML);
-
-				txt = resourceItem.getCurrency() == null ? "" : resourceItem.getCurrency().getName();
-				amendTxt = "";
-				if (amendResource != null) {
-					amendTxt = amendResource.getCurrency() == null ? " " : amendResource.getCurrency().getName();
-				}
-				cuurencyValue.setValue(this.getAmend(txt, amendTxt));
-
-				cuurencyValue.addStyleName("erp-form-control");
-
-				// ************* Line 4 *****************
-
-				Label priceshortform = new Label(StringConstants.Price_Short_Form + ":");
-				priceshortform.addStyleName("erp-control-label");
-				Label priceshortformValue = new Label();
-				priceshortformValue.setContentMode(ContentMode.HTML);
-				txt = resourceItem.getPriceDetail();
-				amendTxt = "";
-				if (amendResource != null) {
-					amendTxt = amendResource.getPriceDetail();
-				}
-				priceshortformValue.setValue(this.getAmend(txt, amendTxt));
-
-				priceshortformValue.addStyleName("erp-form-control");
-
-				// ************* Line 5 *****************
-				Label priceformula = new Label(StringConstants.Price_Details + ":");
-				priceformula.addStyleName("erp-control-label");
-				Label priceformulaValue = new Label();
-				amendTxt = "";
-				txt = resourceItem.getPriceFormula();
-				if (amendResource != null) {
-					amendTxt = amendResource.getPriceFormula();
-				}
-				priceformulaValue.setContentMode(ContentMode.HTML);
-				priceformulaValue.setValue(this.getAmend(txt, amendTxt));
-
-				priceformulaValue.addStyleName("erp-form-control");
-
-				// ************* Line 6 *****************
-				// Laycan Start Date
-				Label laycanStartDateLabel = new Label(StringConstants.Laycan_Start_Date + ":");
-				laycanStartDateLabel.addStyleName("erp-control-label");
-
-				Label laycanStartDateValue = new Label();
-				laycanStartDateValue.setContentMode(ContentMode.HTML);
-				txt = "";
-				amendTxt = "";
-				if (resourceItem.getLaycanStartDate() != null) {
-					txt = sdfhms.format(resourceItem.getLaycanStartDate());
-				}
-				if (amendResource != null) {
-					if (amendResource.getLaycanStartDate() != null) {
-						amendTxt = sdfhms.format(amendResource.getLaycanStartDate());
-					} else {
-						amendTxt = " ";
-					}
-				}
-				laycanStartDateValue.setValue(this.getAmend(txt, amendTxt));
-
-				laycanStartDateValue.addStyleName("erp-form-control");
-
-				// Laycan End Date
-				Label laycanEndDateLabel = new Label(StringConstants.Laycan_End_Date + ":");
-				laycanEndDateLabel.addStyleName("erp-control-label");
-				Label laycanEndDateValue = new Label();
-				laycanEndDateValue.setContentMode(ContentMode.HTML);
-				txt = "";
-				amendTxt = "";
-				if (resourceItem.getLaycanEndDate() != null) {
-					txt = sdfhms.format(resourceItem.getLaycanEndDate());
-				}
-				if (amendResource != null) {
-					if (amendResource.getLaycanEndDate() != null) {
-						amendTxt = sdfhms.format(amendResource.getLaycanEndDate());
-					} else {
-						amendTxt = " ";
-					}
-				}
-				laycanEndDateValue.setValue(this.getAmend(txt, amendTxt));
-
-				laycanEndDateValue.addStyleName("erp-form-control");
-
-				// ************* Line 7 *****************
-				// Load Port
-				Label loadPortLabel = new Label(StringConstants.Load_Port + ":");
-				loadPortLabel.addStyleName("erp-control-label");
-				Label loadPortValue = new Label();
-
-				loadPortValue.setContentMode(ContentMode.HTML);
-
-				txt = resourceItem.getLoadPort() == null ? "" : resourceItem.getLoadPort().getName();
-				amendTxt = "";
-				if (amendResource != null) {
-					amendTxt = resourceItem.getLoadPort() == null ? " " : resourceItem.getLoadPort().getName();
-				}
-
-				loadPortValue.setValue(this.getAmend(txt, amendTxt));
-
-				loadPortValue.addStyleName("erp-form-control");
-
-				// Load Start Date
-				// Label loadStartDateValueLabel = new Label("Load Start
-				// Date:");
-				// loadStartDateValueLabel.addStyleName("erp-control-label");
-				// Label loadStartDateValue;
-				// if (resourceItem.getLoadDateStart() != null)
-				// loadStartDateValue = new
-				// Label(sdfhms.format(resourceItem.getLoadDateStart()));
-				// else
-				// loadStartDateValue = new Label();
-				// loadStartDateValue.addStyleName("erp-form-control");
-
-				// Load End Date
-				// Label loadEndDateValueLabel = new Label("Load End Date:");
-				// loadEndDateValueLabel.addStyleName("erp-control-label");
-				// Label loadEndDateValue;
-				// if (resourceItem.getLoadDateEnd() != null)
-				// loadEndDateValue = new
-				// Label(sdfhms.format(resourceItem.getLoadDateEnd()));
-				// else
-				// loadEndDateValue = new Label();
-				// loadEndDateValue.addStyleName("erp-form-control");
-
-				// Discharging Port
-				Label dischargingPortLabel = new Label(StringConstants.Discharging_Port + ":");
-				dischargingPortLabel.addStyleName("erp-control-label");
-				Label dischargingPortValue = new Label();
-				dischargingPortValue.setContentMode(ContentMode.HTML);
-
-				txt = resourceItem.getDischargingPort() == null ? "" : resourceItem.getDischargingPort().getName();
-				amendTxt = "";
-
-				if (amendResource != null) {
-					amendTxt = amendResource.getDischargingPort() == null ? " "
-							: amendResource.getDischargingPort().getName();
-				}
-				dischargingPortValue.setValue(this.getAmend(txt, amendTxt));
-
-				dischargingPortValue.addStyleName("erp-form-control");
-
-				// Discharge End Date
-				// Label dischargeEndDateValueLabel = new Label("Discharge End
-				// Date:");
-				// dischargeEndDateValueLabel.addStyleName("erp-control-label");
-				// Label dischargeEndDateValue;
-				// if (resourceItem.getUnloadDateEnd() != null)
-				// dischargeEndDateValue = new
-				// Label(sdfhms.format(resourceItem.getUnloadDateEnd()));
-				// else
-				// dischargeEndDateValue = new Label();
-				// dischargeEndDateValue.addStyleName("erp-form-control");
-
-				// ************* Line 8 *****************
-				// Incoterms
-				Label incotermsLabel = new Label(StringConstants.Incoterms + ":");
-				incotermsLabel.addStyleName("erp-control-label");
-				Label incotermsValue = new Label();
-				incotermsValue.setContentMode(ContentMode.HTML);
-				txt = resourceItem.getIncoterms() == null ? "" : resourceItem.getIncoterms().getName();
-				amendTxt = "";
-
-				if (amendResource != null) {
-					amendTxt = amendResource.getIncoterms() == null ? " " : amendResource.getIncoterms().getName();
-				}
-				incotermsValue.setValue(this.getAmend(txt, amendTxt));
-
-				incotermsValue.addStyleName("erp-form-control");
-				incotermsValue.setWidth("100%");
-
-				// Settlement
-				Label settlementLabel = new Label(StringConstants.Weight_Settlement + ":");
-				settlementLabel.addStyleName("erp-control-label");
-				Label settlementValue = new Label();
-				settlementValue.setContentMode(ContentMode.HTML);
-
-				txt = resourceItem.getSettlement() == null ? "" : resourceItem.getSettlement().getName();
-				amendTxt = "";
-
-				if (amendResource != null) {
-					amendTxt = amendResource.getSettlement() == null ? " " : amendResource.getSettlement().getName();
-				}
-				settlementValue.setValue(this.getAmend(txt, amendTxt));
-
-				settlementValue.addStyleName("erp-form-control");
-				settlementValue.setWidth("100%");
-
-				Label priceUintLabel = new Label(StringConstants.Unit_Settlement + ":");
-				priceUintLabel.addStyleName("erp-control-label");
-				Label priceUintValue = new Label();
-				priceUintValue.setContentMode(ContentMode.HTML);
-				txt = resourceItem.getPriceUint() == null ? "" : resourceItem.getPriceUint().getName();
-				amendTxt = "";
-
-				if (amendResource != null) {
-					amendTxt = amendResource.getPriceUint() == null ? " " : amendResource.getPriceUint().getName();
-				}
-				priceUintValue.setValue(this.getAmend(txt, amendTxt));
-
-				priceUintValue.addStyleName("erp-form-control");
-				priceUintValue.setWidth("100%");
-
-				Label feSettlementLabel = new Label(StringConstants.Fe_Settlement + ":");
-				feSettlementLabel.addStyleName("erp-control-label");
-				Label feSettlementValue = new Label();
-				feSettlementValue.setContentMode(ContentMode.HTML);
-				txt = resourceItem.getFeSettlement() == null ? "" : resourceItem.getFeSettlement().getName();
-				amendTxt = "";
-				if (amendResource != null) {
-					amendTxt = amendResource.getFeSettlement() == null ? " "
-							: amendResource.getFeSettlement().getName();
-				}
-				feSettlementValue.setValue(this.getAmend(txt, amendTxt));
-
-				feSettlementValue.addStyleName("erp-form-control");
-				feSettlementValue.setWidth("100%");
-
-				Label chemicalSettlementLabel = new Label(StringConstants.Chemical_Settlement + ":");
-				chemicalSettlementLabel.addStyleName("erp-control-label");
-				Label chemicalSettlementValue = new Label();
-				chemicalSettlementValue.setContentMode(ContentMode.HTML);
-				txt = resourceItem.getChemicalSettlement() == null ? ""
-						: resourceItem.getChemicalSettlement().getName();
-				amendTxt = "";
-				if (amendResource != null) {
-					amendTxt = amendResource.getChemicalSettlement() == null ? " "
-							: amendResource.getChemicalSettlement().getName();
-				}
-
-				chemicalSettlementValue.setValue(this.getAmend(txt, amendTxt));
-
-				chemicalSettlementValue.addStyleName("erp-form-control");
-				chemicalSettlementValue.setWidth("100%");
-
-				// ************* Line 10 *****************
-				// Floor Price Applicable:
-				Label isFloorPriceLabel = new Label(StringConstants.Floor_Price_Applicable + ":");
-				isFloorPriceLabel.addStyleName("erp-control-label");
-				CheckBox isFloorPriceValue = new CheckBox();
-				isFloorPriceValue.setEnabled(false);
-				isFloorPriceValue.addStyleName("erp-checkbox");
-				isFloorPriceValue.setWidth("100%");
-				isFloorPriceValue
-						.setValue(resourceItem.getIsFloorPrice() == null ? false : resourceItem.getIsFloorPrice());
-
-				// ************* Line 11 *****************
-				// Floor Price Details
-				Label floorPriceDetailsLabel = new Label(StringConstants.Floor_Price_Details + ":");
-				floorPriceDetailsLabel.addStyleName("erp-control-label");
-				Label floorPriceDetailsValue = new Label();
-				floorPriceDetailsValue.setContentMode(ContentMode.HTML);
-				txt = resourceItem.getFloorPriceDetails() == null ? "" : resourceItem.getFloorPriceDetails();
-				amendTxt = "";
-				if (amendResource != null) {
-					amendTxt = amendResource.getFloorPriceDetails() == null ? " "
-							: amendResource.getFloorPriceDetails();
-				}
-				floorPriceDetailsValue.setValue(this.getAmend(txt, amendTxt));
-				floorPriceDetailsValue.addStyleName("erp-form-control");
-				floorPriceDetailsValue.setWidth("100%");
-
-				// ************* Line 12 *****************
-				// Notes
-				Label memoLabel = new Label(StringConstants.Notes + ":");
-				memoLabel.addStyleName("erp-control-label");
-				Label memoValue = new Label();
-				memoValue.setContentMode(ContentMode.HTML);
-				txt = resourceItem.getMemo() == null ? "" : resourceItem.getMemo();
-				amendTxt = "";
-
-				if (amendResource != null) {
-					amendTxt = amendResource.getMemo() == null ? " " : amendResource.getMemo();
-				}
-				memoValue.setValue(this.getAmend(txt, amendTxt));
-
-				memoValue.addStyleName("erp-form-control");
-				memoValue.setWidth("100%");
-
-				// Turntime
-				Label turntimeLabel = new Label(StringConstants.Turntime + ":");
-				turntimeLabel.addStyleName("erp-control-label");
-				Label turntimeValue = new Label();
-				turntimeValue.setContentMode(ContentMode.HTML);
-				txt = resourceItem.getTurntime() == null ? "" : resourceItem.getTurntime();
-				amendTxt = "";
-
-				if (amendResource != null) {
-					amendTxt = amendResource.getTurntime() == null ? " " : amendResource.getTurntime();
-				}
-				turntimeValue.setValue(this.getAmend(txt, amendTxt));
-
-				turntimeLabel.addStyleName("erp-form-control");
-
-				// Demurrage Rate
-				Label demurrageRateLabel = new Label(StringConstants.Demurrage_Rate + ":");
-				demurrageRateLabel.addStyleName("erp-control-label");
-				Label demurrageRateValue = new Label();
-				demurrageRateValue.setContentMode(ContentMode.HTML);
-				txt = resourceItem.getDemurrageRate() == null ? "" : resourceItem.getDemurrageRate().toString();
-				amendTxt = "";
-				if (amendResource != null) {
-					amendTxt = amendResource.getDemurrageRate() == null ? " "
-							: amendResource.getDemurrageRate().toString();
-				}
-				demurrageRateValue.setValue(this.getAmend(txt, amendTxt));
-				demurrageRateLabel.addStyleName("erp-form-control");
-
-				// Latest shipment Date
-				Label latestShipmentDateLabel = new Label(StringConstants.Latest_shipment_Date + ":");
-				latestShipmentDateLabel.addStyleName("erp-control-label");
-				Label latestShipmentDateValue = new Label();
-				latestShipmentDateValue.setContentMode(ContentMode.HTML);
-				txt = "";
-				amendTxt = "";
-				if (resourceItem.getLatestShipmentDate() != null) {
-					txt = sdfhms.format(resourceItem.getLatestShipmentDate());
-				}
-				if (amendResource != null) {
-					if (amendResource.getLatestShipmentDate() != null) {
-						amendTxt = sdfhms.format(amendResource.getLatestShipmentDate());
-					} else {
-						amendTxt = " ";
-					}
-				}
-				latestShipmentDateValue.setValue(this.getAmend(txt, amendTxt));
-
-				latestShipmentDateValue.addStyleName("erp-form-control");
-
-				// Latest Arrival Date
-				Label latestArrivalPeriodDateLabel = new Label(StringConstants.Latest_Arrival_Date + ":");
-				latestArrivalPeriodDateLabel.addStyleName("erp-control-label");
-				Label latestArrivalPeriodDateValue = new Label();
-				latestArrivalPeriodDateValue.setContentMode(ContentMode.HTML);
-				txt = "";
-				amendTxt = "";
-				if (resourceItem.getLatestArrivalPeriodDate() != null) {
-					txt = sdfhms.format(resourceItem.getLatestArrivalPeriodDate());
-				}
-				if (amendResource != null) {
-					if (amendResource.getLatestArrivalPeriodDate() != null) {
-						amendTxt = sdfhms.format(amendResource.getLatestArrivalPeriodDate());
-					} else {
-						amendTxt = " ";
-					}
-				}
-				latestArrivalPeriodDateValue.setValue(this.getAmend(txt, amendTxt));
-
-				latestArrivalPeriodDateValue.addStyleName("erp-form-control");
-
-				// latestLcDate
-				Label latestLcDateLabel = new Label(StringConstants.LATEST_LC_DATE + ":");
-				latestLcDateLabel.addStyleName("erp-control-label");
-				Label latestLcDateValue = new Label();
-				latestLcDateValue.setContentMode(ContentMode.HTML);
-				txt = "";
-				amendTxt = "";
-				if (resourceItem.getLatestLcDate() != null) {
-					txt = sdfhms.format(resourceItem.getLatestLcDate());
-				}
-				if (amendResource != null) {
-					if (amendResource.getLatestLcDate() != null) {
-						amendTxt = sdfhms.format(amendResource.getLatestLcDate());
-					} else {
-						amendTxt = " ";
-					}
-				}
-				latestLcDateValue.setValue(this.getAmend(txt, amendTxt));
-
-				latestLcDateValue.addStyleName("erp-form-control");
-
-				// latestLcDateDesc
-				Label latestLcDateDescLabel = new Label(StringConstants.LATEST_LC_DATE_DESC + ":");
-				latestLcDateDescLabel.addStyleName("erp-control-label");
-				Label latestLcDateDescValue = new Label();
-				latestLcDateDescValue.setContentMode(ContentMode.HTML);
-
-				txt = resourceItem.getLatestLcDateDesc() == null ? "" : resourceItem.getLatestLcDateDesc();
-				amendTxt = "";
-				if (amendResource != null) {
-					amendTxt = amendResource.getLatestLcDateDesc() == null ? " " : amendResource.getLatestLcDateDesc();
-				}
-				latestLcDateDescValue.setValue(this.getAmend(txt, amendTxt));
-
-				latestLcDateDescValue.addStyleName("erp-form-control");
-
-				// latestCiqDate
-				Label latestCiqDateLabel = new Label(StringConstants.LATEST_CIQ_DATE + ":");
-				latestCiqDateLabel.addStyleName("erp-control-label");
-				Label latestCiqDateValue = new Label();
-				latestCiqDateValue.setContentMode(ContentMode.HTML);
-				txt = "";
-				amendTxt = "";
-				if (resourceItem.getLatestCiqDate() != null) {
-					txt = sdfhms.format(resourceItem.getLatestCiqDate());
-				}
-				if (amendResource != null) {
-					if (amendResource.getLatestCiqDate() != null) {
-						amendTxt = sdfhms.format(amendResource.getLatestCiqDate());
-					} else {
-						amendTxt = " ";
-					}
-				}
-				latestCiqDateValue.setValue(this.getAmend(txt, amendTxt));
-
-				latestCiqDateValue.addStyleName("erp-form-control");
-
-				// latestCiqDateDesc
-				Label latestCiqDateDescLabel = new Label(StringConstants.LATEST_CIQ_DATE_DESC + ":");
-				latestCiqDateDescLabel.addStyleName("erp-control-label");
-				Label latestCiqDateDescValue = new Label();
-				latestCiqDateDescValue.setContentMode(ContentMode.HTML);
-				txt = resourceItem.getLatestCiqDateDesc() == null ? "" : resourceItem.getLatestCiqDateDesc();
-				amendTxt = "";
-				if (amendResource != null) {
-					amendTxt = amendResource.getLatestLcDateDesc() == null ? " " : amendResource.getLatestLcDateDesc();
-				}
-				latestCiqDateDescValue.setValue(this.getAmend(txt, amendTxt));
-
-				latestCiqDateDescValue.addStyleName("erp-form-control");
-
-				// preInsurance
-				Label preInsuranceLabel = new Label(StringConstants.PRE_INSURANCE);
-				preInsuranceLabel.addStyleName("erp-control-label");
-
-				Label preInsuranceGroupValue = new Label();
-				preInsuranceGroupValue.addStyleName("erp-form-control");
-				if (resourceItem.getPreInsurance() != null && !resourceItem.getPreInsurance().equals("")) {
-					if (resourceItem.getPreInsurance().equals("Yes")) {
-						preInsuranceGroupValue.setValue("Yes");
-					} else if (resourceItem.getPreInsurance().equals("No")) {
-						preInsuranceGroupValue.setValue("No");
-					}
-				}
-
-				commodityInfo.addComponent(Commodity, 0, 0);
-				commodityInfo.addComponent(CommodityValue, 1, 0);
-				commodityInfo.addComponent(Brand, 2, 0);
-				commodityInfo.addComponent(BrandValue, 3, 0);
-				commodityInfo.addComponent(commodityNameCn, 0, 1);
-				commodityInfo.addComponent(commodityNameCnValue, 1, 1, 3, 1);
-				commodityInfo.addComponent(Quantity, 0, 2);
-				commodityInfo.addComponent(QuantityValue, 1, 2);
-				commodityInfo.addComponent(Tolerance, 2, 2, 3, 2);
-				commodityInfo.addComponent(unitform, 0, 3);
-				commodityInfo.addComponent(unit, 1, 3);
-				commodityInfo.addComponent(currency, 2, 3);
-				commodityInfo.addComponent(cuurencyValue, 3, 3);
-				commodityInfo.addComponent(priceshortform, 0, 4);
-				commodityInfo.addComponent(priceshortformValue, 1, 4, 3, 4);
-				commodityInfo.addComponent(priceformula, 0, 5);
-				commodityInfo.addComponent(priceformulaValue, 1, 5, 3, 5);
-				commodityInfo.addComponent(laycanStartDateLabel, 0, 6);
-				commodityInfo.addComponent(laycanStartDateValue, 1, 6);
-				commodityInfo.addComponent(laycanEndDateLabel, 2, 6);
-				commodityInfo.addComponent(laycanEndDateValue, 3, 6);
-				commodityInfo.addComponent(loadPortLabel, 0, 7);
-				commodityInfo.addComponent(loadPortValue, 1, 7);
-				commodityInfo.addComponent(latestShipmentDateLabel, 2, 7);
-				commodityInfo.addComponent(latestShipmentDateValue, 3, 7);
-				// commodityInfo.addComponent(loadStartDateValueLabel, 0, 9);
-				// commodityInfo.addComponent(loadStartDateValue, 1, 9);
-				// commodityInfo.addComponent(loadEndDateValueLabel, 2, 9);
-				// commodityInfo.addComponent(loadEndDateValue, 3, 9);
-				commodityInfo.addComponent(dischargingPortLabel, 0, 8);
-				commodityInfo.addComponent(dischargingPortValue, 1, 8);
-				// commodityInfo.addComponent(dischargeEndDateValueLabel, 2,
-				// 10);
-				// commodityInfo.addComponent(dischargeEndDateValue, 3, 10);
-				commodityInfo.addComponent(latestArrivalPeriodDateLabel, 2, 8);
-				commodityInfo.addComponent(latestArrivalPeriodDateValue, 3, 8);
-				commodityInfo.addComponent(incotermsLabel, 0, 9);
-				commodityInfo.addComponent(incotermsValue, 1, 9);
-				commodityInfo.addComponent(settlementLabel, 0, 10);
-				commodityInfo.addComponent(settlementValue, 1, 10);
-				commodityInfo.addComponent(priceUintLabel, 2, 10);
-				commodityInfo.addComponent(priceUintValue, 3, 10);
-				commodityInfo.addComponent(feSettlementLabel, 0, 11);
-				commodityInfo.addComponent(feSettlementValue, 1, 11);
-				commodityInfo.addComponent(chemicalSettlementLabel, 2, 11);
-				commodityInfo.addComponent(chemicalSettlementValue, 3, 11);
-				commodityInfo.addComponent(isFloorPriceLabel, 0, 12);
-				commodityInfo.addComponent(isFloorPriceValue, 1, 12, 3, 12);
-				commodityInfo.addComponent(floorPriceDetailsLabel, 0, 13);
-				commodityInfo.addComponent(floorPriceDetailsValue, 1, 13, 3, 13);
-				commodityInfo.addComponent(memoLabel, 0, 14);
-				commodityInfo.addComponent(memoValue, 1, 14, 3, 14);
-				commodityInfo.addComponent(turntimeLabel, 0, 15);
-				commodityInfo.addComponent(turntimeValue, 1, 15);
-				commodityInfo.addComponent(demurrageRateLabel, 2, 15);
-				commodityInfo.addComponent(demurrageRateValue, 3, 15);
-
-				commodityInfo.addComponent(latestLcDateDescLabel, 0, 16);
-				commodityInfo.addComponent(latestLcDateDescValue, 1, 16, 3, 16);
-				commodityInfo.addComponent(latestCiqDateDescLabel, 0, 17);
-				commodityInfo.addComponent(latestCiqDateDescValue, 1, 17, 3, 17);
-				if (resourceItem.getContract().getRoleId().getId() == 2) {
-					commodityInfo.addComponent(preInsuranceLabel, 0, 18);
-					commodityInfo.addComponent(preInsuranceGroupValue, 1, 18);
-				}
-				// commodityLayout.addComponent(commodityInfo);
-				// HorizontalLayout commoperation = new HorizontalLayout();
-				// commodityLayout.addComponent(commoperation);
-				// commoperation.setWidth("100%");
-
-				Table provisionalPriceTable = new Table();
-
-				provisionalPriceTable.addStyleName("erp-table erp-table-striped");
-				if ((contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractAmend
-						|| contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractAmendReject)
-						&& amendResource != null && amendProvisionalPriceList != null) {
-					provisionalPriceTable.addStyleName("erp-table erp-table-striped erp-table-border-red");
-				}
-
-				provisionalPriceTable.setCaption("Provisional Price");
-				provisionalPriceTable.setWidth("90%");
-				BeanItemContainer provisionalPriceContainer = new BeanItemContainer<ContractResourcePrice>(
-						ContractResourcePrice.class);
-				provisionalPriceTable.setContainerDataSource(provisionalPriceContainer);
-
-				Item provisionalPriceType = new Item();
-				provisionalPriceType.setId(ItemConstants.ITEM_PROVISIONAL_PRICE);
-				provisionalPriceContainer.addAll(contractresourcePriceService
-						.findByContractResourceAndPriceType(resourceItem, provisionalPriceType));
-
-				provisionalPriceTable.setPageLength(provisionalPriceTable.getItemIds().size());
-
-				provisionalPriceTable.setColumnHeader("componentName", "Component Name");
-				provisionalPriceTable.setColumnHeader("componentDetail", "Detail");
-				provisionalPriceTable.setColumnHeader("uom", "UOM");
-				provisionalPriceTable.setColumnHeader("precision", "Precision");
-				provisionalPriceTable.setColumnHeader("action", "Action");
-
-				provisionalPriceTable.addGeneratedColumn("uom", new ColumnGenerator() {
-					@Override
-					public Object generateCell(final Table source, final Object itemId, Object columnId) {
-						ContractResourcePrice elementData = (ContractResourcePrice) itemId;
-						if (elementData.getUomType() == null)
-							return new Label();
-						else
-							return new Label(elementData.getUomType().getName());
-					}
-				});
-
-				provisionalPriceTable.addGeneratedColumn("action", new ColumnGenerator() {
-					@Override
-					public Object generateCell(final Table source, final Object itemId, Object columnId) {
-
-						ContractResourcePrice elementData = (ContractResourcePrice) itemId;
-
-						HorizontalLayout operationLayout = new HorizontalLayout();
-						Button editBtn = new Button("Edit");
-						editBtn.setStyleName("link");
-						// amend状态下 价格不允许直接修改
-						if ((contract.getStatusId().getId() != ItemConstants.CONTRACT_STATUS_ContractAmend
-								&& contract.getStatusId().getId() != ItemConstants.CONTRACT_STATUS_ContractAmendReject)) {
-							operationLayout.addComponents(editBtn);
-						}
-						editBtn.addClickListener(e -> {
-							// confirm状态求privisional price可以修改 BE-493
-							AmendPriceComponentWindow editPriceComponentWindow = new AmendPriceComponentWindow(context);
-							elementData.setResourcePriceQps(
-									resourcePriceQPService.findByContractResourcePrice(elementData));
-							editPriceComponentWindow.initValue(elementData, resourceItem);
-							editPriceComponentWindow.setWidth("1500px");
-							UI.getCurrent().addWindow(editPriceComponentWindow);
-						});
-
-						Button viewButton = new Button("View");
-						viewButton.addClickListener(e -> {
-							ViewPriceComponentWindow editPriceComponentWindow = new ViewPriceComponentWindow(context);
-							List<ResourcePriceQp> qps = resourcePriceQPService.findByContractResourcePrice(elementData);
-							elementData.setResourcePriceQps(qps);
-							editPriceComponentWindow.initValue(elementData);
-							editPriceComponentWindow.setWidth("1500px");
-							UI.getCurrent().addWindow(editPriceComponentWindow);
-						});
-
-						viewButton.setStyleName("link");
-						operationLayout.addComponents(viewButton);
-
-						return operationLayout;
-					}
-				});
-				provisionalPriceTable.setVisibleColumns("componentName", "componentDetail", "uom", "precision",
-						"action");
-
-				commodityLayout.addComponents(provisionalPriceTable);
-
-				// 增加amend以后的数据
-				if ((contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractAmend
-						|| contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractAmendReject)
-						&& amendResource != null && amendProvisionalPriceList != null
-						&& amendProvisionalPriceList.size() > 0) {
-					Table amendProvisionalPriceTable = new Table();
-					amendProvisionalPriceTable.addStyleName("erp-table erp-table-striped");
-					amendProvisionalPriceTable.setCaption("Provisional Price");
-					amendProvisionalPriceTable.setWidth("90%");
-					BeanItemContainer<ContractResourcePriceAmend> amendProvisionalPriceContainer = new BeanItemContainer<ContractResourcePriceAmend>(
-							ContractResourcePriceAmend.class);
-					amendProvisionalPriceTable.setContainerDataSource(amendProvisionalPriceContainer);
-
-					Item amendProvisionalPriceType = new Item();
-					amendProvisionalPriceType.setId(ItemConstants.ITEM_PROVISIONAL_PRICE);
-
-					// 在amend状态下 增加显示新的价格信息
-					amendProvisionalPriceContainer.addAll(amendProvisionalPriceList);
-
-					amendProvisionalPriceTable.setPageLength(amendProvisionalPriceTable.getItemIds().size());
-
-					amendProvisionalPriceTable.setColumnHeader("componentName", "Component Name");
-					amendProvisionalPriceTable.setColumnHeader("componentDetail", "Detail");
-					amendProvisionalPriceTable.setColumnHeader("uom", "UOM");
-					amendProvisionalPriceTable.setColumnHeader("precision", "Precision");
-					amendProvisionalPriceTable.setColumnHeader("action", "Action");
-
-					amendProvisionalPriceTable.addGeneratedColumn("uom", new ColumnGenerator() {
-						@Override
-						public Object generateCell(final Table source, final Object itemId, Object columnId) {
-							ContractResourcePriceAmend elementData = (ContractResourcePriceAmend) itemId;
-							if (elementData.getUomType() == null)
-								return new Label();
-							else
-								return new Label(elementData.getUomType().getName());
-						}
-					});
-
-					amendProvisionalPriceTable.addGeneratedColumn("action", new ColumnGenerator() {
-						@Override
-						public Object generateCell(final Table source, final Object itemId, Object columnId) {
-
-							ContractResourcePriceAmend elementData = (ContractResourcePriceAmend) itemId;
-							ContractResourcePrice element = new ContractResourcePrice();
-							BeanUtils.copyProperties(elementData, element);
-							HorizontalLayout operationLayout = new HorizontalLayout();
-							Button editButton = new Button("View");
-							editButton.addClickListener(e -> {
-								ViewPriceComponentWindow editPriceComponentWindow = new ViewPriceComponentWindow(
-										context);
-								List<ResourcePriceQpAmend> amendQps = resourcePriceQpAmendService
-										.findByPriceId(elementData.getId());
-								List<ResourcePriceQp> qps = new ArrayList<ResourcePriceQp>();
-								for (ResourcePriceQpAmend amendQp : amendQps) {
-									ResourcePriceQp qp = new ResourcePriceQp();
-									BeanUtils.copyProperties(amendQp, qp);
-									qps.add(qp);
-								}
-								element.setResourcePriceQps(qps);
-								editPriceComponentWindow.initValue(element);
-								editPriceComponentWindow.setWidth("1500");
-								UI.getCurrent().addWindow(editPriceComponentWindow);
-							});
-
-							editButton.setStyleName("link");
-							operationLayout.addComponents(editButton);
-
-							return operationLayout;
-						}
-					});
-					amendProvisionalPriceTable.setVisibleColumns("componentName", "componentDetail", "uom", "precision",
-							"action");
-
-					commodityLayout.addComponents(amendProvisionalPriceTable);
-
-				}
-
-				Table finalPriceTable = new Table();
-				finalPriceTable.addStyleName("erp-table erp-table-striped");
-				if ((contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractAmend
-						|| contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractAmendReject)
-						&& amendResource != null && amendFinalPriceList != null && amendFinalPriceList.size() > 0) {
-					finalPriceTable.addStyleName("erp-table erp-table-striped erp-table-border-red");
-				}
-				finalPriceTable.setCaption("Final Price");
-				finalPriceTable.setWidth("90%");
-				BeanItemContainer finalPriceContainer = new BeanItemContainer<ContractResourcePrice>(
-						ContractResourcePrice.class);
-				finalPriceTable.setContainerDataSource(finalPriceContainer);
-				finalPriceTable.setColumnHeader("componentName", "Component Name");
-				finalPriceTable.setColumnHeader("componentDetail", "Detail");
-				finalPriceTable.setColumnHeader("uom", "UOM");
-				finalPriceTable.setColumnHeader("precision", "Precision");
-				finalPriceTable.setColumnHeader("action", "Action");
-
-				Item finalPriceType = new Item();
-				finalPriceType.setId(ItemConstants.ITEM_FINAL_PRICE);
-				finalPriceContainer.addAll(
-						contractresourcePriceService.findByContractResourceAndPriceType(resourceItem, finalPriceType));
-				finalPriceTable.setPageLength(finalPriceTable.getItemIds().size());
-
-				finalPriceTable.addGeneratedColumn("uom", new ColumnGenerator() {
-					@Override
-					public Object generateCell(final Table source, final Object itemId, Object columnId) {
-						ContractResourcePrice elementData = (ContractResourcePrice) itemId;
-						if (elementData.getUomType() != null)
-							return new Label(elementData.getUomType().getName());
-						else
-							return new Label();
-					}
-				});
-
-				finalPriceTable.addGeneratedColumn("action", new ColumnGenerator() {
-					@Override
-					public Object generateCell(final Table source, final Object itemId, Object columnId) {
-						ContractResourcePrice elementData = (ContractResourcePrice) itemId;
-						HorizontalLayout operationLayout = new HorizontalLayout();
-
-						Button editBtn = new Button("Edit");
-						editBtn.setStyleName("link");
-						operationLayout.addComponents(editBtn);
-						editBtn.addClickListener(e -> {
-							// confirm状态求privisional price可以修改 BE-493
-							AmendPriceComponentWindow editPriceComponentWindow = new AmendPriceComponentWindow(context);
-							editPriceComponentWindow.initValue(elementData, resourceItem);
-							editPriceComponentWindow.setWidth("1500px");
-							UI.getCurrent().addWindow(editPriceComponentWindow);
-						});
-
-						Button editButton = new Button("View");
-						editButton.addClickListener(e -> {
-							ViewPriceComponentWindow editPriceComponentWindow = new ViewPriceComponentWindow(context);
-
-							List<ResourcePriceQp> qps = resourcePriceQPService.findByContractResourcePrice(elementData);
-							elementData.setResourcePriceQps(qps);
-
-							// List<ResourcePriceQpAmend> amendpriceQpList =
-							// resourcePriceQpAmendService.findByPriceId(elementData.getId());
-							// List<ResourcePriceQp> resourcePriceQps = new
-							// ArrayList<ResourcePriceQp>();
-							// for (ResourcePriceQpAmend
-							// priceQpAmend:amendpriceQpList){
-							// ResourcePriceQp priceQp = new ResourcePriceQp();
-							// BeanUtils.copyProperties(priceQpAmend, priceQp);
-							// resourcePriceQps.add(priceQp);
-							// }
-							// elementData.setResourcePriceQps(resourcePriceQps
-							// );
-
-							editPriceComponentWindow.initValue(elementData);
-							editPriceComponentWindow.setWidth("1500");
-							UI.getCurrent().addWindow(editPriceComponentWindow);
-						});
-
-						editButton.setStyleName("link");
-						operationLayout.addComponents(editButton);
-
-						return operationLayout;
-					}
-				});
-				finalPriceTable.setVisibleColumns("componentName", "componentDetail", "uom", "precision", "action");
-
-				commodityLayout.addComponents(finalPriceTable);
-				
-				if ((contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractAmend
-				|| contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractAmendReject)
-						&& amendResource != null && amendFinalPriceList != null && amendFinalPriceList.size() > 0) {
-
-					// amend以后的数据展示
-					Table amendFinalPriceTable = new Table();
-					amendFinalPriceTable.addStyleName("erp-table erp-table-striped");
-					amendFinalPriceTable.setCaption("Final Price");
-					amendFinalPriceTable.setWidth("90%");
-					BeanItemContainer<ContractResourcePriceAmend> amendFinalPriceContainer = new BeanItemContainer<ContractResourcePriceAmend>(
-							ContractResourcePriceAmend.class);
-					amendFinalPriceTable.setContainerDataSource(amendFinalPriceContainer);
-					amendFinalPriceTable.setColumnHeader("componentName", "Component Name");
-					amendFinalPriceTable.setColumnHeader("componentDetail", "Detail");
-					amendFinalPriceTable.setColumnHeader("uom", "UOM");
-					amendFinalPriceTable.setColumnHeader("precision", "Precision");
-					amendFinalPriceTable.setColumnHeader("action", "Action");
-
-					amendFinalPriceContainer.addAll(amendFinalPriceList);
-
-					Item amendFinalPriceType = new Item();
-					amendFinalPriceType.setId(ItemConstants.ITEM_FINAL_PRICE);
-					amendFinalPriceTable.setPageLength(amendFinalPriceTable.getItemIds().size());
-
-					amendFinalPriceTable.addGeneratedColumn("uom", new ColumnGenerator() {
-						@Override
-						public Object generateCell(final Table source, final Object itemId, Object columnId) {
-							ContractResourcePriceAmend elementData = (ContractResourcePriceAmend) itemId;
-							if (elementData.getUomType() != null)
-								return new Label(elementData.getUomType().getName());
-							else
-								return new Label();
-						}
-					});
-
-					amendFinalPriceTable.addGeneratedColumn("action", new ColumnGenerator() {
-						@Override
-						public Object generateCell(final Table source, final Object itemId, Object columnId) {
-							ContractResourcePriceAmend amendElementData = (ContractResourcePriceAmend) itemId;
-							ContractResourcePrice elementData = new ContractResourcePrice();
-							BeanUtils.copyProperties(amendElementData, elementData);
-
-							HorizontalLayout operationLayout = new HorizontalLayout();
-							Button editButton = new Button("View");
-							editButton.addClickListener(e -> {
-								ViewPriceComponentWindow editPriceComponentWindow = new ViewPriceComponentWindow(
-										context);
-								List<ResourcePriceQpAmend> amendpriceQpList = resourcePriceQpAmendService
-										.findByPriceId(elementData.getId());
-
-								List<ResourcePriceQp> resourcePriceQps = new ArrayList<ResourcePriceQp>();
-								for (ResourcePriceQpAmend priceQpAmend : amendpriceQpList) {
-									ResourcePriceQp priceQp = new ResourcePriceQp();
-									BeanUtils.copyProperties(priceQpAmend, priceQp);
-									resourcePriceQps.add(priceQp);
-								}
-
-								elementData.setResourcePriceQps(resourcePriceQps);
-								editPriceComponentWindow.initValue(elementData);
-								editPriceComponentWindow.setWidth("1500");
-								UI.getCurrent().addWindow(editPriceComponentWindow);
-							});
-
-							editButton.setStyleName("link");
-							operationLayout.addComponents(editButton);
-
-							return operationLayout;
-						}
-					});
-					amendFinalPriceTable.setVisibleColumns("componentName", "componentDetail", "uom", "precision",
-							"action");
-
-					commodityLayout.addComponents(amendFinalPriceTable);
-				}
-
-				// 草稿状态的 合同/意向 下的资源增加 clone按钮、(草稿状态下clone按钮出现、其余状态下不出现)
-				if (contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractDraft
-						|| contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractRejected
-						|| contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractAmend
-						|| contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractAmendReject
-						) {
-					Button btnClone = new Button("Clone");
-					commodityInfoPanel.addHeaderComponents(btnClone);
-					btnClone.addStyleName("erp-btn erp-primary");
-					// Clone按钮的点击事件、
-					btnClone.addClickListener(e -> {
-						UI.getCurrent().addWindow(buildSaveMessageBox(resourceItem));
-					});
-				}
-
-				Button commEdit = new Button("Edit");
-				commEdit.addStyleName("erp-btn erp-primary");
-				// commoperation.addComponent(commEdit);
-				// commoperation.setComponentAlignment(commEdit,
-				// Alignment.MIDDLE_LEFT);
-				commodityInfoPanel.addHeaderComponents(commEdit);
-				// 子项的编辑按钮
-
-				commEdit.addClickListener(e -> {
-					addShipPartyWindow = new AddCommodityWindow(context);
-					addShipPartyWindow.setWidth("1000");
-
-					addShipPartyWindow.initData(resourceItem);
-					addShipPartyWindow.addCloseListener(new CloseListener() {
-
-						@Override
-						public void windowClose(CloseEvent e) {
-							addShipPartyWindow.clearList();
-
-						}
-					});
-
-					UI.getCurrent().addWindow(addShipPartyWindow);
-				});
-
-				Button commDel = new Button("Delete");
-				commDel.addStyleName("erp-btn erp-secondary");
-				// commoperation.addComponent(commDel);
-				// commoperation.setComponentAlignment(commDel,
-				// Alignment.MIDDLE_LEFT);
-				commodityInfoPanel.addHeaderComponents(commDel);
-				commDel.addClickListener(e -> {
-					UI.getCurrent().addWindow(buildDeleteMessageBox(resourceItem));
-				});
-
-				if (contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractDraft
-						|| contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractRejected
-						|| contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractAmend
-						|| contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractAmendReject
-						) {
-					commEdit.setVisible(true);
-					commDel.setVisible(true);
-				} else {
-					commEdit.setVisible(false);
-					commDel.setVisible(false);
-				}
-
-				i++;
+		List<Contractresource> resources = contractresourceService.findByContract(contract);
+		int i = 0;
+		for (Contractresource resource : resources) {
+			resourceTabSheet.addTab(buildResourceTab(resource, i)).setCaption(getResourceCaption(resource));
+			i++;
+		}
+
+	}
+
+	private VerticalLayout buildResourceTab(Contractresource resourceItem, int i) {
+		VerticalLayout resourceLayout = new VerticalLayout();
+		resourceLayout.setSpacing(true);
+		List<ContractResourcePriceAmend> amendProvisionalPriceList = null;
+		List<ContractResourcePriceAmend> amendFinalPriceList = null;
+
+		ContractresourceAmend amendResource = null;
+
+		if (contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractAmend
+				|| contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractAmendPost
+				|| contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractAmendReject) {
+			amendResource = contractresourceAmendService.findOne(resourceItem.getId());
+		}
+
+		if (amendResource != null) {
+			amendProvisionalPriceList = contractResourcePriceAmendService.findByResourceIdType(resourceItem.getId(),
+					ItemConstants.ITEM_PROVISIONAL_PRICE);
+			amendFinalPriceList = contractResourcePriceAmendService.findByResourceIdType(resourceItem.getId(),
+					ItemConstants.ITEM_FINAL_PRICE);
+		}
+
+		SimpleDateFormat sdfhms = new SimpleDateFormat("yyyy-MM-dd");
+		// 自定义容器
+		ERPPanel commodityInfoPanel = new ERPPanel();
+		// commodityInfoPanel.addStyleName("erp-mr-10");
+		commodityInfoPanel.setCaption(StringConstants.COMMODITY_DESCRIPTION);
+
+		String resourceRefTxt = "";
+
+		if (contract.getRoleId() != null && contract.getRoleId().getId() != null
+				&& contract.getRoleId().getId().intValue() == ItemConstants.ITEM_ROLE_SELLER) {
+			StringBuffer sb = new StringBuffer();
+			sb.append("Batch").append(i).append(":").append(resourceItem.getResourceRef()).append(" ResourceID: <")
+					.append(resourceItem.getCounterpartyResource() == null ? ""
+							: resourceItem.getCounterpartyResource().getResourceRef())
+					.append(">");
+			resourceRefTxt = sb.toString();
+		} else {
+			resourceRefTxt = "Resource" + i + ": " + resourceItem.getResourceRef();
+		}
+
+		if (amendResource != null) {
+			String resourceAmendRefTxt = "";
+			if (contract.getRoleId() != null && contract.getRoleId().getId() != null
+					&& contract.getRoleId().getId().intValue() == ItemConstants.ITEM_ROLE_SELLER) {
+				StringBuffer sb = new StringBuffer();
+				sb.append("Batch").append(i).append(":").append(amendResource.getResourceRef()).append(" ResourceID: <")
+						.append(amendResource.getCounterpartyResource() == null ? ""
+								: amendResource.getCounterpartyResource().getResourceRef())
+						.append(">");
+				resourceAmendRefTxt = sb.toString();
+			} else {
+				resourceAmendRefTxt = "Resource" + i + ": " + amendResource.getResourceRef();
+			}
+
+			// resourceRefTxt =
+			// this.getAmend(resourceRefTxt,resourceAmendRefTxt);
+			resourceRefTxt = resourceAmendRefTxt;
+		}
+
+		commodityInfoPanel.setHeader(resourceRefTxt);
+
+		resourceLayout.addComponent(commodityInfoPanel);
+
+		// gridview
+		GridLayout commodityInfo = new GridLayout(4, 21);
+		commodityInfo.addStyleName("erp-form-view");
+		commodityInfo.setWidth("100%");
+		// commodityInfo.setSpacing(true);
+		commodityInfoPanel.addBodyContent(commodityInfo);
+
+		// ************* Line 1 *****************
+		Label Commodity = new Label(StringConstants.COMMODITY + ":");
+		Commodity.addStyleName("erp-control-label");
+		Label CommodityValue = new Label();
+		CommodityValue.setContentMode(ContentMode.HTML);
+		String commodityTxt = "";
+		if (resourceItem.getCommodity() != null && resourceItem.getCommodity().getGroup() != null) {
+			commodityTxt = resourceItem.getCommodity().getGroup().getName();
+			// CommodityValue.setValue(resourceItem.getCommodity().getGroup().getName());
+		}
+
+		if (amendResource != null && amendResource.getCommodity() != null
+				&& amendResource.getCommodity().getGroup() != null && !commodityTxt.equals("")) {
+			commodityTxt = this.getAmend(commodityTxt, amendResource.getCommodity().getGroup().getName());
+		}
+
+		CommodityValue.setValue(commodityTxt);
+
+		CommodityValue.addStyleName("erp-form-control");
+
+		Label Brand = new Label(StringConstants.Brand + ":");
+		Brand.addStyleName("erp-control-label");
+		Label BrandValue = new Label();
+		BrandValue.setContentMode(ContentMode.HTML);
+
+		String txt = "";
+		String amendTxt = "";
+
+		if (resourceItem.getCommodity() != null) {
+			txt = resourceItem.getCommodity().getName();
+			amendTxt = "";
+			if (amendResource != null && amendResource.getCommodity() != null) {
+				amendTxt = amendResource.getCommodity().getName();
+			}
+			BrandValue.setValue(this.getAmend(txt, amendTxt));
+		}
+		BrandValue.addStyleName("erp-form-control");
+
+		// ************* Line 2 *****************
+		Label commodityNameCn = new Label(StringConstants.Commodity_CN + ":");
+		commodityNameCn.addStyleName("erp-control-label");
+		Label commodityNameCnValue = new Label(
+				resourceItem.getCommodity() == null ? "" : resourceItem.getCommodity().getCnName());
+		commodityNameCnValue.addStyleName("erp-form-control");
+
+		Label Quantity = new Label(StringConstants.QUANTITY + ":");
+		Quantity.addStyleName("erp-control-label");
+		Label QuantityValue = new Label(NumberUtils.doubleToString(new Double(resourceItem.getQuantity())));
+		QuantityValue.addStyleName("erp-form-control");
+
+		String quantityTxt = resourceItem.getQuantity().toString();
+		QuantityValue.setContentMode(ContentMode.HTML);
+
+		QuantityValue.setValue(quantityTxt);
+
+		if (amendResource != null && amendResource.getQuantity() != null
+				&& !amendResource.getQuantity().equals(resourceItem.getQuantity())) {
+			QuantityValue.setValue(this.getAmend(quantityTxt, amendResource.getQuantity().toString()));
+		}
+
+		Label Tolerance = new Label();
+		Tolerance.setContentMode(ContentMode.HTML);
+
+		txt = "+" + new Double(resourceItem.getTolerancePlus()).toString() + "%/-"
+				+ new Double(resourceItem.getToleranceMinus()).toString() + "%";
+		amendTxt = "";
+		if (amendResource != null) {
+			amendTxt = "+" + new Double(amendResource.getTolerancePlus()).toString() + "%/-"
+					+ new Double(amendResource.getToleranceMinus()).toString() + "%";
+		}
+		Tolerance.setValue(this.getAmend(txt, amendTxt));
+
+		Tolerance.addStyleName("erp-form-control");
+
+		// ************* Line 3 *****************
+		Label unitform = new Label(StringConstants.Unit + ":");
+		unitform.addStyleName("erp-control-label");
+		Label unit = new Label();
+		unit.setContentMode(ContentMode.HTML);
+		txt = resourceItem.getUint() == null ? "" : resourceItem.getUint().getName();
+		amendTxt = "";
+
+		if (amendResource != null) {
+			amendTxt = amendResource.getUint() == null ? " " : amendResource.getUint().getName();
+		}
+		unit.setValue(this.getAmend(txt, amendTxt));
+
+		unit.addStyleName("erp-form-control");
+
+		Label currency = new Label(StringConstants.Currency + ":");
+		currency.addStyleName("erp-control-label");
+		Label cuurencyValue = new Label();
+		cuurencyValue.setContentMode(ContentMode.HTML);
+
+		txt = resourceItem.getCurrency() == null ? "" : resourceItem.getCurrency().getName();
+		amendTxt = "";
+		if (amendResource != null) {
+			amendTxt = amendResource.getCurrency() == null ? " " : amendResource.getCurrency().getName();
+		}
+		cuurencyValue.setValue(this.getAmend(txt, amendTxt));
+
+		cuurencyValue.addStyleName("erp-form-control");
+
+		// ************* Line 4 *****************
+
+		Label priceshortform = new Label(StringConstants.Price_Short_Form + ":");
+		priceshortform.addStyleName("erp-control-label");
+		Label priceshortformValue = new Label();
+		priceshortformValue.setContentMode(ContentMode.HTML);
+		txt = resourceItem.getPriceDetail();
+		amendTxt = "";
+		if (amendResource != null) {
+			amendTxt = amendResource.getPriceDetail();
+		}
+		priceshortformValue.setValue(this.getAmend(txt, amendTxt));
+
+		priceshortformValue.addStyleName("erp-form-control");
+
+		// ************* Line 5 *****************
+		Label priceformula = new Label(StringConstants.Price_Details + ":");
+		priceformula.addStyleName("erp-control-label");
+		Label priceformulaValue = new Label();
+		amendTxt = "";
+		txt = resourceItem.getPriceFormula();
+		if (amendResource != null) {
+			amendTxt = amendResource.getPriceFormula();
+		}
+		priceformulaValue.setContentMode(ContentMode.HTML);
+		priceformulaValue.setValue(this.getAmend(txt, amendTxt));
+
+		priceformulaValue.addStyleName("erp-form-control");
+
+		// ************* Line 6 *****************
+		// Laycan Start Date
+		Label laycanStartDateLabel = new Label(StringConstants.Laycan_Start_Date + ":");
+		laycanStartDateLabel.addStyleName("erp-control-label");
+
+		Label laycanStartDateValue = new Label();
+		laycanStartDateValue.setContentMode(ContentMode.HTML);
+		txt = "";
+		amendTxt = "";
+		if (resourceItem.getLaycanStartDate() != null) {
+			txt = sdfhms.format(resourceItem.getLaycanStartDate());
+		}
+		if (amendResource != null) {
+			if (amendResource.getLaycanStartDate() != null) {
+				amendTxt = sdfhms.format(amendResource.getLaycanStartDate());
+			} else {
+				amendTxt = " ";
+			}
+		}
+		laycanStartDateValue.setValue(this.getAmend(txt, amendTxt));
+
+		laycanStartDateValue.addStyleName("erp-form-control");
+
+		// Laycan End Date
+		Label laycanEndDateLabel = new Label(StringConstants.Laycan_End_Date + ":");
+		laycanEndDateLabel.addStyleName("erp-control-label");
+		Label laycanEndDateValue = new Label();
+		laycanEndDateValue.setContentMode(ContentMode.HTML);
+		txt = "";
+		amendTxt = "";
+		if (resourceItem.getLaycanEndDate() != null) {
+			txt = sdfhms.format(resourceItem.getLaycanEndDate());
+		}
+		if (amendResource != null) {
+			if (amendResource.getLaycanEndDate() != null) {
+				amendTxt = sdfhms.format(amendResource.getLaycanEndDate());
+			} else {
+				amendTxt = " ";
+			}
+		}
+		laycanEndDateValue.setValue(this.getAmend(txt, amendTxt));
+
+		laycanEndDateValue.addStyleName("erp-form-control");
+
+		// ************* Line 7 *****************
+		// Load Port
+		Label loadPortLabel = new Label(StringConstants.Load_Port + ":");
+		loadPortLabel.addStyleName("erp-control-label");
+		Label loadPortValue = new Label();
+
+		loadPortValue.setContentMode(ContentMode.HTML);
+
+		txt = resourceItem.getLoadPort() == null ? "" : resourceItem.getLoadPort().getName();
+		amendTxt = "";
+		if (amendResource != null) {
+			amendTxt = resourceItem.getLoadPort() == null ? " " : resourceItem.getLoadPort().getName();
+		}
+
+		loadPortValue.setValue(this.getAmend(txt, amendTxt));
+
+		loadPortValue.addStyleName("erp-form-control");
+
+		// Load Start Date
+		// Label loadStartDateValueLabel = new Label("Load Start
+		// Date:");
+		// loadStartDateValueLabel.addStyleName("erp-control-label");
+		// Label loadStartDateValue;
+		// if (resourceItem.getLoadDateStart() != null)
+		// loadStartDateValue = new
+		// Label(sdfhms.format(resourceItem.getLoadDateStart()));
+		// else
+		// loadStartDateValue = new Label();
+		// loadStartDateValue.addStyleName("erp-form-control");
+
+		// Load End Date
+		// Label loadEndDateValueLabel = new Label("Load End Date:");
+		// loadEndDateValueLabel.addStyleName("erp-control-label");
+		// Label loadEndDateValue;
+		// if (resourceItem.getLoadDateEnd() != null)
+		// loadEndDateValue = new
+		// Label(sdfhms.format(resourceItem.getLoadDateEnd()));
+		// else
+		// loadEndDateValue = new Label();
+		// loadEndDateValue.addStyleName("erp-form-control");
+
+		// Discharging Port
+		Label dischargingPortLabel = new Label(StringConstants.Discharging_Port + ":");
+		dischargingPortLabel.addStyleName("erp-control-label");
+		Label dischargingPortValue = new Label();
+		dischargingPortValue.setContentMode(ContentMode.HTML);
+
+		txt = resourceItem.getDischargingPort() == null ? "" : resourceItem.getDischargingPort().getName();
+		amendTxt = "";
+
+		if (amendResource != null) {
+			amendTxt = amendResource.getDischargingPort() == null ? " " : amendResource.getDischargingPort().getName();
+		}
+		dischargingPortValue.setValue(this.getAmend(txt, amendTxt));
+
+		dischargingPortValue.addStyleName("erp-form-control");
+
+		// Discharge End Date
+		// Label dischargeEndDateValueLabel = new Label("Discharge End
+		// Date:");
+		// dischargeEndDateValueLabel.addStyleName("erp-control-label");
+		// Label dischargeEndDateValue;
+		// if (resourceItem.getUnloadDateEnd() != null)
+		// dischargeEndDateValue = new
+		// Label(sdfhms.format(resourceItem.getUnloadDateEnd()));
+		// else
+		// dischargeEndDateValue = new Label();
+		// dischargeEndDateValue.addStyleName("erp-form-control");
+
+		// ************* Line 8 *****************
+		// Incoterms
+		Label incotermsLabel = new Label(StringConstants.Incoterms + ":");
+		incotermsLabel.addStyleName("erp-control-label");
+		Label incotermsValue = new Label();
+		incotermsValue.setContentMode(ContentMode.HTML);
+		txt = resourceItem.getIncoterms() == null ? "" : resourceItem.getIncoterms().getName();
+		amendTxt = "";
+
+		if (amendResource != null) {
+			amendTxt = amendResource.getIncoterms() == null ? " " : amendResource.getIncoterms().getName();
+		}
+		incotermsValue.setValue(this.getAmend(txt, amendTxt));
+
+		incotermsValue.addStyleName("erp-form-control");
+		incotermsValue.setWidth("100%");
+
+		// Basis Port
+		Label basisPortLabel = new Label(StringConstants.BASIS_PORT + ":");
+		basisPortLabel.addStyleName("erp-control-label");
+		Label basisPortValue = new Label();
+		basisPortValue.setContentMode(ContentMode.HTML);
+		txt = resourceItem.getBasisPort() == null ? "" : resourceItem.getBasisPort().getName();
+		amendTxt = "";
+
+		if (amendResource != null) {
+			amendTxt = amendResource.getBasisPort() == null ? " " : amendResource.getBasisPort().getName();
+		}
+		basisPortValue.setValue(this.getAmend(txt, amendTxt));
+
+		basisPortValue.addStyleName("erp-form-control");
+		basisPortValue.setWidth("100%");
+
+		// Settlement
+		Label settlementLabel = new Label(StringConstants.Weight_Settlement + ":");
+		settlementLabel.addStyleName("erp-control-label");
+		Label settlementValue = new Label();
+		settlementValue.setContentMode(ContentMode.HTML);
+
+		txt = resourceItem.getSettlement() == null ? "" : resourceItem.getSettlement().getName();
+		amendTxt = "";
+
+		if (amendResource != null) {
+			amendTxt = amendResource.getSettlement() == null ? " " : amendResource.getSettlement().getName();
+		}
+		settlementValue.setValue(this.getAmend(txt, amendTxt));
+
+		settlementValue.addStyleName("erp-form-control");
+		settlementValue.setWidth("100%");
+
+		Label priceUintLabel = new Label(StringConstants.Unit_Settlement + ":");
+		priceUintLabel.addStyleName("erp-control-label");
+		Label priceUintValue = new Label();
+		priceUintValue.setContentMode(ContentMode.HTML);
+		txt = resourceItem.getPriceUint() == null ? "" : resourceItem.getPriceUint().getName();
+		amendTxt = "";
+
+		if (amendResource != null) {
+			amendTxt = amendResource.getPriceUint() == null ? " " : amendResource.getPriceUint().getName();
+		}
+		priceUintValue.setValue(this.getAmend(txt, amendTxt));
+
+		priceUintValue.addStyleName("erp-form-control");
+		priceUintValue.setWidth("100%");
+
+		Label feSettlementLabel = new Label(StringConstants.Fe_Settlement + ":");
+		feSettlementLabel.addStyleName("erp-control-label");
+		Label feSettlementValue = new Label();
+		feSettlementValue.setContentMode(ContentMode.HTML);
+		txt = resourceItem.getFeSettlement() == null ? "" : resourceItem.getFeSettlement().getName();
+		amendTxt = "";
+		if (amendResource != null) {
+			amendTxt = amendResource.getFeSettlement() == null ? " " : amendResource.getFeSettlement().getName();
+		}
+		feSettlementValue.setValue(this.getAmend(txt, amendTxt));
+
+		feSettlementValue.addStyleName("erp-form-control");
+		feSettlementValue.setWidth("100%");
+
+		Label chemicalSettlementLabel = new Label(StringConstants.Chemical_Settlement + ":");
+		chemicalSettlementLabel.addStyleName("erp-control-label");
+		Label chemicalSettlementValue = new Label();
+		chemicalSettlementValue.setContentMode(ContentMode.HTML);
+		txt = resourceItem.getChemicalSettlement() == null ? "" : resourceItem.getChemicalSettlement().getName();
+		amendTxt = "";
+		if (amendResource != null) {
+			amendTxt = amendResource.getChemicalSettlement() == null ? " "
+					: amendResource.getChemicalSettlement().getName();
+		}
+
+		chemicalSettlementValue.setValue(this.getAmend(txt, amendTxt));
+
+		chemicalSettlementValue.addStyleName("erp-form-control");
+		chemicalSettlementValue.setWidth("100%");
+
+		// ************* Line 10 *****************
+		// Floor Price Applicable:
+		Label isFloorPriceLabel = new Label(StringConstants.Floor_Price_Applicable + ":");
+		isFloorPriceLabel.addStyleName("erp-control-label");
+		CheckBox isFloorPriceValue = new CheckBox();
+		isFloorPriceValue.setEnabled(false);
+		isFloorPriceValue.addStyleName("erp-checkbox");
+		isFloorPriceValue.setWidth("100%");
+		isFloorPriceValue.setValue(resourceItem.getIsFloorPrice() == null ? false : resourceItem.getIsFloorPrice());
+
+		// ************* Line 11 *****************
+		// Floor Price Details
+		Label floorPriceDetailsLabel = new Label(StringConstants.Floor_Price_Details + ":");
+		floorPriceDetailsLabel.addStyleName("erp-control-label");
+		Label floorPriceDetailsValue = new Label();
+		floorPriceDetailsValue.setContentMode(ContentMode.HTML);
+		txt = resourceItem.getFloorPriceDetails() == null ? "" : resourceItem.getFloorPriceDetails();
+		amendTxt = "";
+		if (amendResource != null) {
+			amendTxt = amendResource.getFloorPriceDetails() == null ? " " : amendResource.getFloorPriceDetails();
+		}
+		floorPriceDetailsValue.setValue(this.getAmend(txt, amendTxt));
+		floorPriceDetailsValue.addStyleName("erp-form-control");
+		floorPriceDetailsValue.setWidth("100%");
+
+		// ************* Line 12 *****************
+		// Notes
+		Label memoLabel = new Label(StringConstants.Notes + ":");
+		memoLabel.addStyleName("erp-control-label");
+		Label memoValue = new Label();
+		memoValue.setContentMode(ContentMode.HTML);
+		txt = resourceItem.getMemo() == null ? "" : resourceItem.getMemo();
+		amendTxt = "";
+
+		if (amendResource != null) {
+			amendTxt = amendResource.getMemo() == null ? " " : amendResource.getMemo();
+		}
+		memoValue.setValue(this.getAmend(txt, amendTxt));
+
+		memoValue.addStyleName("erp-form-control");
+		memoValue.setWidth("100%");
+
+		// Turntime
+		Label turntimeLabel = new Label(StringConstants.Turntime + ":");
+		turntimeLabel.addStyleName("erp-control-label");
+		Label turntimeValue = new Label();
+		turntimeValue.setContentMode(ContentMode.HTML);
+		txt = resourceItem.getTurntime() == null ? "" : resourceItem.getTurntime();
+		amendTxt = "";
+
+		if (amendResource != null) {
+			amendTxt = amendResource.getTurntime() == null ? " " : amendResource.getTurntime();
+		}
+		turntimeValue.setValue(this.getAmend(txt, amendTxt));
+		turntimeValue.addStyleName("erp-form-control");
+		turntimeValue.setWidth("100%");
+		// Demurrage Rate
+		Label demurrageRateLabel = new Label(StringConstants.Demurrage_Rate + ":");
+		demurrageRateLabel.addStyleName("erp-control-label");
+		Label demurrageRateValue = new Label();
+		demurrageRateValue.setContentMode(ContentMode.HTML);
+		txt = resourceItem.getDemurrageRate() == null ? "" : resourceItem.getDemurrageRate().toString();
+		amendTxt = "";
+		if (amendResource != null) {
+			amendTxt = amendResource.getDemurrageRate() == null ? " " : amendResource.getDemurrageRate().toString();
+		}
+		demurrageRateValue.setValue(this.getAmend(txt, amendTxt));
+		demurrageRateValue.addStyleName("erp-form-control");
+		demurrageRateValue.setWidth("100%");
+
+		// Latest shipment Date
+		Label latestShipmentDateLabel = new Label(StringConstants.Latest_shipment_Date + ":");
+		latestShipmentDateLabel.addStyleName("erp-control-label");
+		Label latestShipmentDateValue = new Label();
+		latestShipmentDateValue.setContentMode(ContentMode.HTML);
+		txt = "";
+		amendTxt = "";
+		if (resourceItem.getLatestShipmentDate() != null) {
+			txt = sdfhms.format(resourceItem.getLatestShipmentDate());
+		}
+		if (amendResource != null) {
+			if (amendResource.getLatestShipmentDate() != null) {
+				amendTxt = sdfhms.format(amendResource.getLatestShipmentDate());
+			} else {
+				amendTxt = " ";
+			}
+		}
+		latestShipmentDateValue.setValue(this.getAmend(txt, amendTxt));
+
+		latestShipmentDateValue.addStyleName("erp-form-control");
+
+		// Latest Arrival Date
+		Label latestArrivalPeriodDateLabel = new Label(StringConstants.Latest_Arrival_Date + ":");
+		latestArrivalPeriodDateLabel.addStyleName("erp-control-label");
+		Label latestArrivalPeriodDateValue = new Label();
+		latestArrivalPeriodDateValue.setContentMode(ContentMode.HTML);
+		txt = "";
+		amendTxt = "";
+		if (resourceItem.getLatestArrivalPeriodDate() != null) {
+			txt = sdfhms.format(resourceItem.getLatestArrivalPeriodDate());
+		}
+		if (amendResource != null) {
+			if (amendResource.getLatestArrivalPeriodDate() != null) {
+				amendTxt = sdfhms.format(amendResource.getLatestArrivalPeriodDate());
+			} else {
+				amendTxt = " ";
+			}
+		}
+		latestArrivalPeriodDateValue.setValue(this.getAmend(txt, amendTxt));
+
+		latestArrivalPeriodDateValue.addStyleName("erp-form-control");
+
+		// latestLcDate
+		Label latestLcDateLabel = new Label(StringConstants.LATEST_LC_DATE + ":");
+		latestLcDateLabel.addStyleName("erp-control-label");
+		Label latestLcDateValue = new Label();
+		latestLcDateValue.setContentMode(ContentMode.HTML);
+		txt = "";
+		amendTxt = "";
+		if (resourceItem.getLatestLcDate() != null) {
+			txt = sdfhms.format(resourceItem.getLatestLcDate());
+		}
+		if (amendResource != null) {
+			if (amendResource.getLatestLcDate() != null) {
+				amendTxt = sdfhms.format(amendResource.getLatestLcDate());
+			} else {
+				amendTxt = " ";
+			}
+		}
+		latestLcDateValue.setValue(this.getAmend(txt, amendTxt));
+
+		latestLcDateValue.addStyleName("erp-form-control");
+
+		// latestLcDateDesc
+		Label latestLcDateDescLabel = new Label(StringConstants.LATEST_LC_DATE_DESC + ":");
+		latestLcDateDescLabel.addStyleName("erp-control-label");
+		Label latestLcDateDescValue = new Label();
+		latestLcDateDescValue.setContentMode(ContentMode.HTML);
+
+		txt = resourceItem.getLatestLcDateDesc() == null ? "" : resourceItem.getLatestLcDateDesc();
+		amendTxt = "";
+		if (amendResource != null) {
+			amendTxt = amendResource.getLatestLcDateDesc() == null ? " " : amendResource.getLatestLcDateDesc();
+		}
+		latestLcDateDescValue.setValue(this.getAmend(txt, amendTxt));
+
+		latestLcDateDescValue.addStyleName("erp-form-control");
+
+		// latestCiqDate
+		Label latestCiqDateLabel = new Label(StringConstants.LATEST_CIQ_DATE + ":");
+		latestCiqDateLabel.addStyleName("erp-control-label");
+		Label latestCiqDateValue = new Label();
+		latestCiqDateValue.setContentMode(ContentMode.HTML);
+		txt = "";
+		amendTxt = "";
+		if (resourceItem.getLatestCiqDate() != null) {
+			txt = sdfhms.format(resourceItem.getLatestCiqDate());
+		}
+		if (amendResource != null) {
+			if (amendResource.getLatestCiqDate() != null) {
+				amendTxt = sdfhms.format(amendResource.getLatestCiqDate());
+			} else {
+				amendTxt = " ";
+			}
+		}
+		latestCiqDateValue.setValue(this.getAmend(txt, amendTxt));
+
+		latestCiqDateValue.addStyleName("erp-form-control");
+
+		// latestCiqDateDesc
+		Label latestCiqDateDescLabel = new Label(StringConstants.LATEST_CIQ_DATE_DESC + ":");
+		latestCiqDateDescLabel.addStyleName("erp-control-label");
+		Label latestCiqDateDescValue = new Label();
+		latestCiqDateDescValue.setContentMode(ContentMode.HTML);
+		txt = resourceItem.getLatestCiqDateDesc() == null ? "" : resourceItem.getLatestCiqDateDesc();
+		amendTxt = "";
+		if (amendResource != null) {
+			amendTxt = amendResource.getLatestLcDateDesc() == null ? " " : amendResource.getLatestLcDateDesc();
+		}
+		latestCiqDateDescValue.setValue(this.getAmend(txt, amendTxt));
+
+		latestCiqDateDescValue.addStyleName("erp-form-control");
+
+		// preInsurance
+		Label preInsuranceLabel = new Label(StringConstants.PRE_INSURANCE);
+		preInsuranceLabel.addStyleName("erp-control-label");
+
+		Label preInsuranceGroupValue = new Label();
+		preInsuranceGroupValue.addStyleName("erp-form-control");
+		if (resourceItem.getPreInsurance() != null && !resourceItem.getPreInsurance().equals("")) {
+			if (resourceItem.getPreInsurance().equals("Yes")) {
+				preInsuranceGroupValue.setValue("Yes");
+			} else if (resourceItem.getPreInsurance().equals("No")) {
+				preInsuranceGroupValue.setValue("No");
 			}
 		}
 
+		commodityInfo.addComponent(Commodity, 0, 0);
+		commodityInfo.addComponent(CommodityValue, 1, 0);
+		commodityInfo.addComponent(Brand, 2, 0);
+		commodityInfo.addComponent(BrandValue, 3, 0);
+		commodityInfo.addComponent(commodityNameCn, 0, 1);
+		commodityInfo.addComponent(commodityNameCnValue, 1, 1, 3, 1);
+		commodityInfo.addComponent(Quantity, 0, 2);
+		commodityInfo.addComponent(QuantityValue, 1, 2);
+		commodityInfo.addComponent(Tolerance, 2, 2, 3, 2);
+		commodityInfo.addComponent(unitform, 0, 3);
+		commodityInfo.addComponent(unit, 1, 3);
+		commodityInfo.addComponent(currency, 2, 3);
+		commodityInfo.addComponent(cuurencyValue, 3, 3);
+		commodityInfo.addComponent(priceshortform, 0, 4);
+		commodityInfo.addComponent(priceshortformValue, 1, 4, 3, 4);
+		commodityInfo.addComponent(priceformula, 0, 6);
+		commodityInfo.addComponent(priceformulaValue, 1, 6, 3, 6);
+		commodityInfo.addComponent(laycanStartDateLabel, 0, 7);
+		commodityInfo.addComponent(laycanStartDateValue, 1, 7);
+		commodityInfo.addComponent(laycanEndDateLabel, 2, 7);
+		commodityInfo.addComponent(laycanEndDateValue, 3, 7);
+		commodityInfo.addComponent(loadPortLabel, 0, 8);
+		commodityInfo.addComponent(loadPortValue, 1, 8);
+		commodityInfo.addComponent(latestShipmentDateLabel, 2, 8);
+		commodityInfo.addComponent(latestShipmentDateValue, 3, 8);
+		// commodityInfo.addComponent(loadStartDateValueLabel, 0, 9);
+		// commodityInfo.addComponent(loadStartDateValue, 1, 9);
+		// commodityInfo.addComponent(loadEndDateValueLabel, 2, 9);
+		// commodityInfo.addComponent(loadEndDateValue, 3, 9);
+		commodityInfo.addComponent(dischargingPortLabel, 0, 9);
+		commodityInfo.addComponent(dischargingPortValue, 1, 9);
+		// commodityInfo.addComponent(dischargeEndDateValueLabel, 2,
+		// 10);
+		// commodityInfo.addComponent(dischargeEndDateValue, 3, 10);
+		commodityInfo.addComponent(latestArrivalPeriodDateLabel, 2, 9);
+		commodityInfo.addComponent(latestArrivalPeriodDateValue, 3, 9);
+
+		Item incoterms = resourceItem.getIncoterms();
+		if (incoterms.getId() == ItemConstants.ITEM_INCOTERMS_CFR) {
+			commodityInfo.addComponent(incotermsLabel, 0, 5);
+			commodityInfo.addComponent(incotermsValue, 1, 5);
+			commodityInfo.addComponent(basisPortLabel, 2, 5);
+			commodityInfo.addComponent(basisPortValue, 3, 5);
+		} else {
+			commodityInfo.addComponent(incotermsLabel, 0, 5);
+			commodityInfo.addComponent(incotermsValue, 1, 5, 3, 5);
+		}
+
+		commodityInfo.addComponent(settlementLabel, 0, 12);
+		commodityInfo.addComponent(settlementValue, 1, 12);
+		commodityInfo.addComponent(priceUintLabel, 2, 10);
+		commodityInfo.addComponent(priceUintValue, 3, 10);
+		commodityInfo.addComponent(feSettlementLabel, 0, 10);
+		commodityInfo.addComponent(feSettlementValue, 1, 10);
+		commodityInfo.addComponent(chemicalSettlementLabel, 0, 11);
+		commodityInfo.addComponent(chemicalSettlementValue, 1, 11);
+		// commodityInfo.addComponent(isFloorPriceLabel, 0, 12);
+		// commodityInfo.addComponent(isFloorPriceValue, 1, 12, 3, 12);
+		// commodityInfo.addComponent(floorPriceDetailsLabel, 0, 13);
+		// commodityInfo.addComponent(floorPriceDetailsValue, 1, 13, 3, 13);
+		commodityInfo.addComponent(memoLabel, 0, 13);
+		commodityInfo.addComponent(memoValue, 1, 13, 3, 13);
+		commodityInfo.addComponent(turntimeLabel, 2, 11);
+		commodityInfo.addComponent(turntimeValue, 3, 11);
+		commodityInfo.addComponent(demurrageRateLabel, 2, 12);
+		commodityInfo.addComponent(demurrageRateValue, 3, 12);
+
+		// commodityInfo.addComponent(latestLcDateDescLabel, 0, 16);
+		// commodityInfo.addComponent(latestLcDateDescValue, 1, 16, 3, 16);
+		// commodityInfo.addComponent(latestCiqDateDescLabel, 0, 17);
+		// commodityInfo.addComponent(latestCiqDateDescValue, 1, 17, 3, 17);
+		if (resourceItem.getContract().getRoleId().getId() == 2) {
+			commodityInfo.addComponent(preInsuranceLabel, 0, 15);
+			commodityInfo.addComponent(preInsuranceGroupValue, 1, 15);
+		}
+		// commodityLayout.addComponent(commodityInfo);
+		// HorizontalLayout commoperation = new HorizontalLayout();
+		// commodityLayout.addComponent(commoperation);
+		// commoperation.setWidth("100%");
+
+		Table provisionalPriceTable = new Table();
+
+		provisionalPriceTable.addStyleName("erp-table erp-table-striped");
+		if ((contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractAmend
+				|| contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractAmendReject)
+				&& amendResource != null && amendProvisionalPriceList != null) {
+			provisionalPriceTable.addStyleName("erp-table erp-table-striped erp-table-border-red");
+		}
+
+		provisionalPriceTable.setCaption("Provisional Price");
+		provisionalPriceTable.setWidth("90%");
+		BeanItemContainer provisionalPriceContainer = new BeanItemContainer<ContractResourcePrice>(
+				ContractResourcePrice.class);
+		provisionalPriceTable.setContainerDataSource(provisionalPriceContainer);
+
+		Item provisionalPriceType = new Item();
+		provisionalPriceType.setId(ItemConstants.ITEM_PROVISIONAL_PRICE);
+		provisionalPriceContainer.addAll(
+				contractresourcePriceService.findByContractResourceAndPriceType(resourceItem, provisionalPriceType));
+
+		provisionalPriceTable.setPageLength(provisionalPriceTable.getItemIds().size());
+
+		provisionalPriceTable.setColumnHeader("componentName", "Component Name");
+		provisionalPriceTable.setColumnHeader("componentDetail", "Detail");
+		provisionalPriceTable.setColumnHeader("uom", "UOM");
+		provisionalPriceTable.setColumnHeader("precision", "Precision");
+		provisionalPriceTable.setColumnHeader("action", "Action");
+
+		provisionalPriceTable.addGeneratedColumn("uom", new ColumnGenerator() {
+			@Override
+			public Object generateCell(final Table source, final Object itemId, Object columnId) {
+				ContractResourcePrice elementData = (ContractResourcePrice) itemId;
+				if (elementData.getUomType() == null)
+					return new Label();
+				else
+					return new Label(elementData.getUomType().getName());
+			}
+		});
+
+		provisionalPriceTable.addGeneratedColumn("action", new ColumnGenerator() {
+			@Override
+			public Object generateCell(final Table source, final Object itemId, Object columnId) {
+
+				ContractResourcePrice elementData = (ContractResourcePrice) itemId;
+
+				HorizontalLayout operationLayout = new HorizontalLayout();
+				Button editBtn = new Button("Edit");
+				editBtn.setStyleName("link");
+				// amend状态下 价格不允许直接修改
+				if ((contract.getStatusId().getId() != ItemConstants.CONTRACT_STATUS_ContractAmend
+						&& contract.getStatusId().getId() != ItemConstants.CONTRACT_STATUS_ContractAmendReject)) {
+					operationLayout.addComponents(editBtn);
+				}
+				editBtn.addClickListener(e -> {
+					// confirm状态求privisional price可以修改 BE-493
+					AmendPriceComponentWindow editPriceComponentWindow = new AmendPriceComponentWindow(context);
+					elementData.setResourcePriceQps(resourcePriceQPService.findByContractResourcePrice(elementData));
+					editPriceComponentWindow.initValue(elementData, resourceItem);
+					editPriceComponentWindow.setWidth("1500px");
+					UI.getCurrent().addWindow(editPriceComponentWindow);
+				});
+
+				Button viewButton = new Button("View");
+				viewButton.addClickListener(e -> {
+					ViewPriceComponentWindow editPriceComponentWindow = new ViewPriceComponentWindow(context);
+					List<ResourcePriceQp> qps = resourcePriceQPService.findByContractResourcePrice(elementData);
+					elementData.setResourcePriceQps(qps);
+					editPriceComponentWindow.initValue(elementData);
+					editPriceComponentWindow.setWidth("1500px");
+					UI.getCurrent().addWindow(editPriceComponentWindow);
+				});
+
+				viewButton.setStyleName("link");
+				operationLayout.addComponents(viewButton);
+
+				return operationLayout;
+			}
+		});
+		provisionalPriceTable.setVisibleColumns("componentName", "componentDetail", "uom", "precision", "action");
+
+		resourceLayout.addComponents(provisionalPriceTable);
+
+		// 增加amend以后的数据
+		if ((contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractAmend
+				|| contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractAmendReject)
+				&& amendResource != null && amendProvisionalPriceList != null && amendProvisionalPriceList.size() > 0) {
+			Table amendProvisionalPriceTable = new Table();
+			amendProvisionalPriceTable.addStyleName("erp-table erp-table-striped");
+			amendProvisionalPriceTable.setCaption("Provisional Price");
+			amendProvisionalPriceTable.setWidth("90%");
+			BeanItemContainer<ContractResourcePriceAmend> amendProvisionalPriceContainer = new BeanItemContainer<ContractResourcePriceAmend>(
+					ContractResourcePriceAmend.class);
+			amendProvisionalPriceTable.setContainerDataSource(amendProvisionalPriceContainer);
+
+			Item amendProvisionalPriceType = new Item();
+			amendProvisionalPriceType.setId(ItemConstants.ITEM_PROVISIONAL_PRICE);
+
+			// 在amend状态下 增加显示新的价格信息
+			amendProvisionalPriceContainer.addAll(amendProvisionalPriceList);
+
+			amendProvisionalPriceTable.setPageLength(amendProvisionalPriceTable.getItemIds().size());
+
+			amendProvisionalPriceTable.setColumnHeader("componentName", "Component Name");
+			amendProvisionalPriceTable.setColumnHeader("componentDetail", "Detail");
+			amendProvisionalPriceTable.setColumnHeader("uom", "UOM");
+			amendProvisionalPriceTable.setColumnHeader("precision", "Precision");
+			amendProvisionalPriceTable.setColumnHeader("action", "Action");
+
+			amendProvisionalPriceTable.addGeneratedColumn("uom", new ColumnGenerator() {
+				@Override
+				public Object generateCell(final Table source, final Object itemId, Object columnId) {
+					ContractResourcePriceAmend elementData = (ContractResourcePriceAmend) itemId;
+					if (elementData.getUomType() == null)
+						return new Label();
+					else
+						return new Label(elementData.getUomType().getName());
+				}
+			});
+
+			amendProvisionalPriceTable.addGeneratedColumn("action", new ColumnGenerator() {
+				@Override
+				public Object generateCell(final Table source, final Object itemId, Object columnId) {
+
+					ContractResourcePriceAmend elementData = (ContractResourcePriceAmend) itemId;
+					ContractResourcePrice element = new ContractResourcePrice();
+					BeanUtils.copyProperties(elementData, element);
+					HorizontalLayout operationLayout = new HorizontalLayout();
+					Button editButton = new Button("View");
+					editButton.addClickListener(e -> {
+						ViewPriceComponentWindow editPriceComponentWindow = new ViewPriceComponentWindow(context);
+						List<ResourcePriceQpAmend> amendQps = resourcePriceQpAmendService
+								.findByPriceId(elementData.getId());
+						List<ResourcePriceQp> qps = new ArrayList<ResourcePriceQp>();
+						for (ResourcePriceQpAmend amendQp : amendQps) {
+							ResourcePriceQp qp = new ResourcePriceQp();
+							BeanUtils.copyProperties(amendQp, qp);
+							qps.add(qp);
+						}
+						element.setResourcePriceQps(qps);
+						editPriceComponentWindow.initValue(element);
+						editPriceComponentWindow.setWidth("1500");
+						UI.getCurrent().addWindow(editPriceComponentWindow);
+					});
+
+					editButton.setStyleName("link");
+					operationLayout.addComponents(editButton);
+
+					return operationLayout;
+				}
+			});
+			amendProvisionalPriceTable.setVisibleColumns("componentName", "componentDetail", "uom", "precision",
+					"action");
+
+			resourceLayout.addComponents(amendProvisionalPriceTable);
+
+		}
+
+		Table finalPriceTable = new Table();
+		finalPriceTable.addStyleName("erp-table erp-table-striped");
+		if ((contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractAmend
+				|| contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractAmendReject)
+				&& amendResource != null && amendFinalPriceList != null && amendFinalPriceList.size() > 0) {
+			finalPriceTable.addStyleName("erp-table erp-table-striped erp-table-border-red");
+		}
+		finalPriceTable.setCaption("Final Price");
+		finalPriceTable.setWidth("90%");
+		BeanItemContainer finalPriceContainer = new BeanItemContainer<ContractResourcePrice>(
+				ContractResourcePrice.class);
+		finalPriceTable.setContainerDataSource(finalPriceContainer);
+		finalPriceTable.setColumnHeader("componentName", "Component Name");
+		finalPriceTable.setColumnHeader("componentDetail", "Detail");
+		finalPriceTable.setColumnHeader("uom", "UOM");
+		finalPriceTable.setColumnHeader("precision", "Precision");
+		finalPriceTable.setColumnHeader("action", "Action");
+
+		Item finalPriceType = new Item();
+		finalPriceType.setId(ItemConstants.ITEM_FINAL_PRICE);
+		finalPriceContainer
+				.addAll(contractresourcePriceService.findByContractResourceAndPriceType(resourceItem, finalPriceType));
+		finalPriceTable.setPageLength(finalPriceTable.getItemIds().size());
+
+		finalPriceTable.addGeneratedColumn("uom", new ColumnGenerator() {
+			@Override
+			public Object generateCell(final Table source, final Object itemId, Object columnId) {
+				ContractResourcePrice elementData = (ContractResourcePrice) itemId;
+				if (elementData.getUomType() != null)
+					return new Label(elementData.getUomType().getName());
+				else
+					return new Label();
+			}
+		});
+
+		finalPriceTable.addGeneratedColumn("action", new ColumnGenerator() {
+			@Override
+			public Object generateCell(final Table source, final Object itemId, Object columnId) {
+				ContractResourcePrice elementData = (ContractResourcePrice) itemId;
+				HorizontalLayout operationLayout = new HorizontalLayout();
+
+				Button editBtn = new Button("Edit");
+				editBtn.setStyleName("link");
+				operationLayout.addComponents(editBtn);
+				editBtn.addClickListener(e -> {
+					// confirm状态求privisional price可以修改 BE-493
+					AmendPriceComponentWindow editPriceComponentWindow = new AmendPriceComponentWindow(context);
+					editPriceComponentWindow.initValue(elementData, resourceItem);
+					editPriceComponentWindow.setWidth("1500px");
+					UI.getCurrent().addWindow(editPriceComponentWindow);
+				});
+
+				Button editButton = new Button("View");
+				editButton.addClickListener(e -> {
+					ViewPriceComponentWindow editPriceComponentWindow = new ViewPriceComponentWindow(context);
+
+					List<ResourcePriceQp> qps = resourcePriceQPService.findByContractResourcePrice(elementData);
+					elementData.setResourcePriceQps(qps);
+
+					// List<ResourcePriceQpAmend> amendpriceQpList =
+					// resourcePriceQpAmendService.findByPriceId(elementData.getId());
+					// List<ResourcePriceQp> resourcePriceQps = new
+					// ArrayList<ResourcePriceQp>();
+					// for (ResourcePriceQpAmend
+					// priceQpAmend:amendpriceQpList){
+					// ResourcePriceQp priceQp = new ResourcePriceQp();
+					// BeanUtils.copyProperties(priceQpAmend, priceQp);
+					// resourcePriceQps.add(priceQp);
+					// }
+					// elementData.setResourcePriceQps(resourcePriceQps
+					// );
+
+					editPriceComponentWindow.initValue(elementData);
+					editPriceComponentWindow.setWidth("1500");
+					UI.getCurrent().addWindow(editPriceComponentWindow);
+				});
+
+				editButton.setStyleName("link");
+				operationLayout.addComponents(editButton);
+
+				return operationLayout;
+			}
+		});
+		finalPriceTable.setVisibleColumns("componentName", "componentDetail", "uom", "precision", "action");
+
+		resourceLayout.addComponents(finalPriceTable);
+
+		if ((contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractAmend
+				|| contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractAmendReject)
+				&& amendResource != null && amendFinalPriceList != null && amendFinalPriceList.size() > 0) {
+
+			// amend以后的数据展示
+			Table amendFinalPriceTable = new Table();
+			amendFinalPriceTable.addStyleName("erp-table erp-table-striped");
+			amendFinalPriceTable.setCaption("Final Price");
+			amendFinalPriceTable.setWidth("90%");
+			BeanItemContainer<ContractResourcePriceAmend> amendFinalPriceContainer = new BeanItemContainer<ContractResourcePriceAmend>(
+					ContractResourcePriceAmend.class);
+			amendFinalPriceTable.setContainerDataSource(amendFinalPriceContainer);
+			amendFinalPriceTable.setColumnHeader("componentName", "Component Name");
+			amendFinalPriceTable.setColumnHeader("componentDetail", "Detail");
+			amendFinalPriceTable.setColumnHeader("uom", "UOM");
+			amendFinalPriceTable.setColumnHeader("precision", "Precision");
+			amendFinalPriceTable.setColumnHeader("action", "Action");
+
+			amendFinalPriceContainer.addAll(amendFinalPriceList);
+
+			Item amendFinalPriceType = new Item();
+			amendFinalPriceType.setId(ItemConstants.ITEM_FINAL_PRICE);
+			amendFinalPriceTable.setPageLength(amendFinalPriceTable.getItemIds().size());
+
+			amendFinalPriceTable.addGeneratedColumn("uom", new ColumnGenerator() {
+				@Override
+				public Object generateCell(final Table source, final Object itemId, Object columnId) {
+					ContractResourcePriceAmend elementData = (ContractResourcePriceAmend) itemId;
+					if (elementData.getUomType() != null)
+						return new Label(elementData.getUomType().getName());
+					else
+						return new Label();
+				}
+			});
+
+			amendFinalPriceTable.addGeneratedColumn("action", new ColumnGenerator() {
+				@Override
+				public Object generateCell(final Table source, final Object itemId, Object columnId) {
+					ContractResourcePriceAmend amendElementData = (ContractResourcePriceAmend) itemId;
+					ContractResourcePrice elementData = new ContractResourcePrice();
+					BeanUtils.copyProperties(amendElementData, elementData);
+
+					HorizontalLayout operationLayout = new HorizontalLayout();
+					Button editButton = new Button("View");
+					editButton.addClickListener(e -> {
+						ViewPriceComponentWindow editPriceComponentWindow = new ViewPriceComponentWindow(context);
+						List<ResourcePriceQpAmend> amendpriceQpList = resourcePriceQpAmendService
+								.findByPriceId(elementData.getId());
+
+						List<ResourcePriceQp> resourcePriceQps = new ArrayList<ResourcePriceQp>();
+						for (ResourcePriceQpAmend priceQpAmend : amendpriceQpList) {
+							ResourcePriceQp priceQp = new ResourcePriceQp();
+							BeanUtils.copyProperties(priceQpAmend, priceQp);
+							resourcePriceQps.add(priceQp);
+						}
+
+						elementData.setResourcePriceQps(resourcePriceQps);
+						editPriceComponentWindow.initValue(elementData);
+						editPriceComponentWindow.setWidth("1500");
+						UI.getCurrent().addWindow(editPriceComponentWindow);
+					});
+
+					editButton.setStyleName("link");
+					operationLayout.addComponents(editButton);
+
+					return operationLayout;
+				}
+			});
+			amendFinalPriceTable.setVisibleColumns("componentName", "componentDetail", "uom", "precision", "action");
+
+			resourceLayout.addComponents(amendFinalPriceTable);
+		}
+
+		// 草稿状态的 合同/意向 下的资源增加 clone按钮、(草稿状态下clone按钮出现、其余状态下不出现)
+		if (contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractDraft
+				|| contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractRejected
+				|| contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractAmend
+				|| contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractAmendReject) {
+			Button btnClone = new Button("Clone");
+			commodityInfoPanel.addHeaderComponents(btnClone);
+			btnClone.addStyleName("erp-btn erp-primary");
+			// Clone按钮的点击事件、
+			btnClone.addClickListener(e -> {
+				UI.getCurrent().addWindow(buildSaveMessageBox(resourceItem));
+			});
+		}
+
+		Button commEdit = new Button("Edit");
+		commEdit.addStyleName("erp-btn erp-primary");
+		// commoperation.addComponent(commEdit);
+		// commoperation.setComponentAlignment(commEdit,
+		// Alignment.MIDDLE_LEFT);
+		commodityInfoPanel.addHeaderComponents(commEdit);
+		// 子项的编辑按钮
+
+		commEdit.addClickListener(e -> {
+			addShipPartyWindow = new AddCommodityWindow(context);
+			addShipPartyWindow.setWidth("1000");
+
+			addShipPartyWindow.initData(resourceItem);
+			addShipPartyWindow.addCloseListener(new CloseListener() {
+
+				@Override
+				public void windowClose(CloseEvent e) {
+					addShipPartyWindow.clearList();
+
+				}
+			});
+
+			UI.getCurrent().addWindow(addShipPartyWindow);
+		});
+
+		Button commDel = new Button("Delete");
+		commDel.addStyleName("erp-btn erp-secondary");
+		// commoperation.addComponent(commDel);
+		// commoperation.setComponentAlignment(commDel,
+		// Alignment.MIDDLE_LEFT);
+		commodityInfoPanel.addHeaderComponents(commDel);
+		commDel.addClickListener(e -> {
+			UI.getCurrent().addWindow(buildDeleteMessageBox(resourceItem));
+		});
+
+		if (contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractDraft
+				|| contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractRejected
+				|| contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractAmend
+				|| contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractAmendReject) {
+			commEdit.setVisible(true);
+			commDel.setVisible(true);
+		} else {
+			commEdit.setVisible(false);
+			commDel.setVisible(false);
+		}
+		return resourceLayout;
 	}
 
 	// 刷新附件表格
@@ -3962,498 +3998,7 @@ public class ContractDetailMainView extends CustomComponent {
 	}
 
 	public void refreshCommodity() {
-		List<Contractresource> resourceList = contractresourceService.findByContract(contract);
-		commodityLayout.removeAllComponents();
-		if (resourceList.size() > 0) {
-			int i = 1;
-			for (Contractresource resourceItem : resourceList) {
-				SimpleDateFormat sdfhms = new SimpleDateFormat("yyyy-MM-dd");
-
-				// 自定义容器
-				ERPPanel commodityInfoPanel = new ERPPanel();
-				// commodityInfoPanel.addStyleName("erp-mr-10");
-				commodityInfoPanel.setCaption("Commodity Description");
-
-				if (contract.getRoleId() != null && contract.getRoleId().getId() != null
-						&& contract.getRoleId().getId().intValue() == ItemConstants.ITEM_ROLE_SELLER) {
-					StringBuffer sb = new StringBuffer();
-					sb.append("Batch").append(i).append(":").append(resourceItem.getResourceRef())
-							.append(" ResourceID: <").append(resourceItem.getCounterpartyResource() == null ? ""
-									: resourceItem.getCounterpartyResource().getResourceRef())
-							.append(">");
-
-					commodityInfoPanel.setHeader(sb.toString());
-				} else
-					commodityInfoPanel.setHeader("Resource" + i + ": " + resourceItem.getResourceRef());
-				commodityLayout.addComponent(commodityInfoPanel);
-
-				// gridview
-				GridLayout commodityInfo = new GridLayout(4, 20);
-				commodityInfo.addStyleName("erp-form-view");
-				commodityInfo.setWidth("100%");
-				// commodityInfo.setSpacing(true);
-				commodityInfoPanel.addBodyContent(commodityInfo);
-
-				// ************* Line 1 *****************
-				Label Commodity = new Label(StringConstants.COMMODITY + ":");
-				Commodity.addStyleName("erp-control-label");
-				Label CommodityValue = new Label(
-						resourceItem.getCommodity() == null ? "" : resourceItem.getCommodity().getGroup().getName());
-				CommodityValue.addStyleName("erp-form-control");
-
-				Label Brand = new Label(StringConstants.Brand + ":");
-				Brand.addStyleName("erp-control-label");
-				Label BrandValue = new Label(
-						resourceItem.getCommodity() == null ? "" : resourceItem.getCommodity().getName());
-				BrandValue.addStyleName("erp-form-control");
-
-				// ************* Line 2 *****************
-				Label Quantity = new Label(StringConstants.QUANTITY + ":");
-				Quantity.addStyleName("erp-control-label");
-				Label QuantityValue = new Label(NumberUtils.doubleToString(new Double(resourceItem.getQuantity())));
-				QuantityValue.addStyleName("erp-form-control");
-				Label Tolerance = new Label("+" + resourceItem.getTolerancePlus() == null ? "0"
-						: NumberUtils.doubleToString(new Double(resourceItem.getTolerancePlus())) + "%/-"
-								+ resourceItem.getToleranceMinus() == null ? "0"
-										: NumberUtils.doubleToString(new Double(resourceItem.getToleranceMinus()))
-												+ "%");
-				Tolerance.addStyleName("erp-form-control");
-
-				// ************* Line 3 *****************
-				Label unitform = new Label(StringConstants.Unit + ":");
-				unitform.addStyleName("erp-control-label");
-				Label unit = new Label(resourceItem.getUint() == null ? "" : resourceItem.getUint().getName());
-				unit.addStyleName("erp-form-control");
-
-				Label currency = new Label(StringConstants.Currency + ":");
-				currency.addStyleName("erp-control-label");
-				Label cuurencyValue = new Label(
-						resourceItem.getCurrency() == null ? "" : resourceItem.getCurrency().getName());
-				cuurencyValue.addStyleName("erp-form-control");
-
-				// ************* Line 4 *****************
-
-				Label priceshortform = new Label(StringConstants.Price_Short_Form + ":");
-				priceshortform.addStyleName("erp-control-label");
-				Label priceshortformValue = new Label(resourceItem.getPriceDetail());
-				priceshortformValue.addStyleName("erp-form-control");
-
-				// ************* Line 5 *****************
-				Label priceformula = new Label(StringConstants.Price_Details + ":");
-				priceformula.addStyleName("erp-control-label");
-				Label priceformulaValue = new Label(resourceItem.getPriceFormula());
-				priceformulaValue.addStyleName("erp-form-control");
-
-				// ************* Line 6 *****************
-				// Laycan Start Date
-				Label laycanStartDateLabel = new Label(StringConstants.Laycan_Start_Date + ":");
-				laycanStartDateLabel.addStyleName("erp-control-label");
-
-				Label laycanStartDateValue;
-				if (resourceItem.getLaycanStartDate() != null)
-					laycanStartDateValue = new Label(sdfhms.format(resourceItem.getLaycanStartDate()));
-				else
-					laycanStartDateValue = new Label();
-				laycanStartDateValue.addStyleName("erp-form-control");
-
-				// Laycan End Date
-				Label laycanEndDateLabel = new Label(StringConstants.Laycan_End_Date + ":");
-				laycanEndDateLabel.addStyleName("erp-control-label");
-				Label laycanEndDateValue;
-				if (resourceItem.getLaycanEndDate() != null)
-					laycanEndDateValue = new Label(sdfhms.format(resourceItem.getLaycanEndDate()));
-				else
-					laycanEndDateValue = new Label();
-				laycanEndDateValue.addStyleName("erp-form-control");
-
-				// ************* Line 7 *****************
-				// Load Port
-				Label loadPortLabel = new Label(StringConstants.Load_Port + ":");
-				loadPortLabel.addStyleName("erp-control-label");
-				Label loadPortValue = new Label(
-						resourceItem.getLoadPort() == null ? "" : resourceItem.getLoadPort().getName());
-				loadPortValue.addStyleName("erp-form-control");
-
-				// Discharging Port
-				Label dischargingPortLabel = new Label(StringConstants.Discharging_Port + ":");
-				dischargingPortLabel.addStyleName("erp-control-label");
-				Label dischargingPortValue = new Label(
-						resourceItem.getDischargingPort() == null ? "" : resourceItem.getDischargingPort().getName());
-				dischargingPortValue.addStyleName("erp-form-control");
-
-				// ************* Line 8 *****************
-				// Incoterms
-				Label incotermsLabel = new Label(StringConstants.Incoterms + ":");
-				incotermsLabel.addStyleName("erp-control-label");
-				Label incotermsValue = new Label(
-						resourceItem.getIncoterms() == null ? "" : resourceItem.getIncoterms().getName());
-				incotermsValue.addStyleName("erp-form-control");
-				incotermsValue.setWidth("100%");
-
-				// Settlement
-				Label settlementLabel = new Label(StringConstants.Weight_Settlement + ":");
-				settlementLabel.addStyleName("erp-control-label");
-				Label settlementValue = new Label(
-						resourceItem.getSettlement() == null ? "" : resourceItem.getSettlement().getName());
-				settlementValue.addStyleName("erp-form-control");
-				settlementValue.setWidth("100%");
-
-				Label priceUintLabel = new Label(StringConstants.Unit_Settlement + ":");
-				priceUintLabel.addStyleName("erp-control-label");
-				Label priceUintValue = new Label(
-						resourceItem.getPriceUint() == null ? "" : resourceItem.getPriceUint().getName());
-				priceUintValue.addStyleName("erp-form-control");
-				priceUintValue.setWidth("100%");
-
-				Label feSettlementLabel = new Label(StringConstants.Fe_Settlement + ":");
-				feSettlementLabel.addStyleName("erp-control-label");
-				Label feSettlementValue = new Label(
-						resourceItem.getFeSettlement() == null ? "" : resourceItem.getFeSettlement().getName());
-				feSettlementValue.addStyleName("erp-form-control");
-				feSettlementValue.setWidth("100%");
-
-				Label chemicalSettlementLabel = new Label(StringConstants.Chemical_Settlement + ":");
-				chemicalSettlementLabel.addStyleName("erp-control-label");
-				Label chemicalSettlementValue = new Label(resourceItem.getChemicalSettlement() == null ? ""
-						: resourceItem.getChemicalSettlement().getName());
-				chemicalSettlementValue.addStyleName("erp-form-control");
-				chemicalSettlementValue.setWidth("100%");
-
-				// ************* Line 10 *****************
-				// Floor Price Applicable:
-				Label isFloorPriceLabel = new Label(StringConstants.Floor_Price_Applicable + ":");
-				isFloorPriceLabel.addStyleName("erp-control-label");
-				CheckBox isFloorPriceValue = new CheckBox();
-				isFloorPriceValue.setEnabled(false);
-				isFloorPriceValue.addStyleName("erp-checkbox");
-				isFloorPriceValue.setWidth("100%");
-				isFloorPriceValue
-						.setValue(resourceItem.getIsFloorPrice() == null ? false : resourceItem.getIsFloorPrice());
-
-				// ************* Line 11 *****************
-				// Floor Price Details
-				Label floorPriceDetailsLabel = new Label(StringConstants.Floor_Price_Details + ":");
-				floorPriceDetailsLabel.addStyleName("erp-control-label");
-				Label floorPriceDetailsValue = new Label(
-						resourceItem.getFloorPriceDetails() == null ? "" : resourceItem.getFloorPriceDetails());
-				floorPriceDetailsValue.addStyleName("erp-form-control");
-				floorPriceDetailsValue.setWidth("100%");
-
-				// ************* Line 12 *****************
-				// Notes
-				Label memoLabel = new Label(StringConstants.Notes + ":");
-				memoLabel.addStyleName("erp-control-label");
-				Label memoValue = new Label(resourceItem.getMemo() == null ? "" : resourceItem.getMemo());
-				memoValue.addStyleName("erp-form-control");
-				memoValue.setWidth("100%");
-
-				// Turntime
-				Label turntimeLabel = new Label(StringConstants.Turntime + ":");
-				turntimeLabel.addStyleName("erp-control-label");
-				Label turntimeValue = new Label(resourceItem.getTurntime() == null ? "" : resourceItem.getTurntime());
-				turntimeLabel.addStyleName("erp-form-control");
-
-				// Demurrage Rate
-				Label demurrageRateLabel = new Label(StringConstants.Demurrage_Rate + ":");
-				demurrageRateLabel.addStyleName("erp-control-label");
-				Label demurrageRateValue = new Label(
-						resourceItem.getDemurrageRate() == null ? "" : resourceItem.getDemurrageRate().toString());
-				demurrageRateLabel.addStyleName("erp-form-control");
-
-				// Latest shipment Date
-				Label latestShipmentDateLabel = new Label(StringConstants.Latest_shipment_Date + ":");
-				latestShipmentDateLabel.addStyleName("erp-control-label");
-				Label latestShipmentDateValue;
-				if (resourceItem.getLatestShipmentDate() != null)
-					latestShipmentDateValue = new Label(sdfhms.format(resourceItem.getLatestShipmentDate()));
-				else
-					latestShipmentDateValue = new Label();
-				latestShipmentDateValue.addStyleName("erp-form-control");
-
-				// Latest Arrival Date
-				Label latestArrivalPeriodDateLabel = new Label(StringConstants.Latest_Arrival_Date + ":");
-				latestArrivalPeriodDateLabel.addStyleName("erp-control-label");
-				Label latestArrivalPeriodDateValue;
-				if (resourceItem.getLatestArrivalPeriodDate() != null)
-					latestArrivalPeriodDateValue = new Label(sdfhms.format(resourceItem.getLatestArrivalPeriodDate()));
-				else
-					latestArrivalPeriodDateValue = new Label();
-				latestArrivalPeriodDateValue.addStyleName("erp-form-control");
-
-				// latestLcDateDesc
-				Label latestLcDateDescLabel = new Label(StringConstants.LATEST_LC_DATE_DESC + ":");
-				latestLcDateDescLabel.addStyleName("erp-control-label");
-				Label latestLcDateDescValue = new Label(
-						resourceItem.getLatestLcDateDesc() == null ? "" : resourceItem.getLatestLcDateDesc());
-				latestLcDateDescValue.addStyleName("erp-form-control");
-
-				// latestCiqDateDesc
-				Label latestCiqDateDescLabel = new Label(StringConstants.LATEST_CIQ_DATE_DESC + ":");
-				latestCiqDateDescLabel.addStyleName("erp-control-label");
-				Label latestCiqDateDescValue = new Label(
-						resourceItem.getLatestCiqDateDesc() == null ? "" : resourceItem.getLatestCiqDateDesc());
-				latestCiqDateDescValue.addStyleName("erp-form-control");
-
-				// preInsurance
-				Label preInsuranceLabel = new Label(StringConstants.PRE_INSURANCE + ":");
-				preInsuranceLabel.addStyleName("erp-control-label");
-
-				Label preInsuranceGroupValue = new Label();
-				preInsuranceGroupValue.addStyleName("erp-form-control");
-				if (resourceItem.getPreInsurance() != null && !resourceItem.getPreInsurance().equals("")) {
-					if (resourceItem.getPreInsurance().equals("Yes")) {
-						preInsuranceGroupValue.setValue("Yes");
-					} else if (resourceItem.getPreInsurance().equals("No")) {
-						preInsuranceGroupValue.setValue("No");
-					}
-				}
-
-				commodityInfo.addComponent(Commodity, 0, 0);
-				commodityInfo.addComponent(CommodityValue, 1, 0);
-				commodityInfo.addComponent(Brand, 2, 0);
-				commodityInfo.addComponent(BrandValue, 3, 0);
-				commodityInfo.addComponent(Quantity, 0, 1);
-				commodityInfo.addComponent(QuantityValue, 1, 1);
-				commodityInfo.addComponent(Tolerance, 2, 1, 3, 1);
-				commodityInfo.addComponent(unitform, 0, 2);
-				commodityInfo.addComponent(unit, 1, 2);
-				commodityInfo.addComponent(currency, 2, 2);
-				commodityInfo.addComponent(cuurencyValue, 3, 2);
-				commodityInfo.addComponent(priceshortform, 0, 3);
-				commodityInfo.addComponent(priceshortformValue, 1, 3, 3, 3);
-				commodityInfo.addComponent(priceformula, 0, 4);
-				commodityInfo.addComponent(priceformulaValue, 1, 4, 3, 4);
-				commodityInfo.addComponent(laycanStartDateLabel, 0, 5);
-				commodityInfo.addComponent(laycanStartDateValue, 1, 5);
-				commodityInfo.addComponent(laycanEndDateLabel, 2, 5);
-				commodityInfo.addComponent(laycanEndDateValue, 3, 5);
-				commodityInfo.addComponent(loadPortLabel, 0, 6);
-				commodityInfo.addComponent(loadPortValue, 1, 6);
-				commodityInfo.addComponent(latestShipmentDateLabel, 2, 6);
-				commodityInfo.addComponent(latestShipmentDateValue, 3, 6);
-				// commodityInfo.addComponent(loadStartDateValueLabel, 0, 9);
-				// commodityInfo.addComponent(loadStartDateValue, 1, 9);
-				// commodityInfo.addComponent(loadEndDateValueLabel, 2, 9);
-				// commodityInfo.addComponent(loadEndDateValue, 3, 9);
-				commodityInfo.addComponent(dischargingPortLabel, 0, 7);
-				commodityInfo.addComponent(dischargingPortValue, 1, 7);
-				// commodityInfo.addComponent(dischargeEndDateValueLabel, 2,
-				// 10);
-				// commodityInfo.addComponent(dischargeEndDateValue, 3, 10);
-				commodityInfo.addComponent(latestArrivalPeriodDateLabel, 2, 7);
-				commodityInfo.addComponent(latestArrivalPeriodDateValue, 3, 7);
-				commodityInfo.addComponent(incotermsLabel, 0, 8);
-				commodityInfo.addComponent(incotermsValue, 1, 8);
-				commodityInfo.addComponent(settlementLabel, 0, 9);
-				commodityInfo.addComponent(settlementValue, 1, 9);
-				commodityInfo.addComponent(priceUintLabel, 2, 9);
-				commodityInfo.addComponent(priceUintValue, 3, 9);
-				commodityInfo.addComponent(feSettlementLabel, 0, 10);
-				commodityInfo.addComponent(feSettlementValue, 1, 10);
-				commodityInfo.addComponent(chemicalSettlementLabel, 2, 10);
-				commodityInfo.addComponent(chemicalSettlementValue, 3, 10);
-				commodityInfo.addComponent(isFloorPriceLabel, 0, 11);
-				commodityInfo.addComponent(isFloorPriceValue, 1, 11, 3, 11);
-				commodityInfo.addComponent(floorPriceDetailsLabel, 0, 12);
-				commodityInfo.addComponent(floorPriceDetailsValue, 1, 12, 3, 12);
-				commodityInfo.addComponent(memoLabel, 0, 13);
-				commodityInfo.addComponent(memoValue, 1, 13, 3, 13);
-				commodityInfo.addComponent(turntimeLabel, 0, 14);
-				commodityInfo.addComponent(turntimeValue, 1, 14);
-				commodityInfo.addComponent(demurrageRateLabel, 2, 14);
-				commodityInfo.addComponent(demurrageRateValue, 3, 14);
-				/*
-				 * commodityInfo.addComponent(latestLcDateLabel, 0, 15);
-				 * commodityInfo.addComponent(latestLcDateValue, 1, 15, 3, 15);
-				 */
-				commodityInfo.addComponent(latestLcDateDescLabel, 0, 15);
-				commodityInfo.addComponent(latestLcDateDescValue, 1, 15, 3, 15);
-				/*
-				 * commodityInfo.addComponent(latestCiqDateLabel, 0, 17);
-				 * commodityInfo.addComponent(latestCiqDateValue, 1, 17, 3, 17);
-				 */
-				commodityInfo.addComponent(latestCiqDateDescLabel, 0, 16);
-				commodityInfo.addComponent(latestCiqDateDescValue, 1, 16, 3, 16);
-				if (resourceItem.getContract().getRoleId().getId() == 2) {
-					commodityInfo.addComponent(preInsuranceLabel, 0, 17);
-					commodityInfo.addComponent(preInsuranceGroupValue, 1, 17);
-				}
-				Table provisionalPriceTable = new Table();
-				provisionalPriceTable.addStyleName("erp-table erp-table-striped");
-				provisionalPriceTable.setCaption("Provisional Price");
-				provisionalPriceTable.setWidth("90%");
-				BeanItemContainer provisionalPriceContainer = new BeanItemContainer<ContractResourcePrice>(
-						ContractResourcePrice.class);
-				provisionalPriceTable.setContainerDataSource(provisionalPriceContainer);
-
-				Item provisionalPriceType = new Item();
-				provisionalPriceType.setId(ItemConstants.ITEM_PROVISIONAL_PRICE);
-				provisionalPriceContainer.addAll(contractresourcePriceService
-						.findByContractResourceAndPriceType(resourceItem, provisionalPriceType));
-				provisionalPriceTable.setPageLength(provisionalPriceTable.getItemIds().size());
-
-				provisionalPriceTable.setColumnHeader("componentName", "Component Name");
-				provisionalPriceTable.setColumnHeader("componentDetail", "Detail");
-				provisionalPriceTable.setColumnHeader("uom", "UOM");
-				provisionalPriceTable.setColumnHeader("precision", "Precision");
-				provisionalPriceTable.setColumnHeader("action", "Action");
-
-				provisionalPriceTable.addGeneratedColumn("uom", new ColumnGenerator() {
-					@Override
-					public Object generateCell(final Table source, final Object itemId, Object columnId) {
-						ContractResourcePrice elementData = (ContractResourcePrice) itemId;
-						return new Label(elementData.getUomType() == null ? "" : elementData.getUomType().getName());
-					}
-				});
-
-				provisionalPriceTable.addGeneratedColumn("action", new ColumnGenerator() {
-					@Override
-					public Object generateCell(final Table source, final Object itemId, Object columnId) {
-						ContractResourcePrice elementData = (ContractResourcePrice) itemId;
-						HorizontalLayout operationLayout = new HorizontalLayout();
-
-						Button editBtn = new Button("Edit");
-						editBtn.setStyleName("link");
-						operationLayout.addComponents(editBtn);
-						editBtn.addClickListener(e -> {
-							// confirm状态求privisional price可以修改 BE-493
-							AmendPriceComponentWindow editPriceComponentWindow = new AmendPriceComponentWindow(context);
-							editPriceComponentWindow.initValue(elementData, resourceItem);
-							editPriceComponentWindow.setWidth("1500px");
-							UI.getCurrent().addWindow(editPriceComponentWindow);
-						});
-
-						Button viewButton = new Button("View");
-						viewButton.addClickListener(e -> {
-							ViewPriceComponentWindow editPriceComponentWindow = new ViewPriceComponentWindow(context);
-							editPriceComponentWindow.initValue(elementData);
-							editPriceComponentWindow.setWidth("1500");
-							UI.getCurrent().addWindow(editPriceComponentWindow);
-						});
-
-						viewButton.setStyleName("link");
-						operationLayout.addComponents(viewButton);
-
-						return operationLayout;
-					}
-				});
-				provisionalPriceTable.setVisibleColumns("componentName", "componentDetail", "uom", "precision",
-						"action");
-
-				commodityLayout.addComponents(provisionalPriceTable);
-
-				Table finalPriceTable = new Table();
-				finalPriceTable.addStyleName("erp-table erp-table-striped");
-				finalPriceTable.setCaption("Final Price");
-				finalPriceTable.setWidth("90%");
-				BeanItemContainer finalPriceContainer = new BeanItemContainer<ContractResourcePrice>(
-						ContractResourcePrice.class);
-				finalPriceTable.setContainerDataSource(finalPriceContainer);
-				finalPriceTable.setColumnHeader("componentName", "Component Name");
-				finalPriceTable.setColumnHeader("componentDetail", "Detail");
-				finalPriceTable.setColumnHeader("uom", "UOM");
-				finalPriceTable.setColumnHeader("precision", "Precision");
-				finalPriceTable.setColumnHeader("action", "Action");
-
-				Item finalPriceType = new Item();
-				finalPriceType.setId(ItemConstants.ITEM_FINAL_PRICE);
-				finalPriceContainer.addAll(
-						contractresourcePriceService.findByContractResourceAndPriceType(resourceItem, finalPriceType));
-				finalPriceTable.setPageLength(finalPriceTable.getItemIds().size());
-
-				finalPriceTable.addGeneratedColumn("uom", new ColumnGenerator() {
-					@Override
-					public Object generateCell(final Table source, final Object itemId, Object columnId) {
-						ContractResourcePrice elementData = (ContractResourcePrice) itemId;
-						return new Label(elementData.getUomType().getName());
-					}
-				});
-
-				finalPriceTable.addGeneratedColumn("action", new ColumnGenerator() {
-					@Override
-					public Object generateCell(final Table source, final Object itemId, Object columnId) {
-						ContractResourcePrice elementData = (ContractResourcePrice) itemId;
-						HorizontalLayout operationLayout = new HorizontalLayout();
-
-						Button editBtn = new Button("Edit");
-						editBtn.setStyleName("link");
-						operationLayout.addComponents(editBtn);
-						editBtn.addClickListener(e -> {
-							// confirm状态求privisional price可以修改 BE-493
-							AmendPriceComponentWindow editPriceComponentWindow = new AmendPriceComponentWindow(context);
-							editPriceComponentWindow.initValue(elementData, resourceItem);
-							editPriceComponentWindow.setWidth("1500px");
-							UI.getCurrent().addWindow(editPriceComponentWindow);
-						});
-
-						Button editButton = new Button("View");
-						editButton.addClickListener(e -> {
-							ViewPriceComponentWindow editPriceComponentWindow = new ViewPriceComponentWindow(context);
-							editPriceComponentWindow.initValue(elementData);
-							editPriceComponentWindow.setWidth("1500");
-							UI.getCurrent().addWindow(editPriceComponentWindow);
-						});
-
-						editButton.setStyleName("link");
-						operationLayout.addComponents(editButton);
-
-						return operationLayout;
-					}
-				});
-				finalPriceTable.setVisibleColumns("componentName", "componentDetail", "uom", "precision", "action");
-
-				commodityLayout.addComponents(finalPriceTable);
-				// zcx 草稿状态的 合同/意向 下的资源增加 clone按钮、(草稿状态下clone按钮出现、其余状态下不出现)
-				if (contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractDraft) {
-					Button btnClone = new Button("Clone");
-					commodityInfoPanel.addHeaderComponents(btnClone);
-					btnClone.addStyleName("erp-btn erp-primary");
-					// Clone按钮的点击事件、
-					btnClone.addClickListener(e -> {
-						UI.getCurrent().addWindow(buildSaveMessageBox(resourceItem));
-					});
-				}
-				Button commEdit = new Button("Edit");
-				commodityInfoPanel.addHeaderComponents(commEdit);
-				commEdit.addStyleName("erp-btn erp-primary");
-				commEdit.addClickListener(e -> {
-					addShipPartyWindow = new AddCommodityWindow(context);
-					addShipPartyWindow.initData(resourceItem);
-					addShipPartyWindow.setWidth("1000");
-					addShipPartyWindow.addCloseListener(new CloseListener() {
-
-						@Override
-						public void windowClose(CloseEvent e) {
-							addShipPartyWindow.clearList();
-
-						}
-					});
-					UI.getCurrent().addWindow(addShipPartyWindow);
-				});
-
-				Button commDel = new Button("Delete");
-				commodityInfoPanel.addHeaderComponents(commDel);
-				commDel.addStyleName("erp-btn erp-secondary");
-				commDel.addClickListener(e -> {
-					UI.getCurrent().addWindow(buildDeleteMessageBox(resourceItem));
-				});
-				
-				if (contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractDraft
-						|| contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractRejected
-						|| contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractAmend
-						|| contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractAmendReject
-						) {
-					commEdit.setVisible(true);
-					commDel.setVisible(true);
-				} else {
-					commEdit.setVisible(false);
-					commDel.setVisible(false);
-				}
-
-				i++;
-			}
-
-		}
+		buildResourceInfo();
 	}
 
 	public MessageBox buildDeleteMessageBox(Contractresource resourceItem) {
@@ -4605,82 +4150,47 @@ public class ContractDetailMainView extends CustomComponent {
 		}
 	}
 
-	@SuppressWarnings("unchecked")
 	public Boolean checkPrice() {
-		if (commodityLayout == null || commodityLayout.getComponentCount() == 0) {
+		List<Contractresource> resources = contractresourceService.findByContract(contract);
+		if (resources.size() == 0) {
 			NotificationUtil.error("The Contract has no resources.");
 			return false;
 		}
 
-		List<ContractResourcePrice> provisionalList = null;
-		List<ContractResourcePrice> finalList = null;
+		Item priceType = new Item();
+		priceType.setId(ItemConstants.ITEM_FINAL_PRICE);
+		for (Contractresource resource : resources) {
+			// 查询资源的尾款价格
+			List<ContractResourcePrice> finalList = contractresourcePriceService
+					.findByContractResourceAndPriceType(resource, priceType);
 
-		for (int i = 0; i < commodityLayout.getComponentCount();) {
-			if (i >= commodityLayout.getComponentCount()) {
-				break;
-			}
-
-			com.vaadin.ui.Component component = commodityLayout.getComponent(i);
-
-			String resourceRef = "";
-			if (component instanceof ERPPanel && component.getCaption().equals("Commodity Description")) {
-				ERPPanel commodityInfoPanel = (ERPPanel) component;
-
-				if (commodityInfoPanel.getComponentCount() > 0) {
-					VerticalLayout panelStyle = (VerticalLayout) commodityInfoPanel.getComponent(0);
-					if (panelStyle.getComponentCount() > 0) {
-						CssLayout panelHeader = (CssLayout) panelStyle.getComponent(0);
-						if (panelHeader.getComponentCount() > 0) {
-							Label phlabel = (Label) panelHeader.getComponent(0);
-							resourceRef = phlabel.getValue().toString();
-						}
-					}
-				}
-
-				if (StringUtils.isTrimEmpty(resourceRef))
-					resourceRef = "The";
-				else {
-					resourceRef += "'";
-				}
-			}
-
-			int j = 1;
-			while ((i + j) < commodityLayout.getComponentCount()) {
-				component = commodityLayout.getComponent(i + j);
-
-				if (component instanceof ERPPanel && component.getCaption().equals("Commodity Description")) {
-					break;
-				}
-
-				if (component instanceof Table) {
-					if (component.getCaption().equals("Provisional Price")) {
-						Table provisionalPriceTable = (Table) component;
-						provisionalList = (List<ContractResourcePrice>) provisionalPriceTable.getItemIds();
-					}
-
-					if (component.getCaption().equals("Final Price")) {
-						Table finalPriceTable = (Table) component;
-						finalList = (List<ContractResourcePrice>) finalPriceTable.getItemIds();
-					}
-				}
-
-				j++;
-			}
-
-			i += j;
-
+			String caption = getResourceCaption(resource);
 			if (ObjectUtils.isEmpty(finalList)) {
-				NotificationUtil.error("Please fill in " + resourceRef + " Final Price.");
+				NotificationUtil.error("Please fill in " + caption + " Final Price.");
 				return false;
 			}
 
 			if (!checkPriceDetail(finalList)) {
-				NotificationUtil.error(resourceRef + " Final Price is not complete, please fill in the complete.");
+				NotificationUtil.error(caption + " Final Price is not complete, please fill in the complete.");
 				return false;
 			}
 		}
-
 		return true;
+	}
+
+	private String getResourceCaption(Contractresource resource) {
+		Contract contract = resource.getContract();
+		boolean isSell = contract.getRoleId().getId().equals(ItemConstants.ITEM_ROLE_SELLER);
+		String caption = "";
+		// Panel的标题
+		if (isSell) {
+			if (resource.getCounterpartyResource() != null) {
+				caption = "Resource Id:" + resource.getCounterpartyResource().getResourceRef();
+			}
+		} else {
+			caption = "Resource Id:" + resource.getResourceRef();
+		}
+		return caption;
 	}
 
 	private boolean checkPriceDetail(List<ContractResourcePrice> priceList) {

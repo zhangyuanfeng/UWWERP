@@ -29,6 +29,7 @@ import com.vaadin.data.validator.RegexpValidator;
 import com.vaadin.data.validator.StringLengthValidator;
 import com.vaadin.ui.AbstractSelect.ItemCaptionMode;
 import com.vaadin.ui.Button;
+import com.vaadin.ui.CheckBox;
 import com.vaadin.ui.ComboBox;
 import com.vaadin.ui.DateField;
 import com.vaadin.ui.GridLayout;
@@ -56,6 +57,8 @@ public class ViewPriceComponentWindow extends Window {
 	private TextField PriceFormulaValue;
 
 	private TextField PrecisionValue;
+
+	private CheckBox isFloorPriceValue;
 
 	private ComboBox uomTypeValue;
 
@@ -97,7 +100,7 @@ public class ViewPriceComponentWindow extends Window {
 		mainLayout.setSpacing(true);
 		mainLayout.setMargin(true);
 
-		GridLayout gridLayout = new GridLayout(3, 4);
+		GridLayout gridLayout = new GridLayout(3, 5);
 		gridLayout.setSpacing(true);
 		gridLayout.setWidth("100%");
 
@@ -137,6 +140,12 @@ public class ViewPriceComponentWindow extends Window {
 		PrecisionValue.addValidator(new RegexpValidator("^\\d{1,10}$", "The Precision is a positive integer."));
 		PrecisionValue.setWidth("300");
 		gridLayout.addComponent(PrecisionValue, 1, 3);
+
+		Label isFloorPriceLabel = new Label(StringConstants.Floor_Price_Applicable);
+		gridLayout.addComponent(isFloorPriceLabel, 0, 4);
+
+		isFloorPriceValue = new CheckBox();
+		gridLayout.addComponent(isFloorPriceValue, 1, 4);
 
 		mainLayout.addComponent(gridLayout);
 
@@ -200,17 +209,21 @@ public class ViewPriceComponentWindow extends Window {
 		if (contractResourcePrice.getPrecision() != null)
 			PrecisionValue.setValue(contractResourcePrice.getPrecision().toString());
 		PriceFormulaValue.setValue(contractResourcePrice.getComponentDetail());
+
 		PrecisionValue.setEnabled(false);
 		PriceFormulaValue.setEnabled(false);
-		
+
+		isFloorPriceValue.setValue(contractResourcePrice.getIsFloorPrice());
+		isFloorPriceValue.setEnabled(false);
+
 		container = resourcePriceQPService.findByContractResourcePrice(contractResourcePrice);
-		
+
 		List<ResourcePriceQp> qps = contractResourcePrice.getResourcePriceQps();
-		
-		if (qps !=null && !qps.isEmpty()){
+
+		if (qps != null && !qps.isEmpty()) {
 			container = contractResourcePrice.getResourcePriceQps();
 		}
-		
+
 		refreshQPTable();
 	}
 
@@ -304,7 +317,7 @@ public class ViewPriceComponentWindow extends Window {
 					daysAfter.setEnabled(false);
 					referenceEventValue.setValue(null);
 					referenceEventValue.setEnabled(false);
-				}else if (elementData.getPeriodTypeId().getId() == ItemConstants.ITEM_QP_LAYCAN_BEFORE) {
+				} else if (elementData.getPeriodTypeId().getId() == ItemConstants.ITEM_QP_LAYCAN_BEFORE) {
 					startDate.setEnabled(false);
 					EndDay.setEnabled(false);
 					daysBefore.setEnabled(true);
