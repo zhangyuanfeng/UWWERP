@@ -69,23 +69,35 @@ public class MarketElementExcelHandler {
 		// 可用的最后一行
 		int lastRowNum = sheet.getLastRowNum();
 
-		// 所有的列信息,以列编号——列信息的形式保存
-		Map<Integer, HashMap<String, String>> columnMap = buildColumnMap(sheet);
+		try {
+			// 所有的列信息,以列编号——列信息的形式保存
+			Map<Integer, HashMap<String, String>> columnMap = buildColumnMap(sheet);
 
-		// 遍历每一行数据
-		for (int i = DATA_ROW_NUM; i <= lastRowNum; i++) {
-			// 获取指定数据行
-			Row row = sheet.getRow(i);
-			// 允许为空
-			if (null == row)
-				continue;
+			if (columnMap.size() != 0) {
+				// 遍历每一行数据
+				for (int i = DATA_ROW_NUM; i <= lastRowNum; i++) {
+					// 获取指定数据行
+					Row row = sheet.getRow(i);
+					// 允许为空
+					if (null == row)
+						continue;
 
-			// 将生成的对象添加到集合中
-			marketElementTmps.add(buildMarketElement(columnMap, row));
+					try {
+						// 将生成的对象添加到集合中
+						marketElementTmps.add(buildMarketElement(columnMap, row));
+					} catch (Exception e) {
+						System.out.println(e);
+						continue;
+					}
+				}
+			}
+		} catch (Exception e) {
+			System.out.println(e);
+			return marketElementTmps;
+		} finally {
+			// 关闭文档资源
+			book.close();
 		}
-
-		// 关闭文档资源
-		book.close();
 
 		return marketElementTmps;
 	}

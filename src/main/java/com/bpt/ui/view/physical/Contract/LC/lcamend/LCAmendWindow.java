@@ -103,8 +103,9 @@ public class LCAmendWindow extends Window implements AddLC {
 	private TextField LCReferenceValue;
 	private TextField LCDescValue;
 	private DateField LatestShipmentDateValue;
-	private DateField LatestOpenDateValue;
-
+	//private DateField LatestOpenDateValue;
+	private ComboBox availableByBankValue;
+	
 	private Table table;
 
 	private Button submit;
@@ -590,7 +591,7 @@ public class LCAmendWindow extends Window implements AddLC {
 			lc.setLcReference(LCReferenceValue.getValue());
 			lc.setLcShortDesc(LCDescValue.getValue());
 			lc.setLatestShipmentDate(LatestShipmentDateValue.getValue());
-			lc.setLatestOpenDate(LatestOpenDateValue.getValue());
+			lc.setAvailableByBank((Item)availableByBankValue.getValue());
 
 			lc = lcService.save(lc);
 
@@ -635,6 +636,13 @@ public class LCAmendWindow extends Window implements AddLC {
 
 	public void setLcResourceMappingList(List<LcResourceMapping> lcResourceMappingList) {
 		LcResourceMappingList = lcResourceMappingList;
+		LcResourceMapping lcResourceMapping = null;
+		if(lcResourceMappingList.size()>0){
+			lcResourceMapping = lcResourceMappingList.get(0);
+			if(lcResourceMapping.getResource().getContract().getCounterpartyId() != null){
+				BeneficiaryValue.setValue(lcResourceMapping.getResource().getContract().getCounterpartyId());
+			}
+		}
 	}
 
 	public void refreshEditData() {
@@ -744,7 +752,7 @@ public class LCAmendWindow extends Window implements AddLC {
 		LCReferenceValue.setValue(lc.getLcReference());
 		LCDescValue.setValue(lc.getLcShortDesc());
 		LatestShipmentDateValue.setValue(lc.getLatestShipmentDate());
-		LatestOpenDateValue.setValue(lc.getLatestOpenDate());
+		availableByBankValue.setValue(lc.getAvailableByBank());
 
 		LcResourceMappingList = lcResourceService.findByLetterofcredit(lc);
 
@@ -1064,9 +1072,15 @@ public class LCAmendWindow extends Window implements AddLC {
 
 		Label AvailableBy = new Label(StringConstants.Available_By);
 		AvailableBy.addStyleName("erp-form-label");
-		LatestOpenDateValue = new DateField();
-		LatestOpenDateValue.addStyleName("erp-form-control");
-		LatestOpenDateValue.setDateFormat("yyyy-MM-dd");
+		availableByBankValue = new ComboBox();
+		availableByBankValue.addStyleName("erp-form-control");
+		List<Item> availableByBankList = itemService.findByGroup(ItemConstants.GROUP_LC_AVAILABLE_BY);
+		BeanItemContainer<Item> availableByBankContainer = new BeanItemContainer<Item>(Item.class);
+		availableByBankContainer.addAll(availableByBankList);
+		availableByBankValue.setContainerDataSource(availableByBankContainer);
+		availableByBankValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
+		availableByBankValue.setItemCaptionPropertyId("name");
+		
 
 		Label ExpiryDate = new Label(StringConstants.Date_of_Expiry);
 		ExpiryDate.addStyleName("erp-form-label");
@@ -1136,7 +1150,7 @@ public class LCAmendWindow extends Window implements AddLC {
 		gridLayout.addComponent(NegotiatingBank, 2, 3);
 		gridLayout.addComponent(NegotiatingBankValue, 3, 3);
 		gridLayout.addComponent(AvailableBy, 4, 3);
-		gridLayout.addComponent(LatestOpenDateValue, 5, 3);
+		gridLayout.addComponent(availableByBankValue, 5, 3);
 
 		gridLayout.addComponent(ExpiryDate, 0, 4);
 		gridLayout.addComponent(ExpiryDateLayout, 1, 4);

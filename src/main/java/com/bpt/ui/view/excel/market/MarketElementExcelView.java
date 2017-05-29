@@ -86,7 +86,7 @@ public class MarketElementExcelView extends CustomComponent implements BaseView 
 
 	private void initUI() {
 		setSizeFull();
-		
+
 		// 主布局
 		VerticalLayout mainLayout = new VerticalLayout();
 		mainLayout.setSizeFull();
@@ -107,7 +107,6 @@ public class MarketElementExcelView extends CustomComponent implements BaseView 
 		operation.setHeight("40px");
 		mainLayout.addComponent(operation);
 
-		
 		setCompositionRoot(mainLayout);
 	}
 
@@ -158,7 +157,10 @@ public class MarketElementExcelView extends CustomComponent implements BaseView 
 			@Override
 			public Object generateCell(Table source, Object itemId, Object columnId) {
 				MarketElementTmp marketElementTmp = (MarketElementTmp) itemId;
-				return new Label(sdf.format(marketElementTmp.getDate()));
+				if (marketElementTmp.getDate() != null)
+					return new Label(sdf.format(marketElementTmp.getDate()));
+
+				return null;
 			}
 		});
 

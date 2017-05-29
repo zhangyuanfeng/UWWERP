@@ -3,7 +3,6 @@ package com.bpt.ui.view.physical.Contract.LC;
 import java.math.BigDecimal;
 import java.text.DecimalFormat;
 import java.text.SimpleDateFormat;
-import java.util.Date;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -14,7 +13,6 @@ import org.springframework.context.ApplicationContext;
 import com.bpt.configure.FtpSource;
 import com.bpt.entity.ContractEventFile;
 import com.bpt.entity.ContractShipmentEvent;
-import com.bpt.entity.Item;
 import com.bpt.entity.LcResourceMapping;
 import com.bpt.entity.Letterofcredit;
 import com.bpt.entity.PriceIndex;
@@ -24,15 +22,12 @@ import com.bpt.service.ContractShipmentEventService;
 import com.bpt.service.LCResourceService;
 import com.bpt.service.PriceIndexService;
 import com.bpt.service.ResourceComponentService;
-import com.bpt.ui.component.MessageBox;
 import com.bpt.ui.view.physical.Contract.LC.template.ImportApproval;
 import com.bpt.ui.view.physical.Contract.LC.template.LCApplication;
 import com.bpt.ui.view.physical.Contract.LC.template.LCExcelTemplate;
-import com.bpt.util.FtpFileReceiver;
-import com.bpt.util.NotificationUtil;
+import com.bpt.ui.view.physical.Contract.LC.template.WordTemplate;
 import com.bpt.util.NumberUtils;
 import com.bpt.util.StringUtils;
-import com.constant.ItemConstants;
 import com.constant.StringConstants;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.server.FileDownloader;
@@ -44,11 +39,7 @@ import com.vaadin.ui.GridLayout;
 import com.vaadin.ui.HorizontalLayout;
 import com.vaadin.ui.Label;
 import com.vaadin.ui.Table;
-import com.vaadin.ui.UI;
-import com.vaadin.ui.Upload;
 import com.vaadin.ui.Table.ColumnGenerator;
-import com.vaadin.ui.Upload.SucceededEvent;
-import com.vaadin.ui.Upload.SucceededListener;
 import com.vaadin.ui.VerticalLayout;
 import com.vaadin.ui.Window;
 
@@ -551,8 +542,8 @@ public class BrowseLCWindow extends Window {
 		AdvisingBankLabel.setValue(letterofcredit.getAdvisingBank().getCompanyCode());
 		if (letterofcredit.getNegotiatingBank() != null)
 		NegotiatingBankLabel.setValue(letterofcredit.getNegotiatingBank().getCompanyCode());
-		if (letterofcredit.getLatestOpenDate() != null)
-			LatestOpenDateLabel.setValue(sdf.format(letterofcredit.getLatestOpenDate()));
+		if (letterofcredit.getAvailableByBank()!= null)
+			LatestOpenDateLabel.setValue(letterofcredit.getAvailableByBank().getName());
 		if (letterofcredit.getLcDate() != null)
 		LCDateLabel.setValue(sdf.format(letterofcredit.getLcDate()));
 		if (letterofcredit.getLcCurrency() != null)
@@ -604,11 +595,11 @@ public class BrowseLCWindow extends Window {
 		
 		ImportApproval importApproval = context.getBean(ImportApproval.class);
 		
-		LCExcelTemplate importApprovalTemplate = context.getBean(LCExcelTemplate.class);
+		WordTemplate wordTemplate = context.getBean(WordTemplate.class);
 		// 根据合同数据以及模板文件，进行初始化
-		importApprovalTemplate.initData(importApproval.getConfig(letterofcredit), "Import_Approval.xlsx");
+		wordTemplate.initData(importApproval.getConfig(letterofcredit), "Import_Approval_201705.docx");
 					
-		StreamResource importApprovalResource = new StreamResource(importApprovalTemplate, "Import_Approval.xlsx"); 
+		StreamResource importApprovalResource = new StreamResource(wordTemplate, letterofcredit.getLcReference() + "_Import_Approval.docx"); 
 		FileDownloader importApprovalDownloader = new FileDownloader(importApprovalResource); 
 		importApprovalDownloader.extend(importApprovalDownload);
 		

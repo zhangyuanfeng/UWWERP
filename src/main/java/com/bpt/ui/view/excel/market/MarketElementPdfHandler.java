@@ -108,29 +108,32 @@ public class MarketElementPdfHandler {
 
 			int index = text.indexOf(BALTIC_EXCHANGE_DAILY_FIXTURE_REPORT);
 			text = text.substring(0, index);
-			text = text.replaceAll("\\r\\n", " ");
+			String lineSeparator = System.getProperty("line.separator", "\n");
+			text = text.replaceAll(lineSeparator, " ");
 			String[] values = text.split(" ");
 			for (PdfPathDescription pdfPathDescription : pdfPathDescriptions) {
+
 				PriceIndex element = pdfPathDescription.getPriceIndex();
-				switch (element.getComponentCode()) {
-				case "BDI":
-					marketElementTmps.add(new MarketElementTmp(element, Double.parseDouble(values[0]), date, ""));
-					break;
-				case "BCI":
-					marketElementTmps.add(new MarketElementTmp(element, Double.parseDouble(values[1]), date, ""));
-					break;
-				case "BPI":
-					marketElementTmps.add(new MarketElementTmp(element, Double.parseDouble(values[3]), date, ""));
-					break;
-				case "BSI":
-					marketElementTmps.add(new MarketElementTmp(element, Double.parseDouble(values[4]), date, ""));
-					break;
-				case "BHSI":
-					marketElementTmps.add(new MarketElementTmp(element, Double.parseDouble(values[6]), date, ""));
-					break;
-				default:
+				try {
+					switch (element.getComponentCode()) {
+					case "BDI":
+						marketElementTmps.add(new MarketElementTmp(element, Double.parseDouble(values[0]), date, ""));
+						break;
+					case "BCI":
+						marketElementTmps.add(new MarketElementTmp(element, Double.parseDouble(values[1]), date, ""));
+						break;
+					case "BPI":
+						marketElementTmps.add(new MarketElementTmp(element, Double.parseDouble(values[3]), date, ""));
+						break;
+					case "BSI":
+						marketElementTmps.add(new MarketElementTmp(element, Double.parseDouble(values[4]), date, ""));
+						break;
+					case "BHSI":
+						marketElementTmps.add(new MarketElementTmp(element, Double.parseDouble(values[6]), date, ""));
+						break;
+					}
+				} catch (Exception e) {
 					marketElementTmps.add(new MarketElementTmp(element, null, date, "Can`t parse the element!"));
-					break;
 				}
 			}
 

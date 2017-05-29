@@ -2,28 +2,46 @@ package com.bpt.activiti.view;
 
 import java.text.DecimalFormat;
 import java.text.SimpleDateFormat;
+import java.util.Date;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 import org.springframework.stereotype.Component;
 
+import com.bpt.configure.FtpSource;
+import com.bpt.entity.ContractEventFile;
+import com.bpt.entity.Item;
 import com.bpt.entity.LcResourceMapping;
 import com.bpt.entity.Letterofcredit;
+import com.bpt.service.ContractEventFileService;
 import com.bpt.service.LCResourceService;
+import com.bpt.util.FtpFileReceiver;
+import com.bpt.util.NotificationUtil;
 import com.bpt.util.NumberUtils;
+import com.constant.ItemConstants;
 import com.constant.StringConstants;
 import com.vaadin.data.util.BeanItemContainer;
+import com.vaadin.server.FileDownloader;
+import com.vaadin.server.FontAwesome;
+import com.vaadin.server.StreamResource;
 import com.vaadin.spring.annotation.UIScope;
 import com.vaadin.ui.Alignment;
+import com.vaadin.ui.Button;
 import com.vaadin.ui.CustomComponent;
 import com.vaadin.ui.GridLayout;
 import com.vaadin.ui.HorizontalLayout;
 import com.vaadin.ui.Label;
 import com.vaadin.ui.Panel;
 import com.vaadin.ui.Table;
+import com.vaadin.ui.UI;
+import com.vaadin.ui.Upload;
 import com.vaadin.ui.VerticalLayout;
 import com.vaadin.ui.Table.ColumnGenerator;
+import com.vaadin.ui.Upload.SucceededEvent;
+import com.vaadin.ui.Upload.SucceededListener;
 
 @SuppressWarnings("serial")
 @Component
@@ -66,11 +84,21 @@ public class LCApproveView extends CustomComponent {
 	private BeanItemContainer<LcResourceMapping> LcResourceMappingContainer;
 	@Autowired
 	private LCResourceService lcResourceService;
+	private ContractEventFileService contractEventFileService;
+	private Set<ContractEventFile> contractEventFileList = new HashSet<ContractEventFile>();
+	private BeanItemContainer<ContractEventFile> contractEventFileContainer;
+	/* 文件上传 */
+	private Upload upload;
+	private FtpFileReceiver receiver;
+	private FtpSource ftpSource;
+	private Table fileTable;
+	private ApplicationContext context;
 
 	public LCApproveView(@Autowired ApplicationContext context) {
 		super(); // Set window caption
-		lcResourceService=context.getBean(LCResourceService.class);
-
+		lcResourceService = context.getBean(LCResourceService.class);
+		contractEventFileService = context.getBean(ContractEventFileService.class);
+		this.context = context;
 		initUI();
 	}
 
@@ -93,7 +121,7 @@ public class LCApproveView extends CustomComponent {
 		Imported.addStyleName("erp-control-label");
 		ImportedLabel = new Label();
 		ImportedLabel.addStyleName("erp-form-control");
-		
+
 		Label RequestDate = new Label(StringConstants.Request_Date);
 		RequestDate.addStyleName("erp-control-label");
 		RequestDateLabel = new Label();
@@ -272,7 +300,7 @@ public class LCApproveView extends CustomComponent {
 		gridLayout.addComponent(PlaceOfExpiry, 2, 4);
 		gridLayout.addComponent(PlaceOfExpiryLabel, 3, 4);
 		gridLayout.addComponent(LCAmount, 4, 4);
-		gridLayout.addComponent(LCAmountLayout, 5,4);
+		gridLayout.addComponent(LCAmountLayout, 5, 4);
 
 		gridLayout.addComponent(LCAmountCalculation, 0, 5);
 		gridLayout.addComponent(LCAmountCalculationLabel, 1, 5);
@@ -280,21 +308,21 @@ public class LCApproveView extends CustomComponent {
 		gridLayout.addComponent(LCCurrencyLabel, 3, 5);
 		gridLayout.addComponent(UsanceDays, 4, 5);
 		gridLayout.addComponent(UsanceDaysLabel, 5, 5);
-		
+
 		gridLayout.addComponent(AnnualInterestRate, 0, 6);
 		gridLayout.addComponent(AnnualInterestRateLabel, 1, 6);
 		gridLayout.addComponent(DocPresentationDays, 2, 6);
 		gridLayout.addComponent(DocPresentationDaysLabel, 3, 6);
 		gridLayout.addComponent(Presentation, 4, 6);
 		gridLayout.addComponent(PresentationLabel, 5, 6);
-		
+
 		gridLayout.addComponent(PresentationBasis, 0, 7);
 		gridLayout.addComponent(PresentationBasisLabel, 1, 7);
 		gridLayout.addComponent(PartialShipmentAllowed, 2, 7);
 		gridLayout.addComponent(PartialShipmentAllowedLabel, 3, 7);
 		gridLayout.addComponent(TranshipmentAllowed, 4, 7);
 		gridLayout.addComponent(TranshipmentAllowedLabel, 5, 7);
-		
+
 		gridLayout.addComponent(LatestShipmentDate, 0, 8);
 		gridLayout.addComponent(LatestShipmentDateLabel, 1, 8);
 
@@ -326,7 +354,7 @@ public class LCApproveView extends CustomComponent {
 		LCReference.addStyleName("erp-control-label");
 		LCReferenceLabel = new Label();
 		LCReferenceLabel.addStyleName("erp-form-control");
-		
+
 		Label LCDesc = new Label(StringConstants.LC_SHORT_DESC);
 		LCDesc.addStyleName("erp-control-label");
 		LCDescLabel = new Label();
@@ -336,7 +364,7 @@ public class LCApproveView extends CustomComponent {
 		LCType.addStyleName("erp-control-label");
 		LCTypeLabel = new Label();
 		LCTypeLabel.addStyleName("erp-form-control");
-		
+
 		Label IssuingBank = new Label(StringConstants.Issuing_Bank);
 		IssuingBank.addStyleName("erp-control-label");
 		IssuingBankLabel = new Label();
@@ -353,11 +381,55 @@ public class LCApproveView extends CustomComponent {
 		financeGrid.addComponent(LCDescLabel, 3, 0);
 		financeGrid.addComponent(LCType, 4, 0);
 		financeGrid.addComponent(LCTypeLabel, 5, 0);
-		
+
 		financeGrid.addComponent(IssuingBank, 0, 1);
 		financeGrid.addComponent(IssuingBankLabel, 1, 1);
 		financeGrid.addComponent(LCDate, 2, 1);
 		financeGrid.addComponent(LCDateLabel, 3, 1);
+
+		/* 附件表 */
+		VerticalLayout rightlayout = new VerticalLayout();
+		rightlayout.setSpacing(true);
+
+		Label filename = new Label(StringConstants.Attachment_File);
+
+		/* 文件表格展示 */
+		table = new Table();
+		table.addStyleName("erp-table erp-table-striped");
+		table.setWidth("100%");
+
+		contractEventFileContainer = new BeanItemContainer<ContractEventFile>(ContractEventFile.class);
+		table.setContainerDataSource(contractEventFileContainer);
+		table.setColumnHeader("fileName", StringConstants.FILE_NAME);
+		table.setColumnHeader("uploadTime", StringConstants.File_Upload_Time);
+		table.setColumnHeader("action", StringConstants.ACTION);
+
+		table.setWidth("100%");
+
+		table.addGeneratedColumn("action", new ColumnGenerator() {
+			@Override
+			public Object generateCell(final Table source, final Object itemId, Object columnId) {
+				ContractEventFile contractEventFile = (ContractEventFile) itemId;
+				HorizontalLayout operationLayout = new HorizontalLayout();
+				// Download Button
+				Button downloadButton = new Button(FontAwesome.DOWNLOAD);
+				String oldname = contractEventFile.getFileName();
+				String newName = contractEventFile.getFileLocation();
+				FileDownloader fileDownloader = new FileDownloader(new StreamResource(
+										context.getBean(FtpSource.class, newName), oldname));
+				fileDownloader.extend(downloadButton);
+
+				operationLayout.addComponents(downloadButton);
+				return operationLayout;
+			}
+		});
+
+		table.setVisibleColumns("fileName", "uploadTime" ,"action");
+
+		rightlayout.addComponents(filename, table);
+
+		mainLayout.addComponent(rightlayout);
+
 	}
 
 	private Table buildTable() {
@@ -367,17 +439,23 @@ public class LCApproveView extends CustomComponent {
 		LcResourceMappingContainer = new BeanItemContainer<LcResourceMapping>(LcResourceMapping.class);
 		table.setContainerDataSource(LcResourceMappingContainer);
 
-		table.setColumnHeader("contractRef",StringConstants.CONTRACT_REFERENCE);
-		//		table.setColumnHeader("resourceRef","Resource Ref");
-		table.setColumnHeader("quantity",StringConstants.Total_Quantity);
-		table.setColumnHeader("allquantity",StringConstants.QUANTITY);
-		table.setColumnHeader("price",StringConstants.Provisional_Price);
-		table.setColumnHeader("ppCalculation",StringConstants.PPC);
-		//		table.setColumnHeader("totalamount","Total Amount");
-		//		table.setColumnHeader("latestShipmentDate","Latest Shipment Date");
+		table.setColumnHeader("contractRef", StringConstants.CONTRACT_REFERENCE);
+		// table.setColumnHeader("resourceRef","Resource Ref");
+		table.setColumnHeader("quantity", StringConstants.Total_Quantity);
+		table.setColumnHeader("allquantity", StringConstants.QUANTITY);
+		table.setColumnHeader("price", StringConstants.Provisional_Price);
+		table.setColumnHeader("ppCalculation", StringConstants.PPC);
+		// table.setColumnHeader("totalamount","Total Amount");
+		// table.setColumnHeader("latestShipmentDate","Latest Shipment Date");
 
-		table.addGeneratedColumn("contractRef", new ColumnGenerator()
-		{ // or instead of "Action" you can add ""
+		table.addGeneratedColumn("contractRef", new ColumnGenerator() { // or
+																		// instead
+																		// of
+																		// "Action"
+																		// you
+																		// can
+																		// add
+																		// ""
 			@Override
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
 				LcResourceMapping elementData = (LcResourceMapping) itemId;
@@ -396,8 +474,14 @@ public class LCApproveView extends CustomComponent {
 			}
 		});
 
-		table.addGeneratedColumn("allquantity", new ColumnGenerator()
-		{ // or instead of "Action" you can add ""
+		table.addGeneratedColumn("allquantity", new ColumnGenerator() { // or
+																		// instead
+																		// of
+																		// "Action"
+																		// you
+																		// can
+																		// add
+																		// ""
 			@Override
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
 				LcResourceMapping elementData = (LcResourceMapping) itemId;
@@ -405,19 +489,22 @@ public class LCApproveView extends CustomComponent {
 				StringBuffer sb = new StringBuffer();
 				sb.append(NumberUtils.doubleToString(elementData.getQunatity()));
 				if (elementData.getPositiveTolerance() != null)
-					sb.append(" ")
-					.append("+").append(NumberUtils.doubleToString(elementData.getPositiveTolerance())).append("%");
+					sb.append(" ").append("+").append(NumberUtils.doubleToString(elementData.getPositiveTolerance()))
+							.append("%");
 				if (elementData.getNegativeTolerance() != null)
-					sb.append(elementData.getPositiveTolerance() == null ? " " : "/")
-					.append("-").append(NumberUtils.doubleToString(elementData.getNegativeTolerance())).append("%");
+					sb.append(elementData.getPositiveTolerance() == null ? " " : "/").append("-")
+							.append(NumberUtils.doubleToString(elementData.getNegativeTolerance())).append("%");
 
 				return new Label(sb.toString());
 
 			}
 		});
 
-		table.addGeneratedColumn("price", new ColumnGenerator()
-		{ // or instead of "Action" you can add ""
+		table.addGeneratedColumn("price", new ColumnGenerator() { // or instead
+																	// of
+																	// "Action"
+																	// you can
+																	// add ""
 			@Override
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
 				LcResourceMapping elementData = (LcResourceMapping) itemId;
@@ -426,8 +513,14 @@ public class LCApproveView extends CustomComponent {
 			}
 		});
 
-		table.addGeneratedColumn("ppCalculation", new ColumnGenerator()
-		{ // or instead of "Action" you can add ""
+		table.addGeneratedColumn("ppCalculation", new ColumnGenerator() { // or
+																			// instead
+																			// of
+																			// "Action"
+																			// you
+																			// can
+																			// add
+																			// ""
 			@Override
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
 				LcResourceMapping elementData = (LcResourceMapping) itemId;
@@ -436,26 +529,28 @@ public class LCApproveView extends CustomComponent {
 			}
 		});
 
-		/*		table.addGeneratedColumn("totalamount", new ColumnGenerator()
-		{ // or instead of "Action" you can add ""
-		    @Override
-		    public Object generateCell(final Table source, final Object itemId, Object columnId) {
-		    	LcResourceMapping elementData = (LcResourceMapping) itemId;
-		    		Double totalAmount = elementData.getAmount()*elementData.getQunatity();
-		    		DecimalFormat format = new DecimalFormat("#.00");
-		    		return new Label(format.format(totalAmount));
-
-		    }
-		});
-		 */		
-		//		table.setVisibleColumns("contractRef","quantity","allquantity", "price","ppCalculation", "latestShipmentDate");
-		table.setVisibleColumns("contractRef","quantity","allquantity", "price","ppCalculation");
+		/*
+		 * table.addGeneratedColumn("totalamount", new ColumnGenerator() { // or
+		 * instead of "Action" you can add ""
+		 * 
+		 * @Override public Object generateCell(final Table source, final Object
+		 * itemId, Object columnId) { LcResourceMapping elementData =
+		 * (LcResourceMapping) itemId; Double totalAmount =
+		 * elementData.getAmount()*elementData.getQunatity(); DecimalFormat
+		 * format = new DecimalFormat("#.00"); return new
+		 * Label(format.format(totalAmount));
+		 * 
+		 * } });
+		 */
+		// table.setVisibleColumns("contractRef","quantity","allquantity",
+		// "price","ppCalculation", "latestShipmentDate");
+		table.setVisibleColumns("contractRef", "quantity", "allquantity", "price", "ppCalculation");
 		table.setPageLength(table.getItemIds().size());
 
 		return table;
 	}
 
-	public void initBrowseData(Letterofcredit letterofcredit){
+	public void initBrowseData(Letterofcredit letterofcredit) {
 		SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
 		DecimalFormat df = new DecimalFormat("#.00");
 
@@ -483,46 +578,63 @@ public class LCApproveView extends CustomComponent {
 			NegotiatingBankLabel.setValue(letterofcredit.getNegotiatingBank().getCompanyCode());
 		if (letterofcredit.getLcCurrency() != null)
 			LCCurrencyLabel.setValue(letterofcredit.getLcCurrency().getName());
-		
-		
-		if (letterofcredit.getAvailableBy() != null)
-			AvailableByLabel.setValue(letterofcredit.getAvailableBy().getName());;
-			if (letterofcredit.getLcDate() != null)
-				LCDateLabel.setValue(sdf.format(letterofcredit.getLcDate()));
-			
-			
-			if(letterofcredit.getExpiryDateDesc() !=  null){
-				ExpiryDateLabel.setValue(letterofcredit.getExpiryDateDesc());
-			}
-			
-			if (letterofcredit.getPlaceOfExpiry() != null)
-				PlaceOfExpiryLabel.setValue(letterofcredit.getPlaceOfExpiry().getName());
-			if(letterofcredit.getLcAmount()!=null){
-				LCAmountLabel.setValue(df.format(letterofcredit.getLcAmount()));
-			}
-			if(letterofcredit.getUsanceDays()!=null)
-				UsanceDaysLabel.setValue(letterofcredit.getUsanceDays().toString());;
-				if(letterofcredit.getPositiveTolerance()!=null)	
-					PositiveToleranceLabel.setValue(NumberUtils.doubleToString(letterofcredit.getPositiveTolerance()));;
-					if(letterofcredit.getNegativeTolerance()!=null)	
-						NegativeToleranceLabel.setValue(NumberUtils.doubleToString(letterofcredit.getNegativeTolerance()));;
-						if(letterofcredit.getDocPresentationDays()!=null)		
-							DocPresentationDaysLabel.setValue(letterofcredit.getDocPresentationDays().toString());;
-							PresentationLabel.setValue(letterofcredit.getPresentation());;
-							if (letterofcredit.getPresentationBasis() != null)
-								PresentationBasisLabel.setValue(letterofcredit.getPresentationBasis().getName());
-							PartialShipmentAllowedLabel.setValue(letterofcredit.getPartialShipmentAllowed());;
-							TranshipmentAllowedLabel.setValue(letterofcredit.getTranshipmentAllowed());;
-							LCAmountCalculationLabel.setValue(letterofcredit.getLcAmountCalculation());
-							AnnualInterestRateLabel.setValue(NumberUtils.doubleToString(letterofcredit.getAnnualInterestRate()));
-							LCReferenceLabel.setValue(letterofcredit.getLcReference());
-							LCDescLabel.setValue(letterofcredit.getLcShortDesc());
-							if (letterofcredit.getLatestShipmentDate() != null)
-								LatestShipmentDateLabel.setValue(sdf.format(letterofcredit.getLatestShipmentDate()));
 
-							List<LcResourceMapping> LcResourceMappingList = lcResourceService.findByLetterofcredit(letterofcredit);
-							LcResourceMappingContainer.removeAllItems();
-							LcResourceMappingContainer.addAll(LcResourceMappingList);
+		if (letterofcredit.getAvailableBy() != null)
+			AvailableByLabel.setValue(letterofcredit.getAvailableBy().getName());
+		;
+		if (letterofcredit.getLcDate() != null)
+			LCDateLabel.setValue(sdf.format(letterofcredit.getLcDate()));
+
+		if (letterofcredit.getExpiryDateDesc() != null) {
+			ExpiryDateLabel.setValue(letterofcredit.getExpiryDateDesc());
+		}
+
+		if (letterofcredit.getPlaceOfExpiry() != null)
+			PlaceOfExpiryLabel.setValue(letterofcredit.getPlaceOfExpiry().getName());
+		if (letterofcredit.getLcAmount() != null) {
+			LCAmountLabel.setValue(df.format(letterofcredit.getLcAmount()));
+		}
+		if (letterofcredit.getUsanceDays() != null)
+			UsanceDaysLabel.setValue(letterofcredit.getUsanceDays().toString());
+		;
+		if (letterofcredit.getPositiveTolerance() != null)
+			PositiveToleranceLabel.setValue(NumberUtils.doubleToString(letterofcredit.getPositiveTolerance()));
+		;
+		if (letterofcredit.getNegativeTolerance() != null)
+			NegativeToleranceLabel.setValue(NumberUtils.doubleToString(letterofcredit.getNegativeTolerance()));
+		;
+		if (letterofcredit.getDocPresentationDays() != null)
+			DocPresentationDaysLabel.setValue(letterofcredit.getDocPresentationDays().toString());
+		;
+		PresentationLabel.setValue(letterofcredit.getPresentation());
+		;
+		if (letterofcredit.getPresentationBasis() != null)
+			PresentationBasisLabel.setValue(letterofcredit.getPresentationBasis().getName());
+		PartialShipmentAllowedLabel.setValue(letterofcredit.getPartialShipmentAllowed());
+		;
+		TranshipmentAllowedLabel.setValue(letterofcredit.getTranshipmentAllowed());
+		;
+		LCAmountCalculationLabel.setValue(letterofcredit.getLcAmountCalculation());
+		AnnualInterestRateLabel.setValue(NumberUtils.doubleToString(letterofcredit.getAnnualInterestRate()));
+		LCReferenceLabel.setValue(letterofcredit.getLcReference());
+		LCDescLabel.setValue(letterofcredit.getLcShortDesc());
+		if (letterofcredit.getLatestShipmentDate() != null)
+			LatestShipmentDateLabel.setValue(sdf.format(letterofcredit.getLatestShipmentDate()));
+
+		List<LcResourceMapping> LcResourceMappingList = lcResourceService.findByLetterofcredit(letterofcredit);
+		LcResourceMappingContainer.removeAllItems();
+		LcResourceMappingContainer.addAll(LcResourceMappingList);
+
+		List<ContractEventFile> contractEventFileListt = contractEventFileService
+				.findByEventLinkTypeAndEventLinkId("LC", letterofcredit.getId());
+
+		contractEventFileList.clear();
+		for (ContractEventFile contractEventFile : contractEventFileListt) {
+			contractEventFileList.add(contractEventFile);
+		}
+
+		contractEventFileContainer.removeAllItems();
+		contractEventFileContainer.addAll(contractEventFileListt);
 
 	}
 

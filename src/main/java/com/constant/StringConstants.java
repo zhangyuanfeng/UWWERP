@@ -109,7 +109,7 @@ public class StringConstants {
 	// 意向
 	public static final String OFFER_REF = "Offer Ref";
 	public static final String CONTRACT_RESOURCE_REF = "Resource Ref";
-	public static final String OPERATION_USER = "Operation User";
+	public static final String OPERATION_USER = "Operator";
 	public static final String OFFER_COUNTERY_PARTY = "Offer CounteryParty";
 	public static final String OFFER_STATUS = "Offer Status";
 	public static final String COMMODITY = "Commodity";
@@ -191,21 +191,21 @@ public class StringConstants {
 	public static final String BL_DISCHARGE_PORT = "Discharge Port";
 	public static final String LOADING_PORT = "Loading Port";
 	public static final String BL_WEIGHT = "Weight";
-	
-	//parameter
-	public static final String PARAMETER_NAME="ParameterName";
-	public static final String LESS_THAN="LessThan";
-	public static final String GREATER_THAN="GreaterThan";
-	public static final String DETAIL="Detail";
-	public static final String DETAIL_CAN_NOT_BE_NULL="Detail can not be null";
-	public static final String GREATERTHAN_OR_LESSTHAN_CAN_NOT_BE_NULL_AT_LEAST="GreaterThan or lessThan can not be null at least";
-	public static final String GREATERTHAN_VALUE_CAN_NOT_BE_GIGGER_THAN_LESSTHAN_VALUE="GreaterThan Value can not be bigger than LessThan Value";
-	
-	//notice of arrival
-	public static final String LAST_PAYMENT_DATE="Last Payment Date";
-	public static final String LAST_PAYMENT_DATE_CAN_NOT_BE_NULL="Last Payment Date can not be null";
-	public static final String PLEASE_SELECT_A_CONTRACT="Please select a contract";
-	
+
+	// parameter
+	public static final String PARAMETER_NAME = "ParameterName";
+	public static final String LESS_THAN = "LessThan";
+	public static final String GREATER_THAN = "GreaterThan";
+	public static final String DETAIL = "Detail";
+	public static final String DETAIL_CAN_NOT_BE_NULL = "Detail can not be null";
+	public static final String GREATERTHAN_OR_LESSTHAN_CAN_NOT_BE_NULL_AT_LEAST = "GreaterThan or lessThan can not be null at least";
+	public static final String GREATERTHAN_VALUE_CAN_NOT_BE_GIGGER_THAN_LESSTHAN_VALUE = "GreaterThan Value can not be bigger than LessThan Value";
+
+	// notice of arrival
+	public static final String LAST_PAYMENT_DATE = "Last Payment Date";
+	public static final String LAST_PAYMENT_DATE_CAN_NOT_BE_NULL = "Last Payment Date can not be null";
+	public static final String PLEASE_SELECT_A_CONTRACT = "Please select a contract";
+
 	// 历史
 	public static final String TRANSACTION_DETAIL_INFO = "业务详细信息";
 	public static final String FORGET_PASSWORD = "忘记密码";
@@ -1057,6 +1057,7 @@ public class StringConstants {
 	public static final String Start_Date = "Start Date";
 	public static final String End_Date = "End Date";
 	public static final String Main_Detail = "Main Detail";
+	public static final String Main_BASIC_INFO = "Main Basic Info";
 	public static final String Main = "Main";
 	public static final String Contract_Close = "Contract Close";
 	public static final String Attachment_Type = "Attachment Type";
@@ -1307,9 +1308,9 @@ public class StringConstants {
 	public static final String LP_MOISTURE = "LP_Moisture";
 
 	public static final String SERVER_UAT = "UAT";
-	
+
 	public static final String Remaining_Amount = "Remaining Amount";
 	public static final String Settling_Amt = "Settling Amt";
-	
-	public static final String OFFER_CONFIRM_DATE ="Offer Confirm Date";
+
+	public static final String OFFER_CONFIRM_DATE = "Offer Confirm Date";
 }

@@ -1820,9 +1820,9 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 		Label name = new Label(StringConstants.Attachment_upload);
 
 		receiver = new FtpFileReceiver();
-
 		upload = new Upload(null, receiver);
 		upload.addStyleName("erp-primary");
+		
 		upLoadTable=new Table();
 		upLoadTable.addStyleName("erp-table erp-table-striped");
 		upLoadTable.setPageLength(3);

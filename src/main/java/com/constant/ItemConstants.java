@@ -409,5 +409,7 @@ public class ItemConstants {
 	public static final int LP_W =27;
 	//Comapny_Status
 	public static final int COMPANY_APPROVE =317;
+	//出口lc的类型
+	public static final int LC_Export_Type = 72;
 	
 }

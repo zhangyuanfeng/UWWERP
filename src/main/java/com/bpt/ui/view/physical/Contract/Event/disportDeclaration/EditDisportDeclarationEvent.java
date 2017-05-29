@@ -25,6 +25,7 @@ import com.bpt.entity.DisportDeclaration;
 import com.bpt.entity.FileTemplate;
 import com.bpt.entity.Item;
 import com.bpt.entity.Ladingbill;
+import com.bpt.entity.Port;
 import com.bpt.entity.Ship;
 import com.bpt.service.BLDDMappingService;
 import com.bpt.service.BLResourceMappingService;
@@ -32,6 +33,7 @@ import com.bpt.service.ContractEventFileService;
 import com.bpt.service.ContractShipmentEventService;
 import com.bpt.service.DisportDeclarationService;
 import com.bpt.service.FileTemplateService;
+import com.bpt.service.PortService;
 import com.bpt.ui.component.MessageBox;
 import com.bpt.ui.view.physical.Contract.ContractDetail;
 import com.bpt.ui.view.physical.Contract.Event.ContractDetailEventView;
@@ -86,6 +88,8 @@ public class EditDisportDeclarationEvent extends Window implements DisportDeclar
 	@Autowired
 	private BLDDMappingService blDDMappingService;
 	@Autowired
+	private PortService portService;
+	@Autowired
 	private DisportDeclarationService disportDeclarationService;
 	@Autowired
 	private FileTemplateService fileTemplateService;
@@ -113,6 +117,7 @@ public class EditDisportDeclarationEvent extends Window implements DisportDeclar
 		contractShipmentEventService=context.getBean(ContractShipmentEventService.class);
 		blResourceMappingService=context.getBean(BLResourceMappingService.class);
 		blDDMappingService = context.getBean(BLDDMappingService.class);
+		portService = context.getBean(PortService.class);
 		disportDeclarationService=context.getBean(DisportDeclarationService.class);
 		fileTemplateService=context.getBean(FileTemplateService.class);
 		contractEventFileService=context.getBean(ContractEventFileService.class);
@@ -169,15 +174,20 @@ public class EditDisportDeclarationEvent extends Window implements DisportDeclar
 			disportDeclaration.setResource(resource);
 
 			DisportDeclarationCard card = context.getBean(DisportDeclarationCard.class);
-			card.init(disportDeclaration, countQtyBill, EditDisportDeclarationEvent.this);
 			cardLayout.addComponent(card);
 			cards.add(card);
+			
+			card.init(disportDeclaration, countQtyBill, EditDisportDeclarationEvent.this);
+			refreshDisportDeclaration();
 		} else {
 			for (DisportDeclaration disportDeclaration : disportDeclarationList) {
 				DisportDeclarationCard card = context.getBean(DisportDeclarationCard.class);
-				card.init(disportDeclaration, countQtyBill, EditDisportDeclarationEvent.this);
 				cardLayout.addComponent(card);
 				cards.add(card);
+				
+				card.init(disportDeclaration, countQtyBill, EditDisportDeclarationEvent.this);
+				refreshDisportDeclaration();
+				card.initEditDisportDeclaration();
 			}
 		}
 
@@ -256,11 +266,13 @@ public class EditDisportDeclarationEvent extends Window implements DisportDeclar
 
 			// 未分配完可以继续分配
 			DisportDeclarationCard card = context.getBean(DisportDeclarationCard.class);
+			cardLayout.addComponent(card);
+			cards.add(card);
+			
 			DisportDeclaration disportDeclaration = new DisportDeclaration();
 			disportDeclaration.setResource(resource);
 			card.init(disportDeclaration, countQtyBill, EditDisportDeclarationEvent.this);
-			cardLayout.addComponent(card);
-			cards.add(card);
+			refreshDisportDeclaration();
 		});
 
 		VerticalLayout layoutLayout = new VerticalLayout();
@@ -552,6 +564,23 @@ public class EditDisportDeclarationEvent extends Window implements DisportDeclar
 				
 			}
 		}
+		
+		Set<Integer> ddIds = new HashSet<>();
+		for (DisportDeclarationCard card : cards) {
+			ComboBox DisportDeclarationValue = card.getDisportDeclarationValue();
+			
+			if (DisportDeclarationValue.getValue() == null) {
+				continue;
+			}
+			
+			Port port = (Port) DisportDeclarationValue.getValue();
+			if (ddIds.contains(port.getId())) {
+				NotificationUtil.error(port.getName() + " repeat selection, please choose another one.");
+				return false;
+			} else {
+				ddIds.add(port.getId());
+			}
+		}
 
 		return true;
 	}
@@ -576,12 +605,41 @@ public class EditDisportDeclarationEvent extends Window implements DisportDeclar
 	public void refreshCards(DisportDeclarationCard card) {
 		cards.remove(card);
 		cardLayout.removeComponent(card);
+		refreshDisportDeclaration();
 	}
 
 	@Override
 	public void refreshCountQtyBill(Map<Integer, BigDecimal> alterQtyBill) {
 		//		countQtyBill.clear();
 		countQtyBill.putAll(alterQtyBill);
+	}
+	
+	@Override
+	public void refreshDisportDeclaration() {
+		List<Port> unselected = portService.findAll();
+		
+		// 移除已选港口
+		for (DisportDeclarationCard card : cards) {
+			ComboBox DisportDeclarationValue = card.getDisportDeclarationValue();
+			
+			if (DisportDeclarationValue.getValue() != null) {
+				unselected.remove((Port) DisportDeclarationValue.getValue());
+			}
+		}
+		
+		for (DisportDeclarationCard card : cards) {
+			ComboBox DisportDeclarationValue = card.getDisportDeclarationValue();
+			
+			List<Port> dds = new ArrayList<Port>();
+			dds.addAll(unselected);
+			if (DisportDeclarationValue.getValue() != null) {
+				dds.add(0, (Port) DisportDeclarationValue.getValue());
+			}
+			
+			BeanItemContainer<Port> disportDeclarationContainer = card.getDisportDeclarationContainer();
+			disportDeclarationContainer.removeAllItems();
+			disportDeclarationContainer.addAll(dds);
+		}
 	}
 
 	public List<DisportDeclarationCard> getCards() {

@@ -16,6 +16,7 @@ import com.bpt.service.LCService;
 import com.bpt.ui.view.physical.Contract.LC.template.ImportApproval;
 import com.bpt.ui.view.physical.Contract.LC.template.LCApplication;
 import com.bpt.ui.view.physical.Contract.LC.template.LCExcelTemplate;
+import com.bpt.ui.view.physical.Contract.LC.template.WordTemplate;
 import com.bpt.util.NumberUtils;
 import com.constant.ItemConstants;
 import com.constant.StringConstants;
@@ -543,8 +544,8 @@ public class IssueLCWindow extends Window {
 		AdvisingBankLabel.setValue(letterofcredit.getAdvisingBank().getCompanyCode());
 		if (letterofcredit.getNegotiatingBank() != null)
 		NegotiatingBankLabel.setValue(letterofcredit.getNegotiatingBank().getCompanyCode());
-		if (letterofcredit.getLatestOpenDate() != null)
-			LatestOpenDateLabel.setValue(sdf.format(letterofcredit.getLatestOpenDate()));
+		if (letterofcredit.getAvailableByBank() != null)
+			LatestOpenDateLabel.setValue(letterofcredit.getAvailableByBank().getName());
 		if (letterofcredit.getLcDate() != null)
 		LCDateLabel.setValue(sdf.format(letterofcredit.getLcDate()));
 		if (letterofcredit.getExpiryDate() != null)
@@ -590,11 +591,11 @@ public class IssueLCWindow extends Window {
 		
 		ImportApproval importApproval = context.getBean(ImportApproval.class);
 		
-		LCExcelTemplate importApprovalTemplate = context.getBean(LCExcelTemplate.class);
+		WordTemplate wordTemplate = context.getBean(WordTemplate.class);
 		// 根据合同数据以及模板文件，进行初始化
-		importApprovalTemplate.initData(importApproval.getConfig(letterofcredit), "Import_Approval.xlsx");
+		wordTemplate.initData(importApproval.getConfig(letterofcredit), "Import_Approval_201705.docx");
 					
-		StreamResource importApprovalResource = new StreamResource(importApprovalTemplate, "Import_Approval.xlsx"); 
+		StreamResource importApprovalResource = new StreamResource(wordTemplate, letterofcredit.getLcReference() + "_Import_Approval.docx"); 
 		FileDownloader importApprovalDownloader = new FileDownloader(importApprovalResource); 
 		importApprovalDownloader.extend(importApprovalDownload);
 		
