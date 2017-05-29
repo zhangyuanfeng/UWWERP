@@ -955,20 +955,26 @@ public class IntentionDetailView extends CustomComponent {
 
 		ContractShipmentEvent createEvent = new ContractShipmentEvent();
 		createEvent.setContract(contract);
-		Item createItem = new Item();
-		createItem.setId(ItemConstants.ITEM_CONTRACT);
-		createEvent.setEventId(createItem);
-		createEvent.setEventName("Contract Create");
-		createEvent.setEventTime(new Date());
-		createEvent.setParamenterUpdateNeed(1);
-		contractShipmentEventService.save(createEvent, null);
+		
+		Item contractEvent = new Item();
+		contractEvent.setId(ItemConstants.ITEM_CONTRACT);
 
+		ContractShipmentEvent contractShipEvent = contractShipmentEventService
+				.findByContractAndEventId(contract, contractEvent);
+		if(contractShipEvent==null){
+			createEvent.setEventId(contractEvent);
+			createEvent.setEventName("Contract Create");
+			createEvent.setEventTime(new Date());
+			createEvent.setParamenterUpdateNeed(1);
+			contractShipEvent = contractShipmentEventService.save(createEvent, null);
+		}
+		
 		// 查询当前意向的确定邮件附件
 		List<ContractEventFile> fileList = contractEventFileService.findByEventLinkTypeAndEventLinkId("Offer",
 				contract.getId());
 		if (fileList.size() > 0) {
 			for (ContractEventFile contractEventFile : fileList) {
-				contractEventFile.setContractShipmentEvent(createEvent);
+				contractEventFile.setContractShipmentEvent(contractShipEvent);
 				contractEventFileService.save(contractEventFile);
 			}
 		}
@@ -979,11 +985,6 @@ public class IntentionDetailView extends CustomComponent {
 
 			List<CommodityTypicalValue> typicalValueList = commodityTypicalValueService
 					.findByCommodity(resourceItem.getCommodity());
-
-			Item contractEvent = new Item();
-			contractEvent.setId(ItemConstants.ITEM_CONTRACT);
-			ContractShipmentEvent contractShipEvent = contractShipmentEventService
-					.findByContractAndEventId(resourceItem.getContract(), contractEvent);
 
 			// boolean water = false;
 			Double waterValue = 0.0;
