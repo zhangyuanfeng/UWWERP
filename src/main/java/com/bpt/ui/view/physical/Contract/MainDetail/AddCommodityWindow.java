@@ -752,6 +752,8 @@ public class AddCommodityWindow extends Window {
 
 		Label feSettlementLabel = new Label(StringConstants.Fe_Settlement);
 		feSettlementValue = new ComboBox();
+		feSettlementValue.setRequired(true);
+		feSettlementValue.setRequiredError("Fe Settlement can not be null.");
 		ItemGroup feSettlementValueGroup = new ItemGroup();
 		feSettlementValueGroup.setId(ItemConstants.GROUP_FE_SETTLEMENT);
 		List<Item> feSettlementValueList = itemService.findByItemGroup(feSettlementValueGroup);
@@ -761,9 +763,21 @@ public class AddCommodityWindow extends Window {
 		feSettlementValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
 		feSettlementValue.setItemCaptionPropertyId("name");
 		feSettlementValue.setNullSelectionAllowed(false);
+		feSettlementValue.addValueChangeListener(e -> {
+			try {
+				feSettlementValue.validate();
+				submit.setEnabled(true);
+			} catch (InvalidValueException invalidValueException) {
+				NotificationUtil.show(invalidValueException.getMessage());
+				feSettlementValue.setValidationVisible(true);
+				submit.setEnabled(false);
+			}
+		});
 
 		Label chemicalSettlementLabel = new Label(StringConstants.Chemical_Settlement);
 		chemicalSettlementValue = new ComboBox();
+		chemicalSettlementValue.setRequired(true);
+		chemicalSettlementValue.setRequiredError("Chemical Settlement can not be null.");
 		ItemGroup chemicalSettlementValueGroup = new ItemGroup();
 		chemicalSettlementValueGroup.setId(ItemConstants.GROUP_CHEMICAL_SETTLEMENT);
 		List<Item> chemicalSettlementValueList = itemService.findByItemGroup(chemicalSettlementValueGroup);
@@ -773,6 +787,16 @@ public class AddCommodityWindow extends Window {
 		chemicalSettlementValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
 		chemicalSettlementValue.setItemCaptionPropertyId("name");
 		chemicalSettlementValue.setNullSelectionAllowed(false);
+		chemicalSettlementValue.addValueChangeListener(e -> {
+			try {
+				chemicalSettlementValue.validate();
+				submit.setEnabled(true);
+			} catch (InvalidValueException invalidValueException) {
+				NotificationUtil.show(invalidValueException.getMessage());
+				chemicalSettlementValue.setValidationVisible(true);
+				submit.setEnabled(false);
+			}
+		});
 
 		// Floor Price Applicable
 		Label isFloorPriceLabel = new Label(StringConstants.Floor_Price_Applicable);
@@ -831,7 +855,21 @@ public class AddCommodityWindow extends Window {
 		Label turntimeLabel = new Label(StringConstants.Turntime);
 		turntimeLabel.addStyleName("erp-form-label");
 		turntimeValue = new TextField();
+		turntimeValue.setRequired(true);
+		turntimeValue.setRequiredError("Turntime can not be null.");
 		turntimeValue.addStyleName("erp-form-control");
+		turntimeValue
+		.addValidator(new StringLengthValidator("The turntime must be 1-250 characters.", 1, 250, false));
+		turntimeValue.addValueChangeListener(e -> {
+			try {
+				turntimeValue.validate();
+				submit.setEnabled(true);
+			} catch (InvalidValueException invalidValueException) {
+				NotificationUtil.show(invalidValueException.getMessage());
+				turntimeValue.setValidationVisible(true);
+				submit.setEnabled(false);
+			}
+		});
 
 		// Demurrage Rate
 		Label demurrageRateLabel = new Label(StringConstants.Demurrage_Rate);

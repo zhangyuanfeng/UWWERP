@@ -1256,6 +1256,8 @@ public class ContractDetailMainView extends CustomComponent {
 		Counterparty.addStyleName("erp-form-label");
 		regardCounterpartyValue = new ComboBox();
 		regardCounterpartyValue.addStyleName("erp-form-control");
+		regardCounterpartyValue.setRequired(true);
+		regardCounterpartyValue.setRequiredError("Regard Counterparty can not be null.");
 		List<Company> regardCounterpartyValueList = companyService.findActiveByCompanyTypeId(334);
 		BeanItemContainer<Company> regardCounterpartyValueContainer = new BeanItemContainer<Company>(Company.class);
 		regardCounterpartyValueContainer.addAll(regardCounterpartyValueList);
@@ -1542,10 +1544,14 @@ public class ContractDetailMainView extends CustomComponent {
 		// 设置模式
 		paymentDueDatePre.setItemCaptionMode(ItemCaptionMode.EXPLICIT);
 		// 设置标题
+		paymentDueDatePre.addItem("DC");
+		paymentDueDatePre.setItemCaption("DC", "after Custom Declaration");
+		paymentDueDatePre.addItem("SD");
+		paymentDueDatePre.setItemCaption("SD", "after Vessel Pass SG");
 		paymentDueDatePre.addItem("LD");
-		paymentDueDatePre.setItemCaption("LD", "after B/L Issue Date");
+		paymentDueDatePre.setItemCaption("LD", "after B/L Issue");
 		paymentDueDatePre.addItem("CD");
-		paymentDueDatePre.setItemCaption("CD", "after Contract Date");
+		paymentDueDatePre.setItemCaption("CD", "after Contract");
 		paymentDueDatePre.addItem("DD");
 		paymentDueDatePre.setItemCaption("DD", "Determine the date");
 		paymentDueDatePre.select("DD");
@@ -1596,6 +1602,10 @@ public class ContractDetailMainView extends CustomComponent {
 				paymentDueDatePre.select("DD");
 			} else if (preName.equals("BD")) {
 				paymentDueDatePre.select("BD");
+			} else if (preName.equals("CD")) {
+				paymentDueDatePre.select("CD");
+			} else if (preName.equals("SD")) {
+				paymentDueDatePre.select("SD");
 			}
 			lastName = name.substring(2, name.length());
 		}
@@ -1660,6 +1670,10 @@ public class ContractDetailMainView extends CustomComponent {
 						paymentDueDatePre.select("CD");
 					} else if (paymentDueDatevalue.startsWith("BD")) {
 						paymentDueDatePre.select("BD");
+					}else if (paymentDueDatevalue.startsWith("SD")) {
+						paymentDueDatePre.select("SD");
+					}else if (paymentDueDatevalue.startsWith("DC")) {
+						paymentDueDatePre.select("DC");
 					}
 
 					paymentDueDateDte.setVisible(false);
@@ -1684,7 +1698,8 @@ public class ContractDetailMainView extends CustomComponent {
 					paymentDueDateTxt.setVisible(false);
 					paymentDueDateTxt.setRequired(false);
 				} else if (paymentDueDatePre.getValue().equals("LD") || paymentDueDatePre.getValue().equals("CD")
-						|| paymentDueDatePre.getValue().equals("BD")) {
+						|| paymentDueDatePre.getValue().equals("BD")|| paymentDueDatePre.getValue().equals("SD")
+						|| paymentDueDatePre.getValue().equals("DC")) {
 					paymentDueDateDte.setVisible(false);
 					paymentDueDateDte.setRequired(false);
 
@@ -1923,6 +1938,10 @@ public class ContractDetailMainView extends CustomComponent {
 		}
 		if (CounterpartyValue.getValue() == null || CounterpartyValue.getValue().equals("")) {
 			NotificationUtil.error("Contract Counterparyt can not be null");
+			return false;
+		}
+		if (regardCounterpartyValue.getValue() == null || regardCounterpartyValue.getValue().equals("")) {
+			NotificationUtil.error("Regards Counterparyt can not be null");
 			return false;
 		}
 		if (contractTypeValue.getValue() == null || contractTypeValue.getValue().equals("")) {
@@ -2638,6 +2657,10 @@ public class ContractDetailMainView extends CustomComponent {
 				txt = "Determine the date " + lastName;
 			} else if (preName.equals("BD")) {
 				txt = lastName + " days before Laycan Start";
+			}else if (preName.equals("SD")) {
+				txt = lastName + " days after Vessel Pass SG";
+			}else if (preName.equals("DC")) {
+				txt = lastName + " days after Custom Declaration";
 			}
 		}
 		if (amendContract != null) {
@@ -2653,7 +2676,11 @@ public class ContractDetailMainView extends CustomComponent {
 				} else if (preName.equals("DD")) {
 					amendTxt = "Determine the date " + lastName;
 				} else if (preName.equals("BD")) {
-					txt = lastName + " days before Laycan Start";
+					amendTxt = lastName + " days before Laycan Start";
+				}else if (preName.equals("SD")) {
+					amendTxt = lastName + " days after Vessel Pass SG";
+				}else if (preName.equals("DC")) {
+					amendTxt = lastName + " days after Custom Declaration";
 				}
 			} else {
 				amendTxt = " ";

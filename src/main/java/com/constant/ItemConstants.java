@@ -407,21 +407,13 @@ public class ItemConstants {
 	public static final int ITEM_COSTSTAGE_Adjustment = 309;
 	public static final int ITEM_COSTSTAGE_Final = 310;
 	// Price_Index
-<<<<<<< HEAD
 	public static final int LP_D =26;
 	public static final int LP_W =27;
 	//Comapny_Status
 	public static final int COMPANY_APPROVE =317;
 	//出口lc的类型
 	public static final int LC_Export_Type = 72;
-	
-=======
-	public static final int LP_D = 26;
-	public static final int LP_W = 27;
-	// Comapny_Status
-	public static final int COMPANY_APPROVE = 317;
 	//Port
 	public static final int PORT_QINGDAO = 202;
 
->>>>>>> cc435a0c483a6284b287759b0347a7f1769aa626
 }
