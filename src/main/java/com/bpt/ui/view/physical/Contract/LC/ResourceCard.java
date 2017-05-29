@@ -495,7 +495,16 @@ public class ResourceCard extends CustomComponent {
 			qtyValue.setValue(lcResourceMapping.getQunatity().toString());
 			positive.setValue(lcResourceMapping.getPositiveTolerance().toString());
 			negative.setValue(lcResourceMapping.getNegativeTolerance().toString());
-			totalamountValue.setValue(lcResourceMapping.getAmount().toString());
+			if(lcResourceMapping.getProvisionalPrice()!=null){
+				totalamountValue.setValue(lcResourceMapping.getProvisionalPrice().toString());
+			}else{
+				totalamountValue.setValue("");
+			}
+			if(lcResourceMapping.getMoisture()!=null){
+				moistureValue.setValue(lcResourceMapping.getMoisture().toString());
+			}else{
+				moistureValue.setValue("");
+			}
 		}
 		
 		
@@ -865,6 +874,8 @@ public class ResourceCard extends CustomComponent {
 		LCDetail.setProvisionalPriceCalculation(ppCalculationValue.getValue());
 		LCDetail.setMoisture(moisture.doubleValue());
 		LCDetail.setAmount(new Double(totalamountValue.getValue()));
+		LCDetail.setMoisture(new Double(moistureValue.getValue()));
+		LCDetail.setProvisionalPrice(new Double(totalamountValue.getValue()));
 		
 		return LCDetail;
 	}
