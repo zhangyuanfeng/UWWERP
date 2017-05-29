@@ -125,7 +125,7 @@ public class LongTermContractDetailView extends CustomComponent {
 	private Label additionalRemarksLabel;
 	
 	private Button editBtn;
-	
+	private Button postBtn;
 	private Button submitBtn;
 	private Button cancelBtn;
 	private Button deleteBtn;
@@ -186,7 +186,6 @@ public class LongTermContractDetailView extends CustomComponent {
 				contractExpiredDateField.validate();
 				quantityTxt.validate();
 				regardAsBox.validate();
-				counterpartyRefTxt.validate();
 				additionalRemarksTxt.validate();
 			} catch (InvalidValueException invalidValueException) {
 				NotificationUtil.show(invalidValueException.getMessage());
@@ -198,7 +197,6 @@ public class LongTermContractDetailView extends CustomComponent {
 				contractExpiredDateField.setValidationVisible(true);
 				quantityTxt.setValidationVisible(true);
 				regardAsBox.setValidationVisible(true);
-				counterpartyRefTxt.setValidationVisible(true);
 				additionalRemarksTxt.setValidationVisible(true);
 				
 				submitBtn.setEnabled(true);
@@ -216,6 +214,37 @@ public class LongTermContractDetailView extends CustomComponent {
 			refreshData();
 		});
 
+		postBtn.addClickListener(e->{
+			postBtn.setEnabled(false);
+			
+			try {
+				intBuBox.validate();
+				counterpartyBox.validate();
+				traderBox.validate();
+				brokerBox.validate();
+				contractDateField.validate();
+				contractExpiredDateField.validate();
+				quantityTxt.validate();
+				regardAsBox.validate();
+				additionalRemarksTxt.validate();
+			} catch (InvalidValueException invalidValueException) {
+				NotificationUtil.show(invalidValueException.getMessage());
+				intBuBox.setValidationVisible(true);
+				counterpartyBox.setValidationVisible(true);
+				traderBox.setValidationVisible(true);
+				brokerBox.setValidationVisible(true);
+				contractDateField.setValidationVisible(true);
+				contractExpiredDateField.setValidationVisible(true);
+				quantityTxt.setValidationVisible(true);
+				regardAsBox.setValidationVisible(true);
+				additionalRemarksTxt.setValidationVisible(true);
+				
+				postBtn.setEnabled(true);
+			}
+			submit();
+			
+		});
+		
 		commAdd.addClickListener(e -> {
 			addLongTermContractCommodityWindow = context.getBean(AddLongTermContractCommodityWindow.class);
 			addLongTermContractCommodityWindow.initData(longTermContract, selectCommodityIdSet, this);
@@ -381,21 +410,6 @@ public class LongTermContractDetailView extends CustomComponent {
 		counterpartyRefLabel.addStyleName("erp-form-label");
 		counterpartyRefTxt = new TextField();
 		counterpartyRefTxt.addStyleName("erp-form-control");
-		counterpartyRefTxt.setRequired(true);
-		counterpartyRefTxt.setRequiredError("Counterparty Ref. can not be null.");
-		counterpartyRefTxt.addValidator(
-				new StringLengthValidator("The Counterparty Ref. must be 0-100 characters.", 0, 100, false));
-
-		counterpartyRefTxt.addValueChangeListener(e -> {
-			try {
-				counterpartyRefTxt.validate();
-				submitBtn.setEnabled(true);
-			} catch (InvalidValueException invalidValueException) {
-				NotificationUtil.show(invalidValueException.getMessage());
-				counterpartyRefTxt.setValidationVisible(true);
-				submitBtn.setEnabled(false);
-			}
-		});
 
 		// 交易员
 		Label traderLabel = new Label(StringConstants.Trader);
@@ -824,7 +838,8 @@ public class LongTermContractDetailView extends CustomComponent {
 	}
 	
 	public void refreshData() {
-
+		//显示数据
+		displayData();
 	}
 	
 	public void initDate(LongTermContract longTermContract) {
@@ -834,9 +849,15 @@ public class LongTermContractDetailView extends CustomComponent {
 		buildInfo();
 		// 编辑按钮
 		buildBtn();
+		//显示数据
+		displayData();
 
 		buildFileUpload();
-
+		
+		refreshCommodity();
+	}
+	
+	public void displayData(){
 		SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
 
 		ltContractRefLabel.setValue(StringUtils.ObjectToString(longTermContract.getLtContractRef()));
@@ -1020,33 +1041,26 @@ public class LongTermContractDetailView extends CustomComponent {
 				commodityInfo.addComponent(groupLabel, 0, 2);
 				commodityInfo.addComponent(group, 1, 2, 3, 2);
 				
-				Label gradeLabel = new Label(StringConstants.COMMODITY_GRADE+":");
-				gradeLabel.addStyleName("erp-control-label");
-				Label grade = new Label();
-				grade.addStyleName("erp-form-control");
-				commodityInfo.addComponent(gradeLabel, 0, 3);
-				commodityInfo.addComponent(grade, 1, 3, 3, 3);
-
 				Label countryLabel = new Label(StringConstants.COMMODITY_COUNTRY+":");
 				countryLabel.addStyleName("erp-control-label");
 				Label country = new Label();
 				country.addStyleName("erp-form-control");
-				commodityInfo.addComponent(countryLabel, 0, 4);
-				commodityInfo.addComponent(country, 1, 4);
+				commodityInfo.addComponent(countryLabel, 0, 3);
+				commodityInfo.addComponent(country, 1, 3);
 
 				Label manufactoryLabel = new Label(StringConstants.COMMODITY_MANUFACTORY+":");
 				manufactoryLabel.addStyleName("erp-control-label");
 				Label manufactory = new Label();
 				manufactory.addStyleName("erp-form-control");
-				commodityInfo.addComponent(manufactoryLabel, 2, 4);
-				commodityInfo.addComponent(manufactory, 3, 4);
+				commodityInfo.addComponent(manufactoryLabel, 2, 3);
+				commodityInfo.addComponent(manufactory, 3, 3);
 
 				Label descLabel = new Label(StringConstants.COMMODITY_DESC+":");
 				descLabel.addStyleName("erp-control-label");
 				Label description = new Label();
 				description.addStyleName("erp-form-control");
-				commodityInfo.addComponent(descLabel, 0, 5);
-				commodityInfo.addComponent(description, 1, 5, 3, 5);
+				commodityInfo.addComponent(descLabel, 0, 4);
+				commodityInfo.addComponent(description, 1, 4, 3, 4);
 				
 				if (commodity.getName() != null)
 					name.setValue(commodity.getName());
@@ -1075,16 +1089,12 @@ public class LongTermContractDetailView extends CustomComponent {
 					manufactory.setValue(commodity.getManufactory().getCompanyName());
 				else
 					manufactory.setValue("");
-				
-				if (!StringUtils.isTrimEmpty(commodity.getGrade()))
-					grade.setValue(commodity.getGrade());
-				else
-					grade.setValue("");
-				
+								
 				if (!StringUtils.isTrimEmpty(commodity.getDescription()))
 					description.setValue(commodity.getDescription());
 				else
 					description.setValue("");
+				num ++;
 			}
 
 		}
@@ -1225,11 +1235,9 @@ public class LongTermContractDetailView extends CustomComponent {
 		contractEventFileList.clear();
 		contractEventFileList
 				.addAll(contractEventFileService.findByEventLinkTypeAndEventLinkId("Long Term Contract", longTermContract.getId()));
-
 		contractEventFileContainer.removeAllItems();
 		contractEventFileContainer.addAll(contractEventFileList);
 		table.setPageLength(contractEventFileList.size());
-
 	}
 
 	// 删除文件

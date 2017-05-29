@@ -50,7 +50,7 @@ public class LongTermContractService {
 		Date current = new Date();
 		SimpleDateFormat sdf = new SimpleDateFormat("yy");
 		contract_ref = contract_ref + sdf.format(current);
-		String number = jdbcTemplate.queryForObject("select nextval3('S')", String.class);
+		String number = jdbcTemplate.queryForObject("select nextval3('L')", String.class);
 		if (number.length() == 1) {
 			number = "000" + number;
 		} else if (number.length() == 2) {
