@@ -29,6 +29,7 @@ import com.bpt.entity.ItemGroup;
 import com.bpt.entity.Ladingbill;
 import com.bpt.entity.PriceIndex;
 import com.bpt.entity.User;
+import com.bpt.service.BillLadingService;
 import com.bpt.service.ContractCostDetailService;
 import com.bpt.service.ContractCostPriceDetailService;
 import com.bpt.service.ContractCostService;
@@ -87,6 +88,8 @@ public class ApprovePriceViewWindow extends Window {
 	private ContractCostDetailService contractCostDetailService;
 	
 	private ContractCostPriceDetailService contractCostPriceDetailService;
+	
+	private BillLadingService billLadingService;
 
 	private Ladingbill bl;
 	
@@ -117,6 +120,8 @@ public class ApprovePriceViewWindow extends Window {
 		formService = context.getBean(FormService.class);
 
 		itemService = context.getBean(ItemService.class);
+		
+		billLadingService = context.getBean(BillLadingService.class);
 
 		VerticalLayout mainLayout = new VerticalLayout();
 		mainLayout.setSpacing(true);
@@ -476,7 +481,14 @@ public class ApprovePriceViewWindow extends Window {
 				AR.setId(ItemConstants.ITEM_COST_AR);
 				contractCost.setPaymentRole(AR);
 			}
-			contractCost.setBl(bl);
+
+			String[] str_blRef=QuantityPeriod.split("\\|");
+			if(str_blRef.length > 0){
+				String blRef = str_blRef[0];
+				System.out.println("blRef:"+blRef);
+				bl = billLadingService.findByResourceAndBlRef(contractResource, blRef);
+				contractCost.setBl(bl);
+			}
 			contractCost.setQuantityPeriodName(QuantityPeriod);
 			contractCost.setParameterPeriodName(ParameterPeriod);
 			contractCost = contractCostService.save(contractCost);

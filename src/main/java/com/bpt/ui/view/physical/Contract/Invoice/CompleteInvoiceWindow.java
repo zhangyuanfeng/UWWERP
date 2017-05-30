@@ -438,6 +438,14 @@ public class CompleteInvoiceWindow extends Window {
 
 		linkInvoiceContainer.removeAllItems();
 		linkInvoiceContainer.addAll(InvoiceOffsetList);
+		
+		DecimalFormat df = new DecimalFormat("####,##0.00");
+		if(contractInvoice.getAmount()!=null){
+			AmountValue.setValue(df.format(contractInvoice.getAmount()));
+		}
+		else{
+			AmountValue.setValue("");
+		}
 
 		j = 1;
 		for (ContractInvoiceDetail invoiceDetail : InvoiceDetailList) {
@@ -495,8 +503,6 @@ public class CompleteInvoiceWindow extends Window {
 			setCounterParty();
 		}
 
-		calculateAmount();
-		
 		contractEventFileContainer.removeAllItems();
 		List<ContractEventFile> list = contractEventFileService.findByEventLinkTypeAndEventLinkId("Invoice", contractInvoice.getId());
 		contractEventFileList.addAll(list);
@@ -564,24 +570,7 @@ public class CompleteInvoiceWindow extends Window {
 			CounterpartyValue.setValue(company.getCompanyCode());
 	}
 
-	private void calculateAmount() {
-		Double amount = 0.0;
-		for (Iterator<?> ids = table.getItemIds().iterator(); ids.hasNext();) {
-			int id = (Integer) ids.next();
-			com.vaadin.data.Item item = table.getItem(id);
-			Label payAmountSelect = (Label) (item.getItemProperty("payAmount").getValue());
-			amount += NumberUtils.parseDouble(payAmountSelect.getValue());
-		}
-		for (ContractInvoiceOffset offset : InvoiceOffsetList) {
-			ContractInvoice invoice = offset.getLinkContractInvoice();
-			if (invoice.getAmount() != null) {
-				amount = amount - invoice.getAmount();
-			}
-		}
 
-		DecimalFormat df = new DecimalFormat("######0.00");
-		AmountValue.setValue(df.format(amount));
-	}
 	 //  删除按钮的提示框	 
 	public MessageBox buildDeleteFileMessageBox(ContractEventFile contractEventFile){
 		MessageBox box = new MessageBox();
