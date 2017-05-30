@@ -1331,6 +1331,40 @@ public class AddCommodityWindow extends Window {
 			UI.getCurrent().addWindow(window);
 		});
 
+		// 复制首款价
+		Button copyProvisionalFinal = new Button(StringConstants.COPY_PROVISIONAL_PRICE);
+		copyProvisionalFinal.addStyleName("erp-btn erp-primary erp-mb-15");
+		finalBtnLayout.addComponent(copyProvisionalFinal);
+		copyProvisionalFinal.addClickListener((e) -> {
+			// 尾款类型
+			Item finalPriceType = itemService.findById(ItemConstants.ITEM_FINAL_PRICE);
+
+			// 首款类型
+			Item provisionalPriceType = new Item();
+			provisionalPriceType.setId(ItemConstants.ITEM_PROVISIONAL_PRICE);
+			List<ContractResourcePrice> prices = getContractResourcePriceBy(resourceItem, provisionalPriceType);
+			if (prices.size() == 0) {
+				NotificationUtil.show("Please Add the Provisional Price Before!");
+				return;
+			}
+			for (ContractResourcePrice price : prices) {
+				ContractResourcePrice finalPrice = new ContractResourcePrice();
+				finalPrice.setContractResource(price.getContractResource());
+				finalPrice.setComponentName(price.getComponentName());
+				finalPrice.setComponentDetail(price.getComponentDetail());
+				finalPrice.setUomType(price.getUomType());
+				finalPrice.setPrecision(price.getPrecision());
+				finalPrice.setIsFloorPrice(price.getIsFloorPrice());
+				finalPrice.setPriceType(finalPriceType);
+				resourceItem.addContractResourcePrice(finalPrice);
+			}
+
+			finalPriceContainer.removeAllItems();
+			finalPriceContainer.addAll(getContractResourcePriceBy(resourceItem, finalPriceType));
+			finalPriceTable.setPageLength(finalPriceContainer.size());
+
+		});
+
 		mainLayout.addComponents(finalPriceTable);
 		mainLayout.addComponent(finalBtnLayout);
 
@@ -1379,8 +1413,10 @@ public class AddCommodityWindow extends Window {
 		Item priceType = new Item();
 		priceType.setId(ItemConstants.ITEM_FINAL_PRICE);
 
-		resourcePriceQPService.deleteByContractResourcePrice(elementData);
-		contractresourcePriceService.delete(elementData);
+		if (elementData.getId() != null) {
+			resourcePriceQPService.deleteByContractResourcePrice(elementData);
+			contractresourcePriceService.delete(elementData);
+		}
 
 		finalPriceContainer.removeAllItems();
 		finalPriceContainer.addAll(getContractResourcePriceBy(resourceItem, priceType));
@@ -1413,7 +1449,11 @@ public class AddCommodityWindow extends Window {
 		Item priceType = new Item();
 		priceType.setId(ItemConstants.ITEM_PROVISIONAL_PRICE);
 
-		contractresourcePriceService.delete(elementData);
+		// 只有已经持久化的数据才可以这么干，需要先判断
+		if (elementData.getId() != null) {
+			resourcePriceQPService.deleteByContractResourcePrice(elementData);
+			contractresourcePriceService.delete(elementData);
+		}
 
 		provisionalPriceContainer.removeAllItems();
 		provisionalPriceContainer.addAll(getContractResourcePriceBy(resourceItem, priceType));

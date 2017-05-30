@@ -1,5 +1,6 @@
 package com.bpt.activiti.view;
 
+import java.text.DecimalFormat;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Date;
@@ -513,8 +514,11 @@ public class ContractApproveView extends CustomComponent {
 
 		if (contract.getRoleId() != null)
 			role.setValue(contract.getRoleId().getName());
+		else
+			role.setValue("");
 
 		status.setValue(contract.getStatusId().getStatusName());
+		
 		counterpartyRef.setValue(contract.getCounterpartyRef());
 
 		offerCounterparty.setContentMode(ContentMode.HTML);
@@ -523,7 +527,7 @@ public class ContractApproveView extends CustomComponent {
 		if (contract.getOfferCounterparty() != null) {
 			String txt = contract.getOfferCounterparty().getCompanyName();
 			if (amendContract != null) {
-				String amendTxt = amendContract.getOfferCounterparty().getCompanyName();
+				String amendTxt = amendContract.getOfferCounterparty().getCompanyCode();
 				offerCounterparty.setValue(this.getAmend(txt, amendTxt));
 			} else {
 				offerCounterparty.setValue(txt);
@@ -535,26 +539,26 @@ public class ContractApproveView extends CustomComponent {
 		if (contract.getCounterpartyId() != null) {
 			String txt = contract.getCounterpartyId().getCompanyName();
 			if (amendContract != null) {
-				String amendTxt = amendContract.getCounterpartyId().getCompanyName();
+				String amendTxt = amendContract.getCounterpartyId().getCompanyCode();
 				counterparty.setValue(this.getAmend(txt, amendTxt));
 			} else {
 				counterparty.setValue(txt);
 			}
 		}
-//			counterparty.setValue(contract.getCounterpartyId().getCompanyName());
+		// counterparty.setValue(contract.getCounterpartyId().getCompanyCode());
 
 		scounterparty.setContentMode(ContentMode.HTML);
 		scounterparty.setValue(null);
 		if (contract.getShipCounterpartyId() != null) {
 			String txt = contract.getShipCounterpartyId().getCompanyName();
 			if (amendContract != null) {
-				String amendTxt = amendContract.getShipCounterpartyId().getCompanyName();
+				String amendTxt = amendContract.getShipCounterpartyId().getCompanyCode();
 				scounterparty.setValue(this.getAmend(txt, amendTxt));
 			} else {
 				scounterparty.setValue(txt);
 			}
 		}
-//			scounterparty.setValue(contract.getShipCounterpartyId().getCompanyName());
+		// scounterparty.setValue(contract.getShipCounterpartyId().getCompanyCode());
 
 		icounterparty.setContentMode(ContentMode.HTML);
 		icounterparty.setValue(null);
@@ -655,15 +659,8 @@ public class ContractApproveView extends CustomComponent {
 			}
 
 			if (txt.startsWith("LTC")) {
-				LongTermAmount.setVisible(true);
-				longTermAmount.setVisible(true);
 				LongTermAmount.setValue("Long Term Amount:");
 				longTermAmount.setValue(NumberUtils.doubleToString(contract.getLongTermAmount()));
-			}else{
-				LongTermAmount.setVisible(false);
-				longTermAmount.setVisible(false);
-				LongTermAmount.setValue("");
-				longTermAmount.setValue("");
 			}
 		}
 
@@ -936,7 +933,7 @@ public class ContractApproveView extends CustomComponent {
 		commodityInfoPanel.setHeader(resourceRefTxt);
 
 		resourceLayout.addComponent(commodityInfoPanel);
-
+		
 		// gridview
 		GridLayout commodityInfo = new GridLayout(4, 21);
 		commodityInfo.addStyleName("erp-form-view");

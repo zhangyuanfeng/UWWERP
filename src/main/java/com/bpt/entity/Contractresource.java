@@ -448,7 +448,11 @@ public class Contractresource implements Serializable, BaseEntity {
 	}
 
 	public void remove(ContractResourcePrice contractResourcePrice) {
-		contractResourcePrices.remove(contractResourcePrice);
+		for (int i = 0; i < contractResourcePrices.size(); i++) {
+			if (contractResourcePrices.get(i) == contractResourcePrice) {
+				contractResourcePrices.remove(i);
+			}
+		}
 	}
 
 	public List<ContractResourcePrice> getContractResourcePrices() {

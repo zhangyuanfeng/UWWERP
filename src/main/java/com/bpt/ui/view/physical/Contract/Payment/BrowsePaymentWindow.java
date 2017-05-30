@@ -13,24 +13,34 @@ import org.springframework.stereotype.Component;
 
 import com.bpt.configure.FtpSource;
 import com.bpt.entity.ContractEventFile;
+import com.bpt.entity.ContractInvoice;
 import com.bpt.entity.ContractPayment;
 import com.bpt.entity.ContractPaymentDetail;
 import com.bpt.service.ContractEventFileService;
 import com.bpt.service.ContractPaymentDetailService;
+import com.bpt.ui.view.physical.Contract.ContractDetail;
+import com.bpt.ui.view.physical.Contract.Invoice.ContractInvoiceView;
+import com.bpt.ui.view.physical.Contract.Invoice.InvoiceRefresh;
+import com.bpt.ui.view.physical.Contract.Invoice.ViewContractInvoiceWindow;
 import com.bpt.ui.view.physical.Contract.Payment.template.ContractPaymentTemplate;
 import com.bpt.ui.view.physical.Contract.Payment.template.ContractPaymentWordTemplate;
 import com.bpt.util.NumberUtils;
+import com.constant.ItemConstants;
 import com.constant.StringConstants;
 import com.vaadin.data.util.BeanItemContainer;
+import com.vaadin.event.ContextClickEvent;
+import com.vaadin.event.ContextClickEvent.ContextClickListener;
 import com.vaadin.server.FileDownloader;
 import com.vaadin.server.FontAwesome;
 import com.vaadin.server.StreamResource;
+import com.vaadin.ui.AbstractComponent;
 import com.vaadin.ui.Alignment;
 import com.vaadin.ui.Button;
 import com.vaadin.ui.GridLayout;
 import com.vaadin.ui.HorizontalLayout;
 import com.vaadin.ui.Label;
 import com.vaadin.ui.Table;
+import com.vaadin.ui.UI;
 import com.vaadin.ui.Table.ColumnGenerator;
 import com.vaadin.ui.VerticalLayout;
 import com.vaadin.ui.Window;
@@ -38,7 +48,7 @@ import com.vaadin.ui.Window;
 @SuppressWarnings("serial")
 @Component
 @Scope("prototype")
-public class BrowsePaymentWindow extends Window {
+public class BrowsePaymentWindow extends Window implements InvoiceRefresh {
 
 	@Autowired
 	private ContractPaymentDetailService contractPaymentDetailService;
@@ -64,9 +74,8 @@ public class BrowsePaymentWindow extends Window {
 	private Label paymentRoleValue;
 	private Table table;
 	private Table attachmentTable;
-	private BeanItemContainer <ContractEventFile> paymentEventFileContainer;
+	private BeanItemContainer<ContractEventFile> paymentEventFileContainer;
 	private Button downloadFile;
-
 
 	@PostConstruct
 	private void initUI() {
@@ -188,8 +197,7 @@ public class BrowsePaymentWindow extends Window {
 		Label invoiceDetail = new Label(StringConstants.Invoice_Detail);
 		invoiceDetail.addStyleName("erp-control-label");
 		gridLayout.addComponent(invoiceDetail, 0, 5);
-		
-		
+
 		// Payment Role
 		Label paymentRole = new Label("Payment Role");
 		paymentRole.addStyleName("erp-control-label");
@@ -197,7 +205,7 @@ public class BrowsePaymentWindow extends Window {
 		paymentRoleValue.addStyleName("erp-form-control");
 		gridLayout.addComponent(paymentRole, 4, 5);
 		gridLayout.addComponent(paymentRoleValue, 5, 5);
-		
+
 		mainLayout.addComponents(gridLayout);
 
 		table = new Table();
@@ -216,7 +224,7 @@ public class BrowsePaymentWindow extends Window {
 		table.setPageLength(3);
 
 		table.addContainerProperty("invoiceId", Label.class, null);
-		table.addContainerProperty("invoiceRef", Label.class, null);
+		table.addContainerProperty("invoiceRef", AbstractComponent.class, null);
 		table.addContainerProperty("invoiceType", Label.class, null);
 		table.addContainerProperty("counterParty", Label.class, null);
 		table.addContainerProperty("invoiceDetail", Label.class, null);
@@ -225,6 +233,7 @@ public class BrowsePaymentWindow extends Window {
 		table.addContainerProperty("currency", Label.class, null);
 		table.addContainerProperty("invoiceId", Label.class, null);
 		table.setWidth("100%");
+
 		table.setVisibleColumns("invoiceId", "invoiceRef", "invoiceType", "counterParty", "invoiceDetail", "amount",
 				"payAmount", "currency");
 		mainLayout.addComponent(table);
@@ -233,7 +242,7 @@ public class BrowsePaymentWindow extends Window {
 		downloadFile = new Button(StringConstants.DOWNLOAD);
 		downloadFile.addStyleName("erp-btn erp-primary");
 		mainLayout.addComponent(downloadFile);
-		
+
 		mainLayout.setComponentAlignment(downloadFile, Alignment.MIDDLE_CENTER);
 		/**
 		 * 文件表格展示下载
@@ -249,28 +258,28 @@ public class BrowsePaymentWindow extends Window {
 		attachmentTable.setContainerDataSource(paymentEventFileContainer);
 		attachmentTable.setColumnHeader("fileName", StringConstants.FILE_NAME);
 		attachmentTable.setColumnHeader("upLoadUser", StringConstants.UpLoad_User);
-		attachmentTable.setColumnHeader("uploadTime", StringConstants.File_Upload_Time);		
+		attachmentTable.setColumnHeader("uploadTime", StringConstants.File_Upload_Time);
 		attachmentTable.setColumnHeader("action", StringConstants.ACTION);
 
 		// 文件列表
-		
-		attachmentTable.addGeneratedColumn("upLoadUser", new ColumnGenerator() {			
+
+		attachmentTable.addGeneratedColumn("upLoadUser", new ColumnGenerator() {
 			@Override
 			public Object generateCell(Table source, Object itemId, Object columnId) {
 				ContractEventFile contractEventFile = (ContractEventFile) itemId;
-				if(contractEventFile.getUpLoadUser()==null)
-				      return null;
+				if (contractEventFile.getUpLoadUser() == null)
+					return null;
 				else
 					return new Label(contractEventFile.getUpLoadUser().getUserid());
 			}
 		});
 		SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
-		attachmentTable.addGeneratedColumn("uploadTime", new ColumnGenerator() {			
+		attachmentTable.addGeneratedColumn("uploadTime", new ColumnGenerator() {
 			@Override
 			public Object generateCell(Table source, Object itemId, Object columnId) {
 				ContractEventFile contractEventFile = (ContractEventFile) itemId;
-				if(contractEventFile.getUploadTime()==null)
-				      return null;
+				if (contractEventFile.getUploadTime() == null)
+					return null;
 				else
 					return new Label(sdf.format(contractEventFile.getUploadTime()));
 			}
@@ -287,14 +296,14 @@ public class BrowsePaymentWindow extends Window {
 				FileDownloader fileDownloader = new FileDownloader(
 						new StreamResource(context.getBean(FtpSource.class, newName), oldname));
 				fileDownloader.extend(downloadButton);
-				
+
 				operationLayout.addComponents(downloadButton);
 
 				return operationLayout;
 			}
 		});
 
-		attachmentTable.setVisibleColumns("fileName","upLoadUser", "uploadTime", "action");
+		attachmentTable.setVisibleColumns("fileName", "upLoadUser", "uploadTime", "action");
 		mainLayout.addComponent(attachmentTable);
 
 		setContent(mainLayout);
@@ -310,20 +319,22 @@ public class BrowsePaymentWindow extends Window {
 		ContractPaymentTemplate template = (ContractPaymentTemplate) context.getBean(ContractPaymentWordTemplate.class);
 		template.initData(contractPayment, templateName);
 		// 下载源
-		StreamResource contractPaymentResource = new StreamResource(template, contractPayment.getPaymentRef() + "付款联系单.docx");
+		StreamResource contractPaymentResource = new StreamResource(template,
+				contractPayment.getPaymentRef() + "付款联系单.docx");
 		FileDownloader downloader = new FileDownloader(contractPaymentResource);
 		downloader.extend(downloadFile);
 	}
 
 	public void initData(ContractPayment contractPayment) {
 		download(contractPayment);
-		
+
 		// 附件的初始化
 		// 显示该payment的附件
 		attachmentTable.setPageLength(attachmentTable.getItemIds().size());
 		paymentEventFileContainer.removeAllItems();
 		// 查询该合同的附件
-		List<ContractEventFile> list= contractEventFileService.findByEventLinkTypeAndEventLinkId("Payment",contractPayment.getId());
+		List<ContractEventFile> list = contractEventFileService.findByEventLinkTypeAndEventLinkId("Payment",
+				contractPayment.getId());
 		paymentEventFileContainer.addAll(list);
 
 		List<ContractPaymentDetail> PaymentDetailList = contractPaymentDetailService.findByPayment(contractPayment);
@@ -337,9 +348,9 @@ public class BrowsePaymentWindow extends Window {
 
 		PaymentRefValue.setValue(contractPayment.getPaymentRef());
 		CounterpartyValue.setValue(contractPayment.getCounterparty().getCompanyName());
-		if(contractPayment.getRequester()!=null)
+		if (contractPayment.getRequester() != null)
 			OperationUserValue.setValue(contractPayment.getRequester().getUserid());
-		if(contractPayment.getPaymentTerm()!=null)
+		if (contractPayment.getPaymentTerm() != null)
 			PaymentTermsValue.setValue(contractPayment.getPaymentTerm().getName());
 		StatusValue.setValue(contractPayment.getPaymentStatus().getName());
 		if (contractPayment.getBankAccount() != null) {
@@ -347,9 +358,9 @@ public class BrowsePaymentWindow extends Window {
 			BankValue.setValue(contractPayment.getBankAccount().getBank().getCompanyName());
 		}
 		SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
-		if(contractPayment.getPaymentDueDate()!=null)
+		if (contractPayment.getPaymentDueDate() != null)
 			estimatePaymentDateValue.setValue(sdf.format(contractPayment.getPaymentDueDate()));
-		if(contractPayment.getPaymentDate()!=null)
+		if (contractPayment.getPaymentDate() != null)
 			PaymentDateValue.setValue(sdf.format(contractPayment.getPaymentDate()));
 		if (contractPayment.getRequestPaymentDate() != null)
 			requestDateValue.setValue(sdf.format(contractPayment.getRequestPaymentDate()));
@@ -364,7 +375,23 @@ public class BrowsePaymentWindow extends Window {
 
 		int j = 1;
 		for (ContractPaymentDetail paymentDetail : PaymentDetailList) {
-			Label invoiceRef = new Label(paymentDetail.getContractInvoice().getInvoiceRef());
+			//
+			Object invoiceRef = null;
+
+			ContractInvoice contractInvoice = paymentDetail.getContractInvoice();
+			if (contractInvoice.getInvoiceType().getId() == ItemConstants.ITEM_INVOICE_PROVISION) {
+				Button btn = new Button(contractInvoice.getInvoiceRef());
+				btn.addStyleName("link erp-txt-blue");
+				btn.addClickListener(e -> {
+					ViewContractInvoiceWindow window = new ViewContractInvoiceWindow(context, this);
+					window.initEditData(contractInvoice);
+					UI.getCurrent().addWindow(window);
+				});
+				invoiceRef = btn;
+			} else {
+				invoiceRef = new Label(contractInvoice.getInvoiceRef());
+			}
+
 			Label invoiceType = new Label();
 			if (paymentDetail.getContractInvoice().getInvoiceType() != null) {
 				invoiceType.setValue(paymentDetail.getContractInvoice().getInvoiceType().getName());
@@ -373,8 +400,11 @@ public class BrowsePaymentWindow extends Window {
 			Label counterParty = new Label(paymentDetail.getContractInvoice().getCounterpartyId().getCompanyCode());
 			Label amount = new Label(NumberUtils.doubleToString(paymentDetail.getContractInvoice().getAmount()));
 
-			/*Double payment = contractPaymentDetailService
-					.findTotalAmountByContractInvoice(paymentDetail.getContractInvoice());*/
+			/*
+			 * Double payment = contractPaymentDetailService
+			 * .findTotalAmountByContractInvoice(paymentDetail.
+			 * getContractInvoice());
+			 */
 			Label currency = new Label(paymentDetail.getContractInvoice().getCurrency().getName());
 			Label payAmount = new Label(NumberUtils.doubleToString(paymentDetail.getAmount()));
 			Label invoiceId = new Label(paymentDetail.getContractInvoice().getId().toString());
