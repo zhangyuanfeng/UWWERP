@@ -268,6 +268,7 @@ public class ResourceCard extends CustomComponent {
 		DecimalFormat format = new DecimalFormat("############0.00");
 		DecimalFormat priceFormat = new DecimalFormat("############0.00000");
 		
+		/*
 		moistureValue.addValueChangeListener(e -> {
             if (!StringUtils.isTrimEmpty(priceValue.getValue()) && !StringUtils.isTrimEmpty(qtyValue.getValue())) {
                 if(priceValue.getValue().matches("^[-+]?[0-9]+(.\\d{0,8})?") && qtyValue.getValue().matches("^[-+]?[0-9]+(.\\d{0,5})?")){
@@ -276,7 +277,7 @@ public class ResourceCard extends CustomComponent {
                 }
             }
         });
-		
+		*/
 		priceValue.addValueChangeListener(e -> {
 	        try {
 				priceValue.validate();

@@ -446,7 +446,12 @@ public class ViewContractInvoiceWindow extends Window {
 			setCounterParty();
 		}
 
-		calculateAmount();
+		if(contractInvoice.getAmount()!=null){
+			AmountValue.setValue(df.format(contractInvoice.getAmount()));
+		}
+		else{
+			AmountValue.setValue("");
+		}
 
 		// 出口合同发票浏览界面提供出票功能
 		Contract contract = new Contract();
@@ -544,22 +549,4 @@ public class ViewContractInvoiceWindow extends Window {
 			CounterpartyValue.setValue(company.getCompanyCode());
 	}
 
-	private void calculateAmount() {
-		Double amount = 0.0;
-		for (Iterator ids = table.getItemIds().iterator(); ids.hasNext();) {
-			int id = (Integer) ids.next();
-			com.vaadin.data.Item item = table.getItem(id);
-			Label payAmountSelect = (Label) (item.getItemProperty("payAmount").getValue());
-			amount += NumberUtils.parseDouble(payAmountSelect.getValue().replace(",", ""));
-		}
-		for (ContractInvoiceOffset offset : InvoiceOffsetList) {
-			ContractInvoice invoice = offset.getLinkContractInvoice();
-			if (invoice.getAmount() != null) {
-				amount = amount - invoice.getAmount();
-			}
-		}
-
-		DecimalFormat df = new DecimalFormat("######0.00");
-		AmountValue.setValue(df.format(amount));
-	}
 }

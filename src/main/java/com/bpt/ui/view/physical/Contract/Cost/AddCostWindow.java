@@ -306,7 +306,7 @@ public class AddCostWindow extends Window {
 
 		Label UnitPrice = new Label(StringConstants.Unit_Price);
 		unitPriceValue = new TextField();
-		unitPriceValue.addValidator(new RegexpValidator("^[-+]?[0-9]+(.\\d{0,8})?$",
+		unitPriceValue.addValidator(new RegexpValidator("^\\d{1,10}(.\\d{0,8})?$",
 				"The Unit Price is a Double and has 1-8 decimal places."));
 
 		unitPriceValue.addValueChangeListener(e -> {
@@ -339,7 +339,7 @@ public class AddCostWindow extends Window {
 
 		Label Quantity = new Label(StringConstants.QUANTITY);
 		quantityValue = new TextField();
-		quantityValue.addValidator(new RegexpValidator("^(\\-?)\\d{1,10}(.\\d{0,8})?$",
+		quantityValue.addValidator(new RegexpValidator("^\\d{1,10}(.\\d{0,8})?$",
 				"The Quality is a Double and has 1-8 decimal places."));
 
 		quantityValue.addValueChangeListener(e -> {
@@ -374,7 +374,7 @@ public class AddCostWindow extends Window {
 		amountValue.setRequired(true);
 		amountValue.setRequiredError("Amount can not be null.");
 		amountValue.addValidator(
-				new RegexpValidator("^[-+]?[0-9]+(.\\d{0,3})?$", "The Amount is a Double and has 1-3 decimal places."));
+				new RegexpValidator("^\\d{1,10}(.\\d{0,3})?$", "The Amount is a Double and has 1-3 decimal places."));
 
 		amountValue.addValueChangeListener(e -> {
 			try {

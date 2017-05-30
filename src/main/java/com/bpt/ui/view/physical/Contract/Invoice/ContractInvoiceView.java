@@ -1,5 +1,6 @@
 package com.bpt.ui.view.physical.Contract.Invoice;
 
+import java.text.DecimalFormat;
 import java.text.SimpleDateFormat;
 import java.util.HashSet;
 import java.util.List;
@@ -127,6 +128,21 @@ public class ContractInvoiceView extends CustomComponent  implements View, Invoi
 					return new Label();
 				}
 
+			}
+		});
+		
+		table.addGeneratedColumn("amount", new ColumnGenerator()
+		{ // or instead of "Action" you can add ""
+			@Override
+			public Object generateCell(final Table source, final Object itemId, Object columnId) {
+				ContractInvoice elementData = (ContractInvoice) itemId;
+				DecimalFormat df = new DecimalFormat("####,##0.00");
+				if(elementData.getAmount()!=null){
+					return new Label(df.format(elementData.getAmount()));
+				}
+				else{
+					return new Label();
+				}
 			}
 		});
 

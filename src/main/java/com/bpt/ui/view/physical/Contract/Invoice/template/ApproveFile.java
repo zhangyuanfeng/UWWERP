@@ -29,6 +29,7 @@ import com.bpt.entity.Item;
 import com.bpt.entity.Ladingbill;
 import com.bpt.entity.ResourceComponent;
 import com.bpt.entity.Ship;
+import com.bpt.service.BillLadingService;
 import com.bpt.service.ContractInvoiceDetailService;
 import com.bpt.service.ContractInvoiceOffsetService;
 import com.bpt.service.ContractShipmentEventService;
@@ -44,21 +45,15 @@ public class ApproveFile {
 	
 	@Autowired
 	private ContractInvoiceDetailService contractInvoiceDetailService;
-//	@Autowired
-//	private BLResourceMappingService blResourceMappingService;
+	@Autowired
+	private BillLadingService blService;
 	@Autowired
 	private ContractShipmentEventService contractShipmentEventService;
 	@Autowired
 	private ResourceComponentService resourceComponentService;
 	@Autowired
 	private ContractInvoiceOffsetService contractInvoiceOffsetService;
-/*	@Autowired
-	private ContractresourcePriceService contractresourcePriceService;
-	@Autowired
-	private ExpressionCalculateService expressionCalculateService;
-	@Autowired
-	private PriceComponentService priceComponentService;
-*/	
+	
 	public Map<String, Object> getConfig(ContractInvoice invoice) {
 		
 		// 将信息转换称Map
@@ -114,6 +109,33 @@ public class ApproveFile {
 				if (contractresource.getId() == null
 						&& contractCost.getContractresource() != null)
 					contractresource = contractCost.getContractresource();
+				
+				if (contractCost.getBl() == null) {
+
+					String periodName  = "";
+					if (!StringUtils.isTrimEmpty(contractCost.getQuantityPeriodName())
+							&& !contractCost.getQuantityPeriodName().toLowerCase().equals("contract value")) {
+						periodName = contractCost.getQuantityPeriodName();
+					}
+					
+					if (periodName.equals("")
+							&& !StringUtils.isTrimEmpty(contractCost.getParameterPeriodName())
+							&& !contractCost.getParameterPeriodName().toLowerCase().equals("contract value")) {
+						periodName = contractCost.getParameterPeriodName();
+					}
+					
+					StringTokenizer st = new StringTokenizer(periodName, "|"); 	
+		    		Vector<String> elements = new Vector<>();
+		    		while( st.hasMoreElements() ){
+		    		    elements.addElement(st.nextToken().trim());
+		    		}
+					
+					if(elements.size() > 1) {
+						Ladingbill bl = blService.findByResourceAndBlRef(contractresource, (String) elements.get(0));
+						
+						contractCost.setBl(bl);
+					}
+				}
 				
 				if (contractCost.getBl() != null) {
 					if (BL.getId() == null)
@@ -377,6 +399,7 @@ public class ApproveFile {
 			currentName = "physicalAnalysisList";
 			break;
 		case ItemConstants.ITEM_QUANTITY_COMPONENT :
+			currentName = "quantityAnalysisList";
 			break;
 		default :
 			return ;
@@ -454,7 +477,7 @@ public class ApproveFile {
 				arrList.add(arr);
 				mrk = new ArrayList<Integer>();
 				mrkList.add(mrk);
-				System.out.println(code+"**********"+index);
+
 				count.put(code, index);
 				key.put(index, code);
 				
@@ -488,12 +511,11 @@ public class ApproveFile {
 				continue;
 			
 			List<Integer> mrk = mrkList.get(count.get(code));
-			System.out.println(currentName+"***"+code+"&&&&");
-			contractCode = superName + "_" + currentName + "_contract" + "#" + code.split("#")[1];
-			System.out.println("^^^^"+contractCode+"!!!!"+count.get(contractCode));
-			contractIndex = count.get(contractCode);
 			
-			if (contractIndex != index) {
+			contractCode = superName + "_" + currentName + "_contract" + "#" + code.split("#")[1];
+			contractIndex = count.get(contractCode) == null ? -1 : count.get(contractCode);
+			
+			if (contractIndex != -1 && contractIndex != index) {
 
 				contractArr = arrList.get(contractIndex);
 				contractMrk = mrkList.get(contractIndex);
