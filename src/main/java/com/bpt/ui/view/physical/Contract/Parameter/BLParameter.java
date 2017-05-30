@@ -218,6 +218,10 @@ public class BLParameter extends CustomComponent {
 						.findByContractresourceAndBlAndDisportDeclarationAndPriceComponentAndEvent(resource, ladingbill,
 								null, priceIndex, null);
 
+				ResourceComponent resourceComponent = resourceComponentService
+						.findByContractresourceAndBlAndDisportDeclarationAndPriceComponentAndEvent(resource, ladingbill,
+								null, priceIndex, null);
+
 				if (resourceComponent == null) {
 					resourceComponent = new ResourceComponent();
 					resourceComponent.setContractresource(resource);
@@ -326,7 +330,7 @@ public class BLParameter extends CustomComponent {
 						PriceIndex priceIndex = (PriceIndex) itemId;
 
 						if (priceIndex.getId().equals(ItemConstants.PRICE_COMPONENT_BL)) {
-							buildTextField(bLDDMapping.getAmount());
+							return buildTextField(null);
 						}
 						ResourceComponent resourceComponent = resourceComponentService
 								.findByContractresourceAndBlAndDisportDeclarationAndPriceComponentAndEvent(resource,
