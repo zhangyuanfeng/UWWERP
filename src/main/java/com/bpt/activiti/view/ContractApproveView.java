@@ -1,5 +1,6 @@
 package com.bpt.activiti.view;
 
+import java.text.DecimalFormat;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Date;
@@ -513,8 +514,11 @@ public class ContractApproveView extends CustomComponent {
 
 		if (contract.getRoleId() != null)
 			role.setValue(contract.getRoleId().getName());
+		else
+			role.setValue("");
 
 		status.setValue(contract.getStatusId().getStatusName());
+		
 		counterpartyRef.setValue(contract.getCounterpartyRef());
 
 		offerCounterparty.setContentMode(ContentMode.HTML);
@@ -929,7 +933,7 @@ public class ContractApproveView extends CustomComponent {
 		commodityInfoPanel.setHeader(resourceRefTxt);
 
 		resourceLayout.addComponent(commodityInfoPanel);
-
+		
 		// gridview
 		GridLayout commodityInfo = new GridLayout(4, 21);
 		commodityInfo.addStyleName("erp-form-view");

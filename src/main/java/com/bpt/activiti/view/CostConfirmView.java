@@ -225,26 +225,54 @@ public class CostConfirmView  extends CustomComponent{
 			CostCenterLabel.setValue(contractCost.getContractresource().getResourceRef());
 		else if (contractCost.getContract()!=null)
 			CostCenterLabel.setValue(contractCost.getContract().getContractId());
+		else
+			CostCenterLabel.setValue("");
+		
+		
 		if(contractCost.getCostType()!=null)
 			CommodityLabel.setValue(contractCost.getCostType().getName());
+		else
+			CommodityLabel.setValue("");
+			
 		if(contractCost.getCompany()!=null)
 			CounterpartyLabel.setValue(contractCost.getCompany().getCompanyName());
+		else
+			CounterpartyLabel.setValue("");
+			
 		if(contractCost.getDate()!=null)
 			ChargeTimeLabel.setValue(contractCost.getDate().toString());
+		else
+			ChargeTimeLabel.setValue("");
+			
 		if(contractCost.getAmount()!=null)
 			AmountLabel.setValue(df.format(contractCost.getAmount()));
+		else
+			AmountLabel.setValue("");
+		
 		if(contractCost.getCurrency()!=null)
 			CurrencyLabel.setValue(contractCost.getCurrency().getName());
+		else
+			CurrencyLabel.setValue("");
+		
 		if(contractCost.getDetail()!=null)
 			detailLabel.setValue(contractCost.getDetail());
+		else
+			detailLabel.setValue("");
+		
 		if(contractCost.getPaymentTerm()!=null)
 			paymentModeLabel.setValue(contractCost.getPaymentTerm().getName());
+		else
+			paymentModeLabel.setValue("");
+		
 		if(contractCost.getUnit_price() !=null)
 			unitPriceLabel.setValue(NumberUtils.doubleToString(contractCost.getUnit_price()));
+		else
+			unitPriceLabel.setValue("");
+		
 		if(contractCost.getQuantity() !=null)
 			quantityLabel.setValue(NumberUtils.doubleToString(contractCost.getQuantity()));
-		
-		
+		else
+			quantityLabel.setValue("");
 
 		// 显示该cost的附件
 		attachmentTable.setPageLength(attachmentTable.getItemIds().size());

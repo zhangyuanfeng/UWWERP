@@ -317,9 +317,10 @@ public class InvoiceApproveView extends CustomComponent implements LinkInvoiceSe
 			@Override
 			public Object generateCell(Table source, Object itemId, Object columnId) {
 				ContractInvoice contractInvoice = ((ContractInvoiceOffset) itemId).getLinkContractInvoice();
+				DecimalFormat df = new DecimalFormat("###,###,##0.00");
 				if (contractInvoice.getCurrency() == null)
 					return null;
-				return new Label(NumberUtils.doubleToString(contractInvoice.getAmount()));
+				return new Label(df.format(contractInvoice.getAmount()));
 			}
 		});
 		linkInvoiceTable.addGeneratedColumn("offsetamount", new ColumnGenerator() {
@@ -327,7 +328,7 @@ public class InvoiceApproveView extends CustomComponent implements LinkInvoiceSe
 			@Override
 			public Object generateCell(Table source, Object itemId, Object columnId) {
 				ContractInvoiceOffset contractInvoiceOffset = ((ContractInvoiceOffset) itemId);
-				DecimalFormat    df   = new DecimalFormat("######0.00");
+				DecimalFormat df = new DecimalFormat("###,###,##0.00");
 				if (contractInvoiceOffset.getAmount() == null)
 					return null;
 				return new Label(df.format(contractInvoiceOffset.getAmount()));
@@ -494,6 +495,8 @@ public class InvoiceApproveView extends CustomComponent implements LinkInvoiceSe
 		CurrencyValue.setValue(contractInvoice.getCurrency().getName());
 		if (contractInvoice.getDetail() != null) {
 			detailValue.setValue(contractInvoice.getDetail());
+		}else{
+			detailValue.setValue("");
 		}
 		if (contractInvoice.getCounterpartyId() != null) {
 			setCounterParty();

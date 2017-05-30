@@ -64,9 +64,6 @@ public class LcResourceMapping implements Serializable, BaseEntity {
 	@Transient
 	private Double calculationTotal;
 	
-	@Column(name = "provisional_price")
-	private Double provisionalPrice;
-	
 	public LcResourceMapping() {
 	}
 
@@ -141,24 +138,6 @@ public class LcResourceMapping implements Serializable, BaseEntity {
 	public void setLatestShipmentDate(Date latestShipmentDate) {
 		this.latestShipmentDate = latestShipmentDate;
 	}
-
-	public Double getMoisture() {
-		return moisture;
-	}
-
-	public void setMoisture(Double moisture) {
-		this.moisture = moisture;
-	}
-
-	public Double getProvisionalPrice() {
-		return provisionalPrice;
-	}
-
-	public void setProvisionalPrice(Double provisionalPrice) {
-		this.provisionalPrice = provisionalPrice;
-	}
-	
-	
 
 	public Double getMoisture() {
 		return moisture;
