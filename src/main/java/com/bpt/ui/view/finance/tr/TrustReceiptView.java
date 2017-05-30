@@ -17,6 +17,7 @@ import com.bpt.ui.view.BaseView;
 import com.bpt.ui.view.finance.FinanceView;
 import com.bpt.util.EnumUtil;
 import com.bpt.util.NotificationUtil;
+import com.bpt.util.NumberUtils;
 import com.constant.ItemConstants;
 import com.constant.StringConstants;
 import com.constant.TRStatus;
@@ -165,7 +166,7 @@ public class TrustReceiptView extends CustomComponent implements BaseView {
 			@Override
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
 				TrustReceipt trustReceipt = (TrustReceipt) itemId;
-				Double total = trustReceipt.getAmount();
+				String total = NumberUtils.doubleToString(trustReceipt.getAmount());
 				return total;
 			}
 		});
@@ -175,7 +176,8 @@ public class TrustReceiptView extends CustomComponent implements BaseView {
 				TrustReceipt trustReceipt = (TrustReceipt) itemId;
 				Double settled = trustReceipt.getSettledAmt();
 				Double total = trustReceipt.getAmount();
-				return total - settled;
+				Double remainAmt = total - settled ;
+				return NumberUtils.doubleToString(remainAmt);
 			}
 		});
 		
@@ -195,7 +197,7 @@ public class TrustReceiptView extends CustomComponent implements BaseView {
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
 				TrustReceipt trustReceipt = (TrustReceipt) itemId;
 				if (trustReceipt.getBankAccount() != null)
-					return new Label(trustReceipt.getBankAccount().getAccountNo());
+					return new Label(trustReceipt.getBankAccount().getAccountNo().toString());
 				return null;
 			}
 		});
