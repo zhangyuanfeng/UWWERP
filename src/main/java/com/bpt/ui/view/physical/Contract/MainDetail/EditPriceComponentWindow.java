@@ -151,7 +151,6 @@ public class EditPriceComponentWindow extends Window {
 			}
 
 			if (PriceFormulaValue.getValue() != null){
-
 				// 1.解析价格公式。
 				rebuildQPtable();
 
@@ -671,20 +670,6 @@ public class EditPriceComponentWindow extends Window {
 
 		newContainer.addAll(container);
 
-		for (ResourcePriceQp qp : container) {
-			boolean has = false;
-			for (PriceIndex component : PriceComponentList) {
-				if (qp.getPriceIndexNameId().equals(component)) {
-					has = true;
-					break;
-				}
-			}
-			if (!has) {
-				newContainer.remove(qp);
-				tableupdate = true;
-			}
-		}
-
 		for (PriceIndex component : PriceComponentList) {
 			boolean has = false;
 			for (ResourcePriceQp qp : container) {
@@ -702,6 +687,23 @@ public class EditPriceComponentWindow extends Window {
 				tableupdate = true;
 			}
 		}
+		
+		for (ResourcePriceQp qp : container) {
+			boolean has = false;
+			for (PriceIndex component : PriceComponentList) {
+				if (qp.getPriceIndexNameId().equals(component)) {
+					has = true;
+					PriceComponentList.remove(component);
+					break;
+				}
+			}
+			if (!has) {
+				newContainer.remove(qp);
+				tableupdate = true;
+			}
+		}
+
+
 		container.clear();
 		container.addAll(newContainer);
 

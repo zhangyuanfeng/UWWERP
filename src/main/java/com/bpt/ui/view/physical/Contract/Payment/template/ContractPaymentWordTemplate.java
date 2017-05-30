@@ -267,9 +267,12 @@ public class ContractPaymentWordTemplate implements ContractPaymentTemplate {
             for (HistoricTaskInstance task : tasks) {
                 String taskName = task.getName().replaceAll("\\s+", "");
                 
-                contractPaymentMap.put("${"+ taskName +"Operator}", task.getAssignee());
-                
-                contractPaymentMap.put("${"+ taskName +"Time}", sdf.format(task.getEndTime()));
+                if(task.getEndTime()!=null){
+                    contractPaymentMap.put("${"+ taskName +"Operator}", task.getAssignee());
+                	contractPaymentMap.put("${"+ taskName +"Time}", sdf.format(task.getEndTime()));
+                }else{
+                	continue;
+                }
                 
                 List<HistoricVariableInstance> variables = 
                         historyService
