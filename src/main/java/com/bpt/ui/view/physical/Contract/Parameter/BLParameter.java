@@ -218,10 +218,6 @@ public class BLParameter extends CustomComponent {
 						.findByContractresourceAndBlAndDisportDeclarationAndPriceComponentAndEvent(resource, ladingbill,
 								null, priceIndex, null);
 
-				ResourceComponent resourceComponent = resourceComponentService
-						.findByContractresourceAndBlAndDisportDeclarationAndPriceComponentAndEvent(resource, ladingbill,
-								null, priceIndex, null);
-
 				if (resourceComponent == null) {
 					resourceComponent = new ResourceComponent();
 					resourceComponent.setContractresource(resource);
