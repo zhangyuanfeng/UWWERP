@@ -268,8 +268,12 @@ public class ItemConstants {
 
 	// 贸易公司
 	public static final int ITEM_TRADER = 10;
+	// 中介方
+	public static final int ITEM_BROKER = 19;
 	// 保险公司
 	public static final int ITEM_INSURANCE = 125;
+	// Chinese Company
+	public static final int ITEM_CHINESE_COMPANY = 334;
 	// 保险草稿
 	public static final int ITEM_INSURANCE_DRAFT = 159;
 
@@ -411,8 +415,10 @@ public class ItemConstants {
 	public static final int LP_W =27;
 	//Comapny_Status
 	public static final int COMPANY_APPROVE =317;
+	// Long Term Draft
+	public static final int LONG_TERM_CONTRACT_STATUS_DRAFT = 19;
 	//出口lc的类型
 	public static final int LC_Export_Type = 72;
-		//Port
+	//Port
 	public static final int PORT_QINGDAO = 202;
 }
