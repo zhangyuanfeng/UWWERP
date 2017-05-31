@@ -23,14 +23,17 @@ import com.bpt.service.ContractEventFileService;
 import com.bpt.service.ContractInvoiceDetailService;
 import com.bpt.service.ContractInvoiceOffsetService;
 import com.bpt.ui.view.physical.Contract.BrowContractDetailWindow;
+import com.bpt.ui.view.physical.Contract.Cost.BrowseContractCostWindow;
 import com.bpt.ui.view.physical.Contract.Invoice.LinkInvoiceSelect;
 import com.bpt.util.NumberUtils;
+import com.constant.ItemConstants;
 import com.constant.StringConstants;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.server.FileDownloader;
 import com.vaadin.server.FontAwesome;
 import com.vaadin.server.StreamResource;
 import com.vaadin.spring.annotation.UIScope;
+import com.vaadin.ui.AbstractComponent;
 import com.vaadin.ui.Alignment;
 import com.vaadin.ui.Button;
 import com.vaadin.ui.Button.ClickEvent;
@@ -218,7 +221,7 @@ public class InvoiceApproveView extends CustomComponent implements LinkInvoiceSe
 		table.addContainerProperty("percentage", Label.class, null);
 		table.addContainerProperty("payAmount", TextField.class, null);
 		table.addContainerProperty("currency", Label.class, null);
-		table.addContainerProperty("costId", Label.class, null);
+		table.addContainerProperty("costId", AbstractComponent.class, null);
 
 		table.setVisibleColumns("contractRef", "resrouceRef", "costId", "costType", "paymentRole", "counterParty", "costDetail",
 				"amount", "balAmount", "percentage","payAmount", "currency");
@@ -460,8 +463,22 @@ public class InvoiceApproveView extends CustomComponent implements LinkInvoiceSe
 			TextField payAmount = new TextField();
 			payAmount.setEnabled(false);
 			payAmount.setValue(NumberUtils.doubleToString(invoiceDetail.getAmount()));
-			Label costId = new Label(invoiceDetail.getContractCost().getId().toString());
 
+			Object costId = null;
+            if(contractCost.getCostType().getId() == ItemConstants.ITEM_Provisional_Price_Cost){
+                Button btn = new Button(contractCost.getId().toString());
+                btn.addStyleName("link erp-txt-blue");
+                btn.addClickListener(e -> {
+                    BrowseContractCostWindow browseContractCostWindow = context.getBean(BrowseContractCostWindow.class);
+                    browseContractCostWindow.initBrowseData(contractCost);
+                    UI.getCurrent().addWindow(browseContractCostWindow);
+                });
+                costId = btn;
+            }else{
+                costId = new Label(contractCost.getId().toString());
+            }
+			
+			
 			Button remove = new Button("Remove");
 			remove.addClickListener(new RowDeleteListener(new Integer(j)));
 

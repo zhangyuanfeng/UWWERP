@@ -9,6 +9,7 @@ import org.springframework.stereotype.Component;
 import com.bpt.activiti.view.template.PaymentContactTTTemplate;
 import com.bpt.configure.FtpSource;
 import com.bpt.entity.ContractEventFile;
+import com.bpt.entity.ContractInvoice;
 import com.bpt.entity.ContractInvoiceDetail;
 import com.bpt.entity.ContractPayment;
 import com.bpt.entity.ContractPaymentDetail;
@@ -16,15 +17,19 @@ import com.bpt.service.ContractEventFileService;
 import com.bpt.service.ContractInvoiceDetailService;
 import com.bpt.service.ContractPaymentDetailService;
 import com.bpt.ui.view.physical.Contract.BrowContractDetailWindow;
+import com.bpt.ui.view.physical.Contract.Invoice.InvoiceRefresh;
+import com.bpt.ui.view.physical.Contract.Invoice.ViewContractInvoiceWindow;
 import com.bpt.ui.view.physical.Contract.Payment.template.ContractPaymentTemplate;
 import com.bpt.ui.view.physical.Contract.Payment.template.ContractPaymentWordTemplate;
 import com.bpt.util.NumberUtils;
+import com.constant.ItemConstants;
 import com.constant.StringConstants;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.server.FileDownloader;
 import com.vaadin.server.FontAwesome;
 import com.vaadin.server.StreamResource;
 import com.vaadin.spring.annotation.UIScope;
+import com.vaadin.ui.AbstractComponent;
 import com.vaadin.ui.Alignment;
 import com.vaadin.ui.Button;
 import com.vaadin.ui.CustomComponent;
@@ -40,7 +45,7 @@ import com.vaadin.ui.Table.ColumnGenerator;
 @SuppressWarnings("serial")
 @Component
 @UIScope
-public class PaymentApproveView extends CustomComponent {
+public class PaymentApproveView extends CustomComponent implements InvoiceRefresh {
 
 	private Label PaymentRefValue;
 	private Label CounterpartyValue;
@@ -230,7 +235,7 @@ public class PaymentApproveView extends CustomComponent {
 		table.setPageLength(3);
 
 		table.addContainerProperty("invoiceId", Label.class, null);
-		table.addContainerProperty("invoiceRef", Label.class, null);
+		table.addContainerProperty("invoiceRef", AbstractComponent.class, null);
 		table.addContainerProperty("invoiceType", Label.class, null);
 		table.addContainerProperty("counterParty", Label.class, null);
 		table.addContainerProperty("invoiceDetail", Label.class, null);
@@ -377,7 +382,23 @@ public class PaymentApproveView extends CustomComponent {
 
 		int j = 1;
 		for (ContractPaymentDetail paymentDetail : PaymentDetailList) {
-			Label invoiceRef = new Label(paymentDetail.getContractInvoice().getInvoiceRef());
+			
+			Object invoiceRef = null;
+			 
+            ContractInvoice contractInvoice = paymentDetail.getContractInvoice();
+            if (contractInvoice.getInvoiceType().getId() == ItemConstants.ITEM_INVOICE_PROVISION) {
+                Button btn = new Button(contractInvoice.getInvoiceRef());
+                btn.addStyleName("link erp-txt-blue");
+                btn.addClickListener(e -> {
+                    ViewContractInvoiceWindow window = new ViewContractInvoiceWindow(context, this);
+                    window.initEditData(contractInvoice);
+                    UI.getCurrent().addWindow(window);
+                });
+                invoiceRef = btn;
+            } else {
+                invoiceRef = new Label(contractInvoice.getInvoiceRef());
+            }
+			
 			Label invoiceType = new Label();
 			if (paymentDetail.getContractInvoice().getInvoiceType() != null) {
 				invoiceType.setValue(paymentDetail.getContractInvoice().getInvoiceType().getName());
