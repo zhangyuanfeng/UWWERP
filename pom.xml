@@ -29,6 +29,13 @@
 	<!-- 配置依赖关系 -->
 	<dependencies>
 		<dependency>
+    		<groupId>javax.xml.parsers</groupId>
+    		<artifactId>jaxp-api</artifactId>
+    		<version>1.4.5</version>
+    		<scope>system</scope>
+			<systemPath>${basedir}/lib/dom-2.3.0-jaxb-1.0.6.jar</systemPath>
+		</dependency>
+		<dependency>
 			<groupId>org.activiti</groupId>
 			<artifactId>activiti-spring-boot-starter-basic</artifactId>
 			<version>5.21.0</version>
