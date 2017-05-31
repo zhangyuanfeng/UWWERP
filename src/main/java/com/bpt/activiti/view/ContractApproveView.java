@@ -1,5 +1,6 @@
 package com.bpt.activiti.view;
 
+import java.text.DecimalFormat;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Date;
@@ -659,8 +660,11 @@ public class ContractApproveView extends CustomComponent {
 			}
 
 			if (txt.startsWith("LTC")) {
-				LongTermAmount.setValue("Long Term Amount:");
-				longTermAmount.setValue(NumberUtils.doubleToString(contract.getLongTermAmount()));
+				LongTermAmount.setValue("Long Term Amount");
+				DecimalFormat df = new DecimalFormat("###,###,##0.00");
+				if(contract.getLongTermAmount() != null){
+					longTermAmount.setValue(df.format(contract.getLongTermAmount()));
+				}
 			}
 		}
 
@@ -988,17 +992,18 @@ public class ContractApproveView extends CustomComponent {
 
 		Label Quantity = new Label(StringConstants.QUANTITY + ":");
 		Quantity.addStyleName("erp-control-label");
-		Label QuantityValue = new Label(NumberUtils.doubleToString(new Double(resourceItem.getQuantity())));
+		DecimalFormat df = new DecimalFormat("###,###,##0.00");
+		Label QuantityValue = new Label(df.format(resourceItem.getQuantity()));
 		QuantityValue.addStyleName("erp-form-control");
 
-		String quantityTxt = resourceItem.getQuantity().toString();
+		String quantityTxt = df.format(resourceItem.getQuantity());
 		QuantityValue.setContentMode(ContentMode.HTML);
 
 		QuantityValue.setValue(quantityTxt);
 
 		if (amendResource != null && amendResource.getQuantity() != null
 				&& !amendResource.getQuantity().equals(resourceItem.getQuantity())) {
-			QuantityValue.setValue(this.getAmend(quantityTxt, amendResource.getQuantity().toString()));
+			QuantityValue.setValue(this.getAmend(quantityTxt, df.format(amendResource.getQuantity())));
 		}
 
 		Label Tolerance = new Label();

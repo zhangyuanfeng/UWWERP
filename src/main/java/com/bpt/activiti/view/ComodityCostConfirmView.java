@@ -281,7 +281,7 @@ public class ComodityCostConfirmView extends CustomComponent {
 
 			@Override
 			public Object generateCell(Table source, Object itemId, Object columnId) {
-				DecimalFormat df = new DecimalFormat("#,##0.00");
+				DecimalFormat df = new DecimalFormat("###,###,##0.00");
 				ContractCostDetail costDetail = (ContractCostDetail) itemId;
 				if (costDetail.getCalculateUnitValue() == null) {
 					return null;
@@ -302,7 +302,7 @@ public class ComodityCostConfirmView extends CustomComponent {
 
 			@Override
 			public Object generateCell(Table source, Object itemId, Object columnId) {
-				DecimalFormat decimalFormat = new DecimalFormat("#,##0.00");
+				DecimalFormat decimalFormat = new DecimalFormat("###,###,##0.00");
 				ContractCostDetail costDetail = (ContractCostDetail) itemId;
 				if (costDetail.getCalculateTotalValue() == null) {
 					return null;
