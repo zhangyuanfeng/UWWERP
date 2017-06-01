@@ -1,11 +1,14 @@
 package com.bpt.ui.view.physical.Contract.Invoice.template;
 
+import java.math.BigDecimal;
 import java.text.DecimalFormat;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.StringTokenizer;
+import java.util.Vector;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Scope;
@@ -17,7 +20,9 @@ import com.bpt.entity.ContractInvoice;
 import com.bpt.entity.ContractInvoiceDetail;
 import com.bpt.entity.ContractShipmentEvent;
 import com.bpt.entity.Item;
+import com.bpt.entity.Ladingbill;
 import com.bpt.entity.Ship;
+import com.bpt.service.BillLadingService;
 import com.bpt.service.ContractInvoiceDetailService;
 import com.bpt.service.ContractShipmentEventService;
 import com.bpt.util.NumberUtils;
@@ -33,13 +38,15 @@ public class InvoiceDNpprove {
 	private ContractInvoiceDetailService contractInvoiceDetailService;
 	@Autowired
 	private ContractShipmentEventService contractShipmentEventService;
+	@Autowired
+	private BillLadingService blService;
 	
 	public Map<String, Object> getConfig(ContractInvoice invoice) {
 		// 将信息转换称Map
 		Map<String, Object> map = new HashMap<>();
 		
 		SimpleDateFormat sdf = new SimpleDateFormat("yyyy/MM/d");
-		DecimalFormat df = new DecimalFormat("#########.00");
+		DecimalFormat df = new DecimalFormat("#############.00");
 
 		// 主项
 		Map<String, String> main = new HashMap<>();
@@ -65,26 +72,39 @@ public class InvoiceDNpprove {
 		
 		List<Map<String, String>> costTmpList = new ArrayList<>();
 		costList.put("costList", costTmpList);
+		
+		BigDecimal totalAmount = new BigDecimal(0);
 				
 		List<ContractInvoiceDetail> detailList = contractInvoiceDetailService.findByContractInvoice(invoice);
 		if (!ObjectUtils.isEmpty(detailList)) {
 			Item eventType = new Item();
 			eventType.setId(ItemConstants.ITEM_VESSEL_NOMINATION);
 			
+			String iRole = "";
+			String cRole = "";
+			
 			for (ContractInvoiceDetail datail : detailList) {
+				ContractInvoice contractInvoice = datail.getContractInvoice();
 				ContractCost contractCost = datail.getContractCost();
 				
-				if (contractCost == null)
+				if (contractInvoice == null || contractCost == null)
 					continue;
+				
+				iRole = contractInvoice.getPaymentRole() == null ? "" : contractInvoice.getPaymentRole().getName();
+				cRole = contractCost.getPaymentRole() == null ? "" : contractCost.getPaymentRole().getName();
 				
 				Map<String, String> tmp = new HashMap<String, String>();
 				costTmpList.add(tmp);
 				
-				String costRef = "";
+				String contractRef = "";
+				if (contractCost.getContract() != null)
+					contractRef = contractCost.getContract().getContractId();
+				
+				String resourceRef = "";
 				Ship ship = new Ship();
 				
 				if (contractCost.getContractresource() != null) {
-					costRef = contractCost.getContractresource().getResourceRef();
+					resourceRef = contractCost.getContractresource().getResourceRef();
 					List<ContractShipmentEvent> events = 
 							contractShipmentEventService.findByContractresourceAndEventId(contractCost.getContractresource(), eventType);
 					if (!ObjectUtils.isEmpty(events))
@@ -95,24 +115,68 @@ public class InvoiceDNpprove {
 							}
 						}
 				}
-				else if (contractCost.getContract() != null)
-					costRef = contractCost.getContract().getContractId();
 				
-				tmp.put("${costRef}", StringUtils.ObjectToString(costRef));
+				Ladingbill bl = getBL(contractCost);
+				
+				tmp.put("${contractRef}", StringUtils.ObjectToString(contractRef));
+				
+				tmp.put("${resourceRef}", StringUtils.ObjectToString(resourceRef));
 				
 				tmp.put("${vesselName}", StringUtils.ObjectToString(ship.getName()));
 				
-				String costType = contractCost.getCostType() == null ? "" : contractCost.getCostType().getName();
-				tmp.put("${costType}", StringUtils.ObjectToString(costType));
+				if (bl != null && bl.getIssueDate() != null)
+					tmp.put("${issueDate}", sdf.format(bl.getIssueDate()));
+				else
+					tmp.put("${issueDate}", "");
+				
+				tmp.put("${invoiceRef}", StringUtils.ObjectToString(contractInvoice.getInvoiceRef()));
+				
+				String invoiceType = contractInvoice.getInvoiceType() == null ? "" : contractInvoice.getInvoiceType().getName();
+				tmp.put("${invoiceType}", StringUtils.ObjectToString(invoiceType));
 				
 				Double amount = datail.getAmount() == null ? 0D : datail.getAmount();
-				tmp.put("${amount}", NumberUtils.doubleToString(amount));
+				tmp.put("${amount}", (iRole.equals(cRole) ? "" : "-") + NumberUtils.doubleToString(amount));
+				
+				if (iRole.equals(cRole)) {
+					totalAmount = totalAmount.add(new BigDecimal(amount)).setScale(2, BigDecimal.ROUND_HALF_UP);
+				} else {
+					totalAmount = totalAmount.subtract(new BigDecimal(amount)).setScale(2, BigDecimal.ROUND_HALF_UP);
+				}
 			}
 		}
 		
-		Double amount = invoice.getAmount() == null ? 0D : invoice.getAmount();
-		main.put("${grossValue}", df.format(amount));
+		main.put("${grossValue}", df.format(totalAmount.doubleValue()));
 		
 		return map;
+	}
+	
+	
+	private Ladingbill getBL(ContractCost contractCost) {
+		if (contractCost.getBl() != null)
+			return contractCost.getBl();
+		
+		String periodName  = "";
+		if (!StringUtils.isTrimEmpty(contractCost.getQuantityPeriodName())
+				&& !contractCost.getQuantityPeriodName().toLowerCase().equals("contract value")) {
+			periodName = contractCost.getQuantityPeriodName();
+		}
+		
+		if (periodName.equals("")
+				&& !StringUtils.isTrimEmpty(contractCost.getParameterPeriodName())
+				&& !contractCost.getParameterPeriodName().toLowerCase().equals("contract value")) {
+			periodName = contractCost.getParameterPeriodName();
+		}
+		
+		StringTokenizer st = new StringTokenizer(periodName, "|"); 	
+		Vector<String> elements = new Vector<>();
+		while(st.hasMoreElements() ){
+		    elements.addElement(st.nextToken().trim());
+		}
+		
+		if(elements.size() > 1) {
+			return blService.findByResourceAndBlRef(contractCost.getContractresource(), (String) elements.get(0));
+		}
+		
+		return null;
 	}
 }
