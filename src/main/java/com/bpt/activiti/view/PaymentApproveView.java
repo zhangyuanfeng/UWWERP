@@ -60,19 +60,19 @@ public class PaymentApproveView extends CustomComponent {
 	private Button downloadFile;
 	private Table attachmentTable;
 	private Button btnChain;
-	
+
 	private ContractPayment contractPayment;
-	
-	private BeanItemContainer <ContractEventFile> paymentEventFileContainer;
+
+	private BeanItemContainer<ContractEventFile> paymentEventFileContainer;
 
 	private ContractPaymentDetailService contractPaymentDetailService;
-	
+
 	private ContractInvoiceDetailService contractInvoiceDetailService;
-	
+
 	private ContractEventFileService contractEventFileService;
 	@Autowired
 	private ApplicationContext context;
-	
+
 	public PaymentApproveView(@Autowired ApplicationContext context) {
 		super(); // Set window caption
 
@@ -90,18 +90,19 @@ public class PaymentApproveView extends CustomComponent {
 		btnChain = new Button("Contract Information");
 		btnChain.addStyleName("erp-btn erp-primary");
 		btnChain.setIcon(FontAwesome.CHAIN);
-		headerLayout.addComponents(PriceDetailLayer,btnChain);
+		headerLayout.addComponents(PriceDetailLayer, btnChain);
 		headerLayout.setComponentAlignment(PriceDetailLayer, Alignment.MIDDLE_LEFT);
 		headerLayout.setComponentAlignment(btnChain, Alignment.MIDDLE_RIGHT);
 		mainLayout.addComponent(headerLayout);
 		// 查看合同
-		btnChain.addClickListener(e->{
+		btnChain.addClickListener(e -> {
 			BrowContractDetailWindow window = context.getBean(BrowContractDetailWindow.class);
 			List<ContractPaymentDetail> detailList = contractPaymentDetailService.findByPayment(contractPayment);
 			ContractPaymentDetail contractPaymentDetail = detailList.get(0);
-			
-			List<ContractInvoiceDetail> contractInvoiceDetailList = contractInvoiceDetailService.findByContractInvoice(contractPaymentDetail.getContractInvoice());
-			ContractInvoiceDetail contractInvoiceDetail =contractInvoiceDetailList.get(0);
+
+			List<ContractInvoiceDetail> contractInvoiceDetailList = contractInvoiceDetailService
+					.findByContractInvoice(contractPaymentDetail.getContractInvoice());
+			ContractInvoiceDetail contractInvoiceDetail = contractInvoiceDetailList.get(0);
 			window.initBrowseData(contractInvoiceDetail.getContractCost().getContract());
 			window.setWidth("1200px");
 			UI.getCurrent().addWindow(window);
@@ -263,28 +264,28 @@ public class PaymentApproveView extends CustomComponent {
 		attachmentTable.setContainerDataSource(paymentEventFileContainer);
 		attachmentTable.setColumnHeader("fileName", StringConstants.FILE_NAME);
 		attachmentTable.setColumnHeader("upLoadUser", StringConstants.UpLoad_User);
-		attachmentTable.setColumnHeader("uploadTime", StringConstants.File_Upload_Time);		
+		attachmentTable.setColumnHeader("uploadTime", StringConstants.File_Upload_Time);
 		attachmentTable.setColumnHeader("action", StringConstants.ACTION);
 
 		// 文件列表
-		
-		attachmentTable.addGeneratedColumn("upLoadUser", new ColumnGenerator() {			
+
+		attachmentTable.addGeneratedColumn("upLoadUser", new ColumnGenerator() {
 			@Override
 			public Object generateCell(Table source, Object itemId, Object columnId) {
 				ContractEventFile contractEventFile = (ContractEventFile) itemId;
-				if(contractEventFile.getUpLoadUser()==null)
-				      return null;
+				if (contractEventFile.getUpLoadUser() == null)
+					return null;
 				else
 					return new Label(contractEventFile.getUpLoadUser().getUserid());
 			}
 		});
 		SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
-		attachmentTable.addGeneratedColumn("uploadTime", new ColumnGenerator() {			
+		attachmentTable.addGeneratedColumn("uploadTime", new ColumnGenerator() {
 			@Override
 			public Object generateCell(Table source, Object itemId, Object columnId) {
 				ContractEventFile contractEventFile = (ContractEventFile) itemId;
-				if(contractEventFile.getUploadTime()==null)
-				      return null;
+				if (contractEventFile.getUploadTime() == null)
+					return null;
 				else
 					return new Label(sdf.format(contractEventFile.getUploadTime()));
 			}
@@ -301,17 +302,15 @@ public class PaymentApproveView extends CustomComponent {
 				FileDownloader fileDownloader = new FileDownloader(
 						new StreamResource(context.getBean(FtpSource.class, newName), oldname));
 				fileDownloader.extend(downloadButton);
-				
-		
+
 				operationLayout.addComponents(downloadButton);
 
 				return operationLayout;
 			}
 		});
 
-		attachmentTable.setVisibleColumns("fileName","upLoadUser", "uploadTime", "action");
+		attachmentTable.setVisibleColumns("fileName", "upLoadUser", "uploadTime", "action");
 		mainLayout.addComponent(attachmentTable);
-		
 
 		Panel panel = new Panel();
 		panel.setContent(mainLayout);
@@ -321,7 +320,7 @@ public class PaymentApproveView extends CustomComponent {
 
 	public void initData(ContractPayment contractPayment) {
 		this.contractPayment = contractPayment;
-		
+
 		DecimalFormat df = new DecimalFormat("###,###,##0.00");
 		List<ContractPaymentDetail> PaymentDetailList = contractPaymentDetailService.findByPayment(contractPayment);
 		table.removeAllItems();
@@ -330,64 +329,60 @@ public class PaymentApproveView extends CustomComponent {
 
 		if (contractPayment.getCurrency() != null) {
 			CurrencyValue.setValue(contractPayment.getCurrency().getName());
-		}else{
+		} else {
 			CurrencyValue.setValue("");
 		}
-		
 
 		PaymentRefValue.setValue(contractPayment.getPaymentRef());
-		if (contractPayment.getCounterparty() != null){
+		if (contractPayment.getCounterparty() != null)
 			CounterpartyValue.setValue(contractPayment.getCounterparty().getCompanyName());
-		}
 		else
 			CounterpartyValue.setValue("");
-		
+
 		if (contractPayment.getRequester() != null)
 			OperationUserValue.setValue(contractPayment.getRequester().getUserid());
 		else
 			OperationUserValue.setValue("");
-			
+
 		if (contractPayment.getPaymentTerm() != null)
 			PaymentTermsValue.setValue(contractPayment.getPaymentTerm().getName());
 		else
-			PaymentTermsValue.setValue("");	
-				
+			PaymentTermsValue.setValue("");
+
 		StatusValue.setValue(contractPayment.getPaymentStatus().getName());
 		if (contractPayment.getBankAccount() != null) {
 			AccountValue.setValue(contractPayment.getBankAccount().getAccountNo());
 			BankValue.setValue(contractPayment.getBankAccount().getBank().getCompanyName());
-		}else{
+		} else {
 			AccountValue.setValue("");
 			BankValue.setValue("");
 		}
 		SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
-		if (contractPayment.getPaymentDueDate() != null){
+		if (contractPayment.getPaymentDueDate() != null)
 			estimatePaymentDateValue.setValue(sdf.format(contractPayment.getPaymentDueDate()));
-		}
 		else
 			estimatePaymentDateValue.setValue("");
-					
+
 		if (contractPayment.getPaymentDate() != null)
 			PaymentDateValue.setValue(sdf.format(contractPayment.getPaymentDate()));
 		else
 			PaymentDateValue.setValue("");
-					
+
 		if (contractPayment.getRequestPaymentDate() != null)
 			requestDateValue.setValue(sdf.format(contractPayment.getRequestPaymentDate()));
 		else
 			requestDateValue.setValue("");
-					
+
 		if (contractPayment.getDetail() != null) {
 			detailValue.setValue(contractPayment.getDetail());
-		}else{
+		} else {
 			detailValue.setValue("");
 		}
-		if (contractPayment.getLc() != null){
+		if (contractPayment.getLc() != null)
 			LCValue.setValue(contractPayment.getLc().getLcReference());
-		}
 		else
 			LCValue.setValue("");
-			
+
 		int j = 1;
 		for (ContractPaymentDetail paymentDetail : PaymentDetailList) {
 			Label invoiceRef = new Label(paymentDetail.getContractInvoice().getInvoiceRef());
@@ -429,12 +424,13 @@ public class PaymentApproveView extends CustomComponent {
 		FileDownloader fileDownloader = new FileDownloader(
 				new StreamResource(template, contractPayment.getPaymentRef() + "付款联系单.docx"));
 		fileDownloader.extend(downloadFile);
-		
+
 		// // 查询该显示该payment的附件 可下载。
 		attachmentTable.setPageLength(attachmentTable.getItemIds().size());
 		paymentEventFileContainer.removeAllItems();
-		
-		List<ContractEventFile> list= contractEventFileService.findByEventLinkTypeAndEventLinkId("Payment",contractPayment.getId());
+
+		List<ContractEventFile> list = contractEventFileService.findByEventLinkTypeAndEventLinkId("Payment",
+				contractPayment.getId());
 		paymentEventFileContainer.addAll(list);
 
 	}

@@ -1,37 +1,26 @@
 package com.bpt.activiti.view;
 
-import java.io.ByteArrayInputStream;
 import java.text.DecimalFormat;
 import java.text.SimpleDateFormat;
-import java.util.Date;
-import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
-import java.util.Map;
 import java.util.Set;
 
 import javax.annotation.PostConstruct;
 import org.activiti.engine.FormService;
 import org.activiti.engine.RepositoryService;
-import org.activiti.engine.repository.ProcessDefinition;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 import org.springframework.stereotype.Component;
 
-import com.bpt.configure.FtpHelper;
 import com.bpt.configure.FtpSource;
-import com.bpt.entity.CommodityTypicalValue;
 import com.bpt.entity.Company;
 import com.bpt.entity.CompanyTeam;
 import com.bpt.entity.Contract;
 import com.bpt.entity.ContractEventFile;
-import com.bpt.entity.ContractShipmentEvent;
-import com.bpt.entity.ContractStatus;
 import com.bpt.entity.Contractresource;
 import com.bpt.entity.Item;
 import com.bpt.entity.ItemGroup;
-import com.bpt.entity.PriceIndex;
-import com.bpt.entity.ResourceComponent;
 import com.bpt.entity.User;
 import com.bpt.service.CommodityTypicalValueService;
 import com.bpt.service.CompanyService;
@@ -45,12 +34,7 @@ import com.bpt.service.PriceIndexService;
 import com.bpt.service.ResourceComponentService;
 import com.bpt.service.UserMemeberService;
 import com.bpt.service.UserService;
-import com.bpt.ui.component.MessageBox;
-import com.bpt.ui.view.physical.Contract.ContractDetail;
-import com.bpt.ui.view.physical.intention.IntentionView;
 import com.bpt.util.ERPPanel;
-import com.bpt.util.FtpFileReceiver;
-import com.bpt.util.NotificationUtil;
 import com.bpt.util.NumberUtils;
 import com.bpt.util.StringUtils;
 import com.constant.ItemConstants;
@@ -63,8 +47,6 @@ import com.vaadin.server.VaadinSession;
 import com.vaadin.spring.annotation.UIScope;
 import com.vaadin.ui.AbstractSelect.ItemCaptionMode;
 import com.vaadin.ui.Table.ColumnGenerator;
-import com.vaadin.ui.Upload.SucceededEvent;
-import com.vaadin.ui.Upload.SucceededListener;
 import com.vaadin.ui.Button;
 import com.vaadin.ui.ComboBox;
 import com.vaadin.ui.CustomComponent;
@@ -75,8 +57,6 @@ import com.vaadin.ui.Label;
 import com.vaadin.ui.OptionGroup;
 import com.vaadin.ui.Table;
 import com.vaadin.ui.TextField;
-import com.vaadin.ui.UI;
-import com.vaadin.ui.Upload;
 import com.vaadin.ui.VerticalLayout;
 
 @Component
@@ -131,7 +111,6 @@ public class IntentionApproveView extends CustomComponent {
 
 	private PriceIndexService priceComponentService;
 
-
 	@Autowired
 	private RepositoryService repositoryService;
 
@@ -152,7 +131,7 @@ public class IntentionApproveView extends CustomComponent {
 	private Label offerTypeLLabel;
 	private ComboBox paymentTermBox;
 	private TextField statusValue;
-	
+
 	// ftp想关
 	private Set<ContractEventFile> contractEventFileList = new HashSet<ContractEventFile>();
 	// 配置文件列表
@@ -172,21 +151,20 @@ public class IntentionApproveView extends CustomComponent {
 		contractStatusService = context.getBean(ContractStatusService.class);
 
 		userMemberService = context.getBean(UserMemeberService.class);
-				
+
 		contractShipmentEventService = context.getBean(ContractShipmentEventService.class);
-		
-		priceComponentService  = context.getBean(PriceIndexService.class);
-		
+
+		priceComponentService = context.getBean(PriceIndexService.class);
+
 		resourceComponentService = context.getBean(ResourceComponentService.class);
-		
+
 		commodityTypicalValueService = context.getBean(CommodityTypicalValueService.class);
-		
+
 		contractEventFileService = context.getBean(ContractEventFileService.class);
-	
+
 		setCaption(StringConstants.Offer);
 	}
-	
-	
+
 	@PostConstruct
 	private void init() {
 		initUI();
@@ -204,7 +182,7 @@ public class IntentionApproveView extends CustomComponent {
 		mainLayout.setSizeFull();
 		mainLayout.setSpacing(true);
 		setCompositionRoot(mainLayout);
-// 
+		//
 		/*----------------------------意向详情----------------------------------------*/
 		// 容器
 		infoPanel = new ERPPanel();
@@ -218,7 +196,7 @@ public class IntentionApproveView extends CustomComponent {
 		infoGrid.setSizeUndefined();
 		// infoGrid.setSpacing(true);
 		infoPanel.addBodyContent(infoGrid);
-		
+
 		// 附件
 		fileLayout = new VerticalLayout();
 		mainLayout.addComponent(fileLayout);
@@ -245,12 +223,12 @@ public class IntentionApproveView extends CustomComponent {
 		infoGrid.setSpacing(true);
 		infoGrid.removeStyleName("erp-form-view");
 		infoGrid.addStyleName("erp-form");
-		
+
 		// 意向号
 		Label ContractReference = new Label(StringConstants.OFFER_REF);
 		ContractReference.addStyleName("erp-control-label");
 		infoGrid.addComponent(ContractReference, 0, 0);
-		intentionRef = new TextField(); 
+		intentionRef = new TextField();
 		intentionRef.setEnabled(false);
 		intentionRef.addStyleName("erp-form-control");
 		infoGrid.addComponent(intentionRef, 1, 0);
@@ -297,7 +275,7 @@ public class IntentionApproveView extends CustomComponent {
 		counterpartyBox.setItemCaptionMode(ItemCaptionMode.PROPERTY);
 		counterpartyBox.setItemCaptionPropertyId("companyCode");
 		infoGrid.addComponent(counterpartyBox, 1, 1);
-		
+
 		// Trader
 		Label traderLabel = new Label(StringConstants.Trader);
 		traderLabel.addStyleName("erp-control-label");
@@ -326,28 +304,29 @@ public class IntentionApproveView extends CustomComponent {
 		costCenterBox.setContainerDataSource(TeamContainer);
 		costCenterBox.setItemCaptionMode(ItemCaptionMode.EXPLICIT);
 		infoGrid.addComponent(costCenterBox, 5, 1);
-		
+
 		traderBox.addValueChangeListener(e -> {
 			TeamContainer.removeAllItems();
 
 			if (e.getProperty().getValue() == null) {
-//				costCenterBox.setRequired(false);
+				// costCenterBox.setRequired(false);
 			} else {
 				User user = (User) e.getProperty().getValue();
 
-				List<CompanyTeam> teamList = userMemberService.findTeamByUserAndDepartmentName(user, "Business Department");
+				List<CompanyTeam> teamList = userMemberService.findTeamByUserAndDepartmentName(user,
+						"Business Department");
 
 				TeamContainer.removeAllItems();
 				TeamContainer.addAll(teamList);
-				
+
 				// 设置标题
 				for (CompanyTeam team : teamList) {
 					String teamNmae = StringUtils.ObjectToString(team.getName());
 					String companyCode = "";
 					if (team.getDepartment() != null && team.getDepartment().getCompany() != null)
 						companyCode = StringUtils.ObjectToString(team.getDepartment().getCompany().getCompanyCode());
-					
-					costCenterBox.setItemCaption(team, teamNmae + "("+ companyCode +")");
+
+					costCenterBox.setItemCaption(team, teamNmae + "(" + companyCode + ")");
 				}
 
 				// costCenterBox.setRequired(true);
@@ -422,7 +401,7 @@ public class IntentionApproveView extends CustomComponent {
 		brokerBox.setContainerDataSource(BrokerValueContainer);
 		brokerBox.setItemCaptionPropertyId("companyCode");
 		infoGrid.addComponent(brokerBox, 3, 3);
-		
+
 		traderBox.addValueChangeListener(e -> {
 			if (operationUserBox.getValue() == null && traderBox.getValue() != null) {
 				operationUserBox.setValue((User) traderBox.getValue());
@@ -435,7 +414,7 @@ public class IntentionApproveView extends CustomComponent {
 	public void buildBtn() {
 		infoPanel.removeAllHeaderComponents();
 	}
-	
+
 	// 用户上传 确认意向的邮件
 	private void buildFileUpload(Contract contract) {
 		fileLayout.removeAllComponents();
@@ -447,7 +426,7 @@ public class IntentionApproveView extends CustomComponent {
 		VerticalLayout rightlayout = new VerticalLayout();
 		rightlayout.setSpacing(true);
 		fileLayout.addComponent(rightlayout);
-		
+
 		// 清空合同附件
 		contractEventFileList.clear();
 		contractEventFileContainer.removeAllItems();
@@ -493,12 +472,11 @@ public class IntentionApproveView extends CustomComponent {
 			}
 		});
 
-		table.setVisibleColumns("fileName","upLoadUser", "uploadTime", "action");
+		table.setVisibleColumns("fileName", "upLoadUser", "uploadTime", "action");
 
 		rightlayout.addComponents(table);
 
 	}
-
 
 	// 编辑界面对应的按钮的创建
 	public void buildEditBtn() {
@@ -513,7 +491,7 @@ public class IntentionApproveView extends CustomComponent {
 		infoGrid.setSpacing(false);
 		infoGrid.removeStyleName("erp-form");
 		infoGrid.addStyleName("erp-form-view");
-		
+
 		// 意向号
 		Label ContractReference = new Label(StringConstants.OFFER_REF);
 		ContractReference.addStyleName("erp-control-label");
@@ -561,7 +539,6 @@ public class IntentionApproveView extends CustomComponent {
 		traderLLabel.addStyleName("erp-form-control");
 		infoGrid.addComponent(traderLLabel, 5, 1);
 
-
 		// Offer Date
 		Label offerDateLabel = new Label(StringConstants.OFFER_DATE);
 		offerDateLabel.addStyleName("erp-control-label");
@@ -577,7 +554,6 @@ public class IntentionApproveView extends CustomComponent {
 		operationUserLLabel = new Label();
 		operationUserLLabel.addStyleName("erp-form-control");
 		infoGrid.addComponent(operationUserLLabel, 3, 2);
-		
 
 		// Payment Type
 		Label paymentTermLabel = new Label(StringConstants.Payment_Type);
@@ -593,59 +569,60 @@ public class IntentionApproveView extends CustomComponent {
 		infoGrid.addComponent(brokerLabel, 0, 3);
 		brokerLLabel = new Label();
 		brokerLLabel.addStyleName("erp-form-control");
-		infoGrid.addComponent(brokerLLabel, 1, 3,5,3);
+		infoGrid.addComponent(brokerLLabel, 1, 3, 5, 3);
 
 	}
 
 	public void refreshData() {
 		intentionRefLabel.setValue(contract.getContractId());
-		if (contract.getRoleId() != null){
+		if (contract.getRoleId() != null) {
 			roleLLabel.setValue(contract.getRoleId().getName());
-		}else{
+		} else {
 			roleLLabel.setValue("");
 		}
-		
+
 		if (contract.getStatusId() != null)
 			statusValueLabel.setValue(contract.getStatusId().getStatusName());
 		else
 			statusValueLabel.setValue("");
-		
+
 		if (contract.getOfferCounterparty() != null)
 			counterpartyLLabel.setValue(contract.getOfferCounterparty().getCompanyName());
 		else
 			counterpartyLLabel.setValue("");
-			
+
 		if (contract.getCostCenter() != null)
 			costCenterLabel.setValue(contract.getCostCenter().getName());
 		else
 			costCenterLabel.setValue("");
-			
+
 		if (contract.getTraderId() != null)
 			traderLLabel.setValue(contract.getTraderId().getLastname() + contract.getTraderId().getFirstname());
 		else
 			traderLLabel.setValue("");
-			
+
 		if (contract.getOfferType() != null)
 			offerTypeLLabel.setValue(contract.getOfferType().getName());
 		else
 			offerTypeLLabel.setValue("");
-			
+
 		if (contract.getOfferDate() != null) {
 			SimpleDateFormat formater = new SimpleDateFormat("yyyy-MM-dd hh:MM:ss");
 			offerDateLLabel.setValue(formater.format(contract.getOfferDate()));
-		}else{
+		} else {
 			offerDateLLabel.setValue("");
 		}
 		if (contract.getOperationUserId() != null)
-			operationUserLLabel.setValue(contract.getOperationUserId().getLastname() + contract.getOperationUserId().getFirstname());
+			operationUserLLabel.setValue(
+					contract.getOperationUserId().getLastname() + contract.getOperationUserId().getFirstname());
 		else
 			operationUserLLabel.setValue("");
-		
+
 		if (contract.getPaymentTermId() != null)
 			paymentTermLLabel.setValue(contract.getPaymentTermId().getName());
 		else
 			paymentTermLLabel.setValue("");
-		
+
 		if (contract.getBroker() != null)
 			brokerLLabel.setValue(contract.getBroker().getCompanyName());
 		else
@@ -656,20 +633,20 @@ public class IntentionApproveView extends CustomComponent {
 		this.contract = contract;
 
 		// 意向信息
-		buildInfo();	
+		buildInfo();
 
 		buildBtn();
-		
+
 		buildFileUpload(contract);
 
 		// Label初始化数据
 		intentionRefLabel.setValue(contract.getContractId());
-		if (contract.getRoleId() != null){
+		if (contract.getRoleId() != null) {
 			roleLLabel.setValue(contract.getRoleId().getName());
-		}else{
+		} else {
 			roleLLabel.setValue("");
 		}
-		
+
 		if (contract.getStatusId() != null)
 			statusValueLabel.setValue(contract.getStatusId().getStatusName());
 		else
@@ -679,44 +656,45 @@ public class IntentionApproveView extends CustomComponent {
 			counterpartyLLabel.setValue(contract.getOfferCounterparty().getCompanyName());
 		else
 			counterpartyLLabel.setValue("");
-		
+
 		if (contract.getTraderId() != null)
 			traderLLabel.setValue(contract.getTraderId().getLastname() + contract.getTraderId().getFirstname());
 		else
 			traderLLabel.setValue("");
-		
+
 		if (contract.getCostCenter() != null)
 			costCenterLabel.setValue(contract.getCostCenter().getName());
 		else
 			costCenterLabel.setValue("");
-		
+
 		if (contract.getOfferDate() != null) {
 			SimpleDateFormat formate = new SimpleDateFormat("yyyy-MM-dd hh:MM:ss");
 			offerDateLLabel.setValue(formate.format(contract.getOfferDate()));
-		}else{
+		} else {
 			offerDateLLabel.setValue("");
 		}
-		
+
 		if (contract.getOperationUserId() != null)
 			operationUserLLabel.setValue(
 					contract.getOperationUserId().getLastname() + contract.getOperationUserId().getFirstname());
 		else
 			operationUserLLabel.setValue("");
-		
+
 		if (contract.getPaymentTermId() != null)
 			paymentTermLLabel.setValue(contract.getPaymentTermId().getName());
 		else
 			paymentTermLLabel.setValue("");
-		
+
 		if (contract.getBroker() != null)
 			brokerLLabel.setValue(contract.getBroker().getCompanyName());
 		else
 			brokerLLabel.setValue("");
-		
-		  CommodityInfo();
-		  
+
+		CommodityInfo();
+
 		contractEventFileList.clear();
-		contractEventFileList.addAll(contractEventFileService.findByEventLinkTypeAndEventLinkId("Offer", contract.getId()));
+		contractEventFileList
+				.addAll(contractEventFileService.findByEventLinkTypeAndEventLinkId("Offer", contract.getId()));
 
 		contractEventFileContainer.removeAllItems();
 		contractEventFileContainer.addAll(contractEventFileList);
@@ -730,26 +708,27 @@ public class IntentionApproveView extends CustomComponent {
 		statusValue.setValue(contract.getStatusId().getStatusName());
 
 		counterpartyBox.setValue(contract.getOfferCounterparty());
-		
+
 		traderBox.setValue(contract.getTraderId());
-		
+
 		if (contract.getTraderId() != null) {
-			List<CompanyTeam> teamList = userMemberService.findTeamByUserAndDepartmentName(contract.getTraderId(), "Business Department");
+			List<CompanyTeam> teamList = userMemberService.findTeamByUserAndDepartmentName(contract.getTraderId(),
+					"Business Department");
 
 			TeamContainer.removeAllItems();
 			TeamContainer.addAll(teamList);
-			
+
 			// 设置标题
 			for (CompanyTeam team : teamList) {
 				String teamNmae = StringUtils.ObjectToString(team.getName());
 				String companyCode = "";
 				if (team.getDepartment() != null && team.getDepartment().getCompany() != null)
 					companyCode = StringUtils.ObjectToString(team.getDepartment().getCompany().getCompanyCode());
-				
-				costCenterBox.setItemCaption(team, teamNmae + "("+ companyCode +")");
+
+				costCenterBox.setItemCaption(team, teamNmae + "(" + companyCode + ")");
 			}
 		}
-		
+
 		costCenterBox.setValue(contract.getCostCenter());
 
 		offerTypeBox.setValue(contract.getOfferType());
@@ -768,13 +747,12 @@ public class IntentionApproveView extends CustomComponent {
 		this.contract = contract;
 	}
 
-
 	private User getCurrentUser() {
 		return (User) VaadinSession.getCurrent().getAttribute(User.class.getName());
 	}
-	
-	//用于显示商品信息
-	public void CommodityInfo(){
+
+	// 用于显示商品信息
+	public void CommodityInfo() {
 		List<Contractresource> resourceList = contractresourceService.findByContract(contract);
 		commodityLayout.removeAllComponents();
 		if (resourceList.size() > 0) {
@@ -783,9 +761,9 @@ public class IntentionApproveView extends CustomComponent {
 				// 容器
 				ERPPanel commodityPanel = new ERPPanel();
 				commodityLayout.addComponent(commodityPanel);
-				
+
 				commodityPanel.addStyleName("erp-mr-10");
-				
+
 				if (contract.getRoleId() != null && contract.getRoleId().getId() != null
 						&& contract.getRoleId().getId().intValue() == ItemConstants.ITEM_ROLE_SELLER) {
 					StringBuffer sb = new StringBuffer();
@@ -797,7 +775,7 @@ public class IntentionApproveView extends CustomComponent {
 					commodityPanel.setHeader(sb.toString());
 				} else
 					commodityPanel.setHeader("Resource" + i + ": " + resourceItem.getResourceRef());
-				
+
 				commodityPanel.setWidth("");
 
 				// gridview
@@ -827,8 +805,9 @@ public class IntentionApproveView extends CustomComponent {
 				DecimalFormat df = new DecimalFormat("###,###,###,##0.00");
 				Label QuantityValue = new Label(df.format(new Double(resourceItem.getQuantity())));
 				QuantityValue.addStyleName("erp-form-control");
-				Label Tolerance = new Label("+" + NumberUtils.doubleToString(new Double(resourceItem.getTolerancePlus())) + "%/-"
-						+ NumberUtils.doubleToString(new Double(resourceItem.getToleranceMinus())) + "%");
+				Label Tolerance = new Label(
+						"+" + NumberUtils.doubleToString(new Double(resourceItem.getTolerancePlus())) + "%/-"
+								+ NumberUtils.doubleToString(new Double(resourceItem.getToleranceMinus())) + "%");
 				Tolerance.addStyleName("erp-form-control");
 				commodityInfo.addComponent(Quantity, 0, 1);
 				commodityInfo.addComponent(QuantityValue, 1, 1);
@@ -965,5 +944,5 @@ public class IntentionApproveView extends CustomComponent {
 		}
 
 	}
-	
+
 }
