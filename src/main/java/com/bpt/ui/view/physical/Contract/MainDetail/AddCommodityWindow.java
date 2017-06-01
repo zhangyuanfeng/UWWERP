@@ -3,7 +3,9 @@ package com.bpt.ui.view.physical.Contract.MainDetail;
 import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Date;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import java.util.StringTokenizer;
 import java.util.regex.Pattern;
 
@@ -1309,7 +1311,19 @@ public class AddCommodityWindow extends Window {
 				NotificationUtil.show("Please Add the Provisional Price Before!");
 				return;
 			}
+
+			// PriceType类型一致的情况下，ComponentName不能重复。
+			Set<String> componentNameSet = new HashSet<>();
+			List<ContractResourcePrice> contractResourcePrices = getContractResourcePriceBy(resourceItem,
+					finalPriceType);
+			for (ContractResourcePrice contractResourcePrice : contractResourcePrices) {
+				componentNameSet.add(contractResourcePrice.getComponentName());
+			}
+
 			for (ContractResourcePrice price : prices) {
+				if (componentNameSet.contains(price.getComponentName())) {
+					continue;
+				}
 				ContractResourcePrice finalPrice = new ContractResourcePrice();
 				finalPrice.setContractResource(price.getContractResource());
 				finalPrice.setComponentName(price.getComponentName());
@@ -1319,6 +1333,7 @@ public class AddCommodityWindow extends Window {
 				finalPrice.setIsFloorPrice(price.getIsFloorPrice());
 				finalPrice.setPriceType(finalPriceType);
 				resourceItem.addContractResourcePrice(finalPrice);
+				componentNameSet.add(price.getComponentName());
 			}
 
 			finalPriceContainer.removeAllItems();
