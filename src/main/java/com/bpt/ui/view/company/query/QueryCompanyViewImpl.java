@@ -189,6 +189,8 @@ public class QueryCompanyViewImpl extends CustomComponent implements BaseView, Q
 		table.setColumnHeader("companyPhone", "Phone");
 		table.setColumnHeader("companyFax", "Fax");
 		table.setColumnHeader("companyEmail", "Email");
+		table.setColumnHeader("supplierCode", StringConstants.Supplier_Code);
+		table.setColumnHeader("cutomerCode", StringConstants.Cutomer_Code);
 		table.setColumnHeader("Action", "Action");
 		
 		table.addGeneratedColumn("companyType", new ColumnGenerator()
@@ -207,6 +209,30 @@ public class QueryCompanyViewImpl extends CustomComponent implements BaseView, Q
 		    	Company elementData = (Company) itemId;
 		    	if(elementData.getCompanyStatus()!=null)
 		    	    return new Label(elementData.getCompanyStatus().getName());
+		    	else
+		    		return new Label("");
+		    }
+		});
+		
+		table.addGeneratedColumn("supplierCode", new ColumnGenerator()
+		{
+		    @Override
+		    public Object generateCell(final Table source, final Object itemId, Object columnId) {
+		    	Company elementData = (Company) itemId;
+		    	if(elementData.getSupplierCode() != null)
+		    	    return new Label(elementData.getSupplierCode());
+		    	else
+		    		return new Label("");
+		    }
+		});
+		
+		table.addGeneratedColumn("cutomerCode", new ColumnGenerator()
+		{
+		    @Override
+		    public Object generateCell(final Table source, final Object itemId, Object columnId) {
+		    	Company elementData = (Company) itemId;
+		    	if(elementData.getCutomerCode() != null)
+		    	    return new Label(elementData.getCutomerCode());
 		    	else
 		    		return new Label("");
 		    }
@@ -242,7 +268,7 @@ public class QueryCompanyViewImpl extends CustomComponent implements BaseView, Q
 		    }
 		});
 		
-		table.setVisibleColumns("companyName", "companyCode", "companyType", "companyStatus", "companyNameCn", "companyAddress", "companyPhone", "companyFax", "companyEmail", "Action");
+		table.setVisibleColumns("companyName", "companyCode", "companyType", "companyStatus", "companyNameCn", "companyAddress", "companyPhone", "companyFax", "companyEmail","supplierCode","cutomerCode","Action");
 		
 		return table;
 	}
