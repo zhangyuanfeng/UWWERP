@@ -168,18 +168,20 @@ public class TrustReceiptView extends CustomComponent implements BaseView {
 			@Override
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
 				TrustReceipt trustReceipt = (TrustReceipt) itemId;
-				String total = NumberUtils.doubleToString(trustReceipt.getAmount());
-				return total;
+				DecimalFormat df = new DecimalFormat("###,###,###,##0.00");
+				return df.format(new BigDecimal(trustReceipt.getAmount()));
 			}
 		});
 		table.addGeneratedColumn("remainingAmt", new ColumnGenerator() {
 			@Override
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
 				TrustReceipt trustReceipt = (TrustReceipt) itemId;
+				DecimalFormat df = new DecimalFormat("###,###,###,##0.00");
 				Double settled = trustReceipt.getSettledAmt();
 				Double total = trustReceipt.getAmount();
 				Double remainAmt = total - settled ;
-				return NumberUtils.doubleToString(remainAmt);
+				String rmAmt = df.format(new BigDecimal(remainAmt));
+				return rmAmt;
 			}
 		});
 		
