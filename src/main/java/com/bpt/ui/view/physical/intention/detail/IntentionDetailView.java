@@ -961,6 +961,7 @@ public class IntentionDetailView extends CustomComponent {
 		if(contractShipEvent==null){
 			createEvent.setEventId(contractEvent);
 			createEvent.setEventName("Contract Create");
+			createEvent.setCreateBy(getCurrentUser());
 			createEvent.setEventTime(new Date());
 			createEvent.setParamenterUpdateNeed(1);
 			contractShipEvent = contractShipmentEventService.save(createEvent, null);

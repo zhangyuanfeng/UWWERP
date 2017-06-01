@@ -112,11 +112,23 @@ public class BrowseLoadingQuantityWindow extends Window {
 		table.setWidth("100%");
 		table.setColumnHeader("fileName", StringConstants.FILE_NAME);
 		table.setColumnHeader("fileDescription", StringConstants.File_Description);
+		table.setColumnHeader("upLoadUser", StringConstants.UpLoad_User);
 		table.setColumnHeader("action", StringConstants.ACTION);
 
 		contractEventFileContainer = new BeanItemContainer<ContractEventFile>(ContractEventFile.class);
 		table.setContainerDataSource(contractEventFileContainer);
 
+		table.addGeneratedColumn("upLoadUser", new ColumnGenerator() {
+			@Override
+			public Object generateCell(Table source, Object itemId, Object columnId) {
+				ContractEventFile contractEventFile = (ContractEventFile) itemId;
+				if (contractEventFile.getUpLoadUser() == null)
+					return null;
+				else
+					return new Label(contractEventFile.getUpLoadUser().getUserid());
+			}
+		});
+		
 		// 操作
 		table.addGeneratedColumn("action", new ColumnGenerator() {
 			@Override
@@ -138,7 +150,7 @@ public class BrowseLoadingQuantityWindow extends Window {
 			}
 		});
 
-		table.setVisibleColumns("fileName", "fileDescription", "action");
+		table.setVisibleColumns("fileName", "fileDescription", "upLoadUser","action");
 		return table;
 	}
 

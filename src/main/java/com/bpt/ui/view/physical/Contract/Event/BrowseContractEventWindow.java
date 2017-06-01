@@ -38,6 +38,7 @@ public class BrowseContractEventWindow extends Window {
 	private Label EventNameLabel;
 	private Label EventTimeLabel;
 	private Label resourceLabel;
+	private Label operatorLabel;
 	private BeanItemContainer<ContractEventFile> contractEventFileContainer;
 	private Set<ContractEventFile> contractEventFileList = new HashSet<ContractEventFile>();
 	@Autowired
@@ -80,7 +81,7 @@ public class BrowseContractEventWindow extends Window {
 		});
 		main.addComponents(mainLayout, btnLayout);
 		// 表单布局放在垂直布局中
-		GridLayout gridLayout = new GridLayout(2, 4);
+		GridLayout gridLayout = new GridLayout(2, 5);
 		gridLayout.addStyleName("crm-form-view");
 		gridLayout.setSpacing(true);
 		gridLayout.setWidth("100%");
@@ -118,6 +119,14 @@ public class BrowseContractEventWindow extends Window {
 		resourceLabel.addStyleName("crm-form-control");
 		gridLayout.addComponent(resourceLabel, 1, 3);
 
+		Label operator = new Label(StringConstants.OPERATION_USER);
+		operator.addStyleName("crm-control-label");
+		gridLayout.addComponent(operator, 0, 4);
+		gridLayout.setComponentAlignment(operator, Alignment.MIDDLE_CENTER);
+		operatorLabel = new Label();
+		operatorLabel.addStyleName("crm-form-control");
+		gridLayout.addComponent(operatorLabel, 1, 4);
+
 		Table table = new Table();
 		table.addStyleName("erp-table erp-table-striped");
 		table.setPageLength(5);
@@ -128,9 +137,23 @@ public class BrowseContractEventWindow extends Window {
 		table.setContainerDataSource(contractEventFileContainer);
 		table.setColumnHeader("fileName", StringConstants.FILE_NAME);
 		table.setColumnHeader("fileDescription", StringConstants.File_Description);
+		table.setColumnHeader("upLoadUser", StringConstants.UpLoad_User);
 		table.setColumnHeader("action", StringConstants.ACTION);
 
 		table.setWidth("100%");
+		
+		table.addGeneratedColumn("upLoadUser", new ColumnGenerator() {
+			@Override
+			public Object generateCell(Table source, Object itemId, Object columnId) {
+				ContractEventFile contractEventFile = (ContractEventFile) itemId;
+				if (contractEventFile.getUpLoadUser() == null)
+					return null;
+				else
+					return new Label(contractEventFile.getUpLoadUser().getUserid());
+			}
+		});
+		
+		
 		table.addGeneratedColumn("action", new ColumnGenerator() {
 			@Override
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
@@ -149,7 +172,7 @@ public class BrowseContractEventWindow extends Window {
 				return operationLayout;
 			}
 		});
-		table.setVisibleColumns("fileName", "fileDescription", "action");
+		table.setVisibleColumns("fileName", "fileDescription", "upLoadUser", "action");
 	}
 
 	public void initBrowseData(ContractShipmentEvent contractShipmentEvent) {
@@ -162,6 +185,9 @@ public class BrowseContractEventWindow extends Window {
 			EventTimeLabel.setValue(contractShipmentEvent.getEventTime().toString());
 		if (contractShipmentEvent.getContractresource() != null)
 			resourceLabel.setValue(contractShipmentEvent.getContractresource().getResourceRef());
+		if (contractShipmentEvent.getCreateBy() != null)
+			operatorLabel.setValue(contractShipmentEvent.getCreateBy().getLastname()
+					+ contractShipmentEvent.getCreateBy().getFirstname());
 		// 附件
 		if (contractShipmentEvent.getContractEventFileList() != null) {
 			for (ContractEventFile contractEventFile : contractShipmentEvent.getContractEventFileList()) {

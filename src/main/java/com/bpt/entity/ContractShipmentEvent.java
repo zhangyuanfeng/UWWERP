@@ -96,6 +96,12 @@ public class ContractShipmentEvent implements Serializable, BaseEntity {
 	@JoinColumn(name = "subevent_type")
 	private Item subeventType;
 
+	
+	@ManyToOne(fetch = FetchType.EAGER)
+	@JoinColumn(name = "create_by")
+	private User createBy;
+	
+	
 	/**
 	 * 附件
 	 */
@@ -279,6 +285,14 @@ public class ContractShipmentEvent implements Serializable, BaseEntity {
 
 	public void setSubeventType(Item subeventType) {
 		this.subeventType = subeventType;
+	}
+	
+	public User getCreateBy() {
+		return createBy;
+	}
+
+	public void setCreateBy(User createBy) {
+		this.createBy = createBy;
 	}
 
 	@Override
