@@ -73,8 +73,7 @@ public class EventInfoCard extends CustomComponent {
 			EventTimeLabel.setValue(sdf.format(contractShipmentEvent.getEventTime()));
 	
 		if (contractShipmentEvent.getCreateBy() != null)
-			operatorLabel.setValue(contractShipmentEvent.getCreateBy().getLastname()
-					+ contractShipmentEvent.getCreateBy().getFirstname());
+			operatorLabel.setValue(contractShipmentEvent.getCreateBy().getUserid());
 	}
 
 }

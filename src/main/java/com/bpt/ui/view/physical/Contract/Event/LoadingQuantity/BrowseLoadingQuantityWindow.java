@@ -15,6 +15,7 @@ import com.bpt.entity.Contractresource;
 import com.bpt.entity.Item;
 import com.bpt.entity.Ladingbill;
 import com.bpt.entity.Ship;
+import com.bpt.entity.User;
 import com.bpt.service.BLMappingService;
 import com.bpt.service.BLResourceMappingService;
 import com.bpt.service.ContractShipmentEventService;
@@ -44,6 +45,7 @@ public class BrowseLoadingQuantityWindow extends Window {
 	private Label shipNameValue;
 	private Label portOfLoadingValue;
 	private Label portOfDischargeValue;
+	private Label operatorValue;
 	private Table mappingTable;
 	private SimpleDateFormat format = new SimpleDateFormat("yyyy-MM-dd hh:mm:ss");
 	private BeanItemContainer<Ladingbill> mappingContainer;
@@ -253,7 +255,16 @@ public class BrowseLoadingQuantityWindow extends Window {
 		mainLayout.addComponent(portOfDischargeLabel, 0, 1);
 		portOfDischargeValue = new Label();
 		portOfDischargeValue.addStyleName("erp-form-control");
-		mainLayout.addComponent(portOfDischargeValue, 1, 1, 3, 1);
+		mainLayout.addComponent(portOfDischargeValue, 1, 1);
+		
+		
+		Label operatorLabel = new Label(StringConstants.OPERATION_USER);
+		operatorLabel.addStyleName("erp-control-label");
+		mainLayout.addComponent(operatorLabel, 2, 1);
+		operatorValue = new Label();
+		operatorValue.addStyleName("erp-form-control");
+		mainLayout.addComponent(operatorValue, 3, 1);
+		
 
 		return mainLayout;
 	}
@@ -301,14 +312,26 @@ public class BrowseLoadingQuantityWindow extends Window {
 		List<ContractShipmentEvent> events = contractShipmentEventService.findByContractresourceAndEventId(resource,
 				eventType);
 		Ship ship = null;
+		
 		for (ContractShipmentEvent event : events) {
+			if(event.getCreateBy() != null){
+				operatorValue.setValue(event.getCreateBy().getUserid());
+			}else{
+				operatorValue.setValue("");
+			}
+			
 			if (event.getVessel() != null) {
 				ship = event.getVessel();
 				break;
 			}
 		}
-		if (ship != null)
+		if (ship != null){
 			shipNameValue.setValue(ship.getName());
+		}else{
+			shipNameValue.setValue("");
+		}
+	
+	
 	}
 
 }

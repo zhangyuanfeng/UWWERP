@@ -199,8 +199,7 @@ public class BrowseVesselNominationView extends Window {
 			resourceLabel.setValue(contractShipmentEvent.getContractresource().getResourceRef());
 		}
 		if (contractShipmentEvent.getCreateBy() != null) {
-			operatorLabel.setValue(contractShipmentEvent.getCreateBy().getLastname()
-					+ contractShipmentEvent.getCreateBy().getFirstname());
+			operatorLabel.setValue(contractShipmentEvent.getCreateBy().getUserid());
 		}
 		if (contractShipmentEvent.getVessel() != null)
 			shipLabel.setValue(contractShipmentEvent.getVessel().getName());

@@ -186,8 +186,7 @@ public class BrowseContractEventWindow extends Window {
 		if (contractShipmentEvent.getContractresource() != null)
 			resourceLabel.setValue(contractShipmentEvent.getContractresource().getResourceRef());
 		if (contractShipmentEvent.getCreateBy() != null)
-			operatorLabel.setValue(contractShipmentEvent.getCreateBy().getLastname()
-					+ contractShipmentEvent.getCreateBy().getFirstname());
+			operatorLabel.setValue(contractShipmentEvent.getCreateBy().getUserid());
 		// 附件
 		if (contractShipmentEvent.getContractEventFileList() != null) {
 			for (ContractEventFile contractEventFile : contractShipmentEvent.getContractEventFileList()) {
