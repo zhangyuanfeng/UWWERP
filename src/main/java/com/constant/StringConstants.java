@@ -129,6 +129,7 @@ public class StringConstants {
 	public static final String CONTRACT_BUY_SELL = "Buy/Sell";
 	public static final String CONTRACT_ROLE = "Role";
 	public static final String CONTRACT_STATUS = "Status";
+	public static final String CONTRACT_UPDATE_BY = "updateBy";
 	public static final String CONTRACT_OFFER_COUNTERPARTY = "Offer Counterparty";
 	public static final String CONTRACT_COUNTERPARTY = "Contract Counterparty";
 	public static final String LC_BENEFICIARY = "LC Beneficiary";
