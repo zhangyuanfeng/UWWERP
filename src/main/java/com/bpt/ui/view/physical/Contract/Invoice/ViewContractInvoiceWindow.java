@@ -210,8 +210,8 @@ public class ViewContractInvoiceWindow extends Window {
 		table.addContainerProperty("currency", Label.class, null);
 		table.addContainerProperty("costId", AbstractComponent.class, null);
 
-		table.setVisibleColumns("contractRef", "resrouceRef", "costId", "costType", "paymentRole", "counterParty", "costDetail",
-				"amount", "balAmount", "percentage", "payAmount", "currency");
+		table.setVisibleColumns("contractRef", "resrouceRef", "costId", "costType", "paymentRole", "counterParty",
+				"costDetail", "amount", "balAmount", "percentage", "payAmount", "currency");
 		mainLayout.addComponent(table);
 
 		// 关联发票
@@ -379,8 +379,8 @@ public class ViewContractInvoiceWindow extends Window {
 			}
 		});
 
-		linkInvoiceTable.setVisibleColumns("invoiceRef", "counterParty", "paymentRole", "status", "amount", "offsetamount", "currency",
-				"detail");
+		linkInvoiceTable.setVisibleColumns("invoiceRef", "counterParty", "paymentRole", "status", "amount",
+				"offsetamount", "currency", "detail");
 		return linkInvoiceTable;
 	}
 
@@ -399,11 +399,11 @@ public class ViewContractInvoiceWindow extends Window {
 			if (invoiceDetail.getContractCost() == null) {
 				continue;
 			}
-			
+
 			ContractCost contractCost = invoiceDetail.getContractCost();
-			
+
 			Label contractRef = new Label(contractCost.getContract().getContractId());
-			
+
 			Contractresource contractresource = contractCost.getContractresource();
 			Label resourceRef;
 			if (contractresource != null) {
@@ -411,34 +411,34 @@ public class ViewContractInvoiceWindow extends Window {
 			} else {
 				resourceRef = new Label(invoiceDetail.getContractCost().getContract().getContractId());
 			}
-			
+
 			Label costType = new Label(contractCost.getCostType().getName());
-			
+
 			Label paymentRole = new Label();
 			if (contractCost.getPaymentRole() != null) {
 				paymentRole.setValue(contractCost.getPaymentRole().getName());
 			}
-			
+
 			Label costDetail = new Label(contractCost.getDetail());
 			Label counterParty = new Label(contractCost.getCompany().getCompanyCode());
 
 			Double amountValue = contractCost.getAmount() == null ? 0D : contractCost.getAmount();
 			Label amount = new Label(df.format(amountValue));
 
-			Double bal = contractCost.getAmount() - contractInvoiceDetailService
-					.findTotalInvoiceAmountByContractCost(contractCost);
+			Double bal = contractCost.getAmount()
+					- contractInvoiceDetailService.findTotalInvoiceAmountByContractCost(contractCost);
 			Label balAmount = new Label(df.format(bal));
-			
+
 			Double pg = invoiceDetail.getPercentage() == null ? 0D : invoiceDetail.getPercentage();
 			Label percentage = new Label(df.format(pg));
-			
+
 			Label currency = new Label(contractCost.getCurrency().getName());
 
 			Double payAmountValue = invoiceDetail.getAmount() == null ? 0D : invoiceDetail.getAmount();
 			Label payAmount = new Label(df.format(payAmountValue));
-			
+
 			Object costId = null;
-			if(contractCost.getCostType().getId() == ItemConstants.ITEM_Provisional_Price_Cost){
+			if (contractCost.getCostType().getId() == ItemConstants.ITEM_Provisional_Price_Cost) {
 				Button btn = new Button(contractCost.getId().toString());
 				btn.addStyleName("link erp-txt-blue");
 				btn.addClickListener(e -> {
@@ -447,11 +447,9 @@ public class ViewContractInvoiceWindow extends Window {
 					UI.getCurrent().addWindow(browseContractCostWindow);
 				});
 				costId = btn;
-			}else{
+			} else {
 				costId = new Label(contractCost.getId().toString());
 			}
-			
-			
 
 			Object[] linesTypical = new Object[12];
 			linesTypical[0] = contractRef;
@@ -467,7 +465,7 @@ public class ViewContractInvoiceWindow extends Window {
 			linesTypical[9] = percentage;
 			linesTypical[10] = payAmount;
 			linesTypical[11] = currency;
-			
+
 			table.addItem(linesTypical, new Integer(j));
 			j++;
 		}
@@ -496,12 +494,7 @@ public class ViewContractInvoiceWindow extends Window {
 			setCounterParty();
 		}
 
-		if(contractInvoice.getAmount()!=null){
-			AmountValue.setValue(df.format(contractInvoice.getAmount()));
-		}
-		else{
-			AmountValue.setValue("");
-		}
+		calculateAmount();
 
 		// 出口合同发票浏览界面提供出票功能
 		Contract contract = new Contract();
@@ -599,4 +592,22 @@ public class ViewContractInvoiceWindow extends Window {
 			CounterpartyValue.setValue(company.getCompanyCode());
 	}
 
+	private void calculateAmount() {
+		Double amount = 0.0;
+		for (Iterator ids = table.getItemIds().iterator(); ids.hasNext();) {
+			int id = (Integer) ids.next();
+			com.vaadin.data.Item item = table.getItem(id);
+			Label payAmountSelect = (Label) (item.getItemProperty("payAmount").getValue());
+			amount += NumberUtils.parseDouble(payAmountSelect.getValue().replace(",", ""));
+		}
+		for (ContractInvoiceOffset offset : InvoiceOffsetList) {
+			ContractInvoice invoice = offset.getLinkContractInvoice();
+			if (invoice.getAmount() != null) {
+				amount = amount - invoice.getAmount();
+			}
+		}
+
+		DecimalFormat df = new DecimalFormat("######0.00");
+		AmountValue.setValue(df.format(amount));
+	}
 }

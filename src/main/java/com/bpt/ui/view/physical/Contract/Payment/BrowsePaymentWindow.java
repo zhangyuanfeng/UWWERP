@@ -20,6 +20,7 @@ import com.bpt.service.ContractEventFileService;
 import com.bpt.service.ContractPaymentDetailService;
 import com.bpt.ui.view.physical.Contract.ContractDetail;
 import com.bpt.ui.view.physical.Contract.Invoice.ContractInvoiceView;
+
 import com.bpt.ui.view.physical.Contract.Invoice.InvoiceRefresh;
 import com.bpt.ui.view.physical.Contract.Invoice.ViewContractInvoiceWindow;
 import com.bpt.ui.view.physical.Contract.Payment.template.ContractPaymentTemplate;
@@ -375,7 +376,7 @@ public class BrowsePaymentWindow extends Window implements InvoiceRefresh {
 
 		int j = 1;
 		for (ContractPaymentDetail paymentDetail : PaymentDetailList) {
-			//
+
 			Object invoiceRef = null;
 
 			ContractInvoice contractInvoice = paymentDetail.getContractInvoice();
