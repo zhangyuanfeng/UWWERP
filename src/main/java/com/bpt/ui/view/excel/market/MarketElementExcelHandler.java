@@ -284,7 +284,7 @@ public class MarketElementExcelHandler {
 
 			if (excelColumn.get("isNeed").equals("Y") && (value == null || value == 0)) {
 				prompt = "The Index Value can not be empty.";
-				if (!StringUtils.isTrimEmpty(criteria) && !criteria.matches("^\\d+(.\\d*)?$"))
+				if (!StringUtils.isTrimEmpty(criteria) && !criteria.matches("^[-+]?\\d+(.\\d*)?$"))
 					prompt = "The Index Value [" + criteria + "] format is not supported.";
 			}
 			break;
