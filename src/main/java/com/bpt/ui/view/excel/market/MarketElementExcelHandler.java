@@ -32,6 +32,7 @@ import com.bpt.entity.PriceIndex;
 import com.bpt.service.PriceIndexService;
 import com.bpt.util.FileUtil;
 import com.bpt.util.FtpFileReceiver;
+import com.bpt.util.NumberUtils;
 import com.bpt.util.StringUtils;
 
 @Component
@@ -275,8 +276,8 @@ public class MarketElementExcelHandler {
 		case "value":
 			Double value = null;
 
-			if (criteria.matches("^\\d+(.\\d*)?$")) {
-				value = new Double(criteria);
+			if (criteria.matches("^[-+]?\\d+(.\\d*)?$")) {
+				value = new Double(NumberUtils.parseDouble(criteria));
 
 				marketElement.setValue(value);
 			}
