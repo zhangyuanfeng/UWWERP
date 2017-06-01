@@ -292,10 +292,10 @@ public class OperationView extends CustomComponent implements BaseView {
 			int i = 0;
 			for (Map dMap : datas) {
 				//遍历元素数据
-				out:for(Map eMap : elementDatas){
+				for(Map eMap : elementDatas){
 					if(dMap.get("ID").equals(eMap.get("ID"))){
 						dMap.putAll(eMap);
-						break out;
+						break;
 					}
 				}
 				cont.addItem(i);
