@@ -310,6 +310,10 @@ public class ImportApproval {
 		
 		}
 		
+		if (lcMain.get("${SubmitTime}") == null) {
+			lcMain.put("${SubmitTime}", "");
+		}
+		
 		if (lcMain.get("${TeamLeaderApproveOperator}") == null) {
 			lcMain.put("${TeamLeaderApproveOperator}", "");
 			lcMain.put("${TeamLeaderApproveTime}", "");
