@@ -280,9 +280,11 @@ public class ImportApproval {
 			for (HistoricTaskInstance task : tasks) {
 				String taskName = task.getName().replaceAll("\\s+", "");
 				
-				lcMain.put("${"+ taskName +"Operator}", task.getAssignee());
-				
-				lcMain.put("${"+ taskName +"Time}", sdf.format(task.getEndTime()));
+				if(task.getEndTime()!=null){
+					lcMain.put("${"+ taskName +"Operator}", task.getAssignee());
+					lcMain.put("${"+ taskName +"Time}", sdf.format(task.getEndTime()));
+					break;
+				}
 				
 				List<HistoricVariableInstance> variables = 
 						historyService
@@ -306,6 +308,10 @@ public class ImportApproval {
 				}
 			}
 		
+		}
+		
+		if (lcMain.get("${SubmitTime}") == null) {
+			lcMain.put("${SubmitTime}", "");
 		}
 		
 		if (lcMain.get("${TeamLeaderApproveOperator}") == null) {

@@ -464,13 +464,7 @@ public class EditLCWindow extends Window {
 		IssuingBank.addStyleName("erp-form-label");
 		IssuingBankValue = new ComboBox();
 		IssuingBankValue.addStyleName("erp-form-control");
-		List<Company> IssuingBankValueList = companyService.findLCIssueBank();
-		BeanItemContainer<Company> IssuingBankValueContainer = new BeanItemContainer<Company>(Company.class);
-		IssuingBankValueContainer.addAll(IssuingBankValueList);
-		IssuingBankValue.setContainerDataSource(IssuingBankValueContainer);
-		IssuingBankValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
-		IssuingBankValue.setItemCaptionPropertyId("companyCode");	
-		
+
 		Label LCDate = new Label(StringConstants.Date_of_Issue);
 		LCDate.addStyleName("erp-form-label");
 		LCDateValue = new DateField();
@@ -707,12 +701,27 @@ public class EditLCWindow extends Window {
 				List<Item> LCTypeValueList = itemService.findByItemGroup(LCTypeValueGroup);
 				LCTypeValueContainer = new BeanItemContainer<Item>(Item.class);
 				LCTypeValueContainer.addAll(LCTypeValueList);
+				
+				List<Company> IssuingBankValueList = companyService.findActiveByCompanyTypeId(ItemConstants.ITEM_BANK);
+				BeanItemContainer<Company> IssuingBankValueContainer = new BeanItemContainer<Company>(Company.class);
+				IssuingBankValueContainer.addAll(IssuingBankValueList);
+				IssuingBankValue.setContainerDataSource(IssuingBankValueContainer);
+				IssuingBankValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
+				IssuingBankValue.setItemCaptionPropertyId("companyCode");	
+				
 			}else{
 				ItemGroup LCTypeValueGroup = new ItemGroup();
 				LCTypeValueGroup.setId(ItemConstants.GROUP_LC_TYPE);
 				List<Item> LCTypeValueList = itemService.findByItemGroup(LCTypeValueGroup);
 				LCTypeValueContainer = new BeanItemContainer<Item>(Item.class);
 				LCTypeValueContainer.addAll(LCTypeValueList);
+				
+				List<Company> IssuingBankValueList = companyService.findLCIssueBank();
+				BeanItemContainer<Company> IssuingBankValueContainer = new BeanItemContainer<Company>(Company.class);
+				IssuingBankValueContainer.addAll(IssuingBankValueList);
+				IssuingBankValue.setContainerDataSource(IssuingBankValueContainer);
+				IssuingBankValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
+				IssuingBankValue.setItemCaptionPropertyId("companyCode");	
 			}
 			LCTypeValue.setContainerDataSource(LCTypeValueContainer);
 			LCTypeValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
