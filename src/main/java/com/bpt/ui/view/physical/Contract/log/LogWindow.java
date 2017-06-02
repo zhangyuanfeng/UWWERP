@@ -100,7 +100,6 @@ public class LogWindow extends Window {
 		List<HistoricTaskInstance> historicTaskInstances = historyService.createHistoricTaskInstanceQuery()
 				.processInstanceId(historicProcessInstance.getId()).list();
 		for (HistoricTaskInstance historicTaskInstance : historicTaskInstances) {
-
 			LogTask logTask = new LogTask();
 			logTask.setProcessId(historicTaskInstance.getProcessInstanceId());
 			logTask.setId(historicTaskInstance.getId());
