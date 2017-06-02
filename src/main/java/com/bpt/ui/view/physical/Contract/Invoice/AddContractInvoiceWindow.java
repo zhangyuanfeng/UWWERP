@@ -739,9 +739,9 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 		table.setColumnHeader("resrouceRef", StringConstants.RESOURCE_REF);
 		table.setColumnHeader("costId", StringConstants.Cost_ID);
 		table.setColumnHeader("costType", StringConstants.Cost_Type);
-		table.setColumnHeader("paymentRole", StringConstants.Payment_Role);
 		table.setColumnHeader("counterParty", StringConstants.COUNTER_PARTY);
 		table.setColumnHeader("costDetail", StringConstants.Cost_Detail);
+		table.setColumnHeader("paymentRole", StringConstants.Payment_Role);
 		table.setColumnHeader("amount", StringConstants.Total_Amount);
 		table.setColumnHeader("balAmount", StringConstants.Bal_Amount);
 		table.setColumnHeader("percentage", StringConstants.Percentage);
@@ -753,10 +753,10 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 		table.addContainerProperty("resrouceRef", Label.class, null);
 		table.addContainerProperty("costId", Label.class, null);
 		table.addContainerProperty("costType", Label.class, null);
-		table.addContainerProperty("paymentRole", Label.class, null);
 		table.addContainerProperty("counterParty", Label.class, null);
 		table.addContainerProperty("costDetail", Label.class, null);
 		table.addContainerProperty("balAmount", Label.class, null);
+		table.addContainerProperty("paymentRole", Label.class, null);
 		table.addContainerProperty("amount", Label.class, null);
 		table.addContainerProperty("percentage", TextField.class, null);
 		table.addContainerProperty("payAmount", TextField.class, null);
@@ -764,8 +764,8 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 
 		table.addContainerProperty("action", Button.class, null);
 
-		table.setVisibleColumns("contractRef", "resrouceRef", "costId", "costType", "paymentRole", "counterParty",
-				"costDetail", "amount", "balAmount", "percentage", "payAmount", "currency", "action");
+		table.setVisibleColumns("contractRef", "resrouceRef", "costId", "costType",  "counterParty","costDetail",
+				 "paymentRole","amount", "balAmount", "percentage", "payAmount", "currency", "action");
 		table.setFooterVisible(true);
 		table.setColumnFooter("contractRef", "Summary");
 		table.setWidth("100%");
@@ -1169,15 +1169,15 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 
 			Button remove = new Button(StringConstants.Remove);
 			remove.addClickListener(new RowDeleteListener(new Integer(j)));
-
+			/*222*/
 			Object[] linesTypical = new Object[13];
 			linesTypical[0] = contractRef;
 			linesTypical[1] = resourceRef;
 			linesTypical[2] = costId;
 			linesTypical[3] = costType;
-			linesTypical[4] = paymentRole;
-			linesTypical[5] = counterParty;
-			linesTypical[6] = costDetail;
+			linesTypical[4] = counterParty;
+			linesTypical[5] = costDetail;
+			linesTypical[6] = paymentRole;
 			linesTypical[7] = amount;
 			linesTypical[8] = balAmount;
 			linesTypical[9] = percentage;
@@ -1544,9 +1544,9 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 			linesTypical[1] = resourceRef;
 			linesTypical[2] = costId;
 			linesTypical[3] = costType;
-			linesTypical[4] = paymentRole;
-			linesTypical[5] = counterParty;
-			linesTypical[6] = costDetail;
+			linesTypical[4] = counterParty;
+			linesTypical[5] = costDetail;
+			linesTypical[6] = paymentRole;
 			linesTypical[7] = amount;
 			linesTypical[8] = balAmount;
 			linesTypical[9] = percentage;

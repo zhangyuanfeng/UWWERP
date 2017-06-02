@@ -158,8 +158,8 @@ public class AddContractInvoiceDetailWindow extends Window {
 		table.setColumnHeader("contractresource", StringConstants.Cost_Center);
 		table.setColumnHeader("costType", StringConstants.Cost_Type);
 		table.setColumnHeader("counterParty", StringConstants.COUNTER_PARTY);
-		table.setColumnHeader("paymentRole", StringConstants.Payment_Role);
 		table.setColumnHeader("costDetail", StringConstants.Detail);
+		table.setColumnHeader("paymentRole", StringConstants.Payment_Role);
 		table.setColumnHeader("amount", StringConstants.Total_Amount);
 		table.setColumnHeader("balAmount", StringConstants.Bal_Amount);
 		table.setColumnHeader("currency", StringConstants.Currency);
@@ -177,7 +177,7 @@ public class AddContractInvoiceDetailWindow extends Window {
 		table.addContainerProperty("currency", Label.class, null);
 		table.addContainerProperty("id", Label.class, null);
 
-		table.setVisibleColumns("select", "id", "contractresource", "costType", "counterParty", "paymentRole", "costDetail", "amount",
+		table.setVisibleColumns("select", "id", "contractresource", "costType", "counterParty", "costDetail", "paymentRole","amount",
 				"balAmount", "currency");
 		mainLayout.addComponent(table);
 		// 提交
@@ -339,8 +339,8 @@ public class AddContractInvoiceDetailWindow extends Window {
 			linesTypical[2] = resourceRef;
 			linesTypical[3] = costType;
 			linesTypical[4] = counterParty;
-			linesTypical[5] = paymentRole;
-			linesTypical[6] = costDetail;
+			linesTypical[5] = costDetail;
+			linesTypical[6] = paymentRole;
 			linesTypical[7] = amount;
 			linesTypical[8] = balAmount;
 			linesTypical[9] = currency;
