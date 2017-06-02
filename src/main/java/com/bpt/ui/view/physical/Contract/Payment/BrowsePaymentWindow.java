@@ -380,18 +380,14 @@ public class BrowsePaymentWindow extends Window implements InvoiceRefresh {
 			Object invoiceRef = null;
 
 			ContractInvoice contractInvoice = paymentDetail.getContractInvoice();
-			if (contractInvoice.getInvoiceType().getId() == ItemConstants.ITEM_INVOICE_PROVISION) {
-				Button btn = new Button(contractInvoice.getInvoiceRef());
-				btn.addStyleName("link erp-txt-blue");
-				btn.addClickListener(e -> {
-					ViewContractInvoiceWindow window = new ViewContractInvoiceWindow(context, this);
-					window.initEditData(contractInvoice);
-					UI.getCurrent().addWindow(window);
-				});
-				invoiceRef = btn;
-			} else {
-				invoiceRef = new Label(contractInvoice.getInvoiceRef());
-			}
+			Button btn = new Button(contractInvoice.getInvoiceRef());
+			btn.addStyleName("link erp-txt-blue");
+			btn.addClickListener(e -> {
+				ViewContractInvoiceWindow window = new ViewContractInvoiceWindow(context, this);
+				window.initEditData(contractInvoice);
+				UI.getCurrent().addWindow(window);
+			});
+			invoiceRef = btn;
 
 			Label invoiceType = new Label();
 			if (paymentDetail.getContractInvoice().getInvoiceType() != null) {

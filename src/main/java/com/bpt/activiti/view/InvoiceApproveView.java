@@ -466,18 +466,14 @@ public class InvoiceApproveView extends CustomComponent implements LinkInvoiceSe
 			payAmount.setValue(NumberUtils.doubleToString(invoiceDetail.getAmount()));
 
 			Object costId = null;
-            if(contractCost.getCostType().getId() == ItemConstants.ITEM_Provisional_Price_Cost){
-                Button btn = new Button(contractCost.getId().toString());
-                btn.addStyleName("link erp-txt-blue");
-                btn.addClickListener(e -> {
-                    BrowseContractCostWindow browseContractCostWindow = context.getBean(BrowseContractCostWindow.class);
-                    browseContractCostWindow.initBrowseData(contractCost);
-                    UI.getCurrent().addWindow(browseContractCostWindow);
-                });
-                costId = btn;
-            }else{
-                costId = new Label(contractCost.getId().toString());
-            }
+            Button btn = new Button(contractCost.getId().toString());
+            btn.addStyleName("link erp-txt-blue");
+            btn.addClickListener(e -> {
+                BrowseContractCostWindow browseContractCostWindow = context.getBean(BrowseContractCostWindow.class);
+                browseContractCostWindow.initBrowseData(contractCost);
+                UI.getCurrent().addWindow(browseContractCostWindow);
+            });
+            costId = btn;
 			
 			
 			Button remove = new Button("Remove");
