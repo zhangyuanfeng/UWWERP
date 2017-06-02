@@ -120,6 +120,7 @@ public class ContractDetailEventView extends CustomComponent implements Contract
 		table.setColumnHeader("locationName", StringConstants.Location);
 		table.setColumnHeader("Vessel", StringConstants.Vessel);
 		table.setColumnHeader("Resource", StringConstants.RESOURCE_REF);
+		table.setColumnHeader("CreateBy", StringConstants.OPERATION_USER);
 		table.setColumnHeader("Detail", StringConstants.Detail);
 		table.setColumnHeader("Action", StringConstants.ACTION);
 
@@ -191,6 +192,19 @@ public class ContractDetailEventView extends CustomComponent implements Contract
 			}
 		});
 		
+		table.addGeneratedColumn("CreateBy", new ColumnGenerator() {
+			@Override
+			public Object generateCell(final Table source, final Object itemId, Object columnId) {
+				ContractShipmentEvent elementData = (ContractShipmentEvent) itemId;
+				if (elementData.getCreateBy() != null)
+					return new Label(elementData.getCreateBy().getUserid());
+				else
+					return new Label();
+
+			}
+		});
+		
+		
 		table.addGeneratedColumn("Detail", new ColumnGenerator() {
 			@Override
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
@@ -225,7 +239,7 @@ public class ContractDetailEventView extends CustomComponent implements Contract
 			}
 		});
 
-		table.setVisibleColumns("eventType", "eventName", "eventTime", "locationName", "Vessel", "Resource", "Detail",
+		table.setVisibleColumns("eventType", "eventName", "eventTime", "locationName", "Vessel", "Resource", "CreateBy","Detail",
 				"Action");
 		table.setWidth("100%");
 		panel.addBodyContent(table);

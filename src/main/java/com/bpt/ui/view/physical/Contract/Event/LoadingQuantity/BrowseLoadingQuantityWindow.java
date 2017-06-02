@@ -15,6 +15,7 @@ import com.bpt.entity.Contractresource;
 import com.bpt.entity.Item;
 import com.bpt.entity.Ladingbill;
 import com.bpt.entity.Ship;
+import com.bpt.entity.User;
 import com.bpt.service.BLMappingService;
 import com.bpt.service.BLResourceMappingService;
 import com.bpt.service.ContractShipmentEventService;
@@ -44,6 +45,7 @@ public class BrowseLoadingQuantityWindow extends Window {
 	private Label shipNameValue;
 	private Label portOfLoadingValue;
 	private Label portOfDischargeValue;
+	private Label operatorValue;
 	private Table mappingTable;
 	private SimpleDateFormat format = new SimpleDateFormat("yyyy-MM-dd hh:mm:ss");
 	private BeanItemContainer<Ladingbill> mappingContainer;
@@ -112,11 +114,23 @@ public class BrowseLoadingQuantityWindow extends Window {
 		table.setWidth("100%");
 		table.setColumnHeader("fileName", StringConstants.FILE_NAME);
 		table.setColumnHeader("fileDescription", StringConstants.File_Description);
+		table.setColumnHeader("upLoadUser", StringConstants.UpLoad_User);
 		table.setColumnHeader("action", StringConstants.ACTION);
 
 		contractEventFileContainer = new BeanItemContainer<ContractEventFile>(ContractEventFile.class);
 		table.setContainerDataSource(contractEventFileContainer);
 
+		table.addGeneratedColumn("upLoadUser", new ColumnGenerator() {
+			@Override
+			public Object generateCell(Table source, Object itemId, Object columnId) {
+				ContractEventFile contractEventFile = (ContractEventFile) itemId;
+				if (contractEventFile.getUpLoadUser() == null)
+					return null;
+				else
+					return new Label(contractEventFile.getUpLoadUser().getUserid());
+			}
+		});
+		
 		// 操作
 		table.addGeneratedColumn("action", new ColumnGenerator() {
 			@Override
@@ -138,7 +152,7 @@ public class BrowseLoadingQuantityWindow extends Window {
 			}
 		});
 
-		table.setVisibleColumns("fileName", "fileDescription", "action");
+		table.setVisibleColumns("fileName", "fileDescription", "upLoadUser","action");
 		return table;
 	}
 
@@ -241,7 +255,16 @@ public class BrowseLoadingQuantityWindow extends Window {
 		mainLayout.addComponent(portOfDischargeLabel, 0, 1);
 		portOfDischargeValue = new Label();
 		portOfDischargeValue.addStyleName("erp-form-control");
-		mainLayout.addComponent(portOfDischargeValue, 1, 1, 3, 1);
+		mainLayout.addComponent(portOfDischargeValue, 1, 1);
+		
+		
+		Label operatorLabel = new Label(StringConstants.OPERATION_USER);
+		operatorLabel.addStyleName("erp-control-label");
+		mainLayout.addComponent(operatorLabel, 2, 1);
+		operatorValue = new Label();
+		operatorValue.addStyleName("erp-form-control");
+		mainLayout.addComponent(operatorValue, 3, 1);
+		
 
 		return mainLayout;
 	}
@@ -289,14 +312,26 @@ public class BrowseLoadingQuantityWindow extends Window {
 		List<ContractShipmentEvent> events = contractShipmentEventService.findByContractresourceAndEventId(resource,
 				eventType);
 		Ship ship = null;
+		
 		for (ContractShipmentEvent event : events) {
+			if(event.getCreateBy() != null){
+				operatorValue.setValue(event.getCreateBy().getUserid());
+			}else{
+				operatorValue.setValue("");
+			}
+			
 			if (event.getVessel() != null) {
 				ship = event.getVessel();
 				break;
 			}
 		}
-		if (ship != null)
+		if (ship != null){
 			shipNameValue.setValue(ship.getName());
+		}else{
+			shipNameValue.setValue("");
+		}
+	
+	
 	}
 
 }

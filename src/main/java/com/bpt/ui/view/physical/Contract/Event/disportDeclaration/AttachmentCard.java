@@ -15,6 +15,7 @@ import com.vaadin.server.StreamResource;
 import com.vaadin.ui.Button;
 import com.vaadin.ui.CustomComponent;
 import com.vaadin.ui.HorizontalLayout;
+import com.vaadin.ui.Label;
 import com.vaadin.ui.Table;
 import com.vaadin.ui.Table.ColumnGenerator;
 
@@ -36,7 +37,20 @@ public class AttachmentCard extends CustomComponent {
 		
 		table.setColumnHeader("fileName",StringConstants.FILE_NAME);
 		table.setColumnHeader("fileDescription",StringConstants.File_Description);
+		table.setColumnHeader("upLoadUser", StringConstants.UpLoad_User);
 		table.setColumnHeader("action",StringConstants.ACTION);
+		
+		table.addGeneratedColumn("upLoadUser", new ColumnGenerator() {
+			@Override
+			public Object generateCell(Table source, Object itemId, Object columnId) {
+				ContractEventFile contractEventFile = (ContractEventFile) itemId;
+				if (contractEventFile.getUpLoadUser() == null)
+					return null;
+				else
+					return new Label(contractEventFile.getUpLoadUser().getUserid());
+			}
+		});
+		
 		
 		table.addGeneratedColumn("action", new ColumnGenerator()
 		{ // or instead of "Action" you can add ""
@@ -57,7 +71,7 @@ public class AttachmentCard extends CustomComponent {
 			}
 		});
 		
-		table.setVisibleColumns("fileName","fileDescription", "action");
+		table.setVisibleColumns("fileName","fileDescription", "upLoadUser","action");
 	}
 	
 	public void init(Set<ContractEventFile> contractEventFileList){
