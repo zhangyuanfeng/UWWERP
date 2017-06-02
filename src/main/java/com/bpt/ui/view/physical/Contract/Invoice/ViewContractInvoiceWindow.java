@@ -438,19 +438,14 @@ public class ViewContractInvoiceWindow extends Window {
             Label payAmount = new Label(df.format(payAmountValue));
             
             Object costId = null;
-            if(contractCost.getCostType().getId() == ItemConstants.ITEM_Provisional_Price_Cost){
-                Button btn = new Button(contractCost.getId().toString());
-                btn.addStyleName("link erp-txt-blue");
-                btn.addClickListener(e -> {
-                    BrowseContractCostWindow browseContractCostWindow = context.getBean(BrowseContractCostWindow.class);
-                    browseContractCostWindow.initBrowseData(contractCost);
-                    UI.getCurrent().addWindow(browseContractCostWindow);
-                });
-                costId = btn;
-            }else{
-                costId = new Label(contractCost.getId().toString());
-            }
-            
+            Button btn = new Button(contractCost.getId().toString());
+            btn.addStyleName("link erp-txt-blue");
+            btn.addClickListener(e -> {
+                BrowseContractCostWindow browseContractCostWindow = context.getBean(BrowseContractCostWindow.class);
+                browseContractCostWindow.initBrowseData(contractCost);
+                UI.getCurrent().addWindow(browseContractCostWindow);
+            });
+            costId = btn;
             
  
             Object[] linesTypical = new Object[12];
