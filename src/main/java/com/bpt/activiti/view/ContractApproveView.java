@@ -1565,6 +1565,7 @@ public class ContractApproveView extends CustomComponent {
 
 		provisionalPriceTable.addStyleName("erp-table erp-table-striped");
 		if ((contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractAmend
+				|| contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractAmendPost
 				|| contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractAmendReject)
 				&& amendResource != null && amendProvisionalPriceList != null) {
 			provisionalPriceTable.addStyleName("erp-table erp-table-striped erp-table-border-red");
@@ -1647,6 +1648,7 @@ public class ContractApproveView extends CustomComponent {
 
 		// 增加amend以后的数据
 		if ((contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractAmend
+				|| contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractAmendPost
 				|| contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractAmendReject)
 				&& amendResource != null && amendProvisionalPriceList != null && amendProvisionalPriceList.size() > 0) {
 			Table amendProvisionalPriceTable = new Table();
@@ -1723,6 +1725,7 @@ public class ContractApproveView extends CustomComponent {
 		Table finalPriceTable = new Table();
 		finalPriceTable.addStyleName("erp-table erp-table-striped");
 		if ((contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractAmend
+				|| contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractAmendPost
 				|| contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractAmendReject)
 				&& amendResource != null && amendFinalPriceList != null && amendFinalPriceList.size() > 0) {
 			finalPriceTable.addStyleName("erp-table erp-table-striped erp-table-border-red");
@@ -1810,6 +1813,7 @@ public class ContractApproveView extends CustomComponent {
 		resourceLayout.addComponents(finalPriceTable);
 
 		if ((contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractAmend
+				|| contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractAmendPost
 				|| contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractAmendReject)
 				&& amendResource != null && amendFinalPriceList != null && amendFinalPriceList.size() > 0) {
 

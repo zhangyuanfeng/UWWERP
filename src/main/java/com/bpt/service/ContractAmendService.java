@@ -87,6 +87,13 @@ public class ContractAmendService {
 		
 		List<Contractresource> list = this.contractresourceService.findByContract(contract);
 		for (Contractresource resource:list){
+			
+			ContractresourceAmend amendResource = this.contractresourceAmendService.findOne(resource.getId());
+			
+			if (amendResource==null){
+				continue;
+			}
+			
 			List<ContractResourcePrice> prices = this.contractresourcePriceService.findByContractRresource(resource);
 			for (ContractResourcePrice price:prices){
 				this.resourcePriceQPService.deleteByContractResourcePrice(price);
@@ -95,11 +102,6 @@ public class ContractAmendService {
 				this.contractresourcePriceService.delete(price);
 			}
 			
-			ContractresourceAmend amendResource = this.contractresourceAmendService.findOne(resource.getId());
-			
-			if (amendResource==null){
-				continue;
-			}
 			List<ContractResourcePriceAmend> amendPrices = this.contractResourcePriceAmendService.findByResourceId(resource.getId());
 			for (ContractResourcePriceAmend amendPrice:amendPrices){
 				
