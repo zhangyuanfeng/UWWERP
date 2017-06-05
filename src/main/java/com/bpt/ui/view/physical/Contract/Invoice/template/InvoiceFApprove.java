@@ -1,7 +1,6 @@
 package com.bpt.ui.view.physical.Contract.Invoice.template;
 
 import java.math.BigDecimal;
-import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -36,20 +35,22 @@ public class InvoiceFApprove extends ApproveFile {
 		
 		String quantity = StringUtils.ObjectToString(main.get("${quantityStt}"));
 		String quantityDry = StringUtils.ObjectToString(main.get("${quantityDryStt}"));
-		String uint = StringUtils.ObjectToString(main.get("${uint}"));
-		if (uint.toLowerCase().equals("dmt") && quantityDry.matches("^\\d+(.\\d*)?$") && NumberUtils.parseFloat(quantityDry)!=0) {
-			BigDecimal price = new BigDecimal(amount);
-			price = price.divide(new BigDecimal(quantityDry), 2, BigDecimal.ROUND_HALF_UP);
-			
-			main.put("${provisionalPrice}", price.toString());
-		} else {
-			if (quantity.matches("^\\d+(.\\d*)?$")  && NumberUtils.parseFloat(quantity)!=0) {
+		String uint = StringUtils.ObjectToString(main.get("${priceUint}"));
+//		if (uint.toLowerCase().equals("dmt")) {
+			if (quantityDry.matches("^\\d+(.\\d*)?$") && NumberUtils.parseFloat(quantityDry)!=0) {
 				BigDecimal price = new BigDecimal(amount);
-				price = price.divide(new BigDecimal(quantity), 2, BigDecimal.ROUND_HALF_UP);
+				price = price.divide(new BigDecimal(quantityDry), 2, BigDecimal.ROUND_HALF_UP);
 				
-				main.put("${provisionalPrice}", price.toString());
+				main.put("${unitPrice}", price.toString());
 			}
-		}
+//		} else {
+//			if (quantity.matches("^\\d+(.\\d*)?$")  && NumberUtils.parseFloat(quantity)!=0) {
+//				BigDecimal price = new BigDecimal(amount);
+//				price = price.divide(new BigDecimal(quantity), 2, BigDecimal.ROUND_HALF_UP);
+//				
+//				main.put("${unitPrice}", price.toString());
+//			}
+//		}
 		
 		Map<String, List<Map<String, String>>> blList = (Map<String, List<Map<String, String>>>) map.get("blList");
 		List<Map<String, String>> blTmpList = (List<Map<String, String>>) blList.get("blList");
