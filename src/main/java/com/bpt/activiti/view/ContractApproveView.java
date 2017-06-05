@@ -270,7 +270,7 @@ public class ContractApproveView extends CustomComponent {
 		offerConfirmationDate.addStyleName("erp-form-control");
 
 		layoutConfirmationDate = new HorizontalLayout();
-
+		layoutConfirmationDate.setWidth("100%");
 		layoutConfirmationDate.addComponent(offerConfirmationDate);
 
 		// 录入日期，BE-482
@@ -1572,7 +1572,7 @@ public class ContractApproveView extends CustomComponent {
 		}
 
 		provisionalPriceTable.setCaption("Provisional Price");
-		provisionalPriceTable.setWidth("90%");
+		provisionalPriceTable.setWidth("100%");
 		BeanItemContainer provisionalPriceContainer = new BeanItemContainer<ContractResourcePrice>(
 				ContractResourcePrice.class);
 		provisionalPriceTable.setContainerDataSource(provisionalPriceContainer);
@@ -1588,6 +1588,7 @@ public class ContractApproveView extends CustomComponent {
 		provisionalPriceTable.setColumnHeader("componentDetail", "Detail");
 		provisionalPriceTable.setColumnHeader("uom", "UOM");
 		provisionalPriceTable.setColumnHeader("precision", "Precision");
+		provisionalPriceTable.setColumnHeader("floorPriceApplicable", StringConstants.Floor_Price_Applicable);
 		provisionalPriceTable.setColumnHeader("action", "Action");
 
 		provisionalPriceTable.addGeneratedColumn("uom", new ColumnGenerator() {
@@ -1600,7 +1601,16 @@ public class ContractApproveView extends CustomComponent {
 					return new Label(elementData.getUomType().getName());
 			}
 		});
-
+		provisionalPriceTable.addGeneratedColumn("floorPriceApplicable", new ColumnGenerator() {
+			@Override
+			public Object generateCell(final Table source, final Object itemId, Object columnId) {
+				ContractResourcePrice elementData = (ContractResourcePrice) itemId;
+				CheckBox IsFloorPrice = new CheckBox();
+				IsFloorPrice.setEnabled(false);
+				IsFloorPrice.setValue(elementData.getIsFloorPrice());
+				return IsFloorPrice;
+			}
+		});
 		provisionalPriceTable.addGeneratedColumn("action", new ColumnGenerator() {
 			@Override
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
@@ -1642,7 +1652,8 @@ public class ContractApproveView extends CustomComponent {
 				return operationLayout;
 			}
 		});
-		provisionalPriceTable.setVisibleColumns("componentName", "componentDetail", "uom", "precision", "action");
+		provisionalPriceTable.setVisibleColumns("componentName", "componentDetail", "uom", "precision",
+				"floorPriceApplicable", "action");
 
 		resourceLayout.addComponents(provisionalPriceTable);
 
@@ -1654,7 +1665,7 @@ public class ContractApproveView extends CustomComponent {
 			Table amendProvisionalPriceTable = new Table();
 			amendProvisionalPriceTable.addStyleName("erp-table erp-table-striped");
 			amendProvisionalPriceTable.setCaption("Provisional Price");
-			amendProvisionalPriceTable.setWidth("90%");
+			amendProvisionalPriceTable.setWidth("100%");
 			BeanItemContainer<ContractResourcePriceAmend> amendProvisionalPriceContainer = new BeanItemContainer<ContractResourcePriceAmend>(
 					ContractResourcePriceAmend.class);
 			amendProvisionalPriceTable.setContainerDataSource(amendProvisionalPriceContainer);
@@ -1671,6 +1682,7 @@ public class ContractApproveView extends CustomComponent {
 			amendProvisionalPriceTable.setColumnHeader("componentDetail", "Detail");
 			amendProvisionalPriceTable.setColumnHeader("uom", "UOM");
 			amendProvisionalPriceTable.setColumnHeader("precision", "Precision");
+			amendProvisionalPriceTable.setColumnHeader("floorPriceApplicable", StringConstants.Floor_Price_Applicable);
 			amendProvisionalPriceTable.setColumnHeader("action", "Action");
 
 			amendProvisionalPriceTable.addGeneratedColumn("uom", new ColumnGenerator() {
@@ -1683,7 +1695,16 @@ public class ContractApproveView extends CustomComponent {
 						return new Label(elementData.getUomType().getName());
 				}
 			});
-
+			amendProvisionalPriceTable.addGeneratedColumn("floorPriceApplicable", new ColumnGenerator() {
+				@Override
+				public Object generateCell(final Table source, final Object itemId, Object columnId) {
+					ContractResourcePrice elementData = (ContractResourcePrice) itemId;
+					CheckBox IsFloorPrice = new CheckBox();
+					IsFloorPrice.setEnabled(false);
+					IsFloorPrice.setValue(elementData.getIsFloorPrice());
+					return IsFloorPrice;
+				}
+			});
 			amendProvisionalPriceTable.addGeneratedColumn("action", new ColumnGenerator() {
 				@Override
 				public Object generateCell(final Table source, final Object itemId, Object columnId) {
@@ -1716,7 +1737,7 @@ public class ContractApproveView extends CustomComponent {
 				}
 			});
 			amendProvisionalPriceTable.setVisibleColumns("componentName", "componentDetail", "uom", "precision",
-					"action");
+					"floorPriceApplicable", "action");
 
 			resourceLayout.addComponents(amendProvisionalPriceTable);
 
@@ -1731,7 +1752,7 @@ public class ContractApproveView extends CustomComponent {
 			finalPriceTable.addStyleName("erp-table erp-table-striped erp-table-border-red");
 		}
 		finalPriceTable.setCaption("Final Price");
-		finalPriceTable.setWidth("90%");
+		finalPriceTable.setWidth("100%");
 		BeanItemContainer finalPriceContainer = new BeanItemContainer<ContractResourcePrice>(
 				ContractResourcePrice.class);
 		finalPriceTable.setContainerDataSource(finalPriceContainer);
@@ -1739,6 +1760,7 @@ public class ContractApproveView extends CustomComponent {
 		finalPriceTable.setColumnHeader("componentDetail", "Detail");
 		finalPriceTable.setColumnHeader("uom", "UOM");
 		finalPriceTable.setColumnHeader("precision", "Precision");
+		finalPriceTable.setColumnHeader("floorPriceApplicable", StringConstants.Floor_Price_Applicable);
 		finalPriceTable.setColumnHeader("action", "Action");
 
 		Item finalPriceType = new Item();
@@ -1757,7 +1779,16 @@ public class ContractApproveView extends CustomComponent {
 					return new Label();
 			}
 		});
-
+		finalPriceTable.addGeneratedColumn("floorPriceApplicable", new ColumnGenerator() {
+			@Override
+			public Object generateCell(final Table source, final Object itemId, Object columnId) {
+				ContractResourcePrice elementData = (ContractResourcePrice) itemId;
+				CheckBox IsFloorPrice = new CheckBox();
+				IsFloorPrice.setEnabled(false);
+				IsFloorPrice.setValue(elementData.getIsFloorPrice());
+				return IsFloorPrice;
+			}
+		});
 		finalPriceTable.addGeneratedColumn("action", new ColumnGenerator() {
 			@Override
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
@@ -1808,7 +1839,8 @@ public class ContractApproveView extends CustomComponent {
 				return operationLayout;
 			}
 		});
-		finalPriceTable.setVisibleColumns("componentName", "componentDetail", "uom", "precision", "action");
+		finalPriceTable.setVisibleColumns("componentName", "componentDetail", "uom", "precision",
+				"floorPriceApplicable", "action");
 
 		resourceLayout.addComponents(finalPriceTable);
 
@@ -1821,7 +1853,7 @@ public class ContractApproveView extends CustomComponent {
 			Table amendFinalPriceTable = new Table();
 			amendFinalPriceTable.addStyleName("erp-table erp-table-striped");
 			amendFinalPriceTable.setCaption("Final Price");
-			amendFinalPriceTable.setWidth("90%");
+			amendFinalPriceTable.setWidth("100%");
 			BeanItemContainer<ContractResourcePriceAmend> amendFinalPriceContainer = new BeanItemContainer<ContractResourcePriceAmend>(
 					ContractResourcePriceAmend.class);
 			amendFinalPriceTable.setContainerDataSource(amendFinalPriceContainer);
@@ -1829,6 +1861,8 @@ public class ContractApproveView extends CustomComponent {
 			amendFinalPriceTable.setColumnHeader("componentDetail", "Detail");
 			amendFinalPriceTable.setColumnHeader("uom", "UOM");
 			amendFinalPriceTable.setColumnHeader("precision", "Precision");
+			amendFinalPriceTable.setColumnHeader("floorPriceApplicable", StringConstants.Floor_Price_Applicable);
+
 			amendFinalPriceTable.setColumnHeader("action", "Action");
 
 			amendFinalPriceContainer.addAll(amendFinalPriceList);
@@ -1847,7 +1881,16 @@ public class ContractApproveView extends CustomComponent {
 						return new Label();
 				}
 			});
-
+			amendFinalPriceTable.addGeneratedColumn("floorPriceApplicable", new ColumnGenerator() {
+				@Override
+				public Object generateCell(final Table source, final Object itemId, Object columnId) {
+					ContractResourcePrice elementData = (ContractResourcePrice) itemId;
+					CheckBox IsFloorPrice = new CheckBox();
+					IsFloorPrice.setEnabled(false);
+					IsFloorPrice.setValue(elementData.getIsFloorPrice());
+					return IsFloorPrice;
+				}
+			});
 			amendFinalPriceTable.addGeneratedColumn("action", new ColumnGenerator() {
 				@Override
 				public Object generateCell(final Table source, final Object itemId, Object columnId) {
@@ -1881,7 +1924,8 @@ public class ContractApproveView extends CustomComponent {
 					return operationLayout;
 				}
 			});
-			amendFinalPriceTable.setVisibleColumns("componentName", "componentDetail", "uom", "precision", "action");
+			amendFinalPriceTable.setVisibleColumns("componentName", "componentDetail", "uom", "precision",
+					"floorPriceApplicable", "action");
 
 			resourceLayout.addComponents(amendFinalPriceTable);
 		}
