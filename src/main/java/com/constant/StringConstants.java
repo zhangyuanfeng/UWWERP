@@ -764,7 +764,7 @@ public class StringConstants {
 			+ "BALANCE_PAYMENT_SUMMARY.sql";
 	public static final String WEEKLY_PAYMENT_Query = "reportSql" + File.separator + "WEEKLY_PAYMENT.sql";
 	public static final String ELEMENT_Report_Query = "reportSql" + File.separator + "Element.sql";
-	
+
 	public static final String WMT = "WMT";
 	public static final String DMT = "DMT";
 	public static final String WATER = "Moisture";
@@ -1319,7 +1319,7 @@ public class StringConstants {
 	public static final String Settling_Amt = "Settling Amt";
 
 	public static final String OFFER_CONFIRM_DATE = "Offer Confirm Date";
-	
+
 	public static final String New_LongTermContract = "New Long Term Contract";
 	public static final String LongTermContract_ref = "Long Term Contract Ref.";
 	public static final String LongTermContract_Counterparty = "Long Term Contract Counterparty";
@@ -1329,4 +1329,8 @@ public class StringConstants {
 	public static final String LongTermContractExpired_Date = "Long Term Contract Expired Date";
 	public static final String LongTermContract_Detail = "Long Term Contract Detail";
 	public static final String LongTermContractCreate_Date = "Long Term Contract Create Date";
+
+	// tr
+	public static final String Job_No = "Job No.";
+	public static final String Bank_Name = "Bank Name";
 }

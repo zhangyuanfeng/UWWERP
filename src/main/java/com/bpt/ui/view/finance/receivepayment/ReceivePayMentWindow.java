@@ -1,18 +1,19 @@
 package com.bpt.ui.view.finance.receivepayment;
-
+ 
 import java.util.Date;
 import java.util.List;
-
+ 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
-
+ 
 import com.bpt.entity.BankAccount;
 import com.bpt.entity.Company;
 import com.bpt.entity.Contract;
 import com.bpt.entity.ContractPayment;
 import com.bpt.entity.Item;
+import com.bpt.entity.ItemGroup;
 import com.bpt.entity.LcResourceMapping;
 import com.bpt.entity.Letterofcredit;
 import com.bpt.entity.User;
@@ -40,332 +41,333 @@ import com.vaadin.ui.UI;
 import com.vaadin.ui.VerticalLayout;
 import com.vaadin.ui.Window;
 import com.vaadin.ui.AbstractSelect.ItemCaptionMode;
-
+ 
 @SuppressWarnings("serial")
 @Component
 @Scope("prototype")
 public class ReceivePayMentWindow extends Window implements SelectContractAfter {
-
-	private Button submitBtn;
-	private TextField paymentRef;
-	private ComboBox counterPartyBox;
-	private TextField amount;
-	private ComboBox currencyBox;
-	private ComboBox bankBox;
-	private ComboBox accountBox;
-	private ComboBox modeBox;
-	private DateField paymentDate;
-	private ComboBox contractIdBox;
-	private Button selectBtn;
-	
-	private Letterofcredit lc;
-	private Label LCIdValueLabel;
-
-	private CompanyService companyService;
-	private BankAccountService bankAccountService;
-	private ItemService itemService;
-	private ContractPaymentService contractPaymentService;
-	private ApplicationContext context;
-	private BeanItemContainer<Contract>  contractContainer;
-
-	public ReceivePayMentWindow(@Autowired ApplicationContext context) {
-		super();
-		center();
-		setCaption(StringConstants.Add_receive_payment);
-		setModal(true);
-		this.context = context;
-		companyService = context.getBean(CompanyService.class);
-		bankAccountService = context.getBean(BankAccountService.class);
-		itemService = context.getBean(ItemService.class);
-		contractPaymentService = context.getBean(ContractPaymentService.class);
-
-		initUI();
-		initEvent();
-	}
-
-	public void initUI() {
-		Panel panel = new Panel();
-
-		VerticalLayout mainLayout = new VerticalLayout();
-		mainLayout.addStyleName("erp-p-15 erp-componentAutoHeight erp-scrollable-y");
-		mainLayout.setSpacing(true);
-		panel.setContent(mainLayout);
-
-		// 编辑布局
-		GridLayout grid = buidGrid();
-		mainLayout.addComponent(grid);
-
-		// 按钮
-		HorizontalLayout btnLayout = new HorizontalLayout();
-		btnLayout.setWidth("100%");
-		submitBtn = new Button(StringConstants.SUBMIT);
-		submitBtn.addStyleName("erp-btn erp-primary");
-		btnLayout.addComponent(submitBtn);
-		btnLayout.setComponentAlignment(submitBtn, Alignment.MIDDLE_CENTER);
-		mainLayout.addComponent(btnLayout);
-
-		setContent(panel);
-	}
-
-	public GridLayout buidGrid() {
-		GridLayout editGrid = new GridLayout(6, 4);
-		editGrid.addStyleName("erp-form");
-		editGrid.setSpacing(true);
-		editGrid.setWidth("100%");
-
-		Label paymentRefLabel = new Label(StringConstants.Payment_Ref);
-		paymentRefLabel.addStyleName("erp-form-label");
-		editGrid.addComponent(paymentRefLabel, 0, 0);
-		paymentRef = new TextField();
-		paymentRef.addStyleName("erp-form-control");
-		editGrid.addComponent(paymentRef, 1, 0);
-
-		Label counterPartyLabel = new Label(StringConstants.COUNTER_PARTY);
-		counterPartyLabel.addStyleName("erp-form-label");
-		editGrid.addComponent(counterPartyLabel, 2, 0);
-		counterPartyBox = new ComboBox();
-		counterPartyBox.setRequired(true);
-		List<Company> CounterpartyValueList = companyService.findAll();
-		BeanItemContainer<Company> CounterpartyValueContainer = new BeanItemContainer<Company>(Company.class);
-		CounterpartyValueContainer.addAll(CounterpartyValueList);
-		counterPartyBox.setContainerDataSource(CounterpartyValueContainer);
-		counterPartyBox.setItemCaptionMode(ItemCaptionMode.PROPERTY);
-		counterPartyBox.setItemCaptionPropertyId("companyCode");
-		counterPartyBox.addStyleName("erp-form-control");
-		editGrid.addComponent(counterPartyBox, 3, 0);
-
-		Label amountLabel = new Label(StringConstants.AMOUNT);
-		amountLabel.addStyleName("erp-form-label");
-		editGrid.addComponent(amountLabel, 4, 0);
-		amount = new TextField();
-		amount.setRequiredError("Amount Ref can not be null");
-		amount.addValidator(
-				new RegexpValidator("^[-+]?[0-9]+(.\\d{0,3})?$", "The Amount is a Double and has 1-3 decimal places."));
-		amount.addStyleName("erp-form-control");
-		amount.setRequired(true);
-		editGrid.addComponent(amount, 5, 0);
-
-		Label currencyLabel = new Label(StringConstants.Currency);
-		currencyLabel.addStyleName("erp-form-label");
-		editGrid.addComponent(currencyLabel, 0, 1);
-		currencyBox = new ComboBox();
-		currencyBox.setRequired(true);
-		List<Item> currencyList = itemService.findByGroup(ItemConstants.GROUP_CURRENCY_TYPE);
-		BeanItemContainer<Item> currencyContainer = new BeanItemContainer<Item>(Item.class);
-		currencyContainer.addAll(currencyList);
-		currencyBox.setContainerDataSource(currencyContainer);
-		currencyBox.setItemCaptionMode(ItemCaptionMode.PROPERTY);
-		currencyBox.setItemCaptionPropertyId("name");
-		currencyBox.addStyleName("erp-form-control");
-		editGrid.addComponent(currencyBox, 1, 1);
-
-		Label bankLabel = new Label(StringConstants.Bank);
-		bankLabel.addStyleName("erp-form-label");
-		editGrid.addComponent(bankLabel, 2, 1);
-		bankBox = new ComboBox();
-		bankBox.addStyleName("erp-form-control");
-		editGrid.addComponent(bankBox, 3, 1);
-		
-		Company PSU = companyService.findByCode("PSU");
-		List<Company> BankValueList = bankAccountService.findCompanyBank(PSU);
-		BeanItemContainer<Company> BankValueContainer = new BeanItemContainer<Company>(Company.class);
-		BankValueContainer.addAll(BankValueList);
-		bankBox.setContainerDataSource(BankValueContainer);
-		bankBox.setItemCaptionMode(ItemCaptionMode.PROPERTY);
-		bankBox.setItemCaptionPropertyId("companyCode");
-
-		Label accountLabel = new Label(StringConstants.USER_ACCOUNT);
-		accountLabel.addStyleName("erp-form-label");
-		editGrid.addComponent(accountLabel, 4, 1);
-		accountBox = new ComboBox();
-		accountBox.addStyleName("erp-form-control");
-		editGrid.addComponent(accountBox, 5, 1);
-
-		Label paymentDateLabel = new Label(StringConstants.Payment_Date);
-		paymentDateLabel.addStyleName("erp-form-label");
-		editGrid.addComponent(paymentDateLabel, 0, 2);
-		paymentDate = new DateField();
-		paymentDate.addStyleName("erp-form-control");
-		editGrid.addComponent(paymentDate, 1, 2);
-
-		Label contractIdLabel = new Label(StringConstants.CONTRACT_REFERENCE);
-		contractIdLabel.addStyleName("erp-form-label");
-		editGrid.addComponent(contractIdLabel, 2, 2);
-
-		HorizontalLayout selectLayout = new HorizontalLayout();
-		selectLayout.setSpacing(true);
-		contractIdBox = new ComboBox();	
-		contractContainer=new BeanItemContainer<Contract>(Contract.class);
-		contractIdBox.setContainerDataSource(contractContainer);
-		contractIdBox.setItemCaptionMode(ItemCaptionMode.PROPERTY);
-		contractIdBox.setItemCaptionPropertyId("contractId");
-		contractIdBox.setEnabled(false);
-		contractIdBox.setRequired(true);
-		selectBtn = new Button("Select");
-		contractIdBox.addStyleName("erp-form-control");
-		selectBtn.addStyleName("erp-btn erp-primary");
-		selectLayout.addComponents(contractIdBox, selectBtn);
-		editGrid.addComponent(selectLayout, 3, 2);
-		
-		Label LCIdLabel = new Label(StringConstants.LC_Reference);
-		LCIdLabel.addStyleName("erp-form-label");
-		editGrid.addComponent(LCIdLabel, 4, 2);
-		
-		LCIdValueLabel.addStyleName("erp-form-control");
-		editGrid.addComponent(LCIdValueLabel, 5, 2);
-		
-
-		Label modeLabel = new Label(StringConstants.Mode);
-		modeLabel.addStyleName("erp-form-label");
-		editGrid.addComponent(modeLabel, 0, 3);
-		modeBox = new ComboBox();
-		modeBox.addStyleName("erp-form-control");
-		modeBox.addItem("L/C");
-		modeBox.addItem("TT");
-		modeBox.setRequired(true);
-		editGrid.addComponent(modeBox, 1, 3);
-
-		return editGrid;
-
-	}
-
-	public void initEvent() {
-		amount.addValueChangeListener(e1 -> {
-			try {
-				String value = amount.getValue();
-				String newstr = amount.getValue().trim().replaceAll(",", "");
-
-				if (!value.equals(newstr)) {
-					amount.setValue(newstr);
-					return;
-				}
-				
-				amount.validate();
-				submitBtn.setEnabled(true);
-			} catch (InvalidValueException e2) {
-				NotificationUtil.error(e2.getMessage());
-				amount.setValidationVisible(true);
-				submitBtn.setEnabled(false);
-			}
-		});
-						
-		bankBox.addValueChangeListener(e -> {
-			List<BankAccount> AccountValueList = bankAccountService
-					.findByCompanyAndBank((Company) counterPartyBox.getValue(), (Company) bankBox.getValue());
-			BeanItemContainer<BankAccount> AccountValueContainer = new BeanItemContainer<BankAccount>(
-					BankAccount.class);
-			AccountValueContainer.addAll(AccountValueList);
-			accountBox.setContainerDataSource(AccountValueContainer);
-			accountBox.setItemCaptionMode(ItemCaptionMode.PROPERTY);
-			accountBox.setItemCaptionPropertyId("accountNo");
-		});
-		
-		modeBox.addValueChangeListener(e -> {
-			if(modeBox.getValue()!=null){
-				if("TT".equals(modeBox.getValue().toString())){
-					selectBtn.setEnabled(false);
-					contractIdBox.setRequired(false);
-				}else{
-					selectBtn.setEnabled(true);
-				}
-			}else{
-				selectBtn.setEnabled(true);
-			}
-		});
-
-		submitBtn.addClickListener(e -> {
-			if(modeBox.getValue()==null){
-				NotificationUtil.error("Payment Mode can not be bull");
-				return;
-			}
-			
-			if(counterPartyBox.getValue()==null){
-				NotificationUtil.error("Counter Party can not be null！");
-				return;
-			}
-			
-			if(currencyBox.getValue()==null){
-				NotificationUtil.error("Currency can not be bull");
-				return;
-			}
-				
-			if(amount.getValue().equals("")){
-				NotificationUtil.error("Amount can not be bull");
-				return;
-			}
-			
-			ContractPayment contractPayment = new ContractPayment();
-
-			contractPayment.setPaymentRef(paymentRef.getValue());
-
-			contractPayment.setCounterparty((Company) counterPartyBox.getValue());
-
-			if (!amount.getValue().equals(""))
-				contractPayment.setAmount(new Double(amount.getValue()));
-
-			contractPayment.setCurrency((Item) currencyBox.getValue());
-
-			contractPayment.setBankAccount((BankAccount) accountBox.getValue());
-
-			Item payRole = new Item();
-			payRole.setId(ItemConstants.ITEM_PAYMENT_ROLE_DEBET);
-			contractPayment.setPayRole(payRole);
-
-			Item paymentStatus = new Item();
-			paymentStatus.setId(ItemConstants.ITEM_PAYMENT_RECEIEVED);
-			contractPayment.setPaymentStatus(paymentStatus);
-
-			contractPayment.setCreateBy(getCurrentUser());
-
-			contractPayment.setCreateTime(new Date());
-			contractPayment.setPaymentDate(paymentDate.getValue());
-			contractPayment.setLc(lc);
-			if(!"TT".equals(modeBox.getValue().toString())){
-				if(contractIdBox.getValue()==null){
-					NotificationUtil.error("Contract Ref can not be bull");
-					return;
-				}
-				Item paymentTerm = new Item();
-				paymentTerm.setId(ItemConstants.ITEM_PAYMENT_LC);
-				contractPayment.setPaymentTerm(paymentTerm);
-				contractPayment.setContractId(((Contract) contractIdBox.getValue()).getId());
-			}else{
-				Item paymentTerm = new Item();
-				paymentTerm.setId(ItemConstants.ITEM_PAYMENT_TT);
-				contractPayment.setPaymentTerm(paymentTerm);
-			}
-			contractPaymentService.save(contractPayment);
-			
-			submitAfter();
-		});
-
-		selectBtn.addClickListener(e -> {
-			SelectContractWindow window = context.getBean(SelectContractWindow.class, this);
-			window.setWidth("760px");
-			UI.getCurrent().addWindow(window);
-		});
-	}
-
-	private User getCurrentUser() {
-		return (User) VaadinSession.getCurrent().getAttribute(User.class.getName());
-	}
-
-	@Override
-	public void selectAfter(LcResourceMapping lcResourceMapping) {
-		contractContainer.removeAllItems();	
-		contractContainer.addItem(lcResourceMapping.getResource().getContract());
-		contractIdBox.setValue(lcResourceMapping.getResource().getContract());
-		LCIdValueLabel.setValue(lcResourceMapping.getLetterofcredit().getLcReference());
-		lc = lcResourceMapping.getLetterofcredit();
-		
-	}
-
-	public void submitAfter(){
-		close();
-		UI.getCurrent().getNavigator().navigateTo(ReceivePayMent.RECEIVEPAYMENT_VIEW);
-		ReceivePayMent receivePayMent=(ReceivePayMent) UI.getCurrent().getNavigator().getCurrentView();
-		receivePayMent.refresh();
-		
-	}
-	
+ 
+    private Button submitBtn;
+    private TextField paymentRef;
+    private ComboBox counterPartyBox;
+    private TextField amount;
+    private ComboBox currencyBox;
+    private ComboBox bankBox;
+    private ComboBox accountBox;
+    private ComboBox modeBox;
+    private DateField paymentDate;
+    private ComboBox contractIdBox;
+    private Button selectBtn;
+    
+    private Letterofcredit lc;
+    private Label LCIdValueLabel = new Label();
+ 
+    private CompanyService companyService;
+    private BankAccountService bankAccountService;
+    private ItemService itemService;
+    private ContractPaymentService contractPaymentService;
+    private ApplicationContext context;
+    private BeanItemContainer<Contract>  contractContainer;
+    private BeanItemContainer<Item> itemContainer;
+ 
+    public ReceivePayMentWindow(@Autowired ApplicationContext context) {
+        super();
+        center();
+        setCaption(StringConstants.Add_receive_payment);
+        setModal(true);
+        this.context = context;
+        companyService = context.getBean(CompanyService.class);
+        bankAccountService = context.getBean(BankAccountService.class);
+        itemService = context.getBean(ItemService.class);
+        contractPaymentService = context.getBean(ContractPaymentService.class);
+ 
+        initUI();
+        initEvent();
+    }
+ 
+    public void initUI() {
+        Panel panel = new Panel();
+ 
+        VerticalLayout mainLayout = new VerticalLayout();
+        mainLayout.addStyleName("erp-p-15 erp-componentAutoHeight erp-scrollable-y");
+        mainLayout.setSpacing(true);
+        panel.setContent(mainLayout);
+ 
+        // 编辑布局
+        GridLayout grid = buidGrid();
+        mainLayout.addComponent(grid);
+ 
+        // 按钮
+        HorizontalLayout btnLayout = new HorizontalLayout();
+        btnLayout.setWidth("100%");
+        submitBtn = new Button(StringConstants.SUBMIT);
+        submitBtn.addStyleName("erp-btn erp-primary");
+        btnLayout.addComponent(submitBtn);
+        btnLayout.setComponentAlignment(submitBtn, Alignment.MIDDLE_CENTER);
+        mainLayout.addComponent(btnLayout);
+ 
+        setContent(panel);
+    }
+ 
+    public GridLayout buidGrid() {
+        GridLayout editGrid = new GridLayout(6, 4);
+        editGrid.addStyleName("erp-form");
+        editGrid.setSpacing(true);
+        editGrid.setWidth("100%");
+ 
+        Label paymentRefLabel = new Label(StringConstants.Payment_Ref);
+        paymentRefLabel.addStyleName("erp-form-label");
+        editGrid.addComponent(paymentRefLabel, 0, 0);
+        paymentRef = new TextField();
+        paymentRef.addStyleName("erp-form-control");
+        editGrid.addComponent(paymentRef, 1, 0);
+ 
+        Label counterPartyLabel = new Label(StringConstants.COUNTER_PARTY);
+        counterPartyLabel.addStyleName("erp-form-label");
+        editGrid.addComponent(counterPartyLabel, 2, 0);
+        counterPartyBox = new ComboBox();
+        counterPartyBox.setRequired(true);
+        List<Company> CounterpartyValueList = companyService.findAll();
+        BeanItemContainer<Company> CounterpartyValueContainer = new BeanItemContainer<Company>(Company.class);
+        CounterpartyValueContainer.addAll(CounterpartyValueList);
+        counterPartyBox.setContainerDataSource(CounterpartyValueContainer);
+        counterPartyBox.setItemCaptionMode(ItemCaptionMode.PROPERTY);
+        counterPartyBox.setItemCaptionPropertyId("companyCode");
+        counterPartyBox.addStyleName("erp-form-control");
+        editGrid.addComponent(counterPartyBox, 3, 0);
+ 
+        Label amountLabel = new Label(StringConstants.AMOUNT);
+        amountLabel.addStyleName("erp-form-label");
+        editGrid.addComponent(amountLabel, 4, 0);
+        amount = new TextField();
+        amount.setRequiredError("Amount Ref can not be null");
+        amount.addValidator(
+                new RegexpValidator("^[-+]?[0-9]+(.\\d{0,3})?$", "The Amount is a Double and has 1-3 decimal places."));
+        amount.addStyleName("erp-form-control");
+        amount.setRequired(true);
+        editGrid.addComponent(amount, 5, 0);
+ 
+        Label currencyLabel = new Label(StringConstants.Currency);
+        currencyLabel.addStyleName("erp-form-label");
+        editGrid.addComponent(currencyLabel, 0, 1);
+        currencyBox = new ComboBox();
+        currencyBox.setRequired(true);
+        List<Item> currencyList = itemService.findByGroup(ItemConstants.GROUP_CURRENCY_TYPE);
+        BeanItemContainer<Item> currencyContainer = new BeanItemContainer<Item>(Item.class);
+        currencyContainer.addAll(currencyList);
+        currencyBox.setContainerDataSource(currencyContainer);
+        currencyBox.setItemCaptionMode(ItemCaptionMode.PROPERTY);
+        currencyBox.setItemCaptionPropertyId("name");
+        currencyBox.addStyleName("erp-form-control");
+        editGrid.addComponent(currencyBox, 1, 1);
+ 
+        Label bankLabel = new Label(StringConstants.Bank);
+        bankLabel.addStyleName("erp-form-label");
+        editGrid.addComponent(bankLabel, 2, 1);
+        bankBox = new ComboBox();
+        bankBox.addStyleName("erp-form-control");
+        editGrid.addComponent(bankBox, 3, 1);
+        
+        Company PSU = companyService.findByCode("PSU");
+        List<Company> BankValueList = bankAccountService.findCompanyBank(PSU);
+        BeanItemContainer<Company> BankValueContainer = new BeanItemContainer<Company>(Company.class);
+        BankValueContainer.addAll(BankValueList);
+        bankBox.setContainerDataSource(BankValueContainer);
+        bankBox.setItemCaptionMode(ItemCaptionMode.PROPERTY);
+        bankBox.setItemCaptionPropertyId("companyCode");
+ 
+        Label accountLabel = new Label(StringConstants.USER_ACCOUNT);
+        accountLabel.addStyleName("erp-form-label");
+        editGrid.addComponent(accountLabel, 4, 1);
+        accountBox = new ComboBox();
+        accountBox.addStyleName("erp-form-control");
+        editGrid.addComponent(accountBox, 5, 1);
+ 
+        Label paymentDateLabel = new Label(StringConstants.Payment_Date);
+        paymentDateLabel.addStyleName("erp-form-label");
+        editGrid.addComponent(paymentDateLabel, 0, 2);
+        paymentDate = new DateField();
+        paymentDate.addStyleName("erp-form-control");
+        editGrid.addComponent(paymentDate, 1, 2);
+ 
+        Label contractIdLabel = new Label(StringConstants.CONTRACT_REFERENCE);
+        contractIdLabel.addStyleName("erp-form-label");
+        editGrid.addComponent(contractIdLabel, 2, 2);
+ 
+        HorizontalLayout selectLayout = new HorizontalLayout();
+        selectLayout.setSpacing(true);
+        contractIdBox = new ComboBox();    
+        contractContainer=new BeanItemContainer<Contract>(Contract.class);
+        contractIdBox.setContainerDataSource(contractContainer);
+        contractIdBox.setItemCaptionMode(ItemCaptionMode.PROPERTY);
+        contractIdBox.setItemCaptionPropertyId("contractId");
+        contractIdBox.setEnabled(false);
+        contractIdBox.setRequired(true);
+        selectBtn = new Button("Select");
+        contractIdBox.addStyleName("erp-form-control");
+        selectBtn.addStyleName("erp-btn erp-primary");
+        selectLayout.addComponents(contractIdBox, selectBtn);
+        editGrid.addComponent(selectLayout, 3, 2);
+        
+        Label LCIdLabel = new Label(StringConstants.LC_Reference);
+        LCIdLabel.addStyleName("erp-form-label");
+        editGrid.addComponent(LCIdLabel, 4, 2);
+        
+        LCIdValueLabel.addStyleName("erp-form-control");
+        editGrid.addComponent(LCIdValueLabel, 5, 2);
+        
+ 
+        Label modeLabel = new Label(StringConstants.Mode);
+        modeLabel.addStyleName("erp-form-label");
+        editGrid.addComponent(modeLabel, 0, 3);
+        modeBox = new ComboBox();
+        List<Item> modeList = itemService.findByGroup(ItemConstants.Export_Payment_Type);
+        itemContainer = new BeanItemContainer<Item>(Item.class);
+        itemContainer.addAll(modeList);
+        modeBox.setContainerDataSource(itemContainer);
+        modeBox.setItemCaptionMode(ItemCaptionMode.PROPERTY);
+        modeBox.setItemCaptionPropertyId("name");
+        modeBox.addStyleName("erp-form-control");
+        modeBox.setRequired(true);
+        editGrid.addComponent(modeBox, 1, 3);
+ 
+        return editGrid;
+ 
+    }
+ 
+    public void initEvent() {
+        amount.addValueChangeListener(e1 -> {
+            try {
+                String value = amount.getValue();
+                String newstr = amount.getValue().trim().replaceAll(",", "");
+ 
+                if (!value.equals(newstr)) {
+                    amount.setValue(newstr);
+                    return;
+                }
+                
+                amount.validate();
+                submitBtn.setEnabled(true);
+            } catch (InvalidValueException e2) {
+                NotificationUtil.error(e2.getMessage());
+                amount.setValidationVisible(true);
+                submitBtn.setEnabled(false);
+            }
+        });
+                        
+        bankBox.addValueChangeListener(e -> {
+            List<BankAccount> AccountValueList = bankAccountService
+                    .findByCompanyAndBank((Company) counterPartyBox.getValue(), (Company) bankBox.getValue());
+            BeanItemContainer<BankAccount> AccountValueContainer = new BeanItemContainer<BankAccount>(
+                    BankAccount.class);
+            AccountValueContainer.addAll(AccountValueList);
+            accountBox.setContainerDataSource(AccountValueContainer);
+            accountBox.setItemCaptionMode(ItemCaptionMode.PROPERTY);
+            accountBox.setItemCaptionPropertyId("accountNo");
+        });
+        
+        modeBox.addValueChangeListener(e -> {
+            if(modeBox.getValue()!=null){
+                if("TT".equals(modeBox.getValue().toString())){
+                    selectBtn.setEnabled(false);
+                    contractIdBox.setRequired(false);
+                }else{
+                    selectBtn.setEnabled(true);
+                }
+            }else{
+                selectBtn.setEnabled(true);
+            }
+        });
+ 
+        submitBtn.addClickListener(e -> {
+            if(modeBox.getValue()==null){
+                NotificationUtil.error("Payment Mode can not be bull");
+                return;
+            }
+            
+            if(counterPartyBox.getValue()==null){
+                NotificationUtil.error("Counter Party can not be null！");
+                return;
+            }
+            
+            if(currencyBox.getValue()==null){
+                NotificationUtil.error("Currency can not be bull");
+                return;
+            }
+                
+            if(amount.getValue().equals("")){
+                NotificationUtil.error("Amount can not be bull");
+                return;
+            }
+            
+            ContractPayment contractPayment = new ContractPayment();
+ 
+            contractPayment.setPaymentRef(paymentRef.getValue());
+ 
+            contractPayment.setCounterparty((Company) counterPartyBox.getValue());
+ 
+            if (!amount.getValue().equals(""))
+                contractPayment.setAmount(new Double(amount.getValue()));
+ 
+            contractPayment.setCurrency((Item) currencyBox.getValue());
+ 
+            contractPayment.setBankAccount((BankAccount) accountBox.getValue());
+ 
+            Item payRole = new Item();
+            payRole.setId(ItemConstants.ITEM_PAYMENT_ROLE_DEBET);
+            contractPayment.setPayRole(payRole);
+ 
+            Item paymentStatus = new Item();
+            paymentStatus.setId(ItemConstants.ITEM_PAYMENT_RECEIEVED);
+            contractPayment.setPaymentStatus(paymentStatus);
+ 
+            contractPayment.setCreateBy(getCurrentUser());
+ 
+            contractPayment.setCreateTime(new Date());
+            contractPayment.setPaymentDate(paymentDate.getValue());
+            contractPayment.setLc(lc);
+            
+            if(contractIdBox.getValue()==null){
+                NotificationUtil.error("Contract Ref can not be bull");
+                return;
+            }
+          
+            Item ig = (Item)modeBox.getValue();
+            contractPayment.setPaymentTerm(ig);
+            contractPayment.setContractId(((Contract) contractIdBox.getValue()).getId());
+            
+            contractPaymentService.save(contractPayment);
+            
+            submitAfter();
+        });
+ 
+        selectBtn.addClickListener(e -> {
+            SelectContractWindow window = context.getBean(SelectContractWindow.class, this);
+            window.setWidth("760px");
+            UI.getCurrent().addWindow(window);
+        });
+    }
+ 
+    private User getCurrentUser() {
+        return (User) VaadinSession.getCurrent().getAttribute(User.class.getName());
+    }
+ 
+    @Override
+    public void selectAfter(LcResourceMapping lcResourceMapping) {
+        contractContainer.removeAllItems();    
+        contractContainer.addItem(lcResourceMapping.getResource().getContract());
+        contractIdBox.setValue(lcResourceMapping.getResource().getContract());
+        LCIdValueLabel.setValue(lcResourceMapping.getLetterofcredit().getLcReference());
+        lc = lcResourceMapping.getLetterofcredit();
+        
+    }
+ 
+    public void submitAfter(){
+        close();
+        UI.getCurrent().getNavigator().navigateTo(ReceivePayMent.RECEIVEPAYMENT_VIEW);
+        ReceivePayMent receivePayMent=(ReceivePayMent) UI.getCurrent().getNavigator().getCurrentView();
+        receivePayMent.refresh();
+        
+    }
+    
 }
