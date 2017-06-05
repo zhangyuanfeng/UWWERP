@@ -52,6 +52,8 @@ public class CompanyInfoView extends CustomComponent implements BaseView {
 	private Label companyPhone;
 	private Label companyFax;
 	private Label companyEmail;
+	private Label supplierCode;
+	private Label cutomerCode;
 	
 	private Button editComapny;
 	
@@ -106,7 +108,7 @@ public class CompanyInfoView extends CustomComponent implements BaseView {
 		infoPanel.addHeaderBtns(editComapny);
 
 		// 客户基本信息
-		parytInfo = new GridLayout(2, 9);
+		parytInfo = new GridLayout(2, 11);
 		parytInfo.setSizeUndefined();
 		parytInfo.addStyleName("erp-form-view");
 		infoPanel.addBodyContent(parytInfo);
@@ -174,6 +176,22 @@ public class CompanyInfoView extends CustomComponent implements BaseView {
 		parytInfo.addComponent(emailLabel, 0, 8);
 		parytInfo.addComponent(companyEmail, 1, 8);
 		
+		Label supplierCodeLabel = new Label(StringConstants.Supplier_Code+":");
+		supplierCodeLabel.addStyleName("erp-control-label");
+		supplierCode = new Label();
+		supplierCode.addStyleName("erp-form-control");
+		parytInfo.addComponent(supplierCodeLabel, 0, 9);
+		parytInfo.addComponent(supplierCode, 1, 9);
+		
+		Label cutomerCodeLabel = new Label(StringConstants.Cutomer_Code+":");
+		cutomerCodeLabel.addStyleName("erp-control-label");
+		cutomerCode = new Label();
+		cutomerCode.addStyleName("erp-form-control");
+		parytInfo.addComponent(cutomerCodeLabel, 0, 10);
+		parytInfo.addComponent(cutomerCode, 1, 10);
+		
+		
+		
 		return infoPanel;
 	}
 
@@ -210,6 +228,12 @@ public class CompanyInfoView extends CustomComponent implements BaseView {
 		if (company.getCompanyEmail()!= null)
 			companyEmail.setValue(company.getCompanyEmail());
 		
+		if(company.getSupplierCode() != null)
+			supplierCode.setValue(company.getSupplierCode());
+		
+		if(company.getCutomerCode() != null)
+			cutomerCode.setValue(company.getCutomerCode());
+			
 		contractEventFileContainer.removeAllItems();
 		contractEventFileeList=presenter.findByTypeAndId(company, "Company");
 		contractEventFileContainer.addAll(contractEventFileeList);
