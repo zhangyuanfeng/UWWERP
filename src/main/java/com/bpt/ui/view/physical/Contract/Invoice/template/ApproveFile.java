@@ -655,19 +655,9 @@ public class ApproveFile {
 				tmp.put("${chemicalValue}", value[3].toString());
 				
 				if (componentCode.toLowerCase().equals("moisture")) {
-					String name_m = name.replace("chemical", "quantity");
-					
-					List<Map<String, String>> list_m = analysisList.get(name_m);
-					Map<String, String> tmp_m = new HashMap<String, String>();
-					list_m.add(tmp_m);
-					
-					tmp_m.put("${quantityParam}", componentCode);
-					tmp_m.put("${MoistureLP}", value[0].toString());
-					tmp_m.put("${MoistureCIQ}", value[1].toString());
-					tmp_m.put("${MoistureStt}", value[2].toString());
-					tmp_m.put("${Moisture}", value[3].toString());
-					
 					if (contractIndex == index) {
+						main.put("${MoistureLP}", value[0].toString());
+						main.put("${MoistureCIQ}", value[1].toString());
 						main.put("${MoistureStt}", value[2].toString());
 						main.put("${Moisture}", value[3].toString());
 					}
