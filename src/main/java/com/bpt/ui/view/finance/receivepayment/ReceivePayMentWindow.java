@@ -59,7 +59,7 @@ public class ReceivePayMentWindow extends Window implements SelectContractAfter 
 	private Button selectBtn;
 	
 	private Letterofcredit lc;
-	private Label LCIdValueLabel;
+	private Label LCIdValueLabel = new Label();
 
 	private CompanyService companyService;
 	private BankAccountService bankAccountService;
