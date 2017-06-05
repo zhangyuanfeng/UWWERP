@@ -99,8 +99,8 @@ public class ContractPaymentView extends CustomComponent implements PaymentRefre
 		table.setColumnHeader("payRole", StringConstants.Payment_Role);
 		table.setColumnHeader("paymentDueDate", StringConstants.Payment_Due_Date);
 		table.setColumnHeader("paymentDate", StringConstants.Payment_Date);
-		table.setColumnHeader("requestPaymentDate", StringConstants.Request_Date);
-		table.setColumnHeader("requestBy", StringConstants.Request_By);
+		table.setColumnHeader("createTime", StringConstants.Creat_Date);
+		table.setColumnHeader("requester", StringConstants.Requestor);
 		table.setColumnHeader("detail", StringConstants.Detail);
 		table.setColumnHeader("Action", StringConstants.ACTION);
 
@@ -154,6 +154,17 @@ public class ContractPaymentView extends CustomComponent implements PaymentRefre
 
 			}
 		});
+		
+		table.addGeneratedColumn("createTime", new ColumnGenerator() {
+			@Override
+			public Object generateCell(final Table source, final Object itemId, Object columnId) {
+				ContractPayment elementData = (ContractPayment) itemId;
+				if (elementData.getCreateTime() == null)
+					return new Label();
+				return new Label(sdf.format(elementData.getCreateTime()));
+
+			}
+		});
 
 		table.addGeneratedColumn("currency", new ColumnGenerator() {
 			@Override
@@ -166,7 +177,7 @@ public class ContractPaymentView extends CustomComponent implements PaymentRefre
 			}
 		});
 
-		table.addGeneratedColumn("requestBy", new ColumnGenerator() { 
+		table.addGeneratedColumn("requester", new ColumnGenerator() { 
 			@Override
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
 				ContractPayment elementData = (ContractPayment) itemId;
@@ -256,7 +267,7 @@ public class ContractPaymentView extends CustomComponent implements PaymentRefre
 		});
 
 		table.setVisibleColumns("paymentRef", "counterParty", "amount", "currency", "status", "payRole",
-				"paymentDueDate", "paymentDate", "requestPaymentDate", "requestBy", "detail", "Action");
+				"paymentDueDate", "paymentDate", "createTime", "requester", "detail", "Action");
 		table.setWidth("100%");
 
 	}
