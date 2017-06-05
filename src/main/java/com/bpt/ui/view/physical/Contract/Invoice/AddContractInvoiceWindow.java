@@ -1203,9 +1203,6 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 		StatusValue.setValue(contractInvoice.getInvoiceStatusId().getName());
 		InvoiceDateValue.setValue(contractInvoice.getCreateDate());
 		CurrencyValue.setValue(contractInvoice.getCurrency());
-		InvoiceTypeValue.setValue(contractInvoice.getInvoiceType());		
-
-
 
 		if (contractInvoice.getDetail() != null) {
 			detailValue.setValue(contractInvoice.getDetail());
@@ -1218,6 +1215,8 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 		}
 
 		calculateAmount();
+		
+		InvoiceTypeValue.select(contractInvoice.getInvoiceType());
 
 //		initLC();
 		
