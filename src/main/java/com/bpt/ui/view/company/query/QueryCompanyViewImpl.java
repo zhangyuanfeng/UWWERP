@@ -14,6 +14,7 @@ import com.bpt.ui.view.BaseView;
 import com.bpt.ui.view.company.CompanyTypeView;
 import com.bpt.ui.view.company.create.CreateCompanyWindowImpl;
 import com.bpt.ui.view.company.edit.info.CompanyInfoView;
+import com.constant.ItemConstants;
 import com.constant.StringConstants;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.event.FieldEvents.TextChangeEvent;
@@ -422,6 +423,11 @@ public class QueryCompanyViewImpl extends CustomComponent implements BaseView, Q
 //		partyListLayout.removeAllComponents();
 		
 		container.removeAllItems();
+		if(companyTypeId == ItemConstants.ITEM_TRADER){
+			table.setVisibleColumns("companyName", "companyCode", "companyType", "companyStatus", "companyNameCn", "companyAddress", "companyPhone", "companyFax", "companyEmail","supplierCode","cutomerCode","Action");
+		}else{
+			table.setVisibleColumns("companyName", "companyCode", "companyType", "companyStatus", "companyNameCn", "companyAddress", "companyPhone", "companyFax", "companyEmail","Action");
+		}
 	}
 
 	@Override

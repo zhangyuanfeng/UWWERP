@@ -22,6 +22,7 @@ import com.bpt.ui.view.company.edit.info.CompanyInfoView;
 import com.bpt.util.FtpFileReceiver;
 import com.bpt.util.NotificationUtil;
 import com.bpt.util.StringUtils;
+import com.constant.ItemConstants;
 import com.constant.StringConstants;
 import com.vaadin.data.Validator.InvalidValueException;
 import com.vaadin.data.util.BeanItemContainer;
@@ -65,6 +66,8 @@ public class EditCompanyWindowImpl extends Window implements EditCompanyWindow {
 	private TextField companyEmail;
 	private TextField supplierCodeValue;
 	private TextField CutomerCodeValue;
+	private Label supplierCodeLabel;
+	private Label CutomerCodeLabel;
 
 	private BeanItemContainer<ContractEventFile> contractEventFileContainer;
 	private Upload upload;
@@ -206,12 +209,12 @@ public class EditCompanyWindowImpl extends Window implements EditCompanyWindow {
 		companyEmail.addValidator(new StringLengthValidator("The Company Email must be 1-100 characters.", 0, 100, true));
 
 		/*Line5*/
-		Label supplierCodeLabel=new Label(StringConstants.Supplier_Code);
+		supplierCodeLabel=new Label(StringConstants.Supplier_Code);
 		supplierCodeLabel.addStyleName("erp-form-label");
 		supplierCodeValue = new TextField();
 		supplierCodeValue.addValidator(new StringLengthValidator("The Supplier Code must be 1-50 characters.", 0, 50, true));
 		
-		Label CutomerCodeLabel=new Label(StringConstants.Cutomer_Code);
+		CutomerCodeLabel=new Label(StringConstants.Cutomer_Code);
 		CutomerCodeLabel.addStyleName("erp-form-label");
 		CutomerCodeValue = new TextField();
 		CutomerCodeValue.setWidth("250px");
@@ -253,6 +256,7 @@ public class EditCompanyWindowImpl extends Window implements EditCompanyWindow {
 	}
 
 	private void initEvent() {
+		
 		companyCode.addValueChangeListener(e -> {
 			try {
 				companyCode.validate();
@@ -411,6 +415,12 @@ public class EditCompanyWindowImpl extends Window implements EditCompanyWindow {
 	
 	@Override
 	public void initCompany(Company company) {
+		Boolean isShow = company.getCompanyType().getId() == ItemConstants.ITEM_TRADER;
+		supplierCodeLabel.setVisible(isShow);
+		supplierCodeValue.setVisible(isShow);
+		CutomerCodeLabel.setVisible(isShow);
+		CutomerCodeValue.setVisible(isShow);
+		
 		companyType.setValue(company.getCompanyType().getName());
 		
 		if (company.getCompanyCode() == null)

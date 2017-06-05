@@ -28,6 +28,7 @@ import com.bpt.ui.view.company.query.QueryCompanyViewImpl;
 import com.bpt.util.FtpFileReceiver;
 import com.bpt.util.NotificationUtil;
 import com.bpt.util.StringUtils;
+import com.constant.ItemConstants;
 import com.constant.StringConstants;
 import com.vaadin.data.Validator.InvalidValueException;
 import com.vaadin.data.util.BeanItemContainer;
@@ -71,6 +72,9 @@ public class CreateCompanyWindowImpl extends Window implements CreateCompanyWind
 	private TextField companyEmail;
 	private TextField supplierCodeValue;
 	private TextField CutomerCodeValue;
+	
+	private Label supplierCodeLabel;
+	private Label CutomerCodeLabel;
 	
 	private BeanItemContainer<ContractEventFile> contractEventFileContainer;
 	private Upload upload;
@@ -218,12 +222,12 @@ public class CreateCompanyWindowImpl extends Window implements CreateCompanyWind
 		companyEmail.addValidator(new StringLengthValidator("The Company Email must be 1-100 characters.", 0, 100, true));
 
 		/*Line5*/
-		Label supplierCodeLabel=new Label(StringConstants.Supplier_Code);
+		supplierCodeLabel=new Label(StringConstants.Supplier_Code);
 		supplierCodeLabel.addStyleName("erp-form-label");
 		supplierCodeValue = new TextField();
 		supplierCodeValue.addValidator(new StringLengthValidator("The Supplier Code must be 1-50 characters.", 0, 50, true));
 		
-		Label CutomerCodeLabel=new Label(StringConstants.Cutomer_Code);
+		CutomerCodeLabel=new Label(StringConstants.Cutomer_Code);
 		CutomerCodeLabel.addStyleName("erp-form-label");
 		CutomerCodeValue = new TextField();
 		CutomerCodeValue.setWidth("250px");
@@ -264,6 +268,7 @@ public class CreateCompanyWindowImpl extends Window implements CreateCompanyWind
 	}
 	
 	private void initEvent() {
+		
 		companyCode.addValueChangeListener(e -> {
 			try {
 				companyCode.validate();
@@ -481,6 +486,13 @@ public class CreateCompanyWindowImpl extends Window implements CreateCompanyWind
 	@Override
 	public void initCompanyType(Integer companyTypeId) {
 		presenter.initCompanyType(companyTypeId);
+		
+		Boolean isShow = companyTypeId == ItemConstants.ITEM_TRADER;
+		supplierCodeLabel.setVisible(isShow);
+		supplierCodeValue.setVisible(isShow);
+		CutomerCodeLabel.setVisible(isShow);
+		CutomerCodeValue.setVisible(isShow);
+		
 	}
 	
 	public void setCompany(Company company) {
