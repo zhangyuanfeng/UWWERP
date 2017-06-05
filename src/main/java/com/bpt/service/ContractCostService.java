@@ -41,7 +41,8 @@ public class ContractCostService {
 	
 	public ContractCost findByContractresourceAndCostTypeAndQuantityPeriodAndParameterPeriod(
 			Contractresource contractResource, Item costType, String quantityPeriodName, String parameterPeriodName) {
-		if (contractResource == null || costType == null 
+		if (contractResource == null || contractResource.getId() == null
+				|| costType == null || costType.getId() == null 
 				|| StringUtils.isTrimEmpty(quantityPeriodName)
 				|| StringUtils.isTrimEmpty(parameterPeriodName))
 			return null;
