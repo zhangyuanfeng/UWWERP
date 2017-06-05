@@ -182,6 +182,7 @@ public class ContractDetailMainView extends CustomComponent {
 	private Label offerConfirmationDate;
 	private Label createDate;
 	private Label status;
+	private Label updateBy;
 	private Label offerCounterparty;
 	private Label role;
 	private Label contractDate;
@@ -1670,9 +1671,9 @@ public class ContractDetailMainView extends CustomComponent {
 						paymentDueDatePre.select("CD");
 					} else if (paymentDueDatevalue.startsWith("BD")) {
 						paymentDueDatePre.select("BD");
-					}else if (paymentDueDatevalue.startsWith("SD")) {
+					} else if (paymentDueDatevalue.startsWith("SD")) {
 						paymentDueDatePre.select("SD");
-					}else if (paymentDueDatevalue.startsWith("DC")) {
+					} else if (paymentDueDatevalue.startsWith("DC")) {
 						paymentDueDatePre.select("DC");
 					}
 
@@ -1698,7 +1699,7 @@ public class ContractDetailMainView extends CustomComponent {
 					paymentDueDateTxt.setVisible(false);
 					paymentDueDateTxt.setRequired(false);
 				} else if (paymentDueDatePre.getValue().equals("LD") || paymentDueDatePre.getValue().equals("CD")
-						|| paymentDueDatePre.getValue().equals("BD")|| paymentDueDatePre.getValue().equals("SD")
+						|| paymentDueDatePre.getValue().equals("BD") || paymentDueDatePre.getValue().equals("SD")
 						|| paymentDueDatePre.getValue().equals("DC")) {
 					paymentDueDateDte.setVisible(false);
 					paymentDueDateDte.setRequired(false);
@@ -2149,6 +2150,12 @@ public class ContractDetailMainView extends CustomComponent {
 		status = new Label();
 		status.addStyleName("erp-form-control");
 
+		// updateBy
+		Label updateByLab = new Label(StringConstants.CONTRACT_UPDATE_BY + ":");
+		updateByLab.addStyleName("erp-control-label");
+		updateBy = new Label();
+		updateBy.addStyleName("erp-form-control");
+
 		// *********************** Line 2 **************************************
 
 		// Offer Counterparty
@@ -2292,8 +2299,8 @@ public class ContractDetailMainView extends CustomComponent {
 		mainInfo.addComponent(contractDate, 3, 1);
 		mainInfo.addComponent(OfferConfirmationDate, 2, 3);
 		mainInfo.addComponent(offerConfirmationDate, 3, 3);
-		mainInfo.addComponent(createDateLabel, 4, 3);
-		mainInfo.addComponent(createDate, 5, 3);
+		// mainInfo.addComponent(createDateLabel, 4, 3);
+		// mainInfo.addComponent(createDate, 5, 3);
 		mainInfo.addComponent(ContractType, 4, 1);
 		mainInfo.addComponent(contractType, 5, 1);
 		mainInfo.addComponent(LongTermAmount, 2, 4);
@@ -2344,7 +2351,7 @@ public class ContractDetailMainView extends CustomComponent {
 		mainLayout.addComponent(basicInfoPanel);
 		mainLayout.setExpandRatio(basicInfoPanel, 1.0f);
 		// gridview
-		GridLayout basicInfo = new GridLayout(2, 3);
+		GridLayout basicInfo = new GridLayout(2, 5);
 		basicInfo.addStyleName("erp-form-view");
 		basicInfo.setWidth("100%");
 		basicInfo.setColumnExpandRatio(0, 1f);
@@ -2361,6 +2368,11 @@ public class ContractDetailMainView extends CustomComponent {
 		basicInfo.addComponent(CostCenter, 0, 2);
 		basicInfo.addComponent(costCenter, 1, 2);
 
+		basicInfo.addComponent(createDateLabel, 0, 3);
+		basicInfo.addComponent(createDate, 1, 3);
+
+		basicInfo.addComponent(updateByLab, 0, 4);
+		basicInfo.addComponent(updateBy, 1, 4);
 	}
 
 	// 初始化数据
@@ -2640,7 +2652,7 @@ public class ContractDetailMainView extends CustomComponent {
 			// operationUser.setValue(contract.getOperationUserId().getUserid());
 		}
 
-		// zcx 初始化显示
+		// 初始化显示
 		paymentDueDate.setValue(null);
 		paymentDueDate.setContentMode(ContentMode.HTML);
 		txt = "";
@@ -2658,9 +2670,9 @@ public class ContractDetailMainView extends CustomComponent {
 				txt = "Determine the date " + lastName;
 			} else if (preName.equals("BD")) {
 				txt = lastName + " days before Laycan Start";
-			}else if (preName.equals("SD")) {
+			} else if (preName.equals("SD")) {
 				txt = lastName + " days after Vessel Pass SG";
-			}else if (preName.equals("DC")) {
+			} else if (preName.equals("DC")) {
 				txt = lastName + " days after Custom Declaration";
 			}
 		}
@@ -2678,9 +2690,9 @@ public class ContractDetailMainView extends CustomComponent {
 					amendTxt = "Determine the date " + lastName;
 				} else if (preName.equals("BD")) {
 					amendTxt = lastName + " days before Laycan Start";
-				}else if (preName.equals("SD")) {
+				} else if (preName.equals("SD")) {
 					amendTxt = lastName + " days after Vessel Pass SG";
-				}else if (preName.equals("DC")) {
+				} else if (preName.equals("DC")) {
 					amendTxt = lastName + " days after Custom Declaration";
 				}
 			} else {
@@ -2706,7 +2718,23 @@ public class ContractDetailMainView extends CustomComponent {
 			}
 
 		}
+		// --updateBy---
+		txt = "";
+		amendTxt = "";
+		updateBy.setValue(null);
+		updateBy.setContentMode(ContentMode.HTML);
 
+		if (contract.getUpdateBy() != null) {
+			txt = contract.getUpdateBy().getLastname() + contract.getUpdateBy().getFirstname();
+			if (amendContract != null) {
+				amendTxt = amendContract.getUpdateBy().getLastname() + amendContract.getUpdateBy().getFirstname();
+				updateBy.setValue(this.getAmend(txt, amendTxt));
+			} else {
+				updateBy.setValue(txt);
+			}
+			// costCenter.setValue(contract.getCostCenter().getName());
+		}
+		// ------
 		// 根据paymentterm的值来定义label的值sj
 		if (paymentTerm.getValue() != null && !paymentTerm.getValue().equals("")) {
 			if (paymentTerm.getValue().equals("L/C")) {
