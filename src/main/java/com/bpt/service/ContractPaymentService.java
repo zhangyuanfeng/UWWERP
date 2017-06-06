@@ -4,20 +4,14 @@ import java.text.DecimalFormat;
 import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.List;
-
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
-
 import com.bpt.entity.Contract;
-import com.bpt.entity.ContractInvoice;
 import com.bpt.entity.ContractPayment;
-import com.bpt.entity.Contractresource;
 import com.bpt.entity.Item;
 import com.bpt.entity.Letterofcredit;
 import com.bpt.repository.ContractPaymentDetailRepository;
 import com.bpt.repository.ContractPaymentRepository;
-import com.bpt.util.StringUtils;
-import com.constant.ItemConstants;
 
 @Service
 public class ContractPaymentService {
