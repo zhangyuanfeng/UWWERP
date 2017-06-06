@@ -200,43 +200,6 @@ public class QueryCompanyViewImpl extends CustomComponent implements BaseView, Q
 				return new Label(elementData.getCompanyType().getName());
 			}
 		});
-<<<<<<< HEAD
-		
-		table.addGeneratedColumn("companyStatus", new ColumnGenerator()
-		{
-		    @Override
-		    public Object generateCell(final Table source, final Object itemId, Object columnId) {
-		    	Company elementData = (Company) itemId;
-		    	if(elementData.getCompanyStatus()!=null)
-		    	    return new Label(elementData.getCompanyStatus().getName());
-		    	else
-		    		return new Label("");
-		    }
-		});
-		
-		table.addGeneratedColumn("supplierCode", new ColumnGenerator()
-		{
-		    @Override
-		    public Object generateCell(final Table source, final Object itemId, Object columnId) {
-		    	Company elementData = (Company) itemId;
-		    	if(elementData.getSupplierCode() != null)
-		    	    return new Label(elementData.getSupplierCode());
-		    	else
-		    		return new Label("");
-		    }
-		});
-		
-		table.addGeneratedColumn("cutomerCode", new ColumnGenerator()
-		{
-		    @Override
-		    public Object generateCell(final Table source, final Object itemId, Object columnId) {
-		    	Company elementData = (Company) itemId;
-		    	if(elementData.getCutomerCode() != null)
-		    	    return new Label(elementData.getCutomerCode());
-		    	else
-		    		return new Label("");
-		    }
-=======
 
 		table.addGeneratedColumn("companyStatus", new ColumnGenerator() {
 			@Override
@@ -247,7 +210,29 @@ public class QueryCompanyViewImpl extends CustomComponent implements BaseView, Q
 				else
 					return new Label("");
 			}
->>>>>>> refs/remotes/origin/BE-830
+		});
+
+		table.addGeneratedColumn("supplierCode", new ColumnGenerator() {
+			@Override
+			public Object generateCell(final Table source, final Object itemId, Object columnId) {
+				Company elementData = (Company) itemId;
+				if (elementData.getSupplierCode() != null)
+					return new Label(elementData.getSupplierCode());
+				else
+					return new Label("");
+			}
+		});
+
+		table.addGeneratedColumn("cutomerCode", new ColumnGenerator() {
+			@Override
+			public Object generateCell(final Table source, final Object itemId, Object columnId) {
+				Company elementData = (Company) itemId;
+				if (elementData.getCutomerCode() != null)
+					return new Label(elementData.getCutomerCode());
+				else
+					return new Label("");
+			}
+
 		});
 
 		table.addGeneratedColumn("Action", new ColumnGenerator() { // or instead
@@ -283,16 +268,11 @@ public class QueryCompanyViewImpl extends CustomComponent implements BaseView, Q
 				return operationLayout;
 			}
 		});
-<<<<<<< HEAD
-		
-		table.setVisibleColumns("companyName", "companyCode", "companyType", "companyStatus", "companyNameCn", "companyAddress", "companyPhone", "companyFax", "companyEmail","supplierCode","cutomerCode","Action");
-		
-=======
 
 		table.setVisibleColumns("companyName", "companyCode", "companyType", "companyStatus", "companyNameCn",
-				"companyAddress", "companyPhone", "companyFax", "companyEmail", "Action");
+				"companyAddress", "companyPhone", "companyFax", "companyEmail", "supplierCode", "cutomerCode",
+				"Action");
 
->>>>>>> refs/remotes/origin/BE-830
 		return table;
 	}
 
@@ -444,10 +424,13 @@ public class QueryCompanyViewImpl extends CustomComponent implements BaseView, Q
 		// partyListLayout.removeAllComponents();
 
 		container.removeAllItems();
-		if(companyTypeId == ItemConstants.ITEM_TRADER){
-			table.setVisibleColumns("companyName", "companyCode", "companyType", "companyStatus", "companyNameCn", "companyAddress", "companyPhone", "companyFax", "companyEmail","supplierCode","cutomerCode","Action");
-		}else{
-			table.setVisibleColumns("companyName", "companyCode", "companyType", "companyStatus", "companyNameCn", "companyAddress", "companyPhone", "companyFax", "companyEmail","Action");
+		if (companyTypeId == ItemConstants.ITEM_TRADER) {
+			table.setVisibleColumns("companyName", "companyCode", "companyType", "companyStatus", "companyNameCn",
+					"companyAddress", "companyPhone", "companyFax", "companyEmail", "supplierCode", "cutomerCode",
+					"Action");
+		} else {
+			table.setVisibleColumns("companyName", "companyCode", "companyType", "companyStatus", "companyNameCn",
+					"companyAddress", "companyPhone", "companyFax", "companyEmail", "Action");
 		}
 	}
 
