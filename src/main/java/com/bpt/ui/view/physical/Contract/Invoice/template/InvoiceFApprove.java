@@ -34,35 +34,74 @@ public class InvoiceFApprove extends ApproveFile {
 
 		Double amount = NumberUtils.parseDouble(main.get("${totalShipmentValue}"));
 		
-		String quantity = StringUtils.ObjectToString(main.get("${quantityStt}"));
-		String quantityDry = StringUtils.ObjectToString(main.get("${quantityDryStt}"));
-		String uint = StringUtils.ObjectToString(main.get("${uint}"));
-		if (uint.toLowerCase().equals("dmt") && quantityDry.matches("^\\d+(.\\d*)?$") && NumberUtils.parseFloat(quantityDry)!=0) {
-			BigDecimal price = new BigDecimal(amount);
-			price = price.divide(new BigDecimal(quantityDry), 2, BigDecimal.ROUND_HALF_UP);
-			
-			main.put("${provisionalPrice}", price.toString());
-		} else {
-			if (quantity.matches("^\\d+(.\\d*)?$")  && NumberUtils.parseFloat(quantity)!=0) {
-				BigDecimal price = new BigDecimal(amount);
-				price = price.divide(new BigDecimal(quantity), 2, BigDecimal.ROUND_HALF_UP);
-				
-				main.put("${provisionalPrice}", price.toString());
-			}
-		}
-		
+		List<Map<String, String>> list = new ArrayList<Map<String, String>>();
 		Map<String, List<Map<String, String>>> blList = (Map<String, List<Map<String, String>>>) map.get("blList");
-		List<Map<String, String>> blTmpList = (List<Map<String, String>>) blList.get("blList");
-		
-		if (blTmpList.size() == 1) {
-			Map<String, String> tmp = blTmpList.get(0);
-			if (tmp.get("subiterator_name") != null 
-					&& tmp.get("subiterator_name").equals("contract")) {
-				map.put("blList_chemicalAnalysisList_contract", new HashMap<String, List<Map<String, String>>>());
-				map.put("blList_physicalAnalysisList_contract", new HashMap<String, List<Map<String, String>>>());
-				map.put("blList_quantityAnalysisList_contract", new HashMap<String, List<Map<String, String>>>());
+		if (!ObjectUtils.isEmpty(blList)) {
+			List<Map<String, String>> blTmpList = (List<Map<String, String>>) blList.get("blList");
+			if (!ObjectUtils.isEmpty(blList)) {
+				if (blTmpList.size() == 1) {
+					Map<String, String> tmp = blTmpList.get(0);
+					if (tmp.get("subiterator_name") != null 
+							&& tmp.get("subiterator_name").equals("contract")) {
+						map.put("blList_chemicalAnalysisList_contract", new HashMap<String, List<Map<String, String>>>());
+						map.put("blList_physicalAnalysisList_contract", new HashMap<String, List<Map<String, String>>>());
+						map.put("blList_quantityAnalysisList_contract", new HashMap<String, List<Map<String, String>>>());
+					
+						return map;
+					}
+				}
+				
+				for (Map<String, String> tmp : blTmpList) {
+					String blRef = tmp.get("${blRef}");
+					
+					Map<String, List<Map<String, String>>> quantityMap = 
+							(Map<String, List<Map<String, String>>>) map.get("blList_quantityAnalysisList_" + blRef);
+					if (!ObjectUtils.isEmpty(quantityMap)) {
+						List<Map<String, String>> quantityList = 
+								(List<Map<String, String>>) quantityMap.get("blList_quantityAnalysisList_" + blRef);
+						if (!ObjectUtils.isEmpty(quantityList)) {
+							list.addAll(quantityList);
+						}
+					}
+				}
 			}
 		}
+		
+		BigDecimal quantity = new BigDecimal(0);
+		BigDecimal quantityDry = new BigDecimal(0);
+		if (!ObjectUtils.isEmpty(list)) {
+			for (Map<String, String> tmp : list) {
+				String quantityParam = StringUtils.ObjectToString(tmp.get("${quantityParam}"));
+				if (quantityParam.toLowerCase().equals("dmt"))
+					quantity = quantity
+					.add(new BigDecimal(tmp.get("${quantityDryStt}")))
+					.setScale(3, BigDecimal.ROUND_HALF_UP);
+				else
+					quantityDry = quantityDry
+					.add(new BigDecimal(tmp.get("${quantityStt}")))
+					.setScale(3, BigDecimal.ROUND_HALF_UP);
+			}
+		}
+		
+		main.put("${quantityStt}", quantity.toString());
+		main.put("${quantityDryStt}", quantityDry.toString());
+		
+//		String uint = StringUtils.ObjectToString(main.get("${priceUint}"));
+//		if (uint.toLowerCase().equals("dmt")) {
+			if (quantityDry.compareTo(new BigDecimal(0)) > 0) {
+				BigDecimal price = new BigDecimal(amount);
+				price = price.divide(quantityDry, 2, BigDecimal.ROUND_HALF_UP);
+				
+				main.put("${unitPrice}", price.toString());
+			}
+//		} else {
+//			if (quantity.compareTo(new BigDecimal(0)) > 0) {
+//				BigDecimal price = new BigDecimal(amount);
+//				price = price.divide(quantity, 2, BigDecimal.ROUND_HALF_UP);
+//				
+//				main.put("${unitPrice}", price.toString());
+//			}
+//		}
 		
 		return map;
 	}
