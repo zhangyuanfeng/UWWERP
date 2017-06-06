@@ -5,6 +5,7 @@ import java.util.Set;
 
 import com.bpt.entity.Company;
 import com.bpt.entity.ContractEventFile;
+import com.bpt.entity.Item;
 
 public interface EditCompanyWindowPresenter {
 
@@ -19,6 +20,8 @@ public interface EditCompanyWindowPresenter {
 	public Company findByCompanyName(String companyName);
 
 	public Company findByCompanyCode(String companyCode);
-	
-	public List<ContractEventFile> findByTypeAndId(Company company,String type);
+
+	public Company findByCompanyTypeAndCode(Item companyType, String code);
+
+	public List<ContractEventFile> findByTypeAndId(Company company, String type);
 }

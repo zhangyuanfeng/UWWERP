@@ -158,7 +158,7 @@ public class BankAccountManageView extends CustomComponent implements BaseView {
 			@Override
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
 				BankAccount bankAccount = (BankAccount) itemId;
-				if (bankAccount.getId() != null) {
+				if (bankAccount.getAccountType() != null) {
 					return new Label(bankAccount.getAccountType().getName());
 				} else
 					return null;
@@ -167,7 +167,7 @@ public class BankAccountManageView extends CustomComponent implements BaseView {
 		// 操作
 		table.addGeneratedColumn("action", new ColumnGenerator() {
 			@Override
-			public Object generateCell(final Table source, final Object itemId, Object columnId) {	
+			public Object generateCell(final Table source, final Object itemId, Object columnId) {
 				BankAccount bankAccount = (BankAccount) itemId;
 				HorizontalLayout horLayout = new HorizontalLayout();
 				// 预览
@@ -193,7 +193,7 @@ public class BankAccountManageView extends CustomComponent implements BaseView {
 				return horLayout;
 			}
 		});
-		table.setVisibleColumns("id", "company", "bank", "accountNo", "swiftCode", "accountType","action");
+		table.setVisibleColumns("id", "company", "bank", "accountNo", "swiftCode", "accountType", "action");
 		container.addAll(bankAccountService.findAll());
 		return table;
 	}
