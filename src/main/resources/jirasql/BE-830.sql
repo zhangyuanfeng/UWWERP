@@ -1,0 +1,1 @@
+INSERT INTO item(group_id,name,description) VALUES(1,'Export LC Bank','出口LC银行');

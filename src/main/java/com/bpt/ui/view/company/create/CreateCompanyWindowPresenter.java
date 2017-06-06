@@ -4,6 +4,7 @@ import java.util.Set;
 
 import com.bpt.entity.Company;
 import com.bpt.entity.ContractEventFile;
+import com.bpt.entity.Item;
 
 public interface CreateCompanyWindowPresenter {
 	
@@ -13,7 +14,7 @@ public interface CreateCompanyWindowPresenter {
 	
 	public Company getCompany();
 
-	public int countByCompanyCode(String companyCode);
+	public int countByCompanyCode(String companyCode,Item type);
 	
 	public int countByCompanyName(String companyName);
 	

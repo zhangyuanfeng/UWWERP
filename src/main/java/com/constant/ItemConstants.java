@@ -229,7 +229,7 @@ public class ItemConstants {
 	public static final int CONTRACT_STATUS_IntentionConfirm = 11;
 
 	public static final int CONTRACT_STATUS_IntentionRejected = 13;
-	
+
 	public static final int CONTRACT_STATUS_IntentionPosted = 10;
 
 	public static final int CONTRACT_STATUS_ContractDraft = 1;
@@ -411,16 +411,20 @@ public class ItemConstants {
 	public static final int ITEM_COSTSTAGE_Adjustment = 309;
 	public static final int ITEM_COSTSTAGE_Final = 310;
 	// Price_Index
-	public static final int LP_D =26;
-	public static final int LP_W =27;
-	//Comapny_Status
-	public static final int COMPANY_APPROVE =317;
+	public static final int LP_D = 26;
+	public static final int LP_W = 27;
+	// Comapny_Status
+	public static final int COMPANY_APPROVE = 317;
 	// Long Term Draft
 	public static final int LONG_TERM_CONTRACT_STATUS_DRAFT = 19;
-	//出口lc的类型
+	// 出口lc的类型
 	public static final int LC_Export_Type = 72;
-	//Port
+	// Port
 	public static final int PORT_QINGDAO = 202;
-	//出口付款类型
+
+	// 出口付款类型
 	public static final int Export_Payment_Type = 73;
+
+	// 出口LC银行
+	public static final int Export_LC_Bank = 344;
 }
