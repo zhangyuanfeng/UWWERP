@@ -504,8 +504,9 @@ public class ComodityCostWindows extends Window {
 								priceIndex);
 				if (resourceComponent != null) {
 					if (uom.getValue().toString().startsWith("WMT")) {
+						// if the quantity is getting from contract, there is bl linked. freight is getting from freight calculation weight.
 						if (ComponentName.getValue().contains("Freight")
-								|| !provisionalQuantityPeriod.equals("Contract Value")) {
+								&& !provisionalQuantityPeriod.equals("Contract Value")) {
 							amount = resourceComponent.getBl().getWeight();
 						} else {
 							amount = resourceComponent.getValue();

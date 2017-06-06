@@ -1,0 +1,42 @@
+-- 新增港口
+INSERT INTO PORT(id,place_id, port_code, shortname, name)VALUES(262,NULL,NULL,NULL,'GUAYACAN PORT, CHLE');
+
+-- 设置港口
+UPDATE commodity set load_port_id = 123, discharging_port_id = 117 where id = 133;
+UPDATE commodity set load_port_id = 123, discharging_port_id = 117 where id = 136;
+UPDATE commodity set load_port_id = 123, discharging_port_id = 117 where id = 134;
+UPDATE commodity set load_port_id = 123, discharging_port_id = 117 where id = 137;
+UPDATE commodity set load_port_id = 195, discharging_port_id = 117 where id = 164;
+UPDATE commodity set load_port_id = 195, discharging_port_id = 117 where id = 176;
+UPDATE commodity set load_port_id = 195, discharging_port_id = 117 where id = 140;
+UPDATE commodity set load_port_id = 195, discharging_port_id = 117 where id = 173;
+UPDATE commodity set load_port_id = 162, discharging_port_id = 188 where id = 177;
+UPDATE commodity set load_port_id = 195, discharging_port_id = 117 where id = 143;
+UPDATE commodity set load_port_id = 195, discharging_port_id = 117 where id = 141;
+UPDATE commodity set load_port_id = 195, discharging_port_id = 117 where id = 162;
+UPDATE commodity set load_port_id = 142, discharging_port_id = 117 where id = 153;
+UPDATE commodity set load_port_id = 142, discharging_port_id = 117 where id = 152;
+UPDATE commodity set load_port_id = 142, discharging_port_id = 117 where id = 148;
+UPDATE commodity set load_port_id = 142, discharging_port_id = 117 where id = 150;
+UPDATE commodity set load_port_id = 142, discharging_port_id = 117 where id = 149;
+UPDATE commodity set load_port_id = 201, discharging_port_id = 118 where id = 218;
+UPDATE commodity set load_port_id = 154, discharging_port_id = 117 where id = 200;
+UPDATE commodity set load_port_id = 154, discharging_port_id = 117 where id = 214;
+UPDATE commodity set load_port_id = 154, discharging_port_id = 117 where id = 183;
+UPDATE commodity set load_port_id = 154, discharging_port_id = 117 where id = 185;
+UPDATE commodity set load_port_id = 139, discharging_port_id = 176 where id = 202;
+UPDATE commodity set load_port_id = 139, discharging_port_id = 176 where id = 180;
+UPDATE commodity set load_port_id = 198, discharging_port_id = 176 where id = 210;
+UPDATE commodity set load_port_id = 139, discharging_port_id = 176 where id = 211;
+UPDATE commodity set load_port_id = 237, discharging_port_id = 176 where id = 215;
+UPDATE commodity set load_port_id = 138, discharging_port_id = 117 where id = 223;
+UPDATE commodity set load_port_id = 200, discharging_port_id = 117 where id = 222;
+UPDATE commodity set load_port_id = 138, discharging_port_id = 117 where id = 225;
+UPDATE commodity set load_port_id = NULL, discharging_port_id = NULL where id = 227;
+UPDATE commodity set load_port_id = 138, discharging_port_id = 117 where id = 229;
+UPDATE commodity set load_port_id = 262, discharging_port_id = 117 where id = 224;
+UPDATE commodity set load_port_id = 219, discharging_port_id = 118 where id = 230;
+UPDATE commodity set load_port_id = NULL, discharging_port_id = NULL where id = 270;
+UPDATE commodity set load_port_id = 224, discharging_port_id = NULL where id = 259;
+UPDATE commodity set load_port_id = 224, discharging_port_id = NULL where id = 257;
+UPDATE commodity set load_port_id = 224, discharging_port_id = NULL where id = 258;
