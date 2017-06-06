@@ -70,7 +70,7 @@ public class BrowsePaymentWindow extends Window implements InvoiceRefresh {
 	private Label StatusValue;
 	private Label estimatePaymentDateValue;
 	private Label PaymentDateValue;
-	private Label requestDateValue;
+	private Label createTimeValue;
 	private Label detailValue;
 	private Label paymentRoleValue;
 	private Table table;
@@ -174,12 +174,12 @@ public class BrowsePaymentWindow extends Window implements InvoiceRefresh {
 		gridLayout.addComponent(PaymentDate, 2, 3);
 		gridLayout.addComponent(PaymentDateValue, 3, 3);
 
-		Label RequestDate = new Label(StringConstants.Request_Date);
-		RequestDate.addStyleName("erp-control-label");
-		requestDateValue = new Label();
-		requestDateValue.addStyleName("erp-form-control");
-		gridLayout.addComponent(RequestDate, 4, 3);
-		gridLayout.addComponent(requestDateValue, 5, 3);
+		Label createTime = new Label(StringConstants.Creat_Date);
+		createTime.addStyleName("erp-control-label");
+		createTimeValue = new Label();
+		createTimeValue.addStyleName("erp-form-control");
+		gridLayout.addComponent(createTime, 4, 3);
+		gridLayout.addComponent(createTimeValue, 5, 3);
 
 		Label LCNo = new Label(StringConstants.LC_No);
 		LCNo.addStyleName("erp-control-label");
@@ -363,8 +363,8 @@ public class BrowsePaymentWindow extends Window implements InvoiceRefresh {
 			estimatePaymentDateValue.setValue(sdf.format(contractPayment.getPaymentDueDate()));
 		if (contractPayment.getPaymentDate() != null)
 			PaymentDateValue.setValue(sdf.format(contractPayment.getPaymentDate()));
-		if (contractPayment.getRequestPaymentDate() != null)
-			requestDateValue.setValue(sdf.format(contractPayment.getRequestPaymentDate()));
+		if (contractPayment.getCreateTime() != null)
+			createTimeValue.setValue(sdf.format(contractPayment.getCreateTime()));
 		if (contractPayment.getDetail() != null) {
 			detailValue.setValue(contractPayment.getDetail());
 		}
