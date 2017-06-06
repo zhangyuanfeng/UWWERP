@@ -349,13 +349,13 @@ public class ApproveFile {
 			}
 		}
 		
-		if (!incotermsName.equals("")) {
-			String dischargePort = StringUtils.ObjectToString(main.get("${dischargePort}"));
-			
-			costTmp.put("${costCenter}", 
-					partShipmentPCT.toString() + "PCT OF "+ incotermsName + (dischargePort.equals("") ? "" : " " + dischargePort));
-		}
-		else 
+//		if (!incotermsName.equals("")) {
+//			String dischargePort = StringUtils.ObjectToString(main.get("${dischargePort}"));
+//			
+//			costTmp.put("${costCenter}", 
+//					partShipmentPCT.toString() + "PCT OF "+ incotermsName + (dischargePort.equals("") ? "" : " " + dischargePort));
+//		}
+//		else 
 			costTmp.put("${costCenter}", partShipmentPCT.toString() + "PCT OF SHIPMENT VALUEE");
 		
 		costTmp.put("${costAmount}", df.format(partShipmentValue));
@@ -671,27 +671,26 @@ public class ApproveFile {
 				tmp.put("${physicalValue}", value[3].toString());
 			case ItemConstants.ITEM_QUANTITY_COMPONENT :
 				tmp.put("${quantityParam}", componentCode);
-				if (componentCode.toLowerCase().equals("wmt")) {
-					tmp.put("${quantityLP}", value[0].toString());
-					tmp.put("${quantityCIQ}", value[1].toString());
-					tmp.put("${quantityStt}", value[2].toString());
-					tmp.put("${quantity}", value[3].toString());
-					
-					if (contractIndex == index) {
-						main.put("${quantityStt}", value[2].toString());
-						main.put("${quantity}", value[3].toString());
-					}
-				} else if (componentCode.toLowerCase().equals("dmt")) {
+				if (componentCode.toLowerCase().equals("dmt")) {
 					tmp.put("${quantityDryLP}", value[0].toString());
 					tmp.put("${quantityDryCIQ}", value[1].toString());
 					tmp.put("${quantityDryStt}", value[2].toString());
 					tmp.put("${quantityDry}", value[3].toString());
 					
 					if (contractIndex == index) {
-						main.put("${quantityDryStt}", value[2].toString());
 						main.put("${quantityDry}", value[3].toString());
 					}
-				} 
+				} else {
+					// WMT MT
+					tmp.put("${quantityLP}", value[0].toString());
+					tmp.put("${quantityCIQ}", value[1].toString());
+					tmp.put("${quantityStt}", value[2].toString());
+					tmp.put("${quantity}", value[3].toString());
+					
+					if (contractIndex == index) {
+						main.put("${quantity}", value[3].toString());
+					}
+				}
 				break;
 			default :
 				break ;
