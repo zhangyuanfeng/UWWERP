@@ -194,8 +194,7 @@ public class InvoiceSearch extends CustomComponent {
 					editButton.addStyleName("link erp-txt-blue");
 					operationLayout.addComponents(editButton);
 					editButton.addClickListener(e -> {
-						ContractInvoice contractInvoice = contractInvoiceService
-								.findById(invoiceResponse.getInvoiceId());
+						ContractInvoice contractInvoice = contractInvoiceService.findById(invoiceResponse.getInvoiceId());
 						AddContractInvoiceWindow addContractInvoiceWindow = new AddContractInvoiceWindow(context,
 								invoiceView);
 						addContractInvoiceWindow.initEditData(contractInvoice);							
@@ -203,7 +202,7 @@ public class InvoiceSearch extends CustomComponent {
 						UI.getCurrent().addWindow(addContractInvoiceWindow);
 					});
 					
-					//cancle按钮
+					// Cancle按钮
 					Button cancelButton = new Button(StringConstants.Cancel);
 					cancelButton.addStyleName("link erp-txt-blue");
 					operationLayout.addComponents(cancelButton);
@@ -212,11 +211,6 @@ public class InvoiceSearch extends CustomComponent {
 						CancelOperation(invoiceResponse);
 					});
 				}
-				
-				
-				
-				
-				
 				/**
 				 *  ZCX
 				 *  1.当处于approved,completed,rejected状态下添加Cancel按钮。
