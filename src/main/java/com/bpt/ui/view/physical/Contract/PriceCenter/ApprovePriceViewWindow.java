@@ -436,9 +436,11 @@ public class ApprovePriceViewWindow extends Window {
 			}
 
 			ContractCost contractCost = new ContractCost();
+			
 			contractCost.setContract(contractResource.getContract());
 			Item costStage = (Item) costTypeValue.getValue();
 			contractCost.setCostStage(costStage);
+			
 			if(costStage.getId() == ItemConstants.ITEM_COSTSTAGE_Provisional){
 				Item costType = itemService.findById(ItemConstants.ITEM_Provisional_Price_Cost);
 				contractCost.setCostType(costType);
@@ -451,6 +453,18 @@ public class ApprovePriceViewWindow extends Window {
 			}else if(costStage.getId() == ItemConstants.ITEM_COSTSTAGE_Final){
 				Item costType = itemService.findById(ItemConstants.ITEM_Final_Price_Cost);
 				contractCost.setCostType(costType);
+			}
+			
+			contractCost.setQuantityPeriodName(QuantityPeriod);
+			contractCost.setParameterPeriodName(ParameterPeriod);
+			
+			ContractCost costTemp = 
+					contractCostService.findByContractresourceAndCostTypeAndQuantityPeriodAndParameterPeriod(
+							contractResource, contractCost.getCostType(), QuantityPeriod, ParameterPeriod);
+			
+			if (costTemp != null) {
+				NotificationUtil.errorrYellowCenter("The same type of Cost already exists.");
+				return;
 			}
 			
 			contractCost.setCompany(contractResource.getContract().getCounterpartyId());
@@ -489,8 +503,7 @@ public class ApprovePriceViewWindow extends Window {
 				bl = billLadingService.findByResourceAndBlRef(contractResource, blRef);
 				contractCost.setBl(bl);
 			}
-			contractCost.setQuantityPeriodName(QuantityPeriod);
-			contractCost.setParameterPeriodName(ParameterPeriod);
+			
 			contractCost = contractCostService.save(contractCost);
 			
 			List<ContractCostDetail> detailList = new ArrayList<ContractCostDetail>();

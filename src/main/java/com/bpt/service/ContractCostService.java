@@ -17,6 +17,7 @@ import com.bpt.entity.ItemGroup;
 import com.bpt.entity.Ladingbill;
 import com.bpt.repository.ContractCostRepository;
 import com.bpt.repository.ContractInvoiceDetailRepository;
+import com.bpt.util.ObjectUtils;
 import com.bpt.util.StringUtils;
 import com.constant.ItemConstants;
 
@@ -34,6 +35,30 @@ public class ContractCostService {
 	@Cacheable(key = "#p0")
 	public ContractCost findById(int id) {
 		return contractCostRepository.findById(id);
+	}
+	
+	public ContractCost findByContractresourceAndCostTypeAndQuantityPeriodAndParameterPeriod(
+			Contractresource contractResource, Item costType, String quantityPeriodName, String parameterPeriodName) {
+		if (contractResource == null || contractResource.getId() == null
+				|| costType == null || costType.getId() == null 
+				|| StringUtils.isTrimEmpty(quantityPeriodName)
+				|| StringUtils.isTrimEmpty(parameterPeriodName))
+			return null;
+			
+		quantityPeriodName = StringUtils.formatSpaces(quantityPeriodName).toLowerCase();
+		parameterPeriodName = StringUtils.formatSpaces(parameterPeriodName).toLowerCase();
+		
+		Item status = new Item();
+		status.setId(ItemConstants.ITEM_COST_CANCEL);
+		
+		List<ContractCost> list = 
+				contractCostRepository.findByContractresourceAndCostTypeAndQuantityPeriodAndParameterPeriod(
+						contractResource, costType, quantityPeriodName, parameterPeriodName, status);
+		
+		if (ObjectUtils.isEmpty(list))
+			return null;
+				
+		return list.get(0);
 	}
 
 	public String findContractContractIdById(Integer id) {
