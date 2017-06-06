@@ -14,24 +14,21 @@ import javax.annotation.PostConstruct;
 import org.activiti.engine.FormService;
 import org.activiti.engine.RepositoryService;
 import org.activiti.engine.repository.ProcessDefinition;
-import org.activiti.engine.runtime.ProcessInstance;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 
-import com.bpt.configure.FtpSource;
-import com.bpt.entity.MarketElement;
 import com.bpt.entity.MarketElementTmp;
 import com.bpt.entity.PriceIndex;
 import com.bpt.entity.User;
-import com.bpt.service.MarketElementService;
 import com.bpt.service.MarketElementTmpService;
 import com.bpt.service.PriceIndexService;
 import com.bpt.ui.view.BaseView;
 import com.bpt.ui.view.excel.ExcelView;
+import com.bpt.ui.view.excel.template.MarketElementFile;
+import com.bpt.ui.view.physical.Contract.loi.template.ExcelTemplate;
 import com.bpt.util.FileUtil;
 import com.bpt.util.FtpFileReceiver;
 import com.bpt.util.NotificationUtil;
-import com.bpt.util.NumberUtils;
 import com.bpt.util.ObjectUtils;
 import com.bpt.util.StringUtils;
 import com.constant.ItemConstants;
@@ -66,8 +63,6 @@ public class MarketElementExcelView extends CustomComponent implements BaseView 
 
 	@Autowired
 	private MarketElementTmpService marketElementTmpService;
-	@Autowired
-	private MarketElementService marketElementService;
 	@Autowired
 	private PriceIndexService priceComponentService;
 	@Autowired
@@ -394,9 +389,17 @@ public class MarketElementExcelView extends CustomComponent implements BaseView 
 		templateDownload.addComponent(downloadButton);
 		downloadButton.addStyleName("crm-btn crm-primary");
 		downloadButton.setDescription("模板下载");
-		FileDownloader fileDownloader = new FileDownloader(new StreamResource(
-				context.getBean(FtpSource.class, "/ERP/Template/Market_Value.xlsx"), "Market_Value.xlsx"));
+		
+		ExcelTemplate excelTemplate = context.getBean(ExcelTemplate.class);
+		MarketElementFile marketElementFile = context.getBean(MarketElementFile.class);
+		
+		// 根据合同数据以及模板文件，进行初始化
+		excelTemplate.initData(marketElementFile.getConfig(), "Market_Value.xlsx");
+		
+		StreamResource marketElementSR = new StreamResource(excelTemplate, "Market_Value.xlsx");
+		FileDownloader fileDownloader = new FileDownloader(marketElementSR);
 		fileDownloader.extend(downloadButton);
+		
 		return mainLayout;
 	}
 
