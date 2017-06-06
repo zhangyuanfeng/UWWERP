@@ -1,4 +1,5 @@
 SELECT
+	contractresource.id AS 'ID',
 	contractall.counterparty_name AS 'BUYER',
 	contractresource.resource_ref AS 'B_REF',
 	commodity.cn_name AS 'B_GRADE',

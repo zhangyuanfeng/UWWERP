@@ -38,19 +38,6 @@ public class OperationFilterDecorator implements FilterDecorator, Serializable {
 
 	@Override
 	public Resource getEnumFilterIcon(Object propertyId, Object value) {
-//		if ("state".equals(propertyId)) {
-//			State state = (State) value;
-//			switch (state) {
-//			case CREATED:
-//				return new ThemeResource("../runo/icons/16/document.png");
-//			case PROCESSING:
-//				return new ThemeResource("../runo/icons/16/reload.png");
-//			case PROCESSED:
-//				return new ThemeResource("../runo/icons/16/ok.png");
-//			case FINISHED:
-//				return new ThemeResource("../runo/icons/16/globe.png");
-//			}
-//		}
 		return null;
 	}
 
@@ -62,7 +49,6 @@ public class OperationFilterDecorator implements FilterDecorator, Serializable {
 		if ("LCIMPORT_ISSUE_DATE".equals(propertyId)) {
 			return value ? "Y" : "N";
 		}
-		// returning null will output default value
 		return null;
 	}
 
