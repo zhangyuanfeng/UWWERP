@@ -100,6 +100,7 @@ public class ReceivePayMent extends CustomComponent implements BaseView{
 		table.setColumnHeader("bank", StringConstants.Bank);
 		table.setColumnHeader("bankAccount", StringConstants.USER_ACCOUNT);
 		table.setColumnHeader("contractId", StringConstants.CONTRACT_REFERENCE);
+		table.setColumnHeader("mode", StringConstants.Mode);
 		table.setColumnHeader("paymentDate", StringConstants.Payment_Date);
 		table.setColumnHeader("createTime", StringConstants.Create_Time);
 		table.setColumnHeader("createBy", StringConstants.Creat_By);
@@ -200,6 +201,18 @@ public class ReceivePayMent extends CustomComponent implements BaseView{
 			}
 		});
 		
+		table.addGeneratedColumn("mode", new ColumnGenerator() { 
+
+			@Override
+			public Object generateCell(final Table source, final Object itemId, Object columnId) {
+				ContractPayment elementData = (ContractPayment) itemId;
+				if (elementData.getPaymentTerm() == null)
+					return new Label();
+				return new Label(elementData.getPaymentTerm().getName());
+
+			}
+		});
+		
 		table.addGeneratedColumn("paymentDate", new ColumnGenerator() { 
 
 			@Override
@@ -267,7 +280,7 @@ public class ReceivePayMent extends CustomComponent implements BaseView{
 		});
 
 		table.setVisibleColumns("paymentRef", "counterParty", "paymentTerm", "amount", "currency", "paymentStatus","payRole",
-				"bank","bankAccount","contractId", "paymentDate", "createTime", "createBy","action");
+				"bank","bankAccount","contractId", "mode","paymentDate", "createTime", "createBy","action");
 		
 		return table;
 	}
