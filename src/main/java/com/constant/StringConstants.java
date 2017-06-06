@@ -676,6 +676,8 @@ public class StringConstants {
 	public static final String COMPANY_EMAIL = "E-mail";
 	public static final String ADD_COMPANY = "Add Company";
 	public static final String EDIT_COMPANY = "Edit Company Details";
+	public static final String Supplier_Code = "Supplier Code";
+	public static final String Cutomer_Code = "Cutomer Code";
 
 	public static final String DEPARTMENT_COMPANY = "Company";
 	public static final String DEPARTMENT_NAME = "Department Name";
@@ -1328,4 +1330,6 @@ public class StringConstants {
 	public static final String LongTermContractExpired_Date = "Long Term Contract Expired Date";
 	public static final String LongTermContract_Detail = "Long Term Contract Detail";
 	public static final String LongTermContractCreate_Date = "Long Term Contract Create Date";
+	
+	
 }

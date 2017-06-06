@@ -75,8 +75,7 @@ public class CompanyTypeCard extends CustomComponent {
 			@Override
 			public void buttonClick(ClickEvent event) {
 				UI.getCurrent().getNavigator().navigateTo(QueryCompanyViewImpl.COMPANY_VIEW);
-				QueryCompanyViewImpl view = (QueryCompanyViewImpl) UI.getCurrent().getNavigator()
-						.getCurrentView();
+				QueryCompanyViewImpl view = (QueryCompanyViewImpl) UI.getCurrent().getNavigator().getCurrentView();
 				view.initCompanyType(item.getId());;
 			}
 		});
