@@ -282,17 +282,6 @@ public class AmendPriceComponentWindow extends Window {
 
 			contractResourcePrice.setPrecision(new Integer(PrecisionValue.getValue()));
 			contractResourcePrice.setIsFloorPrice(isFloorPriceValue.getValue());
-			// if(contractResourcePrice.getContractResource().getId()==null){
-			// contractResourcePrice.setContractResource(null);
-			// }
-			//
-			// 保存资源价格信息
-			// contractResourcePrice =
-			// contractresourcePriceService.save(contractResourcePrice);
-			// contractResourcePrice.setContractResource(contractResource);
-
-			// BE-252 不再直接单独存储QP价格信息
-			// resourcePriceQPService.deleteByContractResourcePrice(contractResourcePrice);
 
 			List<ResourcePriceQp> newQPList = new Vector();
 
@@ -356,14 +345,18 @@ public class AmendPriceComponentWindow extends Window {
 				resourcePriceQp.setStartDay(startDate.getValue());
 				resourcePriceQp.setEndDay(endDate.getValue());
 
-				// BE-252 数据不直接入库 存储在关联的price对象中
 				newQPList.add(resourcePriceQp);
-				// resourcePriceQPService.save(resourcePriceQp);
 			}
 
 			contractResourcePrice.setResourcePriceQps(newQPList);
 
 			contractResourcePrice = contractresourcePriceService.save(contractResourcePrice);
+
+			// BE-805
+			// 在编辑时，先删除原有QP，再存储新QP
+			if (contractResourcePrice.getId() != null) {
+				resourcePriceQPService.deleteByContractResourcePrice(contractResourcePrice);
+			}
 
 			for (ResourcePriceQp resourcePriceQp : newQPList) {
 				resourcePriceQp.setContractResourcePrice(contractResourcePrice);
