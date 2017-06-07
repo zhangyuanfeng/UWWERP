@@ -124,11 +124,11 @@ public class LongTermContractDetailView extends CustomComponent {
 	private Label counterpartyRefLabel;
 	private Label additionalRemarksLabel;
 	
-	private Button editBtn;
-	private Button postBtn;
-	private Button submitBtn;
-	private Button cancelBtn;
-	private Button deleteBtn;
+	private Button editBtn = new Button();
+	private Button postBtn = new Button();
+	private Button submitBtn = new Button();
+	private Button cancelBtn = new Button();
+	private Button deleteBtn = new Button();
 	
 	private VerticalLayout fileLayout;
 	private HorizontalLayout commodityLayout;

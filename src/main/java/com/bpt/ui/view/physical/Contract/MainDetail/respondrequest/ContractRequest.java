@@ -20,7 +20,7 @@ public class ContractRequest {
 
 		String sql = " select c.id as contractId, c.status_id as statusId, c.contract_id as contractRef,itm.name AS roleName,cs.status_name as statusName,"
 				+ "  u.userid as operationUser,rr.resourceRef as contractResourceRef, "
-				+ "  co.company_code as counterparty, cr.commodityName AS commodity,  cr.quantity,"
+				+ "  co.company_code as counterparty, cr.commodityName AS commodity, cr.commodityNameCn, cr.quantity,"
 				+ "	 cr.priceShortForm as price,  c.offer_date as offerDate, c.create_time, cr.name  as origin, "
 				+ "	 ct.team_name as teamName,  cse.`name` as shipName, ie.`name` as contractType, c.contract_date"
 				+ " ,cr.laycan" + "	 from contract c left join contract_status cs on cs.id=c.status_id"
@@ -36,7 +36,7 @@ public class ContractRequest {
 				+ "  LEFT JOIN contract ctr on ctr.id = r.contract_id  "
 				+ "  LEFT JOIN contractresource cont on cont.id=r.counterparty_resource  GROUP BY r.contract_id"
 				+ " )as rr on  rr.contract_id = c.id" + "  LEFT JOIN ("
-				+ " select r.contract_id, group_concat(m.`name` separator '/') as commodityName ,  SUM(quantity) as quantity,group_concat(r.price_short_form separator '/') as priceShortForm, cu.name"
+				+ " select r.contract_id, group_concat(m.`name` separator '/') as commodityName , group_concat(m.cn_name SEPARATOR '/') AS commodityNameCn,  SUM(quantity) as quantity,group_concat(r.price_short_form separator '/') as priceShortForm, cu.name"
 				+ " ,group_concat(CONCAT(DATE_FORMAT(r.laycan_start_date,'%m%d'),'-',DATE_FORMAT(laycan_end_date,'%m%d') ) separator '/') as laycan"
 				+ " from contractresource as r LEFT JOIN commodity m on m.id= r.commodity_id"
 				+ " left join country cu on cu.id= m.country_id "
@@ -86,6 +86,9 @@ public class ContractRequest {
 		}
 		if (contractRespond.getCommodity() != null) {
 			sql = sql + " and cr.commodityName  like '%" + contractRespond.getCommodity() + "%'";
+		}
+		if (contractRespond.getCommodityNameCn() != null) {
+			sql = sql + " and cr.commodityNameCn  like '%" + contractRespond.getCommodityNameCn() + "%'";
 		}
 		if (contractRespond.getOrigin() != null) {
 			sql = sql + " and cu.name ='" + contractRespond.getOrigin() + "'";

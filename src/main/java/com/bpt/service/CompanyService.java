@@ -27,63 +27,62 @@ public class CompanyService {
 	@Autowired
 	private CompanyRepository companyRepository;
 
-
 	public Company findById(int id) {
 		return companyRepository.findById(id);
 	}
-	
-	public Company findByCompanyName(String companyName) {
+
+	public Company findByCompanyTypeAndCompanyName(Item companyType,String companyName) {
 		if (StringUtils.isEmpty(companyName)) {
 			return null;
 		}
 		
-		return companyRepository.findByCompanyName(StringUtils.formatSpaces(companyName));
+		return companyRepository.findByCompanyTypeAndCompanyName(companyType, StringUtils.formatSpaces(companyName));
 	}
-	
-	public List<Company> findByCompanyTypeId(int gourpid){
+
+	public List<Company> findByCompanyTypeId(int gourpid) {
 		return companyRepository.findByCompanyTypeOrderByCompanyCode(gourpid);
 	}
-	
-	public List<Company> findLCIssueBank(){
+
+	public List<Company> findLCIssueBank() {
 		return companyRepository.findLCIssueBank();
 	}
-	
-	public List<Company> findAll(){
+
+	public List<Company> findAll() {
 		return companyRepository.findAllOrderByCompanyCode();
 	}
-	
-	public List<Company> findActiveAll(){
+
+	public List<Company> findActiveAll() {
 		Item status = new Item();
 		status.setId(ItemConstants.COMPANY_APPROVE);
 		return companyRepository.findAllActiveOrderByCompanyCode(status);
 	}
-	
-	public List<Company> findActiveByCompanyTypeId(int gourpid){
+
+	public List<Company> findActiveByCompanyTypeId(int gourpid) {
 		Item status = new Item();
 		status.setId(ItemConstants.COMPANY_APPROVE);
-		return companyRepository.findActiveByCompanyTypeId(status,gourpid);
+		return companyRepository.findActiveByCompanyTypeId(status, gourpid);
 	}
-	
+
 	public Page<Company> findAll(Pageable pageable) {
-		return companyRepository.findAll(null,pageable);
+		return companyRepository.findAll(null, pageable);
 	}
-	
-	public int countByCompanyName(String companyName){
+
+	public int countByCompanyName(String companyName) {
 		return companyRepository.countByCompanyName(companyName);
 	}
 
 	public Company save(Company contract) {
 		return companyRepository.save(contract);
 	}
-	
+
 	public void delete(Integer companyId) {
 		companyRepository.delete(companyId);
 	}
-	
+
 	public void delete(Company contract) {
 		companyRepository.delete(contract);
 	}
-	
+
 	public Page<Company> findByAndCondition(List<Condition> conditionList, Pageable pageable) {
 
 		return companyRepository.findAll(new Specification<Company>() {
@@ -102,31 +101,29 @@ public class CompanyService {
 						int dataType = condition.getDataType();
 						if (dataType == 1) {// 1：整形
 							// Code
-							Predicate codePredicate = cb.like(root.get("companyCode"), 
-									"%" + new Integer(str) + "%");
+							Predicate codePredicate = cb.like(root.get("companyCode"), "%" + new Integer(str) + "%");
 							// Name
-							Predicate namePredicate = cb.like(root.get("companyName"), 
-									"%" + new Integer(str) + "%");
+							Predicate namePredicate = cb.like(root.get("companyName"), "%" + new Integer(str) + "%");
 							// NameCn
-							Predicate nameCnPredicate = cb.like(root.get("companyNameCn"), 
+							Predicate nameCnPredicate = cb.like(root.get("companyNameCn"),
 									"%" + new Integer(str) + "%");
-							
+
 							predicateList.add(cb.or(codePredicate, namePredicate, nameCnPredicate));
 
 						} else if (dataType == 3) {// 3：字符型
 							// Code
-							Predicate codePredicate = cb.like(cb.lower(root.get("companyCode")), 
+							Predicate codePredicate = cb.like(cb.lower(root.get("companyCode")),
 									"%" + StringUtils.trimSpaces(str).toLowerCase() + "%");
 							// Name
-							Predicate namePredicate = cb.like(cb.lower(root.get("companyName")), 
+							Predicate namePredicate = cb.like(cb.lower(root.get("companyName")),
 									"%" + StringUtils.trimSpaces(str).toLowerCase() + "%");
 							// NameCn
-							Predicate nameCnPredicate = cb.like(cb.lower(root.get("companyNameCn")), 
+							Predicate nameCnPredicate = cb.like(cb.lower(root.get("companyNameCn")),
 									"%" + StringUtils.trimSpaces(str).toLowerCase() + "%");
-							
+
 							predicateList.add(cb.or(codePredicate, namePredicate, nameCnPredicate));
-						}else{
-							
+						} else {
+
 						}
 					}
 
@@ -138,12 +135,13 @@ public class CompanyService {
 			}
 		}, pageable);
 	}
-	
-	public Page<Company> findByCompanyTypeId(int gourpid, Pageable pageable){
+
+	public Page<Company> findByCompanyTypeId(int gourpid, Pageable pageable) {
 		return companyRepository.findByCompanyTypeOrderByCompanyCode(gourpid, pageable);
 	}
-	
-	public Page<Company> findByCompanyTypeAndCondition(int companyTypeId, List<Condition> conditionList, Pageable pageable) {
+
+	public Page<Company> findByCompanyTypeAndCondition(int companyTypeId, List<Condition> conditionList,
+			Pageable pageable) {
 
 		return companyRepository.findAll(new Specification<Company>() {
 
@@ -151,10 +149,10 @@ public class CompanyService {
 			public Predicate toPredicate(Root<Company> root, CriteriaQuery<?> query, CriteriaBuilder cb) {
 				// 条件集合
 				List<Predicate> predicateList = new ArrayList<Predicate>();
-				
+
 				Predicate typePredicate = cb.equal(root.get("companyType"), companyTypeId);
 				predicateList.add(cb.and(typePredicate));
-				
+
 				// 其他条件
 				for (Condition condition : conditionList) {
 					// 获取范围类型
@@ -165,31 +163,29 @@ public class CompanyService {
 						int dataType = condition.getDataType();
 						if (dataType == 1) {// 1：整形
 							// Code
-							Predicate codePredicate = cb.like(root.get("companyCode"), 
-									"%" + new Integer(str) + "%");
+							Predicate codePredicate = cb.like(root.get("companyCode"), "%" + new Integer(str) + "%");
 							// Name
-							Predicate namePredicate = cb.like(root.get("companyName"), 
-									"%" + new Integer(str) + "%");
+							Predicate namePredicate = cb.like(root.get("companyName"), "%" + new Integer(str) + "%");
 							// NameCn
-							Predicate nameCnPredicate = cb.like(root.get("companyNameCn"), 
+							Predicate nameCnPredicate = cb.like(root.get("companyNameCn"),
 									"%" + new Integer(str) + "%");
-							
+
 							predicateList.add(cb.or(codePredicate, namePredicate, nameCnPredicate));
 
 						} else if (dataType == 3) {// 3：字符型
 							// Code
-							Predicate codePredicate = cb.like(cb.lower(root.get("companyCode")), 
+							Predicate codePredicate = cb.like(cb.lower(root.get("companyCode")),
 									"%" + StringUtils.trimSpaces(str).toLowerCase() + "%");
 							// Name
-							Predicate namePredicate = cb.like(cb.lower(root.get("companyName")), 
+							Predicate namePredicate = cb.like(cb.lower(root.get("companyName")),
 									"%" + StringUtils.trimSpaces(str).toLowerCase() + "%");
 							// NameCn
-							Predicate nameCnPredicate = cb.like(cb.lower(root.get("companyNameCn")), 
+							Predicate nameCnPredicate = cb.like(cb.lower(root.get("companyNameCn")),
 									"%" + StringUtils.trimSpaces(str).toLowerCase() + "%");
-							
+
 							predicateList.add(cb.or(codePredicate, namePredicate, nameCnPredicate));
-						}else{
-							
+						} else {
+
 						}
 					}
 
@@ -202,19 +198,27 @@ public class CompanyService {
 		}, pageable);
 	}
 
-	public int countByName(String companyName){
-		return companyRepository.countByName(companyName);
+	public int countByCompanyNameAndCompanyType(String companyName,Item companyType) {
+		return companyRepository.countByCompanyNameAndCompanyType(companyName,companyType);
 	}
-	
-	public int countByCode(String companyCode){
+
+	public int countByCode(String companyCode) {
 		return companyRepository.countByCode(companyCode);
 	}
-	
+
+	public int countByCodeAndCompanyType(String companyCode, Item type) {
+		return companyRepository.countByCompanyCodeAndCompanyType(companyCode, type);
+	}
+
 	public Company findByCode(String companyCode) {
 		if (StringUtils.isEmpty(companyCode)) {
 			return null;
 		}
-		
+
 		return companyRepository.findByCode(StringUtils.formatSpaces(companyCode));
+	}
+
+	public Company findByCompanyTypeAndCode(Item companyType, String companyCode) {
+		return companyRepository.findByCompanyTypeAndCompanyCode(companyType, companyCode);
 	}
 }
