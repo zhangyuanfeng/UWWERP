@@ -432,24 +432,32 @@ public class CreateCompanyWindowImpl extends Window implements CreateCompanyWind
 		if (StringUtils.isTrimEmpty(companyCode.getValue())) {
 			// companyCode.setValue(StringConstants.COMPANY_CODE_CANNOT_BE_NULL);
 			companyCode.addStyleName("crm-form-group error");
-			return flag = false;
+			flag = false;
 		} else {
 			Company company = presenter.getCompany();
 			Item itemType = company.getCompanyType();
 			if (presenter.countByCompanyCode(companyCode.getValue(), itemType) > 0) {
 				showInfo(StringConstants.COMPANY_CODE_ALREADY_EXISTS);
-				return flag = false;
+				flag = false;
 			} else {
 				companyCode.removeStyleName("crm-form-group error");
 			}
 		}
+		
 		if (StringUtils.isTrimEmpty(companyName.getValue())) {
 			companyName.addStyleName("crm-form-group error");
-			return flag = false;
+			flag = false;
 		} else {
-			companyName.removeStyleName("crm-form-group error");
+			Company company = presenter.getCompany();
+			Item itemType = company.getCompanyType();
+			if(presenter.countByCompanyName(companyName.getValue(), itemType)>0){
+				showInfo(StringConstants.COMPANY_NAME_ALREADY_EXISTS);
+				flag = false;
+			}else{
+				companyName.removeStyleName("crm-form-group error");
+			}
+			
 		}
-
 		return flag;
 	}
 

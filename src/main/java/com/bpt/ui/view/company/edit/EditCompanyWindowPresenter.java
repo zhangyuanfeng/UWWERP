@@ -17,7 +17,7 @@ public interface EditCompanyWindowPresenter {
 
 	public Company getCompany();
 
-	public Company findByCompanyName(String companyName);
+	public Company findByCompanyTypeAndCompanyName(Item companyType,String companyName);
 
 	public Company findByCompanyCode(String companyCode);
 

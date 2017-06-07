@@ -17,11 +17,13 @@ import com.bpt.entity.ContractEventFile;
 import com.bpt.entity.Item;
 import com.bpt.entity.User;
 import com.bpt.service.ContractEventFileService;
+import com.bpt.service.ItemService;
 import com.bpt.ui.component.MessageBox;
 import com.bpt.ui.view.company.edit.info.CompanyInfoView;
 import com.bpt.util.FtpFileReceiver;
 import com.bpt.util.NotificationUtil;
 import com.bpt.util.StringUtils;
+import com.constant.ItemConstants;
 import com.constant.StringConstants;
 import com.vaadin.data.Validator.InvalidValueException;
 import com.vaadin.data.util.BeanItemContainer;
@@ -72,6 +74,8 @@ public class EditCompanyWindowImpl extends Window implements EditCompanyWindow {
 	private ContractEventFileService contractEventFileService;
 	private Set<ContractEventFile> contractEventFileList = new HashSet<ContractEventFile>();
 	private ApplicationContext context;
+	@Autowired
+	private ItemService itemService;
 
 	private GridLayout grid;
 
@@ -83,6 +87,7 @@ public class EditCompanyWindowImpl extends Window implements EditCompanyWindow {
 		initEvent();
 		this.presenter = context.getBean(EditCompanyWindowPresenter.class, this);
 		contractEventFileService = context.getBean(ContractEventFileService.class);
+		itemService = context.getBean(ItemService.class);
 		presenter.initUI();
 	}
 
@@ -323,6 +328,11 @@ public class EditCompanyWindowImpl extends Window implements EditCompanyWindow {
 			}
 
 			Company company = presenter.getCompany();
+			
+			if (presenter.getCompany().getCompanyType().getId() == ItemConstants.Export_LC_Bank) {
+				Item it = itemService.findById(ItemConstants.COMPANY_APPROVE);
+				company.setCompanyStatus(it);
+			}
 
 			company.setCompanyCode(companyCode.getValue());
 
@@ -448,12 +458,11 @@ public class EditCompanyWindowImpl extends Window implements EditCompanyWindow {
 		}
 
 		if (StringUtils.isTrimEmpty(companyName.getValue())) {
-			// companyName.setValue(StringConstants.COMPANY_NAME_CANNOT_BE_NULL);
 			companyName.addStyleName("erp-form-group error");
 			flag = false;
 		} else {
 			Company company = presenter.getCompany();
-			Company tempCompany = presenter.findByCompanyName(companyName.getValue());
+			Company tempCompany = presenter.findByCompanyTypeAndCompanyName(company.getCompanyType(), companyName.getValue());
 			if (tempCompany != null && tempCompany.getId().longValue() != company.getId().longValue()) {
 				showInfo(StringConstants.COMPANY_NAME_ALREADY_EXISTS);
 				flag = false;

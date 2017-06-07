@@ -57,12 +57,6 @@ public class EditCompanyWindowPresenterImpl implements EditCompanyWindowPresente
 			view.submitEnable();
 			return;
 		}
-		Company tempCompany = findByCompanyCode(company.getCompanyCode());
-		if (tempCompany != null && tempCompany.getId().longValue() != company.getId().longValue()) {
-			view.showInfo(StringConstants.COMPANY_CODE_ALREADY_EXISTS);
-			view.submitEnable();
-			return;
-		}
 		if (company.getCompanyType() == null) {
 			view.showInfo(StringConstants.COMPANY_TYPE_CANNOT_BE_NULL);
 			view.submitEnable();
@@ -70,12 +64,6 @@ public class EditCompanyWindowPresenterImpl implements EditCompanyWindowPresente
 		}
 		if (company.getCompanyName().isEmpty()) {
 			view.showInfo(StringConstants.COMPANY_NAME_CANNOT_BE_NULL);
-			view.submitEnable();
-			return;
-		}
-		tempCompany = findByCompanyName(company.getCompanyName());
-		if (tempCompany != null && tempCompany.getId().longValue() != company.getId().longValue()) {
-			view.showInfo(StringConstants.COMPANY_NAME_ALREADY_EXISTS);
 			view.submitEnable();
 			return;
 		}
@@ -114,11 +102,13 @@ public class EditCompanyWindowPresenterImpl implements EditCompanyWindowPresente
 		view.initCompany(company);
 	}
 
-	@Override
-	public Company findByCompanyName(String companyName) {
-		return companyService.findByCompanyName(companyName);
-	}
 
+	@Override
+	public Company findByCompanyTypeAndCompanyName(Item companyType, String companyName) {
+		
+		return companyService.findByCompanyTypeAndCompanyName(companyType, companyName);
+	}
+	
 	@Override
 	public Company findByCompanyCode(String companyCode) {
 		return companyService.findByCode(companyCode);
@@ -133,4 +123,6 @@ public class EditCompanyWindowPresenterImpl implements EditCompanyWindowPresente
 	public List<ContractEventFile> findByTypeAndId(Company company, String type) {
 		return contractEventFileService.findByEventLinkTypeAndEventLinkId(type, company.getId());
 	}
+
+	
 }

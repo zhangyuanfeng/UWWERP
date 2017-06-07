@@ -16,7 +16,7 @@ public interface CreateCompanyWindowPresenter {
 
 	public int countByCompanyCode(String companyCode,Item type);
 	
-	public int countByCompanyName(String companyName);
+	public int countByCompanyName(String companyName,Item type);
 	
 	public void initCompanyType(Integer companyTypeId);
 }

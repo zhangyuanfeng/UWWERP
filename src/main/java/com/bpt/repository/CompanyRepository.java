@@ -40,14 +40,18 @@ public interface CompanyRepository extends CrudRepository<Company, Integer>, Jpa
 
 	@Query("select count(t.id) from Company t where lower(t.companyName)= lower(:name)")
 	public int countByName(@Param("name") String name);
+	
+	public int countByCompanyNameAndCompanyType(String companyName,Item companyType);
 
 	@Query("select t from Company t where t.companyType.id = ?1 order by companyCode")
 	public Page<Company> findByCompanyTypeOrderByCompanyCode(int gourpid, Pageable pageable);
 
 	@Query("select t from Company t where lower(t.companyCode)= lower(:code)")
 	public Company findByCode(@Param("code") String code);
-
+	/*编辑公司时查看某种类型公司code是否相同*/
 	public Company findByCompanyTypeAndCompanyCode(Item companyType, String companyCode);
+	/*编辑公司时查看某种类型公司name是否相同*/
+	public Company findByCompanyTypeAndCompanyName(Item companyType, String companyName);
 
 	@Query("select count(t.id) from Company t where lower(t.companyCode)= lower(:code)")
 	public int countByCode(@Param("code") String code);
