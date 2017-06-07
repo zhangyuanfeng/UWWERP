@@ -28,6 +28,7 @@ import com.bpt.ui.view.company.query.QueryCompanyViewImpl;
 import com.bpt.util.FtpFileReceiver;
 import com.bpt.util.NotificationUtil;
 import com.bpt.util.StringUtils;
+import com.constant.ItemConstants;
 import com.constant.StringConstants;
 import com.vaadin.data.Validator.InvalidValueException;
 import com.vaadin.data.util.BeanItemContainer;
@@ -69,6 +70,11 @@ public class CreateCompanyWindowImpl extends Window implements CreateCompanyWind
 	private TextField companyPhone;
 	private TextField companyFax;
 	private TextField companyEmail;
+	private TextField supplierCodeValue;
+	private TextField CutomerCodeValue;
+	
+	private Label supplierCodeLabel;
+	private Label CutomerCodeLabel;
 	
 	private BeanItemContainer<ContractEventFile> contractEventFileContainer;
 	private Upload upload;
@@ -153,7 +159,7 @@ public class CreateCompanyWindowImpl extends Window implements CreateCompanyWind
 	// 放置客户信息的GridLayout
 	public GridLayout buildCompanyGrid() {
 		
-		grid = new GridLayout(4, 4);
+		grid = new GridLayout(4, 5);
 		grid.addStyleName("erp-form");
 		grid.setWidth("100%");
 		grid.setSpacing(true);
@@ -215,6 +221,19 @@ public class CreateCompanyWindowImpl extends Window implements CreateCompanyWind
 		companyEmail.setWidth("250px");
 		companyEmail.addValidator(new StringLengthValidator("The Company Email must be 1-100 characters.", 0, 100, true));
 
+		/*Line5*/
+		supplierCodeLabel=new Label(StringConstants.Supplier_Code);
+		supplierCodeLabel.addStyleName("erp-form-label");
+		supplierCodeValue = new TextField();
+		supplierCodeValue.addValidator(new StringLengthValidator("The Supplier Code must be 1-50 characters.", 0, 50, true));
+		
+		CutomerCodeLabel=new Label(StringConstants.Cutomer_Code);
+		CutomerCodeLabel.addStyleName("erp-form-label");
+		CutomerCodeValue = new TextField();
+		CutomerCodeValue.setWidth("250px");
+		CutomerCodeValue.addValidator(new StringLengthValidator("The Cutomer Code must be 1-50 characters.", 0, 50, true));
+		
+		
 		grid.addComponent(companyTypeLabel, 0, 0);
 		grid.addComponent(companyType, 1, 0); 
 		
@@ -239,10 +258,17 @@ public class CreateCompanyWindowImpl extends Window implements CreateCompanyWind
 		grid.addComponent(companyEmailLabel, 2, 3);
 		grid.addComponent(companyEmail, 3, 3);
 		
+		grid.addComponent(supplierCodeLabel, 0, 4);
+		grid.addComponent(supplierCodeValue, 1, 4);
+		
+		grid.addComponent(CutomerCodeLabel, 2, 4);
+		grid.addComponent(CutomerCodeValue, 3, 4);
+		
 		return grid;
 	}
 	
 	private void initEvent() {
+		
 		companyCode.addValueChangeListener(e -> {
 			try {
 				companyCode.validate();
@@ -320,6 +346,29 @@ public class CreateCompanyWindowImpl extends Window implements CreateCompanyWind
 			}
 		});
 		
+		supplierCodeValue.addValueChangeListener(e -> {
+			try {
+				supplierCodeValue.validate();
+				submit.setEnabled(true);
+			} catch (InvalidValueException invalidValueException) {
+				NotificationUtil.error(invalidValueException.getMessage());
+				supplierCodeValue.setValidationVisible(true);
+				submit.setEnabled(false);
+			}
+		});
+		
+		CutomerCodeValue.addValueChangeListener(e -> {
+			try {
+				CutomerCodeValue.validate();
+				submit.setEnabled(true);
+			} catch (InvalidValueException invalidValueException) {
+				NotificationUtil.error(invalidValueException.getMessage());
+				CutomerCodeValue.setValidationVisible(true);
+				submit.setEnabled(false);
+			}
+		});
+		
+		
 		// 提交
 		submit.addClickListener(e -> {
 			submit.setEnabled(false);
@@ -331,16 +380,24 @@ public class CreateCompanyWindowImpl extends Window implements CreateCompanyWind
 			Company company = presenter.getCompany();
 			
 			company.setCompanyCode(companyCode.getValue());
-			
-//			Item item = (Item) companyTypeComboBox.getValue();
-//			company.setCompanyTypeId(item.getId().intValue());
-			
 			company.setCompanyName(companyName.getValue());
 			company.setCompanyNameCn(companyNameCn.getValue());
 			company.setCompanyAddress(companyAddress.getValue());
 			company.setCompanyPhone(companyPhone.getValue());
 			company.setCompanyFax(companyFax.getValue());
 			company.setCompanyEmail(companyEmail.getValue());
+			
+			if(supplierCodeValue.getValue() != null){
+				company.setSupplierCode(supplierCodeValue.getValue());
+			}else{
+				company.setSupplierCode("");
+			}
+			
+			if(CutomerCodeValue.getValue() != null){
+				company.setCutomerCode(CutomerCodeValue.getValue());
+			}else{
+				company.setCutomerCode("");
+			}
 			
 			presenter.newCompany(company,contractEventFileList);
 			
@@ -419,7 +476,7 @@ public class CreateCompanyWindowImpl extends Window implements CreateCompanyWind
 			companyName.addStyleName("crm-form-group error");
 			return flag= false;
 		}else{
-				companyName.removeStyleName("crm-form-group error");
+			companyName.removeStyleName("crm-form-group error");
 		
 		}		
 		
@@ -429,6 +486,13 @@ public class CreateCompanyWindowImpl extends Window implements CreateCompanyWind
 	@Override
 	public void initCompanyType(Integer companyTypeId) {
 		presenter.initCompanyType(companyTypeId);
+		
+		Boolean isShow = companyTypeId == ItemConstants.ITEM_TRADER;
+		supplierCodeLabel.setVisible(isShow);
+		supplierCodeValue.setVisible(isShow);
+		CutomerCodeLabel.setVisible(isShow);
+		CutomerCodeValue.setVisible(isShow);
+		
 	}
 	
 	public void setCompany(Company company) {
@@ -457,6 +521,12 @@ public class CreateCompanyWindowImpl extends Window implements CreateCompanyWind
 		
 		if (company.getCompanyEmail() != null)
 			companyEmail.setValue(company.getCompanyEmail());
+		
+		if (company.getSupplierCode() != null)
+			supplierCodeValue.setValue(company.getSupplierCode());
+		
+		if (company.getCutomerCode() != null)
+			CutomerCodeValue.setValue(company.getCutomerCode());
 	}
 	
 	private VerticalLayout buildFileTable(){
