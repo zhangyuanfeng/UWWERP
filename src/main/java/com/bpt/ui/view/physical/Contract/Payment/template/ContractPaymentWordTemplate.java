@@ -361,12 +361,6 @@ public class ContractPaymentWordTemplate implements ContractPaymentTemplate {
             contractPaymentMap.put("${SubmitOperator}", SubmitOperator);
         }
         
-        if (contractPayment.getUpdateTime() == null) {
-            contractPaymentMap.put("${SubmitTime}", "");
-        } else {
-            contractPaymentMap.put("${SubmitTime}", sdf.format(contractPayment.getUpdateTime()));
-        }
-        
         List<HistoricProcessInstance> historicProcessInstances = historyService
                 .createHistoricProcessInstanceQuery()
                 // 流程定义名称
