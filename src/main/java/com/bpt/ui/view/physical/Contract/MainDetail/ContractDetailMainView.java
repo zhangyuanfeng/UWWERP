@@ -4097,15 +4097,29 @@ public class ContractDetailMainView extends CustomComponent {
 		});
 		return box;
 	}
-
-	public void deleteContractResource(Contractresource resourceItem) {
-
-		Double useAmount = contractresourceService.findCounterPartyAmnout(resourceItem);
-		if (useAmount != null) {
-			NotificationUtil.show("This Resouce has been allocated, Cannot be delete!");
-			return;
+	
+	//资源删除前判断
+	private boolean deleteResourceBefore(Contractresource resourceItemDebf){
+		//资源删除前先判断该资源是否为出口，若为出口，可以删除，若是进口，先判断该资源是否已被使用，在删除
+		if(resourceItemDebf.getContract().getRoleId().getName().equals("Sell")){
+			return true;
+		}else if(resourceItemDebf.getContract().getRoleId().getName().equals("Buy")){
+			Double useAmount = contractresourceService.findCounterPartyAmnout(resourceItemDebf);
+			if (useAmount != null) {
+				NotificationUtil.show("This Resouce has been allocated, Cannot be delete!");
+				return  false;
+			}else{
+				return true;
+			}
 		}
-
+		return true;
+	}
+	
+	public void deleteContractResource(Contractresource resourceItem) {
+        
+		if(!deleteResourceBefore(resourceItem))
+			return;
+		
 		// 删除操作
 		resourcePriceQPService.deleteByContractresource(resourceItem);
 		// 删除resourceComponent之前，先删除resourceComponentPenalty
