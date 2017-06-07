@@ -23,7 +23,7 @@ public class InvoiceSearchService {
 		SimpleDateFormat formater = new SimpleDateFormat("yyyy-MM-dd");
 		RowMapper<InvoiceResponse> rowMappernew = new BeanPropertyRowMapper<InvoiceResponse>(InvoiceResponse.class);
 
-		String sql = "SELECT si.id as statusId, si.`name` as statusName, c.role_id as roleId,"
+		String sql = "SELECT si.id as statusId, si.`name` as statusName, c.role_id as roleId,pi.`name` as paymentRole,"
 				+ " ci.invoice_ref as invoiceRef, ci.id as invoiceId, ic.company_code as invoicePartyCode,"
 				+ " ti.`name` as typeName, cp.company_code as counterPartyCode,"
 				+ " r.resource_ref as resourceRef, cm.`name` as commodityName,"
@@ -39,6 +39,7 @@ public class InvoiceSearchService {
 				+ "	LEFT JOIN company as cp on cp.id = c.counterparty_id"
 				+ " LEFT JOIN commodity cm on cm.id = r.commodity_id"
 				+ "	LEFT JOIN `user` cu on cu.id = c.operation_user_id "
+				+ " LEFT JOIN item as pi on pi.id = ci.payment_role"
 				+ "	LEFT JOIN contract_shipment_event e on e.contractresource_id= r.id and e.event_id = 170"
 				+ "	LEFT JOIN ship s on s.id = e.vessel_id where 1= 1 ";
 

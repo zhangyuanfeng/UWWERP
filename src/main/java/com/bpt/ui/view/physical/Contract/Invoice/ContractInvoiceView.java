@@ -109,6 +109,7 @@ public class ContractInvoiceView extends CustomComponent  implements View, Invoi
 		table.setColumnHeader("invoiceRef",StringConstants.Invoice_Ref);
 		table.setColumnHeader("invoiceType",StringConstants.Invoice_Type);
 		table.setColumnHeader("counterParty",StringConstants.COUNTER_PARTY);
+		table.setColumnHeader("paymentRole",StringConstants.Payment_Role);
 		table.setColumnHeader("amount",StringConstants.AMOUNT);
 		table.setColumnHeader("currency",StringConstants.Currency);
 		table.setColumnHeader("status",StringConstants.STATUS);
@@ -124,6 +125,20 @@ public class ContractInvoiceView extends CustomComponent  implements View, Invoi
 				ContractInvoice elementData = (ContractInvoice) itemId;
 				if(elementData.getInvoiceType()!=null){
 					return new Label(elementData.getInvoiceType().getName());
+				}else{
+					return new Label();
+				}
+
+			}
+		});
+		
+		table.addGeneratedColumn("paymentRole", new ColumnGenerator()
+		{ // or instead of "Action" you can add ""
+			@Override
+			public Object generateCell(final Table source, final Object itemId, Object columnId) {
+				ContractInvoice elementData = (ContractInvoice) itemId;
+				if(elementData.getPaymentRole() !=null){
+					return new Label(elementData.getPaymentRole().getName());
 				}else{
 					return new Label();
 				}
@@ -308,7 +323,7 @@ public class ContractInvoiceView extends CustomComponent  implements View, Invoi
 			}
 		});
 
-		table.setVisibleColumns("invoiceRef","invoiceType","counterParty", "amount","currency","status","PaymentStatus","createDate","detail","Action");
+		table.setVisibleColumns("invoiceRef","invoiceType","counterParty", "paymentRole","amount","currency","status","PaymentStatus","createDate","detail","Action");
 		table.setWidth("100%");
 
 	}
