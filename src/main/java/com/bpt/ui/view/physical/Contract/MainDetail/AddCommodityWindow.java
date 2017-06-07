@@ -1,5 +1,7 @@
 package com.bpt.ui.view.physical.Contract.MainDetail;
 
+import java.math.BigDecimal;
+import java.text.DecimalFormat;
 import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Date;
@@ -1757,10 +1759,13 @@ public class AddCommodityWindow extends Window {
 			NotificationUtil.error("Demurrage Ratecannot be null");
 			return;
 		}
-
+		
+		
 		resourceItem.setCommodity((Commodity) BrandValue.getValue());
-		resourceItem.setQuantity(new Double(QuantityValue.getValue() == null ? "0" : QuantityValue.getValue()));
-		resourceItem.setBalQty(new Double(QuantityValue.getValue() == null ? "0" : QuantityValue.getValue()));
+		
+		String quantityVal = new BigDecimal(QuantityValue.getValue()).toPlainString();
+		resourceItem.setQuantity(new Double(QuantityValue.getValue() == null ? "0" : quantityVal));
+		resourceItem.setBalQty(new Double(QuantityValue.getValue() == null ? "0" : quantityVal));
 		resourceItem.setTolerancePlus(new Double(TolerPlusValue.getValue() == null ? "0" : TolerPlusValue.getValue()));
 		resourceItem
 				.setToleranceMinus(new Double(TolerMinusValue.getValue() == null ? "0" : TolerMinusValue.getValue()));
@@ -2139,7 +2144,7 @@ public class AddCommodityWindow extends Window {
 
 	public void initData(Contractresource initResourceItem) {
 		this.resourceItem = initResourceItem;
-
+		DecimalFormat df = new DecimalFormat("###,###,##0.000");
 		List<ContractResourcePriceAmend> amendProvisionalPriceList = null;
 		List<ContractResourcePriceAmend> amendFinalPriceList = null;
 
@@ -2198,8 +2203,9 @@ public class AddCommodityWindow extends Window {
 		} else {
 			commodityNameCnValue.setValue("");
 		}
-
-		QuantityValue.setValue(NumberUtils.doubleToString(resourceItem.getQuantity()));
+		
+		
+		QuantityValue.setValue(new BigDecimal(resourceItem.getQuantity()).toPlainString());
 		if (resourceItem.getTolerancePlus() != null)
 			TolerPlusValue.setValue(NumberUtils.doubleToString(resourceItem.getTolerancePlus()));
 		if (resourceItem.getToleranceMinus() != null)
