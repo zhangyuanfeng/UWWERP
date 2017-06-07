@@ -281,6 +281,7 @@ public class ComodityCostConfirmView extends CustomComponent {
 
 			@Override
 			public Object generateCell(Table source, Object itemId, Object columnId) {
+				DecimalFormat df = new DecimalFormat("###,###,##0.00");
 				ContractCostDetail costDetail = (ContractCostDetail) itemId;
 				if (costDetail.getCalculateUnitValue() == null) {
 					return null;
@@ -293,7 +294,8 @@ public class ComodityCostConfirmView extends CustomComponent {
 				
 				Double calculateUnitValue = costDetail.getCalculateUnitValue() == null ? 0D : costDetail.getCalculateUnitValue();
 				BigDecimal price = new BigDecimal(calculateUnitValue).setScale(newScale, BigDecimal.ROUND_HALF_UP);
-				return new Label(price.toString());
+				return new Label(df.format(price));
+				
 			}
 		});
 		
@@ -301,7 +303,7 @@ public class ComodityCostConfirmView extends CustomComponent {
 
 			@Override
 			public Object generateCell(Table source, Object itemId, Object columnId) {
-				DecimalFormat decimalFormat = new DecimalFormat("#,##0.00");
+				DecimalFormat decimalFormat = new DecimalFormat("###,###,##0.00");
 				ContractCostDetail costDetail = (ContractCostDetail) itemId;
 				if (costDetail.getCalculateTotalValue() == null) {
 					return null;
@@ -373,31 +375,59 @@ public class ComodityCostConfirmView extends CustomComponent {
 	public void initData(ContractCost contractCost) {
 		this.contractCost = contractCost;
 
-		DecimalFormat df = new DecimalFormat("##,###.00");
+		DecimalFormat df = new DecimalFormat("###,###,##0.00");
 		if (contractCost.getContractresource() != null)
 			CostCenterLabel.setValue(contractCost.getContractresource().getResourceRef());
 		else if (contractCost.getContract() != null)
 			CostCenterLabel.setValue(contractCost.getContract().getContractId());
+		else
+			CostCenterLabel.setValue("");
+		
 		if (contractCost.getCostType() != null)
 			CommodityLabel.setValue(contractCost.getCostType().getName());
+		else 
+			CommodityLabel.setValue("");
+		
 		if (contractCost.getCompany() != null)
 			CounterpartyLabel.setValue(contractCost.getCompany().getCompanyName());
+		else
+			CounterpartyLabel.setValue("");
+		
 		if (contractCost.getDate() != null)
 			ChargeTimeLabel.setValue(contractCost.getDate().toString());
+		else
+			ChargeTimeLabel.setValue("");
+		
 		if (contractCost.getAmount() != null)
 			AmountLabel.setValue(df.format(contractCost.getAmount()));
+		else
+			AmountLabel.setValue("");
+		
+		
 		if (contractCost.getCurrency() != null)
 			CurrencyLabel.setValue(contractCost.getCurrency().getName());
-		if(contractCost.getUnit_price() !=null)
-			unitPriceLabel.setValue(NumberUtils.doubleToString(contractCost.getUnit_price()));
-		if(contractCost.getQuantity() !=null)
-			quantityLabel.setValue(NumberUtils.doubleToString(contractCost.getQuantity()));
+		else
+			quantityLabel.setValue("");
 		
+		if(contractCost.getUnit_price() !=null)
+			unitPriceLabel.setValue(df.format(contractCost.getUnit_price()));
+		else
+			quantityLabel.setValue("");
+		
+		if(contractCost.getQuantity() !=null)
+			quantityLabel.setValue(df.format(contractCost.getQuantity()));
+		else
+			quantityLabel.setValue("");
 		
 		if (contractCost.getDetail() != null)
 			detailLabel.setValue(contractCost.getDetail());
+		else
+			detailLabel.setValue("");
+			
 		if (contractCost.getPaymentTerm() != null)
 			paymentModeLabel.setValue(contractCost.getPaymentTerm().getName());
+		else
+			paymentModeLabel.setValue("");
 
 		QuantityPeriod = contractCost.getQuantityPeriodName();
 		QuantityPeriodLabel.setValue("Quantity Period:" + QuantityPeriod);
@@ -466,8 +496,8 @@ public class ComodityCostConfirmView extends CustomComponent {
 					
 					linesTypical[0] = new Label(costDetail.getComponentName());
 					linesTypical[1] = new Label(priceIndex.getComponentCode());
-					linesTypical[2] = new Label(NumberUtils.doubleToString(calValue));
-					linesTypical[3] = new Label(NumberUtils.doubleToString(actualValue));
+					linesTypical[2] = new Label(df.format(calValue));
+					linesTypical[3] = new Label(df.format(actualValue));
 					
 					changedValueTable.addItem(linesTypical, new Integer(j));
 					j ++;

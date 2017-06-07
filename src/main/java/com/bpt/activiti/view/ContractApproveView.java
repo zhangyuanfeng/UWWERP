@@ -1,5 +1,6 @@
 package com.bpt.activiti.view;
 
+import java.text.DecimalFormat;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Date;
@@ -513,6 +514,8 @@ public class ContractApproveView extends CustomComponent {
 
 		if (contract.getRoleId() != null)
 			role.setValue(contract.getRoleId().getName());
+		else
+			role.setValue("");
 
 		status.setValue(contract.getStatusId().getStatusName());
 		counterpartyRef.setValue(contract.getCounterpartyRef());
@@ -638,6 +641,8 @@ public class ContractApproveView extends CustomComponent {
 		createDate.setValue(null);
 		if (contract.getCreateTime() != null) {
 			createDate.setValue(sdf.format(contract.getCreateTime()));
+		}else{
+			createDate.setValue("");
 		}
 
 		txt = "";
@@ -657,8 +662,9 @@ public class ContractApproveView extends CustomComponent {
 			if (txt.startsWith("LTC")) {
 				LongTermAmount.setVisible(true);
 				longTermAmount.setVisible(true);
+				DecimalFormat df = new DecimalFormat("###,###,##0.00");
 				LongTermAmount.setValue("Long Term Amount:");
-				longTermAmount.setValue(NumberUtils.doubleToString(contract.getLongTermAmount()));
+				longTermAmount.setValue(df.format(contract.getLongTermAmount()));
 			}else{
 				LongTermAmount.setVisible(false);
 				longTermAmount.setVisible(false);
@@ -673,7 +679,6 @@ public class ContractApproveView extends CustomComponent {
 		amendTxt = "";
 		if (contract.getCiqDueDate() != null) {
 			txt = contract.getCiqDueDate().toString();
-			// ciqDueDateLabel.setValue(contract.getCiqDueDate().toString());
 		} else {
 			txt = "";
 		}
@@ -991,17 +996,18 @@ public class ContractApproveView extends CustomComponent {
 
 		Label Quantity = new Label(StringConstants.QUANTITY + ":");
 		Quantity.addStyleName("erp-control-label");
-		Label QuantityValue = new Label(NumberUtils.doubleToString(new Double(resourceItem.getQuantity())));
+		DecimalFormat df = new DecimalFormat("###,###,##0.00");
+		Label QuantityValue = new Label(df.format(resourceItem.getQuantity()));
 		QuantityValue.addStyleName("erp-form-control");
 
-		String quantityTxt = resourceItem.getQuantity().toString();
+		String quantityTxt = df.format(resourceItem.getQuantity());
 		QuantityValue.setContentMode(ContentMode.HTML);
 
 		QuantityValue.setValue(quantityTxt);
 
 		if (amendResource != null && amendResource.getQuantity() != null
 				&& !amendResource.getQuantity().equals(resourceItem.getQuantity())) {
-			QuantityValue.setValue(this.getAmend(quantityTxt, amendResource.getQuantity().toString()));
+			QuantityValue.setValue(this.getAmend(quantityTxt, df.format(amendResource.getQuantity())));
 		}
 
 		Label Tolerance = new Label();
