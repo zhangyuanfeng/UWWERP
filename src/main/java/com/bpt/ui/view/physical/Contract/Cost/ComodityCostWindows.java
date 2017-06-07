@@ -299,6 +299,7 @@ public class ComodityCostWindows extends Window {
 		TotalPrice.addStyleName("erp-txt-red erp-fs-22 txt-right");
 		mainLayout.addComponent(TotalPrice);
 
+		setWidth("1000px");
 		setContent(mainLayout);
 	}
 

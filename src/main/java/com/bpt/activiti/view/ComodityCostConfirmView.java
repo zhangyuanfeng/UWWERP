@@ -19,6 +19,7 @@ import com.bpt.entity.ContractResourcePrice;
 import com.bpt.entity.PriceIndex;
 import com.bpt.service.ContractCostDetailService;
 import com.bpt.service.ContractCostPriceDetailService;
+import com.bpt.service.ContractresourcePriceService;
 import com.bpt.service.PriceIndexService;
 import com.bpt.ui.view.physical.Contract.BrowContractDetailWindow;
 import com.bpt.ui.view.physical.Contract.PriceCenter.ViewPriceComponentDetailWindow;
@@ -67,6 +68,8 @@ public class ComodityCostConfirmView extends CustomComponent {
 
 	private ContractCostDetailService contractCostDetailService;
 
+	private ContractresourcePriceService contractresourcePriceService;
+
 	private Label CostCenterLabel;
 	private Label CommodityLabel;
 	private Label CounterpartyLabel;
@@ -87,6 +90,8 @@ public class ComodityCostConfirmView extends CustomComponent {
 
 		contractCostPriceDetailService = context.getBean(ContractCostPriceDetailService.class);
 
+		contractCostPriceDetailService = context.getBean(ContractCostPriceDetailService.class);
+		contractresourcePriceService = context.getBean(ContractresourcePriceService.class);
 		VerticalLayout mainLayout = new VerticalLayout();
 		mainLayout.setSpacing(true);
 		mainLayout.setMargin(true);
@@ -245,11 +250,10 @@ public class ComodityCostConfirmView extends CustomComponent {
 			@Override
 			public Object generateCell(Table source, Object itemId, Object columnId) {
 				ContractCostDetail costDetail = (ContractCostDetail) itemId;
-				ContractResourcePrice contractResourcePrice = costDetail.getResourcePrice();
-				if (contractResourcePrice == null || contractResourcePrice.getPrecision() == null) {
+				if (costDetail.getPrecision() == null) {
 					return null;
 				}
-				return new Label(contractResourcePrice.getPrecision().toString());
+				return new Label(costDetail.getPrecision().toString());
 			}
 		});
 
@@ -258,10 +262,9 @@ public class ComodityCostConfirmView extends CustomComponent {
 			@Override
 			public Object generateCell(Table source, Object itemId, Object columnId) {
 				ContractCostDetail costDetail = (ContractCostDetail) itemId;
-				ContractResourcePrice contractResourcePrice = costDetail.getResourcePrice();
-				if (contractResourcePrice == null || contractResourcePrice.getUomType() == null)
+				if (costDetail.getUomType() == null)
 					return null;
-				return new Label(contractResourcePrice.getUomType().getName());
+				return new Label(costDetail.getUomType().getName());
 			}
 		});
 
@@ -288,11 +291,10 @@ public class ComodityCostConfirmView extends CustomComponent {
 					return null;
 				}
 
-				ContractResourcePrice contractResourcePrice = costDetail.getResourcePrice();
 				int newScale = 4;
-				if (contractResourcePrice != null && contractResourcePrice.getPrecision() != null)
-					newScale = contractResourcePrice.getPrecision().intValue();
 
+				if (costDetail.getPrecision() != null)
+					newScale = costDetail.getPrecision().intValue();
 				Double calculateUnitValue = costDetail.getCalculateUnitValue() == null ? 0D
 						: costDetail.getCalculateUnitValue();
 				BigDecimal price = new BigDecimal(calculateUnitValue).setScale(newScale, BigDecimal.ROUND_HALF_UP);
@@ -318,7 +320,13 @@ public class ComodityCostConfirmView extends CustomComponent {
 			@Override
 			public Object generateCell(Table source, Object itemId, Object columnId) {
 				ContractCostDetail costDetail = (ContractCostDetail) itemId;
-				ContractResourcePrice contractResourcePrice = costDetail.getResourcePrice();
+
+				// 先查询出资源价格
+				ContractResourcePrice contractResourcePrice = contractresourcePriceService
+						.findByContractResourceAndComponentNameAndComponentDetailAndPriceType(
+								costDetail.getCost().getContractresource(), costDetail.getComponentName(),
+								costDetail.getComponentDetail(), costDetail.getPriceType());
+
 				if (contractResourcePrice == null)
 					return null;
 
@@ -479,8 +487,14 @@ public class ComodityCostConfirmView extends CustomComponent {
 						continue;
 					}
 
+					// 先查询出资源价格
+					ContractResourcePrice contractResourcePrice = contractresourcePriceService
+							.findByContractResourceAndComponentNameAndComponentDetailAndPriceType(
+									costDetail.getCost().getContractresource(), costDetail.getComponentName(),
+									costDetail.getComponentDetail(), costDetail.getPriceType());
+
 					ContractCostPriceDetail contractCostPriceDetail = contractCostPriceDetailService
-							.findByResourcePriceAndPriceIndex(costDetail.getResourcePrice(), priceIndex);
+							.findByResourcePriceAndPriceIndex(contractResourcePrice, priceIndex);
 
 					if (contractCostPriceDetail == null) {
 						continue;
