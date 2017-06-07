@@ -2,6 +2,7 @@ package com.bpt.service;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Vector;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -9,9 +10,12 @@ import org.springframework.stereotype.Service;
 import com.bpt.entity.Contract;
 import com.bpt.entity.ContractCost;
 import com.bpt.entity.ContractInvoice;
+import com.bpt.entity.ContractInvoiceDetail;
 import com.bpt.entity.ContractPayment;
 import com.bpt.entity.ContractPaymentDetail;
+import com.bpt.entity.Contractresource;
 import com.bpt.entity.Item;
+import com.bpt.repository.ContractInvoiceDetailRepository;
 import com.bpt.repository.ContractPaymentDetailRepository;
 import com.constant.ItemConstants;
 
@@ -20,6 +24,8 @@ public class ContractPaymentDetailService {
 
 	@Autowired
 	private ContractPaymentDetailRepository contractPaymentDetailRepository;
+	@Autowired
+	private ContractInvoiceDetailRepository contractInvoiceDetailRepository;
 
 	public ContractPaymentDetail findById(Integer id) {
 		return contractPaymentDetailRepository.findById(id);
@@ -115,5 +121,25 @@ public class ContractPaymentDetailService {
 		status.setId(ItemConstants.ITEM_PAYMENT_COMPLETED);
 		
 		return contractPaymentDetailRepository.findSettleAmountByContract(contract, paymentTerms, status);
+	}
+	
+	public String findResourceRefByPayment(ContractPayment payment){
+		String ref = "";
+		List<Contractresource> resources = new Vector();
+		List<ContractPaymentDetail> contractPaymentDetails =  findByPayment(payment);
+		for(ContractPaymentDetail contractPaymentDetail : contractPaymentDetails ){
+			ContractInvoice invoice = contractPaymentDetail.getContractInvoice();
+			List<ContractInvoiceDetail> invoiceDetails = contractInvoiceDetailRepository.findByContractInvoice(invoice);
+			for(ContractInvoiceDetail invoiceDetail : invoiceDetails ){
+				Contractresource resource = invoiceDetail.getContractCost().getContractresource();
+				if(!resources.contains(resource)){
+					resources.add(resource);
+				}
+			}
+		}
+		for(Contractresource resource :resources){
+			ref = ref + "/"+resource.getResourceRef();
+		}
+		return ref;
 	}
 }
