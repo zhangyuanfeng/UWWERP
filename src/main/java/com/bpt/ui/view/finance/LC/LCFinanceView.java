@@ -1,6 +1,7 @@
 package com.bpt.ui.view.finance.LC;
 
 import java.text.DecimalFormat;
+import java.util.ArrayList;
 import java.util.List;
 
 import org.activiti.engine.TaskService;
@@ -43,9 +44,11 @@ import com.vaadin.ui.VerticalLayout;
 @SuppressWarnings("serial")
 @UIScope
 @SpringView(name = LCFinanceView.FINANCE_LC_VIEW)
-//@ListViewAnnotation(pathName="LC Pending Update",parentViewName=FinanceView.FINANCE_VIEW , viewName =LCFinanceView.FINANCE_LC_VIEW, rowEntityClass = Contract.class)
+// @ListViewAnnotation(pathName="LC Pending
+// Update",parentViewName=FinanceView.FINANCE_VIEW , viewName
+// =LCFinanceView.FINANCE_LC_VIEW, rowEntityClass = Contract.class)
 public class LCFinanceView extends CustomComponent implements BaseView, LCFinanceRefresh {
-	
+
 	public final static String FINANCE_LC_VIEW = "finance_LCView";
 
 	private BeanItemContainer<Letterofcredit> container;
@@ -62,7 +65,7 @@ public class LCFinanceView extends CustomComponent implements BaseView, LCFinanc
 
 	private TaskService taskService;
 	private EnumUtil eu;
-	
+
 	public LCFinanceView(@Autowired ApplicationContext context) {
 		this.context = context;
 
@@ -101,7 +104,12 @@ public class LCFinanceView extends CustomComponent implements BaseView, LCFinanc
 		status = new MenuBar();
 		status.addStyleName("erp-menubar");
 
-		List<Item> statusList = itemService.findByGroup(ItemConstants.GROUP_LC_STATUS);
+		List<Item> statusList = new ArrayList<>();
+		statusList.add(itemService.findById(ItemConstants.ITEM_LC_Pending_Approval));
+		statusList.add(itemService.findById(ItemConstants.ITEM_LC_Approved));
+		statusList.add(itemService.findById(ItemConstants.ITEM_LC_Submited));
+		statusList.add(itemService.findById(eu.getId(LCStatus.issued)));
+
 		for (Item item : statusList) {
 			status.addItem(item.getName(), new SearchCommand(item)).setCheckable(true);
 		}
@@ -125,18 +133,37 @@ public class LCFinanceView extends CustomComponent implements BaseView, LCFinanc
 			}
 
 			container.removeAllItems();
-			
+
 			if (item == lcStatus) {
 				selectedItem.setChecked(false);
-				container.addAll(lcService.findAll());
+				// container.addAll(lcService.findAll());
+				initDate();
 				lcStatus = null;
 			} else {
 				selectedItem.setChecked(true);
-				container.addAll(lcService.findByStatus(item));
+				// container.addAll(lcService.findByStatus(item));
+				findByType(item);
 				lcStatus = item;
 			}
 		}
 
+	}
+
+	private void findByType(Item item) {
+		container.removeAllItems();
+		if (item.getId() == ItemConstants.ITEM_LC_Pending_Approval) {
+			List<Letterofcredit> lclist = lcService.findByStatus(item);
+			for (Letterofcredit pendingLc : lclist) {
+				List<Task> taskList = taskService.createTaskQuery().taskDefinitionKeyLike("Update%")
+						.processVariableValueEquals("eventType", "LC")
+						.processVariableValueEquals("eventId", new Integer(pendingLc.getId()).toString()).list();
+				if (taskList.size() > 0) {
+					container.addBean(pendingLc);
+				}
+			}
+		} else {
+			container.addAll(lcService.findByStatus(item));
+		}
 	}
 
 	private Table buildTable() {
@@ -153,9 +180,9 @@ public class LCFinanceView extends CustomComponent implements BaseView, LCFinanc
 
 		table.setColumnHeader("id", StringConstants.LC_ID);
 		table.setColumnHeader("lcReference", StringConstants.LC_Reference);
-		table.setColumnHeader("lcDate",StringConstants.LC_Date);
+		table.setColumnHeader("lcDate", StringConstants.LC_Date);
 		table.setColumnHeader("beneficiary", StringConstants.Beneficiary);
-		table.setColumnHeader("imported",StringConstants.Import_Export);
+		table.setColumnHeader("imported", StringConstants.Import_Export);
 		table.setColumnHeader("status", StringConstants.STATUS);
 		table.setColumnHeader("issuingBank", StringConstants.Issuing_Bank);
 		table.setColumnHeader("lcAmount", StringConstants.LC_Amount);
@@ -165,7 +192,7 @@ public class LCFinanceView extends CustomComponent implements BaseView, LCFinanc
 		table.setColumnHeader("actualLCExpiryDate", StringConstants.Expiry_Date);
 		table.setColumnHeader("createBy", StringConstants.Operater);
 		table.setColumnHeader("action", StringConstants.ACTION);
-		
+
 		table.addGeneratedColumn("beneficiary", new ColumnGenerator() {
 			@Override
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
@@ -236,7 +263,7 @@ public class LCFinanceView extends CustomComponent implements BaseView, LCFinanc
 
 			}
 		});
-		
+
 		table.addGeneratedColumn("createBy", new ColumnGenerator() {
 			@Override
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
@@ -246,7 +273,7 @@ public class LCFinanceView extends CustomComponent implements BaseView, LCFinanc
 				else {
 					String Operater = StringUtils.ObjectToString(elementData.getCreateBy().getLastname());
 					Operater += StringUtils.ObjectToString(elementData.getCreateBy().getFirstname());
-					
+
 					return new Label(Operater);
 				}
 			}
@@ -284,8 +311,8 @@ public class LCFinanceView extends CustomComponent implements BaseView, LCFinanc
 			}
 		});
 
-		table.setVisibleColumns("id", "lcReference", "lcDate", "beneficiary", "imported", "status", "issuingBank", "lcAmount","settledAmt",
-				"currency", "type", "actualLCExpiryDate", "createBy", "action");
+		table.setVisibleColumns("id", "lcReference", "lcDate", "beneficiary", "imported", "status", "issuingBank",
+				"lcAmount", "settledAmt", "currency", "type", "actualLCExpiryDate", "createBy", "action");
 		table.setSizeFull();
 
 		return table;
@@ -313,11 +340,10 @@ public class LCFinanceView extends CustomComponent implements BaseView, LCFinanc
 		container.addAll(lcService.findByStatus(lcstatusSubmit));
 
 		Item lcstatusIssued = new Item();
-
 		lcstatusIssued.setId(eu.getId(LCStatus.issued));
 		container.addAll(lcService.findByStatus(lcstatusIssued));
 	}
-	
+
 	public EditLCWindow getEditLCWindow() {
 		return editLCWindow;
 	}

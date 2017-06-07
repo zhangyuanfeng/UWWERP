@@ -129,6 +129,7 @@ public class StringConstants {
 	public static final String CONTRACT_BUY_SELL = "Buy/Sell";
 	public static final String CONTRACT_ROLE = "Role";
 	public static final String CONTRACT_STATUS = "Status";
+	public static final String CONTRACT_UPDATE_BY = "updateBy";
 	public static final String CONTRACT_OFFER_COUNTERPARTY = "Offer Counterparty";
 	public static final String CONTRACT_COUNTERPARTY = "Contract Counterparty";
 	public static final String LC_BENEFICIARY = "LC Beneficiary";
@@ -676,6 +677,8 @@ public class StringConstants {
 	public static final String COMPANY_EMAIL = "E-mail";
 	public static final String ADD_COMPANY = "Add Company";
 	public static final String EDIT_COMPANY = "Edit Company Details";
+	public static final String Supplier_Code = "Supplier Code";
+	public static final String Cutomer_Code = "Cutomer Code";
 
 	public static final String DEPARTMENT_COMPANY = "Company";
 	public static final String DEPARTMENT_NAME = "Department Name";
@@ -762,6 +765,7 @@ public class StringConstants {
 	public static final String BALANCE_PAYMENT_SUMMARY_Query = "reportSql" + File.separator
 			+ "BALANCE_PAYMENT_SUMMARY.sql";
 	public static final String WEEKLY_PAYMENT_Query = "reportSql" + File.separator + "WEEKLY_PAYMENT.sql";
+	public static final String ELEMENT_Report_Query = "reportSql" + File.separator + "Element.sql";
 
 	public static final String WMT = "WMT";
 	public static final String DMT = "DMT";
@@ -1061,6 +1065,7 @@ public class StringConstants {
 	public static final String End_Date = "End Date";
 	public static final String Main_Detail = "Main Detail";
 	public static final String Main_BASIC_INFO = "Main Basic Info";
+	public static final String COPY_PROVISIONAL_PRICE = "Copy Provisional Price";
 	public static final String Main = "Main";
 	public static final String Contract_Close = "Contract Close";
 	public static final String Attachment_Type = "Attachment Type";
@@ -1326,4 +1331,6 @@ public class StringConstants {
 	public static final String LongTermContractExpired_Date = "Long Term Contract Expired Date";
 	public static final String LongTermContract_Detail = "Long Term Contract Detail";
 	public static final String LongTermContractCreate_Date = "Long Term Contract Create Date";
+	
+	
 }

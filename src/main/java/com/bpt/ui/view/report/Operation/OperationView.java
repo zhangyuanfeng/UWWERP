@@ -69,6 +69,10 @@ public class OperationView extends CustomComponent implements BaseView {
 	 * 数据集合
 	 */
 	private List<Map<String, Object>> datas = null;
+	/**
+	 * 元素集合
+	 */
+	private List<Map<String, Object>> elementDatas = null;
 	
 	private TableExport tableExport;
 
@@ -104,6 +108,7 @@ public class OperationView extends CustomComponent implements BaseView {
 	private void ProcessingData(String fileName) {
 		// 获取所需数据
 		datas = reportService.findMapObj(fileName);
+		elementDatas = reportService.findMapObj(StringConstants.ELEMENT_Report_Query);
 		tabsMap.put("BUYER", String.class.getName());
 		tabsMap.put("B_REF", String.class.getName());
 		tabsMap.put("B_GRADE", String.class.getName());
@@ -286,6 +291,13 @@ public class OperationView extends CustomComponent implements BaseView {
 		if (datas != null && datas.size() > 0) {
 			int i = 0;
 			for (Map dMap : datas) {
+				//遍历元素数据
+				for(Map eMap : elementDatas){
+					if(dMap.get("ID").equals(eMap.get("ID"))){
+						dMap.putAll(eMap);
+						break;
+					}
+				}
 				cont.addItem(i);
 				if (tabs != null && tabs.size() > 0) {
 					for (String cp : tabs) {
