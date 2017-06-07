@@ -777,7 +777,7 @@ public class StringConstants {
 	public static final String WATER = "Moisture";
 
 	// AmendContractEditWindow
-	public static final String CONTRACT_REFERENCE = "Resource Ref";
+	public static final String CONTRACT_REFERENCE = "Contract Ref";
 	public static final String BUY_SELL = "Buy/Sell";
 	public static final String Offer_Counterparty = "Offer Counterparty";
 	public static final String Contract_Counterparty = "Contract Counterparty";
