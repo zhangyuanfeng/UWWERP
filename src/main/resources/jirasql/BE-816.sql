@@ -1,0 +1,1 @@
+ALTER TABLE contract_payment DROP request_payment_date;
