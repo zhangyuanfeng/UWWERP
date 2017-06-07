@@ -297,6 +297,7 @@ public class ComodityCostConfirmView extends CustomComponent {
 						: costDetail.getCalculateUnitValue();
 				BigDecimal price = new BigDecimal(calculateUnitValue).setScale(newScale, BigDecimal.ROUND_HALF_UP);
 				return new Label(df.format(price));
+
 			}
 		});
 
@@ -387,6 +388,7 @@ public class ComodityCostConfirmView extends CustomComponent {
 
 		if (contractCost.getCostType() != null)
 			CommodityLabel.setValue(contractCost.getCostType().getName());
+
 		else
 			CommodityLabel.setValue("");
 

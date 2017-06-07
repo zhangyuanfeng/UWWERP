@@ -609,10 +609,13 @@ public class IntentionApproveView extends CustomComponent {
 		if (contract.getOfferDate() != null) {
 			SimpleDateFormat formater = new SimpleDateFormat("yyyy-MM-dd hh:MM:ss");
 			offerDateLLabel.setValue(formater.format(contract.getOfferDate()));
+
 		} else {
+
 			offerDateLLabel.setValue("");
 		}
 		if (contract.getOperationUserId() != null)
+
 			operationUserLLabel.setValue(
 					contract.getOperationUserId().getLastname() + contract.getOperationUserId().getFirstname());
 		else
@@ -627,6 +630,7 @@ public class IntentionApproveView extends CustomComponent {
 			brokerLLabel.setValue(contract.getBroker().getCompanyName());
 		else
 			brokerLLabel.setValue("");
+
 	}
 
 	public void initDate(Contract contract) {
@@ -670,7 +674,9 @@ public class IntentionApproveView extends CustomComponent {
 		if (contract.getOfferDate() != null) {
 			SimpleDateFormat formate = new SimpleDateFormat("yyyy-MM-dd hh:MM:ss");
 			offerDateLLabel.setValue(formate.format(contract.getOfferDate()));
+
 		} else {
+
 			offerDateLLabel.setValue("");
 		}
 
@@ -876,7 +882,7 @@ public class IntentionApproveView extends CustomComponent {
 				if (resourceItem.getLaycanStartDate() != null)
 					laycanStartDateValue = new Label(fomater.format(resourceItem.getLaycanStartDate()));
 				else
-					laycanStartDateValue = new Label();
+					laycanStartDateValue = new Label("");
 				laycanStartDateValue.addStyleName("erp-form-control");
 				commodityInfo.addComponent(laycanStartDateValue, 1, 6);
 
@@ -888,7 +894,7 @@ public class IntentionApproveView extends CustomComponent {
 				if (resourceItem.getLaycanEndDate() != null)
 					laycanEndDateValue = new Label(fomater.format(resourceItem.getLaycanEndDate()));
 				else
-					laycanEndDateValue = new Label();
+					laycanEndDateValue = new Label("");
 				laycanEndDateValue.addStyleName("erp-form-control");
 				commodityInfo.addComponent(laycanEndDateValue, 3, 6);
 

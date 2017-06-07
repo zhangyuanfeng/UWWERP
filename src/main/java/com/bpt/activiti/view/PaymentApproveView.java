@@ -325,8 +325,7 @@ public class PaymentApproveView extends CustomComponent implements InvoiceRefres
 
 	public void initData(ContractPayment contractPayment) {
 		this.contractPayment = contractPayment;
-
-		DecimalFormat df = new DecimalFormat("###,###,##0.00");
+		DecimalFormat df = new DecimalFormat("###,##0.000");
 		List<ContractPaymentDetail> PaymentDetailList = contractPaymentDetailService.findByPayment(contractPayment);
 		table.removeAllItems();
 
@@ -362,6 +361,7 @@ public class PaymentApproveView extends CustomComponent implements InvoiceRefres
 			AccountValue.setValue("");
 			BankValue.setValue("");
 		}
+
 		SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
 		if (contractPayment.getPaymentDueDate() != null)
 			estimatePaymentDateValue.setValue(sdf.format(contractPayment.getPaymentDueDate()));
@@ -390,18 +390,18 @@ public class PaymentApproveView extends CustomComponent implements InvoiceRefres
 
 		int j = 1;
 		for (ContractPaymentDetail paymentDetail : PaymentDetailList) {
-			
+
 			Object invoiceRef = null;
-            ContractInvoice contractInvoice = paymentDetail.getContractInvoice();
-            Button btn = new Button(contractInvoice.getInvoiceRef());
-            btn.addStyleName("link erp-txt-blue");
-            btn.addClickListener(e -> {
-                ViewContractInvoiceWindow window = new ViewContractInvoiceWindow(context, this);
-                window.initEditData(contractInvoice);
-                UI.getCurrent().addWindow(window);
-            });
-            invoiceRef = btn;
-			
+			ContractInvoice contractInvoice = paymentDetail.getContractInvoice();
+			Button btn = new Button(contractInvoice.getInvoiceRef());
+			btn.addStyleName("link erp-txt-blue");
+			btn.addClickListener(e -> {
+				ViewContractInvoiceWindow window = new ViewContractInvoiceWindow(context, this);
+				window.initEditData(contractInvoice);
+				UI.getCurrent().addWindow(window);
+			});
+			invoiceRef = btn;
+
 			Label invoiceType = new Label();
 			if (paymentDetail.getContractInvoice().getInvoiceType() != null) {
 				invoiceType.setValue(paymentDetail.getContractInvoice().getInvoiceType().getName());

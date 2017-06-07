@@ -589,7 +589,9 @@ public class InvoiceApproveView extends CustomComponent implements LinkInvoiceSe
 		}
 		if (contractInvoice.getPaymentRole() != null) {
 			paymentRoleValue.setValue(contractInvoice.getPaymentRole().getName());
+
 		}
+
 		if (contractInvoice.getCounterpartyId() != null) {
 			setCounterParty();
 		}
@@ -803,8 +805,9 @@ public class InvoiceApproveView extends CustomComponent implements LinkInvoiceSe
 			@Override
 			public Object generateCell(Table source, Object itemId, Object columnId) {
 				ContractEventFile contractEventFile = (ContractEventFile) itemId;
+
 				if (contractEventFile.getUploadTime() == null)
-					return null;
+					return "";
 				else
 					return new Label(sdf.format(contractEventFile.getUploadTime()));
 			}

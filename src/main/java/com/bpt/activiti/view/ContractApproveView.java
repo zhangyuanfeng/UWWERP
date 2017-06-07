@@ -662,6 +662,7 @@ public class ContractApproveView extends CustomComponent {
 			if (txt.startsWith("LTC")) {
 				LongTermAmount.setVisible(true);
 				longTermAmount.setVisible(true);
+
 				LongTermAmount.setValue("Long Term Amount");
 				DecimalFormat df = new DecimalFormat("###,###,##0.00");
 				if (contract.getLongTermAmount() != null) {
@@ -681,7 +682,6 @@ public class ContractApproveView extends CustomComponent {
 		amendTxt = "";
 		if (contract.getCiqDueDate() != null) {
 			txt = contract.getCiqDueDate().toString();
-			// ciqDueDateLabel.setValue(contract.getCiqDueDate().toString());
 		} else {
 			txt = "";
 		}
