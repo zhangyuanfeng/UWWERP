@@ -30,6 +30,7 @@ import com.bpt.entity.ItemGroup;
 import com.bpt.entity.Ladingbill;
 import com.bpt.entity.ResourceComponent;
 import com.bpt.entity.Ship;
+import com.bpt.entity.User;
 import com.bpt.service.BLDDMappingService;
 import com.bpt.service.BLMappingService;
 import com.bpt.service.BLResourceMappingService;
@@ -65,6 +66,7 @@ import com.vaadin.data.validator.StringLengthValidator;
 import com.vaadin.server.FileDownloader;
 import com.vaadin.server.FontAwesome;
 import com.vaadin.server.StreamResource;
+import com.vaadin.server.VaadinSession;
 import com.vaadin.ui.AbstractSelect.ItemCaptionMode;
 import com.vaadin.ui.Alignment;
 import com.vaadin.ui.Button;
@@ -458,6 +460,7 @@ public class AddContractEventWindow extends Window {
 				contractEventFile.setFileName(receiver.getOldName());
 				contractEventFile.setFileLocation(receiver.getNewName());
 				contractEventFile.setUploadTime(new Date());
+				contractEventFile.setUpLoadUser(getCurrentUser());
 				if (!contractEventFile.getFileName().equals("") && contractEventFile.getFileName() != null) {
 					ftpSource.uploadFileFtp();
 					contractEventFileList.add(contractEventFile);
@@ -469,6 +472,10 @@ public class AddContractEventWindow extends Window {
 					NotificationUtil.error("Please select the correct file upload ");
 				}
 
+			}
+
+			private User getCurrentUser() {
+				return (User) VaadinSession.getCurrent().getAttribute(User.class.getName());
 			}
 		});
 		// submit
