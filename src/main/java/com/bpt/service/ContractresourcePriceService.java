@@ -27,7 +27,9 @@ public class ContractresourcePriceService {
 		return contractResourcePriceRepository.findByContractResource(contractresource);
 	}
 	public ContractResourcePrice findByContractResourceAndComponentNameAndComponentDetailAndPriceType(Contractresource resource, String componentName,String componentDetail, Item priceType){
-		return contractResourcePriceRepository.findByContractResourceAndComponentNameAndComponentDetailAndPriceType(resource, componentName, componentDetail,priceType);
+		ContractResourcePrice price = contractResourcePriceRepository.findByContractResourceAndComponentNameAndComponentDetailAndPriceType(resource, componentName, componentDetail,priceType);
+		price.addResourcePriceQp(resourcePriceQPRepository.findByContractResourcePrice(price));
+		return price;
 	}
 
 	public List<ContractResourcePrice> findByContractResourceAndPriceType(Contractresource resource, Item priceType){

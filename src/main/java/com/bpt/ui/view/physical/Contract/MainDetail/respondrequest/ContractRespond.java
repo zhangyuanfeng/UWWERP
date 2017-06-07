@@ -24,6 +24,8 @@ public class ContractRespond {
 	private String operationUser;
 	// 商品
 	private String commodity;
+	// 商品中文名
+	private String commodityNameCn;
 	// 数量
 	private Double quantity;
 	// 价格简述
@@ -270,4 +272,13 @@ public class ContractRespond {
 		this.createBy = createBy;
 	}
 
+	public String getCommodityNameCn() {
+		return commodityNameCn;
+	}
+
+	public void setCommodityNameCn(String commodityNameCn) {
+		this.commodityNameCn = commodityNameCn;
+	}
+
+	
 }

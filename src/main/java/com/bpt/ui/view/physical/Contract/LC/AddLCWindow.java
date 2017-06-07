@@ -117,9 +117,8 @@ public class AddLCWindow extends Window implements AddLC {
 	private TextField LCReferenceValue;
 	private TextField LCDescValue;
 	private DateField LatestShipmentDateValue;
-	//private DateField LatestOpenDateValue;
 	private ComboBox availableByBankValue;
-	private DateField LatestOpenDateValue;
+
 	
 	private ApplicationContext context;
 	/*文件上传*/
@@ -1161,8 +1160,7 @@ public class AddLCWindow extends Window implements AddLC {
 			lc.setLcReference(LCReferenceValue.getValue());
 			lc.setLcShortDesc(LCDescValue.getValue());
 			lc.setLatestShipmentDate(LatestShipmentDateValue.getValue());
-			lc.setLatestOpenDate(LatestOpenDateValue.getValue());
-			 lc.setAvailableByBank((Item)availableByBankValue.getValue());
+			lc.setAvailableByBank((Item)availableByBankValue.getValue());
 			lc = lcService.save(lc);
 
 			List<Contract> contractList = new Vector<Contract>();

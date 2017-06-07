@@ -268,6 +268,7 @@ public class ResourceCard extends CustomComponent {
 		DecimalFormat format = new DecimalFormat("############0.00");
 		DecimalFormat priceFormat = new DecimalFormat("############0.00000");
 		
+		/*
 		moistureValue.addValueChangeListener(e -> {
             if (!StringUtils.isTrimEmpty(priceValue.getValue()) && !StringUtils.isTrimEmpty(qtyValue.getValue())) {
                 if(priceValue.getValue().matches("^[-+]?[0-9]+(.\\d{0,8})?") && qtyValue.getValue().matches("^[-+]?[0-9]+(.\\d{0,5})?")){
@@ -276,7 +277,7 @@ public class ResourceCard extends CustomComponent {
                 }
             }
         });
-		
+		*/
 		priceValue.addValueChangeListener(e -> {
 	        try {
 				priceValue.validate();
@@ -495,7 +496,16 @@ public class ResourceCard extends CustomComponent {
 			qtyValue.setValue(lcResourceMapping.getQunatity().toString());
 			positive.setValue(lcResourceMapping.getPositiveTolerance().toString());
 			negative.setValue(lcResourceMapping.getNegativeTolerance().toString());
-			totalamountValue.setValue(lcResourceMapping.getAmount().toString());
+			if(lcResourceMapping.getProvisionalPrice()!=null){
+				totalamountValue.setValue(lcResourceMapping.getProvisionalPrice().toString());
+			}else{
+				totalamountValue.setValue("");
+			}
+			if(lcResourceMapping.getMoisture()!=null){
+				moistureValue.setValue(lcResourceMapping.getMoisture().toString());
+			}else{
+				moistureValue.setValue("");
+			}
 		}
 		
 		
@@ -858,13 +868,15 @@ public class ResourceCard extends CustomComponent {
 		LcResourceMapping LCDetail = new LcResourceMapping();
 		
 		LCDetail.setProvisionalPrice(new Double(priceValue.getValue()));
+		LCDetail.setMoisture(new Double(moistureValue.getValue()));
 		LCDetail.setQunatity(new Double(qtyValue.getValue()));
 		LCDetail.setPositiveTolerance(new Double(positive.getValue()));
 		LCDetail.setNegativeTolerance(new Double(negative.getValue()));
 		LCDetail.setResource(resource);
 		LCDetail.setProvisionalPriceCalculation(ppCalculationValue.getValue());
-		LCDetail.setMoisture(moisture.doubleValue());
+//		LCDetail.setMoisture(moisture.doubleValue());
 		LCDetail.setAmount(new Double(totalamountValue.getValue()));
+//		LCDetail.setProvisionalPrice(new Double(totalamountValue.getValue()));
 		
 		return LCDetail;
 	}

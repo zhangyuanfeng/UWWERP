@@ -3,7 +3,9 @@ package com.bpt.ui.view.physical.Contract.MainDetail;
 import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Date;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import java.util.StringTokenizer;
 import java.util.regex.Pattern;
 
@@ -752,6 +754,8 @@ public class AddCommodityWindow extends Window {
 
 		Label feSettlementLabel = new Label(StringConstants.Fe_Settlement);
 		feSettlementValue = new ComboBox();
+		feSettlementValue.setRequired(true);
+		feSettlementValue.setRequiredError("Fe Settlement can not be null.");
 		ItemGroup feSettlementValueGroup = new ItemGroup();
 		feSettlementValueGroup.setId(ItemConstants.GROUP_FE_SETTLEMENT);
 		List<Item> feSettlementValueList = itemService.findByItemGroup(feSettlementValueGroup);
@@ -761,9 +765,21 @@ public class AddCommodityWindow extends Window {
 		feSettlementValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
 		feSettlementValue.setItemCaptionPropertyId("name");
 		feSettlementValue.setNullSelectionAllowed(false);
+		feSettlementValue.addValueChangeListener(e -> {
+			try {
+				feSettlementValue.validate();
+				submit.setEnabled(true);
+			} catch (InvalidValueException invalidValueException) {
+				NotificationUtil.show(invalidValueException.getMessage());
+				feSettlementValue.setValidationVisible(true);
+				submit.setEnabled(false);
+			}
+		});
 
 		Label chemicalSettlementLabel = new Label(StringConstants.Chemical_Settlement);
 		chemicalSettlementValue = new ComboBox();
+		chemicalSettlementValue.setRequired(true);
+		chemicalSettlementValue.setRequiredError("Chemical Settlement can not be null.");
 		ItemGroup chemicalSettlementValueGroup = new ItemGroup();
 		chemicalSettlementValueGroup.setId(ItemConstants.GROUP_CHEMICAL_SETTLEMENT);
 		List<Item> chemicalSettlementValueList = itemService.findByItemGroup(chemicalSettlementValueGroup);
@@ -773,6 +789,16 @@ public class AddCommodityWindow extends Window {
 		chemicalSettlementValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
 		chemicalSettlementValue.setItemCaptionPropertyId("name");
 		chemicalSettlementValue.setNullSelectionAllowed(false);
+		chemicalSettlementValue.addValueChangeListener(e -> {
+			try {
+				chemicalSettlementValue.validate();
+				submit.setEnabled(true);
+			} catch (InvalidValueException invalidValueException) {
+				NotificationUtil.show(invalidValueException.getMessage());
+				chemicalSettlementValue.setValidationVisible(true);
+				submit.setEnabled(false);
+			}
+		});
 
 		// Floor Price Applicable
 		Label isFloorPriceLabel = new Label(StringConstants.Floor_Price_Applicable);
@@ -831,7 +857,21 @@ public class AddCommodityWindow extends Window {
 		Label turntimeLabel = new Label(StringConstants.Turntime);
 		turntimeLabel.addStyleName("erp-form-label");
 		turntimeValue = new TextField();
+		turntimeValue.setRequired(true);
+		turntimeValue.setRequiredError("Turntime can not be null.");
 		turntimeValue.addStyleName("erp-form-control");
+		turntimeValue
+		.addValidator(new StringLengthValidator("The turntime must be 1-250 characters.", 1, 250, false));
+		turntimeValue.addValueChangeListener(e -> {
+			try {
+				turntimeValue.validate();
+				submit.setEnabled(true);
+			} catch (InvalidValueException invalidValueException) {
+				NotificationUtil.show(invalidValueException.getMessage());
+				turntimeValue.setValidationVisible(true);
+				submit.setEnabled(false);
+			}
+		});
 
 		// Demurrage Rate
 		Label demurrageRateLabel = new Label(StringConstants.Demurrage_Rate);
@@ -1293,6 +1333,53 @@ public class AddCommodityWindow extends Window {
 			UI.getCurrent().addWindow(window);
 		});
 
+		// 复制首款价
+		Button copyProvisionalFinal = new Button(StringConstants.COPY_PROVISIONAL_PRICE);
+		copyProvisionalFinal.addStyleName("erp-btn erp-primary erp-mb-15");
+		finalBtnLayout.addComponent(copyProvisionalFinal);
+		copyProvisionalFinal.addClickListener((e) -> {
+			// 尾款类型
+			Item finalPriceType = itemService.findById(ItemConstants.ITEM_FINAL_PRICE);
+
+			// 首款类型
+			Item provisionalPriceType = new Item();
+			provisionalPriceType.setId(ItemConstants.ITEM_PROVISIONAL_PRICE);
+			List<ContractResourcePrice> prices = getContractResourcePriceBy(resourceItem, provisionalPriceType);
+			if (prices.size() == 0) {
+				NotificationUtil.show("Please Add the Provisional Price Before!");
+				return;
+			}
+
+			// PriceType类型一致的情况下，ComponentName不能重复。
+			Set<String> componentNameSet = new HashSet<>();
+			List<ContractResourcePrice> contractResourcePrices = getContractResourcePriceBy(resourceItem,
+					finalPriceType);
+			for (ContractResourcePrice contractResourcePrice : contractResourcePrices) {
+				componentNameSet.add(contractResourcePrice.getComponentName());
+			}
+
+			for (ContractResourcePrice price : prices) {
+				if (componentNameSet.contains(price.getComponentName())) {
+					continue;
+				}
+				ContractResourcePrice finalPrice = new ContractResourcePrice();
+				finalPrice.setContractResource(price.getContractResource());
+				finalPrice.setComponentName(price.getComponentName());
+				finalPrice.setComponentDetail(price.getComponentDetail());
+				finalPrice.setUomType(price.getUomType());
+				finalPrice.setPrecision(price.getPrecision());
+				finalPrice.setIsFloorPrice(price.getIsFloorPrice());
+				finalPrice.setPriceType(finalPriceType);
+				resourceItem.addContractResourcePrice(finalPrice);
+				componentNameSet.add(price.getComponentName());
+			}
+
+			finalPriceContainer.removeAllItems();
+			finalPriceContainer.addAll(getContractResourcePriceBy(resourceItem, finalPriceType));
+			finalPriceTable.setPageLength(finalPriceContainer.size());
+
+		});
+
 		mainLayout.addComponents(finalPriceTable);
 		mainLayout.addComponent(finalBtnLayout);
 
@@ -1341,8 +1428,10 @@ public class AddCommodityWindow extends Window {
 		Item priceType = new Item();
 		priceType.setId(ItemConstants.ITEM_FINAL_PRICE);
 
-		resourcePriceQPService.deleteByContractResourcePrice(elementData);
-		contractresourcePriceService.delete(elementData);
+		if (elementData.getId() != null) {
+			resourcePriceQPService.deleteByContractResourcePrice(elementData);
+			contractresourcePriceService.delete(elementData);
+		}
 
 		finalPriceContainer.removeAllItems();
 		finalPriceContainer.addAll(getContractResourcePriceBy(resourceItem, priceType));
@@ -1375,7 +1464,11 @@ public class AddCommodityWindow extends Window {
 		Item priceType = new Item();
 		priceType.setId(ItemConstants.ITEM_PROVISIONAL_PRICE);
 
-		contractresourcePriceService.delete(elementData);
+		// 只有已经持久化的数据才可以这么干，需要先判断
+		if (elementData.getId() != null) {
+			resourcePriceQPService.deleteByContractResourcePrice(elementData);
+			contractresourcePriceService.delete(elementData);
+		}
 
 		provisionalPriceContainer.removeAllItems();
 		provisionalPriceContainer.addAll(getContractResourcePriceBy(resourceItem, priceType));

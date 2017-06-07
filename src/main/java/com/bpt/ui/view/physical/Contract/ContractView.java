@@ -192,6 +192,7 @@ public class ContractView extends CustomComponent implements BaseView {
 		filterTable.setColumnHeader("counterParty", StringConstants.COUNTER_PARTY);
 		filterTable.setColumnHeader("contractType", StringConstants.Contract_Type);
 		filterTable.setColumnHeader("commodity", StringConstants.COMMODITY);
+		filterTable.setColumnHeader("commodityNameCn", StringConstants.Commodity_CN);
 		filterTable.setColumnHeader("quantity", StringConstants.QUANTITY);
 		filterTable.setColumnHeader("laycan", StringConstants.LAYCAN);
 		filterTable.setColumnHeader("price", StringConstants.PRICE);
@@ -333,7 +334,7 @@ public class ContractView extends CustomComponent implements BaseView {
 		});
 
 		filterTable.setVisibleColumns("contractRef", "statusName", "contractResourceRef", "roleName", "shipName",
-				"counterParty", "contractType", "commodity", "quantity", "laycan", "price", "createDate",
+				"counterParty", "contractType", "commodity", "commodityNameCn", "quantity", "laycan", "price", "createDate",
 				"contractDate", "operationUser", "teamName", "action");
 
 		return filterTable;

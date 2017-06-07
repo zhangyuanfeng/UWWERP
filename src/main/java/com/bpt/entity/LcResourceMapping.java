@@ -55,10 +55,14 @@ public class LcResourceMapping implements Serializable, BaseEntity {
 	@Column(name = "latest_shipment_date")
 	private Date latestShipmentDate;
 	
+	@Column(name = "moisture")
 	private Double moisture;
 	
 	@Column(name = "provisional_price")
 	private Double provisionalPrice;
+	
+	@Transient
+	private Double calculationTotal;
 	
 	public LcResourceMapping() {
 	}
