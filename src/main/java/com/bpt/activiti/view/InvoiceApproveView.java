@@ -204,6 +204,7 @@ public class InvoiceApproveView extends CustomComponent implements LinkInvoiceSe
 		table.setColumnHeader("amount", StringConstants.Total_Amount);
 		table.setColumnHeader("balAmount", StringConstants.Bal_Amount);
 		table.setColumnHeader("percentage", StringConstants.Percentage);
+		table.setColumnHeader("unitPrice", StringConstants.Unit_Price);
 		table.setColumnHeader("payAmount", StringConstants.Pay_Amount);
 		table.setColumnHeader("currency", StringConstants.Currency);
 
@@ -216,12 +217,13 @@ public class InvoiceApproveView extends CustomComponent implements LinkInvoiceSe
 		table.addContainerProperty("balAmount", Label.class, null);
 		table.addContainerProperty("amount", Label.class, null);
 		table.addContainerProperty("percentage", Label.class, null);
+		table.addContainerProperty("unitPrice", Label.class, null);
 		table.addContainerProperty("payAmount", TextField.class, null);
 		table.addContainerProperty("currency", Label.class, null);
 		table.addContainerProperty("costId", Label.class, null);
 
 		table.setVisibleColumns("contractRef", "resrouceRef", "costId", "costType", "paymentRole", "counterParty", "costDetail",
-				"amount", "balAmount", "percentage","payAmount", "currency");
+				"amount", "balAmount", "percentage","unitPrice","payAmount", "currency");
 		table.setWidth("100%");
 		mainLayout.addComponent(table);
 
@@ -457,6 +459,13 @@ public class InvoiceApproveView extends CustomComponent implements LinkInvoiceSe
 			
 			Label currency = new Label(contractCost.getCurrency().getName());
 			
+			Label unitPrice = new Label();
+			if(contractCost.getUnit_price()!=null && !contractCost.getUnit_price().equals("")){
+				unitPrice.setValue(contractCost.getUnit_price().toString());
+			}else{
+				unitPrice.setValue(null);
+			}
+			
 			TextField payAmount = new TextField();
 			payAmount.setEnabled(false);
 			payAmount.setValue(NumberUtils.doubleToString(invoiceDetail.getAmount()));
@@ -465,7 +474,7 @@ public class InvoiceApproveView extends CustomComponent implements LinkInvoiceSe
 			Button remove = new Button("Remove");
 			remove.addClickListener(new RowDeleteListener(new Integer(j)));
 
-			Object[] linesTypical = new Object[12];
+			Object[] linesTypical = new Object[13];
 			linesTypical[0] = contractRef;
 			linesTypical[1] = resourceRef;
 			linesTypical[2] = costId;
@@ -477,8 +486,10 @@ public class InvoiceApproveView extends CustomComponent implements LinkInvoiceSe
 			linesTypical[7] = amount;
 			linesTypical[8] = balAmount;
 			linesTypical[9] = percentage;
-			linesTypical[10] = payAmount;
-			linesTypical[11] = currency;
+			linesTypical[10] = unitPrice;
+			linesTypical[11] = payAmount;
+			linesTypical[12] = currency;
+			
 			
 			table.addItem(linesTypical, new Integer(j));
 			j++;

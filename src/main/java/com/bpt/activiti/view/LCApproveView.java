@@ -2,26 +2,20 @@ package com.bpt.activiti.view;
 
 import java.text.DecimalFormat;
 import java.text.SimpleDateFormat;
-import java.util.Date;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
-
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 import org.springframework.stereotype.Component;
-
 import com.bpt.configure.FtpSource;
 import com.bpt.entity.ContractEventFile;
-import com.bpt.entity.Item;
 import com.bpt.entity.LcResourceMapping;
 import com.bpt.entity.Letterofcredit;
 import com.bpt.service.ContractEventFileService;
 import com.bpt.service.LCResourceService;
 import com.bpt.util.FtpFileReceiver;
-import com.bpt.util.NotificationUtil;
 import com.bpt.util.NumberUtils;
-import com.constant.ItemConstants;
 import com.constant.StringConstants;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.server.FileDownloader;
@@ -36,12 +30,9 @@ import com.vaadin.ui.HorizontalLayout;
 import com.vaadin.ui.Label;
 import com.vaadin.ui.Panel;
 import com.vaadin.ui.Table;
-import com.vaadin.ui.UI;
 import com.vaadin.ui.Upload;
 import com.vaadin.ui.VerticalLayout;
 import com.vaadin.ui.Table.ColumnGenerator;
-import com.vaadin.ui.Upload.SucceededEvent;
-import com.vaadin.ui.Upload.SucceededListener;
 
 @SuppressWarnings("serial")
 @Component
@@ -586,9 +577,14 @@ public class LCApproveView extends CustomComponent {
 			LCDateLabel.setValue(sdf.format(letterofcredit.getLcDate()));
 
 		if (letterofcredit.getExpiryDateDesc() != null) {
-			ExpiryDateLabel.setValue(letterofcredit.getExpiryDateDesc());
+			if(letterofcredit.getExpiryDateDesc().startsWith("DD")){
+                String expiryDateName = letterofcredit.getExpiryDateDesc();
+                expiryDateName = expiryDateName.substring(2);
+                ExpiryDateLabel.setValue(expiryDateName);
+            }else
+                ExpiryDateLabel.setValue(letterofcredit.getExpiryDateDesc());
 		}
-
+		
 		if (letterofcredit.getPlaceOfExpiry() != null)
 			PlaceOfExpiryLabel.setValue(letterofcredit.getPlaceOfExpiry().getName());
 		if (letterofcredit.getLcAmount() != null) {
