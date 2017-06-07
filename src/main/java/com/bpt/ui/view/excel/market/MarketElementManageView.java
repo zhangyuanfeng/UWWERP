@@ -92,7 +92,7 @@ public class MarketElementManageView extends CustomComponent implements BaseView
 		priceIndexValue.setImmediate(true);
 		priceIndexValue.setContainerDataSource(priceIndexContainer);
 		priceIndexValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
-		priceIndexValue.setItemCaptionPropertyId("componentName");
+		priceIndexValue.setItemCaptionPropertyId("componentCode");
 		barlayout.addComponent(priceIndexValue);
 	
 		
