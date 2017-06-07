@@ -24,6 +24,8 @@ public class OfferRespond {
 	private String offerCounterparty;
 	// 商品
 	private String commodity;
+	// 商品中文名
+	private String commodityNameCn;
 	// 数量
 	private Double quantity;
 	// 单价
@@ -149,6 +151,14 @@ public class OfferRespond {
 		this.createBy = createBy;
 	}
 
+	public String getCommodityNameCn() {
+		return commodityNameCn;
+	}
+
+	public void setCommodityNameCn(String commodityNameCn) {
+		this.commodityNameCn = commodityNameCn;
+	}
+
 	public void clear() {
 		this.contractId = null;
 		this.contractResourceRef = null;
@@ -164,6 +174,7 @@ public class OfferRespond {
 		this.formdate = null;
 		this.toDate = null;
 		this.createBy = null;
+		this.commodityNameCn = null;
 	}
 
 }
