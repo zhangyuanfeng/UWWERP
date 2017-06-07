@@ -92,18 +92,10 @@ public class ContractPaymentWordTemplate implements ContractPaymentTemplate {
     	CompanyTeam department = null;
         User requester = contractPayment.getRequester();
         if (requester != null) {
-            List<UserMemeber> mList = userMemberService.findByUser(requester);
+        	List<CompanyTeam> teamList = userMemberService.findTeamByUserAndDepartmentName(requester, "Business Department");
             
-            if (!ObjectUtils.isEmpty(mList)) {
-                for (UserMemeber memeber : mList) {
-                    if (department == null &&
-                            memeber.getTeam() != null && memeber.getTeam().getDepartment() != null) {
-                        String name = memeber.getTeam().getDepartment().getName();
-                        if (name != null && name.toLowerCase().equals("business department")) {
-                            department = memeber.getTeam();
-                        }
-                    }
-                }
+            if (!ObjectUtils.isEmpty(teamList)) {
+            	department = teamList.get(0);
             }
         }
  
@@ -131,7 +123,7 @@ public class ContractPaymentWordTemplate implements ContractPaymentTemplate {
         Item eventType = new Item();
         eventType.setId(ItemConstants.ITEM_VESSEL_NOMINATION);
  
-        DecimalFormat df = new DecimalFormat("####,##0.00####");
+        DecimalFormat df = new DecimalFormat("###,###,###,###,###,##0.00####");
         SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
         
         int count  = 0;
@@ -149,15 +141,6 @@ public class ContractPaymentWordTemplate implements ContractPaymentTemplate {
             if (contractInvoice == null)
             	continue;
             
-            BigDecimal percentage = new BigDecimal(0);
-            if (contractInvoice.getAmount() != null && contractInvoice.getAmount().doubleValue() != 0) {
-            	percentage = new BigDecimal(contractPaymentDetail.getAmount())
-                    	.divide(new BigDecimal(contractInvoice.getAmount()), 1, BigDecimal.ROUND_HALF_UP);
-                if (percentage.compareTo(new BigDecimal(1)) > 0) {
-                	percentage = percentage.setScale(0, BigDecimal.ROUND_HALF_UP);
-    			}
-            }
- 
             Contract contract = null;
             // 根据发票查寻发票明细(费用的封装)
             List<ContractInvoiceDetail> contractInvoiceDetails = 
@@ -205,10 +188,22 @@ public class ContractPaymentWordTemplate implements ContractPaymentTemplate {
                 blList.add(bl);
             }
             
-            paymentTerm.append(percentage.toEngineeringString()).append("% ")
-            .append(contractInvoice.getInvoiceType().getName());
-            if (contract.getPaymentTermId() != null)
-            	paymentTerm.append(" under ").append(contract.getPaymentTermId().getName());
+            BigDecimal percentage = new BigDecimal(0);
+            if (contractInvoice.getAmount() != null && contractInvoice.getAmount().doubleValue() != 0) {
+            	percentage = new BigDecimal(contractPaymentDetail.getAmount())
+                    	.divide(new BigDecimal(contractInvoice.getAmount()), 1, BigDecimal.ROUND_HALF_UP);
+                if (percentage.compareTo(new BigDecimal(1)) >= 0) {
+                	percentage = percentage.setScale(0, BigDecimal.ROUND_HALF_UP);
+    			}
+            }
+            
+            paymentTerm.append(percentage.toString()).append("% ");
+            if (contractInvoice.getInvoiceType() != null) {
+            	paymentTerm.append(contractInvoice.getInvoiceType().getName()).append(" ");
+            }
+            if (contract.getPaymentTermId() != null) {
+            	paymentTerm.append("under ").append(contract.getPaymentTermId().getName());
+            }
             paymentTerm.append(count == 0 ? "" : (char) 10);
             
             invoiceRef.append(contractInvoice.getInvoiceRef())
@@ -240,7 +235,7 @@ public class ContractPaymentWordTemplate implements ContractPaymentTemplate {
                 }
             }
         	
-        	countractRef.append(contractresource.getResourceRef()).append("/");
+            resourceRef.append(contractresource.getResourceRef()).append("/");
         	commodityName.append(contractresource.getCommodity().getCnName()).append("/");
         	
         	String uint = "WMT";
@@ -255,8 +250,8 @@ public class ContractPaymentWordTemplate implements ContractPaymentTemplate {
         		String date = "";
         		for (Ladingbill bl : blList) {
         			if (bl.getWeight() != null) {
-        				quantity.append(df.format(bl.getWeight())).append(uint)
-                		.append(index == 0 ? "" : " /");
+        				quantity.append(index == 0 ? "" : " /")
+                		.append(df.format(bl.getWeight())).append(uint);
         				
         				index ++;
         			}
@@ -275,7 +270,9 @@ public class ContractPaymentWordTemplate implements ContractPaymentTemplate {
         	issueDate.append(count == 0 ? "" : (char) 10);
         	
         	Contractresource resource = contractresource.getCounterpartyResource();
-        	if (resource != null && resource.getContract().getRegardCounterpartyId() != null) {
+        	if (resource != null 
+        			&& resource.getContract() != null 
+        			&& resource.getContract().getRegardCounterpartyId() != null) {
         		String u = "WMT";
             	if (resource.getUint() != null)
             		u = contractresource.getUint().getName();
@@ -311,8 +308,7 @@ public class ContractPaymentWordTemplate implements ContractPaymentTemplate {
         // 货物
         contractPaymentMap.put("${CommodityName}", commodityName.toString());
         // 付款性质
-        contractPaymentMap.put("${PaymentTerm}",
-                contractPayment.getPaymentTerm() == null ? "" : contractPayment.getPaymentTerm().getName());
+        contractPaymentMap.put("${PaymentTerm}", paymentTerm.toString());
         // 发票号
         contractPaymentMap.put("${InvoiceRef}", invoiceRef.toString());
         // 单位全称
@@ -347,6 +343,9 @@ public class ContractPaymentWordTemplate implements ContractPaymentTemplate {
         // 下家 
         // 如有销售合同显示合同买方“Regard as”,如多个要分别对应销售的资源和买方及相对应的数量
         contractPaymentMap.put("${RegardAs}", regardAs.toString());
+        if (ObjectUtils.isEmpty(regardAsSet)) {
+        	contractPaymentMap.put("${RegardAs}", "暂无");
+        } else
         if (regardAsSet.size() == 1) {
         	contractPaymentMap.put("${RegardAs}", (String) regardAsSet.toArray()[0]);
         }
