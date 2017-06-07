@@ -48,7 +48,10 @@ public class InvoiceResponse {
 
 	// 合同经办人
 	private String operationUserName;
-
+	
+	//PaymentRole
+	private String paymentRole;
+	
 	public Integer getStatusId() {
 		return statusId;
 	}
@@ -167,6 +170,14 @@ public class InvoiceResponse {
 
 	public void setOperationUserName(String operationUserName) {
 		this.operationUserName = operationUserName;
+	}
+
+	public String getPaymentRole() {
+		return paymentRole;
+	}
+
+	public void setPaymentRole(String paymentRole) {
+		this.paymentRole = paymentRole;
 	}
 
 }
