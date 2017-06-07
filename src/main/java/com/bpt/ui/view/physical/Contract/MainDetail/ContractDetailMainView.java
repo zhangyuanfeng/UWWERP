@@ -4126,37 +4126,50 @@ public class ContractDetailMainView extends CustomComponent {
 		return box;
 	}
 
-	public void deleteContractResource(Contractresource resourceItem) {
-
-		Double useAmount = contractresourceService.findCounterPartyAmnout(resourceItem.getCounterpartyResource());
-		if (useAmount != null) {
-			NotificationUtil.show("This Resouce has been allocated, Cannot be delete!");
-			return;
-		} else {
-			resourcePriceQPService.deleteByContractresource(resourceItem);
-			// 删除resourceComponent之前，先删除resourceComponentPenalty
-			List<ResourceComponent> resourceComponentList = resourceComponentService
-					.findByContractresource(resourceItem);
-			for (ResourceComponent resourceComponent : resourceComponentList) {
-				resourceComponentPenaltyService.deleteByResourceComponent(resourceComponent);
-			}
-			contractresourceService.save(resourceItem.getCounterpartyResource());
-			resourceComponentService.deleteByContractresource(resourceItem);
-			contractresourcePriceService.deleteByContractResource(resourceItem);
-			contractresourceService.delete(resourceItem);
-			if (resourceItem.getCounterpartyResource() != null) {
-				Double CTuseAmount = contractresourceService
-						.findCounterPartyAmnout(resourceItem.getCounterpartyResource());
-				if (CTuseAmount != null) {
-					resourceItem.getCounterpartyResource()
-							.setBalQty(resourceItem.getCounterpartyResource().getQuantity() - CTuseAmount);
-				} else {
-					resourceItem.getCounterpartyResource()
-							.setBalQty(resourceItem.getCounterpartyResource().getQuantity());
-				}
-				contractresourceService.save(resourceItem.getCounterpartyResource());
+	// 资源删除前判断
+	private boolean deleteResourceBefore(Contractresource resourceItemDebf) {
+		// 资源删除前先判断该资源是否为出口，若为出口，可以删除，若是进口，先判断该资源是否已被使用，在删除
+		if (resourceItemDebf.getContract().getRoleId().getName().equals("Sell")) {
+			return true;
+		} else if (resourceItemDebf.getContract().getRoleId().getName().equals("Buy")) {
+			Double useAmount = contractresourceService.findCounterPartyAmnout(resourceItemDebf);
+			if (useAmount != null) {
+				NotificationUtil.show("This Resouce has been allocated, Cannot be delete!");
+				return false;
+			} else {
+				return true;
 			}
 		}
+		return true;
+	}
+
+	public void deleteContractResource(Contractresource resourceItem) {
+
+		if (!deleteResourceBefore(resourceItem))
+			return;
+
+		// 删除操作
+		resourcePriceQPService.deleteByContractresource(resourceItem);
+		// 删除resourceComponent之前，先删除resourceComponentPenalty
+		List<ResourceComponent> resourceComponentList = resourceComponentService.findByContractresource(resourceItem);
+		for (ResourceComponent resourceComponent : resourceComponentList) {
+			resourceComponentPenaltyService.deleteByResourceComponent(resourceComponent);
+		}
+		resourceComponentService.deleteByContractresource(resourceItem);
+		contractresourcePriceService.deleteByContractResource(resourceItem);
+		contractresourceService.delete(resourceItem);
+		if (resourceItem.getCounterpartyResource() != null) {
+			Double CTuseAmount = contractresourceService.findCounterPartyAmnout(resourceItem.getCounterpartyResource());
+			if (CTuseAmount != null) {
+				resourceItem.getCounterpartyResource()
+						.setBalQty(resourceItem.getCounterpartyResource().getQuantity() - CTuseAmount);
+			} else {
+				resourceItem.getCounterpartyResource().setBalQty(resourceItem.getCounterpartyResource().getQuantity());
+			}
+			contractresourceService.save(resourceItem.getCounterpartyResource());
+		}
+
+		buildResourceInfo();
 	}
 
 	public void deleteContractResourcee(Contractresource resourceItem) {
