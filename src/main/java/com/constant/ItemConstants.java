@@ -427,4 +427,5 @@ public class ItemConstants {
 
 	// 出口LC银行
 	public static final int Export_LC_Bank = 344;
+
 }

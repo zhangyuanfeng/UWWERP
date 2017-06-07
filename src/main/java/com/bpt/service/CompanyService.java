@@ -31,12 +31,12 @@ public class CompanyService {
 		return companyRepository.findById(id);
 	}
 
-	public Company findByCompanyName(String companyName) {
+	public Company findByCompanyTypeAndCompanyName(Item companyType,String companyName) {
 		if (StringUtils.isEmpty(companyName)) {
 			return null;
 		}
-
-		return companyRepository.findByCompanyName(StringUtils.formatSpaces(companyName));
+		
+		return companyRepository.findByCompanyTypeAndCompanyName(companyType, StringUtils.formatSpaces(companyName));
 	}
 
 	public List<Company> findByCompanyTypeId(int gourpid) {
@@ -198,8 +198,8 @@ public class CompanyService {
 		}, pageable);
 	}
 
-	public int countByName(String companyName) {
-		return companyRepository.countByName(companyName);
+	public int countByCompanyNameAndCompanyType(String companyName,Item companyType) {
+		return companyRepository.countByCompanyNameAndCompanyType(companyName,companyType);
 	}
 
 	public int countByCode(String companyCode) {

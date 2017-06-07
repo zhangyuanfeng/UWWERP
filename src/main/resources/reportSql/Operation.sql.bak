@@ -1,5 +1,9 @@
 SELECT
+<<<<<<< HEAD
 	contractresource.id AS 'ID',
+=======
+	contractresource.id,
+>>>>>>> branch '20170501PRD' of ssh://songyong@10.0.1.226:29418/bpt_erp.git
 	contractall.counterparty_name AS 'BUYER',
 	contractresource.resource_ref AS 'B_REF',
 	commodity.cn_name AS 'B_GRADE',
@@ -172,7 +176,11 @@ LEFT JOIN (
 		WHERE
 			contract_shipment_event.event_id = 210
 	) ship_disport_over ON ship_disport_over.contract_id = contract.id
+<<<<<<< HEAD
  WHERE contract.role_id=1
+=======
+WHERE contract.role_id=1
+>>>>>>> branch '20170501PRD' of ssh://songyong@10.0.1.226:29418/bpt_erp.git
 ) contractall ON contractresource.contract_id = contractall.id /*´¬´úÐÅÏ¢*/
 LEFT JOIN (
 	SELECT
@@ -835,4 +843,8 @@ AND */
 						)
 				) AS counterparty_map
 		)
+<<<<<<< HEAD
 ) csidTocpid ON csidTocpid.cpidTocsid = contractresource.id
+=======
+) csidTocpid ON csidTocpid.cpidTocsid = contractresource.id 
+>>>>>>> branch '20170501PRD' of ssh://songyong@10.0.1.226:29418/bpt_erp.git

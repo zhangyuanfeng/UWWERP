@@ -26,6 +26,7 @@ import com.bpt.entity.User;
 import com.bpt.service.CompanyService;
 import com.bpt.service.ContractEventFileService;
 import com.bpt.service.ContractShipmentEventService;
+import com.bpt.service.ItemGroupService;
 import com.bpt.service.ItemService;
 import com.bpt.service.LCResourceService;
 import com.bpt.service.LCService;
@@ -37,6 +38,7 @@ import com.bpt.util.FtpFileReceiver;
 import com.bpt.util.NotificationUtil;
 import com.bpt.util.NumberUtils;
 import com.constant.ItemConstants;
+import com.constant.ItemGroupConst;
 import com.constant.LCStatus;
 import com.constant.StringConstants;
 import com.vaadin.data.Validator.InvalidValueException;
@@ -110,6 +112,7 @@ public class EditLCWindow extends Window {
 	private TextField settlingAmt;
 
 	private ItemService itemService;
+	private ItemGroupService itemGroupService;
 
 	private CompanyService companyService;
 
@@ -150,7 +153,7 @@ public class EditLCWindow extends Window {
 		this.lcRefresh = lcRefresh;
 
 		itemService = context.getBean(ItemService.class);
-
+		itemGroupService = context.getBean(ItemGroupService.class);
 		companyService = context.getBean(CompanyService.class);
 
 		lcService = context.getBean(LCService.class);
@@ -473,7 +476,7 @@ public class EditLCWindow extends Window {
 
 		addExportLCBank.addClickListener(e -> {
 			CreateCompanyWindowImpl window = (CreateCompanyWindowImpl) context.getBean(CreateCompanyWindowImpl.class);
-			window.initCompanyType(ItemConstants.Export_LC_Bank);
+			window.initCompanyType(itemService.findByItemGroupAndName(itemGroupService.findByName(ItemGroupConst.Company_Type),StringConstants.Export_LC_Bank).getId());
 			window.addAfterInsertCompany(new AfterInsertCompany() {
 
 				@Override
@@ -754,7 +757,7 @@ public class EditLCWindow extends Window {
 			LCTypeValueContainer = new BeanItemContainer<Item>(Item.class);
 			LCTypeValueContainer.addAll(LCTypeValueList);
 
-			List<Company> IssuingBankValueList = companyService.findActiveByCompanyTypeId(ItemConstants.Export_LC_Bank);
+			List<Company> IssuingBankValueList = companyService.findActiveByCompanyTypeId(itemService.findByItemGroupAndName(itemGroupService.findByName(ItemGroupConst.Company_Type),StringConstants.Export_LC_Bank).getId());
 			BeanItemContainer<Company> IssuingBankValueContainer = new BeanItemContainer<Company>(Company.class);
 			IssuingBankValueContainer.addAll(IssuingBankValueList);
 			IssuingBankValue.setContainerDataSource(IssuingBankValueContainer);

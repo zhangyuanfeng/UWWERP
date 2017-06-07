@@ -52,9 +52,9 @@ public class OperationView extends CustomComponent implements BaseView {
 	private ReportService reportService;
 	@Autowired
 	private ApplicationContext context;
-	
+
 	private PagedFilterTable<IndexedContainer> pagedFilterTable;
-	
+
 	/**
 	 * 列名
 	 */
@@ -70,14 +70,14 @@ public class OperationView extends CustomComponent implements BaseView {
 	 */
 	private List<Map<String, Object>> datas = null;
 	/**
-     * 元素集合
-     */
-    private List<Map<String, Object>> elementDatas = null;
-    /**
-     * BUY对应SELL集合
-     */
-    private List<Map<String, Object>> sellDatas = null;
-	
+	 * 元素集合
+	 */
+	private List<Map<String, Object>> elementDatas = null;
+	/**
+	 * BUY对应SELL集合
+	 */
+	private List<Map<String, Object>> sellDatas = null;
+
 	private TableExport tableExport;
 
 	@PostConstruct
@@ -97,7 +97,7 @@ public class OperationView extends CustomComponent implements BaseView {
 		mainLayout.setExpandRatio(ts, 1);
 
 		ts.addTab(buildPagedTableTab(), "Operation Report");
-		
+
 		mainLayout.addComponent(buildActionLayout());
 
 		// setContent(mainLayout);
@@ -113,6 +113,7 @@ public class OperationView extends CustomComponent implements BaseView {
 		// 获取所需数据
 		datas = reportService.findMapObj(fileName);
 		elementDatas = reportService.findMapObj(StringConstants.ELEMENT_Report_Query);
+
 		sellDatas = reportService.findMapObj(StringConstants.OPERATION_BUYTOSELL_Report_Query);
 		tabsMap.put("COST_CONTER", String.class.getName());
 		tabsMap.put("BUYER", String.class.getName());
@@ -203,42 +204,43 @@ public class OperationView extends CustomComponent implements BaseView {
 		// mainLayout.addComponent(buildButtons(pagedFilterTable));
 		return mainLayout;
 	}
-	
+
 	/**
 	 * 导出按钮
+	 * 
 	 * @return
 	 */
 	private HorizontalLayout buildActionLayout() {
 		HorizontalLayout ActionLayout = new HorizontalLayout();
 		ActionLayout.addStyleName("erp-mb-15");
 		ActionLayout.setWidth("100%");
-		
+
 		Button export = new Button(StringConstants.Export);
 		ActionLayout.addComponent(export);
 		ActionLayout.setComponentAlignment(export, Alignment.MIDDLE_RIGHT);
 		export.addStyleName("erp-btn erp-primary erp-mr-5");
-		
+
 		tableExport = context.getBean(TableExport.class);
 		tableExport.initData("Operation Report", pagedFilterTable);
-		
+
 		FileDownloader xlsxDownloader = new FileDownloader(new StreamResource(tableExport, "Operation_Report.xlsx"));
 		xlsxDownloader.extend(export);
-		
+
 		pagedFilterTable.addValueChangeListener(e -> {
 			ActionLayout.removeAllComponents();
-			
+
 			Button exportBT = new Button(StringConstants.Export);
 			ActionLayout.addComponent(exportBT);
 			ActionLayout.setComponentAlignment(exportBT, Alignment.MIDDLE_RIGHT);
 			exportBT.addStyleName("erp-btn erp-primary erp-mr-5");
-			
+
 			tableExport.clear();
 			tableExport.initData("Operation Report", pagedFilterTable);
-			
+
 			FileDownloader downloader = new FileDownloader(new StreamResource(tableExport, "Operation_Report.xlsx"));
 			downloader.extend(exportBT);
 		});
-		
+
 		return ActionLayout;
 	}
 
@@ -269,7 +271,6 @@ public class OperationView extends CustomComponent implements BaseView {
 		return filterTable;
 	}
 
-
 	/**
 	 * 处理页面数据部分
 	 * 
@@ -298,6 +299,7 @@ public class OperationView extends CustomComponent implements BaseView {
 			int i = 0;
 			for (Map dMap : datas) {
 				//遍历元素数据
+
                 for(Map eMap : elementDatas){
                     if(dMap.get("ID").equals(eMap.get("ID"))){
                         dMap.putAll(eMap);

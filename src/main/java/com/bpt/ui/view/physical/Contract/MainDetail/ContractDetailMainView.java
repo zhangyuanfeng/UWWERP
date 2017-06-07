@@ -3621,7 +3621,7 @@ public class ContractDetailMainView extends CustomComponent {
 		}
 
 		provisionalPriceTable.setCaption("Provisional Price");
-		provisionalPriceTable.setWidth("100%");
+		provisionalPriceTable.setWidth("90%");
 		BeanItemContainer provisionalPriceContainer = new BeanItemContainer<ContractResourcePrice>(
 				ContractResourcePrice.class);
 		provisionalPriceTable.setContainerDataSource(provisionalPriceContainer);
@@ -3714,7 +3714,7 @@ public class ContractDetailMainView extends CustomComponent {
 			Table amendProvisionalPriceTable = new Table();
 			amendProvisionalPriceTable.addStyleName("erp-table erp-table-striped");
 			amendProvisionalPriceTable.setCaption("Provisional Price");
-			amendProvisionalPriceTable.setWidth("100%");
+			amendProvisionalPriceTable.setWidth("90%");
 			BeanItemContainer<ContractResourcePriceAmend> amendProvisionalPriceContainer = new BeanItemContainer<ContractResourcePriceAmend>(
 					ContractResourcePriceAmend.class);
 			amendProvisionalPriceTable.setContainerDataSource(amendProvisionalPriceContainer);
@@ -3802,7 +3802,7 @@ public class ContractDetailMainView extends CustomComponent {
 			finalPriceTable.addStyleName("erp-table erp-table-striped erp-table-border-red");
 		}
 		finalPriceTable.setCaption("Final Price");
-		finalPriceTable.setWidth("100%");
+		finalPriceTable.setWidth("90%");
 		BeanItemContainer finalPriceContainer = new BeanItemContainer<ContractResourcePrice>(
 				ContractResourcePrice.class);
 		finalPriceTable.setContainerDataSource(finalPriceContainer);
@@ -3902,7 +3902,7 @@ public class ContractDetailMainView extends CustomComponent {
 			Table amendFinalPriceTable = new Table();
 			amendFinalPriceTable.addStyleName("erp-table erp-table-striped");
 			amendFinalPriceTable.setCaption("Final Price");
-			amendFinalPriceTable.setWidth("100%");
+			amendFinalPriceTable.setWidth("90%");
 			BeanItemContainer<ContractResourcePriceAmend> amendFinalPriceContainer = new BeanItemContainer<ContractResourcePriceAmend>(
 					ContractResourcePriceAmend.class);
 			amendFinalPriceTable.setContainerDataSource(amendFinalPriceContainer);
@@ -4128,33 +4128,35 @@ public class ContractDetailMainView extends CustomComponent {
 
 	public void deleteContractResource(Contractresource resourceItem) {
 
-		Double useAmount = contractresourceService.findCounterPartyAmnout(resourceItem);
+		Double useAmount = contractresourceService.findCounterPartyAmnout(resourceItem.getCounterpartyResource());
 		if (useAmount != null) {
 			NotificationUtil.show("This Resouce has been allocated, Cannot be delete!");
 			return;
-		}
-
-		// 删除操作
-		resourcePriceQPService.deleteByContractresource(resourceItem);
-		// 删除resourceComponent之前，先删除resourceComponentPenalty
-		List<ResourceComponent> resourceComponentList = resourceComponentService.findByContractresource(resourceItem);
-		for (ResourceComponent resourceComponent : resourceComponentList) {
-			resourceComponentPenaltyService.deleteByResourceComponent(resourceComponent);
-		}
-		resourceComponentService.deleteByContractresource(resourceItem);
-		contractresourcePriceService.deleteByContractResource(resourceItem);
-		contractresourceService.delete(resourceItem);
-		if (resourceItem.getCounterpartyResource() != null) {
-			Double CTuseAmount = contractresourceService.findCounterPartyAmnout(resourceItem.getCounterpartyResource());
-			if (CTuseAmount != null) {
-				resourceItem.getCounterpartyResource()
-						.setBalQty(resourceItem.getCounterpartyResource().getQuantity() - CTuseAmount);
-			} else {
-				resourceItem.getCounterpartyResource().setBalQty(resourceItem.getCounterpartyResource().getQuantity());
+		} else {
+			resourcePriceQPService.deleteByContractresource(resourceItem);
+			// 删除resourceComponent之前，先删除resourceComponentPenalty
+			List<ResourceComponent> resourceComponentList = resourceComponentService
+					.findByContractresource(resourceItem);
+			for (ResourceComponent resourceComponent : resourceComponentList) {
+				resourceComponentPenaltyService.deleteByResourceComponent(resourceComponent);
 			}
 			contractresourceService.save(resourceItem.getCounterpartyResource());
+			resourceComponentService.deleteByContractresource(resourceItem);
+			contractresourcePriceService.deleteByContractResource(resourceItem);
+			contractresourceService.delete(resourceItem);
+			if (resourceItem.getCounterpartyResource() != null) {
+				Double CTuseAmount = contractresourceService
+						.findCounterPartyAmnout(resourceItem.getCounterpartyResource());
+				if (CTuseAmount != null) {
+					resourceItem.getCounterpartyResource()
+							.setBalQty(resourceItem.getCounterpartyResource().getQuantity() - CTuseAmount);
+				} else {
+					resourceItem.getCounterpartyResource()
+							.setBalQty(resourceItem.getCounterpartyResource().getQuantity());
+				}
+				contractresourceService.save(resourceItem.getCounterpartyResource());
+			}
 		}
-		buildResourceInfo();
 	}
 
 	public void deleteContractResourcee(Contractresource resourceItem) {

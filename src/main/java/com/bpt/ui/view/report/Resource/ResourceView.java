@@ -62,9 +62,9 @@ public class ResourceView extends CustomComponent implements BaseView {
 	private ReportService reportService;
 	@Autowired
 	private ApplicationContext context;
-	
+
 	private PagedFilterTable<IndexedContainer> pagedFilterTable;
-	
+
 	/**
 	 * 列名
 	 */
@@ -75,14 +75,14 @@ public class ResourceView extends CustomComponent implements BaseView {
 	 */
 	private List<Map<String, Object>> datas = null;
 	/**
-     * 元素集合
-     */
-    private List<Map<String, Object>> elementDatas = null;
-    /**
-     * BUY对应SELL集合
-     */
-    private List<Map<String, Object>> sellDatas = null;
-	
+	 * 元素集合
+	 */
+	private List<Map<String, Object>> elementDatas = null;
+	/**
+	 * BUY对应SELL集合
+	 */
+	private List<Map<String, Object>> sellDatas = null;
+
 	private TableExport tableExport;
 
 	@PostConstruct
@@ -102,7 +102,7 @@ public class ResourceView extends CustomComponent implements BaseView {
 		mainLayout.setExpandRatio(ts, 1);
 
 		ts.addTab(buildPagedTableTab(), "Resource Report");
-		
+
 		mainLayout.addComponent(buildActionLayout());
 
 		// setContent(mainLayout);
@@ -159,42 +159,43 @@ public class ResourceView extends CustomComponent implements BaseView {
 		// mainLayout.addComponent(buildButtons(pagedFilterTable));
 		return mainLayout;
 	}
-	
+
 	/**
 	 * 导出按钮
+	 * 
 	 * @return
 	 */
 	private HorizontalLayout buildActionLayout() {
 		HorizontalLayout ActionLayout = new HorizontalLayout();
 		ActionLayout.addStyleName("erp-mb-15");
 		ActionLayout.setWidth("100%");
-		
+
 		Button export = new Button(StringConstants.Export);
 		ActionLayout.addComponent(export);
 		ActionLayout.setComponentAlignment(export, Alignment.MIDDLE_RIGHT);
 		export.addStyleName("erp-btn erp-primary erp-mr-5");
-		
+
 		tableExport = context.getBean(TableExport.class);
 		tableExport.initData("Resource Report", pagedFilterTable);
-		
+
 		FileDownloader xlsxDownloader = new FileDownloader(new StreamResource(tableExport, "Resource_Report.xlsx"));
 		xlsxDownloader.extend(export);
-		
+
 		pagedFilterTable.addValueChangeListener(e -> {
 			ActionLayout.removeAllComponents();
-			
+
 			Button exportBT = new Button(StringConstants.Export);
 			ActionLayout.addComponent(exportBT);
 			ActionLayout.setComponentAlignment(exportBT, Alignment.MIDDLE_RIGHT);
 			exportBT.addStyleName("erp-btn erp-primary erp-mr-5");
-			
+
 			tableExport.clear();
 			tableExport.initData("Resource Report", pagedFilterTable);
-			
+
 			FileDownloader downloader = new FileDownloader(new StreamResource(tableExport, "Resource_Report.xlsx"));
 			downloader.extend(exportBT);
 		});
-		
+
 		return ActionLayout;
 	}
 
@@ -225,8 +226,6 @@ public class ResourceView extends CustomComponent implements BaseView {
 		return filterTable;
 	}
 
-
-
 	/**
 	 * 处理页面数据部分
 	 * 
@@ -254,20 +253,20 @@ public class ResourceView extends CustomComponent implements BaseView {
 		if (datas != null && datas.size() > 0) {
 			int i = 0;
 			for (Map dMap : datas) {
-				//遍历元素数据
-                for(Map eMap : elementDatas){
-                    if(dMap.get("ID").equals(eMap.get("ID"))){
-                        dMap.putAll(eMap);
-                        break;
-                    }
-                }
-                //遍历BUYTOSELL数据
-                for(Map eMap : sellDatas){
-                    if(dMap.get("ID").equals(eMap.get("s_cpidTocsid"))){
-                        dMap.putAll(eMap);
-                        break;
-                    }
-                }
+				// 遍历元素数据
+				for (Map eMap : elementDatas) {
+					if (dMap.get("ID").equals(eMap.get("ID"))) {
+						dMap.putAll(eMap);
+						break;
+					}
+				}
+				// 遍历BUYTOSELL数据
+				for (Map eMap : sellDatas) {
+					if (dMap.get("ID").equals(eMap.get("s_cpidTocsid"))) {
+						dMap.putAll(eMap);
+						break;
+					}
+				}
 				cont.addItem(i);
 				if (tabs != null && tabs.size() > 0) {
 					for (String cp : tabs) {
@@ -276,7 +275,7 @@ public class ResourceView extends CustomComponent implements BaseView {
 									|| dMap.get(cp) instanceof Double) {
 								cont.getContainerProperty(i, cp).setValue(Double.valueOf(dMap.get(cp).toString()));
 							} else if (dMap.get(cp) instanceof Timestamp) {
-								Date d=new Date(((Timestamp) dMap.get(cp)).getTime());
+								Date d = new Date(((Timestamp) dMap.get(cp)).getTime());
 								cont.getContainerProperty(i, cp).setValue(d);
 							} else if (dMap.get(cp) instanceof Date) {
 								cont.getContainerProperty(i, cp).setValue(dMap.get(cp));

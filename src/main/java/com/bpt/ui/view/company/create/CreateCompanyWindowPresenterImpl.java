@@ -62,11 +62,6 @@ public class CreateCompanyWindowPresenterImpl implements CreateCompanyWindowPres
 			newCompanyWindow.submitEnable();
 			return;
 		}
-		if (companyService.countByCode(company.getCompanyCode()) > 0) {
-			newCompanyWindow.showInfo(StringConstants.COMPANY_CODE_ALREADY_EXISTS);
-			newCompanyWindow.submitEnable();
-			return;
-		}
 		if (company.getCompanyType() == null) {
 			newCompanyWindow.showInfo(StringConstants.COMPANY_TYPE_CANNOT_BE_NULL);
 			newCompanyWindow.submitEnable();
@@ -74,11 +69,6 @@ public class CreateCompanyWindowPresenterImpl implements CreateCompanyWindowPres
 		}
 		if (company.getCompanyName().isEmpty()) {
 			newCompanyWindow.showInfo(StringConstants.COMPANY_NAME_CANNOT_BE_NULL);
-			newCompanyWindow.submitEnable();
-			return;
-		}
-		if (companyService.countByName(company.getCompanyName()) > 0) {
-			newCompanyWindow.showInfo(StringConstants.COMPANY_NAME_ALREADY_EXISTS);
 			newCompanyWindow.submitEnable();
 			return;
 		}
@@ -97,8 +87,8 @@ public class CreateCompanyWindowPresenterImpl implements CreateCompanyWindowPres
 		return companyService.countByCodeAndCompanyType(companyCode, type);
 	}
 
-	public int countByCompanyName(String companyName) {
-		return companyService.countByName(companyName);
+	public int countByCompanyName(String companyName,Item type) {
+		return companyService.countByCompanyNameAndCompanyType(companyName,type);
 	}
 
 	@Override
@@ -108,4 +98,5 @@ public class CreateCompanyWindowPresenterImpl implements CreateCompanyWindowPres
 		company.setCompanyType(companyType);
 		newCompanyWindow.setCompany(company);
 	}
+
 }

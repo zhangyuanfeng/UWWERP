@@ -1340,4 +1340,7 @@ public class StringConstants {
 	// tr
 	public static final String Job_No = "Job No.";
 	public static final String Bank_Name = "Bank Name";
+
+	// 出口LC银行
+	public static final String Export_LC_Bank = "Export LC Bank";
 }
