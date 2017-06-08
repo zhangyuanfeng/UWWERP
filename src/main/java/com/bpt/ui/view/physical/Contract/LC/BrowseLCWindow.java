@@ -568,6 +568,7 @@ public class BrowseLCWindow extends Window {
 		}
 		if(letterofcredit.getUsanceDays()!=null)
 			UsanceDaysLabel.setValue(letterofcredit.getUsanceDays().toString());;
+
 			if(letterofcredit.getPositiveTolerance()!=null)	
 				PositiveToleranceLabel.setValue(NumberUtils.doubleToString(letterofcredit.getPositiveTolerance()));;
 				if(letterofcredit.getNegativeTolerance()!=null)	
@@ -606,7 +607,7 @@ public class BrowseLCWindow extends Window {
 
 						WordTemplate wordTemplate = context.getBean(WordTemplate.class);
 						// 根据合同数据以及模板文件，进行初始化
-						wordTemplate.initData(importApproval.getConfig(letterofcredit), "Import_Approval_201705.docx");
+						wordTemplate.initData(importApproval.getConfig(letterofcredit), "Import_Approval_20170601.docx");
 
 						StreamResource importApprovalResource = new StreamResource(wordTemplate, letterofcredit.getLcReference() + "_Import_Approval.docx"); 
 						FileDownloader importApprovalDownloader = new FileDownloader(importApprovalResource); 
@@ -622,6 +623,7 @@ public class BrowseLCWindow extends Window {
 
 						contractEventFileContainer.removeAllItems();
 						contractEventFileContainer.addAll(contractEventFileListt);
+
 
 	}
 

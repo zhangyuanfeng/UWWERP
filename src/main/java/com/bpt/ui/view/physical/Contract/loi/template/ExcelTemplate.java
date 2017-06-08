@@ -359,6 +359,7 @@ public class ExcelTemplate implements Template {
 			// 末行循环复制，新加有效可操作末行
 			if (blockEndCell.getRowIndex() == sheet.getLastRowNum()) 
 				sheet.createRow(iteratorRowNum);
+
 			
 			boolean hasSpaceRow = false;
 			// 复制同行,不必添加空行
@@ -404,6 +405,9 @@ public class ExcelTemplate implements Template {
 					for (int c = firstDataNum; c < lastDataNum; c++) {
 						// 获取单元各以及所在列的信息
 						Cell sourceCell = sourceRow.getCell(c);
+						
+						if (sourceCell == null)
+							continue ;
 						
 						// 复制单元格
 						Cell newCell = copyCell(book, sourceCell, row.createCell(sourceCell.getColumnIndex()));
