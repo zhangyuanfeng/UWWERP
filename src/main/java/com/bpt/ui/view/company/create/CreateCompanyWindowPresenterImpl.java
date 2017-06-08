@@ -28,12 +28,12 @@ public class CreateCompanyWindowPresenterImpl implements CreateCompanyWindowPres
 	private ItemService itemService;
 	@Autowired
 	private ContractEventFileService contractEventFileService;
-	
+
 	private CreateCompanyWindowImpl newCompanyWindow;
 
 	private Company company;
 	private Item companyType;
-	
+
 	public CreateCompanyWindowPresenterImpl() {
 
 	}
@@ -45,25 +45,20 @@ public class CreateCompanyWindowPresenterImpl implements CreateCompanyWindowPres
 	public Company getCompany() {
 		return company;
 	}
-	
+
 	public Item getCompanyType() {
 		return companyType;
 	}
-	
+
 	public void initNewCompanyWindow() {
 		ItemGroup gourpid = itemGroupService.findByName("Company Type");
-		
+
 		newCompanyWindow.initCompanyTypeComboBox(itemService.findByItemGroup(gourpid));
 	}
 
-	public void newCompany(Company company,Set<ContractEventFile> contractEventFileList) {
+	public void newCompany(Company company, Set<ContractEventFile> contractEventFileList) {
 		if (company.getCompanyCode().isEmpty()) {
 			newCompanyWindow.showInfo(StringConstants.COMPANY_CODE_CANNOT_BE_NULL);
-			newCompanyWindow.submitEnable();
-			return;
-		}
-		if (companyService.countByCode(company.getCompanyCode()) > 0) {
-			newCompanyWindow.showInfo(StringConstants.COMPANY_CODE_ALREADY_EXISTS);
 			newCompanyWindow.submitEnable();
 			return;
 		}
@@ -77,37 +72,31 @@ public class CreateCompanyWindowPresenterImpl implements CreateCompanyWindowPres
 			newCompanyWindow.submitEnable();
 			return;
 		}
-		if (companyService.countByName(company.getCompanyName()) > 0) {
-			newCompanyWindow.showInfo(StringConstants.COMPANY_NAME_ALREADY_EXISTS);
-			newCompanyWindow.submitEnable();
-			return;
-		}
 
-		company=companyService.save(company);
-		
-		for(ContractEventFile contractEventFile:contractEventFileList){
+		company = companyService.save(company);
+
+		for (ContractEventFile contractEventFile : contractEventFileList) {
 			contractEventFile.setEventLinkId(company.getId());
 			contractEventFileService.save(contractEventFile);
 		}
-		
+
 		newCompanyWindow.submitAfter();
 	}
-	
-	public int countByCompanyCode(String companyCode) {
-		return companyService.countByCode(companyCode);	
+
+	public int countByCompanyCode(String companyCode,Item type) {
+		return companyService.countByCodeAndCompanyType(companyCode, type);
 	}
-	
-	public int countByCompanyName(String companyName) {		
-		return companyService.countByName(companyName);		
+
+	public int countByCompanyName(String companyName,Item type) {
+		return companyService.countByCompanyNameAndCompanyType(companyName,type);
 	}
 
 	@Override
 	public void initCompanyType(Integer companyTypeId) {
 		company = new Company();
-		
 		companyType = itemService.findById(companyTypeId);
 		company.setCompanyType(companyType);
-		
 		newCompanyWindow.setCompany(company);
 	}
+
 }

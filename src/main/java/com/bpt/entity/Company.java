@@ -43,10 +43,16 @@ public class Company implements Serializable, BaseEntity {
 
 	@Column(name = "company_email")
 	private String companyEmail;
-	
+
 	@ManyToOne(fetch = FetchType.EAGER)
-	@JoinColumn(name = "compnay_status")	
+	@JoinColumn(name = "compnay_status")
 	private Item companyStatus;
+
+	@Column(name = "cutomer_code")
+	private String cutomerCode;
+
+	@Column(name = "supplier_code")
+	private String supplierCode;
 
 	public Company() {
 	}
@@ -121,14 +127,30 @@ public class Company implements Serializable, BaseEntity {
 
 	public void setCompanyEmail(String companyEmail) {
 		this.companyEmail = companyEmail;
-	}	
-	
+	}
+
 	public Item getCompanyStatus() {
 		return companyStatus;
 	}
 
 	public void setCompanyStatus(Item companyStatus) {
 		this.companyStatus = companyStatus;
+	}
+
+	public String getCutomerCode() {
+		return cutomerCode;
+	}
+
+	public void setCutomerCode(String cutomerCode) {
+		this.cutomerCode = cutomerCode;
+	}
+
+	public String getSupplierCode() {
+		return supplierCode;
+	}
+
+	public void setSupplierCode(String supplierCode) {
+		this.supplierCode = supplierCode;
 	}
 
 	@Override
@@ -194,6 +216,16 @@ public class Company implements Serializable, BaseEntity {
 			if (other.companyNameCn != null)
 				return false;
 		} else if (!companyNameCn.equals(other.companyNameCn))
+			return false;
+		if (supplierCode == null) {
+			if (other.supplierCode != null)
+				return false;
+		} else if (!supplierCode.equals(other.supplierCode))
+			return false;
+		if (cutomerCode == null) {
+			if (other.cutomerCode != null)
+				return false;
+		} else if (!cutomerCode.equals(other.cutomerCode))
 			return false;
 		if (companyPhone == null) {
 			if (other.companyPhone != null)

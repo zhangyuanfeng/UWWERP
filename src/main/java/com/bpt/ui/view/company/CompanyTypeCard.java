@@ -50,6 +50,9 @@ public class CompanyTypeCard extends CustomComponent {
 		}
 		else if(item.getName().equals("Agency")){
 			modluleIcon.addStyleName("companyView-agency");
+		}
+		else if(item.getName().equals("Export LC")){
+			modluleIcon.addStyleName("companyView-broker");
 		}else{
 			modluleIcon.addStyleName("companyView-other");
 		}
@@ -75,8 +78,7 @@ public class CompanyTypeCard extends CustomComponent {
 			@Override
 			public void buttonClick(ClickEvent event) {
 				UI.getCurrent().getNavigator().navigateTo(QueryCompanyViewImpl.COMPANY_VIEW);
-				QueryCompanyViewImpl view = (QueryCompanyViewImpl) UI.getCurrent().getNavigator()
-						.getCurrentView();
+				QueryCompanyViewImpl view = (QueryCompanyViewImpl) UI.getCurrent().getNavigator().getCurrentView();
 				view.initCompanyType(item.getId());;
 			}
 		});

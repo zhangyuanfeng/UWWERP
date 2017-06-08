@@ -3,17 +3,18 @@ package com.bpt.ui.view.physical.Contract.log;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.List;
-
 import javax.annotation.PostConstruct;
-
 import org.activiti.engine.HistoryService;
 import org.activiti.engine.history.HistoricProcessInstance;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 import org.springframework.stereotype.Component;
-
 import com.bpt.entity.Contract;
+import com.bpt.entity.ContractInvoice;
+import com.bpt.entity.ContractPayment;
 import com.bpt.entity.Letterofcredit;
+import com.bpt.service.ContractInvoiceService;
+import com.bpt.service.ContractPaymentService;
 import com.bpt.service.LCResourceService;
 import com.constant.StringConstants;
 import com.vaadin.data.util.BeanItemContainer;
@@ -38,6 +39,10 @@ public class LogView extends CustomComponent {
 	private ApplicationContext context;
 	@Autowired
 	private LCResourceService lCResourceService;
+	@Autowired
+	private ContractPaymentService contractPaymentService;
+	@Autowired
+	private ContractInvoiceService contractInvoiceService;
 
 	private Contract contract;
 	private BeanItemContainer<HistoricProcessInstance> container;
@@ -172,7 +177,6 @@ public class LogView extends CustomComponent {
 		historicProcessInstances.addAll(contractHistoricProcessInstances);
 
 		// 信用证
-
 		List<Letterofcredit> lcs = lCResourceService.findLCByContract(contract);
 		for (Letterofcredit lc : lcs) {
 			List<HistoricProcessInstance> lcHistoricProcessInstances = historyService
@@ -186,6 +190,53 @@ public class LogView extends CustomComponent {
 			historicProcessInstances.addAll(lcHistoricProcessInstances);
 		}
 
+		// 发票
+		List<ContractInvoice> contractInvoiceList = contractInvoiceService.findByContract(contract);
+		for (ContractInvoice invoice : contractInvoiceList) {
+			// 1.ExportInvoiceConfirm
+			List<HistoricProcessInstance> exportInvoiceHistoricProcessInstances = historyService
+					.createHistoricProcessInstanceQuery()
+					// 流程定义名称
+					.processDefinitionKey("ExportInvoiceConfirm")
+					// 数据类型
+					.variableValueEquals("eventType", "Invoice")
+					// 数据主键
+					.variableValueEquals("eventId", invoice.getId().toString()).list();
+			historicProcessInstances.addAll(exportInvoiceHistoricProcessInstances);
+			// 2.FinalInvoiceConfirm
+			List<HistoricProcessInstance> finalInvoiceHistoricProcessInstances = historyService
+					.createHistoricProcessInstanceQuery()
+					// 流程定义名称
+					.processDefinitionKey("FinalInvoiceConfirm")
+					// 数据类型
+					.variableValueEquals("eventType", "Invoice")
+					// 数据主键
+					.variableValueEquals("eventId", invoice.getId().toString()).list();
+			historicProcessInstances.addAll(finalInvoiceHistoricProcessInstances);
+			// 3.LCInvoiceConfirm
+			List<HistoricProcessInstance> LCInvoiceHistoricProcessInstances = historyService
+					.createHistoricProcessInstanceQuery()
+					// 流程定义名称
+					.processDefinitionKey("LCInvoiceConfirm")
+					// 数据类型
+					.variableValueEquals("eventType", "Invoice")
+					// 数据主键
+					.variableValueEquals("eventId", invoice.getId().toString()).list();
+			historicProcessInstances.addAll(LCInvoiceHistoricProcessInstances);
+		}
+		// 付款
+		List<ContractPayment> contractPaymentList = contractPaymentService.findByContract(contract);
+		for (ContractPayment payment : contractPaymentList) {
+			List<HistoricProcessInstance> paymnetHistoricProcessInstances = historyService
+					.createHistoricProcessInstanceQuery()
+					// 流程定义名称
+					.processDefinitionKey("PaymentConfirm")
+					// 数据类型
+					.variableValueEquals("eventType", "Payment")
+					// 数据主键
+					.variableValueEquals("eventId", payment.getId().toString()).list();
+			historicProcessInstances.addAll(paymnetHistoricProcessInstances);
+		}
 		container.removeAllItems();
 		container.addAll(historicProcessInstances);
 	}

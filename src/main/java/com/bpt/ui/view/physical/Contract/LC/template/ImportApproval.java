@@ -307,7 +307,6 @@ public class ImportApproval {
 					}
 				}
 			}
-		
 		}
 		
 		if (lcMain.get("${SubmitTime}") == null) {

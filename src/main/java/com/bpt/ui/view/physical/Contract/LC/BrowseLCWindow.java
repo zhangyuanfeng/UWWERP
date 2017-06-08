@@ -597,9 +597,10 @@ public class BrowseLCWindow extends Window {
 		
 		WordTemplate wordTemplate = context.getBean(WordTemplate.class);
 		// 根据合同数据以及模板文件，进行初始化
-		wordTemplate.initData(importApproval.getConfig(letterofcredit), "Import_Approval_201705.docx");
-					
-		StreamResource importApprovalResource = new StreamResource(wordTemplate, letterofcredit.getLcReference() + "_Import_Approval.docx"); 
+		wordTemplate.initData(importApproval.getConfig(letterofcredit), "Import_Approval_20170601.docx");
+
+		String lcRef = StringUtils.isTrimEmpty(letterofcredit.getLcReference()) ? "LC" : letterofcredit.getLcReference();
+		StreamResource importApprovalResource = new StreamResource(wordTemplate, lcRef + "_Import_Approval.docx"); 
 		FileDownloader importApprovalDownloader = new FileDownloader(importApprovalResource); 
 		importApprovalDownloader.extend(importApprovalDownload);
 		

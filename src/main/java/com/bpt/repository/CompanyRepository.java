@@ -17,38 +17,51 @@ import com.bpt.entity.Item;
 public interface CompanyRepository extends CrudRepository<Company, Integer>, JpaSpecificationExecutor<Company> {
 
 	public Company findById(Integer id);
-	
+
 	@Query("select t from Company t where lower(t.companyName)= lower(:companyName)")
 	public Company findByCompanyName(@Param("companyName") String companyName);
-	
+
 	@Query("select t from Company t where t.companyType.id = ?1 order by companyCode")
 	public List<Company> findByCompanyTypeOrderByCompanyCode(int type);
 
-	
 	@Query("select distinct c.bankaccount.bank from BankCreditLimit c order by amount desc ")
 	public List<Company> findLCIssueBank();
-	
-	
+
 	@Query("select t from Company t where t.companyStatus = ?1 order by companyCode")
 	public List<Company> findAllActiveOrderByCompanyCode(Item Status);
-	
+
 	@Query("select t from Company t where t.companyStatus = ?1 and t.companyType.id = ?2 order by companyCode")
-	public List<Company> findActiveByCompanyTypeId(Item Status,int type);
-	
+	public List<Company> findActiveByCompanyTypeId(Item Status, int type);
+
 	@Query("select t from Company t order by companyCode")
 	public List<Company> findAllOrderByCompanyCode();
-	
+
 	public int countByCompanyName(String companyName);
-	
+
 	@Query("select count(t.id) from Company t where lower(t.companyName)= lower(:name)")
-    public int countByName(@Param("name") String name);
+	public int countByName(@Param("name") String name);
+	
+	public int countByCompanyNameAndCompanyType(String companyName,Item companyType);
 
 	@Query("select t from Company t where t.companyType.id = ?1 order by companyCode")
 	public Page<Company> findByCompanyTypeOrderByCompanyCode(int gourpid, Pageable pageable);
-	
+
 	@Query("select t from Company t where lower(t.companyCode)= lower(:code)")
-    public Company findByCode(@Param("code") String code);
-	
+	public Company findByCode(@Param("code") String code);
+	/*编辑公司时查看某种类型公司code是否相同*/
+	public Company findByCompanyTypeAndCompanyCode(Item companyType, String companyCode);
+	/*编辑公司时查看某种类型公司name是否相同*/
+	public Company findByCompanyTypeAndCompanyName(Item companyType, String companyName);
+
 	@Query("select count(t.id) from Company t where lower(t.companyCode)= lower(:code)")
-    public int countByCode(@Param("code") String code);
+	public int countByCode(@Param("code") String code);
+
+	/*
+	 * @Query(
+	 * "select count(t.id) from Company t where lower(t.companyCode)= lower(:code) and and t.companyType.id = type"
+	 * ) public int countByCodeAndCompanyType(@Param("code") String
+	 * code,@Param("type") int companyType);
+	 */
+
+	public int countByCompanyCodeAndCompanyType(String companyCode, Item companyType);
 }
