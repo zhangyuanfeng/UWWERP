@@ -165,7 +165,7 @@ public class QueryContractByLCView extends CustomComponent implements BaseView {
 
 		table.setColumnHeader("action", StringConstants.ACTION);
 		table.setColumnHeader("LCRef", StringConstants.LC_Reference);
-		table.setColumnHeader("contractId", StringConstants.CONTRACT_REFERENCE);
+		table.setColumnHeader("contractId", StringConstants.CONTRACT_REFERENCEE);
 		table.setColumnHeader("counterpartyId", StringConstants.COUNTER_PARTY);
 		table.setColumnHeader("roleId", StringConstants.USER_ROLE);
 		table.setColumnHeader("paymentTermId", StringConstants.Payment_Terms);
