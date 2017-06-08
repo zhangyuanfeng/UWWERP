@@ -12,9 +12,10 @@ import org.w3c.dom.Document;
 import org.w3c.dom.Element;
 
 import com.constant.FinIntegrationConst;
+import java.lang.reflect.*;
 public class ArApGenerator {
 //	private DatetimeFormatter 
-	public void generateArAp(){
+	public void generateArAp(ArApIntegrationData data){
 		try{
 			SimpleDateFormat sdf = new SimpleDateFormat("YYYY-MM-DD");
 			DocumentBuilderFactory docFactory = DocumentBuilderFactory.newInstance();
@@ -28,15 +29,31 @@ public class ArApGenerator {
 			invoiceListElement.appendChild(invoiceElement);
 			
 			Attr documentType = doc.createAttribute(FinIntegrationConst.docType);
-			documentType.setValue();
-			invoiceListElement.setAttributeNode(docType);
+			documentType.setValue(data.getDocType());
+			invoiceElement.setAttributeNode(documentType);
 
+			String methodname = "";
+			Method getMethod =  data.getClass().getMethod(methodname);
+			
+			getMethod.invoke(data);
+			
+			
+			
+			
+			
+			
 			
 			
 		}catch (ParserConfigurationException pce) {
 			pce.printStackTrace();
 //		} catch (TransformerException tfe) {
 //			tfe.printStackTrace();
+		} catch (NoSuchMethodException e) {
+			// TODO Auto-generated catch block
+			e.printStackTrace();
+		} catch (SecurityException e) {
+			// TODO Auto-generated catch block
+			e.printStackTrace();
 		}
 	}
 
