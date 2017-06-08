@@ -1,6 +1,7 @@
 package com.bpt.ui.view.company.create;
 
 import java.text.SimpleDateFormat;
+import java.util.ArrayList;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -21,14 +22,20 @@ import com.bpt.configure.FtpSource;
 import com.bpt.entity.Company;
 import com.bpt.entity.ContractEventFile;
 import com.bpt.entity.Item;
+import com.bpt.entity.ItemGroup;
 import com.bpt.entity.User;
+import com.bpt.service.CompanyService;
 import com.bpt.service.ContractEventFileService;
+import com.bpt.service.ItemGroupService;
+import com.bpt.service.ItemService;
 import com.bpt.ui.component.MessageBox;
 import com.bpt.ui.view.company.query.QueryCompanyViewImpl;
+import com.bpt.ui.view.finance.LC.EditLCWindow;
 import com.bpt.util.FtpFileReceiver;
 import com.bpt.util.NotificationUtil;
 import com.bpt.util.StringUtils;
 import com.constant.ItemConstants;
+import com.constant.ItemGroupConst;
 import com.constant.StringConstants;
 import com.vaadin.data.Validator.InvalidValueException;
 import com.vaadin.data.util.BeanItemContainer;
@@ -89,10 +96,18 @@ public class CreateCompanyWindowImpl extends Window implements CreateCompanyWind
 	private RepositoryService repositoryService;
 	@Autowired
 	private FormService formService;
+	@Autowired
+	private ItemService itemService;
+	@Autowired
+	private CompanyService companyService;
+	@Autowired
+	private ItemGroupService itemGroupService;
 
 	private GridLayout grid;
 
 	private CreateCompanyWindowPresenterImpl presenter;
+
+	private List<AfterInsertCompany> afterInsertCompanys = new ArrayList<>();
 
 	public CreateCompanyWindowImpl(@Autowired ApplicationContext context) {
 		this.context=context;
@@ -101,7 +116,10 @@ public class CreateCompanyWindowImpl extends Window implements CreateCompanyWind
 		
 		presenter = context.getBean(CreateCompanyWindowPresenterImpl.class, this);
 		repositoryService = context.getBean(RepositoryService.class);
+		itemService = context.getBean(ItemService.class);
 		formService = context.getBean(FormService.class);
+		companyService = context.getBean(CompanyService.class);
+		itemGroupService = context.getBean(ItemGroupService.class);
 	}
 
 	public void initUI() {
@@ -378,7 +396,12 @@ public class CreateCompanyWindowImpl extends Window implements CreateCompanyWind
 			}
 			
 			Company company = presenter.getCompany();
-			
+
+			if (presenter.getCompany().getCompanyType().getId() == itemService.findByItemGroupAndName(itemGroupService.findByName(ItemGroupConst.Company_Type),ItemConstants.Export_LC_Bank).getId()) {
+				Item it = itemService.findById(ItemConstants.COMPANY_APPROVE);
+				company.setCompanyStatus(it);
+			}
+
 			company.setCompanyCode(companyCode.getValue());
 			company.setCompanyName(companyName.getValue());
 			company.setCompanyNameCn(companyNameCn.getValue());
@@ -401,25 +424,32 @@ public class CreateCompanyWindowImpl extends Window implements CreateCompanyWind
 			
 			presenter.newCompany(company,contractEventFileList);
 			
-			ProcessDefinition processDefintition = repositoryService.createProcessDefinitionQuery()
-					.processDefinitionKey("CompanyConfirm").latestVersion().singleResult();
-			Map<String, String> variables = new HashMap<String, String>();
-			variables.put("eventType", "Company");
-			variables.put("eventUser", getCurrentUser().getUserid());
-			variables.put("eventId", company.getId().toString() );
-			variables.put("costCenter", getCurrentUser().getUserid());
-			ProcessInstance processInstance = formService.submitStartFormData(processDefintition.getId(), variables);
+			// 对于Export_LC_Bank类型的公司不需要审批
+			if (presenter.getCompany().getCompanyType().getId() != itemService.findByItemGroupAndName(itemGroupService.findByName(ItemGroupConst.Company_Type),ItemConstants.Export_LC_Bank).getId()) {
+				ProcessDefinition processDefintition = repositoryService.createProcessDefinitionQuery()
+						.processDefinitionKey("CompanyConfirm").latestVersion().singleResult();
+				Map<String, String> variables = new HashMap<String, String>();
+				variables.put("eventType", "Company");
+				variables.put("eventUser", getCurrentUser().getUserid());
+				variables.put("eventId", company.getId().toString());
+				variables.put("costCenter", getCurrentUser().getUserid());
+				ProcessInstance processInstance = formService.submitStartFormData(processDefintition.getId(),
+						variables);
+			}
 		});
 	}
 
 	public void submitAfter() {
 		close();
-		QueryCompanyViewImpl companyView = (QueryCompanyViewImpl) UI.getCurrent().getNavigator().getCurrentView();
-/*
- * 		2017-02-20 BE-46
- * 		companyView.buttonSearch();
-*/	
-		companyView.search();
+
+		for (AfterInsertCompany afterInsertCompany : afterInsertCompanys) {
+			afterInsertCompany.afterInsert(presenter.getCompany());
+		}
+
+	}
+
+	public void addAfterInsertCompany(AfterInsertCompany afterInsertCompany) {
+		afterInsertCompanys.add(afterInsertCompany);
 	}
 
 	public void setPresenter(CreateCompanyWindowPresenterImpl presenter) {
@@ -454,9 +484,11 @@ public class CreateCompanyWindowImpl extends Window implements CreateCompanyWind
 		if (StringUtils.isTrimEmpty(companyCode.getValue())) {
 //			companyCode.setValue(StringConstants.COMPANY_CODE_CANNOT_BE_NULL);
 			companyCode.addStyleName("crm-form-group error");
-			return flag= false;
-		}else{		
-			if (presenter.countByCompanyCode(companyCode.getValue()) > 0) {
+			flag = false;
+		} else {
+			Company company = presenter.getCompany();
+			Item itemType = company.getCompanyType();
+			if (presenter.countByCompanyCode(companyCode.getValue(), itemType) > 0) {
 				showInfo(StringConstants.COMPANY_CODE_ALREADY_EXISTS);
 //				companyName.setValue(StringConstants.COMPANY_NAME_ALREADY_EXISTS);
 				return flag= false;
@@ -474,12 +506,18 @@ public class CreateCompanyWindowImpl extends Window implements CreateCompanyWind
 		}
 */		if (StringUtils.isTrimEmpty(companyName.getValue())) {
 			companyName.addStyleName("crm-form-group error");
-			return flag= false;
-		}else{
+			flag = false;
+		} else {
+			Company company = presenter.getCompany();
+			Item itemType = company.getCompanyType();
+			if(presenter.countByCompanyName(companyName.getValue(), itemType)>0){
+				showInfo(StringConstants.COMPANY_NAME_ALREADY_EXISTS);
+				flag = false;
+			}else{
 			companyName.removeStyleName("crm-form-group error");
-		
-		}		
-		
+			}
+			
+		}
 		return flag;
 	}
 

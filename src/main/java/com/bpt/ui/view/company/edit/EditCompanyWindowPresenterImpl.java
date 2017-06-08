@@ -9,6 +9,7 @@ import org.springframework.stereotype.Component;
 
 import com.bpt.entity.Company;
 import com.bpt.entity.ContractEventFile;
+import com.bpt.entity.Item;
 import com.bpt.entity.ItemGroup;
 import com.bpt.entity.UserCompany;
 import com.bpt.service.CompanyService;
@@ -56,12 +57,6 @@ public class EditCompanyWindowPresenterImpl implements EditCompanyWindowPresente
 			view.submitEnable();
 			return;
 		}
-		Company tempCompany = findByCompanyCode(company.getCompanyCode());
-		if (tempCompany!= null && tempCompany.getId().longValue() != company.getId().longValue()) {
-			view.showInfo(StringConstants.COMPANY_CODE_ALREADY_EXISTS);
-			view.submitEnable();
-			return;
-		}
 		if (company.getCompanyType() == null) {
 			view.showInfo(StringConstants.COMPANY_TYPE_CANNOT_BE_NULL);
 			view.submitEnable();
@@ -72,50 +67,46 @@ public class EditCompanyWindowPresenterImpl implements EditCompanyWindowPresente
 			view.submitEnable();
 			return;
 		}
-		tempCompany = findByCompanyName(company.getCompanyName());
-		if (tempCompany!= null && tempCompany.getId().longValue() != company.getId().longValue()) {
-			view.showInfo(StringConstants.COMPANY_NAME_ALREADY_EXISTS);
-			view.submitEnable();
-			return;
-		}
-		
+
 		companyService.save(company);
-		
-		for(ContractEventFile contractEventFile:contractEventFileList){
+
+		for (ContractEventFile contractEventFile : contractEventFileList) {
 			contractEventFile.setEventLinkId(company.getId());
 			contractEventFileService.save(contractEventFile);
 		}
-		
+
 		// 2017-02-21 BE-47
 		UserCompany userCompany = userCompanyService.findByCompany(company);
 		if (userCompany != null) {
 			userCompany.setCompanyCode(company.getCompanyCode());
-			
+
 			userCompanyService.save(userCompany);
 		}
-		
+
 		view.showInfo(StringConstants.EDIT_SUCESSFUL);
-		
+
 		view.submitAfter();
 	}
 
 	@Override
 	public void initUI() {
 		ItemGroup gourpid = itemGroupService.findByName("Company Type");
-		
+
 		view.initCompanyTypeComboBox(itemService.findByItemGroup(gourpid));
 	}
 
 	@Override
 	public void initCompany(Integer id) {
 		company = companyService.findById(id);
-		
+
 		view.initCompany(company);
 	}
-	
+
+
 	@Override
-	public Company findByCompanyName(String companyName) {
-		return companyService.findByCompanyName(companyName);
+	public Company findByCompanyTypeAndCompanyName(Item companyType, String companyName) {
+		
+		return companyService.findByCompanyTypeAndCompanyName(companyType, companyName);
 	}
 	
 	@Override
@@ -124,7 +115,14 @@ public class EditCompanyWindowPresenterImpl implements EditCompanyWindowPresente
 	}
 
 	@Override
+	public Company findByCompanyTypeAndCode(Item companyType, String code) {
+		return companyService.findByCompanyTypeAndCode(companyType, code);
+	}
+
+	@Override
 	public List<ContractEventFile> findByTypeAndId(Company company, String type) {
 		return contractEventFileService.findByEventLinkTypeAndEventLinkId(type, company.getId());
 	}
+
+	
 }

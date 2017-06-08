@@ -12,6 +12,7 @@ import com.bpt.entity.Company;
 import com.bpt.entity.Item;
 import com.bpt.ui.view.BaseView;
 import com.bpt.ui.view.company.CompanyTypeView;
+import com.bpt.ui.view.company.create.AfterInsertCompany;
 import com.bpt.ui.view.company.create.CreateCompanyWindowImpl;
 import com.bpt.ui.view.company.edit.info.CompanyInfoView;
 import com.constant.ItemConstants;
@@ -352,9 +353,17 @@ public class QueryCompanyViewImpl extends CustomComponent implements BaseView, Q
 		// 添加
 		plus.addClickListener(e -> {
 			CreateCompanyWindowImpl window = (CreateCompanyWindowImpl) context.getBean(CreateCompanyWindowImpl.class);
-			UI.getCurrent().addWindow(window);
-			
 			window.initCompanyType(presenter.getCompanyType().getId());
+			window.addAfterInsertCompany(new AfterInsertCompany() {
+
+				@Override
+				public void afterInsert(Company company) {
+					QueryCompanyViewImpl companyView = (QueryCompanyViewImpl) UI.getCurrent().getNavigator()
+							.getCurrentView();
+					companyView.search();
+				}
+			});
+			UI.getCurrent().addWindow(window);
 		});
 	}
 

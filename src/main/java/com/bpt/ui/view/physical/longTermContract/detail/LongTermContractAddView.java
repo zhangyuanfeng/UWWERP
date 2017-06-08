@@ -10,6 +10,7 @@ import org.springframework.context.ApplicationContext;
 
 import com.bpt.entity.Company;
 import com.bpt.entity.CompanyTeam;
+import com.bpt.entity.ContractStatus;
 import com.bpt.entity.Item;
 import com.bpt.entity.ItemGroup;
 import com.bpt.entity.LongTermContract;
@@ -597,6 +598,11 @@ public class LongTermContractAddView extends CustomComponent implements BaseView
 			longTermContract.setCounterpartyRef(counterpartyRefTxt.getValue());
 			
 			longTermContract.setAdditionalRemarks(additionalRemarksTxt.getValue());
+			
+			ContractStatus status = new ContractStatus();
+			status.setId(ItemConstants.LONG_TERM_CONTRACT_STATUS_DRAFT);
+			
+			longTermContract.setStatus(status);
 			
 			longTermContractService.save(longTermContract);
 
