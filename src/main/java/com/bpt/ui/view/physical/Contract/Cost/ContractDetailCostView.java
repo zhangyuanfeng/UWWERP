@@ -123,6 +123,7 @@ public class ContractDetailCostView extends CustomComponent implements CostRefre
 		table = new Table();
 		panel.addBodyContent(table);
 		table.setWidth("100%");
+		table.setHeight("500px");
 		table.addStyleName("erp-table erp-table-striped erp-mb-10");
 
 		container = new BeanItemContainer<ContractCost>(ContractCost.class);
@@ -436,7 +437,8 @@ public class ContractDetailCostView extends CustomComponent implements CostRefre
 		otherTable = new Table();
 		otherPanel.addBodyContent(otherTable);
 		otherTable.setWidth("100%");
-		otherTable.addStyleName("erp-table erp-table-striped erp-mb-10");
+		otherTable.setHeight("500px");
+		otherTable.addStyleName("erp-table erp-table-striped");
 
 		otherContainer = new BeanItemContainer<ContractCost>(ContractCost.class);
 		otherTable.setContainerDataSource(otherContainer);
