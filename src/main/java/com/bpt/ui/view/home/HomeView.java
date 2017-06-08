@@ -29,6 +29,8 @@ public class HomeView extends TabSheet implements BaseView {
     
     private MySubmitTaskView mySubmitTaskView;
     
+    private MyNoticeView myNoticeView;
+    
     private MyRejectTaskView myRejectTaskView;
     
     private MyApprovalTaskView myApproveTaskView;
@@ -38,6 +40,10 @@ public class HomeView extends TabSheet implements BaseView {
 		setSizeFull();
 		
 		addStyleName("erp-tabs2");
+		
+		myNoticeView = context.getBean(MyNoticeView.class);
+		addTab(myNoticeView);
+		
 		PendingApproveSheet = context.getBean(PendingApproveView.class);
 		addTab(PendingApproveSheet);
 		
@@ -63,6 +69,8 @@ public class HomeView extends TabSheet implements BaseView {
 					myRejectTaskView.refresh();
 				}else if(caption.equalsIgnoreCase(StringConstants.My_Approval_Task)){
 					myApproveTaskView.refresh();
+				}else if(caption.equalsIgnoreCase(StringConstants.My_Approval_Task)){
+					myNoticeView.refresh();
 				}
 			}
 		});
@@ -97,7 +105,7 @@ public class HomeView extends TabSheet implements BaseView {
 
 	@Override
 	public void enter(ViewChangeEvent event) {
-		PendingApproveSheet.refresh();
+		myNoticeView.refresh();
 	}
 
 	public PendingApproveView getPendingApproveSheet() {
