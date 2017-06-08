@@ -332,6 +332,7 @@ public class ComodityCostConfirmView extends CustomComponent {
 
 				HorizontalLayout operationLayout = new HorizontalLayout();
 				Button componentDetail = new Button(StringConstants.Detail);
+				componentDetail.addStyleName("link erp-txt-blue");
 				operationLayout.addComponent(componentDetail);
 				componentDetail.addClickListener(e -> {
 					ViewPriceComponentDetailWindow viewPriceComponentDetailWindow = new ViewPriceComponentDetailWindow(
