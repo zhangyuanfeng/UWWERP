@@ -3748,7 +3748,7 @@ public class ContractDetailMainView extends CustomComponent {
 			amendProvisionalPriceTable.addGeneratedColumn("floorPriceApplicable", new ColumnGenerator() {
 				@Override
 				public Object generateCell(final Table source, final Object itemId, Object columnId) {
-					ContractResourcePrice elementData = (ContractResourcePrice) itemId;
+					ContractResourcePriceAmend elementData = (ContractResourcePriceAmend) itemId;
 					CheckBox IsFloorPrice = new CheckBox();
 					IsFloorPrice.setEnabled(false);
 					IsFloorPrice.setValue(elementData.getIsFloorPrice());
@@ -3934,7 +3934,7 @@ public class ContractDetailMainView extends CustomComponent {
 			amendFinalPriceTable.addGeneratedColumn("floorPriceApplicable", new ColumnGenerator() {
 				@Override
 				public Object generateCell(final Table source, final Object itemId, Object columnId) {
-					ContractResourcePrice elementData = (ContractResourcePrice) itemId;
+					ContractResourcePriceAmend elementData = (ContractResourcePriceAmend) itemId;
 					CheckBox IsFloorPrice = new CheckBox();
 					IsFloorPrice.setEnabled(false);
 					IsFloorPrice.setValue(elementData.getIsFloorPrice());
