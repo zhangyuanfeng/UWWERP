@@ -56,7 +56,7 @@
       <extensionElements>
         <activiti:executionListener event="start" delegateExpression="${updateStatusListinerImpl}">
           <activiti:field name="statusUpdate">
-            <activiti:string><![CDATA[Cancel]]></activiti:string>
+            <activiti:string><![CDATA[Cancelled]]></activiti:string>
           </activiti:field>
         </activiti:executionListener>
       </extensionElements>
@@ -200,7 +200,7 @@
         <omgdi:waypoint x="247.0" y="145.0"></omgdi:waypoint>
         <omgdi:waypoint x="323.0" y="128.0"></omgdi:waypoint>
         <bpmndi:BPMNLabel>
-          <omgdc:Bounds height="14.0" width="30.0" x="172.0" y="139.0"></omgdc:Bounds>
+          <omgdc:Bounds height="14.0" width="100.0" x="172.0" y="139.0"></omgdc:Bounds>
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge bpmnElement="flow24" id="BPMNEdge_flow24">
@@ -208,7 +208,7 @@
         <omgdi:waypoint x="250.0" y="63.0"></omgdi:waypoint>
         <omgdi:waypoint x="225.0" y="97.0"></omgdi:waypoint>
         <bpmndi:BPMNLabel>
-          <omgdc:Bounds height="14.0" width="44.0" x="262.0" y="37.0"></omgdc:Bounds>
+          <omgdc:Bounds height="14.0" width="44.0" x="277.0" y="49.0"></omgdc:Bounds>
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge bpmnElement="flow28" id="BPMNEdge_flow28">
@@ -246,7 +246,7 @@
         <omgdi:waypoint x="169.0" y="405.0"></omgdi:waypoint>
         <omgdi:waypoint x="169.0" y="450.0"></omgdi:waypoint>
         <bpmndi:BPMNLabel>
-          <omgdc:Bounds height="14.0" width="42.0" x="120.0" y="421.0"></omgdc:Bounds>
+          <omgdc:Bounds height="14.0" width="100.0" x="120.0" y="421.0"></omgdc:Bounds>
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge bpmnElement="flow38" id="BPMNEdge_flow38">
