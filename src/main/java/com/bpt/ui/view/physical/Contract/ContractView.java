@@ -83,6 +83,8 @@ public class ContractView extends CustomComponent implements BaseView {
 
 	private Button searchBtn;
 
+	private PagedFilterTable<IndexedContainer> pagedFilterTable;
+
 	public ContractView(@Autowired ApplicationContext context) {
 		this.context = context;
 		contractService = context.getBean(ContractService.class);
@@ -115,7 +117,7 @@ public class ContractView extends CustomComponent implements BaseView {
 		contentLayout.setSpacing(true);
 		contentLayout.setSizeFull();
 		mainLayout.addComponent(contentLayout);
-		mainLayout.setExpandRatio(contentLayout, 1f); 
+		mainLayout.setExpandRatio(contentLayout, 1f);
 
 		// 数据表
 		VerticalLayout table = buildTable();
@@ -139,7 +141,7 @@ public class ContractView extends CustomComponent implements BaseView {
 		VerticalLayout mainLayout = new VerticalLayout();
 		mainLayout.setSpacing(true);
 
-		PagedFilterTable<IndexedContainer> pagedFilterTable = buildPagedFilterTable();
+		pagedFilterTable = buildPagedFilterTable();
 		mainLayout.addComponent(pagedFilterTable);
 
 		return mainLayout;
@@ -334,8 +336,8 @@ public class ContractView extends CustomComponent implements BaseView {
 		});
 
 		filterTable.setVisibleColumns("contractRef", "statusName", "contractResourceRef", "roleName", "shipName",
-				"counterParty", "contractType", "commodity", "commodityNameCn", "quantity", "laycan", "price", "createDate",
-				"contractDate", "operationUser", "teamName", "action");
+				"counterParty", "contractType", "commodity", "commodityNameCn", "quantity", "laycan", "price",
+				"createDate", "contractDate", "operationUser", "teamName", "action");
 
 		return filterTable;
 	}
@@ -351,8 +353,9 @@ public class ContractView extends CustomComponent implements BaseView {
 			NotificationUtil.success("Cloning success!");
 			UI.getCurrent().getNavigator().navigateTo(IntentionView.INTENTION_VIEW);
 			IntentionView view = (IntentionView) UI.getCurrent().getNavigator().getCurrentView();
-			
-			ContractStatus contractStatus = contractStatusService.findById(ItemConstants.CONTRACT_STATUS_IntentionDraft);
+
+			ContractStatus contractStatus = contractStatusService
+					.findById(ItemConstants.CONTRACT_STATUS_IntentionDraft);
 			view.searchOfferDraft(contractStatus);
 		});
 		box.setNoBtnEvent(e -> {
@@ -560,7 +563,8 @@ public class ContractView extends CustomComponent implements BaseView {
 				contractresourceService.save(contractResource);
 
 				// 得到遍历resource的price
-				List<ContractResourcePrice> resourcePriceList = contractresourcePriceService.findByContractRresource(cr);
+				List<ContractResourcePrice> resourcePriceList = contractresourcePriceService
+						.findByContractRresource(cr);
 				if (resourcePriceList.size() > 0) {
 					for (ContractResourcePrice crp : resourcePriceList) {
 						ContractResourcePrice contractResourcePrice = new ContractResourcePrice();
@@ -574,7 +578,8 @@ public class ContractView extends CustomComponent implements BaseView {
 						contractresourcePriceService.save(contractResourcePrice);
 
 						// 得到遍历的price的QP
-						List<ResourcePriceQp> resourcePriceQpList = resourcePriceQPService.findByContractResourcePrice(crp);
+						List<ResourcePriceQp> resourcePriceQpList = resourcePriceQPService
+								.findByContractResourcePrice(crp);
 						if (resourcePriceQpList.size() > 0) {
 							for (ResourcePriceQp rqp : resourcePriceQpList) {
 								ResourcePriceQp resourcePriceQp = new ResourcePriceQp();
@@ -621,6 +626,7 @@ public class ContractView extends CustomComponent implements BaseView {
 	public void refresh() {
 		container.removeAllItems();
 		container.addAll(contractRequest.queryContract(contractRespond));
+		pagedFilterTable.setPageLength(container.size());
 	}
 
 	private CssLayout buildMenuBar() {
@@ -705,11 +711,13 @@ public class ContractView extends CustomComponent implements BaseView {
 			contractRespond.setStatusName(contractStatus.getStatusName());
 		}
 		container.addAll(contractRequest.queryContract(contractRespond));
+		pagedFilterTable.setPageLength(container.size());
 	}
 
 	public void search(ContractRespond contractRespond) {
 		container.removeAllItems();
 		container.addAll(contractRequest.queryContract(contractRespond));
+		pagedFilterTable.setPageLength(container.size());
 	}
 
 }
