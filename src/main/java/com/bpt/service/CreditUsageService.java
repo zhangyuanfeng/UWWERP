@@ -21,7 +21,8 @@ public class CreditUsageService {
 		RowMapper<CreditUsageResponse> rowMappernew = new BeanPropertyRowMapper<CreditUsageResponse>(
 				CreditUsageResponse.class);
 		String sql = "SELECT bc.account_no AS accountNo,cp.company_code AS bank,ti.name AS creditType,"
-				 +" tc.name AS currencyName,t3.account AS totalAmount,ts.amount AS utilizedAmount" 
+				 +" tc.name AS currencyName,t3.account AS totalAmount,ts.amount AS utilizedAmount,"
+				 +" CASE WHEN t3.account > IF(ISNULL(ts.amount),0,ts.amount) THEN t3.account - IF(ISNULL(ts.amount),0,ts.amount) ELSE 0 END AS remainingAmout" 
 				 +" FROM ("
 				 +" select accId,typeId,cuurId, sum(amt) as account"
 				 +" FROM"

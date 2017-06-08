@@ -78,10 +78,11 @@ public class CreditUsageList extends CustomComponent {
 		table.setColumnHeader("creditType", StringConstants.Bank_Credit_Type);
 		table.setColumnHeader("totalAmount", StringConstants.Total_Amount);
 		table.setColumnHeader("utilizedAmount", StringConstants.Utilized_Amount);
+		table.setColumnHeader("remainingAmout", StringConstants.Remaining_Amount);
 		table.setColumnHeader("currencyName", StringConstants.Currency);
 
 		// 控制排序和字段
-		table.setVisibleColumns("accountNo", "bank", "creditType", "totalAmount", "utilizedAmount", "currencyName");
+		table.setVisibleColumns("accountNo", "bank", "creditType", "totalAmount", "utilizedAmount", "remainingAmout", "currencyName");
 
 		return table;
 	}
