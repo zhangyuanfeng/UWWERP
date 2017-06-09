@@ -79,7 +79,7 @@ public class ComodityCostWindows extends Window {
 	private Table componenttable;
 
 	private Table pricetable;
-	private Table changedValueTable;
+	private Table changedValueTable = new Table() ;
 
 	private Label QuantityPeriodLabel;
 
@@ -272,6 +272,7 @@ public class ComodityCostWindows extends Window {
 
 		mainLayout.addComponent(pricetable);
 
+
 		changedValueTable = new Table();
 		changedValueTable.setWidth("100%");
 		changedValueTable.setCaption("The changed value of Price Index");
@@ -304,7 +305,7 @@ public class ComodityCostWindows extends Window {
 	}
 
 	public void initData(ContractCost contractCost) {
-
+		changedValueTable.clear();
 		DecimalFormat df = new DecimalFormat("##,###.00");
 		if (contractCost.getContractresource() != null)
 			CostCenterLabel.setValue(contractCost.getContractresource().getResourceRef());

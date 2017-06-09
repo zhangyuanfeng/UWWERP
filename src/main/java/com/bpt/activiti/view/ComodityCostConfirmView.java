@@ -54,7 +54,7 @@ public class ComodityCostConfirmView extends CustomComponent {
 
 	private Table pricetable;
 	private BeanItemContainer<ContractCostDetail> container;
-	private Table changedValueTable;
+	private Table changedValueTable = new Table();
 
 	private Label TotalPrice;
 
@@ -387,7 +387,7 @@ public class ComodityCostConfirmView extends CustomComponent {
 		this.contractCost = contractCost;
 
 		DecimalFormat df = new DecimalFormat("###,###,##0.00");
-
+		changedValueTable.clear();
 		if (contractCost.getContractresource() != null)
 			CostCenterLabel.setValue(contractCost.getContractresource().getResourceRef());
 		else if (contractCost.getContract() != null)

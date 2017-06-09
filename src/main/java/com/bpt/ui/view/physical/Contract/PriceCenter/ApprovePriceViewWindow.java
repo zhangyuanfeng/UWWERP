@@ -301,7 +301,6 @@ public class ApprovePriceViewWindow extends Window {
 				"action");
 
 		mainLayout.addComponent(pricetable);
-
 		changedValueTable = new Table();
 		changedValueTable.setWidth("100%");
 		changedValueTable.setCaption("The changed value of Price Index");
@@ -338,20 +337,18 @@ public class ApprovePriceViewWindow extends Window {
 		setModal(true);
 	}
 
-	
-	public void initData(Contractresource contractResource, String ParameterPeriod, String QuantityPeriod, 
+	public void initData(Contractresource contractResource, String ParameterPeriod, String QuantityPeriod,
 			List<ContractResourcePrice> typicalValueList, Double unitPrice, Double unitAmount) {
 
 		this.QuantityPeriod = QuantityPeriod;
 		QuantityPeriodLabel.setValue("Quantity Period:" + QuantityPeriod);
-
+		changedValueTable.clear();
 		this.ParameterPeriod = ParameterPeriod;
 		ParameterPeriodLabel.setValue("Parameter Period:" + ParameterPeriod);
 
-		
 		this.unitPrice = unitPrice;
 		this.unitAmount = unitAmount;
-		
+
 		container.removeAllItems();
 		if (ObjectUtils.isEmpty(typicalValueList)) {
 			apply.setEnabled(false);
@@ -442,7 +439,7 @@ public class ApprovePriceViewWindow extends Window {
 			}
 
 			ContractCost contractCost = new ContractCost();
-			
+
 			contractCost.setContract(contractResource.getContract());
 			Item costStage = (Item) costTypeValue.getValue();
 			contractCost.setCostStage(costStage);
@@ -460,14 +457,14 @@ public class ApprovePriceViewWindow extends Window {
 				Item costType = itemService.findById(ItemConstants.ITEM_Final_Price_Cost);
 				contractCost.setCostType(costType);
 			}
-			
+
 			contractCost.setQuantityPeriodName(QuantityPeriod);
 			contractCost.setParameterPeriodName(ParameterPeriod);
-			
-			ContractCost costTemp = 
-					contractCostService.findByContractresourceAndCostTypeAndQuantityPeriodAndParameterPeriod(
-							contractResource, contractCost.getCostType(), QuantityPeriod, ParameterPeriod);
-			
+
+			ContractCost costTemp = contractCostService
+					.findByContractresourceAndCostTypeAndQuantityPeriodAndParameterPeriod(contractResource,
+							contractCost.getCostType(), QuantityPeriod, ParameterPeriod);
+
 			if (costTemp != null) {
 				NotificationUtil.errorrYellowCenter("The same type of Cost already exists.");
 				return;
