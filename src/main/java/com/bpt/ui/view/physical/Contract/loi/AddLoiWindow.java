@@ -39,6 +39,7 @@ import com.bpt.service.ItemService;
 import com.bpt.service.LCResourceHistService;
 import com.bpt.service.LCResourceService;
 import com.bpt.service.LoiService;
+import com.bpt.ui.component.ERPPanel;
 import com.bpt.ui.view.physical.Contract.ContractDetail;
 import com.bpt.ui.view.physical.Contract.loi.template.ExcelTemplate;
 import com.bpt.ui.view.physical.Contract.loi.template.IssueContactSheet;
@@ -118,17 +119,13 @@ public class AddLoiWindow extends Window {
 	public void initData(Loi loi) {
 		this.loi = loi;
 		this.contract = loi.getContract();
+		
 		List<Contractresource> ContractresourceList = contractresourceService.findByContract(contract);
 		resourceContainer.removeAllItems();
 		resourceContainer.addAll(ContractresourceList);
 		
-		resourceValue.setValue(loi.getResource());
-		
-		importDeliverValue.setValue(contract.getCounterpartyId().getCompanyName());
 		Company psu = new Company();
 		psu.setId(ItemConstants.COMPANY_PSU);
-		importIssuerValue.setValue(psu);
-		deliverValue.setValue(psu);
 		
 		resourceValue.setValue(loi.getResource());
 		disportValue.setValue(loi.getDisport());
@@ -136,14 +133,27 @@ public class AddLoiWindow extends Window {
 		
 		if(loi.getDeliver()!=null){
 			deliverValue.setValue(loi.getDeliver());
+		}else{
+			deliverValue.setValue(psu);
 		}
 		
 		if(loi.getImportIssuer()!=null){
 			importIssuerValue.setValue(loi.getImportIssuer());
+		}else{
+			importIssuerValue.setValue(psu);
 		}
 		
-		issuerValue.setValue(loi.getIssuer());
-		importIssuerValue.setValue(loi.getImportIssuer());
+		if(loi.getIssuer()!=null){
+			issuerValue.setValue(loi.getIssuer());
+		}else{
+			
+		}
+		
+		if(loi.getImportDeliver()!=null){
+			importDeliverValue.setValue(loi.getImportDeliver());
+		}else{
+			importDeliverValue.setValue(contract.getCounterpartyId());
+		}
 		
 	}
 	
@@ -222,6 +232,10 @@ public class AddLoiWindow extends Window {
 		mainLayout.setMargin(true);
 		panel.setContent(mainLayout);
 		
+		ERPPanel basicInfoPanel = new ERPPanel();
+		mainLayout.addComponent(basicInfoPanel);
+		mainLayout.setExpandRatio(basicInfoPanel, 1.0f);
+		
 		// 输入组件
 		GridLayout gridLayout = buildGridLayout();
 
@@ -230,15 +244,16 @@ public class AddLoiWindow extends Window {
 		// submit.setWidth("100px");
 		submit.addStyleName("erp-btn erp-dark");
 
-		mainLayout.addComponents(gridLayout, submit);
-		mainLayout.setComponentAlignment(submit, Alignment.MIDDLE_CENTER);
+		basicInfoPanel.addBodyContent(gridLayout);
+		basicInfoPanel.addHeaderComponents(submit);
 	}
 
 	private GridLayout buildGridLayout() {
 		// 表单布局
 		GridLayout gridLayout = new GridLayout(6, 7);
 		gridLayout.setSpacing(true);
-
+		gridLayout.addStyleName("erp-form-view");
+		gridLayout.setWidth("100%");
 		// 编号
 		Label resourceLabel = new Label(StringConstants.RESOURCE_REF);
 		resourceLabel.addStyleName("erp-form-label");
@@ -250,7 +265,6 @@ public class AddLoiWindow extends Window {
 		resourceValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
 		resourceValue.setItemCaptionPropertyId("resourceRef");
 		resourceValue.setRequired(true);
-		resourceValue.addStyleName("erp-form-control");
 		resourceValue.setRequiredError("Resource Ref can not be null.");
 		resourceValue.setNullSelectionAllowed(false);
 		gridLayout.addComponent(resourceValue, 1, 0);
@@ -266,6 +280,18 @@ public class AddLoiWindow extends Window {
 					}
 				}
 				portContainer.addAll(portList);
+				
+				brandValue.setValue(((Contractresource)resourceValue.getValue()).getCommodity().getName());
+				
+				Item vnEvent = new Item();
+				vnEvent.setId(ItemConstants.ITEM_VESSEL_NOMINATION);
+				List<ContractShipmentEvent> mvList = contractShipmentEventService.findByContractresourceAndEventId((Contractresource) resourceValue.getValue(), vnEvent);
+				if(mvList.size() > 0 && mvList.get(0).getVessel()!=null){
+					vesselValue.setValue(mvList.get(0).getVessel().getName());
+				}else{
+					vesselValue.setValue("");
+				}
+				
 			}else{
 				portContainer.removeAllItems();
 			}
@@ -276,8 +302,7 @@ public class AddLoiWindow extends Window {
 		vesselLabel.addStyleName("erp-form-label");
 		gridLayout.addComponent(vesselLabel, 2, 0);
 		
-		vesselValue = new Label();
-		vesselValue.addStyleName("erp-form-control");		
+		vesselValue = new Label();	
 		gridLayout.addComponent(vesselValue, 3, 0);
 		
 		//品名
@@ -286,7 +311,6 @@ public class AddLoiWindow extends Window {
 		gridLayout.addComponent(comodityLabel, 4, 0);
 		
 		brandValue = new Label();
-		brandValue.addStyleName("erp-form-control");		
 		gridLayout.addComponent(brandValue, 5, 0);
 		
 		//提单日
@@ -295,7 +319,6 @@ public class AddLoiWindow extends Window {
 		gridLayout.addComponent(blDateLabel, 2, 1);
 		
 		blDateValue = new Label();
-		blDateValue.addStyleName("erp-form-control");		
 		gridLayout.addComponent(blDateValue, 3, 1);
 		
 		//卸港
@@ -309,7 +332,6 @@ public class AddLoiWindow extends Window {
 		disportValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
 		disportValue.setItemCaptionPropertyId("name");
 		disportValue.setRequired(true);
-		disportValue.addStyleName("erp-form-control");
 		disportValue.setRequiredError("Discharge Port can not be null.");
 		disportValue.setNullSelectionAllowed(false);	
 		gridLayout.addComponent(disportValue, 1, 1);
@@ -331,13 +353,13 @@ public class AddLoiWindow extends Window {
 					if(bl!=null){
 						blDateValue.setValue(sdf.format(bl.getIssueDate()));
 						
-						Contract sellContract = bl.getResource().getContract();
+						Contract sellContract = bldd.getDisportDeclaration().getResource().getContract();
 						issuerValue.setValue(sellContract.getCounterpartyId());
 						counterPartyValue.setValue(sellContract.getCounterpartyId().getCompanyName());
 						lcCounterPartyValue.setValue(sellContract.getShipCounterpartyId().getCompanyName());
 						deliverValue.setValue(sellContract.getCounterpartyId().getCompanyName());
 						
-						List<LcResourceMapping> lcResourceMappings = lcResourceService.findByResource(bl.getResource());
+						List<LcResourceMapping> lcResourceMappings = lcResourceService.findByResource(bldd.getDisportDeclaration().getResource());
 						
 						for(LcResourceMapping lcMap:lcResourceMappings){
 							if(lcMap.getLetterofcredit().getStatus().getId()!=ItemConstants.ITEM_LC_BANK_Cancel &&
@@ -348,8 +370,12 @@ public class AddLoiWindow extends Window {
 					}
 					blAmount = blAmount + decimalFormat.format(bldd.getAmount()) + "/";
 				}
+				if(blAmount.length()>1){
+					blAmount = blAmount.substring(0, blAmount.length()-1);
+				}
 				agentValue.setValue(dd.getDisportAgent().getCompanyNameCn());
 				agentNominationValue.setValue(dd.getAgentNominator().getCompanyName());
+				blAmountValue.setValue(blAmount);
 			}
 			
 			Item movementEvent = new Item();
@@ -369,15 +395,14 @@ public class AddLoiWindow extends Window {
 		gridLayout.addComponent(blAmountLabel, 4, 1);
 		
 		blAmountValue = new Label();
-		blAmountValue.addStyleName("erp-form-control");		
 		gridLayout.addComponent(blAmountValue, 5, 1);
 		
 		// 代理
 		Label agentLabel = new Label(StringConstants.Agent);
+		agentLabel.addStyleName("erp-form-label");
 		gridLayout.addComponent(agentLabel, 0, 2);
 		
 		agentValue = new Label();
-		agentValue.addStyleName("erp-form-control");		
 		gridLayout.addComponent(agentValue, 1,2);
 
 		//代理提名
@@ -386,7 +411,6 @@ public class AddLoiWindow extends Window {
 		gridLayout.addComponent(agentNominationLabel, 2, 2);
 		
 		agentNominationValue = new Label();
-		agentNominationValue.addStyleName("erp-form-control");		
 		gridLayout.addComponent(agentNominationValue, 3, 2);
 		
 		//船动态
@@ -395,7 +419,6 @@ public class AddLoiWindow extends Window {
 		gridLayout.addComponent(vesselMovementLabel, 4, 2);
 		
 		vesselMovementValue = new Label();
-		vesselMovementValue.addStyleName("erp-form-control");		
 		gridLayout.addComponent(vesselMovementValue, 5, 2);
 		
 		//合同方
@@ -403,8 +426,7 @@ public class AddLoiWindow extends Window {
 		counterPartyLabel.addStyleName("erp-form-label");
 		gridLayout.addComponent(counterPartyLabel, 0, 3);
 		
-		counterPartyValue = new Label();
-		counterPartyValue.addStyleName("erp-form-control");		
+		counterPartyValue = new Label();	
 		gridLayout.addComponent(counterPartyValue, 1, 3);
 
 		//开证方
@@ -412,8 +434,7 @@ public class AddLoiWindow extends Window {
 		lcCounterPartyLabel.addStyleName("erp-form-label");
 		gridLayout.addComponent(lcCounterPartyLabel, 2, 3);
 		
-		lcCounterPartyValue = new Label();
-		lcCounterPartyValue.addStyleName("erp-form-control");		
+		lcCounterPartyValue = new Label();	
 		gridLayout.addComponent(lcCounterPartyValue, 3, 3);
 		
 		//开证状态
@@ -422,7 +443,6 @@ public class AddLoiWindow extends Window {
 		gridLayout.addComponent(lcStatusLabel, 4, 3);
 		
 		lcStatusValue = new Label();
-		lcStatusValue.addStyleName("erp-form-control");		
 		gridLayout.addComponent(lcStatusValue, 5, 3);
 
 		// 下家签发
@@ -431,6 +451,9 @@ public class AddLoiWindow extends Window {
 		gridLayout.addComponent(deliverLabel, 0, 4);
 
 		deliverContainer = new BeanItemContainer<Company>(Company.class);
+		deliverContainer.removeAllItems();
+		List<Company> AdvisingTradeValueList = companyService.findByCompanyTypeId(ItemConstants.ITEM_COMMERCIAL_TRADER);
+		deliverContainer.addAll(AdvisingTradeValueList);
 		deliverValue = new ComboBox();
 		deliverValue.setContainerDataSource(deliverContainer);
 		deliverValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
@@ -476,10 +499,11 @@ public class AddLoiWindow extends Window {
 
 		// 状态
 		Label remarkLabel = new Label(StringConstants.Remark);
+		importIssuerLabel.addStyleName("erp-form-label");
 		gridLayout.addComponent(remarkLabel, 0, 6);
 
 		remarkValue = new TextField();
-		gridLayout.addComponent(remarkValue, 1, 6);
+		gridLayout.addComponent(remarkValue, 1,6,5,6);
 
 		return gridLayout;
 	}
