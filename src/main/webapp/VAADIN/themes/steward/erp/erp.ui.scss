@@ -415,6 +415,9 @@
   .erp-form-view .v-gridlayout-slot{
     height: auto!important;
   }
+  .erp-form-view .erp-form-horizontal-control{
+ 	border-top: 1px solid #ddd;
+   }
 
   /*日期*/
   .erp-form-control.erp-form-control-date{
