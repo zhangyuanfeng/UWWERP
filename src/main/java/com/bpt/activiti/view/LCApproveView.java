@@ -15,6 +15,7 @@ import com.bpt.entity.Letterofcredit;
 import com.bpt.service.ContractEventFileService;
 import com.bpt.service.LCResourceService;
 import com.bpt.ui.view.physical.Contract.LC.BrowseLCWindow;
+import com.bpt.ui.view.physical.Contract.BrowContractDetailWindow;
 import com.bpt.util.FtpFileReceiver;
 import com.bpt.util.NumberUtils;
 import com.constant.StringConstants;
@@ -100,6 +101,7 @@ public class LCApproveView extends CustomComponent {
 		Panel panel = new Panel();
 		setCompositionRoot(panel);
 
+		
 		VerticalLayout mainLayout = new VerticalLayout();
 		panel.setContent(mainLayout);
 		mainLayout.setSpacing(true);
@@ -464,7 +466,14 @@ public class LCApproveView extends CustomComponent {
 			@Override
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
 				LcResourceMapping elementData = (LcResourceMapping) itemId;
-				return new Label(elementData.getResource().getResourceRef());
+				Button btn = new Button(elementData.getResource().getResourceRef());
+		    	btn.addStyleName("link erp-txt-blue");
+		    	btn.addClickListener((e)->{
+		    		BrowContractDetailWindow window = context.getBean(BrowContractDetailWindow.class);
+					window.initBrowseData(elementData.getResource().getContract());					
+					UI.getCurrent().addWindow(window);
+		    	});
+				return btn;
 
 			}
 		});
