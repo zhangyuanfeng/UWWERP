@@ -1,6 +1,6 @@
 package com.bpt.fin.integration;
 
-import java.sql.Date;
+import java.util.Date;
 
 public class ArApIntegrationData {
 	
@@ -10,7 +10,7 @@ public class ArApIntegrationData {
 	public String resourceNo;
 	public String customerCode;
 	public String vendorCode;
-	public String descption;
+	public String description;
 	public String ccy;
 	public Double xRate = 1.0000;
 	public Double originalAMT = 0.00;
@@ -27,6 +27,57 @@ public class ArApIntegrationData {
 	public String exInvNo;
 	public Double exInvAmt;
 	public String action;
+	
+	public ArApIntegrationData(String docType,
+			Date genDate,
+			String invNo,
+			String resourceNo,
+			String customerCode,
+			String vendorCode,
+			String description,
+			String ccy,
+			Double xRate ,
+			Double originalAMT ,
+			Double originalTaxAMT ,
+			Double originalAMTExTax ,
+			Double localAMT ,
+			Double localTaxAMT ,
+			Double localAMTExTax ,
+			Double quantity ,
+			String arapAccount,
+			String taxAccount ,
+			String oppositeAccount,
+			Integer phase ,
+			String exInvNo,
+			Double exInvAmt,
+			String action){
+		setDocType(docType);
+		setGendate(genDate);
+		setInvNo(exInvNo);
+		setResourceNo(resourceNo);
+		setCustomerCode(customerCode);
+		setVendorCode(vendorCode);
+		setDescription(description);
+		setCcy(ccy);
+		setxRate(xRate);
+		setOriginalAMT(originalAMTExTax);
+		setOriginalTaxAMT(originalTaxAMT);
+		setOriginalAMTExTax(originalAMTExTax);
+		setLocalAMT(localAMTExTax);
+		setLocalTaxAMT(localTaxAMT);
+		setLocalAMTExTax(localAMTExTax);
+		setQuantity(quantity);
+		
+		setArapAccount(arapAccount);
+		setTaxAccount(taxAccount);
+		setOppositeAccount(oppositeAccount);
+		setPhase(phase);
+		
+		setExInvNo(exInvNo);
+		setExInvAmt(exInvAmt);
+		setAction(action);
+		
+	}
 	
 	public String getDocType() {
 		return docType;
@@ -64,11 +115,11 @@ public class ArApIntegrationData {
 	public void setVendorCode(String vendorCode) {
 		this.vendorCode = vendorCode;
 	}
-	public String getDescption() {
-		return descption;
+	public String getDescription() {
+		return description;
 	}
-	public void setDescption(String descption) {
-		this.descption = descption;
+	public void setDescription(String description) {
+		this.description = description;
 	}
 	public String getCcy() {
 		return ccy;
