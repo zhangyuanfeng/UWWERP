@@ -189,7 +189,8 @@ public class InvoiceSearch extends CustomComponent {
 				});
 
 				// 编辑按钮
-				if (invoiceResponse.getStatusId() == ItemConstants.ITEM_INVOICE_DRAFT) {
+				if (invoiceResponse.getStatusId() == ItemConstants.ITEM_INVOICE_DRAFT
+						|| invoiceResponse.getStatusId() == ItemConstants.ITEM_INVOICE_REJECTED) {
 					Button editButton = new Button(StringConstants.EDIT);
 					editButton.addStyleName("link erp-txt-blue");
 					operationLayout.addComponents(editButton);
@@ -241,8 +242,7 @@ public class InvoiceSearch extends CustomComponent {
 				}
 
 				// cancel按钮
-				if (invoiceResponse.getStatusId() == ItemConstants.ITEM_INVOICE_COMPLETED || 
-						invoiceResponse.getStatusId() == ItemConstants.ITEM_INVOICE_REJECTED) {
+				if (invoiceResponse.getStatusId() == ItemConstants.ITEM_INVOICE_COMPLETED ) {
 					Button cancelButton = new Button(StringConstants.Cancel);
 					cancelButton.addStyleName("link erp-txt-blue");
 					operationLayout.addComponents(cancelButton);

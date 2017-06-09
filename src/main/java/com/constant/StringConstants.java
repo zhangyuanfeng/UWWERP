@@ -1337,10 +1337,15 @@ public class StringConstants {
 	public static final String LongTermContract_Detail = "Long Term Contract Detail";
 	public static final String LongTermContractCreate_Date = "Long Term Contract Create Date";
 
+
 	// tr
 	public static final String Job_No = "Job No.";
 	public static final String Bank_Name = "Bank Name";
 
 	// 出口LC银行
 	public static final String Export_LC_Bank = "Export LC Bank";
+
+	
+	public static final String Resubmit_Invoice = "Resubmit Invoice";
+	public static final String Delete_Invoice = "Delete Invoice";
 }
