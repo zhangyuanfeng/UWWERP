@@ -137,7 +137,7 @@ public class ItemConstants {
 	public static final int ITEM_LC_BANK_REJECT = 151;
 	// 信用证申请中
 	public static final int ITEM_LC_BANK_Cancel = 123;
-
+	public static final int ITEM_LC_Cancel = 123;
 	// 信用证改证申请
 	public static final int ITEM_LC_AMEND = 254;
 	// 信用证改证申请

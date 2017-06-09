@@ -51,7 +51,27 @@ public class Loi implements BaseEntity {
 
 	@Column(name = "update_date")
 	private Date updateDate;
+	
+	@ManyToOne(fetch = FetchType.EAGER)
+	@JoinColumn(name = "resource_id")
+	private Contractresource resource;
 
+	@ManyToOne(fetch = FetchType.EAGER)
+	@JoinColumn(name = "loi_issued_by")
+	private Company issuer;
+	
+	@ManyToOne(fetch = FetchType.EAGER)
+	@JoinColumn(name = "import_deliver_to")
+	private Company importDeliver;
+	
+	@ManyToOne(fetch = FetchType.EAGER)
+	@JoinColumn(name = "import_issued_by")
+	private Company importIssuer;
+	
+	@ManyToOne(fetch = FetchType.EAGER)
+	@JoinColumn(name = "disport")
+	private Port disport;
+	
 	private String remark;
 
 	public Integer getId() {
@@ -132,6 +152,49 @@ public class Loi implements BaseEntity {
 
 	public void setRemark(String remark) {
 		this.remark = remark;
+	}
+	
+	
+
+	public Contractresource getResource() {
+		return resource;
+	}
+
+	public void setResource(Contractresource resource) {
+		this.resource = resource;
+	}
+
+	public Company getIssuer() {
+		return issuer;
+	}
+
+	public void setIssuer(Company issuer) {
+		this.issuer = issuer;
+	}
+
+	public Company getImportDeliver() {
+		return importDeliver;
+	}
+
+	public void setImportDeliver(Company importDeliver) {
+		this.importDeliver = importDeliver;
+	}
+
+	public Company getImportIssuer() {
+		return importIssuer;
+	}
+
+	public void setImportIssuer(Company importIssuer) {
+		this.importIssuer = importIssuer;
+	}
+
+	
+	public Port getDisport() {
+		return disport;
+	}
+
+	public void setDisport(Port disport) {
+		this.disport = disport;
 	}
 
 	@Override

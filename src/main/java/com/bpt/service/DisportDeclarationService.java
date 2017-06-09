@@ -41,6 +41,9 @@ public class DisportDeclarationService {
 		return disportDeclarationRepository.findByResourceCounterpartyResourceAndPortName(contractresource, portName);
 	}
 	
+	public List<DisportDeclaration> findByResourceCounterpartyResource(Contractresource contractresource) {
+		return disportDeclarationRepository.findByResourceCounterpartyResource(contractresource);
+	}
 	
 	public DisportDeclaration findByLadingAndPortName(Ladingbill bl,
 			String portName) {

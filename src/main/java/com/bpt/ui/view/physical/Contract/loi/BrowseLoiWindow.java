@@ -82,7 +82,7 @@ public class BrowseLoiWindow extends Window {
 		gridLayout.addComponent(agentValue, 1, 1);
 
 		// 代理
-		Label deliverLabel = new Label(StringConstants.Deliver);
+		Label deliverLabel = new Label(StringConstants.Import_Deliver);
 		gridLayout.addComponent(deliverLabel, 0, 2);
 
 		deliverValue = new Label();

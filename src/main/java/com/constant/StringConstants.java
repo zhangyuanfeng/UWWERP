@@ -897,6 +897,7 @@ public class StringConstants {
 	public static final String Source_BL_NO = "Source BL NO";
 	public static final String BL_NO = "BL NO";
 	public static final String BL_Date = "BL Date";
+	public static final String BL_Amount = "BL Amount";
 	public static final String Load_Qty = "Load Qty";
 	public static final String Port_of_Loading = "Port of Loading";
 	public static final String Port_of_Discharge = "Port of Discharge";
@@ -1031,9 +1032,14 @@ public class StringConstants {
 	public static final String Request_Issue_LC = "Request Issue LC";
 	public static final String Agent = "Agent";
 	public static final String Remark = "Remark";
-	public static final String Deliver = "Deliver";
+	public static final String Export_Deliver = "Export Deliver";
+	public static final String Export_Issuer = "Export Issuer";
+	public static final String Import_Deliver = "Import Deliver";
+	public static final String Import_Issuer = "Import Issuer";
 	// LoiView
+	public static final String LOI_INFO = "LOI Information";
 	public static final String New_LOI = "New LOI";
+	public static final String LC_Status = "LC Status";
 	public static final String Allocate = "Allocate";
 	public static final String Copy_Data = "Copy Data";
 	public static final String Unit = "Unit";

@@ -50,6 +50,7 @@ public class LoiView extends CustomComponent {
 	private void initEvetn() {
 		addLoi.addClickListener(e -> {
 			AddLoiWindow window = context.getBean(AddLoiWindow.class);
+			window.setWidth("1600");
 			Loi loi = new Loi();
 			loi.setContract(contract);
 			window.initData(loi);
@@ -95,7 +96,7 @@ public class LoiView extends CustomComponent {
 		table.setColumnHeader("id", StringConstants.Id);
 		table.setColumnHeader("contractRef", StringConstants.CONTRACT_REFERENCE);
 		table.setColumnHeader("agent", StringConstants.Agent);
-		table.setColumnHeader("deliver", StringConstants.Deliver);
+		table.setColumnHeader("deliver", StringConstants.Import_Deliver);
 		table.setColumnHeader("status", StringConstants.STATUS);
 		table.setColumnHeader("remark", StringConstants.Remark);
 		table.setColumnHeader("action", StringConstants.ACTION);
@@ -151,6 +152,7 @@ public class LoiView extends CustomComponent {
 				editButton.setStyleName("link");
 				editButton.addClickListener(e -> {
 					AddLoiWindow window = context.getBean(AddLoiWindow.class);
+					window.setWidth("1600");
 					window.initData(loi);
 					UI.getCurrent().addWindow(window);
 				});
