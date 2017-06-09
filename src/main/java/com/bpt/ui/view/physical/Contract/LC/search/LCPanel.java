@@ -219,7 +219,7 @@ public class LCPanel extends CustomComponent {
 
 		table.setColumnHeader("lxStatus", StringConstants.STATUS);
 		table.setColumnHeader("resourceRef", StringConstants.RESOURCE_REF);
-		table.setColumnHeader("contractRef", StringConstants.CONTRACT_REFERENCE);
+		table.setColumnHeader("contractRef", StringConstants.CONTRACT_REFERENCEE);
 		table.setColumnHeader("lcNo", StringConstants.LC_No);
 		table.setColumnHeader("lcDate", StringConstants.LC_Date);
 		table.setColumnHeader("beneficiary", StringConstants.Beneficiary);
