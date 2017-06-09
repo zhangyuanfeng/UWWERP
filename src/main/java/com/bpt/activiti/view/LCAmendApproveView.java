@@ -15,17 +15,20 @@ import com.bpt.entity.LetterofcreditHist;
 import com.bpt.service.LCResourceHistService;
 import com.bpt.service.LCResourceService;
 import com.bpt.service.LetterofcreditHistoryService;
+import com.bpt.ui.view.physical.Contract.BrowContractDetailWindow;
 import com.bpt.util.NumberUtils;
 import com.constant.StringConstants;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.spring.annotation.UIScope;
 import com.vaadin.ui.Alignment;
+import com.vaadin.ui.Button;
 import com.vaadin.ui.CustomComponent;
 import com.vaadin.ui.GridLayout;
 import com.vaadin.ui.HorizontalLayout;
 import com.vaadin.ui.Label;
 import com.vaadin.ui.Panel;
 import com.vaadin.ui.Table;
+import com.vaadin.ui.UI;
 import com.vaadin.ui.VerticalLayout;
 import com.vaadin.ui.Table.ColumnGenerator;
 
@@ -114,9 +117,12 @@ public class LCAmendApproveView extends CustomComponent {
 	private LCResourceHistService lcResourceHistService;
 
 	private BeanItemContainer<LcResourceHistMapping> lcResourceHistMappingContainer;
+	
+	private ApplicationContext context;
 
 	public LCAmendApproveView(@Autowired ApplicationContext context) {
 		super(); // Set window caption
+		this.context = context;
 		lcResourceService = context.getBean(LCResourceService.class);
 		letterofcreditHistoryService = context.getBean(LetterofcreditHistoryService.class);
 
@@ -550,7 +556,14 @@ public class LCAmendApproveView extends CustomComponent {
 			@Override
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
 				LcResourceMapping elementData = (LcResourceMapping) itemId;
-				return new Label(elementData.getResource().getContract().getContractId());
+				Button btn = new Button(elementData.getResource().getResourceRef());
+		    	btn.addStyleName("link erp-txt-blue");
+		    	btn.addClickListener((e)->{
+		    		BrowContractDetailWindow window = context.getBean(BrowContractDetailWindow.class);
+					window.initBrowseData(elementData.getResource().getContract());					
+					UI.getCurrent().addWindow(window);
+		    	});
+				return btn;
 
 			}
 		});
