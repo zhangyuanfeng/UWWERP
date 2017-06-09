@@ -9,10 +9,7 @@ letterofcredit.id AS 'lcId',
 	beneficiarycompany.company_code AS 'beneficiary',
 	counterCompanyCodecompany.company_code AS 'counterCompanyCode',
 	ref.`name` AS 'commodity',
-	FORMAT(
-		letterofcredit.lc_amount / lcquantity.quantity,
-		2
-	) AS 'price',
+	lm.provisional_price AS 'price',
 	lcquantity.quantity AS 'quantity',
 	letterofcredit.lc_amount AS 'amount',
 	issuingBankcompany.company_code AS 'issuingBank',
@@ -23,6 +20,7 @@ letterofcredit.doc_recive_date AS 'documentsPresentationDate',
 	ref.team_name AS 'group'
 FROM
 	letterofcredit
+LEFT JOIN lc_resource_mapping lm ON letterofcredit.id = lm.lc_id	
 LEFT JOIN item statusitem ON statusitem.id = letterofcredit.status_id
 LEFT JOIN item settlementitem ON settlementitem.id = letterofcredit.settlement_times
 LEFT JOIN (
