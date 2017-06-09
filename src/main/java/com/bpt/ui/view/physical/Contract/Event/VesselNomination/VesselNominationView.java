@@ -10,6 +10,7 @@ import org.springframework.context.ApplicationContext;
 import org.springframework.stereotype.Component;
 
 import com.bpt.entity.ContractShipmentEvent;
+import com.bpt.entity.Contractresource;
 import com.bpt.ui.view.BaseView;
 import com.bpt.ui.view.physical.Contract.ContractView;
 import com.bpt.ui.view.physical.Contract.Event.AbstractEventView;
@@ -31,6 +32,7 @@ public class VesselNominationView extends AbstractEventView implements BaseView 
 	private List<VesselNominationCard> cards = new ArrayList<>();
 	private VerticalLayout cardLayout;
 	private Button submtit;
+
 	@Autowired
 	private ApplicationContext context;
 
@@ -55,6 +57,7 @@ public class VesselNominationView extends AbstractEventView implements BaseView 
 			submitAfter();
 			NotificationUtil.success("Sumbit success!");
 		});
+
 	}
 
 	private void initUI() {
@@ -81,7 +84,6 @@ public class VesselNominationView extends AbstractEventView implements BaseView 
 
 	public void init(List<ContractShipmentEvent> contractShipmentEvents) {
 		cardLayout.removeAllComponents();
-
 		int index = 1;
 		for (ContractShipmentEvent contractShipmentEvent : contractShipmentEvents) {
 			VesselNominationCard card = context.getBean(VesselNominationCard.class, this);
@@ -89,6 +91,18 @@ public class VesselNominationView extends AbstractEventView implements BaseView 
 			cardLayout.addComponent(card);
 			cards.add(card);
 			index++;
+		}
+
+		if (contractShipmentEvents.size() > 1) {
+			// 获取第一个卡片
+			VesselNominationCard card = cards.get(0);
+			card.setBtnVisible(true);
+		}
+	}
+	
+	public void copyData(ContractShipmentEvent event){
+		for(VesselNominationCard card:cards){
+			card.updateData(event);
 		}
 	}
 

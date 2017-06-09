@@ -1333,4 +1333,8 @@ public class StringConstants {
 	public static final String LongTermContractCreate_Date = "Long Term Contract Create Date";
 	
 	
+	
+	
+	
+	public static final String Copy_To_Rest = "Copy To Rest";
 }
