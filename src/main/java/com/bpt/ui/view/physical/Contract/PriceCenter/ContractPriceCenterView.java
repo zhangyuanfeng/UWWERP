@@ -487,8 +487,6 @@ public class ContractPriceCenterView extends CustomComponent {
 			// 璁剧疆琛ㄦ牸楂樺害
 			provisionalPriceTable.setPageLength(provisionalPriceContainer.size());
 
-			DecimalFormat decimalFormat1 = new DecimalFormat("#,##0.00");
-
 			provisionalSave.addClickListener(e -> {
 				if (provisionaltypicalValueList.size() == 0) {
 					return;
@@ -520,10 +518,14 @@ public class ContractPriceCenterView extends CustomComponent {
 					NotificationUtil.errorrYellowCenter("There is no data in this Provisional Price.");
 					return;
 				}
+				
+				Double unitPrice = NumberUtils.parseDouble(provisionalunitValueLabel.getValue().replaceAll(",", ""));
+				
+				Double unitAmount = NumberUtils.parseDouble(provisionalunitValueLabel.getValue().replaceAll(",", ""));
 
 				ApprovePriceViewWindow approvePriceViewWindow = new ApprovePriceViewWindow(context);
 				approvePriceViewWindow.initData(resourceItem, provisionalparameterPeriod.getValue().toString(),
-						provisionalQuantityPeriod.getValue().toString(), typicalValueList);
+						provisionalQuantityPeriod.getValue().toString(), typicalValueList, unitPrice, unitAmount);
 				approvePriceViewWindow.setWidth("800px");
 				UI.getCurrent().addWindow(approvePriceViewWindow);
 
@@ -677,9 +679,13 @@ public class ContractPriceCenterView extends CustomComponent {
 					return;
 				}
 				
+				Double unitPrice = NumberUtils.parseDouble(finalunitValueLabel.getValue().replaceAll(",", ""));
+				
+				Double unitAmount = NumberUtils.parseDouble(finaltotalValueLabel.getValue().replaceAll(",", ""));
+				
 				ApprovePriceViewWindow approvePriceViewWindow = new ApprovePriceViewWindow(context);
 				approvePriceViewWindow.initData(resourceItem, finalparameterPeriod.getValue().toString(),
-						finalQuantityPeriod.getValue().toString(), typicalValueList);
+						finalQuantityPeriod.getValue().toString(), typicalValueList, unitPrice, unitAmount);
 				approvePriceViewWindow.setWidth("800px");
 				UI.getCurrent().addWindow(approvePriceViewWindow);
 
@@ -946,7 +952,7 @@ public class ContractPriceCenterView extends CustomComponent {
 		Double totalValue = 0.0;
 		Double unitPrice = 0.0;
 
-		DecimalFormat decimalFormat = new DecimalFormat("#,##0.00");
+		DecimalFormat decimalFormat = new DecimalFormat("###,###,###,###,##0.00###");
 
 		PriceIndex priceIndex = priceComponentService.findByComponentCode("WMT");
 		ResourceComponent resourceComponent = resourceComponentService
