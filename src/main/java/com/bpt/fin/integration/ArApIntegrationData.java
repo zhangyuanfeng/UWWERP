@@ -59,7 +59,7 @@ public class ArApIntegrationData {
 		setVendorCode(vendorCode);
 		setDescription(description);
 		setCcy(ccy);
-		setxRate(xRate);
+		setXRate(xRate);
 		setOriginalAMT(originalAMTExTax);
 		setOriginalTaxAMT(originalTaxAMT);
 		setOriginalAMTExTax(originalAMTExTax);
@@ -127,10 +127,10 @@ public class ArApIntegrationData {
 	public void setCcy(String ccy) {
 		this.ccy = ccy;
 	}
-	public Double getxRate() {
+	public Double getXRate() {
 		return xRate;
 	}
-	public void setxRate(Double xRate) {
+	public void setXRate(Double xRate) {
 		this.xRate = xRate;
 	}
 	public Double getOriginalAMT() {

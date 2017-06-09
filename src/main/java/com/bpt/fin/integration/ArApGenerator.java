@@ -47,11 +47,19 @@ public class ArApGenerator {
 				Object valObj = getMethod.invoke(data);
 				
 				String attrName = (String)field.get(new FinIntegrationConst());
-				Attr attr = doc.createAttribute(attrName);
-				System.out.println(attrName);
-				System.out.println(valObj);
-				attr.setValue(valObj.toString());
-				invoiceElement.setAttributeNode(attr);
+				Element element = doc.createElement(attrName);
+//				Attr attr = doc.createAttribute(attrName);
+//				System.out.println(attrName);
+//				System.out.println(valObj);
+//				attr.setValue(valObj.toString()); 
+				if(valObj == null){
+					
+				}else if(valObj instanceof String){
+					element.appendChild(doc.createCDATASection(valObj.toString()));
+				}else{
+					element.appendChild(doc.createTextNode(valObj.toString()));
+				}
+				invoiceElement.appendChild(element);
 			}
 			
 			

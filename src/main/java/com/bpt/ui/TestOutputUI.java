@@ -43,7 +43,7 @@ public class TestOutputUI extends UI {
 				"RS",
 				"CC",
 				"VC",
-				"DESC",
+				null,
 				"CNY",
 				new Double(1.0),
 				new Double(10.0),
