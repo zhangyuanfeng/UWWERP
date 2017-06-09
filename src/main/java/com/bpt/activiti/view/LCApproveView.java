@@ -14,6 +14,7 @@ import com.bpt.entity.LcResourceMapping;
 import com.bpt.entity.Letterofcredit;
 import com.bpt.service.ContractEventFileService;
 import com.bpt.service.LCResourceService;
+import com.bpt.ui.view.physical.Contract.LC.BrowseLCWindow;
 import com.bpt.util.FtpFileReceiver;
 import com.bpt.util.NumberUtils;
 import com.constant.StringConstants;
@@ -33,6 +34,7 @@ import com.vaadin.ui.Table;
 import com.vaadin.ui.Upload;
 import com.vaadin.ui.VerticalLayout;
 import com.vaadin.ui.Table.ColumnGenerator;
+import com.vaadin.ui.UI;
 
 @SuppressWarnings("serial")
 @Component
@@ -78,6 +80,7 @@ public class LCApproveView extends CustomComponent {
 	private ContractEventFileService contractEventFileService;
 	private Set<ContractEventFile> contractEventFileList = new HashSet<ContractEventFile>();
 	private BeanItemContainer<ContractEventFile> contractEventFileContainer;
+	private Letterofcredit letterofcredit;
 	/* 文件上传 */
 	private Upload upload;
 	private FtpFileReceiver receiver;
@@ -101,7 +104,25 @@ public class LCApproveView extends CustomComponent {
 		panel.setContent(mainLayout);
 		mainLayout.setSpacing(true);
 		mainLayout.setMargin(true);
-
+		// LC浏览的布局
+		HorizontalLayout headerLayout = new HorizontalLayout();
+		headerLayout.setSizeFull();
+		Label PriceDetailLayer = new Label("Detail");
+		// LC浏览按钮
+		Button btnChain = new Button("LC Information");
+		btnChain.addStyleName("erp-btn erp-primary");
+		btnChain.setIcon(FontAwesome.CHAIN);
+		headerLayout.addComponents(PriceDetailLayer,btnChain);
+		headerLayout.setComponentAlignment(PriceDetailLayer, Alignment.MIDDLE_LEFT);
+		headerLayout.setComponentAlignment(btnChain, Alignment.MIDDLE_RIGHT);
+		mainLayout.addComponent(headerLayout);
+		// LC浏览按钮的点击事件
+		btnChain.addClickListener((e)->{
+			BrowseLCWindow browseLCWindow = new BrowseLCWindow(context);
+			browseLCWindow.initBrowseData(letterofcredit);
+			browseLCWindow.setWidth("1200px");
+			UI.getCurrent().addWindow(browseLCWindow);
+		});
 		// 表单布局
 		GridLayout gridLayout = new GridLayout(6, 10);
 		mainLayout.addComponents(gridLayout);
@@ -395,8 +416,6 @@ public class LCApproveView extends CustomComponent {
 		table.setColumnHeader("uploadTime", StringConstants.File_Upload_Time);
 		table.setColumnHeader("action", StringConstants.ACTION);
 
-		table.setWidth("100%");
-
 		table.addGeneratedColumn("action", new ColumnGenerator() {
 			@Override
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
@@ -406,8 +425,10 @@ public class LCApproveView extends CustomComponent {
 				Button downloadButton = new Button(FontAwesome.DOWNLOAD);
 				String oldname = contractEventFile.getFileName();
 				String newName = contractEventFile.getFileLocation();
+
 				FileDownloader fileDownloader = new FileDownloader(
 						new StreamResource(context.getBean(FtpSource.class, newName), oldname));
+
 				fileDownloader.extend(downloadButton);
 
 				operationLayout.addComponents(downloadButton);
@@ -439,14 +460,7 @@ public class LCApproveView extends CustomComponent {
 		// table.setColumnHeader("totalamount","Total Amount");
 		// table.setColumnHeader("latestShipmentDate","Latest Shipment Date");
 
-		table.addGeneratedColumn("contractRef", new ColumnGenerator() { // or
-																		// instead
-																		// of
-																		// "Action"
-																		// you
-																		// can
-																		// add
-																		// ""
+		table.addGeneratedColumn("contractRef", new ColumnGenerator() { 
 			@Override
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
 				LcResourceMapping elementData = (LcResourceMapping) itemId;
@@ -455,14 +469,8 @@ public class LCApproveView extends CustomComponent {
 			}
 		});
 
-		table.addGeneratedColumn("quantity", new ColumnGenerator() { // or
-																		// instead
-																		// of
-																		// "Action"
-																		// you
-																		// can
-																		// add
-																		// ""
+
+		table.addGeneratedColumn("quantity", new ColumnGenerator(){
 			@Override
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
 				DecimalFormat df = new DecimalFormat("###,###,##0.00");
@@ -473,14 +481,7 @@ public class LCApproveView extends CustomComponent {
 			}
 		});
 
-		table.addGeneratedColumn("allquantity", new ColumnGenerator() { // or
-																		// instead
-																		// of
-																		// "Action"
-																		// you
-																		// can
-																		// add
-																		// ""
+		table.addGeneratedColumn("allquantity", new ColumnGenerator() { 
 			@Override
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
 				LcResourceMapping elementData = (LcResourceMapping) itemId;
@@ -488,7 +489,9 @@ public class LCApproveView extends CustomComponent {
 				StringBuffer sb = new StringBuffer();
 				sb.append(df.format(elementData.getQunatity()));
 				if (elementData.getPositiveTolerance() != null)
+
 					sb.append(" ").append("+").append(df.format(elementData.getPositiveTolerance())).append("%");
+
 				if (elementData.getNegativeTolerance() != null)
 					sb.append(elementData.getPositiveTolerance() == null ? " " : "/").append("-")
 							.append(df.format(elementData.getNegativeTolerance())).append("%");
@@ -498,11 +501,7 @@ public class LCApproveView extends CustomComponent {
 			}
 		});
 
-		table.addGeneratedColumn("price", new ColumnGenerator() { // or instead
-																	// of
-																	// "Action"
-																	// you can
-																	// add ""
+		table.addGeneratedColumn("price", new ColumnGenerator() { 
 			@Override
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
 				LcResourceMapping elementData = (LcResourceMapping) itemId;
@@ -512,14 +511,7 @@ public class LCApproveView extends CustomComponent {
 			}
 		});
 
-		table.addGeneratedColumn("ppCalculation", new ColumnGenerator() { // or
-																			// instead
-																			// of
-																			// "Action"
-																			// you
-																			// can
-																			// add
-																			// ""
+		table.addGeneratedColumn("ppCalculation", new ColumnGenerator() { 
 			@Override
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
 				LcResourceMapping elementData = (LcResourceMapping) itemId;
@@ -551,8 +543,9 @@ public class LCApproveView extends CustomComponent {
 
 	public void initBrowseData(Letterofcredit letterofcredit) {
 		SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
-		DecimalFormat df = new DecimalFormat("###,###,##0.00");
 
+		DecimalFormat df = new DecimalFormat("###,###,##0.00");
+		this.letterofcredit = letterofcredit;
 		ImportedLabel.setValue(letterofcredit.getImported());
 		if (letterofcredit.getRequestDate() != null)
 			RequestDateLabel.setValue(sdf.format(letterofcredit.getRequestDate()));
