@@ -2,12 +2,14 @@ package com.bpt.service;
 
 import java.util.ArrayList;
 import java.util.List;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.cache.annotation.CacheConfig;
 import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.cache.annotation.CachePut;
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
+
 import com.bpt.entity.Contract;
 import com.bpt.entity.ContractCost;
 import com.bpt.entity.ContractInvoice;
@@ -17,6 +19,7 @@ import com.bpt.entity.ItemGroup;
 import com.bpt.entity.Ladingbill;
 import com.bpt.repository.ContractCostRepository;
 import com.bpt.repository.ContractInvoiceDetailRepository;
+import com.bpt.util.ObjectUtils;
 import com.bpt.util.StringUtils;
 import com.constant.ItemConstants;
 
@@ -35,6 +38,29 @@ public class ContractCostService {
 	public ContractCost findById(int id) {
 		return contractCostRepository.findById(id);
 	}
+	
+	public ContractCost findByContractresourceAndCostTypeAndQuantityPeriodAndParameterPeriod(
+            Contractresource contractResource, Item costType, String quantityPeriodName, String parameterPeriodName) {
+        if (contractResource == null || costType == null 
+                || StringUtils.isTrimEmpty(quantityPeriodName)
+                || StringUtils.isTrimEmpty(parameterPeriodName))
+            return null;
+			
+        quantityPeriodName = StringUtils.formatSpaces(quantityPeriodName).toLowerCase();
+        parameterPeriodName = StringUtils.formatSpaces(parameterPeriodName).toLowerCase();
+		
+        Item status = new Item();
+        status.setId(ItemConstants.ITEM_COST_CANCEL);
+		
+        List<ContractCost> list = 
+                contractCostRepository.findByContractresourceAndCostTypeAndQuantityPeriodAndParameterPeriod(
+                        contractResource, costType, quantityPeriodName, parameterPeriodName, status);
+		
+        if (ObjectUtils.isEmpty(list))
+            return null;
+				
+        return list.get(0);
+    }
 
 	public String findContractContractIdById(Integer id) {
 		return contractCostRepository.findContractContractIdById(id);
