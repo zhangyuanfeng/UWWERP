@@ -59,7 +59,10 @@ public class MarketElementFile {
 		List<Map<String, String>> marketElementTmpList = new ArrayList<>();
 		marketElementList.put("marketElementList", marketElementTmpList);
 
-		List<PriceIndex> priceIndexList = priceComponentService.findAll();
+		Item type = new Item();
+		type.setId(ItemConstants.ITEM_Market_Index);
+		
+		List<PriceIndex> priceIndexList = priceComponentService.findByComponentType(type);
 		if (ObjectUtils.isEmpty(priceIndexList)) 
 			return map;
 		
