@@ -29,6 +29,8 @@ public class TaskRespond {
 	private Task task;
 	
 	private HistoricTaskInstance histTask;
+	
+	private boolean action;
 
 	public String getTaskId() {
 		return taskId;
@@ -92,6 +94,14 @@ public class TaskRespond {
 
 	public void setHistTask(HistoricTaskInstance histTask) {
 		this.histTask = histTask;
+	}
+
+	public boolean isAction() {
+		return action;
+	}
+
+	public void setAction(boolean action) {
+		this.action = action;
 	}
 	
 	

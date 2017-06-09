@@ -773,6 +773,7 @@ public class StringConstants {
 
 	// AmendContractEditWindow
 	public static final String CONTRACT_REFERENCE = "Resource Ref";
+	public static final String OFFER_REFERENCE = "Offer Ref";
 	public static final String BUY_SELL = "Buy/Sell";
 	public static final String Offer_Counterparty = "Offer Counterparty";
 	public static final String Contract_Counterparty = "Contract Counterparty";
@@ -1220,8 +1221,9 @@ public class StringConstants {
 	public static final String Expire_Date = "Expire Date";
 	public static final String Usage_Date = "Usage Date";
 	public static final String Home_Page = "Home Page";
-	public static final String My_Reject_Task = "My Rejected Task";
-	public static final String My_Approval_Task = "My Approval Task";
+	public static final String My_Reject_Task = "Rejected Task";
+	public static final String My_Approval_Task = "Approval Task";
+	public static final String My_Notice_Task = "Notice";
 	public static final String Submit_By = "Submit By";
 	public static final String Task_Time = "Task Time";
 	public static final String Reject_Time = "Rejected Time";

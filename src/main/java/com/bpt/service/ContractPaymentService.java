@@ -27,10 +27,9 @@ public class ContractPaymentService {
 	}
 
 	public String findPaymentRefById(Integer id) {
-		// return contractPaymentRepository.findPaymentRefById(id);
-		ContractPayment payment = contractPaymentRepository.findById(id);
-		if(payment!=null){
-			return payment.getPaymentRef();
+		ContractPayment contractPayment = contractPaymentRepository.findById(id);
+		if(contractPayment!=null){
+			return contractPayment.getPaymentRef();
 		}else{
 			return "";
 		}
