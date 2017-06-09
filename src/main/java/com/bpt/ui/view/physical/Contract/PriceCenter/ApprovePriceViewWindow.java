@@ -338,12 +338,15 @@ public class ApprovePriceViewWindow extends Window {
 	}
 	
 	public void initData(Contractresource contractResource, String ParameterPeriod, String QuantityPeriod, 
-			List<ContractResourcePrice> typicalValueList) {
+			List<ContractResourcePrice> typicalValueList, Double unitPrice, Double unitAmount) {
 		this.QuantityPeriod = QuantityPeriod;
 		QuantityPeriodLabel.setValue("Quantity Period:" + QuantityPeriod);
 
 		this.ParameterPeriod = ParameterPeriod;
 		ParameterPeriodLabel.setValue("Parameter Period:" + ParameterPeriod);
+		
+		this.unitPrice = unitPrice;
+		this.unitAmount = unitAmount;
 		
 		container.removeAllItems();
 		if (ObjectUtils.isEmpty(typicalValueList)) {
