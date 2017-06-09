@@ -45,12 +45,11 @@ import com.bpt.entity.Contractresource;
 import com.bpt.entity.Item;
 import com.bpt.entity.Ladingbill;
 import com.bpt.entity.User;
-import com.bpt.entity.UserMemeber;
 import com.bpt.service.BillLadingService;
-import com.bpt.service.CompanyService;
 import com.bpt.service.ContractInvoiceDetailService;
 import com.bpt.service.ContractPaymentDetailService;
 import com.bpt.service.ContractShipmentEventService;
+import com.bpt.service.ContractresourceService;
 import com.bpt.service.UserMemeberService;
 import com.bpt.util.StringUtils;
 import com.constant.ItemConstants;
@@ -72,9 +71,9 @@ public class ContractPaymentWordTemplate implements ContractPaymentTemplate {
     @Autowired
     private BillLadingService billLadingService;
     @Autowired
-    private CompanyService companyService;
-    @Autowired
     private ContractShipmentEventService contractShipmentEventService;
+    @Autowired
+    private ContractresourceService contractresourceService;
     @Autowired
     private UserMemeberService userMemberService;
     @Autowired
@@ -189,11 +188,17 @@ public class ContractPaymentWordTemplate implements ContractPaymentTemplate {
             }
             
             BigDecimal percentage = new BigDecimal(0);
-            if (contractInvoice.getAmount() != null && contractInvoice.getAmount().doubleValue() != 0) {
-            	percentage = new BigDecimal(contractPaymentDetail.getAmount())
-                    	.divide(new BigDecimal(contractInvoice.getAmount()), 1, BigDecimal.ROUND_HALF_UP);
+            if (contractInvoice.getAmount() != null && contractInvoice.getAmount().doubleValue() != 0 
+            		&& contractPaymentDetail.getAmount() != null && contractPaymentDetail.getAmount().doubleValue() != 0) {
+            	percentage = new BigDecimal(contractPaymentDetail.getAmount()).multiply(new BigDecimal(100))
+                    	.divide(new BigDecimal(contractInvoice.getAmount()), 2, BigDecimal.ROUND_HALF_UP);
+            	
                 if (percentage.compareTo(new BigDecimal(1)) >= 0) {
                 	percentage = percentage.setScale(0, BigDecimal.ROUND_HALF_UP);
+    			} else if (percentage.compareTo(new BigDecimal(0.1)) >= 0) {
+    				percentage = percentage.setScale(1, BigDecimal.ROUND_HALF_UP);
+    			} else {
+                	percentage = new BigDecimal(0.1).setScale(1, BigDecimal.ROUND_HALF_UP);
     			}
             }
             
@@ -219,9 +224,10 @@ public class ContractPaymentWordTemplate implements ContractPaymentTemplate {
         deleteChar(countractRef);
         
         count = 0;
+        List<Contractresource> cpresourceList = new ArrayList<Contractresource>();
         
         Set<String> dateSet = new HashSet<String>();
-        Set<String> regardAsSet = new HashSet<String>();
+        Set<String> resourceRefSet = new HashSet<String>();
         for (Contractresource contractresource : resourceList) {
         	List<ContractShipmentEvent> events = 
                     contractShipmentEventService.findByContractresourceAndEventId(contractresource, eventType);
@@ -269,22 +275,15 @@ public class ContractPaymentWordTemplate implements ContractPaymentTemplate {
         	quantity.append(count == 0 ? "" : (char) 10);
         	issueDate.append(count == 0 ? "" : (char) 10);
         	
-        	Contractresource resource = contractresource.getCounterpartyResource();
-        	if (resource != null 
-        			&& resource.getContract() != null 
-        			&& resource.getContract().getRegardCounterpartyId() != null) {
-        		String u = "WMT";
-            	if (resource.getUint() != null)
-            		u = contractresource.getUint().getName();
-            	
-        		regardAs.append(contractresource.getResourceRef()).append(" ")
-        		.append("销售").append(resource.getContract().getRegardCounterpartyId().getCompanyCode()).append(" ")
-        		.append(resource.getQuantity() == null ? "" : df.format(resource.getQuantity())).append(u);
+        	List<Contractresource> tmpList = contractresourceService.findByCounterpartyResource(contractresource);
+        	for (Contractresource resource : tmpList) {
+        		if (resourceRefSet.contains(resource.getResourceRef())) {
+        			continue ;
+        		}
         		
-        		regardAsSet.add(resource.getContract().getRegardCounterpartyId().getCompanyCode());
+        		cpresourceList.add(resource);
+        		resourceRefSet.add(resource.getResourceRef());
         	}
-        	
-        	regardAs.append(count == 0 ? "" : (char) 10);
         	
         	count ++;
         }
@@ -292,6 +291,25 @@ public class ContractPaymentWordTemplate implements ContractPaymentTemplate {
         deleteChar(shipName);
         deleteChar(resourceRef);
         deleteChar(commodityName);
+        
+        count  = 0;
+        for (Contractresource resource : cpresourceList) {
+        	if (resource != null 
+        			&& resource.getContract() != null 
+        			&& resource.getContract().getRegardCounterpartyId() != null) {
+        		String u = "WMT";
+            	if (resource.getUint() != null)
+            		u = resource.getUint().getName();
+            	
+        		regardAs.append(resource.getResourceRef()).append(" ")
+        		.append("销售").append(resource.getContract().getRegardCounterpartyId().getCompanyCode()).append(" ")
+        		.append(resource.getQuantity() == null ? "" : df.format(resource.getQuantity())).append(u);
+        		
+        		regardAs.append(count == 0 ? "" : (char) 10);
+        		
+        		count ++;
+        	}
+        }
         
         // BE-349 公司名称统一为 PSU付款联系单
         contractPaymentMap.put("${CompanyCode}", "PSU");
@@ -343,12 +361,10 @@ public class ContractPaymentWordTemplate implements ContractPaymentTemplate {
         // 下家 
         // 如有销售合同显示合同买方“Regard as”,如多个要分别对应销售的资源和买方及相对应的数量
         contractPaymentMap.put("${RegardAs}", regardAs.toString());
-        if (ObjectUtils.isEmpty(regardAsSet)) {
+        if (ObjectUtils.isEmpty(resourceRefSet)) {
         	contractPaymentMap.put("${RegardAs}", "暂无");
         } else
-        if (regardAsSet.size() == 1) {
-        	contractPaymentMap.put("${RegardAs}", (String) regardAsSet.toArray()[0]);
-        }
+
         // 最晚付款日
         contractPaymentMap.put("${DueDate}",
                 contractPayment.getPaymentDueDate() == null ? "" : sdf.format(contractPayment.getPaymentDueDate()));
