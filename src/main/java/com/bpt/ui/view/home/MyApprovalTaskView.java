@@ -23,6 +23,7 @@ import org.springframework.stereotype.Component;
 import org.tepi.filtertable.paged.PagedFilterTable;
 
 import com.bpt.entity.ContractCost;
+import com.bpt.entity.Loi;
 import com.bpt.entity.User;
 import com.bpt.service.CompanyService;
 import com.bpt.service.ContractCostService;
@@ -30,6 +31,7 @@ import com.bpt.service.ContractInvoiceService;
 import com.bpt.service.ContractPaymentService;
 import com.bpt.service.ContractService;
 import com.bpt.service.LCService;
+import com.bpt.service.LoiService;
 import com.bpt.ui.view.BaseView;
 import com.bpt.ui.view.activiti.NoticeView;
 import com.bpt.ui.view.activiti.TaskView;
@@ -90,6 +92,8 @@ public class MyApprovalTaskView extends CustomComponent implements BaseView,LCFi
     public RuntimeService runtimeService;
 	@Autowired
 	private CompanyService companyService;
+	@Autowired
+	private LoiService loiService;
     @Autowired
     public ApplicationContext context;
     
@@ -116,6 +120,7 @@ public class MyApprovalTaskView extends CustomComponent implements BaseView,LCFi
 		contractInvoiceService = context.getBean(ContractInvoiceService.class);
 		contractPaymentService = context.getBean(ContractPaymentService.class);
 		companyService = context.getBean(CompanyService.class); 
+		loiService = context.getBean(LoiService.class); 
 		init();
 	}
     
@@ -198,6 +203,11 @@ public class MyApprovalTaskView extends CustomComponent implements BaseView,LCFi
 				refNo = contractInvoiceService.findInvoiceRefById(NumberUtils.parseInt(costId));
 			} else if (costType.equals("Company")) {
 				refNo = companyService.findById(NumberUtils.parseInt(costId)).getCompanyName();
+			}else if (costType.equals("LOI")) {
+				Loi loi = loiService.findById(NumberUtils.parseInt(costId));
+				if(loi !=null){
+					refNo = loi.getContract().getContractId();
+				}
 			}
 			
 			taskRespond.setTaskRef(refNo);

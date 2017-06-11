@@ -23,6 +23,7 @@ import org.springframework.stereotype.Component;
 import org.tepi.filtertable.paged.PagedFilterTable;
 
 import com.bpt.entity.ContractCost;
+import com.bpt.entity.Loi;
 import com.bpt.entity.User;
 import com.bpt.service.CompanyService;
 import com.bpt.service.ContractCostService;
@@ -30,6 +31,7 @@ import com.bpt.service.ContractInvoiceService;
 import com.bpt.service.ContractPaymentService;
 import com.bpt.service.ContractService;
 import com.bpt.service.LCService;
+import com.bpt.service.LoiService;
 import com.bpt.ui.view.BaseView;
 import com.bpt.ui.view.activiti.NoticeView;
 import com.bpt.ui.view.activiti.TaskView;
@@ -92,7 +94,8 @@ public class MyRejectTaskView extends CustomComponent implements BaseView,LCFina
 	private CompanyService companyService;
     @Autowired
     public ApplicationContext context;
-    
+	@Autowired
+	private LoiService loiService;
 	private BeanItemContainer<TaskRespond> container;
     
     // private Table table;
@@ -116,6 +119,7 @@ public class MyRejectTaskView extends CustomComponent implements BaseView,LCFina
 		contractInvoiceService = context.getBean(ContractInvoiceService.class);
 		contractPaymentService = context.getBean(ContractPaymentService.class);
 		companyService = context.getBean(CompanyService.class); 
+		loiService = context.getBean(LoiService.class); 
 		init();
 	}
     
@@ -196,6 +200,11 @@ public class MyRejectTaskView extends CustomComponent implements BaseView,LCFina
 				refNo = contractInvoiceService.findInvoiceRefById(NumberUtils.parseInt(costId));
 			} else if (costType.equals("Company")) {
 				refNo = companyService.findById(NumberUtils.parseInt(costId)).getCompanyName();
+			}else if (costType.equals("LOI")) {
+				Loi loi = loiService.findById(NumberUtils.parseInt(costId));
+				if(loi !=null){
+					refNo = loi.getContract().getContractId();
+				}
 			}
 			
 			taskRespond.setTaskRef(refNo);
@@ -221,7 +230,7 @@ public class MyRejectTaskView extends CustomComponent implements BaseView,LCFina
 				+ "union  select * from act_hi_taskinst where #{userId3} in (select USER_ID_ from act_id_membership where GROUP_ID_ = '1010202') AND "
 				+ " ASSIGNEE_ in (select USER_ID_ from act_id_membership where GROUP_ID_ = '1010201') "
 				+ "AND ID_ IN ("
-				+"select TASK_ID_ from act_hi_varinst where NAME_ = 'result' AND TEXT_ = 'Approve' ) "
+				+"select TASK_ID_ from act_hi_varinst where NAME_ = 'result' AND TEXT_ = 'Reject' ) "
 				+ "AND END_TIME_ > date_sub(curdate(),interval 7 day) order by END_TIME_ desc";
 		List<HistoricTaskInstance> list = historyService.createNativeHistoricTaskInstanceQuery().sql(sql2).
 				parameter("userId", (String) user.getUserid()).parameter("userId2", (String) user.getUserid()).parameter("userId3", (String) user.getUserid())

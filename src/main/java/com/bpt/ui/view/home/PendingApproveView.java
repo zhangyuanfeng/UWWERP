@@ -16,6 +16,7 @@ import org.springframework.stereotype.Component;
 import org.tepi.filtertable.paged.PagedFilterTable;
 
 import com.bpt.entity.ContractCost;
+import com.bpt.entity.Loi;
 import com.bpt.entity.User;
 import com.bpt.service.CompanyService;
 import com.bpt.service.ContractCostService;
@@ -24,6 +25,7 @@ import com.bpt.service.ContractPaymentService;
 import com.bpt.service.ContractService;
 import com.bpt.service.ContractShipmentEventService;
 import com.bpt.service.LCService;
+import com.bpt.service.LoiService;
 import com.bpt.ui.view.BaseView;
 import com.bpt.ui.view.activiti.ApprovalView;
 import com.bpt.ui.view.activiti.NoticeView;
@@ -82,7 +84,8 @@ public class PendingApproveView extends CustomComponent implements BaseView, LCF
 	private ContractShipmentEventService contractShipmentEventService;
 	@Autowired
 	private CompanyService companyService;
-
+	@Autowired
+	private LoiService loiService;
 	private BeanItemContainer<TaskRespond> container;
 
 	// private Table table;
@@ -107,6 +110,7 @@ public class PendingApproveView extends CustomComponent implements BaseView, LCF
 		contractPaymentService = context.getBean(ContractPaymentService.class);
 		contractShipmentEventService = context.getBean(ContractShipmentEventService.class);
 		companyService = context.getBean(CompanyService.class); 
+		loiService = context.getBean(LoiService.class); 
 		init();
 	}
 
@@ -185,6 +189,11 @@ public class PendingApproveView extends CustomComponent implements BaseView, LCF
 			public Object generateCell(CustomTable source, Object itemId, Object columnId) {
 				TaskRespond taskRespond = (TaskRespond) itemId;
 				Button Approve = new Button("Action");
+				if(taskRespond.isAction()){
+					Approve.setCaption("Action");
+				}else{
+					Approve.setCaption("View");
+				}
 				Approve.addStyleName("link erp-txt-blue");
 				Approve.addClickListener(e -> {
 					Task elementData = taskRespond.getTask();
@@ -231,9 +240,18 @@ public class PendingApproveView extends CustomComponent implements BaseView, LCF
 		getTaskRespond(listApproveTask,true);
 		TaskQuery userSubmittask = taskService.createTaskQuery().processVariableValueEquals("eventUser", (String) user.getUserid());
 		List<Task> listSubmitApproveTask = new Vector<Task>();
-		for (Task task : usertask.list()) {
+		for (Task task : userSubmittask.list()) {
 			if (task.getTaskDefinitionKey().startsWith("Approve")) {
-				listSubmitApproveTask.add(task);
+				boolean flag = true;
+				for (Task approvetask : listApproveTask) {
+					if (approvetask.getId().equals(task.getId())) {
+						flag = false;
+						break;
+					}
+				}
+				if(flag){
+					listSubmitApproveTask.add(task);
+				}
 			}
 		}
 		getTaskRespond(listSubmitApproveTask,false);
@@ -284,6 +302,11 @@ public class PendingApproveView extends CustomComponent implements BaseView, LCF
 						.getContractId();
 			}else if (costType.equals("MarketIndex")) {
 				refNo = costId;
+			}else if (costType.equals("LOI")) {
+				Loi loi = loiService.findById(NumberUtils.parseInt(costId));
+				if(loi !=null){
+					refNo = loi.getContract().getContractId();
+				}
 			}
 			taskRespond.setTaskRef(refNo);
 			/*-----------------------------------------------------------------------*/

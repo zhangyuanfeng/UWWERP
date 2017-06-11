@@ -22,6 +22,10 @@ public class LoiService {
 	public List<Loi> findByStatus(Item status) {
 		return loiRepository.findByStatus(status);
 	}
+	
+	public Loi findById(Integer id) {
+		return loiRepository.findById(id);
+	}
 
 	public Loi save(Loi loi) {
 		return loiRepository.save(loi);

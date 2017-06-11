@@ -15,6 +15,7 @@ import org.springframework.context.ApplicationContext;
 
 import com.bpt.activiti.view.ComodityCostConfirmView;
 import com.bpt.activiti.view.CompanyConfirmView;
+import com.bpt.activiti.view.ConfirmLoiView;
 import com.bpt.activiti.view.ContractApproveView;
 import com.bpt.activiti.view.CostConfirmView;
 import com.bpt.activiti.view.InvoiceApproveView;
@@ -26,12 +27,14 @@ import com.bpt.entity.ContractCost;
 import com.bpt.entity.ContractInvoice;
 import com.bpt.entity.ContractPayment;
 import com.bpt.entity.Letterofcredit;
+import com.bpt.entity.Loi;
 import com.bpt.service.CompanyService;
 import com.bpt.service.ContractCostService;
 import com.bpt.service.ContractInvoiceService;
 import com.bpt.service.ContractPaymentService;
 import com.bpt.service.ContractService;
 import com.bpt.service.LCService;
+import com.bpt.service.LoiService;
 import com.bpt.ui.view.BaseView;
 import com.bpt.ui.view.activiti.image.ProcessInstanceImage;
 import com.bpt.ui.view.home.HomeView;
@@ -79,7 +82,9 @@ public class TaskView extends CustomComponent implements BaseView, View {
 	private ApplicationContext context;
 	@Autowired
 	private CompanyService companyService;
-
+	@Autowired
+	private LoiService loiService;
+	
 	private VerticalLayout documentInfoLayout;
 	private VerticalLayout approvalInfoLayout;
 	private TabSheet tabSheet;
@@ -98,6 +103,7 @@ public class TaskView extends CustomComponent implements BaseView, View {
 		contractInvoiceService = context.getBean(ContractInvoiceService.class);
 		contractPaymentService = context.getBean(ContractPaymentService.class);
 		companyService = context.getBean(CompanyService.class); 
+		loiService = context.getBean(LoiService.class); 
 		initUI();
 	}
 
@@ -268,6 +274,16 @@ public class TaskView extends CustomComponent implements BaseView, View {
 			}
 		}
 
+    	if(costType.equals("LOI")){
+    		
+    		Loi loi = loiService.findById(NumberUtils.parseInt(costId));
+	        if(loi !=null){
+	        	ConfirmLoiView mainView =context.getBean(ConfirmLoiView.class);
+				mainView.initData(loi);
+				mainLayout.addComponent(mainView);
+	        }
+    	}
+    	
 		if (costType.equals("LC")) {
 
 			Letterofcredit contractCost = lcService.findById(NumberUtils.parseInt(costId));
@@ -364,6 +380,16 @@ public class TaskView extends CustomComponent implements BaseView, View {
 				mainLayout.addComponent(mainView);
 			}
 		}
+		
+    	if(costType.equals("LOI")){
+    		
+    		Loi loi = loiService.findById(NumberUtils.parseInt(costId));
+	        if(loi !=null){
+	        	ConfirmLoiView mainView =context.getBean(ConfirmLoiView.class);
+				mainView.initData(loi);
+				mainLayout.addComponent(mainView);
+	        }
+    	}
 		
     	if(costType.equals("Company")){
     		

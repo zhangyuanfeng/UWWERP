@@ -7,9 +7,11 @@ import org.springframework.context.ApplicationContext;
 import org.springframework.stereotype.Component;
 
 import com.bpt.entity.Contract;
+import com.bpt.entity.Item;
 import com.bpt.entity.Loi;
 import com.bpt.service.LoiService;
 import com.bpt.util.ERPPanel;
+import com.constant.ItemConstants;
 import com.constant.StringConstants;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.spring.annotation.UIScope;
@@ -94,30 +96,33 @@ public class LoiView extends CustomComponent {
 		table.setContainerDataSource(container);
 
 		table.setColumnHeader("id", StringConstants.Id);
-		table.setColumnHeader("contractRef", StringConstants.CONTRACT_REFERENCE);
-		table.setColumnHeader("agent", StringConstants.Agent);
-		table.setColumnHeader("deliver", StringConstants.Import_Deliver);
+		table.setColumnHeader("resourceRef", StringConstants.RESOURCE_REF);
+		table.setColumnHeader("port", StringConstants.DISCHARGE_PORT);
+		table.setColumnHeader("deliver", StringConstants.Export_Deliver);
+		table.setColumnHeader("issuer", StringConstants.Export_Issuer);
+		table.setColumnHeader("importdeliver", StringConstants.Import_Deliver);
+		table.setColumnHeader("importissuer", StringConstants.Import_Issuer);
 		table.setColumnHeader("status", StringConstants.STATUS);
 		table.setColumnHeader("remark", StringConstants.Remark);
 		table.setColumnHeader("action", StringConstants.ACTION);
 
-		table.addGeneratedColumn("contractRef", new ColumnGenerator() {
+		table.addGeneratedColumn("resourceRef", new ColumnGenerator() {
 			@Override
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
 				Loi loi = (Loi) itemId;
 				if (loi.getContract() != null) {
-					return new Label(loi.getContract().getContractId());
+					return new Label(loi.getResource().getResourceRef());
 				}
 				return new Label();
 			}
 		});
 
-		table.addGeneratedColumn("agent", new ColumnGenerator() {
+		table.addGeneratedColumn("port", new ColumnGenerator() {
 			@Override
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
 				Loi loi = (Loi) itemId;
-				if (loi.getAgent() != null) {
-					return new Label(loi.getAgent().getCompanyCode());
+				if (loi.getDisport() != null) {
+					return new Label(loi.getDisport().getName());
 				}
 				return new Label();
 			}
@@ -128,6 +133,36 @@ public class LoiView extends CustomComponent {
 				Loi loi = (Loi) itemId;
 				if (loi.getDeliver() != null) {
 					return new Label(loi.getDeliver().getCompanyCode());
+				}
+				return new Label();
+			}
+		});
+		table.addGeneratedColumn("issuer", new ColumnGenerator() {
+			@Override
+			public Object generateCell(final Table source, final Object itemId, Object columnId) {
+				Loi loi = (Loi) itemId;
+				if (loi.getIssuer() != null) {
+					return new Label(loi.getIssuer().getCompanyCode());
+				}
+				return new Label();
+			}
+		});
+		table.addGeneratedColumn("importdeliver", new ColumnGenerator() {
+			@Override
+			public Object generateCell(final Table source, final Object itemId, Object columnId) {
+				Loi loi = (Loi) itemId;
+				if (loi.getImportDeliver() != null) {
+					return new Label(loi.getImportDeliver().getCompanyCode());
+				}
+				return new Label();
+			}
+		});
+		table.addGeneratedColumn("importissuer", new ColumnGenerator() {
+			@Override
+			public Object generateCell(final Table source, final Object itemId, Object columnId) {
+				Loi loi = (Loi) itemId;
+				if (loi.getImportIssuer() != null) {
+					return new Label(loi.getImportIssuer().getCompanyCode());
 				}
 				return new Label();
 			}
@@ -148,7 +183,9 @@ public class LoiView extends CustomComponent {
 				Loi loi = (Loi) itemId;
 
 				HorizontalLayout operationLayout = new HorizontalLayout();
-				Button editButton = new Button("Edit");
+				
+				
+				Button editButton = new Button(StringConstants.EDIT);
 				editButton.setStyleName("link");
 				editButton.addClickListener(e -> {
 					AddLoiWindow window = context.getBean(AddLoiWindow.class);
@@ -156,20 +193,43 @@ public class LoiView extends CustomComponent {
 					window.initData(loi);
 					UI.getCurrent().addWindow(window);
 				});
-
-				Button BrowseBtn = new Button("Browse");
+				
+				Button BrowseBtn = new Button(StringConstants.Browse);
 				BrowseBtn.setStyleName("link");
 				BrowseBtn.addClickListener(e -> {
 					BrowseLoiWindow window = context.getBean(BrowseLoiWindow.class);
 					window.initData(loi);
+					window.setWidth("1600");
 					UI.getCurrent().addWindow(window);
 				});
-				operationLayout.addComponents(editButton, BrowseBtn);
+				
+				Button cancelBtn = new Button(StringConstants.Cancel);
+				cancelBtn.setStyleName("link");
+				cancelBtn.addClickListener(e -> {
+					Item cancelStatus = new Item();
+					cancelStatus.setId(ItemConstants.LOI_STATUS_CANCEL);
+					loi.setStatus(cancelStatus);
+					loiService.save(loi);
+					refresh();
+				});
+				
+				if(loi.getStatus()==null){
+					editButton.setVisible(true);
+					cancelBtn.setVisible(true);
+				}else if(loi.getStatus().getId()==ItemConstants.LOI_STATUS_DRAFT||loi.getStatus().getId()==ItemConstants.LOI_STATUS_REJECTED){
+					editButton.setVisible(true);
+					cancelBtn.setVisible(true);
+				}else{
+					editButton.setVisible(false);
+					cancelBtn.setVisible(false);
+				}
+					
+				operationLayout.addComponents(editButton, BrowseBtn, cancelBtn);
 				return operationLayout;
 			}
 		});
 
-		table.setVisibleColumns("id", "contractRef", "agent", "deliver", "status", "remark", "action");
+		table.setVisibleColumns("id", "resourceRef", "port", "deliver","issuer","importdeliver", "importissuer","status", "remark", "action");
 		return table;
 	}
 

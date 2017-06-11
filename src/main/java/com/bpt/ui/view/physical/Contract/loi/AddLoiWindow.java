@@ -4,14 +4,19 @@ import java.io.ByteArrayInputStream;
 import java.text.DecimalFormat;
 import java.text.SimpleDateFormat;
 import java.util.Date;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import java.util.Vector;
 
 import javax.annotation.PostConstruct;
 
+import org.activiti.engine.FormService;
+import org.activiti.engine.RepositoryService;
+import org.activiti.engine.repository.ProcessDefinition;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 import org.springframework.context.annotation.Scope;
@@ -23,6 +28,7 @@ import com.bpt.entity.Company;
 import com.bpt.entity.Contract;
 import com.bpt.entity.ContractEventFile;
 import com.bpt.entity.ContractShipmentEvent;
+import com.bpt.entity.ContractStatus;
 import com.bpt.entity.Contractresource;
 import com.bpt.entity.DisportDeclaration;
 import com.bpt.entity.Item;
@@ -30,6 +36,7 @@ import com.bpt.entity.Ladingbill;
 import com.bpt.entity.LcResourceMapping;
 import com.bpt.entity.Loi;
 import com.bpt.entity.Port;
+import com.bpt.entity.User;
 import com.bpt.service.BLDDMappingService;
 import com.bpt.service.CompanyService;
 import com.bpt.service.ContractShipmentEventService;
@@ -41,6 +48,7 @@ import com.bpt.service.LCResourceService;
 import com.bpt.service.LoiService;
 import com.bpt.ui.component.ERPPanel;
 import com.bpt.ui.view.physical.Contract.ContractDetail;
+import com.bpt.ui.view.physical.Contract.ContractView;
 import com.bpt.ui.view.physical.Contract.loi.template.ExcelTemplate;
 import com.bpt.ui.view.physical.Contract.loi.template.IssueContactSheet;
 import com.bpt.util.FileUtil;
@@ -49,11 +57,13 @@ import com.constant.ItemConstants;
 import com.constant.StringConstants;
 import com.vaadin.data.Validator.InvalidValueException;
 import com.vaadin.data.util.BeanItemContainer;
+import com.vaadin.server.VaadinSession;
 import com.vaadin.ui.AbstractSelect.ItemCaptionMode;
 import com.vaadin.ui.Alignment;
 import com.vaadin.ui.Button;
 import com.vaadin.ui.ComboBox;
 import com.vaadin.ui.GridLayout;
+import com.vaadin.ui.HorizontalLayout;
 import com.vaadin.ui.Label;
 import com.vaadin.ui.Panel;
 import com.vaadin.ui.TextField;
@@ -82,6 +92,10 @@ public class AddLoiWindow extends Window {
 	private BLDDMappingService blDDMappingService;
 	@Autowired
 	private LCResourceService lcResourceService;
+	@Autowired
+	private RepositoryService repositoryService;
+	@Autowired
+	private FormService formService;
 
 	private ComboBox resourceValue;
 	private Label vesselValue;
@@ -101,6 +115,7 @@ public class AddLoiWindow extends Window {
 	private ComboBox deliverValue;
 	private TextField remarkValue;
 	private Button submit;
+	private Button save;
 	private BeanItemContainer<Contractresource> resourceContainer;
 	private BeanItemContainer<Company> deliverContainer;
 	private BeanItemContainer<Port> portContainer;
@@ -129,7 +144,12 @@ public class AddLoiWindow extends Window {
 		
 		resourceValue.setValue(loi.getResource());
 		disportValue.setValue(loi.getDisport());
-		remarkValue.setValue(loi.getRemark());
+		if(loi.getRemark()!=null){
+			remarkValue.setValue(loi.getRemark());
+		}else{
+			remarkValue.setValue("");
+		}
+		
 		
 		if(loi.getDeliver()!=null){
 			deliverValue.setValue(loi.getDeliver());
@@ -145,8 +165,6 @@ public class AddLoiWindow extends Window {
 		
 		if(loi.getIssuer()!=null){
 			issuerValue.setValue(loi.getIssuer());
-		}else{
-			
 		}
 		
 		if(loi.getImportDeliver()!=null){
@@ -158,7 +176,6 @@ public class AddLoiWindow extends Window {
 	}
 	
 	private void initEvent() {
-		submit.setEnabled(false);
 		submit.addClickListener(e -> {
 			loi.setContract(contract);
 			loi.setResource((Contractresource) resourceValue.getValue());
@@ -168,22 +185,34 @@ public class AddLoiWindow extends Window {
 			loi.setImportDeliver((Company) importDeliverValue.getValue());
 			loi.setImportIssuer((Company) importIssuerValue.getValue());
 			loi.setRemark(remarkValue.getValue());
-
+			
+			Item loiStatus = new Item();
+			loiStatus.setId(ItemConstants.LOI_STATUS_PENDING);
+			loi.setStatus(loiStatus);
 			loiService.save(loi);
+			
+			ProcessDefinition processDefintition = repositoryService.createProcessDefinitionQuery()
+						.processDefinitionKey("LOIConfirm").latestVersion().singleResult();
 
+			Map<String, String> variables = new HashMap<String, String>();
+			variables.put("costCenter", contract.getCostCenter().getCostCenterCode());
+			variables.put("eventType", "LOI");
+			variables.put("eventAction", "Submit");
+			variables.put("eventUser", getCurrentUser().getUserid());
+			variables.put("eventId", new Integer(loi.getId()).toString());
+
+			formService.submitStartFormData(processDefintition.getId(), variables);
+			
+			/*
 			// 2017-03-08 BE-101
 			ContractShipmentEvent contractShipmentEvent = new ContractShipmentEvent();
 
 			contractShipmentEvent.setContract(loi.getContract());
-
 			Item event = new Item();
 			event.setId(ItemConstants.ITEM_LOI);
 			contractShipmentEvent.setEventId(event);
-
 			contractShipmentEvent.setEventTime(new Date());
-
 			IssueContactSheet issueContactSheet = context.getBean(IssueContactSheet.class);
-
 			// 合同模版
 			ExcelTemplate excelTemplate = context.getBean(ExcelTemplate.class);
 			// 根据合同数据以及模板文件，进行初始化
@@ -205,13 +234,38 @@ public class AddLoiWindow extends Window {
 			contractEventFileList.add(contractEventFile);
 
 			contractShipmentEventService.save(contractShipmentEvent, contractEventFileList);
-
+			 */
 			commitAfter();
 		});
-
-		submit.setEnabled(true);
+		
+		save.addClickListener(e -> {
+			loi.setContract(contract);
+			loi.setResource((Contractresource) resourceValue.getValue());
+			loi.setDeliver((Company) deliverValue.getValue());
+			loi.setDisport((Port)disportValue.getValue());
+			loi.setIssuer((Company) issuerValue.getValue());
+			loi.setImportDeliver((Company) importDeliverValue.getValue());
+			loi.setImportIssuer((Company) importIssuerValue.getValue());
+			loi.setRemark(remarkValue.getValue());
+			
+			if(loi.getStatus() == null){
+				Item loiStatus = new Item();
+				loiStatus.setId(ItemConstants.LOI_STATUS_DRAFT);
+				loi.setStatus(loiStatus);
+				loiService.save(loi);
+			}
+			
+			commitAfter();
+		});
+		
+		save.setVisible(true);
+		submit.setVisible(true);
 	}
 
+	private User getCurrentUser() {
+		return (User) VaadinSession.getCurrent().getAttribute(User.class.getName());
+	}
+	
 	// 提交后关闭
 	private void commitAfter() {
 		close();
@@ -225,6 +279,7 @@ public class AddLoiWindow extends Window {
 
 		Panel panel = new Panel();
 		setContent(panel);
+		//panel.addStyleName("erp-p-0 erp-nobackground erp-noshadow erp-noborder");
 		setCaption(StringConstants.LOI_INFO);
 		
 		VerticalLayout mainLayout = new VerticalLayout();
@@ -234,7 +289,7 @@ public class AddLoiWindow extends Window {
 		
 		ERPPanel basicInfoPanel = new ERPPanel();
 		mainLayout.addComponent(basicInfoPanel);
-		mainLayout.setExpandRatio(basicInfoPanel, 1.0f);
+		mainLayout.setExpandRatio(basicInfoPanel, 3.0f);
 		
 		// 输入组件
 		GridLayout gridLayout = buildGridLayout();
@@ -242,10 +297,22 @@ public class AddLoiWindow extends Window {
 		// 提交
 		submit = new Button(StringConstants.SUBMIT);
 		// submit.setWidth("100px");
-		submit.addStyleName("erp-btn erp-dark");
+		submit.addStyleName("erp-btn erp-primary");
+		
+		save = new Button(StringConstants.Save_Draft);
+		save.addStyleName("erp-btn erp-dark");
 
 		basicInfoPanel.addBodyContent(gridLayout);
-		basicInfoPanel.addHeaderComponents(submit);
+		// 操作Layout
+		HorizontalLayout actionLayout = new HorizontalLayout();
+		actionLayout.addStyleName("erp-mb-15 erp-mr-5");
+
+		actionLayout.addComponents(save, submit);
+
+		mainLayout.addComponents(actionLayout);
+		mainLayout.setComponentAlignment(actionLayout, Alignment.MIDDLE_CENTER);
+		save.setEnabled(true);
+		submit.setEnabled(true);
 	}
 
 	private GridLayout buildGridLayout() {
@@ -503,6 +570,7 @@ public class AddLoiWindow extends Window {
 		gridLayout.addComponent(remarkLabel, 0, 6);
 
 		remarkValue = new TextField();
+		remarkValue.setWidth("80%");
 		gridLayout.addComponent(remarkValue, 1,6,5,6);
 
 		return gridLayout;
