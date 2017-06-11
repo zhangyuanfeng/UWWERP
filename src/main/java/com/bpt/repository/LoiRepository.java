@@ -13,6 +13,8 @@ import com.bpt.entity.Loi;
 public interface LoiRepository extends CrudRepository<Loi, Integer> {
 
 	public List<Loi> findAll();
+	
+	public Loi findById(Integer id);
 
 	public List<Loi> findByStatus(Item status);
 

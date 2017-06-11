@@ -23,6 +23,7 @@ import org.springframework.stereotype.Component;
 import org.tepi.filtertable.paged.PagedFilterTable;
 
 import com.bpt.entity.ContractCost;
+import com.bpt.entity.Loi;
 import com.bpt.entity.User;
 import com.bpt.service.CompanyService;
 import com.bpt.service.ContractCostService;
@@ -30,6 +31,7 @@ import com.bpt.service.ContractInvoiceService;
 import com.bpt.service.ContractPaymentService;
 import com.bpt.service.ContractService;
 import com.bpt.service.LCService;
+import com.bpt.service.LoiService;
 import com.bpt.ui.view.BaseView;
 import com.bpt.ui.view.activiti.NoticeView;
 import com.bpt.ui.view.activiti.TaskView;
@@ -90,6 +92,8 @@ public class MyApprovalTaskView extends CustomComponent implements BaseView,LCFi
     public RuntimeService runtimeService;
 	@Autowired
 	private CompanyService companyService;
+	@Autowired
+	private LoiService loiService;
     @Autowired
     public ApplicationContext context;
     
@@ -116,6 +120,7 @@ public class MyApprovalTaskView extends CustomComponent implements BaseView,LCFi
 		contractInvoiceService = context.getBean(ContractInvoiceService.class);
 		contractPaymentService = context.getBean(ContractPaymentService.class);
 		companyService = context.getBean(CompanyService.class); 
+		loiService = context.getBean(LoiService.class); 
 		init();
 	}
     
@@ -158,7 +163,7 @@ public class MyApprovalTaskView extends CustomComponent implements BaseView,LCFi
 	
 	public void refreshRejectList(){
 		container.removeAllItems();
-		getTaskRespondList(getRejectList());
+		getTaskRespondList(getApproveList());
 		table.setPageLength(table.getItemIds().size());
 	}
 
@@ -198,6 +203,11 @@ public class MyApprovalTaskView extends CustomComponent implements BaseView,LCFi
 				refNo = contractInvoiceService.findInvoiceRefById(NumberUtils.parseInt(costId));
 			} else if (costType.equals("Company")) {
 				refNo = companyService.findById(NumberUtils.parseInt(costId)).getCompanyName();
+			}else if (costType.equals("LOI")) {
+				Loi loi = loiService.findById(NumberUtils.parseInt(costId));
+				if(loi !=null){
+					refNo = loi.getContract().getContractId();
+				}
 			}
 			
 			taskRespond.setTaskRef(refNo);
@@ -214,11 +224,22 @@ public class MyApprovalTaskView extends CustomComponent implements BaseView,LCFi
 		container.addAll(taskRespondList);
 	}
 	
-	private List<HistoricTaskInstance> getRejectList(){	
+	private List<HistoricTaskInstance> getApproveList(){	
 		String sql2 = "select * from act_hi_taskinst where ASSIGNEE_ = #{userId} AND ID_ IN ("
-				+"select TASK_ID_ from act_hi_varinst where NAME_ = 'result' AND TEXT_ = 'Approve' ) AND END_TIME_ > date_sub(curdate(),interval 7 day) order by END_TIME_ desc";
+				+"select TASK_ID_ from act_hi_varinst where NAME_ = 'result' AND TEXT_ = 'Approve' ) "
+				+ "AND END_TIME_ > date_sub(curdate(),interval 7 day) union select * from act_hi_taskinst where  EXECUTION_ID_ IN ("
+				+"select EXECUTION_ID_ from act_hi_varinst where NAME_ = 'eventUser' AND TEXT_ = #{userId2} ) AND ID_ IN ("
+				+"select TASK_ID_ from act_hi_varinst where NAME_ = 'result' AND TEXT_ = 'Approve' ) "
+				+ "AND END_TIME_ > date_sub(curdate(),interval 7 day) "
+				+ "union  select * from act_hi_taskinst where #{userId3} in (select USER_ID_ from act_id_membership where GROUP_ID_ = '1010202') AND "
+				+ " ASSIGNEE_ in (select USER_ID_ from act_id_membership where GROUP_ID_ = '1010201') "
+				+ "AND ID_ IN ("
+				+"select TASK_ID_ from act_hi_varinst where NAME_ = 'result' AND TEXT_ = 'Approve' ) "
+				+ "AND END_TIME_ > date_sub(curdate(),interval 7 day) order by END_TIME_ desc";
+
 		
-		List<HistoricTaskInstance> list = historyService.createNativeHistoricTaskInstanceQuery().sql(sql2).parameter("userId", (String) user.getUserid()).list();
+		List<HistoricTaskInstance> list = historyService.createNativeHistoricTaskInstanceQuery().sql(sql2).
+				parameter("userId", (String) user.getUserid()).parameter("userId2", (String) user.getUserid()).parameter("userId3", (String) user.getUserid()).list();
 
 		return list;
 	}
@@ -237,9 +258,6 @@ public class MyApprovalTaskView extends CustomComponent implements BaseView,LCFi
 		table.setColumnReorderingAllowed(true);
 		table.setColumnCollapsingAllowed(true);
 		table.setFilterDecorator(new PendingApproveDecorator());
-
-		List<HistoricTaskInstance> taskList = getRejectList();	
-		//getTaskRespondList(taskList);
 		table.setContainerDataSource(container);
 		
 		table.setColumnHeader("taskId",StringConstants.Task_Id);

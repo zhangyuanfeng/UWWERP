@@ -159,7 +159,7 @@ public class IntentionView extends CustomComponent implements BaseView {
 		container.addAll(respondOfferList);
 		filterTable.setContainerDataSource(container);
 
-		filterTable.setColumnHeader("contractRef", StringConstants.CONTRACT_REFERENCE);
+		filterTable.setColumnHeader("contractRef", StringConstants.OFFER_REFERENCE);
 		filterTable.setColumnHeader("statusName", StringConstants.STATUS);
 		filterTable.setColumnHeader("roleName", StringConstants.Contract_Role);
 		filterTable.setColumnHeader("offerCounterparty", StringConstants.Offer_Counterparty);
