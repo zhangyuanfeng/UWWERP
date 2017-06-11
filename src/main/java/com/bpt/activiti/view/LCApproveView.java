@@ -5,11 +5,9 @@ import java.text.SimpleDateFormat;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
-
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 import org.springframework.stereotype.Component;
-
 import com.bpt.configure.FtpSource;
 import com.bpt.entity.ContractEventFile;
 import com.bpt.entity.LcResourceMapping;
@@ -615,11 +613,16 @@ public class LCApproveView extends CustomComponent {
 			LCDateLabel.setValue("");
 		
 		if (letterofcredit.getExpiryDateDesc() != null) {
-			ExpiryDateLabel.setValue(letterofcredit.getExpiryDateDesc());
+			if(letterofcredit.getExpiryDateDesc().startsWith("DD")){
+                String expiryDateName = letterofcredit.getExpiryDateDesc();
+                expiryDateName = expiryDateName.substring(2);
+                ExpiryDateLabel.setValue(expiryDateName);
+            }else
+                ExpiryDateLabel.setValue(letterofcredit.getExpiryDateDesc());
 		}else{
 			ExpiryDateLabel.setValue("");
 		}
-
+		
 		if (letterofcredit.getPlaceOfExpiry() != null)
 			PlaceOfExpiryLabel.setValue(letterofcredit.getPlaceOfExpiry().getName());
 		else
