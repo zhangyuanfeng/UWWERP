@@ -14,7 +14,8 @@ public class CreditUsageResponse {
 	private Double totalAmount;
 	//使用的额度
 	private Double utilizedAmount;
-	
+
+	private Double remainingAmout;
 	
 	public String getAccountNo() {
 		return accountNo;
@@ -51,6 +52,12 @@ public class CreditUsageResponse {
 	}
 	public void setUtilizedAmount(Double utilizedAmount) {
 		this.utilizedAmount = utilizedAmount;
+	}
+	public Double getRemainingAmout() {
+		return remainingAmout;
+	}
+	public void setRemainingAmout(Double remainingAmout) {
+		this.remainingAmout = remainingAmout;
 	}
 	
 }
