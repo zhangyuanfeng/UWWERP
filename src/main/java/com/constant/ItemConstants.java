@@ -424,9 +424,9 @@ public class ItemConstants {
 	//出口LC银行
 	public static final String Export_LC_Bank = "Export LC Bank";
 	//LOI Status
-	public static final int LOI_STATUS_DRAFT = 341;
+	public static final int LOI_STATUS_DRAFT = 345;
 	public static final int LOI_STATUS_PENDING = 185;
 	public static final int LOI_STATUS_CONFIRM = 186;
-	public static final int LOI_STATUS_REJECTED = 342;
-	public static final int LOI_STATUS_CANCEL = 343;
+	public static final int LOI_STATUS_REJECTED = 346;
+	public static final int LOI_STATUS_CANCEL = 347;
 }
