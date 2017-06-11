@@ -50,6 +50,9 @@ public class CompanyTypeCard extends CustomComponent {
 		}
 		else if(item.getName().equals("Agency")){
 			modluleIcon.addStyleName("companyView-agency");
+		}
+		else if(item.getName().equals("Export LC")){
+			modluleIcon.addStyleName("companyView-broker");
 		}else{
 			modluleIcon.addStyleName("companyView-other");
 		}

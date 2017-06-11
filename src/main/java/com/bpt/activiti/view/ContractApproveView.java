@@ -1680,7 +1680,16 @@ public class ContractApproveView extends CustomComponent {
 						return new Label(elementData.getUomType().getName());
 				}
 			});
-
+			amendProvisionalPriceTable.addGeneratedColumn("floorPriceApplicable", new ColumnGenerator() {
+				@Override
+				public Object generateCell(final Table source, final Object itemId, Object columnId) {
+					ContractResourcePriceAmend elementData = (ContractResourcePriceAmend) itemId;
+					CheckBox IsFloorPrice = new CheckBox();
+					IsFloorPrice.setEnabled(false);
+					IsFloorPrice.setValue(elementData.getIsFloorPrice());
+					return IsFloorPrice;
+				}
+			});
 			amendProvisionalPriceTable.addGeneratedColumn("action", new ColumnGenerator() {
 				@Override
 				public Object generateCell(final Table source, final Object itemId, Object columnId) {
@@ -1844,7 +1853,16 @@ public class ContractApproveView extends CustomComponent {
 						return new Label();
 				}
 			});
-
+			amendFinalPriceTable.addGeneratedColumn("floorPriceApplicable", new ColumnGenerator() {
+				@Override
+				public Object generateCell(final Table source, final Object itemId, Object columnId) {
+					ContractResourcePriceAmend elementData = (ContractResourcePriceAmend) itemId;
+					CheckBox IsFloorPrice = new CheckBox();
+					IsFloorPrice.setEnabled(false);
+					IsFloorPrice.setValue(elementData.getIsFloorPrice());
+					return IsFloorPrice;
+				}
+			});
 			amendFinalPriceTable.addGeneratedColumn("action", new ColumnGenerator() {
 				@Override
 				public Object generateCell(final Table source, final Object itemId, Object columnId) {

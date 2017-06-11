@@ -421,4 +421,6 @@ public class ItemConstants {
 	public static final int LC_Export_Type = 72;
 	//Port
 	public static final int PORT_QINGDAO = 202;
+	//出口LC银行
+	public static final String Export_LC_Bank = "Export LC Bank";
 }

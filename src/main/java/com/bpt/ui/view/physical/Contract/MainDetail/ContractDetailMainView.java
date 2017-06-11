@@ -1071,7 +1071,6 @@ public class ContractDetailMainView extends CustomComponent {
 		UI.getCurrent().addWindow(box);
 	}
 
-
 	public void ContactAmendCancelMessagBox() {
 		// 消息提示框
 		MessageBox box = new MessageBox();
@@ -1382,7 +1381,7 @@ public class ContractDetailMainView extends CustomComponent {
 		if (contract.getCounterpartyRef() != null && !contract.getCounterpartyRef().equals(""))
 			CounterpartyRefValue.setValue(contract.getCounterpartyRef());
 		CounterpartyRefValue
-		.addValidator(new StringLengthValidator("The Counterparty Ref must be 0-50 characters.", 0, 50, true));
+				.addValidator(new StringLengthValidator("The Counterparty Ref must be 0-50 characters.", 0, 50, true));
 
 		// CIQ Due Date
 		Label ciqDueDateLabel = new Label(StringConstants.CIQ_DUE_DATE_AFTER_NOR + ":");
@@ -2956,9 +2955,9 @@ public class ContractDetailMainView extends CustomComponent {
 				&& contract.getRoleId().getId().intValue() == ItemConstants.ITEM_ROLE_SELLER) {
 			StringBuffer sb = new StringBuffer();
 			sb.append("Batch").append(i).append(":").append(resourceItem.getResourceRef()).append(" ResourceID: <")
-			.append(resourceItem.getCounterpartyResource() == null ? ""
-					: resourceItem.getCounterpartyResource().getResourceRef())
-			.append(">");
+					.append(resourceItem.getCounterpartyResource() == null ? ""
+							: resourceItem.getCounterpartyResource().getResourceRef())
+					.append(">");
 			resourceRefTxt = sb.toString();
 		} else {
 			resourceRefTxt = "Resource" + i + ": " + resourceItem.getResourceRef();
@@ -2970,9 +2969,9 @@ public class ContractDetailMainView extends CustomComponent {
 					&& contract.getRoleId().getId().intValue() == ItemConstants.ITEM_ROLE_SELLER) {
 				StringBuffer sb = new StringBuffer();
 				sb.append("Batch").append(i).append(":").append(amendResource.getResourceRef()).append(" ResourceID: <")
-				.append(amendResource.getCounterpartyResource() == null ? ""
-						: amendResource.getCounterpartyResource().getResourceRef())
-				.append(">");
+						.append(amendResource.getCounterpartyResource() == null ? ""
+								: amendResource.getCounterpartyResource().getResourceRef())
+						.append(">");
 				resourceAmendRefTxt = sb.toString();
 			} else {
 				resourceAmendRefTxt = "Resource" + i + ": " + amendResource.getResourceRef();
@@ -3748,7 +3747,7 @@ public class ContractDetailMainView extends CustomComponent {
 			amendProvisionalPriceTable.addGeneratedColumn("floorPriceApplicable", new ColumnGenerator() {
 				@Override
 				public Object generateCell(final Table source, final Object itemId, Object columnId) {
-					ContractResourcePrice elementData = (ContractResourcePrice) itemId;
+					ContractResourcePriceAmend elementData = (ContractResourcePriceAmend) itemId;
 					CheckBox IsFloorPrice = new CheckBox();
 					IsFloorPrice.setEnabled(false);
 					IsFloorPrice.setValue(elementData.getIsFloorPrice());
@@ -3817,7 +3816,7 @@ public class ContractDetailMainView extends CustomComponent {
 		Item finalPriceType = new Item();
 		finalPriceType.setId(ItemConstants.ITEM_FINAL_PRICE);
 		finalPriceContainer
-		.addAll(contractresourcePriceService.findByContractResourceAndPriceType(resourceItem, finalPriceType));
+				.addAll(contractresourcePriceService.findByContractResourceAndPriceType(resourceItem, finalPriceType));
 		finalPriceTable.setPageLength(finalPriceTable.getItemIds().size());
 
 		finalPriceTable.addGeneratedColumn("uom", new ColumnGenerator() {
@@ -3934,7 +3933,7 @@ public class ContractDetailMainView extends CustomComponent {
 			amendFinalPriceTable.addGeneratedColumn("floorPriceApplicable", new ColumnGenerator() {
 				@Override
 				public Object generateCell(final Table source, final Object itemId, Object columnId) {
-					ContractResourcePrice elementData = (ContractResourcePrice) itemId;
+					ContractResourcePriceAmend elementData = (ContractResourcePriceAmend) itemId;
 					CheckBox IsFloorPrice = new CheckBox();
 					IsFloorPrice.setEnabled(false);
 					IsFloorPrice.setValue(elementData.getIsFloorPrice());
@@ -4168,7 +4167,7 @@ public class ContractDetailMainView extends CustomComponent {
 			Double CTuseAmount = contractresourceService.findCounterPartyAmnout(resourceItem.getCounterpartyResource());
 			if (CTuseAmount != null) {
 				resourceItem.getCounterpartyResource()
-				.setBalQty(resourceItem.getCounterpartyResource().getQuantity() - CTuseAmount);
+						.setBalQty(resourceItem.getCounterpartyResource().getQuantity() - CTuseAmount);
 			} else {
 				resourceItem.getCounterpartyResource().setBalQty(resourceItem.getCounterpartyResource().getQuantity());
 			}
@@ -4207,12 +4206,12 @@ public class ContractDetailMainView extends CustomComponent {
 			for (Contractresource contractresource : contractresourceList) {
 				if (contractresource.getCommodity() == null) {
 					NotificationUtil.error("Commodity of the resource  number " + contractresource.getResourceRef()
-					+ " can not be null");
+							+ " can not be null");
 					return cheResource = false;
 				}
 				if (contractresource.getQuantity() == null || contractresource.getQuantity().equals("")) {
 					NotificationUtil.error("Quantity of the resource  number " + contractresource.getResourceRef()
-					+ " can not be null");
+							+ " can not be null");
 					return cheResource = false;
 				}
 				if (contractresource.getUint() == null) {
@@ -4222,12 +4221,12 @@ public class ContractDetailMainView extends CustomComponent {
 				}
 				if (contractresource.getCurrency() == null) {
 					NotificationUtil.error("Currency of the resource  number " + contractresource.getResourceRef()
-					+ " can not be null");
+							+ " can not be null");
 					return cheResource = false;
 				}
 				if (contractresource.getLoadPort() == null) {
 					NotificationUtil.error("Load Port of the resource  number " + contractresource.getResourceRef()
-					+ "  can not be null");
+							+ "  can not be null");
 					return cheResource = false;
 				}
 				if (contractresource.getDischargingPort() == null) {
@@ -4238,7 +4237,7 @@ public class ContractDetailMainView extends CustomComponent {
 				if (contractresource.getSettlement() == null) {
 
 					NotificationUtil.error("Settlement of the resource  number " + contractresource.getResourceRef()
-					+ " can not be null");
+							+ " can not be null");
 					return cheResource = false;
 				}
 				/*
