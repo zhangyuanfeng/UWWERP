@@ -1,5 +1,7 @@
 package com.bpt.ui.view.finance.tr;
 
+import java.math.BigDecimal;
+import java.text.DecimalFormat;
 import java.util.List;
 
 import javax.annotation.PostConstruct;
@@ -166,18 +168,20 @@ public class TrustReceiptView extends CustomComponent implements BaseView {
 			@Override
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
 				TrustReceipt trustReceipt = (TrustReceipt) itemId;
-				String total = NumberUtils.doubleToString(trustReceipt.getAmount());
-				return total;
+				DecimalFormat df = new DecimalFormat("###,###,###,##0.00");
+				return df.format(new BigDecimal(trustReceipt.getAmount()));
 			}
 		});
 		table.addGeneratedColumn("remainingAmt", new ColumnGenerator() {
 			@Override
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
 				TrustReceipt trustReceipt = (TrustReceipt) itemId;
+				DecimalFormat df = new DecimalFormat("###,###,###,##0.00");
 				Double settled = trustReceipt.getSettledAmt();
 				Double total = trustReceipt.getAmount();
 				Double remainAmt = total - settled ;
-				return NumberUtils.doubleToString(remainAmt);
+				String rmAmt = df.format(new BigDecimal(remainAmt));
+				return rmAmt;
 			}
 		});
 		
@@ -275,12 +279,12 @@ public class TrustReceiptView extends CustomComponent implements BaseView {
 					editBtn.setVisible(false);
 				}
 				editBtn.addClickListener(e->{
-					
-					String input = table.getItem(trustReceipt).getItemProperty("settlingAmt").getValue().toString();
+
+					DecimalFormat decimalFormat = new DecimalFormat("###,###,##0.###");
+					String input = decimalFormat.format(table.getItem(trustReceipt).getItemProperty("settlingAmt").getValue());
 					try{
-						Double d = Double.parseDouble(input);
 					
-						UI.getCurrent().addWindow(buildCommitMessageBox(trustReceipt,d));
+						UI.getCurrent().addWindow(buildCommitMessageBox(trustReceipt,input));
 						
 					}catch(NumberFormatException nfe){
 						NotificationUtil.errorRedCenter("Format Error : "+ input);
@@ -296,12 +300,12 @@ public class TrustReceiptView extends CustomComponent implements BaseView {
 		
 		return table;
 	}
-	public MessageBox buildCommitMessageBox( TrustReceipt trustReceipt,Double d){
+	public MessageBox buildCommitMessageBox( TrustReceipt trustReceipt,String d){
 		
 		// 消息提示框
 		MessageBox box = new MessageBox();
 		box.setBtnConfirmIcon();
-		box.setInfo("Are you settling : "+d + " ?");
+		box.setInfo("Are you settling : "+ d + " ?");
 		box.setYesBtnEvent(e ->{
 			box.close();
 			updateStatus(trustReceipt);

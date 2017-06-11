@@ -4,6 +4,7 @@ import java.text.SimpleDateFormat;
 
 import com.bpt.entity.ContractShipmentEvent;
 import com.constant.StringConstants;
+import com.vaadin.ui.Alignment;
 import com.vaadin.ui.CustomComponent;
 import com.vaadin.ui.GridLayout;
 import com.vaadin.ui.Label;
@@ -14,10 +15,11 @@ public class EventInfoCard extends CustomComponent {
 	private Label EventTypeLabel;
 	private Label EventNameLabel;
 	private Label EventTimeLabel;
+	private Label operatorLabel;
 	
 	public EventInfoCard() {
 		// gridview
-		GridLayout eventInfo = new GridLayout(4, 4);
+		GridLayout eventInfo = new GridLayout(2, 4);
 		setCompositionRoot(eventInfo);
 		eventInfo.addStyleName("erp-form-view");
 		eventInfo.setWidth("100%");
@@ -46,6 +48,14 @@ public class EventInfoCard extends CustomComponent {
 		EventTimeLabel.addStyleName("erp-form-control");
 		eventInfo.addComponent(EventTime, 0, 2);
 		eventInfo.addComponent(EventTimeLabel, 1, 2);
+		
+		
+		Label operator = new Label(StringConstants.OPERATION_USER);
+		operator.addStyleName("erp-control-label");
+		eventInfo.addComponent(operator, 0, 3);
+		operatorLabel = new Label();
+		operatorLabel.addStyleName("erp-form-control");
+		eventInfo.addComponent(operatorLabel, 1 ,3);
 	}
 
 	// 初始化数据
@@ -61,6 +71,9 @@ public class EventInfoCard extends CustomComponent {
 		
 		if(contractShipmentEvent.getEventTime()!=null)
 			EventTimeLabel.setValue(sdf.format(contractShipmentEvent.getEventTime()));
+	
+		if (contractShipmentEvent.getCreateBy() != null)
+			operatorLabel.setValue(contractShipmentEvent.getCreateBy().getUserid());
 	}
 
 }

@@ -43,6 +43,7 @@ public class BrowseVesselMovementView extends Window {
 	private Label EventTimeLabel;
 	private Label movementTypeLabel;
 	private Label portLabel;
+	private Label operatorLabel;
 	private Label resourceLabel;
 	private BeanItemContainer<ContractEventFile> contractEventFileContainer;
 
@@ -102,7 +103,7 @@ public class BrowseVesselMovementView extends Window {
 	}
 
 	public GridLayout buildGrid() {
-		GridLayout gridLayout = new GridLayout(2, 8);
+		GridLayout gridLayout = new GridLayout(2, 9);
 		gridLayout.setWidth("100%");
 		gridLayout.addStyleName("erp-form-view");
 
@@ -153,6 +154,15 @@ public class BrowseVesselMovementView extends Window {
 		portLabel = new Label();
 		portLabel.addStyleName("erp-form-control");
 		gridLayout.addComponent(portLabel, 1, 5);
+
+		Label operator = new Label(StringConstants.OPERATION_USER);
+		operator.addStyleName("erp-control-label");
+		gridLayout.addComponent(operator, 0, 6);
+		gridLayout.setComponentAlignment(operator, Alignment.MIDDLE_CENTER);
+		operatorLabel = new Label();
+		operatorLabel.addStyleName("erp-form-control");
+		gridLayout.addComponent(operatorLabel, 1, 6);
+
 		return gridLayout;
 
 	}
@@ -169,6 +179,10 @@ public class BrowseVesselMovementView extends Window {
 		if (contractShipmentEvent.getContractresource() != null) {
 			resourceLabel.setValue(contractShipmentEvent.getContractresource().getResourceRef());
 		}
+		if (contractShipmentEvent.getCreateBy() != null) {
+			operatorLabel.setValue(contractShipmentEvent.getCreateBy().getUserid());
+		}
+
 		if (contractShipmentEvent.getSubeventType() != null)
 			movementTypeLabel.setValue(contractShipmentEvent.getSubeventType().getName());
 
@@ -220,14 +234,26 @@ public class BrowseVesselMovementView extends Window {
 		table.setContainerDataSource(contractEventFileContainer);
 		table.setColumnHeader("fileName", StringConstants.FILE_NAME);
 		table.setColumnHeader("fileDescription", StringConstants.File_Description);
+		table.setColumnHeader("upLoadUser", StringConstants.UpLoad_User);
 		table.setColumnHeader("action", StringConstants.ACTION);
 
 		table.setWidth("100%");
-		table.addGeneratedColumn("action", new ColumnGenerator() { // or instead
-																	// of
-																	// "Action"
-																	// you can
-																	// add ""
+		
+		table.addGeneratedColumn("upLoadUser", new ColumnGenerator() {
+			
+			@Override
+			public Object generateCell(Table source, Object itemId, Object columnId) {
+				ContractEventFile contractEventFile = (ContractEventFile)itemId;
+				if(contractEventFile.getUpLoadUser() == null)
+					return null;
+				else
+					return new Label(contractEventFile.getUpLoadUser().getUserid());
+			}
+		});
+		
+		
+		table.addGeneratedColumn("action", new ColumnGenerator() { 
+			
 			@Override
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
 				ContractEventFile contractEventFile = (ContractEventFile) itemId;
@@ -245,7 +271,7 @@ public class BrowseVesselMovementView extends Window {
 				return operationLayout;
 			}
 		});
-		table.setVisibleColumns("fileName", "fileDescription", "action");
+		table.setVisibleColumns("fileName", "fileDescription","upLoadUser","action");
 		return table;
 
 	}

@@ -160,7 +160,7 @@ public class MarketElementSummaryView extends CustomComponent implements BaseVie
 		priceIndexValue.setImmediate(true);
 		priceIndexValue.setContainerDataSource(priceIndexContainer);
 		priceIndexValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
-		priceIndexValue.setItemCaptionPropertyId("componentName");
+		priceIndexValue.setItemCaptionPropertyId("componentCode");
 		mainLayout.addComponent(priceIndexValue);
 
 		// 按照月份搜索

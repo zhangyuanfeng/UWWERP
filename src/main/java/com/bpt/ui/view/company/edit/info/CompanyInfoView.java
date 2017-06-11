@@ -13,6 +13,7 @@ import com.bpt.ui.view.BaseView;
 import com.bpt.ui.view.company.edit.EditCompanyWindowImpl;
 import com.bpt.ui.view.company.query.QueryCompanyViewImpl;
 import com.bpt.util.ERPPanel;
+import com.constant.ItemConstants;
 import com.constant.StringConstants;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.navigator.ViewChangeListener.ViewChangeEvent;
@@ -46,21 +47,24 @@ public class CompanyInfoView extends CustomComponent implements BaseView {
 	private Label companyType;
 	private Label companyStatus;
 	private Label companyName;
-	
+
 	private Label companyNameCn;
 	private Label companyAddress;
 	private Label companyPhone;
 	private Label companyFax;
 	private Label companyEmail;
-	
+	private Label supplierCode;
+	private Label cutomerCode;
+	private Label supplierCodeLabel;
+	private Label cutomerCodeLabel;
+
 	private Button editComapny;
-	
-	private Table upLoadTable ;
+
+	private Table upLoadTable;
 	private BeanItemContainer<ContractEventFile> contractEventFileContainer;
 	private List<ContractEventFile> contractEventFileeList;
 
 	private GridLayout parytInfo;
-	
 
 	public CompanyInfoView(@Autowired ApplicationContext context) {
 		this.context = context;
@@ -71,25 +75,25 @@ public class CompanyInfoView extends CustomComponent implements BaseView {
 
 	private void initUI() {
 		setSizeFull();
-		
+
 		// 主布局
 		VerticalLayout mainLayout = new VerticalLayout();
 		mainLayout.addStyleName("erp-box-block erp-componentAutoHeight");
 		mainLayout.setSizeFull();
 		mainLayout.setSpacing(true);
 		setCompositionRoot(mainLayout);
-		
-	    HorizontalLayout infoLayout=new HorizontalLayout();
-	    infoLayout.setWidth("100%");
-	    infoLayout.setSpacing(true);
-	    mainLayout.addComponent(infoLayout);
-		
+
+		HorizontalLayout infoLayout = new HorizontalLayout();
+		infoLayout.setWidth("100%");
+		infoLayout.setSpacing(true);
+		mainLayout.addComponent(infoLayout);
+
 		// 客户信息布局
 		ERPPanel partyInfoLayout = buildPartyInfo();
 		infoLayout.addComponent(partyInfoLayout);
 
-		//附件的表格
-		VerticalLayout filelayout=buildFileTable();
+		// 附件的表格
+		VerticalLayout filelayout = buildFileTable();
 		infoLayout.addComponent(filelayout);
 		infoLayout.setExpandRatio(filelayout, 1.0f);
 	}
@@ -106,114 +110,141 @@ public class CompanyInfoView extends CustomComponent implements BaseView {
 		infoPanel.addHeaderBtns(editComapny);
 
 		// 客户基本信息
-		parytInfo = new GridLayout(2, 9);
+		parytInfo = new GridLayout(2, 11);
 		parytInfo.setSizeUndefined();
 		parytInfo.addStyleName("erp-form-view");
 		infoPanel.addBodyContent(parytInfo);
 
-		Label codeLabel = new Label(StringConstants.COMPANY_CODE+":");
+		Label codeLabel = new Label(StringConstants.COMPANY_CODE + ":");
 		codeLabel.addStyleName("erp-control-label");
 		companyCode = new Label();
 		companyCode.addStyleName("erp-form-control");
 		parytInfo.addComponent(codeLabel, 0, 0);
 		parytInfo.addComponent(companyCode, 1, 0);
-		
-		Label typeLabel = new Label(StringConstants.COMPANY_TYPE+":");
+
+		Label typeLabel = new Label(StringConstants.COMPANY_TYPE + ":");
 		typeLabel.addStyleName("erp-control-label");
 		companyType = new Label();
 		companyType.addStyleName("erp-form-control");
 		parytInfo.addComponent(typeLabel, 0, 1);
 		parytInfo.addComponent(companyType, 1, 1);
-		
-		Label companyStatusLabel=new Label(StringConstants.COMPANY_STATUS+":");
+
+		Label companyStatusLabel = new Label(StringConstants.COMPANY_STATUS + ":");
 		companyStatusLabel.addStyleName("erp-control-label");
-		companyStatus=new Label();
-		companyStatus.addStyleName("erp-form-control");	
+		companyStatus = new Label();
+		companyStatus.addStyleName("erp-form-control");
 		parytInfo.addComponent(companyStatusLabel, 0, 2);
 		parytInfo.addComponent(companyStatus, 1, 2);
 
-		Label nameLabel = new Label(StringConstants.COMPANY_NAME+":");
+		Label nameLabel = new Label(StringConstants.COMPANY_NAME + ":");
 		nameLabel.addStyleName("erp-control-label");
 		companyName = new Label();
 		companyName.addStyleName("erp-form-control");
 		parytInfo.addComponent(nameLabel, 0, 3);
 		parytInfo.addComponent(companyName, 1, 3);
 
-		Label nameCnLabel = new Label(StringConstants.COMPANY_NAME_CN+":");
+		Label nameCnLabel = new Label(StringConstants.COMPANY_NAME_CN + ":");
 		nameCnLabel.addStyleName("erp-control-label");
 		companyNameCn = new Label();
 		companyNameCn.addStyleName("erp-form-control");
 		parytInfo.addComponent(nameCnLabel, 0, 4);
 		parytInfo.addComponent(companyNameCn, 1, 4);
-		
-		Label addressLabel = new Label(StringConstants.COMPANY_ADDRESS+":");
+
+		Label addressLabel = new Label(StringConstants.COMPANY_ADDRESS + ":");
 		addressLabel.addStyleName("erp-control-label");
 		companyAddress = new Label();
 		companyAddress.addStyleName("erp-form-control");
 		parytInfo.addComponent(addressLabel, 0, 5);
 		parytInfo.addComponent(companyAddress, 1, 5);
 
-		Label phoneLabel = new Label(StringConstants.COMPANY_PHONE+":");
+		Label phoneLabel = new Label(StringConstants.COMPANY_PHONE + ":");
 		phoneLabel.addStyleName("erp-control-label");
 		companyPhone = new Label();
 		companyPhone.addStyleName("erp-form-control");
 		parytInfo.addComponent(phoneLabel, 0, 6);
 		parytInfo.addComponent(companyPhone, 1, 6);
-		
-		Label faxLabel = new Label(StringConstants.COMPANY_FAX+":");
+
+		Label faxLabel = new Label(StringConstants.COMPANY_FAX + ":");
 		faxLabel.addStyleName("erp-control-label");
 		companyFax = new Label();
 		companyFax.addStyleName("erp-form-control");
 		parytInfo.addComponent(faxLabel, 0, 7);
 		parytInfo.addComponent(companyFax, 1, 7);
-		
-		Label emailLabel = new Label(StringConstants.COMPANY_EMAIL+":");
+
+		Label emailLabel = new Label(StringConstants.COMPANY_EMAIL + ":");
 		emailLabel.addStyleName("erp-control-label");
 		companyEmail = new Label();
 		companyEmail.addStyleName("erp-form-control");
 		parytInfo.addComponent(emailLabel, 0, 8);
 		parytInfo.addComponent(companyEmail, 1, 8);
-		
+
+		supplierCodeLabel = new Label(StringConstants.Supplier_Code + ":");
+		supplierCodeLabel.addStyleName("erp-control-label");
+		supplierCode = new Label();
+		supplierCode.addStyleName("erp-form-control");
+		parytInfo.addComponent(supplierCodeLabel, 0, 9);
+		parytInfo.addComponent(supplierCode, 1, 9);
+
+		cutomerCodeLabel = new Label(StringConstants.Cutomer_Code + ":");
+		cutomerCodeLabel.addStyleName("erp-control-label");
+		cutomerCode = new Label();
+		cutomerCode.addStyleName("erp-form-control");
+		parytInfo.addComponent(cutomerCodeLabel, 0, 10);
+		parytInfo.addComponent(cutomerCode, 1, 10);
+
 		return infoPanel;
 	}
 
 	// 用于显示客户基本信息
 	public void initCompanyInfo(Company company) {
+		//
+		boolean isShow = company.getCompanyType().getId() == ItemConstants.ITEM_TRADER;
+		supplierCode.setVisible(isShow);
+		cutomerCode.setVisible(isShow);
+		supplierCodeLabel.setVisible(isShow);
+		cutomerCodeLabel.setVisible(isShow);
+
 		if (company.getCompanyCode() != null)
 			companyCode.setValue(company.getCompanyCode());
-		
+
 		if (company.getCompanyType() != null)
 			companyType.setValue(company.getCompanyType().getName());
 		else
 			companyType.setValue("");
-		
-		if (company.getCompanyStatus()!= null)
+
+		if (company.getCompanyStatus() != null)
 			companyStatus.setValue(company.getCompanyStatus().getName());
 		else
 			companyStatus.setValue("");
-			
+
 		if (company.getCompanyName() != null)
 			companyName.setValue(company.getCompanyName());
-		
+
 		if (company.getCompanyNameCn() != null)
 			companyNameCn.setValue(company.getCompanyNameCn());
-		
+
 		if (company.getCompanyAddress() != null)
 			companyAddress.setValue(company.getCompanyAddress());
-		
+
 		if (company.getCompanyPhone() != null)
 			companyPhone.setValue(company.getCompanyPhone());
-		
+
 		if (company.getCompanyFax() != null)
 			companyFax.setValue(company.getCompanyFax());
-		
-		if (company.getCompanyEmail()!= null)
+
+		if (company.getCompanyEmail() != null)
 			companyEmail.setValue(company.getCompanyEmail());
-		
+
+		if (company.getSupplierCode() != null)
+			supplierCode.setValue(company.getSupplierCode());
+
+		if (company.getCutomerCode() != null)
+			cutomerCode.setValue(company.getCutomerCode());
+
 		contractEventFileContainer.removeAllItems();
-		contractEventFileeList=presenter.findByTypeAndId(company, "Company");
+		contractEventFileeList = presenter.findByTypeAndId(company, "Company");
 		contractEventFileContainer.addAll(contractEventFileeList);
-		
+
 	}
 
 	private void initEvent() {
@@ -223,14 +254,14 @@ public class CompanyInfoView extends CustomComponent implements BaseView {
 			UI.getCurrent().addWindow(window);
 		});
 	}
-	
-	private VerticalLayout buildFileTable(){
-		VerticalLayout fileLayout=new VerticalLayout();
+
+	private VerticalLayout buildFileTable() {
+		VerticalLayout fileLayout = new VerticalLayout();
 		Label name = new Label(StringConstants.Attachment_upload);
 
-		upLoadTable=new Table();
+		upLoadTable = new Table();
 		upLoadTable.addStyleName("erp-table erp-table-striped");
-		//upLoadTable.setPageLength(3);
+		// upLoadTable.setPageLength(3);
 		upLoadTable.setWidth("100%");
 		upLoadTable.setHeight("320px");
 
@@ -238,25 +269,25 @@ public class CompanyInfoView extends CustomComponent implements BaseView {
 		upLoadTable.setContainerDataSource(contractEventFileContainer);
 		upLoadTable.setColumnHeader("fileName", StringConstants.FILE_NAME);
 		upLoadTable.setColumnHeader("upLoadUser", StringConstants.UpLoad_User);
-		upLoadTable.setColumnHeader("uploadTime", StringConstants.File_Upload_Time);		
+		upLoadTable.setColumnHeader("uploadTime", StringConstants.File_Upload_Time);
 		upLoadTable.setColumnHeader("action", StringConstants.ACTION);
 
-		upLoadTable.addGeneratedColumn("upLoadUser", new ColumnGenerator() {			
+		upLoadTable.addGeneratedColumn("upLoadUser", new ColumnGenerator() {
 			@Override
 			public Object generateCell(Table source, Object itemId, Object columnId) {
 				ContractEventFile contractEventFile = (ContractEventFile) itemId;
-				if(contractEventFile.getUpLoadUser()==null)
+				if (contractEventFile.getUpLoadUser() == null)
 					return null;
 				else
 					return new Label(contractEventFile.getUpLoadUser().getUserid());
 			}
 		});
 		SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
-		upLoadTable.addGeneratedColumn("uploadTime", new ColumnGenerator() {			
+		upLoadTable.addGeneratedColumn("uploadTime", new ColumnGenerator() {
 			@Override
 			public Object generateCell(Table source, Object itemId, Object columnId) {
 				ContractEventFile contractEventFile = (ContractEventFile) itemId;
-				if(contractEventFile.getUploadTime()==null)
+				if (contractEventFile.getUploadTime() == null)
 					return null;
 				else
 					return new Label(sdf.format(contractEventFile.getUploadTime()));
@@ -280,13 +311,11 @@ public class CompanyInfoView extends CustomComponent implements BaseView {
 				return operationLayout;
 			}
 		});
-		upLoadTable.setVisibleColumns("fileName","upLoadUser", "uploadTime","action");
+		upLoadTable.setVisibleColumns("fileName", "upLoadUser", "uploadTime", "action");
 		fileLayout.addComponents(name, upLoadTable);
 
-		return fileLayout;		
-	}	
-
-	
+		return fileLayout;
+	}
 
 	public CompanyInfoViewPresenter getPresenter() {
 		return presenter;
