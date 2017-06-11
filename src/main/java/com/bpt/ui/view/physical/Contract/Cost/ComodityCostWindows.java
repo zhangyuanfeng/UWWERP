@@ -106,7 +106,7 @@ public class ComodityCostWindows extends Window {
 	private ExpressionCalculateService expressionCalculateService;
 
 	private ContractCostService contractCostService;
-	
+
 	private ContractCostPriceDetailService contractCostPriceDetailService;
 
 	@Autowired
@@ -128,7 +128,7 @@ public class ComodityCostWindows extends Window {
 	public ComodityCostWindows(@Autowired ApplicationContext context) {
 		super(); // Set window caption
 		this.context = context;
-		
+
 		setModal(true);
 		center();
 
@@ -147,7 +147,7 @@ public class ComodityCostWindows extends Window {
 		expressionCalculateService = context.getBean(ExpressionCalculateService.class);
 
 		contractCostService = context.getBean(ContractCostService.class);
-		
+
 		contractCostPriceDetailService = context.getBean(ContractCostPriceDetailService.class);
 
 		repositoryService = context.getBean(RepositoryService.class);
@@ -234,17 +234,16 @@ public class ComodityCostWindows extends Window {
 		gridLayout.addComponent(paymentRole, 0, 4);
 		paymentRoleLabel = new Label();
 		paymentRoleLabel.addStyleName("erp-form-control");
-		gridLayout.addComponent(paymentRoleLabel, 1, 4,3,4);
-		
-		
+		gridLayout.addComponent(paymentRoleLabel, 1, 4, 3, 4);
+
 		HorizontalLayout periodLayout = new HorizontalLayout();
 		periodLayout.setWidth("100%");
 		mainLayout.addComponent(periodLayout);
-		
+
 		ParameterPeriodLabel = new Label();
 		ParameterPeriodLabel.addStyleName("erp-fs-14");
 		periodLayout.addComponent(ParameterPeriodLabel);
-		
+
 		QuantityPeriodLabel = new Label();
 		QuantityPeriodLabel.addStyleName("erp-fs-14");
 		periodLayout.addComponent(QuantityPeriodLabel);
@@ -272,35 +271,35 @@ public class ComodityCostWindows extends Window {
 		pricetable.addContainerProperty("action", Button.class, null);
 
 		mainLayout.addComponent(pricetable);
-		
+
 		changedValueTable = new Table();
 		changedValueTable.setWidth("100%");
 		changedValueTable.setCaption("The changed value of Price Index");
-		
+
 		changedValueTable.addStyleName("erp-table erp-table-striped erp-mb-10");
-		
+
 		changedValueTable.setColumnHeader("ComponentName", StringConstants.COMPONENT_NAME);
 		changedValueTable.setColumnHeader("IndexName", StringConstants.Index_Name);
 		changedValueTable.setColumnHeader("IndexValue", "Cal. Value");
 		changedValueTable.setColumnHeader("ActualValue", "Actual Value");
-		
+
 		changedValueTable.addStyleName("components-inside");
 
 		changedValueTable.addContainerProperty("ComponentName", Label.class, null);
 		changedValueTable.addContainerProperty("IndexName", Label.class, null);
 		changedValueTable.addContainerProperty("IndexValue", Label.class, null);
 		changedValueTable.addContainerProperty("ActualValue", Label.class, null);
-		
-		changedValueTable.setVisibleColumns("ComponentName", "IndexName", "IndexValue", "ActualValue");
-		
-		mainLayout.addComponent(changedValueTable);
 
+		changedValueTable.setVisibleColumns("ComponentName", "IndexName", "IndexValue", "ActualValue");
+
+		mainLayout.addComponent(changedValueTable);
 
 		TotalPrice = new Label();
 		TotalPrice.setWidth("100%");
 		TotalPrice.addStyleName("erp-txt-red erp-fs-22 txt-right");
 		mainLayout.addComponent(TotalPrice);
 
+		setWidth("1000px");
 		setContent(mainLayout);
 	}
 
@@ -329,8 +328,6 @@ public class ComodityCostWindows extends Window {
 		if (contractCost.getPaymentRole() != null)
 			paymentRoleLabel.setValue(contractCost.getPaymentRole().getName());
 
-		
-		
 		Contractresource contractResource = contractCost.getContractresource();
 
 		String ParameterPeriod = contractCost.getParameterPeriodName();
@@ -352,14 +349,14 @@ public class ComodityCostWindows extends Window {
 
 		int k = 1;
 
-		if (contractCost.getCostType() != null 
+		if (contractCost.getCostType() != null
 				&& (contractCost.getCostType().getId().intValue() == ItemConstants.ITEM_Provisional_Price_Cost
-				|| contractCost.getCostType().getId().intValue() == ItemConstants.ITEM_Adjustment_Price_Cost
-				|| contractCost.getCostType().getId().intValue() == ItemConstants.ITEM_Final_Price_Cost)) {
+						|| contractCost.getCostType().getId().intValue() == ItemConstants.ITEM_Adjustment_Price_Cost
+						|| contractCost.getCostType().getId().intValue() == ItemConstants.ITEM_Final_Price_Cost)) {
 			QuantityPeriodLabel.setValue("Quantity Period:" + QuantityPeriod);
 
 			ParameterPeriodLabel.setValue("Parameter Period:" + ParameterPeriod);
-			
+
 			for (ContractResourcePrice typicalValue : provisionaltypicalValueList) {
 				Object[] linesTypical = new Object[7];
 
@@ -374,7 +371,7 @@ public class ComodityCostWindows extends Window {
 				componentDetail.setEnabled(false);
 				componentDetail.addClickListener(e -> {
 					ViewPriceComponentDetailWindow viewPriceComponentDetailWindow = new ViewPriceComponentDetailWindow(
-							context,false);
+							context, false);
 					viewPriceComponentDetailWindow.setWidth("1000");
 					viewPriceComponentDetailWindow.initData(typicalValue, ParameterPeriod, QuantityPeriod);
 					UI.getCurrent().addWindow(viewPriceComponentDetailWindow);
@@ -389,13 +386,13 @@ public class ComodityCostWindows extends Window {
 			UpdatePirce(QuantityPeriod, pricetable, contractResource, ParameterPeriod, TotalPrice, PriceType);
 
 			pricetable.setPageLength(pricetable.getItemIds().size());
-			
+
 			int j = 0;
 			for (ContractResourcePrice typicalValue : provisionaltypicalValueList) {
-				
+
 				String userexpression = typicalValue.getComponentDetail();
 				StringTokenizer st = new StringTokenizer(userexpression, "(,)+-*/");
-				
+
 				Vector<String> elements = new Vector<String>();
 				while (st.hasMoreElements()) {
 					String element = st.nextToken().trim();
@@ -409,47 +406,46 @@ public class ComodityCostWindows extends Window {
 						}
 					}
 				}
-				
+
 				for (String element : elements) {
 					PriceIndex priceIndex = priceComponentService.findByComponentCode(element);
 
-					if(priceIndex == null){
+					if (priceIndex == null) {
 						continue;
 					}
-					
+
 					if (priceIndex.getComponentType().getId() == ItemConstants.ITEM_COMMODITY_COMPONENT
-							|| priceIndex.getComponentType().getId() == ItemConstants.ITEM_PHYSICAL_COMPONENT)
-					{
+							|| priceIndex.getComponentType().getId() == ItemConstants.ITEM_PHYSICAL_COMPONENT) {
 						continue;
 					}
-					
-					ContractCostPriceDetail contractCostPriceDetail = 
-							contractCostPriceDetailService.findByResourcePriceAndPriceIndex(typicalValue, priceIndex);
-					
+
+					ContractCostPriceDetail contractCostPriceDetail = contractCostPriceDetailService
+							.findByResourcePriceAndPriceIndex(typicalValue, priceIndex);
+
 					if (contractCostPriceDetail == null) {
 						continue;
 					}
-					
+
 					Double calValue = contractCostPriceDetail.getPriceIndexCalValue();
-					
+
 					Double actualValue = contractCostPriceDetail.getPriceIndexValue();
-					
+
 					if (calValue.equals(actualValue)) {
 						continue;
 					}
-					
+
 					Object[] linesTypical = new Object[4];
-					
+
 					linesTypical[0] = new Label(typicalValue.getComponentName());
 					linesTypical[1] = new Label(priceIndex.getComponentCode());
 					linesTypical[2] = new Label(NumberUtils.doubleToString(calValue));
 					linesTypical[3] = new Label(NumberUtils.doubleToString(actualValue));
-					
+
 					changedValueTable.addItem(linesTypical, new Integer(j));
-					j ++;
+					j++;
 				}
 			}
-			
+
 			changedValueTable.setPageLength(changedValueTable.getItemIds().size());
 		} else {
 			pricetable.setVisible(false);
@@ -504,7 +500,9 @@ public class ComodityCostWindows extends Window {
 								priceIndex);
 				if (resourceComponent != null) {
 					if (uom.getValue().toString().startsWith("WMT")) {
-						// if the quantity is getting from contract, there is bl linked. freight is getting from freight calculation weight.
+						// if the quantity is getting from contract, there is bl
+						// linked. freight is getting from freight calculation
+						// weight.
 						if (ComponentName.getValue().contains("Freight")
 								&& !provisionalQuantityPeriod.equals("Contract Value")) {
 							amount = resourceComponent.getBl().getWeight();

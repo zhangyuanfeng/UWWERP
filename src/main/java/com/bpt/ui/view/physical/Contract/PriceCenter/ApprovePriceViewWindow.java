@@ -64,7 +64,7 @@ public class ApprovePriceViewWindow extends Window {
 
 	private Table pricetable;
 	private BeanItemContainer<ContractResourcePrice> container;
-	
+
 	private Table changedValueTable;
 
 	private String QuantityPeriod;
@@ -80,21 +80,21 @@ public class ApprovePriceViewWindow extends Window {
 	private Double amount;
 
 	private ItemService itemService;
-	
+
 	private PriceIndexService priceComponentService;
 
 	private ContractCostService contractCostService;
-	
+
 	private ContractCostDetailService contractCostDetailService;
-	
+
 	private ContractCostPriceDetailService contractCostPriceDetailService;
-	
+
 	private BillLadingService billLadingService;
 
 	private Ladingbill bl;
-	
+
 	private Double unitPrice;
-	
+
 	private Double unitAmount;
 
 	@Autowired
@@ -110,9 +110,9 @@ public class ApprovePriceViewWindow extends Window {
 		priceComponentService = context.getBean(PriceIndexService.class);
 
 		contractCostService = context.getBean(ContractCostService.class);
-		
+
 		contractCostDetailService = context.getBean(ContractCostDetailService.class);
-		
+
 		contractCostPriceDetailService = context.getBean(ContractCostPriceDetailService.class);
 
 		repositoryService = context.getBean(RepositoryService.class);
@@ -120,7 +120,7 @@ public class ApprovePriceViewWindow extends Window {
 		formService = context.getBean(FormService.class);
 
 		itemService = context.getBean(ItemService.class);
-		
+
 		billLadingService = context.getBean(BillLadingService.class);
 
 		VerticalLayout mainLayout = new VerticalLayout();
@@ -136,7 +136,7 @@ public class ApprovePriceViewWindow extends Window {
 
 		Label newCost = new Label(StringConstants.Create_a_new);
 		newCost.addStyleName("erp-form-label");
-		
+
 		actionLayout.addComponent(newCost);
 
 		costTypeValue = new ComboBox();
@@ -192,7 +192,7 @@ public class ApprovePriceViewWindow extends Window {
 
 		pricetable.addStyleName("erp-table erp-table-striped erp-mb-10");
 		pricetable.addStyleName("components-inside");
-		
+
 		pricetable.setColumnHeader("componentName", StringConstants.COMPONENT_NAME);
 		pricetable.setColumnHeader("componentDetail", StringConstants.Formula);
 		pricetable.setColumnHeader("uom", StringConstants.UOM);
@@ -200,7 +200,7 @@ public class ApprovePriceViewWindow extends Window {
 		pricetable.setColumnHeader("value", "Cal." + StringConstants.Unit_Value);
 		pricetable.setColumnHeader("totalValue", "Cal." + StringConstants.Total_Value);
 		pricetable.setColumnHeader("action", StringConstants.ACTION);
-		
+
 		container = new BeanItemContainer<ContractResourcePrice>(ContractResourcePrice.class);
 		pricetable.setContainerDataSource(container);
 
@@ -215,7 +215,7 @@ public class ApprovePriceViewWindow extends Window {
 				return new Label(contractResourcePrice.getComponentName());
 			}
 		});
-		
+
 		pricetable.addGeneratedColumn("componentDetail", new ColumnGenerator() {
 
 			@Override
@@ -250,7 +250,7 @@ public class ApprovePriceViewWindow extends Window {
 				return new Label(contractResourcePrice.getUomType().getName());
 			}
 		});
-		
+
 		pricetable.addGeneratedColumn("value", new ColumnGenerator() {
 			@Override
 			public Object generateCell(Table source, Object itemId, Object columnId) {
@@ -258,8 +258,9 @@ public class ApprovePriceViewWindow extends Window {
 				if (contractResourcePrice.getValue() == null) {
 					return null;
 				}
-				
-				BigDecimal price = new BigDecimal(contractResourcePrice.getValue()).setScale(contractResourcePrice.getPrecision(), BigDecimal.ROUND_HALF_UP);
+
+				BigDecimal price = new BigDecimal(contractResourcePrice.getValue())
+						.setScale(contractResourcePrice.getPrecision(), BigDecimal.ROUND_HALF_UP);
 				return new Label(price.toString());
 			}
 		});
@@ -286,7 +287,7 @@ public class ApprovePriceViewWindow extends Window {
 				operationLayout.addComponent(componentDetail);
 				componentDetail.addClickListener(e -> {
 					ViewPriceComponentDetailWindow viewPriceComponentDetailWindow = new ViewPriceComponentDetailWindow(
-							context,false);
+							context, false);
 					viewPriceComponentDetailWindow.setWidth("1000");
 					viewPriceComponentDetailWindow.initData(contractResourcePrice, ParameterPeriod, QuantityPeriod);
 					UI.getCurrent().addWindow(viewPriceComponentDetailWindow);
@@ -300,27 +301,27 @@ public class ApprovePriceViewWindow extends Window {
 				"action");
 
 		mainLayout.addComponent(pricetable);
-		
+
 		changedValueTable = new Table();
 		changedValueTable.setWidth("100%");
 		changedValueTable.setCaption("The changed value of Price Index");
-		
+
 		changedValueTable.addStyleName("erp-table erp-table-striped erp-mb-10");
-		
+
 		changedValueTable.setColumnHeader("ComponentName", StringConstants.COMPONENT_NAME);
 		changedValueTable.setColumnHeader("IndexName", StringConstants.Index_Name);
 		changedValueTable.setColumnHeader("IndexValue", "Cal. Value");
 		changedValueTable.setColumnHeader("ActualValue", "Actual Value");
-		
+
 		changedValueTable.addStyleName("components-inside");
 
 		changedValueTable.addContainerProperty("ComponentName", Label.class, null);
 		changedValueTable.addContainerProperty("IndexName", Label.class, null);
 		changedValueTable.addContainerProperty("IndexValue", Label.class, null);
 		changedValueTable.addContainerProperty("ActualValue", Label.class, null);
-		
+
 		changedValueTable.setVisibleColumns("ComponentName", "IndexName", "IndexValue", "ActualValue");
-		
+
 		mainLayout.addComponent(changedValueTable);
 
 		TotalPrice = new Label();
@@ -336,15 +337,15 @@ public class ApprovePriceViewWindow extends Window {
 		setContent(panel);
 		setModal(true);
 	}
-	
-	public void initData(Contractresource contractResource, String ParameterPeriod, String QuantityPeriod, 
+
+	public void initData(Contractresource contractResource, String ParameterPeriod, String QuantityPeriod,
 			List<ContractResourcePrice> typicalValueList, Double unitPrice, Double unitAmount) {
 		this.QuantityPeriod = QuantityPeriod;
 		QuantityPeriodLabel.setValue("Quantity Period:" + QuantityPeriod);
 
 		this.ParameterPeriod = ParameterPeriod;
 		ParameterPeriodLabel.setValue("Parameter Period:" + ParameterPeriod);
-		
+
 		this.unitPrice = unitPrice;
 		this.unitAmount = unitAmount;
 		
@@ -353,18 +354,18 @@ public class ApprovePriceViewWindow extends Window {
 			apply.setEnabled(false);
 		} else {
 			container.addAll(typicalValueList);
-			
+
 			pricetable.setPageLength(pricetable.getItemIds().size());
-			
+
 			int j = 0;
 			amount = 0D;
 			for (ContractResourcePrice typicalValue : typicalValueList) {
-				
-				amount += typicalValue.getTotalValue(); 
-				
+
+				amount += typicalValue.getTotalValue();
+
 				String userexpression = typicalValue.getComponentDetail();
 				StringTokenizer st = new StringTokenizer(userexpression, "(,)+-*/");
-				
+
 				Vector<String> elements = new Vector<String>();
 				while (st.hasMoreElements()) {
 					String element = st.nextToken().trim();
@@ -378,52 +379,51 @@ public class ApprovePriceViewWindow extends Window {
 						}
 					}
 				}
-				
+
 				for (String element : elements) {
 					PriceIndex priceIndex = priceComponentService.findByComponentCode(element);
 
-					if(priceIndex == null){
+					if (priceIndex == null) {
 						continue;
 					}
-					
+
 					if (priceIndex.getComponentType().getId() == ItemConstants.ITEM_COMMODITY_COMPONENT
-							|| priceIndex.getComponentType().getId() == ItemConstants.ITEM_PHYSICAL_COMPONENT)
-					{
+							|| priceIndex.getComponentType().getId() == ItemConstants.ITEM_PHYSICAL_COMPONENT) {
 						continue;
 					}
-					
-					ContractCostPriceDetail contractCostPriceDetail = 
-							contractCostPriceDetailService.findByResourcePriceAndPriceIndex(typicalValue, priceIndex);
-					
+
+					ContractCostPriceDetail contractCostPriceDetail = contractCostPriceDetailService
+							.findByResourcePriceAndPriceIndex(typicalValue, priceIndex);
+
 					if (contractCostPriceDetail == null) {
 						continue;
 					}
-					
+
 					Double calValue = contractCostPriceDetail.getPriceIndexCalValue();
-					
+
 					Double actualValue = contractCostPriceDetail.getPriceIndexValue();
-					
+
 					if (calValue.equals(actualValue)) {
 						continue;
 					}
-					
+
 					Object[] linesTypical = new Object[4];
-					
+
 					linesTypical[0] = new Label(typicalValue.getComponentName());
 					linesTypical[1] = new Label(priceIndex.getComponentCode());
 					linesTypical[2] = new Label(NumberUtils.doubleToString(calValue));
 					linesTypical[3] = new Label(NumberUtils.doubleToString(actualValue));
-					
+
 					changedValueTable.addItem(linesTypical, new Integer(j));
-					j ++;
+					j++;
 				}
 			}
 			BigDecimal amountValue = new BigDecimal(amount);
 			amountValue = amountValue.setScale(2, BigDecimal.ROUND_HALF_UP);
 			DecimalFormat decimalFormat = new DecimalFormat("#,##0.00");
 			amount = amountValue.doubleValue();
-			TotalPrice.setValue("Total Price :"+decimalFormat.format(amount));
-			
+			TotalPrice.setValue("Total Price :" + decimalFormat.format(amount));
+
 			changedValueTable.setPageLength(changedValueTable.getItemIds().size());
 		}
 
@@ -442,20 +442,20 @@ public class ApprovePriceViewWindow extends Window {
 			contractCost.setContract(contractResource.getContract());
 			Item costStage = (Item) costTypeValue.getValue();
 			contractCost.setCostStage(costStage);
-			if(costStage.getId() == ItemConstants.ITEM_COSTSTAGE_Provisional){
+			if (costStage.getId() == ItemConstants.ITEM_COSTSTAGE_Provisional) {
 				Item costType = itemService.findById(ItemConstants.ITEM_Provisional_Price_Cost);
 				contractCost.setCostType(costType);
-			}else if(costStage.getId() == ItemConstants.ITEM_COSTSTAGE_Advance){
+			} else if (costStage.getId() == ItemConstants.ITEM_COSTSTAGE_Advance) {
 				Item costType = itemService.findById(ItemConstants.ITEM_Advance_Price_Cost);
 				contractCost.setCostType(costType);
-			}else if(costStage.getId() == ItemConstants.ITEM_COSTSTAGE_Adjustment){
+			} else if (costStage.getId() == ItemConstants.ITEM_COSTSTAGE_Adjustment) {
 				Item costType = itemService.findById(ItemConstants.ITEM_Adjustment_Price_Cost);
 				contractCost.setCostType(costType);
-			}else if(costStage.getId() == ItemConstants.ITEM_COSTSTAGE_Final){
+			} else if (costStage.getId() == ItemConstants.ITEM_COSTSTAGE_Final) {
 				Item costType = itemService.findById(ItemConstants.ITEM_Final_Price_Cost);
 				contractCost.setCostType(costType);
 			}
-			
+
 			contractCost.setCompany(contractResource.getContract().getCounterpartyId());
 			contractCost.setDate(new Date());
 			// 产生金额
@@ -469,47 +469,52 @@ public class ApprovePriceViewWindow extends Window {
 			contractCost.setCreateTime(new Date());
 			contractCost.setUpdateBy(getCurrentUser());
 			contractCost.setUpdateTime(new Date());
-			
+
 			contractCost.setUnit_price(unitPrice);
 			contractCost.setQuantity(unitAmount);
 
 			contractCost.setPaymentTerm((Item) paymentModeValue.getValue());
 
-			if(contractResource.getContract().getRoleId().getId() == ItemConstants.ITEM_BUYER){
+			if (contractResource.getContract().getRoleId().getId() == ItemConstants.ITEM_BUYER) {
 				Item AP = new Item();
 				AP.setId(ItemConstants.ITEM_COST_AP);
 				contractCost.setPaymentRole(AP);
-			}else{
+			} else {
 				Item AR = new Item();
 				AR.setId(ItemConstants.ITEM_COST_AR);
 				contractCost.setPaymentRole(AR);
 			}
 
-			String[] str_blRef=QuantityPeriod.split("\\|");
-			if(str_blRef.length > 0){
+			String[] str_blRef = QuantityPeriod.split("\\|");
+			if (str_blRef.length > 0) {
 				String blRef = str_blRef[0];
-				System.out.println("blRef:"+blRef);
+				System.out.println("blRef:" + blRef);
 				bl = billLadingService.findByResourceAndBlRef(contractResource, blRef);
 				contractCost.setBl(bl);
 			}
 			contractCost.setQuantityPeriodName(QuantityPeriod);
 			contractCost.setParameterPeriodName(ParameterPeriod);
+
+			Item status = itemService.findById(ItemConstants.ITEM_COST_REQUEST);
+			contractCost.setStatus(status);
+
 			contractCost = contractCostService.save(contractCost);
-			
+
 			List<ContractCostDetail> detailList = new ArrayList<ContractCostDetail>();
 			for (ContractResourcePrice contractResourcePrice : typicalValueList) {
 				ContractCostDetail detail = new ContractCostDetail();
-				detailList.add(detail);
-				
 				detail.setCost(contractCost);
-				detail.setResourcePrice(contractResourcePrice);
+				detail.setPriceType(contractResourcePrice.getPriceType());
+				detail.setUomType(contractResourcePrice.getUomType());
+				detail.setPrecision(contractResourcePrice.getPrecision());
 				detail.setComponentName(contractResourcePrice.getComponentName());
 				detail.setComponentDetail(contractResourcePrice.getComponentDetail());
 				detail.setCalculateFormula(contractResourcePrice.getCalculateExpress());
 				detail.setCalculateUnitValue(contractResourcePrice.getValue());
 				detail.setCalculateTotalValue(contractResourcePrice.getTotalValue());
+				detailList.add(detail);
 			}
-			
+
 			contractCostDetailService.save(detailList);
 
 			ProcessDefinition processDefintition = repositoryService.createProcessDefinitionQuery()
@@ -530,7 +535,7 @@ public class ApprovePriceViewWindow extends Window {
 			view.setSelectedTab(view.getContractCostView());
 		});
 	}
-	
+
 	private User getCurrentUser() {
 		return (User) VaadinSession.getCurrent().getAttribute(User.class.getName());
 	}

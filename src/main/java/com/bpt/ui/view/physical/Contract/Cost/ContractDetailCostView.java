@@ -198,7 +198,7 @@ public class ContractDetailCostView extends CustomComponent implements CostRefre
 
 			}
 		});
-		
+
 		table.addGeneratedColumn("detail", new ColumnGenerator() {
 			@Override
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
@@ -234,14 +234,14 @@ public class ContractDetailCostView extends CustomComponent implements CostRefre
 
 			}
 		});
-		
+
 		table.addGeneratedColumn("InvoiceStatus", new ColumnGenerator() {
 			@Override
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
 				ContractCost elementData = (ContractCost) itemId;
-				
-				List<ContractInvoice> list = 
-						contractInvoiceDetailService.findContractInvoiceByContractCost(elementData);
+
+				List<ContractInvoice> list = contractInvoiceDetailService
+						.findContractInvoiceByContractCost(elementData);
 
 				StringBuffer sb = new StringBuffer();
 				if (ObjectUtils.isEmpty(list)) {
@@ -252,24 +252,23 @@ public class ContractDetailCostView extends CustomComponent implements CostRefre
 						if (tmp.getInvoiceStatusId() == null) {
 							continue;
 						} else {
-							sb.append(sb.toString().equals("") ? "" : "/ ")
-									.append(tmp.getInvoiceRef()).append(": ").append(tmp.getInvoiceStatusId().getName());
+							sb.append(sb.toString().equals("") ? "" : "/ ").append(tmp.getInvoiceRef()).append(": ")
+									.append(tmp.getInvoiceStatusId().getName());
 						}
 					}
 				}
-				
+
 				return new Label(sb.toString());
 
 			}
 		});
-		
+
 		table.addGeneratedColumn("PaymentStatus", new ColumnGenerator() {
 			@Override
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
 				ContractCost elementData = (ContractCost) itemId;
-				
-				List<ContractPayment> list = 
-						contractPaymentDetailService.findPaymentByContractCost(elementData);
+
+				List<ContractPayment> list = contractPaymentDetailService.findPaymentByContractCost(elementData);
 
 				StringBuffer sb = new StringBuffer();
 				if (ObjectUtils.isEmpty(list)) {
@@ -280,12 +279,12 @@ public class ContractDetailCostView extends CustomComponent implements CostRefre
 						if (tmp.getPaymentStatus() == null) {
 							continue;
 						} else {
-							sb.append(sb.toString().equals("") ? "" : "/ ")
-									.append(tmp.getPaymentRef()).append(": ").append(tmp.getPaymentStatus().getName());
+							sb.append(sb.toString().equals("") ? "" : "/ ").append(tmp.getPaymentRef()).append(": ")
+									.append(tmp.getPaymentStatus().getName());
 						}
 					}
 				}
-				
+
 				return new Label(sb.toString());
 
 			}
@@ -311,8 +310,7 @@ public class ContractDetailCostView extends CustomComponent implements CostRefre
 				if (!(elementData.getCostType().getId() == ItemConstants.ITEM_Provisional_Price_Cost
 						|| elementData.getCostType().getId() == ItemConstants.ITEM_Adjustment_Price_Cost
 						|| elementData.getCostType().getId() == ItemConstants.ITEM_Final_Price_Cost)
-						|| elementData.getStatus().getId() == ItemConstants.Item_Cost_Draft
-						) {
+						|| elementData.getStatus().getId() == ItemConstants.Item_Cost_Draft) {
 					Button editButton = new Button(StringConstants.EDIT);
 					operationLayout.addComponent(editButton);
 					editButton.addStyleName("link erp-txt-blue");
@@ -370,7 +368,6 @@ public class ContractDetailCostView extends CustomComponent implements CostRefre
 									}
 								}
 
-								
 								if (msg.equals("")) {
 									// 选取
 									Item item = new Item();
@@ -380,13 +377,16 @@ public class ContractDetailCostView extends CustomComponent implements CostRefre
 									contractCostService.save(cost);
 
 									initDate(contract);
-									
-									List<Task> taskList = taskService.createTaskQuery().processVariableValueEquals("eventType", "ComodityCost")
-											.processVariableValueEquals("eventId", new Integer(elementData.getId()).toString()).list();
+
+									List<Task> taskList = taskService.createTaskQuery()
+											.processVariableValueEquals("eventType", "ComodityCost")
+											.processVariableValueEquals("eventId",
+													new Integer(elementData.getId()).toString())
+											.list();
 									for (Task task : taskList) {
 										runtimeService.messageEventReceived("cancelMessage", task.getExecutionId());
 									}
-									
+
 								} else {
 									NotificationUtil.error(msg);
 									return;
@@ -408,7 +408,8 @@ public class ContractDetailCostView extends CustomComponent implements CostRefre
 		});
 
 		table.setVisibleColumns("contractResource", "costType", "counterparty", "date", "unit_price", "quantity",
-				"amount", "currency", "detail", "paymentTerm", "paymentRole", "status", "InvoiceStatus", "PaymentStatus", "Action");
+				"amount", "currency", "detail", "paymentTerm", "paymentRole", "status", "InvoiceStatus",
+				"PaymentStatus", "Action");
 
 		// 2017-02-24 BE-67
 		// 自定义容器
@@ -504,7 +505,7 @@ public class ContractDetailCostView extends CustomComponent implements CostRefre
 
 			}
 		});
-		
+
 		otherTable.addGeneratedColumn("detail", new ColumnGenerator() {
 			@Override
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
@@ -539,14 +540,14 @@ public class ContractDetailCostView extends CustomComponent implements CostRefre
 
 			}
 		});
-		
+
 		otherTable.addGeneratedColumn("InvoiceStatus", new ColumnGenerator() {
 			@Override
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
 				ContractCost elementData = (ContractCost) itemId;
-				
-				List<ContractInvoice> list = 
-						contractInvoiceDetailService.findContractInvoiceByContractCost(elementData);
+
+				List<ContractInvoice> list = contractInvoiceDetailService
+						.findContractInvoiceByContractCost(elementData);
 
 				StringBuffer sb = new StringBuffer();
 				if (ObjectUtils.isEmpty(list)) {
@@ -557,24 +558,23 @@ public class ContractDetailCostView extends CustomComponent implements CostRefre
 						if (tmp.getInvoiceStatusId() == null) {
 							continue;
 						} else {
-							sb.append(sb.toString().equals("") ? "" : "/ ")
-									.append(tmp.getInvoiceRef()).append(": ").append(tmp.getInvoiceStatusId().getName());
+							sb.append(sb.toString().equals("") ? "" : "/ ").append(tmp.getInvoiceRef()).append(": ")
+									.append(tmp.getInvoiceStatusId().getName());
 						}
 					}
 				}
-				
+
 				return new Label(sb.toString());
 
 			}
 		});
-		
+
 		otherTable.addGeneratedColumn("PaymentStatus", new ColumnGenerator() {
 			@Override
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
 				ContractCost elementData = (ContractCost) itemId;
-				
-				List<ContractPayment> list = 
-						contractPaymentDetailService.findPaymentByContractCost(elementData);
+
+				List<ContractPayment> list = contractPaymentDetailService.findPaymentByContractCost(elementData);
 
 				StringBuffer sb = new StringBuffer();
 				if (ObjectUtils.isEmpty(list)) {
@@ -585,12 +585,12 @@ public class ContractDetailCostView extends CustomComponent implements CostRefre
 						if (tmp.getPaymentStatus() == null) {
 							continue;
 						} else {
-							sb.append(sb.toString().equals("") ? "" : "/ ")
-									.append(tmp.getPaymentStatus()).append(": ").append(tmp.getPaymentStatus().getName());
+							sb.append(sb.toString().equals("") ? "" : "/ ").append(tmp.getPaymentStatus()).append(": ")
+									.append(tmp.getPaymentStatus().getName());
 						}
 					}
 				}
-				
+
 				return new Label(sb.toString());
 
 			}
@@ -608,7 +608,6 @@ public class ContractDetailCostView extends CustomComponent implements CostRefre
 				BrowseBtn.addClickListener(e -> {
 					BrowseContractCostWindow browseContractCostWindow = context.getBean(BrowseContractCostWindow.class);
 					browseContractCostWindow.initBrowseData(elementData);
-					browseContractCostWindow.setWidth("500px");
 					UI.getCurrent().addWindow(browseContractCostWindow);
 				});
 
@@ -705,7 +704,8 @@ public class ContractDetailCostView extends CustomComponent implements CostRefre
 		});
 
 		otherTable.setVisibleColumns("contractResource", "costType", "counterparty", "date", "unit_price", "quantity",
-				"amount", "currency", "detail", "paymentTerm", "paymentRole", "status", "InvoiceStatus", "PaymentStatus", "Action");
+				"amount", "currency", "detail", "paymentTerm", "paymentRole", "status", "InvoiceStatus",
+				"PaymentStatus", "Action");
 
 		tabSheet.addTab(panel).setCaption(StringConstants.Commodity_Cost);
 		tabSheet.addTab(otherPanel).setCaption(StringConstants.Other_Cost);
