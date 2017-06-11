@@ -65,7 +65,7 @@ public class ApprovePriceViewWindow extends Window {
 	private Table pricetable;
 	private BeanItemContainer<ContractResourcePrice> container;
 
-	private Table changedValueTable;
+	private Table changedValueTable = new Table();
 
 	private String QuantityPeriod;
 	private Label QuantityPeriodLabel;
@@ -302,7 +302,7 @@ public class ApprovePriceViewWindow extends Window {
 
 		mainLayout.addComponent(pricetable);
 
-		changedValueTable = new Table();
+//		changedValueTable = new Table();
 		changedValueTable.setWidth("100%");
 		changedValueTable.setCaption("The changed value of Price Index");
 
@@ -342,7 +342,7 @@ public class ApprovePriceViewWindow extends Window {
 			List<ContractResourcePrice> typicalValueList, Double unitPrice, Double unitAmount) {
 		this.QuantityPeriod = QuantityPeriod;
 		QuantityPeriodLabel.setValue("Quantity Period:" + QuantityPeriod);
-
+		changedValueTable.clear();
 		this.ParameterPeriod = ParameterPeriod;
 		ParameterPeriodLabel.setValue("Parameter Period:" + ParameterPeriod);
 
@@ -439,7 +439,9 @@ public class ApprovePriceViewWindow extends Window {
 			}
 
 			ContractCost contractCost = new ContractCost();
+			
 			contractCost.setContract(contractResource.getContract());
+			
 			Item costStage = (Item) costTypeValue.getValue();
 			contractCost.setCostStage(costStage);
 			if (costStage.getId() == ItemConstants.ITEM_COSTSTAGE_Provisional) {
@@ -456,6 +458,18 @@ public class ApprovePriceViewWindow extends Window {
 				contractCost.setCostType(costType);
 			}
 
+			contractCost.setQuantityPeriodName(QuantityPeriod);
+            contractCost.setParameterPeriodName(ParameterPeriod);
+			
+            ContractCost costTemp = 
+                    contractCostService.findByContractresourceAndCostTypeAndQuantityPeriodAndParameterPeriod(
+                            contractResource, contractCost.getCostType(), QuantityPeriod, ParameterPeriod);
+			
+            if (costTemp != null) {
+                NotificationUtil.errorrYellowCenter("The same type of Cost already exists.");
+                return;
+            }
+			
 			contractCost.setCompany(contractResource.getContract().getCounterpartyId());
 			contractCost.setDate(new Date());
 			// 产生金额
@@ -492,8 +506,7 @@ public class ApprovePriceViewWindow extends Window {
 				bl = billLadingService.findByResourceAndBlRef(contractResource, blRef);
 				contractCost.setBl(bl);
 			}
-			contractCost.setQuantityPeriodName(QuantityPeriod);
-			contractCost.setParameterPeriodName(ParameterPeriod);
+
 
 			Item status = itemService.findById(ItemConstants.ITEM_COST_REQUEST);
 			contractCost.setStatus(status);

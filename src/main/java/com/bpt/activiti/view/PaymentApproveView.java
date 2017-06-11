@@ -374,11 +374,6 @@ public class PaymentApproveView extends CustomComponent {
 		else
 			PaymentDateValue.setValue("");
 					
-		if (contractPayment.getRequestPaymentDate() != null)
-			requestDateValue.setValue(sdf.format(contractPayment.getRequestPaymentDate()));
-		else
-			requestDateValue.setValue("");
-					
 		if (contractPayment.getDetail() != null) {
 			detailValue.setValue(contractPayment.getDetail());
 		}else{
