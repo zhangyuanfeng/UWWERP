@@ -43,6 +43,9 @@ public class InvoiceRequest {
 	// 分组参数
 	private String groupParam;
 	
+	//paymentRole
+	private Item paymentRole;
+	
 	
 
 	public String getGroupParam() {
@@ -141,4 +144,12 @@ public class InvoiceRequest {
 		this.operationUser = operationUser;
 	}
 
+	public Item getPaymentRole() {
+		return paymentRole;
+	}
+
+	public void setPaymentRole(Item paymentRole) {
+		this.paymentRole = paymentRole;
+	}
+	
 }

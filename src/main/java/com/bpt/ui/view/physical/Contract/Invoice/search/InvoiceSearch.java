@@ -269,6 +269,7 @@ public class InvoiceSearch extends CustomComponent {
 		table.setColumnHeader("invoicePartyCode", StringConstants.INVOICE_TO);
 		table.setColumnHeader("typeName", StringConstants.Invoice_Type);
 		table.setColumnHeader("counterPartyCode", StringConstants.COUNTER_PARTY);
+		table.setColumnHeader("paymentRole", StringConstants.Payment_Role);
 		table.setColumnHeader("resourceRef", StringConstants.RESOURCE_REF);
 		table.setColumnHeader("commodityName", StringConstants.COMMODITY);
 		table.setColumnHeader("vesselName", StringConstants.NAMEA_OF_VESSEL);
@@ -280,7 +281,7 @@ public class InvoiceSearch extends CustomComponent {
 		table.setColumnHeader("action", StringConstants.ACTION);
 
 		// 控制排序，与字段
-		table.setVisibleColumns("statusName", "invoiceRef", "invoicePartyCode", "typeName", "counterPartyCode",
+		table.setVisibleColumns("statusName", "invoiceRef", "invoicePartyCode", "typeName", "counterPartyCode","paymentRole",
 				"resourceRef", "commodityName", "vesselName", "price", "quantity", "amount", "createDate",
 				"operationUserName", "action");
 
