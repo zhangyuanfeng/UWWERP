@@ -405,6 +405,9 @@ public class ExcelTemplate implements Template {
 						// 获取单元各以及所在列的信息
 						Cell sourceCell = sourceRow.getCell(c);
 						
+						if (sourceCell == null)
+							continue ;
+						
 						// 复制单元格
 						Cell newCell = copyCell(book, sourceCell, row.createCell(sourceCell.getColumnIndex()));
 						

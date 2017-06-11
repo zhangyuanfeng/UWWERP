@@ -2,8 +2,8 @@ package com.bpt.ui.view.physical.Contract.Event.template;
 
 import java.text.DecimalFormat;
 import java.text.SimpleDateFormat;
-import java.util.Calendar;
 import java.util.HashMap;
+import java.util.Locale;
 import java.util.Map;
 
 import org.springframework.context.annotation.Scope;
@@ -41,14 +41,9 @@ public class CertFile {
 		main.put("${blRef}", lb.getBlRef());
 		
 		if (lb.getIssueDate() != null) {
-			Calendar calendar = Calendar.getInstance();
-			calendar.setTime(lb.getIssueDate());
+			SimpleDateFormat dateForamt = new SimpleDateFormat("d MMMM yyyy", Locale.ENGLISH);  
 			
-			int day = calendar.get(Calendar.DAY_OF_MONTH);
-			String monthName = Month.getName(calendar.get(Calendar.MONTH));
-			int year = calendar.get(Calendar.YEAR);
-			
-			main.put("${issueDate}", (day < 10 ? "0" : "") + day + " " + monthName + " " + year);
+			main.put("${issueDate}", dateForamt.format(lb.getIssueDate()));
 		}
 		
 		if (lb.getWeight() != null)

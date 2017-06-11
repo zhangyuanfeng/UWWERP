@@ -34,20 +34,50 @@ public class InvoiceFApprove extends ApproveFile {
 
 		Double amount = NumberUtils.parseDouble(main.get("${totalShipmentValue}"));
 		
-		String quantity = StringUtils.ObjectToString(main.get("${quantityStt}"));
-		String quantityDry = StringUtils.ObjectToString(main.get("${quantityDryStt}"));
-		String uint = StringUtils.ObjectToString(main.get("${uint}"));
-		if (uint.toLowerCase().equals("dmt") && quantityDry.matches("^\\d+(.\\d*)?$") && NumberUtils.parseFloat(quantityDry)!=0) {
+		List<Map<String, String>> list = new ArrayList<Map<String, String>>();
+		Map<String, List<Map<String, String>>> blListMap = 
+				(Map<String, List<Map<String, String>>>) map.get("blList");
+		if (!ObjectUtils.isEmpty(blListMap)) {
+			List<Map<String, String>> blList = (List<Map<String, String>>) blListMap.get("blList");
+			if (!ObjectUtils.isEmpty(blList)) {
+				for (Map<String, String> tmp : blList) {
+					String blRef = tmp.get("${blRef}");
+					
+					Map<String, List<Map<String, String>>> quantityMap = 
+							(Map<String, List<Map<String, String>>>) map.get("blList_quantityAnalysisList_" + blRef);
+					if (!ObjectUtils.isEmpty(quantityMap)) {
+						List<Map<String, String>> quantityList = 
+								(List<Map<String, String>>) quantityMap.get("blList_quantityAnalysisList_" + blRef);
+						if (!ObjectUtils.isEmpty(quantityList)) {
+							list.addAll(quantityList);
+						}
+					}
+				}
+			}
+		}
+		
+		BigDecimal quantity = new BigDecimal(0);
+		BigDecimal quantityDry = new BigDecimal(0);
+		if (!ObjectUtils.isEmpty(list)) {
+			for (Map<String, String> tmp : list) {
+				quantity = quantity.add(new BigDecimal(NumberUtils.parseDouble(tmp.get("${quantity}"))));
+				quantityDry = quantityDry.add(new BigDecimal(NumberUtils.parseDouble(tmp.get("${quantityDry}"))));
+			}
+		}
+		
+		String uint = StringUtils.ObjectToString(main.get("${priceUint}"));
+		
+		if (uint.toLowerCase().equals("dmt") && quantityDry.compareTo(new BigDecimal(0)) > 0) {
 			BigDecimal price = new BigDecimal(amount);
-			price = price.divide(new BigDecimal(quantityDry), 2, BigDecimal.ROUND_HALF_UP);
+			price = price.divide(quantityDry, 2, BigDecimal.ROUND_HALF_UP);
 			
-			main.put("${provisionalPrice}", price.toString());
+			main.put("${unitPrice}", price.toString());
 		} else {
-			if (quantity.matches("^\\d+(.\\d*)?$")  && NumberUtils.parseFloat(quantity)!=0) {
+			if (quantity.compareTo(new BigDecimal(0)) > 0) {
 				BigDecimal price = new BigDecimal(amount);
-				price = price.divide(new BigDecimal(quantity), 2, BigDecimal.ROUND_HALF_UP);
+				price = price.divide(quantity, 2, BigDecimal.ROUND_HALF_UP);
 				
-				main.put("${provisionalPrice}", price.toString());
+				main.put("${unitPrice}", price.toString());
 			}
 		}
 		

@@ -131,20 +131,23 @@ public class FtpSource implements StreamSource {
 			ftpClient.setFileType(FTP.BINARY_FILE_TYPE);
 			ftpClient.setControlEncoding("UTF-8");
 			// 验证是否登陆成功
-			if (FTPReply.isPositiveCompletion(replyCode))
+			if (FTPReply.isPositiveCompletion(replyCode)) {
 				// 切换目录
 				ftpClient.changeWorkingDirectory("/ERP/EventFile/");
-			try {
-				ftpClient.quit();
 				ftpClient.retrieveFile(newName, buffer);
-			} catch (Exception e) {
-				e.getMessage();
-				System.out.println("下载文件失败！请检查系统FTP设置,并确认FTP服务启动");
 			}
 
 		} catch (Exception e) {
 			System.out.println(e.getMessage());
+		} finally {
+			try {
+				ftpClient.quit();
+				ftpClient.disconnect();
+			} catch (Exception e) {
+				e.printStackTrace();
+			}
 		}
+
 		return new ByteArrayInputStream(buffer.toByteArray());
 
 	}
