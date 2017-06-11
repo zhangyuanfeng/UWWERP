@@ -298,14 +298,6 @@ public class MarketElementTmpSearch extends CustomComponent {
 			}
 		});
 
-		// Index Value这一列为Double类型，默认最多只显示3位小数，所以通过自增长列处理一下，显示原始值
-		filterTable.addGeneratedColumn("Index Value", new ColumnGenerator() {
-			@Override
-			public Object generateCell(CustomTable source, Object itemId, Object columnId) {
-				return source.getItem(itemId).getItemProperty(columnId).getValue();
-			}
-		});
-
 		selectedMap.clear();
 
 		selectedMap.clear();
