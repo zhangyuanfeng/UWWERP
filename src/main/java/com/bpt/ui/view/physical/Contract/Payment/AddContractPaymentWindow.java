@@ -100,7 +100,7 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 	private Label StatusValue;
 	private DateField estimatePaymentDateValue;
 	private DateField PaymentDateValue;
-	private Label requestDateValue;
+	private Label createTimeValue;
 	private TextField detailValue;
 	private ComboBox payRoleBox;
 	private Upload upload;
@@ -375,10 +375,10 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 		gridLayout.addComponent(PaymentDate, 2, 3);
 		gridLayout.addComponent(PaymentDateValue, 3, 3);
 
-		Label RequestDate = new Label(StringConstants.Request_Date);
-		requestDateValue = new Label();
-		gridLayout.addComponent(RequestDate, 4, 3);
-		gridLayout.addComponent(requestDateValue, 5, 3);
+		Label createTime = new Label(StringConstants.Creat_Date);
+        createTimeValue = new Label();
+        gridLayout.addComponent(createTime, 4, 3);
+        gridLayout.addComponent(createTimeValue, 5, 3);
 
 		Label LCNo = new Label(StringConstants.LC_No);
 		LCValue = new ComboBox();
@@ -1085,8 +1085,8 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 		estimatePaymentDateValue.setValue(contractPayment.getPaymentDueDate());
 		PaymentDateValue.setValue(contractPayment.getPaymentDate());
 		SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
-		if (contractPayment.getRequestPaymentDate() != null)
-			requestDateValue.setValue(sdf.format(contractPayment.getRequestPaymentDate()));
+		if (contractPayment.getCreateTime() != null)
+            createTimeValue.setValue(sdf.format(contractPayment.getCreateTime()));
 		if (contractPayment.getDetail() != null) {
 			detailValue.setValue(contractPayment.getDetail());
 		}
