@@ -1332,5 +1332,7 @@ public class StringConstants {
 	public static final String LongTermContract_Detail = "Long Term Contract Detail";
 	public static final String LongTermContractCreate_Date = "Long Term Contract Create Date";
 	
-	
+	// tr
+	public static final String Job_No = "Job No.";
+	public static final String Bank_Name = "Bank Name";
 }

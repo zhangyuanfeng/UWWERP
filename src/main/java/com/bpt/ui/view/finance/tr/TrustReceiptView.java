@@ -8,6 +8,8 @@ import javax.annotation.PostConstruct;
 
 import org.springframework.beans.factory.annotation.Autowired;
 
+import com.bpt.entity.BankAccount;
+import com.bpt.entity.Company;
 import com.bpt.entity.Item;
 import com.bpt.entity.Letterofcredit;
 import com.bpt.entity.TrustReceipt;
@@ -37,6 +39,7 @@ import com.vaadin.ui.MenuBar.Command;
 import com.vaadin.ui.MenuBar.MenuItem;
 import com.vaadin.ui.Table;
 import com.vaadin.ui.Table.ColumnGenerator;
+import com.vaadin.ui.TextField;
 import com.vaadin.ui.UI;
 import com.vaadin.ui.VerticalLayout;
 
@@ -119,10 +122,11 @@ public class TrustReceiptView extends CustomComponent implements BaseView {
 		table.setContainerDataSource(container);
 		table.setSelectable(true);
 
-		table.setColumnHeader("id", StringConstants.Id);
+		table.setColumnHeader("id", StringConstants.Job_No);
 		table.setColumnHeader("lcRef", StringConstants.LC_Reference);
 		table.setColumnHeader("status", StringConstants.STATUS);
 		table.setColumnHeader("account", StringConstants.USER_ACCOUNT);
+		table.setColumnHeader("bankName", StringConstants.Bank_Name);
 		table.setColumnHeader("amount", StringConstants.AMOUNT);
 		table.setColumnHeader("currency", StringConstants.Currency);
 		table.setColumnHeader("usageDate", StringConstants.Usage_Date);
@@ -133,10 +137,11 @@ public class TrustReceiptView extends CustomComponent implements BaseView {
 		table.setColumnHeader("updateDate", StringConstants.UPDATE_DATE);
 		table.setColumnHeader("action", StringConstants.ACTION);
 		
-		table.setColumnHeader("id", StringConstants.Id);
+		table.setColumnHeader("id", StringConstants.Job_No);
 		table.setColumnHeader("lcRef", StringConstants.LC_Reference);
 		table.setColumnHeader("status", StringConstants.STATUS);
 		table.setColumnHeader("account", StringConstants.USER_ACCOUNT);
+		table.setColumnHeader("bankName", StringConstants.Bank_Name);
 		table.setColumnHeader("amt", StringConstants.AMOUNT);
 		table.setColumnHeader("remainingAmt", StringConstants.Remaining_Amount);
 		table.setColumnHeader("currency", StringConstants.Currency);
@@ -149,6 +154,17 @@ public class TrustReceiptView extends CustomComponent implements BaseView {
 		table.setColumnHeader("settlingAmt", StringConstants.Settling_Amt);
 		table.setColumnHeader("action", StringConstants.ACTION);
 		
+		// Job No
+		table.addGeneratedColumn("id", new ColumnGenerator() {
+			@Override
+			public Object generateCell(final Table source, final Object itemId, Object columnId) {
+				TrustReceipt trustReceipt = (TrustReceipt) itemId;
+				if (trustReceipt.getId() != null) {
+					return new Label(trustReceipt.getId().toString());
+				}
+				return null;
+			}
+		});
 		
 		// 信用证编号
 		table.addGeneratedColumn("lcRef", new ColumnGenerator() {
@@ -178,8 +194,9 @@ public class TrustReceiptView extends CustomComponent implements BaseView {
 				TrustReceipt trustReceipt = (TrustReceipt) itemId;
 				DecimalFormat df = new DecimalFormat("###,###,###,##0.00");
 				Double settled = trustReceipt.getSettledAmt();
+				Double settling = trustReceipt.getSettlingAmt();
 				Double total = trustReceipt.getAmount();
-				Double remainAmt = total - settled ;
+				Double remainAmt = total - settled - settling;
 				String rmAmt = df.format(new BigDecimal(remainAmt));
 				return rmAmt;
 			}
@@ -202,6 +219,22 @@ public class TrustReceiptView extends CustomComponent implements BaseView {
 				TrustReceipt trustReceipt = (TrustReceipt) itemId;
 				if (trustReceipt.getBankAccount() != null)
 					return new Label(trustReceipt.getBankAccount().getAccountNo().toString());
+				return null;
+			}
+		});
+		// 银行code
+		table.addGeneratedColumn("bankName", new ColumnGenerator() {
+			@Override
+			public Object generateCell(final Table source, final Object itemId, Object columnId) {
+				TrustReceipt trustReceipt = (TrustReceipt) itemId;
+				if (trustReceipt != null) {
+					BankAccount bankAccount = trustReceipt.getBankAccount();
+					if (bankAccount != null && bankAccount.getCompany() != null) {
+						Company cp = bankAccount.getCompany();
+						if (cp != null && cp.getCompanyCode() != null)
+							return new Label(cp.getCompanyCode());
+					}
+				}
 				return null;
 			}
 		});
@@ -257,15 +290,22 @@ public class TrustReceiptView extends CustomComponent implements BaseView {
 			}
 		});
 		
-//		table.addGeneratedColumn("settlingAmt", new ColumnGenerator() {
-//			@Override
-//			public Object generateCell(final Table source, final Object itemId, Object columnId) {
-//				TrustReceipt trustReceipt = (TrustReceipt) itemId;
-//				Double initAmt = trustReceipt.getAmount()-(trustReceipt.getSettledAmt()==null?0:trustReceipt.getSettledAmt());
-//				DoubleField<TrustReceipt> tf = new DoubleField<TrustReceipt>(trustReceipt,initAmt.toString());
-//				return tf;
-//			}
-//		});
+		table.addGeneratedColumn("settlingAmt", new ColumnGenerator() {
+			@Override
+			public Object generateCell(final Table source, final Object itemId, Object columnId) {
+				TrustReceipt trustReceipt = (TrustReceipt) itemId;
+				Double initAmt = trustReceipt.getSettlingAmt();
+				String SettlingAmt = new BigDecimal(initAmt).toPlainString();
+				TextField textField = new TextField();
+				textField.setValue(SettlingAmt);
+				textField.addTextChangeListener((e) -> {
+
+					trustReceipt.setSettlingAmt(Double.parseDouble(e.getText()));
+					source.refreshRowCache();
+				});
+				return textField;
+			}
+		});
 		
 		table.addGeneratedColumn("action", new ColumnGenerator() {
 			@Override
@@ -295,7 +335,8 @@ public class TrustReceiptView extends CustomComponent implements BaseView {
 			}
 		});
 		
-		table.setVisibleColumns("lcRef", "status", "account", "amt","remainingAmt", "currency", "usageDate", "expireDate", "settlingAmt","action");
+		table.setVisibleColumns("id", "lcRef", "status", "account", "bankName", "amt", "remainingAmt", "currency",
+				"usageDate", "expireDate", "settlingAmt", "action");
 		table.setEditable(true);
 		
 		return table;
@@ -383,10 +424,12 @@ public class TrustReceiptView extends CustomComponent implements BaseView {
 			}
 			
 			selectedItem.setChecked(true);
-			if(status.getName().equals(TRStatus.settled.getName())){
-				table.setVisibleColumns("lcRef", "status", "account", "amt", "currency", "usageDate", "expireDate");
-			}else if(status.getName().equals(TRStatus.active.getName())){
-				table.setVisibleColumns("lcRef", "status", "account", "amt","remainingAmt", "currency", "usageDate", "expireDate", "settlingAmt","action");
+			if (status.getName().equals(TRStatus.settled.getName())) {
+				table.setVisibleColumns("id", "lcRef", "status", "account", "bankName", "amt", "currency", "usageDate",
+						"expireDate");
+			} else if (status.getName().equals(TRStatus.active.getName())) {
+				table.setVisibleColumns("id", "lcRef", "status", "account", "bankName", "amt", "remainingAmt",
+						"currency", "usageDate", "expireDate", "settlingAmt", "action");
 			}
 			
 			container.removeAllItems();
