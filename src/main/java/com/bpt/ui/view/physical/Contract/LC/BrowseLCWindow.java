@@ -450,6 +450,7 @@ public class BrowseLCWindow extends Window {
 		table.setColumnHeader("price","Provisional Price");
 		table.setColumnHeader("ppCalculation","Provisional Price Calculation");
 
+		DecimalFormat df = new DecimalFormat("###,###,####,##0.00###");
 		table.addGeneratedColumn("resourceRef", new ColumnGenerator()
 		{ // or instead of "Action" you can add ""
 		    @Override
@@ -465,8 +466,10 @@ public class BrowseLCWindow extends Window {
 		    @Override
 		    public Object generateCell(final Table source, final Object itemId, Object columnId) {
 		    	LcResourceMapping elementData = (LcResourceMapping) itemId;
-	    		return new Label(NumberUtils.doubleToString(elementData.getResource().getQuantity()));
+		    	if (elementData.getResource() != null && elementData.getResource().getQuantity() != null)
+		    		return new Label(df.format(elementData.getResource().getQuantity()));
 		    	
+		    	return new Label("0.00");
 		    }
 		});
 		
@@ -477,7 +480,11 @@ public class BrowseLCWindow extends Window {
 		    	LcResourceMapping elementData = (LcResourceMapping) itemId;
 		    	
 		    	StringBuffer sb = new StringBuffer();
-		    	sb.append(NumberUtils.doubleToString(elementData.getQunatity()));
+		    	if (elementData.getQunatity() != null)
+					sb.append(df.format(elementData.getQunatity()));
+				else
+					sb.append("0.00");
+		    	
 		    	if (elementData.getPositiveTolerance() != null)
 		    		sb.append(" ")
 		    		.append("+").append(NumberUtils.doubleToString(elementData.getPositiveTolerance())).append("%");
@@ -495,8 +502,10 @@ public class BrowseLCWindow extends Window {
 		    @Override
 		    public Object generateCell(final Table source, final Object itemId, Object columnId) {
 		    	LcResourceMapping elementData = (LcResourceMapping) itemId;
-		    		return new Label(NumberUtils.doubleToString(elementData.getProvisionalPrice()));
-		    	
+		    	if (elementData.getProvisionalPrice() != null)
+					return new Label(df.format(elementData.getProvisionalPrice()));
+
+				return new Label("0.00");
 		    }
 		});
 		
@@ -505,8 +514,10 @@ public class BrowseLCWindow extends Window {
 		    @Override
 		    public Object generateCell(final Table source, final Object itemId, Object columnId) {
 		    	LcResourceMapping elementData = (LcResourceMapping) itemId;
-		    		return new Label(elementData.getProvisionalPriceCalculation());
-		    	
+		    	if (elementData.getAmount() != null)
+					return new Label(df.format(elementData.getAmount()));
+
+				return new Label("0.00");
 		    }
 		});
 		
