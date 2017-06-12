@@ -79,6 +79,25 @@ public class PaymentSearch extends CustomComponent {
 
 	public void updateData() {
 		List<PaymentResponse> paymentResponses = tableSearchService.findPaymentBySql(paymentRequest);
+		
+		for (PaymentResponse response : paymentResponses) {
+			List<ResourceResponse> resourceResponses = tableSearchService.findResourceBySql(response.getPaymentId());
+			
+			int count = 0;
+			StringBuffer idSB = new StringBuffer();
+			StringBuffer refSB = new StringBuffer();
+			for (ResourceResponse resourceResponse :resourceResponses) {
+				idSB.append(count == 0 ? "" : ",")
+				.append((String) resourceResponse.getContractRef());
+				refSB.append(count == 0 ? "" : ",")
+				.append((String) resourceResponse.getResourceRef());
+				
+				count ++;
+			}
+			
+			response.setContractRef(idSB.toString());
+			response.setResourceRef(refSB.toString());
+		}
 
 		container.removeAllItems();
 		container.addAll(paymentResponses);
