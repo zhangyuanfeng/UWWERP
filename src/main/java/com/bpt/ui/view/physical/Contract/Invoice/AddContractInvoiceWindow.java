@@ -15,6 +15,7 @@ import java.util.Vector;
 
 import org.activiti.engine.FormService;
 import org.activiti.engine.RepositoryService;
+import org.activiti.engine.TaskService;
 import org.activiti.engine.repository.ProcessDefinition;
 import org.activiti.engine.runtime.ProcessInstance;
 import org.activiti.engine.task.Task;
@@ -102,9 +103,9 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 
 	private Button save;
 	private Button submit;
-	
 	private Button resubmit;
-
+	private Button cancel;
+	
 	private ItemService itemService;
 
 	private CompanyService companyService;
@@ -151,6 +152,9 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 
 	@Autowired
 	private FormService formService;
+	
+	@Autowired
+	private TaskService taskService;
 
 	public AddContractInvoiceWindow(@Autowired ApplicationContext context, InvoiceRefresh invoiceRefresh) {
 		super(); // Set window caption
@@ -894,17 +898,57 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 			}
 			commitAfter();
 		});
+		
+		cancel = new Button(StringConstants.CANCEL);
+		cancel.addStyleName("erp-btn erp-secondary");
+		cancel.addClickListener(e -> {
+			InvoiceCancelMessagBox();
+		});
+		
+		
 		ActionLayout.addComponent(save);
 		ActionLayout.setComponentAlignment(save, Alignment.MIDDLE_CENTER);
 		ActionLayout.addComponent(submit);
 		ActionLayout.setComponentAlignment(submit, Alignment.MIDDLE_CENTER);
 		ActionLayout.addComponent(resubmit);
 		ActionLayout.setComponentAlignment(resubmit, Alignment.MIDDLE_CENTER);
+		ActionLayout.addComponent(cancel);
+		ActionLayout.setComponentAlignment(cancel, Alignment.MIDDLE_CENTER);
 		// Panel panel = new Panel();
 		// panel.setContent(mainLayout);
 		setContent(mainLayout);
 		setModal(true);
 		setCaption(StringConstants.Browse);
+	}
+
+	private void InvoiceCancelMessagBox() {
+
+		// 消息提示框
+		MessageBox box = new MessageBox();
+		box.setBtnConfirmIcon();
+		box.setInfo("Do You Want to Cancel this Invoice?");
+		box.setYesBtnEvent(e -> {
+			// 保存的提示确认框
+			box.close();
+
+			List<Task> taskList = taskService.createTaskQuery().processVariableValueEquals("eventType", "Invoice")
+					.processVariableValueEquals("eventId", new Integer(contractInvoice.getId()).toString()).list();
+			for (Task task : taskList) {
+				Map<String, String> processInsteanceVariables = new HashMap<>();
+				processInsteanceVariables.put("RejectedAction", "Delete");
+				taskService.setVariables(task.getId(), processInsteanceVariables);
+				taskService.setAssignee(task.getId(), getCurrentUser().getUserid());
+				taskService.complete(task.getId());
+			}
+
+			commitAfter();
+
+		});
+		box.setNoBtnEvent(e -> {
+			box.close();
+		});
+		UI.getCurrent().addWindow(box);
+		
 	}
 
 	private Table buildAddCostTable() {
@@ -1410,14 +1454,17 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 			save.setVisible(true);
 			submit.setVisible(true);
 			resubmit.setVisible(false);
+			cancel.setVisible(false);
 		} else if (contractInvoice.getInvoiceStatusId().getId() == ItemConstants.ITEM_INVOICE_REJECTED) {
 			save.setVisible(false);
 			submit.setVisible(false);
 			resubmit.setVisible(true);
+			cancel.setVisible(true);
 		} else {
 			save.setVisible(false);
 			submit.setVisible(false);
 			resubmit.setVisible(false);
+			cancel.setVisible(false);
 		}
 	}
 
