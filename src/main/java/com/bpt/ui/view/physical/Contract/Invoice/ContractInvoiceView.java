@@ -262,7 +262,9 @@ public class ContractInvoiceView extends CustomComponent  implements View, Invoi
 				});
 				operationLayout.addComponents(browseButton);
 				// 编辑按钮
-				if(elementData.getInvoiceStatusId().getId() == ItemConstants.ITEM_INVOICE_DRAFT){
+				if(elementData.getInvoiceStatusId().getId() == ItemConstants.ITEM_INVOICE_DRAFT
+						 || elementData.getInvoiceStatusId().getId() == ItemConstants.ITEM_INVOICE_REJECTED
+						){
 					Button editButton = new Button(StringConstants.EDIT);
 					editButton.setStyleName("link");
 					editButton.addClickListener(e -> {
@@ -310,8 +312,7 @@ public class ContractInvoiceView extends CustomComponent  implements View, Invoi
 					operationLayout.addComponents(completeButton,cancelButton);
 				}
 				// cancel按钮
-				if (elementData.getInvoiceStatusId().getId() == ItemConstants.ITEM_INVOICE_COMPLETED || 
-						elementData.getInvoiceStatusId().getId() == ItemConstants.ITEM_INVOICE_REJECTED) {
+				if (elementData.getInvoiceStatusId().getId() == ItemConstants.ITEM_INVOICE_COMPLETED) {
 					Button cancelButton = new Button(StringConstants.Cancel);
 					cancelButton.addStyleName("link erp-txt-blue");
 					operationLayout.addComponents(cancelButton);

@@ -105,7 +105,7 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 	private Button submit;
 	private Button resubmit;
 	private Button cancel;
-	
+
 	private ItemService itemService;
 
 	private CompanyService companyService;
@@ -174,7 +174,7 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 		contractCostService = context.getBean(ContractCostService.class);
 		contractShipmentEventService=context.getBean(ContractShipmentEventService.class);
 		lcResourceService = context.getBean(LCResourceService.class);
-
+		taskService = context.getBean(TaskService.class);
 		repositoryService = context.getBean(RepositoryService.class);
 
 		formService = context.getBean(FormService.class);
@@ -1152,6 +1152,8 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 		InvoiceOffsetList = new ArrayList<>();
 		table.setPageLength(table.getItemIds().size());
 		linkInvoiceTable.setPageLength(linkInvoiceTable.size());
+		resubmit.setVisible(false);
+		cancel.setVisible(false);
 		j = 1;
 	}
 
