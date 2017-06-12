@@ -1,7 +1,9 @@
 package com.bpt.ui.view.physical.Contract.Payment.search;
 
 import java.text.SimpleDateFormat;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 import javax.annotation.PostConstruct;
 
@@ -83,16 +85,24 @@ public class PaymentSearch extends CustomComponent {
 		for (PaymentResponse response : paymentResponses) {
 			List<ResourceResponse> resourceResponses = tableSearchService.findResourceBySql(response.getPaymentId());
 			
-			int count = 0;
+			Set<String> idSet = new HashSet<String>();
+			Set<String> refSet = new HashSet<String>();
 			StringBuffer idSB = new StringBuffer();
 			StringBuffer refSB = new StringBuffer();
 			for (ResourceResponse resourceResponse :resourceResponses) {
-				idSB.append(count == 0 ? "" : ",")
-				.append((String) resourceResponse.getContractRef());
-				refSB.append(count == 0 ? "" : ",")
-				.append((String) resourceResponse.getResourceRef());
+				if (!idSet.contains(resourceResponse.getContractRef())) {
+					idSet.add(resourceResponse.getContractRef());
+					
+					idSB.append(idSet.size() > 0 ? "" : ",")
+					.append((String) resourceResponse.getContractRef());
+				}
 				
-				count ++;
+				if (!refSet.contains(resourceResponse.getResourceRef())) {
+					refSet.add(resourceResponse.getResourceRef());
+					
+					refSB.append(refSet.size() > 0 ? "" : ",")
+					.append((String) resourceResponse.getResourceRef());
+				}
 			}
 			
 			response.setContractRef(idSB.toString());
