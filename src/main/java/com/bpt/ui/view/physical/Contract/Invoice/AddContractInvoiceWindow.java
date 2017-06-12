@@ -1123,6 +1123,8 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 		InvoiceOffsetList = new ArrayList<>();
 		table.setPageLength(table.getItemIds().size());
 		linkInvoiceTable.setPageLength(linkInvoiceTable.size());
+		resubmit.setVisible(false);
+		cancel.setVisible(false);
 		j = 1;
 	}
 
