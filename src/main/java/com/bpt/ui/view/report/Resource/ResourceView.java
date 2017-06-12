@@ -129,7 +129,7 @@ public class ResourceView extends CustomComponent implements BaseView {
         tabsMap.put("BUY_PRICE_SHORT_FORM", String.class.getName());
         tabsMap.put("BUY_Adjustment_Unit_Price", String.class.getName());
         tabsMap.put("SELLER", String.class.getName());
-        tabsMap.put("EXPORT_QTY", Double.class.getName());
+        tabsMap.put("SELL_QTY", Double.class.getName());
         tabsMap.put("SELL_Laycan_Date", String.class.getName());
         tabsMap.put("SELL_PRICE_SHORT_FORM", String.class.getName());
         tabsMap.put("DISPORT", String.class.getName());
