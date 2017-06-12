@@ -282,18 +282,7 @@ public class ComodityCostConfirmView extends CustomComponent {
 			@Override
 			public Object generateCell(Table source, Object itemId, Object columnId) {
 				ContractCostDetail costDetail = (ContractCostDetail) itemId;
-				if (costDetail.getCalculateUnitValue() == null) {
-					return null;
-				}
-				
-				ContractResourcePrice contractResourcePrice = costDetail.getResourcePrice();
-				int newScale = 4;
-				if (contractResourcePrice != null && contractResourcePrice.getPrecision() != null)
-					newScale = contractResourcePrice.getPrecision().intValue();
-				
-				Double calculateUnitValue = costDetail.getCalculateUnitValue() == null ? 0D : costDetail.getCalculateUnitValue();
-				BigDecimal price = new BigDecimal(calculateUnitValue).setScale(newScale, BigDecimal.ROUND_HALF_UP);
-				return new Label(price.toString());
+				 return source.getItem(itemId).getItemProperty(columnId).getValue();
 			}
 		});
 		
