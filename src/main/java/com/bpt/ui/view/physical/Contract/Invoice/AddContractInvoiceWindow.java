@@ -17,6 +17,7 @@ import org.activiti.engine.FormService;
 import org.activiti.engine.RepositoryService;
 import org.activiti.engine.repository.ProcessDefinition;
 import org.activiti.engine.runtime.ProcessInstance;
+import org.activiti.engine.task.Task;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 import org.springframework.util.ObjectUtils;
@@ -101,6 +102,8 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 
 	private Button save;
 	private Button submit;
+	
+	private Button resubmit;
 
 	private ItemService itemService;
 
@@ -719,12 +722,184 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 			}
 			commitAfter();
 		});
+		// 重新提交
+		resubmit = new Button(StringConstants.Resubmit_Invoice);
+		resubmit.addStyleName("erp-btn erp-dark erp-mr-5");
+		resubmit.setVisible(false);
+		resubmit.addClickListener(e -> {
+			submit.setEnabled(false);
 
+			try {
+				InvoiceTypeValue.validate();
+			} catch (InvalidValueException invalidValueException) {
+				NotificationUtil.show(invalidValueException.getMessage());
+				InvoiceTypeValue.setValidationVisible(true);
+				submit.setEnabled(true);
+				return;
+			}
+
+			// 验证是否选择同一Company
+			List<ContractInvoiceDetail> contractInvoiceDetails = new ArrayList<ContractInvoiceDetail>();
+
+			List<ContractInvoiceOffset> contractInvoiceOffsetDetails = new ArrayList<ContractInvoiceOffset>();
+
+			String msg = checkDetailTable(contractInvoiceDetails);
+			if (!StringUtils.isTrimEmpty(msg)) {
+				NotificationUtil.show(msg);
+				return;
+			}
+			if (contractInvoiceDetails.size() == 0) {
+				NotificationUtil.error("Cost Detail can not be null.");
+				return;
+			}
+
+			if (contractInvoice == null) {
+				contractInvoice = new ContractInvoice();
+			}
+
+			// 2017-02-14 BE-34
+			if (contractInvoice.getId() == null) {
+				contractInvoice.setCreateBy(getCurrentUser());
+				contractInvoice.setCreateTime(new Date());
+			}
+
+			contractInvoice.setUpdateBy(getCurrentUser());
+			contractInvoice.setUpdateTime(new Date());
+			contractInvoice.setLc((Letterofcredit) LCValue.getValue());
+			contractInvoice.setInvoiceType((Item) InvoiceTypeValue.getValue());
+
+			if (contractInvoice.getId() == null) {
+				Contractresource resource = null;
+				Contract contractTmp = null;
+				if (!ObjectUtils.isEmpty(contractInvoiceDetails)) {
+					/*
+					 * ContractInvoiceDetail ciDetail =
+					 * contractInvoiceDetails.get(0); if
+					 * (ciDetail.getContractCost() != null) { resource =
+					 * ciDetail.getContractCost().getContractresource();
+					 * contractTmp = ciDetail.getContractCost().getContract(); }
+					 */
+					for (ContractInvoiceDetail ciDetail : contractInvoiceDetails) {
+						if (resource == null && ciDetail.getContractCost() != null) {
+							resource = ciDetail.getContractCost().getContractresource();
+						}
+
+						if (contractTmp == null && ciDetail.getContractCost() != null) {
+							contractTmp = ciDetail.getContractCost().getContract();
+						}
+					}
+				}
+
+				if (contractTmp == null)
+					contractTmp = contract;
+
+				/*
+				 * int invoiceTypeId = 0; if (InvoiceTypeValue.getValue() !=
+				 * null) { Item invoiceType = (Item)
+				 * InvoiceTypeValue.getValue(); invoiceTypeId =
+				 * invoiceType.getId().intValue(); }
+				 */
+				contractInvoice
+				.setInvoiceRef(contractInvoiceService.findInvoiceRef(resource, contractTmp, contractInvoice));
+			} else
+				contractInvoice.setInvoiceRef(InvoiceRefValue.getValue());
+
+			contractInvoice.setCounterpartyId((Company) CounterpartyValue.getValue());
+			contractInvoice.setCounterpartyRef(CounterpartyRefValue.getValue());
+			contractInvoice.setAmount(new Double(AmountValue.getValue()));
+			contractInvoice.setCurrency((Item) CurrencyValue.getValue());
+			contractInvoice.setCreateDate(InvoiceDateValue.getValue());
+
+			contractInvoice.setDetail(detailValue.getValue());
+			contractInvoice.setPaymentRole((Item) paymentRoleValue.getValue());
+			Item invoiceStatus = new Item();
+			invoiceStatus.setId(ItemConstants.ITEM_INVOICE_REQUEST);
+			contractInvoice.setInvoiceStatusId(invoiceStatus);
+
+			contractInvoice = contractInvoiceService.save(contractInvoice);
+
+			if (contractInvoiceDetails.size() > 0) {
+				ContractInvoiceDetail contractInvoiceDetail = contractInvoiceDetails.get(0);
+				ContractCost contractCost = contractInvoiceDetail.getContractCost();
+				ProcessDefinition processDefintition;
+				if (contractCost.getContract().getRoleId().getId() == ItemConstants.ITEM_BUYER) {
+					if (contractCost.getPaymentTerm().getId() == ItemConstants.ITEM_PAYMENT_LC 
+							&& contractInvoice.getInvoiceType().getId() == ItemConstants.ITEM_INVOICE_PROVISION ) {
+						processDefintition = repositoryService.createProcessDefinitionQuery()
+								.processDefinitionKey("LCInvoiceConfirm").latestVersion().singleResult();
+					} else {
+						processDefintition = repositoryService.createProcessDefinitionQuery()
+								.processDefinitionKey("FinalInvoiceConfirm").latestVersion().singleResult();
+					}
+				} else {
+					processDefintition = repositoryService.createProcessDefinitionQuery()
+							.processDefinitionKey("ExportInvoiceConfirm").latestVersion().singleResult();
+				}
+
+				Map<String, String> variables = new HashMap<String, String>();
+				variables.put("costCenter", contractCost.getContract().getCostCenter().getCostCenterCode());
+				variables.put("eventType", "Invoice");
+				variables.put("eventAction", "Submit");
+				variables.put("eventUser", getCurrentUser().getUserid());
+				variables.put("eventId", new Integer(contractInvoice.getId()).toString());
+
+				ProcessInstance processInstance = formService.submitStartFormData(processDefintition.getId(),
+						variables);
+
+			}
+
+			// Detail集赋予contractInvoice
+			for (ContractInvoiceDetail tmp : contractInvoiceDetails) {
+				tmp.setContractInvoice(contractInvoice);
+			}
+
+			// 批量新增Details
+			contractInvoiceDetailService.save(contractInvoiceDetails);
+
+			checkOffsetDetailTable(contractInvoiceOffsetDetails);
+
+			for (ContractInvoiceOffset offset : contractInvoiceOffsetDetails) {
+				offset.setContractInvoice(contractInvoice);
+			}
+			contractInvoiceOffsetService.save(contractInvoiceOffsetDetails);
+
+			List<Contract> contractList = new Vector<Contract>();
+
+			for (ContractInvoiceDetail invoiceDetail : InvoiceDetailList) {
+				Contract costContract = invoiceDetail.getContractCost().getContract();
+				if (!contractList.contains(costContract)) {
+					contractList.add(costContract);
+				}
+			}
+			ContractShipmentEvent contractShipmentEventt=null;
+			for(ContractEventFile contractEventFile:contractEventFileList){
+				contractEventFile.setEventLinkId(contractInvoice.getId());
+				contractShipmentEventt=contractEventFile.getContractShipmentEvent();
+				contractEventFileList.add(contractEventFile);
+			}
+
+			for (Contract contract : contractList) {
+				if(contractShipmentEventt==null){
+					ContractShipmentEvent contractShipmentEvent = new ContractShipmentEvent();
+					contractShipmentEvent.setContract(contract);
+					Item docGenerate = new Item();
+					docGenerate.setId(ItemConstants.ITEM_DOC_GENERATE);
+					contractShipmentEvent.setEventId(docGenerate);
+					contractShipmentEvent.setEventName("Invoice " + contractInvoice.getInvoiceRef() + " File Upload");
+					contractShipmentEvent.setEventTime(new Date());
+					contractShipmentEventService.save(contractShipmentEvent, contractEventFileList);
+				}else{
+					contractShipmentEventService.save(contractShipmentEventt, contractEventFileList);
+				}
+			}
+			commitAfter();
+		});
 		ActionLayout.addComponent(save);
 		ActionLayout.setComponentAlignment(save, Alignment.MIDDLE_CENTER);
 		ActionLayout.addComponent(submit);
 		ActionLayout.setComponentAlignment(submit, Alignment.MIDDLE_CENTER);
-
+		ActionLayout.addComponent(resubmit);
+		ActionLayout.setComponentAlignment(resubmit, Alignment.MIDDLE_CENTER);
 		// Panel panel = new Panel();
 		// panel.setContent(mainLayout);
 		setContent(mainLayout);
@@ -1231,6 +1406,19 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 		contractEventFileContainer.addAll(contractEventFileList);
 
 		AmountValue.setValue(NumberUtils.doubleToString(contractInvoice.getAmount()));
+		if (contractInvoice.getInvoiceStatusId().getId() == ItemConstants.ITEM_INVOICE_DRAFT) {
+			save.setVisible(true);
+			submit.setVisible(true);
+			resubmit.setVisible(false);
+		} else if (contractInvoice.getInvoiceStatusId().getId() == ItemConstants.ITEM_INVOICE_REJECTED) {
+			save.setVisible(false);
+			submit.setVisible(false);
+			resubmit.setVisible(true);
+		} else {
+			save.setVisible(false);
+			submit.setVisible(false);
+			resubmit.setVisible(false);
+		}
 	}
 
 	// 提交后关闭
