@@ -314,7 +314,7 @@ public class BrowsePaymentWindow extends Window implements InvoiceRefresh {
 
 	private void download(ContractPayment contractPayment) {
 		// 模版名称
-		String templateName = "PaymentWord201705.docx";
+		String templateName = "PaymentWord20170601.docx";
 		// 模版
 		ContractPaymentTemplate template = (ContractPaymentTemplate) context.getBean(ContractPaymentWordTemplate.class);
 		template.initData(contractPayment, templateName);
