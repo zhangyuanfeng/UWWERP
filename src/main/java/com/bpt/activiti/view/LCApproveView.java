@@ -37,6 +37,7 @@ import com.vaadin.ui.Table;
 import com.vaadin.ui.Upload;
 import com.vaadin.ui.VerticalLayout;
 import com.vaadin.ui.Table.ColumnGenerator;
+import com.vaadin.ui.UI;
 
 @SuppressWarnings("serial")
 @Component
