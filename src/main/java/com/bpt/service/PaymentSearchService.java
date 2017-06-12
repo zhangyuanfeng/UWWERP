@@ -40,12 +40,12 @@ public class PaymentSearchService {
 							+ "left join contract_invoice_detail cid on cid.invoice_id = ci.id "
 							+ "left join contract_cost cc on cc.id = cid.cost_id "
 							+ "left join contractresource cr on cr.id = cc.contractresource_id "
-							+ "where cr.resource_ref = '" + request.getResourceRef() + "'"
+							+ "where cr.resource_ref like '%" + request.getResourceRef() + "%'"
 							+ ") pd on pd.payment_id = p.id";
 				}
 				if (request.getConractRef() != null) {
 					sql += " LEFT JOIN ("
-							+ "select distinct cp.payment_id payment_id "
+							+ "select distinct cp.id payment_id "
 							+ "from contract_payment cp "
 							+ "left join contract_payment_detail cpd on cpd.payment_id = cp.id "
 							+ "left join contract_invoice ci on ci.id = cpd.contract_invoice_id "
@@ -53,7 +53,7 @@ public class PaymentSearchService {
 							+ "left join contract_cost cc on cc.id = cid.cost_id "
 							+ "left join contractresource cr on cr.id = cc.contractresource_id "
 							+ "left join contract as c on CASE when cr.contract_id is NULL then c.id = cp.contract_id else c.id = cr.contract_id end "
-							+ "where c.contract_id = '" + request.getConractRef() + "'"
+							+ "where c.contract_id like '%" + request.getConractRef() + "%'"
 							+ ") pd on pd.payment_id = p.id";
 				}
 				
@@ -66,6 +66,9 @@ public class PaymentSearchService {
 				+ "	LEFT JOIN user as ru on ru.id = p.request_user"
 				+ "	LEFT JOIN user as cu on cu.id = p.create_by where 1=1";
 		// 添加条件
+		if (request.getResourceRef() != null || request.getConractRef() != null) {
+			sql += " and pd.payment_id is not null";
+		}
 		if (request.getSettleParty() != null)
 			sql += " and sp.id = " + request.getSettleParty().getId();
 		if (request.getOperationUser() != null)
