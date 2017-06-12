@@ -287,6 +287,7 @@ public class ComodityCostConfirmView extends CustomComponent {
 
 				DecimalFormat df = new DecimalFormat("###,###,##0.00");
 				ContractCostDetail costDetail = (ContractCostDetail) itemId;
+
 				if (costDetail.getCalculateUnitValue() == null) {
 					return null;
 				}
@@ -299,6 +300,7 @@ public class ComodityCostConfirmView extends CustomComponent {
 						: costDetail.getCalculateUnitValue();
 				BigDecimal price = new BigDecimal(calculateUnitValue).setScale(newScale, BigDecimal.ROUND_HALF_UP);
 				return new Label(df.format(price));
+
 
 			}
 		});
