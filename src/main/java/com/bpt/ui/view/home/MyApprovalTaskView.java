@@ -138,7 +138,7 @@ public class MyApprovalTaskView extends CustomComponent implements BaseView,LCFi
 		mainLayout.setSizeFull();
 		mainLayout.setSpacing(true);
 		
-		mainLayout.addComponent(new Label(StringConstants.My_Reject_Task));
+		mainLayout.addComponent(new Label(StringConstants.My_Approval_Task));
 		
 		//表格数据布局
 		VerticalLayout contentLayout = new VerticalLayout();
@@ -211,10 +211,10 @@ public class MyApprovalTaskView extends CustomComponent implements BaseView,LCFi
 			}
 			
 			taskRespond.setTaskRef(refNo);
-			taskRespond.setTaskRef(refNo);
 			
 			//taskTime
 			taskRespond.setTaskTime(task.getCreateTime());
+			taskRespond.setApprovedBy(task.getAssignee());
 			//eventUser
 			HistoricVariableInstance eventUser = historyService.createHistoricVariableInstanceQuery().processInstanceId(task.getProcessInstanceId()).variableName("eventUser").singleResult();
 			taskRespond.setEventUser((String) eventUser.getValue());
@@ -264,7 +264,8 @@ public class MyApprovalTaskView extends CustomComponent implements BaseView,LCFi
 		table.setColumnHeader("processName",StringConstants.Process_Name);
 		table.setColumnHeader("taskName",StringConstants.Task_Name);
 		table.setColumnHeader("taskRef",StringConstants.Task_Reference);
-		table.setColumnHeader("taskTime",StringConstants.Approval_Time);	
+		table.setColumnHeader("taskTime",StringConstants.Approval_Time);
+		table.setColumnHeader("approvedBy",StringConstants.Approved_By);	
 		table.setColumnHeader("eventUser",StringConstants.Submit_By);
 		table.setColumnHeader("action",StringConstants.ACTION);
 	
@@ -284,7 +285,7 @@ public class MyApprovalTaskView extends CustomComponent implements BaseView,LCFi
 			}
 		});
 		
-		table.setVisibleColumns("taskId","processName","taskName","taskRef","taskTime","eventUser","action");
+		table.setVisibleColumns("taskId","processName","taskName","taskRef","taskTime","approvedBy","eventUser","action");
 		table.setWidth("100%");
 
 		return table;
