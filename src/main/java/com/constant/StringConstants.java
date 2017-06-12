@@ -1347,6 +1347,11 @@ public class StringConstants {
 	public static final String Resubmit_Invoice = "resubmit";
 	
 
+
 	public static final String Copy_To_Rest = "Copy To Rest";
 
+
+	//其他费用
+	public static final String Others_Cost = "Others Cost";
+	
 }
