@@ -137,7 +137,7 @@ public class ItemConstants {
 	public static final int ITEM_LC_BANK_REJECT = 151;
 	// 信用证申请中
 	public static final int ITEM_LC_BANK_Cancel = 123;
-
+	public static final int ITEM_LC_Cancel = 123;
 	// 信用证改证申请
 	public static final int ITEM_LC_AMEND = 254;
 	// 信用证改证申请
@@ -431,4 +431,10 @@ public class ItemConstants {
 	// 出口LC银行
 	public static final int Export_LC_Bank = 344;
 
+	//LOI Status
+	public static final int LOI_STATUS_DRAFT = 345;
+	public static final int LOI_STATUS_PENDING = 185;
+	public static final int LOI_STATUS_CONFIRM = 186;
+	public static final int LOI_STATUS_REJECTED = 346;
+	public static final int LOI_STATUS_CANCEL = 347;
 }

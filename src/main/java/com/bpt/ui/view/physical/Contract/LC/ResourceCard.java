@@ -896,10 +896,7 @@ public class ResourceCard extends CustomComponent {
 		LCDetail.setResource(resource);
 		LCDetail.setProvisionalPriceCalculation(ppCalculationValue.getValue());
 
-		// LCDetail.setMoisture(moisture.doubleValue());
 		LCDetail.setAmount(new Double(totalamountValue.getValue()));
-		// LCDetail.setProvisionalPrice(new
-		// Double(totalamountValue.getValue()));
 
 		return LCDetail;
 	}

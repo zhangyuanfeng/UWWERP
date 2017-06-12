@@ -249,9 +249,8 @@ public class InvoiceApproveView extends CustomComponent implements LinkInvoiceSe
 		table.addContainerProperty("costId", AbstractComponent.class, null);
 
 
-		table.setVisibleColumns("contractRef", "resrouceRef", "costId", "costType", "paymentRole", "counterParty", "costDetail",
-				"amount", "balAmount", "percentage","unitPrice","payAmount", "currency");
-
+		table.setVisibleColumns("contractRef", "resrouceRef", "costId", "costType", "counterParty", "costDetail",
+				"paymentRole", "amount", "balAmount", "percentage", "payAmount", "currency");
 		table.setWidth("100%");
 		mainLayout.addComponent(table);
 
@@ -584,6 +583,7 @@ public class InvoiceApproveView extends CustomComponent implements LinkInvoiceSe
 			linesTypical[10] = unitPrice;
 			linesTypical[11] = payAmount;
 			linesTypical[12] = currency;
+
 			
 			table.addItem(linesTypical, new Integer(j));
 			j++;

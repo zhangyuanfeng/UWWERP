@@ -2,12 +2,14 @@ package com.bpt.service;
 
 import java.util.ArrayList;
 import java.util.List;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.cache.annotation.CacheConfig;
 import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.cache.annotation.CachePut;
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
+
 import com.bpt.entity.Contract;
 import com.bpt.entity.ContractCost;
 import com.bpt.entity.ContractInvoice;
@@ -38,6 +40,7 @@ public class ContractCostService {
 	}
 	
 	public ContractCost findByContractresourceAndCostTypeAndQuantityPeriodAndParameterPeriod(
+
 			Contractresource contractResource, Item costType, String quantityPeriodName, String parameterPeriodName) {
 		if (contractResource == null || contractResource.getId() == null
 				|| costType == null || costType.getId() == null 
@@ -60,6 +63,7 @@ public class ContractCostService {
 				
 		return list.get(0);
 	}
+
 
 	public String findContractContractIdById(Integer id) {
 		return contractCostRepository.findContractContractIdById(id);

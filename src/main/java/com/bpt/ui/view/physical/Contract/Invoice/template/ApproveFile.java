@@ -475,15 +475,10 @@ public class ApproveFile {
 				tmp.put("${componentName}", StringUtils.ObjectToString(detail.getComponentName()));
 				tmp.put("${unitValue}", StringUtils.ObjectToString(detail.getCalculateUnitValue()));
 
-				// 先查询出资源价格
-				ContractResourcePrice contractResourcePrice = contractresourcePriceService
-						.findByContractResourceAndComponentNameAndComponentDetailAndPriceType(
-								detail.getCost().getContractresource(), detail.getComponentName(),
-								detail.getComponentDetail(), detail.getPriceType());
-
-				if (contractResourcePrice != null && contractResourcePrice.getUomType() != null)
-					tmp.put("${UOM}", StringUtils.ObjectToString(contractResourcePrice.getUomType().getName()));
-				else
+				
+				if (detail.getUomType() != null)
+					tmp.put("${UOM}", StringUtils.ObjectToString(detail.getUomType().getName()));
+				else 
 					tmp.put("${UOM}", "");
 			}
 		}

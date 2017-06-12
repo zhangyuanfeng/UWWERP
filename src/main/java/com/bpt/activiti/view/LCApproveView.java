@@ -634,6 +634,9 @@ public class LCApproveView extends CustomComponent {
                 ExpiryDateLabel.setValue(expiryDateName);
             }else
                 ExpiryDateLabel.setValue(letterofcredit.getExpiryDateDesc());
+
+		}else{
+			ExpiryDateLabel.setValue("");
 		}
 		
 		if (letterofcredit.getPlaceOfExpiry() != null)

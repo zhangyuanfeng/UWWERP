@@ -26,7 +26,7 @@ public interface ContractCostRepository extends CrudRepository<ContractCost, Int
 			+ "and t.status != ?5")
 	public List<ContractCost> findByContractresourceAndCostTypeAndQuantityPeriodAndParameterPeriod(
 			Contractresource contractResource, Item costType, String quantityPeriodName, String parameterPeriodName, Item status);
-
+	
 	public String findContractContractIdById(Integer id);
 
 	public List<ContractCost> findByContractresourceAndCostType(Contractresource contractresource, Item costType);
@@ -71,4 +71,7 @@ public interface ContractCostRepository extends CrudRepository<ContractCost, Int
 	public List<ContractCost> findByBl(Ladingbill ladingBill);
 
 	public List<ContractCost> findByContractresourceAndBl(Contractresource contractresource, Ladingbill ladingBill);
+
+	
+
 }

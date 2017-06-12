@@ -307,6 +307,7 @@ public class ApprovePriceViewWindow extends Window {
 
 		mainLayout.addComponent(pricetable);
 		changedValueTable = new Table();
+
 		changedValueTable.setWidth("100%");
 		changedValueTable.setCaption("The changed value of Price Index");
 
@@ -353,7 +354,6 @@ public class ApprovePriceViewWindow extends Window {
 
 		this.unitPrice = unitPrice;
 		this.unitAmount = unitAmount;
-
 		container.removeAllItems();
 		if (ObjectUtils.isEmpty(typicalValueList)) {
 			apply.setEnabled(false);
@@ -444,8 +444,8 @@ public class ApprovePriceViewWindow extends Window {
 			}
 
 			ContractCost contractCost = new ContractCost();
-
 			contractCost.setContract(contractResource.getContract());
+			
 			Item costStage = (Item) costTypeValue.getValue();
 			contractCost.setCostStage(costStage);
 
@@ -479,6 +479,11 @@ public class ApprovePriceViewWindow extends Window {
 				return;
 			}
 
+			contractCost.setQuantityPeriodName(QuantityPeriod);
+            contractCost.setParameterPeriodName(ParameterPeriod);
+			
+           
+			
 			contractCost.setCompany(contractResource.getContract().getCounterpartyId());
 			contractCost.setDate(new Date());
 			// 产生金额

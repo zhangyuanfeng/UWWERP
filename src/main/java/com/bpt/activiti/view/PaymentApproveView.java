@@ -196,11 +196,11 @@ public class PaymentApproveView extends CustomComponent implements InvoiceRefres
 		gridLayout.addComponent(PaymentDateValue, 3, 3);
 
 		Label createTime = new Label(StringConstants.CREATE_DATE);
-		createTime.addStyleName("erp-control-label");
-		createTimeValue = new Label();
-		createTimeValue.addStyleName("erp-form-control");
-		gridLayout.addComponent(createTime, 4, 3);
-		gridLayout.addComponent(createTimeValue, 5, 3);
+        createTime.addStyleName("erp-control-label");
+        createTimeValue = new Label();
+        createTimeValue.addStyleName("erp-form-control");
+        gridLayout.addComponent(createTime, 4, 3);
+        gridLayout.addComponent(createTimeValue, 5, 3);
 
 		Label LCNo = new Label(StringConstants.LC_No);
 		LCNo.addStyleName("erp-control-label");
@@ -370,6 +370,8 @@ public class PaymentApproveView extends CustomComponent implements InvoiceRefres
 
 		if (contractPayment.getPaymentDate() != null)
 			PaymentDateValue.setValue(sdf.format(contractPayment.getPaymentDate()));
+		if (contractPayment.getCreateTime() != null)
+            createTimeValue.setValue(sdf.format(contractPayment.getCreateTime()));
 		else
 			PaymentDateValue.setValue("");
 
@@ -377,6 +379,7 @@ public class PaymentApproveView extends CustomComponent implements InvoiceRefres
 			createTimeValue.setValue(sdf.format(contractPayment.getCreateTime()));
 		else
 			createTimeValue.setValue("");
+
 
 		if (contractPayment.getDetail() != null) {
 			detailValue.setValue(contractPayment.getDetail());

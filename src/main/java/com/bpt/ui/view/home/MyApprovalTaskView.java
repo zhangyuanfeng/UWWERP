@@ -1,7 +1,6 @@
 package com.bpt.ui.view.home;
 
 
-import java.text.SimpleDateFormat;
 import java.util.List;
 import java.util.Vector;
 
@@ -11,18 +10,17 @@ import org.activiti.engine.IdentityService;
 import org.activiti.engine.RepositoryService;
 import org.activiti.engine.RuntimeService;
 import org.activiti.engine.TaskService;
-import org.activiti.engine.history.HistoricProcessInstance;
 import org.activiti.engine.history.HistoricTaskInstance;
 import org.activiti.engine.history.HistoricVariableInstance;
 import org.activiti.engine.repository.ProcessDefinition;
-import org.activiti.engine.repository.ProcessDefinitionQuery;
-import org.activiti.engine.task.Task;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 import org.springframework.stereotype.Component;
 import org.tepi.filtertable.paged.PagedFilterTable;
 
+import com.bpt.entity.Company;
 import com.bpt.entity.ContractCost;
+import com.bpt.entity.Loi;
 import com.bpt.entity.User;
 import com.bpt.service.CompanyService;
 import com.bpt.service.ContractCostService;
@@ -30,11 +28,10 @@ import com.bpt.service.ContractInvoiceService;
 import com.bpt.service.ContractPaymentService;
 import com.bpt.service.ContractService;
 import com.bpt.service.LCService;
+import com.bpt.service.LoiService;
 import com.bpt.ui.view.BaseView;
-import com.bpt.ui.view.activiti.NoticeView;
 import com.bpt.ui.view.activiti.TaskView;
 import com.bpt.ui.view.finance.LC.LCFinanceRefresh;
-import com.bpt.ui.view.physical.Contract.log.LogWindow;
 import com.bpt.util.NumberUtils;
 import com.constant.StringConstants;
 import com.vaadin.data.util.BeanItemContainer;
@@ -46,13 +43,11 @@ import com.vaadin.spring.annotation.UIScope;
 import com.vaadin.ui.Button;
 import com.vaadin.ui.CustomComponent;
 import com.vaadin.ui.CustomTable;
-import com.vaadin.ui.Label;
-import com.vaadin.ui.Table;
-import com.vaadin.ui.UI;
-import com.vaadin.ui.VerticalLayout;
-import com.vaadin.ui.Window;
 import com.vaadin.ui.CustomTable.ColumnGenerator;
 import com.vaadin.ui.CustomTable.RowHeaderMode;
+import com.vaadin.ui.Label;
+import com.vaadin.ui.UI;
+import com.vaadin.ui.VerticalLayout;
 
 @SuppressWarnings("serial")
 @Component
@@ -90,6 +85,8 @@ public class MyApprovalTaskView extends CustomComponent implements BaseView,LCFi
     public RuntimeService runtimeService;
 	@Autowired
 	private CompanyService companyService;
+	@Autowired
+	private LoiService loiService;
     @Autowired
     public ApplicationContext context;
     
@@ -116,6 +113,7 @@ public class MyApprovalTaskView extends CustomComponent implements BaseView,LCFi
 		contractInvoiceService = context.getBean(ContractInvoiceService.class);
 		contractPaymentService = context.getBean(ContractPaymentService.class);
 		companyService = context.getBean(CompanyService.class); 
+		loiService = context.getBean(LoiService.class); 
 		init();
 	}
     
@@ -133,7 +131,7 @@ public class MyApprovalTaskView extends CustomComponent implements BaseView,LCFi
 		mainLayout.setSizeFull();
 		mainLayout.setSpacing(true);
 		
-		mainLayout.addComponent(new Label(StringConstants.My_Reject_Task));
+		mainLayout.addComponent(new Label(StringConstants.My_Approval_Task));
 		
 		//表格数据布局
 		VerticalLayout contentLayout = new VerticalLayout();
@@ -158,7 +156,7 @@ public class MyApprovalTaskView extends CustomComponent implements BaseView,LCFi
 	
 	public void refreshRejectList(){
 		container.removeAllItems();
-		getTaskRespondList(getRejectList());
+		getTaskRespondList(getApproveList());
 		table.setPageLength(table.getItemIds().size());
 	}
 
@@ -197,14 +195,24 @@ public class MyApprovalTaskView extends CustomComponent implements BaseView,LCFi
 			} else if (costType.equals("Invoice")) {
 				refNo = contractInvoiceService.findInvoiceRefById(NumberUtils.parseInt(costId));
 			} else if (costType.equals("Company")) {
-				refNo = companyService.findById(NumberUtils.parseInt(costId)).getCompanyName();
+				Company c = companyService.findById(NumberUtils.parseInt(costId));
+				if(c!=null){
+					refNo = c.getCompanyName();
+				}else{
+					System.out.println("Company with Id : "+costId +" not found");
+				}
+			}else if (costType.equals("LOI")) {
+				Loi loi = loiService.findById(NumberUtils.parseInt(costId));
+				if(loi !=null){
+					refNo = loi.getContract().getContractId();
+				}
 			}
 			
-			taskRespond.setTaskRef(refNo);
 			taskRespond.setTaskRef(refNo);
 			
 			//taskTime
 			taskRespond.setTaskTime(task.getCreateTime());
+			taskRespond.setApprovedBy(task.getAssignee());
 			//eventUser
 			HistoricVariableInstance eventUser = historyService.createHistoricVariableInstanceQuery().processInstanceId(task.getProcessInstanceId()).variableName("eventUser").singleResult();
 			taskRespond.setEventUser((String) eventUser.getValue());
@@ -214,11 +222,22 @@ public class MyApprovalTaskView extends CustomComponent implements BaseView,LCFi
 		container.addAll(taskRespondList);
 	}
 	
-	private List<HistoricTaskInstance> getRejectList(){	
+	private List<HistoricTaskInstance> getApproveList(){	
 		String sql2 = "select * from act_hi_taskinst where ASSIGNEE_ = #{userId} AND ID_ IN ("
-				+"select TASK_ID_ from act_hi_varinst where NAME_ = 'result' AND TEXT_ = 'Approve' ) AND END_TIME_ > date_sub(curdate(),interval 7 day) order by END_TIME_ desc";
+				+"select TASK_ID_ from act_hi_varinst where NAME_ = 'result' AND TEXT_ = 'Approve' ) "
+				+ "AND END_TIME_ > date_sub(curdate(),interval 7 day) union select * from act_hi_taskinst where  EXECUTION_ID_ IN ("
+				+"select EXECUTION_ID_ from act_hi_varinst where NAME_ = 'eventUser' AND TEXT_ = #{userId2} ) AND ID_ IN ("
+				+"select TASK_ID_ from act_hi_varinst where NAME_ = 'result' AND TEXT_ = 'Approve' ) "
+				+ "AND END_TIME_ > date_sub(curdate(),interval 7 day) "
+				+ "union  select * from act_hi_taskinst where #{userId3} in (select USER_ID_ from act_id_membership where GROUP_ID_ = '1010202') AND "
+				+ " ASSIGNEE_ in (select USER_ID_ from act_id_membership where GROUP_ID_ = '1010201') "
+				+ "AND ID_ IN ("
+				+"select TASK_ID_ from act_hi_varinst where NAME_ = 'result' AND TEXT_ = 'Approve' ) "
+				+ "AND END_TIME_ > date_sub(curdate(),interval 7 day) order by END_TIME_ desc";
+
 		
-		List<HistoricTaskInstance> list = historyService.createNativeHistoricTaskInstanceQuery().sql(sql2).parameter("userId", (String) user.getUserid()).list();
+		List<HistoricTaskInstance> list = historyService.createNativeHistoricTaskInstanceQuery().sql(sql2).
+				parameter("userId", (String) user.getUserid()).parameter("userId2", (String) user.getUserid()).parameter("userId3", (String) user.getUserid()).list();
 
 		return list;
 	}
@@ -237,16 +256,14 @@ public class MyApprovalTaskView extends CustomComponent implements BaseView,LCFi
 		table.setColumnReorderingAllowed(true);
 		table.setColumnCollapsingAllowed(true);
 		table.setFilterDecorator(new PendingApproveDecorator());
-
-		List<HistoricTaskInstance> taskList = getRejectList();	
-		//getTaskRespondList(taskList);
 		table.setContainerDataSource(container);
 		
 		table.setColumnHeader("taskId",StringConstants.Task_Id);
 		table.setColumnHeader("processName",StringConstants.Process_Name);
 		table.setColumnHeader("taskName",StringConstants.Task_Name);
 		table.setColumnHeader("taskRef",StringConstants.Task_Reference);
-		table.setColumnHeader("taskTime",StringConstants.Approval_Time);	
+		table.setColumnHeader("taskTime",StringConstants.Approval_Time);
+		table.setColumnHeader("approvedBy",StringConstants.Approved_By);	
 		table.setColumnHeader("eventUser",StringConstants.Submit_By);
 		table.setColumnHeader("action",StringConstants.ACTION);
 	
@@ -266,7 +283,7 @@ public class MyApprovalTaskView extends CustomComponent implements BaseView,LCFi
 			}
 		});
 		
-		table.setVisibleColumns("taskId","processName","taskName","taskRef","taskTime","eventUser","action");
+		table.setVisibleColumns("taskId","processName","taskName","taskRef","taskTime","approvedBy","eventUser","action");
 		table.setWidth("100%");
 
 		return table;

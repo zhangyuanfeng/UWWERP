@@ -166,13 +166,6 @@ public class ContractPayment implements Serializable, BaseEntity {
 		this.lc = lc;
 	}
 
-	public Date getRequestPaymentDate() {
-		return requestPaymentDate;
-	}
-
-	public void setRequestPaymentDate(Date requestPaymentDate) {
-		this.requestPaymentDate = requestPaymentDate;
-	}
 
 	public Date getPaymentDate() {
 		return paymentDate;
@@ -254,6 +247,15 @@ public class ContractPayment implements Serializable, BaseEntity {
 		this.contractId = contractId;
 	}
 	
+	
+	public Date getRequestPaymentDate() {
+		return requestPaymentDate;
+	}
+
+	public void setRequestPaymentDate(Date requestPaymentDate) {
+		this.requestPaymentDate = requestPaymentDate;
+	}
+
 	@Override
 	public int hashCode() {
 		final int prime = 31;
@@ -368,11 +370,6 @@ public class ContractPayment implements Serializable, BaseEntity {
 			if (other.paymentTerm != null)
 				return false;
 		} else if (!paymentTerm.equals(other.paymentTerm))
-			return false;
-		if (requestPaymentDate == null) {
-			if (other.requestPaymentDate != null)
-				return false;
-		} else if (!requestPaymentDate.equals(other.requestPaymentDate))
 			return false;
 		if (requester == null) {
 			if (other.requester != null)

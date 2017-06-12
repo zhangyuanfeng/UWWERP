@@ -184,7 +184,8 @@ public class PayMentView extends CustomComponent implements BaseView {
 
 			}
 		});
-
+		
+		
 		table.addGeneratedColumn("requester", new ColumnGenerator() {
 			@Override
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {

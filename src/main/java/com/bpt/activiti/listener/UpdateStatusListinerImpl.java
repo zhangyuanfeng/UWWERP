@@ -20,6 +20,7 @@ import com.bpt.entity.ContractStatus;
 import com.bpt.entity.Item;
 import com.bpt.entity.ItemGroup;
 import com.bpt.entity.Letterofcredit;
+import com.bpt.entity.Loi;
 import com.bpt.service.CompanyService;
 import com.bpt.service.ContractCostService;
 import com.bpt.service.ContractInvoiceService;
@@ -28,6 +29,7 @@ import com.bpt.service.ContractService;
 import com.bpt.service.ContractStatusService;
 import com.bpt.service.ItemService;
 import com.bpt.service.LCService;
+import com.bpt.service.LoiService;
 import com.bpt.service.UserService;
 import com.bpt.util.NumberUtils;
 import com.constant.ItemConstants;
@@ -61,6 +63,9 @@ public class UpdateStatusListinerImpl implements TaskListener, ExecutionListener
     
     @Autowired
     public LCService lcService;
+    
+    @Autowired
+    public LoiService loiService;
     
     @Autowired
     public CompanyService companyService;
@@ -168,6 +173,21 @@ public class UpdateStatusListinerImpl implements TaskListener, ExecutionListener
 	        	if(status!=null){
 	        		company.setCompanyStatus(status);
 	        		companyService.save(company);
+	        	}
+	        }
+    	}
+    	
+    	if(costType.equals("LOI")){
+    		
+    		Loi loi = loiService.findById(NumberUtils.parseInt(costId));
+	   
+	        if(loi !=null){
+	        	ItemGroup statusGroup = new ItemGroup();
+	        	statusGroup.setId(ItemConstants.GROUP_LOI_STATUS);
+	        	Item status = itemService.findByItemGroupAndName(statusGroup, statusUpdate.getValue(delegateTask).toString());
+	        	if(status!=null){
+	        		loi.setStatus(status);
+	        		loiService.save(loi);
 	        	}
 	        }
     	}
@@ -279,6 +299,21 @@ public class UpdateStatusListinerImpl implements TaskListener, ExecutionListener
 	        	if(status!=null){
 	        		company.setCompanyStatus(status);
 	        		companyService.save(company);
+	        	}
+	        }
+    	}
+    	
+    	if(costType.equals("LOI")){
+    		
+    		Loi loi = loiService.findById(NumberUtils.parseInt(costId));
+	   
+	        if(loi !=null){
+	        	ItemGroup statusGroup = new ItemGroup();
+	        	statusGroup.setId(ItemConstants.GROUP_LOI_STATUS);
+	        	Item status = itemService.findByItemGroupAndName(statusGroup, statusUpdate.getValue(execution).toString());
+	        	if(status!=null){
+	        		loi.setStatus(status);
+	        		loiService.save(loi);
 	        	}
 	        }
     	}

@@ -518,6 +518,7 @@ public class ContractApproveView extends CustomComponent {
 			role.setValue("");
 
 		status.setValue(contract.getStatusId().getStatusName());
+		
 		counterpartyRef.setValue(contract.getCounterpartyRef());
 
 		offerCounterparty.setContentMode(ContentMode.HTML);
@@ -526,7 +527,7 @@ public class ContractApproveView extends CustomComponent {
 		if (contract.getOfferCounterparty() != null) {
 			String txt = contract.getOfferCounterparty().getCompanyName();
 			if (amendContract != null) {
-				String amendTxt = amendContract.getOfferCounterparty().getCompanyName();
+				String amendTxt = amendContract.getOfferCounterparty().getCompanyCode();
 				offerCounterparty.setValue(this.getAmend(txt, amendTxt));
 			} else {
 				offerCounterparty.setValue(txt);
@@ -538,26 +539,26 @@ public class ContractApproveView extends CustomComponent {
 		if (contract.getCounterpartyId() != null) {
 			String txt = contract.getCounterpartyId().getCompanyName();
 			if (amendContract != null) {
-				String amendTxt = amendContract.getCounterpartyId().getCompanyName();
+				String amendTxt = amendContract.getCounterpartyId().getCompanyCode();
 				counterparty.setValue(this.getAmend(txt, amendTxt));
 			} else {
 				counterparty.setValue(txt);
 			}
 		}
-		// counterparty.setValue(contract.getCounterpartyId().getCompanyName());
+
 
 		scounterparty.setContentMode(ContentMode.HTML);
 		scounterparty.setValue(null);
 		if (contract.getShipCounterpartyId() != null) {
 			String txt = contract.getShipCounterpartyId().getCompanyName();
 			if (amendContract != null) {
-				String amendTxt = amendContract.getShipCounterpartyId().getCompanyName();
+				String amendTxt = amendContract.getShipCounterpartyId().getCompanyCode();
 				scounterparty.setValue(this.getAmend(txt, amendTxt));
 			} else {
 				scounterparty.setValue(txt);
 			}
 		}
-		// scounterparty.setValue(contract.getShipCounterpartyId().getCompanyName());
+
 
 		icounterparty.setContentMode(ContentMode.HTML);
 		icounterparty.setValue(null);
@@ -673,6 +674,7 @@ public class ContractApproveView extends CustomComponent {
 				longTermAmount.setVisible(false);
 				LongTermAmount.setValue("");
 				longTermAmount.setValue("");
+
 			}
 		}
 
@@ -944,7 +946,7 @@ public class ContractApproveView extends CustomComponent {
 		commodityInfoPanel.setHeader(resourceRefTxt);
 
 		resourceLayout.addComponent(commodityInfoPanel);
-
+		
 		// gridview
 		GridLayout commodityInfo = new GridLayout(4, 21);
 		commodityInfo.addStyleName("erp-form-view");

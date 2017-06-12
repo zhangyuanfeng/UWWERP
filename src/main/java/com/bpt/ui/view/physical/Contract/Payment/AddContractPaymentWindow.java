@@ -376,9 +376,11 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 		gridLayout.addComponent(PaymentDateValue, 3, 3);
 
 		Label createTime = new Label(StringConstants.Creat_Date);
-		createTimeValue = new Label();
-		gridLayout.addComponent(createTime, 4, 3);
-		gridLayout.addComponent(createTimeValue, 5, 3);
+
+        createTimeValue = new Label();
+        gridLayout.addComponent(createTime, 4, 3);
+        gridLayout.addComponent(createTimeValue, 5, 3);
+
 
 		Label LCNo = new Label(StringConstants.LC_No);
 		LCValue = new ComboBox();
@@ -1086,7 +1088,7 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 		PaymentDateValue.setValue(contractPayment.getPaymentDate());
 		SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
 		if (contractPayment.getCreateTime() != null)
-			createTimeValue.setValue(sdf.format(contractPayment.getCreateTime()));
+            createTimeValue.setValue(sdf.format(contractPayment.getCreateTime()));
 		if (contractPayment.getDetail() != null) {
 			detailValue.setValue(contractPayment.getDetail());
 		}

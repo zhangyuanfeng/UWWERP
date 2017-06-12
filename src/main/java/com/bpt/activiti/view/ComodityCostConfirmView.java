@@ -353,7 +353,9 @@ public class ComodityCostConfirmView extends CustomComponent {
 
 		mainLayout.addComponent(pricetable);
 
-		changedValueTable = new Table();
+
+//		changedValueTable = new Table();
+
 		changedValueTable.setWidth("100%");
 		changedValueTable.setCaption("The changed value of Price Index");
 
@@ -386,10 +388,11 @@ public class ComodityCostConfirmView extends CustomComponent {
 	}
 
 	public void initData(ContractCost contractCost) {
-		this.contractCost = contractCost;
 
-		DecimalFormat df = new DecimalFormat("###,###,##0.00");
+		this.contractCost = contractCost;
 		changedValueTable.clear();
+		DecimalFormat df = new DecimalFormat("###,###,##0.00");
+		
 		if (contractCost.getContractresource() != null)
 			CostCenterLabel.setValue(contractCost.getContractresource().getResourceRef());
 		else if (contractCost.getContract() != null)
