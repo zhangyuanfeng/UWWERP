@@ -172,9 +172,6 @@ public class ContractPaymentWordTemplate implements ContractPaymentTemplate {
                 Ladingbill bl = null;
                 if (contractCost.getBl() != null) {
                     bl = contractCost.getBl();
-                    
-                    issueDate.append(bl.getIssueDate() == null ? "" : sdf.format(bl.getIssueDate())).append(" / ");
-                    quantity.append(bl.getWeight() == null ? "" : df.format(bl.getWeight())).append(" / ");
                 } else {
                 	String[] str_blRef=StringUtils.ObjectToString(contractCost.getQuantityPeriodName()).split("\\|");
         			if(str_blRef.length > 0){
@@ -184,7 +181,9 @@ public class ContractPaymentWordTemplate implements ContractPaymentTemplate {
         			}
                 }
                 
-                blList.add(bl);
+                if (bl != null) {
+                	blList.add(bl);
+                }
             }
             
             BigDecimal percentage = new BigDecimal(0);
@@ -270,10 +269,12 @@ public class ContractPaymentWordTemplate implements ContractPaymentTemplate {
         		.append(date);
         		
         		dateSet.add(date);
+        		
+        		quantity.append(count == 0 ? "" : (char) 10);
+            	issueDate.append(count == 0 ? "" : (char) 10);
+            	
+            	count ++;
         	}
-        	
-        	quantity.append(count == 0 ? "" : (char) 10);
-        	issueDate.append(count == 0 ? "" : (char) 10);
         	
         	List<Contractresource> tmpList = contractresourceService.findByCounterpartyResource(contractresource);
         	for (Contractresource resource : tmpList) {
@@ -284,8 +285,6 @@ public class ContractPaymentWordTemplate implements ContractPaymentTemplate {
         		cpresourceList.add(resource);
         		resourceRefSet.add(resource.getResourceRef());
         	}
-        	
-        	count ++;
         }
         
         deleteChar(shipName);
