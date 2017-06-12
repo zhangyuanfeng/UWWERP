@@ -1342,8 +1342,9 @@ public class StringConstants {
 
 	// 出口LC银行
 	public static final String Export_LC_Bank = "Export LC Bank";
-	public static final String Resubmit_Invoice = "Resubmit Invoice";
 	public static final String Delete_Invoice = "Delete Invoice";
+
+	public static final String Resubmit_Invoice = "resubmit";
 	
 
 	public static final String Copy_To_Rest = "Copy To Rest";
