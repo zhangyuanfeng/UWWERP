@@ -614,11 +614,7 @@ public class EditLCWindow extends Window {
 		LcResourceMappingContainer = new BeanItemContainer<LcResourceMapping>(LcResourceMapping.class);
 		table.setContainerDataSource(LcResourceMappingContainer);
 
-
-		table.setColumnHeader("contractRef", StringConstants.CONTRACT_REFERENCE);
-
 		table.setColumnHeader("resourceRef","Resource Ref");
-
 		table.setColumnHeader("quantity", "Total Quantity");
 		table.setColumnHeader("allquantity", "Quantity");
 		table.setColumnHeader("price", "Provisional Price");
@@ -626,9 +622,13 @@ public class EditLCWindow extends Window {
 		// table.setColumnHeader("totalamount","Total Amount");
 		// table.setColumnHeader("latestShipmentDate","Latest Shipment Date");
 
-		table.addGeneratedColumn("contractRef", new ColumnGenerator() { 
-			@Override
-			public Object generateCell(final Table source, final Object itemId, Object columnId) {
+	
+
+
+		table.addGeneratedColumn("resourceRef", new ColumnGenerator() { 
+
+			@Override 
+			public Object generateCell(final Table source, final Object itemId, Object columnId) { 
 				LcResourceMapping elementData = (LcResourceMapping) itemId;
 				Button btn = new Button(elementData.getResource().getResourceRef());
 		    	btn.addStyleName("link erp-txt-blue");
@@ -638,18 +638,6 @@ public class EditLCWindow extends Window {
 					UI.getCurrent().addWindow(window);
 		    	});
 				return btn;
-
-			}
-		});
-
-
-		table.addGeneratedColumn("resourceRef", new ColumnGenerator() { 
-
-			@Override 
-			public Object generateCell(final Table source, final Object itemId, Object columnId) { 
-				LcResourceMapping elementData = (LcResourceMapping) itemId; 
-				return new Label(elementData.getResource().getResourceRef());
-
 			} });
 
 		table.addGeneratedColumn("quantity", new ColumnGenerator() { 
@@ -713,7 +701,7 @@ public class EditLCWindow extends Window {
 		 */
 		// table.setVisibleColumns("contractRef","quantity","allquantity",
 		// "price","ppCalculation", "latestShipmentDate");
-		table.setVisibleColumns("contractRef","resourceRef", "quantity", "allquantity", "price", "ppCalculation");
+		table.setVisibleColumns("resourceRef", "quantity", "allquantity", "price", "ppCalculation");
 		table.setPageLength(table.getItemIds().size());
 
 		return table;

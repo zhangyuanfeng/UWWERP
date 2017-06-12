@@ -446,24 +446,13 @@ public class BrowseLCWindow extends Window {
 		LcResourceMappingContainer = new BeanItemContainer<LcResourceMapping>(LcResourceMapping.class);
 		table.setContainerDataSource(LcResourceMappingContainer);
 
-		
-		table.setColumnHeader("contractRef","Contract Ref");
-
 		table.setColumnHeader("resourceRef","Resource Ref");
 		table.setColumnHeader("quantity","Total Quantity");
 		table.setColumnHeader("allquantity","Quantity");
 		table.setColumnHeader("price","Provisional Price");
 		table.setColumnHeader("ppCalculation","Provisional Price Calculation");
 		
-		table.addGeneratedColumn("contractRef", new ColumnGenerator() { 
-			@Override
-			public Object generateCell(final Table source, final Object itemId, Object columnId) {
-				LcResourceMapping elementData = (LcResourceMapping) itemId;
-				return new Label(elementData.getResource().getContract().getContractId());
-
-			}
-		});
-
+		
 
 		DecimalFormat df = new DecimalFormat("###,###,####,##0.00###");
 		table.addGeneratedColumn("resourceRef", new ColumnGenerator()
@@ -544,7 +533,7 @@ public class BrowseLCWindow extends Window {
 		    }
 		});
 		
-		table.setVisibleColumns("contractRef","resourceRef","quantity","allquantity", "price","ppCalculation");
+		table.setVisibleColumns("resourceRef","quantity","allquantity", "price","ppCalculation");
 
 		table.setPageLength(table.getItemIds().size());
 

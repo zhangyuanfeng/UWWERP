@@ -572,7 +572,7 @@ public class LCAmendApproveView extends CustomComponent {
 		LcResourceMappingContainer = new BeanItemContainer<LcResourceMapping>(LcResourceMapping.class);
 		table.setContainerDataSource(LcResourceMappingContainer);
 
-		table.setColumnHeader("contractRef", StringConstants.CONTRACT_REFERENCE);
+		table.setColumnHeader("contractRef", StringConstants.RESOURCE_REF);
 		// table.setColumnHeader("resourceRef","Resource Ref");
 		table.setColumnHeader("quantity", StringConstants.Total_Quantity);
 		table.setColumnHeader("allquantity", StringConstants.QUANTITY);
@@ -1111,7 +1111,7 @@ public class LCAmendApproveView extends CustomComponent {
 		lcResourceHistMappingContainer = new BeanItemContainer<LcResourceHistMapping>(LcResourceHistMapping.class);
 		oldTable.setContainerDataSource(lcResourceHistMappingContainer);
 
-		oldTable.setColumnHeader("contractRef", StringConstants.CONTRACT_REFERENCE);
+		oldTable.setColumnHeader("contractRef", StringConstants.RESOURCE_REF);
 		oldTable.setColumnHeader("quantity", "Total Quantity");
 		oldTable.setColumnHeader("allquantity", "Quantity");
 		oldTable.setColumnHeader("price", "Provisional Price");

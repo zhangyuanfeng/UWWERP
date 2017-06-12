@@ -225,22 +225,7 @@ public class TrustReceiptView extends CustomComponent implements BaseView {
 				return null;
 			}
 		});
-		// 银行code
-		table.addGeneratedColumn("bankName", new ColumnGenerator() {
-			@Override
-			public Object generateCell(final Table source, final Object itemId, Object columnId) {
-				TrustReceipt trustReceipt = (TrustReceipt) itemId;
-				if (trustReceipt != null) {
-					BankAccount bankAccount = trustReceipt.getBankAccount();
-					if (bankAccount != null && bankAccount.getCompany() != null) {
-						Company cp = bankAccount.getCompany();
-						if (cp != null && cp.getCompanyCode() != null)
-							return new Label(cp.getCompanyCode());
-					}
-				}
-				return null;
-			}
-		});
+		
 		// 银行code
 		table.addGeneratedColumn("bankName", new ColumnGenerator() {
 			@Override

@@ -1185,7 +1185,7 @@ public class LCAmendWindow extends Window implements AddLC {
 		LcResourceMappingContainer = new BeanItemContainer<LcResourceMapping>(LcResourceMapping.class);
 		table.setContainerDataSource(LcResourceMappingContainer);
 
-		table.setColumnHeader("contractRef", StringConstants.CONTRACT_REFERENCE);
+		table.setColumnHeader("contractRef", StringConstants.RESOURCE_REF);
 		table.setColumnHeader("quantity", StringConstants.Total_Quantity);
 		table.setColumnHeader("allquantity", StringConstants.QUANTITY);
 		table.setColumnHeader("price", StringConstants.Provisional_Price);
