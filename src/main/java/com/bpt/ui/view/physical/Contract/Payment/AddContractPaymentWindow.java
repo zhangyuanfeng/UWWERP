@@ -328,11 +328,71 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 		gridLayout.addComponent(PaymentTerms, 4, 1);
 		gridLayout.addComponent(PaymentTermsValue, 5, 1);
 
-		Label Bank = new Label(StringConstants.Bank);
-		gridLayout.addComponent(Bank, 0, 2);
-		BankValue = new ComboBox();
-		gridLayout.addComponent(BankValue, 1, 2);
+		
+		
+		Label estimatePaymentDate = new Label(StringConstants.Payment_Due_Date);
+		estimatePaymentDateValue = new DateField();
+		estimatePaymentDateValue.setDateFormat("yyyy-MM-dd");
+		gridLayout.addComponent(estimatePaymentDate, 0, 2);
+		gridLayout.addComponent(estimatePaymentDateValue, 1, 2);
+		
+		
+		Label RequestDate = new Label(StringConstants.Request_Date);
+		requestDateValue = new Label();
+		gridLayout.addComponent(RequestDate, 2, 2);
+		gridLayout.addComponent(requestDateValue, 3, 2);
+		
+		
+		
+		Label Status = new Label(StringConstants.STATUS);
+		gridLayout.addComponent(Status, 4, 2);
+		StatusValue = new Label();
+		gridLayout.addComponent(StatusValue, 5, 2);
+		
 
+		
+		Label LCNo = new Label(StringConstants.LC_No);
+		LCValue = new ComboBox();
+		gridLayout.addComponent(LCNo, 0, 3);
+		gridLayout.addComponent(LCValue, 1, 3);
+
+		Label detail = new Label(StringConstants.Detail);
+		gridLayout.addComponent(detail, 2, 3);
+		gridLayout.setComponentAlignment(detail, Alignment.MIDDLE_CENTER);
+		detailValue = new TextField();
+		detailValue.addValidator(new StringLengthValidator("The Detail must be 0-500 characters.", 0, 500, true));
+		gridLayout.addComponent(detailValue, 3, 3);
+
+		Label payRole = new Label(StringConstants.Payment_Role);
+		gridLayout.addComponent(payRole, 4, 3);
+		payRoleBox = new ComboBox();
+		payRoleBox.setRequired(true);
+		payRoleBox.setRequiredError("Payment Role can not be null");
+		List<Item> payRoleList = itemService.findByGroup(ItemConstants.Group_DN_Type);
+		itemContainer = new BeanItemContainer<Item>(Item.class);
+		payRoleBox.setContainerDataSource(itemContainer);
+		payRoleBox.setItemCaptionMode(ItemCaptionMode.PROPERTY);
+		payRoleBox.setItemCaptionPropertyId("name");
+		itemContainer.addAll(payRoleList);
+		payRoleBox.setNullSelectionItemId("");
+		gridLayout.addComponent(payRoleBox, 5, 3);
+		// ZCX payRoleBox的值改变事件
+		payRoleBox.addValueChangeListener(e ->{
+			// 获取当前paymentRole的值付给当前对象
+			Item pay= (Item) payRoleBox.getValue();
+			contractPayment.setPayRole(pay);
+			// 重新结算费用
+			calculateAmount();
+		});
+		
+		
+		Label Bank = new Label(StringConstants.Bank);
+		gridLayout.addComponent(Bank, 0, 4);
+		Bank.setVisible(false);
+		BankValue = new ComboBox();
+		gridLayout.addComponent(BankValue, 1, 4);
+		BankValue.setVisible(false);
+		
 		CounterpartyValue.addValueChangeListener(e -> {
 			List<Company> BankValueList = bankAccountService.findCompanyBank((Company) CounterpartyValue.getValue());
 			BeanItemContainer<Company> BankValueContainer = new BeanItemContainer<Company>(Company.class);
@@ -343,9 +403,11 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 		});
 
 		Label Account = new Label(StringConstants.USER_ACCOUNT);
-		gridLayout.addComponent(Account, 2, 2);
+		gridLayout.addComponent(Account, 2, 4);
+		Account.setVisible(false);
 		AccountValue = new ComboBox();
-		gridLayout.addComponent(AccountValue, 3, 2);
+		gridLayout.addComponent(AccountValue, 3, 4);
+		AccountValue.setVisible(false);
 
 		BankValue.addValueChangeListener(e -> {
 			List<BankAccount> AccountValueList = bankAccountService
@@ -357,62 +419,18 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 			AccountValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
 			AccountValue.setItemCaptionPropertyId("accountNo");
 		});
-
-		Label Status = new Label(StringConstants.STATUS);
-		gridLayout.addComponent(Status, 4, 2);
-		StatusValue = new Label();
-		gridLayout.addComponent(StatusValue, 5, 2);
-
-		Label estimatePaymentDate = new Label(StringConstants.Payment_Due_Date);
-		estimatePaymentDateValue = new DateField();
-		estimatePaymentDateValue.setDateFormat("yyyy-MM-dd");
-		gridLayout.addComponent(estimatePaymentDate, 0, 3);
-		gridLayout.addComponent(estimatePaymentDateValue, 1, 3);
-
+		
+		
 		Label PaymentDate = new Label(StringConstants.Payment_Date);
+		PaymentDate.setVisible(false);
 		PaymentDateValue = new DateField();
 		PaymentDateValue.setDateFormat("yyyy-MM-dd");
-		gridLayout.addComponent(PaymentDate, 2, 3);
-		gridLayout.addComponent(PaymentDateValue, 3, 3);
-
-		Label RequestDate = new Label(StringConstants.Request_Date);
-		requestDateValue = new Label();
-		gridLayout.addComponent(RequestDate, 4, 3);
-		gridLayout.addComponent(requestDateValue, 5, 3);
-
-		Label LCNo = new Label(StringConstants.LC_No);
-		LCValue = new ComboBox();
-		gridLayout.addComponent(LCNo, 0, 4);
-		gridLayout.addComponent(LCValue, 1, 4);
-
-		Label detail = new Label(StringConstants.Detail);
-		gridLayout.addComponent(detail, 2, 4);
-		gridLayout.setComponentAlignment(detail, Alignment.MIDDLE_CENTER);
-		detailValue = new TextField();
-		detailValue.addValidator(new StringLengthValidator("The Detail must be 0-500 characters.", 0, 500, true));
-		gridLayout.addComponent(detailValue, 3, 4);
-
-		Label payRole = new Label(StringConstants.Payment_Role);
-		gridLayout.addComponent(payRole, 4, 4);
-		payRoleBox = new ComboBox();
-		payRoleBox.setRequired(true);
-		payRoleBox.setRequiredError("Payment Role can not be null");
-		List<Item> payRoleList = itemService.findByGroup(ItemConstants.Group_DN_Type);
-		itemContainer = new BeanItemContainer<Item>(Item.class);
-		payRoleBox.setContainerDataSource(itemContainer);
-		payRoleBox.setItemCaptionMode(ItemCaptionMode.PROPERTY);
-		payRoleBox.setItemCaptionPropertyId("name");
-		itemContainer.addAll(payRoleList);
-		payRoleBox.setNullSelectionItemId("");
-		gridLayout.addComponent(payRoleBox, 5, 4);
-		// ZCX payRoleBox的值改变事件
-		payRoleBox.addValueChangeListener(e ->{
-			// 获取当前paymentRole的值付给当前对象
-			Item pay= (Item) payRoleBox.getValue();
-			contractPayment.setPayRole(pay);
-			// 重新结算费用
-			calculateAmount();
-		});
+		PaymentDateValue.setVisible(false);
+		gridLayout.addComponent(PaymentDate, 4, 4);
+		gridLayout.addComponent(PaymentDateValue, 5, 4);
+		
+		
+		
 		Label invoiceDetail = new Label(StringConstants.Invoice_Detail);
 		gridLayout.addComponent(invoiceDetail, 0, 5);
 
