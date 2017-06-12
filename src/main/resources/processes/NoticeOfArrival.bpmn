@@ -10,7 +10,11 @@
         <activiti:formProperty id="operaterUser" name="operaterUser" type="string" required="true"></activiti:formProperty>
       </extensionElements>
     </startEvent>
-    <userTask id="Notice" name="Operator Notice" activiti:candidateUsers="${operaterUser}"></userTask>
+    <userTask id="Notice" name="Operator Notice">
+      <extensionElements>
+        <activiti:taskListener event="create" delegateExpression="${getSelfCandidateListinerImpl}"></activiti:taskListener>
+      </extensionElements>
+    </userTask>
     <sequenceFlow id="flow1" sourceRef="startevent1" targetRef="Notice"></sequenceFlow>
     <endEvent id="endevent1" name="End"></endEvent>
     <sequenceFlow id="flow2" sourceRef="Notice" targetRef="endevent1"></sequenceFlow>

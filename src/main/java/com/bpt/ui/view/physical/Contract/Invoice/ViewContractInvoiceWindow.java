@@ -20,6 +20,7 @@ import com.bpt.entity.Contractresource;
 import com.bpt.service.ContractEventFileService;
 import com.bpt.service.ContractInvoiceDetailService;
 import com.bpt.service.ContractInvoiceOffsetService;
+import com.bpt.ui.view.physical.Contract.Cost.BrowseContractCostWindow;
 import com.bpt.ui.view.physical.Contract.Invoice.template.InvoiceADApprove;
 import com.bpt.ui.view.physical.Contract.Invoice.template.InvoiceDNpprove;
 import com.bpt.ui.view.physical.Contract.Invoice.template.InvoiceFApprove;
@@ -34,12 +35,14 @@ import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.server.FileDownloader;
 import com.vaadin.server.FontAwesome;
 import com.vaadin.server.StreamResource;
+import com.vaadin.ui.AbstractComponent;
 import com.vaadin.ui.Alignment;
 import com.vaadin.ui.Button;
 import com.vaadin.ui.GridLayout;
 import com.vaadin.ui.HorizontalLayout;
 import com.vaadin.ui.Label;
 import com.vaadin.ui.Table;
+import com.vaadin.ui.UI;
 import com.vaadin.ui.Table.ColumnGenerator;
 import com.vaadin.ui.VerticalLayout;
 import com.vaadin.ui.Window;
@@ -181,13 +184,13 @@ public class ViewContractInvoiceWindow extends Window {
 		table = new Table();
 		table.setWidth("100%");
 		table.addStyleName("erp-table erp-table-striped");
-		table.setColumnHeader("contractRef", StringConstants.CONTRACT_REFERENCE);
+		table.setColumnHeader("contractRef", StringConstants.CONTRACT_REF);
 		table.setColumnHeader("resrouceRef", StringConstants.RESOURCE_REF);
 		table.setColumnHeader("costId", StringConstants.Cost_ID);
 		table.setColumnHeader("costType", StringConstants.Cost_Type);
-		table.setColumnHeader("paymentRole", StringConstants.Payment_Role);
 		table.setColumnHeader("counterParty", StringConstants.COUNTER_PARTY);
 		table.setColumnHeader("costDetail", StringConstants.Cost_Detail);
+		table.setColumnHeader("paymentRole", StringConstants.Payment_Role);
 		table.setColumnHeader("amount", StringConstants.Total_Amount);
 		table.setColumnHeader("balAmount", StringConstants.Bal_Amount);
 		table.setColumnHeader("percentage", StringConstants.Percentage);
@@ -197,18 +200,18 @@ public class ViewContractInvoiceWindow extends Window {
 		table.addContainerProperty("contractRef", Label.class, null);
 		table.addContainerProperty("resrouceRef", Label.class, null);
 		table.addContainerProperty("costType", Label.class, null);
-		table.addContainerProperty("paymentRole", Label.class, null);
 		table.addContainerProperty("counterParty", Label.class, null);
 		table.addContainerProperty("costDetail", Label.class, null);
 		table.addContainerProperty("balAmount", Label.class, null);
+		table.addContainerProperty("paymentRole", Label.class, null);
 		table.addContainerProperty("amount", Label.class, null);
 		table.addContainerProperty("percentage", Label.class, null);
 		table.addContainerProperty("payAmount", Label.class, null);
 		table.addContainerProperty("currency", Label.class, null);
-		table.addContainerProperty("costId", Label.class, null);
+		table.addContainerProperty("costId", AbstractComponent.class, null);
 
-		table.setVisibleColumns("contractRef", "resrouceRef", "costId", "costType", "paymentRole", "counterParty", "costDetail",
-				"amount", "balAmount", "percentage", "payAmount", "currency");
+		table.setVisibleColumns("contractRef", "resrouceRef", "costId", "costType",  "counterParty", "costDetail",
+				"paymentRole","amount", "balAmount", "percentage", "payAmount", "currency");
 		mainLayout.addComponent(table);
 
 		// 关联发票
@@ -434,7 +437,21 @@ public class ViewContractInvoiceWindow extends Window {
 			Double payAmountValue = invoiceDetail.getAmount() == null ? 0D : invoiceDetail.getAmount();
 			Label payAmount = new Label(df.format(payAmountValue));
 			
-			Label costId = new Label(contractCost.getId().toString());
+			Object costId = null;
+			if(contractCost.getCostType().getId() == ItemConstants.ITEM_Provisional_Price_Cost){
+				Button btn = new Button(contractCost.getId().toString());
+				btn.addStyleName("link erp-txt-blue");
+				btn.addClickListener(e -> {
+					BrowseContractCostWindow browseContractCostWindow = context.getBean(BrowseContractCostWindow.class);
+					browseContractCostWindow.initBrowseData(contractCost);
+					UI.getCurrent().addWindow(browseContractCostWindow);
+				});
+				costId = btn;
+			}else{
+				costId = new Label(contractCost.getId().toString());
+			}
+			
+			
 
 			Object[] linesTypical = new Object[12];
 			linesTypical[0] = contractRef;
@@ -442,9 +459,9 @@ public class ViewContractInvoiceWindow extends Window {
 			linesTypical[2] = costId;
 			linesTypical[3] = costType;
 			linesTypical[5] = costDetail;
-			linesTypical[4] = paymentRole;
-			linesTypical[5] = counterParty;
-			linesTypical[6] = costDetail;
+			linesTypical[4] = counterParty;
+			linesTypical[5] = costDetail;
+			linesTypical[6] = paymentRole;
 			linesTypical[7] = amount;
 			linesTypical[8] = balAmount;
 			linesTypical[9] = percentage;

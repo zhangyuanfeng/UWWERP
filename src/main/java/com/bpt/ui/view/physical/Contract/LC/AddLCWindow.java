@@ -1418,7 +1418,12 @@ public class AddLCWindow extends Window implements AddLC {
 				taskService.setAssignee(task.getId(), getCurrentUser().getUserid());
 				taskService.complete(task.getId());
 			}
-
+			
+			//上传的文件设置event_link_id的值
+			for(ContractEventFile contractEventFile : contractEventFileList){
+				contractEventFile.setEventLinkId(lc.getId());
+				contractEventFileService.save(contractEventFile);
+			}
 			commitAfter();
 		});
 

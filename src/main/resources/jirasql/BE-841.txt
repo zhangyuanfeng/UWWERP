@@ -1,0 +1,19 @@
+ALTER TABLE `loi`
+ADD COLUMN `resource_id`  int(11) NULL AFTER `update_by`,
+ADD COLUMN `loi_issued_by`  int(11) NULL AFTER `resource_id`,
+ADD COLUMN `import_deliver_to`  int(11) NULL AFTER `loi_issued_by`,
+ADD COLUMN `import_issued_by`  int(11) NULL AFTER `import_deliver_to`;
+
+ALTER TABLE `loi` ADD CONSTRAINT `FK_LOI_1` FOREIGN KEY (`resource_id`) REFERENCES `contractresource` (`id`);
+
+ALTER TABLE `loi` ADD CONSTRAINT `FK_LOI_3` FOREIGN KEY (`loi_issued_by`) REFERENCES `company` (`id`);
+
+ALTER TABLE `loi` ADD CONSTRAINT `FK_LOI_8` FOREIGN KEY (`import_deliver_to`) REFERENCES `company` (`id`);
+
+ALTER TABLE `loi` ADD CONSTRAINT `FK_LOI_9` FOREIGN KEY (`import_issued_by`) REFERENCES `company` (`id`);
+
+ALTER TABLE `loi`
+ADD COLUMN `disport`  int(11) NULL AFTER `import_issued_by`;
+
+ALTER TABLE `loi` ADD CONSTRAINT `FK_LOI_10` FOREIGN KEY (`disport`) REFERENCES `port` (`id`);
+

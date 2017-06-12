@@ -60,7 +60,7 @@ public class ContractShipmentEventService {
 	}
 
 	public List<ContractShipmentEvent> findByContractresourceAndEventId(Contractresource resource, Item eventType) {
-		return contractShipmentEventRepository.findByContractresourceAndEventId(resource, eventType);
+		return contractShipmentEventRepository.findByContractresourceAndEventIdOrderByEventTimeDesc(resource, eventType);
 	}
 
 	public ContractShipmentEvent save(ContractShipmentEvent contractShipmentEvent,

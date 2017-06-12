@@ -16,30 +16,36 @@ public class ContractresourcePriceService {
 
 	@Autowired
 	private ContractResourcePriceRepository contractResourcePriceRepository;
-	
+
 	@Autowired
 	private ResourcePriceQpRepository resourcePriceQPRepository;
 
 	public ContractResourcePrice findById(Integer id) {
 		return contractResourcePriceRepository.findById(id);
 	}
-	public List<ContractResourcePrice> findByContractRresource(Contractresource contractresource){
+
+	public List<ContractResourcePrice> findByContractRresource(Contractresource contractresource) {
 		return contractResourcePriceRepository.findByContractResource(contractresource);
 	}
-	public ContractResourcePrice findByContractResourceAndComponentNameAndComponentDetailAndPriceType(Contractresource resource, String componentName,String componentDetail, Item priceType){
-		ContractResourcePrice price = contractResourcePriceRepository.findByContractResourceAndComponentNameAndComponentDetailAndPriceType(resource, componentName, componentDetail,priceType);
+
+	public ContractResourcePrice findByContractResourceAndComponentNameAndComponentDetailAndPriceType(
+			Contractresource resource, String componentName, String componentDetail, Item priceType) {
+		ContractResourcePrice price = contractResourcePriceRepository
+				.findByContractResourceAndComponentNameAndComponentDetailAndPriceType(resource, componentName,
+						componentDetail, priceType);
 		price.addResourcePriceQp(resourcePriceQPRepository.findByContractResourcePrice(price));
 		return price;
 	}
 
-	public List<ContractResourcePrice> findByContractResourceAndPriceType(Contractresource resource, Item priceType){
-		List<ContractResourcePrice> list = contractResourcePriceRepository.findByContractResourceAndPriceType(resource, priceType);
-		//取资源单价格数据时 直接把对应的qp信息也取出 方便显示
-		for (ContractResourcePrice price:list){
+	public List<ContractResourcePrice> findByContractResourceAndPriceType(Contractresource resource, Item priceType) {
+		List<ContractResourcePrice> list = contractResourcePriceRepository.findByContractResourceAndPriceType(resource,
+				priceType);
+		// 取资源单价格数据时 直接把对应的qp信息也取出 方便显示
+		for (ContractResourcePrice price : list) {
 			price.addResourcePriceQp(resourcePriceQPRepository.findByContractResourcePrice(price));
 		}
-		return list; 
-		
+		return list;
+
 	}
 
 	public List<ContractResourcePrice> findAll() {
@@ -49,23 +55,23 @@ public class ContractresourcePriceService {
 	public ContractResourcePrice save(ContractResourcePrice contract) {
 		return contractResourcePriceRepository.save(contract);
 	}
-	
-	public List<ContractResourcePrice> save(List<ContractResourcePrice> contractResourcePrices){
+
+	public List<ContractResourcePrice> save(List<ContractResourcePrice> contractResourcePrices) {
 		return (List<ContractResourcePrice>) contractResourcePriceRepository.save(contractResourcePrices);
 	}
 
 	public void delete(ContractResourcePrice contract) {
 		contractResourcePriceRepository.delete(contract);
 	}
-	
-	public void deleteByContractResource(Contractresource contractid){
+
+	public void deleteByContractResource(Contractresource contractid) {
 		contractResourcePriceRepository.deleteByContractResource(contractid);
 	}
-	
-	public void copyPrice(Contractresource oldone,Contractresource newone){
-		List<ContractResourcePrice> oldList = contractResourcePriceRepository.findByContractResource(oldone) ;
-		
-		for(ContractResourcePrice item:oldList){
+
+	public void copyPrice(Contractresource oldone, Contractresource newone) {
+		List<ContractResourcePrice> oldList = contractResourcePriceRepository.findByContractResource(oldone);
+
+		for (ContractResourcePrice item : oldList) {
 			ContractResourcePrice newItem = new ContractResourcePrice();
 			newItem.setComponentDetail(item.getComponentDetail());
 			newItem.setComponentName(item.getComponentName());
@@ -73,12 +79,12 @@ public class ContractresourcePriceService {
 			newItem.setPrecision(item.getPrecision());
 			newItem.setPriceType(item.getPriceType());
 			newItem.setUomType(item.getUomType());
-			
+
 			newItem = contractResourcePriceRepository.save(newItem);
-			
+
 			List<ResourcePriceQp> oldQPList = resourcePriceQPRepository.findByContractResourcePrice(item);
-			
-			for(ResourcePriceQp QPItem:oldQPList){
+
+			for (ResourcePriceQp QPItem : oldQPList) {
 				ResourcePriceQp newQP = new ResourcePriceQp();
 				newQP.setContractResourcePrice(newItem);
 				newQP.setDayAfter(QPItem.getDayAfter());
@@ -87,11 +93,11 @@ public class ContractresourcePriceService {
 				newQP.setPriceIndexName(QPItem.getPriceIndexName());
 				newQP.setPriceIndexNameId(QPItem.getPriceIndexNameId());
 				newQP.setReferenceEventId(QPItem.getReferenceEventId());
-				
-				resourcePriceQPRepository.save(newQP);		
+
+				resourcePriceQPRepository.save(newQP);
 			}
-			
+
 		}
-		
+
 	}
 }

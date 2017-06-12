@@ -326,7 +326,7 @@ public class BLParameter extends CustomComponent {
 						PriceIndex priceIndex = (PriceIndex) itemId;
 
 						if (priceIndex.getId().equals(ItemConstants.PRICE_COMPONENT_BL)) {
-							buildTextField(bLDDMapping.getAmount());
+							return buildTextField(null);
 						}
 						ResourceComponent resourceComponent = resourceComponentService
 								.findByContractresourceAndBlAndDisportDeclarationAndPriceComponentAndEvent(resource,

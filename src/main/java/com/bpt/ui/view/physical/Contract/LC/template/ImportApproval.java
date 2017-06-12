@@ -55,71 +55,6 @@ public class ImportApproval {
 			return lcMain;
 		}
 		
-		Contract contract = new Contract();
-		if (lcResourceList.get(0).getResource() != null && lcResourceList.get(0).getResource().getContract() != null) {
-			contract = lcResourceList.get(0).getResource().getContract();
-		}
-		
-		lcMain.put("${contractNo}", StringUtils.ObjectToString(contract.getContractId()));
-		
-		if (contract.getCounterpartyId() != null) {
-			lcMain.put("${counterparty}", contract.getCounterpartyId().getCompanyName());
-		} else {
-			lcMain.put("${counterparty}", "");
-		}
-		
-		String lcCurrency = "USD";
-		if (lc.getLcCurrency() != null) {
-			lcCurrency = lc.getLcCurrency().getName();
-		}
-		
-		if (lc.getLcAmount() != null) {
-			
-			StringBuffer sb = new StringBuffer();
-			
-			sb.append(lcCurrency).append(" ");
-			
-			sb.append(df.format(lc.getLcAmount())).append(" ");
-			
-			double positive = lc.getPositiveTolerance() == null ? 0D : lc.getPositiveTolerance().doubleValue();
-			double negative = lc.getNegativeTolerance() == null ? 0D : lc.getNegativeTolerance().doubleValue();
-			
-			if (positive == negative) {
-				if (positive > 0) {
-					sb.append("+/-").append(df.format(positive)).append("%");
-				}
-			} else {
-				if (positive > 0)
-		    		sb.append("+").append(df.format(positive));
-		    	if (negative > 0)
-		    	sb.append(positive > 0 ? "" : "/")
-		    	.append("-").append(df.format(negative));
-		    	
-		    	if (positive > 0 || negative > 0)
-		    		sb.append("%");
-			}
-			
-			lcMain.put("${issuingAmount}", sb.toString());
-		} else {
-			lcMain.put("${issuingAmount}", "");
-		}
-		
-		if (contract.getLoadStartDate() != null && contract.getLoadEndDate() != null) {
-			StringBuffer sb = new StringBuffer();
-			sb.append(sdf.format(contract.getLoadStartDate()))
-			.append("-").append(sdf.format(contract.getLoadEndDate()));
-			
-			lcMain.put("${loadingPeriod}", sb.toString());
-		} else {
-			lcMain.put("${loadingPeriod}", "");
-		}
-		
-		if (lc.getIssueBank() != null) {
-			lcMain.put("${issuingBank}", lc.getIssueBank().getCompanyName());
-		} else {
-			lcMain.put("${issuingBank}", "");
-		}
-		
 		StringBuffer sb_commodity = new StringBuffer();
 		StringBuffer sb_resource = new StringBuffer();
 		StringBuffer sb_qty = new StringBuffer();
@@ -130,6 +65,9 @@ public class ImportApproval {
 		// 设置船信息
 		Item eventType = new Item();
 		eventType.setId(ItemConstants.ITEM_VESSEL_NOMINATION);
+		
+		Contract contract = new Contract();
+		Contractresource contractresource = new Contractresource();
 				
 		for (LcResourceMapping lcResource : lcResourceList) {
 			if (lcResource.getResource() == null) {
@@ -137,6 +75,14 @@ public class ImportApproval {
 			}
 			
 			Contractresource resource = lcResource.getResource();
+			
+			if (contractresource.getId() == null) {
+				contractresource = lcResource.getResource();
+			}
+			
+			if (contract.getId() == null) {
+				contract = resource.getContract();
+			}
 			
 			String commodityName = "";
 			if (resource.getCommodity() != null) {
@@ -216,6 +162,66 @@ public class ImportApproval {
 			}
 		}
 		
+		lcMain.put("${contractNo}", StringUtils.ObjectToString(contract.getContractId()));
+		
+		if (contract.getCounterpartyId() != null) {
+			lcMain.put("${counterparty}", contract.getCounterpartyId().getCompanyName());
+		} else {
+			lcMain.put("${counterparty}", "");
+		}
+		
+		String lcCurrency = "USD";
+		if (lc.getLcCurrency() != null) {
+			lcCurrency = lc.getLcCurrency().getName();
+		}
+		
+		if (lc.getLcAmount() != null) {
+			
+			StringBuffer sb = new StringBuffer();
+			
+			sb.append(lcCurrency).append(" ");
+			
+			sb.append(df.format(lc.getLcAmount())).append(" ");
+			
+			double positive = lc.getPositiveTolerance() == null ? 0D : lc.getPositiveTolerance().doubleValue();
+			double negative = lc.getNegativeTolerance() == null ? 0D : lc.getNegativeTolerance().doubleValue();
+			
+			if (positive == negative) {
+				if (positive > 0) {
+					sb.append("+/-").append(df.format(positive)).append("%");
+				}
+			} else {
+				if (positive > 0)
+		    		sb.append("+").append(df.format(positive));
+		    	if (negative > 0)
+		    	sb.append(positive > 0 ? "" : "/")
+		    	.append("-").append(df.format(negative));
+		    	
+		    	if (positive > 0 || negative > 0)
+		    		sb.append("%");
+			}
+			
+			lcMain.put("${issuingAmount}", sb.toString());
+		} else {
+			lcMain.put("${issuingAmount}", "");
+		}
+		
+		if (contractresource.getLaycanStartDate() != null && contractresource.getLaycanEndDate() != null) {
+			StringBuffer sb = new StringBuffer();
+			sb.append(sdf.format(contractresource.getLaycanStartDate()))
+			.append("-").append(sdf.format(contractresource.getLaycanEndDate()));
+			
+			lcMain.put("${loadingPeriod}", sb.toString());
+		} else {
+			lcMain.put("${loadingPeriod}", "");
+		}
+		
+		if (lc.getIssueBank() != null) {
+			lcMain.put("${issuingBank}", lc.getIssueBank().getCompanyName());
+		} else {
+			lcMain.put("${issuingBank}", "");
+		}
+		
 		if (!sb_commodity.toString().equals(""))
 			lcMain.put("${commodityName}", sb_commodity.toString());
 		else 
@@ -283,7 +289,6 @@ public class ImportApproval {
 				if(task.getEndTime()!=null){
 					lcMain.put("${"+ taskName +"Operator}", task.getAssignee());
 					lcMain.put("${"+ taskName +"Time}", sdf.format(task.getEndTime()));
-					break;
 				}
 				
 				List<HistoricVariableInstance> variables = 
@@ -307,34 +312,61 @@ public class ImportApproval {
 					}
 				}
 			}
+		}
 		
+		if (lcMain.get("${SubmitTime}") == null) {
+			lcMain.put("${SubmitTime}", "");
 		}
 		
 		if (lcMain.get("${TeamLeaderApproveOperator}") == null) {
 			lcMain.put("${TeamLeaderApproveOperator}", "");
 			lcMain.put("${TeamLeaderApproveTime}", "");
+		}
+		
+		if (lcMain.get("${TeamLeaderApproveResult}") == null) {
 			lcMain.put("${TeamLeaderApproveResult}", "");
+		}
+		
+		if (lcMain.get("${TeamLeaderApproveComment}") == null) {
 			lcMain.put("${TeamLeaderApproveComment}", "");
 		}
 		
 		if (lcMain.get("${BizDeptMgrApproveOperator}") == null) {
 			lcMain.put("${BizDeptMgrApproveOperator}", "");
 			lcMain.put("${BizDeptMgrApproveTime}", "");
+		}
+		
+		if (lcMain.get("${BizDeptMgrApproveResult}") == null) {
 			lcMain.put("${BizDeptMgrApproveResult}", "");
+		}
+		
+		if (lcMain.get("${BizDeptMgrApproveComment}") == null) {
 			lcMain.put("${BizDeptMgrApproveComment}", "");
 		}
 		
 		if (lcMain.get("${RiskDeptMgrApproveOperator}") == null) {
 			lcMain.put("${RiskDeptMgrApproveOperator}", "");
 			lcMain.put("${RiskDeptMgrApproveTime}", "");
+		}
+		
+		if (lcMain.get("${RiskDeptMgrApproveResult}") == null) {
 			lcMain.put("${RiskDeptMgrApproveResult}", "");
+		}
+		
+		if (lcMain.get("${RiskDeptMgrApproveComment}") == null) {
 			lcMain.put("${RiskDeptMgrApproveComment}", "");
 		}
 		
 		if (lcMain.get("${FinDeptMgrApproveOperator}") == null) {
 			lcMain.put("${FinDeptMgrApproveOperator}", "");
 			lcMain.put("${FinDeptMgrApproveTime}", "");
+		}
+		
+		if (lcMain.get("${FinDeptMgrApproveResult}") == null) {
 			lcMain.put("${FinDeptMgrApproveResult}", "");
+		}
+		
+		if (lcMain.get("${FinDeptMgrApproveComment}") == null) {
 			lcMain.put("${FinDeptMgrApproveComment}", "");
 		}
 		

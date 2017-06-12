@@ -1044,13 +1044,13 @@ public class ContractDetailMainView extends CustomComponent {
 					.processVariableValueEquals("eventId", new Integer(contract.getId()).toString()).list();
 			boolean cancelPostFlag = true;
 			for (Task task : taskList) {
-				if (task.getName().equalsIgnoreCase("Team Leader Approve")) {
+				if(task.getName().equalsIgnoreCase("Team Leader Approve")){
 					runtimeService.messageEventReceived("cancelMessage", task.getExecutionId());
-				} else {
+				}else{
 					cancelPostFlag = false;
 				}
 			}
-			if (cancelPostFlag) {
+			if(cancelPostFlag){
 				ContractStatus cs = new ContractStatus();
 				cs.setId(ItemConstants.CONTRACT_STATUS_ContractDraft);
 				contract.setStatusId(cs);
@@ -1060,7 +1060,7 @@ public class ContractDetailMainView extends CustomComponent {
 				ContractView view = (ContractView) UI.getCurrent().getNavigator().getCurrentView();
 				cs.setStatusName("Contract Draft");
 				view.updateData(cs);
-			} else {
+			}else{
 				NotificationUtil.error("Team Leader has approval this contract. Can't cancel the approval loop.");
 			}
 
@@ -2857,7 +2857,7 @@ public class ContractDetailMainView extends CustomComponent {
 			amend.setVisible(true);
 			amendPost.setVisible(false);
 			cancelPost.setVisible(false);
-		} else if (contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractPosted) {
+		} else if (contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractPosted){
 			cancelPost.setVisible(true);
 			Edit.setVisible(false);
 			amend.setVisible(false);
@@ -2870,7 +2870,7 @@ public class ContractDetailMainView extends CustomComponent {
 			amendCancel.setVisible(false);
 			StatusFulfilled.setVisible(false);
 			StatusClosed.setVisible(false);
-		} else {
+		}else {
 			cancelPost.setVisible(false);
 			Edit.setVisible(false);
 			amend.setVisible(false);

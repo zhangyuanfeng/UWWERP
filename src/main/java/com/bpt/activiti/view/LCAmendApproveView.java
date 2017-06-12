@@ -576,8 +576,9 @@ public class LCAmendApproveView extends CustomComponent {
 																		// ""
 			@Override
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
+				DecimalFormat df = new DecimalFormat("###,###,##0.00");
 				LcResourceMapping elementData = (LcResourceMapping) itemId;
-				return new Label(NumberUtils.doubleToString(elementData.getResource().getQuantity()));
+				return new Label(df.format(elementData.getResource().getQuantity()));
 
 			}
 		});
@@ -593,9 +594,9 @@ public class LCAmendApproveView extends CustomComponent {
 			@Override
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
 				LcResourceMapping elementData = (LcResourceMapping) itemId;
-
+				DecimalFormat df = new DecimalFormat("###,###,##0.00");
 				StringBuffer sb = new StringBuffer();
-				sb.append(NumberUtils.doubleToString(elementData.getQunatity()));
+				sb.append(df.format(elementData.getQunatity()));
 				if (elementData.getPositiveTolerance() != null)
 					sb.append(" ").append("+").append(NumberUtils.doubleToString(elementData.getPositiveTolerance()))
 							.append("%");
@@ -660,7 +661,7 @@ public class LCAmendApproveView extends CustomComponent {
 
 	public void initBrowseData(Letterofcredit letterofcredit) {
 		SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
-		DecimalFormat df = new DecimalFormat("#.00");
+		DecimalFormat df = new DecimalFormat("###,###,##0.00");
 
 		LetterofcreditHist letterofcreditHistory = letterofcreditHistoryService.findByLcAndMaxVersion(letterofcredit);
 
@@ -1097,8 +1098,9 @@ public class LCAmendApproveView extends CustomComponent {
 																		// ""
 			@Override
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
+				DecimalFormat df = new DecimalFormat("###,###,##0.00");
 				LcResourceHistMapping elementData = (LcResourceHistMapping) itemId;
-				return new Label(NumberUtils.doubleToString(elementData.getResource().getQuantity()));
+				return new Label(df.format(elementData.getResource().getQuantity()));
 
 			}
 		});
@@ -1114,9 +1116,9 @@ public class LCAmendApproveView extends CustomComponent {
 			@Override
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
 				LcResourceHistMapping elementData = (LcResourceHistMapping) itemId;
-
+				DecimalFormat df = new DecimalFormat("###,###,##0.00");
 				StringBuffer sb = new StringBuffer();
-				sb.append(NumberUtils.doubleToString(elementData.getQunatity()));
+				sb.append(df.format(elementData.getQunatity()));
 				if (elementData.getPositiveTolerance() != null)
 					sb.append(" ").append("+").append(NumberUtils.doubleToString(elementData.getPositiveTolerance()))
 							.append("%");

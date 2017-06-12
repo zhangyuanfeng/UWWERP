@@ -21,6 +21,7 @@ import com.bpt.entity.ContractCost;
 import com.bpt.entity.ContractInvoice;
 import com.bpt.entity.ContractPayment;
 import com.bpt.entity.Letterofcredit;
+import com.bpt.entity.Loi;
 import com.bpt.entity.User;
 import com.bpt.service.CompanyService;
 import com.bpt.service.ContractCostService;
@@ -29,6 +30,7 @@ import com.bpt.service.ContractPaymentService;
 import com.bpt.service.ContractService;
 import com.bpt.service.ContractShipmentEventService;
 import com.bpt.service.LCService;
+import com.bpt.service.LoiService;
 import com.bpt.ui.view.BaseView;
 import com.bpt.ui.view.activiti.ApprovalView;
 import com.bpt.ui.view.activiti.NoticeView;
@@ -86,7 +88,8 @@ public class MySubmitTaskView extends CustomComponent implements BaseView,LCFina
 	private ContractShipmentEventService contractShipmentEventService;
 	@Autowired
 	private CompanyService companyService;
-	
+	@Autowired
+	private LoiService loiService;
     private BeanItemContainer<TaskRespond> container;
     
    // private Table table;
@@ -108,6 +111,7 @@ public class MySubmitTaskView extends CustomComponent implements BaseView,LCFina
 		contractPaymentService = context.getBean(ContractPaymentService.class);
 		contractShipmentEventService = context.getBean(ContractShipmentEventService.class);
 		companyService = context.getBean(CompanyService.class); 
+		loiService = context.getBean(LoiService.class); 
 		init();
 	}
     
@@ -261,6 +265,11 @@ public class MySubmitTaskView extends CustomComponent implements BaseView,LCFina
 				refNo = costId;
 			}else if (costType.equals("Company")) {
 				refNo = companyService.findById(NumberUtils.parseInt(costId)).getCompanyName();
+			}else if (costType.equals("LOI")) {
+				Loi loi = loiService.findById(NumberUtils.parseInt(costId));
+				if(loi !=null){
+					refNo = loi.getContract().getContractId();
+				}
 			}
 			
 			taskRespond.setTaskRef(refNo);

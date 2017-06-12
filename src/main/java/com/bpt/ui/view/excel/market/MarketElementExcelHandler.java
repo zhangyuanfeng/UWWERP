@@ -32,6 +32,7 @@ import com.bpt.entity.PriceIndex;
 import com.bpt.service.PriceIndexService;
 import com.bpt.util.FileUtil;
 import com.bpt.util.FtpFileReceiver;
+import com.bpt.util.NumberUtils;
 import com.bpt.util.StringUtils;
 
 @Component
@@ -200,7 +201,10 @@ public class MarketElementExcelHandler {
 
 	private MarketElementTmp buildMarketElement(Map<Integer, HashMap<String, String>> columnMap, Row row) {
 		MarketElementTmp marketElement = new MarketElementTmp();
-
+		
+		Map<Integer, HashMap<String, String>> map = new HashMap<Integer, HashMap<String, String>>();
+		map.putAll(columnMap);
+		
 		// 解析提示
 		StringBuffer prompt = new StringBuffer();
 
@@ -216,7 +220,8 @@ public class MarketElementExcelHandler {
 
 			// 获取单元各以及所在列的信息
 			Cell cell = row.getCell(j);
-			HashMap<String, String> excelColumn = columnMap.get(j);
+			HashMap<String, String> excelColumn = map.get(j);
+			map.remove(j);
 
 			String tmp = "";
 
@@ -242,7 +247,27 @@ public class MarketElementExcelHandler {
 				prompt.append(tmp);
 			}
 		}
+		
+		for (HashMap<String, String> tmp :map.values()) {
+			if (tmp.get("isNeed").equals("Y")) {
+				switch (tmp.get("name")) {
+				case "element":
+					prompt.append("The Index Code can not be empty.").append("##");;
+					break;
+				case "value":
+					prompt.append("The Index Value can not be empty.").append("##");;
+					break;
+				case "date":
+					prompt.append("The Date can not be empty.").append("##");;
+					break;
+				default:
+					break;
+				}
+			}
+		}
+		
 		marketElement.setResult(prompt.toString());
+		
 		return marketElement;
 	}
 
@@ -275,15 +300,15 @@ public class MarketElementExcelHandler {
 		case "value":
 			Double value = null;
 
-			if (criteria.matches("^\\d+(.\\d*)?$")) {
-				value = new Double(criteria);
+			if (criteria.matches("^[-+]?\\d+(.\\d*)?$")) {
+				value = new Double(NumberUtils.parseDouble(criteria));
 
 				marketElement.setValue(value);
 			}
 
-			if (excelColumn.get("isNeed").equals("Y") && (value == null || value == 0)) {
+			if (excelColumn.get("isNeed").equals("Y") && value == null) {
 				prompt = "The Index Value can not be empty.";
-				if (!StringUtils.isTrimEmpty(criteria) && !criteria.matches("^\\d+(.\\d*)?$"))
+				if (!StringUtils.isTrimEmpty(criteria) && !criteria.matches("^[-+]?\\d+(.\\d*)?$"))
 					prompt = "The Index Value [" + criteria + "] format is not supported.";
 			}
 			break;

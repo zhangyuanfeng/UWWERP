@@ -26,7 +26,7 @@ public class PaymentSearchService {
 				+ " sp.company_code as settlementCompanyCode,	pi.`name` as paymentTermsName,"
 				+ " p.amount as amount,concat(ru.lastname,ru.firstname) as operationUserName,"
 				+ " concat(cu.lastname,cu.firstname) as inputUserName,ba.account_no as account,b.company_code as bankCompanyCode,"
-				+ " p.payment_date as paymentDate,p.update_time as inputDate, p.payment_due_date as paymentDueDate, p.payment_role_id as paymentRoleId"
+				+ " p.payment_date as paymentDate,p.create_time as inputDate, p.payment_due_date as paymentDueDate, p.payment_role_id as paymentRoleId"
 				+ "	FROM contract_payment as p " + " LEFT JOIN item as si on si.id = p.payment_status"
 				+ "	LEFT JOIN item as pi on pi.id = p.payment_term"
 				+ "	LEFT JOIN contract_payment_detail as pd on pd.payment_id = p.id"

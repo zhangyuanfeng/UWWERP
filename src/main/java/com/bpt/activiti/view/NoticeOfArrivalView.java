@@ -153,15 +153,29 @@ public class NoticeOfArrivalView extends CustomComponent {
 		SimpleDateFormat formater = new SimpleDateFormat("yyyy-MM-dd");
 		if (contractShipmentEvent.getEventId() != null)
 			eventTypeLabel.setValue(contractShipmentEvent.getEventId().getName());
+		else
+			eventTypeLabel.setValue("");
+		
 		if (contractShipmentEvent.getEventName() != null)
 			EventNameLabel.setValue(contractShipmentEvent.getEventName());
+		else
+			EventNameLabel.setValue("");
+		
 		if (contractShipmentEvent.getEventTime() != null)
 			EventTimeLabel.setValue(contractShipmentEvent.getEventTime().toString());
+		else
+			EventTimeLabel.setValue("");
+		
 		if (contractShipmentEvent.getContract() != null)
 			resourceLabel.setValue(contractShipmentEvent.getContract().getContractId());
+		else
+			resourceLabel.setValue("");
+		
 		if(arrivalNotice!=null)
 			lastPaymentDateLabel.setValue(formater.format(arrivalNotice.getLastPaymentDate()));
-
+		else
+			lastPaymentDateLabel.setValue("");
+		
 		//清除list之前的值
 		contractEventFileList.clear();
 		// 附件

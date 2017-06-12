@@ -24,29 +24,36 @@ public class ContractCostDetail implements Serializable, BaseEntity {
 	@Id
 	@GeneratedValue(strategy = GenerationType.AUTO)
 	private Integer id;
-	
+
 	@ManyToOne(fetch = FetchType.EAGER)
 	@JoinColumn(name = "cost_id")
 	private ContractCost cost;
-	
-	@ManyToOne(fetch = FetchType.EAGER)
-	@JoinColumn(name = "resource_price_id")
-	private ContractResourcePrice resourcePrice;
-	
+
 	@Column(name = "price_component_name")
 	private String componentName;
-	
+
 	@Column(name = "price_component_detail")
 	private String componentDetail;
-	
+
 	@Column(name = "price_cal_formula")
 	private String calculateFormula;
-	
+
 	@Column(name = "price_cal_value")
 	private Double calculateUnitValue;
-	
+
 	@Column(name = "price_cal_total_value")
 	private Double calculateTotalValue;
+
+	@ManyToOne(fetch = FetchType.EAGER)
+	@JoinColumn(name = "uom_type")
+	private Item uomType;
+
+	@Column(name = "value_precision")
+	private Integer precision;
+
+	@ManyToOne(fetch = FetchType.EAGER)
+	@JoinColumn(name = "price_type")
+	private Item priceType;
 
 	public Integer getId() {
 		return id;
@@ -62,14 +69,6 @@ public class ContractCostDetail implements Serializable, BaseEntity {
 
 	public void setCost(ContractCost cost) {
 		this.cost = cost;
-	}
-
-	public ContractResourcePrice getResourcePrice() {
-		return resourcePrice;
-	}
-
-	public void setResourcePrice(ContractResourcePrice resourcePrice) {
-		this.resourcePrice = resourcePrice;
 	}
 
 	public String getComponentName() {
@@ -111,7 +110,31 @@ public class ContractCostDetail implements Serializable, BaseEntity {
 	public void setCalculateTotalValue(Double calculateTotalValue) {
 		this.calculateTotalValue = calculateTotalValue;
 	}
-	
+
+	public Item getUomType() {
+		return uomType;
+	}
+
+	public void setUomType(Item uomType) {
+		this.uomType = uomType;
+	}
+
+	public Integer getPrecision() {
+		return precision;
+	}
+
+	public void setPrecision(Integer precision) {
+		this.precision = precision;
+	}
+
+	public Item getPriceType() {
+		return priceType;
+	}
+
+	public void setPriceType(Item priceType) {
+		this.priceType = priceType;
+	}
+
 	@Override
 	public int hashCode() {
 		final int prime = 31;
@@ -119,7 +142,7 @@ public class ContractCostDetail implements Serializable, BaseEntity {
 		result = prime * result + ((id == null) ? 0 : id.hashCode());
 		return result;
 	}
-	
+
 	@Override
 	public boolean equals(Object obj) {
 		if (this == obj)
@@ -151,11 +174,25 @@ public class ContractCostDetail implements Serializable, BaseEntity {
 				return false;
 		} else if (!cost.equals(other.cost))
 			return false;
-		if (resourcePrice == null) {
-			if (other.resourcePrice != null)
+
+		if (uomType == null) {
+			if (other.uomType != null)
 				return false;
-		} else if (!resourcePrice.equals(other.resourcePrice))
+		} else if (!uomType.equals(other.uomType))
 			return false;
+
+		if (precision == null) {
+			if (other.precision != null)
+				return false;
+		} else if (!precision.equals(other.precision))
+			return false;
+
+		if (priceType == null) {
+			if (other.priceType != null)
+				return false;
+		} else if (!priceType.equals(other.priceType))
+			return false;
+
 		return true;
 	}
 }

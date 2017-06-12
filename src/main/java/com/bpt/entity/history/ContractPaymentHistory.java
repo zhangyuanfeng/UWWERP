@@ -354,7 +354,6 @@ public class ContractPaymentHistory implements BaseEntityHistory {
 		} else {
 			this.requester = null;
 		}
-		this.requestPaymentDate = contractPayment.getRequestPaymentDate();
 		if (contractPayment.getUpdateBy() != null) {
 			this.updateBy = contractPayment.getUpdateBy().getId();
 		} else {

@@ -1,6 +1,7 @@
 package com.bpt.activiti.view;
 
 import java.io.ByteArrayInputStream;
+import java.text.DecimalFormat;
 import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.HashMap;
@@ -600,33 +601,55 @@ public class IntentionApproveView extends CustomComponent {
 		intentionRefLabel.setValue(contract.getContractId());
 		if (contract.getRoleId() != null){
 			roleLLabel.setValue(contract.getRoleId().getName());
+		}else{
+			roleLLabel.setValue("");
 		}
 		
 		if (contract.getStatusId() != null)
 			statusValueLabel.setValue(contract.getStatusId().getStatusName());
-
+		else
+			statusValueLabel.setValue("");
+		
 		if (contract.getOfferCounterparty() != null)
 			counterpartyLLabel.setValue(contract.getOfferCounterparty().getCompanyName());
+		else
+			counterpartyLLabel.setValue("");
+			
 		if (contract.getCostCenter() != null)
 			costCenterLabel.setValue(contract.getCostCenter().getName());
+		else
+			costCenterLabel.setValue("");
+			
 		if (contract.getTraderId() != null)
 			traderLLabel.setValue(contract.getTraderId().getLastname() + contract.getTraderId().getFirstname());
-
+		else
+			traderLLabel.setValue("");
+			
 		if (contract.getOfferType() != null)
 			offerTypeLLabel.setValue(contract.getOfferType().getName());
+		else
+			offerTypeLLabel.setValue("");
+			
 		if (contract.getOfferDate() != null) {
 			SimpleDateFormat formater = new SimpleDateFormat("yyyy-MM-dd hh:MM:ss");
 			offerDateLLabel.setValue(formater.format(contract.getOfferDate()));
+		}else{
+			offerDateLLabel.setValue("");
 		}
 		if (contract.getOperationUserId() != null)
-			operationUserLLabel.setValue(
-					contract.getOperationUserId().getLastname() + contract.getOperationUserId().getFirstname());
-
+			operationUserLLabel.setValue(contract.getOperationUserId().getLastname() + contract.getOperationUserId().getFirstname());
+		else
+			operationUserLLabel.setValue("");
+		
 		if (contract.getPaymentTermId() != null)
 			paymentTermLLabel.setValue(contract.getPaymentTermId().getName());
+		else
+			paymentTermLLabel.setValue("");
+		
 		if (contract.getBroker() != null)
 			brokerLLabel.setValue(contract.getBroker().getCompanyName());
-
+		else
+			brokerLLabel.setValue("");
 	}
 
 	public void initDate(Contract contract) {
@@ -647,31 +670,49 @@ public class IntentionApproveView extends CustomComponent {
 			roleLLabel.setValue("");
 		}
 		
-		
 		if (contract.getStatusId() != null)
 			statusValueLabel.setValue(contract.getStatusId().getStatusName());
+		else
+			statusValueLabel.setValue("");
 
 		if (contract.getOfferCounterparty() != null)
 			counterpartyLLabel.setValue(contract.getOfferCounterparty().getCompanyName());
+		else
+			counterpartyLLabel.setValue("");
 		
 		if (contract.getTraderId() != null)
 			traderLLabel.setValue(contract.getTraderId().getLastname() + contract.getTraderId().getFirstname());
+		else
+			traderLLabel.setValue("");
 		
 		if (contract.getCostCenter() != null)
 			costCenterLabel.setValue(contract.getCostCenter().getName());
-			
+		else
+			costCenterLabel.setValue("");
+		
 		if (contract.getOfferDate() != null) {
 			SimpleDateFormat formate = new SimpleDateFormat("yyyy-MM-dd hh:MM:ss");
 			offerDateLLabel.setValue(formate.format(contract.getOfferDate()));
+		}else{
+			offerDateLLabel.setValue("");
 		}
+		
 		if (contract.getOperationUserId() != null)
 			operationUserLLabel.setValue(
 					contract.getOperationUserId().getLastname() + contract.getOperationUserId().getFirstname());
+		else
+			operationUserLLabel.setValue("");
+		
 		if (contract.getPaymentTermId() != null)
 			paymentTermLLabel.setValue(contract.getPaymentTermId().getName());
+		else
+			paymentTermLLabel.setValue("");
+		
 		if (contract.getBroker() != null)
 			brokerLLabel.setValue(contract.getBroker().getCompanyName());
-
+		else
+			brokerLLabel.setValue("");
+		
 		  CommodityInfo();
 		  
 		contractEventFileList.clear();
@@ -783,7 +824,8 @@ public class IntentionApproveView extends CustomComponent {
 				// ************ Line 2 ******************
 				Label Quantity = new Label(StringConstants.QUANTITY);
 				Quantity.addStyleName("erp-control-label");
-				Label QuantityValue = new Label(NumberUtils.doubleToString(new Double(resourceItem.getQuantity())));
+				DecimalFormat df = new DecimalFormat("###,###,###,##0.00");
+				Label QuantityValue = new Label(df.format(new Double(resourceItem.getQuantity())));
 				QuantityValue.addStyleName("erp-form-control");
 				Label Tolerance = new Label("+" + NumberUtils.doubleToString(new Double(resourceItem.getTolerancePlus())) + "%/-"
 						+ NumberUtils.doubleToString(new Double(resourceItem.getToleranceMinus())) + "%");

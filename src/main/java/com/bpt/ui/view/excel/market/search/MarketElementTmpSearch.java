@@ -39,9 +39,10 @@ import com.vaadin.ui.Button.ClickListener;
 import com.vaadin.ui.CheckBox;
 import com.vaadin.ui.CssLayout;
 import com.vaadin.ui.CustomComponent;
+import com.vaadin.ui.CustomTable;
+import com.vaadin.ui.CustomTable.ColumnGenerator;
 import com.vaadin.ui.CustomTable.RowHeaderMode;
 import com.vaadin.ui.HorizontalLayout;
-import com.vaadin.ui.Notification;
 import com.vaadin.ui.UI;
 import com.vaadin.ui.VerticalLayout;
 
@@ -289,7 +290,13 @@ public class MarketElementTmpSearch extends CustomComponent {
 		filterTable.setColumnReorderingAllowed(true);
 
 		filterTable.setFilterDecorator(new MarketElementTmpDecorator());
-		// filterTable.setFilterGenerator(new MarketElementTmpGenerator());
+		// Index Value这一列为Double类型，默认最多只显示3位小数，所以通过自增长列处理一下，显示原始值
+		filterTable.addGeneratedColumn("Index Value", new ColumnGenerator() {
+			@Override
+			public Object generateCell(CustomTable source, Object itemId, Object columnId) {
+				return source.getItem(itemId).getItemProperty(columnId).getValue();
+			}
+		});
 
 		selectedMap.clear();
 
