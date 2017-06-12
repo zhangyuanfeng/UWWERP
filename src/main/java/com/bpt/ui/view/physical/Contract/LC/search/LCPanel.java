@@ -203,10 +203,14 @@ public class LCPanel extends CustomComponent {
 						horLayout.addComponents(EditBtn);
 						EditBtn.addStyleName("link");
 						EditBtn.addClickListener(e -> {
-							IssueLCWindow issueLCWindow = new IssueLCWindow(context, lcView);
-							issueLCWindow.initBrowseData(elementData);
-							issueLCWindow.setWidth("1200");
-							UI.getCurrent().addWindow(issueLCWindow);
+//							IssueLCWindow issueLCWindow = new IssueLCWindow(context, lcView);
+//							issueLCWindow.initBrowseData(elementData);
+//							issueLCWindow.setWidth("1200");
+//							UI.getCurrent().addWindow(issueLCWindow);
+							
+							AddLCWindow addLCWindow = new AddLCWindow(context, lcView);
+							addLCWindow.initEditLCData(elementData, null);
+							UI.getCurrent().addWindow(addLCWindow);
 						});
 					}
 				}
