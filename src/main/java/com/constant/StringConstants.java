@@ -1344,6 +1344,7 @@ public class StringConstants {
 	//其他费用
 	public static final String Others_Cost = "Others Cost";
 	
+	public static final String Copy_To_Rest = "Copy To Rest";
 	public static final String Resubmit_Invoice = "Resubmit Invoice";
 	public static final String Delete_Invoice = "Delete Invoice";
 	public static final String Send = "Send";
