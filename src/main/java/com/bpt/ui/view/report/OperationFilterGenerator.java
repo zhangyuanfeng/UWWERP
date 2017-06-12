@@ -1,22 +1,21 @@
 package com.bpt.ui.view.report;
-
+ 
 import java.io.Serializable;
-
+ 
 import org.tepi.filtertable.FilterGenerator;
-
+ 
 import com.bpt.util.NotificationUtil;
 import com.vaadin.data.Container.Filter;
 import com.vaadin.data.util.filter.Compare;
 import com.vaadin.data.util.filter.Or;
-import com.vaadin.server.Page;
 import com.vaadin.ui.AbstractField;
 import com.vaadin.ui.CheckBox;
 import com.vaadin.ui.Field;
 import com.vaadin.ui.Notification;
-
+ 
 @SuppressWarnings("serial")
 public class OperationFilterGenerator implements FilterGenerator, Serializable {
-
+ 
     @Override
     public Filter generateFilter(Object propertyId, Object value) {
         if ("id".equals(propertyId)) {
@@ -42,12 +41,12 @@ public class OperationFilterGenerator implements FilterGenerator, Serializable {
         // For other properties, use the default filter
         return null;
     }
-
+ 
     @Override
     public Filter generateFilter(Object propertyId, Field<?> originatingField) {
         return null;
     }
-
+ 
     @Override
     public AbstractField<?> getCustomFilterComponent(Object propertyId) {
         if ("checked".equals(propertyId)) {
@@ -57,20 +56,20 @@ public class OperationFilterGenerator implements FilterGenerator, Serializable {
         }
         return null;
     }
-
+ 
     @Override
     public void filterRemoved(Object propertyId) {
-    	NotificationUtil.show("Filter removed from: " + propertyId,
+        NotificationUtil.show("Filter removed from: " + propertyId,
                 Notification.Type.TRAY_NOTIFICATION);
     }
-
+ 
     @Override
     public void filterAdded(Object propertyId,
             Class<? extends Filter> filterType, Object value) {
-    	NotificationUtil.show("Filter added to: " + propertyId,
+        NotificationUtil.show("Filter added to: " + propertyId,
                 Notification.Type.TRAY_NOTIFICATION);
     }
-
+ 
     @Override
     public Filter filterGeneratorFailed(Exception reason, Object propertyId,
             Object value) {
