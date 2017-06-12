@@ -94,8 +94,6 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 	private Item currencyItem;
 	private ComboBox CurrencyValue;
 	private ComboBox PaymentTermsValue;
-	private ComboBox BankValue;
-	private ComboBox AccountValue;
 	private ComboBox LCValue;
 	private Label StatusValue;
 	private DateField estimatePaymentDateValue;
@@ -386,51 +384,6 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 		});
 		
 		
-		Label Bank = new Label(StringConstants.Bank);
-		gridLayout.addComponent(Bank, 0, 4);
-		Bank.setVisible(false);
-		BankValue = new ComboBox();
-		gridLayout.addComponent(BankValue, 1, 4);
-		BankValue.setVisible(false);
-		
-		CounterpartyValue.addValueChangeListener(e -> {
-			List<Company> BankValueList = bankAccountService.findCompanyBank((Company) CounterpartyValue.getValue());
-			BeanItemContainer<Company> BankValueContainer = new BeanItemContainer<Company>(Company.class);
-			BankValueContainer.addAll(BankValueList);
-			BankValue.setContainerDataSource(BankValueContainer);
-			BankValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
-			BankValue.setItemCaptionPropertyId("companyCode");
-		});
-
-		Label Account = new Label(StringConstants.USER_ACCOUNT);
-		gridLayout.addComponent(Account, 2, 4);
-		Account.setVisible(false);
-		AccountValue = new ComboBox();
-		gridLayout.addComponent(AccountValue, 3, 4);
-		AccountValue.setVisible(false);
-
-		BankValue.addValueChangeListener(e -> {
-			List<BankAccount> AccountValueList = bankAccountService
-					.findByCompanyAndBank((Company) CounterpartyValue.getValue(), (Company) BankValue.getValue());
-			BeanItemContainer<BankAccount> AccountValueContainer = new BeanItemContainer<BankAccount>(
-					BankAccount.class);
-			AccountValueContainer.addAll(AccountValueList);
-			AccountValue.setContainerDataSource(AccountValueContainer);
-			AccountValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
-			AccountValue.setItemCaptionPropertyId("accountNo");
-		});
-		
-		
-		Label PaymentDate = new Label(StringConstants.Payment_Date);
-		PaymentDate.setVisible(false);
-		PaymentDateValue = new DateField();
-		PaymentDateValue.setDateFormat("yyyy-MM-dd");
-		PaymentDateValue.setVisible(false);
-		gridLayout.addComponent(PaymentDate, 4, 4);
-		gridLayout.addComponent(PaymentDateValue, 5, 4);
-		
-		
-		
 		Label invoiceDetail = new Label(StringConstants.Invoice_Detail);
 		gridLayout.addComponent(invoiceDetail, 0, 5);
 
@@ -690,10 +643,6 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 			else
 				contractPayment.setPaymentTerm((Item) PaymentTermsValue.getValue());
 
-			if (AccountValue.getValue() == null)
-				contractPayment.setBankAccount(null);
-			else
-				contractPayment.setBankAccount((BankAccount) AccountValue.getValue());
 
 			if (LCValue.getValue() == null)
 				contractPayment.setLc(null);
@@ -826,10 +775,6 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 			else
 				contractPayment.setPaymentTerm((Item) PaymentTermsValue.getValue());
 
-			if (AccountValue.getValue() == null)
-				contractPayment.setBankAccount(null);
-			else
-				contractPayment.setBankAccount((BankAccount) AccountValue.getValue());
 
 			if (LCValue.getValue() == null)
 				contractPayment.setLc(null);
@@ -1096,12 +1041,7 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 		PaymentTermsValue.setValue(contractPayment.getPaymentTerm());
 		StatusValue.setValue(contractPayment.getPaymentStatus().getName());
 		payRoleBox.setValue(contractPayment.getPayRole());
-		if (contractPayment.getBankAccount() != null) {
-			AccountValue.setValue(contractPayment.getBankAccount());
-			BankValue.setValue(contractPayment.getBankAccount().getBank());
-		}
 		estimatePaymentDateValue.setValue(contractPayment.getPaymentDueDate());
-		PaymentDateValue.setValue(contractPayment.getPaymentDate());
 		SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
 		if (contractPayment.getRequestPaymentDate() != null)
 			requestDateValue.setValue(sdf.format(contractPayment.getRequestPaymentDate()));
