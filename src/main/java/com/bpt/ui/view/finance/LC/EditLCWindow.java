@@ -614,7 +614,7 @@ public class EditLCWindow extends Window {
 		LcResourceMappingContainer = new BeanItemContainer<LcResourceMapping>(LcResourceMapping.class);
 		table.setContainerDataSource(LcResourceMappingContainer);
 
-		table.setColumnHeader("contractRef", StringConstants.CONTRACT_REFERENCE);
+		table.setColumnHeader("contractRef", StringConstants.RESOURCE_REF);
 		// table.setColumnHeader("resourceRef","Resource Ref");
 		table.setColumnHeader("quantity", "Total Quantity");
 		table.setColumnHeader("allquantity", "Quantity");

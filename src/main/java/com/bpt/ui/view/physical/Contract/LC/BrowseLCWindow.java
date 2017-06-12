@@ -446,7 +446,7 @@ public class BrowseLCWindow extends Window {
 		LcResourceMappingContainer = new BeanItemContainer<LcResourceMapping>(LcResourceMapping.class);
 		table.setContainerDataSource(LcResourceMappingContainer);
 		
-		table.setColumnHeader("resourceRef","Resource Ref");
+		table.setColumnHeader("resourceRef",StringConstants.RESOURCE_REF);
 		table.setColumnHeader("quantity","Total Quantity");
 		table.setColumnHeader("allquantity","Quantity");
 		table.setColumnHeader("price","Provisional Price");
