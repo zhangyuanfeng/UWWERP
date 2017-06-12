@@ -11239,6 +11239,10 @@ div.v-layout.v-horizontal.v-widget {
 	height: auto !important;
 }
 
+.steward .erp-form-view .erp-form-horizontal-control {
+	border-top: 1px solid #ddd;
+}
+
 .steward .erp-form-control.erp-form-control-date {
 	display: inline-block;
 	width: auto;

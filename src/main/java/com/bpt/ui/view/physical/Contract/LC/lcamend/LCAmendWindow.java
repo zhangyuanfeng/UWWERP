@@ -34,6 +34,7 @@ import com.bpt.service.LCResourceService;
 import com.bpt.service.LCService;
 import com.bpt.service.LetterofcreditHistoryService;
 import com.bpt.service.PlaceService;
+import com.bpt.ui.view.physical.Contract.BrowContractDetailWindow;
 import com.bpt.ui.view.physical.Contract.LC.AddLC;
 import com.bpt.ui.view.physical.Contract.LC.AddLCDetailWindow;
 import com.bpt.ui.view.physical.Contract.LC.LCRefresh;
@@ -1184,7 +1185,7 @@ public class LCAmendWindow extends Window implements AddLC {
 		LcResourceMappingContainer = new BeanItemContainer<LcResourceMapping>(LcResourceMapping.class);
 		table.setContainerDataSource(LcResourceMappingContainer);
 
-		table.setColumnHeader("contractRef", StringConstants.CONTRACT_REFERENCE);
+		table.setColumnHeader("contractRef", StringConstants.RESOURCE_REF);
 		table.setColumnHeader("quantity", StringConstants.Total_Quantity);
 		table.setColumnHeader("allquantity", StringConstants.QUANTITY);
 		table.setColumnHeader("price", StringConstants.Provisional_Price);
@@ -1193,7 +1194,14 @@ public class LCAmendWindow extends Window implements AddLC {
 			@Override
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
 				LcResourceMapping elementData = (LcResourceMapping) itemId;
-				return new Label(elementData.getResource().getContract().getContractId());
+				Button btn = new Button(elementData.getResource().getResourceRef());
+		    	btn.addStyleName("link erp-txt-blue");
+		    	btn.addClickListener((e)->{
+		    		BrowContractDetailWindow window = context.getBean(BrowContractDetailWindow.class);
+					window.initBrowseData(elementData.getResource().getContract());					
+					UI.getCurrent().addWindow(window);
+		    	});
+				return btn;
 			}
 		});
 
