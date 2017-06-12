@@ -172,7 +172,7 @@ public class EditLCWindow extends Window {
 		// Panel panel = new Panel();
 		// panel.setContent(mainLayout);
 		// setContent(panel);
-		setCaption(StringConstants.Browse);
+		setCaption(StringConstants.Edit_Details);
 		setModal(true);
 		setHeight("700");
 
@@ -614,7 +614,7 @@ public class EditLCWindow extends Window {
 		table.setContainerDataSource(LcResourceMappingContainer);
 
 		table.setColumnHeader("contractRef", "Contract Ref");
-		// table.setColumnHeader("resourceRef","Resource Ref");
+		table.setColumnHeader("resourceRef","Resource Ref");
 		table.setColumnHeader("quantity", "Total Quantity");
 		table.setColumnHeader("allquantity", "Quantity");
 		table.setColumnHeader("price", "Provisional Price");
@@ -622,14 +622,7 @@ public class EditLCWindow extends Window {
 		// table.setColumnHeader("totalamount","Total Amount");
 		// table.setColumnHeader("latestShipmentDate","Latest Shipment Date");
 
-		table.addGeneratedColumn("contractRef", new ColumnGenerator() { // or
-																		// instead
-																		// of
-																		// "Action"
-																		// you
-																		// can
-																		// add
-																		// ""
+		table.addGeneratedColumn("contractRef", new ColumnGenerator() { 
 			@Override
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
 				LcResourceMapping elementData = (LcResourceMapping) itemId;
@@ -638,25 +631,17 @@ public class EditLCWindow extends Window {
 			}
 		});
 
-		/*
-		 * table.addGeneratedColumn("resourceRef", new ColumnGenerator() { // or
-		 * instead of "Action" you can add ""
-		 * 
-		 * @Override public Object generateCell(final Table source, final Object
-		 * itemId, Object columnId) { LcResourceMapping elementData =
-		 * (LcResourceMapping) itemId; return new
-		 * Label(elementData.getResource().getResourceRef());
-		 * 
-		 * } });
-		 */
-		table.addGeneratedColumn("quantity", new ColumnGenerator() { // or
-																		// instead
-																		// of
-																		// "Action"
-																		// you
-																		// can
-																		// add
-																		// ""
+
+		table.addGeneratedColumn("resourceRef", new ColumnGenerator() { 
+
+			@Override 
+			public Object generateCell(final Table source, final Object itemId, Object columnId) { 
+				LcResourceMapping elementData = (LcResourceMapping) itemId; 
+				return new Label(elementData.getResource().getResourceRef());
+
+			} });
+
+		table.addGeneratedColumn("quantity", new ColumnGenerator() { 
 			@Override
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
 				LcResourceMapping elementData = (LcResourceMapping) itemId;
@@ -665,14 +650,7 @@ public class EditLCWindow extends Window {
 			}
 		});
 
-		table.addGeneratedColumn("allquantity", new ColumnGenerator() { // or
-																		// instead
-																		// of
-																		// "Action"
-																		// you
-																		// can
-																		// add
-																		// ""
+		table.addGeneratedColumn("allquantity", new ColumnGenerator() {
 			@Override
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
 				LcResourceMapping elementData = (LcResourceMapping) itemId;
@@ -681,21 +659,17 @@ public class EditLCWindow extends Window {
 				sb.append(NumberUtils.doubleToString(elementData.getQunatity()));
 				if (elementData.getPositiveTolerance() != null)
 					sb.append(" ").append("+").append(NumberUtils.doubleToString(elementData.getPositiveTolerance()))
-							.append("%");
+					.append("%");
 				if (elementData.getNegativeTolerance() != null)
 					sb.append(elementData.getPositiveTolerance() == null ? " " : "/").append("-")
-							.append(NumberUtils.doubleToString(elementData.getNegativeTolerance())).append("%");
+					.append(NumberUtils.doubleToString(elementData.getNegativeTolerance())).append("%");
 
 				return new Label(sb.toString());
 
 			}
 		});
 
-		table.addGeneratedColumn("price", new ColumnGenerator() { // or instead
-																	// of
-																	// "Action"
-																	// you can
-																	// add ""
+		table.addGeneratedColumn("price", new ColumnGenerator() { 
 			@Override
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
 				LcResourceMapping elementData = (LcResourceMapping) itemId;
@@ -704,14 +678,7 @@ public class EditLCWindow extends Window {
 			}
 		});
 
-		table.addGeneratedColumn("ppCalculation", new ColumnGenerator() { // or
-																			// instead
-																			// of
-																			// "Action"
-																			// you
-																			// can
-																			// add
-																			// ""
+		table.addGeneratedColumn("ppCalculation", new ColumnGenerator() {
 			@Override
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
 				LcResourceMapping elementData = (LcResourceMapping) itemId;
@@ -735,7 +702,7 @@ public class EditLCWindow extends Window {
 		 */
 		// table.setVisibleColumns("contractRef","quantity","allquantity",
 		// "price","ppCalculation", "latestShipmentDate");
-		table.setVisibleColumns("contractRef", "quantity", "allquantity", "price", "ppCalculation");
+		table.setVisibleColumns("contractRef","resourceRef", "quantity", "allquantity", "price", "ppCalculation");
 		table.setPageLength(table.getItemIds().size());
 
 		return table;
