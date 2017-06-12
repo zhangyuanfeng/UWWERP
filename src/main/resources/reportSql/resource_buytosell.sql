@@ -1,7 +1,7 @@
 SELECT
     cpidTocsid.counterparty_resource AS 's_cpidTocsid',
     contractall.counterparty_name AS 'BUYER',
-    contractresource.quantity AS 'SELL_QTY',
+    contractresource.quantity AS 'EXPORT_QTY',
     TRIM(
         CONCAT(
             DATE_FORMAT(
