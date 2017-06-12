@@ -13,12 +13,14 @@ import com.bpt.entity.Company;
 import com.bpt.entity.Contract;
 import com.bpt.entity.ContractPayment;
 import com.bpt.entity.Item;
+import com.bpt.entity.ItemGroup;
 import com.bpt.entity.LcResourceMapping;
 import com.bpt.entity.Letterofcredit;
 import com.bpt.entity.User;
 import com.bpt.service.BankAccountService;
 import com.bpt.service.CompanyService;
 import com.bpt.service.ContractPaymentService;
+import com.bpt.service.ItemGroupService;
 import com.bpt.service.ItemService;
 import com.bpt.util.NotificationUtil;
 import com.constant.ItemConstants;
@@ -64,9 +66,12 @@ public class ReceivePayMentWindow extends Window implements SelectContractAfter 
 	private CompanyService companyService;
 	private BankAccountService bankAccountService;
 	private ItemService itemService;
+	private ItemGroupService itemGroupService;
 	private ContractPaymentService contractPaymentService;
 	private ApplicationContext context;
+
 	private BeanItemContainer<Contract> contractContainer;
+
 	private BeanItemContainer<Item> itemContainer;
 
 	public ReceivePayMentWindow(@Autowired ApplicationContext context) {
@@ -79,7 +84,8 @@ public class ReceivePayMentWindow extends Window implements SelectContractAfter 
 		bankAccountService = context.getBean(BankAccountService.class);
 		itemService = context.getBean(ItemService.class);
 		contractPaymentService = context.getBean(ContractPaymentService.class);
-
+		itemGroupService = context.getBean(ItemGroupService.class);
+		
 		initUI();
 		initEvent();
 	}
@@ -228,6 +234,7 @@ public class ReceivePayMentWindow extends Window implements SelectContractAfter 
 		modeBox.addStyleName("erp-form-control");
 		modeBox.setRequired(true);
 		editGrid.addComponent(modeBox, 1, 3);
+
 
 		return editGrid;
 

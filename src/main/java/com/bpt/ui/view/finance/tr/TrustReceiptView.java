@@ -241,6 +241,22 @@ public class TrustReceiptView extends CustomComponent implements BaseView {
 				return null;
 			}
 		});
+		// 银行code
+		table.addGeneratedColumn("bankName", new ColumnGenerator() {
+			@Override
+			public Object generateCell(final Table source, final Object itemId, Object columnId) {
+				TrustReceipt trustReceipt = (TrustReceipt) itemId;
+				if (trustReceipt != null) {
+					BankAccount bankAccount = trustReceipt.getBankAccount();
+					if (bankAccount != null && bankAccount.getCompany() != null) {
+						Company cp = bankAccount.getCompany();
+						if (cp != null && cp.getCompanyCode() != null)
+							return new Label(cp.getCompanyCode());
+					}
+				}
+				return null;
+			}
+		});
 
 		// 币种
 		table.addGeneratedColumn("currency", new ColumnGenerator() {
@@ -294,13 +310,15 @@ public class TrustReceiptView extends CustomComponent implements BaseView {
 			}
 		});
 
+		
 		table.addGeneratedColumn("settlingAmt", new ColumnGenerator() {
 			@Override
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
 				TrustReceipt trustReceipt = (TrustReceipt) itemId;
 				Double initAmt = trustReceipt.getSettlingAmt();
+				String SettlingAmt = new BigDecimal(initAmt).toPlainString();
 				TextField textField = new TextField();
-				textField.setValue(initAmt.toString());
+				textField.setValue(SettlingAmt);
 				textField.addTextChangeListener((e) -> {
 
 					trustReceipt.setSettlingAmt(Double.parseDouble(e.getText()));
@@ -309,7 +327,7 @@ public class TrustReceiptView extends CustomComponent implements BaseView {
 				return textField;
 			}
 		});
-
+		
 		table.addGeneratedColumn("action", new ColumnGenerator() {
 			@Override
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
@@ -338,7 +356,7 @@ public class TrustReceiptView extends CustomComponent implements BaseView {
 				return editBtn;
 			}
 		});
-
+		
 		table.setVisibleColumns("id", "lcRef", "status", "account", "bankName", "amt", "remainingAmt", "currency",
 				"usageDate", "expireDate", "settlingAmt", "action");
 		table.setEditable(true);

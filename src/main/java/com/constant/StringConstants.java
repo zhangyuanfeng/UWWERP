@@ -1347,5 +1347,7 @@ public class StringConstants {
 	public static final String Resubmit_Invoice = "Resubmit Invoice";
 	public static final String Delete_Invoice = "Delete Invoice";
 	
+
 	public static final String Copy_To_Rest = "Copy To Rest";
+
 }
