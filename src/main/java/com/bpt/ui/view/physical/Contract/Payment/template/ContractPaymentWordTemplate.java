@@ -362,7 +362,7 @@ public class ContractPaymentWordTemplate implements ContractPaymentTemplate {
         contractPaymentMap.put("${RegardAs}", regardAs.toString());
         if (ObjectUtils.isEmpty(resourceRefSet)) {
         	contractPaymentMap.put("${RegardAs}", "暂无");
-        } else
+        }
 
         // 最晚付款日
         contractPaymentMap.put("${DueDate}",
