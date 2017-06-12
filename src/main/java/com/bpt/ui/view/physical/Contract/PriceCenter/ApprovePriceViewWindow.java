@@ -65,7 +65,7 @@ public class ApprovePriceViewWindow extends Window {
 	private Table pricetable;
 	private BeanItemContainer<ContractResourcePrice> container;
 	
-	private Table changedValueTable;
+	private Table changedValueTable = new Table();
 
 	private String QuantityPeriod;
 	private Label QuantityPeriodLabel;
@@ -301,7 +301,7 @@ public class ApprovePriceViewWindow extends Window {
 
 		mainLayout.addComponent(pricetable);
 		
-		changedValueTable = new Table();
+//		changedValueTable = new Table();
 		changedValueTable.setWidth("100%");
 		changedValueTable.setCaption("The changed value of Price Index");
 		
@@ -341,7 +341,7 @@ public class ApprovePriceViewWindow extends Window {
 			List<ContractResourcePrice> typicalValueList) {
 		this.QuantityPeriod = QuantityPeriod;
 		QuantityPeriodLabel.setValue("Quantity Period:" + QuantityPeriod);
-
+		changedValueTable.clear();
 		this.ParameterPeriod = ParameterPeriod;
 		ParameterPeriodLabel.setValue("Parameter Period:" + ParameterPeriod);
 		
