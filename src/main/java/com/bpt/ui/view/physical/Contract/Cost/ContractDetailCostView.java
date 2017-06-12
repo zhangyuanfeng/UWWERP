@@ -307,11 +307,7 @@ public class ContractDetailCostView extends CustomComponent implements CostRefre
 					UI.getCurrent().addWindow(browseContractCostWindow);
 				});
 				/** 编辑cost */
-				if (!(elementData.getCostType().getId() == ItemConstants.ITEM_Provisional_Price_Cost
-						|| elementData.getCostType().getId() == ItemConstants.ITEM_Adjustment_Price_Cost
-						|| elementData.getCostType().getId() == ItemConstants.ITEM_Final_Price_Cost)
-						|| elementData.getStatus().getId() == ItemConstants.Item_Cost_Draft
-						) {
+				if (elementData.getStatus().getId() == ItemConstants.Item_Cost_Draft) {
 					Button editButton = new Button(StringConstants.EDIT);
 					operationLayout.addComponent(editButton);
 					editButton.addStyleName("link erp-txt-blue");
