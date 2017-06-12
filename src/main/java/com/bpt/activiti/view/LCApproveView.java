@@ -16,6 +16,8 @@ import com.bpt.service.ContractEventFileService;
 import com.bpt.service.LCResourceService;
 import com.bpt.ui.view.physical.Contract.LC.BrowseLCWindow;
 import com.bpt.ui.view.physical.Contract.BrowContractDetailWindow;
+import com.bpt.ui.view.physical.Contract.LC.template.LCApplication;
+import com.bpt.ui.view.physical.Contract.LC.template.LCExcelTemplate;
 import com.bpt.util.FtpFileReceiver;
 import com.bpt.util.NumberUtils;
 import com.constant.StringConstants;
@@ -75,6 +77,7 @@ public class LCApproveView extends CustomComponent {
 	private Label costDetailLabel;
 	private Label LatestShipmentDateLabel;
 	private Table table;
+	private Button btnChain;
 	private BeanItemContainer<LcResourceMapping> LcResourceMappingContainer;
 	@Autowired
 	private LCResourceService lcResourceService;
@@ -111,20 +114,13 @@ public class LCApproveView extends CustomComponent {
 		headerLayout.setSizeFull();
 		Label PriceDetailLayer = new Label("Detail");
 		// LC浏览按钮
-		Button btnChain = new Button("LC Information");
+		btnChain = new Button("LC_Application.xlsx");
 		btnChain.addStyleName("erp-btn erp-primary");
-		btnChain.setIcon(FontAwesome.CHAIN);
+		btnChain.setIcon(FontAwesome.DOWNLOAD);
 		headerLayout.addComponents(PriceDetailLayer,btnChain);
 		headerLayout.setComponentAlignment(PriceDetailLayer, Alignment.MIDDLE_LEFT);
 		headerLayout.setComponentAlignment(btnChain, Alignment.MIDDLE_RIGHT);
 		mainLayout.addComponent(headerLayout);
-		// LC浏览按钮的点击事件
-		btnChain.addClickListener((e)->{
-			BrowseLCWindow browseLCWindow = new BrowseLCWindow(context);
-			browseLCWindow.initBrowseData(letterofcredit);
-			browseLCWindow.setWidth("1200px");
-			UI.getCurrent().addWindow(browseLCWindow);
-		});
 		// 表单布局
 		GridLayout gridLayout = new GridLayout(6, 10);
 		mainLayout.addComponents(gridLayout);
@@ -555,6 +551,17 @@ public class LCApproveView extends CustomComponent {
 
 		DecimalFormat df = new DecimalFormat("###,###,##0.00");
 		this.letterofcredit = letterofcredit;
+		// 下载LC
+		LCApplication lcApplication = context.getBean(LCApplication.class);
+
+		LCExcelTemplate lcApplicationTemplate = context.getBean(LCExcelTemplate.class);
+		// 根据合同数据以及模板文件，进行初始化
+		lcApplicationTemplate.initData(lcApplication.getConfig(letterofcredit), "LC_Application.xlsx");
+
+		StreamResource lcApplicationResource = new StreamResource(lcApplicationTemplate, "LC_Application.xlsx"); 
+		FileDownloader lcApplicationDownloader = new FileDownloader(lcApplicationResource); 
+		lcApplicationDownloader.extend(btnChain);
+		
 		ImportedLabel.setValue(letterofcredit.getImported());
 		if (letterofcredit.getRequestDate() != null)
 			RequestDateLabel.setValue(sdf.format(letterofcredit.getRequestDate()));
