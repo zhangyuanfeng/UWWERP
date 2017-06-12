@@ -1341,5 +1341,8 @@ public class StringConstants {
 	public static final String LongTermContractCreate_Date = "Long Term Contract Create Date";
 	public static final String Resubmit_Invoice = "resubmit";
 	
+	//其他费用
+	public static final String Others_Cost = "Others Cost";
+	
 	public static final String Send = "Send";
 }

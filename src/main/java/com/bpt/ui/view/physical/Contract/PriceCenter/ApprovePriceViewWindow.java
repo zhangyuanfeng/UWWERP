@@ -33,6 +33,7 @@ import com.bpt.service.BillLadingService;
 import com.bpt.service.ContractCostDetailService;
 import com.bpt.service.ContractCostPriceDetailService;
 import com.bpt.service.ContractCostService;
+import com.bpt.service.ItemGroupService;
 import com.bpt.service.ItemService;
 import com.bpt.service.PriceIndexService;
 import com.bpt.ui.view.physical.Contract.ContractDetail;
@@ -81,6 +82,8 @@ public class ApprovePriceViewWindow extends Window {
 
 	private ItemService itemService;
 
+	private ItemGroupService itemGroupService;
+	
 	private PriceIndexService priceComponentService;
 
 	private ContractCostService contractCostService;
@@ -121,6 +124,8 @@ public class ApprovePriceViewWindow extends Window {
 
 		itemService = context.getBean(ItemService.class);
 
+		itemGroupService = context.getBean(ItemGroupService.class);
+		
 		billLadingService = context.getBean(BillLadingService.class);
 
 		VerticalLayout mainLayout = new VerticalLayout();
@@ -456,6 +461,10 @@ public class ApprovePriceViewWindow extends Window {
 			} else if (costStage.getId() == ItemConstants.ITEM_COSTSTAGE_Final) {
 				Item costType = itemService.findById(ItemConstants.ITEM_Final_Price_Cost);
 				contractCost.setCostType(costType);
+			}else if(costStage.getId() == ItemConstants.ITEM_COSTSTAGE_Other){
+				Item costType = itemService.findByItemGroupAndName(
+						itemGroupService.findById(ItemConstants.GROUP_COMODITY_COST_TYPE),StringConstants.Others_Cost);
+				contractCost.setCostType(costType);
 			}
 
 			contractCost.setQuantityPeriodName(QuantityPeriod);
@@ -476,7 +485,8 @@ public class ApprovePriceViewWindow extends Window {
 			contractCost.setAmount(amount);
 			contractCost.setCurrency(contractResource.getCurrency());
 			contractCost.setContractresource(contractResource);
-			contractCost.setDetail(contractCost.getCostType().getName() + " base on " + QuantityPeriod
+			contractCost.setDetail(contractCost.getCostType().getName() 
+					+ " base on " + QuantityPeriod
 					+ " quantity and " + ParameterPeriod + " parameter");
 
 			contractCost.setCreateBy(getCurrentUser());

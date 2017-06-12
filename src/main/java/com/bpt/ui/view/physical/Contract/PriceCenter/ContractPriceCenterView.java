@@ -535,14 +535,14 @@ public class ContractPriceCenterView extends CustomComponent {
 			provisionalparameterPeriod.addValueChangeListener(e -> {
 				UpdatePirce(provisionalQuantityPeriod, provisionalPriceContainer, provisionaltypicalValueList,
                         resourceItem, provisionalparameterPeriod, provisionaltotalValueLabel,
-						provisionalunitValueLabel, provisionalPriceType);
+						provisionalunitValueLabel, provisionalPriceType, UOMValue);
 			});
 
 			// 涓嬫媺閫夋嫨浜嬩欢
 			provisionalQuantityPeriod.addValueChangeListener(e -> {
 				UpdatePirce(provisionalQuantityPeriod, provisionalPriceContainer, provisionaltypicalValueList,
                         resourceItem, provisionalparameterPeriod, provisionaltotalValueLabel,
-						provisionalunitValueLabel, provisionalPriceType);
+						provisionalunitValueLabel, provisionalPriceType, UOMValue);
 			});
 
 			// 鑷畾涔夊鍣�
@@ -694,13 +694,13 @@ public class ContractPriceCenterView extends CustomComponent {
 			finalparameterPeriod.addValueChangeListener(e -> {
 	                UpdatePirce(finalQuantityPeriod, finalPriceContainer, finaltypicalValueList, resourceItem,
 	                        finalparameterPeriod,
-						finaltotalValueLabel, finalunitValueLabel, finalPriceType);
+						finaltotalValueLabel, finalunitValueLabel, finalPriceType, UOMValue);
 			});
 
 			finalQuantityPeriod.addValueChangeListener(e -> {
 	                UpdatePirce(finalQuantityPeriod, finalPriceContainer, finaltypicalValueList, resourceItem,
 	                        finalparameterPeriod,
-						finaltotalValueLabel, finalunitValueLabel, finalPriceType);
+						finaltotalValueLabel, finalunitValueLabel, finalPriceType, UOMValue);
 			});
 
 		}
@@ -894,8 +894,9 @@ public class ContractPriceCenterView extends CustomComponent {
 					viewPriceComponentDetailWindow.addCloseListener(new CloseListener() {
 						@Override
 						public void windowClose(CloseEvent e) {
+							String UOMValue = resource.getPriceUint() == null ? "" : resource.getPriceUint().getName();
 							UpdatePirce(quantityPeriod, container, contractResourcePrices, resource, parameterPeriod,
-									totalValueLabel, unitValueLabel, priceType);
+									totalValueLabel, unitValueLabel, priceType, UOMValue);
 						}
 					});
 				});
@@ -910,8 +911,9 @@ public class ContractPriceCenterView extends CustomComponent {
 					window.addCloseListener(new CloseListener() {
 						@Override
 						public void windowClose(CloseEvent e) {
+							String UOMValue = resource.getPriceUint() == null ? "" : resource.getPriceUint().getName();
 							UpdatePirce(quantityPeriod, container, contractResourcePrices, resource, parameterPeriod,
-									totalValueLabel, unitValueLabel, priceType);
+									totalValueLabel, unitValueLabel, priceType, UOMValue);
 						}
 					});
 
@@ -940,7 +942,7 @@ public class ContractPriceCenterView extends CustomComponent {
 	// 褰撻€夋嫨浜哖eriod锛屼細瑙﹀彂璇ュ嚱鏁拌繘琛岃绠梫alue銆乼otalValue
 	private void UpdatePirce(ComboBox provisionalQuantityPeriod, BeanItemContainer<ContractResourcePrice> container,
             List<ContractResourcePrice> contractResourcePrices, Contractresource resourceItem,
-            ComboBox provisionalparameterPeriod, Label totalValueLabel, Label unitValueLabel, Item priceType) {
+            ComboBox provisionalparameterPeriod, Label totalValueLabel, Label unitValueLabel, Item priceType, String uintSettlement) {
 		// 绌哄垽鏂�
 		if (provisionalQuantityPeriod.getValue() == null || provisionalparameterPeriod.getValue() == null) {
 			return;
@@ -948,7 +950,6 @@ public class ContractPriceCenterView extends CustomComponent {
 
 		// -----------------------璁＄畻WMTamount銆丏MTamount-----------------
 		Double totalValue = 0.0;
-		Double totalQty = 0.0;
 		Double unitPrice = 0.0;
 
 		DecimalFormat decimalFormat = new DecimalFormat("###,###,###,###,##0.00###");
@@ -1025,16 +1026,19 @@ public class ContractPriceCenterView extends CustomComponent {
 			contractResourcePrice.setCalculateExpress(expressionCalculateService.getCalculateExpreession(contractResourcePrice,
 					provisionalparameterPeriod.getValue().toString()));
 			
-			totalQty = new BigDecimal(totalQty).add(new BigDecimal(amount)).doubleValue();
-			
 			totalValue = totalValue + totalamount;
 		}
 		
 		totalValue = (new BigDecimal(totalValue)).setScale(2, BigDecimal.ROUND_HALF_UP).doubleValue();
 		totalValueLabel.setValue(decimalFormat.format(totalValue));
 		
-		if (totalQty > 0)
-			unitPrice = (new BigDecimal(totalValue).divide(new BigDecimal(totalQty), 4, BigDecimal.ROUND_HALF_UP)).doubleValue();
+		if (uintSettlement.equals("DMT")) {
+			if (DMTamount.compareTo(new BigDecimal(0)) > 0)
+					unitPrice = new BigDecimal(totalValue).divide(DMTamount, 4, BigDecimal.ROUND_HALF_UP).doubleValue();
+		}else{
+			if (WMTamount.compareTo(new BigDecimal(0)) > 0)
+				unitPrice = new BigDecimal(totalValue).divide(WMTamount, 4, BigDecimal.ROUND_HALF_UP).doubleValue();
+		}
 		unitValueLabel.setValue(decimalFormat.format(unitPrice));
 		
 		container.removeAllItems();

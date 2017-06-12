@@ -416,6 +416,8 @@ public class ItemConstants {
 	public static final int ITEM_COSTSTAGE_Provisional = 308;
 	public static final int ITEM_COSTSTAGE_Adjustment = 309;
 	public static final int ITEM_COSTSTAGE_Final = 310;
+	public static final int ITEM_COSTSTAGE_Other = 311;
+	
 	// Price_Index
 	public static final int LP_D =26;
 	public static final int LP_W =27;
