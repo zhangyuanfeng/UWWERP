@@ -104,9 +104,11 @@ public class InvoiceApproveView extends CustomComponent implements LinkInvoiceSe
 		mainLayout.addStyleName("erp-p-15 erp-componentAutoHeight erp-scrollable-y");
 		mainLayout.setSpacing(true);
 
+		// 浏览合同的布局
 		HorizontalLayout headerLayout = new HorizontalLayout();
 		headerLayout.setSizeFull();
 		Label PriceDetailLayer = new Label("Detail");
+		// 合同浏览按钮
 		Button btnChain = new Button("Contract Information");
 		btnChain.addStyleName("erp-btn erp-primary");
 		btnChain.setIcon(FontAwesome.CHAIN);
@@ -114,7 +116,7 @@ public class InvoiceApproveView extends CustomComponent implements LinkInvoiceSe
 		headerLayout.setComponentAlignment(PriceDetailLayer, Alignment.MIDDLE_LEFT);
 		headerLayout.setComponentAlignment(btnChain, Alignment.MIDDLE_RIGHT);
 		mainLayout.addComponent(headerLayout);
-		// 查看合同
+		// 合同浏览按钮的点击事件
 		btnChain.addClickListener(e -> {
 			BrowContractDetailWindow window = context.getBean(BrowContractDetailWindow.class);
 			List<ContractInvoiceDetail> contractInvoiceDetailList = contractInvoiceDetailService
