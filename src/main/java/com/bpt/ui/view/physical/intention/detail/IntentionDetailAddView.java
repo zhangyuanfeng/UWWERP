@@ -83,6 +83,8 @@ public class IntentionDetailAddView extends CustomComponent implements BaseView 
 	private ComboBox operationUserBox = new ComboBox();
 	private TextField operationUserValue = new TextField();
 	private ComboBox brokerBox = new ComboBox();
+	private Label resourceMonthLabel;
+	private DateField resourceMonthDateField = new DateField();
 	private ComboBox paymentTermBox = new ComboBox();
 	private ComboBox costCenterBox = new ComboBox();
 	private BeanItemContainer<CompanyTeam> TeamContainer;
@@ -159,6 +161,20 @@ public class IntentionDetailAddView extends CustomComponent implements BaseView 
 		roleValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
 		roleValue.setItemCaptionPropertyId("name");
 		infoGrid.addComponent(roleValue, 3, 0);
+		
+		roleValue.addValueChangeListener((e)->{
+			Item it = (Item)roleValue.getValue();
+			if(it.getName().equals("Buy")){
+				resourceMonthLabel.setVisible(true);
+				resourceMonthDateField.setVisible(true);
+			}else{
+				resourceMonthLabel.setVisible(false);
+				resourceMonthDateField.setVisible(false);
+			}
+			
+		});
+		
+		
 
 		// Status
 		Label status = new Label(StringConstants.STATUS);
@@ -344,6 +360,20 @@ public class IntentionDetailAddView extends CustomComponent implements BaseView 
 		brokerBox.setContainerDataSource(BrokerValueContainer);
 		brokerBox.setItemCaptionPropertyId("companyCode");
 		infoGrid.addComponent(brokerBox, 3, 3);
+		
+		
+		//Resource Month
+		resourceMonthLabel = new Label(StringConstants.Resource_Month);
+		infoGrid.addComponent(resourceMonthLabel, 4, 3);
+		resourceMonthLabel.addStyleName("erp-form-label");
+		resourceMonthLabel.setVisible(false);
+		resourceMonthDateField = new DateField();
+		resourceMonthDateField.addStyleName("erp-form-control");
+		resourceMonthDateField.setVisible(false);
+		resourceMonthDateField.setRequired(true);
+		resourceMonthDateField.setRequiredError("Resource Month can not be null.");
+		infoGrid.addComponent(resourceMonthDateField, 5, 3);
+		
 
 		return infoGrid;
 	}
@@ -410,7 +440,14 @@ public class IntentionDetailAddView extends CustomComponent implements BaseView 
 			contract = new Contract();
 			contract.setStatusId(contractStatusService.findById(ItemConstants.CONTRACT_STATUS_IntentionDraft));
 			contract.setRoleId((Item) roleValue.getValue());
-			contract.setContractId(contractService.findContractSequeue(contract.getRoleId()));
+			if(contract.getRoleId().getName().equals("Buy")){
+				if (resourceMonthDateField.getValue() == null) {
+					NotificationUtil.show("Resource Month can not be null");
+					return;
+				}
+			}
+			Date rsMonth = resourceMonthDateField.getValue();
+			contract.setContractId(contractService.findOfferSequeue(contract.getRoleId(),rsMonth));
 
 			contract.setStatusId(contractStatusService.findById(ItemConstants.CONTRACT_STATUS_IntentionDraft));
 			contract.setOfferCounterparty((Company) counterpartyBox.getValue());
