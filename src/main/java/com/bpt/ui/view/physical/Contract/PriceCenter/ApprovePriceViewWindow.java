@@ -342,7 +342,7 @@ public class ApprovePriceViewWindow extends Window {
 			List<ContractResourcePrice> typicalValueList, Double unitPrice, Double unitAmount) {
 		this.QuantityPeriod = QuantityPeriod;
 		QuantityPeriodLabel.setValue("Quantity Period:" + QuantityPeriod);
-		changedValueTable.clear();
+		changedValueTable.getContainerDataSource().removeAllItems();
 		this.ParameterPeriod = ParameterPeriod;
 		ParameterPeriodLabel.setValue("Parameter Period:" + ParameterPeriod);
 
