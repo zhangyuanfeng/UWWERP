@@ -13,8 +13,6 @@ import java.util.Map;
 import java.util.Set;
 import java.util.Vector;
 
-import javax.annotation.Resource;
-
 import org.activiti.engine.FormService;
 import org.activiti.engine.RepositoryService;
 import org.activiti.engine.TaskService;
@@ -38,16 +36,11 @@ import com.bpt.entity.Place;
 import com.bpt.entity.User;
 import com.bpt.service.CompanyService;
 import com.bpt.service.ContractEventFileService;
-import com.bpt.service.ContractShipmentEventService;
 import com.bpt.service.ItemService;
 import com.bpt.service.LCResourceService;
 import com.bpt.service.LCService;
 import com.bpt.service.PlaceService;
 import com.bpt.ui.component.MessageBox;
-import com.bpt.ui.view.physical.Contract.LC.template.ImportApproval;
-import com.bpt.ui.view.physical.Contract.LC.template.LCApplication;
-import com.bpt.ui.view.physical.Contract.LC.template.LCExcelTemplate;
-import com.bpt.ui.view.physical.Contract.LC.template.WordTemplate;
 import com.bpt.util.FtpFileReceiver;
 import com.bpt.util.NotificationUtil;
 import com.bpt.util.NumberUtils;
@@ -139,9 +132,7 @@ public class AddLCWindow extends Window implements AddLC {
 	private Button submit;
 	private Button resubmit;
 	private Button cancel;
-	private Button issueSubmit;
-	private Button lcApplicationDownload;
-	private Button importApprovalDownload;
+	private Button saveApproved;
 
 	private ItemService itemService;
 
@@ -993,20 +984,6 @@ public class AddLCWindow extends Window implements AddLC {
 		VerticalLayout tableLayout = buildFile();
 		mainLayout.addComponents(tableLayout);
 
-		HorizontalLayout downloadLayout = new HorizontalLayout();
-		downloadLayout.addStyleName("erp-mb-15");
-		downloadLayout.setWidth("100%");
-		mainLayout.addComponent(downloadLayout);
-
-		lcApplicationDownload = new Button("Download : LC Application");
-		downloadLayout.addComponent(lcApplicationDownload);
-		downloadLayout.setComponentAlignment(lcApplicationDownload, Alignment.MIDDLE_RIGHT);
-		lcApplicationDownload.addStyleName("erp-btn erp-primary erp-mr-5");
-
-		importApprovalDownload = new Button("Download : Import Approval");
-		downloadLayout.addComponent(importApprovalDownload);
-		downloadLayout.setComponentAlignment(importApprovalDownload, Alignment.MIDDLE_LEFT);
-		importApprovalDownload.addStyleName("erp-btn erp-primary erp-ml-5");
 
 		// 提交
 		HorizontalLayout ActionLayout = new HorizontalLayout();
@@ -1026,8 +1003,8 @@ public class AddLCWindow extends Window implements AddLC {
 		cancel = new Button(StringConstants.Delete_LC);
 		cancel.addStyleName("erp-btn erp-secondary");
 
-		issueSubmit = new Button(StringConstants.Request_Issue_LC);
-		issueSubmit.addStyleName("erp-btn erp-dark erp-mr-5");
+		saveApproved = new Button(StringConstants.SAVE);
+		saveApproved.addStyleName("erp-btn erp-dark erp-mr-5");
 
 		ActionLayout.addComponent(save);
 		ActionLayout.setComponentAlignment(save, Alignment.MIDDLE_CENTER);
@@ -1037,8 +1014,8 @@ public class AddLCWindow extends Window implements AddLC {
 		ActionLayout.setComponentAlignment(resubmit, Alignment.MIDDLE_CENTER);
 		ActionLayout.addComponent(cancel);
 		ActionLayout.setComponentAlignment(cancel, Alignment.MIDDLE_CENTER);
-		ActionLayout.addComponent(issueSubmit);
-		ActionLayout.setComponentAlignment(issueSubmit, Alignment.MIDDLE_CENTER);
+		ActionLayout.addComponent(saveApproved);
+		ActionLayout.setComponentAlignment(saveApproved, Alignment.MIDDLE_CENTER);
 
 		initEvent();
 	}
@@ -1112,12 +1089,12 @@ public class AddLCWindow extends Window implements AddLC {
 
 			save.setEnabled(false);
 
+			saveData();
+			
 			Item lcstatus = new Item();
 			lcstatus.setId(ItemConstants.ITEM_LC_DRAFT);
 			lc.setStatus(lcstatus);
-
-			saveData();
-
+			lcService.save(lc);
 			commitAfter();
 		});
 		// 提交
@@ -1183,20 +1160,15 @@ public class AddLCWindow extends Window implements AddLC {
 			LCCancelMessagBox();
 		});
 
-		issueSubmit.addClickListener((e) -> {
-			issueSubmit.setEnabled(false);
+		saveApproved.addClickListener((e) -> {
+			saveApproved.setEnabled(false);
 			// 判断必输项
 			if (!judgment()) {
-				issueSubmit.setEnabled(true);
+				saveApproved.setEnabled(true);
 				return;
 			}
 
 			saveData();
-
-			Item lcBankReject = new Item();
-			lcBankReject.setId(ItemConstants.ITEM_LC_Submited);
-			lc.setStatus(lcBankReject);
-			lcService.save(lc);
 
 			commitAfter();
 		});
@@ -1494,7 +1466,7 @@ public class AddLCWindow extends Window implements AddLC {
 		submit.setVisible(true);
 		resubmit.setVisible(false);
 		cancel.setVisible(true);
-		issueSubmit.setVisible(false);
+		saveApproved.setVisible(false);
 		// Buyer=>Import,Seller=>Export
 		if (contract != null) {
 			if (contract.getRoleId().getId() == ItemConstants.ITEM_BUYER) {
@@ -1612,58 +1584,27 @@ public class AddLCWindow extends Window implements AddLC {
 			submit.setVisible(true);
 			resubmit.setVisible(false);
 			cancel.setVisible(true);
-			issueSubmit.setVisible(false);
-			lcApplicationDownload.setVisible(false);
-			importApprovalDownload.setVisible(false);
+			saveApproved.setVisible(false);
 		} else if (lc.getStatus().getId() == ItemConstants.ITEM_LC_Rejected) {
 			save.setVisible(false);
 			submit.setVisible(false);
 			resubmit.setVisible(true);
 			cancel.setVisible(true);
-			issueSubmit.setVisible(false);
-			lcApplicationDownload.setVisible(false);
-			importApprovalDownload.setVisible(false);
+			saveApproved.setVisible(false);
 		} else if (lc.getStatus().getId() == ItemConstants.ITEM_LC_Approved) {
 			save.setVisible(false);
 			submit.setVisible(false);
 			resubmit.setVisible(false);
 			cancel.setVisible(false);
-			issueSubmit.setVisible(true);
-			lcApplicationDownload.setVisible(true);
-			importApprovalDownload.setVisible(true);
+			saveApproved.setVisible(true);
 		} else {
 			save.setVisible(false);
 			submit.setVisible(false);
 			resubmit.setVisible(false);
 			cancel.setVisible(false);
-			issueSubmit.setVisible(false);
-			lcApplicationDownload.setVisible(false);
-			importApprovalDownload.setVisible(false);
+			saveApproved.setVisible(false);
 		}
 		
-		//只在审批通过的状态下才提供该功能
-		if (lc.getStatus().getId() == ItemConstants.ITEM_LC_Approved) {
-			// 文档生成		
-			LCApplication lcApplication = context.getBean(LCApplication.class);
-			LCExcelTemplate lcApplicationTemplate = context.getBean(LCExcelTemplate.class);
-			// 根据合同数据以及模板文件，进行初始化
-			lcApplicationTemplate.initData(lcApplication.getConfig(lc), "LC_Application.xlsx");
-	
-			StreamResource lcApplicationResource = new StreamResource(lcApplicationTemplate, "LC_Application.xlsx");
-			FileDownloader lcApplicationDownloader = new FileDownloader(lcApplicationResource);
-			lcApplicationDownloader.extend(lcApplicationDownload);
-	
-			ImportApproval importApproval = context.getBean(ImportApproval.class);
-	
-			WordTemplate wordTemplate = context.getBean(WordTemplate.class);
-			// 根据合同数据以及模板文件，进行初始化
-			wordTemplate.initData(importApproval.getConfig(lc), "Import_Approval_20170601.docx");
-	
-			StreamResource importApprovalResource = new StreamResource(wordTemplate,
-					lc.getLcReference() + "_Import_Approval.docx");
-			FileDownloader importApprovalDownloader = new FileDownloader(importApprovalResource);
-			importApprovalDownloader.extend(importApprovalDownload);
-		}
 	}
 
 	// 提交后关闭
