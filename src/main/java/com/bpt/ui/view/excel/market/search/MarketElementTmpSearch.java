@@ -9,16 +9,14 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
-
 import javax.annotation.PostConstruct;
-
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
 import org.tepi.filtertable.paged.PagedFilterControlConfig;
 import org.tepi.filtertable.paged.PagedFilterTable;
-
 import com.bpt.entity.MarketElementTmp;
+import com.bpt.entity.User;
 import com.bpt.service.MarketElementTmpSearchService;
 import com.bpt.service.MarketElementTmpService;
 import com.bpt.ui.component.MessageBox;
@@ -33,6 +31,7 @@ import com.vaadin.data.Property.ValueChangeListener;
 import com.vaadin.data.util.IndexedContainer;
 import com.vaadin.event.FieldEvents.FocusEvent;
 import com.vaadin.event.FieldEvents.FocusListener;
+import com.vaadin.server.VaadinSession;
 import com.vaadin.ui.Button;
 import com.vaadin.ui.Button.ClickEvent;
 import com.vaadin.ui.Button.ClickListener;
@@ -41,7 +40,6 @@ import com.vaadin.ui.CssLayout;
 import com.vaadin.ui.CustomComponent;
 import com.vaadin.ui.CustomTable.RowHeaderMode;
 import com.vaadin.ui.HorizontalLayout;
-import com.vaadin.ui.Notification;
 import com.vaadin.ui.UI;
 import com.vaadin.ui.VerticalLayout;
 
@@ -54,7 +52,7 @@ public class MarketElementTmpSearch extends CustomComponent {
 	private MarketElementTmpSearchService marketElementTmpSearchService;
 	@Autowired
 	private MarketElementTmpService marketElementTmpService;
-
+	
 	private MarketElementTmpRequest marketElementTmpRequest = new MarketElementTmpRequest();
 
 	private PagedFilterTable<IndexedContainer> pagedFilterTable;
@@ -81,7 +79,7 @@ public class MarketElementTmpSearch extends CustomComponent {
 		tabsMap.put("Action", HorizontalLayout.class.getName());
 
 		// 查询数据，并显示
-		datas = marketElementTmpSearchService.findMarketElementTmpBySql(marketElementTmpRequest);
+		datas = marketElementTmpSearchService.findMarketElementTmpBySql(marketElementTmpRequest,getCurrentUser());
 		try {
 
 			pagedFilterTable.setContainerDataSource(buildContainer());
@@ -303,10 +301,9 @@ public class MarketElementTmpSearch extends CustomComponent {
 		tabsMap.put("Index Code", String.class.getName());
 		tabsMap.put("Index Value", Double.class.getName());
 		tabsMap.put("Action", HorizontalLayout.class.getName());
-
+		
 		// 查询数据，并显示
-		datas = marketElementTmpSearchService.findMarketElementTmpBySql(marketElementTmpRequest);
-
+		datas = marketElementTmpSearchService.findMarketElementTmpBySql(marketElementTmpRequest,getCurrentUser());
 		filterTable.setContainerDataSource(buildContainer());
 
 		filterTable.setVisibleColumns("Select", "Date", "Index Name", "Index Code", "Index Value", "Action");
@@ -493,7 +490,9 @@ public class MarketElementTmpSearch extends CustomComponent {
 
 		return cont;
 	}
-
+	private User getCurrentUser() {
+		return (User) VaadinSession.getCurrent().getAttribute(User.class.getName());
+	}
 	/**
 	 * 刷新页面
 	 */
