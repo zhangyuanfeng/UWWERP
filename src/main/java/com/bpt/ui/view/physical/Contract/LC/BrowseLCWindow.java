@@ -451,8 +451,6 @@ public class BrowseLCWindow extends Window {
 		table.setColumnHeader("ppCalculation","Provisional Price Calculation");
 
 		DecimalFormat df = new DecimalFormat("###,###,####,##0.00###");
-			}
-		});
 
 		table.addGeneratedColumn("resourceRef", new ColumnGenerator(){ 
 		    @Override
