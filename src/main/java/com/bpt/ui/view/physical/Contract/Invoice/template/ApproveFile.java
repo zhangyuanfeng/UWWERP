@@ -59,6 +59,7 @@ public class ApproveFile {
 	@Autowired
 	private ContractInvoiceOffsetService contractInvoiceOffsetService;
 	
+	@SuppressWarnings("unchecked")
 	public Map<String, Object> getConfig(ContractInvoice invoice) {
 		
 		// 将信息转换称Map
@@ -90,6 +91,7 @@ public class ApproveFile {
 		blList.put("blList", blTmpList);
 		
 		Contractresource contractresource = new Contractresource();
+		List<String> componentNameList = new ArrayList<String>();
 		List<ContractCost> contractCostList = new ArrayList<ContractCost>();
 		StringBuffer blRef = new StringBuffer();
 		Ladingbill BL = new Ladingbill();
@@ -114,6 +116,10 @@ public class ApproveFile {
 				if (contractresource.getId() == null
 						&& contractCost.getContractresource() != null)
 					contractresource = contractCost.getContractresource();
+				
+				if (!StringUtils.isTrimEmpty(contractCost.getQuantityPeriodName())) {
+					componentNameList.add(contractCost.getQuantityPeriodName());
+				}
 				
 				if (contractCost.getBl() == null) {
 
@@ -220,7 +226,7 @@ public class ApproveFile {
 		setParameterList(ItemConstants.ITEM_PHYSICAL_COMPONENT, contractresource, map, main, "blList");
 		
 		// Quantity Analysis
-		setParameterList(ItemConstants.ITEM_QUANTITY_COMPONENT, contractresource, map, main, "blList");
+//		setParameterList(ItemConstants.ITEM_QUANTITY_COMPONENT, contractresource, map, main, "blList");
 
 		if (contractresource.getIncoterms() != null) {
 			switch (contractresource.getIncoterms().getName()) {
@@ -366,24 +372,6 @@ public class ApproveFile {
 		
 		costTmp.put("${costCenter}", "Cost Total Amount");
 		costTmp.put("${costAmount}", df.format(costAmount));
-			
-		// 计算 Unit Price
-		String quantity = StringUtils.ObjectToString(main.get("${quantity}"));
-		String quantityDry = StringUtils.ObjectToString(main.get("${quantityDry}"));
-		String uint = StringUtils.ObjectToString(main.get("${priceUint}"));
-//		if (uint.toLowerCase().equals("dmt")) {
-			if (quantityDry.matches("^\\d+(.\\d*)?$") && NumberUtils.parseFloat(quantityDry)!=0) {
-				BigDecimal price = totalShipmentValue.divide(new BigDecimal(quantityDry), 2, BigDecimal.ROUND_HALF_UP);
-				
-				main.put("${unitPrice}", price.toString());
-			}
-//		} else {
-//			if (quantity.matches("^\\d+(.\\d*)?$") && NumberUtils.parseFloat(quantity)!=0) {
-//				BigDecimal price = totalShipmentValue.divide(new BigDecimal(quantity), 2, BigDecimal.ROUND_HALF_UP);
-//
-//				main.put("${unitPrice}", price.toString());
-//			}
-//		}
 		
 		// Offset Invoice
 		Map<String, List<Map<String, String>>> offsetInvoiceList = new HashMap<>();
@@ -430,6 +418,9 @@ public class ApproveFile {
 		
 		balanceAmount = costAmount.subtract(offsetAmount);
 		main.put("${balanceAmount}", df.format(balanceAmount.doubleValue()));
+		
+		// 计算Price
+		unitPrice(contractresource, componentNameList, main);
 		
 		return map;
 	}
@@ -653,15 +644,6 @@ public class ApproveFile {
 				tmp.put("${chemicalValueCIQ}", value[1].toString());
 				tmp.put("${chemicalValueStt}", value[2].toString());
 				tmp.put("${chemicalValue}", value[3].toString());
-				
-				if (componentCode.toLowerCase().equals("moisture")) {
-					if (contractIndex == index) {
-						main.put("${MoistureLP}", value[0].toString());
-						main.put("${MoistureCIQ}", value[1].toString());
-						main.put("${MoistureStt}", value[2].toString());
-						main.put("${Moisture}", value[3].toString());
-					}
-				}
 				break;
 			case ItemConstants.ITEM_PHYSICAL_COMPONENT :
 				tmp.put("${physicalParam}", componentCode);
@@ -676,20 +658,12 @@ public class ApproveFile {
 					tmp.put("${quantityDryCIQ}", value[1].toString());
 					tmp.put("${quantityDryStt}", value[2].toString());
 					tmp.put("${quantityDry}", value[3].toString());
-					
-					if (contractIndex == index) {
-						main.put("${quantityDry}", value[3].toString());
-					}
 				} else {
 					// WMT MT
 					tmp.put("${quantityLP}", value[0].toString());
 					tmp.put("${quantityCIQ}", value[1].toString());
 					tmp.put("${quantityStt}", value[2].toString());
 					tmp.put("${quantity}", value[3].toString());
-					
-					if (contractIndex == index) {
-						main.put("${quantity}", value[3].toString());
-					}
 				}
 				break;
 			default :
@@ -769,5 +743,72 @@ public class ApproveFile {
 			ave = sum.divide(new BigDecimal(count), 3, BigDecimal.ROUND_HALF_UP);
 
 		return new BigDecimal[]{aveLP, aveCIQ, aveStt, ave};
+	}
+
+	/**
+	 * 计算 Unit Price
+	 * @param contractresource
+	 * @param componentNameList
+	 * @param main
+	 */
+	protected void unitPrice(Contractresource contractresource, List<String> componentNameList, Map<String, String> main) {
+		if (contractresource == null || contractresource.getId() == null) 
+			return ;
+		
+		if (ObjectUtils.isEmpty(componentNameList)) 
+			return ;
+		
+		Item type = new Item();
+		type.setId(ItemConstants.ITEM_QUANTITY_COMPONENT);
+		
+		BigDecimal quantity = new BigDecimal(0);
+		BigDecimal quantityDry = new BigDecimal(0);
+		
+		for (String componentName : componentNameList) {
+			List<ResourceComponent> resourceComponentList = 
+					resourceComponentService.findByContractresourceAndComponentTypeAndComponentName(contractresource, type, componentName);
+		
+			if (!ObjectUtils.isEmpty(resourceComponentList)) {
+				for (ResourceComponent component : resourceComponentList) {
+					if (component.getPriceComponent() == null)
+						continue ;
+					
+					String componentCode = component.getPriceComponent().getComponentCode();
+					Double value = component.getValue() == null ? 0D : component.getValue();
+					if (componentCode.toLowerCase().equals("dmt")) {
+						quantityDry = quantityDry
+								.add(new BigDecimal(value))
+								.setScale(5, BigDecimal.ROUND_HALF_UP);
+					} else if (componentCode.toLowerCase().equals("wmt")) {
+						// WMT MT
+						quantity = quantity
+								.add(new BigDecimal(value))
+								.setScale(5, BigDecimal.ROUND_HALF_UP);
+					}
+				}
+			}
+		}
+		
+		main.put("${quantity}", quantity.toString());
+		main.put("${quantityDry}", quantityDry.toString());
+		
+		// 计算 Unit Price
+		String uint = StringUtils.ObjectToString(main.get("${priceUint}"));
+		Double amount = NumberUtils.parseDouble(main.get("${totalShipmentValue}"));
+		if (uint.toLowerCase().equals("dmt")) {
+			if (quantityDry.compareTo(new BigDecimal(0)) > 0) {
+				BigDecimal price = new BigDecimal(amount);
+				price = price.divide(quantityDry, 2, BigDecimal.ROUND_HALF_UP);
+				
+				main.put("${unitPrice}", price.toString());
+			}
+		} else {
+			if (quantity.compareTo(new BigDecimal(0)) > 0) {
+				BigDecimal price = new BigDecimal(amount);
+				price = price.divide(quantity, 2, BigDecimal.ROUND_HALF_UP);
+				
+				main.put("${unitPrice}", price.toString());
+			}
+		}
 	}
 }

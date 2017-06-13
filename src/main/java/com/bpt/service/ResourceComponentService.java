@@ -104,8 +104,10 @@ public class ResourceComponentService {
 		return resourceComponentRepository.findByBlAndComponentType(bl, componentType);
 	}
 	
-	public List<ResourceComponent> findByContractresourceAndComponentType(Contractresource contractresource, Item componentType) {
-		return resourceComponentRepository.findByContractresourceAndComponentType(contractresource, componentType);
+	public List<ResourceComponent> findByContractresourceAndComponentTypeAndComponentName(Contractresource contractresource, Item componentType,
+			String componentName) {
+		componentName = componentName == null ? "" : componentName.toLowerCase();
+		return resourceComponentRepository.findByContractresourceAndComponentTypeAndComponentName(contractresource, componentType, componentName);
 	}
 	
 	public void deleteByBl(Ladingbill bl){
@@ -118,5 +120,9 @@ public class ResourceComponentService {
 	
 	public List<ResourceComponent> findByBl(Ladingbill bl) {
 		return resourceComponentRepository.findByBl(bl);
+	}
+	
+	public List<ResourceComponent> findByContractresourceAndComponentType(Contractresource contractresource, Item componentType) {
+		return resourceComponentRepository.findByContractresourceAndComponentType(contractresource, componentType);
 	}
 }
