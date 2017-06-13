@@ -1,8 +1,10 @@
 package com.bpt.ui.view.physical.Contract.loi;
 
 import java.io.ByteArrayInputStream;
+import java.io.InputStream;
 import java.text.DecimalFormat;
 import java.text.SimpleDateFormat;
+import java.util.ArrayList;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -23,6 +25,7 @@ import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
 
 import com.bpt.configure.FtpHelper;
+import com.bpt.configure.FtpSource;
 import com.bpt.entity.BLDDMapping;
 import com.bpt.entity.Company;
 import com.bpt.entity.Contract;
@@ -39,6 +42,7 @@ import com.bpt.entity.Port;
 import com.bpt.entity.User;
 import com.bpt.service.BLDDMappingService;
 import com.bpt.service.CompanyService;
+import com.bpt.service.ContractEventFileService;
 import com.bpt.service.ContractShipmentEventService;
 import com.bpt.service.ContractresourceService;
 import com.bpt.service.DisportDeclarationService;
@@ -47,18 +51,26 @@ import com.bpt.service.LCResourceHistService;
 import com.bpt.service.LCResourceService;
 import com.bpt.service.LoiService;
 import com.bpt.ui.component.ERPPanel;
+import com.bpt.ui.component.MessageBox;
 import com.bpt.ui.view.physical.Contract.ContractDetail;
 import com.bpt.ui.view.physical.Contract.ContractView;
 import com.bpt.ui.view.physical.Contract.loi.template.ExcelTemplate;
 import com.bpt.ui.view.physical.Contract.loi.template.IssueContactSheet;
 import com.bpt.util.FileUtil;
+import com.bpt.util.FtpFileReceiver;
 import com.bpt.util.NotificationUtil;
 import com.constant.ItemConstants;
 import com.constant.StringConstants;
 import com.vaadin.data.Validator.InvalidValueException;
 import com.vaadin.data.util.BeanItemContainer;
+import com.vaadin.server.FileDownloader;
+import com.vaadin.server.FontAwesome;
+import com.vaadin.server.StreamResource;
 import com.vaadin.server.VaadinSession;
 import com.vaadin.ui.AbstractSelect.ItemCaptionMode;
+import com.vaadin.ui.Table.ColumnGenerator;
+import com.vaadin.ui.Upload.SucceededEvent;
+import com.vaadin.ui.Upload.SucceededListener;
 import com.vaadin.ui.Alignment;
 import com.vaadin.ui.Button;
 import com.vaadin.ui.ComboBox;
@@ -66,8 +78,10 @@ import com.vaadin.ui.GridLayout;
 import com.vaadin.ui.HorizontalLayout;
 import com.vaadin.ui.Label;
 import com.vaadin.ui.Panel;
+import com.vaadin.ui.Table;
 import com.vaadin.ui.TextField;
 import com.vaadin.ui.UI;
+import com.vaadin.ui.Upload;
 import com.vaadin.ui.VerticalLayout;
 import com.vaadin.ui.Window;
 
@@ -96,7 +110,9 @@ public class AddLoiWindow extends Window {
 	private RepositoryService repositoryService;
 	@Autowired
 	private FormService formService;
-
+	@Autowired
+	private ContractEventFileService contractEventFileService;
+	
 	private ComboBox resourceValue;
 	private Label vesselValue;
 	private Label brandValue;
@@ -116,11 +132,19 @@ public class AddLoiWindow extends Window {
 	private TextField remarkValue;
 	private Button submit;
 	private Button save;
+	private Button send;
 	private BeanItemContainer<Contractresource> resourceContainer;
 	private BeanItemContainer<Company> deliverContainer;
 	private BeanItemContainer<Port> portContainer;
 	private Loi loi;
 	private Contract contract;
+	
+	private Table attachmentTable;
+	private Upload upload;
+	private BeanItemContainer<ContractEventFile> loiEventFileContainer;
+	private Set<ContractEventFile> contractEventFileList = new HashSet<ContractEventFile>();
+	private Map<ContractEventFile, byte[]> contractEventFileMap = new HashMap<>();
+	private FtpHelper ftpSource;
 	
 	@Autowired
 	private ApplicationContext context;
@@ -150,7 +174,6 @@ public class AddLoiWindow extends Window {
 			remarkValue.setValue("");
 		}
 		
-		
 		if(loi.getDeliver()!=null){
 			deliverValue.setValue(loi.getDeliver());
 		}else{
@@ -173,10 +196,70 @@ public class AddLoiWindow extends Window {
 			importDeliverValue.setValue(contract.getCounterpartyId());
 		}
 		
+		// 显示该payment的附件
+		attachmentTable.setPageLength(attachmentTable.getItemIds().size());
+		loiEventFileContainer.removeAllItems();
+		// 查询该合同的附件
+		List<ContractEventFile> list = contractEventFileService.findByEventLinkTypeAndEventLinkId("LOI",
+				loi.getId());
+		contractEventFileList.addAll(list);
+		loiEventFileContainer.addAll(contractEventFileList);
+		
+		if(loi.getStatus()!=null && loi.getStatus().getId()==ItemConstants.LOI_STATUS_CONFIRM){
+			save.setVisible(false);
+			submit.setVisible(false);
+			send.setVisible(true);
+			resourceValue.setEnabled(false);
+			importDeliverValue.setEnabled(false);
+			issuerValue.setEnabled(false);
+			importIssuerValue.setEnabled(false);
+			deliverValue.setEnabled(false);
+			remarkValue.setEnabled(false);
+			disportValue.setEnabled(false);
+		}else{
+			save.setVisible(true);
+			submit.setVisible(true);
+			send.setVisible(false);
+			resourceValue.setEnabled(true);
+			importDeliverValue.setEnabled(true);
+			issuerValue.setEnabled(true);
+			importIssuerValue.setEnabled(true);
+			deliverValue.setEnabled(true);
+			remarkValue.setEnabled(true);
+			disportValue.setEnabled(true);
+		}
 	}
 	
 	private void initEvent() {
 		submit.addClickListener(e -> {
+			int ImportLOIDraftcount = 0;
+			int ExportLOIcount = 0;
+			if (loi.getStatus()==null || loi.getStatus().getId() == ItemConstants.LOI_STATUS_DRAFT) {
+				if (contractEventFileList.size() < 1) {
+					// 提示
+					NotificationUtil.error("Please upload attachment.");
+					return;
+				}
+				for (ContractEventFile contractEventFile : contractEventFileList) {
+					if (contractEventFile.getAttachmentType() != null && contractEventFile.getAttachmentType()
+							.getId() == ItemConstants.ITWM_Import_LOI_Draft) {
+						ImportLOIDraftcount = ImportLOIDraftcount + 1;
+					}
+					if (contractEventFile.getAttachmentType() != null && contractEventFile.getAttachmentType()
+							.getId() == ItemConstants.ITWM_Export_LOI) {
+						ExportLOIcount = ExportLOIcount + 1;
+					}
+				}
+				if (ExportLOIcount < 1) {
+					NotificationUtil.error("Upload attachments must have a Export LOI type.");
+					return;
+				}
+				if (ImportLOIDraftcount < 1) {
+					NotificationUtil.error("Upload attachments must have a Import LOI Drfat type.");
+					return;
+				}
+			}
+			
 			loi.setContract(contract);
 			loi.setResource((Contractresource) resourceValue.getValue());
 			loi.setDeliver((Company) deliverValue.getValue());
@@ -189,7 +272,7 @@ public class AddLoiWindow extends Window {
 			Item loiStatus = new Item();
 			loiStatus.setId(ItemConstants.LOI_STATUS_PENDING);
 			loi.setStatus(loiStatus);
-			loiService.save(loi);
+			loi = loiService.save(loi);
 			
 			ProcessDefinition processDefintition = repositoryService.createProcessDefinitionQuery()
 						.processDefinitionKey("LOIConfirm").latestVersion().singleResult();
@@ -203,38 +286,39 @@ public class AddLoiWindow extends Window {
 
 			formService.submitStartFormData(processDefintition.getId(), variables);
 			
-			/*
-			// 2017-03-08 BE-101
-			ContractShipmentEvent contractShipmentEvent = new ContractShipmentEvent();
+			Item item = itemService.findById(ItemConstants.ITEM_LOI);
+			
+			List<ContractShipmentEvent> contractShipmentEventList = contractShipmentEventService.findByContractresourceAndEventId(loi.getResource(), item);
+			
+			ContractShipmentEvent contractShipmentEvent;
+			if(contractShipmentEventList.size() > 0){
+				contractShipmentEvent = contractShipmentEventList.get(0);
+			}else{
+				contractShipmentEvent = new ContractShipmentEvent();
+				contractShipmentEvent.setEventId(item);
+				contractShipmentEvent.setEventName("LOI");
+				contractShipmentEvent.setEventTime(new Date());
+				contractShipmentEvent.setContract(contract);
+				contractShipmentEvent.setContractresource(loi.getResource());
+				
+				contractShipmentEventService.save(contractShipmentEvent);
+			}
+			
+			// 3.保存付款及Event之后保存附件
+			for (ContractEventFile contractEventFile : contractEventFileList) {
+				contractEventFile.setEventLinkId(loi.getId());
+				contractEventFile.setContractShipmentEvent(contractShipmentEvent);
 
-			contractShipmentEvent.setContract(loi.getContract());
-			Item event = new Item();
-			event.setId(ItemConstants.ITEM_LOI);
-			contractShipmentEvent.setEventId(event);
-			contractShipmentEvent.setEventTime(new Date());
-			IssueContactSheet issueContactSheet = context.getBean(IssueContactSheet.class);
-			// 合同模版
-			ExcelTemplate excelTemplate = context.getBean(ExcelTemplate.class);
-			// 根据合同数据以及模板文件，进行初始化
-			excelTemplate.initData(issueContactSheet.getConfig(loi), "LOI_Issue_Contact_Sheet.xlsx");
-			// 生成处理后的数据
-			ByteArrayInputStream inputStream = (ByteArrayInputStream) excelTemplate.getStream();
-			// 生成新文件名，保存到FTP中的文件名
-			String newFilename = UUID.randomUUID().toString() + "."
-					+ FileUtil.getExtensionName("LOI_Issue_Contact_Sheet.xlsx");
-			// FTP文件处理器
-			FtpHelper ftpHelper = context.getBean(FtpHelper.class, "/ERP/EventFile/");
-			ftpHelper.storeFile(newFilename, inputStream);
+				byte[] contractMap = contractEventFileMap.get(contractEventFile);
 
-			Set<ContractEventFile> contractEventFileList = new HashSet<ContractEventFile>();
-			ContractEventFile contractEventFile = new ContractEventFile();
-			contractEventFile.setFileLocation(newFilename);
-			contractEventFile.setFileDescription("模版生成文件");
-			contractEventFile.setFileName(newFilename);
-			contractEventFileList.add(contractEventFile);
-
-			contractShipmentEventService.save(contractShipmentEvent, contractEventFileList);
-			 */
+				if (contractMap != null) {
+					// 上传到FTP
+					ftpSource.storeFile(contractEventFile.getFileLocation(), new ByteArrayInputStream(contractMap));
+					// 保存到库
+					contractEventFileService.save(contractEventFile);
+				}
+			}
+			
 			commitAfter();
 		});
 		
@@ -255,9 +339,98 @@ public class AddLoiWindow extends Window {
 				loiService.save(loi);
 			}
 			
+			Item item = itemService.findById(ItemConstants.ITEM_LOI);
+			
+			List<ContractShipmentEvent> contractShipmentEventList = contractShipmentEventService.findByContractresourceAndEventId(loi.getResource(), item);
+			
+			ContractShipmentEvent contractShipmentEvent;
+			if(contractShipmentEventList.size() > 0){
+				contractShipmentEvent = contractShipmentEventList.get(0);
+			}else{
+				contractShipmentEvent = new ContractShipmentEvent();
+				contractShipmentEvent.setEventId(item);
+				contractShipmentEvent.setEventName("LOI");
+				contractShipmentEvent.setEventTime(new Date());
+				contractShipmentEvent.setContract(contract);
+				contractShipmentEvent.setContractresource(loi.getResource());
+				
+				contractShipmentEventService.save(contractShipmentEvent);
+			}
+
+			// 3.保存付款及Event之后保存附件
+			for (ContractEventFile contractEventFile : contractEventFileList) {
+				contractEventFile.setEventLinkId(loi.getId());
+				contractEventFile.setContractShipmentEvent(contractShipmentEvent);
+
+				byte[] contractMap = contractEventFileMap.get(contractEventFile);
+
+				if (contractMap != null) {
+					// 上传到FTP
+					ftpSource.storeFile(contractEventFile.getFileLocation(), new ByteArrayInputStream(contractMap));
+					// 保存到库
+					contractEventFileService.save(contractEventFile);
+				}
+			}
+			
 			commitAfter();
 		});
 		
+		send.addClickListener(e->{
+			int importLOIcount = 0;
+			
+			for (ContractEventFile contractEventFile : contractEventFileList) {
+				if (contractEventFile.getAttachmentType() != null && contractEventFile.getAttachmentType()
+						.getId() == ItemConstants.ITWM_Import_LOI) {
+					importLOIcount = importLOIcount + 1;
+				}
+			}
+			
+			if (importLOIcount < 1) {
+				NotificationUtil.error("Upload attachments must have a Import LOI type.");
+				return;
+			}
+			
+			Item loiStatus = new Item();
+			loiStatus.setId(ItemConstants.LOI_STATUS_SEND);
+			loi.setStatus(loiStatus);
+			loiService.save(loi);
+			
+			Item item = itemService.findById(ItemConstants.ITEM_LOI);
+			
+			List<ContractShipmentEvent> contractShipmentEventList = contractShipmentEventService.findByContractresourceAndEventId(loi.getResource(), item);
+			
+			ContractShipmentEvent contractShipmentEvent;
+			if(contractShipmentEventList.size() > 0){
+				contractShipmentEvent = contractShipmentEventList.get(0);
+			}else{
+				contractShipmentEvent = new ContractShipmentEvent();
+				contractShipmentEvent.setEventId(item);
+				contractShipmentEvent.setEventName("LOI");
+				contractShipmentEvent.setEventTime(new Date());
+				contractShipmentEvent.setContract(contract);
+				contractShipmentEvent.setContractresource(loi.getResource());
+				
+				contractShipmentEventService.save(contractShipmentEvent);
+			}
+			
+			// 3.保存付款及Event之后保存附件
+			for (ContractEventFile contractEventFile : contractEventFileList) {
+				contractEventFile.setEventLinkId(loi.getId());
+				contractEventFile.setContractShipmentEvent(contractShipmentEvent);
+				byte[] contractMap = contractEventFileMap.get(contractEventFile);
+
+				if (contractMap != null) {
+					// 上传到FTP
+					ftpSource.storeFile(contractEventFile.getFileLocation(), new ByteArrayInputStream(contractMap));
+					// 保存到库
+					contractEventFileService.save(contractEventFile);
+				}
+			}
+			
+			commitAfter();
+		});
+		
+		send.setVisible(true);
 		save.setVisible(true);
 		submit.setVisible(true);
 	}
@@ -301,13 +474,168 @@ public class AddLoiWindow extends Window {
 		
 		save = new Button(StringConstants.Save_Draft);
 		save.addStyleName("erp-btn erp-dark");
-
+		
+		send = new Button(StringConstants.Send);
+		send.addStyleName("erp-btn erp-dark");
+		
 		basicInfoPanel.addBodyContent(gridLayout);
+		
+		// 附件上传主布局
+		VerticalLayout attachmentLayout = new VerticalLayout();
+		attachmentLayout.setSpacing(true);
+
+		Label name = new Label(StringConstants.Attachment_upload);
+
+		FtpFileReceiver receiver = new FtpFileReceiver();
+
+		upload = new Upload(null, receiver);
+		upload.addStyleName("erp-primary");
+
+		/**
+		 * 文件表格展示
+		*/
+		attachmentTable = new Table();
+		attachmentTable.addStyleName("erp-table erp-table-striped");
+		attachmentTable.setWidth("100%");
+		attachmentTable.setPageLength(3);								
+
+		// 配置文件列表
+		loiEventFileContainer = new BeanItemContainer<ContractEventFile>(ContractEventFile.class);
+		attachmentTable.setContainerDataSource(loiEventFileContainer);
+		attachmentTable.setColumnHeader("fileName", StringConstants.FILE_NAME);
+		attachmentTable.setColumnHeader("attachmentType", StringConstants.Attachment_Type);
+		attachmentTable.setColumnHeader("upLoadUser", StringConstants.UpLoad_User);
+		attachmentTable.setColumnHeader("uploadTime", StringConstants.File_Upload_Time);
+		attachmentTable.setColumnHeader("action", StringConstants.ACTION);
+
+		// 文件列表
+		attachmentTable.addGeneratedColumn("upLoadUser", new ColumnGenerator() {
+			@Override
+			public Object generateCell(Table source, Object itemId, Object columnId) {
+				ContractEventFile contractEventFile = (ContractEventFile) itemId;
+				if (contractEventFile.getUpLoadUser() == null)
+					return null;
+				else
+					return new Label(contractEventFile.getUpLoadUser().getUserid());
+			}
+		});
+		
+		// 附件类型
+		attachmentTable.addGeneratedColumn("attachmentType", new ColumnGenerator() {
+			@Override
+			public Object generateCell(Table source, Object itemId, Object columnId) {
+				ContractEventFile contractEventFile = (ContractEventFile) itemId;
+				BeanItemContainer<Item> itemContainer = new BeanItemContainer<Item>(Item.class);
+				itemContainer.addAll(updateTable());
+				// 合同类型的下拉框
+				ComboBox typeBox = new ComboBox();
+				typeBox.setContainerDataSource(itemContainer);
+				typeBox.setItemCaptionMode(ItemCaptionMode.PROPERTY);
+				typeBox.setItemCaptionPropertyId("name");
+				// 如果数据库该附件类型已存入，则取出
+				typeBox.setValue(contractEventFile.getAttachmentType());
+				// ComboBox的值改变时间
+				typeBox.addValueChangeListener(e -> {
+					contractEventFile.setAttachmentType((Item) typeBox.getValue());
+					contractEventFileService.save(contractEventFile);
+				});
+
+				return typeBox;
+
+			}
+		});
+		
+		SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
+		attachmentTable.addGeneratedColumn("uploadTime", new ColumnGenerator() {
+			@Override
+			public Object generateCell(Table source, Object itemId, Object columnId) {
+				ContractEventFile contractEventFile = (ContractEventFile) itemId;
+				if (contractEventFile.getUploadTime() == null)
+					return null;
+				else
+					return new Label(sdf.format(contractEventFile.getUploadTime()));
+			}
+		});
+		
+		attachmentTable.addGeneratedColumn("action", new ColumnGenerator() {
+			@Override
+			public Object generateCell(final Table source, final Object itemId, Object columnId) {
+				ContractEventFile contractEventFile = (ContractEventFile) itemId;
+				HorizontalLayout operationLayout = new HorizontalLayout();
+				// Download Button
+				Button downloadButton = new Button(FontAwesome.DOWNLOAD);
+				String oldname = contractEventFile.getFileName();
+				String newName = contractEventFile.getFileLocation();
+
+				FileDownloader fileDownloader = null;
+				// 考虑到暂时可能还没有保存到FTP以及数据库中，所以先判断
+				if (contractEventFile.getId() == null) { // 未存到FTP及数据库
+					fileDownloader = new FileDownloader(new StreamResource(new StreamResource.StreamSource() {
+						@Override
+						public InputStream getStream() {
+							return new ByteArrayInputStream(contractEventFileMap.get(contractEventFile));
+						}
+					}, oldname));
+				} else { // 未存到FTP及数据库
+					fileDownloader = new FileDownloader(
+						new StreamResource(context.getBean(FtpSource.class, newName), oldname));
+				}
+
+				fileDownloader.extend(downloadButton);
+
+				// Delete Button
+				Button deleteBtn = new Button(FontAwesome.TRASH_O);
+				deleteBtn.addClickListener(e -> {
+					// 弹出消息确认按钮
+					UI.getCurrent().addWindow(buildDeleteFileMessageBox(contractEventFile));
+				});
+				operationLayout.addComponents(downloadButton, deleteBtn);
+				
+				// 只有草稿或者拒绝的合同状态能够删除附件，其他时候只能下载
+				if (loi.getStatus() == null || loi.getStatus().getId() == ItemConstants.LOI_STATUS_DRAFT
+						|| loi.getStatus().getId() == ItemConstants.LOI_STATUS_REJECTED) {
+					deleteBtn.setVisible(true);
+				} else {
+					deleteBtn.setVisible(false);
+				}
+
+				return operationLayout;
+			}
+		});
+
+		attachmentTable.setVisibleColumns("fileName", "attachmentType","upLoadUser", "uploadTime", "action");
+
+		attachmentLayout.addComponents(name, upload, attachmentTable);
+			
+		// 点击上传
+		ftpSource = context.getBean(FtpHelper.class, "/ERP/EventFile/");
+		upload.addSucceededListener(new SucceededListener() {
+			@Override
+			public void uploadSucceeded(SucceededEvent event) {
+				// create object
+				ContractEventFile contractEventFile = new ContractEventFile();
+				contractEventFile.setFileName(receiver.getOldName());
+				contractEventFile.setFileLocation(receiver.getNewName());
+				contractEventFile.setUploadTime(new Date());
+				contractEventFile.setEventLinkType("LOI");
+				contractEventFile.setUpLoadUser(getCurrentUser());
+				// 添加到set中
+				contractEventFileList.add(contractEventFile);
+				// 添加到Map中
+				contractEventFileMap.put(contractEventFile, receiver.getFos().toByteArray());
+
+				loiEventFileContainer.removeAllItems();
+				loiEventFileContainer.addAll(contractEventFileList);
+			}
+		});
+
+		mainLayout.addComponent(attachmentLayout);
+		
 		// 操作Layout
 		HorizontalLayout actionLayout = new HorizontalLayout();
 		actionLayout.addStyleName("erp-mb-15 erp-mr-5");
 
-		actionLayout.addComponents(save, submit);
+		actionLayout.addComponents(save, submit , send);
 
 		mainLayout.addComponents(actionLayout);
 		mainLayout.setComponentAlignment(actionLayout, Alignment.MIDDLE_CENTER);
@@ -315,6 +643,54 @@ public class AddLoiWindow extends Window {
 		submit.setEnabled(true);
 	}
 
+	public MessageBox buildDeleteFileMessageBox(ContractEventFile contractEventFile){
+		MessageBox box = new MessageBox();
+		box.setBtnDeleteIcon();
+		box.setInfo("Are you sure you want to delete ？");
+		box.setYesBtnEvent(e ->{
+			box.close();
+			deleteFile(contractEventFile);
+		});
+		box.setNoBtnEvent(e ->{
+			box.close();
+		});		
+		return box;
+
+	}
+	
+	private void deleteFile(ContractEventFile contractEventFile) {
+		if (contractEventFile.getId() == null) {
+			// Delete this file from FTP
+			ftpSource.deleteFile(contractEventFile.getFileLocation());
+		} else {
+			// Delete this file from FTP
+			ftpSource.deleteFile(contractEventFile.getFileLocation());
+			// Delete this file from database
+			contractEventFileService.delete(contractEventFile);
+		}
+		// 从set中删除
+		contractEventFileList.remove(contractEventFile);
+		// 从Map中删除
+		contractEventFileMap.remove(contractEventFile);
+		loiEventFileContainer.removeAllItems();
+		loiEventFileContainer.addAll(contractEventFileList);
+		attachmentTable.setPageLength(attachmentTable.getItemIds().size());
+
+	}
+	
+	// 刷新附件表格
+	private List<Item> updateTable() {
+		List<Item> typeList = new ArrayList<Item>();
+		List<Item> list = itemService.findByGroup(ItemConstants.GROUP_ATTACHMENT_TYPE);
+		for (Item item : list) {
+			if (item.getId() == ItemConstants.ITWM_Export_LOI
+					|| item.getId() == ItemConstants.ITWM_Import_LOI
+					|| item.getId() == ItemConstants.ITWM_Import_LOI_Draft) {
+				typeList.add(item);
+			}
+		}
+		return typeList;
+	}
 	private GridLayout buildGridLayout() {
 		// 表单布局
 		GridLayout gridLayout = new GridLayout(6, 7);
