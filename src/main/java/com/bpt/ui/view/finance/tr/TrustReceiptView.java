@@ -299,9 +299,10 @@ public class TrustReceiptView extends CustomComponent implements BaseView {
 		table.addGeneratedColumn("settlingAmt", new ColumnGenerator() {
 			@Override
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
+				DecimalFormat df = new DecimalFormat("#0.00");
 				TrustReceipt trustReceipt = (TrustReceipt) itemId;
 				Double initAmt = trustReceipt.getSettlingAmt();
-				String SettlingAmt = new BigDecimal(initAmt).toPlainString();
+				String SettlingAmt = df.format(new BigDecimal(initAmt));
 				TextField textField = new TextField();
 				textField.setValue(SettlingAmt);
 				textField.addTextChangeListener((e) -> {
