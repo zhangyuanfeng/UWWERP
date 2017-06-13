@@ -1037,6 +1037,7 @@ public class StringConstants {
 	public static final String Export_Issuer = "Export Issuer";
 	public static final String Import_Deliver = "Import Deliver";
 	public static final String Import_Issuer = "Import Issuer";
+	public static final String Deliver = "Deliver";
 	// LoiView
 	public static final String LOI_INFO = "LOI Information";
 	public static final String New_LOI = "New LOI";
@@ -1342,4 +1343,6 @@ public class StringConstants {
 	public static final String LongTermContractCreate_Date = "Long Term Contract Create Date";
 	
 	public static final String Send = "Send";
+	public static final String Resubmit_Invoice = "Resubmit Invoice";
+	public static final String Delete_Invoice = "Delete Invoice";
 }
