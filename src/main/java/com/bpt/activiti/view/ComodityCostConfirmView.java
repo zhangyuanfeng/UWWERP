@@ -390,7 +390,7 @@ public class ComodityCostConfirmView extends CustomComponent {
 	public void initData(ContractCost contractCost) {
 
 		this.contractCost = contractCost;
-		changedValueTable.clear();
+		changedValueTable.getContainerDataSource().removeAllItems();
 		DecimalFormat df = new DecimalFormat("###,###,##0.00");
 		
 		if (contractCost.getContractresource() != null)

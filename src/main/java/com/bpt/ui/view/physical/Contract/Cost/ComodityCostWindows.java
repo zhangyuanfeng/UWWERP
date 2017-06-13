@@ -305,7 +305,7 @@ public class ComodityCostWindows extends Window {
 	}
 
 	public void initData(ContractCost contractCost) {
-		changedValueTable.clear();
+		changedValueTable.getContainerDataSource().removeAllItems();
 		DecimalFormat df = new DecimalFormat("##,###.00");
 		if (contractCost.getContractresource() != null)
 			CostCenterLabel.setValue(contractCost.getContractresource().getResourceRef());
