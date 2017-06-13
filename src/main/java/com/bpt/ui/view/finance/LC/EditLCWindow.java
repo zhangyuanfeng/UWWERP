@@ -33,6 +33,7 @@ import com.bpt.service.LCService;
 import com.bpt.ui.component.MessageBox;
 import com.bpt.ui.view.company.create.AfterInsertCompany;
 import com.bpt.ui.view.company.create.CreateCompanyWindowImpl;
+import com.bpt.ui.view.physical.Contract.BrowContractDetailWindow;
 import com.bpt.util.EnumUtil;
 import com.bpt.util.FtpFileReceiver;
 import com.bpt.util.NotificationUtil;
@@ -613,8 +614,8 @@ public class EditLCWindow extends Window {
 		LcResourceMappingContainer = new BeanItemContainer<LcResourceMapping>(LcResourceMapping.class);
 		table.setContainerDataSource(LcResourceMappingContainer);
 
-		table.setColumnHeader("contractRef", "Contract Ref");
-		table.setColumnHeader("resourceRef","Resource Ref");
+		table.setColumnHeader("contractRef", StringConstants.RESOURCE_REF);
+		// table.setColumnHeader("resourceRef","Resource Ref");
 		table.setColumnHeader("quantity", "Total Quantity");
 		table.setColumnHeader("allquantity", "Quantity");
 		table.setColumnHeader("price", "Provisional Price");
@@ -622,11 +623,25 @@ public class EditLCWindow extends Window {
 		// table.setColumnHeader("totalamount","Total Amount");
 		// table.setColumnHeader("latestShipmentDate","Latest Shipment Date");
 
-		table.addGeneratedColumn("contractRef", new ColumnGenerator() { 
+		table.addGeneratedColumn("contractRef", new ColumnGenerator() { // or
+																		// instead
+																		// of
+																		// "Action"
+																		// you
+																		// can
+																		// add
+																		// ""
 			@Override
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
 				LcResourceMapping elementData = (LcResourceMapping) itemId;
-				return new Label(elementData.getResource().getContract().getContractId());
+				Button btn = new Button(elementData.getResource().getResourceRef());
+		    	btn.addStyleName("link erp-txt-blue");
+		    	btn.addClickListener((e)->{
+		    		BrowContractDetailWindow window = context.getBean(BrowContractDetailWindow.class);
+					window.initBrowseData(elementData.getResource().getContract());					
+					UI.getCurrent().addWindow(window);
+		    	});
+				return btn;
 
 			}
 		});
@@ -702,7 +717,7 @@ public class EditLCWindow extends Window {
 		 */
 		// table.setVisibleColumns("contractRef","quantity","allquantity",
 		// "price","ppCalculation", "latestShipmentDate");
-		table.setVisibleColumns("contractRef","resourceRef", "quantity", "allquantity", "price", "ppCalculation");
+		table.setVisibleColumns("contractRef", "quantity", "allquantity", "price", "ppCalculation");
 		table.setPageLength(table.getItemIds().size());
 
 		return table;

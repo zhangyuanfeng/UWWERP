@@ -44,6 +44,7 @@ import com.bpt.service.LCResourceService;
 import com.bpt.service.LCService;
 import com.bpt.service.PlaceService;
 import com.bpt.ui.component.MessageBox;
+import com.bpt.ui.view.physical.Contract.BrowContractDetailWindow;
 import com.bpt.util.FtpFileReceiver;
 import com.bpt.util.NotificationUtil;
 import com.bpt.util.NumberUtils;
@@ -1494,8 +1495,14 @@ public class AddLCWindow extends Window implements AddLC {
 			@Override
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
 				LcResourceMapping elementData = (LcResourceMapping) itemId;
-				return new Label(elementData.getResource().getResourceRef());
-
+				Button btn = new Button(elementData.getResource().getResourceRef());
+		    	btn.addStyleName("link erp-txt-blue");
+		    	btn.addClickListener((e)->{
+		    		BrowContractDetailWindow window = context.getBean(BrowContractDetailWindow.class);
+					window.initBrowseData(elementData.getResource().getContract());					
+					UI.getCurrent().addWindow(window);
+		    	});
+				return btn;
 			}
 		});
 

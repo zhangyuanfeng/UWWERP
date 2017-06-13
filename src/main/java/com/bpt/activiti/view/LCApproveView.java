@@ -2,6 +2,7 @@ package com.bpt.activiti.view;
 
 import java.text.DecimalFormat;
 import java.text.SimpleDateFormat;
+import java.util.Date;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -10,6 +11,7 @@ import org.springframework.context.ApplicationContext;
 import org.springframework.stereotype.Component;
 import com.bpt.configure.FtpSource;
 import com.bpt.entity.ContractEventFile;
+import com.bpt.entity.Item;
 import com.bpt.entity.LcResourceMapping;
 import com.bpt.entity.Letterofcredit;
 import com.bpt.service.ContractEventFileService;
@@ -17,8 +19,11 @@ import com.bpt.service.LCResourceService;
 import com.bpt.ui.view.physical.Contract.LC.BrowseLCWindow;
 import com.bpt.ui.view.physical.Contract.LC.template.LCApplication;
 import com.bpt.ui.view.physical.Contract.LC.template.LCExcelTemplate;
+import com.bpt.ui.view.physical.Contract.BrowContractDetailWindow;
 import com.bpt.util.FtpFileReceiver;
+import com.bpt.util.NotificationUtil;
 import com.bpt.util.NumberUtils;
+import com.constant.ItemConstants;
 import com.constant.StringConstants;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.server.FileDownloader;
@@ -33,9 +38,12 @@ import com.vaadin.ui.HorizontalLayout;
 import com.vaadin.ui.Label;
 import com.vaadin.ui.Panel;
 import com.vaadin.ui.Table;
+import com.vaadin.ui.UI;
 import com.vaadin.ui.Upload;
 import com.vaadin.ui.VerticalLayout;
 import com.vaadin.ui.Table.ColumnGenerator;
+import com.vaadin.ui.Upload.SucceededEvent;
+import com.vaadin.ui.Upload.SucceededListener;
 
 @SuppressWarnings("serial")
 @Component
@@ -411,6 +419,8 @@ public class LCApproveView extends CustomComponent {
 		table.setColumnHeader("uploadTime", StringConstants.File_Upload_Time);
 		table.setColumnHeader("action", StringConstants.ACTION);
 
+		table.setWidth("100%");
+
 		table.addGeneratedColumn("action", new ColumnGenerator() {
 			@Override
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
@@ -443,7 +453,7 @@ public class LCApproveView extends CustomComponent {
 		LcResourceMappingContainer = new BeanItemContainer<LcResourceMapping>(LcResourceMapping.class);
 		table.setContainerDataSource(LcResourceMappingContainer);
 
-		table.setColumnHeader("contractRef", StringConstants.CONTRACT_REFERENCE);
+		table.setColumnHeader("contractRef", StringConstants.RESOURCE_REF);
 		// table.setColumnHeader("resourceRef","Resource Ref");
 		table.setColumnHeader("quantity", StringConstants.Total_Quantity);
 		table.setColumnHeader("allquantity", StringConstants.QUANTITY);
@@ -456,7 +466,14 @@ public class LCApproveView extends CustomComponent {
 			@Override
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
 				LcResourceMapping elementData = (LcResourceMapping) itemId;
-				return new Label(elementData.getResource().getResourceRef());
+				Button btn = new Button(elementData.getResource().getResourceRef());
+		    	btn.addStyleName("link erp-txt-blue");
+		    	btn.addClickListener((e)->{
+		    		BrowContractDetailWindow window = context.getBean(BrowContractDetailWindow.class);
+					window.initBrowseData(elementData.getResource().getContract());					
+					UI.getCurrent().addWindow(window);
+		    	});
+				return btn;
 
 			}
 		});
