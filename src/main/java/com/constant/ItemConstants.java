@@ -437,4 +437,9 @@ public class ItemConstants {
 	public static final int LOI_STATUS_CONFIRM = 186;
 	public static final int LOI_STATUS_REJECTED = 346;
 	public static final int LOI_STATUS_CANCEL = 347;
+	
+	
+	public static final int ITEM_SHIPPING_MANAGER = 352;
+	
+	public static final int ITEM_ITEM_MARKETING_MANAGER = 353;
 }
