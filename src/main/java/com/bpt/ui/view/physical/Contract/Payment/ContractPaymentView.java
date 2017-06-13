@@ -177,15 +177,6 @@ public class ContractPaymentView extends CustomComponent implements PaymentRefre
 			}
 		});
 		
-		table.addGeneratedColumn("createTime", new ColumnGenerator() {
-            @Override
-            public Object generateCell(final Table source, final Object itemId, Object columnId) {
-                ContractPayment elementData = (ContractPayment) itemId;
-                if (elementData.getCreateTime() == null)
-                    return new Label();
-                return new Label(sdf.format(elementData.getCreateTime()));
-            }
-        });
 
 		table.addGeneratedColumn("requester", new ColumnGenerator() { 
 			@Override
