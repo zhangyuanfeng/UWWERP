@@ -460,6 +460,7 @@ public class AddContractEventWindow extends Window {
 				contractEventFile.setFileName(receiver.getOldName());
 				contractEventFile.setFileLocation(receiver.getNewName());
 				contractEventFile.setUploadTime(new Date());
+				contractEventFile.setUpLoadUser(getCurrentUser());
 				if (!contractEventFile.getFileName().equals("") && contractEventFile.getFileName() != null) {
 					ftpSource.uploadFileFtp();
 					contractEventFileList.add(contractEventFile);
@@ -471,6 +472,10 @@ public class AddContractEventWindow extends Window {
 					NotificationUtil.error("Please select the correct file upload ");
 				}
 
+			}
+
+			private User getCurrentUser() {
+				return (User) VaadinSession.getCurrent().getAttribute(User.class.getName());
 			}
 		});
 		// submit
