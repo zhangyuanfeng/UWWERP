@@ -444,19 +444,13 @@ public class BrowseLCWindow extends Window {
 		LcResourceMappingContainer = new BeanItemContainer<LcResourceMapping>(LcResourceMapping.class);
 		table.setContainerDataSource(LcResourceMappingContainer);
 		
-		table.setColumnHeader("contractRef","Contract Ref");
 		table.setColumnHeader("resourceRef","Resource Ref");
 		table.setColumnHeader("quantity","Total Quantity");
 		table.setColumnHeader("allquantity","Quantity");
 		table.setColumnHeader("price","Provisional Price");
 		table.setColumnHeader("ppCalculation","Provisional Price Calculation");
-		
-		table.addGeneratedColumn("contractRef", new ColumnGenerator() { 
-			@Override
-			public Object generateCell(final Table source, final Object itemId, Object columnId) {
-				LcResourceMapping elementData = (LcResourceMapping) itemId;
-				return new Label(elementData.getResource().getContract().getContractId());
 
+		DecimalFormat df = new DecimalFormat("###,###,####,##0.00###");
 			}
 		});
 
@@ -469,22 +463,30 @@ public class BrowseLCWindow extends Window {
 		    }
 		});
 		
-		table.addGeneratedColumn("quantity", new ColumnGenerator(){ 
+		table.addGeneratedColumn("quantity", new ColumnGenerator()
+		{ // or instead of "Action" you can add ""
 		    @Override
 		    public Object generateCell(final Table source, final Object itemId, Object columnId) {
 		    	LcResourceMapping elementData = (LcResourceMapping) itemId;
-	    		return new Label(NumberUtils.doubleToString(elementData.getResource().getQuantity()));
+		    	if (elementData.getResource() != null && elementData.getResource().getQuantity() != null)
+		    		return new Label(df.format(elementData.getResource().getQuantity()));
 		    	
+		    	return new Label("0.00");
 		    }
 		});
 		
-		table.addGeneratedColumn("allquantity", new ColumnGenerator(){
+		table.addGeneratedColumn("allquantity", new ColumnGenerator()
+		{ // or instead of "Action" you can add ""
 		    @Override
 		    public Object generateCell(final Table source, final Object itemId, Object columnId) {
 		    	LcResourceMapping elementData = (LcResourceMapping) itemId;
 		    	
 		    	StringBuffer sb = new StringBuffer();
-		    	sb.append(NumberUtils.doubleToString(elementData.getQunatity()));
+		    	if (elementData.getQunatity() != null)
+					sb.append(df.format(elementData.getQunatity()));
+				else
+					sb.append("0.00");
+		    	
 		    	if (elementData.getPositiveTolerance() != null)
 		    		sb.append(" ")
 		    		.append("+").append(NumberUtils.doubleToString(elementData.getPositiveTolerance())).append("%");
@@ -497,16 +499,20 @@ public class BrowseLCWindow extends Window {
 		    }
 		});
 		
-		table.addGeneratedColumn("price", new ColumnGenerator(){
+		table.addGeneratedColumn("price", new ColumnGenerator()
+		{ // or instead of "Action" you can add ""
 		    @Override
 		    public Object generateCell(final Table source, final Object itemId, Object columnId) {
 		    	LcResourceMapping elementData = (LcResourceMapping) itemId;
-		    		return new Label(NumberUtils.doubleToString(elementData.getProvisionalPrice()));
-		    	
+		    	if (elementData.getProvisionalPrice() != null)
+					return new Label(df.format(elementData.getProvisionalPrice()));
+
+				return new Label("0.00");
 		    }
 		});
 		
-		table.addGeneratedColumn("ppCalculation", new ColumnGenerator(){ 
+		table.addGeneratedColumn("ppCalculation", new ColumnGenerator()
+		{ // or instead of "Action" you can add ""
 		    @Override
 		    public Object generateCell(final Table source, final Object itemId, Object columnId) {
 		    	LcResourceMapping elementData = (LcResourceMapping) itemId;
@@ -515,7 +521,7 @@ public class BrowseLCWindow extends Window {
 		    }
 		});
 		
-		table.setVisibleColumns("contractRef","resourceRef","quantity","allquantity", "price","ppCalculation");
+		table.setVisibleColumns("resourceRef","quantity","allquantity", "price","ppCalculation");
 		table.setPageLength(table.getItemIds().size());
 		
 		return table;
