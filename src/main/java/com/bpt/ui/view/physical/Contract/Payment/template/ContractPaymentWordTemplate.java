@@ -78,8 +78,6 @@ public class ContractPaymentWordTemplate implements ContractPaymentTemplate {
     @Autowired
     private LCResourceService lcResourceService;
     @Autowired
-    private UserMemeberService userMemberService;
-    @Autowired
     private HistoryService historyService;
  
     public void initData(ContractPayment contractPayment, String templateName) {
@@ -141,6 +139,7 @@ public class ContractPaymentWordTemplate implements ContractPaymentTemplate {
             	continue;
             
             Contract contract = null;
+            Set<String> paymentTermSet = new HashSet<String>();
             // 根据发票查寻发票明细(费用的封装)
             List<ContractInvoiceDetail> contractInvoiceDetails = 
             		contractInvoiceDetailService.findByContractInvoice(contractInvoice);
@@ -149,6 +148,9 @@ public class ContractPaymentWordTemplate implements ContractPaymentTemplate {
                 ContractCost contractCost = contractInvoiceDetail.getContractCost();
                 if (contractCost == null) 
                     continue;
+                
+                if (contractCost.getPaymentTerm() != null)
+                	paymentTermSet.add(contractCost.getPaymentTerm().getName());
                 
                 // 从费用中获取合同
                 if (contract == null && contractCost.getContract() != null)
@@ -206,8 +208,18 @@ public class ContractPaymentWordTemplate implements ContractPaymentTemplate {
             	paymentTerm.append(contractInvoice.getInvoiceType().getName()).append(" ");
             }
             if (contract.getPaymentTermId() != null) {
-            	paymentTerm.append("under ").append(contract.getPaymentTermId().getName());
+            	paymentTerm.append("under ");
+            	
+            	if (paymentTermSet.size() == 1) {
+            		paymentTerm.append(paymentTermSet.toArray()[0].toString());
+            	} else {
+            		if (paymentTermSet.contains("LC+TT"))
+            			paymentTerm.append("LC+TT");
+            		else
+            			paymentTerm.append("L/C+TT");
+            	}
             }
+            
             paymentTerm.append(count == 0 ? "" : (char) 10);
             
             invoiceRef.append(contractInvoice.getInvoiceRef())
@@ -319,16 +331,40 @@ public class ContractPaymentWordTemplate implements ContractPaymentTemplate {
         
         count  = 0;
         for (Contractresource resource : cpresourceList) {
-        	if (resource != null 
-        			&& resource.getContract() != null 
-        			&& resource.getContract().getRegardCounterpartyId() != null) {
+        	if (resource != null) {
         		String u = "WMT";
             	if (resource.getUint() != null)
             		u = resource.getUint().getName();
             	
-        		regardAs.append(resource.getResourceRef()).append(" ")
-        		.append("销售").append(resource.getContract().getRegardCounterpartyId().getCompanyCode()).append(" ")
-        		.append(resource.getQuantity() == null ? "" : df.format(resource.getQuantity())).append(u);
+        		regardAs.append(resource.getResourceRef()).append(" ");
+        		
+        		if (resource.getContract() != null 
+            			&& resource.getContract().getRegardCounterpartyId() != null)
+        			regardAs.append("销售").append(resource.getContract().getRegardCounterpartyId().getCompanyCode()).append(" ");
+        		
+        		regardAs.append(resource.getQuantity() == null ? "" : df.format(resource.getQuantity())).append(u).append(" ");
+        		
+        		List<LcResourceMapping> mapList = lcResourceService.findByResource(resource);
+        		if (ObjectUtils.isEmpty(mapList)) {
+        			regardAs.append("未开证");
+        		} else {
+        			boolean issuing = false;
+        			for (LcResourceMapping map : mapList) {
+                		if (map.getLetterofcredit() == null) 
+                			continue;
+                		
+                		Letterofcredit letterofcredit = map.getLetterofcredit();
+                		if (letterofcredit.getStatus() != null
+                				&& (letterofcredit.getStatus().getId() == ItemConstants.ITEM_LC_Approved
+                				|| letterofcredit.getStatus().getId() == ItemConstants.ITEM_Bank_Issued
+                				|| letterofcredit.getStatus().getId() == ItemConstants.ITEM_LC_Submited)) {
+                			issuing = true;
+                			break;
+                		}
+                	}
+        			
+        			regardAs.append(issuing ? "已开证" : "未开证");
+        		}
         		
         		regardAs.append(count == 0 ? "" : (char) 10);
         		
