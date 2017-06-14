@@ -355,9 +355,9 @@ public class ContractPaymentWordTemplate implements ContractPaymentTemplate {
                 		
                 		Letterofcredit letterofcredit = map.getLetterofcredit();
                 		if (letterofcredit.getStatus() != null
-                				&& letterofcredit.getStatus().getId() == ItemConstants.ITEM_LC_Approved
-                				&& letterofcredit.getStatus().getId() == ItemConstants.ITEM_Bank_Issued
-                				&& letterofcredit.getStatus().getId() == ItemConstants.ITEM_LC_Submited) {
+                				&& (letterofcredit.getStatus().getId() == ItemConstants.ITEM_LC_Approved
+                				|| letterofcredit.getStatus().getId() == ItemConstants.ITEM_Bank_Issued
+                				|| letterofcredit.getStatus().getId() == ItemConstants.ITEM_LC_Submited)) {
                 			issuing = true;
                 			break;
                 		}
