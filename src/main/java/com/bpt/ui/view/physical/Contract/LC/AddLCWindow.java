@@ -1168,6 +1168,7 @@ public class AddLCWindow extends Window implements AddLC {
 				return;
 			}
 
+			lc.setEditTimes(lc.getEditTimes()+1);
 			saveData();
 
 			commitAfter();
