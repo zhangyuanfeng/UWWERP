@@ -13,12 +13,14 @@ import com.bpt.entity.Company;
 import com.bpt.entity.Contract;
 import com.bpt.entity.ContractPayment;
 import com.bpt.entity.Item;
+import com.bpt.entity.ItemGroup;
 import com.bpt.entity.LcResourceMapping;
 import com.bpt.entity.Letterofcredit;
 import com.bpt.entity.User;
 import com.bpt.service.BankAccountService;
 import com.bpt.service.CompanyService;
 import com.bpt.service.ContractPaymentService;
+import com.bpt.service.ItemGroupService;
 import com.bpt.service.ItemService;
 import com.bpt.util.NotificationUtil;
 import com.constant.ItemConstants;
@@ -64,9 +66,11 @@ public class ReceivePayMentWindow extends Window implements SelectContractAfter 
 	private CompanyService companyService;
 	private BankAccountService bankAccountService;
 	private ItemService itemService;
+	private ItemGroupService itemGroupService;
 	private ContractPaymentService contractPaymentService;
 	private ApplicationContext context;
 	private BeanItemContainer<Contract>  contractContainer;
+	private BeanItemContainer<Item> itemContainer;
 
 	public ReceivePayMentWindow(@Autowired ApplicationContext context) {
 		super();
@@ -78,7 +82,8 @@ public class ReceivePayMentWindow extends Window implements SelectContractAfter 
 		bankAccountService = context.getBean(BankAccountService.class);
 		itemService = context.getBean(ItemService.class);
 		contractPaymentService = context.getBean(ContractPaymentService.class);
-
+		itemGroupService = context.getBean(ItemGroupService.class);
+		
 		initUI();
 		initEvent();
 	}
@@ -216,14 +221,18 @@ public class ReceivePayMentWindow extends Window implements SelectContractAfter 
 		
 
 		Label modeLabel = new Label(StringConstants.Mode);
-		modeLabel.addStyleName("erp-form-label");
-		editGrid.addComponent(modeLabel, 0, 3);
-		modeBox = new ComboBox();
-		modeBox.addStyleName("erp-form-control");
-		modeBox.addItem("L/C");
-		modeBox.addItem("TT");
-		modeBox.setRequired(true);
-		editGrid.addComponent(modeBox, 1, 3);
+        modeLabel.addStyleName("erp-form-label");
+        editGrid.addComponent(modeLabel, 0, 3);
+        modeBox = new ComboBox();
+        List<Item> modeList = itemService.findByItemGroup(itemGroupService.findByName("Export Payment Type"));
+        itemContainer = new BeanItemContainer<Item>(Item.class);
+        itemContainer.addAll(modeList);
+        modeBox.setContainerDataSource(itemContainer);
+        modeBox.setItemCaptionMode(ItemCaptionMode.PROPERTY);
+        modeBox.setItemCaptionPropertyId("name");
+        modeBox.addStyleName("erp-form-control");
+        modeBox.setRequired(true);
+        editGrid.addComponent(modeBox, 1, 3);
 
 		return editGrid;
 
@@ -320,20 +329,16 @@ public class ReceivePayMentWindow extends Window implements SelectContractAfter 
 			contractPayment.setCreateTime(new Date());
 			contractPayment.setPaymentDate(paymentDate.getValue());
 			contractPayment.setLc(lc);
-			if(!"TT".equals(modeBox.getValue().toString())){
-				if(contractIdBox.getValue()==null){
-					NotificationUtil.error("Contract Ref can not be bull");
-					return;
-				}
-				Item paymentTerm = new Item();
-				paymentTerm.setId(ItemConstants.ITEM_PAYMENT_LC);
-				contractPayment.setPaymentTerm(paymentTerm);
-				contractPayment.setContractId(((Contract) contractIdBox.getValue()).getId());
-			}else{
-				Item paymentTerm = new Item();
-				paymentTerm.setId(ItemConstants.ITEM_PAYMENT_TT);
-				contractPayment.setPaymentTerm(paymentTerm);
-			}
+			
+		    if(contractIdBox.getValue()==null){
+                NotificationUtil.error("Contract Ref can not be bull");
+                return;
+            }
+          
+            Item ig = (Item)modeBox.getValue();
+            contractPayment.setPaymentTerm(ig);
+            contractPayment.setContractId(((Contract) contractIdBox.getValue()).getId());
+	            
 			contractPaymentService.save(contractPayment);
 			
 			submitAfter();
