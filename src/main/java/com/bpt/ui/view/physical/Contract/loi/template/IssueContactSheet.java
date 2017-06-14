@@ -2,6 +2,7 @@ package com.bpt.ui.view.physical.Contract.loi.template;
 
 import java.text.DecimalFormat;
 import java.text.SimpleDateFormat;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
@@ -49,19 +50,15 @@ public class IssueContactSheet {
     @Autowired
     private HistoryService historyService;
 	
-	public Map<String, Object> getConfig(Loi loi) {
+	public Map<String, String> getConfig(Loi loi) {
 		// 将信息转换称Map
-		Map<String, Object> loiMap = new HashMap<>();
+		Map<String, String> loiMain = new HashMap<>();
 		
 		SimpleDateFormat sdf = new SimpleDateFormat("yyyy/MM/d");
 		DecimalFormat df = new DecimalFormat("#################0.00###");
-
-		// 主项
-		Map<String, String> loiMain = new HashMap<>();
-		loiMap.put("main", loiMain);
 		
 		if (loi == null) {
-			return loiMap;
+			return loiMain;
 		}
 		
 		Contract contract = loi.getContract();
@@ -119,43 +116,44 @@ public class IssueContactSheet {
 		
 		SimpleDateFormat dateFormat = new SimpleDateFormat("d MMM yyyy", Locale.ENGLISH);
 		
-		List<DisportDeclaration> ddList = 
-				disportDeclarationService.findByResourceCounterpartyResourceAndPortName(resource, disport.getName());
-		for(DisportDeclaration dd:ddList) {
-			StringBuffer blAmount = new StringBuffer();
+		if (disport != null) {
+			List<DisportDeclaration> ddList = 
+					disportDeclarationService.findByResourceCounterpartyResourceAndPortName(resource, disport.getName());
 			
-			List<BLDDMapping> blddList = blDDMappingService.findByDisportDeclaration(dd);
-			for(BLDDMapping bldd : blddList){
-				Ladingbill bl = bldd.getBl();
-				if(bl != null){
-					if (bl.getIssueDate() != null) {
-						loiMain.put("${blDate}", StringUtils.ObjectToString(dateFormat.format(bl.getIssueDate())));
-					} else {
-						loiMain.put("${blDate}", "");
-					}
-					
-					if (bldd.getDisportDeclaration() != null && bldd.getDisportDeclaration().getResource() != null) {
-						Contractresource sellResource = bldd.getDisportDeclaration().getResource();
-						Contract sellContract = sellResource.getContract();
-						if (sellContract.getCounterpartyId() != null) {
-							loiMain.put("${contractParty}", sellContract.getCounterpartyId().getCompanyName());
+			for(DisportDeclaration dd:ddList) {
+				StringBuffer blAmount = new StringBuffer();
+				
+				List<BLDDMapping> blddList = blDDMappingService.findByDisportDeclaration(dd);
+				for(BLDDMapping bldd : blddList){
+					Ladingbill bl = bldd.getBl();
+					if(bl != null){
+						if (bl.getIssueDate() != null) {
+							loiMain.put("${blDate}", dateFormat.format(bl.getIssueDate()));
 						} else {
-							loiMain.put("${contractParty}", "");
+							loiMain.put("${blDate}", "");
 						}
 						
-						if (sellContract.getShipCounterpartyId() != null) {
-							loiMain.put("${{lcParty}", sellContract.getShipCounterpartyId().getCompanyName());
-						} else {
-							loiMain.put("${{lcParty}", "");
-						}
-						
-						List<LcResourceMapping> lcResourceMappings = lcResourceService.findByResource(sellResource);
-						
-						for(LcResourceMapping lcMap:lcResourceMappings){
-							if(lcMap.getLetterofcredit().getStatus().getId()!=ItemConstants.ITEM_LC_BANK_Cancel 
-									&& lcMap.getLetterofcredit().getStatus().getId()!=ItemConstants.ITEM_LC_BANK_REJECT){
-								if (lcMap.getLetterofcredit() != null 
-										&& lcMap.getLetterofcredit().getStatus() != null) {
+						if (bldd.getDisportDeclaration() != null && bldd.getDisportDeclaration().getResource() != null) {
+							Contractresource sellResource = bldd.getDisportDeclaration().getResource();
+							Contract sellContract = sellResource.getContract();
+							
+							if (sellContract.getCounterpartyId() != null) {
+								loiMain.put("${contractParty}", sellContract.getCounterpartyId().getCompanyName());
+							} else {
+								loiMain.put("${contractParty}", "");
+							}
+							
+							if (sellContract.getShipCounterpartyId() != null) {
+								loiMain.put("${lcParty}", sellContract.getShipCounterpartyId().getCompanyName());
+							} else {
+								loiMain.put("${lcParty}", "");
+							}
+							
+							List<LcResourceMapping> lcResourceMappings = lcResourceService.findByResource(sellResource);
+							for(LcResourceMapping lcMap:lcResourceMappings){
+								if(lcMap.getLetterofcredit().getStatus() != null
+										&& lcMap.getLetterofcredit().getStatus().getId() != ItemConstants.ITEM_LC_BANK_Cancel 
+										&& lcMap.getLetterofcredit().getStatus().getId() != ItemConstants.ITEM_LC_BANK_REJECT){
 									loiMain.put("${lcStatus}", lcMap.getLetterofcredit().getStatus().getName());
 								} else {
 									loiMain.put("${lcStatus}", "");
@@ -163,30 +161,46 @@ public class IssueContactSheet {
 							}
 						}
 					}
+					
+					blAmount.append(df.format(bldd.getAmount())).append(uint).append("/");
 				}
 				
-				blAmount.append(df.format(bldd.getAmount())).append(uint).append("/");
-			}
+				if(!StringUtils.isTrimEmpty(blAmount.toString())){
+					String amout = blAmount.toString();
+					loiMain.put("${blAmount}", amout.substring(0, amout.length() - 1));
+				} else {
+					loiMain.put("${blAmount}", "");
+				}
+				
+				if (dd.getDisportAgent() != null) {
+					loiMain.put("${disportAgent}", dd.getDisportAgent().getCompanyName());
+				} else {
+					loiMain.put("${disportAgent}", "");
+				}
+				
+				if (dd.getAgentNominator() != null) {
+					loiMain.put("${agentNominator}", dd.getAgentNominator().getCompanyName());
+				} else {
+					loiMain.put("${agentNominator}", "");
+				}
 			
-			if(!StringUtils.isTrimEmpty(blAmount.toString())){
-				String amout = blAmount.toString();
-				loiMain.put("${blAmount}", amout.substring(0, amout.length() - 1));
-			} else {
-				loiMain.put("${blAmount}", "");
-			}
-			
-			if (dd.getDisportAgent() != null) {
-				loiMain.put("${disportAgent}", dd.getDisportAgent().getCompanyName());
-			} else {
-				loiMain.put("${disportAgent}", "");
-			}
-			
-			if (dd.getAgentNominator() != null) {
-				loiMain.put("${agentNominator}", dd.getAgentNominator().getCompanyName());
-			} else {
-				loiMain.put("${agentNominator}", "");
 			}
 		}
+		
+		if (loiMain.get("${blDate}") == null)
+			loiMain.put("${blDate}", "");
+		if (loiMain.get("${blAmount}") == null)
+			loiMain.put("${blAmount}", "");
+		if (loiMain.get("${disportAgent}") == null)
+			loiMain.put("${disportAgent}", "");
+		if (loiMain.get("${agentNominator}") == null)
+			loiMain.put("${agentNominator}", "");
+		if (loiMain.get("${contractParty}") == null)
+			loiMain.put("${contractParty}", "");
+		if (loiMain.get("${lcParty}") == null)
+			loiMain.put("${lcParty}", "");
+		if (loiMain.get("${lcStatus}") == null)
+			loiMain.put("${lcStatus}", "");
 		
 		if(loi.getIssuer() != null){
 			loiMain.put("${issuer}", loi.getIssuer().getCompanyName());
@@ -212,11 +226,7 @@ public class IssueContactSheet {
 			loiMain.put("${importDeliver}", "");
 		}
 		
-		if(loi.getRemark() != null){
-			loiMain.put("${remark}", loi.getRemark());
-		}else{
-			loiMain.put("${remark}", "");
-		}
+		loiMain.put("${remark}", StringUtils.ObjectToString(loi.getRemark()));
 		
 		List<HistoricProcessInstance> historicProcessInstances = historyService
                 .createHistoricProcessInstanceQuery()
@@ -232,8 +242,8 @@ public class IssueContactSheet {
 					.processInstanceId(hpi.getId()).variableName("eventUser").singleResult()
 					.getValue();
             
-            loiMap.put("${SubmitOperator}", userName);
-            loiMap.put("${SubmitTime}", sdf.format(hpi.getStartTime()));
+            loiMain.put("${SubmitOperator}", userName);
+            loiMain.put("${SubmitTime}", sdf.format(hpi.getStartTime()));
             
             List<HistoricTaskInstance> tasks = 
                     historyService
@@ -245,8 +255,8 @@ public class IssueContactSheet {
                 String taskName = task.getName().replaceAll("\\s+", "");
                 
                 if(task.getEndTime()!=null){
-                    loiMap.put("${"+ taskName +"Operator}", task.getAssignee());
-                	loiMap.put("${"+ taskName +"Time}", sdf.format(task.getEndTime()));
+                    loiMain.put("${"+ taskName +"Operator}", task.getAssignee());
+                	loiMain.put("${"+ taskName +"Time}", sdf.format(task.getEndTime()));
                 }
                 
                 List<HistoricVariableInstance> variables = 
@@ -260,10 +270,10 @@ public class IssueContactSheet {
  
                     switch (historicVariableInstance.getVariableName()) {
                     case "result":
-                        loiMap.put("${"+ taskName +"Result}", value);
+                        loiMain.put("${"+ taskName +"Result}", value);
                         break;
                     case "memo":
-                        loiMap.put("${"+ taskName +"Comment}", value);
+                        loiMain.put("${"+ taskName +"Comment}", value);
                         break;
                     default:
                         break;
@@ -273,39 +283,39 @@ public class IssueContactSheet {
         
         }
         
-        if (loiMap.get("${SubmitOperator}") == null) {
-        	loiMap.put("${SubmitOperator}", "");
-        	 loiMap.put("${SubmitTime}", "");
+        if (loiMain.get("${SubmitOperator}") == null) {
+        	loiMain.put("${SubmitOperator}", "");
+        	 loiMain.put("${SubmitTime}", "");
         }
         
-        if (loiMap.get("${TeamLeaderApproveOperator}") == null) {
-            loiMap.put("${TeamLeaderApproveOperator}", "");
-            loiMap.put("${TeamLeaderApproveTime}", "");
-            loiMap.put("${TeamLeaderApproveResult}", "");
-            loiMap.put("${TeamLeaderApproveComment}", "");
+        if (loiMain.get("${TeamLeaderApproveOperator}") == null) {
+            loiMain.put("${TeamLeaderApproveOperator}", "");
+            loiMain.put("${TeamLeaderApproveTime}", "");
+            loiMain.put("${TeamLeaderApproveResult}", "");
+            loiMain.put("${TeamLeaderApproveComment}", "");
         }
         
-        if (loiMap.get("${BizDeptMgrApproveOperator}") == null) {
-            loiMap.put("${BizDeptMgrApproveOperator}", "");
-            loiMap.put("${BizDeptMgrApproveTime}", "");
-            loiMap.put("${BizDeptMgrApproveResult}", "");
-            loiMap.put("${BizDeptMgrApproveComment}", "");
+        if (loiMain.get("${BizDeptMgrApproveOperator}") == null) {
+            loiMain.put("${BizDeptMgrApproveOperator}", "");
+            loiMain.put("${BizDeptMgrApproveTime}", "");
+            loiMain.put("${BizDeptMgrApproveResult}", "");
+            loiMain.put("${BizDeptMgrApproveComment}", "");
         }
         
-        if (loiMap.get("${RiskDeptMgrApproveOperator}") == null) {
-            loiMap.put("${RiskDeptMgrApproveOperator}", "");
-            loiMap.put("${RiskDeptMgrApproveTime}", "");
-            loiMap.put("${RiskDeptMgrApproveResult}", "");
-            loiMap.put("${RiskDeptMgrApproveComment}", "");
+        if (loiMain.get("${RiskDeptMgrApproveOperator}") == null) {
+            loiMain.put("${RiskDeptMgrApproveOperator}", "");
+            loiMain.put("${RiskDeptMgrApproveTime}", "");
+            loiMain.put("${RiskDeptMgrApproveResult}", "");
+            loiMain.put("${RiskDeptMgrApproveComment}", "");
         }
         
-        if (loiMap.get("${FinDeptMgrApproveOperator}") == null) {
-            loiMap.put("${FinDeptMgrApproveOperator}", "");
-            loiMap.put("${FinDeptMgrApproveTime}", "");
-            loiMap.put("${FinDeptMgrApproveResult}", "");
-            loiMap.put("${FinDeptMgrApproveComment}", "");
+        if (loiMain.get("${FinDeptMgrApproveOperator}") == null) {
+            loiMain.put("${FinDeptMgrApproveOperator}", "");
+            loiMain.put("${FinDeptMgrApproveTime}", "");
+            loiMain.put("${FinDeptMgrApproveResult}", "");
+            loiMain.put("${FinDeptMgrApproveComment}", "");
         }
 
-		return loiMap;
+		return loiMain;
 	}
 }
