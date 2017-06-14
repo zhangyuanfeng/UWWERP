@@ -33,6 +33,10 @@ public class ContractAmend implements Serializable {
 
 	@Column(name = "contract_id")
 	private String contractId;
+	
+	@ManyToOne(fetch = FetchType.EAGER)
+	@JoinColumn(name = "contract_amend_id")
+	private Contract contract;
 
 	@ManyToOne(fetch = FetchType.EAGER)
 	@JoinColumn(name = "contract_type_id")
@@ -167,6 +171,10 @@ public class ContractAmend implements Serializable {
 
 	@Column(name = "offer_confirmation_date")
 	private Date offerConfirmationDate;
+	
+	@Column(name = "version")
+	private Integer version;
+
 
 	public ContractAmend() {
 	}
@@ -489,6 +497,22 @@ public class ContractAmend implements Serializable {
 
 	public void setOfferConfirmationDate(Date offerConfirmationDate) {
 		this.offerConfirmationDate = offerConfirmationDate;
+	}
+	
+	public Integer getVersion() {
+		return version;
+	}
+
+	public void setVersion(Integer version) {
+		this.version = version;
+	}
+
+	public Contract getContract() {
+		return contract;
+	}
+
+	public void setContract(Contract contract) {
+		this.contract = contract;
 	}
 
 	@Override

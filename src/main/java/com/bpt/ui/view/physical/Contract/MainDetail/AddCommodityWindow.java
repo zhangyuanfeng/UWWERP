@@ -1948,47 +1948,8 @@ public class AddCommodityWindow extends Window {
 
 		} else {
 
-			// åˆ é™¤qpæ•°æ®
-			// å…ˆåˆ é™¤æ‰€æœ‰å·²ç»å­˜åœ¨çš„è®°å½•
-
-			// æ›´æ–°æ“ä½œ
-
-			// Amend功能主要处理这个
-			if (resourceItem.getContract().getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractAmend
-					|| resourceItem.getContract().getStatusId()
-							.getId() == ItemConstants.CONTRACT_STATUS_ContractAmendReject) {
-
-				ContractresourceAmend contractresourceAmend = new ContractresourceAmend();
-				BeanUtils.copyProperties(resourceItem, contractresourceAmend);
-				contractresourceAmendService.save(contractresourceAmend);
-
-				// 重建amend的价格信息
-				contractResourcePriceAmendService.deleteByResourceId(contractresourceAmend.getId());
-
-				List<ContractResourcePrice> prices = resourceItem.getContractResourcePrices();
-				for (ContractResourcePrice price : prices) {
-					ContractResourcePriceAmend contractResourcePriceAmend = new ContractResourcePriceAmend();
-					BeanUtils.copyProperties(price, contractResourcePriceAmend);
-					contractResourcePriceAmend.setContractResourceAmend(contractresourceAmend);
-					contractResourcePriceAmend = contractResourcePriceAmendService.save(contractResourcePriceAmend);
-					List<ResourcePriceQp> qps = price.getResourcePriceQps();
-					for (ResourcePriceQp qp : qps) {
-						ResourcePriceQpAmend resourcePriceQpAmend = new ResourcePriceQpAmend();
-						BeanUtils.copyProperties(qp, resourcePriceQpAmend);
-						// resourcePriceQpAmend.setContractResourcePriceAmend(contractResourcePriceAmend);
-						resourcePriceQpAmend.setContractresourcePriceId(contractResourcePriceAmend.getId());
-						resourcePriceQpAmendService.save(resourcePriceQpAmend);
-					}
-				}
-				resourceItem = contractresourceService.findById(resourceItem.getId());
-			} else {
-				// 正常修改状态下 才重建原有的价格信息
-				// resourcePriceQPService.deleteByContractresource(resourceItem);
-				// contractresourcePriceService.deleteByContractResource(resourceItem);
-
-				resourceItem = contractresourceService.save(resourceItem);
-			}
-
+			resourceItem = contractresourceService.save(resourceItem);
+			
 			Item contractEvent = new Item();
 			contractEvent.setId(ItemConstants.ITEM_CONTRACT);
 			ContractShipmentEvent contractShipEvent = contractShipmentEventService

@@ -55,6 +55,7 @@ public class ContractAmendService {
 
 	@Autowired
 	private ResourcePriceQpAmendService resourcePriceQpAmendService;
+	
 
 	public ContractAmend save(ContractAmend contractAmend) {
 		ContractAmend tmp = contractAmendRepository.findOne(contractAmend.getId());
@@ -64,9 +65,17 @@ public class ContractAmendService {
 	public ContractAmend findOne(int id) {
 		return contractAmendRepository.findOne(id);
 	}
+	
+	public ContractAmend findLatestAmend(Integer id) {
+		return contractAmendRepository.findLatestVersionByContract(id);
+	}
 
 	public void delete(int id) {
 		contractAmendRepository.delete(id);
+	}
+	
+	public Integer findMaxVersion(Contract contract){
+		return contractAmendRepository.findMaxVersionByContract(contract);
 	}
 
 	/**
