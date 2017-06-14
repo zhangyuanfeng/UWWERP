@@ -5,6 +5,8 @@ import java.util.List;
 
 import javax.annotation.PostConstruct;
 
+import org.activiti.engine.HistoryService;
+import org.activiti.engine.history.HistoricProcessInstance;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 import org.springframework.context.annotation.Scope;
@@ -21,6 +23,7 @@ import com.bpt.ui.view.physical.Contract.Payment.AddContractPaymentWindow;
 import com.bpt.ui.view.physical.Contract.Payment.BrowsePaymentWindow;
 import com.bpt.ui.view.physical.Contract.Payment.PaymentDecorator;
 import com.bpt.ui.view.physical.Contract.Payment.PaymentView;
+import com.bpt.ui.view.physical.Contract.log.LogWindow;
 import com.bpt.util.NotificationUtil;
 import com.constant.ItemConstants;
 import com.constant.StringConstants;
@@ -59,6 +62,8 @@ public class PaymentSearch extends CustomComponent {
 	private ContractPaymentService contractPaymentService;
 	@Autowired
 	private ItemService itemService;
+	@Autowired
+	private HistoryService historyService;
 
 	private PaymentView paymentView;
 	private MenuBar statusMenuBar;
@@ -203,6 +208,31 @@ public class PaymentSearch extends CustomComponent {
 					editButton.setStyleName("link erp-txt-blue");
 					operationLayout.addComponents(editButton);
 				}
+				
+				if(paymentResponse.getStatusName().equals("Pending Approval")){
+					Button queryBtn = new Button("Query");
+					operationLayout.addComponent(queryBtn);
+					queryBtn.addStyleName("link erp-txt-blue");
+					queryBtn.addClickListener((e)->{
+						List<HistoricProcessInstance> paymentHistoricProcessInstances = historyService
+								.createHistoricProcessInstanceQuery()
+								// 流程定义名称
+								.processDefinitionKey("PaymentConfirm")
+								// 数据类型
+								.variableValueEquals("eventType", "Payment")
+								// 数据主键
+								.variableValueEquals("eventId", paymentResponse.getPaymentId().toString()).list();
+						
+						for(HistoricProcessInstance historicProcessInstance : paymentHistoricProcessInstances){
+							Window window = context.getBean(LogWindow.class, historicProcessInstance);
+							UI.getCurrent().addWindow(window);
+						}
+						
+						
+					});
+					
+				}
+				
 				
 				if (paymentResponse.getStatusId() != null
 						&& paymentResponse.getStatusId() == ItemConstants.ITEM_APPROVED
