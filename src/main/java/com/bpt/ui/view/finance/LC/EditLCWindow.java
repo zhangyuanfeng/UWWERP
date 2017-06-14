@@ -617,7 +617,7 @@ public class EditLCWindow extends Window {
 		table.setContainerDataSource(LcResourceMappingContainer);
 
 		table.setColumnHeader("contractRef", StringConstants.RESOURCE_REF);
-		table.setColumnHeader("resourceRef","Resource Ref");
+		// table.setColumnHeader("resourceRef","Resource Ref");
 		table.setColumnHeader("quantity", "Total Quantity");
 		table.setColumnHeader("allquantity", "Quantity");
 		table.setColumnHeader("price", "Provisional Price");
@@ -625,7 +625,14 @@ public class EditLCWindow extends Window {
 		// table.setColumnHeader("totalamount","Total Amount");
 		// table.setColumnHeader("latestShipmentDate","Latest Shipment Date");
 
-		table.addGeneratedColumn("contractRef", new ColumnGenerator() { 
+		table.addGeneratedColumn("contractRef", new ColumnGenerator() { // or
+																		// instead
+																		// of
+																		// "Action"
+																		// you
+																		// can
+																		// add
+																		// ""
 			@Override
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
 				LcResourceMapping elementData = (LcResourceMapping) itemId;
@@ -712,7 +719,7 @@ public class EditLCWindow extends Window {
 		 */
 		// table.setVisibleColumns("contractRef","quantity","allquantity",
 		// "price","ppCalculation", "latestShipmentDate");
-		table.setVisibleColumns("contractRef","resourceRef", "quantity", "allquantity", "price", "ppCalculation");
+		table.setVisibleColumns("contractRef", "quantity", "allquantity", "price", "ppCalculation");
 		table.setPageLength(table.getItemIds().size());
 
 		return table;
