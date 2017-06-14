@@ -1327,4 +1327,7 @@ public class StringConstants {
 	public static final String LongTermContractExpired_Date = "Long Term Contract Expired Date";
 	public static final String LongTermContract_Detail = "Long Term Contract Detail";
 	public static final String LongTermContractCreate_Date = "Long Term Contract Create Date";
+	
+	// 模版名称
+	public static final String ContractPaymentWordTemplateName = "PaymentWord20170601.docx";
 }

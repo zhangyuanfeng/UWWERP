@@ -408,11 +408,8 @@ public class PaymentApproveView extends CustomComponent {
 
 		// 初始化模版下载
 		ContractPaymentTemplate template = (ContractPaymentTemplate) context.getBean(ContractPaymentWordTemplate.class);
-		template.initData(contractPayment, "PaymentWord20170501.docx");
+		template.initData(contractPayment, StringConstants.ContractPaymentWordTemplateName);
 
-		String counterPartyCode = "";
-		if (contractPayment.getCounterparty() != null)
-			counterPartyCode = contractPayment.getCounterparty().getCompanyCode();
 		FileDownloader fileDownloader = new FileDownloader(
 				new StreamResource(template, contractPayment.getPaymentRef() + "付款联系单.docx"));
 		fileDownloader.extend(downloadFile);
