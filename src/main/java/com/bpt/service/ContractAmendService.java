@@ -58,7 +58,6 @@ public class ContractAmendService {
 	
 
 	public ContractAmend save(ContractAmend contractAmend) {
-		ContractAmend tmp = contractAmendRepository.findOne(contractAmend.getId());
 		return contractAmendRepository.save(contractAmend);
 	}
 

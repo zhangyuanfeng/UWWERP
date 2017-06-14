@@ -930,13 +930,12 @@ public class ContractDetailMainView extends CustomComponent {
 			box.close();
 			ContractStatus status = contractStatusService.findById(ItemConstants.CONTRACT_STATUS_ContractAmend);
 			ContractAmend contractAmend = new ContractAmend();
-			BeanUtils.copyProperties(contract, contractAmend);
+			BeanUtils.copyProperties(contract, contractAmend,"id");
 			contractAmend.setContract(contract);
 			Integer version = contractAmendService.findMaxVersion(contract);
 			if(version == null){
 				version = 1;
 			}
-			contractAmend.setId(null);
 			contractAmend.setVersion(version);
 			contractAmendService.save(contractAmend);
 			contract.setStatusId(status);
@@ -945,22 +944,23 @@ public class ContractDetailMainView extends CustomComponent {
 			List<Contractresource> contractresourceList = contractresourceService.findByContract(contract);
 			for(Contractresource contractresource : contractresourceList){
 				ContractresourceAmend contractresourceAmend = new ContractresourceAmend();
-				BeanUtils.copyProperties(contractresource, contractresourceAmend);
+				BeanUtils.copyProperties(contractresource, contractresourceAmend,"id");
 				contractresourceAmend.setContractAmend(contractAmend);
 				contractresourceAmendService.save(contractresourceAmend);
 				
 				List<ContractResourcePrice> contractResourcePriceList = contractresourcePriceService.findByContractRresource(contractresource);
 				for(ContractResourcePrice contractResourcePrice:contractResourcePriceList){
 					ContractResourcePriceAmend contractResourcePriceAmend = new ContractResourcePriceAmend();
-					BeanUtils.copyProperties(contractResourcePrice, contractResourcePriceAmend);
+					BeanUtils.copyProperties(contractResourcePrice, contractResourcePriceAmend,"id");
 					contractResourcePriceAmend.setContractResourceAmend(contractresourceAmend);
 					contractResourcePriceAmendService.save(contractResourcePriceAmend);
 					
 					List<ResourcePriceQp> resourcePriceQpList = resourcePriceQPService.findByContractResourcePrice(contractResourcePrice);
 					for(ResourcePriceQp resourcePriceQp:resourcePriceQpList){
 						ResourcePriceQpAmend resourcePriceQpAmend = new ResourcePriceQpAmend();
-						BeanUtils.copyProperties(resourcePriceQp, resourcePriceQpAmend);
+						BeanUtils.copyProperties(resourcePriceQp, resourcePriceQpAmend,"id");
 						resourcePriceQpAmend.setContractresourcePriceId(contractResourcePriceAmend.getId());
+						resourcePriceQpAmendService.save(resourcePriceQpAmend);
 					}
 				}
 			}
@@ -2853,9 +2853,9 @@ public class ContractDetailMainView extends CustomComponent {
 		}
 
 		if (amendResource != null) {
-			amendProvisionalPriceList = contractResourcePriceAmendService.findByResourceIdType(resourceItem.getId(),
+			amendProvisionalPriceList = contractResourcePriceAmendService.findByResourceIdType(amendResource.getId(),
 					ItemConstants.ITEM_PROVISIONAL_PRICE);
-			amendFinalPriceList = contractResourcePriceAmendService.findByResourceIdType(resourceItem.getId(),
+			amendFinalPriceList = contractResourcePriceAmendService.findByResourceIdType(amendResource.getId(),
 					ItemConstants.ITEM_FINAL_PRICE);
 		}
 
@@ -3494,13 +3494,6 @@ public class ContractDetailMainView extends CustomComponent {
 		Table provisionalPriceTable = new Table();
 
 		provisionalPriceTable.addStyleName("erp-table erp-table-striped");
-		if ((contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractAmend
-				|| contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractAmendPost
-				|| contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractAmendReject)
-				&& amendResource != null && amendProvisionalPriceList != null) {
-			provisionalPriceTable.addStyleName("erp-table erp-table-striped erp-table-border-red");
-		}
-
 		provisionalPriceTable.setCaption("Provisional Price");
 		provisionalPriceTable.setWidth("90%");
 		BeanItemContainer provisionalPriceContainer = new BeanItemContainer<ContractResourcePrice>(
@@ -3551,12 +3544,7 @@ public class ContractDetailMainView extends CustomComponent {
 				HorizontalLayout operationLayout = new HorizontalLayout();
 				Button editBtn = new Button("Edit");
 				editBtn.setStyleName("link");
-				// amend状态下 价格不允许直接修改
-				if ((contract.getStatusId().getId() != ItemConstants.CONTRACT_STATUS_ContractAmend
-						&& contract.getStatusId().getId() != ItemConstants.CONTRACT_STATUS_ContractAmendPost
-						&& contract.getStatusId().getId() != ItemConstants.CONTRACT_STATUS_ContractAmendReject)) {
-					operationLayout.addComponents(editBtn);
-				}
+				operationLayout.addComponents(editBtn);
 				editBtn.addClickListener(e -> {
 					// confirm状态求privisional price可以修改 BE-493
 					AmendPriceComponentWindow editPriceComponentWindow = new AmendPriceComponentWindow(context);
@@ -3593,8 +3581,8 @@ public class ContractDetailMainView extends CustomComponent {
 				|| contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractAmendReject)
 				&& amendResource != null && amendProvisionalPriceList != null && amendProvisionalPriceList.size() > 0) {
 			Table amendProvisionalPriceTable = new Table();
-			amendProvisionalPriceTable.addStyleName("erp-table erp-table-striped");
-			amendProvisionalPriceTable.setCaption("Provisional Price");
+			amendProvisionalPriceTable.addStyleName("erp-table erp-table-striped erp-table-border-red");
+			amendProvisionalPriceTable.setCaption("Old Provisional Price");
 			amendProvisionalPriceTable.setWidth("90%");
 			BeanItemContainer<ContractResourcePriceAmend> amendProvisionalPriceContainer = new BeanItemContainer<ContractResourcePriceAmend>(
 					ContractResourcePriceAmend.class);
@@ -3676,12 +3664,6 @@ public class ContractDetailMainView extends CustomComponent {
 
 		Table finalPriceTable = new Table();
 		finalPriceTable.addStyleName("erp-table erp-table-striped");
-		if ((contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractAmend
-				|| contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractAmendPost
-				|| contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractAmendReject)
-				&& amendResource != null && amendFinalPriceList != null && amendFinalPriceList.size() > 0) {
-			finalPriceTable.addStyleName("erp-table erp-table-striped erp-table-border-red");
-		}
 		finalPriceTable.setCaption("Final Price");
 		finalPriceTable.setWidth("90%");
 		BeanItemContainer finalPriceContainer = new BeanItemContainer<ContractResourcePrice>(
@@ -3781,8 +3763,8 @@ public class ContractDetailMainView extends CustomComponent {
 
 			// amend以后的数据展示
 			Table amendFinalPriceTable = new Table();
-			amendFinalPriceTable.addStyleName("erp-table erp-table-striped");
-			amendFinalPriceTable.setCaption("Final Price");
+			amendFinalPriceTable.addStyleName("erp-table erp-table-striped erp-table-border-red");
+			amendFinalPriceTable.setCaption("Old Final Price");
 			amendFinalPriceTable.setWidth("90%");
 			BeanItemContainer<ContractResourcePriceAmend> amendFinalPriceContainer = new BeanItemContainer<ContractResourcePriceAmend>(
 					ContractResourcePriceAmend.class);
