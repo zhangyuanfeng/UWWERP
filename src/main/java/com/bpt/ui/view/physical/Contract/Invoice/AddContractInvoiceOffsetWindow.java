@@ -107,17 +107,17 @@ public class AddContractInvoiceOffsetWindow extends Window {
 			List<ContractInvoice> contractInvoices = contractInvoiceService
 					.findByInvoiceByCompanyAndContract(companyCode, contractId);
 
-//			for (ContractInvoice contractInvo : contractInvoices) {
-//				// 自己不再关联自己
-//				if (contractInvo.getId().equals(this.contractInvoice.getId()))
-//					continue;
-//				// Offset发票只能选择相同Payment_Role的发票Offset
-//				if(contractInvoice!=null||contractInvoice.getPaymentRole().getName().equals(contractInvo.getPaymentRole().getName())){
-//					invoiceContainer.addItem(contractInvo);
-//				}
-//				
-//				
-//			}
+			for (ContractInvoice contractInvo : contractInvoices) {
+				// 自己不再关联自己
+				if (contractInvo.getId().equals(this.contractInvoice.getId()))
+					continue;
+				// Offset发票只能选择相同Payment_Role的发票Offset
+				if(contractInvoice!=null){
+					invoiceContainer.addItem(contractInvo);
+				}
+				
+				
+			}
 		});
 		submit.addClickListener(e -> {
 			submit.setEnabled(false);
