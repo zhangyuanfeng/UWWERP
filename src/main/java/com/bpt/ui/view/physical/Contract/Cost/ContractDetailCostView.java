@@ -188,7 +188,14 @@ public class ContractDetailCostView extends CustomComponent implements CostRefre
 					return new Label();
 			}
 		});
+		table.addGeneratedColumn("unit_price", new ColumnGenerator() {
+			@Override
+			public Object generateCell(final Table source, final Object itemId, Object columnId) {
+				ContractCost elementData = (ContractCost) itemId;
+				 return source.getItem(itemId).getItemProperty(columnId).getValue();
 
+			}
+		});
 		table.addGeneratedColumn("currency", new ColumnGenerator() {
 			@Override
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
