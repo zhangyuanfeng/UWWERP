@@ -184,7 +184,7 @@ public class InvoiceApproveView extends CustomComponent implements LinkInvoiceSe
 		gridLayout.setComponentAlignment(detail, Alignment.MIDDLE_CENTER);
 		detailValue = new Label();
 		detailValue.addStyleName("erp-form-control");
-		gridLayout.addComponent(detailValue, 3, 2, 5, 2);
+		gridLayout.addComponent(detailValue, 3, 2);
 
 		Label paymentRole = new Label(StringConstants.Payment_Role);
 		paymentRole.addStyleName("erp-control-label");
@@ -234,7 +234,7 @@ public class InvoiceApproveView extends CustomComponent implements LinkInvoiceSe
 		table.addContainerProperty("costId", Label.class, null);
 
 		table.setVisibleColumns("contractRef", "resrouceRef", "costId", "costType", "counterParty", "costDetail",
-				"paymentRole", "amount", "balAmount", "percentage", "payAmount", "currency");
+				"paymentRole", "amount", "balAmount", "percentage", "unitPrice","payAmount", "currency");
 		table.setWidth("100%");
 		mainLayout.addComponent(table);
 
@@ -494,7 +494,7 @@ public class InvoiceApproveView extends CustomComponent implements LinkInvoiceSe
 			linesTypical[3] = costType;
 			linesTypical[5] = costDetail;
 			linesTypical[4] = counterParty;
-			linesTypical[5] = costDetail;
+//			linesTypical[5] = costDetail;
 			linesTypical[6] = paymentRole;
 			linesTypical[7] = amount;
 			linesTypical[8] = balAmount;
@@ -527,8 +527,9 @@ public class InvoiceApproveView extends CustomComponent implements LinkInvoiceSe
 		if (contractInvoice.getCounterpartyId() != null) {
 			setCounterParty();
 		}
-		calculateAmount();
-
+//		calculateAmount();
+		AmountValue.setValue(df.format(contractInvoice.getAmount()));
+		
 		contractEventFileContainer.removeAllItems();
 		contractEventFileContainer
 				.addAll(contractEventFileService.findByEventLinkTypeAndEventLinkId("Invoice", contractInvoice.getId()));
