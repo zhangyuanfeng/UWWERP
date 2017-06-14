@@ -91,17 +91,17 @@ public class PaymentSearch extends CustomComponent {
 			StringBuffer refSB = new StringBuffer();
 			for (ResourceResponse resourceResponse :resourceResponses) {
 				if (!idSet.contains(resourceResponse.getContractRef())) {
-					idSet.add(resourceResponse.getContractRef());
-					
-					idSB.append(idSet.size() > 0 ? "" : ",")
+					idSB.append(idSet.size() > 0 ? "/" : "")
 					.append((String) resourceResponse.getContractRef());
+					
+					idSet.add(resourceResponse.getContractRef());
 				}
 				
 				if (!refSet.contains(resourceResponse.getResourceRef())) {
-					refSet.add(resourceResponse.getResourceRef());
-					
-					refSB.append(refSet.size() > 0 ? "" : ",")
+					refSB.append(refSet.size() > 0 ? "/" : "")
 					.append((String) resourceResponse.getResourceRef());
+					
+					refSet.add(resourceResponse.getResourceRef());
 				}
 			}
 			
