@@ -33,7 +33,6 @@ import org.springframework.stereotype.Component;
 import org.springframework.util.ObjectUtils;
 
 import com.bpt.configure.FtpHelper;
-import com.bpt.entity.CompanyTeam;
 import com.bpt.entity.Contract;
 import com.bpt.entity.ContractCost;
 import com.bpt.entity.ContractInvoice;
@@ -44,12 +43,14 @@ import com.bpt.entity.ContractShipmentEvent;
 import com.bpt.entity.Contractresource;
 import com.bpt.entity.Item;
 import com.bpt.entity.Ladingbill;
-import com.bpt.entity.User;
+import com.bpt.entity.LcResourceMapping;
+import com.bpt.entity.Letterofcredit;
 import com.bpt.service.BillLadingService;
 import com.bpt.service.ContractInvoiceDetailService;
 import com.bpt.service.ContractPaymentDetailService;
 import com.bpt.service.ContractShipmentEventService;
 import com.bpt.service.ContractresourceService;
+import com.bpt.service.LCResourceService;
 import com.bpt.service.UserMemeberService;
 import com.bpt.util.StringUtils;
 import com.constant.ItemConstants;
@@ -75,6 +76,8 @@ public class ContractPaymentWordTemplate implements ContractPaymentTemplate {
     @Autowired
     private ContractresourceService contractresourceService;
     @Autowired
+    private LCResourceService lcResourceService;
+    @Autowired
     private UserMemeberService userMemberService;
     @Autowired
     private HistoryService historyService;
@@ -88,16 +91,8 @@ public class ContractPaymentWordTemplate implements ContractPaymentTemplate {
     	// 将信息转换称Map
         Map<String, String> contractPaymentMap = new HashMap<>();
         
-    	CompanyTeam department = null;
-        User requester = contractPayment.getRequester();
-        if (requester != null) {
-        	List<CompanyTeam> teamList = userMemberService.findTeamByUserAndDepartmentName(requester, "Business Department");
-            
-            if (!ObjectUtils.isEmpty(teamList)) {
-            	department = teamList.get(0);
-            }
-        }
- 
+        // 部门
+        StringBuffer departmentName = new StringBuffer();
         // 船名
         StringBuffer shipName = new StringBuffer();
         // 资源编号
@@ -117,6 +112,11 @@ public class ContractPaymentWordTemplate implements ContractPaymentTemplate {
         StringBuffer quantity = new StringBuffer();
         // 下家
         StringBuffer regardAs = new StringBuffer();
+        // 信用证号
+        StringBuffer lcNO = new StringBuffer();
+        // 开证行
+        StringBuffer bankName = new StringBuffer();
+
         
         // 设置船信息
         Item eventType = new Item();
@@ -214,13 +214,19 @@ public class ContractPaymentWordTemplate implements ContractPaymentTemplate {
             .append(count == 0 ? "" : (char) 10);
             
             if (contract != null && !contractSet.contains(contract.getId())) {
-            	countractRef.append(contract == null ? "" : contract.getContractId()).append("/");
+            	countractRef.append(contract.getContractId()).append("/");
+            	
+            	if (contract.getCostCenter() != null) {
+                	departmentName.append(contract.getCostCenter().getName()).append("/");
+                }
             }
+            
             
             count ++;
         }
  
         deleteChar(countractRef);
+        deleteChar(departmentName);
         
         count = 0;
         List<Contractresource> cpresourceList = new ArrayList<Contractresource>();
@@ -285,11 +291,31 @@ public class ContractPaymentWordTemplate implements ContractPaymentTemplate {
         		cpresourceList.add(resource);
         		resourceRefSet.add(resource.getResourceRef());
         	}
+        	
+        	List<LcResourceMapping> mapList = lcResourceService.findByResource(contractresource);
+        	for (LcResourceMapping map : mapList) {
+        		if (map.getLetterofcredit() == null)
+        			continue;
+        		
+        		Letterofcredit letterofcredit = map.getLetterofcredit();
+        		if (letterofcredit.getStatus() != null
+        				&& letterofcredit.getStatus().getId() == ItemConstants.ITEM_Bank_Issued) {
+            		if (!StringUtils.isTrimEmpty(letterofcredit.getLcReference())) {
+            			lcNO.append(letterofcredit.getLcReference()).append("/");
+            		}
+            		
+            		if (letterofcredit.getIssueBank() != null) {
+            			bankName.append(letterofcredit.getIssueBank().getCompanyName()).append("/");
+            		}
+        		}
+        	}
         }
         
         deleteChar(shipName);
         deleteChar(resourceRef);
         deleteChar(commodityName);
+        deleteChar(lcNO);
+        deleteChar(bankName);
         
         count  = 0;
         for (Contractresource resource : cpresourceList) {
@@ -314,7 +340,7 @@ public class ContractPaymentWordTemplate implements ContractPaymentTemplate {
         contractPaymentMap.put("${CompanyCode}", "PSU");
  
         // 部门 Int. BU
-        contractPaymentMap.put("${DepartmentName}", department == null ? "" : StringUtils.ObjectToString(department.getName()));
+        contractPaymentMap.put("${DepartmentName}", departmentName.toString());
         // 日期
         contractPaymentMap.put("${PaymentDate}",
                 contractPayment.getCreateTime() == null ? "" : contractPayment.getCreateTime().toString());
@@ -332,15 +358,9 @@ public class ContractPaymentWordTemplate implements ContractPaymentTemplate {
         contractPaymentMap.put("${CompanyName}",
                 contractPayment.getCounterparty() == null ? "" : contractPayment.getCounterparty().getCompanyName());
         // 信用证号
-        contractPaymentMap.put("${LCNO}",
-                contractPayment.getLc() == null ? "" : contractPayment.getLc().getLcReference());
+        contractPaymentMap.put("${LCNO}", lcNO.toString());
         // 开证行
-        if (contractPayment.getLc() == null) {
-            contractPaymentMap.put("${BankName}", "");
-        } else {
-            contractPaymentMap.put("${BankName}", contractPayment.getLc().getIssueBank() == null ? ""
-                    : contractPayment.getLc().getIssueBank().getCompanyName());
-        }
+        contractPaymentMap.put("${BankName}", bankName.toString());
         // 提单量
         contractPaymentMap.put("${Quantity}", quantity.toString());
         // 提单日期
@@ -368,14 +388,6 @@ public class ContractPaymentWordTemplate implements ContractPaymentTemplate {
         contractPaymentMap.put("${DueDate}",
                 contractPayment.getPaymentDueDate() == null ? "" : sdf.format(contractPayment.getPaymentDueDate()));
         
-        if (contractPayment.getRequester() == null) {
-            contractPaymentMap.put("${SubmitOperator}", "");
-        } else {
-            String SubmitOperator = StringUtils.ObjectToString(contractPayment.getRequester().getFirstname());
-            SubmitOperator += StringUtils.ObjectToString(contractPayment.getRequester().getLastname());
-            contractPaymentMap.put("${SubmitOperator}", SubmitOperator);
-        }
-        
         List<HistoricProcessInstance> historicProcessInstances = historyService
                 .createHistoricProcessInstanceQuery()
                 // 流程定义名称
@@ -386,15 +398,18 @@ public class ContractPaymentWordTemplate implements ContractPaymentTemplate {
                 .variableValueEquals("eventId", contractPayment.getId().toString()).list();
  
         for (HistoricProcessInstance hpi : historicProcessInstances) {
+            String userName = (String) historyService.createHistoricVariableInstanceQuery()
+					.processInstanceId(hpi.getId()).variableName("eventUser").singleResult()
+					.getValue();
+            
+            contractPaymentMap.put("${SubmitOperator}", userName);
+            contractPaymentMap.put("${SubmitTime}", sdf.format(hpi.getStartTime()));
+            
             List<HistoricTaskInstance> tasks = 
                     historyService
                     .createHistoricTaskInstanceQuery()
                     .processInstanceId(hpi.getId())
                     .list();
-            
-            if (!contractPaymentMap.containsKey("${SubmitTime}")) {
-            	contractPaymentMap.put("${SubmitTime}", sdf.format(hpi.getStartTime()));
-			}
  
             for (HistoricTaskInstance task : tasks) {
                 String taskName = task.getName().replaceAll("\\s+", "");
@@ -430,7 +445,8 @@ public class ContractPaymentWordTemplate implements ContractPaymentTemplate {
         
         }
         
-        if (contractPaymentMap.get("${SubmitTime}") == null) {
+        if (contractPaymentMap.get("${SubmitOperator}") == null) {
+        	contractPaymentMap.put("${SubmitOperator}", "");
         	 contractPaymentMap.put("${SubmitTime}", "");
         }
         
