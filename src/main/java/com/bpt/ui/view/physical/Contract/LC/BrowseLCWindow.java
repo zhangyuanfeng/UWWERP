@@ -10,7 +10,6 @@ import com.bpt.entity.Letterofcredit;
 import com.bpt.entity.LetterofcreditHist;
 import com.bpt.entity.User;
 import com.bpt.service.LetterofcreditHistoryService;
-import com.bpt.ui.view.physical.Contract.LC.template.BrowseAmendLC;
 import com.constant.StringConstants;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.ui.Button;
@@ -104,7 +103,7 @@ public class BrowseLCWindow extends Window {
 				Button btn = new Button(StringConstants.Browse);
 				btn.addStyleName("link erp-txt-blue");
 				btn.addClickListener(e -> {
-					BrowseAmendLC browseAmendLC = new BrowseAmendLC(context);
+					BrowseAmendLCWindow browseAmendLC = new BrowseAmendLCWindow(context);
 					browseAmendLC.initData(letterofcreditHist);
 					UI.getCurrent().addWindow(browseAmendLC);
 				});
