@@ -260,6 +260,16 @@ public class AddLoiWindow extends Window {
 				}
 			}
 			
+			if(agentValue.getValue()==null){
+				NotificationUtil.error("No Port Agent Value.");
+				return;
+			}
+			
+			if(agentNominationValue.getValue()==null){
+				NotificationUtil.error("No Port Agent Nomination Value.");
+				return;
+			}
+			
 			loi.setContract(contract);
 			loi.setResource((Contractresource) resourceValue.getValue());
 			loi.setDeliver((Company) deliverValue.getValue());
@@ -816,8 +826,16 @@ public class AddLoiWindow extends Window {
 				if(blAmount.length()>1){
 					blAmount = blAmount.substring(0, blAmount.length()-1);
 				}
-				agentValue.setValue(dd.getDisportAgent().getCompanyNameCn());
-				agentNominationValue.setValue(dd.getAgentNominator().getCompanyName());
+				if(dd.getDisportAgent()!=null){
+					agentValue.setValue(dd.getDisportAgent().getCompanyNameCn());
+				}else{
+					agentValue.setValue(null);
+				}
+				if(dd.getAgentNominator()!=null){
+					agentNominationValue.setValue(dd.getAgentNominator().getCompanyName());
+				}else{
+					agentNominationValue.setValue(null);
+				}
 				blAmountValue.setValue(blAmount);
 			}
 			
