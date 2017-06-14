@@ -286,7 +286,7 @@ public class LCFinanceView extends CustomComponent implements BaseView, LCFinanc
 				Letterofcredit elementData = (Letterofcredit) itemId;
 
 				HorizontalLayout horLayout = new HorizontalLayout();
-
+                // 浏览按钮
 				Button BrowseBtn = new Button(StringConstants.Browse);
 				horLayout.addComponents(BrowseBtn);
 				BrowseBtn.addStyleName("link");
@@ -296,7 +296,7 @@ public class LCFinanceView extends CustomComponent implements BaseView, LCFinanc
 					browseLCWindow.setWidth("1200px");
 					UI.getCurrent().addWindow(browseLCWindow);
 				});
-
+                // 编辑按钮
 				Button EditBtn = new Button(StringConstants.EDIT);
 				horLayout.addComponents(EditBtn);
 				EditBtn.addStyleName("link");
