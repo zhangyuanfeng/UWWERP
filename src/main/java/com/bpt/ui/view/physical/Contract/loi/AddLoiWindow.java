@@ -260,6 +260,16 @@ public class AddLoiWindow extends Window {
 				}
 			}
 			
+			if(agentValue.getValue()==null){
+				NotificationUtil.error("No Port Agent Value.");
+				return;
+			}
+			
+			if(agentNominationValue.getValue()==null){
+				NotificationUtil.error("No Port Agent Nomination Value.");
+				return;
+			}
+			
 			loi.setContract(contract);
 			loi.setResource((Contractresource) resourceValue.getValue());
 			loi.setDeliver((Company) deliverValue.getValue());
