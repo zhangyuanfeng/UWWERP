@@ -7,6 +7,10 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 
+import org.activiti.engine.HistoryService;
+import org.activiti.engine.history.HistoricProcessInstance;
+import org.activiti.engine.history.HistoricTaskInstance;
+import org.activiti.engine.history.HistoricVariableInstance;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
@@ -24,10 +28,8 @@ import com.bpt.entity.Port;
 import com.bpt.entity.Ship;
 import com.bpt.service.BLDDMappingService;
 import com.bpt.service.ContractShipmentEventService;
-import com.bpt.service.ContractresourceService;
 import com.bpt.service.DisportDeclarationService;
 import com.bpt.service.LCResourceService;
-import com.bpt.service.LoiService;
 import com.bpt.util.ObjectUtils;
 import com.bpt.util.StringUtils;
 import com.constant.ItemConstants;
@@ -44,6 +46,8 @@ public class IssueContactSheet {
 	private BLDDMappingService blDDMappingService;
 	@Autowired
 	private LCResourceService lcResourceService;
+    @Autowired
+    private HistoryService historyService;
 	
 	public Map<String, Object> getConfig(Loi loi) {
 		// 将信息转换称Map
@@ -213,6 +217,94 @@ public class IssueContactSheet {
 		}else{
 			loiMain.put("${remark}", "");
 		}
+		
+		List<HistoricProcessInstance> historicProcessInstances = historyService
+                .createHistoricProcessInstanceQuery()
+                // 流程定义名称
+                .processDefinitionKey("LOIConfirm")
+                // 数据类型
+                .variableValueEquals("eventType", "LOI")
+                // 数据主键
+                .variableValueEquals("eventId", loi.getId().toString()).list();
+ 
+        for (HistoricProcessInstance hpi : historicProcessInstances) {
+            String userName = (String) historyService.createHistoricVariableInstanceQuery()
+					.processInstanceId(hpi.getId()).variableName("eventUser").singleResult()
+					.getValue();
+            
+            loiMap.put("${SubmitOperator}", userName);
+            loiMap.put("${SubmitTime}", sdf.format(hpi.getStartTime()));
+            
+            List<HistoricTaskInstance> tasks = 
+                    historyService
+                    .createHistoricTaskInstanceQuery()
+                    .processInstanceId(hpi.getId())
+                    .list();
+ 
+            for (HistoricTaskInstance task : tasks) {
+                String taskName = task.getName().replaceAll("\\s+", "");
+                
+                if(task.getEndTime()!=null){
+                    loiMap.put("${"+ taskName +"Operator}", task.getAssignee());
+                	loiMap.put("${"+ taskName +"Time}", sdf.format(task.getEndTime()));
+                }
+                
+                List<HistoricVariableInstance> variables = 
+                        historyService
+                        .createHistoricVariableInstanceQuery()
+                        .taskId(task.getId())
+                        .list();
+                
+                for (HistoricVariableInstance historicVariableInstance : variables) {
+                    String value = historicVariableInstance.getValue().toString();
+ 
+                    switch (historicVariableInstance.getVariableName()) {
+                    case "result":
+                        loiMap.put("${"+ taskName +"Result}", value);
+                        break;
+                    case "memo":
+                        loiMap.put("${"+ taskName +"Comment}", value);
+                        break;
+                    default:
+                        break;
+                    }
+                }
+            }
+        
+        }
+        
+        if (loiMap.get("${SubmitOperator}") == null) {
+        	loiMap.put("${SubmitOperator}", "");
+        	 loiMap.put("${SubmitTime}", "");
+        }
+        
+        if (loiMap.get("${TeamLeaderApproveOperator}") == null) {
+            loiMap.put("${TeamLeaderApproveOperator}", "");
+            loiMap.put("${TeamLeaderApproveTime}", "");
+            loiMap.put("${TeamLeaderApproveResult}", "");
+            loiMap.put("${TeamLeaderApproveComment}", "");
+        }
+        
+        if (loiMap.get("${BizDeptMgrApproveOperator}") == null) {
+            loiMap.put("${BizDeptMgrApproveOperator}", "");
+            loiMap.put("${BizDeptMgrApproveTime}", "");
+            loiMap.put("${BizDeptMgrApproveResult}", "");
+            loiMap.put("${BizDeptMgrApproveComment}", "");
+        }
+        
+        if (loiMap.get("${RiskDeptMgrApproveOperator}") == null) {
+            loiMap.put("${RiskDeptMgrApproveOperator}", "");
+            loiMap.put("${RiskDeptMgrApproveTime}", "");
+            loiMap.put("${RiskDeptMgrApproveResult}", "");
+            loiMap.put("${RiskDeptMgrApproveComment}", "");
+        }
+        
+        if (loiMap.get("${FinDeptMgrApproveOperator}") == null) {
+            loiMap.put("${FinDeptMgrApproveOperator}", "");
+            loiMap.put("${FinDeptMgrApproveTime}", "");
+            loiMap.put("${FinDeptMgrApproveResult}", "");
+            loiMap.put("${FinDeptMgrApproveComment}", "");
+        }
 
 		return loiMap;
 	}
