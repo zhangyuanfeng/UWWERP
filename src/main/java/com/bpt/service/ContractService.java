@@ -102,6 +102,38 @@ public class ContractService {
 		return contract_ref;
 	}
 
+	public String findOfferSequeue(Item contractRole,Date resourceMonth){
+		String contract_ref = new String("P");
+		if(contractRole.getId() == ItemConstants.ITEM_BUYER){
+			Date current = resourceMonth;
+			SimpleDateFormat sdf = new SimpleDateFormat("yyMM");
+			contract_ref = contract_ref + sdf.format(current);
+	
+			String number = jdbcTemplate.queryForObject("select nextval2('C')", String.class);
+			if (number.length() == 1) {
+				number = "00" + number;
+			} else if (number.length() == 2) {
+				number = "0" + number;
+			}
+	
+			contract_ref = contract_ref + number;
+		}else{
+			Date current = new Date();
+			SimpleDateFormat sdf = new SimpleDateFormat("yy");
+			contract_ref = contract_ref + sdf.format(current);
+			String number = jdbcTemplate.queryForObject("select nextval3('S')", String.class);
+			if (number.length() == 1) {
+				number = "000" + number;
+			} else if (number.length() == 2) {
+				number = "00" + number;
+			}else if (number.length() == 3) {
+				number = "0" + number;
+			}
+			contract_ref = contract_ref + number+"-S";
+		}
+		return contract_ref;
+	}
+	
 	public List<Contract> findByContractId() {
 		return contractRepository.findByContractId();
 

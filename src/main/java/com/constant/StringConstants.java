@@ -161,6 +161,7 @@ public class StringConstants {
 	public static final String FINACE_USER = "Finance User";
 	public static final String Contract_Role = "Contract Role";
 	public static final String PLEASE_REFRESH_FIRST = "Please refresh first";
+	public static final String Resource_Month = "Resource Month";
 
 	// 催款单
 	public static final String NOTICE_DEBET_REF = "Notice Debet Ref.";
