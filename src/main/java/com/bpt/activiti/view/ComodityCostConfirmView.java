@@ -283,25 +283,9 @@ public class ComodityCostConfirmView extends CustomComponent {
 		pricetable.addGeneratedColumn("calculateUnitValue", new ColumnGenerator() {
 
 			@Override
-			public Object generateCell(Table source, Object itemId, Object columnId) {
-
-				DecimalFormat df = new DecimalFormat("###,###,##0.00");
+			public Object generateCell(Table source, Object itemId, Object columnId) {				
 				ContractCostDetail costDetail = (ContractCostDetail) itemId;
-
-				if (costDetail.getCalculateUnitValue() == null) {
-					return null;
-				}
-
-				int newScale = 4;
-
-				if (costDetail.getPrecision() != null)
-					newScale = costDetail.getPrecision().intValue();
-				Double calculateUnitValue = costDetail.getCalculateUnitValue() == null ? 0D
-						: costDetail.getCalculateUnitValue();
-				BigDecimal price = new BigDecimal(calculateUnitValue).setScale(newScale, BigDecimal.ROUND_HALF_UP);
-				return new Label(df.format(price));
-
-
+				return source.getItem(itemId).getItemProperty(columnId).getValue();
 			}
 		});
 
