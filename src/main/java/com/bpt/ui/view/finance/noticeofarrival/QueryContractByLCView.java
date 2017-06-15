@@ -165,7 +165,7 @@ public class QueryContractByLCView extends CustomComponent implements BaseView {
 
 		table.setColumnHeader("action", StringConstants.ACTION);
 		table.setColumnHeader("LCRef", StringConstants.LC_Reference);
-		table.setColumnHeader("contractId", StringConstants.CONTRACT_REFERENCE);
+		table.setColumnHeader("resourceId", StringConstants.RESOURCE_REF);
 		table.setColumnHeader("counterpartyId", StringConstants.COUNTER_PARTY);
 		table.setColumnHeader("roleId", StringConstants.USER_ROLE);
 		table.setColumnHeader("paymentTermId", StringConstants.Payment_Terms);
@@ -212,11 +212,11 @@ public class QueryContractByLCView extends CustomComponent implements BaseView {
 		});
 
 
-		table.addGeneratedColumn("contractId", new ColumnGenerator() {
+		table.addGeneratedColumn("resourceId", new ColumnGenerator() {
 			@Override
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
 				LcResourceMapping elementData = (LcResourceMapping) itemId;
-				return new Label(elementData.getResource().getContract().getContractId());
+				return new Label(elementData.getResource().getResourceRef());
 			}
 		});
 
@@ -253,7 +253,7 @@ public class QueryContractByLCView extends CustomComponent implements BaseView {
 			}
 		});
 
-		table.setVisibleColumns("action","LCRef", "contractId", "counterpartyId", "roleId", "paymentTermId", "operationUserId");
+		table.setVisibleColumns("action","LCRef", "resourceId", "counterpartyId", "roleId", "paymentTermId", "operationUserId");
 		return table;
 	}
 
