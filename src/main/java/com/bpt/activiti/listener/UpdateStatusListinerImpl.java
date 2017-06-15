@@ -69,7 +69,6 @@ public class UpdateStatusListinerImpl implements TaskListener, ExecutionListener
 	
      
     public void notify(DelegateTask delegateTask) { 
-    	System.out.println("XXX");
     	String costId = (String) delegateTask.getVariable("eventId");
     	
     	String costType = (String) delegateTask.getVariable("eventType");

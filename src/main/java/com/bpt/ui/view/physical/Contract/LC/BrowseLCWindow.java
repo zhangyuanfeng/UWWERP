@@ -68,7 +68,7 @@ public class BrowseLCWindow extends Window {
 
 		table.setColumnHeader("version", StringConstants.VERSION);
 		table.setColumnHeader("updateUser", StringConstants.Update_User);
-		table.setColumnHeader("updateTime", StringConstants.UPDATE_DATE);
+		table.setColumnHeader("updateTime", StringConstants.update_time);
 		table.setColumnHeader("action", StringConstants.ACTION);
 
 		table.addGeneratedColumn("version", new ColumnGenerator() {

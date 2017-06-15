@@ -730,8 +730,7 @@ public class AmendLcInfoCard extends CustomComponent {
 		lc.setDayType(letterofcreditHist.getDayType());
 		lc.setHolidayType(letterofcreditHist.getHolidayType());
 		lc.setRevolvingLC(letterofcreditHist.getRevolvingLC());
-		lc.setExternalRef(letterofcreditHist.getExternalRef());
-		;
+		lc.setExternalRef(letterofcreditHist.getExternalRef());		
 		lc.setConfirmingBank(letterofcreditHist.getConfirmingBank());
 		lc.setAdvisingBank(letterofcreditHist.getAdvisingBank());
 		lc.setReimbursingBank(letterofcreditHist.getReimbursingBank());
