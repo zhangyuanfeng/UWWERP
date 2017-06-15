@@ -649,7 +649,6 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 				contractPayment.setLc((Letterofcredit) LCValue.getValue());
 
 			contractPayment.setPaymentDueDate(estimatePaymentDateValue.getValue());
-			contractPayment.setPaymentDate(PaymentDateValue.getValue());
 
 			if (payRoleBox.getValue() == null) {
 				NotificationUtil.error("Payment Role can not be null.");
@@ -781,7 +780,6 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 				contractPayment.setLc((Letterofcredit) LCValue.getValue());
 
 			contractPayment.setPaymentDueDate(estimatePaymentDateValue.getValue());
-			contractPayment.setPaymentDate(PaymentDateValue.getValue());
 
 			if (payRoleBox.getValue() == null)
 				contractPayment.setPayRole(null);
