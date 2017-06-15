@@ -11271,6 +11271,24 @@ div.v-layout.v-horizontal.v-widget {
 	font-style: italic;
 }
 
+.steward .erp-form-view .erp-head-label {
+	background: #00E3E3;
+	background: #f0f0f0;
+	padding: 6px 12px;
+	height: 100%;
+	border-top: 1px solid #ddd;
+	font-color: #53FF53;
+	position: relative !important;
+	top: 0 !important;
+	width: 100%;
+	word-break: break-all;
+}
+
+.steward .erp-form-view .erp-head-control {
+	word-break: break-all;
+	display: block;
+}
+
 .steward .erp-form-control .v-filterselect-input {
 	border: none;
 	-moz-box-shadow: none !important;

@@ -81,6 +81,7 @@ public class LCApproveView extends CustomComponent {
 	private Label costDetailLabel;
 	private Label LatestShipmentDateLabel;
 	private Table table;
+
 	private BeanItemContainer<LcResourceMapping> LcResourceMappingContainer;
 	@Autowired
 	private LCResourceService lcResourceService;
@@ -110,7 +111,7 @@ public class LCApproveView extends CustomComponent {
 		panel.setContent(mainLayout);
 		mainLayout.setSpacing(true);
 		mainLayout.setMargin(true);
-
+		
 		// 表单布局
 		GridLayout gridLayout = new GridLayout(6, 10);
 		mainLayout.addComponents(gridLayout);
@@ -416,7 +417,7 @@ public class LCApproveView extends CustomComponent {
 				String oldname = contractEventFile.getFileName();
 				String newName = contractEventFile.getFileLocation();
 				FileDownloader fileDownloader = new FileDownloader(new StreamResource(
-										context.getBean(FtpSource.class, newName), oldname));
+						context.getBean(FtpSource.class, newName), oldname));
 				fileDownloader.extend(downloadButton);
 
 				operationLayout.addComponents(downloadButton);
@@ -449,13 +450,13 @@ public class LCApproveView extends CustomComponent {
 		// table.setColumnHeader("latestShipmentDate","Latest Shipment Date");
 
 		table.addGeneratedColumn("contractRef", new ColumnGenerator() { // or
-																		// instead
-																		// of
-																		// "Action"
-																		// you
-																		// can
-																		// add
-																		// ""
+			// instead
+			// of
+			// "Action"
+			// you
+			// can
+			// add
+			// ""
 			@Override
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
 				LcResourceMapping elementData = (LcResourceMapping) itemId;
@@ -463,7 +464,7 @@ public class LCApproveView extends CustomComponent {
 
 			}
 		});
-	
+
 		table.addGeneratedColumn("quantity", new ColumnGenerator()
 		{ // or instead of "Action" you can add ""
 			@Override
@@ -475,13 +476,13 @@ public class LCApproveView extends CustomComponent {
 		});
 
 		table.addGeneratedColumn("allquantity", new ColumnGenerator() { // or
-																		// instead
-																		// of
-																		// "Action"
-																		// you
-																		// can
-																		// add
-																		// ""
+			// instead
+			// of
+			// "Action"
+			// you
+			// can
+			// add
+			// ""
 			@Override
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
 				LcResourceMapping elementData = (LcResourceMapping) itemId;
@@ -490,10 +491,10 @@ public class LCApproveView extends CustomComponent {
 				sb.append(NumberUtils.doubleToString(elementData.getQunatity()));
 				if (elementData.getPositiveTolerance() != null)
 					sb.append(" ").append("+").append(NumberUtils.doubleToString(elementData.getPositiveTolerance()))
-							.append("%");
+					.append("%");
 				if (elementData.getNegativeTolerance() != null)
 					sb.append(elementData.getPositiveTolerance() == null ? " " : "/").append("-")
-							.append(NumberUtils.doubleToString(elementData.getNegativeTolerance())).append("%");
+					.append(NumberUtils.doubleToString(elementData.getNegativeTolerance())).append("%");
 
 				return new Label(sb.toString());
 
@@ -501,10 +502,10 @@ public class LCApproveView extends CustomComponent {
 		});
 
 		table.addGeneratedColumn("price", new ColumnGenerator() { // or instead
-																	// of
-																	// "Action"
-																	// you can
-																	// add ""
+			// of
+			// "Action"
+			// you can
+			// add ""
 			@Override
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
 				LcResourceMapping elementData = (LcResourceMapping) itemId;
@@ -514,13 +515,13 @@ public class LCApproveView extends CustomComponent {
 		});
 
 		table.addGeneratedColumn("ppCalculation", new ColumnGenerator() { // or
-																			// instead
-																			// of
-																			// "Action"
-																			// you
-																			// can
-																			// add
-																			// ""
+			// instead
+			// of
+			// "Action"
+			// you
+			// can
+			// add
+			// ""
 			@Override
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
 				LcResourceMapping elementData = (LcResourceMapping) itemId;
