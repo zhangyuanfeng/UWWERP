@@ -188,6 +188,7 @@ public class ConfirmLoiView extends CustomComponent {
 		// 查询该合同的附件
 		List<ContractEventFile> list = contractEventFileService.findByEventLinkTypeAndEventLinkId("LOI",
 				loi.getId());
+		contractEventFileList.clear();
 		contractEventFileList.addAll(list);
 		loiEventFileContainer.addAll(contractEventFileList);
 		
