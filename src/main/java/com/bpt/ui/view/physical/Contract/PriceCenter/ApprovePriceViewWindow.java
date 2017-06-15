@@ -484,7 +484,7 @@ public class ApprovePriceViewWindow extends Window {
 			
            
 			
-			contractCost.setCompany(contractResource.getContract().getCounterpartyId());
+			contractCost.setCompany(contractResource.getContract().getInvoiceCounterpartyId());
 			contractCost.setDate(new Date());
 			// 产生金额
 			contractCost.setAmount(amount);
