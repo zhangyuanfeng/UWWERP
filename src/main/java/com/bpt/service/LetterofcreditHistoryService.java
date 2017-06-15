@@ -1,5 +1,7 @@
 package com.bpt.service;
 
+import java.util.List;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -19,6 +21,10 @@ public class LetterofcreditHistoryService {
 
 	public LetterofcreditHist findById(Integer id) {
 		return letterofcreditHistRepository.findById(id);
+	}
+	
+	public List<LetterofcreditHist> findBySourceId(Integer id) {
+		return letterofcreditHistRepository.findByLcId(id);
 	}
 
 	public int countBySourceId(Integer id) {
