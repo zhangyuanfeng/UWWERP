@@ -28,6 +28,7 @@ import com.bpt.entity.Item;
 import com.bpt.entity.ItemGroup;
 import com.bpt.entity.Ladingbill;
 import com.bpt.entity.PriceIndex;
+import com.bpt.entity.ResourceComponent;
 import com.bpt.entity.User;
 import com.bpt.service.BillLadingService;
 import com.bpt.service.ContractCostDetailService;
@@ -457,7 +458,7 @@ public class ApprovePriceViewWindow extends Window {
 				Item costType = itemService.findById(ItemConstants.ITEM_Final_Price_Cost);
 				contractCost.setCostType(costType);
 			}
-
+			
 			contractCost.setQuantityPeriodName(QuantityPeriod);
             contractCost.setParameterPeriodName(ParameterPeriod);
 			
@@ -485,6 +486,10 @@ public class ApprovePriceViewWindow extends Window {
 			contractCost.setUpdateTime(new Date());
 
 			contractCost.setUnit_price(unitPrice);
+			//11111
+			
+			ResourceComponent resourceComponent = getQuantity(contractResource,QuantityPeriod, contractResource.getPriceUint());
+			System.out.println(resourceComponent.getValue()+"哈哈");
 			contractCost.setQuantity(unitAmount);
 
 			contractCost.setPaymentTerm((Item) paymentModeValue.getValue());
@@ -547,6 +552,14 @@ public class ApprovePriceViewWindow extends Window {
 			ContractDetail view = (ContractDetail) UI.getCurrent().getNavigator().getCurrentView();
 			view.setSelectedTab(view.getContractCostView());
 		});
+	}
+
+	private ResourceComponent getQuantity(Contractresource contractresource,
+			String QuantityPeriod, Item priceIndexWMT) {
+		
+		ResourceComponent resourceComponent = null;
+		
+		return resourceComponent;
 	}
 
 	private User getCurrentUser() {
