@@ -1,0 +1,1 @@
+INSERT INTO item(group_id,name,description) VALUES(44,'Others Cost','其他费用');

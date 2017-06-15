@@ -161,6 +161,7 @@ public class StringConstants {
 	public static final String FINACE_USER = "Finance User";
 	public static final String Contract_Role = "Contract Role";
 	public static final String PLEASE_REFRESH_FIRST = "Please refresh first";
+	public static final String Resource_Month = "Resource Month";
 
 	// 催款单
 	public static final String NOTICE_DEBET_REF = "Notice Debet Ref.";
@@ -766,7 +767,9 @@ public class StringConstants {
 			+ "BALANCE_PAYMENT_SUMMARY.sql";
 	public static final String WEEKLY_PAYMENT_Query = "reportSql" + File.separator + "WEEKLY_PAYMENT.sql";
 	public static final String ELEMENT_Report_Query = "reportSql" + File.separator + "Element.sql";
-
+	public static final String OPERATION_BUYTOSELL_Report_Query = "reportSql" + File.separator + "operation_buytosell.sql";
+    public static final String RESOURCE_BUYTOSELL_Report_Query = "reportSql" + File.separator + "resource_buytosell.sql";
+	
 	public static final String WMT = "WMT";
 	public static final String DMT = "DMT";
 	public static final String WATER = "Moisture";
@@ -1342,7 +1345,17 @@ public class StringConstants {
 	public static final String LongTermContract_Detail = "Long Term Contract Detail";
 	public static final String LongTermContractCreate_Date = "Long Term Contract Create Date";
 	
+	// 模版名称
+	public static final String ContractPaymentWordTemplateName = "PaymentWord20170601.docx";
+	
+	// tr
+	public static final String Job_No = "Job No.";
+	public static final String Bank_Name = "Bank Name";
 	public static final String Send = "Send";
+	//其他费用
+	public static final String Others_Cost = "Others Cost";
+	
+	public static final String Copy_To_Rest = "Copy To Rest";
 	public static final String Resubmit_Invoice = "Resubmit Invoice";
 	public static final String Delete_Invoice = "Delete Invoice";
 	// 模版名称

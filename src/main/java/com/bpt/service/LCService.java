@@ -156,7 +156,9 @@ public class LCService {
 				name.append(lc.getResource().getResourceRef()).append("/");
 			}
 		}
-		name.deleteCharAt(name.length()-1);
+		if(name.length()>0){
+			name.deleteCharAt(name.length()-1);
+		}
 		return name.toString();
 	}
 }

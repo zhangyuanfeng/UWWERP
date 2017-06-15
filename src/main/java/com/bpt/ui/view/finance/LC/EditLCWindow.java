@@ -262,26 +262,28 @@ public class EditLCWindow extends Window {
 		LCAmountLabel = new Label();
 		LCAmountLabel.addStyleName("erp-form-control");
 		LCAmountLayout.addComponent(LCAmountLabel);
-
+		
+		Label plus = new Label(" +");
+		plus.addStyleName("erp-form-control");
+		LCAmountLayout.addComponent(plus);
+		
 		Label PositiveTolerance = new Label(StringConstants.APT);
 		PositiveTolerance.addStyleName("erp-control-label");
 		PositiveToleranceLabel = new Label();
 		PositiveToleranceLabel.addStyleName("erp-form-control");
 		LCAmountLayout.addComponent(PositiveToleranceLabel);
-
+		
+		Label symbol = new Label("%/-");
+		symbol.addStyleName("erp-form-control");
+		LCAmountLayout.addComponent(symbol);
+		
 		Label NegativeTolerance = new Label(StringConstants.ANT);
 		NegativeTolerance.addStyleName("erp-control-label");
 		NegativeToleranceLabel = new Label();
 		NegativeToleranceLabel.addStyleName("erp-form-control");
 		LCAmountLayout.addComponent(NegativeToleranceLabel);
 
-		Label plus = new Label(" +");
-		plus.addStyleName("erp-form-control");
-		LCAmountLayout.addComponent(plus);
-
-		Label symbol = new Label("%/-");
-		symbol.addStyleName("erp-form-control");
-		LCAmountLayout.addComponent(symbol);
+		
 
 		Label percent = new Label("%");
 		percent.addStyleName("erp-form-control");
@@ -788,12 +790,15 @@ public class EditLCWindow extends Window {
 		if (lc.getLcAmount() != null) {
 			LCAmountLabel.setValue(df.format(lc.getLcAmount()));
 		}
+		if(lc.getLcCurrency().getName()!=null){
+			LCCurrencyLabel.setValue(lc.getLcCurrency().getName());
+		}
 		if (lc.getUsanceDays() != null)
 			UsanceDaysLabel.setValue(lc.getUsanceDays().toString());
 		;
 		if (lc.getPositiveTolerance() != null)
 			PositiveToleranceLabel.setValue(NumberUtils.doubleToString(lc.getPositiveTolerance()));
-		;
+	
 		if (lc.getNegativeTolerance() != null)
 			NegativeToleranceLabel.setValue(NumberUtils.doubleToString(lc.getNegativeTolerance()));
 		;

@@ -25,4 +25,6 @@ public interface ContractresourceAmendRepository extends JpaRepository<Contractr
 	@Query("select r  from ContractresourceAmend r where r.contractAmend=?1")
 	public  List<ContractresourceAmend> findByContractId(ContractAmend contract);
 	
+	public ContractresourceAmend findByContractAmendAndResourceRef(ContractAmend contractAmend,String resourceRef);
+	
 }

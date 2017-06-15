@@ -23,6 +23,10 @@ public class ContractresourceAmendService {
 		return contractresourceAmendRepository.findOne(id);
 	}
 	
+	public ContractresourceAmend findByContractAmendAndResourceRef(ContractAmend contractAmend,String resourceRef){
+		return contractresourceAmendRepository.findByContractAmendAndResourceRef(contractAmend,resourceRef);
+	}
+	
 	public void delete(int id){
 		contractresourceAmendRepository.delete(id);
 	}
