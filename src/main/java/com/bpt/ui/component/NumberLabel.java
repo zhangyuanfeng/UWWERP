@@ -28,11 +28,11 @@ public class NumberLabel extends Label {
 	/**
 	 * 支持:Short, Integer, Float, Double
 	 */
-	private Class<?> classType = Integer.class;
+	private Class<?> classType = Double.class;
 	/**
 	 * 精确位数
 	 */
-	private int precision = 0;
+	private int precision = 2;
 	/**
 	 * 是否四舍五入
 	 */
@@ -47,8 +47,49 @@ public class NumberLabel extends Label {
 
 	private DecimalFormat decimalFormat = new DecimalFormat("#");
 	
+    /**
+     * 默认:Double, 精确位数:2, 四舍五入, 设置千分号
+     */
     public NumberLabel() {
+    	this(Double.class, 2, true, true);
+    }
+    /**
+     * 默认:Integer
+     * @param content
+     * @param classType 数据类型
+     * @param isRounding 是否四舍五入 true:四舍五入
+     * @param setSeparate 千分号设置 true:设置
+     */
+    public NumberLabel(Class<?> classType, boolean isRounding, boolean setSeparate) {
     	super();
+    	
+        if (classType != Short.class && classType != Integer.class) {
+        	classType = Integer.class;
+    	}
+        
+        this.classType = classType;
+        this.isRounding = isRounding;
+        this.setSeparate = setSeparate;
+    }
+    /**
+     * 支持:Float, Double
+     * @param content
+     * @param classType 数据类型
+     * @param precision 精确位数
+     * @param isRounding 是否四舍五入 true:四舍五入
+     * @param setSeparate 千分号设置 true:设置
+     */
+    public NumberLabel(Class<?> classType, int precision, boolean isRounding, boolean setSeparate) {
+    	super();
+    	
+        if (classType != Float.class && classType != Double.class) {
+        	classType = Double.class;
+    	}
+
+        this.classType = classType;
+        this.precision = precision;
+        this.isRounding = isRounding;
+        this.setSeparate = setSeparate;
     }
     /**
      *  默认:Integer, 四舍五入, 设置千分号
@@ -57,7 +98,7 @@ public class NumberLabel extends Label {
     public NumberLabel(String content) {
     	super(content);
     	
-    	this.classType = Integer.class;
+    	this.classType = Double.class;
         this.isRounding = true;
         this.setSeparate = true;
         
@@ -82,6 +123,7 @@ public class NumberLabel extends Label {
         this.classType = classType;
         this.isRounding = isRounding;
         this.setSeparate = setSeparate;
+        precision = 0;
         
         content = formatForSet(content);
         
@@ -111,7 +153,7 @@ public class NumberLabel extends Label {
      * @param setSeparate 千分号设置 true:设置
      */
     public NumberLabel(String content, Class<?> classType, boolean setSeparate) {
-    	this(content, Integer.class, true, setSeparate);
+    	this(content, classType, true, setSeparate);
     }
     /**
      * 默认:四舍五入, 设置千分号, 支持:Short, Integer

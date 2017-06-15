@@ -18,11 +18,11 @@ public class NumberField extends TextField {
 	/**
 	 * 支持:Short, Integer, Float, Double
 	 */
-	private Class<?> classType = Integer.class;
+	private Class<?> classType = Double.class;
 	/**
 	 * 精确位数
 	 */
-	private int precision = 0;
+	private int precision = 2;
 	/**
 	 * 是否四舍五入
 	 */
@@ -32,25 +32,10 @@ public class NumberField extends TextField {
 	private Pattern dPpattern = Pattern.compile("^([+-]?\\d*)?\\.\\d+$");
 
 	/**
-	 * 默认:Integer,四舍五入
+	 * 默认:Double, 精确位数:2, 四舍五入
 	 */
     public NumberField() {
-        clear();
-
-        Validator validator = new RegexpValidator("^[+-]?\\d+", "The Text is a positive integer number.");
-		addValidator(validator);
-    }
-    /**
-     *  默认:Integer
-     * @param isRounding 是否四舍五入 true:四舍五入
-     */
-    public NumberField(boolean isRounding) {
-        clear();
-
-        this.isRounding = isRounding;
-        
-        Validator validator = new RegexpValidator("^[+-]?\\d+", "The Text is a positive integer number.");
-		addValidator(validator);
+    	this(Double.class, 2, true);
     }
     /**
      * 支持:Short, Integer
@@ -58,35 +43,32 @@ public class NumberField extends TextField {
      * @param isRounding 是否四舍五入 true:四舍五入
      */
     public NumberField(Class<?> classType, boolean isRounding) {
+    	super();
+    	
         if (classType != Short.class && classType != Integer.class) {
-			setValidationVisible(false);
-    		throw new InvalidValueException("This "+classType+" is not supported. Supported types:Short, Integer.");
+        	classType = Integer.class;
     	}
         
         this.classType = classType;
         this.isRounding = isRounding;
+        precision = 2;
         
-        clear();
-        
-        Validator validator = new RegexpValidator("^[+-]?\\d+", "The Text is a positive integer number.");
+        Validator validator = new RegexpValidator("^[+-]?\\d+$", "The Text is a positive integer number.");
 		addValidator(validator);
+    }
+    /**
+     *  默认:Integer
+     * @param isRounding 是否四舍五入 true:四舍五入
+     */
+    public NumberField(boolean isRounding) {
+       this(Integer.class, isRounding);
     }
     /**
      * 默认:四舍五入, 支持:Short, Integer
      * @param classType 数据类型
      */
     public NumberField(Class<?> classType) {
-        if (classType != Short.class && classType != Integer.class) {
-			setValidationVisible(false);
-    		throw new InvalidValueException("This "+classType+" is not supported. Supported types:Short, Integer.");
-    	}
-        
-        this.classType = classType;
-        
-        clear();
-        
-        Validator validator = new RegexpValidator("^[+-]?\\d+", "The Text is a positive integer number.");
-		addValidator(validator);
+    	this(classType, true);
     }
     /**
      * 支持:Float, Double
@@ -95,9 +77,10 @@ public class NumberField extends TextField {
      * @param isRounding 是否四舍五入 true:四舍五入
      */
     public NumberField(Class<?> classType, int precision, boolean isRounding) {
+    	super();
+    	
         if (classType != Float.class && classType != Double.class) {
-			setValidationVisible(false);
-    		throw new InvalidValueException("This "+classType+" is not supported. Supported types:Float, Double.");
+        	classType = Double.class;
     	}
 
         this.classType = classType;
@@ -111,7 +94,7 @@ public class NumberField extends TextField {
 		addValidator(validator);
 		
 		if (precision > 0) {
-			validator = new RegexpValidator("(\\.\\d{0,"+precision+"})?$", 
+			validator = new RegexpValidator("^([+1]?[\\d]+(\\.\\d{0,"+precision+"})?)|(\\.\\d{0,"+precision+"})$", 
 					"The Text has 1-"+precision+" decimal places.");
 			addValidator(validator);
 		}
@@ -122,46 +105,14 @@ public class NumberField extends TextField {
      * @param isRounding 是否四舍五入 true:四舍五入
      */
     public NumberField(int precision, boolean isRounding) {
-        if (classType != Float.class && classType != Double.class) {
-			setValidationVisible(false);
-    		throw new InvalidValueException("This "+classType+" is not supported. Supported types:Float, Double.");
-    	}
-
-        this.classType = Double.class;
-        this.precision = precision;
-        this.isRounding = isRounding;
-        
-        clear();
-        
-        Validator validator = new RegexpValidator("^(([+-]?\\d*)?\\.\\d+)|([+-]?\\d+(\\.\\d*)?)$", 
-				"The Text is a a floating point number.");
-		addValidator(validator);
-		
-		if (precision > 0) {
-			validator = new RegexpValidator("(\\.\\d{0,"+precision+"})?$", 
-					"The Text has 1-"+precision+" decimal places.");
-			addValidator(validator);
-		}
+        this(Double.class, precision, isRounding);
     }
     /**
      * 默认:Double, 四舍五入
      * @param precision
      */
     public NumberField(int precision) {
-    	clear();
-        
-        this.classType = Double.class;
-        this.precision = precision;
-        
-        Validator validator = new RegexpValidator("^(([+-]?\\d*)?\\.\\d+)|([+-]?\\d+(\\.\\d*)?)$", 
-				"The Text is a a floating point number.");
-		addValidator(validator);
-		
-		if (precision > 0) {
-			validator = new RegexpValidator("(\\.\\d{0,"+precision+"})?$", 
-					"The Text has 1-"+precision+" decimal places.");
-			addValidator(validator);
-		}
+    	this(Double.class, precision, true);
     }
     
     /**
@@ -191,18 +142,27 @@ public class NumberField extends TextField {
     			
     			newValue = iDecimalFormat.format(iBigDecimal.intValue());
     			
-    			if (arr.length > 1) {
-    				int precision = arr[1].length();
-    				
-    				BigDecimal dBigDecimal = new BigDecimal("0." + arr[1]).setScale(precision, BigDecimal.ROUND_DOWN);
-        			
-        			pattern = precision > 0 ? ("0." + getPattern(precision)) : "";
-        			DecimalFormat dDecimalFormat = new DecimalFormat(pattern);
-        			
-        			String decimal = dDecimalFormat.format(dBigDecimal.doubleValue());
-        			
-        			newValue += decimal.split("\\.")[1];
+    			int count = 0;
+    			if (classType == Float.class || classType == Double.class) {
+    				count = precision;
     			}
+    			
+    			BigDecimal dBigDecimal = new BigDecimal(0);
+    			if (arr.length > 1) {
+    				if (count < arr[1].length()) {
+    					count = arr[1].length();
+    				}
+    				
+    				int p = arr[1].length();
+    				dBigDecimal = new BigDecimal("0." + arr[1]).setScale(p, BigDecimal.ROUND_DOWN);
+    			}
+    			
+    			pattern = count > 0 ? ("0.0" + getPattern(count - 1)) : "";
+    			DecimalFormat dDecimalFormat = new DecimalFormat(pattern);
+    			
+    			String decimal = dDecimalFormat.format(dBigDecimal.doubleValue());
+    			
+    			newValue += "." + decimal.split("\\.")[1];
     			
     			return newValue;
     		} else {
@@ -328,6 +288,12 @@ public class NumberField extends TextField {
     @Override
     public void changeVariables(Object source, Map<String, Object> variables) {
     	if (variables.containsKey("text") && !isReadOnly()) {
+    		variables.put("text", formatForSet((String) variables.get("text")));
+    	}
+    	
+    	super.changeVariables(source, variables);
+    	
+    	if (variables.containsKey("text") && !isReadOnly()) {
     		try {
 				validate();
 			} catch (InvalidValueException invalidValueException) {
@@ -336,9 +302,9 @@ public class NumberField extends TextField {
 				
 				return;
 			}
+    		
+    		variables.put("text", formatForSet((String) variables.get("text")));
     	}
-    	
-    	super.changeVariables(source, variables);
     }
     
     public void setNumberValue(String newValue, boolean hasSeparate) {

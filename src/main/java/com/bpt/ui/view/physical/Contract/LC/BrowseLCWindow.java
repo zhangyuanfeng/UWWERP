@@ -1,6 +1,5 @@
 package com.bpt.ui.view.physical.Contract.LC;
 
-import java.math.BigDecimal;
 import java.text.DecimalFormat;
 import java.text.SimpleDateFormat;
 import java.util.HashSet;
@@ -15,13 +14,12 @@ import com.bpt.entity.ContractEventFile;
 import com.bpt.entity.ContractShipmentEvent;
 import com.bpt.entity.LcResourceMapping;
 import com.bpt.entity.Letterofcredit;
-import com.bpt.entity.PriceIndex;
-import com.bpt.entity.ResourceComponent;
 import com.bpt.service.ContractEventFileService;
 import com.bpt.service.ContractShipmentEventService;
 import com.bpt.service.LCResourceService;
 import com.bpt.service.PriceIndexService;
 import com.bpt.service.ResourceComponentService;
+import com.bpt.ui.component.NumberLabel;
 import com.bpt.ui.view.physical.Contract.BrowContractDetailWindow;
 import com.bpt.ui.view.physical.Contract.LC.template.ImportApproval;
 import com.bpt.ui.view.physical.Contract.LC.template.LCApplication;
@@ -40,8 +38,8 @@ import com.vaadin.ui.GridLayout;
 import com.vaadin.ui.HorizontalLayout;
 import com.vaadin.ui.Label;
 import com.vaadin.ui.Table;
-import com.vaadin.ui.UI;
 import com.vaadin.ui.Table.ColumnGenerator;
+import com.vaadin.ui.UI;
 import com.vaadin.ui.VerticalLayout;
 import com.vaadin.ui.Window;
 
@@ -64,7 +62,7 @@ public class BrowseLCWindow extends Window {
 	private Label LCDateLabel;
 	private Label ExpiryDateLabel;
 	private Label PlaceOfExpiryLabel;
-	private Label LCAmountLabel;
+	private NumberLabel LCAmountLabel;
 	private Label LCAmountCalculationLabel;
 	private Label LCCurrencyLabel;
 	private Label UsanceDaysLabel;
@@ -210,7 +208,7 @@ public class BrowseLCWindow extends Window {
 
 		Label LCAmount = new Label(StringConstants.LC_Amount);
 		LCAmount.addStyleName("erp-control-label");
-		LCAmountLabel = new Label();
+		LCAmountLabel = new NumberLabel();
 		LCAmountLabel.addStyleName("erp-form-control");
 		LCAmountLayout.addComponent(LCAmountLabel);
 		
