@@ -49,6 +49,12 @@ public class ItemConstants {
 	public static final int ITWM_ATTACHMENT_Contract_Draft = 278;
 	// 附件签订类型
 	public static final int ITWM_ATTACHMENT_Signed_Contract = 279;
+	// 附件签订类型
+	public static final int ITWM_Export_LOI = 348;
+	// 附件签订类型
+	public static final int ITWM_Import_LOI = 350;
+	// 附件签订类型
+	public static final int ITWM_Import_LOI_Draft = 349;
 	// 贸易术语
 	public static final int GROUP_INCORTERM_TYPE = 15;
 	// 付款方式
@@ -429,4 +435,5 @@ public class ItemConstants {
 	public static final int LOI_STATUS_CONFIRM = 186;
 	public static final int LOI_STATUS_REJECTED = 346;
 	public static final int LOI_STATUS_CANCEL = 347;
+	public static final int LOI_STATUS_SEND = 187;
 }

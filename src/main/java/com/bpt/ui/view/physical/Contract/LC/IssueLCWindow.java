@@ -13,6 +13,7 @@ import com.bpt.entity.Letterofcredit;
 import com.bpt.entity.User;
 import com.bpt.service.LCResourceService;
 import com.bpt.service.LCService;
+import com.bpt.ui.view.physical.Contract.BrowContractDetailWindow;
 import com.bpt.ui.view.physical.Contract.LC.template.ImportApproval;
 import com.bpt.ui.view.physical.Contract.LC.template.LCApplication;
 import com.bpt.ui.view.physical.Contract.LC.template.LCExcelTemplate;
@@ -30,6 +31,7 @@ import com.vaadin.ui.GridLayout;
 import com.vaadin.ui.HorizontalLayout;
 import com.vaadin.ui.Label;
 import com.vaadin.ui.Table;
+import com.vaadin.ui.UI;
 import com.vaadin.ui.Table.ColumnGenerator;
 import com.vaadin.ui.VerticalLayout;
 import com.vaadin.ui.Window;
@@ -432,7 +434,7 @@ public class IssueLCWindow extends Window {
 		LcResourceMappingContainer = new BeanItemContainer<LcResourceMapping>(LcResourceMapping.class);
 		table.setContainerDataSource(LcResourceMappingContainer);
 		
-		table.setColumnHeader("contractRef",StringConstants.CONTRACT_REFERENCE);
+		table.setColumnHeader("contractRef",StringConstants.RESOURCE_REF);
 //		table.setColumnHeader("resourceRef","Resource Ref");
 		table.setColumnHeader("quantity",StringConstants.Total_Quantity);
 		table.setColumnHeader("allquantity",StringConstants.QUANTITY);
@@ -446,7 +448,14 @@ public class IssueLCWindow extends Window {
 		    @Override
 		    public Object generateCell(final Table source, final Object itemId, Object columnId) {
 		    	LcResourceMapping elementData = (LcResourceMapping) itemId;
-	    		return new Label(elementData.getResource().getContract().getContractId());
+		    	Button btn = new Button(elementData.getResource().getResourceRef());
+		    	btn.addStyleName("link erp-txt-blue");
+		    	btn.addClickListener((e)->{
+		    		BrowContractDetailWindow window = context.getBean(BrowContractDetailWindow.class);
+					window.initBrowseData(elementData.getResource().getContract());					
+					UI.getCurrent().addWindow(window);
+		    	});
+	    		return btn;
 		    	
 		    }
 		});

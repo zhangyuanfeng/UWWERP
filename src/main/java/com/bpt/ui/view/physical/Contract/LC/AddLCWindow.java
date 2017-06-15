@@ -44,6 +44,7 @@ import com.bpt.service.LCResourceService;
 import com.bpt.service.LCService;
 import com.bpt.service.PlaceService;
 import com.bpt.ui.component.MessageBox;
+import com.bpt.ui.view.physical.Contract.BrowContractDetailWindow;
 import com.bpt.util.FtpFileReceiver;
 import com.bpt.util.NotificationUtil;
 import com.bpt.util.NumberUtils;
@@ -1489,12 +1490,19 @@ public class AddLCWindow extends Window implements AddLC {
 		table.setColumnHeader("priceUint", StringConstants.Uint_Settlement);
 		table.setColumnHeader("calculationTotal", StringConstants.Total_Amount);
 
+		DecimalFormat df = new DecimalFormat("###,###,####,##0.00###");
 		table.addGeneratedColumn("resourceRef", new ColumnGenerator() { // or
 			@Override
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
 				LcResourceMapping elementData = (LcResourceMapping) itemId;
-				return new Label(elementData.getResource().getResourceRef());
-
+				Button btn = new Button(elementData.getResource().getResourceRef());
+		    	btn.addStyleName("link erp-txt-blue");
+		    	btn.addClickListener((e)->{
+		    		BrowContractDetailWindow window = context.getBean(BrowContractDetailWindow.class);
+					window.initBrowseData(elementData.getResource().getContract());					
+					UI.getCurrent().addWindow(window);
+		    	});
+				return btn;
 			}
 		});
 
@@ -1502,8 +1510,10 @@ public class AddLCWindow extends Window implements AddLC {
 			@Override
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
 				LcResourceMapping elementData = (LcResourceMapping) itemId;
-				return new Label(NumberUtils.doubleToString(elementData.getResource().getQuantity()));
+				if (elementData.getResource() != null && elementData.getResource().getQuantity() != null)
+					return new Label(df.format(elementData.getResource().getQuantity()));
 
+				return new Label("0.00");
 			}
 		});
 
@@ -1513,7 +1523,11 @@ public class AddLCWindow extends Window implements AddLC {
 				LcResourceMapping elementData = (LcResourceMapping) itemId;
 
 				StringBuffer sb = new StringBuffer();
-				sb.append(NumberUtils.doubleToString(elementData.getQunatity()));
+				if (elementData.getQunatity() != null)
+					sb.append(df.format(elementData.getQunatity()));
+				else
+					sb.append("0.00");
+				
 				if (elementData.getPositiveTolerance() != null)
 					sb.append(" ").append("+").append(NumberUtils.doubleToString(elementData.getPositiveTolerance()))
 							.append("%");
@@ -1530,8 +1544,10 @@ public class AddLCWindow extends Window implements AddLC {
 			@Override
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
 				LcResourceMapping elementData = (LcResourceMapping) itemId;
-				return new Label(NumberUtils.doubleToString(elementData.getProvisionalPrice()));
+				if (elementData.getProvisionalPrice() != null)
+					return new Label(df.format(elementData.getProvisionalPrice()));
 
+				return new Label("0.00");
 			}
 		});
 
@@ -1567,8 +1583,10 @@ public class AddLCWindow extends Window implements AddLC {
 			@Override
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
 				LcResourceMapping elementData = (LcResourceMapping) itemId;
-				return new Label(NumberUtils.doubleToString(elementData.getAmount()));
+				if (elementData.getAmount() != null)
+					return new Label(df.format(elementData.getAmount()));
 
+				return new Label("0.00");
 			}
 		});
 

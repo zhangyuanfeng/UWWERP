@@ -54,6 +54,8 @@ public class LoiView extends CustomComponent {
 			AddLoiWindow window = context.getBean(AddLoiWindow.class);
 			window.setWidth("1600");
 			Loi loi = new Loi();
+			Item status = new Item();
+			status.setId(ItemConstants.LOI_STATUS_DRAFT);
 			loi.setContract(contract);
 			window.initData(loi);
 			UI.getCurrent().addWindow(window);
@@ -216,7 +218,8 @@ public class LoiView extends CustomComponent {
 				if(loi.getStatus()==null){
 					editButton.setVisible(true);
 					cancelBtn.setVisible(true);
-				}else if(loi.getStatus().getId()==ItemConstants.LOI_STATUS_DRAFT||loi.getStatus().getId()==ItemConstants.LOI_STATUS_REJECTED){
+				}else if(loi.getStatus().getId()==ItemConstants.LOI_STATUS_DRAFT||loi.getStatus().getId()==ItemConstants.LOI_STATUS_REJECTED
+						||loi.getStatus().getId()==ItemConstants.LOI_STATUS_CONFIRM){
 					editButton.setVisible(true);
 					cancelBtn.setVisible(true);
 				}else{
