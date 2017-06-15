@@ -36,6 +36,7 @@ import com.bpt.service.ContractCostPriceDetailService;
 import com.bpt.service.ContractCostService;
 import com.bpt.service.ItemService;
 import com.bpt.service.PriceIndexService;
+import com.bpt.service.ResourceComponentService;
 import com.bpt.ui.view.physical.Contract.ContractDetail;
 import com.bpt.util.NotificationUtil;
 import com.bpt.util.NumberUtils;
@@ -103,6 +104,9 @@ public class ApprovePriceViewWindow extends Window {
 
 	@Autowired
 	private FormService formService;
+	
+	@Autowired
+	private ResourceComponentService resourceComponentService;
 
 	public ApprovePriceViewWindow(@Autowired ApplicationContext context) {
 		super(); // Set window caption
@@ -123,6 +127,8 @@ public class ApprovePriceViewWindow extends Window {
 		itemService = context.getBean(ItemService.class);
 
 		billLadingService = context.getBean(BillLadingService.class);
+		
+		resourceComponentService = context.getBean(ResourceComponentService.class);
 
 		VerticalLayout mainLayout = new VerticalLayout();
 		mainLayout.setSpacing(true);
@@ -486,11 +492,18 @@ public class ApprovePriceViewWindow extends Window {
 			contractCost.setUpdateTime(new Date());
 
 			contractCost.setUnit_price(unitPrice);
-			//11111
 			
-			ResourceComponent resourceComponent = getQuantity(contractResource,QuantityPeriod, contractResource.getPriceUint());
-			System.out.println(resourceComponent.getValue()+"哈哈");
-			contractCost.setQuantity(unitAmount);
+			PriceIndex priceIndexWMT = priceComponentService.findByComponentCode(contractResource.getPriceUint().getName());
+			ResourceComponent resourceComponent = getQuantity(contractResource,QuantityPeriod, priceIndexWMT);
+			Double wmtVal = null;
+			for (ContractResourcePrice contractResourcePrice : typicalValueList) {
+				if (contractResourcePrice.getComponentName().contains("Freight") && resourceComponent.getBl() != null) {
+					wmtVal = resourceComponent.getBl().getWeight();
+				} else {
+					wmtVal = resourceComponent.getValue();
+				}
+			}
+			contractCost.setQuantity(wmtVal);
 
 			contractCost.setPaymentTerm((Item) paymentModeValue.getValue());
 
@@ -553,11 +566,11 @@ public class ApprovePriceViewWindow extends Window {
 			view.setSelectedTab(view.getContractCostView());
 		});
 	}
-
+	//得到ContractCost中quantity的值
 	private ResourceComponent getQuantity(Contractresource contractresource,
-			String QuantityPeriod, Item priceIndexWMT) {
-		
-		ResourceComponent resourceComponent = null;
+			String QuantityPeriod, PriceIndex priceIndexWMT) {
+		ResourceComponent resourceComponent = resourceComponentService
+					.findByContractresourceAndComponentNameAndPriceComponent(contractresource,QuantityPeriod, priceIndexWMT);
 		
 		return resourceComponent;
 	}
