@@ -5,7 +5,6 @@ import java.io.InputStream;
 import java.text.DecimalFormat;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
-import java.util.Date;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -17,7 +16,6 @@ import javax.annotation.PostConstruct;
 
 import org.activiti.engine.FormService;
 import org.activiti.engine.RepositoryService;
-import org.activiti.engine.repository.ProcessDefinition;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 import org.springframework.context.annotation.Scope;
@@ -29,6 +27,7 @@ import com.bpt.entity.BLDDMapping;
 import com.bpt.entity.Company;
 import com.bpt.entity.Contract;
 import com.bpt.entity.ContractEventFile;
+import com.bpt.entity.ContractPayment;
 import com.bpt.entity.ContractShipmentEvent;
 import com.bpt.entity.Contractresource;
 import com.bpt.entity.DisportDeclaration;
@@ -37,7 +36,6 @@ import com.bpt.entity.Ladingbill;
 import com.bpt.entity.LcResourceMapping;
 import com.bpt.entity.Loi;
 import com.bpt.entity.Port;
-import com.bpt.entity.User;
 import com.bpt.service.BLDDMappingService;
 import com.bpt.service.CompanyService;
 import com.bpt.service.ContractEventFileService;
@@ -48,7 +46,8 @@ import com.bpt.service.ItemService;
 import com.bpt.service.LCResourceService;
 import com.bpt.service.LoiService;
 import com.bpt.ui.component.ERPPanel;
-import com.bpt.ui.view.physical.Contract.ContractDetail;
+import com.bpt.ui.view.physical.Contract.LC.template.WordTemplate;
+import com.bpt.ui.view.physical.Contract.loi.template.IssueContactSheet;
 import com.bpt.util.FtpFileReceiver;
 import com.constant.ItemConstants;
 import com.constant.StringConstants;
@@ -56,7 +55,8 @@ import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.server.FileDownloader;
 import com.vaadin.server.FontAwesome;
 import com.vaadin.server.StreamResource;
-import com.vaadin.server.VaadinSession;
+import com.vaadin.ui.AbstractSelect.ItemCaptionMode;
+import com.vaadin.ui.Alignment;
 import com.vaadin.ui.Button;
 import com.vaadin.ui.ComboBox;
 import com.vaadin.ui.GridLayout;
@@ -64,15 +64,11 @@ import com.vaadin.ui.HorizontalLayout;
 import com.vaadin.ui.Label;
 import com.vaadin.ui.Panel;
 import com.vaadin.ui.Table;
+import com.vaadin.ui.Table.ColumnGenerator;
 import com.vaadin.ui.TextField;
-import com.vaadin.ui.UI;
 import com.vaadin.ui.Upload;
 import com.vaadin.ui.VerticalLayout;
 import com.vaadin.ui.Window;
-import com.vaadin.ui.AbstractSelect.ItemCaptionMode;
-import com.vaadin.ui.Table.ColumnGenerator;
-import com.vaadin.ui.Upload.SucceededEvent;
-import com.vaadin.ui.Upload.SucceededListener;
 
 @SuppressWarnings("serial")
 @Component
@@ -117,6 +113,7 @@ public class BrowseLoiWindow extends Window {
 	private Label lcCounterPartyValue;
 	private ComboBox deliverValue;
 	private TextField remarkValue;
+	private Button downloadFile;
 	private BeanItemContainer<Contractresource> resourceContainer;
 	private BeanItemContainer<Company> deliverContainer;
 	private BeanItemContainer<Port> portContainer;
@@ -192,6 +189,8 @@ public class BrowseLoiWindow extends Window {
 				loi.getId());
 		contractEventFileList.addAll(list);
 		loiEventFileContainer.addAll(contractEventFileList);
+		
+		download();
 	}
 	
 	private void initUI() {
@@ -324,9 +323,20 @@ public class BrowseLoiWindow extends Window {
 		attachmentTable.setVisibleColumns("fileName", "attachmentType","upLoadUser", "uploadTime", "action");
 
 		attachmentLayout.addComponents(name,  attachmentTable);
-			
 
 		mainLayout.addComponent(attachmentLayout);
+		
+		// 下载按钮
+		HorizontalLayout actionLayout = new HorizontalLayout();
+		mainLayout.addComponents(actionLayout);
+		mainLayout.setComponentAlignment(actionLayout, Alignment.MIDDLE_CENTER);
+		
+		actionLayout.addStyleName("erp-mb-15 erp-mr-5");
+
+		downloadFile = new Button(StringConstants.DOWNLOAD);
+		actionLayout.addComponents(downloadFile);
+		
+		downloadFile.addStyleName("erp-btn erp-primary");
 	}
 
 	private GridLayout buildGridLayout() {
@@ -616,5 +626,19 @@ public class BrowseLoiWindow extends Window {
 			}
 		}
 		return typeList;
+	}
+
+	private void download() {
+		// 模版名称
+		String templateName = "LOI_Issue_Guarantee.docx";
+		String getResourceRef = loi.getResource() == null ? "" : loi.getResource().getResourceRef();
+		// 模版
+		WordTemplate wordTemplate = (WordTemplate) context.getBean(WordTemplate.class);
+		IssueContactSheet issueContactSheet = context.getBean(IssueContactSheet.class);
+		wordTemplate.initData(issueContactSheet.getConfig(loi), templateName);
+		// 下载源
+		StreamResource streamResource = new StreamResource(wordTemplate, getResourceRef + "签发卸货保函联系单.docx");
+		FileDownloader downloader = new FileDownloader(streamResource);
+		downloader.extend(downloadFile);
 	}
 }
