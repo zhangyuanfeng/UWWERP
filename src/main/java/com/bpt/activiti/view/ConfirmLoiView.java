@@ -1,4 +1,4 @@
-package com.bpt.activiti.view;
+  package com.bpt.activiti.view;
 
 import java.io.ByteArrayInputStream;
 import java.io.InputStream;
