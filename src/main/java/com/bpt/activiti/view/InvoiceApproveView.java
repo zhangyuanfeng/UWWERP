@@ -115,12 +115,11 @@ public class InvoiceApproveView extends CustomComponent implements LinkInvoiceSe
 		mainLayout.addStyleName("erp-p-15 erp-componentAutoHeight erp-scrollable-y");
 		mainLayout.setSpacing(true);
 
-		
+
 		// 浏览合同的布局
 		HorizontalLayout headerLayout = new HorizontalLayout();
 		headerLayout.setSizeFull();
 		Label PriceDetailLayer = new Label("Detail");
-		// 合同浏览按钮
 		Button btnChain = new Button("Contract Information");
 		btnChain.addStyleName("erp-btn erp-primary");
 		btnChain.setIcon(FontAwesome.CHAIN);
@@ -129,8 +128,8 @@ public class InvoiceApproveView extends CustomComponent implements LinkInvoiceSe
 		headerLayout.setComponentAlignment(btnChain, Alignment.MIDDLE_RIGHT);
 		mainLayout.addComponent(headerLayout);
 
-		// 合同浏览按钮的点击事件
-		btnChain.addClickListener(e->{
+		// 查看合同
+		btnChain.addClickListener(e -> {
 			BrowContractDetailWindow window = context.getBean(BrowContractDetailWindow.class);
 			List<ContractInvoiceDetail> contractInvoiceDetailList = contractInvoiceDetailService
 					.findByContractInvoice(contractInvoice);
@@ -224,9 +223,9 @@ public class InvoiceApproveView extends CustomComponent implements LinkInvoiceSe
 		table.setColumnHeader("resrouceRef", StringConstants.RESOURCE_REF);
 		table.setColumnHeader("costId", StringConstants.Cost_ID);
 		table.setColumnHeader("costType", StringConstants.Cost_Type);
+		table.setColumnHeader("paymentRole", StringConstants.Payment_Role);
 		table.setColumnHeader("counterParty", StringConstants.COUNTER_PARTY);
 		table.setColumnHeader("costDetail", StringConstants.Cost_Detail);
-		table.setColumnHeader("paymentRole", StringConstants.Payment_Role);
 		table.setColumnHeader("amount", StringConstants.Total_Amount);
 		table.setColumnHeader("balAmount", StringConstants.Bal_Amount);
 		table.setColumnHeader("percentage", StringConstants.Percentage);
@@ -250,7 +249,7 @@ public class InvoiceApproveView extends CustomComponent implements LinkInvoiceSe
 
 
 		table.setVisibleColumns("contractRef", "resrouceRef", "costId", "costType", "counterParty", "costDetail",
-				"paymentRole", "amount", "balAmount", "percentage", "payAmount", "currency");
+				"paymentRole", "amount", "balAmount", "percentage", "unitPrice","payAmount", "currency");
 		table.setWidth("100%");
 		mainLayout.addComponent(table);
 
@@ -452,46 +451,53 @@ public class InvoiceApproveView extends CustomComponent implements LinkInvoiceSe
 		return linkInvoiceTable;
 	}
 
-	/*
-	 * private List<ContractInvoiceDetail> checkDetailTable() {
-	 * List<ContractInvoiceDetail> contractInvoiceDetails = new
-	 * ArrayList<ContractInvoiceDetail>();
-	 * 
-	 * int count = 0; String companyName = "";
-	 * 
-	 * for (Iterator ids = table.getItemIds().iterator(); ids.hasNext();) { int
-	 * iid = (Integer) ids.next(); com.vaadin.data.Item item =
-	 * table.getItem(iid);
-	 * 
-	 * Label label = (Label) (item.getItemProperty("counterParty").getValue());
-	 * 
-	 * if (count == 0) { companyName = label.getValue(); } else { String tmp =
-	 * label.getValue();
-	 * 
-	 * if (!StringUtils.equals(companyName, tmp)) { count += 1;
-	 * Notification.show("Please select the same Company, error in line " +
-	 * count + "."); return new ArrayList<ContractInvoiceDetail>(); } }
-	 * 
-	 * TextField payAmount = (TextField)
-	 * (item.getItemProperty("payAmount").getValue()); Label contractCostid =
-	 * (Label) (item.getItemProperty("costId").getValue()); ContractCost
-	 * contractCost = contractCostService.findById(new
-	 * Integer(contractCostid.getValue()).intValue()); ContractInvoiceDetail
-	 * InvoiceDetail = contractInvoiceDetailService
-	 * .findByContractCostAndContractInvoice(contractCost, contractInvoice); if
-	 * (InvoiceDetail != null) {
-	 * InvoiceDetail.setCurrency(contractCost.getCurrency());
-	 * InvoiceDetail.setAmount(new Double(payAmount.getValue())); } else {
-	 * InvoiceDetail = new ContractInvoiceDetail(); InvoiceDetail.setAmount(new
-	 * Double(payAmount.getValue()));
-	 * InvoiceDetail.setContractCost(contractCost);
-	 * InvoiceDetail.setContractInvoice(contractInvoice);
-	 * InvoiceDetail.setCurrency(contractCost.getCurrency()); }
-	 * 
-	 * contractInvoiceDetails.add(InvoiceDetail); count++; }
-	 * 
-	 * return contractInvoiceDetails; }
-	 */
+/*	private List<ContractInvoiceDetail> checkDetailTable() {
+		List<ContractInvoiceDetail> contractInvoiceDetails = new ArrayList<ContractInvoiceDetail>();
+
+		int count = 0;
+		String companyName = "";
+
+		for (Iterator ids = table.getItemIds().iterator(); ids.hasNext();) {
+			int iid = (Integer) ids.next();
+			com.vaadin.data.Item item = table.getItem(iid);
+
+			Label label = (Label) (item.getItemProperty("counterParty").getValue());
+
+			if (count == 0) {
+				companyName = label.getValue();
+			} else {
+				String tmp = label.getValue();
+
+				if (!StringUtils.equals(companyName, tmp)) {
+					count += 1;
+					Notification.show("Please select the same Company, error in line " + count + ".");
+					return new ArrayList<ContractInvoiceDetail>();
+				}
+			}
+
+			TextField payAmount = (TextField) (item.getItemProperty("payAmount").getValue());
+			Label contractCostid = (Label) (item.getItemProperty("costId").getValue());
+			ContractCost contractCost = contractCostService.findById(new Integer(contractCostid.getValue()).intValue());
+			ContractInvoiceDetail InvoiceDetail = contractInvoiceDetailService
+					.findByContractCostAndContractInvoice(contractCost, contractInvoice);
+			if (InvoiceDetail != null) {
+				InvoiceDetail.setCurrency(contractCost.getCurrency());
+				InvoiceDetail.setAmount(new Double(payAmount.getValue()));
+			} else {
+				InvoiceDetail = new ContractInvoiceDetail();
+				InvoiceDetail.setAmount(new Double(payAmount.getValue()));
+				InvoiceDetail.setContractCost(contractCost);
+				InvoiceDetail.setContractInvoice(contractInvoice);
+				InvoiceDetail.setCurrency(contractCost.getCurrency());
+			}
+
+			contractInvoiceDetails.add(InvoiceDetail);
+			count++;
+		}
+
+		return contractInvoiceDetails;
+	}
+*/
 
 	public void initEditData(ContractInvoice contractInvoice) {
 		this.contractInvoice = contractInvoice;
@@ -575,7 +581,7 @@ public class InvoiceApproveView extends CustomComponent implements LinkInvoiceSe
 			linesTypical[3] = costType;
 			linesTypical[5] = costDetail;
 			linesTypical[4] = counterParty;
-			linesTypical[5] = costDetail;
+//			linesTypical[5] = costDetail;
 			linesTypical[6] = paymentRole;
 			linesTypical[7] = amount;
 			linesTypical[8] = balAmount;
@@ -611,8 +617,9 @@ public class InvoiceApproveView extends CustomComponent implements LinkInvoiceSe
 		if (contractInvoice.getCounterpartyId() != null) {
 			setCounterParty();
 		}
-		calculateAmount();
-
+//		calculateAmount();
+		AmountValue.setValue(df.format(contractInvoice.getAmount()));
+		
 		contractEventFileContainer.removeAllItems();
 		contractEventFileContainer
 				.addAll(contractEventFileService.findByEventLinkTypeAndEventLinkId("Invoice", contractInvoice.getId()));

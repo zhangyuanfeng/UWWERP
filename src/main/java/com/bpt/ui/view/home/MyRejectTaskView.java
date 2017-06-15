@@ -22,6 +22,7 @@ import org.springframework.context.ApplicationContext;
 import org.springframework.stereotype.Component;
 import org.tepi.filtertable.paged.PagedFilterTable;
 
+import com.bpt.entity.Company;
 import com.bpt.entity.ContractCost;
 import com.bpt.entity.Loi;
 import com.bpt.entity.User;
@@ -199,7 +200,12 @@ public class MyRejectTaskView extends CustomComponent implements BaseView,LCFina
 			} else if (costType.equals("Invoice")) {
 				refNo = contractInvoiceService.findInvoiceRefById(NumberUtils.parseInt(costId));
 			} else if (costType.equals("Company")) {
-				refNo = companyService.findById(NumberUtils.parseInt(costId)).getCompanyName();
+				Company c = companyService.findById(NumberUtils.parseInt(costId));
+				if(c!=null){
+					refNo = c.getCompanyName();
+				}else{
+					System.out.println("Company with Id : "+costId +" not found");
+				}
 			}else if (costType.equals("LOI")) {
 				Loi loi = loiService.findById(NumberUtils.parseInt(costId));
 				if(loi !=null){

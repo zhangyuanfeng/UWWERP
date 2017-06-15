@@ -1041,6 +1041,7 @@ public class StringConstants {
 	public static final String Export_Issuer = "Export Issuer";
 	public static final String Import_Deliver = "Import Deliver";
 	public static final String Import_Issuer = "Import Issuer";
+	public static final String Deliver = "Deliver";
 	// LoiView
 	public static final String LOI_INFO = "LOI Information";
 	public static final String New_LOI = "New LOI";
@@ -1351,17 +1352,15 @@ public class StringConstants {
 	public static final String Bank_Name = "Bank Name";
 
 	// 出口LC银行
-	public static final String Export_LC_Bank = "Export LC Bank";
-	public static final String Delete_Invoice = "Delete Invoice";
-
-	public static final String Resubmit_Invoice = "resubmit";
-	
-
-
+	public static final String Export_LC_Bank = "Export LC Bank";	
 	public static final String Copy_To_Rest = "Copy To Rest";
-
 
 	//其他费用
 	public static final String Others_Cost = "Others Cost";
 	
+	public static final String Send = "Send";
+	public static final String Resubmit_Invoice = "Resubmit Invoice";
+	public static final String Delete_Invoice = "Delete Invoice";
+	// 模版名称
+	public static final String ContractPaymentWordTemplateName = "PaymentWord20170601.docx";
 }

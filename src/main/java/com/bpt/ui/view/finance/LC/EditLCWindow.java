@@ -617,7 +617,8 @@ public class EditLCWindow extends Window {
 		table.setContainerDataSource(LcResourceMappingContainer);
 
 
-		table.setColumnHeader("resourceRef","Resource Ref");
+		table.setColumnHeader("contractRef", StringConstants.RESOURCE_REF);
+		// table.setColumnHeader("resourceRef","Resource Ref");
 		table.setColumnHeader("quantity", "Total Quantity");
 		table.setColumnHeader("allquantity", "Quantity");
 		table.setColumnHeader("price", "Provisional Price");
@@ -625,13 +626,17 @@ public class EditLCWindow extends Window {
 		// table.setColumnHeader("totalamount","Total Amount");
 		// table.setColumnHeader("latestShipmentDate","Latest Shipment Date");
 
-	
 
-
-		table.addGeneratedColumn("resourceRef", new ColumnGenerator() { 
-
-			@Override 
-			public Object generateCell(final Table source, final Object itemId, Object columnId) { 
+		table.addGeneratedColumn("contractRef", new ColumnGenerator() { // or
+																		// instead
+																		// of
+																		// "Action"
+																		// you
+																		// can
+																		// add
+																		// ""
+			@Override
+			public Object generateCell(final Table source, final Object itemId, Object columnId) {
 				LcResourceMapping elementData = (LcResourceMapping) itemId;
 				Button btn = new Button(elementData.getResource().getResourceRef());
 		    	btn.addStyleName("link erp-txt-blue");
@@ -704,7 +709,8 @@ public class EditLCWindow extends Window {
 		 */
 		// table.setVisibleColumns("contractRef","quantity","allquantity",
 		// "price","ppCalculation", "latestShipmentDate");
-		table.setVisibleColumns("resourceRef", "quantity", "allquantity", "price", "ppCalculation");
+
+		table.setVisibleColumns("contractRef", "quantity", "allquantity", "price", "ppCalculation");
 		table.setPageLength(table.getItemIds().size());
 
 		return table;

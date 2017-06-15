@@ -451,12 +451,11 @@ public class BrowseLCWindow extends Window {
 		table.setColumnHeader("allquantity","Quantity");
 		table.setColumnHeader("price","Provisional Price");
 		table.setColumnHeader("ppCalculation","Provisional Price Calculation");
-		
-		
+
 
 		DecimalFormat df = new DecimalFormat("###,###,####,##0.00###");
-		table.addGeneratedColumn("resourceRef", new ColumnGenerator()
-		{ // or instead of "Action" you can add ""
+
+		table.addGeneratedColumn("resourceRef", new ColumnGenerator(){
 		    @Override
 		    public Object generateCell(final Table source, final Object itemId, Object columnId) {
 		    	LcResourceMapping elementData = (LcResourceMapping) itemId;
@@ -472,7 +471,8 @@ public class BrowseLCWindow extends Window {
 		});
 
 		
-		table.addGeneratedColumn("quantity", new ColumnGenerator(){ 
+		table.addGeneratedColumn("quantity", new ColumnGenerator()
+		{ // or instead of "Action" you can add ""
 		    @Override
 		    public Object generateCell(final Table source, final Object itemId, Object columnId) {
 		    	LcResourceMapping elementData = (LcResourceMapping) itemId;
@@ -484,7 +484,8 @@ public class BrowseLCWindow extends Window {
 		});
 
 		
-		table.addGeneratedColumn("allquantity", new ColumnGenerator(){
+		table.addGeneratedColumn("allquantity", new ColumnGenerator()
+		{ // or instead of "Action" you can add ""
 		    @Override
 		    public Object generateCell(final Table source, final Object itemId, Object columnId) {
 		    	LcResourceMapping elementData = (LcResourceMapping) itemId;
@@ -508,7 +509,8 @@ public class BrowseLCWindow extends Window {
 		});
 
 		
-		table.addGeneratedColumn("price", new ColumnGenerator(){
+		table.addGeneratedColumn("price", new ColumnGenerator()
+		{ // or instead of "Action" you can add ""
 		    @Override
 		    public Object generateCell(final Table source, final Object itemId, Object columnId) {
 		    	LcResourceMapping elementData = (LcResourceMapping) itemId;
@@ -521,15 +523,14 @@ public class BrowseLCWindow extends Window {
 		});
 
 		
-		table.addGeneratedColumn("ppCalculation", new ColumnGenerator(){ 
+		table.addGeneratedColumn("ppCalculation", new ColumnGenerator()
+		{ // or instead of "Action" you can add ""
 		    @Override
 		    public Object generateCell(final Table source, final Object itemId, Object columnId) {
 		    	LcResourceMapping elementData = (LcResourceMapping) itemId;
 
-		    	if (elementData.getAmount() != null)
-					return new Label(df.format(elementData.getAmount()));
-
-				return new Label("0.00");
+		    		return new Label(elementData.getProvisionalPriceCalculation());
+		    	
 		    }
 		});
 		
