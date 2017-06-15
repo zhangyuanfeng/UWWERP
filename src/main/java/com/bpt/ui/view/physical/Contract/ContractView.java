@@ -4,6 +4,8 @@ import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.List;
 
+import org.activiti.engine.HistoryService;
+import org.activiti.engine.history.HistoricProcessInstance;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 import org.tepi.filtertable.paged.PagedFilterTable;
@@ -26,6 +28,7 @@ import com.bpt.ui.view.physical.Contract.MainDetail.respondrequest.ContractRespo
 import com.bpt.ui.view.physical.Contract.MainDetail.respondrequest.SearchContractWindow;
 import com.bpt.ui.view.physical.Contract.Payment.PaymentDecorator;
 import com.bpt.ui.view.physical.Contract.amend.AmendContractEditWindow;
+import com.bpt.ui.view.physical.Contract.log.LogWindow;
 import com.bpt.ui.view.physical.intention.IntentionView;
 import com.bpt.ui.view.physical.intention.queryrespond.OfferRespond;
 import com.bpt.util.NotificationUtil;
@@ -53,6 +56,7 @@ import com.vaadin.ui.MenuBar.Command;
 import com.vaadin.ui.MenuBar.MenuItem;
 import com.vaadin.ui.UI;
 import com.vaadin.ui.VerticalLayout;
+import com.vaadin.ui.Window;
 import com.vaadin.ui.Button.ClickEvent;
 import com.vaadin.ui.Button.ClickListener;
 
@@ -73,6 +77,8 @@ public class ContractView extends CustomComponent implements BaseView {
 	private ContractresourcePriceService contractresourcePriceService;
 	@Autowired
 	private ResourcePriceQPService resourcePriceQPService;
+	@Autowired
+	private HistoryService historyService;
 
 	private MenuBar status;
 
@@ -90,6 +96,7 @@ public class ContractView extends CustomComponent implements BaseView {
 		contractService = context.getBean(ContractService.class);
 		contractStatusService = context.getBean(ContractStatusService.class);
 		contractRequest = context.getBean(ContractRequest.class);
+		historyService = context.getBean(HistoryService.class);
 		contractRespond.setCreateBy(getCurrentUser().getId());
 		init();
 		initEvent();
@@ -302,6 +309,33 @@ public class ContractView extends CustomComponent implements BaseView {
 				copyBtn.addClickListener(e -> {
 					UI.getCurrent().addWindow(buildCopyMessageBox(contractRespond));
 				});
+				
+				//Query 查询历史审批流程
+				if(contractRespond.getStatusId() == ItemConstants.CONTRACT_STATUS_ContractPosted){
+					Button queryBtn = new Button("Query");
+					horLayout.addComponent(queryBtn);
+					queryBtn.addStyleName("link erp-txt-blue");
+					queryBtn.addClickListener((e)->{
+						List<HistoricProcessInstance> contractHistoricProcessInstances = historyService
+								.createHistoricProcessInstanceQuery()
+								// 流程定义名称
+								.processDefinitionKey("ContractConfirm")
+								// 数据类型
+								.variableValueEquals("eventType", "Contract")
+								// 数据主键
+								.variableValueEquals("eventId", contractRespond.getContractId().toString()).list();
+						
+						for(HistoricProcessInstance historicProcessInstance : contractHistoricProcessInstances){
+							Window window = context.getBean(LogWindow.class, historicProcessInstance);
+							UI.getCurrent().addWindow(window);
+						}
+						
+					});
+					
+				}
+				
+				
+				
 				/* 取消合同 */
 				if (contractRespond.getStatusId() == ItemConstants.CONTRACT_STATUS_ContractFulfill) {
 					// 消息提示框
