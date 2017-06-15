@@ -396,8 +396,8 @@ public class CreateCompanyWindowImpl extends Window implements CreateCompanyWind
 			}
 			
 			Company company = presenter.getCompany();
-
-			if (presenter.getCompany().getCompanyType().getId() == itemService.findByItemGroupAndName(itemGroupService.findByName(ItemGroupConst.Company_Type),ItemConstants.Export_LC_Bank).getId()) {
+			Item item = itemService.findByItemGroupAndName(itemGroupService.findByName(ItemGroupConst.Company_Type),ItemConstants.Export_LC_Bank);
+			if (presenter.getCompany().getCompanyType().getId().compareTo(item.getId()) == 0) {
 				Item it = itemService.findById(ItemConstants.COMPANY_APPROVE);
 				company.setCompanyStatus(it);
 			}
