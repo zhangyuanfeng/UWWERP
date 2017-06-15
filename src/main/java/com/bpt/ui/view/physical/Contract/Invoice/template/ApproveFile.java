@@ -461,9 +461,8 @@ public class ApproveFile {
 				tmp.put("${componentName}", StringUtils.ObjectToString(detail.getComponentName()));
 				tmp.put("${unitValue}", StringUtils.ObjectToString(detail.getCalculateUnitValue()));
 				
-				ContractResourcePrice contractResourcePrice = detail.getResourcePrice();
-				if (contractResourcePrice != null && contractResourcePrice.getUomType() != null)
-					tmp.put("${UOM}", StringUtils.ObjectToString(contractResourcePrice.getUomType().getName()));
+				if (detail != null && detail.getUomType() != null)
+					tmp.put("${UOM}", StringUtils.ObjectToString(detail.getUomType().getName()));
 				else 
 					tmp.put("${UOM}", "");
 			}
