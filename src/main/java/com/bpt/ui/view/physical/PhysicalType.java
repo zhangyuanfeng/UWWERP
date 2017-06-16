@@ -4,13 +4,14 @@ import com.bpt.ui.view.physical.Contract.ContractView;
 import com.bpt.ui.view.physical.Contract.Cost.CostView;
 import com.bpt.ui.view.physical.Contract.Invoice.InvoiceView;
 import com.bpt.ui.view.physical.Contract.LC.LCView;
-import com.bpt.ui.view.physical.intention.IntentionView;
-import com.bpt.ui.view.physical.longTermContract.LongTermContractView;
-import com.bpt.ui.view.physical.noticeofdebet.NoticeDebetView;
 import com.bpt.ui.view.physical.Contract.Payment.PaymentView;
 import com.bpt.ui.view.physical.Contract.confirmpayment.ConfirmPaymentView;
 import com.bpt.ui.view.physical.Contract.postcontract.PostContractView;
+import com.bpt.ui.view.physical.confirmPreInsurance.ConfirmPreInsuranceView;
 import com.bpt.ui.view.physical.insurance.InsuranceMainView;
+import com.bpt.ui.view.physical.intention.IntentionView;
+import com.bpt.ui.view.physical.longTermContract.LongTermContractView;
+import com.bpt.ui.view.physical.noticeofdebet.NoticeDebetView;
 
 /**
  * Excel类型
@@ -30,6 +31,7 @@ public enum PhysicalType {
 	PAYMENT_VIEW("Payment", PaymentView.PAYMENT_VIEW, "Payment Book"),
 	CONFIRMPAYMENT_VIEW("Confirm Payment", ConfirmPaymentView.CONFIRMPAYMENT_VIEW, "Confirm Payment Book"),
 	NOTICEDEBET_VIEW("Notice of Debet", NoticeDebetView.NOTICEDEBET_VIEW, "Notice Debet Book"),
+	CONFIRMPREINSURANCE_VIEW("Confirm Pre-Insurance", ConfirmPreInsuranceView.CONFIRMPREINSURANCE_VIEW, "Confirm Pre-Insurance Book"),
 	INSURANCE_VIEW("Insurance", InsuranceMainView.INSURANCEMAIN_VIEW, "Insurance Book"),
 	AMENDCONTRACT_VIEW("Past Contract", PostContractView.POSTCONTRACT_VIEW, "Past Contract Book");//合同补录功能
 
