@@ -49,10 +49,6 @@ public class Insurance implements Serializable, BaseEntity {
 	private Company company;
 
 	@ManyToOne(fetch = FetchType.EAGER)
-	@JoinColumn(name = "resource_cost_id")
-	private ContractCost resourceCost;
-
-	@ManyToOne(fetch = FetchType.EAGER)
 	@JoinColumn(name = "insurance_cost_id")
 	private ContractCost insuranceCost;
 
@@ -133,14 +129,6 @@ public class Insurance implements Serializable, BaseEntity {
 
 	public void setCompany(Company company) {
 		this.company = company;
-	}
-
-	public ContractCost getResourceCost() {
-		return resourceCost;
-	}
-
-	public void setResourceCost(ContractCost resourceCost) {
-		this.resourceCost = resourceCost;
 	}
 
 	public ContractCost getInsuranceCost() {
@@ -296,10 +284,10 @@ public class Insurance implements Serializable, BaseEntity {
 				return false;
 		} else if (!resource.equals(other.resource))
 			return false;
-		if (resourceCost == null) {
-			if (other.resourceCost != null)
+		if (invoice == null) {
+			if (other.invoice != null)
 				return false;
-		} else if (!resourceCost.equals(other.resourceCost))
+		} else if (!invoice.equals(other.invoice))
 			return false;
 		if (status == null) {
 			if (other.status != null)

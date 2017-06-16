@@ -75,14 +75,16 @@ public class PreInsuranceSearchService {
 		SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
 
 		String sql = "select p.insured_amount insuredAmount, s.name vesselName, "
-				+ "r.resourceId,  r.resourceRef, r.sellContractId, r.sellContractRef, r.incoterms "
+				+ "p.resource_id resourceId, cr.resource_ref resourceRef, "
+				+ "r.sellContractId, r.sellContractRef, r.incoterms "
 				+ "from ("
 					+ "SELECT MAX(id) id "
 					+ "FROM pre_insurance "
-					+ "WHERE lower(pre_insuranced) = 'yes' "
+					+ "WHERE resource_id IS NOT NULL AND lower(pre_insuranced) = 'yes' "
 					+ "GROUP BY resource_id "
 				+ ") pr "
 				+ "left outer join pre_insurance p on p.id = pr.id "
+				+ "left outer join contractresource cr ON cr.id = p.resource_id "
 				+ "left outer join ship s on s.id = p.vessel_id "
 				+ "left outer join ("
 					+ "SELECT MAX(cr.id) resourceId, MAX(cr.resource_ref) resourceRef, MAX(itm.name) incoterms, "
