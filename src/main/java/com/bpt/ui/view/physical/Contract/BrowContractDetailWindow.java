@@ -77,6 +77,7 @@ public class BrowContractDetailWindow extends Window {
 	private Label regardCounterparty;
 	private Label paymentDueDate;
 	private Label Scounterparty;
+	private Label profitCenter;
 	
 	private Button restoreSubmit;
 	
@@ -312,7 +313,15 @@ public class BrowContractDetailWindow extends Window {
 				paymentTerm = new Label();
 				paymentTerm.addStyleName("erp-form-control");
 				mainInfo.addComponent(PaymentTerms, 2, 6);
-				mainInfo.addComponent(paymentTerm, 3, 6,5,6);
+				mainInfo.addComponent(paymentTerm, 3, 6);
+				
+				// Payment Terms
+				Label ProfitCenter = new Label(StringConstants.ProfitCenter);
+				ProfitCenter.addStyleName("erp-control-label");
+				profitCenter = new Label();
+				profitCenter.addStyleName("erp-form-control");
+				mainInfo.addComponent(ProfitCenter, 4, 6);
+				mainInfo.addComponent(profitCenter, 5, 6);
 
 				// *********************** Line 8 **************************************
 				// Payment Terms Remarks
@@ -505,7 +514,8 @@ public class BrowContractDetailWindow extends Window {
 		paymentTerm.setValue(null);
 		if (contract.getPaymentTermId() != null)
 			paymentTerm.setValue(contract.getPaymentTermId().getName());
-
+		if (contract.getProfitCenter() != null)
+			profitCenter.setValue(contract.getProfitCenter().getName());
 		paymentTermsRemarksLabel.setValue(null);
 		if (contract.getPaymentTermsRemarks() != null)
 			paymentTermsRemarksLabel.setValue(contract.getPaymentTermsRemarks());

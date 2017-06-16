@@ -2,6 +2,8 @@ package com.bpt.service;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Vector;
+
 import javax.persistence.criteria.CriteriaBuilder;
 import javax.persistence.criteria.CriteriaQuery;
 import javax.persistence.criteria.Predicate;
@@ -28,6 +30,21 @@ public class CompanyDepartmentService {
 	public List<CompanyDepartment> findByCompany(Company company){
 		return departmentRepository.findByCompany(company);
 	};
+	
+	public List<CompanyDepartment> findByCompanyAndBiz(Company company){
+		List<CompanyDepartment> list =  departmentRepository.findByCompany(company);
+		List<CompanyDepartment> deplist = new Vector(); 
+		for(CompanyDepartment department:list){
+			if(department.getName()!=null){
+				if(department.getName().startsWith("Biz")){
+					deplist.add(department);
+				}
+			}
+		}
+		return deplist;
+	};
+	
+	
 	public List<CompanyDepartment> findByCompanyId(int companyId){
 		return departmentRepository.findByCompanyId(companyId);
 	};

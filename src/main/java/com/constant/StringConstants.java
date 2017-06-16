@@ -779,6 +779,7 @@ public class StringConstants {
 	public static final String OFFER_REFERENCE = "Offer Ref";
 	public static final String BUY_SELL = "Buy/Sell";
 	public static final String Offer_Counterparty = "Offer Counterparty";
+	public static final String ProfitCenter = "Porfit Center";
 	public static final String Contract_Counterparty = "Contract Counterparty";
 	public static final String LC_Counterparty = "LC Counterparty";
 	public static final String Settlement_Counterparty = "Settlement Counterparty";
@@ -790,7 +791,7 @@ public class StringConstants {
 	public static final String Counterparty_Ref = "Counterparty Ref";
 	public static final String CIQ_Due_Date = "CIQ Due Date(After NOR)";
 	public static final String Trader = "Trader";
-	public static final String Int_BU = "Int. BU";
+	public static final String Int_BU = "Operation Team";
 	public static final String Payment_Due_Date = "Payment Due Date";
 	public static final String Payment_Terms = "Payment Terms";
 	public static final String Payment_Terms_Remarks = "Payment Terms Remarks";
@@ -1358,6 +1359,4 @@ public class StringConstants {
 	public static final String Copy_To_Rest = "Copy To Rest";
 	public static final String Resubmit_Invoice = "Resubmit Invoice";
 	public static final String Delete_Invoice = "Delete Invoice";
-	// 模版名称
-	public static final String ContractPaymentWordTemplateName = "PaymentWord20170601.docx";
 }

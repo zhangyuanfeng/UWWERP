@@ -180,6 +180,9 @@ public class ContractAmend implements Serializable {
 	@Column(name = "version")
 	private Integer version;
 
+	@ManyToOne(fetch = FetchType.EAGER)
+	@JoinColumn(name = "profit_center_id")
+	private CompanyDepartment profitCenter;
 
 	public ContractAmend() {
 	}
@@ -518,6 +521,15 @@ public class ContractAmend implements Serializable {
 
 	public void setContract(Contract contract) {
 		this.contract = contract;
+	}
+	
+
+	public CompanyDepartment getProfitCenter() {
+		return profitCenter;
+	}
+
+	public void setProfitCenter(CompanyDepartment profitCenter) {
+		this.profitCenter = profitCenter;
 	}
 
 	@Override

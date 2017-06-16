@@ -12,13 +12,16 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 
 import com.bpt.entity.Company;
+import com.bpt.entity.CompanyDepartment;
 import com.bpt.entity.CompanyTeam;
 import com.bpt.entity.Contract;
 import com.bpt.entity.ContractStatus;
 import com.bpt.entity.Item;
 import com.bpt.entity.ItemGroup;
 import com.bpt.entity.User;
+import com.bpt.service.CompanyDepartmentService;
 import com.bpt.service.CompanyService;
+import com.bpt.service.CompanyTeamService;
 import com.bpt.service.ContractService;
 import com.bpt.service.ContractStatusService;
 import com.bpt.service.ItemService;
@@ -75,6 +78,8 @@ public class IntentionDetailAddView extends CustomComponent implements BaseView 
 	private UserMemeberService userMemberService;
 	@Autowired
 	private ApplicationContext context;
+	@Autowired
+	private CompanyTeamService companyTeamService;
 
 	private TextField intentionRef = new TextField();
 	private OptionGroup roleValue = new OptionGroup();
@@ -92,7 +97,7 @@ public class IntentionDetailAddView extends CustomComponent implements BaseView 
 	private TextField statusValue = new TextField();
 	private Button submitBtn ;
 	private Button cancelBtn = new Button();
-
+	private ComboBox profitCenterBox = new ComboBox();
 
 	// 自定义容器
 	//private ERPPanel infoPanel;
@@ -219,22 +224,22 @@ public class IntentionDetailAddView extends CustomComponent implements BaseView 
 		
 		// Cost Center
 		Label costCenter = new Label(StringConstants.Int_BU);
-		infoGrid.addComponent(costCenter, 4, 1);
+		infoGrid.addComponent(costCenter, 0, 2);
 		costCenter.addStyleName("erp-form-label");
 		costCenterBox = new ComboBox();
 		costCenterBox.setRequired(true);
-		costCenterBox.setRequiredError("Int. BU can not be null.");
+		costCenterBox.setRequiredError("Operation Team can not be null.");
 		costCenterBox.addStyleName("erp-form-control");
 		TeamContainer = new BeanItemContainer<CompanyTeam>(CompanyTeam.class);
 		costCenterBox.setContainerDataSource(TeamContainer);
 		costCenterBox.setItemCaptionMode(ItemCaptionMode.EXPLICIT);
-		infoGrid.addComponent(costCenterBox, 5, 1);
+		infoGrid.addComponent(costCenterBox, 1, 2);
 		
 		if (!ObjectUtils.isEmpty(TraderValueList)) {
 			traderBox.select(TraderValueList.get(0));
 			
 			TeamContainer.removeAllItems();
-			List<CompanyTeam> teamList = userMemberService.findTeamByUserAndDepartmentName(TraderValueList.get(0), "Business Department");
+			List<CompanyTeam> teamList = userMemberService.findTeamByUserAndDepartmentName(TraderValueList.get(0), "Operation Department");
 			
 			if (!ObjectUtils.isEmpty(teamList)) {
 				TeamContainer.addAll(teamList);
@@ -262,7 +267,7 @@ public class IntentionDetailAddView extends CustomComponent implements BaseView 
 			} else {
 				User user = (User) e.getProperty().getValue();
 
-				List<CompanyTeam> teamList = userMemberService.findTeamByUserAndDepartmentName(user, "Business Department");
+				List<CompanyTeam> teamList = userMemberService.findTeamByUserAndDepartmentName(user, "Operation Department");
 
 				TeamContainer.removeAllItems();
 				TeamContainer.addAll(teamList);
@@ -309,6 +314,24 @@ public class IntentionDetailAddView extends CustomComponent implements BaseView 
 				}
 			}
 		});
+		
+		// Counterparty
+		Label priceCenterLabel = new Label(StringConstants.ProfitCenter);
+		priceCenterLabel.addStyleName("erp-form-label");
+		infoGrid.addComponent(priceCenterLabel, 4, 1);
+		profitCenterBox = new ComboBox();
+		profitCenterBox.setRequired(true);
+		profitCenterBox.setRequiredError("Offer Counterparty can not be null.");
+		profitCenterBox.addStyleName("erp-form-control");
+		CompanyDepartment psu = new CompanyDepartment();
+		psu.setId(ItemConstants.Business_Department);
+		List<CompanyTeam> priceCenterValueList = companyTeamService.findByDepartment(psu);
+		BeanItemContainer<CompanyTeam> priceCenterValueContainer = new BeanItemContainer<CompanyTeam>(CompanyTeam.class);
+		priceCenterValueContainer.addAll(priceCenterValueList);
+		profitCenterBox.setContainerDataSource(priceCenterValueContainer);
+		profitCenterBox.setItemCaptionMode(ItemCaptionMode.PROPERTY);
+		profitCenterBox.setItemCaptionPropertyId("name");
+		infoGrid.addComponent(profitCenterBox, 5, 1);
 
 
 		// Offer Date
@@ -427,6 +450,12 @@ public class IntentionDetailAddView extends CustomComponent implements BaseView 
 				NotificationUtil.show("OfferDate can not be null");
 				return;
 			}
+			
+			if (profitCenterBox.getValue() == null) {
+				NotificationUtil.show("Profit Center can not be null");
+				return;
+			}
+			
 			/*if (operationUserBox.getValue() == null) {
 				NotificationUtil.show("Operation User can not be null");
 				return;
@@ -457,6 +486,7 @@ public class IntentionDetailAddView extends CustomComponent implements BaseView 
 			/*contract.setOperationUserId((User) operationUserBox.getValue());*/
 			User us = userService.findByUserid(operationUserValue.getValue());
 			contract.setOperationUserId(us);
+			contract.setProfitCenter((CompanyTeam) profitCenterBox.getValue());
 			contract.setPaymentTermId((Item) paymentTermBox.getValue());
 			contract.setBroker((Company) brokerBox.getValue());
 			contract.setCreateBy(getCurrentUser());
