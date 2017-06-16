@@ -36,7 +36,7 @@ public class BrowseLCWindow extends Window {
 	public BrowseLCWindow(@Autowired ApplicationContext context) {
 		super();
 		this.context = context;
-
+		lcHistoryService = context.getBean(LetterofcreditHistoryService.class);
 		initUI();
 	}
 
