@@ -28,6 +28,7 @@ import com.bpt.entity.Item;
 import com.bpt.entity.ItemGroup;
 import com.bpt.entity.Ladingbill;
 import com.bpt.entity.PriceIndex;
+import com.bpt.entity.ResourceComponent;
 import com.bpt.entity.User;
 import com.bpt.service.BillLadingService;
 import com.bpt.service.ContractCostDetailService;
@@ -36,6 +37,7 @@ import com.bpt.service.ContractCostService;
 import com.bpt.service.ItemGroupService;
 import com.bpt.service.ItemService;
 import com.bpt.service.PriceIndexService;
+import com.bpt.service.ResourceComponentService;
 import com.bpt.ui.view.physical.Contract.ContractDetail;
 import com.bpt.util.NotificationUtil;
 import com.bpt.util.NumberUtils;
@@ -105,6 +107,9 @@ public class ApprovePriceViewWindow extends Window {
 
 	@Autowired
 	private FormService formService;
+	
+	@Autowired
+	private ResourceComponentService resourceComponentService;
 
 	public ApprovePriceViewWindow(@Autowired ApplicationContext context) {
 		super(); // Set window caption
@@ -127,6 +132,8 @@ public class ApprovePriceViewWindow extends Window {
 		itemGroupService = context.getBean(ItemGroupService.class);
 		
 		billLadingService = context.getBean(BillLadingService.class);
+		
+		resourceComponentService = context.getBean(ResourceComponentService.class);
 
 		VerticalLayout mainLayout = new VerticalLayout();
 		mainLayout.setSpacing(true);
@@ -478,7 +485,7 @@ public class ApprovePriceViewWindow extends Window {
 				NotificationUtil.errorrYellowCenter("The same type of Cost already exists.");
 				return;
 			}
-
+			
 			contractCost.setQuantityPeriodName(QuantityPeriod);
             contractCost.setParameterPeriodName(ParameterPeriod);
 			
@@ -500,7 +507,18 @@ public class ApprovePriceViewWindow extends Window {
 			contractCost.setUpdateTime(new Date());
 
 			contractCost.setUnit_price(unitPrice);
-			contractCost.setQuantity(unitAmount);
+			
+			PriceIndex priceIndexWMT = priceComponentService.findByComponentCode(contractResource.getPriceUint().getName());
+			ResourceComponent resourceComponent = getQuantity(contractResource,QuantityPeriod, priceIndexWMT);
+			Double wmtVal = null;
+			for (ContractResourcePrice contractResourcePrice : typicalValueList) {
+				if (contractResourcePrice.getComponentName().contains("Freight") && resourceComponent.getBl() != null) {
+					wmtVal = resourceComponent.getBl().getWeight();
+				} else {
+					wmtVal = resourceComponent.getValue();
+				}
+			}
+			contractCost.setQuantity(wmtVal);
 
 			contractCost.setPaymentTerm((Item) paymentModeValue.getValue());
 
@@ -564,6 +582,14 @@ public class ApprovePriceViewWindow extends Window {
 			ContractDetail view = (ContractDetail) UI.getCurrent().getNavigator().getCurrentView();
 			view.setSelectedTab(view.getContractCostView());
 		});
+	}
+	//得到ContractCost中quantity的值
+	private ResourceComponent getQuantity(Contractresource contractresource,
+			String QuantityPeriod, PriceIndex priceIndexWMT) {
+		ResourceComponent resourceComponent = resourceComponentService
+					.findByContractresourceAndComponentNameAndPriceComponent(contractresource,QuantityPeriod, priceIndexWMT);
+		
+		return resourceComponent;
 	}
 
 	private User getCurrentUser() {
