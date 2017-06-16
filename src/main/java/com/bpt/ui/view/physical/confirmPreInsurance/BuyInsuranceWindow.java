@@ -157,7 +157,7 @@ public class BuyInsuranceWindow extends Window {
 		resourceInvoiceContainer = new BeanItemContainer<ContractInvoice>(ContractInvoice.class);
 		resourceInvoiceValue.setContainerDataSource(resourceInvoiceContainer);
 		resourceInvoiceValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
-		resourceInvoiceValue.setItemCaptionPropertyId("desc");
+		resourceInvoiceValue.setItemCaptionPropertyId("invoiceRef");
 		resourceInvoiceValue.setNullSelectionAllowed(false);
 
 		Label ratio = new Label(StringConstants.Ratio);

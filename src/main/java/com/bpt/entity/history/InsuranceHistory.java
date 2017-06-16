@@ -22,6 +22,9 @@ public class InsuranceHistory implements BaseEntityHistory {
 
 	@Column(name = "resource_id")
 	private Integer resourceId;
+	
+	@Column(name = "resource_invoice_id")
+	private Integer resourceInvoiceId;
 
 	@Column(name = "insurance_ref")
 	private String insuranceRef;
@@ -34,9 +37,6 @@ public class InsuranceHistory implements BaseEntityHistory {
 
 	@Column(name = "insurance_company")
 	private Integer companyId;
-
-	@Column(name = "resource_cost_id")
-	private Integer resourceCostId;
 
 	@Column(name = "insurance_cost_id")
 	private Integer insuranceCostId;
@@ -122,14 +122,6 @@ public class InsuranceHistory implements BaseEntityHistory {
 
 	public void setCompanyId(Integer companyId) {
 		this.companyId = companyId;
-	}
-
-	public Integer getResourceCostId() {
-		return resourceCostId;
-	}
-
-	public void setResourceCostId(Integer resourceCostId) {
-		this.resourceCostId = resourceCostId;
 	}
 
 	public Integer getInsuranceCostId() {
@@ -256,10 +248,10 @@ public class InsuranceHistory implements BaseEntityHistory {
 		} else {
 			this.companyId = null;
 		}
-		if (insurance.getResourceCost() != null) {
-			this.resourceCostId = insurance.getResourceCost().getId();
+		if (insurance.getInvoice() != null) {
+			this.resourceInvoiceId = insurance.getInvoice().getId();
 		} else {
-			this.resourceCostId = null;
+			this.resourceInvoiceId = null;
 		}
 		if (insurance.getInsuranceCost() != null) {
 			this.insuranceCostId = insurance.getInsuranceCost().getId();

@@ -325,7 +325,7 @@ public class EditInsuranceMainWindow extends Window {
 			insurance.setCompany((Company) companyValue.getValue());
 			if (resourceCostValue.getValue() != null) {
 				ContractCostVo cost = (ContractCostVo) resourceCostValue.getValue();
-				insurance.setResourceCost(cost.getEntity());
+				insurance.setInsuranceCost(cost.getEntity());
 			}
 			insurance.setRatio(ratioValue.getValue() == null ? new Double("0") : new Double(ratioValue.getValue()));
 			insurance.setFee(feeValue.getValue() == null ? new Double("0") : new Double(feeValue.getValue()));
@@ -396,7 +396,7 @@ public class EditInsuranceMainWindow extends Window {
 		resourceValue.setValue(insurance.getResource());
 		issueDateValue.setValue(insurance.getIssueDate());
 		companyValue.setValue(insurance.getCompany());
-		resourceCostValue.setValue(new ContractCostVo(insurance.getResourceCost()));
+		resourceCostValue.setValue(new ContractCostVo(insurance.getInsuranceCost()));
 		ratioValue.setValue(NumberUtils.doubleToString(insurance.getRatio()));
 		feeValue.setValue(NumberUtils.doubleToString(insurance.getFee()));
 		paymentDateValue.setValue(insurance.getPaymentDate());
