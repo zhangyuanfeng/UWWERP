@@ -1,5 +1,7 @@
 package com.bpt.ui.view.physical.confirmPreInsurance;
 
+import java.util.List;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 import org.tepi.filtertable.paged.PagedFilterTable;
@@ -11,6 +13,7 @@ import com.bpt.ui.view.physical.Contract.Payment.PaymentDecorator;
 import com.bpt.ui.view.physical.confirmPreInsurance.search.ConfirmPreInsuranceRequest;
 import com.bpt.ui.view.physical.confirmPreInsurance.search.ConfirmPreInsuranceResponse;
 import com.bpt.ui.view.physical.confirmPreInsurance.search.ConfirmPreInsuranceSearch;
+import com.bpt.ui.view.physical.insurance.AddInsuranceMainWindow;
 import com.constant.StringConstants;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.data.util.IndexedContainer;
@@ -101,11 +104,23 @@ public class ConfirmPreInsuranceView extends CustomComponent implements BaseView
 				confirmButton.addStyleName("link erp-txt-blue");
 				operationLayout.addComponents(confirmButton);
 				
+				confirmButton.addClickListener(e -> {
+					BuyInsuranceWindow window = context.getBean(BuyInsuranceWindow.class);
+					window.initData(response);
+					
+					UI.getCurrent().addWindow(window);
+				});
+				
 				return operationLayout;
 			}
 		});
+		
+		List<ConfirmPreInsuranceResponse> ConfirmPreInsuranceResponses = 
+				preInsuranceSearchService.findConfirmPreInsuranceBySql(confirmPreInsuranceRequest);
 
 		container = new BeanItemContainer<>(ConfirmPreInsuranceResponse.class);
+		container.addAll(ConfirmPreInsuranceResponses);
+		
 		table.setContainerDataSource(container);
 
 		table.setColumnHeader("resourceRef", StringConstants.RESOURCE_REF);

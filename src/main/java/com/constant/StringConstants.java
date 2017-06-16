@@ -938,6 +938,7 @@ public class StringConstants {
 	public static final String Latest_shipment_Date = "Latest Shipment Date";
 	public static final String Latest_Arrival_Date = "Latest Arrival Date";
 	public static final String Resource_Cost = "Resource Cost";
+	public static final String Resource_Invoice = "Resource Invoice";
 	public static final String Ratio = "Ratio";
 	public static final String Fee = "Fee";
 	public static final String Insurance_Status = "Insurance Status";

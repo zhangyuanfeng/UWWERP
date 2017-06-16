@@ -29,6 +29,10 @@ public class Insurance implements Serializable, BaseEntity {
 	@ManyToOne(fetch = FetchType.EAGER)
 	@JoinColumn(name = "resource_id")
 	private Contractresource resource;
+	
+	@ManyToOne(fetch = FetchType.EAGER)
+	@JoinColumn(name = "resource_invoice_id")
+	private ContractInvoice invoice;
 
 	@Column(name = "insurance_ref")
 	private String insuranceRef;
@@ -89,6 +93,14 @@ public class Insurance implements Serializable, BaseEntity {
 
 	public void setResource(Contractresource resource) {
 		this.resource = resource;
+	}
+
+	public ContractInvoice getInvoice() {
+		return invoice;
+	}
+
+	public void setInvoice(ContractInvoice invoice) {
+		this.invoice = invoice;
 	}
 
 	public String getInsuranceRef() {

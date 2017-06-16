@@ -7,7 +7,7 @@ public class ConfirmPreInsuranceResponse {
 	private Integer resourceId;
 	private String resourceRef;
 	private String vesselName;
-	private String sellContractId;
+	private Integer sellContractId;
 	private String sellContractRef;
 	private String incoterms;
 	private String insuranceCover;
@@ -62,10 +62,10 @@ public class ConfirmPreInsuranceResponse {
 	public void setResourceId(Integer resourceId) {
 		this.resourceId = resourceId;
 	}
-	public String getSellContractId() {
+	public Integer getSellContractId() {
 		return sellContractId;
 	}
-	public void setSellContractId(String sellContractId) {
+	public void setSellContractId(Integer sellContractId) {
 		this.sellContractId = sellContractId;
 	}
 }
