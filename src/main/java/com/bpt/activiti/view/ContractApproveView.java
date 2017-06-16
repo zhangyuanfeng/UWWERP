@@ -2,18 +2,14 @@ package com.bpt.activiti.view;
 
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
-import java.util.Date;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
-
 import javax.annotation.PostConstruct;
-
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 import org.springframework.stereotype.Component;
-
 import com.bpt.configure.FtpSource;
 import com.bpt.entity.Contract;
 import com.bpt.entity.ContractAmend;
@@ -21,7 +17,6 @@ import com.bpt.entity.ContractEventFile;
 import com.bpt.entity.ContractResourcePrice;
 import com.bpt.entity.ContractResourcePriceAmend;
 import com.bpt.entity.ContractShipmentEvent;
-import com.bpt.entity.ContractStatus;
 import com.bpt.entity.Contractresource;
 import com.bpt.entity.ContractresourceAmend;
 import com.bpt.entity.Item;
@@ -37,9 +32,6 @@ import com.bpt.service.ContractresourceService;
 import com.bpt.service.ResourcePriceQPService;
 import com.bpt.service.ResourcePriceQpAmendService;
 import com.bpt.ui.component.ERPPanel;
-import com.bpt.ui.view.physical.Contract.ContractView;
-import com.bpt.ui.view.physical.Contract.MainDetail.AddCommodityWindow;
-import com.bpt.ui.view.physical.Contract.MainDetail.AmendPriceComponentWindow;
 import com.bpt.ui.view.physical.Contract.MainDetail.ViewPriceComponentWindow;
 import com.bpt.util.NumberUtils;
 import com.bpt.util.StringUtils;
@@ -62,8 +54,6 @@ import com.vaadin.ui.Panel;
 import com.vaadin.ui.TabSheet;
 import com.vaadin.ui.Table;
 import com.vaadin.ui.Table.ColumnGenerator;
-import com.vaadin.ui.Window.CloseEvent;
-import com.vaadin.ui.Window.CloseListener;
 import com.vaadin.ui.UI;
 import com.vaadin.ui.VerticalLayout;
 

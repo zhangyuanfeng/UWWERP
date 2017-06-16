@@ -17,11 +17,13 @@ import com.bpt.entity.ContractEventFile;
 import com.bpt.entity.ContractInvoice;
 import com.bpt.entity.ContractInvoiceDetail;
 import com.bpt.entity.ContractInvoiceOffset;
+import com.bpt.entity.ContractShipmentEvent;
 import com.bpt.entity.Contractresource;
 import com.bpt.service.ContractCostService;
 import com.bpt.service.ContractEventFileService;
 import com.bpt.service.ContractInvoiceDetailService;
 import com.bpt.service.ContractInvoiceOffsetService;
+import com.bpt.service.ContractShipmentEventService;
 import com.bpt.ui.view.physical.Contract.BrowContractDetailWindow;
 import com.bpt.ui.view.physical.Contract.Invoice.LinkInvoiceSelect;
 import com.bpt.util.NumberUtils;
@@ -84,7 +86,11 @@ public class InvoiceApproveView extends CustomComponent implements LinkInvoiceSe
 	private Table linkInvoiceTable;
 	private BeanItemContainer<ContractEventFile> contractEventFileContainer;
 	private Table upLoadTable ;
-
+	private Label resourceRefVal;
+	private Label vesselVal;
+	private Label commidityVal;
+	@Autowired
+	private ContractShipmentEventService contractShipmentEventService;
 	private int j;
 	
 	public InvoiceApproveView(@Autowired ApplicationContext context) {
@@ -122,6 +128,35 @@ public class InvoiceApproveView extends CustomComponent implements LinkInvoiceSe
 			window.setWidth("1200px");
 			UI.getCurrent().addWindow(window);
 		});
+		/**
+		 *  显示资源号，船名，货物的布局
+		 */
+		GridLayout headgridLayout = new GridLayout(6,1);
+		headgridLayout.addStyleName("erp-form-view");
+		headgridLayout.setWidth("100%");
+		Label resourceRef = new Label(StringConstants.RESOURCE_REF+":");
+		resourceRef.addStyleName("erp-control-label erp-txt-orange erp-fb");
+		resourceRefVal = new Label();
+		resourceRefVal.addStyleName("erp-form-control");
+
+		Label vessel = new  Label(StringConstants.Vessel+":");
+		vessel.addStyleName("erp-control-label erp-txt-orange erp-fb");
+		vesselVal = new Label();
+		vesselVal.addStyleName("erp-form-control");
+
+		Label commidity = new Label(StringConstants.COMMODITY+":");
+		commidity.addStyleName("erp-control-label erp-txt-orange erp-fb");
+		commidityVal = new Label();
+		commidityVal.addStyleName("erp-form-control");
+
+		headgridLayout.addComponent(resourceRef, 0, 0);
+		headgridLayout.addComponent(resourceRefVal, 1, 0);
+		headgridLayout.addComponent(vessel, 2, 0);
+		headgridLayout.addComponent(vesselVal, 3, 0);
+		headgridLayout.addComponent(commidity, 4, 0);
+		headgridLayout.addComponent(commidityVal, 5, 0);
+		mainLayout.addComponent(headgridLayout);
+		//-----------------------------------------------------------------
 		// 表单布局
 		GridLayout gridLayout = new GridLayout(6, 4);
 		gridLayout.addStyleName("erp-form-view");
@@ -409,7 +444,35 @@ public class InvoiceApproveView extends CustomComponent implements LinkInvoiceSe
 
 	public void initEditData(ContractInvoice contractInvoice) {
 		this.contractInvoice = contractInvoice;
-
+		
+		// 资源编号
+		String resourceRefNo = "";
+		// 船名
+		String vesselName = "";
+		// 货种
+		String commidityName = "";
+		StringBuffer resourceNo = new StringBuffer();
+		StringBuffer vessel = new StringBuffer();
+		// 资源编号-Invoice
+		List<ContractInvoiceDetail> contractInvoiceDetails = contractInvoiceDetailService.findByContractInvoice(contractInvoice);
+		for(ContractInvoiceDetail contractInvoiceDetail:contractInvoiceDetails){
+			if(contractInvoiceDetail.getContractCost().getContractresource()!=null){
+				resourceNo.append(contractInvoiceDetail.getContractCost().getContractresource().getResourceRef()).append("/");
+				// 货种-LC
+				commidityName = contractInvoiceDetail.getContractCost().getContractresource().getCommodity().getShortName();
+				// 船名-LC
+				ContractShipmentEvent contractShipmentEvent = contractShipmentEventService.findByContractresourceAndEventName(contractInvoiceDetail.getContractCost().getContractresource(), "Vessel Nomination");
+				if(contractShipmentEvent!= null && contractShipmentEvent.getVessel()!=null){
+					vessel = vessel.append(contractShipmentEvent.getVessel().getName()).append("/");
+				}
+			}
+		}
+		resourceRefNo = resourceNo.deleteCharAt(resourceNo.length()-1).toString();
+		vesselName = vessel.deleteCharAt(vessel.length()-1).toString();
+		resourceRefVal.setValue(resourceRefNo);
+	    vesselVal.setValue(vesselName);
+		commidityVal.setValue(commidityName);
+		
 		InvoiceDetailList = contractInvoiceDetailService.findByContractInvoice(contractInvoice);
 		InvoiceOffsetList = contractInvoiceOffsetService.findByContractInvoice(contractInvoice);
 
