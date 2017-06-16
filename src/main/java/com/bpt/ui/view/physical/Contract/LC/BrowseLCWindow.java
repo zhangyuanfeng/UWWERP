@@ -1,5 +1,6 @@
 package com.bpt.ui.view.physical.Contract.LC;
 
+
 import java.text.SimpleDateFormat;
 import java.util.List;
 
@@ -11,6 +12,7 @@ import com.bpt.entity.Letterofcredit;
 import com.bpt.entity.LetterofcreditHist;
 import com.bpt.entity.User;
 import com.bpt.service.LetterofcreditHistoryService;
+
 import com.constant.StringConstants;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.ui.Button;
@@ -18,14 +20,13 @@ import com.vaadin.ui.Label;
 import com.vaadin.ui.TabSheet;
 import com.vaadin.ui.Table;
 import com.vaadin.ui.UI;
+
 import com.vaadin.ui.VerticalLayout;
 import com.vaadin.ui.Window;
 import com.vaadin.ui.Table.ColumnGenerator;
 
 @SuppressWarnings("serial")
 public class BrowseLCWindow extends Window {
-
-
 
 	private LetterofcreditHistoryService lcHistoryService;
 	private LcInfoCard lcInfoCard;
@@ -62,6 +63,7 @@ public class BrowseLCWindow extends Window {
 
 		Table table = buildAmendTable();
 		tabSheet.addTab(table).setCaption("Amend LC History");
+
 	}
 
 
