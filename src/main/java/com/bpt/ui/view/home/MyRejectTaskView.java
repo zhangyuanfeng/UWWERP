@@ -246,8 +246,10 @@ public class MyRejectTaskView extends CustomComponent implements BaseView,LCFina
 						}
 					}
 				}
-				resourceRefNo = resourceNo.deleteCharAt(resourceNo.length()-1).toString();
-				vesselName = vessel.deleteCharAt(vessel.length()-1).toString();
+				if(resourceNo.length()>0)
+					resourceRefNo = resourceNo.deleteCharAt(resourceNo.length()-1).toString();
+				if(vessel.length()>0)
+					vesselName = vessel.deleteCharAt(vessel.length()-1).toString();
 			} else if (costType.equals("Invoice")) {
 				refNo = contractInvoiceService.findInvoiceRefById(NumberUtils.parseInt(costId));
 				// 资源编号-Invoice
@@ -265,8 +267,10 @@ public class MyRejectTaskView extends CustomComponent implements BaseView,LCFina
 						}
 					}
 				}
-				resourceRefNo = resourceNo.deleteCharAt(resourceNo.length()-1).toString();
-				vesselName = vessel.deleteCharAt(vessel.length()-1).toString();
+				if(resourceNo.length()>0)
+					resourceRefNo = resourceNo.deleteCharAt(resourceNo.length()-1).toString();
+				if(vessel.length()>0)
+					vesselName = vessel.deleteCharAt(vessel.length()-1).toString();
 			} else if (costType.equals("Company")) {
 				refNo = companyService.findById(NumberUtils.parseInt(costId)).getCompanyName();
 			}

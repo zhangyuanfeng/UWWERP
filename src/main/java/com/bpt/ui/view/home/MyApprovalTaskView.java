@@ -58,40 +58,40 @@ import com.vaadin.ui.CustomTable.RowHeaderMode;
 public class MyApprovalTaskView extends CustomComponent implements BaseView,LCFinanceRefresh {
 
 	public final static String HOME_VIEW = "homeView";
-	
-    @Autowired
-    TaskService taskService;
-    
-    @Autowired
-    IdentityService identityService;
-    
-    @Autowired
-    FormService formService;
-    
-    @Autowired
-    HistoryService historyService;
-    
-    @Autowired
-    RepositoryService repositoryService ;
 
-    @Autowired
+	@Autowired
+	TaskService taskService;
+
+	@Autowired
+	IdentityService identityService;
+
+	@Autowired
+	FormService formService;
+
+	@Autowired
+	HistoryService historyService;
+
+	@Autowired
+	RepositoryService repositoryService ;
+
+	@Autowired
 	public ContractService contractService;
-    @Autowired
+	@Autowired
 	public ContractCostService contractCostService;
-    @Autowired
-    public LCService lcService;
-    @Autowired
-    public ContractInvoiceService contractInvoiceService;
+	@Autowired
+	public LCService lcService;
+	@Autowired
+	public ContractInvoiceService contractInvoiceService;
 	@Autowired
 	private ContractShipmentEventService contractShipmentEventService;
-    @Autowired
-    public ContractPaymentService contractPaymentService;
-    @Autowired
-    public RuntimeService runtimeService;
+	@Autowired
+	public ContractPaymentService contractPaymentService;
+	@Autowired
+	public RuntimeService runtimeService;
 	@Autowired
 	private CompanyService companyService;
-    @Autowired
-    public ApplicationContext context;
+	@Autowired
+	public ApplicationContext context;
 	@Autowired
 	private LCResourceService lcResourceService;
 	@Autowired
@@ -99,16 +99,16 @@ public class MyApprovalTaskView extends CustomComponent implements BaseView,LCFi
 	@Autowired
 	private ContractPaymentDetailService contractPaymentDetailService;
 	private BeanItemContainer<TaskRespond> container;
-    
-    // private Table table;
-    private PagedFilterTable<IndexedContainer> table;
-    
-    private User user;
-       
+
+	// private Table table;
+	private PagedFilterTable<IndexedContainer> table;
+
+	private User user;
+
 	public MyApprovalTaskView(@Autowired ApplicationContext context) {
 		setCaption(StringConstants.My_Approval_Task);
 		this.context = context;
-		
+
 		historyService = context.getBean(HistoryService.class);
 		taskService = context.getBean(TaskService.class);
 		identityService = context.getBean(IdentityService.class);
@@ -124,23 +124,23 @@ public class MyApprovalTaskView extends CustomComponent implements BaseView,LCFi
 		companyService = context.getBean(CompanyService.class); 
 		init();
 	}
-    
+
 	public void init() {
 		setSizeFull();
-		
+
 		container = new BeanItemContainer<TaskRespond>(TaskRespond.class);
-		
+
 		user = getCurrentUser();
-		
+
 		// 主布局
 		VerticalLayout mainLayout = new VerticalLayout();
 		mainLayout.addStyleName("erp-box-block");
 		setCompositionRoot(mainLayout);
 		mainLayout.setSizeFull();
 		mainLayout.setSpacing(true);
-		
+
 		mainLayout.addComponent(new Label(StringConstants.My_Reject_Task));
-		
+
 		//表格数据布局
 		VerticalLayout contentLayout = new VerticalLayout();
 		contentLayout.setSpacing(true);
@@ -156,12 +156,12 @@ public class MyApprovalTaskView extends CustomComponent implements BaseView,LCFi
 		// 添加主菜单
 
 	}
-	
+
 	@Override
 	public void enter(ViewChangeEvent event) {
 		refreshRejectList();
 	}
-	
+
 	public void refreshRejectList(){
 		container.removeAllItems();
 		getTaskRespondList(getRejectList());
@@ -176,18 +176,18 @@ public class MyApprovalTaskView extends CustomComponent implements BaseView,LCFi
 			//taskId
 			taskRespond.setTaskId(task.getId());
 			//processName
-	    	String processId = task.getProcessDefinitionId();
-	    	ProcessDefinition processDefinition = repositoryService.createProcessDefinitionQuery().processDefinitionId(processId).singleResult();
+			String processId = task.getProcessDefinitionId();
+			ProcessDefinition processDefinition = repositoryService.createProcessDefinitionQuery().processDefinitionId(processId).singleResult();
 			taskRespond.setProcessName(processDefinition.getName());
 			//taskName
 			taskRespond.setTaskName(task.getName());
-			
+
 			HistoricVariableInstance eventId = historyService.createHistoricVariableInstanceQuery().processInstanceId(task.getProcessInstanceId()).variableName("eventId").singleResult();
 			HistoricVariableInstance eventType = historyService.createHistoricVariableInstanceQuery().processInstanceId(task.getProcessInstanceId()).variableName("eventType").singleResult();
 			//taskRef
-	    	String costId = eventId.getValue().toString(); 	
-	    	String costType = eventType.getValue().toString(); 	  	    	
-	    	String refNo = "";
+			String costId = eventId.getValue().toString(); 	
+			String costType = eventType.getValue().toString(); 	  	    	
+			String refNo = "";
 			// 资源编号
 			String resourceRefNo = "";
 			// 船名
@@ -246,8 +246,10 @@ public class MyApprovalTaskView extends CustomComponent implements BaseView,LCFi
 						}
 					}
 				}
-				resourceRefNo = resourceNo.deleteCharAt(resourceNo.length()-1).toString();
-				vesselName = vessel.deleteCharAt(vessel.length()-1).toString();
+				if(resourceNo.length()>0)
+					resourceRefNo = resourceNo.deleteCharAt(resourceNo.length()-1).toString();
+				if(vessel.length()>0)
+					vesselName = vessel.deleteCharAt(vessel.length()-1).toString();
 			} else if (costType.equals("Invoice")) {
 				refNo = contractInvoiceService.findInvoiceRefById(NumberUtils.parseInt(costId));
 				// 资源编号-Invoice
@@ -265,12 +267,14 @@ public class MyApprovalTaskView extends CustomComponent implements BaseView,LCFi
 						}
 					}
 				}
-				resourceRefNo = resourceNo.deleteCharAt(resourceNo.length()-1).toString();
-				vesselName = vessel.deleteCharAt(vessel.length()-1).toString();
+				if(resourceNo.length()>0)
+					resourceRefNo = resourceNo.deleteCharAt(resourceNo.length()-1).toString();
+				if(vessel.length()>0)
+					vesselName = vessel.deleteCharAt(vessel.length()-1).toString();
 			} else if (costType.equals("Company")) {
 				refNo = companyService.findById(NumberUtils.parseInt(costId)).getCompanyName();
 			}
-			
+
 			taskRespond.setTaskRef(refNo);
 			// 资源编号
 			taskRespond.setResourceRef(resourceRefNo);
@@ -278,7 +282,7 @@ public class MyApprovalTaskView extends CustomComponent implements BaseView,LCFi
 			taskRespond.setVessel(vesselName);
 			// 货种
 			taskRespond.setCommidity(commidityName);
-			
+
 			//taskTime
 			taskRespond.setTaskTime(task.getCreateTime());
 			//eventUser
@@ -289,26 +293,26 @@ public class MyApprovalTaskView extends CustomComponent implements BaseView,LCFi
 		}
 		container.addAll(taskRespondList);
 	}
-	
+
 	private List<HistoricTaskInstance> getRejectList(){	
 		String sql2 = "select * from act_hi_taskinst where ASSIGNEE_ = #{userId} AND ID_ IN ("
 				+"select TASK_ID_ from act_hi_varinst where NAME_ = 'result' AND TEXT_ = 'Approve' ) AND END_TIME_ > date_sub(curdate(),interval 7 day) order by END_TIME_ desc";
-		
+
 		List<HistoricTaskInstance> list = historyService.createNativeHistoricTaskInstanceQuery().sql(sql2).parameter("userId", (String) user.getUserid()).list();
 
 		return list;
 	}
-	
+
 	private PagedFilterTable<IndexedContainer> buildPagedFilterTable() {
 		table = new PagedFilterTable<IndexedContainer>();
 		table.setSizeFull();
 		table.setFilterBarVisible(true);
 		table.addStyleName("erp-table erp-table-striped");
-		
+
 		table.setSelectable(true);
 		table.setImmediate(true);
 		table.setMultiSelect(true);
- 
+
 		table.setRowHeaderMode(RowHeaderMode.INDEX);
 		table.setColumnReorderingAllowed(true);
 		table.setColumnCollapsingAllowed(true);
@@ -317,7 +321,7 @@ public class MyApprovalTaskView extends CustomComponent implements BaseView,LCFi
 		List<HistoricTaskInstance> taskList = getRejectList();	
 		//getTaskRespondList(taskList);
 		table.setContainerDataSource(container);
-		
+
 		table.setColumnHeader("taskId",StringConstants.Task_Id);
 		table.setColumnHeader("processName",StringConstants.Process_Name);
 		table.setColumnHeader("taskName",StringConstants.Task_Name);
@@ -328,29 +332,29 @@ public class MyApprovalTaskView extends CustomComponent implements BaseView,LCFi
 		table.setColumnHeader("vessel",StringConstants.Vessel);
 		table.setColumnHeader("commidity",StringConstants.COMMODITY);
 		table.setColumnHeader("action",StringConstants.ACTION);
-	
+
 		table.addGeneratedColumn("action", new ColumnGenerator(){		
 			@Override
 			public Object generateCell(CustomTable source, Object itemId, Object columnId) {
-		    	TaskRespond taskRespond = (TaskRespond) itemId;	  		    	
-		    	Button approve = new Button("View"); 
-		    	approve.addStyleName("link erp-txt-blue");
-		    	approve.addClickListener(e->{
+				TaskRespond taskRespond = (TaskRespond) itemId;	  		    	
+				Button approve = new Button("View"); 
+				approve.addStyleName("link erp-txt-blue");
+				approve.addClickListener(e->{
 					UI.getCurrent().getNavigator().navigateTo(TaskView.TASK_VIEW);
 					TaskView view = (TaskView) UI.getCurrent().getNavigator().getCurrentView();
 					view.initHistData(taskRespond.getHistTask());
-		    	});
+				});
 
 				return approve;
 			}
 		});
-		
+
 		table.setVisibleColumns("taskId","processName","taskName","taskRef","resourceRef","vessel","commidity","eventUser","taskTime","action");
 		table.setWidth("100%");
 
 		return table;
 	}
-	
+
 	private User getCurrentUser() {
 		return (User) VaadinSession.getCurrent().getAttribute(User.class.getName());
 	}

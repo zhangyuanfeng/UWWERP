@@ -382,8 +382,10 @@ public class PaymentApproveView extends CustomComponent {
 				}
 			}
 		}
-		resourceRefNo = resourceNo.deleteCharAt(resourceNo.length()-1).toString();
-		vesselName = vessel.deleteCharAt(vessel.length()-1).toString();
+		if(resourceNo.length()>0)
+			resourceRefNo = resourceNo.deleteCharAt(resourceNo.length()-1).toString();
+		if(vessel.length()>0)
+			vesselName = vessel.deleteCharAt(vessel.length()-1).toString();
 		
 		resourceRefVal.setValue(resourceRefNo);
 		vesselVal.setValue(vesselName);
