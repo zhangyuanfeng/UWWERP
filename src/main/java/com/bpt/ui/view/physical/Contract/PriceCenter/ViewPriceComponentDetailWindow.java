@@ -201,14 +201,14 @@ public class ViewPriceComponentDetailWindow extends Window {
 						QuantityPeriod, priceIndexWMT);
 		
 		Double WMT = 0D;
-		if(resourceComponent!=null){
+		if(resourceComponent != null){
 			WMT = resourceComponent.getValue();
-		}
-
-		if (contractResourcePrice.getComponentName().contains("Freight") && resourceComponent.getBl() != null) {
-			WMT = resourceComponent.getBl().getWeight();
-		} else {
-			WMT = resourceComponent.getValue();
+			
+			if (contractResourcePrice.getComponentName().contains("Freight") && resourceComponent.getBl() != null) {
+				WMT = resourceComponent.getBl().getWeight();
+			} else {
+				WMT = resourceComponent.getValue();
+			}
 		}
 
 		Object[] linesTypicalWMT = new Object[5];
