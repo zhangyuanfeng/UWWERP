@@ -89,7 +89,7 @@ public class StringConstants {
 	// 发票号
 	public static final String INVOICE_REF = "Invoice No.";
 	// 资源号
-	public static final String RESOURCE_REF = "Resource Ref";
+	public static final String RESOURCE_REF = "Resource Ref.";
 	// 录入人员
 	public static final String INPUT_USER = "Key-in Person";
 
@@ -943,12 +943,14 @@ public class StringConstants {
 	public static final String Latest_shipment_Date = "Latest Shipment Date";
 	public static final String Latest_Arrival_Date = "Latest Arrival Date";
 	public static final String Resource_Cost = "Resource Cost";
+	public static final String Resource_Invoice = "Resource Invoice";
 	public static final String Ratio = "Ratio";
 	public static final String Fee = "Fee";
 	public static final String Insurance_Status = "Insurance Status";
 	public static final String Insurance_Ref = "Insurance Ref.";
 	public static final String Insurance = "Insurance";
 	public static final String New_Insurance = "New Insurance";
+	public static final String Buy_Insurance = "Buy Insurance";
 	public static final String Complete = "Complete";
 	public static final String New_Invoice = "New Invoice";
 	public static final String Cost_ID = "Cost ID";

@@ -49,7 +49,7 @@ public class InsuranceSearch extends CustomComponent {
 	@Autowired
 	private InsuranceService insuranceService;
 	
-	private Button addBtn;
+//	private Button addBtn;
 	private Button searchBtn;
 	
 	@Autowired
@@ -80,11 +80,12 @@ public class InsuranceSearch extends CustomComponent {
 		cppLayout.addStyleName("erp-form-group erp-mb-0");
 		cppLayout.addStyleName("erp-pull-right");
 		
-		addBtn=new Button(StringConstants.ADD_INSURANCE);
-		addBtn.addStyleName("erp-btn erp-primary");
 		searchBtn=new Button(StringConstants.SRAHCR_BY_CONDITION);
 		searchBtn.addStyleName("erp-btn erp-primary");
-		cppLayout.addComponents(searchBtn, addBtn);
+		cppLayout.addComponent(searchBtn);
+//		addBtn=new Button(StringConstants.ADD_INSURANCE);
+//		addBtn.addStyleName("erp-btn erp-primary");
+//		cppLayout.addComponent(addBtn);
 		
 		// 表格数据布局
 		VerticalLayout contentLayout = new VerticalLayout();
@@ -208,10 +209,10 @@ public class InsuranceSearch extends CustomComponent {
 			UI.getCurrent().addWindow(window);
 		});
 		
-		addBtn.addClickListener(e->{
-			AddInsuranceMainWindow window=context.getBean(AddInsuranceMainWindow.class);
-			UI.getCurrent().addWindow(window);
-		});
+//		addBtn.addClickListener(e->{
+//			AddInsuranceMainWindow window=context.getBean(AddInsuranceMainWindow.class);
+//			UI.getCurrent().addWindow(window);
+//		});
 	}
 	
 	public void search(InsuranceRespond  insuranceRespond){
