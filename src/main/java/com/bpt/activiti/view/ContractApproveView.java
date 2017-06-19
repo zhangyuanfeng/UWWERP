@@ -145,6 +145,10 @@ public class ContractApproveView extends CustomComponent {
 
 	private TabSheet resourceTabSheet;
 
+	private Panel panel = new Panel();
+	
+	private GridLayout mainInfo = new GridLayout(6, 10);
+	
 	public ContractApproveView(@Autowired ApplicationContext context) {
 		super(); // Set window caption
 
@@ -171,7 +175,7 @@ public class ContractApproveView extends CustomComponent {
 		mainLayout.setMargin(true);
 		mainLayout.setSpacing(true);
 
-		Panel panel = new Panel();
+		
 		panel.setContent(mainLayout);
 		tabSheet.addTab(panel, "Main Detail");
 
@@ -190,7 +194,7 @@ public class ContractApproveView extends CustomComponent {
 		outLayout.setExpandRatio(mainInfoPanel, 3.0f);
 
 		// gridview
-		GridLayout mainInfo = new GridLayout(6, 10);
+		
 		mainInfo.addStyleName("erp-form-view");
 		mainInfo.setWidth("100%");
 
@@ -660,6 +664,9 @@ public class ContractApproveView extends CustomComponent {
 			if (txt.startsWith("LTC")) {
 				LongTermAmount.setValue("Long Term Amount:");
 				longTermAmount.setValue(NumberUtils.doubleToString(contract.getLongTermAmount()));
+			}else{
+				LongTermAmount.setValue("");
+				longTermAmount.setValue("");
 			}
 		}
 

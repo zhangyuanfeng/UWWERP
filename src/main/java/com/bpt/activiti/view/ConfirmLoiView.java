@@ -1,4 +1,4 @@
-package com.bpt.activiti.view;
+  package com.bpt.activiti.view;
 
 import java.io.ByteArrayInputStream;
 import java.io.InputStream;
@@ -188,6 +188,7 @@ public class ConfirmLoiView extends CustomComponent {
 		// 查询该合同的附件
 		List<ContractEventFile> list = contractEventFileService.findByEventLinkTypeAndEventLinkId("LOI",
 				loi.getId());
+		contractEventFileList.clear();
 		contractEventFileList.addAll(list);
 		loiEventFileContainer.addAll(contractEventFileList);
 		
@@ -451,8 +452,16 @@ public class ConfirmLoiView extends CustomComponent {
 				if(blAmount.length()>1){
 					blAmount = blAmount.substring(0, blAmount.length()-1);
 				}
-				agentValue.setValue(dd.getDisportAgent().getCompanyNameCn());
-				agentNominationValue.setValue(dd.getAgentNominator().getCompanyName());
+				if(dd.getDisportAgent()!=null){
+					agentValue.setValue(dd.getDisportAgent().getCompanyNameCn());
+				}else{
+					agentValue.setValue(null);
+				}
+				if(dd.getAgentNominator()!=null){
+					agentNominationValue.setValue(dd.getAgentNominator().getCompanyName());
+				}else{
+					agentNominationValue.setValue(null);
+				}
 				blAmountValue.setValue(blAmount);
 			}
 			
