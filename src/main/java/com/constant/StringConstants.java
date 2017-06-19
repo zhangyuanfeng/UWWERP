@@ -1347,4 +1347,15 @@ public class StringConstants {
 	public static final String Delete_Invoice = "Delete Invoice";
 	// 模版名称
 	public static final String ContractPaymentWordTemplateName = "PaymentWord20170601.docx";
+
+	// active settled
+	public static final String Active = "Active";
+	public static final String Settled = "Settled";
+	
+	// TrustReceipt 银行名
+	public static final String Bank_Name = "Bank Name";
+	public static final String settled_Amt = "Settled Amount";
+	public static final String Job_No = "Job No.";
+	
+	
 }
