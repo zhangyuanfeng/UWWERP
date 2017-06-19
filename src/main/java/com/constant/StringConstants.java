@@ -178,6 +178,7 @@ public class StringConstants {
 
 	// 保险
 	public static final String INSURANCE_LIST = "Insurance List";
+	public static final String CONFIRM_PRE_INSURANCE_VIEW = "Confirm Pre-Insurance List";
 	public static final String PRE_INSURANCE_LIST = "Pre-Insurance List";
 	public static final String ADD_INSURANCE = "Add Insurance";
 	public static final String SRAHCR_BY_CONDITION = "Search by condition";
