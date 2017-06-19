@@ -7,6 +7,7 @@ import javax.persistence.Entity;
 import javax.persistence.GeneratedValue;
 import javax.persistence.GenerationType;
 import javax.persistence.Id;
+import javax.persistence.Transient;
 @Entity(name = "inv_posting_entry")
 public class ArApIntegrationData {
 	@Id
@@ -25,6 +26,10 @@ public class ArApIntegrationData {
 	private String customerCode;
 	@Column(name = "vendor_code")
 	private String vendorCode;
+	
+	@Transient
+	private String invType;
+	
 	@Column(name = "description")
 	private String description;
 	@Column(name = "ccy")
@@ -64,13 +69,14 @@ public class ArApIntegrationData {
 	@Column(name = "post_flag")
 	private Integer postFlag;
 	
+	//generate class instance without description, arap account and phase. These 3 fields will be filled later
 	public ArApIntegrationData(String docType,
 			Date genDate,
 			String invNo,
 			String resourceNo,
 			String customerCode,
 			String vendorCode,
-			String description,
+			String invType,
 			String ccy,
 			Double xRate ,
 			Double originalAMT ,
@@ -80,22 +86,19 @@ public class ArApIntegrationData {
 			Double localTaxAMT ,
 			Double localAMTExTax ,
 			Double quantity ,
-			String arapAccount,
 			String taxAccount ,
 			String oppositeAccount,
-			Integer phase ,
 			String exInvNo,
 			Double exInvAmt,
-			String action,
-			Date postTime,
-			Integer postFlag){
+			String action
+			){
 		setDocType(docType);
 		setGendate(genDate);
 		setInvNo(exInvNo);
 		setResourceNo(resourceNo);
 		setCustomerCode(customerCode);
 		setVendorCode(vendorCode);
-		setDescription(description);
+		setInvType(invType);
 		setCcy(ccy);
 		setXRate(xRate);
 		setOriginalAMT(originalAMTExTax);
@@ -105,17 +108,14 @@ public class ArApIntegrationData {
 		setLocalTaxAMT(localTaxAMT);
 		setLocalAMTExTax(localAMTExTax);
 		setQuantity(quantity);
-		
-		setArapAccount(arapAccount);
 		setTaxAccount(taxAccount);
 		setOppositeAccount(oppositeAccount);
-		setPhase(phase);
-		
 		setExInvNo(exInvNo);
 		setExInvAmt(exInvAmt);
 		setAction(action);
-		setPostTime(postTime);
-		setPostFlag(postFlag);
+		
+		
+		
 	}
 	
 	public String getDocType() {
@@ -279,6 +279,14 @@ public class ArApIntegrationData {
 
 	public void setPostFlag(Integer postFlag) {
 		this.postFlag = postFlag;
+	}
+
+	public String getInvType() {
+		return invType;
+	}
+
+	public void setInvType(String invType) {
+		this.invType = invType;
 	}
 	
 }
