@@ -72,6 +72,9 @@ public class IssueContactSheet {
 		if (resource != null) {
 			loiMain.put("${commodity}", resource.getCommodity().getName());
 		} else {
+			resource = new Contractresource();
+			resource.setId(0);
+			
 			loiMain.put("${commodity}", "");
 		}
 		
@@ -200,7 +203,7 @@ public class IssueContactSheet {
 		if (loiMain.get("${lcParty}") == null)
 			loiMain.put("${lcParty}", "");
 		if (loiMain.get("${lcStatus}") == null)
-			loiMain.put("${lcStatus}", "");
+			loiMain.put("${lcStatus}", "未开证");
 		
 		if(loi.getIssuer() != null){
 			loiMain.put("${issuer}", loi.getIssuer().getCompanyName());
