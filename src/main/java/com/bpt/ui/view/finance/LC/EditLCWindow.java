@@ -583,7 +583,8 @@ public class EditLCWindow extends Window {
 				lc = lcService.save(lc);
 			} else if (lc.getStatus().getId() == eu.getId(LCStatus.issued)) {
 				Item updateToStatus = new Item();
-				Double s = Double.parseDouble(settlingAmt.getValue());
+				String settlingAmtVal = settlingAmt.getValue().replace(",","");
+				Double s = Double.parseDouble(settlingAmtVal);
 				if (s.equals(lc.getSettlingAmt())) {
 					updateToStatus.setId(eu.getId(LCStatus.Expired));
 					lc.setStatus(updateToStatus);
