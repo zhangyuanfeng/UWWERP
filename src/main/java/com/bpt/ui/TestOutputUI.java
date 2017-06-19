@@ -59,7 +59,9 @@ public class TestOutputUI extends UI {
 				new Integer(1),
 				"EXINV",
 				new Double(10.0),
-				"M");
+				"M",
+				d,
+				1);
 		
 		
 		gen.generateArAp(data);

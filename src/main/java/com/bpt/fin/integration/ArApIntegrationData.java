@@ -2,31 +2,67 @@ package com.bpt.fin.integration;
 
 import java.util.Date;
 
+import javax.persistence.Column;
+import javax.persistence.Entity;
+import javax.persistence.GeneratedValue;
+import javax.persistence.GenerationType;
+import javax.persistence.Id;
+@Entity(name = "inv_posting_entry")
 public class ArApIntegrationData {
-	
-	public String docType ;
-	public Date gendate;
-	public String invNo;
-	public String resourceNo;
-	public String customerCode;
-	public String vendorCode;
-	public String description;
-	public String ccy;
-	public Double xRate = 1.0000;
-	public Double originalAMT = 0.00;
-	public Double originalTaxAMT = 0.00;
-	public Double originalAMTExTax = 0.00;
-	public Double localAMT = 0.00;
-	public Double localTaxAMT = 0.00;
-	public Double localAMTExTax = 0.00;
-	public Double quantity = 0.00;
-	public String arapAccount;
-	public String taxAccount ;
-	public String oppositeAccount;
-	public Integer phase ;
-	public String exInvNo;
-	public Double exInvAmt;
-	public String action;
+	@Id
+	@GeneratedValue(strategy=GenerationType.AUTO)
+	@Column(name="id")
+	private Integer id;
+	@Column(name = "doc_type")
+	private String docType ;
+	@Column(name = "inv_date")
+	private Date gendate;
+	@Column(name = "inv_no")
+	private String invNo;
+	@Column(name = "resource_no")
+	private String resourceNo;
+	@Column(name = "customer_code")
+	private String customerCode;
+	@Column(name = "vendor_code")
+	private String vendorCode;
+	@Column(name = "description")
+	private String description;
+	@Column(name = "ccy")
+	private String ccy;
+	@Column(name = "exchange_rate")
+	private Double xRate = 1.0000;
+	@Column (name = "original_amt")
+	private Double originalAMT = 0.00;
+	@Column(name = "original_tax_amt")
+	private Double originalTaxAMT = 0.00;
+	@Column(name = "original_amt_ex_tax")
+	private Double originalAMTExTax = 0.00;
+	@Column(name = "local_amt")
+	private Double localAMT = 0.00;
+	@Column(name = "local_tax_amt")
+	private Double localTaxAMT = 0.00;
+	@Column(name = "local_amt_ex_tax")
+	private Double localAMTExTax = 0.00;
+	@Column(name = "bl_quantity")
+	private Double quantity = 0.00;
+	@Column(name = "arap_account")
+	private String arapAccount;
+	@Column(name = "tax_account")
+	private String taxAccount ;
+	@Column(name = "opposite_account")
+	private String oppositeAccount;
+	@Column(name = "phase")
+	private Integer phase ;
+	@Column(name = "ex_inv_no")
+	private String exInvNo;
+	@Column(name = "ex_inv_amt")
+	private Double exInvAmt;
+	@Column(name = "action")
+	private String action;
+	@Column(name = "post_time")
+	private Date postTime;
+	@Column(name = "post_flag")
+	private Integer postFlag;
 	
 	public ArApIntegrationData(String docType,
 			Date genDate,
@@ -50,7 +86,9 @@ public class ArApIntegrationData {
 			Integer phase ,
 			String exInvNo,
 			Double exInvAmt,
-			String action){
+			String action,
+			Date postTime,
+			Integer postFlag){
 		setDocType(docType);
 		setGendate(genDate);
 		setInvNo(exInvNo);
@@ -76,7 +114,8 @@ public class ArApIntegrationData {
 		setExInvNo(exInvNo);
 		setExInvAmt(exInvAmt);
 		setAction(action);
-		
+		setPostTime(postTime);
+		setPostFlag(postFlag);
 	}
 	
 	public String getDocType() {
@@ -216,6 +255,30 @@ public class ArApIntegrationData {
 	}
 	public void setAction(String action) {
 		this.action = action;
+	}
+
+	public Integer getId() {
+		return id;
+	}
+
+	public void setId(Integer id) {
+		this.id = id;
+	}
+
+	public Date getPostTime() {
+		return postTime;
+	}
+
+	public void setPostTime(Date postTime) {
+		this.postTime = postTime;
+	}
+
+	public Integer getPostFlag() {
+		return postFlag;
+	}
+
+	public void setPostFlag(Integer postFlag) {
+		this.postFlag = postFlag;
 	}
 	
 }
