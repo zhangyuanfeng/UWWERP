@@ -14,11 +14,13 @@ import org.springframework.context.ApplicationContext;
 import org.springframework.stereotype.Component;
 import org.tepi.filtertable.paged.PagedFilterTable;
 import com.bpt.entity.ContractCost;
+import com.bpt.entity.ContractPayment;
 import com.bpt.entity.Loi;
 import com.bpt.entity.User;
 import com.bpt.service.CompanyService;
 import com.bpt.service.ContractCostService;
 import com.bpt.service.ContractInvoiceService;
+import com.bpt.service.ContractPaymentDetailService;
 import com.bpt.service.ContractPaymentService;
 import com.bpt.service.ContractService;
 import com.bpt.service.ContractShipmentEventService;
@@ -81,6 +83,9 @@ public class PendingApproveView extends CustomComponent implements BaseView, LCF
 	private ContractShipmentEventService contractShipmentEventService;
 	@Autowired
 	private CompanyService companyService;
+	@Autowired
+	private ContractPaymentDetailService contractPaymentDetailService;
+
 	@Autowired
 	private LoiService loiService;
 	private BeanItemContainer<TaskRespond> container;
@@ -291,8 +296,10 @@ public class PendingApproveView extends CustomComponent implements BaseView, LCF
 			}else if (costType.equals("LC")) {
 				refNo = lcService.findResourceRefByLcId(NumberUtils.parseInt(costId));
 			} else if (costType.equals("Payment")) {
-				refNo = contractPaymentService.findPaymentRefById(NumberUtils.parseInt(costId));
-			} else if (costType.equals("Invoice")) {
+				ContractPayment payment = contractPaymentService.findById(NumberUtils.parseInt(costId));
+				refNo = payment.getPaymentRef();
+				refNo = refNo + contractPaymentDetailService.findResourceRefByPayment(payment);
+			} else if (costType.equals("Ivoice")) {
 				refNo = contractInvoiceService.findInvoiceRefById(NumberUtils.parseInt(costId));
 			} else if (costType.equals("Event")) {
 				refNo = contractShipmentEventService.findById(NumberUtils.parseInt(costId)).getContract()
