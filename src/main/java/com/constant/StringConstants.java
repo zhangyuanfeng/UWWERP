@@ -1345,6 +1345,7 @@ public class StringConstants {
 	public static final String LongTermContract_Detail = "Long Term Contract Detail";
 	public static final String LongTermContractCreate_Date = "Long Term Contract Create Date";
 	
+	public static final String VERSION = "Version";
 	// 模版名称
 	public static final String ContractPaymentWordTemplateName = "PaymentWord20170601.docx";
 	

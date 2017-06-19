@@ -175,7 +175,8 @@ public class LCPanel extends CustomComponent {
 					UI.getCurrent().addWindow(browseLCWindow);
 				});
 				if (elementData.getStatus() != null) {
-					if (elementData.getStatus().getId() == ItemConstants.ITEM_LC_DRAFT||elementData.getStatus().getId() == ItemConstants.ITEM_LC_Rejected) {
+					if (elementData.getStatus().getId() == ItemConstants.ITEM_LC_DRAFT||elementData.getStatus().getId() == ItemConstants.ITEM_LC_Rejected
+							||elementData.getStatus().getId() == ItemConstants.ITEM_LC_Approved) {
 						Button EditBtn = new Button(StringConstants.EDIT);
 						horLayout.addComponents(EditBtn);
 						EditBtn.addStyleName("link erp-txt-blue");
@@ -230,9 +231,9 @@ public class LCPanel extends CustomComponent {
 						});
 					}
 					if (elementData.getStatus().getId() == ItemConstants.ITEM_LC_Approved) {
-						Button EditBtn = new Button("Request Issue");
+						Button EditBtn = new Button(StringConstants.Request_Issue);
 						horLayout.addComponents(EditBtn);
-						EditBtn.addStyleName("link");
+						EditBtn.addStyleName("link erp-txt-blue");
 						EditBtn.addClickListener(e -> {
 							IssueLCWindow issueLCWindow = new IssueLCWindow(context, lcView);
 							issueLCWindow.initBrowseData(elementData);
