@@ -135,7 +135,7 @@ public class BrowseLoiWindow extends Window {
 	
 	@Autowired
 	private ApplicationContext context;
-
+	@Autowired
 	private ConfirmLoiView loiv;
 	@PostConstruct
 	private void init() {
