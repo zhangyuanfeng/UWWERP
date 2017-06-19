@@ -35,6 +35,10 @@ public class OfferRequest {
 
 		sql += " WHERE (CASE WHEN cs.status_name = 'Offer Draft' then c.create_by = '"
 				+ respondOffer.getCreateBy().toString() + "' else cs.status_name like 'Offer%'  end)";
+		
+		sql += " AND ( c.trader_id = '"
+				+ respondOffer.getCreateBy().toString() + "' OR "+respondOffer.getCreateBy().toString()+" in (select um.user_id from user_memeber um WHERE "
+ 				+" um.team_id = 1 or um.team_id = 3 or um.team_id = c.profit_center_id or team_id = c.cost_center) ) ";
 
 		if (respondOffer.getStatusName() != null) {
 			sql = sql + " and cs.status_name='" + respondOffer.getStatusName() + "'";

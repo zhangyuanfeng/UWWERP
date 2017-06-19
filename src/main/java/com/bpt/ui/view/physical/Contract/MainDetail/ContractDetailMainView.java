@@ -47,6 +47,7 @@ import com.bpt.entity.ResourceComponent;
 import com.bpt.entity.ResourcePriceQp;
 import com.bpt.entity.ResourcePriceQpAmend;
 import com.bpt.entity.User;
+import com.bpt.service.CompanyDepartmentService;
 import com.bpt.service.CompanyService;
 import com.bpt.service.ContractAmendService;
 import com.bpt.service.ContractEventFileService;
@@ -163,7 +164,9 @@ public class ContractDetailMainView extends CustomComponent {
 	private ResourceComponentPenaltyService resourceComponentPenaltyService;
 
 	private ContractShipmentEventService contractShipmentEventService;
-
+	
+	private CompanyDepartmentService companyDepartmentService;
+	
 	private PriceIndexService priceComponentService;
 
 	private VerticalLayout commodityLayout;
@@ -226,6 +229,7 @@ public class ContractDetailMainView extends CustomComponent {
 	private ComboBox ICounterpartyValue;
 	private ComboBox SCounterpartyValue;
 	private ComboBox TraderValue;
+	private Label profitCenterLabel;
 	private ComboBox OperationUserValue;
 	private ComboBox BrokerValue;
 	private TextField CounterpartyRefValue;
@@ -1400,9 +1404,9 @@ public class ContractDetailMainView extends CustomComponent {
 		TeamValue = new ComboBox();
 		TeamValue.addStyleName("erp-form-control");
 		TeamValue.setRequired(true);
-		TeamValue.setRequiredError("Int. BU can not be null.");
+		TeamValue.setRequiredError("Operation Team can not be null.");
 		List<CompanyTeam> teamList = userMemeberService.findTeamByUserAndDepartmentName(contract.getTraderId(),
-				"Business Department");
+				"Operation Department");
 		TeamContainer = new BeanItemContainer<CompanyTeam>(CompanyTeam.class);
 		TeamContainer.addAll(teamList);
 		TeamValue.setContainerDataSource(TeamContainer);
@@ -1431,7 +1435,7 @@ public class ContractDetailMainView extends CustomComponent {
 				User user = (User) e.getProperty().getValue();
 
 				List<CompanyTeam> teams = userMemeberService.findTeamByUserAndDepartmentName(user,
-						"Business Department");
+						"Operation Department");
 
 				TeamContainer.removeAllItems();
 				TeamContainer.addAll(teams);
@@ -2288,7 +2292,7 @@ public class ContractDetailMainView extends CustomComponent {
 		mainLayout.addComponent(basicInfoPanel);
 		mainLayout.setExpandRatio(basicInfoPanel, 1.0f);
 		// gridview
-		GridLayout basicInfo = new GridLayout(2, 5);
+		GridLayout basicInfo = new GridLayout(2, 6);
 		basicInfo.addStyleName("erp-form-view");
 		basicInfo.setWidth("100%");
 		basicInfo.setColumnExpandRatio(0, 1f);
@@ -2302,14 +2306,23 @@ public class ContractDetailMainView extends CustomComponent {
 		basicInfo.addComponent(OperationUser, 0, 1);
 		basicInfo.addComponent(operationUser, 1, 1);
 
-		basicInfo.addComponent(CostCenter, 0, 2);
-		basicInfo.addComponent(costCenter, 1, 2);
+		//profitCenter
+		Label profitCenter = new Label(StringConstants.ProfitCenter + ":");
+		profitCenter.addStyleName("erp-control-label");
+		profitCenterLabel = new Label();
+		profitCenterLabel.addStyleName("erp-form-control");
+		
+		basicInfo.addComponent(profitCenter, 0, 2);
+		basicInfo.addComponent(profitCenterLabel, 1, 2);
+		
+		basicInfo.addComponent(CostCenter, 0, 3);
+		basicInfo.addComponent(costCenter, 1, 3);
 
-		basicInfo.addComponent(createDateLabel, 0, 3);
-		basicInfo.addComponent(createDate, 1, 3);
+		basicInfo.addComponent(createDateLabel, 0, 4);
+		basicInfo.addComponent(createDate, 1, 4);
 
-		basicInfo.addComponent(updateByLab, 0, 4);
-		basicInfo.addComponent(updateBy, 1, 4);
+		basicInfo.addComponent(updateByLab, 0, 5);
+		basicInfo.addComponent(updateBy, 1, 5);
 	}
 
 	// 初始化数据
@@ -2557,6 +2570,13 @@ public class ContractDetailMainView extends CustomComponent {
 			// trader.setValue(contract.getTraderId().getUserid());
 		}
 
+		profitCenterLabel.setValue(null);
+		profitCenterLabel.setContentMode(ContentMode.HTML);
+
+		if (contract.getProfitCenter()!= null) {
+			profitCenterLabel.setValue(contract.getProfitCenter().getName());
+		}
+		
 		txt = "";
 		amendTxt = "";
 		costCenter.setValue(null);
