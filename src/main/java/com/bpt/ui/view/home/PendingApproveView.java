@@ -371,8 +371,10 @@ public class PendingApproveView extends CustomComponent implements BaseView, LCF
 						}
 					}
 				}
-				resourceRefNo = resourceNo.deleteCharAt(resourceNo.length()-1).toString();
-				vesselName = vessel.deleteCharAt(vessel.length()-1).toString();
+				if(resourceNo.length()>0)
+					resourceRefNo = resourceNo.deleteCharAt(resourceNo.length()-1).toString();
+				if(vessel.length()>0)
+					vesselName = vessel.deleteCharAt(vessel.length()-1).toString();
 				
 			} else if (costType.equals("Invoice")) {
 				refNo = contractInvoiceService.findInvoiceRefById(NumberUtils.parseInt(costId));
@@ -391,8 +393,10 @@ public class PendingApproveView extends CustomComponent implements BaseView, LCF
 						}
 					}
 				}
-				resourceRefNo = resourceNo.deleteCharAt(resourceNo.length()-1).toString();
-				vesselName = vessel.deleteCharAt(vessel.length()-1).toString();
+				if(resourceNo.length()>0)
+					resourceRefNo = resourceNo.deleteCharAt(resourceNo.length()-1).toString();
+				if(vessel.length()>0)
+					vesselName = vessel.deleteCharAt(vessel.length()-1).toString();
 			} else if (costType.equals("Event")) {
 				refNo = contractShipmentEventService.findById(NumberUtils.parseInt(costId)).getContract()
 						.getContractId();
