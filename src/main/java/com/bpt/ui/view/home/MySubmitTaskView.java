@@ -89,7 +89,7 @@ public class MySubmitTaskView extends CustomComponent implements BaseView,LCFina
 	private CompanyService companyService;
 	@Autowired
 	private LoiService loiService;
-
+	@Autowired
 	private LCResourceService lcResourceService;
 	@Autowired
 	private ContractInvoiceDetailService contractInvoiceDetailService;
