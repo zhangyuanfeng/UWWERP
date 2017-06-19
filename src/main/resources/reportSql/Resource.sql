@@ -96,3 +96,48 @@ LEFT JOIN (
     GROUP BY
         contractresource_id
 ) adjustment_payment ON adjustment_payment.contractresource_id = contractresource.id
+LEFT JOIN (
+    SELECT
+        *
+    FROM
+        (
+            SELECT
+                contract.id,
+                contractresource.id AS ci,
+                contractresource.counterparty_resource,
+                contract.regard_counterparty_id,
+                company.company_name AS username,
+                contractresource.price_short_form AS buyPSF
+            FROM
+                contract
+            INNER JOIN contractresource ON contractresource.contract_id = contract.id
+            LEFT JOIN company ON company.id = contract.regard_counterparty_id
+            WHERE
+                contract.role_id = 2
+            AND contractresource.counterparty_resource IS NOT NULL
+        ) t1
+    WHERE
+        NOT EXISTS (
+            SELECT
+                *
+            FROM
+                (
+                    SELECT
+                        contract.id,
+                        contractresource.id AS ci,
+                        contractresource.counterparty_resource,
+                        contract.regard_counterparty_id,
+                        company.company_name AS username,
+                        contractresource.price_short_form AS buyPSF
+                    FROM
+                        contract
+                    INNER JOIN contractresource ON contractresource.contract_id = contract.id
+                    LEFT JOIN company ON company.id = contract.regard_counterparty_id
+                    WHERE
+                        contract.role_id = 2
+                    AND contractresource.counterparty_resource IS NOT NULL
+                ) t2
+            WHERE
+                t2.counterparty_resource = t1.ci
+        )
+) cpidTocsid ON cpidTocsid.counterparty_resource = contractresource.id
