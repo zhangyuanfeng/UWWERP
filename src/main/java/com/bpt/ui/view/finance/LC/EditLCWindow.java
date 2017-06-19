@@ -479,7 +479,7 @@ public class EditLCWindow extends Window {
 
 		addExportLCBank.addClickListener(e -> {
 			CreateCompanyWindowImpl window = (CreateCompanyWindowImpl) context.getBean(CreateCompanyWindowImpl.class);
-			window.initCompanyType(itemService.findByItemGroupAndName(itemGroupService.findByName(ItemGroupConst.Company_Type),ItemConstants.Export_LC_Bank).getId());
+			window.initCompanyType(itemService.findByItemGroupAndName(itemGroupService.findByName(ItemGroupConst.Company_Type),StringConstants.Export_LC_Bank).getId());
 			window.addAfterInsertCompany(new AfterInsertCompany() {
 
 				@Override
@@ -742,7 +742,7 @@ public class EditLCWindow extends Window {
 			LCTypeValueContainer = new BeanItemContainer<Item>(Item.class);
 			LCTypeValueContainer.addAll(LCTypeValueList);
 
-			List<Company> IssuingBankValueList = companyService.findActiveByCompanyTypeId(itemService.findByItemGroupAndName(itemGroupService.findByName(ItemGroupConst.Company_Type),ItemConstants.Export_LC_Bank).getId());
+			List<Company> IssuingBankValueList = companyService.findActiveByCompanyTypeId(itemService.findByItemGroupAndName(itemGroupService.findByName(ItemGroupConst.Company_Type),StringConstants.Export_LC_Bank).getId());
 			BeanItemContainer<Company> IssuingBankValueContainer = new BeanItemContainer<Company>(Company.class);
 			IssuingBankValueContainer.addAll(IssuingBankValueList);
 			IssuingBankValue.setContainerDataSource(IssuingBankValueContainer);
