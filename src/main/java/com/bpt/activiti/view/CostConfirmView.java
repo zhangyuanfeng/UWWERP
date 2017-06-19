@@ -9,8 +9,11 @@ import org.springframework.stereotype.Component;
 import com.bpt.configure.FtpSource;
 import com.bpt.entity.ContractCost;
 import com.bpt.entity.ContractEventFile;
+import com.bpt.entity.ContractShipmentEvent;
+import com.bpt.entity.LcResourceMapping;
 import com.bpt.entity.User;
 import com.bpt.service.ContractEventFileService;
+import com.bpt.service.ContractShipmentEventService;
 import com.bpt.util.NumberUtils;
 import com.constant.StringConstants;
 import com.vaadin.data.util.BeanItemContainer;
@@ -48,9 +51,14 @@ public class CostConfirmView extends CustomComponent {
 	private Table attachmentTable;
 	private Label unitPriceLabel;
 	private Label quantityLabel;
+	private Label resourceRefVal;
+	private Label vesselVal;
+	private Label commidityVal;
 	private BeanItemContainer<ContractEventFile> paymentEventFileContainer;
 	@Autowired
 	private ContractEventFileService contractEventFileService;
+	@Autowired
+	private ContractShipmentEventService contractShipmentEventService;
 
 	public CostConfirmView(@Autowired ApplicationContext context) {
 		super(); // Set window caption
@@ -62,7 +70,34 @@ public class CostConfirmView extends CustomComponent {
 		PriceDetailLayer = new Label(StringConstants.Commodity_Cost_Detail);
 		mainLayout.addComponent(PriceDetailLayer);
 		mainLayout.setComponentAlignment(PriceDetailLayer, Alignment.BOTTOM_CENTER);
+		/**
+		 *  显示资源号，船名，货物的布局
+		 */
+		GridLayout headgridLayout = new GridLayout(6,1);
+		headgridLayout.addStyleName("erp-form-view");
+		headgridLayout.setWidth("100%");
+		Label resourceRef = new Label(StringConstants.RESOURCE_REF+":");
+		resourceRef.addStyleName("erp-control-label erp-txt-orange erp-fb");
+		resourceRefVal = new Label();
+		resourceRefVal.addStyleName("erp-form-control");
 
+		Label vessel = new  Label(StringConstants.Vessel+":");
+		vessel.addStyleName("erp-control-label erp-txt-orange erp-fb");
+		vesselVal = new Label();
+		vesselVal.addStyleName("erp-form-control");
+
+		Label commidity = new Label(StringConstants.COMMODITY+":");
+		commidity.addStyleName("erp-control-label erp-txt-orange erp-fb");
+		commidityVal = new Label();
+		commidityVal.addStyleName("erp-form-control");
+
+		headgridLayout.addComponent(resourceRef, 0, 0);
+		headgridLayout.addComponent(resourceRefVal, 1, 0);
+		headgridLayout.addComponent(vessel, 2, 0);
+		headgridLayout.addComponent(vesselVal, 3, 0);
+		headgridLayout.addComponent(commidity, 4, 0);
+		headgridLayout.addComponent(commidityVal, 5, 0);
+		mainLayout.addComponent(headgridLayout);
 		// 表单布局放在垂直布局中
 		GridLayout gridLayout = new GridLayout(4, 5);
 		gridLayout.setSpacing(true);
@@ -216,8 +251,32 @@ public class CostConfirmView extends CustomComponent {
 
 	public void initData(ContractCost contractCost) {
 
-		DecimalFormat df = new DecimalFormat("##,###.00");
-		if (contractCost.getContractresource() != null)
+
+		DecimalFormat df = new DecimalFormat("##,###.00"); 
+		
+		// 资源编号
+		String resourceRefNo = "";
+		// 船名
+		String vesselName = "";
+		// 货种
+		String commidityName = "";
+		// 资源编号-LC
+		if (contractCost != null) {
+			// 资源编号-Cost
+			resourceRefNo = contractCost.getContractresource().getResourceRef();
+			// 货       种 -Cost
+			commidityName = contractCost.getContractresource().getCommodity().getShortName();
+			// 船       名-Cost
+			ContractShipmentEvent contractShipmentEvent = contractShipmentEventService.findByContractresourceAndEventName(contractCost.getContractresource(), "Vessel Nomination");
+			if(contractShipmentEvent!= null && contractShipmentEvent.getVessel()!=null){
+				vesselName = contractShipmentEvent.getVessel().getName();
+			}
+		}
+		resourceRefVal.setValue(resourceRefNo);
+	    vesselVal.setValue(vesselName);
+		commidityVal.setValue(commidityName);
+		
+		if(contractCost.getContractresource()!=null)
 			CostCenterLabel.setValue(contractCost.getContractresource().getResourceRef());
 		else if (contractCost.getContract() != null)
 			CostCenterLabel.setValue(contractCost.getContract().getContractId());

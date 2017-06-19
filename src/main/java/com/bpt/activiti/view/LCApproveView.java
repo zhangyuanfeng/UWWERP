@@ -2,7 +2,6 @@ package com.bpt.activiti.view;
 
 import java.text.DecimalFormat;
 import java.text.SimpleDateFormat;
-import java.util.Date;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -11,10 +10,11 @@ import org.springframework.context.ApplicationContext;
 import org.springframework.stereotype.Component;
 import com.bpt.configure.FtpSource;
 import com.bpt.entity.ContractEventFile;
-import com.bpt.entity.Item;
+import com.bpt.entity.ContractShipmentEvent;
 import com.bpt.entity.LcResourceMapping;
 import com.bpt.entity.Letterofcredit;
 import com.bpt.service.ContractEventFileService;
+import com.bpt.service.ContractShipmentEventService;
 import com.bpt.service.LCResourceService;
 import com.bpt.ui.view.physical.Contract.LC.BrowseLCWindow;
 import com.bpt.ui.view.physical.Contract.BrowContractDetailWindow;
@@ -22,9 +22,7 @@ import com.bpt.ui.view.physical.Contract.LC.template.LCApplication;
 import com.bpt.ui.view.physical.Contract.LC.template.LCExcelTemplate;
 import com.bpt.ui.view.physical.Contract.BrowContractDetailWindow;
 import com.bpt.util.FtpFileReceiver;
-import com.bpt.util.NotificationUtil;
 import com.bpt.util.NumberUtils;
-import com.constant.ItemConstants;
 import com.constant.StringConstants;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.server.FileDownloader;
@@ -39,7 +37,6 @@ import com.vaadin.ui.HorizontalLayout;
 import com.vaadin.ui.Label;
 import com.vaadin.ui.Panel;
 import com.vaadin.ui.Table;
-import com.vaadin.ui.UI;
 import com.vaadin.ui.Upload;
 import com.vaadin.ui.VerticalLayout;
 import com.vaadin.ui.Table.ColumnGenerator;
@@ -86,10 +83,16 @@ public class LCApproveView extends CustomComponent {
 	private Label LatestShipmentDateLabel;
 	private Table table;
 	private Button btnChain;
+	private Label resourceRefVal;
+	private Label vesselVal;
+	private Label commidityVal;
+	@Autowired
+	private ContractShipmentEventService contractShipmentEventService;
 	private BeanItemContainer<LcResourceMapping> LcResourceMappingContainer;
 	@Autowired
 	private LCResourceService lcResourceService;
 	private ContractEventFileService contractEventFileService;
+
 	private Set<ContractEventFile> contractEventFileList = new HashSet<ContractEventFile>();
 	private BeanItemContainer<ContractEventFile> contractEventFileContainer;
 	private Letterofcredit letterofcredit;
@@ -128,6 +131,37 @@ public class LCApproveView extends CustomComponent {
 		headerLayout.setComponentAlignment(PriceDetailLayer, Alignment.MIDDLE_LEFT);
 		headerLayout.setComponentAlignment(btnChain, Alignment.MIDDLE_RIGHT);
 		mainLayout.addComponent(headerLayout);
+
+
+		/**
+		 *  显示资源号，船名，货物的布局
+		 */
+		GridLayout headgridLayout = new GridLayout(6,1);
+		headgridLayout.addStyleName("erp-form-view");
+		headgridLayout.setWidth("100%");
+		Label resourceRef = new Label(StringConstants.RESOURCE_REF+":");
+		resourceRef.addStyleName("erp-control-label erp-txt-orange erp-fb");
+		resourceRefVal = new Label();
+		resourceRefVal.addStyleName("erp-form-control");
+
+		Label vessel = new  Label(StringConstants.Vessel+":");
+		vessel.addStyleName("erp-control-label erp-txt-orange erp-fb");
+		vesselVal = new Label();
+		vesselVal.addStyleName("erp-form-control");
+
+		Label commidity = new Label(StringConstants.COMMODITY+":");
+		commidity.addStyleName("erp-control-label erp-txt-orange erp-fb");
+		commidityVal = new Label();
+		commidityVal.addStyleName("erp-form-control");
+
+		headgridLayout.addComponent(resourceRef, 0, 0);
+		headgridLayout.addComponent(resourceRefVal, 1, 0);
+		headgridLayout.addComponent(vessel, 2, 0);
+		headgridLayout.addComponent(vesselVal, 3, 0);
+		headgridLayout.addComponent(commidity, 4, 0);
+		headgridLayout.addComponent(commidityVal, 5, 0);
+		mainLayout.addComponent(headgridLayout);
+		//-----------------------------------------------------------------
 		// 表单布局
 		GridLayout gridLayout = new GridLayout(6, 10);
 		mainLayout.addComponents(gridLayout);
@@ -496,6 +530,7 @@ public class LCApproveView extends CustomComponent {
 		});
 
 		table.addGeneratedColumn("allquantity", new ColumnGenerator() { 
+
 			@Override
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
 				LcResourceMapping elementData = (LcResourceMapping) itemId;
@@ -503,12 +538,13 @@ public class LCApproveView extends CustomComponent {
 				StringBuffer sb = new StringBuffer();
 				sb.append(df.format(elementData.getQunatity()));
 				if (elementData.getPositiveTolerance() != null)
-
 					sb.append(" ").append("+").append(df.format(elementData.getPositiveTolerance())).append("%");
+
 
 				if (elementData.getNegativeTolerance() != null)
 					sb.append(elementData.getPositiveTolerance() == null ? " " : "/").append("-")
 							.append(df.format(elementData.getNegativeTolerance())).append("%");
+
 
 				return new Label(sb.toString());
 
@@ -570,6 +606,28 @@ public class LCApproveView extends CustomComponent {
 		StreamResource lcApplicationResource = new StreamResource(lcApplicationTemplate, "LC_Application.xlsx"); 
 		FileDownloader lcApplicationDownloader = new FileDownloader(lcApplicationResource); 
 		lcApplicationDownloader.extend(btnChain);
+
+		// 资源编号
+		String resourceRefNo = "";
+		// 船名
+		String vesselName = "";
+		// 货种
+		String commidityName = "";
+		// 资源编号-LC
+		LcResourceMapping lcresourceMapping = lcResourceService.findById(letterofcredit.getId());
+		if(lcresourceMapping!=null){
+			resourceRefNo = lcresourceMapping.getResource().getResourceRef();
+			// 货种-LC
+			commidityName = lcresourceMapping.getResource().getCommodity().getShortName();
+			// 船名-LC
+			ContractShipmentEvent contractShipmentEvent = contractShipmentEventService.findByContractresourceAndEventName(lcresourceMapping.getResource(), "Vessel Nomination");
+			if(contractShipmentEvent!= null && contractShipmentEvent.getVessel()!=null){
+				vesselName = contractShipmentEvent.getVessel().getName();
+			}
+		}
+		resourceRefVal.setValue(resourceRefNo);
+	    vesselVal.setValue(vesselName);
+		commidityVal.setValue(commidityName);
 		
 		ImportedLabel.setValue(letterofcredit.getImported());
 		if (letterofcredit.getRequestDate() != null)
