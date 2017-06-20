@@ -5,18 +5,17 @@ import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
+import java.math.BigDecimal;
 import java.text.DecimalFormat;
 import java.text.SimpleDateFormat;
-import java.util.Date;
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
- 
-import org.activiti.engine.HistoryService;
-import org.activiti.engine.history.HistoricProcessInstance;
-import org.activiti.engine.history.HistoricTaskInstance;
-import org.activiti.engine.history.HistoricVariableInstance;
+import java.util.Set;
+
 import org.activiti.engine.HistoryService;
 import org.activiti.engine.history.HistoricProcessInstance;
 import org.activiti.engine.history.HistoricTaskInstance;
@@ -32,11 +31,8 @@ import org.springframework.context.ApplicationContext;
 import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
 import org.springframework.util.ObjectUtils;
- 
+
 import com.bpt.configure.FtpHelper;
-import com.bpt.entity.Company;
-import com.bpt.entity.CompanyDepartment;
-import com.bpt.entity.CompanyTeam;
 import com.bpt.entity.Contract;
 import com.bpt.entity.ContractCost;
 import com.bpt.entity.ContractInvoice;
@@ -47,13 +43,14 @@ import com.bpt.entity.ContractShipmentEvent;
 import com.bpt.entity.Contractresource;
 import com.bpt.entity.Item;
 import com.bpt.entity.Ladingbill;
-import com.bpt.entity.Ship;
-import com.bpt.entity.User;
-import com.bpt.entity.UserMemeber;
-import com.bpt.service.CompanyService;
+import com.bpt.entity.LcResourceMapping;
+import com.bpt.entity.Letterofcredit;
+import com.bpt.service.BillLadingService;
 import com.bpt.service.ContractInvoiceDetailService;
 import com.bpt.service.ContractPaymentDetailService;
 import com.bpt.service.ContractShipmentEventService;
+import com.bpt.service.ContractresourceService;
+import com.bpt.service.LCResourceService;
 import com.bpt.service.UserMemeberService;
 import com.bpt.util.StringUtils;
 import com.constant.ItemConstants;
@@ -73,11 +70,13 @@ public class ContractPaymentWordTemplate implements ContractPaymentTemplate {
     @Autowired
     private ContractInvoiceDetailService contractInvoiceDetailService;
     @Autowired
-    private CompanyService companyService;
+    private BillLadingService billLadingService;
     @Autowired
     private ContractShipmentEventService contractShipmentEventService;
     @Autowired
-    private UserMemeberService userMemberService;
+    private ContractresourceService contractresourceService;
+    @Autowired
+    private LCResourceService lcResourceService;
     @Autowired
     private HistoryService historyService;
  
@@ -87,168 +86,343 @@ public class ContractPaymentWordTemplate implements ContractPaymentTemplate {
     }
  
     private Map<String, String> buildData() {
- 
-        // 商品名称
-        StringBuffer commodityName = new StringBuffer();
+    	// 将信息转换称Map
+        Map<String, String> contractPaymentMap = new HashMap<>();
+        
+        // 部门
+        StringBuffer departmentName = new StringBuffer();
+        // 船名
+        StringBuffer shipName = new StringBuffer();
         // 资源编号
         StringBuffer resourceRef = new StringBuffer();
-        // 合同编号
-        StringBuffer countractRef = new StringBuffer();
+        // 商品名称
+        StringBuffer commodityName = new StringBuffer();
+        // 付款性质
+        // percentage Invoice type Payment method
+        StringBuffer paymentTerm = new StringBuffer();
         // 发票编号
         StringBuffer invoiceRef = new StringBuffer();
+        // 合同编号
+        StringBuffer countractRef = new StringBuffer();
         // 提单日期
         StringBuffer issueDate = new StringBuffer();
         // 重量
         StringBuffer quantity = new StringBuffer();
+        // 下家
+        StringBuffer regardAs = new StringBuffer();
+        // 信用证号
+        StringBuffer lcNO = new StringBuffer();
+        // 开证行
+        StringBuffer bankName = new StringBuffer();
+
         
         // 设置船信息
         Item eventType = new Item();
         eventType.setId(ItemConstants.ITEM_VESSEL_NOMINATION);
-        Ship ship = null;
  
-        DecimalFormat df = new DecimalFormat("####,##0.00####");
+        DecimalFormat df = new DecimalFormat("###,###,###,###,###,##0.00####");
         SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
         
+        int count  = 0;
+        
+        List<Contractresource> resourceList = new ArrayList<Contractresource>();
+        Map<Integer, List<Ladingbill>> blListMap = new HashMap<Integer, List<Ladingbill>>();
+        Set<Integer> contractSet = new HashSet<Integer>();
+        
         // 获取付款所针对的付款明细
-        List<ContractPaymentDetail> contractPaymentDetails = contractPaymentDetailService
-                .findByPayment(contractPayment);
- 
+        List<ContractPaymentDetail> contractPaymentDetails = 
+        		contractPaymentDetailService.findByPayment(contractPayment);
         for (ContractPaymentDetail contractPaymentDetail : contractPaymentDetails) {
             // 从付款明细中获取发票
             ContractInvoice contractInvoice = contractPaymentDetail.getContractInvoice();
-            invoiceRef.append(contractInvoice.getInvoiceRef()).append("/");
- 
+            if (contractInvoice == null)
+            	continue;
+            
+            Contract contract = null;
+            Set<String> paymentTermSet = new HashSet<String>();
             // 根据发票查寻发票明细(费用的封装)
-            List<ContractInvoiceDetail> contractInvoiceDetails = contractInvoiceDetailService
-                    .findByContractInvoice(contractInvoice);
- 
+            List<ContractInvoiceDetail> contractInvoiceDetails = 
+            		contractInvoiceDetailService.findByContractInvoice(contractInvoice);
             for (ContractInvoiceDetail contractInvoiceDetail : contractInvoiceDetails) {
                 // 从发票明细中获取费用
                 ContractCost contractCost = contractInvoiceDetail.getContractCost();
                 if (contractCost == null) 
                     continue;
                 
-                // 从费用中获取合同
-                Contract contract = contractCost.getContract();
-                countractRef.append(contract == null ? "" : contract.getContractId()).append("/");
+                if (contractCost.getPaymentTerm() != null)
+                	paymentTermSet.add(contractCost.getPaymentTerm().getName());
                 
-                if (contractCost.getBl() != null) {
-                    Ladingbill bl = contractCost.getBl();
-                    
-                    issueDate.append(bl.getIssueDate() == null ? "" : sdf.format(bl.getIssueDate())).append(" / ");
-                    quantity.append(bl.getWeight() == null ? "" : df.format(bl.getWeight())).append(" / ");
-                }
- 
+                // 从费用中获取合同
+                if (contract == null && contractCost.getContract() != null)
+                	contract = contractCost.getContract();
+                
                 // 从费用中获取资源
                 Contractresource contractresource = contractCost.getContractresource();
-                // 费用可能是对整个合同，也可只是针对合同中某个明细开的
-                if (contractresource != null) {
-                    resourceRef.append(contractresource == null ? "" : contractresource.getResourceRef()).append(" / ");
-                    commodityName.append(contractresource == null ? "" : contractresource.getCommodity().getCnName()).append(" / ");
-                    
-                    if (ship == null) {
-                        List<ContractShipmentEvent> events = 
-                                contractShipmentEventService.findByContractresourceAndEventId(contractresource, eventType);
-                        
-                        if (!ObjectUtils.isEmpty(events)) {
-                            for (ContractShipmentEvent event : events) {
-                                if (event.getVessel() != null) {
-                                    ship = event.getVessel();
-                                    break;
-                                }
-                            }
-                        }
-                    }
+                if (contractresource == null)
+                	continue;
+                
+                List<Ladingbill> blList = null;
+                if (blListMap.containsKey(contractresource.getId()))
+                	blList = blListMap.get(contractresource.getId());
+                else {
+                	resourceList.add(contractresource);
+                	
+                	blList = new ArrayList<Ladingbill>();
+                	blListMap.put(contractresource.getId(), blList);
+                }
+                
+                Ladingbill bl = null;
+                if (contractCost.getBl() != null) {
+                    bl = contractCost.getBl();
+                } else {
+                	String[] str_blRef=StringUtils.ObjectToString(contractCost.getQuantityPeriodName()).split("\\|");
+        			if(str_blRef.length > 0){
+        				String blRef = str_blRef[0];
+        				bl = billLadingService.findByResourceAndBlRef(contractresource, blRef);
+        				contractCost.setBl(bl);
+        			}
+                }
+                
+                if (bl != null) {
+                	blList.add(bl);
                 }
             }
+            
+            BigDecimal percentage = new BigDecimal(0);
+            if (contractInvoice.getAmount() != null && contractInvoice.getAmount().doubleValue() != 0 
+            		&& contractPaymentDetail.getAmount() != null && contractPaymentDetail.getAmount().doubleValue() != 0) {
+            	percentage = new BigDecimal(contractPaymentDetail.getAmount()).multiply(new BigDecimal(100))
+                    	.divide(new BigDecimal(contractInvoice.getAmount()), 2, BigDecimal.ROUND_HALF_UP);
+            	
+                if (percentage.compareTo(new BigDecimal(1)) >= 0) {
+                	percentage = percentage.setScale(0, BigDecimal.ROUND_HALF_UP);
+    			} else if (percentage.compareTo(new BigDecimal(0.1)) >= 0) {
+    				percentage = percentage.setScale(1, BigDecimal.ROUND_HALF_UP);
+    			} else {
+                	percentage = new BigDecimal(0.1).setScale(1, BigDecimal.ROUND_HALF_UP);
+    			}
+            }
+            
+            paymentTerm.append(percentage.toString()).append("% ");
+            if (contractInvoice.getInvoiceType() != null) {
+            	paymentTerm.append(contractInvoice.getInvoiceType().getName()).append(" ");
+            }
+            if (contract.getPaymentTermId() != null) {
+            	paymentTerm.append("under ");
+            	
+            	if (paymentTermSet.size() == 1) {
+            		paymentTerm.append(paymentTermSet.toArray()[0].toString());
+            	} else {
+            		if (paymentTermSet.contains("LC+TT"))
+            			paymentTerm.append("LC+TT");
+            		else
+            			paymentTerm.append("L/C+TT");
+            	}
+            }
+            
+            paymentTerm.append(count == 0 ? "" : (char) 10);
+            
+            invoiceRef.append(contractInvoice.getInvoiceRef())
+            .append(count == 0 ? "" : (char) 10);
+            
+            if (contract != null && !contractSet.contains(contract.getId())) {
+            	countractRef.append(contract.getContractId()).append("/");
+            	
+            	if (contract.getCostCenter() != null) {
+                	departmentName.append(contract.getCostCenter().getName()).append("/");
+                }
+            }
+            
+            
+            count ++;
         }
  
         deleteChar(countractRef);
-        deleteChar(resourceRef);
-        deleteChar(commodityName);
-        deleteChar(invoiceRef);
-        deleteChar(issueDate);
-        deleteChar(quantity);
- 
-        // 将信息转换称Map
-        Map<String, String> contractPaymentMap = new HashMap<>();
- 
-        // 生成的子项信息
-        contractPaymentMap.put("${ContractRef}", countractRef.toString());
-        contractPaymentMap.put("${ResourceRef}", resourceRef.toString());
-        contractPaymentMap.put("${CommodityName}", commodityName.toString());
-        contractPaymentMap.put("${InvoiceRef}", invoiceRef.toString());
-        contractPaymentMap.put("${LadingDate}", issueDate.toString());
-        contractPaymentMap.put("${Quantity}", quantity.toString());
- 
-        // 主项信息
-        contractPaymentMap.put("${PaymentDate}",
-                contractPayment.getCreateTime() == null ? "" : contractPayment.getCreateTime().toString());
+        deleteChar(departmentName);
         
-        contractPaymentMap.put("${PaymentTerm}",
-                contractPayment.getPaymentTerm() == null ? "" : contractPayment.getPaymentTerm().getName());
+        count = 0;
+        List<Contractresource> cpresourceList = new ArrayList<Contractresource>();
         
-        contractPaymentMap.put("${LCNO}",
-                contractPayment.getLc() == null ? "" : contractPayment.getLc().getLcReference());
-        
-        if (contractPayment.getLc() == null) {
-            contractPaymentMap.put("${BankName}", "");
-        } else {
-            contractPaymentMap.put("${BankName}", contractPayment.getLc().getIssueBank() == null ? ""
-                    : contractPayment.getLc().getIssueBank().getCompanyName());
-        }
-        
-        contractPaymentMap.put("${Currency}",
-                contractPayment.getCurrency() == null ? "" : contractPayment.getCurrency().getName());
-        
-        contractPaymentMap.put("${Amount}",
-                contractPayment.getAmount() == null ? "US$ 0.00" : "US$ " + df.format(contractPayment.getAmount()));
-        
-        // BE-349 公司名称统一为 PSU付款联系单
-        contractPaymentMap.put("${CompanyCode}", "PSU");
-        
-        Company PSU = companyService.findByCode("PSU");
-        contractPaymentMap.put("${CompanyName}", PSU == null ? "PSU" : PSU.getCompanyName());
-        
-        CompanyTeam department = null;
-        User requester = contractPayment.getRequester();
-        if (requester != null) {
-            List<UserMemeber> mList = userMemberService.findByUser(requester);
+        Set<String> dateSet = new HashSet<String>();
+        Set<String> resourceRefSet = new HashSet<String>();
+        for (Contractresource contractresource : resourceList) {
+        	List<ContractShipmentEvent> events = 
+                    contractShipmentEventService.findByContractresourceAndEventId(contractresource, eventType);
             
-            if (!ObjectUtils.isEmpty(mList)) {
-                for (UserMemeber memeber : mList) {
-                    if (department == null &&
-                            memeber.getTeam() != null && memeber.getTeam().getDepartment() != null) {
-                        String name = memeber.getTeam().getDepartment().getName();
-                        if (name != null && name.toLowerCase().equals("business department")) {
-                            department = memeber.getTeam();
-                        }
+            if (!ObjectUtils.isEmpty(events)) {
+                for (ContractShipmentEvent event : events) {
+                    if (event.getVessel() != null) {
+                    	shipName.append(event.getVessel().getName()).append("/");
+                        break;
                     }
                 }
             }
+        	
+            resourceRef.append(contractresource.getResourceRef()).append("/");
+        	commodityName.append(contractresource.getCommodity().getCnName()).append("/");
+        	
+        	String uint = "WMT";
+        	if (contractresource.getUint() != null)
+        		uint = contractresource.getUint().getName();
+        	
+        	List<Ladingbill> blList = blListMap.get(contractresource.getId());
+        	if (blList.size() > 0) {
+        		quantity.append(contractresource.getResourceRef()).append(" ");
+        		
+        		int index = 0;
+        		String date = "";
+        		for (Ladingbill bl : blList) {
+        			if (bl.getWeight() != null) {
+        				quantity.append(index == 0 ? "" : " /")
+                		.append(df.format(bl.getWeight())).append(uint);
+        				
+        				index ++;
+        			}
+        			
+        			if (bl.getIssueDate() != null && date.equals(""))
+        				date = sdf.format(bl.getIssueDate());
+            	}
+        		
+        		issueDate.append(contractresource.getResourceRef()).append(" ")
+        		.append(date);
+        		
+        		dateSet.add(date);
+        		
+        		quantity.append(count == 0 ? "" : (char) 10);
+            	issueDate.append(count == 0 ? "" : (char) 10);
+            	
+            	count ++;
+        	}
+        	
+        	List<Contractresource> tmpList = contractresourceService.findByCounterpartyResource(contractresource);
+        	for (Contractresource resource : tmpList) {
+        		if (resourceRefSet.contains(resource.getResourceRef())) {
+        			continue ;
+        		}
+        		
+        		cpresourceList.add(resource);
+        		resourceRefSet.add(resource.getResourceRef());
+        	}
+        	
+        	List<LcResourceMapping> mapList = lcResourceService.findByResource(contractresource);
+        	for (LcResourceMapping map : mapList) {
+        		if (map.getLetterofcredit() == null)
+        			continue;
+        		
+        		Letterofcredit letterofcredit = map.getLetterofcredit();
+        		if (letterofcredit.getStatus() != null
+        				&& letterofcredit.getStatus().getId() == ItemConstants.ITEM_Bank_Issued) {
+            		if (!StringUtils.isTrimEmpty(letterofcredit.getLcReference())) {
+            			lcNO.append(letterofcredit.getLcReference()).append("/");
+            		}
+            		
+            		if (letterofcredit.getIssueBank() != null) {
+            			bankName.append(letterofcredit.getIssueBank().getCompanyName()).append("/");
+            		}
+        		}
+        	}
         }
         
-        contractPaymentMap.put("${CounterPartyName}",
+        deleteChar(shipName);
+        deleteChar(resourceRef);
+        deleteChar(commodityName);
+        deleteChar(lcNO);
+        deleteChar(bankName);
+        
+        count  = 0;
+        for (Contractresource resource : cpresourceList) {
+        	if (resource != null) {
+        		String u = "WMT";
+            	if (resource.getUint() != null)
+            		u = resource.getUint().getName();
+            	
+        		regardAs.append(resource.getResourceRef()).append(" ");
+        		
+        		if (resource.getContract() != null 
+            			&& resource.getContract().getRegardCounterpartyId() != null)
+        			regardAs.append("销售").append(resource.getContract().getRegardCounterpartyId().getCompanyCode()).append(" ");
+        		
+        		regardAs.append(resource.getQuantity() == null ? "" : df.format(resource.getQuantity())).append(u).append(" ");
+        		
+        		List<LcResourceMapping> mapList = lcResourceService.findByResource(resource);
+        		if (ObjectUtils.isEmpty(mapList)) {
+        			regardAs.append("未开证");
+        		} else {
+        			boolean issuing = false;
+        			for (LcResourceMapping map : mapList) {
+                		if (map.getLetterofcredit() == null) 
+                			continue;
+                		
+                		Letterofcredit letterofcredit = map.getLetterofcredit();
+                		if (letterofcredit.getStatus() != null
+                				&& (letterofcredit.getStatus().getId() == ItemConstants.ITEM_LC_Approved
+                				|| letterofcredit.getStatus().getId() == ItemConstants.ITEM_Bank_Issued
+                				|| letterofcredit.getStatus().getId() == ItemConstants.ITEM_LC_Submited)) {
+                			issuing = true;
+                			break;
+                		}
+                	}
+        			
+        			regardAs.append(issuing ? "已开证" : "未开证");
+        		}
+        		
+        		regardAs.append(count == 0 ? "" : (char) 10);
+        		
+        		count ++;
+        	}
+        }
+        
+        // BE-349 公司名称统一为 PSU付款联系单
+        contractPaymentMap.put("${CompanyCode}", "PSU");
+ 
+        // 部门 Int. BU
+        contractPaymentMap.put("${DepartmentName}", departmentName.toString());
+        // 日期
+        contractPaymentMap.put("${PaymentDate}",
+                contractPayment.getCreateTime() == null ? "" : contractPayment.getCreateTime().toString());
+        // 船名
+        contractPaymentMap.put("${ShipName}", shipName.toString());
+        // 资源号
+        contractPaymentMap.put("${ResourceRef}", resourceRef.toString());
+        // 货物
+        contractPaymentMap.put("${CommodityName}", commodityName.toString());
+        // 付款性质
+        contractPaymentMap.put("${PaymentTerm}", paymentTerm.toString());
+        // 发票号
+        contractPaymentMap.put("${InvoiceRef}", invoiceRef.toString());
+        // 单位全称
+        contractPaymentMap.put("${CompanyName}",
                 contractPayment.getCounterparty() == null ? "" : contractPayment.getCounterparty().getCompanyName());
+        // 信用证号
+        contractPaymentMap.put("${LCNO}", lcNO.toString());
+        // 开证行
+        contractPaymentMap.put("${BankName}", bankName.toString());
+        // 提单量
+        contractPaymentMap.put("${Quantity}", quantity.toString());
+        // 提单日期
+        contractPaymentMap.put("${LadingDate}", issueDate.toString());
+        if (dateSet.size() == 1) {
+        	contractPaymentMap.put("${LadingDate}", (String) dateSet.toArray()[0]);
+        }
+        // 合同号
+        contractPaymentMap.put("${ContractRef}", countractRef.toString());
+        // 币种
+        contractPaymentMap.put("${Currency}",
+                contractPayment.getCurrency() == null ? "" : contractPayment.getCurrency().getName());
+        // 金额
+        contractPaymentMap.put("${Amount}",
+                contractPayment.getAmount() == null ? "US$ 0.00" : "US$ " + df.format(contractPayment.getAmount()));
+        
+        // 下家 
+        // 如有销售合同显示合同买方“Regard as”,如多个要分别对应销售的资源和买方及相对应的数量
+        contractPaymentMap.put("${RegardAs}", regardAs.toString());
+        if (ObjectUtils.isEmpty(resourceRefSet)) {
+        	contractPaymentMap.put("${RegardAs}", "暂无");
+        }
+
+        // 最晚付款日
         contractPaymentMap.put("${DueDate}",
                 contractPayment.getPaymentDueDate() == null ? "" : sdf.format(contractPayment.getPaymentDueDate()));
-        
-        contractPaymentMap.put("${DepartmentName}", department == null ? "" : StringUtils.ObjectToString(department.getName()));
-        contractPaymentMap.put("${ShipName}", ship == null ? "" : StringUtils.ObjectToString(ship.getName()));
-        
-        if (contractPayment.getUpdateBy() == null) {
-            contractPaymentMap.put("${SubmitOperator}", "");
-        } else {
-            String SubmitOperator = StringUtils.ObjectToString(contractPayment.getUpdateBy().getFirstname());
-            SubmitOperator += StringUtils.ObjectToString(contractPayment.getUpdateBy().getLastname());
-            contractPaymentMap.put("${SubmitOperator}", SubmitOperator);
-        }
-        
-        if (contractPayment.getUpdateTime() == null) {
-            contractPaymentMap.put("${SubmitTime}", "");
-        } else {
-            contractPaymentMap.put("${SubmitTime}", sdf.format(contractPayment.getUpdateTime()));
-        }
         
         List<HistoricProcessInstance> historicProcessInstances = historyService
                 .createHistoricProcessInstanceQuery()
@@ -260,6 +434,13 @@ public class ContractPaymentWordTemplate implements ContractPaymentTemplate {
                 .variableValueEquals("eventId", contractPayment.getId().toString()).list();
  
         for (HistoricProcessInstance hpi : historicProcessInstances) {
+            String userName = (String) historyService.createHistoricVariableInstanceQuery()
+					.processInstanceId(hpi.getId()).variableName("eventUser").singleResult()
+					.getValue();
+            
+            contractPaymentMap.put("${SubmitOperator}", userName);
+            contractPaymentMap.put("${SubmitTime}", sdf.format(hpi.getStartTime()));
+            
             List<HistoricTaskInstance> tasks = 
                     historyService
                     .createHistoricTaskInstanceQuery()
@@ -298,6 +479,11 @@ public class ContractPaymentWordTemplate implements ContractPaymentTemplate {
                 }
             }
         
+        }
+        
+        if (contractPaymentMap.get("${SubmitOperator}") == null) {
+        	contractPaymentMap.put("${SubmitOperator}", "");
+        	 contractPaymentMap.put("${SubmitTime}", "");
         }
         
         if (contractPaymentMap.get("${TeamLeaderApproveOperator}") == null) {
