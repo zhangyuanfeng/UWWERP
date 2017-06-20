@@ -9,7 +9,7 @@ SELECT
 	beneficiarycompany.company_code AS 'beneficiary',
 	counterCompanyCodecompany.company_code AS 'counterCompanyCode',
 	ref.`name` AS 'commodity',
-	lm.provisional_price AS 'price',
+	AResourceR.provisional_price AS 'price',
 	lcquantity.quantity AS 'quantity',
 	letterofcredit.lc_amount AS 'amount',
 	issuingBankcompany.company_code AS 'issuingBank',
@@ -20,7 +20,6 @@ SELECT
 	ref.team_name AS 'group'
 FROM
 	letterofcredit
-LEFT JOIN lc_resource_mapping lm ON letterofcredit.id = lm.lc_id	
 LEFT JOIN item statusitem ON statusitem.id = letterofcredit.status_id
 LEFT JOIN item settlementitem ON settlementitem.id = letterofcredit.settlement_times
 LEFT JOIN (
@@ -64,7 +63,8 @@ LEFT JOIN (
 LEFT JOIN (
       SELECT 
         group_concat(contractresource.resource_ref separator '/') as `resource_ref`,
-        lc_resource_mapping.lc_id
+        lc_resource_mapping.lc_id,
+        group_concat(lc_resource_mapping.provisional_price separator '/')  as provisional_price
       FROM 
        lc_resource_mapping 
       LEFT JOIN  contractresource   ON contractresource.id=lc_resource_mapping.resource_id
