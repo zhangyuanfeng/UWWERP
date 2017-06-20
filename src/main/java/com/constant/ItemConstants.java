@@ -442,4 +442,14 @@ public class ItemConstants {
 	public static final int LOI_STATUS_SEND = 187;
 	
 	public static final int Business_Department = 7;
+	
+	public static final int TSI_62 = 37;
+	public static final int TSI_65 = 40;
+	public static final int TSI_58 = 38;
+	public static final int Platts_62 = 17;
+	public static final int Platts_65 = 18;
+	public static final int Platts_58 = 20;
+	public static final int MB_62 = 46;
+	public static final int MB_65 = 50;
+	public static final int MB_58 = 47;
 }
