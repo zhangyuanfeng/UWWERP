@@ -173,7 +173,7 @@ public class EditLCWindow extends Window {
 		// Panel panel = new Panel();
 		// panel.setContent(mainLayout);
 		// setContent(panel);
-		setCaption(StringConstants.EDIT);
+		setCaption(StringConstants.Edit_Details);
 		setModal(true);
 		setHeight("700");
 
@@ -583,7 +583,6 @@ public class EditLCWindow extends Window {
 				lc = lcService.save(lc);
 			} else if (lc.getStatus().getId() == eu.getId(LCStatus.issued)) {
 				Item updateToStatus = new Item();
-
 				String settlingAmtVal = settlingAmt.getValue().replace(",","");
 				Double s = Double.parseDouble(settlingAmtVal);
 				if (s.equals(lc.getSettlingAmt())) {

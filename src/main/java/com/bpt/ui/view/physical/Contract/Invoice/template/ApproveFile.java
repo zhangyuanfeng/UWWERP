@@ -319,7 +319,7 @@ public class ApproveFile {
 					tmp.put("${costCenter}", type + " " + costCenter);
 					tmp.put("${costAmount}", df.format(amountOdd));
 				}
-
+				
 				if (iRole.equals(cRole))
 					costAmount = costAmount.add(new BigDecimal(amountOdd));
 				else
@@ -348,7 +348,7 @@ public class ApproveFile {
 		// **PCT OF SHIPMENT VALUE
 		costTmp = new HashMap<String, String>();
 		costTmpList.add(costTmp);
-
+		
 		BigDecimal partShipmentPCT = new BigDecimal(0);
 		if (totalShipmentValue.compareTo(new BigDecimal(0)) > 0) {
 			partShipmentPCT = partShipmentValue.multiply(new BigDecimal(100)).divide(totalShipmentValue, 1,
@@ -357,27 +357,25 @@ public class ApproveFile {
 				partShipmentPCT = partShipmentPCT.setScale(0, BigDecimal.ROUND_HALF_UP);
 			}
 		}
-
-		// if (!incotermsName.equals("")) {
-		// String dischargePort =
-		// StringUtils.ObjectToString(main.get("${dischargePort}"));
-		//
-		// costTmp.put("${costCenter}",
-		// partShipmentPCT.toString() + "PCT OF "+ incotermsName +
-		// (dischargePort.equals("") ? "" : " " + dischargePort));
-		// }
-		// else
-		costTmp.put("${costCenter}", partShipmentPCT.toString() + "PCT OF SHIPMENT VALUEE");
-
+		
+//		if (!incotermsName.equals("")) {
+//			String dischargePort = StringUtils.ObjectToString(main.get("${dischargePort}"));
+//			
+//			costTmp.put("${costCenter}", 
+//					partShipmentPCT.toString() + "PCT OF "+ incotermsName + (dischargePort.equals("") ? "" : " " + dischargePort));
+//		}
+//		else 
+			costTmp.put("${costCenter}", partShipmentPCT.toString() + "PCT OF SHIPMENT VALUEE");
+		
 		costTmp.put("${costAmount}", df.format(partShipmentValue));
-
+		
 		// Cost Total Amount
 		costTmp = new HashMap<String, String>();
 		costTmpList.add(costTmp);
-
+		
 		costTmp.put("${costCenter}", "Cost Total Amount");
 		costTmp.put("${costAmount}", df.format(costAmount));
-
+		
 		// Offset Invoice
 		Map<String, List<Map<String, String>>> offsetInvoiceList = new HashMap<>();
 		map.put("offsetInvoiceList", offsetInvoiceList);
@@ -469,7 +467,7 @@ public class ApproveFile {
 				tmp.put("${unitValue}", StringUtils.ObjectToString(detail.getCalculateUnitValue()));
 
 				
-				if (detail.getUomType() != null)
+				if (detail != null && detail.getUomType() != null)
 					tmp.put("${UOM}", StringUtils.ObjectToString(detail.getUomType().getName()));
 				else 
 					tmp.put("${UOM}", "");
@@ -647,7 +645,6 @@ public class ApproveFile {
 				tmp.put("${chemicalValueCIQ}", value[1].toString());
 				tmp.put("${chemicalValueStt}", value[2].toString());
 				tmp.put("${chemicalValue}", value[3].toString());
-
 				break;
 			case ItemConstants.ITEM_PHYSICAL_COMPONENT:
 				tmp.put("${physicalParam}", componentCode);
@@ -662,7 +659,6 @@ public class ApproveFile {
 					tmp.put("${quantityDryCIQ}", value[1].toString());
 					tmp.put("${quantityDryStt}", value[2].toString());
 					tmp.put("${quantityDry}", value[3].toString());
-
 				} else {
 					// WMT MT
 					tmp.put("${quantityLP}", value[0].toString());

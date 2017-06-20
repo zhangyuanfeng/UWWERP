@@ -768,10 +768,9 @@ public class StringConstants {
 			+ "BALANCE_PAYMENT_SUMMARY.sql";
 	public static final String WEEKLY_PAYMENT_Query = "reportSql" + File.separator + "WEEKLY_PAYMENT.sql";
 	public static final String ELEMENT_Report_Query = "reportSql" + File.separator + "Element.sql";
-
 	public static final String OPERATION_BUYTOSELL_Report_Query = "reportSql" + File.separator + "operation_buytosell.sql";
     public static final String RESOURCE_BUYTOSELL_Report_Query = "reportSql" + File.separator + "resource_buytosell.sql";
-
+	
 	public static final String WMT = "WMT";
 	public static final String DMT = "DMT";
 	public static final String WATER = "Moisture";
@@ -782,6 +781,7 @@ public class StringConstants {
 	public static final String OFFER_REFERENCE = "Offer Ref";
 	public static final String BUY_SELL = "Buy/Sell";
 	public static final String Offer_Counterparty = "Offer Counterparty";
+	public static final String ProfitCenter = "Porfit Center";
 	public static final String Contract_Counterparty = "Contract Counterparty";
 	public static final String LC_Counterparty = "LC Counterparty";
 	public static final String Settlement_Counterparty = "Settlement Counterparty";
@@ -793,7 +793,7 @@ public class StringConstants {
 	public static final String Counterparty_Ref = "Counterparty Ref";
 	public static final String CIQ_Due_Date = "CIQ Due Date(After NOR)";
 	public static final String Trader = "Trader";
-	public static final String Int_BU = "Int. BU";
+	public static final String Int_BU = "Operation Team";
 	public static final String Payment_Due_Date = "Payment Due Date";
 	public static final String Payment_Terms = "Payment Terms";
 	public static final String Payment_Terms_Remarks = "Payment Terms Remarks";
@@ -1349,24 +1349,22 @@ public class StringConstants {
 	public static final String LongTermContractExpired_Date = "Long Term Contract Expired Date";
 	public static final String LongTermContract_Detail = "Long Term Contract Detail";
 	public static final String LongTermContractCreate_Date = "Long Term Contract Create Date";
-
+	
+	public static final String VERSION = "Version";
+	// 模版名称
+	public static final String ContractPaymentWordTemplateName = "PaymentWord20170601.docx";
+	
 	// tr
 	public static final String Job_No = "Job No.";
 	public static final String Bank_Name = "Bank Name";
-
-	// 出口LC银行
-	public static final String Export_LC_Bank = "Export LC Bank";	
-	public static final String Copy_To_Rest = "Copy To Rest";
-
+	public static final String Send = "Send";
 	//其他费用
 	public static final String Others_Cost = "Others Cost";
 	
-	public static final String Send = "Send";
+	public static final String Copy_To_Rest = "Copy To Rest";
 	public static final String Resubmit_Invoice = "Resubmit Invoice";
 	public static final String Delete_Invoice = "Delete Invoice";
-	// 模版名称
-	public static final String ContractPaymentWordTemplateName = "PaymentWord20170601.docx";
+	//出口LC银行
+	public static final String Export_LC_Bank = "Export LC Bank";
 
-	
-	public static final String VERSION = "Version";
 }

@@ -8,11 +8,9 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 
 import com.bpt.entity.Letterofcredit;
-
 import com.bpt.entity.LetterofcreditHist;
 import com.bpt.entity.User;
 import com.bpt.service.LetterofcreditHistoryService;
-
 import com.constant.StringConstants;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.ui.Button;
@@ -20,7 +18,6 @@ import com.vaadin.ui.Label;
 import com.vaadin.ui.TabSheet;
 import com.vaadin.ui.Table;
 import com.vaadin.ui.UI;
-
 import com.vaadin.ui.VerticalLayout;
 import com.vaadin.ui.Window;
 import com.vaadin.ui.Table.ColumnGenerator;
@@ -32,7 +29,6 @@ public class BrowseLCWindow extends Window {
 	private LcInfoCard lcInfoCard;
 	private ApplicationContext context;
 	private BeanItemContainer<LetterofcreditHist> lcAmendHistContainer;
-
 
 	public BrowseLCWindow(@Autowired ApplicationContext context) {
 		super();
@@ -52,7 +48,6 @@ public class BrowseLCWindow extends Window {
 		mainLayout.setSizeFull();
 		setContent(mainLayout);
 
-		
 		TabSheet tabSheet = new TabSheet();
 		tabSheet.setSizeFull();
 		mainLayout.addComponent(tabSheet);
@@ -60,12 +55,9 @@ public class BrowseLCWindow extends Window {
 		lcInfoCard = context.getBean(LcInfoCard.class);
 		tabSheet.addTab(lcInfoCard).setCaption("Current LC");
 
-
 		Table table = buildAmendTable();
 		tabSheet.addTab(table).setCaption("Amend LC History");
-
 	}
-
 
 	private Table buildAmendTable() {
 		Table table = new Table();
@@ -124,7 +116,6 @@ public class BrowseLCWindow extends Window {
 		});
 
 		table.setVisibleColumns("version", "updateUser", "updateTime", "action");
-
 		return table;
 	}
 

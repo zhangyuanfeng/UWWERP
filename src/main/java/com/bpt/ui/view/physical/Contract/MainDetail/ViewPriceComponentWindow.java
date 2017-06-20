@@ -262,19 +262,14 @@ public class ViewPriceComponentWindow extends Window {
 			referenceEventValue.setItemCaptionPropertyId("name");
 			referenceEventValue.setValue(elementData.getReferenceEventId());
 
-			TextField daysBefore;
-
+			TextField daysBefore= new TextField();
 			if (elementData.getDayBefore() != null)
-				daysBefore = new TextField(elementData.getDayBefore().toString());
-			else
-				daysBefore = new TextField();
+				daysBefore.setValue(elementData.getDayBefore().toString());			
 			daysBefore.setEnabled(false);
 
-			TextField daysAfter;
+			TextField daysAfter= new TextField();
 			if (elementData.getDayAfter() != null)
-				daysAfter = new TextField(elementData.getDayAfter().toString());
-			else
-				daysAfter = new TextField();
+				daysAfter.setValue(elementData.getDayAfter().toString());
 			daysAfter.setEnabled(false);
 
 			DateField startDate = new DateField();
@@ -283,7 +278,10 @@ public class ViewPriceComponentWindow extends Window {
 			startDate.setEnabled(false);
 
 			DateField EndDay = new DateField();
-			if (elementData.getPeriodTypeId() != null) {
+			EndDay.setEnabled(false);
+			if(elementData.getEndDay()!=null)
+				EndDay.setValue(elementData.getEndDay());
+			/*if (elementData.getPeriodTypeId() != null) {
 				if (elementData.getPeriodTypeId().getId() == ItemConstants.ITEM_QP_Continue_Period
 						|| elementData.getPeriodTypeId().getId() == ItemConstants.ITEM_QP_UnContinue_Period) {
 					daysBefore.setEnabled(false);
@@ -328,7 +326,7 @@ public class ViewPriceComponentWindow extends Window {
 					referenceEventValue.setEnabled(false);
 				}
 			}
-
+*/
 			table.addItem(new Object[] { priceIndexName, precision, periodTypeValue, referenceEventValue, daysBefore,
 					daysAfter, startDate, EndDay }, new Integer(i));
 

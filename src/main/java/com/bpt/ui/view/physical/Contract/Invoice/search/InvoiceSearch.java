@@ -218,7 +218,6 @@ public class InvoiceSearch extends CustomComponent {
 						CancelOperation(invoiceResponse);
 					});
 				}
-
 				//Query 查询历史审批流程记录
 				if(invoiceResponse.getStatusName().equals("Pending Approval")){
 					Button queryBtn = new Button("Query");

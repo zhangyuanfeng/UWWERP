@@ -105,6 +105,7 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 	private Button submit;
 	private Button resubmit;
 	private Button cancel;
+
 	private ItemService itemService;
 
 	private CompanyService companyService;
@@ -725,7 +726,6 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 			}
 			commitAfter();
 		});
-	
 		// 重新提交
 		resubmit = new Button(StringConstants.Resubmit_Invoice);
 		resubmit.addStyleName("erp-btn erp-dark erp-mr-5");
@@ -914,7 +914,6 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 		ActionLayout.setComponentAlignment(resubmit, Alignment.MIDDLE_CENTER);
 		ActionLayout.addComponent(cancel);
 		ActionLayout.setComponentAlignment(cancel, Alignment.MIDDLE_CENTER);
-
 		// Panel panel = new Panel();
 		// panel.setContent(mainLayout);
 		setContent(mainLayout);
@@ -923,7 +922,6 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 	}
 
 	private void InvoiceCancelMessagBox() {
-
 
 		// 消息提示框
 		MessageBox box = new MessageBox();
@@ -1439,7 +1437,8 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 
 		calculateAmount();
 		
-		InvoiceTypeValue.select(contractInvoice.getInvoiceType());
+		if(contractInvoice.getInvoiceType()!=null)
+			InvoiceTypeValue.setValue(contractInvoice.getInvoiceType());
 
 //		initLC();
 		
@@ -1453,7 +1452,6 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 		contractEventFileContainer.addAll(contractEventFileList);
 
 		AmountValue.setValue(NumberUtils.doubleToString(contractInvoice.getAmount()));
-
 		if (contractInvoice.getInvoiceStatusId().getId() == ItemConstants.ITEM_INVOICE_DRAFT) {
 			save.setVisible(true);
 			submit.setVisible(true);
@@ -1973,30 +1971,9 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 		if (amount >= 0) {
 			Item paymentRole = itemService.findById(ItemConstants.ITEM_PAYMENT_ROLE_CREDIT);
 			paymentRoleValue.setValue(paymentRole);
-
-			Item InvoiceType = itemService.findById(ItemConstants.ITEM_INVOICE_DEBET_NOTE);
-			ItemGroup InvoiceTypeValueGroup = new ItemGroup();
-			InvoiceTypeValueGroup.setId(ItemConstants.GROUP_INVOICE_TYPE);
-			List<Item> InvoiceTypeValueList = itemService.findByItemGroup(InvoiceTypeValueGroup);
-			BeanItemContainer<Item> InvoiceTypeValueContainer = new BeanItemContainer<Item>(Item.class);
-			InvoiceTypeValueContainer.addAll(InvoiceTypeValueList);
-			InvoiceTypeValue.setContainerDataSource(InvoiceTypeValueContainer);
-			InvoiceTypeValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
-			InvoiceTypeValue.setItemCaptionPropertyId("name");
-			InvoiceTypeValue.removeItem(InvoiceType);
 		} else {
 			Item paymentRole = itemService.findById(ItemConstants.ITEM_PAYMENT_ROLE_DEBET);
 			paymentRoleValue.setValue(paymentRole);
-			Item InvoiceType = itemService.findById(ItemConstants.ITEM_INVOICE_CREDIT_NOTE);
-			ItemGroup InvoiceTypeValueGroup = new ItemGroup();
-			InvoiceTypeValueGroup.setId(ItemConstants.GROUP_INVOICE_TYPE);
-			List<Item> InvoiceTypeValueList = itemService.findByItemGroup(InvoiceTypeValueGroup);
-			BeanItemContainer<Item> InvoiceTypeValueContainer = new BeanItemContainer<Item>(Item.class);
-			InvoiceTypeValueContainer.addAll(InvoiceTypeValueList);
-			InvoiceTypeValue.setContainerDataSource(InvoiceTypeValueContainer);
-			InvoiceTypeValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
-			InvoiceTypeValue.setItemCaptionPropertyId("name");
-			InvoiceTypeValue.removeItem(InvoiceType);
 		}
 		
 		amount = Math.abs(amount);

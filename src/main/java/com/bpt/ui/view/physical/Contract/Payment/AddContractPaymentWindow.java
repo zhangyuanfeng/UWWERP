@@ -134,6 +134,7 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 	private ApplicationContext context;
 
 	private Label ResourceRef;
+	private Label requestDateValue;
 
 	private Table table;
 	private Table attachmentTable;

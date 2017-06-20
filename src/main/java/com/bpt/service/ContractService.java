@@ -107,9 +107,10 @@ public class ContractService {
 		if(contractRole.getId() == ItemConstants.ITEM_BUYER){
 			Date current = resourceMonth;
 			SimpleDateFormat sdf = new SimpleDateFormat("yyMM");
-			contract_ref = contract_ref + sdf.format(current);
+			String month = sdf.format(current);
+			contract_ref = contract_ref + month;
 	
-			String number = jdbcTemplate.queryForObject("select nextval2('C')", String.class);
+			String number = jdbcTemplate.queryForObject("select nextval4('C','"+month+"')", String.class);
 			if (number.length() == 1) {
 				number = "00" + number;
 			} else if (number.length() == 2) {

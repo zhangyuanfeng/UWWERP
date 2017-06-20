@@ -83,7 +83,7 @@ public class ApprovePriceViewWindow extends Window {
 	private Double amount;
 
 	private ItemService itemService;
-	
+
 	private ItemGroupService itemGroupService;
 	
 	private PriceIndexService priceComponentService;
