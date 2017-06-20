@@ -61,8 +61,6 @@ public class NumberLabel extends Label {
      * @param setSeparate 千分号设置 true:设置
      */
     public NumberLabel(Class<?> classType, boolean isRounding, boolean setSeparate) {
-    	super();
-    	
         if (classType != Short.class && classType != Integer.class) {
         	classType = Integer.class;
     	}
@@ -80,8 +78,6 @@ public class NumberLabel extends Label {
      * @param setSeparate 千分号设置 true:设置
      */
     public NumberLabel(Class<?> classType, int precision, boolean isRounding, boolean setSeparate) {
-    	super();
-    	
         if (classType != Float.class && classType != Double.class) {
         	classType = Double.class;
     	}
@@ -96,15 +92,23 @@ public class NumberLabel extends Label {
      * @param content
      */
     public NumberLabel(String content) {
-    	super(content);
-    	
-    	this.classType = Double.class;
-        this.isRounding = true;
-        this.setSeparate = true;
-        
-        content = formatForSet(content);
-        
-        super.setValue(content);
+    	this(content, Double.class, 2, true, true);
+    }
+    
+    public NumberLabel(Short content) {
+    	this(content, Short.class, true, true);
+    }
+    
+    public NumberLabel(Integer content) {
+    	this(content, Integer.class, true, true);
+    }
+    
+    public NumberLabel(Float content) {
+    	this(content, Float.class, 2, true, true);
+    }
+    
+    public NumberLabel(Double content) {
+    	this(content, Double.class, 2, true, true);
     }
     /**
      * 支持:Short, Integer
@@ -114,8 +118,6 @@ public class NumberLabel extends Label {
      * @param setSeparate 千分号设置 true:设置
      */
     public NumberLabel(String content, Class<?> classType, boolean isRounding, boolean setSeparate) {
-    	super(content);
-    	
         if (classType != Short.class && classType != Integer.class) {
         	classType = Integer.class;
     	}
@@ -172,8 +174,6 @@ public class NumberLabel extends Label {
      * @param setSeparate 千分号设置 true:设置
      */
     public NumberLabel(String content, Class<?> classType, int precision, boolean isRounding, boolean setSeparate) {
-    	super(content);
-    	
         if (classType != Float.class && classType != Double.class) {
         	classType = Double.class;
     	}
@@ -214,6 +214,71 @@ public class NumberLabel extends Label {
      */
     public NumberLabel(String content, int precision) {
     	 this(content, Double.class, precision, true, true);
+    }
+    
+    /**
+     * 支持:Short, Integer
+     * @param content
+     * @param classType 数据类型
+     * @param precision 精确位数
+     * @param isRounding 是否四舍五入 true:四舍五入
+     * @param setSeparate 千分号设置 true:设置
+     */
+    public NumberLabel(Number content, Class<?> classType, boolean isRounding, boolean setSeparate) {
+    	if (classType != Short.class && classType != Integer.class) {
+        	classType = Integer.class;
+    	}
+
+        this.classType = classType;
+        this.precision = 0;
+        this.isRounding = isRounding;
+        this.setSeparate = setSeparate;
+        
+        if (content == null) {
+        	super.setValue(null);
+        } else {
+        	BigDecimal num = new BigDecimal(0);
+        	if (classType == Short.class)
+        		num = new BigDecimal((Short) content);
+        	else 
+        		num = new BigDecimal((Integer) content);
+        	
+             String str = formatForSet(num.toString());
+             super.setValue(str);
+        }
+    }
+    
+    /**
+     * 支持:Float, Double
+     * @param content
+     * @param classType 数据类型
+     * @param precision 精确位数
+     * @param isRounding 是否四舍五入 true:四舍五入
+     * @param setSeparate 千分号设置 true:设置
+     */
+    public NumberLabel(Number content, Class<?> classType, int precision, boolean isRounding, boolean setSeparate) {
+        if (classType != Float.class && classType != Double.class) {
+        	classType = Double.class;
+    	}
+
+        this.classType = classType;
+        this.precision = precision;
+        this.isRounding = isRounding;
+        this.setSeparate = setSeparate;
+        
+        if (content == null) {
+        	super.setValue(null);
+        } else {
+        	BigDecimal num = new BigDecimal(0);
+        	if (classType == Float.class)
+        		num = new BigDecimal((Float) content);
+        	else 
+        		num = new BigDecimal((Double) content);
+        	
+             String str = formatForSet(num.toString());
+             super.setValue(str);
+        }
+    
     }
     
     /**
@@ -365,23 +430,39 @@ public class NumberLabel extends Label {
     }
     
     public void setNumberValue(String newValue) {
-    	setValue(newValue == null ? null : newValue.toString());
+    	setValue(newValue);
     }
 
     public void setNumberValue(Short newValue) {
-    	setValue(newValue == null ? null : newValue.toString());
+    	BigDecimal num = new BigDecimal(0);
+    	if (newValue != null)
+    		num = new BigDecimal(newValue);
+    		
+    	setValue(newValue == null ? null : num.toString());
     }
     
     public void setNumberValue(Integer newValue) {
-    	setValue(newValue == null ? null : newValue.toString());
+    	BigDecimal num = new BigDecimal(0);
+    	if (newValue != null)
+    		num = new BigDecimal(newValue);
+    		
+    	setValue(newValue == null ? null : num.toString());
     }
     
     public void setNumberValue(Float newValue) {
-    	setValue(newValue == null ? null : newValue.toString());
+    	BigDecimal num = new BigDecimal(0);
+    	if (newValue != null)
+    		num = new BigDecimal(newValue);
+    		
+    	setValue(newValue == null ? null : num.toString());
     }
     
     public void setNumberValue(Double newValue) {
-    	setValue(newValue == null ? null : newValue.toString());
+    	BigDecimal num = new BigDecimal(0);
+    	if (newValue != null)
+    		num = new BigDecimal(newValue);
+    		
+    	setValue(newValue == null ? null : num.toString());
     }
     
     public Short getShortValue() {
