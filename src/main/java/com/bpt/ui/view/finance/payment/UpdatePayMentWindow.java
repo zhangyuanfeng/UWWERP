@@ -563,13 +563,11 @@ public class UpdatePayMentWindow extends Window {
 	}
 
 	private void download(ContractPayment contractPayment) {
-		// 模版名称
-		String templateName = "PaymentWordTest.docx";
 		// 模版
 		ContractPaymentTemplate template = (ContractPaymentTemplate) context.getBean(ContractPaymentWordTemplate.class);
-		template.initData(contractPayment, templateName);
+		template.initData(contractPayment, StringConstants.ContractPaymentWordTemplateName);
 		// 下载源
-		StreamResource contractPaymentResource = new StreamResource(template, templateName);
+		StreamResource contractPaymentResource = new StreamResource(template, contractPayment.getPaymentRef() + "付款联系单.docx");
 		FileDownloader downloader = new FileDownloader(contractPaymentResource);
 		downloader.extend(downloadFile);
 	}
