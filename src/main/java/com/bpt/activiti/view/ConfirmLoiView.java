@@ -16,10 +16,8 @@ import javax.annotation.PostConstruct;
 
 import org.activiti.engine.FormService;
 import org.activiti.engine.RepositoryService;
-import org.activiti.engine.repository.ProcessDefinition;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
-import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
 
 import com.bpt.configure.FtpHelper;
@@ -36,7 +34,6 @@ import com.bpt.entity.Ladingbill;
 import com.bpt.entity.LcResourceMapping;
 import com.bpt.entity.Loi;
 import com.bpt.entity.Port;
-import com.bpt.entity.User;
 import com.bpt.service.BLDDMappingService;
 import com.bpt.service.CompanyService;
 import com.bpt.service.ContractEventFileService;
@@ -47,18 +44,20 @@ import com.bpt.service.ItemService;
 import com.bpt.service.LCResourceService;
 import com.bpt.service.LoiService;
 import com.bpt.ui.component.ERPPanel;
-import com.bpt.ui.view.physical.Contract.ContractDetail;
 import com.bpt.ui.view.physical.Contract.LC.template.WordTemplate;
+import com.bpt.ui.view.physical.Contract.loi.template.ExcelTemplate;
+import com.bpt.ui.view.physical.Contract.loi.template.IssueContactExcelSheet;
 import com.bpt.ui.view.physical.Contract.loi.template.IssueContactSheet;
 import com.bpt.util.FtpFileReceiver;
+import com.bpt.util.StringUtils;
 import com.constant.ItemConstants;
 import com.constant.StringConstants;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.server.FileDownloader;
 import com.vaadin.server.FontAwesome;
 import com.vaadin.server.StreamResource;
-import com.vaadin.server.VaadinSession;
 import com.vaadin.spring.annotation.UIScope;
+import com.vaadin.ui.AbstractSelect.ItemCaptionMode;
 import com.vaadin.ui.Alignment;
 import com.vaadin.ui.Button;
 import com.vaadin.ui.ComboBox;
@@ -68,13 +67,10 @@ import com.vaadin.ui.HorizontalLayout;
 import com.vaadin.ui.Label;
 import com.vaadin.ui.Panel;
 import com.vaadin.ui.Table;
+import com.vaadin.ui.Table.ColumnGenerator;
 import com.vaadin.ui.TextField;
-import com.vaadin.ui.UI;
 import com.vaadin.ui.Upload;
 import com.vaadin.ui.VerticalLayout;
-import com.vaadin.ui.Window;
-import com.vaadin.ui.AbstractSelect.ItemCaptionMode;
-import com.vaadin.ui.Table.ColumnGenerator;
 
 @SuppressWarnings("serial")
 @Component
@@ -132,6 +128,7 @@ public class ConfirmLoiView extends CustomComponent {
 	private Map<ContractEventFile, byte[]> contractEventFileMap = new HashMap<>();
 	
 	private Button downloadFile;
+	private Button downloadExcelFile;
 	
 	private FtpHelper ftpSource;
 	@Autowired
@@ -199,6 +196,12 @@ public class ConfirmLoiView extends CustomComponent {
 		loiEventFileContainer.addAll(contractEventFileList);
 		
 		download();
+
+		if (!StringUtils.isTrimEmpty(counterPartyValue.getValue())) {
+			if (counterPartyValue.getValue().indexOf("力拓") != -1) {
+				downloadExcelFile.setVisible(true);
+			}
+		}
 	}
 	
 	private void initUI() {
@@ -342,6 +345,13 @@ public class ConfirmLoiView extends CustomComponent {
 		actionLayout.addComponents(downloadFile);
 		
 		downloadFile.addStyleName("erp-btn erp-primary");
+		
+		downloadExcelFile = new Button(StringConstants.DOWNLOAD + " Excel File");
+		actionLayout.addComponents(downloadExcelFile);
+		
+		downloadExcelFile.addStyleName("erp-btn erp-primary");
+		
+		downloadExcelFile.setVisible(false);
 	}
 
 	private GridLayout buildGridLayout() {
@@ -645,5 +655,13 @@ public class ConfirmLoiView extends CustomComponent {
 		StreamResource streamResource = new StreamResource(wordTemplate, getResourceRef + "签发卸货保函联系单.docx");
 		FileDownloader downloader = new FileDownloader(streamResource);
 		downloader.extend(downloadFile);
+		
+		// 力拓LOI
+		IssueContactExcelSheet issueContactExcelSheet = context.getBean(IssueContactExcelSheet.class);
+		ExcelTemplate excelTemplate = context.getBean(ExcelTemplate.class);
+		excelTemplate.initData(issueContactExcelSheet.getConfig(loi), "LOI_Issue_Guarantee.xlsx");
+		StreamResource excelStreamResource = new StreamResource(excelTemplate, getResourceRef + "签发卸货保函联系单.xlsx");
+		FileDownloader excelDownloader = new FileDownloader(excelStreamResource);
+		excelDownloader.extend(downloadExcelFile);
 	}
 }
