@@ -4,8 +4,8 @@ import java.util.Date;
 
 import org.springframework.beans.factory.annotation.Autowired;
 
-import com.bpt.fin.integration.ArApGenerator;
-import com.bpt.fin.integration.ArApIntegrationData;
+import com.bpt.ArApGenerator;
+import com.bpt.entity.ArApIntegrationData;
 import com.bpt.service.ItemService;
 import com.vaadin.annotations.Theme;
 import com.vaadin.server.VaadinRequest;
@@ -35,36 +35,36 @@ public class TestOutputUI extends UI {
 		
 	}
 	public void click(){
-		ArApGenerator gen = new ArApGenerator();
-		Date d = new Date();
-		ArApIntegrationData data = new ArApIntegrationData("AR",
-				d,
-				"SS",
-				"RS",
-				"CC",
-				"VC",
-				null,
-				"CNY",
-				new Double(1.0),
-				new Double(10.0),
-				new Double(10.0),
-				new Double(10.0),
-				new Double(10.0),
-				new Double(0.0),
-				new Double(11.0),
-				new Double(1000.0),
-				"ACOUNT",
-				"Tax",
-				"oop",
-				new Integer(1),
-				"EXINV",
-				new Double(10.0),
-				"M",
-				d,
-				1);
-		
-		
-		gen.generateArAp(data);
+//		ArApGenerator gen = new ArApGenerator();
+//		Date d = new Date();
+//		ArApIntegrationData data = new ArApIntegrationData("AR",
+//				d,
+//				"SS",
+//				"RS",
+//				"CC",
+//				"VC",
+//				null,
+//				"CNY",
+//				new Double(1.0),
+//				new Double(10.0),
+//				new Double(10.0),
+//				new Double(10.0),
+//				new Double(10.0),
+//				new Double(0.0),
+//				new Double(11.0),
+//				new Double(1000.0),
+//				"ACOUNT",
+//				"Tax",
+//				"oop",
+//				new Integer(1),
+//				"EXINV",
+//				new Double(10.0),
+//				"M",
+//				d,
+//				1);
+//		
+//		
+//		gen.generateArAp(data);
 	}
 
 }

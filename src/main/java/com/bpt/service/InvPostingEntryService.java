@@ -1,0 +1,171 @@
+package com.bpt.service;
+
+import java.text.SimpleDateFormat;
+import java.util.ArrayList;
+import java.util.Date;
+import java.util.List;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.jdbc.core.BeanPropertyRowMapper;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.jdbc.core.RowMapper;
+import org.springframework.stereotype.Service;
+
+import com.bpt.entity.ArApIntegrationData;
+import com.bpt.fin.integration.FinIntegrationDocTypeNotDefinedException;
+import com.bpt.fin.integration.FinIntegrationInvTypeNotDefinedException;
+import com.bpt.fin.integration.FinIntegrationResourceRefNotDefinedException;
+import com.bpt.fin.integration.FinIntegrationUtil;
+import com.bpt.fin.integration.FinIntegrationVesselNotDefinedException;
+import com.bpt.fin.integration.PostFlagConst;
+import com.bpt.repository.InvPostingEntryRepo;
+
+@Service
+public class InvPostingEntryService {
+
+	@Autowired
+	private JdbcTemplate query;
+	@Autowired 
+	private InvPostingEntryRepo invPostingEntryRepo;
+
+	private static String sql = "SELECT "+
+			"pr.name as doc_type, "+
+			"ci.create_date as inv_date, "+
+			"ci.invoice_ref as inv_no, "+
+			"res_ref.resource_ref as resource_no, "+
+			"res_ref.role_id as role_id, "+
+			"case when res_ref.role_id = 1 then c.supplier_code else NULL end as vendor_code, "+
+			"case when res_ref.role_id = 2 then c.cutomer_code else null end as customer_code, "+
+			"inv_type.name as inv_type,    "+
+			"res_ref.vessel as vessel, "+
+			"null as description, "+
+			"ccy.`name` as ccy, "+
+			"1.0 as exchangeRate, "+
+			"ci.amount as originalAMT, "+
+			"0.00 as originalTaxAMT, "+
+			"ci.amount as originalAMTExTax, "+
+			"ci.amount as localAMT, "+
+			"0.00 as localTaxAMT, "+
+			"ci.amount as localAMTExTax, "+
+			"ifnull(res_ref.blqty,0) as bl_quantity, "+
+			"'' as arap_account, "+
+			"null as tax_account, "+
+			"null as opposite_account, "+
+			"null as phase, "+
+			"'' as ex_inv_no, "+
+			"null as ex_inv_amt, "+
+			"'M' as action "+
+			"FROM "+
+			"contract_invoice ci "+ 
+			"join item s on s.id = ci.invoice_status_id and s.`name` = 'Approved' "+
+			"join item_group ig on s.group_id = ig.id and ig.group_name = 'Invoice Status' "+
+			"join item pr on pr.id = ci.payment_role "+
+			"left join (select ci.id,cr.resource_ref,contract.role_id "+
+			",ship.name as vessel "+
+			",sum(lb.weight) as blqty from contract_invoice ci "+ 
+			"join contract_invoice_detail cid on ci.id = cid.invoice_id "+
+			"join contract_cost cc on cc.id = cid.cost_id "+
+			"join contractresource cr on cr.id = cc.contractresource_id "+
+			"join contract contract on contract.id = cr.contract_id "+
+			"join item s on s.id = ci.invoice_status_id and s.`name` = 'Approved' "+
+			"join item_group ig on s.group_id = ig.id and ig.group_name = 'Invoice Status' "+
+			"left join bl_resource_mapping blm on blm.resource_id = cr.id "+
+			"left join ladingbill lb on lb.id = blm.bl_id "+
+			"left join contract_shipment_event cse on cse.contract_id = cr.contract_id and cr.id = cse.contractresource_id and event_name = 'Vessel Nomination' "+
+			"left join ship on ship.id = cse.vessel_id "+
+			"group by ci.id,cr.resource_ref,contract.role_id,ship.name "+
+			") res_ref on res_ref.id = ci.id  "+
+			"join company c on c.id = ci.counterparty_id "+
+			"join item ccy on ccy.id = ci.currency "+
+			"join item inv_type on inv_type.id = ci.invoice_type_id ";
+	public void save(ArApIntegrationData data) {
+		invPostingEntryRepo.save(data);
+	}
+	
+	public List<ArApIntegrationData> findByPostFlag(Integer ... x){
+		List<ArApIntegrationData> ret = new ArrayList<ArApIntegrationData>();
+		for(Integer y :x){
+			ret.addAll(invPostingEntryRepo.findByPostFlag(y));
+		}
+		return ret;
+	}
+
+	
+	public List<ArApIntegrationData> findByInvDate(Date startDate, Date endDate){
+		SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
+		List<ArApIntegrationData> result = new ArrayList<ArApIntegrationData>();
+		String qSql = sql+
+					"where ci.create_date >= '"+sdf.format(startDate)+"' "+
+					"and ci.create_date <= '"+sdf.format(endDate)+"' ";
+		RowMapper<ArApIntegrationData> rm = new BeanPropertyRowMapper<ArApIntegrationData>(ArApIntegrationData.class);
+		System.out.println(sql);
+		result = query.query(sql,rm);
+		
+		//result.addAll(invPostingEntryRepo.findby)
+		for(ArApIntegrationData d : result){
+			try {
+				d.setPhase(FinIntegrationUtil.getPhase(d.getInvType()));
+				d.setArapAccount(FinIntegrationUtil.getArApAccount(d.getDocType(), d.getInvType()));
+				d.setDescription(FinIntegrationUtil.getDescription(d.getDocType(),d.getRoleId(), d.getResourceNo(), d.getInvType(), d.getVessel()));
+				
+				d.setPostFlag(PostFlagConst.Pending_File_Gen);
+			} catch (FinIntegrationVesselNotDefinedException | FinIntegrationResourceRefNotDefinedException
+					| FinIntegrationInvTypeNotDefinedException | FinIntegrationDocTypeNotDefinedException e) {
+				d.setPostFlag(e.getErrorCode());
+			}
+			try{
+				invPostingEntryRepo.save(d);
+			}catch(DataIntegrityViolationException de){
+				de.printStackTrace();
+			}
+			
+		}
+		
+		return result;
+	}
+
+	public List<ArApIntegrationData> updateInfo(List<ArApIntegrationData> updateList){
+		List<ArApIntegrationData> ret = updateList;
+		for(ArApIntegrationData ds : ret){
+			String qSql = sql+
+					"where ci.invoice_ref = '"+ds.getInvNo()+"' ";
+			RowMapper<ArApIntegrationData> rm = new BeanPropertyRowMapper<ArApIntegrationData>(ArApIntegrationData.class);
+	//		System.out.println(sql);
+			List<ArApIntegrationData> result = query.query(sql,rm);
+			if(result.size()>0){
+				ArApIntegrationData d = result.get(0);
+				try {
+					ds.setPhase(FinIntegrationUtil.getPhase(d.getInvType()));
+					ds.setArapAccount(FinIntegrationUtil.getArApAccount(d.getDocType(), d.getInvType()));
+					ds.setDescription(FinIntegrationUtil.getDescription(d.getDocType(),d.getRoleId(), d.getResourceNo(), d.getInvType(), d.getVessel()));
+					
+					ds.setPostFlag(PostFlagConst.Pending_File_Gen);
+				} catch (FinIntegrationVesselNotDefinedException | FinIntegrationResourceRefNotDefinedException
+						| FinIntegrationInvTypeNotDefinedException | FinIntegrationDocTypeNotDefinedException e) {
+					ds.setPostFlag(e.getErrorCode());
+				}
+				try{
+					invPostingEntryRepo.save(d);
+				}catch(DataIntegrityViolationException de){
+					de.printStackTrace();
+				}
+			}
+		}
+		
+		return ret;
+	}
+
+	private String converInvNoQueryStr(List<ArApIntegrationData> list){
+		String ret ="";
+		for(ArApIntegrationData d : list){
+			ret = ret +"'"+d.getInvNo()+"',";
+		}
+		if(ret.isEmpty()){
+			
+		}else{
+			ret.substring(0,ret.length());
+		}
+		return ret;
+	}
+}

@@ -1,4 +1,4 @@
-package com.bpt.fin.integration;
+package com.bpt.entity;
 
 import java.util.Date;
 
@@ -7,6 +7,8 @@ import javax.persistence.Entity;
 import javax.persistence.GeneratedValue;
 import javax.persistence.GenerationType;
 import javax.persistence.Id;
+import javax.persistence.Temporal;
+import javax.persistence.TemporalType;
 import javax.persistence.Transient;
 @Entity(name = "inv_posting_entry")
 public class ArApIntegrationData {
@@ -16,19 +18,24 @@ public class ArApIntegrationData {
 	private Integer id;
 	@Column(name = "doc_type")
 	private String docType ;
+	@Temporal(TemporalType.DATE)
 	@Column(name = "inv_date")
-	private Date gendate;
+	private Date invDate;
 	@Column(name = "inv_no")
 	private String invNo;
 	@Column(name = "resource_no")
 	private String resourceNo;
+	@Column(name = "role_id")
+	private Integer roleId;
 	@Column(name = "customer_code")
 	private String customerCode;
 	@Column(name = "vendor_code")
 	private String vendorCode;
 	
-	@Transient
+	@Column(name = "inv_type")
 	private String invType;
+	@Column(name = "vessel")
+	private String vessel;
 	
 	@Column(name = "description")
 	private String description;
@@ -49,7 +56,7 @@ public class ArApIntegrationData {
 	@Column(name = "local_amt_ex_tax")
 	private Double localAMTExTax = 0.00;
 	@Column(name = "bl_quantity")
-	private Double quantity = 0.00;
+	private Double blQuantity = 0.00;
 	@Column(name = "arap_account")
 	private String arapAccount;
 	@Column(name = "tax_account")
@@ -64,19 +71,26 @@ public class ArApIntegrationData {
 	private Double exInvAmt;
 	@Column(name = "action")
 	private String action;
+	@Temporal(TemporalType.TIMESTAMP)
 	@Column(name = "post_time")
 	private Date postTime;
 	@Column(name = "post_flag")
 	private Integer postFlag;
 	
+	public ArApIntegrationData(){
+		
+	}
 	//generate class instance without description, arap account and phase. These 3 fields will be filled later
 	public ArApIntegrationData(String docType,
-			Date genDate,
+			Date invDate,
 			String invNo,
 			String resourceNo,
+			Integer roleId,
 			String customerCode,
 			String vendorCode,
 			String invType,
+			String vessel,
+			String description,
 			String ccy,
 			Double xRate ,
 			Double originalAMT ,
@@ -85,20 +99,24 @@ public class ArApIntegrationData {
 			Double localAMT ,
 			Double localTaxAMT ,
 			Double localAMTExTax ,
-			Double quantity ,
+			Double blQuantity ,
+			String arapacount,
 			String taxAccount ,
 			String oppositeAccount,
+			Integer phase,
 			String exInvNo,
 			Double exInvAmt,
 			String action
 			){
 		setDocType(docType);
-		setGendate(genDate);
+		setInvDate(invDate);
 		setInvNo(exInvNo);
 		setResourceNo(resourceNo);
+		setRoleId(roleId);
 		setCustomerCode(customerCode);
 		setVendorCode(vendorCode);
 		setInvType(invType);
+		setVessel(vessel);
 		setCcy(ccy);
 		setXRate(xRate);
 		setOriginalAMT(originalAMTExTax);
@@ -107,15 +125,15 @@ public class ArApIntegrationData {
 		setLocalAMT(localAMTExTax);
 		setLocalTaxAMT(localTaxAMT);
 		setLocalAMTExTax(localAMTExTax);
-		setQuantity(quantity);
+		setBlQuantity(blQuantity);
 		setTaxAccount(taxAccount);
 		setOppositeAccount(oppositeAccount);
 		setExInvNo(exInvNo);
 		setExInvAmt(exInvAmt);
 		setAction(action);
 		
-		
-		
+		//set values for description , arap account  and phase
+		//setDescription(FinIntegrationUtil.getDescription(docType, invType, vessel));
 	}
 	
 	public String getDocType() {
@@ -124,11 +142,11 @@ public class ArApIntegrationData {
 	public void setDocType(String docType) {
 		this.docType = docType;
 	}
-	public Date getGendate() {
-		return gendate;
+	public Date getInvDate() {
+		return invDate;
 	}
-	public void setGendate(Date gendate) {
-		this.gendate = gendate;
+	public void setInvDate(Date invDate) {
+		this.invDate = invDate;
 	}
 	public String getInvNo() {
 		return invNo;
@@ -208,11 +226,11 @@ public class ArApIntegrationData {
 	public void setLocalAMTExTax(Double localAMTExTax) {
 		this.localAMTExTax = localAMTExTax;
 	}
-	public Double getQuantity() {
-		return quantity;
+	public Double getBlQuantity() {
+		return blQuantity;
 	}
-	public void setQuantity(Double quantity) {
-		this.quantity = quantity;
+	public void setBlQuantity(Double blQuantity) {
+		this.blQuantity = blQuantity;
 	}
 	public String getArapAccount() {
 		return arapAccount;
@@ -287,6 +305,22 @@ public class ArApIntegrationData {
 
 	public void setInvType(String invType) {
 		this.invType = invType;
+	}
+
+	public String getVessel() {
+		return vessel;
+	}
+
+	public void setVessel(String vessel) {
+		this.vessel = vessel;
+	}
+
+	public Integer getRoleId() {
+		return roleId;
+	}
+
+	public void setRoleId(Integer roleId) {
+		this.roleId = roleId;
 	}
 	
 }

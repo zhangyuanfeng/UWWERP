@@ -1,15 +1,90 @@
 package com.bpt.fin.integration;
 
 public class FinIntegrationUtil {
-	public static String getArApAccount(String docType, String invType){
+	public static String getArApAccount(String docType, String invType) throws FinIntegrationDocTypeNotDefinedException, FinIntegrationInvTypeNotDefinedException{
 		String ret = null;
+		String prefix = null;
+		String appendix = null;
+		if(docType.equalsIgnoreCase("AR")){
+			prefix = "120";
+		}else if(docType.equalsIgnoreCase("AP")){
+			prefix = "220";
+		}else{
+			throw new FinIntegrationDocTypeNotDefinedException();
+		}
+		
+		switch(invType){
+		case "Advance Invoice" :
+			appendix = "103";
+			break;
+		case "Provision Invoice" :
+			appendix = "103";
+			break;
+		case "Adjustment Invoice" :
+			appendix = "104";
+			break;
+		case "Final Invoice":
+			appendix = "105";
+			break;
+		default :
+				throw new FinIntegrationInvTypeNotDefinedException();
+		}
+		
+		ret = prefix+appendix;
+		return ret;
+	}
+	public static String getDescription(String docType,Integer roleId, String resourceRef,String invType, String vessel) throws FinIntegrationVesselNotDefinedException, FinIntegrationResourceRefNotDefinedException, FinIntegrationInvTypeNotDefinedException{
+		if (vessel == null || vessel.isEmpty()){
+			throw new FinIntegrationVesselNotDefinedException();
+		}
+		if(resourceRef == null || resourceRef.isEmpty()){
+			throw new FinIntegrationResourceRefNotDefinedException();
+		}
+		
+		String appendixA = null;
+		if(roleId==1){
+			appendixA = "Imp";
+		}else if(roleId ==2){
+			appendixA = "Exp";
+		}
+
+		String appendixB = "";
+		switch(invType){
+		case "Provision Invoice" :
+			appendixB = "Prov Inv";
+			break;
+		case "Adjustment Invoice" :
+			appendixB = "PF Inv";
+			break;
+		case "Final Invoice":
+			appendixB = "Final Inv";
+			break;
+		default :
+				throw new FinIntegrationInvTypeNotDefinedException();
+		}
+		
+		String ret = resourceRef+"-"+vessel+":"+appendixA+" "+appendixB;
 		
 		return ret;
 	}
-	public static String getDescription(String docType, String invTYpe, String vessel){
-		return null;
-	}
-	public static String getPhase(String invType){
-		return null;
+	public static Integer getPhase(String invType) throws FinIntegrationInvTypeNotDefinedException{
+		Integer ret = 0;
+		switch(invType){
+		case "Advance Invoice" :
+			ret = 0;
+			break;
+		case "Provision Invoice" :
+			ret = 0;
+			break;
+		case "Adjustment Invoice" :
+			ret = 1;
+			break;
+		case "Final Invoice":
+			ret = 2;
+			break;
+		default :
+				throw new FinIntegrationInvTypeNotDefinedException();
+		}
+		return ret;
 	}
 }
