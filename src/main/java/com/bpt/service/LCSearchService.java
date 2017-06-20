@@ -52,7 +52,7 @@ public class LCSearchService {
 			sql += " and ib.company_code  ='" + request.getIssuingBank().getCompanyCode() + "'";
 		}
 		
-		
+		System.out.println("哈哈"+sql);
 
 		return jdbcTemplate.query(sql, rowMappernew);
 	}

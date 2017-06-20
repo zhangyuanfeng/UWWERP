@@ -74,6 +74,8 @@ public class LCSearch extends CustomComponent implements LCFinanceRefresh {
 	private MenuBar statusMenuBar;
 
 	private EditLCWindow editLCWindow;
+	
+	private PagedFilterTable<IndexedContainer> table;
 
 	public LCSearch(LCFinanceView lcFinanceView) {
 		this.lcFinanceView = lcFinanceView;
@@ -102,7 +104,7 @@ public class LCSearch extends CustomComponent implements LCFinanceRefresh {
 		mainLayout.addComponent(menuBar);
 
 		// 表格
-		PagedFilterTable<IndexedContainer> table = buildPagedFilterTable();
+		table = buildPagedFilterTable();
 		mainLayout.addComponent(table);
 		mainLayout.setExpandRatio(table, 1.0f);
 
@@ -122,9 +124,9 @@ public class LCSearch extends CustomComponent implements LCFinanceRefresh {
 		table.setColumnReorderingAllowed(true);
 		table.setColumnCollapsingAllowed(true);
 		table.setFilterDecorator(new LCDecorator());
-
 		container = new BeanItemContainer<>(LCPendingUpdateResponse.class);
 		table.setContainerDataSource(container);
+		
 
 		// 控制标题
 		table.setColumnHeader("lcRef", StringConstants.LC_Reference);
@@ -182,10 +184,6 @@ public class LCSearch extends CustomComponent implements LCFinanceRefresh {
 		return table;
 	}
 
-	public void updateData() {
-		
-
-	}
 
 	private CssLayout buildMenuBar() {
 
@@ -261,6 +259,7 @@ public class LCSearch extends CustomComponent implements LCFinanceRefresh {
 			container.addAll(lcSearchService.findLcPendingUpdateBysql(lcPendingUpdateRequest));
 			
 			lcPendingUpdateRequest.setStatus(null);
+			table.setPageLength(container.size());
 			return;
 		}
 		
@@ -286,7 +285,7 @@ public class LCSearch extends CustomComponent implements LCFinanceRefresh {
 			lcPendingUpdateRequest.setStatus(itemService.findById(eu.getId(LCStatus.issued)));
 			container.addAll(lcSearchService.findLcPendingUpdateBysql(lcPendingUpdateRequest));
 		}
- 
+		table.setPageLength(container.size());
 	}
 
 	@Override
