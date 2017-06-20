@@ -3,7 +3,7 @@
   <process id="MarketValueProcess" name="MarketValueProcess" isExecutable="true">
     <startEvent id="timerstartevent1" name="Timer start">
       <timerEventDefinition>
-        <timeCycle>0 10 0/6 * * ?</timeCycle>
+        <timeCycle>0 10 0 * * ?</timeCycle>
       </timerEventDefinition>
     </startEvent>
     <userTask id="marktValuetask" name="Markt Value Evalute">
