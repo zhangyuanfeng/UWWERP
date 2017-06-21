@@ -1353,6 +1353,7 @@ public class StringConstants {
 	public static final String VERSION = "Version";
 	// 模版名称
 	public static final String ContractPaymentWordTemplateName = "PaymentWord20170601.docx";
+
 	
 	// tr
 	public static final String Job_No = "Job No.";
@@ -1367,4 +1368,12 @@ public class StringConstants {
 	//出口LC银行
 	public static final String Export_LC_Bank = "Export LC Bank";
 
+
+
+	// active settled
+	public static final String Active = "Active";
+	public static final String Settled = "Settled";
+	
+	// TrustReceipt 银行名
+	public static final String settled_Amt = "Settled Amount";
 }

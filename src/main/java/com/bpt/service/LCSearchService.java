@@ -1,0 +1,58 @@
+package com.bpt.service;
+
+import java.text.SimpleDateFormat;
+import java.util.List;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.jdbc.core.BeanPropertyRowMapper;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.jdbc.core.RowMapper;
+import org.springframework.stereotype.Service;
+
+import com.bpt.ui.view.finance.LC.search.LCPendingUpdateRequest;
+import com.bpt.ui.view.finance.LC.search.LCPendingUpdateResponse;
+
+@Service
+public class LCSearchService {
+
+	@Autowired
+	private JdbcTemplate jdbcTemplate;
+
+	public List<LCPendingUpdateResponse> findLcPendingUpdateBysql(LCPendingUpdateRequest request) {
+		RowMapper<LCPendingUpdateResponse> rowMappernew = new BeanPropertyRowMapper<LCPendingUpdateResponse>(
+				LCPendingUpdateResponse.class);
+		String sql = "SELECT lc.id AS lcId,lc.lc_reference AS lcRef,lcrm.resource_ref AS resourceRef,lc.lc_date AS lcDate,cp.company_code AS beneficiary,"
+				+ "lc.imported  AS importd,st.`name` AS statusName,st.id AS statusId,ib.company_code AS issuingBank,lc.lc_amount AS lcAmount,lc.settled_amt AS lcSettled,cy.`name` AS lcCurrency,"
+				+ "ty.`name` AS lcType,lc.expiry_date AS expiryDate,us.userid  AS operator FROM letterofcredit lc"
+				+ " LEFT JOIN (SELECT lrm.lc_id,GROUP_CONCAT(cr.resource_ref SEPARATOR '/')  AS resource_ref"
+				+ " FROM lc_resource_mapping lrm LEFT JOIN contractresource cr"
+				+ " ON lrm.resource_id = cr.id GROUP BY lrm.lc_id) AS lcrm"
+				+ " ON lc.id = lcrm.lc_id LEFT JOIN company cp ON lc.applicant = cp.id "
+				+ " LEFT JOIN item st ON lc.status_id = st.id" + " LEFT JOIN company ib ON lc.issue_bank_id = ib.id"
+				+ " LEFT JOIN item cy ON lc.lc_currency_id = cy.id" + " LEFT JOIN item ty ON lc.lc_type_id = ty.id"
+				+ " LEFT JOIN `user` us ON lc.create_by = us.id where 1=1";
+
+		if (request.getLcRef() != null) {
+			sql += " and lc.lc_reference = '" + request.getLcRef() + "'";
+		}
+		if (request.getResourceRef() != null) {
+			sql += " and lcrm.resource_ref ='" + request.getResourceRef() + "'";
+		}
+		if (request.getLcDate() != null) {
+			SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-DD");
+			sql += " and lc.lc_date ='" + sdf.format(request.getLcDate()) + "'";
+		}
+		if (request.getBeneficiary() != null) {
+			sql += " and cp.company_code ='" + request.getBeneficiary().getCompanyCode() + "'";
+		}
+		if (request.getStatus() != null) {
+			sql += " and st.id =" + request.getStatus().getId();
+		}
+		if (request.getIssuingBank() != null) {
+			sql += " and ib.company_code  ='" + request.getIssuingBank().getCompanyCode() + "'";
+		}
+
+		return jdbcTemplate.query(sql, rowMappernew);
+	}
+
+}
