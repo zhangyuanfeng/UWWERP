@@ -80,6 +80,9 @@ public class MarketElementService {
 	}
 	public List<MarketElement> findByDate(Date before,Date now, int eId){
 		return marketElementRepository.findByDate(before, now, eId);
-		
+	}
+	public List<MarketElement> findCurrnetMonthDataByElement(Integer element_id,String Month){
+		return marketElementRepository.findCurrnetMonthDataByElement(element_id, Month);
+
 	}
 }

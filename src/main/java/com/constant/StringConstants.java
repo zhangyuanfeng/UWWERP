@@ -1128,6 +1128,8 @@ public class StringConstants {
 	public static final String Total_Price = "Total Price";
 	public static final String MTD_Total = "MTD Total";
 	public static final String MTD_Unit = "MTD Unit";
+	public static final String MKT_Total = "Market Total";
+	public static final String MKT_Unit = "Market Unit";
 	public static final String Final_Total = "Final Total";
 	public static final String Final_Unit = "Final Unit";
 	public static final String Provisional_Total = "Provisional Total";

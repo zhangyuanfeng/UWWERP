@@ -22,6 +22,7 @@ import com.bpt.entity.ContractResourcePrice;
 import com.bpt.entity.ContractShipmentEvent;
 import com.bpt.entity.Ladingbill;
 import com.bpt.entity.MarketElement;
+import com.bpt.entity.MarketFutureElement;
 import com.bpt.entity.PriceIndex;
 import com.bpt.entity.ResourceComponent;
 import com.bpt.entity.ResourcePriceQp;
@@ -31,6 +32,7 @@ import com.bpt.repository.ContractCostPriceDetailRepository;
 import com.bpt.repository.ContractShipmentEventRepository;
 import com.bpt.repository.ItemRepository;
 import com.bpt.repository.MarketElementRepository;
+import com.bpt.repository.MarketFutureElementRepository;
 import com.bpt.repository.PriceIndexRepository;
 import com.bpt.repository.ResourceComponentRepository;
 import com.bpt.repository.ResourcePriceQpRepository;
@@ -77,6 +79,9 @@ public class ExpressionCalculateService {
 
 	@Autowired
 	private MarketElementRepository marketElementRepository;
+	
+	@Autowired
+	private MarketFutureElementRepository marketFutureElementRepository;
 
 	@Autowired
 	private ResourcePriceQpRepository resourcePriceQPRepository;
@@ -139,6 +144,116 @@ public class ExpressionCalculateService {
 		return calculateExpreession;
 
 	}
+	
+	public Double getMKTPrice(ContractResourcePrice contractResourcePrice, String ParameterPeriod) {
+
+		try {
+
+			ExpressionModel customOperatorExpressionModel = ExpressionModelFactory
+					.createExpressionModel("CustomOperatorExpressionModel");
+
+			// create the new operator
+			Operator maxOperator = OperatorFactory.createOperator("max", "$", false);
+			Operator supOperator = OperatorFactory.createOperator("sup", "#", false);
+			Operator plusOperator = OperatorFactory.createOperator("plus", "+", false);
+			Operator minusOperator = OperatorFactory.createOperator("minus", "-", false);
+			Operator divOperator = OperatorFactory.createOperator("div", "/", false);
+			Operator timeOperator = OperatorFactory.createOperator("time", "*", false);
+			// add binary operator supported by the specific expression model
+			customOperatorExpressionModel.addBinaryOperator(supOperator, 1);
+			customOperatorExpressionModel.addBinaryOperator(plusOperator, 2);
+			customOperatorExpressionModel.addBinaryOperator(minusOperator, 3);
+			customOperatorExpressionModel.addBinaryOperator(divOperator, 4);
+			customOperatorExpressionModel.addBinaryOperator(timeOperator, 5);
+			customOperatorExpressionModel.addBinaryOperator(maxOperator, 6);
+
+			// add standardexpression element
+			customOperatorExpressionModel.addExpressionElement(new ComplexOrRealExpressionElement(), 1);
+			customOperatorExpressionModel.addExpressionElement(new FunctionExpressionElement(), 2);
+			customOperatorExpressionModel.addExpressionElement(new ConstantOrVariableExpressionElement(), 3);
+			customOperatorExpressionModel.addExpressionElement(new ParenthesisExpressionElement(), 4);
+
+			OperatorManager supOperatorManager = OperatorManagerFactory.createOperatorManager("supOperatorManager");
+
+			supOperatorManager.addOperatorImpl(new OperatorSupRealReal());
+			supOperatorManager.addOperatorImpl(new OperatorPlussRealReal());
+			supOperatorManager.addOperatorImpl(new OperatorMinusRealReal());
+			supOperatorManager.addOperatorImpl(new OperatorDivRealReal());
+			supOperatorManager.addOperatorImpl(new OperatorTimeRealReal());
+			supOperatorManager.addOperatorImpl(new OperatorMaxRealReal());
+
+			Expression expression = ExpressionFactory.createExpression("ROUND(x,y)=x#y", ExpressionFactory.getCatalog(),
+					customOperatorExpressionModel);
+
+			Expression expression3 = ExpressionFactory.createExpression("MAX(x,y)=x$y", ExpressionFactory.getCatalog(),
+					customOperatorExpressionModel);
+
+			String userexpression = contractResourcePrice.getComponentDetail();
+
+			if (StringUtils.isTrimEmpty(userexpression)) {
+				return 0D;
+			}
+
+			if (userexpression != null && userexpression.startsWith("-")) {
+				userexpression = "0" + userexpression;
+			}
+
+			userexpression = userexpression.toUpperCase();
+
+			StringTokenizer st = new StringTokenizer(userexpression, "(,)+-*/");
+
+			Vector<String> elements = new Vector<String>();
+			while (st.hasMoreElements()) {
+				String element = st.nextToken().trim();
+				if (!element.equals("ROUND") && !element.equals("MAX")) {
+					Pattern pattern = Pattern.compile("^(-?\\d+)(\\.\\d+)?");
+					if (!pattern.matcher(element).matches()) {
+						elements.addElement(element);
+					}
+				}
+			}
+
+			String expreessionString = "f(";
+			Parameters parameters = ExpressionFactory.createParameters();
+
+			for (int i = 0; i < elements.size(); i++) {
+				if (i == 0) {
+					expreessionString = expreessionString + elements.get(i);
+				} else {
+					expreessionString = expreessionString + "," + elements.get(i);
+				}
+
+				Double elementCostValue = getCostPriceDetailValue(contractResourcePrice, elements.get(i).toString());
+				MathematicalElement elementValue;
+				if (elementCostValue != null) {
+					elementValue = NumberFactory.createReal(elementCostValue);
+				} else {
+					elementValue = getMKTValue(contractResourcePrice, ParameterPeriod, elements.get(i).toString());
+				}
+				parameters.addParameter((String) elements.get(i), elementValue);
+
+			}
+
+			expreessionString = expreessionString + ")=" + userexpression;
+
+			Expression expression2 = ExpressionFactory.createExpression(expreessionString,
+					ExpressionFactory.getCatalog(), customOperatorExpressionModel);
+
+			MathematicalElement result = expression2.evaluate(supOperatorManager, parameters);
+
+			return result.getRealValue();
+
+		} catch (ParsingException | EvalException e) {
+			// TODO Auto-generated catch block
+			e.printStackTrace();
+		} catch (ModelException e) {
+			// TODO Auto-generated catch block
+			e.printStackTrace();
+		}
+
+		return 0.0;
+	}
+	
 
 	public Double getPrice(ContractResourcePrice contractResourcePrice, String ParameterPeriod) {
 
@@ -581,5 +696,268 @@ public class ExpressionCalculateService {
 			}
 		}
 		return null;
+	}
+	
+	public MathematicalElement getMKTValue(ContractResourcePrice contractResourcePrice, String ParameterPeriod,
+			String indexName) {
+		Double value = 0.0;
+
+		PriceIndex priceIndex = priceComponentRepository.findByCode(indexName);
+
+		if (priceIndex == null) {
+			MathematicalElement me = NumberFactory.createReal(value);
+			return me;
+		}
+
+		if (priceIndex.getComponentType().getId() == 15) {
+				//装港水分需要特殊计算
+				if(priceIndex.getComponentCode().equalsIgnoreCase(StringConstants.LP_MOISTURE)){
+					PriceIndex priceWaterIndex = new PriceIndex();
+					priceWaterIndex.setId(ItemConstants.PRICE_INDEX_Moisture);
+					if(ParameterPeriod.equalsIgnoreCase(StringConstants.CONTRACT_CREATE)){
+						List<ResourceComponent> resourceComponentlist = resourceComponentRepository
+								.findByContractresourceAndComponentNameAndPriceComponent(
+										contractResourcePrice.getContractResource(), ParameterPeriod, priceWaterIndex);
+						if (resourceComponentlist != null && resourceComponentlist.size() > 0) {
+							value = resourceComponentlist.get(0).getValue();
+						}
+					}else{
+						List<ResourceComponent> resourceComponentlist = resourceComponentRepository
+								.findByContractresourceAndComponentNameAndPriceComponent(
+										contractResourcePrice.getContractResource(), ParameterPeriod, priceWaterIndex);
+						if (resourceComponentlist != null && resourceComponentlist.size() > 0) {
+							List<ResourceComponent> LPMComponentlists = 
+									resourceComponentRepository.findByContractresourceAndEventAndBlAndDisportDeclarationAndPriceComponent
+									(contractResourcePrice.getContractResource(), null, resourceComponentlist.get(0).getBl(), null, priceWaterIndex);
+							if(LPMComponentlists!=null&&LPMComponentlists.size()>0)
+								value = LPMComponentlists.get(0).getValue();
+						}
+					}
+				} else {
+				List<ResourceComponent> resourceComponentlist = resourceComponentRepository
+						.findByContractresourceAndComponentNameAndPriceComponent(
+								contractResourcePrice.getContractResource(), ParameterPeriod, priceIndex);
+				if (resourceComponentlist != null && resourceComponentlist.size() > 0) {
+					value = resourceComponentlist.get(0).getValue();
+				}
+			}
+		} else if (priceIndex.getComponentType().getId() == 14) {
+			if(priceIndex.getId()==ItemConstants.TSI_62||priceIndex.getId()==ItemConstants.TSI_65||priceIndex.getId()==ItemConstants.TSI_58
+					||priceIndex.getId()==ItemConstants.Platts_58||priceIndex.getId()==ItemConstants.Platts_62||priceIndex.getId()==ItemConstants.Platts_65
+					||priceIndex.getId()==ItemConstants.MB_58||priceIndex.getId()==ItemConstants.MB_62||priceIndex.getId()==ItemConstants.MB_65){
+				Date startDay = new Date();
+				Date endDay = new Date();
+				Integer precisionValue = 0;
+				ResourcePriceQp resourcePriceQp = getResourcePriceQp(contractResourcePrice, priceIndex.getComponentCode());
+				// resourcePriceQPRepository.findByContractResourcePriceAndPriceIndexName(contractResourcePrice,priceIndex.getComponentCode());
+				if (resourcePriceQp == null) {
+					MathematicalElement me = NumberFactory.createReal(value);
+					return me;
+				}
+				Date eventDate = getEventDate(resourcePriceQp);
+				if (resourcePriceQp != null) {
+					if (resourcePriceQp.getPeriodTypeId().getId() == ItemConstants.ITEM_QP_Event_Month) {
+						if (eventDate == null) {
+							MathematicalElement me = NumberFactory.createReal(value);
+							return me;
+						}
+						GregorianCalendar gcLast = (GregorianCalendar) Calendar.getInstance();
+						gcLast.setTime(eventDate);
+						gcLast.add(Calendar.MONTH, 0);
+						gcLast.set(Calendar.DAY_OF_MONTH, 1);
+						startDay = gcLast.getTime();
+						gcLast.add(Calendar.MONTH, 1);
+						gcLast.add(Calendar.DATE, -1);
+						endDay = gcLast.getTime();
+						value = marketFutureElementRepository.findByElementAndPeriod(priceIndex, startDay, endDay);
+					} else if (resourcePriceQp.getPeriodTypeId().getId() == ItemConstants.ITEM_QP_Event_MonthPlus1) {
+						if (eventDate == null) {
+							MathematicalElement me = NumberFactory.createReal(value);
+							return me;
+						}
+						GregorianCalendar gcLast = (GregorianCalendar) Calendar.getInstance();
+						gcLast.setTime(eventDate);
+						gcLast.add(Calendar.MONTH, 1);
+						gcLast.set(Calendar.DAY_OF_MONTH, 1);
+						startDay = gcLast.getTime();
+						gcLast.add(Calendar.MONTH, 1);
+						gcLast.add(Calendar.DATE, -1);
+						endDay = gcLast.getTime();
+						value = marketFutureElementRepository.findByElementAndPeriod(priceIndex, startDay, endDay);
+					} else if (resourcePriceQp.getPeriodTypeId().getId() == ItemConstants.ITEM_QP_Event_MonthPlus2) {
+						if (eventDate == null) {
+							MathematicalElement me = NumberFactory.createReal(value);
+							return me;
+						}
+						GregorianCalendar gcLast = (GregorianCalendar) Calendar.getInstance();
+						gcLast.setTime(eventDate);
+						gcLast.add(Calendar.MONTH, 2);
+						gcLast.set(Calendar.DAY_OF_MONTH, 1);
+						startDay = gcLast.getTime();
+						gcLast.add(Calendar.MONTH, 1);
+						gcLast.add(Calendar.DATE, -1);
+						endDay = gcLast.getTime();
+						value = marketFutureElementRepository.findByElementAndPeriod(priceIndex, startDay, endDay);
+					} else if (resourcePriceQp.getPeriodTypeId().getId() == ItemConstants.ITEM_QP_Event_MonthPlus3) {
+						if (eventDate == null) {
+							MathematicalElement me = NumberFactory.createReal(value);
+							return me;
+						}
+						GregorianCalendar gcLast = (GregorianCalendar) Calendar.getInstance();
+						gcLast.setTime(eventDate);
+						gcLast.add(Calendar.MONTH, 3);
+						gcLast.set(Calendar.DAY_OF_MONTH, 1);
+						startDay = gcLast.getTime();
+						gcLast.add(Calendar.MONTH, 1);
+						gcLast.add(Calendar.DATE, -1);
+						endDay = gcLast.getTime();
+						value = marketFutureElementRepository.findByElementAndPeriod(priceIndex, startDay, endDay);
+					} else if (resourcePriceQp.getPeriodTypeId().getId() == ItemConstants.ITEM_QP_Event_MonthPlus4) {
+						if (eventDate == null) {
+							MathematicalElement me = NumberFactory.createReal(value);
+							return me;
+						}
+						GregorianCalendar gcLast = (GregorianCalendar) Calendar.getInstance();
+						gcLast.setTime(eventDate);
+						gcLast.add(Calendar.MONTH, 4);
+						gcLast.set(Calendar.DAY_OF_MONTH, 1);
+						startDay = gcLast.getTime();
+						gcLast.add(Calendar.MONTH, 1);
+						gcLast.add(Calendar.DATE, -1);
+						endDay = gcLast.getTime();
+						value = marketFutureElementRepository.findByElementAndPeriod(priceIndex, startDay, endDay);
+					} else if (resourcePriceQp.getPeriodTypeId().getId() == ItemConstants.ITEM_QP_Continue_Index) {
+						if (eventDate == null) {
+							MathematicalElement me = NumberFactory.createReal(value);
+							return me;
+						}
+						GregorianCalendar gcLast = (GregorianCalendar) Calendar.getInstance();
+						gcLast.setTime(eventDate);
+						gcLast.set(Calendar.DATE, gcLast.get(Calendar.DATE) + 1);
+	
+						SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
+						List<MarketFutureElement> elementLists = new Vector();
+						elementLists.addAll(marketFutureElementRepository.findByElementAndBeforeIndex(priceIndex.getId(),
+								sdf.format(eventDate), resourcePriceQp.getDayBefore()));
+						elementLists.add(marketFutureElementRepository.findByDateAndAlement(sdf.format(eventDate), priceIndex));
+						elementLists.addAll(marketFutureElementRepository.findByElementAndAfterIndex(priceIndex.getId(),
+								sdf.format(gcLast.getTime()), resourcePriceQp.getDayAfter()));
+	
+						Double totalValue = 0.0;
+						for (MarketFutureElement element : elementLists) {
+							totalValue = totalValue + element.getValue();
+						}
+						if (elementLists.size() > 0) {
+							value = totalValue / elementLists.size();
+						}
+					} else if (resourcePriceQp.getPeriodTypeId().getId() == ItemConstants.ITEM_QP_UnContinue_Index) {
+						if (eventDate == null) {
+							MathematicalElement me = NumberFactory.createReal(value);
+							return me;
+						}
+						GregorianCalendar gcLast = (GregorianCalendar) Calendar.getInstance();
+						gcLast.setTime(eventDate);
+						gcLast.set(Calendar.DATE, gcLast.get(Calendar.DATE) + 1);
+	
+						List<MarketFutureElement> elementLists = new Vector();
+						SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
+						elementLists.addAll(marketFutureElementRepository.findByElementAndBeforeIndex(priceIndex.getId(),
+								sdf.format(eventDate), resourcePriceQp.getDayBefore()));
+						elementLists.addAll(marketFutureElementRepository.findByElementAndAfterIndex(priceIndex.getId(),
+								sdf.format(gcLast.getTime()), resourcePriceQp.getDayAfter()));
+	
+						Double totalValue = 0.0;
+						for (MarketFutureElement element : elementLists) {
+							totalValue = totalValue + element.getValue();
+						}
+						if (elementLists.size() > 0) {
+							value = totalValue / elementLists.size();
+						}
+					} else if (resourcePriceQp.getPeriodTypeId().getId() == ItemConstants.ITEM_QP_Continue_Period) {
+						if (eventDate == null) {
+							MathematicalElement me = NumberFactory.createReal(value);
+							return me;
+						}
+						GregorianCalendar gcLast = (GregorianCalendar) Calendar.getInstance();
+						gcLast.setTime(eventDate);
+						gcLast.set(Calendar.DATE, gcLast.get(Calendar.DATE) - resourcePriceQp.getDayBefore());
+						startDay = gcLast.getTime();
+						gcLast.setTime(eventDate);
+						gcLast.set(Calendar.DATE, gcLast.get(Calendar.DATE) + resourcePriceQp.getDayAfter() + 1);
+						endDay = gcLast.getTime();
+						value = marketFutureElementRepository.findByElementAndPeriod(priceIndex, startDay, endDay);
+					} else if (resourcePriceQp.getPeriodTypeId().getId() == ItemConstants.ITEM_QP_Date_Range) {
+						if (resourcePriceQp.getStartDay() != null)
+							startDay = resourcePriceQp.getStartDay();
+						if (resourcePriceQp.getEndDay() != null)
+							endDay = resourcePriceQp.getEndDay();
+						value = marketFutureElementRepository.findByElementAndLEPeriod(priceIndex, startDay, endDay);
+					} else if (resourcePriceQp.getPeriodTypeId().getId() == ItemConstants.ITEM_QP_UnContinue_Period) {
+						if (eventDate == null) {
+							MathematicalElement me = NumberFactory.createReal(value);
+							return me;
+						}
+						GregorianCalendar gcLast = (GregorianCalendar) Calendar.getInstance();
+						gcLast.setTime(eventDate);
+						gcLast.set(Calendar.DATE, gcLast.get(Calendar.DATE) - resourcePriceQp.getDayBefore());
+						startDay = gcLast.getTime();
+						endDay = eventDate;
+						gcLast.setTime(eventDate);
+						gcLast.set(Calendar.DATE, gcLast.get(Calendar.DATE) - resourcePriceQp.getDayBefore());
+						gcLast.setTime(eventDate);
+						gcLast.set(Calendar.DATE, gcLast.get(Calendar.DATE) + 1);
+						Date startDay2 = gcLast.getTime();
+						gcLast.setTime(eventDate);
+						gcLast.set(Calendar.DATE, gcLast.get(Calendar.DATE) + resourcePriceQp.getDayAfter() + 1);
+						endDay = gcLast.getTime();
+	
+						value = marketFutureElementRepository.findByElementAndUnContinuePeriod(priceIndex, startDay, endDay,
+								eventDate, startDay2);
+					}else if (resourcePriceQp.getPeriodTypeId().getId() == ItemConstants.ITEM_QP_LAYCAN_BEFORE) {
+						if (eventDate == null) {
+							MathematicalElement me = NumberFactory.createReal(value);
+							return me;
+						}
+						GregorianCalendar gcLast = (GregorianCalendar) Calendar.getInstance();
+						gcLast.setTime(eventDate);
+						gcLast.set(Calendar.DATE, gcLast.get(Calendar.DATE) - resourcePriceQp.getDayBefore() + 1);
+	
+						List<MarketFutureElement> elementLists = new Vector();
+						SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
+						elementLists.addAll(marketFutureElementRepository.findByElementAndBeforeIndex(priceIndex.getId(),
+								sdf.format(gcLast.getTime()), 1));
+	
+						Double totalValue = 0.0;
+						for (MarketFutureElement element : elementLists) {
+							totalValue = totalValue + element.getValue();
+						}
+						if (elementLists.size() > 0) {
+							value = totalValue / elementLists.size();
+						}
+					}
+					precisionValue = resourcePriceQp.getPrecisionValue();
+				}
+				if (value == null) {
+					value = 0.0;
+				}
+				BigDecimal b = new BigDecimal(value);
+				value = b.setScale(precisionValue, BigDecimal.ROUND_HALF_UP).doubleValue();
+			}else{
+				SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
+				List<MarketElement> elementLists = marketElementRepository.findByElementAndBeforeIndex(priceIndex.getId(),
+						sdf.format(new Date()), 1);
+				if(elementLists.size()>0){
+					value = elementLists.get(0).getValue();
+				}
+			}
+		}
+
+		if (value == null) {
+			value = 0.0;
+		}
+
+		MathematicalElement me = NumberFactory.createReal(value);
+		return me;
+
 	}
 }
