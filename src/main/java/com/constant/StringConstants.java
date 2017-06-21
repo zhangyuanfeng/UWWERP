@@ -766,7 +766,9 @@ public class StringConstants {
 			+ "BALANCE_PAYMENT_SUMMARY.sql";
 	public static final String WEEKLY_PAYMENT_Query = "reportSql" + File.separator + "WEEKLY_PAYMENT.sql";
 	public static final String ELEMENT_Report_Query = "reportSql" + File.separator + "Element.sql";
-
+	public static final String OPERATION_BUYTOSELL_Report_Query = "reportSql" + File.separator + "operation_buytosell.sql";
+    public static final String RESOURCE_BUYTOSELL_Report_Query = "reportSql" + File.separator + "resource_buytosell.sql";
+	
 	public static final String WMT = "WMT";
 	public static final String DMT = "DMT";
 	public static final String WATER = "Moisture";
