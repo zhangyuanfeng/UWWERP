@@ -484,6 +484,7 @@ public class LCApproveView extends CustomComponent {
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
 				DecimalFormat df = new DecimalFormat("###,###,##0.00");
 				LcResourceMapping elementData = (LcResourceMapping) itemId;
+				DecimalFormat df = new DecimalFormat("###,###,##0.00");
 				return new Label(df.format(elementData.getResource().getQuantity()));
 
 			}
@@ -497,11 +498,11 @@ public class LCApproveView extends CustomComponent {
 				StringBuffer sb = new StringBuffer();
 				sb.append(df.format(elementData.getQunatity()));
 				if (elementData.getPositiveTolerance() != null)
-					sb.append(" ").append("+").append(NumberUtils.doubleToString(elementData.getPositiveTolerance()))
+					sb.append(" ").append("+").append(df.format(elementData.getPositiveTolerance()))
 					.append("%");
 				if (elementData.getNegativeTolerance() != null)
 					sb.append(elementData.getPositiveTolerance() == null ? " " : "/").append("-")
-					.append(NumberUtils.doubleToString(elementData.getNegativeTolerance())).append("%");
+							.append(df.format(elementData.getNegativeTolerance())).append("%");
 
 				return new Label(sb.toString());
 
@@ -550,7 +551,7 @@ public class LCApproveView extends CustomComponent {
 
 	public void initBrowseData(Letterofcredit letterofcredit) {
 		SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
-		DecimalFormat df = new DecimalFormat("#.00");
+		DecimalFormat df = new DecimalFormat("###,###,##0.00");
 		this.letterofcredit = letterofcredit;
 		// 下载LC
 		LCApplication lcApplication = context.getBean(LCApplication.class);
@@ -656,12 +657,12 @@ public class LCApproveView extends CustomComponent {
 			UsanceDaysLabel.setValue("");
 		
 		if (letterofcredit.getPositiveTolerance() != null)
-			PositiveToleranceLabel.setValue(NumberUtils.doubleToString(letterofcredit.getPositiveTolerance()));
+			PositiveToleranceLabel.setValue(df.format(letterofcredit.getPositiveTolerance()));
 		else
 			PositiveToleranceLabel.setValue("");
 		
 		if (letterofcredit.getNegativeTolerance() != null)
-			NegativeToleranceLabel.setValue(NumberUtils.doubleToString(letterofcredit.getNegativeTolerance()));
+			NegativeToleranceLabel.setValue(df.format(letterofcredit.getNegativeTolerance()));
 		else
 			NegativeToleranceLabel.setValue("");
 		
@@ -682,7 +683,7 @@ public class LCApproveView extends CustomComponent {
 		TranshipmentAllowedLabel.setValue(letterofcredit.getTranshipmentAllowed());
 		;
 		LCAmountCalculationLabel.setValue(letterofcredit.getLcAmountCalculation());
-		AnnualInterestRateLabel.setValue(NumberUtils.doubleToString(letterofcredit.getAnnualInterestRate()));
+		AnnualInterestRateLabel.setValue(df.format(letterofcredit.getAnnualInterestRate()));
 		LCReferenceLabel.setValue(letterofcredit.getLcReference());
 		LCDescLabel.setValue(letterofcredit.getLcShortDesc());
 		if (letterofcredit.getLatestShipmentDate() != null)

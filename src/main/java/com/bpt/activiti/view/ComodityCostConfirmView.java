@@ -282,7 +282,7 @@ public class ComodityCostConfirmView extends CustomComponent {
 
 			@Override
 			public Object generateCell(Table source, Object itemId, Object columnId) {
-				DecimalFormat df = new DecimalFormat("#,##0.00");
+				DecimalFormat df = new DecimalFormat("###,###,##0.00");
 				ContractCostDetail costDetail = (ContractCostDetail) itemId;
 				if (costDetail.getCalculateUnitValue() == null) {
 					return null;
@@ -296,6 +296,7 @@ public class ComodityCostConfirmView extends CustomComponent {
 						: costDetail.getCalculateUnitValue();
 				BigDecimal price = new BigDecimal(calculateUnitValue).setScale(newScale, BigDecimal.ROUND_HALF_UP);
 				return new Label(df.format(price));
+				
 			}
 		});
 
@@ -303,7 +304,7 @@ public class ComodityCostConfirmView extends CustomComponent {
 
 			@Override
 			public Object generateCell(Table source, Object itemId, Object columnId) {
-				DecimalFormat decimalFormat = new DecimalFormat("#,##0.00");
+				DecimalFormat decimalFormat = new DecimalFormat("###,###,##0.00");
 				ContractCostDetail costDetail = (ContractCostDetail) itemId;
 				if (costDetail.getCalculateTotalValue() == null) {
 					return null;
@@ -422,7 +423,7 @@ public class ComodityCostConfirmView extends CustomComponent {
 		else
 			quantityLabel.setValue("");
 		
-		if (contractCost.getQuantity() != null)
+		if(contractCost.getQuantity() !=null)
 			quantityLabel.setValue(df.format(contractCost.getQuantity()));
 		else
 			quantityLabel.setValue("");
@@ -511,7 +512,7 @@ public class ComodityCostConfirmView extends CustomComponent {
 					linesTypical[1] = new Label(priceIndex.getComponentCode());
 					linesTypical[2] = new Label(df.format(calValue));
 					linesTypical[3] = new Label(df.format(actualValue));
-
+					
 					changedValueTable.addItem(linesTypical, new Integer(j));
 					j++;
 				}

@@ -273,6 +273,8 @@ public class CostConfirmView  extends CustomComponent{
 			quantityLabel.setValue(NumberUtils.doubleToString(contractCost.getQuantity()));
 		else
 			quantityLabel.setValue("");
+		
+		
 
 		// 显示该cost的附件
 		attachmentTable.setPageLength(attachmentTable.getItemIds().size());

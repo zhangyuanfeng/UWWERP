@@ -810,7 +810,7 @@ public class InvoiceApproveView extends CustomComponent implements LinkInvoiceSe
 			public Object generateCell(Table source, Object itemId, Object columnId) {
 				ContractEventFile contractEventFile = (ContractEventFile) itemId;
 				if (contractEventFile.getUploadTime() == null)
-					return null;
+					return "";
 				else
 					return new Label(sdf.format(contractEventFile.getUploadTime()));
 			}

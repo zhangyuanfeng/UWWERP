@@ -322,7 +322,7 @@ public class PaymentApproveView extends CustomComponent {
 	public void initData(ContractPayment contractPayment) {
 		this.contractPayment = contractPayment;
 		
-		DecimalFormat df = new DecimalFormat("###,###,##0.00");
+		DecimalFormat df = new DecimalFormat("###,##0.000");
 		List<ContractPaymentDetail> PaymentDetailList = contractPaymentDetailService.findByPayment(contractPayment);
 		table.removeAllItems();
 
@@ -360,6 +360,7 @@ public class PaymentApproveView extends CustomComponent {
 			AccountValue.setValue("");
 			BankValue.setValue("");
 		}
+		
 		SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
 		if (contractPayment.getPaymentDueDate() != null){
 			estimatePaymentDateValue.setValue(sdf.format(contractPayment.getPaymentDueDate()));
@@ -367,13 +368,17 @@ public class PaymentApproveView extends CustomComponent {
 		else
 			estimatePaymentDateValue.setValue("");
 					
+		
 		if (contractPayment.getPaymentDate() != null)
 			PaymentDateValue.setValue(sdf.format(contractPayment.getPaymentDate()));
-		if (contractPayment.getCreateTime() != null)
-            createTimeValue.setValue(sdf.format(contractPayment.getCreateTime()));
 		else
 			PaymentDateValue.setValue("");
-					
+		
+		if (contractPayment.getRequestPaymentDate() != null)
+			requestDateValue.setValue(sdf.format(contractPayment.getRequestPaymentDate()));
+		else
+			requestDateValue.setValue("");
+		
 		if (contractPayment.getDetail() != null) {
 			detailValue.setValue(contractPayment.getDetail());
 		}else{
