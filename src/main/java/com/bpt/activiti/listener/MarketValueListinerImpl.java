@@ -114,6 +114,34 @@ public class MarketValueListinerImpl implements TaskListener {
 		
     	marketFutureElementService.deleteAll();
     	
+		List<MarketFutureElement> futureElementList = new Vector();
+		List<MarketElement> lastMonthElementList = new Vector();
+		GregorianCalendar gcLastMonth = (GregorianCalendar) Calendar.getInstance();
+		gcLast.setTime(new Date());
+		gcLast.add(Calendar.MONTH, -1);
+		gcLast.set(Calendar.DAY_OF_MONTH, 1);
+		Date lastMonthStartDay = gcLast.getTime();
+		gcLast.add(Calendar.MONTH, 1);
+		gcLast.add(Calendar.DATE, -1);
+		Date lastMonthEndDay = gcLast.getTime();
+		lastMonthElementList.addAll(marketElementService.findListByElementAndPeriod(tsiElement, lastMonthStartDay, lastMonthEndDay));
+		lastMonthElementList.addAll(marketElementService.findListByElementAndPeriod(tsi65Element, lastMonthStartDay, lastMonthEndDay));
+		lastMonthElementList.addAll(marketElementService.findListByElementAndPeriod(tsi58Element, lastMonthStartDay, lastMonthEndDay));
+		lastMonthElementList.addAll(marketElementService.findListByElementAndPeriod(platts62Element, lastMonthStartDay, lastMonthEndDay));
+		lastMonthElementList.addAll(marketElementService.findListByElementAndPeriod(platts65Element, lastMonthStartDay, lastMonthEndDay));
+		lastMonthElementList.addAll(marketElementService.findListByElementAndPeriod(platts58Element, lastMonthStartDay, lastMonthEndDay));
+		lastMonthElementList.addAll(marketElementService.findListByElementAndPeriod(mb62Element, lastMonthStartDay, lastMonthEndDay));
+		lastMonthElementList.addAll(marketElementService.findListByElementAndPeriod(mb65Element, lastMonthStartDay, lastMonthEndDay));
+		lastMonthElementList.addAll(marketElementService.findListByElementAndPeriod(mb58Element, lastMonthStartDay, lastMonthEndDay));
+		
+		for(MarketElement mktElement:lastMonthElementList){
+			MarketFutureElement element = new  MarketFutureElement();
+			element.setDate(mktElement.getDate());
+			element.setElement(mktElement.getElement());
+			element.setValue(mktElement.getValue());
+			futureElementList.add(element);
+		}
+		
     	int totalData = 0;
     	int totalDate = 0;
     	BigDecimal totalValue = new BigDecimal(0);
@@ -139,7 +167,7 @@ public class MarketValueListinerImpl implements TaskListener {
 		System.out.println("Last Value:"+lastValue.doubleValue());
 		stepValue =  avgRestData.subtract(lastValue).divide(new BigDecimal((totalDate-totalData+1)/2.0),4, BigDecimal.ROUND_HALF_EVEN);
 		System.out.println("Step Value:"+stepValue.doubleValue());
-		List<MarketFutureElement> futureElementList = new Vector();
+
     	for(MarketCalendar curCalendar : curCalendarList){
     		if(curCalendar.getDateType() == 1){
     			MarketFutureElement element = new  MarketFutureElement();
