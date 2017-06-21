@@ -1,0 +1,157 @@
+package com.bpt.ui.view.finance.LC.search;
+
+import java.util.Date;
+
+public class LCPendingUpdateResponse {
+
+	private Integer lcId;
+	
+	private String lcRef;
+
+	private String resourceRef;
+
+	private Date lcDate;
+	
+	private String beneficiary;
+
+	private String importd;
+
+	private String statusName;
+
+	private String issuingBank;
+
+	private Double lcAmount;
+
+	private Double lcSettled;
+
+	private String lcCurrency;
+
+	private String lcType;
+
+	private Date expiryDate;
+
+	private String operator;
+	
+	private Integer statusId;
+	
+	public Integer getLcId() {
+		return lcId;
+	}
+
+	public void setLcId(Integer lcId) {
+		this.lcId = lcId;
+	}
+
+	public String getLcRef() {
+		return lcRef;
+	}
+
+	public void setLcRef(String lcRef) {
+		this.lcRef = lcRef;
+	}
+
+	public String getResourceRef() {
+		return resourceRef;
+	}
+
+	public void setResourceRef(String resourceRef) {
+		this.resourceRef = resourceRef;
+	}
+
+	public String getBeneficiary() {
+		return beneficiary;
+	}
+
+	public void setBeneficiary(String beneficiary) {
+		this.beneficiary = beneficiary;
+	}
+
+	public String getImportd() {
+		return importd;
+	}
+
+	public void setImportd(String importd) {
+		this.importd = importd;
+	}
+
+	public String getIssuingBank() {
+		return issuingBank;
+	}
+
+	public void setIssuingBank(String issuingBank) {
+		this.issuingBank = issuingBank;
+	}
+
+	public Double getLcAmount() {
+		return lcAmount;
+	}
+
+	public void setLcAmount(Double lcAmount) {
+		this.lcAmount = lcAmount;
+	}
+
+	public Double getLcSettled() {
+		return lcSettled == null ? 0 : lcSettled;
+	}
+
+	public void setLcSettled(Double lcSettled) {
+		this.lcSettled = lcSettled;
+	}
+
+	public String getLcCurrency() {
+		return lcCurrency;
+	}
+
+	public void setLcCurrency(String lcCurrency) {
+		this.lcCurrency = lcCurrency;
+	}
+
+	public String getLcType() {
+		return lcType;
+	}
+
+	public void setLcType(String lcType) {
+		this.lcType = lcType;
+	}
+
+	public Date getExpiryDate() {
+		return expiryDate;
+	}
+
+	public String getStatusName() {
+		return statusName;
+	}
+
+	public void setStatusName(String statusName) {
+		this.statusName = statusName;
+	}
+
+	public void setExpiryDate(Date expiryDate) {
+		this.expiryDate = expiryDate;
+	}
+
+	public String getOperator() {
+		return operator;
+	}
+
+	public void setOperator(String operator) {
+		this.operator = operator;
+	}
+
+	public Date getLcDate() {
+		return lcDate;
+	}
+
+	public void setLcDate(Date lcDate) {
+		this.lcDate = lcDate;
+	}
+
+	public Integer getStatusId() {
+		return statusId;
+	}
+
+	public void setStatusId(Integer statusId) {
+		this.statusId = statusId;
+	}
+
+}
