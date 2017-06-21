@@ -327,8 +327,11 @@ public class EditPriceComponentWindow extends Window {
 				ResourcePriceQp resourcePriceQp = container.get(iid);
 				if (periodTypeValue != null)
 					resourcePriceQp.setPeriodTypeId((Item) periodTypeValue.getValue());
-				if (referenceEventValue != null)
+				if (referenceEventValue != null){
 					resourcePriceQp.setReferenceEventId((Item) referenceEventValue.getValue());
+				}else{
+					resourcePriceQp.setReferenceEventId(null);
+				}
 				if (priceIndex != null)
 					resourcePriceQp.setPriceIndexName(priceIndex.getComponentCode());
 				resourcePriceQp.setPriceIndexNameId(priceIndex);
@@ -338,9 +341,13 @@ public class EditPriceComponentWindow extends Window {
 
 				if (daysBefore.getValue() != null && !daysBefore.getValue().isEmpty()) {
 					resourcePriceQp.setDayBefore(new Integer(daysBefore.getValue()));
+				}else{
+					resourcePriceQp.setDayBefore(null);
 				}
 				if (daysAfter.getValue() != null && !daysAfter.getValue().isEmpty()) {
 					resourcePriceQp.setDayAfter(new Integer(daysAfter.getValue()));
+				}else{
+					resourcePriceQp.setDayAfter(null);
 				}
 
 				resourcePriceQp.setStartDay(startDate.getValue());
@@ -585,13 +592,18 @@ public class EditPriceComponentWindow extends Window {
 					EndDay.setValue(elementData.getEndDay());
 					daysBefore.setEnabled(false);
 					daysAfter.setEnabled(false);
+					daysBefore.setValue("");
+					daysAfter.setValue("");
 					referenceEventValue.setValue(null);
 					referenceEventValue.setEnabled(false);
 				} else if (item.getId() == ItemConstants.ITEM_QP_LAYCAN_BEFORE) {
 					startDate.setEnabled(false);
 					EndDay.setEnabled(false);
+					startDate.setValue(null);
+					EndDay.setValue(null);
 					daysBefore.setEnabled(true);
 					daysAfter.setEnabled(false);
+					daysAfter.setValue("");
 					if (elementData.getDayBefore() != null)
 						daysBefore.setValue(elementData.getDayBefore().toString());
 					referenceEventValue.setValue(null);

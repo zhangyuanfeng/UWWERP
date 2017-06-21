@@ -320,10 +320,11 @@ public class ApproveFile {
 					tmp.put("${costAmount}", df.format(amountOdd));
 				}
 				
-				if (iRole.equals(cRole))
-					costAmount = costAmount.add(new BigDecimal(amountOdd));
-				else
-					costAmount = costAmount.subtract(new BigDecimal(amountOdd));
+				if (iRole.equals(cRole)) {
+					costAmount = costAmount.add(new BigDecimal(amountOdd)).setScale(2, BigDecimal.ROUND_HALF_UP);
+				} else {
+					costAmount = costAmount.subtract(new BigDecimal(amountOdd)).setScale(2, BigDecimal.ROUND_HALF_UP);
+				}
 			}
 		}
 
@@ -376,6 +377,24 @@ public class ApproveFile {
 		
 		costTmp.put("${costCenter}", "Cost Total Amount");
 		costTmp.put("${costAmount}", df.format(costAmount));
+			
+		// 计算 Unit Price
+		String quantity = StringUtils.ObjectToString(main.get("${quantity}"));
+		String quantityDry = StringUtils.ObjectToString(main.get("${quantityDry}"));
+		String uint = StringUtils.ObjectToString(main.get("${priceUint}"));
+//		if (uint.toLowerCase().equals("dmt")) {
+			if (quantityDry.matches("^\\d+(.\\d*)?$") && NumberUtils.parseFloat(quantityDry)!=0) {
+				BigDecimal price = totalShipmentValue.divide(new BigDecimal(quantityDry), 2, BigDecimal.ROUND_HALF_UP);
+				
+				main.put("${unitPrice}", price.toString());
+			}
+//		} else {
+//			if (quantity.matches("^\\d+(.\\d*)?$") && NumberUtils.parseFloat(quantity)!=0) {
+//				BigDecimal price = totalShipmentValue.divide(new BigDecimal(quantity), 2, BigDecimal.ROUND_HALF_UP);
+//
+//				main.put("${unitPrice}", price.toString());
+//			}
+//		}
 		
 		// Offset Invoice
 		Map<String, List<Map<String, String>>> offsetInvoiceList = new HashMap<>();
@@ -646,6 +665,15 @@ public class ApproveFile {
 				tmp.put("${chemicalValueCIQ}", value[1].toString());
 				tmp.put("${chemicalValueStt}", value[2].toString());
 				tmp.put("${chemicalValue}", value[3].toString());
+				
+				if (componentCode.toLowerCase().equals("moisture")) {
+					if (contractIndex == index) {
+						main.put("${MoistureLP}", value[0].toString());
+						main.put("${MoistureCIQ}", value[1].toString());
+						main.put("${MoistureStt}", value[2].toString());
+						main.put("${Moisture}", value[3].toString());
+					}
+				}
 				break;
 			case ItemConstants.ITEM_PHYSICAL_COMPONENT:
 				tmp.put("${physicalParam}", componentCode);
@@ -666,7 +694,10 @@ public class ApproveFile {
 					tmp.put("${quantityCIQ}", value[1].toString());
 					tmp.put("${quantityStt}", value[2].toString());
 					tmp.put("${quantity}", value[3].toString());
-
+					
+					if (contractIndex == index) {
+						main.put("${quantity}", value[3].toString());
+					}
 				}
 				break;
 			default:

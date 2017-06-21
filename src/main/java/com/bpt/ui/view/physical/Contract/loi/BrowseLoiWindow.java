@@ -185,10 +185,10 @@ public class BrowseLoiWindow extends Window {
 			importDeliverValue.setValue(contract.getCounterpartyId());
 		}
 		
-		// æ˜¾ç¤ºè¯¥paymentçš„é™„ä»¶
+		// ÏÔÊ¾¸ÃpaymentµÄ¸½¼ş
 		attachmentTable.setPageLength(attachmentTable.getItemIds().size());
 		loiEventFileContainer.removeAllItems();
-		// æŸ¥è¯¢è¯¥åˆåŒçš„é™„ä»¶
+		// ²éÑ¯¸ÃºÏÍ¬µÄ¸½¼ş
 		List<ContractEventFile> list = contractEventFileService.findByEventLinkTypeAndEventLinkId("LOI",
 				loi.getId());
 		contractEventFileList.addAll(list);
@@ -215,12 +215,12 @@ public class BrowseLoiWindow extends Window {
 		mainLayout.addComponent(basicInfoPanel);
 		mainLayout.setExpandRatio(basicInfoPanel, 1.0f);
 		
-		// è¾“å…¥ç»„ä»¶
+		// ÊäÈë×é¼ş
 		GridLayout gridLayout = buildGridLayout();
 
 		basicInfoPanel.addBodyContent(gridLayout);
 		
-		// é™„ä»¶ä¸Šä¼ ä¸»å¸ƒå±€
+		// ¸½¼şÉÏ´«Ö÷²¼¾Ö
 		VerticalLayout attachmentLayout = new VerticalLayout();
 		attachmentLayout.setSpacing(true);
 
@@ -232,14 +232,14 @@ public class BrowseLoiWindow extends Window {
 		upload.addStyleName("erp-primary");
 
 		/**
-		 * æ–‡ä»¶è¡¨æ ¼å±•ç¤º
+		 * ÎÄ¼ş±í¸ñÕ¹Ê¾
 		*/
 		attachmentTable = new Table();
 		attachmentTable.addStyleName("erp-table erp-table-striped");
 		attachmentTable.setWidth("100%");
 		attachmentTable.setPageLength(3);								
 
-		// é…ç½®æ–‡ä»¶åˆ—è¡¨
+		// ÅäÖÃÎÄ¼şÁĞ±í
 		loiEventFileContainer = new BeanItemContainer<ContractEventFile>(ContractEventFile.class);
 		attachmentTable.setContainerDataSource(loiEventFileContainer);
 		attachmentTable.setColumnHeader("fileName", StringConstants.FILE_NAME);
@@ -248,7 +248,7 @@ public class BrowseLoiWindow extends Window {
 		attachmentTable.setColumnHeader("uploadTime", StringConstants.File_Upload_Time);
 		attachmentTable.setColumnHeader("action", StringConstants.ACTION);
 
-		// æ–‡ä»¶åˆ—è¡¨
+		// ÎÄ¼şÁĞ±í
 		attachmentTable.addGeneratedColumn("upLoadUser", new ColumnGenerator() {
 			@Override
 			public Object generateCell(Table source, Object itemId, Object columnId) {
@@ -260,20 +260,20 @@ public class BrowseLoiWindow extends Window {
 			}
 		});
 		
-		// é™„ä»¶ç±»å‹
+		// ¸½¼şÀàĞÍ
 		attachmentTable.addGeneratedColumn("attachmentType", new ColumnGenerator() {
 			@Override
 			public Object generateCell(Table source, Object itemId, Object columnId) {
 				ContractEventFile contractEventFile = (ContractEventFile) itemId;
 				BeanItemContainer<Item> itemContainer = new BeanItemContainer<Item>(Item.class);
 				itemContainer.addAll(updateTable());
-				// åˆåŒç±»å‹çš„ä¸‹æ‹‰æ¡†
+				// ºÏÍ¬ÀàĞÍµÄÏÂÀ­¿ò
 				ComboBox typeBox = new ComboBox();
 				typeBox.setContainerDataSource(itemContainer);
 				typeBox.setItemCaptionMode(ItemCaptionMode.PROPERTY);
 				typeBox.setItemCaptionPropertyId("name");
 				typeBox.setEnabled(false);
-				// å¦‚æœæ•°æ®åº“è¯¥é™„ä»¶ç±»å‹å·²å­˜å…¥ï¼Œåˆ™å–å‡º
+				// Èç¹ûÊı¾İ¿â¸Ã¸½¼şÀàĞÍÒÑ´æÈë£¬ÔòÈ¡³ö
 				typeBox.setValue(contractEventFile.getAttachmentType());
 				return typeBox;
 
@@ -303,15 +303,15 @@ public class BrowseLoiWindow extends Window {
 				String newName = contractEventFile.getFileLocation();
 
 				FileDownloader fileDownloader = null;
-				// è€ƒè™‘åˆ°æš‚æ—¶å¯èƒ½è¿˜æ²¡æœ‰ä¿å­˜åˆ°FTPä»¥åŠæ•°æ®åº“ä¸­ï¼Œæ‰€ä»¥å…ˆåˆ¤æ–­
-				if (contractEventFile.getId() == null) { // æœªå­˜åˆ°FTPåŠæ•°æ®åº“
+				// ¿¼ÂÇµ½ÔİÊ±¿ÉÄÜ»¹Ã»ÓĞ±£´æµ½FTPÒÔ¼°Êı¾İ¿âÖĞ£¬ËùÒÔÏÈÅĞ¶Ï
+				if (contractEventFile.getId() == null) { // Î´´æµ½FTP¼°Êı¾İ¿â
 					fileDownloader = new FileDownloader(new StreamResource(new StreamResource.StreamSource() {
 						@Override
 						public InputStream getStream() {
 							return new ByteArrayInputStream(contractEventFileMap.get(contractEventFile));
 						}
 					}, oldname));
-				} else { // æœªå­˜åˆ°FTPåŠæ•°æ®åº“
+				} else { // Î´´æµ½FTP¼°Êı¾İ¿â
 					fileDownloader = new FileDownloader(
 						new StreamResource(context.getBean(FtpSource.class, newName), oldname));
 				}
@@ -330,7 +330,7 @@ public class BrowseLoiWindow extends Window {
 
 		mainLayout.addComponent(attachmentLayout);
 		
-		// ä¸‹è½½æŒ‰é’®
+		// ÏÂÔØ°´Å¥
 		HorizontalLayout actionLayout = new HorizontalLayout();
 		mainLayout.addComponents(actionLayout);
 		mainLayout.setComponentAlignment(actionLayout, Alignment.MIDDLE_CENTER);
@@ -450,10 +450,10 @@ public class BrowseLoiWindow extends Window {
 //			importDeliverValue.setValue(contract.getCounterpartyId());
 //		}
 //		
-//		// æ˜¾ç¤ºè¯¥paymentçš„é™„ä»¶
+//		// ÏÔÊ¾¸ÃpaymentµÄ¸½¼ş
 //		attachmentTable.setPageLength(attachmentTable.getItemIds().size());
 //		loiEventFileContainer.removeAllItems();
-//		// æŸ¥è¯¢è¯¥åˆåŒçš„é™„ä»¶
+//		// ²éÑ¯¸ÃºÏÍ¬µÄ¸½¼ş
 //		List<ContractEventFile> list = contractEventFileService.findByEventLinkTypeAndEventLinkId("LOI",
 //				loi.getId());
 //		contractEventFileList.addAll(list);
@@ -478,12 +478,12 @@ public class BrowseLoiWindow extends Window {
 //		mainLayout.addComponent(basicInfoPanel);
 //		mainLayout.setExpandRatio(basicInfoPanel, 1.0f);
 //		
-//		// è¾“å…¥ç»„ä»¶
+//		// ÊäÈë×é¼ş
 //		GridLayout gridLayout = buildGridLayout();
 //
 //		basicInfoPanel.addBodyContent(gridLayout);
 //		
-//		// é™„ä»¶ä¸Šä¼ ä¸»å¸ƒå±€
+//		// ¸½¼şÉÏ´«Ö÷²¼¾Ö
 //		VerticalLayout attachmentLayout = new VerticalLayout();
 //		attachmentLayout.setSpacing(true);
 //
@@ -495,14 +495,14 @@ public class BrowseLoiWindow extends Window {
 //		upload.addStyleName("erp-primary");
 //
 //		/**
-//		 * æ–‡ä»¶è¡¨æ ¼å±•ç¤º
+//		 * ÎÄ¼ş±í¸ñÕ¹Ê¾
 //		*/
 //		attachmentTable = new Table();
 //		attachmentTable.addStyleName("erp-table erp-table-striped");
 //		attachmentTable.setWidth("100%");
 //		attachmentTable.setPageLength(3);								
 //
-//		// é…ç½®æ–‡ä»¶åˆ—è¡¨
+//		// ÅäÖÃÎÄ¼şÁĞ±í
 //		loiEventFileContainer = new BeanItemContainer<ContractEventFile>(ContractEventFile.class);
 //		attachmentTable.setContainerDataSource(loiEventFileContainer);
 //		attachmentTable.setColumnHeader("fileName", StringConstants.FILE_NAME);
@@ -511,7 +511,7 @@ public class BrowseLoiWindow extends Window {
 //		attachmentTable.setColumnHeader("uploadTime", StringConstants.File_Upload_Time);
 //		attachmentTable.setColumnHeader("action", StringConstants.ACTION);
 //
-//		// æ–‡ä»¶åˆ—è¡¨
+//		// ÎÄ¼şÁĞ±í
 //		attachmentTable.addGeneratedColumn("upLoadUser", new ColumnGenerator() {
 //			@Override
 //			public Object generateCell(Table source, Object itemId, Object columnId) {
@@ -523,20 +523,20 @@ public class BrowseLoiWindow extends Window {
 //			}
 //		});
 //		
-//		// é™„ä»¶ç±»å‹
+//		// ¸½¼şÀàĞÍ
 //		attachmentTable.addGeneratedColumn("attachmentType", new ColumnGenerator() {
 //			@Override
 //			public Object generateCell(Table source, Object itemId, Object columnId) {
 //				ContractEventFile contractEventFile = (ContractEventFile) itemId;
 //				BeanItemContainer<Item> itemContainer = new BeanItemContainer<Item>(Item.class);
 //				itemContainer.addAll(updateTable());
-//				// åˆåŒç±»å‹çš„ä¸‹æ‹‰æ¡†
+//				// ºÏÍ¬ÀàĞÍµÄÏÂÀ­¿ò
 //				ComboBox typeBox = new ComboBox();
 //				typeBox.setContainerDataSource(itemContainer);
 //				typeBox.setItemCaptionMode(ItemCaptionMode.PROPERTY);
 //				typeBox.setItemCaptionPropertyId("name");
 //				typeBox.setEnabled(false);
-//				// å¦‚æœæ•°æ®åº“è¯¥é™„ä»¶ç±»å‹å·²å­˜å…¥ï¼Œåˆ™å–å‡º
+//				// Èç¹ûÊı¾İ¿â¸Ã¸½¼şÀàĞÍÒÑ´æÈë£¬ÔòÈ¡³ö
 //				typeBox.setValue(contractEventFile.getAttachmentType());
 //				return typeBox;
 //
@@ -566,15 +566,15 @@ public class BrowseLoiWindow extends Window {
 //				String newName = contractEventFile.getFileLocation();
 //
 //				FileDownloader fileDownloader = null;
-//				// è€ƒè™‘åˆ°æš‚æ—¶å¯èƒ½è¿˜æ²¡æœ‰ä¿å­˜åˆ°FTPä»¥åŠæ•°æ®åº“ä¸­ï¼Œæ‰€ä»¥å…ˆåˆ¤æ–­
-//				if (contractEventFile.getId() == null) { // æœªå­˜åˆ°FTPåŠæ•°æ®åº“
+//				// ¿¼ÂÇµ½ÔİÊ±¿ÉÄÜ»¹Ã»ÓĞ±£´æµ½FTPÒÔ¼°Êı¾İ¿âÖĞ£¬ËùÒÔÏÈÅĞ¶Ï
+//				if (contractEventFile.getId() == null) { // Î´´æµ½FTP¼°Êı¾İ¿â
 //					fileDownloader = new FileDownloader(new StreamResource(new StreamResource.StreamSource() {
 //						@Override
 //						public InputStream getStream() {
 //							return new ByteArrayInputStream(contractEventFileMap.get(contractEventFile));
 //						}
 //					}, oldname));
-//				} else { // æœªå­˜åˆ°FTPåŠæ•°æ®åº“
+//				} else { // Î´´æµ½FTP¼°Êı¾İ¿â
 //					fileDownloader = new FileDownloader(
 //						new StreamResource(context.getBean(FtpSource.class, newName), oldname));
 //				}
@@ -596,12 +596,12 @@ public class BrowseLoiWindow extends Window {
 //	}
 //
 //	private GridLayout buildGridLayout() {
-//		// è¡¨å•å¸ƒå±€
+//		// ±íµ¥²¼¾Ö
 //		GridLayout gridLayout = new GridLayout(6, 7);
 //		gridLayout.setSpacing(true);
 //		gridLayout.addStyleName("erp-form-view");
 //		gridLayout.setWidth("100%");
-//		// ç¼–å·
+//		// ±àºÅ
 //		Label resourceLabel = new Label(StringConstants.RESOURCE_REF);
 //		resourceLabel.addStyleName("erp-form-label");
 //		gridLayout.addComponent(resourceLabel, 0, 0);
@@ -645,7 +645,7 @@ public class BrowseLoiWindow extends Window {
 //			}
 //		});
 //
-//		// èˆ¹å
+//		// ´¬Ãû
 //		Label vesselLabel = new Label(StringConstants.Vessel);
 //		vesselLabel.addStyleName("erp-form-label");
 //		gridLayout.addComponent(vesselLabel, 2, 0);
@@ -653,7 +653,7 @@ public class BrowseLoiWindow extends Window {
 //		vesselValue = new Label();	
 //		gridLayout.addComponent(vesselValue, 3, 0);
 //		
-//		//å“å
+//		//Æ·Ãû
 //		Label comodityLabel = new Label(StringConstants.Brand);
 //		comodityLabel.addStyleName("erp-form-label");
 //		gridLayout.addComponent(comodityLabel, 4, 0);
@@ -661,7 +661,7 @@ public class BrowseLoiWindow extends Window {
 //		brandValue = new Label();
 //		gridLayout.addComponent(brandValue, 5, 0);
 //		
-//		//æå•æ—¥
+//		//Ìáµ¥ÈÕ
 //		Label blDateLabel = new Label(StringConstants.BL_Date);
 //		blDateLabel.addStyleName("erp-form-label");
 //		gridLayout.addComponent(blDateLabel, 2, 1);
@@ -669,7 +669,7 @@ public class BrowseLoiWindow extends Window {
 //		blDateValue = new Label();
 //		gridLayout.addComponent(blDateValue, 3, 1);
 //		
-//		//å¸æ¸¯
+//		//Ğ¶¸Û
 //		Label disportLabel = new Label(StringConstants.Port_of_Discharge);
 //		disportLabel.addStyleName("erp-form-label");
 //		gridLayout.addComponent(disportLabel, 0, 1);
@@ -746,7 +746,7 @@ public class BrowseLoiWindow extends Window {
 //			
 //		});
 //		
-//		//æå•é‡
+//		//Ìáµ¥Á¿
 //		Label blAmountLabel = new Label(StringConstants.BL_Amount);
 //		blAmountLabel.addStyleName("erp-form-label");
 //		gridLayout.addComponent(blAmountLabel, 4, 1);
@@ -754,7 +754,7 @@ public class BrowseLoiWindow extends Window {
 //		blAmountValue = new Label();
 //		gridLayout.addComponent(blAmountValue, 5, 1);
 //		
-//		// ä»£ç†
+//		// ´úÀí
 //		Label agentLabel = new Label(StringConstants.Agent);
 //		agentLabel.addStyleName("erp-form-label");
 //		gridLayout.addComponent(agentLabel, 0, 2);
@@ -762,7 +762,7 @@ public class BrowseLoiWindow extends Window {
 //		agentValue = new Label();
 //		gridLayout.addComponent(agentValue, 1,2);
 //
-//		//ä»£ç†æå
+//		//´úÀíÌáÃû
 //		Label agentNominationLabel = new Label(StringConstants.Agent_Nominator);
 //		agentNominationLabel.addStyleName("erp-form-label");
 //		gridLayout.addComponent(agentNominationLabel, 2, 2);
@@ -770,7 +770,7 @@ public class BrowseLoiWindow extends Window {
 //		agentNominationValue = new Label();
 //		gridLayout.addComponent(agentNominationValue, 3, 2);
 //		
-//		//èˆ¹åŠ¨æ€
+//		//´¬¶¯Ì¬
 //		Label vesselMovementLabel = new Label(StringConstants.Vessel_Movement);
 //		vesselMovementLabel.addStyleName("erp-form-label");
 //		gridLayout.addComponent(vesselMovementLabel, 4, 2);
@@ -778,7 +778,7 @@ public class BrowseLoiWindow extends Window {
 //		vesselMovementValue = new Label();
 //		gridLayout.addComponent(vesselMovementValue, 5, 2);
 //		
-//		//åˆåŒæ–¹
+//		//ºÏÍ¬·½
 //		Label counterPartyLabel = new Label(StringConstants.COUNTER_PARTY);
 //		counterPartyLabel.addStyleName("erp-form-label");
 //		gridLayout.addComponent(counterPartyLabel, 0, 3);
@@ -786,7 +786,7 @@ public class BrowseLoiWindow extends Window {
 //		counterPartyValue = new Label();	
 //		gridLayout.addComponent(counterPartyValue, 1, 3);
 //
-//		//å¼€è¯æ–¹
+//		//¿ªÖ¤·½
 //		Label lcCounterPartyLabel = new Label(StringConstants.LC_ISSUER);
 //		lcCounterPartyLabel.addStyleName("erp-form-label");
 //		gridLayout.addComponent(lcCounterPartyLabel, 2, 3);
@@ -794,7 +794,7 @@ public class BrowseLoiWindow extends Window {
 //		lcCounterPartyValue = new Label();	
 //		gridLayout.addComponent(lcCounterPartyValue, 3, 3);
 //		
-//		//å¼€è¯çŠ¶æ€
+//		//¿ªÖ¤×´Ì¬
 //		Label lcStatusLabel = new Label(StringConstants.LC_Status);
 //		lcStatusLabel.addStyleName("erp-form-label");
 //		gridLayout.addComponent(lcStatusLabel, 4, 3);
@@ -802,7 +802,7 @@ public class BrowseLoiWindow extends Window {
 //		lcStatusValue = new Label();
 //		gridLayout.addComponent(lcStatusValue, 5, 3);
 //
-//		// ä¸‹å®¶ç­¾å‘
+//		// ÏÂ¼ÒÇ©·¢
 //		Label deliverLabel = new Label(StringConstants.Export_Deliver);
 //		deliverLabel.addStyleName("erp-form-label");
 //		gridLayout.addComponent(deliverLabel, 0, 4);
@@ -819,7 +819,7 @@ public class BrowseLoiWindow extends Window {
 //		deliverValue.setNullSelectionAllowed(false);
 //		gridLayout.addComponent(deliverValue, 1, 4);
 //		
-//		// ä¸‹å®¶æ¥å—
+//		// ÏÂ¼Ò½ÓÊÜ
 //		Label issuerLabel = new Label(StringConstants.Export_Issuer);
 //		issuerLabel.addStyleName("erp-form-label");
 //		gridLayout.addComponent(issuerLabel, 2, 4);
@@ -832,7 +832,7 @@ public class BrowseLoiWindow extends Window {
 //		issuerValue.setNullSelectionAllowed(false);
 //		gridLayout.addComponent(issuerValue, 3, 4);
 //		
-//		// ä¸‹å®¶ç­¾å‘
+//		// ÏÂ¼ÒÇ©·¢
 //		Label importDeliverLabel = new Label(StringConstants.Import_Deliver);
 //		importDeliverLabel.addStyleName("erp-form-label");
 //		gridLayout.addComponent(importDeliverLabel, 0, 5);
@@ -845,7 +845,7 @@ public class BrowseLoiWindow extends Window {
 //		importDeliverValue.setNullSelectionAllowed(false);
 //		gridLayout.addComponent(importDeliverValue, 1, 5);
 //		
-//		// ä¸‹å®¶æ¥å—
+//		// ÏÂ¼Ò½ÓÊÜ
 //		Label importIssuerLabel = new Label(StringConstants.Import_Issuer);
 //		importIssuerLabel.addStyleName("erp-form-label");
 //		gridLayout.addComponent(importIssuerLabel, 2, 5);
@@ -858,7 +858,7 @@ public class BrowseLoiWindow extends Window {
 //		importIssuerValue.setNullSelectionAllowed(false);
 //		gridLayout.addComponent(importIssuerValue, 3, 5);
 //
-//		// çŠ¶æ€
+//		// ×´Ì¬
 //		Label remarkLabel = new Label(StringConstants.Remark);
 //		importIssuerLabel.addStyleName("erp-form-label");
 //		gridLayout.addComponent(remarkLabel, 0, 6);
@@ -885,12 +885,12 @@ public class BrowseLoiWindow extends Window {
 //	}
 
 	private GridLayout buildGridLayout() {
-		// è¡¨å•å¸ƒå±€
+		// ±íµ¥²¼¾Ö
 		GridLayout gridLayout = new GridLayout(6, 7);
 		gridLayout.setSpacing(true);
 		gridLayout.addStyleName("erp-form-view");
 		gridLayout.setWidth("100%");
-		// ç¼–å·
+		// ±àºÅ
 		Label resourceLabel = new Label(StringConstants.RESOURCE_REF);
 		resourceLabel.addStyleName("erp-form-label");
 		gridLayout.addComponent(resourceLabel, 0, 0);
@@ -934,7 +934,7 @@ public class BrowseLoiWindow extends Window {
 			}
 		});
 
-		// èˆ¹å
+		// ´¬Ãû
 		Label vesselLabel = new Label(StringConstants.Vessel);
 		vesselLabel.addStyleName("erp-form-label");
 		gridLayout.addComponent(vesselLabel, 2, 0);
@@ -942,7 +942,7 @@ public class BrowseLoiWindow extends Window {
 		vesselValue = new Label();	
 		gridLayout.addComponent(vesselValue, 3, 0);
 		
-		//å“å
+		//Æ·Ãû
 		Label comodityLabel = new Label(StringConstants.Brand);
 		comodityLabel.addStyleName("erp-form-label");
 		gridLayout.addComponent(comodityLabel, 4, 0);
@@ -950,7 +950,7 @@ public class BrowseLoiWindow extends Window {
 		brandValue = new Label();
 		gridLayout.addComponent(brandValue, 5, 0);
 		
-		//æå•æ—¥
+		//Ìáµ¥ÈÕ
 		Label blDateLabel = new Label(StringConstants.BL_Date);
 		blDateLabel.addStyleName("erp-form-label");
 		gridLayout.addComponent(blDateLabel, 2, 1);
@@ -958,7 +958,7 @@ public class BrowseLoiWindow extends Window {
 		blDateValue = new Label();
 		gridLayout.addComponent(blDateValue, 3, 1);
 		
-		//å¸æ¸¯
+		//Ğ¶¸Û
 		Label disportLabel = new Label(StringConstants.Port_of_Discharge);
 		disportLabel.addStyleName("erp-form-label");
 		gridLayout.addComponent(disportLabel, 0, 1);
@@ -1035,7 +1035,7 @@ public class BrowseLoiWindow extends Window {
 			
 		});
 		
-		//æå•é‡
+		//Ìáµ¥Á¿
 		Label blAmountLabel = new Label(StringConstants.BL_Amount);
 		blAmountLabel.addStyleName("erp-form-label");
 		gridLayout.addComponent(blAmountLabel, 4, 1);
@@ -1043,7 +1043,7 @@ public class BrowseLoiWindow extends Window {
 		blAmountValue = new Label();
 		gridLayout.addComponent(blAmountValue, 5, 1);
 		
-		// ä»£ç†
+		// ´úÀí
 		Label agentLabel = new Label(StringConstants.Agent);
 		agentLabel.addStyleName("erp-form-label");
 		gridLayout.addComponent(agentLabel, 0, 2);
@@ -1051,7 +1051,7 @@ public class BrowseLoiWindow extends Window {
 		agentValue = new Label();
 		gridLayout.addComponent(agentValue, 1,2);
 
-		//ä»£ç†æå
+		//´úÀíÌáÃû
 		Label agentNominationLabel = new Label(StringConstants.Agent_Nominator);
 		agentNominationLabel.addStyleName("erp-form-label");
 		gridLayout.addComponent(agentNominationLabel, 2, 2);
@@ -1059,7 +1059,7 @@ public class BrowseLoiWindow extends Window {
 		agentNominationValue = new Label();
 		gridLayout.addComponent(agentNominationValue, 3, 2);
 		
-		//èˆ¹åŠ¨æ€
+		//´¬¶¯Ì¬
 		Label vesselMovementLabel = new Label(StringConstants.Vessel_Movement);
 		vesselMovementLabel.addStyleName("erp-form-label");
 		gridLayout.addComponent(vesselMovementLabel, 4, 2);
@@ -1067,7 +1067,7 @@ public class BrowseLoiWindow extends Window {
 		vesselMovementValue = new Label();
 		gridLayout.addComponent(vesselMovementValue, 5, 2);
 		
-		//åˆåŒæ–¹
+		//ºÏÍ¬·½
 		Label counterPartyLabel = new Label(StringConstants.COUNTER_PARTY);
 		counterPartyLabel.addStyleName("erp-form-label");
 		gridLayout.addComponent(counterPartyLabel, 0, 3);
@@ -1075,7 +1075,7 @@ public class BrowseLoiWindow extends Window {
 		counterPartyValue = new Label();	
 		gridLayout.addComponent(counterPartyValue, 1, 3);
 
-		//å¼€è¯æ–¹
+		//¿ªÖ¤·½
 		Label lcCounterPartyLabel = new Label(StringConstants.LC_ISSUER);
 		lcCounterPartyLabel.addStyleName("erp-form-label");
 		gridLayout.addComponent(lcCounterPartyLabel, 2, 3);
@@ -1083,7 +1083,7 @@ public class BrowseLoiWindow extends Window {
 		lcCounterPartyValue = new Label();	
 		gridLayout.addComponent(lcCounterPartyValue, 3, 3);
 		
-		//å¼€è¯çŠ¶æ€
+		//¿ªÖ¤×´Ì¬
 		Label lcStatusLabel = new Label(StringConstants.LC_Status);
 		lcStatusLabel.addStyleName("erp-form-label");
 		gridLayout.addComponent(lcStatusLabel, 4, 3);
@@ -1091,7 +1091,7 @@ public class BrowseLoiWindow extends Window {
 		lcStatusValue = new Label();
 		gridLayout.addComponent(lcStatusValue, 5, 3);
 
-		// ä¸‹å®¶ç­¾å‘
+		// ÏÂ¼ÒÇ©·¢
 		Label deliverLabel = new Label(StringConstants.Export_Deliver);
 		deliverLabel.addStyleName("erp-form-label");
 		gridLayout.addComponent(deliverLabel, 0, 4);
@@ -1108,7 +1108,7 @@ public class BrowseLoiWindow extends Window {
 		deliverValue.setNullSelectionAllowed(false);
 		gridLayout.addComponent(deliverValue, 1, 4);
 		
-		// ä¸‹å®¶æ¥å—
+		// ÏÂ¼Ò½ÓÊÜ
 		Label issuerLabel = new Label(StringConstants.Export_Issuer);
 		issuerLabel.addStyleName("erp-form-label");
 		gridLayout.addComponent(issuerLabel, 2, 4);
@@ -1121,7 +1121,7 @@ public class BrowseLoiWindow extends Window {
 		issuerValue.setNullSelectionAllowed(false);
 		gridLayout.addComponent(issuerValue, 3, 4);
 		
-		// ä¸‹å®¶ç­¾å‘
+		// ÏÂ¼ÒÇ©·¢
 		Label importDeliverLabel = new Label(StringConstants.Import_Deliver);
 		importDeliverLabel.addStyleName("erp-form-label");
 		gridLayout.addComponent(importDeliverLabel, 0, 5);
@@ -1134,7 +1134,7 @@ public class BrowseLoiWindow extends Window {
 		importDeliverValue.setNullSelectionAllowed(false);
 		gridLayout.addComponent(importDeliverValue, 1, 5);
 		
-		// ä¸‹å®¶æ¥å—
+		// ÏÂ¼Ò½ÓÊÜ
 		Label importIssuerLabel = new Label(StringConstants.Import_Issuer);
 		importIssuerLabel.addStyleName("erp-form-label");
 		gridLayout.addComponent(importIssuerLabel, 2, 5);
@@ -1147,7 +1147,7 @@ public class BrowseLoiWindow extends Window {
 		importIssuerValue.setNullSelectionAllowed(false);
 		gridLayout.addComponent(importIssuerValue, 3, 5);
 
-		// çŠ¶æ€
+		// ×´Ì¬
 		Label remarkLabel = new Label(StringConstants.Remark);
 		importIssuerLabel.addStyleName("erp-form-label");
 		gridLayout.addComponent(remarkLabel, 0, 6);
@@ -1174,15 +1174,15 @@ public class BrowseLoiWindow extends Window {
 	}
 
 	private void download() {
-		// æ¨¡ç‰ˆåç§°
+		// Ä£°æÃû³Æ
 		String templateName = "LOI_Issue_Guarantee.docx";
 		String getResourceRef = loi.getResource() == null ? "" : loi.getResource().getResourceRef();
-		// æ¨¡ç‰ˆ
+		// Ä£°æ
 		WordTemplate wordTemplate = (WordTemplate) context.getBean(WordTemplate.class);
 		IssueContactSheet issueContactSheet = context.getBean(IssueContactSheet.class);
 		wordTemplate.initData(issueContactSheet.getConfig(loi), templateName);
-		// ä¸‹è½½æº
-		StreamResource streamResource = new StreamResource(wordTemplate, getResourceRef + "ç­¾å‘å¸è´§ä¿å‡½è”ç³»å•.docx");
+		// ÏÂÔØÔ´
+		StreamResource streamResource = new StreamResource(wordTemplate, getResourceRef + "Ç©·¢Ğ¶»õ±£º¯ÁªÏµµ¥.docx");
 		FileDownloader downloader = new FileDownloader(streamResource);
 		downloader.extend(downloadFile);
 	}
