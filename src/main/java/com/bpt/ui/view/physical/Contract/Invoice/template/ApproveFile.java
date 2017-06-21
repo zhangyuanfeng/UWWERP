@@ -320,10 +320,12 @@ public class ApproveFile {
 					tmp.put("${costAmount}", df.format(amountOdd));
 				}
 				
-				if (iRole.equals(cRole))
-					costAmount = costAmount.add(new BigDecimal(amountOdd));
-				else
-					costAmount = costAmount.subtract(new BigDecimal(amountOdd));
+
+				if (iRole.equals(cRole)) {
+					costAmount = costAmount.add(new BigDecimal(amountOdd)).setScale(2, BigDecimal.ROUND_HALF_UP);
+				} else {
+					costAmount = costAmount.subtract(new BigDecimal(amountOdd)).setScale(2, BigDecimal.ROUND_HALF_UP);
+				}
 			}
 		}
 
@@ -344,8 +346,8 @@ public class ApproveFile {
 
 		main.put("${totalShipmentValue}", df.format(totalShipmentValue));
 		main.put("${cargoValue}", df.format(totalShipmentValue.setScale(2, BigDecimal.ROUND_HALF_UP)));
-
-		// **PCT OF SHIPMENT VALUE
+		
+		// **PCT OF SHIPMENT VALUE 
 		costTmp = new HashMap<String, String>();
 		costTmpList.add(costTmp);
 		
@@ -375,6 +377,7 @@ public class ApproveFile {
 		
 		costTmp.put("${costCenter}", "Cost Total Amount");
 		costTmp.put("${costAmount}", df.format(costAmount));
+
 		
 		// Offset Invoice
 		Map<String, List<Map<String, String>>> offsetInvoiceList = new HashMap<>();
@@ -645,6 +648,7 @@ public class ApproveFile {
 				tmp.put("${chemicalValueCIQ}", value[1].toString());
 				tmp.put("${chemicalValueStt}", value[2].toString());
 				tmp.put("${chemicalValue}", value[3].toString());
+
 				break;
 			case ItemConstants.ITEM_PHYSICAL_COMPONENT:
 				tmp.put("${physicalParam}", componentCode);

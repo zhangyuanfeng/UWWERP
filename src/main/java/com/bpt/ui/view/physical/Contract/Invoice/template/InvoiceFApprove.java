@@ -29,6 +29,7 @@ public class InvoiceFApprove extends ApproveFile {
 		if (ObjectUtils.isEmpty(map))
 			return map;
 		
+
 		Map<String, List<Map<String, String>>> blList = (Map<String, List<Map<String, String>>>) map.get("blList");
 		if (!ObjectUtils.isEmpty(blList)) {
 			List<Map<String, String>> blTmpList = (List<Map<String, String>>) blList.get("blList");
