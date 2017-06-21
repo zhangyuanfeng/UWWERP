@@ -17,6 +17,7 @@ import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
 
 import com.bpt.entity.BLDDMapping;
+import com.bpt.entity.Company;
 import com.bpt.entity.Contract;
 import com.bpt.entity.ContractShipmentEvent;
 import com.bpt.entity.Contractresource;
@@ -28,6 +29,7 @@ import com.bpt.entity.Loi;
 import com.bpt.entity.Port;
 import com.bpt.entity.Ship;
 import com.bpt.service.BLDDMappingService;
+import com.bpt.service.CompanyService;
 import com.bpt.service.ContractShipmentEventService;
 import com.bpt.service.DisportDeclarationService;
 import com.bpt.service.LCResourceService;
@@ -47,6 +49,8 @@ public class IssueContactSheet {
 	private BLDDMappingService blDDMappingService;
 	@Autowired
 	private LCResourceService lcResourceService;
+	@Autowired
+	private CompanyService companyService;
     @Autowired
     private HistoryService historyService;
 	
@@ -205,6 +209,8 @@ public class IssueContactSheet {
 		if (loiMain.get("${lcStatus}") == null)
 			loiMain.put("${lcStatus}", "未开证");
 		
+		Company PSU = companyService.findByCode("PSU");
+		
 		if(loi.getIssuer() != null){
 			loiMain.put("${issuer}", loi.getIssuer().getCompanyName());
 		}else{
@@ -214,13 +220,13 @@ public class IssueContactSheet {
 		if(loi.getDeliver() != null){
 			loiMain.put("${deliver}", loi.getDeliver().getCompanyName());
 		}else{
-			loiMain.put("${deliver}", "");
+			loiMain.put("${deliver}", PSU.getCompanyName());
 		}
 		
 		if(loi.getImportIssuer() != null){
 			loiMain.put("${importIssuer}", loi.getImportIssuer().getCompanyName());
 		}else{
-			loiMain.put("${importIssuer}", "");
+			loiMain.put("${importIssuer}", PSU.getCompanyName());
 		}
 		
 		if(loi.getImportDeliver() != null){
