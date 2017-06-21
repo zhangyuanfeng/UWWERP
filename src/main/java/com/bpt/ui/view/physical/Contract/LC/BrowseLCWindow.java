@@ -535,7 +535,7 @@ public class BrowseLCWindow extends Window {
 	
 	public void initBrowseData(Letterofcredit letterofcredit){
 		SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
-		DecimalFormat df = new DecimalFormat("#.00");
+		DecimalFormat df = new DecimalFormat("###,###,###,###.00###");
 		
 		ImportedLabel.setValue(letterofcredit.getImported());
 		if (letterofcredit.getRequestDate() != null)

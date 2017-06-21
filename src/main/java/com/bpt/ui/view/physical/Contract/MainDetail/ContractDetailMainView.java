@@ -2,6 +2,7 @@ package com.bpt.ui.view.physical.Contract.MainDetail;
 
 import java.sql.Timestamp;
 import java.text.DateFormat;
+import java.text.DecimalFormat;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Date;
@@ -1362,7 +1363,9 @@ public class ContractDetailMainView extends CustomComponent {
 		longTermAmountTxt.setRequiredError("Long Term Amount can not be null.");
 		longTermAmountTxt.addValidator(new RegexpValidator("^\\d{1,10}(.\\d{0,3})?$",
 				"The Long Term Amount is a Double and has 1-3 decimal places."));
-		longTermAmountTxt.setValue(NumberUtils.doubleToString(contract.getLongTermAmount()));
+		DecimalFormat decimalFormat = new DecimalFormat("###,###,####,##0.00###");
+		Double dLongTermAmount = contract.getLongTermAmount() == null ? 0 : contract.getLongTermAmount();
+		longTermAmountTxt.setValue(decimalFormat.format(dLongTermAmount));
 
 		longTermAmountTxt.addValueChangeListener(e -> {
 			try {
@@ -2583,7 +2586,9 @@ public class ContractDetailMainView extends CustomComponent {
 
 			if (txt.startsWith("LTC")) {
 				LongTermAmount.setValue("Long Term Amount:");
-				longTermAmount.setValue(NumberUtils.doubleToString(contract.getLongTermAmount()));
+				DecimalFormat df = new DecimalFormat("###,###,####,##0.00###");
+				Double dLongTermAmount = contract.getLongTermAmount() == null ? 0 : contract.getLongTermAmount();
+				longTermAmount.setValue(df.format(dLongTermAmount));
 			}
 		}
 		// contractType.setValue(contract.getContractTypeId().getName());
