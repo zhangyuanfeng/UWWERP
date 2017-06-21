@@ -377,7 +377,7 @@ public class EditCompanyWindowImpl extends Window implements EditCompanyWindow {
 			
 			Company company = presenter.getCompany();
 			
-			if (presenter.getCompany().getCompanyType().getId() == itemService.findByItemGroupAndName(itemGroupService.findByName(ItemGroupConst.Company_Type),ItemConstants.Export_LC_Bank).getId()) {
+			if (presenter.getCompany().getCompanyType().getId().compareTo(itemService.findByItemGroupAndName(itemGroupService.findByName(ItemGroupConst.Company_Type),StringConstants.Export_LC_Bank).getId())==0) {
 				Item it = itemService.findById(ItemConstants.COMPANY_APPROVE);
 				company.setCompanyStatus(it);
 			}
