@@ -163,9 +163,7 @@ public class TrustReceiptSearch extends CustomComponent {
 				} else {
 					settled = 0D;
 				}
-				Double settling = trustReceipt.getSettlingAmt() == null
-						? trustReceipt.getAmount()
-								- (trustReceipt.getSettledAmt() == null ? 0D : trustReceipt.getSettledAmt())
+				Double settling = trustReceipt.getSettlingAmt() == null? trustReceipt.getAmount()- (trustReceipt.getSettledAmt() == null ? 0D : trustReceipt.getSettledAmt())
 						: trustReceipt.getSettlingAmt();
 				Double total = trustReceipt.getAmount();
 				Double remainAmt = total - settled - settling;
@@ -181,10 +179,7 @@ public class TrustReceiptSearch extends CustomComponent {
 			public Object generateCell(CustomTable source, Object itemId, Object columnId) {
 				DecimalFormat df = new DecimalFormat("#0.00");
 				TrustReceiptResponse trustReceipt = (TrustReceiptResponse) itemId;
-				Double initAmt = trustReceipt.getSettlingAmt() == null
-						? trustReceipt.getAmount()
-								- (trustReceipt.getSettledAmt() == null ? 0D : trustReceipt.getSettledAmt())
-						: trustReceipt.getSettlingAmt();
+				Double initAmt = trustReceipt.getSettlingAmt();
 				String SettlingAmt = df.format(new BigDecimal(initAmt));
 				TextField textField = new TextField();
 				textField.setValue(SettlingAmt);
@@ -214,17 +209,10 @@ public class TrustReceiptSearch extends CustomComponent {
 				editBtn.addClickListener(e -> {
 
 					DecimalFormat decimalFormat = new DecimalFormat("###,###,##0.###");
-					System.out.println(table.getItem(trustReceipt).getItemProperty("settlingAmt").getValue());
-					String input = "";
-					if (table.getItem(trustReceipt).getItemProperty("settlingAmt").getValue() == null) {
-						NotificationUtil.error("Settling Amt can not be null.");
-						return;
-					} else {
-						input = decimalFormat.format(table.getItem(trustReceipt).getItemProperty("settlingAmt").getValue());
-					}
-
-					try {
-						UI.getCurrent().addWindow(buildCommitMessageBox(trustReceipt, input));
+                    String input = decimalFormat.format(table.getItem(trustReceipt).getItemProperty("settlingAmt").getValue());
+                    try{
+                    	
+                        UI.getCurrent().addWindow(buildCommitMessageBox(trustReceipt,input));
 
 					} catch (NumberFormatException nfe) {
 						NotificationUtil.errorRedCenter("Format Error : " + input);

@@ -131,7 +131,7 @@ public class TrustReceiptResponse {
 	}
 
 	public Double getSettledAmt() {
-		return settledAmt;
+		return settledAmt == null ? 0D : settledAmt;
 	}
 
 	public void setSettledAmt(Double settledAmt) {
@@ -139,16 +139,11 @@ public class TrustReceiptResponse {
 	}
 
 	public Double getSettlingAmt() {
-		return settlingAmt;
+		return settlingAmt == null ? this.amount - (this.settledAmt == null ? 0D : this.settledAmt) : settlingAmt;
 	}
 
 	public void setSettlingAmt(Double settlingAmt) {
 		this.settlingAmt = settlingAmt;
 	}
-	
-	
-	
-	
-	
 
 }
