@@ -198,7 +198,8 @@ public class ConfirmLoiView extends CustomComponent {
 		download();
 
 		if (!StringUtils.isTrimEmpty(counterPartyValue.getValue())) {
-			if (counterPartyValue.getValue().indexOf("力拓") != -1) {
+			if (counterPartyValue.getValue().indexOf("力拓") != -1
+					|| counterPartyValue.getValue().indexOf("RIO TINTO IRON ORE ASIA PTE LTD") != -1) {
 				downloadExcelFile.setVisible(true);
 			}
 		}
