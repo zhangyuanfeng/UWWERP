@@ -1,9 +1,6 @@
 package com.bpt.ui.view.home;
 
 
-import java.math.BigDecimal;
-import java.util.Date;
-
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 
@@ -21,9 +18,6 @@ import com.vaadin.ui.TabSheet;
 public class HomeView extends TabSheet implements BaseView {
 
 	public final static String HOME_VIEW = "homeView";
-	
-
-    //private ApplicationContext context;
     
     private PendingApproveView PendingApproveSheet;
     
@@ -35,8 +29,9 @@ public class HomeView extends TabSheet implements BaseView {
     
     private MyApprovalTaskView myApproveTaskView;
     
+    private MyRemindTaskView myRemindTaskView;
+    
 	public HomeView(@Autowired ApplicationContext context) {
-		//this.context = context;
 		setSizeFull();
 		
 		addStyleName("erp-tabs2");
@@ -55,7 +50,9 @@ public class HomeView extends TabSheet implements BaseView {
 		
 		myRejectTaskView = context.getBean(MyRejectTaskView.class);
 		addTab(myRejectTaskView);
-
+		
+		myRemindTaskView = context.getBean(MyRemindTaskView.class);
+		addTab(myRemindTaskView);
 		
 		this.addSelectedTabChangeListener(new TabSheet.SelectedTabChangeListener() {
 			public void selectedTabChange(SelectedTabChangeEvent event) {
@@ -71,10 +68,11 @@ public class HomeView extends TabSheet implements BaseView {
 					myApproveTaskView.refresh();
 				}else if(caption.equalsIgnoreCase(StringConstants.My_Approval_Task)){
 					myNoticeView.refresh();
+				}else if(caption.equalsIgnoreCase(StringConstants.My_REMIND_Task)){
+					myRejectTaskView.refresh();
 				}
 			}
-		});
-		
+		});		
 	}
     
 	public void init() {

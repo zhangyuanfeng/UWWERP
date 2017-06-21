@@ -1225,6 +1225,7 @@ public class StringConstants {
 	public static final String My_Reject_Task = "Rejected Task";
 	public static final String My_Approval_Task = "Approval Task";
 	public static final String My_Notice_Task = "Notice";
+	public static final String My_REMIND_Task = "Remind Task";
 	public static final String Submit_By = "Submit By";
 	public static final String Task_Time = "Task Time";
 	public static final String Reject_Time = "Rejected Time";
@@ -1236,6 +1237,7 @@ public class StringConstants {
 	public static final String My_Submit_Task = "My Submitted Task";
 	public static final String Pending_Task = "Pending Task";
 	public static final String Pending_Action_List = "Pending Action List";
+	public static final String REMIND_Action_List = "Remind Action List";
 	public static final String Export = "Export";
 	public static final String BalancePayment_Report = "BalancePayment Report";
 	public static final String Clear = "Clear";
