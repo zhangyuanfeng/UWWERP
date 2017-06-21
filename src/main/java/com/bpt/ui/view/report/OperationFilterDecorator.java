@@ -1,5 +1,5 @@
 package com.bpt.ui.view.report;
- 
+
 import java.io.Serializable;
 import java.text.DateFormat;
 import java.util.Locale;

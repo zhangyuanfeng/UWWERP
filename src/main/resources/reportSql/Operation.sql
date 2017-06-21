@@ -180,7 +180,7 @@ LEFT JOIN (
         disport_declaration.resource_id
 ) ship_agent ON ship_agent.resource_id = contractresource.id
 LEFT JOIN commodity ON commodity.id = contractresource.commodity_id
-LEFT JOIN (
+LEFT JOIN ( 
     SELECT
         issue_date,
         SUM(weight) AS issue_weight,

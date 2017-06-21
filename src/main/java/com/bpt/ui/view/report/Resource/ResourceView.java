@@ -1,5 +1,5 @@
 package com.bpt.ui.view.report.Resource;
- 
+
 import java.math.BigDecimal;
 import java.sql.Date;
 import java.sql.Timestamp;
