@@ -8,6 +8,7 @@ import org.springframework.context.ApplicationContext;
 import com.bpt.entity.Item;
 import com.bpt.ui.view.BaseView;
 import com.bpt.ui.view.physical.PhysicalView;
+import com.bpt.ui.view.physical.confirmPreInsurance.ConfirmPreInsuranceView;
 import com.bpt.ui.view.physical.insurance.requestrespond.InsuranceSearch;
 import com.bpt.ui.view.physical.insurance.requestrespond.PreInsuranceSearch;
 import com.constant.ItemConstants;
@@ -29,10 +30,12 @@ public class InsuranceMainView extends CustomComponent implements BaseView {
 	private ApplicationContext context;
 
 	private InsuranceSearch insuranceSearch;
+	private ConfirmPreInsuranceView confirmPreInsuranceView;
 	private PreInsuranceSearch preInsuranceSearch;
 
 	private void initData() {
 		insuranceSearch.refresh();
+		confirmPreInsuranceView.refresh();
 		preInsuranceSearch.updateData();
 	}
 
@@ -64,7 +67,10 @@ public class InsuranceMainView extends CustomComponent implements BaseView {
 		buyRole.setId(ItemConstants.ITEM_PAYMENT_ROLE_CREDIT);
 		insuranceSearch = context.getBean(InsuranceSearch.class);
 		tabSheet.addTab(insuranceSearch, StringConstants.INSURANCE_LIST);
-
+		
+		confirmPreInsuranceView = context.getBean(ConfirmPreInsuranceView.class);
+		tabSheet.addTab(confirmPreInsuranceView, StringConstants.CONFIRM_PRE_INSURANCE_VIEW);
+		
 		Item selleRole = new Item();
 		selleRole.setId(ItemConstants.ITEM_PAYMENT_ROLE_DEBET);
 		preInsuranceSearch = context.getBean(PreInsuranceSearch.class);

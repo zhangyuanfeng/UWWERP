@@ -173,7 +173,7 @@ public class EditLCWindow extends Window {
 		// Panel panel = new Panel();
 		// panel.setContent(mainLayout);
 		// setContent(panel);
-		setCaption(StringConstants.Edit_Details);
+		setCaption(StringConstants.EDIT);
 		setModal(true);
 		setHeight("700");
 
@@ -583,6 +583,7 @@ public class EditLCWindow extends Window {
 				lc = lcService.save(lc);
 			} else if (lc.getStatus().getId() == eu.getId(LCStatus.issued)) {
 				Item updateToStatus = new Item();
+
 				String settlingAmtVal = settlingAmt.getValue().replace(",","");
 				Double s = Double.parseDouble(settlingAmtVal);
 				if (s.equals(lc.getSettlingAmt())) {
@@ -617,6 +618,7 @@ public class EditLCWindow extends Window {
 		LcResourceMappingContainer = new BeanItemContainer<LcResourceMapping>(LcResourceMapping.class);
 		table.setContainerDataSource(LcResourceMappingContainer);
 
+
 		table.setColumnHeader("contractRef", StringConstants.RESOURCE_REF);
 		// table.setColumnHeader("resourceRef","Resource Ref");
 		table.setColumnHeader("quantity", "Total Quantity");
@@ -625,6 +627,7 @@ public class EditLCWindow extends Window {
 		table.setColumnHeader("ppCalculation", "Provisional Price Calculation");
 		// table.setColumnHeader("totalamount","Total Amount");
 		// table.setColumnHeader("latestShipmentDate","Latest Shipment Date");
+
 
 		table.addGeneratedColumn("contractRef", new ColumnGenerator() { // or
 																		// instead
@@ -645,18 +648,6 @@ public class EditLCWindow extends Window {
 					UI.getCurrent().addWindow(window);
 		    	});
 				return btn;
-
-			}
-		});
-
-
-		table.addGeneratedColumn("resourceRef", new ColumnGenerator() { 
-
-			@Override 
-			public Object generateCell(final Table source, final Object itemId, Object columnId) { 
-				LcResourceMapping elementData = (LcResourceMapping) itemId; 
-				return new Label(elementData.getResource().getResourceRef());
-
 			} });
 
 		table.addGeneratedColumn("quantity", new ColumnGenerator() { 
@@ -720,6 +711,7 @@ public class EditLCWindow extends Window {
 		 */
 		// table.setVisibleColumns("contractRef","quantity","allquantity",
 		// "price","ppCalculation", "latestShipmentDate");
+
 		table.setVisibleColumns("contractRef", "quantity", "allquantity", "price", "ppCalculation");
 		table.setPageLength(table.getItemIds().size());
 

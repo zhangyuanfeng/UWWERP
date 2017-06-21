@@ -109,7 +109,7 @@ public class PayMentView extends CustomComponent implements BaseView {
 		table.setColumnHeader("paymentDueDate", StringConstants.Payment_Due_Date);
 		table.setColumnHeader("paymentDate", StringConstants.Payment_Date);
 		table.setColumnHeader("createTime", StringConstants.Creat_Date);
-        table.setColumnHeader("requester", StringConstants.Requestor);
+		table.setColumnHeader("requester", StringConstants.Requestor);
 		table.setColumnHeader("detail", StringConstants.Detail);
 		table.setColumnHeader("action", StringConstants.ACTION);
 
@@ -160,6 +160,18 @@ public class PayMentView extends CustomComponent implements BaseView {
 
 			}
 		});
+		
+		SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
+		table.addGeneratedColumn("createTime", new ColumnGenerator() {
+			@Override
+			public Object generateCell(final Table source, final Object itemId, Object columnId) {
+				ContractPayment elementData = (ContractPayment) itemId;
+				if (elementData.getCreateTime() == null)
+					return new Label();
+				return new Label(sdf.format(elementData.getCreateTime()));
+
+			}
+		});
 
 		table.addGeneratedColumn("currency", new ColumnGenerator() {
 
@@ -173,18 +185,7 @@ public class PayMentView extends CustomComponent implements BaseView {
 			}
 		});
 		
-		SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
-        table.addGeneratedColumn("createTime", new ColumnGenerator() {
-            @Override
-            public Object generateCell(final Table source, final Object itemId, Object columnId) {
-                ContractPayment elementData = (ContractPayment) itemId;
-                if (elementData.getCreateTime() == null)
-                    return new Label();
-                return new Label(sdf.format(elementData.getCreateTime()));
-
-            }
-        });
-
+		
 		table.addGeneratedColumn("requester", new ColumnGenerator() {
 			@Override
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {

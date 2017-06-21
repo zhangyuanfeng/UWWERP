@@ -627,7 +627,6 @@ public class LCAmendApproveView extends CustomComponent {
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
 				DecimalFormat df = new DecimalFormat("###,###,##0.00");
 				LcResourceMapping elementData = (LcResourceMapping) itemId;
-				DecimalFormat df = new DecimalFormat("###,###,##0.00");
 				return new Label(df.format(elementData.getResource().getQuantity()));
 
 			}
@@ -648,8 +647,7 @@ public class LCAmendApproveView extends CustomComponent {
 				StringBuffer sb = new StringBuffer();
 				sb.append(df.format(elementData.getQunatity()));
 				if (elementData.getPositiveTolerance() != null)
-					sb.append(" ").append("+").append(df.format(elementData.getPositiveTolerance()))
-							.append("%");
+					sb.append(" ").append("+").append(df.format(elementData.getPositiveTolerance())).append("%");
 				if (elementData.getNegativeTolerance() != null)
 					sb.append(elementData.getPositiveTolerance() == null ? " " : "/").append("-")
 							.append(df.format(elementData.getNegativeTolerance())).append("%");
@@ -954,8 +952,7 @@ public class LCAmendApproveView extends CustomComponent {
 				if (letterofcredit.getPositiveTolerance().intValue() != letterofcreditHistory.getPositiveTolerance()
 						.intValue()) {
 					positiveToleranceLabelOld.addStyleName("erp-txt-lineth");
-					positiveToleranceLabelOld
-							.setValue(df.format(letterofcreditHistory.getPositiveTolerance()));
+					positiveToleranceLabelOld.setValue(df.format(letterofcreditHistory.getPositiveTolerance()));
 					PositiveToleranceLabel.addStyleName("erp-txt-red");
 					PositiveToleranceLabel.setValue(df.format(letterofcredit.getPositiveTolerance()));
 				} else {
@@ -975,8 +972,7 @@ public class LCAmendApproveView extends CustomComponent {
 				if (letterofcredit.getNegativeTolerance().intValue() != letterofcreditHistory.getNegativeTolerance()
 						.intValue()) {
 					negativeToleranceLabelOld.addStyleName("erp-txt-lineth");
-					negativeToleranceLabelOld
-							.setValue(df.format(letterofcreditHistory.getNegativeTolerance()));
+					negativeToleranceLabelOld.setValue(df.format(letterofcreditHistory.getNegativeTolerance()));
 					NegativeToleranceLabel.addStyleName("erp-txt-red");
 					NegativeToleranceLabel.setValue(df.format(letterofcredit.getNegativeTolerance()));
 				} else {
@@ -1060,8 +1056,7 @@ public class LCAmendApproveView extends CustomComponent {
 		if (letterofcredit.getAnnualInterestRate().intValue() != letterofcreditHistory.getAnnualInterestRate()
 				.intValue()) {
 			annualInterestRateLabelOld.addStyleName("erp-txt-lineth");
-			annualInterestRateLabelOld
-					.setValue(df.format(letterofcreditHistory.getAnnualInterestRate()));
+			annualInterestRateLabelOld.setValue(df.format(letterofcreditHistory.getAnnualInterestRate()));
 			AnnualInterestRateLabel.addStyleName("erp-txt-red");
 			AnnualInterestRateLabel.setValue(df.format(letterofcredit.getAnnualInterestRate()));
 		} else
@@ -1156,7 +1151,6 @@ public class LCAmendApproveView extends CustomComponent {
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
 				DecimalFormat df = new DecimalFormat("###,###,##0.00");
 				LcResourceHistMapping elementData = (LcResourceHistMapping) itemId;
-				DecimalFormat df = new DecimalFormat("###,###,##0.00");
 				return new Label(df.format(elementData.getResource().getQuantity()));
 
 			}
@@ -1177,8 +1171,7 @@ public class LCAmendApproveView extends CustomComponent {
 				StringBuffer sb = new StringBuffer();
 				sb.append(df.format(elementData.getQunatity()));
 				if (elementData.getPositiveTolerance() != null)
-					sb.append(" ").append("+").append(df.format(elementData.getPositiveTolerance()))
-							.append("%");
+					sb.append(" ").append("+").append(df.format(elementData.getPositiveTolerance())).append("%");
 				if (elementData.getNegativeTolerance() != null)
 					sb.append(elementData.getPositiveTolerance() == null ? " " : "/").append("-")
 							.append(df.format(elementData.getNegativeTolerance())).append("%");
@@ -1200,8 +1193,7 @@ public class LCAmendApproveView extends CustomComponent {
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
 				LcResourceHistMapping elementData = (LcResourceHistMapping) itemId;
 				DecimalFormat df = new DecimalFormat("###,###,##0.00");
-				return new Label(
-						elementData.getAmount() == null ? null : df.format(elementData.getAmount()));
+				return new Label(elementData.getAmount() == null ? null : df.format(elementData.getAmount()));
 
 			}
 		});

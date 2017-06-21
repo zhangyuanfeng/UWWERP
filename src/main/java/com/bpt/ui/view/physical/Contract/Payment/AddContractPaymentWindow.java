@@ -336,20 +336,19 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 		gridLayout.addComponent(estimatePaymentDateValue, 1, 2);
 		
 		
-		Label RequestDate = new Label(StringConstants.Request_Date);
-		requestDateValue = new Label();
-		gridLayout.addComponent(RequestDate, 2, 2);
-		gridLayout.addComponent(requestDateValue, 3, 2);
-		
-		
-		
 		Label Status = new Label(StringConstants.STATUS);
 		gridLayout.addComponent(Status, 4, 2);
 		StatusValue = new Label();
 		gridLayout.addComponent(StatusValue, 5, 2);
 		
 
-		
+		Label createTime = new Label(StringConstants.Creat_Date);
+
+        createTimeValue = new Label();
+        gridLayout.addComponent(createTime, 2, 2);
+        gridLayout.addComponent(createTimeValue, 3, 2);
+
+
 		Label LCNo = new Label(StringConstants.LC_No);
 		LCValue = new ComboBox();
 		gridLayout.addComponent(LCNo, 0, 3);

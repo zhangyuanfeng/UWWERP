@@ -33,6 +33,12 @@ public class TaskRespond {
 	private HistoricTaskInstance histTask;
 	
 	private boolean action;
+	//------
+	private String resourceRef;
+	
+	private String vessel;
+	
+	private String commidity;
 
 	public String getTaskId() {
 		return taskId;
@@ -106,6 +112,7 @@ public class TaskRespond {
 		this.histTask = histTask;
 	}
 
+
 	public boolean isAction() {
 		return action;
 	}
@@ -114,6 +121,28 @@ public class TaskRespond {
 		this.action = action;
 	}
 	
-	
-	
+	public String getResourceRef() {
+		return resourceRef;
+	}
+
+	public void setResourceRef(String resourceRef) {
+		this.resourceRef = resourceRef;
+	}
+
+	public String getVessel() {
+		return vessel;
+	}
+
+	public void setVessel(String vessel) {
+		this.vessel = vessel;
+	}
+
+	public String getCommidity() {
+		return commidity;
+	}
+
+	public void setCommidity(String commidity) {
+		this.commidity = commidity;
+	}
+		
 }

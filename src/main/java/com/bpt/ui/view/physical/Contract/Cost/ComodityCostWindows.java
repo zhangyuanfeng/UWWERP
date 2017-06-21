@@ -273,7 +273,8 @@ public class ComodityCostWindows extends Window {
 
 		mainLayout.addComponent(pricetable);
 
-//		changedValueTable = new Table();
+
+		changedValueTable = new Table();
 		changedValueTable.setWidth("100%");
 		changedValueTable.setCaption("The changed value of Price Index");
 

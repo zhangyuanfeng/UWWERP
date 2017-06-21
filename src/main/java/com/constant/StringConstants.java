@@ -89,7 +89,7 @@ public class StringConstants {
 	// 发票号
 	public static final String INVOICE_REF = "Invoice No.";
 	// 资源号
-	public static final String RESOURCE_REF = "Resource Ref";
+	public static final String RESOURCE_REF = "Resource Ref.";
 	// 录入人员
 	public static final String INPUT_USER = "Key-in Person";
 
@@ -178,6 +178,7 @@ public class StringConstants {
 
 	// 保险
 	public static final String INSURANCE_LIST = "Insurance List";
+	public static final String CONFIRM_PRE_INSURANCE_VIEW = "Confirm Pre-Insurance List";
 	public static final String PRE_INSURANCE_LIST = "Pre-Insurance List";
 	public static final String ADD_INSURANCE = "Add Insurance";
 	public static final String SRAHCR_BY_CONDITION = "Search by condition";
@@ -767,15 +768,17 @@ public class StringConstants {
 			+ "BALANCE_PAYMENT_SUMMARY.sql";
 	public static final String WEEKLY_PAYMENT_Query = "reportSql" + File.separator + "WEEKLY_PAYMENT.sql";
 	public static final String ELEMENT_Report_Query = "reportSql" + File.separator + "Element.sql";
+
 	public static final String OPERATION_BUYTOSELL_Report_Query = "reportSql" + File.separator + "operation_buytosell.sql";
     public static final String RESOURCE_BUYTOSELL_Report_Query = "reportSql" + File.separator + "resource_buytosell.sql";
-	
+
 	public static final String WMT = "WMT";
 	public static final String DMT = "DMT";
 	public static final String WATER = "Moisture";
 
+
 	// AmendContractEditWindow
-	public static final String CONTRACT_REFERENCE = "Resource Ref";
+	public static final String CONTRACT_REFERENCE = "Contract Ref";
 	public static final String OFFER_REFERENCE = "Offer Ref";
 	public static final String BUY_SELL = "Buy/Sell";
 	public static final String Offer_Counterparty = "Offer Counterparty";
@@ -942,12 +945,14 @@ public class StringConstants {
 	public static final String Latest_shipment_Date = "Latest Shipment Date";
 	public static final String Latest_Arrival_Date = "Latest Arrival Date";
 	public static final String Resource_Cost = "Resource Cost";
+	public static final String Resource_Invoice = "Resource Invoice";
 	public static final String Ratio = "Ratio";
 	public static final String Fee = "Fee";
 	public static final String Insurance_Status = "Insurance Status";
 	public static final String Insurance_Ref = "Insurance Ref.";
 	public static final String Insurance = "Insurance";
 	public static final String New_Insurance = "New Insurance";
+	public static final String Buy_Insurance = "Buy Insurance";
 	public static final String Complete = "Complete";
 	public static final String New_Invoice = "New Invoice";
 	public static final String Cost_ID = "Cost ID";
@@ -1335,7 +1340,7 @@ public class StringConstants {
 	public static final String Settling_Amt = "Settling Amt";
 
 	public static final String OFFER_CONFIRM_DATE = "Offer Confirm Date";
-	
+
 	public static final String New_LongTermContract = "New Long Term Contract";
 	public static final String LongTermContract_ref = "Long Term Contract Ref.";
 	public static final String LongTermContract_Counterparty = "Long Term Contract Counterparty";
@@ -1357,9 +1362,11 @@ public class StringConstants {
 	//其他费用
 	public static final String Others_Cost = "Others Cost";
 	
+
 	public static final String Copy_To_Rest = "Copy To Rest";
 	public static final String Resubmit_Invoice = "Resubmit Invoice";
 	public static final String Delete_Invoice = "Delete Invoice";
+
 	//出口LC银行
 	public static final String Export_LC_Bank = "Export LC Bank";
 }

@@ -16,10 +16,12 @@ import com.bpt.entity.ContractCost;
 import com.bpt.entity.ContractCostDetail;
 import com.bpt.entity.ContractCostPriceDetail;
 import com.bpt.entity.ContractResourcePrice;
+import com.bpt.entity.ContractShipmentEvent;
 import com.bpt.entity.PriceIndex;
 import com.bpt.service.ContractCostDetailService;
 import com.bpt.service.ContractCostPriceDetailService;
 import com.bpt.service.ContractresourcePriceService;
+import com.bpt.service.ContractShipmentEventService;
 import com.bpt.service.PriceIndexService;
 import com.bpt.ui.view.physical.Contract.BrowContractDetailWindow;
 import com.bpt.ui.view.physical.Contract.PriceCenter.ViewPriceComponentDetailWindow;
@@ -70,6 +72,8 @@ public class ComodityCostConfirmView extends CustomComponent {
 
 	private ContractresourcePriceService contractresourcePriceService;
 
+	@Autowired
+	private ContractShipmentEventService contractShipmentEventService;
 	private Label CostCenterLabel;
 	private Label CommodityLabel;
 	private Label CounterpartyLabel;
@@ -80,13 +84,17 @@ public class ComodityCostConfirmView extends CustomComponent {
 	private Label unitPriceLabel;
 	private Label quantityLabel;
 	private Label paymentModeLabel;
-
+	private Label resourceRefVal;
+	private Label vesselVal;
+	private Label commidityVal;
 	public ComodityCostConfirmView(@Autowired ApplicationContext context) {
 		super(); // Set window caption
 
 		priceComponentService = context.getBean(PriceIndexService.class);
 
 		contractCostDetailService = context.getBean(ContractCostDetailService.class);
+
+		contractCostPriceDetailService = context.getBean(ContractCostPriceDetailService.class);
 
 		contractCostPriceDetailService = context.getBean(ContractCostPriceDetailService.class);
 		contractresourcePriceService = context.getBean(ContractresourcePriceService.class);
@@ -111,6 +119,34 @@ public class ComodityCostConfirmView extends CustomComponent {
 			window.setWidth("1200px");
 			UI.getCurrent().addWindow(window);
 		});
+		/**
+		 *  显示资源号，船名，货物的布局
+		 */
+		GridLayout headgridLayout = new GridLayout(6,1);
+		headgridLayout.addStyleName("erp-form-view");
+		headgridLayout.setWidth("100%");
+		Label resourceRef = new Label(StringConstants.RESOURCE_REF+":");
+		resourceRef.addStyleName("erp-control-label erp-txt-orange erp-fb");
+		resourceRefVal = new Label();
+		resourceRefVal.addStyleName("erp-form-control");
+
+		Label vessel = new  Label(StringConstants.Vessel+":");
+		vessel.addStyleName("erp-control-label erp-txt-orange erp-fb");
+		vesselVal = new Label();
+		vesselVal.addStyleName("erp-form-control");
+
+		Label commidity = new Label(StringConstants.COMMODITY+":");
+		commidity.addStyleName("erp-control-label erp-txt-orange erp-fb");
+		commidityVal = new Label();
+		commidityVal.addStyleName("erp-form-control");
+
+		headgridLayout.addComponent(resourceRef, 0, 0);
+		headgridLayout.addComponent(resourceRefVal, 1, 0);
+		headgridLayout.addComponent(vessel, 2, 0);
+		headgridLayout.addComponent(vesselVal, 3, 0);
+		headgridLayout.addComponent(commidity, 4, 0);
+		headgridLayout.addComponent(commidityVal, 5, 0);
+		mainLayout.addComponent(headgridLayout);
 		// 表单布局放在垂直布局中
 		GridLayout gridLayout = new GridLayout(4, 5);
 		gridLayout.addStyleName("erp-form-view");
@@ -284,14 +320,10 @@ public class ComodityCostConfirmView extends CustomComponent {
 			public Object generateCell(Table source, Object itemId, Object columnId) {
 				DecimalFormat df = new DecimalFormat("###,###,##0.00");
 				ContractCostDetail costDetail = (ContractCostDetail) itemId;
-				if (costDetail.getCalculateUnitValue() == null) {
-					return null;
-				}
-
 				int newScale = 4;
-				if (costDetail.getPrecision() != null)
+				if (costDetail.getPrecision() != null){
 					newScale = costDetail.getPrecision().intValue();
-
+				}
 				Double calculateUnitValue = costDetail.getCalculateUnitValue() == null ? 0D
 						: costDetail.getCalculateUnitValue();
 				BigDecimal price = new BigDecimal(calculateUnitValue).setScale(newScale, BigDecimal.ROUND_HALF_UP);
@@ -346,9 +378,10 @@ public class ComodityCostConfirmView extends CustomComponent {
 		pricetable.setVisibleColumns("componentName", "componentDetail", "precision", "uom", "calculateFormula",
 				"calculateUnitValue", "calculateTotalValue", "action");
 
+
 		mainLayout.addComponent(pricetable);
 
-//		changedValueTable = new Table();
+
 		changedValueTable.setWidth("100%");
 		changedValueTable.setCaption("The changed value of Price Index");
 
@@ -381,6 +414,7 @@ public class ComodityCostConfirmView extends CustomComponent {
 	}
 
 	public void initData(ContractCost contractCost) {
+
 		this.contractCost = contractCost;
 		changedValueTable.getContainerDataSource().removeAllItems();
 		DecimalFormat df = new DecimalFormat("###,###,##0.00");
@@ -391,34 +425,35 @@ public class ComodityCostConfirmView extends CustomComponent {
 			CostCenterLabel.setValue(contractCost.getContract().getContractId());
 		else
 			CostCenterLabel.setValue("");
-		
+
 		if (contractCost.getCostType() != null)
 			CommodityLabel.setValue(contractCost.getCostType().getName());
-		else 
+
+		else
 			CommodityLabel.setValue("");
-		
+
 		if (contractCost.getCompany() != null)
 			CounterpartyLabel.setValue(contractCost.getCompany().getCompanyName());
 		else
 			CounterpartyLabel.setValue("");
-		
+
 		if (contractCost.getDate() != null)
 			ChargeTimeLabel.setValue(contractCost.getDate().toString());
 		else
 			ChargeTimeLabel.setValue("");
-		
+
 		if (contractCost.getAmount() != null)
 			AmountLabel.setValue(df.format(contractCost.getAmount()));
 		else
 			AmountLabel.setValue("");
-		
-		
+
 		if (contractCost.getCurrency() != null)
 			CurrencyLabel.setValue(contractCost.getCurrency().getName());
+
 		else
 			quantityLabel.setValue("");
-		
-		if(contractCost.getUnit_price() !=null)
+
+		if (contractCost.getUnit_price() != null)
 			unitPriceLabel.setValue(df.format(contractCost.getUnit_price()));
 		else
 			quantityLabel.setValue("");
@@ -427,12 +462,12 @@ public class ComodityCostConfirmView extends CustomComponent {
 			quantityLabel.setValue(df.format(contractCost.getQuantity()));
 		else
 			quantityLabel.setValue("");
-		
+
 		if (contractCost.getDetail() != null)
 			detailLabel.setValue(contractCost.getDetail());
 		else
 			detailLabel.setValue("");
-			
+
 		if (contractCost.getPaymentTerm() != null)
 			paymentModeLabel.setValue(contractCost.getPaymentTerm().getName());
 		else
@@ -485,6 +520,7 @@ public class ComodityCostConfirmView extends CustomComponent {
 						continue;
 					}
 
+
 					// 先查询出资源价格
 					ContractResourcePrice contractResourcePrice = contractresourcePriceService
 							.findByContractResourceAndComponentNameAndComponentDetailAndPriceType(
@@ -493,6 +529,7 @@ public class ComodityCostConfirmView extends CustomComponent {
 
 					ContractCostPriceDetail contractCostPriceDetail = contractCostPriceDetailService
 							.findByResourcePriceAndPriceIndex(contractResourcePrice, priceIndex);
+
 
 					if (contractCostPriceDetail == null) {
 						continue;
@@ -510,6 +547,7 @@ public class ComodityCostConfirmView extends CustomComponent {
 
 					linesTypical[0] = new Label(costDetail.getComponentName());
 					linesTypical[1] = new Label(priceIndex.getComponentCode());
+
 					linesTypical[2] = new Label(df.format(calValue));
 					linesTypical[3] = new Label(df.format(actualValue));
 					

@@ -68,7 +68,7 @@ public class ApprovePriceViewWindow extends Window {
 	private Table pricetable;
 	private BeanItemContainer<ContractResourcePrice> container;
 
-	private Table changedValueTable = new Table();
+	private Table changedValueTable;
 
 	private String QuantityPeriod;
 	private Label QuantityPeriodLabel;
@@ -313,8 +313,8 @@ public class ApprovePriceViewWindow extends Window {
 				"action");
 
 		mainLayout.addComponent(pricetable);
+		changedValueTable = new Table();
 
-//		changedValueTable = new Table();
 		changedValueTable.setWidth("100%");
 		changedValueTable.setCaption("The changed value of Price Index");
 
@@ -352,6 +352,7 @@ public class ApprovePriceViewWindow extends Window {
 
 	public void initData(Contractresource contractResource, String ParameterPeriod, String QuantityPeriod,
 			List<ContractResourcePrice> typicalValueList, Double unitPrice, Double unitAmount) {
+
 		this.QuantityPeriod = QuantityPeriod;
 		QuantityPeriodLabel.setValue("Quantity Period:" + QuantityPeriod);
 		changedValueTable.getContainerDataSource().removeAllItems();
@@ -360,7 +361,6 @@ public class ApprovePriceViewWindow extends Window {
 
 		this.unitPrice = unitPrice;
 		this.unitAmount = unitAmount;
-		
 		container.removeAllItems();
 		if (ObjectUtils.isEmpty(typicalValueList)) {
 			apply.setEnabled(false);
@@ -451,11 +451,11 @@ public class ApprovePriceViewWindow extends Window {
 			}
 
 			ContractCost contractCost = new ContractCost();
-			
 			contractCost.setContract(contractResource.getContract());
 			
 			Item costStage = (Item) costTypeValue.getValue();
 			contractCost.setCostStage(costStage);
+
 			if (costStage.getId() == ItemConstants.ITEM_COSTSTAGE_Provisional) {
 				Item costType = itemService.findById(ItemConstants.ITEM_Provisional_Price_Cost);
 				contractCost.setCostType(costType);
@@ -473,18 +473,23 @@ public class ApprovePriceViewWindow extends Window {
 						itemGroupService.findById(ItemConstants.GROUP_COMODITY_COST_TYPE),StringConstants.Others_Cost);
 				contractCost.setCostType(costType);
 			}
+
+			contractCost.setQuantityPeriodName(QuantityPeriod);
+			contractCost.setParameterPeriodName(ParameterPeriod);
+
+			ContractCost costTemp = contractCostService
+					.findByContractresourceAndCostTypeAndQuantityPeriodAndParameterPeriod(contractResource,
+							contractCost.getCostType(), QuantityPeriod, ParameterPeriod);
+
+			if (costTemp != null) {
+				NotificationUtil.errorrYellowCenter("The same type of Cost already exists.");
+				return;
+			}
 			
 			contractCost.setQuantityPeriodName(QuantityPeriod);
             contractCost.setParameterPeriodName(ParameterPeriod);
 			
-            ContractCost costTemp = 
-                    contractCostService.findByContractresourceAndCostTypeAndQuantityPeriodAndParameterPeriod(
-                            contractResource, contractCost.getCostType(), QuantityPeriod, ParameterPeriod);
-			
-            if (costTemp != null) {
-                NotificationUtil.errorrYellowCenter("The same type of Cost already exists.");
-                return;
-            }
+           
 			
 			contractCost.setCompany(contractResource.getContract().getInvoiceCounterpartyId());
 			contractCost.setDate(new Date());
@@ -535,6 +540,8 @@ public class ApprovePriceViewWindow extends Window {
 				contractCost.setBl(bl);
 			}
 
+			contractCost.setQuantityPeriodName(QuantityPeriod);
+			contractCost.setParameterPeriodName(ParameterPeriod);
 
 			Item status = itemService.findById(ItemConstants.ITEM_COST_REQUEST);
 			contractCost.setStatus(status);

@@ -1,5 +1,6 @@
 package com.bpt.ui.view.physical.Contract.LC;
 
+
 import java.text.SimpleDateFormat;
 import java.util.List;
 
@@ -78,6 +79,7 @@ public class BrowseLCWindow extends Window {
 				return new Label(letterofcreditHist.getVersion().toString());
 			}
 		});
+
 		table.addGeneratedColumn("updateUser", new ColumnGenerator() {
 			@Override
 			public Object generateCell(Table source, Object itemId, Object columnId) {
@@ -88,6 +90,7 @@ public class BrowseLCWindow extends Window {
 				return new Label(user.getLastname() + user.getFirstname());
 			}
 		});
+
 		SimpleDateFormat format = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
 		table.addGeneratedColumn("updateTime", new ColumnGenerator() {
 			@Override
@@ -96,6 +99,7 @@ public class BrowseLCWindow extends Window {
 				return new Label(format.format(letterofcreditHist.getUpdateTime()));
 			}
 		});
+
 		table.addGeneratedColumn("action", new ColumnGenerator() {
 			@Override
 			public Object generateCell(Table source, Object itemId, Object columnId) {
@@ -115,11 +119,11 @@ public class BrowseLCWindow extends Window {
 		return table;
 	}
 
+
 	public void initBrowseData(Letterofcredit lc) {
 		lcInfoCard.initData(lc);
 		List<LetterofcreditHist> letterofcreditHists = lcHistoryService.findBySourceId(lc.getId());
 		lcAmendHistContainer.removeAllItems();
 		lcAmendHistContainer.addAll(letterofcreditHists);
 	}
-
 }
