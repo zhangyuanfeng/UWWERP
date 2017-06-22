@@ -15,7 +15,7 @@ public class ContractRemindServiceListiner implements TaskListener {
 
 	@Override
 	public void notify(DelegateTask delegateTask) {
-		System.out.println("ContractRemindService...");
+		System.out.println("ContractRemindService..."+delegateTask.getTenantId());
 		// 关闭昨天未完成的任务，因为要重头再来
 
 		// 查询符合条件的合同

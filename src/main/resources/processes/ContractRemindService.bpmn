@@ -3,7 +3,7 @@
   <process id="contractRemindService" name="ContractRemindService" isExecutable="true">
     <userTask id="usertask1" name="User Task">
       <extensionElements>
-        <activiti:taskListener event="create" class="com.bpt.activiti.listener.ContractRemindServiceListiner"></activiti:taskListener>
+        <activiti:taskListener event="create" delegateExpression="${contractRemindServiceListiner}"></activiti:taskListener>
       </extensionElements>
     </userTask>
     <startEvent id="timerstartevent1" name="Timer start">
