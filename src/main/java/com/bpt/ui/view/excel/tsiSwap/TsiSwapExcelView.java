@@ -243,9 +243,9 @@ public class TsiSwapExcelView extends CustomComponent implements BaseView {
 		}
 	}
 
-	private void initTable(List<TsiSwap> tsiSwapTmps) {
+	private void initTable(List<TsiSwap> tsiSwaps) {
 		tsiSwapList.clear();
-		tsiSwapList.addAll(tsiSwapTmps);
+		tsiSwapList.addAll(tsiSwaps);
 		container.removeAllItems();
 		container.addAll(tsiSwapList);
 	}
