@@ -1,5 +1,6 @@
 package com.bpt.ui.view.excel.tsiSwap;
 
+import java.math.BigDecimal;
 import java.text.SimpleDateFormat;
 import java.util.List;
 
@@ -7,7 +8,6 @@ import javax.annotation.PostConstruct;
 
 import org.springframework.beans.factory.annotation.Autowired;
 
-import com.bpt.entity.TsiSwap;
 import com.bpt.service.TsiSwapSearchService;
 import com.bpt.ui.view.BaseView;
 import com.bpt.ui.view.excel.ExcelView;
@@ -112,6 +112,8 @@ public class TsiSwapManageView extends CustomComponent implements BaseView {
 		HorizontalLayout arevageValueLayout = buildArevageValue();
 		contentLayout.addComponent(arevageValueLayout);
 		contentLayout.setComponentAlignment(arevageValueLayout, Alignment.MIDDLE_RIGHT);
+		
+		updateValue(tsiSwapSearchService.avgTsiSwapBySql(null));
 
 		setSizeFull();
 		setCompositionRoot(mainLayout);
@@ -133,21 +135,18 @@ public class TsiSwapManageView extends CustomComponent implements BaseView {
 		searchBtn.addClickListener(e -> {
 			TsiSwapRequest request = new TsiSwapRequest();
 			
-			if(startDateValue.getValue() == null){
+			if(startDateValue.getValue() != null){
 				request.setTsiSwapDateStart(startDateValue.getValue());
 			}
-			if(endDateValue.getValue() == null){
+			if(endDateValue.getValue() != null){
 				request.setTsiSwapDateEnd(endDateValue.getValue());
 			}
 			
 			//搜索结果列表
 			List<TsiSwapResponse> tsiSwapList = tsiSwapSearchService.findTsiSwapBySql(request);
 			updateTsiSwap(tsiSwapList);
-//			//结果元素平均值
-//			Double value = null ;
-//			value = tsiSwapService.findByElementAndPeriod(priceIndex,startDateValue.getValue(),endDateValue.getValue());
-//			updateValue(value);
-
+			//结果元素平均值
+			updateValue(tsiSwapSearchService.avgTsiSwapBySql(request));
 		});
 	}
 	
@@ -159,7 +158,11 @@ public class TsiSwapManageView extends CustomComponent implements BaseView {
 	private void updateValue(Double value){
 		if(value == null)
 			averageValue.setValue("");
-		averageValue.setValue(NumberUtils.doubleToString(value));
+		else {
+			BigDecimal decimal = new BigDecimal(value);
+			decimal = decimal.setScale(2, BigDecimal.ROUND_HALF_UP);
+			averageValue.setValue(decimal.toString());
+		}
 	}
 
 	private Table buildTable() {
@@ -181,9 +184,9 @@ public class TsiSwapManageView extends CustomComponent implements BaseView {
 		table.addGeneratedColumn("tsiSwapDate", new ColumnGenerator() {
 			@Override
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
-				TsiSwap elementData = (TsiSwap) itemId;
-				if (elementData.getDate() != null) {
-					return new Label(sdf.format(elementData.getDate()));
+				TsiSwapResponse elementData = (TsiSwapResponse) itemId;
+				if (elementData.getTsiSwapDate() != null) {
+					return new Label(sdf.format(elementData.getTsiSwapDate()));
 				} else
 					return new Label();
 			}
@@ -192,15 +195,15 @@ public class TsiSwapManageView extends CustomComponent implements BaseView {
 		table.addGeneratedColumn("tsiSwapValue", new ColumnGenerator() {
 			@Override
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
-				TsiSwap elementData = (TsiSwap) itemId;
-				if (elementData.getValue() != null) {
-					return new Label(NumberUtils.doubleToString(elementData.getValue()));
+				TsiSwapResponse elementData = (TsiSwapResponse) itemId;
+				if (elementData.getTsiSwapValue() != null) {
+					return new Label(NumberUtils.doubleToString(elementData.getTsiSwapValue()));
 				} else
 					return new Label();
 			}
 		});
 
-		table.setVisibleColumns("id", "tsiSwapDate", "tsiSwapValue");
+		table.setVisibleColumns("tsiSwapId", "tsiSwapDate", "tsiSwapValue");
 
 		container.removeAllItems();
 		container.addAll(tsiSwapSearchService.findTsiSwapBySql(null));

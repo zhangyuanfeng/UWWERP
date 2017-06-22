@@ -149,7 +149,7 @@ public class TsiSwapExcelView extends CustomComponent implements BaseView {
 
 		table.setContainerDataSource(container);
 
-		table.setVisibleColumns("date", "element", "value", "result");
+		table.setVisibleColumns("date", "value", "result");
 
 		return table;
 	}
@@ -162,11 +162,10 @@ public class TsiSwapExcelView extends CustomComponent implements BaseView {
 		label.setStyleName("erp-texcel-upload-caption");
 		mainLayout.addComponent(label);
 
-		// FileReceiver receiver = new FileReceiver("temp");
 		FtpFileReceiver receiver = new FtpFileReceiver();
 		Upload upload = new Upload(null, receiver);
-		upload.setStyleName("upload-button");
 		mainLayout.addComponent(upload);
+		upload.setStyleName("upload-button");
 
 		upload.addSucceededListener(new SucceededListener() {
 
@@ -258,7 +257,7 @@ public class TsiSwapExcelView extends CustomComponent implements BaseView {
 		titleLayout.addStyleName("erp-page-header");
 		mainLayout.addComponent(titleLayout);
 
-		Label titleLabel = new Label("市场数据导入");
+		Label titleLabel = new Label("Tsi-Swap数据导入");
 		titleLabel.addStyleName("erp-ph-title");
 		titleLayout.addComponent(titleLabel);
 
