@@ -68,12 +68,17 @@ public class LCResourceService {
 		return lcResourceRepository.findTotalAmountByLCAndResource(lcstatus, resource);
 	}
 
-	public Double findTotalAmountByLCAndResourceAndLC(List<Item> lcstatus, Contractresource resource, Letterofcredit lc) {
+	public Double findTotalAmountByLCAndResourceAndLC(List<Item> lcstatus, Contractresource resource,
+			Letterofcredit lc) {
 		return lcResourceRepository.findTotalAmountByLCAndResourceAndLC(lcstatus, resource, lc);
 	}
 
 	public List<LcResourceMapping> findByLc(String lcRef) {
 		return lcResourceRepository.findByLc("%" + lcRef + "%");
 
+	}
+
+	public Integer countLCByContractAndLCStatus(Contract contract, Item status) {
+		return lcResourceRepository.countLCByContractAndLCStatus(contract, status);
 	}
 }

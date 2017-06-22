@@ -1,10 +1,14 @@
 package com.bpt.ui.view.home;
 
+import java.util.List;
+import java.util.Vector;
+
 import javax.annotation.PostConstruct;
 
 import org.activiti.engine.IdentityService;
 import org.activiti.engine.RepositoryService;
 import org.activiti.engine.TaskService;
+import org.activiti.engine.repository.ProcessDefinition;
 import org.activiti.engine.task.Task;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
@@ -12,22 +16,17 @@ import org.tepi.filtertable.paged.PagedFilterTable;
 
 import com.bpt.entity.User;
 import com.bpt.service.ContractService;
-import com.bpt.ui.view.BaseView;
-import com.bpt.ui.view.activiti.ApprovalView;
-import com.bpt.ui.view.activiti.TaskView;
 import com.bpt.ui.view.finance.LC.LCFinanceRefresh;
 import com.constant.StringConstants;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.data.util.IndexedContainer;
-import com.vaadin.navigator.ViewChangeListener.ViewChangeEvent;
-import com.vaadin.server.FontAwesome;
 import com.vaadin.server.VaadinSession;
 import com.vaadin.spring.annotation.UIScope;
 import com.vaadin.ui.Button;
+import com.vaadin.ui.CheckBox;
 import com.vaadin.ui.CustomComponent;
 import com.vaadin.ui.CustomTable;
 import com.vaadin.ui.Label;
-import com.vaadin.ui.UI;
 import com.vaadin.ui.VerticalLayout;
 import com.vaadin.ui.CustomTable.ColumnGenerator;
 import com.vaadin.ui.CustomTable.RowHeaderMode;
@@ -35,7 +34,7 @@ import com.vaadin.ui.CustomTable.RowHeaderMode;
 @SuppressWarnings("serial")
 @Component
 @UIScope
-public class MyRemindTaskView extends CustomComponent implements  LCFinanceRefresh {
+public class MyRemindTaskView extends CustomComponent implements LCFinanceRefresh {
 
 	@Autowired
 	TaskService taskService;
@@ -46,7 +45,7 @@ public class MyRemindTaskView extends CustomComponent implements  LCFinanceRefre
 	@Autowired
 	public ContractService contractService;
 
-	private BeanItemContainer<TaskRespond> container;
+	private BeanItemContainer<RemindTaskRespond> container;
 	private PagedFilterTable<IndexedContainer> table;
 	private User user;
 
@@ -99,35 +98,92 @@ public class MyRemindTaskView extends CustomComponent implements  LCFinanceRefre
 
 		// 将task转换成taskRespond
 		// getTaskRespond(taskList);
-		container = new BeanItemContainer<TaskRespond>(TaskRespond.class);
+		container = new BeanItemContainer<RemindTaskRespond>(RemindTaskRespond.class);
 		table.setContainerDataSource(container);
 
 		table.setColumnHeader("taskId", StringConstants.Task_Id);
 		table.setColumnHeader("processName", StringConstants.Process_Name);
 		table.setColumnHeader("taskName", StringConstants.Task_Name);
 		table.setColumnHeader("taskRef", StringConstants.Task_Reference);
+		table.setColumnHeader("needIssuedLC", StringConstants.NEED_ISSUED_LC);
+		table.setColumnHeader("needUpdateCIQ", StringConstants.NEED_UPDATE_CIQ);
 		table.setColumnHeader("action", StringConstants.ACTION);
+
+		table.addGeneratedColumn("needIssuedLC", new ColumnGenerator() {
+			@Override
+			public Object generateCell(CustomTable source, Object itemId, Object columnId) {
+				RemindTaskRespond taskRespond = (RemindTaskRespond) itemId;
+				CheckBox checkBox = new CheckBox();
+				checkBox.setValue(taskRespond.isNeedIssuedLC());
+				checkBox.setEnabled(false);
+				return checkBox;
+			}
+		});
+
+		table.addGeneratedColumn("needUpdateCIQ", new ColumnGenerator() {
+			@Override
+			public Object generateCell(CustomTable source, Object itemId, Object columnId) {
+				RemindTaskRespond taskRespond = (RemindTaskRespond) itemId;
+				CheckBox checkBox = new CheckBox();
+				checkBox.setValue(taskRespond.isNeedUpdateCIQ());
+				checkBox.setEnabled(false);
+				return checkBox;
+			}
+		});
 
 		table.addGeneratedColumn("action", new ColumnGenerator() {
 			@Override
 			public Object generateCell(CustomTable source, Object itemId, Object columnId) {
-				TaskRespond taskRespond = (TaskRespond) itemId;
-				Button Approve = new Button("Action");				
+				RemindTaskRespond taskRespond = (RemindTaskRespond) itemId;
+				Button Approve = new Button("Action");
 				return Approve;
 			}
 		});
 
-		table.setVisibleColumns("taskId", "processName", "taskName", "taskRef", "action");
+		table.setVisibleColumns("taskId", "processName", "taskName", "taskRef", "needIssuedLC", "needUpdateCIQ",
+				"action");
 		table.setWidth("100%");
 		return table;
 	}
-	
+
+	public void refreshRemindList() {
+		container.removeAllItems();
+		List<RemindTaskRespond> taskRespondList = new Vector<RemindTaskRespond>();
+
+		// 查询出需要提醒的所有任务
+		List<Task> tasks = taskService.createTaskQuery().processDefinitionKey("RemindTask")
+				.taskCandidateUser((String) user.getUserid()).list();
+		for (Task task : tasks) {
+			RemindTaskRespond taskRespond = new RemindTaskRespond();
+
+			taskRespond.setTask(task);
+			taskRespond.setTaskId(task.getId());
+			taskRespond.setTaskTime(task.getCreateTime());
+			taskRespond.setTaskName(task.getName());
+
+			String processId = task.getProcessDefinitionId();
+			ProcessDefinition processDefinition = repositoryService.createProcessDefinitionQuery()
+					.processDefinitionId(processId).singleResult();
+			taskRespond.setProcessName(processDefinition.getName());
+
+			String eventId = (String) taskService.getVariable(task.getId(), "eventId");
+			taskRespond.setTaskRef(eventId);
+			String needIssuedLC = (String) taskService.getVariable(task.getId(), "needIssuedLC");
+			taskRespond.setNeedIssuedLC(Boolean.parseBoolean(needIssuedLC));
+			String needUpdateCIQ = (String) taskService.getVariable(task.getId(), "needUpdateCIQ");
+			taskRespond.setNeedUpdateCIQ(Boolean.parseBoolean(needUpdateCIQ));
+
+			taskRespondList.add(taskRespond);
+		}
+		container.addAll(taskRespondList);
+	}
+
 	private User getCurrentUser() {
 		return (User) VaadinSession.getCurrent().getAttribute(User.class.getName());
 	}
 
-
 	@Override
 	public void refresh() {
+		refreshRemindList();
 	}
 }

@@ -52,5 +52,8 @@ public interface LCResourceRepository extends CrudRepository<LcResourceMapping, 
 
 	@Query("select o from LcResourceMapping o where o.letterofcredit.lcReference like ?1 OR o.resource.contract.contractId like ?1")
 	public List<LcResourceMapping> findByLc(String lcRef);
+	
+	@Query("select count(c.letterofcredit) from LcResourceMapping c where c.resource.contract = ?1 AND c.letterofcredit.status = ?2  ")
+	public Integer countLCByContractAndLCStatus(Contract contract, Item status);
 
 }

@@ -1232,6 +1232,8 @@ public class StringConstants {
 	public static final String Approval_Time = "Approval Time";
 	public static final String Approved_By = "Approved By";
 	public static final String Task_Reference = "Task Reference";
+	public static final String NEED_ISSUED_LC = "Need Issued LC";
+	public static final String NEED_UPDATE_CIQ = "Need Update CIQ";
 	public static final String Process_Name = "Process Name";
 	public static final String Task_Id = "Task Id";
 	public static final String My_Submit_Task = "My Submitted Task";
