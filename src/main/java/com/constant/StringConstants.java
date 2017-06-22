@@ -1350,4 +1350,7 @@ public class StringConstants {
 	public static final String ContractPaymentWordTemplateName = "PaymentWord20170601.docx";
 	//出口LC银行
 	public static final String Export_LC_Bank = "Export LC Bank";
+	// tr
+	public static final String Job_No = "Job No.";
+	public static final String Bank_Name = "Bank Name";
 }
