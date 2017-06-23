@@ -300,6 +300,8 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 		Label Currency = new Label(StringConstants.Currency);
 		gridLayout.addComponent(Currency, 2, 1);
 		CurrencyValue = new ComboBox();
+		CurrencyValue.setRequired(true);
+		CurrencyValue.setRequiredError("The Currency can not be null.");
 		ItemGroup currencyValueGroup = new ItemGroup();
 		currencyValueGroup.setId(ItemConstants.GROUP_CURRENCY_TYPE);
 		List<Item> currencyValueList = itemService.findByItemGroup(currencyValueGroup);
@@ -310,6 +312,9 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 		CurrencyValue.setEnabled(true);
 		CurrencyValue.setItemCaptionPropertyId("name");
 		gridLayout.addComponent(CurrencyValue, 3, 1);
+		
+		Item USD = itemService.findByItemGroupAndName(currencyValueGroup, "USD");
+		CurrencyValue.select(USD);
 
 		
 		Label PaymentTerms = new Label(StringConstants.Payment_Terms);
@@ -636,7 +641,12 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 			contractPayment.setAmount(
 					new Double(StringUtils.isTrimEmpty(AmountValue.getValue()) ? "0" : AmountValue.getValue()));
 			
-			contractPayment.setCurrency((Item) CurrencyValue.getValue());
+			if (CurrencyValue.getValue() == null) {
+				NotificationUtil.error("Currency Role can not be null.");
+				return;
+			} else {
+				contractPayment.setCurrency((Item) CurrencyValue.getValue());
+			}
 
 			if (PaymentTermsValue.getValue() == null)
 				contractPayment.setPaymentTerm(null);
@@ -707,6 +717,12 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 				submit.setEnabled(true);
 				return;
 			}
+			if (CurrencyValue.getValue() == null) {
+				NotificationUtil.error("Currency Role can not be null.");
+				return;
+			} else {
+				contractPayment.setCurrency((Item) CurrencyValue.getValue());
+			}
 			if (payRoleBox.getValue() == null) {
 				NotificationUtil.error("Payment Role can not be null.");
 				return;
@@ -767,7 +783,6 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 
 			contractPayment.setAmount(
 					new Double(StringUtils.isTrimEmpty(AmountValue.getValue()) ? "0" : AmountValue.getValue()));
-			contractPayment.setCurrency(currencyItem);
 
 			if (PaymentTermsValue.getValue() == null)
 				contractPayment.setPaymentTerm(null);
