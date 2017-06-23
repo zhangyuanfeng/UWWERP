@@ -108,8 +108,9 @@ public class ContractService {
 			Date current = resourceMonth;
 			SimpleDateFormat sdf = new SimpleDateFormat("yyMM");
 			contract_ref = contract_ref + sdf.format(current);
+			
 	
-			String number = jdbcTemplate.queryForObject("select nextval2('C')", String.class);
+			String number = jdbcTemplate.queryForObject("select nextval4('C','"+sdf.format(current)+"')", String.class);
 			if (number.length() == 1) {
 				number = "00" + number;
 			} else if (number.length() == 2) {
