@@ -18,7 +18,7 @@ import com.bpt.entity.TSISwap;
  */
 @Entity
 @Table(name = "tsi_swap_history")
-public class TsiSwapHistory implements BaseEntityHistory {
+public class TSISwapHistory implements BaseEntityHistory {
 
 	@Id
 	@GeneratedValue(strategy = GenerationType.AUTO)
@@ -44,7 +44,7 @@ public class TsiSwapHistory implements BaseEntityHistory {
 	@Column(name = "operation_type")
 	private Integer operationType;
 
-	public TsiSwapHistory() {
+	public TSISwapHistory() {
 	}
 
 	public Integer getId() {
