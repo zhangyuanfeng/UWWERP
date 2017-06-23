@@ -766,7 +766,9 @@ public class StringConstants {
 			+ "BALANCE_PAYMENT_SUMMARY.sql";
 	public static final String WEEKLY_PAYMENT_Query = "reportSql" + File.separator + "WEEKLY_PAYMENT.sql";
 	public static final String ELEMENT_Report_Query = "reportSql" + File.separator + "Element.sql";
-
+	public static final String OPERATION_BUYTOSELL_Report_Query = "reportSql" + File.separator + "operation_buytosell.sql";
+    public static final String RESOURCE_BUYTOSELL_Report_Query = "reportSql" + File.separator + "resource_buytosell.sql";
+	
 	public static final String WMT = "WMT";
 	public static final String DMT = "DMT";
 	public static final String WATER = "Moisture";
@@ -1324,7 +1326,6 @@ public class StringConstants {
 	public static final String CONTRACT_CREATE = "Contract Value";
 	public static final String BL = "B/L";
 	public static final String LP_MOISTURE = "LP_Moisture";
-
 	public static final String SERVER_UAT = "UAT";
 
 	public static final String Remaining_Amount = "Remaining Amount";
@@ -1347,4 +1348,9 @@ public class StringConstants {
 	public static final String Delete_Invoice = "Delete Invoice";
 	// 模版名称
 	public static final String ContractPaymentWordTemplateName = "PaymentWord20170601.docx";
+	//出口LC银行
+	public static final String Export_LC_Bank = "Export LC Bank";
+	// tr
+	public static final String Job_No = "Job No.";
+	public static final String Bank_Name = "Bank Name";
 }

@@ -525,7 +525,7 @@ public class ContractPriceCenterView extends CustomComponent {
 
 				ApprovePriceViewWindow approvePriceViewWindow = new ApprovePriceViewWindow(context);
 				approvePriceViewWindow.initData(resourceItem, provisionalparameterPeriod.getValue().toString(),
-						provisionalQuantityPeriod.getValue().toString(), typicalValueList, unitPrice, unitAmount);
+						provisionalQuantityPeriod.getValue().toString(), typicalValueList, unitPrice);
 				approvePriceViewWindow.setWidth("800px");
 				UI.getCurrent().addWindow(approvePriceViewWindow);
 
@@ -685,7 +685,7 @@ public class ContractPriceCenterView extends CustomComponent {
 				
 				ApprovePriceViewWindow approvePriceViewWindow = new ApprovePriceViewWindow(context);
 				approvePriceViewWindow.initData(resourceItem, finalparameterPeriod.getValue().toString(),
-						finalQuantityPeriod.getValue().toString(), typicalValueList, unitPrice, unitAmount);
+						finalQuantityPeriod.getValue().toString(), typicalValueList, unitPrice);
 				approvePriceViewWindow.setWidth("800px");
 				UI.getCurrent().addWindow(approvePriceViewWindow);
 
