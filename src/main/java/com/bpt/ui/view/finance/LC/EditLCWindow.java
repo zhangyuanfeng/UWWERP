@@ -109,6 +109,8 @@ public class EditLCWindow extends Window {
 	private Button save;
 
 	private Button rejected;
+	
+	private Button submit;
 
 	private TextField settlingAmt;
 
@@ -541,7 +543,12 @@ public class EditLCWindow extends Window {
 
 		ActionLayout.addComponent(rejected);
 		ActionLayout.setComponentAlignment(rejected, Alignment.MIDDLE_CENTER);
-
+		
+		submit = new Button(StringConstants.SAVE);
+		submit.addStyleName("erp-btn erp-primary erp-mr-5");
+		ActionLayout.addComponent(submit);
+		ActionLayout.setComponentAlignment(submit, Alignment.MIDDLE_CENTER);
+		
 		initEvent();
 	}
 
@@ -606,6 +613,28 @@ public class EditLCWindow extends Window {
 			lcBankReject.setId(ItemConstants.ITEM_Bank_Rejected);
 			lc.setStatus(lcBankReject);
 			lc = lcService.save(lc);
+			commitAfter();
+		});
+		
+		submit.addClickListener((e)->{
+			submit.setEnabled(false);
+			
+			lc.setUpdateBy(getCurrentUser());
+			lc.setUpdateTime(new Date());
+
+			lc.setLcType((Item) LCTypeValue.getValue());
+			lc.setIssueBank((Company) IssuingBankValue.getValue());
+			lc.setLcDate(LCDateValue.getValue());
+			lc.setLcReference(LCReferenceValue.getValue());
+			lc.setLcShortDesc(LCDescValue.getValue());
+			lc.setActualLCExpiryDate(ActualLCExpiryDateValue.getValue());
+
+			lc = lcService.save(lc);
+			
+			for (ContractEventFile contractEventFile : contractEventFileList) {
+
+				contractEventFileService.save(contractEventFile);
+			}
 			commitAfter();
 		});
 	}
@@ -829,22 +858,27 @@ public class EditLCWindow extends Window {
 			settlingAmt.setVisible(false);
 			save.setCaption("Update Bank Info");
 			rejected.setVisible(false);
+			submit.setVisible(false);
 		} else if (lc.getStatus().getId() == ItemConstants.ITEM_LC_Approved) {
 			settlingAmt.setVisible(false);
 			save.setCaption("Submited to Bank");
 			rejected.setVisible(false);
+			submit.setVisible(false);
 		} else if (lc.getStatus().getId() == ItemConstants.ITEM_LC_Submited) {
 			settlingAmt.setVisible(false);
 			save.setCaption("LC Issued");
 			rejected.setVisible(true);
+			submit.setVisible(false);
 		} else if (lc.getStatus().getId() == eu.getId(LCStatus.issued)) {
 			settlingAmt.setValue(lc.getSettlingAmt().toString());
 			save.setCaption(LCStatus.Expired.getName());
 			rejected.setVisible(false);
+			submit.setVisible(true);
 		} else {
 			settlingAmt.setVisible(false);
 			save.setVisible(false);
 			rejected.setVisible(false);
+			submit.setVisible(false);
 		}
 
 		// 由信用证找到合同
