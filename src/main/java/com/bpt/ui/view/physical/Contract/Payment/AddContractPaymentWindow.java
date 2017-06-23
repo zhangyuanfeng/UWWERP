@@ -717,7 +717,7 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 				NotificationUtil.error("Currency Role can not be null.");
 				return;
 			} else {
-				contractPayment.setCurrency(currencyItem);
+				contractPayment.setCurrency((Item) CurrencyValue.getValue());
 			}
 			if (payRoleBox.getValue() == null) {
 				NotificationUtil.error("Payment Role can not be null.");
