@@ -1,8 +1,12 @@
 package com.bpt.ui.view.finance.tr.search;
 
 import java.math.BigDecimal;
+import java.text.DateFormat;
 import java.text.DecimalFormat;
+import java.text.SimpleDateFormat;
+import java.util.Date;
 import java.util.List;
+import java.util.Locale;
 
 import javax.annotation.PostConstruct;
 
@@ -182,7 +186,19 @@ public class TrustReceiptSearch extends CustomComponent {
 				DateField dateField = new DateField();
 				dateField.setDateFormat("yyyy-MM-dd");
 				dateField.setValue(trustReceipt.getExpireDate());
-				
+				TrustReceipt tr = trustReceiptService.findById(trustReceipt.getJobNo());
+				dateField.addBlurListener((e) -> {
+					String ep = e.getSource().toString();
+				    SimpleDateFormat df = new SimpleDateFormat ("EEE MMM dd HH:mm:ss Z yyyy", Locale.UK);
+					try {
+						Date date = df.parse(ep);
+						tr.setExpireDate(date);
+					} catch (Exception e1) {
+						e1.printStackTrace();
+					}
+					
+					trustReceiptService.save(tr);
+				});
 				
 				return dateField;
 			}
