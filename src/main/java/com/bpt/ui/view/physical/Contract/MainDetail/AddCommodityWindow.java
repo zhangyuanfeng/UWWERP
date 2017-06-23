@@ -412,7 +412,7 @@ public class AddCommodityWindow extends Window {
 		unitValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
 		unitValue.setItemCaptionPropertyId("name");
 		unitValue.setNullSelectionAllowed(false);
-		Item WMTItem = itemService.findById(ItemConstants.ITEM_WMT);
+		Item WMTItem = itemService.findById(ItemConstants.ITEM_DMT);
 		unitValue.setValue(WMTItem);
 		unitValue.addValueChangeListener(e -> {
 			try {

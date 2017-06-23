@@ -339,7 +339,7 @@ public class ApprovePriceViewWindow extends Window {
 	}
 
 	public void initData(Contractresource contractResource, String ParameterPeriod, String QuantityPeriod,
-			List<ContractResourcePrice> typicalValueList, Double unitPrice, Double unitAmount) {
+			List<ContractResourcePrice> typicalValueList, Double unitPrice) {
 		this.QuantityPeriod = QuantityPeriod;
 		QuantityPeriodLabel.setValue("Quantity Period:" + QuantityPeriod);
 		changedValueTable.getContainerDataSource().removeAllItems();
@@ -347,7 +347,6 @@ public class ApprovePriceViewWindow extends Window {
 		ParameterPeriodLabel.setValue("Parameter Period:" + ParameterPeriod);
 
 		this.unitPrice = unitPrice;
-		this.unitAmount = unitAmount;
 		
 		container.removeAllItems();
 		if (ObjectUtils.isEmpty(typicalValueList)) {
@@ -470,7 +469,7 @@ public class ApprovePriceViewWindow extends Window {
                 return;
             }
 			
-			contractCost.setCompany(contractResource.getContract().getCounterpartyId());
+			contractCost.setCompany(contractResource.getContract().getInvoiceCounterpartyId());
 			contractCost.setDate(new Date());
 			// 产生金额
 			contractCost.setAmount(amount);
@@ -485,6 +484,9 @@ public class ApprovePriceViewWindow extends Window {
 			contractCost.setUpdateTime(new Date());
 
 			contractCost.setUnit_price(unitPrice);
+			if(unitAmount!=null&&unitAmount!=0){
+				this.unitAmount = new BigDecimal(amount/unitAmount).setScale(3,BigDecimal.ROUND_HALF_UP).doubleValue();
+			}
 			contractCost.setQuantity(unitAmount);
 
 			contractCost.setPaymentTerm((Item) paymentModeValue.getValue());

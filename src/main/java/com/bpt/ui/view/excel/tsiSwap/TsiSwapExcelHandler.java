@@ -27,7 +27,7 @@ import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
 
 import com.bpt.BPTSettings;
-import com.bpt.entity.TsiSwap;
+import com.bpt.entity.TSISwap;
 import com.bpt.util.FileUtil;
 import com.bpt.util.FtpFileReceiver;
 import com.bpt.util.NumberUtils;
@@ -55,9 +55,9 @@ public class TsiSwapExcelHandler {
 	 * @return
 	 * @throws Exception
 	 */
-	public List<TsiSwap> decodeExcelFile(FtpFileReceiver receiver) throws Exception {
+	public List<TSISwap> decodeExcelFile(FtpFileReceiver receiver) throws Exception {
 		// 创建要返回的集合
-		List<TsiSwap> marketElementTmps = new ArrayList<TsiSwap>();
+		List<TSISwap> marketElementTmps = new ArrayList<TSISwap>();
 
 		// 创建文档对象
 		Workbook book = buildWorkbook(receiver);
@@ -81,7 +81,7 @@ public class TsiSwapExcelHandler {
 
 					try {
 						// 将生成的对象添加到集合中
-						marketElementTmps.add(buildTsiSwap(columnMap, row));
+						marketElementTmps.add(buildTSISwap(columnMap, row));
 					} catch (Exception e) {
 						System.out.println(e);
 						continue;
@@ -129,8 +129,8 @@ public class TsiSwapExcelHandler {
 
 		// 所有的字段信息
 		HashMap<String, HashMap<String, String>> property = bptSettings
-				.getExcelTitlePropertyByClassName("TsiSwap");
-		HashMap<String, String> title = bptSettings.getExcelTitleMapByClassName("TsiSwap");
+				.getExcelTitlePropertyByClassName("TSISwap");
+		HashMap<String, String> title = bptSettings.getExcelTitleMapByClassName("TSISwap");
 
 		// 获取列头所在的行
 		for (int rowNum = 0; rowNum <= sheet.getLastRowNum(); rowNum++) {
@@ -195,8 +195,8 @@ public class TsiSwapExcelHandler {
 		return map;
 	}
 
-	private TsiSwap buildTsiSwap(Map<Integer, HashMap<String, String>> columnMap, Row row) {
-		TsiSwap marketElement = new TsiSwap();
+	private TSISwap buildTSISwap(Map<Integer, HashMap<String, String>> columnMap, Row row) {
+		TSISwap marketElement = new TSISwap();
 		
 		Map<Integer, HashMap<String, String>> map = new HashMap<Integer, HashMap<String, String>>();
 		map.putAll(columnMap);
@@ -262,7 +262,7 @@ public class TsiSwapExcelHandler {
 	}
 
 	@SuppressWarnings("deprecation")
-	private String setNumberColumn(TsiSwap marketElement, HashMap<String, String> excelColumn, Cell dataCell) {
+	private String setNumberColumn(TSISwap marketElement, HashMap<String, String> excelColumn, Cell dataCell) {
 		String prompt = "";
 
 		String criteria = "";
@@ -311,7 +311,7 @@ public class TsiSwapExcelHandler {
 	}
 
 	@SuppressWarnings("deprecation")
-	private String setDateColumn(TsiSwap marketElement, HashMap<String, String> excelColumn, Cell dataCell) {
+	private String setDateColumn(TSISwap marketElement, HashMap<String, String> excelColumn, Cell dataCell) {
 		String prompt = "";
 
 		String criteria = "";

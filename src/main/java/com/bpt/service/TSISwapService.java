@@ -8,26 +8,26 @@ import java.util.List;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
-import com.bpt.entity.TsiSwap;
-import com.bpt.repository.TsiSwapRepository;
+import com.bpt.entity.TSISwap;
+import com.bpt.repository.TSISwapRepository;
 import com.bpt.util.ObjectUtils;
 
 @Service
-public class TsiSwapService {
+public class TSISwapService {
 
 	@Autowired
-	private TsiSwapRepository tsiSwapRepository;
+	private TSISwapRepository tsiSwapRepository;
 
-	public TsiSwap findById(int id) {
+	public TSISwap findById(int id) {
 		return tsiSwapRepository.findById(id);
 	}
 
-	public TsiSwap save(TsiSwap tsiSwap) {
+	public TSISwap save(TSISwap tsiSwap) {
 		if (tsiSwap.getDate() == null) {
 			return null;
 		}
 		
-		TsiSwap tmp = tsiSwapRepository.findByDate(tsiSwap.getDate());
+		TSISwap tmp = tsiSwapRepository.findByDate(tsiSwap.getDate());
 
 		if (tmp != null) {
 			SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
@@ -44,17 +44,17 @@ public class TsiSwapService {
 		return tsiSwapRepository.save(tsiSwap);
 	}
 
-	public List<TsiSwap> save(List<TsiSwap> tsiSwapList) {
-		List<TsiSwap> tmpList = new ArrayList<TsiSwap>();
+	public List<TSISwap> save(List<TSISwap> tsiSwapList) {
+		List<TSISwap> tmpList = new ArrayList<TSISwap>();
 		
 		if (ObjectUtils.isEmpty(tsiSwapList))
 			return tmpList;
 
-		for (TsiSwap tsiSwap : tsiSwapList) {
+		for (TSISwap tsiSwap : tsiSwapList) {
 			if (tsiSwap.getDate() == null)
 				continue;
 
-			TsiSwap tmp = save(tsiSwap);
+			TSISwap tmp = save(tsiSwap);
 
 			if (tmp != null) {
 				tmpList.add(tmp);
@@ -68,19 +68,23 @@ public class TsiSwapService {
 		tsiSwapRepository.deleteAll();
 	}
 	
-	public void delete(TsiSwap tsiSwap) {
+	public void delete(TSISwap tsiSwap) {
 		tsiSwapRepository.deleteAll();
 	}
 	
-	public void delete(List<TsiSwap> tsiSwapList) {
+	public void delete(List<TSISwap> tsiSwapList) {
 		tsiSwapRepository.delete(tsiSwapList);
 	}
 
-	public List<TsiSwap> findAll() {
+	public List<TSISwap> findAll() {
 		return tsiSwapRepository.findAll();
 	}
 
-	public TsiSwap findByDate(Date date) {
+	public TSISwap findByDate(Date date) {
 		return tsiSwapRepository.findByDate(date);
+	}
+	
+	public TSISwap findByMonth(String month){
+		return tsiSwapRepository.findByMonth(month);
 	}
 }

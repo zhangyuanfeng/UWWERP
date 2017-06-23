@@ -13,8 +13,8 @@ import java.util.Date;
  */
 @Entity
 @Table(name = "tsi_swap")
-@NamedQuery(name = "TsiSwap.findAll", query = "SELECT p FROM TsiSwap p")
-public class TsiSwap implements Serializable, BaseEntity {
+@NamedQuery(name = "TSISwap.findAll", query = "SELECT p FROM TSISwap p")
+public class TSISwap implements Serializable, BaseEntity {
 	private static final long serialVersionUID = 1L;
 
 	@Id
@@ -30,10 +30,10 @@ public class TsiSwap implements Serializable, BaseEntity {
 	@Transient
 	private String result;
 
-	public TsiSwap() {
+	public TSISwap() {
 	}
 
-	public TsiSwap( Double value, Date date) {
+	public TSISwap(Double value, Date date) {
 		super();
 		this.value = value;
 		this.date = date;
@@ -87,7 +87,7 @@ public class TsiSwap implements Serializable, BaseEntity {
 			return false;
 		if (getClass() != obj.getClass())
 			return false;
-		TsiSwap other = (TsiSwap) obj;
+		TSISwap other = (TSISwap) obj;
 		if (id == null) {
 			if (other.id != null)
 				return false;
@@ -104,7 +104,7 @@ public class TsiSwap implements Serializable, BaseEntity {
 			return false;
 		if (getClass() != obj.getClass())
 			return false;
-		TsiSwap other = (TsiSwap) obj;
+		TSISwap other = (TSISwap) obj;
 		if (date == null) {
 			if (other.date != null)
 				return false;

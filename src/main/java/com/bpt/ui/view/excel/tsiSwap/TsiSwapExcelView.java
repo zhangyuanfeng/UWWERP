@@ -10,8 +10,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 
 import com.bpt.configure.FtpSource;
-import com.bpt.entity.TsiSwap;
-import com.bpt.service.TsiSwapService;
+import com.bpt.entity.TSISwap;
+import com.bpt.service.TSISwapService;
 import com.bpt.ui.view.BaseView;
 import com.bpt.ui.view.excel.ExcelView;
 import com.bpt.util.FileUtil;
@@ -48,11 +48,11 @@ public class TsiSwapExcelView extends CustomComponent implements BaseView {
 	public final static String TSI_SWAP_EXCEL_VIEW = "tsiSwapExcelView";
 
 	@Autowired
-	private TsiSwapService tsiSwapTmpService;
+	private TSISwapService tsiSwapTmpService;
 	@Autowired
 	private ApplicationContext context;
-	private BeanItemContainer<TsiSwap> container = new BeanItemContainer<>(TsiSwap.class);
-	private List<TsiSwap> tsiSwapList = new ArrayList<TsiSwap>();;
+	private BeanItemContainer<TSISwap> container = new BeanItemContainer<>(TSISwap.class);
+	private List<TSISwap> tsiSwapList = new ArrayList<TSISwap>();;
 
 	@PostConstruct
 	private void init() {
@@ -98,7 +98,7 @@ public class TsiSwapExcelView extends CustomComponent implements BaseView {
 
 			@Override
 			public Object generateCell(Table source, Object itemId, Object columnId) {
-				TsiSwap tsiSwapTmp = (TsiSwap) itemId;
+				TSISwap tsiSwapTmp = (TSISwap) itemId;
 				String result = tsiSwapTmp.getResult();
 				String caption = "";
 				if (result.equals("")) {
@@ -119,7 +119,7 @@ public class TsiSwapExcelView extends CustomComponent implements BaseView {
 
 			@Override
 			public Object generateCell(Table source, Object itemId, Object columnId) {
-				TsiSwap tsiSwapTmp = (TsiSwap) itemId;
+				TSISwap tsiSwapTmp = (TSISwap) itemId;
 				if (tsiSwapTmp.getDate() != null)
 					return new Label(sdf.format(tsiSwapTmp.getDate()));
 
@@ -131,7 +131,7 @@ public class TsiSwapExcelView extends CustomComponent implements BaseView {
 
 			@Override
 			public Object generateCell(Table source, Object itemId, Object columnId) {
-				TsiSwap tsiSwapTmp = (TsiSwap) itemId;
+				TSISwap tsiSwapTmp = (TSISwap) itemId;
 				TextField textField = new TextField();
 				if (tsiSwapTmp.getValue() != null) {
 					textField.setValue(tsiSwapTmp.getValue().toString());
@@ -214,8 +214,8 @@ public class TsiSwapExcelView extends CustomComponent implements BaseView {
 				NotificationUtil.error("列表为空,数据导入失败！");
 			} else {
 				try {
-					List<TsiSwap> tsiSwapTmps = new ArrayList<TsiSwap>();
-					for (TsiSwap tsiSwapTmp : tsiSwapList) {
+					List<TSISwap> tsiSwapTmps = new ArrayList<TSISwap>();
+					for (TSISwap tsiSwapTmp : tsiSwapList) {
 						if (tsiSwapTmp.getDate() != null && tsiSwapTmp.getValue() != null) {
 							tsiSwapTmps.add(tsiSwapTmp);
 						}
@@ -243,7 +243,7 @@ public class TsiSwapExcelView extends CustomComponent implements BaseView {
 		}
 	}
 
-	private void initTable(List<TsiSwap> tsiSwaps) {
+	private void initTable(List<TSISwap> tsiSwaps) {
 		tsiSwapList.clear();
 		tsiSwapList.addAll(tsiSwaps);
 		container.removeAllItems();
@@ -257,7 +257,7 @@ public class TsiSwapExcelView extends CustomComponent implements BaseView {
 		titleLayout.addStyleName("erp-page-header");
 		mainLayout.addComponent(titleLayout);
 
-		Label titleLabel = new Label("Tsi-Swap数据导入");
+		Label titleLabel = new Label("TSI-Swap数据导入");
 		titleLabel.addStyleName("erp-ph-title");
 		titleLayout.addComponent(titleLabel);
 
@@ -272,7 +272,7 @@ public class TsiSwapExcelView extends CustomComponent implements BaseView {
 		downloadButton.setDescription("模板下载");
 		
 		FileDownloader fileDownloader = new FileDownloader(new StreamResource(
-                context.getBean(FtpSource.class, "/ERP/Template/Tsi_Swap_Value.xlsx"), "Tsi_Swap_Value.xlsx"));
+                context.getBean(FtpSource.class, "/ERP/Template/TSI_Swap_Value.xlsx"), "TSI_Swap_Value.xlsx"));
 		
 		fileDownloader.extend(downloadButton);
 		
@@ -286,7 +286,7 @@ public class TsiSwapExcelView extends CustomComponent implements BaseView {
 
 	@Override
 	public String getPathName() {
-		return "Tsi_Swap data import ";
+		return "TSI_Swap data import ";
 	}
 
 	@Override

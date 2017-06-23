@@ -10,7 +10,7 @@ import javax.persistence.Id;
 import javax.persistence.Table;
 
 import com.bpt.aop.history.BaseEntityHistory;
-import com.bpt.entity.TsiSwap;
+import com.bpt.entity.TSISwap;
 
 /**
  * The persistent class for the place database table.
@@ -71,11 +71,11 @@ public class TsiSwapHistory implements BaseEntityHistory {
 		this.value = value;
 	}
 
-	public Integer getTsiSwapId() {
+	public Integer getTSISwapId() {
 		return tsiSwapId;
 	}
 
-	public void setTsiSwapId(Integer tsiSwapId) {
+	public void setTSISwapId(Integer tsiSwapId) {
 		this.tsiSwapId = tsiSwapId;
 	}
 
@@ -113,7 +113,7 @@ public class TsiSwapHistory implements BaseEntityHistory {
 
 	@Override
 	public void paste(Object obj) {
-		TsiSwap tsiSwap = (TsiSwap) obj;
+		TSISwap tsiSwap = (TSISwap) obj;
 		this.value = tsiSwap.getValue();
 		this.date = tsiSwap.getDate();
 		this.tsiSwapId = tsiSwap.getId();
