@@ -83,13 +83,35 @@ public class ContractRemindServiceDelegate implements JavaDelegate, Serializable
 	}
 
 	private boolean checkNeedUpdateCIQ(Contract contract) {
+		Item paymentTerm = contract.getPaymentTermId();
+		if (!paymentTerm.getId().equals(ItemConstants.ITEM_PAYMENT_LC)) {
+			return false;
+		}
+		// 只有在PaymentTemrs 为L/C的时候才需要进行处理
 		String paymentDueDate = contract.getPaymentDueDate();
-		return false;
+
+		if (paymentDueDate.startsWith("CD")) {
+			// after Contract，取合同签订日期后几天
+
+		} else if (paymentDueDate.startsWith("LD")) {
+			//  after B/L Issue，取最早提单事件日期后几天
+			
+		} else if (paymentDueDate.startsWith("DD")) {
+			//Determine the date，取准确日期
+			
+		} else if (paymentDueDate.startsWith("SD")) {
+			// after Vessel Pass SG，取经过新加坡的船移动事件后几天			
+
+		} else if (paymentDueDate.startsWith("DC")) {
+			// after Custom Declaration，取报关事件后几天
+
+		}
+		return true;
 	}
 
 	private boolean checkNeedIssuedLC(Contract contract) {
 		Integer ciqDueDate = contract.getCiqDueDate();
-
+		//CIQ事件：Disport Results NOR事件，Discharge Port nor类型的船移动事件
 		return false;
 	}
 

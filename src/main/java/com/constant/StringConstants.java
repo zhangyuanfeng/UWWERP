@@ -1170,6 +1170,7 @@ public class StringConstants {
 	public static final String Document_Info = "Document Info";
 	public static final String Pending_Task_Detail = "Pending Task Detail";
 	public static final String Document_Approval = "Document Approval";
+	public static final String REMIND_TASK_DETAIL = "Remind Task Detail";
 
 	public static final String PROCESS_BROWSE = "Process Browse";
 	public static final String PROCESS_KEY = "Process Name";

@@ -17,6 +17,7 @@ import org.tepi.filtertable.paged.PagedFilterTable;
 import com.bpt.entity.User;
 import com.bpt.service.ContractService;
 import com.bpt.ui.view.finance.LC.LCFinanceRefresh;
+import com.bpt.ui.view.physical.Contract.ContractDetail;
 import com.constant.StringConstants;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.data.util.IndexedContainer;
@@ -27,6 +28,7 @@ import com.vaadin.ui.CheckBox;
 import com.vaadin.ui.CustomComponent;
 import com.vaadin.ui.CustomTable;
 import com.vaadin.ui.Label;
+import com.vaadin.ui.UI;
 import com.vaadin.ui.VerticalLayout;
 import com.vaadin.ui.CustomTable.ColumnGenerator;
 import com.vaadin.ui.CustomTable.RowHeaderMode;
@@ -135,8 +137,17 @@ public class MyRemindTaskView extends CustomComponent implements LCFinanceRefres
 			@Override
 			public Object generateCell(CustomTable source, Object itemId, Object columnId) {
 				RemindTaskRespond taskRespond = (RemindTaskRespond) itemId;
-				Button Approve = new Button("Action");
-				return Approve;
+				Button button = new Button("Go to the Contract");
+				button.addClickListener((e) -> {
+					// 关闭当前任务
+					taskService.complete(taskRespond.getTaskId());
+
+					// 跳转到合同界面
+					UI.getCurrent().getNavigator().navigateTo(ContractDetail.CONTRACT_DETAIL);
+					ContractDetail view = (ContractDetail) UI.getCurrent().getNavigator().getCurrentView();
+					view.initData(contractService.findByContractId(taskRespond.getTaskRef()));
+				});
+				return button;
 			}
 		});
 
