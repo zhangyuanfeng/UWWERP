@@ -645,7 +645,7 @@ public class ContractView extends CustomComponent implements BaseView {
 	public void refresh() {
 		container.removeAllItems();
 		container.addAll(contractRequest.queryContract(contractRespond));
-		pagedFilterTable.setPageLength(25);
+		pagedFilterTable.setPageLength(StringConstants.PAGE_LENGTH);
 		pagedFilterTable.setContainerDataSource(container);
 	}
 
@@ -731,14 +731,14 @@ public class ContractView extends CustomComponent implements BaseView {
 			contractRespond.setStatusName(contractStatus.getStatusName());
 		}
 		container.addAll(contractRequest.queryContract(contractRespond));
-		pagedFilterTable.setPageLength(25);
+		pagedFilterTable.setPageLength(StringConstants.PAGE_LENGTH);
 		pagedFilterTable.setContainerDataSource(container);
 	}
 
 	public void search(ContractRespond contractRespond) {
 		container.removeAllItems();
 		container.addAll(contractRequest.queryContract(contractRespond));
-		pagedFilterTable.setPageLength(25);
+		pagedFilterTable.setPageLength(StringConstants.PAGE_LENGTH);
 		pagedFilterTable.setContainerDataSource(container);
 	}
 
