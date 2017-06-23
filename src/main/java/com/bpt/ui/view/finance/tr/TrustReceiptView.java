@@ -1,38 +1,25 @@
 package com.bpt.ui.view.finance.tr;
 
-import java.math.BigDecimal;
-import java.text.DecimalFormat;
-import java.util.List;
 
 import javax.annotation.PostConstruct;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.ApplicationContext;
 
 import com.bpt.entity.BankAccount;
 import com.bpt.entity.Company;
 import com.bpt.entity.Item;
-import com.bpt.entity.Letterofcredit;
-import com.bpt.entity.TrustReceipt;
-import com.bpt.entity.User;
-import com.bpt.service.ItemService;
-import com.bpt.service.TrustReceiptService;
-import com.bpt.ui.component.MessageBox;
 import com.bpt.ui.view.BaseView;
 import com.bpt.ui.view.finance.FinanceView;
-import com.bpt.util.EnumUtil;
-import com.bpt.util.NotificationUtil;
-import com.bpt.util.NumberUtils;
+import com.bpt.ui.view.finance.tr.search.TrustReceiptSearch;
 import com.constant.ItemConstants;
 import com.constant.StringConstants;
-import com.constant.TRStatus;
-import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.navigator.ViewChangeListener.ViewChangeEvent;
 import com.vaadin.server.FontAwesome;
 import com.vaadin.spring.annotation.SpringView;
 import com.vaadin.spring.annotation.UIScope;
-import com.vaadin.ui.Button;
-import com.vaadin.ui.CssLayout;
 import com.vaadin.ui.CustomComponent;
+import com.vaadin.ui.TabSheet;
 import com.vaadin.ui.Label;
 import com.vaadin.ui.MenuBar;
 import com.vaadin.ui.MenuBar.Command;
@@ -48,67 +35,50 @@ import com.vaadin.ui.VerticalLayout;
 @SpringView(name = TrustReceiptView.TRUST_RECEIPT_VIEW)
 public class TrustReceiptView extends CustomComponent implements BaseView {
 	public final static String TRUST_RECEIPT_VIEW = "trustReceiptView";
-	private MenuBar statusBar;
+		
 	@Autowired
-	private ItemService itemService;
-	@Autowired
-	private TrustReceiptService trustReceiptService;
-	private BeanItemContainer<TrustReceipt> container;
-	private Table table;
-	@Autowired
-	private EnumUtil eu;
-	@Override
-	public void enter(ViewChangeEvent event) {
-	}
-
+	private ApplicationContext context;
+	
+	private TrustReceiptSearch activeTRSearch;
+	private TrustReceiptSearch settledTRSearch;
+	
 	@PostConstruct
 	private void init() {
 		initUI();
 		initData();
 	}
 
-	// 初始化数据
+	//查询数据
 	private void initData() {
-		// 默认查询出激活状态下的记录
-		Item status = itemService.findById(ItemConstants.ITEM_TR_STATUS_ACTIVE);
-		container.removeAllItems();
-		container.addAll(trustReceiptService.findByStatus(status));
-
-		List<MenuItem> menuItems = statusBar.getItems();
-		for (MenuItem menuItem : menuItems) {
-			if (menuItem.getText().equals(status.getName()))
-				menuItem.setChecked(true);
-		}
-
+		activeTRSearch.updateData();
+		settledTRSearch.updateData();
 	}
+
 	private void initUI() {
+		setSizeFull();
+		
 		// 主布局
 		VerticalLayout mainLayout = new VerticalLayout();
-		mainLayout.addStyleName("erp-box-block");
 		mainLayout.setSizeFull();
 		mainLayout.setSpacing(true);
 
-		// 工具条布局
-		CssLayout barlayout = new CssLayout();
-		barlayout.setWidth("100%");
-		mainLayout.addComponent(barlayout);
+		// 选项卡
+		TabSheet tabSheet = new TabSheet();
+		tabSheet.addStyleName("erp-tabs2");
+		tabSheet.setSizeFull();
+		mainLayout.addComponent(tabSheet);
 
-		// 选项
-		MenuBar menuBar = buildMenuBar();
-		barlayout.addComponent(menuBar);
-
-		// 表格数据布局
-		VerticalLayout contentLayout = new VerticalLayout();
-		contentLayout.setSpacing(true);
-		contentLayout.setSizeFull();
-		mainLayout.addComponent(contentLayout);
-		mainLayout.setExpandRatio(contentLayout, 1f);
-
-		// 数据表
-		table = buildTable();
-		table.setSizeFull();
-		contentLayout.addComponent(table);
-		contentLayout.setExpandRatio(table, 1.0f);
+		// active 
+		Item activeTR = new Item();
+		activeTR.setId(ItemConstants.ITEM_TR_STATUS_ACTIVE);
+		activeTRSearch = context.getBean(TrustReceiptSearch.class, activeTR,TrustReceiptView.this);
+		tabSheet.addTab(activeTRSearch, StringConstants.Active);
+		
+		// settled
+		Item settledTR = new Item();
+		settledTR.setId(ItemConstants.ITEM_TR_STATUS_SETTLED);
+		settledTRSearch = context.getBean(TrustReceiptSearch.class, settledTR,TrustReceiptView.this);
+		tabSheet.addTab(settledTRSearch, StringConstants.Settled);
 
 		setSizeFull();
 		setCompositionRoot(mainLayout);
@@ -379,15 +349,9 @@ public class TrustReceiptView extends CustomComponent implements BaseView {
 
 	}
 	
-	private boolean validate(TrustReceipt tr){
-		boolean valid = false;
-		
-		//settled cannot be greater that amount
-		if(tr.getSettledAmt().compareTo(tr.getAmount())<=0){
-			valid = true;
-		}
-	
-		return valid;
+	@Override
+	public void enter(ViewChangeEvent event) {
+		initData();
 	}
 	
 	// 刷新Table
