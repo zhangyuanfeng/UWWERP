@@ -194,6 +194,7 @@ public class StringConstants {
 	public static final String BL_DISCHARGE_PORT = "Discharge Port";
 	public static final String BASIS_PORT = "Basis Port";
 	public static final String LOADING_PORT = "Loading Port";
+	public static final String DISCHARGING_PORT = "Discharging Port";
 	public static final String BL_WEIGHT = "Weight";
 
 	// parameter

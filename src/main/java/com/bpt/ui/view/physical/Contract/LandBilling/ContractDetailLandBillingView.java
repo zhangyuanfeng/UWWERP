@@ -75,7 +75,7 @@ public class ContractDetailLandBillingView extends CustomComponent implements La
 		table.setColumnHeader("weight", StringConstants.BL_WEIGHT);
 		table.setColumnHeader("issueDate", StringConstants.ISSUE_DATE);
 		table.setColumnHeader("loadingPort", StringConstants.LOADING_PORT);
-		table.setColumnHeader("dischargePort", StringConstants.DISCHARGE_PORT);
+		table.setColumnHeader("dischargePort", StringConstants.DISCHARGING_PORT);
 		table.setColumnHeader("Action", StringConstants.ACTION);
 
 		SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
