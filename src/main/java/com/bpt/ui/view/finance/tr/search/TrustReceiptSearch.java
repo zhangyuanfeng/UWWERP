@@ -31,6 +31,7 @@ import com.vaadin.ui.CustomTable;
 import com.vaadin.ui.VerticalLayout;
 import com.vaadin.ui.CustomTable.ColumnGenerator;
 import com.vaadin.ui.CustomTable.RowHeaderMode;
+import com.vaadin.ui.DateField;
 import com.vaadin.ui.TextField;
 import com.vaadin.ui.UI;
 
@@ -173,6 +174,23 @@ public class TrustReceiptSearch extends CustomComponent {
 			}
 		});
 
+		table.addGeneratedColumn("expireDate", new ColumnGenerator() {
+
+			@Override
+			public Object generateCell(CustomTable source, Object itemId, Object columnId) {
+				TrustReceiptResponse trustReceipt = (TrustReceiptResponse) itemId;
+				DateField dateField = new DateField();
+				dateField.setDateFormat("yyyy-MM-dd");
+				dateField.setValue(trustReceipt.getExpireDate());
+				
+				
+				return dateField;
+			}
+			
+		});
+		
+		
+		
 		table.addGeneratedColumn("settlingAmt", new ColumnGenerator() {
 
 			@Override
