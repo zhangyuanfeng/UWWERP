@@ -1379,4 +1379,7 @@ public class StringConstants {
 	
 	// TrustReceipt 银行名
 	public static final String settled_Amt = "Settled Amount";
+	
+	//分页固定页长
+	public static final int PAGE_LENGTH = 25;
 }
