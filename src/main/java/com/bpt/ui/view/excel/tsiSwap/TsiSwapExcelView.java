@@ -73,10 +73,18 @@ public class TsiSwapExcelView extends CustomComponent implements BaseView {
 		title.setHeight("40px");
 		mainLayout.addComponent(title);
 
+		// 表格数据布局
+		VerticalLayout contentLayout = new VerticalLayout();
+		contentLayout.setSpacing(true);
+		contentLayout.setSizeFull();
+		mainLayout.addComponent(contentLayout);
+		mainLayout.setExpandRatio(contentLayout, 1f);
+
+		// 数据表
 		Table table = buildTable();
-		table.setWidth("100%");
-		mainLayout.addComponent(table);
-		mainLayout.setExpandRatio(table, 1.0f);
+		table.setSizeFull();
+		contentLayout.addComponent(table);
+		contentLayout.setExpandRatio(table, 1f);
 
 		CssLayout operation = buildOperation();
 		operation.setHeight("40px");
