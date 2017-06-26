@@ -1,5 +1,6 @@
 package com.bpt.service;
 
+import java.util.Date;
 import java.util.List;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -39,6 +40,12 @@ public class LCResourceService {
 	}
 
 	public List<Letterofcredit> findIssuedLCByContract(Contract contract) {
+		Item issued = new Item();
+		issued.setId(ItemConstants.ITEM_Bank_Issued);
+		return lcResourceRepository.findIssuedLCByContract(contract, issued);
+	}
+	
+	public List<Letterofcredit> findIssuedLCByContractAndRequestDateBefore(Contract contract, Date date){
 		Item issued = new Item();
 		issued.setId(ItemConstants.ITEM_Bank_Issued);
 		return lcResourceRepository.findIssuedLCByContract(contract, issued);
