@@ -1357,6 +1357,7 @@ public class StringConstants {
 	// 模版名称
 	public static final String ContractPaymentWordTemplateName = "PaymentWord20170601.docx";
 
+
 	
 	// tr
 	public static final String Job_No = "Job No.";
