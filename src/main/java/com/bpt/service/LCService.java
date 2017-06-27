@@ -136,6 +136,9 @@ public class LCService {
 	}
 
 	public Letterofcredit save(Letterofcredit lc) {
+		if(lc.getEditTimes()== null){
+			lc.setEditTimes(0);
+		}
 		return lcRepository.save(lc);
 	}
 

@@ -1343,6 +1343,7 @@ public class StringConstants {
 	public static final String LongTermContract_Detail = "Long Term Contract Detail";
 	public static final String LongTermContractCreate_Date = "Long Term Contract Create Date";
 	
+	public static final String VERSION = "Version";
 	public static final String Send = "Send";
 	public static final String Resubmit_Invoice = "Resubmit Invoice";
 	public static final String Delete_Invoice = "Delete Invoice";
