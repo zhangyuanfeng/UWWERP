@@ -35,6 +35,7 @@ public class CreateDepartmentWindowImpl extends Window implements CreateDepartme
 	private CreateDepartmentPresenter presenter;
 	private BeanItemContainer<Company> companyContainer;
 	private ComboBox companyComboBox;
+	private TextField code;
 	private TextField name;
 	private Button submit;
 
@@ -73,7 +74,23 @@ public class CreateDepartmentWindowImpl extends Window implements CreateDepartme
 		companyComboBox.setItemCaptionMode(ItemCaptionMode.PROPERTY);
 		companyComboBox.setItemCaptionPropertyId("companyName");
 		companyLayout.addComponent(companyComboBox);
+		
+		HorizontalLayout codeLayout = new HorizontalLayout();
+		codeLayout.addStyleName("erp-form-group erp-form-control-required");
+		mainLayout.addComponent(codeLayout);
 
+		Label codeLabel = new Label(StringConstants.DEPARTMENT_CODE);
+		codeLabel.setWidth("130px");
+		codeLabel.addStyleName("erp-form-label");
+		codeLayout.addComponent(codeLabel);
+		code = new TextField();
+		code.addStyleName("erp-form-control");
+		code.setRequired(true);
+		code.setRequiredError(StringConstants.DEPARTMENT_CODE_CANNOT_BE_NULL);
+		code.addValidator(new StringLengthValidator("The Department Code must be 1-50 characters.", 1, 50, false));
+		code.setImmediate(true);
+		codeLayout.addComponent(code);
+		
 		HorizontalLayout nameLayout = new HorizontalLayout();
 		nameLayout.addStyleName("erp-form-group erp-form-control-required");
 		mainLayout.addComponent(nameLayout);
@@ -99,8 +116,6 @@ public class CreateDepartmentWindowImpl extends Window implements CreateDepartme
 		mainLayout.addComponent(submit);
 		mainLayout.setComponentAlignment(submit, Alignment.MIDDLE_CENTER);
 
-	
-
 		setCaption(StringConstants.ADD_DEPARTMENT);
 		center();
 		setModal(true);
@@ -118,6 +133,27 @@ public class CreateDepartmentWindowImpl extends Window implements CreateDepartme
 			}
 		});
 		
+		code.addValueChangeListener(e -> {
+			try {
+				code.validate();
+				submit.setEnabled(true);
+			} catch (InvalidValueException invalidValueException) {
+				NotificationUtil.show(invalidValueException.getMessage());
+				code.setValidationVisible(true);
+				submit.setEnabled(false);
+				
+				return ;
+			}
+			
+			if (!presenter.checkedCodeUnique((String) code.getValue())) {
+				NotificationUtil.show(StringConstants.DEPARTMENT_CODE_ALREADY_EXISTS);
+				code.setValidationVisible(true);
+				submit.setEnabled(false);
+				
+				return ;
+			}
+		});
+		
 		name.addValueChangeListener(e -> {
 			try {
 				name.validate();
@@ -131,6 +167,18 @@ public class CreateDepartmentWindowImpl extends Window implements CreateDepartme
 		
 		submit.addClickListener(e -> {
 			submit.setEnabled(false);
+			
+			try {
+				companyComboBox.validate();
+				code.validate();
+				name.validate();
+			} catch (InvalidValueException invalidValueException) {
+				NotificationUtil.show(invalidValueException.getMessage());
+				name.setValidationVisible(true);
+				submit.setEnabled(true);
+				
+				return;
+			}
 			
 			if (companyComboBox.getValue() == null) {
 				showInfo(StringConstants.DEPARTMENT_COMPANY_CANNOT_BE_NULL);

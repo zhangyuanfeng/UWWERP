@@ -49,4 +49,13 @@ public class CreateDepartmentPresenterImpl implements CreateDepartmentPresenter 
 	public CompanyDepartment getDepartment() {
 		return this.department;
 	}
+
+	@Override
+	public boolean checkedCodeUnique(String code) {
+		if (departmentService.countByCode(code) != 0) {
+			return true;
+		}
+		
+		return false;
+	}
 }
