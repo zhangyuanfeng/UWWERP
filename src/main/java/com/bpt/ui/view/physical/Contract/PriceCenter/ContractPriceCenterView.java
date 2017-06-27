@@ -350,8 +350,8 @@ public class ContractPriceCenterView extends CustomComponent {
 					}
 				}
 
-				linesTypical[5] = MKTpriceValue;
-				linesTypical[6] = MKTtotalValue;
+				linesTypical[4] = MKTpriceValue;
+				linesTypical[5] = MKTtotalValue;
 
 				Label MTDpriceValue = new Label("0");
 				Label MTDtotalValue = new Label("0");
