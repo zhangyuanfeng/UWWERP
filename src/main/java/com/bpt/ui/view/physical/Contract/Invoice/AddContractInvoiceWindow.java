@@ -1408,7 +1408,8 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 
 		calculateAmount();
 		
-		InvoiceTypeValue.select(contractInvoice.getInvoiceType());
+		if(contractInvoice.getInvoiceType()!=null)
+			InvoiceTypeValue.setValue(contractInvoice.getInvoiceType());
 
 //		initLC();
 		
@@ -1942,30 +1943,9 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 		if (amount >= 0) {
 			Item paymentRole = itemService.findById(ItemConstants.ITEM_PAYMENT_ROLE_CREDIT);
 			paymentRoleValue.setValue(paymentRole);
-
-			Item InvoiceType = itemService.findById(ItemConstants.ITEM_INVOICE_DEBET_NOTE);
-			ItemGroup InvoiceTypeValueGroup = new ItemGroup();
-			InvoiceTypeValueGroup.setId(ItemConstants.GROUP_INVOICE_TYPE);
-			List<Item> InvoiceTypeValueList = itemService.findByItemGroup(InvoiceTypeValueGroup);
-			BeanItemContainer<Item> InvoiceTypeValueContainer = new BeanItemContainer<Item>(Item.class);
-			InvoiceTypeValueContainer.addAll(InvoiceTypeValueList);
-			InvoiceTypeValue.setContainerDataSource(InvoiceTypeValueContainer);
-			InvoiceTypeValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
-			InvoiceTypeValue.setItemCaptionPropertyId("name");
-			InvoiceTypeValue.removeItem(InvoiceType);
 		} else {
 			Item paymentRole = itemService.findById(ItemConstants.ITEM_PAYMENT_ROLE_DEBET);
 			paymentRoleValue.setValue(paymentRole);
-			Item InvoiceType = itemService.findById(ItemConstants.ITEM_INVOICE_CREDIT_NOTE);
-			ItemGroup InvoiceTypeValueGroup = new ItemGroup();
-			InvoiceTypeValueGroup.setId(ItemConstants.GROUP_INVOICE_TYPE);
-			List<Item> InvoiceTypeValueList = itemService.findByItemGroup(InvoiceTypeValueGroup);
-			BeanItemContainer<Item> InvoiceTypeValueContainer = new BeanItemContainer<Item>(Item.class);
-			InvoiceTypeValueContainer.addAll(InvoiceTypeValueList);
-			InvoiceTypeValue.setContainerDataSource(InvoiceTypeValueContainer);
-			InvoiceTypeValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
-			InvoiceTypeValue.setItemCaptionPropertyId("name");
-			InvoiceTypeValue.removeItem(InvoiceType);
 		}
 		
 		amount = Math.abs(amount);
