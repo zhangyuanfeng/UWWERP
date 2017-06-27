@@ -183,10 +183,10 @@ public class UserMemeberService {
 		identityService.deleteMembership(userId, groupId + "03");
 		int id = userMemeber.getRole().getId();
 		if (id == ItemConstants.ITEM_ADMIN) {
-			groupId = groupId + "01";
+			groupId = groupId + "03";
 		}
 		if (id == ItemConstants.ITEM_MEMBER) {
-			groupId = groupId + "03";
+			groupId = groupId + "01";
 		}
 		if (id == ItemConstants.ITEM_MANAGER) {
 			groupId = groupId + "02";
