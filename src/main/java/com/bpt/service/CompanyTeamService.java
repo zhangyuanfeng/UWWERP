@@ -27,6 +27,7 @@ public class CompanyTeamService {
 	@Autowired
 	private CompanyTeamRepository teamRepository;
 	
+	//增加activiti的用户组
 	@Autowired
 	private IdentityService identityService;
 	
