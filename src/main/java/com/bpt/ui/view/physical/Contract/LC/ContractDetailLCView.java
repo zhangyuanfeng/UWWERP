@@ -199,7 +199,8 @@ public class ContractDetailLCView extends CustomComponent implements LCRefresh {
 					browseLCWindow.setWidth("1200px");
 					UI.getCurrent().addWindow(browseLCWindow);
 				});
-				if(elementData.getStatus()==null || elementData.getStatus().getId() == ItemConstants.ITEM_LC_DRAFT||elementData.getStatus().getId() == ItemConstants.ITEM_LC_Rejected){
+				if(elementData.getStatus()==null || elementData.getStatus().getId() == ItemConstants.ITEM_LC_DRAFT||elementData.getStatus().getId() == ItemConstants.ITEM_LC_Rejected
+						||elementData.getStatus().getId() == ItemConstants.ITEM_LC_Approved){
 					Button EditBtn = new Button(StringConstants.EDIT);
 					horLayout.addComponents(EditBtn);
 					EditBtn.addStyleName("link erp-txt-blue");
@@ -209,7 +210,8 @@ public class ContractDetailLCView extends CustomComponent implements LCRefresh {
 						addLCWindow.setWidth("1200");
 						UI.getCurrent().addWindow(addLCWindow);
 					});
-				}else if(elementData.getStatus().getId() == ItemConstants.ITEM_Bank_Issued){
+				}
+				if(elementData.getStatus().getId() == ItemConstants.ITEM_Bank_Issued){
 					Button amendBtn=new Button(StringConstants.Amend);				
 					amendBtn.addStyleName("link erp-txt-blue");
 					horLayout.addComponents(amendBtn);
@@ -226,10 +228,11 @@ public class ContractDetailLCView extends CustomComponent implements LCRefresh {
 						window.initEditLCData(elementData, contract);
 						UI.getCurrent().addWindow(window);
 					});				
-				}else if(elementData.getStatus().getId() == ItemConstants.ITEM_LC_Approved){
+				}
+				if(elementData.getStatus().getId() == ItemConstants.ITEM_LC_Approved){
 					Button EditBtn=new Button(StringConstants.Request_Issue);
 					horLayout.addComponents(EditBtn);
-					EditBtn.addStyleName("link");
+					EditBtn.addStyleName("link erp-txt-blue");
 					EditBtn.addClickListener(e->{
 						IssueLCWindow issueLCWindow = new IssueLCWindow(context, ContractDetailLCView.this);
 						issueLCWindow.initBrowseData(elementData);
