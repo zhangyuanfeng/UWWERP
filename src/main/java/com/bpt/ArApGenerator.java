@@ -26,25 +26,28 @@ import org.w3c.dom.Element;
 
 import com.bpt.entity.ArApIntegrationData;
 import com.bpt.fin.integration.PostFlagConst;
+import com.bpt.service.FinPostingLogService;
 import com.bpt.service.InvPostingEntryService;
 import com.constant.FinIntegrationConst;
+import com.constant.FinPostingTypeConst;
 @Configuration
 public class ArApGenerator implements FinGenerator{// implements JavaDelegate {
 	
 	@Autowired
 	private InvPostingEntryService svc;
-
-	@Override
-	public void process(){
-		Date date = new Date(System.currentTimeMillis());
-		Calendar cal = Calendar.getInstance();
-		cal.setTime(date);
-		cal.set(Calendar.MONTH, Calendar.MAY);
-		cal.set(Calendar.DAY_OF_MONTH, 31);
-		Date endDate = cal.getTime();
-//		cal.roll(Calendar.MONTH,-1);
-		
-		Date startDate = cal.getTime();
+	@Autowired
+	private FinPostingLogService finPostingLogSvc;
+	
+	public void process(Date startDate, Date endDate){
+//		Date date = new Date(System.currentTimeMillis());
+//		Calendar cal = Calendar.getInstance();
+//		cal.setTime(date);
+//		cal.set(Calendar.MONTH, Calendar.MAY);
+//		cal.set(Calendar.DAY_OF_MONTH, 31);
+//		Date endDate = cal.getTime();
+////		cal.roll(Calendar.MONTH,-1);
+//		
+//		Date startDate = cal.getTime();
 		
 		List<ArApIntegrationData>list = svc.findByInvDate(startDate,endDate);
 		//retry failed generation
@@ -104,79 +107,40 @@ public class ArApGenerator implements FinGenerator{// implements JavaDelegate {
 		}
 	}
 	
-////	private DatetimeFormatter 
-//	public void generateArAp(ArApIntegrationData data) throws ParserConfigurationException,
-//																NoSuchMethodException,
-//																SecurityException,
-//																IllegalAccessException,
-//																IllegalArgumentException,
-//																InvocationTargetException,
-//																TransformerException,
-//																NullPointerException{
-//		
-//		SimpleDateFormat sdf = new SimpleDateFormat("YYYY-MM-DD");
-//		DocumentBuilderFactory docFactory = DocumentBuilderFactory.newInstance();
-//		DocumentBuilder docBuilder = docFactory.newDocumentBuilder();
-//		
-//		Document doc = docBuilder.newDocument();
-//		Element invoiceListElement = doc.createElement("InvoiceList");
-//		doc.appendChild(invoiceListElement);
-//		
-//		Element invoiceElement = doc.createElement("Invoice");
-//		invoiceListElement.appendChild(invoiceElement);
-//
-//		Field[] fields = FinIntegrationConst.class.getDeclaredFields();
-//		for(Field field:fields){
-//			String fieldName = field.getName();
-//			// get+First capitalised letter + field
-//			String methodname = "get"+fieldName.substring(0,1).toUpperCase()+fieldName.substring(1);
-//			Method getMethod =  data.getClass().getMethod(methodname);
-//			Object valObj = getMethod.invoke(data);
-//			
-//			String attrName = (String)field.get(new FinIntegrationConst());
-//			Element element = doc.createElement(attrName);
-//
-//			if(valObj == null){
-//				
-//			}else if(valObj instanceof String){
-//				element.appendChild(doc.createCDATASection(valObj.toString()));
-//			}else{
-//				element.appendChild(doc.createTextNode(valObj.toString()));
-//			}
-//			invoiceElement.appendChild(element);
-//		}
-//		
-//		TransformerFactory transformerFactory = TransformerFactory.newInstance();
-//		Transformer transformer = transformerFactory.newTransformer();
-//		DOMSource source = new DOMSource(doc);
-//		StreamResult result = new StreamResult(new File("d:/ARAP_Inoivce/"+data.getInvNo().replaceAll("/", "-")+".xml"));
-//
-//		transformer.transform(source, result);			
-////		data.setPostFlag(PostFlagConst.File_Gen_Success);
-//	}
-
-//	@Override
-//	public void execute(DelegateExecution execution) throws Exception {
-//		try{
-//			System.out.println("------------------ Activit Timer Task Called ------------------------");
-//			process();
-//		}catch(Exception e){
-//			e.printStackTrace();
-//			System.out.println("------------------ Activit Timer Task Failed ------------------------");
-//		}
-//	}
 
 	private String getFilePath(ArApIntegrationData data){
 		return "d:/ARAP_Inoivce/"+data.getInvNo().replaceAll("/", "-")+".xml";
 	}
 	
 	public void execute(DelegateExecution execution) throws Exception {
+		Date date = new Date(System.currentTimeMillis());
+		Calendar cal = Calendar.getInstance();
+		cal.setTime(date);
+//		cal.set(Calendar.MONTH, Calendar.MAY);
+//		cal.set(Calendar.DAY_OF_MONTH, 1);
+		cal.set(Calendar.HOUR_OF_DAY, 0);
+		cal.set(Calendar.MINUTE, 0);
+		cal.set(Calendar.SECOND, 0);
+		cal.set(Calendar.MILLISECOND, 0);
+		Date startDate = cal.getTime();
+		
+//		cal.set(Calendar.MONTH, Calendar.JUNE);
+//		cal.set(Calendar.DAY_OF_MONTH, 28);
+		cal.set(Calendar.HOUR_OF_DAY, 23);
+		cal.set(Calendar.MINUTE, 59);
+		cal.set(Calendar.SECOND, 59);
+		cal.set(Calendar.MILLISECOND, 999);
+		Date endDate = cal.getTime();
 		try{
 			System.out.println("------------------ Activit Timer Task Called ------------------------");
-			process();
+			int logId = finPostingLogSvc.createLog(FinPostingTypeConst.PayRec_Posting, startDate);
+			process(startDate,endDate);
+			finPostingLogSvc.updateEndTime(logId);
+			System.out.println("------------------ Activit Timer Task Succeed ------------------------");
 		}catch(Exception e){
 			e.printStackTrace();
 			System.out.println("------------------ Activit Timer Task Failed ------------------------");
 		}
+		
 	}
 }

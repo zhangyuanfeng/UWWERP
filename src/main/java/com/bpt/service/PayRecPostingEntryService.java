@@ -136,7 +136,9 @@ public class PayRecPostingEntryService {
 				data.setAccount(FinIntegrationUtil.getArApAccount(cp.getPayRole().getName(), invType));
 				
 				data.setDescription(FinIntegrationUtil.getDescription(cp.getPayRole().getName(), contractRole.getId(), resourceNo, invType, vessel));
+				
 				data.setPostFlag(PostFlagConst.Pending_File_Gen);
+		
 			} catch (FinIntegrationVesselNotDefinedException | FinIntegrationResourceRefNotDefinedException
 					| FinIntegrationInvTypeNotDefinedException | FinIntegrationDocTypeNotDefinedException e) {
 				data.setPostFlag(e.getErrorCode());

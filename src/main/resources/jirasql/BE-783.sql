@@ -28,9 +28,17 @@ CREATE TABLE `inv_posting_entry` (
   `action` varchar(255) COLLATE utf8_bin NOT NULL,
   `post_time` datetime DEFAULT NULL ON UPDATE CURRENT_TIMESTAMP,
   `post_flag` int(11) DEFAULT NULL,
-  PRIMARY KEY (`id`),
-  UNIQUE KEY `unique_key` (`inv_no`)
+  PRIMARY KEY (`id`)
 ) ENGINE=InnoDB AUTO_INCREMENT=910 DEFAULT CHARSET=utf8 COLLATE=utf8_bin;
+
+CREATE TABLE `fin_posting_log` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `run_start_time` timestamp NULL DEFAULT NULL ON UPDATE CURRENT_TIMESTAMP,
+  `run_end_time` timestamp NULL DEFAULT NULL ON UPDATE CURRENT_TIMESTAMP,
+  `target_date` datetime DEFAULT NULL ON UPDATE CURRENT_TIMESTAMP,
+  `posting_type` varchar(255) COLLATE utf8_bin DEFAULT NULL,
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB AUTO_INCREMENT=3 DEFAULT CHARSET=utf8 COLLATE=utf8_bin;
 
 CREATE TABLE `payrec_posting_entry` (
   `id` int(11) NOT NULL AUTO_INCREMENT,
@@ -53,8 +61,7 @@ CREATE TABLE `payrec_posting_entry` (
   `action` varchar(255) COLLATE utf8_bin NOT NULL,
   `post_time` datetime DEFAULT NULL ON UPDATE CURRENT_TIMESTAMP,
   `post_flag` int(11) DEFAULT NULL,
-  PRIMARY KEY (`id`),
-  UNIQUE KEY `unique_key` (`payrec_no`)
-) ENGINE=InnoDB AUTO_INCREMENT=286 DEFAULT CHARSET=utf8 COLLATE=utf8_bin;
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB AUTO_INCREMENT=375 DEFAULT CHARSET=utf8 COLLATE=utf8_bin;
 
 

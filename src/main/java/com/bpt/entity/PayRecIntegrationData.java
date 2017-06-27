@@ -20,7 +20,7 @@ public class PayRecIntegrationData {//extends FinIntegrationBase {
 	@Temporal(TemporalType.DATE)
 	@Column(name = "payrec_date")
 	private Date payRecDate;
-	@Column(name = "payrec_no")
+	@Column(name = "payrec_no", unique = true)
 	private String payRecNo;
 	
 	@Column(name = "resource_no")

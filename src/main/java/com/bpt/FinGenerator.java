@@ -80,6 +80,5 @@ public interface FinGenerator extends JavaDelegate {
 		
 	}
 	
-	public void process();
 	
 }

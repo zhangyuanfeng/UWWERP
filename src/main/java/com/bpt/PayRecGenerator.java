@@ -14,34 +14,20 @@ import org.springframework.context.annotation.Configuration;
 
 import com.bpt.entity.PayRecIntegrationData;
 import com.bpt.fin.integration.PostFlagConst;
+import com.bpt.service.FinPostingLogService;
 import com.bpt.service.PayRecPostingEntryService;
 import com.constant.FinIntegrationPayRecConst;
+import com.constant.FinPostingTypeConst;
 
 @Configuration
 public class PayRecGenerator implements FinGenerator {
 	@Autowired
 	private PayRecPostingEntryService svc;
+	@Autowired
+	private FinPostingLogService finPostingLogSvc;
 
-	@Override
-	public void process() {
-		Date date = new Date(System.currentTimeMillis());
-		Calendar cal = Calendar.getInstance();
-		cal.setTime(date);
-		cal.set(Calendar.MONTH, Calendar.MAY);
-		cal.set(Calendar.DAY_OF_MONTH, 1);
-		cal.set(Calendar.HOUR_OF_DAY, 0);
-		cal.set(Calendar.MINUTE, 0);
-		cal.set(Calendar.SECOND, 0);
-		cal.set(Calendar.MILLISECOND, 0);
-		Date startDate = cal.getTime();
+	public void process(Date startDate, Date endDate) {
 		
-		cal.set(Calendar.MONTH, Calendar.JUNE);
-		cal.set(Calendar.DAY_OF_MONTH, 28);
-		cal.set(Calendar.HOUR_OF_DAY, 23);
-		cal.set(Calendar.MINUTE, 59);
-		cal.set(Calendar.SECOND, 59);
-		cal.set(Calendar.MILLISECOND, 999);
-		Date endDate = cal.getTime();
 		
 		List<PayRecIntegrationData>list = svc.findByInvDate(startDate,endDate);
 		//retry failed generation
@@ -60,7 +46,6 @@ public class PayRecGenerator implements FinGenerator {
 					pce.printStackTrace();
 					d.setPostFlag(PostFlagConst.File_Gen_Failed);
 				} 
-				
 				svc.save(d);
 			}
 		}
@@ -71,12 +56,36 @@ public class PayRecGenerator implements FinGenerator {
 	}
 	
 	public void execute(DelegateExecution execution) throws Exception {
+		Date date = new Date(System.currentTimeMillis());
+		Calendar cal = Calendar.getInstance();
+		cal.setTime(date);
+//		cal.set(Calendar.MONTH, Calendar.MAY);
+//		cal.set(Calendar.DAY_OF_MONTH, 1);
+		cal.set(Calendar.HOUR_OF_DAY, 0);
+		cal.set(Calendar.MINUTE, 0);
+		cal.set(Calendar.SECOND, 0);
+		cal.set(Calendar.MILLISECOND, 0);
+		Date startDate = cal.getTime();
+		
+//		cal.set(Calendar.MONTH, Calendar.JUNE);
+//		cal.set(Calendar.DAY_OF_MONTH, 28);
+		cal.set(Calendar.HOUR_OF_DAY, 23);
+		cal.set(Calendar.MINUTE, 59);
+		cal.set(Calendar.SECOND, 59);
+		cal.set(Calendar.MILLISECOND, 999);
+		Date endDate = cal.getTime();
+		
+		
 		try{
 			System.out.println("------------------ Activit Timer Task Called ------------------------");
-			process();
+			int logId = finPostingLogSvc.createLog(FinPostingTypeConst.PayRec_Posting, startDate);
+			process(startDate,endDate);
+			finPostingLogSvc.updateEndTime(logId);
+			System.out.println("------------------ Activit Timer Task Succeed ------------------------");
 		}catch(Exception e){
 			e.printStackTrace();
 			System.out.println("------------------ Activit Timer Task Failed ------------------------");
 		}
+		
 	}
 }
