@@ -1379,6 +1379,15 @@ public class ContractDetailMainView extends CustomComponent {
 		longTermContractValue.setItemCaptionPropertyId("ltContractRef");
 		longTermContractValue.setNullSelectionAllowed(false);
 		
+		if (contract.getContractTypeId() != null) {
+			if (contract.getContractTypeId().getName().startsWith("LTC")) {
+				List<LongTermContract> longTermContractList = longTermContractService.findByConfirmStatus();
+				
+				longTermContractContainer.removeAllItems();
+				longTermContractContainer.addAll(longTermContractList);
+			}
+		} 
+		
 		longTermContractValue.setValue(contract.getLongTermContract());
 
 		longTermContractValue.addValueChangeListener(e -> {
