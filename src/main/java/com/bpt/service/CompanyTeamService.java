@@ -110,7 +110,7 @@ public class CompanyTeamService {
 						int dataType = condition.getDataType();
 						String str = condition.getStrList().get(0);
 						if(dataType==1){
-							Predicate codePredicate = cb.like(root.get("departmentCode"), "%" + str + "%");
+							Predicate codePredicate = cb.like(root.get("costCenterCode"), "%" + str + "%");
 							
 							Predicate namePredicate = cb.like(root.get("name"), "%" + new Integer(str) + "%");
 							

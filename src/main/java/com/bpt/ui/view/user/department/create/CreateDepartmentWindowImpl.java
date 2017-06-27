@@ -180,15 +180,11 @@ public class CreateDepartmentWindowImpl extends Window implements CreateDepartme
 				return;
 			}
 			
-			if (companyComboBox.getValue() == null) {
-				showInfo(StringConstants.DEPARTMENT_COMPANY_CANNOT_BE_NULL);
+			if (!presenter.checkedCodeUnique((String) code.getValue())) {
+				NotificationUtil.show(StringConstants.DEPARTMENT_CODE_ALREADY_EXISTS);
+				code.setValidationVisible(true);
 				submit.setEnabled(true);
-				return ;
-			}
-			
-			if (StringUtils.isTrimEmpty(name.getValue())) {
-				showInfo(StringConstants.DEPARTMENT_NAME_CANNOT_BE_NULL);
-				submit.setEnabled(true);
+				
 				return ;
 			}
 
@@ -196,6 +192,7 @@ public class CreateDepartmentWindowImpl extends Window implements CreateDepartme
 			
 			Company company = (Company) companyComboBox.getValue();
 			department.setCompany(company);
+			department.setDepartmentCode(StringUtils.formatSpaces(code.getValue()));
 			department.setName(StringUtils.formatSpaces(name.getValue()));
 			
 			presenter.submit();
@@ -218,6 +215,9 @@ public class CreateDepartmentWindowImpl extends Window implements CreateDepartme
 	public void setDepartment(CompanyDepartment department) {
 		if (department.getCompany() != null)
 			companyComboBox.setValue(department.getCompany());
+		
+		if (department.getDepartmentCode()!=null)
+			code.setValue(department.getDepartmentCode());
 		
 		if (department.getName()!=null)
 			name.setValue(department.getName());
