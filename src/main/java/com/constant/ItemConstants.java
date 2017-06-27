@@ -423,6 +423,8 @@ public class ItemConstants {
 	public static final int COMPANY_APPROVE =317;
 	// Long Term Draft
 	public static final int LONG_TERM_CONTRACT_STATUS_DRAFT = 19;
+	// Long Term Confirm
+	public static final int LONG_TERM_CONTRACT_STATUS_CONFIRM = 21;
 	//出口lc的类型
 	public static final int LC_Export_Type = 72;
 	//Port

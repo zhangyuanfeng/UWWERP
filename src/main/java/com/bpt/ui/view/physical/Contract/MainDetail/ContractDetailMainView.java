@@ -24,7 +24,6 @@ import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 import org.springframework.stereotype.Component;
-import org.springframework.transaction.annotation.Transactional;
 
 import com.bpt.configure.FtpSource;
 import com.bpt.entity.Company;
@@ -42,6 +41,7 @@ import com.bpt.entity.Contractresource;
 import com.bpt.entity.ContractresourceAmend;
 import com.bpt.entity.Item;
 import com.bpt.entity.ItemGroup;
+import com.bpt.entity.LongTermContract;
 import com.bpt.entity.PriceIndex;
 import com.bpt.entity.ResourceComponent;
 import com.bpt.entity.ResourcePriceQp;
@@ -50,9 +50,9 @@ import com.bpt.entity.User;
 import com.bpt.service.CompanyService;
 import com.bpt.service.ContractAmendService;
 import com.bpt.service.ContractEventFileService;
-import com.bpt.service.ContractResourcePriceAmendService;
 import com.bpt.service.ContractInvoiceService;
 import com.bpt.service.ContractPaymentService;
+import com.bpt.service.ContractResourcePriceAmendService;
 import com.bpt.service.ContractService;
 import com.bpt.service.ContractShipmentEventService;
 import com.bpt.service.ContractStatusService;
@@ -60,6 +60,7 @@ import com.bpt.service.ContractresourceAmendService;
 import com.bpt.service.ContractresourcePriceService;
 import com.bpt.service.ContractresourceService;
 import com.bpt.service.ItemService;
+import com.bpt.service.LongTermContractService;
 import com.bpt.service.PortService;
 import com.bpt.service.PriceIndexService;
 import com.bpt.service.ResourceComponentPenaltyService;
@@ -94,7 +95,6 @@ import com.vaadin.ui.Alignment;
 import com.vaadin.ui.Button;
 import com.vaadin.ui.CheckBox;
 import com.vaadin.ui.ComboBox;
-import com.vaadin.ui.CssLayout;
 import com.vaadin.ui.CustomComponent;
 import com.vaadin.ui.DateField;
 import com.vaadin.ui.GridLayout;
@@ -111,9 +111,9 @@ import com.vaadin.ui.UI;
 import com.vaadin.ui.Upload;
 import com.vaadin.ui.Upload.SucceededEvent;
 import com.vaadin.ui.Upload.SucceededListener;
+import com.vaadin.ui.VerticalLayout;
 import com.vaadin.ui.Window.CloseEvent;
 import com.vaadin.ui.Window.CloseListener;
-import com.vaadin.ui.VerticalLayout;
 
 @SuppressWarnings("serial")
 @Component
@@ -165,6 +165,8 @@ public class ContractDetailMainView extends CustomComponent {
 	private ContractShipmentEventService contractShipmentEventService;
 
 	private PriceIndexService priceComponentService;
+	
+	private LongTermContractService longTermContractService;
 
 	private VerticalLayout commodityLayout;
 
@@ -187,8 +189,8 @@ public class ContractDetailMainView extends CustomComponent {
 	private Label role;
 	private Label contractDate;
 	private Label contractType;
-	private Label LongTermAmount;
-	private Label longTermAmount;
+	private Label LongTermContract;
+	private Label longTermContract;
 	private Label counterparty;
 	private Label scounterparty;
 	private Label trader;
@@ -221,7 +223,7 @@ public class ContractDetailMainView extends CustomComponent {
 	private OptionGroup roleValue;
 	private DateField contractDateValue;
 	private ComboBox contractTypeValue;
-	private TextField longTermAmountTxt;
+	private ComboBox longTermContractValue;
 	private ComboBox CounterpartyValue;
 	private ComboBox ICounterpartyValue;
 	private ComboBox SCounterpartyValue;
@@ -248,6 +250,7 @@ public class ContractDetailMainView extends CustomComponent {
 	private AddCommodityWindow addShipPartyWindow;
 	private UserMemeberService userMemeberService;
 	private BeanItemContainer<CompanyTeam> TeamContainer;
+	private BeanItemContainer<LongTermContract> longTermContractContainer;
 
 	@Autowired
 	private RepositoryService repositoryService;
@@ -306,6 +309,8 @@ public class ContractDetailMainView extends CustomComponent {
 		contractInvoiceService = context.getBean(ContractInvoiceService.class);
 		contractPaymentService = context.getBean(ContractPaymentService.class);
 		resourceComponentPenaltyService = context.getBean(ResourceComponentPenaltyService.class);
+		
+		longTermContractService = context.getBean(LongTermContractService.class);
 
 		setCaption(StringConstants.Main);
 
@@ -1344,32 +1349,44 @@ public class ContractDetailMainView extends CustomComponent {
 				}
 			}
 
-			LongTermAmount.setVisible(visible);
-			longTermAmountTxt.setVisible(visible);
-			longTermAmountTxt.setRequired(visible);
+			LongTermContract.setVisible(visible);
+			longTermContractValue.setVisible(visible);
+			longTermContractValue.setRequired(visible);
+			
+			if (visible) {
+				List<LongTermContract> longTermContractList = longTermContractService.findByConfirmStatus();
+				
+				longTermContractContainer.removeAllItems();
+				longTermContractContainer.addAll(longTermContractList);
+			}
 		});
 
 		String typeValue = contract.getContractTypeId() == null ? "" : contract.getContractTypeId().getName();
 
 		// Contract Type
-		LongTermAmount = new Label("Long Term Amount:");
-		LongTermAmount.addStyleName("erp-form-label");
-		LongTermAmount.setVisible(typeValue.startsWith("LTC"));
-		longTermAmountTxt = new TextField();
-		longTermAmountTxt.addStyleName("erp-form-control");
-		longTermAmountTxt.setVisible(typeValue.startsWith("LTC"));
-		longTermAmountTxt.setRequired(typeValue.startsWith("LTC"));
-		longTermAmountTxt.setRequiredError("Long Term Amount can not be null.");
-		longTermAmountTxt.addValidator(new RegexpValidator("^\\d{1,10}(.\\d{0,3})?$",
-				"The Long Term Amount is a Double and has 1-3 decimal places."));
-		longTermAmountTxt.setValue(NumberUtils.doubleToString(contract.getLongTermAmount()));
+		LongTermContract = new Label("Long Term Contract:");
+		LongTermContract.addStyleName("erp-form-label");
+		LongTermContract.setVisible(typeValue.startsWith("LTC"));
+		longTermContractValue = new ComboBox();
+		longTermContractValue.addStyleName("erp-form-control");
+		longTermContractValue.setVisible(typeValue.startsWith("LTC"));
+		longTermContractValue.setRequired(typeValue.startsWith("LTC"));
+		longTermContractValue.setRequiredError("Long Term Contract can not be null.");
+		
+		longTermContractContainer = new BeanItemContainer<LongTermContract>(LongTermContract.class);
+		longTermContractValue.setContainerDataSource(longTermContractContainer);
+		longTermContractValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
+		longTermContractValue.setItemCaptionPropertyId("ltContractRef");
+		longTermContractValue.setNullSelectionAllowed(false);
+		
+		longTermContractValue.setValue(contract.getLongTermContract());
 
-		longTermAmountTxt.addValueChangeListener(e -> {
+		longTermContractValue.addValueChangeListener(e -> {
 			try {
-				longTermAmountTxt.validate();
+				longTermContractValue.validate();
 			} catch (InvalidValueException invalidValueException) {
 				NotificationUtil.show(invalidValueException.getMessage());
-				longTermAmountTxt.setValidationVisible(true);
+				longTermContractValue.setValidationVisible(true);
 			}
 		});
 
@@ -1739,8 +1756,8 @@ public class ContractDetailMainView extends CustomComponent {
 		mainInfo.addComponent(createDateValue, 5, 3);
 		mainInfo.addComponent(ContractType, 4, 1);
 		mainInfo.addComponent(contractTypeValue, 5, 1);
-		mainInfo.addComponent(LongTermAmount, 2, 4);
-		mainInfo.addComponent(longTermAmountTxt, 3, 4);
+		mainInfo.addComponent(LongTermContract, 2, 4);
+		mainInfo.addComponent(longTermContractValue, 3, 4);
 		mainInfo.addComponent(CounterpartyRef, 4, 4);
 		mainInfo.addComponent(CounterpartyRefValue, 5, 4);
 		mainInfo.addComponent(Trader, 2, 2);
@@ -1811,7 +1828,7 @@ public class ContractDetailMainView extends CustomComponent {
 			offerConfirmationDateValue.setEnabled(false);
 			createDateValue.setEnabled(false);
 			contractTypeValue.setEnabled(false);
-			longTermAmountTxt.setEnabled(false);
+			longTermContractValue.setEnabled(false);
 			CounterpartyRefValue.setEnabled(false);
 			ciqDueDateValue.setEnabled(false);
 			TraderValue.setEnabled(false);
@@ -1833,7 +1850,7 @@ public class ContractDetailMainView extends CustomComponent {
 			offerConfirmationDateValue.setEnabled(true);
 			createDateValue.setEnabled(false);
 			contractTypeValue.setEnabled(true);
-			longTermAmountTxt.setEnabled(true);
+			longTermContractValue.setEnabled(true);
 			CounterpartyRefValue.setEnabled(true);
 			ciqDueDateValue.setEnabled(true);
 			TraderValue.setEnabled(true);
@@ -1952,13 +1969,8 @@ public class ContractDetailMainView extends CustomComponent {
 
 		Item type = (Item) contractTypeValue.getValue();
 		if (type.getName().startsWith("LTC")) {
-			if (longTermAmountTxt.getValue() == null || longTermAmountTxt.getValue().equals("")) {
-				NotificationUtil.error("Long Term Amount can not be null");
-				return false;
-			}
-
-			if (!longTermAmountTxt.getValue().matches("^\\d{1,10}(.\\d{0,3})?")) {
-				NotificationUtil.error("The Long Term Amount is a Double and has 1-3 decimal places.");
+			if (longTermContractValue.getValue() == null) {
+				NotificationUtil.error("Long Term Contract can not be null");
 				return false;
 			}
 		}
@@ -2002,9 +2014,9 @@ public class ContractDetailMainView extends CustomComponent {
 		Item type = (Item) contractTypeValue.getValue();
 
 		if (type.getName().startsWith("LTC")) {
-			contract.setLongTermAmount(NumberUtils.parseDouble(longTermAmountTxt.getValue()));
+			contract.setLongTermContract((LongTermContract) longTermContractValue.getValue());
 		} else {
-			contract.setLongTermAmount(0D);
+			contract.setLongTermContract(null);
 		}
 
 		contract.setOfferConfirmationDate(offerConfirmationDateValue.getValue());
@@ -2224,10 +2236,10 @@ public class ContractDetailMainView extends CustomComponent {
 		contractType = new Label();
 		contractType.addStyleName("erp-form-control");
 
-		LongTermAmount = new Label("　");
-		LongTermAmount.addStyleName("erp-control-label");
-		longTermAmount = new Label();
-		longTermAmount.addStyleName("erp-form-control");
+		LongTermContract = new Label("　");
+		LongTermContract.addStyleName("erp-control-label");
+		longTermContract = new Label();
+		longTermContract.addStyleName("erp-form-control");
 
 		// Counterparty Ref
 		Label CounterpartyRef = new Label(StringConstants.COUNTERPARY_REF + ":");
@@ -2303,8 +2315,8 @@ public class ContractDetailMainView extends CustomComponent {
 //		mainInfo.addComponent(createDate, 5, 3);
 		mainInfo.addComponent(ContractType, 4, 1);
 		mainInfo.addComponent(contractType, 5, 1);
-		mainInfo.addComponent(LongTermAmount, 2, 4);
-		mainInfo.addComponent(longTermAmount, 3, 4);
+		mainInfo.addComponent(LongTermContract, 2, 4);
+		mainInfo.addComponent(longTermContract, 3, 4);
 		mainInfo.addComponent(CounterpartyRef, 4, 4);
 		mainInfo.addComponent(counterpartyRef, 5, 4);
 		mainInfo.addComponent(Trader, 2, 2);
@@ -2582,8 +2594,9 @@ public class ContractDetailMainView extends CustomComponent {
 			}
 
 			if (txt.startsWith("LTC")) {
-				LongTermAmount.setValue("Long Term Amount:");
-				longTermAmount.setValue(NumberUtils.doubleToString(contract.getLongTermAmount()));
+				LongTermContract.setValue("Long Term Contract:");
+				if (contract.getLongTermContract() != null)
+					longTermContract.setValue(contract.getLongTermContract().getLtContractRef());
 			}
 		}
 		// contractType.setValue(contract.getContractTypeId().getName());

@@ -173,6 +173,10 @@ public class Contract implements Serializable, BaseEntity {
 	
 	@Column(name = "long_term_amount")
 	private Double longTermAmount;
+	
+	@ManyToOne(fetch = FetchType.EAGER)
+	@JoinColumn(name = "ltc_id")
+	private LongTermContract longTermContract;
 
 	public Contract() {
 	}
@@ -503,6 +507,14 @@ public class Contract implements Serializable, BaseEntity {
 
 	public void setLongTermAmount(Double longTermAmount) {
 		this.longTermAmount = longTermAmount;
+	}
+
+	public LongTermContract getLongTermContract() {
+		return longTermContract;
+	}
+
+	public void setLongTermContract(LongTermContract longTermContract) {
+		this.longTermContract = longTermContract;
 	}
 
 	@Override
