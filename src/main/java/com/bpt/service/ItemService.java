@@ -42,6 +42,12 @@ public class ItemService {
 		return itemRepository.findByItemGroupAndName(gourpid,name);
 	}
 	
+	public List<Item> findByItemGroupAndNames(ItemGroup gourpid, String ... names) {
+		
+		return itemRepository.findByItemGroupAndNames(gourpid,names);
+		
+	}
+	
 	public List<Item> findByName(String name){
 		if (StringUtils.isEmpty(name)) {
 			return null;

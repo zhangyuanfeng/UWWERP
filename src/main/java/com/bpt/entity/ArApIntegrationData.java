@@ -9,9 +9,8 @@ import javax.persistence.GenerationType;
 import javax.persistence.Id;
 import javax.persistence.Temporal;
 import javax.persistence.TemporalType;
-import javax.persistence.Transient;
 @Entity(name = "inv_posting_entry")
-public class ArApIntegrationData {
+public class ArApIntegrationData extends FinIntegrationBase {
 	@Id
 	@GeneratedValue(strategy=GenerationType.AUTO)
 	@Column(name="id")
@@ -100,7 +99,7 @@ public class ArApIntegrationData {
 			Double localTaxAMT ,
 			Double localAMTExTax ,
 			Double blQuantity ,
-			String arapacount,
+			String arapaccount,
 			String taxAccount ,
 			String oppositeAccount,
 			Integer phase,
@@ -110,7 +109,7 @@ public class ArApIntegrationData {
 			){
 		setDocType(docType);
 		setInvDate(invDate);
-		setInvNo(exInvNo);
+		setInvNo(invNo);
 		setResourceNo(resourceNo);
 		setRoleId(roleId);
 		setCustomerCode(customerCode);
@@ -119,10 +118,10 @@ public class ArApIntegrationData {
 		setVessel(vessel);
 		setCcy(ccy);
 		setXRate(xRate);
-		setOriginalAMT(originalAMTExTax);
+		setOriginalAMT(originalAMT);
 		setOriginalTaxAMT(originalTaxAMT);
 		setOriginalAMTExTax(originalAMTExTax);
-		setLocalAMT(localAMTExTax);
+		setLocalAMT(localAMT);
 		setLocalTaxAMT(localTaxAMT);
 		setLocalAMTExTax(localAMTExTax);
 		setBlQuantity(blQuantity);

@@ -19,7 +19,6 @@ import javax.xml.transform.dom.DOMSource;
 import javax.xml.transform.stream.StreamResult;
 
 import org.activiti.engine.delegate.DelegateExecution;
-import org.activiti.engine.delegate.JavaDelegate;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Configuration;
 import org.w3c.dom.Document;
@@ -30,11 +29,12 @@ import com.bpt.fin.integration.PostFlagConst;
 import com.bpt.service.InvPostingEntryService;
 import com.constant.FinIntegrationConst;
 @Configuration
-public class ArApGenerator implements JavaDelegate {
+public class ArApGenerator implements FinGenerator{// implements JavaDelegate {
 	
 	@Autowired
 	private InvPostingEntryService svc;
 
+	@Override
 	public void process(){
 		Date date = new Date(System.currentTimeMillis());
 		Calendar cal = Calendar.getInstance();
@@ -52,7 +52,8 @@ public class ArApGenerator implements JavaDelegate {
 			//only process the rows that is ready for xml generation
 			if(d.getPostFlag() == PostFlagConst.Pending_File_Gen){
 				try{
-					generateArAp(d);
+					generateFile(d,getFilePath(d),new FinIntegrationConst(),"InvoiceList","Invoice");
+					
 					d.setPostFlag(PostFlagConst.File_Gen_Success);
 					d.setPostTime(new Date());
 				}catch (ParserConfigurationException|NoSuchMethodException
@@ -69,9 +70,9 @@ public class ArApGenerator implements JavaDelegate {
 		
 		//retry failed
 		List<ArApIntegrationData>failedList = svc.findByPostFlag(PostFlagConst.File_Gen_Failed);
-		for(ArApIntegrationData d: list){
+		for(ArApIntegrationData d: failedList){
 			try{
-				generateArAp(d);
+				generateFile(d,getFilePath(d),new FinIntegrationConst(),"InvoiceList","Invoice");
 				d.setPostFlag(PostFlagConst.File_Gen_Success);
 				d.setPostTime(new Date());
 			}catch (ParserConfigurationException|NoSuchMethodException
@@ -89,7 +90,7 @@ public class ArApGenerator implements JavaDelegate {
 		List<ArApIntegrationData> updateList = svc.findByPostFlag(PostFlagConst.Missing_Doc_Type_Def,PostFlagConst.Missing_Inv_Type_Def,PostFlagConst.Missing_Resource_Ref,PostFlagConst.Missing_Vessel);
 		for(ArApIntegrationData d:svc.updateInfo(updateList)){
 			try{
-				generateArAp(d);
+				generateFile(d,getFilePath(d),new FinIntegrationConst(),"InvoiceList","Invoice");
 				d.setPostFlag(PostFlagConst.File_Gen_Success);
 				d.setPostTime(new Date());
 			}catch (ParserConfigurationException|NoSuchMethodException
@@ -103,58 +104,72 @@ public class ArApGenerator implements JavaDelegate {
 		}
 	}
 	
-//	private DatetimeFormatter 
-	public void generateArAp(ArApIntegrationData data) throws ParserConfigurationException,
-																NoSuchMethodException,
-																SecurityException,
-																IllegalAccessException,
-																IllegalArgumentException,
-																InvocationTargetException,
-																TransformerException,
-																NullPointerException{
-		
-		SimpleDateFormat sdf = new SimpleDateFormat("YYYY-MM-DD");
-		DocumentBuilderFactory docFactory = DocumentBuilderFactory.newInstance();
-		DocumentBuilder docBuilder = docFactory.newDocumentBuilder();
-		
-		Document doc = docBuilder.newDocument();
-		Element invoiceListElement = doc.createElement("InvoiceList");
-		doc.appendChild(invoiceListElement);
-		
-		Element invoiceElement = doc.createElement("Invoice");
-		invoiceListElement.appendChild(invoiceElement);
+////	private DatetimeFormatter 
+//	public void generateArAp(ArApIntegrationData data) throws ParserConfigurationException,
+//																NoSuchMethodException,
+//																SecurityException,
+//																IllegalAccessException,
+//																IllegalArgumentException,
+//																InvocationTargetException,
+//																TransformerException,
+//																NullPointerException{
+//		
+//		SimpleDateFormat sdf = new SimpleDateFormat("YYYY-MM-DD");
+//		DocumentBuilderFactory docFactory = DocumentBuilderFactory.newInstance();
+//		DocumentBuilder docBuilder = docFactory.newDocumentBuilder();
+//		
+//		Document doc = docBuilder.newDocument();
+//		Element invoiceListElement = doc.createElement("InvoiceList");
+//		doc.appendChild(invoiceListElement);
+//		
+//		Element invoiceElement = doc.createElement("Invoice");
+//		invoiceListElement.appendChild(invoiceElement);
+//
+//		Field[] fields = FinIntegrationConst.class.getDeclaredFields();
+//		for(Field field:fields){
+//			String fieldName = field.getName();
+//			// get+First capitalised letter + field
+//			String methodname = "get"+fieldName.substring(0,1).toUpperCase()+fieldName.substring(1);
+//			Method getMethod =  data.getClass().getMethod(methodname);
+//			Object valObj = getMethod.invoke(data);
+//			
+//			String attrName = (String)field.get(new FinIntegrationConst());
+//			Element element = doc.createElement(attrName);
+//
+//			if(valObj == null){
+//				
+//			}else if(valObj instanceof String){
+//				element.appendChild(doc.createCDATASection(valObj.toString()));
+//			}else{
+//				element.appendChild(doc.createTextNode(valObj.toString()));
+//			}
+//			invoiceElement.appendChild(element);
+//		}
+//		
+//		TransformerFactory transformerFactory = TransformerFactory.newInstance();
+//		Transformer transformer = transformerFactory.newTransformer();
+//		DOMSource source = new DOMSource(doc);
+//		StreamResult result = new StreamResult(new File("d:/ARAP_Inoivce/"+data.getInvNo().replaceAll("/", "-")+".xml"));
+//
+//		transformer.transform(source, result);			
+////		data.setPostFlag(PostFlagConst.File_Gen_Success);
+//	}
 
-		Field[] fields = FinIntegrationConst.class.getDeclaredFields();
-		for(Field field:fields){
-			String fieldName = field.getName();
-			// get+First capitalised letter + field
-			String methodname = "get"+fieldName.substring(0,1).toUpperCase()+fieldName.substring(1);
-			Method getMethod =  data.getClass().getMethod(methodname);
-			Object valObj = getMethod.invoke(data);
-			
-			String attrName = (String)field.get(new FinIntegrationConst());
-			Element element = doc.createElement(attrName);
+//	@Override
+//	public void execute(DelegateExecution execution) throws Exception {
+//		try{
+//			System.out.println("------------------ Activit Timer Task Called ------------------------");
+//			process();
+//		}catch(Exception e){
+//			e.printStackTrace();
+//			System.out.println("------------------ Activit Timer Task Failed ------------------------");
+//		}
+//	}
 
-			if(valObj == null){
-				
-			}else if(valObj instanceof String){
-				element.appendChild(doc.createCDATASection(valObj.toString()));
-			}else{
-				element.appendChild(doc.createTextNode(valObj.toString()));
-			}
-			invoiceElement.appendChild(element);
-		}
-		
-		TransformerFactory transformerFactory = TransformerFactory.newInstance();
-		Transformer transformer = transformerFactory.newTransformer();
-		DOMSource source = new DOMSource(doc);
-		StreamResult result = new StreamResult(new File("d:/ARAP_Inoivce/"+data.getInvNo().replaceAll("/", "-")+".xml"));
-
-		transformer.transform(source, result);			
-		data.setPostFlag(PostFlagConst.File_Gen_Success);
+	private String getFilePath(ArApIntegrationData data){
+		return "d:/ARAP_Inoivce/"+data.getInvNo().replaceAll("/", "-")+".xml";
 	}
-
-	@Override
+	
 	public void execute(DelegateExecution execution) throws Exception {
 		try{
 			System.out.println("------------------ Activit Timer Task Called ------------------------");
@@ -164,5 +179,4 @@ public class ArApGenerator implements JavaDelegate {
 			System.out.println("------------------ Activit Timer Task Failed ------------------------");
 		}
 	}
-
 }

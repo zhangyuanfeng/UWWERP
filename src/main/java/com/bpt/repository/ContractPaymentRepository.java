@@ -1,12 +1,12 @@
 package com.bpt.repository;
 
+import java.util.Date;
 import java.util.List;
 
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.CrudRepository;
 import org.springframework.stereotype.Repository;
 
-import com.bpt.entity.Contract;
 import com.bpt.entity.ContractPayment;
 import com.bpt.entity.Item;
 import com.bpt.entity.Letterofcredit;
@@ -32,5 +32,7 @@ public interface ContractPaymentRepository extends CrudRepository<ContractPaymen
 
 	@Query("select count(d.id) from ContractPayment d where DATE_FORMAT(d.createTime, '%Y-%m-%d')=DATE_FORMAT(NOW(), '%Y-%m-%d')")
 	public Integer findforPaymentRef();
+	@Query("select cp from ContractPayment cp where cp.createTime >= ?1 and cp.createTime <= ?2 and cp.paymentStatus in (?3)")
+	public List<ContractPayment> findByPaymentDateRangeStatus(Date startDate, Date endDate, Item ... status);
 
 }

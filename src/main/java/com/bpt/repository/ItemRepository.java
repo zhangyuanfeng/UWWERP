@@ -32,9 +32,12 @@ public interface ItemRepository extends CrudRepository<Item, Integer> {
 
 
 	 @Query("select t from Item t where t.itemGroup.id= :itemGroupId")
-	public List<Item> findByGroup(@Param("itemGroupId")  Integer itemGroupId); 
+	 public List<Item> findByGroup(@Param("itemGroupId")  Integer itemGroupId); 
 	 
 	 public Item findByItemGroupAndName(ItemGroup gourpid, String name) ;
+	
+	 @Query("select t from Item t where t.itemGroup = ?1 and t.name in ?2")
+	 public List<Item> findByItemGroupAndNames(ItemGroup gourpid, String ... name) ;
 
 	 @Query("select t from Item t where lower(t.name) =:commodityName")
 	 public Item findByCommodityName(@Param("commodityName") String name);

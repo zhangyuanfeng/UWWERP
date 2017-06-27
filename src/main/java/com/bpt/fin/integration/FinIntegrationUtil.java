@@ -67,6 +67,52 @@ public class FinIntegrationUtil {
 		
 		return ret;
 	}
+	
+	public static String getPayRecDescription(String docType,Integer roleId, String resourceRef,String invType, String vessel) throws FinIntegrationVesselNotDefinedException, FinIntegrationResourceRefNotDefinedException, FinIntegrationInvTypeNotDefinedException, FinIntegrationDocTypeNotDefinedException{
+		if (vessel == null || vessel.isEmpty()){
+			throw new FinIntegrationVesselNotDefinedException();
+		}
+		if(resourceRef == null || resourceRef.isEmpty()){
+			throw new FinIntegrationResourceRefNotDefinedException();
+		}
+		
+		String appendixA = null;
+		if(docType.equalsIgnoreCase("AR")){
+			appendixA = "Pymt Recd";
+		}else if(docType.equalsIgnoreCase("AP")){
+			appendixA = "Pymt Paid";
+		}else{
+			throw new FinIntegrationDocTypeNotDefinedException();
+		}
+		
+		String appendixB = null;
+		if(roleId==1){
+			appendixB = "Imp";
+		}else if(roleId ==2){
+			appendixB = "Exp";
+		}
+
+		String appendixC = "";
+		switch(invType){
+		case "Provision Invoice" :
+			appendixC = "Prov";
+			break;
+		case "Adjustment Invoice" :
+			appendixC = "PF";
+			break;
+		case "Final Invoice":
+			appendixC = "Final";
+			break;
+		default :
+				throw new FinIntegrationInvTypeNotDefinedException();
+		}
+		
+		String ret = resourceRef+"-"+vessel+":"+appendixA+" "+appendixB+" "+appendixC;
+		
+		return ret;
+	}
+	
+	
 	public static Integer getPhase(String invType) throws FinIntegrationInvTypeNotDefinedException{
 		Integer ret = 0;
 		switch(invType){

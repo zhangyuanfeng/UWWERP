@@ -2,6 +2,7 @@ package com.bpt.service;
 
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Date;
 import java.util.List;
 
@@ -124,6 +125,34 @@ public class InvPostingEntryService {
 		
 		return result;
 	}
+	
+	
+	/**
+	 * find the arap integration data by inv id
+	 * */
+	public List<ArApIntegrationData> findByInvId(Integer ... ids){
+		
+		SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
+		List<ArApIntegrationData> result = new ArrayList<ArApIntegrationData>();
+		String qSql = sql+
+					"where ci.id in ("+converInvIdQueryStr(ids)+")";
+		
+		RowMapper<ArApIntegrationData> rm = new BeanPropertyRowMapper<ArApIntegrationData>(ArApIntegrationData.class);
+		result = query.query(sql,rm);
+		for(ArApIntegrationData d : result){
+			try {
+				d.setPhase(FinIntegrationUtil.getPhase(d.getInvType()));
+				d.setArapAccount(FinIntegrationUtil.getArApAccount(d.getDocType(), d.getInvType()));
+				d.setDescription(FinIntegrationUtil.getDescription(d.getDocType(),d.getRoleId(), d.getResourceNo(), d.getInvType(), d.getVessel()));
+			} catch (FinIntegrationVesselNotDefinedException | FinIntegrationResourceRefNotDefinedException
+					| FinIntegrationInvTypeNotDefinedException | FinIntegrationDocTypeNotDefinedException e) {
+				d.setPostFlag(e.getErrorCode());
+			}
+		}
+		return result;
+	}
+	
+	
 
 	public List<ArApIntegrationData> updateInfo(List<ArApIntegrationData> updateList){
 		List<ArApIntegrationData> ret = updateList;
@@ -156,6 +185,19 @@ public class InvPostingEntryService {
 		return ret;
 	}
 
+	private String converInvIdQueryStr(Integer ... list){
+		String ret ="";
+		for(Integer i : list){
+			ret = ret +""+i+",";
+		}
+		if(ret.isEmpty()){
+			
+		}else{
+			ret.substring(0,ret.length());
+		}
+		return ret;
+	}
+	
 	private String converInvNoQueryStr(List<ArApIntegrationData> list){
 		String ret ="";
 		for(ArApIntegrationData d : list){

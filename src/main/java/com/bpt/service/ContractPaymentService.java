@@ -76,4 +76,8 @@ public class ContractPaymentService {
 		
 		return sdf.format(new Date()) + df.format(number);
 	}
+	
+	public List<ContractPayment> findByPaymentDateRangeStatus(Date startDate, Date endDate, Item ... status){
+		return contractPaymentRepository.findByPaymentDateRangeStatus(startDate, endDate, status);
+	}
 }
