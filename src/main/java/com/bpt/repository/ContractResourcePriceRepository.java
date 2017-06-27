@@ -24,6 +24,9 @@ public interface ContractResourcePriceRepository extends CrudRepository<Contract
 	public ContractResourcePrice findByContractResourceAndComponentNameAndComponentDetailAndPriceType(
 			Contractresource resource, String componentName, String componentDetail, Item priceType);
 
+	public ContractResourcePrice findByContractResourceAndComponentNameAndPriceType(
+			Contractresource resource, String componentName, Item priceType);
+	
 	public List<ContractResourcePrice> findByContractResourceAndPriceType(Contractresource resource, Item priceType);
 
 	public List<ContractResourcePrice> findByContractResource(Contractresource resource);

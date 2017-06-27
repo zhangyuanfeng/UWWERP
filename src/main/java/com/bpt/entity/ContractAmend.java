@@ -6,10 +6,13 @@ import java.util.Date;
 import javax.persistence.Column;
 import javax.persistence.Entity;
 import javax.persistence.FetchType;
+import javax.persistence.GeneratedValue;
+import javax.persistence.GenerationType;
 import javax.persistence.Id;
 import javax.persistence.JoinColumn;
 import javax.persistence.ManyToOne;
 import javax.persistence.NamedQuery;
+import javax.persistence.Table;
 import javax.persistence.Temporal;
 import javax.persistence.TemporalType;
 
@@ -20,11 +23,13 @@ import com.bpt.aop.history.BaseEntity;
  * 
  */
 @Entity
+@Table(name = "contract_amend")
 @NamedQuery(name = "ContractAmend.findAll", query = "SELECT c FROM ContractAmend c")
 public class ContractAmend implements Serializable {
 	private static final long serialVersionUID = 1L;
 
 	@Id
+	@GeneratedValue(strategy = GenerationType.AUTO)
 	private Integer id;
 
 	@Temporal(TemporalType.TIMESTAMP)
@@ -33,6 +38,10 @@ public class ContractAmend implements Serializable {
 
 	@Column(name = "contract_id")
 	private String contractId;
+	
+	@ManyToOne(fetch = FetchType.EAGER)
+	@JoinColumn(name = "contract_amend_id")
+	private Contract contract;
 
 	@ManyToOne(fetch = FetchType.EAGER)
 	@JoinColumn(name = "contract_type_id")
@@ -167,6 +176,13 @@ public class ContractAmend implements Serializable {
 
 	@Column(name = "offer_confirmation_date")
 	private Date offerConfirmationDate;
+	
+	@Column(name = "version")
+	private Integer version;
+
+	@ManyToOne(fetch = FetchType.EAGER)
+	@JoinColumn(name = "profit_center_id")
+	private CompanyDepartment profitCenter;
 
 	public ContractAmend() {
 	}
@@ -489,6 +505,31 @@ public class ContractAmend implements Serializable {
 
 	public void setOfferConfirmationDate(Date offerConfirmationDate) {
 		this.offerConfirmationDate = offerConfirmationDate;
+	}
+	
+	public Integer getVersion() {
+		return version;
+	}
+
+	public void setVersion(Integer version) {
+		this.version = version;
+	}
+
+	public Contract getContract() {
+		return contract;
+	}
+
+	public void setContract(Contract contract) {
+		this.contract = contract;
+	}
+	
+
+	public CompanyDepartment getProfitCenter() {
+		return profitCenter;
+	}
+
+	public void setProfitCenter(CompanyDepartment profitCenter) {
+		this.profitCenter = profitCenter;
 	}
 
 	@Override

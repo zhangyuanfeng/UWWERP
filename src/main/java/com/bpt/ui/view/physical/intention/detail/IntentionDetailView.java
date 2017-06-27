@@ -25,6 +25,7 @@ import com.bpt.configure.FtpHelper;
 import com.bpt.configure.FtpSource;
 import com.bpt.entity.CommodityTypicalValue;
 import com.bpt.entity.Company;
+import com.bpt.entity.CompanyDepartment;
 import com.bpt.entity.CompanyTeam;
 import com.bpt.entity.Contract;
 import com.bpt.entity.ContractEventFile;
@@ -37,7 +38,9 @@ import com.bpt.entity.PriceIndex;
 import com.bpt.entity.ResourceComponent;
 import com.bpt.entity.User;
 import com.bpt.service.CommodityTypicalValueService;
+import com.bpt.service.CompanyDepartmentService;
 import com.bpt.service.CompanyService;
+import com.bpt.service.CompanyTeamService;
 import com.bpt.service.ContractEventFileService;
 import com.bpt.service.ContractService;
 import com.bpt.service.ContractShipmentEventService;
@@ -108,6 +111,8 @@ public class IntentionDetailView extends CustomComponent {
 	private ContractEventFileService contractEventFileService;
 	@Autowired
 	private RuntimeService runtimeService;
+	@Autowired
+	private CompanyTeamService companyTeamService;
 	
 	private Contract contract;
 	private TextField intentionRef;
@@ -119,6 +124,7 @@ public class IntentionDetailView extends CustomComponent {
 	private VerticalLayout mainLayout;
 	private Button editBtn;
 	private ComboBox costCenterBox;
+	private ComboBox profitCenterBox;
 	private BeanItemContainer<CompanyTeam> TeamContainer;
 	private Label intentionRefLabel;
 	private Label roleLLabel;
@@ -128,6 +134,7 @@ public class IntentionDetailView extends CustomComponent {
 	private Label brokerLLabel;
 	private Label statusValueLabel;
 	private Label costCenterLabel;
+	private Label profitCenterLabel;
 	private Button submitBtn;
 	private Button postBtn;
 	private Button cancelBtn;
@@ -202,7 +209,9 @@ public class IntentionDetailView extends CustomComponent {
 		resourceComponentService = context.getBean(ResourceComponentService.class);
 
 		commodityTypicalValueService = context.getBean(CommodityTypicalValueService.class);
-
+		
+		companyTeamService= context.getBean(CompanyTeamService.class);
+		
 		setCaption("Offer");
 	}
 
@@ -490,19 +499,37 @@ public class IntentionDetailView extends CustomComponent {
 		traderBox.setItemCaptionMode(ItemCaptionMode.PROPERTY);
 		traderBox.setItemCaptionPropertyId("userid");
 		infoGrid.addComponent(traderBox, 3, 1);
+		
+		// Counterparty
+		Label priceCenterLabel = new Label(StringConstants.ProfitCenter);
+		priceCenterLabel.addStyleName("erp-form-label");
+		infoGrid.addComponent(priceCenterLabel, 4, 1);
+		profitCenterBox = new ComboBox();
+		profitCenterBox.setRequired(true);
+		profitCenterBox.setRequiredError("Offer Counterparty can not be null.");
+		profitCenterBox.addStyleName("erp-form-control");
+		CompanyDepartment psu = new CompanyDepartment();
+		psu.setId(ItemConstants.Business_Department);
+		List<CompanyTeam> priceCenterValueList = companyTeamService.findByDepartment(psu);
+		BeanItemContainer<CompanyTeam> priceCenterValueContainer = new BeanItemContainer<CompanyTeam>(CompanyTeam.class);
+		priceCenterValueContainer.addAll(priceCenterValueList);
+		profitCenterBox.setContainerDataSource(priceCenterValueContainer);
+		profitCenterBox.setItemCaptionMode(ItemCaptionMode.PROPERTY);
+		profitCenterBox.setItemCaptionPropertyId("name");
+		infoGrid.addComponent(profitCenterBox, 5, 1);
 
 		// Cost Center
 		Label costCenter = new Label(StringConstants.Int_BU);
 		costCenter.addStyleName("erp-control-label");
-		infoGrid.addComponent(costCenter, 4, 1);
+		infoGrid.addComponent(costCenter, 2, 3);
 		costCenterBox = new ComboBox();
 		costCenterBox.addStyleName("erp-form-control");
 		costCenterBox.setRequired(true);
-		costCenterBox.setRequiredError("Int. BU can not be null.");
+		costCenterBox.setRequiredError("Operation Team can not be null.");
 		TeamContainer = new BeanItemContainer<CompanyTeam>(CompanyTeam.class);
 		costCenterBox.setContainerDataSource(TeamContainer);
 		costCenterBox.setItemCaptionMode(ItemCaptionMode.EXPLICIT);
-		infoGrid.addComponent(costCenterBox, 5, 1);
+		infoGrid.addComponent(costCenterBox, 3, 3);
 
 		traderBox.addValueChangeListener(e -> {
 			TeamContainer.removeAllItems();
@@ -512,8 +539,7 @@ public class IntentionDetailView extends CustomComponent {
 			} else {
 				User user = (User) e.getProperty().getValue();
 
-				List<CompanyTeam> teamList = userMemberService.findTeamByUserAndDepartmentName(user,
-						"Business Department");
+				List<CompanyTeam> teamList = userMemberService.findTeamByUserAndDepartmentName(user, "Operation Department");
 
 				TeamContainer.removeAllItems();
 				TeamContainer.addAll(teamList);
@@ -560,24 +586,6 @@ public class IntentionDetailView extends CustomComponent {
 				// costCenterBox.setRequired(true);
 			}
 		});
-
-		/*
-		 * // Offer Type Label offerTypeLabel = new
-		 * Label(StringConstants.Offer_Type);
-		 * offerTypeLabel.addStyleName("erp-control-label");
-		 * infoGrid.addComponent(offerTypeLabel, 0, 2); offerTypeBox = new
-		 * ComboBox(); offerTypeBox.addStyleName("erp-form-control");
-		 * offerTypeBox.setRequired(true); offerTypeBox.setRequiredError(
-		 * "Offer Type can not be null."); List<Item> OofferTypeList =
-		 * itemService.findByGroup(ItemConstants.GROUP_OFFER_TYPE);
-		 * BeanItemContainer<Item> offerTypeContainer = new
-		 * BeanItemContainer<Item>(Item.class);
-		 * offerTypeContainer.addAll(OofferTypeList);
-		 * offerTypeBox.setContainerDataSource(offerTypeContainer);
-		 * offerTypeBox.setItemCaptionMode(ItemCaptionMode.PROPERTY);
-		 * offerTypeBox.setItemCaptionPropertyId("name");
-		 * infoGrid.addComponent(offerTypeBox, 1, 2);
-		 */
 
 		// Offer Date
 		Label offerDateLabel = new Label(StringConstants.OFFER_DATE);
@@ -714,14 +722,20 @@ public class IntentionDetailView extends CustomComponent {
 		counterpartyLLabel = new Label();
 		counterpartyLLabel.addStyleName("erp-form-control");
 		infoGrid.addComponent(counterpartyLLabel, 1, 1);
-
+		// Cost Center
+		Label profitCenter = new Label(StringConstants.ProfitCenter);
+		profitCenter.addStyleName("erp-control-label");
+		profitCenterLabel = new Label();
+		profitCenterLabel.addStyleName("erp-form-control");
+		infoGrid.addComponent(profitCenter, 2, 1);
+		infoGrid.addComponent(profitCenterLabel, 3, 1);
 		// Cost Center
 		Label costCenter = new Label(StringConstants.Int_BU);
 		costCenter.addStyleName("erp-control-label");
 		costCenterLabel = new Label();
 		costCenterLabel.addStyleName("erp-form-control");
-		infoGrid.addComponent(costCenter, 2, 1);
-		infoGrid.addComponent(costCenterLabel, 3, 1);
+		infoGrid.addComponent(costCenter, 2, 3);
+		infoGrid.addComponent(costCenterLabel, 3, 3);
 		// Trader
 		Label traderLabel = new Label(StringConstants.Trader);
 		traderLabel.addStyleName("erp-control-label");
@@ -782,13 +796,15 @@ public class IntentionDetailView extends CustomComponent {
 		if (contract.getStatusId() != null)
 			statusValueLabel.setValue(contract.getStatusId().getStatusName());
 
-		if (contract.getOfferCounterparty() != null)
+		if (contract.getOfferCounterparty() != null){
 			counterpartyLLabel.setValue(contract.getOfferCounterparty().getCompanyName());
+		}
+		if (contract.getProfitCenter()!= null)
+			profitCenterLabel.setValue(contract.getProfitCenter().getName());
 		if (contract.getCostCenter() != null)
 			costCenterLabel.setValue(contract.getCostCenter().getName());
 		if (contract.getTraderId() != null)
 			traderLLabel.setValue(contract.getTraderId().getLastname() + contract.getTraderId().getFirstname());
-
 		if (contract.getOfferDate() != null) {
 			SimpleDateFormat formater = new SimpleDateFormat("yyyy-MM-dd hh:MM:ss");
 			offerDateLLabel.setValue(formater.format(contract.getOfferDate()));
@@ -821,6 +837,9 @@ public class IntentionDetailView extends CustomComponent {
 			roleLLabel.setValue("");
 		}
 
+		if (contract.getProfitCenter()!= null)
+			profitCenterLabel.setValue(contract.getProfitCenter().getName());
+		
 		if (contract.getStatusId() != null)
 			statusValueLabel.setValue(contract.getStatusId().getStatusName());
 
@@ -873,7 +892,7 @@ public class IntentionDetailView extends CustomComponent {
 
 		if (contract.getTraderId() != null) {
 			List<CompanyTeam> teamList = userMemberService.findTeamByUserAndDepartmentName(contract.getTraderId(),
-					"Business Department");
+					"Operation Department");
 
 			TeamContainer.removeAllItems();
 			TeamContainer.addAll(teamList);
@@ -897,6 +916,8 @@ public class IntentionDetailView extends CustomComponent {
 
 		paymentTermBox.setValue(contract.getPaymentTermId());
 		brokerBox.setValue(contract.getBroker());
+		
+		profitCenterBox.setValue(contract.getProfitCenter());
 	}
 
 	public Contract getContract() {
@@ -920,7 +941,7 @@ public class IntentionDetailView extends CustomComponent {
 		// contract.setOfferType((Item) offerTypeBox.getValue());
 		contract.setOfferDate(offerDateDateField.getValue());
 		contract.setOperationUserId((User) operationUserBox.getValue());
-
+		contract.setProfitCenter((CompanyTeam) profitCenterBox.getValue());
 		contract.setPaymentTermId((Item) paymentTermBox.getValue());
 		contract.setBroker((Company) brokerBox.getValue());
 		contract.setUpdateBy(getCurrentUser());

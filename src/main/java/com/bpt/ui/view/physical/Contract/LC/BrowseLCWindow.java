@@ -65,7 +65,7 @@ public class BrowseLCWindow extends Window {
 		mainLayout.setMargin(true);
 		mainLayout.setSizeFull();
 		setContent(mainLayout);
-		
+
 		TabSheet tabSheet = new TabSheet();
 		tabSheet.setSizeFull();
 		mainLayout.addComponent(tabSheet);
@@ -83,7 +83,7 @@ public class BrowseLCWindow extends Window {
 		table.setWidth("100%");
 		LcResourceMappingContainer = new BeanItemContainer<LcResourceMapping>(LcResourceMapping.class);
 		table.setContainerDataSource(LcResourceMappingContainer);
-		
+
 		table.setColumnHeader("resourceRef",StringConstants.RESOURCE_REF);
 		table.setColumnHeader("quantity","Total Quantity");
 		table.setColumnHeader("allquantity","Quantity");
@@ -108,7 +108,7 @@ public class BrowseLCWindow extends Window {
 	    		return btn;		    	
 		    }
 		});
-		
+
 		table.addGeneratedColumn("quantity", new ColumnGenerator()
 		{ // or instead of "Action" you can add ""
 		    @Override
@@ -120,7 +120,7 @@ public class BrowseLCWindow extends Window {
 		    	return new Label("0.00");
 		    }
 		});
-		
+
 		table.addGeneratedColumn("allquantity", new ColumnGenerator()
 		{ // or instead of "Action" you can add ""
 		    @Override
@@ -144,7 +144,7 @@ public class BrowseLCWindow extends Window {
 		    	
 		    }
 		});
-		
+
 		table.addGeneratedColumn("price", new ColumnGenerator()
 		{ // or instead of "Action" you can add ""
 		    @Override
@@ -156,23 +156,23 @@ public class BrowseLCWindow extends Window {
 				return new Label("0.00");
 		    }
 		});
-		
+
 		table.addGeneratedColumn("ppCalculation", new ColumnGenerator()
 		{ // or instead of "Action" you can add ""
-		    @Override
-		    public Object generateCell(final Table source, final Object itemId, Object columnId) {
-		    	LcResourceMapping elementData = (LcResourceMapping) itemId;
-		    		return new Label(elementData.getProvisionalPriceCalculation());
-		    	
-		    }
+			@Override
+			public Object generateCell(final Table source, final Object itemId, Object columnId) {
+				LcResourceMapping elementData = (LcResourceMapping) itemId;
+				return new Label(elementData.getProvisionalPriceCalculation());
+
+			}
 		});
-		
+
 		table.setVisibleColumns("resourceRef","quantity","allquantity", "price","ppCalculation");
 		table.setPageLength(table.getItemIds().size());
-		
+
 		return table;
 	}
-	
+
 	public void initBrowseData(Letterofcredit lc) {
 		lcInfoCard.initData(lc);
 		List<LetterofcreditHist> letterofcreditHists = lcHistoryService.findBySourceId(lc.getId());

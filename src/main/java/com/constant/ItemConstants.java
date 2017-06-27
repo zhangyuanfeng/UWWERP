@@ -416,6 +416,8 @@ public class ItemConstants {
 	public static final int ITEM_COSTSTAGE_Provisional = 308;
 	public static final int ITEM_COSTSTAGE_Adjustment = 309;
 	public static final int ITEM_COSTSTAGE_Final = 310;
+	public static final int ITEM_COSTSTAGE_Other = 311;
+	
 	// Price_Index
 	public static final int LP_D =26;
 	public static final int LP_W =27;
@@ -427,6 +429,10 @@ public class ItemConstants {
 	public static final int LC_Export_Type = 72;
 	//Port
 	public static final int PORT_QINGDAO = 202;
+	
+	public static final int ITEM_SHIPPING_MANAGER = 354;
+	
+	public static final int ITEM_ITEM_MARKETING_MANAGER = 355;
 	//LOI Status
 	public static final int LOI_STATUS_DRAFT = 345;
 	public static final int LOI_STATUS_PENDING = 185;
@@ -434,4 +440,6 @@ public class ItemConstants {
 	public static final int LOI_STATUS_REJECTED = 346;
 	public static final int LOI_STATUS_CANCEL = 347;
 	public static final int LOI_STATUS_SEND = 187;
+	
+	public static final int Business_Department = 7;
 }
