@@ -39,6 +39,7 @@ public class EditDepartmentViewImpl extends CustomComponent implements BaseView,
 	private EditDepartmentPresenter presenter;
 	private BeanItemContainer<Company> companyContainer;
 	private ComboBox companyComboBox;
+	private TextField code;
 	private TextField name;
 	private Button submit;
 	private Button back;
@@ -102,6 +103,23 @@ public class EditDepartmentViewImpl extends CustomComponent implements BaseView,
 		companyComboBox.setItemCaptionMode(ItemCaptionMode.PROPERTY);
 		companyComboBox.setItemCaptionPropertyId("companyName");
 		companyLayout.addComponent(companyComboBox);
+		
+		HorizontalLayout codeLayout = new HorizontalLayout();
+		codeLayout.addStyleName("erp-form-group erp-form-control-required");
+		formLayout.addComponent(codeLayout);
+
+		Label codeLabel = new Label(StringConstants.DEPARTMENT_CODE);
+		codeLabel.setWidth("130px");
+		codeLabel.addStyleName("erp-form-label");
+		codeLayout.addComponent(codeLabel);
+		code = new TextField();
+		code.addStyleName("erp-form-control");
+		code.setRequired(true);
+		code.setRequiredError(StringConstants.DEPARTMENT_CODE_CANNOT_BE_NULL);
+		code.addValidator(new StringLengthValidator("The Department Code must be 1-50 characters.", 1, 50, false));
+		code.setImmediate(true);
+		code.setEnabled(false);
+		codeLayout.addComponent(code);
 
 		HorizontalLayout nameLayout = new HorizontalLayout();
 		nameLayout.addStyleName("erp-form-group erp-form-control-required");
@@ -190,6 +208,11 @@ public class EditDepartmentViewImpl extends CustomComponent implements BaseView,
 			companyComboBox.clear();
 		else
 			companyComboBox.setValue(department.getCompany());
+		
+		if (department.getDepartmentCode()==null)
+			code.clear();
+		else
+			code.setValue(department.getDepartmentCode());
 		
 		if (department.getName()==null)
 			name.clear();

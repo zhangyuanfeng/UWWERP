@@ -95,7 +95,7 @@ public class QueryDepartmentViewImpl extends CustomComponent implements BaseView
 		
 		// 搜索框
 		searchText = new TextField();
-		searchText.setInputPrompt("name/company");
+		searchText.setInputPrompt("code/name/company");
 		searchText.setWidth("100%");
 		searchText.addStyleName("erp-form-control");
 		// 文本框回车查询
@@ -132,6 +132,7 @@ public class QueryDepartmentViewImpl extends CustomComponent implements BaseView
 		table.setContainerDataSource(container);
 		
         // 加入基础字段的列标题
+		table.setColumnHeader("departmentCode", StringConstants.DEPARTMENT_CODE);
 		table.setColumnHeader("name", StringConstants.COMMODITY_NAME);
 		table.setColumnHeader("company", StringConstants.DEPARTMENT_COMPANY);
 		table.setColumnHeader("Action", StringConstants.ACTION);
@@ -168,7 +169,7 @@ public class QueryDepartmentViewImpl extends CustomComponent implements BaseView
 		    }
 		});
 		
-		table.setVisibleColumns("name", "company", "Action");
+		table.setVisibleColumns("departmentCode", "name", "company", "Action");
 		
 		return table;
 	}
