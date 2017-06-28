@@ -381,7 +381,7 @@ public class ConfirmLoiView extends CustomComponent {
 		
 		resourceValue.addValueChangeListener(e -> {
 			if(resourceValue.getValue()!=null){
-				disportValue.removeAllItems();
+				portContainer.removeAllItems();
 				List<DisportDeclaration> ddList = disportDeclarationService.findByResourceCounterpartyResource((Contractresource)resourceValue.getValue());
 				List<Port> portList = new Vector();
 				for(DisportDeclaration dd:ddList){
