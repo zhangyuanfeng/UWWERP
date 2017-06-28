@@ -47,6 +47,10 @@ public class UserMemeberService {
 	public List<UserMemeber> findAll() {
 		return userMemeberRepository.findAll();
 	}
+	
+	public List<UserMemeber> findByTeam(CompanyTeam team){
+		return userMemeberRepository.findByTeam(team);
+	}
 
 	public List<UserMemeber> findByUser(User user) {
 		return userMemeberRepository.findByUser(user);

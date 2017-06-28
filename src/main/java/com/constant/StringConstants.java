@@ -1184,6 +1184,7 @@ public class StringConstants {
 	public static final String Document_Info = "Document Info";
 	public static final String Pending_Task_Detail = "Pending Task Detail";
 	public static final String Document_Approval = "Document Approval";
+	public static final String REMIND_TASK_DETAIL = "Remind Task Detail";
 
 	public static final String PROCESS_BROWSE = "Process Browse";
 	public static final String PROCESS_KEY = "Process Name";
@@ -1239,17 +1240,21 @@ public class StringConstants {
 	public static final String My_Reject_Task = "Rejected Task";
 	public static final String My_Approval_Task = "Approval Task";
 	public static final String My_Notice_Task = "Notice";
+	public static final String My_REMIND_Task = "Remind Task";
 	public static final String Submit_By = "Submit By";
 	public static final String Task_Time = "Task Time";
 	public static final String Reject_Time = "Rejected Time";
 	public static final String Approval_Time = "Approval Time";
 	public static final String Approved_By = "Approved By";
 	public static final String Task_Reference = "Task Reference";
+	public static final String NEED_ISSUED_LC = "Need Issued LC";
+	public static final String NEED_UPDATE_CIQ = "Need Update CIQ";
 	public static final String Process_Name = "Process Name";
 	public static final String Task_Id = "Task Id";
 	public static final String My_Submit_Task = "My Submitted Task";
 	public static final String Pending_Task = "Pending Task";
 	public static final String Pending_Action_List = "Pending Action List";
+	public static final String REMIND_Action_List = "Remind Action List";
 	public static final String Export = "Export";
 	public static final String BalancePayment_Report = "BalancePayment Report";
 	public static final String Clear = "Clear";
