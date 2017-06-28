@@ -3,14 +3,10 @@ package com.bpt.ui.view.finance.LC;
 import java.text.DecimalFormat;
 import java.util.ArrayList;
 import java.util.List;
-
 import org.activiti.engine.TaskService;
 import org.activiti.engine.task.Task;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
-
-import com.bpt.entity.Contract;
-import com.bpt.entity.ContractStatus;
 import com.bpt.entity.Item;
 import com.bpt.entity.Letterofcredit;
 import com.bpt.service.ItemService;
@@ -19,7 +15,6 @@ import com.bpt.ui.view.BaseView;
 import com.bpt.ui.view.finance.FinanceView;
 import com.bpt.ui.view.physical.Contract.LC.BrowseLCWindow;
 import com.bpt.util.EnumUtil;
-import com.bpt.util.ListViewAnnotation;
 import com.bpt.util.StringUtils;
 import com.constant.ItemConstants;
 import com.constant.LCStatus;

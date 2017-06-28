@@ -329,7 +329,7 @@ public class AddInsuranceMainWindow extends Window {
 			insurance.setCompany((Company) companyValue.getValue());
 			if (resourceCostValue.getValue() != null) {
 				ContractCostVo cost = (ContractCostVo) resourceCostValue.getValue();
-				insurance.setResourceCost(cost.getEntity());
+				insurance.setInsuranceCost(cost.getEntity());
 			}
 			insurance.setRatio(ratioValue.getValue() == null ||ratioValue.getValue().equals("")? new Double("0") : new Double(ratioValue.getValue()));
 			insurance.setFee(feeValue.getValue() == null ||feeValue.getValue().equals("")? new Double("0") : new Double(feeValue.getValue()));

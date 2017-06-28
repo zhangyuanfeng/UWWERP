@@ -189,7 +189,14 @@ public class ContractDetailCostView extends CustomComponent implements CostRefre
 					return new Label();
 			}
 		});
+		table.addGeneratedColumn("unit_price", new ColumnGenerator() {
+			@Override
+			public Object generateCell(final Table source, final Object itemId, Object columnId) {
+				ContractCost elementData = (ContractCost) itemId;
+				 return source.getItem(itemId).getItemProperty(columnId).getValue();
 
+			}
+		});
 		table.addGeneratedColumn("currency", new ColumnGenerator() {
 			@Override
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
@@ -307,10 +314,7 @@ public class ContractDetailCostView extends CustomComponent implements CostRefre
 					UI.getCurrent().addWindow(browseContractCostWindow);
 				});
 				/** 编辑cost */
-				if (!(elementData.getCostType().getId() == ItemConstants.ITEM_Provisional_Price_Cost
-						|| elementData.getCostType().getId() == ItemConstants.ITEM_Adjustment_Price_Cost
-						|| elementData.getCostType().getId() == ItemConstants.ITEM_Final_Price_Cost)
-						|| elementData.getStatus().getId() == ItemConstants.Item_Cost_Draft) {
+				if (elementData.getStatus().getId() == ItemConstants.Item_Cost_Draft) {
 					Button editButton = new Button(StringConstants.EDIT);
 					operationLayout.addComponent(editButton);
 					editButton.addStyleName("link erp-txt-blue");

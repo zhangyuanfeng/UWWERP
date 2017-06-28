@@ -8,6 +8,7 @@ import org.springframework.data.repository.CrudRepository;
 import org.springframework.stereotype.Repository;
 
 import com.bpt.entity.CompanyTeam;
+import com.bpt.entity.Item;
 import com.bpt.entity.User;
 import com.bpt.entity.UserMemeber;
 
@@ -18,6 +19,8 @@ public interface UserMemeberRepository
 	public UserMemeber findById(Integer id);
 
 	public UserMemeber findByUserAndTeam(User user, CompanyTeam team);
+	
+	public Integer countByUserAndRole(User user, Item role);
 
 	public List<UserMemeber> findAll();
 	

@@ -396,8 +396,8 @@ public class CreateCompanyWindowImpl extends Window implements CreateCompanyWind
 			}
 			
 			Company company = presenter.getCompany();
-
-			if (presenter.getCompany().getCompanyType().getId() == itemService.findByItemGroupAndName(itemGroupService.findByName(ItemGroupConst.Company_Type),ItemConstants.Export_LC_Bank).getId()) {
+			Item item = itemService.findByItemGroupAndName(itemGroupService.findByName(ItemGroupConst.Company_Type),StringConstants.Export_LC_Bank);
+			if (presenter.getCompany().getCompanyType().getId().compareTo(item.getId()) == 0) {
 				Item it = itemService.findById(ItemConstants.COMPANY_APPROVE);
 				company.setCompanyStatus(it);
 			}
@@ -425,7 +425,7 @@ public class CreateCompanyWindowImpl extends Window implements CreateCompanyWind
 			presenter.newCompany(company,contractEventFileList);
 			
 			// 对于Export_LC_Bank类型的公司不需要审批
-			if (presenter.getCompany().getCompanyType().getId() != itemService.findByItemGroupAndName(itemGroupService.findByName(ItemGroupConst.Company_Type),ItemConstants.Export_LC_Bank).getId()) {
+			if (presenter.getCompany().getCompanyType().getId().compareTo(itemService.findByItemGroupAndName(itemGroupService.findByName(ItemGroupConst.Company_Type),StringConstants.Export_LC_Bank).getId()) != 0 ) {
 				ProcessDefinition processDefintition = repositoryService.createProcessDefinitionQuery()
 						.processDefinitionKey("CompanyConfirm").latestVersion().singleResult();
 				Map<String, String> variables = new HashMap<String, String>();

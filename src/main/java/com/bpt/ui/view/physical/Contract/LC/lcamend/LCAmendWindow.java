@@ -529,6 +529,7 @@ public class LCAmendWindow extends Window implements AddLC {
 			lchistory.setVersion(version + 1);
 			lchistory = lcHistoryService.save(lchistory);
 
+			lc.setEditTimes(version + 1);
 			SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
 			lc.setUpdateBy(getCurrentUser());
 			lc.setUpdateTime(new Date());

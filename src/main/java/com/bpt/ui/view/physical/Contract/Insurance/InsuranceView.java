@@ -130,8 +130,8 @@ public class InsuranceView extends CustomComponent {
 			@Override
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
 				Insurance elementData = (Insurance) itemId;
-				if (elementData.getResourceCost() != null) {
-					ContractCostVo vo = new ContractCostVo(elementData.getResourceCost());
+				if (elementData.getInsuranceCost() != null) {
+					ContractCostVo vo = new ContractCostVo(elementData.getInsuranceCost());
 					return new Label(vo.getDesc());
 				} else {
 					return new Label();

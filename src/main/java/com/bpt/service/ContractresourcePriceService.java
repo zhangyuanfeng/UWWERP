@@ -28,6 +28,13 @@ public class ContractresourcePriceService {
 		return contractResourcePriceRepository.findByContractResource(contractresource);
 	}
 
+	public ContractResourcePrice findByContractResourceAndComponentNameAndPriceType(
+			Contractresource resource, String componentName, Item priceType) {
+		ContractResourcePrice price = contractResourcePriceRepository
+				.findByContractResourceAndComponentNameAndPriceType(resource, componentName,priceType);
+		return price;
+	}
+	
 	public ContractResourcePrice findByContractResourceAndComponentNameAndComponentDetailAndPriceType(
 			Contractresource resource, String componentName, String componentDetail, Item priceType) {
 		ContractResourcePrice price = contractResourcePriceRepository

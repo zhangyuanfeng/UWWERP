@@ -33,6 +33,7 @@ import com.bpt.service.BillLadingService;
 import com.bpt.service.ContractCostDetailService;
 import com.bpt.service.ContractCostPriceDetailService;
 import com.bpt.service.ContractCostService;
+import com.bpt.service.ItemGroupService;
 import com.bpt.service.ItemService;
 import com.bpt.service.PriceIndexService;
 import com.bpt.ui.view.physical.Contract.ContractDetail;
@@ -81,6 +82,8 @@ public class ApprovePriceViewWindow extends Window {
 
 	private ItemService itemService;
 
+	private ItemGroupService itemGroupService;
+	
 	private PriceIndexService priceComponentService;
 
 	private ContractCostService contractCostService;
@@ -121,6 +124,8 @@ public class ApprovePriceViewWindow extends Window {
 
 		itemService = context.getBean(ItemService.class);
 
+		itemGroupService = context.getBean(ItemGroupService.class);
+		
 		billLadingService = context.getBean(BillLadingService.class);
 
 		VerticalLayout mainLayout = new VerticalLayout();
@@ -339,7 +344,7 @@ public class ApprovePriceViewWindow extends Window {
 	}
 
 	public void initData(Contractresource contractResource, String ParameterPeriod, String QuantityPeriod,
-			List<ContractResourcePrice> typicalValueList, Double unitPrice, Double unitAmount) {
+			List<ContractResourcePrice> typicalValueList, Double unitPrice) {
 		this.QuantityPeriod = QuantityPeriod;
 		QuantityPeriodLabel.setValue("Quantity Period:" + QuantityPeriod);
 		changedValueTable.getContainerDataSource().removeAllItems();
@@ -347,7 +352,6 @@ public class ApprovePriceViewWindow extends Window {
 		ParameterPeriodLabel.setValue("Parameter Period:" + ParameterPeriod);
 
 		this.unitPrice = unitPrice;
-		this.unitAmount = unitAmount;
 		
 		container.removeAllItems();
 		if (ObjectUtils.isEmpty(typicalValueList)) {
@@ -456,6 +460,10 @@ public class ApprovePriceViewWindow extends Window {
 			} else if (costStage.getId() == ItemConstants.ITEM_COSTSTAGE_Final) {
 				Item costType = itemService.findById(ItemConstants.ITEM_Final_Price_Cost);
 				contractCost.setCostType(costType);
+			}else if(costStage.getId() == ItemConstants.ITEM_COSTSTAGE_Other){
+				Item costType = itemService.findByItemGroupAndName(
+						itemGroupService.findById(ItemConstants.GROUP_COMODITY_COST_TYPE),StringConstants.Others_Cost);
+				contractCost.setCostType(costType);
 			}
 
 			contractCost.setQuantityPeriodName(QuantityPeriod);
@@ -470,13 +478,14 @@ public class ApprovePriceViewWindow extends Window {
                 return;
             }
 			
-			contractCost.setCompany(contractResource.getContract().getCounterpartyId());
+			contractCost.setCompany(contractResource.getContract().getInvoiceCounterpartyId());
 			contractCost.setDate(new Date());
 			// 产生金额
 			contractCost.setAmount(amount);
 			contractCost.setCurrency(contractResource.getCurrency());
 			contractCost.setContractresource(contractResource);
-			contractCost.setDetail(contractCost.getCostType().getName() + " base on " + QuantityPeriod
+			contractCost.setDetail(contractCost.getCostType().getName() 
+					+ " base on " + QuantityPeriod
 					+ " quantity and " + ParameterPeriod + " parameter");
 
 			contractCost.setCreateBy(getCurrentUser());
@@ -485,6 +494,9 @@ public class ApprovePriceViewWindow extends Window {
 			contractCost.setUpdateTime(new Date());
 
 			contractCost.setUnit_price(unitPrice);
+			if(unitAmount!=null&&unitAmount!=0){
+				this.unitAmount = new BigDecimal(amount/unitAmount).setScale(3,BigDecimal.ROUND_HALF_UP).doubleValue();
+			}
 			contractCost.setQuantity(unitAmount);
 
 			contractCost.setPaymentTerm((Item) paymentModeValue.getValue());
