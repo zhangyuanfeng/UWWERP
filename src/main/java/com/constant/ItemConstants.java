@@ -438,9 +438,9 @@ public class ItemConstants {
 	public static final int Export_LC_Bank = 344;
 
 	
-	public static final int ITEM_SHIPPING_MANAGER = 354;
+	public static final int ITEM_SHIPPING_MANAGER = 355;
 	
-	public static final int ITEM_ITEM_MARKETING_MANAGER = 355;
+	public static final int ITEM_ITEM_MARKETING_MANAGER = 356;
 	//LOI Status
 	public static final int LOI_STATUS_DRAFT = 345;
 	public static final int LOI_STATUS_PENDING = 185;
