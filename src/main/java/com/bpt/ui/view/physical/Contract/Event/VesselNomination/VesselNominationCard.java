@@ -44,6 +44,7 @@ import com.bpt.util.FileUtil;
 import com.bpt.util.FtpFileReceiver;
 import com.bpt.util.NotificationUtil;
 import com.bpt.util.NumberUtils;
+import com.bpt.util.StringUtils;
 import com.constant.ItemConstants;
 import com.constant.StringConstants;
 import com.vaadin.data.Validator.InvalidValueException;
@@ -261,7 +262,7 @@ public class VesselNominationCard extends CustomComponent implements ShipSubmitA
 			 if(demurrageRateValue.getValue() != null){
 				 event.setDemurrageRate(new Double(demurrageRateValue.getValue()));
 			 }
-			 if(insuredAmountValue.getValue() != null){
+			 if(insuredAmountValue.getValue() != null && !StringUtils.isTrimEmpty(insuredAmountValue.getValue())){
 				 event.setInsuredAmount(new Double(insuredAmountValue.getValue()));
 			 }
 			 if(insuranceCoverValue.getValue() != null){
