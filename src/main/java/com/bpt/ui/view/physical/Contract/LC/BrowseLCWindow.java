@@ -1,7 +1,5 @@
 package com.bpt.ui.view.physical.Contract.LC;
 
-import java.text.DecimalFormat;
-import java.text.SimpleDateFormat;
 import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -10,23 +8,9 @@ import org.springframework.context.ApplicationContext;
 import com.bpt.entity.LcResourceMapping;
 import com.bpt.entity.Letterofcredit;
 import com.bpt.entity.LetterofcreditHist;
-import com.bpt.entity.User;
 import com.bpt.service.LetterofcreditHistoryService;
-import com.bpt.entity.PriceIndex;
-import com.bpt.entity.ResourceComponent;
-import com.bpt.service.ContractEventFileService;
-import com.bpt.service.ContractShipmentEventService;
-import com.bpt.service.LCResourceService;
-import com.bpt.service.PriceIndexService;
-import com.bpt.service.ResourceComponentService;
-import com.bpt.ui.component.NumberLabel;
 import com.bpt.ui.view.physical.Contract.BrowContractDetailWindow;
-import com.bpt.ui.view.physical.Contract.LC.template.ImportApproval;
-import com.bpt.ui.view.physical.Contract.LC.template.LCApplication;
-import com.bpt.ui.view.physical.Contract.LC.template.LCExcelTemplate;
-import com.bpt.ui.view.physical.Contract.LC.template.WordTemplate;
 import com.bpt.util.NumberUtils;
-import com.bpt.util.StringUtils;
 import com.constant.StringConstants;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.ui.Button;
@@ -37,7 +21,6 @@ import com.vaadin.ui.Table.ColumnGenerator;
 import com.vaadin.ui.UI;
 import com.vaadin.ui.VerticalLayout;
 import com.vaadin.ui.Window;
-import com.vaadin.ui.Table.ColumnGenerator;
 
 @SuppressWarnings("serial")
 public class BrowseLCWindow extends Window {
@@ -92,7 +75,6 @@ public class BrowseLCWindow extends Window {
 
 		lcAmendHistContainer = new BeanItemContainer<>(LetterofcreditHist.class);
 		table.setContainerDataSource(lcAmendHistContainer);
-		DecimalFormat df = new DecimalFormat("###,###,####,##0.00###");
 
 		table.addGeneratedColumn("resourceRef", new ColumnGenerator(){ 
 		    @Override
@@ -115,7 +97,7 @@ public class BrowseLCWindow extends Window {
 		    public Object generateCell(final Table source, final Object itemId, Object columnId) {
 		    	LcResourceMapping elementData = (LcResourceMapping) itemId;
 		    	if (elementData.getResource() != null && elementData.getResource().getQuantity() != null)
-		    		return new Label(df.format(elementData.getResource().getQuantity()));
+		    		return new Label(NumberUtils.numberToString(elementData.getResource().getQuantity(), true));
 		    	
 		    	return new Label("0.00");
 		    }
@@ -129,7 +111,7 @@ public class BrowseLCWindow extends Window {
 		    	
 		    	StringBuffer sb = new StringBuffer();
 		    	if (elementData.getQunatity() != null)
-					sb.append(df.format(elementData.getQunatity()));
+					sb.append(NumberUtils.numberToString(elementData.getQunatity(), true));
 				else
 					sb.append("0.00");
 		    	
@@ -151,7 +133,7 @@ public class BrowseLCWindow extends Window {
 		    public Object generateCell(final Table source, final Object itemId, Object columnId) {
 		    	LcResourceMapping elementData = (LcResourceMapping) itemId;
 		    	if (elementData.getProvisionalPrice() != null)
-					return new Label(df.format(elementData.getProvisionalPrice()));
+					return new Label(NumberUtils.numberToString(elementData.getProvisionalPrice(), true));
 
 				return new Label("0.00");
 		    }

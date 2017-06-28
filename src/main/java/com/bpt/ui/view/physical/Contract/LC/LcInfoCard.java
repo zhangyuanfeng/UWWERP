@@ -1,6 +1,5 @@
 package com.bpt.ui.view.physical.Contract.LC;
 
-import java.text.DecimalFormat;
 import java.text.SimpleDateFormat;
 import java.util.HashSet;
 import java.util.List;
@@ -37,8 +36,8 @@ import com.vaadin.ui.GridLayout;
 import com.vaadin.ui.HorizontalLayout;
 import com.vaadin.ui.Label;
 import com.vaadin.ui.Table;
-import com.vaadin.ui.VerticalLayout;
 import com.vaadin.ui.Table.ColumnGenerator;
+import com.vaadin.ui.VerticalLayout;
 
 @SuppressWarnings("serial")
 @Component
@@ -98,7 +97,6 @@ public class LcInfoCard extends CustomComponent {
 
 	public void initData(Letterofcredit letterofcredit) {
 		SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
-		DecimalFormat df = new DecimalFormat("#.00");
 
 		ImportedLabel.setValue(letterofcredit.getImported());
 		if (letterofcredit.getRequestDate() != null)
@@ -143,7 +141,7 @@ public class LcInfoCard extends CustomComponent {
 		if (letterofcredit.getPlaceOfExpiry() != null)
 			PlaceOfExpiryLabel.setValue(letterofcredit.getPlaceOfExpiry().getName());
 		if (letterofcredit.getLcAmount() != null) {
-			LCAmountLabel.setValue(df.format(letterofcredit.getLcAmount()));
+			LCAmountLabel.setValue(NumberUtils.numberToString(letterofcredit.getLcAmount(), true));
 		}
 		if (letterofcredit.getUsanceDays() != null)
 			UsanceDaysLabel.setValue(letterofcredit.getUsanceDays().toString());
