@@ -299,6 +299,8 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 		Label Currency = new Label(StringConstants.Currency);
 		gridLayout.addComponent(Currency, 2, 1);
 		CurrencyValue = new ComboBox();
+		CurrencyValue.setRequired(true);
+		CurrencyValue.setRequiredError("Currency can not be null.");
 		ItemGroup currencyValueGroup = new ItemGroup();
 		currencyValueGroup.setId(ItemConstants.GROUP_CURRENCY_TYPE);
 		List<Item> currencyValueList = itemService.findByItemGroup(currencyValueGroup);
@@ -308,6 +310,7 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 		CurrencyValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
 		CurrencyValue.setEnabled(true);
 		CurrencyValue.setItemCaptionPropertyId("name");
+		CurrencyValue.setNullSelectionAllowed(false);
 		gridLayout.addComponent(CurrencyValue, 3, 1);
 
 		
@@ -339,7 +342,6 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 		requestDateValue = new Label();
 		gridLayout.addComponent(RequestDate, 2, 2);
 		gridLayout.addComponent(requestDateValue, 3, 2);
-		
 		
 		
 		Label Status = new Label(StringConstants.STATUS);
@@ -561,6 +563,18 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 
 		save.addClickListener(e -> {
 			save.setEnabled(false);
+			
+			try {
+				CurrencyValue.validate();
+				payRoleBox.validate();
+			} catch (InvalidValueException invalidValueException) {
+				NotificationUtil.show(invalidValueException.getMessage());
+				CurrencyValue.setValidationVisible(true);
+				payRoleBox.setValidationVisible(true);
+				save.setEnabled(true);
+				
+				return;
+			}
 
 			// 验证是否选择同一Company
 			List<ContractPaymentDetail> contractPaymentDetails = checkDetailTable();
@@ -639,7 +653,6 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 			else
 				contractPayment.setPaymentTerm((Item) PaymentTermsValue.getValue());
 
-
 			if (LCValue.getValue() == null)
 				contractPayment.setLc(null);
 			else
@@ -692,8 +705,19 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 		});
 
 		submit.addClickListener(e -> {
-
 			submit.setEnabled(false);
+			
+			try {
+				CurrencyValue.validate();
+				payRoleBox.validate();
+			} catch (InvalidValueException invalidValueException) {
+				NotificationUtil.show(invalidValueException.getMessage());
+				CurrencyValue.setValidationVisible(true);
+				payRoleBox.setValidationVisible(true);
+				save.setEnabled(true);
+				
+				return;
+			}
 
 			// 验证是否选择同一Company
 			List<ContractPaymentDetail> contractPaymentDetails = checkDetailTable();
@@ -763,7 +787,8 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 
 			contractPayment.setAmount(
 					new Double(StringUtils.isTrimEmpty(AmountValue.getValue()) ? "0" : AmountValue.getValue()));
-			contractPayment.setCurrency(currencyItem);
+			
+			contractPayment.setCurrency((Item) CurrencyValue.getValue());
 
 			if (PaymentTermsValue.getValue() == null)
 				contractPayment.setPaymentTerm(null);
@@ -1055,21 +1080,26 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 
 		j = 1;
 		for (ContractPaymentDetail paymentDetail : PaymentDetailList) {
-			Label invoiceRef = new Label(paymentDetail.getContractInvoice().getInvoiceRef());
+			if (paymentDetail.getContractInvoice() == null)
+				continue;
+			
+			ContractInvoice contractInvoice = paymentDetail.getContractInvoice();
+			
+			Label invoiceRef = new Label(contractInvoice.getInvoiceRef());
 			Label invoiceType = new Label();
-			if (paymentDetail.getContractInvoice().getInvoiceType() != null) {
-				invoiceType.setValue(paymentDetail.getContractInvoice().getInvoiceType().getName());
+			if (contractInvoice.getInvoiceType() != null) {
+				invoiceType.setValue(contractInvoice.getInvoiceType().getName());
 			}
-			Label invoiceDetail = new Label(paymentDetail.getContractInvoice().getDetail());
-			Label counterParty = new Label(paymentDetail.getContractInvoice().getCounterpartyId().getCompanyCode());
+			Label invoiceDetail = new Label(contractInvoice.getDetail());
+			Label counterParty = new Label(contractInvoice.getCounterpartyId().getCompanyCode());
 
 			Label amount = new Label();
-			if (paymentDetail.getContractInvoice().getAmount() != null)
-				amount.setValue(df.format(paymentDetail.getContractInvoice().getAmount()));
+			if (contractInvoice.getAmount() != null)
+				amount.setValue(df.format(contractInvoice.getAmount()));
 
 			Double payment = contractPaymentDetailService
-					.findTotalAmountByContractInvoice(paymentDetail.getContractInvoice());
-			Double bal = paymentDetail.getContractInvoice().getAmount();
+					.findTotalAmountByContractInvoice(contractInvoice);
+			Double bal = contractInvoice.getAmount();
 			if (payment != null) {
 				bal = new BigDecimal(bal).subtract(new BigDecimal(payment)).doubleValue();
 			}
@@ -1077,7 +1107,14 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 			if (bal != null)
 				balAmount.setValue(df.format(bal));
 
-			Label currency = new Label(paymentDetail.getContractInvoice().getCurrency().getName());
+			Label currency = new Label();
+			if (contractInvoice.getCurrency() != null) {
+				currency.setValue(contractInvoice.getCurrency().getName());
+				
+				if (CurrencyValue.getValue() == null) {
+					CurrencyValue.setValue(contractInvoice.getCurrency());
+				}
+			}
 			TextField payAmount = new TextField();
 			payAmount.addValidator(new RegexpValidator("^\\d{1,10}(.\\d{0,3})?$",
 					"The Pay Amount Value is a Double and has 1-3 decimal places."));
@@ -1123,7 +1160,7 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 					submit.setEnabled(false);
 				}
 			});
-			Label invoiceId = new Label(paymentDetail.getContractInvoice().getId().toString());
+			Label invoiceId = new Label(contractInvoice.getId().toString());
 
 			/*..*/
 			Button remove = new Button(StringConstants.Remove);
@@ -1197,34 +1234,38 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 		for (ContractPaymentDetail paymentDetail : PaymentDetailList) {
 			if (paymentDetail.getContractInvoice() == null)
 				continue;
+			
+			ContractInvoice contractInvoice = paymentDetail.getContractInvoice();
 
 			if (CurrencyValue.getValue() == null && paymentDetail.getCurrency() != null)
 				CurrencyValue.setValue(paymentDetail.getCurrency());
-			if (CounterpartyValue.getValue() == null && paymentDetail.getContractInvoice().getCounterpartyId() != null)
-				CounterpartyValue.setValue(paymentDetail.getContractInvoice().getCounterpartyId());
+			if (CounterpartyValue.getValue() == null && contractInvoice.getCounterpartyId() != null)
+				CounterpartyValue.setValue(contractInvoice.getCounterpartyId());
 
-			if (!existSet.contains(paymentDetail.getContractInvoice().getId())) {
+			if (!existSet.contains(contractInvoice.getId())) {
 				dtailList.add(paymentDetail);
 
-				Label invoiceRef = new Label(paymentDetail.getContractInvoice().getInvoiceRef());
+				Label invoiceRef = new Label(contractInvoice.getInvoiceRef());
 				Label invoiceType = new Label();
-				if (paymentDetail.getContractInvoice().getInvoiceType() != null) {
-					invoiceType.setValue(paymentDetail.getContractInvoice().getInvoiceType().getName());
+				if (contractInvoice.getInvoiceType() != null) {
+					invoiceType.setValue(contractInvoice.getInvoiceType().getName());
 				}
-				Label invoiceDetail = new Label(paymentDetail.getContractInvoice().getDetail());
-				Label counterParty = new Label(paymentDetail.getContractInvoice().getCounterpartyId().getCompanyCode());
-
+				Label invoiceDetail = new Label(contractInvoice.getDetail());
+				Label counterParty = new Label(contractInvoice.getCounterpartyId().getCompanyCode());
 
 				Label amount = new Label();
-				if (paymentDetail.getContractInvoice().getAmount() != null)
-					amount.setValue(df.format(paymentDetail.getContractInvoice().getAmount()));
+				if (contractInvoice.getAmount() != null)
+					amount.setValue(df.format(contractInvoice.getAmount()));
 
-				Double bal = paymentDetail.getContractInvoice().getBalAmount();
+				Double bal = contractInvoice.getBalAmount();
 				Label balAmount = new Label(NumberUtils.doubleToString(bal));
 				if (bal != null)
 					balAmount.setValue(df.format(bal));
 
-				Label currency = new Label(paymentDetail.getContractInvoice().getCurrency().getName());
+				Label currency = new Label();
+				if (contractInvoice.getCurrency() != null)
+					currency.setValue(contractInvoice.getCurrency().getName());
+				
 				TextField payAmount = new TextField();
 				payAmount.addValidator(new RegexpValidator("^\\d{1,10}(.\\d{0,3})?$",
 						"The Pay Amount Value is a Double and has 1-3 decimal places."));
@@ -1270,7 +1311,7 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 						submit.setEnabled(false);
 					}
 				});
-				Label invoiceId = new Label(paymentDetail.getContractInvoice().getId().toString());
+				Label invoiceId = new Label(contractInvoice.getId().toString());
 
 				Button remove = new Button(StringConstants.Remove);
 				remove.addClickListener(new RowDeleteListener(new Integer(j)));
