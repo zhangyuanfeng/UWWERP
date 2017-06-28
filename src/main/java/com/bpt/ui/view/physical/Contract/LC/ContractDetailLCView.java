@@ -6,26 +6,26 @@ import java.text.SimpleDateFormat;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 import org.springframework.stereotype.Component;
+
 import com.bpt.entity.Contract;
 import com.bpt.entity.Letterofcredit;
 import com.bpt.service.LCResourceService;
 import com.bpt.ui.component.ERPPanel;
-import com.bpt.ui.view.finance.LC.EditLCWindow;
-import com.bpt.ui.view.finance.LC.LCFinanceView;
+import com.bpt.ui.component.NumberLabel;
 import com.bpt.ui.view.physical.Contract.LC.lcamend.LCAmendWindow;
+import com.bpt.util.StringUtils;
 import com.constant.ItemConstants;
 import com.constant.StringConstants;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.spring.annotation.UIScope;
-import com.vaadin.ui.Alignment;
 import com.vaadin.ui.Button;
 import com.vaadin.ui.CustomComponent;
 import com.vaadin.ui.HorizontalLayout;
 import com.vaadin.ui.Label;
 import com.vaadin.ui.Table;
+import com.vaadin.ui.Table.ColumnGenerator;
 import com.vaadin.ui.UI;
 import com.vaadin.ui.VerticalLayout;
-import com.vaadin.ui.Table.ColumnGenerator;
 
 @SuppressWarnings("serial")
 @Component
@@ -123,9 +123,7 @@ public class ContractDetailLCView extends CustomComponent implements LCRefresh {
 			@Override
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
 				Letterofcredit elementData = (Letterofcredit) itemId;
-				DecimalFormat format = new DecimalFormat("0.00");
-				String sMoney = format.format(elementData.getLcAmount());
-				return new Label(sMoney);
+				return new NumberLabel(elementData.getLcAmount());
 
 			}
 		});
@@ -175,10 +173,8 @@ public class ContractDetailLCView extends CustomComponent implements LCRefresh {
 				Letterofcredit elementData = (Letterofcredit) itemId;
 				Double currValue = lcResourceService.findTotalAmountByLCAndContract(elementData, contract);
 				if (currValue != null) {
-					DecimalFormat format = new DecimalFormat("0.00");
-					String sMoney = format
-							.format(lcResourceService.findTotalAmountByLCAndContract(elementData, contract));
-					return new Label(sMoney);
+					Double sMoney = lcResourceService.findTotalAmountByLCAndContract(elementData, contract);
+					return new NumberLabel(sMoney);
 				} else {
 					return new Label();
 				}
@@ -203,7 +199,8 @@ public class ContractDetailLCView extends CustomComponent implements LCRefresh {
 					browseLCWindow.setWidth("1200px");
 					UI.getCurrent().addWindow(browseLCWindow);
 				});
-				if(elementData.getStatus()==null || elementData.getStatus().getId() == ItemConstants.ITEM_LC_DRAFT||elementData.getStatus().getId() == ItemConstants.ITEM_LC_Rejected){
+				if(elementData.getStatus()==null || elementData.getStatus().getId() == ItemConstants.ITEM_LC_DRAFT||elementData.getStatus().getId() == ItemConstants.ITEM_LC_Rejected
+						||elementData.getStatus().getId() == ItemConstants.ITEM_LC_Approved){
 					Button EditBtn = new Button(StringConstants.EDIT);
 					horLayout.addComponents(EditBtn);
 					EditBtn.addStyleName("link erp-txt-blue");
@@ -213,7 +210,8 @@ public class ContractDetailLCView extends CustomComponent implements LCRefresh {
 						addLCWindow.setWidth("1200");
 						UI.getCurrent().addWindow(addLCWindow);
 					});
-				}else if(elementData.getStatus().getId() == ItemConstants.ITEM_Bank_Issued){
+				}
+				if(elementData.getStatus().getId() == ItemConstants.ITEM_Bank_Issued){
 					Button amendBtn=new Button(StringConstants.Amend);				
 					amendBtn.addStyleName("link erp-txt-blue");
 					horLayout.addComponents(amendBtn);
@@ -230,10 +228,11 @@ public class ContractDetailLCView extends CustomComponent implements LCRefresh {
 						window.initEditLCData(elementData, contract);
 						UI.getCurrent().addWindow(window);
 					});				
-				}else if(elementData.getStatus().getId() == ItemConstants.ITEM_LC_Approved){
+				}
+				if(elementData.getStatus().getId() == ItemConstants.ITEM_LC_Approved){
 					Button EditBtn=new Button(StringConstants.Request_Issue);
 					horLayout.addComponents(EditBtn);
-					EditBtn.addStyleName("link");
+					EditBtn.addStyleName("link erp-txt-blue");
 					EditBtn.addClickListener(e->{
 						IssueLCWindow issueLCWindow = new IssueLCWindow(context, ContractDetailLCView.this);
 						issueLCWindow.initBrowseData(elementData);

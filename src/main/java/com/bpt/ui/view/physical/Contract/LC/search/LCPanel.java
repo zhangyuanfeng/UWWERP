@@ -15,12 +15,14 @@ import com.bpt.entity.Item;
 import com.bpt.entity.Letterofcredit;
 import com.bpt.service.ItemService;
 import com.bpt.service.LCService;
+import com.bpt.ui.component.NumberLabel;
 import com.bpt.ui.view.physical.Contract.LC.AddLCWindow;
 import com.bpt.ui.view.physical.Contract.LC.BrowseLCWindow;
 import com.bpt.ui.view.physical.Contract.LC.IssueLCWindow;
 import com.bpt.ui.view.physical.Contract.LC.LCDecorator;
 import com.bpt.ui.view.physical.Contract.LC.LCView;
 import com.bpt.ui.view.physical.Contract.LC.lcamend.LCAmendWindow;
+import com.bpt.util.StringUtils;
 import com.constant.ItemConstants;
 import com.constant.StringConstants;
 import com.vaadin.data.util.BeanItemContainer;
@@ -35,6 +37,7 @@ import com.vaadin.ui.CustomTable.RowHeaderMode;
 import com.vaadin.ui.HorizontalLayout;
 import com.vaadin.ui.Label;
 import com.vaadin.ui.MenuBar;
+import com.vaadin.ui.Table;
 import com.vaadin.ui.MenuBar.Command;
 import com.vaadin.ui.MenuBar.MenuItem;
 import com.vaadin.ui.UI;
@@ -150,6 +153,33 @@ public class LCPanel extends CustomComponent {
 				}
 			}
 		});
+		
+		table.addGeneratedColumn("price", new ColumnGenerator() { // or instead of "Action" you can add  ""
+			@Override
+			public Object generateCell(CustomTable source, Object itemId, Object columnId) {
+				LCResponse lc = (LCResponse) itemId;
+				return new NumberLabel(lc.getPrice());
+
+			}
+		});
+		
+		table.addGeneratedColumn("quantity", new ColumnGenerator() { // or instead of "Action" you can add  ""
+			@Override
+			public Object generateCell(CustomTable source, Object itemId, Object columnId) {
+				LCResponse lc = (LCResponse) itemId;
+				return new NumberLabel(lc.getQuantity());
+
+			}
+		});
+		
+		table.addGeneratedColumn("amount", new ColumnGenerator() { // or instead of "Action" you can add  ""
+			@Override
+			public Object generateCell(CustomTable source, Object itemId, Object columnId) {
+				LCResponse lc = (LCResponse) itemId;
+				return new NumberLabel(lc.getAmount());
+
+			}
+		});
 
 		table.addGeneratedColumn("action", new ColumnGenerator() {
 
@@ -170,7 +200,8 @@ public class LCPanel extends CustomComponent {
 					UI.getCurrent().addWindow(browseLCWindow);
 				});
 				if (elementData.getStatus() != null) {
-					if (elementData.getStatus().getId() == ItemConstants.ITEM_LC_DRAFT||elementData.getStatus().getId() == ItemConstants.ITEM_LC_Rejected) {
+					if (elementData.getStatus().getId() == ItemConstants.ITEM_LC_DRAFT||elementData.getStatus().getId() == ItemConstants.ITEM_LC_Rejected
+							||elementData.getStatus().getId() == ItemConstants.ITEM_LC_Approved) {
 						Button EditBtn = new Button(StringConstants.EDIT);
 						horLayout.addComponents(EditBtn);
 						EditBtn.addStyleName("link erp-txt-blue");
@@ -199,9 +230,9 @@ public class LCPanel extends CustomComponent {
 						});
 					}
 					if (elementData.getStatus().getId() == ItemConstants.ITEM_LC_Approved) {
-						Button EditBtn = new Button("Request Issue");
+						Button EditBtn = new Button(StringConstants.Request_Issue);
 						horLayout.addComponents(EditBtn);
-						EditBtn.addStyleName("link");
+						EditBtn.addStyleName("link erp-txt-blue");
 						EditBtn.addClickListener(e -> {
 							IssueLCWindow issueLCWindow = new IssueLCWindow(context, lcView);
 							issueLCWindow.initBrowseData(elementData);

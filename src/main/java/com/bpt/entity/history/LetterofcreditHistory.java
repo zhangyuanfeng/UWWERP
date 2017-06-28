@@ -201,6 +201,18 @@ public class LetterofcreditHistory implements BaseEntityHistory {
 	
 	@Column(name = "actual_lc_expiry_date")
 	private Date actualLCExpiryDate;
+	
+	@Column(name = "edit_times")
+	private Integer editTimes;
+	
+	
+	public Integer getEditTimes() {
+		return editTimes;
+	}
+
+	public void setEditTimes(Integer editTimes) {
+		this.editTimes = editTimes;
+	}
 
 	public LetterofcreditHistory() {
 	}
@@ -803,6 +815,7 @@ public class LetterofcreditHistory implements BaseEntityHistory {
 		this.expiryDateDesc = letterofcredit.getExpiryDateDesc();
 		this.letterofcreditId = letterofcredit.getId();
 		this.actualLCExpiryDate=letterofcredit.getActualLCExpiryDate();
+		this.editTimes = letterofcredit.getEditTimes();
 	}
 
 }

@@ -48,6 +48,8 @@ import com.bpt.service.LCResourceService;
 import com.bpt.service.LoiService;
 import com.bpt.ui.component.ERPPanel;
 import com.bpt.ui.view.physical.Contract.ContractDetail;
+import com.bpt.ui.view.physical.Contract.LC.template.WordTemplate;
+import com.bpt.ui.view.physical.Contract.loi.template.IssueContactSheet;
 import com.bpt.util.FtpFileReceiver;
 import com.constant.ItemConstants;
 import com.constant.StringConstants;
@@ -57,6 +59,7 @@ import com.vaadin.server.FontAwesome;
 import com.vaadin.server.StreamResource;
 import com.vaadin.server.VaadinSession;
 import com.vaadin.spring.annotation.UIScope;
+import com.vaadin.ui.Alignment;
 import com.vaadin.ui.Button;
 import com.vaadin.ui.ComboBox;
 import com.vaadin.ui.CustomComponent;
@@ -127,6 +130,9 @@ public class ConfirmLoiView extends CustomComponent {
 	private BeanItemContainer<ContractEventFile> loiEventFileContainer;
 	private Set<ContractEventFile> contractEventFileList = new HashSet<ContractEventFile>();
 	private Map<ContractEventFile, byte[]> contractEventFileMap = new HashMap<>();
+	
+	private Button downloadFile;
+	
 	private FtpHelper ftpSource;
 	@Autowired
 	private ContractEventFileService contractEventFileService;
@@ -192,6 +198,7 @@ public class ConfirmLoiView extends CustomComponent {
 		contractEventFileList.addAll(list);
 		loiEventFileContainer.addAll(contractEventFileList);
 		
+		download();
 	}
 	
 	private void initUI() {
@@ -215,114 +222,126 @@ public class ConfirmLoiView extends CustomComponent {
 		basicInfoPanel.addBodyContent(gridLayout);
 		
 		// 附件上传主布局
-				VerticalLayout attachmentLayout = new VerticalLayout();
-				attachmentLayout.setSpacing(true);
+		VerticalLayout attachmentLayout = new VerticalLayout();
+		attachmentLayout.setSpacing(true);
 
-				Label name = new Label(StringConstants.Attachment_upload);
+		Label name = new Label(StringConstants.Attachment_upload);
 
-				FtpFileReceiver receiver = new FtpFileReceiver();
+		FtpFileReceiver receiver = new FtpFileReceiver();
 
-				upload = new Upload(null, receiver);
-				upload.addStyleName("erp-primary");
+		upload = new Upload(null, receiver);
+		upload.addStyleName("erp-primary");
 
-				/**
-				 * 文件表格展示
-				*/
-				attachmentTable = new Table();
-				attachmentTable.addStyleName("erp-table erp-table-striped");
-				attachmentTable.setWidth("100%");
-				attachmentTable.setPageLength(3);								
+		/**
+		 * 文件表格展示
+		*/
+		attachmentTable = new Table();
+		attachmentTable.addStyleName("erp-table erp-table-striped");
+		attachmentTable.setWidth("100%");
+		attachmentTable.setPageLength(3);								
 
-				// 配置文件列表
-				loiEventFileContainer = new BeanItemContainer<ContractEventFile>(ContractEventFile.class);
-				attachmentTable.setContainerDataSource(loiEventFileContainer);
-				attachmentTable.setColumnHeader("fileName", StringConstants.FILE_NAME);
-				attachmentTable.setColumnHeader("attachmentType", StringConstants.Attachment_Type);
-				attachmentTable.setColumnHeader("upLoadUser", StringConstants.UpLoad_User);
-				attachmentTable.setColumnHeader("uploadTime", StringConstants.File_Upload_Time);
-				attachmentTable.setColumnHeader("action", StringConstants.ACTION);
+		// 配置文件列表
+		loiEventFileContainer = new BeanItemContainer<ContractEventFile>(ContractEventFile.class);
+		attachmentTable.setContainerDataSource(loiEventFileContainer);
+		attachmentTable.setColumnHeader("fileName", StringConstants.FILE_NAME);
+		attachmentTable.setColumnHeader("attachmentType", StringConstants.Attachment_Type);
+		attachmentTable.setColumnHeader("upLoadUser", StringConstants.UpLoad_User);
+		attachmentTable.setColumnHeader("uploadTime", StringConstants.File_Upload_Time);
+		attachmentTable.setColumnHeader("action", StringConstants.ACTION);
 
-				// 文件列表
-				attachmentTable.addGeneratedColumn("upLoadUser", new ColumnGenerator() {
-					@Override
-					public Object generateCell(Table source, Object itemId, Object columnId) {
-						ContractEventFile contractEventFile = (ContractEventFile) itemId;
-						if (contractEventFile.getUpLoadUser() == null)
-							return null;
-						else
-							return new Label(contractEventFile.getUpLoadUser().getUserid());
-					}
-				});
-				
-				// 附件类型
-				attachmentTable.addGeneratedColumn("attachmentType", new ColumnGenerator() {
-					@Override
-					public Object generateCell(Table source, Object itemId, Object columnId) {
-						ContractEventFile contractEventFile = (ContractEventFile) itemId;
-						BeanItemContainer<Item> itemContainer = new BeanItemContainer<Item>(Item.class);
-						itemContainer.addAll(updateTable());
-						// 合同类型的下拉框
-						ComboBox typeBox = new ComboBox();
-						typeBox.setContainerDataSource(itemContainer);
-						typeBox.setItemCaptionMode(ItemCaptionMode.PROPERTY);
-						typeBox.setItemCaptionPropertyId("name");
-						typeBox.setEnabled(false);
-						// 如果数据库该附件类型已存入，则取出
-						typeBox.setValue(contractEventFile.getAttachmentType());
-						return typeBox;
+		// 文件列表
+		attachmentTable.addGeneratedColumn("upLoadUser", new ColumnGenerator() {
+			@Override
+			public Object generateCell(Table source, Object itemId, Object columnId) {
+				ContractEventFile contractEventFile = (ContractEventFile) itemId;
+				if (contractEventFile.getUpLoadUser() == null)
+					return null;
+				else
+					return new Label(contractEventFile.getUpLoadUser().getUserid());
+			}
+		});
+		
+		// 附件类型
+		attachmentTable.addGeneratedColumn("attachmentType", new ColumnGenerator() {
+			@Override
+			public Object generateCell(Table source, Object itemId, Object columnId) {
+				ContractEventFile contractEventFile = (ContractEventFile) itemId;
+				BeanItemContainer<Item> itemContainer = new BeanItemContainer<Item>(Item.class);
+				itemContainer.addAll(updateTable());
+				// 合同类型的下拉框
+				ComboBox typeBox = new ComboBox();
+				typeBox.setContainerDataSource(itemContainer);
+				typeBox.setItemCaptionMode(ItemCaptionMode.PROPERTY);
+				typeBox.setItemCaptionPropertyId("name");
+				typeBox.setEnabled(false);
+				// 如果数据库该附件类型已存入，则取出
+				typeBox.setValue(contractEventFile.getAttachmentType());
+				return typeBox;
 
-					}
-				});
-				
-				SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
-				attachmentTable.addGeneratedColumn("uploadTime", new ColumnGenerator() {
-					@Override
-					public Object generateCell(Table source, Object itemId, Object columnId) {
-						ContractEventFile contractEventFile = (ContractEventFile) itemId;
-						if (contractEventFile.getUploadTime() == null)
-							return null;
-						else
-							return new Label(sdf.format(contractEventFile.getUploadTime()));
-					}
-				});
-				
-				attachmentTable.addGeneratedColumn("action", new ColumnGenerator() {
-					@Override
-					public Object generateCell(final Table source, final Object itemId, Object columnId) {
-						ContractEventFile contractEventFile = (ContractEventFile) itemId;
-						HorizontalLayout operationLayout = new HorizontalLayout();
-						// Download Button
-						Button downloadButton = new Button(FontAwesome.DOWNLOAD);
-						String oldname = contractEventFile.getFileName();
-						String newName = contractEventFile.getFileLocation();
+			}
+		});
+		
+		SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
+		attachmentTable.addGeneratedColumn("uploadTime", new ColumnGenerator() {
+			@Override
+			public Object generateCell(Table source, Object itemId, Object columnId) {
+				ContractEventFile contractEventFile = (ContractEventFile) itemId;
+				if (contractEventFile.getUploadTime() == null)
+					return null;
+				else
+					return new Label(sdf.format(contractEventFile.getUploadTime()));
+			}
+		});
+		
+		attachmentTable.addGeneratedColumn("action", new ColumnGenerator() {
+			@Override
+			public Object generateCell(final Table source, final Object itemId, Object columnId) {
+				ContractEventFile contractEventFile = (ContractEventFile) itemId;
+				HorizontalLayout operationLayout = new HorizontalLayout();
+				// Download Button
+				Button downloadButton = new Button(FontAwesome.DOWNLOAD);
+				String oldname = contractEventFile.getFileName();
+				String newName = contractEventFile.getFileLocation();
 
-						FileDownloader fileDownloader = null;
-						// 考虑到暂时可能还没有保存到FTP以及数据库中，所以先判断
-						if (contractEventFile.getId() == null) { // 未存到FTP及数据库
-							fileDownloader = new FileDownloader(new StreamResource(new StreamResource.StreamSource() {
-								@Override
-								public InputStream getStream() {
-									return new ByteArrayInputStream(contractEventFileMap.get(contractEventFile));
-								}
-							}, oldname));
-						} else { // 未存到FTP及数据库
-							fileDownloader = new FileDownloader(
-								new StreamResource(context.getBean(FtpSource.class, newName), oldname));
+				FileDownloader fileDownloader = null;
+				// 考虑到暂时可能还没有保存到FTP以及数据库中，所以先判断
+				if (contractEventFile.getId() == null) { // 未存到FTP及数据库
+					fileDownloader = new FileDownloader(new StreamResource(new StreamResource.StreamSource() {
+						@Override
+						public InputStream getStream() {
+							return new ByteArrayInputStream(contractEventFileMap.get(contractEventFile));
 						}
+					}, oldname));
+				} else { // 未存到FTP及数据库
+					fileDownloader = new FileDownloader(
+						new StreamResource(context.getBean(FtpSource.class, newName), oldname));
+				}
 
-						fileDownloader.extend(downloadButton);
+				fileDownloader.extend(downloadButton);
 
-						operationLayout.addComponents(downloadButton);
-						
-						return operationLayout;
-					}
-				});
+				operationLayout.addComponents(downloadButton);
+				
+				return operationLayout;
+			}
+		});
 
-				attachmentTable.setVisibleColumns("fileName", "attachmentType","upLoadUser", "uploadTime", "action");
+		attachmentTable.setVisibleColumns("fileName", "attachmentType","upLoadUser", "uploadTime", "action");
 
-				attachmentLayout.addComponents(name,  attachmentTable);
-					
-				mainLayout.addComponent(attachmentLayout);
+		attachmentLayout.addComponents(name,  attachmentTable);
+			
+		mainLayout.addComponent(attachmentLayout);
+		
+		// 下载按钮
+		HorizontalLayout actionLayout = new HorizontalLayout();
+		mainLayout.addComponents(actionLayout);
+		mainLayout.setComponentAlignment(actionLayout, Alignment.MIDDLE_CENTER);
+		
+		actionLayout.addStyleName("erp-mb-15 erp-mr-5");
+
+		downloadFile = new Button(StringConstants.DOWNLOAD);
+		actionLayout.addComponents(downloadFile);
+		
+		downloadFile.addStyleName("erp-btn erp-primary");
 	}
 
 	private GridLayout buildGridLayout() {
@@ -612,5 +631,19 @@ public class ConfirmLoiView extends CustomComponent {
 			}
 		}
 		return typeList;
+	}
+
+	private void download() {
+		// 模版名称
+		String templateName = "LOI_Issue_Guarantee.docx";
+		String getResourceRef = loi.getResource() == null ? "" : loi.getResource().getResourceRef();
+		// 模版
+		WordTemplate wordTemplate = (WordTemplate) context.getBean(WordTemplate.class);
+		IssueContactSheet issueContactSheet = context.getBean(IssueContactSheet.class);
+		wordTemplate.initData(issueContactSheet.getConfig(loi), templateName);
+		// 下载源
+		StreamResource streamResource = new StreamResource(wordTemplate, getResourceRef + "签发卸货保函联系单.docx");
+		FileDownloader downloader = new FileDownloader(streamResource);
+		downloader.extend(downloadFile);
 	}
 }

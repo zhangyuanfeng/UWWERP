@@ -208,7 +208,7 @@
         <omgdi:waypoint x="250.0" y="63.0"></omgdi:waypoint>
         <omgdi:waypoint x="225.0" y="97.0"></omgdi:waypoint>
         <bpmndi:BPMNLabel>
-          <omgdc:Bounds height="14.0" width="44.0" x="277.0" y="49.0"></omgdc:Bounds>
+          <omgdc:Bounds height="14.0" width="100.0" x="262.0" y="37.0"></omgdc:Bounds>
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge bpmnElement="flow28" id="BPMNEdge_flow28">

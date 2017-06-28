@@ -89,7 +89,7 @@ public class StringConstants {
 	// 发票号
 	public static final String INVOICE_REF = "Invoice No.";
 	// 资源号
-	public static final String RESOURCE_REF = "Resource Ref";
+	public static final String RESOURCE_REF = "Resource Ref.";
 	// 录入人员
 	public static final String INPUT_USER = "Key-in Person";
 
@@ -161,6 +161,7 @@ public class StringConstants {
 	public static final String FINACE_USER = "Finance User";
 	public static final String Contract_Role = "Contract Role";
 	public static final String PLEASE_REFRESH_FIRST = "Please refresh first";
+	public static final String Resource_Month = "Resource Month";
 
 	// 催款单
 	public static final String NOTICE_DEBET_REF = "Notice Debet Ref.";
@@ -177,6 +178,7 @@ public class StringConstants {
 
 	// 保险
 	public static final String INSURANCE_LIST = "Insurance List";
+	public static final String CONFIRM_PRE_INSURANCE_VIEW = "Confirm Pre-Insurance List";
 	public static final String PRE_INSURANCE_LIST = "Pre-Insurance List";
 	public static final String ADD_INSURANCE = "Add Insurance";
 	public static final String SRAHCR_BY_CONDITION = "Search by condition";
@@ -778,6 +780,7 @@ public class StringConstants {
 	public static final String OFFER_REFERENCE = "Offer Ref";
 	public static final String BUY_SELL = "Buy/Sell";
 	public static final String Offer_Counterparty = "Offer Counterparty";
+	public static final String ProfitCenter = "Porfit Center";
 	public static final String Contract_Counterparty = "Contract Counterparty";
 	public static final String LC_Counterparty = "LC Counterparty";
 	public static final String Settlement_Counterparty = "Settlement Counterparty";
@@ -789,7 +792,7 @@ public class StringConstants {
 	public static final String Counterparty_Ref = "Counterparty Ref";
 	public static final String CIQ_Due_Date = "CIQ Due Date(After NOR)";
 	public static final String Trader = "Trader";
-	public static final String Int_BU = "Int. BU";
+	public static final String Int_BU = "Operation Team";
 	public static final String Payment_Due_Date = "Payment Due Date";
 	public static final String Payment_Terms = "Payment Terms";
 	public static final String Payment_Terms_Remarks = "Payment Terms Remarks";
@@ -940,12 +943,14 @@ public class StringConstants {
 	public static final String Latest_shipment_Date = "Latest Shipment Date";
 	public static final String Latest_Arrival_Date = "Latest Arrival Date";
 	public static final String Resource_Cost = "Resource Cost";
+	public static final String Resource_Invoice = "Resource Invoice";
 	public static final String Ratio = "Ratio";
 	public static final String Fee = "Fee";
 	public static final String Insurance_Status = "Insurance Status";
 	public static final String Insurance_Ref = "Insurance Ref.";
 	public static final String Insurance = "Insurance";
 	public static final String New_Insurance = "New Insurance";
+	public static final String Buy_Insurance = "Buy Insurance";
 	public static final String Complete = "Complete";
 	public static final String New_Invoice = "New Invoice";
 	public static final String Cost_ID = "Cost ID";
@@ -1343,7 +1348,12 @@ public class StringConstants {
 	public static final String LongTermContract_Detail = "Long Term Contract Detail";
 	public static final String LongTermContractCreate_Date = "Long Term Contract Create Date";
 	
+	public static final String VERSION = "Version";
 	public static final String Send = "Send";
+	//其他费用
+	public static final String Others_Cost = "Others Cost";
+	
+	public static final String Copy_To_Rest = "Copy To Rest";
 	public static final String Resubmit_Invoice = "Resubmit Invoice";
 	public static final String Delete_Invoice = "Delete Invoice";
 	// 模版名称

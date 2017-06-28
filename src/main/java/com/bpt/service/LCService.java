@@ -136,6 +136,9 @@ public class LCService {
 	}
 
 	public Letterofcredit save(Letterofcredit lc) {
+		if(lc.getEditTimes()== null){
+			lc.setEditTimes(0);
+		}
 		return lcRepository.save(lc);
 	}
 
@@ -156,7 +159,9 @@ public class LCService {
 				name.append(lc.getResource().getResourceRef()).append("/");
 			}
 		}
-		name.deleteCharAt(name.length()-1);
+		if(name.length()>0){
+			name.deleteCharAt(name.length()-1);
+		}
 		return name.toString();
 	}
 }
