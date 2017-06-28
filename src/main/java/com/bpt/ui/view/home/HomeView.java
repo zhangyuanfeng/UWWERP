@@ -69,7 +69,7 @@ public class HomeView extends TabSheet implements BaseView {
 					myRejectTaskView.refresh();
 				}else if(caption.equalsIgnoreCase(StringConstants.My_Approval_Task)){
 					myApproveTaskView.refresh();
-				}else if(caption.equalsIgnoreCase(StringConstants.My_Approval_Task)){
+				}else if(caption.equalsIgnoreCase(StringConstants.My_Notice_Task)){
 					myNoticeView.refresh();
 				}
 			}
