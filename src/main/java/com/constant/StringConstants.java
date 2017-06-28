@@ -1365,6 +1365,6 @@ public class StringConstants {
 	public static final String Bank_Name = "Bank Name";
 	
 	//Cost加总金额
-	public static final String Cost_Amount = "Cost Amount";
+	public static final String Cost_Amount = "Cost Total Amount";
 	
 }
