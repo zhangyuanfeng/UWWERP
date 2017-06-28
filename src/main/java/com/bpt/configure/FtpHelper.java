@@ -40,10 +40,16 @@ public class FtpHelper {
 			ftpClient.setControlEncoding("UTF-8");
 			// 验证是否登陆成功
 			if (FTPReply.isPositiveCompletion(replyCode)) {
+
 				// 切换目录
-				ftpClient.changeWorkingDirectory(directory);
+				if (ftpClient.changeWorkingDirectory(directory)) {
+					ftpClient.storeFile(filename, inputStream);
+				} else {
+					System.out.println("FTP:目录切换失败");
+				}
+			} else {
+				System.out.println("FTP:登录失败");
 			}
-			ftpClient.storeFile(filename, inputStream);
 		} catch (IOException e) {
 			e.getStackTrace();
 			System.out.println(e.getStackTrace());
@@ -77,9 +83,14 @@ public class FtpHelper {
 				// // 切换目录
 				// System.out.println("ftpDirectory:" + directory);
 				// System.out.println("ftpFilename:" + filename);
-				ftpClient.changeWorkingDirectory(directory);
-				ftpClient.retrieveFile(filename, outputStream);
+
+				if (ftpClient.changeWorkingDirectory(directory)) {
+					ftpClient.retrieveFile(filename, outputStream);
+				} else {
+					System.out.println("FTP:目录切换失败");
+				}
 			} else {
+				System.out.println("FTP:登录失败");
 				// System.out.println("Login Failed");
 			}
 		} catch (Exception e) {
@@ -112,10 +123,17 @@ public class FtpHelper {
 			ftpClient.setControlEncoding("UTF-8");
 			// 验证是否登陆成功
 			if (FTPReply.isPositiveCompletion(replyCode)) {
+
 				// 切换目录
-				ftpClient.changeWorkingDirectory(directory);
+				if (ftpClient.changeWorkingDirectory(directory)) {
+					ftpClient.deleteFile(fileName);
+				} else {
+					System.out.println("FTP:目录切换失败");
+				}
+			} else {
+				System.out.println("FTP:登录失败");
+				// System.out.println("Login Failed");
 			}
-			ftpClient.deleteFile(fileName);
 
 		} catch (Exception e) {
 			System.out.println("删除文件失败！");

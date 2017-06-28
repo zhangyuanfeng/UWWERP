@@ -5,6 +5,8 @@ import java.util.List;
 
 import javax.annotation.PostConstruct;
 
+import org.activiti.engine.HistoryService;
+import org.activiti.engine.history.HistoricProcessInstance;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 import org.springframework.context.annotation.Scope;
@@ -23,6 +25,7 @@ import com.bpt.ui.view.physical.Contract.LC.LCDecorator;
 import com.bpt.ui.view.physical.Contract.LC.LCView;
 import com.bpt.ui.view.physical.Contract.LC.lcamend.LCAmendWindow;
 import com.bpt.util.StringUtils;
+import com.bpt.ui.view.physical.Contract.log.LogWindow;
 import com.constant.ItemConstants;
 import com.constant.StringConstants;
 import com.vaadin.data.util.BeanItemContainer;
@@ -54,6 +57,8 @@ public class LCPanel extends CustomComponent {
 	private LCService lcService;
 	@Autowired
 	private ItemService itemService;
+	@Autowired
+	private HistoryService historyService;
 	private BeanItemContainer<LCResponse> container;
 
 	private LCRequest lcRequest = new LCRequest();
@@ -212,6 +217,32 @@ public class LCPanel extends CustomComponent {
 							UI.getCurrent().addWindow(addLCWindow);
 						});
 					}
+					
+					//Query 历史流程审批
+					if(elementData.getStatus().getName().equals("Pending Approval")){
+						Button queryBtn = new Button("Query");
+						horLayout.addComponent(queryBtn);
+						queryBtn.addStyleName("link erp-txt-blue");
+						queryBtn.addClickListener((e)->{
+							List<HistoricProcessInstance> lcHistoricProcessInstances = historyService
+									.createHistoricProcessInstanceQuery()
+									// 流程定义名称
+									.processDefinitionKey("LCConfirm")
+									// 数据类型
+									.variableValueEquals("eventType", "LC")
+									// 数据主键
+									.variableValueEquals("eventId", lc.getLcId().toString()).list();
+							
+							for(HistoricProcessInstance historicProcessInstance : lcHistoricProcessInstances){
+								Window window = context.getBean(LogWindow.class, historicProcessInstance);
+								UI.getCurrent().addWindow(window);
+							}
+							
+							
+						});
+					}
+					
+					
 					if (elementData.getStatus().getId() == ItemConstants.ITEM_Bank_Issued) {
 						Button amendBtn = new Button(StringConstants.Amend);
 						amendBtn.addStyleName("link erp-txt-blue");
@@ -250,7 +281,7 @@ public class LCPanel extends CustomComponent {
 
 		table.setColumnHeader("lxStatus", StringConstants.STATUS);
 		table.setColumnHeader("resourceRef", StringConstants.RESOURCE_REF);
-		table.setColumnHeader("contractRef", StringConstants.CONTRACT_REFERENCE);
+		table.setColumnHeader("contractRef", StringConstants.CONTRACT_REFERENCEE);
 		table.setColumnHeader("lcNo", StringConstants.LC_No);
 		table.setColumnHeader("lcDate", StringConstants.LC_Date);
 		table.setColumnHeader("beneficiary", StringConstants.Beneficiary);

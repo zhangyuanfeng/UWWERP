@@ -3,18 +3,14 @@ package com.bpt.activiti.view;
 import java.text.DecimalFormat;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
-import java.util.Date;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
-
 import javax.annotation.PostConstruct;
-
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 import org.springframework.stereotype.Component;
-
 import com.bpt.configure.FtpSource;
 import com.bpt.entity.Contract;
 import com.bpt.entity.ContractAmend;
@@ -22,7 +18,6 @@ import com.bpt.entity.ContractEventFile;
 import com.bpt.entity.ContractResourcePrice;
 import com.bpt.entity.ContractResourcePriceAmend;
 import com.bpt.entity.ContractShipmentEvent;
-import com.bpt.entity.ContractStatus;
 import com.bpt.entity.Contractresource;
 import com.bpt.entity.ContractresourceAmend;
 import com.bpt.entity.Item;
@@ -38,9 +33,6 @@ import com.bpt.service.ContractresourceService;
 import com.bpt.service.ResourcePriceQPService;
 import com.bpt.service.ResourcePriceQpAmendService;
 import com.bpt.ui.component.ERPPanel;
-import com.bpt.ui.view.physical.Contract.ContractView;
-import com.bpt.ui.view.physical.Contract.MainDetail.AddCommodityWindow;
-import com.bpt.ui.view.physical.Contract.MainDetail.AmendPriceComponentWindow;
 import com.bpt.ui.view.physical.Contract.MainDetail.ViewPriceComponentWindow;
 import com.bpt.util.NumberUtils;
 import com.bpt.util.StringUtils;
@@ -63,8 +55,6 @@ import com.vaadin.ui.Panel;
 import com.vaadin.ui.TabSheet;
 import com.vaadin.ui.Table;
 import com.vaadin.ui.Table.ColumnGenerator;
-import com.vaadin.ui.Window.CloseEvent;
-import com.vaadin.ui.Window.CloseListener;
 import com.vaadin.ui.UI;
 import com.vaadin.ui.VerticalLayout;
 
@@ -548,7 +538,7 @@ public class ContractApproveView extends CustomComponent {
 				counterparty.setValue(txt);
 			}
 		}
-		// counterparty.setValue(contract.getCounterpartyId().getCompanyCode());
+
 
 		scounterparty.setContentMode(ContentMode.HTML);
 		scounterparty.setValue(null);
@@ -561,7 +551,7 @@ public class ContractApproveView extends CustomComponent {
 				scounterparty.setValue(txt);
 			}
 		}
-		// scounterparty.setValue(contract.getShipCounterpartyId().getCompanyCode());
+
 
 		icounterparty.setContentMode(ContentMode.HTML);
 		icounterparty.setValue(null);
@@ -574,7 +564,7 @@ public class ContractApproveView extends CustomComponent {
 				icounterparty.setValue(txt);
 			}
 		}
-//			icounterparty.setValue(contract.getInvoiceCounterpartyId().getCompanyName());
+		// icounterparty.setValue(contract.getInvoiceCounterpartyId().getCompanyName());
 
 		regardCounterparty.setContentMode(ContentMode.HTML);
 		regardCounterparty.setValue(null);
@@ -605,8 +595,8 @@ public class ContractApproveView extends CustomComponent {
 			} else {
 				broker.setValue(txt);
 			}
-		
-//			broker.setValue(contract.getBroker().getCompanyName());
+
+			// broker.setValue(contract.getBroker().getCompanyName());
 		}
 
 		contractDate.setContentMode(ContentMode.HTML);
@@ -645,6 +635,8 @@ public class ContractApproveView extends CustomComponent {
 		createDate.setValue(null);
 		if (contract.getCreateTime() != null) {
 			createDate.setValue(sdf.format(contract.getCreateTime()));
+		} else {
+			createDate.setValue("");
 		}
 
 		txt = "";
@@ -662,11 +654,18 @@ public class ContractApproveView extends CustomComponent {
 			}
 
 			if (txt.startsWith("LTC")) {
-				LongTermAmount.setValue("Long Term Amount:");
-				longTermAmount.setValue(NumberUtils.doubleToString(contract.getLongTermAmount()));
-			}else{
+				LongTermAmount.setVisible(true);
+				longTermAmount.setVisible(true);
+
+				LongTermAmount.setValue("Long Term Amount");
+				DecimalFormat df = new DecimalFormat("###,###,##0.00");
+				if (contract.getLongTermAmount() != null) {
+					longTermAmount.setValue(df.format(contract.getLongTermAmount()));
+				}
+			} else {
 				LongTermAmount.setValue("");
 				longTermAmount.setValue("");
+
 			}
 		}
 
@@ -676,7 +675,6 @@ public class ContractApproveView extends CustomComponent {
 		amendTxt = "";
 		if (contract.getCiqDueDate() != null) {
 			txt = contract.getCiqDueDate().toString();
-			// ciqDueDateLabel.setValue(contract.getCiqDueDate().toString());
 		} else {
 			txt = "";
 		}
@@ -995,17 +993,18 @@ public class ContractApproveView extends CustomComponent {
 
 		Label Quantity = new Label(StringConstants.QUANTITY + ":");
 		Quantity.addStyleName("erp-control-label");
-		Label QuantityValue = new Label(NumberUtils.doubleToString(new Double(resourceItem.getQuantity())));
+		DecimalFormat df = new DecimalFormat("###,###,##0.00");
+		Label QuantityValue = new Label(df.format(resourceItem.getQuantity()));
 		QuantityValue.addStyleName("erp-form-control");
 
-		String quantityTxt = resourceItem.getQuantity().toString();
+		String quantityTxt = df.format(resourceItem.getQuantity());
 		QuantityValue.setContentMode(ContentMode.HTML);
 
 		QuantityValue.setValue(quantityTxt);
 
 		if (amendResource != null && amendResource.getQuantity() != null
 				&& !amendResource.getQuantity().equals(resourceItem.getQuantity())) {
-			QuantityValue.setValue(this.getAmend(quantityTxt, amendResource.getQuantity().toString()));
+			QuantityValue.setValue(this.getAmend(quantityTxt, df.format(amendResource.getQuantity())));
 		}
 
 		Label Tolerance = new Label();
@@ -1621,6 +1620,7 @@ public class ContractApproveView extends CustomComponent {
 						return new Label(elementData.getUomType().getName());
 				}
 			});
+
 			amendProvisionalPriceTable.addGeneratedColumn("floorPriceApplicable", new ColumnGenerator() {
 				@Override
 				public Object generateCell(final Table source, final Object itemId, Object columnId) {

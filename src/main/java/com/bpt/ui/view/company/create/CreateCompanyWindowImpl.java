@@ -79,10 +79,9 @@ public class CreateCompanyWindowImpl extends Window implements CreateCompanyWind
 	private TextField companyEmail;
 	private TextField supplierCodeValue;
 	private TextField CutomerCodeValue;
-	
+
 	private Label supplierCodeLabel;
 	private Label CutomerCodeLabel;
-	
 	private BeanItemContainer<ContractEventFile> contractEventFileContainer;
 	private Upload upload;
 	private FtpFileReceiver receiver;
@@ -176,7 +175,6 @@ public class CreateCompanyWindowImpl extends Window implements CreateCompanyWind
 
 	// 放置客户信息的GridLayout
 	public GridLayout buildCompanyGrid() {
-		
 		grid = new GridLayout(4, 5);
 		grid.addStyleName("erp-form");
 		grid.setWidth("100%");
@@ -239,19 +237,20 @@ public class CreateCompanyWindowImpl extends Window implements CreateCompanyWind
 		companyEmail.setWidth("250px");
 		companyEmail.addValidator(new StringLengthValidator("The Company Email must be 1-100 characters.", 0, 100, true));
 
-		/*Line5*/
-		supplierCodeLabel=new Label(StringConstants.Supplier_Code);
+		/* Line5 */
+		supplierCodeLabel = new Label(StringConstants.Supplier_Code);
 		supplierCodeLabel.addStyleName("erp-form-label");
 		supplierCodeValue = new TextField();
-		supplierCodeValue.addValidator(new StringLengthValidator("The Supplier Code must be 1-50 characters.", 0, 50, true));
-		
-		CutomerCodeLabel=new Label(StringConstants.Cutomer_Code);
+		supplierCodeValue
+				.addValidator(new StringLengthValidator("The Supplier Code must be 1-50 characters.", 0, 50, true));
+
+		CutomerCodeLabel = new Label(StringConstants.Cutomer_Code);
 		CutomerCodeLabel.addStyleName("erp-form-label");
 		CutomerCodeValue = new TextField();
 		CutomerCodeValue.setWidth("250px");
-		CutomerCodeValue.addValidator(new StringLengthValidator("The Cutomer Code must be 1-50 characters.", 0, 50, true));
-		
-		
+		CutomerCodeValue
+				.addValidator(new StringLengthValidator("The Cutomer Code must be 1-50 characters.", 0, 50, true));
+
 		grid.addComponent(companyTypeLabel, 0, 0);
 		grid.addComponent(companyType, 1, 0); 
 		
@@ -275,18 +274,17 @@ public class CreateCompanyWindowImpl extends Window implements CreateCompanyWind
 		
 		grid.addComponent(companyEmailLabel, 2, 3);
 		grid.addComponent(companyEmail, 3, 3);
-		
 		grid.addComponent(supplierCodeLabel, 0, 4);
 		grid.addComponent(supplierCodeValue, 1, 4);
-		
+
 		grid.addComponent(CutomerCodeLabel, 2, 4);
 		grid.addComponent(CutomerCodeValue, 3, 4);
-		
+
 		return grid;
 	}
 	
 	private void initEvent() {
-		
+
 		companyCode.addValueChangeListener(e -> {
 			try {
 				companyCode.validate();
@@ -363,7 +361,7 @@ public class CreateCompanyWindowImpl extends Window implements CreateCompanyWind
 				submit.setEnabled(false);
 			}
 		});
-		
+
 		supplierCodeValue.addValueChangeListener(e -> {
 			try {
 				supplierCodeValue.validate();
@@ -374,7 +372,7 @@ public class CreateCompanyWindowImpl extends Window implements CreateCompanyWind
 				submit.setEnabled(false);
 			}
 		});
-		
+
 		CutomerCodeValue.addValueChangeListener(e -> {
 			try {
 				CutomerCodeValue.validate();
@@ -385,8 +383,7 @@ public class CreateCompanyWindowImpl extends Window implements CreateCompanyWind
 				submit.setEnabled(false);
 			}
 		});
-		
-		
+
 		// 提交
 		submit.addClickListener(e -> {
 			submit.setEnabled(false);
@@ -396,6 +393,7 @@ public class CreateCompanyWindowImpl extends Window implements CreateCompanyWind
 			}
 			
 			Company company = presenter.getCompany();
+
 			Item item = itemService.findByItemGroupAndName(itemGroupService.findByName(ItemGroupConst.Company_Type),StringConstants.Export_LC_Bank);
 			if (presenter.getCompany().getCompanyType().getId().compareTo(item.getId()) == 0) {
 				Item it = itemService.findById(ItemConstants.COMPANY_APPROVE);
@@ -403,12 +401,18 @@ public class CreateCompanyWindowImpl extends Window implements CreateCompanyWind
 			}
 
 			company.setCompanyCode(companyCode.getValue());
+
+
+			// Item item = (Item) companyTypeComboBox.getValue();
+			// company.setCompanyTypeId(item.getId().intValue());
+
 			company.setCompanyName(companyName.getValue());
 			company.setCompanyNameCn(companyNameCn.getValue());
 			company.setCompanyAddress(companyAddress.getValue());
 			company.setCompanyPhone(companyPhone.getValue());
 			company.setCompanyFax(companyFax.getValue());
 			company.setCompanyEmail(companyEmail.getValue());
+
 			
 			if(supplierCodeValue.getValue() != null){
 				company.setSupplierCode(supplierCodeValue.getValue());
@@ -425,6 +429,7 @@ public class CreateCompanyWindowImpl extends Window implements CreateCompanyWind
 			presenter.newCompany(company,contractEventFileList);
 			
 			// 对于Export_LC_Bank类型的公司不需要审批
+
 			if (presenter.getCompany().getCompanyType().getId().compareTo(itemService.findByItemGroupAndName(itemGroupService.findByName(ItemGroupConst.Company_Type),StringConstants.Export_LC_Bank).getId()) != 0 ) {
 				ProcessDefinition processDefintition = repositoryService.createProcessDefinitionQuery()
 						.processDefinitionKey("CompanyConfirm").latestVersion().singleResult();
@@ -495,6 +500,7 @@ public class CreateCompanyWindowImpl extends Window implements CreateCompanyWind
 			}else{			
 				companyCode.removeStyleName("crm-form-group error");
 			}
+
 		}	
 /*		if (companyTypeComboBox.getValue() == null) {
 			companyTypeComboBox.setValue(StringConstants.COMPANY_TYPE_CANNOT_BE_NULL);
@@ -524,13 +530,13 @@ public class CreateCompanyWindowImpl extends Window implements CreateCompanyWind
 	@Override
 	public void initCompanyType(Integer companyTypeId) {
 		presenter.initCompanyType(companyTypeId);
-		
+
 		Boolean isShow = companyTypeId == ItemConstants.ITEM_TRADER;
 		supplierCodeLabel.setVisible(isShow);
 		supplierCodeValue.setVisible(isShow);
 		CutomerCodeLabel.setVisible(isShow);
 		CutomerCodeValue.setVisible(isShow);
-		
+
 	}
 	
 	public void setCompany(Company company) {
@@ -559,10 +565,10 @@ public class CreateCompanyWindowImpl extends Window implements CreateCompanyWind
 		
 		if (company.getCompanyEmail() != null)
 			companyEmail.setValue(company.getCompanyEmail());
-		
+
 		if (company.getSupplierCode() != null)
 			supplierCodeValue.setValue(company.getSupplierCode());
-		
+
 		if (company.getCutomerCode() != null)
 			CutomerCodeValue.setValue(company.getCutomerCode());
 	}

@@ -17,12 +17,15 @@ import com.bpt.entity.ContractEventFile;
 import com.bpt.entity.ContractInvoice;
 import com.bpt.entity.ContractInvoiceDetail;
 import com.bpt.entity.ContractInvoiceOffset;
+import com.bpt.entity.ContractShipmentEvent;
 import com.bpt.entity.Contractresource;
 import com.bpt.service.ContractCostService;
 import com.bpt.service.ContractEventFileService;
 import com.bpt.service.ContractInvoiceDetailService;
 import com.bpt.service.ContractInvoiceOffsetService;
+import com.bpt.service.ContractShipmentEventService;
 import com.bpt.ui.view.physical.Contract.BrowContractDetailWindow;
+import com.bpt.ui.view.physical.Contract.Cost.BrowseContractCostWindow;
 import com.bpt.ui.view.physical.Contract.Invoice.LinkInvoiceSelect;
 import com.bpt.ui.view.physical.Contract.Invoice.template.InvoiceADApprove;
 import com.bpt.ui.view.physical.Contract.Invoice.template.InvoiceDNpprove;
@@ -38,6 +41,7 @@ import com.vaadin.server.FileDownloader;
 import com.vaadin.server.FontAwesome;
 import com.vaadin.server.StreamResource;
 import com.vaadin.spring.annotation.UIScope;
+import com.vaadin.ui.AbstractComponent;
 import com.vaadin.ui.Alignment;
 import com.vaadin.ui.Button;
 import com.vaadin.ui.Button.ClickEvent;
@@ -82,7 +86,7 @@ public class InvoiceApproveView extends CustomComponent implements LinkInvoiceSe
 	private Contract contract;
 
 	private ContractInvoice contractInvoice;
-	
+
 	private Button downloadBtn;
 
 	private BeanItemContainer<ContractInvoiceOffset> linkInvoiceContainer;
@@ -93,8 +97,13 @@ public class InvoiceApproveView extends CustomComponent implements LinkInvoiceSe
 	private Table table;
 	private Table linkInvoiceTable;
 	private BeanItemContainer<ContractEventFile> contractEventFileContainer;
-	private Table upLoadTable;
 
+	private Table upLoadTable ;
+	private Label resourceRefVal;
+	private Label vesselVal;
+	private Label commidityVal;
+	@Autowired
+	private ContractShipmentEventService contractShipmentEventService;
 	private int j;
 
 	public InvoiceApproveView(@Autowired ApplicationContext context) {
@@ -113,6 +122,7 @@ public class InvoiceApproveView extends CustomComponent implements LinkInvoiceSe
 		mainLayout.addStyleName("erp-p-15 erp-componentAutoHeight erp-scrollable-y");
 		mainLayout.setSpacing(true);
 
+
 		// 浏览合同的布局
 		HorizontalLayout headerLayout = new HorizontalLayout();
 		headerLayout.setSizeFull();
@@ -124,7 +134,8 @@ public class InvoiceApproveView extends CustomComponent implements LinkInvoiceSe
 		headerLayout.setComponentAlignment(PriceDetailLayer, Alignment.MIDDLE_LEFT);
 		headerLayout.setComponentAlignment(btnChain, Alignment.MIDDLE_RIGHT);
 		mainLayout.addComponent(headerLayout);
-		// 合同浏览按钮的点击事件
+
+		// 查看合同
 		btnChain.addClickListener(e -> {
 			BrowContractDetailWindow window = context.getBean(BrowContractDetailWindow.class);
 			List<ContractInvoiceDetail> contractInvoiceDetailList = contractInvoiceDetailService
@@ -134,6 +145,35 @@ public class InvoiceApproveView extends CustomComponent implements LinkInvoiceSe
 			window.setWidth("1200px");
 			UI.getCurrent().addWindow(window);
 		});
+		/**
+		 *  显示资源号，船名，货物的布局
+		 */
+		GridLayout headgridLayout = new GridLayout(6,1);
+		headgridLayout.addStyleName("erp-form-view");
+		headgridLayout.setWidth("100%");
+		Label resourceRef = new Label(StringConstants.RESOURCE_REF+":");
+		resourceRef.addStyleName("erp-control-label erp-txt-orange erp-fb");
+		resourceRefVal = new Label();
+		resourceRefVal.addStyleName("erp-form-control");
+
+		Label vessel = new  Label(StringConstants.Vessel+":");
+		vessel.addStyleName("erp-control-label erp-txt-orange erp-fb");
+		vesselVal = new Label();
+		vesselVal.addStyleName("erp-form-control");
+
+		Label commidity = new Label(StringConstants.COMMODITY+":");
+		commidity.addStyleName("erp-control-label erp-txt-orange erp-fb");
+		commidityVal = new Label();
+		commidityVal.addStyleName("erp-form-control");
+
+		headgridLayout.addComponent(resourceRef, 0, 0);
+		headgridLayout.addComponent(resourceRefVal, 1, 0);
+		headgridLayout.addComponent(vessel, 2, 0);
+		headgridLayout.addComponent(vesselVal, 3, 0);
+		headgridLayout.addComponent(commidity, 4, 0);
+		headgridLayout.addComponent(commidityVal, 5, 0);
+		mainLayout.addComponent(headgridLayout);
+		//-----------------------------------------------------------------
 		// 表单布局
 		GridLayout gridLayout = new GridLayout(6, 4);
 		gridLayout.addStyleName("erp-form-view");
@@ -241,7 +281,8 @@ public class InvoiceApproveView extends CustomComponent implements LinkInvoiceSe
 		table.addContainerProperty("unitPrice", Label.class, null);
 		table.addContainerProperty("payAmount", TextField.class, null);
 		table.addContainerProperty("currency", Label.class, null);
-		table.addContainerProperty("costId", Label.class, null);
+		table.addContainerProperty("costId", AbstractComponent.class, null);
+
 
 		table.setVisibleColumns("contractRef", "resrouceRef", "costId", "costType", "counterParty", "costDetail",
 				"paymentRole", "amount", "balAmount", "percentage", "unitPrice","payAmount", "currency");
@@ -271,7 +312,7 @@ public class InvoiceApproveView extends CustomComponent implements LinkInvoiceSe
 		downloadLayout.setComponentAlignment(downloadBtn, Alignment.MIDDLE_RIGHT);
 		mainLayout.addComponent(downloadLayout);
 		// 下载按钮的点击事件
-		downloadBtn.addClickListener((e)->{
+		downloadBtn.addClickListener((e) -> {
 			ExcelTemplate excelTemplate = context.getBean(ExcelTemplate.class);
 
 			switch (contractInvoice.getInvoiceType().getId().intValue()) {
@@ -332,6 +373,7 @@ public class InvoiceApproveView extends CustomComponent implements LinkInvoiceSe
 		mainLayout.setComponentAlignment(ActionLayout, Alignment.MIDDLE_CENTER);
 
 		// mainLayout.setEnabled(false);
+
 		Panel panel = new Panel();
 		panel.setContent(mainLayout);
 		setCompositionRoot(panel);
@@ -411,7 +453,9 @@ public class InvoiceApproveView extends CustomComponent implements LinkInvoiceSe
 			@Override
 			public Object generateCell(Table source, Object itemId, Object columnId) {
 				ContractInvoiceOffset contractInvoiceOffset = ((ContractInvoiceOffset) itemId);
+
 				DecimalFormat df = new DecimalFormat("###,###,##0.00");
+
 				if (contractInvoiceOffset.getAmount() == null)
 					return null;
 				return new Label(df.format(contractInvoiceOffset.getAmount()));
@@ -493,7 +537,37 @@ public class InvoiceApproveView extends CustomComponent implements LinkInvoiceSe
 
 	public void initEditData(ContractInvoice contractInvoice) {
 		this.contractInvoice = contractInvoice;
-
+		
+		// 资源编号
+		String resourceRefNo = "";
+		// 船名
+		String vesselName = "";
+		// 货种
+		String commidityName = "";
+		StringBuffer resourceNo = new StringBuffer();
+		StringBuffer vessel = new StringBuffer();
+		// 资源编号-Invoice
+		List<ContractInvoiceDetail> contractInvoiceDetails = contractInvoiceDetailService.findByContractInvoice(contractInvoice);
+		for(ContractInvoiceDetail contractInvoiceDetail:contractInvoiceDetails){
+			if(contractInvoiceDetail.getContractCost().getContractresource()!=null){
+				resourceNo.append(contractInvoiceDetail.getContractCost().getContractresource().getResourceRef()).append("/");
+				// 货种-LC
+				commidityName = contractInvoiceDetail.getContractCost().getContractresource().getCommodity().getShortName();
+				// 船名-LC
+				ContractShipmentEvent contractShipmentEvent = contractShipmentEventService.findByContractresourceAndEventName(contractInvoiceDetail.getContractCost().getContractresource(), "Vessel Nomination");
+				if(contractShipmentEvent!= null && contractShipmentEvent.getVessel()!=null){
+					vessel = vessel.append(contractShipmentEvent.getVessel().getName()).append("/");
+				}
+			}
+		}
+		if(resourceNo.length()>0)
+			resourceRefNo = resourceNo.deleteCharAt(resourceNo.length()-1).toString();
+		if(vessel.length()>0)
+			vesselName = vessel.deleteCharAt(vessel.length()-1).toString();
+		resourceRefVal.setValue(resourceRefNo);
+	    vesselVal.setValue(vesselName);
+		commidityVal.setValue(commidityName);
+		
 		InvoiceDetailList = contractInvoiceDetailService.findByContractInvoice(contractInvoice);
 		InvoiceOffsetList = contractInvoiceOffsetService.findByContractInvoice(contractInvoice);
 
@@ -552,7 +626,16 @@ public class InvoiceApproveView extends CustomComponent implements LinkInvoiceSe
 			TextField payAmount = new TextField();
 			payAmount.setEnabled(false);
 			payAmount.setValue(NumberUtils.doubleToString(invoiceDetail.getAmount()));
-			Label costId = new Label(invoiceDetail.getContractCost().getId().toString());
+
+			Object costId = null;
+			Button btn = new Button(contractCost.getId().toString());
+			btn.addStyleName("link erp-txt-blue");
+			btn.addClickListener(e -> {
+				BrowseContractCostWindow browseContractCostWindow = context.getBean(BrowseContractCostWindow.class);
+				browseContractCostWindow.initBrowseData(contractCost);
+				UI.getCurrent().addWindow(browseContractCostWindow);
+			});
+			costId = btn;
 
 			Button remove = new Button("Remove");
 			remove.addClickListener(new RowDeleteListener(new Integer(j)));
@@ -588,12 +671,14 @@ public class InvoiceApproveView extends CustomComponent implements LinkInvoiceSe
 		CurrencyValue.setValue(contractInvoice.getCurrency().getName());
 		if (contractInvoice.getDetail() != null) {
 			detailValue.setValue(contractInvoice.getDetail());
-		}else{
+		} else {
 			detailValue.setValue("");
 		}
 		if (contractInvoice.getPaymentRole() != null) {
 			paymentRoleValue.setValue(contractInvoice.getPaymentRole().getName());
+
 		}
+
 		if (contractInvoice.getCounterpartyId() != null) {
 			setCounterParty();
 		}
@@ -808,8 +893,9 @@ public class InvoiceApproveView extends CustomComponent implements LinkInvoiceSe
 			@Override
 			public Object generateCell(Table source, Object itemId, Object columnId) {
 				ContractEventFile contractEventFile = (ContractEventFile) itemId;
+
 				if (contractEventFile.getUploadTime() == null)
-					return null;
+					return "";
 				else
 					return new Label(sdf.format(contractEventFile.getUploadTime()));
 			}

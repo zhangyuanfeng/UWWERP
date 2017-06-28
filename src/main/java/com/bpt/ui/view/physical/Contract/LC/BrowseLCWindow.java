@@ -12,28 +12,12 @@ import com.bpt.entity.Letterofcredit;
 import com.bpt.entity.LetterofcreditHist;
 import com.bpt.entity.User;
 import com.bpt.service.LetterofcreditHistoryService;
-import com.bpt.entity.PriceIndex;
-import com.bpt.entity.ResourceComponent;
-import com.bpt.service.ContractEventFileService;
-import com.bpt.service.ContractShipmentEventService;
-import com.bpt.service.LCResourceService;
-import com.bpt.service.PriceIndexService;
-import com.bpt.service.ResourceComponentService;
-import com.bpt.ui.component.NumberLabel;
-import com.bpt.ui.view.physical.Contract.BrowContractDetailWindow;
-import com.bpt.ui.view.physical.Contract.LC.template.ImportApproval;
-import com.bpt.ui.view.physical.Contract.LC.template.LCApplication;
-import com.bpt.ui.view.physical.Contract.LC.template.LCExcelTemplate;
-import com.bpt.ui.view.physical.Contract.LC.template.WordTemplate;
-import com.bpt.util.NumberUtils;
-import com.bpt.util.StringUtils;
 import com.constant.StringConstants;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.ui.Button;
 import com.vaadin.ui.Label;
 import com.vaadin.ui.TabSheet;
 import com.vaadin.ui.Table;
-import com.vaadin.ui.Table.ColumnGenerator;
 import com.vaadin.ui.UI;
 import com.vaadin.ui.VerticalLayout;
 import com.vaadin.ui.Window;
@@ -80,98 +64,63 @@ public class BrowseLCWindow extends Window {
 	private Table buildAmendTable() {
 		Table table = new Table();
 		table.addStyleName("erp-table erp-table-striped");
-		table.setWidth("100%");
-		LcResourceMappingContainer = new BeanItemContainer<LcResourceMapping>(LcResourceMapping.class);
-		table.setContainerDataSource(LcResourceMappingContainer);
-
-		table.setColumnHeader("resourceRef",StringConstants.RESOURCE_REF);
-		table.setColumnHeader("quantity","Total Quantity");
-		table.setColumnHeader("allquantity","Quantity");
-		table.setColumnHeader("price","Provisional Price");
-		table.setColumnHeader("ppCalculation","Provisional Price Calculation");
+		table.setSizeFull();
 
 		lcAmendHistContainer = new BeanItemContainer<>(LetterofcreditHist.class);
 		table.setContainerDataSource(lcAmendHistContainer);
-		DecimalFormat df = new DecimalFormat("###,###,####,##0.00###");
 
-		table.addGeneratedColumn("resourceRef", new ColumnGenerator(){ 
-		    @Override
-		    public Object generateCell(final Table source, final Object itemId, Object columnId) {
-		    	LcResourceMapping elementData = (LcResourceMapping) itemId;
-		    	Button btn = new Button(elementData.getResource().getResourceRef());
-		    	btn.addStyleName("link erp-txt-blue");
-		    	btn.addClickListener((e)->{
-		    		BrowContractDetailWindow window = context.getBean(BrowContractDetailWindow.class);
-					window.initBrowseData(elementData.getResource().getContract());					
-					UI.getCurrent().addWindow(window);
-		    	});		    	
-	    		return btn;		    	
-		    }
-		});
+		table.setColumnHeader("version", StringConstants.VERSION);
+		table.setColumnHeader("updateUser", StringConstants.Update_User);
+		table.setColumnHeader("updateTime", StringConstants.update_time);
+		table.setColumnHeader("action", StringConstants.ACTION);
 
-		table.addGeneratedColumn("quantity", new ColumnGenerator()
-		{ // or instead of "Action" you can add ""
-		    @Override
-		    public Object generateCell(final Table source, final Object itemId, Object columnId) {
-		    	LcResourceMapping elementData = (LcResourceMapping) itemId;
-		    	if (elementData.getResource() != null && elementData.getResource().getQuantity() != null)
-		    		return new Label(df.format(elementData.getResource().getQuantity()));
-		    	
-		    	return new Label("0.00");
-		    }
-		});
-
-		table.addGeneratedColumn("allquantity", new ColumnGenerator()
-		{ // or instead of "Action" you can add ""
-		    @Override
-		    public Object generateCell(final Table source, final Object itemId, Object columnId) {
-		    	LcResourceMapping elementData = (LcResourceMapping) itemId;
-		    	
-		    	StringBuffer sb = new StringBuffer();
-		    	if (elementData.getQunatity() != null)
-					sb.append(df.format(elementData.getQunatity()));
-				else
-					sb.append("0.00");
-		    	
-		    	if (elementData.getPositiveTolerance() != null)
-		    		sb.append(" ")
-		    		.append("+").append(NumberUtils.doubleToString(elementData.getPositiveTolerance())).append("%");
-		    	if (elementData.getNegativeTolerance() != null)
-		    	sb.append(elementData.getPositiveTolerance() == null ? " " : "/")
-		    	.append("-").append(NumberUtils.doubleToString(elementData.getNegativeTolerance())).append("%");
-		    	
-	    		return new Label(sb.toString());
-		    	
-		    }
-		});
-
-		table.addGeneratedColumn("price", new ColumnGenerator()
-		{ // or instead of "Action" you can add ""
-		    @Override
-		    public Object generateCell(final Table source, final Object itemId, Object columnId) {
-		    	LcResourceMapping elementData = (LcResourceMapping) itemId;
-		    	if (elementData.getProvisionalPrice() != null)
-					return new Label(df.format(elementData.getProvisionalPrice()));
-
-				return new Label("0.00");
-		    }
-		});
-
-		table.addGeneratedColumn("ppCalculation", new ColumnGenerator()
-		{ // or instead of "Action" you can add ""
+		table.addGeneratedColumn("version", new ColumnGenerator() {
 			@Override
-			public Object generateCell(final Table source, final Object itemId, Object columnId) {
-				LcResourceMapping elementData = (LcResourceMapping) itemId;
-				return new Label(elementData.getProvisionalPriceCalculation());
-
+			public Object generateCell(Table source, Object itemId, Object columnId) {
+				LetterofcreditHist letterofcreditHist = (LetterofcreditHist) itemId;
+				return new Label(letterofcreditHist.getVersion().toString());
 			}
 		});
 
-		table.setVisibleColumns("resourceRef","quantity","allquantity", "price","ppCalculation");
-		table.setPageLength(table.getItemIds().size());
+		table.addGeneratedColumn("updateUser", new ColumnGenerator() {
+			@Override
+			public Object generateCell(Table source, Object itemId, Object columnId) {
+				LetterofcreditHist letterofcreditHist = (LetterofcreditHist) itemId;
+				User user = letterofcreditHist.getUpdateBy();
+				if (user == null)
+					return null;
+				return new Label(user.getLastname() + user.getFirstname());
+			}
+		});
 
+		SimpleDateFormat format = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
+		table.addGeneratedColumn("updateTime", new ColumnGenerator() {
+			@Override
+			public Object generateCell(Table source, Object itemId, Object columnId) {
+				LetterofcreditHist letterofcreditHist = (LetterofcreditHist) itemId;
+				return new Label(format.format(letterofcreditHist.getUpdateTime()));
+			}
+		});
+
+		table.addGeneratedColumn("action", new ColumnGenerator() {
+			@Override
+			public Object generateCell(Table source, Object itemId, Object columnId) {
+				LetterofcreditHist letterofcreditHist = (LetterofcreditHist) itemId;
+				Button btn = new Button(StringConstants.Browse);
+				btn.addStyleName("link erp-txt-blue");
+				btn.addClickListener(e -> {
+					BrowseAmendLCWindow browseAmendLC = new BrowseAmendLCWindow(context);
+					browseAmendLC.initData(letterofcreditHist);
+					UI.getCurrent().addWindow(browseAmendLC);
+				});
+				return btn;
+			}
+		});
+
+		table.setVisibleColumns("version", "updateUser", "updateTime", "action");
 		return table;
 	}
+
 
 	public void initBrowseData(Letterofcredit lc) {
 		lcInfoCard.initData(lc);
@@ -179,5 +128,4 @@ public class BrowseLCWindow extends Window {
 		lcAmendHistContainer.removeAllItems();
 		lcAmendHistContainer.addAll(letterofcreditHists);
 	}
-
 }

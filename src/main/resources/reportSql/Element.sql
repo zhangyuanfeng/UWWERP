@@ -1,6 +1,8 @@
+
 SELECT
 contractresource.id  AS 'ID',
  CASE
+
 WHEN load_fe.contract_id IS NOT NULL THEN
     load_fe.`value`
 ELSE
@@ -523,6 +525,7 @@ LEFT JOIN (
         contractresource.contract_id
 ) load_s ON load_s.contractresource_id = contractresource.id
 LEFT JOIN (
+
     SELECT
         rc.contractresource_id,
         contractresource.contract_id,

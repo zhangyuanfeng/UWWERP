@@ -14,6 +14,7 @@ import com.vaadin.shared.ui.datefield.Resolution;
  
 @SuppressWarnings("serial")
 public class OperationFilterDecorator implements FilterDecorator, Serializable {
+
  
     @Override
     public String getEnumFilterDisplayName(Object propertyId, Object value) {

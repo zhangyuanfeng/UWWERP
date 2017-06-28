@@ -1,5 +1,6 @@
 package com.bpt.ui.view.physical.Contract.MainDetail;
 
+import java.math.BigDecimal;
 import java.sql.Timestamp;
 import java.text.DateFormat;
 import java.text.SimpleDateFormat;
@@ -437,7 +438,7 @@ public class ContractDetailMainView extends CustomComponent {
 				if (contractEventFile.getContractShipmentEvent().getContract().getStatusId()
 						.getId() == ItemConstants.CONTRACT_STATUS_ContractDraft
 						|| contractEventFile.getContractShipmentEvent().getContract().getStatusId()
-						.getId() == ItemConstants.CONTRACT_STATUS_ContractRejected) {
+								.getId() == ItemConstants.CONTRACT_STATUS_ContractRejected) {
 					deleteBtn.setVisible(true);
 				} else {
 					deleteBtn.setVisible(false);
@@ -1657,9 +1658,9 @@ public class ContractDetailMainView extends CustomComponent {
 						paymentDueDatePre.select("CD");
 					} else if (paymentDueDatevalue.startsWith("BD")) {
 						paymentDueDatePre.select("BD");
-					}else if (paymentDueDatevalue.startsWith("SD")) {
+					} else if (paymentDueDatevalue.startsWith("SD")) {
 						paymentDueDatePre.select("SD");
-					}else if (paymentDueDatevalue.startsWith("DC")) {
+					} else if (paymentDueDatevalue.startsWith("DC")) {
 						paymentDueDatePre.select("DC");
 					}
 
@@ -1685,7 +1686,7 @@ public class ContractDetailMainView extends CustomComponent {
 					paymentDueDateTxt.setVisible(false);
 					paymentDueDateTxt.setRequired(false);
 				} else if (paymentDueDatePre.getValue().equals("LD") || paymentDueDatePre.getValue().equals("CD")
-						|| paymentDueDatePre.getValue().equals("BD")|| paymentDueDatePre.getValue().equals("SD")
+						|| paymentDueDatePre.getValue().equals("BD") || paymentDueDatePre.getValue().equals("SD")
 						|| paymentDueDatePre.getValue().equals("DC")) {
 					paymentDueDateDte.setVisible(false);
 					paymentDueDateDte.setRequired(false);
@@ -2240,8 +2241,8 @@ public class ContractDetailMainView extends CustomComponent {
 		mainInfo.addComponent(contractDate, 3, 1);
 		mainInfo.addComponent(OfferConfirmationDate, 2, 3);
 		mainInfo.addComponent(offerConfirmationDate, 3, 3);
-//		mainInfo.addComponent(createDateLabel, 4, 3);
-//		mainInfo.addComponent(createDate, 5, 3);
+		// mainInfo.addComponent(createDateLabel, 4, 3);
+		// mainInfo.addComponent(createDate, 5, 3);
 		mainInfo.addComponent(ContractType, 4, 1);
 		mainInfo.addComponent(contractType, 5, 1);
 		mainInfo.addComponent(LongTermAmount, 2, 4);
@@ -2626,9 +2627,9 @@ public class ContractDetailMainView extends CustomComponent {
 				txt = "Determine the date " + lastName;
 			} else if (preName.equals("BD")) {
 				txt = lastName + " days before Laycan Start";
-			}else if (preName.equals("SD")) {
+			} else if (preName.equals("SD")) {
 				txt = lastName + " days after Vessel Pass SG";
-			}else if (preName.equals("DC")) {
+			} else if (preName.equals("DC")) {
 				txt = lastName + " days after Custom Declaration";
 			}
 		}
@@ -2646,9 +2647,9 @@ public class ContractDetailMainView extends CustomComponent {
 					amendTxt = "Determine the date " + lastName;
 				} else if (preName.equals("BD")) {
 					amendTxt = lastName + " days before Laycan Start";
-				}else if (preName.equals("SD")) {
+				} else if (preName.equals("SD")) {
 					amendTxt = lastName + " days after Vessel Pass SG";
-				}else if (preName.equals("DC")) {
+				} else if (preName.equals("DC")) {
 					amendTxt = lastName + " days after Custom Declaration";
 				}
 			} else {
@@ -2674,17 +2675,17 @@ public class ContractDetailMainView extends CustomComponent {
 			}
 
 		}
-		//--updateBy---
+		// --updateBy---
 		txt = "";
 		amendTxt = "";
 		updateBy.setValue(null);
 		updateBy.setContentMode(ContentMode.HTML);
 
 		if (contract.getUpdateBy() != null) {
-			txt = contract.getUpdateBy().getLastname()+contract.getUpdateBy().getFirstname();
+			txt = contract.getUpdateBy().getLastname() + contract.getUpdateBy().getFirstname();
 			updateBy.setValue(txt);
 		}
-		//------
+		// ------
 		// 根据paymentterm的值来定义label的值sj
 		if (paymentTerm.getValue() != null && !paymentTerm.getValue().equals("")) {
 			if (paymentTerm.getValue().equals("L/C")) {
@@ -2976,17 +2977,17 @@ public class ContractDetailMainView extends CustomComponent {
 
 		Label Quantity = new Label(StringConstants.QUANTITY + ":");
 		Quantity.addStyleName("erp-control-label");
-		Label QuantityValue = new Label(NumberUtils.doubleToString(new Double(resourceItem.getQuantity())));
+		Label QuantityValue = new Label(new BigDecimal(resourceItem.getQuantity()).toPlainString());
 		QuantityValue.addStyleName("erp-form-control");
 
-		String quantityTxt = resourceItem.getQuantity().toString();
+		String quantityTxt = new BigDecimal(resourceItem.getQuantity()).toPlainString();
 		QuantityValue.setContentMode(ContentMode.HTML);
 
 		QuantityValue.setValue(quantityTxt);
 
 		if (amendResource != null && amendResource.getQuantity() != null
 				&& !amendResource.getQuantity().equals(resourceItem.getQuantity())) {
-			QuantityValue.setValue(this.getAmend(quantityTxt, amendResource.getQuantity().toString()));
+			QuantityValue.setValue(this.getAmend(quantityTxt, new BigDecimal(amendResource.getQuantity()).toPlainString()));
 		}
 
 		Label Tolerance = new Label();
@@ -4009,36 +4010,50 @@ public class ContractDetailMainView extends CustomComponent {
 		return box;
 	}
 
-	public void deleteContractResource(Contractresource resourceItem) {
-
-		Double useAmount = contractresourceService.findCounterPartyAmnout(resourceItem.getCounterpartyResource());
-		if (useAmount != null) {
-			NotificationUtil.show("This Resouce has been allocated, Cannot be delete!");
-		} else {
-			resourcePriceQPService.deleteByContractresource(resourceItem);
-			// 删除resourceComponent之前，先删除resourceComponentPenalty
-			List<ResourceComponent> resourceComponentList = resourceComponentService
-					.findByContractresource(resourceItem);
-			for (ResourceComponent resourceComponent : resourceComponentList) {
-				resourceComponentPenaltyService.deleteByResourceComponent(resourceComponent);
-			}
-			contractresourceService.save(resourceItem.getCounterpartyResource());
-			resourceComponentService.deleteByContractresource(resourceItem);
-			contractresourcePriceService.deleteByContractResource(resourceItem);
-			contractresourceService.delete(resourceItem);
-			if (resourceItem.getCounterpartyResource() != null) {
-				Double CTuseAmount = contractresourceService
-						.findCounterPartyAmnout(resourceItem.getCounterpartyResource());
-				if (CTuseAmount != null) {
-					resourceItem.getCounterpartyResource()
-					.setBalQty(resourceItem.getCounterpartyResource().getQuantity() - CTuseAmount);
-				} else {
-					resourceItem.getCounterpartyResource()
-					.setBalQty(resourceItem.getCounterpartyResource().getQuantity());
-				}
-				contractresourceService.save(resourceItem.getCounterpartyResource());
+	// 资源删除前判断
+	private boolean deleteResourceBefore(Contractresource resourceItemDebf) {
+		// 资源删除前先判断该资源是否为出口，若为出口，可以删除，若是进口，先判断该资源是否已被使用，在删除
+		if (resourceItemDebf.getContract().getRoleId().getName().equals("Sell")) {
+			return true;
+		} else if (resourceItemDebf.getContract().getRoleId().getName().equals("Buy")) {
+			Double useAmount = contractresourceService.findCounterPartyAmnout(resourceItemDebf);
+			if (useAmount != null) {
+				NotificationUtil.show("This Resouce has been allocated, Cannot be delete!");
+				return false;
+			} else {
+				return true;
 			}
 		}
+		return true;
+	}
+
+	public void deleteContractResource(Contractresource resourceItem) {
+
+		if (!deleteResourceBefore(resourceItem))
+			return;
+
+		// 删除操作
+		resourcePriceQPService.deleteByContractresource(resourceItem);
+		// 删除resourceComponent之前，先删除resourceComponentPenalty
+		List<ResourceComponent> resourceComponentList = resourceComponentService.findByContractresource(resourceItem);
+		for (ResourceComponent resourceComponent : resourceComponentList) {
+			resourceComponentPenaltyService.deleteByResourceComponent(resourceComponent);
+		}
+		resourceComponentService.deleteByContractresource(resourceItem);
+		contractresourcePriceService.deleteByContractResource(resourceItem);
+		contractresourceService.delete(resourceItem);
+		if (resourceItem.getCounterpartyResource() != null) {
+			Double CTuseAmount = contractresourceService.findCounterPartyAmnout(resourceItem.getCounterpartyResource());
+			if (CTuseAmount != null) {
+				resourceItem.getCounterpartyResource()
+						.setBalQty(resourceItem.getCounterpartyResource().getQuantity() - CTuseAmount);
+			} else {
+				resourceItem.getCounterpartyResource().setBalQty(resourceItem.getCounterpartyResource().getQuantity());
+			}
+			contractresourceService.save(resourceItem.getCounterpartyResource());
+		}
+
+		buildResourceInfo();
 	}
 
 	public void deleteContractResourcee(Contractresource resourceItem) {

@@ -201,6 +201,18 @@ public class ReceivePayMent extends CustomComponent implements BaseView{
 			}
 		});
 		
+		table.addGeneratedColumn("mode", new ColumnGenerator() { 
+
+			@Override
+			public Object generateCell(final Table source, final Object itemId, Object columnId) {
+				ContractPayment elementData = (ContractPayment) itemId;
+				if (elementData.getPaymentTerm() == null)
+					return new Label();
+				return new Label(elementData.getPaymentTerm().getName());
+
+			}
+		});
+		
 		table.addGeneratedColumn("paymentDate", new ColumnGenerator() { 
 
 			@Override
@@ -214,17 +226,7 @@ public class ReceivePayMent extends CustomComponent implements BaseView{
 			}
 		});
 		
-		table.addGeneratedColumn("mode", new ColumnGenerator() { 
-
-			@Override
-			public Object generateCell(final Table source, final Object itemId, Object columnId) {
-				ContractPayment elementData = (ContractPayment) itemId;
-				if (elementData.getPaymentTerm() == null)
-					return new Label();
-				return new Label(elementData.getPaymentTerm().getName());
-
-			}
-		});
+	
 		
 		table.addGeneratedColumn("createTime", new ColumnGenerator() { 
 

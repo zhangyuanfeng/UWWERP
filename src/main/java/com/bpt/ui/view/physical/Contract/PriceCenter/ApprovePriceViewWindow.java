@@ -28,6 +28,7 @@ import com.bpt.entity.Item;
 import com.bpt.entity.ItemGroup;
 import com.bpt.entity.Ladingbill;
 import com.bpt.entity.PriceIndex;
+import com.bpt.entity.ResourceComponent;
 import com.bpt.entity.User;
 import com.bpt.service.BillLadingService;
 import com.bpt.service.ContractCostDetailService;
@@ -36,6 +37,7 @@ import com.bpt.service.ContractCostService;
 import com.bpt.service.ItemGroupService;
 import com.bpt.service.ItemService;
 import com.bpt.service.PriceIndexService;
+import com.bpt.service.ResourceComponentService;
 import com.bpt.ui.view.physical.Contract.ContractDetail;
 import com.bpt.util.NotificationUtil;
 import com.bpt.util.NumberUtils;
@@ -66,7 +68,7 @@ public class ApprovePriceViewWindow extends Window {
 	private Table pricetable;
 	private BeanItemContainer<ContractResourcePrice> container;
 
-	private Table changedValueTable = new Table();
+	private Table changedValueTable;
 
 	private String QuantityPeriod;
 	private Label QuantityPeriodLabel;
@@ -105,6 +107,9 @@ public class ApprovePriceViewWindow extends Window {
 
 	@Autowired
 	private FormService formService;
+	
+	@Autowired
+	private ResourceComponentService resourceComponentService;
 
 	public ApprovePriceViewWindow(@Autowired ApplicationContext context) {
 		super(); // Set window caption
@@ -127,6 +132,8 @@ public class ApprovePriceViewWindow extends Window {
 		itemGroupService = context.getBean(ItemGroupService.class);
 		
 		billLadingService = context.getBean(BillLadingService.class);
+		
+		resourceComponentService = context.getBean(ResourceComponentService.class);
 
 		VerticalLayout mainLayout = new VerticalLayout();
 		mainLayout.setSpacing(true);
@@ -306,8 +313,8 @@ public class ApprovePriceViewWindow extends Window {
 				"action");
 
 		mainLayout.addComponent(pricetable);
+		changedValueTable = new Table();
 
-//		changedValueTable = new Table();
 		changedValueTable.setWidth("100%");
 		changedValueTable.setCaption("The changed value of Price Index");
 
@@ -345,6 +352,7 @@ public class ApprovePriceViewWindow extends Window {
 
 	public void initData(Contractresource contractResource, String ParameterPeriod, String QuantityPeriod,
 			List<ContractResourcePrice> typicalValueList, Double unitPrice) {
+
 		this.QuantityPeriod = QuantityPeriod;
 		QuantityPeriodLabel.setValue("Quantity Period:" + QuantityPeriod);
 		changedValueTable.getContainerDataSource().removeAllItems();
@@ -352,7 +360,6 @@ public class ApprovePriceViewWindow extends Window {
 		ParameterPeriodLabel.setValue("Parameter Period:" + ParameterPeriod);
 
 		this.unitPrice = unitPrice;
-		
 		container.removeAllItems();
 		if (ObjectUtils.isEmpty(typicalValueList)) {
 			apply.setEnabled(false);
@@ -443,11 +450,11 @@ public class ApprovePriceViewWindow extends Window {
 			}
 
 			ContractCost contractCost = new ContractCost();
-			
 			contractCost.setContract(contractResource.getContract());
 			
 			Item costStage = (Item) costTypeValue.getValue();
 			contractCost.setCostStage(costStage);
+
 			if (costStage.getId() == ItemConstants.ITEM_COSTSTAGE_Provisional) {
 				Item costType = itemService.findById(ItemConstants.ITEM_Provisional_Price_Cost);
 				contractCost.setCostType(costType);
@@ -467,16 +474,21 @@ public class ApprovePriceViewWindow extends Window {
 			}
 
 			contractCost.setQuantityPeriodName(QuantityPeriod);
+			contractCost.setParameterPeriodName(ParameterPeriod);
+
+			ContractCost costTemp = contractCostService
+					.findByContractresourceAndCostTypeAndQuantityPeriodAndParameterPeriod(contractResource,
+							contractCost.getCostType(), QuantityPeriod, ParameterPeriod);
+
+			if (costTemp != null) {
+				NotificationUtil.errorrYellowCenter("The same type of Cost already exists.");
+				return;
+			}
+			
+			contractCost.setQuantityPeriodName(QuantityPeriod);
             contractCost.setParameterPeriodName(ParameterPeriod);
 			
-            ContractCost costTemp = 
-                    contractCostService.findByContractresourceAndCostTypeAndQuantityPeriodAndParameterPeriod(
-                            contractResource, contractCost.getCostType(), QuantityPeriod, ParameterPeriod);
-			
-            if (costTemp != null) {
-                NotificationUtil.errorrYellowCenter("The same type of Cost already exists.");
-                return;
-            }
+           
 			
 			contractCost.setCompany(contractResource.getContract().getInvoiceCounterpartyId());
 			contractCost.setDate(new Date());
@@ -519,6 +531,8 @@ public class ApprovePriceViewWindow extends Window {
 				contractCost.setBl(bl);
 			}
 
+			contractCost.setQuantityPeriodName(QuantityPeriod);
+			contractCost.setParameterPeriodName(ParameterPeriod);
 
 			Item status = itemService.findById(ItemConstants.ITEM_COST_REQUEST);
 			contractCost.setStatus(status);
@@ -559,6 +573,14 @@ public class ApprovePriceViewWindow extends Window {
 			ContractDetail view = (ContractDetail) UI.getCurrent().getNavigator().getCurrentView();
 			view.setSelectedTab(view.getContractCostView());
 		});
+	}
+	//得到ContractCost中quantity的值
+	private ResourceComponent getQuantity(Contractresource contractresource,
+			String QuantityPeriod, PriceIndex priceIndexWMT) {
+		ResourceComponent resourceComponent = resourceComponentService
+					.findByContractresourceAndComponentNameAndPriceComponent(contractresource,QuantityPeriod, priceIndexWMT);
+		
+		return resourceComponent;
 	}
 
 	private User getCurrentUser() {

@@ -768,15 +768,17 @@ public class StringConstants {
 			+ "BALANCE_PAYMENT_SUMMARY.sql";
 	public static final String WEEKLY_PAYMENT_Query = "reportSql" + File.separator + "WEEKLY_PAYMENT.sql";
 	public static final String ELEMENT_Report_Query = "reportSql" + File.separator + "Element.sql";
+
 	public static final String OPERATION_BUYTOSELL_Report_Query = "reportSql" + File.separator + "operation_buytosell.sql";
     public static final String RESOURCE_BUYTOSELL_Report_Query = "reportSql" + File.separator + "resource_buytosell.sql";
-	
+
 	public static final String WMT = "WMT";
 	public static final String DMT = "DMT";
 	public static final String WATER = "Moisture";
 
+
 	// AmendContractEditWindow
-	public static final String CONTRACT_REFERENCE = "Resource Ref";
+	public static final String CONTRACT_REFERENCE = "Contract Ref";
 	public static final String OFFER_REFERENCE = "Offer Ref";
 	public static final String BUY_SELL = "Buy/Sell";
 	public static final String Offer_Counterparty = "Offer Counterparty";
@@ -1126,6 +1128,8 @@ public class StringConstants {
 	public static final String Total_Price = "Total Price";
 	public static final String MTD_Total = "MTD Total";
 	public static final String MTD_Unit = "MTD Unit";
+	public static final String MKT_Total = "Market Total";
+	public static final String MKT_Unit = "Market Unit";
 	public static final String Final_Total = "Final Total";
 	public static final String Final_Unit = "Final Unit";
 	public static final String Provisional_Total = "Provisional Total";
@@ -1337,7 +1341,7 @@ public class StringConstants {
 	public static final String Settling_Amt = "Settling Amt";
 
 	public static final String OFFER_CONFIRM_DATE = "Offer Confirm Date";
-	
+
 	public static final String New_LongTermContract = "New Long Term Contract";
 	public static final String LongTermContract_ref = "Long Term Contract Ref.";
 	public static final String LongTermContract_Counterparty = "Long Term Contract Counterparty";
@@ -1349,10 +1353,15 @@ public class StringConstants {
 	public static final String LongTermContractCreate_Date = "Long Term Contract Create Date";
 	
 	public static final String VERSION = "Version";
+	
+	// tr
+	public static final String Job_No = "Job No.";
+	public static final String Bank_Name = "Bank Name";
 	public static final String Send = "Send";
 	//其他费用
 	public static final String Others_Cost = "Others Cost";
 	
+
 	public static final String Copy_To_Rest = "Copy To Rest";
 	public static final String Resubmit_Invoice = "Resubmit Invoice";
 	public static final String Delete_Invoice = "Delete Invoice";
@@ -1360,7 +1369,13 @@ public class StringConstants {
 	public static final String ContractPaymentWordTemplateName = "PaymentWord20170601.docx";
 	//出口LC银行
 	public static final String Export_LC_Bank = "Export LC Bank";
-	// tr
-	public static final String Job_No = "Job No.";
-	public static final String Bank_Name = "Bank Name";
+
+	// active settled
+	public static final String Active = "Active";
+	public static final String Settled = "Settled";
+	
+	// TrustReceipt 银行名
+	public static final String settled_Amt = "Settled Amount";
+	
+	
 }

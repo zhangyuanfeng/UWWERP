@@ -4,6 +4,9 @@ import java.text.SimpleDateFormat;
 import java.util.Calendar;
 import java.util.Date;
 import java.util.List;
+
+import org.activiti.engine.HistoryService;
+import org.activiti.engine.history.HistoricProcessInstance;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 import org.tepi.filtertable.paged.PagedFilterTable;
@@ -17,6 +20,7 @@ import com.bpt.service.ContractresourceService;
 import com.bpt.ui.component.MessageBox;
 import com.bpt.ui.view.BaseView;
 import com.bpt.ui.view.physical.PhysicalView;
+import com.bpt.ui.view.physical.Contract.log.LogWindow;
 import com.bpt.ui.view.physical.intention.detail.IntentionDetailAddView;
 import com.bpt.ui.view.physical.intention.queryrespond.OfferRequest;
 import com.bpt.ui.view.physical.intention.queryrespond.OfferRespond;
@@ -37,6 +41,7 @@ import com.vaadin.ui.CustomComponent;
 import com.vaadin.ui.CustomTable;
 import com.vaadin.ui.MenuBar;
 import com.vaadin.ui.VerticalLayout;
+import com.vaadin.ui.Window;
 import com.vaadin.ui.CustomTable.ColumnGenerator;
 import com.vaadin.ui.CustomTable.RowHeaderMode;
 import com.vaadin.ui.HorizontalLayout;
@@ -58,6 +63,7 @@ public class IntentionView extends CustomComponent implements BaseView {
 	private MenuBar status;
 	private ContractStatusService contractStatusService;
 	private ContractresourceService contractresourceService;
+	private HistoryService historyService;
 	private OfferRequest requestOffer;
 	private Button searchBtn;
 	private ApplicationContext context;
@@ -68,6 +74,7 @@ public class IntentionView extends CustomComponent implements BaseView {
 		contractService = context.getBean(ContractService.class);
 		contractStatusService = context.getBean(ContractStatusService.class);
 		contractresourceService = context.getBean(ContractresourceService.class);
+		historyService = context.getBean(HistoryService.class);
 		requestOffer = context.getBean(OfferRequest.class);
 		offerRespond.setCreateBy(getCurrentUser().getId());
 		initUI();
@@ -170,6 +177,7 @@ public class IntentionView extends CustomComponent implements BaseView {
 		filterTable.setColumnHeader("price", StringConstants.PRICE);
 		filterTable.setColumnHeader("offerDate", StringConstants.OFFER_DATE);
 		filterTable.setColumnHeader("operationUser",StringConstants.OPERATION_USER);
+		filterTable.setColumnHeader("action",StringConstants.ACTION);
 
 		filterTable.addGeneratedColumn("offerDate", new ColumnGenerator() {
 
@@ -201,9 +209,41 @@ public class IntentionView extends CustomComponent implements BaseView {
 				return operationLayout;
 			}
 		});
+		
+		
+		filterTable.addGeneratedColumn("action", new ColumnGenerator() {
+
+			@Override
+			public Object generateCell(CustomTable source, Object itemId, Object columnId) {
+				OfferRespond respondOffer = (OfferRespond) itemId;
+				HorizontalLayout operationLayout = new HorizontalLayout();
+				if(respondOffer.getStatusName().equals("Offer Posted")){
+					Button queryBtn = new Button("Query");
+					queryBtn.addStyleName("link erp-txt-blue");
+					operationLayout.addComponent(queryBtn);
+					queryBtn.addClickListener(e -> {
+						List<HistoricProcessInstance> contractHistoricProcessInstances = historyService
+								.createHistoricProcessInstanceQuery()
+								// 流程定义名称
+								.processDefinitionKey("IntentionConfirm")
+								// 数据类型
+								.variableValueEquals("eventType", "Contract")
+								// 数据主键
+								.variableValueEquals("eventId", respondOffer.getContractId().toString()).list();
+						
+						for(HistoricProcessInstance historicProcessInstance : contractHistoricProcessInstances){
+							Window window = context.getBean(LogWindow.class, historicProcessInstance);
+							UI.getCurrent().addWindow(window);
+						}
+					
+					});
+				}
+				return operationLayout;
+			}
+		});
 
 		filterTable.setVisibleColumns("contractRef", "statusName", "roleName", "offerCounterparty",
-				"contractResourceRef", "commodity","commodityNameCn", "quantity", "price", "operationUser", "offerDate");
+				"contractResourceRef", "commodity","commodityNameCn", "quantity", "price", "operationUser", "offerDate","action");
 
 		return filterTable;
 	}

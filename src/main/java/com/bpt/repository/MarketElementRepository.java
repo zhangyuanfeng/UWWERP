@@ -36,6 +36,9 @@ public interface MarketElementRepository extends CrudRepository<MarketElement, I
 	@Query(value="SELECT * from market_element_data where element_id = ?1 and element_date >= str_to_date(?2,'%Y-%m-%d') order by element_date limit ?3", nativeQuery = true)
 	public List<MarketElement> findByElementAndAfterIndex(Integer element_id,String Day, Integer number);
 	
+	@Query(value="SELECT * from market_element_data where element_id = ?1 and element_date >= str_to_date(?2,'%Y-%m') order by element_date ", nativeQuery = true)
+	public List<MarketElement> findCurrnetMonthDataByElement(Integer element_id,String Month);
+	
 	public List<MarketElement> findAll();
 	
 	@Query("SELECT p FROM MarketElement p where DATE_FORMAT(p.date, '%Y-%m-%d') = ?1 AND p.element = ?2")
