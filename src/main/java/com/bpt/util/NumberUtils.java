@@ -156,7 +156,6 @@ public abstract class NumberUtils {
 		}
 		
 		Class<?> classType = Double.class;
-		int precision = getPrecision(num);
 		BigDecimal dou = new BigDecimal(0);
 		
 		if (num instanceof Short) {
@@ -173,20 +172,18 @@ public abstract class NumberUtils {
 		}
 		else if (num instanceof Float) {
 			classType = Float.class;
-			String[] arr = num.toString().split("\\.");
-			if (arr.length > 1) {
-				precision = arr[1].length();
-			}
-			dou = new BigDecimal(num.floatValue()).setScale(precision, BigDecimal.ROUND_HALF_UP);
+			dou = new BigDecimal(num.floatValue());
 		}
 		else if (num instanceof Double) {
 			classType = Double.class;
-			dou = new BigDecimal(num.doubleValue()).setScale(precision, BigDecimal.ROUND_HALF_UP);;
+			dou = new BigDecimal(num.doubleValue());
 		} else {
 			return decimalFormat;
 		}
 
-		String[] arr = dou.toString().split("\\.");
+		int precision = getPrecision(num);
+		
+		String[] arr = dou.setScale(precision, BigDecimal.ROUND_HALF_UP).toString().split("\\.");
 		String iPattern = getPattern(arr[0].length(), setSeparate);
 
 		if (classType == Short.class || classType == Integer.class || classType == Long.class) {

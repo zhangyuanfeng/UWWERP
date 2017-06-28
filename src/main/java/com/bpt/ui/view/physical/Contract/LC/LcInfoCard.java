@@ -555,7 +555,7 @@ public class LcInfoCard extends CustomComponent {
 			@Override
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
 				LcResourceMapping elementData = (LcResourceMapping) itemId;
-				return new Label(NumberUtils.doubleToString(elementData.getResource().getQuantity()));
+				return new Label(NumberUtils.numberToString(elementData.getResource().getQuantity(), true));
 
 			}
 		});
@@ -566,7 +566,7 @@ public class LcInfoCard extends CustomComponent {
 				LcResourceMapping elementData = (LcResourceMapping) itemId;
 
 				StringBuffer sb = new StringBuffer();
-				sb.append(NumberUtils.doubleToString(elementData.getQunatity()));
+				sb.append(NumberUtils.numberToString(elementData.getQunatity(), true));
 				if (elementData.getPositiveTolerance() != null)
 					sb.append(" ").append("+").append(NumberUtils.doubleToString(elementData.getPositiveTolerance()))
 							.append("%");
@@ -583,7 +583,7 @@ public class LcInfoCard extends CustomComponent {
 			@Override
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
 				LcResourceMapping elementData = (LcResourceMapping) itemId;
-				return new Label(NumberUtils.doubleToString(elementData.getProvisionalPrice()));
+				return new Label(NumberUtils.numberToString(elementData.getProvisionalPrice(), true));
 
 			}
 		});
