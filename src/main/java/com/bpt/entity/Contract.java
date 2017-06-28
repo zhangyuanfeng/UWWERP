@@ -178,6 +178,7 @@ public class Contract implements Serializable, BaseEntity {
 	@JoinColumn(name = "profit_center_id")
 	private CompanyTeam profitCenter;
 	
+	@ManyToOne(fetch = FetchType.EAGER)
 	@JoinColumn(name = "ltc_id")
 	private LongTermContract longTermContract;
 
