@@ -441,6 +441,9 @@ public class ItemConstants {
 	// 出口LC银行
 	public static final int Export_LC_Bank = 344;
 
+	// Long Term Confirm
+	public static final int LONG_TERM_CONTRACT_STATUS_CONFIRM = 21;
+
 	//LOI Status
 	public static final int LOI_STATUS_DRAFT = 345;
 	public static final int LOI_STATUS_PENDING = 185;
