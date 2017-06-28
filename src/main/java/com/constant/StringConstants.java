@@ -1363,4 +1363,8 @@ public class StringConstants {
 	// tr
 	public static final String Job_No = "Job No.";
 	public static final String Bank_Name = "Bank Name";
+	
+	//Cost加总金额
+	public static final String Cost_Amount = "Cost Amount";
+	
 }
