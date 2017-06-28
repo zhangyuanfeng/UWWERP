@@ -1,4 +1,6 @@
-package com.bpt.fin.integration;
+package com.bpt.fin.integration.exception;
+
+import com.constant.PostFlagConst;
 
 public class FinIntegrationDocTypeNotDefinedException extends FinIntegrationException {
 

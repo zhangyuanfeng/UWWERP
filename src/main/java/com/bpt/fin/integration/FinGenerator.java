@@ -1,4 +1,4 @@
-package com.bpt;
+package com.bpt.fin.integration;
 
 import java.io.File;
 import java.lang.reflect.Field;

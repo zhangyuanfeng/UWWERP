@@ -4,8 +4,8 @@ import java.util.Date;
 
 import org.springframework.beans.factory.annotation.Autowired;
 
-import com.bpt.ArApGenerator;
 import com.bpt.entity.ArApIntegrationData;
+import com.bpt.fin.integration.ArApGenerator;
 import com.bpt.service.ItemService;
 import com.vaadin.annotations.Theme;
 import com.vaadin.server.VaadinRequest;

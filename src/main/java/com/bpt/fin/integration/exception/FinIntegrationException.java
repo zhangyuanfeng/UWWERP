@@ -1,4 +1,4 @@
-package com.bpt.fin.integration;
+package com.bpt.fin.integration.exception;
 
 public class FinIntegrationException extends Exception {
 	protected Integer errorCode;

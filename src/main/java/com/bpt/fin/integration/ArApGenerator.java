@@ -1,4 +1,4 @@
-package com.bpt;
+package com.bpt.fin.integration;
 
 import java.io.File;
 import java.lang.reflect.Field;
@@ -25,11 +25,11 @@ import org.w3c.dom.Document;
 import org.w3c.dom.Element;
 
 import com.bpt.entity.ArApIntegrationData;
-import com.bpt.fin.integration.PostFlagConst;
 import com.bpt.service.FinPostingLogService;
 import com.bpt.service.InvPostingEntryService;
 import com.constant.FinIntegrationConst;
 import com.constant.FinPostingTypeConst;
+import com.constant.PostFlagConst;
 @Configuration
 public class ArApGenerator implements FinGenerator{// implements JavaDelegate {
 	
@@ -116,16 +116,16 @@ public class ArApGenerator implements FinGenerator{// implements JavaDelegate {
 		Date date = new Date(System.currentTimeMillis());
 		Calendar cal = Calendar.getInstance();
 		cal.setTime(date);
-//		cal.set(Calendar.MONTH, Calendar.MAY);
-//		cal.set(Calendar.DAY_OF_MONTH, 1);
+		cal.set(Calendar.MONTH, Calendar.MAY);
+		cal.set(Calendar.DAY_OF_MONTH, 1);
 		cal.set(Calendar.HOUR_OF_DAY, 0);
 		cal.set(Calendar.MINUTE, 0);
 		cal.set(Calendar.SECOND, 0);
 		cal.set(Calendar.MILLISECOND, 0);
 		Date startDate = cal.getTime();
 		
-//		cal.set(Calendar.MONTH, Calendar.JUNE);
-//		cal.set(Calendar.DAY_OF_MONTH, 28);
+		cal.set(Calendar.MONTH, Calendar.JUNE);
+		cal.set(Calendar.DAY_OF_MONTH, 28);
 		cal.set(Calendar.HOUR_OF_DAY, 23);
 		cal.set(Calendar.MINUTE, 59);
 		cal.set(Calendar.SECOND, 59);

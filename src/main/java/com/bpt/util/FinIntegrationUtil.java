@@ -1,4 +1,9 @@
-package com.bpt.fin.integration;
+package com.bpt.util;
+
+import com.bpt.fin.integration.exception.FinIntegrationDocTypeNotDefinedException;
+import com.bpt.fin.integration.exception.FinIntegrationInvTypeNotDefinedException;
+import com.bpt.fin.integration.exception.FinIntegrationResourceRefNotDefinedException;
+import com.bpt.fin.integration.exception.FinIntegrationVesselNotDefinedException;
 
 public class FinIntegrationUtil {
 	public static String getArApAccount(String docType, String invType) throws FinIntegrationDocTypeNotDefinedException, FinIntegrationInvTypeNotDefinedException{

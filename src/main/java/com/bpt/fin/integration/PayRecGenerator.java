@@ -1,4 +1,4 @@
-package com.bpt;
+package com.bpt.fin.integration;
 
 import java.lang.reflect.InvocationTargetException;
 import java.util.Calendar;
@@ -13,11 +13,11 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Configuration;
 
 import com.bpt.entity.PayRecIntegrationData;
-import com.bpt.fin.integration.PostFlagConst;
 import com.bpt.service.FinPostingLogService;
 import com.bpt.service.PayRecPostingEntryService;
 import com.constant.FinIntegrationPayRecConst;
 import com.constant.FinPostingTypeConst;
+import com.constant.PostFlagConst;
 
 @Configuration
 public class PayRecGenerator implements FinGenerator {
@@ -59,16 +59,16 @@ public class PayRecGenerator implements FinGenerator {
 		Date date = new Date(System.currentTimeMillis());
 		Calendar cal = Calendar.getInstance();
 		cal.setTime(date);
-//		cal.set(Calendar.MONTH, Calendar.MAY);
-//		cal.set(Calendar.DAY_OF_MONTH, 1);
+		cal.set(Calendar.MONTH, Calendar.MAY);
+		cal.set(Calendar.DAY_OF_MONTH, 1);
 		cal.set(Calendar.HOUR_OF_DAY, 0);
 		cal.set(Calendar.MINUTE, 0);
 		cal.set(Calendar.SECOND, 0);
 		cal.set(Calendar.MILLISECOND, 0);
 		Date startDate = cal.getTime();
 		
-//		cal.set(Calendar.MONTH, Calendar.JUNE);
-//		cal.set(Calendar.DAY_OF_MONTH, 28);
+		cal.set(Calendar.MONTH, Calendar.JUNE);
+		cal.set(Calendar.DAY_OF_MONTH, 28);
 		cal.set(Calendar.HOUR_OF_DAY, 23);
 		cal.set(Calendar.MINUTE, 59);
 		cal.set(Calendar.SECOND, 59);

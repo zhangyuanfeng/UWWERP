@@ -1,4 +1,4 @@
-package com.bpt.fin.integration;
+package com.constant;
 
 public class PostFlagConst {
 	public static Integer Pending_File_Gen = 0;
