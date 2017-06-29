@@ -220,7 +220,7 @@ public class ReceivePayMentWindow extends Window implements SelectContractAfter 
 		contractIdBox.setItemCaptionPropertyId("contractId");
 		contractIdBox.setEnabled(false);
 		contractIdBox.setRequired(true);
-		contractIdBox.setRequiredError("Contract Date can not be null");
+		contractIdBox.setRequiredError("Contract Ref can not be null");
 		selectBtn = new Button("Select");
 		contractIdBox.addStyleName("erp-form-control");
 		selectBtn.addStyleName("erp-btn erp-primary");
@@ -239,7 +239,7 @@ public class ReceivePayMentWindow extends Window implements SelectContractAfter 
 		editGrid.addComponent(modeLabel, 0, 3);
 		modeBox = new ComboBox();
 		modeBox.setRequired(true);
-		modeBox.setRequiredError("Mode Date can not be null");
+		modeBox.setRequiredError("Mode can not be null");
 		List<Item> modeList = itemService.findByGroup(ItemConstants.Export_Payment_Type);
 		itemContainer = new BeanItemContainer<Item>(Item.class);
 		itemContainer.addAll(modeList);
@@ -316,6 +316,28 @@ public class ReceivePayMentWindow extends Window implements SelectContractAfter 
 			accountBox.setItemCaptionPropertyId("accountNo");
 		});
 		
+		paymentDate.addValueChangeListener(e1 -> {
+			try {
+				paymentDate.validate();
+				submitBtn.setEnabled(true);
+			} catch (InvalidValueException e2) {
+				NotificationUtil.error(e2.getMessage());
+				paymentDate.setValidationVisible(true);
+				submitBtn.setEnabled(false);
+			}
+		});
+		
+		accountBox.addValueChangeListener(e1 -> {
+			try {
+				accountBox.validate();
+				submitBtn.setEnabled(true);
+			} catch (InvalidValueException e2) {
+				NotificationUtil.error(e2.getMessage());
+				accountBox.setValidationVisible(true);
+				submitBtn.setEnabled(false);
+			}
+		});
+		
 		contractIdBox.addValueChangeListener(e1 -> {
 			try {
 				contractIdBox.validate();
@@ -350,50 +372,31 @@ public class ReceivePayMentWindow extends Window implements SelectContractAfter 
 		});
 
 		submitBtn.addClickListener(e -> {
-			contractIdBox.addValueChangeListener(e1 -> {
-				try {
-					counterPartyBox.validate();
-					amount.validate();
-					currencyBox.validate();
-					bankBox.validate();
-					accountBox.validate();
-					paymentDate.validate();
-					contractIdBox.validate();
-					modeBox.validate();
-				} catch (InvalidValueException e2) {
-					NotificationUtil.error(e2.getMessage());
-					
-					counterPartyBox.setValidationVisible(true);
-					amount.setValidationVisible(true);
-					currencyBox.setValidationVisible(true);
-					bankBox.setValidationVisible(true);
-					accountBox.setValidationVisible(true);
-					paymentDate.setValidationVisible(true);
-					contractIdBox.setValidationVisible(true);
-					modeBox.setValidationVisible(true);
-					
-					submitBtn.setEnabled(true);
-					
-					return;
-				}
-			});
-			if (modeBox.getValue() == null) {
-				NotificationUtil.error("Payment Mode can not be bull");
-				return;
-			}
-
-			if (counterPartyBox.getValue() == null) {
-				NotificationUtil.error("Counter Party can not be null！");
-				return;
-			}
-
-			if (currencyBox.getValue() == null) {
-				NotificationUtil.error("Currency can not be bull");
-				return;
-			}
-
-			if (amount.getValue().equals("")) {
-				NotificationUtil.error("Amount can not be bull");
+			submitBtn.setEnabled(false);
+			
+			try {
+				counterPartyBox.validate();
+				amount.validate();
+				currencyBox.validate();
+				bankBox.validate();
+				accountBox.validate();
+				paymentDate.validate();
+				contractIdBox.validate();
+				modeBox.validate();
+			} catch (InvalidValueException e2) {
+				NotificationUtil.error(e2.getMessage());
+				
+				counterPartyBox.setValidationVisible(true);
+				amount.setValidationVisible(true);
+				currencyBox.setValidationVisible(true);
+				bankBox.setValidationVisible(true);
+				accountBox.setValidationVisible(true);
+				paymentDate.setValidationVisible(true);
+				contractIdBox.setValidationVisible(true);
+				modeBox.setValidationVisible(true);
+				
+				submitBtn.setEnabled(true);
+				
 				return;
 			}
 
@@ -423,11 +426,6 @@ public class ReceivePayMentWindow extends Window implements SelectContractAfter 
 			contractPayment.setCreateTime(new Date());
 			contractPayment.setPaymentDate(paymentDate.getValue());
 			contractPayment.setLc(lc);
-
-			if (contractIdBox.getValue() == null) {
-				NotificationUtil.error("Contract Ref can not be bull");
-				return;
-			}
 
 			Item ig = (Item) modeBox.getValue();
 			contractPayment.setPaymentTerm(ig);
