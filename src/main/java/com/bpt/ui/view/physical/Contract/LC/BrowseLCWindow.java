@@ -1,6 +1,5 @@
 package com.bpt.ui.view.physical.Contract.LC;
 
-
 import java.text.SimpleDateFormat;
 import java.util.List;
 
@@ -11,16 +10,19 @@ import com.bpt.entity.Letterofcredit;
 import com.bpt.entity.LetterofcreditHist;
 import com.bpt.entity.User;
 import com.bpt.service.LetterofcreditHistoryService;
+import com.bpt.service.LetterofcreditHistoryService;
+import com.bpt.ui.view.physical.Contract.BrowContractDetailWindow;
+import com.bpt.util.NumberUtils;
 import com.constant.StringConstants;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.ui.Button;
 import com.vaadin.ui.Label;
 import com.vaadin.ui.TabSheet;
 import com.vaadin.ui.Table;
+import com.vaadin.ui.Table.ColumnGenerator;
 import com.vaadin.ui.UI;
 import com.vaadin.ui.VerticalLayout;
 import com.vaadin.ui.Window;
-import com.vaadin.ui.Table.ColumnGenerator;
 
 @SuppressWarnings("serial")
 public class BrowseLCWindow extends Window {
@@ -42,7 +44,7 @@ public class BrowseLCWindow extends Window {
 		setModal(true);
 		setCaption(StringConstants.Browse);
 		setHeight("600px");
-		
+
 		VerticalLayout mainLayout = new VerticalLayout();
 		mainLayout.setMargin(true);
 		mainLayout.setSizeFull();
@@ -118,7 +120,6 @@ public class BrowseLCWindow extends Window {
 		table.setVisibleColumns("version", "updateUser", "updateTime", "action");
 		return table;
 	}
-
 
 	public void initBrowseData(Letterofcredit lc) {
 		lcInfoCard.initData(lc);

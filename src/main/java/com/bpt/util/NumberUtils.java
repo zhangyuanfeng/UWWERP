@@ -136,6 +136,25 @@ public abstract class NumberUtils {
 			return "";
 		}
 		
+		DecimalFormat decimalFormat = getDecimalFormat(num, setSeparate);
+		
+		return decimalFormat.format(num);
+	}
+	
+	/**
+	 * getDecimalFormat
+	 * @param classType
+	 * @param newValue
+	 * @param setSeparate
+	 * @return
+	 */
+	public static DecimalFormat getDecimalFormat(Number num, boolean setSeparate) {
+		DecimalFormat decimalFormat = new DecimalFormat("#");
+
+		if (num == null ) {
+			return decimalFormat;
+		}
+		
 		Class<?> classType = Double.class;
 		BigDecimal dou = new BigDecimal(0);
 		
@@ -159,48 +178,18 @@ public abstract class NumberUtils {
 			classType = Double.class;
 			dou = new BigDecimal(num.doubleValue());
 		} else {
-			return "";
-		}
-		
-		if (setSeparate) {
-			DecimalFormat decimalFormat = getDecimalFormat(classType, dou.toString(), true);
-			
-			return decimalFormat.format(num);
-		}
-		
-		return dou.toString();
-	}
-	
-	/**
-	 * getDecimalFormat
-	 * @param classType
-	 * @param newValue
-	 * @param setSeparate
-	 * @return
-	 */
-	public static DecimalFormat getDecimalFormat(Class<?> classType, String newValue, boolean setSeparate) {
-		DecimalFormat decimalFormat = new DecimalFormat("#");
-
-		if (newValue == null || newValue.equals("")) {
 			return decimalFormat;
 		}
 
-		if (Pattern.matches("^\\s+$", newValue)) {
-			return decimalFormat;
-		}
-
-		String[] arr = newValue.split("\\.");
+		int precision = getPrecision(num);
+		
+		String[] arr = dou.setScale(precision, BigDecimal.ROUND_HALF_UP).toString().split("\\.");
 		String iPattern = getPattern(arr[0].length(), setSeparate);
 
 		if (classType == Short.class || classType == Integer.class || classType == Long.class) {
 			decimalFormat = new DecimalFormat(iPattern);
 
 			return decimalFormat;
-		}
-
-		int precision = 2;
-		if (arr.length > 1) {
-			precision = arr[1].length();
 		}
 
 		if (classType == Float.class || classType == Double.class) {
@@ -235,4 +224,49 @@ public abstract class NumberUtils {
         
         return sb.toString();
     }
+	
+	/**
+	 * 获取有效小数位数
+	 * @param num
+	 * @return
+	 */
+	private static int getPrecision(Number num) {
+		if (num instanceof Short) {
+			return 0;
+		}
+		else if (num instanceof Integer) {
+			return 0;
+		}
+		else if (num instanceof Long) {
+			return 0;
+		}
+		else if (num instanceof Float) {
+			float f = num.floatValue();
+			BigDecimal i = new BigDecimal(f).setScale(0, BigDecimal.ROUND_DOWN);
+			int n = 0;
+			while (f != i.floatValue()) {
+				f = f * 10;
+				i = new BigDecimal(f).setScale(0, BigDecimal.ROUND_DOWN);
+				
+				n ++;
+			}
+			
+			return n;
+		}
+		else if (num instanceof Double) {
+			double d = num.doubleValue();
+			BigDecimal i = new BigDecimal(d).setScale(0, BigDecimal.ROUND_DOWN);
+			int n = 0;
+			while (d != i.doubleValue()) {
+				d = d * 10;
+				i = new BigDecimal(d).setScale(0, BigDecimal.ROUND_DOWN);
+				
+				n ++;
+			}
+			
+			return n;
+		} else {
+			return 0;
+		}
+	}
 }

@@ -198,8 +198,6 @@ public class AddLCResourceWindow extends Window {
 
 
 	public void initData(){
-		DecimalFormat qtyFormat = new DecimalFormat("############0.000");
-		
 		table.removeAllItems();
 		tableIds = 1;
 		for(Contractresource resourceDetail:ResourceList){
@@ -217,7 +215,7 @@ public class AddLCResourceWindow extends Window {
 				brand.setValue(resourceDetail.getCommodity().getName());
 			Label quantity = new Label("0.0");
 			if (resourceDetail.getQuantity() != null)
-				quantity.setValue(qtyFormat.format(resourceDetail.getQuantity()));
+				quantity.setValue(NumberUtils.numberToString(resourceDetail.getQuantity(), true));
 			Item stausBank = itemService.findById(ItemConstants.ITEM_LC_BANK_REJECT);
 			Item stausCancel = itemService.findById(ItemConstants.ITEM_LC_BANK_Cancel);
 			
@@ -233,7 +231,7 @@ public class AddLCResourceWindow extends Window {
 			}
 			if(used !=null)
 					bal = bal - used;
-			Label balquantity = new Label(qtyFormat.format(bal));
+			Label balquantity = new Label(NumberUtils.numberToString(bal));
 			
 			if (bal.doubleValue() <= 0)
 				select.setEnabled(false);

@@ -1,6 +1,5 @@
 package com.bpt.ui.view.physical.Contract.LC;
 
-import java.text.DecimalFormat;
 import java.text.SimpleDateFormat;
 import java.util.HashSet;
 import java.util.List;
@@ -37,8 +36,8 @@ import com.vaadin.ui.GridLayout;
 import com.vaadin.ui.HorizontalLayout;
 import com.vaadin.ui.Label;
 import com.vaadin.ui.Table;
-import com.vaadin.ui.VerticalLayout;
 import com.vaadin.ui.Table.ColumnGenerator;
+import com.vaadin.ui.VerticalLayout;
 
 @SuppressWarnings("serial")
 @Component
@@ -98,7 +97,6 @@ public class LcInfoCard extends CustomComponent {
 
 	public void initData(Letterofcredit letterofcredit) {
 		SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
-		DecimalFormat df = new DecimalFormat("#.00");
 
 		ImportedLabel.setValue(letterofcredit.getImported());
 		if (letterofcredit.getRequestDate() != null)
@@ -143,7 +141,7 @@ public class LcInfoCard extends CustomComponent {
 		if (letterofcredit.getPlaceOfExpiry() != null)
 			PlaceOfExpiryLabel.setValue(letterofcredit.getPlaceOfExpiry().getName());
 		if (letterofcredit.getLcAmount() != null) {
-			LCAmountLabel.setValue(df.format(letterofcredit.getLcAmount()));
+			LCAmountLabel.setValue(NumberUtils.numberToString(letterofcredit.getLcAmount(), true));
 		}
 		if (letterofcredit.getUsanceDays() != null)
 			UsanceDaysLabel.setValue(letterofcredit.getUsanceDays().toString());
@@ -557,7 +555,7 @@ public class LcInfoCard extends CustomComponent {
 			@Override
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
 				LcResourceMapping elementData = (LcResourceMapping) itemId;
-				return new Label(NumberUtils.doubleToString(elementData.getResource().getQuantity()));
+				return new Label(NumberUtils.numberToString(elementData.getResource().getQuantity(), true));
 
 			}
 		});
@@ -568,7 +566,7 @@ public class LcInfoCard extends CustomComponent {
 				LcResourceMapping elementData = (LcResourceMapping) itemId;
 
 				StringBuffer sb = new StringBuffer();
-				sb.append(NumberUtils.doubleToString(elementData.getQunatity()));
+				sb.append(NumberUtils.numberToString(elementData.getQunatity(), true));
 				if (elementData.getPositiveTolerance() != null)
 					sb.append(" ").append("+").append(NumberUtils.doubleToString(elementData.getPositiveTolerance()))
 							.append("%");
@@ -585,7 +583,7 @@ public class LcInfoCard extends CustomComponent {
 			@Override
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
 				LcResourceMapping elementData = (LcResourceMapping) itemId;
-				return new Label(NumberUtils.doubleToString(elementData.getProvisionalPrice()));
+				return new Label(NumberUtils.numberToString(elementData.getProvisionalPrice(), true));
 
 			}
 		});
