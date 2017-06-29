@@ -223,16 +223,24 @@ public class MyRejectTaskView extends CustomComponent implements BaseView,LCFina
 			} else if (costType.equals("LC")) {
 				refNo = lcService.findResourceRefByLcId(NumberUtils.parseInt(costId));
 				// 资源编号-LC
-				LcResourceMapping lcresourceMapping = lcResourceService.findById(NumberUtils.parseInt(costId));
-				if(lcresourceMapping!=null){
-					resourceRefNo = lcresourceMapping.getResource().getResourceRef();
-					// 货种-LC
-					commidityName = lcresourceMapping.getResource().getCommodity().getShortName();
-					// 船名-LC
-					ContractShipmentEvent contractShipmentEvent = contractShipmentEventService.findByContractresourceAndEventName(lcresourceMapping.getResource(), "Vessel Nomination");
-					if(contractShipmentEvent!= null && contractShipmentEvent.getVessel()!=null){
-						vesselName = contractShipmentEvent.getVessel().getName();
+				List<LcResourceMapping> lcresourceMappings = lcResourceService.findByLetterofcredit(lcService.findById(NumberUtils.parseInt(costId)));
+				if(lcresourceMappings.size()>0){
+					for(LcResourceMapping lcresourceMapping : lcresourceMappings){
+						resourceRefNo = resourceRefNo + "/" + lcresourceMapping.getResource().getResourceRef();
+						// 货种-LC
+						commidityName = commidityName + "/" + lcresourceMapping.getResource().getCommodity().getShortName();
+						// 船名-LC
+						ContractShipmentEvent contractShipmentEvent = contractShipmentEventService.findByContractresourceAndEventName(lcresourceMapping.getResource(), "Vessel Nomination");
+						if(contractShipmentEvent!= null && contractShipmentEvent.getVessel()!=null){
+							vesselName = vesselName + "/" + contractShipmentEvent.getVessel().getName();
+						}
 					}
+					if(resourceRefNo.length() > 0)
+						resourceRefNo = resourceRefNo.substring(1, resourceRefNo.length());
+					if(vesselName.length() > 0)
+						vesselName = vesselName.substring(1, vesselName.length());
+					if(commidityName.length() > 0)
+						commidityName = commidityName.substring(1, commidityName.length());
 				}
 			} else if (costType.equals("Payment")) {
 				Set<String> resourceNoSet = new HashSet<String>();

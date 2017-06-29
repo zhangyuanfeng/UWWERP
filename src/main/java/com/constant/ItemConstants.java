@@ -433,6 +433,8 @@ public class ItemConstants {
 
 	// 出口付款类型
 	public static final int Export_Payment_Type = 73;
+	
+	public static final int ITEM_PAYMENTTYPE_TT = 354;
 
 	// 出口LC银行
 	public static final int Export_LC_Bank = 344;

@@ -273,7 +273,7 @@ public class ReceivePayMentWindow extends Window implements SelectContractAfter 
 
 		modeBox.addValueChangeListener(e -> {
 			if (modeBox.getValue() != null) {
-				if ("TT".equals(modeBox.getValue().toString())) {
+				if (((Item)modeBox.getValue()).getId() == ItemConstants.ITEM_PAYMENTTYPE_TT ) {
 					selectBtn.setEnabled(false);
 					contractIdBox.setRequired(false);
 				} else {
@@ -290,6 +290,11 @@ public class ReceivePayMentWindow extends Window implements SelectContractAfter 
 				return;
 			}
 
+			if(!(((Item)modeBox.getValue()).getId() == ItemConstants.ITEM_PAYMENTTYPE_TT) && contractIdBox.getValue()==null){
+				NotificationUtil.error("Contract Ref can not be bull");
+				return;
+			}
+			
 			if (counterPartyBox.getValue() == null) {
 				NotificationUtil.error("Counter Party can not be null！");
 				return;
