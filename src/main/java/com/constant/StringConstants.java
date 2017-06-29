@@ -1391,4 +1391,8 @@ public class StringConstants {
 	
 	//分页固定页长
 	public static final int PAGE_LENGTH = 25;
+	
+	//Cost加总金额
+	public static final String Cost_Amount = "Cost Total Amount";
+	
 }

@@ -70,7 +70,8 @@ public class InvoiceApproveView extends CustomComponent implements LinkInvoiceSe
 	private Label InvoiceDateValue;
 	private Label detailValue;
 	private Label paymentRoleValue;
-
+	private Label costAmountValue;
+	
 	// private ItemService itemService;
 
 	// private CompanyService companyService;
@@ -175,7 +176,7 @@ public class InvoiceApproveView extends CustomComponent implements LinkInvoiceSe
 		mainLayout.addComponent(headgridLayout);
 		//-----------------------------------------------------------------
 		// 表单布局
-		GridLayout gridLayout = new GridLayout(6, 4);
+		GridLayout gridLayout = new GridLayout(6, 5);
 		gridLayout.addStyleName("erp-form-view");
 		gridLayout.setWidth("100%");
 
@@ -243,9 +244,17 @@ public class InvoiceApproveView extends CustomComponent implements LinkInvoiceSe
 		paymentRoleValue = new Label();
 		paymentRoleValue.addStyleName("erp-form-control");
 		gridLayout.addComponent(paymentRoleValue, 5, 2);
+		
+		Label costAmount = new Label(StringConstants.Cost_Amount);
+		costAmount.addStyleName("erp-control-label");
+		gridLayout.addComponent(costAmount, 0, 3);
+		costAmountValue = new Label();
+		costAmountValue.addStyleName("erp-form-control");
+		gridLayout.addComponent(costAmountValue, 1, 3);
+		
 
 		Label costDetail = new Label(StringConstants.Cost_Detail);
-		gridLayout.addComponent(costDetail, 0, 3);
+		gridLayout.addComponent(costDetail, 0, 4);
 
 		/*
 		 * Button edit = new Button("Add Cost"); gridLayout.addComponent(edit,
@@ -255,7 +264,7 @@ public class InvoiceApproveView extends CustomComponent implements LinkInvoiceSe
 
 		table = new Table();
 		table.addStyleName("erp-table erp-table-striped");
-		table.setColumnHeader("contractRef", StringConstants.CONTRACT_REFERENCE);
+		table.setColumnHeader("contractRef", StringConstants.CONTRACT_REF);
 		table.setColumnHeader("resrouceRef", StringConstants.RESOURCE_REF);
 		table.setColumnHeader("costId", StringConstants.Cost_ID);
 		table.setColumnHeader("costType", StringConstants.Cost_Type);
@@ -577,6 +586,7 @@ public class InvoiceApproveView extends CustomComponent implements LinkInvoiceSe
 		j = 1;
 		// Remove table里的item
 		table.removeAllItems();
+		Double costAmt = 0d;
 		for (ContractInvoiceDetail invoiceDetail : InvoiceDetailList) {
 			if (invoiceDetail.getContractCost() == null) {
 				continue;
@@ -603,9 +613,10 @@ public class InvoiceApproveView extends CustomComponent implements LinkInvoiceSe
 
 			Label counterParty = new Label(contractCost.getCompany().getCompanyCode());
 
-			Double amountValue = contractCost.getAmount() == null ? 0D : contractCost.getAmount();
-			Label amount = new Label(df.format(amountValue));
-
+			Double amtValue = contractCost.getAmount() == null ? 0D : contractCost.getAmount();
+			costAmt += amtValue;
+			Label amount = new Label(df.format(amtValue));
+			
 			Double pg = invoiceDetail.getPercentage() == null ? 0D : invoiceDetail.getPercentage();
 			Label percentage = new Label(df.format(pg));
 
@@ -662,6 +673,7 @@ public class InvoiceApproveView extends CustomComponent implements LinkInvoiceSe
 		}
 		table.setPageLength(table.getItemIds().size());
 
+		
 		// Double amount = contractInvoice.getAmount();
 		// AmountValue.setValue(amount.toString());
 		InvoiceTypeValue.setValue(contractInvoice.getInvoiceType().getName());
@@ -685,6 +697,9 @@ public class InvoiceApproveView extends CustomComponent implements LinkInvoiceSe
 		}
 //		calculateAmount();
 		AmountValue.setValue(df.format(contractInvoice.getAmount()));
+		
+		costAmountValue.setValue(df.format(costAmt));
+		
 		
 		contractEventFileContainer.removeAllItems();
 		contractEventFileContainer
