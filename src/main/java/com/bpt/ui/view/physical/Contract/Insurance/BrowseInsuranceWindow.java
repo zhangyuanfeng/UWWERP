@@ -117,8 +117,8 @@ public class BrowseInsuranceWindow extends Window {
 			issueDateLabel.setValue(format.format(insurance.getIssueDate()));
 		if (insurance.getCompany() != null)
 			companyLabel.setValue(insurance.getCompany().getCompanyName());
-		if (insurance.getResourceCost() != null) {
-			ContractCostVo vo = new ContractCostVo(insurance.getResourceCost());
+		if (insurance.getInsuranceCost() != null) {
+			ContractCostVo vo = new ContractCostVo(insurance.getInsuranceCost());
 			resourceCostLabel.setValue(vo.getDesc());
 		}
 		// insuranceCostLabel.setValue(insurance.getInsuranceCost());

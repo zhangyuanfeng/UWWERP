@@ -35,7 +35,7 @@ public class InsurqnceRequest {
 	             +" ir.payment_date AS payDate,"
 	             +" ir.compensate_record AS compensateRecord,"
 	             +" icc.invoiceRef,"
-	             +" ir.resource_cost_id,"
+//	             +" ir.insurance_cost_id,"
 	             +" icc.amount, "
 	             +" co.contract_id as contractRef"
         +"	FROM  insurance  ir"
@@ -56,7 +56,7 @@ public class InsurqnceRequest {
 	    +"          LEFT JOIN contract_invoice_detail cid  on cid.cost_id=cs.id"
 	    +"          LEFT JOIN contract_invoice  ci on ci.id=cid.invoice_id"
 	    +"           group by cs.id ) as icc"
-	    +"       on icc.id=ir.resource_cost_id";
+	    +"       on icc.id=ir.insurance_cost_id";
 		
 		if(insuranceRespond!=null){
 			sql+=" where 1=1 ";

@@ -1,12 +1,15 @@
 package com.bpt.ui.view.physical.Contract.Cost.search;
 
 import java.text.SimpleDateFormat;
+import java.util.ArrayList;
 import java.util.List;
 
 import javax.annotation.PostConstruct;
 
+import org.activiti.engine.HistoryService;
 import org.activiti.engine.RuntimeService;
 import org.activiti.engine.TaskService;
+import org.activiti.engine.history.HistoricProcessInstance;
 import org.activiti.engine.task.Task;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
@@ -29,6 +32,7 @@ import com.bpt.ui.view.physical.Contract.Cost.BrowseContractCostWindow;
 import com.bpt.ui.view.physical.Contract.Cost.ComodityCostWindows;
 import com.bpt.ui.view.physical.Contract.Cost.CostDecorator;
 import com.bpt.ui.view.physical.Contract.Cost.CostView;
+import com.bpt.ui.view.physical.Contract.log.LogWindow;
 import com.bpt.util.NotificationUtil;
 import com.constant.ItemConstants;
 import com.constant.StringConstants;
@@ -73,6 +77,8 @@ public class CostSearch extends CustomComponent {
 	private TaskService taskService;
 	@Autowired
 	private RuntimeService runtimeService;
+	@Autowired
+	private HistoryService historyService;
 
 	private CostView costView;
 	private MenuBar statusMenuBar;
@@ -220,6 +226,39 @@ public class CostSearch extends CustomComponent {
 						addCostWindow.initEditData(contractCost, null);
 						addCostWindow.setWidth("1200");
 						UI.getCurrent().addWindow(addCostWindow);
+					});
+				}
+				//Query 历史流程查询
+				if(costResponse.getStatusName().equals("Pending Approval")){
+					Button queryBtn = new Button("Query");
+					operationLayout.addComponent(queryBtn);
+					queryBtn.addStyleName("link erp-txt-blue");
+					queryBtn.addClickListener((e)->{
+						
+						List<HistoricProcessInstance> contractHistoricProcessInstances = new ArrayList<>();
+						contractHistoricProcessInstances.addAll(
+								historyService
+								.createHistoricProcessInstanceQuery()
+								// 流程定义名称
+								.processDefinitionKey("CostConfirm")
+								// 数据类型
+								.variableValueEquals("eventType", "Cost")
+								// 数据主键
+								.variableValueEquals("eventId", costResponse.getCostId().toString()).list());
+						contractHistoricProcessInstances.addAll(
+								historyService
+								.createHistoricProcessInstanceQuery()
+								// 流程定义名称
+								.processDefinitionKey("ComodityCostConfirm")
+								// 数据类型
+								.variableValueEquals("eventType", "ComodityCost")
+								// 数据主键
+								.variableValueEquals("eventId", costResponse.getCostId().toString()).list());
+						for(HistoricProcessInstance historicProcessInstance : contractHistoricProcessInstances){
+							Window window = context.getBean(LogWindow.class, historicProcessInstance);
+							UI.getCurrent().addWindow(window);
+						}
+						
 					});
 				}
 

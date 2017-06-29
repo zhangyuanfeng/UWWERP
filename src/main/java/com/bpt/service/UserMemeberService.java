@@ -14,6 +14,7 @@ import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 
 import com.bpt.entity.CompanyTeam;
+import com.bpt.entity.Item;
 import com.bpt.entity.User;
 import com.bpt.entity.UserMemeber;
 import com.bpt.repository.UserMemeberRepository;
@@ -38,7 +39,11 @@ public class UserMemeberService {
 	public UserMemeber findByUserAndTeam(User user, CompanyTeam team) {
 		return userMemeberRepository.findByUserAndTeam(user, team);
 	}
-
+	
+	public Integer countByUserAndRole(User user, Item role) {
+		return userMemeberRepository.countByUserAndRole(user, role);
+	}
+	
 	public List<UserMemeber> findAll() {
 		return userMemeberRepository.findAll();
 	}
@@ -183,10 +188,10 @@ public class UserMemeberService {
 		identityService.deleteMembership(userId, groupId + "03");
 		int id = userMemeber.getRole().getId();
 		if (id == ItemConstants.ITEM_ADMIN) {
-			groupId = groupId + "01";
+			groupId = groupId + "03";
 		}
 		if (id == ItemConstants.ITEM_MEMBER) {
-			groupId = groupId + "03";
+			groupId = groupId + "01";
 		}
 		if (id == ItemConstants.ITEM_MANAGER) {
 			groupId = groupId + "02";

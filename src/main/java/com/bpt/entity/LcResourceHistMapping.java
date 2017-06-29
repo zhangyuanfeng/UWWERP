@@ -53,6 +53,28 @@ public class LcResourceHistMapping implements Serializable {
 	@Column(name = "latest_shipment_date")
 	private Date latestShipmentDate;
 
+	@Column(name = "provisional_price")
+	private Double provisionalPrice;
+
+	@Column(name = "moisture")
+	private Double moisture;
+
+	public Double getProvisionalPrice() {
+		return provisionalPrice;
+	}
+
+	public void setProvisionalPrice(Double provisionalPrice) {
+		this.provisionalPrice = provisionalPrice;
+	}
+
+	public Double getMoisture() {
+		return moisture;
+	}
+
+	public void setMoisture(Double moisture) {
+		this.moisture = moisture;
+	}
+
 	public LcResourceHistMapping() {
 	}
 
@@ -167,7 +189,8 @@ public class LcResourceHistMapping implements Serializable {
 		this.PositiveTolerance = lcMap.getPositiveTolerance();
 		this.NegativeTolerance = lcMap.getNegativeTolerance();
 		this.ProvisionalPriceCalculation = lcMap.getProvisionalPriceCalculation();
-
+		this.moisture=lcMap.getMoisture();
+		this.provisionalPrice=lcMap.getProvisionalPrice();
 	}
 
 }

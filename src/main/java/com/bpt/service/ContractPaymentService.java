@@ -61,6 +61,10 @@ public class ContractPaymentService {
 		contractPaymentRepository.delete(contract);
 	}
 	
+	public ContractPayment findByPaymentRef(String paymentRef){
+		return contractPaymentRepository.findByPaymentRef(paymentRef);
+	}
+	
 	/**
 	 * PaymentRef自动生成
 	 * 生成规则如下

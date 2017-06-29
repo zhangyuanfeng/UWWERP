@@ -94,8 +94,6 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 	private Item currencyItem;
 	private ComboBox CurrencyValue;
 	private ComboBox PaymentTermsValue;
-	private ComboBox BankValue;
-	private ComboBox AccountValue;
 	private ComboBox LCValue;
 	private Label StatusValue;
 	private DateField estimatePaymentDateValue;
@@ -136,6 +134,7 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 	private ApplicationContext context;
 
 	private Label ResourceRef;
+	private Label requestDateValue;
 
 	private Table table;
 	private Table attachmentTable;
@@ -328,72 +327,42 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 		gridLayout.addComponent(PaymentTerms, 4, 1);
 		gridLayout.addComponent(PaymentTermsValue, 5, 1);
 
-		Label Bank = new Label(StringConstants.Bank);
-		gridLayout.addComponent(Bank, 0, 2);
-		BankValue = new ComboBox();
-		gridLayout.addComponent(BankValue, 1, 2);
-
-		CounterpartyValue.addValueChangeListener(e -> {
-			List<Company> BankValueList = bankAccountService.findCompanyBank((Company) CounterpartyValue.getValue());
-			BeanItemContainer<Company> BankValueContainer = new BeanItemContainer<Company>(Company.class);
-			BankValueContainer.addAll(BankValueList);
-			BankValue.setContainerDataSource(BankValueContainer);
-			BankValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
-			BankValue.setItemCaptionPropertyId("companyCode");
-		});
-
-		Label Account = new Label(StringConstants.USER_ACCOUNT);
-		gridLayout.addComponent(Account, 2, 2);
-		AccountValue = new ComboBox();
-		gridLayout.addComponent(AccountValue, 3, 2);
-
-		BankValue.addValueChangeListener(e -> {
-			List<BankAccount> AccountValueList = bankAccountService
-					.findByCompanyAndBank((Company) CounterpartyValue.getValue(), (Company) BankValue.getValue());
-			BeanItemContainer<BankAccount> AccountValueContainer = new BeanItemContainer<BankAccount>(
-					BankAccount.class);
-			AccountValueContainer.addAll(AccountValueList);
-			AccountValue.setContainerDataSource(AccountValueContainer);
-			AccountValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
-			AccountValue.setItemCaptionPropertyId("accountNo");
-		});
-
+		
+		
+		Label estimatePaymentDate = new Label(StringConstants.Payment_Due_Date);
+		estimatePaymentDateValue = new DateField();
+		estimatePaymentDateValue.setDateFormat("yyyy-MM-dd");
+		gridLayout.addComponent(estimatePaymentDate, 0, 2);
+		gridLayout.addComponent(estimatePaymentDateValue, 1, 2);
+		
+		
 		Label Status = new Label(StringConstants.STATUS);
 		gridLayout.addComponent(Status, 4, 2);
 		StatusValue = new Label();
 		gridLayout.addComponent(StatusValue, 5, 2);
-
-		Label estimatePaymentDate = new Label(StringConstants.Payment_Due_Date);
-		estimatePaymentDateValue = new DateField();
-		estimatePaymentDateValue.setDateFormat("yyyy-MM-dd");
-		gridLayout.addComponent(estimatePaymentDate, 0, 3);
-		gridLayout.addComponent(estimatePaymentDateValue, 1, 3);
-
-		Label PaymentDate = new Label(StringConstants.Payment_Date);
-		PaymentDateValue = new DateField();
-		PaymentDateValue.setDateFormat("yyyy-MM-dd");
-		gridLayout.addComponent(PaymentDate, 2, 3);
-		gridLayout.addComponent(PaymentDateValue, 3, 3);
+		
 
 		Label createTime = new Label(StringConstants.Creat_Date);
+
         createTimeValue = new Label();
-        gridLayout.addComponent(createTime, 4, 3);
-        gridLayout.addComponent(createTimeValue, 5, 3);
+        gridLayout.addComponent(createTime, 2, 2);
+        gridLayout.addComponent(createTimeValue, 3, 2);
+
 
 		Label LCNo = new Label(StringConstants.LC_No);
 		LCValue = new ComboBox();
-		gridLayout.addComponent(LCNo, 0, 4);
-		gridLayout.addComponent(LCValue, 1, 4);
+		gridLayout.addComponent(LCNo, 0, 3);
+		gridLayout.addComponent(LCValue, 1, 3);
 
 		Label detail = new Label(StringConstants.Detail);
-		gridLayout.addComponent(detail, 2, 4);
+		gridLayout.addComponent(detail, 2, 3);
 		gridLayout.setComponentAlignment(detail, Alignment.MIDDLE_CENTER);
 		detailValue = new TextField();
 		detailValue.addValidator(new StringLengthValidator("The Detail must be 0-500 characters.", 0, 500, true));
-		gridLayout.addComponent(detailValue, 3, 4);
+		gridLayout.addComponent(detailValue, 3, 3);
 
 		Label payRole = new Label(StringConstants.Payment_Role);
-		gridLayout.addComponent(payRole, 4, 4);
+		gridLayout.addComponent(payRole, 4, 3);
 		payRoleBox = new ComboBox();
 		payRoleBox.setRequired(true);
 		payRoleBox.setRequiredError("Payment Role can not be null");
@@ -404,7 +373,7 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 		payRoleBox.setItemCaptionPropertyId("name");
 		itemContainer.addAll(payRoleList);
 		payRoleBox.setNullSelectionItemId("");
-		gridLayout.addComponent(payRoleBox, 5, 4);
+		gridLayout.addComponent(payRoleBox, 5, 3);
 		// ZCX payRoleBox的值改变事件
 		payRoleBox.addValueChangeListener(e ->{
 			// 获取当前paymentRole的值付给当前对象
@@ -672,10 +641,6 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 			else
 				contractPayment.setPaymentTerm((Item) PaymentTermsValue.getValue());
 
-			if (AccountValue.getValue() == null)
-				contractPayment.setBankAccount(null);
-			else
-				contractPayment.setBankAccount((BankAccount) AccountValue.getValue());
 
 			if (LCValue.getValue() == null)
 				contractPayment.setLc(null);
@@ -683,7 +648,6 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 				contractPayment.setLc((Letterofcredit) LCValue.getValue());
 
 			contractPayment.setPaymentDueDate(estimatePaymentDateValue.getValue());
-			contractPayment.setPaymentDate(PaymentDateValue.getValue());
 
 			if (payRoleBox.getValue() == null) {
 				NotificationUtil.error("Payment Role can not be null.");
@@ -808,10 +772,6 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 			else
 				contractPayment.setPaymentTerm((Item) PaymentTermsValue.getValue());
 
-			if (AccountValue.getValue() == null)
-				contractPayment.setBankAccount(null);
-			else
-				contractPayment.setBankAccount((BankAccount) AccountValue.getValue());
 
 			if (LCValue.getValue() == null)
 				contractPayment.setLc(null);
@@ -819,7 +779,6 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 				contractPayment.setLc((Letterofcredit) LCValue.getValue());
 
 			contractPayment.setPaymentDueDate(estimatePaymentDateValue.getValue());
-			contractPayment.setPaymentDate(PaymentDateValue.getValue());
 
 			if (payRoleBox.getValue() == null)
 				contractPayment.setPayRole(null);
@@ -1078,15 +1037,10 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 		PaymentTermsValue.setValue(contractPayment.getPaymentTerm());
 		StatusValue.setValue(contractPayment.getPaymentStatus().getName());
 		payRoleBox.setValue(contractPayment.getPayRole());
-		if (contractPayment.getBankAccount() != null) {
-			AccountValue.setValue(contractPayment.getBankAccount());
-			BankValue.setValue(contractPayment.getBankAccount().getBank());
-		}
 		estimatePaymentDateValue.setValue(contractPayment.getPaymentDueDate());
-		PaymentDateValue.setValue(contractPayment.getPaymentDate());
 		SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
-		if (contractPayment.getCreateTime() != null)
-            createTimeValue.setValue(sdf.format(contractPayment.getCreateTime()));
+		if (contractPayment.getRequestPaymentDate() != null)
+			requestDateValue.setValue(sdf.format(contractPayment.getRequestPaymentDate()));
 		if (contractPayment.getDetail() != null) {
 			detailValue.setValue(contractPayment.getDetail());
 		}

@@ -22,6 +22,8 @@ public interface ContractPaymentRepository extends CrudRepository<ContractPaymen
 	public ContractPayment findById(Integer id);
 
 	public String findPaymentRefById(Integer id);
+	
+	public ContractPayment findByPaymentRef(String paymentRef);
 
 	public List<ContractPayment> findByPaymentStatus(Item status);
 	

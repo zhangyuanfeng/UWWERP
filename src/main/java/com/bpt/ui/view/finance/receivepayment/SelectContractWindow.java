@@ -103,7 +103,9 @@ public class SelectContractWindow extends Window {
 			@Override
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
 				LcResourceMapping elementData = (LcResourceMapping) itemId;
-				return new Label(elementData.getResource().getCounterpartyResource().getResourceRef());
+				if(elementData.getResource().getCounterpartyResource() != null)
+					return new Label(elementData.getResource().getCounterpartyResource().getResourceRef());
+				return null;
 
 			}
 		});

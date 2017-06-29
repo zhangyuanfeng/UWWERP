@@ -9,6 +9,9 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.RowMapper;
 import org.springframework.stereotype.Service;
 
+import com.bpt.entity.User;
+import com.vaadin.server.VaadinSession;
+
 @Service
 public class ContractRequest {
 
@@ -42,7 +45,11 @@ public class ContractRequest {
 				+ " left join country cu on cu.id= m.country_id "
 				+ " GROUP BY r.contract_id )as cr on  cr.contract_id = c.id ";
 
-		sql += " WHERE (cs.status_name like 'Contract%')";
+		sql += " WHERE ( c.trader_id = '"
+				+ contractRespond.getCreateBy().toString() + "' OR "+contractRespond.getCreateBy().toString()+" in (select um.user_id from user_memeber um WHERE "
+ 				+" um.team_id = 1 or um.team_id = 3 or um.team_id = c.profit_center_id or team_id = c.cost_center) ) ";
+		
+		sql += " AND (cs.status_name like 'Contract%')";
 
 		String sqql = "";
 

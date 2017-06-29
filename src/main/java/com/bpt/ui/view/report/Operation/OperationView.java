@@ -47,23 +47,20 @@ import com.vaadin.ui.themes.Reindeer;
 @UIScope
 @SpringView(name = OperationView.OPERATION_VIEW)
 public class OperationView extends CustomComponent implements BaseView {
+
 	public final static String OPERATION_VIEW = "OperationView";
 	@Autowired
 	private ReportService reportService;
 	@Autowired
 	private ApplicationContext context;
-	
+
 	private PagedFilterTable<IndexedContainer> pagedFilterTable;
-	
+
 	/**
 	 * 列名
 	 */
 	// private List<String> tabs = null;
 	private Map<String, Object> tabsMap = new LinkedHashMap<String, Object>();
-	/**
-	 * 需要传给filterTable.setVisibleColumns的数组
-	 */
-	private String[] stringTabs = null;
 
 	/**
 	 * 数据集合
@@ -73,7 +70,11 @@ public class OperationView extends CustomComponent implements BaseView {
 	 * 元素集合
 	 */
 	private List<Map<String, Object>> elementDatas = null;
-	
+	/**
+	 * BUY对应SELL集合
+	 */
+	private List<Map<String, Object>> sellDatas = null;
+
 	private TableExport tableExport;
 
 	@PostConstruct
@@ -93,7 +94,7 @@ public class OperationView extends CustomComponent implements BaseView {
 		mainLayout.setExpandRatio(ts, 1);
 
 		ts.addTab(buildPagedTableTab(), "Operation Report");
-		
+
 		mainLayout.addComponent(buildActionLayout());
 
 		// setContent(mainLayout);
@@ -104,11 +105,12 @@ public class OperationView extends CustomComponent implements BaseView {
 	/**
 	 * 查询和处理数据
 	 */
-	@SuppressWarnings("rawtypes")
 	private void ProcessingData(String fileName) {
 		// 获取所需数据
 		datas = reportService.findMapObj(fileName);
 		elementDatas = reportService.findMapObj(StringConstants.ELEMENT_Report_Query);
+		sellDatas = reportService.findMapObj(StringConstants.OPERATION_BUYTOSELL_Report_Query);
+		tabsMap.put("COST_CONTER", String.class.getName());
 		tabsMap.put("BUYER", String.class.getName());
 		tabsMap.put("B_REF", String.class.getName());
 		tabsMap.put("B_GRADE", String.class.getName());
@@ -197,42 +199,43 @@ public class OperationView extends CustomComponent implements BaseView {
 		// mainLayout.addComponent(buildButtons(pagedFilterTable));
 		return mainLayout;
 	}
-	
+
 	/**
 	 * 导出按钮
+	 * 
 	 * @return
 	 */
 	private HorizontalLayout buildActionLayout() {
 		HorizontalLayout ActionLayout = new HorizontalLayout();
 		ActionLayout.addStyleName("erp-mb-15");
 		ActionLayout.setWidth("100%");
-		
+
 		Button export = new Button(StringConstants.Export);
 		ActionLayout.addComponent(export);
 		ActionLayout.setComponentAlignment(export, Alignment.MIDDLE_RIGHT);
 		export.addStyleName("erp-btn erp-primary erp-mr-5");
-		
+
 		tableExport = context.getBean(TableExport.class);
 		tableExport.initData("Operation Report", pagedFilterTable);
-		
+
 		FileDownloader xlsxDownloader = new FileDownloader(new StreamResource(tableExport, "Operation_Report.xlsx"));
 		xlsxDownloader.extend(export);
-		
+
 		pagedFilterTable.addValueChangeListener(e -> {
 			ActionLayout.removeAllComponents();
-			
+
 			Button exportBT = new Button(StringConstants.Export);
 			ActionLayout.addComponent(exportBT);
 			ActionLayout.setComponentAlignment(exportBT, Alignment.MIDDLE_RIGHT);
 			exportBT.addStyleName("erp-btn erp-primary erp-mr-5");
-			
+
 			tableExport.clear();
 			tableExport.initData("Operation Report", pagedFilterTable);
-			
+
 			FileDownloader downloader = new FileDownloader(new StreamResource(tableExport, "Operation_Report.xlsx"));
 			downloader.extend(exportBT);
 		});
-		
+
 		return ActionLayout;
 	}
 
@@ -263,7 +266,6 @@ public class OperationView extends CustomComponent implements BaseView {
 		return filterTable;
 	}
 
-
 	/**
 	 * 处理页面数据部分
 	 * 
@@ -290,11 +292,20 @@ public class OperationView extends CustomComponent implements BaseView {
 		}
 		if (datas != null && datas.size() > 0) {
 			int i = 0;
-			for (Map dMap : datas) {
-				//遍历元素数据
-				for(Map eMap : elementDatas){
-					if(dMap.get("ID").equals(eMap.get("ID"))){
+			for (Map<String, Object> dMap : datas) {
+				// 遍历元素数据
+				for (Map<String, Object> eMap : elementDatas) {
+					if (dMap.get("ID").equals(eMap.get("ID"))) {
 						dMap.putAll(eMap);
+						removeList(elementDatas, eMap);
+						break;
+					}
+				}
+				// 遍历BUYTOSELL数据
+				for (Map<String, Object> eMap : sellDatas) {
+					if (dMap.get("ID").equals(eMap.get("s_cpidTocsid"))) {
+						dMap.putAll(eMap);
+						removeList(sellDatas, eMap);
 						break;
 					}
 				}
@@ -306,7 +317,7 @@ public class OperationView extends CustomComponent implements BaseView {
 									|| dMap.get(cp) instanceof Double) {
 								cont.getContainerProperty(i, cp).setValue(Double.valueOf(dMap.get(cp).toString()));
 							} else if (dMap.get(cp) instanceof Timestamp) {
-								Date d=new Date(((Timestamp) dMap.get(cp)).getTime());
+								Date d = new Date(((Timestamp) dMap.get(cp)).getTime());
 								cont.getContainerProperty(i, cp).setValue(d);
 							} else if (dMap.get(cp) instanceof Date) {
 								cont.getContainerProperty(i, cp).setValue(dMap.get(cp));
@@ -345,5 +356,20 @@ public class OperationView extends CustomComponent implements BaseView {
 	@Override
 	public String getParentViewName() {
 		return ReportView.REPORT_VIEW;
+	}
+
+	/**
+	 * remove List中的元素
+	 * 
+	 * @param list
+	 * @param target
+	 */
+	public static void removeList(List<Map<String, Object>> list, Map<String, Object> target) {
+		for (int i = list.size() - 1; i >= 0; i--) {
+			Map<String, Object> item = list.get(i);
+			if (target.equals(item)) {
+				list.remove(item);
+			}
+		}
 	}
 }

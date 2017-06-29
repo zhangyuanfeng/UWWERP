@@ -43,6 +43,8 @@ import com.bpt.ui.view.physical.Contract.MainDetail.template.ContractWordTemplat
 import com.bpt.util.FileUtil;
 import com.bpt.util.FtpFileReceiver;
 import com.bpt.util.NotificationUtil;
+import com.bpt.util.NumberUtils;
+import com.bpt.util.StringUtils;
 import com.constant.ItemConstants;
 import com.constant.StringConstants;
 import com.vaadin.data.Validator.InvalidValueException;
@@ -68,6 +70,7 @@ import com.vaadin.ui.Upload.SucceededEvent;
 import com.vaadin.ui.Upload.SucceededListener;
 import com.vaadin.ui.Window.CloseEvent;
 import com.vaadin.ui.Window.CloseListener;
+
 import com.vaadin.ui.VerticalLayout;
 import com.vaadin.ui.Window;
 
@@ -87,6 +90,7 @@ public class VesselNominationCard extends CustomComponent implements ShipSubmitA
 	private BeanItemContainer<Item> insuranceCoverContainer;
 	private ERPPanel panel;
 	private Button addShip;
+	private Button copyBtn;
 
 	private ContractShipmentEvent contractShipmentEvent;
 	@Autowired
@@ -127,6 +131,7 @@ public class VesselNominationCard extends CustomComponent implements ShipSubmitA
 	// 初始化数据
 	public void init(ContractShipmentEvent contractShipmentEvent, int index) {
 		this.contractShipmentEvent = contractShipmentEvent;
+
 		// 设置标题
 		panel.setHeader("Resource:" + index);
 
@@ -247,6 +252,31 @@ public class VesselNominationCard extends CustomComponent implements ShipSubmitA
 				}
 			});
 		});
+		
+		copyBtn.addClickListener((e)->{
+			 
+			 ContractShipmentEvent event = new ContractShipmentEvent();
+			 if(shipValue.getValue() != null){
+				 event.setVessel((Ship)shipValue.getValue());
+			 }
+			 if(demurrageRateValue.getValue() != null){
+				 event.setDemurrageRate(new Double(demurrageRateValue.getValue()));
+			 }
+			 if(insuredAmountValue.getValue() != null && !StringUtils.isTrimEmpty(insuredAmountValue.getValue())){
+				 event.setInsuredAmount(new Double(insuredAmountValue.getValue()));
+			 }
+			 if(insuranceCoverValue.getValue() != null){
+				 event.setInsuranceCover((Item)insuranceCoverValue.getValue());
+			 }
+			 if(uponOBLValue.getValue() != null){
+				 event.setUponObl(uponOBLValue.getValue());
+			 }
+			
+			 view.copyData(event);
+			 
+		});
+		
+		
 
 		// 根据选择的船只展示其信息
 		shipValue.addValueChangeListener(e -> {
@@ -349,8 +379,13 @@ public class VesselNominationCard extends CustomComponent implements ShipSubmitA
 
 		// Add Ship
 		addShip = new Button(StringConstants.Add_Ship);
-		addShip.addStyleName("link");
+		addShip.addStyleName("erp-btn erp-primary");
 		shipLayout.addComponent(addShip);
+
+		copyBtn = new Button(StringConstants.Copy_To_Rest);
+		copyBtn.addStyleName("erp-btn erp-primary");
+		copyBtn.setVisible(false);
+		shipLayout.addComponent(copyBtn);
 
 		// Demurrage Rate
 		Label demurrageRateLabel = new Label(StringConstants.Demurrage_Rate);
@@ -658,4 +693,42 @@ public class VesselNominationCard extends CustomComponent implements ShipSubmitA
 		return (User) VaadinSession.getCurrent().getAttribute(User.class.getName());
 	}
 
+	public void setBtnVisible(boolean isVisible) {
+		copyBtn.setVisible(isVisible);
+	}
+	
+	//根据传入的event来设置输入组件中值
+	public void updateData(ContractShipmentEvent contractShipmentEvent){
+		if(contractShipmentEvent.getVessel() != null){
+			shipValue.setValue(contractShipmentEvent.getVessel());
+		}else{
+			shipValue.setValue("");
+		}
+		
+		if(contractShipmentEvent.getDemurrageRate() != null){
+			demurrageRateValue.setValue(NumberUtils.doubleToString(contractShipmentEvent.getDemurrageRate()));
+		}else{
+			demurrageRateValue.setValue("");
+		}
+		
+		if(contractShipmentEvent.getInsuredAmount() != null){
+			insuredAmountValue.setValue(NumberUtils.doubleToString(contractShipmentEvent.getInsuredAmount()));
+		}else{
+			insuredAmountValue.setValue("");
+		}
+		
+		if(contractShipmentEvent.getInsuranceCover() != null){
+			insuranceCoverValue.setValue(contractShipmentEvent.getInsuranceCover());
+		}else{
+			insuranceCoverValue.setValue("");
+		}
+		
+		if(contractShipmentEvent.getUponObl() != null){
+			uponOBLValue.setValue(contractShipmentEvent.getUponObl());
+		}else{
+			uponOBLValue.setValue("");
+		}
+		
+		
+	}
 }
