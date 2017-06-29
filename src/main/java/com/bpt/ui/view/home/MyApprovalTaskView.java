@@ -260,7 +260,7 @@ public class MyApprovalTaskView extends CustomComponent implements BaseView,LCFi
 							Contractresource tmp = contractInvoiceDetail.getContractCost().getContractresource();
 							
 							if (!resourceNoSet.contains(tmp.getResourceRef())) {
-								resourceNo.append(resourceNoSet.size() > 1 ? "/" : "")
+								resourceNo.append(resourceNoSet.size() > 0 ? "/" : "")
 								.append(tmp.getResourceRef());
 								
 								resourceNoSet.add(tmp.getResourceRef());
@@ -273,7 +273,7 @@ public class MyApprovalTaskView extends CustomComponent implements BaseView,LCFi
 									contractShipmentEventService.findByContractresourceAndEventName(tmp, "Vessel Nomination");
 							if(contractShipmentEvent!= null && contractShipmentEvent.getVessel()!=null){
 								if (!vesselSet.contains(contractShipmentEvent.getVessel().getName())) {
-									vessel.append(vesselSet.size() > 1 ? "/" : "")
+									vessel.append(vesselSet.size() > 0 ? "/" : "")
 									.append(contractShipmentEvent.getVessel().getName());
 									
 									vesselSet.add(contractShipmentEvent.getVessel().getName());
@@ -299,7 +299,7 @@ public class MyApprovalTaskView extends CustomComponent implements BaseView,LCFi
 						Contractresource tmp = contractInvoiceDetail.getContractCost().getContractresource();
 						
 						if (!resourceNoSet.contains(tmp.getResourceRef())) {
-							resourceNo.append(resourceNoSet.size() > 1 ? "/" : "")
+							resourceNo.append(resourceNoSet.size() > 0 ? "/" : "")
 							.append(tmp.getResourceRef());
 							
 							resourceNoSet.add(tmp.getResourceRef());
@@ -312,7 +312,7 @@ public class MyApprovalTaskView extends CustomComponent implements BaseView,LCFi
 								contractShipmentEventService.findByContractresourceAndEventName(tmp, "Vessel Nomination");
 						if(contractShipmentEvent!= null && contractShipmentEvent.getVessel()!=null){
 							if (!vesselSet.contains(contractShipmentEvent.getVessel().getName())) {
-								vessel.append(vesselSet.size() > 1 ? "/" : "")
+								vessel.append(vesselSet.size() > 0 ? "/" : "")
 								.append(contractShipmentEvent.getVessel().getName());
 								
 								vesselSet.add(contractShipmentEvent.getVessel().getName());
