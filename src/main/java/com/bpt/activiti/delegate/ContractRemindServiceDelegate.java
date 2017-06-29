@@ -122,7 +122,7 @@ public class ContractRemindServiceDelegate implements JavaDelegate, Serializable
 
 			calendar.setTime(contract.getContractDate());
 			calendar.add(Calendar.DAY_OF_YEAR, days);
-			if (calendar.after(currentTime)) {
+			if (calendar.getTime().after(currentTime)) {
 				return false;
 			}
 
@@ -143,7 +143,7 @@ public class ContractRemindServiceDelegate implements JavaDelegate, Serializable
 			ContractShipmentEvent event = events.get(0);
 			calendar.setTime(event.getEventTime());
 			calendar.add(Calendar.DAY_OF_YEAR, days);
-			if (calendar.after(currentTime)) {
+			if (calendar.getTime().after(currentTime)) {
 				return false;
 			}
 
@@ -157,7 +157,7 @@ public class ContractRemindServiceDelegate implements JavaDelegate, Serializable
 			try {
 				Date date = format.parse(paymentDueDate.substring(2));
 				calendar.setTime(date);
-				if (calendar.after(currentTime)) {
+				if (calendar.getTime().after(currentTime)) {
 					return false;
 				}
 				if (lcResourceService.findIssuedLCByContractAndRequestDateBefore(contract, date).size() > 0) {
@@ -181,7 +181,7 @@ public class ContractRemindServiceDelegate implements JavaDelegate, Serializable
 			ContractShipmentEvent event = events.get(0);
 			calendar.setTime(event.getEventTime());
 			calendar.add(Calendar.DAY_OF_YEAR, days);
-			if (calendar.after(currentTime)) {
+			if (calendar.getTime().after(currentTime)) {
 				return false;
 			}
 
@@ -203,7 +203,7 @@ public class ContractRemindServiceDelegate implements JavaDelegate, Serializable
 			ContractShipmentEvent event = events.get(0);
 			calendar.setTime(event.getEventTime());
 			calendar.add(Calendar.DAY_OF_YEAR, days);
-			if (calendar.after(currentTime)) {
+			if (calendar.getTime().after(currentTime)) {
 				return false;
 			}
 
@@ -265,7 +265,7 @@ public class ContractRemindServiceDelegate implements JavaDelegate, Serializable
 		calendar.setTime(moventEvent.getEventTime());
 		calendar.add(Calendar.DAY_OF_YEAR, ciqDueDate);
 		// 这里需要跟当前时间进行比较，如果晚于当前时间才有必要进行后续验证
-		if (calendar.after(currentTime)) {
+		if (calendar.getTime().after(currentTime)) {
 			return false;
 		}
 
