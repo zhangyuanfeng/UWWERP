@@ -78,6 +78,7 @@ public class BLParameter extends CustomComponent {
 
 	@PostConstruct
 	private void init() {
+		resourceComponents.clear();
 		initData();
 		initUI();
 		initEvent();

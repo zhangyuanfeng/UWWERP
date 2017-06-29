@@ -96,7 +96,7 @@ public class QueryTeamViewImpl extends CustomComponent implements BaseView, Quer
 		
 		// 搜索框
 		searchText = new TextField();
-		searchText.setInputPrompt("name/department/company");
+		searchText.setInputPrompt("code/name/department/company");
 		searchText.setWidth("100%");
 		searchText.addStyleName("erp-form-control");
 		// 文本框回车查询
@@ -133,7 +133,8 @@ public class QueryTeamViewImpl extends CustomComponent implements BaseView, Quer
 		table.setContainerDataSource(container);
 		
         // 加入基础字段的列标题
-		table.setColumnHeader("name", StringConstants.COMPANY_NAME);
+		table.setColumnHeader("costCenterCode", StringConstants.Cost_Center);
+		table.setColumnHeader("name", StringConstants.TEAM_NAME);
 		table.setColumnHeader("department", StringConstants.TEAM_DEPARTMENT);
 		table.setColumnHeader("company", StringConstants.DEPARTMENT_COMPANY);
 		table.setColumnHeader("Action", StringConstants.ACTION);
@@ -179,7 +180,7 @@ public class QueryTeamViewImpl extends CustomComponent implements BaseView, Quer
 		    }
 		});
 		
-		table.setVisibleColumns("name", "department", "company", "Action");
+		table.setVisibleColumns("costCenterCode", "name", "department", "company", "Action");
 		
 		return table;
 	}

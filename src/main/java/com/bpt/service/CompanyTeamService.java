@@ -110,28 +110,43 @@ public class CompanyTeamService {
 						int dataType = condition.getDataType();
 						String str = condition.getStrList().get(0);
 						if(dataType==1){
+							Predicate codePredicate = cb.like(root.get("costCenterCode"), "%" + str + "%");
+							
 							Predicate namePredicate = cb.like(root.get("name"), "%" + new Integer(str) + "%");
 							
-							predicateList.add(namePredicate);
+							Predicate departmentCodePredicate = cb.like(root.get("department").get("departmentCode"),
+									"%" + str  + "%");
+							
+							Predicate companyCodePredicate = cb.like(root.get("department").get("company").get("companyCode"),
+									"%" + str + "%");
+							
+							predicateList.add(cb.or(codePredicate, namePredicate, 
+									departmentCodePredicate, companyCodePredicate));
 						} else 
 						if(dataType==3){// 3 字符
+							Predicate codePredicate = cb.like(cb.lower(root.get("costCenterCode")), "%" + str + "%");
+							
 							Predicate namePredicate = cb.like(cb.lower(root.get("name")),
-									"%" + StringUtils.trimSpaces(str).toLowerCase()+ "%");
+									"%" + str.toLowerCase()+ "%");
 							
 							Predicate departmentNamePredicate = cb.like(cb.lower(root.get("department").get("name")),
-									"%" + StringUtils.trimSpaces(str).toLowerCase() + "%");
+									"%" + str.toLowerCase() + "%");
+							
+							Predicate departmentCodePredicate = cb.like(cb.lower(root.get("department").get("departmentCode")),
+									"%" + str.toLowerCase()  + "%");
 							
 							Predicate companyNamePredicate = cb.like(cb.lower(root.get("department").get("company").get("companyName")),
-									"%" + StringUtils.trimSpaces(str).toLowerCase() + "%");
+									"%" + str.toLowerCase() + "%");
 							
 							Predicate companyNameCnPredicate = cb.like(root.get("department").get("company").get("companyNameCn"),
-									"%" + StringUtils.trimSpaces(str).toLowerCase() + "%");
+									"%" + str.toLowerCase() + "%");
 							
 							Predicate companyCodePredicate = cb.like(cb.lower(root.get("department").get("company").get("companyCode")),
-									"%" + StringUtils.trimSpaces(str).toLowerCase() + "%");
-									
+									"%" + str.toLowerCase() + "%");
 							
-							predicateList.add(cb.or(namePredicate, departmentNamePredicate, companyNamePredicate, companyNameCnPredicate, companyCodePredicate));
+							predicateList.add(cb.or(codePredicate, namePredicate, 
+									departmentNamePredicate, departmentCodePredicate, 
+									companyNamePredicate, companyNameCnPredicate, companyCodePredicate));
 						}
 
 					}

@@ -39,6 +39,7 @@ public class CreateTeamWindowImpl extends Window implements CreateTeamWindow {
 	private ComboBox companyComboBox;
 	private BeanItemContainer<CompanyDepartment> departmentContainer;
 	private ComboBox departmentComboBox;
+	private TextField code;
 	private TextField name;
 	private Button submit;
 
@@ -93,6 +94,23 @@ public class CreateTeamWindowImpl extends Window implements CreateTeamWindow {
 		departmentComboBox.setItemCaptionMode(ItemCaptionMode.PROPERTY);
 		departmentComboBox.setItemCaptionPropertyId("name");
 		departmentLayout.addComponent(departmentComboBox);
+		
+//		HorizontalLayout codeLayout = new HorizontalLayout();
+//		codeLayout.addStyleName("erp-form-group erp-form-control-required");
+//		mainLayout.addComponent(codeLayout);
+//
+//		Label codeLabel = new Label(StringConstants.Cost_Center);
+//		codeLabel.setWidth("120px");
+//		codeLabel.addStyleName("erp-form-label");
+//		codeLayout.addComponent(codeLabel);
+//		code = new TextField();
+//		code.addStyleName("erp-form-control");
+//		code.setRequired(true);
+//		code.setRequiredError(StringConstants.DEPARTMENT_CODE_CANNOT_BE_NULL);
+//		code.addValidator(new StringLengthValidator("The Department Code must be 1-50 characters.", 1, 50, false));
+//		code.setImmediate(true);
+//		code.setEnabled(false);
+//		codeLayout.addComponent(code);
 
 		HorizontalLayout nameLayout = new HorizontalLayout();
 		nameLayout.addStyleName("erp-form-group erp-form-control-required");

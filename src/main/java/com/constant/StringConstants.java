@@ -683,8 +683,11 @@ public class StringConstants {
 	public static final String Cutomer_Code = "Cutomer Code";
 
 	public static final String DEPARTMENT_COMPANY = "Company";
+	public static final String DEPARTMENT_CODE = "Department Code";
 	public static final String DEPARTMENT_NAME = "Department Name";
 	public static final String DEPARTMENT_COMPANY_CANNOT_BE_NULL = "Company can not be null.";
+	public static final String DEPARTMENT_CODE_CANNOT_BE_NULL = "Department Code can not be null.";
+	public static final String DEPARTMENT_CODE_ALREADY_EXISTS = "Department Code already exists.";
 	public static final String DEPARTMENT_NAME_CANNOT_BE_NULL = "Department Name can not be null.";
 	public static final String DEPARTMENT_NAME_ALREADY_EXISTS = "Department Name already exists.";
 	public static final String ADD_DEPARTMENT = "Add Department";
