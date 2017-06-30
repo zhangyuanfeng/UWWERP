@@ -155,6 +155,7 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 	
 	@Autowired
 	private TaskService taskService;
+	
 
 	public AddContractInvoiceWindow(@Autowired ApplicationContext context, InvoiceRefresh invoiceRefresh) {
 		super(); // Set window caption
@@ -416,7 +417,7 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 		save.addStyleName("erp-btn erp-primary erp-mr-5");
 		save.addClickListener(e -> {
 			save.setEnabled(false);
-
+			
 			try {
 				InvoiceTypeValue.validate();
 			} catch (InvalidValueException invalidValueException) {
@@ -430,6 +431,24 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 				NotificationUtil.error("Cost Detail can not be null.");
 				return;
 			}
+			
+			for(ContractInvoiceDetail contractInvoiceDetail : InvoiceDetailList){
+				//判断是否有Vessel Nomination事件，没有的话不允许保存草稿箱
+				int cseNum = 0;
+				List<ContractShipmentEvent> contractshipmentevents = contractShipmentEventService.findByContract(contractInvoiceDetail.getContractCost().getContract());
+				for(ContractShipmentEvent contractShipmentEvent : contractshipmentevents){
+					if(contractShipmentEvent.getEventName().equals("Vessel Nomination")){
+						cseNum += 1;
+					}
+				}
+				if(cseNum < 1){
+					NotificationUtil.error("please submit vessel nomination event first.");
+					return;
+				}
+			}
+			
+			
+			
 			// 验证是否选择同一Company
 			List<ContractInvoiceDetail> contractInvoiceDetails = new ArrayList<ContractInvoiceDetail>();
 			List<ContractInvoiceOffset> contractInvoiceOffsetDetails = new ArrayList<ContractInvoiceOffset>();
@@ -459,13 +478,6 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 				Contractresource resource = null;
 				Contract contractTmp = null;
 				if (!ObjectUtils.isEmpty(contractInvoiceDetails)) {
-					/*
-					 * ContractInvoiceDetail ciDetail =
-					 * contractInvoiceDetails.get(0); if
-					 * (ciDetail.getContractCost() != null) { resource =
-					 * ciDetail.getContractCost().getContractresource();
-					 * contractTmp = ciDetail.getContractCost().getContract(); }
-					 */
 					for (ContractInvoiceDetail ciDetail : contractInvoiceDetails) {
 						if (resource == null && ciDetail.getContractCost() != null) {
 							resource = ciDetail.getContractCost().getContractresource();
@@ -480,14 +492,8 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 				if (contractTmp == null)
 					contractTmp = contract;
 
-				/*
-				 * int invoiceTypeId = 0; if (InvoiceTypeValue.getValue() !=
-				 * null) { Item invoiceType = (Item)
-				 * InvoiceTypeValue.getValue(); invoiceTypeId =
-				 * invoiceType.getId().intValue(); }
-				 */
-				contractInvoice
-				.setInvoiceRef(contractInvoiceService.findInvoiceRef(resource, contractTmp, contractInvoice));
+				
+				contractInvoice.setInvoiceRef(contractInvoiceService.findInvoiceRef(resource, contractTmp, contractInvoice));
 			} else
 				contractInvoice.setInvoiceRef(InvoiceRefValue.getValue());
 
@@ -569,7 +575,7 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 				submit.setEnabled(true);
 				return;
 			}
-
+			
 			// 验证是否选择同一Company
 			List<ContractInvoiceDetail> contractInvoiceDetails = new ArrayList<ContractInvoiceDetail>();
 
@@ -584,7 +590,23 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 				NotificationUtil.error("Cost Detail can not be null.");
 				return;
 			}
-
+			
+			for(ContractInvoiceDetail contractInvoiceDetail : contractInvoiceDetails){
+				//判断是否有Vessel Nomination事件，没有的话不允许提交
+				int cseNum = 0;
+				List<ContractShipmentEvent> contractshipmentevents = contractShipmentEventService.findByContract(contractInvoiceDetail.getContractCost().getContract());
+				for(ContractShipmentEvent contractShipmentEvent : contractshipmentevents){
+					if(contractShipmentEvent.getEventName().equals("Vessel Nomination")){
+						cseNum += 1;
+					}
+				}
+				if(cseNum < 1){
+					NotificationUtil.error("please submit vessel nomination event first.");
+					return;
+				}
+				
+			}
+			
 			if (contractInvoice == null) {
 				contractInvoice = new ContractInvoice();
 			}
