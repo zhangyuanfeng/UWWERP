@@ -56,12 +56,5 @@ public interface CompanyRepository extends CrudRepository<Company, Integer>, Jpa
 	@Query("select count(t.id) from Company t where lower(t.companyCode)= lower(:code)")
 	public int countByCode(@Param("code") String code);
 
-	/*
-	 * @Query(
-	 * "select count(t.id) from Company t where lower(t.companyCode)= lower(:code) and and t.companyType.id = type"
-	 * ) public int countByCodeAndCompanyType(@Param("code") String
-	 * code,@Param("type") int companyType);
-	 */
-
 	public int countByCompanyCodeAndCompanyType(String companyCode, Item companyType);
 }
