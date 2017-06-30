@@ -377,6 +377,7 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 		Label payRole = new Label(StringConstants.Payment_Role);
 		gridLayout.addComponent(payRole, 4, 3);
 		payRoleBox = new ComboBox();
+		payRoleBox.setEnabled(false);
 		payRoleBox.setRequired(true);
 		payRoleBox.setRequiredError("Payment Role can not be null");
 		List<Item> payRoleList = itemService.findByGroup(ItemConstants.Group_DN_Type);
@@ -389,11 +390,18 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 		gridLayout.addComponent(payRoleBox, 5, 3);
 		// ZCX payRoleBox的值改变事件
 		payRoleBox.addValueChangeListener(e ->{
-			// 获取当前paymentRole的值付给当前对象
-			Item pay= (Item) payRoleBox.getValue();
-			contractPayment.setPayRole(pay);
-			// 重新结算费用
-			calculateAmount();
+//			// 获取当前paymentRole的值付给当前对象
+//			Item pay= (Item) payRoleBox.getValue();
+//			contractPayment.setPayRole(pay);
+//			// 重新结算费用
+//			calculateAmount();
+			if (payRoleBox.getValue() != null) {
+				Item payRoleTmp = (Item) payRoleBox.getValue();
+				if (payRoleTmp.getId().intValue() == ItemConstants.ITEM_PAYMENT_ROLE_DEBET) {
+					NotificationUtil.error("AR payment 由财务到款后，在confirm payment 连接invoice.");
+					return;
+				}
+			}
 		});
 		
 		
@@ -405,10 +413,10 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 		gridLayout.addComponent(Add, 3, 5);
 
 		Add.addClickListener(e -> {
-			if(payRoleBox.getValue()==null){
-				NotificationUtil.error("Please select Payment Role");
-				return;
-			}
+//			if(payRoleBox.getValue()==null){
+//				NotificationUtil.error("Please select Payment Role");
+//				return;
+//			}
 			AddContractPaymentDetailWindow addContractPaymentDetailWindow = context
 					.getBean(AddContractPaymentDetailWindow.class, AddContractPaymentWindow.this);
 			Company company = null;
@@ -685,6 +693,11 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 				return;
 			} else {
 				contractPayment.setPayRole((Item) payRoleBox.getValue());
+				
+				if (contractPayment.getPayRole().getId().intValue() == ItemConstants.ITEM_PAYMENT_ROLE_DEBET) {
+					NotificationUtil.error("AR payment 由财务到款后，在confirm payment 连接invoice.");
+					return;
+				}
 			}
 			Item paymentStatus = new Item();
 			paymentStatus.setId(ItemConstants.ITEM_PAYMENT_DRAFT);
@@ -758,6 +771,11 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 				return;
 			} else {
 				contractPayment.setPayRole((Item) payRoleBox.getValue());
+				
+				if (contractPayment.getPayRole().getId().intValue() == ItemConstants.ITEM_PAYMENT_ROLE_DEBET) {
+					NotificationUtil.error("AR payment 由财务到款后，在confirm payment 连接invoice.");
+					return;
+				}
 			}
 			for (ContractPaymentDetail contractPaymentDetail : contractPaymentDetails) {
 				if (contractPaymentDetail.getAmount() == 0) {
@@ -1462,23 +1480,44 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 		this.contract = contract;
 	}
 	private void calculateAmount() {
-		
 		Double amount = 0.0;
-		Item ss=(Item) payRoleBox.getValue();
+		Double payAmount = 0.0;
+		
+		BigDecimal arAmount = new BigDecimal(0);
+		BigDecimal apAmount = new BigDecimal(0);
+		
 		for(ContractPaymentDetail patmentDetail:PaymentDetailList){
-			if(patmentDetail.getAmount()==null || patmentDetail.getAmount().equals("")){
+			if (patmentDetail.getContractInvoice() == null)
 				continue;
+			
+			Double value = patmentDetail.getAmount() == null ? 0D : patmentDetail.getAmount();
+			
+			int paymentRoleId = 0;
+			if (patmentDetail.getContractInvoice().getPaymentRole() != null) {
+				paymentRoleId = patmentDetail.getContractInvoice().getPaymentRole().getId().intValue();
 			}
-			// 当 当前付款PaymentRole选中值的和列表中Invoice的PaymentRole值一致 相加 / 相反时相减
-			if(ss.getName().equals(patmentDetail.getContractInvoice().getPaymentRole().getName())){          
-				amount += patmentDetail.getAmount(); 
-			}else{                
-				amount -= patmentDetail.getAmount();
-			}
+			// 付款
+			if (paymentRoleId == ItemConstants.ITEM_PAYMENT_ROLE_CREDIT) {
+				apAmount = apAmount.add(new BigDecimal(value));
+			} else 
+			// 收款
+			if (paymentRoleId == ItemConstants.ITEM_PAYMENT_ROLE_DEBET) {
+				arAmount = arAmount.add(new BigDecimal(value));
+			}	
 		}
 
-		DecimalFormat df = new DecimalFormat("######0.00");
+		DecimalFormat df = new DecimalFormat("##############0.00");
 		
+		amount = apAmount.subtract(arAmount).setScale(2, BigDecimal.ROUND_HALF_UP).doubleValue();
+		if (amount >= 0) {
+			Item paymentRole = itemService.findById(ItemConstants.ITEM_PAYMENT_ROLE_CREDIT);
+			payRoleBox.setValue(paymentRole);
+		} else {
+			Item paymentRole = itemService.findById(ItemConstants.ITEM_PAYMENT_ROLE_DEBET);
+			payRoleBox.setValue(paymentRole);
+		}
+		
+		amount = Math.abs(amount);
 		AmountValue.setValue(df.format(amount));
 	}
 
