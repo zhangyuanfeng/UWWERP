@@ -138,10 +138,10 @@ public class LcInfoCard extends CustomComponent {
 			LCCurrencyLabel.setValue(letterofcredit.getLcCurrency().getName());
 		// if (letterofcredit.getExpiryDate() != null) {
 		// ExpiryDateLabel.setValue(sdf.format(letterofcredit.getExpiryDate()));
-		if (!StringUtils.isTrimEmpty(letterofcredit.getExpiryDateDesc())){
+		if (!StringUtils.isTrimEmpty(letterofcredit.getExpiryDateDesc())){			
             if(letterofcredit.getExpiryDateDesc().startsWith("DD")){
                 String expiryDateName = letterofcredit.getExpiryDateDesc();
-                expiryDateName = expiryDateName.substring(2);
+                expiryDateName = expiryDateName.substring(2);                
                 ExpiryDateLabel.setValue(expiryDateName);
             }else
                 ExpiryDateLabel.setValue(letterofcredit.getExpiryDateDesc());
