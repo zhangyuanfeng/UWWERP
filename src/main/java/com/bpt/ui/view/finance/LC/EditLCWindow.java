@@ -38,6 +38,7 @@ import com.bpt.util.EnumUtil;
 import com.bpt.util.FtpFileReceiver;
 import com.bpt.util.NotificationUtil;
 import com.bpt.util.NumberUtils;
+import com.bpt.util.StringUtils;
 import com.constant.ItemConstants;
 import com.constant.ItemGroupConst;
 import com.constant.LCStatus;
@@ -804,8 +805,15 @@ public class EditLCWindow extends Window {
 			NegotiatingBankLabel.setValue(lc.getNegotiatingBank().getCompanyCode());
 		if (lc.getLatestOpenDate() != null)
 			LatestOpenDateLabel.setValue(sdf.format(lc.getLatestOpenDate()));
-		if (lc.getExpiryDate() != null)
-			ExpiryDateLabel.setValue(sdf.format(lc.getExpiryDate()));
+		if (!StringUtils.isTrimEmpty(lc.getExpiryDateDesc())){
+            if(lc.getExpiryDateDesc().startsWith("DD")){
+                String expiryDateName = lc.getExpiryDateDesc();
+                expiryDateName = expiryDateName.substring(2);
+                ExpiryDateLabel.setValue(expiryDateName);
+            }else
+                ExpiryDateLabel.setValue(lc.getExpiryDateDesc());
+		
+		}
 		if (lc.getPlaceOfExpiry() != null)
 			PlaceOfExpiryLabel.setValue(lc.getPlaceOfExpiry().getName());
 		if (lc.getLcAmount() != null) {
