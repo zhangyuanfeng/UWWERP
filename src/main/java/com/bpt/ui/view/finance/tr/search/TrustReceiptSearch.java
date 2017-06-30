@@ -220,9 +220,10 @@ public class TrustReceiptSearch extends CustomComponent {
 				textField.addTextChangeListener((e) -> {
 					if (!StringUtils.isEmpty(e.getText())) {
 						trustReceipt.setSettlingAmt(Double.parseDouble(e.getText()));
-						source.refreshRowCache();
+					}else{
+						trustReceipt.setSettlingAmt(null);
 					}
-
+					source.refreshRowCache();
 				});
 				return textField;
 			}
