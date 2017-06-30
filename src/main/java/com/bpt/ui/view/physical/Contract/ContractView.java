@@ -647,6 +647,7 @@ public class ContractView extends CustomComponent implements BaseView {
 		container.addAll(contractRequest.queryContract(contractRespond));
 		pagedFilterTable.setPageLength(StringConstants.PAGE_LENGTH);
 		pagedFilterTable.setContainerDataSource(container);
+		pageSort();
 	}
 
 	private CssLayout buildMenuBar() {
@@ -733,6 +734,7 @@ public class ContractView extends CustomComponent implements BaseView {
 		container.addAll(contractRequest.queryContract(contractRespond));
 		pagedFilterTable.setPageLength(StringConstants.PAGE_LENGTH);
 		pagedFilterTable.setContainerDataSource(container);
+		pageSort();
 	}
 
 	public void search(ContractRespond contractRespond) {
@@ -740,6 +742,13 @@ public class ContractView extends CustomComponent implements BaseView {
 		container.addAll(contractRequest.queryContract(contractRespond));
 		pagedFilterTable.setPageLength(StringConstants.PAGE_LENGTH);
 		pagedFilterTable.setContainerDataSource(container);
+		pageSort();
+	}
+	
+	public void pageSort(){
+		pagedFilterTable.setVisibleColumns("contractRef", "statusName", "contractResourceRef", "roleName", "shipName",
+				"counterParty", "contractType", "commodity", "commodityNameCn", "quantity", "laycan", "price",
+				"createDate", "contractDate", "operationUser", "teamName", "action");
 	}
 
 }
