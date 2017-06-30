@@ -78,7 +78,7 @@ public class CompanyTeamService {
 		group03.setType("assignment");
 		
 		identityService.saveGroup(group03);
-
+		
 	}
 	
 	public CompanyTeam findByTeamName(String name){

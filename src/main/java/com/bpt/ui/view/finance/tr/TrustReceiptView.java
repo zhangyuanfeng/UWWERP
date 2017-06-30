@@ -1,8 +1,8 @@
 package com.bpt.ui.view.finance.tr;
-
-
+ 
+ 
 import javax.annotation.PostConstruct;
-
+ 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 
@@ -20,7 +20,7 @@ import com.vaadin.spring.annotation.UIScope;
 import com.vaadin.ui.CustomComponent;
 import com.vaadin.ui.TabSheet;
 import com.vaadin.ui.VerticalLayout;
-
+ 
 @SuppressWarnings("serial")
 @UIScope
 @SpringView(name = TrustReceiptView.TRUST_RECEIPT_VIEW)

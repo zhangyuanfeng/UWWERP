@@ -18,6 +18,7 @@ package com.bpt.ui.component;
 
 import java.math.BigDecimal;
 import java.text.DecimalFormat;
+import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 import com.vaadin.ui.Label;
@@ -34,11 +35,11 @@ public class NumberLabel extends Label {
 	 */
 	private int precision = 2;
 	/**
-	 * 是否四舍五入
+	 * 是否四舍五入 true:四舍五入
 	 */
 	private boolean isRounding = true;
 	/**
-	 * 千分号设置
+	 * 千分号设置 true:设置
 	 */
 	private boolean setSeparate = true;
 	
@@ -54,7 +55,7 @@ public class NumberLabel extends Label {
     	this(Double.class, 2, true, true);
     }
     /**
-     * 默认:Integer
+     * 支持:Short, Integer
      * @param content
      * @param classType 数据类型
      * @param isRounding 是否四舍五入 true:四舍五入
@@ -88,25 +89,37 @@ public class NumberLabel extends Label {
         this.setSeparate = setSeparate;
     }
     /**
-     *  默认:Integer, 四舍五入, 设置千分号
+     * 默认:Double, 精确位数:2, 四舍五入, 设置千分号
      * @param content
      */
     public NumberLabel(String content) {
     	this(content, Double.class, 2, true, true);
     }
-    
+    /**
+     * 默认:四舍五入, 设置千分号
+     * @param content
+     */
     public NumberLabel(Short content) {
     	this(content, Short.class, true, true);
     }
-    
+    /**
+     * 默认:四舍五入, 设置千分号
+     * @param content
+     */
     public NumberLabel(Integer content) {
     	this(content, Integer.class, true, true);
     }
-    
+    /**
+     * 默认:精确位数:2, 四舍五入, 设置千分号
+     * @param content
+     */
     public NumberLabel(Float content) {
     	this(content, Float.class, 2, true, true);
     }
-    
+    /**
+     * 默认:精确位数:2, 四舍五入, 设置千分号
+     * @param content
+     */
     public NumberLabel(Double content) {
     	this(content, Double.class, 2, true, true);
     }
@@ -132,7 +145,7 @@ public class NumberLabel extends Label {
         super.setValue(content);
     }
     /**
-     *  默认:Integer
+     * 默认:Integer
      * @param content
      * @param isRounding 是否四舍五入 true:四舍五入
      * @param setSeparate 千分号设置 true:设置
@@ -141,7 +154,7 @@ public class NumberLabel extends Label {
     	this(content, Integer.class, isRounding, setSeparate);
     }
     /**
-     *  默认:Integer, 设置千分号
+     * 默认:Integer, 设置千分号
      * @param content
      * @param isRounding 是否四舍五入 true:四舍五入
      */
@@ -239,11 +252,11 @@ public class NumberLabel extends Label {
         } else {
         	BigDecimal num = new BigDecimal(0);
         	if (classType == Short.class)
-        		num = new BigDecimal((Short) content);
+        		num = new BigDecimal(content.shortValue());
         	else 
-        		num = new BigDecimal((Integer) content);
+        		num = new BigDecimal(content.intValue());
         	
-             String str = formatForSet(num.toString());
+             String str = formatForSet(num.setScale(0, BigDecimal.ROUND_HALF_UP).toString());
              super.setValue(str);
         }
     }
@@ -268,16 +281,18 @@ public class NumberLabel extends Label {
         
         if (content == null) {
         	super.setValue(null);
-        } else {
-        	BigDecimal num = new BigDecimal(0);
-        	if (classType == Float.class)
-        		num = new BigDecimal((Float) content);
-        	else 
-        		num = new BigDecimal((Double) content);
-        	
-             String str = formatForSet(num.toString());
-             super.setValue(str);
-        }
+		} else {
+			BigDecimal num = new BigDecimal(0);
+			if (classType == Float.class)
+				num = new BigDecimal(content.floatValue());
+			else
+				num = new BigDecimal(content.doubleValue());
+
+			int scale = getPrecision(num);
+
+			String str = formatForSet(num.setScale(scale, BigDecimal.ROUND_HALF_UP).toString());
+			super.setValue(str);
+		}
     
     }
     
@@ -378,6 +393,51 @@ public class NumberLabel extends Label {
     }
     
     /**
+	 * 获取有效小数位数
+	 * @param num
+	 * @return
+	 */
+	private int getPrecision(Number num) {
+		if (num instanceof Short) {
+			return 0;
+		}
+		else if (num instanceof Integer) {
+			return 0;
+		}
+		else if (num instanceof Long) {
+			return 0;
+		}
+		else if (num instanceof Float) {
+			float f = num.floatValue();
+			BigDecimal i = new BigDecimal(f).setScale(0, BigDecimal.ROUND_DOWN);
+			int n = 0;
+			while (f != i.floatValue()) {
+				f = f * 10;
+				i = new BigDecimal(f).setScale(0, BigDecimal.ROUND_DOWN);
+				
+				n ++;
+			}
+			
+			return n;
+		}
+		else if (num instanceof Double) {
+			double d = num.doubleValue();
+			BigDecimal i = new BigDecimal(d).setScale(0, BigDecimal.ROUND_DOWN);
+			int n = 0;
+			while (d != i.doubleValue()) {
+				d = d * 10;
+				i = new BigDecimal(d).setScale(0, BigDecimal.ROUND_DOWN);
+				
+				n ++;
+			}
+			
+			return n;
+		} else {
+			return 0;
+		}
+	}
+    
+    /**
      * 格式化
      * @param newValue
      */
@@ -433,59 +493,91 @@ public class NumberLabel extends Label {
     	setValue(newValue);
     }
 
-    public void setNumberValue(Short newValue) {
-    	BigDecimal num = new BigDecimal(0);
-    	if (newValue != null)
-    		num = new BigDecimal(newValue);
-    		
-    	setValue(newValue == null ? null : num.toString());
-    }
-    
-    public void setNumberValue(Integer newValue) {
-    	BigDecimal num = new BigDecimal(0);
-    	if (newValue != null)
-    		num = new BigDecimal(newValue);
-    		
-    	setValue(newValue == null ? null : num.toString());
-    }
-    
-    public void setNumberValue(Float newValue) {
-    	BigDecimal num = new BigDecimal(0);
-    	if (newValue != null)
-    		num = new BigDecimal(newValue);
-    		
-    	setValue(newValue == null ? null : num.toString());
-    }
-    
-    public void setNumberValue(Double newValue) {
-    	BigDecimal num = new BigDecimal(0);
-    	if (newValue != null)
-    		num = new BigDecimal(newValue);
-    		
-    	setValue(newValue == null ? null : num.toString());
+    public void setNumberValue(Number num) {
+    	if (num == null)
+    		setValue(null);
+    	
+    	BigDecimal dou = new BigDecimal(0);
+    	
+    	if (num instanceof Short) {
+			dou = new BigDecimal(num.shortValue());
+		}
+		else if (num instanceof Integer) {
+			dou = new BigDecimal(num.intValue());
+		}
+		else if (num instanceof Long) {
+			dou = new BigDecimal(num.longValue());
+		}
+		else if (num instanceof Float) {
+			dou = new BigDecimal(num.floatValue());
+		}
+		else if (num instanceof Double) {
+			dou = new BigDecimal(num.doubleValue());
+		}
+    	
+    	int roundingMode = BigDecimal.ROUND_DOWN;
+    	if (isRounding)
+    		roundingMode = BigDecimal.ROUND_HALF_UP;
+    	
+    	setValue(dou.setScale(precision, roundingMode).toString());
     }
     
     public Short getShortValue() {
     	BigDecimal num = formatForGet(getValue());
     	
-    	return num.shortValue();
+    	int roundingMode = BigDecimal.ROUND_DOWN;
+    	if (isRounding)
+    		roundingMode = BigDecimal.ROUND_HALF_UP;
+    	
+    	return num.setScale(0, roundingMode).shortValue();
     }
     
     public Integer getIntegerValue() {
-    	BigDecimal num = formatForGet(getValue());
+    	BigDecimal num = formatForGet(formatSeparate(getValue()));
     	
-    	return num.intValue();
+    	int roundingMode = BigDecimal.ROUND_DOWN;
+    	if (isRounding)
+    		roundingMode = BigDecimal.ROUND_HALF_UP;
+    	
+    	return num.setScale(0, roundingMode).intValue();
     }
     
     public Float getFloatValue() {
-    	BigDecimal num = formatForGet(getValue());
+    	BigDecimal num = formatForGet(formatSeparate(getValue()));
     	
-    	return num.floatValue();
+    	int roundingMode = BigDecimal.ROUND_DOWN;
+    	if (isRounding)
+    		roundingMode = BigDecimal.ROUND_HALF_UP;
+    	
+    	return num.setScale(precision, roundingMode).floatValue();
     }
     
     public Double getDoubleValue() {
-    	BigDecimal num = formatForGet(getValue());
+    	BigDecimal num = formatForGet(formatSeparate(getValue()));
     	
-    	return num.doubleValue();
+    	int roundingMode = BigDecimal.ROUND_DOWN;
+    	if (isRounding)
+    		roundingMode = BigDecimal.ROUND_HALF_UP;
+    	
+    	return num.setScale(precision, roundingMode).doubleValue();
+    }
+    
+    private String formatSeparate(String newValue) {
+		// 多个转换一个空格
+    	Pattern spacePattern = Pattern.compile("\\s+");
+		Matcher spaceMatcher = spacePattern.matcher(newValue);
+
+		newValue = spaceMatcher.replaceAll(" ");
+		
+		Pattern pattern = Pattern.compile("^[+-]?(\\d+[,，\\s]?)*\\d+(\\s+?)(\\.\\d*)?$");
+		if (pattern.matcher(newValue).matches()) {
+			// 过滤分隔符
+    		Pattern separatePattern = Pattern.compile("[,，\\s]");
+			Matcher separateMatcher = separatePattern.matcher(newValue);
+
+			newValue = separateMatcher.replaceAll("");
+		}
+
+    	return newValue;
     }
 }

@@ -3,6 +3,7 @@ package com.bpt.ui.view.finance.LC;
 import javax.annotation.PostConstruct;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
+
 import com.bpt.ui.view.BaseView;
 import com.bpt.ui.view.finance.FinanceView;
 import com.bpt.ui.view.finance.LC.search.LCSearch;

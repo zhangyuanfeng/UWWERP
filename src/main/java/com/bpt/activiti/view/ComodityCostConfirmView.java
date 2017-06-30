@@ -317,18 +317,10 @@ public class ComodityCostConfirmView extends CustomComponent {
 		pricetable.addGeneratedColumn("calculateUnitValue", new ColumnGenerator() {
 
 			@Override
-			public Object generateCell(Table source, Object itemId, Object columnId) {
+			public Object generateCell(Table source, Object itemId, Object columnId) {				
 				ContractCostDetail costDetail = (ContractCostDetail) itemId;
-				DecimalFormat df = new DecimalFormat("###,###,##0.00");
-				int newScale = 4;
-				if (costDetail.getPrecision() != null){
-					newScale = costDetail.getPrecision().intValue();
-				}
-				Double calculateUnitValue = costDetail.getCalculateUnitValue() == null ? 0D
-						: costDetail.getCalculateUnitValue();
-				BigDecimal price = new BigDecimal(calculateUnitValue).setScale(newScale, BigDecimal.ROUND_HALF_UP);
-				return new Label(df.format(price));
-				
+				return source.getItem(itemId).getItemProperty(columnId).getValue();
+
 			}
 		});
 
@@ -419,6 +411,29 @@ public class ComodityCostConfirmView extends CustomComponent {
 		changedValueTable.getContainerDataSource().removeAllItems();
 		DecimalFormat df = new DecimalFormat("###,###,##0.00");
 		
+
+		// 资源编号
+		String resourceRefNo = "";
+		// 船名
+		String vesselName = "";
+		// 货种
+		String commidityName = "";
+		// 资源编号-LC
+		if (contractCost != null) {
+			// 资源编号-Cost
+			resourceRefNo = contractCost.getContractresource().getResourceRef();
+			// 货       种 -Cost
+			commidityName = contractCost.getContractresource().getCommodity().getShortName();
+			// 船       名-Cost
+			ContractShipmentEvent contractShipmentEvent = contractShipmentEventService.findByContractresourceAndEventName(contractCost.getContractresource(), "Vessel Nomination");
+			if(contractShipmentEvent!= null && contractShipmentEvent.getVessel()!=null){
+				vesselName = contractShipmentEvent.getVessel().getName();
+			}
+		}
+		resourceRefVal.setValue(resourceRefNo);
+		vesselVal.setValue(vesselName);
+		commidityVal.setValue(commidityName);
+		
 		if (contractCost.getContractresource() != null)
 			CostCenterLabel.setValue(contractCost.getContractresource().getResourceRef());
 		else if (contractCost.getContract() != null)
@@ -457,8 +472,8 @@ public class ComodityCostConfirmView extends CustomComponent {
 			unitPriceLabel.setValue(df.format(contractCost.getUnit_price()));
 		else
 			quantityLabel.setValue("");
-		
-		if(contractCost.getQuantity() !=null)
+
+		if (contractCost.getQuantity() != null)
 			quantityLabel.setValue(df.format(contractCost.getQuantity()));
 		else
 			quantityLabel.setValue("");
@@ -550,7 +565,8 @@ public class ComodityCostConfirmView extends CustomComponent {
 
 					linesTypical[2] = new Label(df.format(calValue));
 					linesTypical[3] = new Label(df.format(actualValue));
-					
+
+
 					changedValueTable.addItem(linesTypical, new Integer(j));
 					j++;
 				}

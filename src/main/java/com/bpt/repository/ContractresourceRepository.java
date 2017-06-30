@@ -21,7 +21,6 @@ import com.bpt.entity.Item;
  *
  */
 @Repository
-
 public interface ContractresourceRepository extends CrudRepository<Contractresource, Integer>, JpaSpecificationExecutor<Contractresource> {
 
 	public Contractresource findById(Integer id);
@@ -32,7 +31,7 @@ public interface ContractresourceRepository extends CrudRepository<Contractresou
 	
 	public List<Contractresource> findByCommodity(Commodity commodity);
 	
-	public List<Contractresource> findByCounterpartyResource(Contractresource contractresource);
+	public List<Contractresource> findByCounterpartyResourceId(Integer contractresourceId);
 	
 	@Query("select c from Contractresource c where c.contract.roleId = ?1 AND c.commodity = ?2 AND c.balQty >0")
 	public List<Contractresource> findCounterPartyResource(Item Role,Commodity commodity);
@@ -40,8 +39,8 @@ public interface ContractresourceRepository extends CrudRepository<Contractresou
 	@Query("select c from Contractresource c where c.contract.roleId = ?1 AND c.commodity = ?2 AND c.balQty >0 AND c.contract.statusId in ?3 ")
 	public List<Contractresource> findActiveCounterPartyResource(Item Role,Commodity commodity,List<ContractStatus> statusList);
 
-	@Query("select SUM(quantity) from Contractresource c where c.counterpartyResource = ?1")
-	public Double findCounterPartyAmnout(Contractresource contractresource);
+	@Query("select SUM(quantity) from Contractresource c where c.counterpartyResourceId = ?1")
+	public Double findCounterPartyAmnout(Integer contractresourceId);
 	
 	public List<Contractresource> findAll();
 	

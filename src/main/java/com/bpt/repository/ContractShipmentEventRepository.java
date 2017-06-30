@@ -1,5 +1,6 @@
 package com.bpt.repository;
 
+import java.util.Date;
 import java.util.List;
 
 import org.springframework.data.jpa.repository.Query;
@@ -39,11 +40,19 @@ public interface ContractShipmentEventRepository extends CrudRepository<Contract
 	public List<ContractShipmentEvent> findByContractResourcAndParamenterUpdateNeed(Contract contract,Contractresource resource,Integer need);
 	
 	public ContractShipmentEvent findByContractAndEventId(Contract type,Item event);
+	
+	public List<ContractShipmentEvent> findByContractAndEventIdOrderByEventTime(Contract type,Item event);
+	
+	public List<ContractShipmentEvent> findByContractAndEventIdAndEventTimeBefore(Contract contract, Item event, Date eventTime);
 
 	@Query ("select o from ContractShipmentEvent o where o.contract = ?1  and (o.contractresource = ?2 or o.contractresource is null) and o.eventName = ?3")
 	public ContractShipmentEvent findByContractresourceAndEventName(Contract type,Contractresource resource,String eventName);
 	
 	public List<ContractShipmentEvent>  findByContractresourceAndSubeventType(Contractresource resource,Item subeventType);
+	
+	public List<ContractShipmentEvent>  findByContractresourceAndSubeventTypeOrderByEventTime(Contractresource resource,Item subeventType);
+	
+	public List<ContractShipmentEvent>  findByContractAndSubeventTypeOrderByEventTime(Contract contract,Item subeventType);
 	
 	@Transactional
 	public void deleteByContractresource(Contractresource resource);

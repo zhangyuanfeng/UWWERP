@@ -7,12 +7,14 @@ import javax.persistence.Entity;
 import javax.persistence.GeneratedValue;
 import javax.persistence.GenerationType;
 import javax.persistence.Id;
+import javax.persistence.JoinColumn;
 import javax.persistence.Table;
 import javax.persistence.Temporal;
 import javax.persistence.TemporalType;
 
 import com.bpt.aop.history.BaseEntityHistory;
 import com.bpt.entity.Contract;
+import com.bpt.entity.LongTermContract;
 
 /**
  * The persistent class for the contract database table.
@@ -145,6 +147,9 @@ public class ContractHistory implements BaseEntityHistory {
 
 	@Column(name = "offer_confirmation_date")
 	private Date offerConfirmationDate;
+	
+	@Column(name = "ltc_id")
+	private Integer longTermContractId;
 
 	private Integer version;
 
@@ -523,6 +528,14 @@ public class ContractHistory implements BaseEntityHistory {
 		this.offerCounterpartyId = offerCounterpartyId;
 	}
 
+	public Integer getLongTermContractId() {
+		return longTermContractId;
+	}
+
+	public void setLongTermContractId(Integer longTermContractId) {
+		this.longTermContractId = longTermContractId;
+	}
+
 	@Override
 	public void paste(Object obj) {
 
@@ -654,6 +667,10 @@ public class ContractHistory implements BaseEntityHistory {
 			this.shipCounterpartyId = null;
 		}
 		this.updateTime = contract.getUpdateTime();
+		if (contract.getLongTermContract() != null) {
+			this.longTermContractId = contract.getLongTermContract().getId();
+		} else 
+			this.longTermContractId = null;
 	}
 
 }

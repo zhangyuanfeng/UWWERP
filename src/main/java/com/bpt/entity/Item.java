@@ -54,6 +54,10 @@ public class Item implements Serializable, BaseEntity {
 	public Item() {
 	}
 
+	public Item(Integer id) {
+		this.id = id;
+	}
+
 	public String getDescription() {
 		return this.description;
 	}
@@ -117,8 +121,6 @@ public class Item implements Serializable, BaseEntity {
 	public void setUpdateTime(Date updateTime) {
 		this.updateTime = updateTime;
 	}
-
-
 
 	@Override
 	public int hashCode() {

@@ -8,10 +8,12 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 
+import com.bpt.entity.ContractStatus;
 import com.bpt.entity.LongTermContract;
 import com.bpt.entity.LongTermContractCommodity;
 import com.bpt.repository.LongTermContractCommodityRepository;
 import com.bpt.repository.LongTermContractRepository;
+import com.constant.ItemConstants;
 
 @Service
 public class LongTermContractService {
@@ -29,6 +31,13 @@ public class LongTermContractService {
 	
 	public List<LongTermContract> findAll() {
 		return longTermContractRepository.findAll();
+	}
+	
+	public List<LongTermContract> findByConfirmStatus() {
+		ContractStatus status = new ContractStatus();
+		status.setId(ItemConstants.LONG_TERM_CONTRACT_STATUS_CONFIRM);
+		
+		return longTermContractRepository.findByStatus(status);
 	}
 	
 	public LongTermContract save(LongTermContract longTermContract) {
