@@ -60,7 +60,7 @@ public class ReceivePayMent extends CustomComponent implements BaseView{
 		
 		HorizontalLayout btnLayout=new HorizontalLayout();
 		btnLayout.setWidth("100%");
-		addBtn=new Button(StringConstants.Add_Payment);
+		addBtn=new Button(StringConstants.Add_receive_payment);
 		addBtn.addStyleName("erp-btn erp-primary");
 		btnLayout.addComponent(addBtn);
 		btnLayout.setComponentAlignment(addBtn, Alignment.MIDDLE_RIGHT);
