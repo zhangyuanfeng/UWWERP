@@ -48,9 +48,11 @@ public class PayMentView extends CustomComponent implements BaseView {
 		tabSheet.setSizeFull();
 		mainLayout.addComponent(tabSheet);
 
+
 		makePaymentSearch = context.getBean(MakePaymentSearch.class,PayMentView.this);
 		tabSheet.addTab(makePaymentSearch, StringConstants.Make_Payment);
 		
+
 		setSizeFull();
 		setCompositionRoot(mainLayout);
 		

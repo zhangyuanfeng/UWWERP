@@ -6,8 +6,6 @@ import javax.annotation.PostConstruct;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 
-import com.bpt.entity.BankAccount;
-import com.bpt.entity.Company;
 import com.bpt.entity.Item;
 import com.bpt.ui.view.BaseView;
 import com.bpt.ui.view.finance.FinanceView;

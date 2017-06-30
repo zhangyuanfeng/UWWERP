@@ -430,7 +430,7 @@ public class ItemConstants {
 	public static final int LC_Export_Type = 72;
 	// Port
 	public static final int PORT_QINGDAO = 202;
-
+	
 	// 出口付款类型
 	public static final int Export_Payment_Type = 73;
 	
