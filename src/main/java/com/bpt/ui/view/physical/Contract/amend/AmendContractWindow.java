@@ -61,32 +61,17 @@ public class AmendContractWindow extends CustomComponent implements BaseView {
 
 	public void init() {
 		setSizeFull();
+		
 		// 主布局
 		VerticalLayout mainLayout = new VerticalLayout();
-		mainLayout.addStyleName("erp-box-block");
+		setCompositionRoot(mainLayout);
 		mainLayout.setSizeFull();
-		mainLayout.setSpacing(true);
-
-		// 工具条布局
-		CssLayout barlayout = new CssLayout();
-		barlayout.setWidth("100%");
-		mainLayout.addComponent(barlayout);
-
-		// 表格数据布局
-		VerticalLayout contentLayout = new VerticalLayout();
-		contentLayout.setSpacing(true);
-		contentLayout.setSizeFull();
-		mainLayout.addComponent(contentLayout);
-		mainLayout.setExpandRatio(contentLayout, 1f);
+		mainLayout.addStyleName("erp-box-block erp-p-15");
 
 		// 数据表
 		VerticalLayout table = buildTable();
 		table.setSizeFull();
-		contentLayout.addComponent(table);
-		contentLayout.setExpandRatio(table, 1.0f);
-
-		setSizeFull();
-		setCompositionRoot(mainLayout);
+		mainLayout.addComponent(table);
 	}
 
 	private VerticalLayout buildTable() {

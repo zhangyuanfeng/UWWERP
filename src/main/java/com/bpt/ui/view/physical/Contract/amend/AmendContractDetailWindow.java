@@ -78,10 +78,6 @@ public class AmendContractDetailWindow extends Window {
 	private Label Scounterparty;
 	private Label profitCenter;
 	
-	private Button restoreSubmit;
-	
-	//private Contract contract;
-	
 	// 主信息容器
 	private ERPPanel mainInfoPanel;
 	
@@ -130,11 +126,6 @@ public class AmendContractDetailWindow extends Window {
 		mainInfoPanel = new ERPPanel();
 		mainInfoPanel.setHeader(StringConstants.Main_Detail);
 		mainLayout.addComponent(mainInfoPanel);
-		
-		// 恢复合同
-		restoreSubmit = new Button(StringConstants.Recover_Contract);
-		restoreSubmit.addStyleName("erp-btn erp-primary");
-		mainInfoPanel.addHeaderComponents(restoreSubmit);
 		
 		// gridview
 				GridLayout mainInfo = new GridLayout(6, 10);
