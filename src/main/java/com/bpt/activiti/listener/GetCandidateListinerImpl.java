@@ -120,7 +120,7 @@ public class GetCandidateListinerImpl implements TaskListener {
 	        }
     	}
 		
-		if(departmentValue.getCostCenterCode()!=null){
+		if(departmentValue!=null && departmentValue.getCostCenterCode()!=null && department.getValue(delegateTask).toString().equals("Business Department")){
 			delegateTask.addCandidateGroup(departmentValue.getCostCenterCode() + role.getValue(delegateTask).toString());
 		}else{
 
