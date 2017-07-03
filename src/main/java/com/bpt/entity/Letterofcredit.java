@@ -218,29 +218,31 @@ public class Letterofcredit implements Serializable, BaseEntity {
 
 	@Column(name = "expiry_date_desc")
 	private String expiryDateDesc;
-	
+
 	@Column(name = "actual_lc_expiry_date")
 	private Date actualLCExpiryDate;
-	
+
 	@ManyToOne(fetch = FetchType.EAGER)
 	@JoinColumn(name = "settlement_times")
 	private Item settlementTimes;
-	
+
 	@Column(name = "settled_amt")
 	private Double settledAmt;
-	
+
 	@Transient
 	private Double settlingAmt;
-	
+
 	@ManyToOne(fetch = FetchType.EAGER)
 	@JoinColumn(name = "available_by_bank")
 	private Item availableByBank;
-	
+
 	@Column(name = "edit_times")
 	private Integer editTimes;
-	
-	
+
 	public Integer getEditTimes() {
+		if (editTimes == null) {
+			editTimes = 0;
+		}
 		return editTimes;
 	}
 
@@ -249,8 +251,8 @@ public class Letterofcredit implements Serializable, BaseEntity {
 	}
 
 	public Double getSettlingAmt() {
-		return (settlingAmt==null)?getLcAmount()-getSettledAmt():settlingAmt;
-//		return settlingAmt;
+		return (settlingAmt == null) ? getLcAmount() - getSettledAmt() : settlingAmt;
+		// return settlingAmt;
 	}
 
 	public void setSettlingAmt(Double settlingAmt) {
@@ -258,8 +260,8 @@ public class Letterofcredit implements Serializable, BaseEntity {
 	}
 
 	public Double getSettledAmt() {
-		
-		return settledAmt==null?0:settledAmt;
+
+		return settledAmt == null ? 0 : settledAmt;
 	}
 
 	public void setSettledAmt(Double settledAmt) {
@@ -716,7 +718,6 @@ public class Letterofcredit implements Serializable, BaseEntity {
 	public void setDocReciveDate(Date docReciveDate) {
 		this.docReciveDate = docReciveDate;
 	}
-		
 
 	public Date getActualLCExpiryDate() {
 		return actualLCExpiryDate;
@@ -733,7 +734,7 @@ public class Letterofcredit implements Serializable, BaseEntity {
 	public void setSettlementTimes(Item settlementTimes) {
 		this.settlementTimes = settlementTimes;
 	}
-	
+
 	public Item getAvailableByBank() {
 		return availableByBank;
 	}
@@ -931,7 +932,7 @@ public class Letterofcredit implements Serializable, BaseEntity {
 				return false;
 		} else if (!availableByBank.equals(other.availableByBank))
 			return false;
-		
+
 		if (lcDate == null) {
 			if (other.lcDate != null)
 				return false;
@@ -1064,15 +1065,15 @@ public class Letterofcredit implements Serializable, BaseEntity {
 			return false;
 		if (actualLCExpiryDate == null) {
 			if (other.actualLCExpiryDate != null)
-					return false;
+				return false;
 		} else if (!actualLCExpiryDate.equals(other.actualLCExpiryDate))
 			return false;
 		if (editTimes == null) {
 			if (other.editTimes != null)
-					return false;
+				return false;
 		} else if (!editTimes.equals(other.editTimes))
 			return false;
-		
+
 		return true;
 	}
 
