@@ -227,6 +227,8 @@ public class ContractPaymentWordTemplate implements ContractPaymentTemplate {
             if (contract != null && !contractSet.contains(contract.getId())) {
             	countractRef.append(contract.getContractId()).append("/");
             	
+            	contractSet.add(contract.getId());
+            	
             	if (contract.getCostCenter() != null) {
                 	departmentName.append(contract.getCostCenter().getName()).append("/");
                 }
