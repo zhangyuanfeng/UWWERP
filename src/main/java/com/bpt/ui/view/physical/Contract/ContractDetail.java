@@ -16,6 +16,7 @@ import com.bpt.ui.view.physical.Contract.MainDetail.ContractDetailMainView;
 import com.bpt.ui.view.physical.Contract.Parameter.ContractDetailParameterView;
 import com.bpt.ui.view.physical.Contract.Payment.ContractPaymentView;
 import com.bpt.ui.view.physical.Contract.PriceCenter.ContractPriceCenterView;
+import com.bpt.ui.view.physical.Contract.log.ContractLogView;
 import com.bpt.ui.view.physical.Contract.log.LogView;
 import com.bpt.ui.view.physical.Contract.loi.LoiView;
 import com.bpt.ui.view.physical.Contract.process.ProcessView;
@@ -65,7 +66,7 @@ public class ContractDetail extends TabSheet implements BaseView {
 
 	private ProcessView processView;
 
-	private LogView logView;
+	private ContractLogView logView;
 
 	public ContractDetail(@Autowired ApplicationContext context) {
 		setSizeFull();
@@ -77,7 +78,7 @@ public class ContractDetail extends TabSheet implements BaseView {
 		addTab(mainSheet);
 		contractDetailEventView = context.getBean(ContractDetailEventView.class);
 		addTab(contractDetailEventView);
-		logView = context.getBean(LogView.class);
+		logView = context.getBean(ContractLogView.class);
 		addTab(logView);
 		parameterSheet = context.getBean(ContractDetailParameterView.class);
 		addTab(parameterSheet);
@@ -281,11 +282,11 @@ public class ContractDetail extends TabSheet implements BaseView {
 		this.processView = processView;
 	}
 
-	public LogView getLogView() {
+	public ContractLogView getLogView() {
 		return logView;
 	}
 
-	public void setLogView(LogView logView) {
+	public void setLogView(ContractLogView logView) {
 		this.logView = logView;
 	}
 

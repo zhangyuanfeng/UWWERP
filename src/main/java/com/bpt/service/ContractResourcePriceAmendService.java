@@ -3,11 +3,13 @@ package com.bpt.service;
 import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.data.jpa.repository.Query;
 import org.springframework.stereotype.Service;
 
 import com.bpt.entity.ContractResourcePriceAmend;
+import com.bpt.entity.ContractresourceAmend;
+import com.bpt.entity.Item;
 import com.bpt.repository.ContractResourcePriceAmendRepository;
+import com.bpt.repository.ResourcePriceQpAmendRepository;
 
 /**
  * 
@@ -18,7 +20,7 @@ import com.bpt.repository.ContractResourcePriceAmendRepository;
 public class ContractResourcePriceAmendService {
 	
 	@Autowired
-	private ResourcePriceQpAmendService resourcePriceQpAmendService;
+	private ResourcePriceQpAmendRepository resourcePriceQpAmendRepository;
 	
 	@Autowired
 	private ContractResourcePriceAmendRepository contractResourcePriceAmendRepository;
@@ -41,7 +43,7 @@ public class ContractResourcePriceAmendService {
 	
 
 	public void deleteByResourceId(int resourceId){
-		resourcePriceQpAmendService.deleteByResourceId(resourceId);
+		resourcePriceQpAmendRepository.deleteByResourceId(resourceId);
 		contractResourcePriceAmendRepository.deleteByResourceId(resourceId);
 	}
 	
@@ -51,5 +53,16 @@ public class ContractResourcePriceAmendService {
 	
 	public List<ContractResourcePriceAmend> findByResourceId(int resourceId){
 		return contractResourcePriceAmendRepository.findByResourceId(resourceId);
+	}
+	
+	public List<ContractResourcePriceAmend> findByContractResourceAmendAndPriceType(ContractresourceAmend resourceAmend, Item priceType) {
+		List<ContractResourcePriceAmend> list = 
+				contractResourcePriceAmendRepository.findByContractResourceAmendAndPriceType(resourceAmend, priceType);
+		// 取资源单价格数据时 直接把对应的qp信息也取出 方便显示
+		for (ContractResourcePriceAmend price : list) {
+			price.addResourcePriceQpAmend(resourcePriceQpAmendRepository.findByPriceId(price.getId()));
+		}
+		return list;
+
 	}
 }
