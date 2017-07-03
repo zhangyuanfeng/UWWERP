@@ -51,7 +51,6 @@ import com.bpt.service.ContractPaymentDetailService;
 import com.bpt.service.ContractShipmentEventService;
 import com.bpt.service.ContractresourceService;
 import com.bpt.service.LCResourceService;
-import com.bpt.service.UserMemeberService;
 import com.bpt.util.StringUtils;
 import com.constant.ItemConstants;
  
@@ -106,6 +105,8 @@ public class ContractPaymentWordTemplate implements ContractPaymentTemplate {
         StringBuffer countractRef = new StringBuffer();
         // 提单日期
         StringBuffer issueDate = new StringBuffer();
+        // 进口价格
+        StringBuffer priceShortForm = new StringBuffer();
         // 重量
         StringBuffer quantity = new StringBuffer();
         // 下家
@@ -122,8 +123,6 @@ public class ContractPaymentWordTemplate implements ContractPaymentTemplate {
  
         DecimalFormat df = new DecimalFormat("###,###,###,###,###,##0.00####");
         SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
-        
-        int count  = 0;
         
         List<Contractresource> resourceList = new ArrayList<Contractresource>();
         Map<Integer, List<Ladingbill>> blListMap = new HashMap<Integer, List<Ladingbill>>();
@@ -203,7 +202,9 @@ public class ContractPaymentWordTemplate implements ContractPaymentTemplate {
     			}
             }
             
-            paymentTerm.append(percentage.toString()).append("% ");
+            
+            paymentTerm.append(paymentTerm.length() == 0 ? "" : "\r\n")
+            .append(percentage.toString()).append("% ");
             if (contractInvoice.getInvoiceType() != null) {
             	paymentTerm.append(contractInvoice.getInvoiceType().getName()).append(" ");
             }
@@ -220,10 +221,8 @@ public class ContractPaymentWordTemplate implements ContractPaymentTemplate {
             	}
             }
             
-            paymentTerm.append(count == 0 ? "" : (char) 10);
-            
-            invoiceRef.append(contractInvoice.getInvoiceRef())
-            .append(count == 0 ? "" : (char) 10);
+            invoiceRef.append(invoiceRef.length() == 0 ? "" : "\r\n")
+            .append(contractInvoice.getInvoiceRef());
             
             if (contract != null && !contractSet.contains(contract.getId())) {
             	countractRef.append(contract.getContractId()).append("/");
@@ -232,15 +231,11 @@ public class ContractPaymentWordTemplate implements ContractPaymentTemplate {
                 	departmentName.append(contract.getCostCenter().getName()).append("/");
                 }
             }
-            
-            
-            count ++;
         }
  
         deleteChar(countractRef);
         deleteChar(departmentName);
         
-        count = 0;
         List<Contractresource> cpresourceList = new ArrayList<Contractresource>();
         
         Set<String> dateSet = new HashSet<String>();
@@ -261,13 +256,18 @@ public class ContractPaymentWordTemplate implements ContractPaymentTemplate {
             resourceRef.append(contractresource.getResourceRef()).append("/");
         	commodityName.append(contractresource.getCommodity().getCnName()).append("/");
         	
+        	if (!StringUtils.isTrimEmpty(contractresource.getPriceDetail())) {
+        		priceShortForm.append(contractresource.getPriceDetail()).append("/");
+        	}
+        	
         	String uint = "WMT";
         	if (contractresource.getUint() != null)
         		uint = contractresource.getUint().getName();
         	
         	List<Ladingbill> blList = blListMap.get(contractresource.getId());
         	if (blList.size() > 0) {
-        		quantity.append(contractresource.getResourceRef()).append(" ");
+        		quantity.append(quantity.length() == 0 ? "" : "\r\n")
+        		.append(contractresource.getResourceRef()).append(" ");
         		
         		int index = 0;
         		String date = "";
@@ -283,15 +283,11 @@ public class ContractPaymentWordTemplate implements ContractPaymentTemplate {
         				date = sdf.format(bl.getIssueDate());
             	}
         		
-        		issueDate.append(contractresource.getResourceRef()).append(" ")
+        		issueDate.append(issueDate.length() == 0 ? "" : " /")
+        		.append(contractresource.getResourceRef()).append(" ")
         		.append(date);
         		
         		dateSet.add(date);
-        		
-        		quantity.append(count == 0 ? "" : (char) 10);
-            	issueDate.append(count == 0 ? "" : (char) 10);
-            	
-            	count ++;
         	}
         	
         	List<Contractresource> tmpList = contractresourceService.findByCounterpartyResource(contractresource);
@@ -326,17 +322,18 @@ public class ContractPaymentWordTemplate implements ContractPaymentTemplate {
         deleteChar(shipName);
         deleteChar(resourceRef);
         deleteChar(commodityName);
+        deleteChar(priceShortForm);
         deleteChar(lcNO);
         deleteChar(bankName);
         
-        count  = 0;
         for (Contractresource resource : cpresourceList) {
         	if (resource != null) {
         		String u = "WMT";
             	if (resource.getUint() != null)
             		u = resource.getUint().getName();
             	
-        		regardAs.append(resource.getResourceRef()).append(" ");
+        		regardAs.append(regardAs.length() == 0 ? "" : "\r\n")
+        		.append(resource.getResourceRef()).append(" ");
         		
         		if (resource.getContract() != null 
             			&& resource.getContract().getRegardCounterpartyId() != null)
@@ -365,10 +362,6 @@ public class ContractPaymentWordTemplate implements ContractPaymentTemplate {
         			
         			regardAs.append(issuing ? "已开证" : "未开证");
         		}
-        		
-        		regardAs.append(count == 0 ? "" : (char) 10);
-        		
-        		count ++;
         	}
         }
         
@@ -406,12 +399,19 @@ public class ContractPaymentWordTemplate implements ContractPaymentTemplate {
         }
         // 合同号
         contractPaymentMap.put("${ContractRef}", countractRef.toString());
+        //进口价格
+        contractPaymentMap.put("${PriceShortForm}", priceShortForm.toString());
         // 币种
         contractPaymentMap.put("${Currency}",
                 contractPayment.getCurrency() == null ? "" : contractPayment.getCurrency().getName());
+        
+        String currency = contractPaymentMap.get("${Currency}");
+        if (currency.equals("USD") || currency.equals("")) {
+        	currency = "US$";
+        }
         // 金额
         contractPaymentMap.put("${Amount}",
-                contractPayment.getAmount() == null ? "US$ 0.00" : "US$ " + df.format(contractPayment.getAmount()));
+        		currency + " " + (contractPayment.getAmount() == null ? "0.00" : df.format(contractPayment.getAmount())));
         
         // 下家 
         // 如有销售合同显示合同买方“Regard as”,如多个要分别对应销售的资源和买方及相对应的数量
