@@ -3,8 +3,10 @@ package com.bpt.ui.view.physical.Contract.Payment;
 import java.math.BigDecimal;
 import java.text.DecimalFormat;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.Iterator;
 import java.util.List;
+import java.util.Set;
 import java.util.Vector;
 
 import javax.annotation.PostConstruct;
@@ -242,7 +244,9 @@ public class AddContractPaymentDetailWindow extends Window {
 		submit.addClickListener(e -> {
 			submit.setEnabled(false);
 			PaymentDetailList.clear();
-			for (Iterator ids = table.getItemIds().iterator(); ids.hasNext();) {
+			
+			Set<String> currencySet = new HashSet<>();
+			for (Iterator<?> ids = table.getItemIds().iterator(); ids.hasNext();) {
 				int iid = (Integer) ids.next();
 				com.vaadin.data.Item item = table.getItem(iid);
 				CheckBox select = (CheckBox) (item.getItemProperty("select").getValue());
@@ -258,6 +262,23 @@ public class AddContractPaymentDetailWindow extends Window {
 					contractInvoice.setBalAmount(new Double(balAmount.getValue()));
 					
 					PaymentDetail.setContractInvoice(contractInvoice);
+					
+					if (contractInvoice.getCurrency() == null) {
+						NotificationUtil.show("Please select the same currency.");
+						submit.setEnabled(true);
+						return;
+					} else {
+						if (currencySet.size() == 0) {
+							currencySet.add(contractInvoice.getCurrency().getName());
+						} else {
+							if (!currencySet.contains(contractInvoice.getCurrency().getId())) {
+								NotificationUtil.show("Please select the same currency("+ (String) currencySet.toArray()[0] +").");
+								submit.setEnabled(true);
+								return;
+							}
+						}
+					}
+					
 					PaymentDetail.setCurrency(contractInvoice.getCurrency());
 					PaymentDetailList.add(PaymentDetail);
 				}
