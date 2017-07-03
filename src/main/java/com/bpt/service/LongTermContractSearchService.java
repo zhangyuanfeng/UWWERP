@@ -21,7 +21,7 @@ public class LongTermContractSearchService {
 	public List<LongTermContractResponse> findLongTermContractBySql(LongTermContractRequest request) {
 		RowMapper<LongTermContractResponse> rowMappernew = new BeanPropertyRowMapper<LongTermContractResponse>(LongTermContractResponse.class);
 		String sql = "SELECT ltc.id longTermContractId, ltc.lt_contract_ref ltContractRef, "
-				+ "ib.team_name intBu, ltc.counterparty counterparty, cs.status_name statusName, "
+				+ "ib.team_name intBu, s.company_code counterparty, cs.status_name statusName, "
 				+ "t.userid traderUser, o.userid operatorUser, b.company_code brokerCompany, "
 				+ "ltc.contract_create_date contractCreateDate,  ltc.contract_date contractDate, "
 				+ "ltc.contract_expired_date contractExpiredDate, ltc.quantity quantity, q.name quantityUnit, "
@@ -35,6 +35,7 @@ public class LongTermContractSearchService {
 				+ "LEFT JOIN company b ON ltc.broker_id = b.id "
 				+ "LEFT JOIN item q ON ltc.quantity_unit = q.id "
 				+ "LEFT JOIN company r ON ltc.regard_as_id = r.id "
+				+ "LEFT JOIN company s ON ltc.counterparty = s.id "
 				+ "WHERE 1 = 1 ";
 
 		SimpleDateFormat format = new SimpleDateFormat("yyyy-MM-dd");

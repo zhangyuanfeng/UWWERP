@@ -354,14 +354,6 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 		StatusValue = new Label();
 		gridLayout.addComponent(StatusValue, 5, 2);
 		
-
-		Label createTime = new Label(StringConstants.Creat_Date);
-
-        createTimeValue = new Label();
-        gridLayout.addComponent(createTime, 2, 2);
-        gridLayout.addComponent(createTimeValue, 3, 2);
-
-
 		Label LCNo = new Label(StringConstants.LC_No);
 		LCValue = new ComboBox();
 		gridLayout.addComponent(LCNo, 0, 3);
@@ -1432,6 +1424,7 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 		});
 		return box;
 	}
+	
     // remove方法
 	public void delete(Object rowId) {
 
@@ -1479,6 +1472,7 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 	public void setContract(Contract contract) {
 		this.contract = contract;
 	}
+	
 	private void calculateAmount() {
 		Double amount = 0.0;
 		Double payAmount = 0.0;

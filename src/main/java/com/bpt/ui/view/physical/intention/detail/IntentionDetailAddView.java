@@ -42,6 +42,7 @@ import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.navigator.ViewChangeListener.ViewChangeEvent;
 import com.vaadin.server.FontAwesome;
 import com.vaadin.server.VaadinSession;
+import com.vaadin.shared.ui.datefield.Resolution;
 import com.vaadin.spring.annotation.SpringView;
 import com.vaadin.ui.AbstractSelect.ItemCaptionMode;
 import com.vaadin.ui.Alignment;
@@ -391,6 +392,7 @@ public class IntentionDetailAddView extends CustomComponent implements BaseView 
 		resourceMonthLabel.addStyleName("erp-form-label");
 		resourceMonthLabel.setVisible(false);
 		resourceMonthDateField = new DateField();
+		resourceMonthDateField.setResolution(Resolution.MONTH);
 		resourceMonthDateField.addStyleName("erp-form-control");
 		resourceMonthDateField.setVisible(false);
 		resourceMonthDateField.setRequired(true);
