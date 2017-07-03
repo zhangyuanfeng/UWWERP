@@ -47,7 +47,6 @@ public class ContractDetailParameterView extends CustomComponent {
 
 	public void initDate(Contract contract) {
 		this.contract = contract;
-		controlEnable(contract);
 
 		// 清空所有组件
 		mainLayout.removeAllComponents();
@@ -56,22 +55,22 @@ public class ContractDetailParameterView extends CustomComponent {
 		TabSheet tabSheet = new TabSheet();
 		tabSheet.setSizeFull();
 		mainLayout.addComponent(tabSheet);
+		// 根据合同状况控制是否可以操作
+		Boolean isVisible = false;
+		if (contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractPosted) {
+			isVisible = false;
+		} else {
+			isVisible = true;
+		}
 		List<Contractresource> resources = contractresourceService.findByContract(contract);
 		for (Contractresource resource : resources) {
 			ResourceParameter resourceParameter = context.getBean(ResourceParameter.class);
+			resourceParameter.setEnabled(isVisible);
 			resourceParameter.initData(resource);
 			tabSheet.addTab(resourceParameter);
 		}
 	}
 
-	private void controlEnable(Contract contract) {
-		// 根据合同状况控制是否可以操作
-		if (contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractPosted) {
-			this.setEnabled(false);
-		} else {
-			this.setEnabled(true);
-		}
-	}
 
 	public Contract getContract() {
 		return contract;
