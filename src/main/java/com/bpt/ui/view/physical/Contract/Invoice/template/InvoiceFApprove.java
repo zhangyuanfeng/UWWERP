@@ -29,7 +29,12 @@ public class InvoiceFApprove extends ApproveFile {
 		if (ObjectUtils.isEmpty(map))
 			return map;
 		
+		// 主项
+		Map<String, String> main = (Map<String, String>) map.get("main");
 
+		Double amount = NumberUtils.parseDouble(main.get("${totalShipmentValue}"));
+		
+		List<Map<String, String>> list = new ArrayList<Map<String, String>>();
 		Map<String, List<Map<String, String>>> blList = (Map<String, List<Map<String, String>>>) map.get("blList");
 		if (!ObjectUtils.isEmpty(blList)) {
 			List<Map<String, String>> blTmpList = (List<Map<String, String>>) blList.get("blList");
@@ -43,6 +48,20 @@ public class InvoiceFApprove extends ApproveFile {
 						map.put("blList_quantityAnalysisList_contract", new HashMap<String, List<Map<String, String>>>());
 					
 						return map;
+					}
+				}
+				
+				for (Map<String, String> tmp : blTmpList) {
+					String blRef = tmp.get("${blRef}");
+					
+					Map<String, List<Map<String, String>>> quantityMap = 
+							(Map<String, List<Map<String, String>>>) map.get("blList_quantityAnalysisList_" + blRef);
+					if (!ObjectUtils.isEmpty(quantityMap)) {
+						List<Map<String, String>> quantityList = 
+								(List<Map<String, String>>) quantityMap.get("blList_quantityAnalysisList_" + blRef);
+						if (!ObjectUtils.isEmpty(quantityList)) {
+							list.addAll(quantityList);
+						}
 					}
 				}
 			}

@@ -6,13 +6,11 @@ import java.util.List;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 
+import com.bpt.entity.LcResourceMapping;
 import com.bpt.entity.Letterofcredit;
 import com.bpt.entity.LetterofcreditHist;
 import com.bpt.entity.User;
 import com.bpt.service.LetterofcreditHistoryService;
-import com.bpt.service.LetterofcreditHistoryService;
-import com.bpt.ui.view.physical.Contract.BrowContractDetailWindow;
-import com.bpt.util.NumberUtils;
 import com.constant.StringConstants;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.ui.Button;
@@ -31,6 +29,7 @@ public class BrowseLCWindow extends Window {
 	private LcInfoCard lcInfoCard;
 	private ApplicationContext context;
 	private BeanItemContainer<LetterofcreditHist> lcAmendHistContainer;
+	private BeanItemContainer<LcResourceMapping> LcResourceMappingContainer;
 
 	public BrowseLCWindow(@Autowired ApplicationContext context) {
 		super();

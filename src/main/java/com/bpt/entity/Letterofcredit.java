@@ -240,6 +240,8 @@ public class Letterofcredit implements Serializable, BaseEntity {
 	private Integer editTimes = 0;
 
 	public Integer getEditTimes() {
+		if(editTimes==null)
+			editTimes = 0;
 		return editTimes;
 	}
 

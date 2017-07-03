@@ -24,9 +24,8 @@ import com.bpt.ui.view.physical.Contract.LC.IssueLCWindow;
 import com.bpt.ui.view.physical.Contract.LC.LCDecorator;
 import com.bpt.ui.view.physical.Contract.LC.LCView;
 import com.bpt.ui.view.physical.Contract.LC.lcamend.LCAmendWindow;
-import com.bpt.ui.view.physical.Contract.log.LogWindow;
-
 import com.bpt.util.StringUtils;
+import com.bpt.ui.view.physical.Contract.log.LogWindow;
 import com.constant.ItemConstants;
 import com.constant.StringConstants;
 import com.vaadin.data.util.BeanItemContainer;

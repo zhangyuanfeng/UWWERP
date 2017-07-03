@@ -176,7 +176,7 @@ public class EditLCWindow extends Window {
 		// Panel panel = new Panel();
 		// panel.setContent(mainLayout);
 		// setContent(panel);
-		setCaption(StringConstants.Edit_Details);
+		setCaption(StringConstants.EDIT);
 		setModal(true);
 		setHeight("700");
 

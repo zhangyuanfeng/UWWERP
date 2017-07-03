@@ -772,9 +772,10 @@ public class StringConstants {
 			+ "BALANCE_PAYMENT_SUMMARY.sql";
 	public static final String WEEKLY_PAYMENT_Query = "reportSql" + File.separator + "WEEKLY_PAYMENT.sql";
 	public static final String ELEMENT_Report_Query = "reportSql" + File.separator + "Element.sql";
+
 	public static final String OPERATION_BUYTOSELL_Report_Query = "reportSql" + File.separator + "operation_buytosell.sql";
     public static final String RESOURCE_BUYTOSELL_Report_Query = "reportSql" + File.separator + "resource_buytosell.sql";
-	
+
 	public static final String WMT = "WMT";
 	public static final String DMT = "DMT";
 	public static final String WATER = "Moisture";
@@ -1362,9 +1363,6 @@ public class StringConstants {
 	public static final String LongTermContractCreate_Date = "Long Term Contract Create Date";
 	
 	public static final String VERSION = "Version";
-	// 模版名称
-	public static final String ContractPaymentWordTemplateName = "PaymentWord20170601.docx";
-
 
 	
 	// tr
@@ -1374,12 +1372,17 @@ public class StringConstants {
 	//其他费用
 	public static final String Others_Cost = "Others Cost";
 	
+
 	public static final String Copy_To_Rest = "Copy To Rest";
 	public static final String Resubmit_Invoice = "Resubmit Invoice";
 	public static final String Delete_Invoice = "Delete Invoice";
 
+	// 模版名称
+	public static final String ContractPaymentWordTemplateName = "PaymentWord20170601.docx";
+
 	//出口LC银行
 	public static final String Export_LC_Bank = "Export LC Bank";
+
 
 
 	// active settled
@@ -1389,9 +1392,11 @@ public class StringConstants {
 	// TrustReceipt 银行名
 	public static final String settled_Amt = "Settled Amount";
 	
+	
 	//分页固定页长
 	public static final int PAGE_LENGTH = 25;
 	
+
 	//Cost加总金额
 	public static final String Cost_Amount = "Cost Total Amount";
 

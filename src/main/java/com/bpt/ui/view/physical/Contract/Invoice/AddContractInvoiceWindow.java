@@ -105,7 +105,6 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 	private Button submit;
 	private Button resubmit;
 	private Button cancel;
-
 	private ItemService itemService;
 
 	private CompanyService companyService;

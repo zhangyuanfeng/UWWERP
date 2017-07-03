@@ -2708,13 +2708,7 @@ public class ContractDetailMainView extends CustomComponent {
 
 		if (contract.getUpdateBy() != null) {
 			txt = contract.getUpdateBy().getLastname() + contract.getUpdateBy().getFirstname();
-			if (amendContract != null) {
-				amendTxt = amendContract.getUpdateBy().getLastname() + amendContract.getUpdateBy().getFirstname();
-				updateBy.setValue(this.getAmend(txt, amendTxt));
-			} else {
-				updateBy.setValue(txt);
-			}
-			// costCenter.setValue(contract.getCostCenter().getName());
+			updateBy.setValue(txt);
 		}
 		// ------
 		// 根据paymentterm的值来定义label的值sj

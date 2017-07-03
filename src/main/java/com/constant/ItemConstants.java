@@ -435,10 +435,6 @@ public class ItemConstants {
 	// Port
 	public static final int PORT_QINGDAO = 202;
 	
-	public static final int ITEM_SHIPPING_MANAGER = 354;
-	
-	public static final int ITEM_ITEM_MARKETING_MANAGER = 355;
-
 	// 出口付款类型
 	public static final int Export_Payment_Type = 73;
 
@@ -448,6 +444,10 @@ public class ItemConstants {
 	// Long Term Confirm
 	public static final int LONG_TERM_CONTRACT_STATUS_CONFIRM = 21;
 
+	
+	public static final int ITEM_SHIPPING_MANAGER = 355;
+	
+	public static final int ITEM_ITEM_MARKETING_MANAGER = 356;
 	//LOI Status
 	public static final int LOI_STATUS_DRAFT = 345;
 	public static final int LOI_STATUS_PENDING = 185;

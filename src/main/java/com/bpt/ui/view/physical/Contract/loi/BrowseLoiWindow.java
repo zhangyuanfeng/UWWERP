@@ -14,7 +14,6 @@ import com.vaadin.ui.Window;
 @Component
 @Scope("prototype")
 public class BrowseLoiWindow extends Window {
-
 	@Autowired
 	private ConfirmLoiView loiv;
 
@@ -22,15 +21,14 @@ public class BrowseLoiWindow extends Window {
 	private void init() {
 		initUI();
 	}
-
 	public void initData(Loi loi) {
 		loiv.initData(loi);
 
 	}
 	private void initUI() {
 		setModal(true);
-		center();		
+		center();
+		
 		setContent(loiv);
 	}
-
 }

@@ -49,6 +49,8 @@ import com.bpt.ui.view.physical.Contract.LC.template.WordTemplate;
 import com.bpt.ui.view.physical.Contract.loi.template.ExcelTemplate;
 import com.bpt.ui.view.physical.Contract.loi.template.IssueContactExcelSheet;
 import com.bpt.ui.view.physical.Contract.loi.template.IssueContactSheet;
+import com.bpt.ui.view.physical.Contract.LC.template.WordTemplate;
+import com.bpt.ui.view.physical.Contract.loi.template.IssueContactSheet;
 import com.bpt.util.FtpFileReceiver;
 import com.bpt.util.StringUtils;
 import com.constant.ItemConstants;
