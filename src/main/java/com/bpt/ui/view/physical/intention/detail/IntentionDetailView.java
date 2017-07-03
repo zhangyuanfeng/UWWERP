@@ -1367,11 +1367,11 @@ public class IntentionDetailView extends CustomComponent {
 				if (offerConfirmDateField.getValue() == null) {
 					offerConfirmDateField.setValue(new Date());
 					contractService.save(contract);
-					NotificationUtil.error("Save successfully!");
+					NotificationUtil.success("Save successfully!");
 				} else {
 					contract.setOfferConfirmationDate(offerConfirmDateField.getValue());
 					contractService.save(contract);
-					NotificationUtil.error("Save successfully!");
+					NotificationUtil.success("Save successfully!");
 				}
 	
 			});

@@ -103,3 +103,4 @@ public class TrustReceiptView extends CustomComponent implements BaseView {
         return FinanceView.FINANCE_VIEW;
     }
 }
+
