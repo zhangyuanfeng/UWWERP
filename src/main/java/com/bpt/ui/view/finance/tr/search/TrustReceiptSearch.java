@@ -36,6 +36,7 @@ import com.vaadin.ui.VerticalLayout;
 import com.vaadin.ui.CustomTable.ColumnGenerator;
 import com.vaadin.ui.CustomTable.RowHeaderMode;
 import com.vaadin.ui.DateField;
+import com.vaadin.ui.HorizontalLayout;
 import com.vaadin.ui.TextField;
 import com.vaadin.ui.UI;
 
@@ -58,6 +59,8 @@ public class TrustReceiptSearch extends CustomComponent {
 	private TrustReceiptRequest trustReceiptRequest = new TrustReceiptRequest();
 
 	private PagedFilterTable<IndexedContainer> table;
+	
+	private DateField expireDateField;
 
 	public TrustReceiptSearch(Item trStatus, TrustReceiptView trView) {
 		trustReceiptRequest.setStatus(trStatus);
@@ -183,24 +186,25 @@ public class TrustReceiptSearch extends CustomComponent {
 			@Override
 			public Object generateCell(CustomTable source, Object itemId, Object columnId) {
 				TrustReceiptResponse trustReceipt = (TrustReceiptResponse) itemId;
-				DateField dateField = new DateField();
-				dateField.setDateFormat("yyyy-MM-dd");
-				dateField.setValue(trustReceipt.getExpireDate());
-				TrustReceipt tr = trustReceiptService.findById(trustReceipt.getJobNo());
-				dateField.addBlurListener((e) -> {
-					String ep = e.getSource().toString();
-				    SimpleDateFormat df = new SimpleDateFormat ("EEE MMM dd HH:mm:ss Z yyyy", Locale.UK);
-					try {
-						Date date = df.parse(ep);
-						tr.setExpireDate(date);
-					} catch (Exception e1) {
-						e1.printStackTrace();
+				DateField expireDateField = new DateField();
+				expireDateField.setDateFormat("yyyy-MM-dd");
+				expireDateField.setValue(trustReceipt.getExpireDate());
+				
+				expireDateField.addBlurListener((e) -> {
+					if(e.getSource() != null){
+						String ep = e.getSource().toString();
+					    SimpleDateFormat df = new SimpleDateFormat ("EEE MMM dd HH:mm:ss Z yyyy", Locale.UK);
+						try {
+							Date date = df.parse(ep);
+							trustReceipt.setExpireDate(date);
+						} catch (Exception e1) {
+							e1.printStackTrace();
+						}
 					}
 					
-					trustReceiptService.save(tr);
 				});
-				
-				return dateField;
+
+				return expireDateField;
 			}
 			
 		});
@@ -234,7 +238,32 @@ public class TrustReceiptSearch extends CustomComponent {
 			@Override
 			public Object generateCell(CustomTable source, Object itemId, Object columnId) {
 				TrustReceiptResponse trustReceipt = (TrustReceiptResponse) itemId;
+				
+				HorizontalLayout horLayout = new HorizontalLayout();
+				
+				Button saveDateBtn = new Button("Save Date");
+				horLayout.addComponent(saveDateBtn);
+				saveDateBtn.addStyleName("erp-btn erp-dark");
+				saveDateBtn.addClickListener((e) ->{
+					TrustReceipt tr = trustReceiptService.findById(trustReceipt.getJobNo());
+					SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
+					String expireDate = sdf.format(table.getItem(trustReceipt).getItemProperty("expireDate").getValue());
+					
+					try {
+						Date da = sdf.parse(expireDate);
+						tr.setExpireDate(da);
+					} catch (Exception e1) {
+						e1.printStackTrace();
+					}
+					
+					trustReceiptService.save(tr);
+					NotificationUtil.success("Save successfully!");
+					
+				});
+				
+				
 				Button editBtn = new Button("settle");
+				horLayout.addComponent(editBtn);
 				editBtn.addStyleName("link");
 				if (trustReceipt.getStatusName().equals(StringConstants.Active)) {
 					editBtn.setVisible(true);
@@ -254,7 +283,7 @@ public class TrustReceiptSearch extends CustomComponent {
 					}
 				});
 
-				return editBtn;
+				return horLayout;
 			}
 
 		});
