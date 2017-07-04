@@ -1074,7 +1074,10 @@ public class ContractPriceCenterView extends CustomComponent {
 		BigDecimal WMTamount = new BigDecimal(0);
 		BigDecimal DMTamount = new BigDecimal(0);
 		PriceIndex moistureIndex = priceComponentService.findByComponentCode("Moisture");
-
+		ResourceComponent moistureResourceComponent = resourceComponentService
+				.findByContractresourceAndComponentNameAndPriceComponent(resourceItem, provisionalparameterPeriod.getValue().toString(),
+						moistureIndex);
+		
 		// 计算总干吨、总湿吨
 		for (Entry<String, ResourceComponent> entry : resourceComponents.entrySet()) {
 			String componentNameKey = entry.getKey();
@@ -1083,10 +1086,7 @@ public class ContractPriceCenterView extends CustomComponent {
 			BigDecimal wmt = new BigDecimal(resourceComponentValue.getValue());
 			WMTamount = WMTamount.add(wmt);
 
-			// 根据水份计算干吨
-			ResourceComponent moistureResourceComponent = resourceComponentService
-					.findByContractresourceAndComponentNameAndPriceComponent(resourceItem, componentNameKey,
-							moistureIndex);
+			// 根据水份计算干吨			
 			if (moistureResourceComponent != null) {
 				BigDecimal moisture = new BigDecimal(100 - moistureResourceComponent.getValue());
 				BigDecimal dmt = moisture.multiply(wmt).divide(new BigDecimal(100), 3, BigDecimal.ROUND_HALF_UP);
