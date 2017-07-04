@@ -663,6 +663,8 @@ public class ContractApproveView extends CustomComponent {
 					longTermAmount.setValue(df.format(contract.getLongTermAmount()));
 				}
 			} else {
+				LongTermAmount.setVisible(false);
+				longTermAmount.setVisible(false);
 				LongTermAmount.setValue("");
 				longTermAmount.setValue("");
 

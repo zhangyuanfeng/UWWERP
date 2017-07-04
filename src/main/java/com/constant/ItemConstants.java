@@ -326,6 +326,8 @@ public class ItemConstants {
 	// 装船
 	public static final int LOADING_QUANTITY = 18;
 
+	//报关
+	public static final int CUSTOM_DECLARATION = 356;
 	// 合同创建
 	public static final int CONTRACT_CREATE = 26;
 
@@ -365,6 +367,8 @@ public class ItemConstants {
 	public static final int ITEM_Load_Port_Nor_date = 199;
 
 	public static final int ITEM_Discharge_Port_Nor_date = 201;
+	//Singapore ETA
+	public static final int ITEM_SINGAPORE_ETA = 313;
 
 	public static final int ITEM_BL_date = 200;
 
@@ -430,14 +434,15 @@ public class ItemConstants {
 	public static final int LC_Export_Type = 72;
 	// Port
 	public static final int PORT_QINGDAO = 202;
-
+	
 	// 出口付款类型
 	public static final int Export_Payment_Type = 73;
-	
-	public static final int ITEM_PAYMENTTYPE_TT = 354;
 
 	// 出口LC银行
 	public static final int Export_LC_Bank = 344;
+
+	// Long Term Confirm
+	public static final int LONG_TERM_CONTRACT_STATUS_CONFIRM = 21;
 
 	
 	public static final int ITEM_SHIPPING_MANAGER = 355;

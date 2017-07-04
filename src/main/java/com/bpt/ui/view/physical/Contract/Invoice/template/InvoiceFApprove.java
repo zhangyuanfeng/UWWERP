@@ -67,42 +67,6 @@ public class InvoiceFApprove extends ApproveFile {
 			}
 		}
 		
-		BigDecimal quantity = new BigDecimal(0);
-		BigDecimal quantityDry = new BigDecimal(0);
-		if (!ObjectUtils.isEmpty(list)) {
-			for (Map<String, String> tmp : list) {
-				String quantityParam = StringUtils.ObjectToString(tmp.get("${quantityParam}"));
-				if (quantityParam.toLowerCase().equals("dmt"))
-					quantity = quantity
-					.add(new BigDecimal(tmp.get("${quantityDryStt}")))
-					.setScale(3, BigDecimal.ROUND_HALF_UP);
-				else
-					quantityDry = quantityDry
-					.add(new BigDecimal(tmp.get("${quantityStt}")))
-					.setScale(3, BigDecimal.ROUND_HALF_UP);
-			}
-		}
-		
-		main.put("${quantityStt}", quantity.toString());
-		main.put("${quantityDryStt}", quantityDry.toString());
-		
-//		String uint = StringUtils.ObjectToString(main.get("${priceUint}"));
-//		if (uint.toLowerCase().equals("dmt")) {
-			if (quantityDry.compareTo(new BigDecimal(0)) > 0) {
-				BigDecimal price = new BigDecimal(amount);
-				price = price.divide(quantityDry, 2, BigDecimal.ROUND_HALF_UP);
-				
-				main.put("${unitPrice}", price.toString());
-			}
-//		} else {
-//			if (quantity.compareTo(new BigDecimal(0)) > 0) {
-//				BigDecimal price = new BigDecimal(amount);
-//				price = price.divide(quantity, 2, BigDecimal.ROUND_HALF_UP);
-//				
-//				main.put("${unitPrice}", price.toString());
-//			}
-//		}
-		
 		return map;
 	}
 }

@@ -56,7 +56,7 @@ public class CompanyDepartmentService {
 	public void save(CompanyDepartment department){
 		departmentRepository.save(department);
 	}
-
+	
     public CompanyDepartment findByName(String name, int companyId){
     	if (StringUtils.isEmpty(name) || companyId == 0) {
 			return null;
@@ -81,27 +81,32 @@ public class CompanyDepartmentService {
 						int dataType = condition.getDataType();
 						String str = condition.getStrList().get(0);
 						if(dataType==1){
-							Predicate namePredicate = cb.like(root.get("name"), "%" + new Integer(str) + "%");
+							Predicate codePredicate = cb.like(root.get("departmentCode"), "%" + str + "%");
 							
-							Predicate companyCodePredicate = cb.like(root.get("company").get("companyCode"), "%" + new Integer(str) + "%");
+							Predicate namePredicate = cb.like(root.get("name"), "%" + str + "%");
 							
-							predicateList.add(cb.or(namePredicate, companyCodePredicate));
+							Predicate companyCodePredicate = cb.like(root.get("company").get("companyCode"), "%" + str + "%");
+							
+							predicateList.add(cb.or(codePredicate, namePredicate, companyCodePredicate));
 						} else 
 						if(dataType==3){// 3 字符
+							Predicate codePredicate = cb.like(cb.lower(root.get("departmentCode")),
+									"%" + str.toLowerCase()+ "%");
+							
 							Predicate namePredicate = cb.like(cb.lower(root.get("name")),
-									"%" + StringUtils.trimSpaces(str).toLowerCase()+ "%");
+									"%" + str.toLowerCase()+ "%");
 							
 							Predicate companyNamePredicate = cb.like(cb.lower(root.get("company").get("companyName")),
-									"%" + StringUtils.trimSpaces(str).toLowerCase() + "%");
+									"%" + str.toLowerCase() + "%");
 							
 							Predicate companyNameCnPredicate = cb.like(root.get("company").get("companyNameCn"),
-									"%" + StringUtils.trimSpaces(str).toLowerCase() + "%");
+									"%" + str.toLowerCase() + "%");
 							
 							Predicate companyCodePredicate = cb.like(cb.lower(root.get("company").get("companyCode")),
-									"%" + StringUtils.trimSpaces(str).toLowerCase() + "%");
+									"%" + str.toLowerCase() + "%");
 									
 							
-							predicateList.add(cb.or(namePredicate, companyNamePredicate, companyNameCnPredicate, companyCodePredicate));
+							predicateList.add(cb.or(codePredicate, namePredicate, companyNamePredicate, companyNameCnPredicate, companyCodePredicate));
 						}
 
 					}
@@ -128,4 +133,16 @@ public class CompanyDepartmentService {
 	public void delete(CompanyDepartment department){
 		departmentRepository.delete(department);
 	}
+	
+    public CompanyDepartment findByCode(String code){
+    	if (StringUtils.isEmpty(code)) {
+			return null;
+		}
+    	
+    	return departmentRepository.findByCode(StringUtils.formatSpaces(code));
+    }
+	
+    public int countByCode(String code){
+    	return departmentRepository.countByCode(StringUtils.formatSpaces(code));
+    }
 }

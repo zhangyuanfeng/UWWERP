@@ -28,7 +28,7 @@ public class BillLadingService {
 	}
 
 	public Ladingbill findByResourceCounterpartyResourceAndBlRef(Contractresource contractresource, String blRef) {
-		return billLadingRepository.findByResourceCounterpartyResourceAndBlRef(contractresource, blRef);
+		return billLadingRepository.findByResourceCounterpartyResourceAndBlRef(contractresource.getId(), blRef);
 	}
 
 	public void save(Ladingbill bl) {

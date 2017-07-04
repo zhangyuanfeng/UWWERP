@@ -442,18 +442,24 @@ public class PaymentApproveView extends CustomComponent implements InvoiceRefres
 		}
 
 		SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
-		if (contractPayment.getPaymentDueDate() != null){
+		if (contractPayment.getPaymentDueDate() != null)
 			estimatePaymentDateValue.setValue(sdf.format(contractPayment.getPaymentDueDate()));
-		}else{
+		else
 			estimatePaymentDateValue.setValue("");
-		}
-					
-		
+
 		if (contractPayment.getPaymentDate() != null)
 			PaymentDateValue.setValue(sdf.format(contractPayment.getPaymentDate()));
+		if (contractPayment.getCreateTime() != null)
+            createTimeValue.setValue(sdf.format(contractPayment.getCreateTime()));
 		else
 			PaymentDateValue.setValue("");
-		
+
+		if (contractPayment.getCreateTime() != null)
+			createTimeValue.setValue(sdf.format(contractPayment.getCreateTime()));
+		else
+			createTimeValue.setValue("");
+
+
 		if (contractPayment.getDetail() != null) {
 			detailValue.setValue(contractPayment.getDetail());
 		} else {

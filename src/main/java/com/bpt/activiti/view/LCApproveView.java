@@ -524,6 +524,7 @@ public class LCApproveView extends CustomComponent {
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
 				DecimalFormat df = new DecimalFormat("###,###,##0.00");
 				LcResourceMapping elementData = (LcResourceMapping) itemId;
+
 				return new Label(df.format(elementData.getResource().getQuantity()));
 
 			}
@@ -538,8 +539,9 @@ public class LCApproveView extends CustomComponent {
 				StringBuffer sb = new StringBuffer();
 				sb.append(df.format(elementData.getQunatity()));
 				if (elementData.getPositiveTolerance() != null)
-					sb.append(" ").append("+").append(df.format(elementData.getPositiveTolerance()))
-					.append("%");
+					sb.append(" ").append("+").append(df.format(elementData.getPositiveTolerance())).append("%");
+
+
 				if (elementData.getNegativeTolerance() != null)
 					sb.append(elementData.getPositiveTolerance() == null ? " " : "/").append("-")
 							.append(df.format(elementData.getNegativeTolerance())).append("%");
@@ -592,6 +594,7 @@ public class LCApproveView extends CustomComponent {
 
 	public void initBrowseData(Letterofcredit letterofcredit) {
 		SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
+
 		DecimalFormat df = new DecimalFormat("###,###,##0.00");
 		this.letterofcredit = letterofcredit;
 		// 下载LC
@@ -612,24 +615,16 @@ public class LCApproveView extends CustomComponent {
 		// 货种
 		String commidityName = "";
 		// 资源编号-LC
-		List<LcResourceMapping> lcresourceMappings = lcResourceService.findByLetterofcredit(letterofcredit);
-		if(lcresourceMappings.size()>0){
-			for(LcResourceMapping lcresourceMapping : lcresourceMappings){
-				resourceRefNo = resourceRefNo + "/" + lcresourceMapping.getResource().getResourceRef();
-				// 货种-LC
-				commidityName = commidityName + "/" + lcresourceMapping.getResource().getCommodity().getShortName();
-				// 船名-LC
-				ContractShipmentEvent contractShipmentEvent = contractShipmentEventService.findByContractresourceAndEventName(lcresourceMapping.getResource(), "Vessel Nomination");
-				if(contractShipmentEvent!= null && contractShipmentEvent.getVessel()!=null){
-					vesselName = vesselName + "/" + contractShipmentEvent.getVessel().getName();
-				}
+		LcResourceMapping lcresourceMapping = lcResourceService.findById(letterofcredit.getId());
+		if(lcresourceMapping!=null){
+			resourceRefNo = lcresourceMapping.getResource().getResourceRef();
+			// 货种-LC
+			commidityName = lcresourceMapping.getResource().getCommodity().getShortName();
+			// 船名-LC
+			ContractShipmentEvent contractShipmentEvent = contractShipmentEventService.findByContractresourceAndEventName(lcresourceMapping.getResource(), "Vessel Nomination");
+			if(contractShipmentEvent!= null && contractShipmentEvent.getVessel()!=null){
+				vesselName = contractShipmentEvent.getVessel().getName();
 			}
-			if(resourceRefNo.length() > 0)
-				resourceRefNo = resourceRefNo.substring(1, resourceRefNo.length());
-			if(vesselName.length() > 0)
-				vesselName = vesselName.substring(1, vesselName.length());
-			if(commidityName.length() > 0)
-				commidityName = commidityName.substring(1, commidityName.length());
 		}
 		resourceRefVal.setValue(resourceRefNo);
 	    vesselVal.setValue(vesselName);
@@ -729,14 +724,10 @@ public class LCApproveView extends CustomComponent {
 
 		if (letterofcredit.getPositiveTolerance() != null)
 			PositiveToleranceLabel.setValue(df.format(letterofcredit.getPositiveTolerance()));
-		else
-			PositiveToleranceLabel.setValue("");
-		
+
 		if (letterofcredit.getNegativeTolerance() != null)
 			NegativeToleranceLabel.setValue(df.format(letterofcredit.getNegativeTolerance()));
-		else
-			NegativeToleranceLabel.setValue("");
-		
+
 		if (letterofcredit.getDocPresentationDays() != null)
 			DocPresentationDaysLabel.setValue(letterofcredit.getDocPresentationDays().toString());
 		else

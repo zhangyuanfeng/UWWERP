@@ -1,5 +1,7 @@
 package com.bpt.util;
 
+import java.math.BigDecimal;
+import java.text.DecimalFormat;
 import java.util.regex.Pattern;
 
 public abstract class NumberUtils {
@@ -21,6 +23,9 @@ public abstract class NumberUtils {
 	}
 
 	public static int parseInt(Object s) {
+		if (s == null)
+			return 0;
+		
 		return parseInt(s + "");
 	}
 
@@ -35,7 +40,10 @@ public abstract class NumberUtils {
 	}
 
 	public static long parseLong(Object s) {
-		return parseLong(s + "");
+		if (s == null)
+			return 0;
+		
+		return parseInt(s + "");
 	}
 
 	public static long parseLong(String s) {
@@ -103,5 +111,162 @@ public abstract class NumberUtils {
 		String str = dou.toString();
 		return str.trim();
 	}
+	
+	/**
+	 * Number转成String
+	 * @param num
+	 * @return
+	 */
+	public static String numberToString(Number num) {
+		if (num == null) {
+			return "";
+		}
+		
+		return numberToString(num, false);
+	}
 
+	/**
+	 * Double转成String
+	 * @param num
+	 * @param setSeparate 千分号设置 true:设置
+	 * @return
+	 */
+	public static String numberToString(Number num, boolean setSeparate) {
+		if (num == null) {
+			return "";
+		}
+		
+		DecimalFormat decimalFormat = getDecimalFormat(num, setSeparate);
+		
+		return decimalFormat.format(num);
+	}
+	
+	/**
+	 * getDecimalFormat
+	 * @param classType
+	 * @param newValue
+	 * @param setSeparate
+	 * @return
+	 */
+	public static DecimalFormat getDecimalFormat(Number num, boolean setSeparate) {
+		DecimalFormat decimalFormat = new DecimalFormat("#");
+
+		if (num == null ) {
+			return decimalFormat;
+		}
+		
+		Class<?> classType = Double.class;
+		BigDecimal dou = new BigDecimal(0);
+		
+		if (num instanceof Short) {
+			classType = Short.class;
+			dou = new BigDecimal(num.shortValue());
+		}
+		else if (num instanceof Integer) {
+			classType = Integer.class;
+			dou = new BigDecimal(num.intValue());
+		}
+		else if (num instanceof Long) {
+			classType = Long.class;
+			dou = new BigDecimal(num.longValue());
+		}
+		else if (num instanceof Float) {
+			classType = Float.class;
+			dou = new BigDecimal(num.floatValue());
+		}
+		else if (num instanceof Double) {
+			classType = Double.class;
+			dou = new BigDecimal(num.doubleValue());
+		} else {
+			return decimalFormat;
+		}
+
+		int precision = getPrecision(num);
+		
+		String[] arr = dou.setScale(precision, BigDecimal.ROUND_HALF_UP).toString().split("\\.");
+		String iPattern = getPattern(arr[0].length(), setSeparate);
+
+		if (classType == Short.class || classType == Integer.class || classType == Long.class) {
+			decimalFormat = new DecimalFormat(iPattern);
+
+			return decimalFormat;
+		}
+
+		if (classType == Float.class || classType == Double.class) {
+			String dPattern = getPattern(precision, false);
+			decimalFormat = new DecimalFormat(iPattern + "." + dPattern);
+
+			return decimalFormat;
+		}
+
+		return decimalFormat;
+	}
+    
+	private static String getPattern(int length, boolean setSeparate) {
+        StringBuffer sb = new StringBuffer("#");
+        
+        // 设置千分号
+        if (setSeparate) {
+            if (length > 3) {
+                int count = length/3 + (length % 3 == 0 ? 0 : 1);
+                
+                for (int i = 0; i < (count - 1); i ++) {
+                    sb.append("###,");
+                }
+                
+                sb.append("###");
+            }
+        } else {
+            for (int i = 0; i < length; i ++) {
+                sb.append("#");
+            }
+        }
+        
+        return sb.toString();
+    }
+	
+	/**
+	 * 获取有效小数位数
+	 * @param num
+	 * @return
+	 */
+	private static int getPrecision(Number num) {
+		if (num instanceof Short) {
+			return 0;
+		}
+		else if (num instanceof Integer) {
+			return 0;
+		}
+		else if (num instanceof Long) {
+			return 0;
+		}
+		else if (num instanceof Float) {
+			float f = num.floatValue();
+			BigDecimal i = new BigDecimal(f).setScale(0, BigDecimal.ROUND_DOWN);
+			int n = 0;
+			while (f != i.floatValue()) {
+				f = f * 10;
+				i = new BigDecimal(f).setScale(0, BigDecimal.ROUND_DOWN);
+				
+				n ++;
+			}
+			
+			return n;
+		}
+		else if (num instanceof Double) {
+			double d = num.doubleValue();
+			BigDecimal i = new BigDecimal(d).setScale(0, BigDecimal.ROUND_DOWN);
+			int n = 0;
+			while (d != i.doubleValue()) {
+				d = d * 10;
+				i = new BigDecimal(d).setScale(0, BigDecimal.ROUND_DOWN);
+				
+				n ++;
+			}
+			
+			return n;
+		} else {
+			return 0;
+		}
+	}
 }

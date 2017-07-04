@@ -44,6 +44,7 @@ import com.bpt.service.ItemService;
 import com.bpt.service.LCResourceService;
 import com.bpt.service.LoiService;
 import com.bpt.ui.component.ERPPanel;
+import com.bpt.ui.view.physical.Contract.ContractDetail;
 import com.bpt.ui.view.physical.Contract.LC.template.WordTemplate;
 import com.bpt.ui.view.physical.Contract.loi.template.ExcelTemplate;
 import com.bpt.ui.view.physical.Contract.loi.template.IssueContactExcelSheet;
@@ -348,6 +349,7 @@ public class ConfirmLoiView extends CustomComponent {
 		actionLayout.addComponents(downloadFile);
 		
 		downloadFile.addStyleName("erp-btn erp-primary");
+
 		
 		downloadExcelFile = new Button(StringConstants.DOWNLOAD + " Excel File");
 		actionLayout.addComponents(downloadExcelFile);
@@ -381,7 +383,7 @@ public class ConfirmLoiView extends CustomComponent {
 		
 		resourceValue.addValueChangeListener(e -> {
 			if(resourceValue.getValue()!=null){
-				portContainer.removeAllItems();
+				disportValue.removeAllItems();
 				List<DisportDeclaration> ddList = disportDeclarationService.findByResourceCounterpartyResource((Contractresource)resourceValue.getValue());
 				List<Port> portList = new Vector();
 				for(DisportDeclaration dd:ddList){
@@ -658,6 +660,7 @@ public class ConfirmLoiView extends CustomComponent {
 		StreamResource streamResource = new StreamResource(wordTemplate, getResourceRef + "签发卸货保函联系单.docx");
 		FileDownloader downloader = new FileDownloader(streamResource);
 		downloader.extend(downloadFile);
+
 		
 		// 力拓LOI
 		IssueContactExcelSheet issueContactExcelSheet = context.getBean(IssueContactExcelSheet.class);

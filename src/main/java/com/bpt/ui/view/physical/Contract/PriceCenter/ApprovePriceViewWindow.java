@@ -351,7 +351,7 @@ public class ApprovePriceViewWindow extends Window {
 	}
 
 	public void initData(Contractresource contractResource, String ParameterPeriod, String QuantityPeriod,
-			List<ContractResourcePrice> typicalValueList, Double unitPrice) {
+			List<ContractResourcePrice> typicalValueList, Double unitPrice, Double unitAmount) {
 
 		this.QuantityPeriod = QuantityPeriod;
 		QuantityPeriodLabel.setValue("Quantity Period:" + QuantityPeriod);
@@ -360,6 +360,7 @@ public class ApprovePriceViewWindow extends Window {
 		ParameterPeriodLabel.setValue("Parameter Period:" + ParameterPeriod);
 
 		this.unitPrice = unitPrice;
+		this.unitAmount = unitAmount;
 		container.removeAllItems();
 		if (ObjectUtils.isEmpty(typicalValueList)) {
 			apply.setEnabled(false);
@@ -506,10 +507,18 @@ public class ApprovePriceViewWindow extends Window {
 			contractCost.setUpdateTime(new Date());
 
 			contractCost.setUnit_price(unitPrice);
-			if(unitAmount!=null&&unitAmount!=0){
-				this.unitAmount = new BigDecimal(amount/unitAmount).setScale(3,BigDecimal.ROUND_HALF_UP).doubleValue();
+			
+			PriceIndex priceIndexWMT = priceComponentService.findByComponentCode(contractResource.getPriceUint().getName());
+			ResourceComponent resourceComponent = getQuantity(contractResource,QuantityPeriod, priceIndexWMT);
+			Double wmtVal = null;
+			for (ContractResourcePrice contractResourcePrice : typicalValueList) {
+				if (contractResourcePrice.getComponentName().contains("Freight") && resourceComponent.getBl() != null) {
+					wmtVal = resourceComponent.getBl().getWeight();
+				} else {
+					wmtVal = resourceComponent.getValue();
+				}
 			}
-			contractCost.setQuantity(unitAmount);
+			contractCost.setQuantity(wmtVal);
 
 			contractCost.setPaymentTerm((Item) paymentModeValue.getValue());
 

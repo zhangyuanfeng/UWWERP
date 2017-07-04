@@ -441,7 +441,7 @@ public class LongTermContractDetailView extends CustomComponent {
 
 			intBuContainer.removeAllItems();
 			List<CompanyTeam> teamList = userMemberService.findTeamByUserAndDepartmentName(TraderValueList.get(0),
-					"Business Department");
+					"Operation Department");
 
 			if (!ObjectUtils.isEmpty(teamList)) {
 				intBuContainer.addAll(teamList);
@@ -478,7 +478,7 @@ public class LongTermContractDetailView extends CustomComponent {
 				User user = (User) e.getProperty().getValue();
 
 				List<CompanyTeam> teamList = userMemberService.findTeamByUserAndDepartmentName(user,
-						"Business Department");
+						"Operation Department");
 
 				intBuContainer.removeAllItems();
 				intBuContainer.addAll(teamList);

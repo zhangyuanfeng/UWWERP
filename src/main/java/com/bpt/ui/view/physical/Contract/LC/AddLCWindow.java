@@ -71,11 +71,11 @@ import com.vaadin.ui.Label;
 import com.vaadin.ui.OptionGroup;
 import com.vaadin.ui.Table;
 import com.vaadin.ui.Table.ColumnGenerator;
-import com.vaadin.ui.Upload.SucceededEvent;
-import com.vaadin.ui.Upload.SucceededListener;
 import com.vaadin.ui.TextField;
 import com.vaadin.ui.UI;
 import com.vaadin.ui.Upload;
+import com.vaadin.ui.Upload.SucceededEvent;
+import com.vaadin.ui.Upload.SucceededListener;
 import com.vaadin.ui.VerticalLayout;
 import com.vaadin.ui.Window;
 
@@ -1172,8 +1172,8 @@ public class AddLCWindow extends Window implements AddLC {
 				saveApproved.setEnabled(true);
 				return;
 			}
-			if(lc.getEditTimes()!=null)
-				lc.setEditTimes(lc.getEditTimes()+1);
+
+			lc.setEditTimes(lc.getEditTimes()+1);
 			saveData();
 
 			commitAfter();
@@ -1477,8 +1477,7 @@ public class AddLCWindow extends Window implements AddLC {
 		if (LatestShipmentDateValue.getValue() == null)
 			LatestShipmentDateValue.setValue(first);
 
-		DecimalFormat format = new DecimalFormat("0.00");
-		String sMoney = format.format(totalAmount.doubleValue());
+		String sMoney = NumberUtils.numberToString(totalAmount.doubleValue());
 		LCAmountValue.setValue(sMoney);
 	}
 
@@ -1562,8 +1561,7 @@ public class AddLCWindow extends Window implements AddLC {
 		PlaceOfExpiryValue.setValue(lc.getPlaceOfExpiry());
 
 		if (lc.getLcAmount() != null) {
-			DecimalFormat format = new DecimalFormat("#.00");
-			LCAmountValue.setValue(format.format(lc.getLcAmount()));
+			LCAmountValue.setValue(NumberUtils.numberToString(lc.getLcAmount()));
 		}
 		if (lc.getUsanceDays() != null)
 			UsanceDaysValue.setValue(lc.getUsanceDays().toString());

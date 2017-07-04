@@ -1,5 +1,6 @@
 package com.bpt.service;
 
+import java.util.Date;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -58,7 +59,15 @@ public class ContractShipmentEventService {
 	public ContractShipmentEvent findByContractAndEventId(Contract type, Item event) {
 		return contractShipmentEventRepository.findByContractAndEventId(type, event);
 	}
+	
+	public List<ContractShipmentEvent> findByContractAndEventIdOrderByEventTime(Contract type,Item event){
+		return contractShipmentEventRepository.findByContractAndEventIdOrderByEventTime(type, event);
+	}
 
+	public List<ContractShipmentEvent> findByContractAndEventIdAndEventTimeBefore(Contract contract,Item event, Date eventTime){
+		return contractShipmentEventRepository.findByContractAndEventIdAndEventTimeBefore(contract, event, eventTime);
+	}
+	
 	public List<ContractShipmentEvent> findByContractresourceAndEventId(Contractresource resource, Item eventType) {
 		return contractShipmentEventRepository.findByContractresourceAndEventIdOrderByEventTimeDesc(resource, eventType);
 	}
@@ -114,5 +123,13 @@ public class ContractShipmentEventService {
 
 	public List<ContractShipmentEvent>  findByContractresourceAndSubeventType(Contractresource resource, Item subeventType) {
 		return contractShipmentEventRepository.findByContractresourceAndSubeventType(resource, subeventType);
+	}
+	
+	public List<ContractShipmentEvent>  findByContractAndSubeventTypeOrderByEventTime(Contract contract,Item subeventType){
+		return contractShipmentEventRepository.findByContractAndSubeventTypeOrderByEventTime(contract, subeventType);
+	}
+	
+	public List<ContractShipmentEvent>  findByContractresourceAndSubeventTypeOrderByEventTime(Contractresource resource,Item subeventType){
+		return contractShipmentEventRepository.findByContractresourceAndSubeventTypeOrderByEventTime(resource, subeventType);
 	}
 }

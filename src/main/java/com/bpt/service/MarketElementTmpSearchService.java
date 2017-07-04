@@ -36,11 +36,14 @@ public class MarketElementTmpSearchService {
         // 市场权限
 		Integer marketingCount = userMemeberService.countByUserAndRole(user, itemMarketing);
         
+		/*
 		if(shippingCount==0 &&  marketingCount==0){
 			return  new ArrayList<MarketElementTmpResponse>();
 		}
+		*/
 		
 		String condition = "";
+		/*
 		if(shippingCount > 0){
 			condition += " and p.pdf_file_name is not null ";
 		}
@@ -50,7 +53,7 @@ public class MarketElementTmpSearchService {
 		if(shippingCount > 0 && marketingCount > 0){
 			condition= "";
 		}
-
+		 */
 		RowMapper<MarketElementTmpResponse> rowMappernew = 
 				new BeanPropertyRowMapper<MarketElementTmpResponse>(MarketElementTmpResponse.class);
 
