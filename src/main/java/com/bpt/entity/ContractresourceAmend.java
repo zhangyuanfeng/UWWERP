@@ -69,7 +69,7 @@ public class ContractresourceAmend implements Serializable {
 	@Column(name = "resource_ref")
 	private String resourceRef;
 
-	@ManyToOne(fetch = FetchType.LAZY)
+	@ManyToOne(fetch = FetchType.EAGER)
 	@JoinColumn(name = "counterparty_resource")
 	private Contractresource counterpartyResource;
 

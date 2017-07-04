@@ -11,6 +11,7 @@ import org.springframework.stereotype.Component;
 import com.bpt.configure.FtpSource;
 import com.bpt.entity.ContractEventFile;
 import com.bpt.entity.ContractShipmentEvent;
+import com.bpt.entity.Contractresource;
 import com.bpt.entity.LcResourceMapping;
 import com.bpt.entity.Letterofcredit;
 import com.bpt.service.ContractEventFileService;
@@ -615,17 +616,49 @@ public class LCApproveView extends CustomComponent {
 		// 货种
 		String commidityName = "";
 		// 资源编号-LC
-		LcResourceMapping lcresourceMapping = lcResourceService.findById(letterofcredit.getId());
-		if(lcresourceMapping!=null){
-			resourceRefNo = lcresourceMapping.getResource().getResourceRef();
-			// 货种-LC
-			commidityName = lcresourceMapping.getResource().getCommodity().getShortName();
-			// 船名-LC
-			ContractShipmentEvent contractShipmentEvent = contractShipmentEventService.findByContractresourceAndEventName(lcresourceMapping.getResource(), "Vessel Nomination");
-			if(contractShipmentEvent!= null && contractShipmentEvent.getVessel()!=null){
-				vesselName = contractShipmentEvent.getVessel().getName();
+		List<LcResourceMapping> lcresourceMappings = lcResourceService.findByLetterofcredit(letterofcredit);
+		Set<String> resourceNoSet = new HashSet<String>();
+		Set<String> vesselSet = new HashSet<String>();
+		Set<String> resourceNameSet = new HashSet<String>();
+		StringBuffer resourceNo = new StringBuffer();
+		StringBuffer vessel = new StringBuffer();
+		StringBuffer commidity = new StringBuffer();
+		for(LcResourceMapping LcResourceMapping:lcresourceMappings){
+			if(LcResourceMapping.getResource()!=null){
+				Contractresource tmp = LcResourceMapping.getResource();
+				if (!resourceNoSet.contains(tmp.getResourceRef())) {
+					resourceNo.append(resourceNoSet.size() > 0 ? "/" : "")
+					.append(tmp.getResourceRef());
+					
+					resourceNoSet.add(tmp.getResourceRef());
+				}
+				
+				// 货种-LC
+				// 货种-LC
+				if (!resourceNameSet.contains(tmp.getCommodity().getShortName())) {
+					commidity.append(resourceNameSet.size() > 0 ? "/" : "")
+					.append(tmp.getCommodity().getShortName());				
+					resourceNameSet.add(tmp.getCommodity().getShortName());
+				}
+				// 船名-LC
+				ContractShipmentEvent contractShipmentEvent = 
+						contractShipmentEventService.findByContractresourceAndEventName(tmp, "Vessel Nomination");
+				if(contractShipmentEvent!= null && contractShipmentEvent.getVessel()!=null){
+					if (!vesselSet.contains(contractShipmentEvent.getVessel().getName())) {
+						vessel.append(vesselSet.size() > 0 ? "/" : "")
+						.append(contractShipmentEvent.getVessel().getName());
+						
+						vesselSet.add(contractShipmentEvent.getVessel().getName());
+					}
+				}
 			}
 		}
+		if(resourceNo.length()>0)
+			resourceRefNo = resourceNo.toString();
+		if(vessel.length()>0)
+			vesselName = vessel.toString();
+		if(commidity.length()>0)
+			commidityName = commidity.toString();
 		resourceRefVal.setValue(resourceRefNo);
 	    vesselVal.setValue(vesselName);
 		commidityVal.setValue(commidityName);
