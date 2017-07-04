@@ -595,7 +595,7 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 				int cseNum = 0;
 				List<ContractShipmentEvent> contractshipmentevents = contractShipmentEventService.findByContract(contractInvoiceDetail.getContractCost().getContract());
 				for(ContractShipmentEvent contractShipmentEvent : contractshipmentevents){
-					if(contractShipmentEvent.getEventName().equals("Vessel Nomination")){
+					if(contractShipmentEvent.getEventId().getId() == ItemConstants.ITEM_VESSEL_NOMINATION){
 						cseNum += 1;
 					}
 				}
