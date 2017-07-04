@@ -2,6 +2,7 @@ package com.bpt.ui.view.physical.Contract.Cost;
 
 import java.math.BigDecimal;
 import java.text.DecimalFormat;
+import java.util.ArrayList;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.Iterator;
@@ -26,9 +27,11 @@ import com.bpt.entity.ContractShipmentEvent;
 import com.bpt.entity.Contractresource;
 import com.bpt.entity.Item;
 import com.bpt.entity.ItemGroup;
+import com.bpt.entity.Ladingbill;
 import com.bpt.entity.PriceIndex;
 import com.bpt.entity.ResourceComponent;
 import com.bpt.entity.User;
+import com.bpt.service.BLResourceMappingService;
 import com.bpt.service.CommodityTypicalValueService;
 import com.bpt.service.ContractCostPriceDetailService;
 import com.bpt.service.ContractCostService;
@@ -80,7 +83,7 @@ public class ComodityCostWindows extends Window {
 	private Table componenttable;
 
 	private Table pricetable;
-	private Table changedValueTable = new Table() ;
+	private Table changedValueTable = new Table();
 
 	private Label QuantityPeriodLabel;
 
@@ -110,6 +113,7 @@ public class ComodityCostWindows extends Window {
 
 	private ContractCostPriceDetailService contractCostPriceDetailService;
 
+	private BLResourceMappingService blResourceMappingService;
 	@Autowired
 	private RepositoryService repositoryService;
 
@@ -132,7 +136,7 @@ public class ComodityCostWindows extends Window {
 
 		setModal(true);
 		center();
-
+		blResourceMappingService= context.getBean(BLResourceMappingService.class);
 		contractresourceService = context.getBean(ContractresourceService.class);
 
 		commodityTypicalValueService = context.getBean(CommodityTypicalValueService.class);
@@ -273,7 +277,6 @@ public class ComodityCostWindows extends Window {
 
 		mainLayout.addComponent(pricetable);
 
-
 		changedValueTable = new Table();
 		changedValueTable.setWidth("100%");
 		changedValueTable.setCaption("The changed value of Price Index");
@@ -303,6 +306,16 @@ public class ComodityCostWindows extends Window {
 
 		setWidth("1000px");
 		setContent(mainLayout);
+	}
+
+	private List<String> getQuantityPeriod(Contractresource resource) {
+		List<String> quantityPeriods = new ArrayList<>();
+		List<Ladingbill> bllist = blResourceMappingService.findBLByResource(resource);
+		for (Ladingbill ladingbill : bllist) {
+			String propertyName = ladingbill.getBlRef() + "|Load|" + ladingbill.getLoadingPort().getName();
+			quantityPeriods.add(propertyName);
+		}
+		return quantityPeriods;
 	}
 
 	public void initData(ContractCost contractCost) {
@@ -358,7 +371,7 @@ public class ComodityCostWindows extends Window {
 			QuantityPeriodLabel.setValue("Quantity Period:" + QuantityPeriod);
 
 			ParameterPeriodLabel.setValue("Parameter Period:" + ParameterPeriod);
-			
+
 			if (!StringUtils.isTrimEmpty(QuantityPeriod) && !StringUtils.isTrimEmpty(ParameterPeriod)) {
 				for (ContractResourcePrice typicalValue : provisionaltypicalValueList) {
 					Object[] linesTypical = new Object[7];
@@ -376,7 +389,9 @@ public class ComodityCostWindows extends Window {
 						ViewPriceComponentDetailWindow viewPriceComponentDetailWindow = new ViewPriceComponentDetailWindow(
 								context, false);
 						viewPriceComponentDetailWindow.setWidth("1000");
-						viewPriceComponentDetailWindow.initData(typicalValue, ParameterPeriod, QuantityPeriod);
+						List<String> auantityPeriods = getQuantityPeriod(typicalValue.getContractResource());
+						viewPriceComponentDetailWindow.initData(typicalValue, ParameterPeriod, QuantityPeriod,
+								auantityPeriods);
 						UI.getCurrent().addWindow(viewPriceComponentDetailWindow);
 					});
 					linesTypical[6] = componentDetail;

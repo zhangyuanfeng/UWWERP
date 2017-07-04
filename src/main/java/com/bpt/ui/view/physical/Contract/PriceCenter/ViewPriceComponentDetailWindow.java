@@ -57,15 +57,15 @@ public class ViewPriceComponentDetailWindow extends Window {
 	private ExpressionCalculateService expressionCalculateService;
 
 	private ResourceComponentService resourceComponentService;
-	
+
 	private ContractCostPriceDetailService contractCostPriceDetailService;
-	
+
 	private ContractResourcePrice contractResourcePrice;
-	
+
 	private ResourcePriceQPService resourcePriceQPService;
-	
+
 	private Boolean editable;
-	
+
 	public ViewPriceComponentDetailWindow(@Autowired ApplicationContext context, Boolean editable) {
 		super(); // Set window caption
 		center();
@@ -76,7 +76,7 @@ public class ViewPriceComponentDetailWindow extends Window {
 		priceComponentService = context.getBean(PriceIndexService.class);
 		resourceComponentService = context.getBean(ResourceComponentService.class);
 		contractCostPriceDetailService = context.getBean(ContractCostPriceDetailService.class);
-		resourcePriceQPService = context.getBean(ResourcePriceQPService.class); 
+		resourcePriceQPService = context.getBean(ResourcePriceQPService.class);
 
 		VerticalLayout mainLayout = new VerticalLayout();
 		mainLayout.setSpacing(true);
@@ -89,77 +89,76 @@ public class ViewPriceComponentDetailWindow extends Window {
 		Save = new Button(StringConstants.SAVE);
 		Save.addClickListener(e -> {
 			Save.setEnabled(false);
-			
+
 			List<ContractCostPriceDetail> list = new ArrayList<ContractCostPriceDetail>();
-			for(Iterator<?> iterator = table.getItemIds().iterator(); iterator.hasNext();) {
-				
+			for (Iterator<?> iterator = table.getItemIds().iterator(); iterator.hasNext();) {
+
 				int itemId = (Integer) iterator.next();
-				
+
 				Item item = table.getItem(itemId);
-				
+
 				Label IndexType = (Label) item.getItemProperty("IndexType").getValue();
-				
+
 				if (StringUtils.equals(IndexType.getValue(), "Commodity Component"))
 					continue;
-				
+
 				TextField ActualValue = (TextField) item.getItemProperty("ActualValue").getValue();
-				
+
 				Label IndexValue = (Label) item.getItemProperty("IndexValue").getValue();
 				try {
-		        	ActualValue.validate();
+					ActualValue.validate();
 				} catch (InvalidValueException e2) {
 					NotificationUtil.error(e2.getMessage());
 					ActualValue.setValidationVisible(true);
 					Save.setEnabled(true);
 					return;
 				}
-				
+
 				if (StringUtils.isTrimEmpty(ActualValue.getValue()))
 					continue;
-				
+
 				Label IndexName = (Label) item.getItemProperty("IndexName").getValue();
 				String componentCode = com.bpt.util.StringUtils.trimSpaces(IndexName.getValue());
 				PriceIndex priceIndex = priceComponentService.findByComponentCode(componentCode);
 				if (priceIndex == null) {
-					NotificationUtil.error("Index Name("+ componentCode +") does not exist.");
+					NotificationUtil.error("Index Name(" + componentCode + ") does not exist.");
 					Save.setEnabled(true);
 					return;
 				}
-				
+
 				if (priceIndex.getComponentType().getId() == ItemConstants.ITEM_COMMODITY_COMPONENT)
 					continue;
-				
+
 				ContractCostPriceDetail contractCostPriceDetail = new ContractCostPriceDetail();
 				contractCostPriceDetail.setResourcePrice(contractResourcePrice);
 				contractCostPriceDetail.setPriceIndex(priceIndex);
 				contractCostPriceDetail.setPriceIndexValue(NumberUtils.parseDouble(ActualValue.getValue()));
 				contractCostPriceDetail.setPriceIndexCalValue(NumberUtils.parseDouble(IndexValue.getValue()));
-				
+
 				list.add(contractCostPriceDetail);
 			}
-			
+
 			contractCostPriceDetailService.save(list);
-			
+
 			NotificationUtil.success("The Actual Value was saved successfully.");
-			
+
 			close();
 		});
 
-		
 		Button closebtn = new Button(StringConstants.Close);
 
-		closebtn.addClickListener(e->{
+		closebtn.addClickListener(e -> {
 			close();
 		});
-		
-		if(editable){
+
+		if (editable) {
 			Save.setVisible(true);
 			closebtn.setVisible(false);
-		}else{
+		} else {
 			Save.setVisible(false);
 			closebtn.setVisible(true);
 		}
-		
+
 		mainLayout.addComponent(Save);
 		mainLayout.addComponent(closebtn);
 		mainLayout.setComponentAlignment(Save, Alignment.MIDDLE_CENTER);
@@ -170,9 +169,10 @@ public class ViewPriceComponentDetailWindow extends Window {
 		setModal(true);
 	}
 
-	public void initData(ContractResourcePrice contractResourcePrice, String ParameterPeriod, String QuantityPeriod) {
+	public void initData(ContractResourcePrice contractResourcePrice, String ParameterPeriod, String QuantityPeriod,
+			List<String> quantityPeriods) {
 		this.contractResourcePrice = contractResourcePrice;
-		
+
 		int j = 1;
 
 		DecimalFormat decimalFormat = new DecimalFormat("#,##0.000");
@@ -196,25 +196,30 @@ public class ViewPriceComponentDetailWindow extends Window {
 		StringTokenizer st = new StringTokenizer(userexpression, "(,)+-*/");
 
 		PriceIndex priceIndexWMT = priceComponentService.findByComponentCode("WMT");
-		ResourceComponent resourceComponent = resourceComponentService
-				.findByContractresourceAndComponentNameAndPriceComponent(contractResourcePrice.getContractResource(),
-						QuantityPeriod, priceIndexWMT);
-		
-		Double WMT = 0D;
-		if(resourceComponent != null){
-			WMT = resourceComponent.getValue();
-			
-			if (contractResourcePrice.getComponentName().contains("Freight") && resourceComponent.getBl() != null) {
-				WMT = resourceComponent.getBl().getWeight();
-			} else {
-				WMT = resourceComponent.getValue();
+
+		Double wmt  = 0D;
+		for (String quantityPeriod : quantityPeriods) {
+			ResourceComponent resourceComponent = resourceComponentService
+					.findByContractresourceAndComponentNameAndPriceComponent(contractResourcePrice.getContractResource(),
+							quantityPeriod, priceIndexWMT);
+			Double wmtTemp = 0D;
+			if (resourceComponent != null) {
+				wmtTemp = resourceComponent.getValue();
+
+				if (contractResourcePrice.getComponentName().contains("Freight") && resourceComponent.getBl() != null) {
+					wmtTemp = resourceComponent.getBl().getWeight();
+				} else {
+					wmtTemp = resourceComponent.getValue();
+				}
 			}
+			wmt =+ wmtTemp;
 		}
+		
 
 		Object[] linesTypicalWMT = new Object[5];
 		linesTypicalWMT[0] = new Label("WMT");
 		linesTypicalWMT[1] = new Label("Commodity Component");
-		linesTypicalWMT[2] = new Label(decimalFormat.format(WMT));
+		linesTypicalWMT[2] = new Label(decimalFormat.format(wmt));
 
 		table.addItem(linesTypicalWMT, new Integer(j));
 
@@ -226,7 +231,7 @@ public class ViewPriceComponentDetailWindow extends Window {
 						ParameterPeriod, unitIndex);
 		Double DMT = 0D;
 		if (unitComponent != null) {
-			DMT = (new BigDecimal(resourceComponent.getValue() * ((100 - unitComponent.getValue()) / 100)))
+			DMT = (new BigDecimal(wmt * ((100 - unitComponent.getValue()) / 100)))
 					.setScale(3, BigDecimal.ROUND_HALF_UP).doubleValue();
 		}
 
@@ -243,8 +248,8 @@ public class ViewPriceComponentDetailWindow extends Window {
 		ResourceComponent FeComponent = resourceComponentService
 				.findByContractresourceAndComponentNameAndPriceComponent(contractResourcePrice.getContractResource(),
 						ParameterPeriod, FeIndex);
-		
-		Double Fe = FeComponent==null?0:FeComponent.getValue();
+
+		Double Fe = FeComponent == null ? 0 : FeComponent.getValue();
 
 		Object[] linesTypicalFe = new Object[5];
 		linesTypicalFe[0] = new Label("Fe");
@@ -273,48 +278,49 @@ public class ViewPriceComponentDetailWindow extends Window {
 			String element = (String) elements.get(i);
 			PriceIndex priceIndex = priceComponentService.findByComponentCode(element);
 
-			if(priceIndex == null){
+			if (priceIndex == null) {
 				continue;
 			}
-			
-			if (priceIndex.getComponentType().getId() == ItemConstants.ITEM_COMMODITY_COMPONENT || priceIndex.getComponentType().getId() == ItemConstants.ITEM_PHYSICAL_COMPONENT)
-			{
+
+			if (priceIndex.getComponentType().getId() == ItemConstants.ITEM_COMMODITY_COMPONENT
+					|| priceIndex.getComponentType().getId() == ItemConstants.ITEM_PHYSICAL_COMPONENT) {
 				continue;
 			}
-			
-			
+
 			Label IndexNameLabel = new Label(priceIndex.getComponentCode());
-			
+
 			Label IndexTypeLabel = new Label(priceIndex.getComponentType().getName());
 
 			MathematicalElement value = expressionCalculateService.getValue(contractResourcePrice, ParameterPeriod,
 					elements.get(i).toString());
 
 			Label IndexValueLabel = new Label(NumberUtils.doubleToString(new Double(value.getRealValue())));
-			
-			ContractCostPriceDetail contractCostPriceDetail = 
-					contractCostPriceDetailService.findByResourcePriceAndPriceIndex(contractResourcePrice, priceIndex);
-			
-			ResourcePriceQp resourcePriceQp = resourcePriceQPService.findByContractResourcePriceAndPriceIndexName(contractResourcePrice,priceIndex.getComponentCode());
-			
-			int precision = resourcePriceQp==null?2:resourcePriceQp.getPrecisionValue();
-			
+
+			ContractCostPriceDetail contractCostPriceDetail = contractCostPriceDetailService
+					.findByResourcePriceAndPriceIndex(contractResourcePrice, priceIndex);
+
+			ResourcePriceQp resourcePriceQp = resourcePriceQPService
+					.findByContractResourcePriceAndPriceIndexName(contractResourcePrice, priceIndex.getComponentCode());
+
+			int precision = resourcePriceQp == null ? 2 : resourcePriceQp.getPrecisionValue();
+
 			TextField ActualValue = new TextField();
-			
+
 			if (precision == 0)
 				ActualValue.addValidator(new RegexpValidator("^[-+]?[0-9]+$", "Actual Value must be an Integer."));
 			else
-				ActualValue.addValidator(new RegexpValidator("^[-+]?[0-9]+(.\\d{0,"+ precision +"})?$", "Actual Value must be a decimal up to "+ precision +" places precision"));
-			
+				ActualValue.addValidator(new RegexpValidator("^[-+]?[0-9]+(.\\d{0," + precision + "})?$",
+						"Actual Value must be a decimal up to " + precision + " places precision"));
+
 			if (contractCostPriceDetail != null)
 				ActualValue.setValue(NumberUtils.doubleToString(contractCostPriceDetail.getPriceIndexValue()));
 			else
 				ActualValue.setValue(NumberUtils.doubleToString(new Double(value.getRealValue())));
-			
+
 			ActualValue.addValueChangeListener(e -> {
-		        try {
-		        	ActualValue.validate();
-		        	Save.setEnabled(true);
+				try {
+					ActualValue.validate();
+					Save.setEnabled(true);
 				} catch (InvalidValueException e2) {
 					NotificationUtil.error(e2.getMessage());
 					ActualValue.setValidationVisible(true);
@@ -330,11 +336,12 @@ public class ViewPriceComponentDetailWindow extends Window {
 			linesTypical[1] = IndexTypeLabel;
 			linesTypical[2] = IndexValueLabel;
 
-			if (priceIndex.getComponentType().getId() != ItemConstants.ITEM_COMMODITY_COMPONENT && priceIndex.getComponentType().getId() != ItemConstants.ITEM_PHYSICAL_COMPONENT) {
+			if (priceIndex.getComponentType().getId() != ItemConstants.ITEM_COMMODITY_COMPONENT
+					&& priceIndex.getComponentType().getId() != ItemConstants.ITEM_PHYSICAL_COMPONENT) {
 				linesTypical[3] = ActualValue;
-				if(!editable){
+				if (!editable) {
 					ActualValue.setEnabled(false);
-				}else{
+				} else {
 					ActualValue.setEnabled(true);
 				}
 				linesTypical[4] = detail;
@@ -343,7 +350,8 @@ public class ViewPriceComponentDetailWindow extends Window {
 			detail.addClickListener(e -> {
 				ViewPriceComponentQPWindow viewPriceComponentQPWindow = new ViewPriceComponentQPWindow(context);
 				viewPriceComponentQPWindow.setWidth("1200");
-				viewPriceComponentQPWindow.initData(contractResourcePrice,priceIndex.getComponentCode(),NumberUtils.doubleToString(new Double(value.getRealValue())));
+				viewPriceComponentQPWindow.initData(contractResourcePrice, priceIndex.getComponentCode(),
+						NumberUtils.doubleToString(new Double(value.getRealValue())));
 				UI.getCurrent().addWindow(viewPriceComponentQPWindow);
 			});
 
