@@ -75,8 +75,7 @@ public class EditReceivePayMent extends Window implements SelectContractAfter{
 	private ContractPayment contractPayment;
 	private BeanItemContainer<Company> bankValueContainer;
 	private BeanItemContainer<BankAccount> accountValueContainer;
-	private BeanItemContainer<Item> itemContainer;
-	
+
 	public EditReceivePayMent() {
 
 	}
@@ -170,6 +169,10 @@ public class EditReceivePayMent extends Window implements SelectContractAfter{
 		bankLabel.addStyleName("erp-form-label");
 		editGrid.addComponent(bankLabel, 2, 1);
 		bankBox = new ComboBox();
+//		bankValueContainer = new BeanItemContainer<Company>(Company.class);
+//		bankBox.setContainerDataSource(bankValueContainer);
+//		bankBox.setItemCaptionMode(ItemCaptionMode.PROPERTY);
+//		bankBox.setItemCaptionPropertyId("companyCode");
 		bankBox.addStyleName("erp-form-control");
 		editGrid.addComponent(bankBox, 3, 1);
 		
@@ -230,13 +233,9 @@ public class EditReceivePayMent extends Window implements SelectContractAfter{
 		modeLabel.addStyleName("erp-form-label");
 		editGrid.addComponent(modeLabel, 0, 3);
 		modeBox = new ComboBox();
-		List<Item> modeList = itemService.findByGroup(ItemConstants.Export_Payment_Type);
-		itemContainer = new BeanItemContainer<Item>(Item.class);
-		itemContainer.addAll(modeList);
-		modeBox.setContainerDataSource(itemContainer);
-		modeBox.setItemCaptionMode(ItemCaptionMode.PROPERTY);
-		modeBox.setItemCaptionPropertyId("name");
 		modeBox.addStyleName("erp-form-control");
+		modeBox.addItem("L/C");
+		modeBox.addItem("TT");
 		modeBox.setRequired(true);
 		editGrid.addComponent(modeBox, 1, 3);
 		
@@ -265,6 +264,13 @@ public class EditReceivePayMent extends Window implements SelectContractAfter{
 			}
 		});
 
+/*		counterPartyBox.addValueChangeListener(e -> {
+			bankValueContainer.removeAllItems();				
+			List<Company> bankValueList = bankAccountService.findCompanyBank((Company) counterPartyBox.getValue());
+			bankValueContainer.addAll(bankValueList);
+			
+		});
+*/
 		bankBox.addValueChangeListener(e -> {
 			accountValueContainer.removeAllItems();
 			Company PSU = companyService.findByCode("PSU");

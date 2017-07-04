@@ -270,7 +270,7 @@ public class ContractInvoiceView extends CustomComponent  implements View, Invoi
 					editButton.addClickListener(e -> {
 						addContractInvoiceWindow = new AddContractInvoiceWindow(context, ContractInvoiceView.this);
 						addContractInvoiceWindow.initEditData(elementData);
-						addContractInvoiceWindow.setContract(null);
+						addContractInvoiceWindow.setContract(contract);
 						addContractInvoiceWindow.setWidth("1500");
 						UI.getCurrent().addWindow(addContractInvoiceWindow);
 					});

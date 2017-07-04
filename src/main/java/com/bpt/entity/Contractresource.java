@@ -7,6 +7,7 @@ import java.util.List;
 
 import javax.persistence.Column;
 import javax.persistence.Entity;
+import javax.persistence.EntityListeners;
 import javax.persistence.FetchType;
 import javax.persistence.GeneratedValue;
 import javax.persistence.GenerationType;
@@ -17,12 +18,14 @@ import javax.persistence.NamedQuery;
 import javax.persistence.Transient;
 
 import com.bpt.aop.history.BaseEntity;
+import com.bpt.listener.ContractresourceListener;
 
 /**
  * The persistent class for the contractresource database table.
  * 
  */
 @Entity
+@EntityListeners({ContractresourceListener.class})
 @NamedQuery(name = "Contractresource.findAll", query = "SELECT c FROM Contractresource c")
 public class Contractresource implements Serializable, BaseEntity {
 	private static final long serialVersionUID = 1L;
@@ -67,9 +70,11 @@ public class Contractresource implements Serializable, BaseEntity {
 	@Column(name = "resource_ref")
 	private String resourceRef;
 
-	@ManyToOne(fetch = FetchType.EAGER)
-	@JoinColumn(name = "counterparty_resource")
+	@Transient
 	private Contractresource counterpartyResource;
+	
+	@Column(name = "counterparty_resource")
+	private Integer counterpartyResourceId;
 
 	@ManyToOne(fetch = FetchType.EAGER)
 	@JoinColumn(name = "currency")
@@ -251,7 +256,13 @@ public class Contractresource implements Serializable, BaseEntity {
 	}
 
 	public void setCounterpartyResource(Contractresource counterpartyResource) {
-		this.counterpartyResource = counterpartyResource;
+		if(counterpartyResource!=null){
+			this.counterpartyResourceId = counterpartyResource.getId();
+			this.counterpartyResource = counterpartyResource;
+		}else{
+			this.counterpartyResourceId = null;
+			this.counterpartyResource = null;
+		}
 	}
 
 	public Item getCurrency() {
@@ -428,6 +439,19 @@ public class Contractresource implements Serializable, BaseEntity {
 
 	public void setDemurrageRate(String demurrageRate) {
 		this.demurrageRate = demurrageRate;
+	}
+	
+	
+	public Integer getCounterpartyResourceId() {
+		return counterpartyResourceId;
+	}
+
+	public void setCounterpartyResourceId(Integer counterpartyResourceId) {
+		this.counterpartyResourceId = counterpartyResourceId;
+	}
+
+	public void setContractResourcePrices(List<ContractResourcePrice> contractResourcePrices) {
+		this.contractResourcePrices = contractResourcePrices;
 	}
 
 	public void addContractResourcePrice(ContractResourcePrice contractResourcePrice) {

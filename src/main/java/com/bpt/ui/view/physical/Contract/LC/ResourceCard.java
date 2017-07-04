@@ -269,10 +269,6 @@ public class ResourceCard extends CustomComponent {
 		Label totalamount = new Label(StringConstants.Total_Amount);
 		totalamountValue = new Label();
 
-		DecimalFormat qtyFormat = new DecimalFormat("############0.000");
-		DecimalFormat format = new DecimalFormat("############0.00");
-		DecimalFormat priceFormat = new DecimalFormat("############0.00000");
-
 		/*
 		 * moistureValue.addValueChangeListener(e -> { if
 		 * (!StringUtils.isTrimEmpty(priceValue.getValue()) &&
@@ -288,17 +284,14 @@ public class ResourceCard extends CustomComponent {
 			try {
 				priceValue.validate();
 
-				if (!StringUtils.isTrimEmpty(qtyValue.getValue()) && !StringUtils.isTrimEmpty(priceValue.getValue())
-						&& moisture != null) {
-					if ((qtyValue.getValue().matches("^[-+]?[0-9]+(.\\d{0,8})?"))) {
-						// BigDecimal priceTmp = new
-						// BigDecimal(priceValue.getValue());
-						// Double newtotalAmount = priceTmp.multiply(new
-						// BigDecimal(qtyValue.getValue()))
-						// .setScale(3, BigDecimal.ROUND_HALF_UP).doubleValue();
-						BigDecimal newtotalAmount = CountAmount(new BigDecimal(priceValue.getValue()),
-								new BigDecimal(qtyValue.getValue()), uintSettlement);
-						totalamountValue.setValue(qtyFormat.format(newtotalAmount.doubleValue()));
+	        	
+	        	if (!StringUtils.isTrimEmpty(qtyValue.getValue()) && !StringUtils.isTrimEmpty(priceValue.getValue())&&moisture!=null) {
+					if((qtyValue.getValue().matches("^[-+]?[0-9]+(.\\d{0,8})?"))){
+//						BigDecimal priceTmp = new BigDecimal(priceValue.getValue());
+//						Double newtotalAmount = priceTmp.multiply(new BigDecimal(qtyValue.getValue()))
+//								.setScale(3, BigDecimal.ROUND_HALF_UP).doubleValue();
+						BigDecimal newtotalAmount = CountAmount(new BigDecimal(priceValue.getValue()), new BigDecimal(qtyValue.getValue()), uintSettlement);
+						totalamountValue.setValue(NumberUtils.numberToString(newtotalAmount.doubleValue()));
 					} else {
 						NotificationUtil.error("Quantity must be a decimal up to eight places precision");
 						return;
@@ -317,17 +310,15 @@ public class ResourceCard extends CustomComponent {
 			try {
 				qtyValue.validate();
 
-				if (!StringUtils.isTrimEmpty(priceValue.getValue()) && !StringUtils.isTrimEmpty(qtyValue.getValue())
-						&& moisture != null) {
-					if ((priceValue.getValue().matches("^[-+]?[0-9]+(.\\d{0,8})?"))) {
-						// BigDecimal priceTmp = new
-						// BigDecimal(priceValue.getValue());
-						// Double newtotalAmount = priceTmp.multiply(new
-						// BigDecimal(qtyValue.getValue()))
-						// .setScale(3, BigDecimal.ROUND_HALF_UP).doubleValue();
-						BigDecimal newtotalAmount = CountAmount(new BigDecimal(priceValue.getValue()),
-								new BigDecimal(qtyValue.getValue()), uintSettlement);
-						totalamountValue.setValue(qtyFormat.format(newtotalAmount.doubleValue()));
+				
+				if (!StringUtils.isTrimEmpty(priceValue.getValue()) && !StringUtils.isTrimEmpty(qtyValue.getValue())&&moisture!=null) {
+					if((priceValue.getValue().matches("^[-+]?[0-9]+(.\\d{0,8})?"))){
+//						BigDecimal priceTmp = new BigDecimal(priceValue.getValue());
+//						Double newtotalAmount = priceTmp.multiply(new BigDecimal(qtyValue.getValue()))
+//								.setScale(3, BigDecimal.ROUND_HALF_UP).doubleValue();
+						BigDecimal newtotalAmount = CountAmount(new BigDecimal(priceValue.getValue()), new BigDecimal(qtyValue.getValue()), uintSettlement);
+						totalamountValue.setValue(NumberUtils.numberToString(newtotalAmount.doubleValue()));
+
 					} else {
 						NotificationUtil.error("Provisional Price must be a decimal up to eight places precision");
 						return;

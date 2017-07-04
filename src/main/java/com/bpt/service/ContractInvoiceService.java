@@ -161,15 +161,8 @@ public class ContractInvoiceService {
 		if (contractTmp.getRoleId() != null&& contractTmp.getRoleId().getId() != null
 				&& contractTmp.getRoleId().getId().intValue() == ItemConstants.ITEM_ROLE_BUYER){
 			number = countByContractresourceAndInvoiceType(resource, contract, contractInvoice);
-		}else if(resource.getCounterpartyResource() ==null){
-			number = countByContractresourceAndInvoiceType(resource, contract, contractInvoice);
-		}
-		else{
-			if(resource.getCounterpartyResource()!=null){
-				number = countByContractresourceAndInvoiceType(resource.getCounterpartyResource(), resource.getCounterpartyResource().getContract(), contractInvoice);
-			}else{
-				number = countByContractresourceAndInvoiceType(resource, resource.getContract(), contractInvoice);
-			}
+		}else{
+			number = countByContractresourceAndInvoiceType(resource.getCounterpartyResource(), resource.getCounterpartyResource().getContract(), contractInvoice);
 		}
 		
 		if ((resource == null || resource.getId() == null) 

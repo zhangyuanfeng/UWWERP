@@ -1,5 +1,6 @@
 package com.bpt.ui.view.physical.Contract.LC;
 
+import java.text.DecimalFormat;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Set;
@@ -212,14 +213,16 @@ public class AddLCResourceWindow extends Window {
 			Label brand = new Label();
 			if (resourceDetail.getCommodity() != null)
 				brand.setValue(resourceDetail.getCommodity().getName());
-			Label quantity = new Label(NumberUtils.doubleToString(resourceDetail.getQuantity()));
+			Label quantity = new Label("0.0");
+			if (resourceDetail.getQuantity() != null)
+				quantity.setValue(NumberUtils.numberToString(resourceDetail.getQuantity(), true));
 			Item stausBank = itemService.findById(ItemConstants.ITEM_LC_BANK_REJECT);
 			Item stausCancel = itemService.findById(ItemConstants.ITEM_LC_BANK_Cancel);
 			
 			List<Item> status = new Vector();
 			status.add(stausBank);
 			status.add(stausCancel);
-			Double bal = resourceDetail.getQuantity();
+			Double bal = resourceDetail.getQuantity() == 0 ? 0 : resourceDetail.getQuantity();
 			Double used ;
 			if(lc==null){
 				used = lcResourceService.findTotalAmountByLCAndResource(status, resourceDetail);
@@ -228,7 +231,7 @@ public class AddLCResourceWindow extends Window {
 			}
 			if(used !=null)
 					bal = bal - used;
-			Label balquantity = new Label(NumberUtils.doubleToString(bal));
+			Label balquantity = new Label(NumberUtils.numberToString(bal));
 			
 			if (bal.doubleValue() <= 0)
 				select.setEnabled(false);

@@ -350,8 +350,8 @@ public class ContractPriceCenterView extends CustomComponent {
 					}
 				}
 
-				linesTypical[4] = MKTpriceValue;
-				linesTypical[5] = MKTtotalValue;
+				linesTypical[5] = MKTpriceValue;
+				linesTypical[6] = MKTtotalValue;
 
 				Label MTDpriceValue = new Label("0");
 				Label MTDtotalValue = new Label("0");
@@ -565,7 +565,7 @@ public class ContractPriceCenterView extends CustomComponent {
 
 				ApprovePriceViewWindow approvePriceViewWindow = new ApprovePriceViewWindow(context);
 				approvePriceViewWindow.initData(resourceItem, provisionalparameterPeriod.getValue().toString(),
-						provisionalQuantityPeriod.getValue().toString(), typicalValueList, unitPrice);
+						provisionalQuantityPeriod.getValue().toString(), typicalValueList, unitPrice, unitAmount);
 				approvePriceViewWindow.setWidth("800px");
 				UI.getCurrent().addWindow(approvePriceViewWindow);
 
@@ -725,7 +725,7 @@ public class ContractPriceCenterView extends CustomComponent {
 				
 				ApprovePriceViewWindow approvePriceViewWindow = new ApprovePriceViewWindow(context);
 				approvePriceViewWindow.initData(resourceItem, finalparameterPeriod.getValue().toString(),
-						finalQuantityPeriod.getValue().toString(), typicalValueList, unitPrice);
+						finalQuantityPeriod.getValue().toString(), typicalValueList, unitPrice, unitAmount);
 				approvePriceViewWindow.setWidth("800px");
 				UI.getCurrent().addWindow(approvePriceViewWindow);
 

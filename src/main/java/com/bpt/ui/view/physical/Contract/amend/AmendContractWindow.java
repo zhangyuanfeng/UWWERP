@@ -7,6 +7,7 @@ import org.springframework.context.ApplicationContext;
 import org.tepi.filtertable.paged.PagedFilterTable;
 
 import com.bpt.entity.Contract;
+import com.bpt.entity.ContractAmend;
 import com.bpt.service.ContractAmendService;
 import com.bpt.ui.view.BaseView;
 import com.bpt.ui.view.physical.PhysicalView;
@@ -121,7 +122,7 @@ public class AmendContractWindow extends CustomComponent implements BaseView {
 		filterTable.setPageLength(container.size());
 		filterTable.setContainerDataSource(container);
 
-		filterTable.setColumnHeader("contractRef", StringConstants.CONTRACT_REF);
+		filterTable.setColumnHeader("version", StringConstants.VERSION);
 		filterTable.setColumnHeader("statusName", StringConstants.Contract_Status);
 		filterTable.setColumnHeader("statusId", StringConstants.Contract_Status_id);
 		filterTable.setColumnHeader("contractResourceRef", StringConstants.RESOURCE_REF);
@@ -140,17 +141,19 @@ public class AmendContractWindow extends CustomComponent implements BaseView {
 		filterTable.setColumnHeader("teamName", StringConstants.TEAM_NAME);
 		filterTable.setColumnHeader("action", StringConstants.ACTION);
 
-		filterTable.addGeneratedColumn("contractRef", new ColumnGenerator() {
+		filterTable.addGeneratedColumn("version", new ColumnGenerator() {
 			@Override
 			public Object generateCell(CustomTable source, Object itemId, Object columnId) {
 				ContractRespond contractRespond = (ContractRespond) itemId;
 				HorizontalLayout btnLayout = new HorizontalLayout();
-				Button btn = new Button(contractRespond.getContractRef());
+				
+				ContractAmend contractAmend = contractService.findOne(contractRespond.getContractId());
+				Button btn = new Button(contractAmend.getVersion().toString());
 				btn.addStyleName("link erp-txt-blue");
 				btnLayout.addComponent(btn);
 				btn.addClickListener(e -> {
 					AmendContractDetailWindow window = context.getBean(AmendContractDetailWindow.class);
-					window.initBrowseData(contractService.findOne(contractRespond.getContractId()));
+					window.initBrowseData(contractAmend);
 					window.setWidth("1200px");
 					UI.getCurrent().addWindow(window);
 				});
@@ -219,7 +222,7 @@ public class AmendContractWindow extends CustomComponent implements BaseView {
 			}
 		});
 
-		filterTable.setVisibleColumns("contractRef", "statusName", "contractResourceRef", "roleName", "shipName",
+		filterTable.setVisibleColumns("version", "statusName", "contractResourceRef", "roleName", "shipName",
 				"counterParty", "contractType", "commodity", "commodityNameCn", "quantity", "laycan", "price",
 				"createDate", "contractDate", "operationUser", "teamName", "action");
 

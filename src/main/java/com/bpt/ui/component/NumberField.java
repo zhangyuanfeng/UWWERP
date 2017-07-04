@@ -24,7 +24,7 @@ public class NumberField extends TextField {
 	 */
 	private int precision = 2;
 	/**
-	 * 是否四舍五入
+	 * 是否四舍五入 true:四舍五入
 	 */
 	private boolean isRounding = true;
 	
@@ -189,6 +189,51 @@ public class NumberField extends TextField {
     	return sb.toString();
     }
     
+    /**
+	 * 获取有效小数位数
+	 * @param num
+	 * @return
+	 */
+	private int getPrecision(Number num) {
+		if (num instanceof Short) {
+			return 0;
+		}
+		else if (num instanceof Integer) {
+			return 0;
+		}
+		else if (num instanceof Long) {
+			return 0;
+		}
+		else if (num instanceof Float) {
+			float f = num.floatValue();
+			BigDecimal i = new BigDecimal(f).setScale(0, BigDecimal.ROUND_DOWN);
+			int n = 0;
+			while (f != i.floatValue()) {
+				f = f * 10;
+				i = new BigDecimal(f).setScale(0, BigDecimal.ROUND_DOWN);
+				
+				n ++;
+			}
+			
+			return n;
+		}
+		else if (num instanceof Double) {
+			double d = num.doubleValue();
+			BigDecimal i = new BigDecimal(d).setScale(0, BigDecimal.ROUND_DOWN);
+			int n = 0;
+			while (d != i.doubleValue()) {
+				d = d * 10;
+				i = new BigDecimal(d).setScale(0, BigDecimal.ROUND_DOWN);
+				
+				n ++;
+			}
+			
+			return n;
+		} else {
+			return 0;
+		}
+	}
+    
    /**
     * 格式化
     * @param newValue
@@ -316,44 +361,89 @@ public class NumberField extends TextField {
     public void setNumberValue(String newValue) {
     	super.setValue(newValue == null ? null : newValue.toString());
     }
-
-    public void setNumberValue(Short newValue) {
-    	super.setValue(newValue == null ? null : newValue.toString());
-    }
     
-    public void setNumberValue(Integer newValue) {
-    	super.setValue(newValue == null ? null : newValue.toString());
-    }
-    
-    public void setNumberValue(Float newValue) {
-    	super.setValue(newValue == null ? null : newValue.toString(), true);
-    }
-    
-    public void setNumberValue(Double newValue) {
-    	super.setValue(newValue == null ? null : newValue.toString(), true);
+    public void setNumberValue(Number num) {
+    	if (num == null)
+    		setValue(null);
+    	
+    	int scale = getPrecision(num);
+    	BigDecimal dou = new BigDecimal(0);
+    	
+    	if (num instanceof Short) {
+			dou = new BigDecimal(num.shortValue());
+		}
+		else if (num instanceof Integer) {
+			dou = new BigDecimal(num.intValue());
+		}
+		else if (num instanceof Long) {
+			dou = new BigDecimal(num.longValue());
+		}
+		else if (num instanceof Float) {
+			dou = new BigDecimal(num.floatValue());
+		}
+		else if (num instanceof Double) {
+			dou = new BigDecimal(num.doubleValue());
+		}
+    		
+    	setValue(dou.setScale(scale, BigDecimal.ROUND_HALF_UP).toString());
     }
     
     public Short getShortValue() {
-    	BigDecimal num = formatForGet(getValue());
+    	BigDecimal num = formatForGet(formatSeparate(getValue()));
     	
-    	return num.shortValue();
+    	int roundingMode = BigDecimal.ROUND_DOWN;
+    	if (isRounding)
+    		roundingMode = BigDecimal.ROUND_HALF_UP;
+    	
+    	return num.setScale(0, roundingMode).shortValue();
     }
     
     public Integer getIntegerValue() {
-    	BigDecimal num = formatForGet(getValue());
+    	BigDecimal num = formatForGet(formatSeparate(getValue()));
     	
-    	return num.intValue();
+    	int roundingMode = BigDecimal.ROUND_DOWN;
+    	if (isRounding)
+    		roundingMode = BigDecimal.ROUND_HALF_UP;
+    	
+    	return num.setScale(0, roundingMode).intValue();
     }
     
     public Float getFloatValue() {
-    	BigDecimal num = formatForGet(getValue());
+    	BigDecimal num = formatForGet(formatSeparate(getValue()));
     	
-    	return num.floatValue();
+    	int roundingMode = BigDecimal.ROUND_DOWN;
+    	if (isRounding)
+    		roundingMode = BigDecimal.ROUND_HALF_UP;
+    	
+    	return num.setScale(precision, roundingMode).floatValue();
     }
     
     public Double getDoubleValue() {
-    	BigDecimal num = formatForGet(getValue());
+    	BigDecimal num = formatForGet(formatSeparate(getValue()));
     	
-    	return num.doubleValue();
+    	int roundingMode = BigDecimal.ROUND_DOWN;
+    	if (isRounding)
+    		roundingMode = BigDecimal.ROUND_HALF_UP;
+    	
+    	return num.setScale(precision, roundingMode).doubleValue();
+    }
+    
+    private String formatSeparate(String newValue) {
+		// 多个转换一个空格
+    	Pattern spacePattern = Pattern.compile("\\s+");
+		Matcher spaceMatcher = spacePattern.matcher(newValue);
+
+		newValue = spaceMatcher.replaceAll(" ");
+		
+		Pattern pattern = Pattern.compile("^[+-]?(\\d+[,，\\s]?)*\\d+(\\s+?)(\\.\\d*)?$");
+		if (pattern.matcher(newValue).matches()) {
+			// 过滤分隔符
+    		Pattern separatePattern = Pattern.compile("[,，\\s]");
+			Matcher separateMatcher = separatePattern.matcher(newValue);
+
+			newValue = separateMatcher.replaceAll("");
+		}
+
+    	return newValue;
     }
 }

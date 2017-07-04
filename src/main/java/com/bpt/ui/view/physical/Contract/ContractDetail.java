@@ -179,7 +179,7 @@ public class ContractDetail extends TabSheet implements BaseView {
 				if (caption.equals("LOI")) {
 					loiView.initData(contractItem);
 				}
-				if (caption.equals("LandBilling")) {
+				if (caption.equals("B/L")) {
 					contractDetailLandBillingView.initDate(contractItem);
 				}
 				if (caption.equals("B/L Transfer")) {

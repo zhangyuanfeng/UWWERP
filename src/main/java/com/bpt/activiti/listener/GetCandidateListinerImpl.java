@@ -22,7 +22,6 @@ import com.bpt.entity.Item;
 import com.bpt.entity.ItemGroup;
 import com.bpt.entity.LcResourceMapping;
 import com.bpt.entity.Letterofcredit;
-import com.bpt.entity.Loi;
 import com.bpt.service.CompanyDepartmentService;
 import com.bpt.service.CompanyTeamService;
 import com.bpt.service.ContractInvoiceDetailService;
@@ -32,7 +31,6 @@ import com.bpt.service.ContractPaymentService;
 import com.bpt.service.ContractService;
 import com.bpt.service.LCResourceService;
 import com.bpt.service.LCService;
-import com.bpt.service.LoiService;
 import com.bpt.util.NumberUtils;
 import com.constant.ItemConstants;
 
@@ -56,9 +54,6 @@ public class GetCandidateListinerImpl implements TaskListener {
 	
     @Autowired
     public LCService lcService;
-    
-    @Autowired
-    public LoiService loiService;
     
     @Autowired
     public LCResourceService lcResourceService;
@@ -90,16 +85,10 @@ public class GetCandidateListinerImpl implements TaskListener {
 		CompanyTeam departmentValue = new CompanyTeam();
 		
     	if(costType.equals("Contract")){
+    		
     		Contract contract = contractService.findById(NumberUtils.parseInt(costId));
 	        if(contract !=null){
 	        	departmentValue = contract.getProfitCenter();
-	        }
-    	}
-    	
-    	if(costType.equals("LOI")){
-    		Loi loi = loiService.findById(NumberUtils.parseInt(costId));
-	        if(loi !=null){
-	        	departmentValue = loi.getContract().getProfitCenter();
 	        }
     	}
     	
@@ -131,12 +120,15 @@ public class GetCandidateListinerImpl implements TaskListener {
 	        }
     	}
 		
-		if(departmentValue!=null && departmentValue.getCostCenterCode()!=null && department.getValue(delegateTask).toString().equals("Business Department")){
+		if(departmentValue.getCostCenterCode()!=null){
 			delegateTask.addCandidateGroup(departmentValue.getCostCenterCode() + role.getValue(delegateTask).toString());
 		}else{
+
 			CompanyTeam team = companyTeamService.findByCostCenterCode(value);
+	
 			CompanyDepartment olddepartment = companyDepartmentService
 					.findByCompanyAndName(team.getDepartment().getCompany(), department.getValue(delegateTask).toString());
+	
 			delegateTask.addCandidateGroup(olddepartment.getDepartmentCode() + role.getValue(delegateTask).toString());
 		}
 	}

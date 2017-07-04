@@ -627,6 +627,7 @@ public class LCAmendApproveView extends CustomComponent {
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
 				DecimalFormat df = new DecimalFormat("###,###,##0.00");
 				LcResourceMapping elementData = (LcResourceMapping) itemId;
+
 				return new Label(df.format(elementData.getResource().getQuantity()));
 
 			}
@@ -1151,6 +1152,7 @@ public class LCAmendApproveView extends CustomComponent {
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
 				DecimalFormat df = new DecimalFormat("###,###,##0.00");
 				LcResourceHistMapping elementData = (LcResourceHistMapping) itemId;
+
 				return new Label(df.format(elementData.getResource().getQuantity()));
 
 			}

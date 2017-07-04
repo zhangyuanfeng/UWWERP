@@ -21,16 +21,19 @@ public class TSISwap implements Serializable, BaseEntity {
 	@GeneratedValue(strategy = GenerationType.AUTO)
 	private Integer id;
 
-	@Column(name = "swap_value")
-	private Double value;
-
 	@Column(name = "swap_date")
 	private Date date;
+
+	@Column(name = "swap_value")
+	private Double value;
+	
+	@Transient
+	private String result;
 
 	public TSISwap() {
 	}
 
-	public TSISwap(PriceIndex element, Double value, Date date) {
+	public TSISwap(Double value, Date date) {
 		super();
 		this.value = value;
 		this.date = date;
@@ -44,13 +47,12 @@ public class TSISwap implements Serializable, BaseEntity {
 		this.id = id;
 	}
 
+	public void setValue(Double value) {
+		this.value = value;
+	}
 
 	public Double getValue() {
 		return value;
-	}
-
-	public void setValue(Double value) {
-		this.value = value;
 	}
 
 	public Date getDate() {
@@ -61,13 +63,21 @@ public class TSISwap implements Serializable, BaseEntity {
 		this.date = date;
 	}
 
-	@Override
-	public int hashCode() {
-		final int prime = 31;
-		int result = 1;
-		result = prime * result + ((id == null) ? 0 : id.hashCode());
+	public String getResult() {
 		return result;
 	}
+
+	public void setResult(String result) {
+		this.result = result;
+	}
+
+//	@Override
+//	public int hashCode() {
+//		final int prime = 31;
+//		int result = 1;
+//		result = prime * result + ((id == null) ? 0 : id.hashCode());
+//		return result;
+//	}
 
 	@Override
 	public boolean equals(Object obj) {
@@ -112,5 +122,4 @@ public class TSISwap implements Serializable, BaseEntity {
 			return false;
 		return true;
 	}
-
 }
