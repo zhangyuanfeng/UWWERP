@@ -927,12 +927,12 @@ public class ExpressionCalculateService {
 						elementLists.addAll(marketFutureElementRepository.findByElementAndBeforeIndex(priceIndex.getId(),
 								sdf.format(gcLast.getTime()), 1));
 	
-						Double totalValue = 0.0;
+						BigDecimal totalValue = new BigDecimal(0);
 						for (MarketFutureElement element : elementLists) {
-							totalValue = totalValue + element.getValue();
+							totalValue = totalValue.add(new BigDecimal(element.getValue()));
 						}
 						if (elementLists.size() > 0) {
-							value = totalValue / elementLists.size();
+							value = totalValue.divide(new BigDecimal(elementLists.size())).doubleValue();
 						}
 					}
 					precisionValue = resourcePriceQp.getPrecisionValue();
