@@ -308,7 +308,7 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 		currencyValueContainer.addAll(currencyValueList);
 		CurrencyValue.setContainerDataSource(currencyValueContainer);
 		CurrencyValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
-		CurrencyValue.setEnabled(true);
+		CurrencyValue.setEnabled(false);
 		CurrencyValue.setItemCaptionPropertyId("name");
 		CurrencyValue.setNullSelectionAllowed(false);
 		gridLayout.addComponent(CurrencyValue, 3, 1);

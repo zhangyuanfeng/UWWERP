@@ -271,7 +271,7 @@ public class AddContractPaymentDetailWindow extends Window {
 						if (currencySet.size() == 0) {
 							currencySet.add(contractInvoice.getCurrency().getName());
 						} else {
-							if (!currencySet.contains(contractInvoice.getCurrency().getId())) {
+							if (!currencySet.contains(contractInvoice.getCurrency().getName())) {
 								NotificationUtil.show("Please select the same currency("+ (String) currencySet.toArray()[0] +").");
 								submit.setEnabled(true);
 								return;
