@@ -30,6 +30,7 @@ import com.bpt.service.ContractEventFileService;
 import com.bpt.service.ContractShipmentEventService;
 import com.bpt.service.ContractresourceService;
 import com.bpt.service.FileTemplateService;
+import com.bpt.service.ItemGroupService;
 import com.bpt.service.ItemService;
 import com.bpt.service.PreInsuranceService;
 import com.bpt.service.ShipService;
@@ -37,6 +38,8 @@ import com.bpt.ui.component.ERPPanel;
 import com.bpt.ui.component.MessageBox;
 import com.bpt.ui.view.manage.ship.ship.create.CreateShipWindow;
 import com.bpt.ui.view.manage.ship.ship.create.ShipSubmitAfter;
+import com.bpt.ui.view.physical.Contract.ContractDetail;
+import com.bpt.ui.view.physical.Contract.Event.ContractDetailEventView;
 import com.bpt.ui.view.physical.Contract.Event.ResourceInfoCard;
 import com.bpt.ui.view.physical.Contract.MainDetail.template.ContractExcelTemplate;
 import com.bpt.ui.view.physical.Contract.MainDetail.template.ContractTemplate;
@@ -103,6 +106,8 @@ public class EditVesselNominationCard extends CustomComponent implements ShipSub
 	private ApplicationContext context;
 	@Autowired
 	private ContractEventFileService contractEventFileService;
+	@Autowired
+	private ItemGroupService itemGroupService;
 	// 上传
 	private Upload upload;
 	// 接收器
@@ -379,6 +384,8 @@ public class EditVesselNominationCard extends CustomComponent implements ShipSub
 		insuranceCoverValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
 		insuranceCoverValue.setItemCaptionPropertyId("name");
 		insuranceCoverValue.addStyleName("erp-form-control");
+		insuranceCoverValue.setRequired(true);
+		insuranceCoverValue.setRequiredError("Insurance Cover can not be null.");
 		mainInfo.addComponent(insuranceCoverValue, 1, 3);
 
 		// ****************************** Line 3 *****************************
@@ -553,7 +560,20 @@ public class EditVesselNominationCard extends CustomComponent implements ShipSub
 		return mainLayout;
 	}
 
-	public void submit() {
+	public Boolean submit() {
+		if (insuranceCoverValue.getValue() == null || insuranceCoverValue.getValue().equals("")){
+			NotificationUtil.error("Insurance Cover can not be null.");
+			return false;
+		}
+		ItemGroup ig = itemGroupService.findByName("Insurance Cover");
+		Item it = itemService.findByItemGroupAndName(ig,StringConstants.No_Insurance);
+		Item ic = (Item) insuranceCoverValue.getValue();
+		if(insuranceCoverValue.getValue() != null && it.getName().equals(ic.getName())){
+			if(insuredAmountValue.getValue() == null || insuredAmountValue.getValue().equals("")){
+				NotificationUtil.error("Insured Amount can not be null.");
+				return false;
+			}
+		}
 		ContractShipmentEvent contractShipmentEvent = getContractShipmentEvent();
 		contractShipmentEventService.save(contractShipmentEvent, contractEventFileList);
 
@@ -589,7 +609,10 @@ public class EditVesselNominationCard extends CustomComponent implements ShipSub
 
 		// 进口合同报船信息新增和修改后，自动检索所有CounterParty是该资源的出口资源，新增和修改对应的报船信息
 		updateEvent(contractShipmentEvent);
+		return true;
 	}
+	
+	
 	/**
 	 *  进口合同报船信息新增和修改后，自动检索所有CounterParty是该资源的出口资源，新增和修改对应的报船信息
 	 *  ZCX

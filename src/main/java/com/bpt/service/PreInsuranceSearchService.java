@@ -33,7 +33,7 @@ public class PreInsuranceSearchService {
 				+ "left outer join ship s on s.id = p.vessel_id "
 				+ "left outer join item c on c.id = p.insurance_cover_id "
 //				+ "left outer join user uc on uc.id = p.create_by "
-				+ "where 1=1 ";
+				+ "where 1=1 and c.`name`!='No Insurance' ";
 
 		if (request != null) {
 			if (!StringUtils.isTrimEmpty(request.getResourceRef())) {
@@ -67,7 +67,6 @@ public class PreInsuranceSearchService {
 		}
 
 		RowMapper<PreInsuranceResponse> rm = new BeanPropertyRowMapper<PreInsuranceResponse>(PreInsuranceResponse.class);
-
 		return query.query(sql, rm);
 	}
 	

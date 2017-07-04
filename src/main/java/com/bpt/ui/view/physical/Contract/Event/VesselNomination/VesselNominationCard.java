@@ -30,6 +30,7 @@ import com.bpt.service.ContractEventFileService;
 import com.bpt.service.ContractShipmentEventService;
 import com.bpt.service.ContractresourceService;
 import com.bpt.service.FileTemplateService;
+import com.bpt.service.ItemGroupService;
 import com.bpt.service.ItemService;
 import com.bpt.service.PreInsuranceService;
 import com.bpt.service.ShipService;
@@ -108,6 +109,8 @@ public class VesselNominationCard extends CustomComponent implements ShipSubmitA
 	private ApplicationContext context;
 	@Autowired
 	private ContractEventFileService contractEventFileService;
+	@Autowired
+	private ItemGroupService itemGroupService;
 	// 上传
 	private Upload upload;
 	// 接收器
@@ -427,6 +430,8 @@ public class VesselNominationCard extends CustomComponent implements ShipSubmitA
 		insuranceCoverValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
 		insuranceCoverValue.setItemCaptionPropertyId("name");
 		insuranceCoverValue.addStyleName("erp-form-control");
+		insuranceCoverValue.setRequired(true);
+		insuranceCoverValue.setRequiredError("Insurance Cover can not be null.");
 		mainInfo.addComponent(insuranceCoverValue, 1, 3);
 
 		// ****************************** Line 3 *****************************
@@ -580,7 +585,23 @@ public class VesselNominationCard extends CustomComponent implements ShipSubmitA
 		return mainLayout;
 	}
 
-	public void submit() {
+	public Boolean submit() {
+		//Insurance Cover 验证不能为空
+		if (insuranceCoverValue.getValue() == null || insuranceCoverValue.getValue().equals("")){
+			NotificationUtil.error("Insurance Cover can not be null.");
+			return false;
+		}
+		//当Insurance Cover值为No Insurance，Insured Amount不能为空
+		ItemGroup ig = itemGroupService.findByName("Insurance Cover");
+		Item it = itemService.findByItemGroupAndName(ig,StringConstants.No_Insurance);
+		Item ic = (Item) insuranceCoverValue.getValue();
+		if(insuranceCoverValue.getValue() != null && it.getName().equals(ic.getName())){
+			if(insuredAmountValue.getValue() == null || insuredAmountValue.getValue().equals("")){
+				NotificationUtil.error("Insured Amount can not be null.");
+				return false;
+			}
+		}
+		
 		ContractShipmentEvent contractShipmentEvent = getContractShipmentEvent();
 		contractShipmentEventService.save(contractShipmentEvent, contractEventFileList);
 
@@ -615,6 +636,7 @@ public class VesselNominationCard extends CustomComponent implements ShipSubmitA
 
 		// 进口合同报船信息新增和修改后，自动检索所有CounterParty是该资源的出口资源，新增和修改对应的报船信息
 		updateEvent(contractShipmentEvent);
+		return true;
 	}
 
 	@Override
