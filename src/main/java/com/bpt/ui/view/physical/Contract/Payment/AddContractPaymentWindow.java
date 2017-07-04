@@ -98,7 +98,6 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 	private Label StatusValue;
 	private DateField estimatePaymentDateValue;
 	private DateField PaymentDateValue;
-	private Label createTimeValue;
 	private TextField detailValue;
 	private ComboBox payRoleBox;
 	private Upload upload;
@@ -1099,8 +1098,6 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 		payRoleBox.setValue(contractPayment.getPayRole());
 		estimatePaymentDateValue.setValue(contractPayment.getPaymentDueDate());
 		SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
-		if (contractPayment.getCreateTime() != null)
-            createTimeValue.setValue(sdf.format(contractPayment.getCreateTime()));
 		if (contractPayment.getDetail() != null) {
 			detailValue.setValue(contractPayment.getDetail());
 		}
