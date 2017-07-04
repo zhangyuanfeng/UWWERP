@@ -90,8 +90,6 @@ public class ItemService {
 	
 	public List<Item>  findByGroup(Integer groupId){
 		return itemRepository.findByGroup(groupId);
-		
 	}
-		
 	
 }

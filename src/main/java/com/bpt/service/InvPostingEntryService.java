@@ -1,8 +1,8 @@
 package com.bpt.service;
 
+import java.math.BigDecimal;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.Date;
 import java.util.List;
 
@@ -14,13 +14,17 @@ import org.springframework.jdbc.core.RowMapper;
 import org.springframework.stereotype.Service;
 
 import com.bpt.entity.ArApIntegrationData;
+import com.bpt.entity.Contractresource;
+import com.bpt.entity.Item;
 import com.bpt.fin.integration.exception.FinIntegrationDocTypeNotDefinedException;
 import com.bpt.fin.integration.exception.FinIntegrationInvTypeNotDefinedException;
 import com.bpt.fin.integration.exception.FinIntegrationResourceRefNotDefinedException;
 import com.bpt.fin.integration.exception.FinIntegrationVesselNotDefinedException;
 import com.bpt.repository.InvPostingEntryRepo;
 import com.bpt.util.FinIntegrationUtil;
+import com.constant.ItemEnum;
 import com.constant.PostFlagConst;
+import com.constant.PriceIndexEnum;
 
 @Service
 public class InvPostingEntryService {
@@ -29,7 +33,12 @@ public class InvPostingEntryService {
 	private JdbcTemplate query;
 	@Autowired 
 	private InvPostingEntryRepo invPostingEntryRepo;
-
+	@Autowired
+	private ContractresourceService contractresourceSvc;
+	@Autowired
+	private ContractCostService contractCostSvc;
+	
+	
 	private static String sql = "SELECT "+
 			"pr.name as doc_type, "+
 			"ci.create_date as inv_date, "+
@@ -49,7 +58,7 @@ public class InvPostingEntryService {
 			"ci.amount as localAMT, "+
 			"0.00 as localTaxAMT, "+
 			"ci.amount as localAMTExTax, "+
-			"ifnull(res_ref.blqty,0) as bl_quantity, "+
+			"0 as bl_quantity, "+ // bl_quantity will be overwritten in the later part. quantity will be the dmt qty used to generate the invoice
 			"'' as arap_account, "+
 			"null as tax_account, "+
 			"null as opposite_account, "+
@@ -64,15 +73,18 @@ public class InvPostingEntryService {
 			"join item pr on pr.id = ci.payment_role "+
 			"left join (select ci.id,cr.resource_ref,contract.role_id "+
 			",ship.name as vessel "+
-			",sum(lb.weight) as blqty from contract_invoice ci "+ 
+//			",sum(lb.weight) as blqty "+
+			", CAST( ifnull(rc.`value`,cc.quantity)as DECIMAL(18,8)) as blqty "+
+			"from contract_invoice ci "+ 
 			"join contract_invoice_detail cid on ci.id = cid.invoice_id "+
 			"join contract_cost cc on cc.id = cid.cost_id "+
 			"join contractresource cr on cr.id = cc.contractresource_id "+
 			"join contract contract on contract.id = cr.contract_id "+
 			"join item s on s.id = ci.invoice_status_id and s.`name` = 'Approved' "+
 			"join item_group ig on s.group_id = ig.id and ig.group_name = 'Invoice Status' "+
-			"left join bl_resource_mapping blm on blm.resource_id = cr.id "+
-			"left join ladingbill lb on lb.id = blm.bl_id "+
+//			"left join bl_resource_mapping blm on blm.resource_id = cr.id "+
+//			"left join ladingbill lb on lb.id = blm.bl_id "+
+			"left join resource_component rc on rc.contractresource_id = cr.id and rc.component_name = cc.quantity_period_name and rc.component_id = "+PriceIndexEnum.getInstance().DMT.getId()+" "+
 			"left join contract_shipment_event cse on cse.contract_id = cr.contract_id and cr.id = cse.contractresource_id and event_name = 'Vessel Nomination' "+
 			"left join ship on ship.id = cse.vessel_id "+
 			"group by ci.id,cr.resource_ref,contract.role_id,ship.name "+
@@ -91,7 +103,6 @@ public class InvPostingEntryService {
 		}
 		return ret;
 	}
-
 	
 	public List<ArApIntegrationData> findByInvDate(Date startDate, Date endDate){
 		SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
@@ -109,7 +120,6 @@ public class InvPostingEntryService {
 				d.setPhase(FinIntegrationUtil.getPhase(d.getInvType()));
 				d.setArapAccount(FinIntegrationUtil.getArApAccount(d.getDocType(), d.getInvType()));
 				d.setDescription(FinIntegrationUtil.getDescription(d.getDocType(),d.getRoleId(), d.getResourceNo(), d.getInvType(), d.getVessel()));
-				
 				d.setPostFlag(PostFlagConst.Pending_File_Gen);
 			} catch (FinIntegrationVesselNotDefinedException | FinIntegrationResourceRefNotDefinedException
 					| FinIntegrationInvTypeNotDefinedException | FinIntegrationDocTypeNotDefinedException e) {
@@ -125,8 +135,7 @@ public class InvPostingEntryService {
 		
 		return result;
 	}
-	
-	
+		
 	/**
 	 * find the arap integration data by inv id
 	 * */

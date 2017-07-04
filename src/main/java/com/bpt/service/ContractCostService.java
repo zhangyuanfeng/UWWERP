@@ -90,6 +90,10 @@ public class ContractCostService {
 	public List<ContractCost> findByContractresourceAndCostType(Contractresource contractresource, Item costType) {
 		return contractCostRepository.findByContractresourceAndCostType(contractresource, costType);
 	}
+	
+	public List<ContractCost> findByContractresourceAndCostType(Contractresource contractresource, Item costType, Item status) {
+		return contractCostRepository.findByContractresourceAndCostType(contractresource, costType, status);
+	}
 
 	public List<ContractCost> findByContractContractId(String contractId) {
 		return contractCostRepository.findByContractContractId(contractId);

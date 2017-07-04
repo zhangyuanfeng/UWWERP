@@ -5,6 +5,7 @@ import org.activiti.engine.repository.ProcessDefinition;
 import org.springframework.beans.factory.annotation.Autowired;
 
 import com.bpt.service.ItemService;
+import com.constant.ItemEnum;
 import com.mysql.jdbc.exceptions.jdbc4.MySQLIntegrityConstraintViolationException;
 import com.vaadin.annotations.Theme;
 import com.vaadin.server.VaadinRequest;
@@ -48,22 +49,25 @@ public class TestOutputUI extends UI {
 	}
 	public void click(){
 
-		String latestDeploymentId = rs.createDeploymentQuery().orderByDeploymenTime().desc().list().get(0).getId();
-		
-		for(ProcessDefinition d :rs.createProcessDefinitionQuery().list()){
-			System.out.println(d.getName()+"|"+d.getVersion()+"|"+d.getDeploymentId());
-			if(!d.getDeploymentId().equals(latestDeploymentId)){
-				try{
-					Cancel(d.getDeploymentId());
-				}catch(Exception e){
-					System.out.println("Deployment Not cancelled "+d.getDeploymentId());
-				}
-			}
-		}
-		
+		System.out.println(ItemEnum.getInstance().COST_TYPE_PROVISIONAL.getId());
+		System.out.println(ItemEnum.getInstance().COST_TYPE_FINAL.getId());
+		System.out.println(ItemEnum.getInstance().COST_TYPE_PROVISIONAL.getId());
+//		String latestDeploymentId = rs.createDeploymentQuery().orderByDeploymenTime().desc().list().get(0).getId();
+//		
+//		for(ProcessDefinition d :rs.createProcessDefinitionQuery().list()){
+//			System.out.println(d.getName()+"|"+d.getVersion()+"|"+d.getDeploymentId());
+//			if(!d.getDeploymentId().equals(latestDeploymentId)){
+//				try{
+//					Cancel(d.getDeploymentId());
+//				}catch(Exception e){
+//					System.out.println("Deployment Not cancelled "+d.getDeploymentId());
+//				}
+//			}
+//		}
+//		
 	}
 	private void Cancel(String deploymentId){
-		rs.deleteDeployment(deploymentId);
+//		rs.deleteDeployment(deploymentId);
 	}
 
 }

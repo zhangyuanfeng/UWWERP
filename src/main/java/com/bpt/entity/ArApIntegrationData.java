@@ -1,5 +1,6 @@
 package com.bpt.entity;
 
+import java.math.BigDecimal;
 import java.util.Date;
 
 import javax.persistence.Column;
@@ -41,21 +42,21 @@ public class ArApIntegrationData extends FinIntegrationBase {
 	@Column(name = "ccy")
 	private String ccy;
 	@Column(name = "exchange_rate")
-	private Double xRate = 1.0000;
+	private BigDecimal xRate = new BigDecimal(1.0000);
 	@Column (name = "original_amt")
-	private Double originalAMT = 0.00;
+	private BigDecimal originalAMT =  new BigDecimal(0.00);
 	@Column(name = "original_tax_amt")
-	private Double originalTaxAMT = 0.00;
+	private BigDecimal originalTaxAMT =  new BigDecimal(0.00);
 	@Column(name = "original_amt_ex_tax")
-	private Double originalAMTExTax = 0.00;
+	private BigDecimal originalAMTExTax =  new BigDecimal(0.00);
 	@Column(name = "local_amt")
-	private Double localAMT = 0.00;
+	private BigDecimal localAMT =  new BigDecimal(0.00);
 	@Column(name = "local_tax_amt")
-	private Double localTaxAMT = 0.00;
+	private BigDecimal localTaxAMT =  new BigDecimal(0.00);
 	@Column(name = "local_amt_ex_tax")
-	private Double localAMTExTax = 0.00;
+	private BigDecimal localAMTExTax =  new BigDecimal(0.00);
 	@Column(name = "bl_quantity")
-	private Double blQuantity = 0.00;
+	private BigDecimal blQuantity =  new BigDecimal(0.00);
 	@Column(name = "arap_account")
 	private String arapAccount;
 	@Column(name = "tax_account")
@@ -67,7 +68,7 @@ public class ArApIntegrationData extends FinIntegrationBase {
 	@Column(name = "ex_inv_no")
 	private String exInvNo;
 	@Column(name = "ex_inv_amt")
-	private Double exInvAmt;
+	private BigDecimal exInvAmt;
 	@Column(name = "action")
 	private String action;
 	@Temporal(TemporalType.TIMESTAMP)
@@ -91,20 +92,20 @@ public class ArApIntegrationData extends FinIntegrationBase {
 			String vessel,
 			String description,
 			String ccy,
-			Double xRate ,
-			Double originalAMT ,
-			Double originalTaxAMT ,
-			Double originalAMTExTax ,
-			Double localAMT ,
-			Double localTaxAMT ,
-			Double localAMTExTax ,
-			Double blQuantity ,
+			BigDecimal xRate ,
+			BigDecimal originalAMT ,
+			BigDecimal originalTaxAMT ,
+			BigDecimal originalAMTExTax ,
+			BigDecimal localAMT ,
+			BigDecimal localTaxAMT ,
+			BigDecimal localAMTExTax ,
+			BigDecimal blQuantity ,
 			String arapaccount,
 			String taxAccount ,
 			String oppositeAccount,
 			Integer phase,
 			String exInvNo,
-			Double exInvAmt,
+			BigDecimal exInvAmt,
 			String action
 			){
 		setDocType(docType);
@@ -183,52 +184,52 @@ public class ArApIntegrationData extends FinIntegrationBase {
 	public void setCcy(String ccy) {
 		this.ccy = ccy;
 	}
-	public Double getXRate() {
+	public BigDecimal getXRate() {
 		return xRate;
 	}
-	public void setXRate(Double xRate) {
+	public void setXRate(BigDecimal xRate) {
 		this.xRate = xRate;
 	}
-	public Double getOriginalAMT() {
+	public BigDecimal getOriginalAMT() {
 		return originalAMT;
 	}
-	public void setOriginalAMT(Double originalAMT) {
+	public void setOriginalAMT(BigDecimal originalAMT) {
 		this.originalAMT = originalAMT;
 	}
-	public Double getOriginalTaxAMT() {
+	public BigDecimal getOriginalTaxAMT() {
 		return originalTaxAMT;
 	}
-	public void setOriginalTaxAMT(Double originalTaxAMT) {
+	public void setOriginalTaxAMT(BigDecimal originalTaxAMT) {
 		this.originalTaxAMT = originalTaxAMT;
 	}
-	public Double getOriginalAMTExTax() {
+	public BigDecimal getOriginalAMTExTax() {
 		return originalAMTExTax;
 	}
-	public void setOriginalAMTExTax(Double originalAMTExTax) {
+	public void setOriginalAMTExTax(BigDecimal originalAMTExTax) {
 		this.originalAMTExTax = originalAMTExTax;
 	}
-	public Double getLocalAMT() {
+	public BigDecimal getLocalAMT() {
 		return localAMT;
 	}
-	public void setLocalAMT(Double localAMT) {
+	public void setLocalAMT(BigDecimal localAMT) {
 		this.localAMT = localAMT;
 	}
-	public Double getLocalTaxAMT() {
+	public BigDecimal getLocalTaxAMT() {
 		return localTaxAMT;
 	}
-	public void setLocalTaxAMT(Double localTaxAMT) {
+	public void setLocalTaxAMT(BigDecimal localTaxAMT) {
 		this.localTaxAMT = localTaxAMT;
 	}
-	public Double getLocalAMTExTax() {
+	public BigDecimal getLocalAMTExTax() {
 		return localAMTExTax;
 	}
-	public void setLocalAMTExTax(Double localAMTExTax) {
+	public void setLocalAMTExTax(BigDecimal localAMTExTax) {
 		this.localAMTExTax = localAMTExTax;
 	}
-	public Double getBlQuantity() {
+	public BigDecimal getBlQuantity() {
 		return blQuantity;
 	}
-	public void setBlQuantity(Double blQuantity) {
+	public void setBlQuantity(BigDecimal blQuantity) {
 		this.blQuantity = blQuantity;
 	}
 	public String getArapAccount() {
@@ -261,10 +262,10 @@ public class ArApIntegrationData extends FinIntegrationBase {
 	public void setExInvNo(String exInvNo) {
 		this.exInvNo = exInvNo;
 	}
-	public Double getExInvAmt() {
+	public BigDecimal getExInvAmt() {
 		return exInvAmt;
 	}
-	public void setExInvAmt(Double exInvAmt) {
+	public void setExInvAmt(BigDecimal exInvAmt) {
 		this.exInvAmt = exInvAmt;
 	}
 	public String getAction() {

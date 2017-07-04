@@ -36,4 +36,6 @@ public interface PriceIndexRepository extends CrudRepository<PriceIndex, Integer
 	public List<PriceIndex> findByComponentCodeExcludePhysicsOrderByComponentCode(String componentCode, Item physics);
 
 	public List<PriceIndex> findByPdfFileName(String pdfFileName);
+	
+	public PriceIndex findByComponentNameAndComponentType(String componentName, Item componentType);
 }
