@@ -356,7 +356,8 @@ public class ComodityCostConfirmView extends CustomComponent {
 
 				if (contractResourcePrice == null)
 					return null;
-
+				String QuantityPeriod = contractCost.getQuantityPeriodName();
+				
 				HorizontalLayout operationLayout = new HorizontalLayout();
 				Button componentDetail = new Button(StringConstants.Detail);
 				componentDetail.addStyleName("link erp-txt-blue");
@@ -365,7 +366,7 @@ public class ComodityCostConfirmView extends CustomComponent {
 					ViewPriceComponentDetailWindow viewPriceComponentDetailWindow = new ViewPriceComponentDetailWindow(
 							context, false);
 					viewPriceComponentDetailWindow.setWidth("1000");
-					List<String> auantityPeriods = getQuantityPeriod(contractResourcePrice.getContractResource());
+					List<String> auantityPeriods = getQuantityPeriod(QuantityPeriod, contractResourcePrice.getContractResource());
 					viewPriceComponentDetailWindow.initData(contractResourcePrice, ParameterPeriod, QuantityPeriod,
 							auantityPeriods);
 					UI.getCurrent().addWindow(viewPriceComponentDetailWindow);
@@ -411,12 +412,16 @@ public class ComodityCostConfirmView extends CustomComponent {
 		setCompositionRoot(panel);
 	}
 
-	private List<String> getQuantityPeriod(Contractresource resource) {
+	private List<String> getQuantityPeriod(String QuantityPeriod,Contractresource resource) {
 		List<String> quantityPeriods = new ArrayList<>();
-		List<Ladingbill> bllist = blResourceMappingService.findBLByResource(resource);
-		for (Ladingbill ladingbill : bllist) {
-			String propertyName = ladingbill.getBlRef() + "|Load|" + ladingbill.getLoadingPort().getName();
-			quantityPeriods.add(propertyName);
+		if (QuantityPeriod.equals(StringConstants.ALL_BL_VALUE)) {
+			List<Ladingbill> bllist = blResourceMappingService.findBLByResource(resource);
+			for (Ladingbill ladingbill : bllist) {
+				String propertyName = ladingbill.getBlRef() + "|Load|" + ladingbill.getLoadingPort().getName();
+				quantityPeriods.add(propertyName);
+			}
+		} else {
+			quantityPeriods.add(QuantityPeriod);
 		}
 		return quantityPeriods;
 	}

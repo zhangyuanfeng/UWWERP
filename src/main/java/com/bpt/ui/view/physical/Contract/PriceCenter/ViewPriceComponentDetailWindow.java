@@ -212,7 +212,7 @@ public class ViewPriceComponentDetailWindow extends Window {
 					wmtTemp = resourceComponent.getValue();
 				}
 			}
-			wmt =+ wmtTemp;
+			wmt += wmtTemp;
 		}
 		
 

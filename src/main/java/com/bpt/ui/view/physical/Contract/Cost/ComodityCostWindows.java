@@ -10,6 +10,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.StringTokenizer;
 import java.util.Vector;
+import java.util.Map.Entry;
 import java.util.regex.Pattern;
 
 import org.activiti.engine.FormService;
@@ -136,7 +137,7 @@ public class ComodityCostWindows extends Window {
 
 		setModal(true);
 		center();
-		blResourceMappingService= context.getBean(BLResourceMappingService.class);
+		blResourceMappingService = context.getBean(BLResourceMappingService.class);
 		contractresourceService = context.getBean(ContractresourceService.class);
 
 		commodityTypicalValueService = context.getBean(CommodityTypicalValueService.class);
@@ -308,12 +309,16 @@ public class ComodityCostWindows extends Window {
 		setContent(mainLayout);
 	}
 
-	private List<String> getQuantityPeriod(Contractresource resource) {
+	private List<String> getQuantityPeriod(String QuantityPeriod, Contractresource resource) {
 		List<String> quantityPeriods = new ArrayList<>();
-		List<Ladingbill> bllist = blResourceMappingService.findBLByResource(resource);
-		for (Ladingbill ladingbill : bllist) {
-			String propertyName = ladingbill.getBlRef() + "|Load|" + ladingbill.getLoadingPort().getName();
-			quantityPeriods.add(propertyName);
+		if (QuantityPeriod.equals(StringConstants.ALL_BL_VALUE)) {
+			List<Ladingbill> bllist = blResourceMappingService.findBLByResource(resource);
+			for (Ladingbill ladingbill : bllist) {
+				String propertyName = ladingbill.getBlRef() + "|Load|" + ladingbill.getLoadingPort().getName();
+				quantityPeriods.add(propertyName);
+			}
+		} else {
+			quantityPeriods.add(QuantityPeriod);
 		}
 		return quantityPeriods;
 	}
@@ -359,6 +364,7 @@ public class ComodityCostWindows extends Window {
 			PriceType = itemService.findById(ItemConstants.ITEM_FINAL_PRICE);
 		}
 
+		//这个地方可能有BUG，查询出的price跟cost对不上
 		List<ContractResourcePrice> provisionaltypicalValueList = contractresourcePriceService
 				.findByContractResourceAndPriceType(contractResource, PriceType);
 
@@ -389,7 +395,8 @@ public class ComodityCostWindows extends Window {
 						ViewPriceComponentDetailWindow viewPriceComponentDetailWindow = new ViewPriceComponentDetailWindow(
 								context, false);
 						viewPriceComponentDetailWindow.setWidth("1000");
-						List<String> auantityPeriods = getQuantityPeriod(typicalValue.getContractResource());
+						List<String> auantityPeriods = getQuantityPeriod(QuantityPeriod,
+								typicalValue.getContractResource());
 						viewPriceComponentDetailWindow.initData(typicalValue, ParameterPeriod, QuantityPeriod,
 								auantityPeriods);
 						UI.getCurrent().addWindow(viewPriceComponentDetailWindow);
@@ -483,6 +490,55 @@ public class ComodityCostWindows extends Window {
 
 		DecimalFormat decimalFormat = new DecimalFormat("#,##0.00");
 
+		PriceIndex priceIndex = priceComponentService.findByComponentCode("WMT");
+		// 获取选中的重量类型
+		String componentName = provisionalQuantityPeriod;
+		// 类型所对应的值，类型：湿吨值
+		Map<String, ResourceComponent> resourceComponents = new HashMap<>();
+		// All BL Value需要转换
+		if (componentName.equals(StringConstants.ALL_BL_VALUE)) {
+			List<String> quantityPeriods = getQuantityPeriod(provisionalQuantityPeriod, resourceItem);
+			for (String quantityPeriod : quantityPeriods) {
+				// 取所有提单
+				if (quantityPeriod.contains("|Load|")) {
+					ResourceComponent resourceComponent = resourceComponentService
+							.findByContractresourceAndComponentNameAndPriceComponent(resourceItem, quantityPeriod,
+									priceIndex);
+					resourceComponents.put(quantityPeriod, resourceComponent);
+				}
+			}
+
+		} else {
+			ResourceComponent resourceComponent = resourceComponentService
+					.findByContractresourceAndComponentNameAndPriceComponent(resourceItem, componentName, priceIndex);
+			resourceComponents.put(componentName, resourceComponent);
+		}
+
+		// 声明总干吨、总湿吨
+		BigDecimal WMTamount = new BigDecimal(0);
+		BigDecimal DMTamount = new BigDecimal(0);
+
+		PriceIndex moistureIndex = priceComponentService.findByComponentCode("Moisture");
+		ResourceComponent moistureResourceComponent = resourceComponentService
+				.findByContractresourceAndComponentNameAndPriceComponent(resourceItem, provisionalparameterPeriod,
+						moistureIndex);
+
+		// 计算总干吨、总湿吨
+		for (Entry<String, ResourceComponent> entry : resourceComponents.entrySet()) {
+			String componentNameKey = entry.getKey();
+			ResourceComponent resourceComponentValue = entry.getValue();
+			// 累计湿吨
+			BigDecimal wmt = new BigDecimal(resourceComponentValue.getValue());
+			WMTamount = WMTamount.add(wmt);
+
+			// 根据水份计算干吨
+			if (moistureResourceComponent != null) {
+				BigDecimal moisture = new BigDecimal(100 - moistureResourceComponent.getValue());
+				BigDecimal dmt = moisture.multiply(wmt).divide(new BigDecimal(100), 3, BigDecimal.ROUND_HALF_UP);
+				DMTamount = DMTamount.add(dmt);
+			}
+		}
+
 		for (Iterator ids = provisionalPriceTable.getItemIds().iterator(); ids.hasNext();) {
 			int iid = (Integer) ids.next();
 
@@ -509,56 +565,47 @@ public class ComodityCostWindows extends Window {
 
 			value.setValue(NumberUtils.doubleToString(unitvalue));
 
-			Double amount = 0.0;
-			Double totalamount = 0.0;
+			Double quantity = 0.0;
 			Double unit = 1.0;
+			PriceIndex feIndex = priceComponentService.findByComponentCode("Fe");
+			Double totalamount = 0.0;
+
 			if (uom.getValue().toString().equals("Total")) {
-				amount = 1.0;
+				quantity = 1.0;
 			} else {
-				PriceIndex priceIndex = priceComponentService.findByComponentCode("WMT");
-				ResourceComponent resourceComponent = resourceComponentService
-						.findByContractresourceAndComponentNameAndPriceComponent(
-								contractResourcePrice.getContractResource(), (String) provisionalQuantityPeriod,
-								priceIndex);
-				if (resourceComponent != null) {
+				if (resourceComponents.size() > 0) {
 					if (uom.getValue().toString().startsWith("WMT")) {
-						// if the quantity is getting from contract, there is bl
-						// linked. freight is getting from freight calculation
-						// weight.
-						if (ComponentName.getValue().contains("Freight")
-								&& !provisionalQuantityPeriod.equals("Contract Value")) {
-							amount = resourceComponent.getBl().getWeight();
-						} else {
-							amount = resourceComponent.getValue();
+						for (Entry<String, ResourceComponent> entry : resourceComponents.entrySet()) {
+							ResourceComponent resourceComponentValue = entry.getValue();
+							// Freight 閲嶉噺濮嬬粓鍙栬娓垨鍚堝悓鍊�
+							if (contractResourcePrice.getComponentName().contains("Freight")
+									&& !provisionalQuantityPeriod.equals("Contract Value")) {
+								quantity += resourceComponentValue.getBl().getWeight();
+							} else {
+								quantity += resourceComponentValue.getValue();
+							}
 						}
 					} else {
-						PriceIndex unitIndex = priceComponentService.findByComponentCode("Moisture");
-						ResourceComponent unitComponent = resourceComponentService
-								.findByContractresourceAndComponentNameAndPriceComponent(
-										contractResourcePrice.getContractResource(),
-										(String) provisionalparameterPeriod, unitIndex);
-						amount = (new BigDecimal(
-								resourceComponent.getValue() * ((100 - unitComponent.getValue()) / 100)))
-										.setScale(3, BigDecimal.ROUND_HALF_UP).doubleValue();
+						// 干吨情况取干吨值
+						quantity = DMTamount.doubleValue();
 					}
 				}
 
 				// DMTU or WMTU
 				if (uom.getValue().toString().length() == 4) {
-					PriceIndex unitIndex = priceComponentService.findByComponentCode("Fe");
-					ResourceComponent unitComponent = resourceComponentService
+					ResourceComponent feComponent = resourceComponentService
 							.findByContractresourceAndComponentNameAndPriceComponent(
 									contractResourcePrice.getContractResource(), (String) provisionalparameterPeriod,
-									unitIndex);
-					if (unitComponent != null) {
-						unit = unitComponent.getValue();
+									feIndex);
+					if (feComponent != null) {
+						unit = feComponent.getValue();
 					}
 				}
 			}
 
-			totalamount = (new BigDecimal(unitvalue * amount * unit))
+			totalamount = (new BigDecimal(unitvalue * quantity * unit))
 					.setScale(new Integer(precision.getValue()), BigDecimal.ROUND_HALF_UP).doubleValue();
-			totalValue = totalValue + totalamount;
+			totalValue += totalamount;
 			totalvalue.setValue(decimalFormat.format(totalamount));
 
 		}

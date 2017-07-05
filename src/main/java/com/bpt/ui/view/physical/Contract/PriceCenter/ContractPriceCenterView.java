@@ -572,19 +572,23 @@ public class ContractPriceCenterView extends CustomComponent {
 
 				//
 				List<String> quantityPeriods = new ArrayList<>();
-				for (String quantityPeriod : (List<String>) provisionalQuantityPeriod.getItemIds()) {
-					// 取所有提单
-					if (!quantityPeriod.equals(StringConstants.ALL_BL_VALUE)
-							&& !quantityPeriod.equals(StringConstants.CONTRACT_CREATE)
-							&& quantityPeriod.contains("|Load|")) {
-						quantityPeriods.add(quantityPeriod);
+				String quantityComponent = provisionalQuantityPeriod.getValue().toString();
+				if (quantityComponent.equals(StringConstants.ALL_BL_VALUE)) {
+					for (String quantityPeriod : (List<String>) provisionalQuantityPeriod.getItemIds()) {
+						// 取所有提单
+						if (quantityPeriod.contains("|Load|")) {
+							quantityPeriods.add(quantityPeriod);
+						}
 					}
+				} else {
+					quantityPeriods.add(quantityComponent);
 				}
 
 				//
 				ApprovePriceViewWindow approvePriceViewWindow = new ApprovePriceViewWindow(context);
 				approvePriceViewWindow.initData(resourceItem, provisionalparameterPeriod.getValue().toString(),
-						provisionalQuantityPeriod.getValue().toString(), typicalValueList, unitPrice, unitAmount, quantityPeriods);
+						provisionalQuantityPeriod.getValue().toString(), typicalValueList, unitPrice, unitAmount,
+						quantityPeriods);
 				approvePriceViewWindow.setWidth("800px");
 				UI.getCurrent().addWindow(approvePriceViewWindow);
 
@@ -748,18 +752,22 @@ public class ContractPriceCenterView extends CustomComponent {
 				//
 				//
 				List<String> quantityPeriods = new ArrayList<>();
-				for (String quantityPeriod : (List<String>) finalQuantityPeriod.getItemIds()) {
-					// 取所有提单
-					if (!quantityPeriod.equals(StringConstants.ALL_BL_VALUE)
-							&& !quantityPeriod.equals(StringConstants.CONTRACT_CREATE)
-							&& quantityPeriod.contains("|Load|")) {
-						quantityPeriods.add(quantityPeriod);
+				String quantityComponent = finalQuantityPeriod.getValue().toString();
+				if (quantityComponent.equals(StringConstants.ALL_BL_VALUE)) {
+					for (String quantityPeriod : (List<String>) finalQuantityPeriod.getItemIds()) {
+						// 取所有提单
+						if (quantityPeriod.contains("|Load|")) {
+							quantityPeriods.add(quantityPeriod);
+						}
 					}
+				} else {
+					quantityPeriods.add(quantityComponent);
 				}
 				//
 				ApprovePriceViewWindow approvePriceViewWindow = new ApprovePriceViewWindow(context);
 				approvePriceViewWindow.initData(resourceItem, finalparameterPeriod.getValue().toString(),
-						finalQuantityPeriod.getValue().toString(), typicalValueList, unitPrice, unitAmount,quantityPeriods);
+						finalQuantityPeriod.getValue().toString(), typicalValueList, unitPrice, unitAmount,
+						quantityPeriods);
 				approvePriceViewWindow.setWidth("800px");
 				UI.getCurrent().addWindow(approvePriceViewWindow);
 
@@ -959,22 +967,25 @@ public class ContractPriceCenterView extends CustomComponent {
 					if (parameterPeriod.getValue() == null || quantityPeriod.getValue() == null) {
 						return;
 					}
-					
+
 					List<String> quantityPeriods = new ArrayList<>();
-					for (String quantityPeriod : (List<String>) quantityPeriod.getItemIds()) {
-						// 取所有提单
-						if (!quantityPeriod.equals(StringConstants.ALL_BL_VALUE)
-								&& !quantityPeriod.equals(StringConstants.CONTRACT_CREATE)
-								&& quantityPeriod.contains("|Load|")) {
-							quantityPeriods.add(quantityPeriod);
+					String quantityComponent = quantityPeriod.getValue().toString();
+					if (quantityComponent.equals(StringConstants.ALL_BL_VALUE)) {
+						for (String quantityPeriod : (List<String>) quantityPeriod.getItemIds()) {
+							// 取所有提单
+							if (quantityPeriod.contains("|Load|")) {
+								quantityPeriods.add(quantityPeriod);
+							}
 						}
+					} else {
+						quantityPeriods.add(quantityComponent);
 					}
-					
-					
+
 					ViewPriceComponentDetailWindow viewPriceComponentDetailWindow = new ViewPriceComponentDetailWindow(
 							context, true);
 					viewPriceComponentDetailWindow.initData(contractResourcePrice,
-							parameterPeriod.getValue().toString(), quantityPeriod.getValue().toString(),quantityPeriods);
+							parameterPeriod.getValue().toString(), quantityPeriod.getValue().toString(),
+							quantityPeriods);
 					UI.getCurrent().addWindow(viewPriceComponentDetailWindow);
 					viewPriceComponentDetailWindow.addCloseListener(new CloseListener() {
 						@Override
@@ -1054,9 +1065,7 @@ public class ContractPriceCenterView extends CustomComponent {
 			List<String> quantityPeriods = (List<String>) provisionalQuantityPeriod.getItemIds();
 			for (String quantityPeriod : quantityPeriods) {
 				// 取所有提单
-				if (!quantityPeriod.equals(StringConstants.ALL_BL_VALUE)
-						&& !quantityPeriod.equals(StringConstants.CONTRACT_CREATE)
-						&& quantityPeriod.contains("|Load|")) {
+				if (quantityPeriod.contains("|Load|")) {
 					ResourceComponent resourceComponent = resourceComponentService
 							.findByContractresourceAndComponentNameAndPriceComponent(resourceItem, quantityPeriod,
 									priceIndex);
@@ -1073,11 +1082,12 @@ public class ContractPriceCenterView extends CustomComponent {
 		// 声明总干吨、总湿吨
 		BigDecimal WMTamount = new BigDecimal(0);
 		BigDecimal DMTamount = new BigDecimal(0);
+
 		PriceIndex moistureIndex = priceComponentService.findByComponentCode("Moisture");
 		ResourceComponent moistureResourceComponent = resourceComponentService
-				.findByContractresourceAndComponentNameAndPriceComponent(resourceItem, provisionalparameterPeriod.getValue().toString(),
-						moistureIndex);
-		
+				.findByContractresourceAndComponentNameAndPriceComponent(resourceItem,
+						provisionalparameterPeriod.getValue().toString(), moistureIndex);
+
 		// 计算总干吨、总湿吨
 		for (Entry<String, ResourceComponent> entry : resourceComponents.entrySet()) {
 			String componentNameKey = entry.getKey();
@@ -1086,16 +1096,14 @@ public class ContractPriceCenterView extends CustomComponent {
 			BigDecimal wmt = new BigDecimal(resourceComponentValue.getValue());
 			WMTamount = WMTamount.add(wmt);
 
-			// 根据水份计算干吨			
+			// 根据水份计算干吨
 			if (moistureResourceComponent != null) {
 				BigDecimal moisture = new BigDecimal(100 - moistureResourceComponent.getValue());
 				BigDecimal dmt = moisture.multiply(wmt).divide(new BigDecimal(100), 3, BigDecimal.ROUND_HALF_UP);
 				DMTamount = DMTamount.add(dmt);
 			}
 		}
-
 		// -----------------------
-
 		for (ContractResourcePrice contractResourcePrice : contractResourcePrices) {
 
 			// 计算单价
@@ -1107,11 +1115,12 @@ public class ContractPriceCenterView extends CustomComponent {
 			// 设置单价value
 			contractResourcePrice.setValue(unitvalue);
 
-			Double quantity = 0.0;
-			Double totalamount = 0.0;
+			Double quantity = 0.0;			
 			// 铁指标（系数）
 			Double unit = 1.0;
+			Double totalamount = 0.0;
 			PriceIndex feIndex = priceComponentService.findByComponentCode("Fe");
+
 			if (contractResourcePrice.getUomType().getName().equals("Total")) {
 				quantity = 1.0;
 			} else {
