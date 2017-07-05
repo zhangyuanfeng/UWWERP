@@ -12,7 +12,6 @@ import com.bpt.ui.view.finance.FinanceView;
 import com.bpt.ui.view.finance.tr.search.TrustReceiptSearch;
 import com.constant.ItemConstants;
 import com.constant.StringConstants;
-import com.vaadin.event.FieldEvents.TextChangeEvent;
 import com.vaadin.navigator.ViewChangeListener.ViewChangeEvent;
 import com.vaadin.server.FontAwesome;
 import com.vaadin.spring.annotation.SpringView;

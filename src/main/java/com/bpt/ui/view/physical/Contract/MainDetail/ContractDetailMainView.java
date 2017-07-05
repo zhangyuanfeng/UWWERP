@@ -1342,8 +1342,8 @@ public class ContractDetailMainView extends CustomComponent {
 			longTermContractValue.setRequired(visible);
 			
 			if (visible) {
-				List<LongTermContract> longTermContractList = longTermContractService.findByConfirmStatus();
-				
+				//List<LongTermContract> longTermContractList = longTermContractService.findByConfirmStatus();
+				List<LongTermContract> longTermContractList = longTermContractService.findAll();
 				longTermContractContainer.removeAllItems();
 				longTermContractContainer.addAll(longTermContractList);
 			}
@@ -1370,8 +1370,8 @@ public class ContractDetailMainView extends CustomComponent {
 		
 		if (contract.getContractTypeId() != null) {
 			if (contract.getContractTypeId().getName().startsWith("LTC")) {
-				List<LongTermContract> longTermContractList = longTermContractService.findByConfirmStatus();
-				
+				//List<LongTermContract> longTermContractList = longTermContractService.findByConfirmStatus();
+				List<LongTermContract> longTermContractList = longTermContractService.findAll();
 				longTermContractContainer.removeAllItems();
 				longTermContractContainer.addAll(longTermContractList);
 			}
@@ -2791,7 +2791,6 @@ public class ContractDetailMainView extends CustomComponent {
 			StatusFulfilled.setVisible(true);
 			cancelPost.setVisible(false);
 		} else if (contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractAmend
-				|| contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractAmendPost
 				|| contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractAmendReject) {
 			StatusClosed.setVisible(false);
 			amend.setVisible(false);
@@ -2818,7 +2817,8 @@ public class ContractDetailMainView extends CustomComponent {
 			amend.setVisible(true);
 			amendPost.setVisible(false);
 			cancelPost.setVisible(false);
-		} else if (contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractPosted){
+		} else if (contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractPosted
+				||contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractAmendPost){
 			cancelPost.setVisible(true);
 			Edit.setVisible(false);
 			amend.setVisible(false);

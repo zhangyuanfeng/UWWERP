@@ -1,5 +1,6 @@
 package com.bpt.activiti.view;
 
+import java.math.BigDecimal;
 import java.text.DecimalFormat;
 import java.text.SimpleDateFormat;
 import java.util.HashSet;
@@ -587,6 +588,10 @@ public class InvoiceApproveView extends CustomComponent implements LinkInvoiceSe
 		// Remove table里的item
 		table.removeAllItems();
 		Double costAmt = 0d;
+		
+		BigDecimal arTotalAmount = new BigDecimal(0);
+		BigDecimal apTotalAmount = new BigDecimal(0);
+		
 		for (ContractInvoiceDetail invoiceDetail : InvoiceDetailList) {
 			if (invoiceDetail.getContractCost() == null) {
 				continue;
@@ -614,7 +619,20 @@ public class InvoiceApproveView extends CustomComponent implements LinkInvoiceSe
 			Label counterParty = new Label(contractCost.getCompany().getCompanyCode());
 
 			Double amtValue = contractCost.getAmount() == null ? 0D : contractCost.getAmount();
-			costAmt += amtValue;
+			
+			int paymentRoleId = 0;
+			if (contractCost.getPaymentRole() != null) {
+				paymentRoleId = contractCost.getPaymentRole().getId().intValue();
+			}
+			// 付款
+			if (paymentRoleId == ItemConstants.ITEM_PAYMENT_ROLE_CREDIT) {
+				apTotalAmount = apTotalAmount.add(new BigDecimal(contractCost.getAmount()));
+			} else 
+			// 收款
+			if (paymentRoleId == ItemConstants.ITEM_PAYMENT_ROLE_DEBET) {
+				arTotalAmount = arTotalAmount.add(new BigDecimal(contractCost.getAmount()));
+			}
+			
 			Label amount = new Label(df.format(amtValue));
 			
 			Double pg = invoiceDetail.getPercentage() == null ? 0D : invoiceDetail.getPercentage();
@@ -697,6 +715,13 @@ public class InvoiceApproveView extends CustomComponent implements LinkInvoiceSe
 		}
 //		calculateAmount();
 		AmountValue.setValue(df.format(contractInvoice.getAmount()));
+		
+		//AP vs AR
+		if(apTotalAmount.compareTo(arTotalAmount) > 0){
+			costAmt = apTotalAmount.subtract(arTotalAmount).setScale(2, BigDecimal.ROUND_HALF_UP).doubleValue();
+		}else{
+			costAmt = arTotalAmount.subtract(apTotalAmount).setScale(2, BigDecimal.ROUND_HALF_UP).doubleValue();
+		}
 		
 		costAmountValue.setValue(df.format(costAmt));
 		
