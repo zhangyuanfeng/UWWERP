@@ -5,7 +5,6 @@ import java.text.DecimalFormat;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.HashMap;
-import java.util.Iterator;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -82,11 +81,8 @@ public class ApproveFile {
 			main.put("${invoiceDate}", sdf.format(invoice.getCreateDate()));
 
 		// BL
-		Map<String, List<Map<String, String>>> blList = new HashMap<>();
-		map.put("blList", blList);
-
 		List<Map<String, String>> blTmpList = new ArrayList<>();
-		blList.put("blList", blTmpList);
+		map.put("blList", blTmpList);
 
 		Contractresource contractresource = new Contractresource();
 		List<String> componentNameList = new ArrayList<String>();
@@ -222,6 +218,9 @@ public class ApproveFile {
 
 		// Quantity Analysis
 //		setParameterList(ItemConstants.ITEM_QUANTITY_COMPONENT, contractresource, map, main, "blList");
+		
+		// 
+		distinctParameterList(map);
 
 		if (contractresource.getIncoterms() != null) {
 			switch (contractresource.getIncoterms().getName()) {
@@ -260,11 +259,8 @@ public class ApproveFile {
 		main.put("${grossValue}", df.format(amount));
 
 		// Cost
-		Map<String, List<Map<String, String>>> costList = new HashMap<>();
-		map.put("costList", costList);
-
 		List<Map<String, String>> costTmpList = new ArrayList<>();
-		costList.put("costList", costTmpList);
+		map.put("costList", costTmpList);
 
 		String iRole = "";
 		String cRole = "";
@@ -372,11 +368,8 @@ public class ApproveFile {
 		costTmp.put("${costAmount}", df.format(costAmount));
 			
 		// Offset Invoice
-		Map<String, List<Map<String, String>>> offsetInvoiceList = new HashMap<>();
-		map.put("offsetInvoiceList", offsetInvoiceList);
-
 		List<Map<String, String>> offsetTmpList = new ArrayList<>();
-		offsetInvoiceList.put("offsetInvoiceList", offsetTmpList);
+		map.put("offsetInvoiceList", offsetTmpList);
 
 		BigDecimal balanceAmount = new BigDecimal(amount);
 
@@ -425,7 +418,7 @@ public class ApproveFile {
 	}
 
 	protected void setPriceList(List<ContractCost> contractCostList, Map<String, Object> map) {
-		if (ObjectUtils.isEmpty(contractCostList))
+		if (map == null || ObjectUtils.isEmpty(contractCostList))
 			return;
 
 		String currentName = "";
@@ -468,22 +461,14 @@ public class ApproveFile {
 			}
 		}
 
-		Iterator<Entry<String, List<Map<String, String>>>> iterator = analysisList.entrySet().iterator();
-		while (iterator.hasNext()) {
-			Entry<String, List<Map<String, String>>> entry = iterator.next();
-
-			Map<String, List<Map<String, String>>> tmp = new HashMap<>();
-			tmp.put(entry.getKey(), entry.getValue());
-
-			map.put(entry.getKey(), tmp);
-		}
+		map.putAll(analysisList);
 
 		return;
 	}
 
 	protected void setParameterList(int componentType, Contractresource contractresource, Map<String, Object> map,
 			Map<String, String> main, String superName) {
-		if (ObjectUtils.isEmpty(map))
+		if (map == null)
 			return;
 
 		String currentName = "";
@@ -690,15 +675,7 @@ public class ApproveFile {
 			index++;
 		}
 
-		Iterator<Entry<String, List<Map<String, String>>>> iterator = analysisList.entrySet().iterator();
-		while (iterator.hasNext()) {
-			Entry<String, List<Map<String, String>>> entry = iterator.next();
-
-			Map<String, List<Map<String, String>>> tmp = new HashMap<>();
-			tmp.put(entry.getKey(), entry.getValue());
-
-			map.put(entry.getKey(), tmp);
-		}
+		map.putAll(analysisList);
 
 		return;
 	}
@@ -709,20 +686,20 @@ public class ApproveFile {
 	 */
 	@SuppressWarnings("unchecked")
 	protected void distinctParameterList(Map<String, Object> map) {
+		if (ObjectUtils.isEmpty(map))
+			return ;
+		
 		List<String> blRefList = new ArrayList<String>();
 		List<Map<String, String>> blTmpList = new ArrayList<>();
 		
-		Map<String, List<Map<String, String>>> blList = (Map<String, List<Map<String, String>>>) map.get("blList");
-		if (!ObjectUtils.isEmpty(blList)) {
-			List<Map<String, String>> tmpList = (List<Map<String, String>>) blList.get("blList");
-			if (!ObjectUtils.isEmpty(blList)) {
-				for (Map<String, String> tmp : tmpList) {
-					if (tmp.get("subiterator_name") != null) {
-						if (!tmp.get("subiterator_name").equals("contract")) {
-							blRefList.add(tmp.get("${blRef}"));
-						} else {
-							blTmpList.add(tmp);
-						}
+		List<Map<String, String>> tmpList = (List<Map<String, String>>) map.get("blList");
+		if (!ObjectUtils.isEmpty(tmpList)) {
+			for (Map<String, String> tmp : tmpList) {
+				if (tmp.get("subiterator_name") != null) {
+					if (!tmp.get("subiterator_name").equals("contract")) {
+						blRefList.add(tmp.get("${blRef}"));
+					} else {
+						blTmpList.add(tmp);
 					}
 				}
 			}
@@ -765,43 +742,120 @@ public class ApproveFile {
 			}
 		}
 		
-		Map<String, List<Map<String, String>>> listMap = new HashMap<>();
-		map.put("blList", blList);
-		
-		listMap.put("blList", blTmpList);
+		map.put("blList", blTmpList);
 	}
 	
 	@SuppressWarnings("unchecked")
 	private List<Map<String, String>> getParameterList(Map<String, Object> map, String componentName, String blRef) {
 		List<Map<String, String>> list = new ArrayList<Map<String, String>>();
+		if (map == null)
+			return list;
 		
-		Map<String, List<Map<String, String>>> parameterMap = 
-				(Map<String, List<Map<String, String>>>) map.get("blList_"+ componentName +"AnalysisList_" + blRef);
-		if (!ObjectUtils.isEmpty(parameterMap)) {
-			List<Map<String, String>> parameterList = 
-					(List<Map<String, String>>) parameterMap.get("blList_"+ componentName +"AnalysisList_" + blRef);
-			if (!ObjectUtils.isEmpty(parameterList)) {
-				list.addAll(parameterList);
-			}
+		List<Map<String, String>> parameterList = 
+				(List<Map<String, String>>) map.get("blList_"+ componentName +"AnalysisList_" + blRef);
+		if (!ObjectUtils.isEmpty(parameterList)) {
+			list.addAll(parameterList);
 		}
 		
 		return list;
 	}
 	
 	private void putParameterList(Map<String, Object> map, String componentName, String blRef, List<Map<String, String>> list) {
-		Map<String, List<Map<String, String>>> parameterMap = new HashMap<>();
-		map.put("blList_"+ componentName +"AnalysisList_" + blRef, parameterMap);
+		if (map == null)
+			return ;
 		
-		parameterMap.put("blList_"+ componentName +"AnalysisList_" + blRef, list);
+		map.put("blList_"+ componentName +"AnalysisList_" + blRef, list);
 	}
 	
 	private boolean equalsParameterList(List<Map<String, String>> referList, List<Map<String, String>> targetList) {
+		if (ObjectUtils.isEmpty(referList)) {
+			if (!ObjectUtils.isEmpty(targetList))
+				return false;
+		} else {
+			if (ObjectUtils.isEmpty(targetList))
+				return false;
+		}
 		
+		if (ObjectUtils.isEmpty(referList))
+			return true;
 		
+		if (referList.size() != targetList.size())
+			return false;
+		
+		Map<String, Map<String, String>> referMap = formatMapList(referList);
+		Map<String, Map<String, String>> targetMap = formatMapList(targetList);
+		
+		if (referMap.size() != targetMap.size())
+			return false;
+			
+		int countSet = 0;
+		for (Entry<String, Map<String, String>> entry : referMap.entrySet()) {
+			String param = (String) entry.getKey();
+			
+			Map<String, String> map = targetMap.get(param);
+			Map<String, String> value = (Map<String, String>) entry.getValue();
+			
+			if (ObjectUtils.isEmpty(map)) {
+				if (!ObjectUtils.isEmpty(value))
+					return false;
+			} else {
+				if (ObjectUtils.isEmpty(value))
+					return false;
+			}
+			
+			if (ObjectUtils.isEmpty(map)) {
+				countSet ++;
+				
+				continue ;
+			}
+			
+			if (value.size() != map.size())
+				return false;
+			
+			int countMap = 0;
+			for (String key : value.keySet()) {
+				if (!map.containsKey(key))
+					return false;
+				
+				if (NumberUtils.parseDouble(value.get(key)) != NumberUtils.parseDouble(map.get(key)))
+					return false;
+				
+				countMap ++;	
+			}
+			
+			if (countMap != value.size())
+				return false;
+			
+			countSet ++;	
+		}
+		
+		if (countSet != referMap.size())
+			return false;
 		
 		return true;
 	}
 	
+	private Map<String, Map<String, String>> formatMapList(List<Map<String, String>> mapList) {
+		Map<String, Map<String, String>> map = new HashMap<String, Map<String, String>>();
+		
+		if (ObjectUtils.isEmpty(mapList))
+			return map;
+		
+		for (Map<String, String> tmp : mapList) {
+			String value = "";
+			
+			for (String key : tmp.keySet()) {
+				if (key.indexOf("Param") != -1) {
+					value = tmp.get(key);
+					break;
+				}
+			}
+			
+			map.put(value, tmp); 
+		}
+		
+		return map;
+	}
 	
 	/**
 	 * 平均值

@@ -141,14 +141,10 @@ public class StreamSourceAsExcelTemplateImpl implements StreamSourceAsExcelTempl
 						if (count == 0) {
 							String iteratorName = matcherStrat.group().split("#")[2];
 							
-							Map<String, List<Map<String, String>>> iteratorMap = (Map<String, List<Map<String, String>>>) map.get(iteratorName);
-							if (!ObjectUtils.isEmpty(iteratorMap)) {
-								List<Map<String, String>> iteratorList = (List<Map<String, String>>) iteratorMap.get(iteratorName);
-								
-								if (!ObjectUtils.isEmpty(iteratorList)) {
-									value = replaceIterator(book, sheet, r, lastRowNum, c, iteratorName, iteratorList);
-									cell.setCellValue(value);
-								}
+							List<Map<String, String>> iteratorList = (List<Map<String, String>>) map.get(iteratorName);
+							if (!ObjectUtils.isEmpty(iteratorList)) {
+								value = replaceIterator(book, sheet, r, lastRowNum, c, iteratorName, iteratorList);
+								cell.setCellValue(value);
 							}
 							
 							// 变更 可用的最后一行
@@ -362,7 +358,7 @@ public class StreamSourceAsExcelTemplateImpl implements StreamSourceAsExcelTempl
 
 			
 			boolean hasSpaceRow = false;
-			// 复制同行,不必添加空行
+			// 复制多行,添加空行
 			if(stratRowNum < lastRowNum) {
 				hasSpaceRow = true;
 			}
@@ -371,7 +367,7 @@ public class StreamSourceAsExcelTemplateImpl implements StreamSourceAsExcelTempl
 			String subiterator_name = "";
 					
 			for (Map<String, String> map : listMap) {
-				// 复制同行,不必添加空行
+				// 复制单行,不必添加空行
 				if(hasSpaceRow) {
 					// 空行
 					sheet.shiftRows(iteratorRowNum, sheet.getLastRowNum(), 1);
@@ -622,9 +618,8 @@ public class StreamSourceAsExcelTemplateImpl implements StreamSourceAsExcelTempl
 	 */
 	@SuppressWarnings("deprecation")
 	private Cell copyCell(Workbook book, Cell sourceCell, Cell targetCell) {
-		// 复制一个单元格样式到目的单元格样式
-		CellStyle newstyle = copyCellStyle(sourceCell.getCellStyle(), book.createCellStyle());
-		targetCell.setCellStyle(newstyle);
+		// 复制源单元格样式到目的单元格样式
+		targetCell.getCellStyle().cloneStyleFrom(sourceCell.getCellStyle());
 
 		// 评论
 		if (sourceCell.getCellComment() != null) {
@@ -655,41 +650,6 @@ public class StreamSourceAsExcelTemplateImpl implements StreamSourceAsExcelTempl
 		}
 		
 		return targetCell;
-	}
-	
-	/**
-	 * 复制一个单元格样式到目的单元格样式
-	 * @param fromStyle
-	 * @param toStyle
-	 */
-	@SuppressWarnings("deprecation")
-	private CellStyle copyCellStyle(CellStyle fromStyle, CellStyle toStyle) {
-		toStyle.setAlignment(fromStyle.getAlignment());
-		//边框和边框颜色
-		toStyle.setBorderBottom(fromStyle.getBorderBottom());
-		toStyle.setBorderLeft(fromStyle.getBorderLeft());
-		toStyle.setBorderRight(fromStyle.getBorderRight());
-		toStyle.setBorderTop(fromStyle.getBorderTop());
-		toStyle.setTopBorderColor(fromStyle.getTopBorderColor());
-		toStyle.setBottomBorderColor(fromStyle.getBottomBorderColor());
-		toStyle.setRightBorderColor(fromStyle.getRightBorderColor());
-		toStyle.setLeftBorderColor(fromStyle.getLeftBorderColor());
-		
-		//背景和前景
-		toStyle.setFillBackgroundColor(fromStyle.getFillBackgroundColor());
-		toStyle.setFillForegroundColor(fromStyle.getFillForegroundColor());
-		
-		toStyle.setDataFormat(fromStyle.getDataFormat());
-		toStyle.setFillPattern(fromStyle.getFillPattern());
-//		toStyle.setFont(fromStyle.getFont(null));
-		toStyle.setHidden(fromStyle.getHidden());
-		toStyle.setIndention(fromStyle.getIndention());//首行缩进
-		toStyle.setLocked(fromStyle.getLocked());
-		toStyle.setRotation(fromStyle.getRotation());//旋转
-		toStyle.setVerticalAlignment(fromStyle.getVerticalAlignment());
-		toStyle.setWrapText(fromStyle.getWrapText());
-		
-		return toStyle;
 	}
 
 	/**

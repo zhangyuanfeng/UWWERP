@@ -24,24 +24,22 @@ public class InvoiceFApprove extends ApproveFile {
 		Map<String, Object> map = super.getConfig(invoice);
 		if (ObjectUtils.isEmpty(map))
 			return map;
-		
-		Map<String, List<Map<String, String>>> blList = (Map<String, List<Map<String, String>>>) map.get("blList");
-		if (!ObjectUtils.isEmpty(blList)) {
-			List<Map<String, String>> blTmpList = (List<Map<String, String>>) blList.get("blList");
-			if (!ObjectUtils.isEmpty(blList)) {
-				if (blTmpList.size() == 1) {
-					Map<String, String> tmp = blTmpList.get(0);
-					if (tmp.get("subiterator_name") != null 
-							&& tmp.get("subiterator_name").equals("contract")) {
-						map.put("blList_chemicalAnalysisList_contract", new HashMap<String, List<Map<String, String>>>());
-						map.put("blList_physicalAnalysisList_contract", new HashMap<String, List<Map<String, String>>>());
-						map.put("blList_quantityAnalysisList_contract", new HashMap<String, List<Map<String, String>>>());
-					
-						return map;
-					}
+
+		List<Map<String, String>> blTmpList = (List<Map<String, String>>) map.get("blList");
+		if (!ObjectUtils.isEmpty(blTmpList)) {
+			if (blTmpList.size() == 1) {
+				Map<String, String> tmp = blTmpList.get(0);
+				if (tmp.get("subiterator_name") != null 
+						&& tmp.get("subiterator_name").equals("contract")) {
+					map.put("blList_chemicalAnalysisList_contract", new HashMap<String, List<Map<String, String>>>());
+					map.put("blList_physicalAnalysisList_contract", new HashMap<String, List<Map<String, String>>>());
+					map.put("blList_quantityAnalysisList_contract", new HashMap<String, List<Map<String, String>>>());
+				
+					return map;
 				}
 			}
 		}
+	
 		
 		return map;
 	}
