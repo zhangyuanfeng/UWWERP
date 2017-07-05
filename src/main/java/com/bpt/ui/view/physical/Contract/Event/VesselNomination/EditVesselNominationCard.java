@@ -568,7 +568,7 @@ public class EditVesselNominationCard extends CustomComponent implements ShipSub
 		ItemGroup ig = itemGroupService.findByName("Insurance Cover");
 		Item it = itemService.findByItemGroupAndName(ig,StringConstants.No_Insurance);
 		Item ic = (Item) insuranceCoverValue.getValue();
-		if(insuranceCoverValue.getValue() != null && it.getName().equals(ic.getName())){
+		if(insuranceCoverValue.getValue() != null && !it.getName().equals(ic.getName())){
 			if(insuredAmountValue.getValue() == null || insuredAmountValue.getValue().equals("")){
 				NotificationUtil.error("Insured Amount can not be null.");
 				return false;
