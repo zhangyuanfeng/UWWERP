@@ -569,19 +569,17 @@ public class ContractApproveView extends CustomComponent {
 		regardCounterparty.setContentMode(ContentMode.HTML);
 		regardCounterparty.setValue(null);
 		if (contract.getRegardCounterpartyId() != null) {
-			String txt = contract.getRegardCounterpartyId().getCompanyNameCn();
+			String txt = contract.getRegardCounterpartyId().getCompanyName();
 			if (amendContract != null) {
-				String amendTxt = amendContract.getRegardCounterpartyId().getCompanyNameCn();
+				String amendTxt = amendContract.getRegardCounterpartyId().getCompanyName();
 				regardCounterparty.setValue(this.getAmend(txt, amendTxt));
 
 			} else {
 				regardCounterparty.setValue(txt);
 				if (StringUtils.isTrimEmpty(txt)) {
-					regardCounterparty.setValue(contract.getRegardCounterpartyId().getCompanyNameCn());
+					regardCounterparty.setValue(contract.getRegardCounterpartyId().getCompanyName());
 				}
 			}
-			// regardCounterparty.setValue(contract.getRegardCounterpartyId().getCompanyNameCn());
-
 		}
 
 		broker.setContentMode(ContentMode.HTML);
