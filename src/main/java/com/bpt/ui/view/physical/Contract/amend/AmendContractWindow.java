@@ -4,6 +4,7 @@ import java.text.SimpleDateFormat;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
+import org.springframework.stereotype.Component;
 import org.tepi.filtertable.paged.PagedFilterTable;
 
 import com.bpt.entity.Contract;
@@ -36,11 +37,9 @@ import com.vaadin.ui.UI;
 import com.vaadin.ui.VerticalLayout;
 
 @SuppressWarnings("serial")
+@Component
 @UIScope
-@SpringView(name = AmendContractWindow.AMENDCONTRACT_VIEW)
-public class AmendContractWindow extends CustomComponent implements BaseView {
-	public final static String AMENDCONTRACT_VIEW = "AmendContractWindow";
-
+public class AmendContractWindow extends CustomComponent {
 	private BeanItemContainer<ContractRespond> container;
 
 	private ContractAmendService contractService;
@@ -235,36 +234,10 @@ public class AmendContractWindow extends CustomComponent implements BaseView {
 		refresh();
 	}
 
-	@Override
-	public void enter(ViewChangeEvent event) {
-		refresh();
-	}
-
 	public void refresh() {
 		container.removeAllItems();
 		container.addAll(contractRequest.queryContract(contractId));
 		pagedFilterTable.setPageLength(container.size());
-	}
-
-
-	@Override
-	public String getPathName() {
-		return "Contract Book";
-	}
-
-	@Override
-	public FontAwesome getPathIcon() {
-		return FontAwesome.FILE_WORD_O;
-	}
-
-	@Override
-	public String getViewName() {
-		return AMENDCONTRACT_VIEW;
-	}
-
-	@Override
-	public String getParentViewName() {
-		return PhysicalView.PHYSICAL_VIEW;
 	}
 
 	public void search(ContractRespond contractRespond) {
