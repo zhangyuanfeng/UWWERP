@@ -945,7 +945,9 @@ public class ContractDetailMainView extends CustomComponent {
 			contractAmend.setContract(contract);
 			Integer version = contractAmendService.findMaxVersion(contract);
 			if(version == null){
-				version = 1;
+				version = new Integer(1);
+			} else {
+				version =new Integer(version.intValue() + 1);
 			}
 			contractAmend.setVersion(version);
 			contractAmendService.save(contractAmend);
