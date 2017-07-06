@@ -59,7 +59,7 @@ public class ReceivePayMentWindow extends Window implements SelectContractAfter 
 	private DateField paymentDate;
 	private ComboBox contractIdBox;
 	private Button selectBtn;
-	
+
 	private Letterofcredit lc;
 	private Label LCIdValueLabel = new Label();
 
@@ -69,7 +69,9 @@ public class ReceivePayMentWindow extends Window implements SelectContractAfter 
 	private ItemGroupService itemGroupService;
 	private ContractPaymentService contractPaymentService;
 	private ApplicationContext context;
-	private BeanItemContainer<Contract>  contractContainer;
+
+	private BeanItemContainer<Contract> contractContainer;
+
 	private BeanItemContainer<Item> itemContainer;
 
 	public ReceivePayMentWindow(@Autowired ApplicationContext context) {
@@ -130,12 +132,14 @@ public class ReceivePayMentWindow extends Window implements SelectContractAfter 
 		editGrid.addComponent(counterPartyLabel, 2, 0);
 		counterPartyBox = new ComboBox();
 		counterPartyBox.setRequired(true);
+		counterPartyBox.setRequiredError("CounterParty can not be null");
 		List<Company> CounterpartyValueList = companyService.findAll();
 		BeanItemContainer<Company> CounterpartyValueContainer = new BeanItemContainer<Company>(Company.class);
 		CounterpartyValueContainer.addAll(CounterpartyValueList);
 		counterPartyBox.setContainerDataSource(CounterpartyValueContainer);
 		counterPartyBox.setItemCaptionMode(ItemCaptionMode.PROPERTY);
 		counterPartyBox.setItemCaptionPropertyId("companyCode");
+		counterPartyBox.setNullSelectionAllowed(false);
 		counterPartyBox.addStyleName("erp-form-control");
 		editGrid.addComponent(counterPartyBox, 3, 0);
 
@@ -143,7 +147,7 @@ public class ReceivePayMentWindow extends Window implements SelectContractAfter 
 		amountLabel.addStyleName("erp-form-label");
 		editGrid.addComponent(amountLabel, 4, 0);
 		amount = new TextField();
-		amount.setRequiredError("Amount Ref can not be null");
+		amount.setRequiredError("Amount can not be null");
 		amount.addValidator(
 				new RegexpValidator("^[-+]?[0-9]+(.\\d{0,3})?$", "The Amount is a Double and has 1-3 decimal places."));
 		amount.addStyleName("erp-form-control");
@@ -155,12 +159,14 @@ public class ReceivePayMentWindow extends Window implements SelectContractAfter 
 		editGrid.addComponent(currencyLabel, 0, 1);
 		currencyBox = new ComboBox();
 		currencyBox.setRequired(true);
+		currencyBox.setRequiredError("Currency can not be null");
 		List<Item> currencyList = itemService.findByGroup(ItemConstants.GROUP_CURRENCY_TYPE);
 		BeanItemContainer<Item> currencyContainer = new BeanItemContainer<Item>(Item.class);
 		currencyContainer.addAll(currencyList);
 		currencyBox.setContainerDataSource(currencyContainer);
 		currencyBox.setItemCaptionMode(ItemCaptionMode.PROPERTY);
 		currencyBox.setItemCaptionPropertyId("name");
+		currencyBox.setNullSelectionAllowed(false);
 		currencyBox.addStyleName("erp-form-control");
 		editGrid.addComponent(currencyBox, 1, 1);
 
@@ -168,9 +174,11 @@ public class ReceivePayMentWindow extends Window implements SelectContractAfter 
 		bankLabel.addStyleName("erp-form-label");
 		editGrid.addComponent(bankLabel, 2, 1);
 		bankBox = new ComboBox();
+		bankBox.setRequired(true);
+		bankBox.setRequiredError("Bank can not be null");
 		bankBox.addStyleName("erp-form-control");
 		editGrid.addComponent(bankBox, 3, 1);
-		
+
 		Company PSU = companyService.findByCode("PSU");
 		List<Company> BankValueList = bankAccountService.findCompanyBank(PSU);
 		BeanItemContainer<Company> BankValueContainer = new BeanItemContainer<Company>(Company.class);
@@ -178,11 +186,15 @@ public class ReceivePayMentWindow extends Window implements SelectContractAfter 
 		bankBox.setContainerDataSource(BankValueContainer);
 		bankBox.setItemCaptionMode(ItemCaptionMode.PROPERTY);
 		bankBox.setItemCaptionPropertyId("companyCode");
+		bankBox.setNullSelectionAllowed(false);
 
 		Label accountLabel = new Label(StringConstants.USER_ACCOUNT);
 		accountLabel.addStyleName("erp-form-label");
 		editGrid.addComponent(accountLabel, 4, 1);
 		accountBox = new ComboBox();
+		accountBox.setRequired(true);
+		accountBox.setRequiredError("Account can not be null");
+		accountBox.setNullSelectionAllowed(false);
 		accountBox.addStyleName("erp-form-control");
 		editGrid.addComponent(accountBox, 5, 1);
 
@@ -190,6 +202,8 @@ public class ReceivePayMentWindow extends Window implements SelectContractAfter 
 		paymentDateLabel.addStyleName("erp-form-label");
 		editGrid.addComponent(paymentDateLabel, 0, 2);
 		paymentDate = new DateField();
+		paymentDate.setRequired(true);
+		paymentDate.setRequiredError("Receive Date can not be null");
 		paymentDate.addStyleName("erp-form-control");
 		editGrid.addComponent(paymentDate, 1, 2);
 
@@ -199,46 +213,59 @@ public class ReceivePayMentWindow extends Window implements SelectContractAfter 
 
 		HorizontalLayout selectLayout = new HorizontalLayout();
 		selectLayout.setSpacing(true);
-		contractIdBox = new ComboBox();	
-		contractContainer=new BeanItemContainer<Contract>(Contract.class);
+		contractIdBox = new ComboBox();
+		contractContainer = new BeanItemContainer<Contract>(Contract.class);
 		contractIdBox.setContainerDataSource(contractContainer);
 		contractIdBox.setItemCaptionMode(ItemCaptionMode.PROPERTY);
 		contractIdBox.setItemCaptionPropertyId("contractId");
 		contractIdBox.setEnabled(false);
 		contractIdBox.setRequired(true);
+		contractIdBox.setRequiredError("Contract Ref can not be null");
 		selectBtn = new Button("Select");
 		contractIdBox.addStyleName("erp-form-control");
 		selectBtn.addStyleName("erp-btn erp-primary");
 		selectLayout.addComponents(contractIdBox, selectBtn);
 		editGrid.addComponent(selectLayout, 3, 2);
-		
+
 		Label LCIdLabel = new Label(StringConstants.LC_Reference);
 		LCIdLabel.addStyleName("erp-form-label");
 		editGrid.addComponent(LCIdLabel, 4, 2);
-		
+
 		LCIdValueLabel.addStyleName("erp-form-control");
 		editGrid.addComponent(LCIdValueLabel, 5, 2);
-		
 
 		Label modeLabel = new Label(StringConstants.Mode);
-        modeLabel.addStyleName("erp-form-label");
-        editGrid.addComponent(modeLabel, 0, 3);
-        modeBox = new ComboBox();
-        List<Item> modeList = itemService.findByItemGroup(itemGroupService.findByName("Export Payment Type"));
-        itemContainer = new BeanItemContainer<Item>(Item.class);
-        itemContainer.addAll(modeList);
-        modeBox.setContainerDataSource(itemContainer);
-        modeBox.setItemCaptionMode(ItemCaptionMode.PROPERTY);
-        modeBox.setItemCaptionPropertyId("name");
-        modeBox.addStyleName("erp-form-control");
-        modeBox.setRequired(true);
-        editGrid.addComponent(modeBox, 1, 3);
+		modeLabel.addStyleName("erp-form-label");
+		editGrid.addComponent(modeLabel, 0, 3);
+		modeBox = new ComboBox();
+		modeBox.setRequired(true);
+		modeBox.setRequiredError("Mode can not be null");
+		List<Item> modeList = itemService.findByGroup(ItemConstants.Export_Payment_Type);
+		itemContainer = new BeanItemContainer<Item>(Item.class);
+		itemContainer.addAll(modeList);
+		modeBox.setContainerDataSource(itemContainer);
+		modeBox.setItemCaptionMode(ItemCaptionMode.PROPERTY);
+		modeBox.setItemCaptionPropertyId("name");
+		modeBox.setNullSelectionAllowed(false);
+		modeBox.addStyleName("erp-form-control");
+		editGrid.addComponent(modeBox, 1, 3);
 
 		return editGrid;
 
 	}
 
 	public void initEvent() {
+		counterPartyBox.addValueChangeListener(e1 -> {
+			try {
+				counterPartyBox.validate();
+				submitBtn.setEnabled(true);
+			} catch (InvalidValueException e2) {
+				NotificationUtil.error(e2.getMessage());
+				counterPartyBox.setValidationVisible(true);
+				submitBtn.setEnabled(false);
+			}
+		});
+		
 		amount.addValueChangeListener(e1 -> {
 			try {
 				String value = amount.getValue();
@@ -248,7 +275,7 @@ public class ReceivePayMentWindow extends Window implements SelectContractAfter 
 					amount.setValue(newstr);
 					return;
 				}
-				
+
 				amount.validate();
 				submitBtn.setEnabled(true);
 			} catch (InvalidValueException e2) {
@@ -257,10 +284,33 @@ public class ReceivePayMentWindow extends Window implements SelectContractAfter 
 				submitBtn.setEnabled(false);
 			}
 		});
-						
+		
+		currencyBox.addValueChangeListener(e1 -> {
+			try {
+				currencyBox.validate();
+				submitBtn.setEnabled(true);
+			} catch (InvalidValueException e2) {
+				NotificationUtil.error(e2.getMessage());
+				currencyBox.setValidationVisible(true);
+				submitBtn.setEnabled(false);
+			}
+		});
+
 		bankBox.addValueChangeListener(e -> {
+			try {
+				bankBox.validate();
+				submitBtn.setEnabled(true);
+			} catch (InvalidValueException e2) {
+				NotificationUtil.error(e2.getMessage());
+				bankBox.setValidationVisible(true);
+				submitBtn.setEnabled(false);
+			}
+			
+			
+			//TO-DO templete hard core PSU. Need Dependent on Login User company
+			Company PSU = companyService.findByCode("PSU");
 			List<BankAccount> AccountValueList = bankAccountService
-					.findByCompanyAndBank((Company) counterPartyBox.getValue(), (Company) bankBox.getValue());
+					.findByCompanyAndBank(PSU, (Company) bankBox.getValue());
 			BeanItemContainer<BankAccount> AccountValueContainer = new BeanItemContainer<BankAccount>(
 					BankAccount.class);
 			AccountValueContainer.addAll(AccountValueList);
@@ -269,40 +319,90 @@ public class ReceivePayMentWindow extends Window implements SelectContractAfter 
 			accountBox.setItemCaptionPropertyId("accountNo");
 		});
 		
+		paymentDate.addValueChangeListener(e1 -> {
+			try {
+				paymentDate.validate();
+				submitBtn.setEnabled(true);
+			} catch (InvalidValueException e2) {
+				NotificationUtil.error(e2.getMessage());
+				paymentDate.setValidationVisible(true);
+				submitBtn.setEnabled(false);
+			}
+		});
+		
+		accountBox.addValueChangeListener(e1 -> {
+			try {
+				accountBox.validate();
+				submitBtn.setEnabled(true);
+			} catch (InvalidValueException e2) {
+				NotificationUtil.error(e2.getMessage());
+				accountBox.setValidationVisible(true);
+				submitBtn.setEnabled(false);
+			}
+		});
+		
+		contractIdBox.addValueChangeListener(e1 -> {
+			try {
+				contractIdBox.validate();
+				submitBtn.setEnabled(true);
+			} catch (InvalidValueException e2) {
+				NotificationUtil.error(e2.getMessage());
+				contractIdBox.setValidationVisible(true);
+				submitBtn.setEnabled(false);
+			}
+		});
+
 		modeBox.addValueChangeListener(e -> {
-			if(modeBox.getValue()!=null){
-				if("TT".equals(modeBox.getValue().toString())){
+			try {
+				modeBox.validate();
+				submitBtn.setEnabled(true);
+			} catch (InvalidValueException e2) {
+				NotificationUtil.error(e2.getMessage());
+				modeBox.setValidationVisible(true);
+				submitBtn.setEnabled(false);
+			}
+			
+			if (modeBox.getValue() != null) {
+				if ("TT".equals(modeBox.getValue().toString())) {
 					selectBtn.setEnabled(false);
 					contractIdBox.setRequired(false);
-				}else{
+				} else {
 					selectBtn.setEnabled(true);
 				}
-			}else{
+			} else {
 				selectBtn.setEnabled(true);
 			}
 		});
 
 		submitBtn.addClickListener(e -> {
-			if(modeBox.getValue()==null){
-				NotificationUtil.error("Payment Mode can not be bull");
-				return;
-			}
+			submitBtn.setEnabled(false);
 			
-			if(counterPartyBox.getValue()==null){
-				NotificationUtil.error("Counter Party can not be null！");
-				return;
-			}
-			
-			if(currencyBox.getValue()==null){
-				NotificationUtil.error("Currency can not be bull");
-				return;
-			}
+			try {
+				counterPartyBox.validate();
+				amount.validate();
+				currencyBox.validate();
+				bankBox.validate();
+				accountBox.validate();
+				paymentDate.validate();
+				contractIdBox.validate();
+				modeBox.validate();
+			} catch (InvalidValueException e2) {
+				NotificationUtil.error(e2.getMessage());
 				
-			if(amount.getValue().equals("")){
-				NotificationUtil.error("Amount can not be bull");
+				counterPartyBox.setValidationVisible(true);
+				amount.setValidationVisible(true);
+				currencyBox.setValidationVisible(true);
+				bankBox.setValidationVisible(true);
+				accountBox.setValidationVisible(true);
+				paymentDate.setValidationVisible(true);
+				contractIdBox.setValidationVisible(true);
+				modeBox.setValidationVisible(true);
+				
+				submitBtn.setEnabled(true);
+				
 				return;
 			}
-			
+
 			ContractPayment contractPayment = new ContractPayment();
 
 			contractPayment.setPaymentRef(paymentRef.getValue());
@@ -329,18 +429,13 @@ public class ReceivePayMentWindow extends Window implements SelectContractAfter 
 			contractPayment.setCreateTime(new Date());
 			contractPayment.setPaymentDate(paymentDate.getValue());
 			contractPayment.setLc(lc);
-			
-		    if(contractIdBox.getValue()==null){
-                NotificationUtil.error("Contract Ref can not be bull");
-                return;
-            }
-          
-            Item ig = (Item)modeBox.getValue();
-            contractPayment.setPaymentTerm(ig);
-            contractPayment.setContractId(((Contract) contractIdBox.getValue()).getId());
-	            
+
+			Item ig = (Item) modeBox.getValue();
+			contractPayment.setPaymentTerm(ig);
+			contractPayment.setContractId(((Contract) contractIdBox.getValue()).getId());
+
 			contractPaymentService.save(contractPayment);
-			
+
 			submitAfter();
 		});
 
@@ -357,20 +452,20 @@ public class ReceivePayMentWindow extends Window implements SelectContractAfter 
 
 	@Override
 	public void selectAfter(LcResourceMapping lcResourceMapping) {
-		contractContainer.removeAllItems();	
+		contractContainer.removeAllItems();
 		contractContainer.addItem(lcResourceMapping.getResource().getContract());
 		contractIdBox.setValue(lcResourceMapping.getResource().getContract());
 		LCIdValueLabel.setValue(lcResourceMapping.getLetterofcredit().getLcReference());
 		lc = lcResourceMapping.getLetterofcredit();
-		
+
 	}
 
-	public void submitAfter(){
+	public void submitAfter() {
 		close();
 		UI.getCurrent().getNavigator().navigateTo(ReceivePayMent.RECEIVEPAYMENT_VIEW);
-		ReceivePayMent receivePayMent=(ReceivePayMent) UI.getCurrent().getNavigator().getCurrentView();
+		ReceivePayMent receivePayMent = (ReceivePayMent) UI.getCurrent().getNavigator().getCurrentView();
 		receivePayMent.refresh();
-		
+
 	}
-	
+
 }

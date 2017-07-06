@@ -40,6 +40,7 @@ import com.bpt.service.PriceIndexService;
 import com.bpt.service.ResourceComponentService;
 import com.bpt.ui.view.physical.Contract.PriceCenter.ViewPriceComponentDetailWindow;
 import com.bpt.util.NumberUtils;
+import com.bpt.util.StringUtils;
 import com.bpt.util.calculate.ExpressionCalculateService;
 import com.constant.ItemConstants;
 import com.constant.StringConstants;
@@ -272,7 +273,8 @@ public class ComodityCostWindows extends Window {
 
 		mainLayout.addComponent(pricetable);
 
-//		changedValueTable = new Table();
+
+		changedValueTable = new Table();
 		changedValueTable.setWidth("100%");
 		changedValueTable.setCaption("The changed value of Price Index");
 
@@ -356,97 +358,102 @@ public class ComodityCostWindows extends Window {
 			QuantityPeriodLabel.setValue("Quantity Period:" + QuantityPeriod);
 
 			ParameterPeriodLabel.setValue("Parameter Period:" + ParameterPeriod);
+			
+			if (!StringUtils.isTrimEmpty(QuantityPeriod) && !StringUtils.isTrimEmpty(ParameterPeriod)) {
+				for (ContractResourcePrice typicalValue : provisionaltypicalValueList) {
+					Object[] linesTypical = new Object[7];
 
-			for (ContractResourcePrice typicalValue : provisionaltypicalValueList) {
-				Object[] linesTypical = new Object[7];
+					linesTypical[0] = new Label(typicalValue.getComponentName());
+					linesTypical[1] = new Label(typicalValue.getComponentDetail());
+					linesTypical[2] = new Label(typicalValue.getUomType().getName());
+					linesTypical[3] = new Label(typicalValue.getPrecision().toString());
+					linesTypical[4] = new Label();
+					linesTypical[5] = new Label();
+					Button componentDetail = new Button(StringConstants.Detail);
+					componentDetail.addStyleName("erp-txt-blue link");
+					componentDetail.setEnabled(false);
+					componentDetail.addClickListener(e -> {
+						ViewPriceComponentDetailWindow viewPriceComponentDetailWindow = new ViewPriceComponentDetailWindow(
+								context, false);
+						viewPriceComponentDetailWindow.setWidth("1000");
+						viewPriceComponentDetailWindow.initData(typicalValue, ParameterPeriod, QuantityPeriod);
+						UI.getCurrent().addWindow(viewPriceComponentDetailWindow);
+					});
+					linesTypical[6] = componentDetail;
 
-				linesTypical[0] = new Label(typicalValue.getComponentName());
-				linesTypical[1] = new Label(typicalValue.getComponentDetail());
-				linesTypical[2] = new Label(typicalValue.getUomType().getName());
-				linesTypical[3] = new Label(typicalValue.getPrecision().toString());
-				linesTypical[4] = new Label();
-				linesTypical[5] = new Label();
-				Button componentDetail = new Button(StringConstants.Detail);
-				componentDetail.addStyleName("erp-txt-blue link");
-				componentDetail.setEnabled(false);
-				componentDetail.addClickListener(e -> {
-					ViewPriceComponentDetailWindow viewPriceComponentDetailWindow = new ViewPriceComponentDetailWindow(
-							context, false);
-					viewPriceComponentDetailWindow.setWidth("1000");
-					viewPriceComponentDetailWindow.initData(typicalValue, ParameterPeriod, QuantityPeriod);
-					UI.getCurrent().addWindow(viewPriceComponentDetailWindow);
-				});
-				linesTypical[6] = componentDetail;
+					pricetable.addItem(linesTypical, new Integer(k));
+					k++;
 
-				pricetable.addItem(linesTypical, new Integer(k));
-				k++;
+				}
 
-			}
+				UpdatePirce(QuantityPeriod, pricetable, contractResource, ParameterPeriod, TotalPrice, PriceType);
 
-			UpdatePirce(QuantityPeriod, pricetable, contractResource, ParameterPeriod, TotalPrice, PriceType);
+				pricetable.setPageLength(pricetable.getItemIds().size());
 
-			pricetable.setPageLength(pricetable.getItemIds().size());
+				int j = 0;
+				for (ContractResourcePrice typicalValue : provisionaltypicalValueList) {
 
-			int j = 0;
-			for (ContractResourcePrice typicalValue : provisionaltypicalValueList) {
+					String userexpression = typicalValue.getComponentDetail();
+					StringTokenizer st = new StringTokenizer(userexpression, "(,)+-*/");
 
-				String userexpression = typicalValue.getComponentDetail();
-				StringTokenizer st = new StringTokenizer(userexpression, "(,)+-*/");
-
-				Vector<String> elements = new Vector<String>();
-				while (st.hasMoreElements()) {
-					String element = st.nextToken().trim();
-					if (!element.equals("Round")) {
-						Pattern pattern = Pattern.compile("^(-?\\d+)(\\.\\d+)?");
-						if (!pattern.matcher(element).matches()) {
-							if (!elements.contains(element) && !elements.equals("WMT") && !elements.equals("DMT")
-									&& !elements.equals("Fe")) {
-								elements.addElement(element);
+					Vector<String> elements = new Vector<String>();
+					while (st.hasMoreElements()) {
+						String element = st.nextToken().trim();
+						if (!element.equals("Round")) {
+							Pattern pattern = Pattern.compile("^(-?\\d+)(\\.\\d+)?");
+							if (!pattern.matcher(element).matches()) {
+								if (!elements.contains(element) && !elements.equals("WMT") && !elements.equals("DMT")
+										&& !elements.equals("Fe")) {
+									elements.addElement(element);
+								}
 							}
 						}
 					}
+
+					for (String element : elements) {
+						PriceIndex priceIndex = priceComponentService.findByComponentCode(element);
+
+						if (priceIndex == null) {
+							continue;
+						}
+
+						if (priceIndex.getComponentType().getId() == ItemConstants.ITEM_COMMODITY_COMPONENT
+								|| priceIndex.getComponentType().getId() == ItemConstants.ITEM_PHYSICAL_COMPONENT) {
+							continue;
+						}
+
+						ContractCostPriceDetail contractCostPriceDetail = contractCostPriceDetailService
+								.findByResourcePriceAndPriceIndex(typicalValue, priceIndex);
+
+						if (contractCostPriceDetail == null) {
+							continue;
+						}
+
+						Double calValue = contractCostPriceDetail.getPriceIndexCalValue();
+
+						Double actualValue = contractCostPriceDetail.getPriceIndexValue();
+
+						if (calValue.equals(actualValue)) {
+							continue;
+						}
+
+						Object[] linesTypical = new Object[4];
+
+						linesTypical[0] = new Label(typicalValue.getComponentName());
+						linesTypical[1] = new Label(priceIndex.getComponentCode());
+						linesTypical[2] = new Label(NumberUtils.doubleToString(calValue));
+						linesTypical[3] = new Label(NumberUtils.doubleToString(actualValue));
+
+						changedValueTable.addItem(linesTypical, new Integer(j));
+						j++;
+					}
 				}
 
-				for (String element : elements) {
-					PriceIndex priceIndex = priceComponentService.findByComponentCode(element);
-
-					if (priceIndex == null) {
-						continue;
-					}
-
-					if (priceIndex.getComponentType().getId() == ItemConstants.ITEM_COMMODITY_COMPONENT
-							|| priceIndex.getComponentType().getId() == ItemConstants.ITEM_PHYSICAL_COMPONENT) {
-						continue;
-					}
-
-					ContractCostPriceDetail contractCostPriceDetail = contractCostPriceDetailService
-							.findByResourcePriceAndPriceIndex(typicalValue, priceIndex);
-
-					if (contractCostPriceDetail == null) {
-						continue;
-					}
-
-					Double calValue = contractCostPriceDetail.getPriceIndexCalValue();
-
-					Double actualValue = contractCostPriceDetail.getPriceIndexValue();
-
-					if (calValue.equals(actualValue)) {
-						continue;
-					}
-
-					Object[] linesTypical = new Object[4];
-
-					linesTypical[0] = new Label(typicalValue.getComponentName());
-					linesTypical[1] = new Label(priceIndex.getComponentCode());
-					linesTypical[2] = new Label(NumberUtils.doubleToString(calValue));
-					linesTypical[3] = new Label(NumberUtils.doubleToString(actualValue));
-
-					changedValueTable.addItem(linesTypical, new Integer(j));
-					j++;
-				}
+				changedValueTable.setPageLength(changedValueTable.getItemIds().size());
+			} else {
+				pricetable.setPageLength(1);
+				changedValueTable.setPageLength(1);
 			}
-
-			changedValueTable.setPageLength(changedValueTable.getItemIds().size());
 		} else {
 			pricetable.setVisible(false);
 			changedValueTable.setVisible(false);

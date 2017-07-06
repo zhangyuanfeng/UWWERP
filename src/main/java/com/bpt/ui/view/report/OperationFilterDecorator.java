@@ -1,5 +1,5 @@
 package com.bpt.ui.view.report;
-
+ 
 import java.io.Serializable;
 import java.text.DateFormat;
 import java.util.Locale;
@@ -14,6 +14,7 @@ import com.vaadin.shared.ui.datefield.Resolution;
  
 @SuppressWarnings("serial")
 public class OperationFilterDecorator implements FilterDecorator, Serializable {
+
  
     @Override
     public String getEnumFilterDisplayName(Object propertyId, Object value) {

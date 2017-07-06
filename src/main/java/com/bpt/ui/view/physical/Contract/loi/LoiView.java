@@ -112,7 +112,7 @@ public class LoiView extends CustomComponent {
 			@Override
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
 				Loi loi = (Loi) itemId;
-				if (loi.getContract() != null) {
+				if (loi.getResource() != null) {
 					return new Label(loi.getResource().getResourceRef());
 				}
 				return new Label();

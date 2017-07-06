@@ -1,0 +1,1 @@
+ALTER TABLE `insurance_history` CHANGE `resource_cost_id` `resource_invoice_id` INT(11) NULL;

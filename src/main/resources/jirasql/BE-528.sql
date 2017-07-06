@@ -1,0 +1,1 @@
+INSERT INTO `erp`.`item` (`id`, `group_id`, `name`, `description`, `create_by`, `create_time`, `update_by`, `update_time`, `sort`) VALUES ('356', '9', 'Custom Declaration', '±¨¹Ø', NULL, NULL, NULL, NULL, NULL);

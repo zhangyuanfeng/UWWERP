@@ -221,6 +221,17 @@ public class LetterofcreditHist implements Serializable {
 	@Column(name = "actual_lc_expiry_date")
 	private Date actualLCExpiryDate;
 
+	@Column(name = "edit_times")
+	private Integer editTimes;
+	
+	
+	public Integer getEditTimes() {
+		return editTimes;
+	}
+
+	public void setEditTimes(Integer editTimes) {
+		this.editTimes = editTimes;
+	}
 	
 	public LetterofcreditHist() {
 	}
@@ -772,6 +783,6 @@ public class LetterofcreditHist implements Serializable {
 		this.docReciveDate = lc.getDocReciveDate();
 		this.actualLCExpiryDate=lc.getActualLCExpiryDate();
 		this.availableByBank = lc.getAvailableByBank();
-
+		this.editTimes = lc.getEditTimes();
 	}
 }

@@ -235,7 +235,7 @@ public class ItemConstants {
 	public static final int CONTRACT_STATUS_IntentionConfirm = 11;
 
 	public static final int CONTRACT_STATUS_IntentionRejected = 13;
-	
+
 	public static final int CONTRACT_STATUS_IntentionPosted = 10;
 
 	public static final int CONTRACT_STATUS_ContractDraft = 1;
@@ -326,6 +326,8 @@ public class ItemConstants {
 	// 装船
 	public static final int LOADING_QUANTITY = 18;
 
+	//报关
+	public static final int CUSTOM_DECLARATION = 356;
 	// 合同创建
 	public static final int CONTRACT_CREATE = 26;
 
@@ -365,6 +367,8 @@ public class ItemConstants {
 	public static final int ITEM_Load_Port_Nor_date = 199;
 
 	public static final int ITEM_Discharge_Port_Nor_date = 201;
+	//Singapore ETA
+	public static final int ITEM_SINGAPORE_ETA = 313;
 
 	public static final int ITEM_BL_date = 200;
 
@@ -416,6 +420,9 @@ public class ItemConstants {
 	public static final int ITEM_COSTSTAGE_Provisional = 308;
 	public static final int ITEM_COSTSTAGE_Adjustment = 309;
 	public static final int ITEM_COSTSTAGE_Final = 310;
+
+	public static final int ITEM_COSTSTAGE_Other = 311;
+	
 	// Price_Index
 	public static final int LP_D =26;
 	public static final int LP_W =27;
@@ -423,10 +430,24 @@ public class ItemConstants {
 	public static final int COMPANY_APPROVE =317;
 	// Long Term Draft
 	public static final int LONG_TERM_CONTRACT_STATUS_DRAFT = 19;
-	//出口lc的类型
+	// 出口lc的类型
 	public static final int LC_Export_Type = 72;
-	//Port
+	// Port
 	public static final int PORT_QINGDAO = 202;
+	
+	// 出口付款类型
+	public static final int Export_Payment_Type = 73;
+
+	// 出口LC银行
+	public static final int Export_LC_Bank = 344;
+
+	// Long Term Confirm
+	public static final int LONG_TERM_CONTRACT_STATUS_CONFIRM = 21;
+
+	
+	public static final int ITEM_SHIPPING_MANAGER = 355;
+	
+	public static final int ITEM_ITEM_MARKETING_MANAGER = 356;
 	//LOI Status
 	public static final int LOI_STATUS_DRAFT = 345;
 	public static final int LOI_STATUS_PENDING = 185;
@@ -434,4 +455,16 @@ public class ItemConstants {
 	public static final int LOI_STATUS_REJECTED = 346;
 	public static final int LOI_STATUS_CANCEL = 347;
 	public static final int LOI_STATUS_SEND = 187;
+	
+	public static final int Business_Department = 7;
+	
+	public static final int TSI_62 = 37;
+	public static final int TSI_65 = 40;
+	public static final int TSI_58 = 38;
+	public static final int Platts_62 = 17;
+	public static final int Platts_65 = 18;
+	public static final int Platts_58 = 20;
+	public static final int MB_62 = 46;
+	public static final int MB_65 = 50;
+	public static final int MB_58 = 47;
 }

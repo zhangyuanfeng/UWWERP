@@ -190,7 +190,7 @@ public class PaymentContactTTTemplate implements StreamSource {
 		contractPaymentMap.put("${Currency}",
 				contractPayment.getCurrency() == null ? "" : contractPayment.getCurrency().getName());
 		contractPaymentMap.put("${Amount}",
-				contractPayment.getAmount() == null ? "" :  NumberUtils.doubleToString(contractPayment.getAmount()));
+				contractPayment.getAmount() == null ? "" : NumberUtils.doubleToString(contractPayment.getAmount()));
 		contractPaymentMap.put("${CounterPartyCode}",
 				contractPayment.getCounterparty() == null ? "" : contractPayment.getCounterparty().getCompanyCode());
 		contractPaymentMap.put("${CounterPartyName}",

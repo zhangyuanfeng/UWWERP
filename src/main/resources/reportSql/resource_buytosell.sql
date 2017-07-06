@@ -1,4 +1,5 @@
 SELECT
+
     cpidTocsid.counterparty_resource AS 's_cpidTocsid',
     contractall.counterparty_name AS 'BUYER',
     contractresource.quantity AS 'EXPORT_QTY',

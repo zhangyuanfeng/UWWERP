@@ -1,0 +1,298 @@
+package com.bpt.ui.view.finance.LC.search;
+
+import java.util.ArrayList;
+import java.util.List;
+
+import javax.annotation.PostConstruct;
+
+import org.activiti.engine.TaskService;
+import org.activiti.engine.task.Task;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.ApplicationContext;
+import org.springframework.context.annotation.Scope;
+import org.springframework.stereotype.Component;
+import org.tepi.filtertable.paged.PagedFilterTable;
+
+import com.bpt.entity.Item;
+import com.bpt.entity.Letterofcredit;
+import com.bpt.service.ItemService;
+import com.bpt.service.LCSearchService;
+import com.bpt.service.LCService;
+import com.bpt.ui.view.finance.LC.EditLCWindow;
+import com.bpt.ui.view.finance.LC.LCFinanceRefresh;
+import com.bpt.ui.view.finance.LC.LCFinanceView;
+import com.bpt.ui.view.physical.Contract.LC.BrowseLCWindow;
+import com.bpt.ui.view.physical.Contract.LC.LCDecorator;
+import com.bpt.util.EnumUtil;
+import com.constant.ItemConstants;
+import com.constant.LCStatus;
+import com.constant.StringConstants;
+import com.vaadin.data.util.BeanItemContainer;
+import com.vaadin.data.util.IndexedContainer;
+import com.vaadin.ui.Button;
+import com.vaadin.ui.CssLayout;
+import com.vaadin.ui.CustomComponent;
+import com.vaadin.ui.CustomTable;
+import com.vaadin.ui.HorizontalLayout;
+import com.vaadin.ui.MenuBar;
+import com.vaadin.ui.VerticalLayout;
+import com.vaadin.ui.CustomTable.ColumnGenerator;
+import com.vaadin.ui.CustomTable.RowHeaderMode;
+import com.vaadin.ui.MenuBar.Command;
+import com.vaadin.ui.MenuBar.MenuItem;
+import com.vaadin.ui.UI;
+
+@SuppressWarnings("serial")
+@Component
+@Scope("prototype")
+public class LCSearch extends CustomComponent implements LCFinanceRefresh {
+
+	private BeanItemContainer<LCPendingUpdateResponse> container;
+
+	private LCPendingUpdateRequest lcPendingUpdateRequest = new LCPendingUpdateRequest();
+
+	private LCFinanceView lcFinanceView;
+
+	@Autowired
+	private LCSearchService lcSearchService;
+
+	@Autowired
+	private ApplicationContext context;
+
+	@Autowired
+	private TaskService taskService;
+
+	@Autowired
+	private ItemService itemService;
+
+	@Autowired
+	private LCService lcService;
+
+	@Autowired
+	private EnumUtil eu;
+
+	private MenuBar statusMenuBar;
+
+	private EditLCWindow editLCWindow;
+	
+	private PagedFilterTable<IndexedContainer> table;
+
+	public LCSearch(LCFinanceView lcFinanceView) {
+		this.lcFinanceView = lcFinanceView;
+	}
+
+	public LCPendingUpdateRequest getLCPendingUpdateRequest() {
+		return lcPendingUpdateRequest;
+	}
+
+	@PostConstruct
+	private void init() {
+		initUI();
+	}
+
+	private void initUI() {
+		setSizeFull();
+
+		VerticalLayout mainLayout = new VerticalLayout();
+		mainLayout.setSpacing(true);
+		mainLayout.addStyleName("erp-box-block");
+		mainLayout.setSizeFull();
+		setCompositionRoot(mainLayout);
+
+		// 选项
+		CssLayout menuBar = buildMenuBar();
+		mainLayout.addComponent(menuBar);
+
+		// 表格
+		table = buildPagedFilterTable();
+		mainLayout.addComponent(table);
+		mainLayout.setExpandRatio(table, 1.0f);
+
+	}
+
+	private PagedFilterTable<IndexedContainer> buildPagedFilterTable() {
+		PagedFilterTable<IndexedContainer> table = new PagedFilterTable<IndexedContainer>();
+		table.setSizeFull();
+		table.setFilterBarVisible(true);
+		table.addStyleName("erp-table erp-table-striped");
+
+		table.setSelectable(true);
+		table.setImmediate(true);
+		table.setMultiSelect(true);
+
+		table.setRowHeaderMode(RowHeaderMode.INDEX);
+		table.setColumnReorderingAllowed(true);
+		table.setColumnCollapsingAllowed(true);
+		table.setFilterDecorator(new LCDecorator());
+		container = new BeanItemContainer<>(LCPendingUpdateResponse.class);
+		table.setContainerDataSource(container);
+		
+
+		// 控制标题
+		table.setColumnHeader("lcRef", StringConstants.LC_Reference);
+		table.setColumnHeader("resourceRef", StringConstants.RESOURCE_REF);
+		table.setColumnHeader("lcDate", StringConstants.LC_Date);
+		table.setColumnHeader("beneficiary", StringConstants.Beneficiary);
+		table.setColumnHeader("importd", StringConstants.Import_Export);
+		table.setColumnHeader("statusName", StringConstants.STATUS);
+		table.setColumnHeader("issuingBank", StringConstants.Issuing_Bank);
+		table.setColumnHeader("lcAmount", StringConstants.LC_Amount);
+		table.setColumnHeader("lcSettled", StringConstants.Settled_Amount);
+		table.setColumnHeader("lcCurrency", StringConstants.LC_Currency);
+		table.setColumnHeader("lcType", StringConstants.LC_Type);
+		table.setColumnHeader("expiryDate", StringConstants.Expiry_Date);
+		table.setColumnHeader("operator", StringConstants.Operater);
+		table.setColumnHeader("action", StringConstants.ACTION);
+
+		table.addGeneratedColumn("action", new ColumnGenerator() {
+			@Override
+			public Object generateCell(CustomTable source, Object itemId, Object columnId) {
+				LCPendingUpdateResponse elementData = (LCPendingUpdateResponse) itemId;
+
+				HorizontalLayout horLayout = new HorizontalLayout();
+				// 浏览按钮
+				Button BrowseBtn = new Button(StringConstants.Browse);
+				horLayout.addComponents(BrowseBtn);
+				BrowseBtn.addStyleName("link");
+				BrowseBtn.addClickListener(e -> {
+					BrowseLCWindow browseLCWindow = new BrowseLCWindow(context);
+					Letterofcredit lc = lcService.findById(elementData.getLcId());
+					browseLCWindow.initBrowseData(lc);
+					browseLCWindow.setWidth("1200px");
+					UI.getCurrent().addWindow(browseLCWindow);
+				});
+				// 编辑按钮
+				Button EditBtn = new Button(StringConstants.EDIT);
+				horLayout.addComponents(EditBtn);
+				EditBtn.addStyleName("link");
+				EditBtn.addClickListener(e -> {
+					editLCWindow = new EditLCWindow(context, LCSearch.this);
+					Letterofcredit lc = lcService.findById(elementData.getLcId());
+					editLCWindow.initEditLCData(lc);
+					editLCWindow.setWidth("1200");
+					UI.getCurrent().addWindow(editLCWindow);
+				});
+
+				return horLayout;
+			}
+
+		});
+
+		table.setVisibleColumns("lcRef", "resourceRef", "lcDate", "beneficiary", "importd", "statusName", "issuingBank",
+				"lcAmount", "lcSettled", "lcCurrency", "lcType", "expiryDate", "operator", "action");
+
+		return table;
+	}
+
+
+	private CssLayout buildMenuBar() {
+
+		// 工具条布局
+		CssLayout mainLayout = new CssLayout();
+		mainLayout.setWidth("100%");
+		statusMenuBar = new MenuBar();
+		statusMenuBar.addStyleName("erp-menubar");
+		mainLayout.addComponent(statusMenuBar);
+		List<Item> statusList = new ArrayList<>();
+		statusList.add(itemService.findById(ItemConstants.ITEM_LC_Pending_Approval));
+		statusList.add(itemService.findById(ItemConstants.ITEM_LC_Approved));
+		statusList.add(itemService.findById(ItemConstants.ITEM_LC_Submited));
+		statusList.add(itemService.findById(eu.getId(LCStatus.issued)));
+
+		for (Item lcStatus : statusList) {
+			statusMenuBar.addItem(lcStatus.getName(), new SearchCommand(lcStatus)).setCheckable(true);
+		}
+
+		return mainLayout;
+	}
+
+	class SearchCommand implements Command {
+
+		private Item item;
+
+		public SearchCommand(Item item) {
+			this.item = item;
+		}
+
+		@Override
+		public void menuSelected(MenuItem selectedItem) {
+			for (MenuItem it : statusMenuBar.getItems()) {
+				it.setChecked(false);
+			}
+			
+			if (item.equals(lcPendingUpdateRequest.getStatus())) {
+				//取消选中的状态
+				selectedItem.setChecked(false);
+				lcPendingUpdateRequest.setStatus(null);
+			} else {
+				//按特定状态查询
+				selectedItem.setChecked(true);
+				lcPendingUpdateRequest.setStatus(item);
+			}
+			refreshData(lcPendingUpdateRequest.getStatus());
+		}
+	}
+
+	private void refreshData(Item it) {
+		
+		container.removeAllItems();
+		
+		if(it==null){
+			lcPendingUpdateRequest.setStatus(itemService.findById(ItemConstants.ITEM_LC_Pending_Approval));
+			List<LCPendingUpdateResponse> lclist = lcSearchService.findLcPendingUpdateBysql(lcPendingUpdateRequest);
+			for (LCPendingUpdateResponse pendingLc : lclist) {
+				List<Task> taskList = taskService.createTaskQuery().taskDefinitionKeyLike("Update%")
+						.processVariableValueEquals("eventType", "LC")
+						.processVariableValueEquals("eventId", new Integer(pendingLc.getLcId()).toString()).list();
+				if (taskList.size() > 0) {
+					container.addBean(pendingLc);
+				}
+			}
+
+			lcPendingUpdateRequest.setStatus(itemService.findById(ItemConstants.ITEM_LC_Approved));
+			container.addAll(lcSearchService.findLcPendingUpdateBysql(lcPendingUpdateRequest));
+
+			lcPendingUpdateRequest.setStatus(itemService.findById(ItemConstants.ITEM_LC_Submited));
+			container.addAll(lcSearchService.findLcPendingUpdateBysql(lcPendingUpdateRequest));
+
+			lcPendingUpdateRequest.setStatus(itemService.findById(eu.getId(LCStatus.issued)));
+			container.addAll(lcSearchService.findLcPendingUpdateBysql(lcPendingUpdateRequest));
+			
+			lcPendingUpdateRequest.setStatus(null);
+			table.setPageLength(container.size());
+			return;
+		}
+		
+		
+		if (it.getId() == ItemConstants.ITEM_LC_Pending_Approval) {
+			lcPendingUpdateRequest.setStatus(itemService.findById(ItemConstants.ITEM_LC_Pending_Approval));
+			List<LCPendingUpdateResponse> lclist = lcSearchService.findLcPendingUpdateBysql(lcPendingUpdateRequest);
+			for (LCPendingUpdateResponse pendingLc : lclist) {
+				List<Task> taskList = taskService.createTaskQuery().taskDefinitionKeyLike("Update%")
+						.processVariableValueEquals("eventType", "LC")
+						.processVariableValueEquals("eventId", new Integer(pendingLc.getLcId()).toString()).list();
+				if (taskList.size() > 0) {
+					container.addBean(pendingLc);
+				}
+			}
+		}else if(it.getId() == ItemConstants.ITEM_LC_Approved){
+			lcPendingUpdateRequest.setStatus(itemService.findById(ItemConstants.ITEM_LC_Approved));
+			container.addAll(lcSearchService.findLcPendingUpdateBysql(lcPendingUpdateRequest));
+		}else if(it.getId() == ItemConstants.ITEM_LC_Submited){		
+			lcPendingUpdateRequest.setStatus(itemService.findById(ItemConstants.ITEM_LC_Submited));
+			container.addAll(lcSearchService.findLcPendingUpdateBysql(lcPendingUpdateRequest));
+		}else if(it.getId() == eu.getId(LCStatus.issued)){
+			lcPendingUpdateRequest.setStatus(itemService.findById(eu.getId(LCStatus.issued)));
+			container.addAll(lcSearchService.findLcPendingUpdateBysql(lcPendingUpdateRequest));
+		}
+		table.setPageLength(container.size());
+	}
+
+	@Override
+	public void refresh() {
+		refreshData(lcPendingUpdateRequest.getStatus());
+	}
+
+
+}
+

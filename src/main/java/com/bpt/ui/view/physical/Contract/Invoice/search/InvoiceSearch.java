@@ -1,12 +1,15 @@
 package com.bpt.ui.view.physical.Contract.Invoice.search;
 
 import java.text.SimpleDateFormat;
+import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
 import javax.annotation.PostConstruct;
 
+import org.activiti.engine.HistoryService;
+import org.activiti.engine.history.HistoricProcessInstance;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 import org.springframework.context.annotation.Scope;
@@ -27,6 +30,7 @@ import com.bpt.ui.view.physical.Contract.Invoice.CompleteInvoiceWindow;
 import com.bpt.ui.view.physical.Contract.Invoice.InvoiceView;
 import com.bpt.ui.view.physical.Contract.Invoice.ViewContractInvoiceWindow;
 import com.bpt.ui.view.physical.Contract.Payment.PaymentDecorator;
+import com.bpt.ui.view.physical.Contract.log.LogWindow;
 import com.bpt.util.NotificationUtil;
 import com.constant.ItemConstants;
 import com.constant.StringConstants;
@@ -67,6 +71,8 @@ public class InvoiceSearch extends CustomComponent {
 	private InvoiceSearchService invoiceSearchService;
 	@Autowired
 	private ContractPaymentService contractPaymentService;
+	@Autowired
+	private HistoryService historyService;
 	
 	private MenuBar statusMenuBar;
 	private Button setRequest;
@@ -212,6 +218,51 @@ public class InvoiceSearch extends CustomComponent {
 						CancelOperation(invoiceResponse);
 					});
 				}
+				//Query 查询历史审批流程记录
+				if(invoiceResponse.getStatusName().equals("Pending Approval")){
+					Button queryBtn = new Button("Query");
+					operationLayout.addComponent(queryBtn);
+					queryBtn.addStyleName("link erp-txt-blue");
+					queryBtn.addClickListener((e)->{
+						List<HistoricProcessInstance> contractHistoricProcessInstances = new ArrayList<>();
+						
+						contractHistoricProcessInstances.addAll(historyService
+								.createHistoricProcessInstanceQuery()
+								// 流程定义名称
+								.processDefinitionKey("ExportInvoiceConfirm")
+								// 数据类型
+								.variableValueEquals("eventType", "Invoice")
+								// 数据主键
+								.variableValueEquals("eventId", invoiceResponse.getInvoiceId().toString()).list());
+						
+						contractHistoricProcessInstances.addAll(historyService
+								.createHistoricProcessInstanceQuery()
+								// 流程定义名称
+								.processDefinitionKey("FinalInvoiceConfirm")
+								// 数据类型
+								.variableValueEquals("eventType", "Invoice")
+								// 数据主键
+								.variableValueEquals("eventId", invoiceResponse.getInvoiceId().toString()).list());
+						
+						contractHistoricProcessInstances.addAll(historyService
+								.createHistoricProcessInstanceQuery()
+								// 流程定义名称
+								.processDefinitionKey("LCInvoiceConfirm")
+								// 数据类型
+								.variableValueEquals("eventType", "Invoice")
+								// 数据主键
+								.variableValueEquals("eventId", invoiceResponse.getInvoiceId().toString()).list());
+						
+						for(HistoricProcessInstance historicProcessInstance : contractHistoricProcessInstances){
+							Window window = context.getBean(LogWindow.class, historicProcessInstance);
+							UI.getCurrent().addWindow(window);
+						}
+						
+					});
+				}
+				
+				
+				
 				/**
 				 *  ZCX
 				 *  1.当处于approved,completed,rejected状态下添加Cancel按钮。
@@ -267,8 +318,8 @@ public class InvoiceSearch extends CustomComponent {
 		table.setColumnHeader("resourceRef", StringConstants.RESOURCE_REF);
 		table.setColumnHeader("commodityName", StringConstants.COMMODITY);
 		table.setColumnHeader("vesselName", StringConstants.NAMEA_OF_VESSEL);
-		table.setColumnHeader("price", StringConstants.PRICE);
-		table.setColumnHeader("quantity", StringConstants.QUANTITY);
+		//table.setColumnHeader("price", StringConstants.PRICE);
+		//table.setColumnHeader("quantity", StringConstants.QUANTITY);
 		table.setColumnHeader("amount", StringConstants.AMOUNT);
 		table.setColumnHeader("createDate", StringConstants.INVOICE_DATE);
 		table.setColumnHeader("operationUserName", StringConstants.OPERATION_USER);
@@ -276,7 +327,7 @@ public class InvoiceSearch extends CustomComponent {
 
 		// 控制排序，与字段
 		table.setVisibleColumns("statusName", "invoiceRef", "invoicePartyCode", "typeName", "counterPartyCode","paymentRole",
-				"resourceRef", "commodityName", "vesselName", "price", "quantity", "amount", "createDate",
+				"resourceRef", "commodityName", "vesselName", "amount", "createDate",
 				"operationUserName", "action");
 
 		return table;

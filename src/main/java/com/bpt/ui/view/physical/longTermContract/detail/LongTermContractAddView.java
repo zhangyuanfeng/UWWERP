@@ -257,7 +257,7 @@ public class LongTermContractAddView extends CustomComponent implements BaseView
 			traderBox.select(TraderValueList.get(0));
 			
 			intBuContainer.removeAllItems();
-			List<CompanyTeam> teamList = userMemberService.findTeamByUserAndDepartmentName(TraderValueList.get(0), "Business Department");
+			List<CompanyTeam> teamList = userMemberService.findTeamByUserAndDepartmentName(TraderValueList.get(0), "Operation Department");
 			
 			if (!ObjectUtils.isEmpty(teamList)) {
 				intBuContainer.addAll(teamList);
@@ -294,7 +294,7 @@ public class LongTermContractAddView extends CustomComponent implements BaseView
 			} else {
 				User user = (User) e.getProperty().getValue();
 
-				List<CompanyTeam> teamList = userMemberService.findTeamByUserAndDepartmentName(user, "Business Department");
+				List<CompanyTeam> teamList = userMemberService.findTeamByUserAndDepartmentName(user, "Operation Department");
 
 				intBuContainer.removeAllItems();
 				intBuContainer.addAll(teamList);

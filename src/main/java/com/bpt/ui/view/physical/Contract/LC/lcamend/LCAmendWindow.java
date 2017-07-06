@@ -529,6 +529,7 @@ public class LCAmendWindow extends Window implements AddLC {
 			lchistory.setVersion(version + 1);
 			lchistory = lcHistoryService.save(lchistory);
 
+			lc.setEditTimes(version + 1);
 			SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
 			lc.setUpdateBy(getCurrentUser());
 			lc.setUpdateTime(new Date());
@@ -784,7 +785,7 @@ public class LCAmendWindow extends Window implements AddLC {
 		LCAmountValue.setRequiredError("L/C Amount can not be null.");
 		LCAmountValue.addValidator(new RegexpValidator("^[-+]?[0-9]+(.\\d{0,3})?$",
 				"The L/C Amount is a Double and has 1-3 decimal places."));
-		LCAmountValue.setEnabled(false);
+		LCAmountValue.setEnabled(true);
 		LCAmountValue.setValue("0");
 
 		LCAmountLayout.addComponent(LCAmountValue);

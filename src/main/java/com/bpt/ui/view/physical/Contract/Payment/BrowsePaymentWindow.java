@@ -20,6 +20,7 @@ import com.bpt.service.ContractEventFileService;
 import com.bpt.service.ContractPaymentDetailService;
 import com.bpt.ui.view.physical.Contract.ContractDetail;
 import com.bpt.ui.view.physical.Contract.Invoice.ContractInvoiceView;
+
 import com.bpt.ui.view.physical.Contract.Invoice.InvoiceRefresh;
 import com.bpt.ui.view.physical.Contract.Invoice.ViewContractInvoiceWindow;
 import com.bpt.ui.view.physical.Contract.Payment.template.ContractPaymentTemplate;
@@ -174,11 +175,13 @@ public class BrowsePaymentWindow extends Window implements InvoiceRefresh {
 		gridLayout.addComponent(PaymentDateValue, 3, 3);
 
 		Label createTime = new Label(StringConstants.Creat_Date);
+
         createTime.addStyleName("erp-control-label");
         createTimeValue = new Label();
         createTimeValue.addStyleName("erp-form-control");
         gridLayout.addComponent(createTime, 4, 3);
         gridLayout.addComponent(createTimeValue, 5, 3);
+
 
 		Label LCNo = new Label(StringConstants.LC_No);
 		LCNo.addStyleName("erp-control-label");
@@ -373,22 +376,18 @@ public class BrowsePaymentWindow extends Window implements InvoiceRefresh {
 
 		int j = 1;
 		for (ContractPaymentDetail paymentDetail : PaymentDetailList) {
-			//
+
 			Object invoiceRef = null;
 
 			ContractInvoice contractInvoice = paymentDetail.getContractInvoice();
-			if (contractInvoice.getInvoiceType().getId() == ItemConstants.ITEM_INVOICE_PROVISION) {
-				Button btn = new Button(contractInvoice.getInvoiceRef());
-				btn.addStyleName("link erp-txt-blue");
-				btn.addClickListener(e -> {
-					ViewContractInvoiceWindow window = new ViewContractInvoiceWindow(context, this);
-					window.initEditData(contractInvoice);
-					UI.getCurrent().addWindow(window);
-				});
-				invoiceRef = btn;
-			} else {
-				invoiceRef = new Label(contractInvoice.getInvoiceRef());
-			}
+			Button btn = new Button(contractInvoice.getInvoiceRef());
+			btn.addStyleName("link erp-txt-blue");
+			btn.addClickListener(e -> {
+				ViewContractInvoiceWindow window = new ViewContractInvoiceWindow(context, this);
+				window.initEditData(contractInvoice);
+				UI.getCurrent().addWindow(window);
+			});
+			invoiceRef = btn;
 
 			Label invoiceType = new Label();
 			if (paymentDetail.getContractInvoice().getInvoiceType() != null) {

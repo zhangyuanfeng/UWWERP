@@ -1,5 +1,6 @@
 package com.bpt.repository;
 
+import java.util.Date;
 import java.util.List;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.CrudRepository;
@@ -37,6 +38,9 @@ public interface LCResourceRepository extends CrudRepository<LcResourceMapping, 
 
 	@Query("select distinct c.letterofcredit from LcResourceMapping c where c.resource.contract = ?1 AND c.letterofcredit.status = ?2  ")
 	public List<Letterofcredit> findIssuedLCByContract(Contract contract, Item status);
+	
+	@Query("select distinct c.letterofcredit from LcResourceMapping c where c.resource.contract = ?1 AND c.letterofcredit.status = ?2  ")
+	public List<Letterofcredit> findIssuedLCByContractAndRequestDateBefore(Contract contract, Item status ,Date date);
 
 	@Query("select SUM(amount*qunatity) from LcResourceMapping o where o.letterofcredit = ?1")
 	public Double findTotalAmountByLC(Letterofcredit lc);
@@ -52,5 +56,8 @@ public interface LCResourceRepository extends CrudRepository<LcResourceMapping, 
 
 	@Query("select o from LcResourceMapping o where o.letterofcredit.lcReference like ?1 OR o.resource.contract.contractId like ?1")
 	public List<LcResourceMapping> findByLc(String lcRef);
+	
+	@Query("select count(c.letterofcredit) from LcResourceMapping c where c.resource.contract = ?1 AND c.letterofcredit.status = ?2  ")
+	public Integer countLCByContractAndLCStatus(Contract contract, Item status);
 
 }

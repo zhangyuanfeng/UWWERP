@@ -475,7 +475,7 @@ public class IssueLCWindow extends Window {
 		    @Override
 		    public Object generateCell(final Table source, final Object itemId, Object columnId) {
 		    	LcResourceMapping elementData = (LcResourceMapping) itemId;
-	    		return new Label(NumberUtils.doubleToString(elementData.getResource().getQuantity()));
+	    		return new Label(NumberUtils.numberToString(elementData.getResource().getQuantity(), true));
 		    	
 		    }
 		});
@@ -487,13 +487,13 @@ public class IssueLCWindow extends Window {
 		    	LcResourceMapping elementData = (LcResourceMapping) itemId;
 		    	
 		    	StringBuffer sb = new StringBuffer();
-		    	sb.append(NumberUtils.doubleToString(elementData.getQunatity()));
+		    	sb.append(NumberUtils.numberToString(elementData.getQunatity(), true));
 		    	if (elementData.getPositiveTolerance() != null)
 		    		sb.append(" ")
-		    		.append("+").append(NumberUtils.doubleToString(elementData.getPositiveTolerance())).append("%");
+		    		.append("+").append(NumberUtils.numberToString(elementData.getPositiveTolerance())).append("%");
 		    	if (elementData.getNegativeTolerance() != null)
 		    	sb.append(elementData.getPositiveTolerance() == null ? " " : "/")
-		    	.append("-").append(NumberUtils.doubleToString(elementData.getNegativeTolerance())).append("%");
+		    	.append("-").append(NumberUtils.numberToString(elementData.getNegativeTolerance())).append("%");
 		    	
 	    		return new Label(sb.toString());
 		    	
@@ -505,7 +505,7 @@ public class IssueLCWindow extends Window {
 		    @Override
 		    public Object generateCell(final Table source, final Object itemId, Object columnId) {
 		    	LcResourceMapping elementData = (LcResourceMapping) itemId;
-		    		return new Label(NumberUtils.doubleToString(elementData.getProvisionalPrice()));
+		    		return new Label(NumberUtils.numberToString(elementData.getProvisionalPrice(), true));
 		    	
 		    }
 		});
@@ -529,7 +529,6 @@ public class IssueLCWindow extends Window {
 	public void initBrowseData(Letterofcredit lc){
 		this.letterofcredit = lc;
 		SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
-		DecimalFormat df = new DecimalFormat("#.00");
 		
 		ImportedLabel.setValue(letterofcredit.getImported());
 		if (letterofcredit.getRequestDate() != null)
@@ -562,7 +561,7 @@ public class IssueLCWindow extends Window {
 		if (letterofcredit.getPlaceOfExpiry() != null)
 		PlaceOfExpiryLabel.setValue(letterofcredit.getPlaceOfExpiry().getName());
 		if(letterofcredit.getLcAmount()!=null){
-			LCAmountLabel.setValue(df.format(letterofcredit.getLcAmount()));
+			LCAmountLabel.setValue(NumberUtils.numberToString(letterofcredit.getLcAmount(), true));
 		}
 		if(letterofcredit.getUsanceDays()!=null)
 			UsanceDaysLabel.setValue(letterofcredit.getUsanceDays().toString());;

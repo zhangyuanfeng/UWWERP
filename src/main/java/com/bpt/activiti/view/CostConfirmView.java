@@ -9,8 +9,11 @@ import org.springframework.stereotype.Component;
 import com.bpt.configure.FtpSource;
 import com.bpt.entity.ContractCost;
 import com.bpt.entity.ContractEventFile;
+import com.bpt.entity.ContractShipmentEvent;
+import com.bpt.entity.LcResourceMapping;
 import com.bpt.entity.User;
 import com.bpt.service.ContractEventFileService;
+import com.bpt.service.ContractShipmentEventService;
 import com.bpt.util.NumberUtils;
 import com.constant.StringConstants;
 import com.vaadin.data.util.BeanItemContainer;
@@ -33,15 +36,14 @@ import com.vaadin.ui.Table.ColumnGenerator;
 @SuppressWarnings("serial")
 @Component
 @UIScope
-public class CostConfirmView  extends CustomComponent{
+public class CostConfirmView extends CustomComponent {
 
 	private Label PriceDetailLayer;
-
 
 	private Label CostCenterLabel;
 	private Label CommodityLabel;
 	private Label CounterpartyLabel;
-	private Label ChargeTimeLabel ;
+	private Label ChargeTimeLabel;
 	private Label AmountLabel;
 	private Label CurrencyLabel;
 	private Label detailLabel;
@@ -49,12 +51,17 @@ public class CostConfirmView  extends CustomComponent{
 	private Table attachmentTable;
 	private Label unitPriceLabel;
 	private Label quantityLabel;
+	private Label resourceRefVal;
+	private Label vesselVal;
+	private Label commidityVal;
 	private BeanItemContainer<ContractEventFile> paymentEventFileContainer;
 	@Autowired
 	private ContractEventFileService contractEventFileService;
+	@Autowired
+	private ContractShipmentEventService contractShipmentEventService;
 
-	public CostConfirmView(@Autowired ApplicationContext context)  {  
-		super(); // Set window caption			
+	public CostConfirmView(@Autowired ApplicationContext context) {
+		super(); // Set window caption
 
 		VerticalLayout mainLayout = new VerticalLayout();
 		mainLayout.setSpacing(true);
@@ -63,7 +70,34 @@ public class CostConfirmView  extends CustomComponent{
 		PriceDetailLayer = new Label(StringConstants.Commodity_Cost_Detail);
 		mainLayout.addComponent(PriceDetailLayer);
 		mainLayout.setComponentAlignment(PriceDetailLayer, Alignment.BOTTOM_CENTER);
+		/**
+		 *  显示资源号，船名，货物的布局
+		 */
+		GridLayout headgridLayout = new GridLayout(6,1);
+		headgridLayout.addStyleName("erp-form-view");
+		headgridLayout.setWidth("100%");
+		Label resourceRef = new Label(StringConstants.RESOURCE_REF+":");
+		resourceRef.addStyleName("erp-control-label erp-txt-orange erp-fb");
+		resourceRefVal = new Label();
+		resourceRefVal.addStyleName("erp-form-control");
 
+		Label vessel = new  Label(StringConstants.Vessel+":");
+		vessel.addStyleName("erp-control-label erp-txt-orange erp-fb");
+		vesselVal = new Label();
+		vesselVal.addStyleName("erp-form-control");
+
+		Label commidity = new Label(StringConstants.COMMODITY+":");
+		commidity.addStyleName("erp-control-label erp-txt-orange erp-fb");
+		commidityVal = new Label();
+		commidityVal.addStyleName("erp-form-control");
+
+		headgridLayout.addComponent(resourceRef, 0, 0);
+		headgridLayout.addComponent(resourceRefVal, 1, 0);
+		headgridLayout.addComponent(vessel, 2, 0);
+		headgridLayout.addComponent(vesselVal, 3, 0);
+		headgridLayout.addComponent(commidity, 4, 0);
+		headgridLayout.addComponent(commidityVal, 5, 0);
+		mainLayout.addComponent(headgridLayout);
 		// 表单布局放在垂直布局中
 		GridLayout gridLayout = new GridLayout(4, 5);
 		gridLayout.setSpacing(true);
@@ -73,14 +107,14 @@ public class CostConfirmView  extends CustomComponent{
 		Label CostCenter = new Label(StringConstants.Commodity_Ref);
 		CostCenter.addStyleName("erp-form-label");
 		gridLayout.addComponent(CostCenter, 0, 0);
-		CostCenterLabel=new Label();
+		CostCenterLabel = new Label();
 		CostCenterLabel.addStyleName("erp-form-label");
 		gridLayout.addComponent(CostCenterLabel, 1, 0);
 
 		Label Commodity = new Label(StringConstants.Cost_Type);
 		Commodity.addStyleName("erp-form-label");
 		gridLayout.addComponent(Commodity, 2, 0);
-		CommodityLabel=new Label();
+		CommodityLabel = new Label();
 		CommodityLabel.addStyleName("erp-form-label");
 		gridLayout.addComponent(CommodityLabel, 3, 0);
 
@@ -98,21 +132,20 @@ public class CostConfirmView  extends CustomComponent{
 		ChargeTimeLabel.addStyleName("erp-form-label");
 		gridLayout.addComponent(ChargeTimeLabel, 3, 1);
 
-		Label Amount = new Label(StringConstants.AMOUNT); 
+		Label Amount = new Label(StringConstants.AMOUNT);
 		gridLayout.addComponent(Amount, 0, 2);
-		AmountLabel = new Label(); 
+		AmountLabel = new Label();
 		Amount.addStyleName("erp-form-label");
 		AmountLabel.addStyleName("erp-form-label");
 		gridLayout.addComponent(AmountLabel, 1, 2);
 
-		Label Currency = new Label(StringConstants.Currency); 
+		Label Currency = new Label(StringConstants.Currency);
 		gridLayout.addComponent(Currency, 2, 2);
-		CurrencyLabel = new Label(); 
+		CurrencyLabel = new Label();
 		Currency.addStyleName("erp-form-label");
 		CurrencyLabel.addStyleName("erp-form-label");
 		gridLayout.addComponent(CurrencyLabel, 3, 2);
 
-		
 		Label unitPrice = new Label(StringConstants.Unit_Price);
 		gridLayout.addComponent(unitPrice, 0, 3);
 		unitPriceLabel = new Label();
@@ -126,22 +159,20 @@ public class CostConfirmView  extends CustomComponent{
 		quantity.addStyleName("erp-form-label");
 		quantityLabel.addStyleName("erp-form-label");
 		gridLayout.addComponent(quantityLabel, 3, 3);
-		
-		
-		
+
 		Label detail = new Label(StringConstants.Detail);
 		gridLayout.addComponent(detail, 0, 4);
 		detailLabel = new Label();
 		detail.addStyleName("erp-form-label");
 		detailLabel.addStyleName("erp-form-label");
-		gridLayout.addComponent(detailLabel, 1, 4);		
+		gridLayout.addComponent(detailLabel, 1, 4);
 
 		Label paymentMode = new Label(StringConstants.Payment_Mode);
 		gridLayout.addComponent(paymentMode, 2, 4);
 		paymentModeLabel = new Label();
 		paymentModeLabel.addStyleName("erp-form-label");
 		paymentModeLabel.addStyleName("erp-form-label");
-		gridLayout.addComponent(paymentModeLabel, 3, 4);	
+		gridLayout.addComponent(paymentModeLabel, 3, 4);
 
 		// 附件上传主布局
 		VerticalLayout attachmentLayout = new VerticalLayout();
@@ -162,26 +193,26 @@ public class CostConfirmView  extends CustomComponent{
 		attachmentTable.setContainerDataSource(paymentEventFileContainer);
 		attachmentTable.setColumnHeader("fileName", StringConstants.FILE_NAME);
 		attachmentTable.setColumnHeader("upLoadUser", StringConstants.UpLoad_User);
-		attachmentTable.setColumnHeader("uploadTime", StringConstants.File_Upload_Time);		
+		attachmentTable.setColumnHeader("uploadTime", StringConstants.File_Upload_Time);
 		attachmentTable.setColumnHeader("action", StringConstants.ACTION);
 
 		// 文件列表
-		attachmentTable.addGeneratedColumn("upLoadUser", new ColumnGenerator() {			
+		attachmentTable.addGeneratedColumn("upLoadUser", new ColumnGenerator() {
 			@Override
 			public Object generateCell(Table source, Object itemId, Object columnId) {
 				ContractEventFile contractEventFile = (ContractEventFile) itemId;
-				if(contractEventFile.getUpLoadUser()==null)
+				if (contractEventFile.getUpLoadUser() == null)
 					return null;
 				else
 					return new Label(contractEventFile.getUpLoadUser().getUserid());
 			}
 		});
 		SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
-		attachmentTable.addGeneratedColumn("uploadTime", new ColumnGenerator() {			
+		attachmentTable.addGeneratedColumn("uploadTime", new ColumnGenerator() {
 			@Override
 			public Object generateCell(Table source, Object itemId, Object columnId) {
 				ContractEventFile contractEventFile = (ContractEventFile) itemId;
-				if(contractEventFile.getUploadTime()==null)
+				if (contractEventFile.getUploadTime() == null)
 					return null;
 				else
 					return new Label(sdf.format(contractEventFile.getUploadTime()));
@@ -209,67 +240,90 @@ public class CostConfirmView  extends CustomComponent{
 			}
 		});
 
-		attachmentTable.setVisibleColumns("fileName","upLoadUser", "uploadTime", "action");
+		attachmentTable.setVisibleColumns("fileName", "upLoadUser", "uploadTime", "action");
 
-		attachmentLayout.addComponents(name,attachmentTable);
+		attachmentLayout.addComponents(name, attachmentTable);
 		mainLayout.addComponent(attachmentLayout);
 		Panel panel = new Panel();
 		panel.setContent(mainLayout);
 		setCompositionRoot(panel);
 	}
 
-	public void initData(ContractCost contractCost){
+	public void initData(ContractCost contractCost) {
+
 
 		DecimalFormat df = new DecimalFormat("##,###.00"); 
+		
+		// 资源编号
+		String resourceRefNo = "";
+		// 船名
+		String vesselName = "";
+		// 货种
+		String commidityName = "";
+		// 资源编号-LC
+		if (contractCost != null) {
+			// 资源编号-Cost
+			resourceRefNo = contractCost.getContractresource().getResourceRef();
+			// 货       种 -Cost
+			commidityName = contractCost.getContractresource().getCommodity().getShortName();
+			// 船       名-Cost
+			ContractShipmentEvent contractShipmentEvent = contractShipmentEventService.findByContractresourceAndEventName(contractCost.getContractresource(), "Vessel Nomination");
+			if(contractShipmentEvent!= null && contractShipmentEvent.getVessel()!=null){
+				vesselName = contractShipmentEvent.getVessel().getName();
+			}
+		}
+		resourceRefVal.setValue(resourceRefNo);
+	    vesselVal.setValue(vesselName);
+		commidityVal.setValue(commidityName);
+		
 		if(contractCost.getContractresource()!=null)
 			CostCenterLabel.setValue(contractCost.getContractresource().getResourceRef());
-		else if (contractCost.getContract()!=null)
+		else if (contractCost.getContract() != null)
 			CostCenterLabel.setValue(contractCost.getContract().getContractId());
 		else
 			CostCenterLabel.setValue("");
-		
-		
-		if(contractCost.getCostType()!=null)
+
+		if (contractCost.getCostType() != null)
 			CommodityLabel.setValue(contractCost.getCostType().getName());
 		else
 			CommodityLabel.setValue("");
-			
-		if(contractCost.getCompany()!=null)
+
+		if (contractCost.getCompany() != null)
 			CounterpartyLabel.setValue(contractCost.getCompany().getCompanyName());
 		else
 			CounterpartyLabel.setValue("");
-			
-		if(contractCost.getDate()!=null)
+
+		if (contractCost.getDate() != null)
 			ChargeTimeLabel.setValue(contractCost.getDate().toString());
 		else
 			ChargeTimeLabel.setValue("");
-			
-		if(contractCost.getAmount()!=null)
+
+		if (contractCost.getAmount() != null)
 			AmountLabel.setValue(df.format(contractCost.getAmount()));
 		else
 			AmountLabel.setValue("");
-		
-		if(contractCost.getCurrency()!=null)
+
+		if (contractCost.getCurrency() != null)
 			CurrencyLabel.setValue(contractCost.getCurrency().getName());
 		else
 			CurrencyLabel.setValue("");
-		
-		if(contractCost.getDetail()!=null)
+
+		if (contractCost.getDetail() != null)
 			detailLabel.setValue(contractCost.getDetail());
 		else
 			detailLabel.setValue("");
-		
-		if(contractCost.getPaymentTerm()!=null)
+
+		if (contractCost.getPaymentTerm() != null)
 			paymentModeLabel.setValue(contractCost.getPaymentTerm().getName());
 		else
 			paymentModeLabel.setValue("");
-		
-		if(contractCost.getUnit_price() !=null)
+
+		if (contractCost.getUnit_price() != null)
 			unitPriceLabel.setValue(NumberUtils.doubleToString(contractCost.getUnit_price()));
 		else
 			unitPriceLabel.setValue("");
-		
-		if(contractCost.getQuantity() !=null)
+
+		if (contractCost.getQuantity() != null)
 			quantityLabel.setValue(NumberUtils.doubleToString(contractCost.getQuantity()));
 		else
 			quantityLabel.setValue("");
@@ -278,7 +332,8 @@ public class CostConfirmView  extends CustomComponent{
 		attachmentTable.setPageLength(attachmentTable.getItemIds().size());
 		paymentEventFileContainer.removeAllItems();
 		// 查询该cost的附件
-		List<ContractEventFile> list= contractEventFileService.findByEventLinkTypeAndEventLinkId("Cost",contractCost.getId());
+		List<ContractEventFile> list = contractEventFileService.findByEventLinkTypeAndEventLinkId("Cost",
+				contractCost.getId());
 		paymentEventFileContainer.addAll(list);
 
 	}

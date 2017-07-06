@@ -1,4 +1,5 @@
 SELECT
+
     contractresource.id AS 'ID',
     contractall.cost_center_name AS 'COST_CONTER',
     contractresource.resource_ref AS 'B_REF',
@@ -75,6 +76,7 @@ END AS 'B_DOC_Presentation_Status',
  contractall.Discharge_Finish_Date AS 'Discharge_Finish_Date',
  contractresource.latest_ciq_date AS 'B_latest_ciq_date'
 FROM
+
     contractresource
 INNER JOIN (
     SELECT
@@ -180,7 +182,8 @@ LEFT JOIN (
         disport_declaration.resource_id
 ) ship_agent ON ship_agent.resource_id = contractresource.id
 LEFT JOIN commodity ON commodity.id = contractresource.commodity_id
-LEFT JOIN ( 
+LEFT JOIN (
+
     SELECT
         issue_date,
         SUM(weight) AS issue_weight,
@@ -232,6 +235,7 @@ LEFT JOIN (
         cr.id
 ) lc ON contractresource.id = lc.contractresource_id
 LEFT JOIN (
+
     SELECT
         contractresource_id,
         amount
@@ -256,6 +260,7 @@ LEFT JOIN (
         contractresource_id
 ) adjustment_payment ON adjustment_payment.contractresource_id = contractresource.id
 LEFT JOIN (
+
     SELECT
         contractresource_id,
         amount
@@ -268,6 +273,7 @@ LEFT JOIN (
         contractresource_id
 ) final_payment ON final_payment.contractresource_id = contractresource.id
 LEFT JOIN (
+
     SELECT
         contract_cost.contractresource_id,
         contract_cost.id,
@@ -295,6 +301,7 @@ LEFT JOIN (
         contract_cost.contractresource_id
 ) ddstate ON ddstate.contractresource_id = contractresource.id
 LEFT JOIN (
+
     SELECT
         contractresource_id,
         amount
@@ -306,3 +313,48 @@ LEFT JOIN (
     GROUP BY
         contractresource_id
 ) port_charge ON port_charge.contractresource_id = contractresource.id
+LEFT JOIN (
+    SELECT
+        *
+    FROM
+        (
+            SELECT
+                contract.id,
+                contractresource.id AS ci,
+                contractresource.counterparty_resource,
+                contract.regard_counterparty_id,
+                company.company_name AS username,
+                contractresource.price_short_form AS buyPSF
+            FROM
+                contract
+            INNER JOIN contractresource ON contractresource.contract_id = contract.id
+            LEFT JOIN company ON company.id = contract.regard_counterparty_id
+            WHERE
+                contract.role_id = 2
+            AND contractresource.counterparty_resource IS NOT NULL
+        ) t1
+    WHERE
+        NOT EXISTS (
+            SELECT
+                *
+            FROM
+                (
+                    SELECT
+                        contract.id,
+                        contractresource.id AS ci,
+                        contractresource.counterparty_resource,
+                        contract.regard_counterparty_id,
+                        company.company_name AS username,
+                        contractresource.price_short_form AS buyPSF
+                    FROM
+                        contract
+                    INNER JOIN contractresource ON contractresource.contract_id = contract.id
+                    LEFT JOIN company ON company.id = contract.regard_counterparty_id
+                    WHERE
+                        contract.role_id = 2
+                    AND contractresource.counterparty_resource IS NOT NULL
+                ) t2
+            WHERE
+                t2.counterparty_resource = t1.ci
+        )
+) cpidTocsid ON cpidTocsid.counterparty_resource = contractresource.id

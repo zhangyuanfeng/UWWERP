@@ -203,6 +203,7 @@ public class QueryCompanyViewImpl extends CustomComponent implements BaseView, Q
 		    	return new Label(elementData.getCompanyType().getName());
 		    }
 		});
+
 		
 		table.addGeneratedColumn("companyStatus", new ColumnGenerator()
 		{
@@ -215,18 +216,18 @@ public class QueryCompanyViewImpl extends CustomComponent implements BaseView, Q
 		    		return new Label("");
 		    }
 		});
-		
-		table.addGeneratedColumn("supplierCode", new ColumnGenerator()
-		{
-		    @Override
-		    public Object generateCell(final Table source, final Object itemId, Object columnId) {
-		    	Company elementData = (Company) itemId;
-		    	if(elementData.getSupplierCode() != null)
-		    	    return new Label(elementData.getSupplierCode());
-		    	else
-		    		return new Label("");
-		    }
+
+		table.addGeneratedColumn("supplierCode", new ColumnGenerator() {
+			@Override
+			public Object generateCell(final Table source, final Object itemId, Object columnId) {
+				Company elementData = (Company) itemId;
+				if (elementData.getSupplierCode() != null)
+					return new Label(elementData.getSupplierCode());
+				else
+					return new Label("");
+			}
 		});
+
 		
 		table.addGeneratedColumn("cutomerCode", new ColumnGenerator()
 		{
@@ -269,9 +270,14 @@ public class QueryCompanyViewImpl extends CustomComponent implements BaseView, Q
 				return operationLayout;
 		    }
 		});
-		
-		table.setVisibleColumns("companyName", "companyCode", "companyType", "companyStatus", "companyNameCn", "companyAddress", "companyPhone", "companyFax", "companyEmail","supplierCode","cutomerCode","Action");
-		
+
+
+		table.setVisibleColumns("companyName", "companyCode", "companyType", "companyStatus", "companyNameCn",
+				"companyAddress", "companyPhone", "companyFax", "companyEmail", "supplierCode", "cutomerCode",
+				"Action");
+
+
+
 		return table;
 	}
 	
@@ -432,10 +438,13 @@ public class QueryCompanyViewImpl extends CustomComponent implements BaseView, Q
 //		partyListLayout.removeAllComponents();
 		
 		container.removeAllItems();
-		if(companyTypeId == ItemConstants.ITEM_TRADER){
-			table.setVisibleColumns("companyName", "companyCode", "companyType", "companyStatus", "companyNameCn", "companyAddress", "companyPhone", "companyFax", "companyEmail","supplierCode","cutomerCode","Action");
-		}else{
-			table.setVisibleColumns("companyName", "companyCode", "companyType", "companyStatus", "companyNameCn", "companyAddress", "companyPhone", "companyFax", "companyEmail","Action");
+		if (companyTypeId == ItemConstants.ITEM_TRADER) {
+			table.setVisibleColumns("companyName", "companyCode", "companyType", "companyStatus", "companyNameCn",
+					"companyAddress", "companyPhone", "companyFax", "companyEmail", "supplierCode", "cutomerCode",
+					"Action");
+		} else {
+			table.setVisibleColumns("companyName", "companyCode", "companyType", "companyStatus", "companyNameCn",
+					"companyAddress", "companyPhone", "companyFax", "companyEmail", "Action");
 		}
 	}
 

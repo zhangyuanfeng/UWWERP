@@ -66,6 +66,7 @@ public class InvoiceSearchService {
 			sql += " and ci.create_date <= '" + formater.format(request.getEffectiveDateTo()) + "'";
 		if (StringUtils.isNotEmpty(request.getGroupParam()))
 			sql += request.getGroupParam();
+	
 		return jdbcTemplate.query(sql, rowMappernew);
 	}
 }

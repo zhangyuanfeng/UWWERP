@@ -141,7 +141,7 @@ public class ContractPayment implements Serializable, BaseEntity {
 	public void setPaymentStatus(Item paymentStatus) {
 		this.paymentStatus = paymentStatus;
 	}
-
+	
 	public Item getCurrency() {
 		return currency;
 	}
