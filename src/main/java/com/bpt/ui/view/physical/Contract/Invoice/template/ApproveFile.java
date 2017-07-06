@@ -63,7 +63,7 @@ public class ApproveFile {
 		Map<String, Object> map = new HashMap<>();
 
 		SimpleDateFormat sdf = new SimpleDateFormat("yyyy/MM/d");
-		DecimalFormat df = new DecimalFormat("#########.00");
+		DecimalFormat df = new DecimalFormat("##############0.00###");
 
 		// 主项
 		Map<String, String> main = new HashMap<>();
@@ -349,7 +349,7 @@ public class ApproveFile {
 			}
 		}
 		
-		if (partShipmentPCT.compareTo(new BigDecimal(100)) == 0) {
+		if (partShipmentPCT.compareTo(new BigDecimal(100)) != 0) {
 			costTmp = new HashMap<String, String>();
 			costTmpList.add(costTmp);
 /*			if (!incotermsName.equals("")) {
