@@ -355,26 +355,25 @@ public class StreamSourceAsExcelTemplateImpl implements StreamSourceAsExcelTempl
 			// 末行循环复制，新加有效可操作末行
 			if (blockEndCell.getRowIndex() == sheet.getLastRowNum()) 
 				sheet.createRow(iteratorRowNum);
-
 			
 			boolean hasSpaceRow = false;
-			// 复制多行,添加空行
+/*			// 复制多行,添加空行
 			if(stratRowNum < lastRowNum) {
 				hasSpaceRow = true;
 			}
-			
+*/			
 			// 子循环标识name
 			String subiterator_name = "";
 					
 			for (Map<String, String> map : listMap) {
-				// 复制单行,不必添加空行
+/*				// 复制单行,不必添加空行
 				if(hasSpaceRow) {
 					// 空行
 					sheet.shiftRows(iteratorRowNum, sheet.getLastRowNum(), 1);
 					sheet.createRow(iteratorRowNum);
 					iteratorRowNum ++;
 				}
-				
+*/				
 				subiterator_name = map.get("subiterator_name");
 				
 				// 遍历每一行
@@ -619,7 +618,7 @@ public class StreamSourceAsExcelTemplateImpl implements StreamSourceAsExcelTempl
 	@SuppressWarnings("deprecation")
 	private Cell copyCell(Workbook book, Cell sourceCell, Cell targetCell) {
 		// 复制源单元格样式到目的单元格样式
-		targetCell.getCellStyle().cloneStyleFrom(sourceCell.getCellStyle());
+		copyCellStyle(book, sourceCell, targetCell);
 
 		// 评论
 		if (sourceCell.getCellComment() != null) {
@@ -650,6 +649,20 @@ public class StreamSourceAsExcelTemplateImpl implements StreamSourceAsExcelTempl
 		}
 		
 		return targetCell;
+	}
+	
+	/**
+	 * 复制源单元格样式到目的单元格样式 
+	 * 
+	 * @param sourceCell
+	 * @param targetCell
+	 */
+	private void copyCellStyle(Workbook book, Cell sourceCell, Cell targetCell) {
+		CellStyle style = book.createCellStyle();
+		// 克隆出一个 style
+		style.cloneStyleFrom(sourceCell.getCellStyle());    
+
+		targetCell.setCellStyle(style);
 	}
 
 	/**
@@ -749,9 +762,9 @@ public class StreamSourceAsExcelTemplateImpl implements StreamSourceAsExcelTempl
 	private void copyCombineCellRangeList(int copyRowStrat, int copyRowEnd, boolean hasSpaceRow, int copyNum, int changeRowStart) {
 		// 移动间隔
 		int interval = copyRowEnd - copyRowStrat + 1;
-		if (hasSpaceRow)
+/*		if (hasSpaceRow)
 			interval += 1;
-		
+*/		
 		// 被移动行
 		List<List<Integer[]>> move = new ArrayList<List<Integer[]>>();
 		for (int r = changeRowStart; r < rowForCombineCellList.size(); r ++) {
@@ -765,9 +778,9 @@ public class StreamSourceAsExcelTemplateImpl implements StreamSourceAsExcelTempl
 		
 		// 插入复制行
 		for (int i = 0; i< copyNum; i ++) {
-			if (hasSpaceRow)
+/*			if (hasSpaceRow)
 				rowForCombineCellList.add(new ArrayList<Integer[]>());
-			
+*/			
 			for (int r = copyRowStrat + interval * i; 
 					r <= copyRowEnd + interval * i && r < rowForCombineCellList.size(); 
 					r ++) {

@@ -219,7 +219,7 @@ public class ApproveFile {
 		// Quantity Analysis
 //		setParameterList(ItemConstants.ITEM_QUANTITY_COMPONENT, contractresource, map, main, "blList");
 		
-		// 
+		// 如果两个或者多个提单的数据完全一样，显示一套数据
 		distinctParameterList(map);
 
 		if (contractresource.getIncoterms() != null) {
@@ -336,29 +336,33 @@ public class ApproveFile {
 		main.put("${cargoValue}", df.format(totalShipmentValue.setScale(2, BigDecimal.ROUND_HALF_UP)));
 
 		// **PCT OF SHIPMENT VALUE
-		costTmp = new HashMap<String, String>();
-		costTmpList.add(costTmp);
-
-		
 		BigDecimal partShipmentPCT = new BigDecimal(0);
 		if (totalShipmentValue.compareTo(new BigDecimal(0)) > 0) {
 			partShipmentPCT = partShipmentValue.multiply(new BigDecimal(100)).divide(totalShipmentValue, 1,
 					BigDecimal.ROUND_HALF_UP);
 			if (partShipmentPCT.compareTo(new BigDecimal(1)) > 0) {
 				partShipmentPCT = partShipmentPCT.setScale(0, BigDecimal.ROUND_HALF_UP);
+			} else if (partShipmentPCT.compareTo(new BigDecimal(0.1)) >= 0) {
+				partShipmentPCT = partShipmentPCT.setScale(1, BigDecimal.ROUND_HALF_UP);
+			} else {
+				partShipmentPCT = new BigDecimal(0.1).setScale(1, BigDecimal.ROUND_HALF_UP);
 			}
 		}
 		
-//		if (!incotermsName.equals("")) {
-//			String dischargePort = StringUtils.ObjectToString(main.get("${dischargePort}"));
-//			
-//			costTmp.put("${costCenter}", 
-//					partShipmentPCT.toString() + "PCT OF "+ incotermsName + (dischargePort.equals("") ? "" : " " + dischargePort));
-//		}
-//		else 
-			costTmp.put("${costCenter}", partShipmentPCT.toString() + "PCT OF SHIPMENT VALUE");
-		
-		costTmp.put("${costAmount}", df.format(partShipmentValue));
+		if (partShipmentPCT.compareTo(new BigDecimal(100)) == 0) {
+			costTmp = new HashMap<String, String>();
+			costTmpList.add(costTmp);
+/*			if (!incotermsName.equals("")) {
+				String dischargePort = StringUtils.ObjectToString(main.get("${dischargePort}"));
+				
+				costTmp.put("${costCenter}", 
+						partShipmentPCT.toString() + "PCT OF "+ incotermsName + (dischargePort.equals("") ? "" : " " + dischargePort));
+			}
+			else 
+*/				costTmp.put("${costCenter}", partShipmentPCT.toString() + "PCT OF SHIPMENT VALUE");
+			
+			costTmp.put("${costAmount}", df.format(partShipmentValue));
+		}
 		
 		// Cost Total Amount
 		costTmp = new HashMap<String, String>();
