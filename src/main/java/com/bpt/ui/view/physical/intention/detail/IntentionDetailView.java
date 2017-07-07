@@ -19,6 +19,7 @@ import org.activiti.engine.repository.ProcessDefinition;
 import org.activiti.engine.task.Task;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
+import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
 
 import com.bpt.configure.FtpHelper;
@@ -88,7 +89,7 @@ import com.vaadin.ui.Upload;
 import com.vaadin.ui.VerticalLayout;
 
 @Component
-@UIScope
+@Scope("prototype")
 @SuppressWarnings("serial")
 public class IntentionDetailView extends CustomComponent {
 	@Autowired
