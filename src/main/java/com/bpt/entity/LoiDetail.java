@@ -1,5 +1,7 @@
 package com.bpt.entity;
 
+import java.util.Date;
+
 import javax.persistence.Entity;
 import javax.persistence.FetchType;
 import javax.persistence.GeneratedValue;
@@ -8,6 +10,7 @@ import javax.persistence.Id;
 import javax.persistence.JoinColumn;
 import javax.persistence.ManyToOne;
 import javax.persistence.Table;
+import javax.persistence.Transient;
 
 import com.bpt.aop.history.BaseEntity;
 
@@ -42,6 +45,25 @@ public class LoiDetail implements BaseEntity {
 	@ManyToOne(fetch = FetchType.EAGER)
 	@JoinColumn(name = "loi_issued_by")
 	private Company issuer;
+	
+	@Transient
+	private Commodity commodity;
+	@Transient
+	private Ship vessel;
+	@Transient
+	private ContractShipmentEvent movement;
+	@Transient
+	private Date blDate;
+	@Transient
+	private String blAmount;
+	@Transient
+	private Company agent;
+	@Transient
+	private Company agentNomination;
+	@Transient
+	private Company lcCounterparty;
+	@Transient
+	private Item lcStatus;
 
 	public Integer getId() {
 		return id;
@@ -97,6 +119,78 @@ public class LoiDetail implements BaseEntity {
 
 	public void setIssuer(Company issuer) {
 		this.issuer = issuer;
+	}
+
+	public Commodity getCommodity() {
+		return commodity;
+	}
+
+	public void setCommodity(Commodity commodity) {
+		this.commodity = commodity;
+	}
+
+	public Ship getVessel() {
+		return vessel;
+	}
+
+	public void setVessel(Ship vessel) {
+		this.vessel = vessel;
+	}
+
+	public ContractShipmentEvent getMovement() {
+		return movement;
+	}
+
+	public void setMovement(ContractShipmentEvent movement) {
+		this.movement = movement;
+	}
+
+	public Date getBlDate() {
+		return blDate;
+	}
+
+	public void setBlDate(Date blDate) {
+		this.blDate = blDate;
+	}
+
+	public String getBlAmount() {
+		return blAmount;
+	}
+
+	public void setBlAmount(String blAmount) {
+		this.blAmount = blAmount;
+	}
+
+	public Company getAgent() {
+		return agent;
+	}
+
+	public void setAgent(Company agent) {
+		this.agent = agent;
+	}
+
+	public Company getAgentNomination() {
+		return agentNomination;
+	}
+
+	public void setAgentNomination(Company agentNomination) {
+		this.agentNomination = agentNomination;
+	}
+
+	public Company getLcCounterparty() {
+		return lcCounterparty;
+	}
+
+	public void setLcCounterparty(Company lcCounterparty) {
+		this.lcCounterparty = lcCounterparty;
+	}
+
+	public Item getLcStatus() {
+		return lcStatus;
+	}
+
+	public void setLcStatus(Item lcStatus) {
+		this.lcStatus = lcStatus;
 	}
 
 	@Override

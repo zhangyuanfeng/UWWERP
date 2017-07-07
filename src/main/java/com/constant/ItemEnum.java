@@ -42,6 +42,10 @@ public class ItemEnum {
 	// Company Type
 	public Content COMMERCIAL_TRADER = new Content ("Company Type","Commercial Trader");
 	
+	// Contract Event
+	public Content VESSEL_NOMINATION = new Content ("Contract Event","Vessel Nomination");
+	public Content VESSEL_MOVEMENT = new Content ("Contract Event","Vessel Movement");
+	
 	@Autowired
 	private ItemService itemSvc;
 	@Autowired

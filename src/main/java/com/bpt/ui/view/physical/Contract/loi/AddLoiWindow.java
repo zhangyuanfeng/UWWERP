@@ -11,7 +11,6 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-import java.util.UUID;
 import java.util.Vector;
 
 import javax.annotation.PostConstruct;
@@ -19,6 +18,7 @@ import javax.annotation.PostConstruct;
 import org.activiti.engine.FormService;
 import org.activiti.engine.RepositoryService;
 import org.activiti.engine.repository.ProcessDefinition;
+import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 import org.springframework.context.annotation.Scope;
@@ -29,15 +29,16 @@ import com.bpt.configure.FtpSource;
 import com.bpt.entity.BLDDMapping;
 import com.bpt.entity.Company;
 import com.bpt.entity.Contract;
+import com.bpt.entity.ContractAmend;
 import com.bpt.entity.ContractEventFile;
 import com.bpt.entity.ContractShipmentEvent;
-import com.bpt.entity.ContractStatus;
 import com.bpt.entity.Contractresource;
 import com.bpt.entity.DisportDeclaration;
 import com.bpt.entity.Item;
 import com.bpt.entity.Ladingbill;
 import com.bpt.entity.LcResourceMapping;
 import com.bpt.entity.Loi;
+import com.bpt.entity.LoiDetail;
 import com.bpt.entity.Port;
 import com.bpt.entity.User;
 import com.bpt.service.BLDDMappingService;
@@ -47,31 +48,24 @@ import com.bpt.service.ContractShipmentEventService;
 import com.bpt.service.ContractresourceService;
 import com.bpt.service.DisportDeclarationService;
 import com.bpt.service.ItemService;
-import com.bpt.service.LCResourceHistService;
 import com.bpt.service.LCResourceService;
 import com.bpt.service.LoiService;
 import com.bpt.ui.component.ERPPanel;
 import com.bpt.ui.component.MessageBox;
 import com.bpt.ui.view.physical.Contract.ContractDetail;
-import com.bpt.ui.view.physical.Contract.ContractView;
-import com.bpt.ui.view.physical.Contract.loi.template.ExcelTemplate;
-import com.bpt.ui.view.physical.Contract.loi.template.IssueContactSheet;
-import com.bpt.util.FileUtil;
 import com.bpt.util.FtpFileReceiver;
 import com.bpt.util.NotificationUtil;
+import com.bpt.util.NumberUtils;
 import com.bpt.util.ObjectUtils;
 import com.constant.ItemConstants;
+import com.constant.ItemEnum;
 import com.constant.StringConstants;
-import com.vaadin.data.Validator.InvalidValueException;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.server.FileDownloader;
 import com.vaadin.server.FontAwesome;
 import com.vaadin.server.StreamResource;
 import com.vaadin.server.VaadinSession;
 import com.vaadin.ui.AbstractSelect.ItemCaptionMode;
-import com.vaadin.ui.Table.ColumnGenerator;
-import com.vaadin.ui.Upload.SucceededEvent;
-import com.vaadin.ui.Upload.SucceededListener;
 import com.vaadin.ui.Alignment;
 import com.vaadin.ui.Button;
 import com.vaadin.ui.ComboBox;
@@ -80,9 +74,12 @@ import com.vaadin.ui.HorizontalLayout;
 import com.vaadin.ui.Label;
 import com.vaadin.ui.Panel;
 import com.vaadin.ui.Table;
+import com.vaadin.ui.Table.ColumnGenerator;
 import com.vaadin.ui.TextField;
 import com.vaadin.ui.UI;
 import com.vaadin.ui.Upload;
+import com.vaadin.ui.Upload.SucceededEvent;
+import com.vaadin.ui.Upload.SucceededListener;
 import com.vaadin.ui.VerticalLayout;
 import com.vaadin.ui.Window;
 
@@ -162,29 +159,113 @@ public class AddLoiWindow extends Window {
 		this.loi = loi;
 		this.contract = loi.getContract();
 		
-		Map<String, Company> selectedMap = new HashMap<String, Company>();
-		
-		Item vnEvent = new Item();
-		vnEvent.setId(ItemConstants.ITEM_VESSEL_NOMINATION);
+		List<LoiDetail> loiDetailList = new ArrayList<>();
 		
 		List<Contractresource> contractresourceList = contractresourceService.findByContract(contract);
 		if (!ObjectUtils.isEmpty(contractresourceList)) {
+			Item nominationEvent = ItemEnum.getInstance().VESSEL_NOMINATION.getItem();
+			Item movementEvent = ItemEnum.getInstance().VESSEL_MOVEMENT.getItem();
+			
+			// 收集数据
 			for (Contractresource contractresource : contractresourceList) {
+				LoiDetail detailtmp = new LoiDetail();
 				
-				List<ContractShipmentEvent> mvList = contractShipmentEventService.findByContractresourceAndEventId((Contractresource) resourceValue.getValue(), vnEvent);
-				if(mvList.size() > 0 && mvList.get(0).getVessel()!=null){
-					vesselValue.setValue(mvList.get(0).getVessel().getName());
-				}else{
-					vesselValue.setValue("");
+				detailtmp.setCommodity(contractresource.getCommodity());
+				
+				List<ContractShipmentEvent> shipmentEventList = 
+						contractShipmentEventService.findByContractresourceAndEventId(contractresource, nominationEvent);
+				if(!ObjectUtils.isEmpty(shipmentEventList)){
+					for (ContractShipmentEvent shipmentEvent : shipmentEventList) {
+						if (detailtmp.getVessel() == null) {
+							detailtmp.setVessel(shipmentEvent.getVessel());
+						}
+					}
 				}
+				
+				shipmentEventList = contractShipmentEventService.findByContractresourceAndEventId(contractresource, movementEvent);
+				if(!ObjectUtils.isEmpty(shipmentEventList)){
+					detailtmp.setMovement(shipmentEventList.get(0));
+				}
+				
+				StringBuffer key = new StringBuffer(contractresource.getId());
+				
 				List<DisportDeclaration> ddList = disportDeclarationService.findByResourceCounterpartyResource(contractresource);
+				if (!ObjectUtils.isEmpty(ddList)) {
+					for(DisportDeclaration dd : ddList) {
+						LoiDetail loiDetail = new LoiDetail();
+						
+						BeanUtils.copyProperties(detailtmp, loiDetail);
+						
+						loiDetail.setDisport(dd.getPort());
+						
+						StringBuffer blAmount = new StringBuffer();
+						
+						key.append("_")
+						.append(dd.getPort() == null ? "" : dd.getPort().getId().toString());
+						
+						List<BLDDMapping> blddList = blDDMappingService.findByDisportDeclaration(dd);
+						if (!ObjectUtils.isEmpty(ddList)) {
+							for(BLDDMapping bldd : blddList) {
+								Ladingbill bl = bldd.getBl();
+								if(bl != null){
+									loiDetail.setBlDate(bl.getIssueDate());
+								}
+								
+								Company counterparty = null;
+								
+								if(loiDetail.getDeliver() == null
+										&& bldd.getDisportDeclaration().getResource() != null
+										&& bldd.getDisportDeclaration().getResource().getContract() != null){
+									Contractresource resource = bldd.getDisportDeclaration().getResource();
+									counterparty = resource.getContract().getCounterpartyId();
+											
+									Contract sellContract = bldd.getDisportDeclaration().getResource().getContract();
+									
+									loiDetail.setLcCounterparty(sellContract.getCounterpartyId());
+									
+									List<LcResourceMapping> lcResourceMappings = lcResourceService.findByResource(resource);
+									for(LcResourceMapping lcMap:lcResourceMappings){
+										if(lcMap.getLetterofcredit().getStatus().getId()!=ItemConstants.ITEM_LC_BANK_Cancel &&
+												lcMap.getLetterofcredit().getStatus().getId()!=ItemConstants.ITEM_LC_BANK_REJECT){
+											loiDetail.setLcStatus(lcMap.getLetterofcredit().getStatus());
+										}
+									}
+									
+									loiDetail.setIssuer(sellContract.getCounterpartyId());
+									loiDetail.setDeliver(sellContract.getCounterpartyId());
+								}
+								
+								key.append("_")
+								.append(counterparty == null ? "" : counterparty.getId().toString());
+								
+								counterpartyMap.put(key, counterparty);
+								
+								
+								blAmount.append(blAmount.length() == 0 ? "" : "/")
+								.append(NumberUtils.numberToString(bldd.getAmount()));
+							}
+						}
+						
+						loiDetail.setBlAmount(blAmount.toString());
+						
+						if(dd.getDisportAgent() != null) {
+							loiDetail.setAgent(dd.getDisportAgent());
+						}
+						
+						if(dd.getAgentNominator() != null){
+							loiDetail.setAgentNomination(dd.getAgentNominator());
+						}
+						
+						loiDetailList.add(loiDetail);
+					}
+				}
 			}
+			/*
+			 * 
+			 */
 		}
 		
-		
 		List<Contractresource> ContractresourceList = contractresourceService.findByContract(contract);
-		
-		
 		resourceContainer.removeAllItems();
 		resourceContainer.addAll(ContractresourceList);
 		
