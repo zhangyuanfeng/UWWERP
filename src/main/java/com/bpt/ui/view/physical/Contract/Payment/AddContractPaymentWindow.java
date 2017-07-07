@@ -22,6 +22,8 @@ import org.activiti.engine.runtime.ProcessInstance;
 import org.activiti.engine.task.Task;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
+import org.springframework.util.ObjectUtils;
+
 import com.bpt.configure.FtpHelper;
 import com.bpt.configure.FtpSource;
 import com.bpt.entity.BankAccount;
@@ -91,7 +93,6 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 	private ComboBox CounterpartyValue;
 	private ComboBox OperationUserValue;
 	private TextField AmountValue;
-	private Item currencyItem;
 	private ComboBox CurrencyValue;
 	private ComboBox PaymentTermsValue;
 	private ComboBox LCValue;
@@ -309,14 +310,10 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 		currencyValueContainer.addAll(currencyValueList);
 		CurrencyValue.setContainerDataSource(currencyValueContainer);
 		CurrencyValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
-		CurrencyValue.setEnabled(true);
+		CurrencyValue.setEnabled(false);
 		CurrencyValue.setItemCaptionPropertyId("name");
 		CurrencyValue.setNullSelectionAllowed(false);
 		gridLayout.addComponent(CurrencyValue, 3, 1);
-		
-		Item USD = itemService.findByItemGroupAndName(currencyValueGroup, "USD");
-		CurrencyValue.select(USD);
-
 		
 		Label PaymentTerms = new Label(StringConstants.Payment_Terms);
 		PaymentTerms.setVisible(false);
@@ -332,21 +329,17 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 		PaymentTermsValue.setItemCaptionPropertyId("name");
 		gridLayout.addComponent(PaymentTerms, 4, 1);
 		gridLayout.addComponent(PaymentTermsValue, 5, 1);
-
-		
 		
 		Label estimatePaymentDate = new Label(StringConstants.Payment_Due_Date);
 		estimatePaymentDateValue = new DateField();
 		estimatePaymentDateValue.setDateFormat("yyyy-MM-dd");
 		gridLayout.addComponent(estimatePaymentDate, 0, 2);
 		gridLayout.addComponent(estimatePaymentDateValue, 1, 2);
-		
 
 		Label RequestDate = new Label(StringConstants.Request_Date);
 		requestDateValue = new Label();
 //		gridLayout.addComponent(RequestDate, 2, 2);
 //		gridLayout.addComponent(requestDateValue, 3, 2);
-		
 		
 		Label Status = new Label(StringConstants.STATUS);
 		gridLayout.addComponent(Status, 4, 2);
@@ -413,8 +406,12 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 			Company company = null;
 			if (CounterpartyValue.getValue() != null)
 				company = (Company) CounterpartyValue.getValue();
+			
+			Item currency = null;
+			if (CurrencyValue.getValue() != null)
+				currency = (Item) CurrencyValue.getValue();
 
-			addContractPaymentDetailWindow.initData(contract, PaymentDetailList, company);
+			addContractPaymentDetailWindow.initData(contract, PaymentDetailList, company, currency);
 			addContractPaymentDetailWindow.setWidth("800px");
 			UI.getCurrent().addWindow(addContractPaymentDetailWindow);
 		});
@@ -1087,7 +1084,6 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 		table.setPageLength(table.getItemIds().size());
 		if (contractPayment.getCurrency() != null) {
 			CurrencyValue.setValue(contractPayment.getCurrency());
-			currencyItem = contractPayment.getCurrency();
 		}
 
 		PaymentRefValue.setValue(contractPayment.getPaymentRef());
@@ -1247,7 +1243,6 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 		Double amount = 0.0;
 		for (ContractPaymentDetail paymentDetail : PaymentDetailList) {
 			CurrencyValue.setValue(paymentDetail.getCurrency());
-			currencyItem = paymentDetail.getCurrency();
 			amount = amount + paymentDetail.getAmount();
 			contractInvoiceContainer.addBean(paymentDetail);
 		}
@@ -1256,6 +1251,11 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 	}
 
 	public void initEditPaymentData(List<ContractPaymentDetail> PaymentDetailList) {
+		if (!ObjectUtils.isEmpty(PaymentDetailList)) {
+			CurrencyValue.clear();
+//			CounterpartyValue.clear();
+		}
+		
 		Set<Integer> existSet = new HashSet<Integer>();
 		for (ContractPaymentDetail paymentOldDetail : this.PaymentDetailList) {
 			existSet.add(paymentOldDetail.getContractInvoice().getId());
@@ -1442,13 +1442,13 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 			contractPaymentDetailService.delete(PaymentDetail);
 		}
 		table.removeItem(rowId);
-		Double totalAmount = 0.0;
+		/*Double totalAmount = 0.0;
 		for (Iterator<?> ids = table.getItemIds().iterator(); ids.hasNext();) {
 			int iid = (Integer) ids.next();
 			com.vaadin.data.Item items = table.getItem(iid);
 			TextField payAmountSelect = (TextField) (items.getItemProperty("payAmount").getValue());
 			totalAmount += NumberUtils.parseDouble(payAmountSelect.getValue());
-		}
+		}*/
 		for (ContractPaymentDetail PaymentDetailOld : PaymentDetailList) {
 			if (PaymentDetailOld.getContractInvoice().getId() == new Integer(contractInvoiceid.getValue()).intValue()) {
 				PaymentDetailList.remove(PaymentDetailOld);
@@ -1460,6 +1460,11 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 		//AmountValue.setValue(NumberUtils.doubleToString(totalAmount));
 		table.setPageLength(table.getItemIds().size());
 
+		if (table.getItemIds().size() == 0) {
+			CurrencyValue.clear();
+//			CounterpartyValue.clear();
+			payRoleBox.clear();
+		}
 	}
 
 	public Contract getContract() {
