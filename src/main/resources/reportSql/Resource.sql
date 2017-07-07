@@ -24,8 +24,8 @@ INNER JOIN (
         shipcse.dwt
     FROM
         contract
-    INNER JOIN company ON company.id = contract.regard_counterparty_id
-    INNER JOIN company_team ON company_team.id = contract.cost_center
+    LEFT JOIN company ON company.id = contract.regard_counterparty_id
+    LEFT JOIN company_team ON company_team.id = contract.cost_center
     LEFT JOIN (
         SELECT DISTINCT
             (
