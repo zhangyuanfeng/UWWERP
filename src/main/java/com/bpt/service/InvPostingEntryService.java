@@ -92,6 +92,7 @@ public class InvPostingEntryService {
 			"join company c on c.id = ci.counterparty_id "+
 			"join item ccy on ccy.id = ci.currency "+
 			"join item inv_type on inv_type.id = ci.invoice_type_id ";
+	
 	public void save(ArApIntegrationData data) {
 		invPostingEntryRepo.save(data);
 	}

@@ -73,6 +73,10 @@ public class ContractAmendService {
 		contractAmendRepository.delete(id);
 	}
 	
+	public void delete(ContractAmend id) {
+		contractAmendRepository.delete(id);
+	}
+	
 	public Integer findMaxVersion(Contract contract){
 		return contractAmendRepository.findMaxVersionByContract(contract);
 	}

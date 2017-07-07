@@ -2472,9 +2472,9 @@ public class ContractDetailMainView extends CustomComponent {
 		regardCounterparty.setContentMode(ContentMode.HTML);
 		regardCounterparty.setValue(null);
 		if (contract.getRegardCounterpartyId() != null) {
-			String txt = contract.getRegardCounterpartyId().getCompanyNameCn();
-			if (amendContract != null) {
-				String amendTxt = amendContract.getRegardCounterpartyId().getCompanyNameCn();
+			String txt = contract.getRegardCounterpartyId().getCompanyName();
+			if (amendContract != null && amendContract.getRegardCounterpartyId()!=null) {
+				String amendTxt = amendContract.getRegardCounterpartyId().getCompanyName();
 				regardCounterparty.setValue(this.getAmend(txt, amendTxt));
 
 			} else {
