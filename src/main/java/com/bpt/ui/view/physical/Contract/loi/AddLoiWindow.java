@@ -59,6 +59,7 @@ import com.bpt.ui.view.physical.Contract.loi.template.IssueContactSheet;
 import com.bpt.util.FileUtil;
 import com.bpt.util.FtpFileReceiver;
 import com.bpt.util.NotificationUtil;
+import com.bpt.util.ObjectUtils;
 import com.constant.ItemConstants;
 import com.constant.StringConstants;
 import com.vaadin.data.Validator.InvalidValueException;
@@ -113,6 +114,8 @@ public class AddLoiWindow extends Window {
 	@Autowired
 	private ContractEventFileService contractEventFileService;
 	
+	private VerticalLayout cardLayout;
+	
 	private ComboBox resourceValue;
 	private Label vesselValue;
 	private Label brandValue;
@@ -159,7 +162,29 @@ public class AddLoiWindow extends Window {
 		this.loi = loi;
 		this.contract = loi.getContract();
 		
+		Map<String, Company> selectedMap = new HashMap<String, Company>();
+		
+		Item vnEvent = new Item();
+		vnEvent.setId(ItemConstants.ITEM_VESSEL_NOMINATION);
+		
+		List<Contractresource> contractresourceList = contractresourceService.findByContract(contract);
+		if (!ObjectUtils.isEmpty(contractresourceList)) {
+			for (Contractresource contractresource : contractresourceList) {
+				
+				List<ContractShipmentEvent> mvList = contractShipmentEventService.findByContractresourceAndEventId((Contractresource) resourceValue.getValue(), vnEvent);
+				if(mvList.size() > 0 && mvList.get(0).getVessel()!=null){
+					vesselValue.setValue(mvList.get(0).getVessel().getName());
+				}else{
+					vesselValue.setValue("");
+				}
+				List<DisportDeclaration> ddList = disportDeclarationService.findByResourceCounterpartyResource(contractresource);
+			}
+		}
+		
+		
 		List<Contractresource> ContractresourceList = contractresourceService.findByContract(contract);
+		
+		
 		resourceContainer.removeAllItems();
 		resourceContainer.addAll(ContractresourceList);
 		

@@ -39,6 +39,8 @@ public class ItemEnum {
 	
 	public Content PRICE_COMPONENT_TYPE_QUANTITY_COMPONENT = new Content ("Quantity Component","Price Component Type");
 	
+	// Company Type
+	public Content COMMERCIAL_TRADER = new Content ("Company Type","Commercial Trader");
 	
 	@Autowired
 	private ItemService itemSvc;
