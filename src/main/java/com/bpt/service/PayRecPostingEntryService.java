@@ -135,7 +135,7 @@ public class PayRecPostingEntryService {
 			try{
 				data.setAccount(FinIntegrationUtil.getArApAccount(cp.getPayRole().getName(), invType));
 				
-				data.setDescription(FinIntegrationUtil.getDescription(cp.getPayRole().getName(), contractRole.getId(), resourceNo, invType, vessel));
+				data.setDescription(FinIntegrationUtil.getPayRecDescription(cp.getPayRole().getName(), contractRole.getId(), resourceNo, invType, vessel));
 				
 				data.setPostFlag(PostFlagConst.Pending_File_Gen);
 		

@@ -1,10 +1,12 @@
 package com.bpt.service;
-
+/**
+ * Assumption Cost Type Under 1 Invoice is the same
+ */
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.Date;
 import java.util.List;
+import java.util.stream.Collectors;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.dao.DataIntegrityViolationException;
@@ -14,6 +16,10 @@ import org.springframework.jdbc.core.RowMapper;
 import org.springframework.stereotype.Service;
 
 import com.bpt.entity.ArApIntegrationData;
+import com.bpt.entity.ContractCost;
+import com.bpt.entity.ContractInvoice;
+import com.bpt.entity.ContractInvoiceDetail;
+import com.bpt.entity.Item;
 import com.bpt.fin.integration.FinIntegrationDocTypeNotDefinedException;
 import com.bpt.fin.integration.FinIntegrationInvTypeNotDefinedException;
 import com.bpt.fin.integration.FinIntegrationResourceRefNotDefinedException;
@@ -29,13 +35,22 @@ public class InvPostingEntryService {
 	private JdbcTemplate query;
 	@Autowired 
 	private InvPostingEntryRepo invPostingEntryRepo;
-
+	@Autowired
+	private CompanyService companySvc;
+	@Autowired
+	private ContractInvoiceService ciSvc;
+	@Autowired
+	private ContractCostService ccSvc;
+	@Autowired
+	private ContractInvoiceDetailService cidSvc;
+	
 	private static String sql = "SELECT "+
 			"pr.name as doc_type, "+
 			"ci.create_date as inv_date, "+
 			"ci.invoice_ref as inv_no, "+
 			"res_ref.resource_ref as resource_no, "+
 			"res_ref.role_id as role_id, "+
+			"c.id as company_id, "+
 			"case when res_ref.role_id = 1 then c.supplier_code else NULL end as vendor_code, "+
 			"case when res_ref.role_id = 2 then c.cutomer_code else null end as customer_code, "+
 			"inv_type.name as inv_type,    "+
@@ -105,10 +120,19 @@ public class InvPostingEntryService {
 		
 		//result.addAll(invPostingEntryRepo.findby)
 		for(ArApIntegrationData d : result){
+			ContractInvoice ci = ciSvc.findByInvoiceRef(d.getInvNo());
+			List<ContractInvoiceDetail> cidList = cidSvc.findByContractInvoice(ci);
+			
+			//find all the contract cost under the inovice
+			List<ContractCost> ccList = cidList.stream().map(i -> i.getContractCost()).distinct().collect(Collectors.toList());
+			//find the first cost type
+			Item costType = ccList.stream().map(cc -> cc.getCostType()).findFirst().get();
+			
+			
 			try {
 				d.setPhase(FinIntegrationUtil.getPhase(d.getInvType()));
 				d.setArapAccount(FinIntegrationUtil.getArApAccount(d.getDocType(), d.getInvType()));
-				d.setDescription(FinIntegrationUtil.getDescription(d.getDocType(),d.getRoleId(), d.getResourceNo(), d.getInvType(), d.getVessel()));
+				d.setDescription(FinIntegrationUtil.getDescription(d),costType); //(d.getDocType(),d.getRoleId(), d.getResourceNo(), d.getInvType(), d.getVessel()));
 				
 				d.setPostFlag(PostFlagConst.Pending_File_Gen);
 			} catch (FinIntegrationVesselNotDefinedException | FinIntegrationResourceRefNotDefinedException
@@ -143,7 +167,7 @@ public class InvPostingEntryService {
 			try {
 				d.setPhase(FinIntegrationUtil.getPhase(d.getInvType()));
 				d.setArapAccount(FinIntegrationUtil.getArApAccount(d.getDocType(), d.getInvType()));
-				d.setDescription(FinIntegrationUtil.getDescription(d.getDocType(),d.getRoleId(), d.getResourceNo(), d.getInvType(), d.getVessel()));
+				d.setDescription(FinIntegrationUtil.getDescription(d));//(d.getDocType(),d.getRoleId(), d.getResourceNo(), d.getInvType(), d.getVessel()));
 			} catch (FinIntegrationVesselNotDefinedException | FinIntegrationResourceRefNotDefinedException
 					| FinIntegrationInvTypeNotDefinedException | FinIntegrationDocTypeNotDefinedException e) {
 				d.setPostFlag(e.getErrorCode());
@@ -164,10 +188,12 @@ public class InvPostingEntryService {
 			List<ArApIntegrationData> result = query.query(sql,rm);
 			if(result.size()>0){
 				ArApIntegrationData d = result.get(0);
+				
+				
 				try {
 					ds.setPhase(FinIntegrationUtil.getPhase(d.getInvType()));
 					ds.setArapAccount(FinIntegrationUtil.getArApAccount(d.getDocType(), d.getInvType()));
-					ds.setDescription(FinIntegrationUtil.getDescription(d.getDocType(),d.getRoleId(), d.getResourceNo(), d.getInvType(), d.getVessel()));
+					ds.setDescription(FinIntegrationUtil.getDescription(d),companySvc.finby); //(d.getDocType(),d.getRoleId(), d.getResourceNo(), d.getInvType(), d.getVessel()));
 					
 					ds.setPostFlag(PostFlagConst.Pending_File_Gen);
 				} catch (FinIntegrationVesselNotDefinedException | FinIntegrationResourceRefNotDefinedException

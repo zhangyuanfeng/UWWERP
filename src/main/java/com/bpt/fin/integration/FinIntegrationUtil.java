@@ -1,5 +1,8 @@
 package com.bpt.fin.integration;
 
+import com.bpt.entity.ArApIntegrationData;
+import com.bpt.entity.Item;
+
 public class FinIntegrationUtil {
 	public static String getArApAccount(String docType, String invType) throws FinIntegrationDocTypeNotDefinedException, FinIntegrationInvTypeNotDefinedException{
 		String ret = null;
@@ -33,14 +36,28 @@ public class FinIntegrationUtil {
 		ret = prefix+appendix;
 		return ret;
 	}
-	public static String getDescription(String docType,Integer roleId, String resourceRef,String invType, String vessel) throws FinIntegrationVesselNotDefinedException, FinIntegrationResourceRefNotDefinedException, FinIntegrationInvTypeNotDefinedException{
+	public static String getDescription (ArApIntegrationData d,Item costType)//(String docType,Integer roleId, String resourceRef,String invType, String vessel) 
+			throws FinIntegrationVesselNotDefinedException, 
+			FinIntegrationResourceRefNotDefinedException, 
+			FinIntegrationInvTypeNotDefinedException{
+		String docType = d.getDocType();
+		Integer roleId = d.getRoleId();
+		String resourceRef = d.getResourceNo();
+		String invType = d.getInvType();
+		String vessel = d.getVessel();
+		Integer companyId = d.getCompanyId();
+
+		//Inv, Debit, Credit Note
+		d.getInvType();
+		
+		
 		if (vessel == null || vessel.isEmpty()){
 			throw new FinIntegrationVesselNotDefinedException();
 		}
 		if(resourceRef == null || resourceRef.isEmpty()){
 			throw new FinIntegrationResourceRefNotDefinedException();
 		}
-		
+
 		String appendixA = null;
 		if(roleId==1){
 			appendixA = "Imp";

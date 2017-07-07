@@ -9,6 +9,7 @@ import javax.persistence.GenerationType;
 import javax.persistence.Id;
 import javax.persistence.Temporal;
 import javax.persistence.TemporalType;
+import javax.persistence.Transient;
 @Entity(name = "inv_posting_entry")
 public class ArApIntegrationData extends FinIntegrationBase {
 	@Id
@@ -26,6 +27,10 @@ public class ArApIntegrationData extends FinIntegrationBase {
 	private String resourceNo;
 	@Column(name = "role_id")
 	private Integer roleId;
+	
+	@Transient
+	private Integer companyId;
+	
 	@Column(name = "customer_code")
 	private String customerCode;
 	@Column(name = "vendor_code")
@@ -85,6 +90,7 @@ public class ArApIntegrationData extends FinIntegrationBase {
 			String invNo,
 			String resourceNo,
 			Integer roleId,
+			Integer companyId,
 			String customerCode,
 			String vendorCode,
 			String invType,
@@ -112,6 +118,7 @@ public class ArApIntegrationData extends FinIntegrationBase {
 		setInvNo(invNo);
 		setResourceNo(resourceNo);
 		setRoleId(roleId);
+		setCompanyId(companyId);
 		setCustomerCode(customerCode);
 		setVendorCode(vendorCode);
 		setInvType(invType);
@@ -320,6 +327,12 @@ public class ArApIntegrationData extends FinIntegrationBase {
 
 	public void setRoleId(Integer roleId) {
 		this.roleId = roleId;
+	}
+	public Integer getCompanyId() {
+		return companyId;
+	}
+	public void setCompanyId(Integer companyId) {
+		this.companyId = companyId;
 	}
 	
 }
