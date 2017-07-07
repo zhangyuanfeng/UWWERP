@@ -12,13 +12,16 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 
 import com.bpt.entity.Company;
+import com.bpt.entity.CompanyDepartment;
 import com.bpt.entity.CompanyTeam;
 import com.bpt.entity.Contract;
 import com.bpt.entity.ContractStatus;
 import com.bpt.entity.Item;
 import com.bpt.entity.ItemGroup;
 import com.bpt.entity.User;
+import com.bpt.service.CompanyDepartmentService;
 import com.bpt.service.CompanyService;
+import com.bpt.service.CompanyTeamService;
 import com.bpt.service.ContractService;
 import com.bpt.service.ContractStatusService;
 import com.bpt.service.ItemService;
@@ -39,6 +42,7 @@ import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.navigator.ViewChangeListener.ViewChangeEvent;
 import com.vaadin.server.FontAwesome;
 import com.vaadin.server.VaadinSession;
+import com.vaadin.shared.ui.datefield.Resolution;
 import com.vaadin.spring.annotation.SpringView;
 import com.vaadin.ui.AbstractSelect.ItemCaptionMode;
 import com.vaadin.ui.Alignment;
@@ -75,6 +79,8 @@ public class IntentionDetailAddView extends CustomComponent implements BaseView 
 	private UserMemeberService userMemberService;
 	@Autowired
 	private ApplicationContext context;
+	@Autowired
+	private CompanyTeamService companyTeamService;
 
 	private TextField intentionRef = new TextField();
 	private OptionGroup roleValue = new OptionGroup();
@@ -83,6 +89,8 @@ public class IntentionDetailAddView extends CustomComponent implements BaseView 
 	private ComboBox operationUserBox = new ComboBox();
 	private TextField operationUserValue = new TextField();
 	private ComboBox brokerBox = new ComboBox();
+	private Label resourceMonthLabel;
+	private DateField resourceMonthDateField = new DateField();
 	private ComboBox paymentTermBox = new ComboBox();
 	private ComboBox costCenterBox = new ComboBox();
 	private BeanItemContainer<CompanyTeam> TeamContainer;
@@ -90,7 +98,7 @@ public class IntentionDetailAddView extends CustomComponent implements BaseView 
 	private TextField statusValue = new TextField();
 	private Button submitBtn ;
 	private Button cancelBtn = new Button();
-
+	private ComboBox profitCenterBox = new ComboBox();
 
 	// 自定义容器
 	//private ERPPanel infoPanel;
@@ -159,6 +167,20 @@ public class IntentionDetailAddView extends CustomComponent implements BaseView 
 		roleValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
 		roleValue.setItemCaptionPropertyId("name");
 		infoGrid.addComponent(roleValue, 3, 0);
+		
+		roleValue.addValueChangeListener((e)->{
+			Item it = (Item)roleValue.getValue();
+			if(it.getName().equals("Buy")){
+				resourceMonthLabel.setVisible(true);
+				resourceMonthDateField.setVisible(true);
+			}else{
+				resourceMonthLabel.setVisible(false);
+				resourceMonthDateField.setVisible(false);
+			}
+			
+		});
+		
+		
 
 		// Status
 		Label status = new Label(StringConstants.STATUS);
@@ -203,22 +225,22 @@ public class IntentionDetailAddView extends CustomComponent implements BaseView 
 		
 		// Cost Center
 		Label costCenter = new Label(StringConstants.Int_BU);
-		infoGrid.addComponent(costCenter, 4, 1);
+		infoGrid.addComponent(costCenter, 0, 2);
 		costCenter.addStyleName("erp-form-label");
 		costCenterBox = new ComboBox();
 		costCenterBox.setRequired(true);
-		costCenterBox.setRequiredError("Int. BU can not be null.");
+		costCenterBox.setRequiredError("Operation Team can not be null.");
 		costCenterBox.addStyleName("erp-form-control");
 		TeamContainer = new BeanItemContainer<CompanyTeam>(CompanyTeam.class);
 		costCenterBox.setContainerDataSource(TeamContainer);
 		costCenterBox.setItemCaptionMode(ItemCaptionMode.EXPLICIT);
-		infoGrid.addComponent(costCenterBox, 5, 1);
+		infoGrid.addComponent(costCenterBox, 1, 2);
 		
 		if (!ObjectUtils.isEmpty(TraderValueList)) {
 			traderBox.select(TraderValueList.get(0));
 			
 			TeamContainer.removeAllItems();
-			List<CompanyTeam> teamList = userMemberService.findTeamByUserAndDepartmentName(TraderValueList.get(0), "Business Department");
+			List<CompanyTeam> teamList = userMemberService.findTeamByUserAndDepartmentName(TraderValueList.get(0), "Operation Department");
 			
 			if (!ObjectUtils.isEmpty(teamList)) {
 				TeamContainer.addAll(teamList);
@@ -246,7 +268,7 @@ public class IntentionDetailAddView extends CustomComponent implements BaseView 
 			} else {
 				User user = (User) e.getProperty().getValue();
 
-				List<CompanyTeam> teamList = userMemberService.findTeamByUserAndDepartmentName(user, "Business Department");
+				List<CompanyTeam> teamList = userMemberService.findTeamByUserAndDepartmentName(user, "Operation Department");
 
 				TeamContainer.removeAllItems();
 				TeamContainer.addAll(teamList);
@@ -293,6 +315,24 @@ public class IntentionDetailAddView extends CustomComponent implements BaseView 
 				}
 			}
 		});
+		
+		// Counterparty
+		Label priceCenterLabel = new Label(StringConstants.ProfitCenter);
+		priceCenterLabel.addStyleName("erp-form-label");
+		infoGrid.addComponent(priceCenterLabel, 4, 1);
+		profitCenterBox = new ComboBox();
+		profitCenterBox.setRequired(true);
+		profitCenterBox.setRequiredError("Offer Counterparty can not be null.");
+		profitCenterBox.addStyleName("erp-form-control");
+		CompanyDepartment psu = new CompanyDepartment();
+		psu.setId(ItemConstants.Business_Department);
+		List<CompanyTeam> priceCenterValueList = companyTeamService.findByDepartment(psu);
+		BeanItemContainer<CompanyTeam> priceCenterValueContainer = new BeanItemContainer<CompanyTeam>(CompanyTeam.class);
+		priceCenterValueContainer.addAll(priceCenterValueList);
+		profitCenterBox.setContainerDataSource(priceCenterValueContainer);
+		profitCenterBox.setItemCaptionMode(ItemCaptionMode.PROPERTY);
+		profitCenterBox.setItemCaptionPropertyId("name");
+		infoGrid.addComponent(profitCenterBox, 5, 1);
 
 
 		// Offer Date
@@ -344,6 +384,21 @@ public class IntentionDetailAddView extends CustomComponent implements BaseView 
 		brokerBox.setContainerDataSource(BrokerValueContainer);
 		brokerBox.setItemCaptionPropertyId("companyCode");
 		infoGrid.addComponent(brokerBox, 3, 3);
+		
+		
+		//Resource Month
+		resourceMonthLabel = new Label(StringConstants.Resource_Month);
+		infoGrid.addComponent(resourceMonthLabel, 4, 3);
+		resourceMonthLabel.addStyleName("erp-form-label");
+		resourceMonthLabel.setVisible(false);
+		resourceMonthDateField = new DateField();
+		resourceMonthDateField.setResolution(Resolution.MONTH);
+		resourceMonthDateField.addStyleName("erp-form-control");
+		resourceMonthDateField.setVisible(false);
+		resourceMonthDateField.setRequired(true);
+		resourceMonthDateField.setRequiredError("Resource Month can not be null.");
+		infoGrid.addComponent(resourceMonthDateField, 5, 3);
+		
 
 		return infoGrid;
 	}
@@ -397,6 +452,12 @@ public class IntentionDetailAddView extends CustomComponent implements BaseView 
 				NotificationUtil.show("OfferDate can not be null");
 				return;
 			}
+			
+			if (profitCenterBox.getValue() == null) {
+				NotificationUtil.show("Profit Center can not be null");
+				return;
+			}
+			
 			/*if (operationUserBox.getValue() == null) {
 				NotificationUtil.show("Operation User can not be null");
 				return;
@@ -410,7 +471,14 @@ public class IntentionDetailAddView extends CustomComponent implements BaseView 
 			contract = new Contract();
 			contract.setStatusId(contractStatusService.findById(ItemConstants.CONTRACT_STATUS_IntentionDraft));
 			contract.setRoleId((Item) roleValue.getValue());
-			contract.setContractId(contractService.findContractSequeue(contract.getRoleId()));
+			if(contract.getRoleId().getName().equals("Buy")){
+				if (resourceMonthDateField.getValue() == null) {
+					NotificationUtil.show("Resource Month can not be null");
+					return;
+				}
+			}
+			Date rsMonth = resourceMonthDateField.getValue();
+			contract.setContractId(contractService.findOfferSequeue(contract.getRoleId(),rsMonth));
 
 			contract.setStatusId(contractStatusService.findById(ItemConstants.CONTRACT_STATUS_IntentionDraft));
 			contract.setOfferCounterparty((Company) counterpartyBox.getValue());
@@ -420,6 +488,7 @@ public class IntentionDetailAddView extends CustomComponent implements BaseView 
 			/*contract.setOperationUserId((User) operationUserBox.getValue());*/
 			User us = userService.findByUserid(operationUserValue.getValue());
 			contract.setOperationUserId(us);
+			contract.setProfitCenter((CompanyTeam) profitCenterBox.getValue());
 			contract.setPaymentTermId((Item) paymentTermBox.getValue());
 			contract.setBroker((Company) brokerBox.getValue());
 			contract.setCreateBy(getCurrentUser());

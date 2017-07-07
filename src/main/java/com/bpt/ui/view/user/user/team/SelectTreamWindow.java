@@ -209,7 +209,7 @@ public class SelectTreamWindow extends Window {
 		searchLayout.addStyleName("erp-form");
 		searchLayout.setSpacing(true);
 
-		Label title = new Label("Company/Department/Team Name:");
+		Label title = new Label("Company/Department/Team Code/Name:");
 		title.addStyleName("erp-form-label");
 		searchLayout.addComponent(title);
 

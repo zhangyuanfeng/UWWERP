@@ -40,27 +40,30 @@ public class ContractCostService {
 	}
 	
 	public ContractCost findByContractresourceAndCostTypeAndQuantityPeriodAndParameterPeriod(
-            Contractresource contractResource, Item costType, String quantityPeriodName, String parameterPeriodName) {
-        if (contractResource == null || costType == null 
-                || StringUtils.isTrimEmpty(quantityPeriodName)
-                || StringUtils.isTrimEmpty(parameterPeriodName))
-            return null;
+
+			Contractresource contractResource, Item costType, String quantityPeriodName, String parameterPeriodName) {
+		if (contractResource == null || contractResource.getId() == null
+				|| costType == null || costType.getId() == null 
+				|| StringUtils.isTrimEmpty(quantityPeriodName)
+				|| StringUtils.isTrimEmpty(parameterPeriodName))
+			return null;
 			
-        quantityPeriodName = StringUtils.formatSpaces(quantityPeriodName).toLowerCase();
-        parameterPeriodName = StringUtils.formatSpaces(parameterPeriodName).toLowerCase();
+		quantityPeriodName = StringUtils.formatSpaces(quantityPeriodName).toLowerCase();
+		parameterPeriodName = StringUtils.formatSpaces(parameterPeriodName).toLowerCase();
 		
-        Item status = new Item();
-        status.setId(ItemConstants.ITEM_COST_CANCEL);
+		Item status = new Item();
+		status.setId(ItemConstants.ITEM_COST_CANCEL);
 		
-        List<ContractCost> list = 
-                contractCostRepository.findByContractresourceAndCostTypeAndQuantityPeriodAndParameterPeriod(
-                        contractResource, costType, quantityPeriodName, parameterPeriodName, status);
+		List<ContractCost> list = 
+				contractCostRepository.findByContractresourceAndCostTypeAndQuantityPeriodAndParameterPeriod(
+						contractResource, costType, quantityPeriodName, parameterPeriodName, status);
 		
-        if (ObjectUtils.isEmpty(list))
-            return null;
+		if (ObjectUtils.isEmpty(list))
+			return null;
 				
-        return list.get(0);
-    }
+		return list.get(0);
+	}
+
 
 	public String findContractContractIdById(Integer id) {
 		return contractCostRepository.findContractContractIdById(id);
@@ -86,6 +89,10 @@ public class ContractCostService {
 
 	public List<ContractCost> findByContractresourceAndCostType(Contractresource contractresource, Item costType) {
 		return contractCostRepository.findByContractresourceAndCostType(contractresource, costType);
+	}
+	
+	public List<ContractCost> findByContractresourceAndCostType(Contractresource contractresource, Item costType, Item status) {
+		return contractCostRepository.findByContractresourceAndCostType(contractresource, costType, status);
 	}
 
 	public List<ContractCost> findByContractContractId(String contractId) {

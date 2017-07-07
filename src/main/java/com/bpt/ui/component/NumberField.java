@@ -1,251 +1,253 @@
 package com.bpt.ui.component;
 
+import java.math.BigDecimal;
+import java.text.DecimalFormat;
+import java.util.Map;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-import org.jsoup.nodes.Attributes;
-import org.jsoup.nodes.Element;
-
-import com.vaadin.data.Property;
+import com.bpt.util.NotificationUtil;
 import com.vaadin.data.Validator;
 import com.vaadin.data.Validator.InvalidValueException;
 import com.vaadin.data.validator.RegexpValidator;
-import com.vaadin.ui.AbstractTextField;
-import com.vaadin.ui.declarative.DesignAttributeHandler;
-import com.vaadin.ui.declarative.DesignContext;
+import com.vaadin.ui.TextField;
 
 @SuppressWarnings("serial")
-public class NumberField extends AbstractTextField {
+public class NumberField extends TextField {
+	
+	/**
+	 * 支持:Short, Integer, Float, Double
+	 */
+	private Class<?> classType = Double.class;
+	/**
+	 * 精确位数
+	 */
+	private int precision = 2;
+	/**
+	 * 是否四舍五入 true:四舍五入
+	 */
+	private boolean isRounding = true;
+	
+	private Pattern iPattern = Pattern.compile("^[+-]?\\d+(\\.\\d*)?$");
+	private Pattern dPpattern = Pattern.compile("^([+-]?\\d*)?\\.\\d+$");
 
-    /**
-     * Constructs an empty <code>TextField</code> with no caption.
-     */
+	/**
+	 * 默认:Double, 精确位数:2, 四舍五入
+	 */
     public NumberField() {
+    	this(Double.class, 2, true);
+    }
+    /**
+     * 支持:Short, Integer
+     * @param classType 数据类型
+     * @param isRounding 是否四舍五入 true:四舍五入
+     */
+    public NumberField(Class<?> classType, boolean isRounding) {
+    	super();
+    	
+        if (classType != Short.class && classType != Integer.class) {
+        	classType = Integer.class;
+    	}
+        
+        this.classType = classType;
+        this.isRounding = isRounding;
+        precision = 2;
+        
+        Validator validator = new RegexpValidator("^[+-]?\\d+$", "The Text is a positive integer number.");
+		addValidator(validator);
+    }
+    /**
+     *  默认:Integer
+     * @param isRounding 是否四舍五入 true:四舍五入
+     */
+    public NumberField(boolean isRounding) {
+       this(Integer.class, isRounding);
+    }
+    /**
+     * 默认:四舍五入, 支持:Short, Integer
+     * @param classType 数据类型
+     */
+    public NumberField(Class<?> classType) {
+    	this(classType, true);
+    }
+    /**
+     * 支持:Float, Double
+     * @param classType 数据类型
+     * @param precision 精确位数
+     * @param isRounding 是否四舍五入 true:四舍五入
+     */
+    public NumberField(Class<?> classType, int precision, boolean isRounding) {
+    	super();
+    	
+        if (classType != Float.class && classType != Double.class) {
+        	classType = Double.class;
+    	}
+
+        this.classType = classType;
+        this.precision = precision;
+        this.isRounding = isRounding;
+        
         clear();
+        
+        Validator validator = new RegexpValidator("^(([+-]?\\d*)?\\.\\d+)|([+-]?\\d+(\\.\\d*)?)$", 
+				"The Text is a a floating point number.");
+		addValidator(validator);
+		
+		if (precision > 0) {
+			validator = new RegexpValidator("^([+1]?[\\d]+(\\.\\d{0,"+precision+"})?)|(\\.\\d{0,"+precision+"})$", 
+					"The Text has 1-"+precision+" decimal places.");
+			addValidator(validator);
+		}
     }
-
     /**
-     * Constructs an empty <code>TextField</code> with given caption.
-     *
-     * @param caption
-     *            the caption <code>String</code> for the editor.
+     * 默认:Double
+     * @param precision 精确位数
+     * @param isRounding 是否四舍五入 true:四舍五入
      */
-    public NumberField(String caption) {
-        this();
-        setCaption(caption);
+    public NumberField(int precision, boolean isRounding) {
+        this(Double.class, precision, isRounding);
     }
-
     /**
-     * Constructs a new <code>TextField</code> that's bound to the specified
-     * <code>Property</code> and has no caption.
-     *
-     * @param dataSource
-     *            the Property to be edited with this editor.
+     * 默认:Double, 四舍五入
+     * @param precision
      */
-    public NumberField(@SuppressWarnings("rawtypes") Property dataSource) {
-        setPropertyDataSource(dataSource);
-    }
-
-    /**
-     * Constructs a new <code>TextField</code> that's bound to the specified
-     * <code>Property</code> and has the given caption <code>String</code>.
-     *
-     * @param caption
-     *            the caption <code>String</code> for the editor.
-     * @param dataSource
-     *            the Property to be edited with this editor.
-     */
-    public NumberField(String caption, @SuppressWarnings("rawtypes") Property dataSource) {
-        this(dataSource);
-        setCaption(caption);
-    }
-
-    /**
-     * Constructs a new <code>TextField</code> with the given caption and
-     * initial text contents. The editor constructed this way will not be bound
-     * to a Property unless
-     * {@link com.vaadin.data.Property.Viewer#setPropertyDataSource(Property)}
-     * is called to bind it.
-     *
-     * @param caption
-     *            the caption <code>String</code> for the editor.
-     * @param value
-     *            the initial text content of the editor.
-     */
-    public NumberField(String caption, String value) {
-        setValue(value);
-        setCaption(caption);
-    }
-
-    /*
-     * (non-Javadoc)
-     *
-     * @see com.vaadin.ui.AbstractTextField#readDesign(org.jsoup.nodes.Element,
-     * com.vaadin.ui.declarative.DesignContext)
-     */
-    @Override
-    public void readDesign(Element design, DesignContext designContext) {
-        super.readDesign(design, designContext);
-        Attributes attr = design.attributes();
-        if (attr.hasKey("value")) {
-            String newFieldValue = DesignAttributeHandler.readAttribute("value",
-                    attr, String.class);
-            setValue(newFieldValue, false, true);
-        }
-    }
-
-    /*
-     * (non-Javadoc)
-     *
-     * @see com.vaadin.ui.AbstractTextField#writeDesign(org.jsoup.nodes.Element
-     * , com.vaadin.ui.declarative.DesignContext)
-     */
-    @Override
-    public void writeDesign(Element design, DesignContext designContext) {
-        super.writeDesign(design, designContext);
-        AbstractTextField def = (AbstractTextField) designContext
-                .getDefaultInstance(this);
-        Attributes attr = design.attributes();
-        DesignAttributeHandler.writeAttribute("value", attr, getValue(),
-                def.getValue(), String.class);
-    }
-
-    /*
-     * (non-Javadoc)
-     *
-     * @see com.vaadin.ui.AbstractField#clear()
-     */
-    @Override
-    public void clear() {
-        setValue("0");
+    public NumberField(int precision) {
+    	this(Double.class, precision, true);
     }
     
     /**
-     * 赋值, 不含含有分隔符
-     * @param newValue		当前输入字符串
-     * @param classType		支持:Short, Integer, Float, Double
-     * @param precision		精确位数, >0
+     * 格式化
+     * @param newValue
+     * @return
      */
-    public void setValue(String newValue, Class<?> classType, int precision) {
-    	if (newValue == null) {
-    		super.setValue(null);
-    		 return ;
+    private String formatForSet(String newValue) {
+    	if (newValue == null || newValue.equals("")) {
+    		 return "";
     	}
     	
     	if (Pattern.matches("^\\s+$", newValue)) {
-    		super.setValue(null);
-    		return ;
+    		return "";
 		}
     	
-    	if (classType != Short.class && classType != Integer.class 
-    			&& classType != Float.class && classType != Double.class) {
-    		super.setValue(null);
-			setValidationVisible(false);
-    		throw new InvalidValueException("This "+classType+" is not supported. Supported types:Short, Integer, Float, Double.");
-    	}
-    	
-    	if (precision < 0) {
-    		super.setValue(null);
-			setValidationVisible(false);
-			throw new InvalidValueException("The Precision number is greater than 0.");
-    	}
-    	
-    	if (classType == Short.class || classType == Integer.class) {
-    		Pattern pattern = Pattern.compile("^[+-]?\\d+(\\.\\d*)?$");
-    		
-    		if (pattern.matcher(newValue).matches()) {
-    			if (classType == Short.class) {
-    				newValue = Short.valueOf(newValue.split(".")[0]).toString();
-    			}
-    			else {
-    				newValue = Integer.valueOf(newValue.split(".")[0]).toString();
+    	if (classType == Short.class || classType == Integer.class
+    			|| classType == Float.class || classType == Double.class) {
+    		if (iPattern.matcher(newValue).matches() 
+    				|| dPpattern.matcher(newValue).matches()) {
+    			String[] arr = newValue.split("\\.");
+    			
+    			BigDecimal iBigDecimal = new BigDecimal(newValue).setScale(0, BigDecimal.ROUND_DOWN);
+    			
+    			String pattern = getPattern(arr[0].length());
+    			DecimalFormat iDecimalFormat = new DecimalFormat(pattern);
+    			
+    			newValue = iDecimalFormat.format(iBigDecimal.intValue());
+    			
+    			int count = 0;
+    			if (classType == Float.class || classType == Double.class) {
+    				count = precision;
     			}
     			
-    			Validator validator = new RegexpValidator("^[+-]?\\d+", "The Text is a positive integer number.");
-    			addValidator(validator);
-    		} else {
-    			super.setValue(null);
-    			setValidationVisible(false);
-    			throw new InvalidValueException("The Text is a positive integer.");
-    		}
-    	} else {
-    		Pattern pattern = Pattern.compile("^([+-]?\\d*)?\\.\\d+$");
-    		if (pattern.matcher(newValue).matches()) {
-    			boolean isNegative = false;
-    			
-    			// 负数
-    			Pattern negative = Pattern.compile("^-");
-    			if (negative.matcher(newValue).matches()) {
-    				isNegative = true;
-    				
-    				newValue = negative.matcher(newValue).replaceAll("");
-    			}
-    			
-    			// 只含小数部分
-    			Pattern decimal = Pattern.compile("^\\.\\d+$");
-    			if (decimal.matcher(newValue).matches()) {
-    				Integer d = 0;
-    				if (precision > 0) {
-    					String d_str = newValue.split(".")[1];
-    					d_str = d_str.substring(0, (precision < d_str.length() ? precision : d_str.length()));
-    					
-    					d = Integer.valueOf(d_str);
+    			BigDecimal dBigDecimal = new BigDecimal(0);
+    			if (arr.length > 1) {
+    				if (count < arr[1].length()) {
+    					count = arr[1].length();
     				}
     				
-    				newValue = (isNegative ? "-" : "") + "0." + d.toString();
-    			} else {
-    				Integer i = Integer.valueOf(newValue.split(".")[0]);
-    				
-    				String d_str = newValue.split(".")[1];
-					d_str = d_str.substring(0, (precision < d_str.length() ? precision : d_str.length()));
-    				Integer d = Integer.valueOf(d_str);
-    				
-    				newValue = (isNegative ? "-" : "") + i.toString() + "." + d.toString();
+    				int p = arr[1].length();
+    				dBigDecimal = new BigDecimal("0." + arr[1]).setScale(p, BigDecimal.ROUND_DOWN);
     			}
     			
-    			Validator validator = new RegexpValidator("^([+-]?\\d*)?\\.\\d+$", 
-    					"The Text is a a floating point number and has 1-"+precision+" decimal places.");
-    			addValidator(validator);
+    			pattern = count > 0 ? ("0.0" + getPattern(count - 1)) : "";
+    			DecimalFormat dDecimalFormat = new DecimalFormat(pattern);
+    			
+    			String decimal = dDecimalFormat.format(dBigDecimal.doubleValue());
+    			
+    			newValue += "." + decimal.split("\\.")[1];
+    			
+    			return newValue;
     		} else {
-    			super.setValue(null);
     			setValidationVisible(false);
-    			throw new InvalidValueException("The Text is a positive integer.");
+    			NotificationUtil.show("The Text is a positive integer number.");
+    			
+    			return newValue;
     		}
+    	} else {
+    		setValidationVisible(false);
+			NotificationUtil.show("This "+classType+" is not supported. Supported types:Short, Integer, Float, Double.");
+			
+			return newValue;
+		}
+    }
+    
+    private String getPattern(int length) {
+    	StringBuffer sb = new StringBuffer("#");
+    	
+    	for (int i = 0; i < length; i ++) {
+    		sb.append("#");
     	}
     	
-    	super.setValue(newValue);
+    	return sb.toString();
     }
     
     /**
-     * 赋值
-     * @param newValue		当前输入字符串
-     * @param classType		支持:Short, Integer, Float, Double
-     * @param precision		精确位数, >0
-     * @param hasSeparate	是否含有分隔符,分隔符：,，空格
-     */
-    public void setValue(String newValue, Class<?> classType, int precision, boolean hasSeparate) {
-    	if (newValue == null) {
-    		super.setValue(null);
-    		 return ;
+	 * 获取有效小数位数
+	 * @param num
+	 * @return
+	 */
+	private int getPrecision(Number num) {
+		if (num instanceof Short) {
+			return 0;
+		}
+		else if (num instanceof Integer) {
+			return 0;
+		}
+		else if (num instanceof Long) {
+			return 0;
+		}
+		else if (num instanceof Float) {
+			float f = num.floatValue();
+			BigDecimal i = new BigDecimal(f).setScale(0, BigDecimal.ROUND_DOWN);
+			int n = 0;
+			while (f != i.floatValue()) {
+				f = f * 10;
+				i = new BigDecimal(f).setScale(0, BigDecimal.ROUND_DOWN);
+				
+				n ++;
+			}
+			
+			return n;
+		}
+		else if (num instanceof Double) {
+			double d = num.doubleValue();
+			BigDecimal i = new BigDecimal(d).setScale(0, BigDecimal.ROUND_DOWN);
+			int n = 0;
+			while (d != i.doubleValue()) {
+				d = d * 10;
+				i = new BigDecimal(d).setScale(0, BigDecimal.ROUND_DOWN);
+				
+				n ++;
+			}
+			
+			return n;
+		} else {
+			return 0;
+		}
+	}
+    
+   /**
+    * 格式化
+    * @param newValue
+    * @param hasSeparate 整数部分是否含有分隔符,分隔符：,，空格
+    * @return
+    */
+    private String formatForSet(String newValue, boolean hasSeparate) {
+    	if (newValue == null || newValue.equals("")) {
+    		 return "";
     	}
     	
     	if (Pattern.matches("^\\s+$", newValue)) {
-    		super.setValue(null);
-    		return ;
+    		return "";
 		}
-    	
-    	if (classType != Short.class && classType != Integer.class 
-    			&& classType != Float.class && classType != Double.class) {
-    		super.setValue(null);
-			setValidationVisible(false);
-    		throw new InvalidValueException("This "+classType+" is not supported. Supported types:Short, Integer, Float, Double.");
-    	}
-    	
-    	if (precision < 0) {
-    		super.setValue(null);
-			setValidationVisible(false);
-			throw new InvalidValueException("The Precision number is greater than 0.");
-    	}
     	
     	// 过滤首尾空格
     	newValue = newValue.trim();
@@ -257,89 +259,191 @@ public class NumberField extends AbstractTextField {
     		Matcher spaceMatcher = spacePattern.matcher(newValue);
 
     		newValue = spaceMatcher.replaceAll(" ");
-    		
+			
     		Pattern pattern = Pattern.compile("^[+-]?(\\d+[,，\\s]?)*\\d+(\\s+?)(\\.\\d*)?$");
     		if (pattern.matcher(newValue).matches()) {
-    			Pattern separatePattern = Pattern.compile("[,，\\s]");
+    			// 过滤分隔符
+        		Pattern separatePattern = Pattern.compile("[,，\\s]");
     			Matcher separateMatcher = separatePattern.matcher(newValue);
 
     			newValue = separateMatcher.replaceAll("");
     		} else {
-    			super.setValue(null);
     			setValidationVisible(false);
-    			throw new InvalidValueException("The Text format is not supported.");
+    			NotificationUtil.show("The Text format is not supported.");
+				
+				return newValue;
     		}
     	}
     	
-    	setValue(newValue, classType, precision);
-    }
-    
-    /**
-     * 赋值, 默认：Double, 不含含有分隔符
-     * @param newValue		当前输入字符串
-     * @param precision		精确位数, >0
-     */
-    public void setValue(String newValue, int precision) {
-    	setValue(newValue, Double.class, precision, false);
-    }
-    
-    /**
-     * 赋值, 默认：Integer, 不含含有分隔符
-     * @param newValue		当前输入字符串
-     */
-    public void setValue(String newValue) {
-    	setValue(newValue, Integer.class, 0, false);
+    	return formatForSet(newValue);
     }
 
-    public void setValue(Short newValue) {
+    /**
+     * 格式化
+     * @param newValue
+     */
+    public BigDecimal formatForGet(String newValue) {
+    	BigDecimal num = new BigDecimal(0);
+    	
+    	if (newValue == null || newValue.equals("")) {
+    		 return num;
+    	}
+    	
+    	if (Pattern.matches("^\\s+$", newValue)) {
+    		return num;
+		}
+    	
+    	if (iPattern.matcher(newValue).matches() 
+				|| dPpattern.matcher(newValue).matches()) {
+    		num = new BigDecimal(newValue);
+    		
+    		if (classType == Short.class || classType == Integer.class) {
+    			// 四舍五入
+    			if (isRounding) {
+    				num = num.setScale(0, BigDecimal.ROUND_HALF_UP);
+    			} else {
+    				num = num.setScale(0, BigDecimal.ROUND_DOWN);
+    			}
+    			
+    			return num;
+        	} else if (classType == Float.class || classType == Double.class) {
+        		// 四舍五入
+    			if (isRounding) {
+    				num = num.setScale(precision, BigDecimal.ROUND_HALF_UP);
+    			} else {
+    				num = num.setScale(precision, BigDecimal.ROUND_DOWN);
+    			}
+    			
+    			return num;
+        	} else {
+        		return new BigDecimal(0);
+        	}
+    	} else {
+    		return new BigDecimal(0);
+    	}
+    }
+    
+    @Override
+    public void setValue(String newValue) throws ReadOnlyException {
+    	newValue = formatForSet(newValue);
+    	
+        super.setValue(newValue);
+    }
+    
+    @Override
+    public void changeVariables(Object source, Map<String, Object> variables) {
+    	if (variables.containsKey("text") && !isReadOnly()) {
+    		variables.put("text", formatForSet((String) variables.get("text")));
+    	}
+    	
+    	super.changeVariables(source, variables);
+    	
+    	if (variables.containsKey("text") && !isReadOnly()) {
+    		try {
+				validate();
+			} catch (InvalidValueException invalidValueException) {
+				setValidationVisible(true);
+				NotificationUtil.show(invalidValueException.getMessage());
+				
+				return;
+			}
+    		
+    		variables.put("text", formatForSet((String) variables.get("text")));
+    	}
+    }
+    
+    public void setNumberValue(String newValue, boolean hasSeparate) {
+    	newValue = formatForSet(newValue, hasSeparate);
+    	
+        super.setValue(newValue);
+    }
+    
+    public void setNumberValue(String newValue) {
     	super.setValue(newValue == null ? null : newValue.toString());
     }
     
-    public void setValue(Integer newValue) {
-    	super.setValue(newValue == null ? null : newValue.toString());
-    }
-    
-    public void setValue(Float newValue) {
-    	super.setValue(newValue == null ? null : newValue.toString());
-    }
-    
-    public void setValue(Double newValue) {
-    	super.setValue(newValue == null ? null : newValue.toString());
+    public void setNumberValue(Number num) {
+    	if (num == null)
+    		setValue(null);
+    	
+    	int scale = getPrecision(num);
+    	BigDecimal dou = new BigDecimal(0);
+    	
+    	if (num instanceof Short) {
+			dou = new BigDecimal(num.shortValue());
+		}
+		else if (num instanceof Integer) {
+			dou = new BigDecimal(num.intValue());
+		}
+		else if (num instanceof Long) {
+			dou = new BigDecimal(num.longValue());
+		}
+		else if (num instanceof Float) {
+			dou = new BigDecimal(num.floatValue());
+		}
+		else if (num instanceof Double) {
+			dou = new BigDecimal(num.doubleValue());
+		}
+    		
+    	setValue(dou.setScale(scale, BigDecimal.ROUND_HALF_UP).toString());
     }
     
     public Short getShortValue() {
-    	String num = getValue();
-    	if (num == null) {
-    		return null;
-    	}
+    	BigDecimal num = formatForGet(formatSeparate(getValue()));
     	
-    	return Short.valueOf(num);
+    	int roundingMode = BigDecimal.ROUND_DOWN;
+    	if (isRounding)
+    		roundingMode = BigDecimal.ROUND_HALF_UP;
+    	
+    	return num.setScale(0, roundingMode).shortValue();
     }
     
     public Integer getIntegerValue() {
-    	String num = getValue();
-    	if (num == null) {
-    		return null;
-    	}
+    	BigDecimal num = formatForGet(formatSeparate(getValue()));
     	
-    	return Integer.valueOf(num);
+    	int roundingMode = BigDecimal.ROUND_DOWN;
+    	if (isRounding)
+    		roundingMode = BigDecimal.ROUND_HALF_UP;
+    	
+    	return num.setScale(0, roundingMode).intValue();
     }
     
     public Float getFloatValue() {
-    	String num = getValue();
-    	if (num == null) {
-    		return null;
-    	}
+    	BigDecimal num = formatForGet(formatSeparate(getValue()));
     	
-    	return Float.valueOf(num);
+    	int roundingMode = BigDecimal.ROUND_DOWN;
+    	if (isRounding)
+    		roundingMode = BigDecimal.ROUND_HALF_UP;
+    	
+    	return num.setScale(precision, roundingMode).floatValue();
     }
     
     public Double getDoubleValue() {
-    	String num = getValue();
-    	if (num == null) {
-    		return null;
-    	}
+    	BigDecimal num = formatForGet(formatSeparate(getValue()));
     	
-    	return Double.valueOf(num);
+    	int roundingMode = BigDecimal.ROUND_DOWN;
+    	if (isRounding)
+    		roundingMode = BigDecimal.ROUND_HALF_UP;
+    	
+    	return num.setScale(precision, roundingMode).doubleValue();
+    }
+    
+    private String formatSeparate(String newValue) {
+		// 多个转换一个空格
+    	Pattern spacePattern = Pattern.compile("\\s+");
+		Matcher spaceMatcher = spacePattern.matcher(newValue);
+
+		newValue = spaceMatcher.replaceAll(" ");
+		
+		Pattern pattern = Pattern.compile("^[+-]?(\\d+[,，\\s]?)*\\d+(\\s+?)(\\.\\d*)?$");
+		if (pattern.matcher(newValue).matches()) {
+			// 过滤分隔符
+    		Pattern separatePattern = Pattern.compile("[,，\\s]");
+			Matcher separateMatcher = separatePattern.matcher(newValue);
+
+			newValue = separateMatcher.replaceAll("");
+		}
+
+    	return newValue;
     }
 }

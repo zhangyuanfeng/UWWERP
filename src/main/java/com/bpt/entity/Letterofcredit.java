@@ -236,7 +236,20 @@ public class Letterofcredit implements Serializable, BaseEntity {
 	@JoinColumn(name = "available_by_bank")
 	private Item availableByBank;
 	
+	@Column(name = "edit_times")
+	private Integer editTimes;
 	
+	
+	public Integer getEditTimes() {
+		if(editTimes==null)
+			editTimes = 0;
+		return editTimes;
+	}
+
+	public void setEditTimes(Integer editTimes) {
+		this.editTimes = editTimes;
+	}
+
 	public Double getSettlingAmt() {
 		return (settlingAmt==null)?getLcAmount()-getSettledAmt():settlingAmt;
 //		return settlingAmt;
@@ -1056,6 +1069,12 @@ public class Letterofcredit implements Serializable, BaseEntity {
 					return false;
 		} else if (!actualLCExpiryDate.equals(other.actualLCExpiryDate))
 			return false;
+		if (editTimes == null) {
+			if (other.editTimes != null)
+					return false;
+		} else if (!editTimes.equals(other.editTimes))
+			return false;
+		
 		return true;
 	}
 

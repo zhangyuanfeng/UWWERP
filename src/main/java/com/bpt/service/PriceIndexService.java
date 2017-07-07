@@ -75,4 +75,8 @@ public class PriceIndexService {
 	public List<PriceIndex> findByPdfFileName(String pdfFileName) {
 		return priceIndexRepository.findByPdfFileName(pdfFileName);
 	}
+	
+	public PriceIndex findByComponentNameAndComponentType(String componentName, Item componentType){
+		return priceIndexRepository.findByComponentNameAndComponentType(componentName, componentType);
+	}
 }

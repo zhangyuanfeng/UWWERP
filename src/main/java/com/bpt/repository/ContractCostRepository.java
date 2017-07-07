@@ -19,10 +19,19 @@ import com.bpt.entity.Ladingbill;
 public interface ContractCostRepository extends CrudRepository<ContractCost, Integer> {
 
 	public ContractCost findById(Integer id);
-
+	
+	@Query("select t from ContractCost t "
+			+ "where t.contractresource = ?1 and t.costType = ?2 "
+			+ "and lower(t.quantityPeriodName) like %?3% and lower(t.parameterPeriodName) like %?4% "
+			+ "and t.status != ?5")
+	public List<ContractCost> findByContractresourceAndCostTypeAndQuantityPeriodAndParameterPeriod(
+			Contractresource contractResource, Item costType, String quantityPeriodName, String parameterPeriodName, Item status);
+	
 	public String findContractContractIdById(Integer id);
 
 	public List<ContractCost> findByContractresourceAndCostType(Contractresource contractresource, Item costType);
+	
+	public List<ContractCost> findByContractresourceAndCostType(Contractresource contractresource, Item costType, Item status);
 
 	public List<ContractCost> findByContract(Contract contract);
 
@@ -65,11 +74,6 @@ public interface ContractCostRepository extends CrudRepository<ContractCost, Int
 
 	public List<ContractCost> findByContractresourceAndBl(Contractresource contractresource, Ladingbill ladingBill);
 
-	@Query("select t from ContractCost t "
-            + "where t.contractresource = ?1 and t.costType = ?2 "
-            + "and lower(t.quantityPeriodName) like %?3% and lower(t.parameterPeriodName) like %?4% "
-            + "and t.status != ?5")
-    public List<ContractCost> findByContractresourceAndCostTypeAndQuantityPeriodAndParameterPeriod(
-            Contractresource contractResource, Item costType, String quantityPeriodName, String parameterPeriodName, Item status);
+	
 
 }

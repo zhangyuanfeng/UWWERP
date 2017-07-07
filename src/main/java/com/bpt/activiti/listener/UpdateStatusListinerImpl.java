@@ -74,7 +74,6 @@ public class UpdateStatusListinerImpl implements TaskListener, ExecutionListener
 	
      
     public void notify(DelegateTask delegateTask) { 
-    	
     	String costId = (String) delegateTask.getVariable("eventId");
     	
     	String costType = (String) delegateTask.getVariable("eventType");
@@ -272,7 +271,6 @@ public class UpdateStatusListinerImpl implements TaskListener, ExecutionListener
 				}
 			}
 		}
-		
     	if(costType.equals("LC")){
     		
     		Letterofcredit LC = lcService.findById(NumberUtils.parseInt(costId));
@@ -281,6 +279,7 @@ public class UpdateStatusListinerImpl implements TaskListener, ExecutionListener
 	        	ItemGroup statusGroup = new ItemGroup();
 	        	statusGroup.setId(ItemConstants.GROUP_LC_STATUS);
 	        	Item status = itemService.findByItemGroupAndName(statusGroup, statusUpdate.getValue(execution).toString());
+	        	
 	        	if(status!=null){
 	        		LC.setStatus(status);
 	        		lcService.save(LC);

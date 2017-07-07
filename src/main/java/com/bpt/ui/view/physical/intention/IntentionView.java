@@ -4,8 +4,12 @@ import java.text.SimpleDateFormat;
 import java.util.Calendar;
 import java.util.Date;
 import java.util.List;
+
+import org.activiti.engine.HistoryService;
+import org.activiti.engine.history.HistoricProcessInstance;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
+import org.tepi.filtertable.paged.PagedFilterControlConfig;
 import org.tepi.filtertable.paged.PagedFilterTable;
 import com.bpt.entity.Contract;
 import com.bpt.entity.ContractStatus;
@@ -17,6 +21,8 @@ import com.bpt.service.ContractresourceService;
 import com.bpt.ui.component.MessageBox;
 import com.bpt.ui.view.BaseView;
 import com.bpt.ui.view.physical.PhysicalView;
+import com.bpt.ui.view.physical.Contract.Payment.PaymentDecorator;
+import com.bpt.ui.view.physical.Contract.log.LogWindow;
 import com.bpt.ui.view.physical.intention.detail.IntentionDetailAddView;
 import com.bpt.ui.view.physical.intention.queryrespond.OfferRequest;
 import com.bpt.ui.view.physical.intention.queryrespond.OfferRespond;
@@ -37,6 +43,7 @@ import com.vaadin.ui.CustomComponent;
 import com.vaadin.ui.CustomTable;
 import com.vaadin.ui.MenuBar;
 import com.vaadin.ui.VerticalLayout;
+import com.vaadin.ui.Window;
 import com.vaadin.ui.CustomTable.ColumnGenerator;
 import com.vaadin.ui.CustomTable.RowHeaderMode;
 import com.vaadin.ui.HorizontalLayout;
@@ -58,16 +65,20 @@ public class IntentionView extends CustomComponent implements BaseView {
 	private MenuBar status;
 	private ContractStatusService contractStatusService;
 	private ContractresourceService contractresourceService;
+	private HistoryService historyService;
 	private OfferRequest requestOffer;
 	private Button searchBtn;
 	private ApplicationContext context;
 	private OfferRespond offerRespond = new OfferRespond();
+	
+	private PagedFilterTable<IndexedContainer> pagedFilterTable;
 
 	public IntentionView(@Autowired ApplicationContext context) {
 		this.context = context;
 		contractService = context.getBean(ContractService.class);
 		contractStatusService = context.getBean(ContractStatusService.class);
 		contractresourceService = context.getBean(ContractresourceService.class);
+		historyService = context.getBean(HistoryService.class);
 		requestOffer = context.getBean(OfferRequest.class);
 		offerRespond.setCreateBy(getCurrentUser().getId());
 		initUI();
@@ -98,34 +109,21 @@ public class IntentionView extends CustomComponent implements BaseView {
 		CssLayout menuBar = buildMenuBar();
 		barlayout.addComponent(menuBar);
 
-		// 表格数据布局
-		VerticalLayout contentLayout = new VerticalLayout();
-		contentLayout.setSpacing(true);
-		contentLayout.setSizeFull();
-		mainLayout.addComponent(contentLayout);
-		mainLayout.setExpandRatio(contentLayout, 1f);
-
 		// 数据表
-		VerticalLayout table = buildTable();
-		table.setSizeFull();
-		contentLayout.addComponent(table);
-		contentLayout.setExpandRatio(table, 1.0f);
+		pagedFilterTable = buildPagedFilterTable();
+		mainLayout.setSpacing(true);
+		mainLayout.setMargin(true);
+		mainLayout.addComponent(pagedFilterTable);
+		mainLayout.addComponent(pagedFilterTable.createControls(new PagedFilterControlConfig()));
+		mainLayout.setExpandRatio(pagedFilterTable, 1.0f);
 
 		setSizeFull();
 		setCompositionRoot(mainLayout);
 	}
 
-	private VerticalLayout buildTable() {
-		VerticalLayout mainLayout = new VerticalLayout();
-		mainLayout.setSpacing(true);
-
-		PagedFilterTable<IndexedContainer> pagedFilterTable = buildPagedFilterTable();
-		mainLayout.addComponent(pagedFilterTable);
-		return mainLayout;
-	}
-
 	private PagedFilterTable<IndexedContainer> buildPagedFilterTable() {
 		PagedFilterTable<IndexedContainer> filterTable = new PagedFilterTable<IndexedContainer>();
+		filterTable.setWidth("100%");
 		filterTable.setSizeFull();
 		filterTable.setFilterBarVisible(true);
 		filterTable.addStyleName("erp-table erp-table-striped");
@@ -151,8 +149,6 @@ public class IntentionView extends CustomComponent implements BaseView {
 		filterTable.setRowHeaderMode(RowHeaderMode.INDEX);
 		filterTable.setColumnReorderingAllowed(true);
 		filterTable.setColumnCollapsingAllowed(true);
-		// filterTable.setFilterDecorator(new OperationFilterDecorator());
-		// filterTable.setFilterGenerator(new OperationFilterGenerator());
 
 		List<OfferRespond> respondOfferList = requestOffer.queryOffer(offerRespond);
 		container = new BeanItemContainer<OfferRespond>(OfferRespond.class);
@@ -170,6 +166,7 @@ public class IntentionView extends CustomComponent implements BaseView {
 		filterTable.setColumnHeader("price", StringConstants.PRICE);
 		filterTable.setColumnHeader("offerDate", StringConstants.OFFER_DATE);
 		filterTable.setColumnHeader("operationUser",StringConstants.OPERATION_USER);
+		filterTable.setColumnHeader("action",StringConstants.ACTION);
 
 		filterTable.addGeneratedColumn("offerDate", new ColumnGenerator() {
 
@@ -201,9 +198,41 @@ public class IntentionView extends CustomComponent implements BaseView {
 				return operationLayout;
 			}
 		});
+		
+		
+		filterTable.addGeneratedColumn("action", new ColumnGenerator() {
+
+			@Override
+			public Object generateCell(CustomTable source, Object itemId, Object columnId) {
+				OfferRespond respondOffer = (OfferRespond) itemId;
+				HorizontalLayout operationLayout = new HorizontalLayout();
+				if(respondOffer.getStatusName().equals("Offer Posted")){
+					Button queryBtn = new Button("Query");
+					queryBtn.addStyleName("link erp-txt-blue");
+					operationLayout.addComponent(queryBtn);
+					queryBtn.addClickListener(e -> {
+						List<HistoricProcessInstance> contractHistoricProcessInstances = historyService
+								.createHistoricProcessInstanceQuery()
+								// 流程定义名称
+								.processDefinitionKey("IntentionConfirm")
+								// 数据类型
+								.variableValueEquals("eventType", "Contract")
+								// 数据主键
+								.variableValueEquals("eventId", respondOffer.getContractId().toString()).list();
+						
+						for(HistoricProcessInstance historicProcessInstance : contractHistoricProcessInstances){
+							Window window = context.getBean(LogWindow.class, historicProcessInstance);
+							UI.getCurrent().addWindow(window);
+						}
+					
+					});
+				}
+				return operationLayout;
+			}
+		});
 
 		filterTable.setVisibleColumns("contractRef", "statusName", "roleName", "offerCounterparty",
-				"contractResourceRef", "commodity","commodityNameCn", "quantity", "price", "operationUser", "offerDate");
+				"contractResourceRef", "commodity","commodityNameCn", "quantity", "price", "operationUser", "offerDate","action");
 
 		return filterTable;
 	}
@@ -260,6 +289,9 @@ public class IntentionView extends CustomComponent implements BaseView {
 	public void refresh() {
 		container.removeAllItems();
 		container.addAll(requestOffer.queryOffer(offerRespond));
+		pagedFilterTable.setPageLength(StringConstants.PAGE_LENGTH);
+		pagedFilterTable.setContainerDataSource(container);
+		tableSort();
 	}
 
 	private CssLayout buildMenuBar() {
@@ -313,6 +345,9 @@ public class IntentionView extends CustomComponent implements BaseView {
 				offerRespond.setStatusName(contractStatus.getStatusName());
 			}
 			container.addAll(requestOffer.queryOffer(offerRespond));
+			pagedFilterTable.setPageLength(StringConstants.PAGE_LENGTH);
+			pagedFilterTable.setContainerDataSource(container);
+			tableSort();
 		}
 
 	}
@@ -329,12 +364,18 @@ public class IntentionView extends CustomComponent implements BaseView {
 		offerRespond.setCreateBy(getCurrentUser().getId());
 		container.removeAllItems();
 		container.addAll(requestOffer.queryOffer(offerRespond));
+		pagedFilterTable.setPageLength(StringConstants.PAGE_LENGTH);
+		pagedFilterTable.setContainerDataSource(container);
+		tableSort();
 	}
 	
 
 	public void search(OfferRespond offerRespond) {
 		container.removeAllItems();
 		container.addAll(requestOffer.queryOffer(offerRespond));
+		pagedFilterTable.setPageLength(StringConstants.PAGE_LENGTH);
+		pagedFilterTable.setContainerDataSource(container);
+		tableSort();
 	}
 
 	@Override
@@ -355,5 +396,10 @@ public class IntentionView extends CustomComponent implements BaseView {
 	@Override
 	public String getParentViewName() {
 		return PhysicalView.PHYSICAL_VIEW;
+	}
+	
+	public void tableSort(){
+		pagedFilterTable.setVisibleColumns("contractRef", "statusName", "roleName", "offerCounterparty",
+				"contractResourceRef", "commodity","commodityNameCn", "quantity", "price", "operationUser", "offerDate","action");
 	}
 }

@@ -4,8 +4,11 @@ import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.List;
 
+import org.activiti.engine.HistoryService;
+import org.activiti.engine.history.HistoricProcessInstance;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
+import org.tepi.filtertable.paged.PagedFilterControlConfig;
 import org.tepi.filtertable.paged.PagedFilterTable;
 import com.bpt.entity.Contract;
 import com.bpt.entity.ContractResourcePrice;
@@ -26,8 +29,8 @@ import com.bpt.ui.view.physical.Contract.MainDetail.respondrequest.ContractRespo
 import com.bpt.ui.view.physical.Contract.MainDetail.respondrequest.SearchContractWindow;
 import com.bpt.ui.view.physical.Contract.Payment.PaymentDecorator;
 import com.bpt.ui.view.physical.Contract.amend.AmendContractEditWindow;
+import com.bpt.ui.view.physical.Contract.log.LogWindow;
 import com.bpt.ui.view.physical.intention.IntentionView;
-import com.bpt.ui.view.physical.intention.queryrespond.OfferRespond;
 import com.bpt.util.NotificationUtil;
 import com.constant.ItemConstants;
 import com.constant.StringConstants;
@@ -53,6 +56,7 @@ import com.vaadin.ui.MenuBar.Command;
 import com.vaadin.ui.MenuBar.MenuItem;
 import com.vaadin.ui.UI;
 import com.vaadin.ui.VerticalLayout;
+import com.vaadin.ui.Window;
 import com.vaadin.ui.Button.ClickEvent;
 import com.vaadin.ui.Button.ClickListener;
 
@@ -73,6 +77,8 @@ public class ContractView extends CustomComponent implements BaseView {
 	private ContractresourcePriceService contractresourcePriceService;
 	@Autowired
 	private ResourcePriceQPService resourcePriceQPService;
+	@Autowired
+	private HistoryService historyService;
 
 	private MenuBar status;
 
@@ -90,6 +96,7 @@ public class ContractView extends CustomComponent implements BaseView {
 		contractService = context.getBean(ContractService.class);
 		contractStatusService = context.getBean(ContractStatusService.class);
 		contractRequest = context.getBean(ContractRequest.class);
+		historyService = context.getBean(HistoryService.class);
 		contractRespond.setCreateBy(getCurrentUser().getId());
 		init();
 		initEvent();
@@ -113,17 +120,12 @@ public class ContractView extends CustomComponent implements BaseView {
 		barlayout.addComponent(menuBar);
 
 		// 表格数据布局
-		VerticalLayout contentLayout = new VerticalLayout();
-		contentLayout.setSpacing(true);
-		contentLayout.setSizeFull();
-		mainLayout.addComponent(contentLayout);
-		mainLayout.setExpandRatio(contentLayout, 1f);
-
-		// 数据表
-		VerticalLayout table = buildTable();
-		table.setSizeFull();
-		contentLayout.addComponent(table);
-		contentLayout.setExpandRatio(table, 1.0f);
+		pagedFilterTable = buildPagedFilterTable();
+		mainLayout.setSpacing(true);
+		mainLayout.setMargin(true);
+		mainLayout.addComponent(pagedFilterTable);
+		mainLayout.addComponent(pagedFilterTable.createControls(new PagedFilterControlConfig()));
+		mainLayout.setExpandRatio(pagedFilterTable, 1.0f);
 
 		setSizeFull();
 		setCompositionRoot(mainLayout);
@@ -137,18 +139,9 @@ public class ContractView extends CustomComponent implements BaseView {
 		});
 	}
 
-	private VerticalLayout buildTable() {
-		VerticalLayout mainLayout = new VerticalLayout();
-		mainLayout.setSpacing(true);
-
-		pagedFilterTable = buildPagedFilterTable();
-		mainLayout.addComponent(pagedFilterTable);
-
-		return mainLayout;
-	}
-
 	private PagedFilterTable<IndexedContainer> buildPagedFilterTable() {
 		PagedFilterTable<IndexedContainer> filterTable = new PagedFilterTable<IndexedContainer>();
+        filterTable.setWidth("100%");
 		filterTable.setSizeFull();
 		filterTable.setFilterBarVisible(true);
 		filterTable.addStyleName("erp-table erp-table-striped");
@@ -182,7 +175,6 @@ public class ContractView extends CustomComponent implements BaseView {
 		container = new BeanItemContainer<ContractRespond>(ContractRespond.class);
 		container.addAll(respondOfferList);
 
-		filterTable.setPageLength(container.size());
 		filterTable.setContainerDataSource(container);
 
 		filterTable.setColumnHeader("contractRef", StringConstants.CONTRACT_REF);
@@ -302,6 +294,33 @@ public class ContractView extends CustomComponent implements BaseView {
 				copyBtn.addClickListener(e -> {
 					UI.getCurrent().addWindow(buildCopyMessageBox(contractRespond));
 				});
+				
+				//Query 查询历史审批流程
+				if(contractRespond.getStatusId() == ItemConstants.CONTRACT_STATUS_ContractPosted){
+					Button queryBtn = new Button("Query");
+					horLayout.addComponent(queryBtn);
+					queryBtn.addStyleName("link erp-txt-blue");
+					queryBtn.addClickListener((e)->{
+						List<HistoricProcessInstance> contractHistoricProcessInstances = historyService
+								.createHistoricProcessInstanceQuery()
+								// 流程定义名称
+								.processDefinitionKey("ContractConfirm")
+								// 数据类型
+								.variableValueEquals("eventType", "Contract")
+								// 数据主键
+								.variableValueEquals("eventId", contractRespond.getContractId().toString()).list();
+						
+						for(HistoricProcessInstance historicProcessInstance : contractHistoricProcessInstances){
+							Window window = context.getBean(LogWindow.class, historicProcessInstance);
+							UI.getCurrent().addWindow(window);
+						}
+						
+					});
+					
+				}
+				
+				
+				
 				/* 取消合同 */
 				if (contractRespond.getStatusId() == ItemConstants.CONTRACT_STATUS_ContractFulfill) {
 					// 消息提示框
@@ -626,7 +645,9 @@ public class ContractView extends CustomComponent implements BaseView {
 	public void refresh() {
 		container.removeAllItems();
 		container.addAll(contractRequest.queryContract(contractRespond));
-		pagedFilterTable.setPageLength(container.size());
+		pagedFilterTable.setPageLength(StringConstants.PAGE_LENGTH);
+		pagedFilterTable.setContainerDataSource(container);
+		pageSort();
 	}
 
 	private CssLayout buildMenuBar() {
@@ -711,13 +732,23 @@ public class ContractView extends CustomComponent implements BaseView {
 			contractRespond.setStatusName(contractStatus.getStatusName());
 		}
 		container.addAll(contractRequest.queryContract(contractRespond));
-		pagedFilterTable.setPageLength(container.size());
+		pagedFilterTable.setPageLength(StringConstants.PAGE_LENGTH);
+		pagedFilterTable.setContainerDataSource(container);
+		pageSort();
 	}
 
 	public void search(ContractRespond contractRespond) {
 		container.removeAllItems();
 		container.addAll(contractRequest.queryContract(contractRespond));
-		pagedFilterTable.setPageLength(container.size());
+		pagedFilterTable.setPageLength(StringConstants.PAGE_LENGTH);
+		pagedFilterTable.setContainerDataSource(container);
+		pageSort();
+	}
+	
+	public void pageSort(){
+		pagedFilterTable.setVisibleColumns("contractRef", "statusName", "contractResourceRef", "roleName", "shipName",
+				"counterParty", "contractType", "commodity", "commodityNameCn", "quantity", "laycan", "price",
+				"createDate", "contractDate", "operationUser", "teamName", "action");
 	}
 
 }

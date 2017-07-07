@@ -115,22 +115,20 @@ public class ContractInvoiceService {
 		String resourceRef = "";
 		
 		Contract contractTmp = contract;
-		if (resource != null) {
-			resourceRef = resource.getResourceRef();
-			
-			contractTmp = resource.getContract();
-		}
-		
 		if (contractTmp != null) {
 			if (contractTmp.getRoleId() != null
 					&& contractTmp.getRoleId().getId() != null
-					&& contractTmp.getRoleId().getId().intValue() == ItemConstants.ITEM_ROLE_SELLER)
+					&& contractTmp.getRoleId().getId().intValue() == ItemConstants.ITEM_ROLE_SELLER){
 				prefix = "S/";
-			else 
+				if (resource.getCounterpartyResource()!=null)
+					resourceRef = resource.getCounterpartyResource().getResourceRef();
+				else
+					resourceRef = resource.getResourceRef();
+			} else { 
 				prefix = "P/";
-			
-			if (StringUtils.isTrimEmpty(resourceRef))
-				resourceRef = contractTmp.getContractId();
+				resourceRef = resource.getResourceRef();
+			}
+		
 		}
 		
 		String invoiceType = "";
@@ -159,21 +157,14 @@ public class ContractInvoiceService {
 			}
 		
 		DecimalFormat df = new DecimalFormat("00"); 
-		int number = countByContractresourceAndInvoiceType(resource, contract, contractInvoice);
-		
-/*		if (resource != null && resource.getId() != null)
-			number = contractInvoiceRepository.findforInvoiceRef(resource);
-		else if (resource != null && resource.getContract() != null && resource.getContract().getId() != null)
-			number = contractInvoiceRepository.findforInvoiceRef(resource.getContract());
-		else {
-			SimpleDateFormat sdf = new SimpleDateFormat("yyyyMMdd");
-			
-			number = contractInvoiceRepository.findforInvoiceRef();
-			number += 1;
-			
-			return sdf.format(new Date()) + (invoiceType.equals("") ? "" : "-") + invoiceType + df.format(number);
+		int number = 0;
+		if (contractTmp.getRoleId() != null&& contractTmp.getRoleId().getId() != null
+				&& contractTmp.getRoleId().getId().intValue() == ItemConstants.ITEM_ROLE_BUYER){
+			number = countByContractresourceAndInvoiceType(resource, contract, contractInvoice);
+		}else{
+			number = countByContractresourceAndInvoiceType(resource.getCounterpartyResource(), resource.getCounterpartyResource().getContract(), contractInvoice);
 		}
-*/		
+		
 		if ((resource == null || resource.getId() == null) 
 				&& (contract == null || contract.getId() == null)) {
 			SimpleDateFormat sdf = new SimpleDateFormat("yyyyMMdd");

@@ -36,17 +36,35 @@ public class CreateDepartmentPresenterImpl implements CreateDepartmentPresenter 
 
 	@Override
 	public void submit() {
-		if (departmentService.findByName(department.getName(), department.getCompany().getId()) == null) {
-			departmentService.save(department);
-			view.submitAfter();
-		} else {
+		if (departmentService.findByName(department.getName(), department.getCompany().getId()) != null) {
 			view.showInfo(StringConstants.DEPARTMENT_NAME_ALREADY_EXISTS);
 			view.submitEnable();
+			
+			return ;
 		}
+		
+		if (!checkedCodeUnique(department.getDepartmentCode())) {
+			view.showInfo(StringConstants.DEPARTMENT_CODE_ALREADY_EXISTS);
+			view.submitEnable();
+			
+			return ;
+		}
+		
+		departmentService.save(department);
+		view.submitAfter();
 	}
 
 	@Override
 	public CompanyDepartment getDepartment() {
 		return this.department;
+	}
+
+	@Override
+	public boolean checkedCodeUnique(String code) {
+		if (departmentService.countByCode(code) == 0) {
+			return true;
+		}
+		
+		return false;
 	}
 }

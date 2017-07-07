@@ -89,7 +89,7 @@ public class StringConstants {
 	// 发票号
 	public static final String INVOICE_REF = "Invoice No.";
 	// 资源号
-	public static final String RESOURCE_REF = "Resource Ref";
+	public static final String RESOURCE_REF = "Resource Ref.";
 	// 录入人员
 	public static final String INPUT_USER = "Key-in Person";
 
@@ -161,6 +161,7 @@ public class StringConstants {
 	public static final String FINACE_USER = "Finance User";
 	public static final String Contract_Role = "Contract Role";
 	public static final String PLEASE_REFRESH_FIRST = "Please refresh first";
+	public static final String Resource_Month = "Resource Month";
 
 	// 催款单
 	public static final String NOTICE_DEBET_REF = "Notice Debet Ref.";
@@ -177,6 +178,7 @@ public class StringConstants {
 
 	// 保险
 	public static final String INSURANCE_LIST = "Insurance List";
+	public static final String CONFIRM_PRE_INSURANCE_VIEW = "Confirm Pre-Insurance List";
 	public static final String PRE_INSURANCE_LIST = "Pre-Insurance List";
 	public static final String ADD_INSURANCE = "Add Insurance";
 	public static final String SRAHCR_BY_CONDITION = "Search by condition";
@@ -192,6 +194,7 @@ public class StringConstants {
 	public static final String BL_DISCHARGE_PORT = "Discharge Port";
 	public static final String BASIS_PORT = "Basis Port";
 	public static final String LOADING_PORT = "Loading Port";
+	public static final String DISCHARGING_PORT = "Discharging Port";
 	public static final String BL_WEIGHT = "Weight";
 
 	// parameter
@@ -229,7 +232,7 @@ public class StringConstants {
 	public static final String DELETE = "Delete";
 	public static final String SAVE = "Save";
 	public static final String SUBMIT = "Submit";
-	public static final String EditPenalty = "Edit Penatly";
+	public static final String EditPenalty = "Edit Penalty";
 
 	public static final String LASTNAME = "姓";
 	public static final String FIRSTNAME = "名";
@@ -681,8 +684,11 @@ public class StringConstants {
 	public static final String Cutomer_Code = "Cutomer Code";
 
 	public static final String DEPARTMENT_COMPANY = "Company";
+	public static final String DEPARTMENT_CODE = "Department Code";
 	public static final String DEPARTMENT_NAME = "Department Name";
 	public static final String DEPARTMENT_COMPANY_CANNOT_BE_NULL = "Company can not be null.";
+	public static final String DEPARTMENT_CODE_CANNOT_BE_NULL = "Department Code can not be null.";
+	public static final String DEPARTMENT_CODE_ALREADY_EXISTS = "Department Code already exists.";
 	public static final String DEPARTMENT_NAME_CANNOT_BE_NULL = "Department Name can not be null.";
 	public static final String DEPARTMENT_NAME_ALREADY_EXISTS = "Department Name already exists.";
 	public static final String ADD_DEPARTMENT = "Add Department";
@@ -767,15 +773,20 @@ public class StringConstants {
 	public static final String WEEKLY_PAYMENT_Query = "reportSql" + File.separator + "WEEKLY_PAYMENT.sql";
 	public static final String ELEMENT_Report_Query = "reportSql" + File.separator + "Element.sql";
 
+	public static final String OPERATION_BUYTOSELL_Report_Query = "reportSql" + File.separator + "operation_buytosell.sql";
+    public static final String RESOURCE_BUYTOSELL_Report_Query = "reportSql" + File.separator + "resource_buytosell.sql";
+
 	public static final String WMT = "WMT";
 	public static final String DMT = "DMT";
 	public static final String WATER = "Moisture";
 
+
 	// AmendContractEditWindow
-	public static final String CONTRACT_REFERENCE = "Resource Ref";
+	public static final String CONTRACT_REFERENCE = "Contract Ref";
 	public static final String OFFER_REFERENCE = "Offer Ref";
 	public static final String BUY_SELL = "Buy/Sell";
 	public static final String Offer_Counterparty = "Offer Counterparty";
+	public static final String ProfitCenter = "Porfit Center";
 	public static final String Contract_Counterparty = "Contract Counterparty";
 	public static final String LC_Counterparty = "LC Counterparty";
 	public static final String Settlement_Counterparty = "Settlement Counterparty";
@@ -787,7 +798,7 @@ public class StringConstants {
 	public static final String Counterparty_Ref = "Counterparty Ref";
 	public static final String CIQ_Due_Date = "CIQ Due Date(After NOR)";
 	public static final String Trader = "Trader";
-	public static final String Int_BU = "Int. BU";
+	public static final String Int_BU = "Operation Team";
 	public static final String Payment_Due_Date = "Payment Due Date";
 	public static final String Payment_Terms = "Payment Terms";
 	public static final String Payment_Terms_Remarks = "Payment Terms Remarks";
@@ -804,7 +815,7 @@ public class StringConstants {
 	public static final String Currency = "Currency";
 	public static final String Payment_Role = "Payment Role";
 	public static final String Bank = "Bank";
-	public static final String Payment_Date = "Payment Date";
+	public static final String Payment_Date = "Receive Date";
 	public static final String Creat_Date = "Creation Date";
 	public static final String Creat_By = "Creat By";
 	// ConfirmPaymentView
@@ -938,12 +949,14 @@ public class StringConstants {
 	public static final String Latest_shipment_Date = "Latest Shipment Date";
 	public static final String Latest_Arrival_Date = "Latest Arrival Date";
 	public static final String Resource_Cost = "Resource Cost";
+	public static final String Resource_Invoice = "Resource Invoice";
 	public static final String Ratio = "Ratio";
 	public static final String Fee = "Fee";
 	public static final String Insurance_Status = "Insurance Status";
 	public static final String Insurance_Ref = "Insurance Ref.";
 	public static final String Insurance = "Insurance";
 	public static final String New_Insurance = "New Insurance";
+	public static final String Buy_Insurance = "Buy Insurance";
 	public static final String Complete = "Complete";
 	public static final String New_Invoice = "New Invoice";
 	public static final String Cost_ID = "Cost ID";
@@ -1119,6 +1132,8 @@ public class StringConstants {
 	public static final String Total_Price = "Total Price";
 	public static final String MTD_Total = "MTD Total";
 	public static final String MTD_Unit = "MTD Unit";
+	public static final String MKT_Total = "Market Total";
+	public static final String MKT_Unit = "Market Unit";
 	public static final String Final_Total = "Final Total";
 	public static final String Final_Unit = "Final Unit";
 	public static final String Provisional_Total = "Provisional Total";
@@ -1170,6 +1185,7 @@ public class StringConstants {
 	public static final String Document_Info = "Document Info";
 	public static final String Pending_Task_Detail = "Pending Task Detail";
 	public static final String Document_Approval = "Document Approval";
+	public static final String REMIND_TASK_DETAIL = "Remind Task Detail";
 
 	public static final String PROCESS_BROWSE = "Process Browse";
 	public static final String PROCESS_KEY = "Process Name";
@@ -1215,7 +1231,7 @@ public class StringConstants {
 	public static final String Receive_PayMent = "Receive PayMent";
 	public static final String Create_Time = "Create Time";
 	public static final String Add_Payment = "Add Payment";
-	public static final String Add_receive_payment = "Add receive payment";
+	public static final String Add_receive_payment = "Add Receive payment";
 	public static final String Select_contract = "Select Contract By L/C No";
 	public static final String Update_User = "Update User";
 	public static final String Create_User = "Create User";
@@ -1225,17 +1241,21 @@ public class StringConstants {
 	public static final String My_Reject_Task = "Rejected Task";
 	public static final String My_Approval_Task = "Approval Task";
 	public static final String My_Notice_Task = "Notice";
+	public static final String My_REMIND_Task = "Remind Task";
 	public static final String Submit_By = "Submit By";
 	public static final String Task_Time = "Task Time";
 	public static final String Reject_Time = "Rejected Time";
 	public static final String Approval_Time = "Approval Time";
 	public static final String Approved_By = "Approved By";
 	public static final String Task_Reference = "Task Reference";
+	public static final String NEED_ISSUED_LC = "Need Issued LC";
+	public static final String NEED_UPDATE_CIQ = "Need Update CIQ";
 	public static final String Process_Name = "Process Name";
 	public static final String Task_Id = "Task Id";
 	public static final String My_Submit_Task = "My Submitted Task";
 	public static final String Pending_Task = "Pending Task";
 	public static final String Pending_Action_List = "Pending Action List";
+	public static final String REMIND_Action_List = "Remind Action List";
 	public static final String Export = "Export";
 	public static final String BalancePayment_Report = "BalancePayment Report";
 	public static final String Clear = "Clear";
@@ -1331,7 +1351,7 @@ public class StringConstants {
 	public static final String Settling_Amt = "Settling Amt";
 
 	public static final String OFFER_CONFIRM_DATE = "Offer Confirm Date";
-	
+
 	public static final String New_LongTermContract = "New Long Term Contract";
 	public static final String LongTermContract_ref = "Long Term Contract Ref.";
 	public static final String LongTermContract_Counterparty = "Long Term Contract Counterparty";
@@ -1342,9 +1362,39 @@ public class StringConstants {
 	public static final String LongTermContract_Detail = "Long Term Contract Detail";
 	public static final String LongTermContractCreate_Date = "Long Term Contract Create Date";
 	
+	public static final String VERSION = "Version";
+
+	
+	// tr
+	public static final String Job_No = "Job No.";
+	public static final String Bank_Name = "Bank Name";
 	public static final String Send = "Send";
+	//其他费用
+	public static final String Others_Cost = "Others Cost";
+	
+
+	public static final String Copy_To_Rest = "Copy To Rest";
 	public static final String Resubmit_Invoice = "Resubmit Invoice";
 	public static final String Delete_Invoice = "Delete Invoice";
 	// 模版名称
 	public static final String ContractPaymentWordTemplateName = "PaymentWord20170601.docx";
+	//出口LC银行
+	public static final String Export_LC_Bank = "Export LC Bank";
+
+
+
+	// active settled
+	public static final String Active = "Active";
+	public static final String Settled = "Settled";
+	
+	// TrustReceipt 银行名
+	public static final String settled_Amt = "Settled Amount";
+	
+	
+	//分页固定页长
+	public static final int PAGE_LENGTH = 25;
+	
+	//Cost加总金额
+	public static final String Cost_Amount = "Cost Total Amount";
+	
 }

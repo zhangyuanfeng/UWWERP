@@ -9,4 +9,6 @@ public interface CreateDepartmentPresenter {
 	public void submit();
 	
 	public CompanyDepartment getDepartment();
+	
+	public boolean checkedCodeUnique(String code);
 }

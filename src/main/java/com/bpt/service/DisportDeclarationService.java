@@ -38,11 +38,11 @@ public class DisportDeclarationService {
 
 	public List<DisportDeclaration> findByResourceCounterpartyResourceAndPortName(Contractresource contractresource,
 			String portName) {
-		return disportDeclarationRepository.findByResourceCounterpartyResourceAndPortName(contractresource, portName);
+		return disportDeclarationRepository.findByResourceCounterpartyResourceIdAndPortName(contractresource.getId(), portName);
 	}
 	
 	public List<DisportDeclaration> findByResourceCounterpartyResource(Contractresource contractresource) {
-		return disportDeclarationRepository.findByResourceCounterpartyResource(contractresource);
+		return disportDeclarationRepository.findByResourceCounterpartyResourceId(contractresource.getId());
 	}
 	
 	public DisportDeclaration findByLadingAndPortName(Ladingbill bl,
