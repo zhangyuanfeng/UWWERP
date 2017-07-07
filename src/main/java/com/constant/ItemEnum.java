@@ -42,6 +42,17 @@ public class ItemEnum {
 	// Company Type
 	public Content COMMERCIAL_TRADER = new Content ("Company Type","Commercial Trader");
 	
+	// Contract Event
+	public Content VESSEL_NOMINATION = new Content ("Contract Event","Vessel Nomination");
+	public Content VESSEL_MOVEMENT = new Content ("Contract Event","Vessel Movement");
+	
+	// L/C Status
+	public Content LC_BANK_CANCEL = new Content ("L/C Status","Cancel");
+	public Content LC_BANK_REJECT = new Content ("L/C Status","Bank Rejected");
+	
+	// LOI Status
+	public Content LOI_STATUS_CONFIRM = new Content ("LOI Status","Confirm");
+	
 	@Autowired
 	private ItemService itemSvc;
 	@Autowired
