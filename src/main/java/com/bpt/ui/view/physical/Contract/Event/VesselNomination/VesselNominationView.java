@@ -51,11 +51,18 @@ public class VesselNominationView extends AbstractEventView implements BaseView 
 	private void initEvent() {
 		submtit.addClickListener(e -> {
 			// 保存
+			int num = 0;
 			for (VesselNominationCard card : cards) {
-				card.submit();
+				Boolean ba = card.submit();
+				if(ba == false){
+					num+=1;
+				}
 			}
-			submitAfter();
-			NotificationUtil.success("Sumbit success!");
+			if(num == 0){
+				submitAfter();
+				NotificationUtil.success("Sumbit success!");
+			}
+			
 		});
 
 	}
