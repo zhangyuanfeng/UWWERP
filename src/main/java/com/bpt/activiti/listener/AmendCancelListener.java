@@ -64,16 +64,15 @@ public class AmendCancelListener implements ExecutionListener {
 	
 	@Override
 	public void notify(DelegateExecution execution) throws Exception {
-
+		
 		String contractId = (String) execution.getVariable("eventId");
 		if (contractId != null) {
 			Contract contract = contractService.findById(new Integer(contractId));
 			ContractAmend amendContract = contractAmendService.findLatestAmend(new Integer(contractId));
 			if (contract != null && amendContract != null) {
-				BeanUtils.copyProperties(amendContract, contract);
+				BeanUtils.copyProperties(amendContract, contract,"id");
 				contract.setId(new Integer(contractId));
 				contractService.save(contract);
-				
 				// 删除amend表中的所有的信息
 				List<Contractresource> resources = this.contractresourceService.findByContract(contract);
 				List<ContractresourceAmend> resourceAmends = this.contractresourceAmendService.findByContractId(amendContract);
@@ -83,14 +82,13 @@ public class AmendCancelListener implements ExecutionListener {
 					Contractresource resource = contractresourceService.findByResourceRef(resourceAmend.getResourceRef());
 					if(resource!=null){
 						Integer resourceId = resource.getId();
-						BeanUtils.copyProperties(resourceAmend, resource);
+						BeanUtils.copyProperties(resourceAmend, resource,"id");
 						resource.setContract(contract);
 						resource.setId(resourceId);
 						contractresourceService.save(resource);
 					}else{
 						resource = new Contractresource();
-						BeanUtils.copyProperties(resourceAmend, resource);
-						resource.setId(null);
+						BeanUtils.copyProperties(resourceAmend, resource,"id");
 						resource.setContract(contract);
 						contractresourceService.save(resource);
 					}
@@ -98,7 +96,6 @@ public class AmendCancelListener implements ExecutionListener {
 					List<ContractResourcePriceAmend> amendPrices = this.contractResourcePriceAmendService.findByResourceId(resourceAmend.getId());
 					List<ContractResourcePrice> prices = this.contractresourcePriceService.findByContractRresource(resource);
 					for (ContractResourcePrice price : prices) {
-						
 						this.resourcePriceQPService.deleteByContractResourcePrice(price);
 						this.contractCostPriceDetailService.deleteByResourcePrice(price);
 						this.contractresourcePriceService.delete(price);
@@ -106,26 +103,20 @@ public class AmendCancelListener implements ExecutionListener {
 					
 					for (ContractResourcePriceAmend amendPrice : amendPrices) {
 						ContractResourcePrice contractResourcePrice = new ContractResourcePrice();
-						BeanUtils.copyProperties(amendPrice, contractResourcePrice);
-						contractResourcePrice.setId(null);
+						BeanUtils.copyProperties(amendPrice, contractResourcePrice,"id");
 						contractResourcePrice.setContractResource(resource);
 						contractresourcePriceService.save(contractResourcePrice);	
-						
-						List<ResourcePriceQpAmend> amendQpPrices = this.resourcePriceQpAmendService.findByPriceId(amendPrice.getId());
+						List<ResourcePriceQpAmend> amendQpPrices = this.resourcePriceQpAmendService.findByPriceId(amendPrice.getId());				
 						for(ResourcePriceQpAmend resourcePriceQpAmend:amendQpPrices){
 							ResourcePriceQp resourcePriceQp = new ResourcePriceQp();
-							BeanUtils.copyProperties(resourcePriceQpAmend, resourcePriceQp);
-							resourcePriceQp.setId(null);
-							resourcePriceQp.setContractResourcePrice(contractResourcePrice);
+							BeanUtils.copyProperties(resourcePriceQpAmend, resourcePriceQp,"id");
 							resourcePriceQPService.save(resourcePriceQp);
 						}
-						this.resourcePriceQpAmendService.delete(amendQpPrices);
 					}
-					this.contractResourcePriceAmendService.deleteByResourceId(resourceAmend.getId());
+					contractResourcePriceAmendService.deleteByResourceId(resourceAmend.getId());
 					contractresourceAmendService.delete(resourceAmend.getId());
 				}
-				
-				contractAmendService.delete(amendContract.getId());
+				contractAmendService.delete(amendContract);
 			}
 
 		}
