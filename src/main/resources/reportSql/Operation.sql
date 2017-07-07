@@ -306,6 +306,7 @@ LEFT JOIN (
 	GROUP BY
 		contractresource_id
 ) port_charge ON port_charge.contractresource_id = contractresource.id
+/**
 LEFT JOIN (
     SELECT
         *
@@ -350,4 +351,4 @@ LEFT JOIN (
             WHERE
                 t2.counterparty_resource = t1.ci
         )
-) cpidTocsid ON cpidTocsid.counterparty_resource = contractresource.id
+) cpidTocsid ON cpidTocsid.counterparty_resource = contractresource.id**/
