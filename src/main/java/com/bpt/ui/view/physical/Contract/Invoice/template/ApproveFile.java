@@ -5,10 +5,12 @@ import java.text.DecimalFormat;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Map.Entry;
+import java.util.Set;
 import java.util.StringTokenizer;
 import java.util.Vector;
 
@@ -98,6 +100,8 @@ public class ApproveFile {
 			tmp.put("${blRef}", "There is no BL for this resource.");
 			tmp.put("subiterator_name", "contract");
 		} else {
+			Set<Integer> blSet = new HashSet<>();
+			
 			for (ContractInvoiceDetail detail : detailList) {
 				if (detail.getContractCost() == null)
 					continue;
@@ -144,13 +148,17 @@ public class ApproveFile {
 					if (BL.getId() == null)
 						BL = contractCost.getBl();
 
-					blRef.append(blRef.toString().equals("") ? "" : ", ").append(contractCost.getBl().getBlRef());
+					if (!blSet.contains(contractCost.getBl().getId())) {
+						blRef.append(blRef.toString().equals("") ? "" : ", ").append(contractCost.getBl().getBlRef());
 
-					Map<String, String> tmp = new HashMap<String, String>();
-					blTmpList.add(tmp);
+						Map<String, String> tmp = new HashMap<String, String>();
+						blTmpList.add(tmp);
 
-					tmp.put("${blRef}", contractCost.getBl().getBlRef());
-					tmp.put("subiterator_name", contractCost.getBl().getBlRef());
+						tmp.put("${blRef}", contractCost.getBl().getBlRef());
+						tmp.put("subiterator_name", contractCost.getBl().getBlRef());
+						
+						blSet.add(contractCost.getBl().getId());
+					}
 				}
 			}
 
@@ -715,7 +723,12 @@ public class ApproveFile {
 		List<Map<String, String>> referList = new ArrayList<Map<String, String>>();
 		List<Map<String, String>> targetList = new ArrayList<Map<String, String>>();
 		
+		Set<String> sameSet = new HashSet<>();
+		
 		for (int i = 0; i < blRefList.size(); i ++) {
+			if (sameSet.contains(blRefList.get(i)))
+				continue ;
+			
 			referList.clear();
 			List<Map<String, String>> chemicalList = getParameterList(map, "chemical", blRefList.get(i));
 			referList.addAll(chemicalList);
@@ -731,6 +744,8 @@ public class ApproveFile {
 				
 				if (equalsParameterList(referList, targetList)) {
 					blRef.append(",").append(blRefList.get(j));
+					
+					sameSet.add(blRefList.get(j));
 				}
 			}
 			
@@ -739,10 +754,10 @@ public class ApproveFile {
 				blTmpList.add(tmp);
 
 				tmp.put("${blRef}", blRef.toString());
-				tmp.put("subiterator_name", blRef.toString());
+				tmp.put("subiterator_name", blRef.toString().replaceAll(",", "_"));
 				
-				putParameterList(map, "chemical", blRef.toString(), chemicalList);
-				putParameterList(map, "physical", blRef.toString(), physicalList);
+				putParameterList(map, "chemical", tmp.get("subiterator_name"), chemicalList);
+				putParameterList(map, "physical", tmp.get("subiterator_name"), physicalList);
 			}
 		}
 		
