@@ -84,7 +84,7 @@ public class InvPostingEntryService {
 			"join item_group ig on s.group_id = ig.id and ig.group_name = 'Invoice Status' "+
 //			"left join bl_resource_mapping blm on blm.resource_id = cr.id "+
 //			"left join ladingbill lb on lb.id = blm.bl_id "+
-			"left join resource_component rc on rc.contractresource_id = cr.id and rc.component_name = cc.quantity_period_name and rc.component_id = "+PriceIndexEnum.getInstance().DMT.getId()+" "+
+//			"left join resource_component rc on rc.contractresource_id = cr.id and rc.component_name = cc.quantity_period_name and rc.component_id = "+PriceIndexEnum.getInstance().DMT.getId()+" "+
 			"left join contract_shipment_event cse on cse.contract_id = cr.contract_id and cr.id = cse.contractresource_id and event_name = 'Vessel Nomination' "+
 			"left join ship on ship.id = cse.vessel_id "+
 			"group by ci.id,cr.resource_ref,contract.role_id,ship.name "+
