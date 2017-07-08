@@ -5,6 +5,7 @@ import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Calendar;
+import java.util.Comparator;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
@@ -51,55 +52,70 @@ public class ContractRemindServiceDelegate implements JavaDelegate, Serializable
 	@Autowired
 	private ContractresourceService contractresourceService;
 
+	private SimpleDateFormat format = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
+
 	@Override
 	public void execute(DelegateExecution execution) throws Exception {
-		System.out.println("ContractRemindServiceDelegate...");
 
-		// 关闭昨天未完成的任务，因为接下来又会重新来创建任务
-		List<Task> tasks = taskService.createTaskQuery().processDefinitionKey("RemindTask").list();
-		for (Task task : tasks) {
-			taskService.complete(task.getId());
-		}
-
-		// 封装需要生成的任务的基础信息
-		Map<Contract, ContractInfo> map = new HashMap<>();
-
-		// 获取所有合同
-		List<Contract> contracts = contractService.findAll();
-		for (Contract contract : contracts) {
-			boolean needIssuedLC = checkNeedIssuedLC(contract);
-			boolean needUpdateCIQ = checkNeedUpdateCIQ(contract);
-			if (needIssuedLC == true || needUpdateCIQ == true) {
-				map.put(contract, new ContractInfo(needIssuedLC, needUpdateCIQ));
+		long start = System.currentTimeMillis();
+		System.out.println(format.format(new Date(start)) + ":ContractRemindServiceDelegate...START");
+		try {
+			// 关闭昨天未完成的任务，因为接下来又会重新来创建任务
+			List<Task> tasks = taskService.createTaskQuery().processDefinitionKey("RemindTask").list();
+			for (Task task : tasks) {
+				taskService.complete(task.getId());
 			}
+			System.out.println("清空任务：" + tasks.size());
+			// 封装需要生成的任务的基础信息
+			Map<Contract, ContractInfo> map = new HashMap<>();
+
+			// 获取所有合同
+			List<Contract> contracts = contractService.findAll();
+			for (Contract contract : contracts) {
+				boolean needIssuedLC = checkNeedIssuedLC(contract);
+				boolean needUpdateCIQ = checkNeedUpdateCIQ(contract);
+				if (needIssuedLC == true || needUpdateCIQ == true) {
+					map.put(contract, new ContractInfo(needIssuedLC, needUpdateCIQ));
+				}
+			}
+
+			// 开启新的任务
+			ProcessDefinition processDefintition = repositoryService.createProcessDefinitionQuery()
+					.processDefinitionKey("RemindTask").latestVersion().singleResult();
+			for (Entry<Contract, ContractInfo> entry : map.entrySet()) {
+				Map<String, String> variables = new HashMap<String, String>();
+				variables.put("eventId", entry.getKey().getId().toString());
+				variables.put("costCenter", entry.getKey().getCostCenter().getCostCenterCode());
+				variables.put("needIssuedLC", entry.getValue().getNeedIssuedLC().toString());
+				variables.put("needUpdateCIQ", entry.getValue().getNeedUpdateCIQ().toString());
+				formService.submitStartFormData(processDefintition.getId(), variables);
+			}
+			System.out.println("新增任务：" + map.size());
+		} catch (Exception e) {
+			e.printStackTrace();
 		}
 
-		// 开启新的任务
-		ProcessDefinition processDefintition = repositoryService.createProcessDefinitionQuery()
-				.processDefinitionKey("RemindTask").latestVersion().singleResult();
-		for (Entry<Contract, ContractInfo> entry : map.entrySet()) {
-			Map<String, String> variables = new HashMap<String, String>();
-			variables.put("eventId", entry.getKey().getId().toString());
-			variables.put("costCenter", entry.getKey().getCostCenter().getCostCenterCode());
-			variables.put("needIssuedLC", entry.getValue().getNeedIssuedLC().toString());
-			variables.put("needUpdateCIQ", entry.getValue().getNeedUpdateCIQ().toString());
-			formService.submitStartFormData(processDefintition.getId(), variables);
-		}
-
+		long end = System.currentTimeMillis();
+		System.out.println(format.format(new Date(end)) + ":ContractRemindServiceDelegate...END");
+		System.out.println("ContractRemindServiceDelegate耗时：" + (end - start) / 1000 + "s");
 	}
 
 	private boolean checkNeedIssuedLC(Contract contract) {
 		Item paymentTerm = contract.getPaymentTermId();
 
 		// 只有在PaymentTemrs 为L/C的时候才需要进行处理
-		if (paymentTerm.getId() != ItemConstants.ITEM_PAYMENT_LC) {
+		if (paymentTerm == null || paymentTerm.getId() != ItemConstants.ITEM_PAYMENT_LC) {
+			return false;
+		}
+
+		String paymentDueDate = contract.getPaymentDueDate();
+		if (paymentDueDate == null || paymentDueDate.length() <= 2) {
 			return false;
 		}
 
 		Calendar calendar = Calendar.getInstance();
 		Date currentTime = new Date();
 
-		String paymentDueDate = contract.getPaymentDueDate();
 		if (paymentDueDate.startsWith("CD")) {
 			// after Contract，取合同签订日期后几天
 			Integer days = Integer.parseInt(paymentDueDate.substring(2));
@@ -208,6 +224,7 @@ public class ContractRemindServiceDelegate implements JavaDelegate, Serializable
 
 		List<ContractShipmentEvent> movementEvents = new ArrayList<>();
 		Item vesselMovementType = new Item(ItemConstants.ITEM_Discharge_Port_Nor);
+
 		// 当前出口合同的所有资源
 		List<Contractresource> contractResourcelist = contractresourceService.findByContract(contract);
 		if (contract.getRoleId().getId() == ItemConstants.ITEM_ROLE_SELLER) { // 出口
@@ -228,9 +245,18 @@ public class ContractRemindServiceDelegate implements JavaDelegate, Serializable
 						.findByContractresourceAndSubeventTypeOrderByEventTime(contractResource, vesselMovementType));
 			}
 		}
+
 		if (movementEvents.size() == 0) {
 			return false;
 		}
+
+		movementEvents.sort(new Comparator<ContractShipmentEvent>() {
+			@Override
+			public int compare(ContractShipmentEvent arg0, ContractShipmentEvent arg1) {
+				return arg0.getEventTime().compareTo(arg1.getEventTime());
+			}
+		});
+
 		// 取最早的一条船移动事件作为参照
 		ContractShipmentEvent moventEvent = movementEvents.get(0);
 
@@ -250,7 +276,7 @@ public class ContractRemindServiceDelegate implements JavaDelegate, Serializable
 			return false;
 		}
 
-		return false;
+		return true;
 	}
 
 	class ContractInfo {

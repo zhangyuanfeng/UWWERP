@@ -55,7 +55,7 @@ public class Item implements Serializable, BaseEntity {
 	}
 
 	public Item(Integer id) {
-
+		this.id = id;
 	}
 
 	public String getDescription() {

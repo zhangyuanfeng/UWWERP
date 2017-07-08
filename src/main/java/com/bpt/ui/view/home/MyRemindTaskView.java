@@ -18,6 +18,7 @@ import com.bpt.entity.User;
 import com.bpt.service.ContractService;
 import com.bpt.ui.view.finance.LC.LCFinanceRefresh;
 import com.bpt.ui.view.physical.Contract.ContractDetail;
+import com.bpt.util.NumberUtils;
 import com.constant.StringConstants;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.data.util.IndexedContainer;
@@ -138,10 +139,11 @@ public class MyRemindTaskView extends CustomComponent implements LCFinanceRefres
 			public Object generateCell(CustomTable source, Object itemId, Object columnId) {
 				RemindTaskRespond taskRespond = (RemindTaskRespond) itemId;
 				Button button = new Button("Go to the Contract");
+				button.addStyleName("link erp-txt-blue");
 				button.addClickListener((e) -> {
-					// 关闭当前任务
-					taskService.complete(taskRespond.getTaskId());
-
+					// 点击后将候选人移走
+					taskService.deleteCandidateUser(taskRespond.getTaskId(), getCurrentUser().getUserid());
+					container.removeItem(taskRespond);
 					// 跳转到合同界面
 					UI.getCurrent().getNavigator().navigateTo(ContractDetail.CONTRACT_DETAIL);
 					ContractDetail view = (ContractDetail) UI.getCurrent().getNavigator().getCurrentView();
@@ -178,15 +180,18 @@ public class MyRemindTaskView extends CustomComponent implements LCFinanceRefres
 			taskRespond.setProcessName(processDefinition.getName());
 
 			String eventId = (String) taskService.getVariable(task.getId(), "eventId");
-			taskRespond.setTaskRef(eventId);
+			taskRespond.setTaskRef(contractService.findContractIdById(NumberUtils.parseInt(eventId)));
+
 			String needIssuedLC = (String) taskService.getVariable(task.getId(), "needIssuedLC");
 			taskRespond.setNeedIssuedLC(Boolean.parseBoolean(needIssuedLC));
+
 			String needUpdateCIQ = (String) taskService.getVariable(task.getId(), "needUpdateCIQ");
 			taskRespond.setNeedUpdateCIQ(Boolean.parseBoolean(needUpdateCIQ));
 
 			taskRespondList.add(taskRespond);
 		}
 		container.addAll(taskRespondList);
+		table.setPageLength(container.size());
 	}
 
 	private User getCurrentUser() {

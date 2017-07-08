@@ -5,7 +5,7 @@
     <startEvent id="startevent1" name="Start"></startEvent>
     <userTask id="usertask1" name="RemindTask">
       <extensionElements>
-        <activiti:taskListener event="create" class="com.bpt.activiti.listener.GetSelfCandidateListinerImpl"></activiti:taskListener>
+        <activiti:taskListener event="create" delegateExpression="${getTeamByCostCenterListinerImpl}"></activiti:taskListener>
       </extensionElements>
     </userTask>
     <sequenceFlow id="flow1" sourceRef="startevent1" targetRef="usertask1"></sequenceFlow>
