@@ -118,7 +118,6 @@ public class AddLoiWindow extends Window {
 	private Button submit;
 	private Button save;
 	private Button send;
-	private BeanItemContainer<Company> deliverContainer;
 	
 	private Loi loi;
 	private Contract contract;
@@ -848,13 +847,19 @@ public class AddLoiWindow extends Window {
 		gridLayout.addStyleName("erp-form-view");
 		gridLayout.setWidth("100%");
 		
+		BeanItemContainer<Company> advisingTradeContainer = new BeanItemContainer<Company>(Company.class);
+		advisingTradeContainer.removeAllItems();
+		
+		List<Company> advisingTradeList = companyService.findByCompanyTypeId(ItemEnum.getInstance().COMMERCIAL_TRADER.getId());
+		advisingTradeContainer.addAll(advisingTradeList);
+		
 		// 下家签发
 		Label importDeliverLabel = new Label(StringConstants.Import_Deliver);
 		importDeliverLabel.addStyleName("erp-form-label");
 		gridLayout.addComponent(importDeliverLabel, 0, 5);
 
 		importDeliverValue = new ComboBox();
-		importDeliverValue.setContainerDataSource(deliverContainer);
+		importDeliverValue.setContainerDataSource(advisingTradeContainer);
 		importDeliverValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
 		importDeliverValue.setItemCaptionPropertyId("companyCode");
 		importDeliverValue.setNullSelectionAllowed(false);
@@ -866,7 +871,7 @@ public class AddLoiWindow extends Window {
 		gridLayout.addComponent(importIssuerLabel, 2, 5);
 
 		importIssuerValue = new ComboBox();
-		importIssuerValue.setContainerDataSource(deliverContainer);
+		importIssuerValue.setContainerDataSource(advisingTradeContainer);
 		importIssuerValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
 		importIssuerValue.setItemCaptionPropertyId("companyCode");
 		importIssuerValue.setNullSelectionAllowed(false);

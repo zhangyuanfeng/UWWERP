@@ -40,8 +40,6 @@ public class LoiDetailCard extends CustomComponent {
 	
 	private LoiDetail loiDetail;
 	
-	private BeanItemContainer<Company> advisingTradeContainer;
-	
 	private ERPPanel cardStyle;
 	private CheckBox select;
 	
@@ -200,36 +198,6 @@ public class LoiDetailCard extends CustomComponent {
 		lcStatusValue = new Label();
 		lcStatusValue.addStyleName("erp-form-control");
 		
-		List<Company> advisingTradeList = companyService.findByCompanyTypeId(ItemEnum.getInstance().COMMERCIAL_TRADER.getId());
-		
-		advisingTradeContainer = new BeanItemContainer<Company>(Company.class);
-		advisingTradeContainer.removeAllItems();
-		advisingTradeContainer.addAll(advisingTradeList);
-		
-		// 下家接受
-		Label issuerLabel = new Label(StringConstants.Export_Issuer);
-		issuerLabel.addStyleName("erp-control-label");
-		
-		issuerValue = new ComboBox();
-		issuerValue.setRequired(true);
-		issuerValue.setRequiredError("Export Issuer can not be null.");
-		issuerValue.setContainerDataSource(advisingTradeContainer);
-		issuerValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
-		issuerValue.setItemCaptionPropertyId("companyCode");
-		issuerValue.setNullSelectionAllowed(false);
-		
-		// 下家签发
-		Label deliverLabel = new Label(StringConstants.Export_Deliver);
-		deliverLabel.addStyleName("erp-control-label");
-		
-		deliverValue = new ComboBox();
-		deliverValue.setRequired(true);
-		deliverValue.setRequiredError("Export Deliver can not be null.");
-		deliverValue.setContainerDataSource(advisingTradeContainer);
-		deliverValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
-		deliverValue.setItemCaptionPropertyId("companyCode");
-		deliverValue.setNullSelectionAllowed(false);
-		
 		gridLayout.addComponent(resourceLabel, 0, 0);
 		gridLayout.addComponent(resourceValue, 1, 0);
 		gridLayout.addComponent(brandLabel, 2, 0);
@@ -275,10 +243,10 @@ public class LoiDetailCard extends CustomComponent {
 		gridLayout.addStyleName("erp-form-view");
 		gridLayout.setWidth("100%");
 		
-		List<Company> advisingTradeList = companyService.findByCompanyTypeId(ItemEnum.getInstance().COMMERCIAL_TRADER.getId());
-		
-		advisingTradeContainer = new BeanItemContainer<Company>(Company.class);
+		BeanItemContainer<Company> advisingTradeContainer = new BeanItemContainer<Company>(Company.class);
 		advisingTradeContainer.removeAllItems();
+		
+		List<Company> advisingTradeList = companyService.findByCompanyTypeId(ItemEnum.getInstance().COMMERCIAL_TRADER.getId());
 		advisingTradeContainer.addAll(advisingTradeList);
 		
 		// 下家接受
@@ -354,7 +322,7 @@ public class LoiDetailCard extends CustomComponent {
 		
 		cardStyle.setHeader(caption.toString());
 		
-		if (selectedMap.containsKey(key.toString())) {
+		if (!ObjectUtils.isEmpty(selectedMap) && selectedMap.containsKey(key.toString())) {
 			select.setValue(true);
 			loiDetail = selectedMap.get(key.toString());
 		}
