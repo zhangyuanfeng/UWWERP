@@ -56,7 +56,7 @@ public class ContractResourcePriceAmend implements Serializable {
 
 	// 用于临时存储增加的priceQp信息
 	@Transient
-	private List<ResourcePriceQp> resourcePriceQps = new ArrayList<ResourcePriceQp>();
+	private List<ResourcePriceQpAmend> resourcePriceQpAmends = new ArrayList<ResourcePriceQpAmend>();
 
 	public ContractResourcePriceAmend() {
 	}
@@ -125,26 +125,26 @@ public class ContractResourcePriceAmend implements Serializable {
 		this.isFloorPrice = isFloorPrice;
 	}
 
-	public void addResourcePriceQp(ResourcePriceQp resourcePriceQp) {
-		this.resourcePriceQps.add(resourcePriceQp);
+	public void addResourcePriceQpAmend(ResourcePriceQpAmend resourcePriceQpAmend) {
+		this.resourcePriceQpAmends.add(resourcePriceQpAmend);
 	}
 
-	public void addResourcePriceQp(List<ResourcePriceQp> resourcePriceQps) {
-		for (ResourcePriceQp qp : resourcePriceQps) {
-			this.resourcePriceQps.add(qp);
+	public void addResourcePriceQpAmend(List<ResourcePriceQpAmend> resourcePriceQpAmends) {
+		for (ResourcePriceQpAmend qp : resourcePriceQpAmends) {
+			this.resourcePriceQpAmends.add(qp);
 		}
 	}
 
-	public List<ResourcePriceQp> getResourcePriceQps() {
-		return this.resourcePriceQps;
+	public List<ResourcePriceQpAmend> getResourcePriceQpAmends() {
+		return resourcePriceQpAmends;
 	}
 
-	public void setResourcePriceQps(List<ResourcePriceQp> resourcePriceQps) {
-		this.resourcePriceQps = resourcePriceQps;
+	public void setResourcePriceQpAmends(List<ResourcePriceQpAmend> resourcePriceQpAmends) {
+		this.resourcePriceQpAmends = resourcePriceQpAmends;
 	}
 
-	public void clearResourcePriceQp() {
-		this.resourcePriceQps.clear();
+	public void clearResourcePriceQpAmend() {
+		this.resourcePriceQpAmends.clear();
 	}
 
 	@Override
@@ -210,10 +210,10 @@ public class ContractResourcePriceAmend implements Serializable {
 				return false;
 		} else if (!priceType.equals(other.priceType))
 			return false;
-		if (resourcePriceQps == null) {
-			if (other.resourcePriceQps != null)
+		if (resourcePriceQpAmends == null) {
+			if (other.resourcePriceQpAmends != null)
 				return false;
-		} else if (!resourcePriceQps.equals(other.resourcePriceQps))
+		} else if (!resourcePriceQpAmends.equals(other.resourcePriceQpAmends))
 			return false;
 		if (uomType == null) {
 			if (other.uomType != null)

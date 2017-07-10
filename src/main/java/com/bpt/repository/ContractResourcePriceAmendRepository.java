@@ -9,6 +9,8 @@ import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.bpt.entity.ContractResourcePriceAmend;
+import com.bpt.entity.ContractresourceAmend;
+import com.bpt.entity.Item;
 
 
 
@@ -30,4 +32,6 @@ public interface ContractResourcePriceAmendRepository extends JpaRepository<Cont
 
 	@Query(value="select * from contractresource_price_amend where contractresource_id=?1",nativeQuery=true)
 	public List<ContractResourcePriceAmend> findByResourceId(int resourceId);
+	
+	public List<ContractResourcePriceAmend> findByContractResourceAmendAndPriceType(ContractresourceAmend resourceAmend, Item priceType);
 }

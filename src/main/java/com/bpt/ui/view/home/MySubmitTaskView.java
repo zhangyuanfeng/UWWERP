@@ -44,6 +44,7 @@ import com.bpt.ui.view.activiti.NoticeView;
 import com.bpt.ui.view.activiti.TaskView;
 import com.bpt.ui.view.finance.LC.LCFinanceRefresh;
 import com.bpt.util.NumberUtils;
+import com.constant.ItemEnum;
 import com.constant.StringConstants;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.data.util.IndexedContainer;
@@ -292,13 +293,17 @@ public class MySubmitTaskView extends CustomComponent implements BaseView,LCFina
 								resourceNameSet.add(contractresource.getCommodity().getShortName());
 							}
 							// 船名-LC
-							ContractShipmentEvent contractShipmentEvent = 
-									contractShipmentEventService.findByContractresourceAndEventName(contractresource, "Vessel Nomination");
-							if(contractShipmentEvent!= null && contractShipmentEvent.getVessel()!=null){
-								if (!vesselSet.contains(contractShipmentEvent.getVessel().getName())) {
+							List<ContractShipmentEvent> contractShipmentEvents = 
+									contractShipmentEventService.findByContractresourceAndEventId(contractresource, ItemEnum.getInstance().CONTRACT_EVENT_ADVANCE.getItem());
+							if(contractShipmentEvents.size() >0){
+								ContractShipmentEvent contractShipmentEvent = contractShipmentEvents.get(0);
+								if(contractShipmentEvent.getVessel()!=null){
+									if (!vesselSet.contains(contractShipmentEvent.getVessel().getName())) {
 									vessel.append(vesselSet.size() > 0 ? "/" : "")
 									.append(contractShipmentEvent.getVessel().getName());
+									
 									vesselSet.add(contractShipmentEvent.getVessel().getName());
+									}
 								}
 							}
 					}
@@ -318,9 +323,14 @@ public class MySubmitTaskView extends CustomComponent implements BaseView,LCFina
 					// 货       种 -Cost
 					commidityName = contractCost.getContractresource().getCommodity().getShortName();
 					// 船       名-Cost
-					ContractShipmentEvent contractShipmentEvent = contractShipmentEventService.findByContractresourceAndEventName(contractCost.getContractresource(), "Vessel Nomination");
-					if(contractShipmentEvent!= null && contractShipmentEvent.getVessel()!=null){
-						vesselName = contractShipmentEvent.getVessel().getName();
+					// 船名-LC
+					List<ContractShipmentEvent> contractShipmentEvents = 
+							contractShipmentEventService.findByContractresourceAndEventId(contractCost.getContractresource(), ItemEnum.getInstance().CONTRACT_EVENT_ADVANCE.getItem());
+					if(contractShipmentEvents.size() >0){
+						ContractShipmentEvent contractShipmentEvent = contractShipmentEvents.get(0);
+						if(contractShipmentEvent.getVessel()!=null){
+							vesselName = contractShipmentEvent.getVessel().getName();
+						}
 					}
 				}
 			} else if (costType.equals("LC")) {
@@ -349,14 +359,18 @@ public class MySubmitTaskView extends CustomComponent implements BaseView,LCFina
 							resourceNameSet.add(tmp.getCommodity().getShortName());
 						}
 						// 船名-LC
-						ContractShipmentEvent contractShipmentEvent = 
-								contractShipmentEventService.findByContractresourceAndEventName(tmp, "Vessel Nomination");
-						if(contractShipmentEvent!= null && contractShipmentEvent.getVessel()!=null){
-							if (!vesselSet.contains(contractShipmentEvent.getVessel().getName())) {
+						// 船名-LC
+						List<ContractShipmentEvent> contractShipmentEvents = 
+								contractShipmentEventService.findByContractresourceAndEventId(tmp, ItemEnum.getInstance().CONTRACT_EVENT_ADVANCE.getItem());
+						if(contractShipmentEvents.size() >0){
+							ContractShipmentEvent contractShipmentEvent = contractShipmentEvents.get(0);
+							if(contractShipmentEvent.getVessel()!=null){
+								if (!vesselSet.contains(contractShipmentEvent.getVessel().getName())) {
 								vessel.append(vesselSet.size() > 0 ? "/" : "")
 								.append(contractShipmentEvent.getVessel().getName());
 								
 								vesselSet.add(contractShipmentEvent.getVessel().getName());
+								}
 							}
 						}
 					}
@@ -396,14 +410,18 @@ public class MySubmitTaskView extends CustomComponent implements BaseView,LCFina
 								resourceNameSet.add(tmp.getCommodity().getShortName());
 							}
 							// 船名-LC
-							ContractShipmentEvent contractShipmentEvent = 
-									contractShipmentEventService.findByContractresourceAndEventName(tmp, "Vessel Nomination");
-							if(contractShipmentEvent!= null && contractShipmentEvent.getVessel()!=null){
-								if (!vesselSet.contains(contractShipmentEvent.getVessel().getName())) {
+							// 船名-LC
+							List<ContractShipmentEvent> contractShipmentEvents = 
+									contractShipmentEventService.findByContractresourceAndEventId(tmp, ItemEnum.getInstance().CONTRACT_EVENT_ADVANCE.getItem());
+							if(contractShipmentEvents.size() >0){
+								ContractShipmentEvent contractShipmentEvent = contractShipmentEvents.get(0);
+								if(contractShipmentEvent.getVessel()!=null){
+									if (!vesselSet.contains(contractShipmentEvent.getVessel().getName())) {
 									vessel.append(vesselSet.size() > 0 ? "/" : "")
 									.append(contractShipmentEvent.getVessel().getName());
 									
 									vesselSet.add(contractShipmentEvent.getVessel().getName());
+									}
 								}
 							}
 						}
@@ -415,7 +433,7 @@ public class MySubmitTaskView extends CustomComponent implements BaseView,LCFina
 					vesselName = vessel.toString();
 				if(commidity.length()>0)
 					commidityName = commidity.toString();
-			} else if (costType.equals("Invoice")) {
+			}else if (costType.equals("Invoice")) {
 				Set<String> resourceNoSet = new HashSet<String>();
 				Set<String> vesselSet = new HashSet<String>();
 				
@@ -437,14 +455,17 @@ public class MySubmitTaskView extends CustomComponent implements BaseView,LCFina
 						// 货种-LC
 						commidityName = tmp.getCommodity().getShortName();
 						// 船名-LC
-						ContractShipmentEvent contractShipmentEvent = 
-								contractShipmentEventService.findByContractresourceAndEventName(tmp, "Vessel Nomination");
-						if(contractShipmentEvent!= null && contractShipmentEvent.getVessel()!=null){
-							if (!vesselSet.contains(contractShipmentEvent.getVessel().getName())) {
+						List<ContractShipmentEvent> contractShipmentEvents = 
+								contractShipmentEventService.findByContractresourceAndEventId(tmp, ItemEnum.getInstance().CONTRACT_EVENT_ADVANCE.getItem());
+						if(contractShipmentEvents.size() >0){
+							ContractShipmentEvent contractShipmentEvent = contractShipmentEvents.get(0);
+							if(contractShipmentEvent.getVessel()!=null){
+								if (!vesselSet.contains(contractShipmentEvent.getVessel().getName())) {
 								vessel.append(vesselSet.size() > 0 ? "/" : "")
 								.append(contractShipmentEvent.getVessel().getName());
 								
 								vesselSet.add(contractShipmentEvent.getVessel().getName());
+								}
 							}
 						}
 					}
@@ -453,13 +474,11 @@ public class MySubmitTaskView extends CustomComponent implements BaseView,LCFina
 					resourceRefNo = resourceNo.toString();
 				if(vessel.length()>0)
 					vesselName = vessel.toString();
-			}	else if (costType.equals("Event")) {
+			} else if (costType.equals("Event")) {
 				refNo = contractShipmentEventService.findById(NumberUtils.parseInt(costId)).getContract()
 						.getContractId();
-			}else if (costType.equals("MarketIndex")) {
+			} else if (costType.equals("MarketIndex")) {
 				refNo = costId;
-			}else if (costType.equals("Company")) {
-				refNo = companyService.findById(NumberUtils.parseInt(costId)).getCompanyName();
 			}else if (costType.equals("LOI")) {
 				Loi loi = loiService.findById(NumberUtils.parseInt(costId));
 				if(loi !=null){
