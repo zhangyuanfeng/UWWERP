@@ -12,8 +12,9 @@ SELECT
     FORMAT(
         adjustment_payment.amount / bls.issue_weight,
         2
-    ) AS 'BUY_Adjustment_Unit_Price',
-    ship_agent.port_name AS 'DISPORT'
+    ) AS 'BUY_Adjustment_Unit_Price'
+    /**,
+    ship_agent.port_name AS 'DISPORT'**/
 FROM
     contractresource
 INNER JOIN (
@@ -45,6 +46,7 @@ INNER JOIN (
     WHERE
         contract.role_id = 1
 ) contractall ON contractresource.contract_id = contractall.id
+/**
 LEFT JOIN (
     SELECT
         contractresource.counterparty_resource,
@@ -69,7 +71,7 @@ LEFT JOIN (
     LEFT JOIN company company_agent_nominator ON company_agent_nominator.id = disport_declaration.agent_nominator
     GROUP BY
         disport_declaration.resource_id
-) ship_agent ON ship_agent.counterparty_resource = contractresource.id
+) ship_agent ON ship_agent.counterparty_resource = contractresource.id**/
 LEFT JOIN commodity ON commodity.id = contractresource.commodity_id
 LEFT JOIN (
     SELECT
@@ -96,7 +98,6 @@ LEFT JOIN (
     GROUP BY
         contractresource_id
 ) adjustment_payment ON adjustment_payment.contractresource_id = contractresource.id
-/**
 LEFT JOIN (
     SELECT
         *
@@ -141,4 +142,4 @@ LEFT JOIN (
             WHERE
                 t2.counterparty_resource = t1.ci
         )
-) cpidTocsid ON cpidTocsid.counterparty_resource = contractresource.id**/
+) cpidTocsid ON cpidTocsid.counterparty_resource = contractresource.id

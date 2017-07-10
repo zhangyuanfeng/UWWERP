@@ -67,10 +67,10 @@ END AS 'B_DOC_Presentation_Status',
  FORMAT(final_payment.amount, 2) AS 'B_Final_Amount_Cost',
  contractall.Shipment_Fee AS 'B_Shipment_Fee',
  FORMAT(port_charge.amount, 2) AS 'B_Port_Charge',
- contractall.counterparty_name AS 'SELLER',
+ contractall.counterparty_name AS 'SELLER',/**
  ship_agent.port_name AS 'DISPORT',
  ship_agent.agent AS 'Agent',
- ship_agent.agent_nominator AS 'Agent_Nominator',
+ ship_agent.agent_nominator AS 'Agent_Nominator',**/
  contractall.NOR AS 'NOR',
  contractall.Discharge_Finish_Date AS 'Discharge_Finish_Date',
  contractresource.latest_ciq_date AS 'B_latest_ciq_date'
@@ -154,7 +154,7 @@ INNER JOIN (
 	) ship_disport_over ON ship_disport_over.contract_id = contract.id
 	WHERE
 		contract.role_id = 1
-) contractall ON contractresource.contract_id = contractall.id
+) contractall ON contractresource.contract_id = contractall.id/**
 LEFT JOIN (
 	SELECT
 		disport_declaration.resource_id,
@@ -178,7 +178,7 @@ LEFT JOIN (
 	LEFT JOIN company company_agent_nominator ON company_agent_nominator.id = disport_declaration.agent_nominator
 	GROUP BY
 		disport_declaration.resource_id
-) ship_agent ON ship_agent.resource_id = contractresource.id
+) ship_agent ON ship_agent.resource_id = contractresource.id**/
 LEFT JOIN commodity ON commodity.id = contractresource.commodity_id
 LEFT JOIN (
 	SELECT
@@ -306,7 +306,6 @@ LEFT JOIN (
 	GROUP BY
 		contractresource_id
 ) port_charge ON port_charge.contractresource_id = contractresource.id
-/**
 LEFT JOIN (
     SELECT
         *
@@ -351,4 +350,4 @@ LEFT JOIN (
             WHERE
                 t2.counterparty_resource = t1.ci
         )
-) cpidTocsid ON cpidTocsid.counterparty_resource = contractresource.id**/
+) cpidTocsid ON cpidTocsid.counterparty_resource = contractresource.id
