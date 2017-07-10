@@ -40,21 +40,22 @@ public class ItemEnum {
 	public Content PRICE_COMPONENT_TYPE_QUANTITY_COMPONENT = new Content ("Quantity Component","Price Component Type");
 	
 	// Company Type
-	public Content COMMERCIAL_TRADER = new Content ("Company Type","Commercial Trader");
+	public Content COMMERCIAL_TRADER = new Content ("Commercial Trader", "Company Type");
 	
 	// Contract Event
-	public Content VESSEL_NOMINATION = new Content ("Contract Event","Vessel Nomination");
-	public Content VESSEL_MOVEMENT = new Content ("Contract Event","Vessel Movement");
+	public Content VESSEL_NOMINATION = new Content ("Vessel Nomination", "Contract Event");
+	public Content VESSEL_MOVEMENT = new Content ("Vessel Movement", "Contract Event");
 	
 	// L/C Status
-	public Content LC_BANK_CANCEL = new Content ("L/C Status","Cancel");
-	public Content LC_BANK_REJECT = new Content ("L/C Status","Bank Rejected");
+	public Content LC_BANK_CANCEL = new Content ("Cancel", "L/C Status");
+	public Content LC_BANK_REJECT = new Content ("Bank Rejected", "L/C Status");
 	
 	// LOI Status
-	public Content LOI_STATUS_CONFIRM = new Content ("LOI Status","Confirm");
+	public Content LOI_STATUS_CONFIRM = new Content ("Confirm", "LOI Status");
+	public Content LOI_STATUS_DRAFT = new Content ("Draft", "LOI Status");
 
 	//Contract Event
-	public Content CONTRACT_EVENT_ADVANCE = new Content ("Vessel Nomination","Contract Event");
+	public Content CONTRACT_EVENT_ADVANCE = new Content ("Contract Event", "Vessel Nomination");
 	
 	@Autowired
 	private ItemService itemSvc;

@@ -99,7 +99,7 @@ public class LoiView extends CustomComponent {
 
 		table.setColumnHeader("id", StringConstants.Id);
 		table.setColumnHeader("resourceRef", StringConstants.RESOURCE_REF);
-		table.setColumnHeader("port", StringConstants.DISCHARGE_PORT);
+		table.setColumnHeader("port", StringConstants.BL_DISCHARGE_PORT);
 		table.setColumnHeader("deliver", StringConstants.Export_Deliver);
 		table.setColumnHeader("issuer", StringConstants.Export_Issuer);
 		table.setColumnHeader("importdeliver", StringConstants.Import_Deliver);

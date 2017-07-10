@@ -2,7 +2,6 @@ package com.bpt.ui.view.physical.Contract.loi;
 
 import java.io.ByteArrayInputStream;
 import java.io.InputStream;
-import java.text.DecimalFormat;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Date;
@@ -11,7 +10,6 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-import java.util.Vector;
 
 import javax.annotation.PostConstruct;
 
@@ -29,7 +27,6 @@ import com.bpt.configure.FtpSource;
 import com.bpt.entity.BLDDMapping;
 import com.bpt.entity.Company;
 import com.bpt.entity.Contract;
-import com.bpt.entity.ContractAmend;
 import com.bpt.entity.ContractEventFile;
 import com.bpt.entity.ContractShipmentEvent;
 import com.bpt.entity.Contractresource;
@@ -39,7 +36,6 @@ import com.bpt.entity.Ladingbill;
 import com.bpt.entity.LcResourceMapping;
 import com.bpt.entity.Loi;
 import com.bpt.entity.LoiDetail;
-import com.bpt.entity.Port;
 import com.bpt.entity.User;
 import com.bpt.service.BLDDMappingService;
 import com.bpt.service.CompanyService;
@@ -49,6 +45,7 @@ import com.bpt.service.ContractresourceService;
 import com.bpt.service.DisportDeclarationService;
 import com.bpt.service.ItemService;
 import com.bpt.service.LCResourceService;
+import com.bpt.service.LoiDetailService;
 import com.bpt.service.LoiService;
 import com.bpt.ui.component.ERPPanel;
 import com.bpt.ui.component.MessageBox;
@@ -95,6 +92,8 @@ public class AddLoiWindow extends Window {
 	@Autowired
 	private LoiService loiService;
 	@Autowired
+	private LoiDetailService loiDetailService;
+	@Autowired
 	private ContractShipmentEventService contractShipmentEventService;
 	@Autowired
 	private ContractresourceService contractresourceService;
@@ -111,7 +110,7 @@ public class AddLoiWindow extends Window {
 	@Autowired
 	private ContractEventFileService contractEventFileService;
 	
-	private VerticalLayout cardLayout;
+	private VerticalLayout cardsLayout;
 	
 	private ComboBox importDeliverValue;
 	private ComboBox importIssuerValue;
@@ -120,8 +119,10 @@ public class AddLoiWindow extends Window {
 	private Button save;
 	private Button send;
 	private BeanItemContainer<Company> deliverContainer;
+	
 	private Loi loi;
 	private Contract contract;
+	private List<LoiDetailCard> cards = new ArrayList<>();
 	
 	private Table attachmentTable;
 	private Upload upload;
@@ -141,7 +142,8 @@ public class AddLoiWindow extends Window {
 
 	public void initData(Loi loi) {
 		this.loi = loi;
-		this.contract = loi.getContract();
+		if (loi.getContract() != null)
+			this.contract = loi.getContract();
 		
 		List<LoiDetail> loiDetailList = new ArrayList<>();
 		
@@ -158,7 +160,7 @@ public class AddLoiWindow extends Window {
 			for (Contractresource contractresource : contractresourceList) {
 				LoiDetail detailtmp = new LoiDetail();
 				
-				detailtmp.setCommodity(contractresource.getCommodity());
+				detailtmp.setResource(contractresource);
 				
 				List<ContractShipmentEvent> shipmentEventList = 
 						contractShipmentEventService.findByContractresourceAndEventId(contractresource, nominationEvent);
@@ -226,30 +228,74 @@ public class AddLoiWindow extends Window {
 								blAmount.append(blAmount.length() == 0 ? "" : "/")
 								.append(NumberUtils.numberToString(bldd.getAmount()));
 							}
-						}
-						
-						detail.setBlAmount(blAmount.toString());
-						
-						if(dd.getDisportAgent() != null) {
-							detail.setAgent(dd.getDisportAgent());
-						}
-						
-						if(dd.getAgentNominator() != null){
-							detail.setAgentNomination(dd.getAgentNominator());
-						}
-						
-						for (Company counterparty : counterpartyList) {
-							LoiDetail loiDetail = new LoiDetail();
 							
-							BeanUtils.copyProperties(detail, loiDetail);
+							detail.setBlAmount(blAmount.toString());
 							
-							loiDetail.setCounterparty(counterparty);
+							if(dd.getDisportAgent() != null) {
+								detail.setAgent(dd.getDisportAgent());
+							}
 							
-							loiDetailList.add(loiDetail);
+							if(dd.getAgentNominator() != null){
+								detail.setAgentNomination(dd.getAgentNominator());
+							}
+							
+							for (Company counterparty : counterpartyList) {
+								LoiDetail loiDetail = new LoiDetail();
+								
+								BeanUtils.copyProperties(detail, loiDetail);
+								
+								loiDetail.setCounterparty(counterparty);
+								
+								loiDetailList.add(loiDetail);
+							}
+						} else {
+							loiDetailList.add(detail);
 						}
 					}
+				} else {
+					loiDetailList.add(detailtmp);
 				}
 			}
+		}
+		
+		Map<String, LoiDetail> selectedMap = new HashMap<>();
+		if (loi.getId() != null) {
+			List<LoiDetail> loiDetails = loiDetailService.findByLoi(loi);
+			for (LoiDetail loiDetail : loiDetails ) {
+				StringBuffer key = new StringBuffer();
+				
+				if (loiDetail.getResource() != null) {
+					key.append(loiDetail.getResource().getId().toString());
+				}
+				
+				if (loiDetail.getDisport() != null) {
+					key.append("_")
+					.append(loiDetail.getDisport().getId().toString());
+				} else {
+					key.append("_");
+				}
+				
+				if (loiDetail.getCounterparty() != null) {
+					key.append("_")
+					.append(loiDetail.getCounterparty().getId().toString());
+				} else {
+					key.append("_");
+				}
+				
+				selectedMap.put(key.toString(), loiDetail);
+			}
+		}
+		
+		for (LoiDetail loiDetail : loiDetailList ) {
+			LoiDetailCard card = context.getBean(LoiDetailCard.class);
+			card.initData(loiDetail, selectedMap);
+			
+			cards.add(card);
+			cardsLayout.addComponent(card);
+		}
+		
+		if (loiDetailList.size() > 1) {
+			cardsLayout.setHeight("500px");
 		}
 		
 		if(loi.getRemark()!=null){
@@ -327,6 +373,19 @@ public class AddLoiWindow extends Window {
 					return;
 				}
 			}
+			
+			List<LoiDetail> detailList = new ArrayList<>();
+			for (LoiDetailCard card : cards) {
+				LoiDetail detail = card.getSumbitLoiDetail();
+				if (detail != null) {
+					detailList.add(detail);
+				}
+			}
+			
+			if (detailList.size() == 0) {
+				NotificationUtil.error("Please select Loi Detail.");
+				return;
+			}
 
 			loi.setContract(contract);
 			loi.setImportDeliver((Company) importDeliverValue.getValue());
@@ -337,6 +396,13 @@ public class AddLoiWindow extends Window {
 			loiStatus.setId(ItemConstants.LOI_STATUS_PENDING);
 			loi.setStatus(loiStatus);
 			loi = loiService.save(loi);
+			
+			for (LoiDetail detail : detailList) {
+				detail.setLoi(loi);
+			}
+			
+			loiDetailService.deleteByLoi(loi);
+			loiDetailService.save(detailList);
 			
 			ProcessDefinition processDefintition = repositoryService.createProcessDefinitionQuery()
 						.processDefinitionKey("LOIConfirm").latestVersion().singleResult();
@@ -387,16 +453,34 @@ public class AddLoiWindow extends Window {
 		});
 		
 		save.addClickListener(e -> {
+			List<LoiDetail> detailList = new ArrayList<>();
+			for (LoiDetailCard card : cards) {
+				LoiDetail detail = card.getLoiDetail();
+				if (detail != null) {
+					detailList.add(detail);
+				}
+			}
+			
 			loi.setContract(contract);
 			loi.setImportDeliver((Company) importDeliverValue.getValue());
 			loi.setImportIssuer((Company) importIssuerValue.getValue());
 			loi.setRemark(remarkValue.getValue());
 			
 			if(loi.getStatus() == null){
-				Item loiStatus = new Item();
-				loiStatus.setId(ItemConstants.LOI_STATUS_DRAFT);
+				Item loiStatus = ItemEnum.getInstance().LOI_STATUS_DRAFT.getItem();
+				
 				loi.setStatus(loiStatus);
-				loiService.save(loi);
+			}
+			
+			loiService.save(loi);
+			
+			if (detailList.size() > 0) {
+				for (LoiDetail detail : detailList) {
+					detail.setLoi(loi);
+				}
+				
+				loiDetailService.deleteByLoi(loi);
+				loiDetailService.save(detailList);
 			}
 			
 			Item item = itemService.findById(ItemConstants.ITEM_LOI);
@@ -512,7 +596,6 @@ public class AddLoiWindow extends Window {
 
 		Panel panel = new Panel();
 		setContent(panel);
-		//panel.addStyleName("erp-p-0 erp-nobackground erp-noshadow erp-noborder");
 		setCaption(StringConstants.LOI_INFO);
 		
 		VerticalLayout mainLayout = new VerticalLayout();
@@ -525,20 +608,18 @@ public class AddLoiWindow extends Window {
 		mainLayout.setExpandRatio(basicInfoPanel, 3.0f);
 		
 		// 输入组件
+		VerticalLayout bodyLayout = new VerticalLayout();
+		basicInfoPanel.addBodyContent(bodyLayout);
+		
+		cardsLayout = new VerticalLayout();
+		cardsLayout.addStyleName("erp-componentAutoHeight erp-scrollable-y");
+		cardsLayout.setWidth("100%");
+		cardsLayout.setHeight("245px");
+		cardsLayout.setSpacing(true);
+		
 		GridLayout gridLayout = buildGridLayout();
-
-		// 提交
-		submit = new Button(StringConstants.SUBMIT);
-		// submit.setWidth("100px");
-		submit.addStyleName("erp-btn erp-primary");
 		
-		save = new Button(StringConstants.Save_Draft);
-		save.addStyleName("erp-btn erp-dark");
-		
-		send = new Button(StringConstants.Send);
-		send.addStyleName("erp-btn erp-dark");
-		
-		basicInfoPanel.addBodyContent(gridLayout);
+		bodyLayout.addComponents(cardsLayout, gridLayout);
 		
 		// 附件上传主布局
 		VerticalLayout attachmentLayout = new VerticalLayout();
@@ -693,12 +774,22 @@ public class AddLoiWindow extends Window {
 		
 		// 操作Layout
 		HorizontalLayout actionLayout = new HorizontalLayout();
-		actionLayout.addStyleName("erp-mb-15 erp-mr-5");
-
-		actionLayout.addComponents(save, submit , send);
-
 		mainLayout.addComponents(actionLayout);
 		mainLayout.setComponentAlignment(actionLayout, Alignment.MIDDLE_CENTER);
+		actionLayout.addStyleName("erp-mb-15 erp-mr-5");
+
+		// 提交
+		submit = new Button(StringConstants.SUBMIT);
+		submit.addStyleName("erp-btn erp-primary");
+		
+		save = new Button(StringConstants.Save_Draft);
+		save.addStyleName("erp-btn erp-dark");
+		
+		send = new Button(StringConstants.Send);
+		send.addStyleName("erp-btn erp-dark");
+		
+		actionLayout.addComponents(save, submit , send);
+
 		save.setEnabled(true);
 		submit.setEnabled(true);
 	}
@@ -713,9 +804,9 @@ public class AddLoiWindow extends Window {
 		});
 		box.setNoBtnEvent(e ->{
 			box.close();
-		});		
+		});	
+		
 		return box;
-
 	}
 	
 	private void deleteFile(ContractEventFile contractEventFile) {
@@ -735,7 +826,6 @@ public class AddLoiWindow extends Window {
 		loiEventFileContainer.removeAllItems();
 		loiEventFileContainer.addAll(contractEventFileList);
 		attachmentTable.setPageLength(attachmentTable.getItemIds().size());
-
 	}
 	
 	// 刷新附件表格
@@ -751,10 +841,10 @@ public class AddLoiWindow extends Window {
 		}
 		return typeList;
 	}
+	
 	private GridLayout buildGridLayout() {
 		// 表单布局
 		GridLayout gridLayout = new GridLayout(6, 7);
-		gridLayout.setSpacing(true);
 		gridLayout.addStyleName("erp-form-view");
 		gridLayout.setWidth("100%");
 		

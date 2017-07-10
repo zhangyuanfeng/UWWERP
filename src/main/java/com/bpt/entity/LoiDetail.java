@@ -50,8 +50,6 @@ public class LoiDetail implements BaseEntity {
 	private Item LoiStatus;
 	
 	@Transient
-	private Commodity commodity;
-	@Transient
 	private Ship vessel;
 	@Transient
 	private ContractShipmentEvent movement;
@@ -130,14 +128,6 @@ public class LoiDetail implements BaseEntity {
 
 	public void setLoiStatus(Item loiStatus) {
 		LoiStatus = loiStatus;
-	}
-
-	public Commodity getCommodity() {
-		return commodity;
-	}
-
-	public void setCommodity(Commodity commodity) {
-		this.commodity = commodity;
 	}
 
 	public Ship getVessel() {
