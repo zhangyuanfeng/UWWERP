@@ -104,8 +104,8 @@ public class EditItemByGroupViewImpl extends CustomComponent implements BaseView
 */
 		
 		HorizontalLayout nameLayout = new HorizontalLayout();
-		itemGroupLayout.addStyleName("erp-form-group");
-		formLayout.addComponent(itemGroupLayout);
+		nameLayout.addStyleName("erp-form-group");
+		formLayout.addComponent(nameLayout);
 		Label nameLabel = new Label(StringConstants.ITEM_NAME);
 		nameLabel.setWidth("150px");
 		nameLabel.addStyleName("erp-form-label");

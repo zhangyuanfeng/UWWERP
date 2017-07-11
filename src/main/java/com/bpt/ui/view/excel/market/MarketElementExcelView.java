@@ -1,5 +1,6 @@
 package com.bpt.ui.view.excel.market;
 
+import java.io.ByteArrayInputStream;
 import java.math.BigDecimal;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
@@ -73,6 +74,8 @@ public class MarketElementExcelView extends CustomComponent implements BaseView 
 	private FormService formService;
 	private BeanItemContainer<MarketElementTmp> container = new BeanItemContainer<>(MarketElementTmp.class);
 	private List<MarketElementTmp> marketElementList = new ArrayList<MarketElementTmp>();;
+	@Autowired
+	private MarketElementPdfHandler pdfHandler;;
 
 	@PostConstruct
 	private void init() {
@@ -247,89 +250,11 @@ public class MarketElementExcelView extends CustomComponent implements BaseView 
 				NotificationUtil.error("列表为空,数据导入失败！");
 			} else {
 				try {
-					PriceIndex priceDMTU = priceComponentService.findByCode("FOB_NB_DMTU");
-					PriceIndex priceDMTAC = priceComponentService.findByCode("NB_AU_PMI");
-
-					List<MarketElementTmp> marketElementTmps = new ArrayList<MarketElementTmp>();
-					for (MarketElementTmp marketElementTmp : marketElementList) {
-						if (marketElementTmp.getElement() != null && marketElementTmp.getValue() != null) {
-							marketElementTmps.add(marketElementTmp);
-
-							// 如果有特殊的指数还需要针对其生成额外的的指数
-							if (marketElementTmp.getElement().getComponentCode().toUpperCase().equals("FOB_NB_62AU")) {
-								BigDecimal priceValue = new BigDecimal(marketElementTmp.getValue());
-								if (priceDMTU != null && priceValue.compareTo(new BigDecimal(0)) > 0) {
-									MarketElementTmp fob = new MarketElementTmp();
-
-									fob.setDate(marketElementTmp.getDate());
-									fob.setElement(priceDMTU);
-									fob.setValue(priceValue.divide(new BigDecimal(62), 4, BigDecimal.ROUND_HALF_UP)
-											.doubleValue());
-
-									marketElementTmps.add(fob);
-								}
-							} else if (marketElementTmp.getElement().getComponentCode().toUpperCase().equals("NB_AU")) {
-								BigDecimal priceValue = new BigDecimal(marketElementTmp.getValue());
-								if (priceDMTAC != null && priceValue.compareTo(new BigDecimal(0)) > 0) {
-									MarketElementTmp DMTAC = new MarketElementTmp();
-
-									DMTAC.setDate(marketElementTmp.getDate());
-									DMTAC.setElement(priceDMTAC);
-									DMTAC.setValue(priceValue
-											.divide(new BigDecimal(0.9197), 2, BigDecimal.ROUND_HALF_UP).doubleValue());
-
-									marketElementTmps.add(DMTAC);
-								}
-							}
-						}
-					}
-
 					// 保存列表中的数据到临时表
-					marketElementTmpService.save(marketElementTmps);
+					marketElementTmpService.saveMarketElementTmp(marketElementList);
 					NotificationUtil.success("数据导入成功！");
-
-					/*
-					 * 1.要自动计算并存入数据库中历史数据 LP_W的值 2. 每次上传周三的LP_D的数值的时候自动计算
-					 * LP_W的值。并一起提交审批 3.LP_W 为每周四到下周三的 LP_D的平均值。
-					 */
-					Calendar c = Calendar.getInstance();
-					List<MarketElementTmp> marketElementTmpList = marketElementTmpService.findAll();
-					Date elementDate = new Date();
-					for (MarketElementTmp marketElementTmp : marketElementTmpList) {
-						c.setTime(marketElementTmp.getDate());
-						elementDate = marketElementTmp.getDate();
-						// 如果当前临时表中存在LP_D 且日期为周三，即 需要计算LP_W的值
-						if (marketElementTmp.getElement().getComponentCode().equals("LP_D")
-								&& c.get(Calendar.DAY_OF_WEEK) == 4) {
-							SimpleDateFormat df = new SimpleDateFormat("yyyy-MM-dd");
-							MarketElementTmp tem = marketElementTmpService.findByDateAndAlement(
-									df.format(marketElementTmp.getDate()),
-									priceComponentService.findById(ItemConstants.LP_W));
-							// 如果此时临时表中上传了LP_W 则覆盖
-							if (tem != null) {
-								tem.setValue(marketElementTmp.getValue());
-								marketElementTmpService.save(tem);
-							} else {
-								// 将LP_W这条数据插入到临时表中
-								MarketElementTmp market = new MarketElementTmp();
-								market.setValue(marketElementTmp.getValue());
-								market.setDate(marketElementTmp.getDate());
-								market.setElement(priceComponentService.findById(27));
-								marketElementTmpService.save(market);
-							}
-
-						}
-					}
-
-					ProcessDefinition processDefintition = repositoryService.createProcessDefinitionQuery()
-							.processDefinitionKey("NoticeOfApprove").latestVersion().singleResult();
-					Map<String, String> variables = new HashMap<String, String>();
-					variables.put("eventType", "MarketIndex");
-					variables.put("eventUser", getCurrentUser().getUserid());
-					SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
-					variables.put("eventId", sdf.format(elementDate));
-
-					formService.submitStartFormData(processDefintition.getId(), variables);
+					// 创建提醒
+					marketElementTmpService.autoalculation(getCurrentUser());
 				} catch (Exception er) {
 					NotificationUtil.error("数据导入失败");
 				}
@@ -345,9 +270,8 @@ public class MarketElementExcelView extends CustomComponent implements BaseView 
 	}
 
 	private void PDF(FtpFileReceiver receiver) {
-		MarketElementPdfHandler handler = context.getBean(MarketElementPdfHandler.class);
 		try {
-			initTable(handler.decodePDFFile(receiver));
+			initTable(pdfHandler.decodePDFFile(new ByteArrayInputStream(receiver.getFos().toByteArray())));
 		} catch (Exception e) {
 			e.printStackTrace();
 		}
@@ -389,17 +313,17 @@ public class MarketElementExcelView extends CustomComponent implements BaseView 
 		templateDownload.addComponent(downloadButton);
 		downloadButton.addStyleName("crm-btn crm-primary");
 		downloadButton.setDescription("模板下载");
-		
+
 		ExcelTemplate excelTemplate = context.getBean(ExcelTemplate.class);
 		MarketElementFile marketElementFile = context.getBean(MarketElementFile.class);
-		
+
 		// 根据合同数据以及模板文件，进行初始化
 		excelTemplate.initData(marketElementFile.getConfig(), "Market_Value.xlsx");
-		
+
 		StreamResource marketElementSR = new StreamResource(excelTemplate, "Market_Value.xlsx");
 		FileDownloader fileDownloader = new FileDownloader(marketElementSR);
 		fileDownloader.extend(downloadButton);
-		
+
 		return mainLayout;
 	}
 
