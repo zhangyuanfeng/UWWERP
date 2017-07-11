@@ -146,7 +146,7 @@ public class LoiDetailCard extends CustomComponent {
 		// 卸港
 		Label disportLabel = new Label(StringConstants.Port_of_Discharge);
 		disportLabel.addStyleName("erp-control-label");
-		disportLabel.setHeight("70px");
+		disportLabel.setHeight("66px");
 		disportValue = new Label();
 		disportValue.addStyleName("erp-form-control");
 		
