@@ -20,6 +20,7 @@ import com.bpt.activiti.view.ContractApproveView;
 import com.bpt.activiti.view.CostConfirmView;
 import com.bpt.activiti.view.InvoiceApproveView;
 import com.bpt.activiti.view.LCApproveView;
+import com.bpt.activiti.view.LongTermContractApproveView;
 import com.bpt.activiti.view.PaymentApproveView;
 import com.bpt.entity.Company;
 import com.bpt.entity.Contract;
@@ -28,6 +29,7 @@ import com.bpt.entity.ContractInvoice;
 import com.bpt.entity.ContractPayment;
 import com.bpt.entity.Letterofcredit;
 import com.bpt.entity.Loi;
+import com.bpt.entity.LongTermContract;
 import com.bpt.service.CompanyService;
 import com.bpt.service.ContractCostService;
 import com.bpt.service.ContractInvoiceService;
@@ -35,6 +37,7 @@ import com.bpt.service.ContractPaymentService;
 import com.bpt.service.ContractService;
 import com.bpt.service.LCService;
 import com.bpt.service.LoiService;
+import com.bpt.service.LongTermContractService;
 import com.bpt.ui.view.BaseView;
 import com.bpt.ui.view.activiti.image.ProcessInstanceImage;
 import com.bpt.ui.view.home.HomeView;
@@ -84,6 +87,8 @@ public class TaskView extends CustomComponent implements BaseView, View {
 	private CompanyService companyService;
 	@Autowired
 	private LoiService loiService;
+	@Autowired
+	private LongTermContractService longTermContractService;
 	
 	private VerticalLayout documentInfoLayout;
 	private VerticalLayout approvalInfoLayout;
@@ -243,7 +248,14 @@ public class TaskView extends CustomComponent implements BaseView, View {
 				}
 			}
 		}
-
+		if(costType.equals("LongTermContract")){
+    		LongTermContract ltContract = longTermContractService.findById(NumberUtils.parseInt(costId));
+    		if(ltContract != null){
+    			LongTermContractApproveView mainView = context.getBean(LongTermContractApproveView.class);
+    			mainView.initDate(ltContract);
+    			mainLayout.addComponent(mainView);
+    		}
+    	}
 		if (costType.equals("ComodityCost")) {
 
 			ContractCost contractCost = contractCostService.findById(NumberUtils.parseInt(costId));

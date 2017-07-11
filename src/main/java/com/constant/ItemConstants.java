@@ -440,11 +440,11 @@ public class ItemConstants {
 
 	// 出口LC银行
 	public static final int Export_LC_Bank = 344;
-
+	public static final int LONG_TERM_CONTRACT_STATUS_POST = 20;
 	// Long Term Confirm
 	public static final int LONG_TERM_CONTRACT_STATUS_CONFIRM = 21;
-
-	
+	// Long Term Rejected
+	public static final int LONG_TERM_CONTRACT_STATUS_REJECTED = 22;
 	public static final int ITEM_SHIPPING_MANAGER = 355;
 	
 	public static final int ITEM_ITEM_MARKETING_MANAGER = 356;
