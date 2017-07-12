@@ -4,6 +4,7 @@ import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
+import java.util.Collection;
 import java.util.HashMap;
 import java.util.Iterator;
 import java.util.List;
@@ -57,6 +58,8 @@ public class TablesExport implements StreamSource {
 					continue;
 				
 				String[] titles = pagedFilterTable.getColumnHeaders();
+				Collection<?> titlesProperty = pagedFilterTable.getContainerPropertyIds();
+				
 
 				if (ObjectUtils.isEmpty(titles))
 					continue;
@@ -86,24 +89,23 @@ public class TablesExport implements StreamSource {
 				Row headRow = sheet.createRow(0);
 
 				int col = 0;
-				for (String title : titles) {
+				for(Object property:titlesProperty){
 					Cell cell = headRow.createCell(col);
-					cell.setCellValue(title);
+					cell.setCellValue(pagedFilterTable.getColumnHeader(property).toString());
 					col++;
 				}
 
 				int r = 1;
 				for (Iterator<?> i = pagedFilterTable.getItemIds().iterator(); i.hasNext();) {
-					int iid = (Integer) i.next();
-
+					//int iid = (Integer) i.next();
+					Object iid = i.next();
 					com.vaadin.data.Item item = pagedFilterTable.getItem(iid);
-
 					Row row = sheet.createRow(r);
 					col = 0;
-					for (String title : titles) {
+					for(Object property:titlesProperty){
 						Cell cell = row.createCell(col);
-						if (item.getItemProperty(title).getValue() != null)
-							cell.setCellValue(item.getItemProperty(title).getValue().toString());
+						if (item.getItemProperty(property).getValue() != null)
+							cell.setCellValue(item.getItemProperty(property).getValue().toString());
 						col++;
 					}
 

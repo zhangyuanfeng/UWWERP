@@ -26,6 +26,7 @@ import com.bpt.ui.view.physical.Contract.Payment.BrowsePaymentWindow;
 import com.bpt.ui.view.physical.Contract.Payment.PaymentDecorator;
 import com.bpt.ui.view.physical.Contract.Payment.PaymentView;
 import com.bpt.ui.view.physical.Contract.log.LogWindow;
+import com.bpt.ui.view.report.export.TableExport;
 import com.bpt.util.NotificationUtil;
 import com.constant.ItemConstants;
 import com.constant.StringConstants;
@@ -33,7 +34,10 @@ import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.data.util.IndexedContainer;
 import com.vaadin.event.ItemClickEvent;
 import com.vaadin.event.ItemClickEvent.ItemClickListener;
+import com.vaadin.server.FileDownloader;
 import com.vaadin.server.FontAwesome;
+import com.vaadin.server.StreamResource;
+import com.vaadin.ui.Alignment;
 import com.vaadin.ui.Button;
 import com.vaadin.ui.Button.ClickEvent;
 import com.vaadin.ui.Button.ClickListener;
@@ -74,7 +78,9 @@ public class PaymentSearch extends CustomComponent {
 	private Button setPaymentRequest;
 
 	private PaymentRequest paymentRequest = new PaymentRequest();
-
+	private TableExport tableExport;
+	private PagedFilterTable<IndexedContainer> table;
+	
 	public PaymentSearch(Item paymentRole,PaymentView paymentView) {
 		paymentRequest.setPaymentRole(paymentRole);
 		this.paymentView = paymentView;
@@ -156,11 +162,13 @@ public class PaymentSearch extends CustomComponent {
 		PagedFilterTable<IndexedContainer> table = buildPagedFilterTable();
 		mainLayout.addComponent(table);
 		mainLayout.setExpandRatio(table, 1.0f);
+		
+		mainLayout.addComponent(buildActionLayout());
 	}
 
 	// 可过滤表格
 	private PagedFilterTable<IndexedContainer> buildPagedFilterTable() {
-		PagedFilterTable<IndexedContainer> table = new PagedFilterTable<IndexedContainer>();
+		table = new PagedFilterTable<IndexedContainer>();
 		table.setSizeFull();
 		table.setFilterBarVisible(true);
 		table.addStyleName("erp-table erp-table-striped");
@@ -421,5 +429,43 @@ public class PaymentSearch extends CustomComponent {
 			updateData();
 		}
 
+	}
+	
+	/**
+	 * 导出按钮
+	 * @return
+	 */
+	private HorizontalLayout buildActionLayout() {
+		HorizontalLayout ActionLayout = new HorizontalLayout();
+		ActionLayout.addStyleName("erp-mb-15");
+		ActionLayout.setWidth("100%");
+		
+		Button export = new Button(StringConstants.Export);
+		ActionLayout.addComponent(export);
+		ActionLayout.setComponentAlignment(export, Alignment.MIDDLE_RIGHT);
+		export.addStyleName("erp-btn erp-primary erp-mr-5");
+		
+		tableExport = context.getBean(TableExport.class);
+		tableExport.initData("Payment Report", table);
+		
+		FileDownloader xlsxDownloader = new FileDownloader(new StreamResource(tableExport, "Payment_Report.xlsx"));
+		xlsxDownloader.extend(export);
+		
+		table.addValueChangeListener(e -> {
+			ActionLayout.removeAllComponents();
+			
+			Button exportBT = new Button(StringConstants.Export);
+			ActionLayout.addComponent(exportBT);
+			ActionLayout.setComponentAlignment(exportBT, Alignment.MIDDLE_RIGHT);
+			exportBT.addStyleName("erp-btn erp-primary erp-mr-5");
+			
+			tableExport.clear();
+			tableExport.initData("Payment Report", table);
+			
+			FileDownloader downloader = new FileDownloader(new StreamResource(tableExport, "Payment_Report.xlsx"));
+			downloader.extend(exportBT);
+		});
+		
+		return ActionLayout;
 	}
 }
