@@ -490,11 +490,10 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 
 				if (contractTmp == null)
 					contractTmp = contract;
-
 				
-				contractInvoice.setInvoiceRef(contractInvoiceService.findInvoiceRef(resource, contractTmp, contractInvoice));
-			} else
-				contractInvoice.setInvoiceRef(InvoiceRefValue.getValue());
+				if(contractInvoice.getInvoiceRef()==null)
+					contractInvoice.setInvoiceRef(contractInvoiceService.findInvoiceRef(resource, contractTmp, contractInvoice));
+			}
 
 			contractInvoice.setCounterpartyId((Company) CounterpartyValue.getValue());
 			contractInvoice.setCounterpartyRef(CounterpartyRefValue.getValue());
@@ -645,17 +644,9 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 
 				if (contractTmp == null)
 					contractTmp = contract;
-
-				/*
-				 * int invoiceTypeId = 0; if (InvoiceTypeValue.getValue() !=
-				 * null) { Item invoiceType = (Item)
-				 * InvoiceTypeValue.getValue(); invoiceTypeId =
-				 * invoiceType.getId().intValue(); }
-				 */
-				contractInvoice
-				.setInvoiceRef(contractInvoiceService.findInvoiceRef(resource, contractTmp, contractInvoice));
-			} else
-				contractInvoice.setInvoiceRef(InvoiceRefValue.getValue());
+				if(contractInvoice.getInvoiceRef()==null)
+					contractInvoice.setInvoiceRef(contractInvoiceService.findInvoiceRef(resource, contractTmp, contractInvoice));
+			}
 
 			contractInvoice.setCounterpartyId((Company) CounterpartyValue.getValue());
 			contractInvoice.setCounterpartyRef(CounterpartyRefValue.getValue());
@@ -818,16 +809,9 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 				if (contractTmp == null)
 					contractTmp = contract;
 
-				/*
-				 * int invoiceTypeId = 0; if (InvoiceTypeValue.getValue() !=
-				 * null) { Item invoiceType = (Item)
-				 * InvoiceTypeValue.getValue(); invoiceTypeId =
-				 * invoiceType.getId().intValue(); }
-				 */
 				contractInvoice
 				.setInvoiceRef(contractInvoiceService.findInvoiceRef(resource, contractTmp, contractInvoice));
-			} else
-				contractInvoice.setInvoiceRef(InvoiceRefValue.getValue());
+			}
 
 			contractInvoice.setCounterpartyId((Company) CounterpartyValue.getValue());
 			contractInvoice.setCounterpartyRef(CounterpartyRefValue.getValue());

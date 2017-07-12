@@ -77,6 +77,8 @@ public class ItemConstants {
 	public static final int GROUP_TRUST_RECEIPT_STATUS = 47;
 	// 保涵状态
 	public static final int GROUP_LOI_STATUS = 49;
+	// 保涵状态
+	public static final int GROUP_BLTransfer_STATUS = 64;
 	// 报盘类型
 	public static final int GROUP_OFFER_TYPE = 50;
 	// 付款类型

@@ -89,7 +89,7 @@ public class BrowseBLTransferWindow extends Window {
 			transferTypeValue.setValue(bLTransfer.getTransferType().getName());
 		if (bLTransfer.getDhlNo() != null)
 			dhlNoValue.setValue(bLTransfer.getDhlNo());
-
+		blTransferMappingContainer.removeAllItems();
 		blTransferMappingContainer.addAll(blTransferMappingService.findByBLTransferMapping(bLTransfer));
 		container.addAll(bLTransferDetailService.findByBLTransfer(bLTransfer));
 	}

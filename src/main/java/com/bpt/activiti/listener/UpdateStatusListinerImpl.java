@@ -11,6 +11,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
 
+import com.bpt.entity.BLTransfer;
 import com.bpt.entity.Company;
 import com.bpt.entity.Contract;
 import com.bpt.entity.ContractCost;
@@ -21,6 +22,8 @@ import com.bpt.entity.Item;
 import com.bpt.entity.ItemGroup;
 import com.bpt.entity.Letterofcredit;
 import com.bpt.entity.Loi;
+import com.bpt.service.BLTransferDetailService;
+import com.bpt.service.BLTransferService;
 import com.bpt.service.CompanyService;
 import com.bpt.service.ContractCostService;
 import com.bpt.service.ContractInvoiceService;
@@ -69,6 +72,9 @@ public class UpdateStatusListinerImpl implements TaskListener, ExecutionListener
     
     @Autowired
     public CompanyService companyService;
+    
+	@Autowired
+	private BLTransferService bLTransferService;
     
     private FixedValue statusUpdate;
 	
@@ -187,6 +193,21 @@ public class UpdateStatusListinerImpl implements TaskListener, ExecutionListener
 	        	if(status!=null){
 	        		loi.setStatus(status);
 	        		loiService.save(loi);
+	        	}
+	        }
+    	}
+    	
+    	if(costType.equals("BLTransfer")){
+    		
+    		BLTransfer blTransfer = bLTransferService.findById(NumberUtils.parseInt(costId));
+	   
+	        if(blTransfer !=null){
+	        	ItemGroup statusGroup = new ItemGroup();
+	        	statusGroup.setId(ItemConstants.GROUP_BLTransfer_STATUS);
+	        	Item status = itemService.findByItemGroupAndName(statusGroup, statusUpdate.getValue(delegateTask).toString());
+	        	if(status!=null){
+	        		blTransfer.setStatus(status);
+	        		bLTransferService.save(blTransfer);
 	        	}
 	        }
     	}
