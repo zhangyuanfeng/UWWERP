@@ -29,6 +29,8 @@ public class FMGLOIBL extends LoiTemplate {
 			return main;
 		
 		List<Ladingbill> blList = (List<Ladingbill>) main.get("blList");
+		main.remove("blList");
+		
 		if (ObjectUtils.isEmpty(blList)) {
 			main.put("${weight}", "");
 			main.put("${commodity}", "");
@@ -52,8 +54,6 @@ public class FMGLOIBL extends LoiTemplate {
 				main.put("${issueDate}", bl.getIssueDate() == null ? "" : dateFormat.format(bl.getIssueDate()));
 				main.put("${loadingPort}", bl.getLoadingPort() == null ? "" : bl.getLoadingPort().getName());
 			}
-			
-			main.remove("${blList}");
 		}
 		
 		return main;

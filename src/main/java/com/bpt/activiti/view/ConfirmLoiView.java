@@ -310,6 +310,7 @@ public class ConfirmLoiView extends CustomComponent {
 		nameList.add("FMG_LOI_MoreBL.docx");
 		
 		VerticalLayout btLayout = new VerticalLayout();
+		btLayout.removeAllComponents();
 		actionLayout.addComponents(btLayout);
 		
 		Button bt = new Button(StringConstants.DOWNLOAD);
@@ -318,17 +319,11 @@ public class ConfirmLoiView extends CustomComponent {
 		bt.setVisible(true);
 		
 		bt.addClickListener(e -> {
+			setDownloadBTHide(btLayout);
+			bt.setVisible(true);
+			
 			if (fileNameValue.getValue() == null) {
 				NotificationUtil.error("Please select file template.");
-				
-				int size = btLayout.getComponentCount();
-				for (int i = 0; i < size; i ++) {
-					com.vaadin.ui.Component component = btLayout.getComponent(i);
-					if (component instanceof Button && component.getId() != null) {
-						component.setVisible(false);
-					}
-				}
-				
 				return;
 			}
 		});
@@ -347,17 +342,12 @@ public class ConfirmLoiView extends CustomComponent {
 		}
 
 		fileNameValue.addValueChangeListener(e -> {
+			setDownloadBTHide(btLayout);
+			
 			if (fileNameValue.getValue() == null) {
 				NotificationUtil.error("Please select file template.");
 				
 				bt.setVisible(true);
-				int size = btLayout.getComponentCount();
-				for (int i = 0; i < size; i ++) {
-					com.vaadin.ui.Component component = btLayout.getComponent(i);
-					if (component instanceof Button && component.getId() != null) {
-						component.setVisible(false);
-					}
-				}
 				
 				return;
 			}
@@ -373,6 +363,16 @@ public class ConfirmLoiView extends CustomComponent {
 				}
 			}
 		});
+	}
+	
+	private void setDownloadBTHide(VerticalLayout btLayout) {
+		int size = btLayout.getComponentCount();
+		for (int i = 0; i < size; i ++) {
+			com.vaadin.ui.Component component = btLayout.getComponent(i);
+			if (component instanceof Button) {
+				component.setVisible(false);
+			}
+		}
 	}
 
 	private GridLayout buildGridLayout() {

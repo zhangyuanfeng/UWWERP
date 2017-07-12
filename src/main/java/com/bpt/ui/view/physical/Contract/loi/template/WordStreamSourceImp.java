@@ -21,6 +21,7 @@ import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
 
 import com.bpt.configure.FtpHelper;
+import com.bpt.util.ObjectUtils;
 import com.bpt.util.StringUtils;
 
 @SuppressWarnings("serial")
@@ -104,9 +105,13 @@ public class WordStreamSourceImp implements WordStreamSource {
 					if (value instanceof String) {
 						run.setText((String) value, 0);
 					} else if (value instanceof List) {
-						mrk = true;
-						styleR = run;
-						list = (List<String>) value;
+						if (!ObjectUtils.isEmpty(value)) {
+							mrk = true;
+							styleR = run;
+							list = (List<String>) value;
+						} else {
+							run.setText("", 0);
+						}
 					}
 				}
 			}

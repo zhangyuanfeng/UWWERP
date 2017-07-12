@@ -19,7 +19,6 @@ import com.bpt.entity.DisportDeclaration;
 import com.bpt.entity.Ladingbill;
 import com.bpt.entity.Loi;
 import com.bpt.entity.LoiDetail;
-import com.bpt.entity.Port;
 import com.bpt.entity.Ship;
 import com.bpt.service.BLDDMappingService;
 import com.bpt.service.DisportDeclarationService;
@@ -57,16 +56,12 @@ public class LoiTemplate {
 				vessel = loiDetail.getVessel();
 			}
 			
-			Port disport = loiDetail.getDisport();
-			
 			List<DisportDeclaration> ddList = 
 					disportDeclarationService.findByResourceCounterpartyResource(contractresource);
 			if (!ObjectUtils.isEmpty(ddList)) {
 				for(DisportDeclaration dd : ddList) {
 					if (dd.getPort() != null) {
-						main.put("${disportDeclaration} ", dd.getPort().getName());
-					} else {
-						main.put("${disportDeclaration} ", "");
+						main.put("${disportDeclaration}", dd.getPort().getName());
 					}
 					
 					List<BLDDMapping> blddList = blDDMappingService.findByDisportDeclaration(dd);
@@ -79,8 +74,6 @@ public class LoiTemplate {
 						}
 					}
 				}
-			} else {
-				main.put("${disportDeclaration} ", "");
 			}
 		}
 		
@@ -104,7 +97,11 @@ public class LoiTemplate {
 			main.put("${disport}", "");
 		}
 		
-		main.put("${blList}", blList);
+		if (main.get("${disportDeclaration}") == null) {
+			main.put("${disportDeclaration}", "");
+		}
+		
+		main.put("blList", blList);
 		
 		return main;
 	}

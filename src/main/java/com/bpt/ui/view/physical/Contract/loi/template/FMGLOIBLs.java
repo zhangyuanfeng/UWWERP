@@ -29,8 +29,12 @@ public class FMGLOIBLs extends LoiTemplate {
 			return main;
 		
 		List<Ladingbill> blList = (List<Ladingbill>) main.get("blList");
-		if (ObjectUtils.isEmpty(blList))
+		main.remove("blList");
+		
+		if (ObjectUtils.isEmpty(blList)) {
+			main.put("${blList}", "");
 			return main;
+		}
 		
 		SimpleDateFormat dateFormat = new SimpleDateFormat("d-MMM-yyyy", Locale.ENGLISH);
 		
