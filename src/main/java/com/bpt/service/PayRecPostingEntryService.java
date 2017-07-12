@@ -18,6 +18,7 @@ import com.bpt.entity.Item;
 //import com.bpt.entity.ArApIntegrationData;
 import com.bpt.entity.PayRecIntegrationData;
 import com.bpt.entity.Ship;
+import com.bpt.fin.integration.exception.FinIntegrationDescriptionNotDefinedException;
 import com.bpt.fin.integration.exception.FinIntegrationDocTypeNotDefinedException;
 import com.bpt.fin.integration.exception.FinIntegrationInvTypeNotDefinedException;
 import com.bpt.fin.integration.exception.FinIntegrationResourceRefNotDefinedException;
@@ -51,6 +52,8 @@ public class PayRecPostingEntryService {
 	private ContractInvoiceDetailService cidSvc;
 	@Autowired
 	private ContractShipmentEventService cseSvc;
+	@Autowired
+	private TrustReceiptService trSvc;
 
 	public void save(PayRecIntegrationData data) {
 		payRecPostingEntryRepo.save(data);
@@ -133,14 +136,16 @@ public class PayRecPostingEntryService {
 			data.setInvType(invType);
 			
 			try{
-				data.setAccount(FinIntegrationUtil.getArApAccount(cp.getPayRole().getName(), invType));
+				trSvc.findByLetterOfCredit(cp.getLc());
+				data.setAccount(FinIntegrationUtil.getPayRecAccount(cp    ));
 				
-				data.setDescription(FinIntegrationUtil.getPayRecDescription(cp.getPayRole().getName(), contractRole.getId(), resourceNo, invType, vessel));
+				data.setDescription(FinIntegrationUtil.getPayRecDescription(cp, contractRole.getId(), resourceNo, invType, vessel));
 				
 				data.setPostFlag(PostFlagConst.Pending_File_Gen);
 		
 			} catch (FinIntegrationVesselNotDefinedException | FinIntegrationResourceRefNotDefinedException
-					| FinIntegrationInvTypeNotDefinedException | FinIntegrationDocTypeNotDefinedException e) {
+					| FinIntegrationInvTypeNotDefinedException | FinIntegrationDocTypeNotDefinedException 
+					| FinIntegrationDescriptionNotDefinedException e ) {
 				data.setPostFlag(e.getErrorCode());
 			}
 			try{
