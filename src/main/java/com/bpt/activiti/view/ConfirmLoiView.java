@@ -12,8 +12,7 @@ import java.util.Set;
 
 import javax.annotation.PostConstruct;
 
-import org.activiti.engine.FormService;
-import org.activiti.engine.RepositoryService;
+import org.apache.commons.codec.binary.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 import org.springframework.stereotype.Component;
@@ -26,16 +25,10 @@ import com.bpt.entity.ContractEventFile;
 import com.bpt.entity.Item;
 import com.bpt.entity.Loi;
 import com.bpt.entity.LoiDetail;
-import com.bpt.service.BLDDMappingService;
 import com.bpt.service.CompanyService;
 import com.bpt.service.ContractEventFileService;
-import com.bpt.service.ContractShipmentEventService;
-import com.bpt.service.ContractresourceService;
-import com.bpt.service.DisportDeclarationService;
 import com.bpt.service.ItemService;
-import com.bpt.service.LCResourceService;
 import com.bpt.service.LoiDetailService;
-import com.bpt.service.LoiService;
 import com.bpt.ui.component.ERPPanel;
 import com.bpt.ui.view.physical.Contract.loi.LoiDetailCard;
 import com.bpt.ui.view.physical.Contract.loi.template.BHPLOI;
@@ -95,7 +88,6 @@ public class ConfirmLoiView extends CustomComponent {
 	private Map<ContractEventFile, byte[]> contractEventFileMap = new HashMap<>();
 	
 	private ComboBox fileNameValue;
-	private Button downloadFile;
 	
 	private FtpHelper ftpSource;
 	@Autowired
@@ -310,30 +302,77 @@ public class ConfirmLoiView extends CustomComponent {
 		fileNameValue.setItemCaptionMode(ItemCaptionMode.EXPLICIT);
 		fileNameValue.setNullSelectionAllowed(false);
 		
+		fileNameValue.removeAllItems();
 		List<String> nameList = new ArrayList<>();
 		nameList.add("BHP_LOI_PSU.docx");
 		nameList.add("BHP_LOI_RGL.docx");
 		nameList.add("FMG_LOI_OneBL.docx");
 		nameList.add("FMG_LOI_MoreBL.docx");
 		
+		VerticalLayout btLayout = new VerticalLayout();
+		actionLayout.addComponents(btLayout);
+		
+		Button bt = new Button(StringConstants.DOWNLOAD);
+		btLayout.addComponents(bt);
+		bt.addStyleName("erp-btn erp-primary");
+		bt.setVisible(true);
+		
+		bt.addClickListener(e -> {
+			if (fileNameValue.getValue() == null) {
+				NotificationUtil.error("Please select file template.");
+				
+				int size = btLayout.getComponentCount();
+				for (int i = 0; i < size; i ++) {
+					com.vaadin.ui.Component component = btLayout.getComponent(i);
+					if (component instanceof Button && component.getId() != null) {
+						component.setVisible(false);
+					}
+				}
+				
+				return;
+			}
+		});
+		
 		for (String fileNmae : nameList) {
 			fileNameValue.addItem(fileNmae);
 			fileNameValue.setItemCaption(fileNmae, fileNmae);
+			
+			Button downloadFile = new Button(StringConstants.DOWNLOAD);
+			btLayout.addComponents(downloadFile);
+			downloadFile.addStyleName("erp-btn erp-primary");
+			downloadFile.setVisible(false);
+			downloadFile.setId(fileNmae);
+			
+			download(fileNmae, downloadFile);
 		}
 
-		downloadFile = new Button(StringConstants.DOWNLOAD);
-		actionLayout.addComponents(downloadFile);
-		
-		downloadFile.addClickListener(e -> {
+		fileNameValue.addValueChangeListener(e -> {
 			if (fileNameValue.getValue() == null) {
-				NotificationUtil.error("Please select file.");
+				NotificationUtil.error("Please select file template.");
+				
+				bt.setVisible(true);
+				int size = btLayout.getComponentCount();
+				for (int i = 0; i < size; i ++) {
+					com.vaadin.ui.Component component = btLayout.getComponent(i);
+					if (component instanceof Button && component.getId() != null) {
+						component.setVisible(false);
+					}
+				}
+				
 				return;
 			}
 			
-			download((String) fileNameValue.getValue());
+			bt.setVisible(false);
+			
+			int size = btLayout.getComponentCount();
+			for (int i = 0; i < size; i ++) {
+				com.vaadin.ui.Component component = btLayout.getComponent(i);
+				if (StringUtils.equals(component.getId(), (String) fileNameValue.getValue())) {
+					component.setVisible(true);
+					return ;
+				}
+			}
 		});
-		
-		downloadFile.addStyleName("erp-btn erp-primary");
 	}
 
 	private GridLayout buildGridLayout() {
@@ -400,7 +439,7 @@ public class ConfirmLoiView extends CustomComponent {
 		return typeList;
 	}
 
-	private void download(String fileName) {
+	private void download(String fileName, Button downloadFile) {
 		// 模版
 		WordStreamSource wordTemplate = (WordStreamSource) context.getBean(WordStreamSource.class);
 		
