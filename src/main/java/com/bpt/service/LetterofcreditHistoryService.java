@@ -23,8 +23,8 @@ public class LetterofcreditHistoryService {
 		return letterofcreditHistRepository.findById(id);
 	}
 	
-	public List<LetterofcreditHist> findBySourceId(Integer id) {
-		return letterofcreditHistRepository.findByLcId(id);
+	public List<LetterofcreditHist> findByLcIdOrderById(Integer id) {
+		return letterofcreditHistRepository.findByLcIdOrderById(id);
 	}
 
 	public int countBySourceId(Integer id) {

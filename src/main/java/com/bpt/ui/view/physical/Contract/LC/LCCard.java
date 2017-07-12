@@ -1,0 +1,1303 @@
+package com.bpt.ui.view.physical.Contract.LC;
+
+import java.text.SimpleDateFormat;
+import java.util.ArrayList;
+import java.util.List;
+
+import javax.annotation.PostConstruct;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.ApplicationContext;
+import org.springframework.context.annotation.Scope;
+import org.springframework.stereotype.Component;
+
+import com.bpt.configure.FtpSource;
+import com.bpt.entity.ContractEventFile;
+import com.bpt.entity.LcResourceHistMapping;
+import com.bpt.entity.LcResourceMapping;
+import com.bpt.entity.Letterofcredit;
+import com.bpt.entity.LetterofcreditHist;
+import com.bpt.service.ContractEventFileService;
+import com.bpt.service.LCResourceHistService;
+import com.bpt.service.LCResourceService;
+import com.bpt.ui.view.physical.Contract.LC.template.ImportApproval;
+import com.bpt.ui.view.physical.Contract.LC.template.LCApplication;
+import com.bpt.ui.view.physical.Contract.LC.template.LCExcelTemplate;
+import com.bpt.ui.view.physical.Contract.LC.template.WordTemplate;
+import com.bpt.util.NumberUtils;
+import com.bpt.util.StringUtils;
+import com.constant.StringConstants;
+import com.vaadin.data.util.BeanItemContainer;
+import com.vaadin.server.FileDownloader;
+import com.vaadin.server.FontAwesome;
+import com.vaadin.server.StreamResource;
+import com.vaadin.shared.ui.label.ContentMode;
+import com.vaadin.ui.Alignment;
+import com.vaadin.ui.Button;
+import com.vaadin.ui.CustomComponent;
+import com.vaadin.ui.GridLayout;
+import com.vaadin.ui.HorizontalLayout;
+import com.vaadin.ui.Label;
+import com.vaadin.ui.Table;
+import com.vaadin.ui.Table.ColumnGenerator;
+import com.vaadin.ui.VerticalLayout;
+
+//单个LC的展示界面
+@SuppressWarnings("serial")
+@Component
+@Scope("prototype")
+public class LCCard extends CustomComponent {
+
+	private Label ImportedLabel;
+	private Label RequestDateLabel;
+	private Label StatusLabel;
+	private Label SightUsanceLabel;
+	private Label LCTypeLabel;
+	private Label ApplicationRuleLabel;
+	private Label settlementTimesLabel;
+	private Label ApplicantLabel;
+	private Label BeneficiaryLabel;
+	private Label ReImbursementLabel;
+	private Label IssuingBankLabel;
+	private Label AdvisingBankLabel;
+	private Label NegotiatingBankLabel;
+	private Label LCDateLabel;
+	private Label ExpiryDateLabel;
+	private Label PlaceOfExpiryLabel;
+	private Label LCAmountLabel;
+	private Label LCAmountCalculationLabel;
+	private Label LCCurrencyLabel;
+	private Label UsanceDaysLabel;
+	private Label AnnualInterestRateLabel;
+	private Label PositiveToleranceLabel;
+	private Label NegativeToleranceLabel;
+	private Label DocPresentationDaysLabel;
+	private Label PresentationLabel;
+	private Label PresentationBasisLabel;
+	private Label PartialShipmentAllowedLabel;
+	private Label TranshipmentAllowedLabel;
+	private Label LCReferenceLabel;
+	private Label LCDescLabel;
+	private Label LatestShipmentDateLabel;
+	private Label LatestOpenDateLabel;
+	private Label ActualLCExpiryDateValue;
+	private Table table;
+	private Button lcApplicationDownload;
+	private Button importApprovalDownload;
+	private BeanItemContainer<LcResourceGroup> LcResourceMappingContainer;
+	private BeanItemContainer<ContractEventFile> contractEventFileContainer;
+
+	@Autowired
+	private ApplicationContext context;
+	@Autowired
+	private LCResourceService lCResourceService;
+	@Autowired
+	private LCResourceHistService lCResourceHistService;
+	@Autowired
+	private ContractEventFileService contractEventFileService;
+
+	@PostConstruct
+	private void initUI() {
+
+		VerticalLayout mainLayout = new VerticalLayout();
+		mainLayout.addStyleName("erp-p-15 erp-componentAutoHeight erp-scrollable-y");
+		mainLayout.setSpacing(true);
+		setCompositionRoot(mainLayout);
+
+		// 主要基本信息
+		mainLayout.addComponent(buildMainInfo());
+
+		// 资源信息
+		mainLayout.addComponent(buildResourceInfo());
+
+		// 财务信息
+		mainLayout.addComponent(buildFinaceInfo());
+
+		// 附件附件下载
+		mainLayout.addComponent(buildAttachmentInfo());
+	}
+
+	private VerticalLayout buildAttachmentInfo() {
+		VerticalLayout mainLayout = new VerticalLayout();
+		mainLayout.addComponents(buildFile());
+
+		HorizontalLayout ActionLayout = new HorizontalLayout();
+		ActionLayout.addStyleName("erp-mb-15");
+		ActionLayout.setWidth("100%");
+		mainLayout.addComponent(ActionLayout);
+
+		lcApplicationDownload = new Button("Download : LC Application");
+		lcApplicationDownload.setVisible(false);
+		ActionLayout.addComponent(lcApplicationDownload);
+		ActionLayout.setComponentAlignment(lcApplicationDownload, Alignment.MIDDLE_RIGHT);
+		lcApplicationDownload.addStyleName("erp-btn erp-primary erp-mr-5");
+
+		importApprovalDownload = new Button("Download : Import Approval");
+		importApprovalDownload.setVisible(false);
+		ActionLayout.addComponent(importApprovalDownload);
+		ActionLayout.setComponentAlignment(importApprovalDownload, Alignment.MIDDLE_LEFT);
+		importApprovalDownload.addStyleName("erp-btn erp-primary erp-ml-5");
+
+		return mainLayout;
+	}
+
+	// 附件布局
+	private VerticalLayout buildFile() {
+		VerticalLayout filelayout = new VerticalLayout();
+		Label attachLabel = new Label(StringConstants.Attachment_upload);
+
+		Table fileTable = new Table();
+		fileTable.addStyleName("erp-table erp-table-striped");
+		fileTable.setWidth("100%");
+		contractEventFileContainer = new BeanItemContainer<ContractEventFile>(ContractEventFile.class);
+		fileTable.setContainerDataSource(contractEventFileContainer);
+		fileTable.setColumnHeader("fileName", StringConstants.FILE_NAME);
+		fileTable.setColumnHeader("attachmentType", StringConstants.Attachment_Type);
+		fileTable.setColumnHeader("upLoadUser", StringConstants.UpLoad_User);
+		fileTable.setColumnHeader("uploadTime", StringConstants.File_Upload_Time);
+		fileTable.setColumnHeader("action", StringConstants.ACTION);
+
+		// 附件类型
+		fileTable.addGeneratedColumn("attachmentType", new ColumnGenerator() {
+			@Override
+			public Object generateCell(Table source, Object itemId, Object columnId) {
+				ContractEventFile contractEventFile = (ContractEventFile) itemId;
+
+				return new Label(contractEventFile.getAttachmentType().getName());
+
+			}
+		});
+		fileTable.addGeneratedColumn("upLoadUser", new ColumnGenerator() {
+			@Override
+			public Object generateCell(Table source, Object itemId, Object columnId) {
+				ContractEventFile contractEventFile = (ContractEventFile) itemId;
+				if (contractEventFile.getUpLoadUser() == null)
+					return null;
+				else
+					return new Label(contractEventFile.getUpLoadUser().getUserid());
+			}
+		});
+
+		fileTable.addGeneratedColumn("action", new ColumnGenerator() {
+			@Override
+			public Object generateCell(final Table source, final Object itemId, Object columnId) {
+				ContractEventFile contractEventFile = (ContractEventFile) itemId;
+				HorizontalLayout operationLayout = new HorizontalLayout();
+				// Download Button
+				Button downloadButton = new Button(FontAwesome.DOWNLOAD);
+				String oldname = contractEventFile.getFileName();
+				String newName = contractEventFile.getFileLocation();
+				FileDownloader fileDownloader = new FileDownloader(
+						new StreamResource(context.getBean(FtpSource.class, newName), oldname));
+				fileDownloader.extend(downloadButton);
+
+				operationLayout.addComponent(downloadButton);
+
+				return operationLayout;
+			}
+		});
+		fileTable.setPageLength(5);
+		fileTable.setVisibleColumns("fileName", "attachmentType", "upLoadUser", "uploadTime", "action");
+
+		filelayout.addComponents(attachLabel, fileTable);
+		// 附件类型
+
+		return filelayout;
+
+	}
+
+	private VerticalLayout buildFinaceInfo() {
+		VerticalLayout mainLayout = new VerticalLayout();
+		HorizontalLayout financeLayout = new HorizontalLayout();
+		mainLayout.addComponents(financeLayout);
+
+		Label financeLabel = new Label(StringConstants.Finance);
+		financeLayout.addComponent(financeLabel);
+		financeLayout.setExpandRatio(financeLabel, 1.0f);
+		financeLayout.setComponentAlignment(financeLabel, Alignment.MIDDLE_LEFT);
+
+		// 表单布局
+		GridLayout financeGrid = new GridLayout(6, 3);
+		financeGrid.addStyleName("erp-form-view");
+		mainLayout.addComponents(financeGrid);
+		financeGrid.setWidth("100%");
+
+		Label LCReference = new Label(StringConstants.LC_No);
+		LCReference.addStyleName("erp-control-label");
+		LCReferenceLabel = new Label();
+		LCReferenceLabel.addStyleName("erp-form-control");
+		LCReferenceLabel.setContentMode(ContentMode.HTML);
+
+		Label LCDesc = new Label(StringConstants.LC_SHORT_DESC);
+		LCDesc.addStyleName("erp-control-label");
+		LCDescLabel = new Label();
+		LCDescLabel.addStyleName("erp-form-control");
+		LCDescLabel.setContentMode(ContentMode.HTML);
+
+		Label actualLCExpiryDate = new Label(StringConstants.Actual_LC_Expiry_Date);
+		actualLCExpiryDate.addStyleName("erp-control-label");
+		ActualLCExpiryDateValue = new Label();
+		ActualLCExpiryDateValue.addStyleName("erp-form-control");
+		ActualLCExpiryDateValue.setContentMode(ContentMode.HTML);
+
+		Label LCType = new Label(StringConstants.LC_Type);
+		LCType.addStyleName("erp-control-label");
+		LCTypeLabel = new Label();
+		LCTypeLabel.addStyleName("erp-form-control");
+		LCTypeLabel.setContentMode(ContentMode.HTML);
+
+		Label IssuingBank = new Label(StringConstants.Issuing_Bank);
+		IssuingBank.addStyleName("erp-control-label");
+		IssuingBankLabel = new Label();
+		IssuingBankLabel.addStyleName("erp-form-control");
+		IssuingBankLabel.setContentMode(ContentMode.HTML);
+
+		Label LCDate = new Label(StringConstants.Date_of_Issue);
+		LCDate.addStyleName("erp-control-label");
+		LCDateLabel = new Label();
+		LCDateLabel.addStyleName("erp-form-control");
+		LCDateLabel.setContentMode(ContentMode.HTML);
+
+		financeGrid.addComponent(LCReference, 0, 0);
+		financeGrid.addComponent(LCReferenceLabel, 1, 0);
+		financeGrid.addComponent(LCDesc, 2, 0);
+		financeGrid.addComponent(LCDescLabel, 3, 0);
+		financeGrid.addComponent(actualLCExpiryDate, 4, 0);
+		financeGrid.addComponent(ActualLCExpiryDateValue, 5, 0);
+
+		financeGrid.addComponent(LCType, 0, 1);
+		financeGrid.addComponent(LCTypeLabel, 1, 1);
+		financeGrid.addComponent(IssuingBank, 2, 1);
+		financeGrid.addComponent(IssuingBankLabel, 3, 1);
+		financeGrid.addComponent(LCDate, 4, 1);
+		financeGrid.addComponent(LCDateLabel, 5, 1);
+
+		return mainLayout;
+	}
+
+	private VerticalLayout buildResourceInfo() {
+		VerticalLayout mainLayout = new VerticalLayout();
+
+		HorizontalLayout detailsLayout = new HorizontalLayout();
+		mainLayout.addComponents(detailsLayout);
+
+		Label detailLabel = new Label(StringConstants.LC_Resource_Detail);
+		detailsLayout.addComponent(detailLabel);
+		detailsLayout.setExpandRatio(detailLabel, 1.0f);
+		detailsLayout.setComponentAlignment(detailLabel, Alignment.MIDDLE_LEFT);
+
+		mainLayout.addComponent(buildResourceTable());
+		return mainLayout;
+	}
+
+	private Table buildResourceTable() {
+		table = new Table();
+		table.addStyleName("erp-table erp-table-striped");
+		table.setWidth("100%");
+		LcResourceMappingContainer = new BeanItemContainer<LcResourceGroup>(LcResourceGroup.class);
+		table.setContainerDataSource(LcResourceMappingContainer);
+
+		table.setColumnHeader("status", "Status");
+		table.setColumnHeader("resourceRef", "Resource Ref");
+		table.setColumnHeader("quantity", "Total Quantity");
+		table.setColumnHeader("allquantity", "Quantity");
+		table.setColumnHeader("price", "Provisional Price");
+		table.setColumnHeader("ppCalculation", "Provisional Price Calculation");
+
+		table.addGeneratedColumn("status", new ColumnGenerator() {
+			@Override
+			public Object generateCell(final Table source, final Object itemId, Object columnId) {
+				LcResourceGroup lcResourceGroup = (LcResourceGroup) itemId;
+
+				Label label = new Label(lcResourceGroup.getStatus());
+				label.setContentMode(ContentMode.HTML);
+				return label;
+			}
+		});
+
+		table.addGeneratedColumn("resourceRef", new ColumnGenerator() {
+			@Override
+			public Object generateCell(final Table source, final Object itemId, Object columnId) {
+				LcResourceGroup lcResourceGroup = (LcResourceGroup) itemId;
+				String beforeValue = null;
+				if (lcResourceGroup.getBeforeMapping() != null)
+					lcResourceGroup.getBeforeMapping().getResource().getResourceRef();
+
+				String afterValue = null;
+				if (lcResourceGroup.getAfterMapping() != null)
+					lcResourceGroup.getAfterMapping().getResource().getResourceRef();
+
+				Label label = new Label(getValue(beforeValue, afterValue));
+				label.setContentMode(ContentMode.HTML);
+				return label;
+
+			}
+		});
+
+		table.addGeneratedColumn("quantity", new ColumnGenerator() {
+			@Override
+			public Object generateCell(final Table source, final Object itemId, Object columnId) {
+				LcResourceGroup lcResourceGroup = (LcResourceGroup) itemId;
+				String beforeValue = null;
+				if (lcResourceGroup.getBeforeMapping() != null)
+					NumberUtils.numberToString(lcResourceGroup.getBeforeMapping().getResource().getQuantity(), true);
+
+				String afterValue = null;
+				if (lcResourceGroup.getAfterMapping() != null)
+					NumberUtils.numberToString(lcResourceGroup.getAfterMapping().getResource().getQuantity(), true);
+
+				Label label = new Label(getValue(beforeValue, afterValue));
+				label.setContentMode(ContentMode.HTML);
+				return label;
+			}
+		});
+
+		table.addGeneratedColumn("allquantity", new ColumnGenerator() {
+			@Override
+			public Object generateCell(final Table source, final Object itemId, Object columnId) {
+				LcResourceGroup lcResourceGroup = (LcResourceGroup) itemId;
+				StringBuffer beforeValue = new StringBuffer();
+				if (lcResourceGroup.getBeforeMapping() != null) {
+					beforeValue
+							.append(NumberUtils.numberToString(lcResourceGroup.getBeforeMapping().getQunatity(), true));
+					if (lcResourceGroup.getBeforeMapping().getPositiveTolerance() != null)
+						beforeValue.append(" ").append("+")
+								.append(NumberUtils
+										.doubleToString(lcResourceGroup.getBeforeMapping().getPositiveTolerance()))
+								.append("%");
+					if (lcResourceGroup.getBeforeMapping().getNegativeTolerance() != null)
+						beforeValue
+								.append(lcResourceGroup.getBeforeMapping().getPositiveTolerance() == null ? " " : "/")
+								.append("-")
+								.append(NumberUtils
+										.doubleToString(lcResourceGroup.getBeforeMapping().getNegativeTolerance()))
+								.append("%");
+				}
+
+				StringBuffer afterValue = new StringBuffer();
+				if (lcResourceGroup.getAfterMapping() != null) {
+					afterValue
+							.append(NumberUtils.numberToString(lcResourceGroup.getAfterMapping().getQunatity(), true));
+					if (lcResourceGroup.getAfterMapping().getPositiveTolerance() != null)
+						beforeValue.append(" ").append("+")
+								.append(NumberUtils
+										.doubleToString(lcResourceGroup.getAfterMapping().getPositiveTolerance()))
+								.append("%");
+					if (lcResourceGroup.getAfterMapping().getNegativeTolerance() != null)
+						beforeValue.append(lcResourceGroup.getAfterMapping().getPositiveTolerance() == null ? " " : "/")
+								.append("-")
+								.append(NumberUtils
+										.doubleToString(lcResourceGroup.getAfterMapping().getNegativeTolerance()))
+								.append("%");
+				}
+
+				Label label = new Label(getValue(beforeValue.toString(), afterValue.toString()));
+				label.setContentMode(ContentMode.HTML);
+				return label;
+			}
+		});
+
+		table.addGeneratedColumn("price", new ColumnGenerator() {
+			@Override
+			public Object generateCell(final Table source, final Object itemId, Object columnId) {
+				LcResourceGroup lcResourceGroup = (LcResourceGroup) itemId;
+				String beforeValue = null;
+				if (lcResourceGroup.getBeforeMapping() != null)
+					NumberUtils.numberToString(lcResourceGroup.getBeforeMapping().getProvisionalPrice(), true);
+				String afterValue = null;
+				if (lcResourceGroup.getAfterMapping() != null)
+					NumberUtils.numberToString(lcResourceGroup.getAfterMapping().getProvisionalPrice(), true);
+
+				Label label = new Label(getValue(beforeValue, afterValue));
+				label.setContentMode(ContentMode.HTML);
+				return label;
+			}
+		});
+
+		table.addGeneratedColumn("ppCalculation", new ColumnGenerator() {
+			@Override
+			public Object generateCell(final Table source, final Object itemId, Object columnId) {
+				LcResourceGroup lcResourceGroup = (LcResourceGroup) itemId;
+				String beforeValue = null;
+				if (lcResourceGroup.getBeforeMapping() != null)
+					lcResourceGroup.getBeforeMapping().getProvisionalPriceCalculation();
+				String afterValue = null;
+				if (lcResourceGroup.getAfterMapping() != null)
+					lcResourceGroup.getAfterMapping().getProvisionalPriceCalculation();
+
+				Label label = new Label(getValue(beforeValue, afterValue));
+				label.setContentMode(ContentMode.HTML);
+				return label;
+			}
+		});
+
+		table.setVisibleColumns("status", "resourceRef", "quantity", "allquantity", "price", "ppCalculation");
+		table.setPageLength(table.getItemIds().size());
+
+		return table;
+	}
+
+	private GridLayout buildMainInfo() {
+		// 表单布局
+		GridLayout gridLayout = new GridLayout(6, 11);
+		gridLayout.addStyleName("erp-form-view");
+		gridLayout.setWidth("100%");
+		// .......................................1
+		Label Imported = new Label(StringConstants.Import_Export);
+		Imported.addStyleName("erp-control-label");
+		ImportedLabel = new Label();
+		ImportedLabel.addStyleName("erp-form-control");
+		ImportedLabel.setContentMode(ContentMode.HTML);
+
+		Label RequestDate = new Label(StringConstants.Request_Date);
+		RequestDate.addStyleName("erp-control-label");
+		RequestDateLabel = new Label();
+		RequestDateLabel.addStyleName("erp-form-control");
+		RequestDateLabel.setContentMode(ContentMode.HTML);
+
+		Label Status = new Label(StringConstants.Lc_status);
+		Status.addStyleName("erp-control-label");
+		StatusLabel = new Label();
+		StatusLabel.addStyleName("erp-form-control");
+		StatusLabel.setContentMode(ContentMode.HTML);
+
+		// .......................................2
+		Label SightUsance = new Label(StringConstants.Sight_Usance);
+		SightUsance.addStyleName("erp-control-label");
+		SightUsanceLabel = new Label();
+		SightUsanceLabel.addStyleName("erp-form-control");
+		SightUsanceLabel.setContentMode(ContentMode.HTML);
+
+		Label ApplicationRule = new Label(StringConstants.Applicable_Rule);
+		ApplicationRule.addStyleName("erp-control-label");
+		ApplicationRuleLabel = new Label();
+		ApplicationRuleLabel.addStyleName("erp-form-control");
+		ApplicationRuleLabel.setContentMode(ContentMode.HTML);
+
+		Label settlementTimes = new Label(StringConstants.Settlement_Times);
+		settlementTimes.addStyleName("erp-control-label");
+		settlementTimesLabel = new Label();
+		settlementTimesLabel.addStyleName("erp-form-control");
+		settlementTimesLabel.setContentMode(ContentMode.HTML);
+
+		// .......................................3
+		Label Applicant = new Label(StringConstants.Applicant);
+		Applicant.addStyleName("erp-control-label");
+		ApplicantLabel = new Label();
+		ApplicantLabel.addStyleName("erp-form-control");
+		ApplicantLabel.setContentMode(ContentMode.HTML);
+
+		Label Beneficiary = new Label(StringConstants.Beneficiary);
+		Beneficiary.addStyleName("erp-control-label");
+		BeneficiaryLabel = new Label();
+		BeneficiaryLabel.addStyleName("erp-form-control");
+		BeneficiaryLabel.setContentMode(ContentMode.HTML);
+
+		Label ReImbursement = new Label(StringConstants.TT_Reimbursement_Allowed);
+		ReImbursement.addStyleName("erp-control-label erp-verticalAlign-top");
+		ReImbursementLabel = new Label();
+		ReImbursementLabel.addStyleName("erp-form-control");
+		ReImbursementLabel.setContentMode(ContentMode.HTML);
+
+		// .......................................4
+		Label AdvisingBank = new Label(StringConstants.Advising_Bank);
+		AdvisingBank.addStyleName("erp-control-label");
+		AdvisingBankLabel = new Label();
+		AdvisingBankLabel.addStyleName("erp-form-control");
+		AdvisingBankLabel.setContentMode(ContentMode.HTML);
+
+		Label NegotiatingBank = new Label(StringConstants.Negotiating_Bank);
+		NegotiatingBank.addStyleName("erp-control-label");
+		NegotiatingBankLabel = new Label();
+		NegotiatingBankLabel.addStyleName("erp-form-control");
+		NegotiatingBankLabel.setContentMode(ContentMode.HTML);
+
+		Label AvailableBy = new Label(StringConstants.Available_By);
+		AvailableBy.addStyleName("erp-control-label");
+		LatestOpenDateLabel = new Label();
+		LatestOpenDateLabel.addStyleName("erp-form-control");
+		LatestOpenDateLabel.setContentMode(ContentMode.HTML);
+
+		// .......................................5
+		Label ExpiryDate = new Label(StringConstants.Date_of_Expiry);
+		ExpiryDate.addStyleName("erp-control-label");
+		ExpiryDateLabel = new Label();
+		ExpiryDateLabel.addStyleName("erp-form-control");
+		ExpiryDateLabel.setContentMode(ContentMode.HTML);
+
+		Label PlaceOfExpiry = new Label(StringConstants.Place_of_Expiry);
+		PlaceOfExpiry.addStyleName("erp-control-label");
+		PlaceOfExpiryLabel = new Label();
+		PlaceOfExpiryLabel.addStyleName("erp-form-control");
+		PlaceOfExpiryLabel.setContentMode(ContentMode.HTML);
+
+		HorizontalLayout LCAmountLayout = new HorizontalLayout();
+
+		// .......................................6
+		Label LCAmount = new Label(StringConstants.LC_Amount);
+		LCAmount.addStyleName("erp-control-label");
+		LCAmountLabel = new Label();
+		LCAmountLabel.addStyleName("erp-form-control");
+		LCAmountLabel.setContentMode(ContentMode.HTML);
+		LCAmountLayout.addComponent(LCAmountLabel);
+
+		Label plus = new Label(" +");
+		plus.addStyleName("erp-form-control");
+		LCAmountLayout.addComponent(plus);
+
+		// Label PositiveTolerance = new Label("Amount Positive Tolerance %");
+		// PositiveTolerance.addStyleName("erp-control-label");
+		PositiveToleranceLabel = new Label();
+		PositiveToleranceLabel.addStyleName("erp-form-control");
+		PositiveToleranceLabel.setContentMode(ContentMode.HTML);
+		LCAmountLayout.addComponent(PositiveToleranceLabel);
+
+		Label symbol = new Label("%/-");
+		symbol.addStyleName("erp-form-control");
+		LCAmountLayout.addComponent(symbol);
+
+		// Label NegativeTolerance = new Label("Amount Negative Tolerance %");
+		// NegativeTolerance.addStyleName("erp-control-label");
+		NegativeToleranceLabel = new Label();
+		NegativeToleranceLabel.addStyleName("erp-form-control");
+		NegativeToleranceLabel.setContentMode(ContentMode.HTML);
+		LCAmountLayout.addComponent(NegativeToleranceLabel);
+
+		Label percent = new Label("%");
+		percent.addStyleName("erp-form-control");
+		LCAmountLayout.addComponent(percent);
+
+		// .......................................7
+		Label LCAmountCalculation = new Label(StringConstants.LC_Amount_Calculation);
+		LCAmountCalculation.addStyleName("erp-control-label");
+		LCAmountCalculation.setSizeUndefined();
+		LCAmountCalculationLabel = new Label();
+		LCAmountCalculationLabel.addStyleName("erp-form-control");
+		LCAmountCalculationLabel.setContentMode(ContentMode.HTML);
+
+		Label LCCurrency = new Label(StringConstants.LC_Currency);
+		LCCurrency.addStyleName("erp-control-label");
+		LCCurrencyLabel = new Label();
+		LCCurrencyLabel.addStyleName("erp-form-control");
+		LCCurrencyLabel.setContentMode(ContentMode.HTML);
+
+		// .......................................8
+		Label UsanceDays = new Label(StringConstants.Usance_Days);
+		UsanceDays.addStyleName("erp-control-label");
+		UsanceDaysLabel = new Label();
+		UsanceDaysLabel.addStyleName("erp-form-control");
+		UsanceDaysLabel.setContentMode(ContentMode.HTML);
+
+		Label AnnualInterestRate = new Label(StringConstants.UIRPA);
+		AnnualInterestRate.addStyleName("erp-control-label erp-verticalAlign-top");
+		AnnualInterestRateLabel = new Label();
+		AnnualInterestRateLabel.addStyleName("erp-form-control");
+		AnnualInterestRateLabel.setContentMode(ContentMode.HTML);
+
+		// .......................................9
+		Label DocPresentationDays = new Label(StringConstants.Presentation);
+		DocPresentationDays.addStyleName("erp-control-label");
+		DocPresentationDaysLabel = new Label();
+		DocPresentationDaysLabel.addStyleName("erp-form-control");
+		DocPresentationDaysLabel.setContentMode(ContentMode.HTML);
+
+		Label Presentation = new Label(StringConstants.Presentation_Days);
+		Presentation.addStyleName("erp-control-label");
+		PresentationLabel = new Label();
+		PresentationLabel.addStyleName("erp-form-control");
+		PresentationLabel.setContentMode(ContentMode.HTML);
+
+		Label PresentationBasis = new Label(StringConstants.Presentation_Basis);
+		PresentationBasis.addStyleName("erp-control-label");
+		PresentationBasisLabel = new Label();
+		PresentationBasisLabel.addStyleName("erp-form-control");
+		PresentationBasisLabel.setContentMode(ContentMode.HTML);
+
+		// .......................................10
+		Label PartialShipmentAllowed = new Label(StringConstants.Partial_Shipment_Allowed);
+		PartialShipmentAllowed.addStyleName("erp-control-label");
+		PartialShipmentAllowedLabel = new Label();
+		PartialShipmentAllowedLabel.addStyleName("erp-form-control");
+		PartialShipmentAllowedLabel.setContentMode(ContentMode.HTML);
+
+		Label TranshipmentAllowed = new Label(StringConstants.Transhipment_Allowed);
+		TranshipmentAllowed.addStyleName("erp-control-label");
+		TranshipmentAllowedLabel = new Label();
+		TranshipmentAllowedLabel.addStyleName("erp-form-control");
+		TranshipmentAllowedLabel.setContentMode(ContentMode.HTML);
+
+		Label LatestShipmentDate = new Label(StringConstants.Latest_Shipment_Date);
+		LatestShipmentDate.addStyleName("erp-control-label");
+		LatestShipmentDateLabel = new Label();
+		LatestShipmentDateLabel.addStyleName("erp-form-control");
+		LatestShipmentDateLabel.setContentMode(ContentMode.HTML);
+
+		gridLayout.addComponent(Imported, 0, 0);
+		gridLayout.addComponent(ImportedLabel, 1, 0);
+		gridLayout.addComponent(RequestDate, 2, 0);
+		gridLayout.addComponent(RequestDateLabel, 3, 0);
+		gridLayout.addComponent(Status, 4, 0);
+		gridLayout.addComponent(StatusLabel, 5, 0);
+
+		gridLayout.addComponent(SightUsance, 0, 1);
+		gridLayout.addComponent(SightUsanceLabel, 1, 1);
+		gridLayout.addComponent(ApplicationRule, 2, 1);
+		gridLayout.addComponent(ApplicationRuleLabel, 3, 1);
+		gridLayout.addComponent(settlementTimes, 4, 1);
+		gridLayout.addComponent(settlementTimesLabel, 5, 1);
+
+		gridLayout.addComponent(Applicant, 0, 2);
+		gridLayout.addComponent(ApplicantLabel, 1, 2);
+		gridLayout.addComponent(Beneficiary, 2, 2);
+		gridLayout.addComponent(BeneficiaryLabel, 3, 2);
+		gridLayout.addComponent(ReImbursement, 4, 2);
+		gridLayout.addComponent(ReImbursementLabel, 5, 2);
+
+		gridLayout.addComponent(AdvisingBank, 0, 3);
+		gridLayout.addComponent(AdvisingBankLabel, 1, 3);
+		gridLayout.addComponent(NegotiatingBank, 2, 3);
+		gridLayout.addComponent(NegotiatingBankLabel, 3, 3);
+		gridLayout.addComponent(AvailableBy, 4, 3);
+		gridLayout.addComponent(LatestOpenDateLabel, 5, 3);
+
+		gridLayout.addComponent(ExpiryDate, 0, 4);
+		gridLayout.addComponent(ExpiryDateLabel, 1, 4);
+		gridLayout.addComponent(PlaceOfExpiry, 2, 4);
+		gridLayout.addComponent(PlaceOfExpiryLabel, 3, 4, 5, 4);
+
+		gridLayout.addComponent(LCAmount, 0, 5);
+		gridLayout.addComponent(LCAmountLayout, 1, 5, 5, 5);
+
+		gridLayout.addComponent(LCAmountCalculation, 0, 6);
+		gridLayout.addComponent(LCAmountCalculationLabel, 1, 6);
+		gridLayout.addComponent(LCCurrency, 2, 6);
+		gridLayout.addComponent(LCCurrencyLabel, 3, 6, 5, 6);
+
+		gridLayout.addComponent(UsanceDays, 0, 7);
+		gridLayout.addComponent(UsanceDaysLabel, 1, 7);
+		gridLayout.addComponent(AnnualInterestRate, 2, 7);
+		gridLayout.addComponent(AnnualInterestRateLabel, 3, 7, 5, 7);
+
+		gridLayout.addComponent(DocPresentationDays, 0, 8);
+		gridLayout.addComponent(DocPresentationDaysLabel, 1, 8);
+		gridLayout.addComponent(Presentation, 2, 8);
+		gridLayout.addComponent(PresentationLabel, 3, 8);
+		gridLayout.addComponent(PresentationBasis, 4, 8);
+		gridLayout.addComponent(PresentationBasisLabel, 5, 8);
+
+		gridLayout.addComponent(PartialShipmentAllowed, 0, 9);
+		gridLayout.addComponent(PartialShipmentAllowedLabel, 1, 9);
+		gridLayout.addComponent(TranshipmentAllowed, 2, 9);
+		gridLayout.addComponent(TranshipmentAllowedLabel, 3, 9);
+		gridLayout.addComponent(LatestShipmentDate, 4, 9);
+		gridLayout.addComponent(LatestShipmentDateLabel, 5, 9);
+
+		return gridLayout;
+	}
+
+	public void initData(LetterofcreditHist before, LetterofcreditHist after, boolean isVisible) {
+		initMainInfoData(before, after);
+		initFinaceData(before, after);
+		initResourceData(before, after);
+		initAttachmentData(before, after);
+		initDownData(before, after, isVisible);
+	}
+
+	private void initMainInfoData(LetterofcreditHist before, LetterofcreditHist after) {
+		SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
+		String beforeValue = null;
+		String afterValue = null;
+
+		//
+		beforeValue = before.getImported();
+		afterValue = after.getImported();
+		ImportedLabel.setValue(getValue(beforeValue, afterValue));
+
+		//
+		if (before.getRequestDate() == null) {
+			beforeValue = null;
+		} else {
+			beforeValue = sdf.format(before.getRequestDate());
+		}
+
+		if (after.getRequestDate() == null) {
+			afterValue = null;
+		} else {
+			afterValue = sdf.format(after.getRequestDate());
+		}
+		RequestDateLabel.setValue(getValue(beforeValue, afterValue));
+
+		//
+		beforeValue = before.getStatus().getName();
+		afterValue = after.getStatus().getName();
+		Integer editTimes = after.getEditTimes();
+		if (editTimes > 0) {
+			StatusLabel.setValue(getValue(beforeValue, afterValue) + " (Edited)");
+		} else {
+			StatusLabel.setValue(getValue(beforeValue, afterValue));
+		}
+
+		//
+		beforeValue = before.getSightUsance();
+		afterValue = after.getSightUsance();
+		SightUsanceLabel.setValue(getValue(beforeValue, afterValue));
+		//
+		if (before.getApplicationRule() == null) {
+			beforeValue = null;
+		} else {
+			beforeValue = before.getApplicationRule().getName();
+		}
+		if (after.getApplicationRule() == null) {
+			afterValue = null;
+		} else {
+			afterValue = after.getApplicationRule().getName();
+		}
+		ApplicationRuleLabel.setValue(getValue(beforeValue, afterValue));
+		//
+		if (before.getSettlementTimes() == null) {
+			beforeValue = null;
+		} else {
+			beforeValue = before.getSettlementTimes().getName();
+		}
+		if (after.getSettlementTimes() == null) {
+			afterValue = null;
+		} else {
+			afterValue = after.getSettlementTimes().getName();
+		}
+		settlementTimesLabel.setValue(getValue(beforeValue, afterValue));
+
+		//
+		if (before.getApplicant() == null) {
+			beforeValue = null;
+		} else {
+			beforeValue = before.getApplicant().getCompanyCode();
+		}
+		if (after.getApplicant() == null) {
+			afterValue = null;
+		} else {
+			afterValue = after.getApplicant().getCompanyCode();
+		}
+		ApplicantLabel.setValue(getValue(beforeValue, afterValue));
+		//
+		if (before.getCounterparty() == null) {
+			beforeValue = null;
+		} else {
+			beforeValue = before.getCounterparty().getCompanyCode();
+		}
+		if (after.getCounterparty() == null) {
+			afterValue = null;
+		} else {
+			afterValue = after.getCounterparty().getCompanyCode();
+		}
+		BeneficiaryLabel.setValue(getValue(beforeValue, afterValue));
+		//
+		beforeValue = before.getReImbursement();
+		afterValue = after.getReImbursement();
+		ReImbursementLabel.setValue(getValue(beforeValue, afterValue));
+
+		//
+		if (before.getAdvisingBank() == null) {
+			beforeValue = null;
+		} else {
+			beforeValue = before.getAdvisingBank().getCompanyCode();
+		}
+		if (after.getAdvisingBank() == null) {
+			afterValue = null;
+		} else {
+			afterValue = after.getAdvisingBank().getCompanyCode();
+		}
+		AdvisingBankLabel.setValue(getValue(beforeValue, afterValue));
+		//
+		if (before.getNegotiatingBank() == null) {
+			beforeValue = null;
+		} else {
+			beforeValue = before.getNegotiatingBank().getCompanyCode();
+		}
+		if (after.getNegotiatingBank() == null) {
+			afterValue = null;
+		} else {
+			afterValue = after.getNegotiatingBank().getCompanyCode();
+		}
+		NegotiatingBankLabel.setValue(getValue(beforeValue, afterValue));
+		//
+		if (before.getAvailableByBank() == null) {
+			beforeValue = null;
+		} else {
+			beforeValue = before.getAvailableByBank().getName();
+		}
+		if (after.getAvailableByBank() == null) {
+			afterValue = null;
+		} else {
+			afterValue = after.getAvailableByBank().getName();
+		}
+		LatestOpenDateLabel.setValue(getValue(beforeValue, afterValue));
+
+		//
+		if (before.getLcCurrency() == null) {
+			beforeValue = null;
+		} else {
+			beforeValue = before.getLcCurrency().getName();
+		}
+		if (after.getLcCurrency() == null) {
+			afterValue = null;
+		} else {
+			afterValue = after.getLcCurrency().getName();
+		}
+		LatestOpenDateLabel.setValue(getValue(beforeValue, afterValue));
+		//
+		if (StringUtils.isTrimEmpty(before.getExpiryDateDesc())) {
+			beforeValue = null;
+		} else {
+			if (before.getExpiryDateDesc().startsWith("DD")) {
+				String expiryDateName = before.getExpiryDateDesc();
+				expiryDateName = expiryDateName.substring(2);
+				beforeValue = expiryDateName;
+			} else
+				beforeValue = before.getExpiryDateDesc();
+		}
+		if (StringUtils.isTrimEmpty(after.getExpiryDateDesc())) {
+			afterValue = null;
+		} else {
+			if (after.getExpiryDateDesc().startsWith("DD")) {
+				String expiryDateName = after.getExpiryDateDesc();
+				expiryDateName = expiryDateName.substring(2);
+				afterValue = expiryDateName;
+			} else
+				afterValue = after.getExpiryDateDesc();
+		}
+		ExpiryDateLabel.setValue(getValue(beforeValue, afterValue));
+		//
+		if (before.getPlaceOfExpiry() == null) {
+			beforeValue = null;
+		} else {
+			beforeValue = before.getPlaceOfExpiry().getName();
+		}
+		if (after.getPlaceOfExpiry() == null) {
+			afterValue = null;
+		} else {
+			afterValue = after.getPlaceOfExpiry().getName();
+		}
+		PlaceOfExpiryLabel.setValue(getValue(beforeValue, afterValue));
+		//
+		if (before.getLcAmount() == null) {
+			beforeValue = null;
+		} else {
+			beforeValue = NumberUtils.numberToString(before.getLcAmount(), true);
+		}
+		if (after.getLcAmount() == null) {
+			afterValue = null;
+		} else {
+			afterValue = NumberUtils.numberToString(after.getLcAmount(), true);
+		}
+		LCAmountLabel.setValue(getValue(beforeValue, afterValue));
+		//
+		if (before.getUsanceDays() == null) {
+			beforeValue = null;
+		} else {
+			beforeValue = before.getUsanceDays().toString();
+		}
+		if (after.getUsanceDays() == null) {
+			afterValue = null;
+		} else {
+			afterValue = after.getUsanceDays().toString();
+		}
+		UsanceDaysLabel.setValue(getValue(beforeValue, afterValue));
+		//
+		if (before.getPositiveTolerance() == null) {
+			beforeValue = null;
+		} else {
+			beforeValue = NumberUtils.doubleToString(before.getPositiveTolerance());
+		}
+		if (after.getPositiveTolerance() == null) {
+			afterValue = null;
+		} else {
+			afterValue = NumberUtils.doubleToString(after.getPositiveTolerance());
+		}
+		PositiveToleranceLabel.setValue(getValue(beforeValue, afterValue));
+		//
+		if (before.getNegativeTolerance() == null) {
+			beforeValue = null;
+		} else {
+			beforeValue = NumberUtils.doubleToString(before.getNegativeTolerance());
+		}
+		if (after.getNegativeTolerance() == null) {
+			afterValue = null;
+		} else {
+			afterValue = NumberUtils.doubleToString(after.getNegativeTolerance());
+		}
+		NegativeToleranceLabel.setValue(getValue(beforeValue, afterValue));
+		//
+		if (before.getDocPresentationDays() == null) {
+			beforeValue = null;
+		} else {
+			beforeValue = before.getDocPresentationDays().toString();
+		}
+		if (after.getDocPresentationDays() == null) {
+			afterValue = null;
+		} else {
+			afterValue = after.getDocPresentationDays().toString();
+		}
+		DocPresentationDaysLabel.setValue(getValue(beforeValue, afterValue));
+		//
+		beforeValue = before.getPresentation();
+		afterValue = after.getPresentation();
+		PresentationLabel.setValue(getValue(beforeValue, afterValue));
+		//
+		if (before.getPresentationBasis() == null) {
+			beforeValue = null;
+		} else {
+			beforeValue = before.getPresentationBasis().getName();
+		}
+		if (after.getPresentationBasis() == null) {
+			afterValue = null;
+		} else {
+			afterValue = after.getPresentationBasis().getName();
+		}
+		PresentationBasisLabel.setValue(getValue(beforeValue, afterValue));
+		//
+		beforeValue = before.getPartialShipmentAllowed();
+		afterValue = after.getPartialShipmentAllowed();
+		PartialShipmentAllowedLabel.setValue(getValue(beforeValue, afterValue));
+		//
+		beforeValue = before.getTranshipmentAllowed();
+		afterValue = after.getTranshipmentAllowed();
+		TranshipmentAllowedLabel.setValue(getValue(beforeValue, afterValue));
+		//
+		beforeValue = before.getLcAmountCalculation();
+		afterValue = after.getLcAmountCalculation();
+		LCAmountCalculationLabel.setValue(getValue(beforeValue, afterValue));
+		//
+		beforeValue = NumberUtils.doubleToString(before.getAnnualInterestRate());
+		afterValue = NumberUtils.doubleToString(after.getAnnualInterestRate());
+		AnnualInterestRateLabel.setValue(getValue(beforeValue, afterValue));
+		//
+		if (before.getLatestShipmentDate() == null) {
+			beforeValue = null;
+		} else {
+			beforeValue = sdf.format(before.getLatestShipmentDate());
+		}
+		if (after.getLatestShipmentDate() == null) {
+			afterValue = null;
+		} else {
+			afterValue = sdf.format(after.getLatestShipmentDate());
+		}
+		LatestShipmentDateLabel.setValue(getValue(beforeValue, afterValue));
+
+	}
+
+	private void initFinaceData(LetterofcreditHist before, LetterofcreditHist after) {
+		SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
+		String beforeValue = null;
+		String afterValue = null;
+
+		beforeValue = before.getLcReference();
+		afterValue = after.getLcReference();
+		LCReferenceLabel.setValue(getValue(beforeValue, afterValue));
+		//
+		beforeValue = before.getLcShortDesc();
+		afterValue = after.getLcShortDesc();
+		LCDescLabel.setValue(getValue(beforeValue, afterValue));
+		//
+		if (before.getActualLCExpiryDate() == null) {
+			beforeValue = null;
+		} else {
+			beforeValue = sdf.format(before.getActualLCExpiryDate());
+		}
+		if (after.getActualLCExpiryDate() == null) {
+			afterValue = null;
+		} else {
+			afterValue = sdf.format(after.getActualLCExpiryDate());
+		}
+		ActualLCExpiryDateValue.setValue(getValue(beforeValue, afterValue));
+
+		if (before.getLcType() == null) {
+			beforeValue = null;
+		} else {
+			beforeValue = before.getLcType().getName();
+		}
+		if (after.getLcType() == null) {
+			afterValue = null;
+		} else {
+			afterValue = after.getLcType().getName();
+		}
+		LCTypeLabel.setValue(getValue(beforeValue, afterValue));
+		//
+		if (before.getIssueBank() == null) {
+			beforeValue = null;
+		} else {
+			beforeValue = before.getIssueBank().getCompanyCode();
+		}
+		if (after.getIssueBank() == null) {
+			afterValue = null;
+		} else {
+			afterValue = after.getIssueBank().getCompanyCode();
+		}
+		IssuingBankLabel.setValue(getValue(beforeValue, afterValue));
+		//
+		if (before.getLcDate() == null) {
+			beforeValue = null;
+		} else {
+			beforeValue = sdf.format(before.getLcDate());
+		}
+		if (after.getLcDate() == null) {
+			afterValue = null;
+		} else {
+			afterValue = sdf.format(after.getLcDate());
+		}
+		LCDateLabel.setValue(getValue(beforeValue, afterValue));
+	}
+
+	private void initResourceData(LetterofcreditHist before, LetterofcreditHist after) {
+		List<LcResourceHistMapping> beforeMappings = buildResourceData(before);
+		List<LcResourceHistMapping> afterMappings = buildResourceData(after);
+		List<LcResourceGroup> lcResourceGroups = new ArrayList<>();
+
+		// 记录After中与Before对应的数据项
+		List<Integer> temps = new ArrayList<>();
+		for (int i = 0; i < beforeMappings.size(); i++) {
+			LcResourceGroup lcResourceGroup = new LcResourceGroup();
+			LcResourceHistMapping bm = beforeMappings.get(i);
+			LcResourceHistMapping am = null;
+
+			for (int j = 0; j < afterMappings.size(); j++) {
+				LcResourceHistMapping afterMapping = afterMappings.get(j);
+				if (bm.getResource().getId().equals(afterMapping.getResource().getId())) {
+					am = afterMapping;
+					temps.add(j);
+					break;
+				}
+			}
+			lcResourceGroup.setBeforeMapping(bm);
+			lcResourceGroup.setBeforeMapping(am);
+			lcResourceGroups.add(lcResourceGroup);
+		}
+		// 删除重复的
+		for (Integer temp : temps) {
+			afterMappings.remove(temp.intValue());
+		}
+		for (int x = 0; x < afterMappings.size(); x++) {
+			LcResourceGroup lcResourceGroup = new LcResourceGroup();
+			lcResourceGroup.setBeforeMapping(null);
+			lcResourceGroup.setAfterMapping(afterMappings.get(x));
+			lcResourceGroups.add(lcResourceGroup);
+		}
+
+		LcResourceMappingContainer.removeAllItems();
+		LcResourceMappingContainer.addAll(lcResourceGroups);
+	}
+
+	private void initAttachmentData(LetterofcreditHist before, LetterofcreditHist after) {
+		List<ContractEventFile> contractEventFileListt = contractEventFileService
+				.findByEventLinkTypeAndEventLinkId("LC", before.getLc().getId());
+
+		contractEventFileContainer.removeAllItems();
+		contractEventFileContainer.addAll(contractEventFileListt);
+	}
+
+	private List<LcResourceHistMapping> buildResourceData(LetterofcreditHist lchist) {
+		List<LcResourceHistMapping> mappings = new ArrayList<>();
+		// 说明是转换过来的。
+		if (lchist.getId() == null) {
+			List<LcResourceMapping> lcMappings = lCResourceService.findByLetterofcredit(lchist.getLc());
+			for (LcResourceMapping lcResourceMapping : lcMappings) {
+				mappings.add(buildLcResourceHistMapping(lcResourceMapping));
+			}
+		} else {
+			mappings.addAll(lCResourceHistService.findByLetterofcreditHist(lchist));
+		}
+		return mappings;
+	}
+
+	private LcResourceHistMapping buildLcResourceHistMapping(LcResourceMapping lcResourceMapping) {
+		LcResourceHistMapping lcResourceHistMapping = new LcResourceHistMapping();
+		lcResourceHistMapping.setAmount(lcResourceMapping.getAmount());
+		lcResourceHistMapping.setLatestShipmentDate(lcResourceMapping.getLatestShipmentDate());
+		lcResourceHistMapping.setMoisture(lcResourceMapping.getMoisture());
+		lcResourceHistMapping.setNegativeTolerance(lcResourceMapping.getNegativeTolerance());
+		lcResourceHistMapping.setPositiveTolerance(lcResourceMapping.getPositiveTolerance());
+		lcResourceHistMapping.setProvisionalPrice(lcResourceMapping.getProvisionalPrice());
+		lcResourceHistMapping.setProvisionalPriceCalculation(lcResourceMapping.getProvisionalPriceCalculation());
+		lcResourceHistMapping.setQunatity(lcResourceMapping.getQunatity());
+		lcResourceHistMapping.setResource(lcResourceMapping.getResource());
+		return lcResourceHistMapping;
+	}
+
+	private void initDownData(LetterofcreditHist before, LetterofcreditHist after, boolean isVisible) {
+		if (!isVisible) {
+			return;
+		}
+
+		// Lc Ref
+		String lcRef = "";
+		if (before.getLcReference() != null) {
+			lcRef = before.getLcReference();
+		}
+		// 数据转换
+		Letterofcredit lc = buildLetterofcredit(before);
+		List<LcResourceMapping> lcResourceList = buildLcResourceMappings(before);
+
+		//
+		LCApplication lcApplication = context.getBean(LCApplication.class);
+		LCExcelTemplate lcApplicationTemplate = context.getBean(LCExcelTemplate.class);
+		// 根据合同数据以及模板文件，进行初始化
+		lcApplicationTemplate.initData(lcApplication.getConfig(lc, lcResourceList), "LC_Application.xlsx");
+		StreamResource lcApplicationResource = new StreamResource(lcApplicationTemplate,
+				lcRef + "_LC_Application.xlsx");
+		FileDownloader lcApplicationDownloader = new FileDownloader(lcApplicationResource);
+		lcApplicationDownloader.extend(lcApplicationDownload);
+		lcApplicationDownload.setVisible(true);
+
+		//
+		ImportApproval importApproval = context.getBean(ImportApproval.class);
+		WordTemplate wordTemplate = context.getBean(WordTemplate.class);
+		// 根据合同数据以及模板文件，进行初始化
+		wordTemplate.initData(importApproval.getConfig(lc, lcResourceList), "Import_Approval_201705.docx");
+
+		StreamResource importApprovalResource = new StreamResource(wordTemplate, lcRef + "_Import_Approval.docx");
+		FileDownloader importApprovalDownloader = new FileDownloader(importApprovalResource);
+		importApprovalDownloader.extend(importApprovalDownload);
+		importApprovalDownload.setVisible(true);
+
+	}
+
+	private List<LcResourceMapping> buildLcResourceMappings(LetterofcreditHist before) {
+		List<LcResourceHistMapping> histMappings = lCResourceHistService.findByLetterofcreditHist(before);
+		List<LcResourceMapping> mappings = new ArrayList<>();
+		for (LcResourceHistMapping histMapping : histMappings) {
+			mappings.add(buildLcResourceMapping(histMapping));
+		}
+		return mappings;
+	}
+
+	private LcResourceMapping buildLcResourceMapping(LcResourceHistMapping lcResourceHistMapping) {
+		LcResourceMapping mapping = new LcResourceMapping();
+		mapping.setId(lcResourceHistMapping.getId());
+		mapping.setAmount(lcResourceHistMapping.getAmount());
+		mapping.setLatestShipmentDate(lcResourceHistMapping.getLatestShipmentDate());
+		mapping.setNegativeTolerance(lcResourceHistMapping.getNegativeTolerance());
+		mapping.setPositiveTolerance(lcResourceHistMapping.getPositiveTolerance());
+		mapping.setProvisionalPriceCalculation(lcResourceHistMapping.getProvisionalPriceCalculation());
+		mapping.setQunatity(lcResourceHistMapping.getQunatity());
+		mapping.setResource(lcResourceHistMapping.getResource());
+		return mapping;
+	}
+
+	private Letterofcredit buildLetterofcredit(LetterofcreditHist letterofcreditHist) {
+		Letterofcredit lc = new Letterofcredit();
+		lc.setId(letterofcreditHist.getLc().getId());
+		lc.setCounterparty(letterofcreditHist.getCounterparty());
+		lc.setEffectiveDate(letterofcreditHist.getEffectiveDate());
+		lc.setExpiryDate(letterofcreditHist.getExpiryDate());
+		lc.setRequestDate(letterofcreditHist.getRequestDate());
+		lc.setIssueBank(letterofcreditHist.getIssueBank());
+		lc.setLcAmount(letterofcreditHist.getLcAmount());
+		lc.setLcCurrency(letterofcreditHist.getLcCurrency());
+		lc.setLcDate(letterofcreditHist.getLcDate());
+		lc.setLcReference(letterofcreditHist.getLcReference());
+		lc.setLcShortDesc(letterofcreditHist.getLcShortDesc());
+		lc.setLcType(letterofcreditHist.getLcType());
+		lc.setStatus(letterofcreditHist.getStatus());
+		lc.setLegalEntity(letterofcreditHist.getLegalEntity());
+		lc.setTag(letterofcreditHist.getTag());
+		lc.setDocCredit(letterofcreditHist.getDocCredit());
+		lc.setSightUsance(letterofcreditHist.getSightUsance());
+		lc.setBackToBack(letterofcreditHist.getBackToBack());
+		lc.setRedClause(letterofcreditHist.getRedClause());
+		lc.setImported(letterofcreditHist.getImported());
+		lc.setFormOfCredit(letterofcreditHist.getFormOfCredit());
+		lc.setApplicant(letterofcreditHist.getApplicant());
+		lc.setApplicationRule(letterofcreditHist.getApplicationRule());
+		lc.setReImbursement(letterofcreditHist.getReImbursement());
+		lc.setDayType(letterofcreditHist.getDayType());
+		lc.setHolidayType(letterofcreditHist.getHolidayType());
+		lc.setRevolvingLC(letterofcreditHist.getRevolvingLC());
+		lc.setExternalRef(letterofcreditHist.getExternalRef());
+		lc.setConfirmingBank(letterofcreditHist.getConfirmingBank());
+		lc.setAdvisingBank(letterofcreditHist.getAdvisingBank());
+		lc.setReimbursingBank(letterofcreditHist.getReimbursingBank());
+		lc.setNegotiatingBank(letterofcreditHist.getNegotiatingBank());
+		lc.setAvailableBy(letterofcreditHist.getAvailableBy());
+		lc.setPaymentAssured(letterofcreditHist.getPaymentAssured());
+		lc.setUsanceDays(letterofcreditHist.getUsanceDays());
+		lc.setRedClauseAmount(letterofcreditHist.getRedClauseAmount());
+		lc.setPositiveTolerance(letterofcreditHist.getPositiveTolerance());
+		lc.setNegativeTolerance(letterofcreditHist.getNegativeTolerance());
+		lc.setDocPresentationDays(letterofcreditHist.getDocPresentationDays());
+		lc.setPresentation(letterofcreditHist.getPresentation());
+		lc.setPresentationBasis(letterofcreditHist.getPresentationBasis());
+		lc.setPartialShipmentAllowed(letterofcreditHist.getPartialShipmentAllowed());
+		lc.setTranshipmentAllowed(letterofcreditHist.getTranshipmentAllowed());
+		lc.setChargesAccount(letterofcreditHist.getChargesAccount());
+		lc.setCreateBy(letterofcreditHist.getCreateBy());
+		lc.setCreateTime(letterofcreditHist.getCreateTime());
+		lc.setUpdateBy(letterofcreditHist.getUpdateBy());
+		lc.setUpdateTime(letterofcreditHist.getUpdateTime());
+		lc.setLcAmountCalculation(letterofcreditHist.getLcAmountCalculation());
+		lc.setAnnualInterestRate(letterofcreditHist.getAnnualInterestRate());
+		lc.setPlaceOfExpiry(letterofcreditHist.getPlaceOfExpiry());
+		lc.setLatestOpenDate(letterofcreditHist.getLatestOpenDate());
+		lc.setLatestShipmentDate(letterofcreditHist.getLatestShipmentDate());
+		lc.setExpiryDateDesc(letterofcreditHist.getExpiryDateDesc());
+		lc.setDueDate(letterofcreditHist.getDueDate());
+		lc.setDocReciveDate(letterofcreditHist.getDocReciveDate());
+		lc.setActualLCExpiryDate(letterofcreditHist.getActualLCExpiryDate());
+		lc.setAvailableByBank(letterofcreditHist.getAvailableByBank());
+		lc.setSettlementTimes(letterofcreditHist.getSettlementTimes());
+		lc.setEditTimes(letterofcreditHist.getEditTimes());
+
+		return lc;
+	}
+
+	private String getValue(String beforeValue, String afterValue) {
+		if (beforeValue == null) {
+			beforeValue = "";
+		}
+		if (afterValue == null) {
+			afterValue = "";
+		}
+		if (beforeValue.equals(afterValue)) {
+			return beforeValue;
+		}
+		return "<span class=\"erp-txt-lineth erp-txt-red\">" + beforeValue + "</span>" + afterValue;
+
+	}
+
+	private class LcResourceGroup {
+		private LcResourceHistMapping beforeMapping;
+		private LcResourceHistMapping afterMapping;
+
+		public LcResourceHistMapping getBeforeMapping() {
+			return beforeMapping;
+		}
+
+		public void setBeforeMapping(LcResourceHistMapping beforeMapping) {
+			this.beforeMapping = beforeMapping;
+		}
+
+		public LcResourceHistMapping getAfterMapping() {
+			return afterMapping;
+		}
+
+		public void setAfterMapping(LcResourceHistMapping afterMapping) {
+			this.afterMapping = afterMapping;
+		}
+
+		public String getStatus() {
+			String value = "";
+			if (beforeMapping == null && afterMapping != null) {
+				value = "Insert";
+			} else if (beforeMapping != null && afterMapping == null) {
+				value = "Delete";
+			}else if(beforeMapping == null && afterMapping==null){
+				value= "Exception";
+			} else {
+				if (beforeMapping.isLike(afterMapping))
+					value = "";
+				else {
+					value = "Update";
+				}
+			}
+			return value;
+		}
+	}
+}
