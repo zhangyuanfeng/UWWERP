@@ -2,7 +2,6 @@
 
 import java.io.ByteArrayInputStream;
 import java.io.InputStream;
-import java.text.DecimalFormat;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -10,7 +9,6 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-import java.util.Vector;
 
 import javax.annotation.PostConstruct;
 
@@ -22,19 +20,12 @@ import org.springframework.stereotype.Component;
 
 import com.bpt.configure.FtpHelper;
 import com.bpt.configure.FtpSource;
-import com.bpt.entity.BLDDMapping;
 import com.bpt.entity.Company;
 import com.bpt.entity.Contract;
 import com.bpt.entity.ContractEventFile;
-import com.bpt.entity.ContractShipmentEvent;
-import com.bpt.entity.Contractresource;
-import com.bpt.entity.DisportDeclaration;
 import com.bpt.entity.Item;
-import com.bpt.entity.Ladingbill;
-import com.bpt.entity.LcResourceMapping;
 import com.bpt.entity.Loi;
 import com.bpt.entity.LoiDetail;
-import com.bpt.entity.Port;
 import com.bpt.service.BLDDMappingService;
 import com.bpt.service.CompanyService;
 import com.bpt.service.ContractEventFileService;
@@ -46,16 +37,13 @@ import com.bpt.service.LCResourceService;
 import com.bpt.service.LoiDetailService;
 import com.bpt.service.LoiService;
 import com.bpt.ui.component.ERPPanel;
-import com.bpt.ui.view.physical.Contract.ContractDetail;
-import com.bpt.ui.view.physical.Contract.LC.template.WordTemplate;
 import com.bpt.ui.view.physical.Contract.loi.LoiDetailCard;
-import com.bpt.ui.view.physical.Contract.loi.template.ExcelTemplate;
-import com.bpt.ui.view.physical.Contract.loi.template.IssueContactExcelSheet;
-import com.bpt.ui.view.physical.Contract.loi.template.IssueContactSheet;
-import com.bpt.ui.view.physical.Contract.LC.template.WordTemplate;
-import com.bpt.ui.view.physical.Contract.loi.template.IssueContactSheet;
+import com.bpt.ui.view.physical.Contract.loi.template.BHPLOI;
+import com.bpt.ui.view.physical.Contract.loi.template.FMGLOIBL;
+import com.bpt.ui.view.physical.Contract.loi.template.FMGLOIBLs;
+import com.bpt.ui.view.physical.Contract.loi.template.WordStreamSource;
 import com.bpt.util.FtpFileReceiver;
-import com.bpt.util.StringUtils;
+import com.bpt.util.NotificationUtil;
 import com.constant.ItemConstants;
 import com.constant.ItemEnum;
 import com.constant.StringConstants;
@@ -89,31 +77,13 @@ public class ConfirmLoiView extends CustomComponent {
 	@Autowired
 	private CompanyService companyService;
 	@Autowired
-	private LoiService loiService;
-	@Autowired
 	private LoiDetailService loiDetailService;
-	@Autowired
-	private ContractShipmentEventService contractShipmentEventService;
-	@Autowired
-	private ContractresourceService contractresourceService;
-	@Autowired
-	private DisportDeclarationService disportDeclarationService;
-	@Autowired
-	private BLDDMappingService blDDMappingService;
-	@Autowired
-	private LCResourceService lcResourceService;
-	@Autowired
-	private RepositoryService repositoryService;
-	@Autowired
-	private FormService formService;
 	
 	private VerticalLayout cardsLayout;
 
 	private ComboBox importDeliverValue;
 	private ComboBox importIssuerValue;
 	private TextField remarkValue;
-	
-	private BeanItemContainer<Company> advisingTradeContainer;
 	
 	private Loi loi;
 	private Contract contract;
@@ -124,8 +94,8 @@ public class ConfirmLoiView extends CustomComponent {
 	private Set<ContractEventFile> contractEventFileList = new HashSet<ContractEventFile>();
 	private Map<ContractEventFile, byte[]> contractEventFileMap = new HashMap<>();
 	
+	private ComboBox fileNameValue;
 	private Button downloadFile;
-	private Button downloadExcelFile;
 	
 	private FtpHelper ftpSource;
 	@Autowired
@@ -188,15 +158,6 @@ public class ConfirmLoiView extends CustomComponent {
 		contractEventFileList.clear();
 		contractEventFileList.addAll(list);
 		loiEventFileContainer.addAll(contractEventFileList);
-		
-		download();
-
-//		if (!StringUtils.isTrimEmpty(counterPartyValue.getValue())) {
-//			if (counterPartyValue.getValue().indexOf("力拓") != -1
-//					|| counterPartyValue.getValue().indexOf("RIO TINTO IRON ORE ASIA PTE LTD") != -1) {
-//				downloadExcelFile.setVisible(true);
-//			}
-//		}
 	}
 	
 	private void initUI() {
@@ -343,19 +304,36 @@ public class ConfirmLoiView extends CustomComponent {
 		mainLayout.setComponentAlignment(actionLayout, Alignment.MIDDLE_CENTER);
 		
 		actionLayout.addStyleName("erp-mb-15 erp-mr-5");
+		
+		fileNameValue = new ComboBox();
+		actionLayout.addComponents(fileNameValue);
+		fileNameValue.setItemCaptionMode(ItemCaptionMode.EXPLICIT);
+		fileNameValue.setNullSelectionAllowed(false);
+		
+		List<String> nameList = new ArrayList<>();
+		nameList.add("BHP_LOI_PSU.docx");
+		nameList.add("BHP_LOI_RGL.docx");
+		nameList.add("FMG_LOI_OneBL.docx");
+		nameList.add("FMG_LOI_MoreBL.docx");
+		
+		for (String fileNmae : nameList) {
+			fileNameValue.addItem(fileNmae);
+			fileNameValue.setItemCaption(fileNmae, fileNmae);
+		}
 
 		downloadFile = new Button(StringConstants.DOWNLOAD);
 		actionLayout.addComponents(downloadFile);
 		
+		downloadFile.addClickListener(e -> {
+			if (fileNameValue.getValue() == null) {
+				NotificationUtil.error("Please select file.");
+				return;
+			}
+			
+			download((String) fileNameValue.getValue());
+		});
+		
 		downloadFile.addStyleName("erp-btn erp-primary");
-
-		
-		downloadExcelFile = new Button(StringConstants.DOWNLOAD + " Excel File");
-		actionLayout.addComponents(downloadExcelFile);
-		
-		downloadExcelFile.addStyleName("erp-btn erp-primary");
-		
-		downloadExcelFile.setVisible(false);
 	}
 
 	private GridLayout buildGridLayout() {
@@ -422,26 +400,50 @@ public class ConfirmLoiView extends CustomComponent {
 		return typeList;
 	}
 
-	private void download() {
-		// 模版名称
-		String templateName = "LOI_Issue_Guarantee.docx";
-		String getResourceRef = loi.getResource() == null ? "" : loi.getResource().getResourceRef();
+	private void download(String fileName) {
 		// 模版
-		WordTemplate wordTemplate = (WordTemplate) context.getBean(WordTemplate.class);
-		IssueContactSheet issueContactSheet = context.getBean(IssueContactSheet.class);
-		wordTemplate.initData(issueContactSheet.getConfig(loi), templateName);
-		// 下载源
-		StreamResource streamResource = new StreamResource(wordTemplate, getResourceRef + "签发卸货保函联系单.docx");
-		FileDownloader downloader = new FileDownloader(streamResource);
-		downloader.extend(downloadFile);
-
+		WordStreamSource wordTemplate = (WordStreamSource) context.getBean(WordStreamSource.class);
 		
-		// 力拓LOI
-		IssueContactExcelSheet issueContactExcelSheet = context.getBean(IssueContactExcelSheet.class);
-		ExcelTemplate excelTemplate = context.getBean(ExcelTemplate.class);
-		excelTemplate.initData(issueContactExcelSheet.getConfig(loi), "LOI_Issue_Guarantee.xlsx");
-		StreamResource excelStreamResource = new StreamResource(excelTemplate, getResourceRef + "签发卸货保函联系单.xlsx");
-		FileDownloader excelDownloader = new FileDownloader(excelStreamResource);
-		excelDownloader.extend(downloadExcelFile);
+		if (fileName.indexOf("BHP_LOI_PSU") != -1) {
+			// 模版名称
+			String templateName = "BHP_LOI_PSU.docx";
+			
+			BHPLOI bhpLOI = context.getBean(BHPLOI.class);
+			wordTemplate.initData(bhpLOI.getConfig(loi), templateName);
+			// 下载源
+			StreamResource streamResource = new StreamResource(wordTemplate, templateName);
+			FileDownloader downloader = new FileDownloader(streamResource);
+			downloader.extend(downloadFile);
+		} else if (fileName.indexOf("BHP_LOI_RGL") != -1) {
+			// 模版名称
+			String templateName = "BHP_LOI_RGL.docx";
+			
+			BHPLOI bhpLOI = context.getBean(BHPLOI.class);
+			wordTemplate.initData(bhpLOI.getConfig(loi), templateName);
+			// 下载源
+			StreamResource streamResource = new StreamResource(wordTemplate, templateName);
+			FileDownloader downloader = new FileDownloader(streamResource);
+			downloader.extend(downloadFile);
+		} else if (fileName.indexOf("FMG_LOI_OneBL") != -1) {
+			// 模版名称
+			String templateName = "FMG_LOI_OneBL.docx";
+			
+			FMGLOIBL fmgLOIBL = context.getBean(FMGLOIBL.class);
+			wordTemplate.initData(fmgLOIBL.getConfig(loi), templateName);
+			// 下载源
+			StreamResource streamResource = new StreamResource(wordTemplate, templateName);
+			FileDownloader downloader = new FileDownloader(streamResource);
+			downloader.extend(downloadFile);
+		} else if (fileName.indexOf("FMG_LOI_MoreBL") != -1) {
+			// 模版名称
+			String templateName = "FMG_LOI_MoreBL.docx";
+			
+			FMGLOIBLs fmgLOIBLs = context.getBean(FMGLOIBLs.class);
+			wordTemplate.initData(fmgLOIBLs.getConfig(loi), templateName);
+			// 下载源
+			StreamResource streamResource = new StreamResource(wordTemplate, templateName);
+			FileDownloader downloader = new FileDownloader(streamResource);
+			downloader.extend(downloadFile);
+		}
 	}
 }
