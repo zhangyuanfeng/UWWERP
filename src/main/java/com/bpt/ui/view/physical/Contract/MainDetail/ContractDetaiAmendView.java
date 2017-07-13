@@ -1406,6 +1406,14 @@ public class ContractDetaiAmendView extends CustomComponent {
 
 			ContractAmend contractAmend = new ContractAmend();
 			BeanUtils.copyProperties(contract, contractAmend);
+			contractAmend.setContract(contract);
+			Integer version = contractAmendService.findMaxVersion(contract);
+			if(version == null){
+				version = new Integer(1);
+			} else {
+				version =new Integer(version.intValue() + 1);
+			}
+			contractAmend.setVersion(version);
 			contractAmendService.save(contractAmend);
 
 		} else {
