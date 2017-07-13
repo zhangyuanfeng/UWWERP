@@ -1410,9 +1410,15 @@ public class StringConstants {
 
 	//Cost加总金额
 	public static final String Cost_Amount = "Cost Total Amount";
+
 	
 	public static final String ORIGINAL = "Original";
 	public static final String CURRENT = "Current";
 	
 	public static final String SYSTEM = "System";
+
+	
+	public static final String No_Insurance = "No Insurance";
+	
+
 }
