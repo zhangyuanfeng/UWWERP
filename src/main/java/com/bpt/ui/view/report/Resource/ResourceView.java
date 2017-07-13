@@ -76,6 +76,10 @@ public class ResourceView extends CustomComponent implements BaseView {
 	 * BUY对应SELL集合
 	 */
 	private List<Map<String, Object>> sellDatas = null;
+	/**
+	 * BUY对应PORT集合
+	 */
+	private List<Map<String, Object>> portDatas = null;
 
 	private TableExport tableExport;
 
@@ -112,6 +116,7 @@ public class ResourceView extends CustomComponent implements BaseView {
 		datas = reportService.findMapObj(fileName);
 		elementDatas = reportService.findMapObj(StringConstants.ELEMENT_Report_Query);
 		sellDatas = reportService.findMapObj(StringConstants.RESOURCE_BUYTOSELL_Report_Query);
+		portDatas = reportService.findMapObj(StringConstants.RESOURCE_PORT_Report_Query);
 		tabsMap.put("COST_CONTER", String.class.getName());
 		tabsMap.put("BUYER", String.class.getName());
 		tabsMap.put("SCTRREF", String.class.getName());
@@ -260,6 +265,14 @@ public class ResourceView extends CustomComponent implements BaseView {
 					if (dMap.get("ID").equals(eMap.get("s_cpidTocsid"))) {
 						dMap.putAll(eMap);
 						removeList(sellDatas, eMap);
+						break;
+					}
+				}
+				// 遍历PORT数据
+				for (Map<String, Object> eMap : portDatas) {
+					if (dMap.get("ID").equals(eMap.get("PORT_ID"))) {
+						dMap.putAll(eMap);
+						removeList(portDatas, eMap);
 						break;
 					}
 				}

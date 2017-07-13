@@ -775,6 +775,9 @@ public class StringConstants {
 
 	public static final String OPERATION_BUYTOSELL_Report_Query = "reportSql" + File.separator + "operation_buytosell.sql";
     public static final String RESOURCE_BUYTOSELL_Report_Query = "reportSql" + File.separator + "resource_buytosell.sql";
+    
+    public static final String OPERATION_PORT_Report_Query = "reportSql" + File.separator + "operation_port.sql";
+    public static final String RESOURCE_PORT_Report_Query = "reportSql" + File.separator + "resource_port.sql";
 
 	public static final String WMT = "WMT";
 	public static final String DMT = "DMT";
