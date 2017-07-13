@@ -758,6 +758,14 @@ public class StringConstants {
 	public static final String BUSS_DEPARTMENT = "Business Department";
 
 	public static final String FINANCE_DEPARTMENT = "Finance Department";
+	
+	public static final String RISK_DEPARTMENT = "Risk Department";
+	
+	public static final String FINANCE_TEAM = "PSU财务部";
+	
+	public static final String RISK_TEAM = "PSU综合部";
+	public static final String MARKET_APPROVAL = "市场数据审批";
+	public static final String SHIP_APPROVAL = "航运数据审批";
 
 	public static final String COMPANY_MANAGER = "Company Manager";
 	// report所用sql

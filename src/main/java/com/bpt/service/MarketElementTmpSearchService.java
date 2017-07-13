@@ -3,17 +3,19 @@ package com.bpt.service;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.List;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.BeanPropertyRowMapper;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.RowMapper;
 import org.springframework.stereotype.Service;
-import com.bpt.entity.Item;
+
+import com.bpt.entity.CompanyTeam;
 import com.bpt.entity.User;
 import com.bpt.ui.view.excel.market.search.MarketElementTmpRequest;
 import com.bpt.ui.view.excel.market.search.MarketElementTmpResponse;
 import com.bpt.util.StringUtils;
-import com.constant.ItemConstants;
+import com.constant.StringConstants;
 
 @Service
 public class MarketElementTmpSearchService {
@@ -22,38 +24,26 @@ public class MarketElementTmpSearchService {
 	private JdbcTemplate jdbcTemplate;
 	@Autowired
 	private UserMemeberService userMemeberService;
-	@Autowired
-	private ItemService itemService ;
 
 	public List<MarketElementTmpResponse> findMarketElementTmpBySql(MarketElementTmpRequest marketElementTmpRequest, User user) {
-
-		// 航       运
-		Item itemShipping =  itemService.findById(ItemConstants.ITEM_SHIPPING_MANAGER);
-		// 市       场
-		Item itemMarketing = itemService.findById(ItemConstants.ITEM_ITEM_MARKETING_MANAGER);
-        // 航运权限
-		Integer shippingCount = userMemeberService.countByUserAndRole(user,  itemShipping);
-        // 市场权限
-		Integer marketingCount = userMemeberService.countByUserAndRole(user, itemMarketing);
-        
-		/*
-		if(shippingCount==0 &&  marketingCount==0){
+		boolean market = false;
+		boolean ship = false;
+		List<CompanyTeam> teams = userMemeberService.findTeamByUser(user);
+		for (CompanyTeam team : teams) {
+			if (!StringUtils.isTrimEmpty(team.getName()) 
+					&& team.getName().indexOf(StringConstants.RISK_TEAM) != -1) {
+				if (team.getName().indexOf(StringConstants.MARKET_APPROVAL) != -1) {
+					market = true;
+				}else if (team.getName().indexOf(StringConstants.SHIP_APPROVAL) != -1) {
+					ship = true;
+				}
+			}
+		}
+		
+		if (!market && !ship) {
 			return  new ArrayList<MarketElementTmpResponse>();
 		}
-		*/
 		
-		String condition = "";
-		/*
-		if(shippingCount > 0){
-			condition += " and p.pdf_file_name is not null ";
-		}
-		if(marketingCount > 0){
-			condition += " and p.pdf_file_name is null ";
-		}
-		if(shippingCount > 0 && marketingCount > 0){
-			condition= "";
-		}
-		 */
 		RowMapper<MarketElementTmpResponse> rowMappernew = 
 				new BeanPropertyRowMapper<MarketElementTmpResponse>(MarketElementTmpResponse.class);
 
@@ -63,9 +53,16 @@ public class MarketElementTmpSearchService {
 				+ " LEFT JOIN price_index p ON p.id=tmp.element_id "
 				+ " WHERE 1=1 ";
 		
-		// 加上权限控制
-		sql += condition;
-
+		// 航运数据由航运审批
+		if (!market && ship) {
+			sql += "and p.ship = 1 ";
+		}
+		
+		// 市场数据由市场审批
+		if (market && !ship) {
+			sql += "and p.ship != 1 ";
+		}
+		
 		// 添加搜索条件
 		if (marketElementTmpRequest != null) {
 			SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-DD");
@@ -88,7 +85,6 @@ public class MarketElementTmpSearchService {
 			if (marketElementTmpRequest.getElementDateEnd() != null)
 				sql += "and DATE_FORMAT(tmp.element_value, '%Y-%m-%d') <= "+ sdf.format(marketElementTmpRequest.getElementDateEnd()) +" ";
 		}
-
 
 		return jdbcTemplate.query(sql, rowMappernew);
 	}
