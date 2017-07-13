@@ -1406,4 +1406,5 @@ public class StringConstants {
 	public static final String ORIGINAL = "Original";
 	public static final String CURRENT = "Current";
 	
+	public static final String SYSTEM = "System";
 }
