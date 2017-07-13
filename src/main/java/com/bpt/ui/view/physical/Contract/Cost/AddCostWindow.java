@@ -895,8 +895,8 @@ public class AddCostWindow extends Window {
 	public void initNewCost(Contract contract) {
 		List<Item> costTypeValueList = new ArrayList<Item>();
 
-		Item type = itemService.findById(ItemConstants.ITEM_Provisional_Price_Cost);
-		costTypeValueList.add(type);
+	/*	Item type = itemService.findById(ItemConstants.ITEM_Provisional_Price_Cost);
+		costTypeValueList.add(type);*/
 
 		ItemGroup typeGroup = new ItemGroup();
 		typeGroup.setId(ItemConstants.GROUP_OTHER_COST_TYPE);

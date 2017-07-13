@@ -807,7 +807,13 @@ public class AddContractCostWindow extends Window {
 			ItemGroup CommodityValueGroup = new ItemGroup();
 			CommodityValueGroup.setId(ItemConstants.GROUP_COMODITY_COST_TYPE);
 			List<Item> types = itemService.findByItemGroup(CommodityValueGroup);
-			costTypeValueList.addAll(types);
+			for(Item item : types){
+				if(!(item.getName().equals("Provisional Price Cost") 
+						|| item.getName().equals("Price Adjustment Cost")
+						|| item.getName().equals("Final Price Cost"))){
+					costTypeValueList.add(item);
+				}
+			}
 		} else {
 			ItemGroup CommodityValueGroup = new ItemGroup();
 			CommodityValueGroup.setId(ItemConstants.GROUP_OTHER_COST_TYPE);
