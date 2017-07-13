@@ -18,6 +18,7 @@ public class LCCardWraper extends CustomComponent {
 	private LetterofcreditHist before;
 	private LetterofcreditHist after;
 	private boolean isVisible;
+	private boolean isVisibleStatus;
 	private VerticalLayout mainLayout ;
 	
 	@Autowired
@@ -30,10 +31,11 @@ public class LCCardWraper extends CustomComponent {
 		setCompositionRoot(mainLayout);
 	}
 
-	public void initData(LetterofcreditHist before, LetterofcreditHist after, boolean isVisible) {
+	public void initData(LetterofcreditHist before, LetterofcreditHist after, boolean isVisible,boolean isVisibleStatus) {
 		this.before = before;
 		this.after = after;
 		this.isVisible = isVisible;
+		this.isVisibleStatus = isVisibleStatus;
 	}
 
 	@Override
@@ -42,7 +44,7 @@ public class LCCardWraper extends CustomComponent {
 
 		if (lCCard == null) {
 			lCCard = context.getBean(LCCard.class);
-			lCCard.initData(before, after, isVisible);
+			lCCard.initData(before, after, isVisible,isVisibleStatus);
 			mainLayout.addComponent(lCCard);
 		}
 	}

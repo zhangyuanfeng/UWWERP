@@ -2,6 +2,7 @@ package com.bpt.ui.view.physical.Contract.LC;
 
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 
 import javax.annotation.PostConstruct;
@@ -80,6 +81,7 @@ public class LCCard extends CustomComponent {
 	private Label LCDescLabel;
 	private Label LatestShipmentDateLabel;
 	private Label LatestOpenDateLabel;
+	private Label AvailableByLabel;
 	private Label ActualLCExpiryDateValue;
 	private Table table;
 	private Button lcApplicationDownload;
@@ -308,7 +310,6 @@ public class LCCard extends CustomComponent {
 			@Override
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
 				LcResourceGroup lcResourceGroup = (LcResourceGroup) itemId;
-
 				Label label = new Label(lcResourceGroup.getStatus());
 				label.setContentMode(ContentMode.HTML);
 				return label;
@@ -321,11 +322,11 @@ public class LCCard extends CustomComponent {
 				LcResourceGroup lcResourceGroup = (LcResourceGroup) itemId;
 				String beforeValue = null;
 				if (lcResourceGroup.getBeforeMapping() != null)
-					lcResourceGroup.getBeforeMapping().getResource().getResourceRef();
+					beforeValue = lcResourceGroup.getBeforeMapping().getResource().getResourceRef();
 
 				String afterValue = null;
 				if (lcResourceGroup.getAfterMapping() != null)
-					lcResourceGroup.getAfterMapping().getResource().getResourceRef();
+					afterValue = lcResourceGroup.getAfterMapping().getResource().getResourceRef();
 
 				Label label = new Label(getValue(beforeValue, afterValue));
 				label.setContentMode(ContentMode.HTML);
@@ -340,11 +341,13 @@ public class LCCard extends CustomComponent {
 				LcResourceGroup lcResourceGroup = (LcResourceGroup) itemId;
 				String beforeValue = null;
 				if (lcResourceGroup.getBeforeMapping() != null)
-					NumberUtils.numberToString(lcResourceGroup.getBeforeMapping().getResource().getQuantity(), true);
+					beforeValue = NumberUtils
+							.numberToString(lcResourceGroup.getBeforeMapping().getResource().getQuantity(), true);
 
 				String afterValue = null;
 				if (lcResourceGroup.getAfterMapping() != null)
-					NumberUtils.numberToString(lcResourceGroup.getAfterMapping().getResource().getQuantity(), true);
+					afterValue = NumberUtils
+							.numberToString(lcResourceGroup.getAfterMapping().getResource().getQuantity(), true);
 
 				Label label = new Label(getValue(beforeValue, afterValue));
 				label.setContentMode(ContentMode.HTML);
@@ -379,12 +382,12 @@ public class LCCard extends CustomComponent {
 					afterValue
 							.append(NumberUtils.numberToString(lcResourceGroup.getAfterMapping().getQunatity(), true));
 					if (lcResourceGroup.getAfterMapping().getPositiveTolerance() != null)
-						beforeValue.append(" ").append("+")
+						afterValue.append(" ").append("+")
 								.append(NumberUtils
 										.doubleToString(lcResourceGroup.getAfterMapping().getPositiveTolerance()))
 								.append("%");
 					if (lcResourceGroup.getAfterMapping().getNegativeTolerance() != null)
-						beforeValue.append(lcResourceGroup.getAfterMapping().getPositiveTolerance() == null ? " " : "/")
+						afterValue.append(lcResourceGroup.getAfterMapping().getPositiveTolerance() == null ? " " : "/")
 								.append("-")
 								.append(NumberUtils
 										.doubleToString(lcResourceGroup.getAfterMapping().getNegativeTolerance()))
@@ -403,10 +406,12 @@ public class LCCard extends CustomComponent {
 				LcResourceGroup lcResourceGroup = (LcResourceGroup) itemId;
 				String beforeValue = null;
 				if (lcResourceGroup.getBeforeMapping() != null)
-					NumberUtils.numberToString(lcResourceGroup.getBeforeMapping().getProvisionalPrice(), true);
+					beforeValue = NumberUtils.numberToString(lcResourceGroup.getBeforeMapping().getProvisionalPrice(),
+							true);
 				String afterValue = null;
 				if (lcResourceGroup.getAfterMapping() != null)
-					NumberUtils.numberToString(lcResourceGroup.getAfterMapping().getProvisionalPrice(), true);
+					afterValue = NumberUtils.numberToString(lcResourceGroup.getAfterMapping().getProvisionalPrice(),
+							true);
 
 				Label label = new Label(getValue(beforeValue, afterValue));
 				label.setContentMode(ContentMode.HTML);
@@ -420,17 +425,16 @@ public class LCCard extends CustomComponent {
 				LcResourceGroup lcResourceGroup = (LcResourceGroup) itemId;
 				String beforeValue = null;
 				if (lcResourceGroup.getBeforeMapping() != null)
-					lcResourceGroup.getBeforeMapping().getProvisionalPriceCalculation();
+					beforeValue = lcResourceGroup.getBeforeMapping().getProvisionalPriceCalculation();
 				String afterValue = null;
 				if (lcResourceGroup.getAfterMapping() != null)
-					lcResourceGroup.getAfterMapping().getProvisionalPriceCalculation();
+					afterValue = lcResourceGroup.getAfterMapping().getProvisionalPriceCalculation();
 
 				Label label = new Label(getValue(beforeValue, afterValue));
 				label.setContentMode(ContentMode.HTML);
 				return label;
 			}
 		});
-
 		table.setVisibleColumns("status", "resourceRef", "quantity", "allquantity", "price", "ppCalculation");
 		table.setPageLength(table.getItemIds().size());
 
@@ -514,9 +518,9 @@ public class LCCard extends CustomComponent {
 
 		Label AvailableBy = new Label(StringConstants.Available_By);
 		AvailableBy.addStyleName("erp-control-label");
-		LatestOpenDateLabel = new Label();
-		LatestOpenDateLabel.addStyleName("erp-form-control");
-		LatestOpenDateLabel.setContentMode(ContentMode.HTML);
+		AvailableByLabel = new Label();
+		AvailableByLabel.addStyleName("erp-form-control");
+		AvailableByLabel.setContentMode(ContentMode.HTML);
 
 		// .......................................5
 		Label ExpiryDate = new Label(StringConstants.Date_of_Expiry);
@@ -658,7 +662,7 @@ public class LCCard extends CustomComponent {
 		gridLayout.addComponent(NegotiatingBank, 2, 3);
 		gridLayout.addComponent(NegotiatingBankLabel, 3, 3);
 		gridLayout.addComponent(AvailableBy, 4, 3);
-		gridLayout.addComponent(LatestOpenDateLabel, 5, 3);
+		gridLayout.addComponent(AvailableByLabel, 5, 3);
 
 		gridLayout.addComponent(ExpiryDate, 0, 4);
 		gridLayout.addComponent(ExpiryDateLabel, 1, 4);
@@ -695,10 +699,10 @@ public class LCCard extends CustomComponent {
 		return gridLayout;
 	}
 
-	public void initData(LetterofcreditHist before, LetterofcreditHist after, boolean isVisible) {
+	public void initData(LetterofcreditHist before, LetterofcreditHist after, boolean isVisible, boolean isVisibleStatus) {
 		initMainInfoData(before, after);
 		initFinaceData(before, after);
-		initResourceData(before, after);
+		initResourceData(before, after, isVisibleStatus);
 		initAttachmentData(before, after);
 		initDownData(before, after, isVisible);
 	}
@@ -830,7 +834,7 @@ public class LCCard extends CustomComponent {
 		} else {
 			afterValue = after.getAvailableByBank().getName();
 		}
-		LatestOpenDateLabel.setValue(getValue(beforeValue, afterValue));
+		AvailableByLabel.setValue(getValue(beforeValue, afterValue));
 
 		//
 		if (before.getLcCurrency() == null) {
@@ -843,7 +847,7 @@ public class LCCard extends CustomComponent {
 		} else {
 			afterValue = after.getLcCurrency().getName();
 		}
-		LatestOpenDateLabel.setValue(getValue(beforeValue, afterValue));
+		LCCurrencyLabel.setValue(getValue(beforeValue, afterValue));
 		//
 		if (StringUtils.isTrimEmpty(before.getExpiryDateDesc())) {
 			beforeValue = null;
@@ -1047,11 +1051,11 @@ public class LCCard extends CustomComponent {
 		LCDateLabel.setValue(getValue(beforeValue, afterValue));
 	}
 
-	private void initResourceData(LetterofcreditHist before, LetterofcreditHist after) {
+	private void initResourceData(LetterofcreditHist before, LetterofcreditHist after,boolean isVisibleStatus) {
 		List<LcResourceHistMapping> beforeMappings = buildResourceData(before);
 		List<LcResourceHistMapping> afterMappings = buildResourceData(after);
-		List<LcResourceGroup> lcResourceGroups = new ArrayList<>();
 
+		List<LcResourceGroup> lcResourceGroups = new ArrayList<>();
 		// 记录After中与Before对应的数据项
 		List<Integer> temps = new ArrayList<>();
 		for (int i = 0; i < beforeMappings.size(); i++) {
@@ -1061,17 +1065,20 @@ public class LCCard extends CustomComponent {
 
 			for (int j = 0; j < afterMappings.size(); j++) {
 				LcResourceHistMapping afterMapping = afterMappings.get(j);
+				System.out.println(bm.getResource().getId() + ">>" + afterMapping.getResource().getId());
 				if (bm.getResource().getId().equals(afterMapping.getResource().getId())) {
 					am = afterMapping;
 					temps.add(j);
 					break;
 				}
 			}
+			System.out.println(bm + ">>>" + am);
 			lcResourceGroup.setBeforeMapping(bm);
-			lcResourceGroup.setBeforeMapping(am);
+			lcResourceGroup.setAfterMapping(am);
 			lcResourceGroups.add(lcResourceGroup);
 		}
 		// 删除重复的
+		Collections.reverse(temps);
 		for (Integer temp : temps) {
 			afterMappings.remove(temp.intValue());
 		}
@@ -1084,14 +1091,12 @@ public class LCCard extends CustomComponent {
 
 		LcResourceMappingContainer.removeAllItems();
 		LcResourceMappingContainer.addAll(lcResourceGroups);
-	}
 
-	private void initAttachmentData(LetterofcreditHist before, LetterofcreditHist after) {
-		List<ContractEventFile> contractEventFileListt = contractEventFileService
-				.findByEventLinkTypeAndEventLinkId("LC", before.getLc().getId());
-
-		contractEventFileContainer.removeAllItems();
-		contractEventFileContainer.addAll(contractEventFileListt);
+		if (isVisibleStatus) {
+			table.setVisibleColumns("status", "resourceRef", "quantity", "allquantity", "price", "ppCalculation");
+		} else {
+			table.setVisibleColumns("resourceRef", "quantity", "allquantity", "price", "ppCalculation");
+		}
 	}
 
 	private List<LcResourceHistMapping> buildResourceData(LetterofcreditHist lchist) {
@@ -1106,6 +1111,14 @@ public class LCCard extends CustomComponent {
 			mappings.addAll(lCResourceHistService.findByLetterofcreditHist(lchist));
 		}
 		return mappings;
+	}
+
+	private void initAttachmentData(LetterofcreditHist before, LetterofcreditHist after) {
+		List<ContractEventFile> contractEventFileListt = contractEventFileService
+				.findByEventLinkTypeAndEventLinkId("LC", before.getLc().getId());
+
+		contractEventFileContainer.removeAllItems();
+		contractEventFileContainer.addAll(contractEventFileListt);
 	}
 
 	private LcResourceHistMapping buildLcResourceHistMapping(LcResourceMapping lcResourceMapping) {
@@ -1161,10 +1174,14 @@ public class LCCard extends CustomComponent {
 	}
 
 	private List<LcResourceMapping> buildLcResourceMappings(LetterofcreditHist before) {
-		List<LcResourceHistMapping> histMappings = lCResourceHistService.findByLetterofcreditHist(before);
 		List<LcResourceMapping> mappings = new ArrayList<>();
-		for (LcResourceHistMapping histMapping : histMappings) {
-			mappings.add(buildLcResourceMapping(histMapping));
+		if (before.getId() == null) {
+			mappings.addAll(lCResourceService.findByLetterofcredit(before.getLc()));
+		} else {
+			List<LcResourceHistMapping> histMappings = lCResourceHistService.findByLetterofcreditHist(before);
+			for (LcResourceHistMapping histMapping : histMappings) {
+				mappings.add(buildLcResourceMapping(histMapping));
+			}
 		}
 		return mappings;
 	}
@@ -1263,6 +1280,7 @@ public class LCCard extends CustomComponent {
 	}
 
 	private class LcResourceGroup {
+
 		private LcResourceHistMapping beforeMapping;
 		private LcResourceHistMapping afterMapping;
 
@@ -1285,12 +1303,16 @@ public class LCCard extends CustomComponent {
 		public String getStatus() {
 			String value = "";
 			if (beforeMapping == null && afterMapping != null) {
+				System.out.println("a");
 				value = "Insert";
 			} else if (beforeMapping != null && afterMapping == null) {
+				System.out.println("b");
 				value = "Delete";
-			}else if(beforeMapping == null && afterMapping==null){
-				value= "Exception";
+			} else if (beforeMapping == null && afterMapping == null) {
+				System.out.println("c");
+				value = "Exception";
 			} else {
+				System.out.println("d");
 				if (beforeMapping.isLike(afterMapping))
 					value = "";
 				else {
