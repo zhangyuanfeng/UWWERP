@@ -42,13 +42,18 @@ public class BHPLOI extends LoiTemplate {
 		List<String> bls = new ArrayList<>();
 		
 		for (Ladingbill bl : blList) {
-			if (bl.getResource() == null && bl.getResource().getCommodity() == null)
-				continue ;
+			String commodity = "";
+			if (bl.getResource() != null && bl.getResource().getCommodity() != null)
+				commodity = bl.getResource().getCommodity().getName();
+			
+			String uint = "";
+			if (bl.getResource() != null && bl.getResource().getUint() != null)
+				uint = bl.getResource().getUint().getName();
 			
 			String cargo = "B/L NO. "+ bl.getBlRef() +": "
-					+ bl.getResource().getCommodity().getName() +" SAID TO WEIGH "
+					+ commodity +" SAID TO WEIGH "
 					+ NumberUtils.numberToString(bl.getWeight()) +" "
-					+ (bl.getResource().getUint() == null ? "" : bl.getResource().getUint().getName()) +"";
+					+ uint;
 			
 			cargos.add(cargo);
 			

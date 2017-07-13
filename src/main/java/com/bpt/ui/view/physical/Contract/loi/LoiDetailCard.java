@@ -322,6 +322,33 @@ public class LoiDetailCard extends CustomComponent {
 		
 		cardStyle.setHeader(caption.toString());
 		
+		SimpleDateFormat sdf=new SimpleDateFormat("yyyy-MM-dd");
+		
+		if (loiDetail.getResource() != null && loiDetail.getResource().getCommodity() != null)
+			brandValue.setValue(loiDetail.getResource().getCommodity().getName());
+		if (loiDetail.getVessel() != null)
+			vesselValue.setValue(loiDetail.getVessel().getName());
+		if (loiDetail.getMovement() != null) {
+			String vesselMovement = loiDetail.getMovement().getDetail();
+			if (loiDetail.getMovement().getEventTime() != null) 
+				vesselMovement += " "+sdf.format(loiDetail.getMovement().getEventTime());
+			
+			vesselMovementValue.setValue(vesselMovement);
+		}
+		if (loiDetail.getBlDate() != null)
+			blDateValue.setValue(sdf.format(loiDetail.getBlDate()));
+		blAmountValue.setValue(loiDetail.getBlAmount());
+		if (loiDetail.getAgent() != null)
+			agentValue.setValue(loiDetail.getAgent().getCompanyName());
+		if (loiDetail.getAgentNomination() != null)
+			agentNominationValue.setValue(loiDetail.getAgentNomination().getCompanyCode());
+		if (loiDetail.getLcCounterparty() != null)
+			lcCounterPartyValue.setValue(loiDetail.getLcCounterparty().getCompanyCode());
+		if (loiDetail.getLcStatus() != null)
+			lcStatusValue.setValue(loiDetail.getLcStatus().getName());
+		else
+			lcStatusValue.setValue("Not open LC");
+		
 		if (!ObjectUtils.isEmpty(selectedMap) && selectedMap.containsKey(key.toString())) {
 			select.setValue(true);
 			loiDetail = selectedMap.get(key.toString());
@@ -338,28 +365,6 @@ public class LoiDetailCard extends CustomComponent {
 			
 			deliverValue.select(PSU);
 		}
-		
-		SimpleDateFormat sdf=new SimpleDateFormat("yyyy-MM-dd");
-		
-		if (loiDetail.getResource() != null && loiDetail.getResource().getCommodity() != null)
-			brandValue.setValue(loiDetail.getResource().getCommodity().getName());
-		if (loiDetail.getVessel() != null)
-			vesselValue.setValue(loiDetail.getVessel().getName());
-		if (loiDetail.getMovement() != null)
-			vesselMovementValue.setValue(loiDetail.getMovement().getDetail()+" "+sdf.format(loiDetail.getMovement().getEventTime()));
-		if (loiDetail.getBlDate() != null)
-			blDateValue.setValue(sdf.format(loiDetail.getBlDate()));
-		blAmountValue.setValue(loiDetail.getBlAmount());
-		if (loiDetail.getAgent() != null)
-			agentValue.setValue(loiDetail.getAgent().getCompanyName());
-		if (loiDetail.getAgentNomination() != null)
-			agentNominationValue.setValue(loiDetail.getAgentNomination().getCompanyName());
-		if (loiDetail.getLcCounterparty() != null)
-			lcCounterPartyValue.setValue(loiDetail.getLcCounterparty().getCompanyName());
-		if (loiDetail.getLcStatus() != null)
-			lcStatusValue.setValue(loiDetail.getLcStatus().getName());
-		else
-			lcStatusValue.setValue("Not open LC");
 		
 		if(loiDetail.getLoiStatus() != null 
 				&& loiDetail.getLoiStatus().getId().intValue() == ItemEnum.getInstance().LOI_STATUS_CONFIRM.getId()){

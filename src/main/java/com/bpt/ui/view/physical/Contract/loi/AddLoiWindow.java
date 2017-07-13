@@ -9,6 +9,7 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Map.Entry;
 import java.util.Set;
 
 import javax.annotation.PostConstruct;
@@ -32,7 +33,6 @@ import com.bpt.entity.ContractShipmentEvent;
 import com.bpt.entity.Contractresource;
 import com.bpt.entity.DisportDeclaration;
 import com.bpt.entity.Item;
-import com.bpt.entity.Ladingbill;
 import com.bpt.entity.LcResourceMapping;
 import com.bpt.entity.Loi;
 import com.bpt.entity.LoiDetail;
@@ -144,7 +144,7 @@ public class AddLoiWindow extends Window {
 		if (loi.getContract() != null)
 			this.contract = loi.getContract();
 		
-		List<LoiDetail> loiDetailList = new ArrayList<>();
+		Map<String, LoiDetail> loiDetailMap = new HashMap<>();
 		
 		List<Contractresource> contractresourceList = contractresourceService.findByContract(contract);
 		if (!ObjectUtils.isEmpty(contractresourceList)) {
@@ -176,7 +176,7 @@ public class AddLoiWindow extends Window {
 					detailtmp.setMovement(shipmentEventList.get(0));
 				}
 				
-				StringBuffer key = new StringBuffer(contractresource.getId());
+				StringBuffer key = new StringBuffer(contractresource.getId().toString());
 				
 				List<DisportDeclaration> ddList = disportDeclarationService.findByResourceCounterpartyResource(contractresource);
 				if (!ObjectUtils.isEmpty(ddList)) {
@@ -187,19 +187,34 @@ public class AddLoiWindow extends Window {
 						
 						detail.setDisport(dd.getPort());
 						
-						StringBuffer blAmount = new StringBuffer();
+						if(dd.getDisportAgent() != null) {
+							detail.setAgent(dd.getDisportAgent());
+						}
+						
+						if(dd.getAgentNominator() != null){
+							detail.setAgentNomination(dd.getAgentNominator());
+						}
 						
 						key.append("_")
-						.append(dd.getPort() == null ? "" : dd.getPort().getId().toString());
-						
-						List<Company> counterpartyList = new ArrayList<>();
+						.append(dd.getPort() == null ? "" : dd.getPort().getId().toString().toString());
 						
 						List<BLDDMapping> blddList = blDDMappingService.findByDisportDeclaration(dd);
 						if (!ObjectUtils.isEmpty(ddList)) {
+							StringBuffer blAmount = new StringBuffer();
 							for(BLDDMapping bldd : blddList) {
-								Ladingbill bl = bldd.getBl();
-								if(bl != null){
-									detail.setBlDate(bl.getIssueDate());
+								blAmount.append(blAmount.length() == 0 ? "" : "/")
+								.append(NumberUtils.numberToString(bldd.getAmount()));
+							}
+							
+							detail.setBlAmount(blAmount.toString());
+							
+							for(BLDDMapping bldd : blddList) {
+								LoiDetail loiDetail = new LoiDetail();
+								
+								BeanUtils.copyProperties(detail, loiDetail);
+								
+								if(bldd.getBl() != null){
+									loiDetail.setBlDate(bldd.getBl().getIssueDate());
 								}
 								
 								Company counterparty = null;
@@ -208,51 +223,35 @@ public class AddLoiWindow extends Window {
 										&& bldd.getDisportDeclaration().getResource().getContract() != null){
 									Contractresource resource = bldd.getDisportDeclaration().getResource();
 									counterparty = resource.getContract().getCounterpartyId();
-											
-									counterpartyList.add(counterparty);
 									
-									detail.setLcCounterparty(counterparty);
+									loiDetail.setCounterparty(counterparty);
+											
+									loiDetail.setLcCounterparty(counterparty);
 									
 									List<LcResourceMapping> lcResourceMappings = lcResourceService.findByResource(resource);
 									for(LcResourceMapping lcMap:lcResourceMappings){
 										if(!lcStatusSet.contains(lcMap.getLetterofcredit().getStatus().getId())){
-											detail.setLcStatus(lcMap.getLetterofcredit().getStatus());
+											loiDetail.setLcStatus(lcMap.getLetterofcredit().getStatus());
 										}
 									}
 									
-									detail.setIssuer(counterparty);
-									detail.setDeliver(counterparty);
+									loiDetail.setIssuer(counterparty);
+									loiDetail.setDeliver(counterparty);
 								}
 								
-								blAmount.append(blAmount.length() == 0 ? "" : "/")
-								.append(NumberUtils.numberToString(bldd.getAmount()));
-							}
-							
-							detail.setBlAmount(blAmount.toString());
-							
-							if(dd.getDisportAgent() != null) {
-								detail.setAgent(dd.getDisportAgent());
-							}
-							
-							if(dd.getAgentNominator() != null){
-								detail.setAgentNomination(dd.getAgentNominator());
-							}
-							
-							for (Company counterparty : counterpartyList) {
-								LoiDetail loiDetail = new LoiDetail();
+								key.append("_")
+								.append(counterparty == null ? "" : counterparty.getId().toString().toString());
 								
-								BeanUtils.copyProperties(detail, loiDetail);
-								
-								loiDetail.setCounterparty(counterparty);
-								
-								loiDetailList.add(loiDetail);
-							}
+								loiDetailMap.put(key.toString(), loiDetail);
+							} // for(BLDDMapping bldd : blddList)
 						} else {
-							loiDetailList.add(detail);
+							key.append("_");
+							loiDetailMap.put(key.toString(), detail);
 						}
-					}
+					}// for(DisportDeclaration dd : ddList)
 				} else {
-					loiDetailList.add(detailtmp);
+					key.append("_").append("_");
+					loiDetailMap.put(key.toString(), detailtmp);
 				}
 			}
 		}
@@ -285,15 +284,16 @@ public class AddLoiWindow extends Window {
 			}
 		}
 		
-		for (LoiDetail loiDetail : loiDetailList ) {
+		Set<Entry<String, LoiDetail>> entrys = loiDetailMap.entrySet();
+		for (Entry<String, LoiDetail> entry : entrys) {
 			LoiDetailCard card = context.getBean(LoiDetailCard.class);
-			card.initData(loiDetail, selectedMap);
+			card.initData(entry.getValue(), selectedMap);
 			
 			cards.add(card);
 			cardsLayout.addComponent(card);
 		}
 		
-		if (loiDetailList.size() > 1) {
+		if (loiDetailMap.size() > 1) {
 			cardsLayout.setHeight("500px");
 		}
 		

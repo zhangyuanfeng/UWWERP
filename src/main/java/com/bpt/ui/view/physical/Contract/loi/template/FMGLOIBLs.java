@@ -41,16 +41,22 @@ public class FMGLOIBLs extends LoiTemplate {
 		List<String> list = new ArrayList<>();
 		
 		for (Ladingbill bl : blList) {
-			if (bl.getResource() == null && bl.getResource().getCommodity() == null)
-				continue ;
-			
 			if (list.size() > 0) {
 				list.add("");
 			}
 			
+			String commodity = "";
+			if (bl.getResource() != null && bl.getResource().getCommodity() != null)
+				commodity = bl.getResource().getCommodity().getName();
+			
+			String uint = "";
+			if (bl.getResource() != null && bl.getResource().getUint() != null)
+				uint = bl.getResource().getUint().getName();
+			
 			String cargo = "Cargo: 		"
-					+ NumberUtils.numberToString(bl.getWeight()) +" (SAID TO WEIGH) "
-					+ bl.getResource().getCommodity().getName();
+					+ NumberUtils.numberToString(bl.getWeight()) +" "
+					+ uint +" (SAID TO WEIGH) "
+					+ commodity;
 			
 			list.add(cargo);
 			

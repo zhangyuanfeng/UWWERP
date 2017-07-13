@@ -5,6 +5,7 @@ import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
+import java.math.BigInteger;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
@@ -15,6 +16,10 @@ import org.apache.poi.xwpf.usermodel.XWPFRun;
 import org.apache.poi.xwpf.usermodel.XWPFTable;
 import org.apache.poi.xwpf.usermodel.XWPFTableCell;
 import org.apache.poi.xwpf.usermodel.XWPFTableRow;
+import org.apache.xmlbeans.XmlCursor;
+import org.openxmlformats.schemas.wordprocessingml.x2006.main.CTTbl;
+import org.openxmlformats.schemas.wordprocessingml.x2006.main.CTTblPr;
+import org.openxmlformats.schemas.wordprocessingml.x2006.main.STTblWidth;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 import org.springframework.context.annotation.Scope;
@@ -22,7 +27,6 @@ import org.springframework.stereotype.Component;
 
 import com.bpt.configure.FtpHelper;
 import com.bpt.util.ObjectUtils;
-import com.bpt.util.StringUtils;
 
 @SuppressWarnings("serial")
 @Component
@@ -92,10 +96,6 @@ public class WordStreamSourceImp implements WordStreamSource {
 	@SuppressWarnings("unchecked")
 	private void fillParagraph(XWPFDocument doc, List<XWPFParagraph> paragraphs, Map<String, Object> obj) {
 		for (XWPFParagraph paragraph : paragraphs) {
-			boolean mrk = false;
-			XWPFRun styleR = null;
-			List<String> list = null;
-			
 			List<XWPFRun> runs = paragraph.getRuns();
 			for (XWPFRun run : runs) {
 				String key = run.text();
@@ -106,42 +106,92 @@ public class WordStreamSourceImp implements WordStreamSource {
 						run.setText((String) value, 0);
 					} else if (value instanceof List) {
 						if (!ObjectUtils.isEmpty(value)) {
-							mrk = true;
-							styleR = run;
-							list = (List<String>) value;
+							List<String> list = (List<String>) value;
+							run.setText("", 0);
+							
+							XWPFTable table = insertNewTable(doc, run, list.size(), 1);
+							// 样式
+							CTTblPr tablePr = getTableCTTblPr(table); 
+							// 宽度
+							tablePr.getTblW().setType(STTblWidth.DXA);
+							tablePr.getTblW().setW(new BigInteger("9000"));
+							// 无边框
+							tablePr.unsetTblBorders();
+							
+							if (table != null) {
+								for (int i = 0; i < list.size(); i ++) {
+									XWPFTableRow row = table.getRow(i);
+									XWPFTableCell cell = row.getCell(0);
+									
+									XWPFParagraph newP = cell.addParagraph();
+									newP.getCTP().setPPr(paragraph.getCTP().getPPr());
+									
+									XWPFRun newR = newP.createRun();
+									newR.setText(list.get(i), 0);
+									
+									newR.setFontFamily(run.getFontFamily());
+									newR.setFontSize(run.getFontSize());
+								}
+							}
 						} else {
 							run.setText("", 0);
 						}
 					}
 				}
 			}
-			
-			if (mrk) {
-				for (int i = 0; i < list.size(); i ++) {
-					if (i == 0) {
-						styleR.setText(list.get(i));
-						continue ;
-					}
-					
-					XWPFParagraph newP =  doc.createParagraph();
-					paragraphs.add(newP);
-					
-					if (StringUtils.isTrimEmpty(list.get(i))) 
-						continue;
-					
-					newP.setAlignment(paragraph.getAlignment());
-					
-					XWPFRun newR = newP.createRun();
-					newR.setText(list.get(i));
-					
-					newR.setFontFamily(styleR.getFontFamily());
-					newR.setFontSize(styleR.getFontSize());
-				}
-				
-				mrk = false;
-				styleR = null;
-				list = null;
-			}
 		}
 	}
+	
+	/**
+	 * 在某个段落起始处插入表格
+	 * 
+	 * @param run
+	 * @param row
+	 * @param col
+	 * @return
+	 */
+	public XWPFTable insertNewTable(XWPFDocument doc, XWPFRun run, int row, int col) {
+		XmlCursor cursor = ((XWPFParagraph) run.getParent()).getCTP().newCursor();
+		if (isCursorInBody(cursor)) {
+			String uri = CTTbl.type.getName().getNamespaceURI();
+			String localPart = "tbl";
+			cursor.beginElement(localPart, uri);
+			cursor.toParent();
+
+			CTTbl t = (CTTbl) cursor.getObject();
+			
+			XWPFTable newT = new XWPFTable(t, doc, row, col);
+			XmlCursor tableCursor = t.newCursor();
+			
+			try {
+				cursor.toCursor(tableCursor);
+				cursor.toEndToken();
+				return newT;
+			} finally {
+				tableCursor.dispose();
+			}
+		}
+		
+		return null;
+	}
+
+	private boolean isCursorInBody(XmlCursor cursor) {
+		XmlCursor verify = cursor.newCursor();
+		verify.toParent();
+		try {
+			return true;// (verify.getObject() == this.getDocument().getBody());
+		} finally {
+			verify.dispose();
+		}
+	}
+	
+    /** 
+     * @Description: 得到Table的CTTblPr,不存在则新建 
+     */  
+    public CTTblPr getTableCTTblPr(XWPFTable table) {  
+        CTTbl ttbl = table.getCTTbl();  
+        CTTblPr tblPr = ttbl.getTblPr() == null ? ttbl.addNewTblPr() : ttbl  
+                .getTblPr();  
+        return tblPr;  
+    }
 }

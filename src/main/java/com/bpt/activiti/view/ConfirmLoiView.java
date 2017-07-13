@@ -13,21 +13,33 @@ import java.util.Set;
 import javax.annotation.PostConstruct;
 
 import org.apache.commons.codec.binary.StringUtils;
+import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 import org.springframework.stereotype.Component;
 
 import com.bpt.configure.FtpHelper;
 import com.bpt.configure.FtpSource;
+import com.bpt.entity.BLDDMapping;
 import com.bpt.entity.Company;
 import com.bpt.entity.Contract;
 import com.bpt.entity.ContractEventFile;
+import com.bpt.entity.ContractShipmentEvent;
+import com.bpt.entity.Contractresource;
+import com.bpt.entity.DisportDeclaration;
 import com.bpt.entity.Item;
+import com.bpt.entity.Ladingbill;
+import com.bpt.entity.LcResourceMapping;
 import com.bpt.entity.Loi;
 import com.bpt.entity.LoiDetail;
+import com.bpt.service.BLDDMappingService;
 import com.bpt.service.CompanyService;
 import com.bpt.service.ContractEventFileService;
+import com.bpt.service.ContractShipmentEventService;
+import com.bpt.service.ContractresourceService;
+import com.bpt.service.DisportDeclarationService;
 import com.bpt.service.ItemService;
+import com.bpt.service.LCResourceService;
 import com.bpt.service.LoiDetailService;
 import com.bpt.ui.component.ERPPanel;
 import com.bpt.ui.view.physical.Contract.loi.LoiDetailCard;
@@ -37,6 +49,8 @@ import com.bpt.ui.view.physical.Contract.loi.template.FMGLOIBLs;
 import com.bpt.ui.view.physical.Contract.loi.template.WordStreamSource;
 import com.bpt.util.FtpFileReceiver;
 import com.bpt.util.NotificationUtil;
+import com.bpt.util.NumberUtils;
+import com.bpt.util.ObjectUtils;
 import com.constant.ItemConstants;
 import com.constant.ItemEnum;
 import com.constant.StringConstants;
@@ -71,6 +85,16 @@ public class ConfirmLoiView extends CustomComponent {
 	private CompanyService companyService;
 	@Autowired
 	private LoiDetailService loiDetailService;
+	@Autowired
+	private ContractShipmentEventService contractShipmentEventService;
+	@Autowired
+	private ContractresourceService contractresourceService;
+	@Autowired
+	private DisportDeclarationService disportDeclarationService;
+	@Autowired
+	private BLDDMappingService blDDMappingService;
+	@Autowired
+	private LCResourceService lcResourceService;
 	
 	private VerticalLayout cardsLayout;
 
@@ -88,6 +112,7 @@ public class ConfirmLoiView extends CustomComponent {
 	private Map<ContractEventFile, byte[]> contractEventFileMap = new HashMap<>();
 	
 	private ComboBox fileNameValue;
+	private VerticalLayout btLayout;
 	
 	private FtpHelper ftpSource;
 	@Autowired
@@ -106,9 +131,156 @@ public class ConfirmLoiView extends CustomComponent {
 		if (loi.getContract() != null)
 			this.contract = loi.getContract();
 		
+		Item nominationEvent = ItemEnum.getInstance().VESSEL_NOMINATION.getItem();
+		Item movementEvent = ItemEnum.getInstance().VESSEL_MOVEMENT.getItem();
+		
+		Set<Integer> lcStatusSet = new HashSet<>();
+		lcStatusSet.add(ItemEnum.getInstance().LC_BANK_CANCEL.getId());
+		lcStatusSet.add(ItemEnum.getInstance().LC_BANK_REJECT.getId());
+		
+		Map<String, LoiDetail> loiDetailMap = new HashMap<>();
+		
 		List<LoiDetail> loiDetailList = loiDetailService.findByLoi(loi);
 		
-		for (LoiDetail loiDetail : loiDetailList ) {
+		for (LoiDetail tmp : loiDetailList ) {
+			if (tmp.getResource() == null)
+				continue;
+			
+			Contractresource contractresource = tmp.getResource();
+			
+			LoiDetail detailtmp = new LoiDetail();
+			
+			detailtmp.setResource(contractresource);
+			
+			List<ContractShipmentEvent> shipmentEventList = 
+					contractShipmentEventService.findByContractresourceAndEventId(contractresource, nominationEvent);
+			if(!ObjectUtils.isEmpty(shipmentEventList)){
+				for (ContractShipmentEvent shipmentEvent : shipmentEventList) {
+					if (detailtmp.getVessel() == null) {
+						detailtmp.setVessel(shipmentEvent.getVessel());
+					}
+				}
+			}
+			
+			shipmentEventList = contractShipmentEventService.findByContractresourceAndEventId(contractresource, movementEvent);
+			if(!ObjectUtils.isEmpty(shipmentEventList)){
+				detailtmp.setMovement(shipmentEventList.get(0));
+			}
+			
+			StringBuffer key = new StringBuffer(contractresource.getId().toString());
+			
+			List<DisportDeclaration> ddList = disportDeclarationService.findByResourceCounterpartyResource(contractresource);
+			if (!ObjectUtils.isEmpty(ddList)) {
+				for(DisportDeclaration dd : ddList) {
+					LoiDetail detail = new LoiDetail();
+					
+					BeanUtils.copyProperties(detailtmp, detail);
+					
+					detail.setDisport(dd.getPort());
+					
+					if(dd.getDisportAgent() != null) {
+						detail.setAgent(dd.getDisportAgent());
+					}
+					
+					if(dd.getAgentNominator() != null){
+						detail.setAgentNomination(dd.getAgentNominator());
+					}
+					
+					key.append("_")
+					.append(dd.getPort() == null ? "" : dd.getPort().getId().toString().toString());
+					
+					List<BLDDMapping> blddList = blDDMappingService.findByDisportDeclaration(dd);
+					if (!ObjectUtils.isEmpty(ddList)) {
+						StringBuffer blAmount = new StringBuffer();
+						for(BLDDMapping bldd : blddList) {
+							blAmount.append(blAmount.length() == 0 ? "" : "/")
+							.append(NumberUtils.numberToString(bldd.getAmount()));
+						}
+						
+						detail.setBlAmount(blAmount.toString());
+						
+						for(BLDDMapping bldd : blddList) {
+							LoiDetail loiDetail = new LoiDetail();
+							
+							BeanUtils.copyProperties(detail, loiDetail);
+							
+							if(bldd.getBl() != null){
+								loiDetail.setBlDate(bldd.getBl().getIssueDate());
+							}
+							
+							Company counterparty = null;
+							
+							if(bldd.getDisportDeclaration().getResource() != null
+									&& bldd.getDisportDeclaration().getResource().getContract() != null){
+								Contractresource resource = bldd.getDisportDeclaration().getResource();
+								counterparty = resource.getContract().getCounterpartyId();
+								
+								loiDetail.setCounterparty(counterparty);
+										
+								loiDetail.setLcCounterparty(counterparty);
+								
+								List<LcResourceMapping> lcResourceMappings = lcResourceService.findByResource(resource);
+								for(LcResourceMapping lcMap:lcResourceMappings){
+									if(!lcStatusSet.contains(lcMap.getLetterofcredit().getStatus().getId())){
+										loiDetail.setLcStatus(lcMap.getLetterofcredit().getStatus());
+									}
+								}
+								
+								loiDetail.setIssuer(counterparty);
+								loiDetail.setDeliver(counterparty);
+							}
+							
+							key.append("_")
+							.append(counterparty == null ? "" : counterparty.getId().toString().toString());
+							
+							loiDetailMap.put(key.toString(), loiDetail);
+						} // for(BLDDMapping bldd : blddList)
+					} else {
+						key.append("_");
+						loiDetailMap.put(key.toString(), detail);
+					}
+				}// for(DisportDeclaration dd : ddList)
+			} else {
+				key.append("_").append("_");
+				loiDetailMap.put(key.toString(), detailtmp);
+			}
+		}
+		
+		for (LoiDetail detail : loiDetailList ) {
+			StringBuffer key = new StringBuffer();
+			
+			if (detail.getResource() != null) {
+				key.append(detail.getResource().getId().toString());
+			}
+			
+			if (detail.getDisport() != null) {
+				key.append("_")
+				.append(detail.getDisport().getId().toString());
+			} else {
+				key.append("_");
+			}
+			
+			if (detail.getCounterparty() != null) {
+				key.append("_")
+				.append(detail.getCounterparty().getId().toString());
+			} else {
+				key.append("_");
+			}
+			
+			LoiDetail tmp = loiDetailMap.get(key.toString());
+			
+			LoiDetail loiDetail = new LoiDetail();
+			
+			if (tmp == null) {
+				BeanUtils.copyProperties(detail, loiDetail);
+			} else {
+				BeanUtils.copyProperties(tmp, loiDetail);
+				
+				loiDetail.setLoi(detail.getLoi());
+				loiDetail.setIssuer(detail.getIssuer());
+				loiDetail.setDeliver(detail.getDeliver());
+			}
+			
 			LoiDetailCard card = context.getBean(LoiDetailCard.class);
 			card.initData(loiDetail, null);
 			card.getSelect().setVisible(false);
@@ -139,6 +311,26 @@ public class ConfirmLoiView extends CustomComponent {
 			importDeliverValue.setValue(loi.getImportDeliver());
 		}else{
 			importDeliverValue.setValue(contract.getCounterpartyId());
+		}
+		
+		fileNameValue.removeAllItems();
+		List<String> nameList = new ArrayList<>();
+		nameList.add("BHP_LOI_PSU.docx");
+		nameList.add("BHP_LOI_RGL.docx");
+		nameList.add("FMG_LOI_OneBL.docx");
+		nameList.add("FMG_LOI_MoreBL.docx");
+		
+		for (String fileNmae : nameList) {
+			fileNameValue.addItem(fileNmae);
+			fileNameValue.setItemCaption(fileNmae, fileNmae);
+			
+			Button downloadFile = new Button(StringConstants.DOWNLOAD);
+			btLayout.addComponents(downloadFile);
+			downloadFile.addStyleName("erp-btn erp-primary");
+			downloadFile.setVisible(false);
+			downloadFile.setId(fileNmae);
+			
+			download(fileNmae, downloadFile);
 		}
 		
 		// 显示该payment的附件
@@ -302,14 +494,7 @@ public class ConfirmLoiView extends CustomComponent {
 		fileNameValue.setItemCaptionMode(ItemCaptionMode.EXPLICIT);
 		fileNameValue.setNullSelectionAllowed(false);
 		
-		fileNameValue.removeAllItems();
-		List<String> nameList = new ArrayList<>();
-		nameList.add("BHP_LOI_PSU.docx");
-		nameList.add("BHP_LOI_RGL.docx");
-		nameList.add("FMG_LOI_OneBL.docx");
-		nameList.add("FMG_LOI_MoreBL.docx");
-		
-		VerticalLayout btLayout = new VerticalLayout();
+		btLayout = new VerticalLayout();
 		btLayout.removeAllComponents();
 		actionLayout.addComponents(btLayout);
 		
@@ -328,19 +513,6 @@ public class ConfirmLoiView extends CustomComponent {
 			}
 		});
 		
-		for (String fileNmae : nameList) {
-			fileNameValue.addItem(fileNmae);
-			fileNameValue.setItemCaption(fileNmae, fileNmae);
-			
-			Button downloadFile = new Button(StringConstants.DOWNLOAD);
-			btLayout.addComponents(downloadFile);
-			downloadFile.addStyleName("erp-btn erp-primary");
-			downloadFile.setVisible(false);
-			downloadFile.setId(fileNmae);
-			
-			download(fileNmae, downloadFile);
-		}
-
 		fileNameValue.addValueChangeListener(e -> {
 			setDownloadBTHide(btLayout);
 			
