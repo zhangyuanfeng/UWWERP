@@ -35,6 +35,7 @@ import com.bpt.entity.LongTermContractCommodity;
 import com.bpt.entity.User;
 import com.bpt.service.CompanyService;
 import com.bpt.service.ContractEventFileService;
+import com.bpt.service.ContractStatusService;
 import com.bpt.service.ItemService;
 import com.bpt.service.LongTermContractCommodityService;
 import com.bpt.service.LongTermContractService;
@@ -107,6 +108,8 @@ public class LongTermContractDetailView extends CustomComponent {
 	private RuntimeService runtimeService;
 	@Autowired
 	private ApplicationContext context;
+	@Autowired
+	private ContractStatusService contractStatusService; 
 
 	private VerticalLayout mainLayout;
 	private GridLayout infoGrid;
@@ -947,7 +950,7 @@ public class LongTermContractDetailView extends CustomComponent {
 		if (longTermContract.getCounterparty() != null)
 			counterpartyLabel.setValue(longTermContract.getCounterparty().getCompanyCode());
 		if (longTermContract.getStatus() != null)
-			statusLabel.setValue(longTermContract.getStatus().getStatusName());
+			statusLabel.setValue(contractStatusService.findById(longTermContract.getStatus().getId()).getStatusName());
 		if (longTermContract.getTrader() != null)
 			traderLabel.setValue(longTermContract.getTrader().getUserid());
 		if (longTermContract.getOperator() != null)
@@ -975,7 +978,7 @@ public class LongTermContractDetailView extends CustomComponent {
 		if (longTermContract.getCounterparty() != null)
 			counterpartyBox.setValue(longTermContract.getCounterparty());
 		if (longTermContract.getStatus() != null)
-			statusTxt.setValue(longTermContract.getStatus().getStatusName());
+			statusTxt.setValue(contractStatusService.findById(longTermContract.getStatus().getId()).getStatusName());
 		if (longTermContract.getTrader() != null)
 			traderBox.setValue(longTermContract.getTrader());
 		if (longTermContract.getOperator() != null)
