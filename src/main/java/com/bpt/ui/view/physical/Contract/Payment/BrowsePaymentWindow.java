@@ -1,7 +1,6 @@
 package com.bpt.ui.view.physical.Contract.Payment;
 
 import java.text.SimpleDateFormat;
-import java.util.Date;
 import java.util.List;
 
 import javax.annotation.PostConstruct;
@@ -18,19 +17,13 @@ import com.bpt.entity.ContractPayment;
 import com.bpt.entity.ContractPaymentDetail;
 import com.bpt.service.ContractEventFileService;
 import com.bpt.service.ContractPaymentDetailService;
-import com.bpt.ui.view.physical.Contract.ContractDetail;
-import com.bpt.ui.view.physical.Contract.Invoice.ContractInvoiceView;
-
 import com.bpt.ui.view.physical.Contract.Invoice.InvoiceRefresh;
 import com.bpt.ui.view.physical.Contract.Invoice.ViewContractInvoiceWindow;
 import com.bpt.ui.view.physical.Contract.Payment.template.ContractPaymentTemplate;
 import com.bpt.ui.view.physical.Contract.Payment.template.ContractPaymentWordTemplate;
 import com.bpt.util.NumberUtils;
-import com.constant.ItemConstants;
 import com.constant.StringConstants;
 import com.vaadin.data.util.BeanItemContainer;
-import com.vaadin.event.ContextClickEvent;
-import com.vaadin.event.ContextClickEvent.ContextClickListener;
 import com.vaadin.server.FileDownloader;
 import com.vaadin.server.FontAwesome;
 import com.vaadin.server.StreamResource;
@@ -41,8 +34,8 @@ import com.vaadin.ui.GridLayout;
 import com.vaadin.ui.HorizontalLayout;
 import com.vaadin.ui.Label;
 import com.vaadin.ui.Table;
-import com.vaadin.ui.UI;
 import com.vaadin.ui.Table.ColumnGenerator;
+import com.vaadin.ui.UI;
 import com.vaadin.ui.VerticalLayout;
 import com.vaadin.ui.Window;
 

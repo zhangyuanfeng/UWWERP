@@ -350,8 +350,8 @@ public class ContractPriceCenterView extends CustomComponent {
 					}
 				}
 
-				linesTypical[5] = MKTpriceValue;
-				linesTypical[6] = MKTtotalValue;
+				linesTypical[4] = MKTpriceValue;
+				linesTypical[5] = MKTtotalValue;
 
 				Label MTDpriceValue = new Label("0");
 				Label MTDtotalValue = new Label("0");
@@ -1062,7 +1062,7 @@ public class ContractPriceCenterView extends CustomComponent {
 			}
 			totalamount = price.multiply(amount).multiply(unit).setScale(2, BigDecimal.ROUND_HALF_UP);
 			totalValue = totalValue.add(totalamount);
-			contractResourcePrice.setTotalValue(totalValue.doubleValue());
+			contractResourcePrice.setTotalValue(totalamount.doubleValue());
 			contractResourcePrice.setCalculateExpress(expressionCalculateService.getCalculateExpreession(contractResourcePrice,
 					provisionalparameterPeriod.getValue().toString()));
 		}

@@ -15,12 +15,14 @@ import org.springframework.context.ApplicationContext;
 
 import com.bpt.activiti.view.ComodityCostConfirmView;
 import com.bpt.activiti.view.CompanyConfirmView;
+import com.bpt.activiti.view.ConfirmBLTransferView;
 import com.bpt.activiti.view.ConfirmLoiView;
 import com.bpt.activiti.view.ContractApproveView;
 import com.bpt.activiti.view.CostConfirmView;
 import com.bpt.activiti.view.InvoiceApproveView;
 import com.bpt.activiti.view.LCApproveView;
 import com.bpt.activiti.view.PaymentApproveView;
+import com.bpt.entity.BLTransfer;
 import com.bpt.entity.Company;
 import com.bpt.entity.Contract;
 import com.bpt.entity.ContractCost;
@@ -28,6 +30,7 @@ import com.bpt.entity.ContractInvoice;
 import com.bpt.entity.ContractPayment;
 import com.bpt.entity.Letterofcredit;
 import com.bpt.entity.Loi;
+import com.bpt.service.BLTransferService;
 import com.bpt.service.CompanyService;
 import com.bpt.service.ContractCostService;
 import com.bpt.service.ContractInvoiceService;
@@ -84,6 +87,8 @@ public class TaskView extends CustomComponent implements BaseView, View {
 	private CompanyService companyService;
 	@Autowired
 	private LoiService loiService;
+	@Autowired
+	private BLTransferService bLTransferService;
 	
 	private VerticalLayout documentInfoLayout;
 	private VerticalLayout approvalInfoLayout;
@@ -104,6 +109,7 @@ public class TaskView extends CustomComponent implements BaseView, View {
 		contractPaymentService = context.getBean(ContractPaymentService.class);
 		companyService = context.getBean(CompanyService.class); 
 		loiService = context.getBean(LoiService.class); 
+		bLTransferService = context.getBean(BLTransferService.class);
 		initUI();
 	}
 
@@ -302,6 +308,15 @@ public class TaskView extends CustomComponent implements BaseView, View {
 				mainLayout.addComponent(mainView);
 			}
 		}
+		
+    	if(costType.equals("BLTransfer")){
+    		BLTransfer blTransfer = bLTransferService.findById(NumberUtils.parseInt(costId));
+	        if(blTransfer !=null){
+	        	ConfirmBLTransferView mainView =context.getBean(ConfirmBLTransferView.class);
+					mainView.initData(blTransfer);
+					mainLayout.addComponent(mainView);
+	        }
+    	}
 
 		return mainLayout;
 	}

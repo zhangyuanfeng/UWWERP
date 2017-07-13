@@ -27,7 +27,7 @@ public class LCService {
 	@Autowired
 	private JdbcTemplate jdbcTemplate;
 	/**
-	 * sqlÓï¾ä´æ·ÅÂ·¾¶
+	 * sqlï¿½ï¿½ï¿½ï¿½ï¿½Â·ï¿½ï¿½
 	 */
 	private static final String PATH = Thread.currentThread().getContextClassLoader().getResource("").toString()
 			.replace("file:", "") + File.separator;
@@ -36,36 +36,36 @@ public class LCService {
 		RowMapper<LCResponse> rowMappernew = new BeanPropertyRowMapper<LCResponse>(LCResponse.class);
 		String sql = StringUtils.file2String(new File(PATH + "viewsql" + File.separator + "lc.sql"), "UTF-8");
 		SimpleDateFormat format = new SimpleDateFormat("yyyy-MM-dd");
-		// ×ÊÔ´ºÅ Contract Reference
+		// ï¿½ï¿½Ô´ï¿½ï¿½ Contract Reference
 		if (request.getResourceRef() != null && !"".equals(request.getResourceRef().trim())) {
 			sql += " and ref.resource_ref='" + request.getResourceRef() + "'";
 		}
-		// ºÏÍ¬ºÅCtr No.
+		// ï¿½ï¿½Í¬ï¿½ï¿½Ctr No.
 		if (request.getConractRef() != null && !"".equals(request.getConractRef().trim())) {
 			sql += " and ref.contract_id='" + request.getConractRef() + "'";
 		}
-		// ÒµÎñÔ±Operation user
+		// Òµï¿½ï¿½Ô±Operation user
 		if (request.getOperationUser() != null) {
 			sql += " and ref.operationuser_id=" + request.getOperationUser().getId();
 		}
 		
-		// ¿Í»§Counter party
+		// ï¿½Í»ï¿½Counter party
 		if (request.getCounterParty() != null) {
 			sql += " and counterCompanyCodecompany.id=" + request.getCounterParty().getId();
 		}
-		// ÖÆµ¥ÈÕÆÚ´ÓKey-in Date From
+		// ï¿½Æµï¿½ï¿½ï¿½ï¿½Ú´ï¿½Key-in Date From
 		if (request.getKeyInDateFrom() != null) {
 			sql += " and letterofcredit.create_time>'" + format.format(request.getKeyInDateFrom()) + "'";
 		}
-		// ÖÆµ¥ÈÕÆÚ´ÓKey-in Date To
+		// ï¿½Æµï¿½ï¿½ï¿½ï¿½Ú´ï¿½Key-in Date To
 		if (request.getKeyInDateTo() != null) {
 			sql += " and letterofcredit.create_time>'" + format.format(request.getKeyInDateTo()) + "'";
 		}
-		// ×î³Ù¸¶¿îÈÕÆÚ DUE DATE
+		// ï¿½ï¿½Ù¸ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ DUE DATE
 		if (request.getDueDate() != null) {
 			sql += " and letterofcredit.due_date = '" + format.format(request.getDueDate()) + "'";
 		}
-		// µ½µ¥×´Ì¬ Documents presentation status
+		// ï¿½ï¿½ï¿½ï¿½×´Ì¬ Documents presentation status
 		if (request.getDocPresentationStatus() != null && !"".equals(request.getDocPresentationStatus().trim())) {
 			if ("Y".equals(request.getDocPresentationStatus())) {
 				sql += " and letterofcredit.doc_recive_date IS NOT NULL";
@@ -74,39 +74,39 @@ public class LCService {
 				sql += " and letterofcredit.doc_recive_date IS NULL";
 			}
 		}
-		// ÐÅÓÃÖ¤×´Ì¬ L/C Status
+		// ï¿½ï¿½ï¿½ï¿½Ö¤×´Ì¬ L/C Status
 		if (request.getStatus() != null) {
 			sql += " and statusitem.id=" + request.getStatus().getId();
 		}
-		// ÐÅÓÃÖ¤×´Ì¬ ½ø³ö¿Ú
+		// ï¿½ï¿½ï¿½ï¿½Ö¤×´Ì¬ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
 		if (request.getLcstatus() != null) {
 			sql += " and letterofcredit.imported='" + request.getLcstatus() + "'";
 		}
-		// ¿ªÖ¤ÈÕÆÚ´Ó Issuing date From
+		// ï¿½ï¿½Ö¤ï¿½ï¿½ï¿½Ú´ï¿½ Issuing date From
 		if (request.getIssuingDateFrom() != null) {
 			sql += " and letterofcredit.lc_date>'" + format.format(request.getIssuingDateFrom()) + "'";
 		}
-		// ¿ªÖ¤ÈÕÆÚ´Ó Issuing date To
+		// ï¿½ï¿½Ö¤ï¿½ï¿½ï¿½Ú´ï¿½ Issuing date To
 		if (request.getIssuingDateTo() != null) {
 			sql += " and letterofcredit.lc_date<'" + format.format(request.getIssuingDateTo()) + "'";
 		}
-		// ÐÅÓÃÖ¤ºÅ L/c No.
+		// ï¿½ï¿½ï¿½ï¿½Ö¤ï¿½ï¿½ L/c No.
 		if (request.getLcNo() != null && !"".equals(request.getLcNo().trim())) {
 			sql += " and letterofcredit.lc_reference='" + request.getLcNo() + "'";
 		}
-		// ¿ªÖ¤ÒøÐÐ Issuing bank
+		// ï¿½ï¿½Ö¤ï¿½ï¿½ï¿½ï¿½ Issuing bank
 		if (request.getIssuingBank() != null) {
 			sql += " and issuingBankcompany.id=" + request.getIssuingBank().getId();
 		}
-		// ²ÆÎñ¾­°ì finace operater
+		// ï¿½ï¿½ï¿½ñ¾­°ï¿½ finace operater
 		if (request.getFinaceOperater() != null) {
 			sql += " and ref.operationuser_id=" + request.getFinaceOperater().getId();
 		}
-		// ²¿ÃÅGroup
+		// ï¿½ï¿½ï¿½ï¿½Group
 		if (request.getGroup() != null) {
 			sql += " and ref.team_id=" + request.getGroup().getId();
 		}
-		// Æ·ÃûCommodity
+		// Æ·ï¿½ï¿½Commodity
 		if (request.getCommodity() != null) {
 			sql += " and ref.commodity_id=" + request.getCommodity().getId();
 		}

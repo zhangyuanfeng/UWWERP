@@ -1376,8 +1376,9 @@ public class StringConstants {
 	public static final String Copy_To_Rest = "Copy To Rest";
 	public static final String Resubmit_Invoice = "Resubmit Invoice";
 	public static final String Delete_Invoice = "Delete Invoice";
+
 	// 模版名称
-	public static final String ContractPaymentWordTemplateName = "PaymentWord20170601.docx";
+	public static final String ContractPaymentWordTemplateName = "PaymentWord20170701.docx";
 	//出口LC银行
 	public static final String Export_LC_Bank = "Export LC Bank";
 
@@ -1394,6 +1395,7 @@ public class StringConstants {
 	//分页固定页长
 	public static final int PAGE_LENGTH = 25;
 	
+
 	//Cost加总金额
 	public static final String Cost_Amount = "Cost Total Amount";
 	

@@ -218,6 +218,7 @@ public class BLTransferView extends CustomComponent {
 					window.initData(bLTransfer);
 					UI.getCurrent().addWindow(window);
 				});
+				editButton.setVisible(false);
 				operationLayout.addComponents(editButton, BrowseBtn);
 				return operationLayout;
 			}

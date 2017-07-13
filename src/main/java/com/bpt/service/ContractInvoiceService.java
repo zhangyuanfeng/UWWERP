@@ -158,11 +158,8 @@ public class ContractInvoiceService {
 		
 		DecimalFormat df = new DecimalFormat("00"); 
 		int number = 0;
-		if (contractTmp.getRoleId() != null&& contractTmp.getRoleId().getId() != null
-				&& contractTmp.getRoleId().getId().intValue() == ItemConstants.ITEM_ROLE_BUYER){
+		if (contractTmp.getRoleId() != null&& contractTmp.getRoleId().getId() != null){
 			number = countByContractresourceAndInvoiceType(resource, contract, contractInvoice);
-		}else{
-			number = countByContractresourceAndInvoiceType(resource.getCounterpartyResource(), resource.getCounterpartyResource().getContract(), contractInvoice);
 		}
 		
 		if ((resource == null || resource.getId() == null) 
@@ -184,14 +181,16 @@ public class ContractInvoiceService {
 				+ "from contract_invoice ci "
 				+ "left outer join contract_invoice_detail cid on ci.id = cid.invoice_id "
 				+ "left outer join contract_cost cc on cid.cost_id = cc.id "
-				+ "left outer join contractresource cr on cc.contractresource_id = cr.id "
-				+ "left outer join contract c on cc.contract_id = c.id "
-				+ "where 1=1 ";
+				+ "left outer join contractresource cr on cc.contractresource_id = cr.id ";
+				
+				if(resource != null && resource.getId() != null && contract.getRoleId().getId() == ItemConstants.ITEM_ROLE_SELLER){
+					sql += "left outer join contractresource cr2 on cr.counterparty_resource = cr2.id ";	
+				}
+				
+				sql += " where 1=1 ";
 
 		// 添加搜索条件
 		if (contractInvoice != null) {
-			if (contractInvoice.getId() != null)
-				sql += " and ci.id !=" + contractInvoice.getId() + " ";
 			
 			if (contractInvoice.getInvoiceType() != null && contractInvoice.getInvoiceType().getId() != null) 
 				sql += " and ci.invoice_type_id=" + contractInvoice.getInvoiceType().getId() + " ";
@@ -200,20 +199,17 @@ public class ContractInvoiceService {
 		boolean has = false;
 		
 		if (resource != null && resource.getId() != null) {
-			sql += " and cr.id=" + resource.getId() + " ";
-			
+			if(contract.getRoleId().getId() == ItemConstants.ITEM_ROLE_BUYER)
+				sql += " and cr.id=" + resource.getId() + " ";
+			else
+				sql += " and cr2.id=" + resource.getCounterpartyResourceId() + " ";
 			has = true;
 		}
 		
-		if (contract != null && contract.getId() != null) {
-			sql += " and c.id=" + contract.getId() + " ";
-			
-			has = true;
-		}
 		
 		if (!has)
 			sql += " and DATE_FORMAT(ci.create_time, '%Y-%m-%d')=DATE_FORMAT(NOW(), '%Y-%m-%d') ";
-		
+		System.out.println("SQL:"+sql);
 		return jdbcTemplate.queryForObject(sql, Integer.class);
 	}
 	

@@ -344,8 +344,8 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 
 		Label RequestDate = new Label(StringConstants.Request_Date);
 		requestDateValue = new Label();
-		gridLayout.addComponent(RequestDate, 2, 2);
-		gridLayout.addComponent(requestDateValue, 3, 2);
+//		gridLayout.addComponent(RequestDate, 2, 2);
+//		gridLayout.addComponent(requestDateValue, 3, 2);
 		
 		
 		Label Status = new Label(StringConstants.STATUS);
