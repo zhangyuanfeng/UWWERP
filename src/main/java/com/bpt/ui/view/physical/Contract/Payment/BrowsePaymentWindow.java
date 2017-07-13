@@ -115,7 +115,7 @@ public class BrowsePaymentWindow extends Window implements InvoiceRefresh {
 		AmountValue.addStyleName("erp-form-control");
 		gridLayout.addComponent(AmountValue, 1, 1);
 
-		Label Currency = new Label(StringConstants.CURRENCY);
+		Label Currency = new Label(StringConstants.Currency);
 		gridLayout.addComponent(Currency, 2, 1);
 		Currency.addStyleName("erp-control-label");
 		CurrencyValue = new Label();
