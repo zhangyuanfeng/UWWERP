@@ -1065,14 +1065,14 @@ public class LCCard extends CustomComponent {
 
 			for (int j = 0; j < afterMappings.size(); j++) {
 				LcResourceHistMapping afterMapping = afterMappings.get(j);
-				System.out.println(bm.getResource().getId() + ">>" + afterMapping.getResource().getId());
+				//System.out.println(bm.getResource().getId() + ">>" + afterMapping.getResource().getId());
 				if (bm.getResource().getId().equals(afterMapping.getResource().getId())) {
 					am = afterMapping;
 					temps.add(j);
 					break;
 				}
 			}
-			System.out.println(bm + ">>>" + am);
+			//System.out.println(bm + ">>>" + am);
 			lcResourceGroup.setBeforeMapping(bm);
 			lcResourceGroup.setAfterMapping(am);
 			lcResourceGroups.add(lcResourceGroup);
@@ -1303,16 +1303,12 @@ public class LCCard extends CustomComponent {
 		public String getStatus() {
 			String value = "";
 			if (beforeMapping == null && afterMapping != null) {
-				System.out.println("a");
 				value = "Insert";
 			} else if (beforeMapping != null && afterMapping == null) {
-				System.out.println("b");
 				value = "Delete";
 			} else if (beforeMapping == null && afterMapping == null) {
-				System.out.println("c");
 				value = "Exception";
 			} else {
-				System.out.println("d");
 				if (beforeMapping.isLike(afterMapping))
 					value = "";
 				else {
