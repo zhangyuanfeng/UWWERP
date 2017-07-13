@@ -54,8 +54,6 @@ public class ItemEnum {
 	public Content LOI_STATUS_CONFIRM = new Content ("Confirm", "LOI Status");
 	public Content LOI_STATUS_DRAFT = new Content ("Draft", "LOI Status");
 
-	//Contract Event
-	public Content CONTRACT_EVENT_ADVANCE = new Content ("Contract Event", "Vessel Nomination");
 	
 	@Autowired
 	private ItemService itemSvc;
