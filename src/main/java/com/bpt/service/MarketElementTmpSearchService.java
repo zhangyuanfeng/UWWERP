@@ -34,7 +34,6 @@ public class MarketElementTmpSearchService {
 					&& team.getName().indexOf(StringConstants.RISK_TEAM) != -1) {
 				if (team.getName().indexOf(StringConstants.MARKET_APPROVAL) != -1) {
 					market = true;
-					break;
 				}else if (team.getName().indexOf(StringConstants.SHIP_APPROVAL) != -1) {
 					ship = true;
 				}
@@ -57,6 +56,11 @@ public class MarketElementTmpSearchService {
 		// 航运数据由航运审批
 		if (!market && ship) {
 			sql += "and p.ship = 1 ";
+		}
+		
+		// 市场数据由市场审批
+		if (market && !ship) {
+			sql += "and p.ship != 1 ";
 		}
 		
 		// 添加搜索条件
