@@ -1072,7 +1072,12 @@ public class Letterofcredit implements Serializable, BaseEntity {
 				return false;
 		} else if (!editTimes.equals(other.editTimes))
 			return false;
-
+		if (settlementTimes == null) {
+			if (other.settlementTimes != null)
+				return false;
+		} else if (!settlementTimes.equals(other.settlementTimes))
+			return false;
+		
 		return true;
 	}
 

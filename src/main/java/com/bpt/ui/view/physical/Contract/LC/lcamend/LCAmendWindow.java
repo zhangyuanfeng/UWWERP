@@ -103,10 +103,11 @@ public class LCAmendWindow extends Window implements AddLC {
 	private OptionGroup TranshipmentAllowedValue;
 	private TextField LCReferenceValue;
 	private TextField LCDescValue;
+	private TextField lcAmendNoValue;
 	private DateField LatestShipmentDateValue;
-	//private DateField LatestOpenDateValue;
+	// private DateField LatestOpenDateValue;
 	private ComboBox availableByBankValue;
-	
+
 	private Table table;
 
 	private Button submit;
@@ -432,6 +433,16 @@ public class LCAmendWindow extends Window implements AddLC {
 				submit.setEnabled(false);
 			}
 		});
+		lcAmendNoValue.addValueChangeListener(e -> {
+			try {
+				lcAmendNoValue.validate();
+				submit.setEnabled(true);
+			} catch (InvalidValueException invalidValueException) {
+				NotificationUtil.show(invalidValueException.getMessage());
+				lcAmendNoValue.setValidationVisible(true);
+				submit.setEnabled(false);
+			}
+		});
 
 		ImportedValue.addValueChangeListener(e -> {
 			if (ImportedValue.getValue() != null) {
@@ -520,13 +531,19 @@ public class LCAmendWindow extends Window implements AddLC {
 				submit.setEnabled(false);
 				return;
 			}
-
+			if (lcAmendNoValue.getValue().isEmpty()) {
+				NotificationUtil.error("L/C has been in Amend State, no operation.");
+				submit.setEnabled(false);
+				return;
+			}
 			submit.setEnabled(false);
 
 			LetterofcreditHist lchistory = new LetterofcreditHist();
 			lchistory.paste(lc);
 			int version = lcHistoryService.countBySourceId(lc.getId());
 			lchistory.setVersion(version + 1);
+			// Amend no			
+			lchistory.setAmendNo(lcAmendNoValue.getValue());
 			lchistory = lcHistoryService.save(lchistory);
 
 			lc.setEditTimes(version + 1);
@@ -593,7 +610,7 @@ public class LCAmendWindow extends Window implements AddLC {
 			lc.setLcReference(LCReferenceValue.getValue());
 			lc.setLcShortDesc(LCDescValue.getValue());
 			lc.setLatestShipmentDate(LatestShipmentDateValue.getValue());
-			lc.setAvailableByBank((Item)availableByBankValue.getValue());
+			lc.setAvailableByBank((Item) availableByBankValue.getValue());
 
 			lc = lcService.save(lc);
 
@@ -639,9 +656,9 @@ public class LCAmendWindow extends Window implements AddLC {
 	public void setLcResourceMappingList(List<LcResourceMapping> lcResourceMappingList) {
 		LcResourceMappingList = lcResourceMappingList;
 		LcResourceMapping lcResourceMapping = null;
-		if(lcResourceMappingList.size()>0){
+		if (lcResourceMappingList.size() > 0) {
 			lcResourceMapping = lcResourceMappingList.get(0);
-			if(lcResourceMapping.getResource().getContract().getCounterpartyId() != null){
+			if (lcResourceMapping.getResource().getContract().getCounterpartyId() != null) {
 				BeneficiaryValue.setValue(lcResourceMapping.getResource().getContract().getCounterpartyId());
 			}
 		}
@@ -1082,7 +1099,6 @@ public class LCAmendWindow extends Window implements AddLC {
 		availableByBankValue.setContainerDataSource(availableByBankContainer);
 		availableByBankValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
 		availableByBankValue.setItemCaptionPropertyId("name");
-		
 
 		Label ExpiryDate = new Label(StringConstants.Date_of_Expiry);
 		ExpiryDate.addStyleName("erp-form-label");
@@ -1196,12 +1212,12 @@ public class LCAmendWindow extends Window implements AddLC {
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
 				LcResourceMapping elementData = (LcResourceMapping) itemId;
 				Button btn = new Button(elementData.getResource().getResourceRef());
-		    	btn.addStyleName("link erp-txt-blue");
-		    	btn.addClickListener((e)->{
-		    		BrowContractDetailWindow window = context.getBean(BrowContractDetailWindow.class);
-					window.initBrowseData(elementData.getResource().getContract());					
+				btn.addStyleName("link erp-txt-blue");
+				btn.addClickListener((e) -> {
+					BrowContractDetailWindow window = context.getBean(BrowContractDetailWindow.class);
+					window.initBrowseData(elementData.getResource().getContract());
 					UI.getCurrent().addWindow(window);
-		    	});
+				});
 				return btn;
 			}
 		});
@@ -1285,6 +1301,14 @@ public class LCAmendWindow extends Window implements AddLC {
 		LCDescValue.addStyleName("erp-form-control");
 		LCDescValue.addValidator(new StringLengthValidator("L/C Short Desc. must be 0-255 characters.", 0, 255, true));
 
+		Label lcAmendNo = new Label(StringConstants.LC_AMEND_NO);
+		lcAmendNo.addStyleName("erp-form-label");
+		lcAmendNoValue = new TextField();
+		lcAmendNoValue.addStyleName("erp-form-control");
+		lcAmendNoValue.setRequired(true);
+		lcAmendNoValue.setRequiredError("L/C Amend No. can not be null.");
+		lcAmendNoValue.addValidator(new StringLengthValidator("L/C Amend No. must be 0-255 characters.", 0, 255, true));
+
 		Label LCType = new Label(StringConstants.LC_Type);
 		LCType.addStyleName("erp-form-label");
 		LCTypeValue = new ComboBox();
@@ -1319,6 +1343,8 @@ public class LCAmendWindow extends Window implements AddLC {
 		financeGrid.addComponent(LCReferenceValue, 1, 0);
 		financeGrid.addComponent(LCDesc, 2, 0);
 		financeGrid.addComponent(LCDescValue, 3, 0);
+		financeGrid.addComponent(lcAmendNo, 4, 0);
+		financeGrid.addComponent(lcAmendNoValue, 5, 0);
 
 		financeGrid.addComponent(LCType, 0, 1);
 		financeGrid.addComponent(LCTypeValue, 1, 1);
@@ -1326,6 +1352,7 @@ public class LCAmendWindow extends Window implements AddLC {
 		financeGrid.addComponent(IssuingBankValue, 3, 1);
 		financeGrid.addComponent(LCDate, 4, 1);
 		financeGrid.addComponent(LCDateValue, 5, 1);
+
 		return finceLayout;
 	}
 

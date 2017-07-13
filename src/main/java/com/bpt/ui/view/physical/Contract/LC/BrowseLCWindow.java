@@ -1,24 +1,17 @@
 package com.bpt.ui.view.physical.Contract.LC;
 
-import java.text.SimpleDateFormat;
+import java.util.Collections;
 import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 
-import com.bpt.entity.LcResourceMapping;
 import com.bpt.entity.Letterofcredit;
 import com.bpt.entity.LetterofcreditHist;
-import com.bpt.entity.User;
 import com.bpt.service.LetterofcreditHistoryService;
 import com.constant.StringConstants;
-import com.vaadin.data.util.BeanItemContainer;
-import com.vaadin.ui.Button;
-import com.vaadin.ui.Label;
 import com.vaadin.ui.TabSheet;
-import com.vaadin.ui.Table;
-import com.vaadin.ui.Table.ColumnGenerator;
-import com.vaadin.ui.UI;
+import com.vaadin.ui.TabSheet.Tab;
 import com.vaadin.ui.VerticalLayout;
 import com.vaadin.ui.Window;
 
@@ -26,10 +19,8 @@ import com.vaadin.ui.Window;
 public class BrowseLCWindow extends Window {
 
 	private LetterofcreditHistoryService lcHistoryService;
-	private LcInfoCard lcInfoCard;
 	private ApplicationContext context;
-	private BeanItemContainer<LetterofcreditHist> lcAmendHistContainer;
-	private BeanItemContainer<LcResourceMapping> LcResourceMappingContainer;
+	private TabSheet tabSheet;
 
 	public BrowseLCWindow(@Autowired ApplicationContext context) {
 		super();
@@ -49,81 +40,40 @@ public class BrowseLCWindow extends Window {
 		mainLayout.setSizeFull();
 		setContent(mainLayout);
 
-		TabSheet tabSheet = new TabSheet();
+		tabSheet = new TabSheet();
 		tabSheet.setSizeFull();
 		mainLayout.addComponent(tabSheet);
-
-		lcInfoCard = context.getBean(LcInfoCard.class);
-		tabSheet.addTab(lcInfoCard).setCaption("Current LC");
-
-		Table table = buildAmendTable();
-		tabSheet.addTab(table).setCaption("Amend LC History");
-	}
-
-	private Table buildAmendTable() {
-		Table table = new Table();
-		table.addStyleName("erp-table erp-table-striped");
-		table.setSizeFull();
-
-		lcAmendHistContainer = new BeanItemContainer<>(LetterofcreditHist.class);
-		table.setContainerDataSource(lcAmendHistContainer);
-
-		table.setColumnHeader("version", StringConstants.VERSION);
-		table.setColumnHeader("updateUser", StringConstants.Update_User);
-		table.setColumnHeader("updateTime", StringConstants.update_time);
-		table.setColumnHeader("action", StringConstants.ACTION);
-
-		table.addGeneratedColumn("version", new ColumnGenerator() {
-			@Override
-			public Object generateCell(Table source, Object itemId, Object columnId) {
-				LetterofcreditHist letterofcreditHist = (LetterofcreditHist) itemId;
-				return new Label(letterofcreditHist.getVersion().toString());
-			}
-		});
-
-		table.addGeneratedColumn("updateUser", new ColumnGenerator() {
-			@Override
-			public Object generateCell(Table source, Object itemId, Object columnId) {
-				LetterofcreditHist letterofcreditHist = (LetterofcreditHist) itemId;
-				User user = letterofcreditHist.getUpdateBy();
-				if (user == null)
-					return null;
-				return new Label(user.getLastname() + user.getFirstname());
-			}
-		});
-
-		SimpleDateFormat format = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
-		table.addGeneratedColumn("updateTime", new ColumnGenerator() {
-			@Override
-			public Object generateCell(Table source, Object itemId, Object columnId) {
-				LetterofcreditHist letterofcreditHist = (LetterofcreditHist) itemId;
-				return new Label(format.format(letterofcreditHist.getUpdateTime()));
-			}
-		});
-
-		table.addGeneratedColumn("action", new ColumnGenerator() {
-			@Override
-			public Object generateCell(Table source, Object itemId, Object columnId) {
-				LetterofcreditHist letterofcreditHist = (LetterofcreditHist) itemId;
-				Button btn = new Button(StringConstants.Browse);
-				btn.addStyleName("link erp-txt-blue");
-				btn.addClickListener(e -> {
-					BrowseAmendLCWindow browseAmendLC = new BrowseAmendLCWindow(context);
-					browseAmendLC.initData(letterofcreditHist);
-					UI.getCurrent().addWindow(browseAmendLC);
-				});
-				return btn;
-			}
-		});
-
-		table.setVisibleColumns("version", "updateUser", "updateTime", "action");
-		return table;
 	}
 
 	public void initBrowseData(Letterofcredit lc) {
-		lcInfoCard.initData(lc);
-		List<LetterofcreditHist> letterofcreditHists = lcHistoryService.findBySourceId(lc.getId());
-		lcAmendHistContainer.removeAllItems();
-		lcAmendHistContainer.addAll(letterofcreditHists);
+
+		LetterofcreditHist current = new LetterofcreditHist();
+		current.paste(lc);
+
+		List<LetterofcreditHist> letterofcreditHists = lcHistoryService.findByLcIdOrderById(lc.getId());
+		if (letterofcreditHists.size() == 0) {
+			build(current, current, true, false, StringConstants.CURRENT);
+			return;
+		} else {
+			build(current, current, false, false, StringConstants.CURRENT);
+		}
+
+		letterofcreditHists.add(current);
+		Collections.reverse(letterofcreditHists);
+		for (int i = 0; i < letterofcreditHists.size() - 1; i++) {
+			LetterofcreditHist before = letterofcreditHists.get(i + 1);
+			LetterofcreditHist after = letterofcreditHists.get(i);
+			build(before, after, false, true, before.getAmendNo());
+		}
+
+		LetterofcreditHist original = letterofcreditHists.get(letterofcreditHists.size() - 1);
+		build(original, original, true, false, StringConstants.ORIGINAL);
+	}
+
+	private void build(LetterofcreditHist before, LetterofcreditHist after, boolean isVisible, boolean isVisibleStatus,
+			String caption) {
+		LCCardWraper lcCardWraper = context.getBean(LCCardWraper.class);
+		lcCardWraper.initData(before, after, isVisible, isVisibleStatus);
+		tabSheet.addTab(lcCardWraper).setCaption(caption);
 	}
 }
