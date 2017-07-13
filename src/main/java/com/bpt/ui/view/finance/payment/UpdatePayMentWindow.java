@@ -492,8 +492,9 @@ public class UpdatePayMentWindow extends Window {
 			contractPayment.setUpdateTime(new Date());
 			Item status = itemService.findById(ItemConstants.ITEM_PAYMENT_COMPLETED);
 			contractPayment.setPaymentStatus(status);
+			contractPayment.setBankAccount((BankAccount) accountBox.getValue());
 			contractPaymentService.save(contractPayment);
-
+			
 			//payment term选择tr时
 			if (contractPayment.getPaymentTerm().getId().equals(ItemConstants.ITEM_PAYMENT_TERM_TR)) {
 				TrustReceipt trustReceipt = new TrustReceipt();
