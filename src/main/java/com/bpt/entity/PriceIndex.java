@@ -41,6 +41,12 @@ public class PriceIndex implements Serializable, BaseEntity {
 	@Column(name = "sort")
 	private Integer sort;
 	
+	/**
+	 * 1:航运数据
+	 */
+	@Column(name = "ship")
+	private Integer ship;
+	
 	public PriceIndex() {
 	}
 
@@ -108,6 +114,14 @@ public class PriceIndex implements Serializable, BaseEntity {
 
 	public void setSort(Integer sort) {
 		this.sort = sort;
+	}
+
+	public Integer getShip() {
+		return ship;
+	}
+
+	public void setShip(Integer ship) {
+		this.ship = ship;
 	}
 
 	@Override

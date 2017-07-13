@@ -30,6 +30,9 @@ public class PriceIndexHistory implements BaseEntityHistory {
 
 	@Column(name = "index_type_id")
 	private Integer componentTypeId;
+	
+	@Column(name = "ship")
+	private Integer ship;
 
 	@Column(name = "price_index_id")
 	private Integer priceIndexId;
@@ -128,6 +131,14 @@ public class PriceIndexHistory implements BaseEntityHistory {
 		this.operationType = operationType;
 	}
 
+	public Integer getShip() {
+		return ship;
+	}
+
+	public void setShip(Integer ship) {
+		this.ship = ship;
+	}
+
 	@Override
 	public void paste(Object obj) {
 		PriceIndex priceIndex = (PriceIndex) obj;
@@ -137,6 +148,7 @@ public class PriceIndexHistory implements BaseEntityHistory {
 		if (priceIndex.getComponentType() != null) {
 			this.componentTypeId = priceIndex.getComponentType().getId();
 		}
+		this.ship = priceIndex.getShip();
 		this.priceIndexId = priceIndex.getId();
 	}
 
