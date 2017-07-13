@@ -4,6 +4,7 @@ import com.bpt.entity.ArApIntegrationData;
 import com.bpt.entity.ContractCost;
 import com.bpt.entity.ContractPayment;
 import com.bpt.entity.Item;
+import com.bpt.entity.TrustReceipt;
 import com.bpt.fin.integration.exception.FinIntegrationDescriptionNotDefinedException;
 import com.bpt.fin.integration.exception.FinIntegrationDocTypeNotDefinedException;
 import com.bpt.fin.integration.exception.FinIntegrationInvTypeNotDefinedException;
@@ -14,12 +15,12 @@ import com.constant.ItemEnum;
 
 public class FinIntegrationUtil {
 	
-	public static String getPayRecAccount(ContractPayment cp) throws FinIntegrationDocTypeNotDefinedException, FinIntegrationInvTypeNotDefinedException{
+	public static String getPayRecAccount(ContractPayment cp,TrustReceipt tr) throws FinIntegrationDocTypeNotDefinedException, FinIntegrationInvTypeNotDefinedException{
 		String ret = "";
 		//import
 		if(cp.getPaymentTerm().getId() == ItemEnum.getInstance().PAYMENT_TERM_TT.getId()
 				|| cp.getPaymentTerm().getId() == ItemEnum.getInstance().PAYMENT_TERM_TR.getId()){
-			
+			ret = tr.getBankAccount().getAccountNo();
 		}
 		//export
 		if(cp.getPaymentTerm().getId() == ItemEnum.getInstance().EXPORT_PAYMENT_TYPE_DISCOUNTED.getId()
@@ -28,8 +29,9 @@ public class FinIntegrationUtil {
 				|| cp.getPaymentTerm().getId() == ItemEnum.getInstance().EXPORT_PAYMENT_TYPE_LC_180_DAYS_AFTER_SIGHT.getId()
 				|| cp.getPaymentTerm().getId() == ItemEnum.getInstance().EXPORT_PAYMENT_TYPE_TT.getId()){
 			ret = cp.getBankAccount().getAccountNo();
+			
+			ret = cp.getBankAccount().getAccountNo();
 		}
-		
 		
 		return ret;
 	}
@@ -85,7 +87,6 @@ public class FinIntegrationUtil {
 		if(resourceRef == null || resourceRef.isEmpty()){
 			throw new FinIntegrationResourceRefNotDefinedException();
 		}
-
 		
 		//generate Appendix A or Appendix B
 		String appendixA = null;

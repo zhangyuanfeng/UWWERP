@@ -5,6 +5,7 @@ import java.util.List;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import com.bpt.entity.ContractPayment;
 import com.bpt.entity.Item;
 import com.bpt.entity.Letterofcredit;
 import com.bpt.entity.TrustReceipt;
@@ -35,5 +36,7 @@ public class TrustReceiptService {
 		return trustReceiptRepository.findByLetterOfCredit(lc);
 	}
 	
-	
+	public TrustReceipt findByContractPayment(ContractPayment contractPayment){
+		return trustReceiptRepository.findByContractPayment(contractPayment);
+	}
 }

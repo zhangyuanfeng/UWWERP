@@ -85,6 +85,15 @@ public class ItemEnum {
 	public Content EXPORT_PAYMENT_TYPE_LC_90_DAYS_AFTER_SIGHT = new Content("L/C(90 days after sight)","Export Payment Type");
 	public Content EXPORT_PAYMENT_TYPE_LC_180_DAYS_AFTER_SIGHT = new Content("L/C(180 days after sight)","Export Payment Type");
 	
+	//payment status
+	public Content PAYMENT_STATUS_DRAFT = new Content("Draft","Payment Status");
+	public Content PAYMENT_STATUS_PENDING_APPROVAL = new Content("Pending Approval","Payment Status");
+	public Content PAYMENT_STATUS_APPROVED = new Content("Approved","Payment Status");
+	public Content PAYMENT_STATUS_COMPLETED = new Content("Completed","Payment Status");
+	public Content PAYMENT_STATUS_REJECTED = new Content("Rejected","Payment Status");
+	public Content PAYMENT_STATUS_CANCEL = new Content("Cancel","Payment Status");
+	public Content PAYMENT_STATUS_RECEIVED = new Content("Recieved","Payment Status");
+	
 	@Autowired
 	private ItemService itemSvc;
 	@Autowired

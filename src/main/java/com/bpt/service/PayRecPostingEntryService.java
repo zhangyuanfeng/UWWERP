@@ -18,6 +18,7 @@ import com.bpt.entity.Item;
 //import com.bpt.entity.ArApIntegrationData;
 import com.bpt.entity.PayRecIntegrationData;
 import com.bpt.entity.Ship;
+import com.bpt.entity.TrustReceipt;
 import com.bpt.fin.integration.exception.FinIntegrationDescriptionNotDefinedException;
 import com.bpt.fin.integration.exception.FinIntegrationDocTypeNotDefinedException;
 import com.bpt.fin.integration.exception.FinIntegrationInvTypeNotDefinedException;
@@ -25,6 +26,7 @@ import com.bpt.fin.integration.exception.FinIntegrationResourceRefNotDefinedExce
 import com.bpt.fin.integration.exception.FinIntegrationVesselNotDefinedException;
 import com.bpt.repository.PayRecPostingEntryRepo;
 import com.bpt.util.FinIntegrationUtil;
+import com.constant.ItemEnum;
 import com.constant.ItemGroupConst;
 import com.constant.ItemStrConst;
 import com.constant.PostFlagConst;
@@ -71,12 +73,8 @@ public class PayRecPostingEntryService {
 	public List<PayRecIntegrationData> findByInvDate(Date startDate, Date endDate){
 		
 		List<PayRecIntegrationData> result = new ArrayList<PayRecIntegrationData>();
-		
-		List<Item> statusList = itemSvc.findByItemGroupAndNames(itemGrpSvc.findByName(ItemGroupConst.Payment_Status), ItemStrConst.Payment_Approved);
-		
-//		List<Integer> statusList = items.stream().map(o -> o.getId()).collect(Collectors.toList());
-		
-		List<ContractPayment> cps = ctrPymtSvc.findByPaymentDateRangeStatus(startDate, endDate, statusList.toArray(new Item[statusList.size()]));
+
+		List<ContractPayment> cps = ctrPymtSvc.findByPaymentDateRangeStatus(startDate, endDate, ItemEnum.getInstance().PAYMENT_STATUS_RECEIVED.getItem(),ItemEnum.getInstance().PAYMENT_STATUS_COMPLETED.getItem());
 		
 		for(ContractPayment cp : cps){
 			// payment could be not linked with any invoice  
@@ -92,18 +90,6 @@ public class PayRecPostingEntryService {
 			}
 			
 			PayRecIntegrationData data = new PayRecIntegrationData(cp.getPayRole().getName(),cp.getCreateTime(),cp.getPaymentRef(),ccy,1.0,cp.getAmount(),cp.getAmount(),"M");
-			
-//			resourceNo;
-//			contract roleId;
-//			customerCode;
-//			vendorCode;
-//			invType;
-//			vessel;
-//			description;
-//			account;
-//			oppositeAccount;
-			
-			//get the first corresponding cost
 			
 			ContractCost cc = cidSvc.findByContractInvoice(ci).get(0).getContractCost();
 			String resourceNo =cc.getContractresource().getResourceRef();
@@ -136,8 +122,8 @@ public class PayRecPostingEntryService {
 			data.setInvType(invType);
 			
 			try{
-				trSvc.findByLetterOfCredit(cp.getLc());
-				data.setAccount(FinIntegrationUtil.getPayRecAccount(cp    ));
+				TrustReceipt tr = trSvc.findByContractPayment(cp);
+				data.setAccount(FinIntegrationUtil.getPayRecAccount(cp,tr));
 				
 				data.setDescription(FinIntegrationUtil.getPayRecDescription(cp, contractRole.getId(), resourceNo, invType, vessel));
 				
