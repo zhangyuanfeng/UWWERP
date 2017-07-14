@@ -33,6 +33,7 @@ public class FMGLOIBL extends LoiTemplate {
 		
 		if (ObjectUtils.isEmpty(blList)) {
 			main.put("${weight}", "");
+			main.put("${uint}", "");
 			main.put("${commodity}", "");
 			
 			main.put("${blRef}", "");
@@ -44,7 +45,12 @@ public class FMGLOIBL extends LoiTemplate {
 			for (Ladingbill bl : blList) {
 				main.put("${weight}", NumberUtils.numberToString(bl.getWeight()));
 				
-				if (bl.getResource() == null && bl.getResource().getCommodity() == null)
+				if (bl.getResource() != null && bl.getResource().getUint() != null)
+					main.put("${uint}", bl.getResource().getUint().getName());
+				else
+					main.put("${uint}", "");
+				
+				if (bl.getResource() != null && bl.getResource().getCommodity() != null)
 					main.put("${commodity}", bl.getResource().getCommodity().getName());
 				else
 					main.put("${commodity}", "");
