@@ -9,6 +9,8 @@ import java.math.BigInteger;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 import org.apache.poi.xwpf.usermodel.XWPFDocument;
 import org.apache.poi.xwpf.usermodel.XWPFParagraph;
@@ -93,53 +95,211 @@ public class WordStreamSourceImp implements WordStreamSource {
 		}
 	}
 
-	@SuppressWarnings("unchecked")
 	private void fillParagraph(XWPFDocument doc, List<XWPFParagraph> paragraphs, Map<String, Object> obj) {
 		for (XWPFParagraph paragraph : paragraphs) {
 			List<XWPFRun> runs = paragraph.getRuns();
+			boolean variableB = false;
+			String variableS = "";
 			for (XWPFRun run : runs) {
 				String key = run.text();
-				// System.out.println("key:" + key);
-				Object value = obj.get(key);
-				if (value != null) {
-					if (value instanceof String) {
-						run.setText((String) value, 0);
-					} else if (value instanceof List) {
-						if (!ObjectUtils.isEmpty(value)) {
-							List<String> list = (List<String>) value;
-							run.setText("", 0);
+				
+				Matcher matcher = Pattern.compile("\\$\\{[^\\$\\{]+\\}").matcher(key);
+				while (matcher.find()) {
+					Object value = obj.get(matcher.group());
+					String variable = matcher.group().replaceAll("[\\$\\{\\}]", "");
+					
+					key = replaceRun(doc, key, variable, value, paragraph, run);
+				}
+
+				if (!variableB) {
+					int count = 0;
+					Matcher matcherStrat = Pattern.compile("\\$\\{[^\\$\\{]*$").matcher(key);
+					while (matcherStrat.find()) {
+						variableB = true;
+						variableS += matcherStrat.group();
+						
+						count ++;
+					}
+					
+					if (variableB && count > 0) {
+						key = matcherStrat.replaceAll("");
+						run.setText(key, 0);
+						
+						continue;
+					}
+				}
+				
+				if (variableB && variableS.length() > 0) {
+					Matcher matcherEnd = Pattern.compile("^[^\\$\\{]*\\}").matcher(key);
+					while (matcherEnd.find()) {
+						variableB = false;
+						variableS += matcherEnd.group();
+					}
+					
+					if (variableB) {
+						variableS += key;
+						run.setText("", 0);
+						
+						continue;
+					} else {
+						String value = replaceValue(doc, obj.get(variableS), paragraph, run);
+						
+						key = matcherEnd.replaceAll("");
+						
+						variableS = "";
+						Matcher matcherStrat = Pattern.compile("\\$\\{[^\\$\\{]*$").matcher(key);
+						while (matcherStrat.find()) {
+							variableB = true;
+							variableS += matcherStrat.group();
+						}
+						
+						if (variableB) {
+							key = matcherStrat.replaceAll("");
+						}
+						
+						run.setText(value + key, 0);
+						
+						continue;
+					}
+				}
+			
+				run.setText(key, 0);
+				
+				continue;
+//				
+//				// System.out.println("key:" + key);
+//				Object value = obj.get(key);
+//				if (value != null) {
+//					if (value instanceof String) {
+//						String text = (String) value;
+//						run.setText((String) value, 0);
+//					} else if (value instanceof List) {
+//						if (!ObjectUtils.isEmpty(value)) {
+//							List<String> list = (List<String>) value;
+//							run.setText("", 0);
+//							
+//							XWPFTable table = insertNewTable(doc, run, list.size(), 1);
+//							// 样式
+//							CTTblPr tablePr = getTableCTTblPr(table); 
+//							// 宽度
+//							tablePr.getTblW().setType(STTblWidth.DXA);
+//							tablePr.getTblW().setW(new BigInteger("9000"));
+//							// 无边框
+//							tablePr.unsetTblBorders();
+//							
+//							if (table != null) {
+//								for (int i = 0; i < list.size(); i ++) {
+//									XWPFTableRow row = table.getRow(i);
+//									XWPFTableCell cell = row.getCell(0);
+//									
+//									XWPFParagraph newP = cell.addParagraph();
+//									newP.getCTP().setPPr(paragraph.getCTP().getPPr());
+//									
+//									XWPFRun newR = newP.createRun();
+//									newR.setText(list.get(i), 0);
+//									
+//									newR.setFontFamily(run.getFontFamily());
+//									newR.setFontSize(run.getFontSize());
+//								}
+//							}
+//						} else {
+//							run.setText("", 0);
+//						}
+//					}
+//				} else {
+//					run.setText("", 0);
+//				}
+			}
+		}
+	}
+	
+	@SuppressWarnings("unchecked")
+	private String replaceRun(XWPFDocument doc, String key, String variable, Object value, XWPFParagraph paragraph, XWPFRun run) {
+		Matcher matcher = Pattern.compile("\\$\\{" + variable + "\\}").matcher(key);
+		if (value != null) {
+			if (value instanceof String) {
+				key = matcher.replaceAll((String) value);
+			} else if (value instanceof List) {
+				if (!ObjectUtils.isEmpty(value)) {
+					List<String> list = (List<String>) value;
+					
+					XWPFTable table = insertNewTable(doc, run, list.size(), 1);
+					// 样式
+					CTTblPr tablePr = getTableCTTblPr(table); 
+					// 宽度
+					tablePr.getTblW().setType(STTblWidth.DXA);
+					tablePr.getTblW().setW(new BigInteger("9000"));
+					// 无边框
+					tablePr.unsetTblBorders();
+					
+					if (table != null) {
+						for (int i = 0; i < list.size(); i ++) {
+							XWPFTableRow row = table.getRow(i);
+							XWPFTableCell cell = row.getCell(0);
 							
-							XWPFTable table = insertNewTable(doc, run, list.size(), 1);
-							// 样式
-							CTTblPr tablePr = getTableCTTblPr(table); 
-							// 宽度
-							tablePr.getTblW().setType(STTblWidth.DXA);
-							tablePr.getTblW().setW(new BigInteger("9000"));
-							// 无边框
-							tablePr.unsetTblBorders();
+							XWPFParagraph newP = cell.addParagraph();
+							newP.getCTP().setPPr(paragraph.getCTP().getPPr());
 							
-							if (table != null) {
-								for (int i = 0; i < list.size(); i ++) {
-									XWPFTableRow row = table.getRow(i);
-									XWPFTableCell cell = row.getCell(0);
-									
-									XWPFParagraph newP = cell.addParagraph();
-									newP.getCTP().setPPr(paragraph.getCTP().getPPr());
-									
-									XWPFRun newR = newP.createRun();
-									newR.setText(list.get(i), 0);
-									
-									newR.setFontFamily(run.getFontFamily());
-									newR.setFontSize(run.getFontSize());
-								}
-							}
-						} else {
-							run.setText("", 0);
+							XWPFRun newR = newP.createRun();
+							newR.setText(list.get(i), 0);
+							
+							newR.setFontFamily(run.getFontFamily());
+							newR.setFontSize(run.getFontSize());
 						}
 					}
 				}
+				
+				key = matcher.replaceAll("");
 			}
+		} else {
+			key = matcher.replaceAll("");
 		}
+		
+		return key;
+	}
+	
+	@SuppressWarnings("unchecked")
+	private String replaceValue(XWPFDocument doc, Object value, XWPFParagraph paragraph, XWPFRun run) {
+		if (value != null) {
+			if (value instanceof String) {
+				return (String) value;
+			} else if (value instanceof List) {
+				if (!ObjectUtils.isEmpty(value)) {
+					List<String> list = (List<String>) value;
+					
+					XWPFTable table = insertNewTable(doc, run, list.size(), 1);
+					// 样式
+					CTTblPr tablePr = getTableCTTblPr(table); 
+					// 宽度
+					tablePr.getTblW().setType(STTblWidth.DXA);
+					tablePr.getTblW().setW(new BigInteger("9000"));
+					// 无边框
+					tablePr.unsetTblBorders();
+					
+					if (table != null) {
+						for (int i = 0; i < list.size(); i ++) {
+							XWPFTableRow row = table.getRow(i);
+							XWPFTableCell cell = row.getCell(0);
+							
+							XWPFParagraph newP = cell.addParagraph();
+							newP.getCTP().setPPr(paragraph.getCTP().getPPr());
+							
+							XWPFRun newR = newP.createRun();
+							newR.setText(list.get(i), 0);
+							
+							newR.setFontFamily(run.getFontFamily());
+							newR.setFontSize(run.getFontSize());
+						}
+					}
+				}
+				
+				return "";
+			}
+		} else {
+			return "";
+		}
+		
+		return "";
 	}
 	
 	/**
