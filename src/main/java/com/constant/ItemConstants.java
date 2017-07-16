@@ -327,6 +327,8 @@ public class ItemConstants {
 	public static final int ITEM_DISPORT_RESULTS = 20;
 	// 装船
 	public static final int LOADING_QUANTITY = 18;
+	
+	public static final int ITEM_Laytime = 359;
 
 	//报关
 	public static final int CUSTOM_DECLARATION = 356;

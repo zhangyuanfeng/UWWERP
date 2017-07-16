@@ -926,6 +926,14 @@ public class StringConstants {
 	public static final String Close = "Close";
 	public static final String Movement_Type = "Movement Type";
 	public static final String Movement_Time = "Movement Time";
+	public static final String Dischange_Port = "Discharge Port";
+	public static final String Dischange_Port_NOR = "Discharge Nor Date";
+	public static final String Dischange_Rate = "Discharge Rate";
+	public static final String LayTime_Start = "Discharge Commenced";
+	public static final String LayTime_End = "Discharge Completed";
+	public static final String LayTime = "Laytime";
+	public static final String LayTime_Allowed = "Laytime Allowed";
+	public static final String CostType = "Cost Type";
 	// ShipCard
 	public static final String Vessel_Movement = "Vessel Movement";
 	public static final String Demurrage_Rate = "Demurrage Rate";
