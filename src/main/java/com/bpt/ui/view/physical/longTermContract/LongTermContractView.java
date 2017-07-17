@@ -20,20 +20,25 @@ import com.bpt.ui.view.physical.longTermContract.detail.LongTermContractAddView;
 import com.bpt.ui.view.physical.longTermContract.search.LongTermContractRequest;
 import com.bpt.ui.view.physical.longTermContract.search.LongTermContractResponse;
 import com.bpt.ui.view.physical.longTermContract.search.LongTermContractSearch;
+import com.bpt.ui.view.report.export.TableExport;
 import com.constant.StringConstants;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.data.util.IndexedContainer;
 import com.vaadin.event.ItemClickEvent;
 import com.vaadin.event.ItemClickEvent.ItemClickListener;
 import com.vaadin.navigator.ViewChangeListener.ViewChangeEvent;
+import com.vaadin.server.FileDownloader;
 import com.vaadin.server.FontAwesome;
+import com.vaadin.server.StreamResource;
 import com.vaadin.server.VaadinSession;
 import com.vaadin.spring.annotation.SpringView;
 import com.vaadin.spring.annotation.UIScope;
+import com.vaadin.ui.Alignment;
 import com.vaadin.ui.Button;
 import com.vaadin.ui.CssLayout;
 import com.vaadin.ui.CustomComponent;
 import com.vaadin.ui.CustomTable;
+import com.vaadin.ui.HorizontalLayout;
 import com.vaadin.ui.CustomTable.ColumnGenerator;
 import com.vaadin.ui.CustomTable.RowHeaderMode;
 import com.vaadin.ui.Label;
@@ -60,6 +65,9 @@ public class LongTermContractView extends CustomComponent implements BaseView {
 	private LongTermContractService longTermContractService;
 	private LongTermContractSearchService longTermContractSearchService;
 	private ContractStatusService contractStatusService;
+	
+	private PagedFilterTable<IndexedContainer> table;
+	private TableExport tableExport;
 	
 	private LongTermContractRequest longTermContractRequest = new LongTermContractRequest();
 
@@ -105,6 +113,8 @@ public class LongTermContractView extends CustomComponent implements BaseView {
 		table.setSizeFull();
 		contentLayout.addComponent(table);
 		contentLayout.setExpandRatio(table, 1.0f);
+		
+		mainLayout.addComponent(buildActionLayout());
 
 		setSizeFull();
 		setCompositionRoot(mainLayout);
@@ -120,7 +130,7 @@ public class LongTermContractView extends CustomComponent implements BaseView {
 	}
 
 	private PagedFilterTable<IndexedContainer> buildPagedFilterTable() {
-		PagedFilterTable<IndexedContainer> table = new PagedFilterTable<IndexedContainer>();
+		table = new PagedFilterTable<IndexedContainer>();
 		table.setSizeFull();
 		table.setFilterBarVisible(true);
 		table.addStyleName("erp-table erp-table-striped");
@@ -345,5 +355,43 @@ public class LongTermContractView extends CustomComponent implements BaseView {
 	@Override
 	public String getParentViewName() {
 		return PhysicalView.PHYSICAL_VIEW;
+	}
+	
+	/**
+	 * 导出按钮
+	 * @return
+	 */
+	private HorizontalLayout buildActionLayout() {
+		HorizontalLayout ActionLayout = new HorizontalLayout();
+		ActionLayout.addStyleName("erp-mb-15");
+		ActionLayout.setWidth("100%");
+		
+		Button export = new Button(StringConstants.Export);
+		ActionLayout.addComponent(export);
+		ActionLayout.setComponentAlignment(export, Alignment.MIDDLE_RIGHT);
+		export.addStyleName("erp-btn erp-primary erp-mr-5");
+		
+		tableExport = context.getBean(TableExport.class);
+		tableExport.initData("LTC Report", table);
+		
+		FileDownloader xlsxDownloader = new FileDownloader(new StreamResource(tableExport, "LTC_Report.xlsx"));
+		xlsxDownloader.extend(export);
+		
+		table.addValueChangeListener(e -> {
+			ActionLayout.removeAllComponents();
+			
+			Button exportBT = new Button(StringConstants.Export);
+			ActionLayout.addComponent(exportBT);
+			ActionLayout.setComponentAlignment(exportBT, Alignment.MIDDLE_RIGHT);
+			exportBT.addStyleName("erp-btn erp-primary erp-mr-5");
+			
+			tableExport.clear();
+			tableExport.initData("LTC Report", table);
+			
+			FileDownloader downloader = new FileDownloader(new StreamResource(tableExport, "LTC_Report.xlsx"));
+			downloader.extend(exportBT);
+		});
+		
+		return ActionLayout;
 	}
 }
