@@ -4,7 +4,12 @@ import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
+import java.math.BigDecimal;
+import java.sql.Timestamp;
+import java.text.DateFormat;
+import java.text.SimpleDateFormat;
 import java.util.Collection;
+import java.util.Date;
 import java.util.HashMap;
 import java.util.Iterator;
 import java.util.List;
@@ -104,8 +109,19 @@ public class TablesExport implements StreamSource {
 					col = 0;
 					for(Object property:titlesProperty){
 						Cell cell = row.createCell(col);
-						if (item.getItemProperty(property).getValue() != null)
-							cell.setCellValue(item.getItemProperty(property).getValue().toString());
+						if (item.getItemProperty(property).getValue() != null){
+							if(item.getItemProperty(property).getValue().getClass()==String.class){
+								cell.setCellValue(item.getItemProperty(property).getValue().toString());
+							}else if(item.getItemProperty(property).getValue().getClass()==Double.class || item.getItemProperty(property).getValue().getClass()==double.class){
+								BigDecimal data = new BigDecimal((Double)item.getItemProperty(property).getValue());
+								cell.setCellValue(data.setScale(2, BigDecimal.ROUND_UP).toString());
+							}else if(item.getItemProperty(property).getValue().getClass()==Date.class || item.getItemProperty(property).getValue().getClass() == Timestamp.class ){
+								SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
+								cell.setCellValue(sdf.format(item.getItemProperty(property).getValue()));
+							}else{
+								cell.setCellValue(item.getItemProperty(property).getValue().toString());
+							}
+						}
 						col++;
 					}
 
