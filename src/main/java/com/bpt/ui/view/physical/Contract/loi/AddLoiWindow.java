@@ -148,8 +148,8 @@ public class AddLoiWindow extends Window {
 		
 		List<Contractresource> contractresourceList = contractresourceService.findByContract(contract);
 		if (!ObjectUtils.isEmpty(contractresourceList)) {
-			Item nominationEvent = ItemEnum.getInstance().VESSEL_NOMINATION.getItem();
-			Item movementEvent = ItemEnum.getInstance().VESSEL_MOVEMENT.getItem();
+			Item nominationEvent = ItemEnum.getInstance().CONTRACT_EVENT_NOMINATION.getItem();
+			Item movementEvent = ItemEnum.getInstance().CONTRACT_EVENT_MOVEMENT.getItem();
 			
 			Set<Integer> lcStatusSet = new HashSet<>();
 			lcStatusSet.add(ItemEnum.getInstance().LC_BANK_CANCEL.getId());
@@ -850,7 +850,7 @@ public class AddLoiWindow extends Window {
 		BeanItemContainer<Company> advisingTradeContainer = new BeanItemContainer<Company>(Company.class);
 		advisingTradeContainer.removeAllItems();
 		
-		List<Company> advisingTradeList = companyService.findByCompanyTypeId(ItemEnum.getInstance().COMMERCIAL_TRADER.getId());
+		List<Company> advisingTradeList = companyService.findByCompanyTypeId(ItemEnum.getInstance().COMPANY_TYPE_COMMERCIAL_TRADER.getId());
 		advisingTradeContainer.addAll(advisingTradeList);
 		
 		// 下家签发

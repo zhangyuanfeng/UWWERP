@@ -246,7 +246,7 @@ public class LoiDetailCard extends CustomComponent {
 		BeanItemContainer<Company> advisingTradeContainer = new BeanItemContainer<Company>(Company.class);
 		advisingTradeContainer.removeAllItems();
 		
-		List<Company> advisingTradeList = companyService.findByCompanyTypeId(ItemEnum.getInstance().COMMERCIAL_TRADER.getId());
+		List<Company> advisingTradeList = companyService.findByCompanyTypeId(ItemEnum.getInstance().COMPANY_TYPE_COMMERCIAL_TRADER.getId());
 		advisingTradeContainer.addAll(advisingTradeList);
 		
 		// 下家接受
