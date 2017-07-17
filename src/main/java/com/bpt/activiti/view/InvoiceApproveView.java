@@ -560,7 +560,10 @@ public class InvoiceApproveView extends CustomComponent implements LinkInvoiceSe
 		List<ContractInvoiceDetail> contractInvoiceDetails = contractInvoiceDetailService.findByContractInvoice(contractInvoice);
 		for(ContractInvoiceDetail contractInvoiceDetail:contractInvoiceDetails){
 			if(contractInvoiceDetail.getContractCost().getContractresource()!=null){
-				resourceNo.append(contractInvoiceDetail.getContractCost().getContractresource().getResourceRef()).append("/");
+				if(contractInvoiceDetail.getContractCost().getContract().getRoleId().getId() == ItemConstants.ITEM_ROLE_BUYER)
+					resourceNo.append(contractInvoiceDetail.getContractCost().getContractresource().getResourceRef()).append("/");
+				else
+					resourceNo.append(contractInvoiceDetail.getContractCost().getContractresource().getCounterpartyResource().getResourceRef()).append("/");
 				// 货种-LC
 				commidityName = contractInvoiceDetail.getContractCost().getContractresource().getCommodity().getShortName();
 				// 船名-LC
@@ -800,7 +803,10 @@ public class InvoiceApproveView extends CustomComponent implements LinkInvoiceSe
 				Contractresource contractresource = invoiceDetail.getContractCost().getContractresource();
 				Label resourceRef;
 				if (contractresource != null) {
-					resourceRef = new Label(invoiceDetail.getContractCost().getContractresource().getResourceRef());
+					if(invoiceDetail.getContractCost().getContract().getRoleId().getId() == ItemConstants.ITEM_ROLE_BUYER)
+						resourceRef = new Label(invoiceDetail.getContractCost().getContractresource().getResourceRef());
+					else
+						resourceRef = new Label(invoiceDetail.getContractCost().getContractresource().getCounterpartyResource().getResourceRef());
 				} else {
 					resourceRef = new Label(invoiceDetail.getContractCost().getContract().getContractId());
 				}

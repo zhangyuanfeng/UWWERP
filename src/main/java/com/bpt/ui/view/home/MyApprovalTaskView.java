@@ -580,7 +580,7 @@ public class MyApprovalTaskView extends CustomComponent implements BaseView,LCFi
 		});
 
 
-		table.setVisibleColumns("taskId","processName","taskName","taskRef","resourceRef","vessel","commidity","eventUser","taskTime","action");
+		table.setVisibleColumns("taskId","processName","taskName","taskRef","resourceRef","vessel","commidity","eventUser","approvedBy","taskTime","action");
 
 		table.setWidth("100%");
 
