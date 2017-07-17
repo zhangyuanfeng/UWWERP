@@ -776,6 +776,10 @@ public class StringConstants {
 	public static final String OPERATION_BUYTOSELL_Report_Query = "reportSql" + File.separator + "operation_buytosell.sql";
     public static final String RESOURCE_BUYTOSELL_Report_Query = "reportSql" + File.separator + "resource_buytosell.sql";
 
+    public static final String PSU_Purchase_Query = "reportSql" + File.separator + "PSU_Purchase.sql";
+    public static final String PSU_Sales_Query = "reportSql" + File.separator + "PSU_Sales.sql";
+    public static final String PSU_Sales_BuyToSell_Query = "reportSql" + File.separator + "PSU_Sales_BuyToSell.sql";
+    
 	public static final String WMT = "WMT";
 	public static final String DMT = "DMT";
 	public static final String WATER = "Moisture";
