@@ -5,6 +5,7 @@ import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
+import java.io.PrintStream;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -44,13 +45,20 @@ public class StreamSourceAsExcelTemplateImpl implements StreamSourceAsExcelTempl
 	private ApplicationContext context;
 	
 	// 记录行中 和并列
-	private List<List<Integer[]>> rowForCombineCellList = new ArrayList<List<Integer[]>>();
+	private List<List<Integer[]>> rowForCombineCellList;
 	// 记录列中 和并行
-	private List<List<Integer[]>> columnForCombineCellList = new ArrayList<List<Integer[]>>();
+//	private List<List<Integer[]>> columnForCombineCellList = new ArrayList<List<Integer[]>>();
 
 	public void initData(Map<String, Object> map, String templateName) {
+		if (this.map != null)
+			this.map.clear();
+		if (this.rowForCombineCellList != null)
+			this.rowForCombineCellList.clear();
+		
 		this.map = map;
 		this.templateName = templateName;
+		
+		rowForCombineCellList = new ArrayList<List<Integer[]>>();
 	}
 
 	@Override
@@ -700,13 +708,13 @@ public class StreamSourceAsExcelTemplateImpl implements StreamSourceAsExcelTempl
 		// 可用的最后一行
 		int lastRowNum = sheet.getLastRowNum();
 		// 可用的最后一列
-		int lastColumnNum = 0;
+//		int lastColumnNum = 0;
 		// 遍历每一行数据, 初始化rowForCombineCellList
 		for (int r = 0; r <= lastRowNum; r ++) {
 			List<Integer[]> rangeCellList = new ArrayList<Integer[]>();
 			
 			rowForCombineCellList.add(rangeCellList);
-			
+/*			
 			// 获取指定数据行
 			Row row = sheet.getRow(r);
 			// 允许为空
@@ -718,15 +726,15 @@ public class StreamSourceAsExcelTemplateImpl implements StreamSourceAsExcelTempl
 			if (lastDataNum > lastColumnNum) {
 				lastColumnNum = lastDataNum;
 			}
-		}
-		
+*/		}
+/*		
 		// 初始化columnForCombineCellList
 		for (int c = 0; c <= lastColumnNum; c ++) {
 			List<Integer[]> rangeCellList = new ArrayList<Integer[]>();
 			
 			columnForCombineCellList.add(rangeCellList);
 		}
-		
+*/		
 		int firstC = 0;
 		int lastC = 0;
 		int firstR = 0;
@@ -743,12 +751,12 @@ public class StreamSourceAsExcelTemplateImpl implements StreamSourceAsExcelTempl
 			
 			Integer[] range = new Integer[]{firstR, lastR, firstC, lastC};
 			rangeCellList.add(range);
-			
+/*			
 			List<Integer[]> rangeRowList = columnForCombineCellList.get(firstC);
 			
 			range = new Integer[]{firstR, lastR, firstC, lastC};
 			rangeRowList.add(range);
-		}
+*/		}
 	}
 	
 	/**
@@ -922,7 +930,11 @@ public class StreamSourceAsExcelTemplateImpl implements StreamSourceAsExcelTempl
 					continue ;
 				}
 				
-				sheet.addMergedRegion(new CellRangeAddress(rangeCell[0], rangeCell[1], rangeCell[2], rangeCell[3]));
+				try {
+					sheet.addMergedRegion(new CellRangeAddress(rangeCell[0], rangeCell[1], rangeCell[2], rangeCell[3]));
+				} catch (IllegalStateException e) {
+					e.printStackTrace();
+				}
 			}
 		}
 	}
