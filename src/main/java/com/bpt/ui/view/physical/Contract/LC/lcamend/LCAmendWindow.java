@@ -670,6 +670,9 @@ public class LCAmendWindow extends Window implements AddLC {
 
 		table.setPageLength(table.getItemIds().size());
 		Double totalAmount = 0.0;
+		for (LcResourceMapping lcresource : LcResourceMappingList) {
+			totalAmount = totalAmount + lcresource.getProvisionalPrice() * lcresource.getQunatity();
+		}
 		// 创建Calendar对象
 		Calendar calendar = Calendar.getInstance();
 		Date first = LcResourceMappingList.get(0).getResource().getLatestShipmentDate();
@@ -677,7 +680,6 @@ public class LCAmendWindow extends Window implements AddLC {
 			calendar.setTime(first);
 
 			for (LcResourceMapping lcresource : LcResourceMappingList) {
-				totalAmount = totalAmount + lcresource.getProvisionalPrice() * lcresource.getQunatity();
 				// 将最早的日期赋值给LatestShipmentDateValue
 				if (calendar.getTime().compareTo(lcresource.getResource().getLatestShipmentDate()) > 0) {
 					first = lcresource.getResource().getLatestShipmentDate();
@@ -687,6 +689,7 @@ public class LCAmendWindow extends Window implements AddLC {
 				LatestShipmentDateValue.setValue(first);
 			}
 		}
+				
 
 		DecimalFormat format = new DecimalFormat("#.00");
 		String sMoney = format.format(totalAmount);
