@@ -241,7 +241,7 @@ public class UpdatePayMentWindow extends Window {
 		gridLayout.addComponent(estimatePaymentDateValue, 1, 3);
 
 		// Payment Date
-		Label PaymentDate = new Label(StringConstants.Payment_Date);
+		Label PaymentDate = new Label(StringConstants.Receive_Date);
 		PaymentDate.addStyleName("erp-control-label");
 		PaymentDateValue = new Label();
 		PaymentDateValue.addStyleName("erp-form-control");
@@ -371,7 +371,7 @@ public class UpdatePayMentWindow extends Window {
 		accountBox.addStyleName("erp-form-control");
 		grid.addComponent(accountBox, 5, 0);
 
-		Label PaymentDate = new Label(StringConstants.Payment_Date);
+		Label PaymentDate = new Label(StringConstants.Receive_Date);
 		PaymentDate.addStyleName("erp-form-label");
 		paymentDateField = new DateField();
 		paymentDateField.addStyleName("erp-form-control");

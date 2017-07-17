@@ -108,7 +108,7 @@ public class MakePaymentSearch extends CustomComponent {
 		table.setColumnHeader("paymentStatus", StringConstants.STATUS);
 		table.setColumnHeader("paymentRole", StringConstants.Payment_Role);
 		table.setColumnHeader("paymentDueDate", StringConstants.PAYMENT_DUE_DATE);
-		table.setColumnHeader("paymentDate", StringConstants.Payment_Date);
+		table.setColumnHeader("paymentDate", StringConstants.Receive_Date);
 		table.setColumnHeader("createDate", StringConstants.Creat_Date);
 		table.setColumnHeader("createBy", StringConstants.Requestor);
 		table.setColumnHeader("detail", StringConstants.Detail);
