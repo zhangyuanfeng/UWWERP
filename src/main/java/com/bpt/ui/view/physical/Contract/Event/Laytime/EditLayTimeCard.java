@@ -271,7 +271,9 @@ public class EditLayTimeCard  extends CustomComponent implements ShipSubmitAfter
 		
 		demurrageLabel.setValue(contractShipmentEvent.getContractresource().getDemurrageRate());
 		turnTimeLabel.setValue(contractShipmentEvent.getContractresource().getTurntime());
-		disportRateLabel.setValue(contractShipmentEvent.getDischargeRate().toString());
+		if(contractShipmentEvent.getDischargeRate()!=null){
+			disportRateLabel.setValue(contractShipmentEvent.getDischargeRate().toString());
+		}
 	}
 
 	private GridLayout buildInfoLayout() {
