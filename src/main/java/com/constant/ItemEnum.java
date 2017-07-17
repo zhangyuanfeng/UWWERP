@@ -27,7 +27,12 @@ public class ItemEnum {
 	public Content COST_TYPE_SIZE_ADJUSTMENT = new Content ("Size Adjustment","Commodity Cost Type");
 	public Content COST_TYPE_FE_ADJUSTMENT = new Content ("Fe Adjustment","Commodity Cost Type");
 
-	
+	//Inv Status
+	public Content INV_STATUS_Completed = new Content ("Completed","Invoice Status");
+	public Content INV_STATUS_Approved = new Content ("Approved","Invoice Status");
+	public Content INV_STATUS_Received = new Content ("Received","Invoice Status");
+	public Content INV_STATUS_Sent = new Content ("Sent","Invoice Status");
+	public Content INV_STATUS_Confirmed = new Content ("Customer Confirmed","Invoice Status");
 	
 	//INV TYPE
 	public Content INV_TYPE_ADVANCE = new Content ("Advance Invoice","Invoice Type");
@@ -41,6 +46,7 @@ public class ItemEnum {
 	
 	//Contract Event
 	public Content CONTRACT_EVENT_ADVANCE = new Content ("Vessel Nomination","Contract Event");
+	
 	
 	
 	@Autowired
