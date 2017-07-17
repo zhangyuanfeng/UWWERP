@@ -200,6 +200,8 @@ public class EditCompanyWindowImpl extends Window implements EditCompanyWindow {
 		companyAddressLabel.addStyleName("erp-form-label");
 		companyAddress = new TextField();
 		companyAddress.setWidth("250px");
+		companyAddress.setRequired(true);
+		companyAddress.setRequiredError("The Company Address can not be null.");
 		companyAddress.addValidator(new StringLengthValidator("The Company Address must be 1-255 characters.", 0, 255, true));
 		
 		Label companyPhoneLabel=new Label(StringConstants.COMPANY_PHONE);	
@@ -549,7 +551,15 @@ public class EditCompanyWindowImpl extends Window implements EditCompanyWindow {
 			}else{			
 				companyName.removeStyleName("erp-form-group error");
 			}
-		}		
+		}	
+		
+		if(StringUtils.isTrimEmpty(companyAddress.getValue())){
+			companyAddress.addStyleName("erp-form-group error");
+			NotificationUtil.error("The Company Address can not be null.");
+			flag = false;
+		}else{
+			companyAddress.removeStyleName("erp-form-group error");
+		}
 
 		return flag;		
 	}
