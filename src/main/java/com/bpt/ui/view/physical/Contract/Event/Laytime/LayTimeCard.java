@@ -427,8 +427,8 @@ public class LayTimeCard extends CustomComponent {
 		costType.setItemCaptionPropertyId("name");
 		BeanItemContainer<Item> costValueContainer = new BeanItemContainer<Item>(Item.class);
 		costType.setContainerDataSource(costValueContainer);
-		costValueContainer.addItem(ItemEnum.getInstance().COST_TYPE_Demurrage.getItem());
-		costValueContainer.addItem(ItemEnum.getInstance().COST_TYPE_Despatch.getItem());
+		costValueContainer.addItem(ItemEnum.getInstance().OTHER_COST_TYPE_DEMURRAGE.getItem());
+		costValueContainer.addItem(ItemEnum.getInstance().OTHER_COST_TYPE_DESPATCH.getItem());
 		mainInfo.addComponent(costType, 1, 5);
 		
 		Label cost = new Label(StringConstants.Cost);
@@ -604,7 +604,7 @@ public class LayTimeCard extends CustomComponent {
 		contractShipmentNorEvent.setEventTime(disportNorLabel.getValue());
 		contractShipmentNorEvent.setVessel(ship);
 		contractShipmentNorEvent.setEventName(ItemEnum.getInstance().CONTRACT_EVENT_DISCHARGE_NOR.getName());
-		contractShipmentNorEvent.setEventId(ItemEnum.getInstance().CONTRACT_EVENT_Movement.getItem());
+		contractShipmentNorEvent.setEventId(ItemEnum.getInstance().CONTRACT_EVENT_MOVEMENT.getItem());
 		contractShipmentNorEvent.setSubeventType(ItemEnum.getInstance().CONTRACT_EVENT_DISCHARGE_NOR.getItem());
 		
 		contractShipmentEventService.save(contractShipmentNorEvent);

@@ -251,8 +251,9 @@ public class MyApprovalTaskView extends CustomComponent implements BaseView,LCFi
 								resourceNameSet.add(contractresource.getCommodity().getShortName());
 							}
 							// 船名-LC
-							List<ContractShipmentEvent> contractShipmentEvents = 
-									contractShipmentEventService.findByContractresourceAndEventId(contractresource, ItemEnum.getInstance().CONTRACT_EVENT_Nomination.getItem());
+							List<ContractShipmentEvent> contractShipmentEvents = 							
+									contractShipmentEventService.findByContractresourceAndEventId(contractresource, ItemEnum.getInstance().CONTRACT_EVENT_NOMINATION.getItem());
+
 							if(contractShipmentEvents.size() >0){
 								ContractShipmentEvent contractShipmentEvent = contractShipmentEvents.get(0);
 								if(contractShipmentEvent.getVessel()!=null){
@@ -283,7 +284,8 @@ public class MyApprovalTaskView extends CustomComponent implements BaseView,LCFi
 					// 船       名-Cost
 					// 船名-LC
 					List<ContractShipmentEvent> contractShipmentEvents = 
-							contractShipmentEventService.findByContractresourceAndEventId(contractCost.getContractresource(), ItemEnum.getInstance().CONTRACT_EVENT_Nomination.getItem());
+							contractShipmentEventService.findByContractresourceAndEventId(contractCost.getContractresource(), ItemEnum.getInstance().CONTRACT_EVENT_NOMINATION.getItem());
+
 					if(contractShipmentEvents.size() >0){
 						ContractShipmentEvent contractShipmentEvent = contractShipmentEvents.get(0);
 						if(contractShipmentEvent.getVessel()!=null){
@@ -318,8 +320,9 @@ public class MyApprovalTaskView extends CustomComponent implements BaseView,LCFi
 						}
 						// 船名-LC
 						// 船名-LC
-						List<ContractShipmentEvent> contractShipmentEvents = 
-								contractShipmentEventService.findByContractresourceAndEventId(tmp, ItemEnum.getInstance().CONTRACT_EVENT_Nomination.getItem());
+						List<ContractShipmentEvent> contractShipmentEvents = 								
+								contractShipmentEventService.findByContractresourceAndEventId(tmp, ItemEnum.getInstance().CONTRACT_EVENT_NOMINATION.getItem());
+
 						if(contractShipmentEvents.size() >0){
 							ContractShipmentEvent contractShipmentEvent = contractShipmentEvents.get(0);
 							if(contractShipmentEvent.getVessel()!=null){
@@ -369,8 +372,10 @@ public class MyApprovalTaskView extends CustomComponent implements BaseView,LCFi
 							}
 							// 船名-LC
 							// 船名-LC
-							List<ContractShipmentEvent> contractShipmentEvents = 
-									contractShipmentEventService.findByContractresourceAndEventId(tmp, ItemEnum.getInstance().CONTRACT_EVENT_Nomination.getItem());
+
+							List<ContractShipmentEvent> contractShipmentEvents = 									
+									contractShipmentEventService.findByContractresourceAndEventId(tmp, ItemEnum.getInstance().CONTRACT_EVENT_NOMINATION.getItem());
+
 							if(contractShipmentEvents.size() >0){
 								ContractShipmentEvent contractShipmentEvent = contractShipmentEvents.get(0);
 								if(contractShipmentEvent.getVessel()!=null){
@@ -413,8 +418,10 @@ public class MyApprovalTaskView extends CustomComponent implements BaseView,LCFi
 						// 货种-LC
 						commidityName = tmp.getCommodity().getShortName();
 						// 船名-LC
-						List<ContractShipmentEvent> contractShipmentEvents = 
-								contractShipmentEventService.findByContractresourceAndEventId(tmp, ItemEnum.getInstance().CONTRACT_EVENT_Nomination.getItem());
+
+						List<ContractShipmentEvent> contractShipmentEvents = 							
+								contractShipmentEventService.findByContractresourceAndEventId(tmp, ItemEnum.getInstance().CONTRACT_EVENT_NOMINATION.getItem());
+
 						if(contractShipmentEvents.size() >0){
 							ContractShipmentEvent contractShipmentEvent = contractShipmentEvents.get(0);
 							if(contractShipmentEvent.getVessel()!=null){
@@ -470,8 +477,10 @@ public class MyApprovalTaskView extends CustomComponent implements BaseView,LCFi
 							}
 							// 船名-LC
 							// 船名-LC
-							List<ContractShipmentEvent> contractShipmentEvents = 
-									contractShipmentEventService.findByContractresourceAndEventId(tmp, ItemEnum.getInstance().CONTRACT_EVENT_Nomination.getItem());
+
+							List<ContractShipmentEvent> contractShipmentEvents = 									
+									contractShipmentEventService.findByContractresourceAndEventId(tmp, ItemEnum.getInstance().CONTRACT_EVENT_NOMINATION.getItem());
+
 							if(contractShipmentEvents.size() >0){
 								ContractShipmentEvent contractShipmentEvent = contractShipmentEvents.get(0);
 								if(contractShipmentEvent.getVessel()!=null){
@@ -580,7 +589,7 @@ public class MyApprovalTaskView extends CustomComponent implements BaseView,LCFi
 		});
 
 
-		table.setVisibleColumns("taskId","processName","taskName","taskRef","resourceRef","vessel","commidity","eventUser","taskTime","action");
+		table.setVisibleColumns("taskId","processName","taskName","taskRef","resourceRef","vessel","commidity","eventUser","approvedBy","taskTime","action");
 
 		table.setWidth("100%");
 

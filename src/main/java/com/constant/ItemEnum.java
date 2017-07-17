@@ -11,7 +11,7 @@ public class ItemEnum {
 
 	private static final ItemEnum INSTANCE = new ItemEnum();
 	
-	// naming convention <group name>_<item name>
+	// naming convention <item name>_<group name>
 	//Commodity COST TYPE
 	public Content COST_TYPE_PROVISIONAL = new Content ("Provisional Price Cost","Commodity Cost Type");
 	public Content COST_TYPE_PRICE_ADJUSTMENT = new Content ("Price Adjustment Cost","Commodity Cost Type");
@@ -25,8 +25,11 @@ public class ItemEnum {
 	public Content COST_TYPE_LUMP_PREMIUM = new Content ("Lump Premium","Commodity Cost Type");
 	public Content COST_TYPE_NI_ADJUSTMENT = new Content ("Ni Adjustment","Commodity Cost Type");
 	public Content COST_TYPE_SIZE_ADJUSTMENT = new Content ("Size Adjustment","Commodity Cost Type");
-	public Content COST_TYPE_Demurrage = new Content ("Demurrage","Other Cost Type");
-	public Content COST_TYPE_Despatch = new Content ("Despatch","Other Cost Type");
+
+
+	public Content COST_TYPE_FE_ADJUSTMENT = new Content ("Fe Adjustment","Commodity Cost Type");
+
+
 	//Other Cost Type
 	public Content OTHER_COST_TYPE_COMMISSION_FEE = new Content("Commission Fee","Other Cost Type");
 	public Content OTHER_COST_TYPE_FREIGHT = new Content ("Freight","Other Cost Type");
@@ -62,25 +65,11 @@ public class ItemEnum {
 	public Content PRICE_COMPONENT_TYPE_QUANTITY_COMPONENT = new Content ("Quantity Component","Price Component Type");
 	
 	//Contract Event
-	public Content CONTRACT_EVENT_Nomination = new Content ("Vessel Nomination","Contract Event");
+	public Content CONTRACT_EVENT_NOMINATION = new Content ("Vessel Nomination","Contract Event");
 	public Content CONTRACT_EVENT_LAYTIME = new Content ("Laytime","Contract Event");
-	public Content CONTRACT_EVENT_Movement = new Content ("Vessel Movement","Contract Event");
-	// Company Type
-	public Content COMMERCIAL_TRADER = new Content ("Commercial Trader", "Company Type");
-	
-	public Content CONTRACT_EVENT_DISCHARGE_NOR = new Content ("Discharge Port Nor","Vessel Movement Type");
-	// Contract Event
-	public Content VESSEL_NOMINATION = new Content ("Vessel Nomination", "Contract Event");
-	public Content VESSEL_MOVEMENT = new Content ("Vessel Movement", "Contract Event");
-	
-	public Content CONTRACT_COST_STATUS_DRAFT = new Content ("Draft","Cost Status");
-	
-	public Content CONTRACT_COST_STAGE_OTHER = new Content ("Others","Cost Stage");
-	
-	public Content CURRENCY_USD = new Content ("USD","Currency Type");
-	
-	public Content CONTRACT_COST_ROLE_AP = new Content ("AP","Payment Role");
-	public Content CONTRACT_COST_ROLE_AR = new Content ("AR","Payment Role");
+
+	public Content CONTRACT_EVENT_MOVEMENT = new Content ("Vessel Movement","Contract Event");
+
 	
 	// L/C Status
 	public Content LC_BANK_CANCEL = new Content ("Cancel", "L/C Status");
@@ -122,6 +111,20 @@ public class ItemEnum {
 	public Content PAYMENT_STATUS_REJECTED = new Content("Rejected","Payment Status");
 	public Content PAYMENT_STATUS_CANCEL = new Content("Cancel","Payment Status");
 	public Content PAYMENT_STATUS_RECEIVED = new Content("Recieved","Payment Status");
+
+
+	public Content CONTRACT_EVENT_DISCHARGE_NOR = new Content ("Discharge Port Nor","Vessel Movement Type");
+	
+	public Content CONTRACT_COST_STATUS_DRAFT = new Content ("Draft","Cost Status");
+	
+	public Content CONTRACT_COST_STAGE_OTHER = new Content ("Others","Cost Stage");
+	
+	public Content CURRENCY_USD = new Content ("USD","Currency Type");
+	
+	public Content CONTRACT_COST_ROLE_AP = new Content ("AP","Payment Role");
+	public Content CONTRACT_COST_ROLE_AR = new Content ("AR","Payment Role");
+
+
 	
 	@Autowired
 	private ItemService itemSvc;
