@@ -372,6 +372,7 @@ public class MyApprovalTaskView extends CustomComponent implements BaseView,LCFi
 							}
 							// 船名-LC
 							// 船名-LC
+
 							List<ContractShipmentEvent> contractShipmentEvents = 									
 									contractShipmentEventService.findByContractresourceAndEventId(tmp, ItemEnum.getInstance().CONTRACT_EVENT_NOMINATION.getItem());
 
@@ -417,6 +418,7 @@ public class MyApprovalTaskView extends CustomComponent implements BaseView,LCFi
 						// 货种-LC
 						commidityName = tmp.getCommodity().getShortName();
 						// 船名-LC
+
 						List<ContractShipmentEvent> contractShipmentEvents = 							
 								contractShipmentEventService.findByContractresourceAndEventId(tmp, ItemEnum.getInstance().CONTRACT_EVENT_NOMINATION.getItem());
 
@@ -475,6 +477,7 @@ public class MyApprovalTaskView extends CustomComponent implements BaseView,LCFi
 							}
 							// 船名-LC
 							// 船名-LC
+
 							List<ContractShipmentEvent> contractShipmentEvents = 									
 									contractShipmentEventService.findByContractresourceAndEventId(tmp, ItemEnum.getInstance().CONTRACT_EVENT_NOMINATION.getItem());
 
@@ -586,7 +589,7 @@ public class MyApprovalTaskView extends CustomComponent implements BaseView,LCFi
 		});
 
 
-		table.setVisibleColumns("taskId","processName","taskName","taskRef","resourceRef","vessel","commidity","eventUser","taskTime","action");
+		table.setVisibleColumns("taskId","processName","taskName","taskRef","resourceRef","vessel","commidity","eventUser","approvedBy","taskTime","action");
 
 		table.setWidth("100%");
 

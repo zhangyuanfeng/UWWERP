@@ -1263,6 +1263,7 @@ public class StringConstants {
 	public static final String My_Notice_Task = "Notice";
 	public static final String My_REMIND_Task = "Remind Task";
 	public static final String Submit_By = "Submit By";
+	public static final String Reject_By = "Reject By";
 	public static final String Task_Time = "Task Time";
 	public static final String Reject_Time = "Rejected Time";
 	public static final String Approval_Time = "Approval Time";

@@ -26,7 +26,9 @@ public class ItemEnum {
 	public Content COST_TYPE_NI_ADJUSTMENT = new Content ("Ni Adjustment","Commodity Cost Type");
 	public Content COST_TYPE_SIZE_ADJUSTMENT = new Content ("Size Adjustment","Commodity Cost Type");
 
+
 	public Content COST_TYPE_FE_ADJUSTMENT = new Content ("Fe Adjustment","Commodity Cost Type");
+
 
 	//Other Cost Type
 	public Content OTHER_COST_TYPE_COMMISSION_FEE = new Content("Commission Fee","Other Cost Type");
@@ -65,6 +67,7 @@ public class ItemEnum {
 	//Contract Event
 	public Content CONTRACT_EVENT_NOMINATION = new Content ("Vessel Nomination","Contract Event");
 	public Content CONTRACT_EVENT_LAYTIME = new Content ("Laytime","Contract Event");
+
 	public Content CONTRACT_EVENT_MOVEMENT = new Content ("Vessel Movement","Contract Event");
 
 	
@@ -109,6 +112,7 @@ public class ItemEnum {
 	public Content PAYMENT_STATUS_CANCEL = new Content("Cancel","Payment Status");
 	public Content PAYMENT_STATUS_RECEIVED = new Content("Recieved","Payment Status");
 
+
 	public Content CONTRACT_EVENT_DISCHARGE_NOR = new Content ("Discharge Port Nor","Vessel Movement Type");
 	
 	public Content CONTRACT_COST_STATUS_DRAFT = new Content ("Draft","Cost Status");
@@ -119,6 +123,7 @@ public class ItemEnum {
 	
 	public Content CONTRACT_COST_ROLE_AP = new Content ("AP","Payment Role");
 	public Content CONTRACT_COST_ROLE_AR = new Content ("AR","Payment Role");
+
 
 	
 	@Autowired

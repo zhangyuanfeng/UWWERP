@@ -248,8 +248,10 @@ public class MyRejectTaskView extends CustomComponent implements BaseView,LCFina
 								resourceNameSet.add(contractresource.getCommodity().getShortName());
 							}
 							// 船名-LC
+
 							List<ContractShipmentEvent> contractShipmentEvents = 						
 									contractShipmentEventService.findByContractresourceAndEventId(contractresource, ItemEnum.getInstance().CONTRACT_EVENT_NOMINATION.getItem());
+
 
 							if(contractShipmentEvents.size() >0){
 								ContractShipmentEvent contractShipmentEvent = contractShipmentEvents.get(0);
@@ -281,7 +283,9 @@ public class MyRejectTaskView extends CustomComponent implements BaseView,LCFina
 					// 船       名-Cost
 					// 船名-LC
 					List<ContractShipmentEvent> contractShipmentEvents = 
+
 							contractShipmentEventService.findByContractresourceAndEventId(contractCost.getContractresource(), ItemEnum.getInstance().CONTRACT_EVENT_NOMINATION.getItem());
+
 
 					if(contractShipmentEvents.size() >0){
 						ContractShipmentEvent contractShipmentEvent = contractShipmentEvents.get(0);
@@ -319,6 +323,7 @@ public class MyRejectTaskView extends CustomComponent implements BaseView,LCFina
 						// 船名-LC
 						List<ContractShipmentEvent> contractShipmentEvents = 
 											contractShipmentEventService.findByContractresourceAndEventId(tmp, ItemEnum.getInstance().CONTRACT_EVENT_NOMINATION.getItem());
+
 
 						if(contractShipmentEvents.size() >0){
 							ContractShipmentEvent contractShipmentEvent = contractShipmentEvents.get(0);
@@ -475,6 +480,7 @@ public class MyRejectTaskView extends CustomComponent implements BaseView,LCFina
 							List<ContractShipmentEvent> contractShipmentEvents = 
 									contractShipmentEventService.findByContractresourceAndEventId(tmp, ItemEnum.getInstance().CONTRACT_EVENT_NOMINATION.getItem());
 
+
 							if(contractShipmentEvents.size() >0){
 								ContractShipmentEvent contractShipmentEvent = contractShipmentEvents.get(0);
 								if(contractShipmentEvent.getVessel()!=null){
@@ -503,6 +509,8 @@ public class MyRejectTaskView extends CustomComponent implements BaseView,LCFina
 			taskRespond.setVessel(vesselName);
 			// 货种
 			taskRespond.setCommidity(commidityName);
+			
+			taskRespond.setApprovedBy(task.getAssignee());
 			
 			//taskTime
 			taskRespond.setTaskTime(task.getCreateTime());
@@ -558,6 +566,7 @@ public class MyRejectTaskView extends CustomComponent implements BaseView,LCFina
 		table.setColumnHeader("taskRef",StringConstants.Task_Reference);
 		table.setColumnHeader("taskTime",StringConstants.Reject_Time);	
 		table.setColumnHeader("eventUser",StringConstants.Submit_By);
+		table.setColumnHeader("approvedBy",StringConstants.Reject_By);
 		table.setColumnHeader("resourceRef",StringConstants.RESOURCE_REF);
 		table.setColumnHeader("vessel",StringConstants.Vessel);
 		table.setColumnHeader("commidity",StringConstants.COMMODITY);
@@ -579,7 +588,7 @@ public class MyRejectTaskView extends CustomComponent implements BaseView,LCFina
 			}
 		});
 		
-		table.setVisibleColumns("taskId","processName","taskName","taskRef","resourceRef","vessel","commidity","eventUser","taskTime","action");
+		table.setVisibleColumns("taskId","processName","taskName","taskRef","resourceRef","vessel","commidity","eventUser","approvedBy","taskTime","action");
 		table.setWidth("100%");
 
 		return table;
