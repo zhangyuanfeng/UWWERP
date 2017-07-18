@@ -64,11 +64,16 @@ public class ItemEnum {
 	
 	public Content PRICE_COMPONENT_TYPE_QUANTITY_COMPONENT = new Content ("Quantity Component","Price Component Type");
 	
+
 	//Contract Event
 	public Content CONTRACT_EVENT_NOMINATION = new Content ("Vessel Nomination","Contract Event");
 	public Content CONTRACT_EVENT_LAYTIME = new Content ("Laytime","Contract Event");
 
 	public Content CONTRACT_EVENT_MOVEMENT = new Content ("Vessel Movement","Contract Event");
+
+	
+	public Content LOI = new Content ("LOI", "Contract Event");
+	public Content CONTRACT_CREATE = new Content ("Contract Create", "Contract Event");
 
 	
 	// L/C Status
@@ -79,7 +84,7 @@ public class ItemEnum {
 	public Content LOI_STATUS_CONFIRM = new Content ("Confirm", "LOI Status");
 	public Content LOI_STATUS_DRAFT = new Content ("Draft", "LOI Status");
 
-		//Company Type
+	//Company Type
 	public Content COMPANY_TYPE_COMMERCIAL_TRADER = new Content ("Commercial Trader","Company Type");
 	
 	//Contract Payment Term
@@ -125,6 +130,12 @@ public class ItemEnum {
 	public Content CONTRACT_COST_ROLE_AR = new Content ("AR","Payment Role");
 
 
+	
+	// Invoice Status
+	public Content INVOICE_STATUS_APPROVED = new Content("Approved","Invoice Status");
+	
+	// Contract Role
+	public Content CONTRACT_ROLE_SELLER = new Content("Sell","Contract Role");
 	
 	@Autowired
 	private ItemService itemSvc;
