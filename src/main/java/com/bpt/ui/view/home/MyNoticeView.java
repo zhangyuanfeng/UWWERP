@@ -199,8 +199,18 @@ public class MyNoticeView extends CustomComponent implements BaseView, LCFinance
 						NoticeView view = (NoticeView) UI.getCurrent().getNavigator().getCurrentView();
 						view.initData(elementData);
 					}else if (taskRespond.getProcessName().startsWith("Notice of Approve")) {
-						taskService.claim(taskRespond.getTaskId(), getCurrentUser().getUserid());
-						taskService.complete(taskRespond.getTaskId());
+						TaskQuery usertask = taskService.createTaskQuery().taskCandidateUser((String) user.getUserid());
+						List<Task> listApproveTask = new Vector<Task>();
+						for (Task task : usertask.list()) {
+							ProcessDefinition processDefinition = repositoryService.createProcessDefinitionQuery()
+									.processDefinitionId(task.getTaskDefinitionKey()).singleResult();
+							if (processDefinition.getName().startsWith("Notice of Approve")) {
+								taskService.claim(task.getId(), getCurrentUser().getUserid());
+								taskService.complete(task.getId());
+								UI.getCurrent().getNavigator().navigateTo(MarketElementTmpApproval.MARK_ETELEMENT_TMP_APPROVAL);
+							}
+						}
+
 						UI.getCurrent().getNavigator().navigateTo(MarketElementTmpApproval.MARK_ETELEMENT_TMP_APPROVAL);
 					}
 				});
