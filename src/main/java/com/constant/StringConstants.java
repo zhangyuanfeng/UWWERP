@@ -758,6 +758,14 @@ public class StringConstants {
 	public static final String BUSS_DEPARTMENT = "Business Department";
 
 	public static final String FINANCE_DEPARTMENT = "Finance Department";
+	
+	public static final String RISK_DEPARTMENT = "Risk Department";
+	
+	public static final String FINANCE_TEAM = "PSU财务部";
+	
+	public static final String RISK_TEAM = "PSU综合部";
+	public static final String MARKET_APPROVAL = "市场数据审批";
+	public static final String SHIP_APPROVAL = "航运数据审批";
 
 	public static final String COMPANY_MANAGER = "Company Manager";
 	// report所用sql
@@ -775,6 +783,9 @@ public class StringConstants {
 
 	public static final String OPERATION_BUYTOSELL_Report_Query = "reportSql" + File.separator + "operation_buytosell.sql";
     public static final String RESOURCE_BUYTOSELL_Report_Query = "reportSql" + File.separator + "resource_buytosell.sql";
+    
+    public static final String OPERATION_PORT_Report_Query = "reportSql" + File.separator + "operation_port.sql";
+    public static final String RESOURCE_PORT_Report_Query = "reportSql" + File.separator + "resource_port.sql";
 
 	public static final String WMT = "WMT";
 	public static final String DMT = "DMT";
@@ -926,6 +937,14 @@ public class StringConstants {
 	public static final String Close = "Close";
 	public static final String Movement_Type = "Movement Type";
 	public static final String Movement_Time = "Movement Time";
+	public static final String Dischange_Port = "Discharge Port";
+	public static final String Dischange_Port_NOR = "Discharge Nor Date";
+	public static final String Dischange_Rate = "Discharge Rate";
+	public static final String LayTime_Start = "Discharge Commenced";
+	public static final String LayTime_End = "Discharge Completed";
+	public static final String LayTime = "Laytime";
+	public static final String LayTime_Allowed = "Laytime Allowed";
+	public static final String CostType = "Cost Type";
 	// ShipCard
 	public static final String Vessel_Movement = "Vessel Movement";
 	public static final String Demurrage_Rate = "Demurrage Rate";
@@ -1012,6 +1031,7 @@ public class StringConstants {
 	public static final String Edit_Details = "Edit Details";
 	public static final String Finance = "Finance";
 	public static final String LC_SHORT_DESC = "L/C Short Desc.";
+	public static final String LC_AMEND_NO = "L/C Amend No.";
 	public static final String LC_Type = "L/C Type";
 	public static final String Issuing_Bank = "Issuing Bank";
 	public static final String Date_of_Issue = "Date of Issue";
@@ -1243,6 +1263,7 @@ public class StringConstants {
 	public static final String My_Notice_Task = "Notice";
 	public static final String My_REMIND_Task = "Remind Task";
 	public static final String Submit_By = "Submit By";
+	public static final String Reject_By = "Reject By";
 	public static final String Task_Time = "Task Time";
 	public static final String Reject_Time = "Rejected Time";
 	public static final String Approval_Time = "Approval Time";
@@ -1342,6 +1363,7 @@ public class StringConstants {
 	public static final String Download_File = "Download File";
 	public static final String Est_Payment_Date = "Est Payment Date:";
 	public static final String CONTRACT_CREATE = "Contract Value";
+	public static final String ALL_BL_VALUE = "All BL Value";
 	public static final String BL = "B/L";
 	public static final String LP_MOISTURE = "LP_Moisture";
 
@@ -1398,7 +1420,15 @@ public class StringConstants {
 
 	//Cost加总金额
 	public static final String Cost_Amount = "Cost Total Amount";
+
+	
+	public static final String ORIGINAL = "Original";
+	public static final String CURRENT = "Current";
+	
+	public static final String SYSTEM = "System";
+
 	
 	public static final String No_Insurance = "No Insurance";
 	
+
 }

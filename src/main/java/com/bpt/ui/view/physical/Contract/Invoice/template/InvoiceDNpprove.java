@@ -67,11 +67,8 @@ public class InvoiceDNpprove {
 			main.put("${currency}", invoice.getCurrency().getName());
 		
 		// Cost
-		Map<String, List<Map<String, String>>> costList = new HashMap<>();
-		map.put("costList", costList);
-		
 		List<Map<String, String>> costTmpList = new ArrayList<>();
-		costList.put("costList", costTmpList);
+		map.put("costList", costTmpList);
 		
 		BigDecimal totalAmount = new BigDecimal(0);
 				

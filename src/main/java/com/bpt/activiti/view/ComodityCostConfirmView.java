@@ -2,6 +2,7 @@ package com.bpt.activiti.view;
 
 import java.math.BigDecimal;
 import java.text.DecimalFormat;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.StringTokenizer;
 import java.util.Vector;
@@ -17,7 +18,10 @@ import com.bpt.entity.ContractCostDetail;
 import com.bpt.entity.ContractCostPriceDetail;
 import com.bpt.entity.ContractResourcePrice;
 import com.bpt.entity.ContractShipmentEvent;
+import com.bpt.entity.Contractresource;
+import com.bpt.entity.Ladingbill;
 import com.bpt.entity.PriceIndex;
+import com.bpt.service.BLResourceMappingService;
 import com.bpt.service.ContractCostDetailService;
 import com.bpt.service.ContractCostPriceDetailService;
 import com.bpt.service.ContractresourcePriceService;
@@ -69,6 +73,7 @@ public class ComodityCostConfirmView extends CustomComponent {
 	private PriceIndexService priceComponentService;
 
 	private ContractCostDetailService contractCostDetailService;
+	private BLResourceMappingService blResourceMappingService;
 
 	private ContractresourcePriceService contractresourcePriceService;
 
@@ -87,9 +92,10 @@ public class ComodityCostConfirmView extends CustomComponent {
 	private Label resourceRefVal;
 	private Label vesselVal;
 	private Label commidityVal;
+
 	public ComodityCostConfirmView(@Autowired ApplicationContext context) {
 		super(); // Set window caption
-
+		blResourceMappingService = context.getBean(BLResourceMappingService.class);
 		priceComponentService = context.getBean(PriceIndexService.class);
 
 		contractCostDetailService = context.getBean(ContractCostDetailService.class);
@@ -120,22 +126,22 @@ public class ComodityCostConfirmView extends CustomComponent {
 			UI.getCurrent().addWindow(window);
 		});
 		/**
-		 *  显示资源号，船名，货物的布局
+		 * 显示资源号，船名，货物的布局
 		 */
-		GridLayout headgridLayout = new GridLayout(6,1);
+		GridLayout headgridLayout = new GridLayout(6, 1);
 		headgridLayout.addStyleName("erp-form-view");
 		headgridLayout.setWidth("100%");
-		Label resourceRef = new Label(StringConstants.RESOURCE_REF+":");
+		Label resourceRef = new Label(StringConstants.RESOURCE_REF + ":");
 		resourceRef.addStyleName("erp-control-label erp-txt-orange erp-fb");
 		resourceRefVal = new Label();
 		resourceRefVal.addStyleName("erp-form-control");
 
-		Label vessel = new  Label(StringConstants.Vessel+":");
+		Label vessel = new Label(StringConstants.Vessel + ":");
 		vessel.addStyleName("erp-control-label erp-txt-orange erp-fb");
 		vesselVal = new Label();
 		vesselVal.addStyleName("erp-form-control");
 
-		Label commidity = new Label(StringConstants.COMMODITY+":");
+		Label commidity = new Label(StringConstants.COMMODITY + ":");
 		commidity.addStyleName("erp-control-label erp-txt-orange erp-fb");
 		commidityVal = new Label();
 		commidityVal.addStyleName("erp-form-control");
@@ -317,7 +323,7 @@ public class ComodityCostConfirmView extends CustomComponent {
 		pricetable.addGeneratedColumn("calculateUnitValue", new ColumnGenerator() {
 
 			@Override
-			public Object generateCell(Table source, Object itemId, Object columnId) {				
+			public Object generateCell(Table source, Object itemId, Object columnId) {
 				ContractCostDetail costDetail = (ContractCostDetail) itemId;
 				return source.getItem(itemId).getItemProperty(columnId).getValue();
 
@@ -350,7 +356,8 @@ public class ComodityCostConfirmView extends CustomComponent {
 
 				if (contractResourcePrice == null)
 					return null;
-
+				String QuantityPeriod = contractCost.getQuantityPeriodName();
+				
 				HorizontalLayout operationLayout = new HorizontalLayout();
 				Button componentDetail = new Button(StringConstants.Detail);
 				componentDetail.addStyleName("link erp-txt-blue");
@@ -359,7 +366,9 @@ public class ComodityCostConfirmView extends CustomComponent {
 					ViewPriceComponentDetailWindow viewPriceComponentDetailWindow = new ViewPriceComponentDetailWindow(
 							context, false);
 					viewPriceComponentDetailWindow.setWidth("1000");
-					viewPriceComponentDetailWindow.initData(contractResourcePrice, ParameterPeriod, QuantityPeriod);
+					List<String> auantityPeriods = getQuantityPeriod(QuantityPeriod, contractResourcePrice.getContractResource());
+					viewPriceComponentDetailWindow.initData(contractResourcePrice, ParameterPeriod, QuantityPeriod,
+							auantityPeriods);
 					UI.getCurrent().addWindow(viewPriceComponentDetailWindow);
 
 				});
@@ -370,9 +379,7 @@ public class ComodityCostConfirmView extends CustomComponent {
 		pricetable.setVisibleColumns("componentName", "componentDetail", "precision", "uom", "calculateFormula",
 				"calculateUnitValue", "calculateTotalValue", "action");
 
-
 		mainLayout.addComponent(pricetable);
-
 
 		changedValueTable.setWidth("100%");
 		changedValueTable.setCaption("The changed value of Price Index");
@@ -405,12 +412,25 @@ public class ComodityCostConfirmView extends CustomComponent {
 		setCompositionRoot(panel);
 	}
 
+	private List<String> getQuantityPeriod(String QuantityPeriod,Contractresource resource) {
+		List<String> quantityPeriods = new ArrayList<>();
+		if (QuantityPeriod.equals(StringConstants.ALL_BL_VALUE)) {
+			List<Ladingbill> bllist = blResourceMappingService.findBLByResource(resource);
+			for (Ladingbill ladingbill : bllist) {
+				String propertyName = ladingbill.getBlRef() + "|Load|" + ladingbill.getLoadingPort().getName();
+				quantityPeriods.add(propertyName);
+			}
+		} else {
+			quantityPeriods.add(QuantityPeriod);
+		}
+		return quantityPeriods;
+	}
+
 	public void initData(ContractCost contractCost) {
 
 		this.contractCost = contractCost;
 		changedValueTable.getContainerDataSource().removeAllItems();
 		DecimalFormat df = new DecimalFormat("###,###,##0.00");
-		
 
 		// 资源编号
 		String resourceRefNo = "";
@@ -422,18 +442,19 @@ public class ComodityCostConfirmView extends CustomComponent {
 		if (contractCost != null) {
 			// 资源编号-Cost
 			resourceRefNo = contractCost.getContractresource().getResourceRef();
-			// 货       种 -Cost
+			// 货 种 -Cost
 			commidityName = contractCost.getContractresource().getCommodity().getShortName();
-			// 船       名-Cost
-			ContractShipmentEvent contractShipmentEvent = contractShipmentEventService.findByContractresourceAndEventName(contractCost.getContractresource(), "Vessel Nomination");
-			if(contractShipmentEvent!= null && contractShipmentEvent.getVessel()!=null){
+			// 船 名-Cost
+			ContractShipmentEvent contractShipmentEvent = contractShipmentEventService
+					.findByContractresourceAndEventName(contractCost.getContractresource(), "Vessel Nomination");
+			if (contractShipmentEvent != null && contractShipmentEvent.getVessel() != null) {
 				vesselName = contractShipmentEvent.getVessel().getName();
 			}
 		}
 		resourceRefVal.setValue(resourceRefNo);
 		vesselVal.setValue(vesselName);
 		commidityVal.setValue(commidityName);
-		
+
 		if (contractCost.getContractresource() != null)
 			CostCenterLabel.setValue(contractCost.getContractresource().getResourceRef());
 		else if (contractCost.getContract() != null)
@@ -535,7 +556,6 @@ public class ComodityCostConfirmView extends CustomComponent {
 						continue;
 					}
 
-
 					// 先查询出资源价格
 					ContractResourcePrice contractResourcePrice = contractresourcePriceService
 							.findByContractResourceAndComponentNameAndComponentDetailAndPriceType(
@@ -544,7 +564,6 @@ public class ComodityCostConfirmView extends CustomComponent {
 
 					ContractCostPriceDetail contractCostPriceDetail = contractCostPriceDetailService
 							.findByResourcePriceAndPriceIndex(contractResourcePrice, priceIndex);
-
 
 					if (contractCostPriceDetail == null) {
 						continue;
@@ -565,7 +584,6 @@ public class ComodityCostConfirmView extends CustomComponent {
 
 					linesTypical[2] = new Label(df.format(calValue));
 					linesTypical[3] = new Label(df.format(actualValue));
-
 
 					changedValueTable.addItem(linesTypical, new Integer(j));
 					j++;

@@ -276,7 +276,7 @@ public final class MainMenu extends CustomComponent {
 			for (UserMemeber tmp : list) {
 				if (tmp.getTeam() != null) {
 					CompanyTeam team = tmp.getTeam();
-					if (!StringUtils.isTrimEmpty(team.getName()) && team.getName().indexOf("PSU财务部") != -1) {
+					if (!StringUtils.isTrimEmpty(team.getName()) && team.getName().indexOf(StringConstants.FINANCE_TEAM) != -1) {
 						displayFinance = true;
 					}
 					//只有team中系统管理员才可以看单到organization栏

@@ -7,9 +7,11 @@ import java.util.HashSet;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Set;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 import org.springframework.stereotype.Component;
+
 import com.bpt.configure.FtpSource;
 import com.bpt.entity.Company;
 import com.bpt.entity.Contract;
@@ -33,8 +35,10 @@ import com.bpt.ui.view.physical.Contract.Invoice.template.InvoiceDNpprove;
 import com.bpt.ui.view.physical.Contract.Invoice.template.InvoiceFApprove;
 import com.bpt.ui.view.physical.Contract.Invoice.template.InvoicePAApprove;
 import com.bpt.ui.view.physical.Contract.Invoice.template.InvoicePApprove;
-import com.bpt.ui.view.physical.Contract.loi.template.ExcelTemplate;
+import com.bpt.util.DownloaderUtil;
 import com.bpt.util.NumberUtils;
+import com.bpt.util.StringUtils;
+import com.bpt.util.downloader.StreamSourceAsExcelTemplate;
 import com.constant.ItemConstants;
 import com.constant.StringConstants;
 import com.vaadin.data.util.BeanItemContainer;
@@ -46,13 +50,13 @@ import com.vaadin.ui.AbstractComponent;
 import com.vaadin.ui.Alignment;
 import com.vaadin.ui.Button;
 import com.vaadin.ui.Button.ClickEvent;
-import com.vaadin.ui.Table.ColumnGenerator;
 import com.vaadin.ui.CustomComponent;
 import com.vaadin.ui.GridLayout;
 import com.vaadin.ui.HorizontalLayout;
 import com.vaadin.ui.Label;
 import com.vaadin.ui.Panel;
 import com.vaadin.ui.Table;
+import com.vaadin.ui.Table.ColumnGenerator;
 import com.vaadin.ui.TextField;
 import com.vaadin.ui.UI;
 import com.vaadin.ui.VerticalLayout;
@@ -322,57 +326,7 @@ public class InvoiceApproveView extends CustomComponent implements LinkInvoiceSe
 		downloadLayout.addComponents(downloadBtn);
 		downloadLayout.setComponentAlignment(downloadBtn, Alignment.MIDDLE_RIGHT);
 		mainLayout.addComponent(downloadLayout);
-		// 下载按钮的点击事件
-		downloadBtn.addClickListener((e) -> {
-			ExcelTemplate excelTemplate = context.getBean(ExcelTemplate.class);
-
-			switch (contractInvoice.getInvoiceType().getId().intValue()) {
-			case ItemConstants.ITEM_INVOICE_ADVANCE:
-				InvoiceADApprove ADpprove = context.getBean(InvoiceADApprove.class);
-				// 根据合同数据以及模板文件，进行初始化
-				excelTemplate.initData(ADpprove.getConfig(contractInvoice), "Invoice_AD_Approve.xlsx");
-				StreamResource ADpproveResource = new StreamResource(excelTemplate, "Invoice_AD_Approve.xlsx");
-				FileDownloader ADpproveDownloader = new FileDownloader(ADpproveResource);
-				ADpproveDownloader.extend(downloadBtn);
-				break;
-			case ItemConstants.ITEM_INVOICE_PROVISION:
-				InvoicePApprove PApprove = context.getBean(InvoicePApprove.class);
-				// 根据合同数据以及模板文件，进行初始化
-				excelTemplate.initData(PApprove.getConfig(contractInvoice), "Invoice_P_Approve.xlsx");
-				StreamResource PApproveResource = new StreamResource(excelTemplate, "Invoice_P_Approve.xlsx");
-				FileDownloader PApproveDownloader = new FileDownloader(PApproveResource);
-				PApproveDownloader.extend(downloadBtn);
-				break;
-			case ItemConstants.ITEM_INVOICE_ADJUSTMENT:
-				InvoicePAApprove PAApprove = context.getBean(InvoicePAApprove.class);
-				// 根据合同数据以及模板文件，进行初始化
-				excelTemplate.initData(PAApprove.getConfig(contractInvoice), "Invoice_PA_Approve.xlsx");
-				StreamResource PAApproveResource = new StreamResource(excelTemplate, "Invoice_PA_Approve.xlsx");
-				FileDownloader PAApproveDownloader = new FileDownloader(PAApproveResource);
-				PAApproveDownloader.extend(downloadBtn);
-				break;
-			case ItemConstants.ITEM_INVOICE_FINAL:
-				InvoiceFApprove FApprove = context.getBean(InvoiceFApprove.class);
-				// 根据合同数据以及模板文件，进行初始化
-				excelTemplate.initData(FApprove.getConfig(contractInvoice), "Invoice_F_Approve.xlsx");
-				StreamResource FApproveResource = new StreamResource(excelTemplate, "Invoice_F_Approve.xlsx");
-				FileDownloader FApproveDownloader = new FileDownloader(FApproveResource);
-				FApproveDownloader.extend(downloadBtn);
-				break;
-			case ItemConstants.ITEM_INVOICE_DEBET_NOTE:
-				InvoiceDNpprove DNpprove = context.getBean(InvoiceDNpprove.class);
-				// 根据合同数据以及模板文件，进行初始化
-				excelTemplate.initData(DNpprove.getConfig(contractInvoice), "Invoice_DN_Approve.xlsx");
-				StreamResource DNpproveResource = new StreamResource(excelTemplate, "Invoice_DN_Approve.xlsx");
-				FileDownloader DNpproveDownloader = new FileDownloader(DNpproveResource);
-				DNpproveDownloader.extend(downloadBtn);
-				break;
-			case ItemConstants.ITEM_INVOICE_CREDIT_NOTE:
-				break;
-			default:
-				break;
-			}
-		});
+	
 		// 关联附件的表格
 		VerticalLayout upLoadLayout = buildFileTable();
 		upLoadLayout.setEnabled(true);
@@ -561,7 +515,10 @@ public class InvoiceApproveView extends CustomComponent implements LinkInvoiceSe
 		List<ContractInvoiceDetail> contractInvoiceDetails = contractInvoiceDetailService.findByContractInvoice(contractInvoice);
 		for(ContractInvoiceDetail contractInvoiceDetail:contractInvoiceDetails){
 			if(contractInvoiceDetail.getContractCost().getContractresource()!=null){
-				resourceNo.append(contractInvoiceDetail.getContractCost().getContractresource().getResourceRef()).append("/");
+				if(contractInvoiceDetail.getContractCost().getContract().getRoleId().getId() == ItemConstants.ITEM_ROLE_BUYER)
+					resourceNo.append(contractInvoiceDetail.getContractCost().getContractresource().getResourceRef()).append("/");
+				else
+					resourceNo.append(contractInvoiceDetail.getContractCost().getContractresource().getCounterpartyResource().getResourceRef()).append("/");
 				// 货种-LC
 				commidityName = contractInvoiceDetail.getContractCost().getContractresource().getCommodity().getShortName();
 				// 船名-LC
@@ -731,6 +688,56 @@ public class InvoiceApproveView extends CustomComponent implements LinkInvoiceSe
 		contractEventFileContainer
 				.addAll(contractEventFileService.findByEventLinkTypeAndEventLinkId("Invoice", contractInvoice.getId()));
 
+		// 下载按钮的点击事件
+		String invoiceRef = StringUtils.ObjectToString(contractInvoice.getInvoiceRef());
+		if (!StringUtils.isTrimEmpty(invoiceRef)) {
+			invoiceRef += "_";
+		}
+		
+		StreamSourceAsExcelTemplate excelTemplate = context.getBean(StreamSourceAsExcelTemplate.class);
+
+		switch (contractInvoice.getInvoiceType().getId().intValue()) {
+		case ItemConstants.ITEM_INVOICE_ADVANCE:
+			InvoiceADApprove ADpprove = context.getBean(InvoiceADApprove.class);
+			
+			// 根据合同数据以及模板文件，进行初始化
+			excelTemplate.initData(ADpprove.getConfig(contractInvoice), "Invoice_AD_Approve.xlsx");
+			DownloaderUtil ADpproveDownloader = new DownloaderUtil(excelTemplate, invoiceRef + "Invoice_AD_Approve.xlsx");
+			ADpproveDownloader.extend(downloadBtn);
+			break;
+		case ItemConstants.ITEM_INVOICE_PROVISION:
+			InvoicePApprove PApprove = context.getBean(InvoicePApprove.class);
+			// 根据合同数据以及模板文件，进行初始化
+			excelTemplate.initData(PApprove.getConfig(contractInvoice), "Invoice_P_Approve.xlsx");
+			DownloaderUtil PApproveDownloader = new DownloaderUtil(excelTemplate, invoiceRef + "Invoice_P_Approve.xlsx");
+			PApproveDownloader.extend(downloadBtn);
+			break;
+		case ItemConstants.ITEM_INVOICE_ADJUSTMENT:
+			InvoicePAApprove PAApprove = context.getBean(InvoicePAApprove.class);
+			// 根据合同数据以及模板文件，进行初始化
+			excelTemplate.initData(PAApprove.getConfig(contractInvoice), "Invoice_PA_Approve.xlsx");
+			DownloaderUtil PAApproveDownloader = new DownloaderUtil(excelTemplate, invoiceRef + "Invoice_PA_Approve.xlsx");
+			PAApproveDownloader.extend(downloadBtn);
+			break;
+		case ItemConstants.ITEM_INVOICE_FINAL:
+			InvoiceFApprove FApprove = context.getBean(InvoiceFApprove.class);
+			// 根据合同数据以及模板文件，进行初始化
+			excelTemplate.initData(FApprove.getConfig(contractInvoice), "Invoice_F_Approve.xlsx");
+			DownloaderUtil FApproveDownloader = new DownloaderUtil(excelTemplate, invoiceRef + "Invoice_F_Approve.xlsx");
+			FApproveDownloader.extend(downloadBtn);
+			break;
+		case ItemConstants.ITEM_INVOICE_DEBET_NOTE:
+			InvoiceDNpprove DNpprove = context.getBean(InvoiceDNpprove.class);
+			// 根据合同数据以及模板文件，进行初始化
+			excelTemplate.initData(DNpprove.getConfig(contractInvoice), "Invoice_DN_Approve.xlsx");
+			DownloaderUtil DNpproveDownloader = new DownloaderUtil(excelTemplate, invoiceRef + "Invoice_DN_Approve.xlsx");
+			DNpproveDownloader.extend(downloadBtn);
+			break;
+		case ItemConstants.ITEM_INVOICE_CREDIT_NOTE:
+			break;
+		default:
+			break;
+		}
 	}
 
 	/*
@@ -801,7 +808,10 @@ public class InvoiceApproveView extends CustomComponent implements LinkInvoiceSe
 				Contractresource contractresource = invoiceDetail.getContractCost().getContractresource();
 				Label resourceRef;
 				if (contractresource != null) {
-					resourceRef = new Label(invoiceDetail.getContractCost().getContractresource().getResourceRef());
+					if(invoiceDetail.getContractCost().getContract().getRoleId().getId() == ItemConstants.ITEM_ROLE_BUYER)
+						resourceRef = new Label(invoiceDetail.getContractCost().getContractresource().getResourceRef());
+					else
+						resourceRef = new Label(invoiceDetail.getContractCost().getContractresource().getCounterpartyResource().getResourceRef());
 				} else {
 					resourceRef = new Label(invoiceDetail.getContractCost().getContract().getContractId());
 				}

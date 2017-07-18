@@ -5,11 +5,12 @@ import java.text.DecimalFormat;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.HashMap;
-import java.util.Iterator;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Map.Entry;
+import java.util.Set;
 import java.util.StringTokenizer;
 import java.util.Vector;
 
@@ -24,7 +25,6 @@ import com.bpt.entity.ContractCostDetail;
 import com.bpt.entity.ContractInvoice;
 import com.bpt.entity.ContractInvoiceDetail;
 import com.bpt.entity.ContractInvoiceOffset;
-import com.bpt.entity.ContractResourcePrice;
 import com.bpt.entity.ContractShipmentEvent;
 import com.bpt.entity.Contractresource;
 import com.bpt.entity.Item;
@@ -36,7 +36,6 @@ import com.bpt.service.ContractCostDetailService;
 import com.bpt.service.ContractInvoiceDetailService;
 import com.bpt.service.ContractInvoiceOffsetService;
 import com.bpt.service.ContractShipmentEventService;
-import com.bpt.service.ContractresourcePriceService;
 import com.bpt.service.ResourceComponentService;
 import com.bpt.util.NumberUtils;
 import com.bpt.util.ObjectUtils;
@@ -59,19 +58,14 @@ public class ApproveFile {
 	private ResourceComponentService resourceComponentService;
 	@Autowired
 	private ContractInvoiceOffsetService contractInvoiceOffsetService;
-	@Autowired
-	private ContractresourcePriceService contractresourcePriceService;
-
-
 	
-	@SuppressWarnings("unchecked")
 	public Map<String, Object> getConfig(ContractInvoice invoice) {
 
 		// 将信息转换称Map
 		Map<String, Object> map = new HashMap<>();
 
 		SimpleDateFormat sdf = new SimpleDateFormat("yyyy/MM/d");
-		DecimalFormat df = new DecimalFormat("#########.00");
+		DecimalFormat df = new DecimalFormat("##############0.00###");
 
 		// 主项
 		Map<String, String> main = new HashMap<>();
@@ -89,11 +83,8 @@ public class ApproveFile {
 			main.put("${invoiceDate}", sdf.format(invoice.getCreateDate()));
 
 		// BL
-		Map<String, List<Map<String, String>>> blList = new HashMap<>();
-		map.put("blList", blList);
-
 		List<Map<String, String>> blTmpList = new ArrayList<>();
-		blList.put("blList", blTmpList);
+		map.put("blList", blTmpList);
 
 		Contractresource contractresource = new Contractresource();
 		List<String> componentNameList = new ArrayList<String>();
@@ -109,6 +100,8 @@ public class ApproveFile {
 			tmp.put("${blRef}", "There is no BL for this resource.");
 			tmp.put("subiterator_name", "contract");
 		} else {
+			Set<Integer> blSet = new HashSet<>();
+			
 			for (ContractInvoiceDetail detail : detailList) {
 				if (detail.getContractCost() == null)
 					continue;
@@ -155,13 +148,17 @@ public class ApproveFile {
 					if (BL.getId() == null)
 						BL = contractCost.getBl();
 
-					blRef.append(blRef.toString().equals("") ? "" : ", ").append(contractCost.getBl().getBlRef());
+					if (!blSet.contains(contractCost.getBl().getId())) {
+						blRef.append(blRef.toString().equals("") ? "" : ", ").append(contractCost.getBl().getBlRef());
 
-					Map<String, String> tmp = new HashMap<String, String>();
-					blTmpList.add(tmp);
+						Map<String, String> tmp = new HashMap<String, String>();
+						blTmpList.add(tmp);
 
-					tmp.put("${blRef}", contractCost.getBl().getBlRef());
-					tmp.put("subiterator_name", contractCost.getBl().getBlRef());
+						tmp.put("${blRef}", contractCost.getBl().getBlRef());
+						tmp.put("subiterator_name", contractCost.getBl().getBlRef());
+						
+						blSet.add(contractCost.getBl().getId());
+					}
 				}
 			}
 
@@ -229,6 +226,9 @@ public class ApproveFile {
 
 		// Quantity Analysis
 //		setParameterList(ItemConstants.ITEM_QUANTITY_COMPONENT, contractresource, map, main, "blList");
+		
+		// 如果两个或者多个提单的数据完全一样，显示一套数据
+		distinctParameterList(map);
 
 		if (contractresource.getIncoterms() != null) {
 			switch (contractresource.getIncoterms().getName()) {
@@ -267,11 +267,8 @@ public class ApproveFile {
 		main.put("${grossValue}", df.format(amount));
 
 		// Cost
-		Map<String, List<Map<String, String>>> costList = new HashMap<>();
-		map.put("costList", costList);
-
 		List<Map<String, String>> costTmpList = new ArrayList<>();
-		costList.put("costList", costTmpList);
+		map.put("costList", costTmpList);
 
 		String iRole = "";
 		String cRole = "";
@@ -337,7 +334,7 @@ public class ApproveFile {
 		costTmpList.add(costTmp);
 
 		if (!incotermsName.equals(""))
-			costTmp.put("${costCenter}", "100PCT OF " + incotermsName + " SHIPMENT VALUEE");
+			costTmp.put("${costCenter}", "100PCT OF " + incotermsName + " SHIPMENT VALUE");
 		else
 			costTmp.put("${costCenter}", "100PCT OF SHIPMENT VALUEE");
 
@@ -347,29 +344,33 @@ public class ApproveFile {
 		main.put("${cargoValue}", df.format(totalShipmentValue.setScale(2, BigDecimal.ROUND_HALF_UP)));
 
 		// **PCT OF SHIPMENT VALUE
-		costTmp = new HashMap<String, String>();
-		costTmpList.add(costTmp);
-
-		
 		BigDecimal partShipmentPCT = new BigDecimal(0);
 		if (totalShipmentValue.compareTo(new BigDecimal(0)) > 0) {
 			partShipmentPCT = partShipmentValue.multiply(new BigDecimal(100)).divide(totalShipmentValue, 1,
 					BigDecimal.ROUND_HALF_UP);
 			if (partShipmentPCT.compareTo(new BigDecimal(1)) > 0) {
 				partShipmentPCT = partShipmentPCT.setScale(0, BigDecimal.ROUND_HALF_UP);
+			} else if (partShipmentPCT.compareTo(new BigDecimal(0.1)) >= 0) {
+				partShipmentPCT = partShipmentPCT.setScale(1, BigDecimal.ROUND_HALF_UP);
+			} else {
+				partShipmentPCT = new BigDecimal(0.1).setScale(1, BigDecimal.ROUND_HALF_UP);
 			}
 		}
 		
-//		if (!incotermsName.equals("")) {
-//			String dischargePort = StringUtils.ObjectToString(main.get("${dischargePort}"));
-//			
-//			costTmp.put("${costCenter}", 
-//					partShipmentPCT.toString() + "PCT OF "+ incotermsName + (dischargePort.equals("") ? "" : " " + dischargePort));
-//		}
-//		else 
-			costTmp.put("${costCenter}", partShipmentPCT.toString() + "PCT OF SHIPMENT VALUEE");
-		
-		costTmp.put("${costAmount}", df.format(partShipmentValue));
+		if (partShipmentPCT.compareTo(new BigDecimal(100)) != 0) {
+			costTmp = new HashMap<String, String>();
+			costTmpList.add(costTmp);
+/*			if (!incotermsName.equals("")) {
+				String dischargePort = StringUtils.ObjectToString(main.get("${dischargePort}"));
+				
+				costTmp.put("${costCenter}", 
+						partShipmentPCT.toString() + "PCT OF "+ incotermsName + (dischargePort.equals("") ? "" : " " + dischargePort));
+			}
+			else 
+*/				costTmp.put("${costCenter}", partShipmentPCT.toString() + "PCT OF SHIPMENT VALUE");
+			
+			costTmp.put("${costAmount}", df.format(partShipmentValue));
+		}
 		
 		// Cost Total Amount
 		costTmp = new HashMap<String, String>();
@@ -378,30 +379,9 @@ public class ApproveFile {
 		costTmp.put("${costCenter}", "Cost Total Amount");
 		costTmp.put("${costAmount}", df.format(costAmount));
 			
-		// 计算 Unit Price
-		String quantity = StringUtils.ObjectToString(main.get("${quantity}"));
-		String quantityDry = StringUtils.ObjectToString(main.get("${quantityDry}"));
-		String uint = StringUtils.ObjectToString(main.get("${priceUint}"));
-//		if (uint.toLowerCase().equals("dmt")) {
-			if (quantityDry.matches("^\\d+(.\\d*)?$") && NumberUtils.parseFloat(quantityDry)!=0) {
-				BigDecimal price = totalShipmentValue.divide(new BigDecimal(quantityDry), 2, BigDecimal.ROUND_HALF_UP);
-				
-				main.put("${unitPrice}", price.toString());
-			}
-//		} else {
-//			if (quantity.matches("^\\d+(.\\d*)?$") && NumberUtils.parseFloat(quantity)!=0) {
-//				BigDecimal price = totalShipmentValue.divide(new BigDecimal(quantity), 2, BigDecimal.ROUND_HALF_UP);
-//
-//				main.put("${unitPrice}", price.toString());
-//			}
-//		}
-		
 		// Offset Invoice
-		Map<String, List<Map<String, String>>> offsetInvoiceList = new HashMap<>();
-		map.put("offsetInvoiceList", offsetInvoiceList);
-
 		List<Map<String, String>> offsetTmpList = new ArrayList<>();
-		offsetInvoiceList.put("offsetInvoiceList", offsetTmpList);
+		map.put("offsetInvoiceList", offsetTmpList);
 
 		BigDecimal balanceAmount = new BigDecimal(amount);
 
@@ -442,7 +422,6 @@ public class ApproveFile {
 
 		balanceAmount = costAmount.subtract(offsetAmount);
 		main.put("${balanceAmount}", df.format(balanceAmount.doubleValue()));
-
 		
 		// 计算Price
 		unitPrice(contractresource, componentNameList, main);
@@ -451,7 +430,7 @@ public class ApproveFile {
 	}
 
 	protected void setPriceList(List<ContractCost> contractCostList, Map<String, Object> map) {
-		if (ObjectUtils.isEmpty(contractCostList))
+		if (map == null || ObjectUtils.isEmpty(contractCostList))
 			return;
 
 		String currentName = "";
@@ -494,22 +473,14 @@ public class ApproveFile {
 			}
 		}
 
-		Iterator<Entry<String, List<Map<String, String>>>> iterator = analysisList.entrySet().iterator();
-		while (iterator.hasNext()) {
-			Entry<String, List<Map<String, String>>> entry = iterator.next();
-
-			Map<String, List<Map<String, String>>> tmp = new HashMap<>();
-			tmp.put(entry.getKey(), entry.getValue());
-
-			map.put(entry.getKey(), tmp);
-		}
+		map.putAll(analysisList);
 
 		return;
 	}
 
 	protected void setParameterList(int componentType, Contractresource contractresource, Map<String, Object> map,
 			Map<String, String> main, String superName) {
-		if (ObjectUtils.isEmpty(map))
+		if (map == null)
 			return;
 
 		String currentName = "";
@@ -541,10 +512,15 @@ public class ApproveFile {
 		if (ObjectUtils.isEmpty(resourceComponentList))
 			return;
 
+		// 记录参数值
 		List<List<Double>> arrList = new ArrayList<>();
+		// 记录参数类型
 		List<List<Integer>> mrkList = new ArrayList<>();
+		// Map<code, index>
 		Map<String, Integer> count = new HashMap<>();
+		// Map<index, code>
 		Map<Integer, String> key = new HashMap<>();
+		// code的List<参数值>,List<参数类型>在arrList,mrkList的下标
 		int index = 0;
 
 		for (ResourceComponent component : resourceComponentList) {
@@ -607,10 +583,15 @@ public class ApproveFile {
 
 			arr.add(value);
 			mrk.add(mark);
-
 		}
 
 		if (ObjectUtils.isEmpty(arrList) || ObjectUtils.isEmpty(mrkList) || arrList.size() != mrkList.size())
+			return;
+		
+		if (ObjectUtils.isEmpty(count) || ObjectUtils.isEmpty(key) || count.size() != key.size())
+			return;
+		
+		if (arrList.size() != count.size())
 			return;
 
 		String contractCode = "";
@@ -619,28 +600,39 @@ public class ApproveFile {
 		List<Double> contractArr = null;
 		List<Integer> contractMrk = null;
 
+		// 循环计数
 		index = 0;
 		for (List<Double> arr : arrList) {
+			// name + "#" + componentCode();
 			String code = key.get(index);
+			
+			if (code == null)
+				continue;
 
 			if (code.split("#").length < 2)
 				continue;
 
-			String name = key.get(index).split("#")[0];
+			// superName + "_" + currentName + "_" + blRef
+			String name = code.split("#")[0];
 
 			if (name.split("_").length < 3)
 				continue;
 
+			// 获取List<参数类型>
 			List<Integer> mrk = mrkList.get(count.get(code));
 
+			// 记录合同参数code
 			contractCode = superName + "_" + currentName + "_contract" + "#" + code.split("#")[1];
+			// 记录合同List<参数>的下标
 			contractIndex = count.get(contractCode) == null ? -1 : count.get(contractCode);
 
+			// 在记录提单List<参数>加入合同List<参数>
 			if (contractIndex != -1 && contractIndex != index) {
-
+				// 获取合同List<参数>
 				contractArr = arrList.get(contractIndex);
 				contractMrk = mrkList.get(contractIndex);
 
+				// 加入合同List<参数>
 				arr.addAll(contractArr);
 				mrk.addAll(contractMrk);
 			}
@@ -648,6 +640,7 @@ public class ApproveFile {
 			if (ObjectUtils.isEmpty(mrk) || arr.size() != mrk.size())
 				continue;
 
+			// 计算平均值
 			BigDecimal[] value = average(arr, mrk);
 			if (ObjectUtils.isEmpty(value) || value.length < 4)
 				continue;
@@ -665,15 +658,6 @@ public class ApproveFile {
 				tmp.put("${chemicalValueCIQ}", value[1].toString());
 				tmp.put("${chemicalValueStt}", value[2].toString());
 				tmp.put("${chemicalValue}", value[3].toString());
-				
-				if (componentCode.toLowerCase().equals("moisture")) {
-					if (contractIndex == index) {
-						main.put("${MoistureLP}", value[0].toString());
-						main.put("${MoistureCIQ}", value[1].toString());
-						main.put("${MoistureStt}", value[2].toString());
-						main.put("${Moisture}", value[3].toString());
-					}
-				}
 				break;
 			case ItemConstants.ITEM_PHYSICAL_COMPONENT:
 				tmp.put("${physicalParam}", componentCode);
@@ -694,10 +678,6 @@ public class ApproveFile {
 					tmp.put("${quantityCIQ}", value[1].toString());
 					tmp.put("${quantityStt}", value[2].toString());
 					tmp.put("${quantity}", value[3].toString());
-					
-					if (contractIndex == index) {
-						main.put("${quantity}", value[3].toString());
-					}
 				}
 				break;
 			default:
@@ -707,19 +687,195 @@ public class ApproveFile {
 			index++;
 		}
 
-		Iterator<Entry<String, List<Map<String, String>>>> iterator = analysisList.entrySet().iterator();
-		while (iterator.hasNext()) {
-			Entry<String, List<Map<String, String>>> entry = iterator.next();
-
-			Map<String, List<Map<String, String>>> tmp = new HashMap<>();
-			tmp.put(entry.getKey(), entry.getValue());
-
-			map.put(entry.getKey(), tmp);
-		}
+		map.putAll(analysisList);
 
 		return;
 	}
 
+	/**
+	 * 如果两个或者多个提单的数据完全一样，显示一套数据
+	 * @param map
+	 */
+	@SuppressWarnings("unchecked")
+	protected void distinctParameterList(Map<String, Object> map) {
+		if (ObjectUtils.isEmpty(map))
+			return ;
+		
+		List<String> blRefList = new ArrayList<String>();
+		List<Map<String, String>> blTmpList = new ArrayList<>();
+		
+		List<Map<String, String>> tmpList = (List<Map<String, String>>) map.get("blList");
+		if (!ObjectUtils.isEmpty(tmpList)) {
+			for (Map<String, String> tmp : tmpList) {
+				if (tmp.get("subiterator_name") != null) {
+					if (!tmp.get("subiterator_name").equals("contract")) {
+						blRefList.add(tmp.get("${blRef}"));
+					} else {
+						blTmpList.add(tmp);
+					}
+				}
+			}
+		}
+		
+		if (blRefList.size() == 0)
+			return ;
+		
+		List<Map<String, String>> referList = new ArrayList<Map<String, String>>();
+		List<Map<String, String>> targetList = new ArrayList<Map<String, String>>();
+		
+		Set<String> sameSet = new HashSet<>();
+		
+		for (int i = 0; i < blRefList.size(); i ++) {
+			if (sameSet.contains(blRefList.get(i)))
+				continue ;
+			
+			referList.clear();
+			List<Map<String, String>> chemicalList = getParameterList(map, "chemical", blRefList.get(i));
+			referList.addAll(chemicalList);
+			List<Map<String, String>> physicalList = getParameterList(map, "physical", blRefList.get(i));
+			referList.addAll(physicalList);
+			
+			StringBuffer blRef = new StringBuffer(blRefList.get(i));
+			
+			for (int j = i + 1; j < blRefList.size(); j ++) {
+				targetList.clear();
+				targetList.addAll(getParameterList(map, "chemical", blRefList.get(j)));
+				targetList.addAll(getParameterList(map, "physical", blRefList.get(j)));
+				
+				if (equalsParameterList(referList, targetList)) {
+					blRef.append(",").append(blRefList.get(j));
+					
+					sameSet.add(blRefList.get(j));
+				}
+			}
+			
+			if (blRef.length() > 1) {
+				Map<String, String> tmp = new HashMap<String, String>();
+				blTmpList.add(tmp);
+
+				tmp.put("${blRef}", blRef.toString());
+				tmp.put("subiterator_name", blRef.toString().replaceAll(",", "_"));
+				
+				putParameterList(map, "chemical", tmp.get("subiterator_name"), chemicalList);
+				putParameterList(map, "physical", tmp.get("subiterator_name"), physicalList);
+			}
+		}
+		
+		map.put("blList", blTmpList);
+	}
+	
+	@SuppressWarnings("unchecked")
+	private List<Map<String, String>> getParameterList(Map<String, Object> map, String componentName, String blRef) {
+		List<Map<String, String>> list = new ArrayList<Map<String, String>>();
+		if (map == null)
+			return list;
+		
+		List<Map<String, String>> parameterList = 
+				(List<Map<String, String>>) map.get("blList_"+ componentName +"AnalysisList_" + blRef);
+		if (!ObjectUtils.isEmpty(parameterList)) {
+			list.addAll(parameterList);
+		}
+		
+		return list;
+	}
+	
+	private void putParameterList(Map<String, Object> map, String componentName, String blRef, List<Map<String, String>> list) {
+		if (map == null)
+			return ;
+		
+		map.put("blList_"+ componentName +"AnalysisList_" + blRef, list);
+	}
+	
+	private boolean equalsParameterList(List<Map<String, String>> referList, List<Map<String, String>> targetList) {
+		if (ObjectUtils.isEmpty(referList)) {
+			if (!ObjectUtils.isEmpty(targetList))
+				return false;
+		} else {
+			if (ObjectUtils.isEmpty(targetList))
+				return false;
+		}
+		
+		if (ObjectUtils.isEmpty(referList))
+			return true;
+		
+		if (referList.size() != targetList.size())
+			return false;
+		
+		Map<String, Map<String, String>> referMap = formatMapList(referList);
+		Map<String, Map<String, String>> targetMap = formatMapList(targetList);
+		
+		if (referMap.size() != targetMap.size())
+			return false;
+			
+		int countSet = 0;
+		for (Entry<String, Map<String, String>> entry : referMap.entrySet()) {
+			String param = (String) entry.getKey();
+			
+			Map<String, String> map = targetMap.get(param);
+			Map<String, String> value = (Map<String, String>) entry.getValue();
+			
+			if (ObjectUtils.isEmpty(map)) {
+				if (!ObjectUtils.isEmpty(value))
+					return false;
+			} else {
+				if (ObjectUtils.isEmpty(value))
+					return false;
+			}
+			
+			if (ObjectUtils.isEmpty(map)) {
+				countSet ++;
+				
+				continue ;
+			}
+			
+			if (value.size() != map.size())
+				return false;
+			
+			int countMap = 0;
+			for (String key : value.keySet()) {
+				if (!map.containsKey(key))
+					return false;
+				
+				if (NumberUtils.parseDouble(value.get(key)) != NumberUtils.parseDouble(map.get(key)))
+					return false;
+				
+				countMap ++;	
+			}
+			
+			if (countMap != value.size())
+				return false;
+			
+			countSet ++;	
+		}
+		
+		if (countSet != referMap.size())
+			return false;
+		
+		return true;
+	}
+	
+	private Map<String, Map<String, String>> formatMapList(List<Map<String, String>> mapList) {
+		Map<String, Map<String, String>> map = new HashMap<String, Map<String, String>>();
+		
+		if (ObjectUtils.isEmpty(mapList))
+			return map;
+		
+		for (Map<String, String> tmp : mapList) {
+			String value = "";
+			
+			for (String key : tmp.keySet()) {
+				if (key.indexOf("Param") != -1) {
+					value = tmp.get(key);
+					break;
+				}
+			}
+			
+			map.put(value, tmp); 
+		}
+		
+		return map;
+	}
+	
 	/**
 	 * 平均值
 	 * 

@@ -100,7 +100,7 @@ LEFT JOIN (
         WHERE
             bl_transfer.`status` = 263
     ) dhl ON dhl.contract_id = contract.id
-    INNER JOIN company ON company.id = contract.regard_counterparty_id
+    LEFT JOIN company ON company.id = contract.regard_counterparty_id
     LEFT JOIN (
         SELECT DISTINCT
             (

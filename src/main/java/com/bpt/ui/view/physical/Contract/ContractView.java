@@ -31,6 +31,7 @@ import com.bpt.ui.view.physical.Contract.Payment.PaymentDecorator;
 import com.bpt.ui.view.physical.Contract.amend.AmendContractEditWindow;
 import com.bpt.ui.view.physical.Contract.log.LogWindow;
 import com.bpt.ui.view.physical.intention.IntentionView;
+import com.bpt.ui.view.report.export.TableExport;
 import com.bpt.util.NotificationUtil;
 import com.constant.ItemConstants;
 import com.constant.StringConstants;
@@ -39,10 +40,13 @@ import com.vaadin.data.util.IndexedContainer;
 import com.vaadin.event.ItemClickEvent;
 import com.vaadin.event.ItemClickEvent.ItemClickListener;
 import com.vaadin.navigator.ViewChangeListener.ViewChangeEvent;
+import com.vaadin.server.FileDownloader;
 import com.vaadin.server.FontAwesome;
+import com.vaadin.server.StreamResource;
 import com.vaadin.server.VaadinSession;
 import com.vaadin.spring.annotation.SpringView;
 import com.vaadin.spring.annotation.UIScope;
+import com.vaadin.ui.Alignment;
 import com.vaadin.ui.Button;
 import com.vaadin.ui.CssLayout;
 import com.vaadin.ui.CustomComponent;
@@ -89,6 +93,8 @@ public class ContractView extends CustomComponent implements BaseView {
 
 	private Button searchBtn;
 
+	private TableExport tableExport;
+	
 	private PagedFilterTable<IndexedContainer> pagedFilterTable;
 
 	public ContractView(@Autowired ApplicationContext context) {
@@ -126,6 +132,8 @@ public class ContractView extends CustomComponent implements BaseView {
 		mainLayout.addComponent(pagedFilterTable);
 		mainLayout.addComponent(pagedFilterTable.createControls(new PagedFilterControlConfig()));
 		mainLayout.setExpandRatio(pagedFilterTable, 1.0f);
+		
+		mainLayout.addComponent(buildActionLayout());
 
 		setSizeFull();
 		setCompositionRoot(mainLayout);
@@ -736,6 +744,45 @@ public class ContractView extends CustomComponent implements BaseView {
 		pagedFilterTable.setContainerDataSource(container);
 		pageSort();
 	}
+	
+	/**
+	 * 导出按钮
+	 * @return
+	 */
+	private HorizontalLayout buildActionLayout() {
+		HorizontalLayout ActionLayout = new HorizontalLayout();
+		ActionLayout.addStyleName("erp-mb-15");
+		ActionLayout.setWidth("100%");
+		
+		Button export = new Button(StringConstants.Export);
+		ActionLayout.addComponent(export);
+		ActionLayout.setComponentAlignment(export, Alignment.MIDDLE_RIGHT);
+		export.addStyleName("erp-btn erp-primary erp-mr-5");
+		
+		tableExport = context.getBean(TableExport.class);
+		tableExport.initData("Contract Report", pagedFilterTable);
+		
+		FileDownloader xlsxDownloader = new FileDownloader(new StreamResource(tableExport, "Contract_Report.xlsx"));
+		xlsxDownloader.extend(export);
+		
+		pagedFilterTable.addValueChangeListener(e -> {
+			ActionLayout.removeAllComponents();
+			
+			Button exportBT = new Button(StringConstants.Export);
+			ActionLayout.addComponent(exportBT);
+			ActionLayout.setComponentAlignment(exportBT, Alignment.MIDDLE_RIGHT);
+			exportBT.addStyleName("erp-btn erp-primary erp-mr-5");
+			
+			tableExport.clear();
+			tableExport.initData("Contract Report", pagedFilterTable);
+			
+			FileDownloader downloader = new FileDownloader(new StreamResource(tableExport, "Contract_Report.xlsx"));
+			downloader.extend(exportBT);
+		});
+		
+		return ActionLayout;
+	}
+	
 
 	public void search(ContractRespond contractRespond) {
 		container.removeAllItems();

@@ -74,6 +74,10 @@ public class OperationView extends CustomComponent implements BaseView {
 	 * BUY对应SELL集合
 	 */
 	private List<Map<String, Object>> sellDatas = null;
+	/**
+	 * BUY对应PORT集合
+	 */
+	private List<Map<String, Object>> portDatas = null;
 
 	private TableExport tableExport;
 
@@ -110,6 +114,7 @@ public class OperationView extends CustomComponent implements BaseView {
 		datas = reportService.findMapObj(fileName);
 		elementDatas = reportService.findMapObj(StringConstants.ELEMENT_Report_Query);
 		sellDatas = reportService.findMapObj(StringConstants.OPERATION_BUYTOSELL_Report_Query);
+		portDatas = reportService.findMapObj(StringConstants.OPERATION_PORT_Report_Query);
 		tabsMap.put("COST_CONTER", String.class.getName());
 		tabsMap.put("BUYER", String.class.getName());
 		tabsMap.put("B_REF", String.class.getName());
@@ -306,6 +311,14 @@ public class OperationView extends CustomComponent implements BaseView {
 					if (dMap.get("ID").equals(eMap.get("s_cpidTocsid"))) {
 						dMap.putAll(eMap);
 						removeList(sellDatas, eMap);
+						break;
+					}
+				}
+				// 遍历PORT数据
+				for (Map<String, Object> eMap : portDatas) {
+					if (dMap.get("ID").equals(eMap.get("PORT_ID"))) {
+						dMap.putAll(eMap);
+						removeList(portDatas, eMap);
 						break;
 					}
 				}

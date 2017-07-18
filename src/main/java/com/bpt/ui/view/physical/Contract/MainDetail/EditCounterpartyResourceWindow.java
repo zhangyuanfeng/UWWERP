@@ -41,11 +41,15 @@ public class EditCounterpartyResourceWindow extends Window {
 	public EditCounterpartyResourceWindow(@Autowired ApplicationContext context) {
 		super();
 		center();
-
-		contractresourceService = context.getBean(ContractresourceService.class);
-
-		Panel panel = new Panel();
-		VerticalLayout mainLayout = new VerticalLayout();
+		setModal(true);
+		setWidth("1300");
+		setHeight("800");
+		
+		contractresourceService = context.getBean(ContractresourceService.class);	
+		
+		VerticalLayout mainLayout = new VerticalLayout();			
+		setContent(mainLayout);
+		mainLayout.setSizeFull();
 		mainLayout.setSpacing(true);
 		mainLayout.setMargin(true);
 
@@ -55,6 +59,9 @@ public class EditCounterpartyResourceWindow extends Window {
 		mainLayout.addComponent(Barnd);
 
 		table = new Table();
+		table.setSizeFull();
+		mainLayout.addComponent(table);
+		mainLayout.setExpandRatio(table, 1.0f);
 		table.addStyleName("erp-table erp-table-striped");
 		container = new BeanItemContainer<Contractresource>(Contractresource.class);
 		table.setContainerDataSource(container);
@@ -126,11 +133,7 @@ public class EditCounterpartyResourceWindow extends Window {
 		table.setVisibleColumns("resourceRef", "counterParty", "loadPeriod", "unloadDate", "quantity", "balQty",
 				"action");
 
-		mainLayout.addComponent(table);
-
-		panel.setContent(mainLayout);
-		setContent(panel);
-		setModal(true);
+		
 	}
 
 	public void inint(Commodity commodity) {

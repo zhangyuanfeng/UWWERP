@@ -64,4 +64,13 @@ CREATE TABLE `payrec_posting_entry` (
   PRIMARY KEY (`id`)
 ) ENGINE=InnoDB AUTO_INCREMENT=375 DEFAULT CHARSET=utf8 COLLATE=utf8_bin;
 
+insert into item (group_id,name,description) values (20,'Quality Adjustment','Quality Adjustment');
+insert into item (group_id,name,description) values (20,'Freight Adjustment','Freight Adjustment');
+insert into item (group_id,name,description) values (20,'Freight Rebate','Freight Rebate');
+insert into item (group_id,name,description) values (20,'Price Adjustment','Price Adjustment');
+insert into item (group_id,name,description) values (20,'Freight Balance','Freight Balance');
+insert into item (group_id,name,description) values (20,'Freight Initial Revised','Freight Initial Revised');
 
+update item set name = 'L/C(at sight)' where name = 'L/C(at signt)';
+ALTER table trust_receipt add COLUMN contract_payment_id int;
+ALTER table trust_receipt add CONSTRAINT trust_receipt_contract_payment_fk FOREIGN KEY (contract_payment_id) REFERENCES contract_payment(id);

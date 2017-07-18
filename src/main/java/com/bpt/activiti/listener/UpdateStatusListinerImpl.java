@@ -24,6 +24,7 @@ import com.bpt.entity.Letterofcredit;
 import com.bpt.entity.Loi;
 import com.bpt.service.BLTransferDetailService;
 import com.bpt.service.BLTransferService;
+import com.bpt.entity.LongTermContract;
 import com.bpt.service.CompanyService;
 import com.bpt.service.ContractCostService;
 import com.bpt.service.ContractInvoiceService;
@@ -33,6 +34,7 @@ import com.bpt.service.ContractStatusService;
 import com.bpt.service.ItemService;
 import com.bpt.service.LCService;
 import com.bpt.service.LoiService;
+import com.bpt.service.LongTermContractService;
 import com.bpt.service.UserService;
 import com.bpt.util.NumberUtils;
 import com.constant.ItemConstants;
@@ -57,6 +59,9 @@ public class UpdateStatusListinerImpl implements TaskListener, ExecutionListener
 
 	@Autowired
 	public ContractStatusService contractStatusService;
+	
+	@Autowired
+	public LongTermContractService longTermContractService;
 
 	@Autowired
 	public ItemService itemService;
@@ -148,6 +153,19 @@ public class UpdateStatusListinerImpl implements TaskListener, ExecutionListener
 		        	contractService.save(contract);
 	        	}
 	        }
+    	}
+    	
+    	if(costType.equals("LongTermContract")){
+    		LongTermContract ltContract = longTermContractService.findById(NumberUtils.parseInt(costId));
+    		
+    		if(ltContract != null){
+    			ContractStatus status = contractStatusService.findByName(statusUpdate.getValue(delegateTask).toString());
+    			if(status!=null){
+    				ltContract.setStatus(status);
+    				longTermContractService.save(ltContract);
+	        	}
+    		}
+    		
     	}
     	
     	if(costType.equals("LC")){
@@ -280,7 +298,6 @@ public class UpdateStatusListinerImpl implements TaskListener, ExecutionListener
 		}
 
 		if (costType.equals("Contract")) {
-			System.out.println(costId);
 
 			Contract contract = contractService.findById(NumberUtils.parseInt(costId));
 
@@ -292,6 +309,19 @@ public class UpdateStatusListinerImpl implements TaskListener, ExecutionListener
 				}
 			}
 		}
+		
+		if (costType.equals("LongTermContract")) {
+			LongTermContract ltcontract = longTermContractService.findById(NumberUtils.parseInt(costId));
+
+			if (ltcontract != null) {
+				ContractStatus status = contractStatusService.findByName(statusUpdate.getValue(execution).toString());
+				if (status != null) {
+					ltcontract.setStatus(status);
+					longTermContractService.save(ltcontract);
+				}
+			}
+		}
+		
     	if(costType.equals("LC")){
     		
     		Letterofcredit LC = lcService.findById(NumberUtils.parseInt(costId));

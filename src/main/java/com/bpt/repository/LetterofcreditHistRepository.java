@@ -16,7 +16,7 @@ public interface LetterofcreditHistRepository extends CrudRepository<Letterofcre
 
 	public LetterofcreditHist findById(Integer id);
 	
-	public List<LetterofcreditHist> findByLcId(Integer id);
+	public List<LetterofcreditHist> findByLcIdOrderById(Integer id);
 	
 	@Query("select lh from LetterofcreditHist lh where lh.version=(select max(l.version) from LetterofcreditHist l where l.lc=?1 ) and lh.lc=?1")
 	public LetterofcreditHist findByLcAndMaxVersion(Letterofcredit letterofcredit);

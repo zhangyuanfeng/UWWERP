@@ -8,4 +8,5 @@ public class PostFlagConst {
 	public static Integer Missing_Doc_Type_Def = -3;
 	public static Integer Missing_Inv_Type_Def = -4;
 	public static Integer Missing_Resource_Ref = -5;
+	public static Integer Description_Not_Defined = -6;
 }

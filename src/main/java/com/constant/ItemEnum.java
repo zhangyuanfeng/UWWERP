@@ -11,8 +11,8 @@ public class ItemEnum {
 
 	private static final ItemEnum INSTANCE = new ItemEnum();
 	
-	// naming convention <group name>_<item name>
-	//COST TYPE
+	// naming convention <item name>_<group name>
+	//Commodity COST TYPE
 	public Content COST_TYPE_PROVISIONAL = new Content ("Provisional Price Cost","Commodity Cost Type");
 	public Content COST_TYPE_PRICE_ADJUSTMENT = new Content ("Price Adjustment Cost","Commodity Cost Type");
 	public Content COST_TYPE_FINAL = new Content ("Final Price Cost","Commodity Cost Type");
@@ -25,9 +25,34 @@ public class ItemEnum {
 	public Content COST_TYPE_LUMP_PREMIUM = new Content ("Lump Premium","Commodity Cost Type");
 	public Content COST_TYPE_NI_ADJUSTMENT = new Content ("Ni Adjustment","Commodity Cost Type");
 	public Content COST_TYPE_SIZE_ADJUSTMENT = new Content ("Size Adjustment","Commodity Cost Type");
+
+
 	public Content COST_TYPE_FE_ADJUSTMENT = new Content ("Fe Adjustment","Commodity Cost Type");
 
+
+	//Other Cost Type
+	public Content OTHER_COST_TYPE_COMMISSION_FEE = new Content("Commission Fee","Other Cost Type");
+	public Content OTHER_COST_TYPE_FREIGHT = new Content ("Freight","Other Cost Type");
+	public Content OTHER_COST_TYPE_FREIGHT_BALANCE = new Content ("Freight Balance","Other Cost Type");
+	public Content OTHER_COST_TYPE_FREIGHT_INITIAL_REVISED = new Content ("Freight Initial Revised","Other Cost Type");
+	public Content OTHER_COST_TYPE_OTHERS = new Content("Others","Other Cost Type");
+	public Content OTHER_COST_TYPE_PORT_CHARGE = new Content("Port Charge","Other Cost Type");
+	public Content OTHER_COST_TYPE_PORT_FEE_RETURN = new Content("Port Fee Return","Other Cost Type");
+	public Content OTHER_COST_TYPE_DEMURRAGE = new Content("Demurrage","Other Cost Type");
 	
+	public Content OTHER_COST_TYPE_QUALITY_ADJUSTMENT = new Content("Quality Adjustment","Other Cost Type");
+	public Content OTHER_COST_TYPE_FREIGHT_DIFFERENTIAL = new Content("Freight Differential","Other Cost Type");
+	public Content OTHER_COST_TYPE_FREIGHT_ADJUSTMENT = new Content("Freight Adjustment","Other Cost Type");
+	public Content OTHER_COST_TYPE_FREIGHT_REBATE = new Content("Freight Rebate","Other Cost Type");
+	public Content OTHER_COST_TYPE_PRICE_ADJUSTMENT = new Content("Price Adjustment","Other Cost Type");
+	
+	public Content OTHER_COST_TYPE_DESPATCH = new Content("Despatch","Other Cost Type");
+	public Content OTHER_COST_TYPE_BROKERAGE_FEE = new Content("Brokerage Fee","Other Cost Type");
+	public Content OTHER_COST_TYPE_REBATE = new Content("Rebate","Other Cost Type");
+	public Content OTHER_COST_TYPE_INSPECTION_FEE = new Content("Inspection Fee","Other Cost Type");
+	public Content OTHER_COST_TYPE_INTEREST = new Content("Interest","Other Cost Type");
+	public Content OTHER_COST_TYPE_AGENCY_FEE = new Content("Agency Fee","Other Cost Type");
+	public Content OTHER_COST_TYPE_INSURANCE = new Content("Insurance","Other Cost Type");
 	
 	//INV TYPE
 	public Content INV_TYPE_ADVANCE = new Content ("Advance Invoice","Invoice Type");
@@ -40,8 +65,66 @@ public class ItemEnum {
 	public Content PRICE_COMPONENT_TYPE_QUANTITY_COMPONENT = new Content ("Quantity Component","Price Component Type");
 	
 	//Contract Event
-	public Content CONTRACT_EVENT_ADVANCE = new Content ("Vessel Nomination","Contract Event");
+	public Content CONTRACT_EVENT_NOMINATION = new Content ("Vessel Nomination","Contract Event");
+	public Content CONTRACT_EVENT_LAYTIME = new Content ("Laytime","Contract Event");
+
+	public Content CONTRACT_EVENT_MOVEMENT = new Content ("Vessel Movement","Contract Event");
+
 	
+	// L/C Status
+	public Content LC_BANK_CANCEL = new Content ("Cancel", "L/C Status");
+	public Content LC_BANK_REJECT = new Content ("Bank Rejected", "L/C Status");
+	
+	// LOI Status
+	public Content LOI_STATUS_CONFIRM = new Content ("Confirm", "LOI Status");
+	public Content LOI_STATUS_DRAFT = new Content ("Draft", "LOI Status");
+
+		//Company Type
+	public Content COMPANY_TYPE_COMMERCIAL_TRADER = new Content ("Commercial Trader","Company Type");
+	
+	//Contract Payment Term
+	public Content CONTRACT_PAYMENT_TERM_TT = new Content("TT","Contract Payment Term");
+	public Content CONTRACT_PAYMENT_TERM_LC = new Content("L/C","Contract Payment Term");
+	public Content CONTRACT_PAYMENT_TERM_LC_TT = new Content("LC+TT","Contract Payment Term");
+	
+	//payment term
+	public Content PAYMENT_TERM_TT = new Content("TT","Payment Term");
+	public Content PAYMENT_TERM_TR = new Content("TR","Payment Term");
+	public Content PAYMENT_TERM_MIX = new Content("Mix","Payment Term");
+	
+	//payment role
+	public Content PAYMENT_ROLE_AR = new Content("AR","Payment Role");
+	public Content PAYMENT_ROLE_AP = new Content("AP","Payment Role");
+	
+	//Export Payment Role
+	public Content EXPORT_PAYMENT_TYPE_TT = new Content("TT","Export Payment Type");
+	public Content EXPORT_PAYMENT_TYPE_DISCOUNTED = new Content("Discounted","Export Payment Type");
+	public Content EXPORT_PAYMENT_TYPE_LC_AT_SIGHT = new Content("L/C(at signt)","Export Payment Type");
+	public Content EXPORT_PAYMENT_TYPE_LC_90_DAYS_AFTER_SIGHT = new Content("L/C(90 days after sight)","Export Payment Type");
+	public Content EXPORT_PAYMENT_TYPE_LC_180_DAYS_AFTER_SIGHT = new Content("L/C(180 days after sight)","Export Payment Type");
+	
+	//payment status
+	public Content PAYMENT_STATUS_DRAFT = new Content("Draft","Payment Status");
+	public Content PAYMENT_STATUS_PENDING_APPROVAL = new Content("Pending Approval","Payment Status");
+	public Content PAYMENT_STATUS_APPROVED = new Content("Approved","Payment Status");
+	public Content PAYMENT_STATUS_COMPLETED = new Content("Completed","Payment Status");
+	public Content PAYMENT_STATUS_REJECTED = new Content("Rejected","Payment Status");
+	public Content PAYMENT_STATUS_CANCEL = new Content("Cancel","Payment Status");
+	public Content PAYMENT_STATUS_RECEIVED = new Content("Recieved","Payment Status");
+
+
+	public Content CONTRACT_EVENT_DISCHARGE_NOR = new Content ("Discharge Port Nor","Vessel Movement Type");
+	
+	public Content CONTRACT_COST_STATUS_DRAFT = new Content ("Draft","Cost Status");
+	
+	public Content CONTRACT_COST_STAGE_OTHER = new Content ("Others","Cost Stage");
+	
+	public Content CURRENCY_USD = new Content ("USD","Currency Type");
+	
+	public Content CONTRACT_COST_ROLE_AP = new Content ("AP","Payment Role");
+	public Content CONTRACT_COST_ROLE_AR = new Content ("AR","Payment Role");
+
+
 	
 	@Autowired
 	private ItemService itemSvc;
