@@ -1077,13 +1077,13 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 
 	// 编辑-初始化数据
 	public void initEditData(ContractPayment contractPayment) {
-
+		DecimalFormat decimalFormat = new DecimalFormat("######0.00");//格式化设置  
 		this.contractPayment = contractPayment;
 		this.contract = contractService.findById(contractPayment.getContractId());
 		PaymentDetailList = contractPaymentDetailService.findByPayment(contractPayment);
 		table.removeAllItems();
 		
-		AmountValue.setValue(NumberUtils.doubleToString(contractPayment.getAmount()));
+		AmountValue.setValue(decimalFormat.format(contractPayment.getAmount()));
 		table.setPageLength(table.getItemIds().size());
 		if (contractPayment.getCurrency() != null) {
 			CurrencyValue.setValue(contractPayment.getCurrency());
@@ -1110,7 +1110,6 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 		LCValue.setItemCaptionPropertyId("lcReference");
 		LCValue.setValue(contractPayment.getLc());
 
-		DecimalFormat df = new DecimalFormat("##.###");
 
 		j = 1;
 		for (ContractPaymentDetail paymentDetail : PaymentDetailList) {
@@ -1129,7 +1128,7 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 
 			Label amount = new Label();
 			if (contractInvoice.getAmount() != null)
-				amount.setValue(df.format(contractInvoice.getAmount()));
+				amount.setValue(decimalFormat.format(contractInvoice.getAmount()));
 
 			Double payment = contractPaymentDetailService
 					.findTotalAmountByContractInvoice(contractInvoice);
@@ -1139,7 +1138,7 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 			}
 			Label balAmount = new Label();
 			if (bal != null)
-				balAmount.setValue(df.format(bal));
+				balAmount.setValue(decimalFormat.format(bal));
 
 			Label currency = new Label();
 			if (contractInvoice.getCurrency() != null) {
@@ -1153,7 +1152,7 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 			payAmount.addValidator(new RegexpValidator("^\\d{1,10}(.\\d{0,3})?$",
 					"The Pay Amount Value is a Double and has 1-3 decimal places."));
 			if (paymentDetail.getAmount() != null)
-				payAmount.setValue(df.format(paymentDetail.getAmount()));
+				payAmount.setValue(decimalFormat.format(paymentDetail.getAmount()));
 
 			payAmount.addValueChangeListener(e -> {
 				try {
@@ -1261,7 +1260,7 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 			existSet.add(paymentOldDetail.getContractInvoice().getId());
 		}
 
-		DecimalFormat df = new DecimalFormat("##.###");
+		DecimalFormat df = new DecimalFormat("########.###");
 
 		List<ContractPaymentDetail> dtailList = new ArrayList<>();
 
@@ -1292,7 +1291,7 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 					amount.setValue(df.format(contractInvoice.getAmount()));
 
 				Double bal = contractInvoice.getBalAmount();
-				Label balAmount = new Label(NumberUtils.doubleToString(bal));
+				Label balAmount = new Label();
 				if (bal != null)
 					balAmount.setValue(df.format(bal));
 

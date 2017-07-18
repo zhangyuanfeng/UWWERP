@@ -319,12 +319,12 @@ public class CostConfirmView extends CustomComponent {
 			paymentModeLabel.setValue("");
 
 		if (contractCost.getUnit_price() != null)
-			unitPriceLabel.setValue(NumberUtils.doubleToString(contractCost.getUnit_price()));
+			unitPriceLabel.setValue(df.format(contractCost.getUnit_price()));
 		else
 			unitPriceLabel.setValue("");
 
 		if (contractCost.getQuantity() != null)
-			quantityLabel.setValue(NumberUtils.doubleToString(contractCost.getQuantity()));
+			quantityLabel.setValue(df.format(contractCost.getQuantity()));
 		else
 			quantityLabel.setValue("");
 
