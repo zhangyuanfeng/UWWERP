@@ -239,10 +239,18 @@ public class MyApprovalTaskView extends CustomComponent implements BaseView,LCFi
 					Set<String> resourceNameSet = new HashSet<String>();
 					Set<String> vesselSet = new HashSet<String>();
 					for(Contractresource contractresource:contractresources){
-							if (!resourceNoSet.contains(contractresource.getResourceRef())) {
-								resourceNo.append(resourceNoSet.size() > 0 ? "/" : "")
-								.append(contractresource.getResourceRef());				
-								resourceNoSet.add(contractresource.getResourceRef());
+							if(contractresource.getCounterpartyResource()!=null){
+								if (!resourceNoSet.contains(contractresource.getResourceRef())) {
+									resourceNo.append(resourceNoSet.size() > 0 ? "/" : "")
+									.append(contractresource.getResourceRef());				
+									resourceNoSet.add(contractresource.getResourceRef());
+								}
+							}else{
+								if (!resourceNoSet.contains(contractresource.getResourceRef())) {
+									resourceNo.append(resourceNoSet.size() > 0 ? "/" : "")
+									.append(contractresource.getResourceRef());				
+									resourceNoSet.add(contractresource.getResourceRef());
+								}
 							}
 							// 货种-LC
 							if (!resourceNameSet.contains(contractresource.getCommodity().getShortName())) {

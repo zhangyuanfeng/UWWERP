@@ -295,11 +295,19 @@ public class MySubmitTaskView extends CustomComponent implements BaseView,LCFina
 					Set<String> resourceNameSet = new HashSet<String>();
 					Set<String> vesselSet = new HashSet<String>();
 					for(Contractresource contractresource:contractresources){
+						if(contractresource.getCounterpartyResource()!=null){
 							if (!resourceNoSet.contains(contractresource.getResourceRef())) {
 								resourceNo.append(resourceNoSet.size() > 0 ? "/" : "")
 								.append(contractresource.getResourceRef());				
 								resourceNoSet.add(contractresource.getResourceRef());
 							}
+						}else{
+							if (!resourceNoSet.contains(contractresource.getResourceRef())) {
+								resourceNo.append(resourceNoSet.size() > 0 ? "/" : "")
+								.append(contractresource.getResourceRef());				
+								resourceNoSet.add(contractresource.getResourceRef());
+							}
+						}
 							// 货种-LC
 							if (!resourceNameSet.contains(contractresource.getCommodity().getShortName())) {
 								commidity.append(resourceNameSet.size() > 0 ? "/" : "")

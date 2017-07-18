@@ -516,7 +516,7 @@ public class ApprovePriceViewWindow extends Window {
 				ResourceComponent resourceComponent = getQuantity(contractResource, quantityPeriod, priceIndexWMT);
 				Double wmtQuantityTemp = null;
 				for (ContractResourcePrice contractResourcePrice : typicalValueList) {
-					if (contractResourcePrice.getComponentName().contains("Freight")
+					if ((contractResourcePrice.getComponentName().contains("Freight")||contractResourcePrice.getUomType().getName().startsWith("BL"))
 							&& resourceComponent.getBl() != null) {
 						wmtQuantityTemp = resourceComponent.getBl().getWeight();
 					} else {

@@ -1144,7 +1144,13 @@ public class ContractPriceCenterView extends CustomComponent {
 							}
 						}
 
-					} else {
+					}else if(contractResourcePrice.getUomType().getName().startsWith("BL")){
+						for (Entry<String, ResourceComponent> entry : resourceComponents.entrySet()) {
+							ResourceComponent resourceComponentValue = entry.getValue();
+							quantity += resourceComponentValue.getBl().getWeight();
+						}
+					}
+					else {
 						// 干吨情况取干吨值
 						quantity = DMTamount.doubleValue();
 
@@ -1258,7 +1264,9 @@ public class ContractPriceCenterView extends CustomComponent {
 							if (resourceComponent != null && resourceComponent.getValue() != null)
 								amount = WMTamount;
 						}
-					} else {
+					} else if(uomType.startsWith("BL")){
+							amount = new BigDecimal(resourceComponent.getBl().getWeight());
+					}else {
 						amount = DMTamount;
 					}
 
@@ -1361,7 +1369,9 @@ public class ContractPriceCenterView extends CustomComponent {
 							if (resourceComponent != null && resourceComponent.getValue() != null)
 								amount = WMTamount;
 						}
-					} else {
+					}else if(uomType.startsWith("BL")){
+						amount = new BigDecimal(resourceComponent.getBl().getWeight());
+					}else {
 						amount = DMTamount;
 					}
 
