@@ -284,6 +284,9 @@ public class AddLoiWindow extends Window {
 			}
 		}
 		
+		cards.clear();
+		cardsLayout.removeAllComponents();
+		
 		Set<Entry<String, LoiDetail>> entrys = loiDetailMap.entrySet();
 		for (Entry<String, LoiDetail> entry : entrys) {
 			LoiDetailCard card = context.getBean(LoiDetailCard.class);
@@ -293,6 +296,7 @@ public class AddLoiWindow extends Window {
 			cardsLayout.addComponent(card);
 		}
 		
+		cardsLayout.setHeight("245px");
 		if (loiDetailMap.size() > 1) {
 			cardsLayout.setHeight("500px");
 		}
@@ -317,14 +321,19 @@ public class AddLoiWindow extends Window {
 			importDeliverValue.setValue(contract.getCounterpartyId());
 		}
 		
-		// 显示该payment的附件
-		attachmentTable.setPageLength(attachmentTable.getItemIds().size());
-		loiEventFileContainer.removeAllItems();
-		// 查询该合同的附件
-		List<ContractEventFile> list = contractEventFileService.findByEventLinkTypeAndEventLinkId("LOI",
-				loi.getId());
+		Integer id = new Integer(0);
+		if (loi.getId() != null)
+			id = loi.getId();
+		
+		// 查询该LOI的附件
+		List<ContractEventFile> list = 
+				contractEventFileService.findByEventLinkTypeAndEventLinkId("LOI", id);
+		
 		contractEventFileList.addAll(list);
+		
+		loiEventFileContainer.removeAllItems();
 		loiEventFileContainer.addAll(contractEventFileList);
+		attachmentTable.setPageLength(attachmentTable.getItemIds().size());
 		
 		if(loi.getStatus()!=null && loi.getStatus().getId()==ItemConstants.LOI_STATUS_CONFIRM){
 			save.setVisible(false);
@@ -394,9 +403,19 @@ public class AddLoiWindow extends Window {
 			Item loiStatus = new Item();
 			loiStatus.setId(ItemConstants.LOI_STATUS_PENDING);
 			loi.setStatus(loiStatus);
+			
+			if (loi.getId() == null) {
+				loi.setCreateDate(new Date());
+				loi.setCreateUser(getCurrentUser());
+			}
+			
+			loi.setUpdateDate(new Date());
+			loi.setUpdateUser(getCurrentUser());
+			
 			loi = loiService.save(loi);
 			
 			for (LoiDetail detail : detailList) {
+				detail.setId(null);
 				detail.setLoi(loi);
 			}
 			
@@ -415,24 +434,22 @@ public class AddLoiWindow extends Window {
 
 			formService.submitStartFormData(processDefintition.getId(), variables);
 			
-			Item item = itemService.findById(ItemConstants.ITEM_LOI);
+			Item item = ItemEnum.getInstance().LOI.getItem();
 			
-			List<ContractShipmentEvent> contractShipmentEventList = contractShipmentEventService.findByContractresourceAndEventId(loi.getResource(), item);
+			ContractShipmentEvent contractShipmentEvent = 
+					contractShipmentEventService.findByContractAndEventId(contract, item);
 			
-			ContractShipmentEvent contractShipmentEvent;
-			if(contractShipmentEventList.size() > 0){
-				contractShipmentEvent = contractShipmentEventList.get(0);
-			}else{
+			if(contractShipmentEvent == null){
 				contractShipmentEvent = new ContractShipmentEvent();
+				
 				contractShipmentEvent.setEventId(item);
 				contractShipmentEvent.setEventName("LOI");
 				contractShipmentEvent.setEventTime(new Date());
 				contractShipmentEvent.setContract(contract);
-				contractShipmentEvent.setContractresource(loi.getResource());
 				
 				contractShipmentEventService.save(contractShipmentEvent);
 			}
-			
+
 			// 3.保存付款及Event之后保存附件
 			for (ContractEventFile contractEventFile : contractEventFileList) {
 				contractEventFile.setEventLinkId(loi.getId());
@@ -471,10 +488,19 @@ public class AddLoiWindow extends Window {
 				loi.setStatus(loiStatus);
 			}
 			
-			loiService.save(loi);
+			if (loi.getId() == null) {
+				loi.setCreateDate(new Date());
+				loi.setCreateUser(getCurrentUser());
+			}
+			
+			loi.setUpdateDate(new Date());
+			loi.setUpdateUser(getCurrentUser());
+			
+			loi = loiService.save(loi);
 			
 			if (detailList.size() > 0) {
 				for (LoiDetail detail : detailList) {
+					detail.setId(null);
 					detail.setLoi(loi);
 				}
 				
@@ -482,20 +508,18 @@ public class AddLoiWindow extends Window {
 				loiDetailService.save(detailList);
 			}
 			
-			Item item = itemService.findById(ItemConstants.ITEM_LOI);
+			Item item = ItemEnum.getInstance().LOI.getItem();
 			
-			List<ContractShipmentEvent> contractShipmentEventList = contractShipmentEventService.findByContractresourceAndEventId(loi.getResource(), item);
+			ContractShipmentEvent contractShipmentEvent = 
+					contractShipmentEventService.findByContractAndEventId(contract, item);
 			
-			ContractShipmentEvent contractShipmentEvent;
-			if(contractShipmentEventList.size() > 0){
-				contractShipmentEvent = contractShipmentEventList.get(0);
-			}else{
+			if(contractShipmentEvent == null){
 				contractShipmentEvent = new ContractShipmentEvent();
+				
 				contractShipmentEvent.setEventId(item);
 				contractShipmentEvent.setEventName("LOI");
 				contractShipmentEvent.setEventTime(new Date());
 				contractShipmentEvent.setContract(contract);
-				contractShipmentEvent.setContractresource(loi.getResource());
 				
 				contractShipmentEventService.save(contractShipmentEvent);
 			}
@@ -536,30 +560,33 @@ public class AddLoiWindow extends Window {
 			Item loiStatus = new Item();
 			loiStatus.setId(ItemConstants.LOI_STATUS_SEND);
 			loi.setStatus(loiStatus);
+			
+			loi.setUpdateDate(new Date());
+			loi.setUpdateUser(getCurrentUser());
+			
 			loiService.save(loi);
 			
-			Item item = itemService.findById(ItemConstants.ITEM_LOI);
+			Item item = ItemEnum.getInstance().LOI.getItem();
 			
-			List<ContractShipmentEvent> contractShipmentEventList = contractShipmentEventService.findByContractresourceAndEventId(loi.getResource(), item);
+			ContractShipmentEvent contractShipmentEvent = 
+					contractShipmentEventService.findByContractAndEventId(contract, item);
 			
-			ContractShipmentEvent contractShipmentEvent;
-			if(contractShipmentEventList.size() > 0){
-				contractShipmentEvent = contractShipmentEventList.get(0);
-			}else{
+			if(contractShipmentEvent == null){
 				contractShipmentEvent = new ContractShipmentEvent();
+				
 				contractShipmentEvent.setEventId(item);
 				contractShipmentEvent.setEventName("LOI");
 				contractShipmentEvent.setEventTime(new Date());
 				contractShipmentEvent.setContract(contract);
-				contractShipmentEvent.setContractresource(loi.getResource());
 				
 				contractShipmentEventService.save(contractShipmentEvent);
 			}
-			
+
 			// 3.保存付款及Event之后保存附件
 			for (ContractEventFile contractEventFile : contractEventFileList) {
 				contractEventFile.setEventLinkId(loi.getId());
 				contractEventFile.setContractShipmentEvent(contractShipmentEvent);
+
 				byte[] contractMap = contractEventFileMap.get(contractEventFile);
 
 				if (contractMap != null) {
@@ -615,6 +642,8 @@ public class AddLoiWindow extends Window {
 		cardsLayout.setWidth("100%");
 		cardsLayout.setHeight("245px");
 		cardsLayout.setSpacing(true);
+		
+		cardsLayout.removeAllComponents();
 		
 		GridLayout gridLayout = buildGridLayout();
 		

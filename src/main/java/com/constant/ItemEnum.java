@@ -45,6 +45,8 @@ public class ItemEnum {
 	// Contract Event
 	public Content VESSEL_NOMINATION = new Content ("Vessel Nomination", "Contract Event");
 	public Content VESSEL_MOVEMENT = new Content ("Vessel Movement", "Contract Event");
+	public Content LOI = new Content ("LOI", "Contract Event");
+	public Content CONTRACT_CREATE = new Content ("Contract Create", "Contract Event");
 	
 	// L/C Status
 	public Content LC_BANK_CANCEL = new Content ("Cancel", "L/C Status");
