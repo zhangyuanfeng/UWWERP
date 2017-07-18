@@ -687,8 +687,8 @@ public class InvoiceApproveView extends CustomComponent implements LinkInvoiceSe
 		if (contract != null 
 				&& contract.getRoleId() != null 
 				&& contract.getRoleId().getId().intValue() == ItemEnum.getInstance().CONTRACT_ROLE_SELLER.getId()
-				&& contractInvoice.getInvoiceStatusId() != null
-				&& contractInvoice.getInvoiceStatusId().getId().intValue() == ItemEnum.getInstance().INVOICE_STATUS_APPROVED.getId()
+//				&& contractInvoice.getInvoiceStatusId() != null
+//				&& contractInvoice.getInvoiceStatusId().getId().intValue() == ItemEnum.getInstance().INVOICE_STATUS_APPROVED.getId()
 				&& contractInvoice.getInvoiceType() != null) {
 			// 下载按钮
 			Button downloadBtn = new Button("Generate Invoice");
