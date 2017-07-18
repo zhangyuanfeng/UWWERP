@@ -194,23 +194,23 @@ public class MyNoticeView extends CustomComponent implements BaseView, LCFinance
 						editLCWindow.setWidth("1200");
 						UI.getCurrent().addWindow(editLCWindow);
 					}else if (taskRespond.getProcessName().equals("Notice of Arrival Doc")) {
-						System.out.println("GO to View");
 						UI.getCurrent().getNavigator().navigateTo(NoticeView.NOTICE_VIEW);
 						NoticeView view = (NoticeView) UI.getCurrent().getNavigator().getCurrentView();
 						view.initData(elementData);
 					}else if (taskRespond.getProcessName().startsWith("Notice of Approve")) {
 						TaskQuery usertask = taskService.createTaskQuery().taskCandidateUser((String) user.getUserid());
-						List<Task> listApproveTask = new Vector<Task>();
 						for (Task task : usertask.list()) {
-							ProcessDefinition processDefinition = repositoryService.createProcessDefinitionQuery()
-									.processDefinitionId(task.getTaskDefinitionKey()).singleResult();
-							if (processDefinition.getName().startsWith("Notice of Approve")) {
-								taskService.claim(task.getId(), getCurrentUser().getUserid());
-								taskService.complete(task.getId());
-								UI.getCurrent().getNavigator().navigateTo(MarketElementTmpApproval.MARK_ETELEMENT_TMP_APPROVAL);
+							if(task.getTaskDefinitionKey().startsWith("Notice")){
+								String processId = task.getProcessDefinitionId();
+								ProcessDefinition processDefinition = repositoryService.createProcessDefinitionQuery()
+										.processDefinitionId(processId).singleResult();
+								String processName = processDefinition.getName();
+								if (processName!=null && processName.startsWith("Notice of Approve")) {
+									taskService.claim(task.getId(), getCurrentUser().getUserid());
+									taskService.complete(task.getId());
+								}
 							}
 						}
-
 						UI.getCurrent().getNavigator().navigateTo(MarketElementTmpApproval.MARK_ETELEMENT_TMP_APPROVAL);
 					}
 				});
