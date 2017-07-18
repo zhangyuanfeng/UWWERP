@@ -31,13 +31,14 @@ public class LoiDetailService {
 		return loiDetailRepository.findById(id);
 	}
 	
-	public LoiDetail findByResourceAndDisportAndCounterparty(Contractresource resource, Port disport, Company counterparty) {
-		return loiDetailRepository.findByResourceAndDisportAndCounterparty(resource, disport, counterparty);
+	public LoiDetail findByResourceAndDisportAndCounterparty(Loi loi, Contractresource resource, Port disport, Company counterparty) {
+		return loiDetailRepository.findByLoiAndResourceAndDisportAndCounterparty(loi, resource, disport, counterparty);
 	}
 
 	public LoiDetail save(LoiDetail loiDetail) {
 		LoiDetail tmp = 
-				loiDetailRepository.findByResourceAndDisportAndCounterparty(loiDetail.getResource(), loiDetail.getDisport(), loiDetail.getCounterparty());
+				loiDetailRepository.findByLoiAndResourceAndDisportAndCounterparty(
+						loiDetail.getLoi(), loiDetail.getResource(), loiDetail.getDisport(), loiDetail.getCounterparty());
 		
 		if (tmp != null)
 			loiDetail.setId(tmp.getId());

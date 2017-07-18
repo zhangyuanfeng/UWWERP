@@ -29,9 +29,6 @@ public class LoiHistory implements BaseEntityHistory {
 	@Column(name = "loi_status")
 	private Integer statusId;
 
-	@Column(name = "loi_deliver_to")
-	private Integer deliverId;
-
 	@Column(name = "create_by")
 	private Integer createUser;
 
@@ -90,14 +87,6 @@ public class LoiHistory implements BaseEntityHistory {
 
 	public void setStatusId(Integer statusId) {
 		this.statusId = statusId;
-	}
-
-	public Integer getDeliverId() {
-		return deliverId;
-	}
-
-	public void setDeliverId(Integer deliverId) {
-		this.deliverId = deliverId;
 	}
 
 	public Integer getCreateUser() {
@@ -191,9 +180,6 @@ public class LoiHistory implements BaseEntityHistory {
 		}
 		if (loi.getStatus() != null) {
 			this.statusId = loi.getStatus().getId();
-		}
-		if (loi.getDeliver() != null) {
-			this.deliverId = loi.getDeliver().getId();
 		}
 		this.createDate = loi.getCreateDate();
 		if (loi.getCreateUser() != null) {
