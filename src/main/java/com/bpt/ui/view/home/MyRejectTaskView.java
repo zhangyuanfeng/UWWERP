@@ -526,8 +526,8 @@ public class MyRejectTaskView extends CustomComponent implements BaseView,LCFina
 	private List<HistoricTaskInstance> getRejectList(){	
 		String sql2 = "select * from act_hi_taskinst where ASSIGNEE_ = #{userId} AND ID_ IN ("
 				+"select TASK_ID_ from act_hi_varinst where NAME_ = 'result' AND TEXT_ = 'Reject' ) AND END_TIME_ > date_sub(curdate(),interval 7 day) "
-				+" union select * from act_hi_taskinst where EXECUTION_ID_ IN ("
-				+"select EXECUTION_ID_ from act_hi_varinst where NAME_ = 'eventUser' AND TEXT_ = #{userId2} ) AND ID_ IN ("
+				+" union select * from act_hi_taskinst where PROC_INST_ID_ IN ("
+				+"select PROC_INST_ID_ from act_hi_varinst where NAME_ = 'eventUser' AND TEXT_ = #{userId2} ) AND ID_ IN ("
 				+"select TASK_ID_ from act_hi_varinst where NAME_ = 'result' AND TEXT_ = 'Reject' ) AND END_TIME_ > date_sub(curdate(),interval 7 day)"
 				+ "union  select * from act_hi_taskinst where #{userId3} in (select USER_ID_ from act_id_membership where GROUP_ID_ = '1010202') AND "
 				+ " ASSIGNEE_ in (select USER_ID_ from act_id_membership where GROUP_ID_ = '1010201') "
