@@ -42,6 +42,8 @@ public class ItemEnum {
 	//Contract Event
 	public Content CONTRACT_EVENT_ADVANCE = new Content ("Vessel Nomination","Contract Event");
 	
+	// Price Component Type
+	public Content COMMODITY_COMPONENT = new Content ("Commodity Component","Price Component Type");
 	
 	@Autowired
 	private ItemService itemSvc;

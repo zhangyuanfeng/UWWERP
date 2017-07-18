@@ -61,8 +61,6 @@ public class ApproveFile {
 	private ContractInvoiceOffsetService contractInvoiceOffsetService;
 	@Autowired
 	private ContractresourcePriceService contractresourcePriceService;
-
-
 	
 	@SuppressWarnings("unchecked")
 	public Map<String, Object> getConfig(ContractInvoice invoice) {

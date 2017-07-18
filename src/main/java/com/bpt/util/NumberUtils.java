@@ -230,7 +230,7 @@ public abstract class NumberUtils {
 	 * @param num
 	 * @return
 	 */
-	private static int getPrecision(Number num) {
+	public static int getPrecision(Number num) {
 		if (num instanceof Short) {
 			return 0;
 		}
