@@ -1,5 +1,6 @@
 package com.bpt.ui.view.finance.payment;
 
+import java.text.DecimalFormat;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Calendar;
@@ -98,6 +99,7 @@ public class UpdatePayMentWindow extends Window {
 	private ContractPaymentService contractPaymentService;
 	private TrustReceiptService trustReceiptService;
 	private BeanItemContainer<Item> PaymentTermsValueContainer;
+	private DecimalFormat decimalFormat = new DecimalFormat("######0.00");//格式化设置  
 
 	public UpdatePayMentWindow(@Autowired ApplicationContext context) {
 		super();
@@ -580,7 +582,7 @@ public class UpdatePayMentWindow extends Window {
 		List<ContractPaymentDetail> PaymentDetailList = contractPaymentDetailService.findByPayment(contractPayment);
 		table.removeAllItems();
 
-		AmountValue.setValue(NumberUtils.doubleToString(contractPayment.getAmount()));
+		AmountValue.setValue(decimalFormat.format(contractPayment.getAmount()));
 
 		if (contractPayment.getCurrency() != null) {
 			CurrencyValue.setValue(contractPayment.getCurrency().getName());
@@ -621,12 +623,12 @@ public class UpdatePayMentWindow extends Window {
 			}
 			Label invoiceDetail = new Label(paymentDetail.getContractInvoice().getDetail());
 			Label counterParty = new Label(paymentDetail.getContractInvoice().getCounterpartyId().getCompanyCode());
-			Label amount = new Label(NumberUtils.doubleToString(paymentDetail.getContractInvoice().getAmount()));
+			Label amount = new Label(decimalFormat.format(paymentDetail.getContractInvoice().getAmount()));
 
 			Double payment = contractPaymentDetailService
 					.findTotalAmountByContractInvoice(paymentDetail.getContractInvoice());
 			Label currency = new Label(paymentDetail.getContractInvoice().getCurrency().getName());
-			Label payAmount = new Label(NumberUtils.doubleToString(paymentDetail.getAmount()));
+			Label payAmount = new Label(decimalFormat.format(paymentDetail.getAmount()));
 			Label invoiceId = new Label(paymentDetail.getContractInvoice().getId().toString());
 
 			Object[] linesTypical = new Object[8];
