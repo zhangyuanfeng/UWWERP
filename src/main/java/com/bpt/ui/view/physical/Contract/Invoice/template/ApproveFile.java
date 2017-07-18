@@ -97,7 +97,7 @@ public class ApproveFile {
 			Map<String, String> tmp = new HashMap<String, String>();
 			blTmpList.add(tmp);
 
-			tmp.put("${blRef}", "There is no BL for this resource.");
+			tmp.put("${blRef}", "There is no Cost for this resource.");
 			tmp.put("subiterator_name", "contract");
 		} else {
 			Set<Integer> blSet = new HashSet<>();
@@ -946,8 +946,47 @@ public class ApproveFile {
 		if (contractresource == null || contractresource.getId() == null) 
 			return ;
 		
-		if (ObjectUtils.isEmpty(componentNameList)) 
+		// This is the contract invoice.
+		if (ObjectUtils.isEmpty(componentNameList)) {
+			Double amount = NumberUtils.parseDouble(main.get("${totalShipmentValue}"));
+			
+			String uint = "";
+			if (contractresource.getUint() != null) {
+				uint = contractresource.getUint().getName();
+			}
+			
+			main.put("${priceUint}", uint);
+			
+			if (uint.toLowerCase().equals("dmt")) {
+				BigDecimal quantityDry = new BigDecimal(0);
+				if (contractresource.getQuantity() != null)
+					quantityDry = new BigDecimal(contractresource.getQuantity());
+				
+				main.put("${quantityDry}", quantityDry.toString());
+				
+				if (quantityDry.compareTo(new BigDecimal(0)) > 0) {
+					BigDecimal price = new BigDecimal(amount);
+					price = price.divide(quantityDry, 2, BigDecimal.ROUND_HALF_UP);
+					
+					main.put("${unitPrice}", price.toString());
+				}
+			} else {
+				BigDecimal quantity = new BigDecimal(0);
+				if (contractresource.getQuantity() != null)
+					quantity = new BigDecimal(contractresource.getQuantity());
+				
+				main.put("${quantity}", quantity.toString());
+				
+				if (quantity.compareTo(new BigDecimal(0)) > 0) {
+					BigDecimal price = new BigDecimal(amount);
+					price = price.divide(quantity, 2, BigDecimal.ROUND_HALF_UP);
+					
+					main.put("${unitPrice}", price.toString());
+				}
+			}
+
 			return ;
+		}
 		
 		Item type = new Item();
 		type.setId(ItemConstants.ITEM_QUANTITY_COMPONENT);
