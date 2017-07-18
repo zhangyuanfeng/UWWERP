@@ -76,7 +76,7 @@ public class ItemEnum {
 	public Content LOI_STATUS_CONFIRM = new Content ("Confirm", "LOI Status");
 	public Content LOI_STATUS_DRAFT = new Content ("Draft", "LOI Status");
 
-		//Company Type
+	//Company Type
 	public Content COMPANY_TYPE_COMMERCIAL_TRADER = new Content ("Commercial Trader","Company Type");
 	
 	//Contract Payment Term
@@ -108,6 +108,12 @@ public class ItemEnum {
 	public Content PAYMENT_STATUS_REJECTED = new Content("Rejected","Payment Status");
 	public Content PAYMENT_STATUS_CANCEL = new Content("Cancel","Payment Status");
 	public Content PAYMENT_STATUS_RECEIVED = new Content("Recieved","Payment Status");
+	
+	// Invoice Status
+	public Content INVOICE_STATUS_APPROVED = new Content("Approved","Invoice Status");
+	
+	// Contract Role
+	public Content CONTRACT_ROLE_SELLER = new Content("Sell","Contract Role");
 	
 	@Autowired
 	private ItemService itemSvc;
