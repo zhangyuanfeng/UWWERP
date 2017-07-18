@@ -603,9 +603,9 @@ public class LCAmendWindow extends Window implements AddLC {
 			lc.setPresentation((String) PresentationValue.getValue());
 			lc.setPresentationBasis((Item) PresentationBasisValue.getValue());
 			lc.setPartialShipmentAllowed((String) PartialShipmentAllowedValue.getValue());
-			lc.setTranshipmentAllowed((String) TranshipmentAllowedValue.getValue());
+			lc.setTranshipmentAllowed((String) TranshipmentAllowedValue.getValue());			
 			lc.setLcAmountCalculation(LCAmountCalculationValue.getValue());
-			if (AnnualInterestRateValue.getValue() != null)
+			if (AnnualInterestRateValue.getValue() != null )
 				lc.setAnnualInterestRate(NumberUtils.parseDouble(AnnualInterestRateValue.getValue()));
 			lc.setLcReference(LCReferenceValue.getValue());
 			lc.setLcShortDesc(LCDescValue.getValue());
@@ -670,6 +670,9 @@ public class LCAmendWindow extends Window implements AddLC {
 
 		table.setPageLength(table.getItemIds().size());
 		Double totalAmount = 0.0;
+		for (LcResourceMapping lcresource : LcResourceMappingList) {
+			totalAmount = totalAmount + lcresource.getProvisionalPrice() * lcresource.getQunatity();
+		}
 		// 创建Calendar对象
 		Calendar calendar = Calendar.getInstance();
 		Date first = LcResourceMappingList.get(0).getResource().getLatestShipmentDate();
@@ -677,7 +680,6 @@ public class LCAmendWindow extends Window implements AddLC {
 			calendar.setTime(first);
 
 			for (LcResourceMapping lcresource : LcResourceMappingList) {
-				totalAmount = totalAmount + lcresource.getProvisionalPrice() * lcresource.getQunatity();
 				// 将最早的日期赋值给LatestShipmentDateValue
 				if (calendar.getTime().compareTo(lcresource.getResource().getLatestShipmentDate()) > 0) {
 					first = lcresource.getResource().getLatestShipmentDate();
@@ -687,6 +689,7 @@ public class LCAmendWindow extends Window implements AddLC {
 				LatestShipmentDateValue.setValue(first);
 			}
 		}
+				
 
 		DecimalFormat format = new DecimalFormat("#.00");
 		String sMoney = format.format(totalAmount);
@@ -846,10 +849,8 @@ public class LCAmendWindow extends Window implements AddLC {
 		LCAmountCalculation.addStyleName("erp-form-label");
 		LCAmountCalculationValue = new TextField();
 		LCAmountCalculationValue.addStyleName("erp-form-control");
-		LCAmountCalculationValue.setRequired(true);
-		LCAmountCalculationValue.setRequiredError("L/C Amount Calculation can not be null.");
 		LCAmountCalculationValue.addValidator(
-				new StringLengthValidator("The L/C Amount Calculation must be 1-255 characters.", 1, 255, false));
+				new StringLengthValidator("The L/C Amount Calculation must be 0-255 characters.", 0, 255, false));
 
 		Label LCCurrency = new Label("L/C Currency");
 		LCCurrency.addStyleName("erp-form-label");
