@@ -2,12 +2,17 @@ package com.bpt.ui.view.physical.Contract.transfer;
 
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
 import javax.annotation.PostConstruct;
 
+import org.activiti.engine.FormService;
+import org.activiti.engine.RepositoryService;
+import org.activiti.engine.repository.ProcessDefinition;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 import org.springframework.context.annotation.Scope;
@@ -40,6 +45,7 @@ import com.constant.StringConstants;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.server.FileDownloader;
 import com.vaadin.server.StreamResource;
+import com.vaadin.server.VaadinSession;
 import com.vaadin.ui.AbstractSelect.ItemCaptionMode;
 import com.vaadin.ui.Button.ClickEvent;
 import com.vaadin.ui.Button.ClickListener;
@@ -79,6 +85,10 @@ public class AddBLTransferWindow extends Window {
 	private BLTransferMappingService blTransferMappingService;
 	@Autowired
 	private ApplicationContext context;
+	@Autowired
+	private RepositoryService repositoryService;
+	@Autowired
+	private FormService formService;
 
 	private TextField transferRefValue;
 	private Label contractRefValue;
@@ -184,6 +194,21 @@ public class AddBLTransferWindow extends Window {
 			bLTransfer.setSendDate(sendDateValue.getValue());
 
 			bLTransferService.save(bLTransfer);
+			
+            if(bLTransfer.getContract().getPaymentTermId().getId()==ItemConstants.ITEM_PAYMENT_TT){
+            	status.setId(ItemConstants.ITEM_LB_PENDING_APPROVE);
+                bLTransfer.setStatus(status);
+				ProcessDefinition processDefintition = repositoryService.createProcessDefinitionQuery()
+						.processDefinitionKey("BLTransferConfirm").latestVersion().singleResult();
+				Map<String, String> variables = new HashMap<String, String>();
+				variables.put("costCenter", bLTransfer.getContract().getCostCenter().getCostCenterCode());
+				variables.put("eventType", "BLTransfer");
+				variables.put("eventAction", "Submit");
+				variables.put("eventUser", getCurrentUser().getUserid());
+				variables.put("eventId", new Integer(bLTransfer.getId()).toString());
+				
+				formService.submitStartFormData(processDefintition.getId(), variables);			
+            }
 
 			for(BLTransferMapping blTransferMapping:deleteBLTransferMappingList){
 				if(blTransferMapping.getId()!=null){
@@ -642,6 +667,10 @@ public class AddBLTransferWindow extends Window {
 	public List<BLTransferMapping> getBLTransferMapping(){
 		return blTransferMappingList;
 		
+	}
+	
+	private User getCurrentUser() {
+		return (User) VaadinSession.getCurrent().getAttribute(User.class.getName());
 	}
 	
 }

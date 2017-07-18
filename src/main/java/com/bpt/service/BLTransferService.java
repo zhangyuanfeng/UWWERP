@@ -6,6 +6,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import com.bpt.entity.BLTransfer;
+import com.bpt.entity.BLTransferMapping;
 import com.bpt.entity.Contract;
 import com.bpt.repository.BLTransferRepository;
 
@@ -26,4 +27,9 @@ public class BLTransferService {
 	public void delete(BLTransfer bLTransfer) {
 		bLTransferRepository.delete(bLTransfer);
 	}
+	
+	public BLTransfer findById(Integer id){
+		return bLTransferRepository.findOne(id);
+	}
+
 }

@@ -1,5 +1,6 @@
 package com.bpt.ui.view.physical.Contract.Payment;
 
+import java.text.DecimalFormat;
 import java.text.SimpleDateFormat;
 import java.util.List;
 
@@ -320,8 +321,8 @@ public class BrowsePaymentWindow extends Window implements InvoiceRefresh {
 	}
 
 	public void initData(ContractPayment contractPayment) {
+		DecimalFormat decimalFormat = new DecimalFormat("######0.00");//格式化设置  
 		download(contractPayment);
-
 		// 附件的初始化
 		// 显示该payment的附件
 		attachmentTable.setPageLength(attachmentTable.getItemIds().size());
@@ -334,7 +335,7 @@ public class BrowsePaymentWindow extends Window implements InvoiceRefresh {
 		List<ContractPaymentDetail> PaymentDetailList = contractPaymentDetailService.findByPayment(contractPayment);
 		table.removeAllItems();
 
-		AmountValue.setValue(NumberUtils.doubleToString(contractPayment.getAmount()));
+		AmountValue.setValue(decimalFormat.format(contractPayment.getAmount()));
 
 		if (contractPayment.getCurrency() != null) {
 			CurrencyValue.setValue(contractPayment.getCurrency().getName());
@@ -388,7 +389,7 @@ public class BrowsePaymentWindow extends Window implements InvoiceRefresh {
 			}
 			Label invoiceDetail = new Label(paymentDetail.getContractInvoice().getDetail());
 			Label counterParty = new Label(paymentDetail.getContractInvoice().getCounterpartyId().getCompanyCode());
-			Label amount = new Label(NumberUtils.doubleToString(paymentDetail.getContractInvoice().getAmount()));
+			Label amount = new Label(decimalFormat.format(paymentDetail.getContractInvoice().getAmount()));
 
 			/*
 			 * Double payment = contractPaymentDetailService
@@ -396,7 +397,7 @@ public class BrowsePaymentWindow extends Window implements InvoiceRefresh {
 			 * getContractInvoice());
 			 */
 			Label currency = new Label(paymentDetail.getContractInvoice().getCurrency().getName());
-			Label payAmount = new Label(NumberUtils.doubleToString(paymentDetail.getAmount()));
+			Label payAmount = new Label(decimalFormat.format(paymentDetail.getAmount()));
 			Label invoiceId = new Label(paymentDetail.getContractInvoice().getId().toString());
 
 			Object[] linesTypical = new Object[8];

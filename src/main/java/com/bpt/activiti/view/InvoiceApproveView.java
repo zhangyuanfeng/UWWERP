@@ -107,6 +107,7 @@ public class InvoiceApproveView extends CustomComponent implements LinkInvoiceSe
 	@Autowired
 	private ContractShipmentEventService contractShipmentEventService;
 	private int j;
+	private DecimalFormat decimalFormat = new DecimalFormat("######0.00");//格式化设置  
 
 	public InvoiceApproveView(@Autowired ApplicationContext context) {
 		super(); // Set window caption
@@ -654,7 +655,7 @@ public class InvoiceApproveView extends CustomComponent implements LinkInvoiceSe
 			
 			TextField payAmount = new TextField();
 			payAmount.setEnabled(false);
-			payAmount.setValue(NumberUtils.doubleToString(invoiceDetail.getAmount()));
+			payAmount.setValue(df.format(invoiceDetail.getAmount()));
 
 			Object costId = null;
 			Button btn = new Button(contractCost.getId().toString());

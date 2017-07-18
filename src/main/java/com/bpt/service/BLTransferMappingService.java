@@ -26,5 +26,9 @@ public class BLTransferMappingService {
 	public BLTransferMapping save(BLTransferMapping blTransferMapping){
 		return blTransferMappingRepository.save(blTransferMapping);
 	}
+	
+	public BLTransferMapping findById(Integer id){
+		return blTransferMappingRepository.findOne(id);
+	}
 
 }

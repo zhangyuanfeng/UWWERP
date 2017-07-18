@@ -490,11 +490,10 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 
 				if (contractTmp == null)
 					contractTmp = contract;
-
 				
-				contractInvoice.setInvoiceRef(contractInvoiceService.findInvoiceRef(resource, contractTmp, contractInvoice));
-			} else
-				contractInvoice.setInvoiceRef(InvoiceRefValue.getValue());
+				if(contractInvoice.getInvoiceRef()==null)
+					contractInvoice.setInvoiceRef(contractInvoiceService.findInvoiceRef(resource, contractTmp, contractInvoice));
+			}
 
 			contractInvoice.setCounterpartyId((Company) CounterpartyValue.getValue());
 			contractInvoice.setCounterpartyRef(CounterpartyRefValue.getValue());
@@ -645,17 +644,9 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 
 				if (contractTmp == null)
 					contractTmp = contract;
-
-				/*
-				 * int invoiceTypeId = 0; if (InvoiceTypeValue.getValue() !=
-				 * null) { Item invoiceType = (Item)
-				 * InvoiceTypeValue.getValue(); invoiceTypeId =
-				 * invoiceType.getId().intValue(); }
-				 */
-				contractInvoice
-				.setInvoiceRef(contractInvoiceService.findInvoiceRef(resource, contractTmp, contractInvoice));
-			} else
-				contractInvoice.setInvoiceRef(InvoiceRefValue.getValue());
+				if(contractInvoice.getInvoiceRef()==null)
+					contractInvoice.setInvoiceRef(contractInvoiceService.findInvoiceRef(resource, contractTmp, contractInvoice));
+			}
 
 			contractInvoice.setCounterpartyId((Company) CounterpartyValue.getValue());
 			contractInvoice.setCounterpartyRef(CounterpartyRefValue.getValue());
@@ -818,16 +809,9 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 				if (contractTmp == null)
 					contractTmp = contract;
 
-				/*
-				 * int invoiceTypeId = 0; if (InvoiceTypeValue.getValue() !=
-				 * null) { Item invoiceType = (Item)
-				 * InvoiceTypeValue.getValue(); invoiceTypeId =
-				 * invoiceType.getId().intValue(); }
-				 */
 				contractInvoice
 				.setInvoiceRef(contractInvoiceService.findInvoiceRef(resource, contractTmp, contractInvoice));
-			} else
-				contractInvoice.setInvoiceRef(InvoiceRefValue.getValue());
+			}
 
 			contractInvoice.setCounterpartyId((Company) CounterpartyValue.getValue());
 			contractInvoice.setCounterpartyRef(CounterpartyRefValue.getValue());
@@ -1181,6 +1165,7 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 	// 初始化
 	// bianji
 	public void initEditData(ContractInvoice contractInvoice) {
+		DecimalFormat decimalFormat = new DecimalFormat("######0.00");//格式化设置  
 		this.contractInvoice = contractInvoice;
 
 		InvoiceDetailList = contractInvoiceDetailService.findByContractInvoice(contractInvoice);
@@ -1197,17 +1182,17 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 					linkInvoice.getPaymentRole() == null ? "" : linkInvoice.getPaymentRole().getName());
 			Label Status = new Label(
 					linkInvoice.getInvoiceStatusId() == null ? "" : linkInvoice.getInvoiceStatusId().getName());
-			Label Amount = new Label(linkInvoice.getAmount() == null ? "" : linkInvoice.getAmount().toString());
+			Label Amount = new Label(linkInvoice.getAmount() == null ? "" : decimalFormat.format(linkInvoice.getAmount()));
 			Label Currency = new Label(linkInvoice.getCurrency() == null ? "" : linkInvoice.getCurrency().getName());
 			Label Detail = new Label(linkInvoice.getDetail());
 			TextField offsetAmount = new TextField();
 			offsetAmount.addValidator(new RegexpValidator("^\\d{1,10}(.\\d{0,3})?$",
 					"The Pay Amount Value is a Double and has 1-2 decimal places."));
 			if (InvoiceOffset.getAmount() != null) {
-				offsetAmount.setValue(InvoiceOffset.getAmount().toString());
+				offsetAmount.setValue(decimalFormat.format(InvoiceOffset.getAmount()));
 			} else {
 				Double balance = linkInvoice.getAmount() == null ? 0D : linkInvoice.getAmount();
-				offsetAmount.setValue(balance.toString());
+				offsetAmount.setValue(decimalFormat.format(balance));
 			}
 
 			offsetAmount.addValueChangeListener(e -> {
@@ -1243,7 +1228,7 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 
 		linkInvoiceTable.setPageLength(linkInvoiceTable.getItemIds().size());
 
-		DecimalFormat df = new DecimalFormat("0.00");
+		
 		
 		lcContainer.removeAllItems();
 		List<Letterofcredit> lcList = new ArrayList<Letterofcredit>();
@@ -1282,11 +1267,11 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 				counterParty.setValue(contractCost.getCompany().getCompanyCode());
 
 			Double amountValue = contractCost.getAmount() == null ? 0D : contractCost.getAmount();
-			Label amount = new Label(df.format(amountValue));
+			Label amount = new Label(decimalFormat.format(amountValue));
 
 			Double bal = contractCost.getAmount()
 					- contractInvoiceDetailService.findTotalInvoiceAmountByContractCost(contractCost);
-			Label balAmount = new Label(df.format(bal));
+			Label balAmount = new Label(decimalFormat.format(bal));
 
 			Label currency = new Label();
 			if (contractCost.getCurrency() != null)
@@ -1295,7 +1280,7 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 			// ZCX Table中payment Role值改变
 			TextField payAmount = new TextField();
 			Double payAmountValue = invoiceDetail.getAmount() == null ? bal : invoiceDetail.getAmount();
-			payAmount.setValue(payAmountValue.toString());
+			payAmount.setValue(decimalFormat.format(payAmountValue));
 			payAmount.setRequired(true);
 			payAmount.setRequiredError("The Pay Amount can not be null.");
 			payAmount.addValidator(new RegexpValidator("^\\d{1,10}(.\\d{0,2})?$",
@@ -1306,7 +1291,7 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 			Double percentageValue = invoiceDetail.getPercentage() == null ? null : invoiceDetail.getPercentage();
 //			percentage.setRequired(true);
 //			percentage.setRequiredError("The Percentage can not be null.");
-			percentage.setValue(NumberUtils.doubleToString(percentageValue));
+			percentage.setValue(decimalFormat.format(percentageValue));
 			percentage.addValidator(new RegexpValidator("^([1-9][0-9]?|0)(.\\d{0,1})?$|100(.0*)?$",
 					"The Percentage Value is a positive Double and has 0-1 decimal places, and is less than 100."));
 
@@ -1472,7 +1457,7 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 		contractEventFileList.addAll(list);
 		contractEventFileContainer.addAll(contractEventFileList);
 
-		AmountValue.setValue(NumberUtils.doubleToString(contractInvoice.getAmount()));
+		AmountValue.setValue(decimalFormat.format(contractInvoice.getAmount()));
 		if (contractInvoice.getInvoiceStatusId().getId() == ItemConstants.ITEM_INVOICE_DRAFT) {
 			save.setVisible(true);
 			submit.setVisible(true);
@@ -1829,6 +1814,7 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 	// 关联发票数据
 	@Override
 	public void initLinkInvoiceData(List<ContractInvoiceOffset> offsetss) {
+		DecimalFormat decimalFormat = new DecimalFormat("######0.00");//格式化设置  
 		InvoiceOffsetList.addAll(offsetss);
 		for (ContractInvoiceOffset InvoiceOffset : offsetss) {
 			ContractInvoice linkInvoice = InvoiceOffset.getLinkContractInvoice();
@@ -1839,17 +1825,17 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 					linkInvoice.getPaymentRole() == null ? "" : linkInvoice.getPaymentRole().getName());
 			Label Status = new Label(
 					linkInvoice.getInvoiceStatusId() == null ? "" : linkInvoice.getInvoiceStatusId().getName());
-			Label Amount = new Label(linkInvoice.getAmount() == null ? "" : linkInvoice.getAmount().toString());
+			Label Amount = new Label(linkInvoice.getAmount() == null ? "" : decimalFormat.format(linkInvoice.getAmount()));
 			Label Currency = new Label(linkInvoice.getCurrency() == null ? "" : linkInvoice.getCurrency().getName());
 			Label Detail = new Label(linkInvoice.getDetail());
 			TextField offsetAmount = new TextField();
 			offsetAmount.addValidator(new RegexpValidator("^\\d{1,10}(.\\d{0,3})?$",
 					"The Pay Amount Value is a Double and has 1-2 decimal places."));
 			if (InvoiceOffset.getAmount() != null) {
-				offsetAmount.setValue(InvoiceOffset.getAmount().toString());
+				offsetAmount.setValue(decimalFormat.format(InvoiceOffset.getAmount()));
 			} else {
 				Double balance = linkInvoice.getAmount() == null ? 0D : linkInvoice.getAmount();
-				offsetAmount.setValue(balance.toString());
+				offsetAmount.setValue(decimalFormat.format(balance));
 			}
 
 			offsetAmount.addValueChangeListener(e -> {
