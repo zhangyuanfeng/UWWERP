@@ -1,5 +1,9 @@
 package com.bpt.ui.view.physical.Contract.loi;
 
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
+
 import javax.annotation.PostConstruct;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -9,6 +13,8 @@ import org.springframework.stereotype.Component;
 import com.bpt.entity.Contract;
 import com.bpt.entity.Item;
 import com.bpt.entity.Loi;
+import com.bpt.entity.LoiDetail;
+import com.bpt.service.LoiDetailService;
 import com.bpt.service.LoiService;
 import com.bpt.util.ERPPanel;
 import com.constant.ItemConstants;
@@ -20,9 +26,9 @@ import com.vaadin.ui.CustomComponent;
 import com.vaadin.ui.HorizontalLayout;
 import com.vaadin.ui.Label;
 import com.vaadin.ui.Table;
-import com.vaadin.ui.VerticalLayout;
 import com.vaadin.ui.Table.ColumnGenerator;
 import com.vaadin.ui.UI;
+import com.vaadin.ui.VerticalLayout;
 
 @SuppressWarnings("serial")
 @Component
@@ -32,7 +38,10 @@ public class LoiView extends CustomComponent {
 	@Autowired
 	private LoiService loiService;
 	@Autowired
+	private LoiDetailService loiDetailService;
+	@Autowired
 	private ApplicationContext context;
+	
 	private BeanItemContainer<Loi> container;
 	private Contract contract;
 	private ERPPanel panel;
@@ -98,8 +107,8 @@ public class LoiView extends CustomComponent {
 		table.setContainerDataSource(container);
 
 		table.setColumnHeader("id", StringConstants.Id);
-		table.setColumnHeader("resourceRef", StringConstants.RESOURCE_REF);
-		table.setColumnHeader("port", StringConstants.BL_DISCHARGE_PORT);
+		table.setColumnHeader("resource", StringConstants.RESOURCE_REF);
+		table.setColumnHeader("disport", StringConstants.BL_DISCHARGE_PORT);
 		table.setColumnHeader("deliver", StringConstants.Export_Deliver);
 		table.setColumnHeader("issuer", StringConstants.Export_Issuer);
 		table.setColumnHeader("importdeliver", StringConstants.Import_Deliver);
@@ -108,47 +117,6 @@ public class LoiView extends CustomComponent {
 		table.setColumnHeader("remark", StringConstants.Remark);
 		table.setColumnHeader("action", StringConstants.ACTION);
 
-		table.addGeneratedColumn("resourceRef", new ColumnGenerator() {
-			@Override
-			public Object generateCell(final Table source, final Object itemId, Object columnId) {
-				Loi loi = (Loi) itemId;
-				if (loi.getResource() != null) {
-					return new Label(loi.getResource().getResourceRef());
-				}
-				return new Label();
-			}
-		});
-
-		table.addGeneratedColumn("port", new ColumnGenerator() {
-			@Override
-			public Object generateCell(final Table source, final Object itemId, Object columnId) {
-				Loi loi = (Loi) itemId;
-				if (loi.getDisport() != null) {
-					return new Label(loi.getDisport().getName());
-				}
-				return new Label();
-			}
-		});
-		table.addGeneratedColumn("deliver", new ColumnGenerator() {
-			@Override
-			public Object generateCell(final Table source, final Object itemId, Object columnId) {
-				Loi loi = (Loi) itemId;
-				if (loi.getDeliver() != null) {
-					return new Label(loi.getDeliver().getCompanyCode());
-				}
-				return new Label();
-			}
-		});
-		table.addGeneratedColumn("issuer", new ColumnGenerator() {
-			@Override
-			public Object generateCell(final Table source, final Object itemId, Object columnId) {
-				Loi loi = (Loi) itemId;
-				if (loi.getIssuer() != null) {
-					return new Label(loi.getIssuer().getCompanyCode());
-				}
-				return new Label();
-			}
-		});
 		table.addGeneratedColumn("importdeliver", new ColumnGenerator() {
 			@Override
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
@@ -232,14 +200,71 @@ public class LoiView extends CustomComponent {
 			}
 		});
 
-		table.setVisibleColumns("id", "resourceRef", "port", "deliver","issuer","importdeliver", "importissuer","status", "remark", "action");
+		table.setVisibleColumns("id", "resource", "disport", "deliver","issuer","importdeliver", "importissuer","status", "remark", "action");
 		return table;
 	}
 
 	public void refresh() {
 		panel.setHeader("Contract Reference: " + contract.getContractId());
 		container.removeAllItems();
-		container.addAll(loiService.findByContract(this.contract));
+		
+		
+		Set<String> rSet = new HashSet<>();
+		StringBuffer rSB = null;
+		Set<String> pSet = new HashSet<>();
+		StringBuffer pSB = null;
+		Set<String> dSet = new HashSet<>();
+		StringBuffer dSB = null;
+		Set<String> iSet = new HashSet<>();
+		StringBuffer iSB = null;
+		
+		List<Loi> loiList = loiService.findByContract(this.contract);
+		for (Loi loi : loiList) {
+			rSB = new StringBuffer();
+			pSB = new StringBuffer();
+			dSB = new StringBuffer();
+			iSB = new StringBuffer();
+			
+			List<LoiDetail> detailList = loiDetailService.findByLoi(loi); 
+			for (LoiDetail detail : detailList) {
+				if (detail.getResource() != null && !rSet.contains(detail.getResource().getResourceRef())) {
+					rSB.append(rSB.length() == 0 ? "" : ", ")
+					.append(detail.getResource().getResourceRef());
+					
+					rSet.add(detail.getResource().getResourceRef());
+				}
+				if (detail.getDisport() != null && !pSet.contains(detail.getDisport().getName())) {
+					pSB.append(pSB.length() == 0 ? "" : ", ")
+					.append(detail.getDisport().getName());
+					
+					pSet.add(detail.getDisport().getName());
+				}
+				if (detail.getDeliver() != null && !dSet.contains(detail.getDeliver().getCompanyCode())) {
+					dSB.append(dSB.length() == 0 ? "" : ", ")
+					.append(detail.getDeliver().getCompanyCode());
+					
+					dSet.add(detail.getDeliver().getCompanyCode());
+				}
+				if (detail.getIssuer() != null && !iSet.contains(detail.getIssuer().getCompanyCode())) {
+					iSB.append(iSB.length() == 0 ? "" : ", ")
+					.append(detail.getIssuer().getCompanyCode());
+					
+					iSet.add(detail.getIssuer().getCompanyCode());
+				}
+				
+				loi.setResource(rSB.toString());
+				loi.setDisport(pSB.toString());
+				loi.setDeliver(dSB.toString());
+				loi.setIssuer(iSB.toString());
+				
+				rSet.clear();
+				pSet.clear();
+				dSet.clear();
+				iSet.clear();
+			}
+		}
+		
+		container.addAll(loiList);
 	}
 
 }

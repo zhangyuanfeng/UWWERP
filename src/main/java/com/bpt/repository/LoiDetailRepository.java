@@ -2,6 +2,8 @@ package com.bpt.repository;
 
 import java.util.List;
 
+import javax.transaction.Transactional;
+
 import org.springframework.data.repository.CrudRepository;
 import org.springframework.stereotype.Repository;
 
@@ -20,7 +22,8 @@ public interface LoiDetailRepository extends CrudRepository<LoiDetail, Integer> 
 	
 	public LoiDetail findById(Integer id);
 	
-	public LoiDetail findByResourceAndDisportAndCounterparty(Contractresource resource, Port disport, Company counterparty);
+	public LoiDetail findByLoiAndResourceAndDisportAndCounterparty(Loi loi, Contractresource resource, Port disport, Company counterparty);
 	
+	@Transactional
 	public void deleteByLoi(Loi loi);
 }

@@ -310,12 +310,12 @@ public class LoiDetailCard extends CustomComponent {
 		}
 		
 		if (loiDetail.getCounterparty() != null) {
-			disportValue.setValue(loiDetail.getCounterparty().getCompanyName());
+			counterpartyValue.setValue(loiDetail.getCounterparty().getCompanyCode());
 			
 			key.append("_")
 			.append(loiDetail.getCounterparty().getId().toString());
 			caption.append("_")
-			.append(loiDetail.getCounterparty().getCompanyName());
+			.append(loiDetail.getCounterparty().getCompanyCode());
 		} else {
 			key.append("_");
 		}
