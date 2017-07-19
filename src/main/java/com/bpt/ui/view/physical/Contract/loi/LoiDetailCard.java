@@ -438,4 +438,20 @@ public class LoiDetailCard extends CustomComponent {
 	public void setSelect(CheckBox select) {
 		this.select = select;
 	}
+
+	public ComboBox getDeliverValue() {
+		return deliverValue;
+	}
+
+	public void setDeliverValue(ComboBox deliverValue) {
+		this.deliverValue = deliverValue;
+	}
+
+	public ComboBox getIssuerValue() {
+		return issuerValue;
+	}
+
+	public void setIssuerValue(ComboBox issuerValue) {
+		this.issuerValue = issuerValue;
+	}
 }

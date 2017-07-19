@@ -187,7 +187,7 @@ public class ConfirmLoiView extends CustomComponent {
 					}
 					
 					key.append("_")
-					.append(dd.getPort() == null ? "" : dd.getPort().getId().toString().toString());
+					.append(dd.getPort() == null ? "" : dd.getPort().getId().toString());
 					
 					List<BLDDMapping> blddList = blDDMappingService.findByDisportDeclaration(dd);
 					if (!ObjectUtils.isEmpty(ddList)) {
@@ -199,6 +199,7 @@ public class ConfirmLoiView extends CustomComponent {
 						
 						detail.setBlAmount(blAmount.toString());
 						
+						Set<String> counterpartySet = new HashSet<>();
 						for(BLDDMapping bldd : blddList) {
 							LoiDetail loiDetail = new LoiDetail();
 							
@@ -230,14 +231,22 @@ public class ConfirmLoiView extends CustomComponent {
 								loiDetail.setDeliver(counterparty);
 							}
 							
-							key.append("_")
-							.append(counterparty == null ? "" : counterparty.getId().toString().toString());
-							
-							loiDetailMap.put(key.toString(), loiDetail);
+							String id = "";
+							id = counterparty.getId().toString();
+							if (!counterpartySet.contains(id)) {
+								counterpartySet.add(id);
+								
+								StringBuffer str = new StringBuffer(key);
+								str.append("_")
+								.append(id);
+								
+								loiDetailMap.put(str.toString(), loiDetail);
+							}
 						} // for(BLDDMapping bldd : blddList)
 					} else {
-						key.append("_");
-						loiDetailMap.put(key.toString(), detail);
+						StringBuffer str = new StringBuffer(key);
+						str.append("_");
+						loiDetailMap.put(str.toString(), detail);
 					}
 				}// for(DisportDeclaration dd : ddList)
 			} else {
@@ -285,7 +294,8 @@ public class ConfirmLoiView extends CustomComponent {
 			LoiDetailCard card = context.getBean(LoiDetailCard.class);
 			card.initData(loiDetail, null);
 			card.getSelect().setVisible(false);
-			card.setEnabled(false);
+			card.getIssuerValue().setVisible(false);
+			card.getDeliverValue().setVisible(false);
 			
 			cardsLayout.addComponent(card);
 		}
