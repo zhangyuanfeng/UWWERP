@@ -40,6 +40,7 @@ import com.bpt.ui.component.MessageBox;
 import com.bpt.ui.view.physical.Contract.ContractDetail;
 import com.bpt.util.NotificationUtil;
 import com.bpt.util.NumberUtils;
+import com.bpt.util.StringUtils;
 import com.constant.ItemConstants;
 import com.constant.StringConstants;
 import com.vaadin.data.util.BeanItemContainer;
@@ -47,10 +48,10 @@ import com.vaadin.server.FileDownloader;
 import com.vaadin.server.StreamResource;
 import com.vaadin.server.VaadinSession;
 import com.vaadin.ui.AbstractSelect.ItemCaptionMode;
-import com.vaadin.ui.Button.ClickEvent;
-import com.vaadin.ui.Button.ClickListener;
 import com.vaadin.ui.Alignment;
 import com.vaadin.ui.Button;
+import com.vaadin.ui.Button.ClickEvent;
+import com.vaadin.ui.Button.ClickListener;
 import com.vaadin.ui.ComboBox;
 import com.vaadin.ui.DateField;
 import com.vaadin.ui.GridLayout;
@@ -59,6 +60,7 @@ import com.vaadin.ui.Label;
 import com.vaadin.ui.Panel;
 import com.vaadin.ui.Table;
 import com.vaadin.ui.Table.ColumnGenerator;
+import com.vaadin.ui.TextArea;
 import com.vaadin.ui.TextField;
 import com.vaadin.ui.UI;
 import com.vaadin.ui.VerticalLayout;
@@ -100,6 +102,7 @@ public class AddBLTransferWindow extends Window {
 	private ComboBox transferTypeValue;
 	private DateField sendDateValue;
 	private TextField dhlNoValue;
+	private TextArea notesValue;
 
 	private BeanItemContainer<Item> paymentStageContainer;
 	private BeanItemContainer<Letterofcredit> importLCContainer;
@@ -192,6 +195,8 @@ public class AddBLTransferWindow extends Window {
 			bLTransfer.setDhlNo(dhlNoValue.getValue());
 			bLTransfer.setTransferRef(transferRefValue.getValue());
 			bLTransfer.setSendDate(sendDateValue.getValue());
+			
+			bLTransfer.setNotes(notesValue.getValue());
 
 			bLTransferService.save(bLTransfer);
 			
@@ -323,6 +328,15 @@ public class AddBLTransferWindow extends Window {
 		gridLayout.addComponent(dhlNoLabel, 2, 4);
 		dhlNoValue = new TextField();
 		gridLayout.addComponent(dhlNoValue, 3, 4);
+		
+		// notes
+		Label notesLabel = new Label(StringConstants.Notes);
+		gridLayout.addComponent(notesLabel, 0, 5);
+		notesValue = new TextArea();
+		notesValue.setHeight("60px");
+		notesValue.setWidth("100%");
+		gridLayout.addComponent(notesValue, 1, 5, 3, 5);
+		
 		return gridLayout;
 	}
 
@@ -502,6 +516,8 @@ public class AddBLTransferWindow extends Window {
 		paymentStageValue.setValue(bLTransfer.getPaymentStage());
 		transferTypeValue.setValue(bLTransfer.getTransferType());
 		sendDateValue.setValue(bLTransfer.getSendDate());
+		
+		notesValue.setValue(StringUtils.ObjectToString(bLTransfer.getNotes()));
 
 		// 初始化子项(附件信息表格)
 		if (bLTransfer.getId() != null){
@@ -590,6 +606,31 @@ public class AddBLTransferWindow extends Window {
 			}
 		});
 		
+		lbTable.addGeneratedColumn("commodity", new ColumnGenerator() {
+
+			@Override
+			public Object generateCell(Table source, Object itemId, Object columnId) {
+				BLTransferMapping blTransferMapping = (BLTransferMapping) itemId;
+				if(blTransferMapping.getCommodity()==null)
+					return null;
+				else
+				    return new Label(blTransferMapping.getCommodity().getName());
+			}
+		});
+		
+		lbTable.addGeneratedColumn("vessel", new ColumnGenerator() {
+
+			@Override
+			public Object generateCell(Table source, Object itemId, Object columnId) {
+				BLTransferMapping blTransferMapping = (BLTransferMapping) itemId;
+				if(blTransferMapping.getVessel()==null)
+					return null;
+				else
+				    return new Label(blTransferMapping.getVessel().getName());
+			}
+		});
+		
+		SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
 		lbTable.addGeneratedColumn("issueDate", new ColumnGenerator() {
 
 			@Override
@@ -598,7 +639,7 @@ public class AddBLTransferWindow extends Window {
 				if(blTransferMapping.getLadingBillId().getIssueDate()==null)
 					return null;
 				else
-				    return new Label(blTransferMapping.getLadingBillId().getIssueDate().toString());
+				    return new Label(sdf.format(blTransferMapping.getLadingBillId().getIssueDate()));
 			}
 		});
 		
@@ -610,7 +651,7 @@ public class AddBLTransferWindow extends Window {
 				if(blTransferMapping.getLadingBillId().getWeight()==null)
 					return null;
 				else
-				    return new Label(NumberUtils.doubleToString(blTransferMapping.getLadingBillId().getWeight()));
+				    return new Label(NumberUtils.numberToString(blTransferMapping.getLadingBillId().getWeight(), true));
 			}
 		});
 		
@@ -640,6 +681,8 @@ public class AddBLTransferWindow extends Window {
 		});
 		
 		lbTable.setColumnHeader("ladingBillRef", StringConstants.LADING_BILL_REF);
+		lbTable.setColumnHeader("commodity", StringConstants.COMMODITY);
+		lbTable.setColumnHeader("vessel", StringConstants.Vessel);
 		lbTable.setColumnHeader("issueDate", StringConstants.ISSUE_DATE);
 		lbTable.setColumnHeader("weight", StringConstants.BL_WEIGHT);
 		lbTable.setColumnHeader("dischargePort", StringConstants.BL_DISCHARGE_PORT);
@@ -647,7 +690,7 @@ public class AddBLTransferWindow extends Window {
 		lbTable.setColumnHeader("action", StringConstants.ACTION);
 
 
-		lbTable.setVisibleColumns("ladingBillRef","issueDate","weight","dischargePort","loadingPort","action");
+		lbTable.setVisibleColumns("ladingBillRef", "commodity", "vessel","issueDate","weight","dischargePort","loadingPort","action");
 		
 		return lbTable;		
 	}
@@ -658,8 +701,14 @@ public class AddBLTransferWindow extends Window {
 			BLTransferMapping blTransferMapping=new BLTransferMapping();
 			blTransferMapping.setLadingBillId(ladingbill);
 			blTransferMapping.setBlTransferId(bLTransfer);
+			
+			if (ladingbill.getResource() != null)
+				blTransferMapping.setCommodity(ladingbill.getResource().getCommodity());
+			blTransferMapping.setVessel(ladingbill.getVessel());
+			
 			blTransferMappingList.add(blTransferMapping);			
 		}		
+		
 		blTransferMappingContainer.removeAllItems();
 		blTransferMappingContainer.addAll(blTransferMappingList);	
 	}

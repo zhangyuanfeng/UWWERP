@@ -61,6 +61,8 @@ public class BLTransferHistory implements BaseEntityHistory {
 
 	@Column(name = "create_time")
 	private Date createDate;
+	
+	private String notes;
 
 	@Column(name = "bl_transfer_id")
 	private Integer bLTransferId;
@@ -196,6 +198,14 @@ public class BLTransferHistory implements BaseEntityHistory {
 		this.createDate = createDate;
 	}
 
+	public String getNotes() {
+		return notes;
+	}
+
+	public void setNotes(String notes) {
+		this.notes = notes;
+	}
+
 	public Integer getbLTransferId() {
 		return bLTransferId;
 	}
@@ -294,6 +304,7 @@ public class BLTransferHistory implements BaseEntityHistory {
 		} else {
 			this.operationUserId = null;
 		}
+		this.notes = bLTransfer.getNotes();
 	}
 
 }

@@ -8,6 +8,7 @@ import org.springframework.stereotype.Service;
 import com.bpt.entity.BLTransfer;
 import com.bpt.entity.BLTransferMapping;
 import com.bpt.entity.Contract;
+import com.bpt.entity.Contractresource;
 import com.bpt.repository.BLTransferRepository;
 
 @Service
@@ -32,4 +33,7 @@ public class BLTransferService {
 		return bLTransferRepository.findOne(id);
 	}
 
+	List<Contractresource> findContractresourceByBLTransfer(BLTransfer blTransfer) {
+		return bLTransferRepository.findContractresourceByBLTransfer(blTransfer);
+	}
 }

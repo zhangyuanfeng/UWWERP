@@ -2,14 +2,19 @@ package com.bpt.repository;
 
 import java.util.List;
 
+import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.CrudRepository;
 import org.springframework.stereotype.Repository;
 
 import com.bpt.entity.BLTransfer;
 import com.bpt.entity.Contract;
+import com.bpt.entity.Contractresource;
 
 @Repository
 public interface BLTransferRepository extends CrudRepository<BLTransfer, Integer> {
 
 	public List<BLTransfer> findByContract(Contract contract);
+	
+	@Query("select distinct r.contractResource from BLTransferMapping m, BLResourceMapping r where m.blTransferId = ?1 and m.ladingBillId = r.bl")
+	public List<Contractresource> findContractresourceByBLTransfer(BLTransfer blTransfer);
 }
