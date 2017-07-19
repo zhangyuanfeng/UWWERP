@@ -1,11 +1,12 @@
 package com.bpt.service;
 
+import java.math.BigDecimal;
 import java.util.List;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import com.bpt.entity.BLDDMapping;
-import com.bpt.entity.Contract;
 import com.bpt.entity.DisportDeclaration;
 import com.bpt.entity.Ladingbill;
 import com.bpt.repository.BLDDMappingRepository;
@@ -40,7 +41,7 @@ public class BLDDMappingService {
 		blDDMappingRepository.delete(blmList);
 	}
 
-	public Double getAssignedQty(Ladingbill bl) {
+	public BigDecimal getAssignedQty(Ladingbill bl) {
 		return blDDMappingRepository.getAssignedQty(bl);
 	}
 
