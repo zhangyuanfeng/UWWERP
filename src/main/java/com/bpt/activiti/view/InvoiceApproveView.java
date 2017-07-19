@@ -506,20 +506,36 @@ public class InvoiceApproveView extends CustomComponent implements LinkInvoiceSe
 		String commidityName = "";
 		StringBuffer resourceNo = new StringBuffer();
 		StringBuffer vessel = new StringBuffer();
+		StringBuffer commidity = new StringBuffer();
+		Set<String> resourceNoSet = new HashSet<String>();
+		Set<String> vesselSet = new HashSet<String>();
 		// 资源编号-Invoice
 		List<ContractInvoiceDetail> contractInvoiceDetails = contractInvoiceDetailService.findByContractInvoice(contractInvoice);
 		for(ContractInvoiceDetail contractInvoiceDetail:contractInvoiceDetails){
 			if(contractInvoiceDetail.getContractCost().getContractresource()!=null){
-				if(contractInvoiceDetail.getContractCost().getContract().getRoleId().getId() == ItemConstants.ITEM_ROLE_BUYER)
-					resourceNo.append(contractInvoiceDetail.getContractCost().getContractresource().getResourceRef()).append("/");
-				else
-					resourceNo.append(contractInvoiceDetail.getContractCost().getContractresource().getCounterpartyResource().getResourceRef()).append("/");
+				Contractresource tmp = contractInvoiceDetail.getContractCost().getContractresource();
+				
+				if (!resourceNoSet.contains(tmp.getResourceRef())) {
+					resourceNo.append(resourceNoSet.size() > 0 ? "/" : "")
+					.append(tmp.getResourceRef());
+					
+					resourceNoSet.add(tmp.getResourceRef());
+				}		
 				// 货种-LC
-				commidityName = contractInvoiceDetail.getContractCost().getContractresource().getCommodity().getShortName();
+				commidityName = tmp.getCommodity().getShortName();
 				// 船名-LC
-				ContractShipmentEvent contractShipmentEvent = contractShipmentEventService.findByContractresourceAndEventName(contractInvoiceDetail.getContractCost().getContractresource(), "Vessel Nomination");
-				if(contractShipmentEvent!= null && contractShipmentEvent.getVessel()!=null){
-					vessel = vessel.append(contractShipmentEvent.getVessel().getName()).append("/");
+				List<ContractShipmentEvent> contractShipmentEvents = 							
+						contractShipmentEventService.findByContractresourceAndEventId(tmp, ItemEnum.getInstance().CONTRACT_EVENT_NOMINATION.getItem());
+
+				if(contractShipmentEvents.size() >0){
+					ContractShipmentEvent contractShipmentEvent = contractShipmentEvents.get(0);
+					if(contractShipmentEvent.getVessel()!=null){
+						if (!vesselSet.contains(contractShipmentEvent.getVessel().getName())) {
+						vessel.append(vesselSet.size() > 0 ? "/" : "")
+						.append(contractShipmentEvent.getVessel().getName());				
+						vesselSet.add(contractShipmentEvent.getVessel().getName());
+						}
+					}
 				}
 			}
 		}
