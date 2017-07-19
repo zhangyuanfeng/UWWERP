@@ -169,10 +169,10 @@ public class DisportDeclarationEventCard extends CustomComponent implements Disp
 		if (!ObjectUtils.isEmpty(ladingbillList)) {
 			for (Ladingbill lb : ladingbillList) {
 				if (disportDeclaration == null || disportDeclaration.getId() == null)
-				countQtyBill.put(lb.getId(), new BigDecimal(0));
+				countQtyBill.put(lb.getId(), new BigDecimal("0"));
 				else {
-					Double AssignedQty = blDDMappingService.getAssignedQty(lb);
-					countQtyBill.put(lb.getId(), new BigDecimal(AssignedQty == null ? 0 : AssignedQty));
+					BigDecimal AssignedQty = blDDMappingService.getAssignedQty(lb);
+					countQtyBill.put(lb.getId(), AssignedQty == null ? new BigDecimal("0") : AssignedQty);
 				}
 			}
 		}
@@ -505,7 +505,7 @@ public class DisportDeclarationEventCard extends CustomComponent implements Disp
 				if (lb.getWeight() != null) {
 					if (countQtyBill.containsKey(lb.getId())) {
 						BigDecimal qty = countQtyBill.get(lb.getId());
-						if (new BigDecimal(lb.getWeight()).compareTo(qty) < 0) {
+						if (new BigDecimal(lb.getWeight().toString()).compareTo(qty) < 0) {
 							NotificationUtil.error(lb.getBlRef() + " Bill excess allocation.");
 							return false;
 						} else if (new BigDecimal(lb.getWeight()).compareTo(qty) > 0) {

@@ -194,8 +194,8 @@ public class EditDisportDeclarationEvent extends Window implements DisportDeclar
 		List<Ladingbill> ladingbillList = blResourceMappingService.findBLByResource(resource);
 		if (!ObjectUtils.isEmpty(ladingbillList)) {
 			for (Ladingbill lb : ladingbillList) {
-				Double AssignedQty = blDDMappingService.getAssignedQty(lb);
-				countQtyBill.put(lb.getId(), new BigDecimal(AssignedQty == null ? 0 : AssignedQty));
+				BigDecimal AssignedQty = blDDMappingService.getAssignedQty(lb);
+				countQtyBill.put(lb.getId(), AssignedQty == null ? new BigDecimal("0") : AssignedQty);
 			}
 		}
 	}
