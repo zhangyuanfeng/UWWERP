@@ -3,9 +3,11 @@ package com.bpt.ui.view.physical.Contract.loi.template;
 import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 import java.util.Vector;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -45,6 +47,7 @@ public class LoiTemplate {
 		Contractresource contractresource = null;
 		Ship vessel = null;
 		
+		Set<Integer> idSet = new HashSet<>();
 		List<Ladingbill> blList = new Vector<>();
 		
 		List<LoiDetail> loiDetailList = loiDetailService.findByLoi(loi);
@@ -70,7 +73,11 @@ public class LoiTemplate {
 							Ladingbill bl = bldd.getBl();
 							if(bl != null){
 								bl.setResource(contractresource);
-								blList.add(bl);
+								
+								if (!idSet.contains(bl.getId().intValue())) {
+									idSet.add(bl.getId().intValue());
+									blList.add(bl);
+								}
 							}
 						}
 					}
