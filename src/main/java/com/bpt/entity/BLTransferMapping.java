@@ -8,6 +8,7 @@ import javax.persistence.Id;
 import javax.persistence.JoinColumn;
 import javax.persistence.ManyToOne;
 import javax.persistence.Table;
+import javax.persistence.Transient;
 
 
 @Entity
@@ -24,6 +25,12 @@ public class BLTransferMapping {
 	@ManyToOne(fetch = FetchType.EAGER)
 	@JoinColumn(name = "lading_bill_id")
 	private Ladingbill ladingBillId;
+	
+	@Transient
+	private Commodity commodity;
+	
+	@Transient
+	private Ship vessel;
 
 	public Integer getId() {
 		return id;
@@ -49,4 +56,19 @@ public class BLTransferMapping {
 		this.ladingBillId = ladingBillId;
 	}
 
+	public Commodity getCommodity() {
+		return commodity;
+	}
+
+	public void setCommodity(Commodity commodity) {
+		this.commodity = commodity;
+	}
+
+	public Ship getVessel() {
+		return vessel;
+	}
+
+	public void setVessel(Ship vessel) {
+		this.vessel = vessel;
+	}
 }

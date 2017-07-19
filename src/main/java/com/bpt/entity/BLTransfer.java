@@ -71,6 +71,8 @@ public class BLTransfer implements BaseEntity {
 
 	@Column(name = "create_time")
 	private Date createDate;
+	
+	private String notes;
 
 	public Integer getId() {
 		return id;
@@ -192,6 +194,14 @@ public class BLTransfer implements BaseEntity {
 		this.createDate = createDate;
 	}
 
+	public String getNotes() {
+		return notes;
+	}
+
+	public void setNotes(String notes) {
+		this.notes = notes;
+	}
+
 	@Override
 	public int hashCode() {
 		final int prime = 31;
@@ -300,6 +310,11 @@ public class BLTransfer implements BaseEntity {
 			if (other.transferType != null)
 				return false;
 		} else if (!transferType.equals(other.transferType))
+			return false;
+		if (notes == null) {
+			if (other.notes != null)
+				return false;
+		} else if (!notes.equals(other.notes))
 			return false;
 		return true;
 	}
