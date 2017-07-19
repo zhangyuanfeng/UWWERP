@@ -2,6 +2,7 @@ package com.bpt.ui.view.physical.Contract.Cost;
 
 import java.io.ByteArrayInputStream;
 import java.io.InputStream;
+import java.text.DecimalFormat;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Date;
@@ -910,6 +911,7 @@ public class AddCostWindow extends Window {
 	}
 
 	public void initEditData(ContractCost contractCost, Integer costTypeId) {
+		DecimalFormat decimalFormat = new DecimalFormat("######0.00");//格式化设置  
 		this.contractCost = contractCost;
 
 		List<Item> costTypeValueList = new ArrayList<Item>();
@@ -959,11 +961,11 @@ public class AddCostWindow extends Window {
 		costDateValue.setValue(contractCost.getDate());
 		detailValue.setValue(StringUtils.ObjectToString(contractCost.getDetail()));
 		if (contractCost.getUnit_price() != null)
-			unitPriceValue.setValue(NumberUtils.doubleToString(contractCost.getUnit_price()));
+			unitPriceValue.setValue(decimalFormat.format(contractCost.getUnit_price()));
 		if (contractCost.getQuantity() != null)
-			quantityValue.setValue(NumberUtils.doubleToString(contractCost.getQuantity()));
+			quantityValue.setValue(decimalFormat.format(contractCost.getQuantity()));
 		if (contractCost.getAmount() != null)
-			amountValue.setValue(NumberUtils.doubleToString(contractCost.getAmount()));
+			amountValue.setValue(decimalFormat.format(contractCost.getAmount()));
 		currencyValue.setValue(contractCost.getCurrency());
 		if (contractCost.getPaymentTerm() != null)
 			paymentTermValue.setValue(contractCost.getPaymentTerm());
