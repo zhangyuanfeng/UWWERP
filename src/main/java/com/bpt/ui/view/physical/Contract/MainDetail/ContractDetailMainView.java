@@ -1110,11 +1110,7 @@ public class ContractDetailMainView extends CustomComponent {
 
 			UI.getCurrent().getNavigator().navigateTo(ContractView.CONTRACT_VIEW);
 			ContractView view = (ContractView) UI.getCurrent().getNavigator().getCurrentView();
-			ContractStatus cs = new ContractStatus();
-			cs.setId(8);
-			cs.setStatusName("Contract Cancel");
-			view.updateData(cs);
-
+			view.updateData(null);
 		});
 		box.setNoBtnEvent(e -> {
 			box.close();
@@ -2821,7 +2817,7 @@ public class ContractDetailMainView extends CustomComponent {
 			cancelPost.setVisible(false);
 		} else if (contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractPosted
 				||contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractAmendPost){
-			cancelPost.setVisible(true);
+			cancelPost.setVisible(false);
 			Edit.setVisible(false);
 			amend.setVisible(false);
 			amendPost.setVisible(false);
