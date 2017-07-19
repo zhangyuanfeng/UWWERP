@@ -246,6 +246,7 @@ public class ConfirmLoiView extends CustomComponent {
 			}
 		}
 		
+		cardsLayout.removeAllComponents();
 		for (LoiDetail detail : loiDetailList ) {
 			StringBuffer key = new StringBuffer();
 			
@@ -289,6 +290,7 @@ public class ConfirmLoiView extends CustomComponent {
 			cardsLayout.addComponent(card);
 		}
 		
+		cardsLayout.setHeight("245px");
 		if (loiDetailList.size() > 1) {
 			cardsLayout.setHeight("500px");
 		}
@@ -314,11 +316,28 @@ public class ConfirmLoiView extends CustomComponent {
 		}
 		
 		fileNameValue.removeAllItems();
+		btLayout.removeAllComponents();
+		
 		List<String> nameList = new ArrayList<>();
 		nameList.add("BHP_LOI_PSU.docx");
 		nameList.add("BHP_LOI_RGL.docx");
 		nameList.add("FMG_LOI_OneBL.docx");
 		nameList.add("FMG_LOI_MoreBL.docx");
+		
+		Button bt = new Button(StringConstants.DOWNLOAD);
+		btLayout.addComponents(bt);
+		bt.addStyleName("erp-btn erp-primary");
+		bt.setVisible(true);
+		
+		bt.addClickListener(e -> {
+			setDownloadBTHide(btLayout);
+			bt.setVisible(true);
+			
+			if (fileNameValue.getValue() == null) {
+				NotificationUtil.error("Please select file template.");
+				return;
+			}
+		});
 		
 		for (String fileNmae : nameList) {
 			fileNameValue.addItem(fileNmae);
@@ -368,9 +387,66 @@ public class ConfirmLoiView extends CustomComponent {
 		cardsLayout.setHeight("245px");
 		cardsLayout.setSpacing(true);
 		
+		cardsLayout.removeAllComponents();
+		
 		GridLayout gridLayout = buildGridLayout();
 		
 		bodyLayout.addComponents(cardsLayout, gridLayout);
+		
+		// 下载按钮
+		HorizontalLayout actionLayout = new HorizontalLayout();
+		mainLayout.addComponents(actionLayout);
+		mainLayout.setComponentAlignment(actionLayout, Alignment.BOTTOM_RIGHT);
+		
+		actionLayout.addStyleName("erp-mb-15 erp-mr-5");
+		
+		actionLayout.addComponent(new Label("File Template　"));
+		fileNameValue = new ComboBox();
+		actionLayout.addComponents(fileNameValue);
+		fileNameValue.setItemCaptionMode(ItemCaptionMode.EXPLICIT);
+		fileNameValue.setNullSelectionAllowed(false);
+		
+		btLayout = new VerticalLayout();
+		btLayout.removeAllComponents();
+		actionLayout.addComponents(btLayout);
+		
+		Button bt = new Button(StringConstants.DOWNLOAD);
+		btLayout.addComponents(bt);
+		bt.addStyleName("erp-btn erp-primary");
+		bt.setVisible(true);
+		
+		bt.addClickListener(e -> {
+			setDownloadBTHide(btLayout);
+			bt.setVisible(true);
+			
+			if (fileNameValue.getValue() == null) {
+				NotificationUtil.error("Please select file template.");
+				return;
+			}
+		});
+		
+		fileNameValue.addValueChangeListener(e -> {
+			setDownloadBTHide(btLayout);
+			
+			if (fileNameValue.getValue() == null) {
+				NotificationUtil.error("Please select file template.");
+				
+				bt.setVisible(true);
+				
+				return;
+			}
+			
+			bt.setVisible(false);
+			
+			int size = btLayout.getComponentCount();
+			for (int i = 0; i < size; i ++) {
+				com.vaadin.ui.Component component = btLayout.getComponent(i);
+				if (StringUtils.equals(component.getId(), (String) fileNameValue.getValue())) {
+					component.setVisible(true);
+					return ;
+				}
+			}
+		});
 		
 		// 附件上传主布局
 		VerticalLayout attachmentLayout = new VerticalLayout();
@@ -481,60 +557,6 @@ public class ConfirmLoiView extends CustomComponent {
 		attachmentLayout.addComponents(name,  attachmentTable);
 			
 		mainLayout.addComponent(attachmentLayout);
-		
-		// 下载按钮
-		HorizontalLayout actionLayout = new HorizontalLayout();
-		mainLayout.addComponents(actionLayout);
-		mainLayout.setComponentAlignment(actionLayout, Alignment.MIDDLE_CENTER);
-		
-		actionLayout.addStyleName("erp-mb-15 erp-mr-5");
-		
-		fileNameValue = new ComboBox();
-		actionLayout.addComponents(fileNameValue);
-		fileNameValue.setItemCaptionMode(ItemCaptionMode.EXPLICIT);
-		fileNameValue.setNullSelectionAllowed(false);
-		
-		btLayout = new VerticalLayout();
-		btLayout.removeAllComponents();
-		actionLayout.addComponents(btLayout);
-		
-		Button bt = new Button(StringConstants.DOWNLOAD);
-		btLayout.addComponents(bt);
-		bt.addStyleName("erp-btn erp-primary");
-		bt.setVisible(true);
-		
-		bt.addClickListener(e -> {
-			setDownloadBTHide(btLayout);
-			bt.setVisible(true);
-			
-			if (fileNameValue.getValue() == null) {
-				NotificationUtil.error("Please select file template.");
-				return;
-			}
-		});
-		
-		fileNameValue.addValueChangeListener(e -> {
-			setDownloadBTHide(btLayout);
-			
-			if (fileNameValue.getValue() == null) {
-				NotificationUtil.error("Please select file template.");
-				
-				bt.setVisible(true);
-				
-				return;
-			}
-			
-			bt.setVisible(false);
-			
-			int size = btLayout.getComponentCount();
-			for (int i = 0; i < size; i ++) {
-				com.vaadin.ui.Component component = btLayout.getComponent(i);
-				if (StringUtils.equals(component.getId(), (String) fileNameValue.getValue())) {
-					component.setVisible(true);
-					return ;
-				}
-			}
-		});
 	}
 	
 	private void setDownloadBTHide(VerticalLayout btLayout) {

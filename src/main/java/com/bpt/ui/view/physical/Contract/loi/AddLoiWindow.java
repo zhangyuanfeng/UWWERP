@@ -284,6 +284,9 @@ public class AddLoiWindow extends Window {
 			}
 		}
 		
+		cards.clear();
+		cardsLayout.removeAllComponents();
+		
 		Set<Entry<String, LoiDetail>> entrys = loiDetailMap.entrySet();
 		for (Entry<String, LoiDetail> entry : entrys) {
 			LoiDetailCard card = context.getBean(LoiDetailCard.class);
@@ -293,6 +296,7 @@ public class AddLoiWindow extends Window {
 			cardsLayout.addComponent(card);
 		}
 		
+		cardsLayout.setHeight("245px");
 		if (loiDetailMap.size() > 1) {
 			cardsLayout.setHeight("500px");
 		}
@@ -638,6 +642,8 @@ public class AddLoiWindow extends Window {
 		cardsLayout.setWidth("100%");
 		cardsLayout.setHeight("245px");
 		cardsLayout.setSpacing(true);
+		
+		cardsLayout.removeAllComponents();
 		
 		GridLayout gridLayout = buildGridLayout();
 		

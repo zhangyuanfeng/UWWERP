@@ -166,49 +166,6 @@ public class WordStreamSourceImp implements WordStreamSource {
 				run.setText(key, 0);
 				
 				continue;
-//				
-//				// System.out.println("key:" + key);
-//				Object value = obj.get(key);
-//				if (value != null) {
-//					if (value instanceof String) {
-//						String text = (String) value;
-//						run.setText((String) value, 0);
-//					} else if (value instanceof List) {
-//						if (!ObjectUtils.isEmpty(value)) {
-//							List<String> list = (List<String>) value;
-//							run.setText("", 0);
-//							
-//							XWPFTable table = insertNewTable(doc, run, list.size(), 1);
-//							// 样式
-//							CTTblPr tablePr = getTableCTTblPr(table); 
-//							// 宽度
-//							tablePr.getTblW().setType(STTblWidth.DXA);
-//							tablePr.getTblW().setW(new BigInteger("9000"));
-//							// 无边框
-//							tablePr.unsetTblBorders();
-//							
-//							if (table != null) {
-//								for (int i = 0; i < list.size(); i ++) {
-//									XWPFTableRow row = table.getRow(i);
-//									XWPFTableCell cell = row.getCell(0);
-//									
-//									XWPFParagraph newP = cell.addParagraph();
-//									newP.getCTP().setPPr(paragraph.getCTP().getPPr());
-//									
-//									XWPFRun newR = newP.createRun();
-//									newR.setText(list.get(i), 0);
-//									
-//									newR.setFontFamily(run.getFontFamily());
-//									newR.setFontSize(run.getFontSize());
-//								}
-//							}
-//						} else {
-//							run.setText("", 0);
-//						}
-//					}
-//				} else {
-//					run.setText("", 0);
-//				}
 			}
 		}
 	}
