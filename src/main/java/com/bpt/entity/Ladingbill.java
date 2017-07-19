@@ -87,7 +87,10 @@ public class Ladingbill implements Serializable, BaseEntity {
 	}
 
 	public Double getWeight() {
-		return weight.doubleValue();
+		if(weight!=null)
+			return weight.doubleValue();
+		else
+			return null;
 	}
 
 	public void setWeight(BigDecimal weight) {

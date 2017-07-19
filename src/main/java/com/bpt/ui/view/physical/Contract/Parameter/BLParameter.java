@@ -2,6 +2,8 @@ package com.bpt.ui.view.physical.Contract.Parameter;
 
 import java.math.BigDecimal;
 import java.util.ArrayList;
+import java.util.Collection;
+import java.util.Iterator;
 import java.util.List;
 
 import javax.annotation.PostConstruct;
@@ -47,6 +49,7 @@ public class BLParameter extends CustomComponent {
 	private ERPPanel panel;
 	private Button save;
 	private Table table;
+	private Button copy;
 
 	@Autowired
 	private PriceIndexService priceIndexService;
@@ -75,6 +78,8 @@ public class BLParameter extends CustomComponent {
 	private List<TextField> dmtTextFields = new ArrayList<>();
 	private List<TextField> wmtTextFields = new ArrayList<>();
 	private List<TextField> moistureTextFields = new ArrayList<>();
+	
+	private ResourceParameter resourceParameter;
 
 	@PostConstruct
 	private void init() {
@@ -83,6 +88,8 @@ public class BLParameter extends CustomComponent {
 		initUI();
 		initEvent();
 	}
+	
+	
 
 	private void initEvent() {
 		// 保存
@@ -93,6 +100,11 @@ public class BLParameter extends CustomComponent {
 				}
 			}
 			NotificationUtil.success("BL Parameter has saved!");
+		});
+		
+		copy.addClickListener(e -> {
+			resourceParameter.copyBLParameter(resourceComponents);
+			NotificationUtil.success("Copy to Rest BL!");
 		});
 	}
 
@@ -109,7 +121,10 @@ public class BLParameter extends CustomComponent {
 		// save按钮
 		save = new Button(StringConstants.SAVE);
 		save.addStyleName("erp-btn erp-dark erp-mr-5");
+		copy = new Button(StringConstants.Copy_Data);
+		copy.addStyleName("erp-btn erp-dark erp-mr-5");
 		panel.addHeaderComponents(save);
+		panel.addHeaderComponents(copy);
 
 	}
 
@@ -146,6 +161,32 @@ public class BLParameter extends CustomComponent {
 		actualEvents.addAll(contractShipmentEventService.findByContractresourceAndEventId(resource, actualItem));
 	}
 
+	public void initResourceParameterData(ResourceParameter resourceParameter){
+		this.resourceParameter = resourceParameter; 
+	}
+	
+	public void copyData(List<ResourceComponent> resourceComponents){
+		for(ResourceComponent resourceComponent:resourceComponents){
+			for(ResourceComponent thisResourceComponent : this.resourceComponents){
+				if(resourceComponent.getBl().getId() == thisResourceComponent.getBl().getId()){
+					return;
+				}
+				if(resourceComponent.getPriceComponent().getId() == thisResourceComponent.getPriceComponent().getId()){
+					if(resourceComponent.getEvent()==null&&thisResourceComponent.getEvent()==null){
+						if(resourceComponent.getDisportDeclaration()==null&&thisResourceComponent.getDisportDeclaration()==null){
+							System.out.println("priceComponent:"+resourceComponent.getPriceComponent().getComponentName());
+							System.out.println("priceComponentValue:"+thisResourceComponent.getValue());
+							if(thisResourceComponent.getValue()==null){
+								thisResourceComponent.setValue(resourceComponent.getValue());
+								break;
+							}
+						}
+					}
+				}
+			}
+		}
+	}
+	
 	public void initData(BLResourceMapping mapping) {
 		// 获取资源与提单
 		Contractresource resource = mapping.getContractResource();
@@ -215,6 +256,11 @@ public class BLParameter extends CustomComponent {
 			public Object generateCell(Table source, Object itemId, Object columnId) {
 				PriceIndex priceIndex = (PriceIndex) itemId;
 				boolean isUpdateDwt = false;
+				
+				if (priceIndex.getId().equals(ItemConstants.PRICE_COMPONENT_BL)) {
+					return buildTextField(ladingbill.getWeight());
+				}
+				
 				ResourceComponent resourceComponent = resourceComponentService
 						.findByContractresourceAndBlAndDisportDeclarationAndPriceComponentAndEvent(resource, ladingbill,
 								null, priceIndex, null);
@@ -264,6 +310,7 @@ public class BLParameter extends CustomComponent {
 						}
 					}
 				}
+				
 				TextField textField = buildTextField(resourceComponent, propertyName);
 				// 在水份不存在时使用默认值时，会动态更新
 				if (isUpdateDwt) {

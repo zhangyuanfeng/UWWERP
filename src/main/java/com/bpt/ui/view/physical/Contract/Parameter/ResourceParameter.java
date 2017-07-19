@@ -1,6 +1,7 @@
 package com.bpt.ui.view.physical.Contract.Parameter;
 
 import java.util.List;
+import java.util.Vector;
 
 import javax.annotation.PostConstruct;
 
@@ -12,6 +13,7 @@ import org.springframework.stereotype.Component;
 import com.bpt.entity.BLResourceMapping;
 import com.bpt.entity.Contract;
 import com.bpt.entity.Contractresource;
+import com.bpt.entity.ResourceComponent;
 import com.bpt.service.BLResourceMappingService;
 import com.constant.ItemConstants;
 import com.vaadin.ui.CustomComponent;
@@ -35,6 +37,8 @@ public class ResourceParameter extends CustomComponent {
 
 	private VerticalLayout mainLayout;
 
+	private List<BLParameter> blParameterList;
+	
 	@PostConstruct
 	private void initInit() {
 		initUI();
@@ -57,12 +61,26 @@ public class ResourceParameter extends CustomComponent {
 		contractParameter.initData(resource);
 		mainLayout.addComponent(contractParameter);
 
+		if(blParameterList==null){
+			blParameterList = new Vector();
+		}else{
+			blParameterList.clear();
+		}
+		
 		// 找到资源的所有提单
 		List<BLResourceMapping> mappings = blResourceMappingService.findByContractResource(resource);
 		for (BLResourceMapping mapping : mappings) {
 			BLParameter bLParameter = context.getBean(BLParameter.class);
 			bLParameter.initData(mapping);
+			bLParameter.initResourceParameterData(this);
 			mainLayout.addComponent(bLParameter);
+			blParameterList.add(bLParameter);
+		}
+	}
+	
+	public void copyBLParameter(List<ResourceComponent> resourceComponents){
+		for(BLParameter bLParameter:blParameterList){
+			bLParameter.copyData(resourceComponents);
 		}
 	}
 
