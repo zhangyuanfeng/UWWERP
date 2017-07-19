@@ -167,7 +167,7 @@ public class ConfirmLoiView extends CustomComponent {
 				detailtmp.setMovement(shipmentEventList.get(0));
 			}
 			
-			StringBuffer key = new StringBuffer(contractresource.getId().toString());
+			String key = contractresource.getId().toString();
 			
 			List<DisportDeclaration> ddList = disportDeclarationService.findByResourceCounterpartyResource(contractresource);
 			if (!ObjectUtils.isEmpty(ddList)) {
@@ -186,15 +186,21 @@ public class ConfirmLoiView extends CustomComponent {
 						detail.setAgentNomination(dd.getAgentNominator());
 					}
 					
-					key.append("_")
-					.append(dd.getPort() == null ? "" : dd.getPort().getId().toString());
+					key = contractresource.getId().toString() + "_" 
+							+ (dd.getPort() == null ? "" : dd.getPort().getId().toString());
 					
 					List<BLDDMapping> blddList = blDDMappingService.findByDisportDeclaration(dd);
 					if (!ObjectUtils.isEmpty(ddList)) {
 						StringBuffer blAmount = new StringBuffer();
 						for(BLDDMapping bldd : blddList) {
-							blAmount.append(blAmount.length() == 0 ? "" : "/")
+							blAmount.append(blAmount.length() == 0 ? "" : "/ ")
 							.append(NumberUtils.numberToString(bldd.getAmount()));
+							
+							String uint = "WMT";
+							if (contractresource.getUint() != null) 
+								uint = contractresource.getUint().getName();
+							
+							blAmount.append(uint);
 						}
 						
 						detail.setBlAmount(blAmount.toString());
@@ -236,22 +242,22 @@ public class ConfirmLoiView extends CustomComponent {
 							if (!counterpartySet.contains(id)) {
 								counterpartySet.add(id);
 								
-								StringBuffer str = new StringBuffer(key);
-								str.append("_")
-								.append(id);
+								key = contractresource.getId().toString() + "_" 
+										+ (dd.getPort() == null ? "" : dd.getPort().getId().toString()) + "_"
+										+ id;
 								
-								loiDetailMap.put(str.toString(), loiDetail);
+								loiDetailMap.put(key, loiDetail);
 							}
 						} // for(BLDDMapping bldd : blddList)
 					} else {
-						StringBuffer str = new StringBuffer(key);
-						str.append("_");
-						loiDetailMap.put(str.toString(), detail);
+						key = contractresource.getId().toString() + "_" 
+								+ (dd.getPort() == null ? "" : dd.getPort().getId().toString()) + "_";
+						loiDetailMap.put(key, detail);
 					}
 				}// for(DisportDeclaration dd : ddList)
 			} else {
-				key.append("_").append("_");
-				loiDetailMap.put(key.toString(), detailtmp);
+				key = contractresource.getId().toString() + "_" + "_";
+				loiDetailMap.put(key, detailtmp);
 			}
 		}
 		
@@ -294,8 +300,8 @@ public class ConfirmLoiView extends CustomComponent {
 			LoiDetailCard card = context.getBean(LoiDetailCard.class);
 			card.initData(loiDetail, null);
 			card.getSelect().setVisible(false);
-			card.getIssuerValue().setVisible(false);
-			card.getDeliverValue().setVisible(false);
+			card.getIssuerValue().setEnabled(false);
+			card.getDeliverValue().setEnabled(false);
 			
 			cardsLayout.addComponent(card);
 		}

@@ -176,7 +176,7 @@ public class AddLoiWindow extends Window {
 					detailtmp.setMovement(shipmentEventList.get(0));
 				}
 				
-				StringBuffer key = new StringBuffer(contractresource.getId().toString());
+				String key = contractresource.getId().toString();
 				
 				List<DisportDeclaration> ddList = disportDeclarationService.findByResourceCounterpartyResource(contractresource);
 				if (!ObjectUtils.isEmpty(ddList)) {
@@ -196,15 +196,21 @@ public class AddLoiWindow extends Window {
 							detail.setAgentNomination(dd.getAgentNominator());
 						}
 						
-						key.append("_")
-						.append(dd.getPort() == null ? "" : dd.getPort().getId().toString());
+						key = contractresource.getId().toString() + "_" 
+								+ (dd.getPort() == null ? "" : dd.getPort().getId().toString());
 						
 						List<BLDDMapping> blddList = blDDMappingService.findByDisportDeclaration(dd);
 						if (!ObjectUtils.isEmpty(ddList)) {
 							StringBuffer blAmount = new StringBuffer();
 							for(BLDDMapping bldd : blddList) {
-								blAmount.append(blAmount.length() == 0 ? "" : "/")
-								.append(NumberUtils.numberToString(bldd.getAmount()));
+								blAmount.append(blAmount.length() == 0 ? "" : "/ ")
+								.append(NumberUtils.numberToString(bldd.getAmount(), true));
+								
+								String uint = "WMT";
+								if (contractresource.getUint() != null) 
+									uint = contractresource.getUint().getName();
+								
+								blAmount.append(uint);
 							}
 							
 							detail.setBlAmount(blAmount.toString());
@@ -246,22 +252,21 @@ public class AddLoiWindow extends Window {
 								if (!counterpartySet.contains(id)) {
 									counterpartySet.add(id);
 									
-									StringBuffer str = new StringBuffer(key);
-									str.append("_")
-									.append(id);
-									
-									loiDetailMap.put(str.toString(), loiDetail);
+									key = contractresource.getId().toString() + "_" 
+											+ (dd.getPort() == null ? "" : dd.getPort().getId().toString()) + "_"
+											+ id;
+									loiDetailMap.put(key, loiDetail);
 								}
 							} // for(BLDDMapping bldd : blddList)
 						} else {
-							StringBuffer str = new StringBuffer(key);
-							str.append("_");
-							loiDetailMap.put(str.toString(), detail);
+							key = contractresource.getId().toString() + "_" 
+									+ (dd.getPort() == null ? "" : dd.getPort().getId().toString()) + "_";
+							loiDetailMap.put(key, detail);
 						}
 					}// for(DisportDeclaration dd : ddList)
 				} else {
-					key.append("_").append("_");
-					loiDetailMap.put(key.toString(), detailtmp);
+					key = contractresource.getId().toString() + "_" + "_";
+					loiDetailMap.put(key, detailtmp);
 				}
 			}
 		}
