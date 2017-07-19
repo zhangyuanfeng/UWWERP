@@ -228,10 +228,7 @@ public class BLParameter extends CustomComponent {
 					resourceComponent.setComponentName(propertyName);
 					// 根据PriceIndex是否是第一种做特殊处理
 					if (priceIndex.getId().equals(ItemConstants.PRICE_COMPONENT_BL)) {
-						if (resourceComponent.getId() == null || resourceComponent.getValue() == null) {
-							// 取提单值
 							resourceComponent.setValue(ladingbill.getWeight());
-						}
 					} else {
 						if (resourceComponent.getId() == null || resourceComponent.getValue() == null) {
 							// 如果没有湿吨、干吨，则均用提单量，如果存在水份，再根据水份计算
