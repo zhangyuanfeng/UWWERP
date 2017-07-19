@@ -54,6 +54,8 @@ public class ContractPaymentService {
 	}
 
 	public ContractPayment save(ContractPayment contractPayment) {
+		if(contractPayment.getAmount()==null)
+			contractPayment.setAmount(0D);
 		return contractPaymentRepository.save(contractPayment);
 	}
 
