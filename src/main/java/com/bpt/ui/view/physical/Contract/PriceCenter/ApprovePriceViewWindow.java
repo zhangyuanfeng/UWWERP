@@ -71,6 +71,7 @@ public class ApprovePriceViewWindow extends Window {
 	private Table changedValueTable;
 
 	private String QuantityPeriod;
+	private List<String> quantityPeriods;
 	private Label QuantityPeriodLabel;
 
 	private String ParameterPeriod;
@@ -85,7 +86,7 @@ public class ApprovePriceViewWindow extends Window {
 	private ItemService itemService;
 
 	private ItemGroupService itemGroupService;
-	
+
 	private PriceIndexService priceComponentService;
 
 	private ContractCostService contractCostService;
@@ -107,7 +108,7 @@ public class ApprovePriceViewWindow extends Window {
 
 	@Autowired
 	private FormService formService;
-	
+
 	@Autowired
 	private ResourceComponentService resourceComponentService;
 
@@ -130,9 +131,9 @@ public class ApprovePriceViewWindow extends Window {
 		itemService = context.getBean(ItemService.class);
 
 		itemGroupService = context.getBean(ItemGroupService.class);
-		
+
 		billLadingService = context.getBean(BillLadingService.class);
-		
+
 		resourceComponentService = context.getBean(ResourceComponentService.class);
 
 		VerticalLayout mainLayout = new VerticalLayout();
@@ -301,7 +302,7 @@ public class ApprovePriceViewWindow extends Window {
 					ViewPriceComponentDetailWindow viewPriceComponentDetailWindow = new ViewPriceComponentDetailWindow(
 							context, false);
 					viewPriceComponentDetailWindow.setWidth("1000");
-					viewPriceComponentDetailWindow.initData(contractResourcePrice, ParameterPeriod, QuantityPeriod);
+					viewPriceComponentDetailWindow.initData(contractResourcePrice, ParameterPeriod, QuantityPeriod, quantityPeriods);
 					UI.getCurrent().addWindow(viewPriceComponentDetailWindow);
 
 				});
@@ -351,9 +352,11 @@ public class ApprovePriceViewWindow extends Window {
 	}
 
 	public void initData(Contractresource contractResource, String ParameterPeriod, String QuantityPeriod,
-			List<ContractResourcePrice> typicalValueList, Double unitPrice, Double unitAmount) {
+			List<ContractResourcePrice> typicalValueList, Double unitPrice, Double unitAmount,
+			List<String> quantityPeriods) {
 
 		this.QuantityPeriod = QuantityPeriod;
+		this.quantityPeriods = quantityPeriods;
 		QuantityPeriodLabel.setValue("Quantity Period:" + QuantityPeriod);
 		changedValueTable.getContainerDataSource().removeAllItems();
 		this.ParameterPeriod = ParameterPeriod;
@@ -452,7 +455,7 @@ public class ApprovePriceViewWindow extends Window {
 
 			ContractCost contractCost = new ContractCost();
 			contractCost.setContract(contractResource.getContract());
-			
+
 			Item costStage = (Item) costTypeValue.getValue();
 			contractCost.setCostStage(costStage);
 
@@ -468,9 +471,9 @@ public class ApprovePriceViewWindow extends Window {
 			} else if (costStage.getId() == ItemConstants.ITEM_COSTSTAGE_Final) {
 				Item costType = itemService.findById(ItemConstants.ITEM_Final_Price_Cost);
 				contractCost.setCostType(costType);
-			}else if(costStage.getId() == ItemConstants.ITEM_COSTSTAGE_Other){
+			} else if (costStage.getId() == ItemConstants.ITEM_COSTSTAGE_Other) {
 				Item costType = itemService.findByItemGroupAndName(
-						itemGroupService.findById(ItemConstants.GROUP_COMODITY_COST_TYPE),StringConstants.Others_Cost);
+						itemGroupService.findById(ItemConstants.GROUP_COMODITY_COST_TYPE), StringConstants.Others_Cost);
 				contractCost.setCostType(costType);
 			}
 
@@ -485,20 +488,17 @@ public class ApprovePriceViewWindow extends Window {
 				NotificationUtil.errorrYellowCenter("The same type of Cost already exists.");
 				return;
 			}
-			
+
 			contractCost.setQuantityPeriodName(QuantityPeriod);
-            contractCost.setParameterPeriodName(ParameterPeriod);
-			
-           
-			
+			contractCost.setParameterPeriodName(ParameterPeriod);
+
 			contractCost.setCompany(contractResource.getContract().getInvoiceCounterpartyId());
 			contractCost.setDate(new Date());
 			// 产生金额
 			contractCost.setAmount(amount);
 			contractCost.setCurrency(contractResource.getCurrency());
 			contractCost.setContractresource(contractResource);
-			contractCost.setDetail(contractCost.getCostType().getName() 
-					+ " base on " + QuantityPeriod
+			contractCost.setDetail(contractCost.getCostType().getName() + " base on " + QuantityPeriod
 					+ " quantity and " + ParameterPeriod + " parameter");
 
 			contractCost.setCreateBy(getCurrentUser());
@@ -507,18 +507,28 @@ public class ApprovePriceViewWindow extends Window {
 			contractCost.setUpdateTime(new Date());
 
 			contractCost.setUnit_price(unitPrice);
-			
-			PriceIndex priceIndexWMT = priceComponentService.findByComponentCode(contractResource.getPriceUint().getName());
-			ResourceComponent resourceComponent = getQuantity(contractResource,QuantityPeriod, priceIndexWMT);
-			Double wmtVal = null;
-			for (ContractResourcePrice contractResourcePrice : typicalValueList) {
-				if (contractResourcePrice.getComponentName().contains("Freight") && resourceComponent.getBl() != null) {
-					wmtVal = resourceComponent.getBl().getWeight();
-				} else {
-					wmtVal = resourceComponent.getValue();
+
+			PriceIndex priceIndexWMT = priceComponentService
+					.findByComponentCode(contractResource.getPriceUint().getName());
+
+			Double wmtQuantity = new Double(0);
+			for (String quantityPeriod : quantityPeriods) {
+				ResourceComponent resourceComponent = getQuantity(contractResource, quantityPeriod, priceIndexWMT);
+				Double wmtQuantityTemp = null;
+				for (ContractResourcePrice contractResourcePrice : typicalValueList) {
+					if ((contractResourcePrice.getComponentName().contains("Freight")||contractResourcePrice.getUomType().getName().startsWith("BL"))
+							&& resourceComponent.getBl() != null) {
+						wmtQuantityTemp = resourceComponent.getBl().getWeight();
+					} else {
+						wmtQuantityTemp = resourceComponent.getValue();
+					}
+				}
+				if (wmtQuantityTemp != null) {
+					wmtQuantity += wmtQuantityTemp;
 				}
 			}
-			contractCost.setQuantity(wmtVal);
+
+			contractCost.setQuantity(wmtQuantity);
 
 			contractCost.setPaymentTerm((Item) paymentModeValue.getValue());
 
@@ -583,12 +593,14 @@ public class ApprovePriceViewWindow extends Window {
 			view.setSelectedTab(view.getContractCostView());
 		});
 	}
-	//得到ContractCost中quantity的值
-	private ResourceComponent getQuantity(Contractresource contractresource,
-			String QuantityPeriod, PriceIndex priceIndexWMT) {
+
+	// 得到ContractCost中quantity的值
+	private ResourceComponent getQuantity(Contractresource contractresource, String QuantityPeriod,
+			PriceIndex priceIndexWMT) {
 		ResourceComponent resourceComponent = resourceComponentService
-					.findByContractresourceAndComponentNameAndPriceComponent(contractresource,QuantityPeriod, priceIndexWMT);
-		
+				.findByContractresourceAndComponentNameAndPriceComponent(contractresource, QuantityPeriod,
+						priceIndexWMT);
+
 		return resourceComponent;
 	}
 

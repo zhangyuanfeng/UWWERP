@@ -1,0 +1,1 @@
+INSERT INTO item(group_id,name,description) VALUES(58,'No Insurance',NULL);

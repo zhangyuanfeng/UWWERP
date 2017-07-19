@@ -1,22 +1,31 @@
 package com.bpt.activiti.view;
 
 import java.text.SimpleDateFormat;
+import java.util.List;
+
 import javax.annotation.PostConstruct;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
-import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
+import org.springframework.util.ObjectUtils;
 
 import com.bpt.configure.FtpSource;
+import com.bpt.entity.BLResourceMapping;
 import com.bpt.entity.BLTransfer;
 import com.bpt.entity.BLTransferDetail;
 import com.bpt.entity.BLTransferMapping;
 import com.bpt.entity.ContractEventFile;
+import com.bpt.entity.ContractShipmentEvent;
+import com.bpt.entity.Item;
 import com.bpt.entity.User;
+import com.bpt.service.BLResourceMappingService;
 import com.bpt.service.BLTransferDetailService;
 import com.bpt.service.BLTransferMappingService;
+import com.bpt.service.ContractShipmentEventService;
 import com.bpt.util.NumberUtils;
+import com.bpt.util.StringUtils;
+import com.constant.ItemEnum;
 import com.constant.StringConstants;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.server.FileDownloader;
@@ -28,9 +37,8 @@ import com.vaadin.ui.GridLayout;
 import com.vaadin.ui.Label;
 import com.vaadin.ui.Panel;
 import com.vaadin.ui.Table;
-import com.vaadin.ui.VerticalLayout;
-import com.vaadin.ui.Window;
 import com.vaadin.ui.Table.ColumnGenerator;
+import com.vaadin.ui.VerticalLayout;
 
 @SuppressWarnings("serial")
 @Component
@@ -40,6 +48,10 @@ public class ConfirmBLTransferView extends CustomComponent {
 	private BLTransferDetailService bLTransferDetailService;
 	@Autowired
 	private BLTransferMappingService blTransferMappingService;
+	@Autowired
+	private BLResourceMappingService blResourceMappingService;
+	@Autowired
+	private ContractShipmentEventService contractShipmentEventService;
 	@Autowired
 	private ApplicationContext context;
 
@@ -55,6 +67,7 @@ public class ConfirmBLTransferView extends CustomComponent {
 	private Label sendDateValue;
 	private Label transferTypeValue;
 	private Label dhlNoValue;
+	private Label notesValue;
 
 	private SimpleDateFormat formater = new SimpleDateFormat("yyyy-MM-dd");
 	private BeanItemContainer<BLTransferDetail> container;
@@ -92,8 +105,30 @@ public class ConfirmBLTransferView extends CustomComponent {
 		if (bLTransfer.getDhlNo() != null)
 			dhlNoValue.setValue(bLTransfer.getDhlNo());
 
+		notesValue.setValue(StringUtils.ObjectToString(bLTransfer.getNotes()));
+		
+		Item vnEvent = ItemEnum.getInstance().CONTRACT_EVENT_NOMINATION.getItem();
+		
 		blTransferMappingContainer.removeAllItems();
-		blTransferMappingContainer.addAll(blTransferMappingService.findByBLTransferMapping(bLTransfer));
+		List<BLTransferMapping> maps = blTransferMappingService.findByBLTransferMapping(bLTransfer);
+		for (BLTransferMapping map : maps) {
+			BLResourceMapping bl = blResourceMappingService.findByLadingbill(map.getLadingBillId());
+			if (bl != null && bl.getContractResource() != null) {
+				map.setCommodity(bl.getContractResource().getCommodity());
+				
+				List<ContractShipmentEvent> mvList = 
+						contractShipmentEventService.findByContractresourceAndEventId(bl.getContractResource(), vnEvent);
+				if (!ObjectUtils.isEmpty(mvList))
+				for (ContractShipmentEvent event : mvList){
+					if (map.getVessel() == null && event.getVessel() != null) {
+						map.setVessel(event.getVessel());
+					}
+				}
+			}
+			
+			blTransferMappingContainer.addItem(map);
+		}
+		
 		container.addAll(bLTransferDetailService.findByBLTransfer(bLTransfer));
 	}
 
@@ -126,7 +161,7 @@ public class ConfirmBLTransferView extends CustomComponent {
 
 	private GridLayout buildGridLayout() {
 		// 表单布局
-		GridLayout gridLayout = new GridLayout(4, 6);
+		GridLayout gridLayout = new GridLayout(4, 7);
 		gridLayout.setWidth("100%");
 		gridLayout.addStyleName("erp-form-view");
 
@@ -237,6 +272,12 @@ public class ConfirmBLTransferView extends CustomComponent {
 		dhlNoValue = new Label();
 		dhlNoValue.addStyleName("erp-form-control");
 		gridLayout.addComponent(dhlNoValue, 3, 5);
+		
+		// notes
+		Label notesLabel = new Label(StringConstants.Notes);
+		gridLayout.addComponent(notesLabel, 0, 6);
+		notesValue = new Label();
+		gridLayout.addComponent(notesValue, 1, 6, 3, 6);
 
 		return gridLayout;
 	}
@@ -327,6 +368,31 @@ public class ConfirmBLTransferView extends CustomComponent {
 			}
 		});
 		
+		lbTable.addGeneratedColumn("commodity", new ColumnGenerator() {
+
+			@Override
+			public Object generateCell(Table source, Object itemId, Object columnId) {
+				BLTransferMapping blTransferMapping = (BLTransferMapping) itemId;
+				if(blTransferMapping.getCommodity()==null)
+					return null;
+				else
+				    return new Label(blTransferMapping.getCommodity().getName());
+			}
+		});
+		
+		lbTable.addGeneratedColumn("vessel", new ColumnGenerator() {
+
+			@Override
+			public Object generateCell(Table source, Object itemId, Object columnId) {
+				BLTransferMapping blTransferMapping = (BLTransferMapping) itemId;
+				if(blTransferMapping.getVessel()==null)
+					return null;
+				else
+				    return new Label(blTransferMapping.getVessel().getName());
+			}
+		});
+		
+		SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
 		lbTable.addGeneratedColumn("issueDate", new ColumnGenerator() {
 
 			@Override
@@ -335,7 +401,7 @@ public class ConfirmBLTransferView extends CustomComponent {
 				if(blTransferMapping.getLadingBillId().getIssueDate()==null)
 					return null;
 				else
-				    return new Label(blTransferMapping.getLadingBillId().getIssueDate().toString());
+				    return new Label(sdf.format(blTransferMapping.getLadingBillId().getIssueDate()));
 			}
 		});
 		
@@ -347,7 +413,7 @@ public class ConfirmBLTransferView extends CustomComponent {
 				if(blTransferMapping.getLadingBillId().getWeight()==null)
 					return null;
 				else
-				    return new Label(NumberUtils.doubleToString(blTransferMapping.getLadingBillId().getWeight()));
+				    return new Label(NumberUtils.numberToString(blTransferMapping.getLadingBillId().getWeight(), true));
 			}
 		});
 		
@@ -377,6 +443,8 @@ public class ConfirmBLTransferView extends CustomComponent {
 		});
 		
 		lbTable.setColumnHeader("ladingBillRef", StringConstants.LADING_BILL_REF);
+		lbTable.setColumnHeader("commodity", StringConstants.COMMODITY);
+		lbTable.setColumnHeader("vessel", StringConstants.Vessel);
 		lbTable.setColumnHeader("issueDate", StringConstants.ISSUE_DATE);
 		lbTable.setColumnHeader("weight", StringConstants.BL_WEIGHT);
 		lbTable.setColumnHeader("dischargePort", StringConstants.BL_DISCHARGE_PORT);
@@ -384,7 +452,7 @@ public class ConfirmBLTransferView extends CustomComponent {
 		lbTable.setColumnHeader("action", StringConstants.ACTION);
 
 
-		lbTable.setVisibleColumns("ladingBillRef","issueDate","weight","dischargePort","loadingPort");
+		lbTable.setVisibleColumns("ladingBillRef", "commodity", "vessel","issueDate","weight","dischargePort","loadingPort");
 		
 		return lbTable;		
 

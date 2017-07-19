@@ -23,6 +23,7 @@ import com.bpt.service.ContractInvoiceOffsetService;
 import com.bpt.service.ContractInvoiceService;
 import com.bpt.util.NotificationUtil;
 import com.bpt.util.StringUtils;
+import com.constant.ItemEnum;
 import com.constant.StringConstants;
 import com.vaadin.data.Property.ValueChangeEvent;
 import com.vaadin.data.Property.ValueChangeListener;
@@ -112,11 +113,14 @@ public class AddContractInvoiceOffsetWindow extends Window {
 				if (contractInvo.getId().equals(this.contractInvoice.getId()))
 					continue;
 				// Offset发票只能选择相同Payment_Role的发票Offset
-				if(contractInvoice!=null){
+				if(contractInvoice!=null && ( contractInvoice.getInvoiceStatusId().getId() == ItemEnum.getInstance().INV_STATUS_Approved.getId()
+						||  contractInvoice.getInvoiceStatusId().getId() == ItemEnum.getInstance().INV_STATUS_Completed.getId()
+						||	contractInvoice.getInvoiceStatusId().getId() == ItemEnum.getInstance().INV_STATUS_Received.getId()
+						||	contractInvoice.getInvoiceStatusId().getId() == ItemEnum.getInstance().INV_STATUS_Confirmed.getId()
+						||	contractInvoice.getInvoiceStatusId().getId() == ItemEnum.getInstance().INV_STATUS_Sent.getId()
+						)){
 					invoiceContainer.addItem(contractInvo);
 				}
-				
-				
 			}
 		});
 		submit.addClickListener(e -> {

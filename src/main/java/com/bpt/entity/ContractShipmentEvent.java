@@ -65,6 +65,9 @@ public class ContractShipmentEvent implements Serializable, BaseEntity {
 	@Deprecated
 	@Column(name = "demurrage_rate")
 	private Double demurrageRate;
+	
+	@Column(name = "discharge_rate")
+	private Double dischargeRate;
 
 	@Column(name = "insured_amount")
 	private Double insuredAmount;
@@ -100,6 +103,14 @@ public class ContractShipmentEvent implements Serializable, BaseEntity {
 	@ManyToOne(fetch = FetchType.EAGER)
 	@JoinColumn(name = "create_by")
 	private User createBy;
+	
+	@Temporal(TemporalType.TIMESTAMP)
+	@Column(name = "discharge_start")
+	private Date dischargeStart;
+	
+	@Temporal(TemporalType.TIMESTAMP)
+	@Column(name = "discharge_end")
+	private Date dischargeEnd;
 	
 	
 	/**
@@ -293,6 +304,33 @@ public class ContractShipmentEvent implements Serializable, BaseEntity {
 
 	public void setCreateBy(User createBy) {
 		this.createBy = createBy;
+	}
+
+	
+	public Date getDischargeStart() {
+		return dischargeStart;
+	}
+
+	public void setDischargeStart(Date dischargeStart) {
+		this.dischargeStart = dischargeStart;
+	}
+
+	public Date getDischargeEnd() {
+		return dischargeEnd;
+	}
+
+	public void setDischargeEnd(Date dischargeEnd) {
+		this.dischargeEnd = dischargeEnd;
+	}
+	
+	
+
+	public Double getDischargeRate() {
+		return dischargeRate;
+	}
+
+	public void setDischargeRate(Double dischargeRate) {
+		this.dischargeRate = dischargeRate;
 	}
 
 	@Override

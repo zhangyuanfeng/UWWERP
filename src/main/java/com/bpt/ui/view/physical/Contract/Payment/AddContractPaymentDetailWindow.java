@@ -20,6 +20,7 @@ import com.bpt.entity.Contract;
 import com.bpt.entity.ContractInvoice;
 import com.bpt.entity.ContractPayment;
 import com.bpt.entity.ContractPaymentDetail;
+import com.bpt.entity.Item;
 import com.bpt.service.CompanyService;
 import com.bpt.service.ContractInvoiceDetailService;
 import com.bpt.service.ContractInvoiceSearchService;
@@ -268,10 +269,18 @@ public class AddContractPaymentDetailWindow extends Window {
 						submit.setEnabled(true);
 						return;
 					} else {
+						String currency = contractInvoice.getCurrency().getName();
+						
 						if (currencySet.size() == 0) {
-							currencySet.add(contractInvoice.getCurrency().getName());
+							if (contractPayment.getCurrency() != null 
+									&& !contractPayment.getCurrency().getName().equals(currency)) {
+								NotificationUtil.show("The selected currency("+ currency +") is different from the currency("+ contractPayment.getCurrency().getName() +") of the Payment.");
+								submit.setEnabled(true);
+								return;
+							}
+							currencySet.add(currency);
 						} else {
-							if (!currencySet.contains(contractInvoice.getCurrency().getId())) {
+							if (!currencySet.contains(currency)) {
 								NotificationUtil.show("Please select the same currency("+ (String) currencySet.toArray()[0] +").");
 								submit.setEnabled(true);
 								return;
@@ -350,8 +359,13 @@ public class AddContractPaymentDetailWindow extends Window {
 //		table.setPageLength(table.getItemIds().size());
 	}
 
-	public void initData(Contract contract, List<ContractPaymentDetail> selectPaymentDetailList, Company company) {
-//		contractInvoiceList = contractInvoiceService.findByContract(contract);
+	public void initData(Contract contract, List<ContractPaymentDetail> selectPaymentDetailList, Company company, Item currency) {
+		contractPayment = new ContractPayment();
+
+		contractPayment.setCounterparty(company);
+		contractPayment.setCurrency(currency);
+		
+		//		contractInvoiceList = contractInvoiceService.findByContract(contract);
 		contractInvoiceList = new ArrayList<ContractInvoice>();
 		this.selectPaymentDetailList = selectPaymentDetailList;
 		// 给TextField赋值

@@ -88,6 +88,9 @@ public class SelectLaingbillWindow extends Window {
 			Ladingbill key = entry.getKey();
 			Double value = entry.getValue();
 			Double tempValue = ladingMap.get(key);
+			if (tempValue == null) {
+				tempValue = 0D;
+			}
 			ladingMap.put(key, tempValue - value);
 		}
 	}
@@ -230,7 +233,7 @@ public class SelectLaingbillWindow extends Window {
 				return new Label(ladingbill.getWeight().toString());
 			}
 		});
-		
+
 		// 剩余量
 		templeTable.addGeneratedColumn("remainingWeight", new ColumnGenerator() {
 
@@ -262,7 +265,7 @@ public class SelectLaingbillWindow extends Window {
 						return;
 					}
 					weightValue.validate();
-					
+
 					Double value = new Double(0);
 					if (!weightValue.getValue().equals("")) {
 						value = Double.valueOf(weightValue.getValue());

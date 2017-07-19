@@ -26,11 +26,15 @@ import com.bpt.ui.view.physical.Contract.LC.LCView;
 import com.bpt.ui.view.physical.Contract.LC.lcamend.LCAmendWindow;
 import com.bpt.util.StringUtils;
 import com.bpt.ui.view.physical.Contract.log.LogWindow;
+import com.bpt.ui.view.report.export.TableExport;
 import com.constant.ItemConstants;
 import com.constant.StringConstants;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.data.util.IndexedContainer;
+import com.vaadin.server.FileDownloader;
 import com.vaadin.server.FontAwesome;
+import com.vaadin.server.StreamResource;
+import com.vaadin.ui.Alignment;
 import com.vaadin.ui.Button;
 import com.vaadin.ui.CssLayout;
 import com.vaadin.ui.CustomComponent;
@@ -66,6 +70,7 @@ public class LCPanel extends CustomComponent {
 	private Button addLC;
 	private LCView lcView;
 	private MenuBar statusMenuBar;
+	private TableExport tableExport;
 	
 	private PagedFilterTable<IndexedContainer> table;
 
@@ -129,6 +134,8 @@ public class LCPanel extends CustomComponent {
 		PagedFilterTable<IndexedContainer> table = buildPagedFilterTable();
 		mainLayout.addComponent(table);
 		mainLayout.setExpandRatio(table, 1.0f);
+		
+		mainLayout.addComponent(buildActionLayout());
 	}
 
 	private PagedFilterTable<IndexedContainer> buildPagedFilterTable() {
@@ -303,6 +310,44 @@ public class LCPanel extends CustomComponent {
 				"counterCompanyCode", "commodity","settlementTimes", "price", "quantity", "amount", "issuingBank", "expiryDate",
 				"dueDate", "documentsPresentationDate", "finaceOperater", "group", "action");
 		return table;
+	}
+	
+	/**
+	 * 导出按钮
+	 * @return
+	 */
+	private HorizontalLayout buildActionLayout() {
+		HorizontalLayout ActionLayout = new HorizontalLayout();
+		ActionLayout.addStyleName("erp-mb-15");
+		ActionLayout.setWidth("100%");
+		
+		Button export = new Button(StringConstants.Export);
+		ActionLayout.addComponent(export);
+		ActionLayout.setComponentAlignment(export, Alignment.MIDDLE_RIGHT);
+		export.addStyleName("erp-btn erp-primary erp-mr-5");
+		
+		tableExport = context.getBean(TableExport.class);
+		tableExport.initData("LC Report", table);
+		
+		FileDownloader xlsxDownloader = new FileDownloader(new StreamResource(tableExport, "LC_Report.xlsx"));
+		xlsxDownloader.extend(export);
+		
+		table.addValueChangeListener(e -> {
+			ActionLayout.removeAllComponents();
+			
+			Button exportBT = new Button(StringConstants.Export);
+			ActionLayout.addComponent(exportBT);
+			ActionLayout.setComponentAlignment(exportBT, Alignment.MIDDLE_RIGHT);
+			exportBT.addStyleName("erp-btn erp-primary erp-mr-5");
+			
+			tableExport.clear();
+			tableExport.initData("LC Report", table);
+			
+			FileDownloader downloader = new FileDownloader(new StreamResource(tableExport, "LC_Report.xlsx"));
+			downloader.extend(exportBT);
+		});
+		
+		return ActionLayout;
 	}
 
 	private CssLayout buildMenuBar() {

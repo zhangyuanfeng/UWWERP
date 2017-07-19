@@ -72,7 +72,7 @@ public class IssueContactSheet {
 			loiMain.put("${contractNo}", "");
 		}
 		
-		Contractresource resource = loi.getResource();
+		Contractresource resource = new Contractresource();// loi.getResource();
 		if (resource != null) {
 			loiMain.put("${commodity}", resource.getCommodity().getName());
 		} else {
@@ -114,7 +114,7 @@ public class IssueContactSheet {
 			loiMain.put("${vesselMovement}", "");
 		}
 		
-		Port disport = loi.getDisport();
+		Port disport = new Port();// loi.getDisport();
 		if (disport != null) {
 			loiMain.put("${disport}", StringUtils.ObjectToString(disport.getName()));
 		} else {
@@ -212,13 +212,13 @@ public class IssueContactSheet {
 		Company PSU = companyService.findByCode("PSU");
 		
 		if(loi.getIssuer() != null){
-			loiMain.put("${issuer}", loi.getIssuer().getCompanyName());
+			loiMain.put("${issuer}", "");// loi.getIssuer().getCompanyName());
 		}else{
 			loiMain.put("${issuer}", "");
 		}
 		
 		if(loi.getDeliver() != null){
-			loiMain.put("${deliver}", loi.getDeliver().getCompanyName());
+			loiMain.put("${deliver}", PSU.getCompanyName());// loi.getDeliver().getCompanyName());
 		}else{
 			loiMain.put("${deliver}", PSU.getCompanyName());
 		}

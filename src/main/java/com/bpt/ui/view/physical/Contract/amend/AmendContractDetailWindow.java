@@ -15,18 +15,14 @@ import org.springframework.stereotype.Component;
 import com.bpt.configure.FtpSource;
 import com.bpt.entity.ContractAmend;
 import com.bpt.entity.ContractEventFile;
-import com.bpt.entity.ContractResourcePrice;
 import com.bpt.entity.ContractResourcePriceAmend;
 import com.bpt.entity.ContractShipmentEvent;
 import com.bpt.entity.ContractresourceAmend;
 import com.bpt.entity.Item;
-import com.bpt.entity.User;
-import com.bpt.service.ContractAmendService;
 import com.bpt.service.ContractResourcePriceAmendService;
 import com.bpt.service.ContractShipmentEventService;
 import com.bpt.service.ContractresourceAmendService;
 import com.bpt.ui.component.ERPPanel;
-import com.bpt.ui.view.physical.Contract.MainDetail.ViewPriceComponentWindow;
 import com.bpt.util.NumberUtils;
 import com.constant.ItemConstants;
 import com.constant.StringConstants;
@@ -34,7 +30,6 @@ import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.server.FileDownloader;
 import com.vaadin.server.FontAwesome;
 import com.vaadin.server.StreamResource;
-import com.vaadin.server.VaadinSession;
 import com.vaadin.ui.Button;
 import com.vaadin.ui.CheckBox;
 import com.vaadin.ui.GridLayout;
@@ -114,7 +109,7 @@ public class AmendContractDetailWindow extends Window {
 	private void initUI() {
 		center();
 		setModal(true);
-		setCaption(StringConstants.Contract_Detail);
+		setCaption("Browse Contract Amend");
 		setWidth("1200px");
 			
 		VerticalLayout mainLayout = new VerticalLayout();
@@ -388,6 +383,8 @@ public class AmendContractDetailWindow extends Window {
 	
 	
 	public void initBrowseData(ContractAmend contractAmend){
+		this.setCaption("Contract Amend Version : " + NumberUtils.numberToString(contractAmend.getVersion()));
+		
 		SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
 		
 		//this.contractAmend = contractAmend;
@@ -814,7 +811,6 @@ public class AmendContractDetailWindow extends Window {
 								contractresourcePriceService.findByContractResourceAmendAndPriceType(resourceItem, provisionalPriceType));
 						provisionalPriceTable.setPageLength(provisionalPriceTable.getItemIds().size());
 
-						
 						provisionalPriceTable.setColumnHeader("componentName", StringConstants.COMPONENT_NAME);
 						provisionalPriceTable.setColumnHeader("componentDetail", StringConstants.Detail);
 						provisionalPriceTable.setColumnHeader("uom", StringConstants.UOM);
@@ -824,7 +820,7 @@ public class AmendContractDetailWindow extends Window {
 						provisionalPriceTable.addGeneratedColumn("uom", new ColumnGenerator() {
 							@Override
 							public Object generateCell(final Table source, final Object itemId, Object columnId) {
-								ContractResourcePrice elementData = (ContractResourcePrice) itemId;
+								ContractResourcePriceAmend elementData = (ContractResourcePriceAmend) itemId;
 								return new Label(elementData.getUomType().getName());
 							}
 						});
@@ -832,14 +828,14 @@ public class AmendContractDetailWindow extends Window {
 						provisionalPriceTable.addGeneratedColumn("action", new ColumnGenerator() {
 							@Override
 							public Object generateCell(final Table source, final Object itemId, Object columnId) {
-								ContractResourcePrice elementData = (ContractResourcePrice) itemId;
+								ContractResourcePriceAmend elementData = (ContractResourcePriceAmend) itemId;
 								HorizontalLayout operationLayout = new HorizontalLayout();
 								Button editButton = new Button("View");
 								editButton.addClickListener(e -> {
-									ViewPriceComponentWindow editPriceComponentWindow = new ViewPriceComponentWindow(context);
-									editPriceComponentWindow.initValue(elementData);
-									editPriceComponentWindow.setWidth("1500");
-									UI.getCurrent().addWindow(editPriceComponentWindow);
+									AmendContractPriceDetailWindow detailWindow = new AmendContractPriceDetailWindow(context);
+									detailWindow.initValue(elementData);
+									detailWindow.setWidth("1500px");
+									UI.getCurrent().addWindow(detailWindow);
 								});
 
 								editButton.setStyleName("link");
@@ -875,7 +871,7 @@ public class AmendContractDetailWindow extends Window {
 						finalPriceTable.addGeneratedColumn("uom", new ColumnGenerator() {
 							@Override
 							public Object generateCell(final Table source, final Object itemId, Object columnId) {
-								ContractResourcePrice elementData = (ContractResourcePrice) itemId;
+								ContractResourcePriceAmend elementData = (ContractResourcePriceAmend) itemId;
 								return new Label(elementData.getUomType().getName());
 							}
 						});
@@ -883,14 +879,14 @@ public class AmendContractDetailWindow extends Window {
 						finalPriceTable.addGeneratedColumn("action", new ColumnGenerator() {
 							@Override
 							public Object generateCell(final Table source, final Object itemId, Object columnId) {
-								ContractResourcePrice elementData = (ContractResourcePrice) itemId;
+								ContractResourcePriceAmend elementData = (ContractResourcePriceAmend) itemId;
 								HorizontalLayout operationLayout = new HorizontalLayout();
 								Button editButton = new Button("View");
 								editButton.addClickListener(e -> {
-									ViewPriceComponentWindow editPriceComponentWindow = new ViewPriceComponentWindow(context);
-									editPriceComponentWindow.initValue(elementData);
-									editPriceComponentWindow.setWidth("1500");
-									UI.getCurrent().addWindow(editPriceComponentWindow);
+									AmendContractPriceDetailWindow detailWindow = new AmendContractPriceDetailWindow(context);
+									detailWindow.initValue(elementData);
+									detailWindow.setWidth("1500px");
+									UI.getCurrent().addWindow(detailWindow);
 								});
 
 								editButton.setStyleName("link");
@@ -906,9 +902,5 @@ public class AmendContractDetailWindow extends Window {
 						i++;
 					}
 				}
-	}
-	
-	private User getCurrentUser() {
-		return (User) VaadinSession.getCurrent().getAttribute(User.class.getName());
 	}
 }

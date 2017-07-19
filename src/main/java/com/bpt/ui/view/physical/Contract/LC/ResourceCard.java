@@ -618,18 +618,20 @@ public class ResourceCard extends CustomComponent {
 
 		balQtyValue.setValue(qtyFormat.format(bal.doubleValue()));
 
-		qtyValue.setValue(balQtyValue.getValue());
+		//qtyValue.setValue(balQtyValue.getValue());
+		qtyValue.setValue(lcResourceMapping.getQunatity().toString());
+		
 		/*
 		 * if(lcResourceMapping.getQunatity()!=null &&
 		 * !lcResourceMapping.equals("")){
 		 * qtyValue.setValue(lcResourceMapping.getQunatity().toString()); }
 		 */
 
-		Double tolerancePlus = resource.getTolerancePlus() == null ? 0D : resource.getTolerancePlus();
-		positive.setValue(format.format(tolerancePlus));
+		//Double tolerancePlus = resource.getTolerancePlus() == null ? 0D : resource.getTolerancePlus();
+		positive.setValue(format.format(lcResourceMapping.getPositiveTolerance()));
 
-		Double toleranceMinus = resource.getToleranceMinus() == null ? 0D : resource.getToleranceMinus();
-		negative.setValue(format.format(toleranceMinus));
+		//Double toleranceMinus = resource.getToleranceMinus() == null ? 0D : resource.getToleranceMinus();
+		negative.setValue(format.format(lcResourceMapping.getNegativeTolerance()));
 
 		if (lcResourceMapping.getProvisionalPriceCalculation() != null)
 			ppCalculationValue.setValue(lcResourceMapping.getProvisionalPriceCalculation());

@@ -11,6 +11,7 @@ import javax.persistence.Id;
 import javax.persistence.JoinColumn;
 import javax.persistence.ManyToOne;
 import javax.persistence.Table;
+import javax.persistence.Transient;
 
 import com.bpt.aop.history.BaseEntity;
 
@@ -35,10 +36,6 @@ public class Loi implements BaseEntity {
 	private Item status;
 
 	@ManyToOne(fetch = FetchType.EAGER)
-	@JoinColumn(name = "loi_deliver_to")
-	private Company deliver;
-
-	@ManyToOne(fetch = FetchType.EAGER)
 	@JoinColumn(name = "create_by")
 	private User createUser;
 
@@ -53,14 +50,6 @@ public class Loi implements BaseEntity {
 	private Date updateDate;
 	
 	@ManyToOne(fetch = FetchType.EAGER)
-	@JoinColumn(name = "resource_id")
-	private Contractresource resource;
-
-	@ManyToOne(fetch = FetchType.EAGER)
-	@JoinColumn(name = "loi_issued_by")
-	private Company issuer;
-	
-	@ManyToOne(fetch = FetchType.EAGER)
 	@JoinColumn(name = "import_deliver_to")
 	private Company importDeliver;
 	
@@ -68,11 +57,16 @@ public class Loi implements BaseEntity {
 	@JoinColumn(name = "import_issued_by")
 	private Company importIssuer;
 	
-	@ManyToOne(fetch = FetchType.EAGER)
-	@JoinColumn(name = "disport")
-	private Port disport;
-	
 	private String remark;
+	
+	@Transient
+	private String resource;
+	@Transient
+	private String disport;
+	@Transient
+	private String deliver;
+	@Transient
+	private String issuer;
 
 	public Integer getId() {
 		return id;
@@ -106,11 +100,11 @@ public class Loi implements BaseEntity {
 		this.status = status;
 	}
 
-	public Company getDeliver() {
+	public String getDeliver() {
 		return deliver;
 	}
 
-	public void setDeliver(Company deliver) {
+	public void setDeliver(String deliver) {
 		this.deliver = deliver;
 	}
 
@@ -153,22 +147,20 @@ public class Loi implements BaseEntity {
 	public void setRemark(String remark) {
 		this.remark = remark;
 	}
-	
-	
 
-	public Contractresource getResource() {
+	public String getResource() {
 		return resource;
 	}
 
-	public void setResource(Contractresource resource) {
+	public void setResource(String resource) {
 		this.resource = resource;
 	}
 
-	public Company getIssuer() {
+	public String getIssuer() {
 		return issuer;
 	}
 
-	public void setIssuer(Company issuer) {
+	public void setIssuer(String issuer) {
 		this.issuer = issuer;
 	}
 
@@ -187,13 +179,12 @@ public class Loi implements BaseEntity {
 	public void setImportIssuer(Company importIssuer) {
 		this.importIssuer = importIssuer;
 	}
-
 	
-	public Port getDisport() {
+	public String getDisport() {
 		return disport;
 	}
 
-	public void setDisport(Port disport) {
+	public void setDisport(String disport) {
 		this.disport = disport;
 	}
 

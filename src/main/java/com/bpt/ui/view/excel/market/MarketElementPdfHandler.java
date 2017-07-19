@@ -1,6 +1,5 @@
 package com.bpt.ui.view.excel.market;
 
-import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.text.ParseException;
@@ -15,16 +14,14 @@ import java.util.regex.Pattern;
 import org.apache.pdfbox.pdmodel.PDDocument;
 import org.apache.pdfbox.text.PDFTextStripper;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
 
 import com.bpt.entity.MarketElementTmp;
 import com.bpt.entity.PriceIndex;
 import com.bpt.service.PriceIndexService;
-import com.bpt.util.FtpFileReceiver;
 
 @Component
-@Scope("prototype")
+//@Scope("prototype")
 public class MarketElementPdfHandler {
 
 	@Autowired
@@ -53,10 +50,10 @@ public class MarketElementPdfHandler {
 	// BHSI
 	private static final String BALTIC_EXCHANGE_HANDYSIZE_INDEX_AND_ROUTE_REPORTS = "BALTIC EXCHANGE HANDYS IZE INDEX AND ROUTE REPORTS";
 
-	public List<MarketElementTmp> decodePDFFile(FtpFileReceiver receiver) throws Exception {
+	public List<MarketElementTmp> decodePDFFile(InputStream inputStream) throws Exception {
 		List<MarketElementTmp> marketElementTmps = new ArrayList<>();
 		// 读取文件中的文本内容
-		String text = getText(new ByteArrayInputStream(receiver.getFos().toByteArray()));
+		String text = getText(inputStream);
 		// 提取日期
 		Date date = null;
 

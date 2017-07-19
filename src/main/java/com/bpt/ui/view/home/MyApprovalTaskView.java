@@ -239,10 +239,18 @@ public class MyApprovalTaskView extends CustomComponent implements BaseView,LCFi
 					Set<String> resourceNameSet = new HashSet<String>();
 					Set<String> vesselSet = new HashSet<String>();
 					for(Contractresource contractresource:contractresources){
-							if (!resourceNoSet.contains(contractresource.getResourceRef())) {
-								resourceNo.append(resourceNoSet.size() > 0 ? "/" : "")
-								.append(contractresource.getResourceRef());				
-								resourceNoSet.add(contractresource.getResourceRef());
+							if(contractresource.getCounterpartyResource()!=null){
+								if (!resourceNoSet.contains(contractresource.getResourceRef())) {
+									resourceNo.append(resourceNoSet.size() > 0 ? "/" : "")
+									.append(contractresource.getResourceRef());				
+									resourceNoSet.add(contractresource.getResourceRef());
+								}
+							}else{
+								if (!resourceNoSet.contains(contractresource.getResourceRef())) {
+									resourceNo.append(resourceNoSet.size() > 0 ? "/" : "")
+									.append(contractresource.getResourceRef());				
+									resourceNoSet.add(contractresource.getResourceRef());
+								}
 							}
 							// 货种-LC
 							if (!resourceNameSet.contains(contractresource.getCommodity().getShortName())) {
@@ -251,8 +259,9 @@ public class MyApprovalTaskView extends CustomComponent implements BaseView,LCFi
 								resourceNameSet.add(contractresource.getCommodity().getShortName());
 							}
 							// 船名-LC
-							List<ContractShipmentEvent> contractShipmentEvents = 
-									contractShipmentEventService.findByContractresourceAndEventId(contractresource, ItemEnum.getInstance().CONTRACT_EVENT_ADVANCE.getItem());
+							List<ContractShipmentEvent> contractShipmentEvents = 							
+									contractShipmentEventService.findByContractresourceAndEventId(contractresource, ItemEnum.getInstance().CONTRACT_EVENT_NOMINATION.getItem());
+
 							if(contractShipmentEvents.size() >0){
 								ContractShipmentEvent contractShipmentEvent = contractShipmentEvents.get(0);
 								if(contractShipmentEvent.getVessel()!=null){
@@ -283,7 +292,8 @@ public class MyApprovalTaskView extends CustomComponent implements BaseView,LCFi
 					// 船       名-Cost
 					// 船名-LC
 					List<ContractShipmentEvent> contractShipmentEvents = 
-							contractShipmentEventService.findByContractresourceAndEventId(contractCost.getContractresource(), ItemEnum.getInstance().CONTRACT_EVENT_ADVANCE.getItem());
+							contractShipmentEventService.findByContractresourceAndEventId(contractCost.getContractresource(), ItemEnum.getInstance().CONTRACT_EVENT_NOMINATION.getItem());
+
 					if(contractShipmentEvents.size() >0){
 						ContractShipmentEvent contractShipmentEvent = contractShipmentEvents.get(0);
 						if(contractShipmentEvent.getVessel()!=null){
@@ -318,8 +328,9 @@ public class MyApprovalTaskView extends CustomComponent implements BaseView,LCFi
 						}
 						// 船名-LC
 						// 船名-LC
-						List<ContractShipmentEvent> contractShipmentEvents = 
-								contractShipmentEventService.findByContractresourceAndEventId(tmp, ItemEnum.getInstance().CONTRACT_EVENT_ADVANCE.getItem());
+						List<ContractShipmentEvent> contractShipmentEvents = 								
+								contractShipmentEventService.findByContractresourceAndEventId(tmp, ItemEnum.getInstance().CONTRACT_EVENT_NOMINATION.getItem());
+
 						if(contractShipmentEvents.size() >0){
 							ContractShipmentEvent contractShipmentEvent = contractShipmentEvents.get(0);
 							if(contractShipmentEvent.getVessel()!=null){
@@ -369,8 +380,10 @@ public class MyApprovalTaskView extends CustomComponent implements BaseView,LCFi
 							}
 							// 船名-LC
 							// 船名-LC
-							List<ContractShipmentEvent> contractShipmentEvents = 
-									contractShipmentEventService.findByContractresourceAndEventId(tmp, ItemEnum.getInstance().CONTRACT_EVENT_ADVANCE.getItem());
+
+							List<ContractShipmentEvent> contractShipmentEvents = 									
+									contractShipmentEventService.findByContractresourceAndEventId(tmp, ItemEnum.getInstance().CONTRACT_EVENT_NOMINATION.getItem());
+
 							if(contractShipmentEvents.size() >0){
 								ContractShipmentEvent contractShipmentEvent = contractShipmentEvents.get(0);
 								if(contractShipmentEvent.getVessel()!=null){
@@ -413,8 +426,10 @@ public class MyApprovalTaskView extends CustomComponent implements BaseView,LCFi
 						// 货种-LC
 						commidityName = tmp.getCommodity().getShortName();
 						// 船名-LC
-						List<ContractShipmentEvent> contractShipmentEvents = 
-								contractShipmentEventService.findByContractresourceAndEventId(tmp, ItemEnum.getInstance().CONTRACT_EVENT_ADVANCE.getItem());
+
+						List<ContractShipmentEvent> contractShipmentEvents = 							
+								contractShipmentEventService.findByContractresourceAndEventId(tmp, ItemEnum.getInstance().CONTRACT_EVENT_NOMINATION.getItem());
+
 						if(contractShipmentEvents.size() >0){
 							ContractShipmentEvent contractShipmentEvent = contractShipmentEvents.get(0);
 							if(contractShipmentEvent.getVessel()!=null){
@@ -470,8 +485,10 @@ public class MyApprovalTaskView extends CustomComponent implements BaseView,LCFi
 							}
 							// 船名-LC
 							// 船名-LC
-							List<ContractShipmentEvent> contractShipmentEvents = 
-									contractShipmentEventService.findByContractresourceAndEventId(tmp, ItemEnum.getInstance().CONTRACT_EVENT_ADVANCE.getItem());
+
+							List<ContractShipmentEvent> contractShipmentEvents = 									
+									contractShipmentEventService.findByContractresourceAndEventId(tmp, ItemEnum.getInstance().CONTRACT_EVENT_NOMINATION.getItem());
+
 							if(contractShipmentEvents.size() >0){
 								ContractShipmentEvent contractShipmentEvent = contractShipmentEvents.get(0);
 								if(contractShipmentEvent.getVessel()!=null){
@@ -518,8 +535,8 @@ public class MyApprovalTaskView extends CustomComponent implements BaseView,LCFi
 
 		String sql2 = "select * from act_hi_taskinst where ASSIGNEE_ = #{userId} AND ID_ IN ("
 				+"select TASK_ID_ from act_hi_varinst where NAME_ = 'result' AND TEXT_ = 'Approve' ) "
-				+ "AND END_TIME_ > date_sub(curdate(),interval 7 day) union select * from act_hi_taskinst where  EXECUTION_ID_ IN ("
-				+"select EXECUTION_ID_ from act_hi_varinst where NAME_ = 'eventUser' AND TEXT_ = #{userId2} ) AND ID_ IN ("
+				+ "AND END_TIME_ > date_sub(curdate(),interval 7 day) union select * from act_hi_taskinst where  PROC_INST_ID_ IN ("
+				+"select PROC_INST_ID_ from act_hi_varinst where NAME_ = 'eventUser' AND TEXT_ = #{userId2} ) AND ID_ IN ("
 				+"select TASK_ID_ from act_hi_varinst where NAME_ = 'result' AND TEXT_ = 'Approve' ) "
 				+ "AND END_TIME_ > date_sub(curdate(),interval 7 day) "
 				+ "union  select * from act_hi_taskinst where #{userId3} in (select USER_ID_ from act_id_membership where GROUP_ID_ = '1010202') AND "
@@ -580,7 +597,7 @@ public class MyApprovalTaskView extends CustomComponent implements BaseView,LCFi
 		});
 
 
-		table.setVisibleColumns("taskId","processName","taskName","taskRef","resourceRef","vessel","commidity","eventUser","taskTime","action");
+		table.setVisibleColumns("taskId","processName","taskName","taskRef","resourceRef","vessel","commidity","eventUser","approvedBy","taskTime","action");
 
 		table.setWidth("100%");
 
