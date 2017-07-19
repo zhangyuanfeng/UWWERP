@@ -41,19 +41,3 @@ CREATE TABLE `loi_detail_history` (
 	
 	PRIMARY KEY (`id`)
 )
-
-/* 主表resource, disport，CounterParty , loi_deliver_to ， loi_issued_by复制到detail表中 */
-/* 执行一次 */
-INSERT INTO `loi_detail`(`loi_id`, `resource_id`, `disport_id`, `loi_deliver_to`, `loi_issued_by`)
-SELECT l.`id`, l.`resource_id`, l.`disport` AS `disport_id`, l.`loi_deliver_to`, l.`loi_issued_by`
-FROM `loi` AS l
-
-/* 删除字段 */
-/*
-ALTER TABLE `loi` DROP COLUMN resource_id;
-ALTER TABLE `loi` DROP COLUMN disport;
-ALTER TABLE `loi` DROP COLUMN loi_deliver_to;
-ALTER TABLE `loi` DROP COLUMN loi_issued_by;
-
-ALTER TABLE `loi_history` DROP COLUMN loi_deliver_to;
-*/
