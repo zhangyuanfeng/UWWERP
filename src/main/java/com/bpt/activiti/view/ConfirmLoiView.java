@@ -167,7 +167,7 @@ public class ConfirmLoiView extends CustomComponent {
 				detailtmp.setMovement(shipmentEventList.get(0));
 			}
 			
-			StringBuffer key = new StringBuffer(contractresource.getId().toString());
+			String key = contractresource.getId().toString();
 			
 			List<DisportDeclaration> ddList = disportDeclarationService.findByResourceCounterpartyResource(contractresource);
 			if (!ObjectUtils.isEmpty(ddList)) {
@@ -186,19 +186,26 @@ public class ConfirmLoiView extends CustomComponent {
 						detail.setAgentNomination(dd.getAgentNominator());
 					}
 					
-					key.append("_")
-					.append(dd.getPort() == null ? "" : dd.getPort().getId().toString().toString());
+					key = contractresource.getId().toString() + "_" 
+							+ (dd.getPort() == null ? "" : dd.getPort().getId().toString());
 					
 					List<BLDDMapping> blddList = blDDMappingService.findByDisportDeclaration(dd);
 					if (!ObjectUtils.isEmpty(ddList)) {
 						StringBuffer blAmount = new StringBuffer();
 						for(BLDDMapping bldd : blddList) {
-							blAmount.append(blAmount.length() == 0 ? "" : "/")
+							blAmount.append(blAmount.length() == 0 ? "" : "/ ")
 							.append(NumberUtils.numberToString(bldd.getAmount()));
+							
+							String uint = "WMT";
+							if (contractresource.getUint() != null) 
+								uint = contractresource.getUint().getName();
+							
+							blAmount.append(uint);
 						}
 						
 						detail.setBlAmount(blAmount.toString());
 						
+						Set<String> counterpartySet = new HashSet<>();
 						for(BLDDMapping bldd : blddList) {
 							LoiDetail loiDetail = new LoiDetail();
 							
@@ -230,22 +237,31 @@ public class ConfirmLoiView extends CustomComponent {
 								loiDetail.setDeliver(counterparty);
 							}
 							
-							key.append("_")
-							.append(counterparty == null ? "" : counterparty.getId().toString().toString());
-							
-							loiDetailMap.put(key.toString(), loiDetail);
+							String id = "";
+							id = counterparty.getId().toString();
+							if (!counterpartySet.contains(id)) {
+								counterpartySet.add(id);
+								
+								key = contractresource.getId().toString() + "_" 
+										+ (dd.getPort() == null ? "" : dd.getPort().getId().toString()) + "_"
+										+ id;
+								
+								loiDetailMap.put(key, loiDetail);
+							}
 						} // for(BLDDMapping bldd : blddList)
 					} else {
-						key.append("_");
-						loiDetailMap.put(key.toString(), detail);
+						key = contractresource.getId().toString() + "_" 
+								+ (dd.getPort() == null ? "" : dd.getPort().getId().toString()) + "_";
+						loiDetailMap.put(key, detail);
 					}
 				}// for(DisportDeclaration dd : ddList)
 			} else {
-				key.append("_").append("_");
-				loiDetailMap.put(key.toString(), detailtmp);
+				key = contractresource.getId().toString() + "_" + "_";
+				loiDetailMap.put(key, detailtmp);
 			}
 		}
 		
+		cardsLayout.removeAllComponents();
 		for (LoiDetail detail : loiDetailList ) {
 			StringBuffer key = new StringBuffer();
 			
@@ -284,11 +300,13 @@ public class ConfirmLoiView extends CustomComponent {
 			LoiDetailCard card = context.getBean(LoiDetailCard.class);
 			card.initData(loiDetail, null);
 			card.getSelect().setVisible(false);
-			card.setEnabled(false);
+			card.getIssuerValue().setEnabled(false);
+			card.getDeliverValue().setEnabled(false);
 			
 			cardsLayout.addComponent(card);
 		}
 		
+		cardsLayout.setHeight("245px");
 		if (loiDetailList.size() > 1) {
 			cardsLayout.setHeight("500px");
 		}
@@ -314,11 +332,28 @@ public class ConfirmLoiView extends CustomComponent {
 		}
 		
 		fileNameValue.removeAllItems();
+		btLayout.removeAllComponents();
+		
 		List<String> nameList = new ArrayList<>();
 		nameList.add("BHP_LOI_PSU.docx");
 		nameList.add("BHP_LOI_RGL.docx");
 		nameList.add("FMG_LOI_OneBL.docx");
 		nameList.add("FMG_LOI_MoreBL.docx");
+		
+		Button bt = new Button(StringConstants.DOWNLOAD);
+		btLayout.addComponents(bt);
+		bt.addStyleName("erp-btn erp-primary");
+		bt.setVisible(true);
+		
+		bt.addClickListener(e -> {
+			setDownloadBTHide(btLayout);
+			bt.setVisible(true);
+			
+			if (fileNameValue.getValue() == null) {
+				NotificationUtil.error("Please select file template.");
+				return;
+			}
+		});
 		
 		for (String fileNmae : nameList) {
 			fileNameValue.addItem(fileNmae);
@@ -368,9 +403,66 @@ public class ConfirmLoiView extends CustomComponent {
 		cardsLayout.setHeight("245px");
 		cardsLayout.setSpacing(true);
 		
+		cardsLayout.removeAllComponents();
+		
 		GridLayout gridLayout = buildGridLayout();
 		
 		bodyLayout.addComponents(cardsLayout, gridLayout);
+		
+		// 下载按钮
+		HorizontalLayout actionLayout = new HorizontalLayout();
+		mainLayout.addComponents(actionLayout);
+		mainLayout.setComponentAlignment(actionLayout, Alignment.BOTTOM_RIGHT);
+		
+		actionLayout.addStyleName("erp-mb-15 erp-mr-5");
+		
+		actionLayout.addComponent(new Label("File Template　"));
+		fileNameValue = new ComboBox();
+		actionLayout.addComponents(fileNameValue);
+		fileNameValue.setItemCaptionMode(ItemCaptionMode.EXPLICIT);
+		fileNameValue.setNullSelectionAllowed(false);
+		
+		btLayout = new VerticalLayout();
+		btLayout.removeAllComponents();
+		actionLayout.addComponents(btLayout);
+		
+		Button bt = new Button(StringConstants.DOWNLOAD);
+		btLayout.addComponents(bt);
+		bt.addStyleName("erp-btn erp-primary");
+		bt.setVisible(true);
+		
+		bt.addClickListener(e -> {
+			setDownloadBTHide(btLayout);
+			bt.setVisible(true);
+			
+			if (fileNameValue.getValue() == null) {
+				NotificationUtil.error("Please select file template.");
+				return;
+			}
+		});
+		
+		fileNameValue.addValueChangeListener(e -> {
+			setDownloadBTHide(btLayout);
+			
+			if (fileNameValue.getValue() == null) {
+				NotificationUtil.error("Please select file template.");
+				
+				bt.setVisible(true);
+				
+				return;
+			}
+			
+			bt.setVisible(false);
+			
+			int size = btLayout.getComponentCount();
+			for (int i = 0; i < size; i ++) {
+				com.vaadin.ui.Component component = btLayout.getComponent(i);
+				if (StringUtils.equals(component.getId(), (String) fileNameValue.getValue())) {
+					component.setVisible(true);
+					return ;
+				}
+			}
+		});
 		
 		// 附件上传主布局
 		VerticalLayout attachmentLayout = new VerticalLayout();
@@ -481,60 +573,6 @@ public class ConfirmLoiView extends CustomComponent {
 		attachmentLayout.addComponents(name,  attachmentTable);
 			
 		mainLayout.addComponent(attachmentLayout);
-		
-		// 下载按钮
-		HorizontalLayout actionLayout = new HorizontalLayout();
-		mainLayout.addComponents(actionLayout);
-		mainLayout.setComponentAlignment(actionLayout, Alignment.MIDDLE_CENTER);
-		
-		actionLayout.addStyleName("erp-mb-15 erp-mr-5");
-		
-		fileNameValue = new ComboBox();
-		actionLayout.addComponents(fileNameValue);
-		fileNameValue.setItemCaptionMode(ItemCaptionMode.EXPLICIT);
-		fileNameValue.setNullSelectionAllowed(false);
-		
-		btLayout = new VerticalLayout();
-		btLayout.removeAllComponents();
-		actionLayout.addComponents(btLayout);
-		
-		Button bt = new Button(StringConstants.DOWNLOAD);
-		btLayout.addComponents(bt);
-		bt.addStyleName("erp-btn erp-primary");
-		bt.setVisible(true);
-		
-		bt.addClickListener(e -> {
-			setDownloadBTHide(btLayout);
-			bt.setVisible(true);
-			
-			if (fileNameValue.getValue() == null) {
-				NotificationUtil.error("Please select file template.");
-				return;
-			}
-		});
-		
-		fileNameValue.addValueChangeListener(e -> {
-			setDownloadBTHide(btLayout);
-			
-			if (fileNameValue.getValue() == null) {
-				NotificationUtil.error("Please select file template.");
-				
-				bt.setVisible(true);
-				
-				return;
-			}
-			
-			bt.setVisible(false);
-			
-			int size = btLayout.getComponentCount();
-			for (int i = 0; i < size; i ++) {
-				com.vaadin.ui.Component component = btLayout.getComponent(i);
-				if (StringUtils.equals(component.getId(), (String) fileNameValue.getValue())) {
-					component.setVisible(true);
-					return ;
-				}
-			}
-		});
 	}
 	
 	private void setDownloadBTHide(VerticalLayout btLayout) {

@@ -1,12 +1,14 @@
 package com.bpt.ui.view.physical.Contract.loi.template;
 
 import java.text.SimpleDateFormat;
-import java.util.ArrayList;
 import java.util.Date;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
+import java.util.Vector;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Scope;
@@ -45,7 +47,8 @@ public class LoiTemplate {
 		Contractresource contractresource = null;
 		Ship vessel = null;
 		
-		List<Ladingbill> blList = new ArrayList<>();
+		Set<Integer> idSet = new HashSet<>();
+		List<Ladingbill> blList = new Vector<>();
 		
 		List<LoiDetail> loiDetailList = loiDetailService.findByLoi(loi);
 		for (LoiDetail loiDetail : loiDetailList ) {
@@ -57,7 +60,7 @@ public class LoiTemplate {
 			}
 			
 			List<DisportDeclaration> ddList = 
-					disportDeclarationService.findByResourceCounterpartyResource(contractresource);
+					disportDeclarationService.findByResourceCounterpartyResource(loiDetail.getResource());
 			if (!ObjectUtils.isEmpty(ddList)) {
 				for(DisportDeclaration dd : ddList) {
 					if (dd.getPort() != null) {
@@ -70,7 +73,11 @@ public class LoiTemplate {
 							Ladingbill bl = bldd.getBl();
 							if(bl != null){
 								bl.setResource(contractresource);
-								blList.add(bl);
+								
+								if (!idSet.contains(bl.getId().intValue())) {
+									idSet.add(bl.getId().intValue());
+									blList.add(bl);
+								}
 							}
 						}
 					}

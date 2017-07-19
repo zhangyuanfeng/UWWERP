@@ -101,7 +101,8 @@ public class LoiView extends CustomComponent {
 		Table table = new Table();
 
 		table.setWidth("100%");
-		table.addStyleName("erp-table erp-table-striped");
+		table.setHeight("500px");
+		table.addStyleName("erp-table erp-table-striped erp-mb-10");
 
 		container = new BeanItemContainer<Loi>(Loi.class);
 		table.setContainerDataSource(container);

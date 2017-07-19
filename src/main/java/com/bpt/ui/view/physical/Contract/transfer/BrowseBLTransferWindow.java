@@ -107,7 +107,7 @@ public class BrowseBLTransferWindow extends Window {
 		
 		notesValue.setValue(StringUtils.ObjectToString(bLTransfer.getNotes()));
 		
-		Item vnEvent = ItemEnum.getInstance().CONTRACT_EVENT_ADVANCE.getItem();
+		Item vnEvent = ItemEnum.getInstance().CONTRACT_EVENT_NOMINATION.getItem();
 		
 		blTransferMappingContainer.removeAllItems();
 		List<BLTransferMapping> maps = blTransferMappingService.findByBLTransferMapping(bLTransfer);

@@ -49,7 +49,11 @@ SELECT l.`id`, l.`resource_id`, l.`disport` AS `disport_id`, l.`loi_deliver_to`,
 FROM `loi` AS l
 
 /* 删除字段 */
-/*ALTER TABLE `loi` DROP COLUMN resource_id;
+/*
+ALTER TABLE `loi` DROP COLUMN resource_id;
 ALTER TABLE `loi` DROP COLUMN disport;
 ALTER TABLE `loi` DROP COLUMN loi_deliver_to;
-ALTER TABLE `loi` DROP COLUMN loi_issued_by;*/
+ALTER TABLE `loi` DROP COLUMN loi_issued_by;
+
+ALTER TABLE `loi_history` DROP COLUMN loi_deliver_to;
+*/

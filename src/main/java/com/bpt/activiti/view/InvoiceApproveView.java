@@ -704,11 +704,12 @@ public class InvoiceApproveView extends CustomComponent implements LinkInvoiceSe
 		contractEventFileContainer
 				.addAll(contractEventFileService.findByEventLinkTypeAndEventLinkId("Invoice", contractInvoice.getId()));
 
+		downloadLayout.removeAllComponents();
 		if (contract != null 
 				&& contract.getRoleId() != null 
 				&& contract.getRoleId().getId().intValue() == ItemEnum.getInstance().CONTRACT_ROLE_SELLER.getId()
-				&& contractInvoice.getInvoiceStatusId() != null
-				&& contractInvoice.getInvoiceStatusId().getId().intValue() == ItemEnum.getInstance().INVOICE_STATUS_APPROVED.getId()
+//				&& contractInvoice.getInvoiceStatusId() != null
+//				&& contractInvoice.getInvoiceStatusId().getId().intValue() == ItemEnum.getInstance().INVOICE_STATUS_APPROVED.getId()
 				&& contractInvoice.getInvoiceType() != null) {
 			// 下载按钮
 			Button downloadBtn = new Button("Generate Invoice");
