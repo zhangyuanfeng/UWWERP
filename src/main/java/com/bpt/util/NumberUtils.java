@@ -275,7 +275,7 @@ public abstract class NumberUtils {
 	 * @param num
 	 * @return
 	 */
-	public static BigDecimal stringToBigDecimal(String num) {
+	public static BigDecimal toBigDecimal(String num) {
 		if (num == null || num.equals("")) {
 			return new BigDecimal(0);
 		}
@@ -296,12 +296,12 @@ public abstract class NumberUtils {
 	 * @param num
 	 * @return
 	 */
-	public static String bigDecimalToString(BigDecimal num) {
+	public static String toString(BigDecimal num) {
 		if (num == null) {
 			return "";
 		}
 		
-		return numberToString(num, false);
+		return num.toString();
 	}
 
 	/**
@@ -310,7 +310,7 @@ public abstract class NumberUtils {
 	 * @param setSeparate 千分号设置 true:设置
 	 * @return
 	 */
-	public static String bigDecimalToString(BigDecimal num, boolean setSeparate) {
+	public static String toString(BigDecimal num, boolean setSeparate) {
 		if (num == null) {
 			return "";
 		}
@@ -327,7 +327,7 @@ public abstract class NumberUtils {
 	 * @param setSeparate 千分号设置 true:设置
 	 * @return
 	 */
-	public static String bigDecimalToString(BigDecimal num, int scale, boolean setSeparate) {
+	public static String toString(BigDecimal num, int scale, boolean setSeparate) {
 		if (num == null) {
 			return "";
 		}
@@ -339,9 +339,9 @@ public abstract class NumberUtils {
 	
 	/**
 	 * getDecimalFormat
-	 * @param classType
-	 * @param newValue
-	 * @param setSeparate
+	 * @param num
+	 * @param scale 小数位数
+	 * @param setSeparate 千分号设置 true:设置
 	 * @return
 	 */
 	public static DecimalFormat getDecimalFormat(BigDecimal num, int scale, boolean setSeparate) {

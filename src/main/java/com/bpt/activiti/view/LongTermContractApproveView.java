@@ -783,7 +783,7 @@ public class LongTermContractApproveView extends CustomComponent {
 		if (contractExpiredDateField.getValue() != null)
 			longTermContract.setContractExpiredDate(contractExpiredDateField.getValue());
 		
-		longTermContract.setQuantity(NumberUtils.stringToBigDecimal(quantityTxt.getValue()));
+		longTermContract.setQuantity(NumberUtils.toBigDecimal(quantityTxt.getValue()));
 		
 		if (quantityUnitBox.getValue() != null)
 			longTermContract.setQuantityUnit((Item) quantityUnitBox.getValue());
