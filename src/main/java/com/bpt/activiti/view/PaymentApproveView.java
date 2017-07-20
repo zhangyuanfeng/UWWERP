@@ -6,6 +6,7 @@ import java.text.SimpleDateFormat;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.StringJoiner;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
@@ -398,16 +399,13 @@ public class PaymentApproveView extends CustomComponent implements InvoiceRefres
 					Contractresource tmp = contractInvoiceDetail.getContractCost().getContractresource();
 					
 					if (!resourceNoSet.contains(tmp.getResourceRef())) {
-						resourceNo.append(resourceNoSet.size() > 0 ? "/" : "")
-						.append(tmp.getResourceRef());
 						resourceNoSet.add(tmp.getResourceRef());
+						
 					}
 					
 					// 货种-LC
 					// 货种-LC
 					if (!resourceNameSet.contains(tmp.getCommodity().getShortName())) {
-						commidity.append(resourceNameSet.size() > 0 ? "/" : "")
-						.append(tmp.getCommodity().getShortName());				
 						resourceNameSet.add(tmp.getCommodity().getShortName());
 					}
 					// 船名-LC
@@ -420,24 +418,30 @@ public class PaymentApproveView extends CustomComponent implements InvoiceRefres
 						ContractShipmentEvent contractShipmentEvent = contractShipmentEvents.get(0);
 						if(contractShipmentEvent.getVessel()!=null){
 							if (!vesselSet.contains(contractShipmentEvent.getVessel().getName())) {
-							vessel.append(vesselSet.size() > 0 ? "/" : "")
-							.append(contractShipmentEvent.getVessel().getName());
-							
-							vesselSet.add(contractShipmentEvent.getVessel().getName());
+								vesselSet.add(contractShipmentEvent.getVessel().getName());
 							}
 						}
 					}
 				}
 			}
 		}
-		if(resourceNo.length()>0)
-			resourceRefNo = resourceNo.deleteCharAt(resourceNo.length()-1).toString();
-		if(vessel.length()>0)
-			vesselName = vessel.deleteCharAt(vessel.length()-1).toString();
+		
+		StringJoiner resourceJoiner = new StringJoiner("/");
+		resourceNoSet.forEach(resourceJoiner::add);
+		resourceRefNo = resourceJoiner.toString();
+		
+		StringJoiner vesselJoiner = new StringJoiner("/");
+		vesselSet.forEach(vesselJoiner::add);
+		vesselName = vesselJoiner.toString();
+		
+		StringJoiner resourceNameJoiner = new StringJoiner("/");
+		resourceNameSet.forEach(resourceNameJoiner::add);
+		commidityName = resourceNameJoiner.toString();
 		
 		resourceRefVal.setValue(resourceRefNo);
 		vesselVal.setValue(vesselName);
 		commidityVal.setValue(commidityName);
+		
 		List<ContractPaymentDetail> PaymentDetailList = contractPaymentDetailService.findByPayment(contractPayment);
 		table.removeAllItems();
 
