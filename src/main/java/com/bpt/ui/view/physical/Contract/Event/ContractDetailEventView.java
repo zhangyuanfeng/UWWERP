@@ -20,6 +20,8 @@ import com.bpt.service.ContractresourceService;
 import com.bpt.service.ItemService;
 import com.bpt.ui.component.ERPPanel;
 import com.bpt.ui.view.physical.Contract.ContractTabRefresh;
+import com.bpt.ui.view.physical.Contract.Event.Laytime.BrowseLaytimeView;
+import com.bpt.ui.view.physical.Contract.Event.Laytime.EditLayTimeWindow;
 import com.bpt.ui.view.physical.Contract.Event.LoadingQuantity.BrowseLoadingQuantityWindow;
 import com.bpt.ui.view.physical.Contract.Event.LoadingQuantity.EditLoadingQuantityWindow;
 import com.bpt.ui.view.physical.Contract.Event.VesselMovement.BrowseVesselMovementView;
@@ -121,7 +123,6 @@ public class ContractDetailEventView extends CustomComponent implements Contract
 		table.setColumnHeader("Vessel", StringConstants.Vessel);
 		table.setColumnHeader("Resource", StringConstants.RESOURCE_REF);
 		table.setColumnHeader("CreateBy", StringConstants.OPERATION_USER);
-		table.setColumnHeader("Detail", StringConstants.Detail);
 		table.setColumnHeader("Action", StringConstants.ACTION);
 
 		table.addGeneratedColumn("eventType", new ColumnGenerator() {
@@ -159,11 +160,11 @@ public class ContractDetailEventView extends CustomComponent implements Contract
 			@Override
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
 				ContractShipmentEvent elementData = (ContractShipmentEvent) itemId;
-				if (elementData.getLocation() != null)
-					return new Label(elementData.getLocation().getCity().getName() + ","
-							+ elementData.getLocation().getCountry().getName());
-				else
-					return new Label();
+				if (elementData.getLoadingPort() != null)
+					return new Label(elementData.getLoadingPort().getName());
+				else if (elementData.getUnloadingPort() != null)
+					return new Label(elementData.getUnloadingPort().getName());
+				else return new Label();
 
 			}
 		});
@@ -204,16 +205,6 @@ public class ContractDetailEventView extends CustomComponent implements Contract
 			}
 		});
 		
-		
-		table.addGeneratedColumn("Detail", new ColumnGenerator() {
-			@Override
-			public Object generateCell(final Table source, final Object itemId, Object columnId) {
-				ContractShipmentEvent elementData = (ContractShipmentEvent) itemId;
-				return new Label(elementData.getDetail());
-
-			}
-		});
-
 		table.addGeneratedColumn("Action", new ColumnGenerator() {
 			@Override
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
@@ -239,8 +230,7 @@ public class ContractDetailEventView extends CustomComponent implements Contract
 			}
 		});
 
-		table.setVisibleColumns("eventType", "eventName", "eventTime", "locationName", "Vessel", "Resource", "CreateBy","Detail",
-				"Action");
+		table.setVisibleColumns("eventType", "eventName", "eventTime", "locationName", "Vessel", "Resource", "CreateBy","Action");
 		table.setWidth("100%");
 		panel.addBodyContent(table);
 
@@ -264,6 +254,13 @@ public class ContractDetailEventView extends CustomComponent implements Contract
 			BrowseLoadingQuantityWindow window = context.getBean(BrowseLoadingQuantityWindow.class);
 			window.init(elementData);
 			UI.getCurrent().addWindow(window);
+			break;
+		case ItemConstants.ITEM_Laytime:
+			BrowseLaytimeView layTimewindow = new BrowseLaytimeView(context);
+			layTimewindow.setWidth("1500px");
+			layTimewindow.setCaption("Browse");
+			layTimewindow.initData(elementData);
+			UI.getCurrent().addWindow(layTimewindow);
 			break;
 		case ItemConstants.ITEM_DISPORT_DECLARATION:
 			BrowseDisportDeclarationEventView browseDisportDeclarationEventView = new BrowseDisportDeclarationEventView(
@@ -297,7 +294,13 @@ public class ContractDetailEventView extends CustomComponent implements Contract
 			editVesselMoveMentWindow.initEditData(elementData);
 			UI.getCurrent().addWindow(editVesselMoveMentWindow);
 			break;
-
+		case ItemConstants.ITEM_Laytime:
+			EditLayTimeWindow editLayTimeWindow = context.getBean(EditLayTimeWindow.class);
+			editLayTimeWindow.setWidth("1800px");
+			editLayTimeWindow.setCaption(StringConstants.Edit_Disport_Declaration_Event);
+			editLayTimeWindow.initEditData(elementData);
+			UI.getCurrent().addWindow(editLayTimeWindow);
+			break;
 		case ItemConstants.ITEM_DISPORT_DECLARATION:
 			EditDisportDeclarationEvent editWindow = new EditDisportDeclarationEvent(context);
 			editWindow.setWidth("1000px");

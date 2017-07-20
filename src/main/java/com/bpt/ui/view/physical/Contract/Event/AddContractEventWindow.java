@@ -24,6 +24,7 @@ import com.bpt.entity.Contract;
 import com.bpt.entity.ContractEventFile;
 import com.bpt.entity.ContractShipmentEvent;
 import com.bpt.entity.Contractresource;
+import com.bpt.entity.DisportDeclaration;
 import com.bpt.entity.FileTemplate;
 import com.bpt.entity.Item;
 import com.bpt.entity.ItemGroup;
@@ -37,11 +38,13 @@ import com.bpt.service.BLResourceMappingService;
 import com.bpt.service.ContractEventFileService;
 import com.bpt.service.ContractShipmentEventService;
 import com.bpt.service.ContractresourceService;
+import com.bpt.service.DisportDeclarationService;
 import com.bpt.service.FileTemplateService;
 import com.bpt.service.ItemService;
 import com.bpt.service.ResourceComponentService;
 import com.bpt.ui.component.MessageBox;
 import com.bpt.ui.view.physical.Contract.ContractDetail;
+import com.bpt.ui.view.physical.Contract.Event.Laytime.LayTimeView;
 import com.bpt.ui.view.physical.Contract.Event.LoadingQuantity.LoadingQuantityView;
 import com.bpt.ui.view.physical.Contract.Event.VesselMovement.VesselMovementView;
 import com.bpt.ui.view.physical.Contract.Event.VesselNomination.VesselNominationView;
@@ -59,6 +62,7 @@ import com.bpt.util.NotificationUtil;
 import com.bpt.util.ObjectUtils;
 import com.bpt.util.StringUtils;
 import com.constant.ItemConstants;
+import com.constant.ItemEnum;
 import com.constant.StringConstants;
 import com.vaadin.data.Validator.InvalidValueException;
 import com.vaadin.data.util.BeanItemContainer;
@@ -109,6 +113,7 @@ public class AddContractEventWindow extends Window {
 	private BLDDMappingService blDDMappingService;
 	private BLMappingService blMappingService;
 	private BeanItemContainer<ContractEventFile> contractEventFileContainer;
+	private DisportDeclarationService disportDeclarationService;
 
 	@SuppressWarnings("unused")
 	private ApplicationContext context;
@@ -141,6 +146,7 @@ public class AddContractEventWindow extends Window {
 		resourceComponentService = context.getBean(ResourceComponentService.class);
 		blDDMappingService = context.getBean(BLDDMappingService.class);
 		blMappingService = context.getBean(BLMappingService.class);
+		disportDeclarationService = context.getBean(DisportDeclarationService.class);
 
 		VerticalLayout mainLayout = new VerticalLayout();
 		mainLayout.setWidth("100%");
@@ -575,46 +581,65 @@ public class AddContractEventWindow extends Window {
 				// ZCX  出口合同 新增 Vessel Nomination 和 Vessel Movement 两种状态的 Event 的时候，contract 和 resource 使用 进口合同和资源 的 信息 
 				Item item = (Item) eventTypeValue.getValue();
 				for (Contractresource contractresource : contractresources) {
-                  
-					ContractShipmentEvent contractShipmentEvent = new ContractShipmentEvent();
-					if(contractresource.getContract().getRoleId().getId()==ItemConstants.ITEM_ROLE_SELLER && (
-                    		item.getId()==ItemConstants.ITEM_VESSEL_NOMINATION || item.getId()==ItemConstants.ITEM_VESSEL_MOVEMENT)){
-						// 使用 进口合同
-						contractShipmentEvent.setContract(contractresource.getCounterpartyResource().getContract());
-						// 使用 进口资源
-						contractShipmentEvent.setContractresource(contractresource.getCounterpartyResource());
-                    }else{
-                    	contractShipmentEvent.setContract(contract);
-    					contractShipmentEvent.setContractresource(contractresource);
-                    }
-					
-					contractShipmentEvent.setEventId((Item) eventTypeValue.getValue());
-					contractShipmentEvent.setEventTime(EventDateValue.getValue());
-					contractShipmentEvent.setCreateBy(getCurrentUser());
-					
-					if (eventNameValue.getValue() != null && !eventNameValue.getValue().equals(""))
-						contractShipmentEvent.setEventName(eventNameValue.getValue());
-
-					if (!checkSubmit((Item) eventTypeValue.getValue(), contractresource)) {
-						submit.setEnabled(true);
-						return;
-					}
-
-					if (eventType.getId().intValue() != ItemConstants.ITEM_DISPORT_DECLARATION)
-						contractShipmentEvent = contractShipmentEventService.save(contractShipmentEvent, contractEventFileList);
-					
-					if (eventType.getId().intValue() == ItemConstants.ITEM_ACTUAL_RESULTS) {
-						List<ResourceComponent> resourceComponentList = getActualResultsParameter(contractresource, contractShipmentEvent);
-						if (!ObjectUtils.isEmpty(CommodityValueList)) {
-							for (ResourceComponent component : resourceComponentList) {
-								resourceComponentService.save(component);
+                  if(item.getId()!= ItemEnum.getInstance().CONTRACT_EVENT_LAYTIME.getId() ){
+						ContractShipmentEvent contractShipmentEvent = new ContractShipmentEvent();
+						if(contractresource.getContract().getRoleId().getId()==ItemConstants.ITEM_ROLE_SELLER && (
+	                    		item.getId()==ItemConstants.ITEM_VESSEL_NOMINATION || item.getId()==ItemConstants.ITEM_VESSEL_MOVEMENT)){
+							// 使用 进口合同
+							contractShipmentEvent.setContract(contractresource.getCounterpartyResource().getContract());
+							// 使用 进口资源
+							contractShipmentEvent.setContractresource(contractresource.getCounterpartyResource());
+	                    }else{
+	                    	contractShipmentEvent.setContract(contract);
+	    					contractShipmentEvent.setContractresource(contractresource);
+	                    }
+						
+						contractShipmentEvent.setEventId((Item) eventTypeValue.getValue());
+						contractShipmentEvent.setEventTime(EventDateValue.getValue());
+						contractShipmentEvent.setCreateBy(getCurrentUser());
+						
+						if (eventNameValue.getValue() != null && !eventNameValue.getValue().equals(""))
+							contractShipmentEvent.setEventName(eventNameValue.getValue());
+	
+						if (!checkSubmit((Item) eventTypeValue.getValue(), contractresource)) {
+							submit.setEnabled(true);
+							return;
+						}
+	
+						if (eventType.getId().intValue() != ItemConstants.ITEM_DISPORT_DECLARATION)
+							contractShipmentEvent = contractShipmentEventService.save(contractShipmentEvent, contractEventFileList);
+						
+						if (eventType.getId().intValue() == ItemConstants.ITEM_ACTUAL_RESULTS) {
+							List<ResourceComponent> resourceComponentList = getActualResultsParameter(contractresource, contractShipmentEvent);
+							if (!ObjectUtils.isEmpty(CommodityValueList)) {
+								for (ResourceComponent component : resourceComponentList) {
+									resourceComponentService.save(component);
+								}
 							}
 						}
+						
+						contractShipmentEvents.add(contractShipmentEvent);
+					}else{
+						List<DisportDeclaration> ddports;
+						if(contractresource.getContract().getRoleId().getId() == ItemConstants.ITEM_ROLE_BUYER ){
+							ddports = disportDeclarationService.findByResourceCounterpartyResource(contractresource);
+						}else{
+							ddports = disportDeclarationService.findByResource(contractresource);
+						}
+						for(DisportDeclaration dd:ddports){
+							ContractShipmentEvent contractShipmentEvent = new ContractShipmentEvent();
+	                    	contractShipmentEvent.setContract(contract);
+	    					contractShipmentEvent.setContractresource(contractresource);
+							contractShipmentEvent.setEventId((Item) eventTypeValue.getValue());
+							contractShipmentEvent.setEventTime(EventDateValue.getValue());
+							contractShipmentEvent.setCreateBy(getCurrentUser());
+							contractShipmentEvent.setEventName(eventNameValue.getValue());
+							contractShipmentEvent.setUnloadingPort(dd.getPort());
+							contractShipmentEvent = contractShipmentEventService.save(contractShipmentEvent, contractEventFileList);
+							contractShipmentEvents.add(contractShipmentEvent);
+						}
 					}
-					
-					contractShipmentEvents.add(contractShipmentEvent);
 				}
-
 			} else {// 修改
 				// 修改时，资源不允许为空
 				if (resourceValue.getValue() == null) {
@@ -901,6 +926,11 @@ public class AddContractEventWindow extends Window {
 			DisportDeclarationview.init(contractShipmentEvents);
 			break;
 			// 跳转
+		case ItemConstants.ITEM_Laytime:
+			UI.getCurrent().getNavigator().navigateTo(LayTimeView.LAYTIME_VIEW);
+			LayTimeView layTimeView = (LayTimeView) UI.getCurrent().getNavigator().getCurrentView();
+			layTimeView.init(contractShipmentEvents);
+			break;
 		default:
 			// 刷新当前界面
 			view = (ContractDetail) UI.getCurrent().getNavigator().getCurrentView();

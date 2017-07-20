@@ -3,6 +3,7 @@ package com.bpt.entity.history;
 import javax.persistence.*;
 
 import com.bpt.aop.history.BaseEntityHistory;
+import com.bpt.entity.Item;
 import com.bpt.entity.Letterofcredit;
 
 import java.util.Date;
@@ -205,6 +206,17 @@ public class LetterofcreditHistory implements BaseEntityHistory {
 	@Column(name = "edit_times")
 	private Integer editTimes;
 	
+	@ManyToOne(fetch = FetchType.EAGER)
+	@JoinColumn(name = "settlement_times")
+	private Item settlementTimes;
+
+	public Item getSettlementTimes() {
+		return settlementTimes;
+	}
+
+	public void setSettlementTimes(Item settlementTimes) {
+		this.settlementTimes = settlementTimes;
+	}
 	
 	public Integer getEditTimes() {
 		return editTimes;
@@ -816,6 +828,7 @@ public class LetterofcreditHistory implements BaseEntityHistory {
 		this.letterofcreditId = letterofcredit.getId();
 		this.actualLCExpiryDate=letterofcredit.getActualLCExpiryDate();
 		this.editTimes = letterofcredit.getEditTimes();
+		this.setSettlementTimes(letterofcredit.getSettlementTimes());
 	}
 
 }

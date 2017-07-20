@@ -9,11 +9,11 @@ import javax.annotation.PostConstruct;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 
-import com.bpt.configure.FtpSource;
 import com.bpt.entity.TSISwap;
 import com.bpt.service.TSISwapService;
 import com.bpt.ui.view.BaseView;
 import com.bpt.ui.view.excel.ExcelView;
+import com.bpt.util.DownloaderUtil;
 import com.bpt.util.FileUtil;
 import com.bpt.util.FtpFileReceiver;
 import com.bpt.util.NotificationUtil;
@@ -21,9 +21,7 @@ import com.bpt.util.ObjectUtils;
 import com.bpt.util.StringUtils;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.navigator.ViewChangeListener.ViewChangeEvent;
-import com.vaadin.server.FileDownloader;
 import com.vaadin.server.FontAwesome;
-import com.vaadin.server.StreamResource;
 import com.vaadin.spring.annotation.SpringView;
 import com.vaadin.spring.annotation.UIScope;
 import com.vaadin.ui.Button;
@@ -279,9 +277,7 @@ public class TsiSwapExcelView extends CustomComponent implements BaseView {
 		downloadButton.addStyleName("crm-btn crm-primary");
 		downloadButton.setDescription("模板下载");
 		
-		FileDownloader fileDownloader = new FileDownloader(new StreamResource(
-                context.getBean(FtpSource.class, "/ERP/Template/TSI_Swap_Value.xlsx"), "TSI_Swap_Value.xlsx"));
-		
+		DownloaderUtil fileDownloader = new DownloaderUtil(context, "/ERP/Template/TSI_Swap_Value.xlsx", "TSI_Swap_Value.xlsx");
 		fileDownloader.extend(downloadButton);
 		
 		return mainLayout;

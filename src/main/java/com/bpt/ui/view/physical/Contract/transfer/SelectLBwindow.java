@@ -222,7 +222,7 @@ public class SelectLBwindow extends Window {
 		Contract contract = window.getContract();
 		blTransferMappingList = window.getBLTransferMapping();
 		
-		Item vnEvent = ItemEnum.getInstance().CONTRACT_EVENT_ADVANCE.getItem();
+		Item vnEvent = ItemEnum.getInstance().CONTRACT_EVENT_NOMINATION.getItem();
 		
 		// 由合同查询出资源
 		List<Contractresource> contractResourceList = contractresourceService.findByContract(contract);

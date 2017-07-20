@@ -70,8 +70,10 @@ public class EditVesselNominationWindow  extends Window{
 	public void initEvent(){		
 		// save
 		submit.addClickListener(e -> {
-			    card.submit();		
-				submitAfter();
+			   Boolean bl = card.submit();	
+			   if(bl == true){
+				   submitAfter(); 
+			   }
 		});
 	}
 		

@@ -295,11 +295,19 @@ public class MySubmitTaskView extends CustomComponent implements BaseView,LCFina
 					Set<String> resourceNameSet = new HashSet<String>();
 					Set<String> vesselSet = new HashSet<String>();
 					for(Contractresource contractresource:contractresources){
+						if(contractresource.getCounterpartyResource()!=null){
 							if (!resourceNoSet.contains(contractresource.getResourceRef())) {
 								resourceNo.append(resourceNoSet.size() > 0 ? "/" : "")
 								.append(contractresource.getResourceRef());				
 								resourceNoSet.add(contractresource.getResourceRef());
 							}
+						}else{
+							if (!resourceNoSet.contains(contractresource.getResourceRef())) {
+								resourceNo.append(resourceNoSet.size() > 0 ? "/" : "")
+								.append(contractresource.getResourceRef());				
+								resourceNoSet.add(contractresource.getResourceRef());
+							}
+						}
 							// 货种-LC
 							if (!resourceNameSet.contains(contractresource.getCommodity().getShortName())) {
 								commidity.append(resourceNameSet.size() > 0 ? "/" : "")
@@ -308,7 +316,8 @@ public class MySubmitTaskView extends CustomComponent implements BaseView,LCFina
 							}
 							// 船名-LC
 							List<ContractShipmentEvent> contractShipmentEvents = 
-									contractShipmentEventService.findByContractresourceAndEventId(contractresource, ItemEnum.getInstance().CONTRACT_EVENT_ADVANCE.getItem());
+									contractShipmentEventService.findByContractresourceAndEventId(contractresource, ItemEnum.getInstance().CONTRACT_EVENT_NOMINATION.getItem());
+
 							if(contractShipmentEvents.size() >0){
 								ContractShipmentEvent contractShipmentEvent = contractShipmentEvents.get(0);
 								if(contractShipmentEvent.getVessel()!=null){
@@ -339,7 +348,9 @@ public class MySubmitTaskView extends CustomComponent implements BaseView,LCFina
 					// 船       名-Cost
 					// 船名-LC
 					List<ContractShipmentEvent> contractShipmentEvents = 
-							contractShipmentEventService.findByContractresourceAndEventId(contractCost.getContractresource(), ItemEnum.getInstance().CONTRACT_EVENT_ADVANCE.getItem());
+							contractShipmentEventService.findByContractresourceAndEventId(contractCost.getContractresource(), ItemEnum.getInstance().CONTRACT_EVENT_NOMINATION.getItem());
+
+
 					if(contractShipmentEvents.size() >0){
 						ContractShipmentEvent contractShipmentEvent = contractShipmentEvents.get(0);
 						if(contractShipmentEvent.getVessel()!=null){
@@ -375,7 +386,9 @@ public class MySubmitTaskView extends CustomComponent implements BaseView,LCFina
 						// 船名-LC
 						// 船名-LC
 						List<ContractShipmentEvent> contractShipmentEvents = 
-								contractShipmentEventService.findByContractresourceAndEventId(tmp, ItemEnum.getInstance().CONTRACT_EVENT_ADVANCE.getItem());
+								contractShipmentEventService.findByContractresourceAndEventId(tmp, ItemEnum.getInstance().CONTRACT_EVENT_NOMINATION.getItem());
+
+
 						if(contractShipmentEvents.size() >0){
 							ContractShipmentEvent contractShipmentEvent = contractShipmentEvents.get(0);
 							if(contractShipmentEvent.getVessel()!=null){
@@ -425,8 +438,9 @@ public class MySubmitTaskView extends CustomComponent implements BaseView,LCFina
 							}
 							// 船名-LC
 							// 船名-LC
-							List<ContractShipmentEvent> contractShipmentEvents = 
-									contractShipmentEventService.findByContractresourceAndEventId(tmp, ItemEnum.getInstance().CONTRACT_EVENT_ADVANCE.getItem());
+							List<ContractShipmentEvent> contractShipmentEvents =
+									contractShipmentEventService.findByContractresourceAndEventId(tmp, ItemEnum.getInstance().CONTRACT_EVENT_NOMINATION.getItem());
+
 							if(contractShipmentEvents.size() >0){
 								ContractShipmentEvent contractShipmentEvent = contractShipmentEvents.get(0);
 								if(contractShipmentEvent.getVessel()!=null){
@@ -470,7 +484,9 @@ public class MySubmitTaskView extends CustomComponent implements BaseView,LCFina
 						commidityName = tmp.getCommodity().getShortName();
 						// 船名-LC
 						List<ContractShipmentEvent> contractShipmentEvents = 
-								contractShipmentEventService.findByContractresourceAndEventId(tmp, ItemEnum.getInstance().CONTRACT_EVENT_ADVANCE.getItem());
+								contractShipmentEventService.findByContractresourceAndEventId(tmp, ItemEnum.getInstance().CONTRACT_EVENT_NOMINATION.getItem());
+
+
 						if(contractShipmentEvents.size() >0){
 							ContractShipmentEvent contractShipmentEvent = contractShipmentEvents.get(0);
 							if(contractShipmentEvent.getVessel()!=null){
@@ -527,7 +543,9 @@ public class MySubmitTaskView extends CustomComponent implements BaseView,LCFina
 							// 船名-LC
 							// 船名-LC
 							List<ContractShipmentEvent> contractShipmentEvents = 
-									contractShipmentEventService.findByContractresourceAndEventId(tmp, ItemEnum.getInstance().CONTRACT_EVENT_ADVANCE.getItem());
+									contractShipmentEventService.findByContractresourceAndEventId(tmp, ItemEnum.getInstance().CONTRACT_EVENT_NOMINATION.getItem());
+
+
 							if(contractShipmentEvents.size() >0){
 								ContractShipmentEvent contractShipmentEvent = contractShipmentEvents.get(0);
 								if(contractShipmentEvent.getVessel()!=null){

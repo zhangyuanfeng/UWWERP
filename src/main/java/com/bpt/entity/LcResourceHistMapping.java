@@ -186,11 +186,70 @@ public class LcResourceHistMapping implements Serializable {
 
 		this.qunatity = lcMap.getQunatity();
 		this.resource = lcMap.getResource();
+		this.amount = lcMap.getAmount();
 		this.PositiveTolerance = lcMap.getPositiveTolerance();
 		this.NegativeTolerance = lcMap.getNegativeTolerance();
 		this.ProvisionalPriceCalculation = lcMap.getProvisionalPriceCalculation();
-		this.moisture=lcMap.getMoisture();
-		this.provisionalPrice=lcMap.getProvisionalPrice();
+		this.moisture = lcMap.getMoisture();
+		this.provisionalPrice = lcMap.getProvisionalPrice();
+		this.latestShipmentDate = lcMap.getLatestShipmentDate();
+	}
+
+	public boolean isLike(LcResourceHistMapping mapping) {
+		if (mapping == null)
+			return false;
+		if (!this.resource.getId().equals(mapping.getResource().getId())) {
+			return false;
+		}
+		if (qunatity == null) {
+			if (mapping.getQunatity() != null)
+				return false;
+		} else if (!qunatity.equals(mapping.getQunatity())) {
+			return false;
+		}
+		if (amount == null) {
+			if (mapping.getAmount() != null)
+				return false;
+		} else if (!amount.equals(mapping.getAmount())) {
+			return false;
+		}
+		if (PositiveTolerance == null) {
+			if (mapping.getPositiveTolerance() != null)
+				return false;
+		} else if (!PositiveTolerance.equals(mapping.getPositiveTolerance())) {
+			return false;
+		}
+		if (NegativeTolerance == null) {
+			if (mapping.getNegativeTolerance() != null)
+				return false;
+		} else if (!NegativeTolerance.equals(mapping.getNegativeTolerance())) {
+			return false;
+		}
+		if (ProvisionalPriceCalculation == null) {
+			if (mapping.getProvisionalPriceCalculation() != null)
+				return false;
+		} else if (!ProvisionalPriceCalculation.equals(mapping.getProvisionalPriceCalculation())) {
+			return false;
+		}
+		if (latestShipmentDate == null) {
+			if (mapping.getLatestShipmentDate() != null)
+				return false;
+		} else if (!latestShipmentDate.equals(mapping.getLatestShipmentDate())) {
+			return false;
+		}
+		if (provisionalPrice == null) {
+			if (mapping.getProvisionalPrice() != null)
+				return false;
+		} else if (!provisionalPrice.equals(mapping.getProvisionalPrice())) {
+			return false;
+		}
+		if (moisture == null) {
+			if (mapping.getMoisture() != null)
+				return false;
+		} else if (!moisture.equals(mapping.getMoisture())) {
+			return false;
+		}
+		return true;
 	}
 
 }

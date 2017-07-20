@@ -327,6 +327,8 @@ public class ItemConstants {
 	public static final int ITEM_DISPORT_RESULTS = 20;
 	// 装船
 	public static final int LOADING_QUANTITY = 18;
+	
+	public static final int ITEM_Laytime = 359;
 
 	//报关
 	public static final int CUSTOM_DECLARATION = 356;
@@ -442,11 +444,11 @@ public class ItemConstants {
 
 	// 出口LC银行
 	public static final int Export_LC_Bank = 344;
-
+	public static final int LONG_TERM_CONTRACT_STATUS_POST = 20;
 	// Long Term Confirm
 	public static final int LONG_TERM_CONTRACT_STATUS_CONFIRM = 21;
-
-	
+	// Long Term Rejected
+	public static final int LONG_TERM_CONTRACT_STATUS_REJECTED = 22;
 	public static final int ITEM_SHIPPING_MANAGER = 355;
 	
 	public static final int ITEM_ITEM_MARKETING_MANAGER = 356;
@@ -469,4 +471,6 @@ public class ItemConstants {
 	public static final int MB_62 = 46;
 	public static final int MB_65 = 50;
 	public static final int MB_58 = 47;
+	
+	public static final int FOREDER_MARKET_ELEMENT = 358;
 }

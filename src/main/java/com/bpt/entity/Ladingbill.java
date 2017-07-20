@@ -1,11 +1,23 @@
 package com.bpt.entity;
 
 import java.io.Serializable;
-import javax.persistence.*;
+import java.math.BigDecimal;
+import java.util.Date;
+
+import javax.persistence.Column;
+import javax.persistence.Entity;
+import javax.persistence.FetchType;
+import javax.persistence.GeneratedValue;
+import javax.persistence.GenerationType;
+import javax.persistence.Id;
+import javax.persistence.JoinColumn;
+import javax.persistence.ManyToOne;
+import javax.persistence.NamedQuery;
+import javax.persistence.Table;
+import javax.persistence.Temporal;
+import javax.persistence.TemporalType;
 
 import com.bpt.aop.history.BaseEntity;
-
-import java.util.Date;
 
 /**
  * The persistent class for the ladingbill database table.
@@ -21,7 +33,7 @@ public class Ladingbill implements Serializable, BaseEntity {
 	@GeneratedValue(strategy = GenerationType.AUTO)
 	private Integer id;
 
-	private Double weight;
+	private BigDecimal weight;
 
 	@ManyToOne(fetch = FetchType.EAGER)
 	@JoinColumn(name = "resource_id")
@@ -75,11 +87,17 @@ public class Ladingbill implements Serializable, BaseEntity {
 	}
 
 	public Double getWeight() {
-		return weight;
+		if(weight!=null)
+			return weight.doubleValue();
+		else
+			return null;
 	}
 
-	public void setWeight(Double weight) {
+	public void setWeight(BigDecimal weight) {
 		this.weight = weight;
+	}
+	public void setWeight(Double weight) {
+		this.weight = new BigDecimal(weight);
 	}
 
 	public Contractresource getResource() {

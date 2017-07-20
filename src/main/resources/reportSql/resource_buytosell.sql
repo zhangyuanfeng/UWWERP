@@ -36,7 +36,7 @@ LEFT JOIN (
         shipcse.dwt
     FROM
         contract
-    INNER JOIN company ON company.id = contract.regard_counterparty_id
+    LEFT JOIN company ON company.id = contract.regard_counterparty_id
     LEFT JOIN (
         SELECT DISTINCT
             (

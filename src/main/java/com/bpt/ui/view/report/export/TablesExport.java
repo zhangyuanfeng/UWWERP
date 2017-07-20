@@ -4,6 +4,12 @@ import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
+import java.math.BigDecimal;
+import java.sql.Timestamp;
+import java.text.DateFormat;
+import java.text.SimpleDateFormat;
+import java.util.Collection;
+import java.util.Date;
 import java.util.HashMap;
 import java.util.Iterator;
 import java.util.List;
@@ -57,6 +63,8 @@ public class TablesExport implements StreamSource {
 					continue;
 				
 				String[] titles = pagedFilterTable.getColumnHeaders();
+				Collection<?> titlesProperty = pagedFilterTable.getContainerPropertyIds();
+				
 
 				if (ObjectUtils.isEmpty(titles))
 					continue;
@@ -86,24 +94,34 @@ public class TablesExport implements StreamSource {
 				Row headRow = sheet.createRow(0);
 
 				int col = 0;
-				for (String title : titles) {
+				for(Object property:titlesProperty){
 					Cell cell = headRow.createCell(col);
-					cell.setCellValue(title);
+					cell.setCellValue(pagedFilterTable.getColumnHeader(property).toString());
 					col++;
 				}
 
 				int r = 1;
 				for (Iterator<?> i = pagedFilterTable.getItemIds().iterator(); i.hasNext();) {
-					int iid = (Integer) i.next();
-
+					//int iid = (Integer) i.next();
+					Object iid = i.next();
 					com.vaadin.data.Item item = pagedFilterTable.getItem(iid);
-
 					Row row = sheet.createRow(r);
 					col = 0;
-					for (String title : titles) {
+					for(Object property:titlesProperty){
 						Cell cell = row.createCell(col);
-						if (item.getItemProperty(title).getValue() != null)
-							cell.setCellValue(item.getItemProperty(title).getValue().toString());
+						if (item.getItemProperty(property).getValue() != null){
+							if(item.getItemProperty(property).getValue().getClass()==String.class){
+								cell.setCellValue(item.getItemProperty(property).getValue().toString());
+							}else if(item.getItemProperty(property).getValue().getClass()==Double.class || item.getItemProperty(property).getValue().getClass()==double.class){
+								BigDecimal data = new BigDecimal((Double)item.getItemProperty(property).getValue());
+								cell.setCellValue(data.setScale(2, BigDecimal.ROUND_UP).toString());
+							}else if(item.getItemProperty(property).getValue().getClass()==Date.class || item.getItemProperty(property).getValue().getClass() == Timestamp.class ){
+								SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
+								cell.setCellValue(sdf.format(item.getItemProperty(property).getValue()));
+							}else{
+								cell.setCellValue(item.getItemProperty(property).getValue().toString());
+							}
+						}
 						col++;
 					}
 

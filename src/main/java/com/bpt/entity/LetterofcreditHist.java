@@ -10,7 +10,7 @@ import java.util.Date;
  * 
  */
 @Entity
-@Table(name="letterofcredit_history")
+@Table(name = "letterofcredit_history")
 @NamedQuery(name = "LetterofcreditHistory.findAll", query = "SELECT l FROM LetterofcreditHistory l")
 public class LetterofcreditHist implements Serializable {
 	private static final long serialVersionUID = 1L;
@@ -18,7 +18,7 @@ public class LetterofcreditHist implements Serializable {
 	@Id
 	@GeneratedValue(strategy = GenerationType.AUTO)
 	private Integer id;
-	
+
 	@ManyToOne(fetch = FetchType.EAGER)
 	@JoinColumn(name = "lc_id")
 	private Letterofcredit lc;
@@ -49,7 +49,7 @@ public class LetterofcreditHist implements Serializable {
 	@ManyToOne(fetch = FetchType.EAGER)
 	@JoinColumn(name = "lc_currency_id")
 	private Item lcCurrency;
-	
+
 	@ManyToOne(fetch = FetchType.EAGER)
 	@JoinColumn(name = "available_by_bank")
 	private Item availableByBank;
@@ -190,41 +190,63 @@ public class LetterofcreditHist implements Serializable {
 	@Column(name = "update_time")
 	private Date updateTime;
 
-	@Column(name="lc_amount_calculation")
+	@Column(name = "lc_amount_calculation")
 	private String lcAmountCalculation;
-	
-	@Column(name="annual_interest_rate")
+
+	@Column(name = "annual_interest_rate")
 	private Double annualInterestRate;
-	
+
 	@ManyToOne(fetch = FetchType.EAGER)
-	@JoinColumn(name="place_of_expiry_id")
+	@JoinColumn(name = "place_of_expiry_id")
 	private Place placeOfExpiry;
-	
-	@Column(name="latest_shipment_date")
+
+	@Column(name = "latest_shipment_date")
 	private Date latestShipmentDate;
-	
-	@Column(name="latest_open_date")
+
+	@Column(name = "latest_open_date")
 	private Date latestOpenDate;
-	
+
 	@Column(name = "expiry_date_desc")
 	private String expiryDateDesc;
-	
+
 	@Column(name = "version")
 	private Integer version;
-	
+
 	@Column(name = "due_date")
 	private Date dueDate;
-	
+
 	@Column(name = "doc_recive_date")
 	private Date docReciveDate;
-	
+
 	@Column(name = "actual_lc_expiry_date")
 	private Date actualLCExpiryDate;
 
 	@Column(name = "edit_times")
 	private Integer editTimes;
-	
-	
+
+	@Column(name = "amend_no")
+	private String amendNo;
+
+	@ManyToOne(fetch = FetchType.EAGER)
+	@JoinColumn(name = "settlement_times")
+	private Item settlementTimes;
+
+	public Item getSettlementTimes() {
+		return settlementTimes;
+	}
+
+	public void setSettlementTimes(Item settlementTimes) {
+		this.settlementTimes = settlementTimes;
+	}
+
+	public String getAmendNo() {
+		return amendNo;
+	}
+
+	public void setAmendNo(String amendNo) {
+		this.amendNo = amendNo;
+	}
+
 	public Integer getEditTimes() {
 		return editTimes;
 	}
@@ -232,7 +254,7 @@ public class LetterofcreditHist implements Serializable {
 	public void setEditTimes(Integer editTimes) {
 		this.editTimes = editTimes;
 	}
-	
+
 	public LetterofcreditHist() {
 	}
 
@@ -628,21 +650,17 @@ public class LetterofcreditHist implements Serializable {
 		this.updateTime = updateTime;
 	}
 
-
 	public String getLcAmountCalculation() {
 		return lcAmountCalculation;
 	}
-
 
 	public void setLcAmountCalculation(String lcAmountCalculation) {
 		this.lcAmountCalculation = lcAmountCalculation;
 	}
 
-
 	public Double getAnnualInterestRate() {
 		return annualInterestRate;
 	}
-
 
 	public void setAnnualInterestRate(Double annualInterestRate) {
 		this.annualInterestRate = annualInterestRate;
@@ -679,7 +697,7 @@ public class LetterofcreditHist implements Serializable {
 	public void setVersion(Integer version) {
 		this.version = version;
 	}
-	
+
 	public Item getAvailableByBank() {
 		return availableByBank;
 	}
@@ -695,8 +713,6 @@ public class LetterofcreditHist implements Serializable {
 	public void setLc(Letterofcredit lc) {
 		this.lc = lc;
 	}
-	
-	
 
 	public Date getDueDate() {
 		return dueDate;
@@ -713,7 +729,7 @@ public class LetterofcreditHist implements Serializable {
 	public void setDocReciveDate(Date docReciveDate) {
 		this.docReciveDate = docReciveDate;
 	}
-		
+
 	public Date getActualLCExpiryDate() {
 		return actualLCExpiryDate;
 	}
@@ -725,7 +741,7 @@ public class LetterofcreditHist implements Serializable {
 	public void paste(Object obj) {
 		// TODO Auto-generated method stub
 		Letterofcredit lc = (Letterofcredit) obj;
-		setLc(lc);
+		this.lc = lc;
 		this.counterparty = lc.getCounterparty();
 		this.effectiveDate = lc.getEffectiveDate();
 		this.expiryDate = lc.getExpiryDate();
@@ -781,8 +797,9 @@ public class LetterofcreditHist implements Serializable {
 		this.expiryDateDesc = lc.getExpiryDateDesc();
 		this.dueDate = lc.getDueDate();
 		this.docReciveDate = lc.getDocReciveDate();
-		this.actualLCExpiryDate=lc.getActualLCExpiryDate();
+		this.actualLCExpiryDate = lc.getActualLCExpiryDate();
 		this.availableByBank = lc.getAvailableByBank();
 		this.editTimes = lc.getEditTimes();
+		this.settlementTimes = lc.getSettlementTimes();		
 	}
 }

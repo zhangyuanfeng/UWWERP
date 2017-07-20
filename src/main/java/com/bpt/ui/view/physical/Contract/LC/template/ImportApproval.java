@@ -38,66 +38,65 @@ public class ImportApproval {
 	private ContractShipmentEventService contractShipmentEventService;
 	@Autowired
 	private HistoryService historyService;
-	
-	public Map<String, String> getConfig(Letterofcredit lc) {
 
+	public Map<String, String> getConfig(Letterofcredit lc) {
 		// 查询出合同主项的子项信息
 		List<LcResourceMapping> lcResourceList = lcResourceService.findByLetterofcredit(lc);
+		return getConfig(lc, lcResourceList);
+	}
 
-		
+	public Map<String, String> getConfig(Letterofcredit lc, List<LcResourceMapping> lcResourceList) {
+
 		SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
 		DecimalFormat df = new DecimalFormat("#############.00###");
 
 		// 将信息转换称Map
 		Map<String, String> lcMain = new HashMap<>();
-		if (ObjectUtils.isEmpty(lcResourceList)) 
-		{
+		if (ObjectUtils.isEmpty(lcResourceList)) {
 			return lcMain;
 		}
-		
+
 		StringBuffer sb_commodity = new StringBuffer();
 		StringBuffer sb_resource = new StringBuffer();
 		StringBuffer sb_qty = new StringBuffer();
 		StringBuffer sb_ship = new StringBuffer();
 		StringBuffer sb_price = new StringBuffer();
 		StringBuffer sb_lcPrice = new StringBuffer();
-		
+
 		// 设置船信息
 		Item eventType = new Item();
 		eventType.setId(ItemConstants.ITEM_VESSEL_NOMINATION);
-		
+
 		Contract contract = new Contract();
 		Contractresource contractresource = new Contractresource();
-				
+
 		for (LcResourceMapping lcResource : lcResourceList) {
 			if (lcResource.getResource() == null) {
-				continue ;
+				continue;
 			}
-			
+
 			Contractresource resource = lcResource.getResource();
-			
+
 			if (contractresource.getId() == null) {
 				contractresource = lcResource.getResource();
 			}
-			
+
 			if (contract.getId() == null) {
 				contract = resource.getContract();
 			}
-			
+
 			String commodityName = "";
 			if (resource.getCommodity() != null) {
 				commodityName = resource.getCommodity().getShortName();
-				
-				sb_commodity.append(sb_commodity.toString().equals("") ? "" : ", ")
-				.append(commodityName);
+
+				sb_commodity.append(sb_commodity.toString().equals("") ? "" : ", ").append(commodityName);
 			}
-			
-			sb_resource.append(sb_resource.toString().equals("") ? "" : ", ")
-			.append(resource.getResourceRef());
-			
+
+			sb_resource.append(sb_resource.toString().equals("") ? "" : ", ").append(resource.getResourceRef());
+
 			Ship ship = null;
-			List<ContractShipmentEvent> events = 
-					contractShipmentEventService.findByContractresourceAndEventId(resource, eventType);
+			List<ContractShipmentEvent> events = contractShipmentEventService.findByContractresourceAndEventId(resource,
+					eventType);
 			if (!ObjectUtils.isEmpty(events)) {
 				for (ContractShipmentEvent event : events) {
 					if (event.getVessel() != null) {
@@ -106,53 +105,52 @@ public class ImportApproval {
 					}
 				}
 			}
-			
+
 			if (ship != null && !StringUtils.isTrimEmpty(ship.getName())) {
-				sb_ship.append(sb_ship.toString().equals("") ? "" : ", ")
-				.append(ship.getName());
+				sb_ship.append(sb_ship.toString().equals("") ? "" : ", ").append(ship.getName());
 			}
-			
+
 			String uint = "WMT";
 			if (resource.getUint() != null) {
 				uint = resource.getUint().getName();
 			}
 
-			if (!sb_qty.toString().equals("")) 
-				sb_qty.append((char)10);
-			
+			if (!sb_qty.toString().equals(""))
+				sb_qty.append((char) 10);
+
 			sb_qty.append(commodityName).append(":");
-			
+
 			if (lcResource.getQunatity() != null) {
 				sb_qty.append(df.format(lcResource.getQunatity()));
-					sb_qty.append(uint);
+				sb_qty.append(uint);
 			} else {
 				sb_qty.append(0);
-					sb_qty.append(uint);
+				sb_qty.append(uint);
 			}
-			
+
 			if (resource.getPriceDetail() != null) {
-				if (!sb_price.toString().equals("")) 
-					sb_price.append((char)10);
-				
+				if (!sb_price.toString().equals(""))
+					sb_price.append((char) 10);
+
 				sb_price.append(commodityName).append(":");
 				sb_price.append(StringUtils.ObjectToString(resource.getPriceDetail()));
 			}
-			
+
 			String currency = "USD";
 			if (resource.getCurrency() != null) {
 				currency = resource.getCurrency().getName();
 			}
-			
+
 			String uintSettlement = "DMT";
 			if (resource.getPriceUint() != null) {
 				uintSettlement = resource.getPriceUint().getName();
 			}
-			
-			if (!sb_lcPrice.toString().equals("")) 
-				sb_lcPrice.append((char)10);
-			
+
+			if (!sb_lcPrice.toString().equals(""))
+				sb_lcPrice.append((char) 10);
+
 			sb_lcPrice.append(commodityName).append(":");
-			
+
 			if (lcResource.getProvisionalPrice() != null) {
 				sb_lcPrice.append(df.format(lcResource.getProvisionalPrice()));
 				sb_lcPrice.append(currency).append("/").append(uintSettlement);
@@ -161,92 +159,91 @@ public class ImportApproval {
 				sb_lcPrice.append(currency).append("/").append(uintSettlement);
 			}
 		}
-		
+
 		lcMain.put("${contractNo}", StringUtils.ObjectToString(contract.getContractId()));
-		
+
 		if (contract.getCounterpartyId() != null) {
 			lcMain.put("${counterparty}", contract.getCounterpartyId().getCompanyName());
 		} else {
 			lcMain.put("${counterparty}", "");
 		}
-		
+
 		String lcCurrency = "USD";
 		if (lc.getLcCurrency() != null) {
 			lcCurrency = lc.getLcCurrency().getName();
 		}
-		
+
 		if (lc.getLcAmount() != null) {
-			
+
 			StringBuffer sb = new StringBuffer();
-			
+
 			sb.append(lcCurrency).append(" ");
-			
+
 			sb.append(df.format(lc.getLcAmount())).append(" ");
-			
+
 			double positive = lc.getPositiveTolerance() == null ? 0D : lc.getPositiveTolerance().doubleValue();
 			double negative = lc.getNegativeTolerance() == null ? 0D : lc.getNegativeTolerance().doubleValue();
-			
+
 			if (positive == negative) {
 				if (positive > 0) {
 					sb.append("+/-").append(df.format(positive)).append("%");
 				}
 			} else {
 				if (positive > 0)
-		    		sb.append("+").append(df.format(positive));
-		    	if (negative > 0)
-		    	sb.append(positive > 0 ? "" : "/")
-		    	.append("-").append(df.format(negative));
-		    	
-		    	if (positive > 0 || negative > 0)
-		    		sb.append("%");
+					sb.append("+").append(df.format(positive));
+				if (negative > 0)
+					sb.append(positive > 0 ? "" : "/").append("-").append(df.format(negative));
+
+				if (positive > 0 || negative > 0)
+					sb.append("%");
 			}
-			
+
 			lcMain.put("${issuingAmount}", sb.toString());
 		} else {
 			lcMain.put("${issuingAmount}", "");
 		}
-		
+
 		if (contractresource.getLaycanStartDate() != null && contractresource.getLaycanEndDate() != null) {
 			StringBuffer sb = new StringBuffer();
-			sb.append(sdf.format(contractresource.getLaycanStartDate()))
-			.append("-").append(sdf.format(contractresource.getLaycanEndDate()));
-			
+			sb.append(sdf.format(contractresource.getLaycanStartDate())).append("-")
+					.append(sdf.format(contractresource.getLaycanEndDate()));
+
 			lcMain.put("${loadingPeriod}", sb.toString());
 		} else {
 			lcMain.put("${loadingPeriod}", "");
 		}
-		
+
 		if (lc.getIssueBank() != null) {
 			lcMain.put("${issuingBank}", lc.getIssueBank().getCompanyName());
 		} else {
 			lcMain.put("${issuingBank}", "");
 		}
-		
+
 		if (!sb_commodity.toString().equals(""))
 			lcMain.put("${commodityName}", sb_commodity.toString());
-		else 
+		else
 			lcMain.put("${commodityName}", "");
-		
+
 		if (!sb_resource.toString().equals(""))
 			lcMain.put("${resourceNo}", sb_resource.toString());
 		else
 			lcMain.put("${resourceNo}", "");
-		
+
 		if (!sb_qty.toString().equals(""))
 			lcMain.put("${issuingqunatity}", sb_qty.toString());
 		else
 			lcMain.put("${issuingqunatity}", "");
-		
+
 		if (!sb_ship.toString().equals(""))
 			lcMain.put("${vesselName}", sb_ship.toString());
 		else
 			lcMain.put("${vesselName}", "");
-		
+
 		if (!sb_lcPrice.toString().equals(""))
 			lcMain.put("${purchaserice}", sb_price.toString());
 		else
 			lcMain.put("${purchaserice}", "");
-		
+
 		if (!sb_lcPrice.toString().equals(""))
 			lcMain.put("${issuingPrice}", sb_lcPrice.toString());
 		else
@@ -256,15 +253,13 @@ public class ImportApproval {
 			User operationUser = contract.getOperationUserId();
 			String SubmitOperator = StringUtils.ObjectToString(operationUser.getLastname());
 			SubmitOperator += StringUtils.ObjectToString(operationUser.getFirstname());
-			
+
 			lcMain.put("${SubmitOperator}", SubmitOperator);
-		}
-		else {
+		} else {
 			lcMain.put("${SubmitOperator}", "");
 		}
-		
-		List<HistoricProcessInstance> historicProcessInstances = historyService
-				.createHistoricProcessInstanceQuery()
+
+		List<HistoricProcessInstance> historicProcessInstances = historyService.createHistoricProcessInstanceQuery()
 				// 流程定义名称
 				.processDefinitionKey("LCConfirm")
 				// 数据类型
@@ -273,39 +268,33 @@ public class ImportApproval {
 				.variableValueEquals("eventId", lc.getId().toString()).list();
 
 		for (HistoricProcessInstance hpi : historicProcessInstances) {
-			List<HistoricTaskInstance> tasks = 
-					historyService
-					.createHistoricTaskInstanceQuery()
-					.processInstanceId(hpi.getId())
-					.list();
-			
+			List<HistoricTaskInstance> tasks = historyService.createHistoricTaskInstanceQuery()
+					.processInstanceId(hpi.getId()).list();
+
 			if (!lcMain.containsKey("${SubmitTime}")) {
 				lcMain.put("${SubmitTime}", sdf.format(hpi.getStartTime()));
 			}
 
 			for (HistoricTaskInstance task : tasks) {
 				String taskName = task.getName().replaceAll("\\s+", "");
-				
-				if(task.getEndTime()!=null){
-					lcMain.put("${"+ taskName +"Operator}", task.getAssignee());
-					lcMain.put("${"+ taskName +"Time}", sdf.format(task.getEndTime()));
+
+				if (task.getEndTime() != null) {
+					lcMain.put("${" + taskName + "Operator}", task.getAssignee());
+					lcMain.put("${" + taskName + "Time}", sdf.format(task.getEndTime()));
 				}
-				
-				List<HistoricVariableInstance> variables = 
-						historyService
-						.createHistoricVariableInstanceQuery()
-						.taskId(task.getId())
-						.list();
-				
+
+				List<HistoricVariableInstance> variables = historyService.createHistoricVariableInstanceQuery()
+						.taskId(task.getId()).list();
+
 				for (HistoricVariableInstance historicVariableInstance : variables) {
 					String value = historicVariableInstance.getValue().toString();
 
 					switch (historicVariableInstance.getVariableName()) {
 					case "result":
-						lcMain.put("${"+ taskName +"Result}", value);
+						lcMain.put("${" + taskName + "Result}", value);
 						break;
 					case "memo":
-						lcMain.put("${"+ taskName +"Comment}", value);
+						lcMain.put("${" + taskName + "Comment}", value);
 						break;
 					default:
 						break;
@@ -313,63 +302,63 @@ public class ImportApproval {
 				}
 			}
 		}
-		
+
 		if (lcMain.get("${SubmitTime}") == null) {
 			lcMain.put("${SubmitTime}", "");
 		}
-		
+
 		if (lcMain.get("${TeamLeaderApproveOperator}") == null) {
 			lcMain.put("${TeamLeaderApproveOperator}", "");
 			lcMain.put("${TeamLeaderApproveTime}", "");
 		}
-		
+
 		if (lcMain.get("${TeamLeaderApproveResult}") == null) {
 			lcMain.put("${TeamLeaderApproveResult}", "");
 		}
-		
+
 		if (lcMain.get("${TeamLeaderApproveComment}") == null) {
 			lcMain.put("${TeamLeaderApproveComment}", "");
 		}
-		
+
 		if (lcMain.get("${BizDeptMgrApproveOperator}") == null) {
 			lcMain.put("${BizDeptMgrApproveOperator}", "");
 			lcMain.put("${BizDeptMgrApproveTime}", "");
 		}
-		
+
 		if (lcMain.get("${BizDeptMgrApproveResult}") == null) {
 			lcMain.put("${BizDeptMgrApproveResult}", "");
 		}
-		
+
 		if (lcMain.get("${BizDeptMgrApproveComment}") == null) {
 			lcMain.put("${BizDeptMgrApproveComment}", "");
 		}
-		
+
 		if (lcMain.get("${RiskDeptMgrApproveOperator}") == null) {
 			lcMain.put("${RiskDeptMgrApproveOperator}", "");
 			lcMain.put("${RiskDeptMgrApproveTime}", "");
 		}
-		
+
 		if (lcMain.get("${RiskDeptMgrApproveResult}") == null) {
 			lcMain.put("${RiskDeptMgrApproveResult}", "");
 		}
-		
+
 		if (lcMain.get("${RiskDeptMgrApproveComment}") == null) {
 			lcMain.put("${RiskDeptMgrApproveComment}", "");
 		}
-		
+
 		if (lcMain.get("${FinDeptMgrApproveOperator}") == null) {
 			lcMain.put("${FinDeptMgrApproveOperator}", "");
 			lcMain.put("${FinDeptMgrApproveTime}", "");
 		}
-		
+
 		if (lcMain.get("${FinDeptMgrApproveResult}") == null) {
 			lcMain.put("${FinDeptMgrApproveResult}", "");
 		}
-		
+
 		if (lcMain.get("${FinDeptMgrApproveComment}") == null) {
 			lcMain.put("${FinDeptMgrApproveComment}", "");
 		}
-		
+
 		return lcMain;
 	}
 }

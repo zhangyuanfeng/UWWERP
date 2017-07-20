@@ -236,11 +236,19 @@ public class MyRejectTaskView extends CustomComponent implements BaseView,LCFina
 					Set<String> resourceNameSet = new HashSet<String>();
 					Set<String> vesselSet = new HashSet<String>();
 					for(Contractresource contractresource:contractresources){
+						if(contractresource.getCounterpartyResource()!=null){
 							if (!resourceNoSet.contains(contractresource.getResourceRef())) {
 								resourceNo.append(resourceNoSet.size() > 0 ? "/" : "")
 								.append(contractresource.getResourceRef());				
 								resourceNoSet.add(contractresource.getResourceRef());
 							}
+						}else{
+							if (!resourceNoSet.contains(contractresource.getResourceRef())) {
+								resourceNo.append(resourceNoSet.size() > 0 ? "/" : "")
+								.append(contractresource.getResourceRef());				
+								resourceNoSet.add(contractresource.getResourceRef());
+							}
+						}
 							// 货种-LC
 							if (!resourceNameSet.contains(contractresource.getCommodity().getShortName())) {
 								commidity.append(resourceNameSet.size() > 0 ? "/" : "")
@@ -248,8 +256,11 @@ public class MyRejectTaskView extends CustomComponent implements BaseView,LCFina
 								resourceNameSet.add(contractresource.getCommodity().getShortName());
 							}
 							// 船名-LC
-							List<ContractShipmentEvent> contractShipmentEvents = 
-									contractShipmentEventService.findByContractresourceAndEventId(contractresource, ItemEnum.getInstance().CONTRACT_EVENT_ADVANCE.getItem());
+
+							List<ContractShipmentEvent> contractShipmentEvents = 						
+									contractShipmentEventService.findByContractresourceAndEventId(contractresource, ItemEnum.getInstance().CONTRACT_EVENT_NOMINATION.getItem());
+
+
 							if(contractShipmentEvents.size() >0){
 								ContractShipmentEvent contractShipmentEvent = contractShipmentEvents.get(0);
 								if(contractShipmentEvent.getVessel()!=null){
@@ -280,7 +291,10 @@ public class MyRejectTaskView extends CustomComponent implements BaseView,LCFina
 					// 船       名-Cost
 					// 船名-LC
 					List<ContractShipmentEvent> contractShipmentEvents = 
-							contractShipmentEventService.findByContractresourceAndEventId(contractCost.getContractresource(), ItemEnum.getInstance().CONTRACT_EVENT_ADVANCE.getItem());
+
+							contractShipmentEventService.findByContractresourceAndEventId(contractCost.getContractresource(), ItemEnum.getInstance().CONTRACT_EVENT_NOMINATION.getItem());
+
+
 					if(contractShipmentEvents.size() >0){
 						ContractShipmentEvent contractShipmentEvent = contractShipmentEvents.get(0);
 						if(contractShipmentEvent.getVessel()!=null){
@@ -316,7 +330,9 @@ public class MyRejectTaskView extends CustomComponent implements BaseView,LCFina
 						// 船名-LC
 						// 船名-LC
 						List<ContractShipmentEvent> contractShipmentEvents = 
-								contractShipmentEventService.findByContractresourceAndEventId(tmp, ItemEnum.getInstance().CONTRACT_EVENT_ADVANCE.getItem());
+											contractShipmentEventService.findByContractresourceAndEventId(tmp, ItemEnum.getInstance().CONTRACT_EVENT_NOMINATION.getItem());
+
+
 						if(contractShipmentEvents.size() >0){
 							ContractShipmentEvent contractShipmentEvent = contractShipmentEvents.get(0);
 							if(contractShipmentEvent.getVessel()!=null){
@@ -367,7 +383,8 @@ public class MyRejectTaskView extends CustomComponent implements BaseView,LCFina
 							// 船名-LC
 							// 船名-LC
 							List<ContractShipmentEvent> contractShipmentEvents = 
-									contractShipmentEventService.findByContractresourceAndEventId(tmp, ItemEnum.getInstance().CONTRACT_EVENT_ADVANCE.getItem());
+									contractShipmentEventService.findByContractresourceAndEventId(tmp, ItemEnum.getInstance().CONTRACT_EVENT_NOMINATION.getItem());
+
 							if(contractShipmentEvents.size() >0){
 								ContractShipmentEvent contractShipmentEvent = contractShipmentEvents.get(0);
 								if(contractShipmentEvent.getVessel()!=null){
@@ -411,7 +428,8 @@ public class MyRejectTaskView extends CustomComponent implements BaseView,LCFina
 						commidityName = tmp.getCommodity().getShortName();
 						// 船名-LC
 						List<ContractShipmentEvent> contractShipmentEvents = 
-								contractShipmentEventService.findByContractresourceAndEventId(tmp, ItemEnum.getInstance().CONTRACT_EVENT_ADVANCE.getItem());
+								contractShipmentEventService.findByContractresourceAndEventId(tmp, ItemEnum.getInstance().CONTRACT_EVENT_NOMINATION.getItem());
+
 						if(contractShipmentEvents.size() >0){
 							ContractShipmentEvent contractShipmentEvent = contractShipmentEvents.get(0);
 							if(contractShipmentEvent.getVessel()!=null){
@@ -468,7 +486,9 @@ public class MyRejectTaskView extends CustomComponent implements BaseView,LCFina
 							// 船名-LC
 							// 船名-LC
 							List<ContractShipmentEvent> contractShipmentEvents = 
-									contractShipmentEventService.findByContractresourceAndEventId(tmp, ItemEnum.getInstance().CONTRACT_EVENT_ADVANCE.getItem());
+									contractShipmentEventService.findByContractresourceAndEventId(tmp, ItemEnum.getInstance().CONTRACT_EVENT_NOMINATION.getItem());
+
+
 							if(contractShipmentEvents.size() >0){
 								ContractShipmentEvent contractShipmentEvent = contractShipmentEvents.get(0);
 								if(contractShipmentEvent.getVessel()!=null){
@@ -498,6 +518,8 @@ public class MyRejectTaskView extends CustomComponent implements BaseView,LCFina
 			// 货种
 			taskRespond.setCommidity(commidityName);
 			
+			taskRespond.setApprovedBy(task.getAssignee());
+			
 			//taskTime
 			taskRespond.setTaskTime(task.getCreateTime());
 			//eventUser
@@ -512,8 +534,8 @@ public class MyRejectTaskView extends CustomComponent implements BaseView,LCFina
 	private List<HistoricTaskInstance> getRejectList(){	
 		String sql2 = "select * from act_hi_taskinst where ASSIGNEE_ = #{userId} AND ID_ IN ("
 				+"select TASK_ID_ from act_hi_varinst where NAME_ = 'result' AND TEXT_ = 'Reject' ) AND END_TIME_ > date_sub(curdate(),interval 7 day) "
-				+" union select * from act_hi_taskinst where EXECUTION_ID_ IN ("
-				+"select EXECUTION_ID_ from act_hi_varinst where NAME_ = 'eventUser' AND TEXT_ = #{userId2} ) AND ID_ IN ("
+				+" union select * from act_hi_taskinst where PROC_INST_ID_ IN ("
+				+"select PROC_INST_ID_ from act_hi_varinst where NAME_ = 'eventUser' AND TEXT_ = #{userId2} ) AND ID_ IN ("
 				+"select TASK_ID_ from act_hi_varinst where NAME_ = 'result' AND TEXT_ = 'Reject' ) AND END_TIME_ > date_sub(curdate(),interval 7 day)"
 				+ "union  select * from act_hi_taskinst where #{userId3} in (select USER_ID_ from act_id_membership where GROUP_ID_ = '1010202') AND "
 				+ " ASSIGNEE_ in (select USER_ID_ from act_id_membership where GROUP_ID_ = '1010201') "
@@ -552,6 +574,7 @@ public class MyRejectTaskView extends CustomComponent implements BaseView,LCFina
 		table.setColumnHeader("taskRef",StringConstants.Task_Reference);
 		table.setColumnHeader("taskTime",StringConstants.Reject_Time);	
 		table.setColumnHeader("eventUser",StringConstants.Submit_By);
+		table.setColumnHeader("approvedBy",StringConstants.Reject_By);
 		table.setColumnHeader("resourceRef",StringConstants.RESOURCE_REF);
 		table.setColumnHeader("vessel",StringConstants.Vessel);
 		table.setColumnHeader("commidity",StringConstants.COMMODITY);
@@ -573,7 +596,7 @@ public class MyRejectTaskView extends CustomComponent implements BaseView,LCFina
 			}
 		});
 		
-		table.setVisibleColumns("taskId","processName","taskName","taskRef","resourceRef","vessel","commidity","eventUser","taskTime","action");
+		table.setVisibleColumns("taskId","processName","taskName","taskRef","resourceRef","vessel","commidity","eventUser","approvedBy","taskTime","action");
 		table.setWidth("100%");
 
 		return table;

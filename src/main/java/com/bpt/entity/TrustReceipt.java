@@ -11,6 +11,7 @@ import javax.persistence.Id;
 import javax.persistence.JoinColumn;
 import javax.persistence.ManyToOne;
 import javax.persistence.NamedQuery;
+import javax.persistence.OneToOne;
 import javax.persistence.Table;
 import javax.persistence.Transient;
 
@@ -69,6 +70,10 @@ public class TrustReceipt implements Serializable, BaseEntity {
 	
 	@Transient
 	private Double settlingAmt;
+	
+	@OneToOne
+	@JoinColumn(name = "contract_payment_id")
+	private ContractPayment contractPayment;
 	
 	public Double getSettlingAmt() {
 		return settlingAmt==null?this.amount-(this.settledAmt==null?0:this.settledAmt):settlingAmt;
@@ -182,6 +187,14 @@ public class TrustReceipt implements Serializable, BaseEntity {
 
 	public void setSettledAmt(Double settledAmt) {
 		this.settledAmt = settledAmt;
+	}
+
+	public ContractPayment getContractPayment() {
+		return contractPayment;
+	}
+
+	public void setContractPayment(ContractPayment contractPayment) {
+		this.contractPayment = contractPayment;
 	}
 
 	@Override
