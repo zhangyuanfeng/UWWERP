@@ -268,15 +268,13 @@ public class ContractPaymentWordTemplate implements ContractPaymentTemplate {
         	
         	List<Ladingbill> blList = blListMap.get(contractresource.getId());
         	if (blList.size() > 0) {
-        		quantity.append(quantity.length() == 0 ? "" : "\r\n")
-        		.append(contractresource.getResourceRef()).append(" ");
+        		quantity.append(quantity.length() == 0 ? "" : "\r\n").append(contractresource.getResourceRef()).append(" ");
         		
         		int index = 0;
         		String date = "";
         		for (Ladingbill bl : blList) {
         			if (bl.getWeight() != null) {
-        				quantity.append(index == 0 ? "" : " /")
-                		.append(df.format(bl.getWeight())).append(uint);
+        				quantity.append(index == 0 ? "" : " /").append(df.format(bl.getWeight())).append(uint);
         				
         				index ++;
         			}
