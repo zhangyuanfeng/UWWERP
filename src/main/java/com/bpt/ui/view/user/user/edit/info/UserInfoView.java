@@ -83,10 +83,10 @@ public class UserInfoView extends CustomComponent implements BaseView {
 		mainLayout.addComponent(userInfoLayout);
 
 		// 团队信息
-		VerticalLayout teamsInfoLayout = buildTeamsInfo();
+		ERPPanel teamsInfoLayout = buildTeamsInfo();
 		teamsInfoLayout.setSpacing(true);
 		mainLayout.addComponent(teamsInfoLayout);
-
+		
 	}
 
 	// 基本信息
@@ -163,6 +163,7 @@ public class UserInfoView extends CustomComponent implements BaseView {
 	public ERPPanel buildTeamsInfo() {
 		ERPPanel panel = new ERPPanel();
 		panel.setHeader(StringConstants.USER_TEAM);
+		panel.setPanelHeight("550");
 
 		// 添加团队信息
 		Button selectTeam = new Button(StringConstants.Select_Team);
