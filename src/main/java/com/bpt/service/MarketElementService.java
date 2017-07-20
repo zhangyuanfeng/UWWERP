@@ -1,5 +1,6 @@
 package com.bpt.service;
 
+import java.math.BigDecimal;
 import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.List;
@@ -59,7 +60,7 @@ public class MarketElementService {
 		return marketElementRepository.findByElement(element);
 	}
 
-	public Double findByElementAndPeriod(PriceIndex element, Date Start, Date End) {
+	public BigDecimal findByElementAndPeriod(PriceIndex element, Date Start, Date End) {
 		return marketElementRepository.findByElementAndPeriod(element, Start, End);
 	}
 

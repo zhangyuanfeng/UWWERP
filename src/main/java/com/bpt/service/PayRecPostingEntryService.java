@@ -1,5 +1,6 @@
 package com.bpt.service;
 
+import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
@@ -27,7 +28,6 @@ import com.bpt.fin.integration.exception.FinIntegrationVesselNotDefinedException
 import com.bpt.repository.PayRecPostingEntryRepo;
 import com.bpt.util.FinIntegrationUtil;
 import com.constant.ItemEnum;
-import com.constant.ItemGroupConst;
 import com.constant.ItemStrConst;
 import com.constant.PostFlagConst;
 
@@ -89,7 +89,7 @@ public class PayRecPostingEntryService {
 				ccy = ci.getCurrency().getName();
 			}
 			
-			PayRecIntegrationData data = new PayRecIntegrationData(cp.getPayRole().getName(),cp.getCreateTime(),cp.getPaymentRef(),ccy,1.0,cp.getAmount(),cp.getAmount(),"M");
+			PayRecIntegrationData data = new PayRecIntegrationData(cp.getPayRole().getName(),cp.getCreateTime(),cp.getPaymentRef(),ccy,new BigDecimal("1.0"),cp.getAmount(),cp.getAmount(),"M");
 			
 			ContractCost cc = cidSvc.findByContractInvoice(ci).get(0).getContractCost();
 			String resourceNo =cc.getContractresource().getResourceRef();

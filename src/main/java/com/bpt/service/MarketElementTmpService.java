@@ -120,25 +120,25 @@ public class MarketElementTmpService {
 
 			// 如果有特殊的指数还需要针对其生成额外的的指数
 			if (marketElementTmp.getElement().getComponentCode().toUpperCase().equals("FOB_NB_62AU")) {
-				BigDecimal priceValue = new BigDecimal(marketElementTmp.getValue());
+				BigDecimal priceValue = marketElementTmp.getValue();
 				if (priceDMTU != null && priceValue.compareTo(new BigDecimal(0)) > 0) {
 					MarketElementTmp fob = new MarketElementTmp();
 
 					fob.setDate(marketElementTmp.getDate());
 					fob.setElement(priceDMTU);
-					fob.setValue(priceValue.divide(new BigDecimal(62), 4, BigDecimal.ROUND_HALF_UP).doubleValue());
+					fob.setValue(priceValue.divide(new BigDecimal(62), 4, BigDecimal.ROUND_HALF_UP));
 
 					marketElementTmps.add(fob);
 				}
 			} else if (marketElementTmp.getElement().getComponentCode().toUpperCase().equals("NB_AU")) {
-				BigDecimal priceValue = new BigDecimal(marketElementTmp.getValue());
+				BigDecimal priceValue = marketElementTmp.getValue();
 				if (priceDMTAC != null && priceValue.compareTo(new BigDecimal(0)) > 0) {
 					MarketElementTmp DMTAC = new MarketElementTmp();
 
 					DMTAC.setDate(marketElementTmp.getDate());
 					DMTAC.setElement(priceDMTAC);
 					DMTAC.setValue(
-							priceValue.divide(new BigDecimal(0.9197), 2, BigDecimal.ROUND_HALF_UP).doubleValue());
+							priceValue.divide(new BigDecimal(0.9197), 2, BigDecimal.ROUND_HALF_UP));
 
 					marketElementTmps.add(DMTAC);
 				}

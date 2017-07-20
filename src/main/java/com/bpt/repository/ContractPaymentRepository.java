@@ -1,5 +1,6 @@
 package com.bpt.repository;
 
+import java.math.BigDecimal;
 import java.util.Date;
 import java.util.List;
 
@@ -22,15 +23,15 @@ public interface ContractPaymentRepository extends CrudRepository<ContractPaymen
 	public ContractPayment findById(Integer id);
 
 	public String findPaymentRefById(Integer id);
-	
+
 	public ContractPayment findByPaymentRef(String paymentRef);
 
 	public List<ContractPayment> findByPaymentStatus(Item status);
-	
+
 	public List<ContractPayment> findByContractId(Integer contractId);
 
 	@Query("select SUM(amount) from ContractPayment o where o.lc = ?1")
-	public Double findTotalAmountByLC(Letterofcredit lc);
+	public BigDecimal findTotalAmountByLC(Letterofcredit lc);
 
 	@Query("select count(d.id) from ContractPayment d where DATE_FORMAT(d.createTime, '%Y-%m-%d')=DATE_FORMAT(NOW(), '%Y-%m-%d')")
 	public Integer findforPaymentRef();

@@ -1,5 +1,6 @@
 package com.bpt.service;
 
+import java.math.BigDecimal;
 import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -33,11 +34,11 @@ public class ContractInvoiceOffsetService {
 		return contractInvoiceOffsetRepository.save(contractInvoiceOffset);
 	}
 
-	public Double findTotalOffsetValueByOffsetInvoice(ContractInvoice contractInvoice) {
+	public BigDecimal findTotalOffsetValueByOffsetInvoice(ContractInvoice contractInvoice) {
 		return contractInvoiceOffsetRepository.findTotalOffsetValueByOffsetInvoice(contractInvoice);
 	}
 
-	public Double findTotalOffsetValueByInvoice(ContractInvoice contractInvoice) {
+	public BigDecimal findTotalOffsetValueByInvoice(ContractInvoice contractInvoice) {
 		return contractInvoiceOffsetRepository.findTotalOffsetValueByInvoice(contractInvoice);
 	}
 

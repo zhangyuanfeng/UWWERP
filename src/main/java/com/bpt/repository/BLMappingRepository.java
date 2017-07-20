@@ -1,5 +1,6 @@
 package com.bpt.repository;
 
+import java.math.BigDecimal;
 import java.util.List;
 
 import org.springframework.data.jpa.repository.Query;
@@ -24,7 +25,7 @@ public interface BLMappingRepository extends CrudRepository<BLMapping, Integer> 
 	public List<Ladingbill> findBLByParent(Contractresource contractresource);
 
 	@Query("select sum(childBL.weight) from BLMapping where contractResource = ?1")
-	public Double findParentUsedAmount(Contractresource contractresource);
+	public BigDecimal findParentUsedAmount(Contractresource contractresource);
 
 	@Query("select m.childBL from BLMapping m where m.parentBL = ?1")
 	public List<Ladingbill> findByParentBL(Ladingbill ladingbill);

@@ -1,6 +1,7 @@
 package com.bpt.entity;
 
 import java.io.Serializable;
+import java.math.BigDecimal;
 import java.util.Date;
 
 import javax.persistence.Column;
@@ -29,7 +30,7 @@ public class NoticeDebet implements Serializable, BaseEntity {
 	@JoinColumn(name = "counter_party")
 	private Company counterParty;
 
-	private Double amount;
+	private BigDecimal amount;
 
 	@Column(name = "notice_date")
 	private Date noticeDate;
@@ -68,11 +69,11 @@ public class NoticeDebet implements Serializable, BaseEntity {
 		this.counterParty = counterParty;
 	}
 
-	public Double getAmount() {
+	public BigDecimal getAmount() {
 		return amount;
 	}
 
-	public void setAmount(Double amount) {
+	public void setAmount(BigDecimal amount) {
 		this.amount = amount;
 	}
 

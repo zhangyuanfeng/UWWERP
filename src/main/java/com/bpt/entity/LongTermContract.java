@@ -1,6 +1,7 @@
 package com.bpt.entity;
 
 import java.io.Serializable;
+import java.math.BigDecimal;
 import java.util.Date;
 
 import javax.persistence.Column;
@@ -21,60 +22,60 @@ import com.bpt.aop.history.BaseEntity;
 @NamedQuery(name = "LongTermContract.findAll", query = "SELECT l FROM LongTermContract l")
 public class LongTermContract implements Serializable, BaseEntity {
 	private static final long serialVersionUID = 1L;
-	
+
 	@Id
 	@GeneratedValue(strategy = GenerationType.AUTO)
 	private Integer id;
-	
+
 	@Column(name = "lt_contract_ref")
 	private String ltContractRef;
-	
+
 	@ManyToOne(fetch = FetchType.EAGER)
 	@JoinColumn(name = "int_bu")
 	private CompanyTeam intBu;
-	
+
 	@ManyToOne(fetch = FetchType.EAGER)
 	@JoinColumn(name = "counterparty")
 	private Company counterparty;
-	
+
 	@ManyToOne(fetch = FetchType.EAGER)
 	@JoinColumn(name = "status_id")
 	private ContractStatus status;
-	
+
 	@ManyToOne(fetch = FetchType.EAGER)
 	@JoinColumn(name = "trader_id")
 	private User trader;
-	
+
 	@ManyToOne(fetch = FetchType.EAGER)
 	@JoinColumn(name = "operator_id")
 	private User operator;
-	
+
 	@ManyToOne(fetch = FetchType.EAGER)
 	@JoinColumn(name = "broker_id")
 	private Company broker;
-	
+
 	@Column(name = "contract_create_date")
 	private Date contractCreateDate;
-	
+
 	@Column(name = "contract_date")
 	private Date contractDate;
-	
+
 	@Column(name = "contract_expired_date")
 	private Date contractExpiredDate;
-	
-	private Double quantity;
-	
+
+	private BigDecimal quantity;
+
 	@ManyToOne(fetch = FetchType.EAGER)
 	@JoinColumn(name = "quantity_unit")
 	private Item quantityUnit;
-	
+
 	@ManyToOne(fetch = FetchType.EAGER)
 	@JoinColumn(name = "regard_as_id")
 	private Company regardAs;
-	
+
 	@Column(name = "counterparty_ref")
 	private String counterpartyRef;
-	
+
 	@Column(name = "additional_remarks")
 	private String additionalRemarks;
 
@@ -166,11 +167,11 @@ public class LongTermContract implements Serializable, BaseEntity {
 		this.contractExpiredDate = contractExpiredDate;
 	}
 
-	public Double getQuantity() {
+	public BigDecimal getQuantity() {
 		return quantity;
 	}
 
-	public void setQuantity(Double quantity) {
+	public void setQuantity(BigDecimal quantity) {
 		this.quantity = quantity;
 	}
 
@@ -205,7 +206,7 @@ public class LongTermContract implements Serializable, BaseEntity {
 	public void setAdditionalRemarks(String additionalRemarks) {
 		this.additionalRemarks = additionalRemarks;
 	}
-	
+
 	@Override
 	public int hashCode() {
 		final int prime = 31;

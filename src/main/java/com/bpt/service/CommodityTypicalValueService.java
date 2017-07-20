@@ -1,5 +1,6 @@
 package com.bpt.service;
 
+import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -83,7 +84,7 @@ public class CommodityTypicalValueService {
 						int dataType = condition.getDataType();
 						String str = condition.getStrList().get(0);
 						if (dataType == 1) {// 1：整形
-							Predicate standardValuePredicate = cb.equal(root.get("standardValue"), new Double(str));
+							Predicate standardValuePredicate = cb.equal(root.get("standardValue"), new BigDecimal(str));
 							predicateList.add(cb.or(standardValuePredicate));
 
 						} else if (dataType == 3) {// 3 字符

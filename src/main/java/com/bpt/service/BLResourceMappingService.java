@@ -1,5 +1,6 @@
 package com.bpt.service;
 
+import java.math.BigDecimal;
 import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -20,7 +21,7 @@ public class BLResourceMappingService {
 	public BLResourceMapping findById(Integer id) {
 		return blResourceMappingRepository.findById(id);
 	}
-	
+
 	public BLResourceMapping findByLadingbill(Ladingbill bl) {
 		return blResourceMappingRepository.findByBl(bl);
 	}
@@ -37,22 +38,22 @@ public class BLResourceMappingService {
 		blResourceMappingRepository.delete(blm);
 	}
 
-	public Double getLoadTotalQty(Contractresource contractresource) {
+	public BigDecimal getLoadTotalQty(Contractresource contractresource) {
 		return blResourceMappingRepository.getLoadTotalQty(contractresource);
 	}
 
 	public List<BLResourceMapping> findByContractResource(Contractresource contractresource) {
 		return blResourceMappingRepository.findByContractResource(contractresource);
 	}
-	
+
 	public List<Ladingbill> findBLByContract(Contract contract) {
 		return blResourceMappingRepository.findBLByContract(contract);
 	}
-	
+
 	public Integer countBLByContract(Contract contract) {
 		return blResourceMappingRepository.countBLByContract(contract);
 	}
-	
+
 	public List<Ladingbill> findBLByContractResourceAndBLRef(Contractresource contractresource, String BLRef) {
 		return blResourceMappingRepository.findBLByContractResourceAndBLRef(contractresource, BLRef);
 	}

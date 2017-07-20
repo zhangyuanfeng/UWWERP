@@ -1,13 +1,21 @@
 package com.bpt.entity;
 
 import java.io.Serializable;
-import javax.persistence.*;
+import java.math.BigDecimal;
+
+import javax.persistence.Column;
+import javax.persistence.Entity;
+import javax.persistence.GeneratedValue;
+import javax.persistence.GenerationType;
+import javax.persistence.Id;
+import javax.persistence.NamedQuery;
+import javax.persistence.Table;
 
 import com.bpt.aop.history.BaseEntity;
 
 /**
  * The persistent class for the derivative_product database table.
- * 
+ *
  */
 @Entity
 @Table(name = "derivative_product")
@@ -16,7 +24,7 @@ public class DerivativeProduct implements Serializable, BaseEntity {
 	private static final long serialVersionUID = 1L;
 
 	@Column(name = "commision_rate")
-	private double commisionRate;
+	private BigDecimal commisionRate;
 
 	@Column(name = "commission_type")
 	private String commissionType;
@@ -35,7 +43,7 @@ public class DerivativeProduct implements Serializable, BaseEntity {
 	private Integer lotVolume;
 
 	@Column(name = "margin_rate")
-	private double marginRate;
+	private BigDecimal marginRate;
 
 	@Column(name = "product_code")
 	private String productCode;
@@ -49,11 +57,11 @@ public class DerivativeProduct implements Serializable, BaseEntity {
 	public DerivativeProduct() {
 	}
 
-	public double getCommisionRate() {
+	public BigDecimal getCommisionRate() {
 		return this.commisionRate;
 	}
 
-	public void setCommisionRate(double commisionRate) {
+	public void setCommisionRate(BigDecimal commisionRate) {
 		this.commisionRate = commisionRate;
 	}
 
@@ -97,11 +105,11 @@ public class DerivativeProduct implements Serializable, BaseEntity {
 		this.lotVolume = lotVolume;
 	}
 
-	public double getMarginRate() {
+	public BigDecimal getMarginRate() {
 		return this.marginRate;
 	}
 
-	public void setMarginRate(double marginRate) {
+	public void setMarginRate(BigDecimal marginRate) {
 		this.marginRate = marginRate;
 	}
 
@@ -163,7 +171,7 @@ public class DerivativeProduct implements Serializable, BaseEntity {
 		if (getClass() != obj.getClass())
 			return false;
 		DerivativeProduct other = (DerivativeProduct) obj;
-		if (Double.doubleToLongBits(commisionRate) != Double.doubleToLongBits(other.commisionRate))
+		if (commisionRate.compareTo(other.commisionRate)!=0)
 			return false;
 		if (commissionType == null) {
 			if (other.commissionType != null)
@@ -184,7 +192,7 @@ public class DerivativeProduct implements Serializable, BaseEntity {
 				return false;
 		} else if (!lotVolume.equals(other.lotVolume))
 			return false;
-		if (Double.doubleToLongBits(marginRate) != Double.doubleToLongBits(other.marginRate))
+		if (marginRate.compareTo(other.marginRate)!=0)
 			return false;
 		if (productCode == null) {
 			if (other.productCode != null)

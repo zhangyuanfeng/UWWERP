@@ -1,5 +1,6 @@
 package com.bpt.repository;
 
+import java.math.BigDecimal;
 import java.util.List;
 
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
@@ -24,32 +25,32 @@ import com.bpt.entity.Item;
 public interface ContractresourceRepository extends CrudRepository<Contractresource, Integer>, JpaSpecificationExecutor<Contractresource> {
 
 	public Contractresource findById(Integer id);
-	
+
 	public Contractresource findByResourceRef(String resourceRef);
-	
+
 	public List<Contractresource> findByContract(Contract contract);
-	
+
 	public List<Contractresource> findByCommodity(Commodity commodity);
-	
+
 	public List<Contractresource> findByCounterpartyResourceId(Integer contractresourceId);
-	
+
 	@Query("select c from Contractresource c where c.contract.roleId = ?1 AND c.commodity = ?2 AND c.balQty >0")
 	public List<Contractresource> findCounterPartyResource(Item Role,Commodity commodity);
-	
+
 	@Query("select c from Contractresource c where c.contract.roleId = ?1 AND c.commodity = ?2 AND c.balQty >0 AND c.contract.statusId in ?3 ")
 	public List<Contractresource> findActiveCounterPartyResource(Item Role,Commodity commodity,List<ContractStatus> statusList);
 
 	@Query("select SUM(quantity) from Contractresource c where c.counterpartyResourceId = ?1")
-	public Double findCounterPartyAmnout(Integer contractresourceId);
-	
+	public BigDecimal findCounterPartyAmnout(Integer contractresourceId);
+
 	public List<Contractresource> findAll();
-	
+
 	@Query("select max(c.resourceRef) from Contractresource c where c.commodity = ?2 and c.contract = ?1 ")
 	public String findforResourceRef(Contract contract,Commodity commodity);
-	
+
 	@Query("select max(c.resourceRef) from Contractresource c where c.contract = ?1 ")
 	public String findforResourceRef(Contract contract);
-	
+
 	@Query("select c from Contractresource c where c.contract.id = :contractId AND lower(c.resourceRef) like %:resourceRef%")
 	public List<Contractresource> findByContractAndResourceRef(@Param("contractId") Integer contractId, @Param("resourceRef") String resourceRef);
 }

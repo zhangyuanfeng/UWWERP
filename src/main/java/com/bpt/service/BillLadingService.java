@@ -1,5 +1,6 @@
 package com.bpt.service;
 
+import java.math.BigDecimal;
 import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -25,9 +26,9 @@ public class BillLadingService {
 	};
 
 	public Ladingbill findByResourceAndBlRef(Contractresource contractresource, String blRef) {
-		if (contractresource == null || StringUtils.isTrimEmpty(blRef)) 
+		if (contractresource == null || StringUtils.isTrimEmpty(blRef))
 			return null;
-		
+
 		return billLadingRepository.findByResourceAndBlRef(contractresource, blRef);
 	}
 
@@ -43,7 +44,7 @@ public class BillLadingService {
 		billLadingRepository.delete(bl);
 	}
 
-	public Double getLoadTotalQty(Contractresource contractresource) {
+	public BigDecimal getLoadTotalQty(Contractresource contractresource) {
 		return billLadingRepository.getLoadTotalQty(contractresource);
 	}
 }

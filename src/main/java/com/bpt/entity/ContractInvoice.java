@@ -1,15 +1,28 @@
 package com.bpt.entity;
 
 import java.io.Serializable;
-import javax.persistence.*;
+import java.math.BigDecimal;
+import java.util.Date;
+
+import javax.persistence.Column;
+import javax.persistence.Entity;
+import javax.persistence.FetchType;
+import javax.persistence.GeneratedValue;
+import javax.persistence.GenerationType;
+import javax.persistence.Id;
+import javax.persistence.JoinColumn;
+import javax.persistence.ManyToOne;
+import javax.persistence.NamedQuery;
+import javax.persistence.Table;
+import javax.persistence.Temporal;
+import javax.persistence.TemporalType;
+import javax.persistence.Transient;
 
 import com.bpt.aop.history.BaseEntity;
 
-import java.util.Date;
-
 /**
  * The persistent class for the contract_invoice database table.
- * 
+ *
  */
 @Entity
 @Table(name = "contract_invoice")
@@ -21,7 +34,7 @@ public class ContractInvoice implements Serializable, BaseEntity {
 	@GeneratedValue(strategy = GenerationType.AUTO)
 	private Integer id;
 
-	private Double amount;
+	private BigDecimal amount;
 
 	@Column(name = "invoice_ref")
 	private String invoiceRef;
@@ -69,10 +82,10 @@ public class ContractInvoice implements Serializable, BaseEntity {
 
 	@Column(name = "counterparty_ref")
 	private String counterpartyRef;
-    
+
 	@Transient
-	private Double balAmount;
-	
+	private BigDecimal balAmount;
+
 	@ManyToOne(fetch = FetchType.EAGER)
 	@JoinColumn(name = "Payment_Role")
 	private Item paymentRole;
@@ -88,11 +101,11 @@ public class ContractInvoice implements Serializable, BaseEntity {
 		this.id = id;
 	}
 
-	public Double getAmount() {
+	public BigDecimal getAmount() {
 		return amount;
 	}
 
-	public void setAmount(Double amount) {
+	public void setAmount(BigDecimal amount) {
 		this.amount = amount;
 	}
 
@@ -208,11 +221,11 @@ public class ContractInvoice implements Serializable, BaseEntity {
 		this.paymentRole = paymentRole;
 	}
 
-	public Double getBalAmount() {
+	public BigDecimal getBalAmount() {
 		return balAmount;
 	}
 
-	public void setBalAmount(Double balAmount) {
+	public void setBalAmount(BigDecimal balAmount) {
 		this.balAmount = balAmount;
 	}
 
