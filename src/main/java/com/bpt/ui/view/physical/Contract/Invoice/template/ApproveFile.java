@@ -749,7 +749,7 @@ public class ApproveFile {
 				}
 			}
 			
-			if (blRef.length() > 1) {
+
 				Map<String, String> tmp = new HashMap<String, String>();
 				blTmpList.add(tmp);
 
@@ -758,7 +758,7 @@ public class ApproveFile {
 				
 				putParameterList(map, "chemical", tmp.get("subiterator_name"), chemicalList);
 				putParameterList(map, "physical", tmp.get("subiterator_name"), physicalList);
-			}
+			
 		}
 		
 		map.put("blList", blTmpList);
