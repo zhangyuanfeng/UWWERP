@@ -226,7 +226,7 @@ public class SelectDebetInvoiceWindow extends Window {
 					contractInvoice.getInvoiceType() == null ? null : contractInvoice.getInvoiceType().getName());
 			Label invoiceDetail = new Label(contractInvoice.getDetail());
 			Label counterParty = new Label(contractInvoice.getCounterpartyId().getCompanyName());
-			Label amount = new Label(NumberUtils.doubleToString(contractInvoice.getAmount()));
+			Label amount = new Label(contractInvoice.getAmount().toString());
 			Label currency = new Label(contractInvoice.getCurrency().getName());
 			Label id = new Label(contractInvoice.getId().toString());
 

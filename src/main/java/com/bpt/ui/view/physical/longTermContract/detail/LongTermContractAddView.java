@@ -1,5 +1,6 @@
 package com.bpt.ui.view.physical.longTermContract.detail;
 
+import java.math.BigDecimal;
 import java.util.Date;
 import java.util.List;
 
@@ -587,7 +588,7 @@ public class LongTermContractAddView extends CustomComponent implements BaseView
 			if (contractExpiredDateField.getValue() != null)
 				longTermContract.setContractExpiredDate(contractExpiredDateField.getValue());
 			
-			longTermContract.setQuantity(NumberUtils.parseDouble(quantityTxt.getValue()));
+			longTermContract.setQuantity(new BigDecimal(quantityTxt.getValue()));
 			
 			if (quantityUnitBox.getValue() != null)
 				longTermContract.setQuantityUnit((Item) quantityUnitBox.getValue());

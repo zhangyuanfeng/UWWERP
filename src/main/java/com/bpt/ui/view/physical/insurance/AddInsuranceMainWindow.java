@@ -331,8 +331,8 @@ public class AddInsuranceMainWindow extends Window {
 				ContractCostVo cost = (ContractCostVo) resourceCostValue.getValue();
 				insurance.setInsuranceCost(cost.getEntity());
 			}
-			insurance.setRatio(ratioValue.getValue() == null ||ratioValue.getValue().equals("")? new Double("0") : new Double(ratioValue.getValue()));
-			insurance.setFee(feeValue.getValue() == null ||feeValue.getValue().equals("")? new Double("0") : new Double(feeValue.getValue()));
+			insurance.setRatio(ratioValue.getValue() == null ||ratioValue.getValue().equals("")? new BigDecimal("0") : new BigDecimal(ratioValue.getValue()));
+			insurance.setFee(feeValue.getValue() == null ||feeValue.getValue().equals("")? new BigDecimal("0") : new BigDecimal(feeValue.getValue()));
 			insurance.setPaymentDate(paymentDateValue.getValue());
 			insurance.setStatus((Item) statusValue.getValue());
 
@@ -347,8 +347,8 @@ public class AddInsuranceMainWindow extends Window {
 		if (resourceCostValue.getValue() != null) {
 			ContractCostVo cost = (ContractCostVo) resourceCostValue.getValue();
 			BigDecimal amount_bd = new BigDecimal(0);
-			if (new BigDecimal(cost.getEntity().getAmount()).compareTo(new BigDecimal(0)) > 0) {
-				amount_bd = new BigDecimal(cost.getEntity().getAmount());
+			if (cost.getEntity().getAmount().compareTo(new BigDecimal(0)) > 0) {
+				amount_bd = cost.getEntity().getAmount();
 			} else {
 				return "0";
 			}

@@ -132,8 +132,8 @@ public class ViewPriceComponentDetailWindow extends Window {
 				ContractCostPriceDetail contractCostPriceDetail = new ContractCostPriceDetail();
 				contractCostPriceDetail.setResourcePrice(contractResourcePrice);
 				contractCostPriceDetail.setPriceIndex(priceIndex);
-				contractCostPriceDetail.setPriceIndexValue(NumberUtils.parseDouble(ActualValue.getValue()));
-				contractCostPriceDetail.setPriceIndexCalValue(NumberUtils.parseDouble(IndexValue.getValue()));
+				contractCostPriceDetail.setPriceIndexValue(new BigDecimal(ActualValue.getValue()));
+				contractCostPriceDetail.setPriceIndexCalValue(new BigDecimal(IndexValue.getValue()));
 
 				list.add(contractCostPriceDetail);
 			}
@@ -197,12 +197,12 @@ public class ViewPriceComponentDetailWindow extends Window {
 
 		PriceIndex priceIndexWMT = priceComponentService.findByComponentCode("WMT");
 
-		Double wmt  = 0D;
+		BigDecimal wmt  = new BigDecimal("0");
 		for (String quantityPeriod : quantityPeriods) {
 			ResourceComponent resourceComponent = resourceComponentService
 					.findByContractresourceAndComponentNameAndPriceComponent(contractResourcePrice.getContractResource(),
 							quantityPeriod, priceIndexWMT);
-			Double wmtTemp = 0D;
+			BigDecimal wmtTemp =  new BigDecimal("0");
 			if (resourceComponent != null) {
 				wmtTemp = resourceComponent.getValue();
 
@@ -212,7 +212,7 @@ public class ViewPriceComponentDetailWindow extends Window {
 					wmtTemp = resourceComponent.getValue();
 				}
 			}
-			wmt += wmtTemp;
+			wmt = wmt.add(wmtTemp);
 		}
 		
 
@@ -229,10 +229,10 @@ public class ViewPriceComponentDetailWindow extends Window {
 		ResourceComponent unitComponent = resourceComponentService
 				.findByContractresourceAndComponentNameAndPriceComponent(contractResourcePrice.getContractResource(),
 						ParameterPeriod, unitIndex);
-		Double DMT = 0D;
+		BigDecimal DMT = new BigDecimal("0");
 		if (unitComponent != null) {
-			DMT = (new BigDecimal(wmt * ((100 - unitComponent.getValue()) / 100)))
-					.setScale(3, BigDecimal.ROUND_HALF_UP).doubleValue();
+			DMT = wmt.multiply((new BigDecimal("100").subtract(unitComponent.getValue())).divide(new BigDecimal("100")))
+					.setScale(3, BigDecimal.ROUND_HALF_UP);
 		}
 
 		Object[] linesTypicalDMT = new Object[5];
@@ -249,7 +249,7 @@ public class ViewPriceComponentDetailWindow extends Window {
 				.findByContractresourceAndComponentNameAndPriceComponent(contractResourcePrice.getContractResource(),
 						ParameterPeriod, FeIndex);
 
-		Double Fe = FeComponent == null ? 0 : FeComponent.getValue();
+		BigDecimal Fe = FeComponent == null ? new BigDecimal("0") : FeComponent.getValue();
 
 		Object[] linesTypicalFe = new Object[5];
 		linesTypicalFe[0] = new Label("Fe");
@@ -313,7 +313,7 @@ public class ViewPriceComponentDetailWindow extends Window {
 						"Actual Value must be a decimal up to " + precision + " places precision"));
 
 			if (contractCostPriceDetail != null)
-				ActualValue.setValue(NumberUtils.doubleToString(contractCostPriceDetail.getPriceIndexValue()));
+				ActualValue.setValue(contractCostPriceDetail.getPriceIndexValue().toString());
 			else
 				ActualValue.setValue(NumberUtils.doubleToString(new Double(value.getRealValue())));
 

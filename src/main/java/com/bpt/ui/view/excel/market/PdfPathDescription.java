@@ -1,5 +1,7 @@
 package com.bpt.ui.view.excel.market;
 
+import java.math.BigDecimal;
+
 import com.bpt.entity.PriceIndex;
 
 public class PdfPathDescription {
@@ -13,7 +15,7 @@ public class PdfPathDescription {
 	private String[] nodes;
 
 	// 数值
-	private Double value;
+	private BigDecimal value;
 
 	public Integer getSpaceCount() {
 		return spaceCount;
@@ -31,11 +33,11 @@ public class PdfPathDescription {
 		this.nodes = nodes;
 	}
 
-	public Double getValue() {
+	public BigDecimal getValue() {
 		return value;
 	}
 
-	public void setValue(Double value) {
+	public void setValue(BigDecimal value) {
 		this.value = value;
 	}
 

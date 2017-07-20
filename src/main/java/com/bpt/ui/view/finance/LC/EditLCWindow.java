@@ -1,5 +1,6 @@
 package com.bpt.ui.view.finance.LC;
 
+import java.math.BigDecimal;
 import java.text.DecimalFormat;
 import java.text.SimpleDateFormat;
 import java.util.Date;
@@ -35,6 +36,7 @@ import com.bpt.ui.view.company.create.AfterInsertCompany;
 import com.bpt.ui.view.company.create.CreateCompanyWindowImpl;
 import com.bpt.ui.view.physical.Contract.BrowContractDetailWindow;
 import com.bpt.util.EnumUtil;
+import com.bpt.util.FormatUtil;
 import com.bpt.util.FtpFileReceiver;
 import com.bpt.util.NotificationUtil;
 import com.bpt.util.NumberUtils;
@@ -592,12 +594,12 @@ public class EditLCWindow extends Window {
 			} else if (lc.getStatus().getId() == eu.getId(LCStatus.issued)) {
 				Item updateToStatus = new Item();
 				String settlingAmtVal = settlingAmt.getValue().replace(",","");
-				Double s = Double.parseDouble(settlingAmtVal);
+				BigDecimal s = new BigDecimal(settlingAmtVal);
 				if (s.equals(lc.getSettlingAmt())) {
 					updateToStatus.setId(eu.getId(LCStatus.Expired));
 					lc.setStatus(updateToStatus);
 				}
-				lc.setSettledAmt(s + lc.getSettledAmt());
+				lc.setSettledAmt(s.add(lc.getSettledAmt()));
 
 				lc = lcService.save(lc);
 			}
@@ -683,7 +685,7 @@ public class EditLCWindow extends Window {
 			@Override
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
 				LcResourceMapping elementData = (LcResourceMapping) itemId;
-				return new Label(NumberUtils.doubleToString(elementData.getResource().getQuantity()));
+				return new Label(FormatUtil.formatBigDecimal(elementData.getResource().getQuantity()));
 
 			}
 		});
@@ -694,13 +696,13 @@ public class EditLCWindow extends Window {
 				LcResourceMapping elementData = (LcResourceMapping) itemId;
 
 				StringBuffer sb = new StringBuffer();
-				sb.append(NumberUtils.doubleToString(elementData.getQunatity()));
+				sb.append(FormatUtil.formatBigDecimal(elementData.getQunatity()));
 				if (elementData.getPositiveTolerance() != null)
-					sb.append(" ").append("+").append(NumberUtils.doubleToString(elementData.getPositiveTolerance()))
+					sb.append(" ").append("+").append(FormatUtil.formatBigDecimal(elementData.getPositiveTolerance()))
 					.append("%");
 				if (elementData.getNegativeTolerance() != null)
 					sb.append(elementData.getPositiveTolerance() == null ? " " : "/").append("-")
-					.append(NumberUtils.doubleToString(elementData.getNegativeTolerance())).append("%");
+					.append(FormatUtil.formatBigDecimal(elementData.getNegativeTolerance())).append("%");
 
 				return new Label(sb.toString());
 
@@ -711,7 +713,7 @@ public class EditLCWindow extends Window {
 			@Override
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
 				LcResourceMapping elementData = (LcResourceMapping) itemId;
-				return new Label(NumberUtils.doubleToString(elementData.getProvisionalPrice()));
+				return new Label(FormatUtil.formatBigDecimal((elementData.getProvisionalPrice())));
 
 			}
 		});
@@ -824,26 +826,26 @@ public class EditLCWindow extends Window {
 		}
 		if (lc.getUsanceDays() != null)
 			UsanceDaysLabel.setValue(lc.getUsanceDays().toString());
-		;
+		
 		if (lc.getPositiveTolerance() != null)
-			PositiveToleranceLabel.setValue(NumberUtils.doubleToString(lc.getPositiveTolerance()));
+			PositiveToleranceLabel.setValue(FormatUtil.formatBigDecimal(lc.getPositiveTolerance()));
 	
 		if (lc.getNegativeTolerance() != null)
-			NegativeToleranceLabel.setValue(NumberUtils.doubleToString(lc.getNegativeTolerance()));
-		;
+			NegativeToleranceLabel.setValue(FormatUtil.formatBigDecimal(lc.getNegativeTolerance()));
+		
 		if (lc.getDocPresentationDays() != null)
 			DocPresentationDaysLabel.setValue(lc.getDocPresentationDays().toString());
-		;
+		
 		PresentationLabel.setValue(lc.getPresentation());
-		;
+		
 		if (lc.getPresentationBasis() != null)
 			PresentationBasisLabel.setValue(lc.getPresentationBasis().getName());
 		PartialShipmentAllowedLabel.setValue(lc.getPartialShipmentAllowed());
-		;
+		
 		TranshipmentAllowedLabel.setValue(lc.getTranshipmentAllowed());
-		;
+		
 		LCAmountCalculationLabel.setValue(lc.getLcAmountCalculation());
-		AnnualInterestRateLabel.setValue(NumberUtils.doubleToString(lc.getAnnualInterestRate()));
+		AnnualInterestRateLabel.setValue(FormatUtil.formatBigDecimal(lc.getAnnualInterestRate()));
 		if (lc.getLatestShipmentDate() != null)
 			LatestShipmentDateLabel.setValue(sdf.format(lc.getLatestShipmentDate()));
 

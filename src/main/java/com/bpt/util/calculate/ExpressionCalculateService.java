@@ -255,7 +255,7 @@ public class ExpressionCalculateService {
 	}
 	
 
-	public Double getPrice(ContractResourcePrice contractResourcePrice, String ParameterPeriod) {
+	public BigDecimal getPrice(ContractResourcePrice contractResourcePrice, String ParameterPeriod) {
 
 		try {
 
@@ -301,7 +301,7 @@ public class ExpressionCalculateService {
 			String userexpression = contractResourcePrice.getComponentDetail();
 
 			if (StringUtils.isTrimEmpty(userexpression)) {
-				return 0D;
+				return new BigDecimal("0");
 			}
 
 			if (userexpression != null && userexpression.startsWith("-")) {
@@ -351,7 +351,7 @@ public class ExpressionCalculateService {
 
 			MathematicalElement result = expression2.evaluate(supOperatorManager, parameters);
 
-			return result.getRealValue();
+			return new BigDecimal(result.getRealValue());
 
 		} catch (ParsingException | EvalException e) {
 			// TODO Auto-generated catch block
@@ -361,7 +361,7 @@ public class ExpressionCalculateService {
 			e.printStackTrace();
 		}
 
-		return 0.0;
+		return new BigDecimal("0");
 	}
 
 	public Double getCostPriceDetailValue(ContractResourcePrice contractResourcePrice, String indexName) {

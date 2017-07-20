@@ -1,5 +1,6 @@
 package com.bpt.ui.view.physical.Contract.Parameter;
 
+import java.math.BigDecimal;
 import java.text.DecimalFormat;
 
 import javax.annotation.PostConstruct;
@@ -111,21 +112,21 @@ public class AddResourceComponentPenaltyWindow extends Window{
 				resourceComponentPenaltyy.setResourceComponent(resourceComponent);
 				
 				if(!greaterThanValue.getValue().equals("")){				
-				     resourceComponentPenaltyy.setGreaterThan(new Double(greaterThanValue.getValue()));
+				     resourceComponentPenaltyy.setGreaterThan(new BigDecimal(greaterThanValue.getValue()));
 				}
 				if(!lessThanValue.getValue().equals("")){
-				    resourceComponentPenaltyy.setLessThan(new Double(lessThanValue.getValue()));
+				    resourceComponentPenaltyy.setLessThan(new BigDecimal(lessThanValue.getValue()));
 				}
 				resourceComponentPenaltyy.setDetail(detailValue.getValue());
 				resourceComponentPenaltyService.save(resourceComponentPenaltyy);				
 			}else{//编辑
 				if(!greaterThanValue.getValue().equals("")){				
-				    resourceComponentPenalty.setGreaterThan(new Double(greaterThanValue.getValue()));
+				    resourceComponentPenalty.setGreaterThan(new BigDecimal(greaterThanValue.getValue()));
 				}else{
 					resourceComponentPenalty.setGreaterThan(null);
 				}
 				if(!lessThanValue.getValue().equals("")){	
-				    resourceComponentPenalty.setLessThan(new Double(lessThanValue.getValue()));
+				    resourceComponentPenalty.setLessThan(new BigDecimal(lessThanValue.getValue()));
 		        }else{
 					 resourceComponentPenalty.setLessThan(null);
 		        }

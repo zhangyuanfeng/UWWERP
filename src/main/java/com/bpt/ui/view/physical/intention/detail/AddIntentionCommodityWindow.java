@@ -1,5 +1,6 @@
 package com.bpt.ui.view.physical.intention.detail;
 
+import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Date;
@@ -655,11 +656,11 @@ public class AddIntentionCommodityWindow extends Window {
 		} else {
 			ResourceRef.setValue(ResourceOrBatch + resourceItem.getContract().getContractId());
 		}
-		QuantityValue.setValue(NumberUtils.doubleToString(resourceItem.getQuantity()));
+		QuantityValue.setValue(resourceItem.getQuantity().toString());
 		if (resourceItem.getTolerancePlus() != null)
-			TolerPlusValue.setValue(NumberUtils.doubleToString(resourceItem.getTolerancePlus()));
+			TolerPlusValue.setValue(resourceItem.getTolerancePlus().toString());
 		if (resourceItem.getToleranceMinus() != null)
-			TolerMinusValue.setValue(NumberUtils.doubleToString(resourceItem.getToleranceMinus()));
+			TolerMinusValue.setValue(resourceItem.getToleranceMinus().toString());
 
 		currencyValue.setValue(resourceItem.getCurrency());
 		unitValue.setValue(resourceItem.getUint());
@@ -971,13 +972,13 @@ public class AddIntentionCommodityWindow extends Window {
 		}
 
 		resourceItem.setCommodity((Commodity) BrandValue.getValue());
-		resourceItem.setQuantity(new Double(QuantityValue.getValue() == null || QuantityValue.getValue().equals("")
+		resourceItem.setQuantity(new BigDecimal(QuantityValue.getValue() == null || QuantityValue.getValue().equals("")
 				? "0" : QuantityValue.getValue()));
-		resourceItem.setBalQty(new Double(QuantityValue.getValue() == null || QuantityValue.getValue().equals("") ? "0"
+		resourceItem.setBalQty(new BigDecimal(QuantityValue.getValue() == null || QuantityValue.getValue().equals("") ? "0"
 				: QuantityValue.getValue()));
-		resourceItem.setTolerancePlus(new Double(TolerPlusValue.getValue() == null ? "0" : TolerPlusValue.getValue()));
+		resourceItem.setTolerancePlus(new BigDecimal(TolerPlusValue.getValue() == null ? "0" : TolerPlusValue.getValue()));
 		resourceItem
-				.setToleranceMinus(new Double(TolerMinusValue.getValue() == null ? "0" : TolerMinusValue.getValue()));
+				.setToleranceMinus(new BigDecimal(TolerMinusValue.getValue() == null ? "0" : TolerMinusValue.getValue()));
 
 		resourceItem.setResourceRef(resourceId);
 		resourceItem.setCurrency((Item) currencyValue.getValue());
@@ -1038,9 +1039,9 @@ public class AddIntentionCommodityWindow extends Window {
 		}
 
 	public int refreshCounterPartyResourceBal(Contractresource resource) {
-		Double useAmount = contractresourceService.findCounterPartyAmnout(resource);
+		BigDecimal useAmount = contractresourceService.findCounterPartyAmnout(resource);
 		if (useAmount != null) {
-			resource.setBalQty(resource.getQuantity() - useAmount);
+			resource.setBalQty(resource.getQuantity().subtract(useAmount));
 		} else {
 			resource.setBalQty(resource.getQuantity());
 		}
@@ -1068,8 +1069,8 @@ public class AddIntentionCommodityWindow extends Window {
 		} else {
 			ResourceOrBatch = "Batch Ref.: ";
 		}
-		TolerPlusValue.setValue(NumberUtils.doubleToString(resourceItem.getTolerancePlus()));
-		TolerMinusValue.setValue(NumberUtils.doubleToString(resourceItem.getToleranceMinus()));
+		TolerPlusValue.setValue(resourceItem.getTolerancePlus().toString());
+		TolerMinusValue.setValue(resourceItem.getToleranceMinus().toString());
 		ResourceRef.setValue(ResourceOrBatch + resourceItem.getContract().getContractId());
 
 		BrandValue.addValueChangeListener(e -> {

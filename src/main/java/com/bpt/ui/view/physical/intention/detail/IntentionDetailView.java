@@ -1,6 +1,7 @@
 package com.bpt.ui.view.physical.intention.detail;
 
 import java.io.ByteArrayInputStream;
+import java.math.BigDecimal;
 import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.HashMap;
@@ -57,6 +58,7 @@ import com.bpt.ui.view.physical.Contract.ContractDetail;
 import com.bpt.ui.view.physical.Contract.ContractView;
 import com.bpt.ui.view.physical.intention.IntentionView;
 import com.bpt.util.ERPPanel;
+import com.bpt.util.FormatUtil;
 import com.bpt.util.FtpFileReceiver;
 import com.bpt.util.NotificationUtil;
 import com.bpt.util.NumberUtils;
@@ -114,7 +116,7 @@ public class IntentionDetailView extends CustomComponent {
 	private RuntimeService runtimeService;
 	@Autowired
 	private CompanyTeamService companyTeamService;
-	
+
 	private Contract contract;
 	private TextField intentionRef;
 	private OptionGroup roleValueBox;
@@ -188,7 +190,6 @@ public class IntentionDetailView extends CustomComponent {
 	// 配置文件列表
 	private BeanItemContainer<ContractEventFile> contractEventFileContainer = new BeanItemContainer<ContractEventFile>(
 			ContractEventFile.class);
-	
 
 	public IntentionDetailView(@Autowired ApplicationContext context) {
 		contractService = context.getBean(ContractService.class);
@@ -210,9 +211,9 @@ public class IntentionDetailView extends CustomComponent {
 		resourceComponentService = context.getBean(ResourceComponentService.class);
 
 		commodityTypicalValueService = context.getBean(CommodityTypicalValueService.class);
-		
-		companyTeamService= context.getBean(CompanyTeamService.class);
-		
+
+		companyTeamService = context.getBean(CompanyTeamService.class);
+
 		setCaption("Offer");
 	}
 
@@ -231,8 +232,8 @@ public class IntentionDetailView extends CustomComponent {
 		});
 		// 保存意向主项信息
 		submitBtn.addClickListener(e -> {
-		   if(!judge()){
-				return; 
+			if (!judge()) {
+				return;
 			}
 			submit();
 			buildInfo();
@@ -269,11 +270,10 @@ public class IntentionDetailView extends CustomComponent {
 
 		});
 
-		cancelPost.addClickListener(e->{
+		cancelPost.addClickListener(e -> {
 			OfferPostCancelMessagBox();
 		});
-		
-		
+
 		// 审批
 		postBtn.addClickListener(e -> {
 			// 先判断是否有资源
@@ -286,7 +286,8 @@ public class IntentionDetailView extends CustomComponent {
 			contract.setContractDate(new Date());
 			contractService.save(contract);
 
-			List<Task> taskList = taskService.createTaskQuery().processVariableValueEquals("eventType", "Contract").processDefinitionKey("IntentionConfirm")
+			List<Task> taskList = taskService.createTaskQuery().processVariableValueEquals("eventType", "Contract")
+					.processDefinitionKey("IntentionConfirm")
 					.processVariableValueEquals("eventId", new Integer(contract.getId()).toString()).list();
 			for (Task task : taskList) {
 				Map<String, String> processInsteanceVariables = new HashMap<>();
@@ -296,10 +297,10 @@ public class IntentionDetailView extends CustomComponent {
 				taskService.complete(task.getId());
 			}
 
-			if(taskList.size() == 0){
+			if (taskList.size() == 0) {
 				ProcessDefinition processDefintition = repositoryService.createProcessDefinitionQuery()
 						.processDefinitionKey("IntentionConfirm").latestVersion().singleResult();
-	
+
 				Map<String, String> variables = new HashMap<String, String>();
 				variables.put("costCenter", contract.getCostCenter().getCostCenterCode());
 				variables.put("eventType", "Contract");
@@ -308,7 +309,6 @@ public class IntentionDetailView extends CustomComponent {
 				variables.put("eventId", new Integer(contract.getId()).toString());
 				formService.submitStartFormData(processDefintition.getId(), variables);
 			}
-
 
 			UI.getCurrent().getNavigator().navigateTo(IntentionView.INTENTION_VIEW);
 			IntentionView view = (IntentionView) UI.getCurrent().getNavigator().getCurrentView();
@@ -345,9 +345,9 @@ public class IntentionDetailView extends CustomComponent {
 			Contractresource resourceItem = new Contractresource();
 			// addIntentionCommodityWindow.setWidth("1000");
 			resourceItem.setContract(contract);
-			resourceItem.setQuantity((double) 0);
-			resourceItem.setTolerancePlus(10.0);
-			resourceItem.setToleranceMinus(10.0);
+			resourceItem.setQuantity(new BigDecimal("0"));
+			resourceItem.setTolerancePlus(new BigDecimal("10.0"));
+			resourceItem.setToleranceMinus(new BigDecimal("10.0"));
 			addIntentionCommodityWindow.initNewData(resourceItem);
 			UI.getCurrent().addWindow(addIntentionCommodityWindow);
 			// 刷新
@@ -402,7 +402,7 @@ public class IntentionDetailView extends CustomComponent {
 
 		deleteBtn = new Button(StringConstants.DELETE);
 		deleteBtn.addStyleName("erp-btn erp-primary");
-		
+
 		cancelPost = new Button(StringConstants.Cancel_Post);
 		cancelPost.addStyleName("erp-btn erp-primary");
 
@@ -500,7 +500,7 @@ public class IntentionDetailView extends CustomComponent {
 		traderBox.setItemCaptionMode(ItemCaptionMode.PROPERTY);
 		traderBox.setItemCaptionPropertyId("userid");
 		infoGrid.addComponent(traderBox, 3, 1);
-		
+
 		// Counterparty
 		Label priceCenterLabel = new Label(StringConstants.ProfitCenter);
 		priceCenterLabel.addStyleName("erp-form-label");
@@ -512,7 +512,8 @@ public class IntentionDetailView extends CustomComponent {
 		CompanyDepartment psu = new CompanyDepartment();
 		psu.setId(ItemConstants.Business_Department);
 		List<CompanyTeam> priceCenterValueList = companyTeamService.findByDepartment(psu);
-		BeanItemContainer<CompanyTeam> priceCenterValueContainer = new BeanItemContainer<CompanyTeam>(CompanyTeam.class);
+		BeanItemContainer<CompanyTeam> priceCenterValueContainer = new BeanItemContainer<CompanyTeam>(
+				CompanyTeam.class);
 		priceCenterValueContainer.addAll(priceCenterValueList);
 		profitCenterBox.setContainerDataSource(priceCenterValueContainer);
 		profitCenterBox.setItemCaptionMode(ItemCaptionMode.PROPERTY);
@@ -540,7 +541,8 @@ public class IntentionDetailView extends CustomComponent {
 			} else {
 				User user = (User) e.getProperty().getValue();
 
-				List<CompanyTeam> teamList = userMemberService.findTeamByUserAndDepartmentName(user, "Operation Department");
+				List<CompanyTeam> teamList = userMemberService.findTeamByUserAndDepartmentName(user,
+						"Operation Department");
 
 				TeamContainer.removeAllItems();
 				TeamContainer.addAll(teamList);
@@ -668,10 +670,10 @@ public class IntentionDetailView extends CustomComponent {
 			infoPanel.addHeaderBtns(editBtn);
 			infoPanel.addHeaderBtns(postBtn);
 			infoPanel.addFooterCompents(commAdd, "left");
-		} else if(contract.getStatusId() != null
-				&& contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_IntentionPosted){
+		} else if (contract.getStatusId() != null
+				&& contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_IntentionPosted) {
 			infoPanel.addHeaderBtns(cancelPost);
-		}else {
+		} else {
 			// actionLayout.setVisible(false);
 		}
 	}
@@ -797,10 +799,10 @@ public class IntentionDetailView extends CustomComponent {
 		if (contract.getStatusId() != null)
 			statusValueLabel.setValue(contract.getStatusId().getStatusName());
 
-		if (contract.getOfferCounterparty() != null){
+		if (contract.getOfferCounterparty() != null) {
 			counterpartyLLabel.setValue(contract.getOfferCounterparty().getCompanyName());
 		}
-		if (contract.getProfitCenter()!= null)
+		if (contract.getProfitCenter() != null)
 			profitCenterLabel.setValue(contract.getProfitCenter().getName());
 		if (contract.getCostCenter() != null)
 			costCenterLabel.setValue(contract.getCostCenter().getName());
@@ -838,9 +840,9 @@ public class IntentionDetailView extends CustomComponent {
 			roleLLabel.setValue("");
 		}
 
-		if (contract.getProfitCenter()!= null)
+		if (contract.getProfitCenter() != null)
 			profitCenterLabel.setValue(contract.getProfitCenter().getName());
-		
+
 		if (contract.getStatusId() != null)
 			statusValueLabel.setValue(contract.getStatusId().getStatusName());
 
@@ -853,7 +855,6 @@ public class IntentionDetailView extends CustomComponent {
 		if (contract.getCostCenter() != null)
 			costCenterLabel.setValue(contract.getCostCenter().getName());
 
-		
 		if (contract.getOfferDate() != null) {
 			// 时间格式加上“hh:MM:ss”时，显示的并不是数据库里的时间，暂时屏蔽，只显示到日
 			SimpleDateFormat formate = new SimpleDateFormat("yyyy-MM-dd ", Locale.US);
@@ -877,7 +878,6 @@ public class IntentionDetailView extends CustomComponent {
 		}
 
 		buildFileUpload(contract);
-		
 
 	}
 
@@ -917,7 +917,7 @@ public class IntentionDetailView extends CustomComponent {
 
 		paymentTermBox.setValue(contract.getPaymentTermId());
 		brokerBox.setValue(contract.getBroker());
-		
+
 		profitCenterBox.setValue(contract.getProfitCenter());
 	}
 
@@ -930,7 +930,7 @@ public class IntentionDetailView extends CustomComponent {
 	}
 
 	// 主项中点击提交的方法
-	public void submit() {		
+	public void submit() {
 		contract = getContract();
 		contract.setContractId(intentionRef.getValue());
 		contract.setRoleId((Item) roleValueBox.getValue());
@@ -973,13 +973,13 @@ public class IntentionDetailView extends CustomComponent {
 
 		ContractShipmentEvent createEvent = new ContractShipmentEvent();
 		createEvent.setContract(contract);
-		
+
 		Item contractEvent = new Item();
 		contractEvent.setId(ItemConstants.ITEM_CONTRACT);
 
-		ContractShipmentEvent contractShipEvent = contractShipmentEventService
-				.findByContractAndEventId(contract, contractEvent);
-		if(contractShipEvent==null){
+		ContractShipmentEvent contractShipEvent = contractShipmentEventService.findByContractAndEventId(contract,
+				contractEvent);
+		if (contractShipEvent == null) {
 			createEvent.setEventId(contractEvent);
 			createEvent.setEventName("Contract Create");
 			createEvent.setCreateBy(getCurrentUser());
@@ -987,7 +987,7 @@ public class IntentionDetailView extends CustomComponent {
 			createEvent.setParamenterUpdateNeed(1);
 			contractShipEvent = contractShipmentEventService.save(createEvent, null);
 		}
-		
+
 		// 查询当前意向的确定邮件附件
 		List<ContractEventFile> fileList = contractEventFileService.findByEventLinkTypeAndEventLinkId("Offer",
 				contract.getId());
@@ -1006,23 +1006,23 @@ public class IntentionDetailView extends CustomComponent {
 					.findByCommodity(resourceItem.getCommodity());
 
 			// boolean water = false;
-			Double waterValue = 0.0;
+			BigDecimal waterValue = new BigDecimal("0");
 			// 典型值
 			for (CommodityTypicalValue typicalValue : typicalValueList) {
 				ResourceComponent resourcecomponent = new ResourceComponent();
 				resourcecomponent.setContractresource(resourceItem);
 				resourcecomponent.setEvent(contractShipEvent);
 				resourcecomponent.setPriceComponent(typicalValue.getPriceComponent());
-				resourcecomponent.setValue(new Double(typicalValue.getStandardValue()));
+				resourcecomponent.setValue(new BigDecimal(typicalValue.getStandardValue()));
 				if (typicalValue.getMinValue() != null)
-					resourcecomponent.setMinValue(new Double(typicalValue.getMinValue()));
+					resourcecomponent.setMinValue(new BigDecimal(typicalValue.getMinValue()));
 				if (typicalValue.getMaxValue() != null)
-					resourcecomponent.setMaxValue(new Double(typicalValue.getMaxValue()));
+					resourcecomponent.setMaxValue(new BigDecimal(typicalValue.getMaxValue()));
 				resourcecomponent.setComponentName("Contract Value");
 				resourceComponentService.save(resourcecomponent);
 				if (typicalValue.getPriceComponent().getId() == ItemConstants.PRICE_INDEX_Moisture) {
 					// water = true;
-					waterValue = new Double(typicalValue.getStandardValue());
+					waterValue = new BigDecimal(typicalValue.getStandardValue());
 				}
 			}
 			// 重量
@@ -1033,22 +1033,31 @@ public class IntentionDetailView extends CustomComponent {
 				PriceIndex DMT = priceComponentService.findById(ItemConstants.PRICE_INDEX_DMT);
 				resourcecomponentDMT.setEvent(contractShipEvent);
 				resourcecomponentDMT.setPriceComponent(DMT);
-				Double DMTValue = resourceItem.getQuantity();
+				BigDecimal DMTValue = resourceItem.getQuantity();
 				resourcecomponentDMT.setValue(DMTValue);
 				resourcecomponentDMT.setComponentName("Contract Value");
-				resourcecomponentDMT.setMaxValue(DMTValue * (100 + resourceItem.getTolerancePlus()) / 100);
-				resourcecomponentDMT.setMinValue(DMTValue * (100 - resourceItem.getToleranceMinus()) / 100);
+				resourcecomponentDMT
+						.setMaxValue(DMTValue.multiply(new BigDecimal("100").add(resourceItem.getTolerancePlus()))
+								.divide(new BigDecimal("100")));
+				resourcecomponentDMT
+						.setMinValue(DMTValue.multiply(new BigDecimal("100").subtract(resourceItem.getToleranceMinus()))
+								.divide(new BigDecimal(" 100")));
 				resourceComponentService.save(resourcecomponentDMT);
 
-				Double WMTValue = DMTValue * 100 / (100 - waterValue);
+				BigDecimal WMTValue = DMTValue.multiply(new BigDecimal("100"))
+						.divide(new BigDecimal("100").subtract(waterValue));
 				ResourceComponent resourcecomponentWMT = new ResourceComponent();
 				resourcecomponentWMT.setContractresource(resourceItem);
 				resourcecomponentWMT.setEvent(contractShipEvent);
 				resourcecomponentWMT.setPriceComponent(WMT);
 				resourcecomponentWMT.setValue(WMTValue);
 				resourcecomponentWMT.setComponentName("Contract Value");
-				resourcecomponentWMT.setMaxValue(WMTValue * (100 + resourceItem.getTolerancePlus()) / 100);
-				resourcecomponentWMT.setMinValue(WMTValue * (100 - resourceItem.getToleranceMinus()) / 100);
+				resourcecomponentWMT
+						.setMaxValue(WMTValue.multiply(new BigDecimal("100").add(resourceItem.getTolerancePlus()))
+								.divide(new BigDecimal("100")));
+				resourcecomponentWMT
+						.setMinValue(WMTValue.multiply(new BigDecimal("100").subtract(resourceItem.getToleranceMinus()))
+								.divide(new BigDecimal("100")));
 				resourceComponentService.save(resourcecomponentWMT);
 
 			} else if (resourceItem.getUint().getName().equals("WMT")) {
@@ -1058,12 +1067,17 @@ public class IntentionDetailView extends CustomComponent {
 				PriceIndex DMT = priceComponentService.findById(ItemConstants.PRICE_INDEX_DMT);
 				resourcecomponentDMT.setEvent(contractShipEvent);
 				resourcecomponentDMT.setPriceComponent(DMT);
-				Double WMTValue = resourceItem.getQuantity();
-				Double DMTValue = WMTValue * (100 - waterValue) / 100;
+				BigDecimal WMTValue = resourceItem.getQuantity();
+				BigDecimal DMTValue = WMTValue.multiply(new BigDecimal("100").subtract(waterValue))
+						.divide(new BigDecimal("100"));
 				resourcecomponentDMT.setValue(DMTValue);
 				resourcecomponentDMT.setComponentName("Contract Value");
-				resourcecomponentDMT.setMaxValue(DMTValue * (100 + resourceItem.getTolerancePlus()) / 100);
-				resourcecomponentDMT.setMinValue(DMTValue * (100 - resourceItem.getToleranceMinus()) / 100);
+				resourcecomponentDMT
+						.setMaxValue(DMTValue.multiply(new BigDecimal("100").add(resourceItem.getTolerancePlus()))
+								.divide(new BigDecimal("100")));
+				resourcecomponentDMT
+						.setMinValue(DMTValue.multiply(new BigDecimal("100").subtract(resourceItem.getToleranceMinus()))
+								.divide(new BigDecimal("100")));
 				resourceComponentService.save(resourcecomponentDMT);
 
 				ResourceComponent resourcecomponentWMT = new ResourceComponent();
@@ -1072,8 +1086,12 @@ public class IntentionDetailView extends CustomComponent {
 				resourcecomponentWMT.setPriceComponent(WMT);
 				resourcecomponentWMT.setComponentName("Contract Value");
 				resourcecomponentWMT.setValue(WMTValue);
-				resourcecomponentWMT.setMaxValue(WMTValue * (100 + resourceItem.getTolerancePlus()) / 100);
-				resourcecomponentWMT.setMinValue(WMTValue * (100 - resourceItem.getToleranceMinus()) / 100);
+				resourcecomponentWMT
+						.setMaxValue(WMTValue.multiply(new BigDecimal("100").add(resourceItem.getTolerancePlus()))
+								.divide(new BigDecimal("100")));
+				resourcecomponentWMT
+						.setMinValue(WMTValue.multiply(new BigDecimal("100").subtract(resourceItem.getToleranceMinus()))
+								.divide(new BigDecimal("100")));
 				resourceComponentService.save(resourcecomponentWMT);
 			}
 		}
@@ -1147,11 +1165,10 @@ public class IntentionDetailView extends CustomComponent {
 
 				Label Quantity = new Label(StringConstants.QUANTITY);
 				Quantity.addStyleName("erp-control-label");
-				Label QuantityValue = new Label(NumberUtils.doubleToString(new Double(resourceItem.getQuantity())));
+				Label QuantityValue = new Label(FormatUtil.formatBigDecimal(resourceItem.getQuantity()));
 				QuantityValue.addStyleName("erp-form-control");
-				Label Tolerance = new Label(
-						"+" + NumberUtils.doubleToString(new Double(resourceItem.getTolerancePlus())) + "%/-"
-								+ NumberUtils.doubleToString(new Double(resourceItem.getToleranceMinus())) + "%");
+				Label Tolerance = new Label("+" + FormatUtil.formatBigDecimal(resourceItem.getTolerancePlus()) + "%/-"
+						+ FormatUtil.formatBigDecimal(resourceItem.getToleranceMinus()) + "%");
 				Tolerance.addStyleName("erp-form-control");
 				commodityInfo.addComponent(Quantity, 0, 2);
 				commodityInfo.addComponent(QuantityValue, 1, 2);
@@ -1335,7 +1352,7 @@ public class IntentionDetailView extends CustomComponent {
 			// 意向确认日期布局
 			VerticalLayout topLayout = new VerticalLayout();
 			topLayout.setSpacing(true);
-			
+
 			GridLayout offConfirmDateGrid = new GridLayout(4, 1);
 			offConfirmDateGrid.addStyleName("erp-form-view");
 			offConfirmDateGrid.setSizeUndefined();
@@ -1346,7 +1363,7 @@ public class IntentionDetailView extends CustomComponent {
 			offConfirmDateGrid.setSpacing(true);
 			offConfirmDateGrid.removeStyleName("erp-form-view");
 			offConfirmDateGrid.addStyleName("erp-form");
-			
+
 			Label offerConfirmDateLabel = new Label(StringConstants.OFFER_CONFIRMATION_DATE);
 			offerConfirmDateLabel.addStyleName("erp-control-label");
 			offConfirmDateGrid.addComponent(offerConfirmDateLabel, 0, 0);
@@ -1359,11 +1376,11 @@ public class IntentionDetailView extends CustomComponent {
 				offerConfirmDateField.setValue(contract.getOfferConfirmationDate());
 			}
 			offConfirmDateGrid.addComponent(offerConfirmDateField, 1, 0);
-	
+
 			Button confirmBtn = new Button(StringConstants.SAVE);
 			confirmBtn.addStyleName("erp-btn erp-dark erp-mr-5");
 			offConfirmDateGrid.addComponent(confirmBtn, 2, 0, 3, 0);
-	
+
 			confirmBtn.addClickListener(e -> {
 				if (offerConfirmDateField.getValue() == null) {
 					offerConfirmDateField.setValue(new Date());
@@ -1374,9 +1391,9 @@ public class IntentionDetailView extends CustomComponent {
 					contractService.save(contract);
 					NotificationUtil.success("Save successfully!");
 				}
-	
+
 			});
-	
+
 			topLayout.addComponent(offConfirmDateGrid);
 			fileLayout.addComponent(topLayout);
 		}
@@ -1544,11 +1561,11 @@ public class IntentionDetailView extends CustomComponent {
 		if (!resourceItem.getContract().getRoleId().getId().equals(ItemConstants.ITEM_ROLE_BUYER)) {
 
 			if (resourceItem.getCounterpartyResource() != null) {
-				Double useAmount = contractresourceService
+				BigDecimal useAmount = contractresourceService
 						.findCounterPartyAmnout(resourceItem.getCounterpartyResource());
 				if (useAmount != null) {
 					resourceItem.getCounterpartyResource()
-							.setBalQty(resourceItem.getCounterpartyResource().getQuantity() - useAmount);
+							.setBalQty(resourceItem.getCounterpartyResource().getQuantity().subtract(useAmount));
 				} else {
 					resourceItem.getCounterpartyResource()
 							.setBalQty(resourceItem.getCounterpartyResource().getQuantity());
@@ -1621,8 +1638,8 @@ public class IntentionDetailView extends CustomComponent {
 		// 克隆后刷新页面
 		refreshCommodity();
 	}
-	
-	private boolean judge(){
+
+	private boolean judge() {
 		if (roleValueBox.getValue() == null || roleValueBox.getValue().equals("")) {
 			NotificationUtil.show("Role can not be null");
 			return false;
@@ -1646,20 +1663,20 @@ public class IntentionDetailView extends CustomComponent {
 			NotificationUtil.show("OfferDate can not be null");
 			return false;
 		}
-		/*if (operationUserBox.getValue() == null) {
-			NotificationUtil.show("Operation User can not be null");
-			return;
-		}*/
-		
+		/*
+		 * if (operationUserBox.getValue() == null) {
+		 * NotificationUtil.show("Operation User can not be null"); return; }
+		 */
+
 		if (operationUserBox.getValue() == null) {
 			NotificationUtil.show("Operation User can not be null");
 			return false;
 		}
 
 		return true;
-		
+
 	}
-	
+
 	public void OfferPostCancelMessagBox() {
 		// 消息提示框
 		MessageBox box = new MessageBox();
@@ -1673,22 +1690,22 @@ public class IntentionDetailView extends CustomComponent {
 					.processVariableValueEquals("eventId", new Integer(contract.getId()).toString()).list();
 			boolean cancelPostFlag = true;
 			for (Task task : taskList) {
-				if(task.getName().equalsIgnoreCase("Team Leader Approve")){
+				if (task.getName().equalsIgnoreCase("Team Leader Approve")) {
 					runtimeService.messageEventReceived("cancelMessage", task.getExecutionId());
-				}else{
+				} else {
 					cancelPostFlag = false;
 				}
 			}
-			if(cancelPostFlag){
+			if (cancelPostFlag) {
 				ContractStatus cs = new ContractStatus();
 				cs.setId(ItemConstants.CONTRACT_STATUS_IntentionDraft);
 				contract.setStatusId(cs);
 				contractService.save(contract);
-				
+
 				UI.getCurrent().getNavigator().navigateTo(IntentionView.INTENTION_VIEW);
 				IntentionView view = (IntentionView) UI.getCurrent().getNavigator().getCurrentView();
 				view.refresh();
-			}else{
+			} else {
 				NotificationUtil.error("Team Leader has approval this offer. Can't cancel the approval loop.");
 			}
 
@@ -1698,5 +1715,5 @@ public class IntentionDetailView extends CustomComponent {
 		});
 		UI.getCurrent().addWindow(box);
 	}
-	
+
 }

@@ -299,8 +299,8 @@ public class BuyInsuranceWindow extends Window {
 			if (resourceInvoiceValue.getValue() != null) {
 				insurance.setInvoice((ContractInvoice) resourceInvoiceValue.getValue());
 			}
-			insurance.setRatio(NumberUtils.parseDouble(ratioValue.getValue()));
-			insurance.setFee(NumberUtils.parseDouble(feeValue.getValue()));
+			insurance.setRatio(new BigDecimal(ratioValue.getValue()));
+			insurance.setFee(new BigDecimal(feeValue.getValue()));
 			insurance.setPaymentDate(paymentDateValue.getValue());
 			insurance.setStatus((Item) statusValue.getValue());
 
@@ -316,8 +316,8 @@ public class BuyInsuranceWindow extends Window {
 		if (resourceInvoiceValue.getValue() != null) {
 			ContractInvoice  invoice = (ContractInvoice) resourceInvoiceValue.getValue();
 			BigDecimal amount_bd = new BigDecimal(0);
-			if (invoice.getAmount() != null && new BigDecimal(invoice.getAmount()).compareTo(new BigDecimal(0)) > 0) {
-				amount_bd = new BigDecimal(invoice.getAmount());
+			if (invoice.getAmount() != null && invoice.getAmount().compareTo(new BigDecimal(0)) > 0) {
+				amount_bd = invoice.getAmount();
 			} else {
 				return "0.0";
 			}
