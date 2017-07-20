@@ -8,6 +8,7 @@ import org.springframework.stereotype.Service;
 import com.bpt.entity.Contractresource;
 import com.bpt.entity.Ladingbill;
 import com.bpt.repository.BillLadingRepository;
+import com.bpt.util.StringUtils;
 
 @Service
 public class BillLadingService {
@@ -24,6 +25,9 @@ public class BillLadingService {
 	};
 
 	public Ladingbill findByResourceAndBlRef(Contractresource contractresource, String blRef) {
+		if (contractresource == null || StringUtils.isTrimEmpty(blRef)) 
+			return null;
+		
 		return billLadingRepository.findByResourceAndBlRef(contractresource, blRef);
 	}
 

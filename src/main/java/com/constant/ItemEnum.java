@@ -78,6 +78,7 @@ public class ItemEnum {
 	public Content CONTRACT_EVENT_MOVEMENT = new Content ("Vessel Movement","Contract Event");
 
 	
+
 	public Content LOI = new Content ("LOI", "Contract Event");
 	public Content CONTRACT_CREATE = new Content ("Contract Create", "Contract Event");
 
@@ -142,6 +143,9 @@ public class ItemEnum {
 	
 	// Contract Role
 	public Content CONTRACT_ROLE_SELLER = new Content("Sell","Contract Role");
+
+	// Price Component Type
+	public Content COMMODITY_COMPONENT = new Content ("Commodity Component","Price Component Type");
 	
 	@Autowired
 	private ItemService itemSvc;

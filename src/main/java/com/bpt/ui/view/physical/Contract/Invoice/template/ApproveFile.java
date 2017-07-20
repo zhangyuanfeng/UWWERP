@@ -36,6 +36,7 @@ import com.bpt.service.ContractCostDetailService;
 import com.bpt.service.ContractInvoiceDetailService;
 import com.bpt.service.ContractInvoiceOffsetService;
 import com.bpt.service.ContractShipmentEventService;
+import com.bpt.service.ContractresourcePriceService;
 import com.bpt.service.ResourceComponentService;
 import com.bpt.util.NumberUtils;
 import com.bpt.util.ObjectUtils;
@@ -58,6 +59,9 @@ public class ApproveFile {
 	private ResourceComponentService resourceComponentService;
 	@Autowired
 	private ContractInvoiceOffsetService contractInvoiceOffsetService;
+
+	@Autowired
+	private ContractresourcePriceService contractresourcePriceService;
 	
 	public Map<String, Object> getConfig(ContractInvoice invoice) {
 

@@ -104,6 +104,10 @@ public class ResourceComponentService {
 		return resourceComponentRepository.findByBlAndComponentType(bl, componentType);
 	}
 	
+	public List<ResourceComponent> findByBlAndPriceComponent(Ladingbill bl, PriceIndex priceComponent) {
+		return resourceComponentRepository.findByBlAndPriceComponent(bl, priceComponent);
+	}
+	
 	public List<ResourceComponent> findByContractresourceAndComponentTypeAndComponentName(Contractresource contractresource, Item componentType,
 			String componentName) {
 		componentName = componentName == null ? "" : componentName.toLowerCase();
