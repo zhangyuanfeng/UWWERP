@@ -3,8 +3,10 @@ package com.bpt.ui.view.physical.Contract.Parameter;
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.HashMap;
 import java.util.Iterator;
 import java.util.List;
+import java.util.Map;
 
 import javax.annotation.PostConstruct;
 
@@ -29,9 +31,11 @@ import com.bpt.service.PriceIndexService;
 import com.bpt.service.ResourceComponentService;
 import com.bpt.ui.component.ERPPanel;
 import com.bpt.util.NotificationUtil;
+import com.bpt.util.ObjectUtils;
 import com.bpt.util.StringUtils;
 import com.constant.ItemConstants;
 import com.constant.StringConstants;
+import com.ctc.wstx.util.StringUtil;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.ui.Button;
 import com.vaadin.ui.ComboBox;
@@ -78,6 +82,8 @@ public class BLParameter extends CustomComponent {
 	private List<TextField> dmtTextFields = new ArrayList<>();
 	private List<TextField> wmtTextFields = new ArrayList<>();
 	private List<TextField> moistureTextFields = new ArrayList<>();
+	
+	private Map<String, TextField> nameMap = new HashMap<String, TextField>();
 	
 	private ResourceParameter resourceParameter;
 
@@ -170,19 +176,14 @@ public class BLParameter extends CustomComponent {
 			for(ResourceComponent thisResourceComponent : this.resourceComponents){
 				if(resourceComponent.getBl().getId() == thisResourceComponent.getBl().getId()){
 					return;
+				}else{
+					break;
 				}
-				if(resourceComponent.getPriceComponent().getId() == thisResourceComponent.getPriceComponent().getId()){
-					if(resourceComponent.getEvent()==null&&thisResourceComponent.getEvent()==null){
-						if(resourceComponent.getDisportDeclaration()==null&&thisResourceComponent.getDisportDeclaration()==null){
-							System.out.println("priceComponent:"+resourceComponent.getPriceComponent().getComponentName());
-							System.out.println("priceComponentValue:"+thisResourceComponent.getValue());
-							if(thisResourceComponent.getValue()==null){
-								thisResourceComponent.setValue(resourceComponent.getValue());
-								break;
-							}
-						}
-					}
-				}
+			}
+			String name = resourceComponent.getComponentName().substring(resourceComponent.getComponentName().indexOf("|")+1);
+			TextField textField = nameMap.get(name+"|"+resourceComponent.getPriceComponent().getId());
+			if(textField!=null&&ObjectUtils.isEmpty(textField.getValue())){
+				textField.setValue(resourceComponent.getValue().toString());
 			}
 		}
 	}
@@ -316,6 +317,8 @@ public class BLParameter extends CustomComponent {
 				if (isUpdateDwt) {
 					updateDmt(priceIndex, textField);
 				}
+				String name = propertyName.substring(propertyName.indexOf("|")+1);
+				nameMap.put(name+"|"+resourceComponent.getPriceComponent().getId(), textField);
 				return textField;
 			}
 		});
@@ -355,8 +358,11 @@ public class BLParameter extends CustomComponent {
 						resourceComponent.setComponentName(pName);
 
 					}
-
-					return buildTextField(resourceComponent, pName);
+					
+					TextField textField = buildTextField(resourceComponent, pName);
+					String name = resourceComponent.getComponentName().substring(resourceComponent.getComponentName().indexOf("|")+1);
+					nameMap.put(name+"|"+resourceComponent.getPriceComponent().getId(), textField);
+					return textField;
 				}
 			});
 
@@ -394,8 +400,10 @@ public class BLParameter extends CustomComponent {
 								resourceComponent.setValue(resourcecomponentEventCIQ.getValue());
 							}
 						}
-
-						return buildTextField(resourceComponent, ppName);
+						TextField textField = buildTextField(resourceComponent, ppName);
+						String name = resourceComponent.getComponentName().substring(resourceComponent.getComponentName().indexOf("|")+1);
+						nameMap.put(name+"|"+resourceComponent.getPriceComponent().getId(), textField);
+						return textField;
 					}
 				});
 			}
@@ -428,6 +436,8 @@ public class BLParameter extends CustomComponent {
 	private void initTable(Contractresource resource, Ladingbill ladingbill) {
 		createPriceIndex();
 
+		nameMap.clear();
+		
 		// 生成装港列
 		createLoadColumn(resource, ladingbill);
 
