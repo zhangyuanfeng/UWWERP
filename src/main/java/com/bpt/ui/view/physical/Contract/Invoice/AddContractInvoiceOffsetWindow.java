@@ -113,11 +113,11 @@ public class AddContractInvoiceOffsetWindow extends Window {
 				if (contractInvo.getId().equals(this.contractInvoice.getId()))
 					continue;
 				// Offset发票只能选择相同Payment_Role的发票Offset
-				if(contractInvoice!=null && ( contractInvoice.getInvoiceStatusId().getId() == ItemEnum.getInstance().INV_STATUS_Approved.getId()
-						||  contractInvoice.getInvoiceStatusId().getId() == ItemEnum.getInstance().INV_STATUS_Completed.getId()
-						||	contractInvoice.getInvoiceStatusId().getId() == ItemEnum.getInstance().INV_STATUS_Received.getId()
-						||	contractInvoice.getInvoiceStatusId().getId() == ItemEnum.getInstance().INV_STATUS_Confirmed.getId()
-						||	contractInvoice.getInvoiceStatusId().getId() == ItemEnum.getInstance().INV_STATUS_Sent.getId()
+				if(contractInvoice!=null && ( contractInvo.getInvoiceStatusId().getId() == ItemEnum.getInstance().INV_STATUS_Approved.getId()
+						||  contractInvo.getInvoiceStatusId().getId() == ItemEnum.getInstance().INV_STATUS_Completed.getId()
+						||	contractInvo.getInvoiceStatusId().getId() == ItemEnum.getInstance().INV_STATUS_Received.getId()
+						||	contractInvo.getInvoiceStatusId().getId() == ItemEnum.getInstance().INV_STATUS_Confirmed.getId()
+						||	contractInvo.getInvoiceStatusId().getId() == ItemEnum.getInstance().INV_STATUS_Sent.getId()
 						)){
 					invoiceContainer.addItem(contractInvo);
 				}
