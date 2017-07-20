@@ -310,7 +310,7 @@ public class ContractDetailCostView extends CustomComponent implements CostRefre
 				BrowseBtn.addClickListener(e -> {
 					ComodityCostWindows browseContractCostWindow = new ComodityCostWindows(context);
 					browseContractCostWindow.initData(elementData);
-					browseContractCostWindow.setWidth("800px");
+					browseContractCostWindow.setWidth("1000px");
 					UI.getCurrent().addWindow(browseContractCostWindow);
 				});
 				/** 编辑cost */
