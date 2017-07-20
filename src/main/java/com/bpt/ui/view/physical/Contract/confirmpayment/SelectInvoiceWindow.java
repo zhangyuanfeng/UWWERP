@@ -198,7 +198,7 @@ public class SelectInvoiceWindow extends Window{
 					ContractInvoice contractInvoice = contractInvoiceService.findById(new Integer(id.getValue()).intValue());					
 					// 暂时记录balAmount
 					Label balAmount = (Label) (item.getItemProperty("balAmount").getValue());
-					contractInvoice.setAmount(new Double(balAmount.getValue()));
+					contractInvoice.setAmount(new BigDecimal(balAmount.getValue()));
 					
 					PaymentDetail.setContractInvoice(contractInvoice);
 					PaymentDetail.setCurrency(contractInvoice.getCurrency());
@@ -236,13 +236,13 @@ public class SelectInvoiceWindow extends Window{
 			Label invoiceType = new Label(contractInvoice.getInvoiceType() == null ? null : contractInvoice.getInvoiceType().getName());
 			Label invoiceDetail = new Label(contractInvoice.getDetail());
 			Label counterParty = new Label(contractInvoice.getCounterpartyId().getCompanyName());
-			Label amount = new Label(NumberUtils.doubleToString(contractInvoice.getAmount()));
-			Double payment = contractPaymentDetailService.findTotalAmountByContractInvoice(contractInvoice);
-			Double bal = contractInvoice.getAmount();
+			Label amount = new Label(NumberUtils.bigDecimalToString(contractInvoice.getAmount()));
+			BigDecimal payment = contractPaymentDetailService.findTotalAmountByContractInvoice(contractInvoice);
+			BigDecimal bal = contractInvoice.getAmount();
 			if (payment != null) {
-				bal = new BigDecimal(bal).subtract(new BigDecimal(payment)).doubleValue();
+				bal = bal.subtract(payment);
 			}
-			Label balAmount = new Label(NumberUtils.doubleToString(bal));
+			Label balAmount = new Label(NumberUtils.bigDecimalToString(bal));
 			Label currency = new Label(contractInvoice.getCurrency().getName());
 			Label id = new Label(contractInvoice.getId().toString());
 

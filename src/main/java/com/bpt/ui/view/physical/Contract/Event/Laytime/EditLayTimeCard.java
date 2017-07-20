@@ -155,7 +155,7 @@ public class EditLayTimeCard  extends CustomComponent implements ShipSubmitAfter
 
 	private ContractShipmentEvent getContractShipmentEvent() {
 		if(disportRateLabel.getValue()!=null&&!disportRateLabel.getValue().equals("")){
-			contractShipmentEvent.setDischargeRate(new Double(disportRateLabel.getValue()));
+			contractShipmentEvent.setDischargeRate(new BigDecimal(disportRateLabel.getValue()));
 		}else{
 			contractShipmentEvent.setDischargeRate(null);
 		}
@@ -323,7 +323,7 @@ public class EditLayTimeCard  extends CustomComponent implements ShipSubmitAfter
 				if(ddList.size() > 0){
 					BigDecimal totalAmount = new BigDecimal(0);
 					for(DisportDeclaration dd:ddList){
-						totalAmount = totalAmount.add(new BigDecimal(dd.getQuantity()));
+						totalAmount = totalAmount.add(dd.getQuantity());
 					}
 					layTimeAllowed.setValue(totalAmount.divide(new BigDecimal(disportRateLabel.getValue()),2,BigDecimal.ROUND_UP).toString());
 				}

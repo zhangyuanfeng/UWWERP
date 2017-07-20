@@ -177,7 +177,7 @@ public class DisportDeclarationCard extends CustomComponent {
 				AgentNominatorValue.setValue(disportDeclaration.getAgentNominator());
 			
 			if (disportDeclaration.getQuantity() != null)
-				QtyDeclaredValue.setValue(NumberUtils.doubleToString(disportDeclaration.getQuantity()));
+				QtyDeclaredValue.setValue(NumberUtils.bigDecimalToString(disportDeclaration.getQuantity()));
 			
 			blDDMappingContainer.addAll(blDDMappingService.findByDisportDeclaration(disportDeclaration));
 		}
@@ -306,7 +306,7 @@ public class DisportDeclarationCard extends CustomComponent {
 					for (BLDDMapping tmp : blDDMappings) {
 						blDDMappingList.add(tmp);
 						
-						Qty = Qty.add(new BigDecimal(tmp.getAmount()));
+						Qty = Qty.add(tmp.getAmount());
 					}
 					
 //					countQtyBill.clear();
@@ -329,7 +329,7 @@ public class DisportDeclarationCard extends CustomComponent {
 			if (!ObjectUtils.isEmpty(blDDMappingList)) {
 				for (BLDDMapping bl : blDDMappingList) {
 					if (bl.getAmount() != null && bl.getAmount().doubleValue() > 0 ) {
-						amountQtyBill.put(bl.getBl().getId(), new BigDecimal(bl.getAmount()));
+						amountQtyBill.put(bl.getBl().getId(),bl.getAmount());
 						
 					}
 				}
@@ -440,7 +440,7 @@ public class DisportDeclarationCard extends CustomComponent {
 				if (bl.getAmount() != null && bl.getAmount().doubleValue() > 0 
 						&& bl.getBl() != null && countQtyBill.containsKey(bl.getBl().getId())) {
 					BigDecimal qty = countQtyBill.get(bl.getBl().getId());
-					qty = qty.subtract(new BigDecimal(bl.getAmount()));
+					qty = qty.subtract(bl.getAmount());
 					
 					if (qty.compareTo(new BigDecimal(0)) > 0)
 						countQtyBill.put(bl.getBl().getId(), qty);
@@ -506,7 +506,7 @@ public class DisportDeclarationCard extends CustomComponent {
 			disportDeclaration.setAgentNominator((Company) AgentNominatorValue.getValue());
 		
 		if (!StringUtils.isTrimEmpty(QtyDeclaredValue.getValue()))
-			disportDeclaration.setQuantity(new Double(QtyDeclaredValue.getValue().replaceAll(",", "")));
+			disportDeclaration.setQuantity(new BigDecimal(QtyDeclaredValue.getValue().replaceAll(",", "")));
 		
 		disportDeclaration.setCreateBy(getCurrentUser());
 		disportDeclaration.setCreateTime(new Date());

@@ -2,6 +2,7 @@ package com.bpt.ui.view.physical.Contract.Cost;
 
 import java.io.ByteArrayInputStream;
 import java.io.InputStream;
+import java.math.BigDecimal;
 import java.text.DecimalFormat;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
@@ -769,8 +770,8 @@ public class AddCostWindow extends Window {
 			contractCost = new ContractCost();
 
 			contractCost.setContract(contract);
-			contractCost.setPayedAmount(0.0);
-			contractCost.setRequestedAmount(0.0);
+			contractCost.setPayedAmount(new BigDecimal("0"));
+			contractCost.setRequestedAmount(new BigDecimal("0"));
 		}
 
 		Item status = new Item();
@@ -802,13 +803,13 @@ public class AddCostWindow extends Window {
 			contractCost.setDetail(detailValue.getValue());
 
 		if (!StringUtils.isTrimEmpty(unitPriceValue.getValue()))
-			contractCost.setUnit_price(new Double(unitPriceValue.getValue()));
+			contractCost.setUnit_price(new BigDecimal(unitPriceValue.getValue()));
 
 		if (quantityValue.getValue() != null && (!quantityValue.getValue().equals("")))
-			contractCost.setQuantity(new Double(quantityValue.getValue()));
+			contractCost.setQuantity(new BigDecimal(quantityValue.getValue()));
 
 		if (amountValue.getValue() != null && (!amountValue.getValue().equals("")))
-			contractCost.setAmount(new Double(amountValue.getValue()));
+			contractCost.setAmount(new BigDecimal(amountValue.getValue()));
 
 		if (!costCenter.equals(contract.getContractId())) {
 			contractCost.setContractresource(contractresource);

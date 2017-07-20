@@ -1,6 +1,7 @@
 package com.bpt.ui.view.physical.Contract.Event.VesselNomination;
 
 import java.io.ByteArrayInputStream;
+import java.math.BigDecimal;
 import java.sql.Timestamp;
 import java.util.Date;
 import java.util.HashSet;
@@ -222,13 +223,13 @@ public class EditVesselNominationCard extends CustomComponent implements ShipSub
 		if (demurrageRateValue.getValue() == null || demurrageRateValue.getValue().equals(""))
 			contractShipmentEvent.setDemurrageRate(null);
 		else
-			contractShipmentEvent.setDemurrageRate(Double.valueOf(demurrageRateValue.getValue()));
+			contractShipmentEvent.setDemurrageRate(new BigDecimal(demurrageRateValue.getValue()));
 
 		// insured amount
 		if (insuredAmountValue.getValue() == null || insuredAmountValue.getValue().equals(""))
 			contractShipmentEvent.setInsuredAmount(null);
 		else
-			contractShipmentEvent.setInsuredAmount(Double.valueOf(insuredAmountValue.getValue()));
+			contractShipmentEvent.setInsuredAmount(new BigDecimal(insuredAmountValue.getValue()));
 
 		// insurance Cover
 		if (insuranceCoverValue.getValue() != null)
@@ -583,7 +584,7 @@ public class EditVesselNominationCard extends CustomComponent implements ShipSub
 		
 		// BE-596 phyiscal项目下insurance增加一个pre-insurance的sheet
 		Item insuranceCover = contractShipmentEvent.getInsuranceCover();
-		Double insuredAmount = contractShipmentEvent.getInsuredAmount();
+		BigDecimal insuredAmount = contractShipmentEvent.getInsuredAmount();
 		
 		if ((insuranceCover != null && insuranceCover.getId() != null)
 				|| insuredAmount != null) {

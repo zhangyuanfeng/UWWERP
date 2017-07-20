@@ -1,5 +1,6 @@
 package com.bpt.ui.view.physical.Contract.Event.LoadingQuantity;
 
+import java.math.BigDecimal;
 import java.text.SimpleDateFormat;
 import java.util.HashMap;
 import java.util.List;
@@ -47,11 +48,11 @@ public class SelectLaingbillWindow extends Window {
 	private BLMappingService bLMappingService;
 
 	// 选择的提单，及其选择量
-	private Map<Ladingbill, Double> tempMap = new HashMap<>();
+	private Map<Ladingbill, BigDecimal> tempMap = new HashMap<>();
 	// 所有提单
 	private List<Ladingbill> parentLadingbills;
 	// 资源的提单，以及提单的剩余量
-	private Map<Ladingbill, Double> ladingMap;
+	private Map<Ladingbill, BigDecimal> ladingMap;
 
 	public SelectLaingbillWindow(LadingbillSelect select) {
 		this.select = select;
@@ -63,35 +64,35 @@ public class SelectLaingbillWindow extends Window {
 		initEvent();
 	}
 
-	public Map<Ladingbill, Double> getLadingbills(List<Ladingbill> parentLadingbills,
+	public Map<Ladingbill, BigDecimal> getLadingbills(List<Ladingbill> parentLadingbills,
 			Set<Ladingbill> currentLadingbill) {
 
-		Map<Ladingbill, Double> ladingbillMap = new HashMap<>();
+		Map<Ladingbill, BigDecimal> ladingbillMap = new HashMap<>();
 
 		for (Ladingbill parentLadingbill : parentLadingbills) {
 			// 根据提单查询出相关的销售提单
 			List<Ladingbill> childLadingbills = bLMappingService.findByParentBL(parentLadingbill);
-			double weight = parentLadingbill.getWeight();
+			BigDecimal weight = parentLadingbill.getWeight();
 			for (Ladingbill childLadingbill : childLadingbills) {
 				if (currentLadingbill.contains(childLadingbill))
 					continue;
-				weight -= childLadingbill.getWeight() == null ? 0 : childLadingbill.getWeight();
+				weight = weight.subtract(childLadingbill.getWeight() == null ? new BigDecimal("0") : childLadingbill.getWeight());
 			}
 			ladingbillMap.put(parentLadingbill, weight);
 		}
 		return ladingbillMap;
 	}
 
-	private void dealWeight(Map<Ladingbill, Double> sourceMap) {
-		Set<Entry<Ladingbill, Double>> entrys = sourceMap.entrySet();
-		for (Entry<Ladingbill, Double> entry : entrys) {
+	private void dealWeight(Map<Ladingbill, BigDecimal> sourceMap) {
+		Set<Entry<Ladingbill, BigDecimal>> entrys = sourceMap.entrySet();
+		for (Entry<Ladingbill, BigDecimal> entry : entrys) {
 			Ladingbill key = entry.getKey();
-			Double value = entry.getValue();
-			Double tempValue = ladingMap.get(key);
+			BigDecimal value = entry.getValue();
+			BigDecimal tempValue = ladingMap.get(key);
 			if (tempValue == null) {
-				tempValue = 0D;
+				tempValue = new BigDecimal("0");
 			}
-			ladingMap.put(key, tempValue - value);
+			ladingMap.put(key, tempValue.subtract(value));
 		}
 	}
 
@@ -101,7 +102,7 @@ public class SelectLaingbillWindow extends Window {
 	}
 
 	// 初始化数据
-	public void initData(Contractresource resource, Map<Ladingbill, Double> sourceMap,
+	public void initData(Contractresource resource, Map<Ladingbill, BigDecimal> sourceMap,
 			Set<Ladingbill> currentLadingbill) {
 		// 显示买盘资源的总量
 		totalWeigth.setValue(resource.getQuantity().toString());
@@ -119,9 +120,9 @@ public class SelectLaingbillWindow extends Window {
 	private void initEvent() {
 		submit.addClickListener(e -> {
 			// 不能为零
-			Set<Entry<Ladingbill, Double>> entrys = tempMap.entrySet();
-			for (Entry<Ladingbill, Double> entry : entrys) {
-				if (entry.getValue() == 0) {
+			Set<Entry<Ladingbill, BigDecimal>> entrys = tempMap.entrySet();
+			for (Entry<Ladingbill, BigDecimal> entry : entrys) {
+				if (entry.getValue().doubleValue() == 0) {
 					NotificationUtil.error("Weight can not be zero!");
 					return;
 				}
@@ -266,15 +267,15 @@ public class SelectLaingbillWindow extends Window {
 					}
 					weightValue.validate();
 
-					Double value = new Double(0);
+					BigDecimal value = new BigDecimal("0");
 					if (!weightValue.getValue().equals("")) {
-						value = Double.valueOf(weightValue.getValue());
+						value = new BigDecimal(weightValue.getValue());
 						// 0<=x<=剩余量
-						Double rWeight = ladingMap.get(ladingbill);
-						if (value > rWeight)
+						BigDecimal rWeight = ladingMap.get(ladingbill);
+						if (value.compareTo(rWeight) >0 )
 							value = rWeight;
-						if (value < 0)
-							value = (double) 0;
+						if (value.doubleValue() < 0)
+							value = new BigDecimal("0");
 					}
 					weightValue.setValue(value.toString());
 					tempMap.put(ladingbill, value);

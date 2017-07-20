@@ -1,5 +1,6 @@
 package com.bpt.ui.view.physical.Contract.LC.lcamend;
 
+import java.math.BigDecimal;
 import java.text.DateFormat;
 import java.text.DecimalFormat;
 import java.text.SimpleDateFormat;
@@ -591,13 +592,13 @@ public class LCAmendWindow extends Window implements AddLC {
 
 			lc.setPlaceOfExpiry((Place) PlaceOfExpiryValue.getValue());
 			if (LCAmountValue != null && !LCAmountValue.isEmpty())
-				lc.setLcAmount(new Double(LCAmountValue.getValue()));
+				lc.setLcAmount(new BigDecimal(LCAmountValue.getValue()));
 			if (UsanceDaysValue != null && !UsanceDaysValue.isEmpty())
 				lc.setUsanceDays(new Integer(UsanceDaysValue.getValue()));
 			if (PositiveToleranceValue != null && !PositiveToleranceValue.isEmpty())
-				lc.setPositiveTolerance(new Double(PositiveToleranceValue.getValue()));
+				lc.setPositiveTolerance(new BigDecimal(PositiveToleranceValue.getValue()));
 			if (NegativeToleranceValue != null && !NegativeToleranceValue.isEmpty())
-				lc.setNegativeTolerance(new Double(NegativeToleranceValue.getValue()));
+				lc.setNegativeTolerance(new BigDecimal(NegativeToleranceValue.getValue()));
 			if (DocPresentationDaysValue != null && !DocPresentationDaysValue.isEmpty())
 				lc.setDocPresentationDays(new Integer(DocPresentationDaysValue.getValue()));
 			lc.setPresentation((String) PresentationValue.getValue());
@@ -606,7 +607,7 @@ public class LCAmendWindow extends Window implements AddLC {
 			lc.setTranshipmentAllowed((String) TranshipmentAllowedValue.getValue());			
 			lc.setLcAmountCalculation(LCAmountCalculationValue.getValue());
 			if (AnnualInterestRateValue.getValue() != null )
-				lc.setAnnualInterestRate(NumberUtils.parseDouble(AnnualInterestRateValue.getValue()));
+				lc.setAnnualInterestRate(new BigDecimal(AnnualInterestRateValue.getValue()));
 			lc.setLcReference(LCReferenceValue.getValue());
 			lc.setLcShortDesc(LCDescValue.getValue());
 			lc.setLatestShipmentDate(LatestShipmentDateValue.getValue());
@@ -669,9 +670,9 @@ public class LCAmendWindow extends Window implements AddLC {
 		LcResourceMappingContainer.addAll(LcResourceMappingList);
 
 		table.setPageLength(table.getItemIds().size());
-		Double totalAmount = 0.0;
+		BigDecimal totalAmount = new BigDecimal("0");
 		for (LcResourceMapping lcresource : LcResourceMappingList) {
-			totalAmount = totalAmount + lcresource.getProvisionalPrice() * lcresource.getQunatity();
+			totalAmount = totalAmount.add(lcresource.getProvisionalPrice().multiply(lcresource.getQunatity()));
 		}
 		// 创建Calendar对象
 		Calendar calendar = Calendar.getInstance();
@@ -760,9 +761,9 @@ public class LCAmendWindow extends Window implements AddLC {
 		if (lc.getUsanceDays() != null)
 			UsanceDaysValue.setValue(lc.getUsanceDays().toString());
 		if (lc.getPositiveTolerance() != null)
-			PositiveToleranceValue.setValue(NumberUtils.doubleToString(lc.getPositiveTolerance()));
+			PositiveToleranceValue.setValue(NumberUtils.bigDecimalToString(lc.getPositiveTolerance()));
 		if (lc.getNegativeTolerance() != null)
-			NegativeToleranceValue.setValue(NumberUtils.doubleToString(lc.getNegativeTolerance()));
+			NegativeToleranceValue.setValue(NumberUtils.bigDecimalToString(lc.getNegativeTolerance()));
 		if (lc.getDocPresentationDays() != null)
 			DocPresentationDaysValue.setValue(lc.getDocPresentationDays().toString());
 		PresentationValue.setValue(lc.getPresentation());
@@ -770,7 +771,7 @@ public class LCAmendWindow extends Window implements AddLC {
 		PartialShipmentAllowedValue.setValue(lc.getPartialShipmentAllowed());
 		TranshipmentAllowedValue.setValue(lc.getTranshipmentAllowed());
 		LCAmountCalculationValue.setValue(lc.getLcAmountCalculation());
-		AnnualInterestRateValue.setValue(NumberUtils.doubleToString(lc.getAnnualInterestRate()));
+		AnnualInterestRateValue.setValue(NumberUtils.bigDecimalToString(lc.getAnnualInterestRate()));
 		LCReferenceValue.setValue(lc.getLcReference());
 		LCDescValue.setValue(lc.getLcShortDesc());
 		LatestShipmentDateValue.setValue(lc.getLatestShipmentDate());
@@ -1227,7 +1228,7 @@ public class LCAmendWindow extends Window implements AddLC {
 			@Override
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
 				LcResourceMapping elementData = (LcResourceMapping) itemId;
-				return new Label(NumberUtils.doubleToString(elementData.getResource().getQuantity()));
+				return new Label(NumberUtils.bigDecimalToString(elementData.getResource().getQuantity()));
 
 			}
 		});
@@ -1238,13 +1239,13 @@ public class LCAmendWindow extends Window implements AddLC {
 				LcResourceMapping elementData = (LcResourceMapping) itemId;
 
 				StringBuffer sb = new StringBuffer();
-				sb.append(NumberUtils.doubleToString(elementData.getQunatity()));
+				sb.append(NumberUtils.bigDecimalToString(elementData.getQunatity()));
 				if (elementData.getPositiveTolerance() != null)
-					sb.append(" ").append("+").append(NumberUtils.doubleToString(elementData.getPositiveTolerance()))
+					sb.append(" ").append("+").append(NumberUtils.bigDecimalToString(elementData.getPositiveTolerance()))
 							.append("%");
 				if (elementData.getNegativeTolerance() != null)
 					sb.append(elementData.getPositiveTolerance() == null ? " " : "/").append("-")
-							.append(NumberUtils.doubleToString(elementData.getNegativeTolerance())).append("%");
+							.append(NumberUtils.bigDecimalToString(elementData.getNegativeTolerance())).append("%");
 
 				return new Label(sb.toString());
 
@@ -1255,7 +1256,7 @@ public class LCAmendWindow extends Window implements AddLC {
 			@Override
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
 				LcResourceMapping elementData = (LcResourceMapping) itemId;
-				return new Label(NumberUtils.doubleToString(elementData.getProvisionalPrice()));
+				return new Label(NumberUtils.bigDecimalToString(elementData.getProvisionalPrice()));
 
 			}
 		});

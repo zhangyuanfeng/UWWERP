@@ -557,10 +557,10 @@ public class AmendContractDetailWindow extends Window {
 						// ************* Line 2 *****************
 						Label Quantity = new Label(StringConstants.QUANTITY);
 						Quantity.addStyleName("erp-control-label");
-						Label QuantityValue = new Label(NumberUtils.doubleToString(new Double(resourceItem.getQuantity())));
+						Label QuantityValue = new Label(NumberUtils.bigDecimalToString(resourceItem.getQuantity()));
 						QuantityValue.addStyleName("erp-form-control");
-						Label Tolerance = new Label("+" + NumberUtils.doubleToString(new Double(resourceItem.getTolerancePlus())) + "%/-"
-								+ NumberUtils.doubleToString(new Double(resourceItem.getToleranceMinus())) + "%");
+						Label Tolerance = new Label("+" + NumberUtils.bigDecimalToString(resourceItem.getTolerancePlus()) + "%/-"
+								+ NumberUtils.bigDecimalToString(resourceItem.getToleranceMinus()) + "%");
 						Tolerance.addStyleName("erp-form-control");
 
 						// ************* Line 3 *****************

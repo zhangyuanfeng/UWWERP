@@ -1,5 +1,6 @@
 package com.bpt.ui.view.physical.Contract.LC;
 
+import java.math.BigDecimal;
 import java.text.DecimalFormat;
 import java.util.Iterator;
 import java.util.List;
@@ -222,15 +223,15 @@ public class AddLCResourceWindow extends Window {
 			List<Item> status = new Vector();
 			status.add(stausBank);
 			status.add(stausCancel);
-			Double bal = resourceDetail.getQuantity() == 0 ? 0 : resourceDetail.getQuantity();
-			Double used ;
+			BigDecimal bal = resourceDetail.getQuantity().doubleValue() == 0 ? new BigDecimal("0") : resourceDetail.getQuantity();
+			BigDecimal used ;
 			if(lc==null){
 				used = lcResourceService.findTotalAmountByLCAndResource(status, resourceDetail);
 			}else{
 				used = lcResourceService.findTotalAmountByLCAndResourceAndLC(status, resourceDetail, lc);
 			}
 			if(used !=null)
-					bal = bal - used;
+					bal = bal.subtract(used);
 			Label balquantity = new Label(NumberUtils.numberToString(bal));
 			
 			if (bal.doubleValue() <= 0)

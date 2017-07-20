@@ -131,13 +131,13 @@ public class InvoiceDNpprove {
 				String invoiceType = contractInvoice.getInvoiceType() == null ? "" : contractInvoice.getInvoiceType().getName();
 				tmp.put("${invoiceType}", StringUtils.ObjectToString(invoiceType));
 				
-				Double amount = datail.getAmount() == null ? 0D : datail.getAmount();
-				tmp.put("${amount}", (iRole.equals(cRole) ? "" : "-") + NumberUtils.doubleToString(amount));
+				BigDecimal amount = datail.getAmount() == null ? new BigDecimal("0"): datail.getAmount();
+				tmp.put("${amount}", (iRole.equals(cRole) ? "" : "-") + NumberUtils.bigDecimalToString(amount));
 				
 				if (iRole.equals(cRole)) {
-					totalAmount = totalAmount.add(new BigDecimal(amount)).setScale(2, BigDecimal.ROUND_HALF_UP);
+					totalAmount = totalAmount.add(amount).setScale(2, BigDecimal.ROUND_HALF_UP);
 				} else {
-					totalAmount = totalAmount.subtract(new BigDecimal(amount)).setScale(2, BigDecimal.ROUND_HALF_UP);
+					totalAmount = totalAmount.subtract(amount).setScale(2, BigDecimal.ROUND_HALF_UP);
 				}
 			}
 		}

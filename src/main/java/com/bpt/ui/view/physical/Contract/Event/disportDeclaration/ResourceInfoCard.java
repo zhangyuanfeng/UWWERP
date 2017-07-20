@@ -1,5 +1,6 @@
 package com.bpt.ui.view.physical.Contract.Event.disportDeclaration;
 
+import java.math.BigDecimal;
 import java.text.DecimalFormat;
 import com.bpt.entity.Contractresource;
 import com.bpt.entity.Ship;
@@ -74,7 +75,7 @@ public class ResourceInfoCard extends CustomComponent {
 	}
 
 	// 初始化数据
-	public void init(Contractresource resource, Double loadTotalQty, Ship ship) {
+	public void init(Contractresource resource, BigDecimal loadTotalQty, Ship ship) {
 
 		// SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd hh:MM:ss");
 		DecimalFormat df = new DecimalFormat("##,###.00");

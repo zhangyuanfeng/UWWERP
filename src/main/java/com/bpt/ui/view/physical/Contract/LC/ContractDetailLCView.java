@@ -1,5 +1,6 @@
 package com.bpt.ui.view.physical.Contract.LC;
 
+import java.math.BigDecimal;
 import java.text.DecimalFormat;
 import java.text.SimpleDateFormat;
 
@@ -123,7 +124,7 @@ public class ContractDetailLCView extends CustomComponent implements LCRefresh {
 			@Override
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
 				Letterofcredit elementData = (Letterofcredit) itemId;
-				return new NumberLabel(elementData.getLcAmount());
+				return new NumberLabel(elementData.getLcAmount().doubleValue());
 
 			}
 		});
@@ -171,10 +172,10 @@ public class ContractDetailLCView extends CustomComponent implements LCRefresh {
 			@Override
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
 				Letterofcredit elementData = (Letterofcredit) itemId;
-				Double currValue = lcResourceService.findTotalAmountByLCAndContract(elementData, contract);
+				BigDecimal currValue = lcResourceService.findTotalAmountByLCAndContract(elementData, contract);
 				if (currValue != null) {
-					Double sMoney = lcResourceService.findTotalAmountByLCAndContract(elementData, contract);
-					return new NumberLabel(sMoney);
+					BigDecimal sMoney = lcResourceService.findTotalAmountByLCAndContract(elementData, contract);
+					return new NumberLabel(sMoney.doubleValue());
 				} else {
 					return new Label();
 				}
