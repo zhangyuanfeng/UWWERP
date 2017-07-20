@@ -420,7 +420,7 @@ public class ApproveFile {
 		offsetTmp.put("${offsetInvoiceRef}", "Offset Total Amount");
 		offsetTmp.put("${offsetInvoiceValue}", df.format(offsetAmount));
 
-		balanceAmount = costAmount.subtract(offsetAmount);
+		balanceAmount = costAmount.add(offsetAmount);
 		main.put("${balanceAmount}", df.format(balanceAmount.doubleValue()));
 		
 		// 计算Price
