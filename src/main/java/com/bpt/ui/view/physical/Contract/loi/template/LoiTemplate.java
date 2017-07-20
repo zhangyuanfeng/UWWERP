@@ -72,7 +72,7 @@ public class LoiTemplate {
 						for(BLDDMapping bldd : blddList) {
 							Ladingbill bl = bldd.getBl();
 							if(bl != null){
-								bl.setResource(contractresource);
+								bl.setResource(loiDetail.getResource());
 								
 								if (!idSet.contains(bl.getId().intValue())) {
 									idSet.add(bl.getId().intValue());
