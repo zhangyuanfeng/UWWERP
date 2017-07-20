@@ -255,7 +255,7 @@ public class ExpressionCalculateService {
 	}
 	
 
-	public BigDecimal getPrice(ContractResourcePrice contractResourcePrice, String ParameterPeriod) {
+	public Double getPrice(ContractResourcePrice contractResourcePrice, String ParameterPeriod) {
 
 		try {
 

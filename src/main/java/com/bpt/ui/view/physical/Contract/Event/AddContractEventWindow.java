@@ -769,9 +769,9 @@ public class AddContractEventWindow extends Window {
 		switch (eventType.getId().intValue()) {
 		case ItemConstants.ITEM_DISPORT_DECLARATION:
 			List<Ladingbill> ladingbillList = blResourceMappingService.findBLByResource(contractresource);
-			Double loadTotalQty = blResourceMappingService.getLoadTotalQty(contractresource);
+			BigDecimal loadTotalQty = blResourceMappingService.getLoadTotalQty(contractresource);
 
-			if (ObjectUtils.isEmpty(ladingbillList) || loadTotalQty == null || loadTotalQty == 0) {
+			if (ObjectUtils.isEmpty(ladingbillList) || loadTotalQty == null || loadTotalQty.doubleValue() == 0) {
 				NotificationUtil.error(contractresource.getResourceRef()
 						+ " resource bill of lading can not be empty, and the total Qty of Bill is greater than 0.");
 				return false;
@@ -1205,18 +1205,18 @@ public class AddContractEventWindow extends Window {
 			switch (componentType) {
 			case ItemConstants.ITEM_COMMODITY_COMPONENT :
 				if (componentCode.toLowerCase().equals("fe"))
-					tmp.setValue(average(arr, mrk, FeSettlement).doubleValue());
+					tmp.setValue(average(arr, mrk, FeSettlement));
 				else
-					tmp.setValue(average(arr, mrk, ChemicalSettlement).doubleValue());
+					tmp.setValue(average(arr, mrk, ChemicalSettlement));
 				break;
 			case ItemConstants.ITEM_PHYSICAL_COMPONENT :
-				tmp.setValue(average(arr, mrk, ChemicalSettlement).doubleValue());
+				tmp.setValue(average(arr, mrk, ChemicalSettlement));
 				break;
 			case ItemConstants.ITEM_QUANTITY_COMPONENT :
-				tmp.setValue(average(arr, mrk, WeightSettlement).doubleValue());
+				tmp.setValue(average(arr, mrk, WeightSettlement));
 				break;
 			default :
-				tmp.setValue(average(arr, mrk, "CIQ").doubleValue());
+				tmp.setValue(average(arr, mrk, "CIQ"));
 				break ;
 			}
 			

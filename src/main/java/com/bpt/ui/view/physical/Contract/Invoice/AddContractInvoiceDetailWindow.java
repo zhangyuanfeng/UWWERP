@@ -1,5 +1,6 @@
 package com.bpt.ui.view.physical.Contract.Invoice;
 
+import java.math.BigDecimal;
 import java.text.DecimalFormat;
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -321,10 +322,10 @@ public class AddContractInvoiceDetailWindow extends Window {
 			if (contractCost.getCompany() != null)
 				counterParty.setValue(contractCost.getCompany().getCompanyCode());
 
-			Double amountValue = contractCost.getAmount() == null ? 0D : contractCost.getAmount();
+			BigDecimal amountValue = contractCost.getAmount() == null ? new BigDecimal("0") : contractCost.getAmount();
 			Label amount = new Label(df.format(amountValue));
 
-			Double bal = amountValue - contractInvoiceDetailService.findTotalInvoiceAmountByContractCost(contractCost);
+			BigDecimal bal = amountValue.subtract(contractInvoiceDetailService.findTotalInvoiceAmountByContractCost(contractCost));
 			Label balAmount = new Label(df.format(bal));
 
 			Label currency = new Label();

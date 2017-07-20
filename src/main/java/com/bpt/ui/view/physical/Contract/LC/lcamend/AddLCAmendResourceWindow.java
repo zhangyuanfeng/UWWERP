@@ -1,5 +1,6 @@
 package com.bpt.ui.view.physical.Contract.LC.lcamend;
 
+import java.math.BigDecimal;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Set;
@@ -206,23 +207,23 @@ public class AddLCAmendResourceWindow  extends Window{
 			Label contractRef = new Label(resourceDetail.getContract().getContractId());
 			Label resourceRef = new Label(resourceDetail.getResourceRef());
 			Label brand = new Label(resourceDetail.getCommodity().getName());
-			Label quantity = new Label(NumberUtils.doubleToString(resourceDetail.getQuantity()));
+			Label quantity = new Label(NumberUtils.bigDecimalToString(resourceDetail.getQuantity()));
 			Item stausBank = itemService.findById(ItemConstants.ITEM_LC_BANK_REJECT);
 			Item stausCancel = itemService.findById(ItemConstants.ITEM_LC_BANK_Cancel);
 			
 			List<Item> status = new Vector();
 			status.add(stausBank);
 			status.add(stausCancel);
-			Double bal = resourceDetail.getQuantity();
-			Double used ;
+			BigDecimal bal = resourceDetail.getQuantity();
+			BigDecimal used ;
 			if(lc==null){
 				used = lcResourceService.findTotalAmountByLCAndResource(status, resourceDetail);
 			}else{
 				used = lcResourceService.findTotalAmountByLCAndResourceAndLC(status, resourceDetail, lc);
 			}
 			if(used !=null)
-					bal = bal - used;
-			Label balquantity = new Label(NumberUtils.doubleToString(bal));
+					bal = bal.subtract(used);
+			Label balquantity = new Label(NumberUtils.bigDecimalToString(bal));
 			
 			Object[] linesTypical = new Object[6] ;
 			linesTypical[0] = select;

@@ -154,10 +154,10 @@ public class AmendLcInfoCard extends CustomComponent {
 			UsanceDaysLabel.setValue(letterofcredit.getUsanceDays().toString());
 
 		if (letterofcredit.getPositiveTolerance() != null)
-			PositiveToleranceLabel.setValue(NumberUtils.doubleToString(letterofcredit.getPositiveTolerance()));
+			PositiveToleranceLabel.setValue(NumberUtils.bigDecimalToString(letterofcredit.getPositiveTolerance()));
 
 		if (letterofcredit.getNegativeTolerance() != null)
-			NegativeToleranceLabel.setValue(NumberUtils.doubleToString(letterofcredit.getNegativeTolerance()));
+			NegativeToleranceLabel.setValue(NumberUtils.bigDecimalToString(letterofcredit.getNegativeTolerance()));
 
 		if (letterofcredit.getDocPresentationDays() != null)
 			DocPresentationDaysLabel.setValue(letterofcredit.getDocPresentationDays().toString());
@@ -171,7 +171,7 @@ public class AmendLcInfoCard extends CustomComponent {
 		TranshipmentAllowedLabel.setValue(letterofcredit.getTranshipmentAllowed());
 
 		LCAmountCalculationLabel.setValue(letterofcredit.getLcAmountCalculation());
-		AnnualInterestRateLabel.setValue(NumberUtils.doubleToString(letterofcredit.getAnnualInterestRate()));
+		AnnualInterestRateLabel.setValue(NumberUtils.bigDecimalToString(letterofcredit.getAnnualInterestRate()));
 		LCReferenceLabel.setValue(letterofcredit.getLcReference());
 		LCDescLabel.setValue(letterofcredit.getLcShortDesc());
 		if (letterofcredit.getLatestShipmentDate() != null)
@@ -586,7 +586,7 @@ public class AmendLcInfoCard extends CustomComponent {
 			@Override
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
 				LcResourceMapping elementData = (LcResourceMapping) itemId;
-				return new Label(NumberUtils.doubleToString(elementData.getResource().getQuantity()));
+				return new Label(NumberUtils.bigDecimalToString(elementData.getResource().getQuantity()));
 
 			}
 		});
@@ -597,13 +597,13 @@ public class AmendLcInfoCard extends CustomComponent {
 				LcResourceMapping elementData = (LcResourceMapping) itemId;
 
 				StringBuffer sb = new StringBuffer();
-				sb.append(NumberUtils.doubleToString(elementData.getQunatity()));
+				sb.append(NumberUtils.bigDecimalToString(elementData.getQunatity()));
 				if (elementData.getPositiveTolerance() != null)
-					sb.append(" ").append("+").append(NumberUtils.doubleToString(elementData.getPositiveTolerance()))
+					sb.append(" ").append("+").append(NumberUtils.bigDecimalToString(elementData.getPositiveTolerance()))
 							.append("%");
 				if (elementData.getNegativeTolerance() != null)
 					sb.append(elementData.getPositiveTolerance() == null ? " " : "/").append("-")
-							.append(NumberUtils.doubleToString(elementData.getNegativeTolerance())).append("%");
+							.append(NumberUtils.bigDecimalToString(elementData.getNegativeTolerance())).append("%");
 
 				return new Label(sb.toString());
 
@@ -614,7 +614,7 @@ public class AmendLcInfoCard extends CustomComponent {
 			@Override
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
 				LcResourceMapping elementData = (LcResourceMapping) itemId;
-				return new Label(NumberUtils.doubleToString(elementData.getProvisionalPrice()));
+				return new Label(NumberUtils.bigDecimalToString(elementData.getProvisionalPrice()));
 
 			}
 		});

@@ -486,7 +486,7 @@ public class ComodityCostWindows extends Window {
 			Contractresource resourceItem, String provisionalparameterPeriod, Label provisionaltotalValueLabel,
 			Item priceType) {
 
-		Double totalValue = 0.0;
+		BigDecimal totalValue = new BigDecimal("0");
 
 		DecimalFormat decimalFormat = new DecimalFormat("#,##0.00");
 
@@ -558,12 +558,12 @@ public class ComodityCostWindows extends Window {
 					.findByContractResourceAndComponentNameAndComponentDetailAndPriceType(resourceItem,
 							ComponentName.getValue(), ComponentDetail.getValue(), priceType);
 
-			Double unitvalue = expressionCalculateService.getPrice(contractResourcePrice, provisionalparameterPeriod);
+			BigDecimal unitvalue = new BigDecimal(expressionCalculateService.getPrice(contractResourcePrice, provisionalparameterPeriod));
 
-			BigDecimal b = new BigDecimal(unitvalue);
-			unitvalue = b.setScale(new Integer(precision.getValue()), BigDecimal.ROUND_HALF_UP).doubleValue();
+			BigDecimal b = unitvalue;
+			unitvalue = b.setScale(new Integer(precision.getValue()), BigDecimal.ROUND_HALF_UP);
 
-			value.setValue(NumberUtils.doubleToString(unitvalue));
+			value.setValue(NumberUtils.bigDecimalToString(unitvalue));
 
 			BigDecimal quantity = new BigDecimal("0");
 			BigDecimal unit = new BigDecimal("1");
@@ -571,7 +571,7 @@ public class ComodityCostWindows extends Window {
 			BigDecimal totalamount = new BigDecimal("0");
 
 			if (uom.getValue().toString().equals("Total")) {
-				quantity = 1.0;
+				quantity = new BigDecimal("1");
 			} else {
 				if (resourceComponents.size() > 0) {
 					if (uom.getValue().toString().startsWith("WMT")) {
@@ -580,14 +580,14 @@ public class ComodityCostWindows extends Window {
 							// Freight 閲嶉噺濮嬬粓鍙栬娓垨鍚堝悓鍊�
 							if (contractResourcePrice.getComponentName().contains("Freight")
 									&& !provisionalQuantityPeriod.equals("Contract Value")) {
-								quantity =  quantity. resourceComponentValue.getBl().getWeight();
+								quantity =  quantity.add(resourceComponentValue.getBl().getWeight());
 							} else {
-								quantity += resourceComponentValue.getValue();
+								quantity =  quantity.add( resourceComponentValue.getValue());
 							}
 						}
 					} else {
 						// 干吨情况取干吨值
-						quantity = DMTamount.doubleValue();
+						quantity = DMTamount;
 					}
 				}
 
@@ -603,13 +603,13 @@ public class ComodityCostWindows extends Window {
 				}
 			}
 
-			totalamount = (new BigDecimal(unitvalue * quantity * unit))
-					.setScale(new Integer(precision.getValue()), BigDecimal.ROUND_HALF_UP).doubleValue();
-			totalValue += totalamount;
+			totalamount = unitvalue.multiply(quantity).multiply(unit)
+					.setScale(new Integer(precision.getValue()), BigDecimal.ROUND_HALF_UP);
+			totalValue = totalValue.add(totalamount);
 			totalvalue.setValue(decimalFormat.format(totalamount));
 
 		}
-		totalValue = (new BigDecimal(totalValue)).setScale(2, BigDecimal.ROUND_HALF_UP).doubleValue();
+		totalValue = totalValue.setScale(2, BigDecimal.ROUND_HALF_UP);
 		provisionaltotalValueLabel.setValue(decimalFormat.format(totalValue));
 	}
 

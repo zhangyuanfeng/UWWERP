@@ -139,7 +139,7 @@ public class DisportDeclarationEventCard extends CustomComponent implements Disp
 		panel.setHeader("Resource:" + index);
 		
 		// 提单总量
-		Double loadTotalQty = blResourceMappingService.getLoadTotalQty(resource);
+		BigDecimal loadTotalQty = blResourceMappingService.getLoadTotalQty(resource);
 
 		// 设置事件信息
 		eventInfoCard.init(contractShipmentEvent);
@@ -222,7 +222,7 @@ public class DisportDeclarationEventCard extends CustomComponent implements Disp
 				for (Ladingbill lb : ladingbillList) {
 					if (lb.getWeight() != null && countQtyBill.containsKey(lb.getId())) {
 						BigDecimal qty = countQtyBill.get(lb.getId());
-						if (new BigDecimal(lb.getWeight()).compareTo(qty) != 0) {
+						if (lb.getWeight().compareTo(qty) != 0) {
 							Balance = true;
 							break ;
 						}
@@ -508,7 +508,7 @@ public class DisportDeclarationEventCard extends CustomComponent implements Disp
 						if (new BigDecimal(lb.getWeight().toString()).compareTo(qty) < 0) {
 							NotificationUtil.error(lb.getBlRef() + " Bill excess allocation.");
 							return false;
-						} else if (new BigDecimal(lb.getWeight()).compareTo(qty) > 0) {
+						} else if (lb.getWeight().compareTo(qty) > 0) {
 							NotificationUtil.error(lb.getBlRef() + " Bill is not fully allocated.");
 							return false;
 						}

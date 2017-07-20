@@ -366,14 +366,14 @@ public class LCCard extends CustomComponent {
 					if (lcResourceGroup.getBeforeMapping().getPositiveTolerance() != null)
 						beforeValue.append(" ").append("+")
 								.append(NumberUtils
-										.doubleToString(lcResourceGroup.getBeforeMapping().getPositiveTolerance()))
+										.bigDecimalToString(lcResourceGroup.getBeforeMapping().getPositiveTolerance()))
 								.append("%");
 					if (lcResourceGroup.getBeforeMapping().getNegativeTolerance() != null)
 						beforeValue
 								.append(lcResourceGroup.getBeforeMapping().getPositiveTolerance() == null ? " " : "/")
 								.append("-")
 								.append(NumberUtils
-										.doubleToString(lcResourceGroup.getBeforeMapping().getNegativeTolerance()))
+										.bigDecimalToString(lcResourceGroup.getBeforeMapping().getNegativeTolerance()))
 								.append("%");
 				}
 
@@ -384,13 +384,13 @@ public class LCCard extends CustomComponent {
 					if (lcResourceGroup.getAfterMapping().getPositiveTolerance() != null)
 						afterValue.append(" ").append("+")
 								.append(NumberUtils
-										.doubleToString(lcResourceGroup.getAfterMapping().getPositiveTolerance()))
+										.bigDecimalToString(lcResourceGroup.getAfterMapping().getPositiveTolerance()))
 								.append("%");
 					if (lcResourceGroup.getAfterMapping().getNegativeTolerance() != null)
 						afterValue.append(lcResourceGroup.getAfterMapping().getPositiveTolerance() == null ? " " : "/")
 								.append("-")
 								.append(NumberUtils
-										.doubleToString(lcResourceGroup.getAfterMapping().getNegativeTolerance()))
+										.bigDecimalToString(lcResourceGroup.getAfterMapping().getNegativeTolerance()))
 								.append("%");
 				}
 
@@ -910,24 +910,24 @@ public class LCCard extends CustomComponent {
 		if (before.getPositiveTolerance() == null) {
 			beforeValue = null;
 		} else {
-			beforeValue = NumberUtils.doubleToString(before.getPositiveTolerance());
+			beforeValue = NumberUtils.bigDecimalToString(before.getPositiveTolerance());
 		}
 		if (after.getPositiveTolerance() == null) {
 			afterValue = null;
 		} else {
-			afterValue = NumberUtils.doubleToString(after.getPositiveTolerance());
+			afterValue = NumberUtils.bigDecimalToString(after.getPositiveTolerance());
 		}
 		PositiveToleranceLabel.setValue(getValue(beforeValue, afterValue));
 		//
 		if (before.getNegativeTolerance() == null) {
 			beforeValue = null;
 		} else {
-			beforeValue = NumberUtils.doubleToString(before.getNegativeTolerance());
+			beforeValue = NumberUtils.bigDecimalToString(before.getNegativeTolerance());
 		}
 		if (after.getNegativeTolerance() == null) {
 			afterValue = null;
 		} else {
-			afterValue = NumberUtils.doubleToString(after.getNegativeTolerance());
+			afterValue = NumberUtils.bigDecimalToString(after.getNegativeTolerance());
 		}
 		NegativeToleranceLabel.setValue(getValue(beforeValue, afterValue));
 		//
@@ -971,8 +971,8 @@ public class LCCard extends CustomComponent {
 		afterValue = after.getLcAmountCalculation();
 		LCAmountCalculationLabel.setValue(getValue(beforeValue, afterValue));
 		//
-		beforeValue = NumberUtils.doubleToString(before.getAnnualInterestRate());
-		afterValue = NumberUtils.doubleToString(after.getAnnualInterestRate());
+		beforeValue = NumberUtils.bigDecimalToString(before.getAnnualInterestRate());
+		afterValue = NumberUtils.bigDecimalToString(after.getAnnualInterestRate());
 		AnnualInterestRateLabel.setValue(getValue(beforeValue, afterValue));
 		//
 		if (before.getLatestShipmentDate() == null) {

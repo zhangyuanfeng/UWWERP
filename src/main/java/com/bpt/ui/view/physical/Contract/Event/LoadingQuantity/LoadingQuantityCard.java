@@ -128,7 +128,7 @@ public class LoadingQuantityCard extends CustomComponent implements LadingbillSe
 	private List<BLMapping> allBLMappings = new ArrayList<>();
 
 	// 记录父级资源-占用量
-	private Map<Ladingbill, Double> sourceMap = new HashMap<>();
+	private Map<Ladingbill, BigDecimal> sourceMap = new HashMap<>();
 
 	// 所属视图
 	private LoadingQuantityView view;
@@ -145,12 +145,12 @@ public class LoadingQuantityCard extends CustomComponent implements LadingbillSe
 	}
 
 	// 当两笔卖盘资源的提单指向同一个资源的提单时，要同步修改另一笔资源的提单可提量。
-	public void update(Map<Ladingbill, Double> map) {
+	public void update(Map<Ladingbill, BigDecimal> map) {
 		sourceMap.clear();
 		sourceMap.putAll(map);
 	}
 
-	public Map<Ladingbill, Double> getSourceMap() {
+	public Map<Ladingbill, BigDecimal> getSourceMap() {
 		return this.sourceMap;
 	}
 
@@ -456,9 +456,9 @@ public class LoadingQuantityCard extends CustomComponent implements LadingbillSe
 					}
 					weightValue.validate();
 
-					Double value = (double) 0;
+					BigDecimal value = new BigDecimal("0");
 					if (!weightValue.getValue().equals(""))
-						value = Double.valueOf(weightValue.getValue());
+						value = new BigDecimal(weightValue.getValue());
 					actionValue(mapping, value);
 
 					weightValue.setValue(df.format(value));
@@ -495,7 +495,7 @@ public class LoadingQuantityCard extends CustomComponent implements LadingbillSe
 		return "";
 	}
 
-	private void actionValue(BLResourceMapping mapping, Double value) {
+	private void actionValue(BLResourceMapping mapping, BigDecimal value) {
 		Ladingbill child = mapping.getBl();
 		BLMapping actionBLMapping = null;
 		for (BLMapping bLMapping : allBLMappings) {
@@ -506,8 +506,8 @@ public class LoadingQuantityCard extends CustomComponent implements LadingbillSe
 		}
 		if (actionBLMapping != null) {
 			Ladingbill parent = actionBLMapping.getParentBL();
-			Double tempValue = sourceMap.get(parent);
-			sourceMap.put(parent, tempValue + (value - child.getWeight()));
+			BigDecimal tempValue = sourceMap.get(parent);
+			sourceMap.put(parent, tempValue.add(value).subtract(child.getWeight()));
 		}
 		child.setWeight(value);
 	}
@@ -541,8 +541,8 @@ public class LoadingQuantityCard extends CustomComponent implements LadingbillSe
 		}
 		if (deleteBLMapping != null) {
 			Ladingbill parent = deleteBLMapping.getParentBL();
-			Double tempValue = sourceMap.get(parent);
-			sourceMap.put(parent, tempValue - child.getWeight());
+			BigDecimal tempValue = sourceMap.get(parent);
+			sourceMap.put(parent, tempValue.subtract(child.getWeight()));
 			allBLMappings.remove(index);
 
 			System.out.println(parent.getBlRef());
@@ -769,10 +769,10 @@ public class LoadingQuantityCard extends CustomComponent implements LadingbillSe
 				allBLMappings.add(blMapping);
 				Ladingbill parentLadingbill = blMapping.getParentBL();
 				Ladingbill childLadingbill = blMapping.getChildBL();
-				Double tempVlaue = (double) 0;
+				BigDecimal tempVlaue = new BigDecimal("0");
 				if (sourceMap.containsKey(parentLadingbill))
 					tempVlaue = sourceMap.get(parentLadingbill);
-				sourceMap.put(parentLadingbill, tempVlaue + childLadingbill.getWeight());
+				sourceMap.put(parentLadingbill, tempVlaue.add(childLadingbill.getWeight()));
 			}
 
 		}
@@ -820,11 +820,11 @@ public class LoadingQuantityCard extends CustomComponent implements LadingbillSe
 	}
 
 	@Override
-	public void setLading(Map<Ladingbill, Double> tempMap) {
-		Set<Entry<Ladingbill, Double>> entrys = tempMap.entrySet();
-		for (Entry<Ladingbill, Double> entry : entrys) {
+	public void setLading(Map<Ladingbill, BigDecimal> tempMap) {
+		Set<Entry<Ladingbill, BigDecimal>> entrys = tempMap.entrySet();
+		for (Entry<Ladingbill, BigDecimal> entry : entrys) {
 			Ladingbill parent = entry.getKey();
-			Double value = entry.getValue();
+			BigDecimal value = entry.getValue();
 			// 新建
 			Ladingbill newChild = new Ladingbill();
 			newChild.setWeight(value);
@@ -847,10 +847,10 @@ public class LoadingQuantityCard extends CustomComponent implements LadingbillSe
 			newBLResourceMapping.setContractResource(resource);
 			bLResourceMappings.add(newBLResourceMapping);
 
-			Double tempValue = (double) 0;
+			BigDecimal tempValue = new BigDecimal("0");
 			if (sourceMap.containsKey(parent))
 				tempValue = sourceMap.get(parent);
-			sourceMap.put(parent, tempValue + value);
+			sourceMap.put(parent, tempValue.add(value));
 
 		}
 		mappingContainer.removeAllItems();
@@ -875,29 +875,29 @@ public class LoadingQuantityCard extends CustomComponent implements LadingbillSe
 		if (ObjectUtils.isEmpty(bLResourceMappings))
 			return false;
 
-		BigDecimal quantityTotal = new BigDecimal(0);
+		BigDecimal quantityTotal = new BigDecimal("0");
 		for (BLResourceMapping mapping : bLResourceMappings) {
 			if (mapping.getBl() == null)
 				continue;
 
-			Double weight = 0D;
+			BigDecimal weight = new BigDecimal("0");
 			if (mapping.getBl().getWeight() != null)
 				weight = mapping.getBl().getWeight();
 
-			quantityTotal = quantityTotal.add(new BigDecimal(weight));
+			quantityTotal = quantityTotal.add(weight);
 		}
 
-		Double quantity = resource.getQuantity() == null ? 0D : resource.getQuantity();
+		BigDecimal quantity = resource.getQuantity() == null ? new BigDecimal("0") : resource.getQuantity();
 
-		Double toleranceMinus = resource.getToleranceMinus() == null ? 0D : resource.getToleranceMinus();
-		toleranceMinus = new BigDecimal(100).subtract(new BigDecimal(toleranceMinus)).doubleValue();
+		BigDecimal toleranceMinus = resource.getToleranceMinus() == null ? new BigDecimal("0") : resource.getToleranceMinus();
+		toleranceMinus = new BigDecimal(100).subtract(toleranceMinus);
 
-		Double tolerancePlus = resource.getTolerancePlus() == null ? 0D : resource.getTolerancePlus();
-		tolerancePlus = new BigDecimal(100).add(new BigDecimal(tolerancePlus)).doubleValue();
+		BigDecimal tolerancePlus = resource.getTolerancePlus() == null ? new BigDecimal("0") : resource.getTolerancePlus();
+		tolerancePlus = new BigDecimal(100).add(tolerancePlus);
 
-		BigDecimal quantityMinus = new BigDecimal(quantity).multiply(new BigDecimal(toleranceMinus))
+		BigDecimal quantityMinus = quantity.multiply(toleranceMinus)
 				.divide(new BigDecimal(100));
-		BigDecimal quantityPlus = new BigDecimal(quantity).multiply(new BigDecimal(tolerancePlus))
+		BigDecimal quantityPlus = quantity.multiply(tolerancePlus)
 				.divide(new BigDecimal(100));
 
 		if (quantityMinus.compareTo(quantityTotal) > 0) {

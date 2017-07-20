@@ -267,7 +267,7 @@ public class ApproveFile {
 		if (contractresource.getPriceUint() != null)
 			main.put("${priceUint}", StringUtils.ObjectToString(contractresource.getPriceUint().getName()));
 
-		Double amount = invoice.getAmount() == null ? 0D : invoice.getAmount();
+		BigDecimal amount = invoice.getAmount() == null ? new BigDecimal("0") : invoice.getAmount();
 		main.put("${grossValue}", df.format(amount));
 
 		// Cost
@@ -301,18 +301,18 @@ public class ApproveFile {
 				if (contractCost.getPaymentRole() != null)
 					cRole = StringUtils.ObjectToString(contractCost.getPaymentRole().getName());
 
-				Double amountOdd = contractCost.getPayedAmount() == null ? 0D : contractCost.getPayedAmount();
+				BigDecimal amountOdd = contractCost.getPayedAmount() == null ? new BigDecimal(0) : contractCost.getPayedAmount();
 
 				if (contractCost.getCostType() != null && contractCost.getCostType().getItemGroup() != null
 						&& contractCost.getCostType().getItemGroup()
 								.getId() == ItemConstants.GROUP_COMODITY_COST_TYPE) {
-					partShipmentValue = partShipmentValue.add(new BigDecimal(amountOdd));
+					partShipmentValue = partShipmentValue.add(amountOdd);
 
-					Double amountTmp = contractCost.getAmount() == null ? 0D : contractCost.getAmount();
+					BigDecimal amountTmp = contractCost.getAmount() == null ? new BigDecimal(0) : contractCost.getAmount();
 					if (iRole.equals(cRole))
-						totalShipmentValue = totalShipmentValue.add(new BigDecimal(amountTmp));
+						totalShipmentValue = totalShipmentValue.add(amountTmp);
 					else
-						totalShipmentValue = totalShipmentValue.subtract(new BigDecimal(amountTmp));
+						totalShipmentValue = totalShipmentValue.subtract(amountTmp);
 				} else {
 					Map<String, String> tmp = new HashMap<String, String>();
 					costTmpList.add(tmp);
@@ -322,9 +322,9 @@ public class ApproveFile {
 				}
 				
 				if (iRole.equals(cRole)) {
-					costAmount = costAmount.add(new BigDecimal(amountOdd)).setScale(2, BigDecimal.ROUND_HALF_UP);
+					costAmount = costAmount.add(amountOdd).setScale(2, BigDecimal.ROUND_HALF_UP);
 				} else {
-					costAmount = costAmount.subtract(new BigDecimal(amountOdd)).setScale(2, BigDecimal.ROUND_HALF_UP);
+					costAmount = costAmount.subtract(amountOdd).setScale(2, BigDecimal.ROUND_HALF_UP);
 				}
 			}
 		}
@@ -387,7 +387,7 @@ public class ApproveFile {
 		List<Map<String, String>> offsetTmpList = new ArrayList<>();
 		map.put("offsetInvoiceList", offsetTmpList);
 
-		BigDecimal balanceAmount = new BigDecimal(amount);
+		BigDecimal balanceAmount = amount;
 
 		List<ContractInvoiceOffset> offsetList = contractInvoiceOffsetService.findByContractInvoice(invoice);
 		BigDecimal offsetAmount = new BigDecimal(0);
@@ -404,7 +404,7 @@ public class ApproveFile {
 				else
 					type = "Offset Invoice";
 
-				Double amountLess = link.getAmount() == null ? 0D : link.getAmount();
+				BigDecimal amountLess = link.getAmount() == null ? new BigDecimal("0"): link.getAmount();
 
 				Map<String, String> tmp = new HashMap<String, String>();
 				offsetTmpList.add(tmp);
@@ -414,7 +414,7 @@ public class ApproveFile {
 				tmp.put("${offsetInvoiceRef}", type);
 				tmp.put("${offsetInvoiceValue}", df.format(amountLess));
 
-				offsetAmount = offsetAmount.add(new BigDecimal(amountLess));
+				offsetAmount = offsetAmount.add(amountLess);
 			}
 		}
 
@@ -964,7 +964,7 @@ public class ApproveFile {
 			if (uint.toLowerCase().equals("dmt")) {
 				BigDecimal quantityDry = new BigDecimal(0);
 				if (contractresource.getQuantity() != null)
-					quantityDry = new BigDecimal(contractresource.getQuantity());
+					quantityDry = contractresource.getQuantity();
 				
 				main.put("${quantityDry}", quantityDry.toString());
 				
@@ -977,7 +977,7 @@ public class ApproveFile {
 			} else {
 				BigDecimal quantity = new BigDecimal(0);
 				if (contractresource.getQuantity() != null)
-					quantity = new BigDecimal(contractresource.getQuantity());
+					quantity = contractresource.getQuantity();
 				
 				main.put("${quantity}", quantity.toString());
 				
@@ -1008,15 +1008,15 @@ public class ApproveFile {
 						continue ;
 					
 					String componentCode = component.getPriceComponent().getComponentCode();
-					Double value = component.getValue() == null ? 0D : component.getValue();
+					BigDecimal value = component.getValue() == null ? new BigDecimal("0") : component.getValue();
 					if (componentCode.toLowerCase().equals("dmt")) {
 						quantityDry = quantityDry
-								.add(new BigDecimal(value))
+								.add(value)
 								.setScale(5, BigDecimal.ROUND_HALF_UP);
 					} else if (componentCode.toLowerCase().equals("wmt")) {
 						// WMT MT
 						quantity = quantity
-								.add(new BigDecimal(value))
+								.add(value)
 								.setScale(5, BigDecimal.ROUND_HALF_UP);
 					}
 				}

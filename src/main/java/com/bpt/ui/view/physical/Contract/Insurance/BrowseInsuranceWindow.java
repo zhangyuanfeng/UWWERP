@@ -122,7 +122,7 @@ public class BrowseInsuranceWindow extends Window {
 			resourceCostLabel.setValue(vo.getDesc());
 		}
 		// insuranceCostLabel.setValue(insurance.getInsuranceCost());
-		ratioLabel.setValue(NumberUtils.doubleToString(insurance.getRatio()));
+		ratioLabel.setValue(NumberUtils.bigDecimalToString(insurance.getRatio()));
 		feeLabel.setValue(df.format(insurance.getFee()));
 		if (insurance.getPaymentDate() != null)
 			paymentDateLabel.setValue(format.format(insurance.getPaymentDate()));
