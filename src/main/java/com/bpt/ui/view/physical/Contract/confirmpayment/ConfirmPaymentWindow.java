@@ -1,5 +1,6 @@
 package com.bpt.ui.view.physical.Contract.confirmpayment;
 
+import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.HashSet;
@@ -254,7 +255,7 @@ public class ConfirmPaymentWindow extends Window implements InvoiceSelect{
 	        if (contractPayment.getCounterparty() != null) 
 	            counterPartyValue.setValue(contractPayment.getCounterparty().getCompanyCode()); 
 	        if (contractPayment.getAmount()!=null) 
-	            amountValue.setValue(NumberUtils.doubleToString(contractPayment.getAmount())); 
+	            amountValue.setValue(NumberUtils.bigDecimalToString(contractPayment.getAmount())); 
 	        if (contractPayment.getCurrency() != null) 
 	            currencyValue.setValue(contractPayment.getCurrency().getName()); 
 	        if (contractPayment.getBankAccount() != null) { 
@@ -286,10 +287,10 @@ public class ConfirmPaymentWindow extends Window implements InvoiceSelect{
 				}
 				Label invoiceDetail = new Label(paymentDetail.getContractInvoice().getDetail());
 				Label counterParty = new Label(paymentDetail.getContractInvoice().getCounterpartyId().getCompanyCode());			
-				Label amount = new Label(NumberUtils.doubleToString(paymentDetail.getContractInvoice().getAmount()));
+				Label amount = new Label(NumberUtils.bigDecimalToString(paymentDetail.getContractInvoice().getAmount()));
 
-				Double bal = paymentDetail.getContractInvoice().getAmount();
-				Label balAmount = new Label(NumberUtils.doubleToString(bal));
+				BigDecimal bal = paymentDetail.getContractInvoice().getAmount();
+				Label balAmount = new Label(NumberUtils.bigDecimalToString(bal));
 				Label currency = new Label(paymentDetail.getContractInvoice().getCurrency().getName());
 				TextField payAmount = new TextField();
 				payAmount.addValidator(new RegexpValidator("^[-+]?[0-9]+(.\\d{0,3})?$",
@@ -362,7 +363,7 @@ public class ConfirmPaymentWindow extends Window implements InvoiceSelect{
 			contractInvoice.setUpdateTime(new Date());
 			
 			if (PaymentDetail != null) {
-				contractInvoice.setAmount(contractInvoice.getAmount() - PaymentDetail.getAmount());
+				contractInvoice.setAmount(contractInvoice.getAmount().subtract(PaymentDetail.getAmount()));
 				contractInvoiceService.save(contractInvoice);
 				contractPaymentDetailService.delete(PaymentDetail);
 			}
@@ -419,11 +420,11 @@ public class ConfirmPaymentWindow extends Window implements InvoiceSelect{
 					.findByContractInvoiceAndPayment(invoice, contractPayment);
 			//如果已有付款详细，则金额更新，没有则新建
 			if (paymentDetail != null) {
-				paymentDetail.setAmount(new Double(payAmount.getValue()));
+				paymentDetail.setAmount(new BigDecimal(payAmount.getValue()));
 				paymentDetail.setCurrency(invoice.getCurrency());
 			} else {
 				paymentDetail = new ContractPaymentDetail();				
-				paymentDetail.setAmount(new Double(payAmount.getValue()));
+				paymentDetail.setAmount(new BigDecimal(payAmount.getValue()));
 				paymentDetail.setContractInvoice(invoice);
 				paymentDetail.setPaymentId(contractPayment.getId());
 				paymentDetail.setCurrency(invoice.getCurrency());				

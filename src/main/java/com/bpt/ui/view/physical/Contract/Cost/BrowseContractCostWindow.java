@@ -291,7 +291,7 @@ public class BrowseContractCostWindow extends Window {
 		
 		Contractresource contractresource = null;
 		
-		Double quantity = 0D;
+		BigDecimal quantity = null;
 		
 		if (contractCost.getContractresource() != null) {
 			contractresource = contractCost.getContractresource();
@@ -339,7 +339,7 @@ public class BrowseContractCostWindow extends Window {
 		if (bl == null)
 			return ;
 		
-		Double moisture = null;
+		BigDecimal moisture = null;
 		
 		PriceIndex priceIndex = priceIndexService.findByCode(StringConstants.WATER);
 		List<ResourceComponent> resourceComponentList = 
@@ -370,8 +370,8 @@ public class BrowseContractCostWindow extends Window {
 		moistureLabel.setValue(NumberUtils.numberToString(moisture, true));
 		
 		if (moisture != null && quantity != null) {
-			BigDecimal quantityDry = new BigDecimal(100).subtract(new BigDecimal(moisture));
-			quantityDry = quantityDry.multiply(new BigDecimal(quantity))
+			BigDecimal quantityDry = new BigDecimal(100).subtract(moisture);
+			quantityDry = quantityDry.multiply(quantity)
 					.divide(new BigDecimal(100), 3, BigDecimal.ROUND_HALF_UP);
 			
 			quantityDryLabel.setValue(quantityDry.toString());

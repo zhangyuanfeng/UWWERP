@@ -722,8 +722,8 @@ public class AddContractCostWindow extends Window {
 		if (contractCost == null) {
 			contractCost = new ContractCost();
 			contractCost.setContract(contract);
-			contractCost.setPayedAmount(0.0);
-			contractCost.setRequestedAmount(0.0);
+			contractCost.setPayedAmount(new BigDecimal("0"));
+			contractCost.setRequestedAmount(new BigDecimal("0"));
 		}
 
 		contractCost.setContractresource(contractresource);
@@ -749,13 +749,13 @@ public class AddContractCostWindow extends Window {
 		contractCost.setDate(costDateValue.getValue());
 
 		if (unitPriceValue.getValue() != null && (!unitPriceValue.getValue().equals("")))
-			contractCost.setUnit_price(new Double(unitPriceValue.getValue()));
+			contractCost.setUnit_price(new BigDecimal(unitPriceValue.getValue()));
 
 		if (quantityValue.getValue() != null && (!quantityValue.getValue().equals("")))
-			contractCost.setQuantity(new Double(quantityValue.getValue()));
+			contractCost.setQuantity(new BigDecimal(quantityValue.getValue()));
 
 		if (amountValue.getValue() != null && (!amountValue.getValue().equals("")))
-			contractCost.setAmount(new Double(amountValue.getValue()));
+			contractCost.setAmount(new BigDecimal(amountValue.getValue()));
 
 		if (currencyValue.getValue() != null)
 			contractCost.setCurrency((Item) currencyValue.getValue());
@@ -874,11 +874,11 @@ public class AddContractCostWindow extends Window {
 		costDateValue.setValue(contractCost.getDate());
 		detailValue.setValue(contractCost.getDetail());
 		if (contractCost.getUnit_price() != null)
-			unitPriceValue.setValue(NumberUtils.doubleToString(contractCost.getUnit_price()));
+			unitPriceValue.setValue(NumberUtils.bigDecimalToString(contractCost.getUnit_price()));
 		if (contractCost.getQuantity() != null)
-			quantityValue.setValue(NumberUtils.doubleToString(contractCost.getQuantity()));
+			quantityValue.setValue(NumberUtils.bigDecimalToString(contractCost.getQuantity()));
 		if (contractCost.getAmount() != null)
-			amountValue.setValue(NumberUtils.doubleToString(contractCost.getAmount()));
+			amountValue.setValue(NumberUtils.bigDecimalToString(contractCost.getAmount()));
 		currencyValue.setValue(contractCost.getCurrency());
 		paymentTermValue.setValue(contractCost.getPaymentTerm());
 		costStageValue.setValue(contractCost.getCostStage());

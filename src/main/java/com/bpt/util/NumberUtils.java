@@ -113,6 +113,18 @@ public abstract class NumberUtils {
 	}
 	
 	/**
+	 * Double转成String
+	 */
+	public static String bigDecimalToString(BigDecimal dou) {
+		if (dou == null) {
+			return "";
+		}
+		
+		String str = dou.toString();
+		return str.trim();
+	}
+	
+	/**
 	 * Number转成String
 	 * @param num
 	 * @return
