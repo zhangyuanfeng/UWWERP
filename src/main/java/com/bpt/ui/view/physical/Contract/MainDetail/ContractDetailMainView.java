@@ -1616,8 +1616,6 @@ public class ContractDetailMainView extends CustomComponent {
 				paymentDueDatePre.select("DD");
 			} else if (preName.equals("BD")) {
 				paymentDueDatePre.select("BD");
-			} else if (preName.equals("CD")) {
-				paymentDueDatePre.select("CD");
 			} else if (preName.equals("SD")) {
 				paymentDueDatePre.select("SD");
 			}
