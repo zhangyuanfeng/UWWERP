@@ -1,9 +1,11 @@
 package com.bpt.ui.view.physical.Contract.postcontract;
 
+import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Date;
 import java.util.List;
+
 import javax.annotation.PostConstruct;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -44,6 +46,8 @@ import com.vaadin.data.Validator.InvalidValueException;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.data.validator.RegexpValidator;
 import com.vaadin.data.validator.StringLengthValidator;
+import com.vaadin.ui.AbstractSelect.ItemCaptionMode;
+import com.vaadin.ui.Alignment;
 import com.vaadin.ui.Button;
 import com.vaadin.ui.CheckBox;
 import com.vaadin.ui.ComboBox;
@@ -53,14 +57,12 @@ import com.vaadin.ui.HorizontalLayout;
 import com.vaadin.ui.Label;
 import com.vaadin.ui.Panel;
 import com.vaadin.ui.Table;
+import com.vaadin.ui.Table.ColumnGenerator;
 import com.vaadin.ui.TextArea;
 import com.vaadin.ui.TextField;
 import com.vaadin.ui.UI;
 import com.vaadin.ui.VerticalLayout;
 import com.vaadin.ui.Window;
-import com.vaadin.ui.AbstractSelect.ItemCaptionMode;
-import com.vaadin.ui.Table.ColumnGenerator;
-import com.vaadin.ui.Alignment;
 
 /*
  * 补录合同增加资源的窗口
@@ -922,11 +924,11 @@ public class AddPostContractResourceWindow extends Window{
 			}
 
 			resourceItem.setCommodity((Commodity) BrandValue.getValue());
-			resourceItem.setQuantity(new Double(QuantityValue.getValue() == null ? "0" : QuantityValue.getValue()));
-			resourceItem.setBalQty(new Double(QuantityValue.getValue() == null ? "0" : QuantityValue.getValue()));
-			resourceItem.setTolerancePlus(new Double(TolerPlusValue.getValue() == null ? "0" : TolerPlusValue.getValue()));
+			resourceItem.setQuantity(NumberUtils.toBigDecimal(QuantityValue.getValue()));
+			resourceItem.setBalQty(NumberUtils.toBigDecimal(QuantityValue.getValue()));
+			resourceItem.setTolerancePlus(NumberUtils.toBigDecimal(TolerPlusValue.getValue()));
 			resourceItem
-			.setToleranceMinus(new Double(TolerMinusValue.getValue() == null ? "0" : TolerMinusValue.getValue()));
+			.setToleranceMinus(NumberUtils.toBigDecimal(TolerMinusValue.getValue()));
 			resourceItem.setResourceRef(resourceId);
 			resourceItem.setCurrency((Item) currencyValue.getValue());
 			resourceItem.setUint((Item) unitValue.getValue());
@@ -1024,7 +1026,7 @@ public class AddPostContractResourceWindow extends Window{
 						.findByCommodity(resourceItem.getCommodity());
 
 			//	boolean water = false;
-				Double waterValue = 0.0;
+				BigDecimal waterValue = new BigDecimal(0);
 
 				for (CommodityTypicalValue typicalValue : typicalValueList) {
 					ResourceComponent resourcecomponent = new ResourceComponent();
@@ -1035,12 +1037,12 @@ public class AddPostContractResourceWindow extends Window{
 							.findByContractAndEventId(resourceItem.getContract(), contractEvent);
 					resourcecomponent.setEvent(contractShipEvent);
 					resourcecomponent.setPriceComponent(typicalValue.getPriceComponent());
-					resourcecomponent.setValue(new Double(typicalValue.getStandardValue()));
+					resourcecomponent.setValue(NumberUtils.toBigDecimal(typicalValue.getStandardValue()));
 					resourcecomponent.setComponentName("Contract Value");
 					resourceComponentService.save(resourcecomponent);
 					if (typicalValue.getPriceComponent().getId() == ItemConstants.PRICE_INDEX_Moisture) {
 					//	water = true;
-						waterValue = new Double(typicalValue.getStandardValue());
+						waterValue = NumberUtils.toBigDecimal(typicalValue.getStandardValue());
 					}
 				}
 
@@ -1055,22 +1057,41 @@ public class AddPostContractResourceWindow extends Window{
 					PriceIndex DMT = priceComponentService.findById(ItemConstants.PRICE_INDEX_DMT);
 					resourcecomponentDMT.setEvent(contractShipEvent);
 					resourcecomponentDMT.setPriceComponent(DMT);
-					Double DMTValue = resourceItem.getQuantity();
+					
+					BigDecimal DMTValue = resourceItem.getQuantity();
 					resourcecomponentDMT.setValue(DMTValue);
-					resourcecomponentDMT.setMaxValue(DMTValue * (100 + resourceItem.getTolerancePlus()) / 100);
-					resourcecomponentDMT.setMinValue(DMTValue * (100 - resourceItem.getToleranceMinus()) / 100);
+					
+					BigDecimal maxValue = new BigDecimal(100).add(resourceItem.getTolerancePlus())
+							.multiply(DMTValue).divide(new BigDecimal(100), 5, BigDecimal.ROUND_HALF_UP);
+					resourcecomponentDMT.setMaxValue(maxValue);
+					
+					BigDecimal minValue = new BigDecimal(100).subtract(resourceItem.getToleranceMinus())
+							.multiply(DMTValue).divide(new BigDecimal(100), 5, BigDecimal.ROUND_HALF_UP);
+					resourcecomponentDMT.setMinValue(minValue);
+					
 					resourcecomponentDMT.setComponentName("Contract Value");
 					resourceComponentService.save(resourcecomponentDMT);
 
-					Double WMTValue = DMTValue * 100 / (100 - waterValue);
+					BigDecimal dry = new BigDecimal(100).subtract(waterValue);
+					
+					BigDecimal WMTValue = DMTValue.multiply(new BigDecimal(100))
+							.divide(dry, 5, BigDecimal.ROUND_HALF_UP);
+					
 					ResourceComponent resourcecomponentWMT = new ResourceComponent();
 					resourcecomponentWMT.setContractresource(resourceItem);
 					resourcecomponentWMT.setEvent(contractShipEvent);
 					resourcecomponentWMT.setPriceComponent(WMT);
 					resourcecomponentWMT.setValue(WMTValue);
 					resourcecomponentWMT.setComponentName("Contract Value");
-					resourcecomponentWMT.setMaxValue(WMTValue * (100 + resourceItem.getTolerancePlus()) / 100);
-					resourcecomponentWMT.setMinValue(WMTValue * (100 - resourceItem.getToleranceMinus()) / 100);
+					
+					maxValue = new BigDecimal(100).add(resourceItem.getTolerancePlus())
+							.multiply(WMTValue).divide(new BigDecimal(100), 5, BigDecimal.ROUND_HALF_UP);
+					resourcecomponentWMT.setMaxValue(maxValue);
+					
+					minValue = new BigDecimal(100).subtract(resourceItem.getToleranceMinus())
+							.multiply(WMTValue).divide(new BigDecimal(100), 5, BigDecimal.ROUND_HALF_UP);
+					resourcecomponentWMT.setMinValue(minValue);
+					
 					resourceComponentService.save(resourcecomponentWMT);
 
 				} else if (((Item) unitValue.getValue()).getName().equals("WMT")) {
@@ -1084,12 +1105,25 @@ public class AddPostContractResourceWindow extends Window{
 					PriceIndex DMT = priceComponentService.findById(ItemConstants.PRICE_INDEX_DMT);
 					resourcecomponentDMT.setEvent(contractShipEvent);
 					resourcecomponentDMT.setPriceComponent(DMT);
-					Double WMTValue = resourceItem.getQuantity();
-					Double DMTValue = WMTValue * (100 - waterValue) / 100;
+					
+					BigDecimal dry = new BigDecimal(100).subtract(waterValue);
+					
+					BigDecimal WMTValue = resourceItem.getQuantity();
+					
+					BigDecimal DMTValue = WMTValue.multiply(dry)
+							.divide(new BigDecimal(100), 5, BigDecimal.ROUND_HALF_UP);
+					
 					resourcecomponentDMT.setValue(DMTValue);
 					resourcecomponentDMT.setComponentName("Contract Value");
-					resourcecomponentDMT.setMaxValue(DMTValue * (100 + resourceItem.getTolerancePlus()) / 100);
-					resourcecomponentDMT.setMinValue(DMTValue * (100 - resourceItem.getToleranceMinus()) / 100);
+					
+					BigDecimal maxValue = new BigDecimal(100).add(resourceItem.getTolerancePlus())
+							.multiply(DMTValue).divide(new BigDecimal(100), 5, BigDecimal.ROUND_HALF_UP);
+					resourcecomponentDMT.setMaxValue(maxValue);
+					
+					BigDecimal minValue = new BigDecimal(100).subtract(resourceItem.getToleranceMinus())
+							.multiply(DMTValue).divide(new BigDecimal(100), 5, BigDecimal.ROUND_HALF_UP);
+					resourcecomponentDMT.setMinValue(minValue);
+					
 					resourceComponentService.save(resourcecomponentDMT);
 
 					ResourceComponent resourcecomponentWMT = new ResourceComponent();
@@ -1098,8 +1132,14 @@ public class AddPostContractResourceWindow extends Window{
 					resourcecomponentWMT.setPriceComponent(WMT);
 					resourcecomponentWMT.setValue(WMTValue);
 					resourcecomponentWMT.setComponentName("Contract Value");
-					resourcecomponentWMT.setMaxValue(WMTValue * (100 + resourceItem.getTolerancePlus()) / 100);
-					resourcecomponentWMT.setMinValue(WMTValue * (100 - resourceItem.getToleranceMinus()) / 100);
+					
+					maxValue = new BigDecimal(100).add(resourceItem.getTolerancePlus())
+							.multiply(WMTValue).divide(new BigDecimal(100), 5, BigDecimal.ROUND_HALF_UP);
+					resourcecomponentWMT.setMaxValue(maxValue);
+					
+					minValue = new BigDecimal(100).subtract(resourceItem.getToleranceMinus())
+							.multiply(WMTValue).divide(new BigDecimal(100), 5, BigDecimal.ROUND_HALF_UP);
+					resourcecomponentWMT.setMinValue(minValue);
 					resourceComponentService.save(resourcecomponentWMT);
 				}
 
@@ -1123,7 +1163,7 @@ public class AddPostContractResourceWindow extends Window{
 					resourcecomponent.setContractresource(resourceItem);
 					resourcecomponent.setEvent(contractShipEvent);
 					resourcecomponent.setPriceComponent(typicalValue.getPriceComponent());
-					resourcecomponent.setValue(new Double(typicalValue.getStandardValue()));
+					resourcecomponent.setValue(NumberUtils.toBigDecimal(typicalValue.getStandardValue()));
 					resourcecomponent.setComponentName("Contract Value");
 
 					ResourceComponent resourcecomponentTypical = resourceComponentService
@@ -1146,7 +1186,7 @@ public class AddPostContractResourceWindow extends Window{
 
 				if (resourcecomponentWater != null) {
 
-					Double waterValue = resourcecomponentWater.getValue();
+					BigDecimal waterValue = resourcecomponentWater.getValue();
 
 					ResourceComponent resourcecomponentDMT = resourceComponentService
 							.findByContractresourceAndEventAndPriceComponent(resourceItem, contractShipEvent, DMT);
@@ -1166,32 +1206,66 @@ public class AddPostContractResourceWindow extends Window{
 						resourcecomponentWMT.setPriceComponent(WMT);
 					}
 
+					BigDecimal dry = new BigDecimal(100).subtract(waterValue);
+					
 					if (((Item) unitValue.getValue()).getName().equals("DMT")) {
 
-						Double DMTValue = resourceItem.getQuantity();
+						BigDecimal DMTValue = resourceItem.getQuantity();
 						resourcecomponentDMT.setValue(DMTValue);
-						resourcecomponentDMT.setMaxValue(DMTValue * (100 + resourceItem.getTolerancePlus()) / 100);
-						resourcecomponentDMT.setMinValue(DMTValue * (100 - resourceItem.getToleranceMinus()) / 100);
+						
+						BigDecimal maxValue = new BigDecimal(100).add(resourceItem.getTolerancePlus())
+								.multiply(DMTValue).divide(new BigDecimal(100), 5, BigDecimal.ROUND_HALF_UP);
+						resourcecomponentDMT.setMaxValue(maxValue);
+						
+						BigDecimal minValue = new BigDecimal(100).subtract(resourceItem.getToleranceMinus())
+								.multiply(DMTValue).divide(new BigDecimal(100), 5, BigDecimal.ROUND_HALF_UP);
+						resourcecomponentDMT.setMinValue(minValue);
+						
 						resourceComponentService.save(resourcecomponentDMT);
-						Double WMTValue = DMTValue * 100 / (100 - waterValue);
+						
+						BigDecimal WMTValue = DMTValue.multiply(new BigDecimal(100))
+								.divide(dry, 5, BigDecimal.ROUND_HALF_UP);;
 
 						resourcecomponentWMT.setValue(WMTValue);
-						resourcecomponentWMT.setMaxValue(WMTValue * (100 + resourceItem.getTolerancePlus()) / 100);
-						resourcecomponentWMT.setMinValue(WMTValue * (100 - resourceItem.getToleranceMinus()) / 100);
+						
+						maxValue = new BigDecimal(100).add(resourceItem.getTolerancePlus())
+								.multiply(WMTValue).divide(new BigDecimal(100), 5, BigDecimal.ROUND_HALF_UP);
+						resourcecomponentWMT.setMaxValue(maxValue);
+						
+						minValue = new BigDecimal(100).subtract(resourceItem.getToleranceMinus())
+								.multiply(WMTValue).divide(new BigDecimal(100), 5, BigDecimal.ROUND_HALF_UP);
+						resourcecomponentWMT.setMinValue(minValue);
+						
 						resourceComponentService.save(resourcecomponentWMT);
 
 					} else if (((Item) unitValue.getValue()).getName().equals("WMT")) {
 
-						Double WMTValue = resourceItem.getQuantity();
-						Double DMTValue = WMTValue * (100 - waterValue) / 100;
+						BigDecimal WMTValue = resourceItem.getQuantity();
+						
+						BigDecimal DMTValue = WMTValue.multiply(dry)
+								.divide(new BigDecimal(100), 5, BigDecimal.ROUND_HALF_UP);
+						
 						resourcecomponentDMT.setValue(DMTValue);
-						resourcecomponentDMT.setMaxValue(DMTValue * (100 + resourceItem.getTolerancePlus()) / 100);
-						resourcecomponentDMT.setMinValue(DMTValue * (100 - resourceItem.getToleranceMinus()) / 100);
+						
+						BigDecimal maxValue = new BigDecimal(100).add(resourceItem.getTolerancePlus())
+								.multiply(DMTValue).divide(new BigDecimal(100), 5, BigDecimal.ROUND_HALF_UP);
+						resourcecomponentDMT.setMaxValue(maxValue);
+						
+						BigDecimal minValue = new BigDecimal(100).subtract(resourceItem.getToleranceMinus())
+								.multiply(DMTValue).divide(new BigDecimal(100), 5, BigDecimal.ROUND_HALF_UP);
+						resourcecomponentDMT.setMinValue(minValue);
+						
 						resourceComponentService.save(resourcecomponentDMT);
 
 						resourcecomponentWMT.setValue(WMTValue);
-						resourcecomponentWMT.setMaxValue(WMTValue * (100 + resourceItem.getTolerancePlus()) / 100);
-						resourcecomponentWMT.setMinValue(WMTValue * (100 - resourceItem.getToleranceMinus()) / 100);
+						
+						maxValue = new BigDecimal(100).add(resourceItem.getTolerancePlus())
+								.multiply(WMTValue).divide(new BigDecimal(100), 5, BigDecimal.ROUND_HALF_UP);
+						resourcecomponentWMT.setMaxValue(maxValue);
+						
+						minValue = new BigDecimal(100).subtract(resourceItem.getToleranceMinus())
+								.multiply(WMTValue).divide(new BigDecimal(100), 5, BigDecimal.ROUND_HALF_UP);
+						resourcecomponentWMT.setMinValue(minValue);
 						resourceComponentService.save(resourcecomponentWMT);
 					}
 				}
@@ -1242,14 +1316,14 @@ public class AddPostContractResourceWindow extends Window{
 
 	
 	public int refreshCounterPartyResourceBal(Contractresource resource) {
-		Double useAmount = contractresourceService.findCounterPartyAmnout(resource);
+		BigDecimal useAmount = contractresourceService.findCounterPartyAmnout(resource);
 		if (useAmount != null) {
-			resource.setBalQty(resource.getQuantity() - useAmount);
+			resource.setBalQty(resource.getQuantity().subtract(useAmount));
 		} else {
 			resource.setBalQty(resource.getQuantity());
 		}
 		contractresourceService.save(resource);
-		if(resource.getBalQty() < 0){
+		if(resource.getBalQty().compareTo(new BigDecimal(0)) < 0){
 			NotificationUtil.error("The Quantity cannot be greater than the Bal Qty");
 			return 0;
 		}
@@ -1274,8 +1348,8 @@ public class AddPostContractResourceWindow extends Window{
 			ResourceOrBatch = "Batch Ref.: ";
 		}
 
-		TolerPlusValue.setValue(NumberUtils.doubleToString(resourceItem.getTolerancePlus()));
-		TolerMinusValue.setValue(NumberUtils.doubleToString(resourceItem.getToleranceMinus()));
+		TolerPlusValue.setValue(resourceItem.getTolerancePlus().toString());
+		TolerMinusValue.setValue(resourceItem.getToleranceMinus().toString());
 		//ResourceRef.setValue(ResourceOrBatch + resourceItem.getContract().getContractId());
 		//provisionalPriceTable.setPageLength(provisionalPriceTable.getItemIds().size());
 		finalPriceTable.setPageLength(finalPriceTable.getItemIds().size());
@@ -1309,11 +1383,11 @@ public class AddPostContractResourceWindow extends Window{
 			ResourceRef.setValue(ResourceOrBatch + resourceItem.getContract().getContractId());
 		}
 		BrandValue.setValue(resourceItem.getCommodity());
-		QuantityValue.setValue(NumberUtils.doubleToString(resourceItem.getQuantity()));
+		QuantityValue.setValue(resourceItem.getQuantity().toString());
 		if (resourceItem.getTolerancePlus() != null)
-			TolerPlusValue.setValue(NumberUtils.doubleToString(resourceItem.getTolerancePlus()));
+			TolerPlusValue.setValue(resourceItem.getTolerancePlus().toString());
 		if (resourceItem.getToleranceMinus() != null)
-			TolerMinusValue.setValue(NumberUtils.doubleToString(resourceItem.getToleranceMinus()));
+			TolerMinusValue.setValue(resourceItem.getToleranceMinus().toString());
 
 		if (resourceItem.getPriceDetail() != null && !resourceItem.getPriceDetail().equals(""))
 			PriceShortFormValue.setValue(resourceItem.getPriceDetail());

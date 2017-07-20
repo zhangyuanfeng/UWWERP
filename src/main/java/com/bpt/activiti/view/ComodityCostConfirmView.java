@@ -24,12 +24,11 @@ import com.bpt.entity.PriceIndex;
 import com.bpt.service.BLResourceMappingService;
 import com.bpt.service.ContractCostDetailService;
 import com.bpt.service.ContractCostPriceDetailService;
-import com.bpt.service.ContractresourcePriceService;
 import com.bpt.service.ContractShipmentEventService;
+import com.bpt.service.ContractresourcePriceService;
 import com.bpt.service.PriceIndexService;
 import com.bpt.ui.view.physical.Contract.BrowContractDetailWindow;
 import com.bpt.ui.view.physical.Contract.PriceCenter.ViewPriceComponentDetailWindow;
-import com.bpt.util.NumberUtils;
 import com.constant.ItemConstants;
 import com.constant.StringConstants;
 import com.vaadin.data.util.BeanItemContainer;
@@ -569,9 +568,9 @@ public class ComodityCostConfirmView extends CustomComponent {
 						continue;
 					}
 
-					Double calValue = contractCostPriceDetail.getPriceIndexCalValue();
+					BigDecimal calValue = contractCostPriceDetail.getPriceIndexCalValue();
 
-					Double actualValue = contractCostPriceDetail.getPriceIndexValue();
+					BigDecimal actualValue = contractCostPriceDetail.getPriceIndexValue();
 
 					if (calValue.equals(actualValue)) {
 						continue;

@@ -1,5 +1,6 @@
 package com.bpt.entity.history;
 
+import java.math.BigDecimal;
 import java.util.Date;
 
 import javax.persistence.Column;
@@ -30,10 +31,10 @@ public class ContractCostPriceDetailHistory implements BaseEntityHistory {
 	private Integer priceIndexId;
 	
 	@Column(name = "price_index_value")
-	private Double priceIndexValue;
+	private BigDecimal priceIndexValue;
 	
 	@Column(name = "price_index_cal_value")
-	private Double priceIndexCalValue;
+	private BigDecimal priceIndexCalValue;
 
 	private Integer version;
 
@@ -70,19 +71,19 @@ public class ContractCostPriceDetailHistory implements BaseEntityHistory {
 		this.priceIndexId = priceIndexId;
 	}
 
-	public Double getPriceIndexValue() {
+	public BigDecimal getPriceIndexValue() {
 		return priceIndexValue;
 	}
 
-	public void setPriceIndexValue(Double priceIndexValue) {
+	public void setPriceIndexValue(BigDecimal priceIndexValue) {
 		this.priceIndexValue = priceIndexValue;
 	}
 
-	public Double getPriceIndexCalValue() {
+	public BigDecimal getPriceIndexCalValue() {
 		return priceIndexCalValue;
 	}
 
-	public void setPriceIndexCalValue(Double priceIndexCalValue) {
+	public void setPriceIndexCalValue(BigDecimal priceIndexCalValue) {
 		this.priceIndexCalValue = priceIndexCalValue;
 	}
 

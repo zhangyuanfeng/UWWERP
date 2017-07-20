@@ -1,6 +1,8 @@
 package com.bpt.entity.history;
 
+import java.math.BigDecimal;
 import java.util.Date;
+
 import javax.persistence.Column;
 import javax.persistence.Entity;
 import javax.persistence.GeneratedValue;
@@ -23,7 +25,7 @@ public class ContractresourceHistory implements BaseEntityHistory {
 	@GeneratedValue(strategy = GenerationType.AUTO)
 	private Integer id;
 
-	private Double quantity;
+	private BigDecimal quantity;
 
 	@Column(name = "unit")
 	private Integer uintId;
@@ -32,7 +34,7 @@ public class ContractresourceHistory implements BaseEntityHistory {
 	private Integer priceUintId;
 
 	@Column(name = "balance_qty")
-	private Double balQty;
+	private BigDecimal balQty;
 
 	@Column(name = "contract_id")
 	private Integer contractId;
@@ -41,10 +43,10 @@ public class ContractresourceHistory implements BaseEntityHistory {
 	private Integer commodityId;
 
 	@Column(name = "tolerance_minus")
-	private Double toleranceMinus;
+	private BigDecimal toleranceMinus;
 
 	@Column(name = "tolerance_plus")
-	private Double tolerancePlus;
+	private BigDecimal tolerancePlus;
 
 	@Column(name = "price_short_form")
 	private String priceDetail;
@@ -144,11 +146,11 @@ public class ContractresourceHistory implements BaseEntityHistory {
 		this.id = id;
 	}
 
-	public Double getQuantity() {
+	public BigDecimal getQuantity() {
 		return this.quantity;
 	}
 
-	public void setQuantity(Double quantity) {
+	public void setQuantity(BigDecimal quantity) {
 		this.quantity = quantity;
 	}
 
@@ -168,11 +170,11 @@ public class ContractresourceHistory implements BaseEntityHistory {
 		this.priceUintId = priceUintId;
 	}
 
-	public Double getBalQty() {
+	public BigDecimal getBalQty() {
 		return balQty;
 	}
 
-	public void setBalQty(Double balQty) {
+	public void setBalQty(BigDecimal balQty) {
 		this.balQty = balQty;
 	}
 
@@ -192,19 +194,19 @@ public class ContractresourceHistory implements BaseEntityHistory {
 		this.commodityId = commodityId;
 	}
 
-	public Double getToleranceMinus() {
+	public BigDecimal getToleranceMinus() {
 		return toleranceMinus;
 	}
 
-	public void setToleranceMinus(Double toleranceMinus) {
+	public void setToleranceMinus(BigDecimal toleranceMinus) {
 		this.toleranceMinus = toleranceMinus;
 	}
 
-	public Double getTolerancePlus() {
+	public BigDecimal getTolerancePlus() {
 		return tolerancePlus;
 	}
 
-	public void setTolerancePlus(Double tolerancePlus) {
+	public void setTolerancePlus(BigDecimal tolerancePlus) {
 		this.tolerancePlus = tolerancePlus;
 	}
 

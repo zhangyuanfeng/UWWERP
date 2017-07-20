@@ -1,11 +1,19 @@
 package com.bpt.entity.history;
 
-import javax.persistence.*;
+import java.math.BigDecimal;
+import java.util.Date;
+
+import javax.persistence.Column;
+import javax.persistence.Entity;
+import javax.persistence.GeneratedValue;
+import javax.persistence.GenerationType;
+import javax.persistence.Id;
+import javax.persistence.Table;
+import javax.persistence.Temporal;
+import javax.persistence.TemporalType;
 
 import com.bpt.aop.history.BaseEntityHistory;
 import com.bpt.entity.DerivativeAccountProfit;
-
-import java.util.Date;
 
 /**
  * The persistent class for the derivative_account_profit database table.
@@ -20,20 +28,20 @@ public class DerivativeAccountProfitHistory implements BaseEntityHistory {
 	private Integer id;
 
 	@Column(name = "inital_amount")
-	private double initalAmount;
+	private BigDecimal initalAmount;
 
 	@Column(name = "inital_date")
-	private double initalDate;
+	private BigDecimal initalDate;
 
 	@Column(name = "realized_profit")
-	private double realizedProfit;
+	private BigDecimal realizedProfit;
 
 	@Temporal(TemporalType.TIMESTAMP)
 	@Column(name = "trade_date")
 	private Date tradeDate;
 
 	@Column(name = "unrealied_profit")
-	private double unrealiedProfit;
+	private BigDecimal unrealiedProfit;
 
 	@Column(name = "account_id")
 	private Integer derivativeAccountId;
@@ -63,27 +71,27 @@ public class DerivativeAccountProfitHistory implements BaseEntityHistory {
 		this.id = id;
 	}
 
-	public double getInitalAmount() {
+	public BigDecimal getInitalAmount() {
 		return this.initalAmount;
 	}
 
-	public void setInitalAmount(double initalAmount) {
+	public void setInitalAmount(BigDecimal initalAmount) {
 		this.initalAmount = initalAmount;
 	}
 
-	public double getInitalDate() {
+	public BigDecimal getInitalDate() {
 		return this.initalDate;
 	}
 
-	public void setInitalDate(double initalDate) {
+	public void setInitalDate(BigDecimal initalDate) {
 		this.initalDate = initalDate;
 	}
 
-	public double getRealizedProfit() {
+	public BigDecimal getRealizedProfit() {
 		return this.realizedProfit;
 	}
 
-	public void setRealizedProfit(double realizedProfit) {
+	public void setRealizedProfit(BigDecimal realizedProfit) {
 		this.realizedProfit = realizedProfit;
 	}
 
@@ -95,11 +103,11 @@ public class DerivativeAccountProfitHistory implements BaseEntityHistory {
 		this.tradeDate = tradeDate;
 	}
 
-	public double getUnrealiedProfit() {
+	public BigDecimal getUnrealiedProfit() {
 		return this.unrealiedProfit;
 	}
 
-	public void setUnrealiedProfit(double unrealiedProfit) {
+	public void setUnrealiedProfit(BigDecimal unrealiedProfit) {
 		this.unrealiedProfit = unrealiedProfit;
 	}
 

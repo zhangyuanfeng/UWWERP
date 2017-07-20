@@ -1,11 +1,17 @@
 package com.bpt.entity.history;
 
-import javax.persistence.*;
+import java.math.BigDecimal;
+import java.util.Date;
+
+import javax.persistence.Column;
+import javax.persistence.Entity;
+import javax.persistence.GeneratedValue;
+import javax.persistence.GenerationType;
+import javax.persistence.Id;
+import javax.persistence.Table;
 
 import com.bpt.aop.history.BaseEntityHistory;
 import com.bpt.entity.MarketElement;
-
-import java.util.Date;
 
 /**
  * The persistent class for the place database table.
@@ -23,7 +29,7 @@ public class MarketElementHistory implements BaseEntityHistory {
 	private Integer elementId;
 
 	@Column(name = "element_value")
-	private Double value;
+	private BigDecimal value;
 
 	@Column(name = "element_date")
 	private Date date;
@@ -69,11 +75,11 @@ public class MarketElementHistory implements BaseEntityHistory {
 		this.elementId = elementId;
 	}
 
-	public Double getValue() {
+	public BigDecimal getValue() {
 		return value;
 	}
 
-	public void setValue(Double value) {
+	public void setValue(BigDecimal value) {
 		this.value = value;
 	}
 

@@ -269,4 +269,106 @@ public abstract class NumberUtils {
 			return 0;
 		}
 	}
+	
+	/**
+	 * String转成BigDecimal
+	 * @param num
+	 * @return
+	 */
+	public static BigDecimal toBigDecimal(String num) {
+		if (num == null || num.equals("")) {
+			return new BigDecimal(0);
+		}
+		
+		Pattern iPattern = Pattern.compile("^[+-]?\\d+(\\.\\d*)?$");
+		Pattern dPpattern = Pattern.compile("^([+-]?\\d*)?\\.\\d+$");
+		
+		if (iPattern.matcher(num).matches() 
+				|| dPpattern.matcher(num).matches()) {
+			return new BigDecimal(num);
+		}
+		
+		return new BigDecimal(0);
+	}
+	
+	/**
+	 * BigDecimal转成String
+	 * @param num
+	 * @return
+	 */
+	public static String toString(BigDecimal num) {
+		if (num == null) {
+			return "";
+		}
+		
+		return num.toString();
+	}
+
+	/**
+	 * BigDecimal转成String
+	 * @param num
+	 * @param setSeparate 千分号设置 true:设置
+	 * @return
+	 */
+	public static String toString(BigDecimal num, boolean setSeparate) {
+		if (num == null) {
+			return "";
+		}
+		
+		DecimalFormat decimalFormat = getDecimalFormat(num, -1, setSeparate);
+		
+		return decimalFormat.format(num.doubleValue());
+	}
+	
+	/**
+	 * BigDecimal转成String
+	 * @param num
+	 * @param scale 小数位数
+	 * @param setSeparate 千分号设置 true:设置
+	 * @return
+	 */
+	public static String toString(BigDecimal num, int scale, boolean setSeparate) {
+		if (num == null) {
+			return "";
+		}
+		
+		DecimalFormat decimalFormat = getDecimalFormat(num, scale, setSeparate);
+		
+		return decimalFormat.format(num.doubleValue());
+	}
+	
+	/**
+	 * getDecimalFormat
+	 * @param num
+	 * @param scale 小数位数
+	 * @param setSeparate 千分号设置 true:设置
+	 * @return
+	 */
+	public static DecimalFormat getDecimalFormat(BigDecimal num, int scale, boolean setSeparate) {
+		DecimalFormat decimalFormat = new DecimalFormat("#");
+
+		if (num == null ) {
+			return decimalFormat;
+		}
+		
+		int precision = num.precision();
+		
+		String[] arr = num.toString().split("\\.");
+		String iPattern = getPattern(arr[0].length(), setSeparate);
+
+		if (precision <= 0) {
+			decimalFormat = new DecimalFormat(iPattern);
+
+			return decimalFormat;
+		} else{
+			if (scale != -1) {
+				precision = scale;
+			}
+			
+			String dPattern = getPattern(precision, false);
+			decimalFormat = new DecimalFormat(iPattern + "." + dPattern);
+
+			return decimalFormat;
+		}
+	}
 }

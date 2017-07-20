@@ -1,5 +1,6 @@
 package com.bpt.ui.view.physical.Contract.postcontract;
 
+import java.math.BigDecimal;
 import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.HashSet;
@@ -10,6 +11,7 @@ import javax.annotation.PostConstruct;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
+
 import com.bpt.configure.FtpSource;
 import com.bpt.entity.Contract;
 import com.bpt.entity.ContractEventFile;
@@ -51,12 +53,12 @@ import com.vaadin.ui.HorizontalLayout;
 import com.vaadin.ui.Label;
 import com.vaadin.ui.Panel;
 import com.vaadin.ui.Table;
+import com.vaadin.ui.Table.ColumnGenerator;
 import com.vaadin.ui.UI;
 import com.vaadin.ui.Upload;
-import com.vaadin.ui.VerticalLayout;
-import com.vaadin.ui.Table.ColumnGenerator;
 import com.vaadin.ui.Upload.SucceededEvent;
 import com.vaadin.ui.Upload.SucceededListener;
+import com.vaadin.ui.VerticalLayout;
 
 /*
  * old contract 类型的contract添加资源的界面
@@ -314,9 +316,9 @@ public class PostContractDetailView extends CustomComponent implements BaseView{
 			Contractresource resourceItem = new Contractresource();
 			addAmendContractResourceWindow.setWidth("1000");
 			resourceItem.setContract(contract);
-			resourceItem.setQuantity((double) 0);
-			resourceItem.setTolerancePlus(10.0);
-			resourceItem.setToleranceMinus(10.0);
+			resourceItem.setQuantity(new BigDecimal(0));
+			resourceItem.setTolerancePlus(new BigDecimal(10));
+			resourceItem.setToleranceMinus(new BigDecimal(10));
 			addAmendContractResourceWindow.initNewData(resourceItem);
 			UI.getCurrent().addWindow(addAmendContractResourceWindow);
 		});
@@ -526,10 +528,10 @@ public class PostContractDetailView extends CustomComponent implements BaseView{
 				// ************* Line 2 *****************
 				Label Quantity = new Label(StringConstants.QUANTITY);
 				Quantity.addStyleName("erp-control-label");
-				Label QuantityValue = new Label(NumberUtils.doubleToString(new Double(resourceItem.getQuantity())));
+				Label QuantityValue = new Label(resourceItem.getQuantity().toString());
 				QuantityValue.addStyleName("erp-form-control");
-				Label Tolerance = new Label("+" + NumberUtils.doubleToString(new Double(resourceItem.getTolerancePlus())) + "%/-"
-						+ NumberUtils.doubleToString(new Double(resourceItem.getToleranceMinus())) + "%");
+				Label Tolerance = new Label("+" + resourceItem.getTolerancePlus().toString() + "%/-"
+						+ resourceItem.getToleranceMinus().toString() + "%");
 				Tolerance.addStyleName("erp-form-control");
 
 				// ************* Line 3 *****************
@@ -1045,12 +1047,12 @@ public class PostContractDetailView extends CustomComponent implements BaseView{
 				// ************* Line 2 *****************
 				Label Quantity = new Label(StringConstants.QUANTITY);
 				Quantity.addStyleName("erp-control-label");
-				Label QuantityValue = new Label(NumberUtils.doubleToString(new Double(resourceItem.getQuantity())));
+				Label QuantityValue = new Label(resourceItem.getQuantity().toString());
 				QuantityValue.addStyleName("erp-form-control");
 				Label Tolerance = new Label("+" + resourceItem.getTolerancePlus() == null ? "0"
-						: NumberUtils.doubleToString(new Double(resourceItem.getTolerancePlus())) + "%/-"
+						: resourceItem.getTolerancePlus().toString() + "%/-"
 						+ resourceItem.getToleranceMinus() == null ? "0"
-								: NumberUtils.doubleToString(new Double(resourceItem.getToleranceMinus())) + "%");
+								: resourceItem.getToleranceMinus().toString() + "%");
 				Tolerance.addStyleName("erp-form-control");
 
 				// ************* Line 3 *****************
@@ -1474,7 +1476,7 @@ public class PostContractDetailView extends CustomComponent implements BaseView{
 
 	public void deleteContractResource(Contractresource resourceItem){
 
-		Double useAmount = contractresourceService
+		BigDecimal useAmount = contractresourceService
 				.findCounterPartyAmnout(resourceItem.getCounterpartyResource());
 		if (useAmount != null) {
 			NotificationUtil.show("This Resouce has been allocated, Cannot be delete!");
@@ -1484,11 +1486,11 @@ public class PostContractDetailView extends CustomComponent implements BaseView{
 			contractresourcePriceService.deleteByContractResource(resourceItem);
 			contractresourceService.delete(resourceItem);
 			if (resourceItem.getCounterpartyResource() != null) {
-				Double CTuseAmount = contractresourceService
+				BigDecimal CTuseAmount = contractresourceService
 						.findCounterPartyAmnout(resourceItem.getCounterpartyResource());
 				if (CTuseAmount != null) {
 					resourceItem.getCounterpartyResource()
-					.setBalQty(resourceItem.getCounterpartyResource().getQuantity() - CTuseAmount);
+					.setBalQty(resourceItem.getCounterpartyResource().getQuantity().subtract(CTuseAmount));
 				} else {
 					resourceItem.getCounterpartyResource()
 					.setBalQty(resourceItem.getCounterpartyResource().getQuantity());

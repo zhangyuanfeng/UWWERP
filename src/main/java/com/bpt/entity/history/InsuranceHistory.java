@@ -1,5 +1,6 @@
 package com.bpt.entity.history;
 
+import java.math.BigDecimal;
 import java.util.Date;
 
 import javax.persistence.Column;
@@ -42,10 +43,10 @@ public class InsuranceHistory implements BaseEntityHistory {
 	private Integer insuranceCostId;
 
 	@Column(name = "insurance_ratio")
-	private Double ratio;
+	private BigDecimal ratio;
 
 	@Column(name = "insurance_fee")
-	private Double fee;
+	private BigDecimal fee;
 
 	@Column(name = "payment_date")
 	private Date paymentDate;
@@ -132,19 +133,19 @@ public class InsuranceHistory implements BaseEntityHistory {
 		this.insuranceCostId = insuranceCostId;
 	}
 
-	public Double getRatio() {
+	public BigDecimal getRatio() {
 		return ratio;
 	}
 
-	public void setRatio(Double ratio) {
+	public void setRatio(BigDecimal ratio) {
 		this.ratio = ratio;
 	}
 
-	public Double getFee() {
+	public BigDecimal getFee() {
 		return fee;
 	}
 
-	public void setFee(Double fee) {
+	public void setFee(BigDecimal fee) {
 		this.fee = fee;
 	}
 
