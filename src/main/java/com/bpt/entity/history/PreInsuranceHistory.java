@@ -1,5 +1,6 @@
 package com.bpt.entity.history;
 
+import java.math.BigDecimal;
 import java.util.Date;
 
 import javax.persistence.Column;
@@ -7,7 +8,6 @@ import javax.persistence.Entity;
 import javax.persistence.GeneratedValue;
 import javax.persistence.GenerationType;
 import javax.persistence.Id;
-import javax.persistence.JoinColumn;
 import javax.persistence.Table;
 
 import com.bpt.aop.history.BaseEntityHistory;
@@ -31,7 +31,7 @@ public class PreInsuranceHistory implements BaseEntityHistory {
 	private Integer insuranceCoverId;
 	
 	@Column(name = "insured_amount")
-	private Double insuredAmount;
+	private BigDecimal insuredAmount;
 
 	@Column(name = "pre_insuranced")
 	private String preInsuranced;
@@ -94,11 +94,11 @@ public class PreInsuranceHistory implements BaseEntityHistory {
 		this.insuranceCoverId = insuranceCoverId;
 	}
 
-	public Double getInsuredAmount() {
+	public BigDecimal getInsuredAmount() {
 		return insuredAmount;
 	}
 
-	public void setInsuredAmount(Double insuredAmount) {
+	public void setInsuredAmount(BigDecimal insuredAmount) {
 		this.insuredAmount = insuredAmount;
 	}
 

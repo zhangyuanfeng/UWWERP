@@ -1,8 +1,14 @@
 package com.bpt.entity.history;
 
+import java.math.BigDecimal;
 import java.util.Date;
 
-import javax.persistence.*;
+import javax.persistence.Column;
+import javax.persistence.Entity;
+import javax.persistence.GeneratedValue;
+import javax.persistence.GenerationType;
+import javax.persistence.Id;
+import javax.persistence.Table;
 
 import com.bpt.aop.history.BaseEntityHistory;
 import com.bpt.entity.ContractInvoiceDetail;
@@ -25,7 +31,7 @@ public class ContractInvoiceDetailHistory implements BaseEntityHistory {
 	@Column(name = "cost_id")
 	private Integer contractCostId;
 
-	private Double amount;
+	private BigDecimal amount;
 
 	@Column(name = "currency")
 	private Integer currencyId;
@@ -44,7 +50,7 @@ public class ContractInvoiceDetailHistory implements BaseEntityHistory {
 	@Column(name = "operation_type")
 	private Integer operationType;
 	
-	private Double percentage;
+	private BigDecimal percentage;
 
 	public ContractInvoiceDetailHistory() {
 	}
@@ -57,11 +63,11 @@ public class ContractInvoiceDetailHistory implements BaseEntityHistory {
 		this.id = id;
 	}
 
-	public Double getAmount() {
+	public BigDecimal getAmount() {
 		return amount;
 	}
 
-	public void setAmount(Double amount) {
+	public void setAmount(BigDecimal amount) {
 		this.amount = amount;
 	}
 
@@ -129,11 +135,11 @@ public class ContractInvoiceDetailHistory implements BaseEntityHistory {
 		this.operationType = operationType;
 	}
 
-	public Double getPercentage() {
+	public BigDecimal getPercentage() {
 		return percentage;
 	}
 
-	public void setPercentage(Double percentage) {
+	public void setPercentage(BigDecimal percentage) {
 		this.percentage = percentage;
 	}
 

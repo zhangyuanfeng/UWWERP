@@ -1,11 +1,19 @@
 package com.bpt.entity.history;
 
-import javax.persistence.*;
+import java.math.BigDecimal;
+import java.util.Date;
+
+import javax.persistence.Column;
+import javax.persistence.Entity;
+import javax.persistence.GeneratedValue;
+import javax.persistence.GenerationType;
+import javax.persistence.Id;
+import javax.persistence.Table;
+import javax.persistence.Temporal;
+import javax.persistence.TemporalType;
 
 import com.bpt.aop.history.BaseEntityHistory;
 import com.bpt.entity.ContractCost;
-
-import java.util.Date;
 
 /**
  * The persistent class for the contract_cost database table.
@@ -19,17 +27,17 @@ public class ContractCostHistory implements BaseEntityHistory {
 	@GeneratedValue(strategy = GenerationType.AUTO)
 	private Integer id;
 
-	private Double amount;
+	private BigDecimal amount;
 
-	private Double quantity;
+	private BigDecimal quantity;
 
-	private Double unit_price;
+	private BigDecimal unit_price;
 
 	@Column(name = "payed_amount")
-	private Double payedAmount;
+	private BigDecimal payedAmount;
 
 	@Column(name = "requested_amount")
-	private Double requestedAmount;
+	private BigDecimal requestedAmount;
 
 	@Column(name = "cost_type")
 	private Integer costTypeId;
@@ -106,43 +114,43 @@ public class ContractCostHistory implements BaseEntityHistory {
 		this.id = id;
 	}
 
-	public Double getAmount() {
+	public BigDecimal getAmount() {
 		return amount;
 	}
 
-	public void setAmount(Double amount) {
+	public void setAmount(BigDecimal amount) {
 		this.amount = amount;
 	}
 
-	public Double getQuantity() {
+	public BigDecimal getQuantity() {
 		return quantity;
 	}
 
-	public void setQuantity(Double quantity) {
+	public void setQuantity(BigDecimal quantity) {
 		this.quantity = quantity;
 	}
 
-	public Double getUnit_price() {
+	public BigDecimal getUnit_price() {
 		return unit_price;
 	}
 
-	public void setUnit_price(Double unit_price) {
+	public void setUnit_price(BigDecimal unit_price) {
 		this.unit_price = unit_price;
 	}
 
-	public Double getPayedAmount() {
+	public BigDecimal getPayedAmount() {
 		return payedAmount;
 	}
 
-	public void setPayedAmount(Double payedAmount) {
+	public void setPayedAmount(BigDecimal payedAmount) {
 		this.payedAmount = payedAmount;
 	}
 
-	public Double getRequestedAmount() {
+	public BigDecimal getRequestedAmount() {
 		return requestedAmount;
 	}
 
-	public void setRequestedAmount(Double requestedAmount) {
+	public void setRequestedAmount(BigDecimal requestedAmount) {
 		this.requestedAmount = requestedAmount;
 	}
 

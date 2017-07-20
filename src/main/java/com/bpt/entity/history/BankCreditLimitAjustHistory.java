@@ -1,8 +1,16 @@
 package com.bpt.entity.history;
 
+import java.math.BigDecimal;
 import java.util.Date;
 
-import javax.persistence.*;
+import javax.persistence.Column;
+import javax.persistence.Entity;
+import javax.persistence.GeneratedValue;
+import javax.persistence.GenerationType;
+import javax.persistence.Id;
+import javax.persistence.Table;
+import javax.persistence.Temporal;
+import javax.persistence.TemporalType;
 
 import com.bpt.aop.history.BaseEntityHistory;
 import com.bpt.entity.BankCreditLimitAjust;
@@ -22,7 +30,7 @@ public class BankCreditLimitAjustHistory implements BaseEntityHistory {
 	@Column(name = "bank_credit_type_id")
 	private Integer bankCreditTypeId;
 
-	private Double amount;
+	private BigDecimal amount;
 
 	@Column(name = "currency_id")
 	private Integer currencyId;
@@ -73,11 +81,11 @@ public class BankCreditLimitAjustHistory implements BaseEntityHistory {
 		this.bankCreditTypeId = bankCreditTypeId;
 	}
 
-	public Double getAmount() {
+	public BigDecimal getAmount() {
 		return amount;
 	}
 
-	public void setAmount(Double amount) {
+	public void setAmount(BigDecimal amount) {
 		this.amount = amount;
 	}
 

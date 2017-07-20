@@ -1,5 +1,6 @@
 package com.bpt.entity.history;
 
+import java.math.BigDecimal;
 import java.util.Date;
 
 import javax.persistence.Column;
@@ -28,7 +29,7 @@ public class TrustReceiptHistory implements BaseEntityHistory {
 	@Column(name = "account_id")
 	private Integer bankAccountId;
 
-	private Double amount;
+	private BigDecimal amount;
 
 	@Column(name = "currency_id")
 	private Integer currencyId;
@@ -97,11 +98,11 @@ public class TrustReceiptHistory implements BaseEntityHistory {
 		this.bankAccountId = bankAccountId;
 	}
 
-	public Double getAmount() {
+	public BigDecimal getAmount() {
 		return amount;
 	}
 
-	public void setAmount(Double amount) {
+	public void setAmount(BigDecimal amount) {
 		this.amount = amount;
 	}
 

@@ -1,12 +1,20 @@
 package com.bpt.entity.history;
 
-import javax.persistence.*;
+import java.math.BigDecimal;
+import java.sql.Timestamp;
+import java.util.Date;
+
+import javax.persistence.Column;
+import javax.persistence.Entity;
+import javax.persistence.GeneratedValue;
+import javax.persistence.GenerationType;
+import javax.persistence.Id;
+import javax.persistence.Table;
+import javax.persistence.Temporal;
+import javax.persistence.TemporalType;
 
 import com.bpt.aop.history.BaseEntityHistory;
 import com.bpt.entity.ContractShipmentEvent;
-
-import java.util.Date;
-import java.sql.Timestamp;
 
 /**
  * The persistent class for the contract_shipment_event database table.
@@ -54,10 +62,10 @@ public class ContractShipmentEventHistory implements BaseEntityHistory {
 	private Integer paramenterUpdateNeed;
 
 	@Column(name = "demurrage_rate")
-	private Double demurrageRate;
+	private BigDecimal demurrageRate;
 
 	@Column(name = "insured_amount")
-	private Double insuredAmount;
+	private BigDecimal insuredAmount;
 
 	@Column(name = "insurance_cover_id")
 	private Integer insuranceCoverId;
@@ -193,19 +201,19 @@ public class ContractShipmentEventHistory implements BaseEntityHistory {
 		this.paramenterUpdateNeed = paramenterUpdateNeed;
 	}
 
-	public Double getDemurrageRate() {
+	public BigDecimal getDemurrageRate() {
 		return demurrageRate;
 	}
 
-	public void setDemurrageRate(Double demurrageRate) {
+	public void setDemurrageRate(BigDecimal demurrageRate) {
 		this.demurrageRate = demurrageRate;
 	}
 
-	public Double getInsuredAmount() {
+	public BigDecimal getInsuredAmount() {
 		return insuredAmount;
 	}
 
-	public void setInsuredAmount(Double insuredAmount) {
+	public void setInsuredAmount(BigDecimal insuredAmount) {
 		this.insuredAmount = insuredAmount;
 	}
 

@@ -1,6 +1,8 @@
 package com.bpt.entity.history;
 
+import java.math.BigDecimal;
 import java.util.Date;
+
 import javax.persistence.Column;
 import javax.persistence.Entity;
 import javax.persistence.GeneratedValue;
@@ -40,7 +42,7 @@ public class ShipHistory implements BaseEntityHistory {
 	private Integer dwt;
 
 	@Column(name = "keel_height")
-	private Double keelHeight;
+	private BigDecimal keelHeight;
 
 	@Column(name = "previous_name")
 	private String previousName;
@@ -53,29 +55,29 @@ public class ShipHistory implements BaseEntityHistory {
 	@Column(name = "class_society_id")
 	private Integer classSocietyId;
 
-	private Double draught;
+	private BigDecimal draught;
 
-	private Double loa;
+	private BigDecimal loa;
 
-	private Double beam;
+	private BigDecimal beam;
 
 	@Column(name = "moulded_depth")
-	private Double mouldedDepth;
+	private BigDecimal mouldedDepth;
 
 	@Column(name = "keel_to_hatch_coaming_distance")
-	private Double keelToHatchCoamingDistance;
+	private BigDecimal keelToHatchCoamingDistance;
 
-	private Double tpc;
+	private BigDecimal tpc;
 
-	private Double grt;
+	private BigDecimal grt;
 
-	private Double nrt;
+	private BigDecimal nrt;
 
 	@Column(name = "wlthc_normal")
-	private Double wlthcNormal;
+	private BigDecimal wlthcNormal;
 
 	@Column(name = "wlthc_fully")
-	private Double wlthcFully;
+	private BigDecimal wlthcFully;
 
 	private Boolean strengthened;
 
@@ -89,7 +91,7 @@ public class ShipHistory implements BaseEntityHistory {
 	private String piClub;
 
 	@Column(name = "hull_machinery_value")
-	private Double hullMachineryValue;
+	private BigDecimal hullMachineryValue;
 
 	@Column(name = "insurers_detail")
 	private String insurersDetail;
@@ -175,11 +177,11 @@ public class ShipHistory implements BaseEntityHistory {
 		this.dwt = dwt;
 	}
 
-	public Double getKeelHeight() {
+	public BigDecimal getKeelHeight() {
 		return keelHeight;
 	}
 
-	public void setKeelHeight(Double keelHeight) {
+	public void setKeelHeight(BigDecimal keelHeight) {
 		this.keelHeight = keelHeight;
 	}
 
@@ -207,83 +209,83 @@ public class ShipHistory implements BaseEntityHistory {
 		this.flag = flag;
 	}
 
-	public Double getDraught() {
+	public BigDecimal getDraught() {
 		return draught;
 	}
 
-	public void setDraught(Double draught) {
+	public void setDraught(BigDecimal draught) {
 		this.draught = draught;
 	}
 
-	public Double getLoa() {
+	public BigDecimal getLoa() {
 		return loa;
 	}
 
-	public void setLoa(Double loa) {
+	public void setLoa(BigDecimal loa) {
 		this.loa = loa;
 	}
 
-	public Double getBeam() {
+	public BigDecimal getBeam() {
 		return beam;
 	}
 
-	public void setBeam(Double beam) {
+	public void setBeam(BigDecimal beam) {
 		this.beam = beam;
 	}
 
-	public Double getMouldedDepth() {
+	public BigDecimal getMouldedDepth() {
 		return mouldedDepth;
 	}
 
-	public void setMouldedDepth(Double mouldedDepth) {
+	public void setMouldedDepth(BigDecimal mouldedDepth) {
 		this.mouldedDepth = mouldedDepth;
 	}
 
-	public Double getKeelToHatchCoamingDistance() {
+	public BigDecimal getKeelToHatchCoamingDistance() {
 		return keelToHatchCoamingDistance;
 	}
 
-	public void setKeelToHatchCoamingDistance(Double keelToHatchCoamingDistance) {
+	public void setKeelToHatchCoamingDistance(BigDecimal keelToHatchCoamingDistance) {
 		this.keelToHatchCoamingDistance = keelToHatchCoamingDistance;
 	}
 
-	public Double getTpc() {
+	public BigDecimal getTpc() {
 		return tpc;
 	}
 
-	public void setTpc(Double tpc) {
+	public void setTpc(BigDecimal tpc) {
 		this.tpc = tpc;
 	}
 
-	public Double getGrt() {
+	public BigDecimal getGrt() {
 		return grt;
 	}
 
-	public void setGrt(Double grt) {
+	public void setGrt(BigDecimal grt) {
 		this.grt = grt;
 	}
 
-	public Double getNrt() {
+	public BigDecimal getNrt() {
 		return nrt;
 	}
 
-	public void setNrt(Double nrt) {
+	public void setNrt(BigDecimal nrt) {
 		this.nrt = nrt;
 	}
 
-	public Double getWlthcNormal() {
+	public BigDecimal getWlthcNormal() {
 		return wlthcNormal;
 	}
 
-	public void setWlthcNormal(Double wlthcNormal) {
+	public void setWlthcNormal(BigDecimal wlthcNormal) {
 		this.wlthcNormal = wlthcNormal;
 	}
 
-	public Double getWlthcFully() {
+	public BigDecimal getWlthcFully() {
 		return wlthcFully;
 	}
 
-	public void setWlthcFully(Double wlthcFully) {
+	public void setWlthcFully(BigDecimal wlthcFully) {
 		this.wlthcFully = wlthcFully;
 	}
 
@@ -319,11 +321,11 @@ public class ShipHistory implements BaseEntityHistory {
 		this.piClub = piClub;
 	}
 
-	public Double getHullMachineryValue() {
+	public BigDecimal getHullMachineryValue() {
 		return hullMachineryValue;
 	}
 
-	public void setHullMachineryValue(Double hullMachineryValue) {
+	public void setHullMachineryValue(BigDecimal hullMachineryValue) {
 		this.hullMachineryValue = hullMachineryValue;
 	}
 
