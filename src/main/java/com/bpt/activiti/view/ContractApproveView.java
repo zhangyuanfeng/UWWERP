@@ -1020,12 +1020,12 @@ public class ContractApproveView extends CustomComponent {
 		Label Tolerance = new Label();
 		Tolerance.setContentMode(ContentMode.HTML);
 
-		txt = "+" + new Double(resourceItem.getTolerancePlus()).toString() + "%/-"
-				+ new Double(resourceItem.getToleranceMinus()).toString() + "%";
+		txt = "+" + resourceItem.getTolerancePlus().toString() + "%/-"
+				+ resourceItem.getToleranceMinus().toString() + "%";
 		amendTxt = "";
 		if (amendResource != null) {
-			amendTxt = "+" + new Double(amendResource.getTolerancePlus()).toString() + "%/-"
-					+ new Double(amendResource.getToleranceMinus()).toString() + "%";
+			amendTxt = "+" + amendResource.getTolerancePlus().toString() + "%/-"
+					+ amendResource.getToleranceMinus().toString() + "%";
 		}
 		Tolerance.setValue(this.getAmend(txt, amendTxt));
 

@@ -478,10 +478,10 @@ public class InvoiceApproveView extends CustomComponent implements LinkInvoiceSe
 					.findByContractCostAndContractInvoice(contractCost, contractInvoice);
 			if (InvoiceDetail != null) {
 				InvoiceDetail.setCurrency(contractCost.getCurrency());
-				InvoiceDetail.setAmount(new Double(payAmount.getValue()));
+				InvoiceDetail.setAmount(new BigDecimal(payAmount.getValue()));
 			} else {
 				InvoiceDetail = new ContractInvoiceDetail();
-				InvoiceDetail.setAmount(new Double(payAmount.getValue()));
+				InvoiceDetail.setAmount(new BigDecimal(payAmount.getValue()));
 				InvoiceDetail.setContractCost(contractCost);
 				InvoiceDetail.setContractInvoice(contractInvoice);
 				InvoiceDetail.setCurrency(contractCost.getCurrency());
@@ -556,7 +556,7 @@ public class InvoiceApproveView extends CustomComponent implements LinkInvoiceSe
 		j = 1;
 		// Remove table里的item
 		table.removeAllItems();
-		Double costAmt = 0d;
+		BigDecimal costAmt = new BigDecimal(0);
 		
 		BigDecimal arTotalAmount = new BigDecimal(0);
 		BigDecimal apTotalAmount = new BigDecimal(0);
@@ -592,7 +592,7 @@ public class InvoiceApproveView extends CustomComponent implements LinkInvoiceSe
 
 			Label counterParty = new Label(contractCost.getCompany().getCompanyCode());
 
-			Double amtValue = contractCost.getAmount() == null ? 0D : contractCost.getAmount();
+			BigDecimal amtValue = contractCost.getAmount() == null ? new BigDecimal(0) : contractCost.getAmount();
 			
 			int paymentRoleId = 0;
 			if (contractCost.getPaymentRole() != null) {
@@ -600,20 +600,20 @@ public class InvoiceApproveView extends CustomComponent implements LinkInvoiceSe
 			}
 			// 付款
 			if (paymentRoleId == ItemConstants.ITEM_PAYMENT_ROLE_CREDIT) {
-				apTotalAmount = apTotalAmount.add(new BigDecimal(contractCost.getAmount()));
+				apTotalAmount = apTotalAmount.add(contractCost.getAmount());
 			} else 
 			// 收款
 			if (paymentRoleId == ItemConstants.ITEM_PAYMENT_ROLE_DEBET) {
-				arTotalAmount = arTotalAmount.add(new BigDecimal(contractCost.getAmount()));
+				arTotalAmount = arTotalAmount.add(contractCost.getAmount());
 			}
 			
 			Label amount = new Label(df.format(amtValue));
 			
-			Double pg = invoiceDetail.getPercentage() == null ? 0D : invoiceDetail.getPercentage();
+			BigDecimal pg = invoiceDetail.getPercentage() == null ? new BigDecimal(0) : invoiceDetail.getPercentage();
 			Label percentage = new Label(df.format(pg));
 
-			Double bal = contractCost.getAmount()
-					- contractInvoiceDetailService.findTotalInvoiceAmountByContractCost(contractCost);
+			BigDecimal bal = 
+					contractCost.getAmount().subtract(contractInvoiceDetailService.findTotalInvoiceAmountByContractCost(contractCost));
 
 			Label balAmount = new Label(df.format(bal));
 
@@ -666,7 +666,7 @@ public class InvoiceApproveView extends CustomComponent implements LinkInvoiceSe
 		table.setPageLength(table.getItemIds().size());
 
 		
-		// Double amount = contractInvoice.getAmount();
+		// BigDecimal amount = contractInvoice.getAmount();
 		// AmountValue.setValue(amount.toString());
 		InvoiceTypeValue.setValue(contractInvoice.getInvoiceType().getName());
 		InvoiceRefValue.setValue(contractInvoice.getInvoiceRef());
@@ -692,9 +692,9 @@ public class InvoiceApproveView extends CustomComponent implements LinkInvoiceSe
 		
 		//AP vs AR
 		if(apTotalAmount.compareTo(arTotalAmount) > 0){
-			costAmt = apTotalAmount.subtract(arTotalAmount).setScale(2, BigDecimal.ROUND_HALF_UP).doubleValue();
+			costAmt = apTotalAmount.subtract(arTotalAmount).setScale(2, BigDecimal.ROUND_HALF_UP);
 		}else{
-			costAmt = arTotalAmount.subtract(apTotalAmount).setScale(2, BigDecimal.ROUND_HALF_UP).doubleValue();
+			costAmt = arTotalAmount.subtract(apTotalAmount).setScale(2, BigDecimal.ROUND_HALF_UP);
 		}
 		
 		costAmountValue.setValue(df.format(costAmt));
@@ -802,7 +802,7 @@ public class InvoiceApproveView extends CustomComponent implements LinkInvoiceSe
 				contractInvoiceDetailService.delete(InvoiceDetail);
 			}
 			table.removeItem(rowId);
-			// Double totalAmount = 0.0;
+			// BigDecimal totalAmount = 0.0;
 			// for (Iterator ids = table.getItemIds().iterator();
 			// ids.hasNext();) {
 			// int iid = (Integer) ids.next();
@@ -848,12 +848,14 @@ public class InvoiceApproveView extends CustomComponent implements LinkInvoiceSe
 				Label costType = new Label(invoiceDetail.getContractCost().getCostType().getName());
 				Label costDetail = new Label(invoiceDetail.getContractCost().getDetail());
 				Label counterParty = new Label(invoiceDetail.getContractCost().getCompany().getCompanyCode());
-				Double amountValue = invoiceDetail.getContractCost().getAmount() == null ? 0D
+				BigDecimal amountValue = invoiceDetail.getContractCost().getAmount() == null ? new BigDecimal(0)
 						: invoiceDetail.getContractCost().getAmount();
 				Label amount = new Label(df.format(amountValue));
 
-				Double bal = invoiceDetail.getContractCost().getAmount() - contractInvoiceDetailService
-						.findTotalInvoiceAmountByContractCost(invoiceDetail.getContractCost());
+				BigDecimal bal = 
+						invoiceDetail.getContractCost().getAmount()
+						.subtract(contractInvoiceDetailService.findTotalInvoiceAmountByContractCost(invoiceDetail.getContractCost()));
+				
 				Label balAmount = new Label(df.format(bal));
 				Label percentage = new Label(df.format(invoiceDetail.getPercentage()));
 				Label currency = new Label(invoiceDetail.getContractCost().getCurrency().getName());
@@ -928,17 +930,17 @@ public class InvoiceApproveView extends CustomComponent implements LinkInvoiceSe
 
 	private void calculateAmount() {
 		DecimalFormat df = new DecimalFormat("##,###.##");
-		Double amount = 0.0;
+		BigDecimal amount = new BigDecimal(0);
 		for (Iterator ids = table.getItemIds().iterator(); ids.hasNext();) {
 			int id = (Integer) ids.next();
 			com.vaadin.data.Item item = table.getItem(id);
 			TextField payAmountSelect = (TextField) (item.getItemProperty("payAmount").getValue());
-			amount += NumberUtils.parseDouble(payAmountSelect.getValue());
+			amount = amount.add(StringUtils.isTrimEmpty(payAmountSelect.getValue()) ? new BigDecimal(0) : new BigDecimal(payAmountSelect.getValue()));
 		}
 		for (ContractInvoiceOffset offset : InvoiceOffsetList) {
 			ContractInvoice invoice = offset.getLinkContractInvoice();
 			if (invoice.getAmount() != null) {
-				amount = amount - invoice.getAmount();
+				amount = amount.subtract(invoice.getAmount());
 			}
 		}
 		AmountValue.setValue(df.format(amount));
