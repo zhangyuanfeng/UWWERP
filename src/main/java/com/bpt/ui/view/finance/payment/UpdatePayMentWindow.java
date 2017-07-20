@@ -1,5 +1,6 @@
 package com.bpt.ui.view.finance.payment;
 
+import java.math.BigDecimal;
 import java.text.DecimalFormat;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
@@ -528,7 +529,7 @@ public class UpdatePayMentWindow extends Window {
 				trustReceipt.setCreateDate(new Date());
 				Item trStatus = itemService.findById(165);
 				trustReceipt.setStatus(trStatus);
-				   trustReceipt.setAmount(new Double(trMixValue.getValue()));
+				   trustReceipt.setAmount(new BigDecimal(trMixValue.getValue()));
 				trustReceipt.setLetterOfCredit(contractPayment.getLc());				
 				trustReceiptService.save(trustReceipt);
 			}
@@ -558,7 +559,7 @@ public class UpdatePayMentWindow extends Window {
 		    	NotificationUtil.error("TR Mix can not be less than or equals zero");
 		    	return false;
 		    }
-		    if(new Double(trMixValue.getValue()).intValue()>contractPayment.getAmount()){
+		    if(new BigDecimal(trMixValue.getValue()).compareTo(contractPayment.getAmount())>0){
 		    	NotificationUtil.error("TR Mix can not be greater than the amount of this payment");
 		    	return false;
 		    }
@@ -626,8 +627,8 @@ public class UpdatePayMentWindow extends Window {
 			Label counterParty = new Label(paymentDetail.getContractInvoice().getCounterpartyId().getCompanyCode());
 			Label amount = new Label(decimalFormat.format(paymentDetail.getContractInvoice().getAmount()));
 
-			Double payment = contractPaymentDetailService
-					.findTotalAmountByContractInvoice(paymentDetail.getContractInvoice());
+//			BigDecimal payment = contractPaymentDetailService
+//					.findTotalAmountByContractInvoice(paymentDetail.getContractInvoice());
 			Label currency = new Label(paymentDetail.getContractInvoice().getCurrency().getName());
 			Label payAmount = new Label(decimalFormat.format(paymentDetail.getAmount()));
 			Label invoiceId = new Label(paymentDetail.getContractInvoice().getId().toString());

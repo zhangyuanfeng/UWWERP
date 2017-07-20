@@ -9,6 +9,7 @@ import org.springframework.stereotype.Component;
 import com.bpt.entity.Contract;
 import com.bpt.entity.ContractPayment;
 import com.bpt.service.ContractService;
+import com.bpt.util.FormatUtil;
 import com.bpt.util.NumberUtils;
 import com.constant.StringConstants;
 import com.vaadin.ui.GridLayout;
@@ -134,7 +135,7 @@ public class BrowseReceivePayMent extends Window{
 			counterPartyValue.setValue(contractPayment.getCounterparty().getCompanyName());
 
 		if (contractPayment.getAmount()!=null)
-			amountValue.setValue(NumberUtils.doubleToString(contractPayment.getAmount()));
+			amountValue.setValue(FormatUtil.formatBigDecimal(contractPayment.getAmount()));
 
 		if (contractPayment.getCurrency() != null)
 			currencyValue.setValue(contractPayment.getCurrency().getName());

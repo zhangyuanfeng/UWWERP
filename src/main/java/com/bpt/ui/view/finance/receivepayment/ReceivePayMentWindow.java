@@ -1,5 +1,6 @@
 package com.bpt.ui.view.finance.receivepayment;
 
+import java.math.BigDecimal;
 import java.util.Date;
 import java.util.List;
 
@@ -410,7 +411,7 @@ public class ReceivePayMentWindow extends Window implements SelectContractAfter 
 			contractPayment.setCounterparty((Company) counterPartyBox.getValue());
 
 			if (!amount.getValue().equals(""))
-				contractPayment.setAmount(new Double(amount.getValue()));
+				contractPayment.setAmount(new BigDecimal(amount.getValue()));
 
 			contractPayment.setCurrency((Item) currencyBox.getValue());
 

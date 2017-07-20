@@ -155,12 +155,11 @@ public class TsiSwapManageView extends CustomComponent implements BaseView {
 		container.addAll(tsiSwapList);
 	}
 	
-	private void updateValue(Double value){
+	private void updateValue(BigDecimal value){
 		if(value == null)
 			averageValue.setValue("");
 		else {
-			BigDecimal decimal = new BigDecimal(value);
-			decimal = decimal.setScale(2, BigDecimal.ROUND_HALF_UP);
+			 BigDecimal decimal = value.setScale(2, BigDecimal.ROUND_HALF_UP);
 			averageValue.setValue(decimal.toString());
 		}
 	}

@@ -1,5 +1,6 @@
 package com.bpt.ui.view.manage.ship.ship.create;
 
+import java.math.BigDecimal;
 import java.util.List;
 
 import javax.annotation.PostConstruct;
@@ -469,7 +470,7 @@ public class CreateShipWindowImpl extends Window implements CreateShipWindow {
 				ship.setDwt(new Integer(dwt.getValue()));
 
 			if ((keelHeight.getValue() != null) && (!keelHeight.getValue().equals("")))
-				ship.setKeelHeight(new Double(keelHeight.getValue()));
+				ship.setKeelHeight(new BigDecimal(keelHeight.getValue()));
 
 			ship.setPreviousName(previousName.getValue());
 			ship.setBuildDate(buildDate.getValue());
@@ -477,34 +478,34 @@ public class CreateShipWindowImpl extends Window implements CreateShipWindow {
 			ship.setClassSocietyId((Item) classSocietyIdBox.getValue());
 
 			if ((draught.getValue() != null) && (!draught.getValue().equals("")))
-				ship.setDraught(new Double(draught.getValue()));
+				ship.setDraught(new BigDecimal(draught.getValue()));
 
 			if ((loa.getValue() != null) && (!loa.getValue().equals("")))
-				ship.setLoa(new Double(loa.getValue()));
+				ship.setLoa(new BigDecimal(loa.getValue()));
 
 			if ((beam.getValue() != null) && (!beam.getValue().equals("")))
-				ship.setBeam(new Double(beam.getValue()));
+				ship.setBeam(new BigDecimal(beam.getValue()));
 
 			if ((mouldedDepth.getValue() != null) && (!mouldedDepth.getValue().equals("")))
-				ship.setMouldedDepth(new Double(mouldedDepth.getValue()));
+				ship.setMouldedDepth(new BigDecimal(mouldedDepth.getValue()));
 
 			if ((keelToHatchCoamingDistance.getValue() != null) && (!keelToHatchCoamingDistance.getValue().equals("")))
-				ship.setKeelToHatchCoamingDistance(new Double(keelToHatchCoamingDistance.getValue()));
+				ship.setKeelToHatchCoamingDistance(new BigDecimal(keelToHatchCoamingDistance.getValue()));
 
 			if ((tpc.getValue() != null) && (!tpc.getValue().equals("")))
-				ship.setTpc(new Double(tpc.getValue()));
+				ship.setTpc(new BigDecimal(tpc.getValue()));
 
 			if ((grt.getValue() != null) && (!grt.getValue().equals("")))
-				ship.setGrt(new Double(grt.getValue()));
+				ship.setGrt(new BigDecimal(grt.getValue()));
 
 			if ((nrt.getValue() != null) && (!nrt.getValue().equals("")))
-				ship.setNrt(new Double(nrt.getValue()));
+				ship.setNrt(new BigDecimal(nrt.getValue()));
 
 			if ((wlthcNormal.getValue() != null) && (!wlthcNormal.getValue().equals("")))
-				ship.setWlthcNormal(new Double(wlthcNormal.getValue()));
+				ship.setWlthcNormal(new BigDecimal(wlthcNormal.getValue()));
 
 			if ((wlthcFully.getValue() != null) && (!wlthcFully.getValue().equals("")))
-				ship.setWlthcFully(new Double(wlthcFully.getValue()));
+				ship.setWlthcFully(new BigDecimal(wlthcFully.getValue()));
 
 			ship.setStrengthened(strengthenedCheck.getValue());
 
@@ -515,7 +516,7 @@ public class CreateShipWindowImpl extends Window implements CreateShipWindow {
 			ship.setPiClub(piClub.getValue());
 
 			if ((hullMachineryValue.getValue() != null) && (!hullMachineryValue.getValue().equals("")))
-				ship.setHullMachineryValue(new Double(hullMachineryValue.getValue()));
+				ship.setHullMachineryValue(new BigDecimal(hullMachineryValue.getValue()));
 
 			ship.setInsurersDetail(insurersDetail.getValue());
 

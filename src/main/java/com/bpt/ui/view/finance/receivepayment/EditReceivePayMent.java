@@ -1,5 +1,6 @@
 package com.bpt.ui.view.finance.receivepayment;
 
+import java.math.BigDecimal;
 import java.util.List;
 
 import javax.annotation.PostConstruct;
@@ -322,7 +323,7 @@ public class EditReceivePayMent extends Window implements SelectContractAfter{
 			contractPayment.setCounterparty((Company) counterPartyBox.getValue());
 
 			if (!amount.getValue().equals(""))
-				contractPayment.setAmount(new Double(amount.getValue()));
+				contractPayment.setAmount(new BigDecimal(amount.getValue()));
 
 			contractPayment.setCurrency((Item) currencyBox.getValue());
 			contractPayment.setBankAccount((BankAccount) accountBox.getValue());
@@ -360,7 +361,7 @@ public class EditReceivePayMent extends Window implements SelectContractAfter{
 			counterPartyBox.setValue(contractPayment.getCounterparty());
 
 		if (contractPayment.getAmount()!=null)
-			amount.setValue(NumberUtils.doubleToString(contractPayment.getAmount()));
+			amount.setValue(contractPayment.getAmount().toString());
 
 		if (contractPayment.getCurrency() != null)
 			currencyBox.setValue(contractPayment.getCurrency());

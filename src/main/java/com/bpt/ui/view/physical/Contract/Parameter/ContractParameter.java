@@ -106,7 +106,7 @@ public class ContractParameter extends CustomComponent {
 
 			for (ResourceComponent rresourceComponent : resourceComponents) {
 				if (rresourceComponent.getValue() == null) {
-					rresourceComponent.setValue(0D);
+					rresourceComponent.setValue(new BigDecimal("0"));
 				}
 				resourceComponentService.save(rresourceComponent);
 			}
@@ -120,7 +120,7 @@ public class ContractParameter extends CustomComponent {
 			resourceComponent.setComponentName(StringConstants.Contract_Value);
 			resourceComponent.setEvent(contractShipEvent);
 			resourceComponent.setContractresource(resource);
-			resourceComponent.setValue(0D);
+			resourceComponent.setValue(new BigDecimal("0"));
 			resourceComponents.add(resourceComponent);
 			container.removeAllItems();
 			container.addAll(resourceComponents);
@@ -285,9 +285,9 @@ public class ContractParameter extends CustomComponent {
 						valueTextField.validate();
 						String text = valueTextField.getValue().trim();
 						if (text.isEmpty()) {
-							resourceComponent.setValue(0D);
+							resourceComponent.setValue(new BigDecimal("0"));
 						} else {
-							resourceComponent.setValue(Double.parseDouble(text));
+							resourceComponent.setValue(new BigDecimal(text));
 						}
 						save.setEnabled(true);
 						updateDmt("value");
@@ -320,7 +320,7 @@ public class ContractParameter extends CustomComponent {
 						if (text.isEmpty()) {
 							resourceComponent.setMinValue(null);
 						} else {
-							resourceComponent.setMinValue(Double.parseDouble(text));
+							resourceComponent.setMinValue(new BigDecimal(text));
 						}
 						save.setEnabled(true);
 						updateDmt("minValue");
@@ -352,7 +352,7 @@ public class ContractParameter extends CustomComponent {
 						if (text.isEmpty()) {
 							resourceComponent.setMaxValue(null);
 						} else {
-							resourceComponent.setMaxValue(Double.parseDouble(text));
+							resourceComponent.setMaxValue(new BigDecimal(text));
 						}
 						save.setEnabled(true);
 						updateDmt("maxValue");
@@ -549,37 +549,37 @@ public class ContractParameter extends CustomComponent {
 		BigDecimal dmtValue = new BigDecimal(0);
 		if (columnId.equals("value")) {
 			if (moistureResourceComponent.getValue() != null) {
-				moistureValue = new BigDecimal(moistureResourceComponent.getValue());
+				moistureValue = moistureResourceComponent.getValue();
 			}
 			if (wmtResourceComponent.getValue() != null) {
-				wmtValue = new BigDecimal(wmtResourceComponent.getValue());
+				wmtValue = wmtResourceComponent.getValue();
 			}
 			dmtValue = new BigDecimal(100).subtract(moistureValue);
 			dmtValue = wmtValue.multiply(dmtValue).divide(new BigDecimal(100), 3, BigDecimal.ROUND_HALF_UP);
 
-			dmtResourceComponent.setValue(dmtValue.doubleValue());
+			dmtResourceComponent.setValue(dmtValue);
 		} else if (columnId.equals("minValue")) {
 			if (moistureResourceComponent.getMinValue() != null) {
-				moistureValue = new BigDecimal(moistureResourceComponent.getMinValue());
+				moistureValue = moistureResourceComponent.getMinValue();
 			}
 			if (wmtResourceComponent.getMinValue() != null) {
-				wmtValue = new BigDecimal(wmtResourceComponent.getMinValue());
+				wmtValue = wmtResourceComponent.getMinValue();
 			}
 			dmtValue = new BigDecimal(100).subtract(moistureValue);
 			dmtValue = wmtValue.multiply(dmtValue).divide(new BigDecimal(100), 3, BigDecimal.ROUND_HALF_UP);
 
-			dmtResourceComponent.setMinValue(dmtValue.doubleValue());
+			dmtResourceComponent.setMinValue(dmtValue);
 		} else if (columnId.equals("maxValue")) {
 			if (moistureResourceComponent.getMaxValue() != null) {
-				moistureValue = new BigDecimal(moistureResourceComponent.getMaxValue());
+				moistureValue = moistureResourceComponent.getMaxValue();
 			}
 			if (wmtResourceComponent.getMaxValue() != null) {
-				wmtValue = new BigDecimal(wmtResourceComponent.getMaxValue());
+				wmtValue = wmtResourceComponent.getMaxValue();
 			}
 			dmtValue = new BigDecimal(100).subtract(moistureValue);
 			dmtValue = wmtValue.multiply(dmtValue).divide(new BigDecimal(100), 3, BigDecimal.ROUND_HALF_UP);
 
-			dmtResourceComponent.setMaxValue(dmtValue.doubleValue());
+			dmtResourceComponent.setMaxValue(dmtValue);
 		}
 
 		table.refreshRowCache();

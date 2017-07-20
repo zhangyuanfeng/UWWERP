@@ -1,5 +1,6 @@
 package com.bpt.ui.view.manage.credit;
 
+import java.math.BigDecimal;
 import java.util.List;
 
 import javax.annotation.PostConstruct;
@@ -108,7 +109,7 @@ public class AddCreditWindow extends Window {
 				bankCreditLimit.setBankCreditType((Item) BankCreditTypeValue.getValue());
 
 			if (AmountValue.getValue() != null)
-				bankCreditLimit.setAmount(Double.parseDouble(AmountValue.getValue()));
+				bankCreditLimit.setAmount(new BigDecimal(AmountValue.getValue()));
 
 			if (CurrencyValue.getValue() != null)
 				bankCreditLimit.setCurrencyId((Item) CurrencyValue.getValue());
@@ -300,7 +301,7 @@ public class AddCreditWindow extends Window {
 			BankCreditTypeValue.setValue(bankCreditLimit.getBankCreditType());
 
 		if (bankCreditLimit.getAmount() != null)
-			AmountValue.setValue(NumberUtils.doubleToString(bankCreditLimit.getAmount()));
+			AmountValue.setValue(bankCreditLimit.getAmount().toString());
 
 		if (bankCreditLimit.getCurrencyId() != null)
 			CurrencyValue.setValue(bankCreditLimit.getCurrencyId());
