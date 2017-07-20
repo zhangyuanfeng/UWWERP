@@ -1,5 +1,6 @@
 package com.bpt.ui.view.excel.market.search;
 
+import java.math.BigDecimal;
 import java.util.Date;
 
 public class MarketElementTmpRequest {
@@ -8,9 +9,9 @@ public class MarketElementTmpRequest {
 
 	private String componentName;
 
-	private Double elementValueMax;
+	private BigDecimal elementValueMax;
 	
-	private Double elementValueMin;
+	private BigDecimal elementValueMin;
 
 	private Date elementDateStart;
 	
@@ -32,19 +33,19 @@ public class MarketElementTmpRequest {
 		this.componentName = componentName;
 	}
 
-	public Double getElementValueMax() {
+	public BigDecimal getElementValueMax() {
 		return elementValueMax;
 	}
 
-	public void setElementValueMax(Double elementValueMax) {
+	public void setElementValueMax(BigDecimal elementValueMax) {
 		this.elementValueMax = elementValueMax;
 	}
 
-	public Double getElementValueMin() {
+	public BigDecimal getElementValueMin() {
 		return elementValueMin;
 	}
 
-	public void setElementValueMin(Double elementValueMin) {
+	public void setElementValueMin(BigDecimal elementValueMin) {
 		this.elementValueMin = elementValueMin;
 	}
 

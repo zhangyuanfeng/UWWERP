@@ -188,8 +188,8 @@ public class ContractPaymentWordTemplate implements ContractPaymentTemplate {
             }
             
             BigDecimal percentage = new BigDecimal(0);
-            if (contractInvoice.getAmount() != null && contractInvoice.getAmount().doubleValue() != 0 
-            		&& contractPaymentDetail.getAmount() != null && contractPaymentDetail.getAmount().doubleValue() != 0) {
+            if (contractInvoice.getAmount() != null && contractInvoice.getAmount().compareTo(new BigDecimal("0")) != 0 
+            		&& contractPaymentDetail.getAmount() != null && contractPaymentDetail.getAmount().compareTo(new BigDecimal("0")) != 0) {
             	percentage = contractPaymentDetail.getAmount().multiply(new BigDecimal(100))
                     	.divide(contractInvoice.getAmount(), 2, BigDecimal.ROUND_HALF_UP);
             	

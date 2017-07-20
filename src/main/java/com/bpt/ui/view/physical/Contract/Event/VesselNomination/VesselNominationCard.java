@@ -400,7 +400,7 @@ public class VesselNominationCard extends CustomComponent implements ShipSubmitA
 		demurrageRateValue.addStyleName("erp-form-control");
 		mainInfo.addComponent(demurrageRateValue, 1, 1);
 		demurrageRateValue.addValidator(new RegexpValidator("^\\d{1,10}(.\\d{0,3})?$",
-				"Demurrage Rate is a Double and has 1-3 decimal places."));
+				"Demurrage Rate is a BigDecimal and has 1-3 decimal places."));
 		demurrageRateValue.addValueChangeListener(e -> {
 			try {
 				demurrageRateValue.validate();

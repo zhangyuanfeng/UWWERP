@@ -421,7 +421,7 @@ public class ContractParameterView extends CustomComponent {
 				
 				TextField TypicalValueTypical = new TextField();
 				TypicalValueTypical.addValidator(new RegexpValidator("^[-+]?[0-9]+(.\\d{0,3})?$",
-						"The Max Value is a Double and has 1-3 decimal places."));
+						"The Max Value is a BigDecimal and has 1-3 decimal places."));
 				if (typicalValue.getValue() != null)
 					TypicalValueTypical.setValue(df.format(typicalValue.getValue()));
 				else
@@ -448,7 +448,7 @@ public class ContractParameterView extends CustomComponent {
 
 				TextField MaxValueTypical = new TextField();
 				MaxValueTypical.addValidator(new RegexpValidator("^[-+]?[0-9]+(.\\d{0,3})?$",
-						"The Max Value is a Double and has 1-3 decimal places."));
+						"The Max Value is a BigDecimal and has 1-3 decimal places."));
 				MaxValueTypical.addValueChangeListener(e1 -> {
 					try {
 						String value = MaxValueTypical.getValue();
@@ -475,7 +475,7 @@ public class ContractParameterView extends CustomComponent {
 				
 				TextField MinValueTypical = new TextField();
 				MinValueTypical.addValidator(new RegexpValidator("^[-+]?[0-9]+(.\\d{0,3})?$",
-						"The Max Value is a Double and has 1-3 decimal places."));
+						"The Max Value is a BigDecimal and has 1-3 decimal places."));
 				MinValueTypical.addValueChangeListener(e1 -> {
 					try {
 						String value = MinValueTypical.getValue();
@@ -710,7 +710,7 @@ public class ContractParameterView extends CustomComponent {
 				TextField MaxValueTypical = new TextField();
 
 				MaxValueTypical.addValidator(new RegexpValidator("^[-+]?[0-9]+(.\\d{0,3})?$",
-						"The Max Value is a Double and has 1-3 decimal places."));
+						"The Max Value is a BigDecimal and has 1-3 decimal places."));
 
 				MaxValueTypical.addValueChangeListener(new Property.ValueChangeListener() {
 					public void valueChange(ValueChangeEvent event) {
@@ -735,7 +735,7 @@ public class ContractParameterView extends CustomComponent {
 				});
 				TextField MinValueTypical = new TextField();
 				MinValueTypical.addValidator(new RegexpValidator("^[-+]?[0-9]+(.\\d{0,3})?$",
-						"The Min Value is a Double and has 1-3 decimal places."));
+						"The Min Value is a BigDecimal and has 1-3 decimal places."));
 				MinValueTypical.addValueChangeListener(new Property.ValueChangeListener() {
 					public void valueChange(ValueChangeEvent event) {
 						try {
@@ -882,7 +882,7 @@ public class ContractParameterView extends CustomComponent {
 			DMTValue = WMTValue.multiply(DMTValue).divide(new BigDecimal(100), 3, BigDecimal.ROUND_HALF_UP);
 			
 			DecimalFormat df = new DecimalFormat("######.###");
-			DMTTmp.setValue(df.format(DMTValue.doubleValue()));
+			DMTTmp.setValue(df.format(DMTValue));
 		}
 	}
 	

@@ -1,5 +1,6 @@
 package com.bpt.ui.view.physical.insurance.requestrespond;
 
+import java.math.BigDecimal;
 import java.util.Date;
 
 public class InsuranceRespond {
@@ -27,11 +28,11 @@ public class InsuranceRespond {
 	//保单号
 	private String insuranceRef;
 	//保险费率
-	private Double insuranceRatio;
+	private BigDecimal insuranceRatio;
 	//保费
-	private Double insuranceFee;
+	private BigDecimal insuranceFee;
 	//现金额
-	private Double amount;
+	private BigDecimal amount;
 	//付款日
 	private Date payDate;
 	//赔付记录
@@ -114,16 +115,16 @@ public class InsuranceRespond {
 	public void setInsuranceRef(String insuranceRef) {
 		this.insuranceRef = insuranceRef;
 	}
-	public Double getInsuranceRatio() {
+	public BigDecimal getInsuranceRatio() {
 		return insuranceRatio;
 	}
-	public void setInsuranceRatio(Double insuranceRatio) {
+	public void setInsuranceRatio(BigDecimal insuranceRatio) {
 		this.insuranceRatio = insuranceRatio;
 	}
-	public Double getInsuranceFee() {
+	public BigDecimal getInsuranceFee() {
 		return insuranceFee;
 	}
-	public void setInsuranceFee(Double insuranceFee) {
+	public void setInsuranceFee(BigDecimal insuranceFee) {
 		this.insuranceFee = insuranceFee;
 	}
 	public Date getPayDate() {
@@ -168,10 +169,10 @@ public class InsuranceRespond {
 	public void setPaydateTo(Date paydateTo) {
 		this.paydateTo = paydateTo;
 	}
-	public Double getAmount() {
+	public BigDecimal getAmount() {
 		return amount;
 	}
-	public void setAmount(Double amount) {
+	public void setAmount(BigDecimal amount) {
 		this.amount = amount;
 	}
 	

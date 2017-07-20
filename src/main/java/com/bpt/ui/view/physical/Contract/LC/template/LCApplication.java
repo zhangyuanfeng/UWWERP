@@ -1,5 +1,6 @@
 package com.bpt.ui.view.physical.Contract.LC.template;
 
+import java.math.BigDecimal;
 import java.text.DecimalFormat;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
@@ -76,19 +77,19 @@ public class LCApplication {
 		if (lc.getLcAmount() != null)
 			lcMain.put("${lcAmount}", df.format(lc.getLcAmount()));
 
-		double positive = lc.getPositiveTolerance() == null ? 0D : lc.getPositiveTolerance().doubleValue();
-		double negative = lc.getNegativeTolerance() == null ? 0D : lc.getNegativeTolerance().doubleValue();
+		BigDecimal positive = lc.getPositiveTolerance() == null ? new BigDecimal("0") : lc.getPositiveTolerance();
+		BigDecimal negative = lc.getNegativeTolerance() == null ? new BigDecimal("0") : lc.getNegativeTolerance();
 
 		StringBuffer sb = new StringBuffer();
 		if (positive == negative) {
-			if (positive > 0) {
+			if (positive.compareTo( new BigDecimal("0")) > 0) {
 				sb.append("+/-").append(df.format(positive));
 			}
 		} else {
-			if (positive > 0)
+			if (positive.compareTo( new BigDecimal("0")) > 0)
 				sb.append("+").append(df.format(positive));
-			if (negative > 0)
-				sb.append(positive > 0 ? "" : "/").append("-").append(df.format(negative));
+			if (negative.compareTo( new BigDecimal("0")) > 0)
+				sb.append(positive.compareTo( new BigDecimal("0")) > 0 ? "" : "/").append("-").append(df.format(negative));
 		}
 
 		if (!sb.toString().equals(""))
@@ -147,19 +148,19 @@ public class LCApplication {
 			if (lcResource.getQunatity() != null)
 				map.put("${resourceQunatity}", df.format(lcResource.getQunatity()));
 
-			positive = lcResource.getPositiveTolerance() == null ? 0D : lcResource.getPositiveTolerance().doubleValue();
-			negative = lcResource.getNegativeTolerance() == null ? 0D : lcResource.getNegativeTolerance().doubleValue();
+			positive = lcResource.getPositiveTolerance() == null ? new BigDecimal("0") : lcResource.getPositiveTolerance();
+			negative = lcResource.getNegativeTolerance() == null ? new BigDecimal("0")  : lcResource.getNegativeTolerance();
 
 			sb = new StringBuffer();
 			if (positive == negative) {
-				if (positive > 0) {
+				if (positive.compareTo(new BigDecimal("0")) > 0) {
 					sb.append("+/-").append(df.format(positive)).append("PCT");
 				}
 			} else {
-				if (positive > 0)
+				if (positive.compareTo(new BigDecimal("0")) > 0)
 					sb.append("+").append(df.format(positive));
-				if (negative > 0)
-					sb.append(positive > 0 ? "" : "/").append("-").append(df.format(negative));
+				if (negative.compareTo(new BigDecimal("0")) > 0)
+					sb.append(positive.compareTo(new BigDecimal("0")) > 0 ? "" : "/").append("-").append(df.format(negative));
 
 				sb.append(sb.toString().equals("") ? "" : "PCT");
 			}

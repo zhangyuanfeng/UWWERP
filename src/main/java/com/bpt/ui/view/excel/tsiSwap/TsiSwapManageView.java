@@ -196,7 +196,7 @@ public class TsiSwapManageView extends CustomComponent implements BaseView {
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
 				TsiSwapResponse elementData = (TsiSwapResponse) itemId;
 				if (elementData.getTsiSwapValue() != null) {
-					return new Label(NumberUtils.doubleToString(elementData.getTsiSwapValue()));
+					return new Label(elementData.getTsiSwapValue().toString());
 				} else
 					return new Label();
 			}

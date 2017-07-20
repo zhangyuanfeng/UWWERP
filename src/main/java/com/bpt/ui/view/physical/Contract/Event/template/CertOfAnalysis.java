@@ -84,7 +84,7 @@ public class CertOfAnalysis extends CertFile {
 		if (ObjectUtils.isEmpty(resourceComponentList))
 			return ;
 		
-		List<List<Double>> arrList = new ArrayList<>();
+		List<List<BigDecimal>> arrList = new ArrayList<>();
 		Map<String, Integer> count = new HashMap<>();
 		Map<Integer, String> key = new HashMap<>();
 		int index = 0;
@@ -113,13 +113,13 @@ public class CertOfAnalysis extends CertFile {
 				continue;
 			
 			String code =  component.getPriceComponent().getComponentCode();
-			double value = component.getValue() == null ? 0D : component.getValue().doubleValue();
+			BigDecimal value = component.getValue() == null ? new BigDecimal("0") : component.getValue();
 			
-			List<Double> arr = null;
+			List<BigDecimal> arr = null;
 			if (count.containsKey(code)) {
 				arr = arrList.get(count.get(code));
 			} else {
-				arr = new ArrayList<Double>();
+				arr = new ArrayList<BigDecimal>();
 				arrList.add(arr);
 				
 				count.put(code, index);
@@ -137,7 +137,7 @@ public class CertOfAnalysis extends CertFile {
 		DecimalFormat df = new DecimalFormat("#########.000");
 		
 		index = 0;
-		for (List<Double> arr : arrList) {
+		for (List<BigDecimal> arr : arrList) {
 			String code =  key.get(index);
 			
 			BigDecimal value = average(arr);
@@ -171,7 +171,7 @@ public class CertOfAnalysis extends CertFile {
 	 * @param arr
 	 * @return
 	 */
-	protected BigDecimal average(List<Double> arr) {
+	protected BigDecimal average(List<BigDecimal> arr) {
 		BigDecimal ave = new BigDecimal(0);
 		
 		if (ObjectUtils.isEmpty(arr))
@@ -180,7 +180,7 @@ public class CertOfAnalysis extends CertFile {
 		BigDecimal sum  = new BigDecimal(0);
 		int count = 0;
 		for (int i = 0; i < arr.size(); i ++) {
-			sum = sum.add(new BigDecimal(arr.get(i)));
+			sum = sum.add(arr.get(i));
 			count ++;			
 		}
 		

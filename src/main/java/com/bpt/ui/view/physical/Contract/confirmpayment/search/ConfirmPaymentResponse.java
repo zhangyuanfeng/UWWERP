@@ -1,5 +1,6 @@
 package com.bpt.ui.view.physical.Contract.confirmpayment.search;
 
+import java.math.BigDecimal;
 import java.util.Date;
 
 public class ConfirmPaymentResponse {
@@ -15,7 +16,7 @@ public class ConfirmPaymentResponse {
 	private String paymentTerm;
 
 	// 金额
-	private Double amount;
+	private BigDecimal amount;
 
 	// 币种
 	private String currency;
@@ -73,11 +74,11 @@ public class ConfirmPaymentResponse {
 		this.paymentTerm = paymentTerm;
 	}
 
-	public Double getAmount() {
+	public BigDecimal getAmount() {
 		return amount;
 	}
 
-	public void setAmount(Double amount) {
+	public void setAmount(BigDecimal amount) {
 		this.amount = amount;
 	}
 

@@ -122,7 +122,7 @@ public class SelectLaingbillWindow extends Window {
 			// 不能为零
 			Set<Entry<Ladingbill, BigDecimal>> entrys = tempMap.entrySet();
 			for (Entry<Ladingbill, BigDecimal> entry : entrys) {
-				if (entry.getValue().doubleValue() == 0) {
+				if (entry.getValue().compareTo(new BigDecimal("0")) == 0) {
 					NotificationUtil.error("Weight can not be zero!");
 					return;
 				}
@@ -253,7 +253,7 @@ public class SelectLaingbillWindow extends Window {
 				Ladingbill ladingbill = (Ladingbill) itemId;
 				TextField weightValue = new TextField();
 				weightValue.addValidator(new RegexpValidator("^[-+]?[0-9]+(.\\d{0,4})?$",
-						"The weight is a Double and has 1-4 decimal places."));
+						"The weight is a BigDecimal and has 1-4 decimal places."));
 				if (tempMap.containsKey(ladingbill))
 					weightValue.setValue(tempMap.get(ladingbill).toString());
 				weightValue.setEnabled(tempMap.containsKey(ladingbill));
@@ -274,7 +274,7 @@ public class SelectLaingbillWindow extends Window {
 						BigDecimal rWeight = ladingMap.get(ladingbill);
 						if (value.compareTo(rWeight) >0 )
 							value = rWeight;
-						if (value.doubleValue() < 0)
+						if (value.compareTo(new BigDecimal("0")) < 0)
 							value = new BigDecimal("0");
 					}
 					weightValue.setValue(value.toString());

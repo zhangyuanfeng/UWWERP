@@ -1,5 +1,6 @@
 package com.bpt.ui.view.finance.payment.search;
 
+import java.math.BigDecimal;
 import java.util.Date;
 
 public class MakePaymentResponse {
@@ -17,7 +18,7 @@ public class MakePaymentResponse {
 	private String paymentTerm;
 	
 	//金额
-	private Double amount;
+	private BigDecimal amount;
 	
 	//币种
 	private String currency;
@@ -75,11 +76,11 @@ public class MakePaymentResponse {
 		this.paymentTerm = paymentTerm;
 	}
 
-	public Double getAmount() {
+	public BigDecimal getAmount() {
 		return amount;
 	}
 
-	public void setAmount(Double amount) {
+	public void setAmount(BigDecimal amount) {
 		this.amount = amount;
 	}
 

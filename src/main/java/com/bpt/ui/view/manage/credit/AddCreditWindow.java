@@ -226,7 +226,7 @@ public class AddCreditWindow extends Window {
 		AmountValue = new TextField();
 		AmountValue.addStyleName("erp-form-control");
 		AmountValue.addValidator(
-				new RegexpValidator("^[-+]?[0-9]+(.\\d{0,3})?$", "The Amount is a Double and has 1-3 decimal places."));
+				new RegexpValidator("^[-+]?[0-9]+(.\\d{0,3})?$", "The Amount is a BigDecimal and has 1-3 decimal places."));
 
 		gridLayout.addComponent(AmountValue, 1, 3);
 		AmountValue.addValueChangeListener(e -> {

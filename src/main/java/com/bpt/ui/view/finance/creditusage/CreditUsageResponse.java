@@ -1,5 +1,7 @@
 package com.bpt.ui.view.finance.creditusage;
 
+import java.math.BigDecimal;
+
 public class CreditUsageResponse {
 
 	//银行账户
@@ -11,11 +13,11 @@ public class CreditUsageResponse {
 	//币种
 	private String currencyName;
 	//总额度
-	private Double totalAmount;
+	private BigDecimal totalAmount;
 	//使用的额度
-	private Double utilizedAmount;
+	private BigDecimal utilizedAmount;
 
-	private Double remainingAmout;
+	private BigDecimal remainingAmout;
 	
 	public String getAccountNo() {
 		return accountNo;
@@ -41,22 +43,22 @@ public class CreditUsageResponse {
 	public void setCurrencyName(String currencyName) {
 		this.currencyName = currencyName;
 	}
-	public Double getTotalAmount() {
+	public BigDecimal getTotalAmount() {
 		return totalAmount;
 	}
-	public void setTotalAmount(Double totalAmount) {
+	public void setTotalAmount(BigDecimal totalAmount) {
 		this.totalAmount = totalAmount;
 	}
-	public Double getUtilizedAmount() {
+	public BigDecimal getUtilizedAmount() {
 		return utilizedAmount;
 	}
-	public void setUtilizedAmount(Double utilizedAmount) {
+	public void setUtilizedAmount(BigDecimal utilizedAmount) {
 		this.utilizedAmount = utilizedAmount;
 	}
-	public Double getRemainingAmout() {
+	public BigDecimal getRemainingAmout() {
 		return remainingAmout;
 	}
-	public void setRemainingAmout(Double remainingAmout) {
+	public void setRemainingAmout(BigDecimal remainingAmout) {
 		this.remainingAmout = remainingAmout;
 	}
 	

@@ -279,27 +279,7 @@ public class AddCommodityWindow extends Window {
 			}
 		});
 
-		/*
-		 * AllcateAmount = new Label("Allocate Amount"); AllcateAmountValue =
-		 * new TextField();
-		 * 
-		 * AllcateAmountValue.addValidator( new
-		 * RegexpValidator("^[-+]?[0-9]+(.\\d{0,3})?$",
-		 * "The Quantity is a Double and has 1-3 decimal places."));
-		 * 
-		 * AllcateAmountValue.addValueChangeListener(e -> { try { String str =
-		 * AllcateAmountValue.getValue(); String newStr =
-		 * AllcateAmountValue.getValue().trim().replaceAll(",", "");
-		 * 
-		 * if(!str.equals(newStr)){ AllcateAmountValue.setValue(newStr); return;
-		 * }
-		 * 
-		 * AllcateAmountValue.validate(); submit.setEnabled(true); } catch
-		 * (InvalidValueException invalidValueException) {
-		 * NotificationUtil.show(invalidValueException.getMessage());
-		 * AllcateAmountValue.setValidationVisible(true);
-		 * submit.setEnabled(false); } });
-		 */
+		
 
 		// 资源中文名
 		Label commodityNameCn = new Label(StringConstants.Commodity_CN);
@@ -314,7 +294,7 @@ public class AddCommodityWindow extends Window {
 		QuantityValue.setRequired(true);
 		QuantityValue.setRequiredError("Quantity can not be null.");
 		QuantityValue.addValidator(new RegexpValidator("^[-+]?[0-9]+(.\\d{0,3})?$",
-				"The Quantity is a Double and has 1-3 decimal places."));
+				"The Quantity is a BigDecimal and has 1-3 decimal places."));
 
 		QuantityValue.addValueChangeListener(e -> {
 			try {
@@ -342,7 +322,7 @@ public class AddCommodityWindow extends Window {
 		TolerPlusValue.setRequired(true);
 		TolerPlusValue.setRequiredError("Plus can not be null.");
 		TolerPlusValue.addValidator(
-				new RegexpValidator("^[-+]?[0-9]+(.\\d{0,3})?$", "The Plus is a Double and has 1-3 decimal places."));
+				new RegexpValidator("^[-+]?[0-9]+(.\\d{0,3})?$", "The Plus is a BigDecimal and has 1-3 decimal places."));
 		TolerPlusValue.setWidth("100");
 
 		TolerPlusValue.addValueChangeListener(e -> {
@@ -369,7 +349,7 @@ public class AddCommodityWindow extends Window {
 		TolerMinusValue.setRequired(true);
 		TolerMinusValue.setRequiredError("Minus can not be null.");
 		TolerMinusValue.addValidator(
-				new RegexpValidator("^[-+]?[0-9]+(.\\d{0,3})?$", "The Minus is a Double and has 1-3 decimal places."));
+				new RegexpValidator("^[-+]?[0-9]+(.\\d{0,3})?$", "The Minus is a BigDecimal and has 1-3 decimal places."));
 		TolerMinusValue.setWidth("100");
 		Label TolerEnd = new Label("%");
 
@@ -2156,7 +2136,6 @@ public class AddCommodityWindow extends Window {
 
 		if (resourceItem.getCounterpartyResource() != null) {
 			CounterpartyResourceValue.setValue(resourceItem.getCounterpartyResource().getResourceRef());
-			// AllcateAmountValue.setValue(NumberUtils.doubleToString(resourceItem.getQuantity()));
 		}
 		counterpartyResource = resourceItem.getCounterpartyResource();
 

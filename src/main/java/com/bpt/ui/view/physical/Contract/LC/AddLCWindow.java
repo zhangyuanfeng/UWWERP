@@ -546,7 +546,7 @@ public class AddLCWindow extends Window implements AddLC {
 		LCAmountValue.setRequired(true);
 		LCAmountValue.setRequiredError("L/C Amount can not be null.");
 		LCAmountValue.addValidator(new RegexpValidator("^[-+]?[0-9]+(.\\d{0,3})?$",
-				"The L/C Amount is a Double and has 1-3 decimal places."));
+				"The L/C Amount is a BigDecimal and has 1-3 decimal places."));
 		// LCAmountValue.setEnabled(false);
 		LCAmountValue.setValue("0");
 
@@ -579,7 +579,7 @@ public class AddLCWindow extends Window implements AddLC {
 		PositiveToleranceValue.setRequired(true);
 		PositiveToleranceValue.setRequiredError("Amount Positive Tolerance can not be null.");
 		PositiveToleranceValue.addValidator(new RegexpValidator("^[-+]?[0-9]+(.\\d{0,3})?$",
-				"The Positive Tolerance is a Double and has 1-3 decimal places."));
+				"The Positive Tolerance is a BigDecimal and has 1-3 decimal places."));
 		PositiveToleranceValue.setWidth("50px");
 
 		PositiveToleranceValue.addValueChangeListener(e -> {
@@ -607,7 +607,7 @@ public class AddLCWindow extends Window implements AddLC {
 		NegativeToleranceValue.setRequired(true);
 		NegativeToleranceValue.setRequiredError("Amount Negative Tolerance can not be null.");
 		NegativeToleranceValue.addValidator(new RegexpValidator("^[-+]?[0-9]+(.\\d{0,3})?$",
-				"The Negative Tolerance is a Double and has 1-3 decimal places."));
+				"The Negative Tolerance is a BigDecimal and has 1-3 decimal places."));
 		NegativeToleranceValue.setWidth("50px");
 
 		NegativeToleranceValue.addValueChangeListener(e -> {
@@ -717,7 +717,7 @@ public class AddLCWindow extends Window implements AddLC {
 		AnnualInterestRateValue.addStyleName("erp-form-control");
 		AnnualInterestRateValue.setRequiredError("Usance interest rate per annum can not be null.");
 		AnnualInterestRateValue.addValidator(new RegexpValidator("^[-+]?[0-9]+(.\\d{0,3})?$",
-				"The Usance interest rate per annum is a Double and has 1-3 decimal places."));
+				"The Usance interest rate per annum is a BigDecimal and has 1-3 decimal places."));
 
 		AnnualInterestRateValue.addValueChangeListener(e -> {
 			try {
@@ -1477,7 +1477,7 @@ public class AddLCWindow extends Window implements AddLC {
 		if (LatestShipmentDateValue.getValue() == null)
 			LatestShipmentDateValue.setValue(first);
 
-		String sMoney = NumberUtils.numberToString(totalAmount.doubleValue());
+		String sMoney = totalAmount.toString();
 		LCAmountValue.setValue(sMoney);
 	}
 

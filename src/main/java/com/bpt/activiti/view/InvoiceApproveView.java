@@ -802,16 +802,7 @@ public class InvoiceApproveView extends CustomComponent implements LinkInvoiceSe
 				contractInvoiceDetailService.delete(InvoiceDetail);
 			}
 			table.removeItem(rowId);
-			// BigDecimal totalAmount = 0.0;
-			// for (Iterator ids = table.getItemIds().iterator();
-			// ids.hasNext();) {
-			// int iid = (Integer) ids.next();
-			// com.vaadin.data.Item items = table.getItem(iid);
-			// TextField payAmountSelect = (TextField)
-			// (items.getItemProperty("payAmount").getValue());
-			// totalAmount +=
-			// NumberUtils.parseDouble(payAmountSelect.getValue());
-			// }
+			
 			for (ContractInvoiceDetail InvoiceDetailOld : InvoiceDetailList) {
 				if (InvoiceDetailOld.getContractCost().getId() == new Integer(contractCostid.getValue()).intValue()) {
 					InvoiceDetailList.remove(InvoiceDetailOld);

@@ -809,7 +809,7 @@ public class IntentionApproveView extends CustomComponent {
 				Label Quantity = new Label(StringConstants.QUANTITY);
 				Quantity.addStyleName("erp-control-label");
 				DecimalFormat df = new DecimalFormat("###,###,###,##0.00");
-				Label QuantityValue = new Label(df.format(resourceItem.getQuantity().doubleValue()));
+				Label QuantityValue = new Label(df.format(resourceItem.getQuantity()));
 				QuantityValue.addStyleName("erp-form-control");
 				Label Tolerance = new Label(
 						"+" + resourceItem.getTolerancePlus().toString() + "%/-"

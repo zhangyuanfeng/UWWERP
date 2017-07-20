@@ -94,7 +94,7 @@ public class ComodityCostWindows extends Window {
 
 	private Button apply;
 
-	private Double amount;
+	private BigDecimal amount;
 
 	private ContractresourceService contractresourceService;
 

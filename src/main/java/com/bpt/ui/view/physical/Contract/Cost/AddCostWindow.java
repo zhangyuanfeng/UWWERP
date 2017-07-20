@@ -309,7 +309,7 @@ public class AddCostWindow extends Window {
 		Label UnitPrice = new Label(StringConstants.Unit_Price);
 		unitPriceValue = new TextField();
 		unitPriceValue.addValidator(new RegexpValidator("^\\d{1,10}(.\\d{0,8})?$",
-				"The Unit Price is a Double and has 1-8 decimal places."));
+				"The Unit Price is a BigDecimal and has 1-8 decimal places."));
 
 		unitPriceValue.addValueChangeListener(e -> {
 			try {
@@ -342,7 +342,7 @@ public class AddCostWindow extends Window {
 		Label Quantity = new Label(StringConstants.QUANTITY);
 		quantityValue = new TextField();
 		quantityValue.addValidator(new RegexpValidator("^\\d{1,10}(.\\d{0,8})?$",
-				"The Quality is a Double and has 1-8 decimal places."));
+				"The Quality is a BigDecimal and has 1-8 decimal places."));
 
 		quantityValue.addValueChangeListener(e -> {
 			try {
@@ -376,7 +376,7 @@ public class AddCostWindow extends Window {
 		amountValue.setRequired(true);
 		amountValue.setRequiredError("Amount can not be null.");
 		amountValue.addValidator(
-				new RegexpValidator("^\\d{1,10}(.\\d{0,3})?$", "The Amount is a Double and has 1-3 decimal places."));
+				new RegexpValidator("^\\d{1,10}(.\\d{0,3})?$", "The Amount is a BigDecimal and has 1-3 decimal places."));
 
 		amountValue.addValueChangeListener(e -> {
 			try {
@@ -880,18 +880,18 @@ public class AddCostWindow extends Window {
 	}
 
 	private void updateAmount() {
-		Double unitPrice = (double) 0;
+		BigDecimal unitPrice = new BigDecimal("0");
 		if (!unitPriceValue.getValue().equals("")) {
-			unitPrice = Double.parseDouble(unitPriceValue.getValue().trim());
+			unitPrice = new BigDecimal(unitPriceValue.getValue().trim());
 		}
 
-		Double quantity = (double) 0;
+		BigDecimal quantity = new BigDecimal("0");
 		if (!quantityValue.getValue().equals("")) {
-			quantity = Double.parseDouble(quantityValue.getValue().trim());
+			quantity = new BigDecimal(quantityValue.getValue().trim());
 		}
 
-		Double amount = unitPrice * quantity;
-		amountValue.setValue(NumberUtils.doubleToString(amount));
+		BigDecimal amount = unitPrice.multiply(quantity);
+		amountValue.setValue(amount.toString());
 	}
 
 	public void initNewCost(Contract contract) {

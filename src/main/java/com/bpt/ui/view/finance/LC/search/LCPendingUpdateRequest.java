@@ -1,5 +1,6 @@
 package com.bpt.ui.view.finance.LC.search;
 
+import java.math.BigDecimal;
 import java.util.Date;
 
 import com.bpt.entity.Company;
@@ -21,9 +22,9 @@ public class LCPendingUpdateRequest {
 
 	private Company issuingBank;
 
-	private Double lcAmount;
+	private BigDecimal lcAmount;
 
-	private Double lcSettled;
+	private BigDecimal lcSettled;
 
 	private Item lcCurrency;
 
@@ -81,19 +82,19 @@ public class LCPendingUpdateRequest {
 		this.issuingBank = issuingBank;
 	}
 
-	public Double getLcAmount() {
+	public BigDecimal getLcAmount() {
 		return lcAmount;
 	}
 
-	public void setLcAmount(Double lcAmount) {
+	public void setLcAmount(BigDecimal lcAmount) {
 		this.lcAmount = lcAmount;
 	}
 
-	public Double getLcSettled() {
+	public BigDecimal getLcSettled() {
 		return lcSettled;
 	}
 
-	public void setLcSettled(Double lcSettled) {
+	public void setLcSettled(BigDecimal lcSettled) {
 		this.lcSettled = lcSettled;
 	}
 

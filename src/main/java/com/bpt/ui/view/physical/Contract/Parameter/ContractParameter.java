@@ -279,7 +279,7 @@ public class ContractParameter extends CustomComponent {
 					valueTextField.setValue(formater.format(resourceComponent.getValue()));
 				}
 				valueTextField.addValidator(new RegexpValidator("^[-+]?[0-9]+(.\\d{0,3})?$",
-						"The Contract Value is a Double and has 1-3 decimal places."));
+						"The Contract Value is a BigDecimal and has 1-3 decimal places."));
 				valueTextField.addValueChangeListener(e -> {
 					try {
 						valueTextField.validate();
@@ -311,7 +311,7 @@ public class ContractParameter extends CustomComponent {
 					minValueTextField.setValue(formater.format(resourceComponent.getMinValue()));
 				}
 				minValueTextField.addValidator(new RegexpValidator("^[-+]?[0-9]+(.\\d{0,3})?$",
-						"The Min Value is a Double and has 1-3 decimal places."));
+						"The Min Value is a BigDecimal and has 1-3 decimal places."));
 
 				minValueTextField.addValueChangeListener(e -> {
 					try {
@@ -343,7 +343,7 @@ public class ContractParameter extends CustomComponent {
 					maxValueTextField.setValue(formater.format(resourceComponent.getMaxValue()));
 				}
 				maxValueTextField.addValidator(new RegexpValidator("^[-+]?[0-9]+(.\\d{0,3})?$",
-						"The Max Value is a Double and has 1-3 decimal places."));
+						"The Max Value is a BigDecimal and has 1-3 decimal places."));
 
 				maxValueTextField.addValueChangeListener(e -> {
 					try {

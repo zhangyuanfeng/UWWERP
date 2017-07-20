@@ -337,7 +337,7 @@ public class AddNoticeDebetWindow extends Window {
 		List<NoticeDebetDetail> noticeDebetDetailList = new ArrayList<NoticeDebetDetail>();
 
 		String companyName = "";
-		Double totalAmount = 0.0; // 用来存放总的金额
+		BigDecimal totalAmount = new BigDecimal("0.0"); // 用来存放总的金额
 
 		for (Iterator ids = infoTable.getItemIds().iterator(); ids.hasNext();) {
 			int iid = (Integer) ids.next();
@@ -476,7 +476,7 @@ public class AddNoticeDebetWindow extends Window {
 		infoGrid.addComponent(amountLabel, 2, 1);
 		amountValue = new TextField();
 		amountValue.addValidator(
-				new RegexpValidator("^[-+]?[0-9]+(.\\d{0,3})?$", "The Amount is a Double and has 1-3 decimal places."));
+				new RegexpValidator("^[-+]?[0-9]+(.\\d{0,3})?$", "The Amount is a BigDecimal and has 1-3 decimal places."));
 		amountValue.setRequired(true);
 		amountValue.setRequiredError(StringConstants.AMOUNT_CAN_NOT_BE_NULL);
 		amountValue.setEnabled(false);

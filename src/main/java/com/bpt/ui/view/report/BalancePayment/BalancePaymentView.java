@@ -135,10 +135,10 @@ public class BalancePaymentView extends CustomComponent implements BaseView {
 		tabsMap.put("VESSEL_NAME", String.class.getName());
 		tabsMap.put("GRADE", String.class.getName());
 		tabsMap.put("ISSUE_DATE", Date.class.getName());
-		tabsMap.put("ISSUE_WEIGHT", Double.class.getName());
-		tabsMap.put("BALANCE_PAYMENT", Double.class.getName());
+		tabsMap.put("ISSUE_WEIGHT", BigDecimal.class.getName());
+		tabsMap.put("BALANCE_PAYMENT", BigDecimal.class.getName());
 		tabsMap.put("STATE_DESCRIPTION", String.class.getName());
-		tabsMap.put("Demurrage_Dispatch_Amount", Double.class.getName());
+		tabsMap.put("Demurrage_Dispatch_Amount", BigDecimal.class.getName());
 		tabsMap.put("Demurrage_Dispatch_STATE", String.class.getName());
 		tabsMap.put("Settlement_Party", String.class.getName());
 		tabsMap.put("Price_Short_Form", String.class.getName());
@@ -475,8 +475,8 @@ public class BalancePaymentView extends CustomComponent implements BaseView {
 					for (String cp : tabs) {
 						if (dMap.get(cp) != null) {
 							if (dMap.get(cp) instanceof Long || dMap.get(cp) instanceof BigDecimal
-									|| dMap.get(cp) instanceof Double) {
-								cont.getContainerProperty(i, cp).setValue(Double.valueOf(dMap.get(cp).toString()));
+									|| dMap.get(cp) instanceof BigDecimal) {
+								cont.getContainerProperty(i, cp).setValue(new BigDecimal(dMap.get(cp).toString()));
 							} else if (dMap.get(cp) instanceof Timestamp) {
 								Date d=new Date(((Timestamp) dMap.get(cp)).getTime());
 								cont.getContainerProperty(i, cp).setValue(d);
@@ -500,14 +500,14 @@ public class BalancePaymentView extends CustomComponent implements BaseView {
 		// for (String cp : tabs) {
 		// if (dMap.get(cp) != null) {
 		// if (dMap.get(cp) instanceof Long || dMap.get(cp) instanceof
-		// BigDecimal|| dMap.get(cp) instanceof Double) {
+		// BigDecimal|| dMap.get(cp) instanceof BigDecimal) {
 		// if (cont.getContainerProperty(0, cp) == null) {
-		// cont.addContainerProperty(cp, Double.class, null);
+		// cont.addContainerProperty(cp, BigDecimal.class, null);
 		// cont.getContainerProperty(i,
-		// cp).setValue(Double.valueOf(dMap.get(cp).toString()));
+		// cp).setValue(BigDecimal.valueOf(dMap.get(cp).toString()));
 		// } else {
 		// cont.getContainerProperty(i,
-		// cp).setValue(Double.valueOf(dMap.get(cp).toString()));
+		// cp).setValue(BigDecimal.valueOf(dMap.get(cp).toString()));
 		// }
 		// } else if (dMap.get(cp) instanceof Timestamp || dMap.get(cp)
 		// instanceof java.sql.Date) {

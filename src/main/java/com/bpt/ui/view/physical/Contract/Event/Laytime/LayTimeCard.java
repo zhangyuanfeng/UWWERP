@@ -317,7 +317,7 @@ public class LayTimeCard extends CustomComponent {
 		mainInfo.addComponent(disportRateLabel, 3, 1);
 		disportRateLabel.setRequired(true);
 		disportRateLabel.addValidator(new RegexpValidator("^\\d{1,10}(.\\d{0,3})?$",
-				"Disport Rate is a Double and has 1-3 decimal places."));
+				"Disport Rate is a BigDecimal and has 1-3 decimal places."));
 		disportRateLabel.addValueChangeListener(e -> {
 			try {
 				disportRateLabel.validate();
@@ -439,7 +439,7 @@ public class LayTimeCard extends CustomComponent {
 		costLabel.addStyleName("erp-form-control");
 		mainInfo.addComponent(costLabel, 3, 5);
 		costLabel.addValidator(new RegexpValidator("^\\d{1,10}(.\\d{0,2})?$",
-				"Cost is a Double and has 1-2 decimal places."));
+				"Cost is a BigDecimal and has 1-2 decimal places."));
 		costLabel.addValueChangeListener(e -> {
 			try {
 				costLabel.validate();

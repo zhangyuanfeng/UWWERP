@@ -467,7 +467,7 @@ public class LongTermContractApproveView extends CustomComponent {
 		quantityTxt.setRequired(true);
 		quantityTxt.setRequiredError("Quantity can not be null.");
 		quantityTxt.addValidator(new RegexpValidator("^(\\-?)\\d{1,10}(.\\d{0,2})?$",
-				"The Quantity is a Double and has 1-2 decimal places."));
+				"The Quantity is a BigDecimal and has 1-2 decimal places."));
 		quantityTxt.addValueChangeListener(e -> {
 			try {
 				quantityTxt.validate();

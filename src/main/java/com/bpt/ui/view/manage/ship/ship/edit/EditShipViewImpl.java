@@ -215,7 +215,7 @@ public class EditShipViewImpl extends CustomComponent implements BaseView, EditS
 		dwt = new TextField();
 		dwt.addStyleName("erp-form-control");
 		dwt.addValidator(
-				new RegexpValidator("^[-+]?[0-9]+(.\\d{0,3})?$", "The Dwt is a Double and has 1-3 decimal places."));
+				new RegexpValidator("^[-+]?[0-9]+(.\\d{0,3})?$", "The Dwt is a BigDecimal and has 1-3 decimal places."));
 		dwtLayout.addComponent(dwt);
 
 		// keel height布局
@@ -228,7 +228,7 @@ public class EditShipViewImpl extends CustomComponent implements BaseView, EditS
 		keelHeight = new TextField();
 		keelHeight.addStyleName("erp-form-control");
 		keelHeight.addValidator(new RegexpValidator("^[-+]?[0-9]+(.\\d{0,3})?$",
-				"The Keel Height is a Double and has 1-3 decimal places."));
+				"The Keel Height is a BigDecimal and has 1-3 decimal places."));
 		keelHeightLayout.addComponent(keelHeight);
 
 		// previous name布局
@@ -291,7 +291,7 @@ public class EditShipViewImpl extends CustomComponent implements BaseView, EditS
 		draught = new TextField();
 		draught.addStyleName("erp-form-control");
 		draught.addValidator(
-				new RegexpValidator("^[-+]?[0-9]+(.\\d{0,3})?$", "The Draught is a Double and has 1-3 decimal places."));
+				new RegexpValidator("^[-+]?[0-9]+(.\\d{0,3})?$", "The Draught is a BigDecimal and has 1-3 decimal places."));
 		draughtLayout.addComponent(draught);
 
 		// loa布局
@@ -304,7 +304,7 @@ public class EditShipViewImpl extends CustomComponent implements BaseView, EditS
 		loa = new TextField();
 		loa.addStyleName("erp-form-control");
 		loa.addValidator(
-				new RegexpValidator("^[-+]?[0-9]+(.\\d{0,3})?$", "The Loa is a Double and has 1-3 decimal places."));
+				new RegexpValidator("^[-+]?[0-9]+(.\\d{0,3})?$", "The Loa is a BigDecimal and has 1-3 decimal places."));
 		loaLayout.addComponent(loa);
 
 		// beam布局
@@ -317,7 +317,7 @@ public class EditShipViewImpl extends CustomComponent implements BaseView, EditS
 		beam = new TextField();
 		beam.addStyleName("erp-form-control");
 		beam.addValidator(
-				new RegexpValidator("^[-+]?[0-9]+(.\\d{0,3})?$", "The Beam is a Double and has 1-3 decimal places."));
+				new RegexpValidator("^[-+]?[0-9]+(.\\d{0,3})?$", "The Beam is a BigDecimal and has 1-3 decimal places."));
 		beamLayout.addComponent(beam);
 
 		// mouldedDepth布局
@@ -330,7 +330,7 @@ public class EditShipViewImpl extends CustomComponent implements BaseView, EditS
 		mouldedDepth = new TextField();
 		mouldedDepth.addStyleName("erp-form-control");
 		mouldedDepth.addValidator(new RegexpValidator("^[-+]?[0-9]+(.\\d{0,3})?$",
-				"The Moulded Depth is a Double and has 1-3 decimal places."));
+				"The Moulded Depth is a BigDecimal and has 1-3 decimal places."));
 		mouldedDepthLayout.addComponent(mouldedDepth);
 
 		// keelToHatchCoamingDistance布局
@@ -343,7 +343,7 @@ public class EditShipViewImpl extends CustomComponent implements BaseView, EditS
 		keelToHatchCoamingDistance = new TextField();
 		keelToHatchCoamingDistance.addStyleName("erp-form-control");
 		mouldedDepth.addValidator(new RegexpValidator("^[-+]?[0-9]+(.\\d{0,3})?$",
-				"The Moulded Depth is a Double and has 1-3 decimal places."));
+				"The Moulded Depth is a BigDecimal and has 1-3 decimal places."));
 		keelToHatchCoamingDistanceLayout.addComponent(keelToHatchCoamingDistance);
 
 		// tpc布局
@@ -356,7 +356,7 @@ public class EditShipViewImpl extends CustomComponent implements BaseView, EditS
 		tpc = new TextField();
 		tpc.addStyleName("erp-form-control");
 		tpc.addValidator(
-				new RegexpValidator("^[-+]?[0-9]+(.\\d{0,3})?$", "The Tpc is a Double and has 1-3 decimal places."));
+				new RegexpValidator("^[-+]?[0-9]+(.\\d{0,3})?$", "The Tpc is a BigDecimal and has 1-3 decimal places."));
 		tpcLayout.addComponent(tpc);
 
 		// grt布局
@@ -369,7 +369,7 @@ public class EditShipViewImpl extends CustomComponent implements BaseView, EditS
 		grt = new TextField();
 		grt.addStyleName("erp-form-control");
 		grt.addValidator(
-				new RegexpValidator("^[-+]?[0-9]+(.\\d{0,3})?$", "The Grt is a Double and has 1-3 decimal places."));
+				new RegexpValidator("^[-+]?[0-9]+(.\\d{0,3})?$", "The Grt is a BigDecimal and has 1-3 decimal places."));
 		grtLayout.addComponent(grt);
 
 		// nrt布局
@@ -382,7 +382,7 @@ public class EditShipViewImpl extends CustomComponent implements BaseView, EditS
 		nrt = new TextField();
 		nrt.addStyleName("erp-form-control");
 		nrt.addValidator(
-				new RegexpValidator("^[-+]?[0-9]+(.\\d{0,3})?$", "The Nrt is a Double and has 1-3 decimal places."));
+				new RegexpValidator("^[-+]?[0-9]+(.\\d{0,3})?$", "The Nrt is a BigDecimal and has 1-3 decimal places."));
 		nrtLayout.addComponent(nrt);
 
 		// wlthcNormal布局
@@ -395,7 +395,7 @@ public class EditShipViewImpl extends CustomComponent implements BaseView, EditS
 		wlthcNormal = new TextField();
 		wlthcNormal.addStyleName("erp-form-control");
 		wlthcNormal.addValidator(new RegexpValidator("^[-+]?[0-9]+(.\\d{0,3})?$",
-				"The Wlthc Normal is a Double and has 1-3 decimal places."));
+				"The Wlthc Normal is a BigDecimal and has 1-3 decimal places."));
 		wlthcNormalLayout.addComponent(wlthcNormal);
 
 		// wlthcFully布局
@@ -408,7 +408,7 @@ public class EditShipViewImpl extends CustomComponent implements BaseView, EditS
 		wlthcFully = new TextField();
 		wlthcFully.addStyleName("erp-form-control");
 		wlthcFully.addValidator(new RegexpValidator("^[-+]?[0-9]+(.\\d{0,3})?$",
-				"The Wlthc Fully is a Double and has 1-3 decimal places."));
+				"The Wlthc Fully is a BigDecimal and has 1-3 decimal places."));
 		wlthcFullyLayout.addComponent(wlthcFully);
 
 		// strengthened布局
@@ -466,7 +466,7 @@ public class EditShipViewImpl extends CustomComponent implements BaseView, EditS
 		hullMachineryValue = new TextField();
 		hullMachineryValue.addStyleName("erp-form-control");
 		hullMachineryValue.addValidator(new RegexpValidator("^\\d{1,10}(.\\d{0,3})?$",
-				"The Hull Machinery Value is a Double and has 1-3 decimal places."));
+				"The Hull Machinery Value is a BigDecimal and has 1-3 decimal places."));
 		hullMachineryValuelayout.addComponent(hullMachineryValue);
 
 		// insurersDetail布局

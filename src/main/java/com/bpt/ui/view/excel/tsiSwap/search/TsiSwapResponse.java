@@ -1,12 +1,13 @@
 package com.bpt.ui.view.excel.tsiSwap.search;
 
+import java.math.BigDecimal;
 import java.util.Date;
 
 public class TsiSwapResponse {
 
 	private Integer tsiSwapId;
 
-	private Double tsiSwapValue;
+	private BigDecimal tsiSwapValue;
 
 	private Date tsiSwapDate;
 
@@ -18,11 +19,11 @@ public class TsiSwapResponse {
 		this.tsiSwapId = tsiSwapId;
 	}
 
-	public Double getTsiSwapValue() {
+	public BigDecimal getTsiSwapValue() {
 		return tsiSwapValue;
 	}
 
-	public void setTsiSwapValue(Double tsiSwapValue) {
+	public void setTsiSwapValue(BigDecimal tsiSwapValue) {
 		this.tsiSwapValue = tsiSwapValue;
 	}
 

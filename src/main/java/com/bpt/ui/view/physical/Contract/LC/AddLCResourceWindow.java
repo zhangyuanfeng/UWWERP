@@ -223,7 +223,7 @@ public class AddLCResourceWindow extends Window {
 			List<Item> status = new Vector();
 			status.add(stausBank);
 			status.add(stausCancel);
-			BigDecimal bal = resourceDetail.getQuantity().doubleValue() == 0 ? new BigDecimal("0") : resourceDetail.getQuantity();
+			BigDecimal bal = resourceDetail.getQuantity().compareTo(new BigDecimal("0")) == 0 ? new BigDecimal("0") : resourceDetail.getQuantity();
 			BigDecimal used ;
 			if(lc==null){
 				used = lcResourceService.findTotalAmountByLCAndResource(status, resourceDetail);
@@ -234,7 +234,7 @@ public class AddLCResourceWindow extends Window {
 					bal = bal.subtract(used);
 			Label balquantity = new Label(NumberUtils.numberToString(bal));
 			
-			if (bal.doubleValue() <= 0)
+			if (bal.compareTo(new BigDecimal("0")) <= 0)
 				select.setEnabled(false);
 			
 			Object[] linesTypical = new Object[6] ;

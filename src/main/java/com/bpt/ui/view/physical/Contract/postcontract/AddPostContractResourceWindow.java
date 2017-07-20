@@ -463,39 +463,7 @@ public class AddPostContractResourceWindow extends Window{
 				return;
 			}
 			save();
-/*
-			if (resourceItem.getContract().getRoleId().getId() != 1) {
-				if (contractresourceService.findByResourceRef(CounterpartyResourceValue.getValue()) != null) {
-					if (AllcateAmountValue.getValue().equals("")) {
-						NotificationUtil.show("Allocate Amount can not be null.");
-					} else {
-						Double allocateValue = new Double(AllcateAmountValue.getValue());
-						if (allocateValue < 0) {
-							NotificationUtil.show("Allocate Amount Cannot Less Than 0");
-							return;
-						} else {
-							Double amount = new Double(
-									QuantityValue.getValue() == null ? "0" : QuantityValue.getValue());
-							if (allocateValue > amount) {
-								NotificationUtil.show("Allocate Amount Cannot Greater Than Batch Amount");
-								return;
-							} else if (allocateValue < amount) {
-								NotificationUtil.show(
-										"Allocate Amount Less Than Batch Amount, Balance Amount will create a new Batch");
-								QuantityValue.setValue(AllcateAmountValue.getValue());
-								save();
-							} else {
-								save();
-							}
-						}
-					}
 
-				} else {
-					save();
-				}
-			} else {
-				save();
-			}*/
 		});
 		
 		CommodityValue.addValueChangeListener(e -> {
@@ -541,26 +509,7 @@ public class AddPostContractResourceWindow extends Window{
 			window.setTextField(CounterpartyResourceValue);
 		});
 
-		/*AllcateAmountValue.addValidator(
-				new RegexpValidator("^[-+]?[0-9]+(.\\d{0,3})?$", "The Quantity is a Double and has 1-3 decimal places."));
-
-		AllcateAmountValue.addValueChangeListener(e -> {
-			try {
-				String str = AllcateAmountValue.getValue();
-				String newStr = AllcateAmountValue.getValue().trim().replaceAll(",", "");
-				
-				if(!str.equals(newStr)){
-					AllcateAmountValue.setValue(newStr);
-					return;
-				}
-				AllcateAmountValue.validate();
-				submit.setEnabled(true);
-			} catch (InvalidValueException invalidValueException) {
-				NotificationUtil.show(invalidValueException.getMessage());
-				AllcateAmountValue.setValidationVisible(true);
-				submit.setEnabled(false);
-			}
-		});*/
+		
 
 		QuantityValue.addValueChangeListener(e -> {
 			try {
@@ -1423,7 +1372,6 @@ public class AddPostContractResourceWindow extends Window{
 
 		if (resourceItem.getCounterpartyResource() != null) {
 			CounterpartyResourceValue.setValue(resourceItem.getCounterpartyResource().getResourceRef());
-			//AllcateAmountValue.setValue(NumberUtils.doubleToString(resourceItem.getQuantity()));
 		}
 		counterpartyResource = resourceItem.getCounterpartyResource();
 
@@ -1592,7 +1540,7 @@ public class AddPostContractResourceWindow extends Window{
 		QuantityValue.setRequired(true);
 		QuantityValue.setRequiredError("Quantity can not be null.");
 		QuantityValue.addValidator(
-				new RegexpValidator("^[-+]?[0-9]+(.\\d{0,3})?$", "The Quantity is a Double and has 1-3 decimal places."));
+				new RegexpValidator("^[-+]?[0-9]+(.\\d{0,3})?$", "The Quantity is a BigDecimal and has 1-3 decimal places."));
 
 
 		// 
@@ -1602,7 +1550,7 @@ public class AddPostContractResourceWindow extends Window{
 		TolerPlusValue.setRequired(true);
 		TolerPlusValue.setRequiredError("Plus can not be null.");
 		TolerPlusValue.addValidator(
-				new RegexpValidator("^[-+]?[0-9]+(.\\d{0,3})?$", "The Plus is a Double and has 1-3 decimal places."));
+				new RegexpValidator("^[-+]?[0-9]+(.\\d{0,3})?$", "The Plus is a BigDecimal and has 1-3 decimal places."));
 		TolerPlusValue.setWidth("100");
 
 
@@ -1611,7 +1559,7 @@ public class AddPostContractResourceWindow extends Window{
 		TolerMinusValue.setRequired(true);
 		TolerMinusValue.setRequiredError("Minus can not be null.");
 		TolerMinusValue.addValidator(
-				new RegexpValidator("^[-+]?[0-9]+(.\\d{0,3})?$", "The Minus is a Double and has 1-3 decimal places."));
+				new RegexpValidator("^[-+]?[0-9]+(.\\d{0,3})?$", "The Minus is a BigDecimal and has 1-3 decimal places."));
 		TolerMinusValue.setWidth("100");
 		Label TolerEnd = new Label("%");
 

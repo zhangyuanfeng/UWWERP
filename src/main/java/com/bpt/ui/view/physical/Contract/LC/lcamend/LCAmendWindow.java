@@ -805,7 +805,7 @@ public class LCAmendWindow extends Window implements AddLC {
 		LCAmountValue.setRequired(true);
 		LCAmountValue.setRequiredError("L/C Amount can not be null.");
 		LCAmountValue.addValidator(new RegexpValidator("^[-+]?[0-9]+(.\\d{0,3})?$",
-				"The L/C Amount is a Double and has 1-3 decimal places."));
+				"The L/C Amount is a BigDecimal and has 1-3 decimal places."));
 		LCAmountValue.setEnabled(true);
 		LCAmountValue.setValue("0");
 
@@ -818,7 +818,7 @@ public class LCAmendWindow extends Window implements AddLC {
 		PositiveToleranceValue.setRequired(true);
 		PositiveToleranceValue.setRequiredError("Amount Positive Tolerance can not be null.");
 		PositiveToleranceValue.addValidator(new RegexpValidator("^[-+]?[0-9]+(.\\d{0,3})?$",
-				"The Positive Tolerance is a Double and has 1-3 decimal places."));
+				"The Positive Tolerance is a BigDecimal and has 1-3 decimal places."));
 		PositiveToleranceValue.setWidth("50px");
 
 		Label NegativeTolerance = new Label("Amount Negative Tolerance %");
@@ -828,7 +828,7 @@ public class LCAmendWindow extends Window implements AddLC {
 		NegativeToleranceValue.setRequired(true);
 		NegativeToleranceValue.setRequiredError("Amount Negative Tolerance can not be null.");
 		NegativeToleranceValue.addValidator(new RegexpValidator("^\\d{1,10}(.\\d{0,3})?$",
-				"The Negative Tolerance is a Double and has 1-3 decimal places."));
+				"The Negative Tolerance is a BigDecimal and has 1-3 decimal places."));
 		NegativeToleranceValue.setWidth("50px");
 
 		Label plus = new Label("+");
@@ -882,7 +882,7 @@ public class LCAmendWindow extends Window implements AddLC {
 		AnnualInterestRateValue.addStyleName("erp-form-control");
 		AnnualInterestRateValue.setRequiredError("Usance interest rate per annum can not be null.");
 		AnnualInterestRateValue.addValidator(new RegexpValidator("^[-+]?[0-9]+(.\\d{0,3})?$",
-				"The Usance interest rate per annum is a Double and has 1-3 decimal places."));
+				"The Usance interest rate per annum is a BigDecimal and has 1-3 decimal places."));
 
 		Label DocPresentationDays = new Label("Presentation");
 		DocPresentationDays.addStyleName("erp-form-label");

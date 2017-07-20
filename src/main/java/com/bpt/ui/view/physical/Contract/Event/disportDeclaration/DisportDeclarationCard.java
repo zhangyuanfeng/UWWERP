@@ -252,7 +252,7 @@ public class DisportDeclarationCard extends CustomComponent {
 		QtyDeclaredValue.setEnabled(false);
 		QtyDeclaredValue.addStyleName("erp-form-control");
 		QtyDeclaredValue.addValidator(new RegexpValidator("^[-+]?[0-9]+(.\\d{0,4})?$",
-				"The Qty Declared is a Double and has 1-4 decimal places."));
+				"The Qty Declared is a BigDecimal and has 1-4 decimal places."));
 		QtyDeclaredValue.addValueChangeListener(e -> {
 			try {
 				String value = QtyDeclaredValue.getValue();
@@ -328,7 +328,7 @@ public class DisportDeclarationCard extends CustomComponent {
 			List<BLDDMapping> blDDMappingList = blDDMappingContainer.getItemIds();
 			if (!ObjectUtils.isEmpty(blDDMappingList)) {
 				for (BLDDMapping bl : blDDMappingList) {
-					if (bl.getAmount() != null && bl.getAmount().doubleValue() > 0 ) {
+					if (bl.getAmount() != null && bl.getAmount().compareTo(new BigDecimal("0")) > 0 ) {
 						amountQtyBill.put(bl.getBl().getId(),bl.getAmount());
 						
 					}
@@ -437,7 +437,7 @@ public class DisportDeclarationCard extends CustomComponent {
 		List<BLDDMapping> blDDMappingList = blDDMappingContainer.getItemIds();
 		if (!ObjectUtils.isEmpty(blDDMappingList)) {
 			for (BLDDMapping bl : blDDMappingList) {
-				if (bl.getAmount() != null && bl.getAmount().doubleValue() > 0 
+				if (bl.getAmount() != null && bl.getAmount().compareTo(new BigDecimal("0")) > 0 
 						&& bl.getBl() != null && countQtyBill.containsKey(bl.getBl().getId())) {
 					BigDecimal qty = countQtyBill.get(bl.getBl().getId());
 					qty = qty.subtract(bl.getAmount());

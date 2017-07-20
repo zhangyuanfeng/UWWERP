@@ -294,7 +294,7 @@ public class ViewPriceComponentDetailWindow extends Window {
 			MathematicalElement value = expressionCalculateService.getValue(contractResourcePrice, ParameterPeriod,
 					elements.get(i).toString());
 
-			Label IndexValueLabel = new Label(NumberUtils.doubleToString(new Double(value.getRealValue())));
+			Label IndexValueLabel = new Label(new BigDecimal(value.getRealValue()).toString());
 
 			ContractCostPriceDetail contractCostPriceDetail = contractCostPriceDetailService
 					.findByResourcePriceAndPriceIndex(contractResourcePrice, priceIndex);
@@ -315,7 +315,7 @@ public class ViewPriceComponentDetailWindow extends Window {
 			if (contractCostPriceDetail != null)
 				ActualValue.setValue(contractCostPriceDetail.getPriceIndexValue().toString());
 			else
-				ActualValue.setValue(NumberUtils.doubleToString(new Double(value.getRealValue())));
+				ActualValue.setValue(new BigDecimal(value.getRealValue()).toString());
 
 			ActualValue.addValueChangeListener(e -> {
 				try {
@@ -351,7 +351,7 @@ public class ViewPriceComponentDetailWindow extends Window {
 				ViewPriceComponentQPWindow viewPriceComponentQPWindow = new ViewPriceComponentQPWindow(context);
 				viewPriceComponentQPWindow.setWidth("1200");
 				viewPriceComponentQPWindow.initData(contractResourcePrice, priceIndex.getComponentCode(),
-						NumberUtils.doubleToString(new Double(value.getRealValue())));
+						new BigDecimal(value.getRealValue()).toString());
 				UI.getCurrent().addWindow(viewPriceComponentQPWindow);
 			});
 

@@ -400,7 +400,7 @@ public class UpdatePayMentWindow extends Window {
 		grid.addComponent(trMixValue, 5, 1);
 		
 		trMixValue.addValidator(new RegexpValidator("^[-+]?[0-9]+(.\\d{0,3})?$",
-				"The TR Mix is a Double and has 1-3 decimal places."));
+				"The TR Mix is a BigDecimal and has 1-3 decimal places."));
 
 		trMixValue.addValueChangeListener(e -> {
 			try {
@@ -555,7 +555,7 @@ public class UpdatePayMentWindow extends Window {
 		    	NotificationUtil.error("TR Mix can not be null");
 		    	return false;
 		    }
-		    if(new Double(trMixValue.getValue()).intValue()<=0){
+		    if(new BigDecimal(trMixValue.getValue()).intValue()<=0){
 		    	NotificationUtil.error("TR Mix can not be less than or equals zero");
 		    	return false;
 		    }

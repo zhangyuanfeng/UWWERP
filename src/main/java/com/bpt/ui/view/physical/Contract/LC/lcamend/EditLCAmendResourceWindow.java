@@ -352,7 +352,7 @@ public class EditLCAmendResourceWindow extends Window {
 			price.addValueChangeListener(e -> {
 				if (price != null && allquantity != null) {
 					if (!price.getValue().isEmpty() && !allquantity.getValue().isEmpty()) {
-						Double newtotalAmount = new Double(price.getValue()) * new Double(allquantity.getValue());
+						BigDecimal newtotalAmount = new BigDecimal(price.getValue()).multiply(new BigDecimal(allquantity.getValue()));
 						String sMoney = format.format(newtotalAmount);
 						totalamount.setValue(sMoney);
 					}
@@ -378,7 +378,7 @@ public class EditLCAmendResourceWindow extends Window {
 			allquantity.addValueChangeListener(e -> {
 				if (price != null && allquantity != null) {
 					if (!price.getValue().isEmpty() && !allquantity.getValue().isEmpty()) {
-						Double newtotalAmount = new Double(price.getValue()) * new Double(allquantity.getValue());
+						BigDecimal newtotalAmount = new BigDecimal(price.getValue()) .multiply( new BigDecimal(allquantity.getValue()));
 						String sMoney = format.format(newtotalAmount);
 						totalamount.setValue(sMoney);
 					}
@@ -573,7 +573,7 @@ public class EditLCAmendResourceWindow extends Window {
 		price.addValueChangeListener(e -> {
 			if (price != null && allquantity != null) {
 				if (!price.getValue().isEmpty() && !allquantity.getValue().isEmpty()) {
-					Double newtotalAmount = new Double(price.getValue()) * new Double(allquantity.getValue());
+					BigDecimal newtotalAmount = new BigDecimal(price.getValue()) .multiply( new BigDecimal(allquantity.getValue()));
 					String sMoney = format.format(newtotalAmount);
 					totalamount.setValue(sMoney);
 				}
@@ -601,7 +601,7 @@ public class EditLCAmendResourceWindow extends Window {
 		allquantity.addValueChangeListener(e -> {
 			if (price != null && allquantity != null) {
 				if (!price.getValue().isEmpty() && !allquantity.getValue().isEmpty()) {
-					Double newtotalAmount = new Double(price.getValue()) * new Double(allquantity.getValue());
+					BigDecimal newtotalAmount = new BigDecimal(price.getValue()).multiply( new BigDecimal(allquantity.getValue()));
 					String sMoney = format.format(newtotalAmount);
 					totalamount.setValue(sMoney);
 				}
@@ -849,6 +849,6 @@ public class EditLCAmendResourceWindow extends Window {
 		if (resourceItem.getQuantity() != null)
 			priceValue = totalValue.divide(resourceItem.getQuantity(), 4, BigDecimal.ROUND_HALF_UP);
 
-		return decimalFormat.format(priceValue.doubleValue());
+		return decimalFormat.format(priceValue);
 	}
 }

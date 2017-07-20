@@ -425,7 +425,7 @@ public class ApproveFile {
 		offsetTmp.put("${offsetInvoiceValue}", df.format(offsetAmount));
 
 		balanceAmount = costAmount.add(offsetAmount);
-		main.put("${balanceAmount}", df.format(balanceAmount.doubleValue()));
+		main.put("${balanceAmount}", df.format(balanceAmount.toString()));
 		
 		// 计算Price
 		unitPrice(contractresource, componentNameList, main);
@@ -517,7 +517,7 @@ public class ApproveFile {
 			return;
 
 		// 记录参数值
-		List<List<Double>> arrList = new ArrayList<>();
+		List<List<BigDecimal>> arrList = new ArrayList<>();
 		// 记录参数类型
 		List<List<Integer>> mrkList = new ArrayList<>();
 		// Map<code, index>
@@ -566,15 +566,15 @@ public class ApproveFile {
 
 			String code = listName + "#" + component.getPriceComponent().getComponentCode();
 
-			double value = component.getValue() == null ? 0D : component.getValue().doubleValue();
+			BigDecimal value = component.getValue() == null ? new BigDecimal("0") : component.getValue();
 
-			List<Double> arr = null;
+			List<BigDecimal> arr = null;
 			List<Integer> mrk = null;
 			if (count.containsKey(code)) {
 				arr = arrList.get(count.get(code));
 				mrk = mrkList.get(count.get(code));
 			} else {
-				arr = new ArrayList<Double>();
+				arr = new ArrayList<BigDecimal>();
 				arrList.add(arr);
 				mrk = new ArrayList<Integer>();
 				mrkList.add(mrk);
@@ -601,12 +601,12 @@ public class ApproveFile {
 		String contractCode = "";
 		int contractIndex = 0;
 
-		List<Double> contractArr = null;
+		List<BigDecimal> contractArr = null;
 		List<Integer> contractMrk = null;
 
 		// 循环计数
 		index = 0;
-		for (List<Double> arr : arrList) {
+		for (List<BigDecimal> arr : arrList) {
 			// name + "#" + componentCode();
 			String code = key.get(index);
 			
@@ -840,7 +840,7 @@ public class ApproveFile {
 				if (!map.containsKey(key))
 					return false;
 				
-				if (NumberUtils.parseDouble(value.get(key)) != NumberUtils.parseDouble(map.get(key)))
+				if (new BigDecimal(value.get(key)).compareTo(new BigDecimal(map.get(key)))!=0)
 					return false;
 				
 				countMap ++;	
@@ -887,7 +887,7 @@ public class ApproveFile {
 	 * @param mrk
 	 * @return
 	 */
-	protected BigDecimal[] average(List<Double> arr, List<Integer> mrk) {
+	protected BigDecimal[] average(List<BigDecimal> arr, List<Integer> mrk) {
 		BigDecimal aveLP = new BigDecimal(0);
 		BigDecimal aveCIQ = new BigDecimal(0);
 		BigDecimal aveStt = new BigDecimal(0);
@@ -907,19 +907,19 @@ public class ApproveFile {
 		for (int i = 0; i < arr.size(); i++) {
 			switch (mrk.get(i)) {
 			case 1:
-				sumLP = sumLP.add(new BigDecimal(arr.get(i)));
+				sumLP = sumLP.add(arr.get(i));
 				countLP++;
 				break;
 			case 2:
-				sumCIQ = sumCIQ.add(new BigDecimal(arr.get(i)));
+				sumCIQ = sumCIQ.add(arr.get(i));
 				countCIQ++;
 				break;
 			case 3:
-				sumStt = sumStt.add(new BigDecimal(arr.get(i)));
+				sumStt = sumStt.add(arr.get(i));
 				countStt++;
 				break;
 			case 4:
-				sum = sum.add(new BigDecimal(arr.get(i)));
+				sum = sum.add(arr.get(i));
 				count++;
 				break;
 			default:
@@ -952,7 +952,7 @@ public class ApproveFile {
 		
 		// This is the contract invoice.
 		if (ObjectUtils.isEmpty(componentNameList)) {
-			Double amount = NumberUtils.parseDouble(main.get("${totalShipmentValue}"));
+			BigDecimal amount = new BigDecimal(main.get("${totalShipmentValue}"));
 			
 			String uint = "";
 			if (contractresource.getUint() != null) {
@@ -969,7 +969,7 @@ public class ApproveFile {
 				main.put("${quantityDry}", quantityDry.toString());
 				
 				if (quantityDry.compareTo(new BigDecimal(0)) > 0) {
-					BigDecimal price = new BigDecimal(amount);
+					BigDecimal price = amount;
 					price = price.divide(quantityDry, 2, BigDecimal.ROUND_HALF_UP);
 					
 					main.put("${unitPrice}", price.toString());
@@ -982,7 +982,7 @@ public class ApproveFile {
 				main.put("${quantity}", quantity.toString());
 				
 				if (quantity.compareTo(new BigDecimal(0)) > 0) {
-					BigDecimal price = new BigDecimal(amount);
+					BigDecimal price = amount;
 					price = price.divide(quantity, 2, BigDecimal.ROUND_HALF_UP);
 					
 					main.put("${unitPrice}", price.toString());
@@ -1028,17 +1028,17 @@ public class ApproveFile {
 		
 		// 计算 Unit Price
 		String uint = StringUtils.ObjectToString(main.get("${priceUint}"));
-		Double amount = NumberUtils.parseDouble(main.get("${totalShipmentValue}"));
+		BigDecimal amount = new BigDecimal(main.get("${totalShipmentValue}"));
 		if (uint.toLowerCase().equals("dmt")) {
 			if (quantityDry.compareTo(new BigDecimal(0)) > 0) {
-				BigDecimal price = new BigDecimal(amount);
+				BigDecimal price = amount;
 				price = price.divide(quantityDry, 2, BigDecimal.ROUND_HALF_UP);
 				
 				main.put("${unitPrice}", price.toString());
 			}
 		} else {
 			if (quantity.compareTo(new BigDecimal(0)) > 0) {
-				BigDecimal price = new BigDecimal(amount);
+				BigDecimal price = amount;
 				price = price.divide(quantity, 2, BigDecimal.ROUND_HALF_UP);
 				
 				main.put("${unitPrice}", price.toString());

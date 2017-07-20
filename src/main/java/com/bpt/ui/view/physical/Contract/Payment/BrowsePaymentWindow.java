@@ -391,11 +391,7 @@ public class BrowsePaymentWindow extends Window implements InvoiceRefresh {
 			Label counterParty = new Label(paymentDetail.getContractInvoice().getCounterpartyId().getCompanyCode());
 			Label amount = new Label(decimalFormat.format(paymentDetail.getContractInvoice().getAmount()));
 
-			/*
-			 * Double payment = contractPaymentDetailService
-			 * .findTotalAmountByContractInvoice(paymentDetail.
-			 * getContractInvoice());
-			 */
+		
 			Label currency = new Label(paymentDetail.getContractInvoice().getCurrency().getName());
 			Label payAmount = new Label(decimalFormat.format(paymentDetail.getAmount()));
 			Label invoiceId = new Label(paymentDetail.getContractInvoice().getId().toString());

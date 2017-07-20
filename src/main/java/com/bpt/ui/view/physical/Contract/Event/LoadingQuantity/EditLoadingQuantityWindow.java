@@ -440,7 +440,7 @@ public class EditLoadingQuantityWindow extends Window implements LadingbillSelec
 				Ladingbill ladingbill = mapping.getBl();
 				TextField weightValue = new TextField();
 				weightValue.addValidator(new RegexpValidator("^[-+]?[0-9]+(.\\d{0,4})?$",
-						"The weight is a Double and has 1-4 decimal places."));
+						"The weight is a BigDecimal and has 1-4 decimal places."));
 				weightValue.setWidth("150px");
 				if (ladingbill.getWeight() != null) {
 					weightValue.setValue(df.format(ladingbill.getWeight()));

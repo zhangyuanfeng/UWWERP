@@ -142,7 +142,7 @@ public class InvoiceDNpprove {
 			}
 		}
 		
-		main.put("${grossValue}", df.format(totalAmount.doubleValue()));
+		main.put("${grossValue}", df.format(totalAmount));
 		
 		return map;
 	}

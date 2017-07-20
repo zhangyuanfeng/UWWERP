@@ -183,7 +183,7 @@ public class CreateTypicalValueWindowImpl extends Window implements CreateTypica
 		standardValue.addStyleName("erp-form-control");
 		standardValue.setRequired(true);
 		standardValue.setRequiredError(StringConstants.TYPICALVALUE_STANDARDVALUE_CANNOT_BE_NULL);
-		standardValue.addValidator(new RegexpValidator("^[-+]?[0-9]+(.\\d{0,3})?$","The Standard Value is a Double and has 1-3 decimal places."));
+		standardValue.addValidator(new RegexpValidator("^[-+]?[0-9]+(.\\d{0,3})?$","The Standard Value is a BigDecimal and has 1-3 decimal places."));
 		standardValue.setImmediate(true);
 		standardValueLayout.addComponent(standardValue);
 

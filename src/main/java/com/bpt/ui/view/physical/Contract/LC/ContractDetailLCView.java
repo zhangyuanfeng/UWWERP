@@ -124,7 +124,7 @@ public class ContractDetailLCView extends CustomComponent implements LCRefresh {
 			@Override
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
 				Letterofcredit elementData = (Letterofcredit) itemId;
-				return new NumberLabel(elementData.getLcAmount().doubleValue());
+				return new NumberLabel(elementData.getLcAmount());
 
 			}
 		});
@@ -175,7 +175,7 @@ public class ContractDetailLCView extends CustomComponent implements LCRefresh {
 				BigDecimal currValue = lcResourceService.findTotalAmountByLCAndContract(elementData, contract);
 				if (currValue != null) {
 					BigDecimal sMoney = lcResourceService.findTotalAmountByLCAndContract(elementData, contract);
-					return new NumberLabel(sMoney.doubleValue());
+					return new NumberLabel(sMoney);
 				} else {
 					return new Label();
 				}

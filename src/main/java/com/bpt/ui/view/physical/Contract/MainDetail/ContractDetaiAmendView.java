@@ -3722,55 +3722,7 @@ public class ContractDetaiAmendView extends CustomComponent {
 	 * @param property
 	 * @return
 	 */
-	// private String getTxtValue(Contract contract,String property){
-	// if (contract==null){
-	// return "";
-	// }
-	// SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
-	// PropertyDescriptor descriptor =
-	// BeanUtils.getPropertyDescriptor(Contract.class, property);
-	// try {
-	// Object value = descriptor.getReadMethod().invoke(contract);
-	// Class<?> type = descriptor.getPropertyType();
-	// if (value!=null){
-	//
-	// switch (type.getSimpleName()) {
-	// case "String": {
-	// return (String)value;
-	// }
-	// case "int":{
-	// return ""+(int)value;
-	// }
-	// case "Integer": {
-	// return ((Integer)value).toString();
-	// }
-	// case "double":{
-	// return ""+(double)value;
-	// }
-	// case "Double": {
-	// return ((Double)value).toString();
-	// }
-	// case "long":{
-	// return ""+(long)value;
-	// }
-	// case "Long": {
-	// return ((Long)value).toString();
-	// }
-	// case "Date": {
-	// return sdf.format((Date)value);
-	// }
-	// default:{
-	// return value.toString();
-	// }
-	// }
-	// }
-	//
-	// } catch (IllegalAccessException | IllegalArgumentException |
-	// InvocationTargetException e) {
-	// e.printStackTrace();
-	// }
-	// return "";
-	// }
+	
 	@SuppressWarnings("unchecked")
 	public Boolean checkPrice() {
 		if (commodityLayout == null || commodityLayout.getComponentCount() == 0) {

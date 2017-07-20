@@ -529,7 +529,7 @@ public class EditLCWindow extends Window {
 		mainLayout.setComponentAlignment(ActionLayout, Alignment.MIDDLE_CENTER);
 
 		settlingAmt = new TextField();
-		settlingAmt.setConverter(Double.class);
+		settlingAmt.setConverter(BigDecimal.class);
 		settlingAmt.addStyleName("erp-form-control");
 		ActionLayout.addComponent(settlingAmt);
 		// ActionLayout.setComponentAlignment(settlingAmt,
@@ -727,21 +727,7 @@ public class EditLCWindow extends Window {
 			}
 		});
 
-		/*
-		 * table.addGeneratedColumn("totalamount", new ColumnGenerator() { // or
-		 * instead of "Action" you can add ""
-		 * 
-		 * @Override public Object generateCell(final Table source, final Object
-		 * itemId, Object columnId) { LcResourceMapping elementData =
-		 * (LcResourceMapping) itemId; Double totalAmount =
-		 * elementData.getAmount()*elementData.getQunatity(); DecimalFormat
-		 * format = new DecimalFormat("#.00"); return new
-		 * Label(format.format(totalAmount));
-		 * 
-		 * } });
-		 */
-		// table.setVisibleColumns("contractRef","quantity","allquantity",
-		// "price","ppCalculation", "latestShipmentDate");
+		
 
 		table.setVisibleColumns("contractRef", "quantity", "allquantity", "price", "ppCalculation");
 		table.setPageLength(table.getItemIds().size());

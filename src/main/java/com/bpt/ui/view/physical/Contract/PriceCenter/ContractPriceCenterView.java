@@ -265,7 +265,7 @@ public class ContractPriceCenterView extends CustomComponent {
 		balanceLabel.addStyleName("erp-fs-14 erp-pull-right erp-mr-10");
 
 		Label settleAmountValueLabel = new Label(
-				decimalFormat.format(settleAmount == null ? 0D : settleAmount.doubleValue()));
+				decimalFormat.format(settleAmount == null ? new BigDecimal("0") : settleAmount));
 		sfbLayout.addComponent(settleAmountValueLabel);
 		settleAmountValueLabel.setWidth("");
 		settleAmountValueLabel.addStyleName("erp-fs-14 erp-txt-red erp-pull-right erp-mr-10");
@@ -275,7 +275,7 @@ public class ContractPriceCenterView extends CustomComponent {
 		settleAmountLabel.addStyleName("erp-fs-14 erp-pull-right erp-mr-10");
 
 		int blindex = 0;
-		Double finalTotal = 0.0D;
+		BigDecimal finalTotal = new BigDecimal("0.0");
 
 		forecasPriceTable.removeAllItems();
 
@@ -414,12 +414,12 @@ public class ContractPriceCenterView extends CustomComponent {
 
 				String[] arr = StringUtils.trimSpaces(MTDtotalValue.getValue()).split("\\s+");
 				if (arr.length > 1) {
-					finalTotal += NumberUtils.parseDouble(arr[1].replaceAll(",", ""));
+					finalTotal =finalTotal.add( new BigDecimal(arr[1].replaceAll(",", "")));
 				}
 			}
 
-			Double balance = finalTotal - (settleAmount == null ? 0D : settleAmount.doubleValue());
-			if (balance > 0)
+			BigDecimal balance = finalTotal.subtract(settleAmount == null ? new BigDecimal("0") : settleAmount);
+			if (balance.compareTo(new BigDecimal("0")) > 0)
 				balanceValueLabel.setValue(decimalFormat.format(balance));
 			else
 				balanceValueLabel.setValue("0.00");
@@ -1181,7 +1181,7 @@ public class ContractPriceCenterView extends CustomComponent {
 
 
 		totalValue = totalValue.setScale(2, BigDecimal.ROUND_HALF_UP);
-		totalValueLabel.setValue(decimalFormat.format(totalValue.doubleValue()));
+		totalValueLabel.setValue(decimalFormat.format(totalValue));
 
 
 		if (uintSettlement.equals("DMT")) {

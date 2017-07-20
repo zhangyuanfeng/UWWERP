@@ -115,14 +115,14 @@ public class InventoryView extends CustomComponent implements BaseView {
 		tabsMap.put("BUY_REF", String.class.getName());
 		tabsMap.put("VESSEL_NAME", String.class.getName());
 		tabsMap.put("QUALITY", String.class.getName());
-		tabsMap.put("FE", Double.class.getName());
-		tabsMap.put("SI", Double.class.getName());
-		tabsMap.put("AL", Double.class.getName());
-		tabsMap.put("P", Double.class.getName());
-		tabsMap.put("S", Double.class.getName());
-		tabsMap.put("H2O", Double.class.getName());
-		tabsMap.put("IMPORT_QTY", Double.class.getName());
-		tabsMap.put("BALANCE_QTY", Double.class.getName());
+		tabsMap.put("FE", BigDecimal.class.getName());
+		tabsMap.put("SI", BigDecimal.class.getName());
+		tabsMap.put("AL", BigDecimal.class.getName());
+		tabsMap.put("P", BigDecimal.class.getName());
+		tabsMap.put("S", BigDecimal.class.getName());
+		tabsMap.put("H2O", BigDecimal.class.getName());
+		tabsMap.put("IMPORT_QTY", BigDecimal.class.getName());
+		tabsMap.put("BALANCE_QTY", BigDecimal.class.getName());
 		tabsMap.put("DISPORT", String.class.getName());
 		tabsMap.put("GRADE", String.class.getName());
 		tabsMap.put("SHIP_DYNAMIC", String.class.getName());
@@ -361,8 +361,8 @@ public class InventoryView extends CustomComponent implements BaseView {
 					for (String cp : tabs) {
 						if (dMap.get(cp) != null) {
 							if (dMap.get(cp) instanceof Long || dMap.get(cp) instanceof BigDecimal
-									|| dMap.get(cp) instanceof Double) {
-								cont.getContainerProperty(i, cp).setValue(Double.valueOf(dMap.get(cp).toString()));
+									|| dMap.get(cp) instanceof BigDecimal) {
+								cont.getContainerProperty(i, cp).setValue(new BigDecimal(dMap.get(cp).toString()));
 							} else if (dMap.get(cp) instanceof Timestamp) {
 								Date d=new Date(((Timestamp) dMap.get(cp)).getTime());
 								cont.getContainerProperty(i, cp).setValue(d);

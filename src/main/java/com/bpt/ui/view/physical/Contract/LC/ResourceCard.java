@@ -30,6 +30,7 @@ import com.bpt.service.LCResourceService;
 import com.bpt.service.PriceIndexService;
 import com.bpt.service.ResourceComponentService;
 import com.bpt.ui.component.MessageBox;
+import com.bpt.util.FormatUtil;
 import com.bpt.util.NotificationUtil;
 import com.bpt.util.NumberUtils;
 import com.bpt.util.ObjectUtils;
@@ -269,17 +270,7 @@ public class ResourceCard extends CustomComponent {
 		Label totalamount = new Label(StringConstants.Total_Amount);
 		totalamountValue = new Label();
 
-		/*
-		 * moistureValue.addValueChangeListener(e -> { if
-		 * (!StringUtils.isTrimEmpty(priceValue.getValue()) &&
-		 * !StringUtils.isTrimEmpty(qtyValue.getValue())) {
-		 * if(priceValue.getValue().matches("^[-+]?[0-9]+(.\\d{0,8})?") &&
-		 * qtyValue.getValue().matches("^[-+]?[0-9]+(.\\d{0,5})?")){ BigDecimal
-		 * newtotalAmount = CountAmount(new BigDecimal(priceValue.getValue()),
-		 * new BigDecimal(qtyValue.getValue()), uintSettlement);
-		 * totalamountValue.setValue(qtyFormat.format(newtotalAmount.doubleValue
-		 * ())); } } });
-		 */
+		
 		priceValue.addValueChangeListener(e -> {
 			try {
 				priceValue.validate();
@@ -287,11 +278,8 @@ public class ResourceCard extends CustomComponent {
 	        	
 	        	if (!StringUtils.isTrimEmpty(qtyValue.getValue()) && !StringUtils.isTrimEmpty(priceValue.getValue())&&moisture!=null) {
 					if((qtyValue.getValue().matches("^[-+]?[0-9]+(.\\d{0,8})?"))){
-//						BigDecimal priceTmp = new BigDecimal(priceValue.getValue());
-//						Double newtotalAmount = priceTmp.multiply(new BigDecimal(qtyValue.getValue()))
-//								.setScale(3, BigDecimal.ROUND_HALF_UP).doubleValue();
 						BigDecimal newtotalAmount = CountAmount(new BigDecimal(priceValue.getValue()), new BigDecimal(qtyValue.getValue()), uintSettlement);
-						totalamountValue.setValue(NumberUtils.numberToString(newtotalAmount.doubleValue()));
+						totalamountValue.setValue(FormatUtil.formatBigDecimal(newtotalAmount));
 					} else {
 						NotificationUtil.error("Quantity must be a decimal up to eight places precision");
 						return;
@@ -313,11 +301,9 @@ public class ResourceCard extends CustomComponent {
 				
 				if (!StringUtils.isTrimEmpty(priceValue.getValue()) && !StringUtils.isTrimEmpty(qtyValue.getValue())&&moisture!=null) {
 					if((priceValue.getValue().matches("^[-+]?[0-9]+(.\\d{0,8})?"))){
-//						BigDecimal priceTmp = new BigDecimal(priceValue.getValue());
-//						Double newtotalAmount = priceTmp.multiply(new BigDecimal(qtyValue.getValue()))
-//								.setScale(3, BigDecimal.ROUND_HALF_UP).doubleValue();
+
 						BigDecimal newtotalAmount = CountAmount(new BigDecimal(priceValue.getValue()), new BigDecimal(qtyValue.getValue()), uintSettlement);
-						totalamountValue.setValue(NumberUtils.numberToString(newtotalAmount.doubleValue()));
+						totalamountValue.setValue(FormatUtil.formatBigDecimal(newtotalAmount));
 
 					} else {
 						NotificationUtil.error("Provisional Price must be a decimal up to eight places precision");
@@ -493,7 +479,7 @@ public class ResourceCard extends CustomComponent {
 			BigDecimal price = new BigDecimal(priceValue.getValue());
 			BigDecimal bal = new BigDecimal(qtyValue.getValue());
 			BigDecimal totalamount = CountAmount(price, bal, uintSettlement);
-			totalamountValue.setValue(format.format(totalamount.doubleValue()));
+			totalamountValue.setValue(format.format(totalamount));
 		} else {
 			ppCalculationValue.setValue(lcResourceMapping.getProvisionalPriceCalculation());
 			priceValue.setValue(lcResourceMapping.getAmount().toString());
@@ -616,7 +602,7 @@ public class ResourceCard extends CustomComponent {
 		if (used != null)
 			bal = bal.subtract(used);
 
-		balQtyValue.setValue(qtyFormat.format(bal.doubleValue()));
+		balQtyValue.setValue(qtyFormat.format(bal));
 
 		//qtyValue.setValue(balQtyValue.getValue());
 		qtyValue.setValue(lcResourceMapping.getQunatity().toString());
@@ -627,10 +613,8 @@ public class ResourceCard extends CustomComponent {
 		 * qtyValue.setValue(lcResourceMapping.getQunatity().toString()); }
 		 */
 
-		//Double tolerancePlus = resource.getTolerancePlus() == null ? 0D : resource.getTolerancePlus();
 		positive.setValue(format.format(lcResourceMapping.getPositiveTolerance()));
 
-		//Double toleranceMinus = resource.getToleranceMinus() == null ? 0D : resource.getToleranceMinus();
 		negative.setValue(format.format(lcResourceMapping.getNegativeTolerance()));
 
 		if (lcResourceMapping.getProvisionalPriceCalculation() != null)
@@ -671,7 +655,7 @@ public class ResourceCard extends CustomComponent {
 		if (moistureComponent != null && moistureComponent.getValue() != null)
 			moisture = moistureComponent.getValue();
 
-		moistureValue.setValue(priceFormat.format(moisture.doubleValue()));
+		moistureValue.setValue(priceFormat.format(moisture));
 
 		BigDecimal totalValue = new BigDecimal(0);
 		BigDecimal totalQty = new BigDecimal(0);
@@ -756,16 +740,13 @@ public class ResourceCard extends CustomComponent {
 				totalamount = price.multiply(amount).multiply(unit)
 						.setScale(precision, BigDecimal.ROUND_HALF_UP);
 
-				// totalQty = new BigDecimal(totalQty).add(new
-				// BigDecimal(amount)).doubleValue();
+				
 
 				totalValue = totalValue.add(totalamount);
 			}
 		}
 
 		if (totalValue != null) {
-			// unitPrice = new BigDecimal(totalValue).divide(new
-			// BigDecimal(totalQty), 5, BigDecimal.ROUND_HALF_UP).doubleValue();
 			if (uintSettlement.equals("DMT")) {
 				if (DMTamount.compareTo(new BigDecimal(0)) > 0)
 					unitPrice = totalValue.divide(DMTamount, 5, BigDecimal.ROUND_HALF_UP);
@@ -776,14 +757,12 @@ public class ResourceCard extends CustomComponent {
 		}
 		priceValue.setValue(priceFormat.format(unitPrice));
 
-		// totalQty = (new BigDecimal(totalQty)).setScale(3,
-		// BigDecimal.ROUND_HALF_UP).doubleValue();
 		if (uint.startsWith("DMT"))
 			totalQtyValue.setValue(qtyFormat.format(DMTamount));
 		else
 			totalQtyValue.setValue(qtyFormat.format(WMTamount));
 
-		if (NumberUtils.parseDouble(totalQtyValue.getValue()) == 0) {
+		if (new BigDecimal(totalQtyValue.getValue()).compareTo(new BigDecimal("0")) == 0) {
 			totalQty = resourceItem.getQuantity() == null ? new BigDecimal(0) : resourceItem.getQuantity();
 			totalQtyValue.setValue(qtyFormat.format(totalQty));
 		}
@@ -812,7 +791,7 @@ public class ResourceCard extends CustomComponent {
 		if (used != null)
 			bal = bal.subtract(used);
 
-		balQtyValue.setValue(qtyFormat.format(bal.doubleValue()));
+		balQtyValue.setValue(qtyFormat.format(bal));
 	}
 
 	private BigDecimal CountAmount(BigDecimal price, BigDecimal qty, String uintSettlement) {
