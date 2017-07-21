@@ -326,7 +326,7 @@ public class OperationView extends CustomComponent implements BaseView {
 				if (tabs != null && tabs.size() > 0) {
 					for (String cp : tabs) {
 						if (dMap.get(cp) != null) {
-							if (dMap.get(cp) instanceof Long || dMap.get(cp) instanceof BigDecimal
+							if (dMap.get(cp) instanceof Long || dMap.get(cp) instanceof Double
 									|| dMap.get(cp) instanceof BigDecimal) {
 								cont.getContainerProperty(i, cp).setValue(new BigDecimal(dMap.get(cp).toString()));
 							} else if (dMap.get(cp) instanceof Timestamp) {
