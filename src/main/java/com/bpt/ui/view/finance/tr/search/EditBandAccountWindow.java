@@ -58,8 +58,12 @@ public class EditBandAccountWindow extends Window {
 	}
 
 	private void initData() {
-		// 设置可选择的银行
-		List<Company> banks = companyService.findActiveByCompanyTypeId(ItemEnum.getInstance().COMPANY_TYPE_BANK.getId());
+		
+		//查询出PSU公司
+		Company company = companyService.findByCode(StringConstants.PSU);
+		
+		// 将PSU下的银行设置可选择的银行
+		List<Company> banks = bankAccountService.findCompanyBank(company);
 		bankContainer.addAll(banks);
 
 		// 设置银行和帐号
