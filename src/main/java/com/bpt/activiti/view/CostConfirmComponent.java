@@ -96,7 +96,6 @@ public class CostConfirmComponent extends CustomComponent {
 		contractresourcePriceService = context.getBean(ContractresourcePriceService.class);
 		priceIndexService = context.getBean(PriceIndexService.class);
 		resourceComponentService = context.getBean(ResourceComponentService.class);
-		
 
 		VerticalLayout mainLayout = new VerticalLayout();
 
@@ -454,11 +453,6 @@ public class CostConfirmComponent extends CustomComponent {
 		else
 			unitPriceLabel.setValue("");
 
-		if (contractCost.getQuantity() != null)
-			quantityLabel.setValue(NumberUtils.toString(contractCost.getQuantity(), 2, true));
-		else
-			quantityLabel.setValue("");
-		
 		Ladingbill bl = contractCost.getBl();
 		PriceIndex priceIndex = priceIndexService.findByCode(StringConstants.WATER);
 		String parameterPeriodName = contractCost.getParameterPeriodName();
@@ -474,30 +468,62 @@ public class CostConfirmComponent extends CustomComponent {
 			moistureLabel.setValue("");
 		}
 		
-		if (StringUtils.equals(parameterPeriodName, StringConstants.ALL_BL_VALUE)) {
-			BigDecimal quantity = contractCost.getQuantity();
-			if (moisture != null && quantity != null) {
-				BigDecimal quantityDry = new BigDecimal(100).subtract(moisture);
-				quantityDry = quantityDry.multiply(quantity)
-						.divide(new BigDecimal(100), 2, BigDecimal.ROUND_HALF_UP);
-				
-				quantityDryLabel.setValue(NumberUtils.toString(quantityDry, 2, true));
-			} else {
-				quantityDryLabel.setValue("");
-			}
-				
+		Contractresource contractresource = contractCost.getContractresource();
+		
+		String priceUint = "";
+		if (contractresource != null && contractresource.getPriceUint() != null)
+			priceUint = contractCost.getContractresource().getPriceUint().getName();
+		
+		if (priceUint.equals("DWT")) {
+			priceIndex = priceIndexService.findByCode(StringConstants.WMT);
 		} else {
 			priceIndex = priceIndexService.findByCode(StringConstants.DWT);
+		}
+		
+		if (StringUtils.equals(parameterPeriodName, StringConstants.Contract_Value)) {
 			resourceComponent = 
-					resourceComponentService.findByBlAndPriceComponentAndComponentName(
-							contractCost.getBl(), priceIndex, contractCost.getParameterPeriodName());
-			
-			if (resourceComponent != null) {
-				quantityDryLabel.setValue(NumberUtils.toString(resourceComponent.getValue(), 2, true));
+					resourceComponentService.findByContractresourceAndPriceComponentAndComponentName(
+							contractresource, priceIndex, parameterPeriodName);
+		} else {
+			resourceComponent = 
+					resourceComponentService.findByBlAndPriceComponentAndComponentName(bl, priceIndex, parameterPeriodName);
+		}
+		
+		BigDecimal quantityTmp = null;
+		if (resourceComponent != null) {
+			quantityTmp = resourceComponent.getValue();
+		}
+		
+		BigDecimal quantity = null;
+		BigDecimal quantityDry = null;
+		
+		BigDecimal dry = null;
+		if (moisture != null) 
+			dry = new BigDecimal(100).subtract(moisture);
+		
+		if (priceUint.equals("DWT")) {
+			quantityDry = contractCost.getQuantity();
+			if (dry != null && dry.compareTo(new BigDecimal(0)) != 0 
+					&& StringUtils.equals(parameterPeriodName, StringConstants.ALL_BL_VALUE)){
+				quantity = quantityDry.multiply(new BigDecimal(100))
+						.divide(dry, 2, BigDecimal.ROUND_HALF_UP);
 			} else {
-				quantityDryLabel.setValue("");
+				quantity = quantityTmp;
+			}
+		} else {
+			quantity = contractCost.getQuantity();
+			
+			if (StringUtils.equals(parameterPeriodName, StringConstants.ALL_BL_VALUE)) {
+				quantityDry = quantity.multiply(dry)
+						.divide(new BigDecimal(100), 2, BigDecimal.ROUND_HALF_UP);
+			} else {
+				quantityDry = quantityTmp;
 			}
 		}
+		
+		quantityLabel.setValue(NumberUtils.toString(quantity, 2, true));
+		
+		quantityDryLabel.setValue(NumberUtils.toString(quantityDry, 2, true));
 		
 		if(contractCost.getPaymentRole() !=null)
 			paymentRoleLabel.setValue(contractCost.getPaymentRole().getName());

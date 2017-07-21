@@ -122,6 +122,23 @@ public class ResourceComponentService {
 		} 
 	}
 	
+	public ResourceComponent findByContractresourceAndPriceComponentAndComponentName(Contractresource contractresource, PriceIndex priceComponent, String componentName) {
+		if (contractresource == null || priceComponent == null || StringUtils.isTrimEmpty(componentName)) {
+			return null;
+		}
+		
+		componentName = componentName == null ? "" : componentName.toLowerCase();
+		
+		List<ResourceComponent> result = 
+				resourceComponentRepository.findByContractresourceAndPriceComponentAndComponentName(contractresource, priceComponent, componentName);
+		
+		if(result.size() > 0){
+			return result.get(0);
+		}else{
+			return null;
+		} 
+	}
+	
 	public List<ResourceComponent> findByContractresourceAndComponentTypeAndComponentName(Contractresource contractresource, Item componentType,
 			String componentName) {
 		componentName = componentName == null ? "" : componentName.toLowerCase();
