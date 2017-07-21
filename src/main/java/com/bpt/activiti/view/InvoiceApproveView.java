@@ -7,6 +7,7 @@ import java.util.HashSet;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Set;
+import java.util.StringJoiner;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
@@ -540,10 +541,20 @@ public class InvoiceApproveView extends CustomComponent implements LinkInvoiceSe
 				}
 			}
 		}
-		if(resourceNo.length()>0)
-			resourceRefNo = resourceNo.deleteCharAt(resourceNo.length()-1).toString();
-		if(vessel.length()>0)
-			vesselName = vessel.deleteCharAt(vessel.length()-1).toString();
+//		if(resourceNo.length()>0)
+//			resourceRefNo = resourceNo.deleteCharAt(resourceNo.length()-1).toString();
+//		if(vessel.length()>0)
+//			vesselName = vessel.deleteCharAt(vessel.length()-1).toString();
+		
+
+		StringJoiner resourceJoiner = new StringJoiner("/");
+		resourceNoSet.forEach(resourceJoiner::add);
+		resourceRefNo = resourceJoiner.toString();
+		
+		StringJoiner vesselJoiner = new StringJoiner("/");
+		vesselSet.forEach(vesselJoiner::add);
+		vesselName = vesselJoiner.toString();
+		
 		resourceRefVal.setValue(resourceRefNo);
 	    vesselVal.setValue(vesselName);
 		commidityVal.setValue(commidityName);
