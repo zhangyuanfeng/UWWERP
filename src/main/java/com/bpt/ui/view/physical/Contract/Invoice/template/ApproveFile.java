@@ -425,7 +425,7 @@ public class ApproveFile {
 		offsetTmp.put("${offsetInvoiceValue}", df.format(offsetAmount));
 
 		balanceAmount = costAmount.add(offsetAmount);
-		main.put("${balanceAmount}", df.format(balanceAmount.toString()));
+		main.put("${balanceAmount}", df.format(balanceAmount));
 		
 		// 计算Price
 		unitPrice(contractresource, componentNameList, main);
