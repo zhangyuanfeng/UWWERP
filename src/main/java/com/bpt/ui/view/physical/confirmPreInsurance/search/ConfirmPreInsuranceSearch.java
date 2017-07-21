@@ -1,5 +1,6 @@
 package com.bpt.ui.view.physical.confirmPreInsurance.search;
 
+import java.math.BigDecimal;
 import java.util.List;
 
 import javax.annotation.PostConstruct;
@@ -87,12 +88,12 @@ public class ConfirmPreInsuranceSearch extends Window {
 				request.setIncoterms(null);
 			
 			if (!StringUtils.isTrimEmpty(insuredAmountFromValue.getValue()))
-				request.setInsuredAmountFrom(new Double(insuredAmountFromValue.getValue()));
+				request.setInsuredAmountFrom(new BigDecimal(insuredAmountFromValue.getValue()));
 			else
 				request.setInsuredAmountFrom(null);
 
 			if (!StringUtils.isTrimEmpty(insuredAmountToValue.getValue()))
-				request.setInsuredAmountTo(new Double(insuredAmountToValue.getValue()));
+				request.setInsuredAmountTo(new BigDecimal(insuredAmountToValue.getValue()));
 			else
 				request.setInsuredAmountTo(null);
 

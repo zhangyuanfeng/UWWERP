@@ -2,6 +2,7 @@ package com.bpt.ui.view.physical.Contract.Cost;
 
 import java.io.ByteArrayInputStream;
 import java.io.InputStream;
+import java.math.BigDecimal;
 import java.text.DecimalFormat;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
@@ -308,7 +309,7 @@ public class AddCostWindow extends Window {
 		Label UnitPrice = new Label(StringConstants.Unit_Price);
 		unitPriceValue = new TextField();
 		unitPriceValue.addValidator(new RegexpValidator("^\\d{1,10}(.\\d{0,8})?$",
-				"The Unit Price is a Double and has 1-8 decimal places."));
+				"The Unit Price is a BigDecimal and has 1-8 decimal places."));
 
 		unitPriceValue.addValueChangeListener(e -> {
 			try {
@@ -341,7 +342,7 @@ public class AddCostWindow extends Window {
 		Label Quantity = new Label(StringConstants.QUANTITY);
 		quantityValue = new TextField();
 		quantityValue.addValidator(new RegexpValidator("^\\d{1,10}(.\\d{0,8})?$",
-				"The Quality is a Double and has 1-8 decimal places."));
+				"The Quality is a BigDecimal and has 1-8 decimal places."));
 
 		quantityValue.addValueChangeListener(e -> {
 			try {
@@ -375,7 +376,7 @@ public class AddCostWindow extends Window {
 		amountValue.setRequired(true);
 		amountValue.setRequiredError("Amount can not be null.");
 		amountValue.addValidator(
-				new RegexpValidator("^\\d{1,10}(.\\d{0,3})?$", "The Amount is a Double and has 1-3 decimal places."));
+				new RegexpValidator("^\\d{1,10}(.\\d{0,3})?$", "The Amount is a BigDecimal and has 1-3 decimal places."));
 
 		amountValue.addValueChangeListener(e -> {
 			try {
@@ -769,8 +770,8 @@ public class AddCostWindow extends Window {
 			contractCost = new ContractCost();
 
 			contractCost.setContract(contract);
-			contractCost.setPayedAmount(0.0);
-			contractCost.setRequestedAmount(0.0);
+			contractCost.setPayedAmount(new BigDecimal("0"));
+			contractCost.setRequestedAmount(new BigDecimal("0"));
 		}
 
 		Item status = new Item();
@@ -802,13 +803,13 @@ public class AddCostWindow extends Window {
 			contractCost.setDetail(detailValue.getValue());
 
 		if (!StringUtils.isTrimEmpty(unitPriceValue.getValue()))
-			contractCost.setUnit_price(new Double(unitPriceValue.getValue()));
+			contractCost.setUnit_price(new BigDecimal(unitPriceValue.getValue()));
 
 		if (quantityValue.getValue() != null && (!quantityValue.getValue().equals("")))
-			contractCost.setQuantity(new Double(quantityValue.getValue()));
+			contractCost.setQuantity(new BigDecimal(quantityValue.getValue()));
 
 		if (amountValue.getValue() != null && (!amountValue.getValue().equals("")))
-			contractCost.setAmount(new Double(amountValue.getValue()));
+			contractCost.setAmount(new BigDecimal(amountValue.getValue()));
 
 		if (!costCenter.equals(contract.getContractId())) {
 			contractCost.setContractresource(contractresource);
@@ -879,18 +880,18 @@ public class AddCostWindow extends Window {
 	}
 
 	private void updateAmount() {
-		Double unitPrice = (double) 0;
+		BigDecimal unitPrice = new BigDecimal("0");
 		if (!unitPriceValue.getValue().equals("")) {
-			unitPrice = Double.parseDouble(unitPriceValue.getValue().trim());
+			unitPrice = new BigDecimal(unitPriceValue.getValue().trim());
 		}
 
-		Double quantity = (double) 0;
+		BigDecimal quantity = new BigDecimal("0");
 		if (!quantityValue.getValue().equals("")) {
-			quantity = Double.parseDouble(quantityValue.getValue().trim());
+			quantity = new BigDecimal(quantityValue.getValue().trim());
 		}
 
-		Double amount = unitPrice * quantity;
-		amountValue.setValue(NumberUtils.doubleToString(amount));
+		BigDecimal amount = unitPrice.multiply(quantity);
+		amountValue.setValue(amount.toString());
 	}
 
 	public void initNewCost(Contract contract) {

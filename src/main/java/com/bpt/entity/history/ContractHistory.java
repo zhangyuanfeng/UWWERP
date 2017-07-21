@@ -1,5 +1,6 @@
 package com.bpt.entity.history;
 
+import java.math.BigDecimal;
 import java.util.Date;
 
 import javax.persistence.Column;
@@ -7,14 +8,12 @@ import javax.persistence.Entity;
 import javax.persistence.GeneratedValue;
 import javax.persistence.GenerationType;
 import javax.persistence.Id;
-import javax.persistence.JoinColumn;
 import javax.persistence.Table;
 import javax.persistence.Temporal;
 import javax.persistence.TemporalType;
 
 import com.bpt.aop.history.BaseEntityHistory;
 import com.bpt.entity.Contract;
-import com.bpt.entity.LongTermContract;
 
 /**
  * The persistent class for the contract database table.
@@ -140,7 +139,7 @@ public class ContractHistory implements BaseEntityHistory {
 	private String turntime;
 
 	@Column(name = "demurrage_rate")
-	private Double demurrageRate;
+	private BigDecimal demurrageRate;
 
 	@Column(name = "additional_remarks")
 	private String additionalRemarks;
@@ -408,11 +407,11 @@ public class ContractHistory implements BaseEntityHistory {
 		this.turntime = turntime;
 	}
 
-	public Double getDemurrageRate() {
+	public BigDecimal getDemurrageRate() {
 		return demurrageRate;
 	}
 
-	public void setDemurrageRate(Double demurrageRate) {
+	public void setDemurrageRate(BigDecimal demurrageRate) {
 		this.demurrageRate = demurrageRate;
 	}
 

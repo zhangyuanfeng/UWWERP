@@ -1,5 +1,6 @@
 package com.bpt.ui.view.physical.longTermContract.search;
 
+import java.math.BigDecimal;
 import java.util.List;
 
 import javax.annotation.PostConstruct;
@@ -136,10 +137,10 @@ public class LongTermContractSearch extends Window {
 				longTermContractRequest.setContractExpiredDateTo(contractExpiredDateToField.getValue());
 			
 			if (!StringUtils.isTrimEmpty(quantityFromTxt.getValue()))
-				longTermContractRequest.setQuantityFrom(NumberUtils.parseDouble(quantityFromTxt.getValue()));
+				longTermContractRequest.setQuantityFrom(new BigDecimal(quantityFromTxt.getValue()));
 			
 			if (!StringUtils.isTrimEmpty(quantityToTxt.getValue()))
-				longTermContractRequest.setQuantityTo(NumberUtils.parseDouble(quantityToTxt.getValue()));
+				longTermContractRequest.setQuantityTo(new BigDecimal(quantityToTxt.getValue()));
 			
 			if (quantityUnitBox.getValue() != null)
 				longTermContractRequest.setQuantityUnit((Item) quantityUnitBox.getValue());
@@ -303,7 +304,7 @@ public class LongTermContractSearch extends Window {
 		quantityFromTxt.setWidth("120px");
 		
 		quantityFromTxt.addValidator(new RegexpValidator("^(\\-?)\\d{1,10}(.\\d{0,2})?$",
-				"The Quantity is a Double and has 1-2 decimal places."));
+				"The Quantity is a BigDecimal and has 1-2 decimal places."));
 		quantityFromTxt.addValueChangeListener(e -> {
 			try {
 				quantityFromTxt.validate();
@@ -318,7 +319,7 @@ public class LongTermContractSearch extends Window {
 		quantityToTxt.setWidth("120px");
 		
 		quantityToTxt.addValidator(new RegexpValidator("^(\\-?)\\d{1,10}(.\\d{0,2})?$",
-				"The Quantity is a Double and has 1-2 decimal places."));
+				"The Quantity is a BigDecimal and has 1-2 decimal places."));
 		quantityToTxt.addValueChangeListener(e -> {
 			try {
 				quantityToTxt.validate();
@@ -407,8 +408,8 @@ public class LongTermContractSearch extends Window {
 			contractExpiredDateFromField.setValue(longTermContractRequest.getContractExpiredDateFrom());
 		if (longTermContractRequest.getContractExpiredDateTo() != null)
 			contractExpiredDateToField.setValue(longTermContractRequest.getContractExpiredDateTo());
-		quantityFromTxt.setValue(NumberUtils.doubleToString(longTermContractRequest.getQuantityFrom()));
-		quantityToTxt.setValue(NumberUtils.doubleToString(longTermContractRequest.getQuantityTo()));
+		quantityFromTxt.setValue(longTermContractRequest.getQuantityFrom().toString());
+		quantityToTxt.setValue(longTermContractRequest.getQuantityTo().toString());
 		if (longTermContractRequest.getQuantityUnit() != null)
 			quantityUnitBox.setValue(longTermContractRequest.getQuantityUnit());
 		if (longTermContractRequest.getRegardAs() != null)

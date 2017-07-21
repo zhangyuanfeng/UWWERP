@@ -1,6 +1,7 @@
 package com.bpt.entity;
 
 import java.io.Serializable;
+import java.math.BigDecimal;
 import java.util.Date;
 
 import javax.persistence.Column;
@@ -16,11 +17,9 @@ import javax.persistence.Table;
 import javax.persistence.Temporal;
 import javax.persistence.TemporalType;
 
-import com.bpt.aop.history.BaseEntity;
-
 /**
  * The persistent class for the contract database table.
- * 
+ *
  */
 @Entity
 @Table(name = "contract_amend")
@@ -38,7 +37,7 @@ public class ContractAmend implements Serializable {
 
 	@Column(name = "contract_id")
 	private String contractId;
-	
+
 	@ManyToOne(fetch = FetchType.EAGER)
 	@JoinColumn(name = "contract_amend_id")
 	private Contract contract;
@@ -169,14 +168,14 @@ public class ContractAmend implements Serializable {
 	private String turntime;
 
 	@Column(name = "demurrage_rate")
-	private Double demurrageRate;
+	private BigDecimal demurrageRate;
 
 	@Column(name = "additional_remarks")
 	private String additionalRemarks;
 
 	@Column(name = "offer_confirmation_date")
 	private Date offerConfirmationDate;
-	
+
 	@Column(name = "version")
 	private Integer version;
 
@@ -483,11 +482,11 @@ public class ContractAmend implements Serializable {
 		this.turntime = turntime;
 	}
 
-	public Double getDemurrageRate() {
+	public BigDecimal getDemurrageRate() {
 		return demurrageRate;
 	}
 
-	public void setDemurrageRate(Double demurrageRate) {
+	public void setDemurrageRate(BigDecimal demurrageRate) {
 		this.demurrageRate = demurrageRate;
 	}
 
@@ -506,7 +505,7 @@ public class ContractAmend implements Serializable {
 	public void setOfferConfirmationDate(Date offerConfirmationDate) {
 		this.offerConfirmationDate = offerConfirmationDate;
 	}
-	
+
 	public Integer getVersion() {
 		return version;
 	}
@@ -522,7 +521,7 @@ public class ContractAmend implements Serializable {
 	public void setContract(Contract contract) {
 		this.contract = contract;
 	}
-	
+
 
 	public CompanyDepartment getProfitCenter() {
 		return profitCenter;

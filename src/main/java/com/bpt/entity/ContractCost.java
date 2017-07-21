@@ -1,15 +1,27 @@
 package com.bpt.entity;
 
 import java.io.Serializable;
-import javax.persistence.*;
+import java.math.BigDecimal;
+import java.util.Date;
+
+import javax.persistence.Column;
+import javax.persistence.Entity;
+import javax.persistence.FetchType;
+import javax.persistence.GeneratedValue;
+import javax.persistence.GenerationType;
+import javax.persistence.Id;
+import javax.persistence.JoinColumn;
+import javax.persistence.ManyToOne;
+import javax.persistence.NamedQuery;
+import javax.persistence.Table;
+import javax.persistence.Temporal;
+import javax.persistence.TemporalType;
 
 import com.bpt.aop.history.BaseEntity;
 
-import java.util.Date;
-
 /**
  * The persistent class for the contract_cost database table.
- * 
+ *
  */
 @Entity
 @Table(name = "contract_cost")
@@ -21,17 +33,17 @@ public class ContractCost implements Serializable, BaseEntity {
 	@GeneratedValue(strategy = GenerationType.AUTO)
 	private Integer id;
 
-	private Double amount;
+	private BigDecimal amount;
 
-	private Double quantity;
+	private BigDecimal quantity;
 
-	private Double unit_price;
+	private BigDecimal unit_price;
 
 	@Column(name = "payed_amount")
-	private Double payedAmount;
+	private BigDecimal payedAmount;
 
 	@Column(name = "requested_amount")
-	private Double requestedAmount;
+	private BigDecimal requestedAmount;
 
 	@ManyToOne(fetch = FetchType.EAGER)
 	@JoinColumn(name = "cost_type")
@@ -98,12 +110,12 @@ public class ContractCost implements Serializable, BaseEntity {
 	@ManyToOne(fetch = FetchType.EAGER)
 	@JoinColumn(name = "bl_id")
 	private Ladingbill bl;
-	
+
 	@ManyToOne(fetch = FetchType.EAGER)
 	@JoinColumn(name = "payment_role")
 	private Item paymentRole;
-	
-	
+
+
 	@ManyToOne(fetch = FetchType.EAGER)
 	@JoinColumn(name = "cost_stage_id")
 	private Item costStage;
@@ -119,11 +131,11 @@ public class ContractCost implements Serializable, BaseEntity {
 		this.id = id;
 	}
 
-	public Double getAmount() {
+	public BigDecimal getAmount() {
 		return amount;
 	}
 
-	public void setAmount(Double amount) {
+	public void setAmount(BigDecimal amount) {
 		this.amount = amount;
 	}
 
@@ -175,19 +187,19 @@ public class ContractCost implements Serializable, BaseEntity {
 		this.contract = contract;
 	}
 
-	public Double getPayedAmount() {
+	public BigDecimal getPayedAmount() {
 		return payedAmount;
 	}
 
-	public void setPayedAmount(Double payedAmount) {
+	public void setPayedAmount(BigDecimal payedAmount) {
 		this.payedAmount = payedAmount;
 	}
 
-	public Double getRequestedAmount() {
+	public BigDecimal getRequestedAmount() {
 		return requestedAmount;
 	}
 
-	public void setRequestedAmount(Double requestedAmount) {
+	public void setRequestedAmount(BigDecimal requestedAmount) {
 		this.requestedAmount = requestedAmount;
 	}
 
@@ -279,19 +291,19 @@ public class ContractCost implements Serializable, BaseEntity {
 		this.parameterPeriodName = parameterPeriodName;
 	}
 
-	public Double getQuantity() {
+	public BigDecimal getQuantity() {
 		return quantity;
 	}
 
-	public void setQuantity(Double quantity) {
+	public void setQuantity(BigDecimal quantity) {
 		this.quantity = quantity;
 	}
 
-	public Double getUnit_price() {
+	public BigDecimal getUnit_price() {
 		return unit_price;
 	}
 
-	public void setUnit_price(Double unit_price) {
+	public void setUnit_price(BigDecimal unit_price) {
 		this.unit_price = unit_price;
 	}
 
@@ -302,7 +314,7 @@ public class ContractCost implements Serializable, BaseEntity {
 	public void setBl(Ladingbill bl) {
 		this.bl = bl;
 	}
-	
+
 	public Item getPaymentRole() {
 		return paymentRole;
 	}

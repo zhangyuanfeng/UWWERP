@@ -1,15 +1,27 @@
 package com.bpt.entity;
 
 import java.io.Serializable;
-import javax.persistence.*;
+import java.math.BigDecimal;
+import java.util.Date;
+
+import javax.persistence.Column;
+import javax.persistence.Entity;
+import javax.persistence.FetchType;
+import javax.persistence.GeneratedValue;
+import javax.persistence.GenerationType;
+import javax.persistence.Id;
+import javax.persistence.JoinColumn;
+import javax.persistence.ManyToOne;
+import javax.persistence.NamedQuery;
+import javax.persistence.Table;
+import javax.persistence.Temporal;
+import javax.persistence.TemporalType;
 
 import com.bpt.aop.history.BaseEntity;
 
-import java.util.Date;
-
 /**
  * The persistent class for the contract_cost database table.
- * 
+ *
  */
 @Entity
 @Table(name = "contract_payment")
@@ -21,7 +33,7 @@ public class ContractPayment implements Serializable, BaseEntity {
 	@GeneratedValue(strategy = GenerationType.AUTO)
 	private Integer id;
 
-	private Double amount;
+	private BigDecimal amount;
 
 	private String detail;
 
@@ -102,11 +114,11 @@ public class ContractPayment implements Serializable, BaseEntity {
 		this.id = id;
 	}
 
-	public Double getAmount() {
+	public BigDecimal getAmount() {
 		return amount;
 	}
 
-	public void setAmount(Double amount) {
+	public void setAmount(BigDecimal amount) {
 		this.amount = amount;
 	}
 
@@ -141,7 +153,7 @@ public class ContractPayment implements Serializable, BaseEntity {
 	public void setPaymentStatus(Item paymentStatus) {
 		this.paymentStatus = paymentStatus;
 	}
-	
+
 	public Item getCurrency() {
 		return currency;
 	}
@@ -246,8 +258,8 @@ public class ContractPayment implements Serializable, BaseEntity {
 	public void setContractId(Integer contractId) {
 		this.contractId = contractId;
 	}
-	
-	
+
+
 	public Date getRequestPaymentDate() {
 		return requestPaymentDate;
 	}
@@ -365,7 +377,7 @@ public class ContractPayment implements Serializable, BaseEntity {
 				return false;
 		} else if (!paymentStatus.equals(other.paymentStatus))
 			return false;
-		
+
 		if (paymentTerm == null) {
 			if (other.paymentTerm != null)
 				return false;

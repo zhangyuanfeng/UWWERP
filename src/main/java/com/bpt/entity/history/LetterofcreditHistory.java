@@ -1,12 +1,23 @@
 package com.bpt.entity.history;
 
-import javax.persistence.*;
+import java.math.BigDecimal;
+import java.util.Date;
+
+import javax.persistence.Column;
+import javax.persistence.Entity;
+import javax.persistence.FetchType;
+import javax.persistence.GeneratedValue;
+import javax.persistence.GenerationType;
+import javax.persistence.Id;
+import javax.persistence.JoinColumn;
+import javax.persistence.ManyToOne;
+import javax.persistence.Table;
+import javax.persistence.Temporal;
+import javax.persistence.TemporalType;
 
 import com.bpt.aop.history.BaseEntityHistory;
 import com.bpt.entity.Item;
 import com.bpt.entity.Letterofcredit;
-
-import java.util.Date;
 
 /**
  * The persistent class for the letterofcredit database table.
@@ -39,7 +50,7 @@ public class LetterofcreditHistory implements BaseEntityHistory {
 	private Integer issueBankId;
 
 	@Column(name = "lc_amount")
-	private Double lcAmount;
+	private BigDecimal lcAmount;
 
 	@Column(name = "lc_currency_id")
 	private Integer lcCurrencyId;
@@ -131,13 +142,13 @@ public class LetterofcreditHistory implements BaseEntityHistory {
 	private Integer usanceDays;
 
 	@Column(name = "red_clause_amount")
-	private Double redClauseAmount;
+	private BigDecimal redClauseAmount;
 
 	@Column(name = "positive_tolerance")
-	private Double positiveTolerance;
+	private BigDecimal positiveTolerance;
 
 	@Column(name = "negative_tolerance")
-	private Double negativeTolerance;
+	private BigDecimal negativeTolerance;
 
 	@Column(name = "doc_presentation_days")
 	private Integer docPresentationDays;
@@ -172,7 +183,7 @@ public class LetterofcreditHistory implements BaseEntityHistory {
 	private String lcAmountCalculation;
 
 	@Column(name = "annual_interest_rate")
-	private Double annualInterestRate;
+	private BigDecimal annualInterestRate;
 
 	@Column(name = "place_of_expiry_id")
 	private Integer placeOfExpiryId;
@@ -253,11 +264,11 @@ public class LetterofcreditHistory implements BaseEntityHistory {
 		this.expiryDate = expiryDate;
 	}
 
-	public Double getLcAmount() {
+	public BigDecimal getLcAmount() {
 		return lcAmount;
 	}
 
-	public void setLcAmount(Double lcAmount) {
+	public void setLcAmount(BigDecimal lcAmount) {
 		this.lcAmount = lcAmount;
 	}
 
@@ -525,27 +536,27 @@ public class LetterofcreditHistory implements BaseEntityHistory {
 		this.usanceDays = usanceDays;
 	}
 
-	public Double getRedClauseAmount() {
+	public BigDecimal getRedClauseAmount() {
 		return redClauseAmount;
 	}
 
-	public void setRedClauseAmount(Double redClauseAmount) {
+	public void setRedClauseAmount(BigDecimal redClauseAmount) {
 		this.redClauseAmount = redClauseAmount;
 	}
 
-	public Double getPositiveTolerance() {
+	public BigDecimal getPositiveTolerance() {
 		return positiveTolerance;
 	}
 
-	public void setPositiveTolerance(Double positiveTolerance) {
+	public void setPositiveTolerance(BigDecimal positiveTolerance) {
 		this.positiveTolerance = positiveTolerance;
 	}
 
-	public Double getNegativeTolerance() {
+	public BigDecimal getNegativeTolerance() {
 		return negativeTolerance;
 	}
 
-	public void setNegativeTolerance(Double negativeTolerance) {
+	public void setNegativeTolerance(BigDecimal negativeTolerance) {
 		this.negativeTolerance = negativeTolerance;
 	}
 
@@ -637,11 +648,11 @@ public class LetterofcreditHistory implements BaseEntityHistory {
 		this.lcAmountCalculation = lcAmountCalculation;
 	}
 
-	public Double getAnnualInterestRate() {
+	public BigDecimal getAnnualInterestRate() {
 		return annualInterestRate;
 	}
 
-	public void setAnnualInterestRate(Double annualInterestRate) {
+	public void setAnnualInterestRate(BigDecimal annualInterestRate) {
 		this.annualInterestRate = annualInterestRate;
 	}
 

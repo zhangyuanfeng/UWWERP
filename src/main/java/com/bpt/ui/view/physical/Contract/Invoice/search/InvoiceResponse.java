@@ -1,5 +1,6 @@
 package com.bpt.ui.view.physical.Contract.Invoice.search;
 
+import java.math.BigDecimal;
 import java.util.Date;
 
 public class InvoiceResponse {
@@ -35,13 +36,13 @@ public class InvoiceResponse {
 	private String vesselName;
 
 	// 单价
-	private Double price;
+	private BigDecimal price;
 
 	// 数量
-	private Double quantity;
+	private BigDecimal quantity;
 
 	// 金额
-	private Double amount;
+	private BigDecimal amount;
 
 	// 发票日期
 	private Date createDate;
@@ -132,27 +133,27 @@ public class InvoiceResponse {
 		this.vesselName = vesselName;
 	}
 
-	public Double getPrice() {
+	public BigDecimal getPrice() {
 		return price;
 	}
 
-	public void setPrice(Double price) {
+	public void setPrice(BigDecimal price) {
 		this.price = price;
 	}
 
-	public Double getQuantity() {
+	public BigDecimal getQuantity() {
 		return quantity;
 	}
 
-	public void setQuantity(Double quantity) {
+	public void setQuantity(BigDecimal quantity) {
 		this.quantity = quantity;
 	}
 
-	public Double getAmount() {
+	public BigDecimal getAmount() {
 		return amount;
 	}
 
-	public void setAmount(Double amount) {
+	public void setAmount(BigDecimal amount) {
 		this.amount = amount;
 	}
 

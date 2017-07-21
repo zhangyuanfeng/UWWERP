@@ -1,6 +1,7 @@
 package com.bpt.entity;
 
 import java.io.Serializable;
+import java.math.BigDecimal;
 
 import javax.persistence.Entity;
 import javax.persistence.FetchType;
@@ -16,7 +17,7 @@ import com.bpt.aop.history.BaseEntity;
 
 /**
  * The persistent class for the item_group database table.
- * 
+ *
  */
 @Entity
 @Table(name = "bl_disport_mapping")
@@ -36,7 +37,7 @@ public class BLDDMapping implements Serializable, BaseEntity {
 	@JoinColumn(name = "dd_id")
 	private DisportDeclaration disportDeclaration;
 
-	private Double amount;
+	private BigDecimal amount;
 
 	public Integer getId() {
 		return id;
@@ -62,11 +63,11 @@ public class BLDDMapping implements Serializable, BaseEntity {
 		this.disportDeclaration = disportDeclaration;
 	}
 
-	public Double getAmount() {
+	public BigDecimal getAmount() {
 		return amount;
 	}
 
-	public void setAmount(Double amount) {
+	public void setAmount(BigDecimal amount) {
 		this.amount = amount;
 	}
 

@@ -1,5 +1,6 @@
 package com.bpt.ui.view.physical.noticeofdebet.template;
 
+import java.math.BigDecimal;
 import java.text.DecimalFormat;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
@@ -105,7 +106,7 @@ public class NoticeDebetFile {
 				String invoiceType = invoice.getInvoiceType() == null ? "" :invoice.getInvoiceType().getName();
 				tmp.put("${invoiceType}", StringUtils.ObjectToString(invoiceType));
 				
-				Double amount = invoice.getAmount() == null ? 0D : invoice.getAmount();
+				BigDecimal amount = invoice.getAmount() == null ? new BigDecimal("0") : invoice.getAmount();
 				tmp.put("${invoiceAmount}", df.format(amount));
 				
 				if (currency.equals(""))
@@ -116,7 +117,7 @@ public class NoticeDebetFile {
 		
 		main.put("${currency}", currency);
 		
-		Double amount = noticeDebet.getAmount() == null ? 0D : noticeDebet.getAmount();
+		BigDecimal amount = noticeDebet.getAmount() == null ? new BigDecimal("0") : noticeDebet.getAmount();
 		main.put("${amount}", df.format(amount));
 		
 		return map;

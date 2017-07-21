@@ -1,6 +1,7 @@
 package com.bpt.entity;
 
 import java.io.Serializable;
+import java.math.BigDecimal;
 
 import javax.persistence.Column;
 import javax.persistence.Entity;
@@ -24,20 +25,20 @@ public class ContractCostPriceDetail implements Serializable, BaseEntity {
 	@Id
 	@GeneratedValue(strategy = GenerationType.AUTO)
 	private Integer id;
-	
+
 	@ManyToOne(fetch = FetchType.EAGER)
 	@JoinColumn(name = "resource_price_id")
 	private ContractResourcePrice resourcePrice;
-	
+
 	@ManyToOne(fetch = FetchType.EAGER)
 	@JoinColumn(name = "price_index_id")
 	private PriceIndex priceIndex;
-	
+
 	@Column(name = "price_index_value")
-	private Double priceIndexValue;
-	
+	private BigDecimal priceIndexValue;
+
 	@Column(name = "price_index_cal_value")
-	private Double priceIndexCalValue;
+	private BigDecimal priceIndexCalValue;
 
 	public Integer getId() {
 		return id;
@@ -63,20 +64,20 @@ public class ContractCostPriceDetail implements Serializable, BaseEntity {
 		this.priceIndex = priceIndex;
 	}
 
-	public Double getPriceIndexValue() {
+	public BigDecimal getPriceIndexValue() {
 		return priceIndexValue;
 	}
 
-	public void setPriceIndexValue(Double priceIndexValue) {
+	public void setPriceIndexValue(BigDecimal priceIndexValue) {
 		this.priceIndexValue = priceIndexValue;
 	}
-	
-	
-	public Double getPriceIndexCalValue() {
+
+
+	public BigDecimal getPriceIndexCalValue() {
 		return priceIndexCalValue;
 	}
 
-	public void setPriceIndexCalValue(Double priceIndexCalValue) {
+	public void setPriceIndexCalValue(BigDecimal priceIndexCalValue) {
 		this.priceIndexCalValue = priceIndexCalValue;
 	}
 

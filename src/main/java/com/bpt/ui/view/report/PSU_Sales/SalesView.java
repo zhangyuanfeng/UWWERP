@@ -112,12 +112,12 @@ public class SalesView extends CustomComponent implements BaseView {
 		tabsMap.put("REF", String.class.getName());
 		tabsMap.put("BUYER", String.class.getName());
 		tabsMap.put("GRADE", String.class.getName());
-		tabsMap.put("QTY", Double.class.getName());
+		tabsMap.put("QTY", BigDecimal.class.getName());
 		tabsMap.put("TRANSPORT", String.class.getName());
 		tabsMap.put("DWT", String.class.getName());
 		tabsMap.put("PARAMETERS_OF_TRANSPORT", String.class.getName());
 		tabsMap.put("ISSUE_DATE", Date.class.getName());
-		tabsMap.put("ISSUE_WEIGHT", Double.class.getName());
+		tabsMap.put("ISSUE_WEIGHT", BigDecimal.class.getName());
 		tabsMap.put("TRANSPORT_DYNAMICS", String.class.getName());
 		tabsMap.put("REMARKS", String.class.getName());
 		tabsMap.put("Laycan_Date", String.class.getName());
@@ -126,7 +126,7 @@ public class SalesView extends CustomComponent implements BaseView {
 		tabsMap.put("Latest_lc_date", Date.class.getName());
 		tabsMap.put("LC_ISSUE_DATE", Date.class.getName());
 		tabsMap.put("LC_EXPIRY_DATE", String.class.getName());
-		tabsMap.put("LC_AMOUNT", Double.class.getName());
+		tabsMap.put("LC_AMOUNT", BigDecimal.class.getName());
 		tabsMap.put("Tolerance", String.class.getName());
 		tabsMap.put("Provisional_Amount_Cost", String.class.getName());
 		tabsMap.put("Provisional_Unit_Price", String.class.getName());
@@ -141,19 +141,19 @@ public class SalesView extends CustomComponent implements BaseView {
 		tabsMap.put("Demurrage_Dispatch_Amount", String.class.getName());
 		tabsMap.put("Final_Amount_Cost", String.class.getName());
 		tabsMap.put("Final_Status", String.class.getName());
-		tabsMap.put("Shipment_Fee", Double.class.getName());
+		tabsMap.put("Shipment_Fee", BigDecimal.class.getName());
 		tabsMap.put("Port_Charge", String.class.getName());
 		tabsMap.put("DISPORT", String.class.getName());
 		tabsMap.put("Agent", String.class.getName());
 		tabsMap.put("Agent_Nominator", String.class.getName());
 		tabsMap.put("NOR", String.class.getName());
 		tabsMap.put("Discharge_Finish_Date", Date.class.getName());
-		tabsMap.put("FE", Double.class.getName());
-		tabsMap.put("SI", Double.class.getName());
-		tabsMap.put("AL", Double.class.getName());
-		tabsMap.put("P", Double.class.getName());
-		tabsMap.put("S", Double.class.getName());
-		tabsMap.put("H2O", Double.class.getName());
+		tabsMap.put("FE", BigDecimal.class.getName());
+		tabsMap.put("SI", BigDecimal.class.getName());
+		tabsMap.put("AL", BigDecimal.class.getName());
+		tabsMap.put("P", BigDecimal.class.getName());
+		tabsMap.put("S", BigDecimal.class.getName());
+		tabsMap.put("H2O", BigDecimal.class.getName());
 	}
 
 	/**
@@ -278,8 +278,8 @@ public class SalesView extends CustomComponent implements BaseView {
 					for (String cp : tabs) {
 						if (dMap.get(cp) != null) {
 							if (dMap.get(cp) instanceof Long || dMap.get(cp) instanceof BigDecimal
-									|| dMap.get(cp) instanceof Double) {
-								cont.getContainerProperty(i, cp).setValue(Double.valueOf(dMap.get(cp).toString()));
+									|| dMap.get(cp) instanceof BigDecimal) {
+								cont.getContainerProperty(i, cp).setValue(new BigDecimal(dMap.get(cp).toString()));
 							} else if (dMap.get(cp) instanceof Timestamp) {
 								Date d = new Date(((Timestamp) dMap.get(cp)).getTime());
 								cont.getContainerProperty(i, cp).setValue(d);

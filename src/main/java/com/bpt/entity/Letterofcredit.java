@@ -1,6 +1,7 @@
 package com.bpt.entity;
 
 import java.io.Serializable;
+import java.math.BigDecimal;
 import java.util.Date;
 
 import javax.persistence.Column;
@@ -20,7 +21,7 @@ import com.bpt.aop.history.BaseEntity;
 
 /**
  * The persistent class for the letterofcredit database table.
- * 
+ *
  */
 @Entity
 @NamedQuery(name = "Letterofcredit.findAll", query = "SELECT l FROM Letterofcredit l")
@@ -52,7 +53,7 @@ public class Letterofcredit implements Serializable, BaseEntity {
 	private Company issueBank;
 
 	@Column(name = "lc_amount")
-	private Double lcAmount;
+	private BigDecimal lcAmount;
 
 	@ManyToOne(fetch = FetchType.EAGER)
 	@JoinColumn(name = "lc_currency_id")
@@ -158,13 +159,13 @@ public class Letterofcredit implements Serializable, BaseEntity {
 	private Integer usanceDays;
 
 	@Column(name = "red_clause_amount")
-	private Double redClauseAmount;
+	private BigDecimal redClauseAmount;
 
 	@Column(name = "positive_tolerance")
-	private Double positiveTolerance;
+	private BigDecimal positiveTolerance;
 
 	@Column(name = "negative_tolerance")
-	private Double negativeTolerance;
+	private BigDecimal negativeTolerance;
 
 	@Column(name = "doc_presentation_days")
 	private Integer docPresentationDays;
@@ -204,7 +205,7 @@ public class Letterofcredit implements Serializable, BaseEntity {
 	private String lcAmountCalculation;
 
 	@Column(name = "annual_interest_rate")
-	private Double annualInterestRate;
+	private BigDecimal annualInterestRate;
 
 	@ManyToOne(fetch = FetchType.EAGER)
 	@JoinColumn(name = "place_of_expiry_id")
@@ -227,10 +228,10 @@ public class Letterofcredit implements Serializable, BaseEntity {
 	private Item settlementTimes;
 
 	@Column(name = "settled_amt")
-	private Double settledAmt;
+	private BigDecimal settledAmt;
 
 	@Transient
-	private Double settlingAmt;
+	private BigDecimal settlingAmt;
 
 	@ManyToOne(fetch = FetchType.EAGER)
 	@JoinColumn(name = "available_by_bank")
@@ -249,21 +250,21 @@ public class Letterofcredit implements Serializable, BaseEntity {
 		this.editTimes = editTimes;
 	}
 
-	public Double getSettlingAmt() {
-		return (settlingAmt == null) ? getLcAmount() - getSettledAmt() : settlingAmt;
+	public BigDecimal getSettlingAmt() {
+		return (settlingAmt == null) ? getLcAmount().subtract(getSettledAmt()) : settlingAmt;
 		// return settlingAmt;
 	}
 
-	public void setSettlingAmt(Double settlingAmt) {
+	public void setSettlingAmt(BigDecimal settlingAmt) {
 		this.settlingAmt = settlingAmt;
 	}
 
-	public Double getSettledAmt() {
+	public BigDecimal getSettledAmt() {
 
-		return settledAmt == null ? 0 : settledAmt;
+		return settledAmt == null ? new BigDecimal("0") : settledAmt;
 	}
 
-	public void setSettledAmt(Double settledAmt) {
+	public void setSettledAmt(BigDecimal settledAmt) {
 		this.settledAmt = settledAmt;
 	}
 
@@ -310,11 +311,11 @@ public class Letterofcredit implements Serializable, BaseEntity {
 		this.issueBank = issueBank;
 	}
 
-	public Double getLcAmount() {
+	public BigDecimal getLcAmount() {
 		return lcAmount;
 	}
 
-	public void setLcAmount(Double lcAmount) {
+	public void setLcAmount(BigDecimal lcAmount) {
 		this.lcAmount = lcAmount;
 	}
 
@@ -542,27 +543,27 @@ public class Letterofcredit implements Serializable, BaseEntity {
 		this.usanceDays = usanceDays;
 	}
 
-	public Double getRedClauseAmount() {
+	public BigDecimal getRedClauseAmount() {
 		return redClauseAmount;
 	}
 
-	public void setRedClauseAmount(Double redClauseAmount) {
+	public void setRedClauseAmount(BigDecimal redClauseAmount) {
 		this.redClauseAmount = redClauseAmount;
 	}
 
-	public Double getPositiveTolerance() {
+	public BigDecimal getPositiveTolerance() {
 		return positiveTolerance;
 	}
 
-	public void setPositiveTolerance(Double positiveTolerance) {
+	public void setPositiveTolerance(BigDecimal positiveTolerance) {
 		this.positiveTolerance = positiveTolerance;
 	}
 
-	public Double getNegativeTolerance() {
+	public BigDecimal getNegativeTolerance() {
 		return negativeTolerance;
 	}
 
-	public void setNegativeTolerance(Double negativeTolerance) {
+	public void setNegativeTolerance(BigDecimal negativeTolerance) {
 		this.negativeTolerance = negativeTolerance;
 	}
 
@@ -678,11 +679,11 @@ public class Letterofcredit implements Serializable, BaseEntity {
 		this.lcAmountCalculation = lcAmountCalculation;
 	}
 
-	public Double getAnnualInterestRate() {
+	public BigDecimal getAnnualInterestRate() {
 		return annualInterestRate;
 	}
 
-	public void setAnnualInterestRate(Double annualInterestRate) {
+	public void setAnnualInterestRate(BigDecimal annualInterestRate) {
 		this.annualInterestRate = annualInterestRate;
 	}
 
@@ -1077,7 +1078,7 @@ public class Letterofcredit implements Serializable, BaseEntity {
 				return false;
 		} else if (!settlementTimes.equals(other.settlementTimes))
 			return false;
-		
+
 		return true;
 	}
 

@@ -1,15 +1,27 @@
 package com.bpt.entity;
 
 import java.io.Serializable;
-import javax.persistence.*;
+import java.math.BigDecimal;
+import java.util.Date;
+
+import javax.persistence.Column;
+import javax.persistence.Entity;
+import javax.persistence.FetchType;
+import javax.persistence.GeneratedValue;
+import javax.persistence.GenerationType;
+import javax.persistence.Id;
+import javax.persistence.JoinColumn;
+import javax.persistence.ManyToOne;
+import javax.persistence.NamedQuery;
+import javax.persistence.Table;
+import javax.persistence.Temporal;
+import javax.persistence.TemporalType;
 
 import com.bpt.aop.history.BaseEntity;
 
-import java.util.Date;
-
 /**
  * The persistent class for the derivative_position database table.
- * 
+ *
  */
 @Entity
 @Table(name = "derivative_position")
@@ -23,7 +35,7 @@ public class DerivativePosition implements Serializable, BaseEntity {
 
 	private Integer lot;
 
-	private double margin;
+	private BigDecimal margin;
 
 	@Column(name = "position_type")
 	private String positionType;
@@ -61,11 +73,11 @@ public class DerivativePosition implements Serializable, BaseEntity {
 		this.lot = lot;
 	}
 
-	public double getMargin() {
+	public BigDecimal getMargin() {
 		return this.margin;
 	}
 
-	public void setMargin(double margin) {
+	public void setMargin(BigDecimal margin) {
 		this.margin = margin;
 	}
 
@@ -158,7 +170,7 @@ public class DerivativePosition implements Serializable, BaseEntity {
 				return false;
 		} else if (!lot.equals(other.lot))
 			return false;
-		if (Double.doubleToLongBits(margin) != Double.doubleToLongBits(other.margin))
+		if (margin.compareTo(other.margin)!=0)
 			return false;
 		if (positionType == null) {
 			if (other.positionType != null)

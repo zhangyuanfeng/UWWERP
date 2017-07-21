@@ -1,5 +1,6 @@
 package com.bpt.ui.view.physical.intention.detail;
 
+import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Date;
@@ -217,7 +218,7 @@ public class AddIntentionCommodityWindow extends Window {
 		AllcateAmountValue = new TextField();
 		AllcateAmountValue.addStyleName("erp-form-control");
 		AllcateAmountValue.addValidator(
-				new RegexpValidator("^[-+]?[0-9]+(.\\d{0,3})?$", "The Quantity is a Double and has 1-3 decimal places."));
+				new RegexpValidator("^[-+]?[0-9]+(.\\d{0,3})?$", "The Quantity is a BigDecimal and has 1-3 decimal places."));
 		gridLayout.addComponent(AllcateAmountValue, 3, 1);
 		**/
 
@@ -244,7 +245,7 @@ public class AddIntentionCommodityWindow extends Window {
 		QuantityValue.setRequired(true);
 		QuantityValue.setRequiredError("Quantity can not be null.");
 		QuantityValue.addValidator(
-				new RegexpValidator("^[-+]?[0-9]+(.\\d{0,3})?$", "The Quantity is a Double and has 1-3 decimal places."));
+				new RegexpValidator("^[-+]?[0-9]+(.\\d{0,3})?$", "The Quantity is a BigDecimal and has 1-3 decimal places."));
 		gridLayout.addComponent(QuantityValue, 1, 3);
 
 		// 浮动
@@ -259,7 +260,7 @@ public class AddIntentionCommodityWindow extends Window {
 		TolerPlusValue.setRequired(true);
 		TolerPlusValue.setRequiredError("Plus can not be null.");
 		TolerPlusValue.addValidator(
-				new RegexpValidator("^[-+]?[0-9]+(.\\d{0,3})?$", "The Plus is a Double and has 1-3 decimal places."));
+				new RegexpValidator("^[-+]?[0-9]+(.\\d{0,3})?$", "The Plus is a BigDecimal and has 1-3 decimal places."));
 		TolerPlusValue.setWidth("100");
 
 		Label TolerMinus = new Label("%/-");
@@ -270,7 +271,7 @@ public class AddIntentionCommodityWindow extends Window {
 		TolerMinusValue.setRequired(true);
 		TolerMinusValue.setRequiredError("Minus can not be null.");
 		TolerMinusValue.addValidator(
-				new RegexpValidator("^[-+]?[0-9]+(.\\d{0,3})?$", "The Minus is a Double and has 1-3 decimal places."));
+				new RegexpValidator("^[-+]?[0-9]+(.\\d{0,3})?$", "The Minus is a BigDecimal and has 1-3 decimal places."));
 		TolerMinusValue.setWidth("100");
 		Label TolerEnd = new Label("%");
 		TolerEnd.setWidth("");
@@ -655,17 +656,16 @@ public class AddIntentionCommodityWindow extends Window {
 		} else {
 			ResourceRef.setValue(ResourceOrBatch + resourceItem.getContract().getContractId());
 		}
-		QuantityValue.setValue(NumberUtils.doubleToString(resourceItem.getQuantity()));
+		QuantityValue.setValue(resourceItem.getQuantity().toString());
 		if (resourceItem.getTolerancePlus() != null)
-			TolerPlusValue.setValue(NumberUtils.doubleToString(resourceItem.getTolerancePlus()));
+			TolerPlusValue.setValue(resourceItem.getTolerancePlus().toString());
 		if (resourceItem.getToleranceMinus() != null)
-			TolerMinusValue.setValue(NumberUtils.doubleToString(resourceItem.getToleranceMinus()));
+			TolerMinusValue.setValue(resourceItem.getToleranceMinus().toString());
 
 		currencyValue.setValue(resourceItem.getCurrency());
 		unitValue.setValue(resourceItem.getUint());
 		if (resourceItem.getCounterpartyResource() != null) {
 			CounterpartyResourceValue.setValue(resourceItem.getCounterpartyResource().getResourceRef());
-			//AllcateAmountValue.setValue(NumberUtils.doubleToString(resourceItem.getQuantity()));
 		}
 
 		if (resourceItem.getPriceDetail() == null || resourceItem.getPriceDetail().equals(""))
@@ -828,61 +828,6 @@ public class AddIntentionCommodityWindow extends Window {
 			
 			save();
 			
-			/*if (resourceItem.getContract().getRoleId().getId() != 1) {
-				if (contractresourceService.findByResourceRef(CounterpartyResourceValue.getValue()) != null) {
-					Double allocateValue = new Double(
-					AllcateAmountValue.getValue() == null || AllcateAmountValue.getValue().equals("") ? "0"
-							: AllcateAmountValue.getValue());
-			Double amount = new Double(QuantityValue.getValue() == null || QuantityValue.getValue().equals("")
-					? "0" : QuantityValue.getValue());
-			if (allocateValue > amount) {
-				NotificationUtil.show("Allocate Amount Cannot Greater Than Batch Amount");
-			} else if (allocateValue < amount) {
-				Notification
-						.show("Allocate Amount Less Than Batch Amount, Balance Amount will create a new Batch");
-				
-				 * QuantityValue.setValue(AllcateAmountValue.getValue());
-				 * save();
-				 * Contractresource newbatch = new
-				 * Contractresource();
-				 * newbatch.setCommodity(resourceItem.getCommodity());
-				 * newbatch.setQuantity(amount - allocateValue);
-				 * newbatch.setUint(resourceItem.getUint());
-				 * newbatch.setTolerancePlus(resourceItem.
-				 * getTolerancePlus());
-				 * newbatch.setToleranceMinus(resourceItem.
-				 * getToleranceMinus());
-				 * newbatch.setPriceDetail(resourceItem.getPriceDetail()
-				 * );
-				 * newbatch.setPriceFormula(resourceItem.getPriceFormula
-				 * ());
-				 * newbatch.setCurrency(resourceItem.getCurrency());
-				 * newbatch.setUint(resourceItem.getUint());
-				 * newbatch.setContract(resourceItem.getContract());
-				 * newbatch.setIncoterms(resourceItem.getIncoterms());
-				 * newbatch.setLoadPort(resourceItem.getLoadPort());
-				 * newbatch.setDischargingPort(resourceItem.
-				 * getDischargingPort());
-				 * newbatch.setLatestArrivalPeriodDate(resourceItem.
-				 * getLatestArrivalPeriodDate());
-				 * newbatch.setLatestShipmentDate(resourceItem.
-				 * getLatestShipmentDate());
-				 * newbatch.setMemo(resourceItem.getMemo()); newbatch =
-				 * contractresourceService.save(newbatch);
-				 * contractresourcePriceService.copyPrice(resourceItem,
-				 * newbatch);
-				 
-			} else {
-				save();
-			}
-				} else {
-					save();
-				}
-			} else {
-				save();
-			}*/
-			
-			
 		});
 
 		CommodityValue.addValueChangeListener(e -> {
@@ -971,13 +916,13 @@ public class AddIntentionCommodityWindow extends Window {
 		}
 
 		resourceItem.setCommodity((Commodity) BrandValue.getValue());
-		resourceItem.setQuantity(new Double(QuantityValue.getValue() == null || QuantityValue.getValue().equals("")
+		resourceItem.setQuantity(new BigDecimal(QuantityValue.getValue() == null || QuantityValue.getValue().equals("")
 				? "0" : QuantityValue.getValue()));
-		resourceItem.setBalQty(new Double(QuantityValue.getValue() == null || QuantityValue.getValue().equals("") ? "0"
+		resourceItem.setBalQty(new BigDecimal(QuantityValue.getValue() == null || QuantityValue.getValue().equals("") ? "0"
 				: QuantityValue.getValue()));
-		resourceItem.setTolerancePlus(new Double(TolerPlusValue.getValue() == null ? "0" : TolerPlusValue.getValue()));
+		resourceItem.setTolerancePlus(new BigDecimal(TolerPlusValue.getValue() == null ? "0" : TolerPlusValue.getValue()));
 		resourceItem
-				.setToleranceMinus(new Double(TolerMinusValue.getValue() == null ? "0" : TolerMinusValue.getValue()));
+				.setToleranceMinus(new BigDecimal(TolerMinusValue.getValue() == null ? "0" : TolerMinusValue.getValue()));
 
 		resourceItem.setResourceRef(resourceId);
 		resourceItem.setCurrency((Item) currencyValue.getValue());
@@ -1038,9 +983,9 @@ public class AddIntentionCommodityWindow extends Window {
 		}
 
 	public int refreshCounterPartyResourceBal(Contractresource resource) {
-		Double useAmount = contractresourceService.findCounterPartyAmnout(resource);
+		BigDecimal useAmount = contractresourceService.findCounterPartyAmnout(resource);
 		if (useAmount != null) {
-			resource.setBalQty(resource.getQuantity() - useAmount);
+			resource.setBalQty(resource.getQuantity().subtract(useAmount));
 		} else {
 			resource.setBalQty(resource.getQuantity());
 		}
@@ -1068,8 +1013,8 @@ public class AddIntentionCommodityWindow extends Window {
 		} else {
 			ResourceOrBatch = "Batch Ref.: ";
 		}
-		TolerPlusValue.setValue(NumberUtils.doubleToString(resourceItem.getTolerancePlus()));
-		TolerMinusValue.setValue(NumberUtils.doubleToString(resourceItem.getToleranceMinus()));
+		TolerPlusValue.setValue(resourceItem.getTolerancePlus().toString());
+		TolerMinusValue.setValue(resourceItem.getToleranceMinus().toString());
 		ResourceRef.setValue(ResourceOrBatch + resourceItem.getContract().getContractId());
 
 		BrandValue.addValueChangeListener(e -> {

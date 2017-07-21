@@ -273,7 +273,7 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 		gridLayout.addComponent(Amount, 0, 1);
 		AmountValue = new TextField();
 		AmountValue.addValidator(
-				new RegexpValidator("^[-+]?[0-9]+(.\\d{0,3})?$", "The Amount is a Double and has 1-3 decimal places."));
+				new RegexpValidator("^[-+]?[0-9]+(.\\d{0,3})?$", "The Amount is a BigDecimal and has 1-3 decimal places."));
 		AmountValue.setEnabled(false);
 		gridLayout.addComponent(AmountValue, 1, 1);
 
@@ -604,14 +604,14 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 					return;
 				}*/
 				
-				Double payment = contractPaymentDetailService
+				BigDecimal payment = contractPaymentDetailService
 						.findTotalAmountByContractInvoice(contractPaymentDetail.getContractInvoice());
-				Double bal = contractPaymentDetail.getContractInvoice().getAmount();
+				BigDecimal bal = contractPaymentDetail.getContractInvoice().getAmount();
 				if (payment != null) {
-					bal = new BigDecimal(bal).subtract(new BigDecimal(payment)).doubleValue();
+					bal = bal.subtract(payment);
 				}
 
-				if (contractPaymentDetail.getAmount() > bal) {
+				if (contractPaymentDetail.getAmount().compareTo( bal)>0) {
 					NotificationUtil.show("Pay Amount can not exceed Bal. Amount.");
 					submit.setEnabled(true);
 					return;
@@ -656,7 +656,7 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 				contractPayment.setRequester((User) OperationUserValue.getValue());
 
 			contractPayment.setAmount(
-					new Double(StringUtils.isTrimEmpty(AmountValue.getValue()) ? "0" : AmountValue.getValue()));
+					new BigDecimal(StringUtils.isTrimEmpty(AmountValue.getValue()) ? "0" : AmountValue.getValue()));
 			
 			if (CurrencyValue.getValue() == null) {
 				NotificationUtil.error("Currency Role can not be null.");
@@ -767,20 +767,20 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 				}
 			}
 			for (ContractPaymentDetail contractPaymentDetail : contractPaymentDetails) {
-				if (contractPaymentDetail.getAmount() == 0) {
+				if (contractPaymentDetail.getAmount().compareTo(new BigDecimal("0")) == 0) {
 					NotificationUtil.error("Pay Amount can not be null.");
 					submit.setEnabled(true);
 					return;
 				}
 
-				Double payment = contractPaymentDetailService
+				BigDecimal payment = contractPaymentDetailService
 						.findTotalAmountByContractInvoice(contractPaymentDetail.getContractInvoice());
-				Double bal = contractPaymentDetail.getContractInvoice().getAmount();
+				BigDecimal bal = contractPaymentDetail.getContractInvoice().getAmount();
 				if (payment != null) {
-					bal = new BigDecimal(bal).subtract(new BigDecimal(payment)).doubleValue();
+					bal = bal.subtract(payment);
 				}
 
-				if (contractPaymentDetail.getAmount() > bal) {
+				if (contractPaymentDetail.getAmount().compareTo(bal)>0) {
 					NotificationUtil.show("Pay Amount can not exceed Bal. Amount.");
 					submit.setEnabled(true);
 					return;
@@ -819,7 +819,7 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 				contractPayment.setRequester((User) OperationUserValue.getValue());
 
 			contractPayment.setAmount(
-					new Double(StringUtils.isTrimEmpty(AmountValue.getValue()) ? "0" : AmountValue.getValue()));
+					new BigDecimal(StringUtils.isTrimEmpty(AmountValue.getValue()) ? "0" : AmountValue.getValue()));
 
 			
 			contractPayment.setCurrency((Item) CurrencyValue.getValue());
@@ -1037,11 +1037,11 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 
 			if (PaymentDetail != null) {
 				if (!payAmount.getValue().equals(""))
-					PaymentDetail.setAmount(new Double(payAmount.getValue()));
+					PaymentDetail.setAmount(new BigDecimal(payAmount.getValue()));
 				PaymentDetail.setCurrency(invoice.getCurrency());
 			} else {
 				PaymentDetail = new ContractPaymentDetail();
-				PaymentDetail.setAmount(new Double(payAmount.getValue().equals("") ? "0" : payAmount.getValue()));
+				PaymentDetail.setAmount(new BigDecimal(payAmount.getValue().equals("") ? "0" : payAmount.getValue()));
 				PaymentDetail.setContractInvoice(invoice);
 				PaymentDetail.setPaymentId(contractPayment.getId());
 				PaymentDetail.setCurrency(invoice.getCurrency());
@@ -1127,11 +1127,11 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 			if (contractInvoice.getAmount() != null)
 				amount.setValue(decimalFormat.format(contractInvoice.getAmount()));
 
-			Double payment = contractPaymentDetailService
+			BigDecimal payment = contractPaymentDetailService
 					.findTotalAmountByContractInvoice(contractInvoice);
-			Double bal = contractInvoice.getAmount();
+			BigDecimal bal = contractInvoice.getAmount();
 			if (payment != null) {
-				bal = new BigDecimal(bal).subtract(new BigDecimal(payment)).doubleValue();
+				bal = bal.subtract(payment);
 			}
 			Label balAmount = new Label();
 			if (bal != null)
@@ -1147,7 +1147,7 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 			}
 			TextField payAmount = new TextField();
 			payAmount.addValidator(new RegexpValidator("^\\d{1,10}(.\\d{0,3})?$",
-					"The Pay Amount Value is a Double and has 1-3 decimal places."));
+					"The Pay Amount Value is a BigDecimal and has 1-3 decimal places."));
 			if (paymentDetail.getAmount() != null)
 				payAmount.setValue(decimalFormat.format(paymentDetail.getAmount()));
 
@@ -1155,31 +1155,31 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 				try {
 					payAmount.validate();
 
-					Double payAmountTmp = 0D;
+					BigDecimal payAmountTmp = new BigDecimal("0");
 					if (!StringUtils.isTrimEmpty(payAmount.getValue())) {
-						payAmountTmp = new Double(payAmount.getValue());
+						payAmountTmp = new BigDecimal(payAmount.getValue());
 					}
 
-					Double balAmountTmp = 0D;
+					BigDecimal balAmountTmp = new BigDecimal("0");
 					if (!StringUtils.isTrimEmpty(balAmount.getValue())) {
-						balAmountTmp = new Double(balAmount.getValue());
+						balAmountTmp = new BigDecimal(balAmount.getValue());
 					}
 
-					if (payAmountTmp.doubleValue() > balAmountTmp.doubleValue()) {
+					if (payAmountTmp.compareTo(balAmountTmp)>0) {
 						NotificationUtil.show("Pay Amount can not exceed Bal. Amount.");
 						save.setEnabled(false);
 						submit.setEnabled(false);
 						return;
 					}
 
-					Double totalAmount = 0.0;
+					BigDecimal totalAmount = new BigDecimal("0.0");
 					for (Iterator<?> ids = table.getItemIds().iterator(); ids.hasNext();) {
 						int iid = (Integer) ids.next();
 						com.vaadin.data.Item item = table.getItem(iid);
 						TextField payAmountSelect = (TextField) (item.getItemProperty("payAmount").getValue());
-						totalAmount += NumberUtils.parseDouble(payAmountSelect.getValue());
+						totalAmount = totalAmount.add(new BigDecimal(payAmountSelect.getValue()));
 					}
-					AmountValue.setValue(NumberUtils.doubleToString(totalAmount));
+					AmountValue.setValue(totalAmount.toString());
 					save.setEnabled(true);
 					submit.setEnabled(true);
 
@@ -1240,13 +1240,13 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 	public void initEditPaymentData() {
 		contractInvoiceContainer.removeAllItems();
 		// contractInvoiceContainer.addAll(PaymentDetailList);
-		Double amount = 0.0;
+		BigDecimal amount = new BigDecimal("0.0");
 		for (ContractPaymentDetail paymentDetail : PaymentDetailList) {
 			CurrencyValue.setValue(paymentDetail.getCurrency());
-			amount = amount + paymentDetail.getAmount();
+			amount = amount .add(paymentDetail.getAmount());
 			contractInvoiceContainer.addBean(paymentDetail);
 		}
-		AmountValue.setValue(NumberUtils.doubleToString(amount));
+		AmountValue.setValue(amount.toString());
 		table.setPageLength(PaymentDetailList.size());
 	}
 
@@ -1291,7 +1291,7 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 				if (contractInvoice.getAmount() != null)
 					amount.setValue(df.format(contractInvoice.getAmount()));
 
-				Double bal = contractInvoice.getBalAmount();
+				BigDecimal bal = contractInvoice.getBalAmount();
 				Label balAmount = new Label();
 				if (bal != null)
 					balAmount.setValue(df.format(bal));
@@ -1302,37 +1302,37 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 				
 				TextField payAmount = new TextField();
 				payAmount.addValidator(new RegexpValidator("^\\d{1,10}(.\\d{0,3})?$",
-						"The Pay Amount Value is a Double and has 1-3 decimal places."));
+						"The Pay Amount Value is a BigDecimal and has 1-3 decimal places."));
 				payAmount.addValueChangeListener(e -> {
 					try {
 						payAmount.validate();
 
-						Double payAmountTmp = 0D;
+						BigDecimal payAmountTmp = new BigDecimal("0");
 						if (!StringUtils.isTrimEmpty(payAmount.getValue())) {
-							payAmountTmp = new Double(payAmount.getValue());
+							payAmountTmp = new BigDecimal(payAmount.getValue());
 						}
 						// 将值取出放入invoiceDetail对象中
 						paymentDetail.setAmount(payAmountTmp);
                         // 调用计算方法
 						calculateAmount();
-						Double balAmountTmp = 0D;
+						BigDecimal balAmountTmp = new BigDecimal("0");
 						if (!StringUtils.isTrimEmpty(balAmount.getValue())) {
-							balAmountTmp = new Double(balAmount.getValue());
+							balAmountTmp = new BigDecimal(balAmount.getValue());
 						}
 
-						if (payAmountTmp.doubleValue() > balAmountTmp.doubleValue()) {
+						if (payAmountTmp.compareTo(balAmountTmp)>0) {
 							NotificationUtil.show("Pay Amount can not exceed Bal. Amount.");
 							save.setEnabled(false);
 							submit.setEnabled(false);
 							return;
 						}
 
-						Double totalAmount = 0.0;
+						BigDecimal totalAmount = new BigDecimal("0.0");
 						for (Iterator<?> ids = table.getItemIds().iterator(); ids.hasNext();) {
 							int iid = (Integer) ids.next();
 							com.vaadin.data.Item item = table.getItem(iid);
 							TextField payAmountSelect = (TextField) (item.getItemProperty("payAmount").getValue());
-							totalAmount += NumberUtils.parseDouble(payAmountSelect.getValue());
+							totalAmount = totalAmount.add(new BigDecimal(payAmountSelect.getValue()));
 						}
 						//AmountValue.setValue(df.format(totalAmount));
 						save.setEnabled(true);
@@ -1437,18 +1437,12 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 		contractInvoice.setUpdateTime(new Date());
 
 		if (PaymentDetail != null) {
-			contractInvoice.setAmount(contractInvoice.getAmount() - PaymentDetail.getAmount());
+			contractInvoice.setAmount(contractInvoice.getAmount().subtract( PaymentDetail.getAmount()));
 			contractInvoiceService.save(contractInvoice);
 			contractPaymentDetailService.delete(PaymentDetail);
 		}
 		table.removeItem(rowId);
-		/*Double totalAmount = 0.0;
-		for (Iterator<?> ids = table.getItemIds().iterator(); ids.hasNext();) {
-			int iid = (Integer) ids.next();
-			com.vaadin.data.Item items = table.getItem(iid);
-			TextField payAmountSelect = (TextField) (items.getItemProperty("payAmount").getValue());
-			totalAmount += NumberUtils.parseDouble(payAmountSelect.getValue());
-		}*/
+		
 		for (ContractPaymentDetail PaymentDetailOld : PaymentDetailList) {
 			if (PaymentDetailOld.getContractInvoice().getId() == new Integer(contractInvoiceid.getValue()).intValue()) {
 				PaymentDetailList.remove(PaymentDetailOld);
@@ -1457,7 +1451,6 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 				break;
 			}
 		}
-		//AmountValue.setValue(NumberUtils.doubleToString(totalAmount));
 		table.setPageLength(table.getItemIds().size());
 
 		if (table.getItemIds().size() == 0) {
@@ -1476,8 +1469,8 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 	}
 	
 	private void calculateAmount() {
-		Double amount = 0.0;
-		Double payAmount = 0.0;
+		BigDecimal amount = new BigDecimal("0.0");
+		BigDecimal payAmount = new BigDecimal("0.0");
 		
 		BigDecimal arAmount = new BigDecimal(0);
 		BigDecimal apAmount = new BigDecimal(0);
@@ -1486,7 +1479,7 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 			if (patmentDetail.getContractInvoice() == null)
 				continue;
 			
-			Double value = patmentDetail.getAmount() == null ? 0D : patmentDetail.getAmount();
+			BigDecimal value = patmentDetail.getAmount() == null ? new BigDecimal("0") : patmentDetail.getAmount();
 			
 			int paymentRoleId = 0;
 			if (patmentDetail.getContractInvoice().getPaymentRole() != null) {
@@ -1494,18 +1487,18 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 			}
 			// 付款
 			if (paymentRoleId == ItemConstants.ITEM_PAYMENT_ROLE_CREDIT) {
-				apAmount = apAmount.add(new BigDecimal(value));
+				apAmount = apAmount.add(value);
 			} else 
 			// 收款
 			if (paymentRoleId == ItemConstants.ITEM_PAYMENT_ROLE_DEBET) {
-				arAmount = arAmount.add(new BigDecimal(value));
+				arAmount = arAmount.add(value);
 			}	
 		}
 
 		DecimalFormat df = new DecimalFormat("##############0.00");
 		
-		amount = apAmount.subtract(arAmount).setScale(2, BigDecimal.ROUND_HALF_UP).doubleValue();
-		if (amount >= 0) {
+		amount = apAmount.subtract(arAmount).setScale(2, BigDecimal.ROUND_HALF_UP);
+		if (amount.compareTo(new BigDecimal("0")) >= 0) {
 			Item paymentRole = itemService.findById(ItemConstants.ITEM_PAYMENT_ROLE_CREDIT);
 			payRoleBox.setValue(paymentRole);
 		} else {
@@ -1513,7 +1506,7 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 			payRoleBox.setValue(paymentRole);
 		}
 		
-		amount = Math.abs(amount);
+		amount = amount.abs();
 		AmountValue.setValue(df.format(amount));
 	}
 

@@ -1,5 +1,6 @@
 package com.bpt.ui.view.manage.ship.ship.create;
 
+import java.math.BigDecimal;
 import java.util.List;
 
 import javax.annotation.PostConstruct;
@@ -469,7 +470,7 @@ public class CreateShipWindowImpl extends Window implements CreateShipWindow {
 				ship.setDwt(new Integer(dwt.getValue()));
 
 			if ((keelHeight.getValue() != null) && (!keelHeight.getValue().equals("")))
-				ship.setKeelHeight(new Double(keelHeight.getValue()));
+				ship.setKeelHeight(new BigDecimal(keelHeight.getValue()));
 
 			ship.setPreviousName(previousName.getValue());
 			ship.setBuildDate(buildDate.getValue());
@@ -477,34 +478,34 @@ public class CreateShipWindowImpl extends Window implements CreateShipWindow {
 			ship.setClassSocietyId((Item) classSocietyIdBox.getValue());
 
 			if ((draught.getValue() != null) && (!draught.getValue().equals("")))
-				ship.setDraught(new Double(draught.getValue()));
+				ship.setDraught(new BigDecimal(draught.getValue()));
 
 			if ((loa.getValue() != null) && (!loa.getValue().equals("")))
-				ship.setLoa(new Double(loa.getValue()));
+				ship.setLoa(new BigDecimal(loa.getValue()));
 
 			if ((beam.getValue() != null) && (!beam.getValue().equals("")))
-				ship.setBeam(new Double(beam.getValue()));
+				ship.setBeam(new BigDecimal(beam.getValue()));
 
 			if ((mouldedDepth.getValue() != null) && (!mouldedDepth.getValue().equals("")))
-				ship.setMouldedDepth(new Double(mouldedDepth.getValue()));
+				ship.setMouldedDepth(new BigDecimal(mouldedDepth.getValue()));
 
 			if ((keelToHatchCoamingDistance.getValue() != null) && (!keelToHatchCoamingDistance.getValue().equals("")))
-				ship.setKeelToHatchCoamingDistance(new Double(keelToHatchCoamingDistance.getValue()));
+				ship.setKeelToHatchCoamingDistance(new BigDecimal(keelToHatchCoamingDistance.getValue()));
 
 			if ((tpc.getValue() != null) && (!tpc.getValue().equals("")))
-				ship.setTpc(new Double(tpc.getValue()));
+				ship.setTpc(new BigDecimal(tpc.getValue()));
 
 			if ((grt.getValue() != null) && (!grt.getValue().equals("")))
-				ship.setGrt(new Double(grt.getValue()));
+				ship.setGrt(new BigDecimal(grt.getValue()));
 
 			if ((nrt.getValue() != null) && (!nrt.getValue().equals("")))
-				ship.setNrt(new Double(nrt.getValue()));
+				ship.setNrt(new BigDecimal(nrt.getValue()));
 
 			if ((wlthcNormal.getValue() != null) && (!wlthcNormal.getValue().equals("")))
-				ship.setWlthcNormal(new Double(wlthcNormal.getValue()));
+				ship.setWlthcNormal(new BigDecimal(wlthcNormal.getValue()));
 
 			if ((wlthcFully.getValue() != null) && (!wlthcFully.getValue().equals("")))
-				ship.setWlthcFully(new Double(wlthcFully.getValue()));
+				ship.setWlthcFully(new BigDecimal(wlthcFully.getValue()));
 
 			ship.setStrengthened(strengthenedCheck.getValue());
 
@@ -515,7 +516,7 @@ public class CreateShipWindowImpl extends Window implements CreateShipWindow {
 			ship.setPiClub(piClub.getValue());
 
 			if ((hullMachineryValue.getValue() != null) && (!hullMachineryValue.getValue().equals("")))
-				ship.setHullMachineryValue(new Double(hullMachineryValue.getValue()));
+				ship.setHullMachineryValue(new BigDecimal(hullMachineryValue.getValue()));
 
 			ship.setInsurersDetail(insurersDetail.getValue());
 
@@ -627,7 +628,7 @@ public class CreateShipWindowImpl extends Window implements CreateShipWindow {
 		dwtLayout.addComponent(dwtLabel);
 		dwt = new TextField();
 		dwt.addValidator(
-				new RegexpValidator("^[-+]?[0-9]+(.\\d{0,3})?$", "The Dwt is a Double and has 1-3 decimal places."));
+				new RegexpValidator("^[-+]?[0-9]+(.\\d{0,3})?$", "The Dwt is a BigDecimal and has 1-3 decimal places."));
 		dwtLayout.addComponent(dwt);
 
 		// keel height布局
@@ -638,7 +639,7 @@ public class CreateShipWindowImpl extends Window implements CreateShipWindow {
 		keelHeightLayout.addComponent(keelHeightLabel);
 		keelHeight = new TextField();
 		keelHeight.addValidator(new RegexpValidator("^[-+]?[0-9]+(.\\d{0,3})?$",
-				"The Keel Height is a Double and has 1-3 decimal places."));
+				"The Keel Height is a BigDecimal and has 1-3 decimal places."));
 		keelHeightLayout.addComponent(keelHeight);
 
 		// previous name布局
@@ -691,7 +692,7 @@ public class CreateShipWindowImpl extends Window implements CreateShipWindow {
 		draughtLayout.addComponent(draughtLabel);
 		draught = new TextField();
 		draught.addValidator(new RegexpValidator("^[-+]?[0-9]+(.\\d{0,3})?$",
-				"The Draught is a Double and has 1-3 decimal places."));
+				"The Draught is a BigDecimal and has 1-3 decimal places."));
 		draughtLayout.addComponent(draught);
 
 		// loa布局
@@ -702,7 +703,7 @@ public class CreateShipWindowImpl extends Window implements CreateShipWindow {
 		loaLayout.addComponent(loaLabel);
 		loa = new TextField();
 		loa.addValidator(
-				new RegexpValidator("^[-+]?[0-9]+(.\\d{0,3})?$", "The Loa is a Double and has 1-3 decimal places."));
+				new RegexpValidator("^[-+]?[0-9]+(.\\d{0,3})?$", "The Loa is a BigDecimal and has 1-3 decimal places."));
 		loaLayout.addComponent(loa);
 
 		// beam布局
@@ -713,7 +714,7 @@ public class CreateShipWindowImpl extends Window implements CreateShipWindow {
 		beamLayout.addComponent(beamLabel);
 		beam = new TextField();
 		beam.addValidator(
-				new RegexpValidator("^[-+]?[0-9]+(.\\d{0,3})?$", "The Beam is a Double and has 1-3 decimal places."));
+				new RegexpValidator("^[-+]?[0-9]+(.\\d{0,3})?$", "The Beam is a BigDecimal and has 1-3 decimal places."));
 		beamLayout.addComponent(beam);
 
 		// mouldedDepth布局
@@ -724,7 +725,7 @@ public class CreateShipWindowImpl extends Window implements CreateShipWindow {
 		mouldedDepthLayout.addComponent(mouldedDepthLabel);
 		mouldedDepth = new TextField();
 		mouldedDepth.addValidator(new RegexpValidator("^[-+]?[0-9]+(.\\d{0,3})?$",
-				"The Moulded Depth is a Double and has 1-3 decimal places."));
+				"The Moulded Depth is a BigDecimal and has 1-3 decimal places."));
 		mouldedDepthLayout.addComponent(mouldedDepth);
 
 		// keelToHatchCoamingDistance布局
@@ -735,7 +736,7 @@ public class CreateShipWindowImpl extends Window implements CreateShipWindow {
 		keelToHatchCoamingDistanceLayout.addComponent(keelToHatchCoamingDistanceLabel);
 		keelToHatchCoamingDistance = new TextField();
 		mouldedDepth.addValidator(new RegexpValidator("^[-+]?[0-9]+(.\\d{0,3})?$",
-				"The Moulded Depth is a Double and has 1-3 decimal places."));
+				"The Moulded Depth is a BigDecimal and has 1-3 decimal places."));
 		keelToHatchCoamingDistanceLayout.addComponent(keelToHatchCoamingDistance);
 
 		// tpc布局
@@ -746,7 +747,7 @@ public class CreateShipWindowImpl extends Window implements CreateShipWindow {
 		tpcLayout.addComponent(tpcLabel);
 		tpc = new TextField();
 		tpc.addValidator(
-				new RegexpValidator("^[-+]?[0-9]+(.\\d{0,3})?$", "The Tpc is a Double and has 1-3 decimal places."));
+				new RegexpValidator("^[-+]?[0-9]+(.\\d{0,3})?$", "The Tpc is a BigDecimal and has 1-3 decimal places."));
 		tpcLayout.addComponent(tpc);
 
 		// grt布局
@@ -757,7 +758,7 @@ public class CreateShipWindowImpl extends Window implements CreateShipWindow {
 		grtLayout.addComponent(grtLabel);
 		grt = new TextField();
 		grt.addValidator(
-				new RegexpValidator("^[-+]?[0-9]+(.\\d{0,3})?$", "The Grt is a Double and has 1-3 decimal places."));
+				new RegexpValidator("^[-+]?[0-9]+(.\\d{0,3})?$", "The Grt is a BigDecimal and has 1-3 decimal places."));
 		grtLayout.addComponent(grt);
 
 		// nrt布局
@@ -768,7 +769,7 @@ public class CreateShipWindowImpl extends Window implements CreateShipWindow {
 		nrtLayout.addComponent(nrtLabel);
 		nrt = new TextField();
 		nrt.addValidator(
-				new RegexpValidator("^[-+]?[0-9]+(.\\d{0,3})?$", "The Nrt is a Double and has 1-3 decimal places."));
+				new RegexpValidator("^[-+]?[0-9]+(.\\d{0,3})?$", "The Nrt is a BigDecimal and has 1-3 decimal places."));
 		nrtLayout.addComponent(nrt);
 
 		// wlthcNormal布局
@@ -779,7 +780,7 @@ public class CreateShipWindowImpl extends Window implements CreateShipWindow {
 		wlthcNormalLayout.addComponent(wlthcNormalLabel);
 		wlthcNormal = new TextField();
 		wlthcNormal.addValidator(new RegexpValidator("^[-+]?[0-9]+(.\\d{0,3})?$",
-				"The Wlthc Normal is a Double and has 1-3 decimal places."));
+				"The Wlthc Normal is a BigDecimal and has 1-3 decimal places."));
 		wlthcNormalLayout.addComponent(wlthcNormal);
 
 		// wlthcFully布局
@@ -790,7 +791,7 @@ public class CreateShipWindowImpl extends Window implements CreateShipWindow {
 		wlthcFullyLayout.addComponent(wlthcFullyLabel);
 		wlthcFully = new TextField();
 		wlthcFully.addValidator(new RegexpValidator("^[-+]?[0-9]+(.\\d{0,3})?$",
-				"The Wlthc Fully is a Double and has 1-3 decimal places."));
+				"The Wlthc Fully is a BigDecimal and has 1-3 decimal places."));
 		wlthcFullyLayout.addComponent(wlthcFully);
 
 		// strengthened布局
@@ -840,7 +841,7 @@ public class CreateShipWindowImpl extends Window implements CreateShipWindow {
 		hullMachineryValuelayout.addComponent(hullMachineryValueLabel);
 		hullMachineryValue = new TextField();
 		hullMachineryValue.addValidator(new RegexpValidator("^[-+]?[0-9]+(.\\d{0,3})?$",
-				"The Hull Machinery Value is a Double and has 1-3 decimal places."));
+				"The Hull Machinery Value is a BigDecimal and has 1-3 decimal places."));
 		hullMachineryValuelayout.addComponent(hullMachineryValue);
 
 		// insurersDetail布局

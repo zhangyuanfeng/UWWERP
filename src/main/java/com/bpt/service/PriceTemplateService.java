@@ -1,5 +1,6 @@
 package com.bpt.service;
 
+import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -100,7 +101,7 @@ public class PriceTemplateService {
 									componentDetailPredicate));
 						}
 						if (dataType == 2) {
-							Predicate codePredicate = cb.equal(root.get("accuracy"), new Double(str));
+							Predicate codePredicate = cb.equal(root.get("accuracy"), new BigDecimal(str));
 
 							Predicate templateNamePredicate = cb.like(cb.lower(root.get("templateName")),
 									"%" + StringUtils.trimSpaces(str).toLowerCase() + "%");

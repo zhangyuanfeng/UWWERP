@@ -769,9 +769,9 @@ public class AddContractEventWindow extends Window {
 		switch (eventType.getId().intValue()) {
 		case ItemConstants.ITEM_DISPORT_DECLARATION:
 			List<Ladingbill> ladingbillList = blResourceMappingService.findBLByResource(contractresource);
-			Double loadTotalQty = blResourceMappingService.getLoadTotalQty(contractresource);
+			BigDecimal loadTotalQty = blResourceMappingService.getLoadTotalQty(contractresource);
 
-			if (ObjectUtils.isEmpty(ladingbillList) || loadTotalQty == null || loadTotalQty == 0) {
+			if (ObjectUtils.isEmpty(ladingbillList) || loadTotalQty == null || loadTotalQty.compareTo(new BigDecimal("0")) == 0) {
 				NotificationUtil.error(contractresource.getResourceRef()
 						+ " resource bill of lading can not be empty, and the total Qty of Bill is greater than 0.");
 				return false;
@@ -964,7 +964,7 @@ public class AddContractEventWindow extends Window {
 			resourceComponentList.add(component);
 		}
 		
-		List<List<Double>> arrList = new ArrayList<>();
+		List<List<BigDecimal>> arrList = new ArrayList<>();
 		List<List<Integer>> mrkList = new ArrayList<>();
 		Map<String, Integer> count = new HashMap<>();
 		Map<Integer, String> key = new HashMap<>();
@@ -1105,18 +1105,18 @@ public class AddContractEventWindow extends Window {
 	}
 	
 	private int setList(String name, int mark, ResourceComponent component, 
-			List<List<Double>> arrList, List<List<Integer>> mrkList, 
+			List<List<BigDecimal>> arrList, List<List<Integer>> mrkList, 
 			int index, Map<String, Integer> count, Map<Integer, String> key, Map<Integer, ResourceComponent>componentMap) {
 		String code =  name + "#" + component.getPriceComponent().getComponentCode();
-		double value = component.getValue() == null ? 0D : component.getValue().doubleValue();
+		BigDecimal value = component.getValue() == null ? new BigDecimal("0") : component.getValue();
 		
-		List<Double> arr = null;
+		List<BigDecimal> arr = null;
 		List<Integer> mrk = null;
 		if (count.containsKey(code)) {
 			arr = arrList.get(count.get(code));
 			mrk = mrkList.get(count.get(code));
 		} else {
-			arr = new ArrayList<Double>();
+			arr = new ArrayList<BigDecimal>();
 			arrList.add(arr);
 			mrk = new ArrayList<Integer>();
 			mrkList.add(mrk);
@@ -1135,7 +1135,7 @@ public class AddContractEventWindow extends Window {
 	}
 	
 	private List<ResourceComponent> getResourceComponentList(Contractresource contractresource, ContractShipmentEvent event, 
-			List<List<Double>> arrList, List<List<Integer>> mrkList, 
+			List<List<BigDecimal>> arrList, List<List<Integer>> mrkList, 
 			Map<String, Integer> count, Map<Integer, String> key, Map<Integer, ResourceComponent> componentMap) {
 		List<ResourceComponent> list = new ArrayList<ResourceComponent>();
 		
@@ -1159,7 +1159,7 @@ public class AddContractEventWindow extends Window {
 			ChemicalSettlement = contractresource.getChemicalSettlement().getName();
 		
 		int index = 0;
-		for (List<Double> arr : arrList) {
+		for (List<BigDecimal> arr : arrList) {
 			String code = key.get(index);
 			
 			if (code.split("#").length < 2)
@@ -1205,18 +1205,18 @@ public class AddContractEventWindow extends Window {
 			switch (componentType) {
 			case ItemConstants.ITEM_COMMODITY_COMPONENT :
 				if (componentCode.toLowerCase().equals("fe"))
-					tmp.setValue(average(arr, mrk, FeSettlement).doubleValue());
+					tmp.setValue(average(arr, mrk, FeSettlement));
 				else
-					tmp.setValue(average(arr, mrk, ChemicalSettlement).doubleValue());
+					tmp.setValue(average(arr, mrk, ChemicalSettlement));
 				break;
 			case ItemConstants.ITEM_PHYSICAL_COMPONENT :
-				tmp.setValue(average(arr, mrk, ChemicalSettlement).doubleValue());
+				tmp.setValue(average(arr, mrk, ChemicalSettlement));
 				break;
 			case ItemConstants.ITEM_QUANTITY_COMPONENT :
-				tmp.setValue(average(arr, mrk, WeightSettlement).doubleValue());
+				tmp.setValue(average(arr, mrk, WeightSettlement));
 				break;
 			default :
-				tmp.setValue(average(arr, mrk, "CIQ").doubleValue());
+				tmp.setValue(average(arr, mrk, "CIQ"));
 				break ;
 			}
 			
@@ -1232,7 +1232,7 @@ public class AddContractEventWindow extends Window {
 	 * @param mrk
 	 * @return
 	 */
-	protected BigDecimal average(List<Double> arr, List<Integer> mrk, String settlement) {
+	protected BigDecimal average(List<BigDecimal> arr, List<Integer> mrk, String settlement) {
 		BigDecimal ave = new BigDecimal(0);
 		
 		if (ObjectUtils.isEmpty(arr) || ObjectUtils.isEmpty(mrk) || arr.size() != mrk.size())
@@ -1249,19 +1249,19 @@ public class AddContractEventWindow extends Window {
 			case 1 :
 				if (countLP > 0)
 					break;
-				sumLP = sumLP.add(new BigDecimal(arr.get(i)));
+				sumLP = sumLP.add(arr.get(i));
 				countLP ++;
 				break;
 			case 2 :
 				if (countCIQ > 0)
 					break;
-				sumCIQ = sumCIQ.add(new BigDecimal(arr.get(i)));
+				sumCIQ = sumCIQ.add(arr.get(i));
 				countCIQ ++;
 				break;
 			case 3 :
 				if (countSGS > 0)
 					break;
-				sumSGS = sumSGS.add(new BigDecimal(arr.get(i)));
+				sumSGS = sumSGS.add(arr.get(i));
 				countSGS ++;
 				break;
 			default :

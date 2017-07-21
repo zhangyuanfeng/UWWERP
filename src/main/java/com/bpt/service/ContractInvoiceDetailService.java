@@ -1,5 +1,6 @@
 package com.bpt.service;
 
+import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
@@ -45,16 +46,16 @@ public class ContractInvoiceDetailService {
 		return contractInvoiceDetailRepository.findByContractInvoice(contractInvoice);
 	}
 
-	public Double findTotalAmountByContractInvoice(ContractInvoice contractInvoice) {
+	public BigDecimal findTotalAmountByContractInvoice(ContractInvoice contractInvoice) {
 		return contractInvoiceDetailRepository.findTotalAmountByContractInvoice(contractInvoice);
 	}
 
-	public Double findTotalAmountByContractCostAndInvoiceStatus(ContractCost type, Item Status) {
+	public BigDecimal findTotalAmountByContractCostAndInvoiceStatus(ContractCost type, Item Status) {
 		return contractInvoiceDetailRepository.findTotalAmountByContractCostAndInvoiceStatus(type, Status);
 	}
 
-	public Double findTotalInvoiceAmountByContractCost(ContractCost type) {
-		Double invoiced = 0.0;
+	public BigDecimal findTotalInvoiceAmountByContractCost(ContractCost type) {
+		BigDecimal invoiced = new BigDecimal("0.0");
 		Item InvoiceStatusRequest = new Item();
 		InvoiceStatusRequest.setId(ItemConstants.ITEM_INVOICE_REQUEST);
 		Item InvoiceStatusApprove = new Item();
@@ -62,16 +63,16 @@ public class ContractInvoiceDetailService {
 		Item InvoiceStatusCompleted = new Item();
 		InvoiceStatusCompleted.setId(ItemConstants.ITEM_INVOICE_COMPLETED);
 
-		Double requestAmount = contractInvoiceDetailRepository.findTotalAmountByContractCostAndInvoiceStatus(type,
+		BigDecimal requestAmount = contractInvoiceDetailRepository.findTotalAmountByContractCostAndInvoiceStatus(type,
 				InvoiceStatusRequest);
-		Double approveAmount = contractInvoiceDetailRepository.findTotalAmountByContractCostAndInvoiceStatus(type,
+		BigDecimal approveAmount = contractInvoiceDetailRepository.findTotalAmountByContractCostAndInvoiceStatus(type,
 				InvoiceStatusApprove);
-		Double completeAmount = contractInvoiceDetailRepository.findTotalAmountByContractCostAndInvoiceStatus(type,
+		BigDecimal completeAmount = contractInvoiceDetailRepository.findTotalAmountByContractCostAndInvoiceStatus(type,
 				InvoiceStatusCompleted);
 
-		invoiced = requestAmount != null ? invoiced + requestAmount : invoiced;
-		invoiced = approveAmount != null ? invoiced + approveAmount : invoiced;
-		invoiced = completeAmount != null ? invoiced + completeAmount : invoiced;
+		invoiced = requestAmount != null ? invoiced.add(requestAmount): invoiced;
+		invoiced = approveAmount != null ? invoiced.add(approveAmount) : invoiced;
+		invoiced = completeAmount != null ? invoiced.add(completeAmount) : invoiced;
 		return invoiced;
 	}
 

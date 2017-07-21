@@ -1,11 +1,19 @@
 package com.bpt.entity.history;
 
-import javax.persistence.*;
+import java.math.BigDecimal;
+import java.util.Date;
+
+import javax.persistence.Column;
+import javax.persistence.Entity;
+import javax.persistence.GeneratedValue;
+import javax.persistence.GenerationType;
+import javax.persistence.Id;
+import javax.persistence.Table;
+import javax.persistence.Temporal;
+import javax.persistence.TemporalType;
 
 import com.bpt.aop.history.BaseEntityHistory;
 import com.bpt.entity.DisportDeclaration;
-
-import java.util.Date;
 
 /**
  * The persistent class for the ladingbill database table.
@@ -19,7 +27,7 @@ public class DisportDeclarationHistory implements BaseEntityHistory {
 	@GeneratedValue(strategy = GenerationType.AUTO)
 	private Integer id;
 
-	private Double quantity;
+	private BigDecimal quantity;
 
 	@Column(name = "resource_id")
 	private Integer resourceId;
@@ -65,11 +73,11 @@ public class DisportDeclarationHistory implements BaseEntityHistory {
 		this.id = id;
 	}
 
-	public Double getQuantity() {
+	public BigDecimal getQuantity() {
 		return quantity;
 	}
 
-	public void setQuantity(Double quantity) {
+	public void setQuantity(BigDecimal quantity) {
 		this.quantity = quantity;
 	}
 

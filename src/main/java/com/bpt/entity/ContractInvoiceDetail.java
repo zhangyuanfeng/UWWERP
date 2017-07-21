@@ -1,13 +1,24 @@
 package com.bpt.entity;
 
 import java.io.Serializable;
-import javax.persistence.*;
+import java.math.BigDecimal;
+
+import javax.persistence.Column;
+import javax.persistence.Entity;
+import javax.persistence.FetchType;
+import javax.persistence.GeneratedValue;
+import javax.persistence.GenerationType;
+import javax.persistence.Id;
+import javax.persistence.JoinColumn;
+import javax.persistence.ManyToOne;
+import javax.persistence.NamedQuery;
+import javax.persistence.Table;
 
 import com.bpt.aop.history.BaseEntity;
 
 /**
  * The persistent class for the company database table.
- * 
+ *
  */
 @Entity
 @Table(name = "contract_invoice_detail")
@@ -27,13 +38,13 @@ public class ContractInvoiceDetail implements Serializable, BaseEntity {
 	@JoinColumn(name = "cost_id")
 	private ContractCost contractCost;
 
-	private Double amount;
+	private BigDecimal amount;
 
 	@ManyToOne(fetch = FetchType.EAGER)
 	@JoinColumn(name = "currency")
 	private Item currency;
-	
-	private Double percentage;
+
+	private BigDecimal percentage;
 
 	public ContractInvoiceDetail() {
 	}
@@ -62,11 +73,11 @@ public class ContractInvoiceDetail implements Serializable, BaseEntity {
 		this.contractCost = contractCost;
 	}
 
-	public Double getAmount() {
+	public BigDecimal getAmount() {
 		return amount;
 	}
 
-	public void setAmount(Double amount) {
+	public void setAmount(BigDecimal amount) {
 		this.amount = amount;
 	}
 
@@ -77,12 +88,12 @@ public class ContractInvoiceDetail implements Serializable, BaseEntity {
 	public void setCurrency(Item currency) {
 		this.currency = currency;
 	}
-	
-	public Double getPercentage() {
+
+	public BigDecimal getPercentage() {
 		return percentage;
 	}
 
-	public void setPercentage(Double percentage) {
+	public void setPercentage(BigDecimal percentage) {
 		this.percentage = percentage;
 	}
 

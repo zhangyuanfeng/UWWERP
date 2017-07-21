@@ -1,5 +1,6 @@
 package com.bpt.ui.view.physical.Contract.LC.template;
 
+import java.math.BigDecimal;
 import java.text.DecimalFormat;
 import java.text.SimpleDateFormat;
 import java.util.HashMap;
@@ -181,20 +182,20 @@ public class ImportApproval {
 
 			sb.append(df.format(lc.getLcAmount())).append(" ");
 
-			double positive = lc.getPositiveTolerance() == null ? 0D : lc.getPositiveTolerance().doubleValue();
-			double negative = lc.getNegativeTolerance() == null ? 0D : lc.getNegativeTolerance().doubleValue();
+			BigDecimal positive = lc.getPositiveTolerance() == null ? new BigDecimal("0") : lc.getPositiveTolerance();
+			BigDecimal negative = lc.getNegativeTolerance() == null ?  new BigDecimal("0") : lc.getNegativeTolerance();
 
 			if (positive == negative) {
-				if (positive > 0) {
+				if (positive.compareTo(new BigDecimal("0")) > 0) {
 					sb.append("+/-").append(df.format(positive)).append("%");
 				}
 			} else {
-				if (positive > 0)
+				if (positive.compareTo(new BigDecimal("0")) > 0)
 					sb.append("+").append(df.format(positive));
-				if (negative > 0)
-					sb.append(positive > 0 ? "" : "/").append("-").append(df.format(negative));
+				if (negative.compareTo(new BigDecimal("0")) > 0)
+					sb.append(positive.compareTo(new BigDecimal("0")) > 0 ? "" : "/").append("-").append(df.format(negative));
 
-				if (positive > 0 || negative > 0)
+				if (positive.compareTo(new BigDecimal("0")) > 0 || negative.compareTo(new BigDecimal("0")) > 0)
 					sb.append("%");
 			}
 

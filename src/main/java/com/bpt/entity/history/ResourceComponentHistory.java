@@ -1,8 +1,14 @@
 package com.bpt.entity.history;
 
+import java.math.BigDecimal;
 import java.util.Date;
 
-import javax.persistence.*;
+import javax.persistence.Column;
+import javax.persistence.Entity;
+import javax.persistence.GeneratedValue;
+import javax.persistence.GenerationType;
+import javax.persistence.Id;
+import javax.persistence.Table;
 
 import com.bpt.aop.history.BaseEntityHistory;
 import com.bpt.entity.ResourceComponent;
@@ -20,16 +26,16 @@ public class ResourceComponentHistory implements BaseEntityHistory {
 	private Integer id;
 
 	@Column(name = "max_value")
-	private Double maxValue;
+	private BigDecimal maxValue;
 
 	@Column(name = "component_name")
 	private String componentName;
 
 	@Column(name = "min_value")
-	private Double minValue;
+	private BigDecimal minValue;
 
 	@Column(name = "value")
-	private Double value;
+	private BigDecimal value;
 
 	@Column(name = "component_id")
 	private Integer priceComponentId;
@@ -71,27 +77,27 @@ public class ResourceComponentHistory implements BaseEntityHistory {
 		this.id = id;
 	}
 
-	public Double getMaxValue() {
+	public BigDecimal getMaxValue() {
 		return maxValue;
 	}
 
-	public void setMaxValue(Double maxValue) {
+	public void setMaxValue(BigDecimal maxValue) {
 		this.maxValue = maxValue;
 	}
 
-	public Double getMinValue() {
+	public BigDecimal getMinValue() {
 		return minValue;
 	}
 
-	public void setMinValue(Double minValue) {
+	public void setMinValue(BigDecimal minValue) {
 		this.minValue = minValue;
 	}
 
-	public Double getValue() {
+	public BigDecimal getValue() {
 		return value;
 	}
 
-	public void setValue(Double value) {
+	public void setValue(BigDecimal value) {
 		this.value = value;
 	}
 

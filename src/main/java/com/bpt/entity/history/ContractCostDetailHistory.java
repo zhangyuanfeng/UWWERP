@@ -1,5 +1,6 @@
 package com.bpt.entity.history;
 
+import java.math.BigDecimal;
 import java.util.Date;
 
 import javax.persistence.Column;
@@ -32,10 +33,10 @@ public class ContractCostDetailHistory implements BaseEntityHistory {
 	private String calculateFormula;
 	
 	@Column(name = "price_cal_value")
-	private Double calculateUnitValue;
+	private BigDecimal calculateUnitValue;
 	
 	@Column(name = "price_cal_total_value")
-	private Double calculateTotalValue;
+	private BigDecimal calculateTotalValue;
 	
 	@Column(name = "contract_cost_detail_id")
 	private Integer contractCostDetailId;
@@ -91,19 +92,19 @@ public class ContractCostDetailHistory implements BaseEntityHistory {
 		this.calculateFormula = calculateFormula;
 	}
 
-	public Double getCalculateUnitValue() {
+	public BigDecimal getCalculateUnitValue() {
 		return calculateUnitValue;
 	}
 
-	public void setCalculateUnitValue(Double calculateUnitValue) {
+	public void setCalculateUnitValue(BigDecimal calculateUnitValue) {
 		this.calculateUnitValue = calculateUnitValue;
 	}
 
-	public Double getCalculateTotalValue() {
+	public BigDecimal getCalculateTotalValue() {
 		return calculateTotalValue;
 	}
 
-	public void setCalculateTotalValue(Double calculateTotalValue) {
+	public void setCalculateTotalValue(BigDecimal calculateTotalValue) {
 		this.calculateTotalValue = calculateTotalValue;
 	}
 

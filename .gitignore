@@ -30,3 +30,6 @@ nbdist/
 .;temp
 /.;temp
 .bpmn/
+
+# Propertie Files
+*.properties

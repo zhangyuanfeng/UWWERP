@@ -23,6 +23,7 @@ import com.bpt.service.TrustReceiptService;
 import com.bpt.ui.component.MessageBox;
 import com.bpt.ui.view.finance.tr.TRDecorator;
 import com.bpt.ui.view.finance.tr.TrustReceiptView;
+import com.bpt.util.FormatUtil;
 import com.bpt.util.NotificationUtil;
 import com.bpt.util.StringUtils;
 import com.constant.ItemConstants;
@@ -164,18 +165,15 @@ public class TrustReceiptSearch extends CustomComponent {
 			@Override
 			public Object generateCell(CustomTable source, Object itemId, Object columnId) {
 				TrustReceiptResponse trustReceipt = (TrustReceiptResponse) itemId;
-				DecimalFormat df = new DecimalFormat("###,###,###,##0.00");
-				Double settled = 0D;
+				BigDecimal settled = new BigDecimal("0");
 				if (trustReceipt.getSettledAmt() != null) {
 					settled = trustReceipt.getSettledAmt();
-				} else {
-					settled = 0D;
 				}
-				Double settling = trustReceipt.getSettlingAmt() == null? trustReceipt.getAmount()- (trustReceipt.getSettledAmt() == null ? 0D : trustReceipt.getSettledAmt())
+				BigDecimal settling = trustReceipt.getSettlingAmt() == null? trustReceipt.getAmount().subtract(trustReceipt.getSettledAmt() == null ? new BigDecimal("0") : trustReceipt.getSettledAmt())
 						: trustReceipt.getSettlingAmt();
-				Double total = trustReceipt.getAmount();
-				Double remainAmt = total - settled - settling;
-				String rmAmt = df.format(new BigDecimal(remainAmt));
+				BigDecimal total = trustReceipt.getAmount();
+				BigDecimal remainAmt = total.subtract(settled).subtract(settling);
+				String rmAmt = FormatUtil.formatBigDecimal(remainAmt);
 
 				return rmAmt;
 			}
@@ -217,13 +215,13 @@ public class TrustReceiptSearch extends CustomComponent {
 			public Object generateCell(CustomTable source, Object itemId, Object columnId) {
 				DecimalFormat df = new DecimalFormat("#0.00");
 				TrustReceiptResponse trustReceipt = (TrustReceiptResponse) itemId;
-				Double initAmt = trustReceipt.getSettlingAmt();
-				String SettlingAmt = df.format(new BigDecimal(initAmt));
+				BigDecimal initAmt = trustReceipt.getSettlingAmt();
+				String SettlingAmt = df.format(initAmt);
 				TextField textField = new TextField();
 				textField.setValue(SettlingAmt);
 				textField.addTextChangeListener((e) -> {
 					if (!StringUtils.isEmpty(e.getText())) {
-						trustReceipt.setSettlingAmt(Double.parseDouble(e.getText()));
+						trustReceipt.setSettlingAmt(new BigDecimal(e.getText()));
 					}else{
 						trustReceipt.setSettlingAmt(null);
 					}
@@ -320,7 +318,7 @@ public class TrustReceiptSearch extends CustomComponent {
 
 		// settled, partial settled
 		if (trustReceipt.getStatusName().equals(StringConstants.Active)) {
-			trustReceipt.setSettledAmt(trustReceipt.getSettledAmt() + trustReceipt.getSettlingAmt());
+			trustReceipt.setSettledAmt(trustReceipt.getSettledAmt().add(trustReceipt.getSettlingAmt()));
 
 			if (validate(trustReceipt)) {
 

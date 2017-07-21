@@ -1,5 +1,6 @@
 package com.bpt.ui.view.physical.Contract.Invoice;
 
+import java.math.BigDecimal;
 import java.text.DecimalFormat;
 import java.text.SimpleDateFormat;
 import java.util.Date;
@@ -460,13 +461,13 @@ public class CompleteInvoiceWindow extends Window {
 			Label costType = new Label(invoiceDetail.getContractCost().getCostType().getName());
 			Label costDetail = new Label(invoiceDetail.getContractCost().getDetail());
 			Label counterParty = new Label(invoiceDetail.getContractCost().getCompany().getCompanyCode());
-			Label amount = new Label(NumberUtils.doubleToString(invoiceDetail.getContractCost().getAmount()));
+			Label amount = new Label(NumberUtils.bigDecimalToString(invoiceDetail.getContractCost().getAmount()));
 
-			Double bal = invoiceDetail.getContractCost().getAmount() - contractInvoiceDetailService
-					.findTotalInvoiceAmountByContractCost(invoiceDetail.getContractCost());
-			Label balAmount = new Label(NumberUtils.doubleToString(bal));
+			BigDecimal bal = invoiceDetail.getContractCost().getAmount().subtract(contractInvoiceDetailService
+					.findTotalInvoiceAmountByContractCost(invoiceDetail.getContractCost()));
+			Label balAmount = new Label(NumberUtils.bigDecimalToString(bal));
 			Label currency = new Label(invoiceDetail.getContractCost().getCurrency().getName());
-			Label payAmount = new Label(NumberUtils.doubleToString(invoiceDetail.getAmount()));
+			Label payAmount = new Label(NumberUtils.bigDecimalToString(invoiceDetail.getAmount()));
 			Label costId = new Label(invoiceDetail.getContractCost().getId().toString());
 
 			Object[] linesTypical = new Object[10];
@@ -485,7 +486,7 @@ public class CompleteInvoiceWindow extends Window {
 		}
 		table.setPageLength(table.getItemIds().size());
 
-		Double amount = contractInvoice.getAmount();
+		BigDecimal amount = contractInvoice.getAmount();
 		SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
 		// AmountValue.setValue(amount.toString());
 		InvoiceRefValue.setValue(contractInvoice.getInvoiceRef());

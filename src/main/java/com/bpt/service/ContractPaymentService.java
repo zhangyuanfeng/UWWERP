@@ -1,11 +1,14 @@
 package com.bpt.service;
 
+import java.math.BigDecimal;
 import java.text.DecimalFormat;
 import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.List;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+
 import com.bpt.entity.Contract;
 import com.bpt.entity.ContractPayment;
 import com.bpt.entity.Item;
@@ -49,24 +52,24 @@ public class ContractPaymentService {
 		return (List<ContractPayment>) contractPaymentRepository.findAll();
 	}
 
-	public Double findTotalAmountByLC(Letterofcredit lc) {
+	public BigDecimal findTotalAmountByLC(Letterofcredit lc) {
 		return contractPaymentRepository.findTotalAmountByLC(lc);
 	}
 
 	public ContractPayment save(ContractPayment contractPayment) {
 		if(contractPayment.getAmount()==null)
-			contractPayment.setAmount(0D);
+			contractPayment.setAmount(new BigDecimal("0"));
 		return contractPaymentRepository.save(contractPayment);
 	}
 
 	public void delete(ContractPayment contract) {
 		contractPaymentRepository.delete(contract);
 	}
-	
+
 	public ContractPayment findByPaymentRef(String paymentRef){
 		return contractPaymentRepository.findByPaymentRef(paymentRef);
 	}
-	
+
 	/**
 	 * PaymentRef自动生成
 	 * 生成规则如下
@@ -76,13 +79,13 @@ public class ContractPaymentService {
 	public String findPaymentRef() {
 		int number = contractPaymentRepository.findforPaymentRef();
 		number += 1;
-		
-		DecimalFormat df = new DecimalFormat("000"); 
+
+		DecimalFormat df = new DecimalFormat("000");
 		SimpleDateFormat sdf = new SimpleDateFormat("yyyyMMdd");
-		
+
 		return sdf.format(new Date()) + df.format(number);
 	}
-	
+
 	public List<ContractPayment> findByPaymentDateRangeStatus(Date startDate, Date endDate, Item ... status){
 		return contractPaymentRepository.findByPaymentDateRangeStatus(startDate, endDate, status);
 	}

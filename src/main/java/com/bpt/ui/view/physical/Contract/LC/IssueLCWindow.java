@@ -566,9 +566,9 @@ public class IssueLCWindow extends Window {
 		if(letterofcredit.getUsanceDays()!=null)
 			UsanceDaysLabel.setValue(letterofcredit.getUsanceDays().toString());;
 		if(letterofcredit.getPositiveTolerance()!=null)	
-			PositiveToleranceLabel.setValue(NumberUtils.doubleToString(letterofcredit.getPositiveTolerance()));;
+			PositiveToleranceLabel.setValue(NumberUtils.bigDecimalToString(letterofcredit.getPositiveTolerance()));;
 		if(letterofcredit.getNegativeTolerance()!=null)	
-			NegativeToleranceLabel.setValue(NumberUtils.doubleToString(letterofcredit.getNegativeTolerance()));;
+			NegativeToleranceLabel.setValue(NumberUtils.bigDecimalToString(letterofcredit.getNegativeTolerance()));;
 		if(letterofcredit.getDocPresentationDays()!=null)		
 			DocPresentationDaysLabel.setValue(letterofcredit.getDocPresentationDays().toString());;
 		PresentationLabel.setValue(letterofcredit.getPresentation());;
@@ -577,7 +577,7 @@ public class IssueLCWindow extends Window {
 		PartialShipmentAllowedLabel.setValue(letterofcredit.getPartialShipmentAllowed());;
 		TranshipmentAllowedLabel.setValue(letterofcredit.getTranshipmentAllowed());;
 		LCAmountCalculationLabel.setValue(letterofcredit.getLcAmountCalculation());
-		AnnualInterestRateLabel.setValue(NumberUtils.doubleToString(letterofcredit.getAnnualInterestRate()));
+		AnnualInterestRateLabel.setValue(NumberUtils.bigDecimalToString(letterofcredit.getAnnualInterestRate()));
 		LCReferenceLabel.setValue(letterofcredit.getLcReference());
 		LCDescLabel.setValue(letterofcredit.getLcShortDesc());
 		if (letterofcredit.getLatestShipmentDate() != null)

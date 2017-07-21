@@ -39,6 +39,7 @@ import com.bpt.service.ItemService;
 import com.bpt.service.PriceIndexService;
 import com.bpt.service.ResourceComponentService;
 import com.bpt.ui.view.physical.Contract.ContractDetail;
+import com.bpt.util.FormatUtil;
 import com.bpt.util.NotificationUtil;
 import com.bpt.util.NumberUtils;
 import com.constant.ItemConstants;
@@ -81,7 +82,7 @@ public class ApprovePriceViewWindow extends Window {
 
 	private Button apply;
 
-	private Double amount;
+	private BigDecimal amount;
 
 	private ItemService itemService;
 
@@ -99,9 +100,9 @@ public class ApprovePriceViewWindow extends Window {
 
 	private Ladingbill bl;
 
-	private Double unitPrice;
+	private BigDecimal unitPrice;
 
-	private Double unitAmount;
+	private BigDecimal unitAmount;
 
 	@Autowired
 	private RepositoryService repositoryService;
@@ -272,7 +273,7 @@ public class ApprovePriceViewWindow extends Window {
 					return null;
 				}
 
-				BigDecimal price = new BigDecimal(contractResourcePrice.getValue())
+				BigDecimal price = contractResourcePrice.getValue()
 						.setScale(contractResourcePrice.getPrecision(), BigDecimal.ROUND_HALF_UP);
 				return new Label(price.toString());
 			}
@@ -352,7 +353,7 @@ public class ApprovePriceViewWindow extends Window {
 	}
 
 	public void initData(Contractresource contractResource, String ParameterPeriod, String QuantityPeriod,
-			List<ContractResourcePrice> typicalValueList, Double unitPrice, Double unitAmount,
+			List<ContractResourcePrice> typicalValueList, BigDecimal unitPrice, BigDecimal unitAmount,
 			List<String> quantityPeriods) {
 
 		this.QuantityPeriod = QuantityPeriod;
@@ -373,10 +374,10 @@ public class ApprovePriceViewWindow extends Window {
 			pricetable.setPageLength(pricetable.getItemIds().size());
 
 			int j = 0;
-			amount = 0D;
+			amount = new BigDecimal("0");
 			for (ContractResourcePrice typicalValue : typicalValueList) {
 
-				amount += typicalValue.getTotalValue();
+				amount = amount.add(typicalValue.getTotalValue());
 
 				String userexpression = typicalValue.getComponentDetail();
 				StringTokenizer st = new StringTokenizer(userexpression, "(,)+-*/");
@@ -414,9 +415,9 @@ public class ApprovePriceViewWindow extends Window {
 						continue;
 					}
 
-					Double calValue = contractCostPriceDetail.getPriceIndexCalValue();
+					BigDecimal calValue = contractCostPriceDetail.getPriceIndexCalValue();
 
-					Double actualValue = contractCostPriceDetail.getPriceIndexValue();
+					BigDecimal actualValue = contractCostPriceDetail.getPriceIndexValue();
 
 					if (calValue.equals(actualValue)) {
 						continue;
@@ -426,18 +427,15 @@ public class ApprovePriceViewWindow extends Window {
 
 					linesTypical[0] = new Label(typicalValue.getComponentName());
 					linesTypical[1] = new Label(priceIndex.getComponentCode());
-					linesTypical[2] = new Label(NumberUtils.doubleToString(calValue));
-					linesTypical[3] = new Label(NumberUtils.doubleToString(actualValue));
+					linesTypical[2] = new Label(calValue.toString());
+					linesTypical[3] = new Label(actualValue.toString());
 
 					changedValueTable.addItem(linesTypical, new Integer(j));
 					j++;
 				}
 			}
-			BigDecimal amountValue = new BigDecimal(amount);
-			amountValue = amountValue.setScale(2, BigDecimal.ROUND_HALF_UP);
-			DecimalFormat decimalFormat = new DecimalFormat("#,##0.00");
-			amount = amountValue.doubleValue();
-			TotalPrice.setValue("Total Price :" + decimalFormat.format(amount));
+			amount = amount.setScale(2, BigDecimal.ROUND_HALF_UP);
+			TotalPrice.setValue("Total Price :" + FormatUtil.formatBigDecimal(amount));
 
 			changedValueTable.setPageLength(changedValueTable.getItemIds().size());
 		}
@@ -511,10 +509,10 @@ public class ApprovePriceViewWindow extends Window {
 			PriceIndex priceIndexWMT = priceComponentService
 					.findByComponentCode(contractResource.getPriceUint().getName());
 
-			Double wmtQuantity = new Double(0);
+			BigDecimal wmtQuantity = new BigDecimal("0");
 			for (String quantityPeriod : quantityPeriods) {
 				ResourceComponent resourceComponent = getQuantity(contractResource, quantityPeriod, priceIndexWMT);
-				Double wmtQuantityTemp = null;
+				BigDecimal wmtQuantityTemp = null;
 				for (ContractResourcePrice contractResourcePrice : typicalValueList) {
 					if ((contractResourcePrice.getComponentName().contains("Freight")||contractResourcePrice.getUomType().getName().startsWith("BL"))
 							&& resourceComponent.getBl() != null) {
@@ -524,7 +522,7 @@ public class ApprovePriceViewWindow extends Window {
 					}
 				}
 				if (wmtQuantityTemp != null) {
-					wmtQuantity += wmtQuantityTemp;
+					wmtQuantity = wmtQuantity.add( wmtQuantityTemp);
 				}
 			}
 

@@ -1,5 +1,6 @@
 package com.bpt.repository;
 
+import java.math.BigDecimal;
 import java.util.List;
 
 import org.springframework.data.jpa.repository.Query;
@@ -18,16 +19,16 @@ import com.bpt.entity.ContractInvoiceOffset;
 public interface ContractInvoiceOffsetRepository extends CrudRepository<ContractInvoiceOffset, Integer> {
 
 	public ContractInvoiceOffset findById(Integer id);
-	
+
 	public ContractInvoiceOffset findByContractInvoiceAndLinkContractInvoice(ContractInvoice contractInvoice,ContractInvoice contractOffsetInvoice);
 
 	public List<ContractInvoiceOffset> findByContractInvoice(ContractInvoice contractInvoice);
-	
+
 	@Query("select SUM(amount) from ContractInvoiceOffset t where t.linkContractInvoice = ?1")
-	public Double findTotalOffsetValueByOffsetInvoice(ContractInvoice contractInvoice);
-	
+	public BigDecimal findTotalOffsetValueByOffsetInvoice(ContractInvoice contractInvoice);
+
 	@Query("select SUM(amount) from ContractInvoiceOffset t where t.contractInvoice = ?1")
-	public Double findTotalOffsetValueByInvoice(ContractInvoice contractInvoice);
+	public BigDecimal findTotalOffsetValueByInvoice(ContractInvoice contractInvoice);
 
 	@Transactional
 	public void deleteByContractInvoice(ContractInvoice contractInvoice);

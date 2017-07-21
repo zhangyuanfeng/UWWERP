@@ -1,8 +1,14 @@
 package com.bpt.entity.history;
 
+import java.math.BigDecimal;
 import java.util.Date;
 
-import javax.persistence.*;
+import javax.persistence.Column;
+import javax.persistence.Entity;
+import javax.persistence.GeneratedValue;
+import javax.persistence.GenerationType;
+import javax.persistence.Id;
+import javax.persistence.Table;
 
 import com.bpt.aop.history.BaseEntityHistory;
 import com.bpt.entity.DerivativeProduct;
@@ -20,7 +26,7 @@ public class DerivativeProductHistory implements BaseEntityHistory {
 	private Integer id;
 
 	@Column(name = "commision_rate")
-	private double commisionRate;
+	private BigDecimal commisionRate;
 
 	@Column(name = "commission_type")
 	private String commissionType;
@@ -35,7 +41,7 @@ public class DerivativeProductHistory implements BaseEntityHistory {
 	private Integer lotVolume;
 
 	@Column(name = "margin_rate")
-	private double marginRate;
+	private BigDecimal marginRate;
 
 	@Column(name = "product_code")
 	private String productCode;
@@ -63,11 +69,11 @@ public class DerivativeProductHistory implements BaseEntityHistory {
 	public DerivativeProductHistory() {
 	}
 
-	public double getCommisionRate() {
+	public BigDecimal getCommisionRate() {
 		return this.commisionRate;
 	}
 
-	public void setCommisionRate(double commisionRate) {
+	public void setCommisionRate(BigDecimal commisionRate) {
 		this.commisionRate = commisionRate;
 	}
 
@@ -111,11 +117,11 @@ public class DerivativeProductHistory implements BaseEntityHistory {
 		this.lotVolume = lotVolume;
 	}
 
-	public double getMarginRate() {
+	public BigDecimal getMarginRate() {
 		return this.marginRate;
 	}
 
-	public void setMarginRate(double marginRate) {
+	public void setMarginRate(BigDecimal marginRate) {
 		this.marginRate = marginRate;
 	}
 

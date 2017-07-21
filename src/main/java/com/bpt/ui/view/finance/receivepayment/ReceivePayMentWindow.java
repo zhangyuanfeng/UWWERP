@@ -1,5 +1,6 @@
 package com.bpt.ui.view.finance.receivepayment;
 
+import java.math.BigDecimal;
 import java.util.Date;
 import java.util.List;
 
@@ -149,7 +150,7 @@ public class ReceivePayMentWindow extends Window implements SelectContractAfter 
 		amount = new TextField();
 		amount.setRequiredError("Amount can not be null");
 		amount.addValidator(
-				new RegexpValidator("^[-+]?[0-9]+(.\\d{0,3})?$", "The Amount is a Double and has 1-3 decimal places."));
+				new RegexpValidator("^[-+]?[0-9]+(.\\d{0,3})?$", "The Amount is a BigDecimal and has 1-3 decimal places."));
 		amount.addStyleName("erp-form-control");
 		amount.setRequired(true);
 		editGrid.addComponent(amount, 5, 0);
@@ -410,7 +411,7 @@ public class ReceivePayMentWindow extends Window implements SelectContractAfter 
 			contractPayment.setCounterparty((Company) counterPartyBox.getValue());
 
 			if (!amount.getValue().equals(""))
-				contractPayment.setAmount(new Double(amount.getValue()));
+				contractPayment.setAmount(new BigDecimal(amount.getValue()));
 
 			contractPayment.setCurrency((Item) currencyBox.getValue());
 

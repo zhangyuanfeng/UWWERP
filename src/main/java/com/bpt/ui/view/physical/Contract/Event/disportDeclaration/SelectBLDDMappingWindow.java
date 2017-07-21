@@ -40,7 +40,7 @@ public class SelectBLDDMappingWindow extends Window {
 	private Button submit;
 	private Table table;
 	private Map<Integer, Ladingbill> ladingbillMap;
-	private Map<Integer, Double> existsMap;
+	private Map<Integer, BigDecimal> existsMap;
 	
 	private Map<Integer, BigDecimal> assignedQtyBill = new HashMap<Integer, BigDecimal>();
 	
@@ -118,7 +118,7 @@ public class SelectBLDDMappingWindow extends Window {
 						
 				    	Ladingbill ladingbill = ladingbillMap.get(id.intValue());
 						tmp.setBl(ladingbill);
-						tmp.setAmount(new Double(amount.getValue()));
+						tmp.setAmount(new BigDecimal(amount.getValue()));
 						
 						// 验证分配Qty
 						if (!check(amount, blRef.getValue(), balance.getValue().replaceAll(",", "")))
@@ -194,9 +194,9 @@ public class SelectBLDDMappingWindow extends Window {
 			
 			Label blRef = new Label(tmp.getBlRef());
 			
-			double BillQty = tmp.getWeight() == null ? 0D : tmp.getWeight().doubleValue();
+			BigDecimal BillQty = tmp.getWeight() == null ? new BigDecimal("0") : tmp.getWeight();
 			Label weight = new Label(df.format(BillQty));
-			if (tmp.getWeight() == null || tmp.getWeight() == 0) {
+			if (tmp.getWeight() == null || tmp.getWeight().compareTo(new BigDecimal("0")) == 0) {
 				select.setEnabled(false);
 			}
 			
@@ -204,12 +204,12 @@ public class SelectBLDDMappingWindow extends Window {
 			if (assignedQtyBill.containsKey(tmp.getId())) {
 				AssignedQty = assignedQtyBill.get(tmp.getId());
 			}
-			double BalanceQty = new BigDecimal(BillQty).doubleValue();
+			BigDecimal BalanceQty = BillQty;
 			if (AssignedQty.compareTo(new BigDecimal(0)) > 0) {
-				BalanceQty = new BigDecimal(BillQty).subtract(AssignedQty).doubleValue();
+				BalanceQty = BillQty.subtract(AssignedQty);
 			}
 			Label balance = new Label(df.format(BalanceQty));
-			if (BalanceQty == 0) {
+			if (BalanceQty.compareTo(new BigDecimal("0")) == 0) {
 				select.setEnabled(false);
 			}
 			

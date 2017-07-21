@@ -1,5 +1,6 @@
 package com.bpt.ui.view.manage.creditajust;
 
+import java.math.BigDecimal;
 import java.util.Calendar;
 import java.util.Date;
 import java.util.List;
@@ -127,7 +128,7 @@ public class AddCreditAjustWindow extends Window {
 				bankCreditLimitAjust.setBankCreditType((Item) BankCreditTypeValue.getValue());
 
 			if (AmountValue.getValue() != null)
-				bankCreditLimitAjust.setAmount(Double.parseDouble(AmountValue.getValue()));
+				bankCreditLimitAjust.setAmount(new BigDecimal(AmountValue.getValue()));
 
 			if (CurrencyValue.getValue() != null)
 				bankCreditLimitAjust.setCurrencyId((Item) CurrencyValue.getValue());
@@ -250,7 +251,7 @@ public class AddCreditAjustWindow extends Window {
 		AmountValue = new TextField();
 		AmountValue.addStyleName("erp-form-control");
 		AmountValue.addValidator(
-				new RegexpValidator("^[-+]?[0-9]+(.\\d{0,3})?$", "The Amount is a Double and has 1-3 decimal places."));
+				new RegexpValidator("^[-+]?[0-9]+(.\\d{0,3})?$", "The Amount is a BigDecimal and has 1-3 decimal places."));
 
 		gridLayout.addComponent(AmountValue, 1, 3);
 		AmountValue.addValueChangeListener(e -> {
@@ -369,7 +370,7 @@ public class AddCreditAjustWindow extends Window {
 			BankCreditTypeValue.setValue(bankCreditLimitAjust.getBankCreditType());
 
 		if (bankCreditLimitAjust.getAmount() != null)
-			AmountValue.setValue(NumberUtils.doubleToString(bankCreditLimitAjust.getAmount()));
+			AmountValue.setValue(bankCreditLimitAjust.getAmount().toString());
 
 		if (bankCreditLimitAjust.getCurrencyId() != null)
 			CurrencyValue.setValue(bankCreditLimitAjust.getCurrencyId());

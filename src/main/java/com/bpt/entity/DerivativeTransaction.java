@@ -1,15 +1,27 @@
 package com.bpt.entity;
 
 import java.io.Serializable;
-import javax.persistence.*;
+import java.math.BigDecimal;
+import java.util.Date;
+
+import javax.persistence.Column;
+import javax.persistence.Entity;
+import javax.persistence.FetchType;
+import javax.persistence.GeneratedValue;
+import javax.persistence.GenerationType;
+import javax.persistence.Id;
+import javax.persistence.JoinColumn;
+import javax.persistence.ManyToOne;
+import javax.persistence.NamedQuery;
+import javax.persistence.Table;
+import javax.persistence.Temporal;
+import javax.persistence.TemporalType;
 
 import com.bpt.aop.history.BaseEntity;
 
-import java.util.Date;
-
 /**
  * The persistent class for the derivative_transaction database table.
- * 
+ *
  */
 @Entity
 @Table(name = "derivative_transaction")
@@ -22,16 +34,16 @@ public class DerivativeTransaction implements Serializable, BaseEntity {
 	private Integer id;
 
 	@Column(name = "clearing_fee")
-	private double clearingFee;
+	private BigDecimal clearingFee;
 
-	private double commission;
+	private BigDecimal commission;
 
 	private Integer lot;
 
 	@Column(name = "position_type")
 	private String positionType;
 
-	private double price;
+	private BigDecimal price;
 
 	@ManyToOne(fetch = FetchType.LAZY)
 	@JoinColumn(name = "product_id")
@@ -66,19 +78,19 @@ public class DerivativeTransaction implements Serializable, BaseEntity {
 		this.id = id;
 	}
 
-	public double getClearingFee() {
+	public BigDecimal getClearingFee() {
 		return clearingFee;
 	}
 
-	public void setClearingFee(double clearingFee) {
+	public void setClearingFee(BigDecimal clearingFee) {
 		this.clearingFee = clearingFee;
 	}
 
-	public double getCommission() {
+	public BigDecimal getCommission() {
 		return commission;
 	}
 
-	public void setCommission(double commission) {
+	public void setCommission(BigDecimal commission) {
 		this.commission = commission;
 	}
 
@@ -98,11 +110,11 @@ public class DerivativeTransaction implements Serializable, BaseEntity {
 		this.positionType = positionType;
 	}
 
-	public double getPrice() {
+	public BigDecimal getPrice() {
 		return price;
 	}
 
-	public void setPrice(double price) {
+	public void setPrice(BigDecimal price) {
 		this.price = price;
 	}
 
@@ -185,9 +197,9 @@ public class DerivativeTransaction implements Serializable, BaseEntity {
 				return false;
 		} else if (!account.equals(other.account))
 			return false;
-		if (Double.doubleToLongBits(clearingFee) != Double.doubleToLongBits(other.clearingFee))
+		if (clearingFee.compareTo(other.clearingFee)!= 0)
 			return false;
-		if (Double.doubleToLongBits(commission) != Double.doubleToLongBits(other.commission))
+		if (commission.compareTo(other.commission)!=0)
 			return false;
 		if (company == null) {
 			if (other.company != null)
@@ -209,7 +221,7 @@ public class DerivativeTransaction implements Serializable, BaseEntity {
 				return false;
 		} else if (!positionType.equals(other.positionType))
 			return false;
-		if (Double.doubleToLongBits(price) != Double.doubleToLongBits(other.price))
+		if (price.compareTo(other.price)!=0)
 			return false;
 		if (product == null) {
 			if (other.product != null)

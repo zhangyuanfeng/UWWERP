@@ -1,5 +1,6 @@
 package com.bpt.ui.view.physical.noticeofdebet.search;
 
+import java.math.BigDecimal;
 import java.util.Date;
 
 public class NoticeDebetResponse {
@@ -17,7 +18,7 @@ public class NoticeDebetResponse {
 	private String counterParty;
 	
 	//金额
-	private Double amount;
+	private BigDecimal amount;
 
 	//创建人
 	private String creatBy;
@@ -58,11 +59,11 @@ public class NoticeDebetResponse {
 		this.counterParty = counterParty;
 	}
 
-	public Double getAmount() {
+	public BigDecimal getAmount() {
 		return amount;
 	}
 
-	public void setAmount(Double amount) {
+	public void setAmount(BigDecimal amount) {
 		this.amount = amount;
 	}
 

@@ -1,5 +1,6 @@
 package com.bpt.repository;
 
+import java.math.BigDecimal;
 import java.util.List;
 
 import org.springframework.data.jpa.repository.Query;
@@ -30,10 +31,10 @@ public interface ContractPaymentDetailRepository extends CrudRepository<Contract
 	public void deleteByPaymentId(Integer payment);
 
 	@Query("select SUM(amount) from ContractPaymentDetail o where o.paymentId = ?1")
-	public Double findTotalAmountByPaymentId(Integer payment_id);
+	public BigDecimal findTotalAmountByPaymentId(Integer payment_id);
 
 	@Query("select SUM(o.amount) from ContractPaymentDetail o, ContractInvoiceDetail t , ContractPayment p where o.contractInvoice = t.contractInvoice and t.contractCost = ?1 and o.paymentId = p.id and p.paymentStatus = ?2")
-	public Double findTotalAmountByContractCostAndPaymentStatus(ContractCost type, Item Status);
+	public BigDecimal findTotalAmountByContractCostAndPaymentStatus(ContractCost type, Item Status);
 
 	@Query("select p from ContractPayment p where p.id in (select distinct o.paymentId from ContractPaymentDetail o, ContractInvoiceDetail t where o.contractInvoice = t.contractInvoice and t.contractCost.contract = ?1 )")
 	public List<ContractPayment> findContractPaymentByContract(Contract contract);
@@ -42,7 +43,7 @@ public interface ContractPaymentDetailRepository extends CrudRepository<Contract
 			Integer contractPayment);
 
 	@Query("select SUM(o.amount) from ContractPaymentDetail o, ContractPayment p where o.contractInvoice = ?1 and o.paymentId = p.id and p.paymentStatus in ?2 ")
-	public Double findTotalAmountByContractInvoice(ContractInvoice contractInvoice,List<Item> status);
+	public BigDecimal findTotalAmountByContractInvoice(ContractInvoice contractInvoice,List<Item> status);
 
 	public List<ContractPaymentDetail> findByContractInvoice(ContractInvoice contractInvoice);
 
@@ -51,10 +52,10 @@ public interface ContractPaymentDetailRepository extends CrudRepository<Contract
 
 	@Query("select p from ContractPayment p where p.id in ( select distinct o.paymentId from ContractPaymentDetail o, ContractInvoiceDetail t where o.contractInvoice = t.contractInvoice and t.contractCost = ?1 )")
 	public List<ContractPayment> findPaymentByContractCost(ContractCost cost);
-	
+
 	@Query("select SUM(o.amount) from ContractPaymentDetail o, ContractInvoiceDetail t , ContractPayment p where o.contractInvoice = t.contractInvoice and t.contractCost.contract = ?1 and o.paymentId = p.id and p.paymentTerm in ?2 and p.paymentStatus = ?3")
-	public Double findSettleAmountByContract(Contract contract, List<Item> paymentTerms, Item status);
-	
+	public BigDecimal findSettleAmountByContract(Contract contract, List<Item> paymentTerms, Item status);
+
 	@Query("select SUM(o.amount) from ContractPaymentDetail o, ContractInvoiceDetail t , ContractPayment p where o.contractInvoice = t.contractInvoice and t.contractCost.contract = ?1 and o.paymentId = p.id and p.paymentTerm = ?2 and p.paymentStatus = ?3")
-	public Double findTotalTRAmountByContract(Contract contract, Item paymentTerm, Item status);
+	public BigDecimal findTotalTRAmountByContract(Contract contract, Item paymentTerm, Item status);
 }

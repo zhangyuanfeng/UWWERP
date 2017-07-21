@@ -1,5 +1,6 @@
 package com.bpt.ui.view.physical.longTermContract.search;
 
+import java.math.BigDecimal;
 import java.util.Date;
 
 /**
@@ -31,7 +32,7 @@ public class LongTermContractResponse {
 	// 合同有效期
 	private Date contractExpiredDate;
 	// 长协重量
-	private Double quantity;
+	private BigDecimal quantity;
 	// 计重单位
 	private String quantityUnit;
 	// 实际买家/等同效力方
@@ -129,11 +130,11 @@ public class LongTermContractResponse {
 		this.contractExpiredDate = contractExpiredDate;
 	}
 
-	public Double getQuantity() {
+	public BigDecimal getQuantity() {
 		return quantity;
 	}
 
-	public void setQuantity(Double quantity) {
+	public void setQuantity(BigDecimal quantity) {
 		this.quantity = quantity;
 	}
 

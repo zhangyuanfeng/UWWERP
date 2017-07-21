@@ -255,7 +255,7 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 		AmountValue = new TextField();
 		AmountValue.setEnabled(false);
 		AmountValue.addValidator(new RegexpValidator("^(\\-?)\\d{1,10}(.\\d{0,2})?$",
-				"The Amount is a Double and has 1-2 decimal places."));
+				"The Amount is a BigDecimal and has 1-2 decimal places."));
 
 		AmountValue.addValueChangeListener(e -> {
 			try {
@@ -497,7 +497,7 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 
 			contractInvoice.setCounterpartyId((Company) CounterpartyValue.getValue());
 			contractInvoice.setCounterpartyRef(CounterpartyRefValue.getValue());
-			contractInvoice.setAmount(new Double(AmountValue.getValue().equals("") ? "0" : AmountValue.getValue()));
+			contractInvoice.setAmount(new BigDecimal(AmountValue.getValue().equals("") ? "0" : AmountValue.getValue()));
 			contractInvoice.setCurrency((Item) CurrencyValue.getValue());
 			contractInvoice.setCreateDate(InvoiceDateValue.getValue());
 			contractInvoice.setPaymentRole((Item) paymentRoleValue.getValue());
@@ -650,7 +650,7 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 
 			contractInvoice.setCounterpartyId((Company) CounterpartyValue.getValue());
 			contractInvoice.setCounterpartyRef(CounterpartyRefValue.getValue());
-			contractInvoice.setAmount(new Double(AmountValue.getValue()));
+			contractInvoice.setAmount(new BigDecimal(AmountValue.getValue()));
 			contractInvoice.setCurrency((Item) CurrencyValue.getValue());
 			contractInvoice.setCreateDate(InvoiceDateValue.getValue());
 
@@ -815,7 +815,7 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 
 			contractInvoice.setCounterpartyId((Company) CounterpartyValue.getValue());
 			contractInvoice.setCounterpartyRef(CounterpartyRefValue.getValue());
-			contractInvoice.setAmount(new Double(AmountValue.getValue()));
+			contractInvoice.setAmount(new BigDecimal(AmountValue.getValue()));
 			contractInvoice.setCurrency((Item) CurrencyValue.getValue());
 			contractInvoice.setCreateDate(InvoiceDateValue.getValue());
 
@@ -1067,12 +1067,12 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 			if (InvoiceDetail != null) {
 				InvoiceDetail.setCurrency(contractCost.getCurrency());
 				
-				InvoiceDetail.setAmount(new Double(payAmount.getValue()));
-				InvoiceDetail.setPercentage(StringUtils.isTrimEmpty(percentage.getValue()) ? null : new Double(percentage.getValue()));
+				InvoiceDetail.setAmount(new BigDecimal(payAmount.getValue()));
+				InvoiceDetail.setPercentage(StringUtils.isTrimEmpty(percentage.getValue()) ? null : new BigDecimal(percentage.getValue()));
 			} else {
 				InvoiceDetail = new ContractInvoiceDetail();
-				InvoiceDetail.setAmount(new Double(payAmount.getValue()));
-				InvoiceDetail.setPercentage(StringUtils.isTrimEmpty(percentage.getValue()) ? null : new Double(percentage.getValue()));
+				InvoiceDetail.setAmount(new BigDecimal(payAmount.getValue()));
+				InvoiceDetail.setPercentage(StringUtils.isTrimEmpty(percentage.getValue()) ? null : new BigDecimal(percentage.getValue()));
 				InvoiceDetail.setContractCost(contractCost);
 				InvoiceDetail.setContractInvoice(contractInvoice);
 				InvoiceDetail.setCurrency(contractCost.getCurrency());
@@ -1134,18 +1134,18 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 				ContractInvoiceOffset InvoiceDetail = contractInvoiceOffsetService
 						.findByContractInvoiceAndLinkContractInvoice(contractInvoice, linkInvoice);
 				if (InvoiceDetail != null) {
-					InvoiceDetail.setAmount(NumberUtils.parseDouble(offsetAmount.getValue()));
+					InvoiceDetail.setAmount(new BigDecimal(offsetAmount.getValue()));
 					contractInvoiceOffsets.add(InvoiceDetail);
 				} else {
 					ContractInvoiceOffset newInvoiceDetail = new ContractInvoiceOffset();
 					newInvoiceDetail.setLinkContractInvoice(linkInvoice);
-					newInvoiceDetail.setAmount(NumberUtils.parseDouble(offsetAmount.getValue()));
+					newInvoiceDetail.setAmount(new BigDecimal(offsetAmount.getValue()));
 					contractInvoiceOffsets.add(newInvoiceDetail);
 				}
 			} else {
 				ContractInvoiceOffset newInvoiceDetail = new ContractInvoiceOffset();
 				newInvoiceDetail.setLinkContractInvoice(linkInvoice);
-				newInvoiceDetail.setAmount(NumberUtils.parseDouble(offsetAmount.getValue()));
+				newInvoiceDetail.setAmount(new BigDecimal(offsetAmount.getValue()));
 				contractInvoiceOffsets.add(newInvoiceDetail);
 			}
 		}
@@ -1187,11 +1187,11 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 			Label Detail = new Label(linkInvoice.getDetail());
 			TextField offsetAmount = new TextField();
 			offsetAmount.addValidator(new RegexpValidator("^\\d{1,10}(.\\d{0,3})?$",
-					"The Pay Amount Value is a Double and has 1-2 decimal places."));
+					"The Pay Amount Value is a BigDecimal and has 1-2 decimal places."));
 			if (InvoiceOffset.getAmount() != null) {
 				offsetAmount.setValue(decimalFormat.format(InvoiceOffset.getAmount()));
 			} else {
-				Double balance = linkInvoice.getAmount() == null ? 0D : linkInvoice.getAmount();
+				BigDecimal balance = linkInvoice.getAmount() == null ? new BigDecimal("0") : linkInvoice.getAmount();
 				offsetAmount.setValue(decimalFormat.format(balance));
 			}
 
@@ -1266,11 +1266,10 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 			if (contractCost.getCompany() != null)
 				counterParty.setValue(contractCost.getCompany().getCompanyCode());
 
-			Double amountValue = contractCost.getAmount() == null ? 0D : contractCost.getAmount();
+			BigDecimal amountValue = contractCost.getAmount() == null ? new BigDecimal("0") : contractCost.getAmount();
 			Label amount = new Label(decimalFormat.format(amountValue));
 
-			Double bal = contractCost.getAmount()
-					- contractInvoiceDetailService.findTotalInvoiceAmountByContractCost(contractCost);
+			BigDecimal bal = contractCost.getAmount().subtract(contractInvoiceDetailService.findTotalInvoiceAmountByContractCost(contractCost));
 			Label balAmount = new Label(decimalFormat.format(bal));
 
 			Label currency = new Label();
@@ -1279,28 +1278,28 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 
 			// ZCX Table中payment Role值改变
 			TextField payAmount = new TextField();
-			Double payAmountValue = invoiceDetail.getAmount() == null ? bal : invoiceDetail.getAmount();
+			BigDecimal payAmountValue = invoiceDetail.getAmount() == null ? bal : invoiceDetail.getAmount();
 			payAmount.setValue(decimalFormat.format(payAmountValue));
 			payAmount.setRequired(true);
 			payAmount.setRequiredError("The Pay Amount can not be null.");
 			payAmount.addValidator(new RegexpValidator("^\\d{1,10}(.\\d{0,2})?$",
-					"The Pay Amount Value is a positive Double and has 1-2 decimal places."));
+					"The Pay Amount Value is a positive BigDecimal and has 1-2 decimal places."));
 
 			// Table中百分比值改变
 			TextField percentage = new TextField();
-			Double percentageValue = invoiceDetail.getPercentage() == null ? null : invoiceDetail.getPercentage();
+			BigDecimal percentageValue = invoiceDetail.getPercentage() == null ? null : invoiceDetail.getPercentage();
 //			percentage.setRequired(true);
 //			percentage.setRequiredError("The Percentage can not be null.");
 			percentage.setValue(decimalFormat.format(percentageValue));
 			percentage.addValidator(new RegexpValidator("^([1-9][0-9]?|0)(.\\d{0,1})?$|100(.0*)?$",
-					"The Percentage Value is a positive Double and has 0-1 decimal places, and is less than 100."));
+					"The Percentage Value is a positive BigDecimal and has 0-1 decimal places, and is less than 100."));
 
 			TextField flag = new TextField();
 			
 			percentage.addValueChangeListener(e -> {
-				Double percentageTmp = 0D;
+				BigDecimal percentageTmp = new BigDecimal("0");
 				if (!StringUtils.isTrimEmpty(percentage.getValue())) {
-					percentageTmp = new Double(percentage.getValue());
+					percentageTmp = new BigDecimal(percentage.getValue());
 				}
 
 				// 将值取出放入invoiceDetail对象中
@@ -1310,7 +1309,7 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 					percentage.validate();
 					
 					if (!StringUtils.isTrimEmpty(percentage.getValue())) {
-						percentageTmp = new Double(percentage.getValue());
+						percentageTmp = new BigDecimal(percentage.getValue());
 						invoiceDetail.setPercentage(percentageTmp);
 						
 						if (flag.isReadOnly()) {
@@ -1318,11 +1317,11 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 						} else {
 							flag.setReadOnly(true);
 							
-							BigDecimal payAmountTmp = new BigDecimal(amountValue).multiply(new BigDecimal(percentageTmp))
+							BigDecimal payAmountTmp = amountValue.multiply(percentageTmp)
 									.divide(new BigDecimal(100), 2, BigDecimal.ROUND_HALF_UP);
 							
 							// 将值取出放入invoiceDetail对象中
-							invoiceDetail.setAmount(payAmountTmp.doubleValue());
+							invoiceDetail.setAmount(payAmountTmp);
 							
 							// 调用结算
 							calculateAmount();
@@ -1342,7 +1341,7 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 			});
 
 			payAmount.addValueChangeListener(e -> {
-				Double payAmountTmp = 0D;
+				BigDecimal payAmountTmp = new BigDecimal("0");
 				// 将值取出放入invoiceDetail对象中
 				invoiceDetail.setAmount(payAmountValue);
 				
@@ -1352,8 +1351,8 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 				try {
 					payAmount.validate();
 					
-					payAmountTmp = new Double(payAmount.getValue());
-					if (payAmountTmp.doubleValue() > bal.doubleValue()) {
+					payAmountTmp = new BigDecimal(payAmount.getValue());
+					if (payAmountTmp.compareTo(bal)>0) {
 						NotificationUtil.show("Pay Amount can not exceed Bal. Amount.");
 						payAmount.setValidationVisible(true);
 						save.setEnabled(false);
@@ -1371,8 +1370,8 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 					} else {
 						flag.setReadOnly(true);
 						
-						BigDecimal percentageTmp = new BigDecimal(payAmountTmp).multiply(new BigDecimal(100))
-								.divide(new BigDecimal(amountValue), 2, BigDecimal.ROUND_HALF_UP);
+						BigDecimal percentageTmp = payAmountTmp.multiply(new BigDecimal(100))
+								.divide(amountValue, 2, BigDecimal.ROUND_HALF_UP);
 						
 						if (percentageTmp.compareTo(new BigDecimal(0.1)) < 0)
 							percentage.setValue("") ;
@@ -1420,8 +1419,7 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 		SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
 		// DecimalFormat df = new DecimalFormat("###,###,##0.00");
 
-		// Double amount = contractInvoice.getAmount() == null ? 0 :
-		// contractInvoice.getAmount();
+		
 
 		// AmountValue.setValue(df.format(amount));
 		InvoiceRefValue.setValue(contractInvoice.getInvoiceRef());
@@ -1653,11 +1651,10 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 			if (contractCost.getCompany() != null)
 				counterParty.setValue(contractCost.getCompany().getCompanyCode());
 
-			Double amountValue = contractCost.getAmount() == null ? 0D : contractCost.getAmount();
+			BigDecimal amountValue = contractCost.getAmount() == null ? new BigDecimal("0") : contractCost.getAmount();
 			Label amount = new Label(df.format(amountValue));
 
-			Double bal = contractCost.getAmount()
-					- contractInvoiceDetailService.findTotalInvoiceAmountByContractCost(contractCost);
+			BigDecimal bal = contractCost.getAmount().subtract(contractInvoiceDetailService.findTotalInvoiceAmountByContractCost(contractCost));
 			Label balAmount = new Label(df.format(bal));
 
 			Label currency = new Label();
@@ -1672,21 +1669,21 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 			payAmount.setRequired(true);
 			payAmount.setRequiredError("The Pay Amount can not be null.");
 			payAmount.addValidator(new RegexpValidator("^\\d{1,10}(.\\d{0,2})?$",
-					"The Pay Amount Value is a positive Double and has 1-2 decimal places."));
+					"The Pay Amount Value is a positive BigDecimal and has 1-2 decimal places."));
 
 			// Table中百分比值改变
 			TextField percentage = new TextField();
-			Double percentageValue = invoiceDetail.getPercentage() == null ? null : invoiceDetail.getPercentage();
+			BigDecimal percentageValue = invoiceDetail.getPercentage() == null ? null : invoiceDetail.getPercentage();
 //			percentage.setRequired(true);
 //			percentage.setRequiredError("The Percentage can not be null.");
-			percentage.setValue(NumberUtils.doubleToString(percentageValue));
+			percentage.setValue(NumberUtils.bigDecimalToString(percentageValue));
 			percentage.addValidator(new RegexpValidator("^([1-9][0-9]?|0)(.\\d{0,1})?$|100(.0*)?$",
-					"The Percentage Value is a positive Double and has 0-1 decimal places, and is less than 100."));
+					"The Percentage Value is a positive BigDecimal and has 0-1 decimal places, and is less than 100."));
 
 			TextField flag = new TextField();
 			
 			percentage.addValueChangeListener(e -> {
-				Double percentageTmp = 0D;
+				BigDecimal percentageTmp = new BigDecimal("0");
 				// 将值取出放入invoiceDetail对象中
 				invoiceDetail.setPercentage(percentageTmp);
 
@@ -1694,7 +1691,7 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 					percentage.validate();
 					
 					if (!StringUtils.isTrimEmpty(percentage.getValue())) {
-						percentageTmp = new Double(percentage.getValue());
+						percentageTmp = new BigDecimal(percentage.getValue());
 						invoiceDetail.setPercentage(percentageTmp);
 						
 						if (flag.isReadOnly()) {
@@ -1702,11 +1699,11 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 						} else {
 							flag.setReadOnly(true);
 							
-							BigDecimal payAmountTmp = new BigDecimal(amountValue).multiply(new BigDecimal(percentageTmp))
+							BigDecimal payAmountTmp = amountValue.multiply(percentageTmp)
 									.divide(new BigDecimal(100), 2, BigDecimal.ROUND_HALF_UP);
 							
 							// 将值取出放入invoiceDetail对象中
-							invoiceDetail.setAmount(payAmountTmp.doubleValue());
+							invoiceDetail.setAmount(payAmountTmp);
 							
 							// 调用结算
 							calculateAmount();
@@ -1726,7 +1723,7 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 			});
 			
 			payAmount.addValueChangeListener(e -> {
-				Double payAmountValue = 0D;
+				BigDecimal payAmountValue = new BigDecimal("0");
 				// 将值取出放入invoiceDetail对象中
 				invoiceDetail.setAmount(payAmountValue);
 				
@@ -1736,8 +1733,8 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 				try {
 					payAmount.validate();
 					
-					payAmountValue = new Double(payAmount.getValue());
-					if (payAmountValue.doubleValue() > bal.doubleValue()) {
+					payAmountValue = new BigDecimal(payAmount.getValue());
+					if (payAmountValue.compareTo(bal)>0) {
 						NotificationUtil.show("Pay Amount can not exceed Bal. Amount.");
 						payAmount.setValidationVisible(true);
 						save.setEnabled(false);
@@ -1755,8 +1752,8 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 					} else {
 						flag.setReadOnly(true);
 						
-						BigDecimal percentageTmp = new BigDecimal(payAmountValue).multiply(new BigDecimal(100))
-								.divide(new BigDecimal(amountValue), 2, BigDecimal.ROUND_HALF_UP);
+						BigDecimal percentageTmp = payAmountValue.multiply(new BigDecimal(100))
+								.divide(amountValue, 2, BigDecimal.ROUND_HALF_UP);
 						
 						if (percentageTmp.compareTo(new BigDecimal(0.1)) < 0)
 							percentage.setValue("") ;
@@ -1830,11 +1827,11 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 			Label Detail = new Label(linkInvoice.getDetail());
 			TextField offsetAmount = new TextField();
 			offsetAmount.addValidator(new RegexpValidator("^\\d{1,10}(.\\d{0,3})?$",
-					"The Pay Amount Value is a Double and has 1-2 decimal places."));
+					"The Pay Amount Value is a BigDecimal and has 1-2 decimal places."));
 			if (InvoiceOffset.getAmount() != null) {
 				offsetAmount.setValue(decimalFormat.format(InvoiceOffset.getAmount()));
 			} else {
-				Double balance = linkInvoice.getAmount() == null ? 0D : linkInvoice.getAmount();
+				BigDecimal balance = linkInvoice.getAmount() == null ? new BigDecimal("0") : linkInvoice.getAmount();
 				offsetAmount.setValue(decimalFormat.format(balance));
 			}
 
@@ -1892,9 +1889,9 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 
 	// 结算金额
 	private void calculateAmount() {
-		Double amount = 0.0;
-		Double totalAmount = 0.0;
-		Double payAmount = 0.0;
+		BigDecimal amount = new BigDecimal("0.0");
+		BigDecimal totalAmount = new BigDecimal("0.0");
+		BigDecimal payAmount = new BigDecimal("0.0");
 		
 		BigDecimal arAmount = new BigDecimal(0);
 		BigDecimal apAmount = new BigDecimal(0);
@@ -1908,7 +1905,7 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 				continue;
 			}
 
-			Double value = invoiceDetail.getAmount() == null ? 0D : invoiceDetail.getAmount();
+			BigDecimal value = invoiceDetail.getAmount() == null ? new BigDecimal("0"): invoiceDetail.getAmount();
 			
 			int paymentRoleId = 0;
 			if (contractCost.getPaymentRole() != null) {
@@ -1916,13 +1913,13 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 			}
 			// 付款
 			if (paymentRoleId == ItemConstants.ITEM_PAYMENT_ROLE_CREDIT) {
-				apAmount = apAmount.add(new BigDecimal(value));
-				apTotalAmount = apTotalAmount.add(new BigDecimal(invoiceDetail.getContractCost().getAmount()));
+				apAmount = apAmount.add(value);
+				apTotalAmount = apTotalAmount.add(invoiceDetail.getContractCost().getAmount());
 			} else 
 			// 收款
 			if (paymentRoleId == ItemConstants.ITEM_PAYMENT_ROLE_DEBET) {
-				arAmount = arAmount.add(new BigDecimal(value));
-				arTotalAmount = arTotalAmount.add(new BigDecimal(invoiceDetail.getContractCost().getAmount()));
+				arAmount = arAmount.add(value);
+				arTotalAmount = arTotalAmount.add(invoiceDetail.getContractCost().getAmount());
 			}
 		}
 		
@@ -1930,19 +1927,19 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 		
 		//AP vs AR
 		if(apAmount.compareTo(arAmount) > 0){
-			payAmount = apAmount.subtract(arAmount).setScale(2, BigDecimal.ROUND_HALF_UP).doubleValue();
+			payAmount = apAmount.subtract(arAmount).setScale(2, BigDecimal.ROUND_HALF_UP);
 			table.setColumnFooter("payAmount", "AP:"+df.format(payAmount));
 		}else{
-			payAmount = arAmount.subtract(apAmount).setScale(2, BigDecimal.ROUND_HALF_UP).doubleValue();
+			payAmount = arAmount.subtract(apAmount).setScale(2, BigDecimal.ROUND_HALF_UP);
 			table.setColumnFooter("payAmount", "AR:"+df.format(payAmount));
 		}
 		
 		
 		if(apTotalAmount.compareTo(arTotalAmount) > 0){
-			totalAmount = apTotalAmount.subtract(arTotalAmount).setScale(2, BigDecimal.ROUND_HALF_UP).doubleValue();
+			totalAmount = apTotalAmount.subtract(arTotalAmount).setScale(2, BigDecimal.ROUND_HALF_UP);
 			table.setColumnFooter("amount", "AP:"+df.format(totalAmount));
 		}else{
-			totalAmount = arTotalAmount.subtract(apTotalAmount).setScale(2, BigDecimal.ROUND_HALF_UP).doubleValue();
+			totalAmount = arTotalAmount.subtract(apTotalAmount).setScale(2, BigDecimal.ROUND_HALF_UP);
 			table.setColumnFooter("amount", "AR:"+df.format(totalAmount));
 		}
 		
@@ -1954,7 +1951,7 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 			Label invoiceRef = (Label) (item.getItemProperty("invoiceRef").getValue());
 			TextField offsetAmountSelect = (TextField) (item.getItemProperty("offsetAmount").getValue());
 			
-			Double value = NumberUtils.parseDouble(offsetAmountSelect.getValue());
+			BigDecimal value = new BigDecimal(offsetAmountSelect.getValue());
 			
 			ContractInvoice linkInvoice = contractInvoiceService.findByInvoiceRef(invoiceRef.getValue()); 
 			if (linkInvoice == null) 
@@ -1966,16 +1963,16 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 			}
 			// 付款
 			if (paymentRoleId == ItemConstants.ITEM_PAYMENT_ROLE_CREDIT) {
-				apAmount = apAmount.subtract(new BigDecimal(value));
+				apAmount = apAmount.subtract(value);
 			} else 
 			// 收款
 			if (paymentRoleId == ItemConstants.ITEM_PAYMENT_ROLE_DEBET) {
-				arAmount = arAmount.subtract(new BigDecimal(value));
+				arAmount = arAmount.subtract(value);
 			}
 		}
 
-		amount = apAmount.subtract(arAmount).setScale(2, BigDecimal.ROUND_HALF_UP).doubleValue();
-		if (amount >= 0) {
+		amount = apAmount.subtract(arAmount).setScale(2, BigDecimal.ROUND_HALF_UP);
+		if (amount.compareTo(new BigDecimal("0"))>=0) {
 			Item paymentRole = itemService.findById(ItemConstants.ITEM_PAYMENT_ROLE_CREDIT);
 			paymentRoleValue.setValue(paymentRole);
 		} else {
@@ -1983,7 +1980,7 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 			paymentRoleValue.setValue(paymentRole);
 		}
 		
-		amount = Math.abs(amount);
+		amount = amount.abs();
 		AmountValue.setValue(df.format(amount));
 		
 	}

@@ -160,7 +160,7 @@ public class LayTimeCard extends CustomComponent {
 
 	private ContractShipmentEvent getContractShipmentEvent() {
 		if(disportRateLabel.getValue()!=null&&!disportRateLabel.getValue().equals("")){
-			contractShipmentEvent.setDischargeRate(new Double(disportRateLabel.getValue()));
+			contractShipmentEvent.setDischargeRate(new BigDecimal(disportRateLabel.getValue()));
 		}else{
 			contractShipmentEvent.setDischargeRate(null);
 		}
@@ -317,7 +317,7 @@ public class LayTimeCard extends CustomComponent {
 		mainInfo.addComponent(disportRateLabel, 3, 1);
 		disportRateLabel.setRequired(true);
 		disportRateLabel.addValidator(new RegexpValidator("^\\d{1,10}(.\\d{0,3})?$",
-				"Disport Rate is a Double and has 1-3 decimal places."));
+				"Disport Rate is a BigDecimal and has 1-3 decimal places."));
 		disportRateLabel.addValueChangeListener(e -> {
 			try {
 				disportRateLabel.validate();
@@ -331,7 +331,7 @@ public class LayTimeCard extends CustomComponent {
 				if(ddList.size() > 0){
 					BigDecimal totalAmount = new BigDecimal(0);
 					for(DisportDeclaration dd:ddList){
-						totalAmount = totalAmount.add(new BigDecimal(dd.getQuantity()));
+						totalAmount = totalAmount.add(dd.getQuantity());
 					}
 					layTimeAllowed.setValue(totalAmount.divide(new BigDecimal(disportRateLabel.getValue()),2,BigDecimal.ROUND_UP).toString());
 				}
@@ -439,7 +439,7 @@ public class LayTimeCard extends CustomComponent {
 		costLabel.addStyleName("erp-form-control");
 		mainInfo.addComponent(costLabel, 3, 5);
 		costLabel.addValidator(new RegexpValidator("^\\d{1,10}(.\\d{0,2})?$",
-				"Cost is a Double and has 1-2 decimal places."));
+				"Cost is a BigDecimal and has 1-2 decimal places."));
 		costLabel.addValueChangeListener(e -> {
 			try {
 				costLabel.validate();
@@ -616,7 +616,7 @@ public class LayTimeCard extends CustomComponent {
 			cost.setCostType((Item) costType.getValue());
 			cost.setCreateBy(contractShipmentEvent.getCreateBy());
 			cost.setCreateTime(new Date());
-			cost.setAmount(new Double(costLabel.getValue()));
+			cost.setAmount(new BigDecimal(costLabel.getValue()));
 			cost.setStatus(ItemEnum.getInstance().CONTRACT_COST_STATUS_DRAFT.getItem());
 			cost.setCostStage(ItemEnum.getInstance().CONTRACT_COST_STAGE_OTHER.getItem());
 			cost.setDate(disportNorLabel.getValue());

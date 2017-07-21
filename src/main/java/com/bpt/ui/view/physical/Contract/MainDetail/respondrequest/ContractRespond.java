@@ -1,5 +1,6 @@
 package com.bpt.ui.view.physical.Contract.MainDetail.respondrequest;
 
+import java.math.BigDecimal;
 import java.util.Date;
 
 /**
@@ -27,7 +28,7 @@ public class ContractRespond {
 	// 商品中文名
 	private String commodityNameCn;
 	// 数量
-	private Double quantity;
+	private BigDecimal quantity;
 	// 价格简述
 	private String price;
 	// 意向日期
@@ -112,11 +113,11 @@ public class ContractRespond {
 		this.commodity = commodity;
 	}
 
-	public Double getQuantity() {
+	public BigDecimal getQuantity() {
 		return quantity;
 	}
 
-	public void setQuantity(Double quantity) {
+	public void setQuantity(BigDecimal quantity) {
 		this.quantity = quantity;
 	}
 

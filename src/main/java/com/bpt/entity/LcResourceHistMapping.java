@@ -1,6 +1,7 @@
 package com.bpt.entity;
 
 import java.io.Serializable;
+import java.math.BigDecimal;
 import java.util.Date;
 
 import javax.persistence.Column;
@@ -16,7 +17,7 @@ import javax.persistence.Table;
 
 /**
  * The persistent class for the lc_resource_mapping database table.
- * 
+ *
  */
 @Entity
 @Table(name = "lc_resource_mapping_history")
@@ -24,13 +25,13 @@ import javax.persistence.Table;
 public class LcResourceHistMapping implements Serializable {
 	private static final long serialVersionUID = 1L;
 
-	private Double amount;
+	private BigDecimal amount;
 
 	@Id
 	@GeneratedValue(strategy = GenerationType.AUTO)
 	private Integer id;
 
-	private Double qunatity;
+	private BigDecimal qunatity;
 
 	@ManyToOne(fetch = FetchType.EAGER)
 	@JoinColumn(name = "lc_history_id")
@@ -42,10 +43,10 @@ public class LcResourceHistMapping implements Serializable {
 
 	// 2017-02-28 BE-73
 	@Column(name = "quantity_positive_tolerance")
-	private Double PositiveTolerance;
+	private BigDecimal PositiveTolerance;
 
 	@Column(name = "quantity_negative_tolerance")
-	private Double NegativeTolerance;
+	private BigDecimal NegativeTolerance;
 
 	@Column(name = "provisional_price_calculation")
 	private String ProvisionalPriceCalculation;
@@ -54,35 +55,35 @@ public class LcResourceHistMapping implements Serializable {
 	private Date latestShipmentDate;
 
 	@Column(name = "provisional_price")
-	private Double provisionalPrice;
+	private BigDecimal provisionalPrice;
 
 	@Column(name = "moisture")
-	private Double moisture;
+	private BigDecimal moisture;
 
-	public Double getProvisionalPrice() {
+	public BigDecimal getProvisionalPrice() {
 		return provisionalPrice;
 	}
 
-	public void setProvisionalPrice(Double provisionalPrice) {
+	public void setProvisionalPrice(BigDecimal provisionalPrice) {
 		this.provisionalPrice = provisionalPrice;
 	}
 
-	public Double getMoisture() {
+	public BigDecimal getMoisture() {
 		return moisture;
 	}
 
-	public void setMoisture(Double moisture) {
+	public void setMoisture(BigDecimal moisture) {
 		this.moisture = moisture;
 	}
 
 	public LcResourceHistMapping() {
 	}
 
-	public Double getAmount() {
+	public BigDecimal getAmount() {
 		return amount;
 	}
 
-	public void setAmount(Double amount) {
+	public void setAmount(BigDecimal amount) {
 		this.amount = amount;
 	}
 
@@ -94,11 +95,11 @@ public class LcResourceHistMapping implements Serializable {
 		this.id = id;
 	}
 
-	public Double getQunatity() {
+	public BigDecimal getQunatity() {
 		return qunatity;
 	}
 
-	public void setQunatity(Double qunatity) {
+	public void setQunatity(BigDecimal qunatity) {
 		this.qunatity = qunatity;
 	}
 
@@ -118,19 +119,19 @@ public class LcResourceHistMapping implements Serializable {
 		this.resource = resource;
 	}
 
-	public Double getPositiveTolerance() {
+	public BigDecimal getPositiveTolerance() {
 		return PositiveTolerance;
 	}
 
-	public void setPositiveTolerance(Double positiveTolerance) {
+	public void setPositiveTolerance(BigDecimal positiveTolerance) {
 		PositiveTolerance = positiveTolerance;
 	}
 
-	public Double getNegativeTolerance() {
+	public BigDecimal getNegativeTolerance() {
 		return NegativeTolerance;
 	}
 
-	public void setNegativeTolerance(Double negativeTolerance) {
+	public void setNegativeTolerance(BigDecimal negativeTolerance) {
 		NegativeTolerance = negativeTolerance;
 	}
 

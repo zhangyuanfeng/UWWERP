@@ -21,7 +21,7 @@ import com.bpt.aop.history.BaseEntity;
 
 /**
  * The persistent class for the ladingbill database table.
- * 
+ *
  */
 @Entity
 @Table(name = "ladingbill")
@@ -63,7 +63,7 @@ public class Ladingbill implements Serializable, BaseEntity {
 	private ContractShipmentEvent event;
 	@Column(name = "status")
 	private Integer status;
-	
+
 	private String detail;
 
 	public Ladingbill() {
@@ -86,18 +86,12 @@ public class Ladingbill implements Serializable, BaseEntity {
 		this.id = id;
 	}
 
-	public Double getWeight() {
-		if(weight!=null)
-			return weight.doubleValue();
-		else
-			return null;
+	public BigDecimal getWeight() {
+		return weight;
 	}
 
 	public void setWeight(BigDecimal weight) {
 		this.weight = weight;
-	}
-	public void setWeight(Double weight) {
-		this.weight = new BigDecimal(weight);
 	}
 
 	public Contractresource getResource() {

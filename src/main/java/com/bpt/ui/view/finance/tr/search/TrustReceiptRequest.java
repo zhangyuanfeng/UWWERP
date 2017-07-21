@@ -1,5 +1,6 @@
 package com.bpt.ui.view.finance.tr.search;
 
+import java.math.BigDecimal;
 import java.util.Date;
 
 import com.bpt.entity.Company;
@@ -26,10 +27,10 @@ public class TrustReceiptRequest {
 	private Company bankName;
 
 	// 金额
-	private Double amount;
+	private BigDecimal amount;
 
 	// 剩余数量
-	private Double remainingAmt;
+	private BigDecimal remainingAmt;
 
 	// 币种
 	private Item currency;
@@ -41,9 +42,9 @@ public class TrustReceiptRequest {
 	private Date expireDate;
 
 	//
-	private Double settledAmt;
+	private BigDecimal settledAmt;
 
-	private Double settlingAmt;
+	private BigDecimal settlingAmt;
 
 	public Integer getJobNo() {
 		return jobNo;
@@ -93,19 +94,19 @@ public class TrustReceiptRequest {
 		this.bankName = bankName;
 	}
 
-	public Double getAmount() {
+	public BigDecimal getAmount() {
 		return amount;
 	}
 
-	public void setAmount(Double amount) {
+	public void setAmount(BigDecimal amount) {
 		this.amount = amount;
 	}
 
-	public Double getRemainingAmt() {
+	public BigDecimal getRemainingAmt() {
 		return remainingAmt;
 	}
 
-	public void setRemainingAmt(Double remainingAmt) {
+	public void setRemainingAmt(BigDecimal remainingAmt) {
 		this.remainingAmt = remainingAmt;
 	}
 
@@ -133,19 +134,19 @@ public class TrustReceiptRequest {
 		this.expireDate = expireDate;
 	}
 
-	public Double getSettledAmt() {
+	public BigDecimal getSettledAmt() {
 		return settledAmt;
 	}
 
-	public void setSettledAmt(Double settledAmt) {
+	public void setSettledAmt(BigDecimal settledAmt) {
 		this.settledAmt = settledAmt;
 	}
 
-	public Double getSettlingAmt() {
+	public BigDecimal getSettlingAmt() {
 		return settlingAmt;
 	}
 
-	public void setSettlingAmt(Double settlingAmt) {
+	public void setSettlingAmt(BigDecimal settlingAmt) {
 		this.settlingAmt = settlingAmt;
 	}
 

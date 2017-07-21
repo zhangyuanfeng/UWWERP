@@ -1,6 +1,7 @@
 package com.bpt.entity;
 
 import java.io.Serializable;
+import java.math.BigDecimal;
 import java.util.Date;
 
 import javax.persistence.Column;
@@ -39,7 +40,7 @@ public class TrustReceipt implements Serializable, BaseEntity {
 	@JoinColumn(name = "account_id")
 	private BankAccount bankAccount;
 
-	private Double amount;
+	private BigDecimal amount;
 
 	@ManyToOne
 	@JoinColumn(name = "currency_id")
@@ -66,21 +67,20 @@ public class TrustReceipt implements Serializable, BaseEntity {
 	private Date updateDate;
 
 	@Column(name = "settled_amt")
-	private Double settledAmt;
-	
+	private BigDecimal settledAmt;
+
 	@Transient
-	private Double settlingAmt;
-	
+	private BigDecimal settlingAmt;
+
 	@OneToOne
 	@JoinColumn(name = "contract_payment_id")
 	private ContractPayment contractPayment;
-	
-	public Double getSettlingAmt() {
-		return settlingAmt==null?this.amount-(this.settledAmt==null?0:this.settledAmt):settlingAmt;
-//		return settlingAmt;
+
+	public BigDecimal getSettlingAmt() {
+		return settlingAmt==null?this.amount.subtract(this.settledAmt==null?new BigDecimal("0"):this.settledAmt):settlingAmt;
 	}
 
-	public void setSettlingAmt(Double settlingAmt) {
+	public void setSettlingAmt(BigDecimal settlingAmt) {
 		this.settlingAmt = settlingAmt;
 	}
 
@@ -116,11 +116,11 @@ public class TrustReceipt implements Serializable, BaseEntity {
 		this.bankAccount = bankAccount;
 	}
 
-	public Double getAmount() {
+	public BigDecimal getAmount() {
 		return amount;
 	}
 
-	public void setAmount(Double amount) {
+	public void setAmount(BigDecimal amount) {
 		this.amount = amount;
 	}
 
@@ -180,12 +180,11 @@ public class TrustReceipt implements Serializable, BaseEntity {
 		this.updateDate = updateDate;
 	}
 
-	public Double getSettledAmt() {
-		return settledAmt==null?0:settledAmt;
-//		return settledAmt;
+	public BigDecimal getSettledAmt() {
+		return settledAmt==null?new BigDecimal("0"):settledAmt;
 	}
 
-	public void setSettledAmt(Double settledAmt) {
+	public void setSettledAmt(BigDecimal settledAmt) {
 		this.settledAmt = settledAmt;
 	}
 
@@ -291,13 +290,13 @@ public class TrustReceipt implements Serializable, BaseEntity {
 				return false;
 		} else if (!usageDate.equals(other.usageDate))
 			return false;
-		
+
 		if (settledAmt == null) {
 			if (other.settledAmt != null)
 				return false;
 		}else if (!settledAmt.equals(other.settledAmt))
 			return false;
-		
+
 		return true;
 	}
 

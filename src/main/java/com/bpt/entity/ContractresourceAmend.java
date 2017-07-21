@@ -1,6 +1,7 @@
 package com.bpt.entity;
 
 import java.io.Serializable;
+import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
@@ -17,11 +18,9 @@ import javax.persistence.NamedQuery;
 import javax.persistence.Table;
 import javax.persistence.Transient;
 
-import com.bpt.aop.history.BaseEntity;
-
 /**
  * The persistent class for the contractresource database table.
- * 
+ *
  */
 @Entity
 @Table(name = "contractresource_amend")
@@ -33,7 +32,7 @@ public class ContractresourceAmend implements Serializable {
 	@GeneratedValue(strategy = GenerationType.AUTO)
 	private Integer id;
 
-	private Double quantity;
+	private BigDecimal quantity;
 
 	@ManyToOne(fetch = FetchType.EAGER)
 	@JoinColumn(name = "unit")
@@ -44,7 +43,7 @@ public class ContractresourceAmend implements Serializable {
 	private Item priceUint;
 
 	@Column(name = "balance_qty")
-	private Double balQty;
+	private BigDecimal balQty;
 
 	@ManyToOne(fetch = FetchType.EAGER)
 	@JoinColumn(name = "contract_id")
@@ -55,10 +54,10 @@ public class ContractresourceAmend implements Serializable {
 	private Commodity commodity;
 
 	@Column(name = "tolerance_minus")
-	private Double toleranceMinus;
+	private BigDecimal toleranceMinus;
 
 	@Column(name = "tolerance_plus")
-	private Double tolerancePlus;
+	private BigDecimal tolerancePlus;
 
 	@Column(name = "price_short_form")
 	private String priceDetail;
@@ -176,11 +175,11 @@ public class ContractresourceAmend implements Serializable {
 		this.id = id;
 	}
 
-	public Double getQuantity() {
+	public BigDecimal getQuantity() {
 		return this.quantity;
 	}
 
-	public void setQuantity(Double quantity) {
+	public void setQuantity(BigDecimal quantity) {
 		this.quantity = quantity;
 	}
 
@@ -200,19 +199,19 @@ public class ContractresourceAmend implements Serializable {
 		this.contractAmend = contract;
 	}
 
-	public Double getToleranceMinus() {
+	public BigDecimal getToleranceMinus() {
 		return toleranceMinus;
 	}
 
-	public void setToleranceMinus(Double toleranceMinus) {
+	public void setToleranceMinus(BigDecimal toleranceMinus) {
 		this.toleranceMinus = toleranceMinus;
 	}
 
-	public Double getTolerancePlus() {
+	public BigDecimal getTolerancePlus() {
 		return tolerancePlus;
 	}
 
-	public void setTolerancePlus(Double tolerancePlus) {
+	public void setTolerancePlus(BigDecimal tolerancePlus) {
 		this.tolerancePlus = tolerancePlus;
 	}
 
@@ -264,11 +263,11 @@ public class ContractresourceAmend implements Serializable {
 		this.currency = currency;
 	}
 
-	public Double getBalQty() {
+	public BigDecimal getBalQty() {
 		return balQty;
 	}
 
-	public void setBalQty(Double balQty) {
+	public void setBalQty(BigDecimal balQty) {
 		this.balQty = balQty;
 	}
 
@@ -546,7 +545,7 @@ public class ContractresourceAmend implements Serializable {
 
 	/**
 	 * 更新列表中的信息
-	 * 
+	 *
 	 * @param contractResourcePrice
 	 */
 	public void updateContractResourcePrice(ContractResourcePrice contractResourcePrice) {

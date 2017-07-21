@@ -102,15 +102,15 @@ public class MarketValueListinerImpl implements TaskListener {
 		Date startDay = gcLast.getTime();
 
 		
-		Double TSI62Value = new BigDecimal(marketElementService.findByElementAndPeriod(tsiElement, startDay, new Date())).setScale(4, BigDecimal.ROUND_HALF_UP).doubleValue();
-		Double TSI65ValueDif = new BigDecimal(marketElementService.findByElementAndPeriod(tsi65Element, startDay, new Date()) - TSI62Value).setScale(4, BigDecimal.ROUND_HALF_UP).doubleValue();
-		Double TSI58ValueDif = new BigDecimal(marketElementService.findByElementAndPeriod(tsi58Element, startDay, new Date()) - TSI62Value).setScale(4, BigDecimal.ROUND_HALF_UP).doubleValue();
-		Double Platts62ValueDif = new BigDecimal(marketElementService.findByElementAndPeriod(platts62Element, startDay, new Date()) - TSI62Value).setScale(4, BigDecimal.ROUND_HALF_UP).doubleValue();
-		Double Platts65ValueDif = new BigDecimal(marketElementService.findByElementAndPeriod(platts65Element, startDay, new Date()) - TSI62Value).setScale(4, BigDecimal.ROUND_HALF_UP).doubleValue();
-		Double Platts58ValueDif = new BigDecimal(marketElementService.findByElementAndPeriod(platts58Element, startDay, new Date()) - TSI62Value).setScale(4, BigDecimal.ROUND_HALF_UP).doubleValue();
-		Double MB62ValueDif = new BigDecimal(marketElementService.findByElementAndPeriod(mb62Element, startDay, new Date()) - TSI62Value).setScale(4, BigDecimal.ROUND_HALF_UP).doubleValue();
-		Double MB65ValueDif = new BigDecimal(marketElementService.findByElementAndPeriod(mb65Element, startDay, new Date()) - TSI62Value).setScale(4, BigDecimal.ROUND_HALF_UP).doubleValue();
-		Double MB58ValueDif = new BigDecimal(marketElementService.findByElementAndPeriod(mb58Element, startDay, new Date()) - TSI62Value).setScale(4, BigDecimal.ROUND_HALF_UP).doubleValue();
+		BigDecimal TSI62Value = marketElementService.findByElementAndPeriod(tsiElement, startDay, new Date()).setScale(4, BigDecimal.ROUND_HALF_UP);
+		BigDecimal TSI65ValueDif = marketElementService.findByElementAndPeriod(tsi65Element, startDay, new Date()).subtract(TSI62Value).setScale(4, BigDecimal.ROUND_HALF_UP);
+		BigDecimal TSI58ValueDif = marketElementService.findByElementAndPeriod(tsi58Element, startDay, new Date()).subtract(TSI62Value).setScale(4, BigDecimal.ROUND_HALF_UP);
+		BigDecimal Platts62ValueDif = marketElementService.findByElementAndPeriod(platts62Element, startDay, new Date()).subtract(TSI62Value).setScale(4, BigDecimal.ROUND_HALF_UP);
+		BigDecimal Platts65ValueDif = marketElementService.findByElementAndPeriod(platts65Element, startDay, new Date()).subtract(TSI62Value).setScale(4, BigDecimal.ROUND_HALF_UP);
+		BigDecimal Platts58ValueDif = marketElementService.findByElementAndPeriod(platts58Element, startDay, new Date()).subtract(TSI62Value).setScale(4, BigDecimal.ROUND_HALF_UP);
+		BigDecimal MB62ValueDif = marketElementService.findByElementAndPeriod(mb62Element, startDay, new Date()).subtract(TSI62Value).setScale(4, BigDecimal.ROUND_HALF_UP);
+		BigDecimal MB65ValueDif = marketElementService.findByElementAndPeriod(mb65Element, startDay, new Date()).subtract(TSI62Value).setScale(4, BigDecimal.ROUND_HALF_UP);
+		BigDecimal MB58ValueDif = marketElementService.findByElementAndPeriod(mb58Element, startDay, new Date()).subtract(TSI62Value).setScale(4, BigDecimal.ROUND_HALF_UP);
 		
     	marketFutureElementService.deleteAll();
     	
@@ -145,11 +145,11 @@ public class MarketValueListinerImpl implements TaskListener {
     	int totalData = 0;
     	int totalDate = 0;
     	BigDecimal totalValue = new BigDecimal(0);
-    	BigDecimal lastValue = new BigDecimal(lastMarketElement.getValue());
+    	BigDecimal lastValue = lastMarketElement.getValue();
     	
 		for(MarketElement curElement:curElementList){
 			totalData += 1;
-			lastValue = new BigDecimal(curElement.getValue());
+			lastValue = curElement.getValue();
 			totalValue = totalValue.add(lastValue);
 		}
     	for(MarketCalendar curCalendar : curCalendarList){
@@ -160,13 +160,13 @@ public class MarketValueListinerImpl implements TaskListener {
     	System.out.println("Total Date:"+totalDate);
     	System.out.println("Total Data:"+totalData);
 		BigDecimal stepValue = new BigDecimal(0);
-		BigDecimal tsiValue = new BigDecimal(tsi.getValue());
-		System.out.println("TSI Value:"+tsi.getValue());
+		BigDecimal tsiValue = tsi.getValue();
+		System.out.println("TSI Value:"+tsi.getValue().toString());
 		BigDecimal avgRestData = tsiValue.multiply(new BigDecimal(totalDate)).subtract(totalValue).divide(new BigDecimal(totalDate-totalData),4, BigDecimal.ROUND_HALF_EVEN);
-		System.out.println("Avg Value:"+avgRestData.doubleValue());
-		System.out.println("Last Value:"+lastValue.doubleValue());
+		System.out.println("Avg Value:"+avgRestData.toString());
+		System.out.println("Last Value:"+lastValue.toString());
 		stepValue =  avgRestData.subtract(lastValue).divide(new BigDecimal((totalDate-totalData+1)/2.0),4, BigDecimal.ROUND_HALF_EVEN);
-		System.out.println("Step Value:"+stepValue.doubleValue());
+		System.out.println("Step Value:"+stepValue.toString());
 
     	for(MarketCalendar curCalendar : curCalendarList){
     		if(curCalendar.getDateType() == 1){
@@ -183,57 +183,57 @@ public class MarketValueListinerImpl implements TaskListener {
     				}
     			}
     			if(!hasData){
-    				element.setValue(lastValue.add(stepValue).setScale(4, BigDecimal.ROUND_HALF_UP).doubleValue());
-    				lastValue = new BigDecimal(element.getValue());
+    				element.setValue(lastValue.add(stepValue).setScale(4, BigDecimal.ROUND_HALF_UP));
+    				lastValue = element.getValue();
     			}
     			futureElementList.add(element);
     			
     			MarketFutureElement elementTSI65 = new  MarketFutureElement();
     			elementTSI65.setDate(curCalendar.getDate());
     			elementTSI65.setElement(tsi65Element);
-    			elementTSI65.setValue(element.getValue() + TSI65ValueDif);
+    			elementTSI65.setValue(element.getValue().add(TSI65ValueDif));
     			futureElementList.add(elementTSI65);
     			
     			MarketFutureElement elementTSI58 = new  MarketFutureElement();
     			elementTSI58.setDate(curCalendar.getDate());
     			elementTSI58.setElement(tsi58Element);
-    			elementTSI58.setValue(element.getValue() + TSI58ValueDif);
+    			elementTSI58.setValue(element.getValue().add(TSI58ValueDif));
     			futureElementList.add(elementTSI58);
     			
     			MarketFutureElement elementP62 = new  MarketFutureElement();
     			elementP62.setDate(curCalendar.getDate());
     			elementP62.setElement(platts62Element);
-    			elementP62.setValue(element.getValue() + Platts62ValueDif);
+    			elementP62.setValue(element.getValue().add(Platts62ValueDif));
     			futureElementList.add(elementP62);
     			
     			MarketFutureElement elementP65 = new  MarketFutureElement();
     			elementP65.setDate(curCalendar.getDate());
     			elementP65.setElement(platts65Element);
-    			elementP65.setValue(element.getValue() + Platts65ValueDif);
+    			elementP65.setValue(element.getValue().add(Platts65ValueDif));
     			futureElementList.add(elementP65);
     			
     			MarketFutureElement elementP58 = new  MarketFutureElement();
     			elementP58.setDate(curCalendar.getDate());
     			elementP58.setElement(platts58Element);
-    			elementP58.setValue(element.getValue() + Platts58ValueDif);
+    			elementP58.setValue(element.getValue().add(Platts58ValueDif));
     			futureElementList.add(elementP58);
     			
     			MarketFutureElement elementM62 = new  MarketFutureElement();
     			elementM62.setDate(curCalendar.getDate());
     			elementM62.setElement(mb62Element);
-    			elementM62.setValue(element.getValue() + MB62ValueDif);
+    			elementM62.setValue(element.getValue().add(MB62ValueDif));
     			futureElementList.add(elementM62);
     			
     			MarketFutureElement elementM65 = new  MarketFutureElement();
     			elementM65.setDate(curCalendar.getDate());
     			elementM65.setElement(mb65Element);
-    			elementM65.setValue(element.getValue() + MB65ValueDif);
+    			elementM65.setValue(element.getValue().add(MB65ValueDif));
     			futureElementList.add(elementM65);
     			
     			MarketFutureElement elementM58 = new  MarketFutureElement();
     			elementM58.setDate(curCalendar.getDate());
     			elementM58.setElement(mb58Element);
-    			elementM58.setValue(element.getValue() + MB58ValueDif);
+    			elementM58.setValue(element.getValue().add(MB58ValueDif));
     			futureElementList.add(elementM58);
     		}
     	}
@@ -256,63 +256,63 @@ public class MarketValueListinerImpl implements TaskListener {
 	    	}
 	    	
 			BigDecimal stepMonthValue = new BigDecimal(0);
-			BigDecimal tsiMonthValue = new BigDecimal(futureTSI.getValue());
+			BigDecimal tsiMonthValue = futureTSI.getValue();
 			stepMonthValue =  tsiMonthValue.subtract(lastValue).divide(new BigDecimal((monthDate+1)/2.0),4, BigDecimal.ROUND_HALF_EVEN);
 	    	for(MarketCalendar futureCalendar : futureCalendarList){
 	    		if(futureCalendar.getDateType() == 1){
 	    			MarketFutureElement element = new  MarketFutureElement();
 	    			element.setDate(futureCalendar.getDate());
 	    			element.setElement(tsiElement);
-	    			element.setValue(lastValue.add(stepMonthValue).setScale(4, BigDecimal.ROUND_HALF_UP).doubleValue());
-	    			lastValue = new BigDecimal(element.getValue());
+	    			element.setValue(lastValue.add(stepMonthValue).setScale(4, BigDecimal.ROUND_HALF_UP));
+	    			lastValue = element.getValue();
 	    			futureElementList.add(element);
 	    			
 	    			MarketFutureElement elementTSI65 = new  MarketFutureElement();
 	    			elementTSI65.setDate(futureCalendar.getDate());
 	    			elementTSI65.setElement(tsi65Element);
-	    			elementTSI65.setValue(element.getValue() + TSI65ValueDif);
+	    			elementTSI65.setValue(element.getValue().add(TSI65ValueDif));
 	    			futureElementList.add(elementTSI65);
 	    			
 	    			MarketFutureElement elementTSI58 = new  MarketFutureElement();
 	    			elementTSI58.setDate(futureCalendar.getDate());
 	    			elementTSI58.setElement(tsi58Element);
-	    			elementTSI58.setValue(element.getValue() + TSI58ValueDif);
+	    			elementTSI58.setValue(element.getValue().add(TSI58ValueDif));
 	    			futureElementList.add(elementTSI58);
 	    			
 	    			MarketFutureElement elementP62 = new  MarketFutureElement();
 	    			elementP62.setDate(futureCalendar.getDate());
 	    			elementP62.setElement(platts62Element);
-	    			elementP62.setValue(element.getValue() + Platts62ValueDif);
+	    			elementP62.setValue(element.getValue().add(Platts62ValueDif));
 	    			futureElementList.add(elementP62);
 	    			
 	    			MarketFutureElement elementP65 = new  MarketFutureElement();
 	    			elementP65.setDate(futureCalendar.getDate());
 	    			elementP65.setElement(platts65Element);
-	    			elementP65.setValue(element.getValue() + Platts65ValueDif);
+	    			elementP65.setValue(element.getValue().add(Platts65ValueDif));
 	    			futureElementList.add(elementP65);
 	    			
 	    			MarketFutureElement elementP58 = new  MarketFutureElement();
 	    			elementP58.setDate(futureCalendar.getDate());
 	    			elementP58.setElement(platts58Element);
-	    			elementP58.setValue(element.getValue() + Platts58ValueDif);
+	    			elementP58.setValue(element.getValue().add(Platts58ValueDif));
 	    			futureElementList.add(elementP58);
 	    			
 	    			MarketFutureElement elementM62 = new  MarketFutureElement();
 	    			elementM62.setDate(futureCalendar.getDate());
 	    			elementM62.setElement(mb62Element);
-	    			elementM62.setValue(element.getValue() + MB62ValueDif);
+	    			elementM62.setValue(element.getValue().add(MB62ValueDif));
 	    			futureElementList.add(elementM62);
 	    			
 	    			MarketFutureElement elementM65 = new  MarketFutureElement();
 	    			elementM65.setDate(futureCalendar.getDate());
 	    			elementM65.setElement(mb65Element);
-	    			elementM65.setValue(element.getValue() + MB65ValueDif);
+	    			elementM65.setValue(element.getValue().add(MB65ValueDif));
 	    			futureElementList.add(elementM65);
 	    			
 	    			MarketFutureElement elementM58 = new  MarketFutureElement();
 	    			elementM58.setDate(futureCalendar.getDate());
 	    			elementM58.setElement(mb58Element);
-	    			elementM58.setValue(element.getValue() + MB58ValueDif);
+	    			elementM58.setValue(element.getValue().add(MB58ValueDif));
 	    			futureElementList.add(elementM58);
 	    		}
 	    	}

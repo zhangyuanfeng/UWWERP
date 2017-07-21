@@ -1,11 +1,19 @@
 package com.bpt.entity.history;
 
-import javax.persistence.*;
+import java.math.BigDecimal;
+import java.util.Date;
+
+import javax.persistence.Column;
+import javax.persistence.Entity;
+import javax.persistence.GeneratedValue;
+import javax.persistence.GenerationType;
+import javax.persistence.Id;
+import javax.persistence.Table;
+import javax.persistence.Temporal;
+import javax.persistence.TemporalType;
 
 import com.bpt.aop.history.BaseEntityHistory;
 import com.bpt.entity.DerivativeTransaction;
-
-import java.util.Date;
 
 /**
  * The persistent class for the derivative_transaction database table.
@@ -20,16 +28,16 @@ public class DerivativeTransactionHistory implements BaseEntityHistory {
 	private Integer id;
 
 	@Column(name = "clearing_fee")
-	private double clearingFee;
+	private BigDecimal clearingFee;
 
-	private double commission;
+	private BigDecimal commission;
 
 	private Integer lot;
 
 	@Column(name = "position_type")
 	private String positionType;
 
-	private double price;
+	private BigDecimal price;
 
 	@Column(name = "product_id")
 	private Integer productId;
@@ -72,19 +80,19 @@ public class DerivativeTransactionHistory implements BaseEntityHistory {
 		this.id = id;
 	}
 
-	public double getClearingFee() {
+	public BigDecimal getClearingFee() {
 		return clearingFee;
 	}
 
-	public void setClearingFee(double clearingFee) {
+	public void setClearingFee(BigDecimal clearingFee) {
 		this.clearingFee = clearingFee;
 	}
 
-	public double getCommission() {
+	public BigDecimal getCommission() {
 		return commission;
 	}
 
-	public void setCommission(double commission) {
+	public void setCommission(BigDecimal commission) {
 		this.commission = commission;
 	}
 
@@ -104,11 +112,11 @@ public class DerivativeTransactionHistory implements BaseEntityHistory {
 		this.positionType = positionType;
 	}
 
-	public double getPrice() {
+	public BigDecimal getPrice() {
 		return price;
 	}
 
-	public void setPrice(double price) {
+	public void setPrice(BigDecimal price) {
 		this.price = price;
 	}
 

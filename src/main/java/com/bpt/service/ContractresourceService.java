@@ -1,14 +1,18 @@
 package com.bpt.service;
 
+import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
+
 import javax.persistence.criteria.CriteriaBuilder;
 import javax.persistence.criteria.CriteriaQuery;
 import javax.persistence.criteria.Predicate;
 import javax.persistence.criteria.Root;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
+
 import com.bpt.entity.Commodity;
 import com.bpt.entity.Contract;
 import com.bpt.entity.ContractStatus;
@@ -74,7 +78,7 @@ public class ContractresourceService {
 		return contractresourceRepository.findActiveCounterPartyResource(Role, commodity, activeStatusList);
 	}
 
-	public Double findCounterPartyAmnout(Contractresource contractresource) {
+	public BigDecimal findCounterPartyAmnout(Contractresource contractresource) {
 		return contractresourceRepository.findCounterPartyAmnout(contractresource.getId());
 	}
 
@@ -126,20 +130,20 @@ public class ContractresourceService {
 
 		});
 	}
- 
+
 	public String findResourceRef(Contract contract, Commodity commodity) {
 
 		String resourceRef = "";
 		if(contract.getRoleId()!=null&&contract.getRoleId().getId()==ItemConstants.ITEM_BUYER){
 			String findResourceRef = contract.getContractId() + commodity.getShortName();
-	
+
 			String maxRef = contractresourceRepository.findforResourceRef(contract, commodity);
-	
+
 			String num = "";
-	
+
 			if (maxRef != null && maxRef.length() > 2) {
 				num = maxRef.substring(maxRef.length() - 2, maxRef.length());
-	
+
 				if (num != null && NumberUtils.isIntegerNumber(num)) {
 					int runningnum = NumberUtils.parseInt(num);
 					runningnum = runningnum + 1;
@@ -151,16 +155,16 @@ public class ContractresourceService {
 					num = "02";
 				}
 			}
-			
+
 			resourceRef = findResourceRef + num;
 		}else{
 			String findResourceRef = contract.getContractId();
 			String maxRef = contractresourceRepository.findforResourceRef(contract);
 			String num = "01";
-			
+
 			if (maxRef != null && maxRef.length() > 2) {
 				num = maxRef.substring(maxRef.length() - 2, maxRef.length());
-	
+
 				if (num != null && NumberUtils.isIntegerNumber(num)) {
 					int runningnum = NumberUtils.parseInt(num);
 					runningnum = runningnum + 1;

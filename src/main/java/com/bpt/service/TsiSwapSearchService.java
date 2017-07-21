@@ -1,5 +1,6 @@
 package com.bpt.service;
 
+import java.math.BigDecimal;
 import java.text.SimpleDateFormat;
 import java.util.List;
 
@@ -19,9 +20,9 @@ public class TsiSwapSearchService {
 	private JdbcTemplate jdbcTemplate;
 
 	public List<TsiSwapResponse> findTsiSwapBySql(TsiSwapRequest tsiSwapRequest) {
-		RowMapper<TsiSwapResponse> rowMappernew = 
+		RowMapper<TsiSwapResponse> rowMappernew =
 				new BeanPropertyRowMapper<TsiSwapResponse>(TsiSwapResponse.class);
-		
+
 		String sql = "SELECT tmp.id tsiSwapId, tmp.swap_value tsiSwapValue, tmp.swap_date tsiSwapDate "
 				+ " FROM tsi_swap tmp"
 				+ " WHERE 1=1 ";
@@ -29,24 +30,24 @@ public class TsiSwapSearchService {
 		// 添加搜索条件
 		if (tsiSwapRequest != null) {
 			SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM");
-			
+
 			if (tsiSwapRequest.getTsiSwapValueMax() != null)
 				sql += "and tmp.swap_value <= "+ tsiSwapRequest.getTsiSwapValueMax() +" ";
 
 			if (tsiSwapRequest.getTsiSwapValueMin() != null)
 				sql += "and tmp.swap_value >= "+ tsiSwapRequest.getTsiSwapValueMin() +" ";
-			
+
 			if (tsiSwapRequest.getTsiSwapDateStart() != null)
 				sql += "and DATE_FORMAT(tmp.swap_date, '%Y-%m') >= "+ sdf.format(tsiSwapRequest.getTsiSwapDateStart()) +" ";
 
 			if (tsiSwapRequest.getTsiSwapDateEnd() != null)
 				sql += "and DATE_FORMAT(tmp.swap_date, '%Y-%m') <= "+ sdf.format(tsiSwapRequest.getTsiSwapDateEnd()) +" ";
 		}
-		
+
 		return jdbcTemplate.query(sql, rowMappernew);
 	}
 
-	public Double avgTsiSwapBySql(TsiSwapRequest tsiSwapRequest) {
+	public BigDecimal avgTsiSwapBySql(TsiSwapRequest tsiSwapRequest) {
 		String sql = "SELECT AVG(tmp.swap_value) "
 				+ " FROM tsi_swap tmp"
 				+ " WHERE 1=1 ";
@@ -54,20 +55,20 @@ public class TsiSwapSearchService {
 		// 添加搜索条件
 		if (tsiSwapRequest != null) {
 			SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM");
-			
+
 			if (tsiSwapRequest.getTsiSwapValueMax() != null)
 				sql += "and tmp.swap_value <= "+ tsiSwapRequest.getTsiSwapValueMax() +" ";
 
 			if (tsiSwapRequest.getTsiSwapValueMin() != null)
 				sql += "and tmp.swap_value >= "+ tsiSwapRequest.getTsiSwapValueMin() +" ";
-			
+
 			if (tsiSwapRequest.getTsiSwapDateStart() != null)
 				sql += "and DATE_FORMAT(tmp.swap_date, '%Y-%m') >= "+ sdf.format(tsiSwapRequest.getTsiSwapDateStart()) +" ";
 
 			if (tsiSwapRequest.getTsiSwapDateEnd() != null)
 				sql += "and DATE_FORMAT(tmp.swap_date, '%Y-%m') <= "+ sdf.format(tsiSwapRequest.getTsiSwapDateEnd()) +" ";
 		}
-		
-		return jdbcTemplate.queryForObject(sql, Double.class);
+
+		return jdbcTemplate.queryForObject(sql, BigDecimal.class);
 	}
 }

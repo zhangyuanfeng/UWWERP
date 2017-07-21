@@ -546,7 +546,7 @@ public class AddLCWindow extends Window implements AddLC {
 		LCAmountValue.setRequired(true);
 		LCAmountValue.setRequiredError("L/C Amount can not be null.");
 		LCAmountValue.addValidator(new RegexpValidator("^[-+]?[0-9]+(.\\d{0,3})?$",
-				"The L/C Amount is a Double and has 1-3 decimal places."));
+				"The L/C Amount is a BigDecimal and has 1-3 decimal places."));
 		// LCAmountValue.setEnabled(false);
 		LCAmountValue.setValue("0");
 
@@ -579,7 +579,7 @@ public class AddLCWindow extends Window implements AddLC {
 		PositiveToleranceValue.setRequired(true);
 		PositiveToleranceValue.setRequiredError("Amount Positive Tolerance can not be null.");
 		PositiveToleranceValue.addValidator(new RegexpValidator("^[-+]?[0-9]+(.\\d{0,3})?$",
-				"The Positive Tolerance is a Double and has 1-3 decimal places."));
+				"The Positive Tolerance is a BigDecimal and has 1-3 decimal places."));
 		PositiveToleranceValue.setWidth("50px");
 
 		PositiveToleranceValue.addValueChangeListener(e -> {
@@ -607,7 +607,7 @@ public class AddLCWindow extends Window implements AddLC {
 		NegativeToleranceValue.setRequired(true);
 		NegativeToleranceValue.setRequiredError("Amount Negative Tolerance can not be null.");
 		NegativeToleranceValue.addValidator(new RegexpValidator("^[-+]?[0-9]+(.\\d{0,3})?$",
-				"The Negative Tolerance is a Double and has 1-3 decimal places."));
+				"The Negative Tolerance is a BigDecimal and has 1-3 decimal places."));
 		NegativeToleranceValue.setWidth("50px");
 
 		NegativeToleranceValue.addValueChangeListener(e -> {
@@ -717,7 +717,7 @@ public class AddLCWindow extends Window implements AddLC {
 		AnnualInterestRateValue.addStyleName("erp-form-control");
 		AnnualInterestRateValue.setRequiredError("Usance interest rate per annum can not be null.");
 		AnnualInterestRateValue.addValidator(new RegexpValidator("^[-+]?[0-9]+(.\\d{0,3})?$",
-				"The Usance interest rate per annum is a Double and has 1-3 decimal places."));
+				"The Usance interest rate per annum is a BigDecimal and has 1-3 decimal places."));
 
 		AnnualInterestRateValue.addValueChangeListener(e -> {
 			try {
@@ -1230,13 +1230,13 @@ public class AddLCWindow extends Window implements AddLC {
 		}
 		lc.setPlaceOfExpiry((Place) PlaceOfExpiryValue.getValue());
 		if (LCAmountValue != null && !LCAmountValue.isEmpty())
-			lc.setLcAmount(new Double(LCAmountValue.getValue()));
+			lc.setLcAmount(new BigDecimal(LCAmountValue.getValue()));
 		if (UsanceDaysValue != null && !UsanceDaysValue.isEmpty())
 			lc.setUsanceDays(new Integer(UsanceDaysValue.getValue()));
 		if (PositiveToleranceValue != null && !PositiveToleranceValue.isEmpty())
-			lc.setPositiveTolerance(new Double(PositiveToleranceValue.getValue()));
+			lc.setPositiveTolerance(new BigDecimal(PositiveToleranceValue.getValue()));
 		if (NegativeToleranceValue != null && !NegativeToleranceValue.isEmpty())
-			lc.setNegativeTolerance(new Double(NegativeToleranceValue.getValue()));
+			lc.setNegativeTolerance(new BigDecimal(NegativeToleranceValue.getValue()));
 		if (DocPresentationDaysValue != null && !DocPresentationDaysValue.isEmpty())
 			lc.setDocPresentationDays(new Integer(DocPresentationDaysValue.getValue()));
 		lc.setPresentation((String) PresentationValue.getValue());
@@ -1245,7 +1245,7 @@ public class AddLCWindow extends Window implements AddLC {
 		lc.setTranshipmentAllowed((String) TranshipmentAllowedValue.getValue());
 		lc.setLcAmountCalculation(LCAmountCalculationValue.getValue());
 		if (AnnualInterestRateValue.getValue() != null)
-			lc.setAnnualInterestRate(NumberUtils.parseDouble(AnnualInterestRateValue.getValue()));
+			lc.setAnnualInterestRate(new BigDecimal(AnnualInterestRateValue.getValue()));
 		lc.setLcReference(LCReferenceValue.getValue());
 		lc.setLcShortDesc(LCDescValue.getValue());
 		lc.setLatestShipmentDate(LatestShipmentDateValue.getValue());
@@ -1372,11 +1372,11 @@ public class AddLCWindow extends Window implements AddLC {
 					sb.append("0.00");
 				
 				if (elementData.getPositiveTolerance() != null)
-					sb.append(" ").append("+").append(NumberUtils.doubleToString(elementData.getPositiveTolerance()))
+					sb.append(" ").append("+").append(NumberUtils.bigDecimalToString(elementData.getPositiveTolerance()))
 							.append("%");
 				if (elementData.getNegativeTolerance() != null)
 					sb.append(elementData.getPositiveTolerance() == null ? " " : "/").append("-")
-							.append(NumberUtils.doubleToString(elementData.getNegativeTolerance())).append("%");
+							.append(NumberUtils.bigDecimalToString(elementData.getNegativeTolerance())).append("%");
 
 				return new Label(sb.toString());
 
@@ -1453,7 +1453,7 @@ public class AddLCWindow extends Window implements AddLC {
 			for (LcResourceMapping lcresource : LcResourceMappingList) {
 				BigDecimal amount = new BigDecimal(0);
 				if (lcresource.getAmount() != null)
-					amount = new BigDecimal(lcresource.getAmount());
+					amount = lcresource.getAmount();
 
 				totalAmount = totalAmount.add(amount);
 
@@ -1477,7 +1477,7 @@ public class AddLCWindow extends Window implements AddLC {
 		if (LatestShipmentDateValue.getValue() == null)
 			LatestShipmentDateValue.setValue(first);
 
-		String sMoney = NumberUtils.numberToString(totalAmount.doubleValue());
+		String sMoney = totalAmount.toString();
 		LCAmountValue.setValue(sMoney);
 	}
 
@@ -1566,9 +1566,9 @@ public class AddLCWindow extends Window implements AddLC {
 		if (lc.getUsanceDays() != null)
 			UsanceDaysValue.setValue(lc.getUsanceDays().toString());
 		if (lc.getPositiveTolerance() != null)
-			PositiveToleranceValue.setValue(NumberUtils.doubleToString(lc.getPositiveTolerance()));
+			PositiveToleranceValue.setValue(NumberUtils.bigDecimalToString(lc.getPositiveTolerance()));
 		if (lc.getNegativeTolerance() != null)
-			NegativeToleranceValue.setValue(NumberUtils.doubleToString(lc.getNegativeTolerance()));
+			NegativeToleranceValue.setValue(NumberUtils.bigDecimalToString(lc.getNegativeTolerance()));
 		if (lc.getDocPresentationDays() != null)
 			DocPresentationDaysValue.setValue(lc.getDocPresentationDays().toString());
 		PresentationValue.setValue(lc.getPresentation());
@@ -1576,7 +1576,7 @@ public class AddLCWindow extends Window implements AddLC {
 		PartialShipmentAllowedValue.setValue(lc.getPartialShipmentAllowed());
 		TranshipmentAllowedValue.setValue(lc.getTranshipmentAllowed());
 		LCAmountCalculationValue.setValue(lc.getLcAmountCalculation());
-		AnnualInterestRateValue.setValue(NumberUtils.doubleToString(lc.getAnnualInterestRate()));
+		AnnualInterestRateValue.setValue(NumberUtils.bigDecimalToString(lc.getAnnualInterestRate()));
 		LCReferenceValue.setValue(lc.getLcReference());
 		LCDescValue.setValue(lc.getLcShortDesc());
 		LatestShipmentDateValue.setValue(lc.getLatestShipmentDate());

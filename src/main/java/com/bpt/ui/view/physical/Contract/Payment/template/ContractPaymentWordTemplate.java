@@ -188,10 +188,10 @@ public class ContractPaymentWordTemplate implements ContractPaymentTemplate {
             }
             
             BigDecimal percentage = new BigDecimal(0);
-            if (contractInvoice.getAmount() != null && contractInvoice.getAmount().doubleValue() != 0 
-            		&& contractPaymentDetail.getAmount() != null && contractPaymentDetail.getAmount().doubleValue() != 0) {
-            	percentage = new BigDecimal(contractPaymentDetail.getAmount()).multiply(new BigDecimal(100))
-                    	.divide(new BigDecimal(contractInvoice.getAmount()), 2, BigDecimal.ROUND_HALF_UP);
+            if (contractInvoice.getAmount() != null && contractInvoice.getAmount().compareTo(new BigDecimal("0")) != 0 
+            		&& contractPaymentDetail.getAmount() != null && contractPaymentDetail.getAmount().compareTo(new BigDecimal("0")) != 0) {
+            	percentage = contractPaymentDetail.getAmount().multiply(new BigDecimal(100))
+                    	.divide(contractInvoice.getAmount(), 2, BigDecimal.ROUND_HALF_UP);
             	
                 if (percentage.compareTo(new BigDecimal(1)) >= 0) {
                 	percentage = percentage.setScale(0, BigDecimal.ROUND_HALF_UP);
@@ -268,15 +268,13 @@ public class ContractPaymentWordTemplate implements ContractPaymentTemplate {
         	
         	List<Ladingbill> blList = blListMap.get(contractresource.getId());
         	if (blList.size() > 0) {
-        		quantity.append(quantity.length() == 0 ? "" : "\r\n")
-        		.append(contractresource.getResourceRef()).append(" ");
+        		quantity.append(quantity.length() == 0 ? "" : "\r\n").append(contractresource.getResourceRef()).append(" ");
         		
         		int index = 0;
         		String date = "";
         		for (Ladingbill bl : blList) {
         			if (bl.getWeight() != null) {
-        				quantity.append(index == 0 ? "" : " /")
-                		.append(df.format(bl.getWeight())).append(uint);
+        				quantity.append(index == 0 ? "" : " /").append(df.format(bl.getWeight())).append(uint);
         				
         				index ++;
         			}

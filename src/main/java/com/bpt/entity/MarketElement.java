@@ -1,15 +1,25 @@
 package com.bpt.entity;
 
 import java.io.Serializable;
-import javax.persistence.*;
+import java.math.BigDecimal;
+import java.util.Date;
+
+import javax.persistence.Column;
+import javax.persistence.Entity;
+import javax.persistence.FetchType;
+import javax.persistence.GeneratedValue;
+import javax.persistence.GenerationType;
+import javax.persistence.Id;
+import javax.persistence.JoinColumn;
+import javax.persistence.ManyToOne;
+import javax.persistence.NamedQuery;
+import javax.persistence.Table;
 
 import com.bpt.aop.history.BaseEntity;
 
-import java.util.Date;
-
 /**
  * The persistent class for the place database table.
- * 
+ *
  */
 @Entity
 @Table(name = "market_element_data")
@@ -26,7 +36,7 @@ public class MarketElement implements Serializable, BaseEntity {
 	private PriceIndex element;
 
 	@Column(name = "element_value")
-	private Double value;
+	private BigDecimal value;
 
 	@Column(name = "element_date")
 	private Date date;
@@ -34,7 +44,7 @@ public class MarketElement implements Serializable, BaseEntity {
 	public MarketElement() {
 	}
 
-	public MarketElement(PriceIndex element, Double value, Date date) {
+	public MarketElement(PriceIndex element, BigDecimal value, Date date) {
 		super();
 		this.element = element;
 		this.value = value;
@@ -57,11 +67,11 @@ public class MarketElement implements Serializable, BaseEntity {
 		this.element = element;
 	}
 
-	public Double getValue() {
+	public BigDecimal getValue() {
 		return value;
 	}
 
-	public void setValue(Double value) {
+	public void setValue(BigDecimal value) {
 		this.value = value;
 	}
 

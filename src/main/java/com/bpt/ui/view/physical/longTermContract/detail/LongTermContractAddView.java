@@ -1,5 +1,6 @@
 package com.bpt.ui.view.physical.longTermContract.detail;
 
+import java.math.BigDecimal;
 import java.util.Date;
 import java.util.List;
 
@@ -410,7 +411,7 @@ public class LongTermContractAddView extends CustomComponent implements BaseView
 		quantityTxt.setRequired(true);
 		quantityTxt.setRequiredError("Quantity can not be null.");
 		quantityTxt.addValidator(new RegexpValidator("^(\\-?)\\d{1,10}(.\\d{0,2})?$",
-				"The Quantity is a Double and has 1-2 decimal places."));
+				"The Quantity is a BigDecimal and has 1-2 decimal places."));
 		quantityTxt.addValueChangeListener(e -> {
 			try {
 				quantityTxt.validate();
@@ -587,7 +588,7 @@ public class LongTermContractAddView extends CustomComponent implements BaseView
 			if (contractExpiredDateField.getValue() != null)
 				longTermContract.setContractExpiredDate(contractExpiredDateField.getValue());
 			
-			longTermContract.setQuantity(NumberUtils.parseDouble(quantityTxt.getValue()));
+			longTermContract.setQuantity(new BigDecimal(quantityTxt.getValue()));
 			
 			if (quantityUnitBox.getValue() != null)
 				longTermContract.setQuantityUnit((Item) quantityUnitBox.getValue());

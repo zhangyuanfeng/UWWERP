@@ -1,5 +1,6 @@
 package com.bpt.ui.view.physical.Contract.MainDetail;
 
+import java.math.BigDecimal;
 import java.sql.Timestamp;
 import java.text.DateFormat;
 import java.text.SimpleDateFormat;
@@ -69,6 +70,7 @@ import com.bpt.service.UserService;
 import com.bpt.ui.component.ERPPanel;
 import com.bpt.ui.component.MessageBox;
 import com.bpt.ui.view.physical.Contract.ContractView;
+import com.bpt.util.FormatUtil;
 import com.bpt.util.FtpFileReceiver;
 import com.bpt.util.NotificationUtil;
 import com.bpt.util.NumberUtils;
@@ -535,9 +537,9 @@ public class ContractDetaiAmendView extends CustomComponent {
 			Contractresource resourceItem = new Contractresource();
 			addShipPartyWindow.setWidth("1000");
 			resourceItem.setContract(contract);
-			resourceItem.setQuantity((double) 0);
-			resourceItem.setTolerancePlus(10.0);
-			resourceItem.setToleranceMinus(10.0);
+			resourceItem.setQuantity(new BigDecimal("0"));
+			resourceItem.setTolerancePlus(new BigDecimal("10.0"));
+			resourceItem.setToleranceMinus(new BigDecimal("10.0"));
 			addShipPartyWindow.initNewData(resourceItem);
 			UI.getCurrent().addWindow(addShipPartyWindow);
 		});
@@ -2061,7 +2063,7 @@ public class ContractDetaiAmendView extends CustomComponent {
 
 				Label Quantity = new Label("Quantity:");
 				Quantity.addStyleName("erp-control-label");
-				Label QuantityValue = new Label(NumberUtils.doubleToString(new Double(resourceItem.getQuantity())));
+				Label QuantityValue = new Label(FormatUtil.formatBigDecimal(resourceItem.getQuantity()));
 				QuantityValue.addStyleName("erp-form-control");
 
 				String quantityTxt = resourceItem.getQuantity().toString();
@@ -2077,12 +2079,12 @@ public class ContractDetaiAmendView extends CustomComponent {
 				Label Tolerance = new Label();
 				Tolerance.setContentMode(ContentMode.HTML);
 
-				txt = "+" + new Double(resourceItem.getTolerancePlus()).toString() + "%/-"
-						+ new Double(resourceItem.getToleranceMinus()).toString() + "%";
+				txt = "+" + FormatUtil.formatBigDecimal(resourceItem.getTolerancePlus()) + "%/-"
+						+ FormatUtil.formatBigDecimal(resourceItem.getToleranceMinus()) + "%";
 				amendTxt = "";
 				if (amendResource != null) {
-					amendTxt = "+" + new Double(amendResource.getTolerancePlus()).toString() + "%/-"
-							+ new Double(amendResource.getToleranceMinus()).toString() + "%";
+					amendTxt = "+" + FormatUtil.formatBigDecimal(amendResource.getTolerancePlus()) + "%/-"
+							+ FormatUtil.formatBigDecimal(amendResource.getToleranceMinus()) + "%";
 				}
 				Tolerance.setValue(this.getAmend(txt, amendTxt));
 
@@ -3090,12 +3092,12 @@ public class ContractDetaiAmendView extends CustomComponent {
 				// ************* Line 2 *****************
 				Label Quantity = new Label("Quantity:");
 				Quantity.addStyleName("erp-control-label");
-				Label QuantityValue = new Label(NumberUtils.doubleToString(new Double(resourceItem.getQuantity())));
+				Label QuantityValue = new Label(FormatUtil.formatBigDecimal(resourceItem.getQuantity()));
 				QuantityValue.addStyleName("erp-form-control");
 				Label Tolerance = new Label("+" + resourceItem.getTolerancePlus() == null ? "0"
-						: NumberUtils.doubleToString(new Double(resourceItem.getTolerancePlus())) + "%/-"
+						: FormatUtil.formatBigDecimal(resourceItem.getTolerancePlus()) + "%/-"
 								+ resourceItem.getToleranceMinus() == null ? "0"
-										: NumberUtils.doubleToString(new Double(resourceItem.getToleranceMinus()))
+										: FormatUtil.formatBigDecimal(resourceItem.getToleranceMinus())
 												+ "%");
 				Tolerance.addStyleName("erp-form-control");
 
@@ -3590,7 +3592,7 @@ public class ContractDetaiAmendView extends CustomComponent {
 
 	public void deleteContractResource(Contractresource resourceItem) {
 
-		Double useAmount = contractresourceService.findCounterPartyAmnout(resourceItem.getCounterpartyResource());
+		BigDecimal useAmount = contractresourceService.findCounterPartyAmnout(resourceItem.getCounterpartyResource());
 		if (useAmount != null) {
 			Notification.show("This Resouce has been allocated, Cannot be delete!");
 		} else {
@@ -3599,11 +3601,11 @@ public class ContractDetaiAmendView extends CustomComponent {
 			contractresourcePriceService.deleteByContractResource(resourceItem);
 			contractresourceService.delete(resourceItem);
 			if (resourceItem.getCounterpartyResource() != null) {
-				Double CTuseAmount = contractresourceService
+				BigDecimal CTuseAmount = contractresourceService
 						.findCounterPartyAmnout(resourceItem.getCounterpartyResource());
 				if (CTuseAmount != null) {
 					resourceItem.getCounterpartyResource()
-							.setBalQty(resourceItem.getCounterpartyResource().getQuantity() - CTuseAmount);
+							.setBalQty(resourceItem.getCounterpartyResource().getQuantity().subtract(CTuseAmount));
 				} else {
 					resourceItem.getCounterpartyResource()
 							.setBalQty(resourceItem.getCounterpartyResource().getQuantity());
@@ -3720,55 +3722,7 @@ public class ContractDetaiAmendView extends CustomComponent {
 	 * @param property
 	 * @return
 	 */
-	// private String getTxtValue(Contract contract,String property){
-	// if (contract==null){
-	// return "";
-	// }
-	// SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
-	// PropertyDescriptor descriptor =
-	// BeanUtils.getPropertyDescriptor(Contract.class, property);
-	// try {
-	// Object value = descriptor.getReadMethod().invoke(contract);
-	// Class<?> type = descriptor.getPropertyType();
-	// if (value!=null){
-	//
-	// switch (type.getSimpleName()) {
-	// case "String": {
-	// return (String)value;
-	// }
-	// case "int":{
-	// return ""+(int)value;
-	// }
-	// case "Integer": {
-	// return ((Integer)value).toString();
-	// }
-	// case "double":{
-	// return ""+(double)value;
-	// }
-	// case "Double": {
-	// return ((Double)value).toString();
-	// }
-	// case "long":{
-	// return ""+(long)value;
-	// }
-	// case "Long": {
-	// return ((Long)value).toString();
-	// }
-	// case "Date": {
-	// return sdf.format((Date)value);
-	// }
-	// default:{
-	// return value.toString();
-	// }
-	// }
-	// }
-	//
-	// } catch (IllegalAccessException | IllegalArgumentException |
-	// InvocationTargetException e) {
-	// e.printStackTrace();
-	// }
-	// return "";
-	// }
+	
 	@SuppressWarnings("unchecked")
 	public Boolean checkPrice() {
 		if (commodityLayout == null || commodityLayout.getComponentCount() == 0) {

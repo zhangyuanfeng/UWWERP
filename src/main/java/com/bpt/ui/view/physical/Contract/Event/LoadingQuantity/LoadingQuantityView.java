@@ -1,5 +1,6 @@
 package com.bpt.ui.view.physical.Contract.Event.LoadingQuantity;
 
+import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -69,21 +70,18 @@ public class LoadingQuantityView extends AbstractEventView implements BaseView {
 
 	public void updateLadingbill() {
 		// 计算提单占用量
-		Map<Ladingbill, Double> map = new HashMap<>();
+		Map<Ladingbill, BigDecimal> map = new HashMap<>();
 		for (LoadingQuantityCard card : cards) {
 			List<BLMapping> mappings = card.getAllBLMappings();
 			for (BLMapping mapping : mappings) {
 				Ladingbill ladingbill = mapping.getParentBL();
-				Double value = mapping.getChildBL().getWeight();
+				BigDecimal value = mapping.getChildBL().getWeight();
 				if (map.containsKey(ladingbill)) {
-					map.put(ladingbill, map.get(ladingbill) + value);
+					map.put(ladingbill, map.get(ladingbill).add(value));
 				} else {
 					map.put(ladingbill, value);
 				}
 			}
-		}
-		for (Entry<Ladingbill, Double> entry : map.entrySet()) {
-			System.out.println(entry.getKey().getBlRef() + " " + entry.getValue());
 		}
 		// 更新每个卡片中的提单占用量
 		for (LoadingQuantityCard card : cards) {

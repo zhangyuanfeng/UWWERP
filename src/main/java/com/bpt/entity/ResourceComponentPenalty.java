@@ -1,5 +1,7 @@
 package com.bpt.entity;
 
+import java.math.BigDecimal;
+
 import javax.persistence.Column;
 import javax.persistence.Entity;
 import javax.persistence.FetchType;
@@ -13,21 +15,21 @@ import javax.persistence.Table;
 @Entity
 @Table(name = "resource_component_penalty")
 public class ResourceComponentPenalty {
-	
+
 	@Id
 	@GeneratedValue(strategy = GenerationType.AUTO)
 	private Integer id;
-	
+
 	@ManyToOne(fetch = FetchType.EAGER)
 	@JoinColumn(name = "resource_component_id")
 	private ResourceComponent resourceComponent;
-	
+
 	@Column(name = "greater_than")
-	private Double greaterThan;
-	
+	private BigDecimal greaterThan;
+
 	@Column(name = "less_than")
-	private Double lessThan;
-	
+	private BigDecimal lessThan;
+
 	private String detail;
 
 	public Integer getId() {
@@ -46,19 +48,19 @@ public class ResourceComponentPenalty {
 		this.resourceComponent = resourceComponent;
 	}
 
-	public Double getGreaterThan() {
+	public BigDecimal getGreaterThan() {
 		return greaterThan;
 	}
 
-	public void setGreaterThan(Double greaterThan) {
+	public void setGreaterThan(BigDecimal greaterThan) {
 		this.greaterThan = greaterThan;
 	}
 
-	public Double getLessThan() {
+	public BigDecimal getLessThan() {
 		return lessThan;
 	}
 
-	public void setLessThan(Double lessThan) {
+	public void setLessThan(BigDecimal lessThan) {
 		this.lessThan = lessThan;
 	}
 
@@ -69,6 +71,6 @@ public class ResourceComponentPenalty {
 	public void setDetail(String detail) {
 		this.detail = detail;
 	}
-	
-	
+
+
 }

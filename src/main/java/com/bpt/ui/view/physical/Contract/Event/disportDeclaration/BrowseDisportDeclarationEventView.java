@@ -1,5 +1,6 @@
 package com.bpt.ui.view.physical.Contract.Event.disportDeclaration;
 
+import java.math.BigDecimal;
 import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -70,7 +71,7 @@ public class BrowseDisportDeclarationEventView extends Window {
 		}
 
 		// 提单总量
-		Double loadTotalQty = blResourceMappingService.getLoadTotalQty(resource);
+		BigDecimal loadTotalQty = blResourceMappingService.getLoadTotalQty(resource);
 
 		// 设置资源信息
 		resoruceInfoCard.init(resource, loadTotalQty, ship);

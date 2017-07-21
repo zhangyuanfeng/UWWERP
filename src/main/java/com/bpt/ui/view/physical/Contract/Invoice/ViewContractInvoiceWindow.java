@@ -1,5 +1,6 @@
 package com.bpt.ui.view.physical.Contract.Invoice;
 
+import java.math.BigDecimal;
 import java.text.DecimalFormat;
 import java.text.SimpleDateFormat;
 import java.util.Iterator;
@@ -426,19 +427,19 @@ public class ViewContractInvoiceWindow extends Window {
 			Label costDetail = new Label(contractCost.getDetail());
 			Label counterParty = new Label(contractCost.getCompany().getCompanyCode());
 
-			Double amountValue = contractCost.getAmount() == null ? 0D : contractCost.getAmount();
+			BigDecimal amountValue = contractCost.getAmount() == null ? new BigDecimal("0") : contractCost.getAmount();
 			Label amount = new Label(df.format(amountValue));
 
-			Double bal = contractCost.getAmount()
-					- contractInvoiceDetailService.findTotalInvoiceAmountByContractCost(contractCost);
+			BigDecimal bal = contractCost.getAmount().subtract(
+					contractInvoiceDetailService.findTotalInvoiceAmountByContractCost(contractCost));
 			Label balAmount = new Label(df.format(bal));
 
-			Double pg = invoiceDetail.getPercentage() == null ? 0D : invoiceDetail.getPercentage();
+			BigDecimal pg = invoiceDetail.getPercentage() == null ? new BigDecimal("0") : invoiceDetail.getPercentage();
 			Label percentage = new Label(df.format(pg));
 
 			Label currency = new Label(contractCost.getCurrency().getName());
 
-			Double payAmountValue = invoiceDetail.getAmount() == null ? 0D : invoiceDetail.getAmount();
+			BigDecimal payAmountValue = invoiceDetail.getAmount() == null ? new BigDecimal("0") : invoiceDetail.getAmount();
 			Label payAmount = new Label(df.format(payAmountValue));
 
 			Object costId = null;
@@ -481,7 +482,7 @@ public class ViewContractInvoiceWindow extends Window {
 		}
 		table.setPageLength(table.getItemIds().size());
 
-		Double amount = contractInvoice.getAmount();
+		BigDecimal amount = contractInvoice.getAmount();
 		SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
 		// AmountValue.setValue(amount.toString());
 		InvoiceRefValue.setValue(contractInvoice.getInvoiceRef());

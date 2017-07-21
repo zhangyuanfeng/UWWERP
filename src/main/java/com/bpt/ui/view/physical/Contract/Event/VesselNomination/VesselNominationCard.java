@@ -1,6 +1,7 @@
 package com.bpt.ui.view.physical.Contract.Event.VesselNomination;
 
 import java.io.ByteArrayInputStream;
+import java.math.BigDecimal;
 import java.sql.Timestamp;
 import java.util.Date;
 import java.util.HashSet;
@@ -221,13 +222,13 @@ public class VesselNominationCard extends CustomComponent implements ShipSubmitA
 		if (demurrageRateValue.getValue() == null || demurrageRateValue.getValue().equals(""))
 			contractShipmentEvent.setDemurrageRate(null);
 		else
-			contractShipmentEvent.setDemurrageRate(Double.valueOf(demurrageRateValue.getValue()));
+			contractShipmentEvent.setDemurrageRate(new BigDecimal(demurrageRateValue.getValue()));
 
 		// insured amount
 		if (insuredAmountValue.getValue() == null || insuredAmountValue.getValue().equals(""))
 			contractShipmentEvent.setInsuredAmount(null);
 		else
-			contractShipmentEvent.setInsuredAmount(Double.valueOf(insuredAmountValue.getValue()));
+			contractShipmentEvent.setInsuredAmount(new BigDecimal(insuredAmountValue.getValue()));
 
 		// insurance Cover
 		if (insuranceCoverValue.getValue() != null)
@@ -262,10 +263,10 @@ public class VesselNominationCard extends CustomComponent implements ShipSubmitA
 				 event.setVessel((Ship)shipValue.getValue());
 			 }
 			 if(demurrageRateValue.getValue() != null){
-				 event.setDemurrageRate(new Double(demurrageRateValue.getValue()));
+				 event.setDemurrageRate(new BigDecimal(demurrageRateValue.getValue()));
 			 }
 			 if(insuredAmountValue.getValue() != null){
-				 event.setInsuredAmount(new Double(insuredAmountValue.getValue()));
+				 event.setInsuredAmount(new BigDecimal(insuredAmountValue.getValue()));
 			 }
 			 if(insuranceCoverValue.getValue() != null){
 				 event.setInsuranceCover((Item)insuranceCoverValue.getValue());
@@ -399,7 +400,7 @@ public class VesselNominationCard extends CustomComponent implements ShipSubmitA
 		demurrageRateValue.addStyleName("erp-form-control");
 		mainInfo.addComponent(demurrageRateValue, 1, 1);
 		demurrageRateValue.addValidator(new RegexpValidator("^\\d{1,10}(.\\d{0,3})?$",
-				"Demurrage Rate is a Double and has 1-3 decimal places."));
+				"Demurrage Rate is a BigDecimal and has 1-3 decimal places."));
 		demurrageRateValue.addValueChangeListener(e -> {
 			try {
 				demurrageRateValue.validate();
@@ -611,7 +612,7 @@ public class VesselNominationCard extends CustomComponent implements ShipSubmitA
 
 		// BE-596 phyiscal项目下insurance增加一个pre-insurance的sheet
 		Item insuranceCover = contractShipmentEvent.getInsuranceCover();
-		Double insuredAmount = contractShipmentEvent.getInsuredAmount();
+		BigDecimal insuredAmount = contractShipmentEvent.getInsuredAmount();
 
 		if ((insuranceCover != null && insuranceCover.getId() != null) || insuredAmount != null) {
 			PreInsurance preInsurance = preInsuranceService.findByResourceAndVessel(resource,
@@ -727,13 +728,13 @@ public class VesselNominationCard extends CustomComponent implements ShipSubmitA
 		}
 		
 		if(contractShipmentEvent.getDemurrageRate() != null){
-			demurrageRateValue.setValue(NumberUtils.doubleToString(contractShipmentEvent.getDemurrageRate()));
+			demurrageRateValue.setValue(NumberUtils.bigDecimalToString(contractShipmentEvent.getDemurrageRate()));
 		}else{
 			demurrageRateValue.setValue("");
 		}
 		
 		if(contractShipmentEvent.getInsuredAmount() != null){
-			insuredAmountValue.setValue(NumberUtils.doubleToString(contractShipmentEvent.getInsuredAmount()));
+			insuredAmountValue.setValue(NumberUtils.bigDecimalToString(contractShipmentEvent.getInsuredAmount()));
 		}else{
 			insuredAmountValue.setValue("");
 		}

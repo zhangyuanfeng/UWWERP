@@ -1,6 +1,7 @@
 package com.bpt.ui.view.physical.longTermContract.detail;
 
 import java.io.ByteArrayInputStream;
+import java.math.BigDecimal;
 import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.HashMap;
@@ -45,6 +46,7 @@ import com.bpt.ui.component.MessageBox;
 import com.bpt.ui.view.physical.intention.IntentionView;
 import com.bpt.ui.view.physical.longTermContract.LongTermContractView;
 import com.bpt.util.ERPPanel;
+import com.bpt.util.FormatUtil;
 import com.bpt.util.FtpFileReceiver;
 import com.bpt.util.NotificationUtil;
 import com.bpt.util.NumberUtils;
@@ -675,7 +677,7 @@ public class LongTermContractDetailView extends CustomComponent {
 		quantityTxt.setRequired(true);
 		quantityTxt.setRequiredError("Quantity can not be null.");
 		quantityTxt.addValidator(new RegexpValidator("^(\\-?)\\d{1,10}(.\\d{0,2})?$",
-				"The Quantity is a Double and has 1-2 decimal places."));
+				"The Quantity is a BigDecimal and has 1-2 decimal places."));
 		quantityTxt.addValueChangeListener(e -> {
 			try {
 				quantityTxt.validate();
@@ -961,7 +963,7 @@ public class LongTermContractDetailView extends CustomComponent {
 			contractDateLabel.setValue(sdf.format(longTermContract.getContractDate()));
 		if (longTermContract.getContractExpiredDate() != null)
 			contractExpiredDateLabel.setValue(sdf.format(longTermContract.getContractExpiredDate()));
-		quantityLabel.setValue(NumberUtils.doubleToString(longTermContract.getQuantity()));
+		quantityLabel.setValue(FormatUtil.formatBigDecimal(longTermContract.getQuantity()));
 		if (longTermContract.getQuantityUnit() != null)
 			quantityUnitLabel.setValue(longTermContract.getQuantityUnit().getName());
 		if (longTermContract.getRegardAs() != null)
@@ -989,7 +991,7 @@ public class LongTermContractDetailView extends CustomComponent {
 			contractDateField.setValue(longTermContract.getContractDate());
 		if (longTermContract.getContractExpiredDate() != null)
 			contractExpiredDateField.setValue(longTermContract.getContractExpiredDate());
-		quantityTxt.setValue(NumberUtils.doubleToString(longTermContract.getQuantity()));
+		quantityTxt.setValue(longTermContract.getQuantity().toString());
 		if (longTermContract.getQuantityUnit() != null)
 			quantityUnitBox.setValue(longTermContract.getQuantityUnit());
 		if (longTermContract.getRegardAs() != null)
@@ -1026,7 +1028,7 @@ public class LongTermContractDetailView extends CustomComponent {
 		if (contractExpiredDateField.getValue() != null)
 			longTermContract.setContractExpiredDate(contractExpiredDateField.getValue());
 
-		longTermContract.setQuantity(NumberUtils.parseDouble(quantityTxt.getValue()));
+		longTermContract.setQuantity(new BigDecimal(quantityTxt.getValue()));
 
 		if (quantityUnitBox.getValue() != null)
 			longTermContract.setQuantityUnit((Item) quantityUnitBox.getValue());

@@ -153,7 +153,7 @@ public class AddInsuranceWindow extends Window {
 		ratioLayout.addComponent(ratioValue);
 		ratioValue.setRequired(true);
 		ratioValue.setRequiredError("Ratio can not be null.");
-		ratioValue.addValidator(new RegexpValidator("^[-+]?[0-9]+(.\\d{0,3})?$","The Amount is a Double and has 1-3 decimal places."));
+		ratioValue.addValidator(new RegexpValidator("^[-+]?[0-9]+(.\\d{0,3})?$","The Amount is a BigDecimal and has 1-3 decimal places."));
 		Label symbol = new Label("%");
 		ratioLayout.addComponent(symbol);
 		ratioLayout.setComponentAlignment(symbol, Alignment.MIDDLE_LEFT);
@@ -269,8 +269,8 @@ public class AddInsuranceWindow extends Window {
 				insurance.setInsuranceCost(cost.getEntity());
 			}
 //			insurance.setInsuranceCost((ContractCost) insuranceCostValue.getValue());
-			insurance.setRatio(ratioValue.getValue() == null ? new Double("0") : new Double(ratioValue.getValue()));
-			insurance.setFee(feeValue.getValue() == null ? new Double("0") : new Double(feeValue.getValue()));
+			insurance.setRatio(ratioValue.getValue() == null ? new BigDecimal("0") : new BigDecimal(ratioValue.getValue()));
+			insurance.setFee(feeValue.getValue() == null ? new BigDecimal("0") : new BigDecimal(feeValue.getValue()));
 			insurance.setPaymentDate(paymentDateValue.getValue());
 			insurance.setStatus((Item) statusValue.getValue());
 			
@@ -286,8 +286,8 @@ public class AddInsuranceWindow extends Window {
 		if (resourceCostValue.getValue() != null) {
 			ContractCostVo cost = (ContractCostVo) resourceCostValue.getValue();
 			BigDecimal amount_bd = new BigDecimal(0);
-			if (new BigDecimal(cost.getEntity().getAmount()).compareTo(new BigDecimal(0)) > 0) {
-				amount_bd = new BigDecimal(cost.getEntity().getAmount());
+			if (cost.getEntity().getAmount().compareTo(new BigDecimal(0)) > 0) {
+				amount_bd = cost.getEntity().getAmount();
 			} else {
 				return "0";
 			}
@@ -359,8 +359,8 @@ public class AddInsuranceWindow extends Window {
 		issueDateValue.setValue(insurance.getIssueDate());
 		companyValue.setValue(insurance.getCompany());
 		resourceCostValue.setValue(new ContractCostVo(insurance.getInsuranceCost()));
-		ratioValue.setValue(NumberUtils.doubleToString(insurance.getRatio()));
-		feeValue.setValue(NumberUtils.doubleToString(insurance.getFee()));
+		ratioValue.setValue(NumberUtils.bigDecimalToString(insurance.getRatio()));
+		feeValue.setValue(NumberUtils.bigDecimalToString(insurance.getFee()));
 		paymentDateValue.setValue(insurance.getPaymentDate());
 		statusValue.setValue(insurance.getStatus());
 	}
