@@ -447,7 +447,7 @@ public class ViewContractInvoiceWindow extends Window {
 			btn.addStyleName("link erp-txt-blue");
 			btn.addClickListener(e -> {
 				if (contractCost.getCostType().getItemGroup().getId() == ItemConstants.GROUP_COMODITY_COST_TYPE) {
-					ComodityCostWindows browseContractCostWindow = new ComodityCostWindows(context);
+					ComodityCostWindows browseContractCostWindow = context.getBean(ComodityCostWindows.class);
 					browseContractCostWindow.initData(contractCost);
 					browseContractCostWindow.setWidth("1000");
 					UI.getCurrent().addWindow(browseContractCostWindow);
