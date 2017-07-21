@@ -11,6 +11,7 @@ import java.util.Locale;
 import javax.annotation.PostConstruct;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.ApplicationContext;
 import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
 import org.tepi.filtertable.paged.PagedFilterTable;
@@ -34,8 +35,11 @@ import com.vaadin.ui.Button;
 import com.vaadin.ui.CustomComponent;
 import com.vaadin.ui.CustomTable;
 import com.vaadin.ui.VerticalLayout;
+import com.vaadin.ui.Window;
 import com.vaadin.ui.CustomTable.ColumnGenerator;
 import com.vaadin.ui.CustomTable.RowHeaderMode;
+import com.vaadin.ui.Window.CloseEvent;
+import com.vaadin.ui.Window.CloseListener;
 import com.vaadin.ui.DateField;
 import com.vaadin.ui.HorizontalLayout;
 import com.vaadin.ui.TextField;
@@ -52,6 +56,8 @@ public class TrustReceiptSearch extends CustomComponent {
 	private TrustReceiptService trustReceiptService;
 	@Autowired
 	private ItemService itemService;
+	@Autowired
+	private ApplicationContext context;
 
 	private BeanItemContainer<TrustReceiptResponse> container;
 
@@ -241,7 +247,7 @@ public class TrustReceiptSearch extends CustomComponent {
 				
 				Button saveDateBtn = new Button("Save Date");
 				horLayout.addComponent(saveDateBtn);
-				saveDateBtn.addStyleName("erp-btn erp-dark");
+				saveDateBtn.addStyleName("link");
 				saveDateBtn.addClickListener((e) ->{
 					TrustReceipt tr = trustReceiptService.findById(trustReceipt.getJobNo());
 					SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
@@ -256,6 +262,28 @@ public class TrustReceiptSearch extends CustomComponent {
 					
 					trustReceiptService.save(tr);
 					NotificationUtil.success("Save successfully!");
+					
+				});
+				
+				Button saveBankAccountBtn = new Button("Edit BankAcount");
+				horLayout.addComponent(saveBankAccountBtn);
+				saveBankAccountBtn.addStyleName("link");
+				saveBankAccountBtn.addClickListener((e) ->{
+					
+					TrustReceipt tr = trustReceiptService.findById(trustReceipt.getJobNo());	
+					
+					Window window = context.getBean(EditBandAccountWindow.class, tr);
+					window.addCloseListener(new CloseListener() {						
+						@Override
+						public void windowClose(CloseEvent e) {
+							//刷新数据
+							trustReceipt.setBankName(tr.getBankAccount().getBank().getCompanyCode());
+							trustReceipt.setAccount(tr.getBankAccount().getAccountNo());
+							
+							table.refreshRowCache();
+						}
+					});	
+					UI.getCurrent().addWindow(window);
 					
 				});
 				

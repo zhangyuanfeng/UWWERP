@@ -3,6 +3,9 @@ package com.constant;
 import java.io.File;
 
 public class StringConstants {
+	// Account
+	public static final String ACCOUNT = "Account";
+
 	// 最后LC日期
 	public static final String LATEST_LC_DATE = "Latest LC Date";
 	// 最后LC日期描述
@@ -758,11 +761,11 @@ public class StringConstants {
 	public static final String BUSS_DEPARTMENT = "Business Department";
 
 	public static final String FINANCE_DEPARTMENT = "Finance Department";
-	
+
 	public static final String RISK_DEPARTMENT = "Risk Department";
-	
+
 	public static final String FINANCE_TEAM = "PSU财务部";
-	
+
 	public static final String RISK_TEAM = "PSU综合部";
 	public static final String MARKET_APPROVAL = "市场数据审批";
 	public static final String SHIP_APPROVAL = "航运数据审批";
@@ -781,20 +784,21 @@ public class StringConstants {
 	public static final String WEEKLY_PAYMENT_Query = "reportSql" + File.separator + "WEEKLY_PAYMENT.sql";
 	public static final String ELEMENT_Report_Query = "reportSql" + File.separator + "Element.sql";
 
-	public static final String OPERATION_BUYTOSELL_Report_Query = "reportSql" + File.separator + "operation_buytosell.sql";
-    public static final String RESOURCE_BUYTOSELL_Report_Query = "reportSql" + File.separator + "resource_buytosell.sql";
-    
-    public static final String OPERATION_PORT_Report_Query = "reportSql" + File.separator + "operation_port.sql";
-    public static final String RESOURCE_PORT_Report_Query = "reportSql" + File.separator + "resource_port.sql";
+	public static final String OPERATION_BUYTOSELL_Report_Query = "reportSql" + File.separator
+			+ "operation_buytosell.sql";
+	public static final String RESOURCE_BUYTOSELL_Report_Query = "reportSql" + File.separator
+			+ "resource_buytosell.sql";
 
-    public static final String PSU_Purchase_Query = "reportSql" + File.separator + "PSU_Purchase.sql";
-    public static final String PSU_Sales_Query = "reportSql" + File.separator + "PSU_Sales.sql";
-    public static final String PSU_Sales_BuyToSell_Query = "reportSql" + File.separator + "PSU_Sales_BuyToSell.sql";
-    
+	public static final String OPERATION_PORT_Report_Query = "reportSql" + File.separator + "operation_port.sql";
+	public static final String RESOURCE_PORT_Report_Query = "reportSql" + File.separator + "resource_port.sql";
+
+	public static final String PSU_Purchase_Query = "reportSql" + File.separator + "PSU_Purchase.sql";
+	public static final String PSU_Sales_Query = "reportSql" + File.separator + "PSU_Sales.sql";
+	public static final String PSU_Sales_BuyToSell_Query = "reportSql" + File.separator + "PSU_Sales_BuyToSell.sql";
+
 	public static final String WMT = "WMT";
 	public static final String DMT = "DMT";
 	public static final String WATER = "Moisture";
-
 
 	// AmendContractEditWindow
 	public static final String CONTRACT_REFERENCE = "Contract Ref";
@@ -1387,17 +1391,15 @@ public class StringConstants {
 	public static final String LongTermContractExpired_Date = "Long Term Contract Expired Date";
 	public static final String LongTermContract_Detail = "Long Term Contract Detail";
 	public static final String LongTermContractCreate_Date = "Long Term Contract Create Date";
-	
+
 	public static final String VERSION = "Version";
 
-	
 	// tr
 	public static final String Job_No = "Job No.";
 	public static final String Bank_Name = "Bank Name";
 	public static final String Send = "Send";
-	//其他费用
+	// 其他费用
 	public static final String Others_Cost = "Others Cost";
-	
 
 	public static final String Copy_To_Rest = "Copy To Rest";
 	public static final String Resubmit_Invoice = "Resubmit Invoice";
@@ -1405,36 +1407,29 @@ public class StringConstants {
 
 	// 模版名称
 	public static final String ContractPaymentWordTemplateName = "PaymentWord20170701.docx";
-	//出口LC银行
+	// 出口LC银行
 	public static final String Export_LC_Bank = "Export LC Bank";
-
-
 
 	// active settled
 	public static final String Active = "Active";
 	public static final String Settled = "Settled";
-	
+
 	// TrustReceipt 银行名
 	public static final String settled_Amt = "Settled Amount";
-	
-	
-	//分页固定页长
-	public static final int PAGE_LENGTH = 25;
-	
 
-	//Cost加总金额
+	// 分页固定页长
+	public static final int PAGE_LENGTH = 25;
+
+	// Cost加总金额
 	public static final String Cost_Amount = "Cost Total Amount";
 
-	
 	public static final String ORIGINAL = "Original";
 	public static final String CURRENT = "Current";
-	
+
 	public static final String SYSTEM = "System";
 
-	
 	public static final String No_Insurance = "No Insurance";
-	
+
 	public static final String Receive_Date = "Payment Date";
-	
 
 }
