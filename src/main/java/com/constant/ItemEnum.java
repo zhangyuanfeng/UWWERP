@@ -93,6 +93,7 @@ public class ItemEnum {
 
 	//Company Type
 	public Content COMPANY_TYPE_COMMERCIAL_TRADER = new Content ("Commercial Trader","Company Type");
+	public Content COMPANY_TYPE_BANK = new Content ("Bank","Company Type");
 	
 	//Contract Payment Term
 	public Content CONTRACT_PAYMENT_TERM_TT = new Content("TT","Contract Payment Term");
