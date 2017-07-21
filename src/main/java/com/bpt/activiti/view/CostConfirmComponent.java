@@ -453,12 +453,21 @@ public class CostConfirmComponent extends CustomComponent {
 		else
 			unitPriceLabel.setValue("");
 
+		Contractresource contractresource = contractCost.getContractresource();
 		Ladingbill bl = contractCost.getBl();
 		PriceIndex priceIndex = priceIndexService.findByCode(StringConstants.WATER);
 		String parameterPeriodName = contractCost.getParameterPeriodName();
 		
-		ResourceComponent resourceComponent = 
-				resourceComponentService.findByBlAndPriceComponentAndComponentName(bl, priceIndex, parameterPeriodName);
+		ResourceComponent resourceComponent = null;
+		
+		if (StringUtils.equals(parameterPeriodName, StringConstants.Contract_Value)) {
+			resourceComponent = 
+					resourceComponentService.findByContractresourceAndPriceComponentAndComponentName(
+							contractresource, priceIndex, parameterPeriodName);
+		} else {
+			resourceComponent = 
+					resourceComponentService.findByBlAndPriceComponentAndComponentName(bl, priceIndex, parameterPeriodName);
+		}
 		
 		BigDecimal moisture = null;
 		if (resourceComponent != null) {
@@ -468,13 +477,11 @@ public class CostConfirmComponent extends CustomComponent {
 			moistureLabel.setValue("");
 		}
 		
-		Contractresource contractresource = contractCost.getContractresource();
-		
 		String priceUint = "";
 		if (contractresource != null && contractresource.getPriceUint() != null)
 			priceUint = contractCost.getContractresource().getPriceUint().getName();
 		
-		if (priceUint.equals("DWT")) {
+		if (priceUint.equals(StringConstants.DWT)) {
 			priceIndex = priceIndexService.findByCode(StringConstants.WMT);
 		} else {
 			priceIndex = priceIndexService.findByCode(StringConstants.DWT);
@@ -503,6 +510,7 @@ public class CostConfirmComponent extends CustomComponent {
 		
 		if (priceUint.equals("DWT")) {
 			quantityDry = contractCost.getQuantity();
+			
 			if (dry != null && dry.compareTo(new BigDecimal(0)) != 0 
 					&& StringUtils.equals(parameterPeriodName, StringConstants.ALL_BL_VALUE)){
 				quantity = quantityDry.multiply(new BigDecimal(100))
@@ -513,7 +521,8 @@ public class CostConfirmComponent extends CustomComponent {
 		} else {
 			quantity = contractCost.getQuantity();
 			
-			if (StringUtils.equals(parameterPeriodName, StringConstants.ALL_BL_VALUE)) {
+			if (dry != null && 
+					StringUtils.equals(parameterPeriodName, StringConstants.ALL_BL_VALUE)) {
 				quantityDry = quantity.multiply(dry)
 						.divide(new BigDecimal(100), 2, BigDecimal.ROUND_HALF_UP);
 			} else {
