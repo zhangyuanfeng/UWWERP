@@ -505,28 +505,8 @@ public class ApprovePriceViewWindow extends Window {
 			contractCost.setUpdateTime(new Date());
 
 			contractCost.setUnit_price(unitPrice);
-
-			PriceIndex priceIndexWMT = priceComponentService
-					.findByComponentCode(contractResource.getPriceUint().getName());
-
-			BigDecimal wmtQuantity = new BigDecimal("0");
-			for (String quantityPeriod : quantityPeriods) {
-				ResourceComponent resourceComponent = getQuantity(contractResource, quantityPeriod, priceIndexWMT);
-				BigDecimal wmtQuantityTemp = null;
-				for (ContractResourcePrice contractResourcePrice : typicalValueList) {
-					if ((contractResourcePrice.getComponentName().contains("Freight")||contractResourcePrice.getUomType().getName().startsWith("BL"))
-							&& resourceComponent.getBl() != null) {
-						wmtQuantityTemp = resourceComponent.getBl().getWeight();
-					} else {
-						wmtQuantityTemp = resourceComponent.getValue();
-					}
-				}
-				if (wmtQuantityTemp != null) {
-					wmtQuantity = wmtQuantity.add( wmtQuantityTemp);
-				}
-			}
-
-			contractCost.setQuantity(wmtQuantity);
+			BigDecimal quantity = amount.divide(unitPrice,3,BigDecimal.ROUND_HALF_UP);
+			contractCost.setQuantity(quantity);
 
 			contractCost.setPaymentTerm((Item) paymentModeValue.getValue());
 

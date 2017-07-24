@@ -1,5 +1,6 @@
 package com.bpt.ui.view.physical.Contract.Invoice;
 
+import java.io.ByteArrayInputStream;
 import java.math.BigDecimal;
 import java.text.DecimalFormat;
 import java.text.SimpleDateFormat;
@@ -11,6 +12,7 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.UUID;
 import java.util.Vector;
 
 import org.activiti.engine.FormService;
@@ -23,7 +25,9 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 import org.springframework.util.ObjectUtils;
 
+import com.bpt.configure.FtpHelper;
 import com.bpt.configure.FtpSource;
+import com.bpt.entity.BLResourceMapping;
 import com.bpt.entity.Company;
 import com.bpt.entity.Contract;
 import com.bpt.entity.ContractCost;
@@ -33,11 +37,14 @@ import com.bpt.entity.ContractInvoiceDetail;
 import com.bpt.entity.ContractInvoiceOffset;
 import com.bpt.entity.ContractShipmentEvent;
 import com.bpt.entity.Contractresource;
+import com.bpt.entity.FileTemplate;
 import com.bpt.entity.Item;
 import com.bpt.entity.ItemGroup;
 import com.bpt.entity.LcResourceMapping;
 import com.bpt.entity.Letterofcredit;
+import com.bpt.entity.Ship;
 import com.bpt.entity.User;
+import com.bpt.service.BLResourceMappingService;
 import com.bpt.service.CompanyService;
 import com.bpt.service.ContractCostService;
 import com.bpt.service.ContractEventFileService;
@@ -45,14 +52,21 @@ import com.bpt.service.ContractInvoiceDetailService;
 import com.bpt.service.ContractInvoiceOffsetService;
 import com.bpt.service.ContractInvoiceService;
 import com.bpt.service.ContractShipmentEventService;
+import com.bpt.service.FileTemplateService;
 import com.bpt.service.ItemService;
 import com.bpt.service.LCResourceService;
 import com.bpt.ui.component.MessageBox;
+import com.bpt.ui.view.physical.Contract.Event.template.CertOfAnalysis;
+import com.bpt.ui.view.physical.Contract.Event.template.CertOfOrigin;
+import com.bpt.ui.view.physical.Contract.Event.template.CertOfWeight;
+import com.bpt.ui.view.physical.Contract.loi.template.ExcelTemplate;
+import com.bpt.util.FileUtil;
 import com.bpt.util.FtpFileReceiver;
 import com.bpt.util.NotificationUtil;
 import com.bpt.util.NumberUtils;
 import com.bpt.util.StringUtils;
 import com.constant.ItemConstants;
+import com.constant.ItemEnum;
 import com.constant.StringConstants;
 import com.vaadin.data.Validator.InvalidValueException;
 import com.vaadin.data.util.BeanItemContainer;
@@ -87,12 +101,12 @@ import com.vaadin.ui.Window;
 public class AddContractInvoiceWindow extends Window implements InvoiceSelect, LinkInvoiceSelect {
 
 	private static final ContractInvoiceOffset InvoiceOffset = null;
+	
 	private TextField InvoiceRefValue;
 	private ComboBox CounterpartyValue;
 	private TextField CounterpartyRefValue;
 	private ComboBox InvoiceTypeValue;
 	private TextField AmountValue;
-	//private Item currencyItem;
 	private ComboBox CurrencyValue;
 	private Label StatusValue;
 	private DateField InvoiceDateValue;
@@ -105,11 +119,28 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 	private Button submit;
 	private Button resubmit;
 	private Button cancel;
+	
+	private BeanItemContainer<ContractEventFile> blEventFileContainer;
+	private ComboBox fileTemplateComboBox;
+	private Button createFileBtn;
+	
+	private Contract contract;
+
+	private ContractInvoice contractInvoice;
+
+	private List<ContractInvoiceDetail> InvoiceDetailList;
+	private List<ContractInvoiceOffset> InvoiceOffsetList;
+	
+	private ApplicationContext context;
+	
 	private ItemService itemService;
 
 	private CompanyService companyService;
 
 	private ContractInvoiceService contractInvoiceService;
+	
+	private BLResourceMappingService blResourceMappingService;
+	private FileTemplateService fileTemplateService;
 
 	private ContractInvoiceDetailService contractInvoiceDetailService;
 	private ContractInvoiceOffsetService contractInvoiceOffsetService;
@@ -118,15 +149,6 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 	private LCResourceService lcResourceService;
 
 	private ContractCostService contractCostService;
-
-	private ApplicationContext context;
-
-	private Contract contract;
-
-	private ContractInvoice contractInvoice;
-
-	private List<ContractInvoiceDetail> InvoiceDetailList;
-	private List<ContractInvoiceOffset> InvoiceOffsetList;
 
 	private Table table;
 	private Table linkInvoiceTable;
@@ -138,7 +160,6 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 	private Table upLoadTable ;
 	private ContractEventFileService contractEventFileService;
 	private Set<ContractEventFile> contractEventFileList = new HashSet<ContractEventFile>();
-
 
 	private int j;
 
@@ -178,180 +199,32 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 		repositoryService = context.getBean(RepositoryService.class);
 
 		formService = context.getBean(FormService.class);
+		
+		blResourceMappingService = context.getBean(BLResourceMappingService.class);
+		fileTemplateService = context.getBean(FileTemplateService.class);
+
+		receiver = new FtpFileReceiver();
+		upload = new Upload(null, receiver);
+		upload.addStyleName("erp-primary");
 
 		VerticalLayout mainLayout = new VerticalLayout();
 		mainLayout.setHeight("600px");
 		mainLayout.addStyleName("erp-p-15 erp-componentAutoHeight erp-scrollable-y");
 		mainLayout.setSpacing(true);
-		// mainLayout.setMargin(true);
+		
+		HorizontalLayout horizontalLayout = new HorizontalLayout();
+		mainLayout.addComponent(horizontalLayout);
+		horizontalLayout.setWidth("100%");
 
-		// 表单布局
-		GridLayout gridLayout = new GridLayout(6, 4);
-		mainLayout.addComponents(gridLayout);
-		gridLayout.addStyleName("erp-form");
-		gridLayout.setSpacing(true);
-		gridLayout.setWidth("100%");
-
-		Label InvoiceRef = new Label(StringConstants.Invoice_Ref);
-		InvoiceRefValue = new TextField();
-		InvoiceRefValue.setEnabled(false);
-
-		Label CounterParty = new Label(StringConstants.COUNTER_PARTY);
-		CounterpartyValue = new ComboBox();
-		List<Company> CounterpartyValueList = companyService.findActiveAll();
-		BeanItemContainer<Company> CounterpartyValueContainer = new BeanItemContainer<Company>(Company.class);
-		CounterpartyValueContainer.addAll(CounterpartyValueList);
-		CounterpartyValue.setContainerDataSource(CounterpartyValueContainer);
-		CounterpartyValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
-		CounterpartyValue.setItemCaptionPropertyId("companyCode");
-
-		Label CounterpartyRef = new Label(StringConstants.Counterparty_Ref);
-		CounterpartyRefValue = new TextField();
-		CounterpartyRefValue.addValidator(
-				new StringLengthValidator("The Counterparty Ref must be 0-100 characters.", 0, 100, true));
-
-		CounterpartyRefValue.addValueChangeListener(e -> {
-			try {
-				CounterpartyRefValue.validate();
-				save.setEnabled(true);
-				submit.setEnabled(true);
-			} catch (InvalidValueException invalidValueException) {
-				NotificationUtil.show(invalidValueException.getMessage());
-				CounterpartyRefValue.setValidationVisible(true);
-				save.setEnabled(false);
-				submit.setEnabled(false);
-			}
-		});
-
-		Label InvoiceType = new Label(StringConstants.Invoice_Type);
-		InvoiceTypeValue = new ComboBox();
-		InvoiceTypeValue.setRequired(true);
-		InvoiceTypeValue.setRequiredError("The Invoice Type can not be null.");
-		ItemGroup InvoiceTypeValueGroup = new ItemGroup();
-		InvoiceTypeValueGroup.setId(ItemConstants.GROUP_INVOICE_TYPE);
-		List<Item> InvoiceTypeValueList = itemService.findByItemGroup(InvoiceTypeValueGroup);
-		BeanItemContainer<Item> InvoiceTypeValueContainer = new BeanItemContainer<Item>(Item.class);
-		InvoiceTypeValueContainer.addAll(InvoiceTypeValueList);
-		InvoiceTypeValue.setContainerDataSource(InvoiceTypeValueContainer);
-		InvoiceTypeValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
-		InvoiceTypeValue.setItemCaptionPropertyId("name");
-		// InvoiceTypeValue.isNullSelectionAllowed();
-		InvoiceTypeValue.setNullSelectionItemId("");
-
-		InvoiceTypeValue.addValueChangeListener(e -> {
-			try {
-				InvoiceTypeValue.validate();
-				save.setEnabled(true);
-				submit.setEnabled(true);
-			} catch (InvalidValueException invalidValueException) {
-				NotificationUtil.show(invalidValueException.getMessage());
-				InvoiceTypeValue.setValidationVisible(true);
-				save.setEnabled(false);
-				submit.setEnabled(false);
-			}
-		});
-
-		Label Amount = new Label(StringConstants.AMOUNT);
-		AmountValue = new TextField();
-		AmountValue.setEnabled(false);
-		AmountValue.addValidator(new RegexpValidator("^(\\-?)\\d{1,10}(.\\d{0,2})?$",
-				"The Amount is a BigDecimal and has 1-2 decimal places."));
-
-		AmountValue.addValueChangeListener(e -> {
-			try {
-				AmountValue.validate();
-				save.setEnabled(true);
-				submit.setEnabled(true);
-			} catch (InvalidValueException invalidValueException) {
-				NotificationUtil.show(invalidValueException.getMessage());
-				AmountValue.setValidationVisible(true);
-				save.setEnabled(false);
-				submit.setEnabled(false);
-			}
-		});
-
-		Label Currency = new Label(StringConstants.Currency);
-		CurrencyValue = new ComboBox();
-		ItemGroup currencyValueGroup = new ItemGroup();
-		currencyValueGroup.setId(ItemConstants.GROUP_CURRENCY_TYPE);
-		List<Item> currencyValueList = itemService.findByItemGroup(currencyValueGroup);
-		BeanItemContainer<Item> currencyValueContainer = new BeanItemContainer<Item>(Item.class);
-		currencyValueContainer.addAll(currencyValueList);
-		CurrencyValue.setContainerDataSource(currencyValueContainer);
-		CurrencyValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
-		CurrencyValue.setEnabled(false);
-		CurrencyValue.setItemCaptionPropertyId("name");
-
-		Label Status = new Label(StringConstants.STATUS);
-		StatusValue = new Label();
-
-		Label InvoiceDate = new Label(StringConstants.INVOICE_DATE);
-		InvoiceDateValue = new DateField();
-		InvoiceDateValue.setDateFormat("yyyy-MM-dd");
-		InvoiceDateValue.setValue(new Date());
-
-		Label detail = new Label(StringConstants.Detail);
-		detailValue = new TextField();
-		detailValue.addValidator(new StringLengthValidator("The Detail must be 0-255 characters.", 0, 255, true));
-
-		detailValue.addValueChangeListener(e -> {
-			try {
-				detailValue.validate();
-				save.setEnabled(true);
-				submit.setEnabled(true);
-			} catch (InvalidValueException invalidValueException) {
-				NotificationUtil.show(invalidValueException.getMessage());
-				detailValue.setValidationVisible(true);
-				save.setEnabled(false);
-				submit.setEnabled(false);
-			}
-		});
-
-		Label paymentRole = new Label(StringConstants.Payment_Role);
-		paymentRoleValue = new ComboBox();
-		paymentRoleValue.setEnabled(false);
-		ItemGroup Group = new ItemGroup();
-		Group.setId(ItemConstants.GROUP_PAYMENT_ROLE);
-		List<Item> paymentRoleList = itemService.findByItemGroup(Group);
-		BeanItemContainer<Item> paymentRoleContainer = new BeanItemContainer<Item>(Item.class);
-		paymentRoleContainer.addAll(paymentRoleList);
-		paymentRoleValue.setContainerDataSource(paymentRoleContainer);
-		paymentRoleValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
-		paymentRoleValue.setItemCaptionPropertyId("name");
-		paymentRoleValue.setNullSelectionItemId("");
-
-		gridLayout.addComponent(InvoiceRef, 0, 0);
-		gridLayout.addComponent(InvoiceRefValue, 1, 0);
-		gridLayout.addComponent(CounterParty, 2, 0);
-		gridLayout.addComponent(CounterpartyValue, 3, 0);
-		gridLayout.addComponent(CounterpartyRef, 4, 0);
-		gridLayout.addComponent(CounterpartyRefValue, 5, 0);
-
-		gridLayout.addComponent(InvoiceType, 0, 1);
-		gridLayout.addComponent(InvoiceTypeValue, 1, 1);
-		gridLayout.addComponent(Amount, 2, 1);
-		gridLayout.addComponent(AmountValue, 3, 1);
-		gridLayout.addComponent(Currency, 4, 1);
-		gridLayout.addComponent(CurrencyValue, 5, 1);
-
-		gridLayout.addComponent(Status, 0, 2);
-		gridLayout.addComponent(StatusValue, 1, 2);
-		gridLayout.addComponent(InvoiceDate, 2, 2);
-		gridLayout.addComponent(InvoiceDateValue, 3, 2);
-		gridLayout.addComponent(detail, 0, 3);
-		gridLayout.addComponent(detailValue, 1, 3);
-		gridLayout.addComponent(paymentRole, 4, 3);
-		gridLayout.addComponent(paymentRoleValue, 5, 3);
-
-		Label LCNo = new Label(StringConstants.LC_No);
-		gridLayout.addComponent(LCNo, 4, 2);
-		LCValue = new ComboBox();
-		gridLayout.addComponent(LCValue, 5, 2);
-		lcContainer = new BeanItemContainer<Letterofcredit>(Letterofcredit.class);
-		LCValue.setContainerDataSource(lcContainer);
-		LCValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
-		LCValue.setItemCaptionPropertyId("lcReference");
-		LCValue.setNullSelectionItemId("");
+		// 基础信息
+		VerticalLayout mainInfo = buildMainInfo();
+		horizontalLayout.addComponents(mainInfo);
+		horizontalLayout.setExpandRatio(mainInfo, 3.0f);
+		
+		// 三证下载
+		VerticalLayout rightlayout = buildRightlayout();
+		horizontalLayout.addComponents(rightlayout);
+		horizontalLayout.setExpandRatio(rightlayout, 1.0f);
 
 		// 关联费用
 		GridLayout costDetailGridLayout = new GridLayout(6, 1);
@@ -404,7 +277,7 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 		mainLayout.addComponent(linkInvoiceTable);
 
 		//附件的表格
-		VerticalLayout filelayout=buildFileTable();
+		VerticalLayout filelayout = buildFileTable();
 		mainLayout.addComponent(filelayout);
 
 		// 提交
@@ -414,6 +287,36 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 
 		save = new Button(StringConstants.Save_Draft);
 		save.addStyleName("erp-btn erp-primary erp-mr-5");
+
+		submit = new Button(StringConstants.Submit_to_Approve);
+		submit.addStyleName("erp-btn erp-dark");
+
+		// 重新提交
+		resubmit = new Button(StringConstants.Resubmit_Invoice);
+		resubmit.addStyleName("erp-btn erp-dark erp-mr-5");
+		resubmit.setVisible(false);
+		
+		cancel = new Button(StringConstants.CANCEL);
+		cancel.addStyleName("erp-btn erp-secondary");
+		
+		initEvent();
+		
+		ActionLayout.addComponent(save);
+		ActionLayout.setComponentAlignment(save, Alignment.MIDDLE_CENTER);
+		ActionLayout.addComponent(submit);
+		ActionLayout.setComponentAlignment(submit, Alignment.MIDDLE_CENTER);
+		ActionLayout.addComponent(resubmit);
+		ActionLayout.setComponentAlignment(resubmit, Alignment.MIDDLE_CENTER);
+		ActionLayout.addComponent(cancel);
+		ActionLayout.setComponentAlignment(cancel, Alignment.MIDDLE_CENTER);
+		// Panel panel = new Panel();
+		// panel.setContent(mainLayout);
+		setContent(mainLayout);
+		setModal(true);
+		setCaption(StringConstants.Browse);
+	}
+	
+	private void initEvent() {
 		save.addClickListener(e -> {
 			save.setEnabled(false);
 			
@@ -557,11 +460,7 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 			}
 			commitAfter();
 		});
-
-		submit = new Button(StringConstants.Submit_to_Approve);
-		submit.addStyleName("erp-btn erp-dark");
-		// submit.setWidth("100px");
-
+		
 		submit.addClickListener(e -> {
 			submit.setEnabled(false);
 
@@ -738,10 +637,7 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 			}
 			commitAfter();
 		});
-		// 重新提交
-		resubmit = new Button(StringConstants.Resubmit_Invoice);
-		resubmit.addStyleName("erp-btn erp-dark erp-mr-5");
-		resubmit.setVisible(false);
+		
 		resubmit.addClickListener(e -> {
 			submit.setEnabled(false);
 
@@ -904,28 +800,397 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 			commitAfter();
 		});
 		
-		cancel = new Button(StringConstants.CANCEL);
-		cancel.addStyleName("erp-btn erp-secondary");
 		cancel.addClickListener(e -> {
 			InvoiceCancelMessagBox();
 		});
 		
+		createFileBtn.addClickListener(e -> {
+			FileTemplate template = (FileTemplate) fileTemplateComboBox.getValue();
+			if (template == null) {
+				NotificationUtil.error("Plase select a file template to create a file");
+				return;
+			}
+			
+			// 获取模版文件名称
+			String filename = template.getPath();
+						
+			// 模版
+			CertOfAnalysis certOfAnalysis = null;
+			CertOfOrigin certOfOrigin = null;
+			CertOfWeight certOfWeight = null;
+
+			if (filename.equals("Cert_Of_Analysis.xlsx")) {
+				certOfAnalysis = context.getBean(CertOfAnalysis.class);
+			} else if (filename.equals("Cert_Of_Origin.xlsx")) {
+				certOfOrigin = context.getBean(CertOfOrigin.class);
+			} else if (filename.equals("Cert_Of_Weight.xlsx")) {
+				certOfWeight = context.getBean(CertOfWeight.class);
+			} else {
+				NotificationUtil.error("Template not found!");
+				return;
+			}
+
+			List<BLResourceMapping> list = new ArrayList<>();
+			for (ContractInvoiceDetail detail : InvoiceDetailList) {
+				if (detail.getContractCost() == null)
+					continue;
+				
+				Contractresource contractresource = detail.getContractCost().getContractresource();
+				
+				if (contractresource != null) {
+					List<BLResourceMapping> blResourceMappingList = 
+							blResourceMappingService.findByContractResource(contractresource);
+					
+					list.addAll(blResourceMappingList);
+				}
+			}
+			
+			if (ObjectUtils.isEmpty(list)) {
+				NotificationUtil.error("The Invoice has not any one bill of lading.");
+				return;
+			}
+			
+			// 设置船信息
+			Item eventType = ItemEnum.getInstance().CONTRACT_EVENT_NOMINATION.getItem();
+			
+			ExcelTemplate excelTemplate = context.getBean(ExcelTemplate.class);
+			
+			Set<Integer> resourceSet = new HashSet<>();
+			for (BLResourceMapping blResourceMapping : list) {
+
+				if (blResourceMapping.getBl() == null || blResourceMapping.getContractResource() == null)
+					continue;
+				
+				Ship ship = null;
+				
+				Contractresource contractresource = blResourceMapping.getContractResource();
+				if (!resourceSet.contains(contractresource.getId())) {
+					List<ContractShipmentEvent> events = contractShipmentEventService
+							.findByContractresourceAndEventId(contractresource, eventType);
+					
+					for (ContractShipmentEvent event : events) {
+						if (event.getVessel() != null) {
+							ship = event.getVessel();
+							break;
+						}
+					}
+				}
+
+				Map<String, Object> map = new HashMap<String, Object>();
+
+				if (filename.equals("Cert_Of_Analysis.xlsx")) {
+					map = certOfAnalysis.getConfig(blResourceMapping.getBl(), contractresource, ship);
+				} else if (filename.equals("Cert_Of_Origin.xlsx")) {
+					map = certOfOrigin.getConfig(blResourceMapping.getBl(), contractresource, ship);
+				} else if (filename.equals("Cert_Of_Weight.xlsx")) {
+					map = certOfWeight.getConfig(blResourceMapping.getBl(), contractresource, ship);
+				}
+
+				// 根据合同数据以及模板文件，进行初始化
+				excelTemplate.initData(map, filename);
+				// 生成处理后的数据
+				ByteArrayInputStream inputStream = (ByteArrayInputStream) excelTemplate.getStream();
+				// 生成新文件名，保存到FTP中的文件名
+				String newFilename = UUID.randomUUID().toString() + "." + FileUtil.getExtensionName(filename);
+				// FTP文件处理器
+				FtpHelper ftpHelper = context.getBean(FtpHelper.class, "/ERP/EventFile/");
+				ftpHelper.storeFile(newFilename, inputStream);
+
+				ContractEventFile contractEventFile = new ContractEventFile();
+				contractEventFile.setFileName("BL" + blResourceMapping.getBl().getBlRef() + filename);
+				contractEventFile.setFileLocation(newFilename);
+				contractEventFile.setFileDescription("模版生成文件" + filename);
+				contractEventFile.setEventLinkType("Invoice");
+				contractEventFile.setUpLoadUser(getCurrentUser());
+				contractEventFile.setUploadTime(new Date());
+				
+				if (!StringUtils.isTrimEmpty(receiver.getOldName())) {
+					ftpSource.uploadFileFtp();
+					contractEventFileList.add(contractEventFile);
+					contractEventFileContainer.removeAllItems();
+					contractEventFileContainer.addAll(contractEventFileList);
+				} else {
+					NotificationUtil.error("Please select the correct file upload ");
+				}
+			}
+		});
+	}
+	
+	private VerticalLayout buildMainInfo() {
+		VerticalLayout leftlayout = new VerticalLayout();
 		
-		ActionLayout.addComponent(save);
-		ActionLayout.setComponentAlignment(save, Alignment.MIDDLE_CENTER);
-		ActionLayout.addComponent(submit);
-		ActionLayout.setComponentAlignment(submit, Alignment.MIDDLE_CENTER);
-		ActionLayout.addComponent(resubmit);
-		ActionLayout.setComponentAlignment(resubmit, Alignment.MIDDLE_CENTER);
-		ActionLayout.addComponent(cancel);
-		ActionLayout.setComponentAlignment(cancel, Alignment.MIDDLE_CENTER);
-		// Panel panel = new Panel();
-		// panel.setContent(mainLayout);
-		setContent(mainLayout);
-		setModal(true);
-		setCaption(StringConstants.Browse);
+		Label name = new Label("Invoice Info");
+		leftlayout.addComponent(name);
+		
+		GridLayout mainInfo = new GridLayout(6, 4);
+		leftlayout.addComponent(mainInfo);
+		
+		mainInfo.addStyleName("erp-form");
+		mainInfo.setWidth("100%");
+		
+		Label InvoiceRef = new Label(StringConstants.Invoice_Ref);
+		InvoiceRefValue = new TextField();
+		InvoiceRefValue.setEnabled(false);
+
+		Label CounterParty = new Label(StringConstants.COUNTER_PARTY);
+		CounterpartyValue = new ComboBox();
+		List<Company> CounterpartyValueList = companyService.findActiveAll();
+		BeanItemContainer<Company> CounterpartyValueContainer = new BeanItemContainer<Company>(Company.class);
+		CounterpartyValueContainer.addAll(CounterpartyValueList);
+		CounterpartyValue.setContainerDataSource(CounterpartyValueContainer);
+		CounterpartyValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
+		CounterpartyValue.setItemCaptionPropertyId("companyCode");
+
+		Label CounterpartyRef = new Label(StringConstants.Counterparty_Ref);
+		CounterpartyRefValue = new TextField();
+		CounterpartyRefValue.addValidator(
+				new StringLengthValidator("The Counterparty Ref must be 0-100 characters.", 0, 100, true));
+
+		CounterpartyRefValue.addValueChangeListener(e -> {
+			try {
+				CounterpartyRefValue.validate();
+				save.setEnabled(true);
+				submit.setEnabled(true);
+			} catch (InvalidValueException invalidValueException) {
+				NotificationUtil.show(invalidValueException.getMessage());
+				CounterpartyRefValue.setValidationVisible(true);
+				save.setEnabled(false);
+				submit.setEnabled(false);
+			}
+		});
+
+		Label InvoiceType = new Label(StringConstants.Invoice_Type);
+		InvoiceTypeValue = new ComboBox();
+		InvoiceTypeValue.setRequired(true);
+		InvoiceTypeValue.setRequiredError("The Invoice Type can not be null.");
+		ItemGroup InvoiceTypeValueGroup = new ItemGroup();
+		InvoiceTypeValueGroup.setId(ItemConstants.GROUP_INVOICE_TYPE);
+		List<Item> InvoiceTypeValueList = itemService.findByItemGroup(InvoiceTypeValueGroup);
+		BeanItemContainer<Item> InvoiceTypeValueContainer = new BeanItemContainer<Item>(Item.class);
+		InvoiceTypeValueContainer.addAll(InvoiceTypeValueList);
+		InvoiceTypeValue.setContainerDataSource(InvoiceTypeValueContainer);
+		InvoiceTypeValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
+		InvoiceTypeValue.setItemCaptionPropertyId("name");
+		// InvoiceTypeValue.isNullSelectionAllowed();
+		InvoiceTypeValue.setNullSelectionItemId("");
+
+		InvoiceTypeValue.addValueChangeListener(e -> {
+			try {
+				InvoiceTypeValue.validate();
+				save.setEnabled(true);
+				submit.setEnabled(true);
+			} catch (InvalidValueException invalidValueException) {
+				NotificationUtil.show(invalidValueException.getMessage());
+				InvoiceTypeValue.setValidationVisible(true);
+				save.setEnabled(false);
+				submit.setEnabled(false);
+			}
+		});
+
+		Label Amount = new Label(StringConstants.AMOUNT);
+		AmountValue = new TextField();
+		AmountValue.setEnabled(false);
+		AmountValue.addValidator(new RegexpValidator("^(\\-?)\\d{1,10}(.\\d{0,2})?$",
+				"The Amount is a BigDecimal and has 1-2 decimal places."));
+
+		AmountValue.addValueChangeListener(e -> {
+			try {
+				AmountValue.validate();
+				save.setEnabled(true);
+				submit.setEnabled(true);
+			} catch (InvalidValueException invalidValueException) {
+				NotificationUtil.show(invalidValueException.getMessage());
+				AmountValue.setValidationVisible(true);
+				save.setEnabled(false);
+				submit.setEnabled(false);
+			}
+		});
+
+		Label Currency = new Label(StringConstants.Currency);
+		CurrencyValue = new ComboBox();
+		ItemGroup currencyValueGroup = new ItemGroup();
+		currencyValueGroup.setId(ItemConstants.GROUP_CURRENCY_TYPE);
+		List<Item> currencyValueList = itemService.findByItemGroup(currencyValueGroup);
+		BeanItemContainer<Item> currencyValueContainer = new BeanItemContainer<Item>(Item.class);
+		currencyValueContainer.addAll(currencyValueList);
+		CurrencyValue.setContainerDataSource(currencyValueContainer);
+		CurrencyValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
+		CurrencyValue.setEnabled(false);
+		CurrencyValue.setItemCaptionPropertyId("name");
+
+		Label Status = new Label(StringConstants.STATUS);
+		StatusValue = new Label();
+
+		Label InvoiceDate = new Label(StringConstants.INVOICE_DATE);
+		InvoiceDateValue = new DateField();
+		InvoiceDateValue.setDateFormat("yyyy-MM-dd");
+		InvoiceDateValue.setValue(new Date());
+
+		Label detail = new Label(StringConstants.Detail);
+		detailValue = new TextField();
+		detailValue.addValidator(new StringLengthValidator("The Detail must be 0-255 characters.", 0, 255, true));
+
+		detailValue.addValueChangeListener(e -> {
+			try {
+				detailValue.validate();
+				save.setEnabled(true);
+				submit.setEnabled(true);
+			} catch (InvalidValueException invalidValueException) {
+				NotificationUtil.show(invalidValueException.getMessage());
+				detailValue.setValidationVisible(true);
+				save.setEnabled(false);
+				submit.setEnabled(false);
+			}
+		});
+
+		Label paymentRole = new Label(StringConstants.Payment_Role);
+		paymentRoleValue = new ComboBox();
+		paymentRoleValue.setEnabled(false);
+		ItemGroup Group = new ItemGroup();
+		Group.setId(ItemConstants.GROUP_PAYMENT_ROLE);
+		List<Item> paymentRoleList = itemService.findByItemGroup(Group);
+		BeanItemContainer<Item> paymentRoleContainer = new BeanItemContainer<Item>(Item.class);
+		paymentRoleContainer.addAll(paymentRoleList);
+		paymentRoleValue.setContainerDataSource(paymentRoleContainer);
+		paymentRoleValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
+		paymentRoleValue.setItemCaptionPropertyId("name");
+		paymentRoleValue.setNullSelectionItemId("");
+
+		mainInfo.addComponent(InvoiceRef, 0, 0);
+		mainInfo.addComponent(InvoiceRefValue, 1, 0);
+		mainInfo.addComponent(CounterParty, 2, 0);
+		mainInfo.addComponent(CounterpartyValue, 3, 0);
+		mainInfo.addComponent(CounterpartyRef, 4, 0);
+		mainInfo.addComponent(CounterpartyRefValue, 5, 0);
+
+		mainInfo.addComponent(InvoiceType, 0, 1);
+		mainInfo.addComponent(InvoiceTypeValue, 1, 1);
+		mainInfo.addComponent(Amount, 2, 1);
+		mainInfo.addComponent(AmountValue, 3, 1);
+		mainInfo.addComponent(Currency, 4, 1);
+		mainInfo.addComponent(CurrencyValue, 5, 1);
+
+		mainInfo.addComponent(Status, 0, 2);
+		mainInfo.addComponent(StatusValue, 1, 2);
+		mainInfo.addComponent(InvoiceDate, 2, 2);
+		mainInfo.addComponent(InvoiceDateValue, 3, 2);
+		mainInfo.addComponent(detail, 0, 3);
+		mainInfo.addComponent(detailValue, 1, 3);
+		mainInfo.addComponent(paymentRole, 4, 3);
+		mainInfo.addComponent(paymentRoleValue, 5, 3);
+
+		Label LCNo = new Label(StringConstants.LC_No);
+		mainInfo.addComponent(LCNo, 4, 2);
+		LCValue = new ComboBox();
+		mainInfo.addComponent(LCValue, 5, 2);
+		lcContainer = new BeanItemContainer<Letterofcredit>(Letterofcredit.class);
+		LCValue.setContainerDataSource(lcContainer);
+		LCValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
+		LCValue.setItemCaptionPropertyId("lcReference");
+		LCValue.setNullSelectionItemId("");
+		
+		return leftlayout;
 	}
 
+	private VerticalLayout buildRightlayout() {
+		VerticalLayout rightlayout = new VerticalLayout();
+		rightlayout.setWidth("100%");
+
+		Label name = new Label(StringConstants.Attachment_upload);
+
+		// 自动生成模版文件到附件中
+		HorizontalLayout fileTemplateLayout = new HorizontalLayout();
+		fileTemplateLayout.setWidth("100%");
+		
+		// 选择文件模版
+		BeanItemContainer<FileTemplate> fileTemplateContainer = new BeanItemContainer<>(FileTemplate.class);
+		
+		List<FileTemplate> fileTemplateList = fileTemplateService.findAll();
+		fileTemplateContainer.addAll(fileTemplateList);
+		
+		for (FileTemplate tmp : fileTemplateList) {
+			if (tmp.getPath().startsWith("Contract")) {
+				fileTemplateContainer.removeItem(tmp);
+			}
+		}
+		
+		fileTemplateComboBox = new ComboBox();
+		fileTemplateLayout.addComponent(fileTemplateComboBox);
+		
+		fileTemplateComboBox.setContainerDataSource(fileTemplateContainer);
+		fileTemplateComboBox.setItemCaptionMode(ItemCaptionMode.PROPERTY);
+		fileTemplateComboBox.setItemCaptionPropertyId("name");
+		
+
+		// 生成模版文件
+		createFileBtn = new Button(StringConstants.Generate_Template_File);
+		createFileBtn.addStyleName("erp-btn erp-primary");
+		fileTemplateLayout.addComponent(createFileBtn);
+
+		/**
+		 * 文件表格展示
+		 */
+		Table table = new Table();
+		table.addStyleName("erp-table erp-table-striped");
+		table.setPageLength(3);
+		table.setWidth("100%");
+
+		blEventFileContainer = new BeanItemContainer<ContractEventFile>(ContractEventFile.class);
+		table.setContainerDataSource(blEventFileContainer);
+		
+		table.setColumnHeader("fileName", StringConstants.FILE_NAME);
+		table.setColumnHeader("fileDescription", StringConstants.File_Description);
+		table.setColumnHeader("action", StringConstants.ACTION);
+
+		table.setWidth("100%");
+		// 附件 描述
+		table.addGeneratedColumn("fileDescription", new ColumnGenerator() {
+
+			@Override
+			public Object generateCell(Table source, Object itemId, Object columnId) {
+				ContractEventFile contractEventFile = (ContractEventFile) itemId;
+
+				TextField descriptiontxt = new TextField();
+
+				descriptiontxt.setValue(contractEventFile.getFileDescription());
+
+				descriptiontxt.addValueChangeListener(e -> {
+					contractEventFile.setFileDescription(descriptiontxt.getValue());
+
+				});
+				return descriptiontxt;
+			}
+		});
+		table.addGeneratedColumn("action", new ColumnGenerator() {
+			@Override
+			public Object generateCell(final Table source, final Object itemId, Object columnId) {
+				ContractEventFile contractEventFile = (ContractEventFile) itemId;
+				HorizontalLayout operationLayout = new HorizontalLayout();
+				// Download Button
+				Button downloadButton = new Button(FontAwesome.DOWNLOAD);
+				String oldname = contractEventFile.getFileName();
+				String newName = contractEventFile.getFileLocation();
+				FileDownloader fileDownloader = new FileDownloader(
+						new StreamResource(context.getBean(FtpSource.class, newName), oldname));
+				fileDownloader.extend(downloadButton);
+
+				// Delete Button
+				Button deleteBtn = new Button(FontAwesome.TRASH_O);
+				deleteBtn.addClickListener(e -> {
+					UI.getCurrent().addWindow(buildDeleteFileMessageBox(contractEventFile));
+				});
+				operationLayout.addComponents(downloadButton, deleteBtn);
+				return operationLayout;
+			}
+		});
+		
+		table.setVisibleColumns("fileName", "fileDescription", "action");
+		
+		rightlayout.addComponents(name, upload, fileTemplateLayout, table);
+		
+		return rightlayout;
+	}
+	
 	private void InvoiceCancelMessagBox() {
 
 		// 消息提示框
@@ -1449,9 +1714,23 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 		lcContainer.addAll(lcList);
 		
 		LCValue.setValue(contractInvoice.getLc());
+		
 		contractEventFileList.clear();
+		blEventFileContainer.removeAllItems();
 		contractEventFileContainer.removeAllItems();
-		List<ContractEventFile> list = contractEventFileService.findByEventLinkTypeAndEventLinkId("Invoice", contractInvoice.getId());
+		
+		List<ContractEventFile> files = 
+				contractEventFileService.findByEventLinkTypeAndEventLinkId("Invoice", contractInvoice.getId());
+		
+		List<ContractEventFile> list = new ArrayList<>();
+		
+		for (ContractEventFile file : files) {
+			if (file.getFileName().startsWith("BL")) {
+				blEventFileContainer.addItem(file);
+			} else {
+				list.add(file);
+			}
+		}
 		contractEventFileList.addAll(list);
 		contractEventFileContainer.addAll(contractEventFileList);
 
@@ -2040,10 +2319,6 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 		VerticalLayout fileLayout=new VerticalLayout();
 		Label name = new Label(StringConstants.Attachment_upload);
 
-		receiver = new FtpFileReceiver();
-		upload = new Upload(null, receiver);
-		upload.addStyleName("erp-primary");
-		
 		upLoadTable=new Table();
 		upLoadTable.addStyleName("erp-table erp-table-striped");
 		upLoadTable.setPageLength(3);
