@@ -30,6 +30,7 @@ import com.bpt.service.ContractInvoiceOffsetService;
 import com.bpt.service.ContractShipmentEventService;
 import com.bpt.ui.view.physical.Contract.BrowContractDetailWindow;
 import com.bpt.ui.view.physical.Contract.Cost.BrowseContractCostWindow;
+import com.bpt.ui.view.physical.Contract.Cost.ComodityCostWindows;
 import com.bpt.ui.view.physical.Contract.Invoice.LinkInvoiceSelect;
 import com.bpt.ui.view.physical.Contract.Invoice.template.InvoiceADApprove;
 import com.bpt.ui.view.physical.Contract.Invoice.template.InvoiceDNpprove;
@@ -645,9 +646,23 @@ public class InvoiceApproveView extends CustomComponent implements LinkInvoiceSe
 			Button btn = new Button(contractCost.getId().toString());
 			btn.addStyleName("link erp-txt-blue");
 			btn.addClickListener(e -> {
-				BrowseContractCostWindow browseContractCostWindow = context.getBean(BrowseContractCostWindow.class);
-				browseContractCostWindow.initBrowseData(contractCost);
-				UI.getCurrent().addWindow(browseContractCostWindow);
+				//BrowseContractCostWindow browseContractCostWindow = context.getBean(BrowseContractCostWindow.class);
+				//browseContractCostWindow.initBrowseData(contractCost);
+				//UI.getCurrent().addWindow(browseContractCostWindow);
+				
+				if (contractCost.getCostType().getItemGroup().getId() == ItemConstants.GROUP_COMODITY_COST_TYPE) {
+					ComodityCostWindows browseContractCostWindow = new ComodityCostWindows(context);
+					browseContractCostWindow.setWidth("1500");
+					browseContractCostWindow.initData(contractCost);
+					UI.getCurrent().addWindow(browseContractCostWindow);
+				} else if (contractCost.getCostType().getItemGroup()
+						.getId() == ItemConstants.GROUP_OTHER_COST_TYPE) {
+					BrowseContractCostWindow browseContractCostWindow = context
+							.getBean(BrowseContractCostWindow.class);
+					browseContractCostWindow.setWidth("1500");
+					browseContractCostWindow.initBrowseData(contractCost);
+					UI.getCurrent().addWindow(browseContractCostWindow);
+				}
 			});
 			costId = btn;
 

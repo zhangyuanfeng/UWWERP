@@ -528,7 +528,8 @@ public class ApprovePriceViewWindow extends Window {
 				}
 			}
 
-			contractCost.setQuantity(wmtQuantity);
+			BigDecimal quantity = new BigDecimal(contractCost.getAmount()).divide(new BigDecimal(contractCost.getUnit_price()),3,BigDecimal.ROUND_HALF_UP);
+			contractCost.setQuantity(quantity.doubleValue());
 
 			contractCost.setPaymentTerm((Item) paymentModeValue.getValue());
 

@@ -22,6 +22,7 @@ import org.springframework.context.ApplicationContext;
 import org.springframework.stereotype.Component;
 
 import com.bpt.entity.ContractCost;
+import com.bpt.entity.ContractCostDetail;
 import com.bpt.entity.ContractCostPriceDetail;
 import com.bpt.entity.ContractResourcePrice;
 import com.bpt.entity.ContractShipmentEvent;
@@ -34,6 +35,7 @@ import com.bpt.entity.ResourceComponent;
 import com.bpt.entity.User;
 import com.bpt.service.BLResourceMappingService;
 import com.bpt.service.CommodityTypicalValueService;
+import com.bpt.service.ContractCostDetailService;
 import com.bpt.service.ContractCostPriceDetailService;
 import com.bpt.service.ContractCostService;
 import com.bpt.service.ContractShipmentEventService;
@@ -113,6 +115,8 @@ public class ComodityCostWindows extends Window {
 	private ContractCostService contractCostService;
 
 	private ContractCostPriceDetailService contractCostPriceDetailService;
+	
+	private ContractCostDetailService contractCostDetailService;
 
 	private BLResourceMappingService blResourceMappingService;
 	@Autowired
@@ -154,6 +158,8 @@ public class ComodityCostWindows extends Window {
 
 		contractCostService = context.getBean(ContractCostService.class);
 
+		contractCostDetailService = context.getBean(ContractCostDetailService.class);
+		
 		contractCostPriceDetailService = context.getBean(ContractCostPriceDetailService.class);
 
 		repositoryService = context.getBean(RepositoryService.class);
@@ -263,9 +269,10 @@ public class ComodityCostWindows extends Window {
 		pricetable.setColumnHeader("componentDetail", StringConstants.Formula);
 		pricetable.setColumnHeader("uom", StringConstants.UOM);
 		pricetable.setColumnHeader("precision", StringConstants.PRECISION);
+		pricetable.setColumnHeader("calculate", StringConstants.Calculate);
 		pricetable.setColumnHeader("value", StringConstants.Unit_Value);
 		pricetable.setColumnHeader("totalValue", StringConstants.Total_Value);
-
+		pricetable.setColumnHeader("action", StringConstants.ACTION);
 		pricetable.addStyleName("components-inside");
 
 		pricetable.addContainerProperty("componentName", Label.class, null);
@@ -274,6 +281,7 @@ public class ComodityCostWindows extends Window {
 		pricetable.addContainerProperty("precision", Label.class, null);
 		pricetable.addContainerProperty("value", Label.class, null);
 		pricetable.addContainerProperty("totalValue", Label.class, null);
+		pricetable.addContainerProperty("calculate", Label.class, null);
 		pricetable.addContainerProperty("action", Button.class, null);
 
 		mainLayout.addComponent(pricetable);
@@ -365,8 +373,9 @@ public class ComodityCostWindows extends Window {
 		}
 
 		//这个地方可能有BUG，查询出的price跟cost对不上
-		List<ContractResourcePrice> provisionaltypicalValueList = contractresourcePriceService
-				.findByContractResourceAndPriceType(contractResource, PriceType);
+		//List<ContractResourcePrice> provisionaltypicalValueList = contractresourcePriceService.findByContractResourceAndPriceType(contractResource, PriceType);
+		//按照原计算过程显示
+		List<ContractCostDetail> contractCostDetails = contractCostDetailService.findByCost(contractCost);
 
 		int k = 1;
 
@@ -379,44 +388,53 @@ public class ComodityCostWindows extends Window {
 			ParameterPeriodLabel.setValue("Parameter Period:" + ParameterPeriod);
 
 			if (!StringUtils.isTrimEmpty(QuantityPeriod) && !StringUtils.isTrimEmpty(ParameterPeriod)) {
-				for (ContractResourcePrice typicalValue : provisionaltypicalValueList) {
-					Object[] linesTypical = new Object[7];
+				for (ContractCostDetail ContractCostDetail : contractCostDetails) {
+					Object[] linesTypical = new Object[8];
 
-					linesTypical[0] = new Label(typicalValue.getComponentName());
-					linesTypical[1] = new Label(typicalValue.getComponentDetail());
-					linesTypical[2] = new Label(typicalValue.getUomType().getName());
-					linesTypical[3] = new Label(typicalValue.getPrecision().toString());
-					linesTypical[4] = new Label();
-					linesTypical[5] = new Label();
+					ContractResourcePrice contractResourcePrice = contractresourcePriceService.findByContractResourceAndComponentNameAndPriceType(
+							contractCost.getContractresource(),ContractCostDetail.getComponentName(), ContractCostDetail.getPriceType());
+					
+					linesTypical[0] = new Label(ContractCostDetail.getComponentName());
+					linesTypical[1] = new Label(ContractCostDetail.getComponentDetail());
+					linesTypical[2] = new Label(ContractCostDetail.getUomType().getName());
+					linesTypical[3] = new Label(ContractCostDetail.getPrecision().toString());
+					linesTypical[4] = new Label(ContractCostDetail.getCalculateFormula());
+					linesTypical[5] = new Label(df.format(ContractCostDetail.getCalculateUnitValue()));
+					linesTypical[6] = new Label(df.format(ContractCostDetail.getCalculateTotalValue()));
+					
 					Button componentDetail = new Button(StringConstants.Detail);
 					componentDetail.addStyleName("erp-txt-blue link");
-					componentDetail.setEnabled(false);
+					componentDetail.setEnabled(true);
 					componentDetail.addClickListener(e -> {
 						ViewPriceComponentDetailWindow viewPriceComponentDetailWindow = new ViewPriceComponentDetailWindow(
 								context, false);
 						viewPriceComponentDetailWindow.setWidth("1000");
 						List<String> auantityPeriods = getQuantityPeriod(QuantityPeriod,
-								typicalValue.getContractResource());
-						viewPriceComponentDetailWindow.initData(typicalValue, ParameterPeriod, QuantityPeriod,
+								contractCost.getContractresource());
+						viewPriceComponentDetailWindow.initData(contractResourcePrice, ParameterPeriod, QuantityPeriod,
 								auantityPeriods);
 						UI.getCurrent().addWindow(viewPriceComponentDetailWindow);
 					});
-					linesTypical[6] = componentDetail;
+					linesTypical[7] = componentDetail;
 
 					pricetable.addItem(linesTypical, new Integer(k));
 					k++;
 
 				}
 
-				UpdatePirce(QuantityPeriod, pricetable, contractResource, ParameterPeriod, TotalPrice, PriceType);
+				//UpdatePirce(QuantityPeriod, pricetable, contractResource, ParameterPeriod, TotalPrice, PriceType);
 
 				pricetable.setPageLength(pricetable.getItemIds().size());
 
 				int j = 0;
-				for (ContractResourcePrice typicalValue : provisionaltypicalValueList) {
+				for (ContractCostDetail contractCostDetail  : contractCostDetails) {
 
-					String userexpression = typicalValue.getComponentDetail();
+					String userexpression = contractCostDetail.getComponentDetail();
 					StringTokenizer st = new StringTokenizer(userexpression, "(,)+-*/");
+					
+					ContractResourcePrice contractResourcePrice = contractresourcePriceService.findByContractResourceAndComponentNameAndPriceType(
+							contractCost.getContractresource(),contractCostDetail.getComponentName(), contractCostDetail.getPriceType());
+		
 
 					Vector<String> elements = new Vector<String>();
 					while (st.hasMoreElements()) {
@@ -445,7 +463,7 @@ public class ComodityCostWindows extends Window {
 						}
 
 						ContractCostPriceDetail contractCostPriceDetail = contractCostPriceDetailService
-								.findByResourcePriceAndPriceIndex(typicalValue, priceIndex);
+								.findByResourcePriceAndPriceIndex(contractResourcePrice, priceIndex);
 
 						if (contractCostPriceDetail == null) {
 							continue;
@@ -461,7 +479,7 @@ public class ComodityCostWindows extends Window {
 
 						Object[] linesTypical = new Object[4];
 
-						linesTypical[0] = new Label(typicalValue.getComponentName());
+						linesTypical[0] = new Label(contractCostDetail.getComponentName());
 						linesTypical[1] = new Label(priceIndex.getComponentCode());
 						linesTypical[2] = new Label(NumberUtils.doubleToString(calValue));
 						linesTypical[3] = new Label(NumberUtils.doubleToString(actualValue));
