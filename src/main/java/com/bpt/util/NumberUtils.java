@@ -292,6 +292,10 @@ public abstract class NumberUtils {
 			return new BigDecimal(0);
 		}
 		
+    	if (Pattern.matches("^\\s+$", num)) {
+    		return new BigDecimal(0);
+		}
+		
 		Pattern iPattern = Pattern.compile("^[+-]?\\d+(\\.\\d*)?$");
 		Pattern dPpattern = Pattern.compile("^([+-]?\\d*)?\\.\\d+$");
 		
