@@ -424,7 +424,9 @@ public class ApproveFile {
 		offsetTmp.put("${offsetInvoiceValue}", NumberUtils.toString(offsetAmount, "#0.00###"));
 
 		balanceAmount = costAmount.add(offsetAmount);
+
 		main.put("${balanceAmount}", NumberUtils.toString(balanceAmount, "#0.00###"));
+
 		
 		// 计算Price
 		unitPrice(contractresource, componentNameList, main);

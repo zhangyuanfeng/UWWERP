@@ -50,6 +50,8 @@ public class PriceIndexService {
 			return null;
 		}
 
+		code = code.toLowerCase();
+		
 		return priceIndexRepository.findByCode(code);
 	}
 

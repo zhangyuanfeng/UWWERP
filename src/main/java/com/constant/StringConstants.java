@@ -427,7 +427,7 @@ public class StringConstants {
 	public static final String SHIP_MMSI = "Ship MMSI";
 	public static final String SHIP_NAME = "Ship Name";
 	public static final String PARAMETERS = "Parameters";
-	public static final String DWT = "Dwt";
+	public static final String DWT = "DMT";
 	public static final String KEEL_HEIGHT = "Keel Height";
 	public static final String PREVIOUS_NAME = "Previous Name";
 	public static final String BUILD_DATE = "Build Date";

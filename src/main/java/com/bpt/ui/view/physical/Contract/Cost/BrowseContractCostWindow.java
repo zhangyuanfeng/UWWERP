@@ -1,11 +1,8 @@
 package com.bpt.ui.view.physical.Contract.Cost;
 
-import java.math.BigDecimal;
 import java.text.DecimalFormat;
 import java.text.SimpleDateFormat;
 import java.util.List;
-import java.util.StringTokenizer;
-import java.util.Vector;
 
 import javax.annotation.PostConstruct;
 
@@ -18,20 +15,14 @@ import com.bpt.configure.FtpSource;
 import com.bpt.entity.ContractCost;
 import com.bpt.entity.ContractEventFile;
 import com.bpt.entity.Contractresource;
-import com.bpt.entity.Ladingbill;
-import com.bpt.entity.PriceIndex;
-import com.bpt.entity.ResourceComponent;
-import com.bpt.service.BillLadingService;
 import com.bpt.service.ContractEventFileService;
-import com.bpt.service.PriceIndexService;
-import com.bpt.service.ResourceComponentService;
 import com.bpt.util.NumberUtils;
-import com.bpt.util.StringUtils;
 import com.constant.StringConstants;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.server.FileDownloader;
 import com.vaadin.server.FontAwesome;
 import com.vaadin.server.StreamResource;
+import com.vaadin.ui.Alignment;
 import com.vaadin.ui.Button;
 import com.vaadin.ui.GridLayout;
 import com.vaadin.ui.HorizontalLayout;
@@ -59,30 +50,16 @@ public class BrowseContractCostWindow extends Window {
 	private Label paymentRoleLabel;
 	private Table attachmentTable;
 	
-	private Label moistureLabel;
-	private Label quantityDryLabel;
-	
 	private BeanItemContainer<ContractEventFile> paymentEventFileContainer;
 	
 	ApplicationContext context;
 	
 	private ContractEventFileService contractEventFileService;
-	private BillLadingService blService;
-	private PriceIndexService priceIndexService;
-	private ResourceComponentService resourceComponentService;
-
-	// private Set<ContractEventFile> contractEventFileList = new
-	// HashSet<ContractEventFile>();
-	// private Map<ContractEventFile,byte[]> contractEventFileMap = new
-	// HashMap<>();
 
 	public BrowseContractCostWindow(@Autowired ApplicationContext context) {
 		super();
 		this.context = context;
 		contractEventFileService = context.getBean(ContractEventFileService.class);
-		blService = context.getBean(BillLadingService.class);
-		priceIndexService = context.getBean(PriceIndexService.class);
-		resourceComponentService = context.getBean(ResourceComponentService.class);
 	}
 
 	@PostConstruct
@@ -103,7 +80,7 @@ public class BrowseContractCostWindow extends Window {
 		setContent(mainLayout);
 
 		// 表单布局放在垂直布局中
-		GridLayout gridLayout = new GridLayout(4, 7);
+		GridLayout gridLayout = new GridLayout(4, 6);
 		gridLayout.addStyleName("erp-form-view");
 		gridLayout.setWidth("100%");
 		gridLayout.setSpacing(false);
@@ -129,16 +106,6 @@ public class BrowseContractCostWindow extends Window {
 		ChargeTime.addStyleName("erp-control-label");
 		ChargeTimeLabel.addStyleName("erp-form-control");
 		
-		Label moisture = new Label(StringConstants.WATER);
-		moistureLabel = new Label();
-		moisture.addStyleName("erp-control-label");
-		moistureLabel.addStyleName("erp-form-control");
-
-		Label quantityDry = new Label(StringConstants.QUANTITY + "(Dry)");
-		quantityDryLabel = new Label();
-		quantityDry.addStyleName("erp-control-label");
-		quantityDryLabel.addStyleName("erp-form-control");
-
 		Label UnitPrice = new Label(StringConstants.Unit_Price);
 		UnitPriceLabel = new Label();
 		UnitPrice.addStyleName("erp-control-label");
@@ -162,6 +129,7 @@ public class BrowseContractCostWindow extends Window {
 		Label detail = new Label(StringConstants.Detail);
 		detailLabel = new Label();
 		detail.addStyleName("erp-control-label");
+		detail.setHeight("50px");
 		detailLabel.addStyleName("erp-form-control");
 
 		Label paymentTerm = new Label(StringConstants.Payment_Terms);
@@ -182,25 +150,21 @@ public class BrowseContractCostWindow extends Window {
 		gridLayout.addComponent(CounterpartyLabel, 1, 1);
 		gridLayout.addComponent(ChargeTime, 2, 1);
 		gridLayout.addComponent(ChargeTimeLabel, 3, 1);
-		gridLayout.addComponent(moisture, 0, 2);
-		gridLayout.addComponent(moistureLabel, 1, 2);
-		gridLayout.addComponent(quantityDry, 2, 2);
-		gridLayout.addComponent(quantityDryLabel, 3, 2);
-		gridLayout.addComponent(UnitPrice, 0, 3);
-		gridLayout.addComponent(UnitPriceLabel, 1, 3);
-		gridLayout.addComponent(Quantity, 2, 3);
-		gridLayout.addComponent(QuantityLabel, 3, 3);
-		gridLayout.addComponent(Amount, 0, 4);
-		gridLayout.addComponent(AmountLabel, 1, 4);
-		gridLayout.addComponent(Currency, 2, 4);
-		gridLayout.addComponent(CurrencyLabel, 3, 4);
+		gridLayout.addComponent(UnitPrice, 0, 2);
+		gridLayout.addComponent(UnitPriceLabel, 1, 2);
+		gridLayout.addComponent(Quantity, 2, 2);
+		gridLayout.addComponent(QuantityLabel, 3, 2);
+		gridLayout.addComponent(Amount, 0, 3);
+		gridLayout.addComponent(AmountLabel, 1, 3);
+		gridLayout.addComponent(Currency, 2, 3);
+		gridLayout.addComponent(CurrencyLabel, 3, 3);
+		gridLayout.addComponent(paymentTerm, 0, 4);
+		gridLayout.addComponent(paymentTermLabel, 1, 4);
+		gridLayout.addComponent(paymentRole, 2, 4);
+		gridLayout.addComponent(paymentRoleLabel, 3, 4);
 		gridLayout.addComponent(detail, 0, 5);
-		gridLayout.addComponent(detailLabel, 1, 5);
-		gridLayout.addComponent(paymentTerm, 2, 5);
-		gridLayout.addComponent(paymentTermLabel, 3, 5);
-		gridLayout.addComponent(paymentRole, 0, 6);
-		gridLayout.addComponent(paymentRoleLabel, 1, 6);
-
+		gridLayout.setComponentAlignment(detail, Alignment.MIDDLE_LEFT);
+		gridLayout.addComponent(detailLabel, 1, 5, 3, 5);
 
 		// 附件上传主布局
 		VerticalLayout attachmentLayout = new VerticalLayout();
@@ -291,8 +255,6 @@ public class BrowseContractCostWindow extends Window {
 		
 		Contractresource contractresource = null;
 		
-		BigDecimal quantity = null;
-		
 		if (contractCost.getContractresource() != null) {
 			contractresource = contractCost.getContractresource();
 			CostCenterLabel.setValue(contractresource.getResourceRef());
@@ -308,7 +270,6 @@ public class BrowseContractCostWindow extends Window {
 		if (contractCost.getUnit_price() != null)
 			UnitPriceLabel.setValue(NumberUtils.numberToString(contractCost.getUnit_price(), true));
 		if (contractCost.getQuantity() != null) {
-			quantity = contractCost.getQuantity();
 			QuantityLabel.setValue(NumberUtils.numberToString(contractCost.getQuantity(), true));
 		}
 		if (contractCost.getAmount() != null)
@@ -321,60 +282,5 @@ public class BrowseContractCostWindow extends Window {
 			paymentTermLabel.setValue(contractCost.getPaymentTerm().getName());
 		if(contractCost.getPaymentRole() !=null)
 			paymentRoleLabel.setValue(contractCost.getPaymentRole().getName());
-		
-		Ladingbill bl = contractCost.getBl();
-		String componentName = StringUtils.ObjectToString(contractCost.getQuantityPeriodName());
-		if (bl == null) {
-			StringTokenizer st = new StringTokenizer(componentName, "|");
-			Vector<String> elements = new Vector<>();
-			while (st.hasMoreElements()) {
-				elements.addElement(st.nextToken().trim());
-			}
-
-			if (elements.size() > 1) {
-				bl = blService.findByResourceAndBlRef(contractresource, (String) elements.get(0));
-			}
-		}
-		
-		if (bl == null)
-			return ;
-		
-		BigDecimal moisture = null;
-		
-		PriceIndex priceIndex = priceIndexService.findByCode(StringConstants.WATER);
-		List<ResourceComponent> resourceComponentList = 
-				resourceComponentService.findByBlAndPriceComponent(bl, priceIndex);
-		for (ResourceComponent component : resourceComponentList) {
-			componentName = StringUtils.ObjectToString(component.getComponentName());
-			if (componentName.toLowerCase().equals("contract value")) {
-				continue;
-			} else {
-				StringTokenizer st = new StringTokenizer(componentName, "|");
-				Vector<String> elements = new Vector<>();
-				while (st.hasMoreElements()) {
-					elements.addElement(st.nextToken().trim());
-				}
-
-				if (elements.size() >= 2) {
-					String flag = (String) elements.get(1);
-					if (!flag.equals("Load")) {
-						continue;
-					}
-				}
-			}
-
-			if (component.getValue() != null)
-				moisture = component.getValue();
-		}
-		
-		moistureLabel.setValue(NumberUtils.numberToString(moisture, true));
-		
-		if (moisture != null && quantity != null) {
-			BigDecimal quantityDry = new BigDecimal(100).subtract(moisture);
-			quantityDry = quantityDry.multiply(quantity)
-					.divide(new BigDecimal(100), 3, BigDecimal.ROUND_HALF_UP);
-			
-			quantityDryLabel.setValue(quantityDry.toString());
-		}
 	}
 }

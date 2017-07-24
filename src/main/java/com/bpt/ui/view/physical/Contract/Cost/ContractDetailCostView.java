@@ -1,9 +1,7 @@
 package com.bpt.ui.view.physical.Contract.Cost;
 
 import java.text.SimpleDateFormat;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 
 import org.activiti.engine.RuntimeService;
 import org.activiti.engine.TaskService;
@@ -24,6 +22,7 @@ import com.bpt.service.ContractCostService;
 import com.bpt.service.ContractInvoiceDetailService;
 import com.bpt.service.ContractPaymentDetailService;
 import com.bpt.ui.component.MessageBox;
+import com.bpt.ui.view.physical.Contract.loi.BrowseLoiWindow;
 import com.bpt.util.ERPPanel;
 import com.bpt.util.NotificationUtil;
 import com.constant.ItemConstants;
@@ -308,7 +307,7 @@ public class ContractDetailCostView extends CustomComponent implements CostRefre
 				operationLayout.addComponent(BrowseBtn);
 				BrowseBtn.setStyleName("erp-txt-blue link");
 				BrowseBtn.addClickListener(e -> {
-					ComodityCostWindows browseContractCostWindow = new ComodityCostWindows(context);
+					ComodityCostWindows browseContractCostWindow = context.getBean(ComodityCostWindows.class);
 					browseContractCostWindow.initData(elementData);
 					browseContractCostWindow.setWidth("1000px");
 					UI.getCurrent().addWindow(browseContractCostWindow);

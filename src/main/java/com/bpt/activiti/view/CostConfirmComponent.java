@@ -1,0 +1,626 @@
+package com.bpt.activiti.view;
+
+import java.math.BigDecimal;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.StringTokenizer;
+import java.util.Vector;
+import java.util.regex.Pattern;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.ApplicationContext;
+import org.springframework.stereotype.Component;
+import org.springframework.util.ObjectUtils;
+
+import com.bpt.entity.ContractCost;
+import com.bpt.entity.ContractCostDetail;
+import com.bpt.entity.ContractCostPriceDetail;
+import com.bpt.entity.ContractResourcePrice;
+import com.bpt.entity.Contractresource;
+import com.bpt.entity.Ladingbill;
+import com.bpt.entity.PriceIndex;
+import com.bpt.entity.ResourceComponent;
+import com.bpt.service.BLResourceMappingService;
+import com.bpt.service.ContractCostDetailService;
+import com.bpt.service.ContractCostPriceDetailService;
+import com.bpt.service.ContractresourcePriceService;
+import com.bpt.service.PriceIndexService;
+import com.bpt.service.ResourceComponentService;
+import com.bpt.ui.view.physical.Contract.PriceCenter.ViewPriceComponentDetailWindow;
+import com.bpt.util.NumberUtils;
+import com.bpt.util.StringUtils;
+import com.constant.ItemConstants;
+import com.constant.StringConstants;
+import com.vaadin.data.util.BeanItemContainer;
+import com.vaadin.spring.annotation.UIScope;
+import com.vaadin.ui.Alignment;
+import com.vaadin.ui.Button;
+import com.vaadin.ui.CustomComponent;
+import com.vaadin.ui.GridLayout;
+import com.vaadin.ui.HorizontalLayout;
+import com.vaadin.ui.Label;
+import com.vaadin.ui.Table;
+import com.vaadin.ui.Table.ColumnGenerator;
+import com.vaadin.ui.UI;
+import com.vaadin.ui.VerticalLayout;
+
+@SuppressWarnings("serial")
+@Component
+@UIScope
+public class CostConfirmComponent extends CustomComponent {
+
+	private Label CostCenterLabel;
+	private Label CommodityLabel;
+	private Label CounterpartyLabel;
+	private Label ChargeTimeLabel;
+	private Label AmountLabel;
+	private Label CurrencyLabel;
+	private Label detailLabel;
+	private Label unitPriceLabel;
+	private Label quantityLabel;
+	private Label paymentModeLabel;
+	private Label paymentRoleLabel;
+	
+	private Label moistureLabel;
+	private Label quantityDryLabel;
+	
+	private String QuantityPeriod;
+	private Label QuantityPeriodLabel;
+
+	private String ParameterPeriod;
+	private Label ParameterPeriodLabel;
+
+	private Table pricetable;
+	private BeanItemContainer<ContractCostDetail> container;
+	private Table changedValueTable = new Table();
+
+	private Label TotalPrice;
+
+	private ContractCost contractCost;
+
+	private ContractCostPriceDetailService contractCostPriceDetailService;
+	private PriceIndexService priceComponentService;
+	private ContractCostDetailService contractCostDetailService;
+	private BLResourceMappingService blResourceMappingService;
+	private ContractresourcePriceService contractresourcePriceService;
+	private PriceIndexService priceIndexService;
+	private ResourceComponentService resourceComponentService;
+
+	public CostConfirmComponent(@Autowired ApplicationContext context) {
+		super(); // Set window caption
+		
+		contractCostPriceDetailService = context.getBean(ContractCostPriceDetailService.class);
+		priceComponentService = context.getBean(PriceIndexService.class);
+		contractCostDetailService = context.getBean(ContractCostDetailService.class);
+		blResourceMappingService = context.getBean(BLResourceMappingService.class);
+		contractresourcePriceService = context.getBean(ContractresourcePriceService.class);
+		priceIndexService = context.getBean(PriceIndexService.class);
+		resourceComponentService = context.getBean(ResourceComponentService.class);
+
+		VerticalLayout mainLayout = new VerticalLayout();
+
+		// 表单布局放在垂直布局中
+		GridLayout gridLayout = new GridLayout(4, 7);
+		gridLayout.addStyleName("erp-form-view");
+		gridLayout.setSpacing(false);
+		gridLayout.setWidth("100%");
+		mainLayout.addComponent(gridLayout);
+		
+		gridLayout.setColumnExpandRatio(0, 1f);
+		gridLayout.setColumnExpandRatio(1, 1.5f);
+		gridLayout.setColumnExpandRatio(2, 1f);
+		gridLayout.setColumnExpandRatio(3, 1.5f);
+
+		Label CostCenter = new Label(StringConstants.Commodity_Ref);
+		CostCenter.addStyleName("erp-control-label");
+		CostCenterLabel = new Label();
+		CostCenterLabel.addStyleName("erp-form-control");
+
+		Label Commodity = new Label(StringConstants.Cost_Type);
+		Commodity.addStyleName("erp-control-label");
+		CommodityLabel = new Label();
+		CommodityLabel.addStyleName("erp-form-control");
+
+		Label Counterparty = new Label(StringConstants.COUNTER_PARTY);
+		Counterparty.addStyleName("erp-control-label");
+		CounterpartyLabel = new Label();
+		CounterpartyLabel.addStyleName("erp-form-control");
+
+		Label ChargeTime = new Label(StringConstants.Charge_Time);
+		ChargeTimeLabel = new Label();
+		ChargeTime.addStyleName("erp-control-label");
+		ChargeTimeLabel.addStyleName("erp-form-control");
+
+		Label Amount = new Label(StringConstants.AMOUNT);
+		AmountLabel = new Label();
+		Amount.addStyleName("erp-control-label");
+		AmountLabel.addStyleName("erp-form-control");
+
+		Label Currency = new Label(StringConstants.Currency);
+		CurrencyLabel = new Label();
+		Currency.addStyleName("erp-control-label");
+		CurrencyLabel.addStyleName("erp-form-control");
+
+		Label unitPrice = new Label(StringConstants.Unit_Price);
+		unitPriceLabel = new Label();
+		unitPrice.addStyleName("erp-control-label");
+		unitPriceLabel.addStyleName("erp-form-control");
+
+		Label quantity = new Label(StringConstants.QUANTITY);
+		quantityLabel = new Label();
+		quantity.addStyleName("erp-control-label");
+		quantityLabel.addStyleName("erp-form-control");
+
+		Label detail = new Label(StringConstants.Detail);
+		detailLabel = new Label();
+		detail.addStyleName("erp-control-label");
+		detail.setHeight("50px");
+		detailLabel.addStyleName("erp-form-control");
+
+		Label paymentMode = new Label(StringConstants.Payment_Mode);
+		paymentModeLabel = new Label();
+		paymentMode.addStyleName("erp-control-label");
+		paymentModeLabel.addStyleName("erp-form-control");
+		
+		Label moisture = new Label(StringConstants.WATER);
+		moistureLabel = new Label();
+		moisture.addStyleName("erp-control-label");
+		moistureLabel.addStyleName("erp-form-control");
+
+		Label quantityDry = new Label(StringConstants.QUANTITY + "(Dry)");
+		quantityDryLabel = new Label();
+		quantityDry.addStyleName("erp-control-label");
+		quantityDryLabel.addStyleName("erp-form-control");
+		
+		Label paymentRole = new Label(StringConstants.Payment_Role);
+		paymentRoleLabel = new Label();
+		paymentRole.addStyleName("erp-control-label");
+		paymentRoleLabel.addStyleName("erp-form-control");
+		
+		gridLayout.addComponent(CostCenter, 0, 0);
+		gridLayout.addComponent(CostCenterLabel, 1, 0);
+		gridLayout.addComponent(Commodity, 2, 0);
+		gridLayout.addComponent(CommodityLabel, 3, 0);
+		gridLayout.addComponent(Counterparty, 0, 1);
+		gridLayout.addComponent(CounterpartyLabel, 1, 1);
+		gridLayout.addComponent(ChargeTime, 2, 1);
+		gridLayout.addComponent(ChargeTimeLabel, 3, 1);
+		gridLayout.addComponent(Amount, 0, 2);
+		gridLayout.addComponent(AmountLabel, 1, 2);
+		gridLayout.addComponent(Currency, 2, 2);
+		gridLayout.addComponent(CurrencyLabel, 3, 2);
+		gridLayout.addComponent(unitPrice, 0, 3);
+		gridLayout.addComponent(unitPriceLabel, 1, 3);
+		gridLayout.addComponent(quantity, 2, 3);
+		gridLayout.addComponent(quantityLabel, 3, 3);
+		gridLayout.addComponent(moisture, 0, 4);
+		gridLayout.addComponent(moistureLabel, 1, 4);
+		gridLayout.addComponent(quantityDry, 2, 4);
+		gridLayout.addComponent(quantityDryLabel, 3, 4);
+		gridLayout.addComponent(paymentMode, 0, 5);
+		gridLayout.addComponent(paymentModeLabel, 1, 5);
+		gridLayout.addComponent(paymentRole, 2, 5);
+		gridLayout.addComponent(paymentRoleLabel, 3, 5);
+		gridLayout.addComponent(detail, 0, 6);
+		gridLayout.setComponentAlignment(detail, Alignment.MIDDLE_LEFT);
+		gridLayout.addComponent(detailLabel, 1, 6, 3, 6);
+		
+		HorizontalLayout periodLayout = new HorizontalLayout();
+		periodLayout.setWidth("100%");
+		periodLayout.setHeight("33px");
+		mainLayout.addComponent(periodLayout);
+
+		QuantityPeriodLabel = new Label();
+		QuantityPeriodLabel.addStyleName("erp-fs-14");
+		periodLayout.addComponent(QuantityPeriodLabel);
+		
+		ParameterPeriodLabel = new Label();
+		ParameterPeriodLabel.addStyleName("erp-fs-14");
+		periodLayout.addComponent(ParameterPeriodLabel);
+
+		pricetable = new Table();
+		pricetable.setWidth("100%");
+		pricetable.setCaption("Price Detail");
+		pricetable.addStyleName("erp-table erp-table-striped erp-mb-10");
+		pricetable.addStyleName("components-inside");
+
+		pricetable.setColumnHeader("componentName", StringConstants.COMPONENT_NAME);
+		pricetable.setColumnHeader("componentDetail", StringConstants.Formula);
+		pricetable.setColumnHeader("uom", StringConstants.UOM);
+		pricetable.setColumnHeader("precision", StringConstants.PRECISION);
+		pricetable.setColumnHeader("calculateFormula", "Cal." + StringConstants.Formula);
+		pricetable.setColumnHeader("calculateUnitValue", "Cal." + StringConstants.Unit_Value);
+		pricetable.setColumnHeader("calculateTotalValue", "Cal." + StringConstants.Total_Value);
+		pricetable.setColumnHeader("calculateTotalValue", "Cal." + StringConstants.Total_Value);
+		pricetable.setColumnHeader("action", StringConstants.ACTION);
+
+		container = new BeanItemContainer<ContractCostDetail>(ContractCostDetail.class);
+		pricetable.setContainerDataSource(container);
+
+		pricetable.addGeneratedColumn("componentName", new ColumnGenerator() {
+
+			@Override
+			public Object generateCell(Table source, Object itemId, Object columnId) {
+				ContractCostDetail costDetail = (ContractCostDetail) itemId;
+				if (costDetail.getComponentName() == null) {
+					return null;
+				}
+				return new Label(costDetail.getComponentName());
+			}
+		});
+
+		pricetable.addGeneratedColumn("componentDetail", new ColumnGenerator() {
+
+			@Override
+			public Object generateCell(Table source, Object itemId, Object columnId) {
+				ContractCostDetail costDetail = (ContractCostDetail) itemId;
+				if (costDetail.getComponentDetail() == null) {
+					return null;
+				}
+				return new Label(costDetail.getComponentDetail());
+			}
+		});
+
+		pricetable.addGeneratedColumn("precision", new ColumnGenerator() {
+
+			@Override
+			public Object generateCell(Table source, Object itemId, Object columnId) {
+				ContractCostDetail costDetail = (ContractCostDetail) itemId;
+				if (costDetail.getPrecision() == null) {
+					return null;
+				}
+				return new Label(costDetail.getPrecision().toString());
+			}
+		});
+
+		pricetable.addGeneratedColumn("uom", new ColumnGenerator() {
+
+			@Override
+			public Object generateCell(Table source, Object itemId, Object columnId) {
+				ContractCostDetail costDetail = (ContractCostDetail) itemId;
+				if (costDetail.getUomType() == null)
+					return null;
+				return new Label(costDetail.getUomType().getName());
+			}
+		});
+
+		pricetable.addGeneratedColumn("calculateFormula", new ColumnGenerator() {
+
+			@Override
+			public Object generateCell(Table source, Object itemId, Object columnId) {
+				ContractCostDetail costDetail = (ContractCostDetail) itemId;
+				if (costDetail.getCalculateFormula() == null) {
+					return null;
+				}
+				return new Label(costDetail.getCalculateFormula());
+			}
+		});
+
+		pricetable.addGeneratedColumn("calculateUnitValue", new ColumnGenerator() {
+
+			@Override
+			public Object generateCell(Table source, Object itemId, Object columnId) {
+				ContractCostDetail costDetail = (ContractCostDetail) itemId;
+				if (costDetail.getCalculateUnitValue() == null) {
+					return null;
+				}
+				return new Label(NumberUtils.toString(costDetail.getCalculateUnitValue(), 2, true));
+
+			}
+		});
+
+		pricetable.addGeneratedColumn("calculateTotalValue", new ColumnGenerator() {
+
+			@Override
+			public Object generateCell(Table source, Object itemId, Object columnId) {
+				ContractCostDetail costDetail = (ContractCostDetail) itemId;
+				if (costDetail.getCalculateTotalValue() == null) {
+					return null;
+				}
+				return new Label(NumberUtils.toString(costDetail.getCalculateTotalValue(), 2, true));
+			}
+		});
+
+		pricetable.addGeneratedColumn("action", new ColumnGenerator() {
+			@Override
+			public Object generateCell(Table source, Object itemId, Object columnId) {
+				ContractCostDetail costDetail = (ContractCostDetail) itemId;
+
+				// 先查询出资源价格
+				ContractResourcePrice contractResourcePrice = contractresourcePriceService
+						.findByContractResourceAndComponentNameAndComponentDetailAndPriceType(
+								costDetail.getCost().getContractresource(), costDetail.getComponentName(),
+								costDetail.getComponentDetail(), costDetail.getPriceType());
+
+				if (contractResourcePrice == null)
+					return null;
+				String QuantityPeriod = contractCost.getQuantityPeriodName();
+				
+				HorizontalLayout operationLayout = new HorizontalLayout();
+				Button componentDetail = new Button(StringConstants.Detail);
+				componentDetail.addStyleName("link erp-txt-blue");
+				operationLayout.addComponent(componentDetail);
+				componentDetail.addClickListener(e -> {
+					ViewPriceComponentDetailWindow viewPriceComponentDetailWindow = new ViewPriceComponentDetailWindow(
+							context, false);
+					viewPriceComponentDetailWindow.setWidth("1000");
+					List<String> auantityPeriods = getQuantityPeriod(QuantityPeriod, contractResourcePrice.getContractResource());
+					viewPriceComponentDetailWindow.initData(contractResourcePrice, ParameterPeriod, QuantityPeriod,
+							auantityPeriods);
+					UI.getCurrent().addWindow(viewPriceComponentDetailWindow);
+
+				});
+				return operationLayout;
+			}
+		});
+
+		pricetable.setVisibleColumns("componentName", "componentDetail", "precision", "uom", "calculateFormula",
+				"calculateUnitValue", "calculateTotalValue", "action");
+
+		mainLayout.addComponent(pricetable);
+
+		changedValueTable.setWidth("100%");
+		changedValueTable.setCaption("The changed value of Price Index");
+
+		changedValueTable.addStyleName("erp-table erp-table-striped erp-mb-10");
+
+		changedValueTable.setColumnHeader("ComponentName", StringConstants.COMPONENT_NAME);
+		changedValueTable.setColumnHeader("IndexName", StringConstants.Index_Name);
+		changedValueTable.setColumnHeader("IndexValue", "Cal. Value");
+		changedValueTable.setColumnHeader("ActualValue", "Actual Value");
+
+		changedValueTable.addStyleName("components-inside");
+
+		changedValueTable.addContainerProperty("ComponentName", Label.class, null);
+		changedValueTable.addContainerProperty("IndexName", Label.class, null);
+		changedValueTable.addContainerProperty("IndexValue", Label.class, null);
+		changedValueTable.addContainerProperty("ActualValue", Label.class, null);
+
+		changedValueTable.setVisibleColumns("ComponentName", "IndexName", "IndexValue", "ActualValue");
+
+		mainLayout.addComponent(changedValueTable);
+
+		TotalPrice = new Label();
+		TotalPrice.setWidth("100%");
+		TotalPrice.addStyleName("erp-txt-red erp-fs-22 txt-right");
+		mainLayout.addComponent(TotalPrice);
+
+		setCompositionRoot(mainLayout);
+	}
+
+	private List<String> getQuantityPeriod(String QuantityPeriod,Contractresource resource) {
+		List<String> quantityPeriods = new ArrayList<>();
+		if (QuantityPeriod.equals(StringConstants.ALL_BL_VALUE)) {
+			List<Ladingbill> bllist = blResourceMappingService.findBLByResource(resource);
+			for (Ladingbill ladingbill : bllist) {
+				String propertyName = ladingbill.getBlRef() + "|Load|" + ladingbill.getLoadingPort().getName();
+				quantityPeriods.add(propertyName);
+			}
+		} else {
+			quantityPeriods.add(QuantityPeriod);
+		}
+		return quantityPeriods;
+	}
+	
+	public void initData(ContractCost contractCost) {
+		this.contractCost = contractCost;
+		changedValueTable.getContainerDataSource().removeAllItems();
+		
+		if(contractCost.getContractresource()!=null)
+			CostCenterLabel.setValue(contractCost.getContractresource().getResourceRef());
+		else if (contractCost.getContract() != null)
+			CostCenterLabel.setValue(contractCost.getContract().getContractId());
+		else
+			CostCenterLabel.setValue("");
+
+		if (contractCost.getCostType() != null)
+			CommodityLabel.setValue(contractCost.getCostType().getName());
+		else
+			CommodityLabel.setValue("");
+
+		if (contractCost.getCompany() != null)
+			CounterpartyLabel.setValue(contractCost.getCompany().getCompanyName());
+		else
+			CounterpartyLabel.setValue("");
+
+		if (contractCost.getDate() != null)
+			ChargeTimeLabel.setValue(contractCost.getDate().toString());
+		else
+			ChargeTimeLabel.setValue("");
+
+		if (contractCost.getAmount() != null)
+			AmountLabel.setValue(NumberUtils.toString(contractCost.getAmount(), 2, true));
+		else
+			AmountLabel.setValue("");
+
+		if (contractCost.getCurrency() != null)
+			CurrencyLabel.setValue(contractCost.getCurrency().getName());
+		else
+			CurrencyLabel.setValue("");
+
+		if (contractCost.getDetail() != null)
+			detailLabel.setValue(contractCost.getDetail());
+		else
+			detailLabel.setValue("");
+
+		if (contractCost.getPaymentTerm() != null)
+			paymentModeLabel.setValue(contractCost.getPaymentTerm().getName());
+		else
+			paymentModeLabel.setValue("");
+
+		if (contractCost.getUnit_price() != null)
+			unitPriceLabel.setValue(NumberUtils.toString(contractCost.getUnit_price(), 2, true));
+		else
+			unitPriceLabel.setValue("");
+
+		Contractresource contractresource = contractCost.getContractresource();
+		Ladingbill bl = contractCost.getBl();
+		PriceIndex priceIndex = priceIndexService.findByCode(StringConstants.WATER);
+		String parameterPeriodName = contractCost.getParameterPeriodName();
+		
+		ResourceComponent resourceComponent = null;
+		
+		if (StringUtils.equals(parameterPeriodName, StringConstants.Contract_Value)) {
+			resourceComponent = 
+					resourceComponentService.findByContractresourceAndPriceComponentAndComponentName(
+							contractresource, priceIndex, parameterPeriodName);
+		} else {
+			resourceComponent = 
+					resourceComponentService.findByBlAndPriceComponentAndComponentName(bl, priceIndex, parameterPeriodName);
+		}
+		
+		BigDecimal moisture = null;
+		if (resourceComponent != null) {
+			moisture = resourceComponent.getValue();
+			moistureLabel.setValue(NumberUtils.toString(moisture, 2, true));
+		} else {
+			moistureLabel.setValue("");
+		}
+		
+		String priceUint = "";
+		if (contractresource != null && contractresource.getPriceUint() != null)
+			priceUint = contractCost.getContractresource().getPriceUint().getName();
+		
+		if (priceUint.equals(StringConstants.DWT)) {
+			priceIndex = priceIndexService.findByCode(StringConstants.WMT);
+		} else {
+			priceIndex = priceIndexService.findByCode(StringConstants.DWT);
+		}
+		
+		if (StringUtils.equals(parameterPeriodName, StringConstants.Contract_Value)) {
+			resourceComponent = 
+					resourceComponentService.findByContractresourceAndPriceComponentAndComponentName(
+							contractresource, priceIndex, parameterPeriodName);
+		} else {
+			resourceComponent = 
+					resourceComponentService.findByBlAndPriceComponentAndComponentName(bl, priceIndex, parameterPeriodName);
+		}
+		
+		BigDecimal quantityTmp = null;
+		if (resourceComponent != null) {
+			quantityTmp = resourceComponent.getValue();
+		}
+		
+		BigDecimal quantity = null;
+		BigDecimal quantityDry = null;
+		
+		BigDecimal dry = null;
+		if (moisture != null) 
+			dry = new BigDecimal(100).subtract(moisture);
+		
+		if (priceUint.equals("DWT")) {
+			quantityDry = contractCost.getQuantity();
+			
+			if (dry != null && dry.compareTo(new BigDecimal(0)) != 0 
+					&& StringUtils.equals(parameterPeriodName, StringConstants.ALL_BL_VALUE)){
+				quantity = quantityDry.multiply(new BigDecimal(100))
+						.divide(dry, 2, BigDecimal.ROUND_HALF_UP);
+			} else {
+				quantity = quantityTmp;
+			}
+		} else {
+			quantity = contractCost.getQuantity();
+			
+			if (dry != null && 
+					StringUtils.equals(parameterPeriodName, StringConstants.ALL_BL_VALUE)) {
+				quantityDry = quantity.multiply(dry)
+						.divide(new BigDecimal(100), 2, BigDecimal.ROUND_HALF_UP);
+			} else {
+				quantityDry = quantityTmp;
+			}
+		}
+		
+		quantityLabel.setValue(NumberUtils.toString(quantity, 2, true));
+		
+		quantityDryLabel.setValue(NumberUtils.toString(quantityDry, 2, true));
+		
+		if(contractCost.getPaymentRole() !=null)
+			paymentRoleLabel.setValue(contractCost.getPaymentRole().getName());
+		else
+			paymentRoleLabel.setValue("");
+
+		QuantityPeriod = StringUtils.ObjectToString(contractCost.getQuantityPeriodName());
+		QuantityPeriodLabel.setValue("Quantity Period:" + QuantityPeriod);
+
+		ParameterPeriod = StringUtils.ObjectToString(contractCost.getParameterPeriodName());
+		ParameterPeriodLabel.setValue("Parameter Period:" + ParameterPeriod);
+
+		List<ContractCostDetail> costDetailList = contractCostDetailService.findByCost(contractCost);
+
+		container.removeAllItems();
+		if (ObjectUtils.isEmpty(costDetailList)) {
+		} else {
+			container.addAll(costDetailList);
+
+			pricetable.setPageLength(pricetable.getItemIds().size());
+
+			int j = 0;
+			for (ContractCostDetail costDetail : costDetailList) {
+
+				String userexpression = costDetail.getComponentDetail();
+				StringTokenizer st = new StringTokenizer(userexpression, "(,)+-*/");
+
+				Vector<String> elements = new Vector<String>();
+				while (st.hasMoreElements()) {
+					String element = st.nextToken().trim();
+					if (!element.equals("Round")) {
+						Pattern pattern = Pattern.compile("^(-?\\d+)(\\.\\d+)?");
+						if (!pattern.matcher(element).matches()) {
+							if (!elements.contains(element) && !elements.equals("WMT") && !elements.equals("DMT")
+									&& !elements.equals("Fe")) {
+								elements.addElement(element);
+							}
+						}
+					}
+				}
+
+				for (String element : elements) {
+					priceIndex = priceComponentService.findByComponentCode(element);
+
+					if (priceIndex == null) {
+						continue;
+					}
+
+					if (priceIndex.getComponentType().getId() == ItemConstants.ITEM_COMMODITY_COMPONENT
+							|| priceIndex.getComponentType().getId() == ItemConstants.ITEM_PHYSICAL_COMPONENT) {
+						continue;
+					}
+
+					// 先查询出资源价格
+					ContractResourcePrice contractResourcePrice = contractresourcePriceService
+							.findByContractResourceAndComponentNameAndComponentDetailAndPriceType(
+									costDetail.getCost().getContractresource(), costDetail.getComponentName(),
+									costDetail.getComponentDetail(), costDetail.getPriceType());
+
+					ContractCostPriceDetail contractCostPriceDetail = contractCostPriceDetailService
+							.findByResourcePriceAndPriceIndex(contractResourcePrice, priceIndex);
+
+					if (contractCostPriceDetail == null) {
+						continue;
+					}
+
+					BigDecimal calValue = contractCostPriceDetail.getPriceIndexCalValue();
+
+					BigDecimal actualValue = contractCostPriceDetail.getPriceIndexValue();
+
+					if (calValue.equals(actualValue)) {
+						continue;
+					}
+
+					Object[] linesTypical = new Object[4];
+
+					linesTypical[0] = new Label(costDetail.getComponentName());
+					linesTypical[1] = new Label(priceIndex.getComponentCode());
+
+					linesTypical[2] = new Label(NumberUtils.toString(calValue, 2, true));
+					linesTypical[3] = new Label(NumberUtils.toString(actualValue, 2, true));
+
+					changedValueTable.addItem(linesTypical, new Integer(j));
+					j++;
+				}
+			}
+
+			changedValueTable.setPageLength(changedValueTable.getItemIds().size());
+		}
+	}
+}
