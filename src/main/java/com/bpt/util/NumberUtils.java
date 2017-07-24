@@ -376,6 +376,22 @@ public abstract class NumberUtils {
 	/**
 	 * BigDecimal转成String
 	 * @param num
+	 * @param setSeparate 千分号设置 true:设置
+	 * @return
+	 */
+	public static String toString(BigDecimal num, int scale) {
+		if (num == null) {
+			return "0";
+		}
+		
+		DecimalFormat decimalFormat = getDecimalFormat(num, scale, false);
+		
+		return decimalFormat.format(num);
+	}
+	
+	/**
+	 * BigDecimal转成String
+	 * @param num
 	 * @param scale 小数位数
 	 * @param setSeparate 千分号设置 true:设置
 	 * @return
