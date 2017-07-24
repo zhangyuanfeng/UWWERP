@@ -481,26 +481,6 @@ public class CostConfirmComponent extends CustomComponent {
 		if (contractresource != null && contractresource.getPriceUint() != null)
 			priceUint = contractCost.getContractresource().getPriceUint().getName();
 		
-		if (priceUint.equals(StringConstants.DWT)) {
-			priceIndex = priceIndexService.findByCode(StringConstants.WMT);
-		} else {
-			priceIndex = priceIndexService.findByCode(StringConstants.DWT);
-		}
-		
-		if (StringUtils.equals(parameterPeriodName, StringConstants.Contract_Value)) {
-			resourceComponent = 
-					resourceComponentService.findByContractresourceAndPriceComponentAndComponentName(
-							contractresource, priceIndex, parameterPeriodName);
-		} else {
-			resourceComponent = 
-					resourceComponentService.findByBlAndPriceComponentAndComponentName(bl, priceIndex, parameterPeriodName);
-		}
-		
-		BigDecimal quantityTmp = null;
-		if (resourceComponent != null) {
-			quantityTmp = resourceComponent.getValue();
-		}
-		
 		BigDecimal quantity = null;
 		BigDecimal quantityDry = null;
 		
@@ -508,31 +488,21 @@ public class CostConfirmComponent extends CustomComponent {
 		if (moisture != null) 
 			dry = new BigDecimal(100).subtract(moisture);
 		
-		if (priceUint.equals("DWT")) {
-			quantityDry = contractCost.getQuantity();
+		if (priceUint.equals(StringConstants.DMT)) {
+			quantityDry = contractCost.getQuantity() == null ? new BigDecimal(0) : contractCost.getQuantity();
 			
-			if (dry != null && dry.compareTo(new BigDecimal(0)) != 0 
-					&& StringUtils.equals(parameterPeriodName, StringConstants.ALL_BL_VALUE)){
-				quantity = quantityDry.multiply(new BigDecimal(100))
-						.divide(dry, 2, BigDecimal.ROUND_HALF_UP);
-			} else {
-				quantity = quantityTmp;
-			}
+			quantity = quantityDry.multiply(new BigDecimal(100))
+					.divide(dry, 3, BigDecimal.ROUND_HALF_UP);
 		} else {
-			quantity = contractCost.getQuantity();
+			quantity = contractCost.getQuantity() == null ? new BigDecimal(0) : contractCost.getQuantity();
 			
-			if (dry != null && 
-					StringUtils.equals(parameterPeriodName, StringConstants.ALL_BL_VALUE)) {
-				quantityDry = quantity.multiply(dry)
-						.divide(new BigDecimal(100), 2, BigDecimal.ROUND_HALF_UP);
-			} else {
-				quantityDry = quantityTmp;
-			}
+			quantityDry = quantity.multiply(dry)
+					.divide(new BigDecimal(100), 3, BigDecimal.ROUND_HALF_UP);
 		}
 		
-		quantityLabel.setValue(NumberUtils.toString(quantity, 2, true));
+		quantityLabel.setValue(NumberUtils.toString(quantity, 3, true));
 		
-		quantityDryLabel.setValue(NumberUtils.toString(quantityDry, 2, true));
+		quantityDryLabel.setValue(NumberUtils.toString(quantityDry, 3, true));
 		
 		if(contractCost.getPaymentRole() !=null)
 			paymentRoleLabel.setValue(contractCost.getPaymentRole().getName());
