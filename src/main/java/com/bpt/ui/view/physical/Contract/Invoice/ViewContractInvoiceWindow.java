@@ -3,7 +3,7 @@ package com.bpt.ui.view.physical.Contract.Invoice;
 import java.math.BigDecimal;
 import java.text.DecimalFormat;
 import java.text.SimpleDateFormat;
-import java.util.Iterator;
+import java.util.ArrayList;
 import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -18,6 +18,7 @@ import com.bpt.entity.ContractInvoice;
 import com.bpt.entity.ContractInvoiceDetail;
 import com.bpt.entity.ContractInvoiceOffset;
 import com.bpt.entity.Contractresource;
+import com.bpt.entity.FileTemplate;
 import com.bpt.service.ContractEventFileService;
 import com.bpt.service.ContractInvoiceDetailService;
 import com.bpt.service.ContractInvoiceOffsetService;
@@ -29,7 +30,6 @@ import com.bpt.ui.view.physical.Contract.Invoice.template.InvoiceFApprove;
 import com.bpt.ui.view.physical.Contract.Invoice.template.InvoicePAApprove;
 import com.bpt.ui.view.physical.Contract.Invoice.template.InvoicePApprove;
 import com.bpt.util.DownloaderUtil;
-import com.bpt.util.NumberUtils;
 import com.bpt.util.ObjectUtils;
 import com.bpt.util.StringUtils;
 import com.bpt.util.downloader.StreamSourceAsExcelTemplate;
@@ -40,13 +40,16 @@ import com.vaadin.server.FileDownloader;
 import com.vaadin.server.FontAwesome;
 import com.vaadin.server.StreamResource;
 import com.vaadin.ui.AbstractComponent;
+import com.vaadin.ui.AbstractSelect.ItemCaptionMode;
 import com.vaadin.ui.Alignment;
 import com.vaadin.ui.Button;
+import com.vaadin.ui.ComboBox;
 import com.vaadin.ui.GridLayout;
 import com.vaadin.ui.HorizontalLayout;
 import com.vaadin.ui.Label;
 import com.vaadin.ui.Table;
 import com.vaadin.ui.Table.ColumnGenerator;
+import com.vaadin.ui.TextField;
 import com.vaadin.ui.UI;
 import com.vaadin.ui.VerticalLayout;
 import com.vaadin.ui.Window;
@@ -68,6 +71,7 @@ public class ViewContractInvoiceWindow extends Window {
 	private ContractEventFileService contractEventFileService;
 	private BeanItemContainer<ContractInvoiceOffset> linkInvoiceContainer;
 	private BeanItemContainer<ContractEventFile> contractEventFileContainer;
+	private BeanItemContainer<ContractEventFile> blEventFileContainer;
 
 	private List<ContractInvoiceDetail> InvoiceDetailList;
 	private List<ContractInvoiceOffset> InvoiceOffsetList;
@@ -102,80 +106,22 @@ public class ViewContractInvoiceWindow extends Window {
 		mainLayout.setHeight("600px");
 		mainLayout.addStyleName("erp-p-15 erp-componentAutoHeight erp-scrollable-y");
 		mainLayout.setSpacing(true);
-		// mainLayout.setMargin(true);
-		// panel.setContent(mainLayout);
 		setContent(mainLayout);
+		
+		HorizontalLayout horizontalLayout = new HorizontalLayout();
+		mainLayout.addComponent(horizontalLayout);
+		horizontalLayout.setWidth("100%");
 
-		// 表单布局放在垂直布局中
-		GridLayout gridLayout = new GridLayout(6, 4);
-		mainLayout.addComponents(gridLayout);
-		gridLayout.addStyleName("erp-form-view");
-		// gridLayout.setSpacing(true);
-		gridLayout.setWidth("100%");
-
-		Label InvoiceRef = new Label(StringConstants.Invoice_Ref);
-		InvoiceRef.addStyleName("erp-control-label");
-		InvoiceRefValue = new Label();
-		InvoiceRefValue.addStyleName("erp-form-control");
-
-		Label CounterParty = new Label(StringConstants.COUNTER_PARTY);
-		CounterParty.addStyleName("erp-control-label");
-		CounterpartyValue = new Label();
-		CounterpartyValue.addStyleName("erp-form-control");
-
-		Label InvoiceType = new Label(StringConstants.Invoice_Type);
-		InvoiceType.addStyleName("erp-control-label");
-		InvoiceTypeValue = new Label();
-		InvoiceTypeValue.addStyleName("erp-form-control");
-
-		Label Amount = new Label(StringConstants.AMOUNT);
-		Amount.addStyleName("erp-control-label");
-		AmountValue = new Label();
-		AmountValue.addStyleName("erp-form-control");
-
-		Label Currency = new Label(StringConstants.Currency);
-		Currency.addStyleName("erp-control-label");
-		CurrencyValue = new Label();
-		CurrencyValue.addStyleName("erp-form-control");
-
-		Label Status = new Label(StringConstants.STATUS);
-		Status.addStyleName("erp-control-label");
-		StatusValue = new Label();
-		StatusValue.addStyleName("erp-form-control");
-
-		Label InvoiceDate = new Label(StringConstants.INVOICE_DATE);
-		InvoiceDate.addStyleName("erp-control-label");
-		InvoiceDateValue = new Label();
-		InvoiceDateValue.addStyleName("erp-form-control");
-
-		Label detail = new Label(StringConstants.Detail);
-		detail.addStyleName("erp-control-label");
-		detailValue = new Label();
-		detailValue.addStyleName("erp-form-control");
-
-		Label paymentRole = new Label(StringConstants.Payment_Role);
-		paymentRole.addStyleName("erp-control-label");
-		paymentRoleValue = new Label();
-		paymentRoleValue.addStyleName("erp-form-control");
-
-		gridLayout.addComponent(InvoiceRef, 0, 0);
-		gridLayout.addComponent(InvoiceRefValue, 1, 0);
-		gridLayout.addComponent(CounterParty, 2, 0);
-		gridLayout.addComponent(CounterpartyValue, 3, 0);
-		gridLayout.addComponent(InvoiceType, 4, 0);
-		gridLayout.addComponent(InvoiceTypeValue, 5, 0);
-		gridLayout.addComponent(Amount, 0, 1);
-		gridLayout.addComponent(AmountValue, 1, 1);
-		gridLayout.addComponent(Currency, 2, 1);
-		gridLayout.addComponent(CurrencyValue, 3, 1);
-		gridLayout.addComponent(Status, 4, 1);
-		gridLayout.addComponent(StatusValue, 5, 1);
-		gridLayout.addComponent(InvoiceDate, 0, 2);
-		gridLayout.addComponent(InvoiceDateValue, 1, 2);
-		gridLayout.addComponent(detail, 2, 2);
-		gridLayout.addComponent(detailValue, 3, 2);
-		gridLayout.addComponent(paymentRole, 4, 2);
-		gridLayout.addComponent(paymentRoleValue, 5, 2);
+		// 基础信息
+		VerticalLayout mainInfo = buildMainInfo();
+		horizontalLayout.addComponents(mainInfo);
+		horizontalLayout.setExpandRatio(mainInfo, 3.0f);
+		
+		// 三证下载
+		VerticalLayout rightlayout = buildRightlayout();
+		horizontalLayout.addComponents(rightlayout);
+		horizontalLayout.setExpandRatio(rightlayout, 1.0f);
+		
 		// 关联发票
 		GridLayout costGridLayout = new GridLayout(6, 1);
 		mainLayout.addComponents(costGridLayout);
@@ -241,6 +187,144 @@ public class ViewContractInvoiceWindow extends Window {
 		ActionLayout.addStyleName("erp-mb-15");
 		ActionLayout.setWidth("100%");
 		mainLayout.addComponent(ActionLayout);
+	}
+	
+	private VerticalLayout buildMainInfo() {
+		VerticalLayout leftlayout = new VerticalLayout();
+		
+		Label name = new Label("Invoice Info");
+		leftlayout.addComponent(name);
+		
+		GridLayout mainInfo = new GridLayout(6, 4);
+		leftlayout.addComponent(mainInfo);
+		
+		mainInfo.addStyleName("erp-form-view");
+		mainInfo.setWidth("100%");
+		
+		Label InvoiceRef = new Label(StringConstants.Invoice_Ref);
+		InvoiceRef.addStyleName("erp-control-label");
+		InvoiceRefValue = new Label();
+		InvoiceRefValue.addStyleName("erp-form-control");
+
+		Label CounterParty = new Label(StringConstants.COUNTER_PARTY);
+		CounterParty.addStyleName("erp-control-label");
+		CounterpartyValue = new Label();
+		CounterpartyValue.addStyleName("erp-form-control");
+
+		Label InvoiceType = new Label(StringConstants.Invoice_Type);
+		InvoiceType.addStyleName("erp-control-label");
+		InvoiceTypeValue = new Label();
+		InvoiceTypeValue.addStyleName("erp-form-control");
+
+		Label Amount = new Label(StringConstants.AMOUNT);
+		Amount.addStyleName("erp-control-label");
+		AmountValue = new Label();
+		AmountValue.addStyleName("erp-form-control");
+
+		Label Currency = new Label(StringConstants.Currency);
+		Currency.addStyleName("erp-control-label");
+		CurrencyValue = new Label();
+		CurrencyValue.addStyleName("erp-form-control");
+
+		Label Status = new Label(StringConstants.STATUS);
+		Status.addStyleName("erp-control-label");
+		StatusValue = new Label();
+		StatusValue.addStyleName("erp-form-control");
+
+		Label InvoiceDate = new Label(StringConstants.INVOICE_DATE);
+		InvoiceDate.addStyleName("erp-control-label");
+		InvoiceDateValue = new Label();
+		InvoiceDateValue.addStyleName("erp-form-control");
+
+		Label detail = new Label(StringConstants.Detail);
+		detail.addStyleName("erp-control-label");
+		detailValue = new Label();
+		detailValue.addStyleName("erp-form-control");
+
+		Label paymentRole = new Label(StringConstants.Payment_Role);
+		paymentRole.addStyleName("erp-control-label");
+		paymentRoleValue = new Label();
+		paymentRoleValue.addStyleName("erp-form-control");
+
+		mainInfo.addComponent(InvoiceRef, 0, 0);
+		mainInfo.addComponent(InvoiceRefValue, 1, 0);
+		mainInfo.addComponent(CounterParty, 2, 0);
+		mainInfo.addComponent(CounterpartyValue, 3, 0);
+		mainInfo.addComponent(InvoiceType, 4, 0);
+		mainInfo.addComponent(InvoiceTypeValue, 5, 0);
+		mainInfo.addComponent(Amount, 0, 1);
+		mainInfo.addComponent(AmountValue, 1, 1);
+		mainInfo.addComponent(Currency, 2, 1);
+		mainInfo.addComponent(CurrencyValue, 3, 1);
+		mainInfo.addComponent(Status, 4, 1);
+		mainInfo.addComponent(StatusValue, 5, 1);
+		mainInfo.addComponent(InvoiceDate, 0, 2);
+		mainInfo.addComponent(InvoiceDateValue, 1, 2);
+		mainInfo.addComponent(detail, 2, 2);
+		mainInfo.addComponent(detailValue, 3, 2);
+		mainInfo.addComponent(paymentRole, 4, 2);
+		mainInfo.addComponent(paymentRoleValue, 5, 2);
+		
+		return leftlayout;
+	}
+	
+	private VerticalLayout buildRightlayout() {
+		VerticalLayout rightlayout = new VerticalLayout();
+		rightlayout.setWidth("100%");
+
+		Label name = new Label("Three Cert. Download");
+
+		/**
+		 * 文件表格展示
+		 */
+		Table table = new Table();
+		table.addStyleName("erp-table erp-table-striped");
+		table.setPageLength(3);
+		table.setWidth("100%");
+
+		blEventFileContainer = new BeanItemContainer<ContractEventFile>(ContractEventFile.class);
+		table.setContainerDataSource(blEventFileContainer);
+		
+		table.setColumnHeader("fileName", StringConstants.FILE_NAME);
+		table.setColumnHeader("fileDescription", StringConstants.File_Description);
+		table.setColumnHeader("upLoadUser", StringConstants.UpLoad_User);
+		table.setColumnHeader("action", StringConstants.ACTION);
+
+		table.addGeneratedColumn("upLoadUser", new ColumnGenerator() {
+			@Override
+			public Object generateCell(Table source, Object itemId, Object columnId) {
+				ContractEventFile contractEventFile = (ContractEventFile) itemId;
+				if (contractEventFile.getUpLoadUser() == null)
+					return null;
+				else
+					return new Label(contractEventFile.getUpLoadUser().getUserid());
+			}
+		});
+
+		table.addGeneratedColumn("action", new ColumnGenerator() {
+			@Override
+			public Object generateCell(final Table source, final Object itemId, Object columnId) {
+				ContractEventFile contractEventFile = (ContractEventFile) itemId;
+				HorizontalLayout operationLayout = new HorizontalLayout();
+				// Download Button
+				Button downloadButton = new Button(FontAwesome.DOWNLOAD);
+				downloadButton.addClickListener(e -> {
+					String oldname = contractEventFile.getFileName();
+					String newName = contractEventFile.getFileLocation();
+					FileDownloader fileDownloader = new FileDownloader(
+							new StreamResource(context.getBean(FtpSource.class, newName), oldname));
+					fileDownloader.extend(downloadButton);
+				});
+				operationLayout.addComponents(downloadButton);
+				return operationLayout;
+			}
+		});
+		
+		table.setVisibleColumns("fileName", "fileDescription", "upLoadUser", "action");
+		
+		rightlayout.addComponents(name, table);
+		
+		return rightlayout;
 	}
 
 	private Table buildFileTable() {
@@ -581,13 +665,27 @@ public class ViewContractInvoiceWindow extends Window {
 			}
 
 		}
+		
+		blEventFileContainer.removeAllItems();
+		contractEventFileContainer.removeAllItems();
+		
+		List<ContractEventFile> files = 
+				contractEventFileService.findByEventLinkTypeAndEventLinkId("Invoice", contractInvoice.getId());
+		
+		List<ContractEventFile> list = new ArrayList<>();
+		
+		for (ContractEventFile file : files) {
+			if (file.getFileName().startsWith("BL")) {
+				blEventFileContainer.addItem(file);
+			} else {
+				list.add(file);
+			}
+		}
 
 		if (contractInvoice.getInvoiceStatusId().getId() == ItemConstants.ITEM_INVOICE_COMPLETED) {
 			fileTable.setVisible(true);
 			// 根据发票获取他的附件
-			List<ContractEventFile> files = contractEventFileService.findByEventLinkTypeAndEventLinkId("Invoice",
-					contractInvoice.getId());
-			contractEventFileContainer.addAll(files);
+			contractEventFileContainer.addAll(list);
 		}
 	}
 

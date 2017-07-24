@@ -69,7 +69,6 @@ public class ApproveFile {
 		Map<String, Object> map = new HashMap<>();
 
 		SimpleDateFormat sdf = new SimpleDateFormat("yyyy/MM/d");
-		DecimalFormat df = new DecimalFormat("##############0.00###");
 
 		// 主项
 		Map<String, String> main = new HashMap<>();
@@ -267,8 +266,8 @@ public class ApproveFile {
 		if (contractresource.getPriceUint() != null)
 			main.put("${priceUint}", StringUtils.ObjectToString(contractresource.getPriceUint().getName()));
 
-		BigDecimal amount = invoice.getAmount() == null ? new BigDecimal("0") : invoice.getAmount();
-		main.put("${grossValue}", df.format(amount));
+		BigDecimal amount = invoice.getAmount();
+		main.put("${grossValue}", NumberUtils.toString(amount, "#0.00###"));
 
 		// Cost
 		List<Map<String, String>> costTmpList = new ArrayList<>();
@@ -318,7 +317,7 @@ public class ApproveFile {
 					costTmpList.add(tmp);
 
 					tmp.put("${costCenter}", type + " " + costCenter);
-					tmp.put("${costAmount}", df.format(amountOdd));
+					tmp.put("${costAmount}", NumberUtils.toString(amountOdd, "#0.00###"));
 				}
 				
 				if (iRole.equals(cRole)) {
@@ -342,10 +341,10 @@ public class ApproveFile {
 		else
 			costTmp.put("${costCenter}", "100PCT OF SHIPMENT VALUEE");
 
-		costTmp.put("${costAmount}", df.format(totalShipmentValue));
+		costTmp.put("${costAmount}", NumberUtils.toString(totalShipmentValue, "#0.00###"));
 
-		main.put("${totalShipmentValue}", df.format(totalShipmentValue));
-		main.put("${cargoValue}", df.format(totalShipmentValue.setScale(2, BigDecimal.ROUND_HALF_UP)));
+		main.put("${totalShipmentValue}", NumberUtils.toString(totalShipmentValue, "#0.00###"));
+		main.put("${cargoValue}", NumberUtils.toString(totalShipmentValue, "#0.00###"));
 
 		// **PCT OF SHIPMENT VALUE
 		BigDecimal partShipmentPCT = new BigDecimal(0);
@@ -373,7 +372,7 @@ public class ApproveFile {
 			else 
 */				costTmp.put("${costCenter}", partShipmentPCT.toString() + "PCT OF SHIPMENT VALUE");
 			
-			costTmp.put("${costAmount}", df.format(partShipmentValue));
+			costTmp.put("${costAmount}", NumberUtils.toString(partShipmentValue, "#0.00###"));
 		}
 		
 		// Cost Total Amount
@@ -381,7 +380,7 @@ public class ApproveFile {
 		costTmpList.add(costTmp);
 		
 		costTmp.put("${costCenter}", "Cost Total Amount");
-		costTmp.put("${costAmount}", df.format(costAmount));
+		costTmp.put("${costAmount}", NumberUtils.toString(costAmount, "#0.00###"));
 			
 		// Offset Invoice
 		List<Map<String, String>> offsetTmpList = new ArrayList<>();
@@ -412,7 +411,7 @@ public class ApproveFile {
 				// tmp.put("${offsetInvoiceRef}", type + " " +
 				// StringUtils.ObjectToString(link.getInvoiceRef()));
 				tmp.put("${offsetInvoiceRef}", type);
-				tmp.put("${offsetInvoiceValue}", df.format(amountLess));
+				tmp.put("${offsetInvoiceValue}", NumberUtils.toString(amountLess, "#0.00###"));
 
 				offsetAmount = offsetAmount.add(amountLess);
 			}
@@ -422,10 +421,10 @@ public class ApproveFile {
 		offsetTmpList.add(offsetTmp);
 
 		offsetTmp.put("${offsetInvoiceRef}", "Offset Total Amount");
-		offsetTmp.put("${offsetInvoiceValue}", df.format(offsetAmount));
+		offsetTmp.put("${offsetInvoiceValue}", NumberUtils.toString(offsetAmount, "#0.00###"));
 
 		balanceAmount = costAmount.add(offsetAmount);
-		main.put("${balanceAmount}", df.format(balanceAmount.toString()));
+		main.put("${balanceAmount}", NumberUtils.toString(balanceAmount, "#0.00###"));
 		
 		// 计算Price
 		unitPrice(contractresource, componentNameList, main);
