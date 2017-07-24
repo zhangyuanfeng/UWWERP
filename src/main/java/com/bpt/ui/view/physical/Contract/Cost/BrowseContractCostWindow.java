@@ -268,12 +268,12 @@ public class BrowseContractCostWindow extends Window {
 		if (contractCost.getDate() != null)
 			ChargeTimeLabel.setValue(contractCost.getDate().toString());
 		if (contractCost.getUnit_price() != null)
-			UnitPriceLabel.setValue(NumberUtils.numberToString(contractCost.getUnit_price(), true));
+			UnitPriceLabel.setValue(NumberUtils.toString(contractCost.getUnit_price(), true));
 		if (contractCost.getQuantity() != null) {
-			QuantityLabel.setValue(NumberUtils.numberToString(contractCost.getQuantity(), true));
+			QuantityLabel.setValue(NumberUtils.toString(contractCost.getQuantity(), true));
 		}
 		if (contractCost.getAmount() != null)
-			AmountLabel.setValue(NumberUtils.numberToString(contractCost.getAmount(), true));
+			AmountLabel.setValue(NumberUtils.toString(contractCost.getAmount(), true));
 		if (contractCost.getCurrency() != null)
 			CurrencyLabel.setValue(contractCost.getCurrency().getName());
 		if (contractCost.getDetail() != null)

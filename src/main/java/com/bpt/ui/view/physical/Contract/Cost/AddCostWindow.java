@@ -376,7 +376,7 @@ public class AddCostWindow extends Window {
 		amountValue.setRequired(true);
 		amountValue.setRequiredError("Amount can not be null.");
 		amountValue.addValidator(
-				new RegexpValidator("^\\d{1,10}(.\\d{0,3})?$", "The Amount is a BigDecimal and has 1-3 decimal places."));
+				new RegexpValidator("^\\d{1,10}(.\\d{0,2})?$", "The Amount is a BigDecimal and has 1-2 decimal places."));
 
 		amountValue.addValueChangeListener(e -> {
 			try {
@@ -880,17 +880,11 @@ public class AddCostWindow extends Window {
 	}
 
 	private void updateAmount() {
-		BigDecimal unitPrice = new BigDecimal("0");
-		if (!unitPriceValue.getValue().equals("")) {
-			unitPrice = new BigDecimal(unitPriceValue.getValue().trim());
-		}
+		BigDecimal unitPrice = NumberUtils.toBigDecimal(unitPriceValue.getValue());
 
-		BigDecimal quantity = new BigDecimal("0");
-		if (!quantityValue.getValue().equals("")) {
-			quantity = new BigDecimal(quantityValue.getValue().trim());
-		}
+		BigDecimal quantity = NumberUtils.toBigDecimal(quantityValue.getValue());;
 
-		BigDecimal amount = unitPrice.multiply(quantity);
+		BigDecimal amount = unitPrice.multiply(quantity).setScale(2, BigDecimal.ROUND_HALF_UP);
 		amountValue.setValue(amount.toString());
 	}
 
