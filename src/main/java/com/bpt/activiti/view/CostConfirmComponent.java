@@ -488,14 +488,16 @@ public class CostConfirmComponent extends CustomComponent {
 			dry = new BigDecimal(100).subtract(moisture);
 		
 		if (priceUint.equals(StringConstants.DMT)) {
-			quantityDry = contractCost.getQuantity() == null ? new BigDecimal(0) : contractCost.getQuantity();
+			quantityDry = contractCost.getQuantity();
 			
-			quantity = quantityDry.multiply(new BigDecimal(100))
+			if (quantityDry != null)
+				quantity = quantityDry.multiply(new BigDecimal(100))
 					.divide(dry, 3, BigDecimal.ROUND_HALF_UP);
 		} else {
-			quantity = contractCost.getQuantity() == null ? new BigDecimal(0) : contractCost.getQuantity();
+			quantity = contractCost.getQuantity();
 			
-			quantityDry = quantity.multiply(dry)
+			if (quantity != null)
+				quantityDry = quantity.multiply(dry)
 					.divide(new BigDecimal(100), 3, BigDecimal.ROUND_HALF_UP);
 		}
 		
