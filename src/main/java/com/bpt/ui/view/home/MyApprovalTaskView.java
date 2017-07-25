@@ -432,7 +432,7 @@ public class MyApprovalTaskView extends CustomComponent implements BaseView,LCFi
 				for(ContractInvoiceDetail contractInvoiceDetail:contractInvoiceDetails){
 					if(contractInvoiceDetail.getContractCost().getContractresource()!=null){
 						Contractresource tmp;
-						if(contractInvoiceDetail.getContractCost().getContractresource().getCounterpartyResource() ==null)
+						if(contractInvoiceDetail.getContractCost().getContractresource().getCounterpartyResource() == null)
 							 tmp = contractInvoiceDetail.getContractCost().getContractresource();
 						else
 							 tmp = contractInvoiceDetail.getContractCost().getContractresource().getCounterpartyResource();
@@ -520,7 +520,6 @@ public class MyApprovalTaskView extends CustomComponent implements BaseView,LCFi
 					resourceRefNo = resourceNo.toString();
 				if(vessel.length()>0)
 					vesselName = vessel.toString();
-				
 				
 			}else if (costType.equals("BLTransfer")) {
 				Set<String> resourceNoSet = new HashSet<String>();
