@@ -396,11 +396,14 @@ public class PaymentApproveView extends CustomComponent implements InvoiceRefres
 			List<ContractInvoiceDetail> contractInvoiceDetails = contractInvoiceDetailService.findByContractInvoice(contractPaymentDetail.getContractInvoice());
 			for(ContractInvoiceDetail contractInvoiceDetail:contractInvoiceDetails){
 				if(contractInvoiceDetail.getContractCost().getContractresource()!=null){
-					Contractresource tmp = contractInvoiceDetail.getContractCost().getContractresource();
+					Contractresource tmp;
+					if(contractInvoiceDetail.getContractCost().getContractresource().getCounterpartyResource()!=null)
+						tmp = contractInvoiceDetail.getContractCost().getContractresource().getCounterpartyResource();
+					else
+						tmp = contractInvoiceDetail.getContractCost().getContractresource();
 					
 					if (!resourceNoSet.contains(tmp.getResourceRef())) {
 						resourceNoSet.add(tmp.getResourceRef());
-						
 					}
 					
 					// 货种-LC

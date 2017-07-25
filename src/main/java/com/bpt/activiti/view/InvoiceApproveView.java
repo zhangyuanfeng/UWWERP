@@ -515,7 +515,11 @@ public class InvoiceApproveView extends CustomComponent implements LinkInvoiceSe
 		List<ContractInvoiceDetail> contractInvoiceDetails = contractInvoiceDetailService.findByContractInvoice(contractInvoice);
 		for(ContractInvoiceDetail contractInvoiceDetail:contractInvoiceDetails){
 			if(contractInvoiceDetail.getContractCost().getContractresource()!=null){
-				Contractresource tmp = contractInvoiceDetail.getContractCost().getContractresource();
+				Contractresource tmp;
+				if(contractInvoiceDetail.getContractCost().getContractresource().getCounterpartyResource()!=null)
+					tmp = contractInvoiceDetail.getContractCost().getContractresource().getCounterpartyResource();
+				else
+					tmp = contractInvoiceDetail.getContractCost().getContractresource();
 				
 				if (!resourceNoSet.contains(tmp.getResourceRef())) {
 					resourceNo.append(resourceNoSet.size() > 0 ? "/" : "")

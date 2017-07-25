@@ -841,7 +841,7 @@ public class ApproveFile {
 				if (!map.containsKey(key))
 					return false;
 				
-				if (new BigDecimal(value.get(key)).compareTo(new BigDecimal(map.get(key)))!=0)
+				if (value.get(key).equalsIgnoreCase(map.get(key)))
 					return false;
 				
 				countMap ++;	

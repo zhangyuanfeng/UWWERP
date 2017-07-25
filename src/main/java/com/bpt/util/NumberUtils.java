@@ -227,12 +227,16 @@ public abstract class NumberUtils {
                     sb.append("###,");
                 }
                 
-                sb.append("###");
+                sb.append("##0");
+            }else{
+            	sb.append("#0");
             }
         } else {
             for (int i = 0; i < length; i ++) {
                 sb.append("#");
             }
+            
+            sb.append("0");
         }
         
         return sb.toString();

@@ -114,7 +114,10 @@ public class ComodityCostConfirmView extends CustomComponent {
 		// 资源编号-LC
 		if (contractCost != null) {
 			// 资源编号-Cost
-			resourceRefNo = contractCost.getContractresource().getResourceRef();
+			if(contractCost.getContractresource().getCounterpartyResource()!=null)
+				resourceRefNo = contractCost.getContractresource().getCounterpartyResource().getResourceRef();
+			else
+				resourceRefNo = contractCost.getContractresource().getResourceRef();
 			// 货 种 -Cost
 			commidityName = contractCost.getContractresource().getCommodity().getShortName();
 			// 船 名-Cost

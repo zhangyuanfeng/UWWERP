@@ -33,6 +33,7 @@ import com.bpt.entity.Contractresource;
 import com.bpt.entity.LcResourceMapping;
 import com.bpt.entity.Letterofcredit;
 import com.bpt.entity.Loi;
+import com.bpt.entity.LoiDetail;
 import com.bpt.entity.User;
 import com.bpt.service.BLResourceMappingService;
 import com.bpt.service.BLTransferMappingService;
@@ -48,6 +49,7 @@ import com.bpt.service.ContractShipmentEventService;
 import com.bpt.service.ContractresourceService;
 import com.bpt.service.LCResourceService;
 import com.bpt.service.LCService;
+import com.bpt.service.LoiDetailService;
 import com.bpt.service.LoiService;
 import com.bpt.ui.view.BaseView;
 import com.bpt.ui.view.activiti.TaskView;
@@ -128,7 +130,9 @@ public class MyApprovalTaskView extends CustomComponent implements BaseView,LCFi
 	private BLTransferMappingService blTransferMappingService;
 	@Autowired
 	private BLResourceMappingService bLResourceMappingService;
-
+	@Autowired
+	private LoiDetailService loiDetailService;
+	
 	// private Table table;
 	private PagedFilterTable<IndexedContainer> table;
 
@@ -156,6 +160,7 @@ public class MyApprovalTaskView extends CustomComponent implements BaseView,LCFi
 		bLTransferService = context.getBean(BLTransferService.class);
 		blTransferMappingService = context.getBean(BLTransferMappingService.class);
 		bLResourceMappingService = context.getBean(BLResourceMappingService.class);
+		loiDetailService = context.getBean(LoiDetailService.class); 
 		init();
 	}
 
@@ -315,7 +320,11 @@ public class MyApprovalTaskView extends CustomComponent implements BaseView,LCFi
 				Set<String> resourceNameSet = new HashSet<String>();
 				for(LcResourceMapping LcResourceMapping:lcresourceMappings){
 					if(LcResourceMapping.getResource()!=null){
-						Contractresource tmp = LcResourceMapping.getResource();
+						Contractresource tmp ;
+						if(LcResourceMapping.getResource().getCounterpartyResource()!=null)
+							tmp = LcResourceMapping.getResource().getCounterpartyResource();
+						else
+							tmp = LcResourceMapping.getResource();
 						if (!resourceNoSet.contains(tmp.getResourceRef())) {
 							resourceNo.append(resourceNoSet.size() > 0 ? "/" : "")
 							.append(tmp.getResourceRef());
@@ -366,7 +375,11 @@ public class MyApprovalTaskView extends CustomComponent implements BaseView,LCFi
 					List<ContractInvoiceDetail> contractInvoiceDetails = contractInvoiceDetailService.findByContractInvoice(contractPaymentDetail.getContractInvoice());
 					for(ContractInvoiceDetail contractInvoiceDetail:contractInvoiceDetails){
 						if(contractInvoiceDetail.getContractCost().getContractresource()!=null){
-							Contractresource tmp = contractInvoiceDetail.getContractCost().getContractresource();
+							Contractresource tmp;
+							if(contractInvoiceDetail.getContractCost().getContractresource().getCounterpartyResource()!=null)
+								tmp = contractInvoiceDetail.getContractCost().getContractresource().getCounterpartyResource();
+							else
+								tmp = contractInvoiceDetail.getContractCost().getContractresource();
 							
 							if (!resourceNoSet.contains(tmp.getResourceRef())) {
 								resourceNo.append(resourceNoSet.size() > 0 ? "/" : "")
@@ -465,6 +478,50 @@ public class MyApprovalTaskView extends CustomComponent implements BaseView,LCFi
 				if(loi !=null){
 					refNo = loi.getContract().getContractId();
 				}
+				Set<String> resourceNoSet = new HashSet<String>();
+				Set<String> vesselSet = new HashSet<String>();
+				List<LoiDetail> loiDetails = loiDetailService.findByLoi(loi);
+				for(LoiDetail loiDetail:loiDetails){
+					if(loiDetail.getResource()!=null){
+						Contractresource tmp;
+						if(loiDetail.getResource().getCounterpartyResource() ==null)
+							 tmp = loiDetail.getResource();
+						else
+							 tmp = loiDetail.getResource().getCounterpartyResource();
+						
+						if (!resourceNoSet.contains(tmp.getResourceRef())) {
+							resourceNo.append(resourceNoSet.size() > 0 ? "/" : "")
+							.append(tmp.getResourceRef());
+							
+							resourceNoSet.add(tmp.getResourceRef());
+						}
+						
+						// 货种-LC
+						commidityName = tmp.getCommodity().getShortName();
+						// 船名-LC
+
+						List<ContractShipmentEvent> contractShipmentEvents = 							
+								contractShipmentEventService.findByContractresourceAndEventId(tmp, ItemEnum.getInstance().CONTRACT_EVENT_NOMINATION.getItem());
+
+						if(contractShipmentEvents.size() >0){
+							ContractShipmentEvent contractShipmentEvent = contractShipmentEvents.get(0);
+							if(contractShipmentEvent.getVessel()!=null){
+								if (!vesselSet.contains(contractShipmentEvent.getVessel().getName())) {
+								vessel.append(vesselSet.size() > 0 ? "/" : "")
+								.append(contractShipmentEvent.getVessel().getName());
+								
+								vesselSet.add(contractShipmentEvent.getVessel().getName());
+								}
+							}
+						}
+					}
+				}
+				if(resourceNo.length()>0)
+					resourceRefNo = resourceNo.toString();
+				if(vessel.length()>0)
+					vesselName = vessel.toString();
+				
+				
 			}else if (costType.equals("BLTransfer")) {
 				Set<String> resourceNoSet = new HashSet<String>();
 				Set<String> vesselSet = new HashSet<String>();

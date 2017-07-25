@@ -175,7 +175,7 @@ public class ViewPriceComponentDetailWindow extends Window {
 
 		int j = 1;
 
-		DecimalFormat decimalFormat = new DecimalFormat("#,##0.000");
+		DecimalFormat decimalFormat = new DecimalFormat("#,##0.0000");
 
 		table.setColumnHeader("IndexName", StringConstants.Index_Name);
 		table.setColumnHeader("IndexType", StringConstants.Index_Type);
@@ -294,7 +294,7 @@ public class ViewPriceComponentDetailWindow extends Window {
 			MathematicalElement value = expressionCalculateService.getValue(contractResourcePrice, ParameterPeriod,
 					elements.get(i).toString());
 
-			Label IndexValueLabel = new Label(new BigDecimal(value.getRealValue()).toString());
+			Label IndexValueLabel = new Label(decimalFormat.format(new BigDecimal(value.getRealValue())));
 
 			ContractCostPriceDetail contractCostPriceDetail = contractCostPriceDetailService
 					.findByResourcePriceAndPriceIndex(contractResourcePrice, priceIndex);
