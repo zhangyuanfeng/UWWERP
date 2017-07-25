@@ -78,7 +78,7 @@ public class ConfirmPaymentView extends CustomComponent implements BaseView {
 
 	@Override
 	public String getPathName() {
-		return StringConstants.Fund_Received;
+		return "Fund Received Book";
 	}
 
 	@Override
