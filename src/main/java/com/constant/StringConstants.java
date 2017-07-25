@@ -1430,5 +1430,7 @@ public class StringConstants {
 	
 	public static final String No_Insurance = "No Insurance";
 	
+	public static final String Fund_Received = "Fund Received";
+	
 
 }
