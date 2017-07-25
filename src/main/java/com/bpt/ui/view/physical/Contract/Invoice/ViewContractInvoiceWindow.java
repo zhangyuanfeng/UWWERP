@@ -532,15 +532,15 @@ public class ViewContractInvoiceWindow extends Window {
 			btn.addClickListener(e -> {
 				if (contractCost.getCostType().getItemGroup().getId() == ItemConstants.GROUP_COMODITY_COST_TYPE) {
 					ComodityCostWindows browseContractCostWindow = context.getBean(ComodityCostWindows.class);
+					browseContractCostWindow.setWidth("1500");
 					browseContractCostWindow.initData(contractCost);
-					browseContractCostWindow.setWidth("1000");
 					UI.getCurrent().addWindow(browseContractCostWindow);
 				} else if (contractCost.getCostType().getItemGroup()
 						.getId() == ItemConstants.GROUP_OTHER_COST_TYPE) {
 					BrowseContractCostWindow browseContractCostWindow = context
 							.getBean(BrowseContractCostWindow.class);
+					browseContractCostWindow.setWidth("1500");
 					browseContractCostWindow.initBrowseData(contractCost);
-					browseContractCostWindow.setWidth("1000");
 					UI.getCurrent().addWindow(browseContractCostWindow);
 				}
 			});

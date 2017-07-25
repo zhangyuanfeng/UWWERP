@@ -31,7 +31,7 @@ public class ComodityCostWindows extends Window {
 	private void initUI() {
 		setModal(true);
 		center();
-		
+
 		VerticalLayout mainLayout = new VerticalLayout();
 		mainLayout.setSpacing(true);
 		mainLayout.setMargin(true);

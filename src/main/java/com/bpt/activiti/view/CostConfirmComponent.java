@@ -231,7 +231,6 @@ public class CostConfirmComponent extends CustomComponent {
 		pricetable.setColumnHeader("calculateFormula", "Cal." + StringConstants.Formula);
 		pricetable.setColumnHeader("calculateUnitValue", "Cal." + StringConstants.Unit_Value);
 		pricetable.setColumnHeader("calculateTotalValue", "Cal." + StringConstants.Total_Value);
-		pricetable.setColumnHeader("calculateTotalValue", "Cal." + StringConstants.Total_Value);
 		pricetable.setColumnHeader("action", StringConstants.ACTION);
 
 		container = new BeanItemContainer<ContractCostDetail>(ContractCostDetail.class);
