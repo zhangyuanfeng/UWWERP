@@ -53,6 +53,7 @@ import com.bpt.ui.view.BaseView;
 import com.bpt.ui.view.activiti.TaskView;
 import com.bpt.ui.view.finance.LC.LCFinanceRefresh;
 import com.bpt.util.NumberUtils;
+import com.constant.ItemConstants;
 import com.constant.ItemEnum;
 import com.constant.StringConstants;
 import com.vaadin.data.util.BeanItemContainer;
@@ -286,7 +287,10 @@ public class MyApprovalTaskView extends CustomComponent implements BaseView,LCFi
 				if (contractCost != null) {
 					refNo = contractCost.getContract().getContractId();
 					// 资源编号-Cost
-					resourceRefNo = contractCost.getContractresource().getResourceRef();
+					if(contractCost.getContractresource().getContract().getRoleId().getId() == ItemConstants.ITEM_ROLE_BUYER)
+						resourceRefNo = contractCost.getContractresource().getResourceRef();
+					else
+						resourceRefNo = contractCost.getContractresource().getCounterpartyResource().getResourceRef();
 					// 货       种 -Cost
 					commidityName = contractCost.getContractresource().getCommodity().getShortName();
 					// 船       名-Cost
@@ -414,7 +418,11 @@ public class MyApprovalTaskView extends CustomComponent implements BaseView,LCFi
 				List<ContractInvoiceDetail> contractInvoiceDetails = contractInvoiceDetailService.findByContractInvoice(contractInvoice);
 				for(ContractInvoiceDetail contractInvoiceDetail:contractInvoiceDetails){
 					if(contractInvoiceDetail.getContractCost().getContractresource()!=null){
-						Contractresource tmp = contractInvoiceDetail.getContractCost().getContractresource();
+						Contractresource tmp;
+						if(contractInvoiceDetail.getContractCost().getContractresource().getCounterpartyResource() ==null)
+							 tmp = contractInvoiceDetail.getContractCost().getContractresource();
+						else
+							 tmp = contractInvoiceDetail.getContractCost().getContractresource().getCounterpartyResource();
 						
 						if (!resourceNoSet.contains(tmp.getResourceRef())) {
 							resourceNo.append(resourceNoSet.size() > 0 ? "/" : "")
