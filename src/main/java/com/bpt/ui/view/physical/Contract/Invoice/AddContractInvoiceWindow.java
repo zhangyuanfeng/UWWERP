@@ -40,11 +40,13 @@ import com.bpt.entity.Contractresource;
 import com.bpt.entity.FileTemplate;
 import com.bpt.entity.Item;
 import com.bpt.entity.ItemGroup;
+import com.bpt.entity.Ladingbill;
 import com.bpt.entity.LcResourceMapping;
 import com.bpt.entity.Letterofcredit;
 import com.bpt.entity.Ship;
 import com.bpt.entity.User;
 import com.bpt.service.BLResourceMappingService;
+import com.bpt.service.BillLadingService;
 import com.bpt.service.CompanyService;
 import com.bpt.service.ContractCostService;
 import com.bpt.service.ContractEventFileService;
@@ -122,6 +124,7 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 	
 	private BeanItemContainer<ContractEventFile> blEventFileContainer;
 	private Set<ContractEventFile> blEventFileList = new HashSet<ContractEventFile>();
+	private VerticalLayout rightlayout;
 	private ComboBox fileTemplateComboBox;
 	private Button createFileBtn;
 	
@@ -150,6 +153,7 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 	private LCResourceService lcResourceService;
 
 	private ContractCostService contractCostService;
+	private BillLadingService blService;
 
 	private Table table;
 	private Table linkInvoiceTable;
@@ -203,6 +207,8 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 		
 		blResourceMappingService = context.getBean(BLResourceMappingService.class);
 		fileTemplateService = context.getBean(FileTemplateService.class);
+		
+		blService = context.getBean(BillLadingService.class);
 
 		receiver = new FtpFileReceiver();
 		upload = new Upload(null, receiver);
@@ -223,9 +229,11 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 		horizontalLayout.setExpandRatio(mainInfo, 3.0f);
 		
 		// 三证下载
-		VerticalLayout rightlayout = buildRightlayout();
+		rightlayout = buildRightlayout();
 		horizontalLayout.addComponents(rightlayout);
 		horizontalLayout.setExpandRatio(rightlayout, 1.0f);
+		
+		rightlayout.setVisible(false);
 
 		// 关联费用
 		GridLayout costDetailGridLayout = new GridLayout(6, 1);
@@ -849,13 +857,23 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 				if (detail.getContractCost() == null)
 					continue;
 				
-				Contractresource contractresource = detail.getContractCost().getContractresource();
+				ContractCost contractCost = detail.getContractCost();
 				
-				if (contractresource != null) {
-					List<BLResourceMapping> blResourceMappingList = 
-							blResourceMappingService.findByContractResource(contractresource);
+				if (contractCost.getBl() == null) {
+					String[] str_blRef = contractCost.getQuantityPeriodName().split("\\|");
+					if (str_blRef.length > 0) {
+						Ladingbill bl = blService.findByResourceAndBlRef(contractCost.getContractresource(), str_blRef[0]);
+						contractCost.setBl(bl);
+					}
+				}
+				
+				if (contractCost.getBl() != null && contractCost.getContractresource() != null) {
+					BLResourceMapping map = new BLResourceMapping();
 					
-					list.addAll(blResourceMappingList);
+					map.setBl(contractCost.getBl());
+					map.setContractResource(contractCost.getContractresource());
+					
+					list.add(map);
 				}
 			}
 			
@@ -871,10 +889,6 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 			
 			Set<Integer> resourceSet = new HashSet<>();
 			for (BLResourceMapping blResourceMapping : list) {
-
-				if (blResourceMapping.getBl() == null || blResourceMapping.getContractResource() == null)
-					continue;
-				
 				Ship ship = null;
 				
 				Contractresource contractresource = blResourceMapping.getContractResource();
@@ -983,10 +997,34 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 		InvoiceTypeValue.setNullSelectionItemId("");
 
 		InvoiceTypeValue.addValueChangeListener(e -> {
+			rightlayout.setVisible(false);
+			
 			try {
 				InvoiceTypeValue.validate();
 				save.setEnabled(true);
 				submit.setEnabled(true);
+				
+				if (InvoiceDetailList.size() > 0) {
+					for (ContractInvoiceDetail detail : InvoiceDetailList) {
+						if (detail.getContractCost() == null)
+							continue;
+						
+						if (detail.getContractCost().getContract() == null)
+							continue;
+						
+						Contract contract = detail.getContractCost().getContract();
+						
+						if (contract.getRoleId() == null || contract.getRoleId().getId().intValue() != ItemEnum.getInstance().CONTRACT_ROLE_SELLER.getId()) {
+							return ;
+						}
+					}
+					
+					Item type = (Item) InvoiceTypeValue.getValue();
+					
+					if (type.getId().intValue() == ItemEnum.getInstance().INV_TYPE_PROVISIONAL.getId()) {
+						rightlayout.setVisible(true);
+					}
+				}
 			} catch (InvalidValueException invalidValueException) {
 				NotificationUtil.show(invalidValueException.getMessage());
 				InvoiceTypeValue.setValidationVisible(true);
@@ -1501,7 +1539,7 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 
 		linkInvoiceTable.setPageLength(linkInvoiceTable.getItemIds().size());
 
-		
+		Contract contractBuy = null;
 		
 		lcContainer.removeAllItems();
 		List<Letterofcredit> lcList = new ArrayList<Letterofcredit>();
@@ -1509,7 +1547,17 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 		j = 1;
 		Contract lcContract = new Contract();
 		for (ContractInvoiceDetail invoiceDetail : InvoiceDetailList) {
+			if (invoiceDetail.getContractCost() == null) {
+				continue;
+			}
+			
 			ContractCost contractCost = invoiceDetail.getContractCost();
+			
+			if (contractCost.getContract() != null) {
+				if (contractCost.getContract().getRoleId() == null || contractCost.getContract().getRoleId().getId().intValue() != ItemEnum.getInstance().CONTRACT_ROLE_SELLER.getId()) {
+					contractBuy = contractCost.getContract();
+				}
+			}
 			
 			List<Letterofcredit> list = lcResourceService.findLCByResource(contractCost.getContractresource());
 			lcList.addAll(list);
@@ -1688,6 +1736,12 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 			j++;
 		}
 		table.setPageLength(table.getItemIds().size());
+		
+		if (contractBuy == null && InvoiceDetailList.size() > 0 
+				&& contractInvoice.getInvoiceType() != null 
+				&& contractInvoice.getInvoiceType().getId().intValue() == ItemEnum.getInstance().INV_TYPE_PROVISIONAL.getId()) {
+			rightlayout.setVisible(true);
+		}
 
 		SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
 		// DecimalFormat df = new DecimalFormat("###,###,##0.00");
@@ -1829,6 +1883,9 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 
 		initLC();
 
+		if (InvoiceDetailList.size() == 0) {
+			rightlayout.setVisible(false);
+		}
 	}
 
 	public class offsetRowDeleteListener implements Button.ClickListener {
@@ -1905,10 +1962,18 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 		lcContainer.removeAllItems();
 		List<Letterofcredit> lcList = new ArrayList<Letterofcredit>();
 
+		Contract contractBuy = null;
+		
 		for (ContractInvoiceDetail invoiceDetail : newInvoiceDetailList) {
 			ContractCost contractCost = invoiceDetail.getContractCost();
 			if (contractCost == null)
 				continue;
+			
+			if (contractCost.getContract() != null) {
+				if (contractCost.getContract().getRoleId() == null || contractCost.getContract().getRoleId().getId().intValue() != ItemEnum.getInstance().CONTRACT_ROLE_SELLER.getId()) {
+					contractBuy = contractCost.getContract();
+				}
+			}
 			
 			Label contractRef = new Label(contractCost.getContract().getContractId());
 			Contractresource contractresource = contractCost.getContractresource();
@@ -2093,6 +2158,10 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 //		initLC();
 		
 		lcContainer.addAll(lcList);
+		
+		if (contractBuy == null && InvoiceDetailList.size() > 0) {
+			rightlayout.setVisible(true);
+		}
 	}
 
 	// 关联发票数据

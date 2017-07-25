@@ -16,6 +16,7 @@ import com.bpt.entity.ContractCost;
 import com.bpt.entity.ContractEventFile;
 import com.bpt.entity.Contractresource;
 import com.bpt.service.ContractEventFileService;
+import com.bpt.util.FormatUtil;
 import com.bpt.util.NumberUtils;
 import com.constant.StringConstants;
 import com.vaadin.data.util.BeanItemContainer;
@@ -251,7 +252,7 @@ public class BrowseContractCostWindow extends Window {
 			attachmentTable.setPageLength(paymentEventFileContainer.size());
 		}
 
-		DecimalFormat df = new DecimalFormat("##,###.00");
+		
 		
 		Contractresource contractresource = null;
 		
@@ -268,12 +269,12 @@ public class BrowseContractCostWindow extends Window {
 		if (contractCost.getDate() != null)
 			ChargeTimeLabel.setValue(contractCost.getDate().toString());
 		if (contractCost.getUnit_price() != null)
-			UnitPriceLabel.setValue(NumberUtils.toString(contractCost.getUnit_price(), true));
+			UnitPriceLabel.setValue(FormatUtil.formatBigDecimal(contractCost.getUnit_price()));
 		if (contractCost.getQuantity() != null) {
-			QuantityLabel.setValue(NumberUtils.toString(contractCost.getQuantity(), true));
+			QuantityLabel.setValue(FormatUtil.formatBigDecimal(contractCost.getQuantity()));
 		}
 		if (contractCost.getAmount() != null)
-			AmountLabel.setValue(NumberUtils.toString(contractCost.getAmount(), true));
+			AmountLabel.setValue(FormatUtil.formatBigDecimal(contractCost.getAmount()));
 		if (contractCost.getCurrency() != null)
 			CurrencyLabel.setValue(contractCost.getCurrency().getName());
 		if (contractCost.getDetail() != null)

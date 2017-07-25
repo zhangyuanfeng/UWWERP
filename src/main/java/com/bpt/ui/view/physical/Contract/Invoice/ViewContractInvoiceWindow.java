@@ -34,6 +34,7 @@ import com.bpt.util.ObjectUtils;
 import com.bpt.util.StringUtils;
 import com.bpt.util.downloader.StreamSourceAsExcelTemplate;
 import com.constant.ItemConstants;
+import com.constant.ItemEnum;
 import com.constant.StringConstants;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.server.FileDownloader;
@@ -66,6 +67,9 @@ public class ViewContractInvoiceWindow extends Window {
 	private Label InvoiceDateValue;
 	private Label detailValue;
 	private Label paymentRoleValue;
+	
+	private VerticalLayout rightlayout;
+	
 	private ContractInvoiceDetailService contractInvoiceDetailService;
 	private ContractInvoiceOffsetService contractInvoiceOffsetService;
 	private ContractEventFileService contractEventFileService;
@@ -118,9 +122,11 @@ public class ViewContractInvoiceWindow extends Window {
 		horizontalLayout.setExpandRatio(mainInfo, 3.0f);
 		
 		// 三证下载
-		VerticalLayout rightlayout = buildRightlayout();
+		rightlayout = buildRightlayout();
 		horizontalLayout.addComponents(rightlayout);
 		horizontalLayout.setExpandRatio(rightlayout, 1.0f);
+		
+		rightlayout.setVisible(false);
 		
 		// 关联发票
 		GridLayout costGridLayout = new GridLayout(6, 1);
@@ -482,14 +488,22 @@ public class ViewContractInvoiceWindow extends Window {
 		linkInvoiceContainer.addAll(InvoiceOffsetList);
 
 		DecimalFormat df = new DecimalFormat("###,###,###,##0.00");
+		
+		Contract contractBuy = null;
 
 		j = 1;
 		for (ContractInvoiceDetail invoiceDetail : InvoiceDetailList) {
 			if (invoiceDetail.getContractCost() == null) {
 				continue;
 			}
-
+			
 			ContractCost contractCost = invoiceDetail.getContractCost();
+			
+			if (contractCost.getContract() != null) {
+				if (contractCost.getContract().getRoleId() == null || contractCost.getContract().getRoleId().getId().intValue() != ItemEnum.getInstance().CONTRACT_ROLE_SELLER.getId()) {
+					contractBuy = contractCost.getContract();
+				}
+			}
 
 			Label contractRef = new Label(contractCost.getContract().getContractId());
 
@@ -565,6 +579,12 @@ public class ViewContractInvoiceWindow extends Window {
 			j++;
 		}
 		table.setPageLength(table.getItemIds().size());
+		
+		if (contractBuy == null && InvoiceDetailList.size() > 0 
+				&& contractInvoice.getInvoiceType() != null 
+				&& contractInvoice.getInvoiceType().getId().intValue() == ItemEnum.getInstance().INV_TYPE_PROVISIONAL.getId()) {
+			rightlayout.setVisible(true);
+		}
 
 		BigDecimal amount = contractInvoice.getAmount();
 		SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
