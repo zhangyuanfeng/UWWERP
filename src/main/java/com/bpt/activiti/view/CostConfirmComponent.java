@@ -27,6 +27,7 @@ import com.bpt.service.ContractresourcePriceService;
 import com.bpt.service.PriceIndexService;
 import com.bpt.service.ResourceComponentService;
 import com.bpt.ui.view.physical.Contract.PriceCenter.ViewPriceComponentDetailWindow;
+import com.bpt.util.FormatUtil;
 import com.bpt.util.NumberUtils;
 import com.bpt.util.StringUtils;
 import com.constant.ItemConstants;
@@ -304,7 +305,7 @@ public class CostConfirmComponent extends CustomComponent {
 				if (costDetail.getCalculateUnitValue() == null) {
 					return null;
 				}
-				return new Label(NumberUtils.toString(costDetail.getCalculateUnitValue(), 2, true));
+				return new Label(FormatUtil.formatBigDecimal(costDetail.getCalculateUnitValue()));
 
 			}
 		});
@@ -317,7 +318,7 @@ public class CostConfirmComponent extends CustomComponent {
 				if (costDetail.getCalculateTotalValue() == null) {
 					return null;
 				}
-				return new Label(NumberUtils.toString(costDetail.getCalculateTotalValue(), 2, true));
+				return new Label(FormatUtil.formatBigDecimal(costDetail.getCalculateTotalValue()));
 			}
 		});
 
@@ -429,7 +430,7 @@ public class CostConfirmComponent extends CustomComponent {
 			ChargeTimeLabel.setValue("");
 
 		if (contractCost.getAmount() != null)
-			AmountLabel.setValue(NumberUtils.toString(contractCost.getAmount(), 2, true));
+			AmountLabel.setValue(FormatUtil.formatBigDecimal(contractCost.getAmount()));
 		else
 			AmountLabel.setValue("");
 
@@ -449,7 +450,7 @@ public class CostConfirmComponent extends CustomComponent {
 			paymentModeLabel.setValue("");
 
 		if (contractCost.getUnit_price() != null)
-			unitPriceLabel.setValue(NumberUtils.toString(contractCost.getUnit_price(), 2, true));
+			unitPriceLabel.setValue(FormatUtil.formatBigDecimal(contractCost.getUnit_price()));
 		else
 			unitPriceLabel.setValue("");
 
@@ -472,7 +473,7 @@ public class CostConfirmComponent extends CustomComponent {
 		BigDecimal moisture = null;
 		if (resourceComponent != null) {
 			moisture = resourceComponent.getValue();
-			moistureLabel.setValue(NumberUtils.toString(moisture, 2, true));
+			moistureLabel.setValue(FormatUtil.formatBigDecimal(moisture));
 		} else {
 			moistureLabel.setValue("");
 		}
@@ -484,6 +485,8 @@ public class CostConfirmComponent extends CustomComponent {
 		BigDecimal quantity = null;
 		BigDecimal quantityDry = null;
 		
+		//System.out.println(contractCost.getQuantity());
+		
 		BigDecimal dry = null;
 		if (moisture != null) 
 			dry = new BigDecimal(100).subtract(moisture);
@@ -493,18 +496,18 @@ public class CostConfirmComponent extends CustomComponent {
 			
 			if (quantityDry != null)
 				quantity = quantityDry.multiply(new BigDecimal(100))
-					.divide(dry, 3, BigDecimal.ROUND_HALF_UP);
+					.divide(dry,6);
 		} else {
 			quantity = contractCost.getQuantity();
 			
 			if (quantity != null)
 				quantityDry = quantity.multiply(dry)
-					.divide(new BigDecimal(100), 3, BigDecimal.ROUND_HALF_UP);
+					.divide(new BigDecimal(100), 6);
 		}
 		
-		quantityLabel.setValue(NumberUtils.toString(quantity, 3, true));
+		quantityLabel.setValue(FormatUtil.formatBigDecimalForValue(quantity));
 		
-		quantityDryLabel.setValue(NumberUtils.toString(quantityDry, 3, true));
+		quantityDryLabel.setValue(FormatUtil.formatBigDecimalForValue(quantityDry));
 		
 		if(contractCost.getPaymentRole() !=null)
 			paymentRoleLabel.setValue(contractCost.getPaymentRole().getName());
@@ -584,8 +587,8 @@ public class CostConfirmComponent extends CustomComponent {
 					linesTypical[0] = new Label(costDetail.getComponentName());
 					linesTypical[1] = new Label(priceIndex.getComponentCode());
 
-					linesTypical[2] = new Label(NumberUtils.toString(calValue, 2, true));
-					linesTypical[3] = new Label(NumberUtils.toString(actualValue, 2, true));
+					linesTypical[2] = new Label(FormatUtil.formatBigDecimal(calValue));
+					linesTypical[3] = new Label(FormatUtil.formatBigDecimal(actualValue));
 
 					changedValueTable.addItem(linesTypical, new Integer(j));
 					j++;
