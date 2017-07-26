@@ -24,6 +24,7 @@ import com.bpt.service.ResourcePriceQPService;
 import com.bpt.ui.component.MessageBox;
 import com.bpt.ui.view.BaseView;
 import com.bpt.ui.view.physical.PhysicalView;
+import com.bpt.ui.view.physical.Contract.MainDetail.ContractDetailAddView;
 import com.bpt.ui.view.physical.Contract.MainDetail.respondrequest.ContractRequest;
 import com.bpt.ui.view.physical.Contract.MainDetail.respondrequest.ContractRespond;
 import com.bpt.ui.view.physical.Contract.MainDetail.respondrequest.SearchContractWindow;
@@ -92,6 +93,7 @@ public class ContractView extends CustomComponent implements BaseView {
 	private ContractRespond contractRespond = new ContractRespond();
 
 	private Button searchBtn;
+	private Button addContractBtn;
 
 	private TableExport tableExport;
 	
@@ -144,6 +146,10 @@ public class ContractView extends CustomComponent implements BaseView {
 			SearchContractWindow window = context.getBean(SearchContractWindow.class);
 			window.initData(contractRespond);
 			UI.getCurrent().addWindow(window);
+		});
+		
+		addContractBtn.addClickListener((e) -> {
+			UI.getCurrent().getNavigator().navigateTo(ContractDetailAddView.CONTRACT_ADD);
 		});
 	}
 
@@ -672,10 +678,15 @@ public class ContractView extends CustomComponent implements BaseView {
 			status.addItem(newName, new SearchCommand(contractStatus)).setCheckable(true);
 		}
 
+		addContractBtn = new Button(StringConstants.ADD_CONTRACT);
+		addContractBtn.setIcon(FontAwesome.PLUS);
+		addContractBtn.addStyleName("erp-btn erp-primary erp-pull-right");
+		mainLayout.addComponent(addContractBtn);
+
 		searchBtn = new Button("Set Condition");
 		searchBtn.setIcon(FontAwesome.SEARCH);
 		searchBtn.addStyleName("erp-btn erp-primary erp-pull-right");
-		mainLayout.addComponent(searchBtn);
+		mainLayout.addComponent(searchBtn);	
 
 		return mainLayout;
 	}

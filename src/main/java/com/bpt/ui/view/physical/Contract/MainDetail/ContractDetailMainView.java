@@ -1972,6 +1972,13 @@ public class ContractDetailMainView extends CustomComponent {
 			NotificationUtil.error("PaymentTermsValue can not be null");
 			return false;
 		}
+		
+		//
+		if ((paymentDueDatePre.getValue().equals("DD") && paymentDueDateDte.getValue() == null)
+				|| (!paymentDueDatePre.getValue().equals("DD") && paymentDueDateTxt.getValue().equals(""))) {
+			NotificationUtil.error(paymentDueDate.getValue() + " can not be null.");
+			return false;
+		}
 
 		return true;
 	}
@@ -2021,17 +2028,10 @@ public class ContractDetailMainView extends CustomComponent {
 		else
 			contract.setCounterpartyRef(CounterpartyRefValue.getValue());
 
-		if (paymentDueDatePre.getValue() == null && paymentDueDatePre.getValue().equals(""))
-			contract.setPaymentDueDate(null);
-		else {
-			if (paymentDueDatePre.getValue().equals("DD")) {
-				String d = "";
-				if (paymentDueDateDte.getValue() != null)
-					d = sdf.format(paymentDueDateDte.getValue());
-				contract.setPaymentDueDate(paymentDueDatePre.getValue() + d);
-			} else {
-				contract.setPaymentDueDate(paymentDueDatePre.getValue() + paymentDueDateTxt.getValue());
-			}
+		if (paymentDueDatePre.getValue().equals("DD")) {
+			contract.setPaymentDueDate(paymentDueDatePre.getValue() + sdf.format(paymentDueDateDte.getValue()));
+		} else {
+			contract.setPaymentDueDate(paymentDueDatePre.getValue() + paymentDueDateTxt.getValue());
 		}
 
 		if (PaymentTermsValue.getValue() != null)
