@@ -351,7 +351,7 @@ public class ViewPriceComponentDetailWindow extends Window {
 				ViewPriceComponentQPWindow viewPriceComponentQPWindow = new ViewPriceComponentQPWindow(context);
 				viewPriceComponentQPWindow.setWidth("1200");
 				viewPriceComponentQPWindow.initData(contractResourcePrice, priceIndex.getComponentCode(),
-						new BigDecimal(value.getRealValue()).toString());
+						new BigDecimal(value.toString()).toString());
 				UI.getCurrent().addWindow(viewPriceComponentQPWindow);
 			});
 
