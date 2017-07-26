@@ -433,7 +433,7 @@ public class ReceivePayMentWindow extends Window implements SelectContractAfter 
 
 			Item ig = (Item) modeBox.getValue();
 			contractPayment.setPaymentTerm(ig);
-			contractPayment.setContractId(((Contract) contractIdBox.getValue()).getId());
+//			contractPayment.setContractId(((Contract) contractIdBox.getValue()).getId());
 
 			contractPaymentService.save(contractPayment);
 
