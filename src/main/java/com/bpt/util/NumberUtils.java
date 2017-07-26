@@ -134,7 +134,9 @@ public abstract class NumberUtils {
 		if (num == null) {
 			return "";
 		}
-		
+		if(num.getClass()==BigDecimal.class){
+			return num.toString();
+		}
 		return numberToString(num, false);
 	}
 
@@ -190,7 +192,11 @@ public abstract class NumberUtils {
 		else if (num instanceof Double) {
 			classType = Double.class;
 			dou = new BigDecimal(num.doubleValue());
-		} else {
+		} else if (num instanceof BigDecimal) {
+			classType = BigDecimal.class;
+			dou = (BigDecimal) num;
+		}
+		else {
 			return decimalFormat;
 		}
 
@@ -206,9 +212,18 @@ public abstract class NumberUtils {
 		}
 
 		if (classType == Float.class || classType == Double.class) {
-			String dPattern = getPattern(precision, false);
+			String dPattern = getDPattern(precision, false);
 			decimalFormat = new DecimalFormat(iPattern + "." + dPattern);
 
+			return decimalFormat;
+		}
+		
+		if(classType == BigDecimal.class){
+			if(setSeparate){
+				precision = 2;
+			}
+			String dPattern = getDPattern(precision, false);
+			decimalFormat = new DecimalFormat(iPattern + "." + dPattern);
 			return decimalFormat;
 		}
 
@@ -236,6 +251,16 @@ public abstract class NumberUtils {
                 sb.append("#");
             }
             
+            sb.append("0");
+        }
+        
+        return sb.toString();
+    }
+	
+	private static String getDPattern(int length, boolean setSeparate) {
+        StringBuffer sb = new StringBuffer("");
+        
+        for (int i = 0; i < length; i ++) {
             sb.append("0");
         }
         
@@ -295,7 +320,20 @@ public abstract class NumberUtils {
 			}
 			
 			return n;
-		} else {
+		} else if (num instanceof BigDecimal){
+			double d = num.doubleValue();
+			BigDecimal i = new BigDecimal(d).setScale(0, BigDecimal.ROUND_DOWN);
+			int n = 0;
+			while (d != i.doubleValue()) {
+				d = d * 10;
+				i = new BigDecimal(d).setScale(0, BigDecimal.ROUND_DOWN);
+				
+				n ++;
+			}
+			
+			return n;
+		}
+		else {
 			return 0;
 		}
 	}

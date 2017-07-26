@@ -1445,7 +1445,7 @@ public class AddLCWindow extends Window implements AddLC {
 		LcResourceMappingContainer.addAll(LcResourceMappingList);
 
 		table.setPageLength(table.getItemIds().size());
-		BigDecimal totalAmount = new BigDecimal(0);
+		BigDecimal totalAmount = new BigDecimal("0");
 		// 创建Calendar对象
 		Calendar calendar = Calendar.getInstance();
 		Date first = null;
