@@ -19,7 +19,6 @@ import com.bpt.entity.ArApIntegrationData;
 import com.bpt.entity.ContractCost;
 import com.bpt.entity.ContractInvoice;
 import com.bpt.entity.ContractInvoiceDetail;
-import com.bpt.entity.Item;
 import com.bpt.fin.integration.exception.FinIntegrationDocTypeNotDefinedException;
 import com.bpt.fin.integration.exception.FinIntegrationInvTypeNotDefinedException;
 import com.bpt.fin.integration.exception.FinIntegrationResourceRefNotDefinedException;
@@ -27,7 +26,8 @@ import com.bpt.fin.integration.exception.FinIntegrationVesselNotDefinedException
 import com.bpt.repository.InvPostingEntryRepo;
 import com.bpt.util.FinIntegrationUtil;
 import com.constant.PostFlagConst;
-
+import com.constant.PriceIndexEnum;
+ 
 @Service
 public class InvPostingEntryService {
 
@@ -43,7 +43,8 @@ public class InvPostingEntryService {
 	private ContractCostService ccSvc;
 	@Autowired
 	private ContractInvoiceDetailService cidSvc;
-	private static String sql = "SELECT "+
+	private String getSql() {
+		return "SELECT "+
 			"pr.name as doc_type, "+
 			"ci.create_date as inv_date, "+
 			"ci.invoice_ref as inv_no, "+
@@ -89,7 +90,7 @@ public class InvPostingEntryService {
 			"join item_group ig on s.group_id = ig.id and ig.group_name = 'Invoice Status' "+
 //			"left join bl_resource_mapping blm on blm.resource_id = cr.id "+
 //			"left join ladingbill lb on lb.id = blm.bl_id "+
-//			"left join resource_component rc on rc.contractresource_id = cr.id and rc.component_name = cc.quantity_period_name and rc.component_id = "+PriceIndexEnum.getInstance().DMT.getId()+" "+
+			"left join resource_component rc on rc.contractresource_id = cr.id and rc.component_name = cc.quantity_period_name and rc.component_id = "+PriceIndexEnum.getInstance().DMT.getId()+" "+
 			"left join contract_shipment_event cse on cse.contract_id = cr.contract_id and cr.id = cse.contractresource_id and event_name = 'Vessel Nomination' "+
 			"left join ship on ship.id = cse.vessel_id "+
 			"group by ci.id,cr.resource_ref,contract.role_id,ship.name "+
@@ -97,6 +98,7 @@ public class InvPostingEntryService {
 			"join company c on c.id = ci.counterparty_id "+
 			"join item ccy on ccy.id = ci.currency "+
 			"join item inv_type on inv_type.id = ci.invoice_type_id ";
+	}
 	
 	public void save(ArApIntegrationData data) {
 		invPostingEntryRepo.save(data);
@@ -113,16 +115,16 @@ public class InvPostingEntryService {
 	public List<ArApIntegrationData> findByInvDate(Date startDate, Date endDate){
 		SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
 		List<ArApIntegrationData> result = new ArrayList<ArApIntegrationData>();
-		String qSql = sql+
+		String qSql = getSql()+
 					"where ci.create_date >= '"+sdf.format(startDate)+"' "+
 					"and ci.create_date <= '"+sdf.format(endDate)+"' ";
 		RowMapper<ArApIntegrationData> rm = new BeanPropertyRowMapper<ArApIntegrationData>(ArApIntegrationData.class);
-		System.out.println(sql);
-		result = query.query(sql,rm);
+		System.out.println(getSql());
+		result = query.query(getSql(),rm);
 		
 		//result.addAll(invPostingEntryRepo.findby)
 		for(ArApIntegrationData d : result){
-			ContractInvoice ci = ciSvc.findByInvoiceRef(d.getInvNo());
+			ContractInvoice ci = ciSvc.findByApprovedInvoiceRef(d.getInvNo());
 			List<ContractInvoiceDetail> cidList = cidSvc.findByContractInvoice(ci);
 			
 			//find all the contract cost under the inovice
@@ -159,13 +161,13 @@ public class InvPostingEntryService {
 		
 		SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
 		List<ArApIntegrationData> result = new ArrayList<ArApIntegrationData>();
-		String qSql = sql+
+		String qSql = getSql()+
 					"where ci.id in ("+converInvIdQueryStr(ids)+")";
 		
 		RowMapper<ArApIntegrationData> rm = new BeanPropertyRowMapper<ArApIntegrationData>(ArApIntegrationData.class);
-		result = query.query(sql,rm);
+		result = query.query(getSql(),rm);
 		for(ArApIntegrationData d : result){
-			ContractInvoice ci = ciSvc.findByInvoiceRef(d.getInvNo());
+			ContractInvoice ci = ciSvc.findByApprovedInvoiceRef(d.getInvNo());
 			List<ContractInvoiceDetail> cidList = cidSvc.findByContractInvoice(ci);
 			
 			//find all the contract cost under the inovice
@@ -190,14 +192,14 @@ public class InvPostingEntryService {
 	public List<ArApIntegrationData> updateInfo(List<ArApIntegrationData> updateList){
 		List<ArApIntegrationData> ret = updateList;
 		for(ArApIntegrationData ds : ret){
-			String qSql = sql+
+			String qSql = getSql()+
 					"where ci.invoice_ref = '"+ds.getInvNo()+"' ";
 			RowMapper<ArApIntegrationData> rm = new BeanPropertyRowMapper<ArApIntegrationData>(ArApIntegrationData.class);
 	//		System.out.println(sql);
-			List<ArApIntegrationData> result = query.query(sql,rm);
+			List<ArApIntegrationData> result = query.query(getSql(),rm);
 			if(result.size()>0){
 				ArApIntegrationData d = result.get(0);
-				ContractInvoice ci = ciSvc.findByInvoiceRef(d.getInvNo());
+				ContractInvoice ci = ciSvc.findByApprovedInvoiceRef(d.getInvNo());
 				List<ContractInvoiceDetail> cidList = cidSvc.findByContractInvoice(ci);
 				
 				//find all the contract cost under the inovice

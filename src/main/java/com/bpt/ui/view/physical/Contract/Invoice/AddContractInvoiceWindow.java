@@ -1129,7 +1129,7 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 			com.vaadin.data.Item item = linkInvoiceTable.getItem(iid);
 			TextField offsetAmount = (TextField) (item.getItemProperty("offsetAmount").getValue());
 			Label invoiceRef = (Label) (item.getItemProperty("invoiceRef").getValue());
-			ContractInvoice linkInvoice = contractInvoiceService.findByInvoiceRef(invoiceRef.getValue());
+			ContractInvoice linkInvoice = contractInvoiceService.findByApprovedInvoiceRef(invoiceRef.getValue());
 			if (contractInvoice.getId() != null) {
 				ContractInvoiceOffset InvoiceDetail = contractInvoiceOffsetService
 						.findByContractInvoiceAndLinkContractInvoice(contractInvoice, linkInvoice);
@@ -1556,7 +1556,7 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 		public void buttonClick(ClickEvent event) {
 			com.vaadin.data.Item item = linkInvoiceTable.getItem(rowId);
 			Label invoiceRef = (Label) (item.getItemProperty("invoiceRef").getValue());
-			ContractInvoice linkInvoice = contractInvoiceService.findByInvoiceRef(invoiceRef.getValue());
+			ContractInvoice linkInvoice = contractInvoiceService.findByApprovedInvoiceRef(invoiceRef.getValue());
 
 			if (contractInvoice.getId() != null) {
 				ContractInvoiceOffset InvoiceDetail = contractInvoiceOffsetService
@@ -1590,7 +1590,7 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 
 		com.vaadin.data.Item item = linkInvoiceTable.getItem(rowId);
 		Label invoiceRef = (Label) (item.getItemProperty("invoiceRef").getValue());
-		ContractInvoice linkInvoice = contractInvoiceService.findByInvoiceRef(invoiceRef.getValue());
+		ContractInvoice linkInvoice = contractInvoiceService.findByApprovedInvoiceRef(invoiceRef.getValue());
 		if (contractInvoice.getId() != null) {
 			ContractInvoiceOffset InvoiceDetail = contractInvoiceOffsetService
 					.findByContractInvoiceAndLinkContractInvoice(contractInvoice, linkInvoice);
@@ -1956,7 +1956,7 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 			
 			Double value = NumberUtils.parseDouble(offsetAmountSelect.getValue());
 			
-			ContractInvoice linkInvoice = contractInvoiceService.findByInvoiceRef(invoiceRef.getValue()); 
+			ContractInvoice linkInvoice = contractInvoiceService.findByApprovedInvoiceRef(invoiceRef.getValue()); 
 			if (linkInvoice == null) 
 				continue;
 			

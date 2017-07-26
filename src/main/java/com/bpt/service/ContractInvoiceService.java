@@ -18,6 +18,7 @@ import com.bpt.repository.ContractInvoiceDetailRepository;
 import com.bpt.repository.ContractInvoiceRepository;
 import com.bpt.util.StringUtils;
 import com.constant.ItemConstants;
+import com.constant.ItemEnum;
 
 @Service
 public class ContractInvoiceService {
@@ -35,8 +36,8 @@ public class ContractInvoiceService {
 		return contractInvoiceRepository.findById(id);
 	}
 	
-	public ContractInvoice findByInvoiceRef(String id){
-		return contractInvoiceRepository.findByInvoiceRef(id);
+	public ContractInvoice findByApprovedInvoiceRef(String id){
+		return contractInvoiceRepository.findByInvoiceRef(id).stream().filter(x->x.getInvoiceStatusId().getId() == ItemEnum.getInstance().INV_STATUS_Approved.getId()).findFirst().get();
 	}
 
 	public String findInvoiceRefById(Integer id) {
