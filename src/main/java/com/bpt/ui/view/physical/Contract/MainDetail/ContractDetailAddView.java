@@ -378,7 +378,9 @@ public class ContractDetailAddView extends CustomComponent implements BaseView {
 
 	private ERPPanel buildEditMainInfo() {
 
-		// mainInfoLayout.removeAllComponents();
+		List<Company> companyList = new ArrayList<>();
+		companyList.add(companyService.findByCode(StringConstants.PSU));
+		companyList.add(companyService.findByCode(StringConstants.RYL));
 
 		// 自定义面板
 		ERPPanel panel = new ERPPanel();
@@ -443,9 +445,8 @@ public class ContractDetailAddView extends CustomComponent implements BaseView {
 		offerCounterparty.addStyleName("erp-form-label");
 		offerCounterpartyValue = new ComboBox();
 		offerCounterpartyValue.addStyleName("erp-form-control");
-		List<Company> offerCounterpartyValueList = companyService.findActiveByCompanyTypeId(10);
 		BeanItemContainer<Company> offerCounterpartyValueContainer = new BeanItemContainer<Company>(Company.class);
-		offerCounterpartyValueContainer.addAll(offerCounterpartyValueList);
+		offerCounterpartyValueContainer.addAll(companyList);
 		offerCounterpartyValue.setContainerDataSource(offerCounterpartyValueContainer);
 		offerCounterpartyValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
 		offerCounterpartyValue.setItemCaptionPropertyId("companyCode");
@@ -457,11 +458,8 @@ public class ContractDetailAddView extends CustomComponent implements BaseView {
 		CounterpartyValue.addStyleName("erp-form-control");
 		CounterpartyValue.setRequired(true);
 		CounterpartyValue.setRequiredError("Contract Counterparty can not be null.");
-		List<Company> CounterpartyValueList = new ArrayList<>();
-		CounterpartyValueList.add(companyService.findByCode(StringConstants.PSU));
-		CounterpartyValueList.add(companyService.findByCode(StringConstants.RYL));
 		BeanItemContainer<Company> CounterpartyValueContainer = new BeanItemContainer<Company>(Company.class);
-		CounterpartyValueContainer.addAll(CounterpartyValueList);
+		CounterpartyValueContainer.addAll(companyList);
 		CounterpartyValue.setContainerDataSource(CounterpartyValueContainer);
 		CounterpartyValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
 		CounterpartyValue.setItemCaptionPropertyId("companyCode");
@@ -483,9 +481,8 @@ public class ContractDetailAddView extends CustomComponent implements BaseView {
 
 		SCounterpartyValue = new ComboBox();
 		SCounterpartyValue.addStyleName("erp-form-control");
-		List<Company> SCounterpartyValueList = companyService.findActiveByCompanyTypeId(10);
 		BeanItemContainer<Company> SCounterpartyValueContainer = new BeanItemContainer<Company>(Company.class);
-		SCounterpartyValueContainer.addAll(SCounterpartyValueList);
+		SCounterpartyValueContainer.addAll(companyList);
 		SCounterpartyValue.setContainerDataSource(SCounterpartyValueContainer);
 		SCounterpartyValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
 		SCounterpartyValue.setItemCaptionPropertyId("companyCode");
@@ -496,9 +493,8 @@ public class ContractDetailAddView extends CustomComponent implements BaseView {
 		Icounterparty.addStyleName("erp-form-label");
 		ICounterpartyValue = new ComboBox();
 		ICounterpartyValue.addStyleName("erp-form-control");
-		List<Company> ICounterpartyValueList = companyService.findActiveByCompanyTypeId(10);
 		BeanItemContainer<Company> ICounterpartyValueContainer = new BeanItemContainer<Company>(Company.class);
-		ICounterpartyValueContainer.addAll(ICounterpartyValueList);
+		ICounterpartyValueContainer.addAll(companyList);
 		ICounterpartyValue.setContainerDataSource(ICounterpartyValueContainer);
 		ICounterpartyValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
 		ICounterpartyValue.setItemCaptionPropertyId("companyCode");
@@ -510,9 +506,11 @@ public class ContractDetailAddView extends CustomComponent implements BaseView {
 		regardCounterpartyValue.addStyleName("erp-form-control");
 		regardCounterpartyValue.setRequired(true);
 		regardCounterpartyValue.setRequiredError("Regard Counterparty can not be null.");
-		List<Company> regardCounterpartyValueList = companyService.findActiveByCompanyTypeId(334);
+		List<Company> regardCompanys = new ArrayList<>();
+		regardCompanys.add(companyService.findByCode(StringConstants.CHINESE_RYL));
+		regardCompanys.add(companyService.findByCode(StringConstants.CHINESE_RGL));
 		BeanItemContainer<Company> regardCounterpartyValueContainer = new BeanItemContainer<Company>(Company.class);
-		regardCounterpartyValueContainer.addAll(regardCounterpartyValueList);
+		regardCounterpartyValueContainer.addAll(regardCompanys);
 		regardCounterpartyValue.setContainerDataSource(regardCounterpartyValueContainer);
 		// 设置公司的显示的标题
 		// 设置模式
