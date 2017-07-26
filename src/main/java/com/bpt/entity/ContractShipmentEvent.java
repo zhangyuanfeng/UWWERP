@@ -75,7 +75,6 @@ public class ContractShipmentEvent implements Serializable, BaseEntity {
 	@Column(name = "paramenter_update")
 	private Integer paramenterUpdateNeed;
 
-	@Deprecated
 	@Column(name = "demurrage_rate")
 	private BigDecimal demurrageRate;
 
