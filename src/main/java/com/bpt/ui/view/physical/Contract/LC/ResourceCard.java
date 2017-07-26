@@ -657,11 +657,11 @@ public class ResourceCard extends CustomComponent {
 
 		moistureValue.setValue(priceFormat.format(moisture));
 
-		BigDecimal totalValue = new BigDecimal(0);
-		BigDecimal totalQty = new BigDecimal(0);
-		BigDecimal unitPrice = new BigDecimal(0);
+		BigDecimal totalValue = new BigDecimal("0");
+		BigDecimal totalQty = new BigDecimal("0");
+		BigDecimal unitPrice = new BigDecimal("0");
 
-		BigDecimal noMoisture = new BigDecimal(100);
+		BigDecimal noMoisture = new BigDecimal("100");
 		if (moisture.compareTo(new BigDecimal(0)) > 0)
 			noMoisture = new BigDecimal(100).subtract(moisture);
 
@@ -755,7 +755,7 @@ public class ResourceCard extends CustomComponent {
 					unitPrice = totalValue.divide(WMTamount, 8, BigDecimal.ROUND_HALF_UP);
 			}
 		}
-		priceValue.setValue(priceFormat.format(unitPrice));
+		priceValue.setValue(unitPrice.toString());
 
 		if (uint.startsWith("DMT"))
 			totalQtyValue.setValue(qtyFormat.format(DMTamount));
