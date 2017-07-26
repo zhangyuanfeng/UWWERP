@@ -219,9 +219,6 @@ public abstract class NumberUtils {
 		}
 		
 		if(classType == BigDecimal.class){
-			if(setSeparate){
-				precision = 2;
-			}
 			String dPattern = getDPattern(precision, false);
 			decimalFormat = new DecimalFormat(iPattern + "." + dPattern);
 			return decimalFormat;

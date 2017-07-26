@@ -464,7 +464,7 @@ public class ResourceCard extends CustomComponent {
 
 		DecimalFormat qtyFormat = new DecimalFormat("############0.000");
 		DecimalFormat format = new DecimalFormat("############0.00");
-		DecimalFormat priceFormat = new DecimalFormat("############0.00000");
+		DecimalFormat priceFormat = new DecimalFormat("############0.00000000");
 
 		if (lcResourceMapping == null || lcResourceMapping.getAmount() == null) {
 			provisionalQuantityPeriod.select("Contract Value");
@@ -749,10 +749,10 @@ public class ResourceCard extends CustomComponent {
 		if (totalValue != null) {
 			if (uintSettlement.equals("DMT")) {
 				if (DMTamount.compareTo(new BigDecimal(0)) > 0)
-					unitPrice = totalValue.divide(DMTamount, 5, BigDecimal.ROUND_HALF_UP);
+					unitPrice = totalValue.divide(DMTamount, 8, BigDecimal.ROUND_HALF_UP);
 			} else {
 				if (WMTamount.compareTo(new BigDecimal(0)) > 0)
-					unitPrice = totalValue.divide(WMTamount, 5, BigDecimal.ROUND_HALF_UP);
+					unitPrice = totalValue.divide(WMTamount, 8, BigDecimal.ROUND_HALF_UP);
 			}
 		}
 		priceValue.setValue(priceFormat.format(unitPrice));
@@ -860,15 +860,15 @@ public class ResourceCard extends CustomComponent {
 	public LcResourceMapping getLcResourceMapping() {
 		LcResourceMapping LCDetail = new LcResourceMapping();
 
-		LCDetail.setProvisionalPrice(new BigDecimal(priceValue.getValue()));
-		LCDetail.setMoisture(new BigDecimal(moistureValue.getValue()));
-		LCDetail.setQunatity(new BigDecimal(qtyValue.getValue()));
-		LCDetail.setPositiveTolerance(new BigDecimal(positive.getValue()));
-		LCDetail.setNegativeTolerance(new BigDecimal(negative.getValue()));
+		LCDetail.setProvisionalPrice(new BigDecimal(priceValue.getValue().replace(",","")));
+		LCDetail.setMoisture(new BigDecimal(moistureValue.getValue().replace(",","")));
+		LCDetail.setQunatity(new BigDecimal(qtyValue.getValue().replace(",","")));
+		LCDetail.setPositiveTolerance(new BigDecimal(positive.getValue().replace(",","")));
+		LCDetail.setNegativeTolerance(new BigDecimal(negative.getValue().replace(",","")));
 		LCDetail.setResource(resource);
 		LCDetail.setProvisionalPriceCalculation(ppCalculationValue.getValue());
 
-		LCDetail.setAmount(new BigDecimal(totalamountValue.getValue()));
+		LCDetail.setAmount(new BigDecimal(totalamountValue.getValue().replace(",","")));
 
 		return LCDetail;
 	}

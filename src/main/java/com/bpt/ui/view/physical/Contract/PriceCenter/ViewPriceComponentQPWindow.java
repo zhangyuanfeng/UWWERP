@@ -375,6 +375,10 @@ public class ViewPriceComponentQPWindow extends Window {
 		
 		QPcontainer.addBean(resourcePriceQp);
 
+		Date eventQPDate = getEventDate(resourcePriceQp);
+		if(eventQPDate == null){
+			return;
+		}
 		
 		if(resourcePriceQp.getPeriodTypeId().getId() == ItemConstants.ITEM_QP_Event_Month){
 			Date eventDate = getEventDate(resourcePriceQp);

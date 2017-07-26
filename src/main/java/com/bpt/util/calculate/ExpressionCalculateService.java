@@ -368,25 +368,20 @@ public class ExpressionCalculateService {
 		ContractCostPriceDetail costPriceDetailValue = contractCostPriceDetailRepository
 				.findByResourcePriceAndPriceIndex(contractResourcePrice, priceIndex);
 
-		if (costPriceDetailValue == null) {
-			return new BigDecimal(0);
-		} else {
-			return costPriceDetailValue.getPriceIndexValue();
-		}
-
+		if(costPriceDetailValue == null)
+			return null;
+		return costPriceDetailValue.getPriceIndexValue();
 	}
 
 	public MathematicalElement getValue(ContractResourcePrice contractResourcePrice, String ParameterPeriod,
 			String indexName) {
-		BigDecimal value = new BigDecimal(0);
+		BigDecimal value = new BigDecimal("0");
 
 		PriceIndex priceIndex = priceComponentRepository.findByCode(indexName);
-
 		if (priceIndex == null) {
 			MathematicalElement me = NumberFactory.createReal(value.doubleValue());
 			return me;
 		}
-
 		if (priceIndex.getComponentType().getId() == 15) {
 				//装港水分需要特殊计算
 				if(priceIndex.getComponentCode().equalsIgnoreCase(StringConstants.LP_MOISTURE)){
@@ -620,9 +615,8 @@ public class ExpressionCalculateService {
 		}
 
 		if (value == null) {
-			value = new BigDecimal(0);
+			value = new BigDecimal("0");
 		}
-
 		MathematicalElement me = NumberFactory.createReal(value.doubleValue());
 		return me;
 
