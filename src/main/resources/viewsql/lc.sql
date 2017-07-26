@@ -63,7 +63,7 @@ LEFT JOIN (
 LEFT JOIN (
       SELECT lrm.lc_id,GROUP_CONCAT(
 				case ctr.role_id when 1 THEN cr.resource_ref  else cont.resource_ref END separator '/')  AS resource_ref,
-				cr.price_short_form AS provisional_price
+				group_concat(lrm.provisional_price separator '/')  as provisional_price
 				FROM lc_resource_mapping lrm 
 				LEFT JOIN contractresource cr  ON lrm.resource_id = cr.id 
 				LEFT JOIN contract ctr on ctr.id = cr.contract_id  
