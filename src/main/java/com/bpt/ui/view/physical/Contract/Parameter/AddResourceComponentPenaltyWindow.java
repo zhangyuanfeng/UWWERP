@@ -1,5 +1,6 @@
 package com.bpt.ui.view.physical.Contract.Parameter;
 
+import java.math.BigDecimal;
 import java.text.DecimalFormat;
 
 import javax.annotation.PostConstruct;
@@ -111,21 +112,21 @@ public class AddResourceComponentPenaltyWindow extends Window{
 				resourceComponentPenaltyy.setResourceComponent(resourceComponent);
 				
 				if(!greaterThanValue.getValue().equals("")){				
-				     resourceComponentPenaltyy.setGreaterThan(new Double(greaterThanValue.getValue()));
+				     resourceComponentPenaltyy.setGreaterThan(new BigDecimal(greaterThanValue.getValue()));
 				}
 				if(!lessThanValue.getValue().equals("")){
-				    resourceComponentPenaltyy.setLessThan(new Double(lessThanValue.getValue()));
+				    resourceComponentPenaltyy.setLessThan(new BigDecimal(lessThanValue.getValue()));
 				}
 				resourceComponentPenaltyy.setDetail(detailValue.getValue());
 				resourceComponentPenaltyService.save(resourceComponentPenaltyy);				
 			}else{//编辑
 				if(!greaterThanValue.getValue().equals("")){				
-				    resourceComponentPenalty.setGreaterThan(new Double(greaterThanValue.getValue()));
+				    resourceComponentPenalty.setGreaterThan(new BigDecimal(greaterThanValue.getValue()));
 				}else{
 					resourceComponentPenalty.setGreaterThan(null);
 				}
 				if(!lessThanValue.getValue().equals("")){	
-				    resourceComponentPenalty.setLessThan(new Double(lessThanValue.getValue()));
+				    resourceComponentPenalty.setLessThan(new BigDecimal(lessThanValue.getValue()));
 		        }else{
 					 resourceComponentPenalty.setLessThan(null);
 		        }
@@ -166,7 +167,7 @@ public class AddResourceComponentPenaltyWindow extends Window{
 		
 		//两者都不为空时，判断大小是否合逻辑(greaterthan是否大于LessThan)
 		if(!greaterThanValue.getValue().equals("") && !lessThanValue.getValue().equals("")){
-			 if(NumberUtils.parseDouble(greaterThanValue.getValue()) > NumberUtils.parseDouble(lessThanValue.getValue())){
+			 if(new BigDecimal(greaterThanValue.getValue()).compareTo(new BigDecimal(lessThanValue.getValue()))>0){
 				 NotificationUtil.error(StringConstants.GREATERTHAN_VALUE_CAN_NOT_BE_GIGGER_THAN_LESSTHAN_VALUE);
 				 return false;
 			 }			
@@ -194,7 +195,7 @@ public class AddResourceComponentPenaltyWindow extends Window{
 		greaterThanValue = new TextField();
 		greaterThanValue.addStyleName("erp-form-control");
 		greaterThanValue.addValidator(new RegexpValidator("^[-+]?[0-9]+(.\\d{0,3})?$",
-				"The GreaterThan Value is a Double and has 1-3 decimal places."));
+				"The GreaterThan Value is a BigDecimal and has 1-3 decimal places."));
 		grid.addComponent(greaterThanLabel, 0, 0);
 		grid.addComponent(greaterThanValue, 1, 0);
 			
@@ -203,7 +204,7 @@ public class AddResourceComponentPenaltyWindow extends Window{
 		lessThanValue = new TextField(); 
 		lessThanValue.addStyleName("erp-form-control");
 		lessThanValue.addValidator(new RegexpValidator("^[-+]?[0-9]+(.\\d{0,3})?$",
-				"The LessThan Value is a Double and has 1-3 decimal places."));
+				"The LessThan Value is a BigDecimal and has 1-3 decimal places."));
 		grid.addComponent(lessThanlabel, 0, 1);
 		grid.addComponent(lessThanValue, 1, 1);
 						

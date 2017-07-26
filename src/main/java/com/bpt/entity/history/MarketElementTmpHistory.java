@@ -1,5 +1,6 @@
 package com.bpt.entity.history;
 
+import java.math.BigDecimal;
 import java.util.Date;
 
 import javax.persistence.Column;
@@ -28,7 +29,7 @@ public class MarketElementTmpHistory implements BaseEntityHistory {
 	private Integer elementId;
 
 	@Column(name = "element_value")
-	private Double value;
+	private BigDecimal value;
 
 	@Column(name = "element_date")
 	private Date date;
@@ -74,11 +75,11 @@ public class MarketElementTmpHistory implements BaseEntityHistory {
 		this.elementId = elementId;
 	}
 
-	public Double getValue() {
+	public BigDecimal getValue() {
 		return value;
 	}
 
-	public void setValue(Double value) {
+	public void setValue(BigDecimal value) {
 		this.value = value;
 	}
 

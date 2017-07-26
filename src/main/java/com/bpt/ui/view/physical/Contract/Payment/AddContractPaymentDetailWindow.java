@@ -260,7 +260,7 @@ public class AddContractPaymentDetailWindow extends Window {
 					
 					// 暂时记录balAmount
 					Label balAmount = (Label) (item.getItemProperty("balAmount").getValue());
-					contractInvoice.setBalAmount(new Double(balAmount.getValue()));
+					contractInvoice.setBalAmount(new BigDecimal(balAmount.getValue()));
 					
 					PaymentDetail.setContractInvoice(contractInvoice);
 					
@@ -331,13 +331,13 @@ public class AddContractPaymentDetailWindow extends Window {
 			Label invoiceType = new Label(contractInvoice.getInvoiceType() == null ? "" : contractInvoice.getInvoiceType().getName());
 			Label invoiceDetail = new Label(contractInvoice.getDetail());
 			Label counterParty = new Label(contractInvoice.getCounterpartyId() == null ? "" : contractInvoice.getCounterpartyId().getCompanyName());
-			Double amountValue = contractInvoice.getAmount() == null ? 0D : contractInvoice.getAmount();
+			BigDecimal amountValue = contractInvoice.getAmount() == null ? new BigDecimal("0") : contractInvoice.getAmount();
 			Label amount = new Label(decimalFormat.format(amountValue));
 			
-			Double payment = contractPaymentDetailService.findTotalAmountByContractInvoice(contractInvoice);
-			Double bal = amountValue;
+			BigDecimal payment = contractPaymentDetailService.findTotalAmountByContractInvoice(contractInvoice);
+			BigDecimal bal = amountValue;
 			if (payment != null) {
-				bal = new BigDecimal(bal).subtract(new BigDecimal(payment)).doubleValue();
+				bal = bal.subtract(payment);
 			}
 			Label balAmount = new Label(decimalFormat.format(bal));
 			

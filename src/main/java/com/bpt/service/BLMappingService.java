@@ -1,5 +1,6 @@
 package com.bpt.service;
 
+import java.math.BigDecimal;
 import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -28,7 +29,7 @@ public class BLMappingService {
 		return blMappingRepository.findByChildBL(ladingbill);
 	}
 
-	public Double findParentUsedAmount(Contractresource contractresource) {
+	public BigDecimal findParentUsedAmount(Contractresource contractresource) {
 		return blMappingRepository.findParentUsedAmount(contractresource);
 	}
 

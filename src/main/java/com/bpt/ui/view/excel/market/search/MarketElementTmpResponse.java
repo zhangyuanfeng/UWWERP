@@ -1,5 +1,6 @@
 package com.bpt.ui.view.excel.market.search;
 
+import java.math.BigDecimal;
 import java.util.Date;
 
 public class MarketElementTmpResponse {
@@ -10,7 +11,7 @@ public class MarketElementTmpResponse {
 
 	private String componentName;
 
-	private Double elementValue;
+	private BigDecimal elementValue;
 
 	private Date elementDate;
 
@@ -38,11 +39,11 @@ public class MarketElementTmpResponse {
 		this.componentName = componentName;
 	}
 
-	public Double getElementValue() {
+	public BigDecimal getElementValue() {
 		return elementValue;
 	}
 
-	public void setElementValue(Double elementValue) {
+	public void setElementValue(BigDecimal elementValue) {
 		this.elementValue = elementValue;
 	}
 

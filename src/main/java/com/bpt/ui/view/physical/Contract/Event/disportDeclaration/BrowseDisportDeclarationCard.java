@@ -148,7 +148,7 @@ public class BrowseDisportDeclarationCard extends CustomComponent {
 			public Object generateCell(Table source, Object itemId, Object columnId) {
 				BLDDMapping elementData = (BLDDMapping) itemId;
 				
-				return new Label(NumberUtils.doubleToString(elementData.getBl().getWeight()));
+				return new Label(NumberUtils.bigDecimalToString(elementData.getBl().getWeight()));
 			}
 		});
 

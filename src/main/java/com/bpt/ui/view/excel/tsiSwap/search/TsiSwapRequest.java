@@ -1,30 +1,31 @@
 package com.bpt.ui.view.excel.tsiSwap.search;
 
+import java.math.BigDecimal;
 import java.util.Date;
 
 public class TsiSwapRequest {
 
-	private Double tsiSwapValueMax;
+	private BigDecimal tsiSwapValueMax;
 	
-	private Double tsiSwapValueMin;
+	private BigDecimal tsiSwapValueMin;
 
 	private Date tsiSwapDateStart;
 	
 	private Date tsiSwapDateEnd;
 
-	public Double getTsiSwapValueMax() {
+	public BigDecimal getTsiSwapValueMax() {
 		return tsiSwapValueMax;
 	}
 
-	public void setTsiSwapValueMax(Double tsiSwapValueMax) {
+	public void setTsiSwapValueMax(BigDecimal tsiSwapValueMax) {
 		this.tsiSwapValueMax = tsiSwapValueMax;
 	}
 
-	public Double getTsiSwapValueMin() {
+	public BigDecimal getTsiSwapValueMin() {
 		return tsiSwapValueMin;
 	}
 
-	public void setTsiSwapValueMin(Double tsiSwapValueMin) {
+	public void setTsiSwapValueMin(BigDecimal tsiSwapValueMin) {
 		this.tsiSwapValueMin = tsiSwapValueMin;
 	}
 

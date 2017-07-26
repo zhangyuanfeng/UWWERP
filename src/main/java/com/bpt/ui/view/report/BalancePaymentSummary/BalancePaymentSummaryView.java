@@ -111,9 +111,9 @@ public class BalancePaymentSummaryView extends CustomComponent implements BaseVi
 		
 		tabsMap.put("CUSTOMER", String.class.getName());
 		tabsMap.put("COUNTE_RPARTY", String.class.getName());
-		tabsMap.put("Unpaid_Payment", Double.class.getName());
-		tabsMap.put("Last_Friday", Double.class.getName());
-		tabsMap.put("BALANCE", Double.class.getName());
+		tabsMap.put("Unpaid_Payment", BigDecimal.class.getName());
+		tabsMap.put("Last_Friday", BigDecimal.class.getName());
+		tabsMap.put("BALANCE", BigDecimal.class.getName());
 		tabsMap.put("RESOURCE_REFS", String.class.getName());
 	}
 
@@ -234,9 +234,9 @@ public class BalancePaymentSummaryView extends CustomComponent implements BaseVi
 				if (tabs != null && tabs.size() > 0) {
 					for (String cp : tabs) {
 						if (dMap.get(cp) != null) {
-							if (dMap.get(cp) instanceof Long || dMap.get(cp) instanceof BigDecimal
-									|| dMap.get(cp) instanceof Double) {
-								cont.getContainerProperty(i, cp).setValue(Double.valueOf(dMap.get(cp).toString()));
+							if (dMap.get(cp) instanceof Long || dMap.get(cp) instanceof Double
+									|| dMap.get(cp) instanceof BigDecimal) {
+								cont.getContainerProperty(i, cp).setValue(new BigDecimal(dMap.get(cp).toString()));
 							} else if (dMap.get(cp) instanceof Timestamp) {
 								Date d=new Date(((Timestamp) dMap.get(cp)).getTime());
 								cont.getContainerProperty(i, cp).setValue(d);

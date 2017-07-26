@@ -14,6 +14,7 @@ import com.bpt.entity.Ladingbill;
 import com.bpt.entity.PriceIndex;
 import com.bpt.entity.ResourceComponent;
 import com.bpt.repository.ResourceComponentRepository;
+import com.bpt.util.StringUtils;
 
 @Service
 public class ResourceComponentService {
@@ -102,6 +103,40 @@ public class ResourceComponentService {
 	
 	public List<ResourceComponent> findByBlAndComponentType(Ladingbill bl, Item componentType) {
 		return resourceComponentRepository.findByBlAndComponentType(bl, componentType);
+	}
+	
+	public ResourceComponent findByBlAndPriceComponentAndComponentName(Ladingbill bl, PriceIndex priceComponent, String componentName) {
+		if (bl == null || priceComponent == null || StringUtils.isTrimEmpty(componentName)) {
+			return null;
+		}
+		
+		componentName = componentName == null ? "" : componentName.toLowerCase();
+		
+		List<ResourceComponent> result = 
+				resourceComponentRepository.findByBlAndPriceComponentAndComponentName(bl, priceComponent, componentName);
+		
+		if(result.size() > 0){
+			return result.get(0);
+		}else{
+			return null;
+		} 
+	}
+	
+	public ResourceComponent findByContractresourceAndPriceComponentAndComponentName(Contractresource contractresource, PriceIndex priceComponent, String componentName) {
+		if (contractresource == null || priceComponent == null || StringUtils.isTrimEmpty(componentName)) {
+			return null;
+		}
+		
+		componentName = componentName == null ? "" : componentName.toLowerCase();
+		
+		List<ResourceComponent> result = 
+				resourceComponentRepository.findByContractresourceAndPriceComponentAndComponentName(contractresource, priceComponent, componentName);
+		
+		if(result.size() > 0){
+			return result.get(0);
+		}else{
+			return null;
+		} 
 	}
 	
 	public List<ResourceComponent> findByContractresourceAndComponentTypeAndComponentName(Contractresource contractresource, Item componentType,

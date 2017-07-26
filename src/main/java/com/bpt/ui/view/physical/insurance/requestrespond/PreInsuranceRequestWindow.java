@@ -1,5 +1,6 @@
 package com.bpt.ui.view.physical.insurance.requestrespond;
 
+import java.math.BigDecimal;
 import java.text.DecimalFormat;
 import java.util.List;
 
@@ -126,12 +127,12 @@ public class PreInsuranceRequestWindow extends Window {
 				request.setInsuranceCover(null);
 			
 			if (!StringUtils.isTrimEmpty(insuredAmountFromValue.getValue()))
-				request.setInsuredAmountFrom(new Double(insuredAmountFromValue.getValue()));
+				request.setInsuredAmountFrom(new BigDecimal(insuredAmountFromValue.getValue()));
 			else
 				request.setInsuredAmountFrom(null);
 
 			if (!StringUtils.isTrimEmpty(insuredAmountToValue.getValue()))
-				request.setInsuredAmountTo(new Double(insuredAmountToValue.getValue()));
+				request.setInsuredAmountTo(new BigDecimal(insuredAmountToValue.getValue()));
 			else
 				request.setInsuredAmountTo(null);
 			

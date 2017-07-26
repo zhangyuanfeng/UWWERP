@@ -446,12 +446,12 @@ public class SettlementView extends CustomComponent implements View{
 				if (tabs != null && tabs.size() > 0) {
 					for (String cp : tabs) {
 						if (dMap.get(cp) != null) {
-							if (dMap.get(cp) instanceof Long || dMap.get(cp) instanceof BigDecimal) {
+							if (dMap.get(cp) instanceof Long || dMap.get(cp) instanceof Double || dMap.get(cp) instanceof BigDecimal) {
 								if (cont.getContainerProperty(0, cp) == null) {
-									cont.addContainerProperty(cp, Double.class, null);
-									cont.getContainerProperty(i, cp).setValue(Double.valueOf(dMap.get(cp).toString()));
+									cont.addContainerProperty(cp, BigDecimal.class, null);
+									cont.getContainerProperty(i, cp).setValue(new BigDecimal(dMap.get(cp).toString()));
 								} else {
-									cont.getContainerProperty(i, cp).setValue(Double.valueOf(dMap.get(cp).toString()));
+									cont.getContainerProperty(i, cp).setValue(new BigDecimal(dMap.get(cp).toString()));
 								}
 							} else if (dMap.get(cp) instanceof Timestamp || dMap.get(cp) instanceof java.sql.Date) {
 								if (cont.getContainerProperty(0, cp) == null) {

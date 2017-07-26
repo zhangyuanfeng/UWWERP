@@ -159,9 +159,9 @@ public class EditLCAmendResourceWindow extends Window {
 
 				HorizontalLayout quantityLayout = (HorizontalLayout) (item.getItemProperty("allquantity").getValue());
 
-				Double quantity = 0D;
-				Double negative = 0D;
-				Double positive = 0D;
+				BigDecimal quantity = new BigDecimal("0");
+				BigDecimal negative = new BigDecimal("0");
+				BigDecimal positive = new BigDecimal("0");
 
 				Iterator<Component> iterator = quantityLayout.getComponentIterator();
 				while (iterator.hasNext()) {
@@ -169,7 +169,7 @@ public class EditLCAmendResourceWindow extends Window {
 					if (component instanceof TextField) {
 						TextField tmp = (TextField) component;
 
-						Double d = StringUtils.isEmpty(tmp.getValue()) ? 0D : new Double(tmp.getValue());
+						BigDecimal d = StringUtils.isEmpty(tmp.getValue()) ? new BigDecimal("0") : new BigDecimal(tmp.getValue());
 
 						switch (component.getId()) {
 						case "quantity":
@@ -195,7 +195,7 @@ public class EditLCAmendResourceWindow extends Window {
 				// (item.getItemProperty("latestShipmentDate").getValue());
 
 				LcResourceMapping LCDetail = new LcResourceMapping();
-				LCDetail.setProvisionalPrice(new Double(price.getValue()));
+				LCDetail.setProvisionalPrice(new BigDecimal(price.getValue()));
 				LCDetail.setQunatity(quantity);
 				LCDetail.setPositiveTolerance(positive);
 				LCDetail.setNegativeTolerance(negative);
@@ -267,15 +267,15 @@ public class EditLCAmendResourceWindow extends Window {
 			List<Item> status = new Vector();
 			status.add(stausBank);
 			status.add(stausCancel);
-			Double bal = LCDetail.getResource().getQuantity();
-			Double used;
+			BigDecimal bal = LCDetail.getResource().getQuantity();
+			BigDecimal used;
 			if (lc != null) {
 				used = lcResourceService.findTotalAmountByLCAndResourceAndLC(status, LCDetail.getResource(), lc);
 			} else {
 				used = lcResourceService.findTotalAmountByLCAndResource(status, LCDetail.getResource());
 			}
 			if (used != null)
-				bal = bal - used;
+				bal = bal.subtract(used);
 			Label balquantity = new Label(format.format(bal));
 
 			HorizontalLayout quantityLayout = new HorizontalLayout();
@@ -283,7 +283,7 @@ public class EditLCAmendResourceWindow extends Window {
 			TextField allquantity = new TextField();
 			quantityLayout.addComponent(allquantity);
 			allquantity.setId("quantity");
-			allquantity.setValue(NumberUtils.doubleToString(LCDetail.getQunatity()));
+			allquantity.setValue(NumberUtils.bigDecimalToString(LCDetail.getQunatity()));
 			allquantity.setRequired(true);
 			allquantity.setRequiredError("Quantity can not be null.");
 			allquantity.addValidator(new RegexpValidator("^[-+]?[0-9]+(.\\d{0,2})?$",
@@ -324,13 +324,13 @@ public class EditLCAmendResourceWindow extends Window {
 			quantityLayout.setComponentAlignment(percent, Alignment.MIDDLE_LEFT);
 
 			TextField price = new TextField();
-			price.setValue(NumberUtils.doubleToString(LCDetail.getProvisionalPrice()));
+			price.setValue(NumberUtils.bigDecimalToString(LCDetail.getProvisionalPrice()));
 			price.setRequired(true);
 			price.setRequiredError("Unit Price can not be null.");
 			price.addValidator(new RegexpValidator("^[-+]?[0-9]+(.\\d{0,4})?$",
 					"Unit Price must be a decimal up to four places precision"));
 
-			Double totalAmount = LCDetail.getProvisionalPrice() * LCDetail.getQunatity();
+			BigDecimal totalAmount = LCDetail.getProvisionalPrice().multiply(LCDetail.getQunatity());
 			Label totalamount = new Label(format.format(totalAmount));
 
 			TextField ppCalculation = new TextField();
@@ -352,7 +352,7 @@ public class EditLCAmendResourceWindow extends Window {
 			price.addValueChangeListener(e -> {
 				if (price != null && allquantity != null) {
 					if (!price.getValue().isEmpty() && !allquantity.getValue().isEmpty()) {
-						Double newtotalAmount = new Double(price.getValue()) * new Double(allquantity.getValue());
+						BigDecimal newtotalAmount = new BigDecimal(price.getValue()).multiply(new BigDecimal(allquantity.getValue()));
 						String sMoney = format.format(newtotalAmount);
 						totalamount.setValue(sMoney);
 					}
@@ -378,7 +378,7 @@ public class EditLCAmendResourceWindow extends Window {
 			allquantity.addValueChangeListener(e -> {
 				if (price != null && allquantity != null) {
 					if (!price.getValue().isEmpty() && !allquantity.getValue().isEmpty()) {
-						Double newtotalAmount = new Double(price.getValue()) * new Double(allquantity.getValue());
+						BigDecimal newtotalAmount = new BigDecimal(price.getValue()) .multiply( new BigDecimal(allquantity.getValue()));
 						String sMoney = format.format(newtotalAmount);
 						totalamount.setValue(sMoney);
 					}
@@ -497,15 +497,15 @@ public class EditLCAmendResourceWindow extends Window {
 		status.add(stausBank);
 		status.add(stausCancel);
 
-		Double bal = contractResource.getQuantity();
-		Double used;
+		BigDecimal bal = contractResource.getQuantity();
+		BigDecimal used;
 		if (lc != null) {
 			used = lcResourceService.findTotalAmountByLCAndResourceAndLC(status, contractResource, lc);
 		} else {
 			used = lcResourceService.findTotalAmountByLCAndResource(status, contractResource);
 		}
 		if (used != null)
-			bal = bal - used;
+			bal = bal.subtract(used);
 		Label balquantity = new Label(format.format(bal));
 
 		HorizontalLayout quantityLayout = new HorizontalLayout();
@@ -573,7 +573,7 @@ public class EditLCAmendResourceWindow extends Window {
 		price.addValueChangeListener(e -> {
 			if (price != null && allquantity != null) {
 				if (!price.getValue().isEmpty() && !allquantity.getValue().isEmpty()) {
-					Double newtotalAmount = new Double(price.getValue()) * new Double(allquantity.getValue());
+					BigDecimal newtotalAmount = new BigDecimal(price.getValue()) .multiply( new BigDecimal(allquantity.getValue()));
 					String sMoney = format.format(newtotalAmount);
 					totalamount.setValue(sMoney);
 				}
@@ -601,7 +601,7 @@ public class EditLCAmendResourceWindow extends Window {
 		allquantity.addValueChangeListener(e -> {
 			if (price != null && allquantity != null) {
 				if (!price.getValue().isEmpty() && !allquantity.getValue().isEmpty()) {
-					Double newtotalAmount = new Double(price.getValue()) * new Double(allquantity.getValue());
+					BigDecimal newtotalAmount = new BigDecimal(price.getValue()).multiply( new BigDecimal(allquantity.getValue()));
 					String sMoney = format.format(newtotalAmount);
 					totalamount.setValue(sMoney);
 				}
@@ -784,11 +784,11 @@ public class EditLCAmendResourceWindow extends Window {
 			if (contractResourcePrice == null)
 				continue;
 
-			Double unitValue = expressionCalculateService.getPrice(contractResourcePrice, "Contract Value");
+			BigDecimal unitValue = expressionCalculateService.getPrice(contractResourcePrice, "Contract Value");
 
 			BigDecimal price = new BigDecimal(0);
 			if (unitValue != null)
-				price = new BigDecimal(unitValue).setScale(precision, BigDecimal.ROUND_HALF_UP);
+				price = unitValue.setScale(precision, BigDecimal.ROUND_HALF_UP);
 
 			BigDecimal amount = new BigDecimal(0);
 			BigDecimal totalamount = new BigDecimal(0);
@@ -806,10 +806,10 @@ public class EditLCAmendResourceWindow extends Window {
 						// Freight 重量始终取装港或合同值
 						if (componentName.contains("Freight")) {
 							if (resourceComponent.getBl() != null && resourceComponent.getBl().getWeight() != null)
-								amount = new BigDecimal(resourceComponent.getBl().getWeight());
+								amount = resourceComponent.getBl().getWeight();
 						} else {
 							if (resourceComponent.getValue() != null)
-								amount = new BigDecimal(resourceComponent.getValue());
+								amount = resourceComponent.getValue();
 						}
 					} else {
 						PriceIndex unitIndex = priceComponentService.findByComponentCode("Moisture");
@@ -818,11 +818,11 @@ public class EditLCAmendResourceWindow extends Window {
 										contractResourcePrice.getContractResource(), "Contract Value", unitIndex);
 
 						if (resourceComponent.getValue() != null)
-							amount = new BigDecimal(resourceComponent.getValue());
+							amount = resourceComponent.getValue();
 
 						BigDecimal moisture = new BigDecimal(0);
 						if (unitComponent.getValue() != null)
-							moisture = new BigDecimal(unitComponent.getValue());
+							moisture = unitComponent.getValue();
 
 						moisture = new BigDecimal(100).subtract(moisture);
 						amount = moisture.multiply(amount).divide(new BigDecimal(100), 3, BigDecimal.ROUND_HALF_UP);
@@ -837,7 +837,7 @@ public class EditLCAmendResourceWindow extends Window {
 									contractResourcePrice.getContractResource(), "Contract Value", unitIndex);
 
 					if (unitComponent != null && unitComponent.getValue() != null) {
-						unit = new BigDecimal(unitComponent.getValue());
+						unit = unitComponent.getValue();
 					}
 				}
 			}
@@ -847,8 +847,8 @@ public class EditLCAmendResourceWindow extends Window {
 		}
 
 		if (resourceItem.getQuantity() != null)
-			priceValue = totalValue.divide(new BigDecimal(resourceItem.getQuantity()), 4, BigDecimal.ROUND_HALF_UP);
+			priceValue = totalValue.divide(resourceItem.getQuantity(), 4, BigDecimal.ROUND_HALF_UP);
 
-		return decimalFormat.format(priceValue.doubleValue());
+		return decimalFormat.format(priceValue);
 	}
 }

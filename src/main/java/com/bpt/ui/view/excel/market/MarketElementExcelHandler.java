@@ -3,6 +3,7 @@ package com.bpt.ui.view.excel.market;
 import java.io.ByteArrayInputStream;
 import java.io.FileNotFoundException;
 import java.io.InputStream;
+import java.math.BigDecimal;
 import java.text.ParsePosition;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
@@ -298,10 +299,10 @@ public class MarketElementExcelHandler {
 
 		switch (excelColumn.get("name")) {
 		case "value":
-			Double value = null;
+			BigDecimal value = null;
 
 			if (criteria.matches("^[-+]?\\d+(.\\d*)?$")) {
-				value = new Double(NumberUtils.parseDouble(criteria));
+				value = new BigDecimal(criteria.trim());
 
 				marketElement.setValue(value);
 			}

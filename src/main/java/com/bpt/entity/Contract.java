@@ -1,6 +1,7 @@
 package com.bpt.entity;
 
 import java.io.Serializable;
+import java.math.BigDecimal;
 import java.util.Date;
 
 import javax.persistence.Column;
@@ -19,7 +20,7 @@ import com.bpt.aop.history.BaseEntity;
 
 /**
  * The persistent class for the contract database table.
- * 
+ *
  */
 @Entity
 @NamedQuery(name = "Contract.findAll", query = "SELECT c FROM Contract c")
@@ -163,21 +164,21 @@ public class Contract implements Serializable, BaseEntity {
 	private String turntime;
 
 	@Column(name = "demurrage_rate")
-	private Double demurrageRate;
+	private BigDecimal demurrageRate;
 
 	@Column(name = "additional_remarks")
 	private String additionalRemarks;
 
 	@Column(name = "offer_confirmation_date")
 	private Date offerConfirmationDate;
-	
+
 	@Column(name = "long_term_amount")
-	private Double longTermAmount;
-	
+	private BigDecimal longTermAmount;
+
 	@ManyToOne(fetch = FetchType.EAGER)
 	@JoinColumn(name = "profit_center_id")
 	private CompanyTeam profitCenter;
-	
+
 	@ManyToOne(fetch = FetchType.EAGER)
 	@JoinColumn(name = "ltc_id")
 	private LongTermContract longTermContract;
@@ -481,11 +482,11 @@ public class Contract implements Serializable, BaseEntity {
 		this.turntime = turntime;
 	}
 
-	public Double getDemurrageRate() {
+	public BigDecimal getDemurrageRate() {
 		return demurrageRate;
 	}
 
-	public void setDemurrageRate(Double demurrageRate) {
+	public void setDemurrageRate(BigDecimal demurrageRate) {
 		this.demurrageRate = demurrageRate;
 	}
 
@@ -505,15 +506,15 @@ public class Contract implements Serializable, BaseEntity {
 		this.offerConfirmationDate = offerConfirmationDate;
 	}
 
-	public Double getLongTermAmount() {
+	public BigDecimal getLongTermAmount() {
 		return longTermAmount;
 	}
 
-	public void setLongTermAmount(Double longTermAmount) {
+	public void setLongTermAmount(BigDecimal longTermAmount) {
 		this.longTermAmount = longTermAmount;
 	}
-	
-	
+
+
 
 	public CompanyTeam getProfitCenter() {
 		return profitCenter;

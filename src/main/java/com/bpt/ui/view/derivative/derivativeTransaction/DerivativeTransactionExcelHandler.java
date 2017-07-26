@@ -368,13 +368,13 @@ public class DerivativeTransactionExcelHandler {
 				derivativeTransaction.setLot(new Integer(criteria));
 				break;
 			case "price":
-				derivativeTransaction.setPrice(new Double(criteria));
+				derivativeTransaction.setPrice(new BigDecimal(criteria));
 				break;
 			case "commission":
-				derivativeTransaction.setCommission(new Double(criteria));;
+				derivativeTransaction.setCommission(new BigDecimal(criteria));;
 				break;
 			case "clearingFee":
-				derivativeTransaction.setClearingFee(new Double(criteria));
+				derivativeTransaction.setClearingFee(new BigDecimal(criteria));
 				break;
 			default:
 				break;

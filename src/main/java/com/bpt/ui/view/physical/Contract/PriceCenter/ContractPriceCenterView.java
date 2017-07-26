@@ -201,20 +201,20 @@ public class ContractPriceCenterView extends CustomComponent {
 		List<Letterofcredit> lclist = lcResourceService.findIssuedLCByContract(contract);
 
 		// lc鎬婚噾棰�
-		Double lcAmount = 0D;
+		BigDecimal lcAmount = new BigDecimal("0");
 		// lc鏈€澶ч噾棰濓紝鏍规嵁娴姩姣旀潵璁＄畻鐨�
-		Double lcMaxAmount = 0D;
+		BigDecimal lcMaxAmount = new BigDecimal("0");
 
 		// 璁＄畻鎵€鏈塋C鐨勬渶澶у€�
 		for (Letterofcredit lc : lclist) {
-			lcAmount = lcAmount + lc.getLcAmount();
-			lcMaxAmount = lcMaxAmount + lc.getLcAmount() * (100 + lc.getPositiveTolerance()) / 100;
+			lcAmount = lcAmount .add(lc.getLcAmount());
+			lcMaxAmount = lcMaxAmount.add(lc.getLcAmount().multiply(new BigDecimal("100").add(lc.getPositiveTolerance())).divide(new BigDecimal("100"))) ;
 		}
 
-		Double settleAmount = contractPaymentDetailService.findSettleAmountByContract(contract);
+		BigDecimal settleAmount = contractPaymentDetailService.findSettleAmountByContract(contract);
 
-		Double trAmount = contractPaymentDetailService.findTotalTRAmountByContract(contract);
-		Double lcValueBalance = lcMaxAmount - (trAmount == null ? 0D : trAmount.doubleValue());
+		BigDecimal trAmount = contractPaymentDetailService.findTotalTRAmountByContract(contract);
+		BigDecimal lcValueBalance = lcMaxAmount.subtract(trAmount == null ? new BigDecimal("0") : trAmount);
 
 		DecimalFormat decimalFormat = new DecimalFormat("#,##0.00");
 
@@ -265,7 +265,7 @@ public class ContractPriceCenterView extends CustomComponent {
 		balanceLabel.addStyleName("erp-fs-14 erp-pull-right erp-mr-10");
 
 		Label settleAmountValueLabel = new Label(
-				decimalFormat.format(settleAmount == null ? 0D : settleAmount.doubleValue()));
+				decimalFormat.format(settleAmount == null ? new BigDecimal("0") : settleAmount));
 		sfbLayout.addComponent(settleAmountValueLabel);
 		settleAmountValueLabel.setWidth("");
 		settleAmountValueLabel.addStyleName("erp-fs-14 erp-txt-red erp-pull-right erp-mr-10");
@@ -275,7 +275,7 @@ public class ContractPriceCenterView extends CustomComponent {
 		settleAmountLabel.addStyleName("erp-fs-14 erp-pull-right erp-mr-10");
 
 		int blindex = 0;
-		Double finalTotal = 0.0D;
+		BigDecimal finalTotal = new BigDecimal("0.0");
 
 		forecasPriceTable.removeAllItems();
 
@@ -414,12 +414,12 @@ public class ContractPriceCenterView extends CustomComponent {
 
 				String[] arr = StringUtils.trimSpaces(MTDtotalValue.getValue()).split("\\s+");
 				if (arr.length > 1) {
-					finalTotal += NumberUtils.parseDouble(arr[1].replaceAll(",", ""));
+					finalTotal =finalTotal.add( new BigDecimal(arr[1].replaceAll(",", "")));
 				}
 			}
 
-			Double balance = finalTotal - (settleAmount == null ? 0D : settleAmount.doubleValue());
-			if (balance > 0)
+			BigDecimal balance = finalTotal.subtract(settleAmount == null ? new BigDecimal("0") : settleAmount);
+			if (balance.compareTo(new BigDecimal("0")) > 0)
 				balanceValueLabel.setValue(decimalFormat.format(balance));
 			else
 				balanceValueLabel.setValue("0.00");
@@ -566,9 +566,9 @@ public class ContractPriceCenterView extends CustomComponent {
 					return;
 				}
 
-				Double unitPrice = NumberUtils.parseDouble(provisionalunitValueLabel.getValue().replaceAll(",", ""));
+				BigDecimal unitPrice = new BigDecimal(provisionalunitValueLabel.getValue().replaceAll(",", ""));
 
-				Double unitAmount = NumberUtils.parseDouble(provisionalunitValueLabel.getValue().replaceAll(",", ""));
+				BigDecimal unitAmount = new BigDecimal(provisionalunitValueLabel.getValue().replaceAll(",", ""));
 
 				//
 				List<String> quantityPeriods = new ArrayList<>();
@@ -746,9 +746,9 @@ public class ContractPriceCenterView extends CustomComponent {
 					return;
 				}
 
-				Double unitPrice = NumberUtils.parseDouble(finalunitValueLabel.getValue().replaceAll(",", ""));
+				BigDecimal unitPrice = new BigDecimal(finalunitValueLabel.getValue().replaceAll(",", ""));
 
-				Double unitAmount = NumberUtils.parseDouble(finaltotalValueLabel.getValue().replaceAll(",", ""));
+				BigDecimal unitAmount = new BigDecimal(finaltotalValueLabel.getValue().replaceAll(",", ""));
 				//
 				//
 				List<String> quantityPeriods = new ArrayList<>();
@@ -936,7 +936,7 @@ public class ContractPriceCenterView extends CustomComponent {
 					return null;
 				}
 
-				BigDecimal price = new BigDecimal(contractResourcePrice.getValue())
+				BigDecimal price = contractResourcePrice.getValue()
 						.setScale(contractResourcePrice.getPrecision(), BigDecimal.ROUND_HALF_UP);
 				return new Label(price.toString());
 			}
@@ -1048,9 +1048,9 @@ public class ContractPriceCenterView extends CustomComponent {
 		// -----------------------璁＄畻WMTamount銆丏MTamount-----------------
 
 		// 总额（所有价格公式的总额）
-		Double totalValue = 0.0;
+		BigDecimal totalValue = new BigDecimal("0.0");
 		// 单价（所有价格公司的总单价）
-		Double unitPrice = 0.0;
+		BigDecimal unitPrice = new BigDecimal("0.0");
 
 		DecimalFormat decimalFormat = new DecimalFormat("###,###,###,###,##0.00###");
 
@@ -1096,12 +1096,12 @@ public class ContractPriceCenterView extends CustomComponent {
 			String componentNameKey = entry.getKey();
 			ResourceComponent resourceComponentValue = entry.getValue();
 			// 累计湿吨
-			BigDecimal wmt = new BigDecimal(resourceComponentValue.getValue());
+			BigDecimal wmt = resourceComponentValue.getValue();
 			WMTamount = WMTamount.add(wmt);
 
 			// 根据水份计算干吨
 			if (moistureResourceComponent != null) {
-				BigDecimal moisture = new BigDecimal(100 - moistureResourceComponent.getValue());
+				BigDecimal moisture = new BigDecimal("100").subtract(moistureResourceComponent.getValue());
 				BigDecimal dmt = moisture.multiply(wmt).divide(new BigDecimal(100), 3, BigDecimal.ROUND_HALF_UP);
 				DMTamount = DMTamount.add(dmt);
 
@@ -1111,25 +1111,25 @@ public class ContractPriceCenterView extends CustomComponent {
 		for (ContractResourcePrice contractResourcePrice : contractResourcePrices) {
 
 			// 计算单价
-			Double unitvalue = expressionCalculateService.getPrice(contractResourcePrice,
+			BigDecimal unitvalue = expressionCalculateService.getPrice(contractResourcePrice,
 
 					provisionalparameterPeriod.getValue().toString());
 
 			Integer precision = contractResourcePrice.getPrecision() == null ? 0 : contractResourcePrice.getPrecision();
 			// 对单价进行精度调整
-			BigDecimal b = new BigDecimal(unitvalue);
-			unitvalue = b.setScale(precision, BigDecimal.ROUND_HALF_UP).doubleValue();
+			
+			unitvalue =	unitvalue.setScale(precision, BigDecimal.ROUND_HALF_UP);
 			// 设置单价value
 			contractResourcePrice.setValue(unitvalue);
 
-			Double quantity = 0.0;			
+			BigDecimal quantity = new BigDecimal("0.0");			
 			// 铁指标（系数）
-			Double unit = 1.0;
-			Double totalamount = 0.0;
+			BigDecimal unit = new BigDecimal("1.0");
+			BigDecimal totalamount = new BigDecimal("0.0");
 			PriceIndex feIndex = priceComponentService.findByComponentCode("Fe");
 
 			if (contractResourcePrice.getUomType().getName().equals("Total")) {
-				quantity = 1.0;
+				quantity = new BigDecimal("1");
 			} else {
 				if (resourceComponents.size() > 0) {
 					if (contractResourcePrice.getUomType().getName().startsWith("WMT")) {
@@ -1138,21 +1138,21 @@ public class ContractPriceCenterView extends CustomComponent {
 							// Freight 閲嶉噺濮嬬粓鍙栬娓垨鍚堝悓鍊�
 							if (contractResourcePrice.getComponentName().contains("Freight")
 									&& !provisionalQuantityPeriod.getValue().equals("Contract Value")) {
-								quantity += resourceComponentValue.getBl().getWeight();
+								quantity = quantity.add(resourceComponentValue.getBl().getWeight());
 							} else {
-								quantity += resourceComponentValue.getValue();
+								quantity = quantity.add(resourceComponentValue.getValue());
 							}
 						}
 
 					}else if(contractResourcePrice.getUomType().getName().startsWith("BL")){
 						for (Entry<String, ResourceComponent> entry : resourceComponents.entrySet()) {
 							ResourceComponent resourceComponentValue = entry.getValue();
-							quantity += resourceComponentValue.getBl().getWeight();
+							quantity = quantity.add(resourceComponentValue.getBl().getWeight());
 						}
 					}
 					else {
 						// 干吨情况取干吨值
-						quantity = DMTamount.doubleValue();
+						quantity = DMTamount;
 
 					}
 				}
@@ -1170,27 +1170,26 @@ public class ContractPriceCenterView extends CustomComponent {
 			}
 
 			// 计算出单个价格的总额
-			totalamount = (new BigDecimal(unitvalue * quantity * unit)).setScale(2, BigDecimal.ROUND_HALF_UP)
-					.doubleValue();
+			totalamount = unitvalue.multiply(quantity).multiply(unit).setScale(2, BigDecimal.ROUND_HALF_UP);
 			contractResourcePrice.setTotalValue(totalamount);
 
 			contractResourcePrice.setCalculateExpress(expressionCalculateService
 					.getCalculateExpreession(contractResourcePrice, provisionalparameterPeriod.getValue().toString()));
 
-			totalValue += totalamount;
+			totalValue = totalValue.add(totalamount);
 		}
 
 
-		totalValue = (new BigDecimal(totalValue)).setScale(2, BigDecimal.ROUND_HALF_UP).doubleValue();
-		totalValueLabel.setValue(decimalFormat.format(totalValue.doubleValue()));
+		totalValue = totalValue.setScale(2, BigDecimal.ROUND_HALF_UP);
+		totalValueLabel.setValue(decimalFormat.format(totalValue));
 
 
 		if (uintSettlement.equals("DMT")) {
 			if (DMTamount.compareTo(new BigDecimal(0)) > 0)
-				unitPrice = new BigDecimal(totalValue).divide(DMTamount, 4, BigDecimal.ROUND_HALF_UP).doubleValue();
+				unitPrice = totalValue.divide(DMTamount, 4, BigDecimal.ROUND_HALF_UP);
 		} else {
 			if (WMTamount.compareTo(new BigDecimal(0)) > 0)
-				unitPrice = new BigDecimal(totalValue).divide(WMTamount, 4, BigDecimal.ROUND_HALF_UP).doubleValue();
+				unitPrice = totalValue.divide(WMTamount, 4, BigDecimal.ROUND_HALF_UP);
 		}
 		
 		unitValueLabel.setValue(decimalFormat.format(unitPrice));
@@ -1223,12 +1222,12 @@ public class ContractPriceCenterView extends CustomComponent {
 			if (resourceComponent.getValue() == null) {
 				return;
 			}
-			WMTamount = new BigDecimal(resourceComponent.getValue());
+			WMTamount = resourceComponent.getValue();
 			PriceIndex unitIndex = priceComponentService.findByComponentCode("Moisture");
 			ResourceComponent unitComponent = resourceComponentService
 					.findByContractresourceAndComponentNameAndPriceComponent(resourceItem, parameterPeriod, unitIndex);
 			if (unitComponent != null && unitComponent.getValue() != null) {
-				BigDecimal moisture = new BigDecimal(100).subtract(new BigDecimal(unitComponent.getValue()));
+				BigDecimal moisture = new BigDecimal(100).subtract(unitComponent.getValue());
 				DMTamount = moisture.multiply(WMTamount).divide(new BigDecimal(100), 3, BigDecimal.ROUND_HALF_UP);
 			}
 		}
@@ -1239,11 +1238,11 @@ public class ContractPriceCenterView extends CustomComponent {
 				String uomType = crPrice.getUomType() == null ? "" : crPrice.getUomType().getName();
 				Integer precision = crPrice.getPrecision() == null ? 0 : crPrice.getPrecision();
 
-				Double unitValue = expressionCalculateService.getPrice(crPrice, parameterPeriod);
+				BigDecimal unitValue = expressionCalculateService.getPrice(crPrice, parameterPeriod);
 
 				BigDecimal price = new BigDecimal(0);
 				if (unitValue != null)
-					price = new BigDecimal(unitValue).setScale(precision, BigDecimal.ROUND_HALF_UP);
+					price = unitValue.setScale(precision, BigDecimal.ROUND_HALF_UP);
 
 				BigDecimal amount = new BigDecimal(0);
 				BigDecimal totalamount = new BigDecimal(0);
@@ -1257,7 +1256,7 @@ public class ContractPriceCenterView extends CustomComponent {
 						// Freight 閲嶉噺濮嬬粓鍙栬娓垨鍚堝悓鍊�
 						if (componentName.contains("Freight") && resourceComponent != null) {
 							if (resourceComponent.getBl() != null && resourceComponent.getBl().getWeight() != null)
-								amount = new BigDecimal(resourceComponent.getBl().getWeight());
+								amount = resourceComponent.getBl().getWeight();
 							else if (resourceComponent.getValue() != null)
 								amount = WMTamount;
 						} else {
@@ -1265,7 +1264,7 @@ public class ContractPriceCenterView extends CustomComponent {
 								amount = WMTamount;
 						}
 					} else if(uomType.startsWith("BL")){
-							amount = new BigDecimal(resourceComponent.getBl().getWeight());
+							amount = resourceComponent.getBl().getWeight();
 					}else {
 						amount = DMTamount;
 					}
@@ -1280,7 +1279,7 @@ public class ContractPriceCenterView extends CustomComponent {
 											crPrice.getContractResource(), parameterPeriod, unitIndex);
 
 						if (unitComponent != null && unitComponent.getValue() != null) {
-							unit = new BigDecimal(unitComponent.getValue());
+							unit = unitComponent.getValue();
 						}
 					}
 				}
@@ -1328,12 +1327,12 @@ public class ContractPriceCenterView extends CustomComponent {
 			if (resourceComponent.getValue() == null) {
 				return;
 			}
-			WMTamount = new BigDecimal(resourceComponent.getValue());
+			WMTamount =resourceComponent.getValue();
 			PriceIndex unitIndex = priceComponentService.findByComponentCode("Moisture");
 			ResourceComponent unitComponent = resourceComponentService
 					.findByContractresourceAndComponentNameAndPriceComponent(resourceItem, parameterPeriod, unitIndex);
 			if (unitComponent != null && unitComponent.getValue() != null) {
-				BigDecimal moisture = new BigDecimal(100).subtract(new BigDecimal(unitComponent.getValue()));
+				BigDecimal moisture = new BigDecimal(100).subtract(unitComponent.getValue());
 				DMTamount = moisture.multiply(WMTamount).divide(new BigDecimal(100), 3, BigDecimal.ROUND_HALF_UP);
 			}
 		}
@@ -1344,11 +1343,11 @@ public class ContractPriceCenterView extends CustomComponent {
 				String uomType = crPrice.getUomType() == null ? "" : crPrice.getUomType().getName();
 				Integer precision = crPrice.getPrecision() == null ? 0 : crPrice.getPrecision();
 
-				Double unitValue = expressionCalculateService.getMKTPrice(crPrice, parameterPeriod);
+				BigDecimal unitValue = expressionCalculateService.getMKTPrice(crPrice, parameterPeriod);
 
 				BigDecimal price = new BigDecimal(0);
 				if (unitValue != null)
-					price = new BigDecimal(unitValue).setScale(precision, BigDecimal.ROUND_HALF_UP);
+					price = unitValue.setScale(precision, BigDecimal.ROUND_HALF_UP);
 
 				BigDecimal amount = new BigDecimal(0);
 				BigDecimal totalamount = new BigDecimal(0);
@@ -1362,7 +1361,7 @@ public class ContractPriceCenterView extends CustomComponent {
 						// Freight 閲嶉噺濮嬬粓鍙栬娓垨鍚堝悓鍊�
 						if (componentName.contains("Freight") && resourceComponent != null) {
 							if (resourceComponent.getBl() != null && resourceComponent.getBl().getWeight() != null)
-								amount = new BigDecimal(resourceComponent.getBl().getWeight());
+								amount = resourceComponent.getBl().getWeight();
 							else if (resourceComponent.getValue() != null)
 								amount = WMTamount;
 						} else {
@@ -1370,7 +1369,7 @@ public class ContractPriceCenterView extends CustomComponent {
 								amount = WMTamount;
 						}
 					}else if(uomType.startsWith("BL")){
-						amount = new BigDecimal(resourceComponent.getBl().getWeight());
+						amount = resourceComponent.getBl().getWeight();
 					}else {
 						amount = DMTamount;
 					}
@@ -1385,7 +1384,7 @@ public class ContractPriceCenterView extends CustomComponent {
 											crPrice.getContractResource(), parameterPeriod, unitIndex);
 
 						if (unitComponent != null && unitComponent.getValue() != null) {
-							unit = new BigDecimal(unitComponent.getValue());
+							unit = unitComponent.getValue();
 						}
 					}
 				}

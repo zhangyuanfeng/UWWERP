@@ -1,5 +1,6 @@
 package com.bpt.ui.view.manage.ship.ship.edit;
 
+import java.math.BigDecimal;
 import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -214,7 +215,7 @@ public class EditShipViewImpl extends CustomComponent implements BaseView, EditS
 		dwt = new TextField();
 		dwt.addStyleName("erp-form-control");
 		dwt.addValidator(
-				new RegexpValidator("^[-+]?[0-9]+(.\\d{0,3})?$", "The Dwt is a Double and has 1-3 decimal places."));
+				new RegexpValidator("^[-+]?[0-9]+(.\\d{0,3})?$", "The Dwt is a BigDecimal and has 1-3 decimal places."));
 		dwtLayout.addComponent(dwt);
 
 		// keel height布局
@@ -227,7 +228,7 @@ public class EditShipViewImpl extends CustomComponent implements BaseView, EditS
 		keelHeight = new TextField();
 		keelHeight.addStyleName("erp-form-control");
 		keelHeight.addValidator(new RegexpValidator("^[-+]?[0-9]+(.\\d{0,3})?$",
-				"The Keel Height is a Double and has 1-3 decimal places."));
+				"The Keel Height is a BigDecimal and has 1-3 decimal places."));
 		keelHeightLayout.addComponent(keelHeight);
 
 		// previous name布局
@@ -290,7 +291,7 @@ public class EditShipViewImpl extends CustomComponent implements BaseView, EditS
 		draught = new TextField();
 		draught.addStyleName("erp-form-control");
 		draught.addValidator(
-				new RegexpValidator("^[-+]?[0-9]+(.\\d{0,3})?$", "The Draught is a Double and has 1-3 decimal places."));
+				new RegexpValidator("^[-+]?[0-9]+(.\\d{0,3})?$", "The Draught is a BigDecimal and has 1-3 decimal places."));
 		draughtLayout.addComponent(draught);
 
 		// loa布局
@@ -303,7 +304,7 @@ public class EditShipViewImpl extends CustomComponent implements BaseView, EditS
 		loa = new TextField();
 		loa.addStyleName("erp-form-control");
 		loa.addValidator(
-				new RegexpValidator("^[-+]?[0-9]+(.\\d{0,3})?$", "The Loa is a Double and has 1-3 decimal places."));
+				new RegexpValidator("^[-+]?[0-9]+(.\\d{0,3})?$", "The Loa is a BigDecimal and has 1-3 decimal places."));
 		loaLayout.addComponent(loa);
 
 		// beam布局
@@ -316,7 +317,7 @@ public class EditShipViewImpl extends CustomComponent implements BaseView, EditS
 		beam = new TextField();
 		beam.addStyleName("erp-form-control");
 		beam.addValidator(
-				new RegexpValidator("^[-+]?[0-9]+(.\\d{0,3})?$", "The Beam is a Double and has 1-3 decimal places."));
+				new RegexpValidator("^[-+]?[0-9]+(.\\d{0,3})?$", "The Beam is a BigDecimal and has 1-3 decimal places."));
 		beamLayout.addComponent(beam);
 
 		// mouldedDepth布局
@@ -329,7 +330,7 @@ public class EditShipViewImpl extends CustomComponent implements BaseView, EditS
 		mouldedDepth = new TextField();
 		mouldedDepth.addStyleName("erp-form-control");
 		mouldedDepth.addValidator(new RegexpValidator("^[-+]?[0-9]+(.\\d{0,3})?$",
-				"The Moulded Depth is a Double and has 1-3 decimal places."));
+				"The Moulded Depth is a BigDecimal and has 1-3 decimal places."));
 		mouldedDepthLayout.addComponent(mouldedDepth);
 
 		// keelToHatchCoamingDistance布局
@@ -342,7 +343,7 @@ public class EditShipViewImpl extends CustomComponent implements BaseView, EditS
 		keelToHatchCoamingDistance = new TextField();
 		keelToHatchCoamingDistance.addStyleName("erp-form-control");
 		mouldedDepth.addValidator(new RegexpValidator("^[-+]?[0-9]+(.\\d{0,3})?$",
-				"The Moulded Depth is a Double and has 1-3 decimal places."));
+				"The Moulded Depth is a BigDecimal and has 1-3 decimal places."));
 		keelToHatchCoamingDistanceLayout.addComponent(keelToHatchCoamingDistance);
 
 		// tpc布局
@@ -355,7 +356,7 @@ public class EditShipViewImpl extends CustomComponent implements BaseView, EditS
 		tpc = new TextField();
 		tpc.addStyleName("erp-form-control");
 		tpc.addValidator(
-				new RegexpValidator("^[-+]?[0-9]+(.\\d{0,3})?$", "The Tpc is a Double and has 1-3 decimal places."));
+				new RegexpValidator("^[-+]?[0-9]+(.\\d{0,3})?$", "The Tpc is a BigDecimal and has 1-3 decimal places."));
 		tpcLayout.addComponent(tpc);
 
 		// grt布局
@@ -368,7 +369,7 @@ public class EditShipViewImpl extends CustomComponent implements BaseView, EditS
 		grt = new TextField();
 		grt.addStyleName("erp-form-control");
 		grt.addValidator(
-				new RegexpValidator("^[-+]?[0-9]+(.\\d{0,3})?$", "The Grt is a Double and has 1-3 decimal places."));
+				new RegexpValidator("^[-+]?[0-9]+(.\\d{0,3})?$", "The Grt is a BigDecimal and has 1-3 decimal places."));
 		grtLayout.addComponent(grt);
 
 		// nrt布局
@@ -381,7 +382,7 @@ public class EditShipViewImpl extends CustomComponent implements BaseView, EditS
 		nrt = new TextField();
 		nrt.addStyleName("erp-form-control");
 		nrt.addValidator(
-				new RegexpValidator("^[-+]?[0-9]+(.\\d{0,3})?$", "The Nrt is a Double and has 1-3 decimal places."));
+				new RegexpValidator("^[-+]?[0-9]+(.\\d{0,3})?$", "The Nrt is a BigDecimal and has 1-3 decimal places."));
 		nrtLayout.addComponent(nrt);
 
 		// wlthcNormal布局
@@ -394,7 +395,7 @@ public class EditShipViewImpl extends CustomComponent implements BaseView, EditS
 		wlthcNormal = new TextField();
 		wlthcNormal.addStyleName("erp-form-control");
 		wlthcNormal.addValidator(new RegexpValidator("^[-+]?[0-9]+(.\\d{0,3})?$",
-				"The Wlthc Normal is a Double and has 1-3 decimal places."));
+				"The Wlthc Normal is a BigDecimal and has 1-3 decimal places."));
 		wlthcNormalLayout.addComponent(wlthcNormal);
 
 		// wlthcFully布局
@@ -407,7 +408,7 @@ public class EditShipViewImpl extends CustomComponent implements BaseView, EditS
 		wlthcFully = new TextField();
 		wlthcFully.addStyleName("erp-form-control");
 		wlthcFully.addValidator(new RegexpValidator("^[-+]?[0-9]+(.\\d{0,3})?$",
-				"The Wlthc Fully is a Double and has 1-3 decimal places."));
+				"The Wlthc Fully is a BigDecimal and has 1-3 decimal places."));
 		wlthcFullyLayout.addComponent(wlthcFully);
 
 		// strengthened布局
@@ -465,7 +466,7 @@ public class EditShipViewImpl extends CustomComponent implements BaseView, EditS
 		hullMachineryValue = new TextField();
 		hullMachineryValue.addStyleName("erp-form-control");
 		hullMachineryValue.addValidator(new RegexpValidator("^\\d{1,10}(.\\d{0,3})?$",
-				"The Hull Machinery Value is a Double and has 1-3 decimal places."));
+				"The Hull Machinery Value is a BigDecimal and has 1-3 decimal places."));
 		hullMachineryValuelayout.addComponent(hullMachineryValue);
 
 		// insurersDetail布局
@@ -864,7 +865,7 @@ public class EditShipViewImpl extends CustomComponent implements BaseView, EditS
 				ship.setDwt(new Integer(dwt.getValue()));
 
 			if ((keelHeight.getValue() != null) && (!keelHeight.getValue().equals("")))
-				ship.setKeelHeight(new Double(keelHeight.getValue()));
+				ship.setKeelHeight(new BigDecimal(keelHeight.getValue()));
 
 			ship.setPreviousName(previousName.getValue());
 			ship.setBuildDate(buildDate.getValue());
@@ -872,34 +873,34 @@ public class EditShipViewImpl extends CustomComponent implements BaseView, EditS
 			ship.setClassSocietyId((Item) classSocietyIdBox.getValue());
 
 			if ((draught.getValue() != null) && (!draught.getValue().equals("")))
-				ship.setDraught(new Double(draught.getValue()));
+				ship.setDraught(new BigDecimal(draught.getValue()));
 
 			if ((loa.getValue() != null) && (!loa.getValue().equals("")))
-				ship.setLoa(new Double(loa.getValue()));
+				ship.setLoa(new BigDecimal(loa.getValue()));
 
 			if ((beam.getValue() != null) && (!beam.getValue().equals("")))
-				ship.setBeam(new Double(beam.getValue()));
+				ship.setBeam(new BigDecimal(beam.getValue()));
 
 			if ((mouldedDepth.getValue() != null) && (!mouldedDepth.getValue().equals("")))
-				ship.setMouldedDepth(new Double(mouldedDepth.getValue()));
+				ship.setMouldedDepth(new BigDecimal(mouldedDepth.getValue()));
 
 			if ((keelToHatchCoamingDistance.getValue() != null) && (!keelToHatchCoamingDistance.getValue().equals("")))
-				ship.setKeelToHatchCoamingDistance(new Double(keelToHatchCoamingDistance.getValue()));
+				ship.setKeelToHatchCoamingDistance(new BigDecimal(keelToHatchCoamingDistance.getValue()));
 
 			if ((tpc.getValue() != null) && (!tpc.getValue().equals("")))
-				ship.setTpc(new Double(tpc.getValue()));
+				ship.setTpc(new BigDecimal(tpc.getValue()));
 
 			if ((grt.getValue() != null) && (!grt.getValue().equals("")))
-				ship.setGrt(new Double(grt.getValue()));
+				ship.setGrt(new BigDecimal(grt.getValue()));
 
 			if ((nrt.getValue() != null) && (!nrt.getValue().equals("")))
-				ship.setNrt(new Double(nrt.getValue()));
+				ship.setNrt(new BigDecimal(nrt.getValue()));
 
 			if ((wlthcNormal.getValue() != null) && (!wlthcNormal.getValue().equals("")))
-				ship.setWlthcNormal(new Double(wlthcNormal.getValue()));
+				ship.setWlthcNormal(new BigDecimal(wlthcNormal.getValue()));
 
 			if ((wlthcFully.getValue() != null) && (!wlthcFully.getValue().equals("")))
-				ship.setWlthcFully(new Double(wlthcFully.getValue()));
+				ship.setWlthcFully(new BigDecimal(wlthcFully.getValue()));
 
 			ship.setStrengthened(strengthenedCheck.getValue());
 
@@ -910,7 +911,7 @@ public class EditShipViewImpl extends CustomComponent implements BaseView, EditS
 			ship.setPiClub(piClub.getValue());
 
 			if ((hullMachineryValue.getValue() != null) && (!hullMachineryValue.getValue().equals("")))
-				ship.setHullMachineryValue(new Double(hullMachineryValue.getValue()));
+				ship.setHullMachineryValue(new BigDecimal(hullMachineryValue.getValue()));
 
 			ship.setInsurersDetail(insurersDetail.getValue());
 
@@ -975,7 +976,7 @@ public class EditShipViewImpl extends CustomComponent implements BaseView, EditS
 		if (ship.getKeelHeight() == null)
 			keelHeight.clear();
 		else
-			keelHeight.setValue(NumberUtils.doubleToString(ship.getKeelHeight()));
+			keelHeight.setValue(ship.getKeelHeight().toString());
 
 		if (ship.getPreviousName() == null)
 			previousName.clear();
@@ -1000,52 +1001,52 @@ public class EditShipViewImpl extends CustomComponent implements BaseView, EditS
 		if (ship.getDraught() == null)
 			draught.clear();
 		else
-			draught.setValue(NumberUtils.doubleToString(ship.getDraught()));
+			draught.setValue(ship.getDraught().toString());
 
 		if (ship.getLoa() == null)
 			loa.clear();
 		else
-			loa.setValue(NumberUtils.doubleToString(ship.getLoa()));
+			loa.setValue(ship.getLoa().toString());
 
 		if (ship.getBeam() == null)
 			beam.clear();
 		else
-			beam.setValue(NumberUtils.doubleToString(ship.getBeam()));
+			beam.setValue(ship.getBeam().toString());
 
 		if (ship.getMouldedDepth() == null)
 			mouldedDepth.clear();
 		else
-			mouldedDepth.setValue(NumberUtils.doubleToString(ship.getMouldedDepth()));
+			mouldedDepth.setValue(ship.getMouldedDepth().toString());
 
 		if (ship.getKeelToHatchCoamingDistance() == null)
 			keelToHatchCoamingDistance.clear();
 		else
-			keelToHatchCoamingDistance.setValue(NumberUtils.doubleToString(ship.getKeelToHatchCoamingDistance()));
+			keelToHatchCoamingDistance.setValue(ship.getKeelToHatchCoamingDistance().toString());
 
 		if (ship.getTpc() == null)
 			tpc.clear();
 		else
-			tpc.setValue(NumberUtils.doubleToString(ship.getTpc()));
+			tpc.setValue(ship.getTpc().toString());
 
 		if (ship.getGrt() == null)
 			grt.clear();
 		else
-			grt.setValue(NumberUtils.doubleToString(ship.getGrt()));
+			grt.setValue(ship.getGrt().toString());
 
 		if (ship.getNrt() == null)
 			nrt.clear();
 		else
-			nrt.setValue(NumberUtils.doubleToString(ship.getNrt()));
+			nrt.setValue(ship.getNrt().toString());
 
 		if (ship.getWlthcNormal() == null)
 			wlthcNormal.clear();
 		else
-			wlthcNormal.setValue(NumberUtils.doubleToString(ship.getWlthcNormal()));
+			wlthcNormal.setValue(ship.getWlthcNormal().toString());
 
 		if (ship.getWlthcFully() == null)
 			wlthcFully.clear();
 		else
-			wlthcFully.setValue(NumberUtils.doubleToString(ship.getWlthcFully()));
+			wlthcFully.setValue(ship.getWlthcFully().toString());
 
 		strengthenedCheck.setValue(ship.getStrengthened());
 		equippedWithCentrelineCompassCheck.setValue(ship.getEquippedWithCentrelineCompass());
@@ -1063,7 +1064,7 @@ public class EditShipViewImpl extends CustomComponent implements BaseView, EditS
 		if (ship.getHullMachineryValue() == null)
 			hullMachineryValue.clear();
 		else
-			hullMachineryValue.setValue(NumberUtils.doubleToString(ship.getHullMachineryValue()));
+			hullMachineryValue.setValue(ship.getHullMachineryValue().toString());
 
 		if (ship.getInsurersDetail() == null)
 			insurersDetail.clear();

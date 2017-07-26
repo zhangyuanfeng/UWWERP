@@ -1,5 +1,6 @@
 package com.bpt.repository;
 
+import java.math.BigDecimal;
 import java.util.List;
 import java.util.Set;
 
@@ -41,10 +42,10 @@ public interface ContractInvoiceDetailRepository extends CrudRepository<Contract
 	public void deleteByContractInvoice(ContractInvoice contractInvoice);
 
 	@Query("select SUM(amount) from ContractInvoiceDetail o where o.contractInvoice = ?1")
-	public Double findTotalAmountByContractInvoice(ContractInvoice contractInvoice);
+	public BigDecimal findTotalAmountByContractInvoice(ContractInvoice contractInvoice);
 
 	@Query("select SUM(amount) from ContractInvoiceDetail o where o.contractCost = ?1 and o.contractInvoice.invoiceStatusId = ?2")
-	public Double findTotalAmountByContractCostAndInvoiceStatus(ContractCost type, Item Status);
+	public BigDecimal findTotalAmountByContractCostAndInvoiceStatus(ContractCost type, Item Status);
 
 	@Query("select distinct o.contractInvoice from ContractInvoiceDetail o  where o.contractCost.contract = ?1 ")
 	public List<ContractInvoice> findContractInvoiceByContract(Contract contract);

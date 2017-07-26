@@ -30,3 +30,8 @@ nbdist/
 .;temp
 /.;temp
 .bpmn/
+src/main/resources/application.*
+.bpmn/
+
+# Propertie Files
+*.properties

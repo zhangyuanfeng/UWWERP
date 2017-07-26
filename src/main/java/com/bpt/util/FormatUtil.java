@@ -1,0 +1,25 @@
+package com.bpt.util;
+
+import java.math.BigDecimal;
+import java.text.DecimalFormat;
+
+public class FormatUtil {
+
+	private static DecimalFormat decimalFormatForLabel = new DecimalFormat(",##0.00");
+
+	private static DecimalFormat decimalFormatForValue = new DecimalFormat(",##0.000");
+
+	public static String formatBigDecimal(BigDecimal bigDecimal) {
+		if(bigDecimal==null){
+			bigDecimal = new BigDecimal("0");
+		}
+		return decimalFormatForLabel.format(bigDecimal);
+	}
+	
+	public static String formatBigDecimalForValue(BigDecimal bigDecimal) {
+		if(bigDecimal==null){
+			bigDecimal = new BigDecimal("0");
+		}
+		return decimalFormatForValue.format(bigDecimal);
+	}
+}

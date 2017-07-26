@@ -1,6 +1,7 @@
 package com.bpt.entity;
 
 import java.io.Serializable;
+import java.math.BigDecimal;
 import java.util.Date;
 
 import javax.persistence.Column;
@@ -29,7 +30,7 @@ public class Insurance implements Serializable, BaseEntity {
 	@ManyToOne(fetch = FetchType.EAGER)
 	@JoinColumn(name = "resource_id")
 	private Contractresource resource;
-	
+
 	@ManyToOne(fetch = FetchType.EAGER)
 	@JoinColumn(name = "resource_invoice_id")
 	private ContractInvoice invoice;
@@ -53,10 +54,10 @@ public class Insurance implements Serializable, BaseEntity {
 	private ContractCost insuranceCost;
 
 	@Column(name = "insurance_ratio")
-	private Double ratio;
+	private BigDecimal ratio;
 
 	@Column(name = "insurance_fee")
-	private Double fee;
+	private BigDecimal fee;
 
 	@Column(name = "payment_date")
 	private Date paymentDate;
@@ -139,19 +140,19 @@ public class Insurance implements Serializable, BaseEntity {
 		this.insuranceCost = insuranceCost;
 	}
 
-	public Double getRatio() {
+	public BigDecimal getRatio() {
 		return ratio;
 	}
 
-	public void setRatio(Double ratio) {
+	public void setRatio(BigDecimal ratio) {
 		this.ratio = ratio;
 	}
 
-	public Double getFee() {
+	public BigDecimal getFee() {
 		return fee;
 	}
 
-	public void setFee(Double fee) {
+	public void setFee(BigDecimal fee) {
 		this.fee = fee;
 	}
 

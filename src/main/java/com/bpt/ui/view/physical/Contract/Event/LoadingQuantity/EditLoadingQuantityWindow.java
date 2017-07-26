@@ -131,7 +131,7 @@ public class EditLoadingQuantityWindow extends Window implements LadingbillSelec
 	private List<BLMapping> allBLMappings = new ArrayList<>();
 
 	// 记录父级资源-占用量
-	private Map<Ladingbill, Double> sourceMap = new HashMap<>();
+	private Map<Ladingbill, BigDecimal> sourceMap = new HashMap<>();
 
 	public EditLoadingQuantityWindow() {
 		initUI();
@@ -440,7 +440,7 @@ public class EditLoadingQuantityWindow extends Window implements LadingbillSelec
 				Ladingbill ladingbill = mapping.getBl();
 				TextField weightValue = new TextField();
 				weightValue.addValidator(new RegexpValidator("^[-+]?[0-9]+(.\\d{0,4})?$",
-						"The weight is a Double and has 1-4 decimal places."));
+						"The weight is a BigDecimal and has 1-4 decimal places."));
 				weightValue.setWidth("150px");
 				if (ladingbill.getWeight() != null) {
 					weightValue.setValue(df.format(ladingbill.getWeight()));
@@ -455,9 +455,9 @@ public class EditLoadingQuantityWindow extends Window implements LadingbillSelec
 					}
 					weightValue.validate();
 					
-					Double value = (double) 0;
+					BigDecimal value = new BigDecimal("0");
 					if (!weightValue.getValue().equals("")){
-						value = Double.valueOf(weightValue.getValue());
+						value = new BigDecimal(weightValue.getValue());
 					}
 					actionValue(mapping, value);
 					weightValue.setValue(df.format(value));
@@ -509,7 +509,7 @@ public class EditLoadingQuantityWindow extends Window implements LadingbillSelec
 		return "";
 	}
 
-	private void actionValue(BLResourceMapping mapping, Double value) {
+	private void actionValue(BLResourceMapping mapping, BigDecimal value) {
 		Ladingbill child = mapping.getBl();
 		BLMapping actionBLMapping = null;
 		for (BLMapping bLMapping : allBLMappings) {
@@ -520,8 +520,8 @@ public class EditLoadingQuantityWindow extends Window implements LadingbillSelec
 		}
 		if (actionBLMapping != null) {
 			Ladingbill parent = actionBLMapping.getParentBL();
-			Double tempValue = sourceMap.get(parent);
-			sourceMap.put(parent, tempValue + (value - child.getWeight()));
+			BigDecimal tempValue = sourceMap.get(parent);
+			sourceMap.put(parent, tempValue.add(value).subtract(child.getWeight()));
 		}
 		child.setWeight(value);
 	}
@@ -587,8 +587,8 @@ public class EditLoadingQuantityWindow extends Window implements LadingbillSelec
 		// System.out.println("deleteBLMapping>edit>" + deleteBLMapping);
 		if (deleteBLMapping != null) {			
 			Ladingbill parent = deleteBLMapping.getParentBL();
-			Double tempValue = sourceMap.get(parent);
-			sourceMap.put(parent, tempValue - child.getWeight());
+			BigDecimal tempValue = sourceMap.get(parent);
+			sourceMap.put(parent, tempValue.subtract(child.getWeight()));
 			allBLMappings.remove(index);
 			System.out.println(parent.getBlRef());
 			System.out.println(sourceMap.get(parent));
@@ -836,10 +836,10 @@ public class EditLoadingQuantityWindow extends Window implements LadingbillSelec
 				allBLMappings.add(blMapping);
 				Ladingbill parentLadingbill = blMapping.getParentBL();
 				Ladingbill childLadingbill = blMapping.getChildBL();
-				Double tempVlaue = (double) 0;
+				BigDecimal tempVlaue = new BigDecimal("0");
 				if (sourceMap.containsKey(parentLadingbill))
 					tempVlaue = sourceMap.get(parentLadingbill);
-				sourceMap.put(parentLadingbill, tempVlaue + childLadingbill.getWeight());
+				sourceMap.put(parentLadingbill, tempVlaue.add(childLadingbill.getWeight()));
 
 				currentLadingbill.add(childLadingbill);
 			}
@@ -943,11 +943,11 @@ public class EditLoadingQuantityWindow extends Window implements LadingbillSelec
 	}
 
 	@Override
-	public void setLading(Map<Ladingbill, Double> tempMap) {
-		Set<Entry<Ladingbill, Double>> entrys = tempMap.entrySet();
-		for (Entry<Ladingbill, Double> entry : entrys) {
+	public void setLading(Map<Ladingbill, BigDecimal> tempMap) {
+		Set<Entry<Ladingbill, BigDecimal>> entrys = tempMap.entrySet();
+		for (Entry<Ladingbill, BigDecimal> entry : entrys) {
 			Ladingbill parent = entry.getKey();
-			Double value = entry.getValue();
+			BigDecimal value = entry.getValue();
 			// ZCX
 			Ladingbill child = new Ladingbill();
 			if(bLResourceMappings.size() > 0){ // 如果之前有提单 则取出第一次提单的日期赋值给当前提单
@@ -973,10 +973,10 @@ public class EditLoadingQuantityWindow extends Window implements LadingbillSelec
 			newBLResourceMapping.setContractResource(resource);
 			bLResourceMappings.add(newBLResourceMapping);
 
-			Double tempValue = (double) 0;
+			BigDecimal tempValue = new BigDecimal(0);
 			if (sourceMap.containsKey(parent))
 				tempValue = sourceMap.get(parent);
-			sourceMap.put(parent, tempValue + value);
+			sourceMap.put(parent, tempValue.add(value));
 		}
 		mappingContainer.removeAllItems();
 		mappingContainer.addAll(bLResourceMappings);
@@ -993,23 +993,23 @@ public class EditLoadingQuantityWindow extends Window implements LadingbillSelec
 			if (mapping.getBl() == null)
 				continue;
 
-			Double weight = 0D;
+			BigDecimal weight = new BigDecimal("0");
 			if (mapping.getBl().getWeight() != null)
 				weight = mapping.getBl().getWeight();
 
-			quantityTotal = quantityTotal.add(new BigDecimal(weight));
+			quantityTotal = quantityTotal.add(weight);
 		}
 
-		Double quantity = resource.getQuantity() == null ? 0D : resource.getQuantity();
+		BigDecimal quantity = resource.getQuantity() == null ? new BigDecimal("0") : resource.getQuantity();
 
-		Double toleranceMinus = resource.getToleranceMinus() == null ? 0D : resource.getToleranceMinus();
-		toleranceMinus =  new BigDecimal(100).subtract(new BigDecimal(toleranceMinus)).doubleValue();
+		BigDecimal toleranceMinus = resource.getToleranceMinus() == null ? new BigDecimal("0") : resource.getToleranceMinus();
+		toleranceMinus =  new BigDecimal(100).subtract(toleranceMinus);
 
-		Double tolerancePlus = resource.getTolerancePlus() == null ? 0D : resource.getTolerancePlus();
-		tolerancePlus =  new BigDecimal(100).add(new BigDecimal(tolerancePlus)).doubleValue();
+		BigDecimal tolerancePlus = resource.getTolerancePlus() == null ? new BigDecimal("0") : resource.getTolerancePlus();
+		tolerancePlus =  new BigDecimal(100).add(tolerancePlus);
 
-		BigDecimal quantityMinus = new BigDecimal(quantity).multiply(new BigDecimal(toleranceMinus)).divide(new BigDecimal(100));
-		BigDecimal quantityPlus = new BigDecimal(quantity).multiply(new BigDecimal(tolerancePlus)).divide(new BigDecimal(100));
+		BigDecimal quantityMinus = quantity.multiply(toleranceMinus).divide(new BigDecimal(100));
+		BigDecimal quantityPlus = quantity.multiply(tolerancePlus).divide(new BigDecimal(100));
 
 		if (quantityMinus.compareTo(quantityTotal) > 0) {
 			NotificationUtil.error("The total Qty must be greater than " + toleranceMinus + "% of the " + resource.getResourceRef() + "'s Qty.");

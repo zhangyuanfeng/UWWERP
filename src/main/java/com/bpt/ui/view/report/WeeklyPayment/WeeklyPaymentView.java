@@ -134,7 +134,7 @@ public class WeeklyPaymentView extends CustomComponent implements BaseView {
 		// }
 		tabsMap.put("DATE", Date.class.getName());
 		tabsMap.put("CUSTOMER", String.class.getName());
-		tabsMap.put("AMOUNT", Double.class.getName());
+		tabsMap.put("AMOUNT", BigDecimal.class.getName());
 		tabsMap.put("RESOURCE_REF", String.class.getName());
 		tabsMap.put("INVOICE_PROPERTY", String.class.getName());
 		tabsMap.put("OTHER_PAYMENT", String.class.getName());
@@ -470,9 +470,9 @@ public class WeeklyPaymentView extends CustomComponent implements BaseView {
 				if (tabs != null && tabs.size() > 0) {
 					for (String cp : tabs) {
 						if (dMap.get(cp) != null) {
-							if (dMap.get(cp) instanceof Long || dMap.get(cp) instanceof BigDecimal
-									|| dMap.get(cp) instanceof Double) {
-								cont.getContainerProperty(i, cp).setValue(Double.valueOf(dMap.get(cp).toString()));
+							if (dMap.get(cp) instanceof Long || dMap.get(cp) instanceof Double
+									|| dMap.get(cp) instanceof BigDecimal) {
+								cont.getContainerProperty(i, cp).setValue(new BigDecimal(dMap.get(cp).toString()));
 							} else if (dMap.get(cp) instanceof Timestamp) {
 								Date d=new Date(((Timestamp) dMap.get(cp)).getTime());
 								cont.getContainerProperty(i, cp).setValue(d);
@@ -496,14 +496,14 @@ public class WeeklyPaymentView extends CustomComponent implements BaseView {
 		// for (String cp : tabs) {
 		// if (dMap.get(cp) != null) {
 		// if (dMap.get(cp) instanceof Long || dMap.get(cp) instanceof
-		// BigDecimal|| dMap.get(cp) instanceof Double) {
+		// BigDecimal|| dMap.get(cp) instanceof BigDecimal) {
 		// if (cont.getContainerProperty(0, cp) == null) {
-		// cont.addContainerProperty(cp, Double.class, null);
+		// cont.addContainerProperty(cp, BigDecimal.class, null);
 		// cont.getContainerProperty(i,
-		// cp).setValue(Double.valueOf(dMap.get(cp).toString()));
+		// cp).setValue(BigDecimal.valueOf(dMap.get(cp).toString()));
 		// } else {
 		// cont.getContainerProperty(i,
-		// cp).setValue(Double.valueOf(dMap.get(cp).toString()));
+		// cp).setValue(BigDecimal.valueOf(dMap.get(cp).toString()));
 		// }
 		// } else if (dMap.get(cp) instanceof Timestamp || dMap.get(cp)
 		// instanceof java.sql.Date) {

@@ -1,6 +1,7 @@
 package com.bpt.entity;
 
 import java.io.Serializable;
+import java.math.BigDecimal;
 import java.util.Date;
 
 import javax.persistence.Column;
@@ -23,21 +24,21 @@ public class PreInsurance implements Serializable{
 	@Id
 	@GeneratedValue(strategy = GenerationType.AUTO)
 	private Integer id;
-	
+
 	@ManyToOne(fetch = FetchType.EAGER)
 	@JoinColumn(name = "resource_id")
 	private Contractresource resource;
-	
+
 	@ManyToOne(fetch = FetchType.EAGER)
 	@JoinColumn(name = "vessel_id")
 	private Ship vessel;
-	
+
 	@ManyToOne(fetch = FetchType.EAGER)
 	@JoinColumn(name = "insurance_cover_id")
 	private Item insuranceCover;
-	
+
 	@Column(name = "insured_amount")
-	private Double insuredAmount;
+	private BigDecimal insuredAmount;
 
 	@Column(name = "pre_insuranced")
 	private String preInsuranced;
@@ -88,11 +89,11 @@ public class PreInsurance implements Serializable{
 		this.insuranceCover = insuranceCover;
 	}
 
-	public Double getInsuredAmount() {
+	public BigDecimal getInsuredAmount() {
 		return insuredAmount;
 	}
 
-	public void setInsuredAmount(Double insuredAmount) {
+	public void setInsuredAmount(BigDecimal insuredAmount) {
 		this.insuredAmount = insuredAmount;
 	}
 

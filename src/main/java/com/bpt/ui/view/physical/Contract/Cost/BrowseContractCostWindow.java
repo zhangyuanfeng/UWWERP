@@ -14,20 +14,24 @@ import org.springframework.stereotype.Component;
 import com.bpt.configure.FtpSource;
 import com.bpt.entity.ContractCost;
 import com.bpt.entity.ContractEventFile;
+import com.bpt.entity.Contractresource;
 import com.bpt.service.ContractEventFileService;
+import com.bpt.util.FormatUtil;
+import com.bpt.util.NumberUtils;
 import com.constant.StringConstants;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.server.FileDownloader;
 import com.vaadin.server.FontAwesome;
 import com.vaadin.server.StreamResource;
+import com.vaadin.ui.Alignment;
 import com.vaadin.ui.Button;
 import com.vaadin.ui.GridLayout;
 import com.vaadin.ui.HorizontalLayout;
 import com.vaadin.ui.Label;
 import com.vaadin.ui.Table;
+import com.vaadin.ui.Table.ColumnGenerator;
 import com.vaadin.ui.VerticalLayout;
 import com.vaadin.ui.Window;
-import com.vaadin.ui.Table.ColumnGenerator;
 
 @Component
 @Scope("prototype")
@@ -46,13 +50,12 @@ public class BrowseContractCostWindow extends Window {
 	private Label paymentTermLabel;
 	private Label paymentRoleLabel;
 	private Table attachmentTable;
-	ApplicationContext context;
-	private ContractEventFileService contractEventFileService;
+	
 	private BeanItemContainer<ContractEventFile> paymentEventFileContainer;
-	// private Set<ContractEventFile> contractEventFileList = new
-	// HashSet<ContractEventFile>();
-	// private Map<ContractEventFile,byte[]> contractEventFileMap = new
-	// HashMap<>();
+	
+	ApplicationContext context;
+	
+	private ContractEventFileService contractEventFileService;
 
 	public BrowseContractCostWindow(@Autowired ApplicationContext context) {
 		super();
@@ -62,10 +65,8 @@ public class BrowseContractCostWindow extends Window {
 
 	@PostConstruct
 	private void initMethod() {
-		
 		center();
 		initUI();
-		
 	}
 
 	private void initUI() {
@@ -88,81 +89,83 @@ public class BrowseContractCostWindow extends Window {
 
 		Label CostCenter = new Label(StringConstants.Cost_Center);
 		CostCenter.addStyleName("erp-control-label");
-		gridLayout.addComponent(CostCenter, 0, 0);
 		CostCenterLabel = new Label();
 		CostCenterLabel.addStyleName("erp-form-control");
-		gridLayout.addComponent(CostCenterLabel, 1, 0);
 
 		Label Commodity = new Label(StringConstants.Cost_Type);
-		gridLayout.addComponent(Commodity, 2, 0);
 		Commodity.addStyleName("erp-control-label");
 		CommodityLabel = new Label();
 		CommodityLabel.addStyleName("erp-form-control");
-		gridLayout.addComponent(CommodityLabel, 3, 0);
 
 		Label Counterparty = new Label(StringConstants.COUNTER_PARTY);
-		gridLayout.addComponent(Counterparty, 0, 1);
 		Counterparty.addStyleName("erp-control-label");
 		CounterpartyLabel = new Label();
 		CounterpartyLabel.addStyleName("erp-form-control");
-		gridLayout.addComponent(CounterpartyLabel, 1, 1);
 
 		Label ChargeTime = new Label(StringConstants.Charge_Time);
-		gridLayout.addComponent(ChargeTime, 2, 1);
 		ChargeTimeLabel = new Label();
 		ChargeTime.addStyleName("erp-control-label");
 		ChargeTimeLabel.addStyleName("erp-form-control");
-		gridLayout.addComponent(ChargeTimeLabel, 3, 1);
-
+		
 		Label UnitPrice = new Label(StringConstants.Unit_Price);
-		gridLayout.addComponent(UnitPrice, 0, 2);
 		UnitPriceLabel = new Label();
 		UnitPrice.addStyleName("erp-control-label");
 		UnitPriceLabel.addStyleName("erp-form-control");
-		gridLayout.addComponent(UnitPriceLabel, 1, 2);
 
 		Label Quantity = new Label(StringConstants.QUANTITY);
-		gridLayout.addComponent(Quantity, 2, 2);
 		QuantityLabel = new Label();
 		Quantity.addStyleName("erp-control-label");
 		QuantityLabel.addStyleName("erp-form-control");
-		gridLayout.addComponent(QuantityLabel, 3, 2);
 
 		Label Amount = new Label(StringConstants.AMOUNT);
-		gridLayout.addComponent(Amount, 0, 3);
 		AmountLabel = new Label();
 		Amount.addStyleName("erp-control-label");
 		AmountLabel.addStyleName("erp-form-control");
-		gridLayout.addComponent(AmountLabel, 1, 3);
 
 		Label Currency = new Label(StringConstants.Currency);
-		gridLayout.addComponent(Currency, 2, 3);
 		CurrencyLabel = new Label();
 		Currency.addStyleName("erp-control-label");
 		CurrencyLabel.addStyleName("erp-form-control");
-		gridLayout.addComponent(CurrencyLabel, 3, 3);
 
 		Label detail = new Label(StringConstants.Detail);
-		gridLayout.addComponent(detail, 0, 4);
 		detailLabel = new Label();
 		detail.addStyleName("erp-control-label");
+		detail.setHeight("50px");
 		detailLabel.addStyleName("erp-form-control");
-		gridLayout.addComponent(detailLabel, 1, 4);
 
 		Label paymentTerm = new Label(StringConstants.Payment_Terms);
-		gridLayout.addComponent(paymentTerm, 2, 4);
 		paymentTermLabel = new Label();
 		paymentTerm.addStyleName("erp-control-label");
 		paymentTermLabel.addStyleName("erp-form-control");
-		gridLayout.addComponent(paymentTermLabel, 3, 4);
 		
 		Label paymentRole = new Label(StringConstants.Payment_Role);
-		gridLayout.addComponent(paymentRole, 0, 5);
 		paymentRoleLabel = new Label();
 		paymentRole.addStyleName("erp-control-label");
 		paymentRoleLabel.addStyleName("erp-form-control");
-		gridLayout.addComponent(paymentRoleLabel, 1, 5);
 		
+		gridLayout.addComponent(CostCenter, 0, 0);
+		gridLayout.addComponent(CostCenterLabel, 1, 0);
+		gridLayout.addComponent(Commodity, 2, 0);
+		gridLayout.addComponent(CommodityLabel, 3, 0);
+		gridLayout.addComponent(Counterparty, 0, 1);
+		gridLayout.addComponent(CounterpartyLabel, 1, 1);
+		gridLayout.addComponent(ChargeTime, 2, 1);
+		gridLayout.addComponent(ChargeTimeLabel, 3, 1);
+		gridLayout.addComponent(UnitPrice, 0, 2);
+		gridLayout.addComponent(UnitPriceLabel, 1, 2);
+		gridLayout.addComponent(Quantity, 2, 2);
+		gridLayout.addComponent(QuantityLabel, 3, 2);
+		gridLayout.addComponent(Amount, 0, 3);
+		gridLayout.addComponent(AmountLabel, 1, 3);
+		gridLayout.addComponent(Currency, 2, 3);
+		gridLayout.addComponent(CurrencyLabel, 3, 3);
+		gridLayout.addComponent(paymentTerm, 0, 4);
+		gridLayout.addComponent(paymentTermLabel, 1, 4);
+		gridLayout.addComponent(paymentRole, 2, 4);
+		gridLayout.addComponent(paymentRoleLabel, 3, 4);
+		gridLayout.addComponent(detail, 0, 5);
+		gridLayout.setComponentAlignment(detail, Alignment.MIDDLE_LEFT);
+		gridLayout.addComponent(detailLabel, 1, 5, 3, 5);
 
 		// 附件上传主布局
 		VerticalLayout attachmentLayout = new VerticalLayout();
@@ -248,25 +251,30 @@ public class BrowseContractCostWindow extends Window {
 			paymentEventFileContainer.addAll(list);
 			attachmentTable.setPageLength(paymentEventFileContainer.size());
 		}
-		
 
-		DecimalFormat df = new DecimalFormat("##,###.00");
-		if (contractCost.getContractresource() != null)
-			CostCenterLabel.setValue(contractCost.getContractresource().getResourceRef());
+		
+		
+		Contractresource contractresource = null;
+		
+		if (contractCost.getContractresource() != null) {
+			contractresource = contractCost.getContractresource();
+			CostCenterLabel.setValue(contractresource.getResourceRef());
+		}
 		else if (contractCost.getContract() != null)
 			CostCenterLabel.setValue(contractCost.getContract().getContractId());
 		if (contractCost.getCostType() != null)
 			CommodityLabel.setValue(contractCost.getCostType().getName());
 		if (contractCost.getCompany() != null)
-			CounterpartyLabel.setValue(contractCost.getCompany().getCompanyName());
+			CounterpartyLabel.setValue(contractCost.getCompany().getCompanyCode());
 		if (contractCost.getDate() != null)
 			ChargeTimeLabel.setValue(contractCost.getDate().toString());
 		if (contractCost.getUnit_price() != null)
-			UnitPriceLabel.setValue(df.format(contractCost.getUnit_price()));
-		if (contractCost.getQuantity() != null)
-			QuantityLabel.setValue(df.format(contractCost.getQuantity()));
+			UnitPriceLabel.setValue(FormatUtil.formatBigDecimal(contractCost.getUnit_price()));
+		if (contractCost.getQuantity() != null) {
+			QuantityLabel.setValue(FormatUtil.formatBigDecimal(contractCost.getQuantity()));
+		}
 		if (contractCost.getAmount() != null)
-			AmountLabel.setValue(df.format(contractCost.getAmount()));
+			AmountLabel.setValue(FormatUtil.formatBigDecimal(contractCost.getAmount()));
 		if (contractCost.getCurrency() != null)
 			CurrencyLabel.setValue(contractCost.getCurrency().getName());
 		if (contractCost.getDetail() != null)

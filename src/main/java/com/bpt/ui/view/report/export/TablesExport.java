@@ -112,8 +112,8 @@ public class TablesExport implements StreamSource {
 						if (item.getItemProperty(property).getValue() != null){
 							if(item.getItemProperty(property).getValue().getClass()==String.class){
 								cell.setCellValue(item.getItemProperty(property).getValue().toString());
-							}else if(item.getItemProperty(property).getValue().getClass()==Double.class || item.getItemProperty(property).getValue().getClass()==double.class){
-								BigDecimal data = new BigDecimal((Double)item.getItemProperty(property).getValue());
+							}else if(item.getItemProperty(property).getValue().getClass()==BigDecimal.class || item.getItemProperty(property).getValue().getClass()==BigDecimal.class){
+								BigDecimal data = (BigDecimal)item.getItemProperty(property).getValue();
 								cell.setCellValue(data.setScale(2, BigDecimal.ROUND_UP).toString());
 							}else if(item.getItemProperty(property).getValue().getClass()==Date.class || item.getItemProperty(property).getValue().getClass() == Timestamp.class ){
 								SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");

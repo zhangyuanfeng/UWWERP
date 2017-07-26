@@ -1,6 +1,7 @@
 package com.bpt.ui.view.excel.market.search;
 
 import java.io.UnsupportedEncodingException;
+import java.math.BigDecimal;
 import java.sql.Date;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -77,7 +78,7 @@ public class MarketElementTmpSearch extends CustomComponent {
 		tabsMap.put("Date", Date.class.getName());
 		tabsMap.put("Index Name", String.class.getName());
 		tabsMap.put("Index Code", String.class.getName());
-		tabsMap.put("Index Value", Double.class.getName());
+		tabsMap.put("Index Value", BigDecimal.class.getName());
 		tabsMap.put("Action", HorizontalLayout.class.getName());
 
 		// 查询数据，并显示
@@ -289,7 +290,7 @@ public class MarketElementTmpSearch extends CustomComponent {
 		filterTable.setColumnReorderingAllowed(true);
 
 		filterTable.setFilterDecorator(new MarketElementTmpDecorator());
-		// Index Value这一列为Double类型，默认最多只显示3位小数，所以通过自增长列处理一下，显示原始值
+		// Index Value这一列为BigDecimal类型，默认最多只显示3位小数，所以通过自增长列处理一下，显示原始值
 		filterTable.addGeneratedColumn("Index Value", new ColumnGenerator() {
 			@Override
 			public Object generateCell(CustomTable source, Object itemId, Object columnId) {
@@ -307,7 +308,7 @@ public class MarketElementTmpSearch extends CustomComponent {
 		tabsMap.put("Date", Date.class.getName());
 		tabsMap.put("Index Name", String.class.getName());
 		tabsMap.put("Index Code", String.class.getName());
-		tabsMap.put("Index Value", Double.class.getName());
+		tabsMap.put("Index Value", BigDecimal.class.getName());
 		tabsMap.put("Action", HorizontalLayout.class.getName());
 		
 		// 查询数据，并显示

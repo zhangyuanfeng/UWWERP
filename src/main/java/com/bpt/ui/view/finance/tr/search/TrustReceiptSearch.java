@@ -11,6 +11,7 @@ import java.util.Locale;
 import javax.annotation.PostConstruct;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.ApplicationContext;
 import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
 import org.tepi.filtertable.paged.PagedFilterTable;
@@ -23,6 +24,7 @@ import com.bpt.service.TrustReceiptService;
 import com.bpt.ui.component.MessageBox;
 import com.bpt.ui.view.finance.tr.TRDecorator;
 import com.bpt.ui.view.finance.tr.TrustReceiptView;
+import com.bpt.util.FormatUtil;
 import com.bpt.util.NotificationUtil;
 import com.bpt.util.StringUtils;
 import com.constant.ItemConstants;
@@ -33,8 +35,11 @@ import com.vaadin.ui.Button;
 import com.vaadin.ui.CustomComponent;
 import com.vaadin.ui.CustomTable;
 import com.vaadin.ui.VerticalLayout;
+import com.vaadin.ui.Window;
 import com.vaadin.ui.CustomTable.ColumnGenerator;
 import com.vaadin.ui.CustomTable.RowHeaderMode;
+import com.vaadin.ui.Window.CloseEvent;
+import com.vaadin.ui.Window.CloseListener;
 import com.vaadin.ui.DateField;
 import com.vaadin.ui.HorizontalLayout;
 import com.vaadin.ui.TextField;
@@ -51,6 +56,8 @@ public class TrustReceiptSearch extends CustomComponent {
 	private TrustReceiptService trustReceiptService;
 	@Autowired
 	private ItemService itemService;
+	@Autowired
+	private ApplicationContext context;
 
 	private BeanItemContainer<TrustReceiptResponse> container;
 
@@ -164,18 +171,15 @@ public class TrustReceiptSearch extends CustomComponent {
 			@Override
 			public Object generateCell(CustomTable source, Object itemId, Object columnId) {
 				TrustReceiptResponse trustReceipt = (TrustReceiptResponse) itemId;
-				DecimalFormat df = new DecimalFormat("###,###,###,##0.00");
-				Double settled = 0D;
+				BigDecimal settled = new BigDecimal("0");
 				if (trustReceipt.getSettledAmt() != null) {
 					settled = trustReceipt.getSettledAmt();
-				} else {
-					settled = 0D;
 				}
-				Double settling = trustReceipt.getSettlingAmt() == null? trustReceipt.getAmount()- (trustReceipt.getSettledAmt() == null ? 0D : trustReceipt.getSettledAmt())
+				BigDecimal settling = trustReceipt.getSettlingAmt() == null? trustReceipt.getAmount().subtract(trustReceipt.getSettledAmt() == null ? new BigDecimal("0") : trustReceipt.getSettledAmt())
 						: trustReceipt.getSettlingAmt();
-				Double total = trustReceipt.getAmount();
-				Double remainAmt = total - settled - settling;
-				String rmAmt = df.format(new BigDecimal(remainAmt));
+				BigDecimal total = trustReceipt.getAmount();
+				BigDecimal remainAmt = total.subtract(settled).subtract(settling);
+				String rmAmt = FormatUtil.formatBigDecimal(remainAmt);
 
 				return rmAmt;
 			}
@@ -217,13 +221,13 @@ public class TrustReceiptSearch extends CustomComponent {
 			public Object generateCell(CustomTable source, Object itemId, Object columnId) {
 				DecimalFormat df = new DecimalFormat("#0.00");
 				TrustReceiptResponse trustReceipt = (TrustReceiptResponse) itemId;
-				Double initAmt = trustReceipt.getSettlingAmt();
-				String SettlingAmt = df.format(new BigDecimal(initAmt));
+				BigDecimal initAmt = trustReceipt.getSettlingAmt();
+				String SettlingAmt = df.format(initAmt);
 				TextField textField = new TextField();
 				textField.setValue(SettlingAmt);
 				textField.addTextChangeListener((e) -> {
 					if (!StringUtils.isEmpty(e.getText())) {
-						trustReceipt.setSettlingAmt(Double.parseDouble(e.getText()));
+						trustReceipt.setSettlingAmt(new BigDecimal(e.getText()));
 					}else{
 						trustReceipt.setSettlingAmt(null);
 					}
@@ -243,7 +247,7 @@ public class TrustReceiptSearch extends CustomComponent {
 				
 				Button saveDateBtn = new Button("Save Date");
 				horLayout.addComponent(saveDateBtn);
-				saveDateBtn.addStyleName("erp-btn erp-dark");
+				saveDateBtn.addStyleName("link");
 				saveDateBtn.addClickListener((e) ->{
 					TrustReceipt tr = trustReceiptService.findById(trustReceipt.getJobNo());
 					SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
@@ -258,6 +262,28 @@ public class TrustReceiptSearch extends CustomComponent {
 					
 					trustReceiptService.save(tr);
 					NotificationUtil.success("Save successfully!");
+					
+				});
+				
+				Button saveBankAccountBtn = new Button("Edit BankAcount");
+				horLayout.addComponent(saveBankAccountBtn);
+				saveBankAccountBtn.addStyleName("link");
+				saveBankAccountBtn.addClickListener((e) ->{
+					
+					TrustReceipt tr = trustReceiptService.findById(trustReceipt.getJobNo());	
+					
+					Window window = context.getBean(EditBandAccountWindow.class, tr);
+					window.addCloseListener(new CloseListener() {						
+						@Override
+						public void windowClose(CloseEvent e) {
+							//刷新数据
+							trustReceipt.setBankName(tr.getBankAccount().getBank().getCompanyCode());
+							trustReceipt.setAccount(tr.getBankAccount().getAccountNo());
+							
+							table.refreshRowCache();
+						}
+					});	
+					UI.getCurrent().addWindow(window);
 					
 				});
 				
@@ -320,7 +346,7 @@ public class TrustReceiptSearch extends CustomComponent {
 
 		// settled, partial settled
 		if (trustReceipt.getStatusName().equals(StringConstants.Active)) {
-			trustReceipt.setSettledAmt(trustReceipt.getSettledAmt() + trustReceipt.getSettlingAmt());
+			trustReceipt.setSettledAmt(trustReceipt.getSettledAmt().add(trustReceipt.getSettlingAmt()));
 
 			if (validate(trustReceipt)) {
 

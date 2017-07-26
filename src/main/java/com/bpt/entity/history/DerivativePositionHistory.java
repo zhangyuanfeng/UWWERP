@@ -1,11 +1,19 @@
 package com.bpt.entity.history;
 
-import javax.persistence.*;
+import java.math.BigDecimal;
+import java.util.Date;
+
+import javax.persistence.Column;
+import javax.persistence.Entity;
+import javax.persistence.GeneratedValue;
+import javax.persistence.GenerationType;
+import javax.persistence.Id;
+import javax.persistence.Table;
+import javax.persistence.Temporal;
+import javax.persistence.TemporalType;
 
 import com.bpt.aop.history.BaseEntityHistory;
 import com.bpt.entity.DerivativePosition;
-
-import java.util.Date;
 
 /**
  * The persistent class for the derivative_position database table.
@@ -21,7 +29,7 @@ public class DerivativePositionHistory implements BaseEntityHistory {
 
 	private Integer lot;
 
-	private double margin;
+	private BigDecimal margin;
 
 	@Column(name = "position_type")
 	private String positionType;
@@ -71,11 +79,11 @@ public class DerivativePositionHistory implements BaseEntityHistory {
 		this.lot = lot;
 	}
 
-	public double getMargin() {
+	public BigDecimal getMargin() {
 		return this.margin;
 	}
 
-	public void setMargin(double margin) {
+	public void setMargin(BigDecimal margin) {
 		this.margin = margin;
 	}
 

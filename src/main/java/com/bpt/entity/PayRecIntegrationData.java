@@ -1,5 +1,6 @@
 package com.bpt.entity;
 
+import java.math.BigDecimal;
 import java.util.Date;
 
 import javax.persistence.Column;
@@ -22,33 +23,33 @@ public class PayRecIntegrationData {//extends FinIntegrationBase {
 	private Date payRecDate;
 	@Column(name = "payrec_no", unique = true)
 	private String payRecNo;
-	
+
 	@Column(name = "resource_no")
 	private String resourceNo;
 	@Column(name = "role_id")
 	private Integer roleId;
-	
+
 	//contract paymynet table
 	@Column(name = "customer_code")
 	private String customerCode;
 	@Column(name = "vendor_code")
 	private String vendorCode;
-	
+
 	@Column(name = "inv_type")
 	private String invType;
 	@Column(name = "vessel")
 	private String vessel;
-	
+
 	@Column(name = "description")
 	private String description;
 	@Column(name = "ccy")
 	private String ccy;
 	@Column(name = "exchange_rate")
-	private Double xRate = 1.0000;
+	private BigDecimal xRate = new BigDecimal("1.0000");
 	@Column (name = "original_amt")
-	private Double originalAMT = 0.00;
+	private BigDecimal originalAMT = new BigDecimal("0.00");
 	@Column(name = "local_amt")
-	private Double localAMT = 0.00;
+	private BigDecimal localAMT = new BigDecimal("0.00");
 
 	@Column(name = "account")
 	private String account;
@@ -61,18 +62,18 @@ public class PayRecIntegrationData {//extends FinIntegrationBase {
 	private Date postTime;
 	@Column(name = "post_flag")
 	private Integer postFlag;
-	
+
 	public PayRecIntegrationData(){
-		
+
 	}
-	
+
 	public PayRecIntegrationData(String docType,
 			Date payRecDate,
 			String payRecNo,
 			String ccy,
-			Double xRate,
-			Double originalAMT ,
-			Double localAMT ,
+			BigDecimal xRate,
+			BigDecimal originalAMT ,
+			BigDecimal localAMT ,
 			String action){
 		setDocType(docType);
 		setPayRecDate(payRecDate);
@@ -82,7 +83,7 @@ public class PayRecIntegrationData {//extends FinIntegrationBase {
 		setOriginalAMT(originalAMT);
 		setLocalAMT(localAMT);
 		setAction(action);
-		
+
 	}
 	//generate class instance without description, arap account and phase. These 3 fields will be filled later
 	public PayRecIntegrationData(String docType,
@@ -96,9 +97,9 @@ public class PayRecIntegrationData {//extends FinIntegrationBase {
 			String vessel,
 			String description,
 			String ccy,
-			Double xRate,
-			Double originalAMT ,
-			Double localAMT ,
+			BigDecimal xRate,
+			BigDecimal originalAMT ,
+			BigDecimal localAMT ,
 			String account,
 			String oppositeAccount,
 			String action
@@ -118,11 +119,11 @@ public class PayRecIntegrationData {//extends FinIntegrationBase {
 		setLocalAMT(localAMT);
 		setOppositeAccount(oppositeAccount);
 		setAction(action);
-		
+
 		//set values for description , arap account  and phase
 		//setDescription(FinIntegrationUtil.getDescription(docType, invType, vessel));
 	}
-	
+
 	public String getDocType() {
 		return docType;
 	}
@@ -171,22 +172,22 @@ public class PayRecIntegrationData {//extends FinIntegrationBase {
 	public void setCcy(String ccy) {
 		this.ccy = ccy;
 	}
-	public Double getXRate() {
+	public BigDecimal getXRate() {
 		return xRate;
 	}
-	public void setXRate(Double xRate) {
+	public void setXRate(BigDecimal xRate) {
 		this.xRate = xRate;
 	}
-	public Double getOriginalAMT() {
+	public BigDecimal getOriginalAMT() {
 		return originalAMT;
 	}
-	public void setOriginalAMT(Double originalAMT) {
+	public void setOriginalAMT(BigDecimal originalAMT) {
 		this.originalAMT = originalAMT;
 	}
-	public Double getLocalAMT() {
+	public BigDecimal getLocalAMT() {
 		return localAMT;
 	}
-	public void setLocalAMT(Double localAMT) {
+	public void setLocalAMT(BigDecimal localAMT) {
 		this.localAMT = localAMT;
 	}
 	public String getAccount() {
@@ -255,5 +256,5 @@ public class PayRecIntegrationData {//extends FinIntegrationBase {
 	public void setPostFlag(Integer postFlag) {
 		this.postFlag = postFlag;
 	}
-	
+
 }

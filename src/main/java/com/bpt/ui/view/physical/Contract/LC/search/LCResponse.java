@@ -1,5 +1,6 @@
 package com.bpt.ui.view.physical.Contract.LC.search;
 
+import java.math.BigDecimal;
 import java.util.Date;
 
 import com.bpt.entity.Item;
@@ -34,9 +35,9 @@ public class LCResponse{
 	// 开证单价
 	private String price;
 	// 开证数量
-	private Double quantity;
+	private BigDecimal quantity;
 	// 开证金额
-	private Double amount;
+	private BigDecimal amount;
 	// 开证银行
 	private String issuingBank;
 	// 信用证有效期
@@ -131,19 +132,19 @@ public class LCResponse{
 	}
 
 
-	public Double getQuantity() {
+	public BigDecimal getQuantity() {
 		return quantity;
 	}
 
-	public void setQuantity(Double quantity) {
+	public void setQuantity(BigDecimal quantity) {
 		this.quantity = quantity;
 	}
 
-	public Double getAmount() {
+	public BigDecimal getAmount() {
 		return amount;
 	}
 
-	public void setAmount(Double amount) {
+	public void setAmount(BigDecimal amount) {
 		this.amount = amount;
 	}
 

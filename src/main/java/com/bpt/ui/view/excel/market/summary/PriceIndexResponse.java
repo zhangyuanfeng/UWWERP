@@ -1,5 +1,6 @@
 package com.bpt.ui.view.excel.market.summary;
 
+import java.math.BigDecimal;
 import java.util.Date;
 
 public class PriceIndexResponse {
@@ -8,7 +9,7 @@ public class PriceIndexResponse {
 
 	private Integer type;
 
-	private Double value;
+	private BigDecimal value;
 
 	private String code;
 
@@ -24,11 +25,11 @@ public class PriceIndexResponse {
 		this.id = id;
 	}
 
-	public Double getValue() {
+	public BigDecimal getValue() {
 		return value;
 	}
 
-	public void setValue(Double value) {
+	public void setValue(BigDecimal value) {
 		this.value = value;
 	}
 

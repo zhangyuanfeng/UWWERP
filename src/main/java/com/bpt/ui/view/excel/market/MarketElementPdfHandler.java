@@ -2,6 +2,7 @@ package com.bpt.ui.view.excel.market;
 
 import java.io.IOException;
 import java.io.InputStream;
+import java.math.BigDecimal;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
@@ -114,19 +115,19 @@ public class MarketElementPdfHandler {
 				try {
 					switch (element.getComponentCode()) {
 					case "BDI":
-						marketElementTmps.add(new MarketElementTmp(element, Double.parseDouble(values[0]), date, ""));
+						marketElementTmps.add(new MarketElementTmp(element, new BigDecimal(values[0]), date, ""));
 						break;
 					case "BCI":
-						marketElementTmps.add(new MarketElementTmp(element, Double.parseDouble(values[1]), date, ""));
+						marketElementTmps.add(new MarketElementTmp(element, new BigDecimal(values[1]), date, ""));
 						break;
 					case "BPI":
-						marketElementTmps.add(new MarketElementTmp(element, Double.parseDouble(values[3]), date, ""));
+						marketElementTmps.add(new MarketElementTmp(element, new BigDecimal(values[3]), date, ""));
 						break;
 					case "BSI":
-						marketElementTmps.add(new MarketElementTmp(element, Double.parseDouble(values[4]), date, ""));
+						marketElementTmps.add(new MarketElementTmp(element, new BigDecimal(values[4]), date, ""));
 						break;
 					case "BHSI":
-						marketElementTmps.add(new MarketElementTmp(element, Double.parseDouble(values[6]), date, ""));
+						marketElementTmps.add(new MarketElementTmp(element, new BigDecimal(values[6]), date, ""));
 						break;
 					}
 				} catch (Exception e) {
@@ -135,7 +136,7 @@ public class MarketElementPdfHandler {
 			}
 
 		} else {
-
+			BigDecimal defaultValue = new BigDecimal("-1.0");
 			// 根据路径描述到文本内容中找到所有匹配的参数
 			for (PdfPathDescription pdfPathDescription : pdfPathDescriptions) {
 				PriceIndex element = pdfPathDescription.getPriceIndex();
@@ -168,7 +169,7 @@ public class MarketElementPdfHandler {
 							String sub = sp[pdfPathDescription.getSpaceCount() - 1];
 							Matcher m = p.matcher(sub);// skip spaces
 							m.find();
-							double d = Double.parseDouble(m.group(1));
+							BigDecimal d = new BigDecimal(m.group(1));
 
 							// check for negative
 							boolean negative = false;
@@ -184,7 +185,7 @@ public class MarketElementPdfHandler {
 								}
 							}
 							if (negative) {
-								d = -1.0 * d;
+								d = defaultValue.multiply(d);
 							}
 							pdfPathDescription.setValue(d);
 						}

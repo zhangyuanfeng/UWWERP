@@ -1,6 +1,7 @@
 package com.bpt.entity;
 
 import java.io.Serializable;
+import java.math.BigDecimal;
 
 import javax.persistence.Column;
 import javax.persistence.Entity;
@@ -39,10 +40,10 @@ public class ContractCostDetail implements Serializable, BaseEntity {
 	private String calculateFormula;
 
 	@Column(name = "price_cal_value")
-	private Double calculateUnitValue;
+	private BigDecimal calculateUnitValue;
 
 	@Column(name = "price_cal_total_value")
-	private Double calculateTotalValue;
+	private BigDecimal calculateTotalValue;
 
 	@ManyToOne(fetch = FetchType.EAGER)
 	@JoinColumn(name = "uom_type")
@@ -95,19 +96,19 @@ public class ContractCostDetail implements Serializable, BaseEntity {
 		this.calculateFormula = calculateFormula;
 	}
 
-	public Double getCalculateUnitValue() {
+	public BigDecimal getCalculateUnitValue() {
 		return calculateUnitValue;
 	}
 
-	public void setCalculateUnitValue(Double calculateUnitValue) {
+	public void setCalculateUnitValue(BigDecimal calculateUnitValue) {
 		this.calculateUnitValue = calculateUnitValue;
 	}
 
-	public Double getCalculateTotalValue() {
+	public BigDecimal getCalculateTotalValue() {
 		return calculateTotalValue;
 	}
 
-	public void setCalculateTotalValue(Double calculateTotalValue) {
+	public void setCalculateTotalValue(BigDecimal calculateTotalValue) {
 		this.calculateTotalValue = calculateTotalValue;
 	}
 

@@ -1,5 +1,6 @@
 package com.bpt.ui.view.excel.tsiSwap;
 
+import java.math.BigDecimal;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.List;
@@ -144,7 +145,7 @@ public class TsiSwapExcelView extends CustomComponent implements BaseView {
 				}
 				textField.addValueChangeListener((e) -> {
 					if (!textField.getValue().equals("")) {
-						tsiSwapTmp.setValue(new Double(textField.getValue()));
+						tsiSwapTmp.setValue(new BigDecimal(textField.getValue()));
 					} else {
 						tsiSwapTmp.setValue(null);
 					}

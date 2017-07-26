@@ -1,5 +1,6 @@
 package com.bpt.ui.view.physical.Contract.confirmpayment;
 
+import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.HashSet;
@@ -254,7 +255,7 @@ public class ConfirmPaymentWindow extends Window implements InvoiceSelect{
 	        if (contractPayment.getCounterparty() != null) 
 	            counterPartyValue.setValue(contractPayment.getCounterparty().getCompanyCode()); 
 	        if (contractPayment.getAmount()!=null) 
-	            amountValue.setValue(NumberUtils.doubleToString(contractPayment.getAmount())); 
+	            amountValue.setValue(NumberUtils.bigDecimalToString(contractPayment.getAmount())); 
 	        if (contractPayment.getCurrency() != null) 
 	            currencyValue.setValue(contractPayment.getCurrency().getName()); 
 	        if (contractPayment.getBankAccount() != null) { 
@@ -286,14 +287,14 @@ public class ConfirmPaymentWindow extends Window implements InvoiceSelect{
 				}
 				Label invoiceDetail = new Label(paymentDetail.getContractInvoice().getDetail());
 				Label counterParty = new Label(paymentDetail.getContractInvoice().getCounterpartyId().getCompanyCode());			
-				Label amount = new Label(NumberUtils.doubleToString(paymentDetail.getContractInvoice().getAmount()));
+				Label amount = new Label(NumberUtils.bigDecimalToString(paymentDetail.getContractInvoice().getAmount()));
 
-				Double bal = paymentDetail.getContractInvoice().getAmount();
-				Label balAmount = new Label(NumberUtils.doubleToString(bal));
+				BigDecimal bal = paymentDetail.getContractInvoice().getAmount();
+				Label balAmount = new Label(NumberUtils.bigDecimalToString(bal));
 				Label currency = new Label(paymentDetail.getContractInvoice().getCurrency().getName());
 				TextField payAmount = new TextField();
 				payAmount.addValidator(new RegexpValidator("^[-+]?[0-9]+(.\\d{0,3})?$",
-						"The Pay Amount Value is a Double and has 1-3 decimal places."));
+						"The Pay Amount Value is a BigDecimal and has 1-3 decimal places."));
 				payAmount.addValueChangeListener(e -> {
 					try {
 						String value = payAmount.getValue();
@@ -305,12 +306,12 @@ public class ConfirmPaymentWindow extends Window implements InvoiceSelect{
 						}
 
 						payAmount.validate();
-						Double totalAmount = 0.0;
+						BigDecimal totalAmount = new BigDecimal("0.0");
 						for (Iterator ids = infoTable.getItemIds().iterator(); ids.hasNext();) {
 							int iid = (Integer) ids.next();
 							com.vaadin.data.Item item = infoTable.getItem(iid);
 							TextField payAmountSelect = (TextField) (item.getItemProperty("payAmount").getValue());
-							totalAmount += NumberUtils.parseDouble(payAmountSelect.getValue());
+							totalAmount = totalAmount.add(new BigDecimal(payAmountSelect.getValue()));
 						}
 					} catch (InvalidValueException e2) {
 						NotificationUtil.error(e2.getMessage());
@@ -362,7 +363,7 @@ public class ConfirmPaymentWindow extends Window implements InvoiceSelect{
 			contractInvoice.setUpdateTime(new Date());
 			
 			if (PaymentDetail != null) {
-				contractInvoice.setAmount(contractInvoice.getAmount() - PaymentDetail.getAmount());
+				contractInvoice.setAmount(contractInvoice.getAmount().subtract(PaymentDetail.getAmount()));
 				contractInvoiceService.save(contractInvoice);
 				contractPaymentDetailService.delete(PaymentDetail);
 			}
@@ -386,7 +387,7 @@ public class ConfirmPaymentWindow extends Window implements InvoiceSelect{
 		List<ContractPaymentDetail> contractPaymentDetails = new ArrayList<ContractPaymentDetail>();
 		
 		String companyName = "";   
-		 Double totalAmount = 0.0;  //用来存放总的付款金额
+		BigDecimal totalAmount = new BigDecimal("0.0");  //用来存放总的付款金额
 		for (Iterator ids = infoTable.getItemIds().iterator(); ids.hasNext();) {
 			int iid = (Integer) ids.next();
 			com.vaadin.data.Item item = infoTable.getItem(iid);
@@ -406,7 +407,7 @@ public class ConfirmPaymentWindow extends Window implements InvoiceSelect{
 	    	   NotificationUtil.error("Please input a number in pay amount");
 	    	   return null;
 	       }
-			totalAmount += NumberUtils.parseDouble(payAmountSelect.getValue());		
+			totalAmount = totalAmount.add(new BigDecimal(payAmountSelect.getValue()));		
 
 			TextField payAmount = (TextField) (item.getItemProperty("payAmount").getValue());
 			Label invoiceid = (Label) (item.getItemProperty("invoiceId").getValue());
@@ -419,11 +420,11 @@ public class ConfirmPaymentWindow extends Window implements InvoiceSelect{
 					.findByContractInvoiceAndPayment(invoice, contractPayment);
 			//如果已有付款详细，则金额更新，没有则新建
 			if (paymentDetail != null) {
-				paymentDetail.setAmount(new Double(payAmount.getValue()));
+				paymentDetail.setAmount(new BigDecimal(payAmount.getValue()));
 				paymentDetail.setCurrency(invoice.getCurrency());
 			} else {
 				paymentDetail = new ContractPaymentDetail();				
-				paymentDetail.setAmount(new Double(payAmount.getValue()));
+				paymentDetail.setAmount(new BigDecimal(payAmount.getValue()));
 				paymentDetail.setContractInvoice(invoice);
 				paymentDetail.setPaymentId(contractPayment.getId());
 				paymentDetail.setCurrency(invoice.getCurrency());				
@@ -432,8 +433,8 @@ public class ConfirmPaymentWindow extends Window implements InvoiceSelect{
 		}
 		
 		//判断付款上的金额与表格中的总金额是否一致
-		if(totalAmount.doubleValue()!=contractPayment.getAmount().doubleValue()){
-			NotificationUtil.error("Sum of pay amount not equal to amount:"+contractPayment.getAmount().doubleValue());
+		if(totalAmount.compareTo(contractPayment.getAmount())!=0){
+			NotificationUtil.error("Sum of pay amount not equal to amount:"+contractPayment.getAmount().toString());
 			return null;
 		}
 				

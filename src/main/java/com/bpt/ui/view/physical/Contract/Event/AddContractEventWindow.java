@@ -19,7 +19,6 @@ import org.springframework.context.ApplicationContext;
 import com.bpt.configure.FtpHelper;
 import com.bpt.configure.FtpSource;
 import com.bpt.entity.BLDDMapping;
-import com.bpt.entity.BLResourceMapping;
 import com.bpt.entity.Contract;
 import com.bpt.entity.ContractEventFile;
 import com.bpt.entity.ContractShipmentEvent;
@@ -30,7 +29,6 @@ import com.bpt.entity.Item;
 import com.bpt.entity.ItemGroup;
 import com.bpt.entity.Ladingbill;
 import com.bpt.entity.ResourceComponent;
-import com.bpt.entity.Ship;
 import com.bpt.entity.User;
 import com.bpt.service.BLDDMappingService;
 import com.bpt.service.BLMappingService;
@@ -49,13 +47,9 @@ import com.bpt.ui.view.physical.Contract.Event.LoadingQuantity.LoadingQuantityVi
 import com.bpt.ui.view.physical.Contract.Event.VesselMovement.VesselMovementView;
 import com.bpt.ui.view.physical.Contract.Event.VesselNomination.VesselNominationView;
 import com.bpt.ui.view.physical.Contract.Event.disportDeclaration.DisportDeclarationEventView;
-import com.bpt.ui.view.physical.Contract.Event.template.CertOfAnalysis;
-import com.bpt.ui.view.physical.Contract.Event.template.CertOfOrigin;
-import com.bpt.ui.view.physical.Contract.Event.template.CertOfWeight;
 import com.bpt.ui.view.physical.Contract.MainDetail.template.ContractExcelTemplate;
 import com.bpt.ui.view.physical.Contract.MainDetail.template.ContractTemplate;
 import com.bpt.ui.view.physical.Contract.MainDetail.template.ContractWordTemplate;
-import com.bpt.ui.view.physical.Contract.loi.template.ExcelTemplate;
 import com.bpt.util.FileUtil;
 import com.bpt.util.FtpFileReceiver;
 import com.bpt.util.NotificationUtil;
@@ -127,7 +121,7 @@ public class AddContractEventWindow extends Window {
 	private Set<ContractEventFile> contractEventFileList = new HashSet<ContractEventFile>();
 
 	private FileTemplateService fileTemplateService;
-	private BeanItemContainer<FileTemplate> fileTemplateContainer;
+
 	// 可能的事件集合
 	private List<ContractShipmentEvent> contractShipmentEvents = new ArrayList<>();
 
@@ -247,213 +241,11 @@ public class AddContractEventWindow extends Window {
 		gridLayout.addComponent(resourceValue, 1, 3);
 
 		// 右边的上传文件文件布局
-		VerticalLayout rightlayout = new VerticalLayout();
-		rightlayout.setSpacing(true);
-
-		Label name = new Label(StringConstants.Attachment_upload);
-
-		receiver = new FtpFileReceiver();
-
-		upload = new Upload(null, receiver);
-		upload.addStyleName("erp-primary");
-		// 已经选择上传的文件
-		// tagLayout = new VerticalLayout();
-		// tagLayout.setSpacing(true);
-
-		// 自动生成模版文件到附件中
-		HorizontalLayout fileTemplateLayout = new HorizontalLayout();
-		fileTemplateLayout.setWidth("100%");
-		// 选择文件模版
-		fileTemplateContainer = new BeanItemContainer<>(FileTemplate.class);
-		ComboBox fileTemplateComboBox = new ComboBox();
-		fileTemplateComboBox.setContainerDataSource(fileTemplateContainer);
-		fileTemplateComboBox.setItemCaptionMode(ItemCaptionMode.PROPERTY);
-		fileTemplateComboBox.setItemCaptionPropertyId("name");
-		fileTemplateLayout.addComponent(fileTemplateComboBox);
-
-		// 生成模版文件
-		Button createFileBtn = new Button(StringConstants.Generate_Template_File);
-		createFileBtn.addStyleName("erp-btn erp-primary");
-		fileTemplateLayout.addComponent(createFileBtn);
-		createFileBtn.addClickListener(e -> {
-			FileTemplate template = (FileTemplate) fileTemplateComboBox.getValue();
-			if (template == null) {
-				NotificationUtil.error("Plase select a file template to create a file");
-				return;
-			}
-
-			// 生成模版文件
-			// 获取模版文件名称
-			String filename = template.getPath();
-
-			// 合同模版
-			ContractTemplate contractTemplate = null;
-			if (filename.equals("Contract.docx")) {
-				contractTemplate = context.getBean(ContractWordTemplate.class);
-			} else if (filename.equals("Contract.xlsx")) {
-				contractTemplate = context.getBean(ContractExcelTemplate.class);
-			} else if (filename.equals("Cert_Of_Analysis.xlsx") || filename.equals("Cert_Of_Origin.xlsx")
-					|| filename.equals("Cert_Of_Weight.xlsx")) {
-				List<Contractresource> contractresourceList = resourceValueContainer.getItemIds();
-				if (ObjectUtils.isEmpty(contractresourceList)) {
-					NotificationUtil.error("The Contract has not any one bill of lading.");
-					return;
-				}
-
-				for (Contractresource contractresource : contractresourceList) {
-					List<BLResourceMapping> blResourceMappingList = blResourceMappingService
-							.findByContractResource(contractresource);
-					if (ObjectUtils.isEmpty(blResourceMappingList))
-						continue;
-
-					// 设置船信息
-					Item eventType = new Item();
-					eventType.setId(ItemConstants.ITEM_VESSEL_NOMINATION);
-					List<ContractShipmentEvent> events = contractShipmentEventService
-							.findByContractresourceAndEventId(contractresource, eventType);
-					Ship ship = null;
-					for (ContractShipmentEvent event : events) {
-						if (event.getVessel() != null) {
-							ship = event.getVessel();
-							break;
-						}
-					}
-
-					// 模版
-					CertOfAnalysis certOfAnalysis = null;
-					CertOfOrigin certOfOrigin = null;
-					CertOfWeight certOfWeight = null;
-
-					if (filename.equals("Cert_Of_Analysis.xlsx")) {
-						certOfAnalysis = context.getBean(CertOfAnalysis.class);
-					} else if (filename.equals("Cert_Of_Origin.xlsx")) {
-						certOfOrigin = context.getBean(CertOfOrigin.class);
-					} else if (filename.equals("Cert_Of_Weight.xlsx")) {
-						certOfWeight = context.getBean(CertOfWeight.class);
-					}
-
-					ExcelTemplate excelTemplate = context.getBean(ExcelTemplate.class);
-
-					for (BLResourceMapping blResourceMapping : blResourceMappingList) {
-						if (blResourceMapping.getBl() == null)
-							continue;
-
-						Map<String, Object> map = new HashMap<String, Object>();
-
-						if (filename.equals("Cert_Of_Analysis.xlsx")) {
-							map = certOfAnalysis.getConfig(blResourceMapping.getBl(), contractresource, ship);
-						} else if (filename.equals("Cert_Of_Origin.xlsx")) {
-							map = certOfOrigin.getConfig(blResourceMapping.getBl(), contractresource, ship);
-						} else if (filename.equals("Cert_Of_Weight.xlsx")) {
-							map = certOfWeight.getConfig(blResourceMapping.getBl(), contractresource, ship);
-						}
-
-						// 根据合同数据以及模板文件，进行初始化
-						excelTemplate.initData(map, filename);
-						// 生成处理后的数据
-						ByteArrayInputStream inputStream = (ByteArrayInputStream) excelTemplate.getStream();
-						// 生成新文件名，保存到FTP中的文件名
-						String newFilename = UUID.randomUUID().toString() + "." + FileUtil.getExtensionName(filename);
-						// FTP文件处理器
-						FtpHelper ftpHelper = context.getBean(FtpHelper.class, "/ERP/EventFile/");
-						ftpHelper.storeFile(newFilename, inputStream);
-
-						ContractEventFile contractEventFile = new ContractEventFile();
-						contractEventFile.setFileLocation(newFilename);
-						contractEventFile.setFileDescription("模版生成文件" + filename);
-						contractEventFile.setFileName("BL" + blResourceMapping.getBl().getBlRef() + filename);
-						contractEventFileList.add(contractEventFile);
-						contractEventFileContainer.removeAllItems();
-						contractEventFileContainer.addAll(contractEventFileList);
-					}
-				}
-
-				return;
-
-			} else {
-				NotificationUtil.error("Template not found!");
-				return;
-			}
-
-			// 根据合同数据以及模板文件，进行初始化
-			contractTemplate.initData(contract, filename);
-			// 生成处理后的数据
-			ByteArrayInputStream inputStream = (ByteArrayInputStream) contractTemplate.getStream();
-			// 生成新文件名，保存到FTP中的文件名
-			String newFilename = UUID.randomUUID().toString() + "." + FileUtil.getExtensionName(filename);
-			// FTP文件处理器
-			FtpHelper ftpHelper = context.getBean(FtpHelper.class, "/ERP/EventFile/");
-			ftpHelper.storeFile(newFilename, inputStream);
-
-			ContractEventFile contractEventFile = new ContractEventFile();
-			contractEventFile.setFileLocation(newFilename);
-			contractEventFile.setFileDescription("模版生成文件");
-			contractEventFile.setFileName(newFilename);
-			contractEventFileList.add(contractEventFile);
-			contractEventFileContainer.removeAllItems();
-			contractEventFileContainer.addAll(contractEventFileList);
-
-		});
-
-		/**
-		 * 文件表格展示
-		 */
-		Table table = new Table();
-		table.addStyleName("erp-table erp-table-striped");
-		table.setPageLength(7);
-		table.setWidth("100%");
-
-		contractEventFileContainer = new BeanItemContainer<ContractEventFile>(ContractEventFile.class);
-		table.setContainerDataSource(contractEventFileContainer);
-		table.setColumnHeader("fileName", StringConstants.FILE_NAME);
-		table.setColumnHeader("fileDescription", StringConstants.File_Description);
-		table.setColumnHeader("action", StringConstants.ACTION);
-
-		table.setWidth("100%");
-		// 附件 描述
-		table.addGeneratedColumn("fileDescription", new ColumnGenerator() {
-
-			@Override
-			public Object generateCell(Table source, Object itemId, Object columnId) {
-				ContractEventFile contractEventFile = (ContractEventFile) itemId;
-
-				TextField descriptiontxt = new TextField();
-
-				descriptiontxt.setValue(contractEventFile.getFileDescription());
-
-				descriptiontxt.addValueChangeListener(e -> {
-					contractEventFile.setFileDescription(descriptiontxt.getValue());
-
-				});
-				return descriptiontxt;
-			}
-		});
-		table.addGeneratedColumn("action", new ColumnGenerator() {
-			@Override
-			public Object generateCell(final Table source, final Object itemId, Object columnId) {
-				ContractEventFile contractEventFile = (ContractEventFile) itemId;
-				HorizontalLayout operationLayout = new HorizontalLayout();
-				// Download Button
-				Button downloadButton = new Button(FontAwesome.DOWNLOAD);
-				String oldname = contractEventFile.getFileName();
-				String newName = contractEventFile.getFileLocation();
-				FileDownloader fileDownloader = new FileDownloader(
-						new StreamResource(context.getBean(FtpSource.class, newName), oldname));
-				fileDownloader.extend(downloadButton);
-
-				// Delete Button
-				Button deleteBtn = new Button(FontAwesome.TRASH_O);
-				deleteBtn.addClickListener(e -> {
-					UI.getCurrent().addWindow(buildDeleteFileMessageBox(contractEventFile));
-				});
-				operationLayout.addComponents(downloadButton, deleteBtn);
-				return operationLayout;
-			}
-		});
-		table.setVisibleColumns("fileName", "fileDescription", "action");
-		rightlayout.addComponents(name, upload, fileTemplateLayout, table);
+		
 		// 添加左、右布局
+		VerticalLayout rightlayout = buildRightlayout();
 		contentLayout.addComponents(gridLayout, rightlayout);
+		
 		// 点击上传
 		ftpSource = context.getBean(FtpSource.class, receiver);
 		upload.addSucceededListener(new SucceededListener() {
@@ -716,6 +508,147 @@ public class AddContractEventWindow extends Window {
 		setContent(panel);
 		setModal(true);
 	}
+	
+	private VerticalLayout buildRightlayout() {
+		VerticalLayout rightlayout = new VerticalLayout();
+		rightlayout.setSpacing(true);
+
+		Label name = new Label(StringConstants.Attachment_upload);
+
+		receiver = new FtpFileReceiver();
+
+		upload = new Upload(null, receiver);
+		upload.addStyleName("erp-primary");
+
+		// 自动生成模版文件到附件中
+		HorizontalLayout fileTemplateLayout = new HorizontalLayout();
+		fileTemplateLayout.setWidth("100%");
+		
+		// 选择文件模版
+		BeanItemContainer<FileTemplate> fileTemplateContainer = new BeanItemContainer<>(FileTemplate.class);
+		
+		List<FileTemplate> fileTemplateList = fileTemplateService.findAll();
+		fileTemplateContainer.addAll(fileTemplateList);
+		
+		for (FileTemplate tmp : fileTemplateList) {
+			if (tmp.getPath().startsWith("Cert")) {
+				fileTemplateContainer.removeItem(tmp);
+			}
+		}
+		
+		ComboBox fileTemplateComboBox = new ComboBox();
+		fileTemplateLayout.addComponent(fileTemplateComboBox);
+		
+		fileTemplateComboBox.setContainerDataSource(fileTemplateContainer);
+		fileTemplateComboBox.setItemCaptionMode(ItemCaptionMode.PROPERTY);
+		fileTemplateComboBox.setItemCaptionPropertyId("name");
+
+		// 生成模版文件
+		Button createFileBtn = new Button(StringConstants.Generate_Template_File);
+		createFileBtn.addStyleName("erp-btn erp-primary");
+		fileTemplateLayout.addComponent(createFileBtn);
+		createFileBtn.addClickListener(e -> {
+			FileTemplate template = (FileTemplate) fileTemplateComboBox.getValue();
+			if (template == null) {
+				NotificationUtil.error("Plase select a file template to create a file");
+				return;
+			}
+
+			// 生成模版文件
+			// 获取模版文件名称
+			String filename = template.getPath();
+
+			// 合同模版
+			ContractTemplate contractTemplate = null;
+			if (filename.equals("Contract.docx")) {
+				contractTemplate = context.getBean(ContractWordTemplate.class);
+			} else if (filename.equals("Contract.xlsx")) {
+				contractTemplate = context.getBean(ContractExcelTemplate.class);
+			} else {
+				NotificationUtil.error("Template not found!");
+				return;
+			}
+
+			// 根据合同数据以及模板文件，进行初始化
+			contractTemplate.initData(contract, filename);
+			// 生成处理后的数据
+			ByteArrayInputStream inputStream = (ByteArrayInputStream) contractTemplate.getStream();
+			// 生成新文件名，保存到FTP中的文件名
+			String newFilename = UUID.randomUUID().toString() + "." + FileUtil.getExtensionName(filename);
+			// FTP文件处理器
+			FtpHelper ftpHelper = context.getBean(FtpHelper.class, "/ERP/EventFile/");
+			ftpHelper.storeFile(newFilename, inputStream);
+
+			ContractEventFile contractEventFile = new ContractEventFile();
+			contractEventFile.setFileLocation(newFilename);
+			contractEventFile.setFileDescription("模版生成文件");
+			contractEventFile.setFileName(newFilename);
+			contractEventFileList.add(contractEventFile);
+			contractEventFileContainer.removeAllItems();
+			contractEventFileContainer.addAll(contractEventFileList);
+
+		});
+
+		/**
+		 * 文件表格展示
+		 */
+		Table table = new Table();
+		table.addStyleName("erp-table erp-table-striped");
+		table.setPageLength(7);
+		table.setWidth("100%");
+
+		contractEventFileContainer = new BeanItemContainer<ContractEventFile>(ContractEventFile.class);
+		table.setContainerDataSource(contractEventFileContainer);
+		table.setColumnHeader("fileName", StringConstants.FILE_NAME);
+		table.setColumnHeader("fileDescription", StringConstants.File_Description);
+		table.setColumnHeader("action", StringConstants.ACTION);
+
+		table.setWidth("100%");
+		// 附件 描述
+		table.addGeneratedColumn("fileDescription", new ColumnGenerator() {
+
+			@Override
+			public Object generateCell(Table source, Object itemId, Object columnId) {
+				ContractEventFile contractEventFile = (ContractEventFile) itemId;
+
+				TextField descriptiontxt = new TextField();
+
+				descriptiontxt.setValue(contractEventFile.getFileDescription());
+
+				descriptiontxt.addValueChangeListener(e -> {
+					contractEventFile.setFileDescription(descriptiontxt.getValue());
+
+				});
+				return descriptiontxt;
+			}
+		});
+		table.addGeneratedColumn("action", new ColumnGenerator() {
+			@Override
+			public Object generateCell(final Table source, final Object itemId, Object columnId) {
+				ContractEventFile contractEventFile = (ContractEventFile) itemId;
+				HorizontalLayout operationLayout = new HorizontalLayout();
+				// Download Button
+				Button downloadButton = new Button(FontAwesome.DOWNLOAD);
+				String oldname = contractEventFile.getFileName();
+				String newName = contractEventFile.getFileLocation();
+				FileDownloader fileDownloader = new FileDownloader(
+						new StreamResource(context.getBean(FtpSource.class, newName), oldname));
+				fileDownloader.extend(downloadButton);
+
+				// Delete Button
+				Button deleteBtn = new Button(FontAwesome.TRASH_O);
+				deleteBtn.addClickListener(e -> {
+					UI.getCurrent().addWindow(buildDeleteFileMessageBox(contractEventFile));
+				});
+				operationLayout.addComponents(downloadButton, deleteBtn);
+				return operationLayout;
+			}
+		});
+		table.setVisibleColumns("fileName", "fileDescription", "action");
+		rightlayout.addComponents(name, upload, fileTemplateLayout, table);
+		
+		return rightlayout;
+	}
 
 	private User getCurrentUser() {
 		return (User) VaadinSession.getCurrent().getAttribute(User.class.getName());
@@ -769,9 +702,9 @@ public class AddContractEventWindow extends Window {
 		switch (eventType.getId().intValue()) {
 		case ItemConstants.ITEM_DISPORT_DECLARATION:
 			List<Ladingbill> ladingbillList = blResourceMappingService.findBLByResource(contractresource);
-			Double loadTotalQty = blResourceMappingService.getLoadTotalQty(contractresource);
+			BigDecimal loadTotalQty = blResourceMappingService.getLoadTotalQty(contractresource);
 
-			if (ObjectUtils.isEmpty(ladingbillList) || loadTotalQty == null || loadTotalQty == 0) {
+			if (ObjectUtils.isEmpty(ladingbillList) || loadTotalQty == null || loadTotalQty.compareTo(new BigDecimal("0")) == 0) {
 				NotificationUtil.error(contractresource.getResourceRef()
 						+ " resource bill of lading can not be empty, and the total Qty of Bill is greater than 0.");
 				return false;
@@ -803,20 +736,6 @@ public class AddContractEventWindow extends Window {
 			CommodityValueContainer.removeItem(it);
 
 		}
-
-		List<FileTemplate> fileTemplateList = fileTemplateService.findAll();
-		int count = blResourceMappingService.countBLByContract(contract).intValue();
-		if (!org.springframework.util.ObjectUtils.isEmpty(fileTemplateList) && count == 0) {
-			for (FileTemplate tmp : fileTemplateList) {
-				if (tmp.getPath().equals("Cert_Of_Analysis.xlsx") || tmp.getPath().equals("Cert_Of_Origin.xlsx")
-						|| tmp.getPath().equals("Cert_Of_Weight.xlsx")) {
-					fileTemplateContainer.removeItem(tmp);
-				}
-			}
-		}
-
-		fileTemplateContainer.removeAllItems();
-		fileTemplateContainer.addAll(fileTemplateList);
 	}
 
 	public void initEditData(ContractShipmentEvent contractShipmentEvent) {
@@ -844,20 +763,6 @@ public class AddContractEventWindow extends Window {
 			Item item = itemService.findById(ItemConstants.ITEM_DISPORT_DECLARATION);
 			CommodityValueContainer.removeItem(item);
 		}
-
-		List<FileTemplate> fileTemplateList = fileTemplateService.findAll();
-		int count = blResourceMappingService.countBLByContract(contract).intValue();
-		if (!org.springframework.util.ObjectUtils.isEmpty(fileTemplateList) && count == 0) {
-			for (FileTemplate tmp : fileTemplateList) {
-				if (tmp.getPath().equals("Cert_Of_Analysis.xlsx") || tmp.getPath().equals("Cert_Of_Origin.xlsx")
-						|| tmp.getPath().equals("Cert_Of_Weight.xlsx")) {
-					fileTemplateContainer.removeItem(tmp);
-				}
-			}
-		}
-
-		fileTemplateContainer.removeAllItems();
-		fileTemplateContainer.addAll(fileTemplateList);
 	}
 
 	// 提交后关闭
@@ -964,7 +869,7 @@ public class AddContractEventWindow extends Window {
 			resourceComponentList.add(component);
 		}
 		
-		List<List<Double>> arrList = new ArrayList<>();
+		List<List<BigDecimal>> arrList = new ArrayList<>();
 		List<List<Integer>> mrkList = new ArrayList<>();
 		Map<String, Integer> count = new HashMap<>();
 		Map<Integer, String> key = new HashMap<>();
@@ -1105,18 +1010,18 @@ public class AddContractEventWindow extends Window {
 	}
 	
 	private int setList(String name, int mark, ResourceComponent component, 
-			List<List<Double>> arrList, List<List<Integer>> mrkList, 
+			List<List<BigDecimal>> arrList, List<List<Integer>> mrkList, 
 			int index, Map<String, Integer> count, Map<Integer, String> key, Map<Integer, ResourceComponent>componentMap) {
 		String code =  name + "#" + component.getPriceComponent().getComponentCode();
-		double value = component.getValue() == null ? 0D : component.getValue().doubleValue();
+		BigDecimal value = component.getValue() == null ? new BigDecimal("0") : component.getValue();
 		
-		List<Double> arr = null;
+		List<BigDecimal> arr = null;
 		List<Integer> mrk = null;
 		if (count.containsKey(code)) {
 			arr = arrList.get(count.get(code));
 			mrk = mrkList.get(count.get(code));
 		} else {
-			arr = new ArrayList<Double>();
+			arr = new ArrayList<BigDecimal>();
 			arrList.add(arr);
 			mrk = new ArrayList<Integer>();
 			mrkList.add(mrk);
@@ -1135,7 +1040,7 @@ public class AddContractEventWindow extends Window {
 	}
 	
 	private List<ResourceComponent> getResourceComponentList(Contractresource contractresource, ContractShipmentEvent event, 
-			List<List<Double>> arrList, List<List<Integer>> mrkList, 
+			List<List<BigDecimal>> arrList, List<List<Integer>> mrkList, 
 			Map<String, Integer> count, Map<Integer, String> key, Map<Integer, ResourceComponent> componentMap) {
 		List<ResourceComponent> list = new ArrayList<ResourceComponent>();
 		
@@ -1159,7 +1064,7 @@ public class AddContractEventWindow extends Window {
 			ChemicalSettlement = contractresource.getChemicalSettlement().getName();
 		
 		int index = 0;
-		for (List<Double> arr : arrList) {
+		for (List<BigDecimal> arr : arrList) {
 			String code = key.get(index);
 			
 			if (code.split("#").length < 2)
@@ -1205,18 +1110,18 @@ public class AddContractEventWindow extends Window {
 			switch (componentType) {
 			case ItemConstants.ITEM_COMMODITY_COMPONENT :
 				if (componentCode.toLowerCase().equals("fe"))
-					tmp.setValue(average(arr, mrk, FeSettlement).doubleValue());
+					tmp.setValue(average(arr, mrk, FeSettlement));
 				else
-					tmp.setValue(average(arr, mrk, ChemicalSettlement).doubleValue());
+					tmp.setValue(average(arr, mrk, ChemicalSettlement));
 				break;
 			case ItemConstants.ITEM_PHYSICAL_COMPONENT :
-				tmp.setValue(average(arr, mrk, ChemicalSettlement).doubleValue());
+				tmp.setValue(average(arr, mrk, ChemicalSettlement));
 				break;
 			case ItemConstants.ITEM_QUANTITY_COMPONENT :
-				tmp.setValue(average(arr, mrk, WeightSettlement).doubleValue());
+				tmp.setValue(average(arr, mrk, WeightSettlement));
 				break;
 			default :
-				tmp.setValue(average(arr, mrk, "CIQ").doubleValue());
+				tmp.setValue(average(arr, mrk, "CIQ"));
 				break ;
 			}
 			
@@ -1232,7 +1137,7 @@ public class AddContractEventWindow extends Window {
 	 * @param mrk
 	 * @return
 	 */
-	protected BigDecimal average(List<Double> arr, List<Integer> mrk, String settlement) {
+	protected BigDecimal average(List<BigDecimal> arr, List<Integer> mrk, String settlement) {
 		BigDecimal ave = new BigDecimal(0);
 		
 		if (ObjectUtils.isEmpty(arr) || ObjectUtils.isEmpty(mrk) || arr.size() != mrk.size())
@@ -1249,19 +1154,19 @@ public class AddContractEventWindow extends Window {
 			case 1 :
 				if (countLP > 0)
 					break;
-				sumLP = sumLP.add(new BigDecimal(arr.get(i)));
+				sumLP = sumLP.add(arr.get(i));
 				countLP ++;
 				break;
 			case 2 :
 				if (countCIQ > 0)
 					break;
-				sumCIQ = sumCIQ.add(new BigDecimal(arr.get(i)));
+				sumCIQ = sumCIQ.add(arr.get(i));
 				countCIQ ++;
 				break;
 			case 3 :
 				if (countSGS > 0)
 					break;
-				sumSGS = sumSGS.add(new BigDecimal(arr.get(i)));
+				sumSGS = sumSGS.add(arr.get(i));
 				countSGS ++;
 				break;
 			default :

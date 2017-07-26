@@ -1,5 +1,6 @@
 package com.bpt.service;
 
+import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Vector;
@@ -35,11 +36,11 @@ public class ContractPaymentDetailService {
 		return contractPaymentDetailRepository.findByPaymentId(payment.getId());
 	}
 
-	public Double findTotalAmountByPayment(ContractPayment payment) {
+	public BigDecimal findTotalAmountByPayment(ContractPayment payment) {
 		return contractPaymentDetailRepository.findTotalAmountByPaymentId(payment.getId());
 	}
 
-	public Double findTotalAmountByContractCostAndPaymentStatus(ContractCost type, Item Status) {
+	public BigDecimal findTotalAmountByContractCostAndPaymentStatus(ContractCost type, Item Status) {
 		return contractPaymentDetailRepository.findTotalAmountByContractCostAndPaymentStatus(type, Status);
 	}
 
@@ -65,7 +66,7 @@ public class ContractPaymentDetailService {
 		return contractPaymentDetailRepository.findByContractInvoiceAndPaymentId(contractInvoice, contractPayment.getId());
 	}
 
-	public Double findTotalAmountByContractInvoice(ContractInvoice contractInvoice) {
+	public BigDecimal findTotalAmountByContractInvoice(ContractInvoice contractInvoice) {
 		List<Item> statusList = new ArrayList<Item>();
 		Item requestStatus = new Item();
 		requestStatus.setId(ItemConstants.ITEM_PAYMENT_REQUEST);
@@ -76,7 +77,7 @@ public class ContractPaymentDetailService {
 		Item completedStatus = new Item();
 		completedStatus.setId(ItemConstants.ITEM_PAYMENT_COMPLETED);
 		statusList.add(completedStatus);
-		
+
 		return contractPaymentDetailRepository.findTotalAmountByContractInvoice(contractInvoice,statusList);
 	}
 
@@ -92,37 +93,37 @@ public class ContractPaymentDetailService {
 	public List<ContractPayment> findContractPaymentByInvoice(ContractInvoice contractInvoice) {
 		return contractPaymentDetailRepository.findPaymentByContractInvoice(contractInvoice);
 	}
-	
+
 	public List<ContractPayment> findPaymentByContractCost(ContractCost cost) {
 		return contractPaymentDetailRepository.findPaymentByContractCost(cost);
 	}
-	
-	public Double findTotalTRAmountByContract(Contract contract) {
+
+	public BigDecimal findTotalTRAmountByContract(Contract contract) {
 		Item paymentTerm = new Item();
 		paymentTerm.setId(ItemConstants.ITEM_PAYMENT_TERM_TR);
-		
+
 		Item status = new Item();
 		status.setId(ItemConstants.ITEM_PAYMENT_COMPLETED);
-		
+
 		return contractPaymentDetailRepository.findTotalTRAmountByContract(contract, paymentTerm, status);
 	}
-	
-	public Double findSettleAmountByContract(Contract contract) {
+
+	public BigDecimal findSettleAmountByContract(Contract contract) {
 		List<Item> paymentTerms = new ArrayList<>();
-		
+
 		Item paymentTerm = new Item();
 		paymentTerms.add(paymentTerm);
 		paymentTerm.setId(ItemConstants.ITEM_PAYMENT_TERM_TR);
 		paymentTerm = new Item();
 		paymentTerms.add(paymentTerm);
 		paymentTerm.setId(ItemConstants.ITEM_PAYMENT_TERM_TT);
-		
+
 		Item status = new Item();
 		status.setId(ItemConstants.ITEM_PAYMENT_COMPLETED);
-		
+
 		return contractPaymentDetailRepository.findSettleAmountByContract(contract, paymentTerms, status);
 	}
-	
+
 	public String findResourceRefByPayment(ContractPayment payment){
 		String ref = "";
 		List<Contractresource> resources = new Vector();

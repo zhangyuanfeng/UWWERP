@@ -1,5 +1,6 @@
 package com.bpt.entity.history;
 
+import java.math.BigDecimal;
 import java.util.Date;
 
 import javax.persistence.Column;
@@ -24,9 +25,9 @@ public class LcResourceMappingHistory implements BaseEntityHistory {
 	@GeneratedValue(strategy = GenerationType.AUTO)
 	private Integer id;
 
-	private Double amount;
+	private BigDecimal amount;
 
-	private Double qunatity;
+	private BigDecimal qunatity;
 
 	@Column(name = "lc_id")
 	private Integer letterofcreditId;
@@ -35,10 +36,10 @@ public class LcResourceMappingHistory implements BaseEntityHistory {
 	private Integer resourceId;
 
 	@Column(name = "quantity_positive_tolerance")
-	private Double positiveTolerance;
+	private BigDecimal positiveTolerance;
 
 	@Column(name = "quantity_negative_tolerance")
-	private Double negativeTolerance;
+	private BigDecimal negativeTolerance;
 
 	@Column(name = "provisional_price_calculation")
 	private String provisionalPriceCalculation;
@@ -60,19 +61,19 @@ public class LcResourceMappingHistory implements BaseEntityHistory {
 	@Column(name = "operation_type")
 	private Integer operationType;
 	
-	private Double moisture;
+	private BigDecimal moisture;
 	
 	@Column(name = "provisional_price")
-	private Double provisionalPrice;
+	private BigDecimal provisionalPrice;
 
 	public LcResourceMappingHistory() {
 	}
 
-	public Double getAmount() {
+	public BigDecimal getAmount() {
 		return amount;
 	}
 
-	public void setAmount(Double amount) {
+	public void setAmount(BigDecimal amount) {
 		this.amount = amount;
 	}
 
@@ -84,11 +85,11 @@ public class LcResourceMappingHistory implements BaseEntityHistory {
 		this.id = id;
 	}
 
-	public Double getQunatity() {
+	public BigDecimal getQunatity() {
 		return qunatity;
 	}
 
-	public void setQunatity(Double qunatity) {
+	public void setQunatity(BigDecimal qunatity) {
 		this.qunatity = qunatity;
 	}
 
@@ -108,19 +109,19 @@ public class LcResourceMappingHistory implements BaseEntityHistory {
 		this.resourceId = resourceId;
 	}
 
-	public Double getPositiveTolerance() {
+	public BigDecimal getPositiveTolerance() {
 		return positiveTolerance;
 	}
 
-	public void setPositiveTolerance(Double positiveTolerance) {
+	public void setPositiveTolerance(BigDecimal positiveTolerance) {
 		this.positiveTolerance = positiveTolerance;
 	}
 
-	public Double getNegativeTolerance() {
+	public BigDecimal getNegativeTolerance() {
 		return negativeTolerance;
 	}
 
-	public void setNegativeTolerance(Double negativeTolerance) {
+	public void setNegativeTolerance(BigDecimal negativeTolerance) {
 		this.negativeTolerance = negativeTolerance;
 	}
 
@@ -180,19 +181,19 @@ public class LcResourceMappingHistory implements BaseEntityHistory {
 		this.operationType = operationType;
 	}
 
-	public Double getMoisture() {
+	public BigDecimal getMoisture() {
 		return moisture;
 	}
 
-	public void setMoisture(Double moisture) {
+	public void setMoisture(BigDecimal moisture) {
 		this.moisture = moisture;
 	}
 
-	public Double getProvisionalPrice() {
+	public BigDecimal getProvisionalPrice() {
 		return provisionalPrice;
 	}
 
-	public void setProvisionalPrice(Double provisionalPrice) {
+	public void setProvisionalPrice(BigDecimal provisionalPrice) {
 		this.provisionalPrice = provisionalPrice;
 	}
 

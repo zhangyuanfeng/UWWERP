@@ -229,7 +229,7 @@ public class BLParameter extends CustomComponent {
 			if (text.isEmpty()) {
 				resourceComponent.setValue(null);
 			} else {
-				resourceComponent.setValue(Double.parseDouble(text));
+				resourceComponent.setValue(new BigDecimal(text));
 			}
 			updateDmt(priceIndex, textField);
 
@@ -238,7 +238,7 @@ public class BLParameter extends CustomComponent {
 
 	}
 
-	private TextField buildTextField(Double value) {
+	private TextField buildTextField(BigDecimal value) {
 		TextField textField = new TextField();
 		textField.setEnabled(false);
 		if (value != null) {

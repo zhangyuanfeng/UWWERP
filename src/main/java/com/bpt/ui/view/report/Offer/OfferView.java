@@ -104,7 +104,7 @@ public class OfferView extends CustomComponent implements BaseView {
 		tabsMap.put("Counterparty", String.class.getName());
 		tabsMap.put("ContractResourceRef", String.class.getName());
 		tabsMap.put("Commodity", String.class.getName());
-		tabsMap.put("Quantity", Double.class.getName());
+		tabsMap.put("Quantity", BigDecimal.class.getName());
 		tabsMap.put("Price", String.class.getName());
 		tabsMap.put("OperationUser", String.class.getName());
 		tabsMap.put("OfferDate", Date.class.getName());
@@ -220,9 +220,9 @@ public class OfferView extends CustomComponent implements BaseView {
 				if (tabs != null && tabs.size() > 0) {
 					for (String cp : tabs) {
 						if (dMap.get(cp) != null) {
-							if (dMap.get(cp) instanceof Long || dMap.get(cp) instanceof BigDecimal
-									|| dMap.get(cp) instanceof Double) {
-								cont.getContainerProperty(i, cp).setValue(Double.valueOf(dMap.get(cp).toString()));
+							if (dMap.get(cp) instanceof Long || dMap.get(cp) instanceof Double
+									|| dMap.get(cp) instanceof BigDecimal) {
+								cont.getContainerProperty(i, cp).setValue(new BigDecimal(dMap.get(cp).toString()));
 							} else if (dMap.get(cp) instanceof Timestamp) {
 								Date d=new Date(((Timestamp) dMap.get(cp)).getTime());
 								cont.getContainerProperty(i, cp).setValue(d);

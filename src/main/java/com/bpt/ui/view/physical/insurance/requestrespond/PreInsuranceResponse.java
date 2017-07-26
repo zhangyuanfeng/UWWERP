@@ -1,5 +1,6 @@
 package com.bpt.ui.view.physical.insurance.requestrespond;
 
+import java.math.BigDecimal;
 import java.util.Date;
 
 public class PreInsuranceResponse {
@@ -8,7 +9,7 @@ public class PreInsuranceResponse {
 	private String resourceRef;
 	private String vesselName;
 	private String insuranceCover;
-	private Double insuredAmount;
+	private BigDecimal insuredAmount;
 	private String preInsuranced;
 	private Date createDate;
 	
@@ -42,10 +43,10 @@ public class PreInsuranceResponse {
 	public void setInsuranceCover(String insuranceCover) {
 		this.insuranceCover = insuranceCover;
 	}
-	public Double getInsuredAmount() {
+	public BigDecimal getInsuredAmount() {
 		return insuredAmount;
 	}
-	public void setInsuredAmount(Double insuredAmount) {
+	public void setInsuredAmount(BigDecimal insuredAmount) {
 		this.insuredAmount = insuredAmount;
 	}
 	public String getPreInsuranced() {

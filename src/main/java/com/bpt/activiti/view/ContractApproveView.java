@@ -741,7 +741,7 @@ public class ContractApproveView extends CustomComponent {
 			String name = contract.getPaymentDueDate();
 			String preName = name.substring(0, 2);
 			String lastName = name.substring(2, name.length());
-			;
+			
 			if (preName.equals("LD")) {
 				txt = lastName + " days after B/L Issue Date";
 			} else if (preName.equals("CD")) {
@@ -750,14 +750,19 @@ public class ContractApproveView extends CustomComponent {
 				txt = "Determine the date " + lastName;
 			} else if (preName.equals("BD")) {
 				txt = lastName + " days before Laycan Start";
+			} else if (preName.equals("SD")) {
+				txt = lastName + " days after Vessel Pass SG";
+			} else if (preName.equals("DC")) {
+				txt = lastName + " days after Custom Declaration";
 			}
+			
 		}
 		if (amendContract != null) {
 			if (amendContract.getPaymentDueDate() != null) {
 				String name = amendContract.getPaymentDueDate();
 				String preName = name.substring(0, 2);
 				String lastName = name.substring(2, name.length());
-				;
+				
 				if (preName.equals("LD")) {
 					amendTxt = lastName + " days after B/L Issue Date";
 				} else if (preName.equals("CD")) {
@@ -766,7 +771,12 @@ public class ContractApproveView extends CustomComponent {
 					amendTxt = "Determine the date " + lastName;
 				} else if (preName.equals("BD")) {
 					amendTxt = lastName + " days before Laycan Start";
+				} else if (preName.equals("SD")) {
+					amendTxt = lastName + " days after Vessel Pass SG";
+				} else if (preName.equals("DC")) {
+					amendTxt = lastName + " days after Custom Declaration";
 				}
+				
 			} else {
 				amendTxt = " ";
 			}
@@ -1010,12 +1020,12 @@ public class ContractApproveView extends CustomComponent {
 		Label Tolerance = new Label();
 		Tolerance.setContentMode(ContentMode.HTML);
 
-		txt = "+" + new Double(resourceItem.getTolerancePlus()).toString() + "%/-"
-				+ new Double(resourceItem.getToleranceMinus()).toString() + "%";
+		txt = "+" + resourceItem.getTolerancePlus().toString() + "%/-"
+				+ resourceItem.getToleranceMinus().toString() + "%";
 		amendTxt = "";
 		if (amendResource != null) {
-			amendTxt = "+" + new Double(amendResource.getTolerancePlus()).toString() + "%/-"
-					+ new Double(amendResource.getToleranceMinus()).toString() + "%";
+			amendTxt = "+" + amendResource.getTolerancePlus().toString() + "%/-"
+					+ amendResource.getToleranceMinus().toString() + "%";
 		}
 		Tolerance.setValue(this.getAmend(txt, amendTxt));
 

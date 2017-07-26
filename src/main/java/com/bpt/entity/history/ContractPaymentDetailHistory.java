@@ -1,8 +1,14 @@
 package com.bpt.entity.history;
 
+import java.math.BigDecimal;
 import java.util.Date;
 
-import javax.persistence.*;
+import javax.persistence.Column;
+import javax.persistence.Entity;
+import javax.persistence.GeneratedValue;
+import javax.persistence.GenerationType;
+import javax.persistence.Id;
+import javax.persistence.Table;
 
 import com.bpt.aop.history.BaseEntityHistory;
 import com.bpt.entity.ContractPaymentDetail;
@@ -26,7 +32,7 @@ public class ContractPaymentDetailHistory implements BaseEntityHistory {
 	@Column(name = "contract_invoice_id")
 	private Integer contractInvoiceId;
 
-	private Double amount;
+	private BigDecimal amount;
 
 	@Column(name = "currency")
 	private Integer currencyId;
@@ -72,11 +78,11 @@ public class ContractPaymentDetailHistory implements BaseEntityHistory {
 		this.contractInvoiceId = contractInvoiceId;
 	}
 
-	public Double getAmount() {
+	public BigDecimal getAmount() {
 		return amount;
 	}
 
-	public void setAmount(Double amount) {
+	public void setAmount(BigDecimal amount) {
 		this.amount = amount;
 	}
 

@@ -1,17 +1,30 @@
 package com.bpt.entity;
 
 import java.io.Serializable;
-import javax.persistence.*;
+import java.math.BigDecimal;
+import java.sql.Timestamp;
+import java.util.Date;
+import java.util.Set;
+
+import javax.persistence.Column;
+import javax.persistence.Entity;
+import javax.persistence.FetchType;
+import javax.persistence.GeneratedValue;
+import javax.persistence.GenerationType;
+import javax.persistence.Id;
+import javax.persistence.JoinColumn;
+import javax.persistence.ManyToOne;
+import javax.persistence.NamedQuery;
+import javax.persistence.OneToMany;
+import javax.persistence.Table;
+import javax.persistence.Temporal;
+import javax.persistence.TemporalType;
 
 import com.bpt.aop.history.BaseEntity;
 
-import java.util.Date;
-import java.util.Set;
-import java.sql.Timestamp;
-
 /**
  * The persistent class for the contract_shipment_event database table.
- * 
+ *
  */
 @Entity
 @Table(name = "contract_shipment_event")
@@ -64,13 +77,13 @@ public class ContractShipmentEvent implements Serializable, BaseEntity {
 
 	@Deprecated
 	@Column(name = "demurrage_rate")
-	private Double demurrageRate;
-	
+	private BigDecimal demurrageRate;
+
 	@Column(name = "discharge_rate")
-	private Double dischargeRate;
+	private BigDecimal dischargeRate;
 
 	@Column(name = "insured_amount")
-	private Double insuredAmount;
+	private BigDecimal insuredAmount;
 
 	@ManyToOne(fetch = FetchType.EAGER)
 	@JoinColumn(name = "insurance_cover_id")
@@ -99,20 +112,20 @@ public class ContractShipmentEvent implements Serializable, BaseEntity {
 	@JoinColumn(name = "subevent_type")
 	private Item subeventType;
 
-	
+
 	@ManyToOne(fetch = FetchType.EAGER)
 	@JoinColumn(name = "create_by")
 	private User createBy;
-	
+
 	@Temporal(TemporalType.TIMESTAMP)
 	@Column(name = "discharge_start")
 	private Date dischargeStart;
-	
+
 	@Temporal(TemporalType.TIMESTAMP)
 	@Column(name = "discharge_end")
 	private Date dischargeEnd;
-	
-	
+
+
 	/**
 	 * 附件
 	 */
@@ -226,19 +239,19 @@ public class ContractShipmentEvent implements Serializable, BaseEntity {
 		this.paramenterUpdateNeed = paramenterUpdateNeed;
 	}
 
-	public Double getDemurrageRate() {
+	public BigDecimal getDemurrageRate() {
 		return demurrageRate;
 	}
 
-	public void setDemurrageRate(Double demurrageRate) {
+	public void setDemurrageRate(BigDecimal demurrageRate) {
 		this.demurrageRate = demurrageRate;
 	}
 
-	public Double getInsuredAmount() {
+	public BigDecimal getInsuredAmount() {
 		return insuredAmount;
 	}
 
-	public void setInsuredAmount(Double insuredAmount) {
+	public void setInsuredAmount(BigDecimal insuredAmount) {
 		this.insuredAmount = insuredAmount;
 	}
 
@@ -297,7 +310,7 @@ public class ContractShipmentEvent implements Serializable, BaseEntity {
 	public void setSubeventType(Item subeventType) {
 		this.subeventType = subeventType;
 	}
-	
+
 	public User getCreateBy() {
 		return createBy;
 	}
@@ -306,7 +319,7 @@ public class ContractShipmentEvent implements Serializable, BaseEntity {
 		this.createBy = createBy;
 	}
 
-	
+
 	public Date getDischargeStart() {
 		return dischargeStart;
 	}
@@ -322,14 +335,14 @@ public class ContractShipmentEvent implements Serializable, BaseEntity {
 	public void setDischargeEnd(Date dischargeEnd) {
 		this.dischargeEnd = dischargeEnd;
 	}
-	
-	
 
-	public Double getDischargeRate() {
+
+
+	public BigDecimal getDischargeRate() {
 		return dischargeRate;
 	}
 
-	public void setDischargeRate(Double dischargeRate) {
+	public void setDischargeRate(BigDecimal dischargeRate) {
 		this.dischargeRate = dischargeRate;
 	}
 

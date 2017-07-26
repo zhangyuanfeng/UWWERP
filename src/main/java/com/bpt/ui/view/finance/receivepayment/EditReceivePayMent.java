@@ -1,5 +1,6 @@
 package com.bpt.ui.view.finance.receivepayment;
 
+import java.math.BigDecimal;
 import java.util.List;
 
 import javax.annotation.PostConstruct;
@@ -146,7 +147,7 @@ public class EditReceivePayMent extends Window implements SelectContractAfter{
 		editGrid.addComponent(amountLabel, 4, 0);
 		amount = new TextField();
 		amount.addValidator(
-				new RegexpValidator("^[-+]?[0-9]+(.\\d{0,3})?$", "The Amount is a Double and has 1-3 decimal places."));
+				new RegexpValidator("^[-+]?[0-9]+(.\\d{0,3})?$", "The Amount is a BigDecimal and has 1-3 decimal places."));
 		amount.addStyleName("erp-form-control");
 		amount.setRequired(true);
 		editGrid.addComponent(amount, 5, 0);
@@ -322,7 +323,7 @@ public class EditReceivePayMent extends Window implements SelectContractAfter{
 			contractPayment.setCounterparty((Company) counterPartyBox.getValue());
 
 			if (!amount.getValue().equals(""))
-				contractPayment.setAmount(new Double(amount.getValue()));
+				contractPayment.setAmount(new BigDecimal(amount.getValue()));
 
 			contractPayment.setCurrency((Item) currencyBox.getValue());
 			contractPayment.setBankAccount((BankAccount) accountBox.getValue());
@@ -360,7 +361,7 @@ public class EditReceivePayMent extends Window implements SelectContractAfter{
 			counterPartyBox.setValue(contractPayment.getCounterparty());
 
 		if (contractPayment.getAmount()!=null)
-			amount.setValue(NumberUtils.doubleToString(contractPayment.getAmount()));
+			amount.setValue(contractPayment.getAmount().toString());
 
 		if (contractPayment.getCurrency() != null)
 			currencyBox.setValue(contractPayment.getCurrency());

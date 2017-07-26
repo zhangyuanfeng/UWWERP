@@ -1,5 +1,6 @@
 package com.bpt.ui.view.excel.market;
 
+import java.math.BigDecimal;
 import java.util.List;
 
 import javax.annotation.PostConstruct;
@@ -14,7 +15,6 @@ import com.bpt.service.PriceIndexService;
 import com.bpt.ui.view.BaseView;
 import com.bpt.ui.view.excel.ExcelView;
 import com.bpt.util.NotificationUtil;
-import com.bpt.util.NumberUtils;
 import com.constant.ItemConstants;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.navigator.ViewChangeListener.ViewChangeEvent;
@@ -185,7 +185,7 @@ public class MarketElementManageView extends CustomComponent implements BaseView
 			List<MarketElement> marketList = marketElementService.findListByElementAndPeriod(priceIndex,startDateValue.getValue(),endDateValue.getValue());
 			updatePriceIndex(marketList);
 			//结果元素平均值
-			Double value = null ;
+			BigDecimal value = null ;
 			value = marketElementService.findByElementAndPeriod(priceIndex,startDateValue.getValue(),endDateValue.getValue());
 			updateValue(value);
 
@@ -197,10 +197,10 @@ public class MarketElementManageView extends CustomComponent implements BaseView
 		container.addAll(marketList);
 	}
 	
-	private void updateValue(Double value){
+	private void updateValue(BigDecimal value){
 		if(value == null)
 			averageValue.setValue("");
-		averageValue.setValue(NumberUtils.doubleToString(value));
+		averageValue.setValue(com.bpt.util.FormatUtil.formatBigDecimal(value));
 	}
 
 	private Table buildTable() {
@@ -257,7 +257,7 @@ public class MarketElementManageView extends CustomComponent implements BaseView
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
 				MarketElement elementData = (MarketElement) itemId;
 				if (elementData.getValue() != null) {
-					return new Label(NumberUtils.doubleToString(elementData.getValue()));
+					return new Label(com.bpt.util.FormatUtil.formatBigDecimal(elementData.getValue()));
 				} else
 					return new Label();
 			}

@@ -1,15 +1,23 @@
 package com.bpt.entity;
 
 import java.io.Serializable;
-import javax.persistence.*;
+import java.math.BigDecimal;
+import java.util.Date;
+
+import javax.persistence.Column;
+import javax.persistence.Entity;
+import javax.persistence.GeneratedValue;
+import javax.persistence.GenerationType;
+import javax.persistence.Id;
+import javax.persistence.NamedQuery;
+import javax.persistence.Table;
+import javax.persistence.Transient;
 
 import com.bpt.aop.history.BaseEntity;
 
-import java.util.Date;
-
 /**
  * The persistent class for the place database table.
- * 
+ *
  */
 @Entity
 @Table(name = "tsi_swap")
@@ -25,15 +33,15 @@ public class TSISwap implements Serializable, BaseEntity {
 	private Date date;
 
 	@Column(name = "swap_value")
-	private Double value;
-	
+	private BigDecimal value;
+
 	@Transient
 	private String result;
 
 	public TSISwap() {
 	}
 
-	public TSISwap(Double value, Date date) {
+	public TSISwap(BigDecimal value, Date date) {
 		super();
 		this.value = value;
 		this.date = date;
@@ -47,11 +55,11 @@ public class TSISwap implements Serializable, BaseEntity {
 		this.id = id;
 	}
 
-	public void setValue(Double value) {
+	public void setValue(BigDecimal value) {
 		this.value = value;
 	}
 
-	public Double getValue() {
+	public BigDecimal getValue() {
 		return value;
 	}
 

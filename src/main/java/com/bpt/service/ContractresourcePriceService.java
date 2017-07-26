@@ -40,7 +40,11 @@ public class ContractresourcePriceService {
 		ContractResourcePrice price = contractResourcePriceRepository
 				.findByContractResourceAndComponentNameAndComponentDetailAndPriceType(resource, componentName,
 						componentDetail, priceType);
+		if (price == null)
+			return price;
+		
 		price.addResourcePriceQp(resourcePriceQPRepository.findByContractResourcePrice(price));
+		
 		return price;
 	}
 

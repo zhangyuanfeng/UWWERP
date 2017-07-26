@@ -1,5 +1,6 @@
 package com.bpt.ui.view.finance.tr.search;
 
+import java.math.BigDecimal;
 import java.util.Date;
 
 public class TrustReceiptResponse {
@@ -23,10 +24,10 @@ public class TrustReceiptResponse {
 	private String bankName;
 
 	// 金额
-	private Double amount;
+	private BigDecimal amount;
 
 	// 剩余数量
-	private Double remainingAmt;
+	private BigDecimal remainingAmt;
 
 	// 币种
 	private String currency;
@@ -38,9 +39,9 @@ public class TrustReceiptResponse {
 	private Date expireDate;
 
 	//
-	private Double settledAmt;
+	private BigDecimal settledAmt;
 
-	private Double settlingAmt;
+	private BigDecimal settlingAmt;
 
 	public Integer getJobNo() {
 		return jobNo;
@@ -90,19 +91,19 @@ public class TrustReceiptResponse {
 		this.bankName = bankName;
 	}
 
-	public Double getAmount() {
+	public BigDecimal getAmount() {
 		return amount;
 	}
 
-	public void setAmount(Double amount) {
+	public void setAmount(BigDecimal amount) {
 		this.amount = amount;
 	}
 
-	public Double getRemainingAmt() {
+	public BigDecimal getRemainingAmt() {
 		return remainingAmt;
 	}
 
-	public void setRemainingAmt(Double remainingAmt) {
+	public void setRemainingAmt(BigDecimal remainingAmt) {
 		this.remainingAmt = remainingAmt;
 	}
 
@@ -130,19 +131,19 @@ public class TrustReceiptResponse {
 		this.expireDate = expireDate;
 	}
 
-	public Double getSettledAmt() {
-		return settledAmt == null ? 0D : settledAmt;
+	public BigDecimal getSettledAmt() {
+		return settledAmt == null ? new BigDecimal("0") : settledAmt;
 	}
 
-	public void setSettledAmt(Double settledAmt) {
+	public void setSettledAmt(BigDecimal settledAmt) {
 		this.settledAmt = settledAmt;
 	}
 
-	public Double getSettlingAmt() {
-		return settlingAmt == null ? this.amount - (this.settledAmt == null ? 0D : this.settledAmt) : settlingAmt;
+	public BigDecimal getSettlingAmt() {
+		return settlingAmt == null ? this.amount.subtract(this.settledAmt == null ? new BigDecimal("0") : this.settledAmt) : settlingAmt;
 	}
 
-	public void setSettlingAmt(Double settlingAmt) {
+	public void setSettlingAmt(BigDecimal settlingAmt) {
 		this.settlingAmt = settlingAmt;
 	}
 

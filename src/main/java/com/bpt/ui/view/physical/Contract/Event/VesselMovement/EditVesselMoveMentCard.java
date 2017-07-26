@@ -137,13 +137,7 @@ public class EditVesselMoveMentCard  extends CustomComponent implements ShipSubm
 		else{
 			Item item=(Item) movementTypeValue.getValue();
 			contractShipmentEvent.setSubeventType(item);
-			if(contractShipmentEvent.getDetail()==null){
-				contractShipmentEvent.setDetail(item.getName());
-			}else{
-				StringBuffer buf=new StringBuffer(contractShipmentEvent.getDetail());
-				buf.append("/"+item.getName());
-				contractShipmentEvent.setDetail(buf.toString());
-			}
+			contractShipmentEvent.setDetail(item.getName());
 		}
 		// port
 		if (portValue.getValue() == null || portValue.getValue().equals(""))

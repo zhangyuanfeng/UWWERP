@@ -1,6 +1,7 @@
 package com.bpt.entity;
 
 import java.io.Serializable;
+import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
@@ -22,7 +23,7 @@ import com.bpt.listener.ContractresourceListener;
 
 /**
  * The persistent class for the contractresource database table.
- * 
+ *
  */
 @Entity
 @EntityListeners({ContractresourceListener.class})
@@ -34,7 +35,7 @@ public class Contractresource implements Serializable, BaseEntity {
 	@GeneratedValue(strategy = GenerationType.AUTO)
 	private Integer id;
 
-	private Double quantity;
+	private BigDecimal quantity;
 
 	@ManyToOne(fetch = FetchType.EAGER)
 	@JoinColumn(name = "unit")
@@ -45,7 +46,7 @@ public class Contractresource implements Serializable, BaseEntity {
 	private Item priceUint;
 
 	@Column(name = "balance_qty")
-	private Double balQty;
+	private BigDecimal balQty;
 
 	@ManyToOne(fetch = FetchType.EAGER)
 	@JoinColumn(name = "contract_id")
@@ -56,10 +57,10 @@ public class Contractresource implements Serializable, BaseEntity {
 	private Commodity commodity;
 
 	@Column(name = "tolerance_minus")
-	private Double toleranceMinus;
+	private BigDecimal toleranceMinus;
 
 	@Column(name = "tolerance_plus")
-	private Double tolerancePlus;
+	private BigDecimal tolerancePlus;
 
 	@Column(name = "price_short_form")
 	private String priceDetail;
@@ -72,7 +73,7 @@ public class Contractresource implements Serializable, BaseEntity {
 
 	@Transient
 	private Contractresource counterpartyResource;
-	
+
 	@Column(name = "counterparty_resource")
 	private Integer counterpartyResourceId;
 
@@ -179,11 +180,11 @@ public class Contractresource implements Serializable, BaseEntity {
 		this.id = id;
 	}
 
-	public Double getQuantity() {
+	public BigDecimal getQuantity() {
 		return this.quantity;
 	}
 
-	public void setQuantity(Double quantity) {
+	public void setQuantity(BigDecimal quantity) {
 		this.quantity = quantity;
 	}
 
@@ -203,19 +204,19 @@ public class Contractresource implements Serializable, BaseEntity {
 		this.contract = contract;
 	}
 
-	public Double getToleranceMinus() {
+	public BigDecimal getToleranceMinus() {
 		return toleranceMinus;
 	}
 
-	public void setToleranceMinus(Double toleranceMinus) {
+	public void setToleranceMinus(BigDecimal toleranceMinus) {
 		this.toleranceMinus = toleranceMinus;
 	}
 
-	public Double getTolerancePlus() {
+	public BigDecimal getTolerancePlus() {
 		return tolerancePlus;
 	}
 
-	public void setTolerancePlus(Double tolerancePlus) {
+	public void setTolerancePlus(BigDecimal tolerancePlus) {
 		this.tolerancePlus = tolerancePlus;
 	}
 
@@ -273,11 +274,11 @@ public class Contractresource implements Serializable, BaseEntity {
 		this.currency = currency;
 	}
 
-	public Double getBalQty() {
+	public BigDecimal getBalQty() {
 		return balQty;
 	}
 
-	public void setBalQty(Double balQty) {
+	public void setBalQty(BigDecimal balQty) {
 		this.balQty = balQty;
 	}
 
@@ -440,8 +441,8 @@ public class Contractresource implements Serializable, BaseEntity {
 	public void setDemurrageRate(String demurrageRate) {
 		this.demurrageRate = demurrageRate;
 	}
-	
-	
+
+
 	public Integer getCounterpartyResourceId() {
 		return counterpartyResourceId;
 	}

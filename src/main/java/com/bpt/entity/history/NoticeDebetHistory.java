@@ -1,5 +1,6 @@
 package com.bpt.entity.history;
 
+import java.math.BigDecimal;
 import java.util.Date;
 
 import javax.persistence.Column;
@@ -25,7 +26,7 @@ public class NoticeDebetHistory implements BaseEntityHistory {
 	@Column(name = "counter_party")
 	private Integer counterPartyId;
 
-	private Double amount;
+	private BigDecimal amount;
 
 	@Column(name = "notice_date")
 	private Date noticeDate;
@@ -77,11 +78,11 @@ public class NoticeDebetHistory implements BaseEntityHistory {
 		this.counterPartyId = counterPartyId;
 	}
 
-	public Double getAmount() {
+	public BigDecimal getAmount() {
 		return amount;
 	}
 
-	public void setAmount(Double amount) {
+	public void setAmount(BigDecimal amount) {
 		this.amount = amount;
 	}
 

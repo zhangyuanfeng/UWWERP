@@ -1,6 +1,7 @@
 package com.bpt.entity;
 
 import java.io.Serializable;
+import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -20,7 +21,7 @@ import com.bpt.aop.history.BaseEntity;
 
 /**
  * The persistent class for the price_component database table.
- * 
+ *
  */
 @Entity
 @Table(name = "contractresource_price")
@@ -57,10 +58,10 @@ public class ContractResourcePrice implements Serializable, BaseEntity {
 	private Boolean isFloorPrice;
 
 	@Transient
-	private Double value;
+	private BigDecimal value;
 
 	@Transient
-	private Double totalValue;
+	private BigDecimal totalValue;
 
 	// 用于临时存储增加的priceQp信息
 	@Transient
@@ -69,19 +70,19 @@ public class ContractResourcePrice implements Serializable, BaseEntity {
 	@Transient
 	private String calculateExpress;
 
-	public Double getValue() {
+	public BigDecimal getValue() {
 		return value;
 	}
 
-	public void setValue(Double value) {
+	public void setValue(BigDecimal value) {
 		this.value = value;
 	}
 
-	public Double getTotalValue() {
+	public BigDecimal getTotalValue() {
 		return totalValue;
 	}
 
-	public void setTotalValue(Double totalValue) {
+	public void setTotalValue(BigDecimal totalValue) {
 		this.totalValue = totalValue;
 	}
 

@@ -3,6 +3,7 @@ package com.bpt.ui.view.physical.Contract.Event;
 import java.text.SimpleDateFormat;
 
 import com.bpt.entity.Contractresource;
+import com.bpt.util.NumberUtils;
 import com.constant.StringConstants;
 import com.vaadin.ui.CustomComponent;
 import com.vaadin.ui.GridLayout;
@@ -118,9 +119,9 @@ public class ResourceInfoCard extends CustomComponent {
 		resourceRefValue.setValue(resource.getResourceRef());
 		BrandValue.setValue(resource.getCommodity().getName());
 		contractRefValue.setValue(resource.getContract().getContractId());
-		QuantityValue.setValue(new Double(resource.getQuantity()).toString());
-		Tolerance.setValue("+" + new Double(resource.getTolerancePlus()).toString() + "%/-"
-				+ new Double(resource.getToleranceMinus()).toString() + "%");
+		QuantityValue.setValue(NumberUtils.bigDecimalToString(resource.getQuantity()));
+		Tolerance.setValue("+" + NumberUtils.bigDecimalToString(resource.getTolerancePlus()) + "%/-"
+				+ NumberUtils.bigDecimalToString(resource.getToleranceMinus()) + "%");
 
 		if (resource.getLaycanStartDate() != null)
 			laycanStartDateValue.setValue(fomater.format(resource.getLaycanStartDate()));

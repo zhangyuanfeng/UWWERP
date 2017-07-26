@@ -1,5 +1,6 @@
 package com.bpt.activiti.view;
 
+import java.math.BigDecimal;
 import java.text.DecimalFormat;
 import java.text.SimpleDateFormat;
 import java.util.HashSet;
@@ -10,6 +11,7 @@ import java.util.StringJoiner;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 import org.springframework.stereotype.Component;
+
 import com.bpt.configure.FtpSource;
 import com.bpt.entity.ContractEventFile;
 import com.bpt.entity.ContractInvoice;
@@ -27,8 +29,6 @@ import com.bpt.ui.view.physical.Contract.Invoice.InvoiceRefresh;
 import com.bpt.ui.view.physical.Contract.Invoice.ViewContractInvoiceWindow;
 import com.bpt.ui.view.physical.Contract.Payment.template.ContractPaymentTemplate;
 import com.bpt.ui.view.physical.Contract.Payment.template.ContractPaymentWordTemplate;
-import com.bpt.util.NumberUtils;
-import com.constant.ItemConstants;
 import com.constant.ItemEnum;
 import com.constant.StringConstants;
 import com.vaadin.data.util.BeanItemContainer;
@@ -45,9 +45,9 @@ import com.vaadin.ui.HorizontalLayout;
 import com.vaadin.ui.Label;
 import com.vaadin.ui.Panel;
 import com.vaadin.ui.Table;
+import com.vaadin.ui.Table.ColumnGenerator;
 import com.vaadin.ui.UI;
 import com.vaadin.ui.VerticalLayout;
-import com.vaadin.ui.Table.ColumnGenerator;
 
 @SuppressWarnings("serial")
 @Component
@@ -396,11 +396,14 @@ public class PaymentApproveView extends CustomComponent implements InvoiceRefres
 			List<ContractInvoiceDetail> contractInvoiceDetails = contractInvoiceDetailService.findByContractInvoice(contractPaymentDetail.getContractInvoice());
 			for(ContractInvoiceDetail contractInvoiceDetail:contractInvoiceDetails){
 				if(contractInvoiceDetail.getContractCost().getContractresource()!=null){
-					Contractresource tmp = contractInvoiceDetail.getContractCost().getContractresource();
+					Contractresource tmp;
+					if(contractInvoiceDetail.getContractCost().getContractresource().getCounterpartyResource()!=null)
+						tmp = contractInvoiceDetail.getContractCost().getContractresource().getCounterpartyResource();
+					else
+						tmp = contractInvoiceDetail.getContractCost().getContractresource();
 					
 					if (!resourceNoSet.contains(tmp.getResourceRef())) {
 						resourceNoSet.add(tmp.getResourceRef());
-						
 					}
 					
 					// 货种-LC
@@ -529,7 +532,7 @@ public class PaymentApproveView extends CustomComponent implements InvoiceRefres
 			Label counterParty = new Label(paymentDetail.getContractInvoice().getCounterpartyId().getCompanyCode());
 			Label amount = new Label(df.format(paymentDetail.getContractInvoice().getAmount()));
 
-			Double payment = contractPaymentDetailService
+			BigDecimal payment = contractPaymentDetailService
 					.findTotalAmountByContractInvoice(paymentDetail.getContractInvoice());
 			Label currency = new Label(paymentDetail.getContractInvoice().getCurrency().getName());
 			Label payAmount = new Label(df.format(paymentDetail.getAmount()));

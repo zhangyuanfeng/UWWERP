@@ -1,5 +1,6 @@
 package com.bpt.ui.view.finance.payment;
 
+import java.math.BigDecimal;
 import java.text.DecimalFormat;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
@@ -243,7 +244,7 @@ public class UpdatePayMentWindow extends Window {
 		gridLayout.addComponent(estimatePaymentDateValue, 1, 3);
 
 		// Payment Date
-		Label PaymentDate = new Label(StringConstants.Payment_Date);
+		Label PaymentDate = new Label(StringConstants.Receive_Date);
 		PaymentDate.addStyleName("erp-control-label");
 		PaymentDateValue = new Label();
 		PaymentDateValue.addStyleName("erp-form-control");
@@ -373,7 +374,7 @@ public class UpdatePayMentWindow extends Window {
 		accountBox.addStyleName("erp-form-control");
 		grid.addComponent(accountBox, 5, 0);
 
-		Label PaymentDate = new Label(StringConstants.Payment_Date);
+		Label PaymentDate = new Label(StringConstants.Receive_Date);
 		PaymentDate.addStyleName("erp-form-label");
 		paymentDateField = new DateField();
 		paymentDateField.addStyleName("erp-form-control");
@@ -399,7 +400,7 @@ public class UpdatePayMentWindow extends Window {
 		grid.addComponent(trMixValue, 5, 1);
 		
 		trMixValue.addValidator(new RegexpValidator("^[-+]?[0-9]+(.\\d{0,3})?$",
-				"The TR Mix is a Double and has 1-3 decimal places."));
+				"The TR Mix is a BigDecimal and has 1-3 decimal places."));
 
 		trMixValue.addValueChangeListener(e -> {
 			try {
@@ -528,7 +529,7 @@ public class UpdatePayMentWindow extends Window {
 				trustReceipt.setCreateDate(new Date());
 				Item trStatus = itemService.findById(165);
 				trustReceipt.setStatus(trStatus);
-				   trustReceipt.setAmount(new Double(trMixValue.getValue()));
+				   trustReceipt.setAmount(new BigDecimal(trMixValue.getValue()));
 				trustReceipt.setLetterOfCredit(contractPayment.getLc());				
 				trustReceiptService.save(trustReceipt);
 			}
@@ -554,11 +555,11 @@ public class UpdatePayMentWindow extends Window {
 		    	NotificationUtil.error("TR Mix can not be null");
 		    	return false;
 		    }
-		    if(new Double(trMixValue.getValue()).intValue()<=0){
+		    if(new BigDecimal(trMixValue.getValue()).intValue()<=0){
 		    	NotificationUtil.error("TR Mix can not be less than or equals zero");
 		    	return false;
 		    }
-		    if(new Double(trMixValue.getValue()).intValue()>contractPayment.getAmount()){
+		    if(new BigDecimal(trMixValue.getValue()).compareTo(contractPayment.getAmount())>0){
 		    	NotificationUtil.error("TR Mix can not be greater than the amount of this payment");
 		    	return false;
 		    }
@@ -626,8 +627,8 @@ public class UpdatePayMentWindow extends Window {
 			Label counterParty = new Label(paymentDetail.getContractInvoice().getCounterpartyId().getCompanyCode());
 			Label amount = new Label(decimalFormat.format(paymentDetail.getContractInvoice().getAmount()));
 
-			Double payment = contractPaymentDetailService
-					.findTotalAmountByContractInvoice(paymentDetail.getContractInvoice());
+//			BigDecimal payment = contractPaymentDetailService
+//					.findTotalAmountByContractInvoice(paymentDetail.getContractInvoice());
 			Label currency = new Label(paymentDetail.getContractInvoice().getCurrency().getName());
 			Label payAmount = new Label(decimalFormat.format(paymentDetail.getAmount()));
 			Label invoiceId = new Label(paymentDetail.getContractInvoice().getId().toString());

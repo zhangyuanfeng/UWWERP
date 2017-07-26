@@ -27,7 +27,7 @@ import com.vaadin.ui.Label;
 public class NumberLabel extends Label {
 	
 	/**
-	 * 支持:Short, Integer, Float, Double
+	 * 支持:Short, Integer, Float, Double,BigDecimal
 	 */
 	private Class<?> classType = Double.class;
 	/**
@@ -123,6 +123,11 @@ public class NumberLabel extends Label {
     public NumberLabel(Double content) {
     	this(content, Double.class, 2, true, true);
     }
+    public NumberLabel(BigDecimal content) {
+    	this(content, BigDecimal.class, 2, true, true);
+    }
+    
+    
     /**
      * 支持:Short, Integer
      * @param content
@@ -285,12 +290,20 @@ public class NumberLabel extends Label {
 			BigDecimal num = new BigDecimal(0);
 			if (classType == Float.class)
 				num = new BigDecimal(content.floatValue());
+			else if(classType == Double.class)
+				num = new BigDecimal(content.doubleValue());
 			else
 				num = new BigDecimal(content.doubleValue());
-
+			
 			int scale = getPrecision(num);
-
-			String str = formatForSet(num.setScale(scale, BigDecimal.ROUND_HALF_UP).toString());
+			
+			
+			String str;
+			if(content.getClass()== BigDecimal.class){
+				str = ((BigDecimal) content).setScale(precision, BigDecimal.ROUND_HALF_UP).toString();
+			}else{
+				str = formatForSet(num.setScale(precision, BigDecimal.ROUND_HALF_UP).toString());
+			}
 			super.setValue(str);
 		}
     

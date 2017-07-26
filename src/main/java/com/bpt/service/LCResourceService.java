@@ -1,7 +1,9 @@
 package com.bpt.service;
 
+import java.math.BigDecimal;
 import java.util.Date;
 import java.util.List;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -44,18 +46,18 @@ public class LCResourceService {
 		issued.setId(ItemConstants.ITEM_Bank_Issued);
 		return lcResourceRepository.findIssuedLCByContract(contract, issued);
 	}
-	
+
 	public List<Letterofcredit> findIssuedLCByContractAndRequestDateBefore(Contract contract, Date date){
 		Item issued = new Item();
 		issued.setId(ItemConstants.ITEM_Bank_Issued);
 		return lcResourceRepository.findIssuedLCByContract(contract, issued);
 	}
 
-	public Double findTotalAmountByLC(Letterofcredit lc) {
+	public BigDecimal findTotalAmountByLC(Letterofcredit lc) {
 		return lcResourceRepository.findTotalAmountByLC(lc);
 	}
 
-	public Double findTotalAmountByLCAndContract(Letterofcredit lc, Contract contract) {
+	public BigDecimal findTotalAmountByLCAndContract(Letterofcredit lc, Contract contract) {
 		return lcResourceRepository.findTotalAmountByLCAndContract(lc, contract);
 	}
 
@@ -71,11 +73,11 @@ public class LCResourceService {
 		lcResourceRepository.deleteByLetterofcredit(lc);
 	}
 
-	public Double findTotalAmountByLCAndResource(List<Item> lcstatus, Contractresource resource) {
+	public BigDecimal findTotalAmountByLCAndResource(List<Item> lcstatus, Contractresource resource) {
 		return lcResourceRepository.findTotalAmountByLCAndResource(lcstatus, resource);
 	}
 
-	public Double findTotalAmountByLCAndResourceAndLC(List<Item> lcstatus, Contractresource resource,
+	public BigDecimal findTotalAmountByLCAndResourceAndLC(List<Item> lcstatus, Contractresource resource,
 			Letterofcredit lc) {
 		return lcResourceRepository.findTotalAmountByLCAndResourceAndLC(lcstatus, resource, lc);
 	}

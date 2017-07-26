@@ -1,5 +1,6 @@
 package com.bpt.ui.view.finance.receivepayment;
 
+import java.math.BigDecimal;
 import java.util.Date;
 import java.util.List;
 
@@ -149,7 +150,7 @@ public class ReceivePayMentWindow extends Window implements SelectContractAfter 
 		amount = new TextField();
 		amount.setRequiredError("Amount can not be null");
 		amount.addValidator(
-				new RegexpValidator("^[-+]?[0-9]+(.\\d{0,3})?$", "The Amount is a Double and has 1-3 decimal places."));
+				new RegexpValidator("^[-+]?[0-9]+(.\\d{0,3})?$", "The Amount is a BigDecimal and has 1-3 decimal places."));
 		amount.addStyleName("erp-form-control");
 		amount.setRequired(true);
 		editGrid.addComponent(amount, 5, 0);
@@ -384,7 +385,7 @@ public class ReceivePayMentWindow extends Window implements SelectContractAfter 
 				bankBox.validate();
 				accountBox.validate();
 				paymentDate.validate();
-				contractIdBox.validate();
+//				contractIdBox.validate();
 				modeBox.validate();
 			} catch (InvalidValueException e2) {
 				NotificationUtil.error(e2.getMessage());
@@ -395,7 +396,7 @@ public class ReceivePayMentWindow extends Window implements SelectContractAfter 
 				bankBox.setValidationVisible(true);
 				accountBox.setValidationVisible(true);
 				paymentDate.setValidationVisible(true);
-				contractIdBox.setValidationVisible(true);
+//				contractIdBox.setValidationVisible(true);
 				modeBox.setValidationVisible(true);
 				
 				submitBtn.setEnabled(true);
@@ -410,7 +411,7 @@ public class ReceivePayMentWindow extends Window implements SelectContractAfter 
 			contractPayment.setCounterparty((Company) counterPartyBox.getValue());
 
 			if (!amount.getValue().equals(""))
-				contractPayment.setAmount(new Double(amount.getValue()));
+				contractPayment.setAmount(new BigDecimal(amount.getValue()));
 
 			contractPayment.setCurrency((Item) currencyBox.getValue());
 
@@ -432,7 +433,7 @@ public class ReceivePayMentWindow extends Window implements SelectContractAfter 
 
 			Item ig = (Item) modeBox.getValue();
 			contractPayment.setPaymentTerm(ig);
-			contractPayment.setContractId(((Contract) contractIdBox.getValue()).getId());
+//			contractPayment.setContractId(((Contract) contractIdBox.getValue()).getId());
 
 			contractPaymentService.save(contractPayment);
 

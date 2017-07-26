@@ -204,7 +204,7 @@ public class CostSearch extends CustomComponent {
 				browseBtn.addClickListener(e -> {
 					ContractCost contractCost = contractCostService.findById(costResponse.getCostId());
 					if (contractCost.getCostType().getItemGroup().getId() == ItemConstants.GROUP_COMODITY_COST_TYPE) {
-						ComodityCostWindows browseContractCostWindow = new ComodityCostWindows(context);
+						ComodityCostWindows browseContractCostWindow = context.getBean(ComodityCostWindows.class);
 						browseContractCostWindow.initData(contractCost);
 						UI.getCurrent().addWindow(browseContractCostWindow);
 					} else if (contractCost.getCostType().getItemGroup()

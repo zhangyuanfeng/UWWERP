@@ -36,6 +36,7 @@ import com.bpt.service.ContractCostDetailService;
 import com.bpt.service.ContractInvoiceDetailService;
 import com.bpt.service.ContractInvoiceOffsetService;
 import com.bpt.service.ContractShipmentEventService;
+import com.bpt.service.ContractresourcePriceService;
 import com.bpt.service.ResourceComponentService;
 import com.bpt.util.NumberUtils;
 import com.bpt.util.ObjectUtils;
@@ -58,6 +59,9 @@ public class ApproveFile {
 	private ResourceComponentService resourceComponentService;
 	@Autowired
 	private ContractInvoiceOffsetService contractInvoiceOffsetService;
+
+	@Autowired
+	private ContractresourcePriceService contractresourcePriceService;
 	
 	public Map<String, Object> getConfig(ContractInvoice invoice) {
 
@@ -65,7 +69,6 @@ public class ApproveFile {
 		Map<String, Object> map = new HashMap<>();
 
 		SimpleDateFormat sdf = new SimpleDateFormat("yyyy/MM/d");
-		DecimalFormat df = new DecimalFormat("##############0.00###");
 
 		// 主项
 		Map<String, String> main = new HashMap<>();
@@ -263,8 +266,8 @@ public class ApproveFile {
 		if (contractresource.getPriceUint() != null)
 			main.put("${priceUint}", StringUtils.ObjectToString(contractresource.getPriceUint().getName()));
 
-		Double amount = invoice.getAmount() == null ? 0D : invoice.getAmount();
-		main.put("${grossValue}", df.format(amount));
+		BigDecimal amount = invoice.getAmount();
+		main.put("${grossValue}", NumberUtils.toString(amount, "#0.00###"));
 
 		// Cost
 		List<Map<String, String>> costTmpList = new ArrayList<>();
@@ -297,30 +300,30 @@ public class ApproveFile {
 				if (contractCost.getPaymentRole() != null)
 					cRole = StringUtils.ObjectToString(contractCost.getPaymentRole().getName());
 
-				Double amountOdd = contractCost.getPayedAmount() == null ? 0D : contractCost.getPayedAmount();
+				BigDecimal amountOdd = contractCost.getPayedAmount() == null ? new BigDecimal(0) : contractCost.getPayedAmount();
 
 				if (contractCost.getCostType() != null && contractCost.getCostType().getItemGroup() != null
 						&& contractCost.getCostType().getItemGroup()
 								.getId() == ItemConstants.GROUP_COMODITY_COST_TYPE) {
-					partShipmentValue = partShipmentValue.add(new BigDecimal(amountOdd));
+					partShipmentValue = partShipmentValue.add(amountOdd);
 
-					Double amountTmp = contractCost.getAmount() == null ? 0D : contractCost.getAmount();
+					BigDecimal amountTmp = contractCost.getAmount() == null ? new BigDecimal(0) : contractCost.getAmount();
 					if (iRole.equals(cRole))
-						totalShipmentValue = totalShipmentValue.add(new BigDecimal(amountTmp));
+						totalShipmentValue = totalShipmentValue.add(amountTmp);
 					else
-						totalShipmentValue = totalShipmentValue.subtract(new BigDecimal(amountTmp));
+						totalShipmentValue = totalShipmentValue.subtract(amountTmp);
 				} else {
 					Map<String, String> tmp = new HashMap<String, String>();
 					costTmpList.add(tmp);
 
 					tmp.put("${costCenter}", type + " " + costCenter);
-					tmp.put("${costAmount}", df.format(amountOdd));
+					tmp.put("${costAmount}", NumberUtils.toString(amountOdd, "#0.00###"));
 				}
 				
 				if (iRole.equals(cRole)) {
-					costAmount = costAmount.add(new BigDecimal(amountOdd)).setScale(2, BigDecimal.ROUND_HALF_UP);
+					costAmount = costAmount.add(amountOdd).setScale(2, BigDecimal.ROUND_HALF_UP);
 				} else {
-					costAmount = costAmount.subtract(new BigDecimal(amountOdd)).setScale(2, BigDecimal.ROUND_HALF_UP);
+					costAmount = costAmount.subtract(amountOdd).setScale(2, BigDecimal.ROUND_HALF_UP);
 				}
 			}
 		}
@@ -338,10 +341,10 @@ public class ApproveFile {
 		else
 			costTmp.put("${costCenter}", "100PCT OF SHIPMENT VALUEE");
 
-		costTmp.put("${costAmount}", df.format(totalShipmentValue));
+		costTmp.put("${costAmount}", NumberUtils.toString(totalShipmentValue, "#0.00###"));
 
-		main.put("${totalShipmentValue}", df.format(totalShipmentValue));
-		main.put("${cargoValue}", df.format(totalShipmentValue.setScale(2, BigDecimal.ROUND_HALF_UP)));
+		main.put("${totalShipmentValue}", NumberUtils.toString(totalShipmentValue, "#0.00###"));
+		main.put("${cargoValue}", NumberUtils.toString(totalShipmentValue, "#0.00###"));
 
 		// **PCT OF SHIPMENT VALUE
 		BigDecimal partShipmentPCT = new BigDecimal(0);
@@ -369,7 +372,7 @@ public class ApproveFile {
 			else 
 */				costTmp.put("${costCenter}", partShipmentPCT.toString() + "PCT OF SHIPMENT VALUE");
 			
-			costTmp.put("${costAmount}", df.format(partShipmentValue));
+			costTmp.put("${costAmount}", NumberUtils.toString(partShipmentValue, "#0.00###"));
 		}
 		
 		// Cost Total Amount
@@ -377,13 +380,13 @@ public class ApproveFile {
 		costTmpList.add(costTmp);
 		
 		costTmp.put("${costCenter}", "Cost Total Amount");
-		costTmp.put("${costAmount}", df.format(costAmount));
+		costTmp.put("${costAmount}", NumberUtils.toString(costAmount, "#0.00###"));
 			
 		// Offset Invoice
 		List<Map<String, String>> offsetTmpList = new ArrayList<>();
 		map.put("offsetInvoiceList", offsetTmpList);
 
-		BigDecimal balanceAmount = new BigDecimal(amount);
+		BigDecimal balanceAmount = amount;
 
 		List<ContractInvoiceOffset> offsetList = contractInvoiceOffsetService.findByContractInvoice(invoice);
 		BigDecimal offsetAmount = new BigDecimal(0);
@@ -400,7 +403,7 @@ public class ApproveFile {
 				else
 					type = "Offset Invoice";
 
-				Double amountLess = link.getAmount() == null ? 0D : link.getAmount();
+				BigDecimal amountLess = link.getAmount() == null ? new BigDecimal("0"): link.getAmount();
 
 				Map<String, String> tmp = new HashMap<String, String>();
 				offsetTmpList.add(tmp);
@@ -408,9 +411,9 @@ public class ApproveFile {
 				// tmp.put("${offsetInvoiceRef}", type + " " +
 				// StringUtils.ObjectToString(link.getInvoiceRef()));
 				tmp.put("${offsetInvoiceRef}", type);
-				tmp.put("${offsetInvoiceValue}", df.format(amountLess));
+				tmp.put("${offsetInvoiceValue}", NumberUtils.toString(amountLess, "#0.00###"));
 
-				offsetAmount = offsetAmount.add(new BigDecimal(amountLess));
+				offsetAmount = offsetAmount.add(amountLess);
 			}
 		}
 
@@ -418,10 +421,12 @@ public class ApproveFile {
 		offsetTmpList.add(offsetTmp);
 
 		offsetTmp.put("${offsetInvoiceRef}", "Offset Total Amount");
-		offsetTmp.put("${offsetInvoiceValue}", df.format(offsetAmount));
+		offsetTmp.put("${offsetInvoiceValue}", NumberUtils.toString(offsetAmount, "#0.00###"));
 
 		balanceAmount = costAmount.add(offsetAmount);
-		main.put("${balanceAmount}", df.format(balanceAmount.doubleValue()));
+
+		main.put("${balanceAmount}", NumberUtils.toString(balanceAmount, "#0.00###"));
+
 		
 		// 计算Price
 		unitPrice(contractresource, componentNameList, main);
@@ -513,7 +518,7 @@ public class ApproveFile {
 			return;
 
 		// 记录参数值
-		List<List<Double>> arrList = new ArrayList<>();
+		List<List<BigDecimal>> arrList = new ArrayList<>();
 		// 记录参数类型
 		List<List<Integer>> mrkList = new ArrayList<>();
 		// Map<code, index>
@@ -562,15 +567,15 @@ public class ApproveFile {
 
 			String code = listName + "#" + component.getPriceComponent().getComponentCode();
 
-			double value = component.getValue() == null ? 0D : component.getValue().doubleValue();
+			BigDecimal value = component.getValue() == null ? new BigDecimal("0") : component.getValue();
 
-			List<Double> arr = null;
+			List<BigDecimal> arr = null;
 			List<Integer> mrk = null;
 			if (count.containsKey(code)) {
 				arr = arrList.get(count.get(code));
 				mrk = mrkList.get(count.get(code));
 			} else {
-				arr = new ArrayList<Double>();
+				arr = new ArrayList<BigDecimal>();
 				arrList.add(arr);
 				mrk = new ArrayList<Integer>();
 				mrkList.add(mrk);
@@ -597,12 +602,12 @@ public class ApproveFile {
 		String contractCode = "";
 		int contractIndex = 0;
 
-		List<Double> contractArr = null;
+		List<BigDecimal> contractArr = null;
 		List<Integer> contractMrk = null;
 
 		// 循环计数
 		index = 0;
-		for (List<Double> arr : arrList) {
+		for (List<BigDecimal> arr : arrList) {
 			// name + "#" + componentCode();
 			String code = key.get(index);
 			
@@ -836,7 +841,7 @@ public class ApproveFile {
 				if (!map.containsKey(key))
 					return false;
 				
-				if (NumberUtils.parseDouble(value.get(key)) != NumberUtils.parseDouble(map.get(key)))
+				if (value.get(key).equalsIgnoreCase(map.get(key)))
 					return false;
 				
 				countMap ++;	
@@ -883,7 +888,7 @@ public class ApproveFile {
 	 * @param mrk
 	 * @return
 	 */
-	protected BigDecimal[] average(List<Double> arr, List<Integer> mrk) {
+	protected BigDecimal[] average(List<BigDecimal> arr, List<Integer> mrk) {
 		BigDecimal aveLP = new BigDecimal(0);
 		BigDecimal aveCIQ = new BigDecimal(0);
 		BigDecimal aveStt = new BigDecimal(0);
@@ -903,19 +908,19 @@ public class ApproveFile {
 		for (int i = 0; i < arr.size(); i++) {
 			switch (mrk.get(i)) {
 			case 1:
-				sumLP = sumLP.add(new BigDecimal(arr.get(i)));
+				sumLP = sumLP.add(arr.get(i));
 				countLP++;
 				break;
 			case 2:
-				sumCIQ = sumCIQ.add(new BigDecimal(arr.get(i)));
+				sumCIQ = sumCIQ.add(arr.get(i));
 				countCIQ++;
 				break;
 			case 3:
-				sumStt = sumStt.add(new BigDecimal(arr.get(i)));
+				sumStt = sumStt.add(arr.get(i));
 				countStt++;
 				break;
 			case 4:
-				sum = sum.add(new BigDecimal(arr.get(i)));
+				sum = sum.add(arr.get(i));
 				count++;
 				break;
 			default:
@@ -948,7 +953,7 @@ public class ApproveFile {
 		
 		// This is the contract invoice.
 		if (ObjectUtils.isEmpty(componentNameList)) {
-			Double amount = NumberUtils.parseDouble(main.get("${totalShipmentValue}"));
+			BigDecimal amount = new BigDecimal(main.get("${totalShipmentValue}"));
 			
 			String uint = "";
 			if (contractresource.getUint() != null) {
@@ -960,12 +965,12 @@ public class ApproveFile {
 			if (uint.toLowerCase().equals("dmt")) {
 				BigDecimal quantityDry = new BigDecimal(0);
 				if (contractresource.getQuantity() != null)
-					quantityDry = new BigDecimal(contractresource.getQuantity());
+					quantityDry = contractresource.getQuantity();
 				
 				main.put("${quantityDry}", quantityDry.toString());
 				
 				if (quantityDry.compareTo(new BigDecimal(0)) > 0) {
-					BigDecimal price = new BigDecimal(amount);
+					BigDecimal price = amount;
 					price = price.divide(quantityDry, 2, BigDecimal.ROUND_HALF_UP);
 					
 					main.put("${unitPrice}", price.toString());
@@ -973,12 +978,12 @@ public class ApproveFile {
 			} else {
 				BigDecimal quantity = new BigDecimal(0);
 				if (contractresource.getQuantity() != null)
-					quantity = new BigDecimal(contractresource.getQuantity());
+					quantity = contractresource.getQuantity();
 				
 				main.put("${quantity}", quantity.toString());
 				
 				if (quantity.compareTo(new BigDecimal(0)) > 0) {
-					BigDecimal price = new BigDecimal(amount);
+					BigDecimal price = amount;
 					price = price.divide(quantity, 2, BigDecimal.ROUND_HALF_UP);
 					
 					main.put("${unitPrice}", price.toString());
@@ -1004,15 +1009,15 @@ public class ApproveFile {
 						continue ;
 					
 					String componentCode = component.getPriceComponent().getComponentCode();
-					Double value = component.getValue() == null ? 0D : component.getValue();
+					BigDecimal value = component.getValue() == null ? new BigDecimal("0") : component.getValue();
 					if (componentCode.toLowerCase().equals("dmt")) {
 						quantityDry = quantityDry
-								.add(new BigDecimal(value))
+								.add(value)
 								.setScale(5, BigDecimal.ROUND_HALF_UP);
 					} else if (componentCode.toLowerCase().equals("wmt")) {
 						// WMT MT
 						quantity = quantity
-								.add(new BigDecimal(value))
+								.add(value)
 								.setScale(5, BigDecimal.ROUND_HALF_UP);
 					}
 				}
@@ -1024,17 +1029,17 @@ public class ApproveFile {
 		
 		// 计算 Unit Price
 		String uint = StringUtils.ObjectToString(main.get("${priceUint}"));
-		Double amount = NumberUtils.parseDouble(main.get("${totalShipmentValue}"));
+		BigDecimal amount = new BigDecimal(main.get("${totalShipmentValue}"));
 		if (uint.toLowerCase().equals("dmt")) {
 			if (quantityDry.compareTo(new BigDecimal(0)) > 0) {
-				BigDecimal price = new BigDecimal(amount);
+				BigDecimal price = amount;
 				price = price.divide(quantityDry, 2, BigDecimal.ROUND_HALF_UP);
 				
 				main.put("${unitPrice}", price.toString());
 			}
 		} else {
 			if (quantity.compareTo(new BigDecimal(0)) > 0) {
-				BigDecimal price = new BigDecimal(amount);
+				BigDecimal price = amount;
 				price = price.divide(quantity, 2, BigDecimal.ROUND_HALF_UP);
 				
 				main.put("${unitPrice}", price.toString());

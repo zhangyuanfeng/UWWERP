@@ -1,13 +1,24 @@
 package com.bpt.entity;
 
 import java.io.Serializable;
-import javax.persistence.*;
+import java.math.BigDecimal;
+
+import javax.persistence.Column;
+import javax.persistence.Entity;
+import javax.persistence.FetchType;
+import javax.persistence.GeneratedValue;
+import javax.persistence.GenerationType;
+import javax.persistence.Id;
+import javax.persistence.JoinColumn;
+import javax.persistence.ManyToOne;
+import javax.persistence.NamedQuery;
+import javax.persistence.Table;
 
 import com.bpt.aop.history.BaseEntity;
 
 /**
  * The persistent class for the company database table.
- * 
+ *
  */
 @Entity
 @Table(name = "contract_invoice_offset")
@@ -28,7 +39,7 @@ public class ContractInvoiceOffset implements Serializable, BaseEntity {
 	@JoinColumn(name = "link_invoice_id")
 	private ContractInvoice linkContractInvoice;
 
-	private Double amount;
+	private BigDecimal amount;
 
 	public Integer getId() {
 		return id;
@@ -54,11 +65,11 @@ public class ContractInvoiceOffset implements Serializable, BaseEntity {
 		this.linkContractInvoice = linkContractInvoice;
 	}
 
-	public Double getAmount() {
+	public BigDecimal getAmount() {
 		return amount;
 	}
 
-	public void setAmount(Double amount) {
+	public void setAmount(BigDecimal amount) {
 		this.amount = amount;
 	}
 

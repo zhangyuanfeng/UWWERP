@@ -169,7 +169,7 @@ public class BuyInsuranceWindow extends Window {
 		ratioValue.setRequired(true);
 		ratioValue.setRequiredError("Ratio can not be null.");
 		ratioValue.addValidator(
-				new RegexpValidator("^[-+]?[0-9]+(.\\d{0,3})?$", "The Amount is a Double and has 1-3 decimal places."));
+				new RegexpValidator("^[-+]?[0-9]+(.\\d{0,3})?$", "The Amount is a BigDecimal and has 1-3 decimal places."));
 		Label symbol = new Label("%");
 		ratioLayout.addComponent(symbol);
 		ratioLayout.setComponentAlignment(symbol, Alignment.MIDDLE_LEFT);
@@ -299,8 +299,8 @@ public class BuyInsuranceWindow extends Window {
 			if (resourceInvoiceValue.getValue() != null) {
 				insurance.setInvoice((ContractInvoice) resourceInvoiceValue.getValue());
 			}
-			insurance.setRatio(NumberUtils.parseDouble(ratioValue.getValue()));
-			insurance.setFee(NumberUtils.parseDouble(feeValue.getValue()));
+			insurance.setRatio(new BigDecimal(ratioValue.getValue()));
+			insurance.setFee(new BigDecimal(feeValue.getValue()));
 			insurance.setPaymentDate(paymentDateValue.getValue());
 			insurance.setStatus((Item) statusValue.getValue());
 
@@ -316,8 +316,8 @@ public class BuyInsuranceWindow extends Window {
 		if (resourceInvoiceValue.getValue() != null) {
 			ContractInvoice  invoice = (ContractInvoice) resourceInvoiceValue.getValue();
 			BigDecimal amount_bd = new BigDecimal(0);
-			if (invoice.getAmount() != null && new BigDecimal(invoice.getAmount()).compareTo(new BigDecimal(0)) > 0) {
-				amount_bd = new BigDecimal(invoice.getAmount());
+			if (invoice.getAmount() != null && invoice.getAmount().compareTo(new BigDecimal(0)) > 0) {
+				amount_bd = invoice.getAmount();
 			} else {
 				return "0.0";
 			}
@@ -334,7 +334,7 @@ public class BuyInsuranceWindow extends Window {
 					.divide(new BigDecimal(100), 2, BigDecimal.ROUND_HALF_UP);
 			
 			DecimalFormat df = new DecimalFormat("###############0.0####");
-			fee_s = df.format(fee.doubleValue());
+			fee_s = df.format(fee);
 		}
 
 		return fee_s;

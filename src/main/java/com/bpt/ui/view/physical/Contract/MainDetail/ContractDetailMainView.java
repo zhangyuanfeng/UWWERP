@@ -75,6 +75,7 @@ import com.bpt.service.UserService;
 import com.bpt.ui.component.ERPPanel;
 import com.bpt.ui.component.MessageBox;
 import com.bpt.ui.view.physical.Contract.ContractView;
+import com.bpt.util.FormatUtil;
 import com.bpt.util.FtpFileReceiver;
 import com.bpt.util.NotificationUtil;
 import com.bpt.util.NumberUtils;
@@ -877,9 +878,9 @@ public class ContractDetailMainView extends CustomComponent {
 			Contractresource resourceItem = new Contractresource();
 			addShipPartyWindow.setWidth("1000");
 			resourceItem.setContract(contract);
-			resourceItem.setQuantity((double) 0);
-			resourceItem.setTolerancePlus(10.0);
-			resourceItem.setToleranceMinus(10.0);
+			resourceItem.setQuantity(new BigDecimal("0"));
+			resourceItem.setTolerancePlus(new BigDecimal("10.0"));
+			resourceItem.setToleranceMinus(new BigDecimal("10.0"));
 			addShipPartyWindow.initNewData(resourceItem);
 			UI.getCurrent().addWindow(addShipPartyWindow);
 		});
@@ -1616,8 +1617,6 @@ public class ContractDetailMainView extends CustomComponent {
 				paymentDueDatePre.select("DD");
 			} else if (preName.equals("BD")) {
 				paymentDueDatePre.select("BD");
-			} else if (preName.equals("CD")) {
-				paymentDueDatePre.select("CD");
 			} else if (preName.equals("SD")) {
 				paymentDueDatePre.select("SD");
 			}
@@ -3000,28 +2999,28 @@ public class ContractDetailMainView extends CustomComponent {
 
 		Label Quantity = new Label(StringConstants.QUANTITY + ":");
 		Quantity.addStyleName("erp-control-label");
-		Label QuantityValue = new Label(new BigDecimal(resourceItem.getQuantity()).toPlainString());
+		Label QuantityValue = new Label(FormatUtil.formatBigDecimal(resourceItem.getQuantity()));
 		QuantityValue.addStyleName("erp-form-control");
 
-		String quantityTxt = new BigDecimal(resourceItem.getQuantity()).toPlainString();
+		String quantityTxt = resourceItem.getQuantity().toPlainString();
 		QuantityValue.setContentMode(ContentMode.HTML);
 
 		QuantityValue.setValue(quantityTxt);
 
 		if (amendResource != null && amendResource.getQuantity() != null
 				&& !amendResource.getQuantity().equals(resourceItem.getQuantity())) {
-			QuantityValue.setValue(this.getAmend(quantityTxt, new BigDecimal(amendResource.getQuantity()).toPlainString()));
+			QuantityValue.setValue(this.getAmend(quantityTxt, amendResource.getQuantity().toPlainString()));
 		}
 
 		Label Tolerance = new Label();
 		Tolerance.setContentMode(ContentMode.HTML);
 
-		txt = "+" + new Double(resourceItem.getTolerancePlus()).toString() + "%/-"
-				+ new Double(resourceItem.getToleranceMinus()).toString() + "%";
+		txt = "+" + FormatUtil.formatBigDecimal(resourceItem.getTolerancePlus()) + "%/-"
+				+ FormatUtil.formatBigDecimal(resourceItem.getToleranceMinus()) + "%";
 		amendTxt = "";
 		if (amendResource != null) {
-			amendTxt = "+" + new Double(amendResource.getTolerancePlus()).toString() + "%/-"
-					+ new Double(amendResource.getToleranceMinus()).toString() + "%";
+			amendTxt = "+" + FormatUtil.formatBigDecimal(amendResource.getTolerancePlus()) + "%/-"
+					+ FormatUtil.formatBigDecimal(amendResource.getToleranceMinus()) + "%";
 		}
 		Tolerance.setValue(this.getAmend(txt, amendTxt));
 
@@ -4039,7 +4038,7 @@ public class ContractDetailMainView extends CustomComponent {
 		if (resourceItemDebf.getContract().getRoleId().getName().equals("Sell")) {
 			return true;
 		} else if (resourceItemDebf.getContract().getRoleId().getName().equals("Buy")) {
-			Double useAmount = contractresourceService.findCounterPartyAmnout(resourceItemDebf);
+			BigDecimal useAmount = contractresourceService.findCounterPartyAmnout(resourceItemDebf);
 			if (useAmount != null) {
 				NotificationUtil.show("This Resouce has been allocated, Cannot be delete!");
 				return false;
@@ -4066,10 +4065,10 @@ public class ContractDetailMainView extends CustomComponent {
 		contractresourcePriceService.deleteByContractResource(resourceItem);
 		contractresourceService.delete(resourceItem);
 		if (resourceItem.getCounterpartyResource() != null) {
-			Double CTuseAmount = contractresourceService.findCounterPartyAmnout(resourceItem.getCounterpartyResource());
+			BigDecimal CTuseAmount = contractresourceService.findCounterPartyAmnout(resourceItem.getCounterpartyResource());
 			if (CTuseAmount != null) {
 				resourceItem.getCounterpartyResource()
-						.setBalQty(resourceItem.getCounterpartyResource().getQuantity() - CTuseAmount);
+						.setBalQty(resourceItem.getCounterpartyResource().getQuantity().subtract(CTuseAmount) );
 			} else {
 				resourceItem.getCounterpartyResource().setBalQty(resourceItem.getCounterpartyResource().getQuantity());
 			}
@@ -4085,10 +4084,10 @@ public class ContractDetailMainView extends CustomComponent {
 		contractresourcePriceService.deleteByContractResource(resourceItem);
 		contractresourceService.delete(resourceItem);
 		if (resourceItem.getCounterpartyResource() != null) {
-			Double CTuseAmount = contractresourceService.findCounterPartyAmnout(resourceItem.getCounterpartyResource());
+			BigDecimal CTuseAmount = contractresourceService.findCounterPartyAmnout(resourceItem.getCounterpartyResource());
 			if (CTuseAmount != null) {
 				resourceItem.getCounterpartyResource()
-						.setBalQty(resourceItem.getCounterpartyResource().getQuantity() - CTuseAmount);
+						.setBalQty(resourceItem.getCounterpartyResource().getQuantity().subtract(CTuseAmount) );
 			} else {
 				resourceItem.getCounterpartyResource().setBalQty(resourceItem.getCounterpartyResource().getQuantity());
 			}

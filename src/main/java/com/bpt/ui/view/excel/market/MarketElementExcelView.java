@@ -173,7 +173,7 @@ public class MarketElementExcelView extends CustomComponent implements BaseView 
 				}
 				textField.addValueChangeListener((e) -> {
 					if (!textField.getValue().equals("")) {
-						marketElementTmp.setValue(new Double(textField.getValue()));
+						marketElementTmp.setValue(new BigDecimal(textField.getValue()));
 					} else {
 						marketElementTmp.setValue(null);
 					}

@@ -1,5 +1,6 @@
 package com.bpt.entity.history;
 
+import java.math.BigDecimal;
 import java.util.Date;
 
 import javax.persistence.Column;
@@ -30,7 +31,7 @@ public class BLDDMappingHistory implements BaseEntityHistory {
 	@Column(name = "dd_id")
 	private Integer disportDeclarationId;
 
-	private Double amount;
+	private BigDecimal amount;
 
 	@Column(name = "bl_disport_mapping_id")
 	private Integer bLDDMappingId;
@@ -70,11 +71,11 @@ public class BLDDMappingHistory implements BaseEntityHistory {
 		this.disportDeclarationId = disportDeclarationId;
 	}
 
-	public Double getAmount() {
+	public BigDecimal getAmount() {
 		return amount;
 	}
 
-	public void setAmount(Double amount) {
+	public void setAmount(BigDecimal amount) {
 		this.amount = amount;
 	}
 
