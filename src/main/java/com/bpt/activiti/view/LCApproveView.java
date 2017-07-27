@@ -129,29 +129,28 @@ public class LCApproveView extends CustomComponent {
 		btnChain = new Button("LC_Application.xlsx");
 		btnChain.addStyleName("erp-btn erp-primary");
 		btnChain.setIcon(FontAwesome.DOWNLOAD);
-		headerLayout.addComponents(PriceDetailLayer,btnChain);
+		headerLayout.addComponents(PriceDetailLayer, btnChain);
 		headerLayout.setComponentAlignment(PriceDetailLayer, Alignment.MIDDLE_LEFT);
 		headerLayout.setComponentAlignment(btnChain, Alignment.MIDDLE_RIGHT);
 		mainLayout.addComponent(headerLayout);
 
-
 		/**
-		 *  显示资源号，船名，货物的布局
+		 * 显示资源号，船名，货物的布局
 		 */
-		GridLayout headgridLayout = new GridLayout(6,1);
+		GridLayout headgridLayout = new GridLayout(6, 1);
 		headgridLayout.addStyleName("erp-form-view");
 		headgridLayout.setWidth("100%");
-		Label resourceRef = new Label(StringConstants.RESOURCE_REF+":");
+		Label resourceRef = new Label(StringConstants.RESOURCE_REF + ":");
 		resourceRef.addStyleName("erp-control-label erp-txt-orange erp-fb");
 		resourceRefVal = new Label();
 		resourceRefVal.addStyleName("erp-form-control");
 
-		Label vessel = new  Label(StringConstants.Vessel+":");
+		Label vessel = new Label(StringConstants.Vessel + ":");
 		vessel.addStyleName("erp-control-label erp-txt-orange erp-fb");
 		vesselVal = new Label();
 		vesselVal.addStyleName("erp-form-control");
 
-		Label commidity = new Label(StringConstants.COMMODITY+":");
+		Label commidity = new Label(StringConstants.COMMODITY + ":");
 		commidity.addStyleName("erp-control-label erp-txt-orange erp-fb");
 		commidityVal = new Label();
 		commidityVal.addStyleName("erp-form-control");
@@ -163,7 +162,7 @@ public class LCApproveView extends CustomComponent {
 		headgridLayout.addComponent(commidity, 4, 0);
 		headgridLayout.addComponent(commidityVal, 5, 0);
 		mainLayout.addComponent(headgridLayout);
-		//-----------------------------------------------------------------
+		// -----------------------------------------------------------------
 		// 表单布局
 		GridLayout gridLayout = new GridLayout(6, 10);
 		mainLayout.addComponents(gridLayout);
@@ -503,24 +502,23 @@ public class LCApproveView extends CustomComponent {
 		// table.setColumnHeader("totalamount","Total Amount");
 		// table.setColumnHeader("latestShipmentDate","Latest Shipment Date");
 
-		table.addGeneratedColumn("contractRef", new ColumnGenerator() { 
+		table.addGeneratedColumn("contractRef", new ColumnGenerator() {
 			@Override
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
 				LcResourceMapping elementData = (LcResourceMapping) itemId;
 				Button btn = new Button(elementData.getResource().getResourceRef());
-		    	btn.addStyleName("link erp-txt-blue");
-		    	btn.addClickListener((e)->{
-		    		BrowContractDetailWindow window = context.getBean(BrowContractDetailWindow.class);
-					window.initBrowseData(elementData.getResource().getContract());					
+				btn.addStyleName("link erp-txt-blue");
+				btn.addClickListener((e) -> {
+					BrowContractDetailWindow window = context.getBean(BrowContractDetailWindow.class);
+					window.initBrowseData(elementData.getResource().getContract());
 					UI.getCurrent().addWindow(window);
-		    	});
+				});
 				return btn;
 
 			}
 		});
 
-
-		table.addGeneratedColumn("quantity", new ColumnGenerator(){
+		table.addGeneratedColumn("quantity", new ColumnGenerator() {
 			@Override
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
 				DecimalFormat df = new DecimalFormat("###,###,##0.00");
@@ -531,7 +529,7 @@ public class LCApproveView extends CustomComponent {
 			}
 		});
 
-		table.addGeneratedColumn("allquantity", new ColumnGenerator() { 
+		table.addGeneratedColumn("allquantity", new ColumnGenerator() {
 
 			@Override
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
@@ -542,18 +540,16 @@ public class LCApproveView extends CustomComponent {
 				if (elementData.getPositiveTolerance() != null)
 					sb.append(" ").append("+").append(df.format(elementData.getPositiveTolerance())).append("%");
 
-
 				if (elementData.getNegativeTolerance() != null)
 					sb.append(elementData.getPositiveTolerance() == null ? " " : "/").append("-")
 							.append(df.format(elementData.getNegativeTolerance())).append("%");
-
 
 				return new Label(sb.toString());
 
 			}
 		});
 
-		table.addGeneratedColumn("price", new ColumnGenerator() { 
+		table.addGeneratedColumn("price", new ColumnGenerator() {
 			@Override
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
 				LcResourceMapping elementData = (LcResourceMapping) itemId;
@@ -563,7 +559,7 @@ public class LCApproveView extends CustomComponent {
 			}
 		});
 
-		table.addGeneratedColumn("ppCalculation", new ColumnGenerator() { 
+		table.addGeneratedColumn("ppCalculation", new ColumnGenerator() {
 			@Override
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
 				LcResourceMapping elementData = (LcResourceMapping) itemId;
@@ -572,7 +568,6 @@ public class LCApproveView extends CustomComponent {
 			}
 		});
 
-		
 		table.setVisibleColumns("contractRef", "quantity", "allquantity", "price", "ppCalculation");
 		table.setPageLength(table.getItemIds().size());
 
@@ -591,8 +586,8 @@ public class LCApproveView extends CustomComponent {
 		// 根据合同数据以及模板文件，进行初始化
 		lcApplicationTemplate.initData(lcApplication.getConfig(letterofcredit), "LC_Application.xlsx");
 
-		StreamResource lcApplicationResource = new StreamResource(lcApplicationTemplate, "LC_Application.xlsx"); 
-		FileDownloader lcApplicationDownloader = new FileDownloader(lcApplicationResource); 
+		StreamResource lcApplicationResource = new StreamResource(lcApplicationTemplate, "LC_Application.xlsx");
+		FileDownloader lcApplicationDownloader = new FileDownloader(lcApplicationResource);
 		lcApplicationDownloader.extend(btnChain);
 
 		// 资源编号
@@ -609,46 +604,44 @@ public class LCApproveView extends CustomComponent {
 		StringBuffer resourceNo = new StringBuffer();
 		StringBuffer vessel = new StringBuffer();
 		StringBuffer commidity = new StringBuffer();
-		for(LcResourceMapping LcResourceMapping:lcresourceMappings){
-			if(LcResourceMapping.getResource()!=null){
+		for (LcResourceMapping LcResourceMapping : lcresourceMappings) {
+			if (LcResourceMapping.getResource() != null) {
 				Contractresource tmp = LcResourceMapping.getResource();
 				if (!resourceNoSet.contains(tmp.getResourceRef())) {
-					resourceNo.append(resourceNoSet.size() > 0 ? "/" : "")
-					.append(tmp.getResourceRef());
-					
+					resourceNo.append(resourceNoSet.size() > 0 ? "/" : "").append(tmp.getResourceRef());
+
 					resourceNoSet.add(tmp.getResourceRef());
 				}
-				
+
 				// 货种-LC
 				// 货种-LC
 				if (!resourceNameSet.contains(tmp.getCommodity().getShortName())) {
-					commidity.append(resourceNameSet.size() > 0 ? "/" : "")
-					.append(tmp.getCommodity().getShortName());				
+					commidity.append(resourceNameSet.size() > 0 ? "/" : "").append(tmp.getCommodity().getShortName());
 					resourceNameSet.add(tmp.getCommodity().getShortName());
 				}
 				// 船名-LC
-				ContractShipmentEvent contractShipmentEvent = 
-						contractShipmentEventService.findByContractresourceAndEventName(tmp, "Vessel Nomination");
-				if(contractShipmentEvent!= null && contractShipmentEvent.getVessel()!=null){
+				ContractShipmentEvent contractShipmentEvent = contractShipmentEventService
+						.findByContractresourceAndEventName(tmp, "Vessel Nomination");
+				if (contractShipmentEvent != null && contractShipmentEvent.getVessel() != null) {
 					if (!vesselSet.contains(contractShipmentEvent.getVessel().getName())) {
 						vessel.append(vesselSet.size() > 0 ? "/" : "")
-						.append(contractShipmentEvent.getVessel().getName());
-						
+								.append(contractShipmentEvent.getVessel().getName());
+
 						vesselSet.add(contractShipmentEvent.getVessel().getName());
 					}
 				}
 			}
 		}
-		if(resourceNo.length()>0)
+		if (resourceNo.length() > 0)
 			resourceRefNo = resourceNo.toString();
-		if(vessel.length()>0)
+		if (vessel.length() > 0)
 			vesselName = vessel.toString();
-		if(commidity.length()>0)
+		if (commidity.length() > 0)
 			commidityName = commidity.toString();
 		resourceRefVal.setValue(resourceRefNo);
-	    vesselVal.setValue(vesselName);
+		vesselVal.setValue(vesselName);
 		commidityVal.setValue(commidityName);
-		
+
 		ImportedLabel.setValue(letterofcredit.getImported());
 		if (letterofcredit.getRequestDate() != null)
 			RequestDateLabel.setValue(sdf.format(letterofcredit.getRequestDate()));
@@ -715,17 +708,17 @@ public class LCApproveView extends CustomComponent {
 			LCDateLabel.setValue("");
 
 		if (letterofcredit.getExpiryDateDesc() != null) {
-			if(letterofcredit.getExpiryDateDesc().startsWith("DD")){
-                String expiryDateName = letterofcredit.getExpiryDateDesc();
-                expiryDateName = expiryDateName.substring(2);
-                ExpiryDateLabel.setValue(expiryDateName);
-            }else
-                ExpiryDateLabel.setValue(letterofcredit.getExpiryDateDesc());
+			if (letterofcredit.getExpiryDateDesc().startsWith("DD")) {
+				String expiryDateName = letterofcredit.getExpiryDateDesc();
+				expiryDateName = expiryDateName.substring(2);
+				ExpiryDateLabel.setValue(expiryDateName);
+			} else
+				ExpiryDateLabel.setValue(letterofcredit.getExpiryDateDesc());
 
-		}else{
+		} else {
 			ExpiryDateLabel.setValue("");
 		}
-		
+
 		if (letterofcredit.getPlaceOfExpiry() != null)
 			PlaceOfExpiryLabel.setValue(letterofcredit.getPlaceOfExpiry().getName());
 		else
@@ -762,9 +755,13 @@ public class LCApproveView extends CustomComponent {
 		PartialShipmentAllowedLabel.setValue(letterofcredit.getPartialShipmentAllowed());
 
 		TranshipmentAllowedLabel.setValue(letterofcredit.getTranshipmentAllowed());
-		;
+
 		LCAmountCalculationLabel.setValue(letterofcredit.getLcAmountCalculation());
-		AnnualInterestRateLabel.setValue(df.format(letterofcredit.getAnnualInterestRate()));
+		if (letterofcredit.getAnnualInterestRate() != null) {
+			AnnualInterestRateLabel.setValue(df.format(letterofcredit.getAnnualInterestRate()));
+		} else {
+			AnnualInterestRateLabel.setValue("");
+		}
 		LCReferenceLabel.setValue(letterofcredit.getLcReference());
 		LCDescLabel.setValue(letterofcredit.getLcShortDesc());
 		if (letterofcredit.getLatestShipmentDate() != null)

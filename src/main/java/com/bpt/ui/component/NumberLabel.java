@@ -296,8 +296,14 @@ public class NumberLabel extends Label {
 				num = new BigDecimal(content.doubleValue());
 			
 			int scale = getPrecision(num);
-
-			String str = formatForSet(num.setScale(scale, BigDecimal.ROUND_HALF_UP).toString());
+			
+			
+			String str;
+			if(content.getClass()== BigDecimal.class){
+				str = ((BigDecimal) content).setScale(precision, BigDecimal.ROUND_HALF_UP).toString();
+			}else{
+				str = formatForSet(num.setScale(precision, BigDecimal.ROUND_HALF_UP).toString());
+			}
 			super.setValue(str);
 		}
     

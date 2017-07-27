@@ -13,8 +13,8 @@ SELECT
 	lcquantity.quantity AS 'quantity',
 	letterofcredit.lc_amount AS 'amount',
 	issuingBankcompany.company_code AS 'issuingBank',
-	letterofcredit.expiry_date AS 'expiryDate',
-  letterofcredit.doc_recive_date AS 'documentsPresentationDate',
+	letterofcredit.actual_lc_expiry_date AS 'expiryDate',
+    letterofcredit.doc_recive_date AS 'documentsPresentationDate',
 	letterofcredit.due_date AS 'docPresentationDate',
 	ref.operationuser AS 'finaceOperater',
 	ref.team_name AS 'group'
@@ -61,14 +61,14 @@ LEFT JOIN (
    GROUP BY lc_resource_mapping.lc_id
 ) AS ref ON ref.lc_id = letterofcredit.id
 LEFT JOIN (
-      SELECT 
-        group_concat(contractresource.resource_ref separator '/') as `resource_ref`,
-        lc_resource_mapping.lc_id,
-        group_concat(lc_resource_mapping.provisional_price separator '/')  as provisional_price
-      FROM 
-       lc_resource_mapping 
-      LEFT JOIN  contractresource   ON contractresource.id=lc_resource_mapping.resource_id
-      GROUP BY    lc_resource_mapping.lc_id 
+      SELECT lrm.lc_id,GROUP_CONCAT(
+				case ctr.role_id when 1 THEN cr.resource_ref  else cont.resource_ref END separator '/')  AS resource_ref,
+				group_concat(lrm.provisional_price separator '/')  as provisional_price
+				FROM lc_resource_mapping lrm 
+				LEFT JOIN contractresource cr  ON lrm.resource_id = cr.id 
+				LEFT JOIN contract ctr on ctr.id = cr.contract_id  
+				LEFT JOIN contractresource cont on cont.id=cr.counterparty_resource 
+				GROUP BY lrm.lc_id
 ) AResourceR ON AResourceR.lc_id=letterofcredit.id
 LEFT JOIN company beneficiarycompany ON beneficiarycompany.id = letterofcredit.applicant
 LEFT JOIN company counterCompanyCodecompany ON counterCompanyCodecompany.id = letterofcredit.counterparty_id
