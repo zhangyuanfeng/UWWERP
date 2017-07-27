@@ -9,4 +9,6 @@ public class PostFlagConst {
 	public static Integer Missing_Inv_Type_Def = -4;
 	public static Integer Missing_Resource_Ref = -5;
 	public static Integer Description_Not_Defined = -6;
+	public static Integer TR_BANKACCOUNT_Not_Defined = -7;
+	public static Integer TR_Not_Defined = -8;
 }

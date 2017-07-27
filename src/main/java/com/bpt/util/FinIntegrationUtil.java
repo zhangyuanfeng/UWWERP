@@ -5,21 +5,31 @@ import com.bpt.entity.ContractCost;
 import com.bpt.entity.ContractPayment;
 import com.bpt.entity.Item;
 import com.bpt.entity.TrustReceipt;
+import com.bpt.fin.integration.exception.FinIntegrationBankAccountNotDefinedException;
 import com.bpt.fin.integration.exception.FinIntegrationDescriptionNotDefinedException;
 import com.bpt.fin.integration.exception.FinIntegrationDocTypeNotDefinedException;
 import com.bpt.fin.integration.exception.FinIntegrationInvTypeNotDefinedException;
 import com.bpt.fin.integration.exception.FinIntegrationResourceRefNotDefinedException;
+import com.bpt.fin.integration.exception.FinIntegrationTRNotDefinedException;
 import com.bpt.fin.integration.exception.FinIntegrationVesselNotDefinedException;
 import com.constant.CompanyEnum;
 import com.constant.ItemEnum;
 
 public class FinIntegrationUtil {
 	
-	public static String getPayRecAccount(ContractPayment cp,TrustReceipt tr) throws FinIntegrationDocTypeNotDefinedException, FinIntegrationInvTypeNotDefinedException{
+	public static String getPayRecAccount(ContractPayment cp,TrustReceipt tr) throws FinIntegrationTRNotDefinedException,FinIntegrationBankAccountNotDefinedException,FinIntegrationDocTypeNotDefinedException, FinIntegrationInvTypeNotDefinedException{
 		String ret = "";
 		//import
 		if(cp.getPaymentTerm().getId() == ItemEnum.getInstance().PAYMENT_TERM_TT.getId()
 				|| cp.getPaymentTerm().getId() == ItemEnum.getInstance().PAYMENT_TERM_TR.getId()){
+	
+			if(tr==null){
+				throw new FinIntegrationTRNotDefinedException();
+			}
+			
+			if(tr.getBankAccount()==null){
+				throw new FinIntegrationBankAccountNotDefinedException();
+			}
 			ret = tr.getBankAccount().getAccountNo();
 		}
 		//export
@@ -28,8 +38,6 @@ public class FinIntegrationUtil {
 				|| cp.getPaymentTerm().getId() == ItemEnum.getInstance().EXPORT_PAYMENT_TYPE_LC_90_DAYS_AFTER_SIGHT.getId()
 				|| cp.getPaymentTerm().getId() == ItemEnum.getInstance().EXPORT_PAYMENT_TYPE_LC_180_DAYS_AFTER_SIGHT.getId()
 				|| cp.getPaymentTerm().getId() == ItemEnum.getInstance().EXPORT_PAYMENT_TYPE_TT.getId()){
-			ret = cp.getBankAccount().getAccountNo();
-			
 			ret = cp.getBankAccount().getAccountNo();
 		}
 		

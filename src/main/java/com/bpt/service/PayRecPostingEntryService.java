@@ -20,10 +20,12 @@ import com.bpt.entity.Item;
 import com.bpt.entity.PayRecIntegrationData;
 import com.bpt.entity.Ship;
 import com.bpt.entity.TrustReceipt;
+import com.bpt.fin.integration.exception.FinIntegrationBankAccountNotDefinedException;
 import com.bpt.fin.integration.exception.FinIntegrationDescriptionNotDefinedException;
 import com.bpt.fin.integration.exception.FinIntegrationDocTypeNotDefinedException;
 import com.bpt.fin.integration.exception.FinIntegrationInvTypeNotDefinedException;
 import com.bpt.fin.integration.exception.FinIntegrationResourceRefNotDefinedException;
+import com.bpt.fin.integration.exception.FinIntegrationTRNotDefinedException;
 import com.bpt.fin.integration.exception.FinIntegrationVesselNotDefinedException;
 import com.bpt.repository.PayRecPostingEntryRepo;
 import com.bpt.util.FinIntegrationUtil;
@@ -79,6 +81,11 @@ public class PayRecPostingEntryService {
 		for(ContractPayment cp : cps){
 			// payment could be not linked with any invoice  
 			
+			
+			if(cpdSvc.findByPayment(cp).size()==0){
+				continue; //payment not linked with any invoice
+			}
+			
 			ContractInvoice ci = cpdSvc.findByPayment(cp).get(0).getContractInvoice();
 			
 			String ccy = null;
@@ -105,7 +112,7 @@ public class PayRecPostingEntryService {
 			
 			String invType = ci.getInvoiceType().getName();
 			String vessel = null;
-			ContractShipmentEvent cse = cseSvc.findByContractAndEventName(cc.getContract(), ItemStrConst.Vessel_Nomination);
+			ContractShipmentEvent cse = cseSvc.findByContractresourceAndEventName(cc.getContractresource(), ItemStrConst.Vessel_Nomination);
 			if(cse!=null){
 				Ship ship = cse.getVessel();
 				if(ship!=null){
@@ -129,7 +136,7 @@ public class PayRecPostingEntryService {
 				
 				data.setPostFlag(PostFlagConst.Pending_File_Gen);
 		
-			} catch (FinIntegrationVesselNotDefinedException | FinIntegrationResourceRefNotDefinedException
+			} catch (FinIntegrationTRNotDefinedException|FinIntegrationBankAccountNotDefinedException|FinIntegrationVesselNotDefinedException | FinIntegrationResourceRefNotDefinedException
 					| FinIntegrationInvTypeNotDefinedException | FinIntegrationDocTypeNotDefinedException 
 					| FinIntegrationDescriptionNotDefinedException e ) {
 				data.setPostFlag(e.getErrorCode());
