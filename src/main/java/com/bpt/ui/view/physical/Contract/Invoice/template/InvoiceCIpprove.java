@@ -5,8 +5,6 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.StringTokenizer;
-import java.util.Vector;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Scope;
@@ -16,10 +14,7 @@ import com.bpt.entity.ContractCost;
 import com.bpt.entity.ContractInvoice;
 import com.bpt.entity.ContractInvoiceDetail;
 import com.bpt.entity.Item;
-import com.bpt.entity.Ladingbill;
-import com.bpt.service.BillLadingService;
 import com.bpt.service.ContractInvoiceDetailService;
-import com.bpt.service.ContractShipmentEventService;
 import com.bpt.util.NumberUtils;
 import com.bpt.util.ObjectUtils;
 import com.bpt.util.StringUtils;
@@ -30,17 +25,13 @@ import com.constant.ItemEnum;
 @Scope("prototype")
 public class InvoiceCIpprove extends ApproveFile {
 	
+	@Autowired
+	private ContractInvoiceDetailService contractInvoiceDetailService;
+	
 	public InvoiceCIpprove() {
 		super();
 	}
 
-	@Autowired
-	private ContractInvoiceDetailService contractInvoiceDetailService;
-	@Autowired
-	private ContractShipmentEventService contractShipmentEventService;
-	@Autowired
-	private BillLadingService blService;
-	
 	@SuppressWarnings("unchecked")
 	public Map<String, Object> getConfig(ContractInvoice invoice) {
 		// 将信息转换称Map
@@ -49,7 +40,7 @@ public class InvoiceCIpprove extends ApproveFile {
 			return map;
 		
 		Map<String, String> main = new HashMap<>();
-		if (ObjectUtils.isEmpty(map.get("main"))) {
+		if (!ObjectUtils.isEmpty(map.get("main"))) {
 			main = (Map<String, String>) map.get("main");
 		}
 		
@@ -103,35 +94,5 @@ public class InvoiceCIpprove extends ApproveFile {
 		main.put("${totalAmount}", NumberUtils.toString(totalAmount, "#0.00###"));
 		
 		return map;
-	}
-	
-	
-	private Ladingbill getBL(ContractCost contractCost) {
-		if (contractCost.getBl() != null)
-			return contractCost.getBl();
-		
-		String periodName  = "";
-		if (!StringUtils.isTrimEmpty(contractCost.getQuantityPeriodName())
-				&& !contractCost.getQuantityPeriodName().toLowerCase().equals("contract value")) {
-			periodName = contractCost.getQuantityPeriodName();
-		}
-		
-		if (periodName.equals("")
-				&& !StringUtils.isTrimEmpty(contractCost.getParameterPeriodName())
-				&& !contractCost.getParameterPeriodName().toLowerCase().equals("contract value")) {
-			periodName = contractCost.getParameterPeriodName();
-		}
-		
-		StringTokenizer st = new StringTokenizer(periodName, "|"); 	
-		Vector<String> elements = new Vector<>();
-		while(st.hasMoreElements() ){
-		    elements.addElement(st.nextToken().trim());
-		}
-		
-		if(elements.size() > 1) {
-			return blService.findByResourceAndBlRef(contractCost.getContractresource(), (String) elements.get(0));
-		}
-		
-		return null;
 	}
 }
