@@ -1472,6 +1472,32 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 		cancel.setVisible(false);
 		j = 1;
 	}
+	
+	public void initNewEventByCost(ContractCost contractCost) {
+		contractInvoice = new ContractInvoice();
+		InvoiceDetailList = new Vector<ContractInvoiceDetail>();
+		InvoiceOffsetList = new ArrayList<>();
+		table.setPageLength(table.getItemIds().size());
+		linkInvoiceTable.setPageLength(linkInvoiceTable.size());
+		resubmit.setVisible(false);
+		cancel.setVisible(false);
+		j = 1;
+		
+		Item invoiceType = ItemEnum.getInstance().INV_TYPE_COMMERCIAL_INVOICE.getItem();
+		InvoiceTypeValue.setValue(invoiceType);
+		
+		if (contractCost != null) {
+			List<ContractInvoiceDetail> newInvoiceDetailList = new Vector<ContractInvoiceDetail>();
+			
+			ContractInvoiceDetail InvoiceDetail = new ContractInvoiceDetail();
+			newInvoiceDetailList.add(InvoiceDetail);
+			
+			InvoiceDetail.setContractCost(contractCost);
+			InvoiceDetail.setCurrency(contractCost.getCurrency());
+			
+			initEditInvoiceData(newInvoiceDetailList);
+		}
+	}
 
 	// 初始化
 	// bianji

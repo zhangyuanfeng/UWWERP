@@ -1431,5 +1431,7 @@ public class StringConstants {
 	public static final String No_Insurance = "No Insurance";
 
 	public static final String Receive_Date = "Payment Date";
+	
+	public static final String Generate_Invoice = "Generate Cost Invoice";
 
 }
