@@ -1,0 +1,10 @@
+package com.bpt.fin.integration.exception;
+
+import com.constant.PostFlagConst;
+
+public class FinIntegrationBankAccountNotDefinedException extends FinIntegrationException {
+
+	public FinIntegrationBankAccountNotDefinedException() {
+		super(PostFlagConst.TR_BANKACCOUNT_Not_Defined);
+	}
+}
