@@ -385,7 +385,7 @@ public class ReceivePayMentWindow extends Window implements SelectContractAfter 
 				bankBox.validate();
 				accountBox.validate();
 				paymentDate.validate();
-				contractIdBox.validate();
+//				contractIdBox.validate();
 				modeBox.validate();
 			} catch (InvalidValueException e2) {
 				NotificationUtil.error(e2.getMessage());
@@ -396,7 +396,7 @@ public class ReceivePayMentWindow extends Window implements SelectContractAfter 
 				bankBox.setValidationVisible(true);
 				accountBox.setValidationVisible(true);
 				paymentDate.setValidationVisible(true);
-				contractIdBox.setValidationVisible(true);
+//				contractIdBox.setValidationVisible(true);
 				modeBox.setValidationVisible(true);
 				
 				submitBtn.setEnabled(true);
@@ -433,7 +433,7 @@ public class ReceivePayMentWindow extends Window implements SelectContractAfter 
 
 			Item ig = (Item) modeBox.getValue();
 			contractPayment.setPaymentTerm(ig);
-			contractPayment.setContractId(((Contract) contractIdBox.getValue()).getId());
+//			contractPayment.setContractId(((Contract) contractIdBox.getValue()).getId());
 
 			contractPaymentService.save(contractPayment);
 

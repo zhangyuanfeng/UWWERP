@@ -36,6 +36,10 @@ public class ContractEventFileService {
 	}
 	
 	public void save(ContractEventFile contractEventFile){
+		String fileName = contractEventFile.getFileName();
+		if(fileName!=null){
+			fileName.replaceAll("超", "Chao");
+		}
 		contractEventFileRepository.save(contractEventFile);
 	}
 	

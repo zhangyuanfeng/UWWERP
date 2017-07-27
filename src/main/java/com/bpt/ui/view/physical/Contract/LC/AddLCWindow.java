@@ -1244,8 +1244,9 @@ public class AddLCWindow extends Window implements AddLC {
 		lc.setPartialShipmentAllowed((String) PartialShipmentAllowedValue.getValue());
 		lc.setTranshipmentAllowed((String) TranshipmentAllowedValue.getValue());
 		lc.setLcAmountCalculation(LCAmountCalculationValue.getValue());
-		if (AnnualInterestRateValue.getValue() != null)
-			lc.setAnnualInterestRate(new BigDecimal(AnnualInterestRateValue.getValue()));
+		
+		if (!AnnualInterestRateValue.getValue().isEmpty())
+			lc.setAnnualInterestRate(new BigDecimal(AnnualInterestRateValue.getValue().replace(",","" )));
 		lc.setLcReference(LCReferenceValue.getValue());
 		lc.setLcShortDesc(LCDescValue.getValue());
 		lc.setLatestShipmentDate(LatestShipmentDateValue.getValue());
@@ -1445,7 +1446,7 @@ public class AddLCWindow extends Window implements AddLC {
 		LcResourceMappingContainer.addAll(LcResourceMappingList);
 
 		table.setPageLength(table.getItemIds().size());
-		BigDecimal totalAmount = new BigDecimal(0);
+		BigDecimal totalAmount = new BigDecimal("0");
 		// 创建Calendar对象
 		Calendar calendar = Calendar.getInstance();
 		Date first = null;

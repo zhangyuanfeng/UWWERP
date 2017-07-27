@@ -375,9 +375,11 @@ public class ViewPriceComponentQPWindow extends Window {
 		
 		QPcontainer.addBean(resourcePriceQp);
 
-		
 		if(resourcePriceQp.getPeriodTypeId().getId() == ItemConstants.ITEM_QP_Event_Month){
 			Date eventDate = getEventDate(resourcePriceQp);
+			if(eventDate == null){
+				return;
+			}
 	        GregorianCalendar gcLast = (GregorianCalendar) Calendar.getInstance();
 	        gcLast.setTime(eventDate);
 	        gcLast.add(Calendar.MONTH, 0);  
@@ -389,6 +391,9 @@ public class ViewPriceComponentQPWindow extends Window {
 	        QPValuecontainer.addAll(marketElementService.findListByElementAndPeriod(priceIndex, startDay, endDay));
 		}else if(resourcePriceQp.getPeriodTypeId().getId() == ItemConstants.ITEM_QP_Event_MonthPlus1){
 			Date eventDate = getEventDate(resourcePriceQp);
+			if(eventDate == null){
+				return;
+			}
 	        GregorianCalendar gcLast = (GregorianCalendar) Calendar.getInstance();
 	        gcLast.setTime(eventDate);
 	        gcLast.add(Calendar.MONTH, 1);  
@@ -400,6 +405,9 @@ public class ViewPriceComponentQPWindow extends Window {
 	        QPValuecontainer.addAll(marketElementService.findListByElementAndPeriod(priceIndex, startDay, endDay));
 		}else if(resourcePriceQp.getPeriodTypeId().getId() == ItemConstants.ITEM_QP_Event_MonthPlus2){
 			Date eventDate = getEventDate(resourcePriceQp);
+			if(eventDate == null){
+				return;
+			}
 	        GregorianCalendar gcLast = (GregorianCalendar) Calendar.getInstance();
 	        gcLast.setTime(eventDate);
 	        gcLast.add(Calendar.MONTH, 2);  
@@ -411,6 +419,9 @@ public class ViewPriceComponentQPWindow extends Window {
 	        QPValuecontainer.addAll(marketElementService.findListByElementAndPeriod(priceIndex, startDay, endDay));
 		}else if(resourcePriceQp.getPeriodTypeId().getId() == ItemConstants.ITEM_QP_Event_MonthPlus3){
 			Date eventDate = getEventDate(resourcePriceQp);
+			if(eventDate == null){
+				return;
+			}
 	        GregorianCalendar gcLast = (GregorianCalendar) Calendar.getInstance();
 	        gcLast.setTime(eventDate);
 	        gcLast.add(Calendar.MONTH, 3);  
@@ -422,6 +433,9 @@ public class ViewPriceComponentQPWindow extends Window {
 	        QPValuecontainer.addAll(marketElementService.findListByElementAndPeriod(priceIndex, startDay, endDay));
 		}else if(resourcePriceQp.getPeriodTypeId().getId() == ItemConstants.ITEM_QP_Event_MonthPlus4){
 			Date eventDate = getEventDate(resourcePriceQp);
+			if(eventDate == null){
+				return;
+			}
 	        GregorianCalendar gcLast = (GregorianCalendar) Calendar.getInstance();
 	        gcLast.setTime(eventDate);
 	        gcLast.add(Calendar.MONTH, 4);  
@@ -433,6 +447,9 @@ public class ViewPriceComponentQPWindow extends Window {
 	        QPValuecontainer.addAll(marketElementService.findListByElementAndPeriod(priceIndex, startDay, endDay));
 		}else if(resourcePriceQp.getPeriodTypeId().getId() == ItemConstants.ITEM_QP_Continue_Period || resourcePriceQp.getPeriodTypeId().getId() == ItemConstants.ITEM_QP_UnContinue_Period){
 			Date eventDate = getEventDate(resourcePriceQp);
+			if(eventDate == null){
+				return;
+			}
 	        GregorianCalendar gcLast = (GregorianCalendar) Calendar.getInstance();
 	        gcLast.setTime(eventDate);
 	        gcLast.set(Calendar.DATE, gcLast.get(Calendar.DATE) - resourcePriceQp.getDayBefore());  
@@ -454,6 +471,9 @@ public class ViewPriceComponentQPWindow extends Window {
 			 QPValuecontainer.addAll(marketElementService.findListByElementAndPeriod(priceIndex, startDay, endDay));
 		}else if (resourcePriceQp.getPeriodTypeId().getId() == ItemConstants.ITEM_QP_UnContinue_Index||resourcePriceQp.getPeriodTypeId().getId() == ItemConstants.ITEM_QP_Continue_Index) {
 			Date eventDate = getEventDate(resourcePriceQp);
+			if(eventDate == null){
+				return;
+			}
 			GregorianCalendar gcLast = (GregorianCalendar) Calendar.getInstance();
 			gcLast.setTime(eventDate);
 			gcLast.set(Calendar.DATE, gcLast.get(Calendar.DATE) + 1);
@@ -465,12 +485,12 @@ public class ViewPriceComponentQPWindow extends Window {
 			if(resourcePriceQp.getPeriodTypeId().getId() == ItemConstants.ITEM_QP_Continue_Index){
 				elementLists.add(marketElementService.findByDateAndAlement(sdf.format(eventDate),priceIndex));
 			}
-			
-			
-			QPValuecontainer.addAll(elementLists);
-			
+			QPValuecontainer.addAll(elementLists);		
 		}else if (resourcePriceQp.getPeriodTypeId().getId() == ItemConstants.ITEM_QP_LAYCAN_BEFORE) {
 			Date eventDate = getEventDate(resourcePriceQp);
+			if(eventDate == null){
+				return;
+			}
 			GregorianCalendar gcLast = (GregorianCalendar) Calendar.getInstance();
 			gcLast.setTime(eventDate);
 			gcLast.set(Calendar.DATE, gcLast.get(Calendar.DATE) - resourcePriceQp.getDayBefore() + 1);

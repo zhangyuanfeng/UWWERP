@@ -112,7 +112,7 @@ public class ItemEnum {
 	//Export Payment Role
 	public Content EXPORT_PAYMENT_TYPE_TT = new Content("TT","Export Payment Type");
 	public Content EXPORT_PAYMENT_TYPE_DISCOUNTED = new Content("Discounted","Export Payment Type");
-	public Content EXPORT_PAYMENT_TYPE_LC_AT_SIGHT = new Content("L/C(at signt)","Export Payment Type");
+	public Content EXPORT_PAYMENT_TYPE_LC_AT_SIGHT = new Content("L/C(at sight)","Export Payment Type");
 	public Content EXPORT_PAYMENT_TYPE_LC_90_DAYS_AFTER_SIGHT = new Content("L/C(90 days after sight)","Export Payment Type");
 	public Content EXPORT_PAYMENT_TYPE_LC_180_DAYS_AFTER_SIGHT = new Content("L/C(180 days after sight)","Export Payment Type");
 	
