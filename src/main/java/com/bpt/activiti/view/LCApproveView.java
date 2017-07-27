@@ -757,10 +757,12 @@ public class LCApproveView extends CustomComponent {
 		TranshipmentAllowedLabel.setValue(letterofcredit.getTranshipmentAllowed());
 
 		LCAmountCalculationLabel.setValue(letterofcredit.getLcAmountCalculation());
+
 		if (letterofcredit.getAnnualInterestRate() != null) {
 			AnnualInterestRateLabel.setValue(df.format(letterofcredit.getAnnualInterestRate()));
 		} else {
 			AnnualInterestRateLabel.setValue("");
+
 		}
 		LCReferenceLabel.setValue(letterofcredit.getLcReference());
 		LCDescLabel.setValue(letterofcredit.getLcShortDesc());

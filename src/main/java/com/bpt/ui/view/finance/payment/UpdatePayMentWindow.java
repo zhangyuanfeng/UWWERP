@@ -515,6 +515,7 @@ public class UpdatePayMentWindow extends Window {
 				trustReceipt.setStatus(trStatus);
 				trustReceipt.setAmount(contractPayment.getAmount());
 				trustReceipt.setLetterOfCredit(contractPayment.getLc());
+				trustReceipt.setContractPayment(contractPayment);
 				trustReceiptService.save(trustReceipt);
 			}
 			//payment term选择mix时,trMix值不能小于0且不能大于界面上的amount
@@ -531,6 +532,7 @@ public class UpdatePayMentWindow extends Window {
 				trustReceipt.setStatus(trStatus);
 				   trustReceipt.setAmount(new BigDecimal(trMixValue.getValue()));
 				trustReceipt.setLetterOfCredit(contractPayment.getLc());				
+				trustReceipt.setContractPayment(contractPayment);
 				trustReceiptService.save(trustReceipt);
 			}
 			
