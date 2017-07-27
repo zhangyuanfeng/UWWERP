@@ -565,7 +565,7 @@ public class ApproveFile {
 			if (!analysisList.containsKey(listName))
 				analysisList.put(listName, new ArrayList<Map<String, String>>());
 
-			String code = listName + "#" + component.getPriceComponent().getComponentCode();
+			String code = listName + "#" + component.getPriceComponent().getComponentFullName();
 
 			BigDecimal value = component.getValue() == null ? new BigDecimal("0") : component.getValue();
 
