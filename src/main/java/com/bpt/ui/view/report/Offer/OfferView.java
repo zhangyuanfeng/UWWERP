@@ -19,8 +19,6 @@ import org.tepi.filtertable.paged.PagedFilterTable;
 
 import com.bpt.service.ReportService;
 import com.bpt.ui.view.BaseView;
-import com.bpt.ui.view.report.OperationFilterDecorator;
-import com.bpt.ui.view.report.OperationFilterGenerator;
 import com.bpt.ui.view.report.ReportView;
 import com.bpt.ui.view.report.export.TableExport;
 import com.constant.StringConstants;
@@ -52,9 +50,9 @@ public class OfferView extends CustomComponent implements BaseView {
 	private ReportService reportService;
 	@Autowired
 	private ApplicationContext context;
-	
+
 	private PagedFilterTable<IndexedContainer> pagedFilterTable;
-	
+
 	/**
 	 * 列名
 	 */
@@ -65,6 +63,11 @@ public class OfferView extends CustomComponent implements BaseView {
 	 */
 	private List<Map<String, Object>> datas = null;
 	
+	/**
+	 * 给过滤器传参
+	 */
+	private List<String> filterItems = new ArrayList<String>();
+
 	private TableExport tableExport;
 
 	@PostConstruct
@@ -84,7 +87,7 @@ public class OfferView extends CustomComponent implements BaseView {
 		mainLayout.setExpandRatio(ts, 1);
 
 		ts.addTab(buildPagedTableTab(), "Offer Report");
-		
+
 		mainLayout.addComponent(buildActionLayout());
 
 		setSizeFull();
@@ -94,7 +97,6 @@ public class OfferView extends CustomComponent implements BaseView {
 	/**
 	 * 查询和处理数据
 	 */
-	@SuppressWarnings("rawtypes")
 	private void ProcessingData(String fileName) {
 		// 获取所需数据
 		datas = reportService.findMapObj(fileName);
@@ -125,54 +127,57 @@ public class OfferView extends CustomComponent implements BaseView {
 		mainLayout.addComponent(pagedFilterTable.createControls(new PagedFilterControlConfig()));
 		return mainLayout;
 	}
-	
+
 	/**
 	 * 导出按钮
+	 * 
 	 * @return
 	 */
 	private HorizontalLayout buildActionLayout() {
 		HorizontalLayout ActionLayout = new HorizontalLayout();
 		ActionLayout.addStyleName("erp-mb-15");
 		ActionLayout.setWidth("100%");
-		
+
 		Button export = new Button(StringConstants.Export);
 		ActionLayout.addComponent(export);
 		ActionLayout.setComponentAlignment(export, Alignment.MIDDLE_RIGHT);
 		export.addStyleName("erp-btn erp-primary erp-mr-5");
-		
+
 		tableExport = context.getBean(TableExport.class);
 		tableExport.initData("Offer Report", pagedFilterTable);
-		
+
 		FileDownloader xlsxDownloader = new FileDownloader(new StreamResource(tableExport, "Offer_Report.xlsx"));
 		xlsxDownloader.extend(export);
-		
+
 		pagedFilterTable.addValueChangeListener(e -> {
 			ActionLayout.removeAllComponents();
-			
+
 			Button exportBT = new Button(StringConstants.Export);
 			ActionLayout.addComponent(exportBT);
 			ActionLayout.setComponentAlignment(exportBT, Alignment.MIDDLE_RIGHT);
 			exportBT.addStyleName("erp-btn erp-primary erp-mr-5");
-			
+
 			tableExport.clear();
 			tableExport.initData("Offer Report", pagedFilterTable);
-			
+
 			FileDownloader downloader = new FileDownloader(new StreamResource(tableExport, "Offer_Report.xlsx"));
 			downloader.extend(exportBT);
 		});
-		
+
 		return ActionLayout;
 	}
 
 	private PagedFilterTable<IndexedContainer> buildPagedFilterTable() {
 		PagedFilterTable<IndexedContainer> filterTable = new PagedFilterTable<IndexedContainer>();
+		Container con = buildContainer();
 		filterTable.setPageLength(10);
 		filterTable.setWidth("100%");
 
-		filterTable.setFilterDecorator(new OperationFilterDecorator());
-		filterTable.setFilterGenerator(new OperationFilterGenerator());
-
 		filterTable.setFilterBarVisible(true);
+//		filterTable.setFilterDecorator(new OfferFilterDecorator());
+		OfferFilterGenerator ofg = new OfferFilterGenerator();
+		ofg.setFilterItems(filterItems);
+		filterTable.setFilterGenerator(ofg);
 
 		filterTable.setSelectable(true);
 		filterTable.setImmediate(true);
@@ -183,11 +188,10 @@ public class OfferView extends CustomComponent implements BaseView {
 		filterTable.setColumnCollapsingAllowed(true);
 
 		filterTable.setColumnReorderingAllowed(true);
-		filterTable.setContainerDataSource(buildContainer());
+		filterTable.setContainerDataSource(con);
 
 		return filterTable;
 	}
-
 
 	/**
 	 * 处理页面数据部分
@@ -224,12 +228,15 @@ public class OfferView extends CustomComponent implements BaseView {
 									|| dMap.get(cp) instanceof BigDecimal) {
 								cont.getContainerProperty(i, cp).setValue(new BigDecimal(dMap.get(cp).toString()));
 							} else if (dMap.get(cp) instanceof Timestamp) {
-								Date d=new Date(((Timestamp) dMap.get(cp)).getTime());
+								Date d = new Date(((Timestamp) dMap.get(cp)).getTime());
 								cont.getContainerProperty(i, cp).setValue(d);
 							} else if (dMap.get(cp) instanceof Date) {
 								cont.getContainerProperty(i, cp).setValue(dMap.get(cp));
 							} else {
 								cont.getContainerProperty(i, cp).setValue(dMap.get(cp).toString());
+							}
+							if("Ref".equals(cp)){
+								this.filterItems.add(dMap.get(cp).toString());
 							}
 						}
 					}

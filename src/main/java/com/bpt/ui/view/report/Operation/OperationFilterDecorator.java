@@ -1,4 +1,4 @@
-package com.bpt.ui.view.report;
+package com.bpt.ui.view.report.Operation;
  
 import java.io.Serializable;
 import java.text.DateFormat;
@@ -16,23 +16,8 @@ import com.vaadin.shared.ui.datefield.Resolution;
 public class OperationFilterDecorator implements FilterDecorator, Serializable {
 
  
-    @Override
+	@Override
     public String getEnumFilterDisplayName(Object propertyId, Object value) {
-        if ("PAYMODE".equals(propertyId)) {
-            PAYMODE state = (PAYMODE) value;
-            switch (state) {
-            case TT:
-                return "TT";
-            case DD:
-                return "DD";
-            case CHQ:
-                return "CHQ";
-            case LC:
-                return "LC";
-            case TT_LC:
-                return "TT_LC";
-            }
-        }
         return null;
     }
  

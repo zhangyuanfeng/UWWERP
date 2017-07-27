@@ -133,3 +133,4 @@ LEFT JOIN (
 	ORDER BY
 		ladingbill.issue_date
 ) bls ON bls.resource_id = contractresource.id
+ORDER BY contractresource.id DESC
