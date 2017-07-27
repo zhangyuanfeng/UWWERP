@@ -18,6 +18,7 @@ import com.bpt.repository.ContractInvoiceDetailRepository;
 import com.bpt.repository.ContractInvoiceRepository;
 import com.bpt.util.StringUtils;
 import com.constant.ItemConstants;
+import com.constant.ItemEnum;
 
 @Service
 public class ContractInvoiceService {
@@ -132,29 +133,26 @@ public class ContractInvoiceService {
 		}
 		
 		String invoiceType = "";
-		if (contractInvoice.getInvoiceType() != null && contractInvoice.getInvoiceType().getId() != null)
-			switch (contractInvoice.getInvoiceType().getId().intValue()) {
-			case ItemConstants.ITEM_INVOICE_ADVANCE :
+		if (contractInvoice.getInvoiceType() != null && contractInvoice.getInvoiceType().getId() != null) {
+			int typeId = contractInvoice.getInvoiceType().getId().intValue();
+			if (typeId == ItemEnum.getInstance().INV_TYPE_ADVANCE.getId()) {
 				invoiceType = "AD";
-				break;
-			case ItemConstants.ITEM_INVOICE_PROVISION :
+			} else if (typeId == ItemEnum.getInstance().INV_TYPE_PROVISIONAL.getId()) {
 				invoiceType = "P";
-				break;
-			case ItemConstants.ITEM_INVOICE_ADJUSTMENT :
+			} else if (typeId == ItemEnum.getInstance().INV_TYPE_ADJUSTMENT.getId()) {
 				invoiceType = "PA";
-				break;
-			case ItemConstants.ITEM_INVOICE_FINAL :
+			} else if (typeId == ItemEnum.getInstance().INV_TYPE_FINAL.getId()) {
 				invoiceType = "F";
-				break;
-			case ItemConstants.ITEM_INVOICE_DEBET_NOTE :
+			} else if (typeId == ItemEnum.getInstance().INV_TYPE_DEBIT_NOTE.getId()) {
 				invoiceType = "DN";
-				break;
-			case ItemConstants.ITEM_INVOICE_CREDIT_NOTE :
+			} else if (typeId == ItemEnum.getInstance().INV_TYPE_CREDIT_NOTE.getId()) {
 				invoiceType = "CN";
-				break;
-			default :
-				break;
+			} else if (typeId == ItemEnum.getInstance().INV_TYPE_FREIGHT_ADJUSTMENT.getId()) {
+				invoiceType = "FA";
+			} else if (typeId == ItemEnum.getInstance().INV_TYPE_COMMERCIAL_INVOICE.getId()) {
+				invoiceType = "CI";
 			}
+		}
 		
 		DecimalFormat df = new DecimalFormat("00"); 
 		int number = 0;
