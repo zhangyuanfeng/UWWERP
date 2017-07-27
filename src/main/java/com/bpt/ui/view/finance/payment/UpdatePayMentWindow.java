@@ -531,7 +531,7 @@ public class UpdatePayMentWindow extends Window {
 				Item trStatus = itemService.findById(165);
 				trustReceipt.setStatus(trStatus);
 				   trustReceipt.setAmount(new BigDecimal(trMixValue.getValue()));
-				trustReceipt.setLetterOfCredit(contractPayment.getLc());	
+				trustReceipt.setLetterOfCredit(contractPayment.getLc());				
 				trustReceipt.setContractPayment(contractPayment);
 				trustReceiptService.save(trustReceipt);
 			}

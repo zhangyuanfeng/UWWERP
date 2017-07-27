@@ -20,10 +20,12 @@ import com.bpt.entity.Contractresource;
 import com.bpt.entity.Ladingbill;
 import com.bpt.entity.PriceIndex;
 import com.bpt.entity.ResourceComponent;
+import com.bpt.service.BLMappingService;
 import com.bpt.service.BLResourceMappingService;
 import com.bpt.service.ContractCostDetailService;
 import com.bpt.service.ContractCostPriceDetailService;
 import com.bpt.service.ContractresourcePriceService;
+import com.bpt.service.ContractresourceService;
 import com.bpt.service.PriceIndexService;
 import com.bpt.service.ResourceComponentService;
 import com.bpt.ui.view.physical.Contract.PriceCenter.ViewPriceComponentDetailWindow;
@@ -86,6 +88,9 @@ public class CostConfirmComponent extends CustomComponent {
 	private ContractresourcePriceService contractresourcePriceService;
 	private PriceIndexService priceIndexService;
 	private ResourceComponentService resourceComponentService;
+	private BLMappingService blmap;
+	private BLResourceMappingService blResourcemap;
+	private ContractresourceService crSvc;
 
 	public CostConfirmComponent(@Autowired ApplicationContext context) {
 		super(); // Set window caption
@@ -97,7 +102,9 @@ public class CostConfirmComponent extends CustomComponent {
 		contractresourcePriceService = context.getBean(ContractresourcePriceService.class);
 		priceIndexService = context.getBean(PriceIndexService.class);
 		resourceComponentService = context.getBean(ResourceComponentService.class);
-
+		blmap = context.getBean(BLMappingService.class);
+		blResourcemap = context.getBean(BLResourceMappingService.class);
+		crSvc = context.getBean(ContractresourceService.class);
 		VerticalLayout mainLayout = new VerticalLayout();
 
 		// 表单布局放在垂直布局中
@@ -467,6 +474,30 @@ public class CostConfirmComponent extends CustomComponent {
 		} else {
 			resourceComponent = 
 					resourceComponentService.findByBlAndPriceComponentAndComponentName(bl, priceIndex, parameterPeriodName);
+			
+			// resource component may be null . Because the CIQ and actual result is stored in matching bl - this should only happen when CIQ or Actual
+			if(resourceComponent == null){
+				if(parameterPeriodName.contains("Disport") || parameterPeriodName.contains("Actual Results") ||  parameterPeriodName.contains("SGS Results")){
+					//looking for matching sell bl
+					List<Contractresource> sellcr = crSvc.findByCounterpartyResource(contractresource);
+					if(sellcr.size()>0){
+						//blbyResource mapping
+						List<Ladingbill> blList = blResourcemap.findBLByResource(sellcr.get(0));
+						//List of selll bl by the mapping
+						List<Ladingbill> cList = blmap.findByParentBL(bl);
+						
+						for(Ladingbill lb : blList){
+							if(cList.contains(lb)){
+								//use sell contract lading bill
+								resourceComponent = resourceComponentService.findByBlAndPriceComponentAndComponentName(lb, priceIndex, parameterPeriodName);
+								break;
+							}
+						}
+					}
+				}
+				
+			}
+			
 		}
 		
 		BigDecimal moisture = null;
