@@ -205,12 +205,6 @@ public class ViewPriceComponentDetailWindow extends Window {
 			BigDecimal wmtTemp =  new BigDecimal("0");
 			if (resourceComponent != null) {
 				wmtTemp = resourceComponent.getValue();
-
-				if (contractResourcePrice.getComponentName().contains("Freight") && resourceComponent.getBl() != null) {
-					wmtTemp = resourceComponent.getBl().getWeight();
-				} else {
-					wmtTemp = resourceComponent.getValue();
-				}
 			}
 			wmt = wmt.add(wmtTemp);
 		}

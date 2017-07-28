@@ -464,41 +464,11 @@ public class CostConfirmComponent extends CustomComponent {
 		Ladingbill bl = contractCost.getBl();
 		PriceIndex priceIndex = priceIndexService.findByCode(StringConstants.WATER);
 		String parameterPeriodName = contractCost.getParameterPeriodName();
-		
+		String quantityPeriodName = contractCost.getQuantityPeriodName();
 		ResourceComponent resourceComponent = null;
 		
-		if (StringUtils.equals(parameterPeriodName, StringConstants.Contract_Value)) {
-			resourceComponent = 
-					resourceComponentService.findByContractresourceAndPriceComponentAndComponentName(
+		resourceComponent = resourceComponentService.findByContractresourceAndPriceComponentAndComponentName(
 							contractresource, priceIndex, parameterPeriodName);
-		} else {
-			resourceComponent = 
-					resourceComponentService.findByBlAndPriceComponentAndComponentName(bl, priceIndex, parameterPeriodName);
-			
-			// resource component may be null . Because the CIQ and actual result is stored in matching bl - this should only happen when CIQ or Actual
-			if(resourceComponent == null){
-				if(parameterPeriodName.contains("Disport") || parameterPeriodName.contains("Actual Results") ||  parameterPeriodName.contains("SGS Results")){
-					//looking for matching sell bl
-					List<Contractresource> sellcr = crSvc.findByCounterpartyResource(contractresource);
-					if(sellcr.size()>0){
-						//blbyResource mapping
-						List<Ladingbill> blList = blResourcemap.findBLByResource(sellcr.get(0));
-						//List of selll bl by the mapping
-						List<Ladingbill> cList = blmap.findByParentBL(bl);
-						
-						for(Ladingbill lb : blList){
-							if(cList.contains(lb)){
-								//use sell contract lading bill
-								resourceComponent = resourceComponentService.findByBlAndPriceComponentAndComponentName(lb, priceIndex, parameterPeriodName);
-								break;
-							}
-						}
-					}
-				}
-				
-			}
-			
-		}
 		
 		BigDecimal moisture = null;
 		if (resourceComponent != null) {

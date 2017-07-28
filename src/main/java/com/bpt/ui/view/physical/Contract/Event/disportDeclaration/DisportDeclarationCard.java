@@ -301,7 +301,7 @@ public class DisportDeclarationCard extends CustomComponent {
 						return;
 					
 					BigDecimal Qty = new BigDecimal(0);
-					DecimalFormat df = new DecimalFormat("##,###.00"); 
+					DecimalFormat df = new DecimalFormat("##,###.000"); 
 					
 					for (BLDDMapping tmp : blDDMappings) {
 						blDDMappingList.add(tmp);
@@ -315,7 +315,7 @@ public class DisportDeclarationCard extends CustomComponent {
 					if (Qty.compareTo(new BigDecimal(0)) > 0) {
 						QtyDeclaredValue.setValue(df.format(Qty));
 					} else {
-						QtyDeclaredValue.setValue("0.00");
+						QtyDeclaredValue.setValue("0.000");
 					}
 					
 					DDRefresh.refreshCountQtyBill(countQtyMap);
@@ -366,7 +366,7 @@ public class DisportDeclarationCard extends CustomComponent {
 
 		table.setContainerDataSource(blDDMappingContainer);
 		
-		DecimalFormat df = new DecimalFormat("###,###,##0.00"); 
+		DecimalFormat df = new DecimalFormat("###,###,##0.000"); 
 
 		table.addGeneratedColumn("blId", new ColumnGenerator() {
 
@@ -408,7 +408,7 @@ public class DisportDeclarationCard extends CustomComponent {
 				BLDDMapping elementData = (BLDDMapping) itemId;
 				
 				if (elementData.getAmount() == null)
-					return new Label("0.00");
+					return new Label("0.000");
 				else
 					return new Label(df.format(elementData.getAmount()));
 			}
