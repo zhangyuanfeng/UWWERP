@@ -306,11 +306,6 @@ public class ConfirmLoiView extends CustomComponent {
 			cardsLayout.addComponent(card);
 		}
 		
-		cardsLayout.setHeight("245px");
-		if (loiDetailList.size() > 1) {
-			cardsLayout.setHeight("500px");
-		}
-		
 		if(loi.getRemark()!=null){
 			remarkValue.setValue(loi.getRemark());
 		}else{
@@ -389,25 +384,20 @@ public class ConfirmLoiView extends CustomComponent {
 		mainLayout.setMargin(true);
 		panel.setContent(mainLayout);
 		
-		ERPPanel basicInfoPanel = new ERPPanel();
-		mainLayout.addComponent(basicInfoPanel);
-		mainLayout.setExpandRatio(basicInfoPanel, 1.0f);
-		
-		// 输入组件
-		VerticalLayout bodyLayout = new VerticalLayout();
-		basicInfoPanel.addBodyContent(bodyLayout);
-		
 		cardsLayout = new VerticalLayout();
-		cardsLayout.addStyleName("erp-componentAutoHeight erp-scrollable-y");
+		mainLayout.addComponent(cardsLayout);
+		
 		cardsLayout.setWidth("100%");
-		cardsLayout.setHeight("245px");
 		cardsLayout.setSpacing(true);
 		
-		cardsLayout.removeAllComponents();
+		// 输入组件
+		ERPPanel basicInfoPanel = new ERPPanel();
+		mainLayout.addComponent(basicInfoPanel);
+		
+		basicInfoPanel.getPanelHeader().setVisible(false);
 		
 		GridLayout gridLayout = buildGridLayout();
-		
-		bodyLayout.addComponents(cardsLayout, gridLayout);
+		basicInfoPanel.addBodyContent(gridLayout);
 		
 		// 下载按钮
 		HorizontalLayout actionLayout = new HorizontalLayout();
