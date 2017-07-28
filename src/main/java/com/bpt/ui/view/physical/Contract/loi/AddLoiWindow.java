@@ -57,6 +57,7 @@ import com.bpt.util.ObjectUtils;
 import com.constant.ItemConstants;
 import com.constant.ItemEnum;
 import com.constant.StringConstants;
+import com.vaadin.data.Validator.InvalidValueException;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.server.FileDownloader;
 import com.vaadin.server.FontAwesome;
@@ -882,31 +883,33 @@ public class AddLoiWindow extends Window {
 		gridLayout.setWidth("100%");
 		gridLayout.setSpacing(true);
 		
-		BeanItemContainer<Company> advisingTradeContainer = new BeanItemContainer<Company>(Company.class);
-		advisingTradeContainer.removeAllItems();
+		BeanItemContainer<Company> issuerContainer = new BeanItemContainer<Company>(Company.class);
+		issuerContainer.removeAllItems();
+		
+		BeanItemContainer<Company> deliverContainer = new BeanItemContainer<Company>(Company.class);
+		deliverContainer.removeAllItems();
 		
 		List<Company> advisingTradeList = companyService.findByCompanyTypeId(ItemEnum.getInstance().COMPANY_TYPE_COMMERCIAL_TRADER.getId());
-		advisingTradeContainer.addAll(advisingTradeList);
+		issuerContainer.addAll(advisingTradeList);
+		deliverContainer.addAll(advisingTradeList);
 		
 		// 下家签发
 		Label importDeliverLabel = new Label(StringConstants.Import_Deliver);
 		importDeliverLabel.addStyleName("erp-form-label");
 		
 		importDeliverValue = new ComboBox();
-		importDeliverValue.setContainerDataSource(advisingTradeContainer);
+		importDeliverValue.setContainerDataSource(issuerContainer);
 		importDeliverValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
 		importDeliverValue.setItemCaptionPropertyId("companyCode");
-		importDeliverValue.setNullSelectionAllowed(false);
 		
 		// 下家接受
 		Label importIssuerLabel = new Label(StringConstants.Import_Issuer);
 		importIssuerLabel.addStyleName("erp-form-label");
 
 		importIssuerValue = new ComboBox();
-		importIssuerValue.setContainerDataSource(advisingTradeContainer);
+		importIssuerValue.setContainerDataSource(deliverContainer);
 		importIssuerValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
 		importIssuerValue.setItemCaptionPropertyId("companyCode");
-		importIssuerValue.setNullSelectionAllowed(false);
 
 		// 状态
 		Label remarkLabel = new Label(StringConstants.Remark);
