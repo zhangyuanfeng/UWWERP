@@ -96,7 +96,7 @@ public class PayRecPostingEntryService {
 				ccy = ci.getCurrency().getName();
 			}
 			
-			PayRecIntegrationData data = new PayRecIntegrationData(cp.getPayRole().getName(),cp.getCreateTime(),cp.getPaymentRef(),ccy,new BigDecimal("1.0"),cp.getAmount(),cp.getAmount(),"M");
+			PayRecIntegrationData data = new PayRecIntegrationData(FinIntegrationUtil.getPayRecDocType(cp, ci),cp.getCreateTime(),cp.getPaymentRef(),ccy,new BigDecimal("1.0"),cp.getAmount(),cp.getAmount(),"M");
 			
 			ContractCost cc = cidSvc.findByContractInvoice(ci).get(0).getContractCost();
 			String resourceNo =cc.getContractresource().getResourceRef();
@@ -107,7 +107,7 @@ public class PayRecPostingEntryService {
 			if(contractRole.getName().equalsIgnoreCase(ItemStrConst.Contract_Buy)){
 				vendorCode = c.getSupplierCode(); 
 			}else{
-				customerCode = c.getCutomerCode();
+				customerCode = c.getCustomerCode();
 			}
 			
 			String invType = ci.getInvoiceType().getName();

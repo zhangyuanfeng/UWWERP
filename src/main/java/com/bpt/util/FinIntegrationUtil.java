@@ -2,6 +2,7 @@ package com.bpt.util;
 
 import com.bpt.entity.ArApIntegrationData;
 import com.bpt.entity.ContractCost;
+import com.bpt.entity.ContractInvoice;
 import com.bpt.entity.ContractPayment;
 import com.bpt.entity.Item;
 import com.bpt.entity.TrustReceipt;
@@ -16,6 +17,25 @@ import com.constant.CompanyEnum;
 import com.constant.ItemEnum;
 
 public class FinIntegrationUtil {
+	
+	public static String getPayRecDocType(ContractPayment cp, ContractInvoice ci){
+		
+		String ret = null;
+		if(cp.getPayRole().getId() == ItemEnum.getInstance().PAYMENT_ROLE_AR.getId()){
+			if(ci.getInvoiceType().getId() == ItemEnum.getInstance().INV_TYPE_ADVANCE.getId()){
+				ret = "ADR";
+			}else{
+				ret = "R";
+			}
+		}else if(cp.getPayRole().getId() == ItemEnum.getInstance().PAYMENT_ROLE_AP.getId()){
+			if(ci.getInvoiceType().getId() == ItemEnum.getInstance().INV_TYPE_ADVANCE.getId()){
+				ret = "ADP";
+			}else{
+				ret = "P";
+			}
+		}
+		return ret;
+	}
 	
 	public static String getPayRecAccount(ContractPayment cp,TrustReceipt tr) throws FinIntegrationTRNotDefinedException,FinIntegrationBankAccountNotDefinedException,FinIntegrationDocTypeNotDefinedException, FinIntegrationInvTypeNotDefinedException{
 		String ret = "";

@@ -52,7 +52,7 @@ public class InvPostingEntryService {
 			"res_ref.role_id as role_id, "+
 			"c.id as company_id, "+
 			"case when res_ref.role_id = 1 then c.supplier_code else NULL end as vendor_code, "+
-			"case when res_ref.role_id = 2 then c.cutomer_code else null end as customer_code, "+
+			"case when res_ref.role_id = 2 then c.customer_code else null end as customer_code, "+
 			"inv_type.name as inv_type,    "+
 			"res_ref.vessel as vessel, "+
 			"null as description, "+

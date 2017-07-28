@@ -684,7 +684,7 @@ public class StringConstants {
 	public static final String ADD_COMPANY = "Add Company";
 	public static final String EDIT_COMPANY = "Edit Company Details";
 	public static final String Supplier_Code = "Supplier Code";
-	public static final String Cutomer_Code = "Cutomer Code";
+	public static final String Customer_Code = "Customer Code";
 
 	public static final String DEPARTMENT_COMPANY = "Company";
 	public static final String DEPARTMENT_CODE = "Department Code";

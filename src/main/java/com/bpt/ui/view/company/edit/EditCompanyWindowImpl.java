@@ -68,9 +68,9 @@ public class EditCompanyWindowImpl extends Window implements EditCompanyWindow {
 	private TextField companyFax;
 	private TextField companyEmail;
 	private TextField supplierCodeValue;
-	private TextField CutomerCodeValue;
+	private TextField CustomerCodeValue;
 	private Label supplierCodeLabel;
-	private Label CutomerCodeLabel;
+	private Label CustomerCodeLabel;
 
 	private BeanItemContainer<ContractEventFile> contractEventFileContainer;
 	private Upload upload;
@@ -227,12 +227,12 @@ public class EditCompanyWindowImpl extends Window implements EditCompanyWindow {
 		supplierCodeValue
 				.addValidator(new StringLengthValidator("The Supplier Code must be 1-50 characters.", 0, 50, true));
 
-		CutomerCodeLabel = new Label(StringConstants.Cutomer_Code);
-		CutomerCodeLabel.addStyleName("erp-form-label");
-		CutomerCodeValue = new TextField();
-		CutomerCodeValue.setWidth("250px");
-		CutomerCodeValue
-				.addValidator(new StringLengthValidator("The Cutomer Code must be 1-50 characters.", 0, 50, true));
+		CustomerCodeLabel = new Label(StringConstants.Customer_Code);
+		CustomerCodeLabel.addStyleName("erp-form-label");
+		CustomerCodeValue = new TextField();
+		CustomerCodeValue.setWidth("250px");
+		CustomerCodeValue
+				.addValidator(new StringLengthValidator("The Customer Code must be 1-50 characters.", 0, 50, true));
 
 		grid.addComponent(companyTypeLabel, 0, 0);
 		grid.addComponent(companyType, 1, 0); 
@@ -261,8 +261,8 @@ public class EditCompanyWindowImpl extends Window implements EditCompanyWindow {
 		grid.addComponent(supplierCodeLabel, 0, 4);
 		grid.addComponent(supplierCodeValue, 1, 4);
 
-		grid.addComponent(CutomerCodeLabel, 2, 4);
-		grid.addComponent(CutomerCodeValue, 3, 4);
+		grid.addComponent(CustomerCodeLabel, 2, 4);
+		grid.addComponent(CustomerCodeValue, 3, 4);
 
 		return grid;		
 	}
@@ -357,13 +357,13 @@ public class EditCompanyWindowImpl extends Window implements EditCompanyWindow {
 			}
 		});
 
-		CutomerCodeValue.addValueChangeListener(e -> {
+		CustomerCodeValue.addValueChangeListener(e -> {
 			try {
-				CutomerCodeValue.validate();
+				CustomerCodeValue.validate();
 				submit.setEnabled(true);
 			} catch (InvalidValueException invalidValueException) {
 				NotificationUtil.error(invalidValueException.getMessage());
-				CutomerCodeValue.setValidationVisible(true);
+				CustomerCodeValue.setValidationVisible(true);
 				submit.setEnabled(false);
 			}
 		});
@@ -401,10 +401,10 @@ public class EditCompanyWindowImpl extends Window implements EditCompanyWindow {
 				company.setSupplierCode("");
 			}
 
-			if (CutomerCodeValue.getValue() != null) {
-				company.setCutomerCode(CutomerCodeValue.getValue());
+			if (CustomerCodeValue.getValue() != null) {
+				company.setCustomerCode(CustomerCodeValue.getValue());
 			} else {
-				company.setCutomerCode("");
+				company.setCustomerCode("");
 			}
 
 			presenter.save(contractEventFileList);
@@ -434,8 +434,8 @@ public class EditCompanyWindowImpl extends Window implements EditCompanyWindow {
 		Boolean isShow = company.getCompanyType().getId() == ItemConstants.ITEM_TRADER;
 		supplierCodeLabel.setVisible(isShow);
 		supplierCodeValue.setVisible(isShow);
-		CutomerCodeLabel.setVisible(isShow);
-		CutomerCodeValue.setVisible(isShow);
+		CustomerCodeLabel.setVisible(isShow);
+		CustomerCodeValue.setVisible(isShow);
 
 		companyType.setValue(company.getCompanyType().getName());
 		
@@ -483,10 +483,10 @@ public class EditCompanyWindowImpl extends Window implements EditCompanyWindow {
 		else
 			supplierCodeValue.setValue(company.getSupplierCode());
 
-		if (company.getCutomerCode() == null)
-			CutomerCodeValue.clear();
+		if (company.getCustomerCode() == null)
+			CustomerCodeValue.clear();
 		else
-			CutomerCodeValue.setValue(company.getCutomerCode());
+			CustomerCodeValue.setValue(company.getCustomerCode());
 		contractEventFileContainer.removeAllItems();
 		List<ContractEventFile> contractEventFileeList=presenter.findByTypeAndId(company, "Company");
 		contractEventFileContainer.addAll(contractEventFileeList);
