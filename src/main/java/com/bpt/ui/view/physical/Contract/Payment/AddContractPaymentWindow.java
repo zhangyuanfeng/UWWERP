@@ -632,13 +632,6 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 			contractPayment.setUpdateBy(getCurrentUser());
 			contractPayment.setUpdateTime(new Date());
 
-			/*			if (!PaymentRefValue.getValue().equals("")) {
-				contractPayment.setPaymentRef(PaymentRefValue.getValue());
-			} else {
-				NotificationUtil.error("Payment Ref can not be null.");
-				return;
-			}
-			 */
 			if (contractPayment.getId() == null) {
 				contractPayment.setPaymentRef(contractPaymentService.findPaymentRef());
 			} else {
@@ -708,6 +701,7 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 			contractShipmentEvent.setEventId(item);
 			contractShipmentEvent.setEventName("Payment Create");
 			contractShipmentEvent.setEventTime(new Date());
+			contractShipmentEvent.setContract(contract);
 			contractShipmentEventService.save(contractShipmentEvent);
 			// 3.保存付款及Event之后保存附件
 			for (ContractEventFile contractEventFile : contractEventFileList) {
@@ -857,14 +851,17 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 			contractPaymentDetailService.save(contractPaymentDetails);
 
 			// 2.保存Event
-			ContractShipmentEvent contractShipmentEvent = new ContractShipmentEvent();
-
 			Item item = itemService.findById(ItemConstants.ITEM_PAYMENT);
-			contractShipmentEvent.setEventId(item);
-			contractShipmentEvent.setEventName("Payment Create");
-			contractShipmentEvent.setEventTime(new Date());
-
-			contractShipmentEventService.save(contractShipmentEvent);
+			ContractShipmentEvent contractShipmentEvent = contractShipmentEventService.findByContractAndEventId(contract, item);
+			
+			if(contractShipmentEvent == null){
+				contractShipmentEvent = new ContractShipmentEvent();
+				contractShipmentEvent.setContract(contract);
+				contractShipmentEvent.setEventId(item);
+				contractShipmentEvent.setEventName("Payment Create");
+				contractShipmentEvent.setEventTime(new Date());
+				contractShipmentEventService.save(contractShipmentEvent);
+			}
 
 			// 3.保存付款及Event之后再保存附件
 			for (ContractEventFile contractEventFile : contractEventFileList) {
@@ -913,6 +910,160 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 		});
 
 		resubmit.addClickListener(e -> {
+			try {
+				CurrencyValue.validate();
+				payRoleBox.validate();
+			} catch (InvalidValueException invalidValueException) {
+				NotificationUtil.show(invalidValueException.getMessage());
+				CurrencyValue.setValidationVisible(true);
+				payRoleBox.setValidationVisible(true);
+				save.setEnabled(true);
+				
+				return;
+			}
+
+			// 验证是否选择同一Company
+			List<ContractPaymentDetail> contractPaymentDetails = checkDetailTable();
+
+			if (contractPaymentDetails.size() == 0) {
+				NotificationUtil.error("Invoice Detail can not be null.");
+				submit.setEnabled(true);
+				return;
+			}
+			if (CurrencyValue.getValue() == null) {
+				NotificationUtil.error("Currency Role can not be null.");
+				return;
+			} else {
+				contractPayment.setCurrency((Item) CurrencyValue.getValue());
+			}
+			if (payRoleBox.getValue() == null) {
+				NotificationUtil.error("Payment Role can not be null.");
+				return;
+			} else {
+				contractPayment.setPayRole((Item) payRoleBox.getValue());
+				
+				if (contractPayment.getPayRole().getId().intValue() == ItemConstants.ITEM_PAYMENT_ROLE_DEBET) {
+					NotificationUtil.error("AR payment 由财务到款后，在confirm payment 连接invoice.");
+					return;
+				}
+			}
+			for (ContractPaymentDetail contractPaymentDetail : contractPaymentDetails) {
+				if (contractPaymentDetail.getAmount().compareTo(new BigDecimal("0")) == 0) {
+					NotificationUtil.error("Pay Amount can not be null.");
+					submit.setEnabled(true);
+					return;
+				}
+
+				BigDecimal payment = contractPaymentDetailService
+						.findTotalAmountByContractInvoice(contractPaymentDetail.getContractInvoice());
+				BigDecimal bal = contractPaymentDetail.getContractInvoice().getAmount();
+				if (payment != null) {
+					bal = bal.subtract(payment);
+				}
+
+				if (contractPaymentDetail.getAmount().compareTo(bal)>0) {
+					NotificationUtil.show("Pay Amount can not exceed Bal. Amount.");
+					submit.setEnabled(true);
+					return;
+				}
+			}
+
+			if (contractPayment == null) {
+				contractPayment = new ContractPayment();
+				contractPayment.setRequestPaymentDate(new Date());
+			}
+
+			// 2017-02-14 BE-33
+			if (contractPayment.getId() == null) {
+				contractPayment.setCreateBy(getCurrentUser());
+				contractPayment.setCreateTime(new Date());
+			}
+
+			contractPayment.setUpdateBy(getCurrentUser());
+			contractPayment.setUpdateTime(new Date());
+
+			//			contractPayment.setPaymentRef(PaymentRefValue.getValue());
+			if (contractPayment.getId() == null) {
+				contractPayment.setPaymentRef(contractPaymentService.findPaymentRef());
+			} else {
+				contractPayment.setPaymentRef(PaymentRefValue.getValue());
+			}
+
+			if (CounterpartyValue.getValue() == null)
+				contractPayment.setCounterparty(null);
+			else
+				contractPayment.setCounterparty((Company) CounterpartyValue.getValue());
+
+			if (OperationUserValue.getValue() == null)
+				contractPayment.setRequester(null);
+			else
+				contractPayment.setRequester((User) OperationUserValue.getValue());
+
+			contractPayment.setAmount(
+					new BigDecimal(StringUtils.isTrimEmpty(AmountValue.getValue()) ? "0" : AmountValue.getValue()));
+
+			
+			contractPayment.setCurrency((Item) CurrencyValue.getValue());
+
+			if (PaymentTermsValue.getValue() == null)
+				contractPayment.setPaymentTerm(null);
+			else
+				contractPayment.setPaymentTerm((Item) PaymentTermsValue.getValue());
+
+
+			if (LCValue.getValue() == null)
+				contractPayment.setLc(null);
+			else
+				contractPayment.setLc((Letterofcredit) LCValue.getValue());
+
+			contractPayment.setPaymentDueDate(estimatePaymentDateValue.getValue());
+
+			if (payRoleBox.getValue() == null)
+				contractPayment.setPayRole(null);
+			else
+				contractPayment.setPayRole((Item) payRoleBox.getValue());
+
+			Item paymentStatus = new Item();
+			paymentStatus.setId(ItemConstants.ITEM_PAYMENT_REQUEST);
+			contractPayment.setPaymentStatus(paymentStatus);
+			// 1.保存付款
+			contractPayment = contractPaymentService.save(contractPayment);
+
+			// Detail集赋予contractPayment
+			for (ContractPaymentDetail tmp : contractPaymentDetails) {
+				tmp.setPaymentId(contractPayment.getId());
+			}
+
+			// 批量新增Details
+			contractPaymentDetailService.save(contractPaymentDetails);
+			
+			// 2.保存Event
+			Item item = itemService.findById(ItemConstants.ITEM_PAYMENT);
+			ContractShipmentEvent contractShipmentEvent = contractShipmentEventService.findByContractAndEventId(contract, item);
+			
+			if(contractShipmentEvent == null){
+				contractShipmentEvent = new ContractShipmentEvent();
+				contractShipmentEvent.setContract(contract);
+				contractShipmentEvent.setEventId(item);
+				contractShipmentEvent.setEventName("Payment Create");
+				contractShipmentEvent.setEventTime(new Date());
+				contractShipmentEventService.save(contractShipmentEvent);
+			}
+			
+			// 3.保存付款及Event之后再保存附件
+			for (ContractEventFile contractEventFile : contractEventFileList) {
+				contractEventFile.setEventLinkId(contractPayment.getId());
+				contractEventFile.setContractShipmentEvent(contractShipmentEvent);
+
+				byte[] contractMap = contractEventFileMap.get(contractEventFile);
+				// 上传到FTP
+				if(contractMap!=null){
+					ftpSource.storeFile(contractEventFile.getFileLocation(), new ByteArrayInputStream(contractMap));
+					// 保存到库
+					contractEventFileService.save(contractEventFile);
+				}
+			}
+			
 			List<Task> taskList = taskService.createTaskQuery().processVariableValueEquals("eventType", "Payment")
 					.processVariableValueEquals("eventId", new Integer(contractPayment.getId()).toString()).list();
 			for (Task task : taskList) {

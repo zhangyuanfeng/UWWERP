@@ -173,6 +173,9 @@ public class BLParameter extends CustomComponent {
 	
 	public void copyData(List<ResourceComponent> resourceComponents){
 		for(ResourceComponent resourceComponent:resourceComponents){
+			if(resourceComponent.getValue()==null){
+				continue;
+			}
 			for(ResourceComponent thisResourceComponent : this.resourceComponents){
 				if(resourceComponent.getBl().getId() == thisResourceComponent.getBl().getId()){
 					return;
@@ -356,7 +359,12 @@ public class BLParameter extends CustomComponent {
 						resourceComponent.setDisportDeclaration(bLDDMapping.getDisportDeclaration());
 						resourceComponent.setPriceComponent(priceIndex);
 						resourceComponent.setComponentName(pName);
-
+						ResourceComponent disportresourceComponent = resourceComponentService
+								.findByContractresourceAndBlAndDisportDeclarationAndPriceComponentAndEvent(bLDDMapping.getDisportDeclaration().getResource(),
+										ladingbill, bLDDMapping.getDisportDeclaration(), priceIndex, null);
+						if(disportresourceComponent!=null){
+							resourceComponent.setValue(disportresourceComponent.getValue());
+						}
 					}
 					
 					TextField textField = buildTextField(resourceComponent, pName);
