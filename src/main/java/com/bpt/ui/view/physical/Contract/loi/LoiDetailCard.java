@@ -116,6 +116,15 @@ public class LoiDetailCard extends CustomComponent {
 		gridLayout.addStyleName("erp-form-view");
 		gridLayout.setWidth("100%");
 		
+		gridLayout.setColumnExpandRatio(0, 1f);
+		gridLayout.setColumnExpandRatio(1, 1.5f);
+		gridLayout.setColumnExpandRatio(2, 1f);
+		gridLayout.setColumnExpandRatio(3, 1.5f);
+		gridLayout.setColumnExpandRatio(4, 1f);
+		gridLayout.setColumnExpandRatio(5, 1.5f);
+		gridLayout.setColumnExpandRatio(6, 1f);
+		gridLayout.setColumnExpandRatio(7, 1.5f);
+		
 		// 资源
 		Label resourceLabel = new Label(StringConstants.RESOURCE_REF);
 		resourceLabel.addStyleName("erp-control-label");
@@ -243,6 +252,13 @@ public class LoiDetailCard extends CustomComponent {
 		gridLayout.addStyleName("erp-form-view");
 		gridLayout.setWidth("100%");
 		
+		gridLayout.setColumnExpandRatio(0, 1f);
+		gridLayout.setColumnExpandRatio(1, 1.5f);
+		gridLayout.setColumnExpandRatio(2, 1f);
+		gridLayout.setColumnExpandRatio(3, 1.5f);
+		gridLayout.setColumnExpandRatio(4, 1f);
+		gridLayout.setColumnExpandRatio(5, 1.5f);
+		
 		BeanItemContainer<Company> advisingTradeContainer = new BeanItemContainer<Company>(Company.class);
 		advisingTradeContainer.removeAllItems();
 		
@@ -259,7 +275,7 @@ public class LoiDetailCard extends CustomComponent {
 		issuerValue.setContainerDataSource(advisingTradeContainer);
 		issuerValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
 		issuerValue.setItemCaptionPropertyId("companyCode");
-		issuerValue.setNullSelectionAllowed(false);
+		
 		
 		// 下家签发
 		Label deliverLabel = new Label(StringConstants.Export_Deliver);
@@ -271,7 +287,6 @@ public class LoiDetailCard extends CustomComponent {
 		deliverValue.setContainerDataSource(advisingTradeContainer);
 		deliverValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
 		deliverValue.setItemCaptionPropertyId("companyCode");
-		deliverValue.setNullSelectionAllowed(false);
 		
 		gridLayout.addComponent(issuerLabel, 0, 0);
 		gridLayout.addComponent(issuerValue, 1, 0);

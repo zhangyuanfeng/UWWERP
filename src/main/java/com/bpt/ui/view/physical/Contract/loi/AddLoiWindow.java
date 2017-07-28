@@ -311,11 +311,6 @@ public class AddLoiWindow extends Window {
 			cardsLayout.addComponent(card);
 		}
 		
-		cardsLayout.setHeight("245px");
-		if (loiDetailMap.size() > 1) {
-			cardsLayout.setHeight("500px");
-		}
-		
 		if(loi.getRemark()!=null){
 			remarkValue.setValue(loi.getRemark());
 		}else{
@@ -644,25 +639,20 @@ public class AddLoiWindow extends Window {
 		mainLayout.setMargin(true);
 		panel.setContent(mainLayout);
 		
-		ERPPanel basicInfoPanel = new ERPPanel();
-		mainLayout.addComponent(basicInfoPanel);
-		mainLayout.setExpandRatio(basicInfoPanel, 3.0f);
-		
-		// 输入组件
-		VerticalLayout bodyLayout = new VerticalLayout();
-		basicInfoPanel.addBodyContent(bodyLayout);
-		
 		cardsLayout = new VerticalLayout();
-		cardsLayout.addStyleName("erp-componentAutoHeight erp-scrollable-y");
+		mainLayout.addComponent(cardsLayout);
+		
 		cardsLayout.setWidth("100%");
-		cardsLayout.setHeight("245px");
 		cardsLayout.setSpacing(true);
 		
-		cardsLayout.removeAllComponents();
+		// 输入组件
+		ERPPanel basicInfoPanel = new ERPPanel();
+		mainLayout.addComponent(basicInfoPanel);
+		
+		basicInfoPanel.getPanelHeader().setVisible(false);
 		
 		GridLayout gridLayout = buildGridLayout();
-		
-		bodyLayout.addComponents(cardsLayout, gridLayout);
+		basicInfoPanel.addBodyContent(gridLayout);
 		
 		// 附件上传主布局
 		VerticalLayout attachmentLayout = new VerticalLayout();
@@ -887,9 +877,10 @@ public class AddLoiWindow extends Window {
 	
 	private GridLayout buildGridLayout() {
 		// 表单布局
-		GridLayout gridLayout = new GridLayout(6, 7);
-		gridLayout.addStyleName("erp-form-view");
+		GridLayout gridLayout = new GridLayout(6, 2);
+		gridLayout.addStyleName("erp-form");
 		gridLayout.setWidth("100%");
+		gridLayout.setSpacing(true);
 		
 		BeanItemContainer<Company> advisingTradeContainer = new BeanItemContainer<Company>(Company.class);
 		advisingTradeContainer.removeAllItems();
@@ -900,35 +891,36 @@ public class AddLoiWindow extends Window {
 		// 下家签发
 		Label importDeliverLabel = new Label(StringConstants.Import_Deliver);
 		importDeliverLabel.addStyleName("erp-form-label");
-		gridLayout.addComponent(importDeliverLabel, 0, 5);
-
+		
 		importDeliverValue = new ComboBox();
 		importDeliverValue.setContainerDataSource(advisingTradeContainer);
 		importDeliverValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
 		importDeliverValue.setItemCaptionPropertyId("companyCode");
 		importDeliverValue.setNullSelectionAllowed(false);
-		gridLayout.addComponent(importDeliverValue, 1, 5);
 		
 		// 下家接受
 		Label importIssuerLabel = new Label(StringConstants.Import_Issuer);
 		importIssuerLabel.addStyleName("erp-form-label");
-		gridLayout.addComponent(importIssuerLabel, 2, 5);
 
 		importIssuerValue = new ComboBox();
 		importIssuerValue.setContainerDataSource(advisingTradeContainer);
 		importIssuerValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
 		importIssuerValue.setItemCaptionPropertyId("companyCode");
 		importIssuerValue.setNullSelectionAllowed(false);
-		gridLayout.addComponent(importIssuerValue, 3, 5);
 
 		// 状态
 		Label remarkLabel = new Label(StringConstants.Remark);
 		importIssuerLabel.addStyleName("erp-form-label");
-		gridLayout.addComponent(remarkLabel, 0, 6);
 
 		remarkValue = new TextField();
 		remarkValue.setWidth("80%");
-		gridLayout.addComponent(remarkValue, 1,6,5,6);
+		
+		gridLayout.addComponent(importDeliverLabel, 0, 0);
+		gridLayout.addComponent(importDeliverValue, 1, 0);
+		gridLayout.addComponent(importIssuerLabel, 2, 0);
+		gridLayout.addComponent(importIssuerValue, 3, 0);
+		gridLayout.addComponent(remarkLabel, 0, 1);
+		gridLayout.addComponent(remarkValue, 1, 1, 5, 1);
 
 		return gridLayout;
 	}
