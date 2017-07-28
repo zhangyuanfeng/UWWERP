@@ -50,6 +50,7 @@ import com.bpt.ui.view.physical.Contract.MainDetail.template.ContractWordTemplat
 import com.bpt.util.FileUtil;
 import com.bpt.util.FtpFileReceiver;
 import com.bpt.util.NotificationUtil;
+import com.bpt.util.StringUtils;
 import com.constant.ItemConstants;
 import com.constant.StringConstants;
 import com.vaadin.data.util.BeanItemContainer;
@@ -182,6 +183,7 @@ public class LoadingQuantityCard extends CustomComponent implements LadingbillSe
 					BLResourceMapping mapping = new BLResourceMapping();
 					Ladingbill ladingbill = new Ladingbill();
 					ladingbill.setIssueDate(bm.getBl().getIssueDate());
+					ladingbill.setIssuedPlace(StringUtils.ObjectToString(bm.getBl().getIssuedPlace()));
 					ladingbill.setLoadingPort((Port) portOfLoadingValue.getValue());
 					mapping.setBl(ladingbill);
 					mapping.setContractResource(resource);
@@ -313,10 +315,12 @@ public class LoadingQuantityCard extends CustomComponent implements LadingbillSe
 		// 左侧录入信息
 		VerticalLayout infoLayout = buildInfoLayout();
 		mainLayout.addComponent(infoLayout);
+		mainLayout.setExpandRatio(infoLayout, 2.0f);
 
 		// 右侧附件信息
 		VerticalLayout fileLayout = buildFileLayout();
 		mainLayout.addComponent(fileLayout);
+		mainLayout.setExpandRatio(fileLayout, 1.0f);
 
 		return mainLayout;
 	}
@@ -349,6 +353,7 @@ public class LoadingQuantityCard extends CustomComponent implements LadingbillSe
 		table.setColumnHeader("sourceBLRef", StringConstants.Source_BL_NO);
 		table.setColumnHeader("blRef", StringConstants.BL_NO);
 		table.setColumnHeader("issueDate", StringConstants.BL_Date);
+		table.setColumnHeader("issuedPlace", StringConstants.BL_Issued_Place);
 		table.setColumnHeader("weight", StringConstants.Load_Qty);
 		table.setColumnHeader("action", StringConstants.ACTION);
 
@@ -431,6 +436,28 @@ public class LoadingQuantityCard extends CustomComponent implements LadingbillSe
 				return issueDateValue;
 			}
 		});
+		
+		table.addGeneratedColumn("issuedPlace", new ColumnGenerator() {
+
+			@Override
+			public Object generateCell(Table source, Object itemId, Object columnId) {
+				BLResourceMapping mapping = (BLResourceMapping) itemId;
+				Ladingbill ladingbill = mapping.getBl();
+				TextField placeValue = new TextField();
+				placeValue.setWidth("150px");
+				if (ladingbill.getIssuedPlace() != null) {
+					placeValue.setValue(ladingbill.getIssuedPlace());
+				}
+				placeValue.addValueChangeListener(e -> {
+					if (!placeValue.getValue().equals(""))
+						ladingbill.setIssuedPlace(placeValue.getValue());
+					else
+						ladingbill.setIssuedPlace(null);
+				});
+				
+				return placeValue;
+			}
+		});
 
 		// 提单量
 		table.addGeneratedColumn("weight", new ColumnGenerator() {
@@ -482,7 +509,7 @@ public class LoadingQuantityCard extends CustomComponent implements LadingbillSe
 				return deleteLadingbill;
 			}
 		});
-		table.setVisibleColumns("lotNo", "sourceBLRef", "blRef", "issueDate", "weight", "action");
+		table.setVisibleColumns("lotNo", "sourceBLRef", "blRef", "issueDate", "issuedPlace", "weight", "action");
 
 		return table;
 	}
@@ -833,6 +860,7 @@ public class LoadingQuantityCard extends CustomComponent implements LadingbillSe
 			if (bLResourceMappings.size() > 0) { // 如果之前有提单 则取出第一次提单的日期赋值给当前提单
 				BLResourceMapping bm = bLResourceMappings.get(0);
 				newChild.setIssueDate(bm.getBl().getIssueDate());
+				newChild.setIssuedPlace(StringUtils.ObjectToString(bm.getBl().getIssuedPlace()));
 			} else {
 				newChild.setIssueDate(parent.getIssueDate());
 			}
@@ -879,6 +907,11 @@ public class LoadingQuantityCard extends CustomComponent implements LadingbillSe
 		for (BLResourceMapping mapping : bLResourceMappings) {
 			if (mapping.getBl() == null)
 				continue;
+			
+			if (StringUtils.isTrimEmpty(mapping.getBl().getIssuedPlace())) {
+				NotificationUtil.error("The BL Issued Place can not be null.");
+				return false;
+			}
 
 			BigDecimal weight = new BigDecimal("0");
 			if (mapping.getBl().getWeight() != null)

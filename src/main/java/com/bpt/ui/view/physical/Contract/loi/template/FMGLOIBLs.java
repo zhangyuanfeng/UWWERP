@@ -13,6 +13,7 @@ import org.springframework.util.ObjectUtils;
 import com.bpt.entity.Ladingbill;
 import com.bpt.entity.Loi;
 import com.bpt.util.NumberUtils;
+import com.bpt.util.StringUtils;
 
 @Component
 @Scope("prototype")
@@ -61,9 +62,9 @@ public class FMGLOIBLs extends LoiTemplate {
 			list.add(cargo);
 			
 			String blStr = "Bill of lading: 	"
-					+ "BL NO "+ bl.getBlRef() +" ISSUED ON "
-					+ (bl.getIssueDate() == null ? "" : "on " + dateFormat.format(bl.getIssueDate())) +" "
-					+ (bl.getLoadingPort() == null ? "" : bl.getLoadingPort().getName());
+					+ "BL NO "+ bl.getBlRef() +" ISSUED "
+					+ (bl.getIssueDate() == null ? "" : "ON " + dateFormat.format(bl.getIssueDate())) +" "
+					+ (StringUtils.isTrimEmpty(bl.getIssuedPlace()) ? "" : "AT " + bl.getIssuedPlace());
 			
 			list.add(blStr);
 			
