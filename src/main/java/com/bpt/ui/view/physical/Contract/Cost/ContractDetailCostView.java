@@ -2,6 +2,8 @@ package com.bpt.ui.view.physical.Contract.Cost;
 
 import java.text.SimpleDateFormat;
 import java.util.List;
+import java.util.function.Predicate;
+import java.util.stream.Collectors;
 
 import org.activiti.engine.RuntimeService;
 import org.activiti.engine.TaskService;
@@ -26,6 +28,7 @@ import com.bpt.ui.view.physical.Contract.loi.BrowseLoiWindow;
 import com.bpt.util.ERPPanel;
 import com.bpt.util.NotificationUtil;
 import com.constant.ItemConstants;
+import com.constant.ItemEnum;
 import com.constant.StringConstants;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.spring.annotation.UIScope;
@@ -192,7 +195,7 @@ public class ContractDetailCostView extends CustomComponent implements CostRefre
 			@Override
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
 				ContractCost elementData = (ContractCost) itemId;
-				 return source.getItem(itemId).getItemProperty(columnId).getValue();
+				return source.getItem(itemId).getItemProperty(columnId).getValue();
 
 			}
 		});
@@ -747,15 +750,23 @@ public class ContractDetailCostView extends CustomComponent implements CostRefre
 
 		panel.setHeader("Contract Reference: " + contract.getContractId());
 		container.removeAllItems();
-		container.addAll(contractCostService.findByContractAndCostTypeItemGroup(contract, group));
+		container.addAll(filterCost(contractCostService.findByContractAndCostTypeItemGroup(contract, group)));
 		table.setPageLength(container.size());
 
 		group.setId(ItemConstants.GROUP_OTHER_COST_TYPE);
 
 		otherPanel.setHeader("Contract Reference: " + contract.getContractId());
 		otherContainer.removeAllItems();
-		otherContainer.addAll(contractCostService.findByContractAndCostTypeItemGroup(contract, group));
+		otherContainer.addAll(filterCost(contractCostService.findByContractAndCostTypeItemGroup(contract, group)));
 		otherTable.setPageLength(otherContainer.size());
+	}
+
+
+	// 使用java8Stream来过滤非Cancel状态的元素，杀鸡焉用牛刀
+	private List<ContractCost> filterCost(List<ContractCost> costs) {
+		return costs.stream()
+				.filter((e) -> !e.getStatus().getId().equals(ItemEnum.getInstance().COST_STATUS_CANCEL.getId()))
+				.collect(Collectors.toList());
 	}
 
 	public Contract getContract() {
