@@ -464,10 +464,10 @@ public class CostConfirmComponent extends CustomComponent {
 		Ladingbill bl = contractCost.getBl();
 		PriceIndex priceIndex = priceIndexService.findByCode(StringConstants.WATER);
 		String parameterPeriodName = contractCost.getParameterPeriodName();
-		
+		String quantityPeriodName = contractCost.getQuantityPeriodName();
 		ResourceComponent resourceComponent = null;
 		
-		if (StringUtils.equals(parameterPeriodName, StringConstants.Contract_Value)) {
+		if (StringUtils.equals(parameterPeriodName, StringConstants.Contract_Value) || bl == null) {
 			resourceComponent = 
 					resourceComponentService.findByContractresourceAndPriceComponentAndComponentName(
 							contractresource, priceIndex, parameterPeriodName);
