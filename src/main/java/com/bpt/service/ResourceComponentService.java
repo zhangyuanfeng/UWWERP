@@ -113,8 +113,7 @@ public class ResourceComponentService {
 		componentName = componentName == null ? "" : componentName.toLowerCase();
 		
 		List<ResourceComponent> result = 
-				resourceComponentRepository.findByBlAndPriceComponentAndComponentName(bl, priceComponent, componentName);
-		
+				resourceComponentRepository.findByContractresourceAndComponentNameAndPriceComponent(bl.getResource(), componentName, priceComponent);
 		if(result.size() > 0){
 			return result.get(0);
 		}else{

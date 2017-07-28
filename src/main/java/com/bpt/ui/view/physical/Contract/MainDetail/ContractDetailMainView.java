@@ -779,6 +779,12 @@ public class ContractDetailMainView extends CustomComponent {
 				}
 
 			}
+			
+			Contract oldContract = contractService.findById(contract.getId());
+			if(oldContract.getStatusId().getId()!=contract.getStatusId().getId()){
+				NotificationUtil.error("Somebody has change the contract status Already. Pls Refresh and Check");
+				return;
+			}
 			/*
 			 * ZCX 出口合同提交审批的时候，需要去查找进口合同CounterParty的报船的Event，如果有的话，
 			 * 复制内容创建一个出口合同的报船Event
