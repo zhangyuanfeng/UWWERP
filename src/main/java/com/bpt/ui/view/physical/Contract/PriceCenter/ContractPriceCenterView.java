@@ -1135,25 +1135,18 @@ public class ContractPriceCenterView extends CustomComponent {
 					if (contractResourcePrice.getUomType().getName().startsWith("WMT")) {
 						for (Entry<String, ResourceComponent> entry : resourceComponents.entrySet()) {
 							ResourceComponent resourceComponentValue = entry.getValue();
-							// Freight 閲嶉噺濮嬬粓鍙栬娓垨鍚堝悓鍊�
-							if (contractResourcePrice.getComponentName().contains("Freight")
-									&& !provisionalQuantityPeriod.getValue().equals("Contract Value")) {
-								quantity = quantity.add(resourceComponentValue.getBl().getWeight());
-							} else {
-								quantity = quantity.add(resourceComponentValue.getValue());
-							}
+							quantity = quantity.add(resourceComponentValue.getValue());
 						}
-
 					}else if(contractResourcePrice.getUomType().getName().startsWith("BL")){
 						for (Entry<String, ResourceComponent> entry : resourceComponents.entrySet()) {
 							ResourceComponent resourceComponentValue = entry.getValue();
-							quantity = quantity.add(resourceComponentValue.getBl().getWeight());
+							if(resourceComponentValue.getBl()!=null)
+								quantity = quantity.add(resourceComponentValue.getBl().getWeight());
 						}
 					}
 					else {
 						// 干吨情况取干吨值
 						quantity = DMTamount;
-
 					}
 				}
 
@@ -1253,17 +1246,10 @@ public class ContractPriceCenterView extends CustomComponent {
 				} else {
 					// Get Amount
 					if (uomType.startsWith("WMT")) {
-						// Freight 閲嶉噺濮嬬粓鍙栬娓垨鍚堝悓鍊�
-						if (componentName.contains("Freight") && resourceComponent != null) {
-							if (resourceComponent.getBl() != null && resourceComponent.getBl().getWeight() != null)
-								amount = resourceComponent.getBl().getWeight();
-							else if (resourceComponent.getValue() != null)
-								amount = WMTamount;
-						} else {
-							if (resourceComponent != null && resourceComponent.getValue() != null)
-								amount = WMTamount;
-						}
+						if (resourceComponent != null && resourceComponent.getValue() != null)
+							amount = WMTamount;
 					} else if(uomType.startsWith("BL")){
+						if (resourceComponent != null && resourceComponent.getBl() != null)
 							amount = resourceComponent.getBl().getWeight();
 					}else {
 						amount = DMTamount;
@@ -1358,16 +1344,8 @@ public class ContractPriceCenterView extends CustomComponent {
 				} else {
 					// Get Amount
 					if (uomType.startsWith("WMT")) {
-						// Freight 閲嶉噺濮嬬粓鍙栬娓垨鍚堝悓鍊�
-						if (componentName.contains("Freight") && resourceComponent != null) {
-							if (resourceComponent.getBl() != null && resourceComponent.getBl().getWeight() != null)
-								amount = resourceComponent.getBl().getWeight();
-							else if (resourceComponent.getValue() != null)
-								amount = WMTamount;
-						} else {
-							if (resourceComponent != null && resourceComponent.getValue() != null)
-								amount = WMTamount;
-						}
+						if (resourceComponent != null && resourceComponent.getValue() != null)
+							amount = WMTamount;
 					}else if(uomType.startsWith("BL")){
 						amount = resourceComponent.getBl().getWeight();
 					}else {
