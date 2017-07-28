@@ -64,7 +64,7 @@ public class FMGLOIBLs extends LoiTemplate {
 			String blStr = "Bill of lading: 	"
 					+ "BL NO "+ bl.getBlRef() +" ISSUED "
 					+ (bl.getIssueDate() == null ? "" : "ON " + dateFormat.format(bl.getIssueDate())) +" "
-					+ (StringUtils.isTrimEmpty(bl.getIssuedPlace()) ? "" : "AT " + bl.getIssuedPlace());
+					+ (StringUtils.isTrimEmpty(bl.getIssuedPlace()) ? "" : "AT " + bl.getIssuedPlace().toUpperCase());
 			
 			list.add(blStr);
 			

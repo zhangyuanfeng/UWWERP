@@ -59,7 +59,7 @@ public class FMGLOIBL extends LoiTemplate {
 				main.put("${blRef}", bl.getBlRef());
 				
 				main.put("${issueDate}", bl.getIssueDate() == null ? "" : dateFormat.format(bl.getIssueDate()));
-				main.put("${issuedPlace}", StringUtils.ObjectToString(bl.getIssuedPlace()));
+				main.put("${issuedPlace}", StringUtils.ObjectToString(bl.getIssuedPlace()).toUpperCase());
 			}
 		}
 		
