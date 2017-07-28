@@ -35,6 +35,8 @@ public class ItemEnum {
 	public Content INV_STATUS_Received = new Content ("Received","Invoice Status");
 	public Content INV_STATUS_Sent = new Content ("Sent","Invoice Status");
 	public Content INV_STATUS_Confirmed = new Content ("Customer Confirmed","Invoice Status");
+	public Content INVOICE_STATUS_APPROVED = new Content("Approved","Invoice Status");
+	public Content INVOICE_STATUS_CANCEL = new Content("Cancel","Invoice Status");
 
 	//Other Cost Type
 	public Content OTHER_COST_TYPE_COMMISSION_FEE = new Content("Commission Fee","Other Cost Type");
@@ -139,8 +141,7 @@ public class ItemEnum {
 
 
 	
-	// Invoice Status
-	public Content INVOICE_STATUS_APPROVED = new Content("Approved","Invoice Status");
+
 	
 	// Contract Role
 	public Content CONTRACT_ROLE_SELLER = new Content("Sell","Contract Role");
