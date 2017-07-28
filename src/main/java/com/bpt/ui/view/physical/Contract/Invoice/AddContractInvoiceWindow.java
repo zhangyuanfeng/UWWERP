@@ -5,6 +5,7 @@ import java.math.BigDecimal;
 import java.text.DecimalFormat;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -58,6 +59,10 @@ import com.bpt.service.FileTemplateService;
 import com.bpt.service.ItemService;
 import com.bpt.service.LCResourceService;
 import com.bpt.ui.component.MessageBox;
+import com.bpt.ui.view.physical.Contract.ContractDetail;
+import com.bpt.ui.view.physical.Contract.Cost.AddCostWindow;
+import com.bpt.ui.view.physical.Contract.Cost.ContractDetailCostView;
+import com.bpt.ui.view.physical.Contract.Cost.CostView;
 import com.bpt.ui.view.physical.Contract.Event.template.CertOfAnalysis;
 import com.bpt.ui.view.physical.Contract.Event.template.CertOfOrigin;
 import com.bpt.ui.view.physical.Contract.Event.template.CertOfWeight;
@@ -74,6 +79,7 @@ import com.vaadin.data.Validator.InvalidValueException;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.data.validator.RegexpValidator;
 import com.vaadin.data.validator.StringLengthValidator;
+import com.vaadin.navigator.View;
 import com.vaadin.server.FileDownloader;
 import com.vaadin.server.FontAwesome;
 import com.vaadin.server.StreamResource;
@@ -1845,6 +1851,28 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 	public void commitAfter() {
 		close();
 		invoiceRefresh.refresh();
+		
+		Collection<Window> wins = UI.getCurrent().getWindows();
+		if (!ObjectUtils.isEmpty(wins)) {
+			for (Window win : wins) {
+				if (win instanceof AddCostWindow) {
+					View obj = UI.getCurrent().getNavigator().getCurrentView();
+					if (obj instanceof ContractDetailCostView) {
+						this.addCloseListener(listener -> {
+							ContractDetail view = (ContractDetail) obj;
+							view.setSelectedTab(view.getContractInvoiceView());
+						});
+					} 
+					if (obj instanceof CostView) {
+						this.addCloseListener(listener -> {
+							UI.getCurrent().getNavigator().navigateTo(InvoiceView.INVOICE_VIEW);
+						});
+					}
+				}
+				
+				win.close();
+			}
+		}
 	}
 
 	public Contract getContract() {

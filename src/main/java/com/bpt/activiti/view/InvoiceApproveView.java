@@ -33,12 +33,12 @@ import com.bpt.ui.view.physical.Contract.Cost.BrowseContractCostWindow;
 import com.bpt.ui.view.physical.Contract.Cost.ComodityCostWindows;
 import com.bpt.ui.view.physical.Contract.Invoice.LinkInvoiceSelect;
 import com.bpt.ui.view.physical.Contract.Invoice.template.InvoiceADApprove;
+import com.bpt.ui.view.physical.Contract.Invoice.template.InvoiceCIpprove;
 import com.bpt.ui.view.physical.Contract.Invoice.template.InvoiceDNpprove;
 import com.bpt.ui.view.physical.Contract.Invoice.template.InvoiceFApprove;
 import com.bpt.ui.view.physical.Contract.Invoice.template.InvoicePAApprove;
 import com.bpt.ui.view.physical.Contract.Invoice.template.InvoicePApprove;
 import com.bpt.util.DownloaderUtil;
-import com.bpt.util.NumberUtils;
 import com.bpt.util.StringUtils;
 import com.bpt.util.downloader.StreamSourceAsExcelTemplate;
 import com.constant.ItemConstants;
@@ -738,7 +738,7 @@ public class InvoiceApproveView extends CustomComponent implements LinkInvoiceSe
 //				&& contractInvoice.getInvoiceStatusId().getId().intValue() == ItemEnum.getInstance().INVOICE_STATUS_APPROVED.getId()
 				&& contractInvoice.getInvoiceType() != null) {
 			// 下载按钮
-			Button downloadBtn = new Button("Generate Invoice");
+			Button downloadBtn = new Button("Download : Generate Invoice");
 			downloadBtn.addStyleName("erp-btn erp-primary");
 			downloadBtn.setIcon(FontAwesome.DOWNLOAD);
 			downloadLayout.addComponents(downloadBtn);
@@ -790,7 +790,7 @@ public class InvoiceApproveView extends CustomComponent implements LinkInvoiceSe
 				DownloaderUtil fAApproveDownloader = new DownloaderUtil(excelTemplate, invoiceRef + "Invoice_PA_Approve.xlsx");
 				fAApproveDownloader.extend(downloadBtn);
 			} else if (invoiceType == ItemEnum.getInstance().INV_TYPE_COMMERCIAL_INVOICE.getId()) {
-				InvoicePAApprove cIApprove = context.getBean(InvoicePAApprove.class);
+				InvoiceCIpprove cIApprove = context.getBean(InvoiceCIpprove.class);
 				// 根据合同数据以及模板文件，进行初始化
 				excelTemplate.initData(cIApprove.getConfig(contractInvoice), "Invoice_CI_Approve.xlsx");
 				DownloaderUtil cIApproveDownloader = new DownloaderUtil(excelTemplate, invoiceRef + "Invoice_CI_Approve.xlsx");
