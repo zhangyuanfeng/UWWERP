@@ -268,6 +268,7 @@ public class ContractView extends CustomComponent implements BaseView {
 				ContractRespond contractRespond = (ContractRespond) itemId;
 				HorizontalLayout horLayout = new HorizontalLayout();
 
+				/*
 				Button BrowseBtn = new Button("Browse");
 				horLayout.addComponent(BrowseBtn);
 				BrowseBtn.addStyleName("link erp-txt-blue");
@@ -277,6 +278,7 @@ public class ContractView extends CustomComponent implements BaseView {
 					window.setWidth("1200px");
 					UI.getCurrent().addWindow(window);
 				});
+				*/
 
 				if (contractRespond.getStatusId() == ItemConstants.CONTRACT_STATUS_ContractConfirmed
 						|| contractRespond.getStatusId() == ItemConstants.CONTRACT_STATUS_ContractSigned
