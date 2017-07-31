@@ -397,15 +397,25 @@ public class CostConfirmComponent extends CustomComponent {
 
 	private List<String> getQuantityPeriod(String QuantityPeriod,Contractresource resource) {
 		List<String> quantityPeriods = new ArrayList<>();
-		if (QuantityPeriod.equals(StringConstants.ALL_BL_VALUE)) {
-			List<Ladingbill> bllist = blResourceMappingService.findBLByResource(resource);
-			for (Ladingbill ladingbill : bllist) {
-				String propertyName = ladingbill.getBlRef() + "|Load|" + ladingbill.getLoadingPort().getName();
-				quantityPeriods.add(propertyName);
+		
+		switch (QuantityPeriod) {
+		case StringConstants.ALL_LOAD:
+		case StringConstants.ALL_ACTUAL:
+		case StringConstants.ALL_DISPORT_CIQ:
+		case StringConstants.ALL_DISPORT_SGS:
+			String separator = resourceComponentService.getSeparatorByQuantityPeriod(QuantityPeriod);
+			List<String> quantityPeriodList = resourceComponentService.buildComponentList(resource);
+			for (String quantityPeriod : quantityPeriodList) {
+				// 取所有提单
+				if (quantityPeriod.contains(separator)) {
+					quantityPeriods.add(quantityPeriod);
+				}
 			}
-		} else {
+			break;
+		default:
 			quantityPeriods.add(QuantityPeriod);
 		}
+		
 		return quantityPeriods;
 	}
 	

@@ -4,7 +4,20 @@ import java.io.File;
 
 public class StringConstants {
 	// Account
-	public static final String ACCOUNT = "Account";
+	public static final String ACCOUNT = "Account";	
+	
+	//装港
+	public static final String ALL_LOAD= "All Load";
+	public static final String ALL_LOAD_SEPARATOR= "|Load|";
+	//卸港
+	public static final String ALL_DISPORT_CIQ= "All Disport CIQ";
+	public static final String ALL_DISPORT_CIQ_SEPARATOR= "|Disport|";
+	//结算
+	public static final String ALL_ACTUAL = "All Actual";
+	public static final String ALL_ACTUAL_SEPARATOR= "|Actual Results|";	
+	//SGS结算
+	public static final String ALL_DISPORT_SGS = "All Disport SGS";
+	public static final String ALL_DISPORT_SGS_SEPARATOR= "|SGS Results|";
 
 	// 最后LC日期
 	public static final String LATEST_LC_DATE = "Latest LC Date";
@@ -1371,7 +1384,6 @@ public class StringConstants {
 	public static final String Download_File = "Download File";
 	public static final String Est_Payment_Date = "Est Payment Date:";
 	public static final String CONTRACT_CREATE = "Contract Value";
-	public static final String ALL_BL_VALUE = "All BL Value";
 	public static final String BL = "B/L";
 	public static final String LP_MOISTURE = "LP_Moisture";
 
