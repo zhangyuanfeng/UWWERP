@@ -993,6 +993,29 @@ public class EditLoadingQuantityWindow extends Window implements LadingbillSelec
 			if (mapping.getBl() == null)
 				continue;
 
+			Ladingbill bl = mapping.getBl();
+			
+			if(bl.getBlRef() == null){
+				NotificationUtil.error("BL must has BL NO");
+				return false;
+			}
+			
+			int count = 0;
+			for(BLResourceMapping newmapping : bLResourceMappings){
+				Ladingbill newbl = newmapping.getBl();
+				if(newbl.getBlRef() == null){
+					NotificationUtil.error("BL must has BL NO.");
+					return false;
+				}
+				if(newbl.getBlRef().equals(bl.getBlRef())){
+					count ++;
+				}
+			}
+			if(count > 1){
+				NotificationUtil.error("BL NO can not be same.");
+				return false;
+			}
+			
 			BigDecimal weight = new BigDecimal("0");
 			if (mapping.getBl().getWeight() != null)
 				weight = mapping.getBl().getWeight();
