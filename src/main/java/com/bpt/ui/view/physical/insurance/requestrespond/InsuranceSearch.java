@@ -17,8 +17,6 @@ import com.bpt.service.ContractresourceService;
 import com.bpt.service.InsuranceService;
 import com.bpt.ui.view.physical.insurance.AddInsuranceMainWindow;
 import com.bpt.ui.view.physical.insurance.EditInsuranceMainWindow;
-import com.bpt.ui.view.report.OperationFilterDecorator;
-import com.bpt.ui.view.report.OperationFilterGenerator;
 import com.constant.StringConstants;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.data.util.IndexedContainer;
@@ -127,8 +125,6 @@ public class InsuranceSearch extends CustomComponent {
         filterTable.setRowHeaderMode(RowHeaderMode.INDEX);
         filterTable.setColumnReorderingAllowed(true);
         filterTable.setColumnCollapsingAllowed(true);
-        filterTable.setFilterDecorator(new OperationFilterDecorator());
-        filterTable.setFilterGenerator(new OperationFilterGenerator());
 		List<InsuranceRespond> insuranceList = insurqnceRequest.queryInsurance(null);
 		insuranceRespondContainer = new BeanItemContainer<InsuranceRespond>(InsuranceRespond.class);
 		insuranceRespondContainer.addAll(insuranceList);
