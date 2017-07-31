@@ -8,7 +8,11 @@
         <activiti:formProperty id="eventUser" name="eventUser" type="string" required="true"></activiti:formProperty>
       </extensionElements>
     </startEvent>
-    <userTask id="Notice" name="Notice of Approve" activiti:candidateGroups="1010201,1010201"></userTask>
+    <userTask id="Notice" name="Notice of Approve">
+      <extensionElements>
+        <activiti:taskListener event="create" delegateExpression="${getSelfCandidateListinerImpl}"></activiti:taskListener>
+      </extensionElements>
+    </userTask>
     <sequenceFlow id="flow1" sourceRef="startevent1" targetRef="Notice"></sequenceFlow>
     <endEvent id="endevent1" name="End"></endEvent>
     <sequenceFlow id="flow2" sourceRef="Notice" targetRef="endevent1"></sequenceFlow>
