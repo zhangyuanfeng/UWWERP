@@ -886,6 +886,23 @@ public class EditLoadingQuantityWindow extends Window implements LadingbillSelec
 
 		for (BLResourceMapping mapping : bLResourceMappings) {
 			Ladingbill bill = mapping.getBl();
+			
+			if(bill.getId() !=null){
+				Ladingbill oldBill = billLadingService.findById(bill.getId());
+				if(!bill.getBlRef().equals(oldBill.getBlRef())){
+					List<ResourceComponent> componentList = resourceComponentService.findByBl(oldBill);
+					for(ResourceComponent component : componentList){
+						String oldName = component.getComponentName();
+						if(oldName.indexOf("|") > 0){
+							String newName = bill.getBlRef() + oldName.substring(oldName.indexOf("|"));
+							component.setComponentName(newName);
+							resourceComponentService.save(component);
+						}
+					}
+					
+				}
+			}
+			
 			bill.setLoadingPort((Port) portOfLoadingValue.getValue());
 			// 非必选
 			if (portOfDischargeValue.getValue() == null)
