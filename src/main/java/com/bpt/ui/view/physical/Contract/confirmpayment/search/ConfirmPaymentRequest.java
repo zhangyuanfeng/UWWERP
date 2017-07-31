@@ -5,7 +5,7 @@ import java.util.Date;
 
 import com.bpt.entity.BankAccount;
 import com.bpt.entity.Company;
-import com.bpt.entity.Contract;
+import com.bpt.entity.Contractresource;
 import com.bpt.entity.Item;
 import com.bpt.entity.User;
 
@@ -35,8 +35,8 @@ public class ConfirmPaymentRequest {
 	// 账号
 	private BankAccount accountNo;
 
-	// 合同号
-	private Contract contractRef;
+	// 资源号
+	private Contractresource resourceRef;
 
 	// 付款日期
 	private Date paymentDate;
@@ -46,6 +46,8 @@ public class ConfirmPaymentRequest {
 
 	// 创建人
 	private User creatBy;
+	
+	private Item invoiceType;
 
 	public String getPaymentRef() {
 		return paymentRef;
@@ -110,13 +112,13 @@ public class ConfirmPaymentRequest {
 	public void setAccountNo(BankAccount accountNo) {
 		this.accountNo = accountNo;
 	}
-
-	public Contract getContractRef() {
-		return contractRef;
+	
+	public Contractresource getResourceRef() {
+		return resourceRef;
 	}
 
-	public void setContractRef(Contract contractRef) {
-		this.contractRef = contractRef;
+	public void setResourceRef(Contractresource resourceRef) {
+		this.resourceRef = resourceRef;
 	}
 
 	public Date getPaymentDate() {
@@ -141,6 +143,14 @@ public class ConfirmPaymentRequest {
 
 	public void setCreatBy(User creatBy) {
 		this.creatBy = creatBy;
+	}
+
+	public Item getInvoiceType() {
+		return invoiceType;
+	}
+
+	public void setInvoiceType(Item invoiceType) {
+		this.invoiceType = invoiceType;
 	}
 
 }

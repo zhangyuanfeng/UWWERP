@@ -30,8 +30,8 @@ public class ConfirmPaymentResponse {
 	// 账号
 	private String accountNo;
 
-	// 合同号
-	private String contractRef;
+	// 资源号
+	private String resourceRef;
 
 	// 付款日期
 	private Date paymentDate;
@@ -41,6 +41,9 @@ public class ConfirmPaymentResponse {
 
 	// 创建人
 	private String creatBy;
+	
+	//发票类型
+	private String invoiceType;
 
 	public Integer getPaymentId() {
 		return paymentId;
@@ -114,12 +117,20 @@ public class ConfirmPaymentResponse {
 		this.accountNo = accountNo;
 	}
 
-	public String getContractRef() {
-		return contractRef;
+	public String getResourceRef() {
+		return resourceRef;
 	}
 
-	public void setContractRef(String contractRef) {
-		this.contractRef = contractRef;
+	public void setResourceRef(String resourceRef) {
+		this.resourceRef = resourceRef;
+	}
+
+	public String getInvoiceType() {
+		return invoiceType;
+	}
+
+	public void setInvoiceType(String invoiceType) {
+		this.invoiceType = invoiceType;
 	}
 
 	public Date getPaymentDate() {

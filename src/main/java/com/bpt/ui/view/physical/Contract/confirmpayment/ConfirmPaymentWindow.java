@@ -16,14 +16,17 @@ import org.springframework.context.ApplicationContext;
 import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
 
+import com.bpt.entity.Contract;
 import com.bpt.entity.ContractInvoice;
 import com.bpt.entity.ContractPayment;
 import com.bpt.entity.ContractPaymentDetail;
+import com.bpt.entity.Contractresource;
 import com.bpt.entity.Item;
 import com.bpt.entity.User;
 import com.bpt.service.ContractInvoiceService;
 import com.bpt.service.ContractPaymentDetailService;
 import com.bpt.service.ContractPaymentService;
+import com.bpt.service.ContractresourceService;
 import com.bpt.util.NotificationUtil;
 import com.bpt.util.NumberUtils;
 import com.constant.ItemConstants;
@@ -74,6 +77,8 @@ public class ConfirmPaymentWindow extends Window implements InvoiceSelect{
 	private ContractPaymentService contractPaymentService;
 	@Autowired
 	private ContractPaymentDetailService contractPaymentDetailService;
+	@Autowired
+	private ContractresourceService contractresourceService;
 	
 	public ConfirmPaymentWindow() {
 
@@ -176,7 +181,7 @@ public class ConfirmPaymentWindow extends Window implements InvoiceSelect{
 		paymentDateValue.addStyleName("erp-form-control");
 		editGrid.addComponent(paymentDateValue, 1, 2);
 
-		Label contractIdLabel = new Label(StringConstants.CONTRACT_REFERENCE);
+		Label contractIdLabel = new Label(StringConstants.RESOURCE_REF);
 		contractIdLabel.addStyleName("erp-control-label");
 		editGrid.addComponent(contractIdLabel, 2, 2);
 		contractIdValue = new Label();
@@ -250,24 +255,32 @@ public class ConfirmPaymentWindow extends Window implements InvoiceSelect{
 
 	public void initData(ContractPayment contractPayment){
 		this.contractPayment=contractPayment;
-	       if (!contractPayment.getPaymentRef().equals("")) 
+		
+		Contract ct = new Contract();
+    	ct.setId(contractPayment.getContractId());
+    	List<Contractresource> contractresourceList = new ArrayList<Contractresource>();
+    	
+		if (!contractPayment.getPaymentRef().equals("")) 
 	            paymentRefValue.setValue(contractPayment.getPaymentRef()); 
-	        if (contractPayment.getCounterparty() != null) 
-	            counterPartyValue.setValue(contractPayment.getCounterparty().getCompanyCode()); 
-	        if (contractPayment.getAmount()!=null) 
-	            amountValue.setValue(NumberUtils.bigDecimalToString(contractPayment.getAmount())); 
-	        if (contractPayment.getCurrency() != null) 
-	            currencyValue.setValue(contractPayment.getCurrency().getName()); 
-	        if (contractPayment.getBankAccount() != null) { 
-	            bankValue.setValue(contractPayment.getBankAccount().getBank().getCompanyName()); 
-	            accountValue.setValue(contractPayment.getBankAccount().getAccountNo()); 
-	        } 
-	        if (contractPayment.getPaymentDate() != null) 
-	 	            paymentDateValue.setValue(contractPayment.getPaymentDate().toString()); 
-	      /*  if (contractPayment.getContractId() != null){ 
-            contractIdValue.setValue(contractPayment.getContractId().getContractId()); */
+        if (contractPayment.getCounterparty() != null) 
+            counterPartyValue.setValue(contractPayment.getCounterparty().getCompanyCode()); 
+        if (contractPayment.getAmount()!=null) 
+            amountValue.setValue(NumberUtils.bigDecimalToString(contractPayment.getAmount())); 
+        if (contractPayment.getCurrency() != null) 
+            currencyValue.setValue(contractPayment.getCurrency().getName()); 
+        if (contractPayment.getBankAccount() != null) { 
+            bankValue.setValue(contractPayment.getBankAccount().getBank().getCompanyName()); 
+            accountValue.setValue(contractPayment.getBankAccount().getAccountNo()); 
+        } 
+        if (contractPayment.getPaymentDate() != null) 
+ 	        paymentDateValue.setValue(contractPayment.getPaymentDate().toString()); 
+        if (contractPayment.getContractId() != null)
+        	contractresourceList = contractresourceService.findByContract(ct);
+        	for(Contractresource cr : contractresourceList){
+        		contractIdValue.setValue(cr.getResourceRef());
+        	}
 	 
-	       paymentDetailList= new Vector();
+	    paymentDetailList= new Vector();
 	}  
 
 	//在选择发票弹出窗，选择了发票提交后，进行table中数据的添加
