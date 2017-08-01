@@ -83,6 +83,12 @@ public class ItemEnum {
 	public Content LOI = new Content ("LOI", "Contract Event");
 	public Content CONTRACT_CREATE = new Content ("Contract Create", "Contract Event");
 
+	//Cost Status
+	public Content COST_STATUS_DRAFT = new Content ("Draft", "Cost Status");
+	public Content COST_STATUS_PENDING_APPROVAL = new Content ("Pending Approval", "Cost Status");
+	public Content COST_STATUS_CONFIRM = new Content ("Confirm", "Cost Status");
+	public Content COST_STATUS_REJECTED = new Content ("Rejected", "Cost Status");
+	public Content COST_STATUS_CANCEL = new Content ("Cancel", "Cost Status");
 	
 	// L/C Status
 	public Content LC_BANK_CANCEL = new Content ("Cancel", "L/C Status");
