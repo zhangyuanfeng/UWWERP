@@ -38,6 +38,10 @@ import com.bpt.service.ContractShipmentEventService;
 import com.bpt.service.ContractresourceService;
 import com.bpt.service.ItemService;
 import com.bpt.ui.component.MessageBox;
+import com.bpt.ui.view.physical.Contract.ContractDetail;
+import com.bpt.ui.view.physical.Contract.Invoice.AddContractInvoiceWindow;
+import com.bpt.ui.view.physical.Contract.Invoice.ContractInvoiceView;
+import com.bpt.ui.view.physical.Contract.Invoice.InvoiceView;
 import com.bpt.util.FtpFileReceiver;
 import com.bpt.util.NotificationUtil;
 import com.bpt.util.NumberUtils;
@@ -49,6 +53,7 @@ import com.vaadin.data.Validator.InvalidValueException;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.data.validator.RegexpValidator;
 import com.vaadin.data.validator.StringLengthValidator;
+import com.vaadin.navigator.View;
 import com.vaadin.server.FileDownloader;
 import com.vaadin.server.FontAwesome;
 import com.vaadin.server.StreamResource;
@@ -93,6 +98,9 @@ public class AddCostWindow extends Window {
 	private BeanItemContainer<Item> paymentRoleContainer;
 	private BeanItemContainer<ContractEventFile> paymentEventFileContainer;
 	private BeanItemContainer<Item> costStageContainer;
+	
+	private ApplicationContext context;
+	private HorizontalLayout generateLayout;
 
 	private Button save;
 	private Button submit;
@@ -128,7 +136,11 @@ public class AddCostWindow extends Window {
 
 	public AddCostWindow(@Autowired ApplicationContext context, CostRefresh costRefresh) {
 		super(); // Set window caption
+		
+		this.context = context;
+		
 		center();
+		
 		repositoryService = context.getBean(RepositoryService.class);
 
 		formService = context.getBean(FormService.class);
@@ -531,7 +543,12 @@ public class AddCostWindow extends Window {
 		gridLayout.addComponent(paymentRoleValue, 5, 3);
 		gridLayout.addComponent(costStage, 0, 4);
 		gridLayout.addComponent(costStageValue, 1, 4);
-
+		
+		generateLayout = new HorizontalLayout();
+		generateLayout.setWidth("100%");
+		
+		generateLayout.setVisible(false);
+		
 		/**
 		 * zcx 新增Payment时的文件上传功能
 		 */
@@ -752,7 +769,7 @@ public class AddCostWindow extends Window {
 
 		actionLayout.addComponents(save, submit);
 
-		mainLayout.addComponents(gridLayout, attachmentLayout, actionLayout);
+		mainLayout.addComponents(gridLayout, generateLayout, attachmentLayout, actionLayout);
 		mainLayout.setComponentAlignment(actionLayout, Alignment.MIDDLE_CENTER);
 
 		setModal(true);
@@ -978,6 +995,38 @@ public class AddCostWindow extends Window {
 
 		if (contractCost.getCostStage() != null) {
 			costStageValue.setValue(contractCost.getCostStage());
+		}
+		
+		if (contractCost != null && contractCost.getId() != null) {
+			generateLayout.setVisible(true);
+			
+			Button generateBtn = new Button(StringConstants.Generate_Invoice);
+			generateBtn.addStyleName("erp-btn erp-primary");
+			generateLayout.addComponents(generateBtn);
+			generateLayout.setComponentAlignment(generateBtn, Alignment.MIDDLE_RIGHT);
+
+			generateBtn.addClickListener(e -> {
+				View obj = UI.getCurrent().getNavigator().getCurrentView();
+				
+				if (obj instanceof ContractDetailCostView) {
+					ContractDetail view = (ContractDetail) obj;
+					AddContractInvoiceWindow addContractInvoiceWindow = 
+							new AddContractInvoiceWindow(context, view.getContractInvoiceView());
+					addContractInvoiceWindow.initNewEventByCost(contractCost);
+					addContractInvoiceWindow.setWidth("1500px");
+					
+					UI.getCurrent().addWindow(addContractInvoiceWindow);
+				} else {
+					InvoiceView invoiceView = context.getBean(InvoiceView.class);
+					AddContractInvoiceWindow addContractInvoiceWindow = new AddContractInvoiceWindow(context, invoiceView);
+					addContractInvoiceWindow.initNewEventByCost(contractCost);
+					addContractInvoiceWindow.setWidth("1500px");
+					
+					UI.getCurrent().addWindow(addContractInvoiceWindow);
+				}
+			});
+		} else {
+			generateLayout.setVisible(false);
 		}
 
 		// 显示该payment的附件

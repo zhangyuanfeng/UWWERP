@@ -1459,4 +1459,7 @@ public class StringConstants {
 	public static final String Fund_Received = "Fund Received";
 	
 
+	
+	public static final String Generate_Invoice = "Generate Cost Invoice";
+
 }

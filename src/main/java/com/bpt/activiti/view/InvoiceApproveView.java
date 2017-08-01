@@ -36,6 +36,7 @@ import com.bpt.ui.view.physical.Contract.Cost.BrowseContractCostWindow;
 import com.bpt.ui.view.physical.Contract.Cost.ComodityCostWindows;
 import com.bpt.ui.view.physical.Contract.Invoice.LinkInvoiceSelect;
 import com.bpt.ui.view.physical.Contract.Invoice.template.InvoiceADApprove;
+import com.bpt.ui.view.physical.Contract.Invoice.template.InvoiceCIpprove;
 import com.bpt.ui.view.physical.Contract.Invoice.template.InvoiceDNpprove;
 import com.bpt.ui.view.physical.Contract.Invoice.template.InvoiceFApprove;
 import com.bpt.ui.view.physical.Contract.Invoice.template.InvoicePAApprove;
@@ -750,7 +751,7 @@ public class InvoiceApproveView extends CustomComponent implements LinkInvoiceSe
 				// ItemEnum.getInstance().INVOICE_STATUS_APPROVED.getId()
 				&& contractInvoice.getInvoiceType() != null) {
 			// 下载按钮
-			Button downloadBtn = new Button("Generate Invoice");
+			Button downloadBtn = new Button("Download : Generate Invoice");
 			downloadBtn.addStyleName("erp-btn erp-primary");
 			downloadBtn.setIcon(FontAwesome.DOWNLOAD);
 			downloadLayout.addComponents(downloadBtn);
@@ -806,6 +807,12 @@ public class InvoiceApproveView extends CustomComponent implements LinkInvoiceSe
 				excelTemplate.initData(fAApprove.getConfig(contractInvoice), "Invoice_PA_Approve.xlsx");
 				DownloaderUtil fAApproveDownloader = new DownloaderUtil(excelTemplate, invoiceRef + "Invoice_PA_Approve.xlsx");
 				fAApproveDownloader.extend(downloadBtn);
+			} else if (invoiceType == ItemEnum.getInstance().INV_TYPE_COMMERCIAL_INVOICE.getId()) {
+				InvoiceCIpprove cIApprove = context.getBean(InvoiceCIpprove.class);
+				// 根据合同数据以及模板文件，进行初始化
+				excelTemplate.initData(cIApprove.getConfig(contractInvoice), "Invoice_CI_Approve.xlsx");
+				DownloaderUtil cIApproveDownloader = new DownloaderUtil(excelTemplate, invoiceRef + "Invoice_CI_Approve.xlsx");
+				cIApproveDownloader.extend(downloadBtn);
 			}
 		}
 	}

@@ -149,6 +149,8 @@ public class ContractInvoiceService {
 				invoiceType = "CN";
 			} else if (typeId == ItemEnum.getInstance().INV_TYPE_FREIGHT_ADJUSTMENT.getId()) {
 				invoiceType = "FA";
+			} else if (typeId == ItemEnum.getInstance().INV_TYPE_COMMERCIAL_INVOICE.getId()) {
+				invoiceType = "CI";
 			}
 		}
 		

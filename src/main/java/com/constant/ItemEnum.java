@@ -70,6 +70,7 @@ public class ItemEnum {
 	public Content INV_TYPE_DEBIT_NOTE= new Content ("Debit Note","Invoice Type");
 	public Content INV_TYPE_CREDIT_NOTE = new Content ("Credit Note","Invoice Type");
 	public Content INV_TYPE_FREIGHT_ADJUSTMENT = new Content ("Freight Adjustment","Invoice Type");
+	public Content INV_TYPE_COMMERCIAL_INVOICE = new Content ("Commercial Invoice","Invoice Type");
 	
 	public Content PRICE_COMPONENT_TYPE_QUANTITY_COMPONENT = new Content ("Quantity Component","Price Component Type");
 	

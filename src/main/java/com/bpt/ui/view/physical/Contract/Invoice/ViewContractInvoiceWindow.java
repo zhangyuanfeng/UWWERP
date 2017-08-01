@@ -31,6 +31,7 @@ import com.bpt.service.LCResourceService;
 import com.bpt.ui.view.physical.Contract.Cost.BrowseContractCostWindow;
 import com.bpt.ui.view.physical.Contract.Cost.ComodityCostWindows;
 import com.bpt.ui.view.physical.Contract.Invoice.template.InvoiceADApprove;
+import com.bpt.ui.view.physical.Contract.Invoice.template.InvoiceCIpprove;
 import com.bpt.ui.view.physical.Contract.Invoice.template.InvoiceDNpprove;
 import com.bpt.ui.view.physical.Contract.Invoice.template.InvoiceFApprove;
 import com.bpt.ui.view.physical.Contract.Invoice.template.InvoicePAApprove;
@@ -656,12 +657,9 @@ public class ViewContractInvoiceWindow extends Window {
 				contract = detailList.get(0).getContractCost().getContract();
 			}
 		}
-
+		
 		if (contract.getRoleId() != null && contract.getRoleId().getId().intValue() == ItemConstants.ITEM_ROLE_SELLER
-				&& contractInvoice.getInvoiceStatusId() != null
-				&& contractInvoice.getInvoiceStatusId().getId().intValue() == ItemConstants.ITEM_INVOICE_APPROVED
 				&& contractInvoice.getInvoiceType() != null) {
-
 			Button InvoiceDownload = new Button("Download : Generate Invoice");
 			ActionLayout.addComponent(InvoiceDownload);
 			ActionLayout.setComponentAlignment(InvoiceDownload, Alignment.MIDDLE_RIGHT);
@@ -717,6 +715,12 @@ public class ViewContractInvoiceWindow extends Window {
 				excelTemplate.initData(fAApprove.getConfig(contractInvoice), "Invoice_PA_Approve.xlsx");
 				DownloaderUtil fAApproveDownloader = new DownloaderUtil(excelTemplate, invoiceRef + "Invoice_PA_Approve.xlsx");
 				fAApproveDownloader.extend(InvoiceDownload);
+			} else if (invoiceType == ItemEnum.getInstance().INV_TYPE_COMMERCIAL_INVOICE.getId()) {
+				InvoiceCIpprove cIApprove = context.getBean(InvoiceCIpprove.class);
+				// 根据合同数据以及模板文件，进行初始化
+				excelTemplate.initData(cIApprove.getConfig(contractInvoice), "Invoice_CI_Approve.xlsx");
+				DownloaderUtil cIApproveDownloader = new DownloaderUtil(excelTemplate, invoiceRef + "Invoice_CI_Approve.xlsx");
+				cIApproveDownloader.extend(InvoiceDownload);
 			}
 		}
 
