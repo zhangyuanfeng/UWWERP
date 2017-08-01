@@ -397,7 +397,7 @@ public class ViewContractInvoiceWindow extends Window {
 				return operationLayout;
 			}
 		});
-		fileTable.setVisibleColumns("fileName", "upLoadUser", "uploadTime", "action");
+		fileTable.setVisibleColumns("fileName", "upLoadUser", "uploadTime", "eventName", "eventLinkType", "action");
 		return fileTable;
 	}
 
