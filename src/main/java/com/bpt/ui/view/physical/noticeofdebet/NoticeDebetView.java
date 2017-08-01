@@ -76,7 +76,7 @@ public class NoticeDebetView extends CustomComponent implements BaseView {
 
 	@Override
 	public String getPathName() {
-		return StringConstants.Notice_Debet_Book;
+		return "Issued DN Book";
 	}
 
 	@Override
