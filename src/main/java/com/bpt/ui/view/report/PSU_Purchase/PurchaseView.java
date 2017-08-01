@@ -19,8 +19,6 @@ import org.tepi.filtertable.paged.PagedFilterTable;
 
 import com.bpt.service.ReportService;
 import com.bpt.ui.view.BaseView;
-import com.bpt.ui.view.report.OperationFilterDecorator;
-import com.bpt.ui.view.report.OperationFilterGenerator;
 import com.bpt.ui.view.report.ReportView;
 import com.bpt.ui.view.report.export.TableExport;
 import com.constant.StringConstants;
@@ -71,6 +69,10 @@ public class PurchaseView extends CustomComponent implements BaseView {
 	private List<Map<String, Object>> elementDatas = null;
 
 	private TableExport tableExport;
+	/**
+	 * 给过滤器传参
+	 */
+	private List<String> filterItems = new ArrayList<String>();
 
 	@PostConstruct
 	public void OperationView() {
@@ -207,11 +209,14 @@ public class PurchaseView extends CustomComponent implements BaseView {
 
 	private PagedFilterTable<IndexedContainer> buildPagedFilterTable() {
 		PagedFilterTable<IndexedContainer> filterTable = new PagedFilterTable<IndexedContainer>();
+		Container con = buildContainer();
 		filterTable.setPageLength(10);
 		filterTable.setWidth("100%");
 
-		filterTable.setFilterDecorator(new OperationFilterDecorator());
-		filterTable.setFilterGenerator(new OperationFilterGenerator());
+//		filterTable.setFilterDecorator(new PurchaseFilterDecorator());
+		PurchaseFilterGenerator pfg = new PurchaseFilterGenerator();
+		pfg.setFilterItems(filterItems);
+		filterTable.setFilterGenerator(pfg);
 
 		filterTable.setFilterBarVisible(true);
 
@@ -224,7 +229,7 @@ public class PurchaseView extends CustomComponent implements BaseView {
 		filterTable.setColumnCollapsingAllowed(true);
 
 		filterTable.setColumnReorderingAllowed(true);
-		filterTable.setContainerDataSource(buildContainer());
+		filterTable.setContainerDataSource(con);
 
 		return filterTable;
 	}
@@ -278,6 +283,9 @@ public class PurchaseView extends CustomComponent implements BaseView {
 								cont.getContainerProperty(i, cp).setValue(dMap.get(cp));
 							} else {
 								cont.getContainerProperty(i, cp).setValue(dMap.get(cp).toString());
+							}
+							if("REF".equals(cp)){
+								this.filterItems.add(dMap.get(cp).toString());
 							}
 						}
 					}

@@ -4,7 +4,6 @@ import java.math.BigDecimal;
 import java.sql.Date;
 import java.sql.Timestamp;
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.Iterator;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -15,24 +14,16 @@ import javax.annotation.PostConstruct;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
-import org.tepi.filtertable.FilterTable;
-import org.tepi.filtertable.FilterTreeTable;
 import org.tepi.filtertable.paged.PagedFilterControlConfig;
 import org.tepi.filtertable.paged.PagedFilterTable;
 
 import com.bpt.service.ReportService;
 import com.bpt.ui.view.BaseView;
-import com.bpt.ui.view.report.OperationFilterDecorator;
-import com.bpt.ui.view.report.OperationFilterGenerator;
 import com.bpt.ui.view.report.ReportView;
 import com.bpt.ui.view.report.export.TableExport;
 import com.constant.StringConstants;
 import com.vaadin.data.Container;
-import com.vaadin.data.Property;
-import com.vaadin.data.Property.ValueChangeEvent;
-import com.vaadin.data.Property.ValueChangeListener;
 import com.vaadin.data.util.IndexedContainer;
-import com.vaadin.navigator.View;
 import com.vaadin.navigator.ViewChangeListener.ViewChangeEvent;
 import com.vaadin.server.FileDownloader;
 import com.vaadin.server.FontAwesome;
@@ -42,14 +33,11 @@ import com.vaadin.spring.annotation.SpringView;
 import com.vaadin.spring.annotation.UIScope;
 import com.vaadin.ui.Alignment;
 import com.vaadin.ui.Button;
-import com.vaadin.ui.CheckBox;
 import com.vaadin.ui.Component;
 import com.vaadin.ui.CustomComponent;
 import com.vaadin.ui.HorizontalLayout;
-import com.vaadin.ui.Label;
 import com.vaadin.ui.TabSheet;
 import com.vaadin.ui.VerticalLayout;
-import com.vaadin.ui.Button.ClickEvent;
 import com.vaadin.ui.CustomTable.RowHeaderMode;
 import com.vaadin.ui.themes.Reindeer;
 
@@ -131,8 +119,6 @@ public class BalancePaymentSummaryView extends CustomComponent implements BaseVi
 		mainLayout.setMargin(true);
 		mainLayout.addComponent(pagedFilterTable);
 		mainLayout.addComponent(pagedFilterTable.createControls(new PagedFilterControlConfig()));
-		// 取消最下面的Show Filters
-		// mainLayout.addComponent(buildButtons(pagedFilterTable));
 		return mainLayout;
 	}
 
@@ -179,9 +165,6 @@ public class BalancePaymentSummaryView extends CustomComponent implements BaseVi
 		filterTable.setPageLength(10);
 		filterTable.setWidth("100%");
 
-		filterTable.setFilterDecorator(new OperationFilterDecorator());
-		filterTable.setFilterGenerator(new OperationFilterGenerator());
-
 		filterTable.setFilterBarVisible(true);
 
 		filterTable.setSelectable(true);
@@ -192,11 +175,8 @@ public class BalancePaymentSummaryView extends CustomComponent implements BaseVi
 
 		filterTable.setColumnCollapsingAllowed(true);
 
-		// filterTable.setColumnCollapsed("temp", true);
-
 		filterTable.setColumnReorderingAllowed(true);
 		filterTable.setContainerDataSource(buildContainer());
-		// filterTable.setVisibleColumns(stringTabs);
 
 		return filterTable;
 	}

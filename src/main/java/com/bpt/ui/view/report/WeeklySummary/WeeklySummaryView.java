@@ -14,23 +14,16 @@ import javax.annotation.PostConstruct;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
-import org.tepi.filtertable.FilterTable;
-import org.tepi.filtertable.FilterTreeTable;
 import org.tepi.filtertable.paged.PagedFilterControlConfig;
 import org.tepi.filtertable.paged.PagedFilterTable;
 
 import com.bpt.service.ReportService;
 import com.bpt.ui.view.BaseView;
-import com.bpt.ui.view.report.OperationFilterDecorator;
-import com.bpt.ui.view.report.OperationFilterGenerator;
 import com.bpt.ui.view.report.ReportView;
 import com.bpt.ui.view.report.export.TableExport;
 import com.bpt.ui.view.report.export.TablesExport;
 import com.constant.StringConstants;
 import com.vaadin.data.Container;
-import com.vaadin.data.Property;
-import com.vaadin.data.Property.ValueChangeEvent;
-import com.vaadin.data.Property.ValueChangeListener;
 import com.vaadin.data.util.IndexedContainer;
 import com.vaadin.navigator.ViewChangeListener.ViewChangeEvent;
 import com.vaadin.server.FileDownloader;
@@ -41,13 +34,10 @@ import com.vaadin.spring.annotation.SpringView;
 import com.vaadin.spring.annotation.UIScope;
 import com.vaadin.ui.Alignment;
 import com.vaadin.ui.Button;
-import com.vaadin.ui.Button.ClickEvent;
-import com.vaadin.ui.CheckBox;
 import com.vaadin.ui.Component;
 import com.vaadin.ui.CustomComponent;
 import com.vaadin.ui.CustomTable.RowHeaderMode;
 import com.vaadin.ui.HorizontalLayout;
-import com.vaadin.ui.Label;
 import com.vaadin.ui.TabSheet;
 import com.vaadin.ui.VerticalLayout;
 import com.vaadin.ui.themes.Reindeer;
@@ -66,18 +56,6 @@ public class WeeklySummaryView extends CustomComponent implements BaseView{
 	private PagedFilterTable<IndexedContainer> pagedFilterTableBuy;
 	private PagedFilterTable<IndexedContainer> pagedFilterTableSell;
 	
-	/**
-	 * Buy列名
-	 */
-//	private List<String> tabsBuy = null;
-	/**
-	 * Sell列名
-	 */
-//	private List<String> tabsSell = null;
-	/**
-	 * 需要传给filterTable.setVisibleColumns的数组
-	 */
-//	private String[] stringTabs = null;
 	private Map<String,Object> tabsBuy=new LinkedHashMap<String,Object>();
 	private Map<String,Object> tabsSell=new LinkedHashMap<String,Object>();
 
@@ -122,24 +100,10 @@ public class WeeklySummaryView extends CustomComponent implements BaseView{
 	/**
 	 * 查询和处理Buy数据
 	 */
-	@SuppressWarnings("rawtypes")
 	private void ProcessingDataBuy(String fileName) {
 		// 获取所需数据
 		datasBuy = reportService.findMapObj(fileName);
 		// 处理数据 获得所有列名
-//		tabsBuy = new ArrayList<String>();
-//		if (datasBuy != null) {
-//			for (Map<String, Object> map : datasBuy) {
-//				Iterator<?> iter = map.entrySet().iterator();
-//				while (iter.hasNext()) {
-//					Map.Entry entry = (Map.Entry) iter.next();
-//					Object key = entry.getKey();
-//					Object val = entry.getValue();
-//					tabsBuy.add(key.toString());
-//				}
-//				break;
-//			}
-//		}
 		tabsBuy.put("RESOURCE_REF", String.class.getName());
 		tabsBuy.put("SELLER", String.class.getName());
 		tabsBuy.put("CONTRACT_TYPE", String.class.getName());
@@ -153,24 +117,10 @@ public class WeeklySummaryView extends CustomComponent implements BaseView{
 	/**
 	 * 查询和处理Sell数据
 	 */
-	@SuppressWarnings("rawtypes")
 	private void ProcessingDataSell(String fileName) {
 		// 获取所需数据
 		datasSell = reportService.findMapObj(fileName);
 		// 处理数据 获得所有列名
-//		tabsSell = new ArrayList<String>();
-//		if (datasSell != null) {
-//			for (Map<String, Object> map : datasSell) {
-//				Iterator<?> iter = map.entrySet().iterator();
-//				while (iter.hasNext()) {
-//					Map.Entry entry = (Map.Entry) iter.next();
-//					Object key = entry.getKey();
-//					Object val = entry.getValue();
-//					tabsSell.add(key.toString());
-//				}
-//				break;
-//			}
-//		}
 		tabsSell.put("RESOURCE_REF", String.class.getName());
 		tabsSell.put("BUYER", String.class.getName());
 		tabsSell.put("CONTRACT_DATE", Date.class.getName());
@@ -286,9 +236,6 @@ public class WeeklySummaryView extends CustomComponent implements BaseView{
 		filterTable.setPageLength(10);
 		filterTable.setWidth("100%");
 
-		filterTable.setFilterDecorator(new OperationFilterDecorator());
-		filterTable.setFilterGenerator(new OperationFilterGenerator());
-
 		filterTable.setFilterBarVisible(true);
 
 		filterTable.setSelectable(true);
@@ -299,223 +246,14 @@ public class WeeklySummaryView extends CustomComponent implements BaseView{
 
 		filterTable.setColumnCollapsingAllowed(true);
 
-		// filterTable.setColumnCollapsed("temp", true);
 
 		filterTable.setColumnReorderingAllowed(true);
 		filterTable.setContainerDataSource(buildContainer(datas,tabs));
-//		filterTable.setVisibleColumns(stringTabs);
 
 		return filterTable;
 	}
 
-	private Component buildButtons(final FilterTable relatedFilterTable) {
-		HorizontalLayout buttonLayout = new HorizontalLayout();
-		buttonLayout.setHeight(null);
-		buttonLayout.setWidth("100%");
-		buttonLayout.setSpacing(true);
 
-		Label hideFilters = new Label(StringConstants.Show_Filters);
-		hideFilters.setSizeUndefined();
-		buttonLayout.addComponent(hideFilters);
-		buttonLayout.setComponentAlignment(hideFilters, Alignment.MIDDLE_LEFT);
-
-		for (Object propId : relatedFilterTable.getContainerPropertyIds()) {
-			Component t = createToggle(relatedFilterTable, propId);
-			buttonLayout.addComponent(t);
-			buttonLayout.setComponentAlignment(t, Alignment.MIDDLE_LEFT);
-		}
-
-		CheckBox showFilters = new CheckBox(StringConstants.TFBV);
-		showFilters.setValue(relatedFilterTable.isFilterBarVisible());
-		showFilters.setImmediate(true);
-		showFilters.addValueChangeListener(new Property.ValueChangeListener() {
-
-			@Override
-			public void valueChange(ValueChangeEvent event) {
-				relatedFilterTable.setFilterBarVisible((Boolean) event.getProperty().getValue());
-
-			}
-		});
-		buttonLayout.addComponent(showFilters);
-		buttonLayout.setComponentAlignment(showFilters, Alignment.MIDDLE_RIGHT);
-		buttonLayout.setExpandRatio(showFilters, 1);
-
-		CheckBox wrapFilters = new CheckBox(StringConstants.Wrap_Filter_Fields);
-		wrapFilters.setValue(relatedFilterTable.isWrapFilters());
-		wrapFilters.setImmediate(true);
-		wrapFilters.addValueChangeListener(new Property.ValueChangeListener() {
-
-			@Override
-			public void valueChange(ValueChangeEvent event) {
-				relatedFilterTable.setWrapFilters((Boolean) event.getProperty().getValue());
-			}
-		});
-		buttonLayout.addComponent(wrapFilters);
-		buttonLayout.setComponentAlignment(wrapFilters, Alignment.MIDDLE_RIGHT);
-
-		final Button runNow = new Button(StringConstants.Filter_now);
-		runNow.addClickListener(new Button.ClickListener() {
-
-			@Override
-			public void buttonClick(ClickEvent event) {
-				relatedFilterTable.runFilters();
-			}
-		});
-
-		CheckBox runOnDemand = new CheckBox(StringConstants.Filter_lazily);
-		runOnDemand.setValue(relatedFilterTable.isFilterOnDemand());
-		runNow.setEnabled(relatedFilterTable.isFilterOnDemand());
-		runOnDemand.setImmediate(true);
-		runOnDemand.addValueChangeListener(new ValueChangeListener() {
-
-			@Override
-			public void valueChange(ValueChangeEvent event) {
-				boolean value = (Boolean) event.getProperty().getValue();
-				relatedFilterTable.setFilterOnDemand(value);
-				runNow.setEnabled(value);
-			}
-		});
-		buttonLayout.addComponent(runOnDemand);
-		buttonLayout.setComponentAlignment(runOnDemand, Alignment.MIDDLE_RIGHT);
-		buttonLayout.addComponent(runNow);
-
-		Button setVal = new Button(StringConstants.Set_the_State);
-		setVal.addClickListener(new Button.ClickListener() {
-
-			@Override
-			public void buttonClick(ClickEvent event) {
-				// relatedFilterTable.setFilterFieldValue("state",
-				// State.PROCESSED);
-			}
-		});
-		buttonLayout.addComponent(setVal);
-
-		Button reset = new Button(StringConstants.Reset);
-		reset.addClickListener(new Button.ClickListener() {
-
-			@Override
-			public void buttonClick(ClickEvent event) {
-				relatedFilterTable.resetFilters();
-			}
-		});
-		buttonLayout.addComponent(reset);
-
-		Button clear = new Button(StringConstants.Clear);
-		clear.addClickListener(new Button.ClickListener() {
-
-			@Override
-			public void buttonClick(ClickEvent event) {
-				relatedFilterTable.clearFilters();
-			}
-		});
-		buttonLayout.addComponent(clear);
-
-		return buttonLayout;
-	}
-
-	private Component buildButtons(final FilterTreeTable relatedFilterTable) {
-		HorizontalLayout buttonLayout = new HorizontalLayout();
-		buttonLayout.setHeight(null);
-		buttonLayout.setWidth("100%");
-		buttonLayout.setSpacing(true);
-
-		Label hideFilters = new Label(StringConstants.Show_Filters);
-		hideFilters.setSizeUndefined();
-		buttonLayout.addComponent(hideFilters);
-		buttonLayout.setComponentAlignment(hideFilters, Alignment.MIDDLE_LEFT);
-
-		for (Object propId : relatedFilterTable.getContainerPropertyIds()) {
-			Component t = createToggle(relatedFilterTable, propId);
-			buttonLayout.addComponent(t);
-			buttonLayout.setComponentAlignment(t, Alignment.MIDDLE_LEFT);
-		}
-
-		CheckBox showFilters = new CheckBox(StringConstants.TFBV);
-		showFilters.setValue(relatedFilterTable.isFilterBarVisible());
-		showFilters.setImmediate(true);
-		showFilters.addValueChangeListener(new Property.ValueChangeListener() {
-
-			@Override
-			public void valueChange(ValueChangeEvent event) {
-				relatedFilterTable.setFilterBarVisible((Boolean) event.getProperty().getValue());
-			}
-		});
-		buttonLayout.addComponent(showFilters);
-		buttonLayout.setComponentAlignment(showFilters, Alignment.MIDDLE_RIGHT);
-		buttonLayout.setExpandRatio(showFilters, 1);
-
-		CheckBox wrapFilters = new CheckBox(StringConstants.Wrap_Filter_Fields);
-		wrapFilters.setValue(relatedFilterTable.isWrapFilters());
-		wrapFilters.setImmediate(true);
-		wrapFilters.addValueChangeListener(new Property.ValueChangeListener() {
-
-			@Override
-			public void valueChange(ValueChangeEvent event) {
-				relatedFilterTable.setWrapFilters((Boolean) event.getProperty().getValue());
-			}
-		});
-		buttonLayout.addComponent(wrapFilters);
-		buttonLayout.setComponentAlignment(wrapFilters, Alignment.MIDDLE_RIGHT);
-
-		final Button runNow = new Button(StringConstants.Filter_now);
-		runNow.addClickListener(new Button.ClickListener() {
-
-			@Override
-			public void buttonClick(ClickEvent event) {
-				relatedFilterTable.runFilters();
-			}
-		});
-
-		CheckBox runOnDemand = new CheckBox(StringConstants.Filter_lazily);
-		runOnDemand.setValue(relatedFilterTable.isFilterOnDemand());
-		runNow.setEnabled(relatedFilterTable.isFilterOnDemand());
-		runOnDemand.setImmediate(true);
-		runOnDemand.addValueChangeListener(new ValueChangeListener() {
-
-			@Override
-			public void valueChange(ValueChangeEvent event) {
-				boolean value = (Boolean) event.getProperty().getValue();
-				relatedFilterTable.setFilterOnDemand(value);
-				runNow.setEnabled(value);
-			}
-		});
-		buttonLayout.addComponent(runOnDemand);
-		buttonLayout.setComponentAlignment(runOnDemand, Alignment.MIDDLE_RIGHT);
-		buttonLayout.addComponent(runNow);
-
-		Button setVal = new Button(StringConstants.Set_the_State);
-		setVal.addClickListener(new Button.ClickListener() {
-
-			@Override
-			public void buttonClick(ClickEvent event) {
-				// relatedFilterTable.setFilterFieldValue("state",
-				// State.PROCESSED);
-			}
-		});
-		buttonLayout.addComponent(setVal);
-
-		Button reset = new Button(StringConstants.Reset);
-		reset.addClickListener(new Button.ClickListener() {
-
-			@Override
-			public void buttonClick(ClickEvent event) {
-				relatedFilterTable.resetFilters();
-			}
-		});
-		buttonLayout.addComponent(reset);
-
-		Button clear = new Button(StringConstants.Clear);
-		clear.addClickListener(new Button.ClickListener() {
-
-			@Override
-			public void buttonClick(ClickEvent event) {
-				relatedFilterTable.clearFilters();
-			}
-		});
-		buttonLayout.addComponent(clear);
-
-		return buttonLayout;
-	}
 
 	/**
 	 * 处理页面数据部分
@@ -565,72 +303,7 @@ public class WeeklySummaryView extends CustomComponent implements BaseView{
 			}
 		}
 		
-		
-		
-//		if (datas != null && datas.size() > 0) {
-//			int i = 0;
-//			for (Map dMap : datas) {
-//				cont.addItem(i);
-//				if (tabs != null && tabs.size() > 0) {
-//					for (String cp : tabs) {
-//						if (dMap.get(cp) != null) {
-//							if (dMap.get(cp) instanceof Long || dMap.get(cp) instanceof BigDecimal|| dMap.get(cp) instanceof BigDecimal) {
-//								if (cont.getContainerProperty(0, cp) == null) {
-//									cont.addContainerProperty(cp, BigDecimal.class, null);
-//									cont.getContainerProperty(i, cp).setValue(BigDecimal.valueOf(dMap.get(cp).toString()));
-//								} else {
-//									cont.getContainerProperty(i, cp).setValue(BigDecimal.valueOf(dMap.get(cp).toString()));
-//								}
-//							} else if (dMap.get(cp) instanceof Timestamp || dMap.get(cp) instanceof java.sql.Date) {
-//								if (cont.getContainerProperty(0, cp) == null) {
-//									cont.addContainerProperty(cp, Date.class, null);
-//									cont.getContainerProperty(i, cp).setValue(dMap.get(cp));
-//								} else {
-//									cont.getContainerProperty(i, cp).setValue(dMap.get(cp));
-//								}
-//							} else {
-//								if (cont.getContainerProperty(0, cp) == null) {
-//									cont.addContainerProperty(cp, String.class, null);
-//									cont.getContainerProperty(i, cp).setValue(dMap.get(cp).toString());
-//								} else {
-//									cont.getContainerProperty(i, cp).setValue(dMap.get(cp).toString());
-//								}
-//							}
-//						}
-//					}
-//				}
-//				i++;
-//			}
-//		}
 		return cont;
-	}
-
-	private Component createToggle(final FilterTable relatedFilterTable, final Object propId) {
-		CheckBox toggle = new CheckBox(propId.toString());
-		toggle.setValue(relatedFilterTable.isFilterFieldVisible(propId));
-		toggle.setImmediate(true);
-		toggle.addValueChangeListener(new Property.ValueChangeListener() {
-
-			@Override
-			public void valueChange(ValueChangeEvent event) {
-				relatedFilterTable.setFilterFieldVisible(propId, !relatedFilterTable.isFilterFieldVisible(propId));
-			}
-		});
-		return toggle;
-	}
-
-	private Component createToggle(final FilterTreeTable relatedFilterTable, final Object propId) {
-		CheckBox toggle = new CheckBox(propId.toString());
-		toggle.setValue(relatedFilterTable.isFilterFieldVisible(propId));
-		toggle.setImmediate(true);
-		toggle.addValueChangeListener(new Property.ValueChangeListener() {
-
-			@Override
-			public void valueChange(ValueChangeEvent event) {
-				relatedFilterTable.setFilterFieldVisible(propId, !relatedFilterTable.isFilterFieldVisible(propId));
-			}
-		});
-		return toggle;
 	}
 
 	@Override

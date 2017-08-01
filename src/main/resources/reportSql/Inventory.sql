@@ -470,7 +470,7 @@ INNER JOIN (
 	INNER JOIN `port` ON `port`.id = contractresource.discharging_port_id
 	GROUP BY
 		contractresource.contract_id
-) csource ON csource.contract_id = contract.id /*´¬Ãû*/
+) csource ON csource.contract_id = contract.id /*ï¿½ï¿½ï¿½ï¿½*/
 LEFT JOIN (
 	SELECT
 		contract_shipment_event.contract_id,
@@ -808,7 +808,7 @@ LEFT JOIN (
 	AND rc.component_name LIKE '%Load%'
 	GROUP BY
 		contractresource.contract_id
-) load_h2o ON load_h2o.contract_id = contract.id /*´¬²°¶¯Ì¬*/
+) load_h2o ON load_h2o.contract_id = contract.id /*ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ì¬*/
 LEFT JOIN (
 	SELECT
 		contract_shipment_event.contract_id,
@@ -829,7 +829,7 @@ LEFT JOIN (
 		contract_shipment_event.contract_id
 ) ship_dynamic ON ship_dynamic.contract_id = contract.id
 WHERE
-	contract.role_id = 1 /*Ö»ÏÔÊ¾Active_Resource_Flag ´óÓÚ 0 µÄ ºÏÍ¬*/
+	contract.role_id = 1 /*Ö»ï¿½ï¿½Ê¾Active_Resource_Flag ï¿½ï¿½ï¿½ï¿½ 0 ï¿½ï¿½ ï¿½ï¿½Í¬*/
 AND contract.status_id IN (
 	SELECT
 		contract_status.id
@@ -838,6 +838,4 @@ AND contract.status_id IN (
 	WHERE
 		contract_status.active_resource_flag > 0
 )
-ORDER BY
-	BUY_REF,
-	GRADE
+ORDER BY BUY_REF DESC

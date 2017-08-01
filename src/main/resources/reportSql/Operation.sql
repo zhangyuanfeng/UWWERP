@@ -351,3 +351,4 @@ LEFT JOIN (
                 t2.counterparty_resource = t1.ci
         )
 ) cpidTocsid ON cpidTocsid.counterparty_resource = contractresource.id
+ORDER BY contractresource.resource_ref DESC
