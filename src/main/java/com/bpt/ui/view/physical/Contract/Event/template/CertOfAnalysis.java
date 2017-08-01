@@ -112,7 +112,7 @@ public class CertOfAnalysis extends CertFile {
 			if (mark == 0)
 				continue;
 			
-			String code =  component.getPriceComponent().getComponentCode();
+			String code =  component.getPriceComponent().getComponentFullName();
 			BigDecimal value = component.getValue() == null ? new BigDecimal("0") : component.getValue();
 			
 			List<BigDecimal> arr = null;
