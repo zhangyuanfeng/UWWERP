@@ -1444,4 +1444,8 @@ public class StringConstants {
 
 	public static final String Receive_Date = "Payment Date";
 
+	
+	public static final String Fund_Received = "Fund Received";
+	
+
 }
