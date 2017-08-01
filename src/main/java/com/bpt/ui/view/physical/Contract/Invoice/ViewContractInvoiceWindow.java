@@ -5,6 +5,8 @@ import java.text.DecimalFormat;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
+import java.util.Vector;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
@@ -17,10 +19,15 @@ import com.bpt.entity.ContractEventFile;
 import com.bpt.entity.ContractInvoice;
 import com.bpt.entity.ContractInvoiceDetail;
 import com.bpt.entity.ContractInvoiceOffset;
+import com.bpt.entity.ContractShipmentEvent;
 import com.bpt.entity.Contractresource;
+import com.bpt.entity.FileTemplate;
+import com.bpt.entity.Letterofcredit;
 import com.bpt.service.ContractEventFileService;
 import com.bpt.service.ContractInvoiceDetailService;
 import com.bpt.service.ContractInvoiceOffsetService;
+import com.bpt.service.ContractShipmentEventService;
+import com.bpt.service.LCResourceService;
 import com.bpt.ui.view.physical.Contract.Cost.BrowseContractCostWindow;
 import com.bpt.ui.view.physical.Contract.Cost.ComodityCostWindows;
 import com.bpt.ui.view.physical.Contract.Invoice.template.InvoiceADApprove;
@@ -68,7 +75,11 @@ public class ViewContractInvoiceWindow extends Window {
 	
 	private ContractInvoiceDetailService contractInvoiceDetailService;
 	private ContractInvoiceOffsetService contractInvoiceOffsetService;
+	
+	private ContractShipmentEventService contractShipmentEventService;
+	private LCResourceService lcResourceService;
 	private ContractEventFileService contractEventFileService;
+	
 	private BeanItemContainer<ContractInvoiceOffset> linkInvoiceContainer;
 	private BeanItemContainer<ContractEventFile> contractEventFileContainer;
 	private BeanItemContainer<ContractEventFile> blEventFileContainer;
@@ -94,6 +105,10 @@ public class ViewContractInvoiceWindow extends Window {
 
 		contractInvoiceDetailService = context.getBean(ContractInvoiceDetailService.class);
 		contractInvoiceOffsetService = context.getBean(ContractInvoiceOffsetService.class);
+		
+		contractShipmentEventService = context.getBean(ContractShipmentEventService.class);
+		contractEventFileService = context.getBean(ContractEventFileService.class);
+		lcResourceService = context.getBean(LCResourceService.class);
 		contractEventFileService = context.getBean(ContractEventFileService.class);
 		// 主布局panel
 		// Panel panel = new Panel();
@@ -343,9 +358,24 @@ public class ViewContractInvoiceWindow extends Window {
 		fileTable.setColumnHeader("fileName", StringConstants.FILE_NAME);
 		fileTable.setColumnHeader("upLoadUser", StringConstants.UpLoad_User);
 		fileTable.setColumnHeader("uploadTime", StringConstants.File_Upload_Time);
+		fileTable.setColumnHeader("eventName", StringConstants.Contract_Event);
+		fileTable.setColumnHeader("eventLinkType", StringConstants.Event_Type);
 		fileTable.setColumnHeader("action", StringConstants.ACTION);
 
 		fileTable.setWidth("100%");
+		
+		fileTable.addGeneratedColumn("eventName", new ColumnGenerator() {
+			@Override
+			public Object generateCell(Table source, Object itemId, Object columnId) {
+				ContractEventFile contractEventFile = (ContractEventFile) itemId;
+
+				if (contractEventFile.getContractShipmentEvent() == null 
+						|| contractEventFile.getContractShipmentEvent().getEventId() == null)
+					return "";
+				else
+					return new Label(contractEventFile.getContractShipmentEvent().getEventId().getName());
+			}
+		});
 		fileTable.addGeneratedColumn("action", new ColumnGenerator() {
 			@Override
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
@@ -678,16 +708,32 @@ public class ViewContractInvoiceWindow extends Window {
 			}
 		}
 		
+		// ERP-35
 		blEventFileContainer.removeAllItems();
 		contractEventFileContainer.removeAllItems();
 		
-		List<ContractEventFile> files = 
-				contractEventFileService.findByEventLinkTypeAndEventLinkId("Invoice", contractInvoice.getId());
+		List<ContractEventFile> contractEventFiles = new Vector<>();
+		
+		List<Letterofcredit> lcs = lcResourceService.findLCByContract(contract);
+		for (Letterofcredit lc : lcs) {
+			List<ContractEventFile> files = contractEventFileService
+					.findByEventLinkTypeAndEventLinkId("LC", lc.getId());
+			
+			contractEventFiles.addAll(files);
+		}
+		
+		List<ContractShipmentEvent> contractShipmentEvents = contractShipmentEventService.findByContract(contract);
+		for (ContractShipmentEvent event : contractShipmentEvents) {
+			Set<ContractEventFile> files = contractEventFileService.findByContractShipmentEvent(event);
+			
+			contractEventFiles.addAll(files);
+		}
 		
 		List<ContractEventFile> list = new ArrayList<>();
 		
-		for (ContractEventFile file : files) {
-			if (file.getFileName().startsWith("BL")) {
+		for (ContractEventFile file : contractEventFiles) {
+			if (org.apache.commons.lang3.StringUtils.equals(file.getEventLinkType(), "Invoice") 
+					&& file.getFileName().startsWith("BL")) {
 				blEventFileContainer.addItem(file);
 			} else {
 				list.add(file);

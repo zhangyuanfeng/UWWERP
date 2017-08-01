@@ -8,6 +8,7 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.Set;
 import java.util.StringJoiner;
+import java.util.Vector;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
@@ -23,11 +24,13 @@ import com.bpt.entity.ContractInvoiceDetail;
 import com.bpt.entity.ContractInvoiceOffset;
 import com.bpt.entity.ContractShipmentEvent;
 import com.bpt.entity.Contractresource;
+import com.bpt.entity.Letterofcredit;
 import com.bpt.service.ContractCostService;
 import com.bpt.service.ContractEventFileService;
 import com.bpt.service.ContractInvoiceDetailService;
 import com.bpt.service.ContractInvoiceOffsetService;
 import com.bpt.service.ContractShipmentEventService;
+import com.bpt.service.LCResourceService;
 import com.bpt.ui.view.physical.Contract.BrowContractDetailWindow;
 import com.bpt.ui.view.physical.Contract.Cost.BrowseContractCostWindow;
 import com.bpt.ui.view.physical.Contract.Cost.ComodityCostWindows;
@@ -38,7 +41,6 @@ import com.bpt.ui.view.physical.Contract.Invoice.template.InvoiceFApprove;
 import com.bpt.ui.view.physical.Contract.Invoice.template.InvoicePAApprove;
 import com.bpt.ui.view.physical.Contract.Invoice.template.InvoicePApprove;
 import com.bpt.util.DownloaderUtil;
-import com.bpt.util.NumberUtils;
 import com.bpt.util.StringUtils;
 import com.bpt.util.downloader.StreamSourceAsExcelTemplate;
 import com.constant.ItemConstants;
@@ -113,6 +115,7 @@ public class InvoiceApproveView extends CustomComponent implements LinkInvoiceSe
 	private Label commidityVal;
 	@Autowired
 	private ContractShipmentEventService contractShipmentEventService;
+	private LCResourceService lcResourceService;
 	private int j;
 	private DecimalFormat decimalFormat = new DecimalFormat("######0.00");//格式化设置  
 
@@ -125,8 +128,10 @@ public class InvoiceApproveView extends CustomComponent implements LinkInvoiceSe
 
 		contractInvoiceDetailService = context.getBean(ContractInvoiceDetailService.class);
 		contractInvoiceOffsetService = context.getBean(ContractInvoiceOffsetService.class);
-		contractEventFileService = context.getBean(ContractEventFileService.class);
 		contractCostService = context.getBean(ContractCostService.class);
+		
+		contractEventFileService = context.getBean(ContractEventFileService.class);
+		lcResourceService = context.getBean(LCResourceService.class);
 
 		VerticalLayout mainLayout = new VerticalLayout();
 		mainLayout.addStyleName("erp-p-15 erp-componentAutoHeight erp-scrollable-y");
@@ -725,10 +730,27 @@ public class InvoiceApproveView extends CustomComponent implements LinkInvoiceSe
 		
 		costAmountValue.setValue(df.format(costAmt));
 		
-		
+		// ERP-35
 		contractEventFileContainer.removeAllItems();
-		contractEventFileContainer
-				.addAll(contractEventFileService.findByEventLinkTypeAndEventLinkId("Invoice", contractInvoice.getId()));
+		
+		List<ContractEventFile> contractEventFiles = new Vector<>();
+		
+		List<Letterofcredit> lcs = lcResourceService.findLCByContract(contract);
+		for (Letterofcredit lc : lcs) {
+			List<ContractEventFile> files = contractEventFileService
+					.findByEventLinkTypeAndEventLinkId("LC", lc.getId());
+			
+			contractEventFiles.addAll(files);
+		}
+		
+		List<ContractShipmentEvent> contractShipmentEvents = contractShipmentEventService.findByContract(contract);
+		for (ContractShipmentEvent event : contractShipmentEvents) {
+			Set<ContractEventFile> files = contractEventFileService.findByContractShipmentEvent(event);
+			
+			contractEventFiles.addAll(files);
+		}
+		
+		contractEventFileContainer.addAll(contractEventFiles);
 
 		downloadLayout.removeAllComponents();
 		if (contract != null 
@@ -974,6 +996,8 @@ public class InvoiceApproveView extends CustomComponent implements LinkInvoiceSe
 		upLoadTable.setColumnHeader("fileName", StringConstants.FILE_NAME);
 		upLoadTable.setColumnHeader("upLoadUser", StringConstants.UpLoad_User);
 		upLoadTable.setColumnHeader("uploadTime", StringConstants.File_Upload_Time);
+		upLoadTable.setColumnHeader("eventName", StringConstants.Contract_Event);
+		upLoadTable.setColumnHeader("eventLinkType", StringConstants.Event_Type);
 		upLoadTable.setColumnHeader("action", StringConstants.ACTION);
 
 		upLoadTable.addGeneratedColumn("upLoadUser", new ColumnGenerator() {
@@ -998,6 +1022,18 @@ public class InvoiceApproveView extends CustomComponent implements LinkInvoiceSe
 					return new Label(sdf.format(contractEventFile.getUploadTime()));
 			}
 		});
+		upLoadTable.addGeneratedColumn("eventName", new ColumnGenerator() {
+			@Override
+			public Object generateCell(Table source, Object itemId, Object columnId) {
+				ContractEventFile contractEventFile = (ContractEventFile) itemId;
+
+				if (contractEventFile.getContractShipmentEvent() == null 
+						|| contractEventFile.getContractShipmentEvent().getEventId() == null)
+					return "";
+				else
+					return new Label(contractEventFile.getContractShipmentEvent().getEventId().getName());
+			}
+		});
 		upLoadTable.addGeneratedColumn("action", new ColumnGenerator() {
 
 			@Override
@@ -1016,7 +1052,7 @@ public class InvoiceApproveView extends CustomComponent implements LinkInvoiceSe
 				return operationLayout;
 			}
 		});
-		upLoadTable.setVisibleColumns("fileName", "upLoadUser", "uploadTime", "action");
+		upLoadTable.setVisibleColumns("fileName", "upLoadUser", "uploadTime", "eventName", "eventLinkType", "action");
 		fileLayout.addComponents(name, upLoadTable);
 
 		return fileLayout;
