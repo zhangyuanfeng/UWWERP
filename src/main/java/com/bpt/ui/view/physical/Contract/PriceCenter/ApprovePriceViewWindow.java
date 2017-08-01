@@ -19,6 +19,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 import org.springframework.util.ObjectUtils;
 
+import com.bpt.entity.Company;
 import com.bpt.entity.ContractCost;
 import com.bpt.entity.ContractCostDetail;
 import com.bpt.entity.ContractCostPriceDetail;
@@ -31,6 +32,7 @@ import com.bpt.entity.PriceIndex;
 import com.bpt.entity.ResourceComponent;
 import com.bpt.entity.User;
 import com.bpt.service.BillLadingService;
+import com.bpt.service.CompanyService;
 import com.bpt.service.ContractCostDetailService;
 import com.bpt.service.ContractCostPriceDetailService;
 import com.bpt.service.ContractCostService;
@@ -65,7 +67,7 @@ public class ApprovePriceViewWindow extends Window {
 	private ComboBox costTypeValue;
 
 	private ComboBox paymentModeValue;
-
+	private ComboBox counterPartyValue;
 	private Table pricetable;
 	private BeanItemContainer<ContractResourcePrice> container;
 
@@ -112,6 +114,8 @@ public class ApprovePriceViewWindow extends Window {
 
 	@Autowired
 	private ResourceComponentService resourceComponentService;
+	
+	private CompanyService companyService;
 
 	public ApprovePriceViewWindow(@Autowired ApplicationContext context) {
 		super(); // Set window caption
@@ -136,6 +140,7 @@ public class ApprovePriceViewWindow extends Window {
 		billLadingService = context.getBean(BillLadingService.class);
 
 		resourceComponentService = context.getBean(ResourceComponentService.class);
+		companyService = context.getBean(CompanyService.class);
 
 		VerticalLayout mainLayout = new VerticalLayout();
 		mainLayout.setSpacing(true);
@@ -146,6 +151,7 @@ public class ApprovePriceViewWindow extends Window {
 		mainLayout.setComponentAlignment(PriceDetailLayer, Alignment.BOTTOM_CENTER);
 
 		HorizontalLayout actionLayout = new HorizontalLayout();
+		actionLayout.setWidth("300px");
 		mainLayout.addComponent(actionLayout);
 
 		Label newCost = new Label(StringConstants.Create_a_new);
@@ -169,7 +175,7 @@ public class ApprovePriceViewWindow extends Window {
 
 		HorizontalLayout paymentModeLayout = new HorizontalLayout();
 		mainLayout.addComponent(paymentModeLayout);
-
+		paymentModeLayout.setWidth("300px");
 		Label paymentMode = new Label(StringConstants.Payment_Mode);
 		paymentMode.addStyleName("erp-form-label");
 		paymentModeLayout.addComponent(paymentMode);
@@ -185,8 +191,27 @@ public class ApprovePriceViewWindow extends Window {
 		paymentModeValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
 		paymentModeValue.setItemCaptionPropertyId("name");
 		paymentModeValue.setNullSelectionAllowed(false);
-
 		paymentModeLayout.addComponent(paymentModeValue);
+		
+		
+		HorizontalLayout counterPartyLayout = new HorizontalLayout();
+		mainLayout.addComponent(counterPartyLayout);
+		counterPartyLayout.setWidth("300px");
+		
+		Label counterPartyLabel = new Label(StringConstants.COUNTER_PARTY);
+		counterPartyLabel.addStyleName("erp-form-label");
+		counterPartyLayout.addComponent(counterPartyLabel);
+		
+		counterPartyValue = new ComboBox();
+		counterPartyValue.setRequired(true);
+		List<Company> counterPartyList = companyService.findActiveAll();
+		BeanItemContainer<Company> counterPartyContainer = new BeanItemContainer<Company>(Company.class);
+		counterPartyContainer.addAll(counterPartyList);
+		counterPartyValue.setContainerDataSource(counterPartyContainer);
+		counterPartyValue.setNullSelectionAllowed(false);
+		counterPartyValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
+		counterPartyValue.setItemCaptionPropertyId("companyCode");		
+		counterPartyLayout.addComponent(counterPartyValue);
 
 		ParameterPeriodLabel = new Label();
 
@@ -355,6 +380,7 @@ public class ApprovePriceViewWindow extends Window {
 	public void initData(Contractresource contractResource, String ParameterPeriod, String QuantityPeriod,
 			List<ContractResourcePrice> typicalValueList, BigDecimal unitPrice, BigDecimal unitAmount,
 			List<String> quantityPeriods) {
+		counterPartyValue.setValue(contractResource.getContract().getCounterpartyId());
 
 		this.QuantityPeriod = QuantityPeriod;
 		this.quantityPeriods = quantityPeriods;
@@ -450,6 +476,11 @@ public class ApprovePriceViewWindow extends Window {
 				NotificationUtil.errorrYellowCenter("Please select a Payment Mode");
 				return;
 			}
+			
+			if(counterPartyValue.getValue() == null){
+				NotificationUtil.errorrYellowCenter("Please select the CounterParty");
+				return;
+			}
 
 			ContractCost contractCost = new ContractCost();
 			contractCost.setContract(contractResource.getContract());
@@ -490,7 +521,7 @@ public class ApprovePriceViewWindow extends Window {
 			contractCost.setQuantityPeriodName(QuantityPeriod);
 			contractCost.setParameterPeriodName(ParameterPeriod);
 
-			contractCost.setCompany(contractResource.getContract().getInvoiceCounterpartyId());
+			contractCost.setCompany((Company)counterPartyValue.getValue());
 			contractCost.setDate(new Date());
 			// 产生金额
 			contractCost.setAmount(amount);
