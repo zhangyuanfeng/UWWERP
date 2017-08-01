@@ -45,6 +45,9 @@ public class Ladingbill implements Serializable, BaseEntity {
 	@Temporal(TemporalType.DATE)
 	@Column(name = "issue_date")
 	private Date issueDate;
+	
+	@Column(name = "issued_place")
+	private String issuedPlace;
 
 	@ManyToOne(fetch = FetchType.EAGER)
 	@JoinColumn(name = "vessel")
@@ -158,6 +161,14 @@ public class Ladingbill implements Serializable, BaseEntity {
 		this.detail = detail;
 	}
 
+	public String getIssuedPlace() {
+		return issuedPlace;
+	}
+
+	public void setIssuedPlace(String issuedPlace) {
+		this.issuedPlace = issuedPlace;
+	}
+
 	@Override
 	public int hashCode() {
 		final int prime = 31;
@@ -226,6 +237,11 @@ public class Ladingbill implements Serializable, BaseEntity {
 			if (other.issueDate != null)
 				return false;
 		} else if (!issueDate.equals(other.issueDate))
+			return false;
+		if (issuedPlace == null) {
+			if (other.issuedPlace != null)
+				return false;
+		} else if (!issuedPlace.equals(other.issuedPlace))
 			return false;
 		if (loadingPort == null) {
 			if (other.loadingPort != null)

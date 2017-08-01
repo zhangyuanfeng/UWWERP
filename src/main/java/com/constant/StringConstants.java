@@ -941,6 +941,7 @@ public class StringConstants {
 	public static final String Source_BL_NO = "Source BL NO";
 	public static final String BL_NO = "BL NO";
 	public static final String BL_Date = "BL Date";
+	public static final String BL_Issued_Place = "BL Issued Place";
 	public static final String BL_Amount = "BL Amount";
 	public static final String Load_Qty = "Load Qty";
 	public static final String Port_of_Loading = "Port of Loading";
