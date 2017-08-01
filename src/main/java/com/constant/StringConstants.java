@@ -19,6 +19,9 @@ public class StringConstants {
 	public static final String ALL_DISPORT_SGS = "All Disport SGS";
 	public static final String ALL_DISPORT_SGS_SEPARATOR= "|SGS Results|";
 
+	
+	public static final String DELETED = "Delete";
+
 	public static final String AUTO_GENERATION = "Auto Generation";
 	// 最后LC日期
 	public static final String LATEST_LC_DATE = "Latest LC Date";

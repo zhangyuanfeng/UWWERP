@@ -92,6 +92,10 @@ public class ItemEnum {
 	public Content COST_STATUS_REJECTED = new Content ("Rejected", "Cost Status");
 	public Content COST_STATUS_CANCEL = new Content ("Cancel", "Cost Status");
 	
+	//NoticeDebet Status
+	public Content NOTICE_DEBET_STATUS_DELETED = new Content ("Deleted", "NoticeDebet Status");
+	public Content NOTICE_DEBET_STATUS_CREATED = new Content ("Created", "NoticeDebet Status");
+	
 	// L/C Status
 	public Content LC_BANK_CANCEL = new Content ("Cancel", "L/C Status");
 	public Content LC_BANK_REJECT = new Content ("Bank Rejected", "L/C Status");
