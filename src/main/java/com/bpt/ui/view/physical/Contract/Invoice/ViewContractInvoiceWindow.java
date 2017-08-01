@@ -747,7 +747,7 @@ public class ViewContractInvoiceWindow extends Window {
 		List<ContractEventFile> list = new ArrayList<>();
 		
 		for (ContractEventFile file : contractEventFiles) {
-			if (!org.apache.commons.lang3.StringUtils.equals(file.getEventLinkType(), "Invoice") 
+			if (org.apache.commons.lang3.StringUtils.equals(file.getEventLinkType(), "Invoice") 
 					&& file.getFileName().startsWith("BL")) {
 				blEventFileContainer.addItem(file);
 			} else {
