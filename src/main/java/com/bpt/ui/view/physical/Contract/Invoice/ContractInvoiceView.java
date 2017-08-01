@@ -112,6 +112,7 @@ public class ContractInvoiceView extends CustomComponent implements View, Invoic
 		table.setColumnHeader("invoiceType", StringConstants.Invoice_Type);
 		table.setColumnHeader("counterParty", StringConstants.COUNTER_PARTY);
 		table.setColumnHeader("paymentRole", StringConstants.Payment_Role);
+		table.setColumnHeader("percentage", StringConstants.Percentage);
 		table.setColumnHeader("amount", StringConstants.AMOUNT);
 		table.setColumnHeader("currency", StringConstants.Currency);
 		table.setColumnHeader("status", StringConstants.STATUS);
@@ -120,14 +121,8 @@ public class ContractInvoiceView extends CustomComponent implements View, Invoic
 		table.setColumnHeader("detail", StringConstants.Detail);
 		table.setColumnHeader("Action", StringConstants.ACTION);
 
-		table.addGeneratedColumn("invoiceType", new ColumnGenerator() { // or
-																		// instead
-																		// of
-																		// "Action"
-																		// you
-																		// can
-																		// add
-																		// ""
+
+		table.addGeneratedColumn("invoiceType", new ColumnGenerator() {
 			@Override
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
 				ContractInvoice elementData = (ContractInvoice) itemId;
@@ -140,14 +135,8 @@ public class ContractInvoiceView extends CustomComponent implements View, Invoic
 			}
 		});
 
-		table.addGeneratedColumn("paymentRole", new ColumnGenerator() { // or
-																		// instead
-																		// of
-																		// "Action"
-																		// you
-																		// can
-																		// add
-																		// ""
+
+		table.addGeneratedColumn("paymentRole", new ColumnGenerator() {
 			@Override
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
 				ContractInvoice elementData = (ContractInvoice) itemId;
@@ -160,11 +149,21 @@ public class ContractInvoiceView extends CustomComponent implements View, Invoic
 			}
 		});
 
-		table.addGeneratedColumn("amount", new ColumnGenerator() { // or instead
-																	// of
-																	// "Action"
-																	// you can
-																	// add ""
+
+		table.addGeneratedColumn("percentage", new ColumnGenerator() {
+			@Override
+			public Object generateCell(final Table source, final Object itemId, Object columnId) {
+				ContractInvoice elementData = (ContractInvoice) itemId;
+				DecimalFormat df = new DecimalFormat(",##0.00");
+				if (elementData.getAmount() != null) {
+					return new Label(df.format(elementData.getPercentage()));
+				} else {
+					return new Label();
+				}
+			}
+		});
+		
+		table.addGeneratedColumn("amount", new ColumnGenerator() {
 			@Override
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
 				ContractInvoice elementData = (ContractInvoice) itemId;
@@ -177,14 +176,8 @@ public class ContractInvoiceView extends CustomComponent implements View, Invoic
 			}
 		});
 
-		table.addGeneratedColumn("counterParty", new ColumnGenerator() { // or
-																			// instead
-																			// of
-																			// "Action"
-																			// you
-																			// can
-																			// add
-																			// ""
+
+		table.addGeneratedColumn("counterParty", new ColumnGenerator() {
 			@Override
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
 				ContractInvoice elementData = (ContractInvoice) itemId;
@@ -197,14 +190,8 @@ public class ContractInvoiceView extends CustomComponent implements View, Invoic
 			}
 		});
 
-		table.addGeneratedColumn("currency", new ColumnGenerator() { // or
-																		// instead
-																		// of
-																		// "Action"
-																		// you
-																		// can
-																		// add
-																		// ""
+
+		table.addGeneratedColumn("currency", new ColumnGenerator() { 
 			@Override
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
 				ContractInvoice elementData = (ContractInvoice) itemId;
@@ -217,11 +204,8 @@ public class ContractInvoiceView extends CustomComponent implements View, Invoic
 			}
 		});
 
-		table.addGeneratedColumn("status", new ColumnGenerator() { // or instead
-																	// of
-																	// "Action"
-																	// you can
-																	// add ""
+
+		table.addGeneratedColumn("status", new ColumnGenerator() {
 			@Override
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
 				ContractInvoice elementData = (ContractInvoice) itemId;
@@ -261,14 +245,8 @@ public class ContractInvoiceView extends CustomComponent implements View, Invoic
 		});
 
 		SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
-		table.addGeneratedColumn("createDate", new ColumnGenerator() { // or
-																		// instead
-																		// of
-																		// "Action"
-																		// you
-																		// can
-																		// add
-																		// ""
+
+		table.addGeneratedColumn("createDate", new ColumnGenerator() { 
 			@Override
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
 				ContractInvoice elementData = (ContractInvoice) itemId;
@@ -280,11 +258,8 @@ public class ContractInvoiceView extends CustomComponent implements View, Invoic
 			}
 		});
 
-		table.addGeneratedColumn("Action", new ColumnGenerator() { // or instead
-																	// of
-																	// "Action"
-																	// you can
-																	// add ""
+
+		table.addGeneratedColumn("Action", new ColumnGenerator() { 
 			@Override
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
 				ContractInvoice elementData = (ContractInvoice) itemId;
@@ -362,7 +337,8 @@ public class ContractInvoiceView extends CustomComponent implements View, Invoic
 			}
 		});
 
-		table.setVisibleColumns("invoiceRef", "invoiceType", "counterParty", "paymentRole", "amount", "currency",
+
+		table.setVisibleColumns("invoiceRef", "invoiceType", "counterParty", "paymentRole", "percentage", "amount", "currency",
 				"status", "PaymentStatus", "createDate", "detail", "Action");
 		table.setWidth("100%");
 
