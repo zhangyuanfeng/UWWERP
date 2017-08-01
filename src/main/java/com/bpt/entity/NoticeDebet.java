@@ -44,6 +44,10 @@ public class NoticeDebet implements Serializable, BaseEntity {
 
 	@Column(name = "debet_notice_ref")
 	private String debetNoticeRef;
+	
+	@ManyToOne(fetch = FetchType.EAGER)
+	@JoinColumn(name = "status_id")
+	private Item status;
 
 	public Integer getId() {
 		return id;
@@ -107,6 +111,14 @@ public class NoticeDebet implements Serializable, BaseEntity {
 
 	public void setDebetNoticeRef(String debetNoticeRef) {
 		this.debetNoticeRef = debetNoticeRef;
+	}
+
+	public Item getStatus() {
+		return status;
+	}
+
+	public void setStatus(Item status) {
+		this.status = status;
 	}
 
 	@Override
@@ -183,6 +195,12 @@ public class NoticeDebet implements Serializable, BaseEntity {
 				return false;
 		} else if (!noticeType.equals(other.noticeType))
 			return false;
+		if (status == null) {
+			if (other.status != null)
+				return false;
+		} else if (!status.equals(other.status))
+			return false;		
+		
 		return true;
 	}
 

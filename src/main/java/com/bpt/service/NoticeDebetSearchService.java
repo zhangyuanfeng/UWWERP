@@ -9,6 +9,7 @@ import org.springframework.jdbc.core.RowMapper;
 import org.springframework.stereotype.Service;
 
 import com.bpt.ui.view.physical.noticeofdebet.search.NoticeDebetResponse;
+import com.constant.ItemEnum;
 
 @Service
 public class NoticeDebetSearchService {
@@ -24,8 +25,8 @@ public class NoticeDebetSearchService {
 				+ " FROM notice_debet nd"
 				+ " LEFT JOIN item it ON nd.notice_type = it.id"
 				+ " LEFT JOIN company cp ON nd.counter_party =cp.id"
-				+ " LEFT JOIN `user` us on nd.create_by =us.id";
-		
+				+ " LEFT JOIN `user` us on nd.create_by =us.id"
+				+ " WHERE nd.status_id <> "+ItemEnum.getInstance().NOTICE_DEBET_STATUS_DELETED.getId();		
 		
 		return jdbcTemplate.query(sql, rowMappernew);
 	}
