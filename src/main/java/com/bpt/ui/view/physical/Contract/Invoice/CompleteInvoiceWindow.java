@@ -1,13 +1,10 @@
 package com.bpt.ui.view.physical.Contract.Invoice;
 
-import static org.mockito.Matchers.contains;
-
 import java.math.BigDecimal;
 import java.text.DecimalFormat;
 import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.HashSet;
-import java.util.Iterator;
 import java.util.List;
 import java.util.Set;
 import java.util.Vector;
