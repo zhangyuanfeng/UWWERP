@@ -19,6 +19,7 @@ public class StringConstants {
 	public static final String ALL_DISPORT_SGS = "All Disport SGS";
 	public static final String ALL_DISPORT_SGS_SEPARATOR= "|SGS Results|";
 
+	public static final String AUTO_GENERATION = "Auto Generation";
 	// 最后LC日期
 	public static final String LATEST_LC_DATE = "Latest LC Date";
 	// 最后LC日期描述
@@ -27,6 +28,9 @@ public class StringConstants {
 	public static final String LATEST_CIQ_DATE = "Latest CIQ Date";
 	// 最后CIQ日期描述
 	public static final String LATEST_CIQ_DATE_DESC = "Latest CIQ Date Desc";
+
+	// 添加合同
+	public static final String ADD_CONTRACT = "Add Contract";
 
 	public static final String PRE_INSURANCE = "Pre Insurance";
 	// 日期
@@ -923,6 +927,9 @@ public class StringConstants {
 	public static final String Attachment_Info = "Attachment Info";
 	// DisportDeclarationCard
 	public static final String PSU = "PSU";
+	public static final String RYL = "RYL";
+	public static final String CHINESE_RYL = "瑞冶联";
+	public static final String CHINESE_RGL = "瑞钢联";
 	public static final String Select_Bill = "Select Bill";
 	// DisportDeclarationEventCard
 	public static final String New_Disport_Declaration = "New Disport Declaration";
