@@ -591,19 +591,7 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 			// 验证是否选择同一Company
 			List<ContractPaymentDetail> contractPaymentDetails = checkDetailTable();
 
-			/*if (contractPaymentDetails.size() == 0) {
-				NotificationUtil.error("Invoice Detail can not be null.");
-				submit.setEnabled(true);
-				return;
-			}*/
-
 			for (ContractPaymentDetail contractPaymentDetail : contractPaymentDetails) {
-				/*if (contractPaymentDetail.getAmount() == 0) {
-					NotificationUtil.error("Pay Amount can not be null.");
-					submit.setEnabled(true);
-					return;
-				}*/
-				
 				BigDecimal payment = contractPaymentDetailService
 						.findTotalAmountByContractInvoice(contractPaymentDetail.getContractInvoice());
 				BigDecimal bal = contractPaymentDetail.getContractInvoice().getAmount();
@@ -675,7 +663,6 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 				return;
 			} else {
 				contractPayment.setPayRole((Item) payRoleBox.getValue());
-				
 				if (contractPayment.getPayRole().getId().intValue() == ItemConstants.ITEM_PAYMENT_ROLE_DEBET) {
 					NotificationUtil.error("AR payment 由财务到款后，在confirm payment 连接invoice.");
 					return;
@@ -695,14 +682,13 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 			// 批量新增Details
 			contractPaymentDetailService.save(contractPaymentDetails);
 			// 2.保存Event
-			ContractShipmentEvent contractShipmentEvent = new ContractShipmentEvent();
-
 			Item item = itemService.findById(ItemConstants.ITEM_PAYMENT);
+			ContractShipmentEvent contractShipmentEvent = new ContractShipmentEvent();
 			contractShipmentEvent.setEventId(item);
 			contractShipmentEvent.setEventName("Payment Create");
 			contractShipmentEvent.setEventTime(new Date());
-			contractShipmentEvent.setContract(contract);
 			contractShipmentEventService.save(contractShipmentEvent);
+
 			// 3.保存付款及Event之后保存附件
 			for (ContractEventFile contractEventFile : contractEventFileList) {
 				contractEventFile.setEventLinkId(contractPayment.getId());
@@ -852,16 +838,12 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 
 			// 2.保存Event
 			Item item = itemService.findById(ItemConstants.ITEM_PAYMENT);
-			ContractShipmentEvent contractShipmentEvent = contractShipmentEventService.findByContractAndEventId(contract, item);
-			
-			if(contractShipmentEvent == null){
-				contractShipmentEvent = new ContractShipmentEvent();
-				contractShipmentEvent.setContract(contract);
-				contractShipmentEvent.setEventId(item);
-				contractShipmentEvent.setEventName("Payment Create");
-				contractShipmentEvent.setEventTime(new Date());
-				contractShipmentEventService.save(contractShipmentEvent);
-			}
+			ContractShipmentEvent contractShipmentEvent  = new ContractShipmentEvent();
+			contractShipmentEvent.setContract(contract);
+			contractShipmentEvent.setEventId(item);
+			contractShipmentEvent.setEventName("Payment Create");
+			contractShipmentEvent.setEventTime(new Date());
+			contractShipmentEventService.save(contractShipmentEvent);
 
 			// 3.保存付款及Event之后再保存附件
 			for (ContractEventFile contractEventFile : contractEventFileList) {
@@ -1039,16 +1021,12 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 			
 			// 2.保存Event
 			Item item = itemService.findById(ItemConstants.ITEM_PAYMENT);
-			ContractShipmentEvent contractShipmentEvent = contractShipmentEventService.findByContractAndEventId(contract, item);
-			
-			if(contractShipmentEvent == null){
-				contractShipmentEvent = new ContractShipmentEvent();
-				contractShipmentEvent.setContract(contract);
-				contractShipmentEvent.setEventId(item);
-				contractShipmentEvent.setEventName("Payment Create");
-				contractShipmentEvent.setEventTime(new Date());
-				contractShipmentEventService.save(contractShipmentEvent);
-			}
+			ContractShipmentEvent contractShipmentEvent = new ContractShipmentEvent();
+			contractShipmentEvent.setContract(contract);
+			contractShipmentEvent.setEventId(item);
+			contractShipmentEvent.setEventName("Payment Create");
+			contractShipmentEvent.setEventTime(new Date());
+			contractShipmentEventService.save(contractShipmentEvent);
 			
 			// 3.保存付款及Event之后再保存附件
 			for (ContractEventFile contractEventFile : contractEventFileList) {
