@@ -220,12 +220,7 @@ public class InvoiceApproveView extends CustomComponent implements LinkInvoiceSe
 		gridLayout.addComponent(InvoiceType, 4, 0);
 		gridLayout.addComponent(InvoiceTypeValue, 5, 0);
 
-		Label percentageLabel = new Label(StringConstants.Percentage);
-		percentageLabel.addStyleName("erp-control-label");
-		gridLayout.addComponent(percentageLabel, 0, 2);
-		percentageValue = new Label();
-		percentageValue.addStyleName("erp-form-control");
-		gridLayout.addComponent(percentageValue, 1, 2);
+
 
 		Label Amount = new Label(StringConstants.AMOUNT);
 		Amount.addStyleName("erp-control-label");
@@ -247,13 +242,15 @@ public class InvoiceApproveView extends CustomComponent implements LinkInvoiceSe
 		StatusValue = new Label();
 		StatusValue.addStyleName("erp-form-control");
 		gridLayout.addComponent(StatusValue, 5, 1);
+		
+		Label percentageLabel = new Label(StringConstants.Percentage);
+		percentageLabel.addStyleName("erp-control-label");
+		gridLayout.addComponent(percentageLabel, 0, 2);
+		percentageValue = new Label();
+		percentageValue.addStyleName("erp-form-control");
+		gridLayout.addComponent(percentageValue, 1, 2);
 
-		Label InvoiceDate = new Label(StringConstants.INVOICE_DATE);
-		InvoiceDate.addStyleName("erp-control-label");
-		InvoiceDateValue = new Label();
-		InvoiceDateValue.addStyleName("erp-form-control");
-		gridLayout.addComponent(InvoiceDate, 2, 3);
-		gridLayout.addComponent(InvoiceDateValue, 3, 3, 5, 3);
+	
 
 		Label detail = new Label(StringConstants.Detail);
 		detail.addStyleName("erp-control-label");
@@ -286,6 +283,13 @@ public class InvoiceApproveView extends CustomComponent implements LinkInvoiceSe
 		lcAmountValue = new Label();
 		lcAmountValue.addStyleName("erp-form-control");
 		gridLayout.addComponent(lcAmountValue, 3, 3);
+		
+		Label InvoiceDate = new Label(StringConstants.INVOICE_DATE);
+		InvoiceDate.addStyleName("erp-control-label");
+		InvoiceDateValue = new Label();
+		InvoiceDateValue.addStyleName("erp-form-control");
+		gridLayout.addComponent(InvoiceDate, 4, 3);
+		gridLayout.addComponent(InvoiceDateValue, 5, 3);
 		
 		Label costDetail = new Label(StringConstants.Cost_Detail);
 		mainLayout.addComponents(costDetail);
