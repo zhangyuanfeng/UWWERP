@@ -68,6 +68,7 @@ public class MarketElementTmpService {
 		 * 1.要自动计算并存入数据库中历史数据 LP_W的值 2. 每次上传周三的LP_D的数值的时候自动计算 LP_W的值。并一起提交审批
 		 * 3.LP_W 为每周四到下周三的 LP_D的平均值。
 		 */
+		Boolean ship = false;
 		Calendar c = Calendar.getInstance();
 		List<MarketElementTmp> marketElementTmpList = findAll();
 		Date elementDate = new Date();
@@ -75,6 +76,10 @@ public class MarketElementTmpService {
 			c.setTime(marketElementTmp.getDate());
 			elementDate = marketElementTmp.getDate();
 			// 如果当前临时表中存在LP_D 且日期为周三，即 需要计算LP_W的值
+			if(marketElementTmp.getElement().getShip()!=null){
+				ship = true;
+			}
+			
 			if (marketElementTmp.getElement().getComponentCode().equals("LP_D") && c.get(Calendar.DAY_OF_WEEK) == 4) {
 				SimpleDateFormat df = new SimpleDateFormat("yyyy-MM-dd");
 				MarketElementTmp tem = findByDateAndAlement(df.format(marketElementTmp.getDate()),
@@ -94,16 +99,28 @@ public class MarketElementTmpService {
 
 			}
 		}
-
-		ProcessDefinition processDefintition = repositoryService.createProcessDefinitionQuery()
-				.processDefinitionKey("NoticeOfApprove").latestVersion().singleResult();
-		Map<String, String> variables = new HashMap<String, String>();
-		variables.put("eventType", "MarketIndex");
-		variables.put("eventUser", user.getUserid());
-		SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
-		variables.put("eventId", sdf.format(elementDate));
-
-		formService.submitStartFormData(processDefintition.getId(), variables);
+		
+		if(ship){
+			ProcessDefinition processDefintition = repositoryService.createProcessDefinitionQuery()
+					.processDefinitionKey("NoticeOfApproveShip").latestVersion().singleResult();
+			Map<String, String> variables = new HashMap<String, String>();
+			variables.put("eventType", "ShipIndex");
+			variables.put("eventUser", user.getUserid());
+			SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
+			variables.put("eventId", sdf.format(elementDate));
+	
+			formService.submitStartFormData(processDefintition.getId(), variables);
+		}else{
+			ProcessDefinition processDefintition = repositoryService.createProcessDefinitionQuery()
+					.processDefinitionKey("NoticeOfApprove").latestVersion().singleResult();
+			Map<String, String> variables = new HashMap<String, String>();
+			variables.put("eventType", "MarketIndex");
+			variables.put("eventUser", user.getUserid());
+			SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
+			variables.put("eventId", sdf.format(elementDate));
+	
+			formService.submitStartFormData(processDefintition.getId(), variables);
+		}
 	}
 
 	public void saveMarketElementTmp(List<MarketElementTmp> marketElementList) {

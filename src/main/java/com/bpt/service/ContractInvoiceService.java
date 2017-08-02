@@ -1,10 +1,13 @@
 package com.bpt.service;
 
+import java.math.BigDecimal;
 import java.text.DecimalFormat;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Date;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -12,10 +15,15 @@ import org.springframework.stereotype.Service;
 
 import com.bpt.entity.Contract;
 import com.bpt.entity.ContractInvoice;
+import com.bpt.entity.ContractInvoiceDetail;
 import com.bpt.entity.Contractresource;
 import com.bpt.entity.Item;
+import com.bpt.entity.Letterofcredit;
+import com.bpt.repository.ContractCostRepository;
 import com.bpt.repository.ContractInvoiceDetailRepository;
 import com.bpt.repository.ContractInvoiceRepository;
+import com.bpt.repository.LCResourceRepository;
+import com.bpt.repository.LetterofcreditRepository;
 import com.bpt.util.StringUtils;
 import com.constant.ItemConstants;
 
@@ -24,12 +32,21 @@ public class ContractInvoiceService {
 
 	@Autowired
 	private ContractInvoiceRepository contractInvoiceRepository;
+	
+	@Autowired
+	private ContractCostRepository contractCostRepository;
 
+	@Autowired
+	private LetterofcreditRepository lcRepository;
+	
 	@Autowired
 	private ContractInvoiceDetailRepository contractInvoiceDetailRepository;
 	
 	@Autowired
 	private JdbcTemplate jdbcTemplate;
+	
+	@Autowired
+	private LCResourceRepository lcResourceRepository;
 
 	public ContractInvoice findById(Integer id) {
 		return contractInvoiceRepository.findById(id);
@@ -211,6 +228,60 @@ public class ContractInvoiceService {
 			sql += " and DATE_FORMAT(ci.create_time, '%Y-%m-%d')=DATE_FORMAT(NOW(), '%Y-%m-%d') ";
 		System.out.println("SQL:"+sql);
 		return jdbcTemplate.queryForObject(sql, Integer.class);
+	}
+	
+	public Boolean isLcInovice(ContractInvoice contractInvoice){
+		Boolean flag = false;
+		List<ContractInvoiceDetail> costDetailList = contractInvoiceDetailRepository.findByContractInvoice(contractInvoice);
+		for(ContractInvoiceDetail oldCostDetail:costDetailList){
+			if(oldCostDetail.getContractCost().getPaymentTerm().getId()==ItemConstants.ITEM_PAYMENT_LC){
+				flag = true;
+				return flag;
+			}
+		}
+		return flag;
+	}
+	public BigDecimal findContractBLBalance(ContractInvoice contractInvoice){
+		BigDecimal bal = new BigDecimal("0");
+		
+		List<ContractInvoiceDetail> costDetailList = contractInvoiceDetailRepository.findByContractInvoice(contractInvoice);
+		
+		if(costDetailList.size() > 0){
+			ContractInvoiceDetail costDetail = costDetailList.get(0);
+			Contract contract = costDetail.getContractCost().getContract();
+			
+			Set<Integer> statusIds = new HashSet<>();
+			statusIds.add(ItemConstants.ITEM_INVOICE_DRAFT);
+			statusIds.add(ItemConstants.ITEM_INVOICE_REQUEST);
+			statusIds.add(ItemConstants.ITEM_INVOICE_REJECTED);
+			statusIds.add(ItemConstants.ITEM_INVOICE_CANCEL);
+			
+			List<ContractInvoice> invoiceList = contractInvoiceDetailRepository.findByContractAndNotStatus(contract.getContractId(),statusIds);
+			
+			Item issued = new Item();
+			issued.setId(ItemConstants.ITEM_Bank_Issued);
+			List<Letterofcredit> lcs = lcResourceRepository.findIssuedLCByContract(contract, issued);
+			BigDecimal lcAmount = new BigDecimal("0");
+			for(Letterofcredit lc:lcs){
+				lcAmount = lcAmount.add(lc.getLcAmount().multiply(lc.getPositiveTolerance().add(new BigDecimal(100)).divide(new BigDecimal(100),2,BigDecimal.ROUND_HALF_UP)));
+			}
+			bal = lcAmount;
+			for(ContractInvoice invoice:invoiceList){
+				if(invoice.getCreateTime().before(contractInvoice.getCreateTime())){
+					List<ContractInvoiceDetail> costOldDetailList = contractInvoiceDetailRepository.findByContractInvoice(invoice);
+					for(ContractInvoiceDetail oldCostDetail:costOldDetailList){
+						if(oldCostDetail.getContractCost().getPaymentTerm().getId()==ItemConstants.ITEM_PAYMENT_LC){
+							bal = bal.subtract(oldCostDetail.getAmount()); 
+						}
+					}
+				}
+			}
+			if(bal.compareTo(new BigDecimal("0"))<0){
+				bal = new BigDecimal("0");
+			}
+		}
+		
+		return bal;
 	}
 	
 }

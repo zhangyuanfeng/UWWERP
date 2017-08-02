@@ -1422,6 +1422,8 @@ public class StringConstants {
 
 	// Cost加总金额
 	public static final String Cost_Amount = "Cost Total Amount";
+	
+	public static final String LC_Balance_Amount = "LC Balance Amount";
 
 	public static final String ORIGINAL = "Original";
 	public static final String CURRENT = "Current";

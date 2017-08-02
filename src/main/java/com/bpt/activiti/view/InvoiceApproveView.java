@@ -27,6 +27,7 @@ import com.bpt.service.ContractCostService;
 import com.bpt.service.ContractEventFileService;
 import com.bpt.service.ContractInvoiceDetailService;
 import com.bpt.service.ContractInvoiceOffsetService;
+import com.bpt.service.ContractInvoiceService;
 import com.bpt.service.ContractShipmentEventService;
 import com.bpt.ui.view.physical.Contract.BrowContractDetailWindow;
 import com.bpt.ui.view.physical.Contract.Cost.BrowseContractCostWindow;
@@ -79,6 +80,7 @@ public class InvoiceApproveView extends CustomComponent implements LinkInvoiceSe
 	private Label detailValue;
 	private Label paymentRoleValue;
 	private Label costAmountValue;
+	private Label lcAmountValue;
 	
 	// private ItemService itemService;
 
@@ -87,6 +89,7 @@ public class InvoiceApproveView extends CustomComponent implements LinkInvoiceSe
 	private ContractInvoiceDetailService contractInvoiceDetailService;
 	private ContractInvoiceOffsetService contractInvoiceOffsetService;
 	private ContractEventFileService contractEventFileService;
+	private ContractInvoiceService contractInvoiceService;
 
 	private ContractCostService contractCostService;
 
@@ -127,6 +130,7 @@ public class InvoiceApproveView extends CustomComponent implements LinkInvoiceSe
 		contractInvoiceOffsetService = context.getBean(ContractInvoiceOffsetService.class);
 		contractEventFileService = context.getBean(ContractEventFileService.class);
 		contractCostService = context.getBean(ContractCostService.class);
+		contractInvoiceService = context.getBean(ContractInvoiceService.class);
 
 		VerticalLayout mainLayout = new VerticalLayout();
 		mainLayout.addStyleName("erp-p-15 erp-componentAutoHeight erp-scrollable-y");
@@ -261,7 +265,13 @@ public class InvoiceApproveView extends CustomComponent implements LinkInvoiceSe
 		costAmountValue.addStyleName("erp-form-control");
 		gridLayout.addComponent(costAmountValue, 1, 3);
 		
-
+		Label lcAmount = new Label(StringConstants.LC_Balance_Amount);
+		lcAmount.addStyleName("erp-control-label");
+		gridLayout.addComponent(lcAmount, 2, 3);
+		lcAmountValue = new Label();
+		lcAmountValue.addStyleName("erp-form-control");
+		gridLayout.addComponent(lcAmountValue, 3, 3);
+		
 		Label costDetail = new Label(StringConstants.Cost_Detail);
 		gridLayout.addComponent(costDetail, 0, 4);
 
@@ -725,6 +735,12 @@ public class InvoiceApproveView extends CustomComponent implements LinkInvoiceSe
 		
 		costAmountValue.setValue(df.format(costAmt));
 		
+		
+		if(contractInvoiceService.isLcInovice(contractInvoice)){
+			lcAmountValue.setValue(df.format(contractInvoiceService.findContractBLBalance(contractInvoice)));
+		}else{
+			lcAmountValue.setValue("N.A");
+		}
 		
 		contractEventFileContainer.removeAllItems();
 		contractEventFileContainer
