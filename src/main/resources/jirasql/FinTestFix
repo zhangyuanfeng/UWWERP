@@ -565,3 +565,124 @@ update company set supplier_code ='S00JadeShipping' where id =	1151	;
 update company set supplier_code ='S00OrissaMetaliks' where id =	1154	;
 update company set supplier_code ='S00RashmiMetaliks' where id =	1161	;
 update company set supplier_code ='S00VALE' where id =	1138	;
+
+alter table bank_account add column ufida_account_code varchar(255);
+alter table bank_account add column ufida_account_name varchar(255);
+
+CREATE TABLE `fin_integration_inv_opposite_account_code` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `account_code` varchar(255) COLLATE utf8_bin DEFAULT NULL,
+  `description` varchar(255) COLLATE utf8_bin DEFAULT NULL,
+  `incoterm_id` int(11) DEFAULT NULL,
+  `cost_type_id` int(11) DEFAULT NULL,
+  `buy_sell_id` int(11) DEFAULT NULL,
+  `brand_id` int(11) DEFAULT NULL,
+  `settlement_counter_party_country_id` int(11) DEFAULT NULL,
+  `supplier_counter_party_id` int(11) DEFAULT NULL,
+  `brand_country_id` int(11) DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  KEY `fin_integration_inv_opposite_account_incoterm_id_fk` (`incoterm_id`),
+  KEY `fin_integration_inv_opposite_cost_type_id_fk` (`cost_type_id`),
+  KEY `fin_integration_inv_opposite_account_buy_sell_id_fk` (`buy_sell_id`),
+  KEY `fin_integration_inv_opposite_account_brand_id_fk` (`brand_id`),
+  KEY `fiioa_settlement_counter_party_country_id_fk` (`settlement_counter_party_country_id`),
+  KEY `fiioa_supplier_counter_party_id_fk` (`supplier_counter_party_id`),
+  KEY `fiioa_brand_country_id_fk` (`brand_country_id`),
+  CONSTRAINT `fiioa_brand_country_id_fk` FOREIGN KEY (`brand_country_id`) REFERENCES `country` (`id`),
+  CONSTRAINT `fiioa_settlement_counter_party_country_id_fk` FOREIGN KEY (`settlement_counter_party_country_id`) REFERENCES `country` (`id`),
+  CONSTRAINT `fiioa_supplier_counter_party_id_fk` FOREIGN KEY (`supplier_counter_party_id`) REFERENCES `company` (`id`),
+  CONSTRAINT `fin_integration_inv_opposite_account_brand_id_fk` FOREIGN KEY (`brand_id`) REFERENCES `item` (`id`),
+  CONSTRAINT `fin_integration_inv_opposite_account_buy_sell_id_fk` FOREIGN KEY (`buy_sell_id`) REFERENCES `item` (`id`),
+  CONSTRAINT `fin_integration_inv_opposite_account_incoterm_id_fk` FOREIGN KEY (`incoterm_id`) REFERENCES `item` (`id`),
+  CONSTRAINT `fin_integration_inv_opposite_cost_type_id_fk` FOREIGN KEY (`cost_type_id`) REFERENCES `item` (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8 COLLATE=utf8_bin;
+
+INSERT INTO `fin_integration_inv_opposite_account_code` VALUES (1, '400101', '  Sales Of Brazil Iron Ore', '*', 'Commodity', 'Sale', 'Iron Ore', '*', '*', 'Brazil');
+INSERT INTO `fin_integration_inv_opposite_account_code` VALUES (2, '400102', '  Sales Of Australia Iron Ore', '*', 'Commodity', 'Sale', 'Iron Ore', '*', '*', 'Australia');
+INSERT INTO `fin_integration_inv_opposite_account_code` VALUES (3, '400103', '  Sales Of Chile Iron Ore', '*', 'Commodity', 'Sale', 'Iron Ore', '*', '*', 'Chile');
+INSERT INTO `fin_integration_inv_opposite_account_code` VALUES (4, '400104', '  Sales Of Canada Iron Ore', '*', 'Commodity', 'Sale', 'Iron Ore', '*', '*', 'Canada');
+INSERT INTO `fin_integration_inv_opposite_account_code` VALUES (5, '400105', '  Sales Of Finland Iron Ore', '*', 'Commodity', 'Sale', 'Iron Ore', '*', '*', 'Finland');
+INSERT INTO `fin_integration_inv_opposite_account_code` VALUES (6, '400106', '  Sales Of Ukraine Iron Ore', '*', 'Commodity', 'Sale', 'Iron Ore', '*', '*', 'Ukraine');
+INSERT INTO `fin_integration_inv_opposite_account_code` VALUES (7, '400109', '  Sales Of Other Iron Ore', '*', 'Commodity', 'Sale', 'Iron Ore', '*', '*', '*');
+INSERT INTO `fin_integration_inv_opposite_account_code` VALUES (8, '400201', '  Sales Of HBI', '*', 'Commodity', 'Sale', 'Raw Material', '*', '*', '*');
+INSERT INTO `fin_integration_inv_opposite_account_code` VALUES (9, '400202', '  Sales Of Pig Iron', '*', 'Commodity', 'Sale', 'Raw Material', '*', '*', '*');
+INSERT INTO `fin_integration_inv_opposite_account_code` VALUES (10, '400301', '  Sales Of Steaming Coal', '*', 'Commodity', 'Sale', 'Coal', '*', '*', '*');
+INSERT INTO `fin_integration_inv_opposite_account_code` VALUES (11, '400302', '  Sales Of Coking Coal', '*', 'Commodity', 'Sale', 'Coal', '*', '*', '*');
+INSERT INTO `fin_integration_inv_opposite_account_code` VALUES (12, '400303', '  Sales Of PCI Coal', '*', 'Commodity', 'Sale', 'Coal', '*', '*', '*');
+INSERT INTO `fin_integration_inv_opposite_account_code` VALUES (13, '400401', '  Sales Of Steel', '*', 'Commodity', 'Sale', '*', '*', '*', '*');
+INSERT INTO `fin_integration_inv_opposite_account_code` VALUES (14, '4005', 'Sales Of Freight', 'FOB', 'Freight', 'Sale', '*', 'FOB', 'FOB', '*');
+INSERT INTO `fin_integration_inv_opposite_account_code` VALUES (15, '400601', '  Sales Of Philippines Nickel Ore', '*', 'Commodity', 'Sale', 'Nickel Ore', '*', '*', 'Phlippines');
+INSERT INTO `fin_integration_inv_opposite_account_code` VALUES (16, '500101', '  Cost Of Brazil Iron Ore', '*', 'Commodity', 'Buy', 'Iron Ore', '*', '*', 'Brazil');
+INSERT INTO `fin_integration_inv_opposite_account_code` VALUES (17, '500102', '  Cost Of Australia Iron Ore', '*', 'Commodity', 'Buy', 'Iron Ore', '*', '*', 'Australia');
+INSERT INTO `fin_integration_inv_opposite_account_code` VALUES (18, '500103', '  Cost Of Chile Iron Ore', '*', 'Commodity', 'Buy', 'Iron Ore', '*', '*', 'Chile');
+INSERT INTO `fin_integration_inv_opposite_account_code` VALUES (19, '500104', '  Cost Of Canada Iron Ore', '*', 'Commodity', 'Buy', 'Iron Ore', '*', '*', 'Canada');
+INSERT INTO `fin_integration_inv_opposite_account_code` VALUES (20, '500105', '  Cost Of Finland Iron Ore', '*', 'Commodity', 'Buy', 'Iron Ore', '*', '*', 'Finland');
+INSERT INTO `fin_integration_inv_opposite_account_code` VALUES (21, '500106', '  Cost Of Ukraine Iron Ore', '*', 'Commodity', 'Buy', 'Iron Ore', '*', '*', 'Ukraine');
+INSERT INTO `fin_integration_inv_opposite_account_code` VALUES (22, '500109', '  Cost Of Other Iron Ore', '*', 'Commodity', 'Buy', 'Iron Ore', '*', '*', '*');
+INSERT INTO `fin_integration_inv_opposite_account_code` VALUES (23, '500201', '  Cost Of HBI', '*', 'Commodity', 'Buy', 'Raw Material', '*', '*', '*');
+INSERT INTO `fin_integration_inv_opposite_account_code` VALUES (24, '500202', '  Cost Of Pig Iron', '*', 'Commodity', 'Buy', 'Raw Material', '*', '*', '*');
+INSERT INTO `fin_integration_inv_opposite_account_code` VALUES (25, '500301', '  Cost Of Steaming Coal', '*', 'Commodity', 'Buy', 'Coal', '*', '*', '*');
+INSERT INTO `fin_integration_inv_opposite_account_code` VALUES (26, '500302', '  Cost Of Coking Coal', '*', 'Commodity', 'Buy', 'Coal', '*', '*', '*');
+INSERT INTO `fin_integration_inv_opposite_account_code` VALUES (27, '500303', '  Cost Of PCI Coal', '*', 'Commodity', 'Buy', 'Coal', '*', '*', '*');
+INSERT INTO `fin_integration_inv_opposite_account_code` VALUES (28, '500401', '  Cost Of Steel', '*', 'Commodity', 'Buy', '*', '*', '*', '*');
+INSERT INTO `fin_integration_inv_opposite_account_code` VALUES (29, '50050101', '    Cost Of Freight-Finland', 'FOB', 'Freight', 'Buy', 'Iron Ore', 'FOB', 'FOB', 'Finland');
+INSERT INTO `fin_integration_inv_opposite_account_code` VALUES (30, '50050102', '    Cost Of Freight-CMP', 'FOB', 'Freight', 'Buy', 'Iron Ore', 'FOB', 'FOB', '*');
+INSERT INTO `fin_integration_inv_opposite_account_code` VALUES (31, '50050103', '    Cost Of Freight-CSN', 'FOB', 'Freight', 'Buy', 'Iron Ore', 'FOB', 'FOB', '*');
+INSERT INTO `fin_integration_inv_opposite_account_code` VALUES (32, '50050104', '    Cost Of Freight-Coal', 'FOB', 'Freight', 'Buy', 'Coal', 'FOB', 'FOB', '*');
+INSERT INTO `fin_integration_inv_opposite_account_code` VALUES (33, '50050105', '    Cost Of Freight-Nickle Ore', 'FOB', 'Freight', 'Buy', 'Nickel Ore', 'FOB', 'FOB', '*');
+INSERT INTO `fin_integration_inv_opposite_account_code` VALUES (34, '50050109', '    Cost Of Freight-Others', 'FOB', 'Freight', 'Buy', '*', 'FOB', 'FOB', '*');
+INSERT INTO `fin_integration_inv_opposite_account_code` VALUES (35, '50050201', '    Cost Of Freight-Finland', 'FOB', 'Freight', 'Buy', 'Iron Ore', 'FOB', 'FOB', 'Finland');
+INSERT INTO `fin_integration_inv_opposite_account_code` VALUES (36, '50050202', '    Cost Of Freight-CMP', 'FOB', 'Freight', 'Buy', 'Iron Ore', 'FOB', 'FOB', '*');
+INSERT INTO `fin_integration_inv_opposite_account_code` VALUES (37, '50050203', '    Cost Of Freight-CSN', 'FOB', 'Freight', 'Buy', 'Iron Ore', 'FOB', 'FOB', '*');
+INSERT INTO `fin_integration_inv_opposite_account_code` VALUES (38, '50050204', '    Cost Of Freight-Coal', 'FOB', 'Freight', 'Buy', 'Coal', 'FOB', 'FOB', '*');
+INSERT INTO `fin_integration_inv_opposite_account_code` VALUES (39, '50050205', '    Cost Of Freight-Nickle Ore', 'FOB', 'Freight', 'Buy', 'Nickel Ore', 'FOB', 'FOB', '*');
+INSERT INTO `fin_integration_inv_opposite_account_code` VALUES (40, '50050209', '    Cost Of Freight-Others', 'FOB', 'Freight', 'Buy', '*', 'FOB', 'FOB', '*');
+INSERT INTO `fin_integration_inv_opposite_account_code` VALUES (41, '500601', '  Cost of Philippines Nickel Ore', '*', 'Commodity', 'Buy', 'Nickel Ore', '*', '*', '*');
+
+update bank_account set ufida_account_code = '10020301' where account_no = '3000 0000 0000 2800';
+update bank_account set ufida_account_code = '10020101' where account_no = '3000 0000 0000 1111';
+update bank_account set ufida_account_code = '10020103' where account_no = '01287592495320';
+update bank_account set ufida_account_code = '10020303' where account_no = '650090001367234';
+update bank_account set ufida_account_code = '10020102' where account_no = '650090001379737';
+update bank_account set ufida_account_code = '10020105' where account_no = '092101104578';
+update bank_account set ufida_account_code = '10020122' where account_no = '6550-0-97002';
+update bank_account set ufida_account_code = '10020106' where account_no = '0-857173-007';
+update bank_account set ufida_account_code = '10020121' where account_no = '10-013383-300-330';
+update bank_account set ufida_account_code = '10020119' where account_no = '0251-1379146-52-2';
+update bank_account set ufida_account_code = '10020107' where account_no = '0003-009232-019-022';
+update bank_account set ufida_account_code = '10020109' where account_no = '010302000200013155800000';
+update bank_account set ufida_account_code = '10020110' where account_no = '1800601557';
+update bank_account set ufida_account_code = '10020111' where account_no = '64010052308';
+update bank_account set ufida_account_code = '10020120' where account_no = '503244071301';
+update bank_account set ufida_account_code = '10020113' where account_no = '311710087876';
+update bank_account set ufida_account_code = '10020309' where account_no = '0106533088';
+update bank_account set ufida_account_code = '10020310' where account_no = '0170241602';
+update bank_account set ufida_account_code = '10020114' where account_no = '0170164462';
+update bank_account set ufida_account_code = '10020116' where account_no = '10098200';
+update bank_account set ufida_account_code = '10020117' where account_no = '3655-USD-CUA-195571';
+update bank_account set ufida_account_code = '10020118' where account_no = '352-904-729-9';
+update bank_account set ufida_account_code = '10020112' where account_no = '638999';
+
+update bank_account set account_no = '3000 0000 0000 2808' where account_no = '3000 0000 0000 2800';
+update bank_account set account_no = '3000 0000 0000 1111' where account_no = '3000 0000 0000 1111';
+update bank_account set account_no = '01287592495320' where account_no = '01287592495320';
+update bank_account set account_no = '650090001367234' where account_no = '650090001367234';
+update bank_account set account_no = '650090001379737' where account_no = '650090001379737';
+update bank_account set account_no = '092101104578' where account_no = '092101104578';
+update bank_account set account_no = '221004240101' where account_no = '6550-0-97002';
+update bank_account set account_no = '0-857173-007' where account_no = '0-857173-007';
+update bank_account set account_no = '10-013383-300-330' where account_no = '10-013383-300-330';
+update bank_account set account_no = '0251-1379146-52-2' where account_no = '0251-1379146-52-2';
+update bank_account set account_no = '0003-009232-01-9-022' where account_no = '0003-009232-019-022';
+update bank_account set account_no = '0103020002000131558' where account_no = '010302000200013155800000';
+update bank_account set account_no = '1800601557' where account_no = '1800601557';
+update bank_account set account_no = '64010052308' where account_no = '64010052308';
+update bank_account set account_no = '503244774301' where account_no = '503244071301';
+update bank_account set account_no = '311710087876' where account_no = '311710087876';
+update bank_account set account_no = '01-0-653308-8' where account_no = '0106533088';
+update bank_account set account_no = '01-7-024160-2' where account_no = '0170241602';
+update bank_account set account_no = '01-7-016446-2' where account_no = '0170164462';
+update bank_account set account_no = '10098200' where account_no = '10098200';
+update bank_account set account_no = '3655-USD-CUA-195571' where account_no = '3655-USD-CUA-195571';
+update bank_account set account_no = '352-904-729-9' where account_no = '352-904-729-9';
+update bank_account set account_no = '638999' where account_no = '638999';

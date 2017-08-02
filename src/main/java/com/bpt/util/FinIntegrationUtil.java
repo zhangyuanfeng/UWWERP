@@ -1,22 +1,33 @@
 package com.bpt.util;
 
+import java.lang.reflect.InvocationTargetException;
+import java.lang.reflect.Method;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.stream.Stream;
+
 import com.bpt.entity.ArApIntegrationData;
 import com.bpt.entity.ContractCost;
 import com.bpt.entity.ContractInvoice;
 import com.bpt.entity.ContractPayment;
+import com.bpt.entity.FinIntegrationInvOppositeAccountCode;
 import com.bpt.entity.Item;
 import com.bpt.entity.TrustReceipt;
 import com.bpt.fin.integration.exception.FinIntegrationBankAccountNotDefinedException;
 import com.bpt.fin.integration.exception.FinIntegrationDescriptionNotDefinedException;
 import com.bpt.fin.integration.exception.FinIntegrationDocTypeNotDefinedException;
 import com.bpt.fin.integration.exception.FinIntegrationInvTypeNotDefinedException;
+import com.bpt.fin.integration.exception.FinIntegrationOppositeAccountCodeNotDefinedException;
 import com.bpt.fin.integration.exception.FinIntegrationResourceRefNotDefinedException;
 import com.bpt.fin.integration.exception.FinIntegrationTRNotDefinedException;
 import com.bpt.fin.integration.exception.FinIntegrationVesselNotDefinedException;
+import com.bpt.service.CompanyService;
+import com.bpt.service.FinIntegrationInvOppositeAccountCodeService;
 import com.constant.CompanyEnum;
 import com.constant.ItemEnum;
 
 public class FinIntegrationUtil {
+	private static String EXCLUSIVE_WILDCART = "*";
 	
 	public static String getPayRecDocType(ContractPayment cp, ContractInvoice ci){
 		
@@ -50,7 +61,7 @@ public class FinIntegrationUtil {
 			if(tr.getBankAccount()==null){
 				throw new FinIntegrationBankAccountNotDefinedException();
 			}
-			ret = tr.getBankAccount().getAccountNo();
+			ret = tr.getBankAccount().getUfidaAccountCode();
 		}
 		//export
 		if(cp.getPaymentTerm().getId() == ItemEnum.getInstance().EXPORT_PAYMENT_TYPE_DISCOUNTED.getId()
@@ -58,7 +69,7 @@ public class FinIntegrationUtil {
 				|| cp.getPaymentTerm().getId() == ItemEnum.getInstance().EXPORT_PAYMENT_TYPE_LC_90_DAYS_AFTER_SIGHT.getId()
 				|| cp.getPaymentTerm().getId() == ItemEnum.getInstance().EXPORT_PAYMENT_TYPE_LC_180_DAYS_AFTER_SIGHT.getId()
 				|| cp.getPaymentTerm().getId() == ItemEnum.getInstance().EXPORT_PAYMENT_TYPE_TT.getId()){
-			ret = cp.getBankAccount().getAccountNo();
+			ret = cp.getBankAccount().getUfidaAccountCode();
 		}
 		
 		return ret;
@@ -272,5 +283,98 @@ public class FinIntegrationUtil {
 				throw new FinIntegrationInvTypeNotDefinedException();
 		}
 		return ret;
+	}
+	
+	public static String getInvOppositeAccount(ArApIntegrationData d,ContractCost cc, CompanyService companySvc, FinIntegrationInvOppositeAccountCodeService fiioaSvc) throws NoSuchMethodException, SecurityException, FinIntegrationOppositeAccountCodeNotDefinedException{
+		String ret = null ;
+		String incoterm = cc.getContractresource().getIncoterms().getName();
+		String type = null;
+		String buySell = d.getRoleId()==0?"Buy":"Sale";
+		String brand = cc.getContractresource().getCommodity().getGroup().getName();
+		if(brand.toUpperCase().startsWith("IRON ORE")){
+			brand = "Iron Ore";
+		}
+		
+		String settleCpc = companySvc.findById(d.getCompanyId()).getCompanyAddress();
+		if(settleCpc==null){
+			settleCpc = "Others";
+		}else if(settleCpc.toUpperCase().contains("SINGAPORE")){
+			settleCpc = "SG";
+		}else{
+			settleCpc = "Others";
+		}
+		
+		String supplierCp = companySvc.findById(d.getCompanyId()).getCompanyCode();
+		
+		if(companySvc.findById(d.getCompanyId()).getCompanyCode().contains("CMP")){
+			supplierCp = "CMP";
+		}else if (companySvc.findById(d.getCompanyId()).getCompanyCode().contains("CSN")){
+			supplierCp = "CSN";
+		}
+		
+		String productOrigin = cc.getContractresource().getCommodity().getCountry().getName();
+		
+		if(cc.getCostType().getItemGroup().getGroupName().equalsIgnoreCase("Commodity Cost Type")){
+			type = "Commodity";
+		}else if(cc.getCostType().getName().toUpperCase().contains("FREIGHT")){
+			type = "Fregith";
+		}
+		
+		List<FinIntegrationInvOppositeAccountCode> list = fiioaSvc.findAll();
+		
+		
+		
+		Method[] ms = {	FinIntegrationInvOppositeAccountCode.class.getMethod("getIncoterm"),
+						FinIntegrationInvOppositeAccountCode.class.getMethod("getCostType"),
+						FinIntegrationInvOppositeAccountCode.class.getMethod("getBuySell"),
+						FinIntegrationInvOppositeAccountCode.class.getMethod("getBrand"),
+						FinIntegrationInvOppositeAccountCode.class.getMethod("getSettlementCounterPartyCountry"),
+						FinIntegrationInvOppositeAccountCode.class.getMethod("getSupplierCounterParty"),
+						FinIntegrationInvOppositeAccountCode.class.getMethod("getBrandCountry")};
+		String[] finds = {incoterm,type,buySell,brand,settleCpc,supplierCp,productOrigin};
+		
+		int cnt = 0;
+		while (list.size()>0 && cnt<7){
+			
+			list = findResult(list,ms[cnt],finds[cnt]);
+			
+			cnt++;
+		}
+		if(list.size()==0){
+			throw new FinIntegrationOppositeAccountCodeNotDefinedException();
+		}else{
+			ret = list.get(0).getAccountCode();
+		}
+		return ret;
+	}
+	
+	private static List<FinIntegrationInvOppositeAccountCode> findResult(List<FinIntegrationInvOppositeAccountCode> source,Method method, String find){
+		//trying to find exact match
+		List<FinIntegrationInvOppositeAccountCode> temp = new ArrayList<FinIntegrationInvOppositeAccountCode>();
+		source.stream().filter(x->{
+			try {
+				return method.invoke(x).toString().equalsIgnoreCase(find);
+			} catch (IllegalAccessException | IllegalArgumentException | InvocationTargetException e) {
+				e.printStackTrace();
+				return false;
+			}
+		}).forEach(temp::add);
+
+		//cannot find use exclusive wild card (*)
+		if(temp.size()==0){
+			List<FinIntegrationInvOppositeAccountCode> tempWildCart = new ArrayList<FinIntegrationInvOppositeAccountCode>();
+			source.stream().filter(x->{
+				try {
+					return method.invoke(x).toString().equalsIgnoreCase(EXCLUSIVE_WILDCART);
+				} catch (IllegalAccessException | IllegalArgumentException | InvocationTargetException e) {
+					e.printStackTrace();
+					return false;
+				}
+			}).forEach(tempWildCart::add);
+			return tempWildCart;
+		}else{
+			return temp;
+		}
+		
 	}
 }

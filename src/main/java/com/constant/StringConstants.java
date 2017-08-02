@@ -1306,6 +1306,8 @@ public class StringConstants {
 	public static final String Sign_in = "Sign in";
 	public static final String Remember_Me = "Remember Me";
 	public static final String Account_Type = "Account Type";
+	public static final String Ufida_Account_Code = "Ufida Account Code";
+	public static final String Ufida_Account_Name = "Ufida Account Name";
 	public static final String SwiftCode = "SwiftCode";
 	public static final String Bank_Account = "Bank Account";
 	public static final String Edit_Bank_Account = "Edit Bank Account";

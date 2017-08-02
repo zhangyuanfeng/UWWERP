@@ -21,6 +21,7 @@ import com.bpt.entity.ContractInvoice;
 import com.bpt.entity.ContractInvoiceDetail;
 import com.bpt.fin.integration.exception.FinIntegrationDocTypeNotDefinedException;
 import com.bpt.fin.integration.exception.FinIntegrationInvTypeNotDefinedException;
+import com.bpt.fin.integration.exception.FinIntegrationOppositeAccountCodeNotDefinedException;
 import com.bpt.fin.integration.exception.FinIntegrationResourceRefNotDefinedException;
 import com.bpt.fin.integration.exception.FinIntegrationVesselNotDefinedException;
 import com.bpt.repository.InvPostingEntryRepo;
@@ -43,6 +44,9 @@ public class InvPostingEntryService {
 	private ContractCostService ccSvc;
 	@Autowired
 	private ContractInvoiceDetailService cidSvc;
+	@Autowired
+	private FinIntegrationInvOppositeAccountCodeService fiioaSvc;
+	
 	private String getSql() {
 		return "SELECT "+
 			"pr.name as doc_type, "+
@@ -137,11 +141,13 @@ public class InvPostingEntryService {
 				d.setPhase(FinIntegrationUtil.getPhase(d.getInvType()));
 				d.setArapAccount(FinIntegrationUtil.getArApAccount(d.getDocType(), d.getInvType()));
 				d.setDescription(FinIntegrationUtil.getDescription(d,cc)); //(d.getDocType(),d.getRoleId(), d.getResourceNo(), d.getInvType(), d.getVessel()));
-				
+				d.setOppositeAccount(FinIntegrationUtil.getInvOppositeAccount(d, cc, companySvc, fiioaSvc));
 				d.setPostFlag(PostFlagConst.Pending_File_Gen);
 			} catch (FinIntegrationVesselNotDefinedException | FinIntegrationResourceRefNotDefinedException
-					| FinIntegrationInvTypeNotDefinedException | FinIntegrationDocTypeNotDefinedException e) {
+					| FinIntegrationInvTypeNotDefinedException | FinIntegrationDocTypeNotDefinedException | FinIntegrationOppositeAccountCodeNotDefinedException e) {
 				d.setPostFlag(e.getErrorCode());
+			} catch (NoSuchMethodException | SecurityException ex){
+				d.setPostFlag(PostFlagConst.UNDEFINED);
 			}
 			try{
 				invPostingEntryRepo.save(d);

@@ -11,4 +11,6 @@ public class PostFlagConst {
 	public static Integer Description_Not_Defined = -6;
 	public static Integer TR_BANKACCOUNT_Not_Defined = -7;
 	public static Integer TR_Not_Defined = -8;
+	public static Integer OPPOSITE_ACCOUNT_CODE_Not_Defined = -9;
+	public static Integer UNDEFINED = -100;
 }

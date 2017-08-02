@@ -98,6 +98,8 @@ public class BankAccountManageView extends CustomComponent implements BaseView {
 		table.setColumnHeader("accountNo", StringConstants.Account_No);
 		table.setColumnHeader("swiftCode", StringConstants.SwiftCode);
 		table.setColumnHeader("accountType", StringConstants.Account_Type);
+		table.setColumnHeader("ufidaAccountCode", StringConstants.Ufida_Account_Code);
+		table.setColumnHeader("ufidaAccountName", StringConstants.Ufida_Account_Name);
 		table.setColumnHeader("action", StringConstants.ACTION);
 
 		table.addGeneratedColumn("id", new ColumnGenerator() {
@@ -193,7 +195,7 @@ public class BankAccountManageView extends CustomComponent implements BaseView {
 				return horLayout;
 			}
 		});
-		table.setVisibleColumns("id", "company", "bank", "accountNo", "swiftCode", "accountType", "action");
+		table.setVisibleColumns("id", "company", "bank", "accountNo", "swiftCode", "accountType","ufidaAccountCode" ,"ufidaAccountName" ,"action");
 		container.addAll(bankAccountService.findAll());
 		return table;
 	}
