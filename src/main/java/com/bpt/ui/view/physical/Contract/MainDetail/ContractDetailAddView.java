@@ -379,7 +379,7 @@ public class ContractDetailAddView extends CustomComponent implements BaseView {
 	private ERPPanel buildEditMainInfo() {
 
 		List<Company> companyList = new ArrayList<>();
-		companyList.add(companyService.findByCode(StringConstants.PSU));
+		companyList.add(companyService.findByCode(StringConstants.RGL));
 		companyList.add(companyService.findByCode(StringConstants.RYL));
 
 		// 自定义面板
