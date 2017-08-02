@@ -90,6 +90,8 @@ public class ContractInvoice implements Serializable, BaseEntity {
 	@JoinColumn(name = "Payment_Role")
 	private Item paymentRole;
 
+	private BigDecimal percentage;
+
 	public ContractInvoice() {
 	}
 
@@ -229,6 +231,14 @@ public class ContractInvoice implements Serializable, BaseEntity {
 		this.balAmount = balAmount;
 	}
 
+	public BigDecimal getPercentage() {
+		return percentage;
+	}
+
+	public void setPercentage(BigDecimal percentage) {
+		this.percentage = percentage;
+	}
+
 	@Override
 	public int hashCode() {
 		final int prime = 31;
@@ -338,6 +348,13 @@ public class ContractInvoice implements Serializable, BaseEntity {
 				return false;
 		} else if (!updateTime.equals(other.updateTime))
 			return false;
+		
+		if (percentage == null) {
+			if (other.percentage != null)
+				return false;
+		} else if (!percentage.equals(other.percentage))
+			return false;
+		
 		return true;
 	}
 

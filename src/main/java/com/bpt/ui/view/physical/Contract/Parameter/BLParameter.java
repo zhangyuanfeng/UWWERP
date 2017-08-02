@@ -41,6 +41,7 @@ import com.vaadin.ui.Button;
 import com.vaadin.ui.ComboBox;
 import com.vaadin.ui.CustomComponent;
 import com.vaadin.ui.Table;
+import com.vaadin.ui.Table.CellStyleGenerator;
 import com.vaadin.ui.Table.ColumnGenerator;
 import com.vaadin.ui.TextField;
 import com.vaadin.ui.AbstractSelect.ItemCaptionMode;
@@ -82,9 +83,9 @@ public class BLParameter extends CustomComponent {
 	private List<TextField> dmtTextFields = new ArrayList<>();
 	private List<TextField> wmtTextFields = new ArrayList<>();
 	private List<TextField> moistureTextFields = new ArrayList<>();
-	
+
 	private Map<String, TextField> nameMap = new HashMap<String, TextField>();
-	
+
 	private ResourceParameter resourceParameter;
 
 	@PostConstruct
@@ -94,8 +95,6 @@ public class BLParameter extends CustomComponent {
 		initUI();
 		initEvent();
 	}
-	
-	
 
 	private void initEvent() {
 		// 保存
@@ -107,7 +106,7 @@ public class BLParameter extends CustomComponent {
 			}
 			NotificationUtil.success("BL Parameter has saved!");
 		});
-		
+
 		copy.addClickListener(e -> {
 			resourceParameter.copyBLParameter(resourceComponents);
 			NotificationUtil.success("Copy to Rest BL!");
@@ -151,12 +150,28 @@ public class BLParameter extends CustomComponent {
 		table.setWidth("100%");
 		table.addStyleName("erp-table erp-table-striped");
 		table.addStyleName("components-inside");
+		table.addStyleName("v-table");
 
 		container = new BeanItemContainer<PriceIndex>(PriceIndex.class);
 		table.setContainerDataSource(container);
 
 		return table;
 
+	}
+
+	private void addStyleForActualResults(Table table) {
+		table.setCellStyleGenerator(new CellStyleGenerator() {
+			@Override
+			public String getStyle(Table source, Object itemId, Object propertyId) {
+				// 为Actual Results列添加样式进行区别
+				if (propertyId != null && propertyId.toString().contains("|Actual Results|"))
+					return "gray";
+				
+				return "";
+			}
+		});
+				
+		
 	}
 
 	private void initData(Contractresource resource) {
@@ -167,30 +182,31 @@ public class BLParameter extends CustomComponent {
 		actualEvents.addAll(contractShipmentEventService.findByContractresourceAndEventId(resource, actualItem));
 	}
 
-	public void initResourceParameterData(ResourceParameter resourceParameter){
-		this.resourceParameter = resourceParameter; 
+	public void initResourceParameterData(ResourceParameter resourceParameter) {
+		this.resourceParameter = resourceParameter;
 	}
-	
-	public void copyData(List<ResourceComponent> resourceComponents){
-		for(ResourceComponent resourceComponent:resourceComponents){
-			if(resourceComponent.getValue()==null){
+
+	public void copyData(List<ResourceComponent> resourceComponents) {
+		for (ResourceComponent resourceComponent : resourceComponents) {
+			if (resourceComponent.getValue() == null) {
 				continue;
 			}
-			for(ResourceComponent thisResourceComponent : this.resourceComponents){
-				if(resourceComponent.getBl().getId() == thisResourceComponent.getBl().getId()){
+			for (ResourceComponent thisResourceComponent : this.resourceComponents) {
+				if (resourceComponent.getBl().getId() == thisResourceComponent.getBl().getId()) {
 					return;
-				}else{
+				} else {
 					break;
 				}
 			}
-			String name = resourceComponent.getComponentName().substring(resourceComponent.getComponentName().indexOf("|")+1);
-			TextField textField = nameMap.get(name+"|"+resourceComponent.getPriceComponent().getId());
-			if(textField!=null&&ObjectUtils.isEmpty(textField.getValue())){
+			String name = resourceComponent.getComponentName()
+					.substring(resourceComponent.getComponentName().indexOf("|") + 1);
+			TextField textField = nameMap.get(name + "|" + resourceComponent.getPriceComponent().getId());
+			if (textField != null && ObjectUtils.isEmpty(textField.getValue())) {
 				textField.setValue(resourceComponent.getValue().toString());
 			}
 		}
 	}
-	
+
 	public void initData(BLResourceMapping mapping) {
 		// 获取资源与提单
 		Contractresource resource = mapping.getContractResource();
@@ -200,7 +216,8 @@ public class BLParameter extends CustomComponent {
 		controlBtn(resource);
 		initData(resource);
 		initTable(resource, ladingbill);
-		initTableData(resource, ladingbill);
+		addStyleForActualResults(table);
+		initTableData(resource, ladingbill);		
 	}
 
 	// 创建输入框
@@ -260,11 +277,11 @@ public class BLParameter extends CustomComponent {
 			public Object generateCell(Table source, Object itemId, Object columnId) {
 				PriceIndex priceIndex = (PriceIndex) itemId;
 				boolean isUpdateDwt = false;
-				
+
 				if (priceIndex.getId().equals(ItemConstants.PRICE_COMPONENT_BL)) {
 					return buildTextField(ladingbill.getWeight());
 				}
-				
+
 				ResourceComponent resourceComponent = resourceComponentService
 						.findByContractresourceAndBlAndDisportDeclarationAndPriceComponentAndEvent(resource, ladingbill,
 								null, priceIndex, null);
@@ -278,7 +295,7 @@ public class BLParameter extends CustomComponent {
 					resourceComponent.setComponentName(propertyName);
 					// 根据PriceIndex是否是第一种做特殊处理
 					if (priceIndex.getId().equals(ItemConstants.PRICE_COMPONENT_BL)) {
-							resourceComponent.setValue(ladingbill.getWeight());
+						resourceComponent.setValue(ladingbill.getWeight());
 					} else {
 						if (resourceComponent.getId() == null || resourceComponent.getValue() == null) {
 							// 如果没有湿吨、干吨，则均用提单量，如果存在水份，再根据水份计算
@@ -314,14 +331,14 @@ public class BLParameter extends CustomComponent {
 						}
 					}
 				}
-				
+
 				TextField textField = buildTextField(resourceComponent, propertyName);
 				// 在水份不存在时使用默认值时，会动态更新
 				if (isUpdateDwt) {
 					updateDmt(priceIndex, textField);
 				}
-				String name = propertyName.substring(propertyName.indexOf("|")+1);
-				nameMap.put(name+"|"+resourceComponent.getPriceComponent().getId(), textField);
+				String name = propertyName.substring(propertyName.indexOf("|") + 1);
+				nameMap.put(name + "|" + resourceComponent.getPriceComponent().getId(), textField);
 				return textField;
 			}
 		});
@@ -360,16 +377,18 @@ public class BLParameter extends CustomComponent {
 						resourceComponent.setPriceComponent(priceIndex);
 						resourceComponent.setComponentName(pName);
 						ResourceComponent disportresourceComponent = resourceComponentService
-								.findByContractresourceAndBlAndDisportDeclarationAndPriceComponentAndEvent(bLDDMapping.getDisportDeclaration().getResource(),
-										ladingbill, bLDDMapping.getDisportDeclaration(), priceIndex, null);
-						if(disportresourceComponent!=null){
+								.findByContractresourceAndBlAndDisportDeclarationAndPriceComponentAndEvent(
+										bLDDMapping.getDisportDeclaration().getResource(), ladingbill,
+										bLDDMapping.getDisportDeclaration(), priceIndex, null);
+						if (disportresourceComponent != null) {
 							resourceComponent.setValue(disportresourceComponent.getValue());
 						}
 					}
-					
+
 					TextField textField = buildTextField(resourceComponent, pName);
-					String name = resourceComponent.getComponentName().substring(resourceComponent.getComponentName().indexOf("|")+1);
-					nameMap.put(name+"|"+resourceComponent.getPriceComponent().getId(), textField);
+					String name = resourceComponent.getComponentName()
+							.substring(resourceComponent.getComponentName().indexOf("|") + 1);
+					nameMap.put(name + "|" + resourceComponent.getPriceComponent().getId(), textField);
 					return textField;
 				}
 			});
@@ -409,8 +428,9 @@ public class BLParameter extends CustomComponent {
 							}
 						}
 						TextField textField = buildTextField(resourceComponent, ppName);
-						String name = resourceComponent.getComponentName().substring(resourceComponent.getComponentName().indexOf("|")+1);
-						nameMap.put(name+"|"+resourceComponent.getPriceComponent().getId(), textField);
+						String name = resourceComponent.getComponentName()
+								.substring(resourceComponent.getComponentName().indexOf("|") + 1);
+						nameMap.put(name + "|" + resourceComponent.getPriceComponent().getId(), textField);
 						return textField;
 					}
 				});
@@ -445,7 +465,7 @@ public class BLParameter extends CustomComponent {
 		createPriceIndex();
 
 		nameMap.clear();
-		
+
 		// 生成装港列
 		createLoadColumn(resource, ladingbill);
 
