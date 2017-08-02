@@ -70,41 +70,40 @@ public class ArApGenerator implements FinGenerator{// implements JavaDelegate {
 				svc.save(d);
 			}
 		}
-		
-		//retry failed
-		List<ArApIntegrationData>failedList = svc.findByPostFlag(PostFlagConst.File_Gen_Failed);
-		for(ArApIntegrationData d: failedList){
-			try{
-				generateFile(d,getFilePath(d),new FinIntegrationConst(),"InvoiceList","Invoice");
-				d.setPostFlag(PostFlagConst.File_Gen_Success);
-				d.setPostTime(new Date());
-			}catch (ParserConfigurationException|NoSuchMethodException
-					|SecurityException|IllegalAccessException
-					|IllegalArgumentException|InvocationTargetException
-					|TransformerException|NullPointerException pce) {
-				pce.printStackTrace();
-				d.setPostFlag(PostFlagConst.File_Gen_Failed);
-			} 
-			
-			svc.save(d);
-		}
-		
-		//update error and retry
-		List<ArApIntegrationData> updateList = svc.findByPostFlag(PostFlagConst.Missing_Doc_Type_Def,PostFlagConst.Missing_Inv_Type_Def,PostFlagConst.Missing_Resource_Ref,PostFlagConst.Missing_Vessel);
-		for(ArApIntegrationData d:svc.updateInfo(updateList)){
-			try{
-				generateFile(d,getFilePath(d),new FinIntegrationConst(),"InvoiceList","Invoice");
-				d.setPostFlag(PostFlagConst.File_Gen_Success);
-				d.setPostTime(new Date());
-			}catch (ParserConfigurationException|NoSuchMethodException
-					|SecurityException|IllegalAccessException
-					|IllegalArgumentException|InvocationTargetException
-					|TransformerException|NullPointerException pce) {
-				pce.printStackTrace();
-				d.setPostFlag(PostFlagConst.File_Gen_Failed);
-			} 
-			svc.save(d);
-		}
+//		//retry failed
+//		List<ArApIntegrationData>failedList = svc.findByPostFlag(PostFlagConst.File_Gen_Failed);
+//		for(ArApIntegrationData d: failedList){
+//			try{
+//				generateFile(d,getFilePath(d),new FinIntegrationConst(),"InvoiceList","Invoice");
+//				d.setPostFlag(PostFlagConst.File_Gen_Success);
+//				d.setPostTime(new Date());
+//			}catch (ParserConfigurationException|NoSuchMethodException
+//					|SecurityException|IllegalAccessException
+//					|IllegalArgumentException|InvocationTargetException
+//					|TransformerException|NullPointerException pce) {
+//				pce.printStackTrace();
+//				d.setPostFlag(PostFlagConst.File_Gen_Failed);
+//			} 
+//			
+//			svc.save(d);
+//		}
+//		
+//		//update error and retry
+//		List<ArApIntegrationData> updateList = svc.findByPostFlag(PostFlagConst.Missing_Doc_Type_Def,PostFlagConst.Missing_Inv_Type_Def,PostFlagConst.Missing_Resource_Ref,PostFlagConst.Missing_Vessel);
+//		for(ArApIntegrationData d:svc.updateInfo(updateList)){
+//			try{
+//				generateFile(d,getFilePath(d),new FinIntegrationConst(),"InvoiceList","Invoice");
+//				d.setPostFlag(PostFlagConst.File_Gen_Success);
+//				d.setPostTime(new Date());
+//			}catch (ParserConfigurationException|NoSuchMethodException
+//					|SecurityException|IllegalAccessException
+//					|IllegalArgumentException|InvocationTargetException
+//					|TransformerException|NullPointerException pce) {
+//				pce.printStackTrace();
+//				d.setPostFlag(PostFlagConst.File_Gen_Failed);
+//			} 
+//			svc.save(d);
+//		}
 	}
 	
 
