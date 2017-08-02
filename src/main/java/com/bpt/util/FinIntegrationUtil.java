@@ -323,15 +323,15 @@ public class FinIntegrationUtil {
 		List<FinIntegrationInvOppositeAccountCode> list = fiioaSvc.findAll();
 		
 		
-		
-		Method[] ms = {	FinIntegrationInvOppositeAccountCode.class.getMethod("getIncoterm"),
-						FinIntegrationInvOppositeAccountCode.class.getMethod("getCostType"),
+		//sequence matters , the most exclusive condition goes first
+		Method[] ms = {	FinIntegrationInvOppositeAccountCode.class.getMethod("getCostType"),
 						FinIntegrationInvOppositeAccountCode.class.getMethod("getBuySell"),
+						FinIntegrationInvOppositeAccountCode.class.getMethod("getIncoterm"),
 						FinIntegrationInvOppositeAccountCode.class.getMethod("getBrand"),
 						FinIntegrationInvOppositeAccountCode.class.getMethod("getSettlementCounterPartyCountry"),
 						FinIntegrationInvOppositeAccountCode.class.getMethod("getSupplierCounterParty"),
 						FinIntegrationInvOppositeAccountCode.class.getMethod("getBrandCountry")};
-		String[] finds = {incoterm,type,buySell,brand,settleCpc,supplierCp,productOrigin};
+		String[] finds = {type,buySell,incoterm,brand,settleCpc,supplierCp,productOrigin};
 		
 		int cnt = 0;
 		while (list.size()>0 && cnt<7){
