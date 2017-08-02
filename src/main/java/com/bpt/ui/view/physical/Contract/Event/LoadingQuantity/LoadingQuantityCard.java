@@ -34,6 +34,8 @@ import com.bpt.entity.FileTemplate;
 import com.bpt.entity.Item;
 import com.bpt.entity.Ladingbill;
 import com.bpt.entity.Port;
+import com.bpt.entity.PriceIndex;
+import com.bpt.entity.ResourceComponent;
 import com.bpt.entity.Ship;
 import com.bpt.service.BLMappingService;
 import com.bpt.service.BLResourceMappingService;
@@ -42,6 +44,7 @@ import com.bpt.service.ContractEventFileService;
 import com.bpt.service.ContractShipmentEventService;
 import com.bpt.service.FileTemplateService;
 import com.bpt.service.PortService;
+import com.bpt.service.ResourceComponentService;
 import com.bpt.ui.component.ERPPanel;
 import com.bpt.ui.view.physical.Contract.Event.ResourceInfoCard;
 import com.bpt.ui.view.physical.Contract.MainDetail.template.ContractExcelTemplate;
@@ -98,6 +101,8 @@ public class LoadingQuantityCard extends CustomComponent implements LadingbillSe
 	private BLResourceMappingService bLResourceMappingService;
 	@Autowired
 	private BLMappingService bLMappingService;
+	@Autowired
+	private ResourceComponentService resourceComponentService;
 	// 上传
 	private Upload upload;
 	// 接收器
@@ -571,9 +576,6 @@ public class LoadingQuantityCard extends CustomComponent implements LadingbillSe
 			BigDecimal tempValue = sourceMap.get(parent);
 			sourceMap.put(parent, tempValue.subtract(child.getWeight()));
 			allBLMappings.remove(index);
-
-			System.out.println(parent.getBlRef());
-			System.out.println(sourceMap.get(parent));
 		}
 
 		// 直接从容器中删除，是否也行？能同步吗？
@@ -818,6 +820,23 @@ public class LoadingQuantityCard extends CustomComponent implements LadingbillSe
 
 		for (BLResourceMapping mapping : bLResourceMappings) {
 			Ladingbill bill = mapping.getBl();
+			
+			if(bill.getId() !=null){
+				Ladingbill oldBill = billLadingService.findById(bill.getId());
+				if(!bill.getBlRef().equals(oldBill.getBlRef())){
+					List<ResourceComponent> componentList = resourceComponentService.findByBl(oldBill);
+					for(ResourceComponent component : componentList){
+						String oldName = component.getComponentName();
+						if(oldName.indexOf("|") > 0){
+							String newName = bill.getBlRef() + oldName.substring(oldName.indexOf("|"));
+							component.setComponentName(newName);
+							resourceComponentService.save(component);
+						}
+					}
+					
+				}
+			}
+			
 			bill.setLoadingPort((Port) portOfLoadingValue.getValue());
 			// 非必选
 			if (portOfDischargeValue.getValue() == null)
@@ -827,6 +846,27 @@ public class LoadingQuantityCard extends CustomComponent implements LadingbillSe
 
 			billLadingService.save(bill);
 			bLResourceMappingService.save(mapping);
+			
+			PriceIndex priceComponent = new PriceIndex();
+			priceComponent.setId(ItemConstants.PRICE_INDEX_WMT);
+	
+			ResourceComponent resourcecomponent = resourceComponentService.findByContractresourceAndBlAndDisportDeclarationAndPriceComponentAndEvent(
+					mapping.getContractResource(), bill, null, priceComponent,null);
+	
+			if(resourcecomponent!=null){
+				resourcecomponent.setComponentName(bill.getBlRef()+"|Load|"+bill.getLoadingPort().getName());
+				resourcecomponent.setValue(bill.getWeight());
+				resourceComponentService.save(resourcecomponent);
+			}else{
+				ResourceComponent newresourcecomponentEvent = new ResourceComponent();
+				newresourcecomponentEvent.setContractresource(mapping.getContractResource());
+				newresourcecomponentEvent.setPriceComponent(priceComponent);
+				newresourcecomponentEvent.setBl(bill);
+				newresourcecomponentEvent.setComponentName(bill.getBlRef()+"|Load|"+bill.getLoadingPort().getName());
+				newresourcecomponentEvent.setValue(bill.getWeight());
+				resourceComponentService.save(newresourcecomponentEvent);
+			}
+	
 		}
 		// 卖盘
 		if (contract.getRoleId().getId().equals(ItemConstants.ITEM_ROLE_SELLER)) {
@@ -907,6 +947,29 @@ public class LoadingQuantityCard extends CustomComponent implements LadingbillSe
 		for (BLResourceMapping mapping : bLResourceMappings) {
 			if (mapping.getBl() == null)
 				continue;
+			
+			Ladingbill bl = mapping.getBl();
+			
+			if(bl.getBlRef() == null){
+				NotificationUtil.error("BL must has BL NO");
+				return false;
+			}
+			
+			int count = 0;
+			for(BLResourceMapping newmapping : bLResourceMappings){
+				Ladingbill newbl = newmapping.getBl();
+				if(newbl.getBlRef() == null){
+					NotificationUtil.error("BL must has BL NO.");
+					return false;
+				}
+				if(newbl.getBlRef().equals(bl.getBlRef())){
+					count ++;
+				}
+			}
+			if(count > 1){
+				NotificationUtil.error("BL NO can not be same.");
+				return false;
+			}
 			
 			if (StringUtils.isTrimEmpty(mapping.getBl().getIssuedPlace())) {
 				NotificationUtil.error("The BL Issued Place can not be null.");

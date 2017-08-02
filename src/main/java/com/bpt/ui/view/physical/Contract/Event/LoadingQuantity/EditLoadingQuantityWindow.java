@@ -916,6 +916,23 @@ public class EditLoadingQuantityWindow extends Window implements LadingbillSelec
 
 		for (BLResourceMapping mapping : bLResourceMappings) {
 			Ladingbill bill = mapping.getBl();
+			
+			if(bill.getId() !=null){
+				Ladingbill oldBill = billLadingService.findById(bill.getId());
+				if(!bill.getBlRef().equals(oldBill.getBlRef())){
+					List<ResourceComponent> componentList = resourceComponentService.findByBl(oldBill);
+					for(ResourceComponent component : componentList){
+						String oldName = component.getComponentName();
+						if(oldName.indexOf("|") > 0){
+							String newName = bill.getBlRef() + oldName.substring(oldName.indexOf("|"));
+							component.setComponentName(newName);
+							resourceComponentService.save(component);
+						}
+					}
+					
+				}
+			}
+			
 			bill.setLoadingPort((Port) portOfLoadingValue.getValue());
 			// 非必选
 			if (portOfDischargeValue.getValue() == null)
@@ -1029,6 +1046,29 @@ public class EditLoadingQuantityWindow extends Window implements LadingbillSelec
 				return false;
 			}
 
+			Ladingbill bl = mapping.getBl();
+			
+			if(bl.getBlRef() == null){
+				NotificationUtil.error("BL must has BL NO");
+				return false;
+			}
+			
+			int count = 0;
+			for(BLResourceMapping newmapping : bLResourceMappings){
+				Ladingbill newbl = newmapping.getBl();
+				if(newbl.getBlRef() == null){
+					NotificationUtil.error("BL must has BL NO.");
+					return false;
+				}
+				if(newbl.getBlRef().equals(bl.getBlRef())){
+					count ++;
+				}
+			}
+			if(count > 1){
+				NotificationUtil.error("BL NO can not be same.");
+				return false;
+			}
+			
 			BigDecimal weight = new BigDecimal("0");
 			if (mapping.getBl().getWeight() != null)
 				weight = mapping.getBl().getWeight();
