@@ -314,10 +314,14 @@ public class FinIntegrationUtil {
 		
 		String productOrigin = cc.getContractresource().getCommodity().getCountry().getName();
 		
-		if(cc.getCostType().getItemGroup().getGroupName().equalsIgnoreCase("Commodity Cost Type")){
+		if(incoterm.equalsIgnoreCase("FOB")){ // freight invoices may be come under CFR. But it will be considered as commodity cost
+			if(cc.getCostType().getItemGroup().getGroupName().equalsIgnoreCase("Commodity Cost Type")){
+				type = "Commodity";
+			}else{
+				type = "Freight";
+			}
+		}else{
 			type = "Commodity";
-		}else if(cc.getCostType().getName().toUpperCase().contains("FREIGHT")){
-			type = "Fregith";
 		}
 		
 		List<FinIntegrationInvOppositeAccountCode> list = fiioaSvc.findAll();
