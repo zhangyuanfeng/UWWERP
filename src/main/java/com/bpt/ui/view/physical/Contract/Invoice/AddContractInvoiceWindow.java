@@ -869,7 +869,7 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 
 				ContractCost contractCost = detail.getContractCost();
 
-				if (contractCost.getBl() == null) {
+				if (contractCost.getBl() == null && !StringUtils.isTrimEmpty(contractCost.getQuantityPeriodName())) {
 					String[] str_blRef = contractCost.getQuantityPeriodName().split("\\|");
 					if (str_blRef.length > 0) {
 						Ladingbill bl = blService.findByResourceAndBlRef(contractCost.getContractresource(),
@@ -2102,8 +2102,12 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 
 		lcContainer.addAll(lcList);
 
-		if (contractBuy == null && InvoiceDetailList.size() > 0) {
-			rightlayout.setVisible(true);
+		if (contractBuy == null && InvoiceDetailList.size() > 0 && InvoiceTypeValue.getValue() != null) {
+			Item type = (Item) InvoiceTypeValue.getValue();
+
+			if (type.getId().intValue() == ItemEnum.getInstance().INV_TYPE_PROVISIONAL.getId()) {
+				rightlayout.setVisible(true);
+			}
 		}
 	}
 
