@@ -78,6 +78,12 @@ public class ResourceParameter extends CustomComponent {
 		}
 	}
 	
+	public void save(){
+		for(BLParameter bLParameter:blParameterList){
+			bLParameter.save();
+		}
+	}
+	
 	public void copyBLParameter(List<ResourceComponent> resourceComponents){
 		for(BLParameter bLParameter:blParameterList){
 			bLParameter.copyData(resourceComponents);

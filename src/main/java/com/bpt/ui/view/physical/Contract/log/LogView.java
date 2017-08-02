@@ -174,8 +174,18 @@ public class LogView extends CustomComponent {
 				.variableValueEquals("eventType", "Contract")
 				// 数据主键
 				.variableValueEquals("eventId", contract.getId().toString()).list();
+		
+		List<HistoricProcessInstance> contractRGLHistoricProcessInstances = historyService
+				.createHistoricProcessInstanceQuery()
+				// 流程定义名称
+				.processDefinitionKey("RGLContractConfirm")
+				// 数据类型
+				.variableValueEquals("eventType", "Contract")
+				// 数据主键
+				.variableValueEquals("eventId", contract.getId().toString()).list();
+		
 		historicProcessInstances.addAll(contractHistoricProcessInstances);
-
+		historicProcessInstances.addAll(contractRGLHistoricProcessInstances);
 		// 信用证
 		List<Letterofcredit> lcs = lCResourceService.findLCByContract(contract);
 		for (Letterofcredit lc : lcs) {

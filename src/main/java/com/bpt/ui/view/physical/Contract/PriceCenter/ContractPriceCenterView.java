@@ -144,9 +144,8 @@ public class ContractPriceCenterView extends CustomComponent {
 	}
 
 	@SuppressWarnings("unchecked")
-	public void initDate(Contract contract) {
+	public void initDate(Contract contract,Boolean edit) {
 
-		DecimalFormat df = new DecimalFormat("#.0000");
 
 		this.contract = contract;
 
@@ -513,6 +512,13 @@ public class ContractPriceCenterView extends CustomComponent {
 			Button provisionalapprove = new Button(StringConstants.Approve_Price);
 			provisionalapprove.addStyleName("erp-btn erp-primary");
 			paLayout.addComponent(provisionalapprove);
+			if(edit){
+				provisionalapprove.setEnabled(true);
+				provisionalSave.setEnabled(true);
+			}else{
+				provisionalapprove.setEnabled(false);
+				provisionalSave.setEnabled(false);
+			}
 
 			// 鏁版嵁
 			Item provisionalPriceType = new Item();
@@ -737,6 +743,14 @@ public class ContractPriceCenterView extends CustomComponent {
 			Button finalapprove = new Button(StringConstants.Approve_Price);
 			finalapprove.addStyleName("erp-btn erp-primary");
 			faLayout.addComponent(finalapprove);
+			
+			if(edit){
+				finalapprove.setEnabled(true);
+				finalSave.setEnabled(true);
+			}else{
+				finalapprove.setEnabled(false);
+				finalSave.setEnabled(false);
+			}
 
 			finalapprove.addClickListener(e -> {
 				if (finalparameterPeriod.getValue() == null) {

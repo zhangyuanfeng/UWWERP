@@ -326,9 +326,25 @@ public class ContractView extends CustomComponent implements BaseView {
 								// 数据主键
 								.variableValueEquals("eventId", contractRespond.getContractId().toString()).list();
 						
-						for(HistoricProcessInstance historicProcessInstance : contractHistoricProcessInstances){
-							Window window = context.getBean(LogWindow.class, historicProcessInstance);
-							UI.getCurrent().addWindow(window);
+						List<HistoricProcessInstance> contractRGLHistoricProcessInstances = historyService
+								.createHistoricProcessInstanceQuery()
+								// 流程定义名称
+								.processDefinitionKey("RGLContractConfirm")
+								// 数据类型
+								.variableValueEquals("eventType", "Contract")
+								// 数据主键
+								.variableValueEquals("eventId", contractRespond.getContractId().toString()).list();
+						
+						if(contractHistoricProcessInstances.size()>0){
+							for(HistoricProcessInstance historicProcessInstance : contractHistoricProcessInstances){
+								Window window = context.getBean(LogWindow.class, historicProcessInstance);
+								UI.getCurrent().addWindow(window);
+							}
+						}else{		
+							for(HistoricProcessInstance historicProcessInstance : contractRGLHistoricProcessInstances){
+								Window window = context.getBean(LogWindow.class, historicProcessInstance);
+								UI.getCurrent().addWindow(window);
+							}
 						}
 						
 					});

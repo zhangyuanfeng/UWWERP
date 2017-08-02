@@ -9,6 +9,7 @@ import javax.annotation.PostConstruct;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 import com.bpt.entity.Company;
+import com.bpt.entity.CompanyDepartment;
 import com.bpt.entity.CompanyTeam;
 import com.bpt.entity.Contract;
 import com.bpt.entity.ContractShipmentEvent;
@@ -17,6 +18,7 @@ import com.bpt.entity.ItemGroup;
 import com.bpt.entity.LongTermContract;
 import com.bpt.entity.User;
 import com.bpt.service.CompanyService;
+import com.bpt.service.CompanyTeamService;
 import com.bpt.service.ContractService;
 import com.bpt.service.ContractShipmentEventService;
 import com.bpt.service.ContractStatusService;
@@ -81,6 +83,8 @@ public class ContractDetailAddView extends CustomComponent implements BaseView {
 	@Autowired
 	private LongTermContractService longTermContractService;
 	@Autowired
+	private CompanyTeamService companyTeamService;
+	@Autowired
 	ApplicationContext context;
 
 	private ComboBox paymentDueDatePre;
@@ -114,6 +118,7 @@ public class ContractDetailAddView extends CustomComponent implements BaseView {
 	private ComboBox PaymentTermsValue;
 	private AddCommodityWindow addShipPartyWindow;
 	private ComboBox TeamValue;
+	private ComboBox profitCenterBox;
 	private BeanItemContainer<CompanyTeam> TeamContainer;
 	private BeanItemContainer<LongTermContract> longTermContractContainer;
 	private Label paymentDueDate;
@@ -379,7 +384,7 @@ public class ContractDetailAddView extends CustomComponent implements BaseView {
 	private ERPPanel buildEditMainInfo() {
 
 		List<Company> companyList = new ArrayList<>();
-		companyList.add(companyService.findByCode(StringConstants.PSU));
+		companyList.add(companyService.findByCode(StringConstants.RGL));
 		companyList.add(companyService.findByCode(StringConstants.RYL));
 
 		// 自定义面板
@@ -550,6 +555,23 @@ public class ContractDetailAddView extends CustomComponent implements BaseView {
 		offerConfirmationDateValue = new DateField();
 		offerConfirmationDateValue.addStyleName("erp-form-control");
 		offerConfirmationDateValue.setDateFormat("yyyy-MM-dd");
+		
+		//PorfitCenter
+		Label profitCenterLabel = new Label(StringConstants.ProfitCenter);
+		profitCenterLabel.addStyleName("erp-form-label");
+		profitCenterBox = new ComboBox();
+		profitCenterBox.setRequired(true);
+		profitCenterBox.setRequiredError("Offer Counterparty can not be null.");
+		profitCenterBox.addStyleName("erp-form-control");
+		CompanyDepartment psu = new CompanyDepartment();
+		psu.setId(ItemConstants.Business_Department);
+		List<CompanyTeam> priceCenterValueList = companyTeamService.findByDepartment(psu);
+		BeanItemContainer<CompanyTeam> priceCenterValueContainer = new BeanItemContainer<CompanyTeam>(
+				CompanyTeam.class);
+		priceCenterValueContainer.addAll(priceCenterValueList);
+		profitCenterBox.setContainerDataSource(priceCenterValueContainer);
+		profitCenterBox.setItemCaptionMode(ItemCaptionMode.PROPERTY);
+		profitCenterBox.setItemCaptionPropertyId("name");
 
 		// Contract Type
 		Label ContractType = new Label(StringConstants.CONTRACT_TYPE + ":");
@@ -909,8 +931,8 @@ public class ContractDetailAddView extends CustomComponent implements BaseView {
 		mainInfo.addComponent(CounterpartyValue, 1, 3);
 		mainInfo.addComponent(offerConfirmationDate, 2, 3);
 		mainInfo.addComponent(offerConfirmationDateValue, 3, 3);
-		mainInfo.addComponent(resourceMonthLabel, 4, 3);
-		mainInfo.addComponent(resourceMonthDateField, 5, 3);
+		mainInfo.addComponent(profitCenterLabel, 4, 3);
+		mainInfo.addComponent(profitCenterBox, 5, 3);
 
 		mainInfo.addComponent(regardCounterparty, 0, 4);
 		mainInfo.addComponent(regardCounterpartyValue, 1, 4);
@@ -958,6 +980,7 @@ public class ContractDetailAddView extends CustomComponent implements BaseView {
 		contract.setCreateTime(new Date());
 		contract.setUpdateBy(getCurrentUser());
 		contract.setUpdateTime(new Date());
+		contract.setProfitCenter((CompanyTeam) profitCenterBox.getValue());
 
 		Item type = (Item) contractTypeValue.getValue();
 

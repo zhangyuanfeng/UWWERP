@@ -252,8 +252,8 @@ public class InvoiceApproveView extends CustomComponent implements LinkInvoiceSe
 		InvoiceDate.addStyleName("erp-control-label");
 		InvoiceDateValue = new Label();
 		InvoiceDateValue.addStyleName("erp-form-control");
-		gridLayout.addComponent(InvoiceDate, 2, 3);
-		gridLayout.addComponent(InvoiceDateValue, 3, 3, 5, 3);
+		gridLayout.addComponent(InvoiceDate, 4, 3);
+		gridLayout.addComponent(InvoiceDateValue,5, 3);
 
 		Label detail = new Label(StringConstants.Detail);
 		detail.addStyleName("erp-control-label");

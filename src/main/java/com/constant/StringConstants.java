@@ -930,6 +930,7 @@ public class StringConstants {
 	public static final String Attachment_Info = "Attachment Info";
 	// DisportDeclarationCard
 	public static final String PSU = "PSU";
+	public static final String RGL = "RGL";
 	public static final String RYL = "RYL";
 	public static final String CHINESE_RYL = "瑞冶联";
 	public static final String CHINESE_RGL = "瑞钢联";

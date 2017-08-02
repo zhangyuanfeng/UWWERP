@@ -112,7 +112,15 @@ public class BLParameter extends CustomComponent {
 			NotificationUtil.success("Copy to Rest BL!");
 		});
 	}
-
+	
+	public void save(){
+		for (ResourceComponent resourceComponent : resourceComponents) {
+			if (resourceComponent.getValue() != null) {
+				resourceComponentService.save(resourceComponent);
+			}
+		}
+	}
+	
 	private void initUI() {
 		// 自定义容器
 		panel = new ERPPanel();
@@ -128,7 +136,7 @@ public class BLParameter extends CustomComponent {
 		save.addStyleName("erp-btn erp-dark erp-mr-5");
 		copy = new Button(StringConstants.Copy_Data);
 		copy.addStyleName("erp-btn erp-dark erp-mr-5");
-		panel.addHeaderComponents(save);
+		//panel.addHeaderComponents(save);
 		panel.addHeaderComponents(copy);
 
 	}
@@ -224,6 +232,7 @@ public class BLParameter extends CustomComponent {
 	private TextField buildTextField(ResourceComponent resourceComponent, String itemProperty) {
 		resourceComponents.add(resourceComponent);
 		TextField textField = new TextField();
+		textField.setWidth("100");
 		if (resourceComponent.getValue() != null) {
 			textField.setValue(resourceComponent.getValue().toString());
 		}
@@ -260,6 +269,7 @@ public class BLParameter extends CustomComponent {
 
 	private TextField buildTextField(BigDecimal value) {
 		TextField textField = new TextField();
+		textField.setWidth("100");
 		textField.setEnabled(false);
 		if (value != null) {
 			textField.setValue(value.toString());
@@ -270,8 +280,10 @@ public class BLParameter extends CustomComponent {
 	// 创建装港列
 	private void createLoadColumn(Contractresource resource, Ladingbill ladingbill) {
 		String propertyName = ladingbill.getBlRef() + "|Load|" + ladingbill.getLoadingPort().getName();
-		columnNames.add(propertyName);
-		table.addGeneratedColumn(propertyName, new ColumnGenerator() {
+		String displayName = propertyName.replace("|Load|", "|L|");
+		displayName = displayName.replace(ladingbill.getLoadingPort().getName(), ladingbill.getLoadingPort().getShortname());
+		columnNames.add(displayName);
+		table.addGeneratedColumn(displayName, new ColumnGenerator() {
 
 			@Override
 			public Object generateCell(Table source, Object itemId, Object columnId) {
@@ -355,9 +367,11 @@ public class BLParameter extends CustomComponent {
 		for (BLDDMapping bLDDMapping : bLDDMappings) {
 			propertyName = ladingbill.getBlRef() + "|Disport|"
 					+ bLDDMapping.getDisportDeclaration().getPort().getName();
-			columnNames.add(propertyName);
+			String displayName = propertyName.replace("|Disport|", "|D|");
+			displayName = displayName.replace(bLDDMapping.getDisportDeclaration().getPort().getName(), bLDDMapping.getDisportDeclaration().getPort().getShortname());
+			columnNames.add(displayName);
 			String pName = columnNames.get(columnNames.size() - 1);
-			table.addGeneratedColumn(propertyName, new ColumnGenerator() {
+			table.addGeneratedColumn(displayName, new ColumnGenerator() {
 
 				@Override
 				public Object generateCell(Table source, Object itemId, Object columnId) {
@@ -396,9 +410,10 @@ public class BLParameter extends CustomComponent {
 			for (ContractShipmentEvent actualEvent : actualEvents) {
 				propertyName = ladingbill.getBlRef() + "|" + actualEvent.getEventName() + "|"
 						+ bLDDMapping.getDisportDeclaration().getPort().getName();
-				columnNames.add(propertyName);
+				String displayResultName = propertyName.replace(bLDDMapping.getDisportDeclaration().getPort().getName(),bLDDMapping.getDisportDeclaration().getPort().getShortname());
+				columnNames.add(displayResultName);
 				String ppName = columnNames.get(columnNames.size() - 1);
-				table.addGeneratedColumn(propertyName, new ColumnGenerator() {
+				table.addGeneratedColumn(displayResultName, new ColumnGenerator() {
 					@Override
 					public Object generateCell(Table source, Object itemId, Object columnId) {
 						PriceIndex priceIndex = (PriceIndex) itemId;
