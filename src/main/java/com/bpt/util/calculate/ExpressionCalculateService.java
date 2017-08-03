@@ -389,14 +389,14 @@ public class ExpressionCalculateService {
 					priceWaterIndex.setId(ItemConstants.PRICE_INDEX_Moisture);
 					if(ParameterPeriod.equalsIgnoreCase(StringConstants.CONTRACT_CREATE)){
 						List<ResourceComponent> resourceComponentlist = resourceComponentRepository
-								.findByContractresourceAndComponentNameAndPriceComponent(
+								.findByContractresourceAndComponentValueStageAndPriceComponent(
 										contractResourcePrice.getContractResource(), ParameterPeriod, priceWaterIndex);
 						if (resourceComponentlist != null && resourceComponentlist.size() > 0) {
 							value = resourceComponentlist.get(0).getValue();
 						}
 					}else{
 						List<ResourceComponent> resourceComponentlist = resourceComponentRepository
-								.findByContractresourceAndComponentNameAndPriceComponent(
+								.findByContractresourceAndComponentValueStageAndPriceComponent(
 										contractResourcePrice.getContractResource(), ParameterPeriod, priceWaterIndex);
 						if (resourceComponentlist != null && resourceComponentlist.size() > 0) {
 							List<ResourceComponent> LPMComponentlists = 
@@ -408,7 +408,7 @@ public class ExpressionCalculateService {
 					}
 				} else {
 				List<ResourceComponent> resourceComponentlist = resourceComponentRepository
-						.findByContractresourceAndComponentNameAndPriceComponent(
+						.findByContractresourceAndComponentValueStageAndPriceComponent(
 								contractResourcePrice.getContractResource(), ParameterPeriod, priceIndex);
 				if (resourceComponentlist != null && resourceComponentlist.size() > 0) {
 					value = resourceComponentlist.get(0).getValue();
@@ -706,14 +706,14 @@ public class ExpressionCalculateService {
 					priceWaterIndex.setId(ItemConstants.PRICE_INDEX_Moisture);
 					if(ParameterPeriod.equalsIgnoreCase(StringConstants.CONTRACT_CREATE)){
 						List<ResourceComponent> resourceComponentlist = resourceComponentRepository
-								.findByContractresourceAndComponentNameAndPriceComponent(
+								.findByContractresourceAndComponentValueStageAndPriceComponent(
 										contractResourcePrice.getContractResource(), ParameterPeriod, priceWaterIndex);
 						if (resourceComponentlist != null && resourceComponentlist.size() > 0) {
 							value = resourceComponentlist.get(0).getValue();
 						}
 					}else{
 						List<ResourceComponent> resourceComponentlist = resourceComponentRepository
-								.findByContractresourceAndComponentNameAndPriceComponent(
+								.findByContractresourceAndComponentValueStageAndPriceComponent(
 										contractResourcePrice.getContractResource(), ParameterPeriod, priceWaterIndex);
 						if (resourceComponentlist != null && resourceComponentlist.size() > 0) {
 							List<ResourceComponent> LPMComponentlists = 
@@ -725,7 +725,7 @@ public class ExpressionCalculateService {
 					}
 				} else {
 				List<ResourceComponent> resourceComponentlist = resourceComponentRepository
-						.findByContractresourceAndComponentNameAndPriceComponent(
+						.findByContractresourceAndComponentValueStageAndPriceComponent(
 								contractResourcePrice.getContractResource(), ParameterPeriod, priceIndex);
 				if (resourceComponentlist != null && resourceComponentlist.size() > 0) {
 					value = resourceComponentlist.get(0).getValue();

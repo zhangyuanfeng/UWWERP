@@ -947,10 +947,10 @@ public class EditLoadingQuantityWindow extends Window implements LadingbillSelec
 				if(!bill.getBlRef().equals(oldBill.getBlRef())){
 					List<ResourceComponent> componentList = resourceComponentService.findByBl(oldBill);
 					for(ResourceComponent component : componentList){
-						String oldName = component.getComponentName();
+						String oldName = component.getComponentValueStage();
 						if(oldName.indexOf("|") > 0){
 							String newName = bill.getBlRef() + oldName.substring(oldName.indexOf("|"));
-							component.setComponentName(newName);
+							component.setComponentValueStage(newName);
 							resourceComponentService.save(component);
 						}
 					}
@@ -976,7 +976,7 @@ public class EditLoadingQuantityWindow extends Window implements LadingbillSelec
 					 mapping.getContractResource(), bill, null, priceComponent,null);
 			
 			if(resourcecomponent!=null){
-				resourcecomponent.setComponentName(bill.getBlRef()+"|Load|"+bill.getLoadingPort().getName());
+				resourcecomponent.setComponentValueStage(bill.getBlRef()+"|Load|"+bill.getLoadingPort().getName());
 				resourcecomponent.setValue(bill.getWeight());
 				resourceComponentService.save(resourcecomponent);
 			}else{
@@ -984,7 +984,7 @@ public class EditLoadingQuantityWindow extends Window implements LadingbillSelec
 				newresourcecomponentEvent.setContractresource(mapping.getContractResource());
 				newresourcecomponentEvent.setPriceComponent(priceComponent);
 				newresourcecomponentEvent.setBl(bill);
-				newresourcecomponentEvent.setComponentName(bill.getBlRef()+"|Load|"+bill.getLoadingPort().getName());
+				newresourcecomponentEvent.setComponentValueStage(bill.getBlRef()+"|Load|"+bill.getLoadingPort().getName());
 				newresourcecomponentEvent.setValue(bill.getWeight());
 				resourceComponentService.save(newresourcecomponentEvent);
 			}

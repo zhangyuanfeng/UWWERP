@@ -172,7 +172,7 @@ public class NoticeOfArrivalView extends CustomComponent {
 			resourceLabel.setValue("");
 		
 		if(arrivalNotice!=null)
-			lastPaymentDateLabel.setValue(formater.format(arrivalNotice.getLastPaymentDate()));
+			lastPaymentDateLabel.setValue(formater.format(arrivalNotice.getPaymentDueDate()));
 		else
 			lastPaymentDateLabel.setValue("");
 		

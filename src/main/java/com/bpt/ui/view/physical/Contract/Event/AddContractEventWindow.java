@@ -891,7 +891,7 @@ public class AddContractEventWindow extends Window {
 		int index = 0;
 		
 		for (ResourceComponent component : resourceComponentList) {
-			if (StringUtils.isTrimEmpty(component.getComponentName()))
+			if (StringUtils.isTrimEmpty(component.getComponentValueStage()))
 				continue;
 			
 			if (component.getBl() == null)
@@ -900,7 +900,7 @@ public class AddContractEventWindow extends Window {
 			String blRef = "";
 			int mark = 0;
 			
-			String componentName = component.getComponentName();
+			String componentName = component.getComponentValueStage();
 			StringTokenizer st = new StringTokenizer(componentName, "|"); 	
     		Vector<String> elements = new Vector<>();
     		while( st.hasMoreElements() ){
@@ -936,7 +936,7 @@ public class AddContractEventWindow extends Window {
 					if (ObjectUtils.isEmpty(bLDDMappings)) {
 						componentName = bl.getBlRef() + "|Actual Results";
 						
-						component.setComponentName(componentName);
+						component.setComponentValueStage(componentName);
 						component.setDisportDeclaration(null);
 						
 						name += 0;
@@ -953,7 +953,7 @@ public class AddContractEventWindow extends Window {
 							if (bLDDMapping.getDisportDeclaration().getPort() != null)
 								componentName += StringUtils.ObjectToString(bLDDMapping.getDisportDeclaration().getPort().getName());
 							
-							component.setComponentName(componentName);
+							component.setComponentValueStage(componentName);
 							component.setDisportDeclaration(bLDDMapping.getDisportDeclaration());
 							
 							name += bLDDMapping.getDisportDeclaration().getId();
@@ -982,7 +982,7 @@ public class AddContractEventWindow extends Window {
 							if (bLDDMapping.getDisportDeclaration().getPort() != null)
 								componentName += StringUtils.ObjectToString(bLDDMapping.getDisportDeclaration().getPort().getName());
 							
-							component.setComponentName(componentName);
+							component.setComponentValueStage(componentName);
 							component.setDisportDeclaration(bLDDMapping.getDisportDeclaration());
 							
 							name += bLDDMapping.getDisportDeclaration().getId();
@@ -996,7 +996,7 @@ public class AddContractEventWindow extends Window {
 					if (nullDD) {
 						componentName = bl.getBlRef() + "|Actual Results";
 						
-						component.setComponentName(componentName);
+						component.setComponentValueStage(componentName);
 						component.setDisportDeclaration(null);
 						
 						name += 0;
@@ -1109,12 +1109,12 @@ public class AddContractEventWindow extends Window {
 			ResourceComponent tmp = new ResourceComponent();
 			list.add(tmp);
 			
-			String componentName = component.getComponentName();
+			String componentName = component.getComponentValueStage();
 			componentName = componentName.replace("Load", "Actual Results");
 			componentName = componentName.replace("Disport", "Actual Results");
 			componentName = componentName.replace("SGS Results", "Actual Results");
 			
-			tmp.setComponentName(componentName);
+			tmp.setComponentValueStage(componentName);
 			tmp.setContractresource(contractresource);
 			tmp.setDisportDeclaration(component.getDisportDeclaration());
 			tmp.setBl(component.getBl());

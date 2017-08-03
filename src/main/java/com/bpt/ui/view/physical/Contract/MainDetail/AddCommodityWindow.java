@@ -1799,7 +1799,7 @@ public class AddCommodityWindow extends Window {
 				resourcecomponent.setValue(new BigDecimal(typicalValue.getStandardValue()));
 				resourcecomponent.setMaxValue(new BigDecimal(typicalValue.getMaxValue()));
 				resourcecomponent.setMinValue(new BigDecimal(typicalValue.getMinValue()));
-				resourcecomponent.setComponentName("Contract Value");
+				resourcecomponent.setComponentValueStage("Contract Value");
 				resourceComponentService.save(resourcecomponent);
 				if (typicalValue.getPriceComponent().getId() == ItemConstants.PRICE_INDEX_Moisture) {
 					water = true;
@@ -1826,7 +1826,7 @@ public class AddCommodityWindow extends Window {
 				resourcecomponentDMT
 						.setMinValue(DMTValue.multiply(new BigDecimal("100").subtract(resourceItem.getToleranceMinus()))
 								.divide(new BigDecimal("100")));
-				resourcecomponentDMT.setComponentName("Contract Value");
+				resourcecomponentDMT.setComponentValueStage("Contract Value");
 				resourceComponentService.save(resourcecomponentDMT);
 
 				BigDecimal WMTValue = DMTValue.multiply(new BigDecimal("100"))
@@ -1836,7 +1836,7 @@ public class AddCommodityWindow extends Window {
 				resourcecomponentWMT.setEvent(contractShipEvent);
 				resourcecomponentWMT.setPriceComponent(WMT);
 				resourcecomponentWMT.setValue(WMTValue);
-				resourcecomponentWMT.setComponentName("Contract Value");
+				resourcecomponentWMT.setComponentValueStage("Contract Value");
 				resourcecomponentWMT
 						.setMaxValue(WMTValue.multiply(new BigDecimal("100").add(resourceItem.getTolerancePlus()))
 								.divide(new BigDecimal("100")));
@@ -1860,7 +1860,7 @@ public class AddCommodityWindow extends Window {
 				BigDecimal DMTValue = WMTValue.multiply(new BigDecimal("100").subtract(waterValue))
 						.divide(new BigDecimal("100"));
 				resourcecomponentDMT.setValue(DMTValue);
-				resourcecomponentDMT.setComponentName("Contract Value");
+				resourcecomponentDMT.setComponentValueStage("Contract Value");
 				resourcecomponentDMT
 						.setMaxValue(DMTValue.multiply(new BigDecimal("100").add(resourceItem.getTolerancePlus()))
 								.divide(new BigDecimal("100")));
@@ -1874,7 +1874,7 @@ public class AddCommodityWindow extends Window {
 				resourcecomponentWMT.setEvent(contractShipEvent);
 				resourcecomponentWMT.setPriceComponent(WMT);
 				resourcecomponentWMT.setValue(WMTValue);
-				resourcecomponentWMT.setComponentName("Contract Value");
+				resourcecomponentWMT.setComponentValueStage("Contract Value");
 				resourcecomponentWMT
 						.setMaxValue(WMTValue.multiply(new BigDecimal("100").add(resourceItem.getTolerancePlus()))
 								.divide(new BigDecimal("100")));
@@ -1902,7 +1902,7 @@ public class AddCommodityWindow extends Window {
 				resourcecomponent.setEvent(contractShipEvent);
 				resourcecomponent.setPriceComponent(typicalValue.getPriceComponent());
 				resourcecomponent.setValue(new BigDecimal(typicalValue.getStandardValue()));
-				resourcecomponent.setComponentName("Contract Value");
+				resourcecomponent.setComponentValueStage("Contract Value");
 
 				ResourceComponent resourcecomponentTypical = resourceComponentService
 						.findByContractresourceAndEventAndPriceComponent(resourceItem, contractShipEvent,

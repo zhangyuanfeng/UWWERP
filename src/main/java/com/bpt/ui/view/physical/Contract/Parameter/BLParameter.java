@@ -198,8 +198,8 @@ public class BLParameter extends CustomComponent {
 					break;
 				}
 			}
-			String name = resourceComponent.getComponentName()
-					.substring(resourceComponent.getComponentName().indexOf("|") + 1);
+			String name = resourceComponent.getComponentValueStage()
+					.substring(resourceComponent.getComponentValueStage().indexOf("|") + 1);
 			TextField textField = nameMap.get(name + "|" + resourceComponent.getPriceComponent().getId());
 			if (textField != null && ObjectUtils.isEmpty(textField.getValue())) {
 				textField.setValue(resourceComponent.getValue().toString());
@@ -292,7 +292,7 @@ public class BLParameter extends CustomComponent {
 					resourceComponent.setBl(ladingbill);
 					resourceComponent.setDisportDeclaration(null);
 					resourceComponent.setPriceComponent(priceIndex);
-					resourceComponent.setComponentName(propertyName);
+					resourceComponent.setComponentValueStage(propertyName);
 					// 根据PriceIndex是否是第一种做特殊处理
 					if (priceIndex.getId().equals(ItemConstants.PRICE_COMPONENT_BL)) {
 						resourceComponent.setValue(ladingbill.getWeight());
@@ -375,7 +375,7 @@ public class BLParameter extends CustomComponent {
 						resourceComponent.setBl(ladingbill);
 						resourceComponent.setDisportDeclaration(bLDDMapping.getDisportDeclaration());
 						resourceComponent.setPriceComponent(priceIndex);
-						resourceComponent.setComponentName(pName);
+						resourceComponent.setComponentValueStage(pName);
 						ResourceComponent disportresourceComponent = resourceComponentService
 								.findByContractresourceAndBlAndDisportDeclarationAndPriceComponentAndEvent(
 										bLDDMapping.getDisportDeclaration().getResource(), ladingbill,
@@ -386,8 +386,8 @@ public class BLParameter extends CustomComponent {
 					}
 
 					TextField textField = buildTextField(resourceComponent, pName);
-					String name = resourceComponent.getComponentName()
-							.substring(resourceComponent.getComponentName().indexOf("|") + 1);
+					String name = resourceComponent.getComponentValueStage()
+							.substring(resourceComponent.getComponentValueStage().indexOf("|") + 1);
 					nameMap.put(name + "|" + resourceComponent.getPriceComponent().getId(), textField);
 					return textField;
 				}
@@ -415,7 +415,7 @@ public class BLParameter extends CustomComponent {
 							resourceComponent.setBl(ladingbill);
 							resourceComponent.setDisportDeclaration(bLDDMapping.getDisportDeclaration());
 							resourceComponent.setPriceComponent(priceIndex);
-							resourceComponent.setComponentName(ppName);
+							resourceComponent.setComponentValueStage(ppName);
 							resourceComponent.setEvent(actualEvent);
 						}
 
@@ -428,8 +428,8 @@ public class BLParameter extends CustomComponent {
 							}
 						}
 						TextField textField = buildTextField(resourceComponent, ppName);
-						String name = resourceComponent.getComponentName()
-								.substring(resourceComponent.getComponentName().indexOf("|") + 1);
+						String name = resourceComponent.getComponentValueStage()
+								.substring(resourceComponent.getComponentValueStage().indexOf("|") + 1);
 						nameMap.put(name + "|" + resourceComponent.getPriceComponent().getId(), textField);
 						return textField;
 					}

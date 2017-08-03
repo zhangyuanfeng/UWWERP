@@ -308,7 +308,7 @@ public class ContractPriceCenterView extends CustomComponent {
 				Label priceValue = new Label("0");
 
 				if (ComponentNamelist.size() >= 3) {
-					countPrice(resourceItem, ComponentNamelist.get(0).getComponentName(), totalValue, priceValue,
+					countPrice(resourceItem, ComponentNamelist.get(0).getComponentValueStage(), totalValue, priceValue,
 							ItemConstants.ITEM_PROVISIONAL_PRICE);
 				} else {
 					countPrice(resourceItem, "Contract Value", totalValue, priceValue,
@@ -330,13 +330,13 @@ public class ContractPriceCenterView extends CustomComponent {
 							.findByContractresourceAndEventAndBlAndDisportDeclaration(resourceItem,
 									resulteventList.get(0), bl, null);
 					if (resultlist.size() >= 3) {
-						countMKTPrice(resourceItem, resultlist.get(0).getComponentName(), MKTtotalValue, MKTpriceValue,
+						countMKTPrice(resourceItem, resultlist.get(0).getComponentValueStage(), MKTtotalValue, MKTpriceValue,
 								ItemConstants.ITEM_FINAL_PRICE);
 					} else {
 						List<ResourceComponent> bllist = resourceComponentService
 								.findByContractresourceAndEventAndBlAndDisportDeclaration(resourceItem, null, bl, null);
 						if (bllist.size() >= 3) {
-							countMKTPrice(resourceItem, bllist.get(0).getComponentName(), MKTtotalValue, MKTpriceValue,
+							countMKTPrice(resourceItem, bllist.get(0).getComponentValueStage(), MKTtotalValue, MKTpriceValue,
 									ItemConstants.ITEM_FINAL_PRICE);
 						} else {
 							countMKTPrice(resourceItem, "Contract Value", MKTtotalValue, MKTpriceValue,
@@ -347,7 +347,7 @@ public class ContractPriceCenterView extends CustomComponent {
 					List<ResourceComponent> bllist = resourceComponentService
 							.findByContractresourceAndEventAndBlAndDisportDeclaration(resourceItem, null, bl, null);
 					if (bllist.size() >= 3) {
-						countMKTPrice(resourceItem, bllist.get(0).getComponentName(), MKTtotalValue, MKTpriceValue,
+						countMKTPrice(resourceItem, bllist.get(0).getComponentValueStage(), MKTtotalValue, MKTpriceValue,
 								ItemConstants.ITEM_FINAL_PRICE);
 					} else {
 						countMKTPrice(resourceItem, "Contract Value", MKTtotalValue, MKTpriceValue,
@@ -366,13 +366,13 @@ public class ContractPriceCenterView extends CustomComponent {
 							.findByContractresourceAndEventAndBlAndDisportDeclaration(resourceItem,
 									resulteventList.get(0), bl, null);
 					if (resultlist.size() >= 3) {
-						countPrice(resourceItem, resultlist.get(0).getComponentName(), MTDtotalValue, MTDpriceValue,
+						countPrice(resourceItem, resultlist.get(0).getComponentValueStage(), MTDtotalValue, MTDpriceValue,
 								ItemConstants.ITEM_FINAL_PRICE);
 					} else {
 						List<ResourceComponent> bllist = resourceComponentService
 								.findByContractresourceAndEventAndBlAndDisportDeclaration(resourceItem, null, bl, null);
 						if (bllist.size() >= 3) {
-							countPrice(resourceItem, bllist.get(0).getComponentName(), MTDtotalValue, MTDpriceValue,
+							countPrice(resourceItem, bllist.get(0).getComponentValueStage(), MTDtotalValue, MTDpriceValue,
 									ItemConstants.ITEM_FINAL_PRICE);
 						} else {
 							countPrice(resourceItem, "Contract Value", MTDtotalValue, MTDpriceValue,
@@ -383,7 +383,7 @@ public class ContractPriceCenterView extends CustomComponent {
 					List<ResourceComponent> bllist = resourceComponentService
 							.findByContractresourceAndEventAndBlAndDisportDeclaration(resourceItem, null, bl, null);
 					if (bllist.size() >= 3) {
-						countPrice(resourceItem, bllist.get(0).getComponentName(), MTDtotalValue, MTDpriceValue,
+						countPrice(resourceItem, bllist.get(0).getComponentValueStage(), MTDtotalValue, MTDpriceValue,
 								ItemConstants.ITEM_FINAL_PRICE);
 					} else {
 						countPrice(resourceItem, "Contract Value", MTDtotalValue, MTDpriceValue,

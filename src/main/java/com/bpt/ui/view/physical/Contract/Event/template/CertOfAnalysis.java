@@ -93,7 +93,7 @@ public class CertOfAnalysis extends CertFile {
 			if (component.getPriceComponent() == null)
 				continue;
 			
-			String componentName = component.getComponentName();
+			String componentName = component.getComponentValueStage();
 			StringTokenizer st = new StringTokenizer(componentName, "|"); 	
     		Vector<String> elements = new Vector<>();
     		while( st.hasMoreElements() ){

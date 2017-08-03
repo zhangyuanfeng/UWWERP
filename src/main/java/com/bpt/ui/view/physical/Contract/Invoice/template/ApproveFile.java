@@ -529,12 +529,12 @@ public class ApproveFile {
 		int index = 0;
 
 		for (ResourceComponent component : resourceComponentList) {
-			if (StringUtils.isTrimEmpty(component.getComponentName()))
+			if (StringUtils.isTrimEmpty(component.getComponentValueStage()))
 				continue;
 
 			String blRef = "";
 			int mark = 0;
-			String componentName = component.getComponentName();
+			String componentName = component.getComponentValueStage();
 			if (componentName.toLowerCase().equals("contract value")) {
 				blRef = "contract";
 				mark = 4;

@@ -58,9 +58,9 @@ public class ResourceComponentService {
 				priceComponent);
 	}
 	
-	public ResourceComponent findByContractresourceAndComponentNameAndPriceComponent(Contractresource contractresource,String componentName, PriceIndex priceComponent)
+	public ResourceComponent findByContractresourceAndComponentNameAndPriceComponent(Contractresource contractresource,String componentValueStage, PriceIndex priceComponent)
 	{
-		List<ResourceComponent> result = resourceComponentRepository.findByContractresourceAndComponentNameAndPriceComponent(contractresource, componentName, priceComponent);
+		List<ResourceComponent> result = resourceComponentRepository.findByContractresourceAndComponentValueStageAndPriceComponent(contractresource, componentValueStage, priceComponent);
 		if(result.size() > 0){
 			return result.get(0);
 		}else{
@@ -119,15 +119,15 @@ public class ResourceComponentService {
 		return resourceComponentRepository.findByBlAndComponentType(bl, componentType);
 	}
 	
-	public ResourceComponent findByBlAndPriceComponentAndComponentName(Ladingbill bl, PriceIndex priceComponent, String componentName) {
-		if (bl == null || priceComponent == null || StringUtils.isTrimEmpty(componentName)) {
+	public ResourceComponent findByBlAndPriceComponentAndComponentName(Ladingbill bl, PriceIndex priceComponent, String componentValueStage) {
+		if (bl == null || priceComponent == null || StringUtils.isTrimEmpty(componentValueStage)) {
 			return null;
 		}
 		
-		componentName = componentName == null ? "" : componentName.toLowerCase();
+		componentValueStage = componentValueStage == null ? "" : componentValueStage.toLowerCase();
 		
 		List<ResourceComponent> result = 
-				resourceComponentRepository.findByContractresourceAndComponentNameAndPriceComponent(bl.getResource(), componentName, priceComponent);
+				resourceComponentRepository.findByContractresourceAndComponentValueStageAndPriceComponent(bl.getResource(), componentValueStage, priceComponent);
 		if(result.size() > 0){
 			return result.get(0);
 		}else{
@@ -135,15 +135,15 @@ public class ResourceComponentService {
 		} 
 	}
 	
-	public ResourceComponent findByContractresourceAndPriceComponentAndComponentName(Contractresource contractresource, PriceIndex priceComponent, String componentName) {
-		if (contractresource == null || priceComponent == null || StringUtils.isTrimEmpty(componentName)) {
+	public ResourceComponent findByContractresourceAndPriceComponentAndComponentName(Contractresource contractresource, PriceIndex priceComponent, String componentValueStage) {
+		if (contractresource == null || priceComponent == null || StringUtils.isTrimEmpty(componentValueStage)) {
 			return null;
 		}
 		
-		componentName = componentName == null ? "" : componentName.toLowerCase();
+		componentValueStage = componentValueStage == null ? "" : componentValueStage.toLowerCase();
 		
 		List<ResourceComponent> result = 
-				resourceComponentRepository.findByContractresourceAndPriceComponentAndComponentName(contractresource, priceComponent, componentName);
+				resourceComponentRepository.findByContractresourceAndPriceComponentAndComponentValueStage(contractresource, priceComponent, componentValueStage);
 		
 		if(result.size() > 0){
 			return result.get(0);
@@ -155,7 +155,7 @@ public class ResourceComponentService {
 	public List<ResourceComponent> findByContractresourceAndComponentTypeAndComponentName(Contractresource contractresource, Item componentType,
 			String componentName) {
 		componentName = componentName == null ? "" : componentName.toLowerCase();
-		return resourceComponentRepository.findByContractresourceAndComponentTypeAndComponentName(contractresource, componentType, componentName);
+		return resourceComponentRepository.findByContractresourceAndComponentTypeAndComponentValueStage(contractresource, componentType, componentName);
 	}
 	
 	public void deleteByBl(Ladingbill bl){
