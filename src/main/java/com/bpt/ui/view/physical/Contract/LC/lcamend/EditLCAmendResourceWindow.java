@@ -808,6 +808,11 @@ public class EditLCAmendResourceWindow extends Window {
 					}if (uomType.startsWith("BL")) {
 						if (resourceComponent.getBl() != null && resourceComponent.getBl().getWeight() != null)
 							amount = resourceComponent.getBl().getWeight();
+						else{
+							ResourceComponent resourceContractComponent = resourceComponentService
+										.findByContractresourceAndComponentNameAndPriceComponent(resourceItem, "Contract Value", priceIndex);
+							amount = resourceContractComponent.getValue();
+						}
 					} else {
 						PriceIndex unitIndex = priceComponentService.findByComponentCode("Moisture");
 						ResourceComponent unitComponent = resourceComponentService

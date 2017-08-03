@@ -1140,8 +1140,14 @@ public class ContractPriceCenterView extends CustomComponent {
 					}else if(contractResourcePrice.getUomType().getName().startsWith("BL")){
 						for (Entry<String, ResourceComponent> entry : resourceComponents.entrySet()) {
 							ResourceComponent resourceComponentValue = entry.getValue();
-							if(resourceComponentValue.getBl()!=null)
+							if(resourceComponentValue.getBl()!=null){
 								quantity = quantity.add(resourceComponentValue.getBl().getWeight());
+							}else{
+								ResourceComponent resourceContractComponent = resourceComponentService
+											.findByContractresourceAndComponentNameAndPriceComponent(resourceItem, "Contract Value", priceIndex);
+								quantity = resourceContractComponent.getValue();
+
+							}
 						}
 					}
 					else {
@@ -1251,6 +1257,13 @@ public class ContractPriceCenterView extends CustomComponent {
 					} else if(uomType.startsWith("BL")){
 						if (resourceComponent != null && resourceComponent.getBl() != null)
 							amount = resourceComponent.getBl().getWeight();
+						else{
+							ResourceComponent resourceContractComponent = resourceComponentService
+										.findByContractresourceAndComponentNameAndPriceComponent(resourceItem, "Contract Value", priceIndex);
+							amount = resourceContractComponent.getValue();
+
+						}
+							
 					}else {
 						amount = DMTamount;
 					}
@@ -1346,9 +1359,13 @@ public class ContractPriceCenterView extends CustomComponent {
 					if (uomType.startsWith("WMT")) {
 						if (resourceComponent != null && resourceComponent.getValue() != null)
 							amount = WMTamount;
-					}else if(uomType.startsWith("BL")){
+					}else if(uomType.startsWith("BL")&&resourceComponent.getBl()!=null){
 						amount = resourceComponent.getBl().getWeight();
-					}else {
+					}else if(uomType.startsWith("BL")&&resourceComponent.getBl()==null){
+						ResourceComponent resourceContractComponent = resourceComponentService
+								.findByContractresourceAndComponentNameAndPriceComponent(resourceItem, "Contract Value", priceIndex);
+						amount = resourceContractComponent.getValue();
+					}else{
 						amount = DMTamount;
 					}
 

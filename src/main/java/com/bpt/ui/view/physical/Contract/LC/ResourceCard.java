@@ -713,6 +713,11 @@ public class ResourceCard extends CustomComponent {
 							amount = WMTamount;
 						}else if (uomType.startsWith("BL")) {
 							amount = bLResourceMappingService.getLoadTotalQty(resourceItem);
+							if(amount.compareTo(new BigDecimal("0"))<=0){
+								ResourceComponent resourceContractComponent = resourceComponentService
+										.findByContractresourceAndComponentNameAndPriceComponent(resourceItem, "Contract Value", priceIndex);
+								amount = resourceContractComponent.getValue();
+							}
 						} else {
 							amount = DMTamount;
 						}
