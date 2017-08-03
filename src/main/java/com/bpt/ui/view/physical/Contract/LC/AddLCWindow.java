@@ -1273,9 +1273,13 @@ public class AddLCWindow extends Window implements AddLC {
 			if (contract == null && lcresource.getResource() != null && lcresource.getResource().getContract() != null)
 				contract = lcresource.getResource().getContract();
 		}
+		
+		ContractShipmentEvent contractShipmentEvent = 
+				contractShipmentEventService.findByContractAndEventName(contract, "Contract Create");
 
 		// 上传的文件设置event_link_id的值
 		for (ContractEventFile contractEventFile : contractEventFileList) {
+			contractEventFile.setContractShipmentEvent(contractShipmentEvent);
 			contractEventFile.setEventLinkId(lc.getId());
 			contractEventFileService.save(contractEventFile);
 		}
@@ -1820,9 +1824,6 @@ public class AddLCWindow extends Window implements AddLC {
 			@Override
 			public void uploadSucceeded(SucceededEvent event) {
 				
-				ContractShipmentEvent contractShipmentEvent = 
-						contractShipmentEventService.findByContractAndEventName(contract, "Contract Create");
-				
 				// create object
 				ContractEventFile contractEventFile = new ContractEventFile();
 				contractEventFile.setFileName(receiver.getOldName());
@@ -1830,7 +1831,6 @@ public class AddLCWindow extends Window implements AddLC {
 				contractEventFile.setUploadTime(new Date());
 				contractEventFile.setEventLinkType("LC");
 				contractEventFile.setUpLoadUser(getCurrentUser());
-				contractEventFile.setContractShipmentEvent(contractShipmentEvent);
 				contractEventFile.setAttachmentType(typeItem);
 				if (!contractEventFile.getFileName().equals("") && contractEventFile.getFileName() != null) {
 					ftpSource.uploadFileFtp();
