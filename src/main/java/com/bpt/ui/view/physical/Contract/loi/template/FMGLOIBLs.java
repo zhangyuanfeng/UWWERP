@@ -105,6 +105,14 @@ public class FMGLOIBLs extends LoiTemplate {
 		if (bl1.getBlRef() == null && bl2.getBlRef() == null) {
 			return compareId(bl1.getId(), bl2.getId());
 		}
+		
+		if (bl1.getBlRef() == null) {
+			return -1;
+		}
+
+		if (bl2.getBlRef() == null) {
+			return 1;
+		}
 
 		int iResult = bl1.getBlRef().compareTo(bl2.getBlRef());
 		
