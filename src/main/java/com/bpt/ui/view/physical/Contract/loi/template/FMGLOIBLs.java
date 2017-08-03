@@ -2,6 +2,8 @@ package com.bpt.ui.view.physical.Contract.loi.template;
 
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -37,6 +39,18 @@ public class FMGLOIBLs extends LoiTemplate {
 			return main;
 		}
 		
+		Collections.sort(blList, new Comparator<Ladingbill>(){  
+            /*  
+             * int compare(Ladingbill bl1, Ladingbill bl2) 返回一个基本类型的整型，  
+             * 返回负数表示：bl1 小于bl2，  
+             * 返回0 表示：bl1和bl2相等，  
+             * 返回正数表示：bl1大于bl2。  
+             */  
+			public int compare(Ladingbill bl1, Ladingbill bl2) {
+				return compareLadingbill(bl1, bl2);
+			}
+        }); 
+		
 		SimpleDateFormat dateFormat = new SimpleDateFormat("d-MMM-yyyy", Locale.ENGLISH);
 		
 		List<String> list = new ArrayList<>();
@@ -62,7 +76,7 @@ public class FMGLOIBLs extends LoiTemplate {
 			list.add(cargo);
 			
 			String blStr = "Bill of lading: 	"
-					+ "BL NO "+ bl.getBlRef() +" ISSUED "
+					+ "BL NO "+ (StringUtils.isTrimEmpty(bl.getBlRef()) ? bl.getId() : bl.getBlRef()) +" ISSUED "
 					+ (bl.getIssueDate() == null ? "" : "ON " + dateFormat.format(bl.getIssueDate())) +" "
 					+ (StringUtils.isTrimEmpty(bl.getIssuedPlace()) ? "" : "AT " + bl.getIssuedPlace().toUpperCase());
 			
@@ -73,5 +87,43 @@ public class FMGLOIBLs extends LoiTemplate {
 		main.put("${blList}", list);
 		
 		return main;
+	}
+	
+	private int compareLadingbill(Ladingbill bl1, Ladingbill bl2) {
+		if (bl1 == null && bl2 == null) {
+			return 0;
+		}
+
+		if (bl1 == null) {
+			return -1;
+		}
+
+		if (bl2 == null) {
+			return 1;
+		}
+		
+		if (bl1.getBlRef() == null && bl2.getBlRef() == null) {
+			return compareId(bl1.getId(), bl2.getId());
+		}
+
+		int iResult = bl1.getBlRef().compareTo(bl2.getBlRef());
+		
+		if (iResult == 0) {
+			return compareId(bl1.getId(), bl2.getId());
+		}
+		
+		return iResult;
+	}
+	
+	private int compareId(int bl1Id, int bl2Id) {
+		if (bl1Id < bl2Id) {
+			return -1;
+		}
+		
+		if (bl1Id == bl2Id) {
+			return 0;
+		}
+			
+		return -1;	
 	}
 }
