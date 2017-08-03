@@ -25,6 +25,7 @@ import com.bpt.service.ContractPaymentService;
 import com.bpt.service.ItemService;
 import com.bpt.ui.component.ERPPanel;
 import com.bpt.util.NotificationUtil;
+import com.bpt.util.NumberUtils;
 import com.constant.ItemConstants;
 import com.constant.ItemEnum;
 import com.constant.StringConstants;
@@ -154,9 +155,8 @@ public class ContractInvoiceView extends CustomComponent implements View, Invoic
 			@Override
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
 				ContractInvoice elementData = (ContractInvoice) itemId;
-				DecimalFormat df = new DecimalFormat(",##0.00");
 				if (elementData.getAmount() != null) {
-					return new Label(df.format(elementData.getPercentage()));
+					return new Label(NumberUtils.toString(elementData.getPercentage(), 2, true));
 				} else {
 					return new Label();
 				}

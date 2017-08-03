@@ -64,8 +64,12 @@ public class InvoiceCIpprove extends ApproveFile {
 				costTmpList.add(tmp);
 				
 				String type = "";
-				if (contractCost.getCostType() != null && contractCost.getCostType().getName() != null)
+				if (contractCost.getCostType() != null)
 					type = StringUtils.ObjectToString(contractCost.getCostType().getName());
+				
+				String currency = "";
+				if (contractCost.getCurrency() != null)
+					currency = StringUtils.ObjectToString(contractCost.getCurrency().getName());
 				
 				if (type.equals("Others"))
 					type += " Cost";
@@ -78,7 +82,9 @@ public class InvoiceCIpprove extends ApproveFile {
 				if (cRole == ItemEnum.getInstance().PAYMENT_ROLE_AP.getId())
 					symbol = "-"; 
 				
-				tmp.put("${costType}", StringUtils.ObjectToString(type));
+				tmp.put("${costType}", type);
+				
+				tmp.put("${costCurrency}", currency);
 				
 				BigDecimal amount = datail.getAmount() == null ? new BigDecimal("0"): datail.getAmount();
 				tmp.put("${amount}", symbol + NumberUtils.toString(amount, "#0.00###"));
@@ -92,6 +98,9 @@ public class InvoiceCIpprove extends ApproveFile {
 		}
 		
 		main.put("${totalAmount}", NumberUtils.toString(totalAmount, "#0.00###"));
+		
+		BigDecimal invoiceAmount = invoice.getAmount();
+		main.put("${invoiceAmount}", NumberUtils.toString(invoiceAmount, "#0.00###"));
 		
 		return map;
 	}

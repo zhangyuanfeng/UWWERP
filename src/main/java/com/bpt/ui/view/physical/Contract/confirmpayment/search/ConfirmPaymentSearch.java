@@ -46,6 +46,7 @@ public class ConfirmPaymentSearch extends CustomComponent {
 	private ConfirmPaymentView confirmPaymentView;
 	private BeanItemContainer<ConfirmPaymentResponse> container;
 	private ConfirmPaymentRequest confirmPaymentRequest = new ConfirmPaymentRequest();
+
 	private PagedFilterTable<IndexedContainer> table;
 
 	public ConfirmPaymentSearch(ConfirmPaymentView confirmPaymentView) {
@@ -62,7 +63,9 @@ public class ConfirmPaymentSearch extends CustomComponent {
 
 		container.removeAllItems();
 		container.addAll(confirmPaymentResponses);
-		table.setPageLength(container.size());
+
+		table.setPageLength(StringConstants.PAGE_LENGTH);
+		table.setContainerDataSource(container);
 	}
 
 	@PostConstruct
@@ -80,7 +83,7 @@ public class ConfirmPaymentSearch extends CustomComponent {
 		setCompositionRoot(mainLayout);
 
 		// 表格
-		PagedFilterTable<IndexedContainer> table = buildPagedFilterTable();
+		table = buildPagedFilterTable();
 		mainLayout.addComponent(table);
 		mainLayout.addComponent(table.createControls(new PagedFilterControlConfig()));
 		mainLayout.setExpandRatio(table, 1.0f);
@@ -89,6 +92,8 @@ public class ConfirmPaymentSearch extends CustomComponent {
 
 	private PagedFilterTable<IndexedContainer> buildPagedFilterTable() {
 		table = new PagedFilterTable<IndexedContainer>();
+
+		table.setWidth("100%");
 		table.setSizeFull();
 		table.setFilterBarVisible(true);
 		table.addStyleName("erp-table erp-table-striped");
@@ -138,6 +143,7 @@ public class ConfirmPaymentSearch extends CustomComponent {
 		});
 
 		container = new BeanItemContainer<>(ConfirmPaymentResponse.class);
+		table.setPageLength(StringConstants.PAGE_LENGTH);
 		table.setContainerDataSource(container);
 		
 
