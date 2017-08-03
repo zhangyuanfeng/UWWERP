@@ -10,11 +10,10 @@ import org.springframework.context.ApplicationContext;
 import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
 import org.tepi.filtertable.paged.PagedFilterControlConfig;
-import org.tepi.filtertable.paged.PagedFilterTable;
-
 import com.bpt.entity.ContractPayment;
 import com.bpt.service.ConfirmPaymentSearchService;
 import com.bpt.service.ContractPaymentService;
+import com.bpt.ui.component.ErpPagedFilterTable;
 import com.bpt.ui.view.physical.Contract.Payment.PaymentDecorator;
 import com.bpt.ui.view.physical.Contract.confirmpayment.ConfirmPaymentView;
 import com.bpt.ui.view.physical.Contract.confirmpayment.ConfirmPaymentWindow;
@@ -47,7 +46,7 @@ public class ConfirmPaymentSearch extends CustomComponent {
 	private BeanItemContainer<ConfirmPaymentResponse> container;
 	private ConfirmPaymentRequest confirmPaymentRequest = new ConfirmPaymentRequest();
 
-	private PagedFilterTable<IndexedContainer> table;
+	private ErpPagedFilterTable<IndexedContainer> table;
 
 	public ConfirmPaymentSearch(ConfirmPaymentView confirmPaymentView) {
 		this.confirmPaymentView = confirmPaymentView;
@@ -63,9 +62,6 @@ public class ConfirmPaymentSearch extends CustomComponent {
 
 		container.removeAllItems();
 		container.addAll(confirmPaymentResponses);
-
-		//table.setPageLength(StringConstants.PAGE_LENGTH);
-		//table.setContainerDataSource(container);
 	}
 
 	@PostConstruct
@@ -90,8 +86,8 @@ public class ConfirmPaymentSearch extends CustomComponent {
 
 	}
 
-	private PagedFilterTable<IndexedContainer> buildPagedFilterTable() {
-		table = new PagedFilterTable<IndexedContainer>();
+	private ErpPagedFilterTable<IndexedContainer> buildPagedFilterTable() {
+		table = new ErpPagedFilterTable<IndexedContainer>();
 
 		table.setWidth("100%");
 		table.setSizeFull();
@@ -142,7 +138,6 @@ public class ConfirmPaymentSearch extends CustomComponent {
 		});
 
 		container = new BeanItemContainer<>(ConfirmPaymentResponse.class);
-		table.setPageLength(StringConstants.PAGE_LENGTH);
 		table.setContainerDataSource(container);
 
 		// 控制标题
