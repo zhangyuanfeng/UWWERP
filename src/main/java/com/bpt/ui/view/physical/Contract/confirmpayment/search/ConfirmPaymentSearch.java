@@ -64,8 +64,8 @@ public class ConfirmPaymentSearch extends CustomComponent {
 		container.removeAllItems();
 		container.addAll(confirmPaymentResponses);
 
-		table.setPageLength(StringConstants.PAGE_LENGTH);
-		table.setContainerDataSource(container);
+		//table.setPageLength(StringConstants.PAGE_LENGTH);
+		//table.setContainerDataSource(container);
 	}
 
 	@PostConstruct
@@ -106,8 +106,7 @@ public class ConfirmPaymentSearch extends CustomComponent {
 		table.setColumnReorderingAllowed(true);
 		table.setColumnCollapsingAllowed(true);
 		table.setFilterDecorator(new PaymentDecorator());
-		
-		
+
 		SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
 		table.addGeneratedColumn("paymentDate", new ColumnGenerator() {
 			@Override
@@ -145,7 +144,6 @@ public class ConfirmPaymentSearch extends CustomComponent {
 		container = new BeanItemContainer<>(ConfirmPaymentResponse.class);
 		table.setPageLength(StringConstants.PAGE_LENGTH);
 		table.setContainerDataSource(container);
-		
 
 		// 控制标题
 		table.setColumnHeader("paymentRef", StringConstants.Payment_Ref);
@@ -164,8 +162,8 @@ public class ConfirmPaymentSearch extends CustomComponent {
 		table.setColumnHeader("action", StringConstants.ACTION);
 
 		// 控制排序和字段
-		table.setVisibleColumns("paymentRef", "counterParty", "paymentTerm", "invoiceType","amount", "currency", "paymentRole",
-				"bank", "accountNo", "resourceRef", "paymentDate", "creatDate", "creatBy", "action");
+		table.setVisibleColumns("paymentRef", "paymentTerm", "amount", "currency", "paymentRole", "bank", "accountNo",
+				"resourceRef", "paymentDate", "creatDate", "creatBy", "action");
 
 		return table;
 	}
