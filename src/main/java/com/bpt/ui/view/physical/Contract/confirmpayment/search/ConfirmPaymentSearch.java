@@ -64,8 +64,8 @@ public class ConfirmPaymentSearch extends CustomComponent {
 		container.removeAllItems();
 		container.addAll(confirmPaymentResponses);
 
-		//table.setPageLength(StringConstants.PAGE_LENGTH);
-		//table.setContainerDataSource(container);
+		table.setPageLength(StringConstants.PAGE_LENGTH);
+		table.setContainerDataSource(container);
 	}
 
 	@PostConstruct
