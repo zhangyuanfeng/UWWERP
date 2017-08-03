@@ -257,6 +257,10 @@ public class AddContractEventWindow extends Window {
 				ContractEventFile contractEventFile = new ContractEventFile();
 				contractEventFile.setFileName(receiver.getOldName());
 				contractEventFile.setFileLocation(receiver.getNewName());
+				contractEventFile.setEventLinkType("Contract");
+				if (contractShipmentEvent.getContract() != null) {
+					contractEventFile.setEventLinkId(contractShipmentEvent.getContract().getId());
+				}
 				contractEventFile.setUploadTime(new Date());
 				contractEventFile.setUpLoadUser(getCurrentUser());
 				if (!contractEventFile.getFileName().equals("") && contractEventFile.getFileName() != null) {
@@ -582,7 +586,17 @@ public class AddContractEventWindow extends Window {
 			ContractEventFile contractEventFile = new ContractEventFile();
 			contractEventFile.setFileLocation(newFilename);
 			contractEventFile.setFileDescription("模版生成文件");
-			contractEventFile.setFileName(newFilename);
+			String contractId = "";
+			if (contractShipmentEvent.getContract() != null) {
+				contractId = contractShipmentEvent.getContract().getContractId() + "_";
+				
+				contractEventFile.setEventLinkId(contractShipmentEvent.getContract().getId());
+			}
+			contractEventFile.setFileName(contractId + contract.getContractId() + "_" + newFilename);
+			contractEventFile.setEventLinkType("Contract");
+			contractEventFile.setUploadTime(new Date());
+			contractEventFile.setUpLoadUser(getCurrentUser());
+			
 			contractEventFileList.add(contractEventFile);
 			contractEventFileContainer.removeAllItems();
 			contractEventFileContainer.addAll(contractEventFileList);
