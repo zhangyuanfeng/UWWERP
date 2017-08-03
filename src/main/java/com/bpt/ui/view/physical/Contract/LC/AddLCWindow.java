@@ -36,6 +36,7 @@ import com.bpt.entity.Place;
 import com.bpt.entity.User;
 import com.bpt.service.CompanyService;
 import com.bpt.service.ContractEventFileService;
+import com.bpt.service.ContractShipmentEventService;
 import com.bpt.service.ItemService;
 import com.bpt.service.LCResourceService;
 import com.bpt.service.LCService;
@@ -131,7 +132,7 @@ public class AddLCWindow extends Window implements AddLC {
 	private ContractEventFileService contractEventFileService;
 	private Set<ContractEventFile> contractEventFileList = new HashSet<ContractEventFile>();
 
-	private ContractShipmentEvent contractShipmentEvent;
+	private ContractShipmentEventService contractShipmentEventService;
 
 	private Button save;
 	private Button submit;
@@ -201,6 +202,9 @@ public class AddLCWindow extends Window implements AddLC {
 		taskService = context.getBean(TaskService.class);
 
 		contractEventFileService = context.getBean(ContractEventFileService.class);
+		
+		contractShipmentEventService = context.getBean(ContractShipmentEventService.class);
+		
 		// priceComponentService = context.getBean(PriceComponentService.class);
 		// resourceComponentService =
 		// context.getBean(ResourceComponentService.class);
@@ -1485,6 +1489,7 @@ public class AddLCWindow extends Window implements AddLC {
 	// 初始化数据
 	public void initDate(Contract contract) {
 		this.contract = contract;
+		
 		save.setVisible(true);
 		submit.setVisible(true);
 		resubmit.setVisible(false);
@@ -1814,6 +1819,10 @@ public class AddLCWindow extends Window implements AddLC {
 		upload.addSucceededListener(new SucceededListener() {
 			@Override
 			public void uploadSucceeded(SucceededEvent event) {
+				
+				ContractShipmentEvent contractShipmentEvent = 
+						contractShipmentEventService.findByContractAndEventName(contract, "Contract Create");
+				
 				// create object
 				ContractEventFile contractEventFile = new ContractEventFile();
 				contractEventFile.setFileName(receiver.getOldName());
@@ -1823,7 +1832,6 @@ public class AddLCWindow extends Window implements AddLC {
 				contractEventFile.setUpLoadUser(getCurrentUser());
 				contractEventFile.setContractShipmentEvent(contractShipmentEvent);
 				contractEventFile.setAttachmentType(typeItem);
-				// contractEventFile.setEventLinkId(lc.getId());
 				if (!contractEventFile.getFileName().equals("") && contractEventFile.getFileName() != null) {
 					ftpSource.uploadFileFtp();
 					contractEventFileList.add(contractEventFile);
