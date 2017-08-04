@@ -93,14 +93,11 @@ public class SettlementView extends CustomComponent implements View{
 		mainLayout.setMargin(new MarginInfo(true, false, false, false));
 		mainLayout.setSizeFull();
 
-		final TabSheet ts = new TabSheet();
-		ts.setStyleName(Reindeer.TABSHEET_MINIMAL);
-		ts.setSizeFull();
-		mainLayout.addComponent(ts);
-		mainLayout.setExpandRatio(ts, 1);
-
-		ts.addTab(buildPagedTableTab(), "Settlement Report");
-		
+		pagedFilterTable = buildPagedFilterTable();
+		mainLayout.setSpacing(true);
+		mainLayout.addComponent(pagedFilterTable);
+		mainLayout.addComponent(pagedFilterTable.createControls(new PagedFilterControlConfig()));
+		mainLayout.setExpandRatio(pagedFilterTable, 1.0f);
 		mainLayout.addComponent(buildActionLayout());
 
 		// setContent(mainLayout);
@@ -194,9 +191,8 @@ public class SettlementView extends CustomComponent implements View{
 
 	private PagedFilterTable<IndexedContainer> buildPagedFilterTable() {
 		PagedFilterTable<IndexedContainer> filterTable = new PagedFilterTable<IndexedContainer>();
-		filterTable.setPageLength(10);
-		filterTable.setWidth("100%");
-
+		filterTable.addStyleName("erp-table erp-table-striped");
+		filterTable.setSizeFull();
 		filterTable.setFilterBarVisible(true);
 
 		filterTable.setSelectable(true);

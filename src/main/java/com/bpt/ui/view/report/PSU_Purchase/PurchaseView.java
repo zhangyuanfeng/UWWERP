@@ -84,15 +84,13 @@ public class PurchaseView extends CustomComponent implements BaseView {
 		mainLayout.setMargin(new MarginInfo(true, false, false, false));
 		mainLayout.setSizeFull();
 
-		final TabSheet ts = new TabSheet();
-		ts.setStyleName(Reindeer.TABSHEET_MINIMAL);
-		ts.setSizeFull();
-		mainLayout.addComponent(ts);
-		mainLayout.setExpandRatio(ts, 1);
-
-		ts.addTab(buildPagedTableTab(), "PSU-Purchase Report");
-
+		pagedFilterTable = buildPagedFilterTable();
+		mainLayout.setSpacing(true);
+		mainLayout.addComponent(pagedFilterTable);
+		mainLayout.addComponent(pagedFilterTable.createControls(new PagedFilterControlConfig()));
+		mainLayout.setExpandRatio(pagedFilterTable, 1.0f);
 		mainLayout.addComponent(buildActionLayout());
+		
 
 		setSizeFull();
 		setCompositionRoot(mainLayout);
@@ -210,14 +208,13 @@ public class PurchaseView extends CustomComponent implements BaseView {
 	private PagedFilterTable<IndexedContainer> buildPagedFilterTable() {
 		PagedFilterTable<IndexedContainer> filterTable = new PagedFilterTable<IndexedContainer>();
 		Container con = buildContainer();
-		filterTable.setPageLength(10);
-		filterTable.setWidth("100%");
+		filterTable.addStyleName("erp-table erp-table-striped");
 
 //		filterTable.setFilterDecorator(new PurchaseFilterDecorator());
 		PurchaseFilterGenerator pfg = new PurchaseFilterGenerator();
 		pfg.setFilterItems(filterItems);
 		filterTable.setFilterGenerator(pfg);
-
+		filterTable.setSizeFull();
 		filterTable.setFilterBarVisible(true);
 
 		filterTable.setSelectable(true);

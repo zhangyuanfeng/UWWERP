@@ -95,14 +95,11 @@ public class ResourceView extends CustomComponent implements BaseView {
 		mainLayout.setMargin(new MarginInfo(true, false, false, false));
 		mainLayout.setSizeFull();
 
-		final TabSheet ts = new TabSheet();
-		ts.setStyleName(Reindeer.TABSHEET_MINIMAL);
-		ts.setSizeFull();
-		mainLayout.addComponent(ts);
-		mainLayout.setExpandRatio(ts, 1);
-
-		ts.addTab(buildPagedTableTab(), "Resource Report");
-
+		pagedFilterTable = buildPagedFilterTable();
+		mainLayout.setSpacing(true);
+		mainLayout.addComponent(pagedFilterTable);
+		mainLayout.addComponent(pagedFilterTable.createControls(new PagedFilterControlConfig()));
+		mainLayout.setExpandRatio(pagedFilterTable, 1.0f);
 		mainLayout.addComponent(buildActionLayout());
 
 		setSizeFull();
@@ -139,22 +136,6 @@ public class ResourceView extends CustomComponent implements BaseView {
 		tabsMap.put("P", BigDecimal.class.getName());
 		tabsMap.put("S", BigDecimal.class.getName());
 		tabsMap.put("H2O", BigDecimal.class.getName());
-	}
-
-	/**
-	 * 分页
-	 * 
-	 * @return
-	 */
-	private Component buildPagedTableTab() {
-		pagedFilterTable = buildPagedFilterTable();
-
-		final VerticalLayout mainLayout = new VerticalLayout();
-		mainLayout.setSpacing(true);
-		mainLayout.setMargin(true);
-		mainLayout.addComponent(pagedFilterTable);
-		mainLayout.addComponent(pagedFilterTable.createControls(new PagedFilterControlConfig()));
-		return mainLayout;
 	}
 
 	/**
@@ -199,9 +180,8 @@ public class ResourceView extends CustomComponent implements BaseView {
 	private PagedFilterTable<IndexedContainer> buildPagedFilterTable() {
 		PagedFilterTable<IndexedContainer> filterTable = new PagedFilterTable<IndexedContainer>();
 		Container con = buildContainer();
-		filterTable.setPageLength(10);
-		filterTable.setWidth("100%");
-
+		filterTable.setSizeFull();
+		filterTable.addStyleName("erp-table erp-table-striped");
 //		filterTable.setFilterDecorator(new ResourceFilterDecorator());
 		ResourceFilterGenerator rfg = new ResourceFilterGenerator();
 		rfg.setFilterItems(filterItems);
@@ -214,10 +194,9 @@ public class ResourceView extends CustomComponent implements BaseView {
 		filterTable.setMultiSelect(true);
 
 		filterTable.setRowHeaderMode(RowHeaderMode.INDEX);
-
+		filterTable.setColumnReorderingAllowed(true);
 		filterTable.setColumnCollapsingAllowed(true);
 
-		filterTable.setColumnReorderingAllowed(true);
 		filterTable.setContainerDataSource(con);
 
 		return filterTable;

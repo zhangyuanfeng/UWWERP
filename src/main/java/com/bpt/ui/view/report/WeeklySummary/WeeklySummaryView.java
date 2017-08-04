@@ -233,9 +233,8 @@ public class WeeklySummaryView extends CustomComponent implements BaseView{
 
 	private PagedFilterTable<IndexedContainer> buildPagedFilterTable(List<Map<String,Object>> datas,Map<String,Object> tabs) {
 		PagedFilterTable<IndexedContainer> filterTable = new PagedFilterTable<IndexedContainer>();
-		filterTable.setPageLength(10);
-		filterTable.setWidth("100%");
-
+		filterTable.addStyleName("erp-table erp-table-striped");
+		filterTable.setSizeFull();
 		filterTable.setFilterBarVisible(true);
 
 		filterTable.setSelectable(true);
