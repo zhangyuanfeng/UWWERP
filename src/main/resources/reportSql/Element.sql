@@ -420,7 +420,7 @@ LEFT JOIN (
     AND rc.event_id IS NULL
     AND rc.bl_id IS NOT NULL
     AND rc.dd_id IS NULL
-    AND rc.component_name LIKE '%Load%'
+    AND rc.component_value_stage LIKE '%Load%'
     GROUP BY
         contractresource.contract_id
 ) load_fe ON load_fe.contractresource_id = contractresource.id
@@ -445,7 +445,7 @@ LEFT JOIN (
     AND rc.event_id IS NULL
     AND rc.bl_id IS NOT NULL
     AND rc.dd_id IS NULL
-    AND rc.component_name LIKE '%Load%'
+    AND rc.component_value_stage LIKE '%Load%'
     GROUP BY
         contractresource.contract_id
 ) load_si ON load_si.contractresource_id = contractresource.id
@@ -470,7 +470,7 @@ LEFT JOIN (
     AND rc.event_id IS NULL
     AND rc.bl_id IS NOT NULL
     AND rc.dd_id IS NULL
-    AND rc.component_name LIKE '%Load%'
+    AND rc.component_value_stage LIKE '%Load%'
     GROUP BY
         contractresource.contract_id
 ) load_al ON load_al.contractresource_id = contractresource.id
@@ -495,7 +495,7 @@ LEFT JOIN (
     AND rc.event_id IS NULL
     AND rc.bl_id IS NOT NULL
     AND rc.dd_id IS NULL
-    AND rc.component_name LIKE '%Load%'
+    AND rc.component_value_stage LIKE '%Load%'
     GROUP BY
         contractresource.contract_id
 ) load_p ON load_p.contractresource_id = contractresource.id
@@ -520,7 +520,7 @@ LEFT JOIN (
     AND rc.event_id IS NULL
     AND rc.bl_id IS NOT NULL
     AND rc.dd_id IS NULL
-    AND rc.component_name LIKE '%Load%'
+    AND rc.component_value_stage LIKE '%Load%'
     GROUP BY
         contractresource.contract_id
 ) load_s ON load_s.contractresource_id = contractresource.id
@@ -546,7 +546,7 @@ LEFT JOIN (
     AND rc.event_id IS NULL
     AND rc.bl_id IS NOT NULL
     AND rc.dd_id IS NULL
-    AND rc.component_name LIKE '%Load%'
+    AND rc.component_value_stage LIKE '%Load%'
     GROUP BY
         contractresource.contract_id
 ) load_h2o ON load_h2o.contractresource_id = contractresource.id
