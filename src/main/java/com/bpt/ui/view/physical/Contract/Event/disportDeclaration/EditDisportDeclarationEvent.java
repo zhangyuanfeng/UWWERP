@@ -3,6 +3,7 @@ package com.bpt.ui.view.physical.Contract.Event.disportDeclaration;
 import java.io.ByteArrayInputStream;
 import java.math.BigDecimal;
 import java.util.ArrayList;
+import java.util.Date;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -27,6 +28,7 @@ import com.bpt.entity.Item;
 import com.bpt.entity.Ladingbill;
 import com.bpt.entity.Port;
 import com.bpt.entity.Ship;
+import com.bpt.entity.User;
 import com.bpt.service.BLDDMappingService;
 import com.bpt.service.BLResourceMappingService;
 import com.bpt.service.ContractEventFileService;
@@ -49,6 +51,7 @@ import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.server.FileDownloader;
 import com.vaadin.server.FontAwesome;
 import com.vaadin.server.StreamResource;
+import com.vaadin.server.VaadinSession;
 import com.vaadin.ui.AbstractSelect.ItemCaptionMode;
 import com.vaadin.ui.Alignment;
 import com.vaadin.ui.Button;
@@ -202,7 +205,14 @@ public class EditDisportDeclarationEvent extends Window implements DisportDeclar
 
 	private void initData() {
 		// 初始化合同模版
-		fileTemplateContainer.addAll(fileTemplateService.findAll());
+		List<FileTemplate> fileTemplateList = fileTemplateService.findAll();
+		fileTemplateContainer.addAll(fileTemplateList);
+		
+		for (FileTemplate tmp : fileTemplateList) {
+			if (tmp.getPath().startsWith("Cert")) {
+				fileTemplateContainer.removeItem(tmp);
+			}
+		}
 
 		// FTP文件处理器
 		ftpHelper = context.getBean(FtpHelper.class, "/ERP/EventFile/");
@@ -297,6 +307,12 @@ public class EditDisportDeclarationEvent extends Window implements DisportDeclar
 				ContractEventFile contractEventFile = new ContractEventFile();
 				contractEventFile.setFileName(receiver.getOldName());
 				contractEventFile.setFileLocation(receiver.getNewName());
+				contractEventFile.setEventLinkType("Contract");
+				if (contractShipmentEvent.getContract() != null) {
+					contractEventFile.setEventLinkId(contractShipmentEvent.getContract().getId());
+				}
+				contractEventFile.setUploadTime(new Date());
+				contractEventFile.setUpLoadUser(getCurrentUser());
 				if (!contractEventFile.getFileName().equals("") && contractEventFile.getFileName() != null) {
 
 					ftpHelper.storeFile(receiver.getNewName(),
@@ -344,7 +360,17 @@ public class EditDisportDeclarationEvent extends Window implements DisportDeclar
 			ContractEventFile contractEventFile = new ContractEventFile();
 			contractEventFile.setFileLocation(newFilename);
 			contractEventFile.setFileDescription("模版生成文件");
-			contractEventFile.setFileName(newFilename);
+			String contractId = "";
+			if (contractShipmentEvent.getContract() != null) {
+				contractId = contractShipmentEvent.getContract().getContractId() + "_";
+				
+				contractEventFile.setEventLinkId(contractShipmentEvent.getContract().getId());
+			}
+			contractEventFile.setFileName(contractId + newFilename);
+			contractEventFile.setEventLinkType("Contract");
+			contractEventFile.setUploadTime(new Date());
+			contractEventFile.setUpLoadUser(getCurrentUser());
+			
 			contractEventFileList.add(contractEventFile);
 
 			contractEventFileContainer.removeAllItems();
@@ -666,5 +692,9 @@ public class EditDisportDeclarationEvent extends Window implements DisportDeclar
 		view.setSelectedTab(eventView);
 		view.refresh();
 
+	}
+	
+	private User getCurrentUser() {
+		return (User) VaadinSession.getCurrent().getAttribute(User.class.getName());
 	}
 }

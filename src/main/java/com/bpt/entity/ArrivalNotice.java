@@ -15,26 +15,26 @@ import javax.persistence.Table;
 @Entity
 @Table(name = "arrival_notice")
 public class ArrivalNotice {
-	
+
 	@Id
 	@GeneratedValue(strategy = GenerationType.AUTO)
 	private Integer id;
-	
+
 	@ManyToOne(fetch = FetchType.EAGER)
 	@JoinColumn(name = "contract_id")
 	private Contract contractId;
-	
+
 	@ManyToOne(fetch = FetchType.EAGER)
 	@JoinColumn(name = "lc_id")
 	private Letterofcredit lcId;
-	
+
 	@ManyToOne(fetch = FetchType.EAGER)
 	@JoinColumn(name = "operator_id")
 	private User operatorId;
-	
-	@Column(name = "last_payment_date")
-	private Date lastPaymentDate;
-	
+
+	@Column(name = "payment_due_date")
+	private Date paymentDueDate;
+
 	@Column(name = "create_time")
 	private Date createDate;
 
@@ -70,12 +70,12 @@ public class ArrivalNotice {
 		this.operatorId = operatorId;
 	}
 
-	public Date getLastPaymentDate() {
-		return lastPaymentDate;
+	public Date getPaymentDueDate() {
+		return paymentDueDate;
 	}
 
-	public void setLastPaymentDate(Date lastPaymentDate) {
-		this.lastPaymentDate = lastPaymentDate;
+	public void setPaymentDueDate(Date paymentDueDate) {
+		this.paymentDueDate = paymentDueDate;
 	}
 
 	public Date getCreateDate() {

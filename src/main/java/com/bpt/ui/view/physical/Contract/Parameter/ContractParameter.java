@@ -126,7 +126,7 @@ public class ContractParameter extends CustomComponent {
 		addOneRow.addClickListener(e -> {
 			isUpdating = true;
 			ResourceComponent resourceComponent = new ResourceComponent();
-			resourceComponent.setComponentName(StringConstants.Contract_Value);
+			resourceComponent.setComponentValueStage(StringConstants.Contract_Value);
 			resourceComponent.setEvent(contractShipEvent);
 			resourceComponent.setContractresource(resource);
 			resourceComponent.setValue(new BigDecimal("0"));

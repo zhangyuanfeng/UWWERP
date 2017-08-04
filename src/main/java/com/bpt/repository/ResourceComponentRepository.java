@@ -43,7 +43,7 @@ public interface ResourceComponentRepository extends CrudRepository<ResourceComp
 	public List<ResourceComponent> findByContractresourceAndEventAndBlAndDisportDeclaration(Contractresource contractresource,
 			ContractShipmentEvent event,Ladingbill bl, DisportDeclaration disportDeclaration);
 
-	public List<ResourceComponent> findByContractresourceAndComponentNameAndPriceComponent(Contractresource contractresource,String componentName, PriceIndex priceComponent);
+	public List<ResourceComponent> findByContractresourceAndComponentValueStageAndPriceComponent(Contractresource contractresource,String componentValueStage, PriceIndex priceComponent);
 	
 	public ResourceComponent findByContractresourceAndEventAndPriceComponent(Contractresource contractresource,
 			ContractShipmentEvent event, PriceIndex priceComponent);
@@ -63,7 +63,7 @@ public interface ResourceComponentRepository extends CrudRepository<ResourceComp
 	public List<PriceIndex> QueryDistinctCompontByContractresource(Contractresource contractresource,
 			Commodity commodity);
 	
-	@Query("select distinct r.componentName FROM ResourceComponent r WHERE r.contractresource=?1 ")
+	@Query("select distinct r.componentValueStage FROM ResourceComponent r WHERE r.contractresource=?1 ")
 	public List<String> QueryDistinctComponetNameByContractresource(Contractresource contractresource);
 	
 	@Query("select r FROM ResourceComponent r WHERE r.bl=?1 and r.disportDeclaration is null")
@@ -81,14 +81,14 @@ public interface ResourceComponentRepository extends CrudRepository<ResourceComp
 	@Query("select r FROM ResourceComponent r WHERE r.bl=?1")
 	public List<ResourceComponent> findByBl(Ladingbill bl);
 	
-	@Query("select r FROM ResourceComponent r WHERE r.contractresource=?1 and r.priceComponent.componentType=?2 and lower(r.componentName)=?3")
-	public List<ResourceComponent> findByContractresourceAndComponentTypeAndComponentName(Contractresource contractresource, Item componentType,
-			String componentName);
+	@Query("select r FROM ResourceComponent r WHERE r.contractresource=?1 and r.priceComponent.componentType=?2 and lower(r.componentValueStage)=?3")
+	public List<ResourceComponent> findByContractresourceAndComponentTypeAndComponentValueStage(Contractresource contractresource, Item componentType,
+			String componentValueStage);
 	
-	@Query("select r FROM ResourceComponent r WHERE r.bl=?1 and r.priceComponent=?2 and lower(r.componentName)=?3")
-	public List<ResourceComponent> findByBlAndPriceComponentAndComponentName(Ladingbill bl, PriceIndex priceComponent, String componentName);
+	@Query("select r FROM ResourceComponent r WHERE r.bl=?1 and r.priceComponent=?2 and lower(r.componentValueStage)=?3")
+	public List<ResourceComponent> findByBlAndPriceComponentAndComponentValueStage(Ladingbill bl, PriceIndex priceComponent, String componentValueStage);
 	
-	@Query("select r FROM ResourceComponent r WHERE r.contractresource=?1 and r.priceComponent=?2 and lower(r.componentName)=?3")
-	public List<ResourceComponent> findByContractresourceAndPriceComponentAndComponentName(Contractresource contractresource, PriceIndex priceComponent, String componentName);
+	@Query("select r FROM ResourceComponent r WHERE r.contractresource=?1 and r.priceComponent=?2 and lower(r.componentValueStage)=?3")
+	public List<ResourceComponent> findByContractresourceAndPriceComponentAndComponentValueStage(Contractresource contractresource, PriceIndex priceComponent, String componentValueStage);
 
 }

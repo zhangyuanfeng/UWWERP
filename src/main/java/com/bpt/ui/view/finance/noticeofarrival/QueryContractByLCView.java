@@ -481,7 +481,7 @@ public class QueryContractByLCView extends CustomComponent implements BaseView {
 				ArrivalNotice  arrivalNotice =new ArrivalNotice();
 				arrivalNotice.setContractId(lcResourceMapping.getResource().getContract());
 				arrivalNotice.setLcId(lc);
-				arrivalNotice.setLastPaymentDate(lastPaymentDate.getValue());
+				arrivalNotice.setPaymentDueDate(lastPaymentDate.getValue());
 				arrivalNotice.setCreateDate(new Date());
 				arrivalNotice.setOperatorId(getCurrentUser());
 				
