@@ -413,7 +413,21 @@ public class ApproveFile {
 				tmp.put("${offsetInvoiceRef}", type);
 				tmp.put("${offsetInvoiceValue}", NumberUtils.toString(amountLess, "#0.00###"));
 
-				offsetAmount = offsetAmount.add(amountLess);
+				int paymentRoleId = 0;
+				if (link.getPaymentRole() != null) {
+					paymentRoleId = link.getPaymentRole().getId().intValue();
+				}
+				
+				// 付款
+				if (paymentRoleId == ItemConstants.ITEM_PAYMENT_ROLE_CREDIT) {
+					offsetAmount = offsetAmount.add(amountLess);
+				} else 
+				if (paymentRoleId == ItemConstants.ITEM_PAYMENT_ROLE_DEBET) {
+					// 收款
+					offsetAmount = offsetAmount.subtract(amountLess);
+				}
+				
+				
 			}
 		}
 
