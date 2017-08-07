@@ -314,7 +314,7 @@ public class AddNoticeDebetWindow extends Window {
 			com.vaadin.data.Item items = infoTable.getItem(iid);
 			Label invoiceRefSelect = (Label) (items.getItemProperty("invoiceRef").getValue());
 			// 根据发票Id得到发票
-			ContractInvoice invoice = contractInvoiceService.findByInvoiceRef(invoiceRefSelect.getValue());
+			ContractInvoice invoice = contractInvoiceService.findByApprovedInvoiceRef(invoiceRefSelect.getValue());
 			if (invoice.getInvoiceType().getId() == ItemConstants.ITEM_INVOICE_DEBET_NOTE) {
 				totalAmount = totalAmount.add(invoice.getAmount());
 			} else if (invoice.getInvoiceType().getId() == ItemConstants.ITEM_INVOICE_CREDIT_NOTE) {
@@ -361,7 +361,7 @@ public class AddNoticeDebetWindow extends Window {
 
 			Label invoiceRefSelect = (Label) (item.getItemProperty("invoiceRef").getValue());
 			// 根据发票Ref得到发票
-			ContractInvoice invoice = contractInvoiceService.findByInvoiceRef(invoiceRefSelect.getValue());
+			ContractInvoice invoice = contractInvoiceService.findByApprovedInvoiceRef(invoiceRefSelect.getValue());
 
 			noticeDebetDetail = new NoticeDebetDetail();
 			noticeDebetDetail.setContractInvoice(invoice);

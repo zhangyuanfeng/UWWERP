@@ -122,7 +122,7 @@ public class InvPostingEntryService {
 		
 		//result.addAll(invPostingEntryRepo.findby)
 		for(ArApIntegrationData d : result){
-			ContractInvoice ci = ciSvc.findByInvoiceRef(d.getInvNo());
+			ContractInvoice ci = ciSvc.findByApprovedInvoiceRef(d.getInvNo());
 			List<ContractInvoiceDetail> cidList = cidSvc.findByContractInvoice(ci);
 			
 			//find all the contract cost under the inovice
@@ -165,7 +165,7 @@ public class InvPostingEntryService {
 		RowMapper<ArApIntegrationData> rm = new BeanPropertyRowMapper<ArApIntegrationData>(ArApIntegrationData.class);
 		result = query.query(sql,rm);
 		for(ArApIntegrationData d : result){
-			ContractInvoice ci = ciSvc.findByInvoiceRef(d.getInvNo());
+			ContractInvoice ci = ciSvc.findByApprovedInvoiceRef(d.getInvNo());
 			List<ContractInvoiceDetail> cidList = cidSvc.findByContractInvoice(ci);
 			
 			//find all the contract cost under the inovice
@@ -197,7 +197,7 @@ public class InvPostingEntryService {
 			List<ArApIntegrationData> result = query.query(sql,rm);
 			if(result.size()>0){
 				ArApIntegrationData d = result.get(0);
-				ContractInvoice ci = ciSvc.findByInvoiceRef(d.getInvNo());
+				ContractInvoice ci = ciSvc.findByApprovedInvoiceRef(d.getInvNo());
 				List<ContractInvoiceDetail> cidList = cidSvc.findByContractInvoice(ci);
 				
 				//find all the contract cost under the inovice
