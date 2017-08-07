@@ -18,6 +18,9 @@ import com.bpt.entity.Item;
  */
 @Repository
 public interface ContractInvoiceRepository extends CrudRepository<ContractInvoice, Integer> {
+	
+	@Query("SELECT c FROM ContractInvoice c WHERE c.id in (:ids)")
+	public List<ContractInvoice> findAll(@Param("ids") List<Integer> id);
 
 	public ContractInvoice findById(Integer id);
 	

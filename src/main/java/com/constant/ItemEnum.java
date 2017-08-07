@@ -144,6 +144,7 @@ public class ItemEnum {
 	
 	// Contract Role
 	public Content CONTRACT_ROLE_SELLER = new Content("Sell","Contract Role");
+	public Content CONTRACT_ROLE_BUYER = new Content("Buy","Contract Role");
 
 	// Price Component Type
 	public Content COMMODITY_COMPONENT = new Content ("Commodity Component","Price Component Type");
