@@ -41,6 +41,7 @@ import com.bpt.service.PriceIndexService;
 import com.bpt.service.ResourceComponentService;
 import com.bpt.service.ResourcePriceQPService;
 import com.bpt.ui.component.ERPPanel;
+import com.bpt.util.FormatUtil;
 import com.bpt.util.NotificationUtil;
 import com.bpt.util.NumberUtils;
 import com.bpt.util.StringUtils;
@@ -144,8 +145,7 @@ public class ContractPriceCenterView extends CustomComponent {
 	}
 
 	@SuppressWarnings("unchecked")
-	public void initDate(Contract contract,Boolean edit) {
-
+	public void initDate(Contract contract, Boolean edit) {
 
 		this.contract = contract;
 
@@ -170,7 +170,10 @@ public class ContractPriceCenterView extends CustomComponent {
 
 		// 琛ㄦ牸
 		Table forecasPriceTable = new Table();
+		forecasPriceTable.setFooterVisible(true);
+		forecasPriceTable.addStyleName("components-inside");
 		forcastpanel.addBodyContent(forecasPriceTable);
+
 		forecasPriceTable.addStyleName("erp-table erp-table-striped erp-mb-10");
 		forecasPriceTable.setColumnHeader("blRef", StringConstants.BL_No);
 		forecasPriceTable.setColumnHeader("resource", StringConstants.Resource_Id);
@@ -183,8 +186,6 @@ public class ContractPriceCenterView extends CustomComponent {
 		forecasPriceTable.setColumnHeader("finalUnit", StringConstants.Final_Unit);
 		forecasPriceTable.setColumnHeader("finalTotal", StringConstants.Final_Total);
 
-		forecasPriceTable.addStyleName("components-inside");
-
 		forecasPriceTable.addContainerProperty("blRef", Label.class, null);
 		forecasPriceTable.addContainerProperty("resource", Label.class, null);
 		forecasPriceTable.addContainerProperty("proUnit", Label.class, null);
@@ -195,6 +196,13 @@ public class ContractPriceCenterView extends CustomComponent {
 		forecasPriceTable.addContainerProperty("MTDTotal", Label.class, null);
 		forecasPriceTable.addContainerProperty("finalUnit", Label.class, null);
 		forecasPriceTable.addContainerProperty("finalTotal", Label.class, null);
+
+		// 定义四个变量来汇总相关的数值
+		String currencyName = "";
+		BigDecimal provisionalSum = new BigDecimal("0.00");
+		BigDecimal marketSum = new BigDecimal("0.00");
+		BigDecimal mtdSum = new BigDecimal("0.00");
+		BigDecimal finalSum = new BigDecimal("0.00");
 
 		// 鏌ヨ鎵€鏈夎鍚堝悓涓婰C
 		List<Letterofcredit> lclist = lcResourceService.findIssuedLCByContract(contract);
@@ -329,14 +337,14 @@ public class ContractPriceCenterView extends CustomComponent {
 							.findByContractresourceAndEventAndBlAndDisportDeclaration(resourceItem,
 									resulteventList.get(0), bl, null);
 					if (resultlist.size() >= 3) {
-						countMKTPrice(resourceItem, resultlist.get(0).getComponentValueStage(), MKTtotalValue, MKTpriceValue,
-								ItemConstants.ITEM_FINAL_PRICE);
+						countMKTPrice(resourceItem, resultlist.get(0).getComponentValueStage(), MKTtotalValue,
+								MKTpriceValue, ItemConstants.ITEM_FINAL_PRICE);
 					} else {
 						List<ResourceComponent> bllist = resourceComponentService
 								.findByContractresourceAndEventAndBlAndDisportDeclaration(resourceItem, null, bl, null);
 						if (bllist.size() >= 3) {
-							countMKTPrice(resourceItem, bllist.get(0).getComponentValueStage(), MKTtotalValue, MKTpriceValue,
-									ItemConstants.ITEM_FINAL_PRICE);
+							countMKTPrice(resourceItem, bllist.get(0).getComponentValueStage(), MKTtotalValue,
+									MKTpriceValue, ItemConstants.ITEM_FINAL_PRICE);
 						} else {
 							countMKTPrice(resourceItem, "Contract Value", MKTtotalValue, MKTpriceValue,
 									ItemConstants.ITEM_FINAL_PRICE);
@@ -346,8 +354,8 @@ public class ContractPriceCenterView extends CustomComponent {
 					List<ResourceComponent> bllist = resourceComponentService
 							.findByContractresourceAndEventAndBlAndDisportDeclaration(resourceItem, null, bl, null);
 					if (bllist.size() >= 3) {
-						countMKTPrice(resourceItem, bllist.get(0).getComponentValueStage(), MKTtotalValue, MKTpriceValue,
-								ItemConstants.ITEM_FINAL_PRICE);
+						countMKTPrice(resourceItem, bllist.get(0).getComponentValueStage(), MKTtotalValue,
+								MKTpriceValue, ItemConstants.ITEM_FINAL_PRICE);
 					} else {
 						countMKTPrice(resourceItem, "Contract Value", MKTtotalValue, MKTpriceValue,
 								ItemConstants.ITEM_FINAL_PRICE);
@@ -365,14 +373,14 @@ public class ContractPriceCenterView extends CustomComponent {
 							.findByContractresourceAndEventAndBlAndDisportDeclaration(resourceItem,
 									resulteventList.get(0), bl, null);
 					if (resultlist.size() >= 3) {
-						countPrice(resourceItem, resultlist.get(0).getComponentValueStage(), MTDtotalValue, MTDpriceValue,
-								ItemConstants.ITEM_FINAL_PRICE);
+						countPrice(resourceItem, resultlist.get(0).getComponentValueStage(), MTDtotalValue,
+								MTDpriceValue, ItemConstants.ITEM_FINAL_PRICE);
 					} else {
 						List<ResourceComponent> bllist = resourceComponentService
 								.findByContractresourceAndEventAndBlAndDisportDeclaration(resourceItem, null, bl, null);
 						if (bllist.size() >= 3) {
-							countPrice(resourceItem, bllist.get(0).getComponentValueStage(), MTDtotalValue, MTDpriceValue,
-									ItemConstants.ITEM_FINAL_PRICE);
+							countPrice(resourceItem, bllist.get(0).getComponentValueStage(), MTDtotalValue,
+									MTDpriceValue, ItemConstants.ITEM_FINAL_PRICE);
 						} else {
 							countPrice(resourceItem, "Contract Value", MTDtotalValue, MTDpriceValue,
 									ItemConstants.ITEM_FINAL_PRICE);
@@ -416,6 +424,13 @@ public class ContractPriceCenterView extends CustomComponent {
 				if (arr.length > 1) {
 					finalTotal = finalTotal.add(new BigDecimal(arr[1].replaceAll(",", "")));
 				}
+
+				//
+				provisionalSum = provisionalSum.add(getValueFromLabel(resourceItem, totalValue));
+				marketSum = marketSum.add(getValueFromLabel(resourceItem, MKTtotalValue));
+				mtdSum = mtdSum.add(getValueFromLabel(resourceItem, MTDtotalValue));
+				finalSum = finalSum.add(getValueFromLabel(resourceItem, finaltotalValue));
+				currencyName = resourceItem.getCurrency().getName();
 			}
 
 			BigDecimal balance = finalTotal.subtract(settleAmount == null ? new BigDecimal("0") : settleAmount);
@@ -512,10 +527,10 @@ public class ContractPriceCenterView extends CustomComponent {
 			Button provisionalapprove = new Button(StringConstants.Approve_Price);
 			provisionalapprove.addStyleName("erp-btn erp-primary");
 			paLayout.addComponent(provisionalapprove);
-			if(edit){
+			if (edit) {
 				provisionalapprove.setEnabled(true);
 				provisionalSave.setEnabled(true);
-			}else{
+			} else {
 				provisionalapprove.setEnabled(false);
 				provisionalSave.setEnabled(false);
 			}
@@ -743,11 +758,11 @@ public class ContractPriceCenterView extends CustomComponent {
 			Button finalapprove = new Button(StringConstants.Approve_Price);
 			finalapprove.addStyleName("erp-btn erp-primary");
 			faLayout.addComponent(finalapprove);
-			
-			if(edit){
+
+			if (edit) {
 				finalapprove.setEnabled(true);
 				finalSave.setEnabled(true);
-			}else{
+			} else {
 				finalapprove.setEnabled(false);
 				finalSave.setEnabled(false);
 			}
@@ -823,9 +838,15 @@ public class ContractPriceCenterView extends CustomComponent {
 		}
 
 		forecasPriceTable.setPageLength(forecasPriceTable.getItemIds().size());
-	}
 
-	
+		// 设置列脚的汇总值
+		forecasPriceTable.setColumnFooter("blRef", "SUM");
+		forecasPriceTable.setColumnFooter("proTotal", currencyName + " " + FormatUtil.formatBigDecimal(provisionalSum));
+		forecasPriceTable.setColumnFooter("MKTTotal", currencyName + " " + FormatUtil.formatBigDecimal(marketSum));
+		forecasPriceTable.setColumnFooter("MTDTotal", currencyName + " " + FormatUtil.formatBigDecimal(mtdSum));
+		forecasPriceTable.setColumnFooter("finalTotal", currencyName + " " + FormatUtil.formatBigDecimal(finalSum));
+
+	}
 
 	private Table buildProvisionalPriceTable(Contractresource resource, ComboBox parameterPeriod,
 			ComboBox quantityPeriod, List<ContractResourcePrice> contractResourcePrices, Label totalValueLabel,
@@ -1126,11 +1147,12 @@ public class ContractPriceCenterView extends CustomComponent {
 					} else if (contractResourcePrice.getUomType().getName().startsWith("BL")) {
 						for (Entry<String, ResourceComponent> entry : resourceComponents.entrySet()) {
 							ResourceComponent resourceComponentValue = entry.getValue();
-							if(resourceComponentValue.getBl()!=null){
+							if (resourceComponentValue.getBl() != null) {
 								quantity = quantity.add(resourceComponentValue.getBl().getWeight());
-							}else{
+							} else {
 								ResourceComponent resourceContractComponent = resourceComponentService
-											.findByContractresourceAndComponentNameAndPriceComponent(resourceItem, "Contract Value", priceIndex);
+										.findByContractresourceAndComponentNameAndPriceComponent(resourceItem,
+												"Contract Value", priceIndex);
 								quantity = resourceContractComponent.getValue();
 
 							}
@@ -1240,14 +1262,15 @@ public class ContractPriceCenterView extends CustomComponent {
 					} else if (uomType.startsWith("BL")) {
 						if (resourceComponent != null && resourceComponent.getBl() != null)
 							amount = resourceComponent.getBl().getWeight();
-						else{
+						else {
 							ResourceComponent resourceContractComponent = resourceComponentService
-										.findByContractresourceAndComponentNameAndPriceComponent(resourceItem, "Contract Value", priceIndex);
+									.findByContractresourceAndComponentNameAndPriceComponent(resourceItem,
+											"Contract Value", priceIndex);
 							amount = resourceContractComponent.getValue();
 
 						}
-							
-					}else {
+
+					} else {
 						amount = DMTamount;
 					}
 
@@ -1342,13 +1365,14 @@ public class ContractPriceCenterView extends CustomComponent {
 					if (uomType.startsWith("WMT")) {
 						if (resourceComponent != null && resourceComponent.getValue() != null)
 							amount = WMTamount;
-					}else if(uomType.startsWith("BL")&&resourceComponent.getBl()!=null){
+					} else if (uomType.startsWith("BL") && resourceComponent.getBl() != null) {
 						amount = resourceComponent.getBl().getWeight();
-					}else if(uomType.startsWith("BL")&&resourceComponent.getBl()==null){
+					} else if (uomType.startsWith("BL") && resourceComponent.getBl() == null) {
 						ResourceComponent resourceContractComponent = resourceComponentService
-								.findByContractresourceAndComponentNameAndPriceComponent(resourceItem, "Contract Value", priceIndex);
+								.findByContractresourceAndComponentNameAndPriceComponent(resourceItem, "Contract Value",
+										priceIndex);
 						amount = resourceContractComponent.getValue();
-					}else{
+					} else {
 						amount = DMTamount;
 					}
 
@@ -1394,5 +1418,17 @@ public class ContractPriceCenterView extends CustomComponent {
 		}
 	}
 
-	
+	// 从Label取出相应的数值
+	private BigDecimal getValueFromLabel(Contractresource resource, Label label) {
+		BigDecimal value = new BigDecimal("0");
+		try {
+			value = new BigDecimal(
+					label.getValue().replaceAll(resource.getCurrency().getName(), "").trim().replaceAll(",", ""));
+		} catch (Exception e) {
+			e.printStackTrace();
+		}
+
+		return value;
+	}
+
 }
