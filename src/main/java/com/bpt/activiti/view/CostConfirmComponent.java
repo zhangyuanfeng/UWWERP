@@ -119,7 +119,7 @@ public class CostConfirmComponent extends CustomComponent {
 		gridLayout.setColumnExpandRatio(2, 1f);
 		gridLayout.setColumnExpandRatio(3, 1.5f);
 
-		Label CostCenter = new Label(StringConstants.Commodity_Ref);
+		Label CostCenter = new Label(StringConstants.CONTRACT_REFERENCE);
 		CostCenter.addStyleName("erp-control-label");
 		CostCenterLabel = new Label();
 		CostCenterLabel.addStyleName("erp-form-control");
@@ -429,9 +429,7 @@ public class CostConfirmComponent extends CustomComponent {
 		this.contractCost = contractCost;
 		changedValueTable.getContainerDataSource().removeAllItems();
 		
-		if(contractCost.getContractresource()!=null)
-			CostCenterLabel.setValue(contractCost.getContractresource().getResourceRef());
-		else if (contractCost.getContract() != null)
+		if (contractCost.getContract() != null)
 			CostCenterLabel.setValue(contractCost.getContract().getContractId());
 		else
 			CostCenterLabel.setValue("");
