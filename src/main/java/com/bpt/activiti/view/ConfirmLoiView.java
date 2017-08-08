@@ -399,16 +399,27 @@ public class ConfirmLoiView extends CustomComponent {
 		GridLayout gridLayout = buildGridLayout();
 		basicInfoPanel.addBodyContent(gridLayout);
 		
+		HorizontalLayout horizontalLayout = new HorizontalLayout();
+		mainLayout.addComponents(horizontalLayout);
+		
+		horizontalLayout.setWidth("100%");
+		
+		Label name = new Label(StringConstants.Attachment_upload);
+		horizontalLayout.addComponents(name);
+		horizontalLayout.setComponentAlignment(name, Alignment.MIDDLE_LEFT);
+		
 		// 下载按钮
 		HorizontalLayout actionLayout = new HorizontalLayout();
-		mainLayout.addComponents(actionLayout);
-		mainLayout.setComponentAlignment(actionLayout, Alignment.BOTTOM_RIGHT);
+		horizontalLayout.addComponents(actionLayout);
+		horizontalLayout.setComponentAlignment(actionLayout, Alignment.MIDDLE_RIGHT);
 		
-		actionLayout.addStyleName("erp-mb-15 erp-mr-5");
+		actionLayout.addStyleName("erp-mr-5");
 		
 		actionLayout.addComponent(new Label("File Template　"));
 		fileNameValue = new ComboBox();
 		actionLayout.addComponents(fileNameValue);
+		actionLayout.setComponentAlignment(fileNameValue, Alignment.MIDDLE_CENTER);
+		
 		fileNameValue.setItemCaptionMode(ItemCaptionMode.EXPLICIT);
 		fileNameValue.setNullSelectionAllowed(false);
 		
@@ -457,8 +468,6 @@ public class ConfirmLoiView extends CustomComponent {
 		// 附件上传主布局
 		VerticalLayout attachmentLayout = new VerticalLayout();
 		attachmentLayout.setSpacing(true);
-
-		Label name = new Label(StringConstants.Attachment_upload);
 
 		FtpFileReceiver receiver = new FtpFileReceiver();
 
@@ -560,7 +569,7 @@ public class ConfirmLoiView extends CustomComponent {
 
 		attachmentTable.setVisibleColumns("fileName", "attachmentType","upLoadUser", "uploadTime", "action");
 
-		attachmentLayout.addComponents(name,  attachmentTable);
+		attachmentLayout.addComponent(attachmentTable);
 			
 		mainLayout.addComponent(attachmentLayout);
 	}
@@ -578,7 +587,7 @@ public class ConfirmLoiView extends CustomComponent {
 	private GridLayout buildGridLayout() {
 		// 表单布局
 		GridLayout gridLayout = new GridLayout(6, 7);
-		gridLayout.addStyleName("erp-form-view");
+		gridLayout.addStyleName("erp-form");
 		gridLayout.setWidth("100%");
 		
 		BeanItemContainer<Company> advisingTradeContainer = new BeanItemContainer<Company>(Company.class);
