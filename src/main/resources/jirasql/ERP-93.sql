@@ -5,3 +5,5 @@ INSERT INTO `erp`.`item` (`id`, `group_id`, `name`, `description`, `create_by`, 
 ALTER TABLE `contract_event_file` ADD COLUMN `status_id`  int(11) NULL;
 ALTER TABLE `contract_event_file_history` ADD COLUMN `status_id`  int(11) NULL;
 ALTER TABLE `contract_event_file_history` ADD COLUMN `attachment_type`  int(11) NULL;
+
+UPDATE contract_event_file SET status_id = 373;

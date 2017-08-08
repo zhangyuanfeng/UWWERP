@@ -5,6 +5,9 @@ import java.io.File;
 public class StringConstants {
 	// Account
 	public static final String ACCOUNT = "Account";
+	
+	public static final String TO_VALID = "To Valid";
+	public static final String TO_INVALID = "To InValid";
 
 	// 最后LC日期
 	public static final String LATEST_LC_DATE = "Latest LC Date";

@@ -34,6 +34,7 @@ import com.bpt.repository.MarketFutureElementRepository;
 import com.bpt.repository.PriceIndexRepository;
 import com.bpt.repository.ResourceComponentRepository;
 import com.bpt.repository.ResourcePriceQpRepository;
+import com.bpt.service.ContractShipmentEventService;
 import com.bpt.util.StringUtils;
 import com.constant.ItemConstants;
 import com.constant.StringConstants;
@@ -82,7 +83,7 @@ public class ExpressionCalculateService {
 	private ResourcePriceQpRepository resourcePriceQPRepository;
 
 	@Autowired
-	private ContractShipmentEventRepository contractShipmentEventService;
+	private ContractShipmentEventService contractShipmentEventService;
 
 	@Autowired
 	private ItemRepository itemService;
