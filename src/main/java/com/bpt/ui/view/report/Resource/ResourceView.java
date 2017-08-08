@@ -63,6 +63,11 @@ public class ResourceView extends CustomComponent implements BaseView {
 	private Map<String, Object> tabsMap = new LinkedHashMap<String, Object>();
 
 	/**
+	 * 英文标题集合
+	 */
+	private Map<String, Object> headerEndatas = new LinkedHashMap<String, Object>();
+	
+	/**
 	 * 数据集合
 	 */
 	private List<Map<String, Object>> datas = null;
@@ -116,26 +121,49 @@ public class ResourceView extends CustomComponent implements BaseView {
 		sellDatas = reportService.findMapObj(StringConstants.RESOURCE_BUYTOSELL_Report_Query);
 		portDatas = reportService.findMapObj(StringConstants.RESOURCE_PORT_Report_Query);
 		tabsMap.put("COST_CONTER", String.class.getName());
-		tabsMap.put("BUYER", String.class.getName());
 		tabsMap.put("SCTRREF", String.class.getName());
 		tabsMap.put("GRADE", String.class.getName());
-		tabsMap.put("IMPORT_QTY", BigDecimal.class.getName());
 		tabsMap.put("VESSEL_NAME", String.class.getName());
 		tabsMap.put("DWT", String.class.getName());
 		tabsMap.put("ISSUE_DATE", Date.class.getName());
+		tabsMap.put("SELL_Laycan_Date", String.class.getName());
+		tabsMap.put("DISPORT", String.class.getName());
+		tabsMap.put("SELLER", String.class.getName());
+		tabsMap.put("IMPORT_QTY", BigDecimal.class.getName());
 		tabsMap.put("BUY_PRICE_SHORT_FORM", String.class.getName());
 		tabsMap.put("BUY_Adjustment_Unit_Price", String.class.getName());
 		tabsMap.put("SELLER", String.class.getName());
+		tabsMap.put("BUYER", String.class.getName());
 		tabsMap.put("EXPORT_QTY", BigDecimal.class.getName());
-		tabsMap.put("SELL_Laycan_Date", String.class.getName());
 		tabsMap.put("SELL_PRICE_SHORT_FORM", String.class.getName());
-		tabsMap.put("DISPORT", String.class.getName());
 		tabsMap.put("FE", BigDecimal.class.getName());
 		tabsMap.put("SI", BigDecimal.class.getName());
 		tabsMap.put("AL", BigDecimal.class.getName());
 		tabsMap.put("P", BigDecimal.class.getName());
 		tabsMap.put("S", BigDecimal.class.getName());
 		tabsMap.put("H2O", BigDecimal.class.getName());
+		
+		headerEndatas.put("COST_CONTER", "Porfit Center");
+		headerEndatas.put("BUYER", "Sell To");
+		headerEndatas.put("SCTRREF", "Resource Ref.");
+		headerEndatas.put("GRADE", "Resource Name");
+		headerEndatas.put("IMPORT_QTY", "Import Qty");
+		headerEndatas.put("VESSEL_NAME", "Vessel Name");
+		headerEndatas.put("DWT", "Vessel DWT");
+		headerEndatas.put("DISPORT", "Disport");
+		headerEndatas.put("ISSUE_DATE", "BL Date");
+		headerEndatas.put("BUY_PRICE_SHORT_FORM", "Buy Price");
+		headerEndatas.put("BUY_Adjustment_Unit_Price", "Buy Unit Price");
+		headerEndatas.put("SELLER", "Buy From");
+		headerEndatas.put("EXPORT_QTY", "Export Qty");
+		headerEndatas.put("SELL_Laycan_Date", "Laycan");
+		headerEndatas.put("SELL_PRICE_SHORT_FORM", "Sell Price");
+		headerEndatas.put("FE", "FE");
+		headerEndatas.put("SI", "SI");
+		headerEndatas.put("AL", "AL");
+		headerEndatas.put("P", "P");
+		headerEndatas.put("S", "S");
+		headerEndatas.put("H2O", "H2O");
 	}
 
 	/**
@@ -198,7 +226,20 @@ public class ResourceView extends CustomComponent implements BaseView {
 		filterTable.setColumnCollapsingAllowed(true);
 
 		filterTable.setContainerDataSource(con);
+				
+		Iterator<?> iter = tabsMap.entrySet().iterator();
+		while (iter.hasNext()) {
+			Map.Entry entry = (Map.Entry) iter.next();
+			Object key = entry.getKey();
+			Object val = entry.getValue();
+			
+			if(headerEndatas.get(key.toString())!=null)
+				filterTable.setColumnHeader(key.toString(), headerEndatas.get(key.toString()).toString());
 
+		}
+		
+		
+		
 		return filterTable;
 	}
 
