@@ -15,7 +15,10 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 
+import org.apache.poi.hssf.usermodel.HSSFFont;
 import org.apache.poi.ss.usermodel.Cell;
+import org.apache.poi.ss.usermodel.CellStyle;
+import org.apache.poi.ss.usermodel.Font;
 import org.apache.poi.ss.usermodel.Row;
 import org.apache.poi.ss.usermodel.Sheet;
 import org.apache.poi.ss.usermodel.Workbook;
@@ -89,14 +92,32 @@ public class TablesExport implements StreamSource {
 					tableName = "Sheet" + index;
 				}
 				
+				Font font = workbook.createFont();  
+				font.setBoldweight(Font.BOLDWEIGHT_BOLD);  
+				CellStyle cellStyle= workbook.createCellStyle(); 
+				cellStyle.setFont(font);
+				cellStyle.setBorderBottom(CellStyle.BORDER_THIN); //下边框
+				cellStyle.setBorderLeft(CellStyle.BORDER_THIN);//左边框
+				cellStyle.setBorderTop(CellStyle.BORDER_THIN);//上边框
+				cellStyle.setBorderRight(CellStyle.BORDER_THIN);//右边框
+				
+				CellStyle cellColoumnStyle= workbook.createCellStyle(); 
+				cellColoumnStyle.setBorderBottom(CellStyle.BORDER_THIN); //下边框
+				cellColoumnStyle.setBorderLeft(CellStyle.BORDER_THIN);//左边框
+				cellColoumnStyle.setBorderTop(CellStyle.BORDER_THIN);//上边框
+				cellColoumnStyle.setBorderRight(CellStyle.BORDER_THIN);//右边框
+			
+			       
 				Sheet sheet = (Sheet) workbook.createSheet(tableName);
+				sheet.autoSizeColumn(1,true); 
 				// 创建行首所在的第一栏,标题栏
 				Row headRow = sheet.createRow(0);
 
 				int col = 0;
 				for(Object property:titlesProperty){
 					Cell cell = headRow.createCell(col);
-					cell.setCellValue(pagedFilterTable.getColumnHeader(property).toString());
+					cell.setCellValue(pagedFilterTable.getColumnHeader(property).toString());							
+					cell.setCellStyle(cellStyle);
 					col++;
 				}
 
@@ -109,6 +130,7 @@ public class TablesExport implements StreamSource {
 					col = 0;
 					for(Object property:titlesProperty){
 						Cell cell = row.createCell(col);
+						cell.setCellStyle(cellColoumnStyle);
 						if (item.getItemProperty(property).getValue() != null){
 							if(item.getItemProperty(property).getValue().getClass()==String.class){
 								cell.setCellValue(item.getItemProperty(property).getValue().toString());

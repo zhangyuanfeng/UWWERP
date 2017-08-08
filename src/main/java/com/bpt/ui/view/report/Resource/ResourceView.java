@@ -274,7 +274,7 @@ public class ResourceView extends CustomComponent implements BaseView {
 				for (Map<String, Object> eMap : elementDatas) {
 					if (dMap.get("ID").equals(eMap.get("ID"))) {
 						dMap.putAll(eMap);
-						removeList(elementDatas, eMap);
+						//removeList(elementDatas, eMap);
 						break;
 					}
 				}
