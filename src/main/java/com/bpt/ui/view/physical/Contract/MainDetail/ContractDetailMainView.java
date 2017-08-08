@@ -1848,15 +1848,15 @@ public class ContractDetailMainView extends CustomComponent {
 			createDateValue.setEnabled(false);
 			contractTypeValue.setEnabled(false);
 			longTermContractValue.setEnabled(false);
-			CounterpartyRefValue.setEnabled(false);
+			CounterpartyRefValue.setEnabled(true);
 			ciqDueDateValue.setEnabled(false);
 			TraderValue.setEnabled(false);
 			TeamValue.setEnabled(false);
 			paymentDueDateLayout.setEnabled(false);
-			paymentTermsRemarksValue.setEnabled(false);
+			paymentTermsRemarksValue.setEnabled(true);
 			PaymentTermsValue.setEnabled(false);
 			// strategyValue.setEnabled(false);
-			additionalRemarksValue.setEnabled(false);
+			additionalRemarksValue.setEnabled(true);
 		} else {
 			roleValue.setEnabled(false);
 			contractDateValue.setEnabled(true);
