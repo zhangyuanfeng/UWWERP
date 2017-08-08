@@ -1,4 +1,5 @@
 package com.bpt.service;
+import java.math.BigDecimal;
 /**
  * Assumption Cost Type Under 1 Invoice is the same
  */
@@ -26,6 +27,7 @@ import com.bpt.fin.integration.exception.FinIntegrationResourceRefNotDefinedExce
 import com.bpt.fin.integration.exception.FinIntegrationVesselNotDefinedException;
 import com.bpt.repository.InvPostingEntryRepo;
 import com.bpt.util.FinIntegrationUtil;
+import com.constant.ItemEnum;
 import com.constant.PostFlagConst;
 import com.constant.PriceIndexEnum;
  
@@ -40,6 +42,8 @@ public class InvPostingEntryService {
 	private CompanyService companySvc;
 	@Autowired
 	private ContractInvoiceService ciSvc;
+	@Autowired
+	private ContractInvoiceOffsetService cioSvc;
 	@Autowired
 	private ContractCostService ccSvc;
 	@Autowired
@@ -142,6 +146,22 @@ public class InvPostingEntryService {
 				d.setArapAccount(FinIntegrationUtil.getArApAccount(d.getDocType(), d.getInvType()));
 				d.setDescription(FinIntegrationUtil.getDescription(d,cc)); //(d.getDocType(),d.getRoleId(), d.getResourceNo(), d.getInvType(), d.getVessel()));
 				d.setOppositeAccount(FinIntegrationUtil.getInvOppositeAccount(d, cc, companySvc, fiioaSvc));
+				// adjust amount by looking at the linked invoice - finance require linked invoice amount to be added.
+				BigDecimal original = FinIntegrationUtil.getOriginalAmount(ci, ciSvc, cioSvc);
+				if(original.compareTo(new BigDecimal("0"))<0){ // negative
+					d.setDocType(ItemEnum.getInstance().PAYMENT_ROLE_AP.getName());
+					BigDecimal originalPos = original.negate();
+					d.setOriginalAMT(originalPos);
+					d.setOriginalAMTExTax(originalPos);
+					d.setLocalAMT(originalPos);
+					d.setLocalAMTExTax(originalPos);
+				}else{
+					d.setDocType(ItemEnum.getInstance().PAYMENT_ROLE_AR.getName());
+					d.setOriginalAMT(original);
+					d.setOriginalAMTExTax(original);
+					d.setLocalAMT(original);
+					d.setLocalAMTExTax(original);
+				}
 				d.setPostFlag(PostFlagConst.Pending_File_Gen);
 			} catch (FinIntegrationVesselNotDefinedException | FinIntegrationResourceRefNotDefinedException
 					| FinIntegrationInvTypeNotDefinedException | FinIntegrationDocTypeNotDefinedException | FinIntegrationOppositeAccountCodeNotDefinedException e) {

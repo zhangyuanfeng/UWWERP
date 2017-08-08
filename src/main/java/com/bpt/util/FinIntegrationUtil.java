@@ -2,13 +2,14 @@ package com.bpt.util;
 
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
+import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.stream.Stream;
 
 import com.bpt.entity.ArApIntegrationData;
 import com.bpt.entity.ContractCost;
 import com.bpt.entity.ContractInvoice;
+import com.bpt.entity.ContractInvoiceOffset;
 import com.bpt.entity.ContractPayment;
 import com.bpt.entity.FinIntegrationInvOppositeAccountCode;
 import com.bpt.entity.Item;
@@ -22,9 +23,12 @@ import com.bpt.fin.integration.exception.FinIntegrationResourceRefNotDefinedExce
 import com.bpt.fin.integration.exception.FinIntegrationTRNotDefinedException;
 import com.bpt.fin.integration.exception.FinIntegrationVesselNotDefinedException;
 import com.bpt.service.CompanyService;
+import com.bpt.service.ContractInvoiceOffsetService;
+import com.bpt.service.ContractInvoiceService;
 import com.bpt.service.FinIntegrationInvOppositeAccountCodeService;
 import com.constant.CompanyEnum;
 import com.constant.ItemEnum;
+import com.hazelcast.core.ItemEvent;
 
 public class FinIntegrationUtil {
 	private static String EXCLUSIVE_WILDCART = "*";
@@ -380,5 +384,23 @@ public class FinIntegrationUtil {
 			return temp;
 		}
 		
+	}
+ 
+	public static BigDecimal getOriginalAmount(ContractInvoice ci, ContractInvoiceService ciSvc, ContractInvoiceOffsetService cioSvc){
+		BigDecimal result = ci.getAmount();
+		int ciPaymentRole = ci.getPaymentRole().getId();
+		if (ciPaymentRole == ItemEnum.getInstance().PAYMENT_ROLE_AP.getId()){ // AP - negative
+			result = result.negate();
+		}
+		
+		for(ContractInvoiceOffset cio : cioSvc.findByContractInvoice(ci)){
+			BigDecimal offset = cio.getAmount();
+			if(cio.getLinkContractInvoice().getPaymentRole().getId() == ItemEnum.getInstance().PAYMENT_ROLE_AP.getId()){ // AP - negative
+				offset = offset.negate();
+			}
+			result = result.add(offset);
+		}
+		
+		return result;
 	}
 }
