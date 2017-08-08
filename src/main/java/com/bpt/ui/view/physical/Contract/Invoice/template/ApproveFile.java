@@ -203,14 +203,14 @@ public class ApproveFile {
 
 		if (BL.getIssueDate() != null) {
 			SimpleDateFormat d = new SimpleDateFormat("d MMM yyyy", Locale.ENGLISH);
-			main.put("${blDate}", d.format(BL.getIssueDate()));
+			main.put("${blDate}", d.format(BL.getIssueDate()).toUpperCase());
 		}
 
 		if (BL.getLoadingPort() != null)
-			main.put("${loadingPort}", StringUtils.ObjectToString(BL.getLoadingPort().getName()));
+			main.put("${loadingPort}", StringUtils.ObjectToString(BL.getLoadingPort().getName()).toUpperCase());
 
 		if (BL.getDischargePort() != null)
-			main.put("${dischargePort}", StringUtils.ObjectToString(BL.getDischargePort().getName()));
+			main.put("${dischargePort}", StringUtils.ObjectToString(BL.getDischargePort().getName()).toUpperCase());
 
 		Commodity commodity = new Commodity();
 		if (contractresource.getCommodity() != null)
@@ -376,11 +376,11 @@ public class ApproveFile {
 		}
 		
 		// Cost Total Amount
-		costTmp = new HashMap<String, String>();
-		costTmpList.add(costTmp);
-		
-		costTmp.put("${costCenter}", "Cost Total Amount");
-		costTmp.put("${costAmount}", NumberUtils.toString(costAmount, "#0.00###"));
+//		costTmp = new HashMap<String, String>();
+//		costTmpList.add(costTmp);
+//		
+//		costTmp.put("${costCenter}", "Cost Total Amount");
+//		costTmp.put("${costAmount}", NumberUtils.toString(costAmount, "#0.00###"));
 			
 		// Offset Invoice
 		List<Map<String, String>> offsetTmpList = new ArrayList<>();
@@ -543,12 +543,12 @@ public class ApproveFile {
 		int index = 0;
 
 		for (ResourceComponent component : resourceComponentList) {
-			if (StringUtils.isTrimEmpty(component.getComponentName()))
+			if (StringUtils.isTrimEmpty(component.getComponentValueStage()))
 				continue;
 
 			String blRef = "";
 			int mark = 0;
-			String componentName = component.getComponentName();
+			String componentName = component.getComponentValueStage();
 			if (componentName.toLowerCase().equals("contract value")) {
 				blRef = "contract";
 				mark = 4;
@@ -579,7 +579,7 @@ public class ApproveFile {
 			if (!analysisList.containsKey(listName))
 				analysisList.put(listName, new ArrayList<Map<String, String>>());
 
-			String code = listName + "#" + component.getPriceComponent().getComponentCode();
+			String code = listName + "#" + component.getPriceComponent().getComponentFullName();
 
 			BigDecimal value = component.getValue() == null ? new BigDecimal("0") : component.getValue();
 

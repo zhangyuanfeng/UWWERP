@@ -17,15 +17,22 @@ import org.springframework.context.ApplicationContext;
 import org.tepi.filtertable.paged.PagedFilterControlConfig;
 import org.tepi.filtertable.paged.PagedFilterTable;
 
+import com.bpt.entity.Contract;
+import com.bpt.service.ContractService;
+import com.bpt.service.ContractStatusService;
 import com.bpt.service.ReportService;
 import com.bpt.ui.view.BaseView;
-import com.bpt.ui.view.report.OperationFilterDecorator;
-import com.bpt.ui.view.report.OperationFilterGenerator;
+import com.bpt.ui.view.physical.Contract.ContractDetail;
+import com.bpt.ui.view.physical.Contract.MainDetail.respondrequest.ContractRespond;
+import com.bpt.ui.view.physical.intention.IntentionDetail;
 import com.bpt.ui.view.report.ReportView;
 import com.bpt.ui.view.report.export.TableExport;
 import com.constant.StringConstants;
 import com.vaadin.data.Container;
+import com.vaadin.data.Item;
 import com.vaadin.data.util.IndexedContainer;
+import com.vaadin.event.ItemClickEvent;
+import com.vaadin.event.ItemClickEvent.ItemClickListener;
 import com.vaadin.navigator.ViewChangeListener.ViewChangeEvent;
 import com.vaadin.server.FileDownloader;
 import com.vaadin.server.FontAwesome;
@@ -39,6 +46,7 @@ import com.vaadin.ui.Component;
 import com.vaadin.ui.CustomComponent;
 import com.vaadin.ui.HorizontalLayout;
 import com.vaadin.ui.TabSheet;
+import com.vaadin.ui.UI;
 import com.vaadin.ui.VerticalLayout;
 import com.vaadin.ui.CustomTable.RowHeaderMode;
 import com.vaadin.ui.themes.Reindeer;
@@ -52,9 +60,11 @@ public class OfferView extends CustomComponent implements BaseView {
 	private ReportService reportService;
 	@Autowired
 	private ApplicationContext context;
-	
+	@Autowired
+	private ContractService contractService;
+
 	private PagedFilterTable<IndexedContainer> pagedFilterTable;
-	
+
 	/**
 	 * 列名
 	 */
@@ -65,6 +75,11 @@ public class OfferView extends CustomComponent implements BaseView {
 	 */
 	private List<Map<String, Object>> datas = null;
 	
+	/**
+	 * 给过滤器传参
+	 */
+	private List<String> filterItems = new ArrayList<String>();
+
 	private TableExport tableExport;
 
 	@PostConstruct
@@ -77,14 +92,11 @@ public class OfferView extends CustomComponent implements BaseView {
 		mainLayout.setMargin(new MarginInfo(true, false, false, false));
 		mainLayout.setSizeFull();
 
-		final TabSheet ts = new TabSheet();
-		ts.setStyleName(Reindeer.TABSHEET_MINIMAL);
-		ts.setSizeFull();
-		mainLayout.addComponent(ts);
-		mainLayout.setExpandRatio(ts, 1);
-
-		ts.addTab(buildPagedTableTab(), "Offer Report");
-		
+		pagedFilterTable = buildPagedFilterTable();
+		mainLayout.setSpacing(true);
+		mainLayout.addComponent(pagedFilterTable);
+		mainLayout.addComponent(pagedFilterTable.createControls(new PagedFilterControlConfig()));
+		mainLayout.setExpandRatio(pagedFilterTable, 1.0f);
 		mainLayout.addComponent(buildActionLayout());
 
 		setSizeFull();
@@ -94,7 +106,6 @@ public class OfferView extends CustomComponent implements BaseView {
 	/**
 	 * 查询和处理数据
 	 */
-	@SuppressWarnings("rawtypes")
 	private void ProcessingData(String fileName) {
 		// 获取所需数据
 		datas = reportService.findMapObj(fileName);
@@ -125,54 +136,78 @@ public class OfferView extends CustomComponent implements BaseView {
 		mainLayout.addComponent(pagedFilterTable.createControls(new PagedFilterControlConfig()));
 		return mainLayout;
 	}
-	
+
 	/**
 	 * 导出按钮
+	 * 
 	 * @return
 	 */
 	private HorizontalLayout buildActionLayout() {
 		HorizontalLayout ActionLayout = new HorizontalLayout();
 		ActionLayout.addStyleName("erp-mb-15");
 		ActionLayout.setWidth("100%");
-		
+
 		Button export = new Button(StringConstants.Export);
 		ActionLayout.addComponent(export);
 		ActionLayout.setComponentAlignment(export, Alignment.MIDDLE_RIGHT);
 		export.addStyleName("erp-btn erp-primary erp-mr-5");
-		
+
 		tableExport = context.getBean(TableExport.class);
 		tableExport.initData("Offer Report", pagedFilterTable);
-		
+
 		FileDownloader xlsxDownloader = new FileDownloader(new StreamResource(tableExport, "Offer_Report.xlsx"));
 		xlsxDownloader.extend(export);
-		
+
 		pagedFilterTable.addValueChangeListener(e -> {
 			ActionLayout.removeAllComponents();
-			
+
 			Button exportBT = new Button(StringConstants.Export);
 			ActionLayout.addComponent(exportBT);
 			ActionLayout.setComponentAlignment(exportBT, Alignment.MIDDLE_RIGHT);
 			exportBT.addStyleName("erp-btn erp-primary erp-mr-5");
-			
+
 			tableExport.clear();
 			tableExport.initData("Offer Report", pagedFilterTable);
-			
+
 			FileDownloader downloader = new FileDownloader(new StreamResource(tableExport, "Offer_Report.xlsx"));
 			downloader.extend(exportBT);
 		});
 		
+		pagedFilterTable.addItemClickListener(new ItemClickListener() {
+
+			@Override
+			public void itemClick(ItemClickEvent event) {
+				if (event.isDoubleClick()) {
+					com.vaadin.data.Item item = event.getItem();
+					String contractId = (String) item.getItemProperty("Ref").getValue();
+					Contract contract = contractService.findByContractId(contractId);
+					if(contract.getStatusId().getStatusName().startsWith("Offer")){
+						UI.getCurrent().getNavigator().navigateTo(IntentionDetail.INTENTION_DETAIL);
+						IntentionDetail view = (IntentionDetail) UI.getCurrent().getNavigator().getCurrentView();
+						view.initData(contract);
+					}else{
+						UI.getCurrent().getNavigator().navigateTo(ContractDetail.CONTRACT_DETAIL);
+						ContractDetail view = (ContractDetail) UI.getCurrent().getNavigator().getCurrentView();
+						view.initData(contract);
+					}
+				}
+
+			}
+		});
+
 		return ActionLayout;
 	}
 
 	private PagedFilterTable<IndexedContainer> buildPagedFilterTable() {
 		PagedFilterTable<IndexedContainer> filterTable = new PagedFilterTable<IndexedContainer>();
-		filterTable.setPageLength(10);
-		filterTable.setWidth("100%");
-
-		filterTable.setFilterDecorator(new OperationFilterDecorator());
-		filterTable.setFilterGenerator(new OperationFilterGenerator());
-
+		Container con = buildContainer();
+		filterTable.addStyleName("erp-table erp-table-striped");
+		filterTable.setSizeFull();
 		filterTable.setFilterBarVisible(true);
+//		filterTable.setFilterDecorator(new OfferFilterDecorator());
+		OfferFilterGenerator ofg = new OfferFilterGenerator();
+		ofg.setFilterItems(filterItems);
+		filterTable.setFilterGenerator(ofg);
 
 		filterTable.setSelectable(true);
 		filterTable.setImmediate(true);
@@ -183,11 +218,10 @@ public class OfferView extends CustomComponent implements BaseView {
 		filterTable.setColumnCollapsingAllowed(true);
 
 		filterTable.setColumnReorderingAllowed(true);
-		filterTable.setContainerDataSource(buildContainer());
+		filterTable.setContainerDataSource(con);
 
 		return filterTable;
 	}
-
 
 	/**
 	 * 处理页面数据部分
@@ -224,12 +258,15 @@ public class OfferView extends CustomComponent implements BaseView {
 									|| dMap.get(cp) instanceof BigDecimal) {
 								cont.getContainerProperty(i, cp).setValue(new BigDecimal(dMap.get(cp).toString()));
 							} else if (dMap.get(cp) instanceof Timestamp) {
-								Date d=new Date(((Timestamp) dMap.get(cp)).getTime());
+								Date d = new Date(((Timestamp) dMap.get(cp)).getTime());
 								cont.getContainerProperty(i, cp).setValue(d);
 							} else if (dMap.get(cp) instanceof Date) {
 								cont.getContainerProperty(i, cp).setValue(dMap.get(cp));
 							} else {
 								cont.getContainerProperty(i, cp).setValue(dMap.get(cp).toString());
+							}
+							if("Ref".equals(cp)){
+								this.filterItems.add(dMap.get(cp).toString());
 							}
 						}
 					}

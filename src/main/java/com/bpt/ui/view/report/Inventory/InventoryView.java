@@ -5,7 +5,6 @@ import java.math.BigDecimal;
 import java.sql.Date;
 import java.sql.Timestamp;
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.Iterator;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -16,25 +15,17 @@ import javax.annotation.PostConstruct;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
-import org.tepi.filtertable.FilterTable;
-import org.tepi.filtertable.FilterTreeTable;
 import org.tepi.filtertable.paged.PagedFilterControlConfig;
 import org.tepi.filtertable.paged.PagedFilterTable;
 
 import com.bpt.service.ReportService;
 import com.bpt.ui.view.BaseView;
-import com.bpt.ui.view.report.OperationFilterDecorator;
-import com.bpt.ui.view.report.OperationFilterGenerator;
 import com.bpt.ui.view.report.ReportView;
 import com.bpt.ui.view.report.export.TableExport;
 import com.constant.StringConstants;
 import com.vaadin.data.Container;
-import com.vaadin.data.Property;
 import com.vaadin.data.Property.ReadOnlyException;
-import com.vaadin.data.Property.ValueChangeEvent;
-import com.vaadin.data.Property.ValueChangeListener;
 import com.vaadin.data.util.IndexedContainer;
-import com.vaadin.navigator.View;
 import com.vaadin.navigator.ViewChangeListener.ViewChangeEvent;
 import com.vaadin.server.FileDownloader;
 import com.vaadin.server.FontAwesome;
@@ -44,14 +35,11 @@ import com.vaadin.spring.annotation.SpringView;
 import com.vaadin.spring.annotation.UIScope;
 import com.vaadin.ui.Alignment;
 import com.vaadin.ui.Button;
-import com.vaadin.ui.CheckBox;
 import com.vaadin.ui.Component;
 import com.vaadin.ui.CustomComponent;
 import com.vaadin.ui.HorizontalLayout;
-import com.vaadin.ui.Label;
 import com.vaadin.ui.TabSheet;
 import com.vaadin.ui.VerticalLayout;
-import com.vaadin.ui.Button.ClickEvent;
 import com.vaadin.ui.CustomTable.RowHeaderMode;
 import com.vaadin.ui.themes.Reindeer;
 
@@ -79,6 +67,10 @@ public class InventoryView extends CustomComponent implements BaseView {
 	private List<Map<String, Object>> datas = null;
 	
 	private TableExport tableExport;
+	/**
+	 * 给过滤器传参
+	 */
+	private List<String> filterItems = new ArrayList<String>();
 
 	@PostConstruct
 	public void OperationView() throws ReadOnlyException, UnsupportedEncodingException {
@@ -90,16 +82,13 @@ public class InventoryView extends CustomComponent implements BaseView {
 		mainLayout.setMargin(new MarginInfo(true, false, false, false));
 		mainLayout.setSizeFull();
 
-		final TabSheet ts = new TabSheet();
-		ts.setStyleName(Reindeer.TABSHEET_MINIMAL);
-		ts.setSizeFull();
-		mainLayout.addComponent(ts);
-		mainLayout.setExpandRatio(ts, 1);
-
-		ts.addTab(buildPagedTableTab(), "Inventory Report");
-		
+		pagedFilterTable = buildPagedFilterTable();
+		mainLayout.setSpacing(true);
+		mainLayout.addComponent(pagedFilterTable);
+		mainLayout.addComponent(pagedFilterTable.createControls(new PagedFilterControlConfig()));
+		mainLayout.setExpandRatio(pagedFilterTable, 1.0f);
 		mainLayout.addComponent(buildActionLayout());
-
+		
 		// setContent(mainLayout);
 		setSizeFull();
 		setCompositionRoot(mainLayout);
@@ -108,7 +97,6 @@ public class InventoryView extends CustomComponent implements BaseView {
 	/**
 	 * 查询和处理数据
 	 */
-	@SuppressWarnings("rawtypes")
 	private void ProcessingData(String fileName) {
 		// 获取所需数据
 		datas = reportService.findMapObj(fileName);
@@ -143,7 +131,6 @@ public class InventoryView extends CustomComponent implements BaseView {
 	 * @throws ReadOnlyException
 	 */
 	private Component buildPagedTableTab() throws ReadOnlyException, UnsupportedEncodingException {
-		/* Create FilterTable */
 		pagedFilterTable = buildPagedFilterTable();
 
 		final VerticalLayout mainLayout = new VerticalLayout();
@@ -151,8 +138,6 @@ public class InventoryView extends CustomComponent implements BaseView {
 		mainLayout.setMargin(true);
 		mainLayout.addComponent(pagedFilterTable);
 		mainLayout.addComponent(pagedFilterTable.createControls(new PagedFilterControlConfig()));
-		// 取消最下面的Show Filters
-		// mainLayout.addComponent(buildButtons(pagedFilterTable));
 		return mainLayout;
 	}
 	
@@ -197,12 +182,14 @@ public class InventoryView extends CustomComponent implements BaseView {
 	private PagedFilterTable<IndexedContainer> buildPagedFilterTable()
 			throws ReadOnlyException, UnsupportedEncodingException {
 		PagedFilterTable<IndexedContainer> filterTable = new PagedFilterTable<IndexedContainer>();
-		filterTable.setPageLength(10);
-		filterTable.setWidth("100%");
+		filterTable.addStyleName("erp-table erp-table-striped");
+		Container con = buildContainer();
 
-		filterTable.setFilterDecorator(new OperationFilterDecorator());
-		filterTable.setFilterGenerator(new OperationFilterGenerator());
-
+//		filterTable.setFilterDecorator(new InventoryFilterDecorator());
+		InventoryFilterGenerator ifg = new InventoryFilterGenerator();
+		ifg.setFilterItems(filterItems);
+		filterTable.setFilterGenerator(ifg);
+		filterTable.setSizeFull();
 		filterTable.setFilterBarVisible(true);
 
 		filterTable.setSelectable(true);
@@ -213,11 +200,8 @@ public class InventoryView extends CustomComponent implements BaseView {
 
 		filterTable.setColumnCollapsingAllowed(true);
 
-		// filterTable.setColumnCollapsed("temp", true);
-
 		filterTable.setColumnReorderingAllowed(true);
-		filterTable.setContainerDataSource(buildContainer());
-		// filterTable.setVisibleColumns(stringTabs);
+		filterTable.setContainerDataSource(con);
 
 		return filterTable;
 	}
@@ -267,6 +251,9 @@ public class InventoryView extends CustomComponent implements BaseView {
 								cont.getContainerProperty(i, cp).setValue(dMap.get(cp));
 							} else {
 								cont.getContainerProperty(i, cp).setValue(dMap.get(cp).toString());
+							}
+							if("BUY_REF".equals(cp)){
+								this.filterItems.add(dMap.get(cp).toString());
 							}
 						}
 					}

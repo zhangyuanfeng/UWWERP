@@ -35,6 +35,8 @@ public class ItemEnum {
 	public Content INV_STATUS_Received = new Content ("Received","Invoice Status");
 	public Content INV_STATUS_Sent = new Content ("Sent","Invoice Status");
 	public Content INV_STATUS_Confirmed = new Content ("Customer Confirmed","Invoice Status");
+	public Content INVOICE_STATUS_APPROVED = new Content("Approved","Invoice Status");
+	public Content INVOICE_STATUS_CANCEL = new Content("Cancel","Invoice Status");
 
 	//Other Cost Type
 	public Content OTHER_COST_TYPE_COMMISSION_FEE = new Content("Commission Fee","Other Cost Type");
@@ -67,6 +69,8 @@ public class ItemEnum {
 	public Content INV_TYPE_FINAL = new Content ("Final Invoice","Invoice Type");
 	public Content INV_TYPE_DEBIT_NOTE= new Content ("Debit Note","Invoice Type");
 	public Content INV_TYPE_CREDIT_NOTE = new Content ("Credit Note","Invoice Type");
+	public Content INV_TYPE_FREIGHT_ADJUSTMENT = new Content ("Freight Adjustment","Invoice Type");
+	public Content INV_TYPE_COMMERCIAL_INVOICE = new Content ("Commercial Invoice","Invoice Type");
 	
 	public Content PRICE_COMPONENT_TYPE_QUANTITY_COMPONENT = new Content ("Quantity Component","Price Component Type");
 	
@@ -82,6 +86,16 @@ public class ItemEnum {
 	public Content LOI = new Content ("LOI", "Contract Event");
 	public Content CONTRACT_CREATE = new Content ("Contract Create", "Contract Event");
 
+	//Cost Status
+	public Content COST_STATUS_DRAFT = new Content ("Draft", "Cost Status");
+	public Content COST_STATUS_PENDING_APPROVAL = new Content ("Pending Approval", "Cost Status");
+	public Content COST_STATUS_CONFIRM = new Content ("Confirm", "Cost Status");
+	public Content COST_STATUS_REJECTED = new Content ("Rejected", "Cost Status");
+	public Content COST_STATUS_CANCEL = new Content ("Cancel", "Cost Status");
+	
+	//NoticeDebet Status
+	public Content NOTICE_DEBET_STATUS_DELETED = new Content ("Deleted", "NoticeDebet Status");
+	public Content NOTICE_DEBET_STATUS_CREATED = new Content ("Created", "NoticeDebet Status");
 	
 	// L/C Status
 	public Content LC_BANK_CANCEL = new Content ("Cancel", "L/C Status");
@@ -139,8 +153,7 @@ public class ItemEnum {
 
 
 	
-	// Invoice Status
-	public Content INVOICE_STATUS_APPROVED = new Content("Approved","Invoice Status");
+
 	
 	// Contract Role
 	public Content CONTRACT_ROLE_SELLER = new Content("Sell","Contract Role");

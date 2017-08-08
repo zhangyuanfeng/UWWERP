@@ -55,7 +55,7 @@ public class ConfirmPaymentView extends CustomComponent implements BaseView {
 		mainLayout.addComponent(tabSheet);
 
 		confirmPaymentSearch = context.getBean(ConfirmPaymentSearch.class,ConfirmPaymentView.this);
-		tabSheet.addTab(confirmPaymentSearch, StringConstants.Confirm_Payment_Book);
+		tabSheet.addTab(confirmPaymentSearch, StringConstants.Fund_Received);
 		
 		setSizeFull();
 		setCompositionRoot(mainLayout);
@@ -78,7 +78,7 @@ public class ConfirmPaymentView extends CustomComponent implements BaseView {
 
 	@Override
 	public String getPathName() {
-		return StringConstants.Confirm_Payment_Book;
+		return "Fund Received Book";
 	}
 
 	@Override

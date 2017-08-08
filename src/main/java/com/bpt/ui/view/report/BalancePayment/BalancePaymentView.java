@@ -14,22 +14,15 @@ import javax.annotation.PostConstruct;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
-import org.tepi.filtertable.FilterTable;
-import org.tepi.filtertable.FilterTreeTable;
 import org.tepi.filtertable.paged.PagedFilterControlConfig;
 import org.tepi.filtertable.paged.PagedFilterTable;
 
 import com.bpt.service.ReportService;
 import com.bpt.ui.view.BaseView;
-import com.bpt.ui.view.report.OperationFilterDecorator;
-import com.bpt.ui.view.report.OperationFilterGenerator;
 import com.bpt.ui.view.report.ReportView;
 import com.bpt.ui.view.report.export.TableExport;
 import com.constant.StringConstants;
 import com.vaadin.data.Container;
-import com.vaadin.data.Property;
-import com.vaadin.data.Property.ValueChangeEvent;
-import com.vaadin.data.Property.ValueChangeListener;
 import com.vaadin.data.util.IndexedContainer;
 import com.vaadin.navigator.ViewChangeListener.ViewChangeEvent;
 import com.vaadin.server.FileDownloader;
@@ -40,13 +33,10 @@ import com.vaadin.spring.annotation.SpringView;
 import com.vaadin.spring.annotation.UIScope;
 import com.vaadin.ui.Alignment;
 import com.vaadin.ui.Button;
-import com.vaadin.ui.Button.ClickEvent;
-import com.vaadin.ui.CheckBox;
 import com.vaadin.ui.Component;
 import com.vaadin.ui.CustomComponent;
 import com.vaadin.ui.CustomTable.RowHeaderMode;
 import com.vaadin.ui.HorizontalLayout;
-import com.vaadin.ui.Label;
 import com.vaadin.ui.TabSheet;
 import com.vaadin.ui.VerticalLayout;
 import com.vaadin.ui.themes.Reindeer;
@@ -66,12 +56,7 @@ public class BalancePaymentView extends CustomComponent implements BaseView {
 	/**
 	 * 列名
 	 */
-	// private List<String> tabs = null;
 	private Map<String, Object> tabsMap = new LinkedHashMap<String, Object>();
-	/**
-	 * 需要传给filterTable.setVisibleColumns的数组
-	 */
-	private String[] stringTabs = null;
 
 	/**
 	 * 数据集合
@@ -89,15 +74,13 @@ public class BalancePaymentView extends CustomComponent implements BaseView {
 		VerticalLayout mainLayout = new VerticalLayout();
 		mainLayout.setMargin(new MarginInfo(true, false, false, false));
 		mainLayout.setSizeFull();
-
-		final TabSheet ts = new TabSheet();
-		ts.setStyleName(Reindeer.TABSHEET_MINIMAL);
-		ts.setSizeFull();
-		mainLayout.addComponent(ts);
-		mainLayout.setExpandRatio(ts, 1);
-
-		ts.addTab(buildPagedTableTab(), "BalancePayment Report");
 		
+		pagedFilterTable = buildPagedFilterTable();
+		mainLayout.setSpacing(true);
+		mainLayout.addComponent(pagedFilterTable);
+		mainLayout.addComponent(pagedFilterTable.createControls(new PagedFilterControlConfig()));
+		mainLayout.setExpandRatio(pagedFilterTable, 1.0f);
+		mainLayout.addComponent(buildActionLayout());
 		mainLayout.addComponent(buildActionLayout());
 		
 		// setContent(mainLayout);
@@ -108,28 +91,10 @@ public class BalancePaymentView extends CustomComponent implements BaseView {
 	/**
 	 * 查询和处理数据
 	 */
-	@SuppressWarnings("rawtypes")
 	private void ProcessingData(String fileName) {
 		// 获取所需数据
 		datas = reportService.findMapObj(fileName);
 		// 处理数据 获得所有列名
-		// tabs = new ArrayList<String>();
-		// if (datas != null) {
-		// for (Map<String, Object> map : datas) {
-		// Iterator<?> iter = map.entrySet().iterator();
-		// while (iter.hasNext()) {
-		// Map.Entry entry = (Map.Entry) iter.next();
-		// Object key = entry.getKey();
-		// Object val = entry.getValue();
-		// tabs.add(key.toString());
-		// }
-		// break;
-		// }
-		// }
-		// 需要传给filterTable.setVisibleColumns的数组
-		// if (tabs != null && tabs.size() > 0) {
-		// stringTabs = (String[]) tabs.toArray(new String[tabs.size()]);
-		// }
 		tabsMap.put("RESOURCE_REF", String.class.getName());
 		tabsMap.put("IMPORT&EXPORT", String.class.getName());
 		tabsMap.put("VESSEL_NAME", String.class.getName());
@@ -208,14 +173,9 @@ public class BalancePaymentView extends CustomComponent implements BaseView {
 
 	private PagedFilterTable<IndexedContainer> buildPagedFilterTable() {
 		PagedFilterTable<IndexedContainer> filterTable = new PagedFilterTable<IndexedContainer>();
-		filterTable.setPageLength(10);
-		filterTable.setWidth("100%");
-
-		filterTable.setFilterDecorator(new OperationFilterDecorator());
-		filterTable.setFilterGenerator(new OperationFilterGenerator());
-
+		filterTable.addStyleName("erp-table erp-table-striped");
 		filterTable.setFilterBarVisible(true);
-
+		filterTable.setSizeFull();
 		filterTable.setSelectable(true);
 		filterTable.setImmediate(true);
 		filterTable.setMultiSelect(true);
@@ -224,11 +184,8 @@ public class BalancePaymentView extends CustomComponent implements BaseView {
 
 		filterTable.setColumnCollapsingAllowed(true);
 
-		// filterTable.setColumnCollapsed("temp", true);
-
 		filterTable.setColumnReorderingAllowed(true);
 		filterTable.setContainerDataSource(buildContainer());
-		// filterTable.setVisibleColumns(stringTabs);
 
 		return filterTable;
 	}
@@ -285,21 +242,6 @@ public class BalancePaymentView extends CustomComponent implements BaseView {
 			}
 		}
 		return cont;
-	}
-
-
-	private Component createToggle(final FilterTreeTable relatedFilterTable, final Object propId) {
-		CheckBox toggle = new CheckBox(propId.toString());
-		toggle.setValue(relatedFilterTable.isFilterFieldVisible(propId));
-		toggle.setImmediate(true);
-		toggle.addValueChangeListener(new Property.ValueChangeListener() {
-
-			@Override
-			public void valueChange(ValueChangeEvent event) {
-				relatedFilterTable.setFilterFieldVisible(propId, !relatedFilterTable.isFilterFieldVisible(propId));
-			}
-		});
-		return toggle;
 	}
 
 	@Override

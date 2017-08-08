@@ -14,10 +14,12 @@ import org.tepi.filtertable.paged.PagedFilterTable;
 import com.bpt.entity.NoticeDebet;
 import com.bpt.service.NoticeDebetSearchService;
 import com.bpt.service.NoticeDebetService;
+import com.bpt.ui.component.MessageBox;
 import com.bpt.ui.view.physical.noticeofdebet.AddNoticeDebetWindow;
 import com.bpt.ui.view.physical.noticeofdebet.BrowseNoicedebetWindow;
 import com.bpt.ui.view.physical.noticeofdebet.NoticeDebetDecorator;
 import com.bpt.ui.view.physical.noticeofdebet.NoticeDebetView;
+import com.constant.ItemEnum;
 import com.constant.StringConstants;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.data.util.IndexedContainer;
@@ -32,6 +34,8 @@ import com.vaadin.ui.HorizontalLayout;
 import com.vaadin.ui.Label;
 import com.vaadin.ui.UI;
 import com.vaadin.ui.VerticalLayout;
+import com.vaadin.ui.Button.ClickEvent;
+import com.vaadin.ui.Button.ClickListener;
 
 @SuppressWarnings("serial")
 @Component
@@ -44,10 +48,10 @@ public class NoticeDebetSearch extends CustomComponent {
 	private NoticeDebetSearchService noticeDebetSearchService;
 
 	private NoticeDebetView noticeDebetView;
-	
+
 	@Autowired
 	private NoticeDebetService noticeDebetService;
-	
+
 	private Button addDebitNotice;
 
 	private BeanItemContainer<NoticeDebetResponse> container;
@@ -63,10 +67,10 @@ public class NoticeDebetSearch extends CustomComponent {
 	}
 
 	private void initEvent() {
-		addDebitNotice.addClickListener(e->{
-			AddNoticeDebetWindow window=context.getBean(AddNoticeDebetWindow.class);
-			UI.getCurrent().addWindow(window);			
-		});		
+		addDebitNotice.addClickListener(e -> {
+			AddNoticeDebetWindow window = context.getBean(AddNoticeDebetWindow.class);
+			UI.getCurrent().addWindow(window);
+		});
 	}
 
 	public void updateData() {
@@ -99,12 +103,12 @@ public class NoticeDebetSearch extends CustomComponent {
 		// 工具条布局
 		CssLayout mainLayout = new CssLayout();
 		mainLayout.setWidth("100%");
-		
+
 		addDebitNotice = new Button(StringConstants.Add_Debet_Notice);
 		addDebitNotice.setIcon(FontAwesome.PLUS);
 		addDebitNotice.addStyleName("erp-btn erp-primary erp-pull-right");
 		mainLayout.addComponent(addDebitNotice);
-		
+
 		return mainLayout;
 	}
 
@@ -123,7 +127,7 @@ public class NoticeDebetSearch extends CustomComponent {
 		table.setColumnCollapsingAllowed(true);
 
 		table.setFilterDecorator(new NoticeDebetDecorator());
-		
+
 		SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
 		table.addGeneratedColumn("noticeDate", new ColumnGenerator() {
 			@Override
@@ -141,19 +145,49 @@ public class NoticeDebetSearch extends CustomComponent {
 			@Override
 			public Object generateCell(CustomTable source, Object itemId, Object columnId) {
 				NoticeDebetResponse noticeDebetResponse = (NoticeDebetResponse) itemId;
-                HorizontalLayout btnLayout=new HorizontalLayout();
-                Button browseBtn=new Button(StringConstants.Browse);
-                browseBtn.addStyleName("link erp-txt-blue");
-                btnLayout.addComponent(browseBtn);
-                browseBtn.addClickListener(e->{
-                    BrowseNoicedebetWindow window =context.getBean(BrowseNoicedebetWindow.class);
-                    NoticeDebet noticeDebet = noticeDebetService.findById(noticeDebetResponse.getDebetNoticeId());
-                    window.initData(noticeDebet);
-                    UI.getCurrent().addWindow(window);
-                });
-                
-                return btnLayout;			
-               	}
+				HorizontalLayout btnLayout = new HorizontalLayout();
+				Button browseBtn = new Button(StringConstants.Browse);
+				browseBtn.addStyleName("link erp-txt-blue");
+				btnLayout.addComponent(browseBtn);
+				browseBtn.addClickListener(e -> {
+					BrowseNoicedebetWindow window = context.getBean(BrowseNoicedebetWindow.class);
+					NoticeDebet noticeDebet = noticeDebetService.findById(noticeDebetResponse.getDebetNoticeId());
+					window.initData(noticeDebet);
+					UI.getCurrent().addWindow(window);
+				});
+
+				Button deletedBtn = new Button(StringConstants.DELETED);
+				deletedBtn.addStyleName("link erp-txt-blue");
+				btnLayout.addComponent(deletedBtn);
+				deletedBtn.addClickListener(e -> {
+
+					MessageBox box = new MessageBox();
+					box.setBtnConfirmIcon();
+					box.setInfo("Do you want to delete this NoticeDebet?");
+					box.setYesBtnEvent(new ClickListener() {
+						@Override
+						public void buttonClick(ClickEvent event) {
+							// 保存的提示确认框
+							NoticeDebet noticeDebet = noticeDebetService
+									.findById(noticeDebetResponse.getDebetNoticeId());
+							noticeDebet.setStatus(ItemEnum.getInstance().NOTICE_DEBET_STATUS_DELETED.getItem());
+							noticeDebetService.save(noticeDebet);
+							box.close();
+							updateData();
+						};
+					});
+					box.setNoBtnEvent(new ClickListener() {
+						
+						@Override
+						public void buttonClick(ClickEvent event) {
+							box.close();
+						}
+					});
+					UI.getCurrent().addWindow(box);
+				});
+
+				return btnLayout;
+			}
 		});
 
 		container = new BeanItemContainer<>(NoticeDebetResponse.class);

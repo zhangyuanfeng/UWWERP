@@ -606,7 +606,7 @@ public class LCAmendWindow extends Window implements AddLC {
 			lc.setPartialShipmentAllowed((String) PartialShipmentAllowedValue.getValue());
 			lc.setTranshipmentAllowed((String) TranshipmentAllowedValue.getValue());			
 			lc.setLcAmountCalculation(LCAmountCalculationValue.getValue());
-			if (AnnualInterestRateValue.getValue() != null )
+			if (!AnnualInterestRateValue.getValue().isEmpty())
 				lc.setAnnualInterestRate(new BigDecimal(AnnualInterestRateValue.getValue()));
 			lc.setLcReference(LCReferenceValue.getValue());
 			lc.setLcShortDesc(LCDescValue.getValue());

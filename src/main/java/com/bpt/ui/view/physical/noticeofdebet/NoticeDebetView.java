@@ -25,8 +25,6 @@ public class NoticeDebetView extends CustomComponent implements BaseView {
 
 	public final static String NOTICEDEBET_VIEW = "noticeDebet";
 
-	private BeanItemContainer<NoticeDebet> noticeDebetContainer;
-
 	@Autowired
 	private ApplicationContext context;
 	@Autowired
@@ -61,8 +59,7 @@ public class NoticeDebetView extends CustomComponent implements BaseView {
 
 	// 刷新
 	public void refresh() {
-		noticeDebetContainer.removeAllItems();
-		noticeDebetContainer.addAll(noticeDebetService.findAll());
+		noticeDebetSearch.updateData();
 	}
 
 	public void initData() {
@@ -76,7 +73,7 @@ public class NoticeDebetView extends CustomComponent implements BaseView {
 
 	@Override
 	public String getPathName() {
-		return StringConstants.Notice_Debet_Book;
+		return "Issued DN Book";
 	}
 
 	@Override

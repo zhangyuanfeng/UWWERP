@@ -13,6 +13,7 @@ import org.springframework.util.ObjectUtils;
 import com.bpt.entity.Ladingbill;
 import com.bpt.entity.Loi;
 import com.bpt.util.NumberUtils;
+import com.bpt.util.StringUtils;
 
 @Component
 @Scope("prototype")
@@ -58,7 +59,7 @@ public class FMGLOIBL extends LoiTemplate {
 				main.put("${blRef}", bl.getBlRef());
 				
 				main.put("${issueDate}", bl.getIssueDate() == null ? "" : dateFormat.format(bl.getIssueDate()));
-				main.put("${loadingPort}", bl.getLoadingPort() == null ? "" : bl.getLoadingPort().getName());
+				main.put("${issuedPlace}", StringUtils.ObjectToString(bl.getIssuedPlace()).toUpperCase());
 			}
 		}
 		

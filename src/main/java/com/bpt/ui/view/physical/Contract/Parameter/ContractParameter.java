@@ -99,25 +99,34 @@ public class ContractParameter extends CustomComponent {
 		initUI();
 		initEvent();
 	}
+	
+	public void save(){
+		for (ResourceComponent rresourceComponent : resourceComponents) {
+			if (rresourceComponent.getValue() == null) {
+				rresourceComponent.setValue(new BigDecimal("0"));
+			}
+			resourceComponentService.save(rresourceComponent);
+		}
+	}
 
 	private void initEvent() {
 		// 保存
 		save.addClickListener(e -> {
-
 			for (ResourceComponent rresourceComponent : resourceComponents) {
 				if (rresourceComponent.getValue() == null) {
 					rresourceComponent.setValue(new BigDecimal("0"));
 				}
 				resourceComponentService.save(rresourceComponent);
 			}
-			NotificationUtil.success("Contract Parameter has saved!");
+			resourceParameter.save();
+			NotificationUtil.success("Resource Parameter has saved!");
 			resourceParameter.initData(resource);
 		});
 		// 新增
 		addOneRow.addClickListener(e -> {
 			isUpdating = true;
 			ResourceComponent resourceComponent = new ResourceComponent();
-			resourceComponent.setComponentName(StringConstants.Contract_Value);
+			resourceComponent.setComponentValueStage(StringConstants.Contract_Value);
 			resourceComponent.setEvent(contractShipEvent);
 			resourceComponent.setContractresource(resource);
 			resourceComponent.setValue(new BigDecimal("0"));

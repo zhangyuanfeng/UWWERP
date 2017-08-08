@@ -13,12 +13,15 @@ import java.util.Map;
 import java.util.Map.Entry;
 import java.util.Set;
 import java.util.UUID;
+
 import javax.annotation.PostConstruct;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
 import org.springframework.util.ObjectUtils;
+
 import com.bpt.configure.FtpHelper;
 import com.bpt.configure.FtpSource;
 import com.bpt.entity.BLMapping;
@@ -34,6 +37,7 @@ import com.bpt.entity.Port;
 import com.bpt.entity.PriceIndex;
 import com.bpt.entity.ResourceComponent;
 import com.bpt.entity.Ship;
+import com.bpt.entity.User;
 import com.bpt.service.BLMappingService;
 import com.bpt.service.BLResourceMappingService;
 import com.bpt.service.BillLadingService;
@@ -50,6 +54,7 @@ import com.bpt.ui.view.physical.Contract.MainDetail.template.ContractWordTemplat
 import com.bpt.util.FileUtil;
 import com.bpt.util.FtpFileReceiver;
 import com.bpt.util.NotificationUtil;
+import com.bpt.util.StringUtils;
 import com.constant.ItemConstants;
 import com.constant.StringConstants;
 import com.vaadin.data.util.BeanItemContainer;
@@ -57,6 +62,8 @@ import com.vaadin.data.validator.RegexpValidator;
 import com.vaadin.server.FileDownloader;
 import com.vaadin.server.FontAwesome;
 import com.vaadin.server.StreamResource;
+import com.vaadin.server.VaadinSession;
+import com.vaadin.ui.AbstractSelect.ItemCaptionMode;
 import com.vaadin.ui.Button;
 import com.vaadin.ui.ComboBox;
 import com.vaadin.ui.DateField;
@@ -65,15 +72,14 @@ import com.vaadin.ui.HorizontalLayout;
 import com.vaadin.ui.Label;
 import com.vaadin.ui.Panel;
 import com.vaadin.ui.Table;
+import com.vaadin.ui.Table.ColumnGenerator;
 import com.vaadin.ui.TextField;
 import com.vaadin.ui.UI;
 import com.vaadin.ui.Upload;
-import com.vaadin.ui.VerticalLayout;
-import com.vaadin.ui.Window;
-import com.vaadin.ui.AbstractSelect.ItemCaptionMode;
-import com.vaadin.ui.Table.ColumnGenerator;
 import com.vaadin.ui.Upload.SucceededEvent;
 import com.vaadin.ui.Upload.SucceededListener;
+import com.vaadin.ui.VerticalLayout;
+import com.vaadin.ui.Window;
 
 @SuppressWarnings("serial")
 @Component
@@ -170,6 +176,7 @@ public class EditLoadingQuantityWindow extends Window implements LadingbillSelec
 					BLResourceMapping mapping = new BLResourceMapping();
 					Ladingbill ladingbill = new Ladingbill();
 					ladingbill.setIssueDate(bm.getBl().getIssueDate());
+					ladingbill.setIssuedPlace(StringUtils.ObjectToString(bm.getBl().getIssuedPlace()));
 					ladingbill.setLoadingPort((Port) portOfLoadingValue.getValue());
 					mapping.setBl(ladingbill);
 					mapping.setContractResource(resource);
@@ -197,6 +204,12 @@ public class EditLoadingQuantityWindow extends Window implements LadingbillSelec
 				ContractEventFile contractEventFile = new ContractEventFile();
 				contractEventFile.setFileName(receiver.getOldName());
 				contractEventFile.setFileLocation(receiver.getNewName());
+				contractEventFile.setEventLinkType("Contract");
+				if (contractShipmentEvent.getContract() != null) {
+					contractEventFile.setEventLinkId(contractShipmentEvent.getContract().getId());
+				}
+				contractEventFile.setUploadTime(new Date());
+				contractEventFile.setUpLoadUser(getCurrentUser());
 				if (!contractEventFile.getFileName().equals("") && contractEventFile.getFileName() != null) {
 
 					ftpHelper.storeFile(receiver.getNewName(),
@@ -246,7 +259,17 @@ public class EditLoadingQuantityWindow extends Window implements LadingbillSelec
 			ContractEventFile contractEventFile = new ContractEventFile();
 			contractEventFile.setFileLocation(newFilename);
 			contractEventFile.setFileDescription("模版生成文件");
-			contractEventFile.setFileName(newFilename);
+			String contractId = "";
+			if (contractShipmentEvent.getContract() != null) {
+				contractId = contractShipmentEvent.getContract().getContractId() + "_";
+				
+				contractEventFile.setEventLinkId(contractShipmentEvent.getContract().getId());
+			}
+			contractEventFile.setFileName(contractId + newFilename);
+			contractEventFile.setEventLinkType("Contract");
+			contractEventFile.setUploadTime(new Date());
+			contractEventFile.setUpLoadUser(getCurrentUser());
+			
 			contractEventFileList.add(contractEventFile);
 
 			contractEventFileContainer.removeAllItems();
@@ -263,7 +286,14 @@ public class EditLoadingQuantityWindow extends Window implements LadingbillSelec
 		portOfDischargeContainer.addAll(ports);
 
 		// 初始化合同模版
-		fileTemplateContainer.addAll(fileTemplateService.findAll());
+		List<FileTemplate> fileTemplateList = fileTemplateService.findAll();
+		fileTemplateContainer.addAll(fileTemplateList);
+		
+		for (FileTemplate tmp : fileTemplateList) {
+			if (tmp.getPath().startsWith("Cert")) {
+				fileTemplateContainer.removeItem(tmp);
+			}
+		}
 
 		// FTP文件处理器
 		ftpHelper = context.getBean(FtpHelper.class, "/ERP/EventFile/");
@@ -314,10 +344,12 @@ public class EditLoadingQuantityWindow extends Window implements LadingbillSelec
 		// 左侧录入信息
 		VerticalLayout infoLayout = buildInfoLayout();
 		mainLayout.addComponent(infoLayout);
+		mainLayout.setExpandRatio(infoLayout, 2.0f);
 
 		// 右侧附件信息
 		VerticalLayout fileLayout = buildFileLayout();
 		mainLayout.addComponent(fileLayout);
+		mainLayout.setExpandRatio(fileLayout, 1.0f);
 
 		return mainLayout;
 	}
@@ -350,6 +382,7 @@ public class EditLoadingQuantityWindow extends Window implements LadingbillSelec
 		table.setColumnHeader("sourceBLRef", StringConstants.Source_BL_NO);
 		table.setColumnHeader("blRef", StringConstants.BL_NO);
 		table.setColumnHeader("issueDate", StringConstants.BL_Date);
+		table.setColumnHeader("issuedPlace", StringConstants.BL_Issued_Place);
 		table.setColumnHeader("weight", StringConstants.Load_Qty);
 		table.setColumnHeader("action", StringConstants.ACTION);
 
@@ -430,6 +463,28 @@ public class EditLoadingQuantityWindow extends Window implements LadingbillSelec
 				return issueDateValue;
 			}
 		});
+		
+		table.addGeneratedColumn("issuedPlace", new ColumnGenerator() {
+
+			@Override
+			public Object generateCell(Table source, Object itemId, Object columnId) {
+				BLResourceMapping mapping = (BLResourceMapping) itemId;
+				Ladingbill ladingbill = mapping.getBl();
+				TextField placeValue = new TextField();
+				placeValue.setWidth("150px");
+				if (ladingbill.getIssuedPlace() != null) {
+					placeValue.setValue(ladingbill.getIssuedPlace());
+				}
+				placeValue.addValueChangeListener(e -> {
+					if (!placeValue.getValue().equals(""))
+						ladingbill.setIssuedPlace(placeValue.getValue());
+					else
+						ladingbill.setIssuedPlace(null);
+				});
+				
+				return placeValue;
+			}
+		});
 
 		// 提单量
 		table.addGeneratedColumn("weight", new ColumnGenerator() {
@@ -496,7 +551,7 @@ public class EditLoadingQuantityWindow extends Window implements LadingbillSelec
 				//				}
 			}
 		});
-		table.setVisibleColumns("lotNo", "sourceBLRef", "blRef", "issueDate", "weight", "action");
+		table.setVisibleColumns("lotNo", "sourceBLRef", "blRef", "issueDate", "issuedPlace", "weight", "action");
 
 		return table;
 	}
@@ -892,10 +947,10 @@ public class EditLoadingQuantityWindow extends Window implements LadingbillSelec
 				if(!bill.getBlRef().equals(oldBill.getBlRef())){
 					List<ResourceComponent> componentList = resourceComponentService.findByBl(oldBill);
 					for(ResourceComponent component : componentList){
-						String oldName = component.getComponentName();
+						String oldName = component.getComponentValueStage();
 						if(oldName.indexOf("|") > 0){
 							String newName = bill.getBlRef() + oldName.substring(oldName.indexOf("|"));
-							component.setComponentName(newName);
+							component.setComponentValueStage(newName);
 							resourceComponentService.save(component);
 						}
 					}
@@ -921,7 +976,7 @@ public class EditLoadingQuantityWindow extends Window implements LadingbillSelec
 					 mapping.getContractResource(), bill, null, priceComponent,null);
 			
 			if(resourcecomponent!=null){
-				resourcecomponent.setComponentName(bill.getBlRef()+"|Load|"+bill.getLoadingPort().getName());
+				resourcecomponent.setComponentValueStage(bill.getBlRef()+"|Load|"+bill.getLoadingPort().getName());
 				resourcecomponent.setValue(bill.getWeight());
 				resourceComponentService.save(resourcecomponent);
 			}else{
@@ -929,7 +984,7 @@ public class EditLoadingQuantityWindow extends Window implements LadingbillSelec
 				newresourcecomponentEvent.setContractresource(mapping.getContractResource());
 				newresourcecomponentEvent.setPriceComponent(priceComponent);
 				newresourcecomponentEvent.setBl(bill);
-				newresourcecomponentEvent.setComponentName(bill.getBlRef()+"|Load|"+bill.getLoadingPort().getName());
+				newresourcecomponentEvent.setComponentValueStage(bill.getBlRef()+"|Load|"+bill.getLoadingPort().getName());
 				newresourcecomponentEvent.setValue(bill.getWeight());
 				resourceComponentService.save(newresourcecomponentEvent);
 			}
@@ -972,6 +1027,7 @@ public class EditLoadingQuantityWindow extends Window implements LadingbillSelec
 				// 新建
 				child.setWeight(value);
 				child.setIssueDate(bm.getBl().getIssueDate());
+				child.setIssuedPlace(StringUtils.ObjectToString(bm.getBl().getIssuedPlace()));
 			}else{
 				// 新建
 				child.setWeight(value);
@@ -1009,6 +1065,11 @@ public class EditLoadingQuantityWindow extends Window implements LadingbillSelec
 		for (BLResourceMapping mapping : bLResourceMappings) {
 			if (mapping.getBl() == null)
 				continue;
+			
+			if (StringUtils.isTrimEmpty(mapping.getBl().getIssuedPlace())) {
+				NotificationUtil.error("The BL Issued Place can not be null.");
+				return false;
+			}
 
 			Ladingbill bl = mapping.getBl();
 			
@@ -1062,5 +1123,9 @@ public class EditLoadingQuantityWindow extends Window implements LadingbillSelec
 		}
 
 		return true;
+	}
+	
+	private User getCurrentUser() {
+		return (User) VaadinSession.getCurrent().getAttribute(User.class.getName());
 	}
 }

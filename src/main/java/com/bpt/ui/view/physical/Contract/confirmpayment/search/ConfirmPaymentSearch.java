@@ -9,11 +9,11 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
-import org.tepi.filtertable.paged.PagedFilterTable;
-
+import org.tepi.filtertable.paged.PagedFilterControlConfig;
 import com.bpt.entity.ContractPayment;
 import com.bpt.service.ConfirmPaymentSearchService;
 import com.bpt.service.ContractPaymentService;
+import com.bpt.ui.component.ErpPagedFilterTable;
 import com.bpt.ui.view.physical.Contract.Payment.PaymentDecorator;
 import com.bpt.ui.view.physical.Contract.confirmpayment.ConfirmPaymentView;
 import com.bpt.ui.view.physical.Contract.confirmpayment.ConfirmPaymentWindow;
@@ -46,6 +46,8 @@ public class ConfirmPaymentSearch extends CustomComponent {
 	private BeanItemContainer<ConfirmPaymentResponse> container;
 	private ConfirmPaymentRequest confirmPaymentRequest = new ConfirmPaymentRequest();
 
+	private ErpPagedFilterTable<IndexedContainer> table;
+
 	public ConfirmPaymentSearch(ConfirmPaymentView confirmPaymentView) {
 		this.confirmPaymentView = confirmPaymentView;
 	}
@@ -77,14 +79,17 @@ public class ConfirmPaymentSearch extends CustomComponent {
 		setCompositionRoot(mainLayout);
 
 		// 表格
-		PagedFilterTable<IndexedContainer> table = buildPagedFilterTable();
+		table = buildPagedFilterTable();
 		mainLayout.addComponent(table);
+		mainLayout.addComponent(table.createControls(new PagedFilterControlConfig()));
 		mainLayout.setExpandRatio(table, 1.0f);
 
 	}
 
-	private PagedFilterTable<IndexedContainer> buildPagedFilterTable() {
-		PagedFilterTable<IndexedContainer> table = new PagedFilterTable<IndexedContainer>();
+	private ErpPagedFilterTable<IndexedContainer> buildPagedFilterTable() {
+		table = new ErpPagedFilterTable<IndexedContainer>();
+
+		table.setWidth("100%");
 		table.setSizeFull();
 		table.setFilterBarVisible(true);
 		table.addStyleName("erp-table erp-table-striped");
@@ -97,7 +102,7 @@ public class ConfirmPaymentSearch extends CustomComponent {
 		table.setColumnReorderingAllowed(true);
 		table.setColumnCollapsingAllowed(true);
 		table.setFilterDecorator(new PaymentDecorator());
-		
+
 		SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
 		table.addGeneratedColumn("paymentDate", new ColumnGenerator() {
 			@Override
@@ -139,20 +144,21 @@ public class ConfirmPaymentSearch extends CustomComponent {
 		table.setColumnHeader("paymentRef", StringConstants.Payment_Ref);
 		table.setColumnHeader("counterParty", StringConstants.COUNTER_PARTY);
 		table.setColumnHeader("paymentTerm", StringConstants.Payment_Terms);
+		table.setColumnHeader("invoiceType", StringConstants.Invoice_Type);
 		table.setColumnHeader("amount", StringConstants.AMOUNT);
 		table.setColumnHeader("currency", StringConstants.Currency);
 		table.setColumnHeader("paymentRole", StringConstants.Payment_Role);
 		table.setColumnHeader("bank", StringConstants.Bank);
 		table.setColumnHeader("accountNo", StringConstants.USER_ACCOUNT);
-		table.setColumnHeader("contractRef", StringConstants.CONTRACT_REFERENCE);
+		table.setColumnHeader("resourceRef", StringConstants.RESOURCE_REF);
 		table.setColumnHeader("paymentDate", StringConstants.Payment_Date);
 		table.setColumnHeader("creatDate", StringConstants.Creat_Date);
 		table.setColumnHeader("creatBy", StringConstants.Creat_By);
 		table.setColumnHeader("action", StringConstants.ACTION);
 
 		// 控制排序和字段
-		table.setVisibleColumns("paymentRef", "counterParty", "paymentTerm", "amount", "currency", "paymentRole",
-				"bank", "accountNo", "contractRef", "paymentDate", "creatDate", "creatBy", "action");
+		table.setVisibleColumns("paymentRef", "paymentTerm", "amount", "currency", "paymentRole", "bank", "accountNo",
+				"resourceRef", "paymentDate", "creatDate", "creatBy", "action");
 
 		return table;
 	}

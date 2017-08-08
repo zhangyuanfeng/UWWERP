@@ -987,7 +987,7 @@ public class AddPostContractResourceWindow extends Window{
 					resourcecomponent.setEvent(contractShipEvent);
 					resourcecomponent.setPriceComponent(typicalValue.getPriceComponent());
 					resourcecomponent.setValue(NumberUtils.toBigDecimal(typicalValue.getStandardValue()));
-					resourcecomponent.setComponentName("Contract Value");
+					resourcecomponent.setComponentValueStage("Contract Value");
 					resourceComponentService.save(resourcecomponent);
 					if (typicalValue.getPriceComponent().getId() == ItemConstants.PRICE_INDEX_Moisture) {
 					//	water = true;
@@ -1018,7 +1018,7 @@ public class AddPostContractResourceWindow extends Window{
 							.multiply(DMTValue).divide(new BigDecimal(100), 5, BigDecimal.ROUND_HALF_UP);
 					resourcecomponentDMT.setMinValue(minValue);
 					
-					resourcecomponentDMT.setComponentName("Contract Value");
+					resourcecomponentDMT.setComponentValueStage("Contract Value");
 					resourceComponentService.save(resourcecomponentDMT);
 
 					BigDecimal dry = new BigDecimal(100).subtract(waterValue);
@@ -1031,7 +1031,7 @@ public class AddPostContractResourceWindow extends Window{
 					resourcecomponentWMT.setEvent(contractShipEvent);
 					resourcecomponentWMT.setPriceComponent(WMT);
 					resourcecomponentWMT.setValue(WMTValue);
-					resourcecomponentWMT.setComponentName("Contract Value");
+					resourcecomponentWMT.setComponentValueStage("Contract Value");
 					
 					maxValue = new BigDecimal(100).add(resourceItem.getTolerancePlus())
 							.multiply(WMTValue).divide(new BigDecimal(100), 5, BigDecimal.ROUND_HALF_UP);
@@ -1063,7 +1063,7 @@ public class AddPostContractResourceWindow extends Window{
 							.divide(new BigDecimal(100), 5, BigDecimal.ROUND_HALF_UP);
 					
 					resourcecomponentDMT.setValue(DMTValue);
-					resourcecomponentDMT.setComponentName("Contract Value");
+					resourcecomponentDMT.setComponentValueStage("Contract Value");
 					
 					BigDecimal maxValue = new BigDecimal(100).add(resourceItem.getTolerancePlus())
 							.multiply(DMTValue).divide(new BigDecimal(100), 5, BigDecimal.ROUND_HALF_UP);
@@ -1080,7 +1080,7 @@ public class AddPostContractResourceWindow extends Window{
 					resourcecomponentWMT.setEvent(contractShipEvent);
 					resourcecomponentWMT.setPriceComponent(WMT);
 					resourcecomponentWMT.setValue(WMTValue);
-					resourcecomponentWMT.setComponentName("Contract Value");
+					resourcecomponentWMT.setComponentValueStage("Contract Value");
 					
 					maxValue = new BigDecimal(100).add(resourceItem.getTolerancePlus())
 							.multiply(WMTValue).divide(new BigDecimal(100), 5, BigDecimal.ROUND_HALF_UP);
@@ -1113,7 +1113,7 @@ public class AddPostContractResourceWindow extends Window{
 					resourcecomponent.setEvent(contractShipEvent);
 					resourcecomponent.setPriceComponent(typicalValue.getPriceComponent());
 					resourcecomponent.setValue(NumberUtils.toBigDecimal(typicalValue.getStandardValue()));
-					resourcecomponent.setComponentName("Contract Value");
+					resourcecomponent.setComponentValueStage("Contract Value");
 
 					ResourceComponent resourcecomponentTypical = resourceComponentService
 							.findByContractresourceAndEventAndPriceComponent(resourceItem, contractShipEvent,

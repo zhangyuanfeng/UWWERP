@@ -29,8 +29,9 @@ public enum PhysicalType {
 	LC_VIEW("LC", LCView.LC_VIEW, "LC Book"),
 	INVOICE_VIEW("Invoice", InvoiceView.INVOICE_VIEW, "Invoice Book"),
 	PAYMENT_VIEW("Payment", PaymentView.PAYMENT_VIEW, "Payment Book"),
-	CONFIRMPAYMENT_VIEW("Confirm Payment", ConfirmPaymentView.CONFIRMPAYMENT_VIEW, "Confirm Payment Book"),
-	NOTICEDEBET_VIEW("Notice of Debet", NoticeDebetView.NOTICEDEBET_VIEW, "Notice Debet Book"),
+	CONFIRMPAYMENT_VIEW("Fund Received", ConfirmPaymentView.CONFIRMPAYMENT_VIEW, "Fund Received Book"),
+	NOTICEDEBET_VIEW("Issued DN", NoticeDebetView.NOTICEDEBET_VIEW, "Issued DN Book"),
+
 //	CONFIRMPREINSURANCE_VIEW("Confirm Pre-Insurance", ConfirmPreInsuranceView.CONFIRMPREINSURANCE_VIEW, "Confirm Pre-Insurance Book"),
 	INSURANCE_VIEW("Insurance", InsuranceMainView.INSURANCEMAIN_VIEW, "Insurance Book"),
 	AMENDCONTRACT_VIEW("Past Contract", PostContractView.POSTCONTRACT_VIEW, "Past Contract Book");//合同补录功能

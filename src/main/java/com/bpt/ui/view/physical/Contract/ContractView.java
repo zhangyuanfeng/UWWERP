@@ -24,6 +24,7 @@ import com.bpt.service.ResourcePriceQPService;
 import com.bpt.ui.component.MessageBox;
 import com.bpt.ui.view.BaseView;
 import com.bpt.ui.view.physical.PhysicalView;
+import com.bpt.ui.view.physical.Contract.MainDetail.ContractDetailAddView;
 import com.bpt.ui.view.physical.Contract.MainDetail.respondrequest.ContractRequest;
 import com.bpt.ui.view.physical.Contract.MainDetail.respondrequest.ContractRespond;
 import com.bpt.ui.view.physical.Contract.MainDetail.respondrequest.SearchContractWindow;
@@ -92,6 +93,7 @@ public class ContractView extends CustomComponent implements BaseView {
 	private ContractRespond contractRespond = new ContractRespond();
 
 	private Button searchBtn;
+	private Button addContractBtn;
 
 	private TableExport tableExport;
 	
@@ -144,6 +146,10 @@ public class ContractView extends CustomComponent implements BaseView {
 			SearchContractWindow window = context.getBean(SearchContractWindow.class);
 			window.initData(contractRespond);
 			UI.getCurrent().addWindow(window);
+		});
+		
+		addContractBtn.addClickListener((e) -> {
+			UI.getCurrent().getNavigator().navigateTo(ContractDetailAddView.CONTRACT_ADD);
 		});
 	}
 
@@ -268,6 +274,7 @@ public class ContractView extends CustomComponent implements BaseView {
 				ContractRespond contractRespond = (ContractRespond) itemId;
 				HorizontalLayout horLayout = new HorizontalLayout();
 
+				/*
 				Button BrowseBtn = new Button("Browse");
 				horLayout.addComponent(BrowseBtn);
 				BrowseBtn.addStyleName("link erp-txt-blue");
@@ -277,6 +284,7 @@ public class ContractView extends CustomComponent implements BaseView {
 					window.setWidth("1200px");
 					UI.getCurrent().addWindow(window);
 				});
+				*/
 
 				if (contractRespond.getStatusId() == ItemConstants.CONTRACT_STATUS_ContractConfirmed
 						|| contractRespond.getStatusId() == ItemConstants.CONTRACT_STATUS_ContractSigned
@@ -318,9 +326,25 @@ public class ContractView extends CustomComponent implements BaseView {
 								// 数据主键
 								.variableValueEquals("eventId", contractRespond.getContractId().toString()).list();
 						
-						for(HistoricProcessInstance historicProcessInstance : contractHistoricProcessInstances){
-							Window window = context.getBean(LogWindow.class, historicProcessInstance);
-							UI.getCurrent().addWindow(window);
+						List<HistoricProcessInstance> contractRGLHistoricProcessInstances = historyService
+								.createHistoricProcessInstanceQuery()
+								// 流程定义名称
+								.processDefinitionKey("RGLContractConfirm")
+								// 数据类型
+								.variableValueEquals("eventType", "Contract")
+								// 数据主键
+								.variableValueEquals("eventId", contractRespond.getContractId().toString()).list();
+						
+						if(contractHistoricProcessInstances.size()>0){
+							for(HistoricProcessInstance historicProcessInstance : contractHistoricProcessInstances){
+								Window window = context.getBean(LogWindow.class, historicProcessInstance);
+								UI.getCurrent().addWindow(window);
+							}
+						}else{		
+							for(HistoricProcessInstance historicProcessInstance : contractRGLHistoricProcessInstances){
+								Window window = context.getBean(LogWindow.class, historicProcessInstance);
+								UI.getCurrent().addWindow(window);
+							}
 						}
 						
 					});
@@ -672,10 +696,15 @@ public class ContractView extends CustomComponent implements BaseView {
 			status.addItem(newName, new SearchCommand(contractStatus)).setCheckable(true);
 		}
 
+		addContractBtn = new Button(StringConstants.ADD_CONTRACT);
+		addContractBtn.setIcon(FontAwesome.PLUS);
+		addContractBtn.addStyleName("erp-btn erp-primary erp-pull-right");
+		mainLayout.addComponent(addContractBtn);
+
 		searchBtn = new Button("Set Condition");
 		searchBtn.setIcon(FontAwesome.SEARCH);
 		searchBtn.addStyleName("erp-btn erp-primary erp-pull-right");
-		mainLayout.addComponent(searchBtn);
+		mainLayout.addComponent(searchBtn);	
 
 		return mainLayout;
 	}

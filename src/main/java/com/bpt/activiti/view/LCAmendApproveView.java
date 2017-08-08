@@ -435,9 +435,9 @@ public class LCAmendApproveView extends CustomComponent {
 		gridLayout.addComponent(lcAmounttLayout, 1, 5, 5, 5);
 
 		gridLayout.addComponent(LCAmountCalculation, 0, 6);
-		gridLayout.addComponent(LCAmountCalculationLabelLayout, 1, 6);
-		gridLayout.addComponent(LCCurrency, 2, 6);
-		gridLayout.addComponent(LCCurrencyLabelLayout, 3, 6, 5, 6);
+		gridLayout.addComponent(LCAmountCalculationLabelLayout, 1, 6, 3, 6);
+		gridLayout.addComponent(LCCurrency, 4, 6);
+		gridLayout.addComponent(LCCurrencyLabelLayout, 5, 6);
 
 		gridLayout.addComponent(UsanceDays, 0, 7);
 		gridLayout.addComponent(UsanceDaysLabelLayout, 1, 7);
@@ -548,7 +548,7 @@ public class LCAmendApproveView extends CustomComponent {
 		financeGrid.addComponent(LCReference, 0, 0);
 		financeGrid.addComponent(LCReferenceLabelLayout, 1, 0);
 		financeGrid.addComponent(LCDesc, 2, 0);
-		financeGrid.addComponent(LCDescLabelLayout, 3, 0, 5,0);
+		financeGrid.addComponent(LCDescLabelLayout, 3, 0, 5, 0);
 
 		financeGrid.addComponent(LCType, 0, 1);
 		financeGrid.addComponent(LCTypeLabelLayout, 1, 1);
@@ -556,7 +556,7 @@ public class LCAmendApproveView extends CustomComponent {
 		financeGrid.addComponent(IssuingBankLabelLayout, 3, 1);
 		financeGrid.addComponent(LCDate, 4, 1);
 		financeGrid.addComponent(LCDateLabelLayout, 5, 1);
-		
+
 		financeGrid.setColumnExpandRatio(0, 1);
 		financeGrid.setColumnExpandRatio(1, 1);
 		financeGrid.setColumnExpandRatio(2, 1);
@@ -658,7 +658,7 @@ public class LCAmendApproveView extends CustomComponent {
 			}
 		});
 
-		table.addGeneratedColumn("price", new ColumnGenerator() { 
+		table.addGeneratedColumn("price", new ColumnGenerator() {
 			@Override
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
 				LcResourceMapping elementData = (LcResourceMapping) itemId;
@@ -668,7 +668,7 @@ public class LCAmendApproveView extends CustomComponent {
 			}
 		});
 
-		table.addGeneratedColumn("ppCalculation", new ColumnGenerator() { 
+		table.addGeneratedColumn("ppCalculation", new ColumnGenerator() {
 			@Override
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
 				LcResourceMapping elementData = (LcResourceMapping) itemId;
@@ -677,7 +677,6 @@ public class LCAmendApproveView extends CustomComponent {
 			}
 		});
 
-		
 		table.setVisibleColumns("contractRef", "quantity", "allquantity", "price", "ppCalculation");
 		table.setPageLength(table.getItemIds().size());
 
@@ -1029,14 +1028,16 @@ public class LCAmendApproveView extends CustomComponent {
 		} else
 			LCAmountCalculationLabel.setValue(letterofcredit.getLcAmountCalculation());
 
-		if (letterofcredit.getAnnualInterestRate().intValue() != letterofcreditHistory.getAnnualInterestRate()
-				.intValue()) {
+		if (letterofcredit.getAnnualInterestRate() != null && letterofcredit.getAnnualInterestRate()
+				.intValue() != letterofcreditHistory.getAnnualInterestRate().intValue()) {
 			annualInterestRateLabelOld.addStyleName("erp-txt-lineth");
 			annualInterestRateLabelOld.setValue(df.format(letterofcreditHistory.getAnnualInterestRate()));
 			AnnualInterestRateLabel.addStyleName("erp-txt-red");
 			AnnualInterestRateLabel.setValue(df.format(letterofcredit.getAnnualInterestRate()));
-		} else
-			AnnualInterestRateLabel.setValue(df.format(letterofcredit.getAnnualInterestRate()));
+		} else {
+			if (letterofcredit.getAnnualInterestRate() != null)
+				AnnualInterestRateLabel.setValue(df.format(letterofcredit.getAnnualInterestRate()));
+		}
 
 		if (!letterofcredit.getLcReference().equals(letterofcredit.getLcReference())) {
 			lcReferenceLabelOld.addStyleName("erp-txt-lineth");

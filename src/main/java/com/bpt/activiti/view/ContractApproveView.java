@@ -91,9 +91,9 @@ public class ContractApproveView extends CustomComponent {
 	private Label Scounterparty;
 	private HorizontalLayout layoutConfirmationDate;
 	private Label createDate;
-
+	private Label profitCenterLabel;
 	private Contract contract;
-
+	private Label updateBy;
 	// Amend的合同
 	private ContractAmend amendContract;
 
@@ -293,6 +293,12 @@ public class ContractApproveView extends CustomComponent {
 		counterpartyRef = new Label();
 		counterpartyRef.addStyleName("erp-form-control");
 
+		// updateBy
+		Label updateByLab = new Label(StringConstants.CONTRACT_UPDATE_BY + ":");
+		updateByLab.addStyleName("erp-control-label");
+		updateBy = new Label();
+		updateBy.addStyleName("erp-form-control");
+		
 		// CIQ Due Date
 		Label CiqDueDateLabel = new Label(StringConstants.CIQ_DUE_DATE_AFTER_NOR);
 		CiqDueDateLabel.addStyleName("erp-control-label");
@@ -308,7 +314,7 @@ public class ContractApproveView extends CustomComponent {
 		trader.addStyleName("erp-form-control");
 
 		// Cost Center
-		Label CostCenter = new Label(StringConstants.BUSSINESS_TEAM);
+		Label CostCenter = new Label(StringConstants.INT_BU + ":");
 		CostCenter.addStyleName("erp-control-label");
 		costCenter = new Label();
 		costCenter.addStyleName("erp-form-control");
@@ -406,7 +412,7 @@ public class ContractApproveView extends CustomComponent {
 		outLayout.setExpandRatio(basicInfoPanel, 1.0f);
 
 		// gridview
-		GridLayout basicInfo = new GridLayout(2, 3);
+		GridLayout basicInfo = new GridLayout(2, 6);
 		basicInfo.addStyleName("erp-form-view");
 		basicInfo.setWidth("100%");
 		basicInfo.setColumnExpandRatio(0, 1f);
@@ -420,8 +426,23 @@ public class ContractApproveView extends CustomComponent {
 		basicInfo.addComponent(OperationUser, 0, 1);
 		basicInfo.addComponent(operationUser, 1, 1);
 
-		basicInfo.addComponent(CostCenter, 0, 2);
-		basicInfo.addComponent(costCenter, 1, 2);
+		//profitCenter
+		Label profitCenter = new Label(StringConstants.ProfitCenter + ":");
+		profitCenter.addStyleName("erp-control-label");
+		profitCenterLabel = new Label();
+		profitCenterLabel.addStyleName("erp-form-control");
+		
+		basicInfo.addComponent(profitCenter, 0, 2);
+		basicInfo.addComponent(profitCenterLabel, 1, 2);
+		
+		basicInfo.addComponent(CostCenter, 0, 3);
+		basicInfo.addComponent(costCenter, 1, 3);
+
+		basicInfo.addComponent(createDateLabel, 0, 4);
+		basicInfo.addComponent(createDate, 1, 4);
+
+		basicInfo.addComponent(updateByLab, 0, 5);
+		basicInfo.addComponent(updateBy, 1, 5);
 
 		// 右边的上传文件文件布局
 		VerticalLayout rightlayout = new VerticalLayout();
@@ -516,6 +537,13 @@ public class ContractApproveView extends CustomComponent {
 
 		offerCounterparty.setContentMode(ContentMode.HTML);
 		offerCounterparty.setValue(null);
+		
+		profitCenterLabel.setValue(null);
+		profitCenterLabel.setContentMode(ContentMode.HTML);
+
+		if (contract.getProfitCenter()!= null) {
+			profitCenterLabel.setValue(contract.getProfitCenter().getName());
+		}
 
 		if (contract.getOfferCounterparty() != null) {
 			String txt = contract.getOfferCounterparty().getCompanyCode();
@@ -718,6 +746,17 @@ public class ContractApproveView extends CustomComponent {
 			// costCenter.setValue(contract.getCostCenter().getName());
 		}
 
+		// --updateBy---
+		txt = "";
+		amendTxt = "";
+		updateBy.setValue(null);
+		updateBy.setContentMode(ContentMode.HTML);
+
+		if (contract.getUpdateBy() != null) {
+			txt = contract.getUpdateBy().getLastname() + contract.getUpdateBy().getFirstname();
+			updateBy.setValue(txt);
+		}
+		
 		txt = "";
 		amendTxt = "";
 		operationUser.setValue(null);

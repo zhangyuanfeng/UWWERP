@@ -45,9 +45,11 @@ public class ContractDetailParameterView extends CustomComponent {
 		setCompositionRoot(mainLayout);
 	}
 
-	public void initDate(Contract contract) {
+	public void initDate(Contract contract,Boolean edit) {
 		this.contract = contract;
 
+		this.setEnabled(edit);
+		
 		// 清空所有组件
 		mainLayout.removeAllComponents();
 

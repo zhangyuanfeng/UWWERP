@@ -37,6 +37,9 @@ public class LadingbillHistory implements BaseEntityHistory {
 	@Temporal(TemporalType.DATE)
 	@Column(name = "issue_date")
 	private Date issueDate;
+	
+	@Column(name = "issued_place")
+	private String issuedPlace;
 
 	@Column(name = "vessel")
 	private Integer vesselId;
@@ -189,6 +192,14 @@ public class LadingbillHistory implements BaseEntityHistory {
 		this.operationType = operationType;
 	}
 
+	public String getIssuedPlace() {
+		return issuedPlace;
+	}
+
+	public void setIssuedPlace(String issuedPlace) {
+		this.issuedPlace = issuedPlace;
+	}
+
 	@Override
 	public void paste(Object obj) {
 		Ladingbill ladingbill = (Ladingbill) obj;
@@ -198,6 +209,7 @@ public class LadingbillHistory implements BaseEntityHistory {
 		}
 		this.blRef = ladingbill.getBlRef();
 		this.issueDate = ladingbill.getIssueDate();
+		this.issuedPlace = ladingbill.getIssuedPlace();
 		if (ladingbill.getVessel() != null) {
 			this.vesselId = ladingbill.getVessel().getId();
 		}

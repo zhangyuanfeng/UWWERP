@@ -5,12 +5,16 @@ import java.util.Date;
 
 import javax.persistence.Column;
 import javax.persistence.Entity;
+import javax.persistence.FetchType;
 import javax.persistence.GeneratedValue;
 import javax.persistence.GenerationType;
 import javax.persistence.Id;
+import javax.persistence.JoinColumn;
+import javax.persistence.ManyToOne;
 import javax.persistence.Table;
 
 import com.bpt.aop.history.BaseEntityHistory;
+import com.bpt.entity.Item;
 import com.bpt.entity.NoticeDebet;
 
 @Entity
@@ -53,6 +57,10 @@ public class NoticeDebetHistory implements BaseEntityHistory {
 
 	@Column(name = "operation_type")
 	private Integer operationType;
+	
+	@ManyToOne(fetch = FetchType.EAGER)
+	@JoinColumn(name = "status_id")
+	private Item status;
 
 	public Integer getId() {
 		return id;
@@ -158,6 +166,15 @@ public class NoticeDebetHistory implements BaseEntityHistory {
 		this.operationType = operationType;
 	}
 
+	
+	public Item getStatus() {
+		return status;
+	}
+
+	public void setStatus(Item status) {
+		this.status = status;
+	}
+
 	@Override
 	public void paste(Object obj) {
 		NoticeDebet noticeDebet = (NoticeDebet) obj;
@@ -175,6 +192,7 @@ public class NoticeDebetHistory implements BaseEntityHistory {
 		this.createTime = noticeDebet.getCreateTime();
 		this.debetNoticeRef = noticeDebet.getDebetNoticeRef();
 		this.noticeDebetId = noticeDebet.getId();
+		this.status = noticeDebet.getStatus();
 	}
 
 }

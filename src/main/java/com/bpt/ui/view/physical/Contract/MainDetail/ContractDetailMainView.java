@@ -836,8 +836,15 @@ public class ContractDetailMainView extends CustomComponent {
 			}
 
 			if (contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractDraft) {
-				ProcessDefinition processDefintition = repositoryService.createProcessDefinitionQuery()
-						.processDefinitionKey("ContractConfirm").latestVersion().singleResult();
+				ProcessDefinition processDefintition;
+				if(contract.getCounterpartyId().getCompanyCode().equals(StringConstants.RGL)||
+						contract.getCounterpartyId().getCompanyCode().equals(StringConstants.RGL)){
+					 processDefintition = repositoryService.createProcessDefinitionQuery()
+								.processDefinitionKey("RGLContractConfirm").latestVersion().singleResult();
+				}else{
+					 processDefintition = repositoryService.createProcessDefinitionQuery()
+							.processDefinitionKey("ContractConfirm").latestVersion().singleResult();
+				}
 
 				Map<String, String> variables = new HashMap<String, String>();
 				variables.put("costCenter", contract.getCostCenter().getCostCenterCode());
@@ -856,9 +863,18 @@ public class ContractDetailMainView extends CustomComponent {
 			}
 
 			if (contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractRejected) {
-				List<Task> taskList = taskService.createTaskQuery().processVariableValueEquals("eventType", "Contract")
-						.processDefinitionKey("ContractConfirm")
-						.processVariableValueEquals("eventId", new Integer(contract.getId()).toString()).list();
+				List<Task> taskList ;
+				if(contract.getCounterpartyId().getCompanyCode().equals(StringConstants.RGL)||
+						contract.getCounterpartyId().getCompanyCode().equals(StringConstants.RGL)){
+					taskList = taskService.createTaskQuery().processVariableValueEquals("eventType", "Contract")
+							.processDefinitionKey("RGLContractConfirm")
+							.processVariableValueEquals("eventId", new Integer(contract.getId()).toString()).list();
+				}else{
+					taskList = taskService.createTaskQuery().processVariableValueEquals("eventType", "Contract")
+							.processDefinitionKey("ContractConfirm")
+							.processVariableValueEquals("eventId", new Integer(contract.getId()).toString()).list();
+				}
+				
 				for (Task task : taskList) {
 					Map<String, String> processInsteanceVariables = new HashMap<>();
 					processInsteanceVariables.put("RejectedAction", "ReSubmit");
@@ -1002,10 +1018,29 @@ public class ContractDetailMainView extends CustomComponent {
 		box.setYesBtnEvent(e -> {
 			// 保存的提示确认框
 			box.close();
-
-			List<Task> taskList = taskService.createTaskQuery().processVariableValueEquals("eventType", "Contract")
-					.processDefinitionKey("ContractConfirm")
-					.processVariableValueEquals("eventId", new Integer(contract.getId()).toString()).list();
+			ProcessDefinition processDefintition;
+			
+			if(contract.getCounterpartyId().getCompanyCode().equals(StringConstants.RGL)||
+					contract.getCounterpartyId().getCompanyCode().equals(StringConstants.RGL)){
+				 processDefintition = repositoryService.createProcessDefinitionQuery()
+							.processDefinitionKey("RGLContractConfirm").latestVersion().singleResult();
+			}else{
+				 processDefintition = repositoryService.createProcessDefinitionQuery()
+						.processDefinitionKey("ContractConfirm").latestVersion().singleResult();
+			}
+			
+			List<Task> taskList ;
+			if(contract.getCounterpartyId().getCompanyCode().equals(StringConstants.RGL)||
+					contract.getCounterpartyId().getCompanyCode().equals(StringConstants.RGL)){
+				taskList = taskService.createTaskQuery().processVariableValueEquals("eventType", "Contract")
+						.processDefinitionKey("RGLContractConfirm")
+						.processVariableValueEquals("eventId", new Integer(contract.getId()).toString()).list();
+			}else{
+				taskList = taskService.createTaskQuery().processVariableValueEquals("eventType", "Contract")
+						.processDefinitionKey("ContractConfirm")
+						.processVariableValueEquals("eventId", new Integer(contract.getId()).toString()).list();
+			}
+			
 			for (Task task : taskList) {
 				Map<String, String> processInsteanceVariables = new HashMap<>();
 				processInsteanceVariables.put("RejectedAction", "Delete");
@@ -1014,8 +1049,6 @@ public class ContractDetailMainView extends CustomComponent {
 				taskService.complete(task.getId());
 			}
 
-			ProcessDefinition processDefintition = repositoryService.createProcessDefinitionQuery()
-					.processDefinitionKey("ContractConfirm").latestVersion().singleResult();
 			if (taskList.size() == 0) {
 				Map<String, String> variables = new HashMap<String, String>();
 				variables.put("costCenter", contract.getCostCenter().getCostCenterCode());
@@ -1978,6 +2011,13 @@ public class ContractDetailMainView extends CustomComponent {
 			NotificationUtil.error("PaymentTermsValue can not be null");
 			return false;
 		}
+		
+		//
+		if ((paymentDueDatePre.getValue().equals("DD") && paymentDueDateDte.getValue() == null)
+				|| (!paymentDueDatePre.getValue().equals("DD") && paymentDueDateTxt.getValue().equals(""))) {
+			NotificationUtil.error(paymentDueDate.getValue() + " can not be null.");
+			return false;
+		}
 
 		return true;
 	}
@@ -2027,17 +2067,10 @@ public class ContractDetailMainView extends CustomComponent {
 		else
 			contract.setCounterpartyRef(CounterpartyRefValue.getValue());
 
-		if (paymentDueDatePre.getValue() == null && paymentDueDatePre.getValue().equals(""))
-			contract.setPaymentDueDate(null);
-		else {
-			if (paymentDueDatePre.getValue().equals("DD")) {
-				String d = "";
-				if (paymentDueDateDte.getValue() != null)
-					d = sdf.format(paymentDueDateDte.getValue());
-				contract.setPaymentDueDate(paymentDueDatePre.getValue() + d);
-			} else {
-				contract.setPaymentDueDate(paymentDueDatePre.getValue() + paymentDueDateTxt.getValue());
-			}
+		if (paymentDueDatePre.getValue().equals("DD")) {
+			contract.setPaymentDueDate(paymentDueDatePre.getValue() + sdf.format(paymentDueDateDte.getValue()));
+		} else {
+			contract.setPaymentDueDate(paymentDueDatePre.getValue() + paymentDueDateTxt.getValue());
 		}
 
 		if (PaymentTermsValue.getValue() != null)

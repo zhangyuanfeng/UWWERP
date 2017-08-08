@@ -63,7 +63,7 @@ public class CostConfirmComponent extends CustomComponent {
 	private Label quantityLabel;
 	private Label paymentModeLabel;
 	private Label paymentRoleLabel;
-	
+	private Label counterPartyLabel;	
 	private Label moistureLabel;
 	private Label quantityDryLabel;
 	
@@ -108,7 +108,7 @@ public class CostConfirmComponent extends CustomComponent {
 		VerticalLayout mainLayout = new VerticalLayout();
 
 		// 表单布局放在垂直布局中
-		GridLayout gridLayout = new GridLayout(4, 7);
+		GridLayout gridLayout = new GridLayout(4, 8);
 		gridLayout.addStyleName("erp-form-view");
 		gridLayout.setSpacing(false);
 		gridLayout.setWidth("100%");
@@ -185,6 +185,11 @@ public class CostConfirmComponent extends CustomComponent {
 		paymentRole.addStyleName("erp-control-label");
 		paymentRoleLabel.addStyleName("erp-form-control");
 		
+		Label counterParty = new Label(StringConstants.COUNTER_PARTY);
+		counterPartyLabel = new Label();
+		counterParty.addStyleName("erp-control-label");
+		counterPartyLabel.addStyleName("erp-form-control");
+		
 		gridLayout.addComponent(CostCenter, 0, 0);
 		gridLayout.addComponent(CostCenterLabel, 1, 0);
 		gridLayout.addComponent(Commodity, 2, 0);
@@ -209,9 +214,10 @@ public class CostConfirmComponent extends CustomComponent {
 		gridLayout.addComponent(paymentModeLabel, 1, 5);
 		gridLayout.addComponent(paymentRole, 2, 5);
 		gridLayout.addComponent(paymentRoleLabel, 3, 5);
-		gridLayout.addComponent(detail, 0, 6);
-		gridLayout.setComponentAlignment(detail, Alignment.MIDDLE_LEFT);
-		gridLayout.addComponent(detailLabel, 1, 6, 3, 6);
+		gridLayout.addComponent(counterParty, 0, 6);
+		gridLayout.addComponent(counterPartyLabel, 1, 6, 3, 6);			
+		gridLayout.addComponent(detail, 0, 7);
+		gridLayout.addComponent(detailLabel, 1, 7, 3, 7);
 		
 		HorizontalLayout periodLayout = new HorizontalLayout();
 		periodLayout.setWidth("100%");
@@ -397,15 +403,25 @@ public class CostConfirmComponent extends CustomComponent {
 
 	private List<String> getQuantityPeriod(String QuantityPeriod,Contractresource resource) {
 		List<String> quantityPeriods = new ArrayList<>();
-		if (QuantityPeriod.equals(StringConstants.ALL_BL_VALUE)) {
-			List<Ladingbill> bllist = blResourceMappingService.findBLByResource(resource);
-			for (Ladingbill ladingbill : bllist) {
-				String propertyName = ladingbill.getBlRef() + "|Load|" + ladingbill.getLoadingPort().getName();
-				quantityPeriods.add(propertyName);
+		
+		switch (QuantityPeriod) {
+		case StringConstants.ALL_LOAD:
+		case StringConstants.ALL_ACTUAL:
+		case StringConstants.ALL_DISPORT_CIQ:
+		case StringConstants.ALL_DISPORT_SGS:
+			String separator = resourceComponentService.getSeparatorByQuantityPeriod(QuantityPeriod);
+			List<String> quantityPeriodList = resourceComponentService.buildComponentList(resource);
+			for (String quantityPeriod : quantityPeriodList) {
+				// 取所有提单
+				if (quantityPeriod.contains(separator)) {
+					quantityPeriods.add(quantityPeriod);
+				}
 			}
-		} else {
+			break;
+		default:
 			quantityPeriods.add(QuantityPeriod);
 		}
+		
 		return quantityPeriods;
 	}
 	
@@ -449,6 +465,12 @@ public class CostConfirmComponent extends CustomComponent {
 			detailLabel.setValue(contractCost.getDetail());
 		else
 			detailLabel.setValue("");
+		
+		if(contractCost.getCompany()!=null){
+			counterPartyLabel.setValue(contractCost.getCompany().getCompanyCode());
+		}else{
+			counterPartyLabel.setValue("");
+		}
 
 		if (contractCost.getPaymentTerm() != null)
 			paymentModeLabel.setValue(contractCost.getPaymentTerm().getName());
