@@ -258,9 +258,7 @@ public class AddContractEventWindow extends Window {
 				contractEventFile.setFileName(receiver.getOldName());
 				contractEventFile.setFileLocation(receiver.getNewName());
 				contractEventFile.setEventLinkType("Contract");
-				if (contractShipmentEvent.getContract() != null) {
-					contractEventFile.setEventLinkId(contractShipmentEvent.getContract().getId());
-				}
+				contractEventFile.setEventLinkId(contract.getId());
 				contractEventFile.setUploadTime(new Date());
 				contractEventFile.setUpLoadUser(getCurrentUser());
 				if (!contractEventFile.getFileName().equals("") && contractEventFile.getFileName() != null) {
