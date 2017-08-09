@@ -409,7 +409,6 @@ public class AddInsuranceWindow extends Window {
 			// 不等于空说明为编辑
 			return;
 		}
-		System.out.println("xxxx");
 		// 新增确认状态的Cost
 		ContractCost contractCost = new ContractCost();
 		contractCost.setContract(contract);
