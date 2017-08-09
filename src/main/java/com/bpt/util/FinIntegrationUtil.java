@@ -26,9 +26,9 @@ import com.bpt.service.CompanyService;
 import com.bpt.service.ContractInvoiceOffsetService;
 import com.bpt.service.ContractInvoiceService;
 import com.bpt.service.FinIntegrationInvOppositeAccountCodeService;
+import com.bpt.service.InvPostingEntryService;
 import com.constant.CompanyEnum;
 import com.constant.ItemEnum;
-import com.hazelcast.core.ItemEvent;
 
 public class FinIntegrationUtil {
 	private static String EXCLUSIVE_WILDCART = "*";
@@ -386,21 +386,23 @@ public class FinIntegrationUtil {
 		
 	}
  
-	public static BigDecimal getOriginalAmount(ContractInvoice ci, ContractInvoiceService ciSvc, ContractInvoiceOffsetService cioSvc){
-		BigDecimal result = ci.getAmount();
-		int ciPaymentRole = ci.getPaymentRole().getId();
+	public static BigDecimal getOriginalAmount(ArApIntegrationData d, ArApIntegrationData reversal){
+		
+		
+		BigDecimal result = d.getOriginalAMT();
+		int ciPaymentRole = d.getDocType().equalsIgnoreCase(ItemEnum.getInstance().PAYMENT_ROLE_AP.getName())? ItemEnum.getInstance().PAYMENT_ROLE_AP.getId():ItemEnum.getInstance().PAYMENT_ROLE_AR.getId();
+		
 		if (ciPaymentRole == ItemEnum.getInstance().PAYMENT_ROLE_AP.getId()){ // AP - negative
 			result = result.negate();
 		}
 		
-		for(ContractInvoiceOffset cio : cioSvc.findByContractInvoice(ci)){
-			BigDecimal offset = cio.getAmount();
-			if(cio.getLinkContractInvoice().getPaymentRole().getId() == ItemEnum.getInstance().PAYMENT_ROLE_AP.getId()){ // AP - negative
-				offset = offset.negate();
-			}
-			result = result.add(offset);
+		BigDecimal offset = reversal.getOriginalAMT();
+		int reversalPaymentRole = reversal.getDocType().equalsIgnoreCase(ItemEnum.getInstance().PAYMENT_ROLE_AP.getName())? ItemEnum.getInstance().PAYMENT_ROLE_AP.getId():ItemEnum.getInstance().PAYMENT_ROLE_AR.getId();
+		if(reversalPaymentRole == ItemEnum.getInstance().PAYMENT_ROLE_AP.getId()){ // AP - negative
+			offset = offset.negate();
 		}
-		
+		result = result.add(offset);
+	
 		return result;
 	}
 }
