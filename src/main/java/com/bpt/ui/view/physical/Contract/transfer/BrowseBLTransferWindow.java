@@ -24,13 +24,18 @@ import com.bpt.service.BLResourceMappingService;
 import com.bpt.service.BLTransferDetailService;
 import com.bpt.service.BLTransferMappingService;
 import com.bpt.service.ContractShipmentEventService;
+import com.bpt.ui.view.physical.Contract.transfer.template.ConfirmationReceipt;
+import com.bpt.util.DownloaderUtil;
 import com.bpt.util.NumberUtils;
 import com.bpt.util.StringUtils;
+import com.bpt.util.downloader.StreamSourceAsWordTemplate;
 import com.constant.ItemEnum;
 import com.constant.StringConstants;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.server.FileDownloader;
+import com.vaadin.server.FontAwesome;
 import com.vaadin.server.StreamResource;
+import com.vaadin.ui.Alignment;
 import com.vaadin.ui.Button;
 import com.vaadin.ui.GridLayout;
 import com.vaadin.ui.Label;
@@ -72,6 +77,8 @@ public class BrowseBLTransferWindow extends Window {
 	private SimpleDateFormat formater = new SimpleDateFormat("yyyy-MM-dd");
 	private BeanItemContainer<BLTransferDetail> container;
 	private BeanItemContainer<BLTransferMapping> blTransferMappingContainer;
+	
+	private Button downloadBtn;
 
 	public void initData(BLTransfer bLTransfer) {
 		transferRefValue.setValue(bLTransfer.getTransferRef());
@@ -130,6 +137,15 @@ public class BrowseBLTransferWindow extends Window {
 		}
 		
 		container.addAll(bLTransferDetailService.findByBLTransfer(bLTransfer));
+		
+		StreamSourceAsWordTemplate wordTemplate = context.getBean(StreamSourceAsWordTemplate.class);
+		ConfirmationReceipt confirmationReceipt = context.getBean(ConfirmationReceipt.class);
+		
+		// 根据合同数据以及模板文件，进行初始化
+		wordTemplate.initData(confirmationReceipt.getConfig(bLTransfer), "Confirmation_Receipt.doc");
+		DownloaderUtil confirmationReceiptDownloader = 
+				new DownloaderUtil(wordTemplate, bLTransfer.getTransferRef() + "_Confirmation_Receipt.doc");
+		confirmationReceiptDownloader.extend(downloadBtn);
 	}
 
 	@PostConstruct
@@ -157,6 +173,13 @@ public class BrowseBLTransferWindow extends Window {
 		
 		Table laindTable=buildLaindTable();
 		mainLayout.addComponents(laindTable);
+		
+		// 下载按钮
+		downloadBtn = new Button("Download : Generate Letter");
+		downloadBtn.addStyleName("erp-btn erp-primary");
+		downloadBtn.setIcon(FontAwesome.DOWNLOAD);
+		mainLayout.addComponents(downloadBtn);
+		mainLayout.setComponentAlignment(downloadBtn, Alignment.MIDDLE_RIGHT);
 
 		Table table = buildTable();
 		mainLayout.addComponents(table);
@@ -288,7 +311,7 @@ public class BrowseBLTransferWindow extends Window {
 	private Table buildTable() {
 		Table table = new Table();
 		table.setWidth("100%");
-		table.setPageLength(5);
+		table.setPageLength(3);
 		table.addStyleName("erp-table erp-table-striped");
 
 		container = new BeanItemContainer<>(BLTransferDetail.class);

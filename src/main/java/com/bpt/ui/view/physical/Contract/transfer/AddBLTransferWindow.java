@@ -2,6 +2,7 @@ package com.bpt.ui.view.physical.Contract.transfer;
 
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
+import java.util.Date;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -197,6 +198,11 @@ public class AddBLTransferWindow extends Window {
 			bLTransfer.setSendDate(sendDateValue.getValue());
 			
 			bLTransfer.setNotes(notesValue.getValue());
+			
+			if (bLTransfer.getId() == null) {
+				bLTransfer.setCreateUser(getCurrentUser());
+				bLTransfer.setCreateDate(new Date());
+			}
 
 			bLTransferService.save(bLTransfer);
 			
