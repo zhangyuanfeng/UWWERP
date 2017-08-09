@@ -3,7 +3,12 @@ SELECT
 	contractall.cost_center_name AS 'COST_CONTER',
 	contractresource.resource_ref AS 'B_REF',
 	commodity.cn_name AS 'B_GRADE',
-	contractresource.quantity AS 'B_QTY',
+	CASE
+	WHEN bls.issue_date IS NOT NULL THEN
+		bls.issue_weight
+	ELSE
+		contractresource.quantity
+	END AS 'B_QTY',
 	contractall.ship_name AS 'TRANSPORT',
 	contractall.dwt AS 'DWT',
 	contractall.ship_parameters AS 'PARAMETERS_OF_TRANSPORT',

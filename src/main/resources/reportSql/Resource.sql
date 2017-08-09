@@ -4,7 +4,12 @@ SELECT
     contractall.counterparty_name AS 'SELLER',
     contractresource.resource_ref AS 'SCTRREF',
     commodity.cn_name AS 'GRADE',
-    contractresource.quantity AS 'IMPORT_QTY',
+    CASE
+	WHEN bls.issue_date IS NOT NULL THEN
+		bls.issue_weight
+	ELSE
+		contractresource.quantity
+	END AS 'IMPORT_QTY',
     contractall.ship_name AS 'VESSEL_NAME',
     contractall.dwt AS 'DWT',
     bls.issue_date AS 'ISSUE_DATE',
