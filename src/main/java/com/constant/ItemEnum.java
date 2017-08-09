@@ -30,6 +30,7 @@ public class ItemEnum {
 	public Content COST_TYPE_FE_ADJUSTMENT = new Content ("Fe Adjustment","Commodity Cost Type");
 
 	//Inv Status
+	public Content INV_STATUS_DRAFT = new Content ("Draft","Invoice Status");
 	public Content INV_STATUS_Completed = new Content ("Completed","Invoice Status");
 	public Content INV_STATUS_Approved = new Content ("Approved","Invoice Status");
 	public Content INV_STATUS_Received = new Content ("Received","Invoice Status");
