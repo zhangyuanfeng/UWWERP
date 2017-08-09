@@ -6,6 +6,7 @@ import java.util.List;
 import java.util.Vector;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 
 import com.bpt.entity.Contract;
@@ -19,6 +20,7 @@ import com.bpt.entity.Item;
 import com.bpt.repository.ContractInvoiceDetailRepository;
 import com.bpt.repository.ContractPaymentDetailRepository;
 import com.constant.ItemConstants;
+import com.constant.ItemEnum;
 
 @Service
 public class ContractPaymentDetailService {
@@ -27,6 +29,8 @@ public class ContractPaymentDetailService {
 	private ContractPaymentDetailRepository contractPaymentDetailRepository;
 	@Autowired
 	private ContractInvoiceDetailRepository contractInvoiceDetailRepository;
+	@Autowired
+	private JdbcTemplate jdbcTemplate;
 
 	public ContractPaymentDetail findById(Integer id) {
 		return contractPaymentDetailRepository.findById(id);
@@ -63,7 +67,8 @@ public class ContractPaymentDetailService {
 			return null;
 		}
 
-		return contractPaymentDetailRepository.findByContractInvoiceAndPaymentId(contractInvoice, contractPayment.getId());
+		return contractPaymentDetailRepository.findByContractInvoiceAndPaymentId(contractInvoice,
+				contractPayment.getId());
 	}
 
 	public BigDecimal findTotalAmountByContractInvoice(ContractInvoice contractInvoice) {
@@ -78,7 +83,7 @@ public class ContractPaymentDetailService {
 		completedStatus.setId(ItemConstants.ITEM_PAYMENT_COMPLETED);
 		statusList.add(completedStatus);
 
-		return contractPaymentDetailRepository.findTotalAmountByContractInvoice(contractInvoice,statusList);
+		return contractPaymentDetailRepository.findTotalAmountByContractInvoice(contractInvoice, statusList);
 	}
 
 	public List<ContractPaymentDetail> save(List<ContractPaymentDetail> contractPaymentDetails) {
@@ -124,23 +129,34 @@ public class ContractPaymentDetailService {
 		return contractPaymentDetailRepository.findSettleAmountByContract(contract, paymentTerms, status);
 	}
 
-	public String findResourceRefByPayment(ContractPayment payment){
+	public String findResourceRefByPayment(ContractPayment payment) {
 		String ref = "";
 		List<Contractresource> resources = new Vector();
-		List<ContractPaymentDetail> contractPaymentDetails =  findByPayment(payment);
-		for(ContractPaymentDetail contractPaymentDetail : contractPaymentDetails ){
+		List<ContractPaymentDetail> contractPaymentDetails = findByPayment(payment);
+		for (ContractPaymentDetail contractPaymentDetail : contractPaymentDetails) {
 			ContractInvoice invoice = contractPaymentDetail.getContractInvoice();
 			List<ContractInvoiceDetail> invoiceDetails = contractInvoiceDetailRepository.findByContractInvoice(invoice);
-			for(ContractInvoiceDetail invoiceDetail : invoiceDetails ){
+			for (ContractInvoiceDetail invoiceDetail : invoiceDetails) {
 				Contractresource resource = invoiceDetail.getContractCost().getContractresource();
-				if(!resources.contains(resource)){
+				if (!resources.contains(resource)) {
 					resources.add(resource);
 				}
 			}
 		}
-		for(Contractresource resource :resources){
-			ref = ref + "/"+resource.getResourceRef();
+		for (Contractresource resource : resources) {
+			ref = ref + "/" + resource.getResourceRef();
 		}
 		return ref;
+	}
+
+	// 检查该发票是否付过款了
+	public ContractPayment findCompletedPaymentByInvoice(ContractInvoice contractInvoice) {
+		ContractPayment contractPayment = null;
+		List<ContractPayment> contractPayments = contractPaymentDetailRepository.findPaymentByInvoiceAndPaymentStatus(
+				contractInvoice);
+		if (contractPayments.size() > 0)
+			contractPayment = contractPayments.get(0);
+
+		return contractPayment;
 	}
 }
