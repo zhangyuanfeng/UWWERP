@@ -6,7 +6,6 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.math.BigInteger;
-import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
@@ -115,7 +114,7 @@ public class StreamSourceAsWordTemplateImpl implements StreamSourceAsWordTemplat
 
 				if (!variableB) {
 					int count = 0;
-					Matcher matcherStrat = Pattern.compile("\\$\\{[^\\$\\{]*$").matcher(key);
+					Matcher matcherStrat = Pattern.compile("\\$(\\{[^\\$\\{]*)?$").matcher(key);
 					while (matcherStrat.find()) {
 						variableB = true;
 						variableS += matcherStrat.group();
@@ -242,7 +241,7 @@ public class StreamSourceAsWordTemplateImpl implements StreamSourceAsWordTemplat
 						}
 					}
 					
-					XWPFTable table = insertNewTable(doc, run, list.size(), col);
+					XWPFTable table = insertNewTable(doc, run, row, col);
 					
 					if (table != null) {
 						fillTable(paragraph, run, table, list);
