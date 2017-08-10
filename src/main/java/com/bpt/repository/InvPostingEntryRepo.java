@@ -16,6 +16,6 @@ public interface InvPostingEntryRepo extends CrudRepository<ArApIntegrationData,
 	
 	public ArApIntegrationData findByInvNoAndAction(String invNO,String action);
 	
-	@Query("select c from ArApIntegrationData c where c.postFlag < 0")
+	@Query(value = "select * from inv_posting_entry where post_flag < 0", nativeQuery = true)
 	public List<ArApIntegrationData> findByPostFlagFailed();
 }

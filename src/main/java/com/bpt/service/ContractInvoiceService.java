@@ -40,6 +40,10 @@ public class ContractInvoiceService {
 		return contractInvoiceRepository.findByInvoiceRef(id).stream().filter(x->x.getInvoiceStatusId().getId() == ItemEnum.getInstance().INV_STATUS_Approved.getId()).findFirst().get();
 	}
 
+	public ContractInvoice findByInvoiceRefAndStatus(String id, String status){
+		return contractInvoiceRepository.findByInvoiceRef(id).stream().filter(x->x.getInvoiceStatusId().getName().equalsIgnoreCase(status)).findFirst().get();
+	}
+	
 	public String findInvoiceRefById(Integer id) {
 		// return contractInvoiceRepository.findInvoiceRefById(id);
 		ContractInvoice invoice = contractInvoiceRepository.findById(id);

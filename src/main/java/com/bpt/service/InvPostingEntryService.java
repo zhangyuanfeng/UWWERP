@@ -169,9 +169,10 @@ public class InvPostingEntryService {
 		String qSql = getSql(startDate,endDate,status,list);
 		RowMapper<ArApIntegrationData> rm = new BeanPropertyRowMapper<ArApIntegrationData>(ArApIntegrationData.class);
 		result = query.query(qSql,rm);
-		
+		System.out.println(qSql);
 		for(ArApIntegrationData d : result){
-			ContractInvoice ci = ciSvc.findByApprovedInvoiceRef(d.getInvNo());
+			ContractInvoice ci = ciSvc.findByInvoiceRefAndStatus(d.getInvNo(),status);
+			
 			List<ContractInvoiceDetail> cidList = cidSvc.findByContractInvoice(ci);
 			
 			//find all the contract cost under the inovice
@@ -189,34 +190,43 @@ public class InvPostingEntryService {
 				
 				if(linkedInvs.size()>0){ // has reversal
 					
-					ContractInvoiceOffset invReversal = linkedInvs.stream().filter(x->x.getLinkContractInvoice().getInvoiceType().getId() == ItemEnum.getInstance().INV_TYPE_ADJUSTMENT.getId()).findFirst().get();
-					
+					ContractInvoiceOffset invReversal = null;
+					if(linkedInvs.stream().filter(x->x.getLinkContractInvoice().getInvoiceType().getId() == ItemEnum.getInstance().INV_TYPE_ADJUSTMENT.getId()).count()>0){
+						linkedInvs.stream().filter(x->x.getLinkContractInvoice().getInvoiceType().getId() == ItemEnum.getInstance().INV_TYPE_ADJUSTMENT.getId()).findFirst().get();
+					}
 					if(invReversal == null){ // not found - look for provisional else using adjustment invoice
-						invReversal = linkedInvs.stream().filter(x->x.getLinkContractInvoice().getInvoiceType().getId() == ItemEnum.getInstance().INV_TYPE_PROVISIONAL.getId()).findFirst().get();
+						if(linkedInvs.stream().filter(x->x.getLinkContractInvoice().getInvoiceType().getId() == ItemEnum.getInstance().INV_TYPE_PROVISIONAL.getId()).count()>0){
+							invReversal = linkedInvs.stream().filter(x->x.getLinkContractInvoice().getInvoiceType().getId() == ItemEnum.getInstance().INV_TYPE_PROVISIONAL.getId()).findFirst().get();
+						}
+						
 					}
 					
 					if(invReversal!=null){
 						ArApIntegrationData reversalData = invPostingEntryRepo.findByInvNoAndAction(invReversal.getLinkContractInvoice().getInvoiceRef(), "M");
-						
-						d.setExInvNo(reversalData.getInvNo());
-						d.setExInvAmt(reversalData.getOriginalAMT());
-						
-						// adjust amount by looking at the linked invoice - finance require linked invoice amount to be added.
-						BigDecimal original = FinIntegrationUtil.getOriginalAmount(d, reversalData);
-						
-						if(original.compareTo(new BigDecimal("0"))<0){ // negative
-							d.setDocType(ItemEnum.getInstance().PAYMENT_ROLE_AP.getName());
-							BigDecimal originalPos = original.negate();
-							d.setOriginalAMT(originalPos);
-							d.setOriginalAMTExTax(originalPos);
-							d.setLocalAMT(originalPos);
-							d.setLocalAMTExTax(originalPos);
+						if(reversalData!=null){
+							d.setExInvNo(reversalData.getInvNo());
+							d.setExInvAmt(reversalData.getOriginalAMT());
+							
+							// adjust amount by looking at the linked invoice - finance require linked invoice amount to be added.
+							BigDecimal original = FinIntegrationUtil.getOriginalAmount(d, reversalData);
+							
+							if(original.compareTo(new BigDecimal("0"))<0){ // negative
+								d.setDocType(ItemEnum.getInstance().PAYMENT_ROLE_AP.getName());
+								BigDecimal originalPos = original.negate();
+								d.setOriginalAMT(originalPos);
+								d.setOriginalAMTExTax(originalPos);
+								d.setLocalAMT(originalPos);
+								d.setLocalAMTExTax(originalPos);
+							}else{
+								d.setDocType(ItemEnum.getInstance().PAYMENT_ROLE_AR.getName());
+								d.setOriginalAMT(original);
+								d.setOriginalAMTExTax(original);
+								d.setLocalAMT(original);
+								d.setLocalAMTExTax(original);
+							}
 						}else{
-							d.setDocType(ItemEnum.getInstance().PAYMENT_ROLE_AR.getName());
-							d.setOriginalAMT(original);
-							d.setOriginalAMTExTax(original);
-							d.setLocalAMT(original);
-							d.setLocalAMTExTax(original);
+							//possible that the reversal data is not recorded in the system yet.
+							throw new FinIntegrationReveralInvNotPostedBeforeException();
 						}
 						
 					}else{
