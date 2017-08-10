@@ -15,6 +15,8 @@ import javax.annotation.PostConstruct;
 import org.activiti.engine.FormService;
 import org.activiti.engine.RepositoryService;
 import org.activiti.engine.repository.ProcessDefinition;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 
@@ -76,6 +78,8 @@ public class MarketElementExcelView extends CustomComponent implements BaseView 
 	private List<MarketElementTmp> marketElementList = new ArrayList<MarketElementTmp>();;
 	@Autowired
 	private MarketElementPdfHandler pdfHandler;;
+	
+	private final Logger logger = LoggerFactory.getLogger(MarketElementExcelView.class);
 
 	@PostConstruct
 	private void init() {
@@ -229,7 +233,7 @@ public class MarketElementExcelView extends CustomComponent implements BaseView 
 
 			@Override
 			public void uploadFinished(FinishedEvent event) {
-				System.out.println("FinishedEvent");
+				logger.debug("FinishedEvent");
 			}
 		});
 

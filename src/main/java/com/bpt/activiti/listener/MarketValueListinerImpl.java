@@ -13,6 +13,8 @@ import org.activiti.engine.delegate.DelegateTask;
 import org.activiti.engine.delegate.ExecutionListener;
 import org.activiti.engine.delegate.TaskListener;
 import org.activiti.engine.impl.el.FixedValue;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
@@ -66,9 +68,10 @@ public class MarketValueListinerImpl implements TaskListener {
 	
 	@Autowired
 	public MarketFutureElementService marketFutureElementService;
+	private final Logger logger = LoggerFactory.getLogger(MarketValueListinerImpl.class);
   
     public void notify(DelegateTask delegateTask) { 
-    	System.out.println("Start Process");
+    	logger.info("Start Process");
     	SimpleDateFormat sdf=new SimpleDateFormat("yyyy-MM");
     	SimpleDateFormat sdfDay=new SimpleDateFormat("yyyy-MM-dd");
     	String month = sdf.format(new Date());
@@ -157,16 +160,16 @@ public class MarketValueListinerImpl implements TaskListener {
     			totalDate += 1;
     		}
     	}
-    	System.out.println("Total Date:"+totalDate);
-    	System.out.println("Total Data:"+totalData);
+    	logger.info("Total Date:"+totalDate);
+    	logger.info("Total Data:"+totalData);
 		BigDecimal stepValue = new BigDecimal(0);
 		BigDecimal tsiValue = tsi.getValue();
-		System.out.println("TSI Value:"+tsi.getValue().toString());
+		logger.info("TSI Value:"+tsi.getValue().toString());
 		BigDecimal avgRestData = tsiValue.multiply(new BigDecimal(totalDate)).subtract(totalValue).divide(new BigDecimal(totalDate-totalData),4, BigDecimal.ROUND_HALF_EVEN);
-		System.out.println("Avg Value:"+avgRestData.toString());
-		System.out.println("Last Value:"+lastValue.toString());
+		logger.info("Avg Value:"+avgRestData.toString());
+		logger.info("Last Value:"+lastValue.toString());
 		stepValue =  avgRestData.subtract(lastValue).divide(new BigDecimal((totalDate-totalData+1)/2.0),4, BigDecimal.ROUND_HALF_EVEN);
-		System.out.println("Step Value:"+stepValue.toString());
+		logger.info("Step Value:"+stepValue.toString());
 
     	for(MarketCalendar curCalendar : curCalendarList){
     		if(curCalendar.getDateType() == 1){

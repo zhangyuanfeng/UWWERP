@@ -10,6 +10,8 @@ import java.util.UUID;
 
 import javax.annotation.PostConstruct;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 import org.springframework.context.annotation.Scope;
@@ -127,7 +129,8 @@ public class LayTimeCard extends CustomComponent {
 	private BeanItemContainer<ContractEventFile> contractEventFileContainer;
 	private Button createFileBtn;
 	private ComboBox fileTemplateComboBox;
-
+	private final Logger logger = LoggerFactory.getLogger(LayTimeCard.class);
+	
 	public LayTimeCard() {
 
 	}
@@ -191,7 +194,7 @@ public class LayTimeCard extends CustomComponent {
 					contractEventFileList.add(contractEventFile);
 					contractEventFileContainer.removeAllItems();
 					contractEventFileContainer.addAll(contractEventFileList);
-					System.out.println(
+					logger.debug(
 							contractEventFile.getFileName() + "上传成功！更名为:->" + contractEventFile.getFileLocation());
 				} else {
 					NotificationUtil.error("Please select the correct file upload ");

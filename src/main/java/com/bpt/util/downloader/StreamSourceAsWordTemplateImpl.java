@@ -79,7 +79,6 @@ public class StreamSourceAsWordTemplateImpl implements StreamSourceAsWordTemplat
 			List<XWPFTableCell> cells = row.getTableCells();
 			for (XWPFTableCell cell : cells) {
 				// String key = cell.getText();
-				// System.out.println("cell :" + key);
 				readParagraph(cell, obj);
 			}
 		}
@@ -91,7 +90,6 @@ public class StreamSourceAsWordTemplateImpl implements StreamSourceAsWordTemplat
 			List<XWPFRun> runs = paragraph.getRuns();
 			for (XWPFRun run : runs) {
 				String key = run.text();
-				// System.out.println("key:" + key);
 				String value = obj.get(key);
 				if (value != null)
 					run.setText(value, 0);

@@ -8,6 +8,8 @@ import java.util.Date;
 import java.util.List;
 import java.util.stream.Collectors;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.jdbc.core.BeanPropertyRowMapper;
@@ -43,6 +45,8 @@ public class InvPostingEntryService {
 	private ContractCostService ccSvc;
 	@Autowired
 	private ContractInvoiceDetailService cidSvc;
+	private final Logger logger = LoggerFactory.getLogger(InvPostingEntryService.class);
+	
 	private static String sql = "SELECT "+
 			"pr.name as doc_type, "+
 			"ci.create_date as inv_date, "+
@@ -117,7 +121,7 @@ public class InvPostingEntryService {
 					"where ci.create_date >= '"+sdf.format(startDate)+"' "+
 					"and ci.create_date <= '"+sdf.format(endDate)+"' ";
 		RowMapper<ArApIntegrationData> rm = new BeanPropertyRowMapper<ArApIntegrationData>(ArApIntegrationData.class);
-		System.out.println(sql);
+		logger.debug(sql);
 		result = query.query(sql,rm);
 		
 		//result.addAll(invPostingEntryRepo.findby)
@@ -193,7 +197,7 @@ public class InvPostingEntryService {
 			String qSql = sql+
 					"where ci.invoice_ref = '"+ds.getInvNo()+"' ";
 			RowMapper<ArApIntegrationData> rm = new BeanPropertyRowMapper<ArApIntegrationData>(ArApIntegrationData.class);
-	//		System.out.println(sql);
+	
 			List<ArApIntegrationData> result = query.query(sql,rm);
 			if(result.size()>0){
 				ArApIntegrationData d = result.get(0);

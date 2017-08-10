@@ -9,6 +9,8 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
@@ -49,6 +51,8 @@ public class ContractInvoiceService {
 	@Autowired
 	private LCResourceRepository lcResourceRepository;
 
+	private final Logger logger = LoggerFactory.getLogger(ContractInvoiceService.class);
+	
 	public ContractInvoice findById(Integer id) {
 		return contractInvoiceRepository.findById(id);
 	}
@@ -224,7 +228,7 @@ public class ContractInvoiceService {
 		
 		if (!has)
 			sql += " and DATE_FORMAT(ci.create_time, '%Y-%m-%d')=DATE_FORMAT(NOW(), '%Y-%m-%d') ";
-		System.out.println("SQL:"+sql);
+		logger.debug("SQL:"+sql);
 		return jdbcTemplate.queryForObject(sql, Integer.class);
 	}
 	

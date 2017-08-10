@@ -167,8 +167,7 @@ public class HistoryAspect {
 	}
 
 	private Class getHistoryRepostioryClass(Class entityClass) throws ClassNotFoundException {
-		String name = "com.bpt.repository.history." + entityClass.getSimpleName() + "Repository";
-		// System.out.println("Repository:" + name);
+		String name = "com.bpt.repository.history." + entityClass.getSimpleName() + "Repository";		
 		return Class.forName(name);
 	}
 

@@ -7,6 +7,8 @@ import java.util.List;
 
 import javax.annotation.PostConstruct;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 
@@ -52,7 +54,8 @@ public class TsiSwapExcelView extends CustomComponent implements BaseView {
 	private ApplicationContext context;
 	private BeanItemContainer<TSISwap> container = new BeanItemContainer<>(TSISwap.class);
 	private List<TSISwap> tsiSwapList = new ArrayList<TSISwap>();;
-
+	private final Logger logger = LoggerFactory.getLogger(TsiSwapExcelView.class);
+	
 	@PostConstruct
 	private void init() {
 		initUI();
@@ -200,7 +203,7 @@ public class TsiSwapExcelView extends CustomComponent implements BaseView {
 
 			@Override
 			public void uploadFinished(FinishedEvent event) {
-				System.out.println("FinishedEvent");
+				logger.debug("FinishedEvent");
 			}
 		});
 

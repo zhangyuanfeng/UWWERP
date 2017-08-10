@@ -19,6 +19,8 @@ import javax.xml.transform.dom.DOMSource;
 import javax.xml.transform.stream.StreamResult;
 
 import org.activiti.engine.delegate.DelegateExecution;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Configuration;
 import org.w3c.dom.Document;
@@ -37,6 +39,7 @@ public class ArApGenerator implements FinGenerator{// implements JavaDelegate {
 	private InvPostingEntryService svc;
 	@Autowired
 	private FinPostingLogService finPostingLogSvc;
+	private final Logger logger = LoggerFactory.getLogger(ArApGenerator.class);
 	
 	public void process(Date startDate, Date endDate){
 //		Date date = new Date(System.currentTimeMillis());
@@ -132,14 +135,14 @@ public class ArApGenerator implements FinGenerator{// implements JavaDelegate {
 		cal.set(Calendar.MILLISECOND, 999);
 		Date endDate = cal.getTime();
 		try{
-			System.out.println("------------------ Activit Timer Task Called ------------------------");
+			logger.info("------------------ Activit Timer Task Called ------------------------");
 			int logId = finPostingLogSvc.createLog(FinPostingTypeConst.PayRec_Posting, startDate);
 			process(startDate,endDate);
 			finPostingLogSvc.updateEndTime(logId);
-			System.out.println("------------------ Activit Timer Task Succeed ------------------------");
+			logger.info("------------------ Activit Timer Task Succeed ------------------------");
 		}catch(Exception e){
 			e.printStackTrace();
-			System.out.println("------------------ Activit Timer Task Failed ------------------------");
+			logger.info("------------------ Activit Timer Task Failed ------------------------");
 		}
 		
 	}

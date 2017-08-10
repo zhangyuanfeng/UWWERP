@@ -7,6 +7,8 @@ import java.io.InputStream;
 import org.apache.commons.net.ftp.FTP;
 import org.apache.commons.net.ftp.FTPClient;
 import org.apache.commons.net.ftp.FTPReply;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
@@ -31,6 +33,8 @@ public class FtpSource implements StreamSource {
 	private String newName;
 	// 接收器
 	private FtpFileReceiver receiver;
+	
+	private final Logger logger = LoggerFactory.getLogger(FtpSource.class);
 
 	public FtpSource(FtpFileReceiver receiver) {
 		this.receiver = receiver;
@@ -65,8 +69,7 @@ public class FtpSource implements StreamSource {
 			// 关闭连接
 
 		} catch (IOException e) {
-			e.getStackTrace();
-			System.out.println(e.getStackTrace());
+			logger.warn(e.getStackTrace().toString());
 		} finally {
 			try {
 				ftpClient.quit();
@@ -98,12 +101,12 @@ public class FtpSource implements StreamSource {
 				ftpClient.deleteFile(fileName);
 			} catch (Exception e) {
 				e.getMessage();
-				System.out.println("删除文件失败！请检查系统FTP设置,并确认FTP服务启动");
+				logger.warn("删除文件失败！请检查系统FTP设置,并确认FTP服务启动");
 			}
 
 		} catch (Exception e) {
 			e.getStackTrace();
-			System.out.println("删除文件失败！");
+			logger.warn("删除文件失败！");
 		} finally {
 			try {
 				ftpClient.quit();
@@ -138,7 +141,7 @@ public class FtpSource implements StreamSource {
 			}
 
 		} catch (Exception e) {
-			System.out.println(e.getMessage());
+			logger.warn(e.getMessage());
 		} finally {
 			try {
 				ftpClient.quit();
