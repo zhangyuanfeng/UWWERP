@@ -152,9 +152,8 @@ public class ItemEnum {
 	public Content CONTRACT_COST_ROLE_AR = new Content ("AR","Payment Role");
 
 
-	
-
-	
+	public Content CONTRACT_COST_STATUS_UNCONFIRM = new Content ("Unconfirm","Cost Status");
+	public Content CONTRACT_COST_STATUS_CONFIRM = new Content ("Confirm","Cost Status");
 	// Contract Role
 	public Content CONTRACT_ROLE_SELLER = new Content("Sell","Contract Role");
 

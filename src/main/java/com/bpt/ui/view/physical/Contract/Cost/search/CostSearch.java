@@ -35,6 +35,7 @@ import com.bpt.ui.view.physical.Contract.Cost.CostView;
 import com.bpt.ui.view.physical.Contract.log.LogWindow;
 import com.bpt.util.NotificationUtil;
 import com.constant.ItemConstants;
+import com.constant.ItemEnum;
 import com.constant.StringConstants;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.data.util.IndexedContainer;
@@ -216,6 +217,43 @@ public class CostSearch extends CustomComponent {
 					}
 				});
 
+				if (costResponse.getStatusName().equals("Unconfirm")) {
+					Button editButton = new Button("confirm");
+					operationLayout.addComponent(editButton);
+					editButton.addStyleName("link erp-txt-blue");
+					editButton.addClickListener(e -> {
+						// 消息提示框
+						MessageBox box = new MessageBox();
+						box.setBtnConfirmIcon();
+						box.setInfo("Do You Want to Confirm this Cost?");
+						box.setYesBtnEvent(new ClickListener() {
+							@Override
+							public void buttonClick(ClickEvent event) {
+								// 保存的提示确认框
+								box.close();
+
+								String msg = "";
+
+								ContractCost cc = new ContractCost();
+								cc.setId(costResponse.getCostId());
+
+									Item item = ItemEnum.getInstance().CONTRACT_COST_STATUS_CONFIRM.getItem();
+									ContractCost cost = contractCostService.findById(costResponse.getCostId());
+									cost.setStatus(item);
+									contractCostService.save(cost);
+									refresh(item);
+							}
+						});
+						box.setNoBtnEvent(new ClickListener() {
+							@Override
+							public void buttonClick(ClickEvent event) {
+								box.close();
+							}
+						});
+						UI.getCurrent().addWindow(box);
+					});
+				}
+				
 				if (costResponse.getStatusName().equals("Draft")) {
 					Button editButton = new Button("Edit");
 					operationLayout.addComponent(editButton);

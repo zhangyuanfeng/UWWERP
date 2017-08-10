@@ -327,6 +327,38 @@ public class ContractDetailCostView extends CustomComponent implements CostRefre
 						UI.getCurrent().addWindow(addCostWindow);
 					});
 				}
+				
+				if (elementData.getStatus().getName().equals("Unconfirm")) {
+					Button editButton = new Button("confirm");
+					operationLayout.addComponent(editButton);
+					editButton.addStyleName("link erp-txt-blue");
+					editButton.addClickListener(e -> {
+						// 消息提示框
+						MessageBox box = new MessageBox();
+						box.setBtnConfirmIcon();
+						box.setInfo("Do You Want to Confirm this Cost?");
+						box.setYesBtnEvent(new ClickListener() {
+							@Override
+							public void buttonClick(ClickEvent event) {
+								// 保存的提示确认框
+								box.close();
+
+								Item item = ItemEnum.getInstance().CONTRACT_COST_STATUS_CONFIRM.getItem();
+								ContractCost cost = contractCostService.findById(elementData.getId());
+								cost.setStatus(item);
+								contractCostService.save(cost);
+								initDate(contract);
+							}
+						});
+						box.setNoBtnEvent(new ClickListener() {
+							@Override
+							public void buttonClick(ClickEvent event) {
+								box.close();
+							}
+						});
+						UI.getCurrent().addWindow(box);
+					});
+				}
 
 				if (!(elementData.getStatus() != null
 						&& elementData.getStatus().getId() == ItemConstants.ITEM_COST_CANCEL)) {
