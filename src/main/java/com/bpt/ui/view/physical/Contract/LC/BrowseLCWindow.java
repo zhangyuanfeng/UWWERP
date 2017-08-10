@@ -63,7 +63,7 @@ public class BrowseLCWindow extends Window {
 		for (int i = 0; i < letterofcreditHists.size() - 1; i++) {
 			LetterofcreditHist before = letterofcreditHists.get(i + 1);
 			LetterofcreditHist after = letterofcreditHists.get(i);
-			build(before, after, false, true, before.getAmendNo());
+			build(before, after, false, true, before.getAmendNo() +"["+ before.getVersion()+"]");
 		}
 
 		LetterofcreditHist original = letterofcreditHists.get(letterofcreditHists.size() - 1);
