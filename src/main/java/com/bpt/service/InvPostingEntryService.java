@@ -22,6 +22,8 @@ import com.bpt.entity.ContractCost;
 import com.bpt.entity.ContractInvoice;
 import com.bpt.entity.ContractInvoiceDetail;
 import com.bpt.entity.ContractInvoiceOffset;
+import com.bpt.entity.Contractresource;
+import com.bpt.entity.PriceIndex;
 import com.bpt.fin.integration.exception.FinIntegrationDocTypeNotDefinedException;
 import com.bpt.fin.integration.exception.FinIntegrationInvTypeNotDefinedException;
 import com.bpt.fin.integration.exception.FinIntegrationOppositeAccountCodeNotDefinedException;
@@ -52,7 +54,11 @@ public class InvPostingEntryService {
 	@Autowired
 	private ContractInvoiceDetailService cidSvc;
 	@Autowired
+	private ContractresourceService crSvc;
+	@Autowired
 	private FinIntegrationInvOppositeAccountCodeService fiioaSvc;
+	@Autowired
+	private ResourceComponentService rcSvc;
 	
 	private String getSql(Date startDate, Date endDate,String status, List<ArApIntegrationData> list) {
 		SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
@@ -94,7 +100,9 @@ public class InvPostingEntryService {
 			"res_ref.role_id as role_id, "+
 			"c.id as company_id, "+
 			"case when res_ref.role_id = 1 then c.supplier_code else NULL end as vendor_code, "+
-			"case when res_ref.role_id = 2 then c.customer_code else null end as customer_code, "+
+			//"case when res_ref.role_id = 2 then c.customer_code else null end as customer_code, "+
+			"case when res_ref.role_id = 2 then (case when ccy.id =28 and c.id =2 then CONCAT(c.customer_code,'CNY') else c.customer_code end) else null end as customer_code, "+
+			
 			"inv_type.name as inv_type,    "+
 			"res_ref.vessel as vessel, "+
 			"null as description, "+
@@ -106,7 +114,7 @@ public class InvPostingEntryService {
 			"ci.amount as localAMT, "+
 			"0.00 as localTaxAMT, "+
 			"ci.amount as localAMTExTax, "+
-			"0 as bl_quantity, "+ // bl_quantity will be overwritten in the later part. quantity will be the dmt qty used to generate the invoice
+			"res_ref.blqty as bl_quantity, "+ // bl_quantity will be overwritten in the later part. quantity will be the dmt qty used to generate the invoice
 			"'' as arap_account, "+
 			"null as tax_account, "+
 			"null as opposite_account, "+
@@ -119,7 +127,10 @@ public class InvPostingEntryService {
 			"join item s on s.id = ci.invoice_status_id "+statusCond+
 			"join item_group ig on s.group_id = ig.id and ig.group_name = 'Invoice Status' "+
 			"join item pr on pr.id = ci.payment_role "+
-			"left join (select ci.id,cr.resource_ref,contract.role_id "+
+			"left join (select ci.id, "+
+			//"cr.resource_ref, "+ 
+			"case when contract.role_id = 1 then cr.resource_ref else cr.counterparty_resource end as resource_ref, "+ 
+			"contract.role_id "+
 			",ship.name as vessel "+
 			", CAST( ifnull(rc.`value`,cc.quantity)as DECIMAL(18,8)) as blqty "+
 			"from contract_invoice ci "+ 
@@ -180,6 +191,20 @@ public class InvPostingEntryService {
 			ContractCost cc = ccList.stream().findFirst().get();
 			
 			try {
+				if(d.getRoleId()==2){ //  sale - get the counterparty_resource
+					Contractresource cr= crSvc.findById(Integer.parseInt(d.getResourceNo()));
+					if(cr!=null){
+						d.setResourceNo(cr.getResourceRef());
+					} // Counter party resource number
+				}
+				
+//				String qtyPName = cc.getQuantityPeriodName();
+//				if(qtyName == null){
+//					qtyName = "Contract Value";
+//				}
+//				rcSvc.findByContractresourceAndComponentNameAndPriceComponent(cr, componentName, PriceIndexEnum.getInstance().DMT.)
+//				d.setBlQuantity();
+				
 				d.setPhase(FinIntegrationUtil.getPhase(d.getInvType()));
 				d.setArapAccount(FinIntegrationUtil.getArApAccount(d.getDocType(), d.getInvType()));
 				d.setDescription(FinIntegrationUtil.getDescription(d,cc)); //(d.getDocType(),d.getRoleId(), d.getResourceNo(), d.getInvType(), d.getVessel()));

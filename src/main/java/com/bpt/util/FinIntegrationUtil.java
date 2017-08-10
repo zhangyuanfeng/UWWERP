@@ -293,7 +293,7 @@ public class FinIntegrationUtil {
 		String ret = null ;
 		String incoterm = cc.getContractresource().getIncoterms().getName();
 		String type = null;
-		String buySell = d.getRoleId()==0?"Buy":"Sale";
+		String buySell = d.getRoleId()==1?"Buy":"Sale";
 		String brand = cc.getContractresource().getCommodity().getGroup().getName();
 		if(brand.toUpperCase().startsWith("IRON ORE")){
 			brand = "Iron Ore";
