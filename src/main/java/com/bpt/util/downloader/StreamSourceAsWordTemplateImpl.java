@@ -30,6 +30,7 @@ import org.springframework.stereotype.Component;
 
 import com.bpt.configure.FtpHelper;
 import com.bpt.util.ObjectUtils;
+import com.bpt.util.StringUtils;
 
 @SuppressWarnings("serial")
 @Component
@@ -181,6 +182,7 @@ public class StreamSourceAsWordTemplateImpl implements StreamSourceAsWordTemplat
 				if (!ObjectUtils.isEmpty(value)) {
 					List<Object> list = (List<Object>) value;
 					
+					int row = list.size();
 					int col = 1;
 					Object obj = list.get(0);
 					if (obj instanceof String[]) {
@@ -190,11 +192,12 @@ public class StreamSourceAsWordTemplateImpl implements StreamSourceAsWordTemplat
 							return key;
 						} else {
 							String[] arr = (String[]) obj;
+							row = list.size() - 1;
 							col = arr.length;
 						}
 					}
 					
-					XWPFTable table = insertNewTable(doc, run, list.size(), col);
+					XWPFTable table = insertNewTable(doc, run, row, col);
 					// 样式
 					CTTblPr tablePr = getTableCTTblPr(table); 
 					// 宽度
@@ -226,6 +229,7 @@ public class StreamSourceAsWordTemplateImpl implements StreamSourceAsWordTemplat
 				if (!ObjectUtils.isEmpty(value)) {
 					List<Object> list = (List<Object>) value;
 					
+					int row = list.size();
 					int col = 1;
 					Object obj = list.get(0);
 					if (obj instanceof String[]) {
@@ -233,18 +237,12 @@ public class StreamSourceAsWordTemplateImpl implements StreamSourceAsWordTemplat
 							return "";
 						} else {
 							String[] arr = (String[]) obj;
+							row = list.size() - 1;
 							col = arr.length;
 						}
 					}
 					
 					XWPFTable table = insertNewTable(doc, run, list.size(), col);
-					// 样式
-					CTTblPr tablePr = getTableCTTblPr(table); 
-					// 宽度
-					tablePr.getTblW().setType(STTblWidth.DXA);
-					tablePr.getTblW().setW(new BigInteger("9000"));
-					// 无边框
-					tablePr.unsetTblBorders();
 					
 					if (table != null) {
 						fillTable(paragraph, run, table, list);
@@ -308,39 +306,56 @@ public class StreamSourceAsWordTemplateImpl implements StreamSourceAsWordTemplat
      */  
     public CTTblPr getTableCTTblPr(XWPFTable table) {  
         CTTbl ttbl = table.getCTTbl();  
-        CTTblPr tblPr = ttbl.getTblPr() == null ? ttbl.addNewTblPr() : ttbl  
-                .getTblPr();  
+        CTTblPr tblPr = ttbl.getTblPr() == null ? ttbl.addNewTblPr() : ttbl.getTblPr();  
         return tblPr;  
     }
 
     private void fillTable(XWPFParagraph paragraph, XWPFRun run, XWPFTable table, List<Object> list) {
+		// 样式
+		CTTblPr tablePr = getTableCTTblPr(table); 
+		// 宽度
+		tablePr.getTblW().setType(STTblWidth.DXA);
+    	
     	Object obj = list.get(0);
+    	
+    	String[] w = null;
     	
     	int col = 1;
     	int i = 0;
 		if (obj instanceof String[]) {
-			col = ((String[]) obj).length;
+			w  = (String[]) obj;
+			col = w.length;
 			i = 1;
+		} else {
+			tablePr.getTblW().setW(new BigInteger("9000"));
+			// 无边框
+			tablePr.unsetTblBorders();
 		}
     	
-    	for (; i < list.size(); i ++) {
-			XWPFTableRow row = table.getRow(i);
+		int r = 0;
+    	for (; i < list.size(); i ++, r ++) {
+			XWPFTableRow row = table.getRow(r);
 			
 			if (obj instanceof String[]) {
 				String[] arr = (String[]) list.get(i);
 				for (int j = 0; j < col; j ++) {
 					XWPFTableCell cell = row.getCell(j);
 					
-					XWPFParagraph newP = cell.addParagraph();
-					newP.getCTP().setPPr(paragraph.getCTP().getPPr());
+					String tcW = StringUtils.isTrimEmpty(w[j]) ? "1000" : w[j];
+					cell.getCTTc().addNewTcPr().addNewTcW().setW(new BigInteger(tcW));
 					
-					XWPFRun newR = newP.createRun();
+//					XWPFParagraph newP = cell.addParagraph();
+//					newP.getCTP().setPPr(paragraph.getCTP().getPPr());
+					
+//					XWPFRun newR = newP.createRun();
 					
 					String str = j < arr.length ? arr[j] : "";
-					newR.setText(str, 0);
+//					newR.setText(str, 0);
 					
-					newR.setFontFamily(run.getFontFamily());
-					newR.setFontSize(run.getFontSize());
+					cell.setText(str);
+					
+//					newR.setFontFamily(run.getFontFamily());
+//					newR.setFontSize(run.getFontSize());
 				}
 			} else {
 				XWPFTableCell cell = row.getCell(0);

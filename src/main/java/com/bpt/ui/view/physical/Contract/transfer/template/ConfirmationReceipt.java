@@ -78,15 +78,20 @@ public class ConfirmationReceipt {
 		
 		List<BLTransferMapping> mapList = blTransferMappingService.findByBLTransferMapping(bLTransfer);
 		
+		if (ObjectUtils.isEmpty(mapList)) {
+			main.put("${blList}", "");
+			return main;
+		}
+		
 		List<String[]> blList = new ArrayList<>();
 		
 		String[] arr = new String[6];
-		arr[0] = "";
-		arr[1] = "";
-		arr[2] = "";
-		arr[3] = "";
-		arr[4] = "";
-		arr[5] = "";
+		arr[0] = "1000";
+		arr[1] = "2000";
+		arr[2] = "2000";
+		arr[3] = "2000";
+		arr[4] = "1000";
+		arr[5] = "1000";
 		
 		blList.add(arr);
 		
@@ -99,6 +104,8 @@ public class ConfirmationReceipt {
 		arr[5] = StringConstants.BL_WEIGHT;
 		
 		blList.add(arr);
+		
+		SimpleDateFormat sDdateFormat = new SimpleDateFormat("yyyy-MM-dd");
 		
 		for (BLTransferMapping mapping : mapList) {
 			if (mapping.getLadingBillId() == null) 
@@ -138,7 +145,7 @@ public class ConfirmationReceipt {
 			
 			arr[4] = "";
 			if (mapping.getLadingBillId().getIssueDate() != null)
-				arr[4] = "";
+				arr[4] = sDdateFormat.format(mapping.getLadingBillId().getIssueDate());
 			
 			arr[5] = NumberUtils.toString(mapping.getLadingBillId().getWeight(), true);
 			
