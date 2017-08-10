@@ -1109,6 +1109,7 @@ public class StringConstants {
 	public static final String New_LOI = "New LOI";
 	public static final String LC_Status = "LC Status";
 	public static final String Allocate = "Allocate";
+	public static final String CANCEL_ALLOCATE = "Cancel Allocate";
 	public static final String Copy_Data = "Copy Data";
 	public static final String Unit = "Unit";
 	public static final String Commodity_CN = "Commodity(CN)";
