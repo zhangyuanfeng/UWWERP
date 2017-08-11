@@ -1285,7 +1285,7 @@ public class StringConstants {
 	public static final String Create_Time = "Create Time";
 	public static final String Add_Payment = "Add Payment";
 	public static final String Add_receive_payment = "Add Receive payment";
-	public static final String Select_contract = "Select Contract By L/C No";
+	public static final String Select_contract = "Select Contract By L/C No or Resource No";
 	public static final String Update_User = "Update User";
 	public static final String Create_User = "Create User";
 	public static final String Expire_Date = "Expire Date";

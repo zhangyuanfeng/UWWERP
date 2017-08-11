@@ -86,6 +86,11 @@ public class LCResourceService {
 		return lcResourceRepository.findByLc("%" + lcRef + "%");
 
 	}
+	
+	public List<LcResourceMapping> findByResource(String resourceRef) {
+		return lcResourceRepository.findByResource("%" + resourceRef + "%");
+
+	}
 
 	public Integer countLCByContractAndLCStatus(Contract contract, Item status) {
 		return lcResourceRepository.countLCByContractAndLCStatus(contract, status);

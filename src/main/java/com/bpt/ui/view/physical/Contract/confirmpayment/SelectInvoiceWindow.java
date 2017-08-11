@@ -75,6 +75,7 @@ public class SelectInvoiceWindow extends Window{
 		initUI();
 		initEvent();
 	}
+	
 	public void initUI(){
 		VerticalLayout mainLayout = new VerticalLayout();
 		mainLayout.setSpacing(true);
@@ -125,6 +126,7 @@ public class SelectInvoiceWindow extends Window{
 		table.addStyleName("erp-table erp-table-striped");
 		table.setColumnHeader("select", " ");
 		table.setColumnHeader("id", StringConstants.Id);
+		table.setColumnHeader("invoiceRef", StringConstants.Invoice_Ref);
 		table.setColumnHeader("invoiceType", StringConstants.Invoice_Type);
 		table.setColumnHeader("counterParty", StringConstants.COUNTER_PARTY);
 		table.setColumnHeader("invoiceDetail", StringConstants.Invoice_Detail);
@@ -132,9 +134,8 @@ public class SelectInvoiceWindow extends Window{
 		table.setColumnHeader("balAmount", StringConstants.Bal_Amount);
 		table.setColumnHeader("currency", StringConstants.Currency);
 		
-		table.setPageLength(3);
-
 		table.addContainerProperty("select", CheckBox.class, null);
+		table.addContainerProperty("invoiceRef", Label.class, null);
 		table.addContainerProperty("invoiceType", Label.class, null);
 		table.addContainerProperty("counterParty", Label.class, null);
 		table.addContainerProperty("invoiceDetail", Label.class, null);
@@ -143,7 +144,7 @@ public class SelectInvoiceWindow extends Window{
 		table.addContainerProperty("currency", Label.class, null);
 		table.addContainerProperty("id", Label.class, null);
 
-		table.setVisibleColumns("select", "id", "invoiceType", "counterParty", "invoiceDetail", "amount", "balAmount",
+		table.setVisibleColumns("select", "id","invoiceRef", "invoiceType", "counterParty", "invoiceDetail", "amount", "balAmount",
 				"currency");
 
 		mainLayout.addComponent(table);
@@ -233,6 +234,7 @@ public class SelectInvoiceWindow extends Window{
 				}
 			}
 
+			Label invoiceRef = new Label(contractInvoice.getInvoiceRef());
 			Label invoiceType = new Label(contractInvoice.getInvoiceType() == null ? null : contractInvoice.getInvoiceType().getName());
 			Label invoiceDetail = new Label(contractInvoice.getDetail());
 			Label counterParty = new Label(contractInvoice.getCounterpartyId().getCompanyName());
@@ -246,24 +248,27 @@ public class SelectInvoiceWindow extends Window{
 			Label currency = new Label(contractInvoice.getCurrency().getName());
 			Label id = new Label(contractInvoice.getId().toString());
 
-			Object[] linesTypical = new Object[8];
+			Object[] linesTypical = new Object[9];
 			linesTypical[0] = select;
 			linesTypical[1] = id;
-			linesTypical[2] = invoiceType;
-			linesTypical[4] = invoiceDetail;
-			linesTypical[3] = counterParty;
-			linesTypical[5] = amount;
-			linesTypical[6] = balAmount;
-			linesTypical[7] = currency;
+			linesTypical[2] = invoiceRef;
+			linesTypical[3] = invoiceType;
+			linesTypical[5] = invoiceDetail;
+			linesTypical[4] = counterParty;
+			linesTypical[6] = amount;
+			linesTypical[7] = balAmount;
+			linesTypical[8] = currency;
 			table.addItem(linesTypical, new Integer(j));
 			j++;
 		}
 //		table.setPageLength(table.getItemIds().size());
 	}
 	
-	public void initData(List<ContractPaymentDetail> selectPaymentDetailList, Company company) {
+	public void initData(List<ContractPaymentDetail> selectPaymentDetailList, Company company ,String paymentRef) {
 		contractInvoiceList = new ArrayList<ContractInvoice>();
 		this.selectPaymentDetailList = selectPaymentDetailList;
+		CounterpartyValue.setValue(company);
+		invoiceRefValue.setValue(paymentRef);
 	}
 
 }

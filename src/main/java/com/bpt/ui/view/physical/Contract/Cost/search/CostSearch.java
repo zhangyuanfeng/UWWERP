@@ -27,6 +27,7 @@ import com.bpt.service.ContractCostService;
 import com.bpt.service.ContractInvoiceDetailService;
 import com.bpt.service.CostSearchService;
 import com.bpt.service.ItemService;
+import com.bpt.ui.component.ErpPagedFilterTable;
 import com.bpt.ui.component.MessageBox;
 import com.bpt.ui.view.physical.Contract.Cost.AddCostWindow;
 import com.bpt.ui.view.physical.Contract.Cost.BrowseContractCostWindow;
@@ -88,7 +89,7 @@ public class CostSearch extends CustomComponent {
 	private Button setCostRequest;
 	private Button addCost;
 	private Button costCancel;
-	private PagedFilterTable<IndexedContainer> table;
+	private ErpPagedFilterTable<IndexedContainer> table;
 
 	private CostRequest costRequest = new CostRequest();
 
@@ -103,7 +104,6 @@ public class CostSearch extends CustomComponent {
 
 	public void updateData() {
 		List<CostResponse> costResponses = costSearchService.findCostBySql(costRequest);
-
 		container.removeAllItems();
 		container.addAll(costResponses);
 	}
@@ -150,8 +150,8 @@ public class CostSearch extends CustomComponent {
 	}
 
 	// 可过滤表格
-	private PagedFilterTable<IndexedContainer> buildPagedFilterTable() {
-		table = new PagedFilterTable<IndexedContainer>();
+	private ErpPagedFilterTable<IndexedContainer> buildPagedFilterTable() {
+		table = new ErpPagedFilterTable<IndexedContainer>();
 		table.setSizeFull();
 		table.setFilterBarVisible(true);
 		table.addStyleName("erp-table erp-table-striped");
@@ -390,7 +390,6 @@ public class CostSearch extends CustomComponent {
 		// 控制标题
 		table.setColumnHeader("statusName", StringConstants.Cost_status);
 		table.setColumnHeader("costTypeName", StringConstants.Cost_Type);
-		table.setColumnHeader("settlementCompanyCode", StringConstants.SETTLEMENT_PARTY);
 		table.setColumnHeader("price", StringConstants.PRICE);
 		table.setColumnHeader("amount", StringConstants.AMOUNT);
 		table.setColumnHeader("resourceRef", StringConstants.RESOURCE_REF);
@@ -404,7 +403,7 @@ public class CostSearch extends CustomComponent {
 		table.setColumnHeader("action", StringConstants.ACTION);
 
 		// 控制排序和字段
-		table.setVisibleColumns("statusName", "costTypeName", "settlementCompanyCode", "price", "amount", "resourceRef",
+		table.setVisibleColumns("statusName", "costTypeName", "price", "amount", "resourceRef",
 				"vesselName", "dischargePort", "contractRef", "counterCompanyCode", "applyDate", "operationUserName",
 				"paymentRoleName", "action");
 
