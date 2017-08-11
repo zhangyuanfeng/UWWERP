@@ -114,7 +114,7 @@ public class StreamSourceAsWordTemplateImpl implements StreamSourceAsWordTemplat
 
 				if (!variableB) {
 					int count = 0;
-					Matcher matcherStrat = Pattern.compile("\\$(\\{[^\\$\\{]*)?$").matcher(key);
+					Matcher matcherStrat = Pattern.compile("\\$\\{[^\\$\\{]*$").matcher(key);
 					while (matcherStrat.find()) {
 						variableB = true;
 						variableS += matcherStrat.group();
