@@ -2031,6 +2031,7 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 			payAmount.setRequiredError("The Pay Amount can not be null.");
 			payAmount.addValidator(new RegexpValidator("^\\d{1,10}(.\\d{0,2})?$",
 					"The Pay Amount Value is a positive BigDecimal and has 1-2 decimal places."));
+			payAmount.setValue(df.format(bal));
 
 			TextField flag = new TextField();
 

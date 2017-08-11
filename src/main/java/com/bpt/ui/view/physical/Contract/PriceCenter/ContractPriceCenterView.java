@@ -13,6 +13,7 @@ import java.util.Map.Entry;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
+import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
 import org.springframework.util.ObjectUtils;
 
@@ -66,7 +67,7 @@ import com.vaadin.ui.Window.CloseListener;
 
 @SuppressWarnings("serial")
 @Component
-@UIScope
+@Scope("prototype")
 public class ContractPriceCenterView extends CustomComponent {
 
 	private ApplicationContext context;

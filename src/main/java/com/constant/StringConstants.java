@@ -854,7 +854,7 @@ public class StringConstants {
 	public static final String Currency = "Currency";
 	public static final String Payment_Role = "Payment Role";
 	public static final String Bank = "Bank";
-	public static final String Payment_Date = "Receive Date";
+	public static final String Payment_Date = "Payment Date";
 	public static final String Creat_Date = "Creation Date";
 	public static final String Creat_By = "Creat By";
 	// ConfirmPaymentView
