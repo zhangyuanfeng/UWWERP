@@ -147,6 +147,10 @@ public class User implements Serializable, BaseEntity {
 		this.isActived = isActived;
 	}
 
+	public String getName() {
+		return lastname + firstname;
+	}
+
 	@Override
 	public int hashCode() {
 		final int prime = 33;

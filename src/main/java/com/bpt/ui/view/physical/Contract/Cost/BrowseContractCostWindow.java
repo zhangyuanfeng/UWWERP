@@ -49,12 +49,14 @@ public class BrowseContractCostWindow extends Window {
 	private Label detailLabel;
 	private Label paymentTermLabel;
 	private Label paymentRoleLabel;
+	private Label createUserLabel;
+	private Label updateUserLabel;
 	private Table attachmentTable;
-	
+
 	private BeanItemContainer<ContractEventFile> paymentEventFileContainer;
-	
+
 	ApplicationContext context;
-	
+
 	private ContractEventFileService contractEventFileService;
 
 	public BrowseContractCostWindow(@Autowired ApplicationContext context) {
@@ -70,7 +72,7 @@ public class BrowseContractCostWindow extends Window {
 	}
 
 	private void initUI() {
-		//setWidth("1000px");
+		// setWidth("1000px");
 		setModal(true);
 		center();
 		// 垂直布局放在Panel中
@@ -81,7 +83,7 @@ public class BrowseContractCostWindow extends Window {
 		setContent(mainLayout);
 
 		// 表单布局放在垂直布局中
-		GridLayout gridLayout = new GridLayout(4, 6);
+		GridLayout gridLayout = new GridLayout(4, 7);
 		gridLayout.addStyleName("erp-form-view");
 		gridLayout.setWidth("100%");
 		gridLayout.setSpacing(false);
@@ -106,7 +108,7 @@ public class BrowseContractCostWindow extends Window {
 		ChargeTimeLabel = new Label();
 		ChargeTime.addStyleName("erp-control-label");
 		ChargeTimeLabel.addStyleName("erp-form-control");
-		
+
 		Label UnitPrice = new Label(StringConstants.Unit_Price);
 		UnitPriceLabel = new Label();
 		UnitPrice.addStyleName("erp-control-label");
@@ -137,12 +139,22 @@ public class BrowseContractCostWindow extends Window {
 		paymentTermLabel = new Label();
 		paymentTerm.addStyleName("erp-control-label");
 		paymentTermLabel.addStyleName("erp-form-control");
-		
+
 		Label paymentRole = new Label(StringConstants.Payment_Role);
 		paymentRoleLabel = new Label();
 		paymentRole.addStyleName("erp-control-label");
 		paymentRoleLabel.addStyleName("erp-form-control");
-		
+
+		Label createUser = new Label(StringConstants.CREATE_USER);
+		createUserLabel = new Label();
+		createUser.addStyleName("erp-control-label");
+		createUserLabel.addStyleName("erp-form-control");
+
+		Label updateUser = new Label(StringConstants.UPDATE_USER);
+		updateUserLabel = new Label();
+		updateUser.addStyleName("erp-control-label");
+		updateUserLabel.addStyleName("erp-form-control");
+
 		gridLayout.addComponent(CostCenter, 0, 0);
 		gridLayout.addComponent(CostCenterLabel, 1, 0);
 		gridLayout.addComponent(Commodity, 2, 0);
@@ -163,9 +175,13 @@ public class BrowseContractCostWindow extends Window {
 		gridLayout.addComponent(paymentTermLabel, 1, 4);
 		gridLayout.addComponent(paymentRole, 2, 4);
 		gridLayout.addComponent(paymentRoleLabel, 3, 4);
-		gridLayout.addComponent(detail, 0, 5);
+		gridLayout.addComponent(createUser, 0, 5);
+		gridLayout.addComponent(createUserLabel, 1, 5);
+		gridLayout.addComponent(updateUser, 2, 5);
+		gridLayout.addComponent(updateUserLabel, 3, 5);
+		gridLayout.addComponent(detail, 0, 6);
 		gridLayout.setComponentAlignment(detail, Alignment.MIDDLE_LEFT);
-		gridLayout.addComponent(detailLabel, 1, 5, 3, 5);
+		gridLayout.addComponent(detailLabel, 1, 6, 3, 6);
 
 		// 附件上传主布局
 		VerticalLayout attachmentLayout = new VerticalLayout();
@@ -247,20 +263,17 @@ public class BrowseContractCostWindow extends Window {
 		// 查询该cost的附件
 		List<ContractEventFile> list = contractEventFileService.findByEventLinkTypeAndEventLinkId("Cost",
 				contractCost.getId());
-		if(list.size()>0){
+		if (list.size() > 0) {
 			paymentEventFileContainer.addAll(list);
 			attachmentTable.setPageLength(paymentEventFileContainer.size());
 		}
 
-		
-		
 		Contractresource contractresource = null;
-		
+
 		if (contractCost.getContractresource() != null) {
 			contractresource = contractCost.getContractresource();
 			CostCenterLabel.setValue(contractresource.getResourceRef());
-		}
-		else if (contractCost.getContract() != null)
+		} else if (contractCost.getContract() != null)
 			CostCenterLabel.setValue(contractCost.getContract().getContractId());
 		if (contractCost.getCostType() != null)
 			CommodityLabel.setValue(contractCost.getCostType().getName());
@@ -281,7 +294,14 @@ public class BrowseContractCostWindow extends Window {
 			detailLabel.setValue(contractCost.getDetail());
 		if (contractCost.getPaymentTerm() != null)
 			paymentTermLabel.setValue(contractCost.getPaymentTerm().getName());
-		if(contractCost.getPaymentRole() !=null)
+		if (contractCost.getPaymentRole() != null)
 			paymentRoleLabel.setValue(contractCost.getPaymentRole().getName());
+
+		if (contractCost.getCreateBy() != null) {
+			createUserLabel.setValue(contractCost.getCreateBy().getName());
+		}
+		if (contractCost.getUpdateBy() != null) {
+			updateUserLabel.setValue(contractCost.getUpdateBy().getName());
+		}
 	}
 }

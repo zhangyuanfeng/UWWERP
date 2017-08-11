@@ -21,8 +21,8 @@ import com.vaadin.ui.Window;
 @SuppressWarnings("serial")
 @Component
 @Scope("prototype")
-public class BrowseReceivePayMent extends Window{
-	
+public class BrowseReceivePayMent extends Window {
+
 	private Label paymentRefValue;
 	private Label counterPartyValue;
 	private Label amountValue;
@@ -31,19 +31,22 @@ public class BrowseReceivePayMent extends Window{
 	private Label accountValue;
 	private Label paymentDateValue;
 	private Label contractIdValue;
+	private Label createUserValue;
+	private Label updateUserValue;
 
 	@Autowired
 	private ContractService contractService;
 
-	public BrowseReceivePayMent(){
-		
+	public BrowseReceivePayMent() {
+
 	}
+
 	@PostConstruct
-	public void init(){
+	public void init() {
 		initUI();
 	}
-	
-	public void initUI(){
+
+	public void initUI() {
 		setWidth("760px");
 		center();
 		setCaption(StringConstants.Browse_receive_payment);
@@ -60,14 +63,14 @@ public class BrowseReceivePayMent extends Window{
 		mainLayout.addComponent(grid);
 
 		setContent(panel);
-				
+
 	}
-	
+
 	public GridLayout buidGrid() {
-		GridLayout editGrid = new GridLayout(6, 3);
+		GridLayout editGrid = new GridLayout(6, 4);
 		editGrid.addStyleName("erp-form-view");
 		editGrid.setWidth("100%");
-		
+
 		Label paymentRefLabel = new Label(StringConstants.Payment_Ref);
 		paymentRefLabel.addStyleName("erp-control-label");
 		editGrid.addComponent(paymentRefLabel, 0, 0);
@@ -99,7 +102,7 @@ public class BrowseReceivePayMent extends Window{
 		Label bankLabel = new Label(StringConstants.Bank);
 		bankLabel.addStyleName("erp-control-label");
 		editGrid.addComponent(bankLabel, 2, 1);
-		bankValue= new Label();
+		bankValue = new Label();
 		bankValue.addStyleName("erp-form-control");
 		editGrid.addComponent(bankValue, 3, 1);
 
@@ -117,16 +120,31 @@ public class BrowseReceivePayMent extends Window{
 		paymentDateValue.addStyleName("erp-form-control");
 		editGrid.addComponent(paymentDateValue, 1, 2);
 
+		Label createUserLabel = new Label(StringConstants.CREATE_USER);
+		createUserLabel.addStyleName("erp-control-label");
+		editGrid.addComponent(createUserLabel, 2, 2);
+		createUserValue = new Label();
+		createUserValue.addStyleName("erp-form-control");
+		editGrid.addComponent(createUserValue, 3, 2);
+
+		Label updateUserLabel = new Label(StringConstants.UPDATE_USER);
+		updateUserLabel.addStyleName("erp-control-label");
+		editGrid.addComponent(updateUserLabel, 4, 2);
+		updateUserValue = new Label();
+		updateUserValue.addStyleName("erp-form-control");
+		editGrid.addComponent(updateUserValue, 5, 2);
+
 		Label contractIdLabel = new Label(StringConstants.CONTRACT_REFERENCE);
 		contractIdLabel.addStyleName("erp-control-label");
-		editGrid.addComponent(contractIdLabel, 2, 2);
+		editGrid.addComponent(contractIdLabel, 0, 3);
 		contractIdValue = new Label();
 		contractIdValue.addStyleName("erp-form-control");
-		editGrid.addComponent(contractIdValue, 3, 2);
+		editGrid.addComponent(contractIdValue, 1, 3, 5, 3);
+
 		return editGrid;
 
 	}
-			
+
 	public void initData(ContractPayment contractPayment) {
 		if (!contractPayment.getPaymentRef().equals(""))
 			paymentRefValue.setValue(contractPayment.getPaymentRef());
@@ -134,7 +152,7 @@ public class BrowseReceivePayMent extends Window{
 		if (contractPayment.getCounterparty() != null)
 			counterPartyValue.setValue(contractPayment.getCounterparty().getCompanyName());
 
-		if (contractPayment.getAmount()!=null)
+		if (contractPayment.getAmount() != null)
 			amountValue.setValue(FormatUtil.formatBigDecimal(contractPayment.getAmount()));
 
 		if (contractPayment.getCurrency() != null)
@@ -148,10 +166,17 @@ public class BrowseReceivePayMent extends Window{
 		if (contractPayment.getPaymentDate() != null)
 			paymentDateValue.setValue(contractPayment.getPaymentDate().toString());
 
-		if (contractPayment.getContractId() != null){
+		if (contractPayment.getContractId() != null) {
 			Contract contract = contractService.findById(contractPayment.getContractId());
 			contractIdValue.setValue(contract.getContractId());
 		}
 
+		if (contractPayment.getCreateBy() != null) {
+			createUserValue.setValue(contractPayment.getCreateBy().getName());
+		}
+
+		if (contractPayment.getUpdateBy() != null) {
+			updateUserValue.setValue(contractPayment.getUpdateBy().getName());
+		}
 	}
 }

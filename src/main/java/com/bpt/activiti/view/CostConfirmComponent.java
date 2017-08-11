@@ -63,10 +63,12 @@ public class CostConfirmComponent extends CustomComponent {
 	private Label quantityLabel;
 	private Label paymentModeLabel;
 	private Label paymentRoleLabel;
-	private Label counterPartyLabel;	
+	private Label counterPartyLabel;
 	private Label moistureLabel;
 	private Label quantityDryLabel;
-	
+	private Label createUserLabel;
+	private Label updateUserLabel;
+
 	private String QuantityPeriod;
 	private Label QuantityPeriodLabel;
 
@@ -94,7 +96,7 @@ public class CostConfirmComponent extends CustomComponent {
 
 	public CostConfirmComponent(@Autowired ApplicationContext context) {
 		super(); // Set window caption
-		
+
 		contractCostPriceDetailService = context.getBean(ContractCostPriceDetailService.class);
 		priceComponentService = context.getBean(PriceIndexService.class);
 		contractCostDetailService = context.getBean(ContractCostDetailService.class);
@@ -106,14 +108,15 @@ public class CostConfirmComponent extends CustomComponent {
 		blResourcemap = context.getBean(BLResourceMappingService.class);
 		crSvc = context.getBean(ContractresourceService.class);
 		VerticalLayout mainLayout = new VerticalLayout();
+		mainLayout.setMargin(true);
 
 		// 表单布局放在垂直布局中
-		GridLayout gridLayout = new GridLayout(4, 8);
+		GridLayout gridLayout = new GridLayout(4, 9);
 		gridLayout.addStyleName("erp-form-view");
 		gridLayout.setSpacing(false);
 		gridLayout.setWidth("100%");
 		mainLayout.addComponent(gridLayout);
-		
+
 		gridLayout.setColumnExpandRatio(0, 1f);
 		gridLayout.setColumnExpandRatio(1, 1.5f);
 		gridLayout.setColumnExpandRatio(2, 1f);
@@ -169,7 +172,7 @@ public class CostConfirmComponent extends CustomComponent {
 		paymentModeLabel = new Label();
 		paymentMode.addStyleName("erp-control-label");
 		paymentModeLabel.addStyleName("erp-form-control");
-		
+
 		Label moisture = new Label(StringConstants.WATER);
 		moistureLabel = new Label();
 		moisture.addStyleName("erp-control-label");
@@ -179,17 +182,27 @@ public class CostConfirmComponent extends CustomComponent {
 		quantityDryLabel = new Label();
 		quantityDry.addStyleName("erp-control-label");
 		quantityDryLabel.addStyleName("erp-form-control");
-		
+
 		Label paymentRole = new Label(StringConstants.Payment_Role);
 		paymentRoleLabel = new Label();
 		paymentRole.addStyleName("erp-control-label");
 		paymentRoleLabel.addStyleName("erp-form-control");
-		
+
 		Label counterParty = new Label(StringConstants.COUNTER_PARTY);
 		counterPartyLabel = new Label();
 		counterParty.addStyleName("erp-control-label");
 		counterPartyLabel.addStyleName("erp-form-control");
-		
+
+		Label createUser = new Label(StringConstants.CREATE_USER);
+		createUserLabel = new Label();
+		createUser.addStyleName("erp-control-label");
+		createUserLabel.addStyleName("erp-form-control");
+
+		Label updateUser = new Label(StringConstants.UPDATE_USER);
+		updateUserLabel = new Label();
+		updateUser.addStyleName("erp-control-label");
+		updateUserLabel.addStyleName("erp-form-control");
+
 		gridLayout.addComponent(CostCenter, 0, 0);
 		gridLayout.addComponent(CostCenterLabel, 1, 0);
 		gridLayout.addComponent(Commodity, 2, 0);
@@ -215,10 +228,14 @@ public class CostConfirmComponent extends CustomComponent {
 		gridLayout.addComponent(paymentRole, 2, 5);
 		gridLayout.addComponent(paymentRoleLabel, 3, 5);
 		gridLayout.addComponent(counterParty, 0, 6);
-		gridLayout.addComponent(counterPartyLabel, 1, 6, 3, 6);			
-		gridLayout.addComponent(detail, 0, 7);
-		gridLayout.addComponent(detailLabel, 1, 7, 3, 7);
-		
+		gridLayout.addComponent(counterPartyLabel, 1, 6, 3, 6);
+		gridLayout.addComponent(createUser, 0, 7);
+		gridLayout.addComponent(createUserLabel, 1, 7);
+		gridLayout.addComponent(updateUser, 2, 7);
+		gridLayout.addComponent(updateUserLabel, 3, 7);
+		gridLayout.addComponent(detail, 0, 8);
+		gridLayout.addComponent(detailLabel, 1, 8, 3, 8);
+
 		HorizontalLayout periodLayout = new HorizontalLayout();
 		periodLayout.setWidth("100%");
 		periodLayout.setHeight("33px");
@@ -227,7 +244,7 @@ public class CostConfirmComponent extends CustomComponent {
 		QuantityPeriodLabel = new Label();
 		QuantityPeriodLabel.addStyleName("erp-fs-14");
 		periodLayout.addComponent(QuantityPeriodLabel);
-		
+
 		ParameterPeriodLabel = new Label();
 		ParameterPeriodLabel.addStyleName("erp-fs-14");
 		periodLayout.addComponent(ParameterPeriodLabel);
@@ -348,7 +365,7 @@ public class CostConfirmComponent extends CustomComponent {
 				if (contractResourcePrice == null)
 					return null;
 				String QuantityPeriod = contractCost.getQuantityPeriodName();
-				
+
 				HorizontalLayout operationLayout = new HorizontalLayout();
 				Button componentDetail = new Button(StringConstants.Detail);
 				componentDetail.addStyleName("link erp-txt-blue");
@@ -357,7 +374,8 @@ public class CostConfirmComponent extends CustomComponent {
 					ViewPriceComponentDetailWindow viewPriceComponentDetailWindow = new ViewPriceComponentDetailWindow(
 							context, false);
 					viewPriceComponentDetailWindow.setWidth("1000");
-					List<String> auantityPeriods = getQuantityPeriod(QuantityPeriod, contractResourcePrice.getContractResource());
+					List<String> auantityPeriods = getQuantityPeriod(QuantityPeriod,
+							contractResourcePrice.getContractResource());
 					viewPriceComponentDetailWindow.initData(contractResourcePrice, ParameterPeriod, QuantityPeriod,
 							auantityPeriods);
 					UI.getCurrent().addWindow(viewPriceComponentDetailWindow);
@@ -401,9 +419,9 @@ public class CostConfirmComponent extends CustomComponent {
 		setCompositionRoot(mainLayout);
 	}
 
-	private List<String> getQuantityPeriod(String QuantityPeriod,Contractresource resource) {
+	private List<String> getQuantityPeriod(String QuantityPeriod, Contractresource resource) {
 		List<String> quantityPeriods = new ArrayList<>();
-		
+
 		switch (QuantityPeriod) {
 		case StringConstants.ALL_LOAD:
 		case StringConstants.ALL_ACTUAL:
@@ -421,15 +439,15 @@ public class CostConfirmComponent extends CustomComponent {
 		default:
 			quantityPeriods.add(QuantityPeriod);
 		}
-		
+
 		return quantityPeriods;
 	}
-	
+
 	public void initData(ContractCost contractCost) {
 		this.contractCost = contractCost;
 		changedValueTable.getContainerDataSource().removeAllItems();
-		
-		if(contractCost.getContractresource()!=null)
+
+		if (contractCost.getContractresource() != null)
 			CostCenterLabel.setValue(contractCost.getContractresource().getResourceRef());
 		else if (contractCost.getContract() != null)
 			CostCenterLabel.setValue(contractCost.getContract().getContractId());
@@ -465,10 +483,22 @@ public class CostConfirmComponent extends CustomComponent {
 			detailLabel.setValue(contractCost.getDetail());
 		else
 			detailLabel.setValue("");
-		
-		if(contractCost.getCompany()!=null){
+
+		if (contractCost.getCreateBy() != null) {
+			createUserLabel.setValue(contractCost.getCreateBy().getName());
+		} else {
+			createUserLabel.setValue("");
+		}
+
+		if (contractCost.getUpdateBy() != null) {
+			updateUserLabel.setValue(contractCost.getUpdateBy().getName());
+		} else {
+			updateUserLabel.setValue("");
+		}
+
+		if (contractCost.getCompany() != null) {
 			counterPartyLabel.setValue(contractCost.getCompany().getCompanyCode());
-		}else{
+		} else {
 			counterPartyLabel.setValue("");
 		}
 
@@ -488,10 +518,10 @@ public class CostConfirmComponent extends CustomComponent {
 		String parameterPeriodName = contractCost.getParameterPeriodName();
 		String quantityPeriodName = contractCost.getQuantityPeriodName();
 		ResourceComponent resourceComponent = null;
-		
+
 		resourceComponent = resourceComponentService.findByContractresourceAndPriceComponentAndComponentName(
-							contractresource, priceIndex, parameterPeriodName);
-		
+				contractresource, priceIndex, parameterPeriodName);
+
 		BigDecimal moisture = null;
 		if (resourceComponent != null) {
 			moisture = resourceComponent.getValue();
@@ -499,39 +529,37 @@ public class CostConfirmComponent extends CustomComponent {
 		} else {
 			moistureLabel.setValue("");
 		}
-		
+
 		String priceUint = "";
 		if (contractresource != null && contractresource.getPriceUint() != null)
 			priceUint = contractCost.getContractresource().getPriceUint().getName();
-		
+
 		BigDecimal quantity = null;
 		BigDecimal quantityDry = null;
-		
-		//System.out.println(contractCost.getQuantity());
-		
+
+		// System.out.println(contractCost.getQuantity());
+
 		BigDecimal dry = null;
-		if (moisture != null) 
+		if (moisture != null)
 			dry = new BigDecimal(100).subtract(moisture);
-		
+
 		if (priceUint.equals(StringConstants.DMT)) {
 			quantityDry = contractCost.getQuantity();
-			
+
 			if (quantityDry != null)
-				quantity = quantityDry.multiply(new BigDecimal(100))
-					.divide(dry,6);
+				quantity = quantityDry.multiply(new BigDecimal(100)).divide(dry, 6);
 		} else {
 			quantity = contractCost.getQuantity();
-			
+
 			if (quantity != null)
-				quantityDry = quantity.multiply(dry)
-					.divide(new BigDecimal(100), 6);
+				quantityDry = quantity.multiply(dry).divide(new BigDecimal(100), 6);
 		}
-		
+
 		quantityLabel.setValue(FormatUtil.formatBigDecimalForValue(quantity));
-		
+
 		quantityDryLabel.setValue(FormatUtil.formatBigDecimalForValue(quantityDry));
-		
-		if(contractCost.getPaymentRole() !=null)
+
+		if (contractCost.getPaymentRole() != null)
 			paymentRoleLabel.setValue(contractCost.getPaymentRole().getName());
 		else
 			paymentRoleLabel.setValue("");

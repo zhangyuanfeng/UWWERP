@@ -67,6 +67,8 @@ public class BrowsePaymentWindow extends Window implements InvoiceRefresh {
 	private Label createTimeValue;
 	private Label detailValue;
 	private Label paymentRoleValue;
+	private Label createUserValue;
+	private Label updateUserValue;
 	private Table table;
 	private Table attachmentTable;
 	private BeanItemContainer<ContractEventFile> paymentEventFileContainer;
@@ -82,7 +84,7 @@ public class BrowsePaymentWindow extends Window implements InvoiceRefresh {
 		mainLayout.setMargin(true);
 
 		// 表单布局
-		GridLayout gridLayout = new GridLayout(6, 6);
+		GridLayout gridLayout = new GridLayout(6, 7);
 		gridLayout.addStyleName("erp-form-view");
 		gridLayout.setWidth("100%");
 
@@ -170,12 +172,11 @@ public class BrowsePaymentWindow extends Window implements InvoiceRefresh {
 
 		Label createTime = new Label(StringConstants.Creat_Date);
 
-        createTime.addStyleName("erp-control-label");
-        createTimeValue = new Label();
-        createTimeValue.addStyleName("erp-form-control");
-        gridLayout.addComponent(createTime, 4, 3);
-        gridLayout.addComponent(createTimeValue, 5, 3);
-
+		createTime.addStyleName("erp-control-label");
+		createTimeValue = new Label();
+		createTimeValue.addStyleName("erp-form-control");
+		gridLayout.addComponent(createTime, 4, 3);
+		gridLayout.addComponent(createTimeValue, 5, 3);
 
 		Label LCNo = new Label(StringConstants.LC_No);
 		LCNo.addStyleName("erp-control-label");
@@ -191,10 +192,22 @@ public class BrowsePaymentWindow extends Window implements InvoiceRefresh {
 		detailValue.addStyleName("erp-form-control");
 		gridLayout.addComponent(detailValue, 3, 4, 5, 4);
 
-		Label invoiceDetail = new Label(StringConstants.Invoice_Detail);
-		invoiceDetail.addStyleName("erp-control-label");
-		gridLayout.addComponent(invoiceDetail, 0, 5);
+	
 
+		Label createUser = new Label(StringConstants.CREATE_USER);
+		createUser.addStyleName("erp-control-label");
+		createUserValue = new Label();
+		createUserValue.addStyleName("erp-form-control");
+		gridLayout.addComponent(createUser, 0, 5);
+		gridLayout.addComponent(createUserValue, 1, 5);
+
+		Label updateUser = new Label(StringConstants.UPDATE_USER);
+		updateUser.addStyleName("erp-control-label");
+		updateUserValue = new Label();
+		updateUserValue.addStyleName("erp-form-control");
+		gridLayout.addComponent(updateUser, 2, 5);
+		gridLayout.addComponent(updateUserValue, 3, 5);
+		
 		// Payment Role
 		Label paymentRole = new Label("Payment Role");
 		paymentRole.addStyleName("erp-control-label");
@@ -321,7 +334,7 @@ public class BrowsePaymentWindow extends Window implements InvoiceRefresh {
 	}
 
 	public void initData(ContractPayment contractPayment) {
-		DecimalFormat decimalFormat = new DecimalFormat("######0.00");//格式化设置  
+		DecimalFormat decimalFormat = new DecimalFormat("######0.00");// 格式化设置
 		download(contractPayment);
 		// 附件的初始化
 		// 显示该payment的附件
@@ -358,12 +371,21 @@ public class BrowsePaymentWindow extends Window implements InvoiceRefresh {
 		if (contractPayment.getPaymentDate() != null)
 			PaymentDateValue.setValue(sdf.format(contractPayment.getPaymentDate()));
 		if (contractPayment.getCreateTime() != null)
-            createTimeValue.setValue(sdf.format(contractPayment.getCreateTime()));
+			createTimeValue.setValue(sdf.format(contractPayment.getCreateTime()));
 		if (contractPayment.getDetail() != null) {
 			detailValue.setValue(contractPayment.getDetail());
 		}
 		if (contractPayment.getPayRole() != null) {
 			paymentRoleValue.setValue(contractPayment.getPayRole().getName());
+		}
+		if(contractPayment.getCreateBy()!=null){
+			createUserValue.setValue(contractPayment.getCreateBy().getName());
+		}
+		if(contractPayment.getUpdateBy()!=null){
+			updateUserValue.setValue(contractPayment.getUpdateBy().getName());
+		}
+		if(contractPayment.getDetail()!=null){
+			detailValue.setValue(contractPayment.getDetail());
 		}
 		if (contractPayment.getLc() != null)
 			LCValue.setValue(contractPayment.getLc().getLcReference());
@@ -391,7 +413,6 @@ public class BrowsePaymentWindow extends Window implements InvoiceRefresh {
 			Label counterParty = new Label(paymentDetail.getContractInvoice().getCounterpartyId().getCompanyCode());
 			Label amount = new Label(decimalFormat.format(paymentDetail.getContractInvoice().getAmount()));
 
-		
 			Label currency = new Label(paymentDetail.getContractInvoice().getCurrency().getName());
 			Label payAmount = new Label(decimalFormat.format(paymentDetail.getAmount()));
 			Label invoiceId = new Label(paymentDetail.getContractInvoice().getId().toString());
