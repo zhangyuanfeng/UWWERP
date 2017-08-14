@@ -45,7 +45,7 @@ public class DerivativeTransaction implements Serializable, BaseEntity {
 
 	private BigDecimal price;
 
-	@ManyToOne(fetch = FetchType.LAZY)
+	@ManyToOne(fetch = FetchType.EAGER)
 	@JoinColumn(name = "product_id")
 	private DerivativeProduct product;
 
@@ -53,17 +53,17 @@ public class DerivativeTransaction implements Serializable, BaseEntity {
 	@Column(name = "trade_date")
 	private Date tradeDate;
 
-	@ManyToOne(fetch = FetchType.LAZY)
+	@ManyToOne(fetch = FetchType.EAGER)
 	@JoinColumn(name = "trade_type_id")
 	private Item tradeType;
 
 	// bi-directional many-to-one association to Company
-	@ManyToOne(fetch = FetchType.LAZY)
+	@ManyToOne(fetch = FetchType.EAGER)
 	@JoinColumn(name = "broker_id")
 	private Company company;
 
 	// bi-directional many-to-one association to DerivativeAccount
-	@ManyToOne(fetch = FetchType.LAZY)
+	@ManyToOne(fetch = FetchType.EAGER)
 	@JoinColumn(name = "account_id")
 	private DerivativeAccount account;
 

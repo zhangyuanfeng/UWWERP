@@ -23,7 +23,13 @@ public class DerivativeAccount implements Serializable, BaseEntity {
 
 	@Column(name = "account_name")
 	private String accountName;
+	
+	@Column(name = "account_id")
+	private String accountId;
 
+	@Column(name = "broke_name")
+	private String brokeName;
+	
 	// bi-directional many-to-one association to DerivativeAccountProfit
 	@OneToMany(mappedBy = "derivativeAccount")
 	private List<DerivativeAccountProfit> derivativeAccountProfits;
@@ -53,6 +59,24 @@ public class DerivativeAccount implements Serializable, BaseEntity {
 
 	public void setAccountName(String accountName) {
 		this.accountName = accountName;
+	}
+	
+	
+
+	public String getAccountId() {
+		return accountId;
+	}
+
+	public void setAccountId(String accountId) {
+		this.accountId = accountId;
+	}
+
+	public String getBrokeName() {
+		return brokeName;
+	}
+
+	public void setBrokeName(String brokeName) {
+		this.brokeName = brokeName;
 	}
 
 	public List<DerivativeAccountProfit> getDerivativeAccountProfits() {
@@ -153,26 +177,4 @@ public class DerivativeAccount implements Serializable, BaseEntity {
 		return true;
 	}
 
-	/*
-	 * public List<DerivativeTransaction> getDerivativeTransactions() { return
-	 * this.derivativeTransactions; }
-	 * 
-	 * public void setDerivativeTransactions(List<DerivativeTransaction>
-	 * derivativeTransactions) { this.derivativeTransactions =
-	 * derivativeTransactions; }
-	 * 
-	 * public DerivativeTransaction
-	 * addDerivativeTransaction(DerivativeTransaction derivativeTransaction) {
-	 * getDerivativeTransactions().add(derivativeTransaction);
-	 * derivativeTransaction.setDerivativeAccount(this);
-	 * 
-	 * return derivativeTransaction; }
-	 * 
-	 * public DerivativeTransaction
-	 * removeDerivativeTransaction(DerivativeTransaction derivativeTransaction)
-	 * { getDerivativeTransactions().remove(derivativeTransaction);
-	 * derivativeTransaction.setDerivativeAccount(null);
-	 * 
-	 * return derivativeTransaction; }
-	 */
 }
