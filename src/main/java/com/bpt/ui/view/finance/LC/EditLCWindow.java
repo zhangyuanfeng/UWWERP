@@ -891,6 +891,12 @@ public class EditLCWindow extends Window {
 			rejected.setVisible(true);
 			submit.setVisible(false);
 			save.setCaption("LC Amened");
+		} else if (lc.getStatus().getId() == eu.getId(LCStatus.recived))  {
+			settlingAmt.setVisible(false);
+			save.setCaption("LC Issued");
+			save.setVisible(true);
+			rejected.setVisible(true);
+			submit.setVisible(false);
 		}
 		else {
 			settlingAmt.setVisible(false);

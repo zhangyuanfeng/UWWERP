@@ -1,6 +1,7 @@
 package com.bpt.ui.view.physical.Contract.LC.search;
 
 import java.text.SimpleDateFormat;
+import java.util.ArrayList;
 import java.util.List;
 
 import javax.annotation.PostConstruct;
@@ -26,10 +27,12 @@ import com.bpt.ui.view.physical.Contract.LC.IssueLCWindow;
 import com.bpt.ui.view.physical.Contract.LC.LCDecorator;
 import com.bpt.ui.view.physical.Contract.LC.LCView;
 import com.bpt.ui.view.physical.Contract.LC.lcamend.LCAmendWindow;
+import com.bpt.util.EnumUtil;
 import com.bpt.util.StringUtils;
 import com.bpt.ui.view.physical.Contract.log.LogWindow;
 import com.bpt.ui.view.report.export.TableExport;
 import com.constant.ItemConstants;
+import com.constant.LCStatus;
 import com.constant.StringConstants;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.data.util.IndexedContainer;
@@ -65,6 +68,8 @@ public class LCPanel extends CustomComponent {
 	private ItemService itemService;
 	@Autowired
 	private HistoryService historyService;
+	@Autowired
+	private EnumUtil eu;
 	private BeanItemContainer<LCResponse> container;
 
 	private LCRequest lcRequest = new LCRequest();
@@ -80,9 +85,34 @@ public class LCPanel extends CustomComponent {
 		if (lcRole != null) {
 			if (lcRole.getId() == ItemConstants.ITEM_LC_IMPORT) {
 				lcRequest.setLcstatus("Import");
+				List<Item> statusList = new ArrayList<>();
+				statusList.add(itemService.findById(eu.getId(LCStatus.Draft)));
+				statusList.add(itemService.findById(eu.getId(LCStatus.pendingApproval)));
+				statusList.add(itemService.findById(eu.getId(LCStatus.Approval)));
+				statusList.add(itemService.findById(eu.getId(LCStatus.Rejected)));
+				statusList.add(itemService.findById(eu.getId(LCStatus.Submit)));
+				statusList.add(itemService.findById(eu.getId(LCStatus.bankReject)));
+				statusList.add(itemService.findById(eu.getId(LCStatus.issued)));
+				statusList.add(itemService.findById(eu.getId(LCStatus.AmendSubmit)));
+				statusList.add(itemService.findById(eu.getId(LCStatus.Expired)));
+
+				for (Item lcStatus : statusList) {
+					statusMenuBar.addItem(lcStatus.getName(), new SearchCommand(lcStatus)).setCheckable(true);
+				}
 			}
 			if (lcRole.getId() == ItemConstants.ITEM_LC_EXPORT) {
 				lcRequest.setLcstatus("Export");
+				lcRequest.setLcstatus("Import");
+				List<Item> statusList = new ArrayList<>();
+				statusList.add(itemService.findById(eu.getId(LCStatus.Draft)));
+				statusList.add(itemService.findById(eu.getId(LCStatus.recived)));
+				statusList.add(itemService.findById(eu.getId(LCStatus.issued)));
+				statusList.add(itemService.findById(eu.getId(LCStatus.AmendSubmit)));
+				statusList.add(itemService.findById(eu.getId(LCStatus.Expired)));
+
+				for (Item lcStatus : statusList) {
+					statusMenuBar.addItem(lcStatus.getName(), new SearchCommand(lcStatus)).setCheckable(true);
+				}
 			}
 		}
 		lcRequest.setLcRole(lcRole);
@@ -372,10 +402,10 @@ public class LCPanel extends CustomComponent {
 		statusMenuBar = new MenuBar();
 		statusMenuBar.addStyleName("erp-menubar");
 		mainLayout.addComponent(statusMenuBar);
-		List<Item> lcStatusList = itemService.findByGroup(ItemConstants.GROUP_LC_STATUS);
-		for (Item lcStatus : lcStatusList) {
-			statusMenuBar.addItem(lcStatus.getName(), new SearchCommand(lcStatus)).setCheckable(true);
-		}
+//		List<Item> lcStatusList = itemService.findByGroup(ItemConstants.GROUP_LC_STATUS);
+//		for (Item lcStatus : lcStatusList) {
+//			statusMenuBar.addItem(lcStatus.getName(), new SearchCommand(lcStatus)).setCheckable(true);
+//		}
 		addLC = new Button(StringConstants.New_LC);
 		addLC.setIcon(FontAwesome.PLUS);
 		addLC.addStyleName("erp-btn erp-primary erp-pull-right");

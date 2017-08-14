@@ -9,9 +9,17 @@ import com.bpt.util.EnumUtil;
 
 public enum LCStatus {
 	
+	Draft ("Draft"),
+	pendingApproval("Pending Approval"),
+	Approval("Approved"),
+	Rejected("Rejected"),
 	completed ("Completed"),
+	Cancel("Cancel"),
+	Submit("Application Submitted"),
+	bankReject("Bank Rejected"),
 	Expired ("Expired"),
 	issued ("Issued"),
+	recived ("Recived"),
 	AmendSubmit ("Amend Submitted");
 	
 	private int id;

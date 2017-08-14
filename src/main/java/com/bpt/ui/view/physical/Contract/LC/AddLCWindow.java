@@ -47,11 +47,13 @@ import com.bpt.ui.view.physical.Contract.LC.template.ImportApproval;
 import com.bpt.ui.view.physical.Contract.LC.template.LCApplication;
 import com.bpt.ui.view.physical.Contract.LC.template.LCExcelTemplate;
 import com.bpt.ui.view.physical.Contract.LC.template.WordTemplate;
+import com.bpt.util.EnumUtil;
 import com.bpt.util.FtpFileReceiver;
 import com.bpt.util.NotificationUtil;
 import com.bpt.util.NumberUtils;
 import com.bpt.util.StringUtils;
 import com.constant.ItemConstants;
+import com.constant.LCStatus;
 import com.constant.StringConstants;
 import com.vaadin.data.Validator.InvalidValueException;
 import com.vaadin.data.util.BeanItemContainer;
@@ -175,6 +177,9 @@ public class AddLCWindow extends Window implements AddLC {
 
 	@Autowired
 	private TaskService taskService;
+	
+	@Autowired
+	private EnumUtil eu;
 
 	public AddLCWindow(@Autowired ApplicationContext context, LCRefresh lcRefresh) {
 		super(); // Set window caption
@@ -204,6 +209,8 @@ public class AddLCWindow extends Window implements AddLC {
 		contractEventFileService = context.getBean(ContractEventFileService.class);
 		
 		contractShipmentEventService = context.getBean(ContractShipmentEventService.class);
+		
+		eu = context.getBean(EnumUtil.class);
 		
 		// priceComponentService = context.getBean(PriceComponentService.class);
 		// resourceComponentService =
@@ -1143,7 +1150,7 @@ public class AddLCWindow extends Window implements AddLC {
 			} else {
 				// 出口LC不需要审批，直接由财务通知
 				Item approved = new Item();
-				approved.setId(ItemConstants.ITEM_Bank_Issued);
+				approved.setId(eu.getId(LCStatus.recived));
 				lc.setStatus(approved);
 				lc = lcService.save(lc);
 			}

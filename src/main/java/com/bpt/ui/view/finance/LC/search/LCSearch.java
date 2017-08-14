@@ -197,6 +197,8 @@ public class LCSearch extends CustomComponent implements LCFinanceRefresh {
 		statusList.add(itemService.findById(ItemConstants.ITEM_LC_Pending_Approval));
 		statusList.add(itemService.findById(ItemConstants.ITEM_LC_Approved));
 		statusList.add(itemService.findById(ItemConstants.ITEM_LC_Submited));
+		statusList.add(itemService.findById(eu.getId(LCStatus.AmendSubmit)));
+		statusList.add(itemService.findById(eu.getId(LCStatus.recived)));
 		statusList.add(itemService.findById(eu.getId(LCStatus.issued)));
 
 		for (Item lcStatus : statusList) {
