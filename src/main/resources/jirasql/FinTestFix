@@ -573,29 +573,23 @@ CREATE TABLE `fin_integration_inv_opposite_account_code` (
   `id` int(11) NOT NULL AUTO_INCREMENT,
   `account_code` varchar(255) COLLATE utf8_bin DEFAULT NULL,
   `description` varchar(255) COLLATE utf8_bin DEFAULT NULL,
-  `incoterm_id` int(11) DEFAULT NULL,
-  `cost_type_id` int(11) DEFAULT NULL,
-  `buy_sell_id` int(11) DEFAULT NULL,
-  `brand_id` int(11) DEFAULT NULL,
-  `settlement_counter_party_country_id` int(11) DEFAULT NULL,
-  `supplier_counter_party_id` int(11) DEFAULT NULL,
-  `brand_country_id` int(11) DEFAULT NULL,
+  `incoterm` varchar(255) COLLATE utf8_bin DEFAULT NULL,
+  `cost_type` varchar(255) COLLATE utf8_bin DEFAULT NULL,
+  `buy_sell` varchar(255) COLLATE utf8_bin DEFAULT NULL,
+  `brand` varchar(255) COLLATE utf8_bin DEFAULT NULL,
+  `settlement_counter_party_country` varchar(255) COLLATE utf8_bin DEFAULT NULL,
+  `supplier_counter_party` varchar(255) COLLATE utf8_bin DEFAULT NULL,
+  `brand_country` varchar(255) COLLATE utf8_bin DEFAULT NULL,
   PRIMARY KEY (`id`),
-  KEY `fin_integration_inv_opposite_account_incoterm_id_fk` (`incoterm_id`),
-  KEY `fin_integration_inv_opposite_cost_type_id_fk` (`cost_type_id`),
-  KEY `fin_integration_inv_opposite_account_buy_sell_id_fk` (`buy_sell_id`),
-  KEY `fin_integration_inv_opposite_account_brand_id_fk` (`brand_id`),
-  KEY `fiioa_settlement_counter_party_country_id_fk` (`settlement_counter_party_country_id`),
-  KEY `fiioa_supplier_counter_party_id_fk` (`supplier_counter_party_id`),
-  KEY `fiioa_brand_country_id_fk` (`brand_country_id`),
-  CONSTRAINT `fiioa_brand_country_id_fk` FOREIGN KEY (`brand_country_id`) REFERENCES `country` (`id`),
-  CONSTRAINT `fiioa_settlement_counter_party_country_id_fk` FOREIGN KEY (`settlement_counter_party_country_id`) REFERENCES `country` (`id`),
-  CONSTRAINT `fiioa_supplier_counter_party_id_fk` FOREIGN KEY (`supplier_counter_party_id`) REFERENCES `company` (`id`),
-  CONSTRAINT `fin_integration_inv_opposite_account_brand_id_fk` FOREIGN KEY (`brand_id`) REFERENCES `item` (`id`),
-  CONSTRAINT `fin_integration_inv_opposite_account_buy_sell_id_fk` FOREIGN KEY (`buy_sell_id`) REFERENCES `item` (`id`),
-  CONSTRAINT `fin_integration_inv_opposite_account_incoterm_id_fk` FOREIGN KEY (`incoterm_id`) REFERENCES `item` (`id`),
-  CONSTRAINT `fin_integration_inv_opposite_cost_type_id_fk` FOREIGN KEY (`cost_type_id`) REFERENCES `item` (`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8 COLLATE=utf8_bin;
+  KEY `fin_integration_inv_opposite_account_incoterm_id_fk` (`incoterm`),
+  KEY `fin_integration_inv_opposite_cost_type_id_fk` (`cost_type`),
+  KEY `fin_integration_inv_opposite_account_buy_sell_id_fk` (`buy_sell`),
+  KEY `fin_integration_inv_opposite_account_brand_id_fk` (`brand`),
+  KEY `fiioa_settlement_counter_party_country_id_fk` (`settlement_counter_party_country`),
+  KEY `fiioa_supplier_counter_party_id_fk` (`supplier_counter_party`),
+  KEY `fiioa_brand_country_id_fk` (`brand_country`)
+) ENGINE=InnoDB AUTO_INCREMENT=42 DEFAULT CHARSET=utf8 COLLATE=utf8_bin;
+
 
 INSERT INTO `fin_integration_inv_opposite_account_code` VALUES (1, '400101', '  Sales Of Brazil Iron Ore', '*', 'Commodity', 'Sale', 'Iron Ore', '*', '*', 'Brazil');
 INSERT INTO `fin_integration_inv_opposite_account_code` VALUES (2, '400102', '  Sales Of Australia Iron Ore', '*', 'Commodity', 'Sale', 'Iron Ore', '*', '*', 'Australia');
