@@ -54,9 +54,9 @@ public class CompanyInfoView extends CustomComponent implements BaseView {
 	private Label companyFax;
 	private Label companyEmail;
 	private Label supplierCode;
-	private Label cutomerCode;
+	private Label customerCode;
 	private Label supplierCodeLabel;
-	private Label cutomerCodeLabel;
+	private Label customerCodeLabel;
 
 	private Button editComapny;
 
@@ -185,12 +185,12 @@ public class CompanyInfoView extends CustomComponent implements BaseView {
 		parytInfo.addComponent(supplierCodeLabel, 0, 9);
 		parytInfo.addComponent(supplierCode, 1, 9);
 
-		cutomerCodeLabel = new Label(StringConstants.Cutomer_Code + ":");
-		cutomerCodeLabel.addStyleName("erp-control-label");
-		cutomerCode = new Label();
-		cutomerCode.addStyleName("erp-form-control");
-		parytInfo.addComponent(cutomerCodeLabel, 0, 10);
-		parytInfo.addComponent(cutomerCode, 1, 10);
+		customerCodeLabel = new Label(StringConstants.Customer_Code + ":");
+		customerCodeLabel.addStyleName("erp-control-label");
+		customerCode = new Label();
+		customerCode.addStyleName("erp-form-control");
+		parytInfo.addComponent(customerCodeLabel, 0, 10);
+		parytInfo.addComponent(customerCode, 1, 10);
 
 		return infoPanel;
 	}
@@ -200,9 +200,9 @@ public class CompanyInfoView extends CustomComponent implements BaseView {
 		//
 		boolean isShow = company.getCompanyType().getId() == ItemConstants.ITEM_TRADER;
 		supplierCode.setVisible(isShow);
-		cutomerCode.setVisible(isShow);
+		customerCode.setVisible(isShow);
 		supplierCodeLabel.setVisible(isShow);
-		cutomerCodeLabel.setVisible(isShow);
+		customerCodeLabel.setVisible(isShow);
 
 		if (company.getCompanyCode() != null)
 			companyCode.setValue(company.getCompanyCode());
@@ -238,8 +238,8 @@ public class CompanyInfoView extends CustomComponent implements BaseView {
 		if (company.getSupplierCode() != null)
 			supplierCode.setValue(company.getSupplierCode());
 
-		if (company.getCutomerCode() != null)
-			cutomerCode.setValue(company.getCutomerCode());
+		if (company.getCustomerCode() != null)
+			customerCode.setValue(company.getCustomerCode());
 
 		contractEventFileContainer.removeAllItems();
 		contractEventFileeList = presenter.findByTypeAndId(company, "Company");

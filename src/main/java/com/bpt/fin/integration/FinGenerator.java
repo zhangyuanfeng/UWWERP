@@ -9,18 +9,16 @@ import java.text.SimpleDateFormat;
 import javax.xml.parsers.DocumentBuilder;
 import javax.xml.parsers.DocumentBuilderFactory;
 import javax.xml.parsers.ParserConfigurationException;
+import javax.xml.transform.OutputKeys;
 import javax.xml.transform.Transformer;
 import javax.xml.transform.TransformerException;
 import javax.xml.transform.TransformerFactory;
 import javax.xml.transform.dom.DOMSource;
 import javax.xml.transform.stream.StreamResult;
 
-import org.activiti.engine.delegate.DelegateExecution;
 import org.activiti.engine.delegate.JavaDelegate;
 import org.w3c.dom.Document;
 import org.w3c.dom.Element;
-
-import com.bpt.entity.FinIntegrationBase;
 
 public interface FinGenerator extends JavaDelegate {
 	public default void generateFile(Object data, String filePath, Object constClass, String ... baseElementNames)throws ParserConfigurationException,
@@ -75,7 +73,8 @@ public interface FinGenerator extends JavaDelegate {
 		Transformer transformer = transformerFactory.newTransformer();
 		DOMSource source = new DOMSource(doc);
 		StreamResult result = new StreamResult(new File(filePath));
-
+		
+		transformer.setOutputProperty(OutputKeys.INDENT, "yes");
 		transformer.transform(source, result);			
 		
 	}

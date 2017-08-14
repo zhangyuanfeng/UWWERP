@@ -192,7 +192,7 @@ public class QueryCompanyViewImpl extends CustomComponent implements BaseView, Q
 		table.setColumnHeader("companyFax", "Fax");
 		table.setColumnHeader("companyEmail", "Email");
 		table.setColumnHeader("supplierCode", StringConstants.Supplier_Code);
-		table.setColumnHeader("cutomerCode", StringConstants.Cutomer_Code);
+		table.setColumnHeader("customerCode", StringConstants.Customer_Code);
 		table.setColumnHeader("Action", "Action");
 		
 		table.addGeneratedColumn("companyType", new ColumnGenerator()
@@ -229,13 +229,13 @@ public class QueryCompanyViewImpl extends CustomComponent implements BaseView, Q
 		});
 
 		
-		table.addGeneratedColumn("cutomerCode", new ColumnGenerator()
+		table.addGeneratedColumn("customerCode", new ColumnGenerator()
 		{
 		    @Override
 		    public Object generateCell(final Table source, final Object itemId, Object columnId) {
 		    	Company elementData = (Company) itemId;
-		    	if(elementData.getCutomerCode() != null)
-		    	    return new Label(elementData.getCutomerCode());
+		    	if(elementData.getCustomerCode() != null)
+		    	    return new Label(elementData.getCustomerCode());
 		    	else
 		    		return new Label("");
 		    }
@@ -273,7 +273,7 @@ public class QueryCompanyViewImpl extends CustomComponent implements BaseView, Q
 
 
 		table.setVisibleColumns("companyName", "companyCode", "companyType", "companyStatus", "companyNameCn",
-				"companyAddress", "companyPhone", "companyFax", "companyEmail", "supplierCode", "cutomerCode",
+				"companyAddress", "companyPhone", "companyFax", "companyEmail", "supplierCode", "customerCode",
 				"Action");
 
 
@@ -440,7 +440,7 @@ public class QueryCompanyViewImpl extends CustomComponent implements BaseView, Q
 		container.removeAllItems();
 		if (companyTypeId == ItemConstants.ITEM_TRADER) {
 			table.setVisibleColumns("companyName", "companyCode", "companyType", "companyStatus", "companyNameCn",
-					"companyAddress", "companyPhone", "companyFax", "companyEmail", "supplierCode", "cutomerCode",
+					"companyAddress", "companyPhone", "companyFax", "companyEmail", "supplierCode", "customerCode",
 					"Action");
 		} else {
 			table.setVisibleColumns("companyName", "companyCode", "companyType", "companyStatus", "companyNameCn",

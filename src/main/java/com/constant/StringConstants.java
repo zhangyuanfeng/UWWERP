@@ -704,7 +704,7 @@ public class StringConstants {
 	public static final String ADD_COMPANY = "Add Company";
 	public static final String EDIT_COMPANY = "Edit Company Details";
 	public static final String Supplier_Code = "Supplier Code";
-	public static final String Cutomer_Code = "Cutomer Code";
+	public static final String Customer_Code = "Customer Code";
 
 	public static final String DEPARTMENT_COMPANY = "Company";
 	public static final String DEPARTMENT_CODE = "Department Code";
@@ -1331,6 +1331,8 @@ public class StringConstants {
 	public static final String Sign_in = "Sign in";
 	public static final String Remember_Me = "Remember Me";
 	public static final String Account_Type = "Account Type";
+	public static final String Ufida_Account_Code = "Ufida Account Code";
+	public static final String Ufida_Account_Name = "Ufida Account Name";
 	public static final String SwiftCode = "SwiftCode";
 	public static final String Bank_Account = "Bank Account";
 	public static final String Edit_Bank_Account = "Edit Bank Account";

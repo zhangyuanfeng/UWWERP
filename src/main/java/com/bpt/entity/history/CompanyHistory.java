@@ -57,8 +57,8 @@ public class CompanyHistory implements BaseEntityHistory {
 	@Column(name = "operation_type")
 	private Integer operationType;
 	
-	@Column(name = "cutomer_code")
-	private String cutomerCode;
+	@Column(name = "customer_code")
+	private String customerCode;
 
 	@Column(name = "supplier_code")
 	private String supplierCode;
@@ -179,12 +179,12 @@ public class CompanyHistory implements BaseEntityHistory {
 		this.operationType = operationType;
 	}
 
-	public String getCutomerCode() {
-		return cutomerCode;
+	public String getCustomerCode() {
+		return customerCode;
 	}
 
-	public void setCutomerCode(String cutomerCode) {
-		this.cutomerCode = cutomerCode;
+	public void setCustomerCode(String customerCode) {
+		this.customerCode = customerCode;
 	}
 
 	public String getSupplierCode() {
