@@ -76,16 +76,17 @@ public class TsiSwapLocalExcel {
 			}
 		}
 		
+		// 读取超出1M文件
 		if (file.length() > 1024 * 1024) {
-			TsiSwapLocalBigExcel example = new TsiSwapLocalBigExcel();
+			TsiSwapBigExcel bigExcel = new TsiSwapBigExcel();
 			try {
-				example.processOneSheet(file.getPath() , "市场价格");
+				bigExcel.processOneSheet(file.getPath() , "市场价格");
 			} catch (Exception e) {
 				e.printStackTrace();
 				NotificationUtil.error("模版解析失败");
 			}
 			
-			return getTSISwapList(example.getList(), colStart, colEnd);
+			return getTSISwapList(bigExcel.getList(), colStart, colEnd);
 		}
 		
 		try {
@@ -148,8 +149,8 @@ public class TsiSwapLocalExcel {
 							FormulaEvaluator evaluator = book.getCreationHelper().createFormulaEvaluator();
 							
 							// 遍历当前行中的每一个（可用）的单元格
-							for (int c = colStart; c < colEnd; c++) {
-								if (c > row.getLastCellNum()) {
+							for (int c = colStart; c <= colEnd; c++) {
+								if (c >= row.getLastCellNum()) {
 									dateList.add(null);
 									break;
 								}
@@ -173,8 +174,8 @@ public class TsiSwapLocalExcel {
 							}
 						} else if (StringUtils.equals(cell.getStringCellValue(), "报价")) {
 							// 遍历当前行中的每一个（可用）的单元格
-							for (int c = colStart; c < colEnd; c++) {
-								if (c > row.getLastCellNum()) {
+							for (int c = colStart; c <= colEnd; c++) {
+								if (c >= row.getLastCellNum()) {
 									dateList.add(null);
 									break;
 								}
@@ -221,7 +222,7 @@ public class TsiSwapLocalExcel {
 		return list;
 	}
 
-	private List<TSISwap> getTSISwapList(List<List<String>> listList, int colStart, int colEnd) {
+	public List<TSISwap> getTSISwapList(List<List<String>> listList, int colStart, int colEnd) {
 		List<TSISwap> list = new ArrayList<TSISwap>();
 		
 		if (ObjectUtils.isEmpty(listList))
@@ -235,7 +236,7 @@ public class TsiSwapLocalExcel {
 				continue;
 			
 			if (StringUtils.equals(rowlist.get(0), "掉期合约")) {
-				for (int i = colStart; i < colEnd; i ++) {
+				for (int i = colStart; i <= colEnd; i ++) {
 					if (i < rowlist.size() && !StringUtils.isTrimEmpty(rowlist.get(i))) {
 						Date date = HSSFDateUtil.getJavaDate(Double.valueOf(rowlist.get(i))); 
 						dateList.add(date);
@@ -244,9 +245,9 @@ public class TsiSwapLocalExcel {
 					}
 				}
 			} else if (StringUtils.equals(rowlist.get(0), "报价")) {
-				for (int i = colStart; i < colEnd; i ++) {
+				for (int i = colStart; i <= colEnd; i ++) {
 					if (i < rowlist.size() && !StringUtils.isTrimEmpty(rowlist.get(i))) {
-						BigDecimal num = NumberUtils.toBigDecimal(rowlist.get(i));
+						BigDecimal num = NumberUtils.toBigDecimal(rowlist.get(i)).setScale(3, BigDecimal.ROUND_HALF_UP);
 						valueList.add(num);
 					} else {
 						dateList.add(null);

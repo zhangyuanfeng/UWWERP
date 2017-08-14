@@ -28,6 +28,7 @@ import com.vaadin.server.StreamResource.StreamSource;
 @Scope("prototype")
 public class TsiSwapRemoteExcel extends TsiSwapLocalExcel implements StreamSource {
 	private String templateName;
+	private TsiSwapBigExcel bigExcel;
 	
 	public TsiSwapRemoteExcel() {
 		super();
@@ -66,10 +67,25 @@ public class TsiSwapRemoteExcel extends TsiSwapLocalExcel implements StreamSourc
 			e.printStackTrace();
 		}
 		
+		if (source.size() > 1024 * 1024) {
+			bigExcel = new TsiSwapBigExcel();
+			
+			try {
+				bigExcel.processOneSheet(source , "市场价格");
+			} catch (Exception e) {
+				e.printStackTrace();
+				NotificationUtil.error("模版解析失败");
+			}
+		}
+		
 		return new ByteArrayInputStream(source.toByteArray());
 	}
-	
+
 	public List<TSISwap> readData(ByteArrayInputStream source, int colStart, int colEnd) {
+		if (bigExcel != null) {
+			return getTSISwapList(bigExcel.getList(), colStart, colEnd);
+		}
+		
 		// 创建文档对象
 		Workbook book = null;
 
