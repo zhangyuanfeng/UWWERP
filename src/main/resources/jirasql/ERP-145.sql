@@ -1,0 +1,1 @@
+INSERT INTO `erp`.`item` (`id`, `group_id`, `name`, `description`, `create_by`, `create_time`, `update_by`, `update_time`, `sort`) VALUES ('375', '44', 'Others Cost', '其他费用', NULL, NULL, NULL, NULL, NULL);
