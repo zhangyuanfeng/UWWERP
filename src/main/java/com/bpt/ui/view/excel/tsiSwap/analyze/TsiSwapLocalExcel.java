@@ -11,6 +11,7 @@ import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 
+import org.apache.poi.hssf.usermodel.HSSFDateUtil;
 import org.apache.poi.hssf.usermodel.HSSFWorkbook;
 import org.apache.poi.ss.usermodel.Cell;
 import org.apache.poi.ss.usermodel.CellValue;
@@ -23,6 +24,7 @@ import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 import com.bpt.entity.TSISwap;
 import com.bpt.util.FileUtil;
 import com.bpt.util.NotificationUtil;
+import com.bpt.util.NumberUtils;
 import com.bpt.util.ObjectUtils;
 import com.bpt.util.StringUtils;
 
@@ -72,6 +74,18 @@ public class TsiSwapLocalExcel {
 				lastModified = fileArr[i].lastModified();
 				file = fileArr[i];
 			}
+		}
+		
+		if (file.length() > 1024 * 1024) {
+			TsiSwapLocalBigExcel example = new TsiSwapLocalBigExcel();
+			try {
+				example.processOneSheet(file.getPath() , "市场价格");
+			} catch (Exception e) {
+				e.printStackTrace();
+				NotificationUtil.error("模版解析失败");
+			}
+			
+			return getTSISwapList(example.getList(), colStart, colEnd);
 		}
 		
 		try {
@@ -135,6 +149,11 @@ public class TsiSwapLocalExcel {
 							
 							// 遍历当前行中的每一个（可用）的单元格
 							for (int c = colStart; c < colEnd; c++) {
+								if (c > row.getLastCellNum()) {
+									dateList.add(null);
+									break;
+								}
+									
 								// 获取单元各以及所在列的信息
 								cell = row.getCell(c);
 								// 允许为空
@@ -155,6 +174,11 @@ public class TsiSwapLocalExcel {
 						} else if (StringUtils.equals(cell.getStringCellValue(), "报价")) {
 							// 遍历当前行中的每一个（可用）的单元格
 							for (int c = colStart; c < colEnd; c++) {
+								if (c > row.getLastCellNum()) {
+									dateList.add(null);
+									break;
+								}
+								
 								// 获取单元各以及所在列的信息
 								cell = row.getCell(c);
 								// 允许为空
@@ -197,4 +221,53 @@ public class TsiSwapLocalExcel {
 		return list;
 	}
 
+	private List<TSISwap> getTSISwapList(List<List<String>> listList, int colStart, int colEnd) {
+		List<TSISwap> list = new ArrayList<TSISwap>();
+		
+		if (ObjectUtils.isEmpty(listList))
+			return list;
+		
+		List<Date> dateList = new ArrayList<>();
+		List<BigDecimal> valueList = new ArrayList<>();
+		
+		for (List<String> rowlist : listList) {
+			if (ObjectUtils.isEmpty(rowlist))
+				continue;
+			
+			if (StringUtils.equals(rowlist.get(0), "掉期合约")) {
+				for (int i = colStart; i < colEnd; i ++) {
+					if (i < rowlist.size() && !StringUtils.isTrimEmpty(rowlist.get(i))) {
+						Date date = HSSFDateUtil.getJavaDate(Double.valueOf(rowlist.get(i))); 
+						dateList.add(date);
+					} else {
+						dateList.add(null);
+					}
+				}
+			} else if (StringUtils.equals(rowlist.get(0), "报价")) {
+				for (int i = colStart; i < colEnd; i ++) {
+					if (i < rowlist.size() && !StringUtils.isTrimEmpty(rowlist.get(i))) {
+						BigDecimal num = NumberUtils.toBigDecimal(rowlist.get(i));
+						valueList.add(num);
+					} else {
+						dateList.add(null);
+					}
+				}
+			}
+		}
+		
+		if (dateList.size() != valueList.size())
+			return list;
+		
+		for (int i = 0; i < dateList.size(); i ++) {
+			if (dateList.get(i) != null && valueList.get(i) != null) {
+				TSISwap tmp = new TSISwap();
+				list.add(tmp);
+				
+				tmp.setDate(dateList.get(i));
+				tmp.setValue(valueList.get(i));
+			}
+		}
+		
+		return list;
+	}
 }
