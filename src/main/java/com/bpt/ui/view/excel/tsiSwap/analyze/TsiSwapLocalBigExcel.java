@@ -227,12 +227,4 @@ public class TsiSwapLocalBigExcel extends DefaultHandler {
 	public void characters(char[] ch, int start, int length) throws SAXException {
 		lastContents += new String(ch, start, length);
 	}
-
-	public static void main(String[] args) throws Exception {
-		String file = "D:\\Swap\\Data.xlsm" ;
-		TsiSwapLocalBigExcel example = new TsiSwapLocalBigExcel();
-		//example.processOneSheet( file , "rId1");
-		//example.processOneSheet( file, 2 );
-		example.processAllSheets(file);
-	}
 }
