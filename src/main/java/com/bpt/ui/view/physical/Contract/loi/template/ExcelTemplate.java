@@ -622,9 +622,8 @@ public class ExcelTemplate implements Template {
 	 */
 	@SuppressWarnings("deprecation")
 	private Cell copyCell(Workbook book, Cell sourceCell, Cell targetCell) {
-		// 复制一个单元格样式到目的单元格样式
-		CellStyle newstyle = copyCellStyle(sourceCell.getCellStyle(), book.createCellStyle());
-		targetCell.setCellStyle(newstyle);
+		// 复制源单元格样式到目的单元格样式
+		copyCellStyle(book, sourceCell, targetCell);
 
 		// 评论
 		if (sourceCell.getCellComment() != null) {
@@ -658,40 +657,19 @@ public class ExcelTemplate implements Template {
 	}
 	
 	/**
-	 * 复制一个单元格样式到目的单元格样式
-	 * @param fromStyle
-	 * @param toStyle
+	 * 复制源单元格样式到目的单元格样式 
+	 * 
+	 * @param sourceCell
+	 * @param targetCell
 	 */
-	@SuppressWarnings("deprecation")
-	private CellStyle copyCellStyle(CellStyle fromStyle, CellStyle toStyle) {
-		toStyle.setAlignment(fromStyle.getAlignment());
-		//边框和边框颜色
-		toStyle.setBorderBottom(fromStyle.getBorderBottom());
-		toStyle.setBorderLeft(fromStyle.getBorderLeft());
-		toStyle.setBorderRight(fromStyle.getBorderRight());
-		toStyle.setBorderTop(fromStyle.getBorderTop());
-		toStyle.setTopBorderColor(fromStyle.getTopBorderColor());
-		toStyle.setBottomBorderColor(fromStyle.getBottomBorderColor());
-		toStyle.setRightBorderColor(fromStyle.getRightBorderColor());
-		toStyle.setLeftBorderColor(fromStyle.getLeftBorderColor());
-		
-		//背景和前景
-		toStyle.setFillBackgroundColor(fromStyle.getFillBackgroundColor());
-		toStyle.setFillForegroundColor(fromStyle.getFillForegroundColor());
-		
-		toStyle.setDataFormat(fromStyle.getDataFormat());
-		toStyle.setFillPattern(fromStyle.getFillPattern());
-//		toStyle.setFont(fromStyle.getFont(null));
-		toStyle.setHidden(fromStyle.getHidden());
-		toStyle.setIndention(fromStyle.getIndention());//首行缩进
-		toStyle.setLocked(fromStyle.getLocked());
-		toStyle.setRotation(fromStyle.getRotation());//旋转
-		toStyle.setVerticalAlignment(fromStyle.getVerticalAlignment());
-		toStyle.setWrapText(fromStyle.getWrapText());
-		
-		return toStyle;
-	}
+	private void copyCellStyle(Workbook book, Cell sourceCell, Cell targetCell) {
+		CellStyle style = book.createCellStyle();
+		// 克隆出一个 style
+		style.cloneStyleFrom(sourceCell.getCellStyle());    
 
+		targetCell.setCellStyle(style);
+	}
+	
 	/**
 	 * 获取初始合并单元格集合
 	 * @param sheet

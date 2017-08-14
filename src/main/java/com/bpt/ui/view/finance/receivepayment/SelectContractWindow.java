@@ -38,6 +38,8 @@ public class SelectContractWindow extends Window {
 
 	private TextField condictionText;
 	private Button searchBtn;
+	private TextField condictionResourceText;
+	private Button searchResourceBtn;
 	private Table table;
 	private BeanItemContainer<LcResourceMapping> contractContainer;
 	@Autowired
@@ -57,7 +59,7 @@ public class SelectContractWindow extends Window {
 	}
 
 	public void initUI() {
-		setWidth("760px");
+		setWidth("1500px");
 		center();
 		setModal(true);
 		setCaption(StringConstants.Select_contract);
@@ -75,8 +77,16 @@ public class SelectContractWindow extends Window {
 		condictionText = new TextField();
 		condictionText.addStyleName("erp-form-control");
 		searchBtn = new Button(StringConstants.Search);
+		searchBtn.setCaption("By L/C No");
 		searchBtn.addStyleName("erp-btn erp-primary");
 		horLayout.addComponents(condictionText, searchBtn);
+		
+		condictionResourceText = new TextField();
+		condictionResourceText.addStyleName("erp-form-control");
+		searchResourceBtn = new Button(StringConstants.Search);
+		searchResourceBtn.setCaption("By Resource No");
+		searchResourceBtn.addStyleName("erp-btn erp-primary");
+		horLayout.addComponents(condictionResourceText, searchResourceBtn);
 
 		table = new Table();
 		contractContainer = new BeanItemContainer<LcResourceMapping>(LcResourceMapping.class);
@@ -99,16 +109,18 @@ public class SelectContractWindow extends Window {
 
 			}
 		});
+		
 		table.addGeneratedColumn("resourceId", new ColumnGenerator() {
 			@Override
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
 				LcResourceMapping elementData = (LcResourceMapping) itemId;
 				if(elementData.getResource().getCounterpartyResource() != null)
 					return new Label(elementData.getResource().getCounterpartyResource().getResourceRef());
-				return null;
-
+				else
+					return new Label("");
 			}
 		});
+		
 		table.addGeneratedColumn("vessel", new ColumnGenerator() {
 			@Override
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
@@ -185,7 +197,18 @@ public class SelectContractWindow extends Window {
 			}
 			
 			contractContainer.removeAllItems();
-			List<LcResourceMapping> lcResourceMappingList = lcResourceService.findByLc(condictionText.getValue());
+			List<LcResourceMapping> lcResourceMappingList = lcResourceService.findByExportLc(condictionText.getValue());
+			contractContainer.addAll(lcResourceMappingList);
+		});
+		
+		searchResourceBtn.addClickListener(e -> {
+			if(condictionResourceText.getValue().equals("")){
+				NotificationUtil.error("Please input a Resource No");
+				return;
+			}
+			
+			contractContainer.removeAllItems();
+			List<LcResourceMapping> lcResourceMappingList = lcResourceService.findByResource(condictionResourceText.getValue());
 			contractContainer.addAll(lcResourceMappingList);
 		});
 

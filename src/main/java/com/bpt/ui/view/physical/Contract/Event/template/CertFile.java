@@ -32,8 +32,12 @@ public class CertFile {
 		if (lb == null) 
 			return map;
 		
-		if (contractresource.getCommodity() != null)
-			main.put("${commodityName}", contractresource.getCommodity().getName());
+		if (contractresource.getCommodity() != null) {
+			main.put("${commodityName}", contractresource.getCommodity().getName().toUpperCase());
+			
+			if (contractresource.getCommodity().getCountry() != null)
+				main.put("${origin}", contractresource.getCommodity().getCountry().getName().toUpperCase());
+		}
 		
 		if (ship != null)
 			main.put("${vesselName}", ship.getName());
@@ -43,7 +47,7 @@ public class CertFile {
 		if (lb.getIssueDate() != null) {
 			SimpleDateFormat dateForamt = new SimpleDateFormat("d MMMM yyyy", Locale.ENGLISH);  
 			
-			main.put("${issueDate}", dateForamt.format(lb.getIssueDate()));
+			main.put("${issueDate}", dateForamt.format(lb.getIssueDate()).toUpperCase());
 		}
 		
 		if (lb.getWeight() != null)
@@ -52,7 +56,7 @@ public class CertFile {
 			main.put("${weight}", "0.00");
 		
 		if (lb.getLoadingPort() != null)
-			main.put("${loadingPortName}", lb.getLoadingPort().getName());
+			main.put("${loadingPortName}", lb.getLoadingPort().getName().toUpperCase());
 		
 		return map;
 	}

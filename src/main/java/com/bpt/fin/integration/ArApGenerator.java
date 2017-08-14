@@ -33,12 +33,12 @@ public class ArApGenerator implements FinGenerator{// implements JavaDelegate {
 	
 	public void process(Date startDate, Date endDate){
 		//process the confirmed
-		List<ArApIntegrationData>confirmedList = svc.findByInvDate(startDate,endDate,ItemEnum.getInstance().INV_STATUS_Approved.getName(),null);
+		List<ArApIntegrationData>confirmedList = svc.findByInvDate(startDate,endDate,null,ItemEnum.getInstance().INV_STATUS_Approved.getId(),ItemEnum.getInstance().INV_STATUS_Completed.getId());
 		svc.save(confirmedList);
 		//process the failed
  		List<ArApIntegrationData>failedList = svc.findByPostFlagFailed();
  		//find latest info for failed list
- 		List<ArApIntegrationData>updateFailedList = svc.findByInvDate(null,null,null,failedList);
+ 		List<ArApIntegrationData>updateFailedList = svc.findByInvDate(null,null,failedList,null);
 		//update everything except id
  		for(ArApIntegrationData toSave : updateFailedList){
  			toSave.setId(failedList.stream().filter(x->x.getInvNo().equalsIgnoreCase(toSave.getInvNo())).findFirst().get().getId());
@@ -49,7 +49,7 @@ public class ArApGenerator implements FinGenerator{// implements JavaDelegate {
  		generateFile(svc.findByPostFlag(PostFlagConst.Pending_File_Gen));
 		
  		//process the cancel
-		List<ArApIntegrationData>cancelList = svc.findByInvDate(startDate,endDate,ItemEnum.getInstance().INV_STATUS_Cancel.getName(),null);
+		List<ArApIntegrationData>cancelList = svc.findByInvDate(startDate,endDate,null,ItemEnum.getInstance().INV_STATUS_Cancel.getId());
 		cancelList = processCancel(cancelList);
 		svc.save(cancelList);
 		generateFile(svc.findByPostFlag(PostFlagConst.Pending_File_Gen));

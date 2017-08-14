@@ -16,21 +16,27 @@ import org.springframework.stereotype.Component;
 import org.springframework.util.ObjectUtils;
 
 import com.bpt.entity.BLDDMapping;
+import com.bpt.entity.ContractShipmentEvent;
 import com.bpt.entity.Contractresource;
 import com.bpt.entity.DisportDeclaration;
+import com.bpt.entity.Item;
 import com.bpt.entity.Ladingbill;
 import com.bpt.entity.Loi;
 import com.bpt.entity.LoiDetail;
 import com.bpt.entity.Ship;
 import com.bpt.service.BLDDMappingService;
+import com.bpt.service.ContractShipmentEventService;
 import com.bpt.service.DisportDeclarationService;
 import com.bpt.service.LoiDetailService;
+import com.constant.ItemEnum;
 
 @Component
 @Scope("prototype")
 public class LoiTemplate {
 	@Autowired
 	private LoiDetailService loiDetailService;
+	@Autowired
+	private ContractShipmentEventService contractShipmentEventService;
 	@Autowired
 	private DisportDeclarationService disportDeclarationService;
 	@Autowired
@@ -45,6 +51,8 @@ public class LoiTemplate {
 		main.put("${date}", dateFormat.format(new Date()));
 		
 		Contractresource contractresource = null;
+		
+		Item nominationEvent = ItemEnum.getInstance().CONTRACT_EVENT_NOMINATION.getItem();
 		Ship vessel = null;
 		
 		Set<Integer> idSet = new HashSet<>();
@@ -55,8 +63,17 @@ public class LoiTemplate {
 			if (contractresource == null && loiDetail.getResource() != null) {
 				contractresource = loiDetail.getResource();
 			}
-			if (vessel == null && loiDetail.getVessel() != null) {
-				vessel = loiDetail.getVessel();
+			
+			if (contractresource != null) {
+				List<ContractShipmentEvent> shipmentEventList = 
+						contractShipmentEventService.findByContractresourceAndEventId(contractresource, nominationEvent);
+				if(!ObjectUtils.isEmpty(shipmentEventList)){
+					for (ContractShipmentEvent shipmentEvent : shipmentEventList) {
+						if (vessel == null && shipmentEvent.getVessel() != null) {
+							vessel = shipmentEvent.getVessel();
+						}
+					}
+				}
 			}
 			
 			List<DisportDeclaration> ddList = 

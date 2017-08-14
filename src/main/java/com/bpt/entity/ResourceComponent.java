@@ -33,8 +33,8 @@ public class ResourceComponent implements Serializable, BaseEntity {
 	@Column(name = "max_value")
 	private BigDecimal maxValue;
 
-	@Column(name = "component_name")
-	private String componentName;
+	@Column(name = "component_value_stage")
+	private String componentValueStage;
 
 	@Column(name = "min_value")
 	private BigDecimal minValue;
@@ -137,12 +137,12 @@ public class ResourceComponent implements Serializable, BaseEntity {
 		this.disportDeclaration = disportDeclaration;
 	}
 
-	public String getComponentName() {
-		return componentName;
+	public String getComponentValueStage() {
+		return componentValueStage;
 	}
 
-	public void setComponentName(String componentName) {
-		this.componentName = componentName;
+	public void setComponentValueStage(String componentValueStage) {
+		this.componentValueStage = componentValueStage;
 	}
 
 	@Override
@@ -176,10 +176,10 @@ public class ResourceComponent implements Serializable, BaseEntity {
 				return false;
 		} else if (!bl.equals(other.bl))
 			return false;
-		if (componentName == null) {
-			if (other.componentName != null)
+		if (componentValueStage == null) {
+			if (other.componentValueStage != null)
 				return false;
-		} else if (!componentName.equals(other.componentName))
+		} else if (!componentValueStage.equals(other.componentValueStage))
 			return false;
 		if (contractresource == null) {
 			if (other.contractresource != null)

@@ -116,6 +116,15 @@ public class LoiDetailCard extends CustomComponent {
 		gridLayout.addStyleName("erp-form-view");
 		gridLayout.setWidth("100%");
 		
+		gridLayout.setColumnExpandRatio(0, 1f);
+		gridLayout.setColumnExpandRatio(1, 1.5f);
+		gridLayout.setColumnExpandRatio(2, 1f);
+		gridLayout.setColumnExpandRatio(3, 1.5f);
+		gridLayout.setColumnExpandRatio(4, 1f);
+		gridLayout.setColumnExpandRatio(5, 1.5f);
+		gridLayout.setColumnExpandRatio(6, 1f);
+		gridLayout.setColumnExpandRatio(7, 1.5f);
+		
 		// 资源
 		Label resourceLabel = new Label(StringConstants.RESOURCE_REF);
 		resourceLabel.addStyleName("erp-control-label");
@@ -243,11 +252,22 @@ public class LoiDetailCard extends CustomComponent {
 		gridLayout.addStyleName("erp-form-view");
 		gridLayout.setWidth("100%");
 		
-		BeanItemContainer<Company> advisingTradeContainer = new BeanItemContainer<Company>(Company.class);
-		advisingTradeContainer.removeAllItems();
+		gridLayout.setColumnExpandRatio(0, 1f);
+		gridLayout.setColumnExpandRatio(1, 1.5f);
+		gridLayout.setColumnExpandRatio(2, 1f);
+		gridLayout.setColumnExpandRatio(3, 1.5f);
+		gridLayout.setColumnExpandRatio(4, 1f);
+		gridLayout.setColumnExpandRatio(5, 1.5f);
+		
+		BeanItemContainer<Company> issuerContainer = new BeanItemContainer<Company>(Company.class);
+		issuerContainer.removeAllItems();
+		
+		BeanItemContainer<Company> deliverContainer = new BeanItemContainer<Company>(Company.class);
+		deliverContainer.removeAllItems();
 		
 		List<Company> advisingTradeList = companyService.findByCompanyTypeId(ItemEnum.getInstance().COMPANY_TYPE_COMMERCIAL_TRADER.getId());
-		advisingTradeContainer.addAll(advisingTradeList);
+		issuerContainer.addAll(advisingTradeList);
+		deliverContainer.addAll(advisingTradeList);
 		
 		// 下家接受
 		Label issuerLabel = new Label(StringConstants.Export_Issuer);
@@ -256,10 +276,18 @@ public class LoiDetailCard extends CustomComponent {
 		issuerValue = new ComboBox();
 		issuerValue.setRequired(true);
 		issuerValue.setRequiredError("Export Issuer can not be null.");
-		issuerValue.setContainerDataSource(advisingTradeContainer);
+		issuerValue.setContainerDataSource(issuerContainer);
 		issuerValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
 		issuerValue.setItemCaptionPropertyId("companyCode");
-		issuerValue.setNullSelectionAllowed(false);
+		
+		issuerValue.addValueChangeListener(e -> {
+			try {
+				issuerValue.validate();
+			} catch (InvalidValueException invalidValueException) {
+				NotificationUtil.show(invalidValueException.getMessage());
+				issuerValue.setValidationVisible(true);
+			}
+		});
 		
 		// 下家签发
 		Label deliverLabel = new Label(StringConstants.Export_Deliver);
@@ -268,10 +296,18 @@ public class LoiDetailCard extends CustomComponent {
 		deliverValue = new ComboBox();
 		deliverValue.setRequired(true);
 		deliverValue.setRequiredError("Export Deliver can not be null.");
-		deliverValue.setContainerDataSource(advisingTradeContainer);
+		deliverValue.setContainerDataSource(deliverContainer);
 		deliverValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
 		deliverValue.setItemCaptionPropertyId("companyCode");
-		deliverValue.setNullSelectionAllowed(false);
+		
+		deliverValue.addValueChangeListener(e -> {
+			try {
+				deliverValue.validate();
+			} catch (InvalidValueException invalidValueException) {
+				NotificationUtil.show(invalidValueException.getMessage());
+				deliverValue.setValidationVisible(true);
+			}
+		});
 		
 		gridLayout.addComponent(issuerLabel, 0, 0);
 		gridLayout.addComponent(issuerValue, 1, 0);

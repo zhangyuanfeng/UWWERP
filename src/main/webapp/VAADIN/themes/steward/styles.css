@@ -11787,6 +11787,10 @@ div.v-layout.v-horizontal.v-widget {
 	color: #fff;
 }
 
+.steward .v-table-cell-content-gray {
+	background: #C0C0C0 !important;
+}
+
 .steward .erp-radius-circle {
 	border-radius: 50% !important;
 }

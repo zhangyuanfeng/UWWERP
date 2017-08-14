@@ -1018,7 +1018,7 @@ public class IntentionDetailView extends CustomComponent {
 					resourcecomponent.setMinValue(new BigDecimal(typicalValue.getMinValue()));
 				if (typicalValue.getMaxValue() != null)
 					resourcecomponent.setMaxValue(new BigDecimal(typicalValue.getMaxValue()));
-				resourcecomponent.setComponentName("Contract Value");
+				resourcecomponent.setComponentValueStage("Contract Value");
 				resourceComponentService.save(resourcecomponent);
 				if (typicalValue.getPriceComponent().getId() == ItemConstants.PRICE_INDEX_Moisture) {
 					// water = true;
@@ -1035,7 +1035,7 @@ public class IntentionDetailView extends CustomComponent {
 				resourcecomponentDMT.setPriceComponent(DMT);
 				BigDecimal DMTValue = resourceItem.getQuantity();
 				resourcecomponentDMT.setValue(DMTValue);
-				resourcecomponentDMT.setComponentName("Contract Value");
+				resourcecomponentDMT.setComponentValueStage("Contract Value");
 				resourcecomponentDMT
 						.setMaxValue(DMTValue.multiply(new BigDecimal("100").add(resourceItem.getTolerancePlus()))
 								.divide(new BigDecimal("100")));
@@ -1051,7 +1051,7 @@ public class IntentionDetailView extends CustomComponent {
 				resourcecomponentWMT.setEvent(contractShipEvent);
 				resourcecomponentWMT.setPriceComponent(WMT);
 				resourcecomponentWMT.setValue(WMTValue);
-				resourcecomponentWMT.setComponentName("Contract Value");
+				resourcecomponentWMT.setComponentValueStage("Contract Value");
 				resourcecomponentWMT
 						.setMaxValue(WMTValue.multiply(new BigDecimal("100").add(resourceItem.getTolerancePlus()))
 								.divide(new BigDecimal("100")));
@@ -1071,7 +1071,7 @@ public class IntentionDetailView extends CustomComponent {
 				BigDecimal DMTValue = WMTValue.multiply(new BigDecimal("100").subtract(waterValue))
 						.divide(new BigDecimal("100"));
 				resourcecomponentDMT.setValue(DMTValue);
-				resourcecomponentDMT.setComponentName("Contract Value");
+				resourcecomponentDMT.setComponentValueStage("Contract Value");
 				resourcecomponentDMT
 						.setMaxValue(DMTValue.multiply(new BigDecimal("100").add(resourceItem.getTolerancePlus()))
 								.divide(new BigDecimal("100")));
@@ -1084,7 +1084,7 @@ public class IntentionDetailView extends CustomComponent {
 				resourcecomponentWMT.setContractresource(resourceItem);
 				resourcecomponentWMT.setEvent(contractShipEvent);
 				resourcecomponentWMT.setPriceComponent(WMT);
-				resourcecomponentWMT.setComponentName("Contract Value");
+				resourcecomponentWMT.setComponentValueStage("Contract Value");
 				resourcecomponentWMT.setValue(WMTValue);
 				resourcecomponentWMT
 						.setMaxValue(WMTValue.multiply(new BigDecimal("100").add(resourceItem.getTolerancePlus()))

@@ -30,7 +30,7 @@ public class CostSearchService {
 				+ " LEFT JOIN item AS ti ON cc.cost_type = ti.id" + " LEFT JOIN item AS pi ON cc.payment_role = pi.id"
 				+ " LEFT JOIN contractresource AS r ON cc.contractresource_id = r.id"
 				+ " LEFT JOIN contract AS c ON c.id = cc.contract_id" + " LEFT JOIN item AS ri ON ri.id = c.role_id"
-				+ " LEFT JOIN company AS cp ON cp.id = c.counterparty_id"
+				+ " LEFT JOIN company AS cp ON cp.id = cc.counterparty_id"
 				+ " LEFT JOIN company AS sp ON sp.id = c.ship_counterparty_id"
 				+ " LEFT JOIN contract_shipment_event AS cse ON cse.contractresource_id = r.id AND cse.event_id = 170"
 				+ " LEFT JOIN ship AS vs ON vs.id = cse.vessel_id"

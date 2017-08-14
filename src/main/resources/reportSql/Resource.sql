@@ -93,7 +93,7 @@ LEFT JOIN (
     FROM
         contract_cost
     WHERE
-        contract_cost.cost_status = 129
+        (contract_cost.cost_status = 129 or contract_cost.cost_status = 374 )
     AND contract_cost.cost_type = 142
     GROUP BY
         contractresource_id
@@ -143,3 +143,4 @@ LEFT JOIN (
                 t2.counterparty_resource = t1.ci
         )
 ) cpidTocsid ON cpidTocsid.counterparty_resource = contractresource.id
+ORDER BY contractresource.resource_ref DESC

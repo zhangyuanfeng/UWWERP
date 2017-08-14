@@ -19,8 +19,8 @@ import org.tepi.filtertable.paged.PagedFilterTable;
 
 import com.bpt.service.ReportService;
 import com.bpt.ui.view.BaseView;
-import com.bpt.ui.view.report.OperationFilterDecorator;
-import com.bpt.ui.view.report.OperationFilterGenerator;
+import com.bpt.ui.view.report.Operation.OperationFilterDecorator;
+import com.bpt.ui.view.report.Operation.OperationFilterGenerator;
 import com.bpt.ui.view.report.ReportView;
 import com.bpt.ui.view.report.export.TableExport;
 import com.constant.StringConstants;
@@ -59,7 +59,6 @@ public class OperationView extends CustomComponent implements BaseView {
 	/**
 	 * 列名
 	 */
-	// private List<String> tabs = null;
 	private Map<String, Object> tabsMap = new LinkedHashMap<String, Object>();
 
 	/**
@@ -78,6 +77,10 @@ public class OperationView extends CustomComponent implements BaseView {
 	 * BUY对应PORT集合
 	 */
 	private List<Map<String, Object>> portDatas = null;
+	/**
+	 * 给过滤器传参
+	 */
+	private List<String> filterItems = new ArrayList<String>();
 
 	private TableExport tableExport;
 
@@ -91,17 +94,14 @@ public class OperationView extends CustomComponent implements BaseView {
 		mainLayout.setMargin(new MarginInfo(true, false, false, false));
 		mainLayout.setSizeFull();
 
-		final TabSheet ts = new TabSheet();
-		ts.setStyleName(Reindeer.TABSHEET_MINIMAL);
-		ts.setSizeFull();
-		mainLayout.addComponent(ts);
-		mainLayout.setExpandRatio(ts, 1);
-
-		ts.addTab(buildPagedTableTab(), "Operation Report");
-
+		pagedFilterTable = buildPagedFilterTable();
+		mainLayout.setSpacing(true);
+		mainLayout.addComponent(pagedFilterTable);
+		mainLayout.addComponent(pagedFilterTable.createControls(new PagedFilterControlConfig()));
+		mainLayout.setExpandRatio(pagedFilterTable, 1.0f);
 		mainLayout.addComponent(buildActionLayout());
+		
 
-		// setContent(mainLayout);
 		setSizeFull();
 		setCompositionRoot(mainLayout);
 	}
@@ -192,7 +192,6 @@ public class OperationView extends CustomComponent implements BaseView {
 	 * @return
 	 */
 	private Component buildPagedTableTab() {
-		/* Create FilterTable */
 		pagedFilterTable = buildPagedFilterTable();
 
 		final VerticalLayout mainLayout = new VerticalLayout();
@@ -200,8 +199,6 @@ public class OperationView extends CustomComponent implements BaseView {
 		mainLayout.setMargin(true);
 		mainLayout.addComponent(pagedFilterTable);
 		mainLayout.addComponent(pagedFilterTable.createControls(new PagedFilterControlConfig()));
-		// 取消最下面的Show Filters
-		// mainLayout.addComponent(buildButtons(pagedFilterTable));
 		return mainLayout;
 	}
 
@@ -246,12 +243,14 @@ public class OperationView extends CustomComponent implements BaseView {
 
 	private PagedFilterTable<IndexedContainer> buildPagedFilterTable() {
 		PagedFilterTable<IndexedContainer> filterTable = new PagedFilterTable<IndexedContainer>();
-		filterTable.setPageLength(10);
-		filterTable.setWidth("100%");
+		Container con = buildContainer();
+		filterTable.addStyleName("erp-table erp-table-striped");
 
-		filterTable.setFilterDecorator(new OperationFilterDecorator());
-		filterTable.setFilterGenerator(new OperationFilterGenerator());
-
+//		filterTable.setFilterDecorator(new OperationFilterDecorator());
+		OperationFilterGenerator ofg = new OperationFilterGenerator();
+		ofg.setFilterItems(filterItems);
+		filterTable.setFilterGenerator(ofg);
+		filterTable.setSizeFull();
 		filterTable.setFilterBarVisible(true);
 
 		filterTable.setSelectable(true);
@@ -262,11 +261,8 @@ public class OperationView extends CustomComponent implements BaseView {
 
 		filterTable.setColumnCollapsingAllowed(true);
 
-		// filterTable.setColumnCollapsed("temp", true);
-
 		filterTable.setColumnReorderingAllowed(true);
-		filterTable.setContainerDataSource(buildContainer());
-		// filterTable.setVisibleColumns(stringTabs);
+		filterTable.setContainerDataSource(con);
 
 		return filterTable;
 	}
@@ -336,6 +332,9 @@ public class OperationView extends CustomComponent implements BaseView {
 								cont.getContainerProperty(i, cp).setValue(dMap.get(cp));
 							} else {
 								cont.getContainerProperty(i, cp).setValue(dMap.get(cp).toString());
+							}
+							if("B_REF".equals(cp)){
+								this.filterItems.add(dMap.get(cp).toString());
 							}
 						}
 					}

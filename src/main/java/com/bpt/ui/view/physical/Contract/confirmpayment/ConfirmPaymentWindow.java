@@ -7,6 +7,7 @@ import java.util.HashSet;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Set;
+import java.util.StringJoiner;
 import java.util.Vector;
 
 import javax.annotation.PostConstruct;
@@ -16,14 +17,18 @@ import org.springframework.context.ApplicationContext;
 import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
 
+import com.bpt.entity.Contract;
 import com.bpt.entity.ContractInvoice;
 import com.bpt.entity.ContractPayment;
 import com.bpt.entity.ContractPaymentDetail;
+import com.bpt.entity.Contractresource;
 import com.bpt.entity.Item;
 import com.bpt.entity.User;
 import com.bpt.service.ContractInvoiceService;
 import com.bpt.service.ContractPaymentDetailService;
 import com.bpt.service.ContractPaymentService;
+import com.bpt.service.ContractService;
+import com.bpt.service.ContractresourceService;
 import com.bpt.util.NotificationUtil;
 import com.bpt.util.NumberUtils;
 import com.constant.ItemConstants;
@@ -58,6 +63,8 @@ public class ConfirmPaymentWindow extends Window implements InvoiceSelect{
 	private Label accountValue;
 	private Label paymentDateValue;
 	private Label contractIdValue;
+	private Label resourceValue;
+	private Label lcNoValue;
 	private Table infoTable;
 	private Button addinvoiceBtn;
 	private Button submitBtn;
@@ -74,6 +81,10 @@ public class ConfirmPaymentWindow extends Window implements InvoiceSelect{
 	private ContractPaymentService contractPaymentService;
 	@Autowired
 	private ContractPaymentDetailService contractPaymentDetailService;
+	@Autowired
+	private ContractresourceService contractresourceService;
+	@Autowired
+	private ContractService  contractService;
 	
 	public ConfirmPaymentWindow() {
 
@@ -123,7 +134,7 @@ public class ConfirmPaymentWindow extends Window implements InvoiceSelect{
 
 	//上方信息显示grid创建
 	public GridLayout buidGrid() {
-		GridLayout editGrid = new GridLayout(6, 3);
+		GridLayout editGrid = new GridLayout(6, 4);
 		editGrid.addStyleName("erp-form-view");
 		editGrid.setWidth("100%");
 
@@ -176,12 +187,28 @@ public class ConfirmPaymentWindow extends Window implements InvoiceSelect{
 		paymentDateValue.addStyleName("erp-form-control");
 		editGrid.addComponent(paymentDateValue, 1, 2);
 
-		Label contractIdLabel = new Label(StringConstants.CONTRACT_REFERENCE);
+		Label contractIdLabel = new Label(StringConstants.CONTRACT_REF);
 		contractIdLabel.addStyleName("erp-control-label");
 		editGrid.addComponent(contractIdLabel, 2, 2);
 		contractIdValue = new Label();
 		contractIdValue.addStyleName("erp-form-control");
 		editGrid.addComponent(contractIdValue, 3, 2);
+		
+		Label resourceRefLabel = new Label(StringConstants.RESOURCE_REF);
+		contractIdLabel.addStyleName("erp-control-label");
+		editGrid.addComponent(resourceRefLabel, 4, 2);
+		resourceValue = new Label();
+		resourceValue.addStyleName("erp-form-control");
+		editGrid.addComponent(resourceValue, 5, 2);
+		
+		Label lcNoLabel = new Label(StringConstants.LC_No);
+		lcNoLabel.addStyleName("erp-control-label");
+		editGrid.addComponent(lcNoLabel, 0, 3);
+		lcNoValue = new Label();
+		lcNoValue.addStyleName("erp-form-control");
+		editGrid.addComponent(lcNoValue, 1, 3);
+		
+		
 		return editGrid;
 	}
 
@@ -201,8 +228,6 @@ public class ConfirmPaymentWindow extends Window implements InvoiceSelect{
 		infoTable.setColumnHeader("currency", StringConstants.Currency);
 		infoTable.setColumnHeader("action", StringConstants.ACTION);
 		
-		infoTable.setPageLength(3);
-
 		infoTable.addContainerProperty("invoiceId", Label.class, null);
 		infoTable.addContainerProperty("invoiceRef", Label.class, null);
 		infoTable.addContainerProperty("invoiceType", Label.class, null);
@@ -226,7 +251,7 @@ public class ConfirmPaymentWindow extends Window implements InvoiceSelect{
 		//添加发票的按钮
 		addinvoiceBtn.addClickListener(e->{
 			SelectInvoiceWindow window=context.getBean(SelectInvoiceWindow.class,this);
-			window.initData(paymentDetailList, contractPayment.getCounterparty());
+			window.initData(paymentDetailList, contractPayment.getCounterparty(),contractPayment.getPaymentRef());
 			UI.getCurrent().addWindow(window);			
 		});				
 		//提交按钮
@@ -250,24 +275,35 @@ public class ConfirmPaymentWindow extends Window implements InvoiceSelect{
 
 	public void initData(ContractPayment contractPayment){
 		this.contractPayment=contractPayment;
-	       if (!contractPayment.getPaymentRef().equals("")) 
+
+    	List<Contractresource> contractresourceList = new ArrayList<Contractresource>();
+    	
+		if (!contractPayment.getPaymentRef().equals("")) 
 	            paymentRefValue.setValue(contractPayment.getPaymentRef()); 
-	        if (contractPayment.getCounterparty() != null) 
-	            counterPartyValue.setValue(contractPayment.getCounterparty().getCompanyCode()); 
-	        if (contractPayment.getAmount()!=null) 
-	            amountValue.setValue(NumberUtils.bigDecimalToString(contractPayment.getAmount())); 
-	        if (contractPayment.getCurrency() != null) 
-	            currencyValue.setValue(contractPayment.getCurrency().getName()); 
-	        if (contractPayment.getBankAccount() != null) { 
-	            bankValue.setValue(contractPayment.getBankAccount().getBank().getCompanyName()); 
-	            accountValue.setValue(contractPayment.getBankAccount().getAccountNo()); 
-	        } 
-	        if (contractPayment.getPaymentDate() != null) 
-	 	            paymentDateValue.setValue(contractPayment.getPaymentDate().toString()); 
-	      /*  if (contractPayment.getContractId() != null){ 
-            contractIdValue.setValue(contractPayment.getContractId().getContractId()); */
-	 
-	       paymentDetailList= new Vector();
+        if (contractPayment.getCounterparty() != null) 
+            counterPartyValue.setValue(contractPayment.getCounterparty().getCompanyCode()); 
+        if (contractPayment.getAmount()!=null) 
+            amountValue.setValue(NumberUtils.bigDecimalToString(contractPayment.getAmount())); 
+        if (contractPayment.getCurrency() != null) 
+            currencyValue.setValue(contractPayment.getCurrency().getName()); 
+        if (contractPayment.getBankAccount() != null) { 
+            bankValue.setValue(contractPayment.getBankAccount().getBank().getCompanyName()); 
+            accountValue.setValue(contractPayment.getBankAccount().getAccountNo()); 
+        } 
+        if (contractPayment.getPaymentDate() != null) 
+ 	        paymentDateValue.setValue(contractPayment.getPaymentDate().toString()); 
+        if (contractPayment.getContractId() != null){
+    		Contract ct = contractService.findById(contractPayment.getContractId());
+        	contractIdValue.setValue(ct.getContractId());
+        	contractresourceList = contractresourceService.findByContract(ct);
+        	StringJoiner st = new StringJoiner("/");
+        	for(Contractresource cr : contractresourceList){
+        		st.add(cr.getResourceRef());
+        	}
+        	resourceValue.setValue(st.toString());
+        }
+        	
+	    paymentDetailList= new Vector();
 	}  
 
 	//在选择发票弹出窗，选择了发票提交后，进行table中数据的添加
@@ -338,6 +374,7 @@ public class ConfirmPaymentWindow extends Window implements InvoiceSelect{
 				j++;
 			}		
 		this.paymentDetailList.addAll(PaymentDetailList);
+		infoTable.setPageLength(infoTable.getItemIds().size()+1);
 	}
 
 	public class RowDeleteListener implements Button.ClickListener {

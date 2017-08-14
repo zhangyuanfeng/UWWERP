@@ -89,7 +89,7 @@ LEFT JOIN (
         FROM
             contract_cost
         WHERE
-            contract_cost.cost_status = 129
+            (contract_cost.cost_status = 129 or contract_cost.cost_status = 374 )
         AND contract_cost.cost_type = 31
     ) shipmentFee ON shipmentFee.contract_id = contract.id
     LEFT JOIN (
@@ -240,7 +240,7 @@ LEFT JOIN (
             contract_invoice_detail.cost_id
     ) invoice_payment ON invoice_payment.cost_id = contract_cost.id
     WHERE
-        contract_cost.cost_status = 129
+        (contract_cost.cost_status = 129 or contract_cost.cost_status = 374 )
     AND contract_cost.cost_type = 29
     AND contractresource_id IS NOT NULL
     GROUP BY
@@ -306,7 +306,7 @@ LEFT JOIN (
             contract_invoice_detail.cost_id
     ) invoice_payment ON invoice_payment.cost_id = contract_cost.id
     WHERE
-        contract_cost.cost_status = 129
+        (contract_cost.cost_status = 129 or contract_cost.cost_status = 374 )
     AND contract_cost.cost_type = 142
     AND contractresource_id IS NOT NULL
     GROUP BY
@@ -372,7 +372,7 @@ LEFT JOIN (
             contract_invoice_detail.cost_id
     ) invoice_payment ON invoice_payment.cost_id = contract_cost.id
     WHERE
-        contract_cost.cost_status = 129
+        (contract_cost.cost_status = 129 or contract_cost.cost_status = 374 )
     AND contract_cost.cost_type = 144
     AND contractresource_id IS NOT NULL
     GROUP BY
@@ -412,7 +412,7 @@ LEFT JOIN (
     FROM
         contract_cost
     WHERE
-        contract_cost.cost_status = 129
+        (contract_cost.cost_status = 129 or contract_cost.cost_status = 374 )
     AND contract_cost.cost_type = 92
     GROUP BY
         contractresource_id

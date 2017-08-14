@@ -13,13 +13,14 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
-import org.tepi.filtertable.paged.PagedFilterTable;
+import org.tepi.filtertable.paged.PagedFilterControlConfig;
 
 import com.bpt.entity.ContractPayment;
 import com.bpt.entity.Item;
 import com.bpt.service.ContractPaymentService;
 import com.bpt.service.ItemService;
 import com.bpt.service.PaymentSearchService;
+import com.bpt.ui.component.ErpPagedFilterTable;
 import com.bpt.ui.component.MessageBox;
 import com.bpt.ui.view.physical.Contract.Payment.AddContractPaymentWindow;
 import com.bpt.ui.view.physical.Contract.Payment.BrowsePaymentWindow;
@@ -79,7 +80,7 @@ public class PaymentSearch extends CustomComponent {
 
 	private PaymentRequest paymentRequest = new PaymentRequest();
 	private TableExport tableExport;
-	private PagedFilterTable<IndexedContainer> table;
+	private ErpPagedFilterTable<IndexedContainer> table;
 	
 	public PaymentSearch(Item paymentRole,PaymentView paymentView) {
 		paymentRequest.setPaymentRole(paymentRole);
@@ -159,16 +160,17 @@ public class PaymentSearch extends CustomComponent {
 		mainLayout.addComponent(menuBar);
 
 		// 表格
-		PagedFilterTable<IndexedContainer> table = buildPagedFilterTable();
+		table = buildPagedFilterTable();
 		mainLayout.addComponent(table);
+		mainLayout.addComponent(table.createControls(new PagedFilterControlConfig()));
 		mainLayout.setExpandRatio(table, 1.0f);
 		
 		mainLayout.addComponent(buildActionLayout());
 	}
 
 	// 可过滤表格
-	private PagedFilterTable<IndexedContainer> buildPagedFilterTable() {
-		table = new PagedFilterTable<IndexedContainer>();
+	private ErpPagedFilterTable<IndexedContainer> buildPagedFilterTable() {
+		table = new ErpPagedFilterTable<IndexedContainer>();
 		table.setSizeFull();
 		table.setFilterBarVisible(true);
 		table.addStyleName("erp-table erp-table-striped");

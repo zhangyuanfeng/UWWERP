@@ -237,10 +237,9 @@ public class MarketElementPdfHandler {
 
 		index = text.indexOf("\n");
 		text = text.substring(1, index);
-
+		text = text.replace(" ", "");
 		text = text.trim();
-
-		SimpleDateFormat formater = new SimpleDateFormat("MMM dd, yyyy", Locale.US);
+		SimpleDateFormat formater = new SimpleDateFormat("MMMdd,yyyy", Locale.US);
 		Date date = null;
 		try {
 			date = formater.parse(text);
@@ -260,10 +259,11 @@ public class MarketElementPdfHandler {
 
 		index = text.lastIndexOf("\n");
 		text = text.substring(index, text.length());
-
+		text = text.replace(" ", "");
 		text = text.trim();
 
-		SimpleDateFormat formater = new SimpleDateFormat("dd MMM yyyy", Locale.US);
+		
+		SimpleDateFormat formater = new SimpleDateFormat("ddMMMyyyy", Locale.US);
 		Date date = null;
 		try {
 			date = formater.parse(text);
@@ -279,10 +279,9 @@ public class MarketElementPdfHandler {
 
 		index = text.indexOf("\n");
 		text = text.substring(0, index);
-
+		text = text.replace(" ", "");
 		text = text.trim();
-
-		SimpleDateFormat formater = new SimpleDateFormat("dd MMM yyyy", Locale.US);
+		SimpleDateFormat formater = new SimpleDateFormat("ddMMMyyyy", Locale.US);
 		Date date = null;
 		try {
 			date = formater.parse(text);

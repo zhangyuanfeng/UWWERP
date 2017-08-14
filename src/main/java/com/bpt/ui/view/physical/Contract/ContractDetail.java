@@ -150,7 +150,7 @@ public class ContractDetail extends TabSheet implements BaseView {
 					mainSheet.initDate(contractItem);
 				}
 				if (caption.equals("Parameter")) {
-					parameterSheet.initDate(contractItem);
+					parameterSheet.initDate(contractItem,true);
 				}
 				if (caption.equals("LC")) {
 					lcSheet.initDate(contractItem);
@@ -168,7 +168,7 @@ public class ContractDetail extends TabSheet implements BaseView {
 					contractInvoiceView.initDate(contractItem);
 				}
 				if (caption.equals("Price Center")) {
-					contractPriceCenterView.initDate(contractItem);
+					contractPriceCenterView.initDate(contractItem,true);
 				}
 				if (caption.equals("Attachment Center")) {
 					browseCenterView.initDate(contractItem);

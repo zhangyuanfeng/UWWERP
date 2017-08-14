@@ -28,8 +28,8 @@ public class ResourceComponentHistory implements BaseEntityHistory {
 	@Column(name = "max_value")
 	private BigDecimal maxValue;
 
-	@Column(name = "component_name")
-	private String componentName;
+	@Column(name = "component_value_stage")
+	private String componentValueStage;
 
 	@Column(name = "min_value")
 	private BigDecimal minValue;
@@ -101,12 +101,12 @@ public class ResourceComponentHistory implements BaseEntityHistory {
 		this.value = value;
 	}
 
-	public String getComponentName() {
-		return componentName;
+	public String getComponentValueStage() {
+		return componentValueStage;
 	}
 
-	public void setComponentName(String componentName) {
-		this.componentName = componentName;
+	public void setComponentValueStage(String componentValueStage) {
+		this.componentValueStage = componentValueStage;
 	}
 
 	public Integer getPriceComponentId() {
@@ -193,7 +193,7 @@ public class ResourceComponentHistory implements BaseEntityHistory {
 	public void paste(Object obj) {
 		ResourceComponent resourceComponent = (ResourceComponent) obj;
 		this.maxValue = resourceComponent.getMaxValue();
-		this.componentName = resourceComponent.getComponentName();
+		this.componentValueStage = resourceComponent.getComponentValueStage();
 		this.minValue = resourceComponent.getMinValue();
 		this.value = resourceComponent.getValue();
 		if (resourceComponent.getPriceComponent() != null) {

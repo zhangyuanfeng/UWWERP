@@ -710,12 +710,13 @@ public class ResourceCard extends CustomComponent {
 				} else {
 					if (resourceComponent != null) {
 						if (uomType.startsWith("WMT")) {
-							// Freight 重量始终取装港或合同值
-							if (componentName.contains("Freight")
-									&& !provisionalQuantityPeriod.getValue().equals("Contract Value")) {
-								amount = bLResourceMappingService.getLoadTotalQty(resourceItem);
-							} else {
-								amount = WMTamount;
+							amount = WMTamount;
+						}else if (uomType.startsWith("BL")) {
+							amount = bLResourceMappingService.getLoadTotalQty(resourceItem);
+							if(amount.compareTo(new BigDecimal("0"))<=0){
+								ResourceComponent resourceContractComponent = resourceComponentService
+										.findByContractresourceAndComponentNameAndPriceComponent(resourceItem, "Contract Value", priceIndex);
+								amount = resourceContractComponent.getValue();
 							}
 						} else {
 							amount = DMTamount;

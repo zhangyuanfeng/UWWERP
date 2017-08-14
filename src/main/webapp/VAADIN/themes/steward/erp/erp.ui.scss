@@ -974,6 +974,15 @@ color:red;
   .v-table-column-selector:active:before {
     color: #fff;
   }
+  
+  /*为个别列中的单元格设置背景颜色*/
+  .v-table .v-table-cell-content { 
+
+  }
+  
+  .v-table-cell-content-gray {
+	background:#C0C0C0 !important;
+  }
 
   /*------------------------------------------------------------------------------------*/
   /*圆形*/

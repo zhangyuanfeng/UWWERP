@@ -1,10 +1,12 @@
 package com.bpt.service;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import com.bpt.entity.BLDDMapping;
 import com.bpt.entity.Commodity;
 import com.bpt.entity.ContractShipmentEvent;
 import com.bpt.entity.Contractresource;
@@ -15,12 +17,24 @@ import com.bpt.entity.PriceIndex;
 import com.bpt.entity.ResourceComponent;
 import com.bpt.repository.ResourceComponentRepository;
 import com.bpt.util.StringUtils;
+import com.constant.ItemConstants;
+import com.constant.StringConstants;
 
 @Service
 public class ResourceComponentService {
 
 	@Autowired
 	private ResourceComponentRepository resourceComponentRepository;
+	@Autowired
+	private BLResourceMappingService blResourceMappingService;
+	@Autowired
+	private ItemService itemService;
+	@Autowired
+	private ContractShipmentEventService contractShipmentEventService;
+	@Autowired
+	private BLDDMappingService blDDMappingService;
+	@Autowired
+	private BLMappingService blMappingService;
 
 	public ResourceComponent findById(int id) {
 		return resourceComponentRepository.findById(id);
@@ -44,9 +58,9 @@ public class ResourceComponentService {
 				priceComponent);
 	}
 	
-	public ResourceComponent findByContractresourceAndComponentNameAndPriceComponent(Contractresource contractresource,String componentName, PriceIndex priceComponent)
+	public ResourceComponent findByContractresourceAndComponentNameAndPriceComponent(Contractresource contractresource,String componentValueStage, PriceIndex priceComponent)
 	{
-		List<ResourceComponent> result = resourceComponentRepository.findByContractresourceAndComponentNameAndPriceComponent(contractresource, componentName, priceComponent);
+		List<ResourceComponent> result = resourceComponentRepository.findByContractresourceAndComponentValueStageAndPriceComponent(contractresource, componentValueStage, priceComponent);
 		if(result.size() > 0){
 			return result.get(0);
 		}else{
@@ -105,16 +119,15 @@ public class ResourceComponentService {
 		return resourceComponentRepository.findByBlAndComponentType(bl, componentType);
 	}
 	
-	public ResourceComponent findByBlAndPriceComponentAndComponentName(Ladingbill bl, PriceIndex priceComponent, String componentName) {
-		if (bl == null || priceComponent == null || StringUtils.isTrimEmpty(componentName)) {
+	public ResourceComponent findByBlAndPriceComponentAndComponentName(Ladingbill bl, PriceIndex priceComponent, String componentValueStage) {
+		if (bl == null || priceComponent == null || StringUtils.isTrimEmpty(componentValueStage)) {
 			return null;
 		}
 		
-		componentName = componentName == null ? "" : componentName.toLowerCase();
+		componentValueStage = componentValueStage == null ? "" : componentValueStage.toLowerCase();
 		
 		List<ResourceComponent> result = 
-				resourceComponentRepository.findByBlAndPriceComponentAndComponentName(bl, priceComponent, componentName);
-		
+				resourceComponentRepository.findByContractresourceAndComponentValueStageAndPriceComponent(bl.getResource(), componentValueStage, priceComponent);
 		if(result.size() > 0){
 			return result.get(0);
 		}else{
@@ -122,15 +135,15 @@ public class ResourceComponentService {
 		} 
 	}
 	
-	public ResourceComponent findByContractresourceAndPriceComponentAndComponentName(Contractresource contractresource, PriceIndex priceComponent, String componentName) {
-		if (contractresource == null || priceComponent == null || StringUtils.isTrimEmpty(componentName)) {
+	public ResourceComponent findByContractresourceAndPriceComponentAndComponentName(Contractresource contractresource, PriceIndex priceComponent, String componentValueStage) {
+		if (contractresource == null || priceComponent == null || StringUtils.isTrimEmpty(componentValueStage)) {
 			return null;
 		}
 		
-		componentName = componentName == null ? "" : componentName.toLowerCase();
+		componentValueStage = componentValueStage == null ? "" : componentValueStage.toLowerCase();
 		
 		List<ResourceComponent> result = 
-				resourceComponentRepository.findByContractresourceAndPriceComponentAndComponentName(contractresource, priceComponent, componentName);
+				resourceComponentRepository.findByContractresourceAndPriceComponentAndComponentValueStage(contractresource, priceComponent, componentValueStage);
 		
 		if(result.size() > 0){
 			return result.get(0);
@@ -142,7 +155,7 @@ public class ResourceComponentService {
 	public List<ResourceComponent> findByContractresourceAndComponentTypeAndComponentName(Contractresource contractresource, Item componentType,
 			String componentName) {
 		componentName = componentName == null ? "" : componentName.toLowerCase();
-		return resourceComponentRepository.findByContractresourceAndComponentTypeAndComponentName(contractresource, componentType, componentName);
+		return resourceComponentRepository.findByContractresourceAndComponentTypeAndComponentValueStage(contractresource, componentType, componentName);
 	}
 	
 	public void deleteByBl(Ladingbill bl){
@@ -159,5 +172,87 @@ public class ResourceComponentService {
 	
 	public List<ResourceComponent> findByContractresourceAndComponentType(Contractresource contractresource, Item componentType) {
 		return resourceComponentRepository.findByContractresourceAndComponentType(contractresource, componentType);
+	}
+	
+	
+	
+	public List<String> buildComponentList(Contractresource resourceItem) {
+		List<String> componentNameList = new ArrayList<>();
+		componentNameList.add(StringConstants.CONTRACT_CREATE);
+
+		List<Ladingbill> bllist = blResourceMappingService.findBLByResource(resourceItem);
+		List<ContractShipmentEvent> actualEvents = new ArrayList<>();
+
+		Item SGSItem = itemService.findById(ItemConstants.ITEM_SGS_RESULTS);
+		actualEvents.addAll(contractShipmentEventService.findByContractresourceAndEventId(resourceItem, SGSItem));
+		Item actualItem = itemService.findById(ItemConstants.ITEM_ACTUAL_RESULTS);
+		actualEvents.addAll(contractShipmentEventService.findByContractresourceAndEventId(resourceItem, actualItem));
+
+		for (Ladingbill ladingbill : bllist) {
+			String propertyName = ladingbill.getBlRef() + "|Load|" + ladingbill.getLoadingPort().getName();
+			componentNameList.add(propertyName);
+
+			// 合同类型：买盘、卖盘
+			Boolean isSell = resourceItem.getContract().getRoleId().getId().equals(ItemConstants.ITEM_ROLE_SELLER);
+			if (isSell) {// 卖盘
+				List<BLDDMapping> bLDDMappings = blDDMappingService.findByBl(ladingbill);
+
+				for (BLDDMapping bLDDMapping : bLDDMappings) {
+					String DDpropertyName = ladingbill.getBlRef() + "|Disport|"
+							+ bLDDMapping.getDisportDeclaration().getPort().getName();
+					// 卸港CIQ
+					componentNameList.add(DDpropertyName);
+
+					// 卸港SGS和结算
+					for (ContractShipmentEvent actualEvent : actualEvents) {
+						String EventpropertyName = ladingbill.getBlRef() + "|" + actualEvent.getEventName() + "|"
+								+ bLDDMapping.getDisportDeclaration().getPort().getName();
+
+						componentNameList.add(EventpropertyName);
+					}
+				}
+			} else {// 买盘
+				// 获取买盘提单对应的出口提单
+				List<Ladingbill> ladingbills = blMappingService.findByParentBL(ladingbill);
+				for (Ladingbill templadingbill : ladingbills) {
+					List<BLDDMapping> bLDDMappings = blDDMappingService.findByBl(templadingbill);
+
+					for (BLDDMapping bLDDMapping : bLDDMappings) {
+						String DDpropertyName = ladingbill.getBlRef() + "|Disport|"
+								+ bLDDMapping.getDisportDeclaration().getPort().getName();
+						// 卸港CIQ
+						componentNameList.add(DDpropertyName);
+
+						// 卸港SGS和结算
+						for (ContractShipmentEvent actualEvent : actualEvents) {
+							String EventpropertyName = ladingbill.getBlRef() + "|" + actualEvent.getEventName() + "|"
+									+ bLDDMapping.getDisportDeclaration().getPort().getName();
+
+							componentNameList.add(EventpropertyName);
+						}
+					}
+				}
+			}
+
+		}
+
+		return componentNameList;
+	}
+	
+	public String getSeparatorByQuantityPeriod(String quantityPeriod) {
+		switch (quantityPeriod) {
+		case StringConstants.ALL_LOAD:
+			return StringConstants.ALL_LOAD_SEPARATOR;
+
+		case StringConstants.ALL_DISPORT_CIQ:
+			return StringConstants.ALL_DISPORT_CIQ_SEPARATOR;
+
+		case StringConstants.ALL_ACTUAL:
+			return StringConstants.ALL_ACTUAL_SEPARATOR;
+
+		case StringConstants.ALL_DISPORT_SGS:
+			return StringConstants.ALL_DISPORT_SGS_SEPARATOR;
+		}
+		return "";
 	}
 }

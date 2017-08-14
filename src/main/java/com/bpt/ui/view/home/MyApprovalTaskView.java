@@ -584,7 +584,7 @@ public class MyApprovalTaskView extends CustomComponent implements BaseView,LCFi
 			taskRespond.setCommidity(commidityName);
 
 			//taskTime
-			taskRespond.setTaskTime(task.getCreateTime());
+			taskRespond.setTaskTime(task.getEndTime());
 			taskRespond.setApprovedBy(task.getAssignee());
 			//eventUser
 			HistoricVariableInstance eventUser = historyService.createHistoricVariableInstanceQuery().processInstanceId(task.getProcessInstanceId()).variableName("eventUser").singleResult();
@@ -603,8 +603,8 @@ public class MyApprovalTaskView extends CustomComponent implements BaseView,LCFi
 				+"select PROC_INST_ID_ from act_hi_varinst where NAME_ = 'eventUser' AND TEXT_ = #{userId2} ) AND ID_ IN ("
 				+"select TASK_ID_ from act_hi_varinst where NAME_ = 'result' AND TEXT_ = 'Approve' ) "
 				+ "AND END_TIME_ > date_sub(curdate(),interval 7 day) "
-				+ "union  select * from act_hi_taskinst where #{userId3} in (select USER_ID_ from act_id_membership where GROUP_ID_ = '1010202') AND "
-				+ " ASSIGNEE_ in (select USER_ID_ from act_id_membership where GROUP_ID_ = '1010201') "
+				+ "union  select * from act_hi_taskinst where #{userId3} in (select USER_ID_ from act_id_membership where GROUP_ID_ = '1010202' or GROUP_ID_ = '1010201') AND "
+				+ " ASSIGNEE_ in (select USER_ID_ from act_id_membership where GROUP_ID_ = '1010201' or GROUP_ID_ = '1010202') "
 				+ "AND ID_ IN ("
 				+"select TASK_ID_ from act_hi_varinst where NAME_ = 'result' AND TEXT_ = 'Approve' ) "
 				+ "AND END_TIME_ > date_sub(curdate(),interval 7 day) order by END_TIME_ desc";

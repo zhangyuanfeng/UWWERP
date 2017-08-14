@@ -1,6 +1,7 @@
 package com.bpt.repository;
 
 import java.util.List;
+import java.util.Set;
 
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.CrudRepository;
@@ -63,10 +64,21 @@ public interface ContractCostRepository extends CrudRepository<ContractCost, Int
 	@Query("select t from ContractCost t where t.company.id= :companyId and lower(t.contract.contractId) like %:contractId% and t.status.id= :statusId")
 	public List<ContractCost> findByCompanyAndContractAndStatus(@Param("companyId") int companyId,
 			@Param("contractId") String contractId, @Param("statusId") int statusId);
+	
+	@Query("select t from ContractCost t where t.company.id= :companyId and lower(t.contract.contractId) like %:contractId% and t.status.id in :statusIds")
+	public List<ContractCost> findByCompanyAndContractAndStatuses(@Param("companyId") int companyId,
+			@Param("contractId") String contractId, @Param("statusIds") Set<Integer> statusId);
 
 	@Query("select t from ContractCost t where lower(t.contract.contractId) like %:contractId% and t.status.id= :statusId")
 	public List<ContractCost> findByContractIdAndStatus(@Param("contractId") String contractId,
 			@Param("statusId") int statusId);
+	
+	@Query("select t from ContractCost t where lower(t.contract.contractId) like %:contractId% and t.status.id in :statusIds")
+	public List<ContractCost> findByContractIdAndStatuses(@Param("contractId") String contractId,
+			@Param("statusIds") Set<Integer> statusId);
+	
+	@Query("select t from ContractCost t where t.company.id= :companyId and t.status.id in :statusIds")
+	public List<ContractCost> findByCompanyIdAndStatuses(@Param("companyId") Integer companyId,  @Param("statusIds") Set<Integer> statusId);
 
 	public List<ContractCost> findByCompanyIdAndStatus(Integer companyId, Item Status);
 

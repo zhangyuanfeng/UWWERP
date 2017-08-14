@@ -5,7 +5,6 @@ import java.text.DecimalFormat;
 import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.HashSet;
-import java.util.Iterator;
 import java.util.List;
 import java.util.Set;
 import java.util.Vector;
@@ -23,6 +22,7 @@ import com.bpt.entity.ContractInvoiceOffset;
 import com.bpt.entity.ContractShipmentEvent;
 import com.bpt.entity.Contractresource;
 import com.bpt.entity.Item;
+import com.bpt.entity.User;
 import com.bpt.service.ContractEventFileService;
 import com.bpt.service.ContractInvoiceDetailService;
 import com.bpt.service.ContractInvoiceOffsetService;
@@ -38,15 +38,16 @@ import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.server.FileDownloader;
 import com.vaadin.server.FontAwesome;
 import com.vaadin.server.StreamResource;
+import com.vaadin.server.VaadinSession;
 import com.vaadin.ui.Alignment;
 import com.vaadin.ui.Button;
 import com.vaadin.ui.GridLayout;
 import com.vaadin.ui.HorizontalLayout;
 import com.vaadin.ui.Label;
 import com.vaadin.ui.Table;
+import com.vaadin.ui.Table.ColumnGenerator;
 import com.vaadin.ui.UI;
 import com.vaadin.ui.Upload;
-import com.vaadin.ui.Table.ColumnGenerator;
 import com.vaadin.ui.Upload.SucceededEvent;
 import com.vaadin.ui.Upload.SucceededListener;
 import com.vaadin.ui.VerticalLayout;
@@ -63,6 +64,8 @@ public class CompleteInvoiceWindow extends Window {
 	private Label StatusValue;
 	private Label InvoiceDateValue;
 	private Label detailValue;
+	private Label percentageValue;
+	private Label paymentRoleValue;
 
 	private ContractInvoiceService contractInvoiceService;
 	private ContractInvoiceDetailService contractInvoiceDetailService;
@@ -141,6 +144,11 @@ public class CompleteInvoiceWindow extends Window {
 		InvoiceTypeValue = new Label();
 		InvoiceTypeValue.addStyleName("erp-form-control");
 
+		Label percentageLabel = new Label(StringConstants.Percentage);
+		percentageLabel.addStyleName("erp-control-label");
+		percentageValue = new Label();
+		percentageValue.addStyleName("erp-form-control");
+
 		Label Amount = new Label(StringConstants.AMOUNT);
 		Amount.addStyleName("erp-control-label");
 		AmountValue = new Label();
@@ -166,6 +174,11 @@ public class CompleteInvoiceWindow extends Window {
 		detailValue = new Label();
 		detailValue.addStyleName("erp-form-control");
 
+		Label paymentRole = new Label(StringConstants.Payment_Role);
+		paymentRole.addStyleName("erp-control-label");
+		paymentRoleValue = new Label();
+		paymentRoleValue.addStyleName("erp-form-control");
+
 		gridLayout.addComponent(InvoiceRef, 0, 0);
 		gridLayout.addComponent(InvoiceRefValue, 1, 0);
 		gridLayout.addComponent(CounterParty, 2, 0);
@@ -178,10 +191,16 @@ public class CompleteInvoiceWindow extends Window {
 		gridLayout.addComponent(CurrencyValue, 3, 1);
 		gridLayout.addComponent(Status, 4, 1);
 		gridLayout.addComponent(StatusValue, 5, 1);
-		gridLayout.addComponent(InvoiceDate, 0, 2);
-		gridLayout.addComponent(InvoiceDateValue, 1, 2);
+
+		gridLayout.addComponent(percentageLabel, 0, 2);
+		gridLayout.addComponent(percentageValue, 1, 2);
 		gridLayout.addComponent(detail, 2, 2);
-		gridLayout.addComponent(detailValue, 3, 2, 5, 2);
+		gridLayout.addComponent(detailValue, 3, 2);
+		gridLayout.addComponent(paymentRole, 4, 2);
+		gridLayout.addComponent(paymentRoleValue, 5, 2);
+
+		gridLayout.addComponent(InvoiceDate, 0, 3);
+		gridLayout.addComponent(InvoiceDateValue, 1, 3, 5, 3);
 
 		// 关联发票
 		GridLayout costGridLayout = new GridLayout(6, 1);
@@ -259,33 +278,33 @@ public class CompleteInvoiceWindow extends Window {
 		table.setContainerDataSource(contractEventFileContainer);
 		table.setColumnHeader("fileName", StringConstants.FILE_NAME);
 		table.setColumnHeader("upLoadUser", StringConstants.UpLoad_User);
-		table.setColumnHeader("uploadTime", StringConstants.File_Upload_Time);		
+		table.setColumnHeader("uploadTime", StringConstants.File_Upload_Time);
 		table.setColumnHeader("action", StringConstants.ACTION);
 
 		table.setWidth("100%");
-		table.addGeneratedColumn("upLoadUser", new ColumnGenerator() {			
+		table.addGeneratedColumn("upLoadUser", new ColumnGenerator() {
 			@Override
 			public Object generateCell(Table source, Object itemId, Object columnId) {
 				ContractEventFile contractEventFile = (ContractEventFile) itemId;
-				if(contractEventFile.getUpLoadUser()==null)
+				if (contractEventFile.getUpLoadUser() == null)
 					return null;
 				else
 					return new Label(contractEventFile.getUpLoadUser().getUserid());
 			}
 		});
 		SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
-		table.addGeneratedColumn("uploadTime", new ColumnGenerator() {			
+		table.addGeneratedColumn("uploadTime", new ColumnGenerator() {
 			@Override
 			public Object generateCell(Table source, Object itemId, Object columnId) {
 				ContractEventFile contractEventFile = (ContractEventFile) itemId;
-				if(contractEventFile.getUploadTime()==null)
+				if (contractEventFile.getUploadTime() == null)
 					return null;
 				else
 					return new Label(sdf.format(contractEventFile.getUploadTime()));
 			}
 		});
 		table.addGeneratedColumn("action", new ColumnGenerator() {
-			//private FtpSource ftpSource;
+			// private FtpSource ftpSource;
 
 			@Override
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
@@ -303,12 +322,13 @@ public class CompleteInvoiceWindow extends Window {
 				Button deleteBtn = new Button(FontAwesome.TRASH_O);
 				deleteBtn.addClickListener(e -> {
 					// 删除
-					UI.getCurrent().addWindow(buildDeleteFileMessageBox(contractEventFile));});
+					UI.getCurrent().addWindow(buildDeleteFileMessageBox(contractEventFile));
+				});
 				operationLayout.addComponents(downloadButton, deleteBtn);
 				return operationLayout;
 			}
 		});
-		table.setVisibleColumns("fileName","upLoadUser", "uploadTime", "action");
+		table.setVisibleColumns("fileName", "upLoadUser", "uploadTime", "action");
 		rightlayout.addComponents(name, upload, table);
 		// 添加左、右布局
 		mainLayout.addComponents(rightlayout);
@@ -325,6 +345,8 @@ public class CompleteInvoiceWindow extends Window {
 				contractEventFile.setFileLocation(receiver.getNewName());
 				contractEventFile.setEventLinkType("Invoice");
 				contractEventFile.setEventLinkId(contractInvoice.getId());
+				contractEventFile.setUploadTime(new Date());
+				contractEventFile.setUpLoadUser(getCurrentUser());
 				if (!contractEventFile.getFileName().equals("") && contractEventFile.getFileName() != null) {
 					ftpSource.uploadFileFtp();
 					contractEventFileList.add(contractEventFile);
@@ -439,14 +461,21 @@ public class CompleteInvoiceWindow extends Window {
 
 		linkInvoiceContainer.removeAllItems();
 		linkInvoiceContainer.addAll(InvoiceOffsetList);
-		
+
 		DecimalFormat df = new DecimalFormat("####,##0.00");
-		if(contractInvoice.getAmount()!=null){
+		if (contractInvoice.getAmount() != null) {
 			AmountValue.setValue(df.format(contractInvoice.getAmount()));
-		}
-		else{
+		} else {
 			AmountValue.setValue("");
 		}
+
+		if (contractInvoice.getPercentage() != null) {
+			percentageValue.setValue(df.format(contractInvoice.getPercentage()));
+		}
+		if (contractInvoice.getPaymentRole() != null) {
+			paymentRoleValue.setValue(contractInvoice.getPaymentRole().getName());
+		}
+		InvoiceTypeValue.setValue(contractInvoice.getInvoiceType().getName());
 
 		j = 1;
 		for (ContractInvoiceDetail invoiceDetail : InvoiceDetailList) {
@@ -463,8 +492,8 @@ public class CompleteInvoiceWindow extends Window {
 			Label counterParty = new Label(invoiceDetail.getContractCost().getCompany().getCompanyCode());
 			Label amount = new Label(NumberUtils.bigDecimalToString(invoiceDetail.getContractCost().getAmount()));
 
-			BigDecimal bal = invoiceDetail.getContractCost().getAmount().subtract(contractInvoiceDetailService
-					.findTotalInvoiceAmountByContractCost(invoiceDetail.getContractCost()));
+			BigDecimal bal = invoiceDetail.getContractCost().getAmount().subtract(
+					contractInvoiceDetailService.findTotalInvoiceAmountByContractCost(invoiceDetail.getContractCost()));
 			Label balAmount = new Label(NumberUtils.bigDecimalToString(bal));
 			Label currency = new Label(invoiceDetail.getContractCost().getCurrency().getName());
 			Label payAmount = new Label(NumberUtils.bigDecimalToString(invoiceDetail.getAmount()));
@@ -505,38 +534,39 @@ public class CompleteInvoiceWindow extends Window {
 		}
 
 		contractEventFileContainer.removeAllItems();
-		List<ContractEventFile> list = contractEventFileService.findByEventLinkTypeAndEventLinkId("Invoice", contractInvoice.getId());
+		List<ContractEventFile> list = contractEventFileService.findByEventLinkTypeAndEventLinkId("Invoice",
+				contractInvoice.getId());
 		contractEventFileList.addAll(list);
 		contractEventFileContainer.addAll(contractEventFileList);
- 
+
 		submit.addClickListener(e -> {
 
 			List<Contract> contractList = new Vector<Contract>();
-	
+
 			for (ContractInvoiceDetail invoiceDetail : InvoiceDetailList) {
 				Contract costContract = invoiceDetail.getContractCost().getContract();
 				if (!contractList.contains(costContract)) {
 					contractList.add(costContract);
 				}
 			}
-			ContractShipmentEvent contractShipmentEventt=null;
-			for(ContractEventFile contractEventFile:contractEventFileList){
-				contractShipmentEventt=contractEventFile.getContractShipmentEvent();
+			ContractShipmentEvent contractShipmentEventt = null;
+			for (ContractEventFile contractEventFile : contractEventFileList) {
+				contractShipmentEventt = contractEventFile.getContractShipmentEvent();
 			}
-             
+
 			for (Contract contract : contractList) {
-				if(contractShipmentEventt==null){
-					   ContractShipmentEvent contractShipmentEvent = new ContractShipmentEvent();
-						contractShipmentEvent.setContract(contract);
-						Item docGenerate = new Item();
-						docGenerate.setId(ItemConstants.ITEM_DOC_GENERATE);
-						contractShipmentEvent.setEventId(docGenerate);
-						contractShipmentEvent.setEventName("Invoice " + contractInvoice.getInvoiceRef() + " File Upload");
-						contractShipmentEvent.setEventTime(new Date());
-						contractShipmentEventService.save(contractShipmentEvent, contractEventFileList);
-					}else{
-						contractShipmentEventService.save(contractShipmentEventt, contractEventFileList);
-					}
+				if (contractShipmentEventt == null) {
+					ContractShipmentEvent contractShipmentEvent = new ContractShipmentEvent();
+					contractShipmentEvent.setContract(contract);
+					Item docGenerate = new Item();
+					docGenerate.setId(ItemConstants.ITEM_DOC_GENERATE);
+					contractShipmentEvent.setEventId(docGenerate);
+					contractShipmentEvent.setEventName("Invoice " + contractInvoice.getInvoiceRef() + " File Upload");
+					contractShipmentEvent.setEventTime(new Date());
+					contractShipmentEventService.save(contractShipmentEvent, contractEventFileList);
+				} else {
+					contractShipmentEventService.save(contractShipmentEventt, contractEventFileList);
+				}
 			}
 
 			Item completedStatus = new Item();
@@ -571,22 +601,21 @@ public class CompleteInvoiceWindow extends Window {
 			CounterpartyValue.setValue(company.getCompanyCode());
 	}
 
-
-	 //  删除按钮的提示框	 
-	public MessageBox buildDeleteFileMessageBox(ContractEventFile contractEventFile){
+	// 删除按钮的提示框
+	public MessageBox buildDeleteFileMessageBox(ContractEventFile contractEventFile) {
 		MessageBox box = new MessageBox();
 		box.setBtnDeleteIcon();
 		box.setInfo("Are you sure you want to delete ？");
-		box.setYesBtnEvent(e ->{
+		box.setYesBtnEvent(e -> {
 			box.close();
 			deleteFile(contractEventFile);
 		});
-		box.setNoBtnEvent(e ->{
+		box.setNoBtnEvent(e -> {
 			box.close();
-		});		
-		return box;		
+		});
+		return box;
 	}
-	
+
 	private void deleteFile(ContractEventFile contractEventFile) {
 		if (contractEventFile.getId() == null) {
 			// Delete this file from FTP
@@ -601,7 +630,10 @@ public class CompleteInvoiceWindow extends Window {
 		contractEventFileList.remove(contractEventFile);
 		contractEventFileContainer.removeAllItems();
 		contractEventFileContainer.addAll(contractEventFileList);
-		table.setPageLength(table.getItemIds().size());			
+		table.setPageLength(table.getItemIds().size());
 	}
 
+	private User getCurrentUser() {
+		return (User) VaadinSession.getCurrent().getAttribute(User.class.getName());
+	}
 }

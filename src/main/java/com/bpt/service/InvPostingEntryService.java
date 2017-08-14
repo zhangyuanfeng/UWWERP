@@ -60,20 +60,28 @@ public class InvPostingEntryService {
 	@Autowired
 	private ResourceComponentService rcSvc;
 	
-	private String getSql(Date startDate, Date endDate,String status, List<ArApIntegrationData> list) {
+	private String getSql(Date startDate, Date endDate,List<ArApIntegrationData> list, Integer ... statusIds) {
 		SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
 		String action = " ";
 		String statusCond = " ";
-		if(status==null){
+		
+		if(statusIds==null || statusIds.length == 0){
 			
 		}else{
-			if(status.equalsIgnoreCase(ItemEnum.getInstance().INV_STATUS_Cancel.getName())){
+			// cancel | approved/completed ,should never mix
+			if(statusIds[0] == ItemEnum.getInstance().INV_STATUS_Cancel.getId()){ // cancel
 				action = ",'D' as action ";
-			}else {
+			}else{
 				action = ",'M' as action ";
 			}
-			statusCond = "and s.`name` in ('"+status+"') ";
+			StringJoiner conJoiner = new StringJoiner(",");
+			for(Integer i : statusIds){
+				conJoiner.add(i.toString());
+			}
+			statusCond = "and s.id in ("+conJoiner.toString()+") ";
 		}
+		
+		
 		
 		String startDateCond = " ";
 		String endDateCond = " ";
@@ -174,15 +182,15 @@ public class InvPostingEntryService {
 		return invPostingEntryRepo.findByPostFlagFailed();
 	}
 	
-	public List<ArApIntegrationData> findByInvDate(Date startDate, Date endDate,String status,List<ArApIntegrationData> list){
+	public List<ArApIntegrationData> findByInvDate(Date startDate, Date endDate,List<ArApIntegrationData> list, Integer ... statusIds){
 		
 		List<ArApIntegrationData> result = new ArrayList<ArApIntegrationData>();
-		String qSql = getSql(startDate,endDate,status,list);
+		String qSql = getSql(startDate,endDate,list,statusIds);
 		RowMapper<ArApIntegrationData> rm = new BeanPropertyRowMapper<ArApIntegrationData>(ArApIntegrationData.class);
 		result = query.query(qSql,rm);
 		System.out.println(qSql);
 		for(ArApIntegrationData d : result){
-			ContractInvoice ci = ciSvc.findByInvoiceRefAndStatus(d.getInvNo(),status);
+			ContractInvoice ci = ciSvc.findByInvoiceRefAndStatus(d.getInvNo(),statusIds);
 			
 			List<ContractInvoiceDetail> cidList = cidSvc.findByContractInvoice(ci);
 			
@@ -282,4 +290,5 @@ public class InvPostingEntryService {
 	public ArApIntegrationData findByInvNoAndAction(String invNo,String action){
 		return invPostingEntryRepo.findByInvNoAndAction(invNo,action);
 	}
+
 }

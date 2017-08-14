@@ -532,11 +532,7 @@ public class LCAmendWindow extends Window implements AddLC {
 				submit.setEnabled(false);
 				return;
 			}
-			if (lcAmendNoValue.getValue().isEmpty()) {
-				NotificationUtil.error("L/C has been in Amend State, no operation.");
-				submit.setEnabled(false);
-				return;
-			}
+			
 			submit.setEnabled(false);
 
 			LetterofcreditHist lchistory = new LetterofcreditHist();
@@ -606,7 +602,7 @@ public class LCAmendWindow extends Window implements AddLC {
 			lc.setPartialShipmentAllowed((String) PartialShipmentAllowedValue.getValue());
 			lc.setTranshipmentAllowed((String) TranshipmentAllowedValue.getValue());			
 			lc.setLcAmountCalculation(LCAmountCalculationValue.getValue());
-			if (AnnualInterestRateValue.getValue() != null )
+			if (!AnnualInterestRateValue.getValue().isEmpty())
 				lc.setAnnualInterestRate(new BigDecimal(AnnualInterestRateValue.getValue()));
 			lc.setLcReference(LCReferenceValue.getValue());
 			lc.setLcShortDesc(LCDescValue.getValue());
@@ -1307,8 +1303,6 @@ public class LCAmendWindow extends Window implements AddLC {
 		lcAmendNo.addStyleName("erp-form-label");
 		lcAmendNoValue = new TextField();
 		lcAmendNoValue.addStyleName("erp-form-control");
-		lcAmendNoValue.setRequired(true);
-		lcAmendNoValue.setRequiredError("L/C Amend No. can not be null.");
 		lcAmendNoValue.addValidator(new StringLengthValidator("L/C Amend No. must be 0-255 characters.", 0, 255, true));
 
 		Label LCType = new Label(StringConstants.LC_Type);

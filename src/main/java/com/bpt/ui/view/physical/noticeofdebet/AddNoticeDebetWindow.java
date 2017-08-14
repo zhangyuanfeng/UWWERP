@@ -30,6 +30,7 @@ import com.bpt.ui.component.MessageBox;
 import com.bpt.util.NotificationUtil;
 import com.bpt.util.NumberUtils;
 import com.constant.ItemConstants;
+import com.constant.ItemEnum;
 import com.constant.StringConstants;
 import com.vaadin.data.Validator.InvalidValueException;
 import com.vaadin.data.util.BeanItemContainer;
@@ -173,6 +174,7 @@ public class AddNoticeDebetWindow extends Window {
 			if (!submitBefore()) {
 				return;
 			}
+			noticeDebet.setStatus(ItemEnum.getInstance().NOTICE_DEBET_STATUS_CREATED.getItem());
 			noticeDebet.setDebetNoticeRef(noticeDebetRefValue.getValue());
 			noticeDebet.setNoticeType((Item) noticeDebetTypeBox.getValue());
 			noticeDebet.setCounterParty((Company) counterPartyBox.getValue());

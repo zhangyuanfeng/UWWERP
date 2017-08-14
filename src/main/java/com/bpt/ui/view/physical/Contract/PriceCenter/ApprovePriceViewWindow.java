@@ -19,6 +19,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 import org.springframework.util.ObjectUtils;
 
+import com.bpt.entity.Company;
 import com.bpt.entity.ContractCost;
 import com.bpt.entity.ContractCostDetail;
 import com.bpt.entity.ContractCostPriceDetail;
@@ -31,6 +32,7 @@ import com.bpt.entity.PriceIndex;
 import com.bpt.entity.ResourceComponent;
 import com.bpt.entity.User;
 import com.bpt.service.BillLadingService;
+import com.bpt.service.CompanyService;
 import com.bpt.service.ContractCostDetailService;
 import com.bpt.service.ContractCostPriceDetailService;
 import com.bpt.service.ContractCostService;
@@ -43,6 +45,7 @@ import com.bpt.util.FormatUtil;
 import com.bpt.util.NotificationUtil;
 import com.bpt.util.NumberUtils;
 import com.constant.ItemConstants;
+import com.constant.ItemEnum;
 import com.constant.StringConstants;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.server.VaadinSession;
@@ -65,7 +68,7 @@ public class ApprovePriceViewWindow extends Window {
 	private ComboBox costTypeValue;
 
 	private ComboBox paymentModeValue;
-
+	private ComboBox counterPartyValue;
 	private Table pricetable;
 	private BeanItemContainer<ContractResourcePrice> container;
 
@@ -113,6 +116,8 @@ public class ApprovePriceViewWindow extends Window {
 	@Autowired
 	private ResourceComponentService resourceComponentService;
 
+	private CompanyService companyService;
+
 	public ApprovePriceViewWindow(@Autowired ApplicationContext context) {
 		super(); // Set window caption
 		center();
@@ -136,6 +141,7 @@ public class ApprovePriceViewWindow extends Window {
 		billLadingService = context.getBean(BillLadingService.class);
 
 		resourceComponentService = context.getBean(ResourceComponentService.class);
+		companyService = context.getBean(CompanyService.class);
 
 		VerticalLayout mainLayout = new VerticalLayout();
 		mainLayout.setSpacing(true);
@@ -146,6 +152,7 @@ public class ApprovePriceViewWindow extends Window {
 		mainLayout.setComponentAlignment(PriceDetailLayer, Alignment.BOTTOM_CENTER);
 
 		HorizontalLayout actionLayout = new HorizontalLayout();
+		actionLayout.setWidth("300px");
 		mainLayout.addComponent(actionLayout);
 
 		Label newCost = new Label(StringConstants.Create_a_new);
@@ -169,7 +176,7 @@ public class ApprovePriceViewWindow extends Window {
 
 		HorizontalLayout paymentModeLayout = new HorizontalLayout();
 		mainLayout.addComponent(paymentModeLayout);
-
+		paymentModeLayout.setWidth("300px");
 		Label paymentMode = new Label(StringConstants.Payment_Mode);
 		paymentMode.addStyleName("erp-form-label");
 		paymentModeLayout.addComponent(paymentMode);
@@ -185,8 +192,26 @@ public class ApprovePriceViewWindow extends Window {
 		paymentModeValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
 		paymentModeValue.setItemCaptionPropertyId("name");
 		paymentModeValue.setNullSelectionAllowed(false);
-
 		paymentModeLayout.addComponent(paymentModeValue);
+
+		HorizontalLayout counterPartyLayout = new HorizontalLayout();
+		mainLayout.addComponent(counterPartyLayout);
+		counterPartyLayout.setWidth("300px");
+
+		Label counterPartyLabel = new Label(StringConstants.COUNTER_PARTY);
+		counterPartyLabel.addStyleName("erp-form-label");
+		counterPartyLayout.addComponent(counterPartyLabel);
+
+		counterPartyValue = new ComboBox();
+		counterPartyValue.setRequired(true);
+		List<Company> counterPartyList = companyService.findActiveAll();
+		BeanItemContainer<Company> counterPartyContainer = new BeanItemContainer<Company>(Company.class);
+		counterPartyContainer.addAll(counterPartyList);
+		counterPartyValue.setContainerDataSource(counterPartyContainer);
+		counterPartyValue.setNullSelectionAllowed(false);
+		counterPartyValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
+		counterPartyValue.setItemCaptionPropertyId("companyCode");
+		counterPartyLayout.addComponent(counterPartyValue);
 
 		ParameterPeriodLabel = new Label();
 
@@ -273,8 +298,8 @@ public class ApprovePriceViewWindow extends Window {
 					return null;
 				}
 
-				BigDecimal price = contractResourcePrice.getValue()
-						.setScale(contractResourcePrice.getPrecision(), BigDecimal.ROUND_HALF_UP);
+				BigDecimal price = contractResourcePrice.getValue().setScale(contractResourcePrice.getPrecision(),
+						BigDecimal.ROUND_HALF_UP);
 				return new Label(price.toString());
 			}
 		});
@@ -303,7 +328,8 @@ public class ApprovePriceViewWindow extends Window {
 					ViewPriceComponentDetailWindow viewPriceComponentDetailWindow = new ViewPriceComponentDetailWindow(
 							context, false);
 					viewPriceComponentDetailWindow.setWidth("1000");
-					viewPriceComponentDetailWindow.initData(contractResourcePrice, ParameterPeriod, QuantityPeriod, quantityPeriods);
+					viewPriceComponentDetailWindow.initData(contractResourcePrice, ParameterPeriod, QuantityPeriod,
+							quantityPeriods);
 					UI.getCurrent().addWindow(viewPriceComponentDetailWindow);
 
 				});
@@ -355,6 +381,7 @@ public class ApprovePriceViewWindow extends Window {
 	public void initData(Contractresource contractResource, String ParameterPeriod, String QuantityPeriod,
 			List<ContractResourcePrice> typicalValueList, BigDecimal unitPrice, BigDecimal unitAmount,
 			List<String> quantityPeriods) {
+		counterPartyValue.setValue(contractResource.getContract().getCounterpartyId());
 
 		this.QuantityPeriod = QuantityPeriod;
 		this.quantityPeriods = quantityPeriods;
@@ -451,25 +478,30 @@ public class ApprovePriceViewWindow extends Window {
 				return;
 			}
 
+			if (counterPartyValue.getValue() == null) {
+				NotificationUtil.errorrYellowCenter("Please select the CounterParty");
+				return;
+			}
+
 			ContractCost contractCost = new ContractCost();
 			contractCost.setContract(contractResource.getContract());
 
 			Item costStage = (Item) costTypeValue.getValue();
 			contractCost.setCostStage(costStage);
 
-			if (costStage.getId() == ItemConstants.ITEM_COSTSTAGE_Provisional) {
+			if (costStage.getId().intValue() == ItemConstants.ITEM_COSTSTAGE_Provisional) {
 				Item costType = itemService.findById(ItemConstants.ITEM_Provisional_Price_Cost);
 				contractCost.setCostType(costType);
-			} else if (costStage.getId() == ItemConstants.ITEM_COSTSTAGE_Advance) {
+			} else if (costStage.getId().intValue() == ItemConstants.ITEM_COSTSTAGE_Advance) {
 				Item costType = itemService.findById(ItemConstants.ITEM_Advance_Price_Cost);
 				contractCost.setCostType(costType);
-			} else if (costStage.getId() == ItemConstants.ITEM_COSTSTAGE_Adjustment) {
+			} else if (costStage.getId().intValue() == ItemConstants.ITEM_COSTSTAGE_Adjustment) {
 				Item costType = itemService.findById(ItemConstants.ITEM_Adjustment_Price_Cost);
 				contractCost.setCostType(costType);
-			} else if (costStage.getId() == ItemConstants.ITEM_COSTSTAGE_Final) {
+			} else if (costStage.getId().intValue() == ItemConstants.ITEM_COSTSTAGE_Final) {
 				Item costType = itemService.findById(ItemConstants.ITEM_Final_Price_Cost);
 				contractCost.setCostType(costType);
-			} else if (costStage.getId() == ItemConstants.ITEM_COSTSTAGE_Other) {
+			} else if (costStage.getId().intValue() == ItemConstants.ITEM_COSTSTAGE_Other) {
 				Item costType = itemService.findByItemGroupAndName(
 						itemGroupService.findById(ItemConstants.GROUP_COMODITY_COST_TYPE), StringConstants.Others_Cost);
 				contractCost.setCostType(costType);
@@ -478,19 +510,23 @@ public class ApprovePriceViewWindow extends Window {
 			contractCost.setQuantityPeriodName(QuantityPeriod);
 			contractCost.setParameterPeriodName(ParameterPeriod);
 
-			ContractCost costTemp = contractCostService
-					.findByContractresourceAndCostTypeAndQuantityPeriodAndParameterPeriod(contractResource,
-							contractCost.getCostType(), QuantityPeriod, ParameterPeriod);
+			// 暂且对PA类型的不做控制
+			if (contractCost.getCostStage().getId()
+					.intValue() != ItemEnum.getInstance().CONTRACT_COST_STAGE_PRICE_ADJUSTMENT.getId()) {
+				ContractCost costTemp = contractCostService
+						.findByContractresourceAndCostTypeAndQuantityPeriodAndParameterPeriod(contractResource,
+								contractCost.getCostType(), QuantityPeriod, ParameterPeriod);
 
-			if (costTemp != null) {
-				NotificationUtil.errorrYellowCenter("The same type of Cost already exists.");
-				return;
+				if (costTemp != null) {
+					NotificationUtil.errorrYellowCenter("The same type of Cost already exists.");
+					return;
+				}
 			}
 
 			contractCost.setQuantityPeriodName(QuantityPeriod);
 			contractCost.setParameterPeriodName(ParameterPeriod);
 
-			contractCost.setCompany(contractResource.getContract().getInvoiceCounterpartyId());
+			contractCost.setCompany((Company) counterPartyValue.getValue());
 			contractCost.setDate(new Date());
 			// 产生金额
 			contractCost.setAmount(amount);
@@ -505,7 +541,7 @@ public class ApprovePriceViewWindow extends Window {
 			contractCost.setUpdateTime(new Date());
 
 			contractCost.setUnit_price(unitPrice);
-			BigDecimal quantity = amount.divide(unitPrice,3,BigDecimal.ROUND_HALF_UP);
+			BigDecimal quantity = amount.divide(unitPrice, 3, BigDecimal.ROUND_HALF_UP);
 			contractCost.setQuantity(quantity);
 
 			contractCost.setPaymentTerm((Item) paymentModeValue.getValue());

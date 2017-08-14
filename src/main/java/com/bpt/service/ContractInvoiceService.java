@@ -1,10 +1,15 @@
 package com.bpt.service;
 
+import java.math.BigDecimal;
 import java.text.DecimalFormat;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collections;
 import java.util.Date;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -12,10 +17,15 @@ import org.springframework.stereotype.Service;
 
 import com.bpt.entity.Contract;
 import com.bpt.entity.ContractInvoice;
+import com.bpt.entity.ContractInvoiceDetail;
 import com.bpt.entity.Contractresource;
 import com.bpt.entity.Item;
+import com.bpt.entity.Letterofcredit;
+import com.bpt.repository.ContractCostRepository;
 import com.bpt.repository.ContractInvoiceDetailRepository;
 import com.bpt.repository.ContractInvoiceRepository;
+import com.bpt.repository.LCResourceRepository;
+import com.bpt.repository.LetterofcreditRepository;
 import com.bpt.util.StringUtils;
 import com.constant.ItemConstants;
 import com.constant.ItemEnum;
@@ -25,12 +35,21 @@ public class ContractInvoiceService {
 
 	@Autowired
 	private ContractInvoiceRepository contractInvoiceRepository;
+	
+	@Autowired
+	private ContractCostRepository contractCostRepository;
 
+	@Autowired
+	private LetterofcreditRepository lcRepository;
+	
 	@Autowired
 	private ContractInvoiceDetailRepository contractInvoiceDetailRepository;
 	
 	@Autowired
 	private JdbcTemplate jdbcTemplate;
+	
+	@Autowired
+	private LCResourceRepository lcResourceRepository;
 
 	public ContractInvoice findById(Integer id) {
 		return contractInvoiceRepository.findById(id);
@@ -39,11 +58,22 @@ public class ContractInvoiceService {
 	public ContractInvoice findByApprovedInvoiceRef(String id){
 		return contractInvoiceRepository.findByInvoiceRef(id).stream().filter(x->x.getInvoiceStatusId().getId() == ItemEnum.getInstance().INV_STATUS_Approved.getId()).findFirst().get();
 	}
-
-	public ContractInvoice findByInvoiceRefAndStatus(String id, String status){
-		return contractInvoiceRepository.findByInvoiceRef(id).stream().filter(x->x.getInvoiceStatusId().getName().equalsIgnoreCase(status)).findFirst().get();
-	}
 	
+	public ContractInvoice findByInvoiceRefAndStatus(String id, Integer ... statusIds){
+		if(statusIds!=null && statusIds.length>0){
+			List<Integer> statusList = Arrays.asList(statusIds);
+			
+			return contractInvoiceRepository.findByInvoiceRef(id).stream().filter(x-> statusList.contains(x.getInvoiceStatusId().getId())).findFirst().get();
+		}else{
+			return contractInvoiceRepository.findByInvoiceRef(id).get(0);
+		}
+		
+	}
+
+//	public ContractInvoice findByInvoiceRefAndStatus(String id, String status){
+//		return contractInvoiceRepository.findByInvoiceRef(id).stream().filter(x->x.getInvoiceStatusId().getName().equalsIgnoreCase(status)).findFirst().get();
+//	}
+//	
 	public String findInvoiceRefById(Integer id) {
 		// return contractInvoiceRepository.findInvoiceRefById(id);
 		ContractInvoice invoice = contractInvoiceRepository.findById(id);
@@ -137,29 +167,26 @@ public class ContractInvoiceService {
 		}
 		
 		String invoiceType = "";
-		if (contractInvoice.getInvoiceType() != null && contractInvoice.getInvoiceType().getId() != null)
-			switch (contractInvoice.getInvoiceType().getId().intValue()) {
-			case ItemConstants.ITEM_INVOICE_ADVANCE :
+		if (contractInvoice.getInvoiceType() != null && contractInvoice.getInvoiceType().getId() != null) {
+			int typeId = contractInvoice.getInvoiceType().getId().intValue();
+			if (typeId == ItemEnum.getInstance().INV_TYPE_ADVANCE.getId()) {
 				invoiceType = "AD";
-				break;
-			case ItemConstants.ITEM_INVOICE_PROVISION :
+			} else if (typeId == ItemEnum.getInstance().INV_TYPE_PROVISIONAL.getId()) {
 				invoiceType = "P";
-				break;
-			case ItemConstants.ITEM_INVOICE_ADJUSTMENT :
+			} else if (typeId == ItemEnum.getInstance().INV_TYPE_ADJUSTMENT.getId()) {
 				invoiceType = "PA";
-				break;
-			case ItemConstants.ITEM_INVOICE_FINAL :
+			} else if (typeId == ItemEnum.getInstance().INV_TYPE_FINAL.getId()) {
 				invoiceType = "F";
-				break;
-			case ItemConstants.ITEM_INVOICE_DEBET_NOTE :
+			} else if (typeId == ItemEnum.getInstance().INV_TYPE_DEBIT_NOTE.getId()) {
 				invoiceType = "DN";
-				break;
-			case ItemConstants.ITEM_INVOICE_CREDIT_NOTE :
+			} else if (typeId == ItemEnum.getInstance().INV_TYPE_CREDIT_NOTE.getId()) {
 				invoiceType = "CN";
-				break;
-			default :
-				break;
+			} else if (typeId == ItemEnum.getInstance().INV_TYPE_FREIGHT_ADJUSTMENT.getId()) {
+				invoiceType = "FA";
+			} else if (typeId == ItemEnum.getInstance().INV_TYPE_COMMERCIAL_INVOICE.getId()) {
+				invoiceType = "CI";
 			}
+		}
 		
 		DecimalFormat df = new DecimalFormat("00"); 
 		int number = 0;
@@ -216,6 +243,60 @@ public class ContractInvoiceService {
 			sql += " and DATE_FORMAT(ci.create_time, '%Y-%m-%d')=DATE_FORMAT(NOW(), '%Y-%m-%d') ";
 		System.out.println("SQL:"+sql);
 		return jdbcTemplate.queryForObject(sql, Integer.class);
+	}
+	
+	public Boolean isLcInovice(ContractInvoice contractInvoice){
+		Boolean flag = false;
+		List<ContractInvoiceDetail> costDetailList = contractInvoiceDetailRepository.findByContractInvoice(contractInvoice);
+		for(ContractInvoiceDetail oldCostDetail:costDetailList){
+			if(oldCostDetail.getContractCost().getPaymentTerm().getId()==ItemConstants.ITEM_PAYMENT_LC){
+				flag = true;
+				return flag;
+			}
+		}
+		return flag;
+	}
+	public BigDecimal findContractBLBalance(ContractInvoice contractInvoice){
+		BigDecimal bal = new BigDecimal("0");
+		
+		List<ContractInvoiceDetail> costDetailList = contractInvoiceDetailRepository.findByContractInvoice(contractInvoice);
+		
+		if(costDetailList.size() > 0){
+			ContractInvoiceDetail costDetail = costDetailList.get(0);
+			Contract contract = costDetail.getContractCost().getContract();
+			
+			Set<Integer> statusIds = new HashSet<>();
+			statusIds.add(ItemConstants.ITEM_INVOICE_DRAFT);
+			statusIds.add(ItemConstants.ITEM_INVOICE_REQUEST);
+			statusIds.add(ItemConstants.ITEM_INVOICE_REJECTED);
+			statusIds.add(ItemConstants.ITEM_INVOICE_CANCEL);
+			
+			List<ContractInvoice> invoiceList = contractInvoiceDetailRepository.findByContractAndNotStatus(contract.getContractId(),statusIds);
+			
+			Item issued = new Item();
+			issued.setId(ItemConstants.ITEM_Bank_Issued);
+			List<Letterofcredit> lcs = lcResourceRepository.findIssuedLCByContract(contract, issued);
+			BigDecimal lcAmount = new BigDecimal("0");
+			for(Letterofcredit lc:lcs){
+				lcAmount = lcAmount.add(lc.getLcAmount().multiply(lc.getPositiveTolerance().add(new BigDecimal(100)).divide(new BigDecimal(100),2,BigDecimal.ROUND_HALF_UP)));
+			}
+			bal = lcAmount;
+			for(ContractInvoice invoice:invoiceList){
+				if(invoice.getCreateTime().before(contractInvoice.getCreateTime())){
+					List<ContractInvoiceDetail> costOldDetailList = contractInvoiceDetailRepository.findByContractInvoice(invoice);
+					for(ContractInvoiceDetail oldCostDetail:costOldDetailList){
+						if(oldCostDetail.getContractCost().getPaymentTerm().getId()==ItemConstants.ITEM_PAYMENT_LC){
+							bal = bal.subtract(oldCostDetail.getAmount()); 
+						}
+					}
+				}
+			}
+			if(bal.compareTo(new BigDecimal("0"))<0){
+				bal = new BigDecimal("0");
+			}
+		}
+		
+		return bal;
 	}
 	
 }

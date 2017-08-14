@@ -47,7 +47,7 @@ public class ContractRequest {
 
 		sql += " WHERE ( c.trader_id = '"
 				+ contractRespond.getCreateBy().toString() + "' OR "+contractRespond.getCreateBy().toString()+" in (select um.user_id from user_memeber um WHERE "
- 				+" um.team_id = 1 or um.team_id = 3 or um.team_id = c.profit_center_id or team_id = c.cost_center) ) ";
+ 				+" um.team_id = 1 or um.team_id = 3 or um.team_id = c.profit_center_id or team_id = c.cost_center ) ) ";
 		
 		sql += " AND (cs.status_name like 'Contract%')";
 

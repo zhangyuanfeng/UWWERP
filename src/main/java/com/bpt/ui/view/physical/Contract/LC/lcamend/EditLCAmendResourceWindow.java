@@ -803,13 +803,15 @@ public class EditLCAmendResourceWindow extends Window {
 								contractResourcePrice.getContractResource(), "Contract Value", priceIndex);
 				if (resourceComponent != null) {
 					if (uomType.startsWith("WMT")) {
-						// Freight 重量始终取装港或合同值
-						if (componentName.contains("Freight")) {
-							if (resourceComponent.getBl() != null && resourceComponent.getBl().getWeight() != null)
-								amount = resourceComponent.getBl().getWeight();
-						} else {
-							if (resourceComponent.getValue() != null)
+						if (resourceComponent.getValue() != null)
 								amount = resourceComponent.getValue();
+					}if (uomType.startsWith("BL")) {
+						if (resourceComponent.getBl() != null && resourceComponent.getBl().getWeight() != null)
+							amount = resourceComponent.getBl().getWeight();
+						else{
+							ResourceComponent resourceContractComponent = resourceComponentService
+										.findByContractresourceAndComponentNameAndPriceComponent(resourceItem, "Contract Value", priceIndex);
+							amount = resourceContractComponent.getValue();
 						}
 					} else {
 						PriceIndex unitIndex = priceComponentService.findByComponentCode("Moisture");

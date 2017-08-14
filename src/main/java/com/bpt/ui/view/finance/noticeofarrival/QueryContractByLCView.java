@@ -372,7 +372,7 @@ public class QueryContractByLCView extends CustomComponent implements BaseView {
 				return;
 			}
 			contractContainer.removeAllItems();
-			List<LcResourceMapping> LcResourceMappingList = lcResourceService.findByLc(searchText.getValue());
+			List<LcResourceMapping> LcResourceMappingList = lcResourceService.findByImportLc(searchText.getValue());
 			List<LcResourceMapping> AddLcResourceMappingList = new Vector();
 			contractList.clear();
 			for(LcResourceMapping lcResourceMapping:LcResourceMappingList){
@@ -388,7 +388,6 @@ public class QueryContractByLCView extends CustomComponent implements BaseView {
 					contractContainer.addBean(lcResourceMapping);
 				}
 			}
-			contractContainer.addAll(lcResourceService.findByLc(searchText.getValue()));
 		});
 
 		// 上传按钮
@@ -481,7 +480,7 @@ public class QueryContractByLCView extends CustomComponent implements BaseView {
 				ArrivalNotice  arrivalNotice =new ArrivalNotice();
 				arrivalNotice.setContractId(lcResourceMapping.getResource().getContract());
 				arrivalNotice.setLcId(lc);
-				arrivalNotice.setLastPaymentDate(lastPaymentDate.getValue());
+				arrivalNotice.setPaymentDueDate(lastPaymentDate.getValue());
 				arrivalNotice.setCreateDate(new Date());
 				arrivalNotice.setOperatorId(getCurrentUser());
 				

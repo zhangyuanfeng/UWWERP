@@ -218,7 +218,7 @@ public class NoticeView extends CustomComponent implements BaseView, View {
 				contractPayment.setCreateBy(payment.getContract().getOperationUserId());
 				contractPayment.setUpdateTime(new Date());
 				contractPayment.setUpdateBy(payment.getContract().getOperationUserId());
-				contractPayment.setPaymentDueDate(arrivalNotice.getLastPaymentDate());
+				contractPayment.setPaymentDueDate(arrivalNotice.getPaymentDueDate());
 				
 				// payment的状态
 				Item item = itemService.findById(ItemConstants.ITEM_PAYMENT_DRAFT);

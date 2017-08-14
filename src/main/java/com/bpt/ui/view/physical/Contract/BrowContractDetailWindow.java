@@ -5,6 +5,7 @@ import java.util.Date;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.Vector;
 
 import javax.annotation.PostConstruct;
 
@@ -27,7 +28,10 @@ import com.bpt.service.ContractShipmentEventService;
 import com.bpt.service.ContractresourcePriceService;
 import com.bpt.service.ContractresourceService;
 import com.bpt.ui.component.ERPPanel;
+import com.bpt.ui.view.physical.Contract.AttachmentBrowseCenter.BrowseCenterView;
 import com.bpt.ui.view.physical.Contract.MainDetail.ViewPriceComponentWindow;
+import com.bpt.ui.view.physical.Contract.Parameter.ContractDetailParameterView;
+import com.bpt.ui.view.physical.Contract.PriceCenter.ContractPriceCenterView;
 import com.bpt.util.FormatUtil;
 import com.bpt.util.NumberUtils;
 import com.constant.ItemConstants;
@@ -42,6 +46,7 @@ import com.vaadin.ui.CheckBox;
 import com.vaadin.ui.GridLayout;
 import com.vaadin.ui.HorizontalLayout;
 import com.vaadin.ui.Label;
+import com.vaadin.ui.TabSheet;
 import com.vaadin.ui.Table;
 import com.vaadin.ui.Table.ColumnGenerator;
 import com.vaadin.ui.UI;
@@ -91,6 +96,8 @@ public class BrowContractDetailWindow extends Window {
 	
 	private Table table;
 	
+	private TabSheet tabSheet;
+	
 	private BeanItemContainer<ContractEventFile> contractEventFileContainer;
 
 	private Set<ContractEventFile> contractEventFileList = new HashSet<ContractEventFile>();
@@ -104,6 +111,13 @@ public class BrowContractDetailWindow extends Window {
 	private ContractresourcePriceService contractresourcePriceService;
 	
 	private VerticalLayout commodityLayout;
+	
+	private ContractDetailParameterView parameterSheet;
+	
+	private ContractPriceCenterView contractPriceCenterView;
+	
+	private BrowseCenterView browseCenterView;
+	
 	
 	public BrowContractDetailWindow(@Autowired ApplicationContext context) {
 		super(); // Set window caption
@@ -126,12 +140,31 @@ public class BrowContractDetailWindow extends Window {
 		setModal(true);
 		setCaption(StringConstants.Contract_Detail);
 		setWidth("1200px");
+		
+		tabSheet = new TabSheet();
+		tabSheet.setSizeFull();
+		addStyleName("erp-tabs2");
+
+		VerticalLayout layout = new VerticalLayout();
+		layout.setMargin(true);
+		layout.setSpacing(true);
+		
+		setContent(layout);
+		
+		layout.addComponent(tabSheet);
 			
 		VerticalLayout mainLayout = new VerticalLayout();
 		mainLayout.setMargin(true);
 		mainLayout.setSpacing(true);
-		setContent(mainLayout);
 		
+		tabSheet.addTab(mainLayout,"Main Detail");
+		parameterSheet = context.getBean(ContractDetailParameterView.class);
+		tabSheet.addTab(parameterSheet,"Parameter");
+		contractPriceCenterView = context.getBean(ContractPriceCenterView.class);
+		tabSheet.addTab(contractPriceCenterView,"Price Center");
+		browseCenterView = context.getBean(BrowseCenterView.class);
+		tabSheet.addTab(browseCenterView,"Contract File Center");
+
 		// 自定义容器
 		mainInfoPanel = new ERPPanel();
 		mainInfoPanel.setHeader(StringConstants.Main_Detail);
@@ -406,6 +439,28 @@ public class BrowContractDetailWindow extends Window {
 		SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
 		
 		//this.contract = contract;
+		
+		parameterSheet.initDate(contract,false);
+		parameterSheet.setEnabled(false);
+		contractPriceCenterView.initDate(contract,false);
+		browseCenterView.initDate(contract);
+		
+		if(contract.getRoleId().getId() == ItemConstants.ITEM_ROLE_BUYER){
+		}else{
+			List<Contractresource> resourceList = contractresourceService.findByContract(contract);
+			Vector contractList = new Vector();
+			for(Contractresource resource:resourceList){
+				if(resource.getCounterpartyResource()!=null){
+					String contractId = resource.getCounterpartyResource().getContract().getContractId();
+					if(!contractList.contains(contractId)){
+						contractList.add(contractId);
+						BrowseCenterView importbrowseCenterView = context.getBean(BrowseCenterView.class);
+						tabSheet.addTab(importbrowseCenterView,"Import Contract File Center");
+						importbrowseCenterView.initDate(resource.getCounterpartyResource().getContract());
+					}
+				}
+			}
+		}
 		
 		if(contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractCancel){
 			restoreSubmit.setVisible(true);

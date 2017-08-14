@@ -126,7 +126,7 @@ public class ContractRemindServiceDelegate implements JavaDelegate, Serializable
 				return false;
 			}
 
-			if (lcResourceService.findIssuedLCByContractAndRequestDateBefore(contract, calendar.getTime()).size() > 0) {
+			if (lcResourceService.findIssuedLCByContractAndRequestDateBefore(contract, calendar.getTime()).size() > 7) {
 				return false;
 			}
 
@@ -147,7 +147,7 @@ public class ContractRemindServiceDelegate implements JavaDelegate, Serializable
 				return false;
 			}
 
-			if (lcResourceService.findIssuedLCByContractAndRequestDateBefore(contract, calendar.getTime()).size() > 0) {
+			if (lcResourceService.findIssuedLCByContractAndRequestDateBefore(contract, calendar.getTime()).size() > 7) {
 				return false;
 			}
 
@@ -160,7 +160,7 @@ public class ContractRemindServiceDelegate implements JavaDelegate, Serializable
 				if (calendar.getTime().after(currentTime)) {
 					return false;
 				}
-				if (lcResourceService.findIssuedLCByContractAndRequestDateBefore(contract, date).size() > 0) {
+				if (lcResourceService.findIssuedLCByContractAndRequestDateBefore(contract, date).size() > 7) {
 					return false;
 				}
 			} catch (ParseException e) {
@@ -185,7 +185,7 @@ public class ContractRemindServiceDelegate implements JavaDelegate, Serializable
 				return false;
 			}
 
-			if (lcResourceService.findIssuedLCByContractAndRequestDateBefore(contract, calendar.getTime()).size() > 0) {
+			if (lcResourceService.findIssuedLCByContractAndRequestDateBefore(contract, calendar.getTime()).size() > 7) {
 				return false;
 			}
 
@@ -207,7 +207,7 @@ public class ContractRemindServiceDelegate implements JavaDelegate, Serializable
 				return false;
 			}
 
-			if (lcResourceService.findIssuedLCByContractAndRequestDateBefore(contract, calendar.getTime()).size() > 0) {
+			if (lcResourceService.findIssuedLCByContractAndRequestDateBefore(contract, calendar.getTime()).size() > 7) {
 				return false;
 			}
 		}

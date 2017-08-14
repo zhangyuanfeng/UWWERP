@@ -30,6 +30,8 @@ public class Port implements Serializable, BaseEntity {
 	private String desc;
 
 	private String name;
+	
+	private String shortname;
 
 	// bi-directional many-to-one association to Place
 	@ManyToOne(fetch = FetchType.EAGER)
@@ -68,6 +70,16 @@ public class Port implements Serializable, BaseEntity {
 
 	public void setPlace(Place place) {
 		this.place = place;
+	}
+	
+	
+
+	public String getShortname() {
+		return shortname;
+	}
+
+	public void setShortname(String shortname) {
+		this.shortname = shortname;
 	}
 
 	@Override

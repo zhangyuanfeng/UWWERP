@@ -93,7 +93,7 @@ public class CertOfAnalysis extends CertFile {
 			if (component.getPriceComponent() == null)
 				continue;
 			
-			String componentName = component.getComponentName();
+			String componentName = component.getComponentValueStage();
 			StringTokenizer st = new StringTokenizer(componentName, "|"); 	
     		Vector<String> elements = new Vector<>();
     		while( st.hasMoreElements() ){
@@ -112,7 +112,7 @@ public class CertOfAnalysis extends CertFile {
 			if (mark == 0)
 				continue;
 			
-			String code =  component.getPriceComponent().getComponentCode();
+			String code =  component.getPriceComponent().getComponentFullName();
 			BigDecimal value = component.getValue() == null ? new BigDecimal("0") : component.getValue();
 			
 			List<BigDecimal> arr = null;

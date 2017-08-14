@@ -1,7 +1,9 @@
 package com.bpt.service;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.cache.annotation.CacheConfig;
@@ -22,6 +24,7 @@ import com.bpt.repository.ContractInvoiceDetailRepository;
 import com.bpt.util.ObjectUtils;
 import com.bpt.util.StringUtils;
 import com.constant.ItemConstants;
+import com.constant.ItemEnum;
 
 @Service
 @CacheConfig(cacheNames = "contract")
@@ -165,10 +168,16 @@ public class ContractCostService {
 		}
 
 		int statusId = ItemConstants.ITEM_COST_CONFIRM;
+		
+		int unconfirmstatusId = ItemEnum.getInstance().COST_STATUS_UNCONFIRM.getId();
+		
+		Set<Integer> statusIds = new HashSet<>();
+		statusIds.add(statusId);
+		statusIds.add(unconfirmstatusId);
 
 		if (companyId == null) {
 			contractId = StringUtils.trimSpaces(contractId).toLowerCase();
-			List<ContractCost> ccList = contractCostRepository.findByContractIdAndStatus(contractId, statusId);
+			List<ContractCost> ccList = contractCostRepository.findByContractIdAndStatuses(contractId, statusIds);
 			//查询发票为空或者为cancel状态下的contractCost
 			loadContractCostList(ccList);
 			
@@ -178,7 +187,7 @@ public class ContractCostService {
 		if (StringUtils.isTrimEmpty(contractId)) {
 			Item status = new Item();
 			status.setId(statusId);
-			List<ContractCost> ccList = contractCostRepository.findByCompanyIdAndStatus(companyId, status);
+			List<ContractCost> ccList = contractCostRepository.findByCompanyIdAndStatuses(companyId, statusIds);
 			//查询发票为空或者为cancel状态下的contractCost
 			loadContractCostList(ccList);
 			
@@ -187,7 +196,7 @@ public class ContractCostService {
 
 		contractId = StringUtils.trimSpaces(contractId).toLowerCase();
 
-		List<ContractCost> ccList = contractCostRepository.findByCompanyAndContractAndStatus(companyId, contractId, statusId);
+		List<ContractCost> ccList = contractCostRepository.findByCompanyAndContractAndStatuses(companyId, contractId, statusIds);
 		loadContractCostList(ccList);
 		return rsList;
 	}

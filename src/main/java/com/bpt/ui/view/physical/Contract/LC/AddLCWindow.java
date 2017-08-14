@@ -36,6 +36,7 @@ import com.bpt.entity.Place;
 import com.bpt.entity.User;
 import com.bpt.service.CompanyService;
 import com.bpt.service.ContractEventFileService;
+import com.bpt.service.ContractShipmentEventService;
 import com.bpt.service.ItemService;
 import com.bpt.service.LCResourceService;
 import com.bpt.service.LCService;
@@ -131,7 +132,7 @@ public class AddLCWindow extends Window implements AddLC {
 	private ContractEventFileService contractEventFileService;
 	private Set<ContractEventFile> contractEventFileList = new HashSet<ContractEventFile>();
 
-	private ContractShipmentEvent contractShipmentEvent;
+	private ContractShipmentEventService contractShipmentEventService;
 
 	private Button save;
 	private Button submit;
@@ -201,6 +202,9 @@ public class AddLCWindow extends Window implements AddLC {
 		taskService = context.getBean(TaskService.class);
 
 		contractEventFileService = context.getBean(ContractEventFileService.class);
+		
+		contractShipmentEventService = context.getBean(ContractShipmentEventService.class);
+		
 		// priceComponentService = context.getBean(PriceComponentService.class);
 		// resourceComponentService =
 		// context.getBean(ResourceComponentService.class);
@@ -1049,7 +1053,11 @@ public class AddLCWindow extends Window implements AddLC {
 					// 进口不填，出口默认为advising bank，允许修改
 					NegotiatingBankValue.setValue(null);
 					NegotiatingBankValue.setEnabled(false);
-
+			
+					LCReferenceValue.setEnabled(false);
+					LCDescValue.setEnabled(false);
+					IssuingBankValue.setEnabled(false);
+					LCDateValue.setEnabled(false);
 				} else if (StringUtils.equals((String) ImportedValue.getValue(), "Export")) {
 					// 进口默认进口合同方，设下拉菜单可选出口合同相关开证公司/出口默认PSU
 					ApplicantValueContainer.removeAllItems();
@@ -1064,6 +1072,11 @@ public class AddLCWindow extends Window implements AddLC {
 
 					// 进口不填，出口默认为advising bank，允许修改
 					NegotiatingBankValue.setEnabled(true);
+					
+					LCReferenceValue.setEnabled(true);
+					LCDescValue.setEnabled(true);
+					IssuingBankValue.setEnabled(true);
+					LCDateValue.setEnabled(true);
 				}
 			}
 
@@ -1130,7 +1143,7 @@ public class AddLCWindow extends Window implements AddLC {
 			} else {
 				// 出口LC不需要审批，直接由财务通知
 				Item approved = new Item();
-				approved.setId(ItemConstants.ITEM_LC_Submited);
+				approved.setId(ItemConstants.ITEM_Bank_Issued);
 				lc.setStatus(approved);
 				lc = lcService.save(lc);
 			}
@@ -1269,9 +1282,13 @@ public class AddLCWindow extends Window implements AddLC {
 			if (contract == null && lcresource.getResource() != null && lcresource.getResource().getContract() != null)
 				contract = lcresource.getResource().getContract();
 		}
+		
+		ContractShipmentEvent contractShipmentEvent = 
+				contractShipmentEventService.findByContractAndEventName(contract, "Contract Create");
 
 		// 上传的文件设置event_link_id的值
 		for (ContractEventFile contractEventFile : contractEventFileList) {
+			contractEventFile.setContractShipmentEvent(contractShipmentEvent);
 			contractEventFile.setEventLinkId(lc.getId());
 			contractEventFileService.save(contractEventFile);
 		}
@@ -1485,6 +1502,7 @@ public class AddLCWindow extends Window implements AddLC {
 	// 初始化数据
 	public void initDate(Contract contract) {
 		this.contract = contract;
+		
 		save.setVisible(true);
 		submit.setVisible(true);
 		resubmit.setVisible(false);
@@ -1814,6 +1832,7 @@ public class AddLCWindow extends Window implements AddLC {
 		upload.addSucceededListener(new SucceededListener() {
 			@Override
 			public void uploadSucceeded(SucceededEvent event) {
+				
 				// create object
 				ContractEventFile contractEventFile = new ContractEventFile();
 				contractEventFile.setFileName(receiver.getOldName());
@@ -1821,9 +1840,7 @@ public class AddLCWindow extends Window implements AddLC {
 				contractEventFile.setUploadTime(new Date());
 				contractEventFile.setEventLinkType("LC");
 				contractEventFile.setUpLoadUser(getCurrentUser());
-				contractEventFile.setContractShipmentEvent(contractShipmentEvent);
 				contractEventFile.setAttachmentType(typeItem);
-				// contractEventFile.setEventLinkId(lc.getId());
 				if (!contractEventFile.getFileName().equals("") && contractEventFile.getFileName() != null) {
 					ftpSource.uploadFileFtp();
 					contractEventFileList.add(contractEventFile);
