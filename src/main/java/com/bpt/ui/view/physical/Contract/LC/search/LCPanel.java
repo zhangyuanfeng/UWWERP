@@ -11,12 +11,14 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
+import org.tepi.filtertable.paged.PagedFilterControlConfig;
 import org.tepi.filtertable.paged.PagedFilterTable;
 
 import com.bpt.entity.Item;
 import com.bpt.entity.Letterofcredit;
 import com.bpt.service.ItemService;
 import com.bpt.service.LCService;
+import com.bpt.ui.component.ErpPagedFilterTable;
 import com.bpt.ui.component.NumberLabel;
 import com.bpt.ui.view.physical.Contract.LC.AddLCWindow;
 import com.bpt.ui.view.physical.Contract.LC.BrowseLCWindow;
@@ -72,7 +74,7 @@ public class LCPanel extends CustomComponent {
 	private MenuBar statusMenuBar;
 	private TableExport tableExport;
 	
-	private PagedFilterTable<IndexedContainer> table;
+	private ErpPagedFilterTable<IndexedContainer> table;
 
 	public LCPanel(Item lcRole, LCView lcView) {
 		if (lcRole != null) {
@@ -95,7 +97,6 @@ public class LCPanel extends CustomComponent {
 		List<LCResponse> lcResponses = lcService.findLCBySql(lcRequest);
 		container.removeAllItems();
 		container.addAll(lcResponses);
-		table.setPageLength(container.size());
 	}
 
 	@PostConstruct
@@ -131,15 +132,16 @@ public class LCPanel extends CustomComponent {
 		mainLayout.addComponent(menuBar);
 
 		// 表格
-		PagedFilterTable<IndexedContainer> table = buildPagedFilterTable();
+		table = buildPagedFilterTable();
 		mainLayout.addComponent(table);
+		mainLayout.addComponent(table.createControls(new PagedFilterControlConfig()));
 		mainLayout.setExpandRatio(table, 1.0f);
 		
 		mainLayout.addComponent(buildActionLayout());
 	}
 
-	private PagedFilterTable<IndexedContainer> buildPagedFilterTable() {
-		table = new PagedFilterTable<IndexedContainer>();
+	private ErpPagedFilterTable<IndexedContainer> buildPagedFilterTable() {
+		table = new ErpPagedFilterTable<IndexedContainer>();
 		table.setSizeFull();
 		table.setFilterBarVisible(true);
 		table.addStyleName("erp-table erp-table-striped");
@@ -193,6 +195,18 @@ public class LCPanel extends CustomComponent {
 			}
 		});
 
+		table.addGeneratedColumn("keyinDate", new ColumnGenerator() {
+			@Override
+			public Object generateCell(CustomTable source, Object itemId, Object columnId) {
+				LCResponse lc = (LCResponse) itemId;
+				if (lc.getKeyinDate() != null) {
+					return new Label(sdf.format(lc.getKeyinDate()));
+				} else {
+					return new Label();
+				}
+			}
+		});
+		
 		table.addGeneratedColumn("action", new ColumnGenerator() {
 
 			@Override
@@ -304,11 +318,12 @@ public class LCPanel extends CustomComponent {
 		table.setColumnHeader("documentsPresentationDate", StringConstants.Documents_presentation_date);
 		table.setColumnHeader("finaceOperater", StringConstants.FinanceOperater);
 		table.setColumnHeader("group", StringConstants.Group);
+		table.setColumnHeader("keyinDate", StringConstants.Keyin_Date);
 		table.setColumnHeader("action", StringConstants.ACTION);
 
 		table.setVisibleColumns("lxStatus", "resourceRef", "contractRef", "lcNo", "lcDate", "beneficiary",
 				"counterCompanyCode", "commodity","settlementTimes", "price", "quantity", "amount", "issuingBank", "expiryDate",
-				"dueDate", "documentsPresentationDate", "finaceOperater", "group", "action");
+				"dueDate", "documentsPresentationDate", "finaceOperater", "group","keyinDate", "action");
 		return table;
 	}
 	

@@ -370,7 +370,7 @@ public class BLParameter extends CustomComponent {
 			String displayName = propertyName.replace("|Disport|", "|D|");
 			displayName = displayName.replace(bLDDMapping.getDisportDeclaration().getPort().getName(), bLDDMapping.getDisportDeclaration().getPort().getShortname());
 			columnNames.add(displayName);
-			String pName = columnNames.get(columnNames.size() - 1);
+			String pName = propertyName;
 			table.addGeneratedColumn(displayName, new ColumnGenerator() {
 
 				@Override
@@ -412,7 +412,7 @@ public class BLParameter extends CustomComponent {
 						+ bLDDMapping.getDisportDeclaration().getPort().getName();
 				String displayResultName = propertyName.replace(bLDDMapping.getDisportDeclaration().getPort().getName(),bLDDMapping.getDisportDeclaration().getPort().getShortname());
 				columnNames.add(displayResultName);
-				String ppName = columnNames.get(columnNames.size() - 1);
+				String ppName = propertyName;
 				table.addGeneratedColumn(displayResultName, new ColumnGenerator() {
 					@Override
 					public Object generateCell(Table source, Object itemId, Object columnId) {

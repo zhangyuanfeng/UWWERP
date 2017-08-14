@@ -581,7 +581,7 @@ public class MyRejectTaskView extends CustomComponent implements BaseView,LCFina
 			taskRespond.setApprovedBy(task.getAssignee());
 			
 			//taskTime
-			taskRespond.setTaskTime(task.getCreateTime());
+			taskRespond.setTaskTime(task.getEndTime());
 			//eventUser
 			HistoricVariableInstance eventUser = historyService.createHistoricVariableInstanceQuery().processInstanceId(task.getProcessInstanceId()).variableName("eventUser").singleResult();
 			taskRespond.setEventUser((String) eventUser.getValue());

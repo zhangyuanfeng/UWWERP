@@ -13,7 +13,7 @@ import com.vaadin.shared.ui.datefield.Resolution;
 public class CostDecorator implements FilterDecorator, Serializable {
 
 	public enum CostStatus {
-		ITEM_COST_REQUEST, ITEM_COST_CONFIRM, ITEM_COST_REJECTED, ITEM_COST_CANCEL;
+		ITEM_COST_REQUEST, ITEM_COST_CONFIRM, ITEM_COST_REJECTED, ITEM_COST_CANCEL,ITEM_COST_UNCONFIRM;
 	}
 
 	@Override
@@ -25,6 +25,8 @@ public class CostDecorator implements FilterDecorator, Serializable {
 				return "Pending Approval";
 			case ITEM_COST_CONFIRM:
 				return "Confirm";
+			case ITEM_COST_UNCONFIRM:
+				return "Unconfirm";
 			case ITEM_COST_REJECTED:
 				return "Rejected";
 			case ITEM_COST_CANCEL:

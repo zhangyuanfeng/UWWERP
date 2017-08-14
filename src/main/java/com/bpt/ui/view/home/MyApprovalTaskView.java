@@ -584,7 +584,7 @@ public class MyApprovalTaskView extends CustomComponent implements BaseView,LCFi
 			taskRespond.setCommidity(commidityName);
 
 			//taskTime
-			taskRespond.setTaskTime(task.getCreateTime());
+			taskRespond.setTaskTime(task.getEndTime());
 			taskRespond.setApprovedBy(task.getAssignee());
 			//eventUser
 			HistoricVariableInstance eventUser = historyService.createHistoricVariableInstanceQuery().processInstanceId(task.getProcessInstanceId()).variableName("eventUser").singleResult();

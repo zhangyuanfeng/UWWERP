@@ -67,7 +67,7 @@ LEFT JOIN (
     FROM
         contract_cost
     WHERE
-        contract_cost.cost_status = 129
+        (contract_cost.cost_status = 129 or contract_cost.cost_status = 374 )
     AND contract_cost.cost_type = 142
     GROUP BY
         contractresource_id

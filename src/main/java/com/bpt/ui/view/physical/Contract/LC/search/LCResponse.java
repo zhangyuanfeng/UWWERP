@@ -46,6 +46,8 @@ public class LCResponse{
 	private Date documentsPresentationDate;
 	// 最迟付款日
 	private Date dueDate;
+	// 最迟付款日
+	private Date keyinDate;
 	// 财务经办
 	private String finaceOperater;
 	// 部门
@@ -212,4 +214,13 @@ public class LCResponse{
 		this.settlementTimes = settlementTimes;
 	}
 
+	public Date getKeyinDate() {
+		return keyinDate;
+	}
+
+	public void setKeyinDate(Date keyinDate) {
+		this.keyinDate = keyinDate;
+	}
+
+	
 }

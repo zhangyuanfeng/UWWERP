@@ -52,18 +52,6 @@
         <activiti:executionListener event="start" delegateExpression="${amendCancelListener}"></activiti:executionListener>
       </extensionElements>
     </endEvent>
-    <userTask id="Approve3" name="Fin Dept Mgr Approve">
-      <extensionElements>
-        <activiti:taskListener event="create" delegateExpression="${getCandidateListinerImpl}">
-          <activiti:field name="department">
-            <activiti:string><![CDATA[Finance Department]]></activiti:string>
-          </activiti:field>
-          <activiti:field name="role">
-            <activiti:string><![CDATA[02]]></activiti:string>
-          </activiti:field>
-        </activiti:taskListener>
-      </extensionElements>
-    </userTask>
     <sequenceFlow id="flow21" name="Submit" sourceRef="startevent1" targetRef="Approve">
       <conditionExpression xsi:type="tFormalExpression"><![CDATA[${eventAction == 'Submit'}]]></conditionExpression>
     </sequenceFlow>
@@ -82,15 +70,8 @@
     <sequenceFlow id="flow29" name="Reject" sourceRef="Approve2" targetRef="Rejected">
       <conditionExpression xsi:type="tFormalExpression"><![CDATA[${ApproveAction != 'Approve'}]]></conditionExpression>
     </sequenceFlow>
-    <parallelGateway id="parallelgateway1" name="Parallel Gateway"></parallelGateway>
-    <sequenceFlow id="flow33" name="Approve" sourceRef="Approve2" targetRef="parallelgateway1">
+    <sequenceFlow id="flow33" name="Approve" sourceRef="Approve2" targetRef="endevent1">
       <conditionExpression xsi:type="tFormalExpression"><![CDATA[${ApproveAction == 'Approve'}]]></conditionExpression>
-    </sequenceFlow>
-    <sequenceFlow id="flow37" name="Approve" sourceRef="Approve3" targetRef="parallelgateway1">
-      <conditionExpression xsi:type="tFormalExpression"><![CDATA[${ApproveAction == 'Approve'}]]></conditionExpression>
-    </sequenceFlow>
-    <sequenceFlow id="flow38" name="Reject" sourceRef="Approve3" targetRef="Rejected">
-      <conditionExpression xsi:type="tFormalExpression"><![CDATA[${ApproveAction != 'Approve'}]]></conditionExpression>
     </sequenceFlow>
     <userTask id="Approve5" name="Biz Dept Mgr Approve">
       <extensionElements>
@@ -110,13 +91,9 @@
     <sequenceFlow id="flow40" sourceRef="Approve5" targetRef="Approve2">
       <conditionExpression xsi:type="tFormalExpression"><![CDATA[${ApproveAction == 'Approve'}]]></conditionExpression>
     </sequenceFlow>
-    <sequenceFlow id="flow41" sourceRef="Approve5" targetRef="Approve3">
-      <conditionExpression xsi:type="tFormalExpression"><![CDATA[${ApproveAction == 'Approve'}]]></conditionExpression>
-    </sequenceFlow>
     <sequenceFlow id="flow42" name="Reject" sourceRef="Approve5" targetRef="Rejected">
       <conditionExpression xsi:type="tFormalExpression"><![CDATA[${ApproveAction != 'Approve'}]]></conditionExpression>
     </sequenceFlow>
-    <sequenceFlow id="flow43" sourceRef="parallelgateway1" targetRef="endevent1"></sequenceFlow>
   </process>
   <bpmndi:BPMNDiagram id="BPMNDiagram_ContractAmend">
     <bpmndi:BPMNPlane bpmnElement="ContractAmend" id="BPMNPlane_ContractAmend">
@@ -127,22 +104,16 @@
         <omgdc:Bounds height="70.0" width="105.0" x="120.0" y="79.0"></omgdc:Bounds>
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape bpmnElement="Approve2" id="BPMNShape_Approve2">
-        <omgdc:Bounds height="61.0" width="105.0" x="40.0" y="244.0"></omgdc:Bounds>
+        <omgdc:Bounds height="61.0" width="105.0" x="120.0" y="261.0"></omgdc:Bounds>
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape bpmnElement="endevent1" id="BPMNShape_endevent1">
-        <omgdc:Bounds height="35.0" width="35.0" x="306.0" y="378.0"></omgdc:Bounds>
+        <omgdc:Bounds height="35.0" width="35.0" x="155.0" y="368.0"></omgdc:Bounds>
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape bpmnElement="Rejected" id="BPMNShape_Rejected">
         <omgdc:Bounds height="55.0" width="105.0" x="271.0" y="86.0"></omgdc:Bounds>
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape bpmnElement="endevent2" id="BPMNShape_endevent2">
         <omgdc:Bounds height="35.0" width="35.0" x="306.0" y="0.0"></omgdc:Bounds>
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape bpmnElement="Approve3" id="BPMNShape_Approve3">
-        <omgdc:Bounds height="61.0" width="105.0" x="201.0" y="244.0"></omgdc:Bounds>
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape bpmnElement="parallelgateway1" id="BPMNShape_parallelgateway1">
-        <omgdc:Bounds height="40.0" width="40.0" x="152.0" y="375.0"></omgdc:Bounds>
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape bpmnElement="Approve5" id="BPMNShape_Approve5">
         <omgdc:Bounds height="61.0" width="105.0" x="120.0" y="169.0"></omgdc:Bounds>
@@ -185,38 +156,19 @@
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge bpmnElement="flow29" id="BPMNEdge_flow29">
-        <omgdi:waypoint x="92.0" y="305.0"></omgdi:waypoint>
-        <omgdi:waypoint x="93.0" y="327.0"></omgdi:waypoint>
-        <omgdi:waypoint x="229.0" y="327.0"></omgdi:waypoint>
-        <omgdi:waypoint x="323.0" y="327.0"></omgdi:waypoint>
-        <omgdi:waypoint x="323.0" y="308.0"></omgdi:waypoint>
+        <omgdi:waypoint x="225.0" y="291.0"></omgdi:waypoint>
+        <omgdi:waypoint x="256.0" y="281.0"></omgdi:waypoint>
+        <omgdi:waypoint x="323.0" y="281.0"></omgdi:waypoint>
         <omgdi:waypoint x="323.0" y="141.0"></omgdi:waypoint>
         <bpmndi:BPMNLabel>
-          <omgdc:Bounds height="14.0" width="30.0" x="143.0" y="329.0"></omgdc:Bounds>
+          <omgdc:Bounds height="14.0" width="30.0" x="276.0" y="315.0"></omgdc:Bounds>
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge bpmnElement="flow33" id="BPMNEdge_flow33">
-        <omgdi:waypoint x="92.0" y="305.0"></omgdi:waypoint>
-        <omgdi:waypoint x="92.0" y="358.0"></omgdi:waypoint>
-        <omgdi:waypoint x="172.0" y="375.0"></omgdi:waypoint>
+        <omgdi:waypoint x="172.0" y="322.0"></omgdi:waypoint>
+        <omgdi:waypoint x="172.0" y="368.0"></omgdi:waypoint>
         <bpmndi:BPMNLabel>
-          <omgdc:Bounds height="14.0" width="42.0" x="30.0" y="348.0"></omgdc:Bounds>
-        </bpmndi:BPMNLabel>
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge bpmnElement="flow37" id="BPMNEdge_flow37">
-        <omgdi:waypoint x="253.0" y="305.0"></omgdi:waypoint>
-        <omgdi:waypoint x="253.0" y="360.0"></omgdi:waypoint>
-        <omgdi:waypoint x="172.0" y="375.0"></omgdi:waypoint>
-        <bpmndi:BPMNLabel>
-          <omgdc:Bounds height="14.0" width="42.0" x="193.0" y="348.0"></omgdc:Bounds>
-        </bpmndi:BPMNLabel>
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge bpmnElement="flow38" id="BPMNEdge_flow38">
-        <omgdi:waypoint x="306.0" y="274.0"></omgdi:waypoint>
-        <omgdi:waypoint x="323.0" y="242.0"></omgdi:waypoint>
-        <omgdi:waypoint x="323.0" y="141.0"></omgdi:waypoint>
-        <bpmndi:BPMNLabel>
-          <omgdc:Bounds height="14.0" width="30.0" x="306.0" y="274.0"></omgdc:Bounds>
+          <omgdc:Bounds height="14.0" width="42.0" x="110.0" y="365.0"></omgdc:Bounds>
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge bpmnElement="flow39" id="BPMNEdge_flow39">
@@ -225,11 +177,7 @@
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge bpmnElement="flow40" id="BPMNEdge_flow40">
         <omgdi:waypoint x="172.0" y="230.0"></omgdi:waypoint>
-        <omgdi:waypoint x="92.0" y="244.0"></omgdi:waypoint>
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge bpmnElement="flow41" id="BPMNEdge_flow41">
-        <omgdi:waypoint x="172.0" y="230.0"></omgdi:waypoint>
-        <omgdi:waypoint x="253.0" y="244.0"></omgdi:waypoint>
+        <omgdi:waypoint x="172.0" y="261.0"></omgdi:waypoint>
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge bpmnElement="flow42" id="BPMNEdge_flow42">
         <omgdi:waypoint x="225.0" y="199.0"></omgdi:waypoint>
@@ -238,10 +186,6 @@
         <bpmndi:BPMNLabel>
           <omgdc:Bounds height="14.0" width="30.0" x="250.0" y="200.0"></omgdc:Bounds>
         </bpmndi:BPMNLabel>
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge bpmnElement="flow43" id="BPMNEdge_flow43">
-        <omgdi:waypoint x="192.0" y="395.0"></omgdi:waypoint>
-        <omgdi:waypoint x="306.0" y="395.0"></omgdi:waypoint>
       </bpmndi:BPMNEdge>
     </bpmndi:BPMNPlane>
   </bpmndi:BPMNDiagram>

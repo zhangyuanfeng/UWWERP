@@ -2952,32 +2952,12 @@ public class ContractDetailMainView extends CustomComponent {
 		if (contract.getRoleId() != null && contract.getRoleId().getId() != null
 				&& contract.getRoleId().getId().intValue() == ItemConstants.ITEM_ROLE_SELLER) {
 			StringBuffer sb = new StringBuffer();
-			sb.append("Batch").append(i).append(":").append(resourceItem.getResourceRef()).append(" ResourceID: <")
+			sb.append("Batch").append(i).append(":").append(resourceItem.getResourceRef()).append(" ResourceID:")
 					.append(resourceItem.getCounterpartyResource() == null ? ""
-							: resourceItem.getCounterpartyResource().getResourceRef())
-					.append(">");
+							: resourceItem.getCounterpartyResource().getResourceRef());
 			resourceRefTxt = sb.toString();
 		} else {
 			resourceRefTxt = "Resource" + i + ": " + resourceItem.getResourceRef();
-		}
-
-		if (amendResource != null) {
-			String resourceAmendRefTxt = "";
-			if (contract.getRoleId() != null && contract.getRoleId().getId() != null
-					&& contract.getRoleId().getId().intValue() == ItemConstants.ITEM_ROLE_SELLER) {
-				StringBuffer sb = new StringBuffer();
-				sb.append("Batch").append(i).append(":").append(amendResource.getResourceRef()).append(" ResourceID: <")
-						.append(amendResource.getCounterpartyResource() == null ? ""
-								: amendResource.getCounterpartyResource().getResourceRef())
-						.append(">");
-				resourceAmendRefTxt = sb.toString();
-			} else {
-				resourceAmendRefTxt = "Resource" + i + ": " + amendResource.getResourceRef();
-			}
-
-			// resourceRefTxt =
-			// this.getAmend(resourceRefTxt,resourceAmendRefTxt);
-			resourceRefTxt = resourceAmendRefTxt;
 		}
 
 		commodityInfoPanel.setHeader(resourceRefTxt);

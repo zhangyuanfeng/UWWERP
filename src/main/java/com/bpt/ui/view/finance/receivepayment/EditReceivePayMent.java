@@ -282,6 +282,7 @@ public class EditReceivePayMent extends Window implements SelectContractAfter{
 
 		selectBtn.addClickListener(e -> {
 			SelectContractWindow window = context.getBean(SelectContractWindow.class,this);
+			window.setWidth("1500");
 			UI.getCurrent().addWindow(window);
 		});
 		

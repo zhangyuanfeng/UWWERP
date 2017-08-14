@@ -1647,6 +1647,7 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 			TextField payAmount = new TextField();
 			BigDecimal payAmountValue = invoiceDetail.getAmount() == null ? bal : invoiceDetail.getAmount();
 			payAmount.setValue(decimalFormat.format(payAmountValue));
+			invoiceDetail.setAmount(payAmountValue);
 			payAmount.setRequired(true);
 			payAmount.setRequiredError("The Pay Amount can not be null.");
 			payAmount.addValidator(new RegexpValidator("^\\d{1,10}(.\\d{0,2})?$",
@@ -1718,7 +1719,7 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 			j++;
 		}
 		table.setPageLength(table.getItemIds().size());
-
+		calculateAmount();
 		if (contractBuy == null && InvoiceDetailList.size() > 0 && contractInvoice.getInvoiceType() != null
 				&& contractInvoice.getInvoiceType().getId().intValue() == ItemEnum.getInstance().INV_TYPE_PROVISIONAL
 						.getId()) {
@@ -2031,7 +2032,8 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 			payAmount.setRequiredError("The Pay Amount can not be null.");
 			payAmount.addValidator(new RegexpValidator("^\\d{1,10}(.\\d{0,2})?$",
 					"The Pay Amount Value is a positive BigDecimal and has 1-2 decimal places."));
-
+			payAmount.setValue(df.format(bal));
+			invoiceDetail.setAmount(bal);
 			TextField flag = new TextField();
 
 			payAmount.addValueChangeListener(e -> {
