@@ -204,7 +204,6 @@ public class TsiSwapBigExcel extends DefaultHandler {
 		// 这时characters()方法可能会被调用多次
 		if (nextIsString) {
 			try {
-
 				int idx = Integer.parseInt(lastContents);
 				// 获取单元格数据
 				lastContents = new XSSFRichTextString(sst.getEntryAt(idx)).toString();
