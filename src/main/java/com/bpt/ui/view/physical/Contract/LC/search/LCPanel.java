@@ -78,44 +78,12 @@ public class LCPanel extends CustomComponent {
 	private LCView lcView;
 	private MenuBar statusMenuBar;
 	private TableExport tableExport;
+	private Item lcRole;
 	
 	private ErpPagedFilterTable<IndexedContainer> table;
 
 	public LCPanel(Item lcRole, LCView lcView) {
-		if (lcRole != null) {
-			if (lcRole.getId() == ItemConstants.ITEM_LC_IMPORT) {
-				lcRequest.setLcstatus("Import");
-				List<Item> statusList = new ArrayList<>();
-				statusList.add(itemService.findById(eu.getId(LCStatus.Draft)));
-				statusList.add(itemService.findById(eu.getId(LCStatus.pendingApproval)));
-				statusList.add(itemService.findById(eu.getId(LCStatus.Approval)));
-				statusList.add(itemService.findById(eu.getId(LCStatus.Rejected)));
-				statusList.add(itemService.findById(eu.getId(LCStatus.Submit)));
-				statusList.add(itemService.findById(eu.getId(LCStatus.bankReject)));
-				statusList.add(itemService.findById(eu.getId(LCStatus.issued)));
-				statusList.add(itemService.findById(eu.getId(LCStatus.AmendSubmit)));
-				statusList.add(itemService.findById(eu.getId(LCStatus.Expired)));
-
-				for (Item lcStatus : statusList) {
-					statusMenuBar.addItem(lcStatus.getName(), new SearchCommand(lcStatus)).setCheckable(true);
-				}
-			}
-			if (lcRole.getId() == ItemConstants.ITEM_LC_EXPORT) {
-				lcRequest.setLcstatus("Export");
-				lcRequest.setLcstatus("Import");
-				List<Item> statusList = new ArrayList<>();
-				statusList.add(itemService.findById(eu.getId(LCStatus.Draft)));
-				statusList.add(itemService.findById(eu.getId(LCStatus.recived)));
-				statusList.add(itemService.findById(eu.getId(LCStatus.issued)));
-				statusList.add(itemService.findById(eu.getId(LCStatus.AmendSubmit)));
-				statusList.add(itemService.findById(eu.getId(LCStatus.Expired)));
-
-				for (Item lcStatus : statusList) {
-					statusMenuBar.addItem(lcStatus.getName(), new SearchCommand(lcStatus)).setCheckable(true);
-				}
-			}
-		}
-		lcRequest.setLcRole(lcRole);
+		this.lcRole = lcRole;
 		this.lcView = lcView;
 	}
 
@@ -402,10 +370,41 @@ public class LCPanel extends CustomComponent {
 		statusMenuBar = new MenuBar();
 		statusMenuBar.addStyleName("erp-menubar");
 		mainLayout.addComponent(statusMenuBar);
-//		List<Item> lcStatusList = itemService.findByGroup(ItemConstants.GROUP_LC_STATUS);
-//		for (Item lcStatus : lcStatusList) {
-//			statusMenuBar.addItem(lcStatus.getName(), new SearchCommand(lcStatus)).setCheckable(true);
-//		}
+		if (lcRole != null) {
+			if (lcRole.getId() == ItemConstants.ITEM_LC_IMPORT) {
+				lcRequest.setLcstatus("Import");
+				List<Item> statusList = new ArrayList<>();
+				statusList.add(itemService.findById(eu.getId(LCStatus.Draft)));
+				statusList.add(itemService.findById(eu.getId(LCStatus.pendingApproval)));
+				statusList.add(itemService.findById(eu.getId(LCStatus.Approval)));
+				statusList.add(itemService.findById(eu.getId(LCStatus.Rejected)));
+				statusList.add(itemService.findById(eu.getId(LCStatus.Submit)));
+				statusList.add(itemService.findById(eu.getId(LCStatus.bankReject)));
+				statusList.add(itemService.findById(eu.getId(LCStatus.issued)));
+				statusList.add(itemService.findById(eu.getId(LCStatus.AmendSubmit)));
+				statusList.add(itemService.findById(eu.getId(LCStatus.Expired)));
+				statusList.add(itemService.findById(eu.getId(LCStatus.Cancel)));
+				for (Item lcStatus : statusList) {
+					statusMenuBar.addItem(lcStatus.getName(), new SearchCommand(lcStatus)).setCheckable(true);
+				}
+			}
+			if (lcRole.getId() == ItemConstants.ITEM_LC_EXPORT) {
+				lcRequest.setLcstatus("Export");
+				lcRequest.setLcstatus("Import");
+				List<Item> statusList = new ArrayList<>();
+				statusList.add(itemService.findById(eu.getId(LCStatus.Draft)));
+				statusList.add(itemService.findById(eu.getId(LCStatus.recived)));
+				statusList.add(itemService.findById(eu.getId(LCStatus.issued)));
+				statusList.add(itemService.findById(eu.getId(LCStatus.AmendSubmit)));
+				statusList.add(itemService.findById(eu.getId(LCStatus.Expired)));
+				statusList.add(itemService.findById(eu.getId(LCStatus.Cancel)));
+
+				for (Item lcStatus : statusList) {
+					statusMenuBar.addItem(lcStatus.getName(), new SearchCommand(lcStatus)).setCheckable(true);
+				}
+			}
+		}
+		lcRequest.setLcRole(lcRole);
 		addLC = new Button(StringConstants.New_LC);
 		addLC.setIcon(FontAwesome.PLUS);
 		addLC.addStyleName("erp-btn erp-primary erp-pull-right");
