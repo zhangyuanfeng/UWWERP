@@ -26,6 +26,7 @@ import com.bpt.fin.integration.exception.FinIntegrationResourceRefNotDefinedExce
 import com.bpt.fin.integration.exception.FinIntegrationVesselNotDefinedException;
 import com.bpt.repository.InvPostingEntryRepo;
 import com.bpt.util.FinIntegrationUtil;
+import com.constant.ItemEnum;
 import com.constant.PostFlagConst;
 
 @Service
@@ -122,7 +123,7 @@ public class InvPostingEntryService {
 		
 		//result.addAll(invPostingEntryRepo.findby)
 		for(ArApIntegrationData d : result){
-			ContractInvoice ci = ciSvc.findByApprovedInvoiceRef(d.getInvNo());
+			ContractInvoice ci = ciSvc.findByApprovedInvoiceRefAndStatus(d.getInvNo(),ItemEnum.getInstance().INV_STATUS_Approved.getId(),ItemEnum.getInstance().INV_STATUS_Completed.getId());
 			List<ContractInvoiceDetail> cidList = cidSvc.findByContractInvoice(ci);
 			
 			//find all the contract cost under the inovice
@@ -165,7 +166,7 @@ public class InvPostingEntryService {
 		RowMapper<ArApIntegrationData> rm = new BeanPropertyRowMapper<ArApIntegrationData>(ArApIntegrationData.class);
 		result = query.query(sql,rm);
 		for(ArApIntegrationData d : result){
-			ContractInvoice ci = ciSvc.findByApprovedInvoiceRef(d.getInvNo());
+			ContractInvoice ci = ciSvc.findByApprovedInvoiceRefAndStatus(d.getInvNo(),ItemEnum.getInstance().INV_STATUS_Approved.getId(),ItemEnum.getInstance().getInstance().INV_STATUS_Completed.getId());
 			List<ContractInvoiceDetail> cidList = cidSvc.findByContractInvoice(ci);
 			
 			//find all the contract cost under the inovice
@@ -197,7 +198,7 @@ public class InvPostingEntryService {
 			List<ArApIntegrationData> result = query.query(sql,rm);
 			if(result.size()>0){
 				ArApIntegrationData d = result.get(0);
-				ContractInvoice ci = ciSvc.findByApprovedInvoiceRef(d.getInvNo());
+				ContractInvoice ci = ciSvc.findByApprovedInvoiceRefAndStatus(d.getInvNo(),ItemEnum.getInstance().INV_STATUS_Approved.getId(),ItemEnum.getInstance().getInstance().INV_STATUS_Completed.getId());
 				List<ContractInvoiceDetail> cidList = cidSvc.findByContractInvoice(ci);
 				
 				//find all the contract cost under the inovice

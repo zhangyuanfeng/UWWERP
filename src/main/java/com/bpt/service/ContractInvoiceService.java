@@ -4,6 +4,8 @@ import java.math.BigDecimal;
 import java.text.DecimalFormat;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collections;
 import java.util.Date;
 import java.util.HashSet;
 import java.util.List;
@@ -55,6 +57,12 @@ public class ContractInvoiceService {
 	
 	public ContractInvoice findByApprovedInvoiceRef(String id){
 		return contractInvoiceRepository.findByInvoiceRef(id).stream().filter(x->x.getInvoiceStatusId().getId() == ItemEnum.getInstance().INV_STATUS_Approved.getId()).findFirst().get();
+	}
+	
+	public ContractInvoice findByApprovedInvoiceRefAndStatus(String id, Integer ... statusIds){
+		List<Integer> statusList = Arrays.asList(statusIds);
+		
+		return contractInvoiceRepository.findByInvoiceRef(id).stream().filter(x-> statusList.contains(x.getInvoiceStatusId().getId())).findFirst().get();
 	}
 
 	public String findInvoiceRefById(Integer id) {
