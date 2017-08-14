@@ -42,6 +42,7 @@ import com.bpt.util.NumberUtils;
 import com.bpt.util.ObjectUtils;
 import com.bpt.util.StringUtils;
 import com.constant.ItemConstants;
+import com.constant.ItemEnum;
 
 @Component
 @Scope("prototype")
@@ -273,10 +274,10 @@ public class ApproveFile {
 		List<Map<String, String>> costTmpList = new ArrayList<>();
 		map.put("costList", costTmpList);
 
-		String iRole = "";
+//		String iRole = "";
 		String cRole = "";
-		if (invoice.getPaymentRole() != null)
-			iRole = StringUtils.ObjectToString(invoice.getPaymentRole().getName());
+//		if (invoice.getPaymentRole() != null)
+//			iRole = StringUtils.ObjectToString(invoice.getPaymentRole().getName());
 
 		BigDecimal totalShipmentValue = new BigDecimal(0);
 		BigDecimal partShipmentValue = new BigDecimal(0);
@@ -305,10 +306,13 @@ public class ApproveFile {
 				if (contractCost.getCostType() != null && contractCost.getCostType().getItemGroup() != null
 						&& contractCost.getCostType().getItemGroup()
 								.getId() == ItemConstants.GROUP_COMODITY_COST_TYPE) {
-					partShipmentValue = partShipmentValue.add(amountOdd);
+					if (StringUtils.equals(ItemEnum.getInstance().CONTRACT_COST_ROLE_AR.getName(), cRole))
+						partShipmentValue = partShipmentValue.add(amountOdd);
+					else
+						partShipmentValue = partShipmentValue.subtract(amountOdd);
 
 					BigDecimal amountTmp = contractCost.getAmount() == null ? new BigDecimal(0) : contractCost.getAmount();
-					if (iRole.equals(cRole))
+					if (StringUtils.equals(ItemEnum.getInstance().CONTRACT_COST_ROLE_AR.getName(), cRole))
 						totalShipmentValue = totalShipmentValue.add(amountTmp);
 					else
 						totalShipmentValue = totalShipmentValue.subtract(amountTmp);
@@ -317,10 +321,13 @@ public class ApproveFile {
 					costTmpList.add(tmp);
 
 					tmp.put("${costCenter}", type + " " + costCenter);
-					tmp.put("${costAmount}", NumberUtils.toString(amountOdd, "#0.00###"));
+					String symbol = "";
+					if (!StringUtils.equals(ItemEnum.getInstance().CONTRACT_COST_ROLE_AR.getName(), cRole))
+						symbol = "-";
+					tmp.put("${costAmount}", symbol + NumberUtils.toString(amountOdd, "#0.00###"));
 				}
 				
-				if (iRole.equals(cRole)) {
+				if (StringUtils.equals(ItemEnum.getInstance().CONTRACT_COST_ROLE_AR.getName(), cRole)) {
 					costAmount = costAmount.add(amountOdd).setScale(2, BigDecimal.ROUND_HALF_UP);
 				} else {
 					costAmount = costAmount.subtract(amountOdd).setScale(2, BigDecimal.ROUND_HALF_UP);
