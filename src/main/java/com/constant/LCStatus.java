@@ -11,7 +11,8 @@ public enum LCStatus {
 	
 	completed ("Completed"),
 	Expired ("Expired"),
-	issued ("Issued");
+	issued ("Issued"),
+	AmendSubmit ("Amend Submitted");
 	
 	private int id;
 	private String name;
