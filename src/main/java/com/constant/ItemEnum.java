@@ -144,6 +144,7 @@ public class ItemEnum {
 	public Content CONTRACT_COST_STATUS_DRAFT = new Content ("Draft","Cost Status");
 	
 	public Content CONTRACT_COST_STAGE_OTHER = new Content ("Others","Cost Stage");
+	public Content CONTRACT_COST_STAGE_PRICE_ADJUSTMENT = new Content ("Price Adjustment","Cost Stage");
 	
 	public Content CURRENCY_USD = new Content ("USD","Currency Type");
 	
