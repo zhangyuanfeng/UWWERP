@@ -40,8 +40,9 @@ public class DerivativePosition implements Serializable, BaseEntity {
 	@Column(name = "position_type")
 	private String positionType;
 
-	@Column(name = "product_id")
-	private int productId;
+	@ManyToOne(fetch = FetchType.EAGER)
+	@JoinColumn(name = "product_id")
+	private DerivativeProduct product;
 
 	@Temporal(TemporalType.TIMESTAMP)
 	@Column(name = "trade_date")
@@ -89,12 +90,12 @@ public class DerivativePosition implements Serializable, BaseEntity {
 		this.positionType = positionType;
 	}
 
-	public int getProductId() {
-		return this.productId;
+	public DerivativeProduct getProduct() {
+		return product;
 	}
 
-	public void setProductId(int productId) {
-		this.productId = productId;
+	public void setProduct(DerivativeProduct product) {
+		this.product = product;
 	}
 
 	public Date getTradeDate() {
@@ -176,8 +177,6 @@ public class DerivativePosition implements Serializable, BaseEntity {
 			if (other.positionType != null)
 				return false;
 		} else if (!positionType.equals(other.positionType))
-			return false;
-		if (productId != other.productId)
 			return false;
 		if (tradeDate == null) {
 			if (other.tradeDate != null)
