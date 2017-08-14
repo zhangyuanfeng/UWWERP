@@ -197,7 +197,7 @@ public class SelectContractWindow extends Window {
 			}
 			
 			contractContainer.removeAllItems();
-			List<LcResourceMapping> lcResourceMappingList = lcResourceService.findByLc(condictionText.getValue());
+			List<LcResourceMapping> lcResourceMappingList = lcResourceService.findByExportLc(condictionText.getValue());
 			contractContainer.addAll(lcResourceMappingList);
 		});
 		

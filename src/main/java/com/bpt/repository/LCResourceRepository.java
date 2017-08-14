@@ -57,7 +57,10 @@ public interface LCResourceRepository extends CrudRepository<LcResourceMapping, 
 	public BigDecimal findTotalAmountByLCAndResourceAndLC(List<Item> lcstatus, Contractresource resource, Letterofcredit lc);
 
 	@Query("select o from LcResourceMapping o where o.letterofcredit.lcReference like ?1 and o.resource.counterpartyResourceId is not null")
-	public List<LcResourceMapping> findByLc(String lcRef);
+	public List<LcResourceMapping> findByExportLc(String lcRef);
+	
+	@Query("select o from LcResourceMapping o where o.letterofcredit.lcReference like ?1 and o.resource.counterpartyResourceId is null")
+	public List<LcResourceMapping> findByImportLc(String lcRef);
 	
 	@Query("select o from LcResourceMapping o where o.resource.counterpartyResourceId in (select id from Contractresource c where c.resourceRef like ?1) ")
 	public List<LcResourceMapping> findByResource(String resourceRef);
