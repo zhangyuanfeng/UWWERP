@@ -59,6 +59,8 @@ public class StringConstants {
 	public static final String DHL_NO = "DHL No";
 	// 状态
 	public static final String STATUS = "Status";
+	
+	public static final String PAYMENT_STATUS = "Payment Status";
 	// 转单编号
 	public static final String BLTRANSFER_REF = "Ref No.";
 	// 付款方法
