@@ -574,6 +574,7 @@ public class ApprovePriceViewWindow extends Window {
 			Item status = itemService.findById(ItemConstants.ITEM_COST_REQUEST);
 			contractCost.setStatus(status);
 
+			
 			contractCost = contractCostService.save(contractCost);
 
 			List<ContractCostDetail> detailList = new ArrayList<ContractCostDetail>();

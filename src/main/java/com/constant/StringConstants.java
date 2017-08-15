@@ -862,6 +862,9 @@ public class StringConstants {
 	public static final String Payment_Date = "Payment Date";
 	public static final String Creat_Date = "Creation Date";
 	public static final String Creat_By = "Creat By";
+	
+	public static final String CREATE_USER = "Create User";
+	public static final String UPDATE_USER = "Update User";
 	// ConfirmPaymentView
 	public static final String Confirm_Payment_Book = "Confirm Payment Book";
 	// ConfirmPaymentWindow
@@ -870,6 +873,7 @@ public class StringConstants {
 	public static final String Invoice_Ref = "Invoice Ref";
 	public static final String Invoice_Type = "Invoice Type";
 	public static final String Invoice_Detail = "Invoice Detail";
+	public static final String PAYMENT_DETAIL = "Payment Detail";
 	public static final String Total_Amount = "Total Amount";
 	public static final String Bal_Amount = "Bal. Amount";
 	public static final String Pay_Amount = "Pay Amount";

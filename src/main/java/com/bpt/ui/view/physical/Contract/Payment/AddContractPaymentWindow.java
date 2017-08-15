@@ -1185,6 +1185,7 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 	public void initNewEvent(Contract contract) {
 		this.contract = contract;
 		contractPayment = new ContractPayment();
+		OperationUserValue.setValue(getCurrentUser());
 		PaymentDetailList = new Vector<>();
 		List<Letterofcredit> LCValueList = lcResourceService.findLCByContract(contract);
 		BeanItemContainer<Letterofcredit> LCValueContainer = new BeanItemContainer<Letterofcredit>(
