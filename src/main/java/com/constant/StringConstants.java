@@ -5,7 +5,7 @@ import java.io.File;
 public class StringConstants {
 	// Account
 	public static final String ACCOUNT = "Account";	
-	
+	public static final String SYSTEM_GENERATED = "System Generated";	
 	//装港
 	public static final String ALL_LOAD= "All Load";
 	public static final String ALL_LOAD_SEPARATOR= "|Load|";
