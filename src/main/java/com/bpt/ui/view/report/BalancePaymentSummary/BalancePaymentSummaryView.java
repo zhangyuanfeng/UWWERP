@@ -7,7 +7,6 @@ import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 
 import javax.annotation.PostConstruct;
@@ -69,8 +68,6 @@ public class BalancePaymentSummaryView extends CustomComponent implements BaseVi
 	public void OperationView() {
 		// 查询处理数据
 		ProcessingData(StringConstants.BALANCE_PAYMENT_SUMMARY_Query);
-
-		setLocale(new Locale("ENGLISH"));
 		VerticalLayout mainLayout = new VerticalLayout();
 		mainLayout.setMargin(new MarginInfo(true, false, false, false));
 		mainLayout.setSizeFull();
@@ -81,8 +78,6 @@ public class BalancePaymentSummaryView extends CustomComponent implements BaseVi
 		mainLayout.addComponent(pagedFilterTable.createControls(new PagedFilterControlConfig()));
 		mainLayout.setExpandRatio(pagedFilterTable, 1.0f);
 		mainLayout.addComponent(buildActionLayout());
-
-		// setContent(mainLayout);
 		setSizeFull();
 		setCompositionRoot(mainLayout);
 	}

@@ -7,7 +7,6 @@ import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 
 import javax.annotation.PostConstruct;
@@ -73,8 +72,6 @@ public class WeeklyPaymentView extends CustomComponent implements BaseView {
 	public void OperationView() {
 		// 查询处理数据
 		ProcessingData(StringConstants.WEEKLY_PAYMENT_Query);
-
-		setLocale(new Locale("ENGLISH"));
 		VerticalLayout mainLayout = new VerticalLayout();
 		mainLayout.setMargin(new MarginInfo(true, false, false, false));
 		mainLayout.setSizeFull();
