@@ -4,6 +4,8 @@ import java.io.File;
 import java.text.SimpleDateFormat;
 import java.util.List;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 
@@ -48,7 +50,7 @@ public class DerivativeTransactionExcelView extends CustomComponent implements B
 
 	private Table table;
 	private List<DerivativeTransaction> derivativeTransactionList;
-
+	private final Logger logger = LoggerFactory.getLogger(DerivativeTransactionExcelView.class);
 	public DerivativeTransactionExcelView(@Autowired ApplicationContext context) {
 		this.context = context;
 		derivativeTransactionService = context.getBean(DerivativeTransactionService.class);
@@ -132,7 +134,7 @@ public class DerivativeTransactionExcelView extends CustomComponent implements B
 
 			@Override
 			public void uploadSucceeded(SucceededEvent event) {
-				System.out.println("SucceededEvent");
+				logger.debug("SucceededEvent");
 				File file = receiver.getFile();
 				DerivativeTransactionExcelHandler handler = context.getBean(DerivativeTransactionExcelHandler.class);
 				try {
@@ -181,7 +183,7 @@ public class DerivativeTransactionExcelView extends CustomComponent implements B
 
 			@Override
 			public void uploadFinished(FinishedEvent event) {
-				System.out.println("FinishedEvent");
+				logger.debug("FinishedEvent");
 			}
 		});
 

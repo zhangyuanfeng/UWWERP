@@ -505,7 +505,6 @@ public class CostConfirmComponent extends CustomComponent {
 		BigDecimal quantity = null;
 		BigDecimal quantityDry = null;
 		
-		//System.out.println(contractCost.getQuantity());
 		
 		BigDecimal dry = null;
 		if (moisture != null) 

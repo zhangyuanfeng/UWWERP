@@ -8,6 +8,8 @@ import java.util.List;
 
 import javax.annotation.PostConstruct;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 import org.springframework.context.annotation.Scope;
@@ -153,6 +155,8 @@ public class AddPostContractResourceWindow extends Window{
 	private ResourcePriceQPService resourcePriceQPService;
 	@Autowired
 	private ApplicationContext context; 
+	
+	private final Logger logger = LoggerFactory.getLogger(AddPostContractResourceWindow.class);
 
     @PostConstruct  
 	public void init(){
@@ -1468,7 +1472,7 @@ public class AddPostContractResourceWindow extends Window{
 	public void refreshProvisionalPriceTable(List<ContractResourcePrice> contractResourcePrices) {
 		provisionalPriceContainer.removeAllItems();
 		for (ContractResourcePrice price : contractResourcePrices) {
-			System.out.println("5|" + price.getComponentName() + "|" + price.getPriceType().getId());
+			logger.debug("5|" + price.getComponentName() + "|" + price.getPriceType().getId());
 			if (price.getPriceType().getId() == ItemConstants.ITEM_PROVISIONAL_PRICE) {
 				provisionalPriceContainer.addItem(price);
 			}

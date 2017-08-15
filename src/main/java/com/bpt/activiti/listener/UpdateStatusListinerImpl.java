@@ -281,7 +281,6 @@ public class UpdateStatusListinerImpl implements TaskListener, ExecutionListener
 
 		if (costType.equals("Invoice")) {
 
-			System.out.println(costId);
 			ContractInvoice contractInvoice = contractInvoiceService.findById(NumberUtils.parseInt(costId));
 
 			

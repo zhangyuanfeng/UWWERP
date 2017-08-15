@@ -11,6 +11,8 @@ import org.activiti.engine.TaskService;
 import org.activiti.engine.repository.ProcessDefinition;
 import org.activiti.engine.task.Task;
 import org.activiti.engine.task.TaskQuery;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 import org.springframework.stereotype.Component;
@@ -122,7 +124,8 @@ public class MySubmitTaskView extends CustomComponent implements BaseView, LCFin
 	private PagedFilterTable<IndexedContainer> table;
 
 	private User user;
-
+	private final Logger logger = LoggerFactory.getLogger(MySubmitTaskView.class);
+	
 	public MySubmitTaskView(@Autowired ApplicationContext context) {
 		setCaption(StringConstants.My_Submit_Task);
 
@@ -243,7 +246,7 @@ public class MySubmitTaskView extends CustomComponent implements BaseView, LCFin
 
 	@Override
 	public void enter(ViewChangeEvent event) {
-		System.out.println("Enter Submit Task");
+		logger.debug("Enter Submit Task");
 		refreshPendingList();
 	}
 

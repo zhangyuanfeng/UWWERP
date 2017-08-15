@@ -1065,14 +1065,12 @@ public class LCCard extends CustomComponent {
 
 			for (int j = 0; j < afterMappings.size(); j++) {
 				LcResourceHistMapping afterMapping = afterMappings.get(j);
-				//System.out.println(bm.getResource().getId() + ">>" + afterMapping.getResource().getId());
 				if (bm.getResource().getId().equals(afterMapping.getResource().getId())) {
 					am = afterMapping;
 					temps.add(j);
 					break;
 				}
 			}
-			//System.out.println(bm + ">>>" + am);
 			lcResourceGroup.setBeforeMapping(bm);
 			lcResourceGroup.setAfterMapping(am);
 			lcResourceGroups.add(lcResourceGroup);

@@ -12,6 +12,8 @@ import java.util.Set;
 import java.util.StringTokenizer;
 import java.util.regex.Pattern;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
@@ -160,6 +162,8 @@ public class AddCommodityWindow extends Window {
 
 	private Label CounterParty;
 	private EditPriceComponentWindow editPriceComponentWindow;
+	
+	private final Logger logger = LoggerFactory.getLogger(AddCommodityWindow.class);
 
 	public AddCommodityWindow(@Autowired ApplicationContext context) {
 		super(); // Set window caption
@@ -2322,7 +2326,7 @@ public class AddCommodityWindow extends Window {
 	public void refreshProvisionalPriceTable(List<ContractResourcePrice> contractResourcePrices) {
 		provisionalPriceContainer.removeAllItems();
 		for (ContractResourcePrice price : contractResourcePrices) {
-			System.out.println("5|" + price.getComponentName() + "|" + price.getPriceType().getId());
+			logger.debug("5|" + price.getComponentName() + "|" + price.getPriceType().getId());
 			if (price.getPriceType().getId() == ItemConstants.ITEM_PROVISIONAL_PRICE) {
 				provisionalPriceContainer.addItem(price);
 			}

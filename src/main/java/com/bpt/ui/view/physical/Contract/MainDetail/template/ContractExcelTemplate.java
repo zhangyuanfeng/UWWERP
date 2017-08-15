@@ -19,6 +19,8 @@ import org.apache.poi.ss.usermodel.Row;
 import org.apache.poi.ss.usermodel.Sheet;
 import org.apache.poi.ss.usermodel.Workbook;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 import org.springframework.context.annotation.Scope;
@@ -45,6 +47,8 @@ public class ContractExcelTemplate implements ContractTemplate {
 	private ContractresourceService contractresourceService;
 	@Autowired
 	private ApplicationContext context;
+	
+	private final Logger logger = LoggerFactory.getLogger(ContractExcelTemplate.class);
 
 	public void initData(Contract contract, String templateName) {
 		this.templateName = templateName;
@@ -95,7 +99,7 @@ public class ContractExcelTemplate implements ContractTemplate {
 			// 将文件与数据整合
 			fillDoc(new ByteArrayInputStream(source.toByteArray()), target, map);
 		} catch (Exception e) {
-			System.out.println(e.getMessage());
+			logger.warn(e.getMessage().toString());
 		}
 		return new ByteArrayInputStream(target.toByteArray());
 
@@ -164,7 +168,6 @@ public class ContractExcelTemplate implements ContractTemplate {
 					Map<String, String> tmp = new HashMap<String, String>();
 					Matcher matcher = Pattern.compile("\\$\\{[a-zA-Z0-9_]+\\}").matcher(value);
 					while (matcher.find()) {
-						// System.out.println("EXCEL>>" + matcher.group());
 						tmp.put(matcher.group(), matcher.group().replaceAll("[^a-zA-Z0-9_]", ""));
 					}
 
@@ -173,9 +176,7 @@ public class ContractExcelTemplate implements ContractTemplate {
 					}
 
 					for (String key : tmp.keySet()) {
-						// System.out.println("EXCEL KEY>>" + key);
 						String variable = tmp.get(key);
-						// System.out.println(variable);
 						String replace = "";
 						// if (contractMain.containsKey(variable)) {
 						// replace = contractMain.get(variable);

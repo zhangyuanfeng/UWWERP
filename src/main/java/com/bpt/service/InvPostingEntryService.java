@@ -10,6 +10,8 @@ import java.util.List;
 import java.util.StringJoiner;
 import java.util.stream.Collectors;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.jdbc.core.BeanPropertyRowMapper;
@@ -53,12 +55,15 @@ public class InvPostingEntryService {
 	private ContractCostService ccSvc;
 	@Autowired
 	private ContractInvoiceDetailService cidSvc;
+
 	@Autowired
 	private ContractresourceService crSvc;
 	@Autowired
 	private FinIntegrationInvOppositeAccountCodeService fiioaSvc;
 	@Autowired
 	private ResourceComponentService rcSvc;
+	
+	private final Logger logger = LoggerFactory.getLogger(InvPostingEntryService.class);
 	
 	private String getSql(Date startDate, Date endDate,List<ArApIntegrationData> list, Integer ... statusIds) {
 		SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
@@ -183,6 +188,7 @@ public class InvPostingEntryService {
 	}
 	
 	public List<ArApIntegrationData> findByInvDate(Date startDate, Date endDate,List<ArApIntegrationData> list, Integer ... statusIds){
+
 		
 		List<ArApIntegrationData> result = new ArrayList<ArApIntegrationData>();
 		String qSql = getSql(startDate,endDate,list,statusIds);
@@ -293,6 +299,7 @@ public class InvPostingEntryService {
 		
 	public ArApIntegrationData findByInvNoAndAction(String invNo,String action){
 		return invPostingEntryRepo.findByInvNoAndAction(invNo,action);
+
 	}
 
 }
