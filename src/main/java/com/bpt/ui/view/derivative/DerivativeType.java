@@ -1,11 +1,15 @@
 package com.bpt.ui.view.derivative;
 
+import com.bpt.ui.view.derivative.derivativeBalance.DerivativeBalanceManageView;
 import com.bpt.ui.view.derivative.derivativeTransaction.DerivativeTransactionExcelView;
+import com.bpt.ui.view.derivative.derivativeTransaction.DerivativeTransactionManageView;
 
 public enum DerivativeType {
 
 	DERIVATIVE_TRANSACTION_EXCEL("每日期货交易", DerivativeTransactionExcelView.DERIVATIVE_TRANSACTION_EXCEL_VIEW,
-			"每日期货交易数据Excel导入、模版");
+			"每日期货交易数据Excel导入、模版"),
+	TSI_SWAP_EXCEL("每日期货交易数据查询", DerivativeTransactionManageView.DERIVATIVE_TRANSACTION_MANAGE_VIEW, "每日期货交易数据查询"),
+	TSI_SWAP_MANAGE("每日期货交易账户数据查询",DerivativeBalanceManageView.DERIVATIVE_BALANCE_MANAGE_VIEW,"每日期货交易账户数据查询");
 
 	/**
 	 * 模块

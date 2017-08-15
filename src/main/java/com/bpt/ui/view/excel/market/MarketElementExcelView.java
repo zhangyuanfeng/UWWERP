@@ -204,7 +204,6 @@ public class MarketElementExcelView extends CustomComponent implements BaseView 
 		// FileReceiver receiver = new FileReceiver("temp");
 		FtpFileReceiver receiver = new FtpFileReceiver();
 		Upload upload = new Upload(null, receiver);
-		upload.setStyleName("upload-button");
 		mainLayout.addComponent(upload);
 
 		upload.addSucceededListener(new SucceededListener() {

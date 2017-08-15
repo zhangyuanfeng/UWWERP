@@ -32,8 +32,12 @@ public class DerivativeBalance implements Serializable, BaseEntity {
 	@Column(name = "trade_cost")
 	private BigDecimal tradeCost;
 	
-	@Column(name = "deposit_amount")
-	private BigDecimal depositAmount;
+	@Temporal(TemporalType.DATE)
+	@Column(name = "tradedate")
+	private Date tradeDate;
+
+	@Column(name = "balance_amount")
+	private BigDecimal balanceAmount;
 	
 	@Column(name = "unrealized_amount")
 	private BigDecimal unrealizedAmount;
@@ -41,17 +45,13 @@ public class DerivativeBalance implements Serializable, BaseEntity {
 	@Column(name = "realized_amount")
 	private BigDecimal realizedAmount;
 	
-	@Column(name = "balance_amount")
-	private BigDecimal balanceAmount;
+	@Column(name = "deposit_amount")
+	private BigDecimal depositAmount;
 	
 	@ManyToOne(fetch = FetchType.EAGER)
 	@JoinColumn(name = "account_id")
 	private DerivativeAccount account;
 	
-	@Temporal(TemporalType.DATE)
-	@Column(name = "trade_date")
-	private Date tradeDate;
-
 	@Id
 	@GeneratedValue(strategy = GenerationType.AUTO)
 	private Integer id;

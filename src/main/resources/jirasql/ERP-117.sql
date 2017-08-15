@@ -18,6 +18,8 @@ CREATE TABLE `derivative_balance_history` (
 /* 修改字段类型 */
 ALTER TABLE`derivative_transaction` MODIFY COLUMN `trade_date` DATETIME;
 ALTER TABLE`derivative_transaction_history` MODIFY COLUMN `trade_date` DATETIME;
+ALTER TABLE`derivative_transaction` MODIFY COLUMN `commission` double DEFAULT NULL;
+ALTER TABLE`derivative_transaction_history` MODIFY COLUMN `commission` double DEFAULT NULL;
 /* 创建新字段 */
 ALTER TABLE `derivative_transaction` 
 ADD COLUMN `position_type_id` INT(11) DEFAULT NULL AFTER `product_id`;

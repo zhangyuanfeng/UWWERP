@@ -176,7 +176,6 @@ public class TsiSwapExcelView extends CustomComponent implements BaseView {
 		FtpFileReceiver receiver = new FtpFileReceiver();
 		Upload upload = new Upload(null, receiver);
 		mainLayout.addComponent(upload);
-		upload.setStyleName("upload-button");
 
 		upload.addSucceededListener(new SucceededListener() {
 

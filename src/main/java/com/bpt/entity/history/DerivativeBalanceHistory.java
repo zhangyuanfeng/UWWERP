@@ -16,7 +16,7 @@ import com.bpt.aop.history.BaseEntityHistory;
 import com.bpt.entity.DerivativeBalance;
 
 @Entity
-@Table(name = "derivative_account_profit_history")
+@Table(name = "derivative_balance_history")
 public class DerivativeBalanceHistory implements BaseEntityHistory {
 
 	@Id
@@ -24,7 +24,7 @@ public class DerivativeBalanceHistory implements BaseEntityHistory {
 	private Integer id;
 	
 	@Temporal(TemporalType.DATE)
-	@Column(name = "trade_date")
+	@Column(name = "tradedate")
 	private Date tradeDate;
 
 	@Column(name = "account_id")
