@@ -1475,8 +1475,10 @@ public class StringConstants {
 	
 	public static final String Fund_Received = "Fund Received";
 	
-
-	
 	public static final String Generate_Invoice = "Generate Cost Invoice";
 
+	// 每日期货交易
+	public static final String Trade_Date = "Trade Date";
+	public static final String Trade_Cost = "Trade Cost";
+	public static final String Deposit_Amount = "Deposit Amount";
 }
