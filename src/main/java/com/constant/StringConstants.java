@@ -18,6 +18,9 @@ public class StringConstants {
 	//SGS结算
 	public static final String ALL_DISPORT_SGS = "All Disport SGS";
 	public static final String ALL_DISPORT_SGS_SEPARATOR= "|SGS Results|";
+	
+	public static final String TO_VALID = "To Valid";
+	public static final String TO_INVALID = "To InValid";
 
 	
 	public static final String DELETED = "Delete";

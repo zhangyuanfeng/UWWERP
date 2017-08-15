@@ -16,6 +16,7 @@ import com.bpt.entity.Contractresource;
 import com.bpt.entity.Item;
 import com.bpt.repository.ContractEventFileRepository;
 import com.bpt.repository.ContractShipmentEventRepository;
+import com.constant.ItemEnum;
 
 @Service
 public class ContractShipmentEventService {
@@ -39,7 +40,7 @@ public class ContractShipmentEventService {
 	}
 
 	public void deleteByContractresource(Contractresource resource) {
-		contractShipmentEventRepository.deleteByContractresource(resource);
+		contractShipmentEventRepository.deleteByContractresourceId(resource.getId());
 	}
 
 	public List<ContractShipmentEvent> findEventByContract(Contract contract) {
@@ -52,8 +53,8 @@ public class ContractShipmentEventService {
 
 	public List<ContractShipmentEvent> findByContractResouceAndParamenterUpdateNeed(Contractresource resource,
 			Integer need) {
-		return contractShipmentEventRepository.findByContractResourcAndParamenterUpdateNeed(resource.getContract(),
-				resource, need);
+		return contractShipmentEventRepository.findByContractResourceIdAndParamenterUpdateNeed(resource.getContract(),
+				resource.getId(), need);
 	}
 
 	public ContractShipmentEvent findByContractAndEventId(Contract type, Item event) {
@@ -69,7 +70,7 @@ public class ContractShipmentEventService {
 	}
 	
 	public List<ContractShipmentEvent> findByContractresourceAndEventId(Contractresource resource, Item eventType) {
-		return contractShipmentEventRepository.findByContractresourceAndEventIdOrderByEventTimeDesc(resource, eventType);
+		return contractShipmentEventRepository.findByContractresourceIdAndEventIdOrderByEventTimeDesc(resource.getId(), eventType);
 	}
 
 	public ContractShipmentEvent save(ContractShipmentEvent contractShipmentEvent,
@@ -88,6 +89,12 @@ public class ContractShipmentEventService {
 				contractEventFile.setContractShipmentEvent(contractShipmentEvent);
 				contractEventFile.setUploadTime(textInfoField.getUploadTime());
 				contractEventFile.setUpLoadUser(textInfoField.getUpLoadUser());
+				if(textInfoField.getStatus()==null){
+					contractEventFile.setStatus(ItemEnum.getInstance().ATTACHMENT_STATUS_VALID.getItem());
+				}else{
+					contractEventFile.setStatus(textInfoField.getStatus());
+				}
+				
 				NewcontractEventFileLis.add(contractEventFile);
 			}
 
@@ -116,12 +123,12 @@ public class ContractShipmentEventService {
 
 	public ContractShipmentEvent findByContractresourceAndEventName(Contractresource contractresource, String string) {
 		// TODO Auto-generated method stub
-		return contractShipmentEventRepository.findByContractresourceAndEventName(contractresource.getContract(),
-				contractresource, string);
+		return contractShipmentEventRepository.findByContractresourceIdAndEventName(contractresource.getContract(),
+				contractresource.getId(), string);
 	}
 
 	public List<ContractShipmentEvent>  findByContractresourceAndSubeventType(Contractresource resource, Item subeventType) {
-		return contractShipmentEventRepository.findByContractresourceAndSubeventType(resource, subeventType);
+		return contractShipmentEventRepository.findByContractresourceIdAndSubeventType(resource.getId(), subeventType);
 	}
 	
 	public List<ContractShipmentEvent>  findByContractAndSubeventTypeOrderByEventTime(Contract contract,Item subeventType){
@@ -129,6 +136,6 @@ public class ContractShipmentEventService {
 	}
 	
 	public List<ContractShipmentEvent>  findByContractresourceAndSubeventTypeOrderByEventTime(Contractresource resource,Item subeventType){
-		return contractShipmentEventRepository.findByContractresourceAndSubeventTypeOrderByEventTime(resource, subeventType);
+		return contractShipmentEventRepository.findByContractresourceIdAndSubeventTypeOrderByEventTime(resource.getId(), subeventType);
 	}
 }

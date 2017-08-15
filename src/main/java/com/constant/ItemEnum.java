@@ -11,6 +11,10 @@ public class ItemEnum {
 
 	private static final ItemEnum INSTANCE = new ItemEnum();
 	
+	//Attachment Status
+	public Content ATTACHMENT_STATUS_VALID = new Content("Valid", "Attachment Status");
+	public Content ATTACHMENT_STATUS_INVALID = new Content("InValid", "Attachment Status");
+	
 	// naming convention <item name>_<group name>
 	//Commodity COST TYPE
 	public Content COST_TYPE_PROVISIONAL = new Content ("Provisional Price Cost","Commodity Cost Type");
