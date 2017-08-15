@@ -185,3 +185,13 @@ Identify and stop the process that's listening on port 8080 or configure this ap
 				:develop
 2017-08-15 16:54:04.897 DEBUG [XNIO-2 task-27] c.b.u.v.p.C.E.ContractDetailEventView
 				:init0
+2017-08-15 16:57:59.634 INFO  [main] com.bpt.ErpApplicationTests
+				:Starting ErpApplicationTests on Nathan with PID 4076 (started by dell9010 in E:\git\bpt_erp)
+2017-08-15 16:57:59.637 DEBUG [main] com.bpt.ErpApplicationTests
+				:Running with Spring Boot v1.4.2.RELEASE, Spring v4.3.4.RELEASE
+2017-08-15 16:57:59.638 INFO  [main] com.bpt.ErpApplicationTests
+				:No active profile set, falling back to default profiles: default
+2017-08-15 16:58:04.862 INFO  [main] com.bpt.GlobalDataConfiguration
+				:-------------------- primaryDataSource init ---------------------
+2017-08-15 16:58:18.208 INFO  [main] com.bpt.ErpApplicationTests
+				:Started ErpApplicationTests in 19.2 seconds (JVM running for 19.938)
