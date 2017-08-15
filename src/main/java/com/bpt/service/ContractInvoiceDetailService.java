@@ -7,6 +7,9 @@ import java.util.List;
 import java.util.Set;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.jdbc.core.BeanPropertyRowMapper;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.jdbc.core.RowMapper;
 import org.springframework.stereotype.Service;
 
 import com.bpt.entity.Contract;
@@ -15,14 +18,21 @@ import com.bpt.entity.ContractInvoice;
 import com.bpt.entity.ContractInvoiceDetail;
 import com.bpt.entity.Item;
 import com.bpt.repository.ContractInvoiceDetailRepository;
+import com.bpt.repository.ContractInvoiceRepository;
 import com.bpt.util.StringUtils;
 import com.constant.ItemConstants;
+import com.constant.ItemEnum;
 
 @Service
 public class ContractInvoiceDetailService {
 
 	@Autowired
 	private ContractInvoiceDetailRepository contractInvoiceDetailRepository;
+	@Autowired
+	private ContractInvoiceRepository contractInvoiceRepository;
+
+	@Autowired
+	private JdbcTemplate jdbcTemplate;
 
 	public ContractInvoiceDetail findById(Integer id) {
 		return contractInvoiceDetailRepository.findById(id);
@@ -70,7 +80,7 @@ public class ContractInvoiceDetailService {
 		BigDecimal completeAmount = contractInvoiceDetailRepository.findTotalAmountByContractCostAndInvoiceStatus(type,
 				InvoiceStatusCompleted);
 
-		invoiced = requestAmount != null ? invoiced.add(requestAmount): invoiced;
+		invoiced = requestAmount != null ? invoiced.add(requestAmount) : invoiced;
 		invoiced = approveAmount != null ? invoiced.add(approveAmount) : invoiced;
 		invoiced = completeAmount != null ? invoiced.add(completeAmount) : invoiced;
 		return invoiced;
@@ -170,7 +180,7 @@ public class ContractInvoiceDetailService {
 				statusIds);
 	}
 
-	public List<ContractInvoice> findByCompanyAndInvoiceAndNotStatus(Integer companyId, String invoiceRef) {
+	private List<ContractInvoice> findByCompanyAndInvoiceAndNotStatus(Integer companyId, String invoiceRef) {
 		if (companyId == null && StringUtils.isTrimEmpty(invoiceRef)) {
 			return new ArrayList<ContractInvoice>();
 		}
@@ -256,67 +266,38 @@ public class ContractInvoiceDetailService {
 				statusIds);
 	}
 
-	public List<ContractInvoice> findByCompanyAndInvoiceAndNoticeDebetAndNotStatus(Integer companyId, String invoiceRef,
-			String noticeDebetRef) {
-		if (companyId == null && StringUtils.isTrimEmpty(invoiceRef) && StringUtils.isTrimEmpty(noticeDebetRef)) {
-			return new ArrayList<ContractInvoice>();
+	//
+	public List<ContractInvoice> findByCompanyAndInvoiceAndNoticeDebetAndResourceAndNotStatus(Integer companyId,
+			String invoiceRef, String noticeDebetRef, String resourceRef) {
+
+		// 定义集合
+		List<ContractInvoice> contractInvoices = new ArrayList<ContractInvoice>();
+
+		RowMapper<Integer> rowMapper = new BeanPropertyRowMapper<Integer>(Integer.class);
+		StringBuffer sql = new StringBuffer("SELECT DISTINCT id.invoice_id FROM contract_invoice_detail id "
+				+ " LEFT JOIN notice_debet_detail nd ON id.invoice_id = nd.invoice_id "
+				+ " LEFT JOIN contract_invoice i ON i.id = id.invoice_id"
+				+ " LEFT JOIN notice_debet n ON n.id = nd.dn_id" + " LEFT JOIN contract_cost co ON co.id = id.cost_id"
+				+ " LEFT JOIN contractresource r ON r.id = co.contractresource_id "
+				+ " LEFT JOIN contractresource cr ON cr.id = r.counterparty_resource "
+				+ " LEFT JOIN contract c ON c.id = r.contract_id" + " WHERE 1=1");
+
+		if (companyId != null) {
+			sql.append(" AND i.counterparty_id =").append(companyId);
 		}
 
-		if (companyId == null) {
-			return findByInvoiceAndNoticeDebetAndNotStatus(invoiceRef, noticeDebetRef);
+		if (invoiceRef != null && !invoiceRef.trim().equals("")) {
+			sql.append(" AND i.invoice_ref LIKE '%").append(invoiceRef.trim()).append("%'");
 		}
 
-		if (StringUtils.isTrimEmpty(invoiceRef)) {
-			return findByCompanyAndNoticeDebetAndNotStatus(companyId, noticeDebetRef);
+		if (noticeDebetRef != null && !noticeDebetRef.trim().equals("")) {
+			sql.append(" AND n.debet_notice_ref LIKE '%").append(noticeDebetRef.trim()).append("%'");
 		}
 
-		if (StringUtils.isTrimEmpty(noticeDebetRef)) {
-			return findByCompanyAndInvoiceAndNotStatus(companyId, invoiceRef);
-		}
-
-		Set<Integer> statusIds = new HashSet<>();
-		statusIds.add(ItemConstants.ITEM_INVOICE_DRAFT);
-		statusIds.add(ItemConstants.ITEM_INVOICE_REQUEST);
-		statusIds.add(ItemConstants.ITEM_INVOICE_REJECTED);
-		statusIds.add(ItemConstants.ITEM_INVOICE_CANCEL);
-
-		invoiceRef = StringUtils.trimSpaces(invoiceRef).toLowerCase();
-		noticeDebetRef = StringUtils.trimSpaces(noticeDebetRef).toLowerCase();
-
-		return contractInvoiceDetailRepository.findByCounterpartyAndInvoiceAndNoticeDebetAndNotStatus(companyId,
-				invoiceRef, noticeDebetRef, statusIds);
-	}
-
-	public List<ContractInvoice> findByCompanyAndNoticeDebetAndNotStatus(Integer companyId, String noticeDebetRef) {
-		if (companyId == null && StringUtils.isTrimEmpty(noticeDebetRef)) {
-			return new ArrayList<ContractInvoice>();
-		}
-
-		Set<Integer> statusIds = new HashSet<>();
-		statusIds.add(ItemConstants.ITEM_INVOICE_DRAFT);
-		statusIds.add(ItemConstants.ITEM_INVOICE_REQUEST);
-		statusIds.add(ItemConstants.ITEM_INVOICE_REJECTED);
-		statusIds.add(ItemConstants.ITEM_INVOICE_CANCEL);
-
-		if (companyId == null) {
-			noticeDebetRef = StringUtils.trimSpaces(noticeDebetRef).toLowerCase();
-
-			return contractInvoiceDetailRepository.findByNoticeDebetAndNotStatus(noticeDebetRef, statusIds);
-		}
-
-		if (StringUtils.isTrimEmpty(noticeDebetRef)) {
-			return contractInvoiceDetailRepository.findByCounterpartyAndNotStatus(companyId, statusIds);
-		}
-
-		noticeDebetRef = StringUtils.trimSpaces(noticeDebetRef).toLowerCase();
-
-		return contractInvoiceDetailRepository.findByCounterpartyAndNoticeDebetAndNotStatus(companyId, noticeDebetRef,
-				statusIds);
-	}
-
-	public List<ContractInvoice> findByInvoiceAndNoticeDebetAndNotStatus(String invoiceRef, String noticeDebetRef) {
-		if (StringUtils.isTrimEmpty(invoiceRef) && StringUtils.isTrimEmpty(noticeDebetRef)) {
-			return new ArrayList<ContractInvoice>();
+		if (resourceRef != null && !resourceRef.trim().equals("")) {
+			sql.append(" AND CASE WHEN c.role_id = ").append(ItemEnum.getInstance().CONTRACT_ROLE_BUYER.getId())
+					.append(" THEN r.resource_ref LIKE '%").append(resourceRef.trim()).append("%' ")
+					.append(" ELSE cr.resource_ref LIKE '%").append(resourceRef.trim()).append("%' END");
 		}
 
 		Set<Integer> statusIds = new HashSet<>();
@@ -324,24 +305,19 @@ public class ContractInvoiceDetailService {
 		statusIds.add(ItemConstants.ITEM_INVOICE_REQUEST);
 		statusIds.add(ItemConstants.ITEM_INVOICE_REJECTED);
 		statusIds.add(ItemConstants.ITEM_INVOICE_CANCEL);
+		String status = statusIds.toString();
+		sql.append(" AND i.invoice_status_id NOT IN (").append(status.substring(1, status.length() - 1)).append(")");
 
-		if (StringUtils.isTrimEmpty(noticeDebetRef)) {
-			invoiceRef = StringUtils.trimSpaces(invoiceRef).toLowerCase();
+		// 根据条件查询出发票id集合
+		System.out.println(sql.toString());
+		List<Integer> invoiceIds = jdbcTemplate.queryForList(sql.toString(), Integer.class);
 
-			return contractInvoiceDetailRepository.findByInvoiceAndNotStatus(invoiceRef, statusIds);
-		}
+		// 根据发票id集合获取发票
+		if (invoiceIds.size() > 0)
+			contractInvoices.addAll(contractInvoiceRepository.findAll(invoiceIds));
 
-		if (StringUtils.isTrimEmpty(invoiceRef)) {
-			noticeDebetRef = StringUtils.trimSpaces(noticeDebetRef).toLowerCase();
-
-			return contractInvoiceDetailRepository.findByNoticeDebetAndNotStatus(noticeDebetRef, statusIds);
-		}
-
-		invoiceRef = StringUtils.trimSpaces(invoiceRef).toLowerCase();
-		noticeDebetRef = StringUtils.trimSpaces(noticeDebetRef).toLowerCase();
-
-		return contractInvoiceDetailRepository.findByInvoiceAndNoticeDebetAndNotStatus(invoiceRef, noticeDebetRef,
-				statusIds);
+		// 返回集合
+		return contractInvoices;
 	}
 
 	public List<ContractInvoice> findByCounterpartyAndNotStatus(Integer companyId) {
