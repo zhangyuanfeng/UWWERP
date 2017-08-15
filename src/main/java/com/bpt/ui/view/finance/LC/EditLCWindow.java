@@ -23,6 +23,7 @@ import com.bpt.entity.Item;
 import com.bpt.entity.ItemGroup;
 import com.bpt.entity.LcResourceMapping;
 import com.bpt.entity.Letterofcredit;
+import com.bpt.entity.LetterofcreditHist;
 import com.bpt.entity.User;
 import com.bpt.service.CompanyService;
 import com.bpt.service.ContractEventFileService;
@@ -31,6 +32,7 @@ import com.bpt.service.ItemGroupService;
 import com.bpt.service.ItemService;
 import com.bpt.service.LCResourceService;
 import com.bpt.service.LCService;
+import com.bpt.service.LetterofcreditHistoryService;
 import com.bpt.ui.component.MessageBox;
 import com.bpt.ui.view.company.create.AfterInsertCompany;
 import com.bpt.ui.view.company.create.CreateCompanyWindowImpl;
@@ -124,6 +126,7 @@ public class EditLCWindow extends Window {
 	private CompanyService companyService;
 
 	private LCService lcService;
+	private LetterofcreditHistoryService lcHistService;
 
 	private LCResourceService lcResourceService;
 
@@ -586,6 +589,10 @@ public class EditLCWindow extends Window {
 			lc.setActualLCExpiryDate(ActualLCExpiryDateValue.getValue());
 
 			lc = lcService.save(lc);
+			
+			LetterofcreditHist lchist = lcHistService.findByLcAndMaxVersion(lc);
+			lchist.setAmendNo(lcAmendNoValue.getValue());
+			lcHistService.save(lchist);
 
 			if (lc.getStatus().getId() == ItemConstants.ITEM_LC_Pending_Approval) {
 				List<Task> taskList = taskService.createTaskQuery().taskDefinitionKeyLike("Update%")
