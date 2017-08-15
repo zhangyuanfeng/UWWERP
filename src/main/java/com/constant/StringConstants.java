@@ -1120,6 +1120,8 @@ public class StringConstants {
 	public static final String Allocate = "Allocate";
 	public static final String CANCEL_ALLOCATE = "Cancel Allocate";
 	public static final String Copy_Data = "Copy Data";
+	public static final String COPY = "Copy";
+	public static final String PASTE = "Paste";
 	public static final String Unit = "Unit";
 	public static final String Commodity_CN = "Commodity(CN)";
 	public static final String Price_Short_Form = "Price Short Form";

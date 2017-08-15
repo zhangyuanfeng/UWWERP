@@ -40,6 +40,7 @@ import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.ui.Button;
 import com.vaadin.ui.ComboBox;
 import com.vaadin.ui.CustomComponent;
+import com.vaadin.ui.HorizontalLayout;
 import com.vaadin.ui.Table;
 import com.vaadin.ui.Table.CellStyleGenerator;
 import com.vaadin.ui.Table.ColumnGenerator;
@@ -52,7 +53,6 @@ import com.vaadin.ui.AbstractSelect.ItemCaptionMode;
 public class BLParameter extends CustomComponent {
 
 	private ERPPanel panel;
-	private Button save;
 	private Table table;
 	private Button copy;
 
@@ -85,8 +85,11 @@ public class BLParameter extends CustomComponent {
 	private List<TextField> moistureTextFields = new ArrayList<>();
 
 	private Map<String, TextField> nameMap = new HashMap<String, TextField>();
+	private Map<String, TextField> textFieldMap = new HashMap<String, TextField>();
 
 	private ResourceParameter resourceParameter;
+
+	private String propertyName = null;
 
 	@PostConstruct
 	private void init() {
@@ -97,30 +100,21 @@ public class BLParameter extends CustomComponent {
 	}
 
 	private void initEvent() {
-		// 保存
-		save.addClickListener(e -> {
-			for (ResourceComponent resourceComponent : resourceComponents) {
-				if (resourceComponent.getValue() != null) {
-					resourceComponentService.save(resourceComponent);
-				}
-			}
-			NotificationUtil.success("BL Parameter has saved!");
-		});
 
 		copy.addClickListener(e -> {
 			resourceParameter.copyBLParameter(resourceComponents);
 			NotificationUtil.success("Copy to Rest BL!");
 		});
 	}
-	
-	public void save(){
+
+	public void save() {
 		for (ResourceComponent resourceComponent : resourceComponents) {
 			if (resourceComponent.getValue() != null) {
 				resourceComponentService.save(resourceComponent);
 			}
 		}
 	}
-	
+
 	private void initUI() {
 		// 自定义容器
 		panel = new ERPPanel();
@@ -131,13 +125,10 @@ public class BLParameter extends CustomComponent {
 		table = buildTable();
 		panel.addBodyContent(table);
 
-		// save按钮
-		save = new Button(StringConstants.SAVE);
-		save.addStyleName("erp-btn erp-dark erp-mr-5");
 		copy = new Button(StringConstants.Copy_Data);
 		copy.addStyleName("erp-btn erp-dark erp-mr-5");
-		//panel.addHeaderComponents(save);
-		panel.addHeaderComponents(copy);
+		// panel.addHeaderComponents(save);
+		//panel.addHeaderComponents(copy);
 
 	}
 
@@ -174,12 +165,11 @@ public class BLParameter extends CustomComponent {
 				// 为Actual Results列添加样式进行区别
 				if (propertyId != null && propertyId.toString().contains("|Actual Results|"))
 					return "gray";
-				
+
 				return "";
 			}
 		});
-				
-		
+
 	}
 
 	private void initData(Contractresource resource) {
@@ -221,11 +211,10 @@ public class BLParameter extends CustomComponent {
 		Ladingbill ladingbill = mapping.getBl();
 
 		setPanelCaption(ladingbill);
-		controlBtn(resource);
 		initData(resource);
 		initTable(resource, ladingbill);
 		addStyleForActualResults(table);
-		initTableData(resource, ladingbill);		
+		initTableData(resource, ladingbill);
 	}
 
 	// 创建输入框
@@ -281,13 +270,19 @@ public class BLParameter extends CustomComponent {
 	private void createLoadColumn(Contractresource resource, Ladingbill ladingbill) {
 		String propertyName = ladingbill.getBlRef() + "|Load|" + ladingbill.getLoadingPort().getName();
 		String displayName = propertyName.replace("|Load|", "|L|");
-		displayName = displayName.replace(ladingbill.getLoadingPort().getName(), ladingbill.getLoadingPort().getShortname());
+		displayName = displayName.replace(ladingbill.getLoadingPort().getName(),
+				ladingbill.getLoadingPort().getShortname());
 		columnNames.add(displayName);
 		table.addGeneratedColumn(displayName, new ColumnGenerator() {
 
 			@Override
 			public Object generateCell(Table source, Object itemId, Object columnId) {
 				PriceIndex priceIndex = (PriceIndex) itemId;
+				// 对于复制，粘贴特殊处理
+				if (priceIndex.getId() == null) {
+					return buildAction(columnId.toString());
+				}
+
 				boolean isUpdateDwt = false;
 
 				if (priceIndex.getId().equals(ItemConstants.PRICE_COMPONENT_BL)) {
@@ -351,9 +346,54 @@ public class BLParameter extends CustomComponent {
 				}
 				String name = propertyName.substring(propertyName.indexOf("|") + 1);
 				nameMap.put(name + "|" + resourceComponent.getPriceComponent().getId(), textField);
+				textFieldMap.put(columnId.toString() + priceIndex.getId(), textField);
 				return textField;
 			}
 		});
+	}
+
+	private HorizontalLayout buildAction(String propertyName) {
+		HorizontalLayout mainLayout = new HorizontalLayout();
+		mainLayout.setSpacing(true);
+
+		Button copy = new Button(StringConstants.COPY);
+		copy.addStyleName("erp-btn erp-dark");
+		copy.addClickListener((e) -> {
+			// 点击复制时，将该列的列名标识存起来
+			this.propertyName = propertyName;
+			// table.refreshRowCache();
+			NotificationUtil.success("Copy data completed!");
+
+		});
+
+		Button paste = new Button(StringConstants.PASTE);
+		paste.addStyleName("erp-btn erp-dark");
+		paste.addClickListener((e) -> {
+			if (this.propertyName == null) {
+				NotificationUtil.errorrYellowCenter("Copy data before paste, please!");
+				return;
+			}
+
+			for (ResourceComponent resourceComponent : this.resourceComponents) {
+				PriceIndex priceIndex = resourceComponent.getPriceComponent();
+				// 过滤掉重量数据
+				if (priceIndex.getId() == null || priceIndex.getId().equals(ItemConstants.PRICE_COMPONENT_BL)
+						|| priceIndex.getId().equals(ItemConstants.PRICE_INDEX_DMT)
+						|| priceIndex.getId().equals(ItemConstants.PRICE_INDEX_WMT)) {
+					continue;
+				}
+				// 复制的输入框
+				TextField beforeTextField = textFieldMap.get(this.propertyName + priceIndex.getId());
+				// 粘贴的输入框
+				TextField afterTextField = textFieldMap.get(propertyName + priceIndex.getId());
+				afterTextField.setValue(beforeTextField.getValue());
+			}
+
+			NotificationUtil.success("Paste data completed!");
+		});
+
+		mainLayout.addComponents(copy, paste);
+		return mainLayout;
 	}
 
 	// 创建宣港列、结算列
@@ -368,7 +408,8 @@ public class BLParameter extends CustomComponent {
 			propertyName = ladingbill.getBlRef() + "|Disport|"
 					+ bLDDMapping.getDisportDeclaration().getPort().getName();
 			String displayName = propertyName.replace("|Disport|", "|D|");
-			displayName = displayName.replace(bLDDMapping.getDisportDeclaration().getPort().getName(), bLDDMapping.getDisportDeclaration().getPort().getShortname());
+			displayName = displayName.replace(bLDDMapping.getDisportDeclaration().getPort().getName(),
+					bLDDMapping.getDisportDeclaration().getPort().getShortname());
 			columnNames.add(displayName);
 			String pName = propertyName;
 			table.addGeneratedColumn(displayName, new ColumnGenerator() {
@@ -376,6 +417,11 @@ public class BLParameter extends CustomComponent {
 				@Override
 				public Object generateCell(Table source, Object itemId, Object columnId) {
 					PriceIndex priceIndex = (PriceIndex) itemId;
+					// 对于复制，粘贴特殊处理
+					if (priceIndex.getId() == null) {
+						return buildAction(columnId.toString());
+					}
+
 					if (priceIndex.getId().equals(ItemConstants.PRICE_COMPONENT_BL)) {
 						return buildTextField(bLDDMapping.getAmount());
 					}
@@ -403,6 +449,7 @@ public class BLParameter extends CustomComponent {
 					String name = resourceComponent.getComponentValueStage()
 							.substring(resourceComponent.getComponentValueStage().indexOf("|") + 1);
 					nameMap.put(name + "|" + resourceComponent.getPriceComponent().getId(), textField);
+					textFieldMap.put(columnId.toString() + priceIndex.getId(), textField);
 					return textField;
 				}
 			});
@@ -410,13 +457,18 @@ public class BLParameter extends CustomComponent {
 			for (ContractShipmentEvent actualEvent : actualEvents) {
 				propertyName = ladingbill.getBlRef() + "|" + actualEvent.getEventName() + "|"
 						+ bLDDMapping.getDisportDeclaration().getPort().getName();
-				String displayResultName = propertyName.replace(bLDDMapping.getDisportDeclaration().getPort().getName(),bLDDMapping.getDisportDeclaration().getPort().getShortname());
+				String displayResultName = propertyName.replace(bLDDMapping.getDisportDeclaration().getPort().getName(),
+						bLDDMapping.getDisportDeclaration().getPort().getShortname());
 				columnNames.add(displayResultName);
 				String ppName = propertyName;
 				table.addGeneratedColumn(displayResultName, new ColumnGenerator() {
 					@Override
 					public Object generateCell(Table source, Object itemId, Object columnId) {
 						PriceIndex priceIndex = (PriceIndex) itemId;
+						// 对于复制，粘贴特殊处理
+						if (priceIndex.getId() == null) {
+							return buildAction(columnId.toString());
+						}
 
 						if (priceIndex.getId().equals(ItemConstants.PRICE_COMPONENT_BL)) {
 							return buildTextField(null);
@@ -446,6 +498,7 @@ public class BLParameter extends CustomComponent {
 						String name = resourceComponent.getComponentValueStage()
 								.substring(resourceComponent.getComponentValueStage().indexOf("|") + 1);
 						nameMap.put(name + "|" + resourceComponent.getPriceComponent().getId(), textField);
+						textFieldMap.put(columnId.toString() + priceIndex.getId(), textField);
 						return textField;
 					}
 				});
@@ -462,6 +515,12 @@ public class BLParameter extends CustomComponent {
 			@Override
 			public Object generateCell(Table source, Object itemId, Object columnId) {
 				PriceIndex priceIndex = (PriceIndex) itemId;
+
+				// 复制、删除，做特殊处理
+				if (priceIndex.getId() == null) {
+					return null;
+				}
+
 				BeanItemContainer<PriceIndex> priceIndexContainer = new BeanItemContainer<PriceIndex>(PriceIndex.class);
 				priceIndexContainer.addAll(priceIndexList);
 				ComboBox priceIndexComboBox = new ComboBox();
@@ -480,7 +539,7 @@ public class BLParameter extends CustomComponent {
 		createPriceIndex();
 
 		nameMap.clear();
-
+		textFieldMap.clear();
 		// 生成装港列
 		createLoadColumn(resource, ladingbill);
 
@@ -497,6 +556,7 @@ public class BLParameter extends CustomComponent {
 			}
 		}
 		table.setVisibleColumns(columnNames.toArray());
+
 	}
 
 	// 初始化数据
@@ -525,16 +585,13 @@ public class BLParameter extends CustomComponent {
 		// 找到提单的资源组成
 		PriceIndex blPriceIndex = priceIndexService.findById(ItemConstants.PRICE_COMPONENT_BL);
 		priceIndexs.add(0, blPriceIndex);
+
+		// 添加一个空的记录用来生成，复制、粘贴按钮
+		PriceIndex nullPriceIndex = new PriceIndex();
+		priceIndexs.add(nullPriceIndex);
+
 		container.addAll(this.priceIndexs);
 		table.setPageLength(container.size());
-	}
-
-	// 根据合同状态控制按钮操作
-	private void controlBtn(Contractresource resource) {
-		Contract contract = resource.getContract();
-		if (contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractPosted) {
-			save.setVisible(false);
-		}
 	}
 
 	// 根据合同类型显示标题
