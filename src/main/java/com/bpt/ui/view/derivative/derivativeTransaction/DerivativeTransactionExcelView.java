@@ -139,7 +139,7 @@ public class DerivativeTransactionExcelView extends CustomComponent implements B
 		table.addContainerProperty("formatTime", Label.class, null);
 		table.addContainerProperty("result", Label.class, null);
 		
-		table.setVisibleColumns("productCode","tradeType", "positionType", "lot", "price","lot", "formatTime", "result");
+		table.setVisibleColumns("productCode","tradeType", "positionType", "lot", "price", "formatTime", "result");
 		
 		return table;
 	}

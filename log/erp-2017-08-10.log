@@ -1,9 +1,0 @@
-2017-08-10 18:19:41.626 INFO  [restartedMain] com.bpt.ErpApplication :Starting ErpApplication on Nathan with PID 3144 (E:\git\bpt_erp\target\classes started by dell9010 in E:\git\bpt_erp)
-2017-08-10 18:19:41.640 DEBUG [restartedMain] com.bpt.ErpApplication :Running with Spring Boot v1.4.2.RELEASE, Spring v4.3.4.RELEASE
-2017-08-10 18:19:41.641 INFO  [restartedMain] com.bpt.ErpApplication :No active profile set, falling back to default profiles: default
-2017-08-10 18:19:50.316 INFO  [restartedMain] com.bpt.GlobalDataConfiguration :-------------------- primaryDataSource init ---------------------
-2017-08-10 18:20:16.395 INFO  [restartedMain] com.bpt.ErpApplication :Started ErpApplication in 35.539 seconds (JVM running for 36.489)
-2017-08-10 18:20:49.230 DEBUG [XNIO-2 task-13] com.bpt.ui.menu.MainMenu :Test Debug
-2017-08-10 18:20:49.230 INFO  [XNIO-2 task-13] com.bpt.ui.menu.MainMenu :develop
-2017-08-10 18:20:49.230 WARN  [XNIO-2 task-13] com.bpt.ui.menu.MainMenu :Test Warn
-2017-08-10 18:20:49.230 ERROR [XNIO-2 task-13] com.bpt.ui.menu.MainMenu :Test Error

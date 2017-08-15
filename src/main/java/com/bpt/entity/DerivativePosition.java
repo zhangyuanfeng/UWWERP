@@ -38,7 +38,7 @@ public class DerivativePosition implements Serializable, BaseEntity {
 	private BigDecimal margin;
 
 	@ManyToOne(fetch = FetchType.EAGER)
-	@Column(name = "position_type")
+	@JoinColumn(name = "position_type")
 	private Item positionType;
 
 	@ManyToOne(fetch = FetchType.EAGER)

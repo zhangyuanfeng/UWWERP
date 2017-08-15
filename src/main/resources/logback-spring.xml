@@ -54,5 +54,10 @@
 		<appender-ref ref="console" />
 		<appender-ref ref="file" />
 	</logger>
+	
+		<logger name="root" level="WARN" additivity="false">
+		<appender-ref ref="console" />
+		<appender-ref ref="file" />
+	</logger>
 
 </configuration>
