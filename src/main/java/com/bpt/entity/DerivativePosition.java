@@ -37,8 +37,9 @@ public class DerivativePosition implements Serializable, BaseEntity {
 
 	private BigDecimal margin;
 
+	@ManyToOne(fetch = FetchType.EAGER)
 	@Column(name = "position_type")
-	private String positionType;
+	private Item positionType;
 
 	@ManyToOne(fetch = FetchType.EAGER)
 	@JoinColumn(name = "product_id")
@@ -50,10 +51,9 @@ public class DerivativePosition implements Serializable, BaseEntity {
 
 	private int volume;
 
-	// bi-directional many-to-one association to DerivativeAccount
-	@ManyToOne(fetch = FetchType.LAZY)
+	@ManyToOne(fetch = FetchType.EAGER)
 	@JoinColumn(name = "account_id")
-	private DerivativeAccount derivativeAccount;
+	private DerivativeAccount account;
 
 	public DerivativePosition() {
 	}
@@ -82,11 +82,11 @@ public class DerivativePosition implements Serializable, BaseEntity {
 		this.margin = margin;
 	}
 
-	public String getPositionType() {
+	public Item getPositionType() {
 		return this.positionType;
 	}
 
-	public void setPositionType(String positionType) {
+	public void setPositionType(Item positionType) {
 		this.positionType = positionType;
 	}
 
@@ -114,12 +114,12 @@ public class DerivativePosition implements Serializable, BaseEntity {
 		this.volume = volume;
 	}
 
-	public DerivativeAccount getDerivativeAccount() {
-		return this.derivativeAccount;
+	public DerivativeAccount getAccount() {
+		return this.account;
 	}
 
-	public void setDerivativeAccount(DerivativeAccount derivativeAccount) {
-		this.derivativeAccount = derivativeAccount;
+	public void setAccount(DerivativeAccount derivativeAccount) {
+		this.account = derivativeAccount;
 	}
 
 	@Override
@@ -156,10 +156,10 @@ public class DerivativePosition implements Serializable, BaseEntity {
 		if (getClass() != obj.getClass())
 			return false;
 		DerivativePosition other = (DerivativePosition) obj;
-		if (derivativeAccount == null) {
-			if (other.derivativeAccount != null)
+		if (account == null) {
+			if (other.account != null)
 				return false;
-		} else if (!derivativeAccount.equals(other.derivativeAccount))
+		} else if (!account.equals(other.account))
 			return false;
 		if (id == null) {
 			if (other.id != null)

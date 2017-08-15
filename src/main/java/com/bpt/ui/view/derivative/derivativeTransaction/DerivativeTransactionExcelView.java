@@ -147,7 +147,7 @@ public class DerivativeTransactionExcelView extends CustomComponent implements B
 							Label tradeDate = new Label(sdf.format(tmp.getTradeDate()));
 							Label brokerCode = new Label(tmp.getCompany().getCompanyCode());
 							Label productCode = new Label(tmp.getProduct().getProductCode());
-							Label positionType = new Label(tmp.getPositionType());
+							Label positionType = new Label(tmp.getPositionType().getName());
 							Label lot = new Label(tmp.getLot() + "");
 							Label price = new Label(tmp.getPrice() + "");
 							Label tradeType = new Label(tmp.getTradeType().getName());

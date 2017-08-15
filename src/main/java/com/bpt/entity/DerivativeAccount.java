@@ -30,18 +30,14 @@ public class DerivativeAccount implements Serializable, BaseEntity {
 	@Column(name = "broke_name")
 	private String brokeName;
 	
-	// bi-directional many-to-one association to DerivativeAccountProfit
-	@OneToMany(mappedBy = "derivativeAccount")
-	private List<DerivativeAccountProfit> derivativeAccountProfits;
 
-	// bi-directional many-to-one association to DerivativePosition
-	@OneToMany(mappedBy = "derivativeAccount")
-	private List<DerivativePosition> derivativePositions;
-
-	// bi-directional many-to-one association to DerivativeTransaction
-	// @OneToMany(mappedBy="derivativeAccount")
-	// private List<DerivativeTransaction> derivativeTransactions;
-
+	@ManyToOne(fetch = FetchType.EAGER)
+	@JoinColumn(name = "team_id")
+	private CompanyTeam team;
+	
+	@Column(name = "active")
+	private Integer active;
+	
 	public DerivativeAccount() {
 	}
 
@@ -79,48 +75,22 @@ public class DerivativeAccount implements Serializable, BaseEntity {
 		this.brokeName = brokeName;
 	}
 
-	public List<DerivativeAccountProfit> getDerivativeAccountProfits() {
-		return this.derivativeAccountProfits;
+
+
+	public CompanyTeam getTeam() {
+		return team;
 	}
 
-	public void setDerivativeAccountProfits(List<DerivativeAccountProfit> derivativeAccountProfits) {
-		this.derivativeAccountProfits = derivativeAccountProfits;
+	public void setTeam(CompanyTeam team) {
+		this.team = team;
 	}
 
-	public DerivativeAccountProfit addDerivativeAccountProfit(DerivativeAccountProfit derivativeAccountProfit) {
-		getDerivativeAccountProfits().add(derivativeAccountProfit);
-		derivativeAccountProfit.setDerivativeAccount(this);
-
-		return derivativeAccountProfit;
+	public Integer getActive() {
+		return active;
 	}
 
-	public DerivativeAccountProfit removeDerivativeAccountProfit(DerivativeAccountProfit derivativeAccountProfit) {
-		getDerivativeAccountProfits().remove(derivativeAccountProfit);
-		derivativeAccountProfit.setDerivativeAccount(null);
-
-		return derivativeAccountProfit;
-	}
-
-	public List<DerivativePosition> getDerivativePositions() {
-		return this.derivativePositions;
-	}
-
-	public void setDerivativePositions(List<DerivativePosition> derivativePositions) {
-		this.derivativePositions = derivativePositions;
-	}
-
-	public DerivativePosition addDerivativePosition(DerivativePosition derivativePosition) {
-		getDerivativePositions().add(derivativePosition);
-		derivativePosition.setDerivativeAccount(this);
-
-		return derivativePosition;
-	}
-
-	public DerivativePosition removeDerivativePosition(DerivativePosition derivativePosition) {
-		getDerivativePositions().remove(derivativePosition);
-		derivativePosition.setDerivativeAccount(null);
-
-		return derivativePosition;
+	public void setActive(Integer active) {
+		this.active = active;
 	}
 
 	@Override
@@ -161,16 +131,6 @@ public class DerivativeAccount implements Serializable, BaseEntity {
 			if (other.accountName != null)
 				return false;
 		} else if (!accountName.equals(other.accountName))
-			return false;
-		if (derivativeAccountProfits == null) {
-			if (other.derivativeAccountProfits != null)
-				return false;
-		} else if (!derivativeAccountProfits.equals(other.derivativeAccountProfits))
-			return false;
-		if (derivativePositions == null) {
-			if (other.derivativePositions != null)
-				return false;
-		} else if (!derivativePositions.equals(other.derivativePositions))
 			return false;
 		if (id != other.id)
 			return false;

@@ -211,7 +211,7 @@ public class DerivativeTransactionHistory implements BaseEntityHistory {
 		this.clearingFee = derivativeTransaction.getClearingFee();
 		this.commission = derivativeTransaction.getCommission();
 		this.lot = derivativeTransaction.getLot();
-		this.positionType = derivativeTransaction.getPositionType();
+		this.positionType = derivativeTransaction.getPositionType().getName();
 		this.price = derivativeTransaction.getPrice();
 		if (derivativeTransaction.getProduct() != null) {
 			this.productId = derivativeTransaction.getProduct().getId();

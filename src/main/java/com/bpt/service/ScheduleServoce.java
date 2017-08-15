@@ -14,6 +14,8 @@ public class ScheduleServoce {
 	private ContractRemindServiceDelegate contractRemindServiceDelegate;
 	@Autowired
 	private SinaInterface sinaInterface;
+	@Autowired
+	private DerivativeBalanceService derivativeBalanceService;
 
 	// 合同通知
 	@Scheduled(cron = "0 0 0 * * ?")
@@ -29,5 +31,13 @@ public class ScheduleServoce {
 		System.out.println("SinaInterface...start");
 		sinaInterface.synchronousData();
 		System.out.println("SinaInterface...end");
+	}
+	
+	// 新浪期货数据
+	@Scheduled(cron = "0 30 17 * * ?")
+	public void derivativeBalance() throws Exception {
+		System.out.println("DerivativeBalance...start");
+		derivativeBalanceService.dailyBalance();
+		System.out.println("DerivativeBalance...end");
 	}
 }

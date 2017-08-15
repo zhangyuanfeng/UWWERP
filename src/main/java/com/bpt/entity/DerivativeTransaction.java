@@ -41,7 +41,7 @@ public class DerivativeTransaction implements Serializable, BaseEntity {
 	private Integer lot;
 
 	@Column(name = "position_type")
-	private String positionType;
+	private Item positionType;
 
 	private BigDecimal price;
 
@@ -102,11 +102,11 @@ public class DerivativeTransaction implements Serializable, BaseEntity {
 		this.lot = lot;
 	}
 
-	public String getPositionType() {
+	public Item getPositionType() {
 		return positionType;
 	}
 
-	public void setPositionType(String positionType) {
+	public void setPositionType(Item positionType) {
 		this.positionType = positionType;
 	}
 
