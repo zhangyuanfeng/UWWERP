@@ -756,7 +756,7 @@ public class ResourceCard extends CustomComponent {
 					unitPrice = totalValue.divide(WMTamount, 8, BigDecimal.ROUND_HALF_UP);
 			}
 		}
-		priceValue.setValue(unitPrice.toString());
+		priceValue.setValue(FormatUtil.formatBigDecimalForNumber(unitPrice));
 
 		if (uint.startsWith("DMT"))
 			totalQtyValue.setValue(qtyFormat.format(DMTamount));

@@ -534,7 +534,7 @@ public class AddLCWindow extends Window implements AddLC {
 			addLCDetailWindow.setLc(lc, contract);
 			addLCDetailWindow.initData(LcResourceMappingList);
 			// addContractPaymentDetailWindow.initData(contract,PaymentDetailList);
-			addLCDetailWindow.setWidth("1500");
+			
 			UI.getCurrent().addWindow(addLCDetailWindow);
 		});
 
