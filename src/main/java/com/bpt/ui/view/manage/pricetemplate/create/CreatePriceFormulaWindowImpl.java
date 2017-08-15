@@ -178,7 +178,7 @@ public class CreatePriceFormulaWindowImpl extends Window {
 	public void initEvent(){
 		submitButton.addClickListener(e -> {
 			submitButton.setEnabled(false);	
-			textField.setValue(newExpression.getValue());			
+			textField.setValue(newExpression.getValue().replaceAll("\\s*", ""));			
 			close();					
 		});
 
