@@ -24,7 +24,7 @@ public class DerivativeBalanceHistory implements BaseEntityHistory {
 	private Integer id;
 	
 	@Temporal(TemporalType.DATE)
-	@Column(name = "trade_date")
+	@Column(name = "tradedate")
 	private Date tradeDate;
 
 	@Column(name = "account_id")

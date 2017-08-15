@@ -250,7 +250,7 @@ public class DerivativeTransactionExcelHandler {
 			}
 			
 			if (!StringUtils.isTrimEmpty(tmp)) {
-				if (j > firstDataNum)
+				if (prompt.length() > 0)
 					prompt.append("##");
 
 				prompt.append(tmp);
@@ -259,12 +259,30 @@ public class DerivativeTransactionExcelHandler {
 		
 		for (HashMap<String, String> tmp :map.values()) {
 			if (tmp.get("isNeed").equals("Y")) {
+				if (prompt.length() > 0)
+					prompt.append("##");
+				
 				switch (tmp.get("name")) {
-				case "value":
-					prompt.append("The Index Value can not be empty.").append("##");;
+				case "account":
+					prompt.append("The Account can not be empty.");
 					break;
-				case "date":
-					prompt.append("The Date can not be empty.").append("##");;
+				case "productCode":
+					prompt.append("The Product Code can not be empty.");
+					break;
+				case "tradeType":
+					prompt.append("The Trading Type can not be empty.");
+					break;
+				case "positionType":
+					prompt.append("The Position Type can not be empty.");
+					break;
+				case "lot":
+					prompt.append("The Trading Lot can not be empty.");
+					break;
+				case "price":
+					prompt.append("The Trading Price can not be empty.").append("##");
+					break;
+				case "formatTime":
+					prompt.append("The Trading Time can not be empty.").append("##");;
 					break;
 				default:
 					break;
@@ -313,9 +331,9 @@ public class DerivativeTransactionExcelHandler {
 			}
 
 			if (excelColumn.get("isNeed").equals("Y") && lot == null) {
-				prompt = "The Lot can not be empty.";
+				prompt = "The Trading Lot can not be empty.";
 				if (!StringUtils.isTrimEmpty(criteria) && !criteria.matches("^[-+]?\\d+$"))
-					prompt = "The Lot [" + criteria + "] format is not supported.";
+					prompt = "The Trading Lot [" + criteria + "] format is not supported.";
 			}
 			break;
 		case "price":
@@ -328,9 +346,9 @@ public class DerivativeTransactionExcelHandler {
 			}
 
 			if (excelColumn.get("isNeed").equals("Y") && price == null) {
-				prompt = "The Price can not be empty.";
+				prompt = "The Trading Price can not be empty.";
 				if (!StringUtils.isTrimEmpty(criteria) && !criteria.matches("^[-+]?\\d+(.\\d*)?$"))
-					prompt = "The Price [" + criteria + "] format is not supported.";
+					prompt = "The Trading Price [" + criteria + "] format is not supported.";
 			}
 			break;
 		default:
@@ -381,9 +399,9 @@ public class DerivativeTransactionExcelHandler {
 		case "formatTime":
 			derivativeTransaction.setFormatTime(date);;
 			if (excelColumn.get("isNeed").equals("Y") && date == null) {
-				prompt = "The Time can not be empty.";
+				prompt = "The Trading Time can not be empty.";
 				if (!supported)
-					prompt = "The Time [" + criteria + "] format is not supported.";
+					prompt = "The Trading Time [" + criteria + "] format is not supported.";
 			}
 			break;
 		default:

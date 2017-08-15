@@ -34,7 +34,7 @@ public class DerivativeBalance implements Serializable, BaseEntity {
 	private Integer id;
 	
 	@Temporal(TemporalType.DATE)
-	@Column(name = "trade_date")
+	@Column(name = "tradedate")
 	private Date tradeDate;
 
 	@ManyToOne(fetch = FetchType.LAZY)

@@ -1,7 +1,9 @@
 package com.bpt.ui.view.derivative.derivativeTransaction;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -21,6 +23,7 @@ import com.bpt.util.NotificationUtil;
 import com.bpt.util.NumberUtils;
 import com.bpt.util.ObjectUtils;
 import com.bpt.util.StringUtils;
+import com.constant.ItemEnum;
 import com.constant.StringConstants;
 import com.vaadin.data.Validator.InvalidValueException;
 import com.vaadin.data.util.BeanItemContainer;
@@ -122,6 +125,7 @@ public class DerivativeTransactionExcelView extends CustomComponent implements B
 
 		table = new Table();
 		table.addStyleName("erp-table erp-table-striped erp-table-hover");
+		
         // 加入基础字段的列标题
 		table.setColumnHeader("productCode", "Product Code");
 		table.setColumnHeader("tradeType", "Trading Type");
@@ -139,7 +143,7 @@ public class DerivativeTransactionExcelView extends CustomComponent implements B
 		table.addContainerProperty("formatTime", Label.class, null);
 		table.addContainerProperty("result", Label.class, null);
 		
-		table.setVisibleColumns("productCode","tradeType", "positionType", "lot", "price","lot", "formatTime", "result");
+		table.setVisibleColumns("productCode","tradeType", "positionType", "lot", "price", "formatTime", "result");
 		
 		return table;
 	}
@@ -208,7 +212,8 @@ public class DerivativeTransactionExcelView extends CustomComponent implements B
 	private CssLayout buildOperation() {
 		CssLayout mainLayout = new CssLayout();
 		mainLayout.addStyleName("erp-transactionExcel-upload");
-		//mainLayout.setSizeFull();
+
+		mainLayout.removeAllComponents();
 		
 		Label label = new Label("Excel文件上传:");
 		label.setStyleName("erp-texcel-upload-caption");
@@ -219,6 +224,10 @@ public class DerivativeTransactionExcelView extends CustomComponent implements B
 		upload.setStyleName("upload-button-hide");
 		mainLayout.addComponent(upload);
 		
+		Button uploadBtn = new Button("开始上传");
+		uploadBtn.addStyleName("erp-btn erp-warning erp-btn-xs");
+		mainLayout.addComponent(uploadBtn);
+		
 		upload.addSucceededListener(new SucceededListener() {
 
 			@Override
@@ -228,23 +237,35 @@ public class DerivativeTransactionExcelView extends CustomComponent implements B
 				try {
 					List<DerivativeTransaction> list = handler.decodeExcelFile(receiver);
 					
-					if (!ObjectUtils.isEmpty(derivativeTransactionList)) {
+					if (!ObjectUtils.isEmpty(list)) {
 						derivativeTransactionList = new ArrayList<>();
+						derivativeTransactionList.clear();
+						
+						table.removeAllItems();
 						
 						int j = 0;
-						for(DerivativeTransaction tmp : derivativeTransactionList){
-							Label productCode = new Label(tmp.getProduct().getProductCode());
-							Label tradeType = new Label(tmp.getTradeType().getName());
-							Label positionType = new Label(tmp.getPositionType().getName());
+						for(DerivativeTransaction tmp : list){
+							Label productCode = new Label();
+							if (tmp.getProduct() != null)
+								productCode.setValue(tmp.getProduct().getProductCode());
+							
+							Label tradeType = new Label();
+							if (tmp.getTradeType() != null)
+								tradeType.setValue(getNameCN(tmp.getTradeType().getName()));
+							
+							Label positionType = new Label();
+							if (tmp.getPositionType() != null)
+								positionType.setValue(getNameCN(tmp.getPositionType().getName()));
+							
 							Label lot = new Label(tmp.getLot() + "");
 							Label price = new Label(NumberUtils.toString(tmp.getPrice(), 2));
 							Label formatTime = new Label(tmp.getFormatTime());
-							Label result = new Label(tmp.getResult());
+							Label result = new Label(tmp.getResult().replaceAll("##", "\\r\\n"));
 
-							Object[] linesTypical = new Object[7] ;
+							Object[] linesTypical = new Object[7];
 							linesTypical[0] = productCode;
-							linesTypical[1] = positionType;
-							linesTypical[2] = tradeType;
+							linesTypical[1] = tradeType;
+							linesTypical[2] = positionType;
 							linesTypical[3] = lot;
 							linesTypical[4] = price;
 							linesTypical[5] = formatTime;
@@ -271,14 +292,14 @@ public class DerivativeTransactionExcelView extends CustomComponent implements B
 			@Override
 			public void uploadFinished(FinishedEvent event) {
 				logger.debug("FinishedEvent");
+				
+				uploadBtn.setEnabled(true);
 			}
 		});
-
-		Button uploadBtn = new Button("开始上传");
-		uploadBtn.addStyleName("erp-btn erp-warning erp-btn-xs");
-		mainLayout.addComponent(uploadBtn);
 		
 		uploadBtn.addClickListener(e -> {
+			uploadBtn.setEnabled(false);
+			
 			upload.submitUpload();
 		});
 
@@ -291,6 +312,17 @@ public class DerivativeTransactionExcelView extends CustomComponent implements B
 		return mainLayout;
 	}
 
+	private String getNameCN(String criteria) {
+		Map<String, String> map = new HashMap<>();
+		
+		map.put(ItemEnum.getInstance().DERIVATIVE_TRADING_TYPE_BUY.getName(), "买入");
+		map.put(ItemEnum.getInstance().DERIVATIVE_TRADING_TYPE_SELL.getName(), "卖出");
+		
+		map.put(ItemEnum.getInstance().DERIVATIVE_POSITION_TYPE_OPEN.getName(), "开仓");
+		map.put(ItemEnum.getInstance().DERIVATIVE_POSITION_TYPE_CLOSE.getName(), "平仓");
+		
+		return map.get(criteria);
+	}
 	
 	private VerticalLayout buildTitle() {
 		VerticalLayout mainLayout = new VerticalLayout();
