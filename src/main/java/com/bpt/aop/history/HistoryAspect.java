@@ -183,6 +183,17 @@ public class HistoryAspect {
 	}
 
 	private User getCurrentUser() {
-		return (User) VaadinSession.getCurrent().getAttribute(User.class.getName());
+		VaadinSession obj = VaadinSession.getCurrent();
+		
+		if (obj == null) {
+			User user = new User();
+			user.setId(0);
+			user.setUserid("system");
+			user.setLastname("system");
+			
+			return user;
+		}
+		
+		return (User) obj.getAttribute(User.class.getName());
 	}
 }

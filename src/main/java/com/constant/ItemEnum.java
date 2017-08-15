@@ -165,6 +165,9 @@ public class ItemEnum {
 	// Price Component Type
 	public Content COMMODITY_COMPONENT = new Content ("Commodity Component","Price Component Type");
 	
+	// Folder
+	public Content SWAP_FOLDER = new Content ("Swap数据文件夹路径","Folder");
+	
 	@Autowired
 	private ItemService itemSvc;
 	@Autowired

@@ -34,7 +34,7 @@ public class TSISwapService {
 			
 			String tmpDate = sdf.format(tmp.getDate());
 			String date = sdf.format(tsiSwap.getDate());
-			if (date.compareTo(tmpDate) > 0) {
+			if (date.compareTo(tmpDate) >= 0) {
 				tsiSwap.setId(tmp.getId());
 			} else {
 				return tmp;
