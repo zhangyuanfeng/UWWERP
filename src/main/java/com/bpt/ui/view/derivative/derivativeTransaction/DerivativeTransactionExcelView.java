@@ -1,5 +1,6 @@
 package com.bpt.ui.view.derivative.derivativeTransaction;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import org.slf4j.Logger;
@@ -19,6 +20,7 @@ import com.bpt.util.FtpFileReceiver;
 import com.bpt.util.NotificationUtil;
 import com.bpt.util.NumberUtils;
 import com.bpt.util.ObjectUtils;
+import com.bpt.util.StringUtils;
 import com.constant.StringConstants;
 import com.vaadin.data.Validator.InvalidValueException;
 import com.vaadin.data.util.BeanItemContainer;
@@ -121,7 +123,7 @@ public class DerivativeTransactionExcelView extends CustomComponent implements B
 		table = new Table();
 		table.addStyleName("erp-table erp-table-striped erp-table-hover");
         // 加入基础字段的列标题
-		table.setColumnHeader("productCode", "Derivative Product");
+		table.setColumnHeader("productCode", "Product Code");
 		table.setColumnHeader("tradeType", "Trading Type");
 		table.setColumnHeader("positionType", "Position Type");
 		table.setColumnHeader("lot", "Trading Lot");
@@ -224,9 +226,11 @@ public class DerivativeTransactionExcelView extends CustomComponent implements B
 				System.out.println("SucceededEvent");
 				DerivativeTransactionExcelHandler handler = context.getBean(DerivativeTransactionExcelHandler.class);
 				try {
-					derivativeTransactionList = handler.decodeExcelFile(receiver);
+					List<DerivativeTransaction> list = handler.decodeExcelFile(receiver);
 					
 					if (!ObjectUtils.isEmpty(derivativeTransactionList)) {
+						derivativeTransactionList = new ArrayList<>();
+						
 						int j = 0;
 						for(DerivativeTransaction tmp : derivativeTransactionList){
 							Label productCode = new Label(tmp.getProduct().getProductCode());
@@ -249,6 +253,9 @@ public class DerivativeTransactionExcelView extends CustomComponent implements B
 				    		table.addItem(linesTypical , new Integer(j));
 				    		
 				    		j++;
+				    		
+				    		if (StringUtils.isTrimEmpty(tmp.getResult()))
+				    			derivativeTransactionList.add(tmp);
 						}
 						
 						save.setEnabled(true);

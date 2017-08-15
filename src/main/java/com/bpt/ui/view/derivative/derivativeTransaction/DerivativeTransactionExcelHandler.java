@@ -36,6 +36,7 @@ import com.bpt.service.ItemService;
 import com.bpt.util.FileUtil;
 import com.bpt.util.FtpFileReceiver;
 import com.bpt.util.StringUtils;
+import com.constant.ItemEnum;
 import com.constant.ItemGroupConst;
 
 @Component
@@ -496,16 +497,22 @@ public class DerivativeTransactionExcelHandler {
 			derivativeTransaction.setProduct(product);
 			break;
 		case "tradeType":
-			ItemGroup tradeTypeGroup = itemGroupService.findByName(ItemGroupConst.Derivative_Trading_Type);
-			Item tradeType = itemService.findByItemGroupAndName(tradeTypeGroup,criteria);
+			Item tradeType = getItem(criteria);
 			if (tradeType == null) {
-				prompt = "Trade Type [" + criteria + "] does not exist.";
+				ItemGroup tradeTypeGroup = itemGroupService.findByName(ItemGroupConst.Derivative_Trading_Type);
+				tradeType = itemService.findByItemGroupAndName(tradeTypeGroup,criteria);
+			}
+			if (tradeType == null) {
+				prompt = "Trading Type [" + criteria + "] does not exist.";
 			}
 			derivativeTransaction.setTradeType(tradeType);
 			break;
 		case "positionType":
-			ItemGroup positionTypeGroup = itemGroupService.findByName(ItemGroupConst.Derivative_Position_Type);
-			Item positionType = itemService.findByItemGroupAndName(positionTypeGroup,criteria);
+			Item positionType = getItem(criteria);
+			if (positionType == null) {
+				ItemGroup positionTypeGroup = itemGroupService.findByName(ItemGroupConst.Derivative_Position_Type);
+				positionType = itemService.findByItemGroupAndName(positionTypeGroup,criteria);
+			}
 			if (positionType == null) {
 				prompt = "Position Type [" + criteria + "] does not exist.";
 			}
@@ -516,5 +523,21 @@ public class DerivativeTransactionExcelHandler {
 		}
 		
 		return prompt;
+	}
+	
+	private Item getItem(String criteria) {
+		Map<String, Item> map = new HashMap<>();
+		
+		map.put("买入", ItemEnum.getInstance().DERIVATIVE_TRADING_TYPE_BUY.getItem());
+		map.put("买", ItemEnum.getInstance().DERIVATIVE_TRADING_TYPE_BUY.getItem());
+		map.put("入", ItemEnum.getInstance().DERIVATIVE_TRADING_TYPE_BUY.getItem());
+		map.put("卖出", ItemEnum.getInstance().DERIVATIVE_TRADING_TYPE_SELL.getItem());
+		map.put("卖", ItemEnum.getInstance().DERIVATIVE_TRADING_TYPE_SELL.getItem());
+		map.put("出", ItemEnum.getInstance().DERIVATIVE_TRADING_TYPE_SELL.getItem());
+		
+		map.put("开仓", ItemEnum.getInstance().DERIVATIVE_POSITION_TYPE_OPEN.getItem());
+		map.put("平仓", ItemEnum.getInstance().DERIVATIVE_POSITION_TYPE_CLOSE.getItem());
+		
+		return map.get(criteria);
 	}
 }
