@@ -951,7 +951,7 @@ public class AddContractEventWindow extends Window {
 							if (bLDDMapping.getDisportDeclaration() == null)
 								continue;
 							
-							componentName = bl.getBlRef() + "|Actual Results|";
+							componentName = bLDDMapping.getBl().getBlRef() + "|Actual Results|";
 							if (bLDDMapping.getDisportDeclaration().getPort() != null)
 								componentName += StringUtils.ObjectToString(bLDDMapping.getDisportDeclaration().getPort().getName());
 							
@@ -980,12 +980,13 @@ public class AddContractEventWindow extends Window {
 							
 							nullDD = false;
 							
-							componentName = bl.getBlRef() + "|Actual Results|";
+							componentName = bLDDMapping.getBl().getBlRef() + "|Actual Results|";
 							if (bLDDMapping.getDisportDeclaration().getPort() != null)
 								componentName += StringUtils.ObjectToString(bLDDMapping.getDisportDeclaration().getPort().getName());
 							
 							component.setComponentValueStage(componentName);
 							component.setDisportDeclaration(bLDDMapping.getDisportDeclaration());
+							component.setBl(bLDDMapping.getBl());
 							
 							name += bLDDMapping.getDisportDeclaration().getId();
 							
