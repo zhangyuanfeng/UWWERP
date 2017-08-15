@@ -106,6 +106,7 @@ public class EditLCWindow extends Window {
 	private TextField LCReferenceValue;
 	private TextField LCDescValue;
 	private DateField ActualLCExpiryDateValue;
+	private TextField lcAmendNoValue;
 
 	private Button addExportLCBank;
 
@@ -518,7 +519,24 @@ public class EditLCWindow extends Window {
 		financeGrid.addComponent(createLayout, 3, 1);
 		financeGrid.addComponent(LCDate, 4, 1);
 		financeGrid.addComponent(LCDateValue, 5, 1);
+		
+		Label settlingAmtLabel = new Label(StringConstants.Settling_Amt);
+		settlingAmt = new TextField();
+		settlingAmt.setConverter(BigDecimal.class);
+		settlingAmt.addStyleName("erp-form-control");
+		
+		financeGrid.addComponent(settlingAmtLabel, 0, 2);
+		financeGrid.addComponent(settlingAmt, 1, 2);
 
+		Label lcAmendNo = new Label(StringConstants.LC_AMEND_NO);
+		lcAmendNo.addStyleName("erp-form-label");
+		lcAmendNoValue = new TextField();
+		lcAmendNoValue.addStyleName("erp-form-control");
+		lcAmendNoValue.addValidator(new StringLengthValidator("L/C Amend No. must be 0-255 characters.", 0, 255, true));
+		
+		financeGrid.addComponent(lcAmendNo, 2, 2);
+		financeGrid.addComponent(lcAmendNoValue, 3, 2);
+		
 		// 附件表格布局
 		VerticalLayout tableLayout = buildFile();
 		mainLayout.addComponents(tableLayout);
@@ -528,10 +546,7 @@ public class EditLCWindow extends Window {
 		mainLayout.addComponent(ActionLayout);
 		mainLayout.setComponentAlignment(ActionLayout, Alignment.MIDDLE_CENTER);
 
-		settlingAmt = new TextField();
-		settlingAmt.setConverter(BigDecimal.class);
-		settlingAmt.addStyleName("erp-form-control");
-		ActionLayout.addComponent(settlingAmt);
+		//ActionLayout.addComponent(settlingAmt);
 		// ActionLayout.setComponentAlignment(settlingAmt,
 		// Alignment.MIDDLE_CENTER);
 
@@ -863,6 +878,7 @@ public class EditLCWindow extends Window {
 		} else if (lc.getStatus().getId() == ItemConstants.ITEM_LC_Submited) {
 			settlingAmt.setVisible(false);
 			save.setCaption("LC Issued");
+			save.setVisible(true);
 			rejected.setVisible(true);
 			submit.setVisible(false);
 		} else if (lc.getStatus().getId() == eu.getId(LCStatus.issued)) {
@@ -870,7 +886,19 @@ public class EditLCWindow extends Window {
 			save.setCaption(LCStatus.Expired.getName());
 			rejected.setVisible(false);
 			submit.setVisible(true);
-		} else {
+		}  else if (lc.getStatus().getId() == eu.getId(LCStatus.AmendSubmit))  {
+			settlingAmt.setVisible(false);
+			rejected.setVisible(true);
+			submit.setVisible(false);
+			save.setCaption("LC Amened");
+		} else if (lc.getStatus().getId() == eu.getId(LCStatus.recived))  {
+			settlingAmt.setVisible(false);
+			save.setCaption("LC Issued");
+			save.setVisible(true);
+			rejected.setVisible(true);
+			submit.setVisible(false);
+		}
+		else {
 			settlingAmt.setVisible(false);
 			save.setVisible(false);
 			rejected.setVisible(false);
