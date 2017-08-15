@@ -35,8 +35,7 @@ public class ItemEnum {
 	public Content INV_STATUS_Received = new Content ("Received","Invoice Status");
 	public Content INV_STATUS_Sent = new Content ("Sent","Invoice Status");
 	public Content INV_STATUS_Confirmed = new Content ("Customer Confirmed","Invoice Status");
-	public Content INVOICE_STATUS_APPROVED = new Content("Approved","Invoice Status");
-	public Content INVOICE_STATUS_CANCEL = new Content("Cancel","Invoice Status");
+	public Content INV_STATUS_Cancel = new Content ("Cancel","Invoice Status");
 
 	//Other Cost Type
 	public Content OTHER_COST_TYPE_COMMISSION_FEE = new Content("Commission Fee","Other Cost Type");
@@ -92,6 +91,7 @@ public class ItemEnum {
 	public Content COST_STATUS_CONFIRM = new Content ("Confirm", "Cost Status");
 	public Content COST_STATUS_REJECTED = new Content ("Rejected", "Cost Status");
 	public Content COST_STATUS_CANCEL = new Content ("Cancel", "Cost Status");
+	public Content COST_STATUS_UNCONFIRM = new Content ("Unconfirm","Cost Status");
 	
 	//NoticeDebet Status
 	public Content NOTICE_DEBET_STATUS_DELETED = new Content ("Deleted", "NoticeDebet Status");
@@ -145,6 +145,7 @@ public class ItemEnum {
 	public Content CONTRACT_COST_STATUS_DRAFT = new Content ("Draft","Cost Status");
 	
 	public Content CONTRACT_COST_STAGE_OTHER = new Content ("Others","Cost Stage");
+	public Content CONTRACT_COST_STAGE_PRICE_ADJUSTMENT = new Content ("Price Adjustment","Cost Stage");
 	
 	public Content CURRENCY_USD = new Content ("USD","Currency Type");
 	
@@ -152,8 +153,6 @@ public class ItemEnum {
 	public Content CONTRACT_COST_ROLE_AR = new Content ("AR","Payment Role");
 
 
-	public Content CONTRACT_COST_STATUS_UNCONFIRM = new Content ("Unconfirm","Cost Status");
-	public Content CONTRACT_COST_STATUS_CONFIRM = new Content ("Confirm","Cost Status");
 	// Contract Role
 	public Content CONTRACT_ROLE_SELLER = new Content("Sell","Contract Role");
 

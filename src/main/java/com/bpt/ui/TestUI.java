@@ -1,0 +1,50 @@
+package com.bpt.ui;
+
+import org.springframework.beans.factory.annotation.Autowired;
+
+import com.bpt.fin.integration.ArApGenerator;
+import com.bpt.fin.integration.PayRecGenerator;
+import com.vaadin.server.VaadinRequest;
+import com.vaadin.spring.annotation.SpringUI;
+import com.vaadin.ui.Button;
+import com.vaadin.ui.DateField;
+import com.vaadin.ui.UI;
+import com.vaadin.ui.VerticalLayout;
+@SuppressWarnings("serial")
+@SpringUI(path = "Test")
+public class TestUI extends UI {
+
+	@Autowired
+	private ArApGenerator arapGen;
+	@Autowired
+	private PayRecGenerator payRecGen;
+	@Override
+	protected void init(VaadinRequest request) {
+		// TODO Auto-generated method stub
+
+		VerticalLayout vl = new VerticalLayout();
+		
+		DateField startDate = new DateField("Start");
+		
+		DateField endDate = new DateField("End");
+
+		Button arapButton = new Button("Gen ArAp");
+		
+		Button payRecButton = new Button ("Gen PayRec");
+		
+		arapButton.addClickListener(e->arapGen.process(startDate.getValue(), endDate.getValue()));
+		
+		payRecButton.addClickListener(e->payRecGen.process(startDate.getValue(), endDate.getValue()));
+		
+		vl.addComponent(startDate);
+		vl.addComponent(endDate);
+		vl.addComponent(arapButton);
+		vl.addComponent(payRecButton);
+		
+		vl.setMargin(true);
+		vl.setSpacing(true);
+		
+		setContent(vl);
+	}
+
+}

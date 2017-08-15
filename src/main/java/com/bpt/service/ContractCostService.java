@@ -169,7 +169,7 @@ public class ContractCostService {
 
 		int statusId = ItemConstants.ITEM_COST_CONFIRM;
 		
-		int unconfirmstatusId = ItemEnum.getInstance().CONTRACT_COST_STATUS_UNCONFIRM.getId();
+		int unconfirmstatusId = ItemEnum.getInstance().COST_STATUS_UNCONFIRM.getId();
 		
 		Set<Integer> statusIds = new HashSet<>();
 		statusIds.add(statusId);

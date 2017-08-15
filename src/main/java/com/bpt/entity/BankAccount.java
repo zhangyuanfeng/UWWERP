@@ -37,7 +37,13 @@ public class BankAccount implements Serializable, BaseEntity {
 	@ManyToOne(fetch = FetchType.EAGER)
 	@JoinColumn(name = "account_type")
 	private Item accountType;
-
+	
+	@Column(name = "ufida_account_code")
+	private String ufidaAccountCode;
+	
+	@Column(name = "ufida_account_name")
+	private String ufidaAccountName;
+	
 	public BankAccount() {
 	}
 
@@ -87,6 +93,22 @@ public class BankAccount implements Serializable, BaseEntity {
 
 	public void setAccountType(Item accountType) {
 		this.accountType = accountType;
+	}
+
+	public String getUfidaAccountCode() {
+		return ufidaAccountCode;
+	}
+
+	public void setUfidaAccountCode(String ufidaAccountCode) {
+		this.ufidaAccountCode = ufidaAccountCode;
+	}
+
+	public String getUfidaAccountName() {
+		return ufidaAccountName;
+	}
+
+	public void setUfidaAccountName(String ufidaAccountName) {
+		this.ufidaAccountName = ufidaAccountName;
 	}
 
 	@Override

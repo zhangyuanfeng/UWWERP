@@ -238,7 +238,7 @@ public class CostSearch extends CustomComponent {
 								ContractCost cc = new ContractCost();
 								cc.setId(costResponse.getCostId());
 
-									Item item = ItemEnum.getInstance().CONTRACT_COST_STATUS_CONFIRM.getItem();
+									Item item = ItemEnum.getInstance().COST_STATUS_CONFIRM.getItem();
 									ContractCost cost = contractCostService.findById(costResponse.getCostId());
 									cost.setStatus(item);
 									contractCostService.save(cost);

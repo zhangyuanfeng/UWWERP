@@ -343,7 +343,7 @@ public class ContractDetailCostView extends CustomComponent implements CostRefre
 								// 保存的提示确认框
 								box.close();
 
-								Item item = ItemEnum.getInstance().CONTRACT_COST_STATUS_CONFIRM.getItem();
+								Item item = ItemEnum.getInstance().COST_STATUS_CONFIRM.getItem();
 								ContractCost cost = contractCostService.findById(elementData.getId());
 								cost.setStatus(item);
 								contractCostService.save(cost);
