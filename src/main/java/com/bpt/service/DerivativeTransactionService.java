@@ -48,6 +48,7 @@ public class DerivativeTransactionService {
 			derivativeBalanceRepository.save(derivativeBalance);
 		} else {
 			tmp.setTradeDate(derivativeBalance.getTradeDate());
+			tmp.setDerivativeAccount(derivativeAccount);
 			tmp.setDepositAmount(derivativeBalance.getDepositAmount());
 			tmp.setTradeCost(derivativeBalance.getTradeCost());
 			

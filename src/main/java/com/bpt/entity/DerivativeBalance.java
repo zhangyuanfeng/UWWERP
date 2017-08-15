@@ -37,7 +37,7 @@ public class DerivativeBalance implements Serializable, BaseEntity {
 	@Column(name = "tradedate")
 	private Date tradeDate;
 
-	@ManyToOne(fetch = FetchType.LAZY)
+	@ManyToOne(fetch = FetchType.EAGER)
 	@JoinColumn(name = "account_id")
 	private DerivativeAccount derivativeAccount;
 

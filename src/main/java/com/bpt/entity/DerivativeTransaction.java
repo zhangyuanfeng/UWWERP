@@ -34,15 +34,15 @@ public class DerivativeTransaction implements Serializable, BaseEntity {
 	@GeneratedValue(strategy = GenerationType.AUTO)
 	private Integer id;
 	
-	@ManyToOne(fetch = FetchType.LAZY)
+	@ManyToOne(fetch = FetchType.EAGER)
 	@JoinColumn(name = "product_id")
 	private DerivativeProduct product;
 	
-	@ManyToOne(fetch = FetchType.LAZY)
+	@ManyToOne(fetch = FetchType.EAGER)
 	@JoinColumn(name = "trade_type_id")
 	private Item tradeType;
 	
-	@ManyToOne(fetch = FetchType.LAZY)
+	@ManyToOne(fetch = FetchType.EAGER)
 	@JoinColumn(name = "position_type_id")
 	private Item positionType;
 	
@@ -54,7 +54,7 @@ public class DerivativeTransaction implements Serializable, BaseEntity {
 	@Column(name = "trade_date")
 	private Date tradeDate;
 	
-	@ManyToOne(fetch = FetchType.LAZY)
+	@ManyToOne(fetch = FetchType.EAGER)
 	@JoinColumn(name = "account_id")
 	private DerivativeAccount derivativeAccount;
 

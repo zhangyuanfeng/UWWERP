@@ -430,6 +430,7 @@ public class DerivativeTransactionExcelView extends CustomComponent implements B
 				depositAmountValue.setValidationVisible(true);
 				
 				save.setEnabled(true);
+				return;
 			}
 			
 			DerivativeBalance derivativeBalance = new DerivativeBalance();
