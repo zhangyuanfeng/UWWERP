@@ -36,8 +36,9 @@ import com.bpt.util.FtpFileReceiver;
 import com.bpt.util.NumberUtils;
 import com.bpt.util.StringUtils;
 
-@Component
-@Scope("prototype")
+//因为名称冲突暂且去掉
+//@Component
+//@Scope("prototype")
 public class TsiSwapExcelHandler {
 
 	@Autowired
@@ -132,8 +133,7 @@ public class TsiSwapExcelHandler {
 		Map<Integer, HashMap<String, String>> map = new HashMap<Integer, HashMap<String, String>>();
 
 		// 所有的字段信息
-		HashMap<String, HashMap<String, String>> property = bptSettings
-				.getExcelTitlePropertyByClassName("TSISwap");
+		HashMap<String, HashMap<String, String>> property = bptSettings.getExcelTitlePropertyByClassName("TSISwap");
 		HashMap<String, String> title = bptSettings.getExcelTitleMapByClassName("TSISwap");
 
 		// 获取列头所在的行
@@ -201,10 +201,10 @@ public class TsiSwapExcelHandler {
 
 	private TSISwap buildTSISwap(Map<Integer, HashMap<String, String>> columnMap, Row row) {
 		TSISwap marketElement = new TSISwap();
-		
+
 		Map<Integer, HashMap<String, String>> map = new HashMap<Integer, HashMap<String, String>>();
 		map.putAll(columnMap);
-		
+
 		// 解析提示
 		StringBuffer prompt = new StringBuffer();
 
@@ -244,24 +244,26 @@ public class TsiSwapExcelHandler {
 				prompt.append(tmp);
 			}
 		}
-		
-		for (HashMap<String, String> tmp :map.values()) {
+
+		for (HashMap<String, String> tmp : map.values()) {
 			if (tmp.get("isNeed").equals("Y")) {
 				switch (tmp.get("name")) {
 				case "value":
-					prompt.append("The Index Value can not be empty.").append("##");;
+					prompt.append("The Index Value can not be empty.").append("##");
+					;
 					break;
 				case "date":
-					prompt.append("The Date can not be empty.").append("##");;
+					prompt.append("The Date can not be empty.").append("##");
+					;
 					break;
 				default:
 					break;
 				}
 			}
 		}
-		
+
 		marketElement.setResult(prompt.toString());
-		
+
 		return marketElement;
 	}
 

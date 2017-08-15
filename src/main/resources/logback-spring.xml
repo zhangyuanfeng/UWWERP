@@ -30,19 +30,29 @@
 
 		<layout class="ch.qos.logback.classic.PatternLayout">
 			<Pattern>
-				%d{yyyy-MM-dd HH:mm:ss.SSS} %-5level [%thread] %logger{36} :%msg%n
+				%d{yyyy-MM-dd HH:mm:ss.SSS} %-5level [%thread] %logger{36}
+				:%msg%n
 			</Pattern>
 		</layout>
 	</appender>
 
-	<!-- <root level="DEBUG" >
+	<!-- <root level="DEBUG" > <appender-ref ref="console" /> <appender-ref 
+		ref="file" /> </root> -->
+
+	<!-- 下面是针对不同路径下，拦截不同级别的日志 -->
+	<logger name="com.bpt" level="DEBUG" additivity="false">
 		<appender-ref ref="console" />
 		<appender-ref ref="file" />
-	</root> -->
-	
-	<logger name="com.bpt" level="DEBUG" additivity="false">
-        <appender-ref ref="console"/>
-        <appender-ref ref="file" />
-    </logger>
+	</logger>
+
+	<logger name="org.springframework" level="ERROR" additivity="false">
+		<appender-ref ref="console" />
+		<appender-ref ref="file" />
+	</logger>
+
+	<logger name="org.hibernate" level="ERROR" additivity="false">
+		<appender-ref ref="console" />
+		<appender-ref ref="file" />
+	</logger>
 
 </configuration>
