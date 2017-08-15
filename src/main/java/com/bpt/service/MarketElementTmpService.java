@@ -16,6 +16,8 @@ import java.util.Map;
 import org.activiti.engine.FormService;
 import org.activiti.engine.RepositoryService;
 import org.activiti.engine.repository.ProcessDefinition;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
@@ -54,6 +56,8 @@ public class MarketElementTmpService {
 	private MarketElementTmpService marketElementTmpService;
 	@Autowired
 	private UserService userService;
+	
+	private final Logger logger = LoggerFactory.getLogger(MarketElementTmpService.class);
 
 	public MarketElementTmp findById(int id) {
 		return marketElementTmpRepository.findById(id);
@@ -291,7 +295,7 @@ public class MarketElementTmpService {
 	// 每天早上10点运行一次
 	@Scheduled(cron = "0 0 10 * * ?")
 	private void uploadTask() {
-		System.out.println("MarketElementUploadService Start....");
+		logger.info("MarketElementUploadService Start....");
 
 		// 根据指定路径读取文件列表
 		List<File> files = getFileList();
@@ -322,7 +326,7 @@ public class MarketElementTmpService {
 		if (user != null) {
 			marketElementTmpService.autoalculation(user);
 		}
-		System.out.println("MarketElementUploadService End....");
+		logger.info("MarketElementUploadService End....");
 	}
 
 	private List<File> getFileList() {

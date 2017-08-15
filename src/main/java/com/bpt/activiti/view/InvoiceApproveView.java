@@ -15,6 +15,7 @@ import org.springframework.context.ApplicationContext;
 import org.springframework.stereotype.Component;
 
 import com.bpt.configure.FtpSource;
+import com.bpt.entity.BLDDMapping;
 import com.bpt.entity.Company;
 import com.bpt.entity.Contract;
 import com.bpt.entity.ContractCost;
@@ -22,14 +23,19 @@ import com.bpt.entity.ContractEventFile;
 import com.bpt.entity.ContractInvoice;
 import com.bpt.entity.ContractInvoiceDetail;
 import com.bpt.entity.ContractInvoiceOffset;
+import com.bpt.entity.ContractPayment;
 import com.bpt.entity.ContractShipmentEvent;
 import com.bpt.entity.Contractresource;
+import com.bpt.entity.Ladingbill;
 import com.bpt.entity.Letterofcredit;
+import com.bpt.service.BLDDMappingService;
+import com.bpt.service.BillLadingService;
 import com.bpt.service.ContractCostService;
 import com.bpt.service.ContractEventFileService;
 import com.bpt.service.ContractInvoiceDetailService;
 import com.bpt.service.ContractInvoiceOffsetService;
 import com.bpt.service.ContractInvoiceService;
+import com.bpt.service.ContractPaymentDetailService;
 import com.bpt.service.ContractShipmentEventService;
 import com.bpt.service.LCResourceService;
 import com.bpt.ui.view.physical.Contract.BrowContractDetailWindow;
@@ -84,7 +90,7 @@ public class InvoiceApproveView extends CustomComponent implements LinkInvoiceSe
 	private Label paymentRoleValue;
 	private Label costAmountValue;
 	private Label lcAmountValue;
-	
+
 	private Label percentageValue;
 	// private ItemService itemService;
 
@@ -94,8 +100,10 @@ public class InvoiceApproveView extends CustomComponent implements LinkInvoiceSe
 	private ContractInvoiceOffsetService contractInvoiceOffsetService;
 	private ContractEventFileService contractEventFileService;
 	private ContractInvoiceService contractInvoiceService;
-
+	private ContractPaymentDetailService contractPaymentDetailService;
 	private ContractCostService contractCostService;
+	private BillLadingService blService;
+	private BLDDMappingService blDDMappingService;
 
 	private ApplicationContext context;
 
@@ -134,10 +142,13 @@ public class InvoiceApproveView extends CustomComponent implements LinkInvoiceSe
 		contractInvoiceDetailService = context.getBean(ContractInvoiceDetailService.class);
 		contractInvoiceOffsetService = context.getBean(ContractInvoiceOffsetService.class);
 		contractCostService = context.getBean(ContractCostService.class);
+		blService = context.getBean(BillLadingService.class);
+		blDDMappingService = context.getBean(BLDDMappingService.class);
 		
 		contractEventFileService = context.getBean(ContractEventFileService.class);
 		lcResourceService = context.getBean(LCResourceService.class);
 		contractInvoiceService = context.getBean(ContractInvoiceService.class);
+		contractPaymentDetailService = context.getBean(ContractPaymentDetailService.class);
 
 		VerticalLayout mainLayout = new VerticalLayout();
 		mainLayout.addStyleName("erp-p-15 erp-componentAutoHeight erp-scrollable-y");
@@ -220,8 +231,6 @@ public class InvoiceApproveView extends CustomComponent implements LinkInvoiceSe
 		gridLayout.addComponent(InvoiceType, 4, 0);
 		gridLayout.addComponent(InvoiceTypeValue, 5, 0);
 
-
-
 		Label Amount = new Label(StringConstants.AMOUNT);
 		Amount.addStyleName("erp-control-label");
 		gridLayout.addComponent(Amount, 0, 1);
@@ -242,15 +251,13 @@ public class InvoiceApproveView extends CustomComponent implements LinkInvoiceSe
 		StatusValue = new Label();
 		StatusValue.addStyleName("erp-form-control");
 		gridLayout.addComponent(StatusValue, 5, 1);
-		
+
 		Label percentageLabel = new Label(StringConstants.Percentage);
 		percentageLabel.addStyleName("erp-control-label");
 		gridLayout.addComponent(percentageLabel, 0, 2);
 		percentageValue = new Label();
 		percentageValue.addStyleName("erp-form-control");
 		gridLayout.addComponent(percentageValue, 1, 2);
-
-	
 
 		Label detail = new Label(StringConstants.Detail);
 		detail.addStyleName("erp-control-label");
@@ -276,21 +283,21 @@ public class InvoiceApproveView extends CustomComponent implements LinkInvoiceSe
 		gridLayout.addComponent(costAmountValue, 1, 3);
 
 		mainLayout.addComponents(gridLayout);
-		
+
 		Label lcAmount = new Label(StringConstants.LC_Balance_Amount);
 		lcAmount.addStyleName("erp-control-label");
 		gridLayout.addComponent(lcAmount, 2, 3);
 		lcAmountValue = new Label();
 		lcAmountValue.addStyleName("erp-form-control");
 		gridLayout.addComponent(lcAmountValue, 3, 3);
-		
+
 		Label InvoiceDate = new Label(StringConstants.INVOICE_DATE);
 		InvoiceDate.addStyleName("erp-control-label");
 		InvoiceDateValue = new Label();
 		InvoiceDateValue.addStyleName("erp-form-control");
 		gridLayout.addComponent(InvoiceDate, 4, 3);
 		gridLayout.addComponent(InvoiceDateValue, 5, 3);
-		
+
 		Label costDetail = new Label(StringConstants.Cost_Detail);
 		mainLayout.addComponents(costDetail);
 
@@ -302,6 +309,7 @@ public class InvoiceApproveView extends CustomComponent implements LinkInvoiceSe
 		table.setColumnHeader("costType", StringConstants.Cost_Type);
 		table.setColumnHeader("paymentRole", StringConstants.Payment_Role);
 		table.setColumnHeader("counterParty", StringConstants.COUNTER_PARTY);
+		table.setColumnHeader("dischargePort", StringConstants.Dischange_Port);
 		table.setColumnHeader("costDetail", StringConstants.Cost_Detail);
 		table.setColumnHeader("amount", StringConstants.Total_Amount);
 		table.setColumnHeader("balAmount", StringConstants.Bal_Amount);
@@ -314,6 +322,7 @@ public class InvoiceApproveView extends CustomComponent implements LinkInvoiceSe
 		table.addContainerProperty("costType", Label.class, null);
 		table.addContainerProperty("paymentRole", Label.class, null);
 		table.addContainerProperty("counterParty", Label.class, null);
+		table.addContainerProperty("dischargePort", Label.class, null);
 		table.addContainerProperty("costDetail", Label.class, null);
 		table.addContainerProperty("balAmount", Label.class, null);
 		table.addContainerProperty("amount", Label.class, null);
@@ -322,8 +331,10 @@ public class InvoiceApproveView extends CustomComponent implements LinkInvoiceSe
 		table.addContainerProperty("currency", Label.class, null);
 		table.addContainerProperty("costId", AbstractComponent.class, null);
 
-		table.setVisibleColumns("contractRef", "resrouceRef", "costId", "costType", "counterParty", "costDetail",
-				"paymentRole", "amount", "balAmount",  "unitPrice", "payAmount", "currency");
+
+		table.setVisibleColumns("contractRef", "resrouceRef", "costId", "costType", "counterParty", "dischargePort", 
+				"costDetail", "paymentRole", "amount", "balAmount",  "unitPrice", "payAmount", "currency");
+
 		table.setWidth("100%");
 		mainLayout.addComponent(table);
 
@@ -374,6 +385,8 @@ public class InvoiceApproveView extends CustomComponent implements LinkInvoiceSe
 		linkInvoiceTable.setColumnHeader("counterParty", StringConstants.COUNTER_PARTY);
 		linkInvoiceTable.setColumnHeader("paymentRole", StringConstants.Payment_Role);
 		linkInvoiceTable.setColumnHeader("status", StringConstants.STATUS);
+		linkInvoiceTable.setColumnHeader("paymentStatus", StringConstants.PAYMENT_STATUS);
+
 		linkInvoiceTable.setColumnHeader("amount", StringConstants.AMOUNT);
 		linkInvoiceTable.setColumnHeader("offsetamount", StringConstants.AMOUNT);
 		linkInvoiceTable.setColumnHeader("currency", StringConstants.Currency);
@@ -417,6 +430,19 @@ public class InvoiceApproveView extends CustomComponent implements LinkInvoiceSe
 				if (contractInvoice.getInvoiceStatusId() == null)
 					return null;
 				return new Label(contractInvoice.getInvoiceStatusId().getName());
+			}
+		});
+
+		linkInvoiceTable.addGeneratedColumn("paymentStatus", new ColumnGenerator() {
+
+			@Override
+			public Object generateCell(Table source, Object itemId, Object columnId) {
+				ContractInvoice contractInvoice = ((ContractInvoiceOffset) itemId).getLinkContractInvoice();
+				ContractPayment contractPayment = contractPaymentDetailService
+						.findCompletedPaymentByInvoice(contractInvoice);
+				if (contractPayment != null)
+					return contractPayment.getPaymentStatus().getName();
+				return null;
 			}
 		});
 		linkInvoiceTable.addGeneratedColumn("amount", new ColumnGenerator() {
@@ -464,8 +490,8 @@ public class InvoiceApproveView extends CustomComponent implements LinkInvoiceSe
 			}
 		});
 
-		linkInvoiceTable.setVisibleColumns("invoiceRef", "counterParty", "paymentRole", "status", "amount",
-				"offsetamount", "currency", "detail");
+		linkInvoiceTable.setVisibleColumns("invoiceRef", "counterParty", "paymentRole", "status", "paymentStatus",
+				"amount", "offsetamount", "currency", "detail");
 		return linkInvoiceTable;
 	}
 
@@ -619,7 +645,7 @@ public class InvoiceApproveView extends CustomComponent implements LinkInvoiceSe
 
 			Label paymentRole = new Label(
 					contractCost.getPaymentRole() == null ? "" : contractCost.getPaymentRole().getName());
-
+			
 			Label counterParty = new Label(contractCost.getCompany().getCompanyCode());
 
 			BigDecimal amtValue = contractCost.getAmount() == null ? new BigDecimal(0) : contractCost.getAmount();
@@ -638,7 +664,6 @@ public class InvoiceApproveView extends CustomComponent implements LinkInvoiceSe
 			}
 
 			Label amount = new Label(df.format(amtValue));
-
 
 			BigDecimal bal = contractCost.getAmount()
 					.subtract(contractInvoiceDetailService.findTotalInvoiceAmountByContractCost(contractCost));
@@ -678,21 +703,36 @@ public class InvoiceApproveView extends CustomComponent implements LinkInvoiceSe
 
 			Button remove = new Button("Remove");
 			remove.addClickListener(new RowDeleteListener(new Integer(j)));
+			
+			Label disPort = new Label();
+			Ladingbill bl = blService.findByContractCost(contractCost);
+			if (bl != null) {
+				StringBuffer sb = new StringBuffer();
+				List<BLDDMapping> mappings = blDDMappingService.findByBl(bl);
+				for (BLDDMapping map : mappings) {
+					if (map.getDisportDeclaration() != null && map.getDisportDeclaration().getPort() != null) {
+						sb.append(sb.length() == 0 ? "" : ",")
+						.append(map.getDisportDeclaration().getPort().getName());
+					}
+				}
+				
+				disPort.setValue(sb.toString());
+			}
 
-			Object[] linesTypical = new Object[12];
+			Object[] linesTypical = new Object[13];
 			linesTypical[0] = contractRef;
 			linesTypical[1] = resourceRef;
 			linesTypical[2] = costId;
 			linesTypical[3] = costType;
-			linesTypical[5] = costDetail;
 			linesTypical[4] = counterParty;
-			// linesTypical[5] = costDetail;
-			linesTypical[6] = paymentRole;
-			linesTypical[7] = amount;
-			linesTypical[8] = balAmount;
-			linesTypical[9] = unitPrice;
-			linesTypical[10] = payAmount;
-			linesTypical[11] = currency;
+			linesTypical[5] = disPort;
+			linesTypical[6] = costDetail;
+			linesTypical[7] = paymentRole;
+			linesTypical[8] = amount;
+			linesTypical[9] = balAmount;
+			linesTypical[10] = unitPrice;
+			linesTypical[11] = payAmount;
+			linesTypical[12] = currency;
 
 			table.addItem(linesTypical, new Integer(j));
 			j++;
@@ -739,33 +779,33 @@ public class InvoiceApproveView extends CustomComponent implements LinkInvoiceSe
 		costAmountValue.setValue(df.format(costAmt));
 
 		contractEventFileContainer.removeAllItems();
-		
+
 		List<ContractEventFile> contractEventFiles = new Vector<>();
-		
-		if(contractInvoiceService.isLcInovice(contractInvoice)){
+
+		if (contractInvoiceService.isLcInovice(contractInvoice)) {
 			lcAmountValue.setValue(df.format(contractInvoiceService.findContractBLBalance(contractInvoice)));
-		}else{
+		} else {
 			lcAmountValue.setValue("N.A");
 		}
-		
+
 		contractEventFileContainer.removeAllItems();
 		contractEventFileContainer
 				.addAll(contractEventFileService.findByEventLinkTypeAndEventLinkId("Invoice", contractInvoice.getId()));
 		List<Letterofcredit> lcs = lcResourceService.findLCByContract(contract);
 		for (Letterofcredit lc : lcs) {
-			List<ContractEventFile> files = contractEventFileService
-					.findByEventLinkTypeAndEventLinkId("LC", lc.getId());
-			
+			List<ContractEventFile> files = contractEventFileService.findByEventLinkTypeAndEventLinkId("LC",
+					lc.getId());
+
 			contractEventFiles.addAll(files);
 		}
-		
+
 		List<ContractShipmentEvent> contractShipmentEvents = contractShipmentEventService.findByContract(contract);
 		for (ContractShipmentEvent event : contractShipmentEvents) {
 			Set<ContractEventFile> files = contractEventFileService.findByContractShipmentEvent(event);
-			
+
 			contractEventFiles.addAll(files);
 		}
-		
+
 		contractEventFileContainer.addAll(contractEventFiles);
 
 		downloadLayout.removeAllComponents();
@@ -788,7 +828,7 @@ public class InvoiceApproveView extends CustomComponent implements LinkInvoiceSe
 			}
 
 			StreamSourceAsExcelTemplate excelTemplate = context.getBean(StreamSourceAsExcelTemplate.class);
-			
+
 			int invoiceType = contractInvoice.getInvoiceType().getId().intValue();
 			if (invoiceType == ItemEnum.getInstance().INV_TYPE_ADVANCE.getId()) {
 				InvoiceADApprove ADpprove = context.getBean(InvoiceADApprove.class);
@@ -830,13 +870,15 @@ public class InvoiceApproveView extends CustomComponent implements LinkInvoiceSe
 				InvoicePAApprove fAApprove = context.getBean(InvoicePAApprove.class);
 				// 根据合同数据以及模板文件，进行初始化
 				excelTemplate.initData(fAApprove.getConfig(contractInvoice), "Invoice_PA_Approve.xlsx");
-				DownloaderUtil fAApproveDownloader = new DownloaderUtil(excelTemplate, invoiceRef + "Invoice_PA_Approve.xlsx");
+				DownloaderUtil fAApproveDownloader = new DownloaderUtil(excelTemplate,
+						invoiceRef + "Invoice_PA_Approve.xlsx");
 				fAApproveDownloader.extend(downloadBtn);
 			} else if (invoiceType == ItemEnum.getInstance().INV_TYPE_COMMERCIAL_INVOICE.getId()) {
 				InvoiceCIpprove cIApprove = context.getBean(InvoiceCIpprove.class);
 				// 根据合同数据以及模板文件，进行初始化
 				excelTemplate.initData(cIApprove.getConfig(contractInvoice), "Invoice_CI_Approve.xlsx");
-				DownloaderUtil cIApproveDownloader = new DownloaderUtil(excelTemplate, invoiceRef + "Invoice_CI_Approve.xlsx");
+				DownloaderUtil cIApproveDownloader = new DownloaderUtil(excelTemplate,
+						invoiceRef + "Invoice_CI_Approve.xlsx");
 				cIApproveDownloader.extend(downloadBtn);
 			}
 		}
@@ -1056,7 +1098,7 @@ public class InvoiceApproveView extends CustomComponent implements LinkInvoiceSe
 			public Object generateCell(Table source, Object itemId, Object columnId) {
 				ContractEventFile contractEventFile = (ContractEventFile) itemId;
 
-				if (contractEventFile.getContractShipmentEvent() == null 
+				if (contractEventFile.getContractShipmentEvent() == null
 						|| contractEventFile.getContractShipmentEvent().getEventId() == null)
 					return "";
 				else

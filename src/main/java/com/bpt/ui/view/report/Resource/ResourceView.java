@@ -1,13 +1,13 @@
 package com.bpt.ui.view.report.Resource;
 
 import java.math.BigDecimal;
-import java.sql.Date;
+import java.util.Date;
 import java.sql.Timestamp;
+import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 
 import javax.annotation.PostConstruct;
@@ -33,13 +33,12 @@ import com.vaadin.spring.annotation.SpringView;
 import com.vaadin.spring.annotation.UIScope;
 import com.vaadin.ui.Alignment;
 import com.vaadin.ui.Button;
-import com.vaadin.ui.Component;
 import com.vaadin.ui.CustomComponent;
+import com.vaadin.ui.CustomTable;
 import com.vaadin.ui.HorizontalLayout;
-import com.vaadin.ui.TabSheet;
 import com.vaadin.ui.VerticalLayout;
 import com.vaadin.ui.CustomTable.RowHeaderMode;
-import com.vaadin.ui.themes.Reindeer;
+import com.vaadin.ui.CustomTable.ColumnGenerator;
 
 @UIScope
 @SpringView(name = ResourceView.RESOURCE_VIEW)
@@ -89,13 +88,15 @@ public class ResourceView extends CustomComponent implements BaseView {
 	 * 给过滤器传参
 	 */
 	private List<String> filterItems = new ArrayList<String>();
+	
+	private IndexedContainer cont;
 
 	@PostConstruct
 	public void OperationView() {
 		// 查询处理数据
 		ProcessingData(StringConstants.Resource_Report_Query);
 
-		setLocale(new Locale("ENGLISH"));
+//		setLocale(new Locale("ENGLISH"));
 		VerticalLayout mainLayout = new VerticalLayout();
 		mainLayout.setMargin(new MarginInfo(true, false, false, false));
 		mainLayout.setSizeFull();
@@ -237,8 +238,21 @@ public class ResourceView extends CustomComponent implements BaseView {
 				filterTable.setColumnHeader(key.toString(), headerEndatas.get(key.toString()).toString());
 
 		}
-		
-		
+		//格式化ISSUE_DATE日期
+		SimpleDateFormat formatter = new SimpleDateFormat("yyyy-MM-dd");
+		filterTable.addGeneratedColumn("ISSUE_DATE", new ColumnGenerator() {
+			@Override
+			public Object generateCell(CustomTable source, Object itemId, Object columnId) {
+				
+				Object d=cont.getContainerProperty(itemId, columnId).getValue();
+				if(d!=null){
+					Date elementData = (Date) d;
+					return formatter.format(elementData);
+				}else{
+					return "";
+				}
+			}
+		});
 		
 		return filterTable;
 	}
@@ -250,7 +264,7 @@ public class ResourceView extends CustomComponent implements BaseView {
 	 */
 	@SuppressWarnings("unchecked")
 	private Container buildContainer() {
-		IndexedContainer cont = new IndexedContainer();
+		cont = new IndexedContainer();
 		// 列名List
 		List<String> tabs = new ArrayList<String>();
 		// 处理列名Map
@@ -267,6 +281,7 @@ public class ResourceView extends CustomComponent implements BaseView {
 			}
 			tabs.add(key.toString());
 		}
+		List<Object> tempMap=new ArrayList<Object>();
 		if (datas != null && datas.size() > 0) {
 			int i = 0;
 			for (Map<String, Object> dMap : datas) {
@@ -281,8 +296,12 @@ public class ResourceView extends CustomComponent implements BaseView {
 				// 遍历BUYTOSELL数据
 				for (Map<String, Object> eMap : sellDatas) {
 					if (dMap.get("ID").equals(eMap.get("s_cpidTocsid"))) {
+						if(tempMap.contains(dMap.get("ID"))){
+							dMap.put("IMPORT_QTY", null);
+						}
 						dMap.putAll(eMap);
 						removeList(sellDatas, eMap);
+						tempMap.add(dMap.get("ID"));
 						break;
 					}
 				}
@@ -302,7 +321,7 @@ public class ResourceView extends CustomComponent implements BaseView {
 									|| dMap.get(cp) instanceof BigDecimal) {
 								cont.getContainerProperty(i, cp).setValue(new BigDecimal(dMap.get(cp).toString()));
 							} else if (dMap.get(cp) instanceof Timestamp) {
-								Date d = new Date(((Timestamp) dMap.get(cp)).getTime());
+								java.sql.Date d = new java.sql.Date(((Timestamp) dMap.get(cp)).getTime());
 								cont.getContainerProperty(i, cp).setValue(d);
 							} else if (dMap.get(cp) instanceof Date) {
 								cont.getContainerProperty(i, cp).setValue(dMap.get(cp));

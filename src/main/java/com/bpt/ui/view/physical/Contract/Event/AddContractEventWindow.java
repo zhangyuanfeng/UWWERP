@@ -13,6 +13,8 @@ import java.util.StringTokenizer;
 import java.util.UUID;
 import java.util.Vector;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 
@@ -124,6 +126,8 @@ public class AddContractEventWindow extends Window {
 
 	// 可能的事件集合
 	private List<ContractShipmentEvent> contractShipmentEvents = new ArrayList<>();
+	
+	private final Logger logger = LoggerFactory.getLogger(AddContractEventWindow.class);
 
 	public AddContractEventWindow(@Autowired ApplicationContext context) {
 		super();
@@ -266,7 +270,7 @@ public class AddContractEventWindow extends Window {
 					contractEventFileList.add(contractEventFile);
 					contractEventFileContainer.removeAllItems();
 					contractEventFileContainer.addAll(contractEventFileList);
-					System.out.println(
+					logger.debug(
 							contractEventFile.getFileName() + "上传成功！更名为:->" + contractEventFile.getFileLocation());
 				} else {
 					NotificationUtil.error("Please select the correct file upload ");
@@ -947,7 +951,7 @@ public class AddContractEventWindow extends Window {
 							if (bLDDMapping.getDisportDeclaration() == null)
 								continue;
 							
-							componentName = bl.getBlRef() + "|Actual Results|";
+							componentName = bLDDMapping.getBl().getBlRef() + "|Actual Results|";
 							if (bLDDMapping.getDisportDeclaration().getPort() != null)
 								componentName += StringUtils.ObjectToString(bLDDMapping.getDisportDeclaration().getPort().getName());
 							
@@ -976,12 +980,13 @@ public class AddContractEventWindow extends Window {
 							
 							nullDD = false;
 							
-							componentName = bl.getBlRef() + "|Actual Results|";
+							componentName = bLDDMapping.getBl().getBlRef() + "|Actual Results|";
 							if (bLDDMapping.getDisportDeclaration().getPort() != null)
 								componentName += StringUtils.ObjectToString(bLDDMapping.getDisportDeclaration().getPort().getName());
 							
 							component.setComponentValueStage(componentName);
 							component.setDisportDeclaration(bLDDMapping.getDisportDeclaration());
+							component.setBl(bLDDMapping.getBl());
 							
 							name += bLDDMapping.getDisportDeclaration().getId();
 							

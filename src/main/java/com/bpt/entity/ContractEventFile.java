@@ -46,14 +46,17 @@ public class ContractEventFile implements Serializable, BaseEntity {
 	private Date uploadTime;
 
 	@ManyToOne(fetch = FetchType.EAGER)
-	@JoinColumn(name="upload_user")
+	@JoinColumn(name = "upload_user")
 	private User upLoadUser;
-	
+
 	@ManyToOne(fetch = FetchType.EAGER)
-	@JoinColumn(name="attachment_type")
+	@JoinColumn(name = "attachment_type")
 	private Item attachmentType;
-	
-	
+
+	@ManyToOne(fetch = FetchType.EAGER)
+	@JoinColumn(name = "status_id")
+	private Item status;
+
 	public ContractEventFile() {
 	}
 
@@ -129,6 +132,14 @@ public class ContractEventFile implements Serializable, BaseEntity {
 		this.attachmentType = attachmentType;
 	}
 
+	public Item getStatus() {
+		return status;
+	}
+
+	public void setStatus(Item status) {
+		this.status = status;
+	}
+
 	@Override
 	public boolean equals(Object obj) {
 		if (this == obj)
@@ -150,11 +161,9 @@ public class ContractEventFile implements Serializable, BaseEntity {
 		return upLoadUser;
 	}
 
-
 	public void setUpLoadUser(User upLoadUser) {
 		this.upLoadUser = upLoadUser;
 	}
-
 
 	@Override
 	public boolean entityEqual(Object obj) {
@@ -204,6 +213,16 @@ public class ContractEventFile implements Serializable, BaseEntity {
 			if (other.uploadTime != null)
 				return false;
 		} else if (!uploadTime.equals(other.uploadTime))
+			return false;
+		if (status == null) {
+			if (other.status != null)
+				return false;
+		} else if (!status.equals(other.status))
+			return false;
+		if (attachmentType == null) {
+			if (other.attachmentType != null)
+				return false;
+		} else if (!attachmentType.equals(other.attachmentType))
 			return false;
 		return true;
 	}

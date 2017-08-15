@@ -390,7 +390,7 @@ public class ContractInvoiceView extends CustomComponent implements View, Invoic
 		List<ContractInvoice> newInvoices = new ArrayList<>();
 		
 		newInvoices.addAll(invoices.stream().filter(
-				(e) -> !e.getInvoiceStatusId().getId().equals(ItemEnum.getInstance().INVOICE_STATUS_CANCEL.getId()))
+				(e) -> !e.getInvoiceStatusId().getId().equals(ItemEnum.getInstance().INV_STATUS_Cancel.getId()))
 				.sorted(new Comparator<ContractInvoice>() {
 					@Override
 					public int compare(ContractInvoice o1, ContractInvoice o2) {
@@ -399,7 +399,7 @@ public class ContractInvoiceView extends CustomComponent implements View, Invoic
 				}).collect(Collectors.toList()));
 		
 		newInvoices.addAll(invoices.stream().filter(
-				(e) -> e.getInvoiceStatusId().getId().equals(ItemEnum.getInstance().INVOICE_STATUS_CANCEL.getId()))
+				(e) -> e.getInvoiceStatusId().getId().equals(ItemEnum.getInstance().INV_STATUS_Cancel.getId()))
 				.collect(Collectors.toList()));
 		return newInvoices;
 	}

@@ -82,6 +82,7 @@ import com.bpt.util.NumberUtils;
 import com.bpt.util.ObjectUtils;
 import com.bpt.util.StringUtils;
 import com.constant.ItemConstants;
+import com.constant.ItemEnum;
 import com.constant.StringConstants;
 import com.vaadin.data.Validator.InvalidValueException;
 import com.vaadin.data.util.BeanItemContainer;
@@ -167,11 +168,11 @@ public class ContractDetailMainView extends CustomComponent {
 	private ResourceComponentPenaltyService resourceComponentPenaltyService;
 
 	private ContractShipmentEventService contractShipmentEventService;
-	
+
 	private CompanyDepartmentService companyDepartmentService;
-	
+
 	private PriceIndexService priceComponentService;
-	
+
 	private LongTermContractService longTermContractService;
 
 	private VerticalLayout commodityLayout;
@@ -316,7 +317,7 @@ public class ContractDetailMainView extends CustomComponent {
 		contractInvoiceService = context.getBean(ContractInvoiceService.class);
 		contractPaymentService = context.getBean(ContractPaymentService.class);
 		resourceComponentPenaltyService = context.getBean(ResourceComponentPenaltyService.class);
-		
+
 		longTermContractService = context.getBean(LongTermContractService.class);
 
 		setCaption(StringConstants.Main);
@@ -373,6 +374,7 @@ public class ContractDetailMainView extends CustomComponent {
 		table.setContainerDataSource(contractEventFileContainer);
 		table.setColumnHeader("fileName", StringConstants.FILE_NAME);
 		table.setColumnHeader("attachmentType", StringConstants.Attachment_Type);
+		table.setColumnHeader("status", StringConstants.STATUS);
 		table.setColumnHeader("upLoadUser", StringConstants.UpLoad_User);
 		table.setColumnHeader("uploadTime", StringConstants.File_Upload_Time);
 		table.setColumnHeader("action", StringConstants.ACTION);
@@ -420,6 +422,16 @@ public class ContractDetailMainView extends CustomComponent {
 			}
 		});
 
+		table.addGeneratedColumn("status", new ColumnGenerator() {
+			@Override
+			public Object generateCell(Table source, Object itemId, Object columnId) {
+				ContractEventFile contractEventFile = (ContractEventFile) itemId;
+				if (contractEventFile.getStatus() != null)
+					return new Label(contractEventFile.getStatus().getName());
+				return null;
+			}
+		});
+
 		table.addGeneratedColumn("action", new ColumnGenerator() {
 			@Override
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
@@ -439,7 +451,33 @@ public class ContractDetailMainView extends CustomComponent {
 					// 删除的弹窗
 					UI.getCurrent().addWindow(buildDeleteFileMessageBox(contractEventFile));
 				});
-				operationLayout.addComponents(downloadButton, deleteBtn);
+				Button switchValid = new Button();
+				if (contractEventFile.getStatus().getId() == ItemEnum.getInstance().ATTACHMENT_STATUS_VALID.getId()) {
+					switchValid.setCaption(StringConstants.TO_INVALID);
+				} else if (contractEventFile.getStatus().getId() == ItemEnum.getInstance().ATTACHMENT_STATUS_INVALID
+						.getId()) {
+					switchValid.setCaption(StringConstants.TO_VALID);
+				}
+
+				switchValid.addClickListener((e) -> {
+					if (contractEventFile.getStatus().getId() == ItemEnum.getInstance().ATTACHMENT_STATUS_VALID
+							.getId()) {
+						contractEventFile.setStatus(ItemEnum.getInstance().ATTACHMENT_STATUS_INVALID.getItem());
+
+					} else if (contractEventFile.getStatus().getId() == ItemEnum.getInstance().ATTACHMENT_STATUS_INVALID
+							.getId()) {
+						contractEventFile.setStatus(ItemEnum.getInstance().ATTACHMENT_STATUS_VALID.getItem());
+					}
+					contractEventFileService.save(contractEventFile);
+					table.refreshRowCache();
+				});
+
+				Button toInValid = new Button(StringConstants.TO_INVALID);
+				toInValid.addClickListener((e) -> {
+
+				});
+
+				operationLayout.addComponents(downloadButton, deleteBtn, switchValid);
 
 				// 只有草稿或者拒绝的合同状态能够删除附件，其他时候只能下载
 				if (contractEventFile.getContractShipmentEvent().getContract().getStatusId()
@@ -447,8 +485,10 @@ public class ContractDetailMainView extends CustomComponent {
 						|| contractEventFile.getContractShipmentEvent().getContract().getStatusId()
 								.getId() == ItemConstants.CONTRACT_STATUS_ContractRejected) {
 					deleteBtn.setVisible(true);
+					switchValid.setVisible(false);
 				} else {
 					deleteBtn.setVisible(false);
+					switchValid.setVisible(true);
 				}
 
 				if (contractEventFile.getContractShipmentEvent().getContract().getStatusId()
@@ -459,7 +499,7 @@ public class ContractDetailMainView extends CustomComponent {
 			}
 		});
 
-		table.setVisibleColumns("fileName", "attachmentType", "upLoadUser", "uploadTime", "action");
+		table.setVisibleColumns("fileName", "attachmentType", "status", "upLoadUser", "uploadTime", "action");
 
 		rightlayout.addComponents(filename, upload, table);
 
@@ -671,7 +711,7 @@ public class ContractDetailMainView extends CustomComponent {
 
 			List<ContractInvoice> invoiceList = contractInvoiceService.findByContract(contract);
 			if (!ObjectUtils.isEmpty(invoiceList)) {
-				
+
 				for (ContractInvoice contractInvoice : invoiceList) {
 
 					if (contractInvoice.getInvoiceStatusId() != null && (contractInvoice.getInvoiceStatusId()
@@ -779,9 +819,9 @@ public class ContractDetailMainView extends CustomComponent {
 				}
 
 			}
-			
+
 			Contract oldContract = contractService.findById(contract.getId());
-			if(oldContract.getStatusId().getId()!=contract.getStatusId().getId()){
+			if (oldContract.getStatusId().getId() != contract.getStatusId().getId()) {
 				NotificationUtil.error("Somebody has change the contract status Already. Pls Refresh and Check");
 				return;
 			}
@@ -964,43 +1004,45 @@ public class ContractDetailMainView extends CustomComponent {
 			box.close();
 			ContractStatus status = contractStatusService.findById(ItemConstants.CONTRACT_STATUS_ContractAmend);
 			ContractAmend contractAmend = new ContractAmend();
-			BeanUtils.copyProperties(contract, contractAmend,"id");
+			BeanUtils.copyProperties(contract, contractAmend, "id");
 			contractAmend.setContract(contract);
 			Integer version = contractAmendService.findMaxVersion(contract);
-			if(version == null){
+			if (version == null) {
 				version = new Integer(1);
 			} else {
-				version =new Integer(version.intValue() + 1);
+				version = new Integer(version.intValue() + 1);
 			}
 			contractAmend.setVersion(version);
 			contractAmendService.save(contractAmend);
 			contract.setStatusId(status);
 			contractService.save(contract);
-			
+
 			List<Contractresource> contractresourceList = contractresourceService.findByContract(contract);
-			for(Contractresource contractresource : contractresourceList){
+			for (Contractresource contractresource : contractresourceList) {
 				ContractresourceAmend contractresourceAmend = new ContractresourceAmend();
-				BeanUtils.copyProperties(contractresource, contractresourceAmend,"id");
+				BeanUtils.copyProperties(contractresource, contractresourceAmend, "id");
 				contractresourceAmend.setContractAmend(contractAmend);
 				contractresourceAmendService.save(contractresourceAmend);
-				
-				List<ContractResourcePrice> contractResourcePriceList = contractresourcePriceService.findByContractRresource(contractresource);
-				for(ContractResourcePrice contractResourcePrice:contractResourcePriceList){
+
+				List<ContractResourcePrice> contractResourcePriceList = contractresourcePriceService
+						.findByContractRresource(contractresource);
+				for (ContractResourcePrice contractResourcePrice : contractResourcePriceList) {
 					ContractResourcePriceAmend contractResourcePriceAmend = new ContractResourcePriceAmend();
-					BeanUtils.copyProperties(contractResourcePrice, contractResourcePriceAmend,"id");
+					BeanUtils.copyProperties(contractResourcePrice, contractResourcePriceAmend, "id");
 					contractResourcePriceAmend.setContractResourceAmend(contractresourceAmend);
 					contractResourcePriceAmendService.save(contractResourcePriceAmend);
-					
-					List<ResourcePriceQp> resourcePriceQpList = resourcePriceQPService.findByContractResourcePrice(contractResourcePrice);
-					for(ResourcePriceQp resourcePriceQp:resourcePriceQpList){
+
+					List<ResourcePriceQp> resourcePriceQpList = resourcePriceQPService
+							.findByContractResourcePrice(contractResourcePrice);
+					for (ResourcePriceQp resourcePriceQp : resourcePriceQpList) {
 						ResourcePriceQpAmend resourcePriceQpAmend = new ResourcePriceQpAmend();
-						BeanUtils.copyProperties(resourcePriceQp, resourcePriceQpAmend,"id");
+						BeanUtils.copyProperties(resourcePriceQp, resourcePriceQpAmend, "id");
 						resourcePriceQpAmend.setContractresourcePriceId(contractResourcePriceAmend.getId());
 						resourcePriceQpAmendService.save(resourcePriceQpAmend);
 					}
 				}
 			}
-					
+
 			buildEditMainInfo();
 
 		});
@@ -1088,13 +1130,13 @@ public class ContractDetailMainView extends CustomComponent {
 					.processVariableValueEquals("eventId", new Integer(contract.getId()).toString()).list();
 			boolean cancelPostFlag = true;
 			for (Task task : taskList) {
-				if(task.getName().equalsIgnoreCase("Team Leader Approve")){
+				if (task.getName().equalsIgnoreCase("Team Leader Approve")) {
 					runtimeService.messageEventReceived("cancelMessage", task.getExecutionId());
-				}else{
+				} else {
 					cancelPostFlag = false;
 				}
 			}
-			if(cancelPostFlag){
+			if (cancelPostFlag) {
 				ContractStatus cs = new ContractStatus();
 				cs.setId(ItemConstants.CONTRACT_STATUS_ContractDraft);
 				contract.setStatusId(cs);
@@ -1104,7 +1146,7 @@ public class ContractDetailMainView extends CustomComponent {
 				ContractView view = (ContractView) UI.getCurrent().getNavigator().getCurrentView();
 				cs.setStatusName("Contract Draft");
 				view.updateData(cs);
-			}else{
+			} else {
 				NotificationUtil.error("Team Leader has approval this contract. Can't cancel the approval loop.");
 			}
 
@@ -1378,9 +1420,10 @@ public class ContractDetailMainView extends CustomComponent {
 			LongTermContract.setVisible(visible);
 			longTermContractValue.setVisible(visible);
 			longTermContractValue.setRequired(visible);
-			
+
 			if (visible) {
-				//List<LongTermContract> longTermContractList = longTermContractService.findByConfirmStatus();
+				// List<LongTermContract> longTermContractList =
+				// longTermContractService.findByConfirmStatus();
 				List<LongTermContract> longTermContractList = longTermContractService.findAll();
 				longTermContractContainer.removeAllItems();
 				longTermContractContainer.addAll(longTermContractList);
@@ -1399,22 +1442,23 @@ public class ContractDetailMainView extends CustomComponent {
 		longTermContractValue.setVisible(typeValue.startsWith("LTC"));
 		longTermContractValue.setRequired(typeValue.startsWith("LTC"));
 		longTermContractValue.setRequiredError("Long Term Contract can not be null.");
-		
+
 		longTermContractContainer = new BeanItemContainer<LongTermContract>(LongTermContract.class);
 		longTermContractValue.setContainerDataSource(longTermContractContainer);
 		longTermContractValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
 		longTermContractValue.setItemCaptionPropertyId("ltContractRef");
 		longTermContractValue.setNullSelectionAllowed(false);
-		
+
 		if (contract.getContractTypeId() != null) {
 			if (contract.getContractTypeId().getName().startsWith("LTC")) {
-				//List<LongTermContract> longTermContractList = longTermContractService.findByConfirmStatus();
+				// List<LongTermContract> longTermContractList =
+				// longTermContractService.findByConfirmStatus();
 				List<LongTermContract> longTermContractList = longTermContractService.findAll();
 				longTermContractContainer.removeAllItems();
 				longTermContractContainer.addAll(longTermContractList);
 			}
-		} 
-		
+		}
+
 		longTermContractValue.setValue(contract.getLongTermContract());
 
 		longTermContractValue.addValueChangeListener(e -> {
@@ -1848,15 +1892,15 @@ public class ContractDetailMainView extends CustomComponent {
 			createDateValue.setEnabled(false);
 			contractTypeValue.setEnabled(false);
 			longTermContractValue.setEnabled(false);
-			CounterpartyRefValue.setEnabled(false);
+			CounterpartyRefValue.setEnabled(true);
 			ciqDueDateValue.setEnabled(false);
 			TraderValue.setEnabled(false);
 			TeamValue.setEnabled(false);
 			paymentDueDateLayout.setEnabled(false);
-			paymentTermsRemarksValue.setEnabled(false);
+			paymentTermsRemarksValue.setEnabled(true);
 			PaymentTermsValue.setEnabled(false);
 			// strategyValue.setEnabled(false);
-			additionalRemarksValue.setEnabled(false);
+			additionalRemarksValue.setEnabled(true);
 		} else {
 			roleValue.setEnabled(false);
 			contractDateValue.setEnabled(true);
@@ -2101,7 +2145,7 @@ public class ContractDetailMainView extends CustomComponent {
 		}
 
 		contractService.save(contract);
-		
+
 	}
 
 	// 主项Label显示的页面
@@ -2366,15 +2410,15 @@ public class ContractDetailMainView extends CustomComponent {
 		basicInfo.addComponent(OperationUser, 0, 1);
 		basicInfo.addComponent(operationUser, 1, 1);
 
-		//profitCenter
+		// profitCenter
 		Label profitCenter = new Label(StringConstants.ProfitCenter + ":");
 		profitCenter.addStyleName("erp-control-label");
 		profitCenterLabel = new Label();
 		profitCenterLabel.addStyleName("erp-form-control");
-		
+
 		basicInfo.addComponent(profitCenter, 0, 2);
 		basicInfo.addComponent(profitCenterLabel, 1, 2);
-		
+
 		basicInfo.addComponent(CostCenter, 0, 3);
 		basicInfo.addComponent(costCenter, 1, 3);
 
@@ -2509,7 +2553,7 @@ public class ContractDetailMainView extends CustomComponent {
 		regardCounterparty.setValue(null);
 		if (contract.getRegardCounterpartyId() != null) {
 			String txt = contract.getRegardCounterpartyId().getCompanyName();
-			if (amendContract != null && amendContract.getRegardCounterpartyId()!=null) {
+			if (amendContract != null && amendContract.getRegardCounterpartyId() != null) {
 				String amendTxt = amendContract.getRegardCounterpartyId().getCompanyName();
 				regardCounterparty.setValue(this.getAmend(txt, amendTxt));
 
@@ -2635,10 +2679,10 @@ public class ContractDetailMainView extends CustomComponent {
 		profitCenterLabel.setValue(null);
 		profitCenterLabel.setContentMode(ContentMode.HTML);
 
-		if (contract.getProfitCenter()!= null) {
+		if (contract.getProfitCenter() != null) {
 			profitCenterLabel.setValue(contract.getProfitCenter().getName());
 		}
-		
+
 		txt = "";
 		amendTxt = "";
 		costCenter.setValue(null);
@@ -2854,7 +2898,7 @@ public class ContractDetailMainView extends CustomComponent {
 			amendPost.setVisible(false);
 			cancelPost.setVisible(false);
 		} else if (contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractPosted
-				||contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractAmendPost){
+				|| contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractAmendPost) {
 			cancelPost.setVisible(false);
 			Edit.setVisible(false);
 			amend.setVisible(false);
@@ -2867,7 +2911,7 @@ public class ContractDetailMainView extends CustomComponent {
 			amendCancel.setVisible(false);
 			StatusFulfilled.setVisible(false);
 			StatusClosed.setVisible(false);
-		}else {
+		} else {
 			cancelPost.setVisible(false);
 			Edit.setVisible(false);
 			amend.setVisible(false);
@@ -2930,8 +2974,9 @@ public class ContractDetailMainView extends CustomComponent {
 		if (contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractAmend
 				|| contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractAmendPost
 				|| contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractAmendReject) {
-			if(amendContract!=null)
-				amendResource = contractresourceAmendService.findByContractAmendAndResourceRef(amendContract,resourceItem.getResourceRef());
+			if (amendContract != null)
+				amendResource = contractresourceAmendService.findByContractAmendAndResourceRef(amendContract,
+						resourceItem.getResourceRef());
 		}
 
 		if (amendResource != null) {
@@ -4084,10 +4129,11 @@ public class ContractDetailMainView extends CustomComponent {
 		contractresourcePriceService.deleteByContractResource(resourceItem);
 		contractresourceService.delete(resourceItem);
 		if (resourceItem.getCounterpartyResource() != null) {
-			BigDecimal CTuseAmount = contractresourceService.findCounterPartyAmnout(resourceItem.getCounterpartyResource());
+			BigDecimal CTuseAmount = contractresourceService
+					.findCounterPartyAmnout(resourceItem.getCounterpartyResource());
 			if (CTuseAmount != null) {
 				resourceItem.getCounterpartyResource()
-						.setBalQty(resourceItem.getCounterpartyResource().getQuantity().subtract(CTuseAmount) );
+						.setBalQty(resourceItem.getCounterpartyResource().getQuantity().subtract(CTuseAmount));
 			} else {
 				resourceItem.getCounterpartyResource().setBalQty(resourceItem.getCounterpartyResource().getQuantity());
 			}
@@ -4103,10 +4149,11 @@ public class ContractDetailMainView extends CustomComponent {
 		contractresourcePriceService.deleteByContractResource(resourceItem);
 		contractresourceService.delete(resourceItem);
 		if (resourceItem.getCounterpartyResource() != null) {
-			BigDecimal CTuseAmount = contractresourceService.findCounterPartyAmnout(resourceItem.getCounterpartyResource());
+			BigDecimal CTuseAmount = contractresourceService
+					.findCounterPartyAmnout(resourceItem.getCounterpartyResource());
 			if (CTuseAmount != null) {
 				resourceItem.getCounterpartyResource()
-						.setBalQty(resourceItem.getCounterpartyResource().getQuantity().subtract(CTuseAmount) );
+						.setBalQty(resourceItem.getCounterpartyResource().getQuantity().subtract(CTuseAmount));
 			} else {
 				resourceItem.getCounterpartyResource().setBalQty(resourceItem.getCounterpartyResource().getQuantity());
 			}

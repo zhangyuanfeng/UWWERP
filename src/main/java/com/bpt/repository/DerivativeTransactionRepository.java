@@ -16,12 +16,12 @@ public interface DerivativeTransactionRepository extends CrudRepository<Derivati
 
 	public DerivativeTransaction findById(int id);
 	
-	public List<DerivativeTransaction> findByAccountAndTradeDate(DerivativeAccount account,Date tradeDate);
+	public List<DerivativeTransaction> findByDerivativeAccountAndTradeDate(DerivativeAccount account,Date tradeDate);
 	
-	@Query("select Min(t.tradeDate) from DerivativeTransaction t where t.account = ?1")
+	@Query("select Min(t.tradeDate) from DerivativeTransaction t where t.derivativeAccount = ?1")
 	public Date findAccountFristTrade(DerivativeAccount account);
 	
-	@Query("select t from DerivativeTransaction t where t.account = ?1 AND t.tradeDate >= ?2 AND t.tradeDate < ?3 + 1 ")
+	@Query("select t from DerivativeTransaction t where t.derivativeAccount = ?1 AND t.tradeDate >= ?2 AND t.tradeDate < ?3 + 1 ")
 	public List<DerivativeTransaction> findByAccountAndTradeDateDuration(DerivativeAccount account,Date tradeStartDate,Date tradeEndDate);
 	
 	public List<DerivativeTransaction> findAll();

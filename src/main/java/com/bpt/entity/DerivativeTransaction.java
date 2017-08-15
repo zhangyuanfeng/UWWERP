@@ -16,6 +16,7 @@ import javax.persistence.NamedQuery;
 import javax.persistence.Table;
 import javax.persistence.Temporal;
 import javax.persistence.TemporalType;
+import javax.persistence.Transient;
 
 import com.bpt.aop.history.BaseEntity;
 
@@ -32,40 +33,35 @@ public class DerivativeTransaction implements Serializable, BaseEntity {
 	@Id
 	@GeneratedValue(strategy = GenerationType.AUTO)
 	private Integer id;
-
-	@Column(name = "clearing_fee")
-	private BigDecimal clearingFee;
-
-	private BigDecimal commission;
-
-	private Integer lot;
-
-	@Column(name = "position_type")
-	private Item positionType;
-
-	private BigDecimal price;
-
+	
 	@ManyToOne(fetch = FetchType.EAGER)
 	@JoinColumn(name = "product_id")
 	private DerivativeProduct product;
-
-	@Temporal(TemporalType.DATE)
-	@Column(name = "trade_date")
-	private Date tradeDate;
-
+	
 	@ManyToOne(fetch = FetchType.EAGER)
 	@JoinColumn(name = "trade_type_id")
 	private Item tradeType;
-
-	// bi-directional many-to-one association to Company
+	
 	@ManyToOne(fetch = FetchType.EAGER)
-	@JoinColumn(name = "broker_id")
-	private Company company;
+	@JoinColumn(name = "position_type_id")
+	private Item positionType;
+	
+	private Integer lot;
 
-	// bi-directional many-to-one association to DerivativeAccount
+	private BigDecimal price;
+	
+	@Temporal(TemporalType.TIMESTAMP)
+	@Column(name = "trade_date")
+	private Date tradeDate;
+	
 	@ManyToOne(fetch = FetchType.EAGER)
 	@JoinColumn(name = "account_id")
-	private DerivativeAccount account;
+	private DerivativeAccount derivativeAccount;
+
+	@Transient
+	private String formatTime;
+	@Transient
+	private String result;
 
 	public DerivativeTransaction() {
 	}
@@ -78,28 +74,12 @@ public class DerivativeTransaction implements Serializable, BaseEntity {
 		this.id = id;
 	}
 
-	public BigDecimal getClearingFee() {
-		return clearingFee;
+	public DerivativeProduct getProduct() {
+		return product;
 	}
 
-	public void setClearingFee(BigDecimal clearingFee) {
-		this.clearingFee = clearingFee;
-	}
-
-	public BigDecimal getCommission() {
-		return commission;
-	}
-
-	public void setCommission(BigDecimal commission) {
-		this.commission = commission;
-	}
-
-	public int getLot() {
-		return lot;
-	}
-
-	public void setLot(int lot) {
-		this.lot = lot;
+	public void setProduct(DerivativeProduct product) {
+		this.product = product;
 	}
 
 	public Item getPositionType() {
@@ -110,20 +90,20 @@ public class DerivativeTransaction implements Serializable, BaseEntity {
 		this.positionType = positionType;
 	}
 
+	public Item getTradeType() {
+		return tradeType;
+	}
+
+	public void setTradeType(Item tradeType) {
+		this.tradeType = tradeType;
+	}
+
 	public BigDecimal getPrice() {
 		return price;
 	}
 
 	public void setPrice(BigDecimal price) {
 		this.price = price;
-	}
-
-	public DerivativeProduct getProduct() {
-		return product;
-	}
-
-	public void setProduct(DerivativeProduct product) {
-		this.product = product;
 	}
 
 	public Date getTradeDate() {
@@ -134,28 +114,36 @@ public class DerivativeTransaction implements Serializable, BaseEntity {
 		this.tradeDate = tradeDate;
 	}
 
-	public Item getTradeType() {
-		return tradeType;
+	public Integer getLot() {
+		return lot;
 	}
 
-	public void setTradeType(Item tradeType) {
-		this.tradeType = tradeType;
+	public String getFormatTime() {
+		return formatTime;
 	}
 
-	public Company getCompany() {
-		return company;
+	public void setFormatTime(String formatTime) {
+		this.formatTime = formatTime;
 	}
 
-	public void setCompany(Company company) {
-		this.company = company;
+	public String getResult() {
+		return result;
 	}
 
-	public DerivativeAccount getAccount() {
-		return account;
+	public void setResult(String result) {
+		this.result = result;
 	}
 
-	public void setAccount(DerivativeAccount account) {
-		this.account = account;
+	public void setLot(Integer lot) {
+		this.lot = lot;
+	}
+
+	public DerivativeAccount getDerivativeAccount() {
+		return derivativeAccount;
+	}
+
+	public void setDerivativeAccount(DerivativeAccount derivativeAccount) {
+		this.derivativeAccount = derivativeAccount;
 	}
 
 	@Override
@@ -192,20 +180,6 @@ public class DerivativeTransaction implements Serializable, BaseEntity {
 		if (getClass() != obj.getClass())
 			return false;
 		DerivativeTransaction other = (DerivativeTransaction) obj;
-		if (account == null) {
-			if (other.account != null)
-				return false;
-		} else if (!account.equals(other.account))
-			return false;
-		if (clearingFee.compareTo(other.clearingFee)!= 0)
-			return false;
-		if (commission.compareTo(other.commission)!=0)
-			return false;
-		if (company == null) {
-			if (other.company != null)
-				return false;
-		} else if (!company.equals(other.company))
-			return false;
 		if (id == null) {
 			if (other.id != null)
 				return false;
@@ -237,6 +211,11 @@ public class DerivativeTransaction implements Serializable, BaseEntity {
 			if (other.tradeType != null)
 				return false;
 		} else if (!tradeType.equals(other.tradeType))
+			return false;
+		if (derivativeAccount == null) {
+			if (other.derivativeAccount != null)
+				return false;
+		} else if (!derivativeAccount.equals(other.derivativeAccount))
 			return false;
 		return true;
 	}

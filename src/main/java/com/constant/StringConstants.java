@@ -5,7 +5,7 @@ import java.io.File;
 public class StringConstants {
 	// Account
 	public static final String ACCOUNT = "Account";	
-	
+	public static final String SYSTEM_GENERATED = "System Generated";	
 	//装港
 	public static final String ALL_LOAD= "All Load";
 	public static final String ALL_LOAD_SEPARATOR= "|Load|";
@@ -18,6 +18,9 @@ public class StringConstants {
 	//SGS结算
 	public static final String ALL_DISPORT_SGS = "All Disport SGS";
 	public static final String ALL_DISPORT_SGS_SEPARATOR= "|SGS Results|";
+	
+	public static final String TO_VALID = "To Valid";
+	public static final String TO_INVALID = "To InValid";
 
 	
 	public static final String DELETED = "Delete";
@@ -56,6 +59,8 @@ public class StringConstants {
 	public static final String DHL_NO = "DHL No";
 	// 状态
 	public static final String STATUS = "Status";
+	
+	public static final String PAYMENT_STATUS = "Payment Status";
 	// 转单编号
 	public static final String BLTRANSFER_REF = "Ref No.";
 	// 付款方法
@@ -704,7 +709,7 @@ public class StringConstants {
 	public static final String ADD_COMPANY = "Add Company";
 	public static final String EDIT_COMPANY = "Edit Company Details";
 	public static final String Supplier_Code = "Supplier Code";
-	public static final String Cutomer_Code = "Cutomer Code";
+	public static final String Customer_Code = "Customer Code";
 
 	public static final String DEPARTMENT_COMPANY = "Company";
 	public static final String DEPARTMENT_CODE = "Department Code";
@@ -857,6 +862,9 @@ public class StringConstants {
 	public static final String Payment_Date = "Payment Date";
 	public static final String Creat_Date = "Creation Date";
 	public static final String Creat_By = "Creat By";
+	
+	public static final String CREATE_USER = "Create User";
+	public static final String UPDATE_USER = "Update User";
 	// ConfirmPaymentView
 	public static final String Confirm_Payment_Book = "Confirm Payment Book";
 	// ConfirmPaymentWindow
@@ -865,6 +873,7 @@ public class StringConstants {
 	public static final String Invoice_Ref = "Invoice Ref";
 	public static final String Invoice_Type = "Invoice Type";
 	public static final String Invoice_Detail = "Invoice Detail";
+	public static final String PAYMENT_DETAIL = "Payment Detail";
 	public static final String Total_Amount = "Total Amount";
 	public static final String Bal_Amount = "Bal. Amount";
 	public static final String Pay_Amount = "Pay Amount";
@@ -1109,7 +1118,10 @@ public class StringConstants {
 	public static final String New_LOI = "New LOI";
 	public static final String LC_Status = "LC Status";
 	public static final String Allocate = "Allocate";
+	public static final String CANCEL_ALLOCATE = "Cancel Allocate";
 	public static final String Copy_Data = "Copy Data";
+	public static final String COPY = "Copy";
+	public static final String PASTE = "Paste";
 	public static final String Unit = "Unit";
 	public static final String Commodity_CN = "Commodity(CN)";
 	public static final String Price_Short_Form = "Price Short Form";
@@ -1331,6 +1343,8 @@ public class StringConstants {
 	public static final String Sign_in = "Sign in";
 	public static final String Remember_Me = "Remember Me";
 	public static final String Account_Type = "Account Type";
+	public static final String Ufida_Account_Code = "Ufida Account Code";
+	public static final String Ufida_Account_Name = "Ufida Account Name";
 	public static final String SwiftCode = "SwiftCode";
 	public static final String Bank_Account = "Bank Account";
 	public static final String Edit_Bank_Account = "Edit Bank Account";
@@ -1461,8 +1475,10 @@ public class StringConstants {
 	
 	public static final String Fund_Received = "Fund Received";
 	
-
-	
 	public static final String Generate_Invoice = "Generate Cost Invoice";
 
+	// 每日期货交易
+	public static final String Trade_Date = "Trade Date";
+	public static final String Trade_Cost = "Trade Cost";
+	public static final String Deposit_Amount = "Deposit Amount";
 }

@@ -2,10 +2,15 @@ package com.bpt.configure;
 
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
+import java.io.File;
 import java.io.IOException;
+
 import org.apache.commons.net.ftp.FTP;
 import org.apache.commons.net.ftp.FTPClient;
+import org.apache.commons.net.ftp.FTPFile;
 import org.apache.commons.net.ftp.FTPReply;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
@@ -20,6 +25,8 @@ public class FtpHelper {
 	private FtpConfiguration ftpConfiguration;
 
 	private String directory;
+	
+	private final Logger logger = LoggerFactory.getLogger(FtpHelper.class);
 
 	public FtpHelper(String directory) {
 		this.directory = directory;
@@ -45,22 +52,20 @@ public class FtpHelper {
 				if (ftpClient.changeWorkingDirectory(directory)) {
 					ftpClient.storeFile(filename, inputStream);
 				} else {
-					System.out.println("FTP:目录切换失败");
+					logger.warn("FTP:目录切换失败");
 				}
 			} else {
-				System.out.println("FTP:登录失败");
+				logger.warn("FTP:登录失败");
 			}
 		} catch (IOException e) {
-			e.getStackTrace();
-			System.out.println(e.getStackTrace());
+			logger.warn(e.getStackTrace().toString());
 		} finally {
 			// 关闭连接
 			try {
 				ftpClient.quit();
 				ftpClient.disconnect();
 			} catch (IOException e) {
-				e.printStackTrace();
-				System.out.println(e.getStackTrace());
+				logger.warn(e.getStackTrace().toString());
 			}
 		}
 	}
@@ -79,22 +84,17 @@ public class FtpHelper {
 			ftpClient.setControlEncoding("UTF-8");
 			// 验证是否登陆成功
 			if (FTPReply.isPositiveCompletion(replyCode)) {
-				// System.out.println("Login OK");
-				// // 切换目录
-				// System.out.println("ftpDirectory:" + directory);
-				// System.out.println("ftpFilename:" + filename);
 
 				if (ftpClient.changeWorkingDirectory(directory)) {
 					ftpClient.retrieveFile(filename, outputStream);
 				} else {
-					System.out.println("FTP:目录切换失败");
+					logger.warn("FTP:目录切换失败");
 				}
 			} else {
-				System.out.println("FTP:登录失败");
-				// System.out.println("Login Failed");
+				logger.warn("FTP:登录失败");
 			}
 		} catch (Exception e) {
-			System.out.println(e.getMessage());
+			logger.warn(e.getMessage());
 		} finally {
 			// 关闭连接
 			try {
@@ -102,7 +102,7 @@ public class FtpHelper {
 				ftpClient.disconnect();
 			} catch (IOException e) {
 				e.printStackTrace();
-				System.out.println(e.getStackTrace());
+				logger.warn(e.getStackTrace().toString());
 			}
 		}
 
@@ -128,15 +128,14 @@ public class FtpHelper {
 				if (ftpClient.changeWorkingDirectory(directory)) {
 					ftpClient.deleteFile(fileName);
 				} else {
-					System.out.println("FTP:目录切换失败");
+					logger.warn("FTP:目录切换失败");
 				}
 			} else {
-				System.out.println("FTP:登录失败");
-				// System.out.println("Login Failed");
+				logger.warn("FTP:登录失败");
 			}
 
 		} catch (Exception e) {
-			System.out.println("删除文件失败！");
+			logger.warn("删除文件失败！");
 		} finally {
 			// 关闭连接
 			try {
@@ -144,9 +143,53 @@ public class FtpHelper {
 				ftpClient.disconnect();
 			} catch (IOException e) {
 				e.printStackTrace();
-				System.out.println(e.getStackTrace());
+				logger.warn(e.getStackTrace().toString());
 			}
 		}
 	}
 
+	// 从FTP删除文件的方法
+	public FTPFile[] getFiles() {
+		FTPFile[] fileArr = null;
+		FTPClient ftpClient = new FTPClient();
+		try {
+			// 连接FTP服务器
+			ftpClient.connect(ftpConfiguration.getAddress(), ftpConfiguration.getPort());
+			// 登录FTP服务器
+			ftpClient.login(ftpConfiguration.getUsername(), ftpConfiguration.getPassword());
+			// 获取FTP登录应答代码
+			int replyCode = ftpClient.getReplyCode();
+			// 设置传输文件的类型为二进制类型  
+			ftpClient.setFileType(FTP.BINARY_FILE_TYPE);
+			ftpClient.setControlEncoding("UTF-8");
+			// 验证是否登陆成功
+			if (FTPReply.isPositiveCompletion(replyCode)) {
+
+				// 切换目录
+				if (ftpClient.changeWorkingDirectory(directory)) {
+					fileArr = ftpClient.listFiles();
+				} else {
+					logger.warn("FTP:目录切换失败");
+				}
+			} else {
+				logger.warn("FTP:登录失败");
+			}
+
+		} catch (Exception e) {
+			logger.warn("删除文件失败！");
+			return fileArr;
+		} finally {
+			// 关闭连接
+			try {
+				ftpClient.quit();
+				ftpClient.disconnect();
+			} catch (IOException e) {
+				logger.warn(e.getStackTrace().toString());
+				return fileArr;
+			}
+			
+		}
+		
+		return fileArr;
+	}
 }

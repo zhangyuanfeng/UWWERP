@@ -72,16 +72,18 @@ public class ViewContractInvoiceWindow extends Window {
 	private Label detailValue;
 	private Label paymentRoleValue;
 	private Label percentageValue;
+	private Label createUserValue;
+	private Label updateUserValue;
 
 	private VerticalLayout rightlayout;
 
 	private ContractInvoiceDetailService contractInvoiceDetailService;
 	private ContractInvoiceOffsetService contractInvoiceOffsetService;
-	
+
 	private ContractShipmentEventService contractShipmentEventService;
 	private LCResourceService lcResourceService;
 	private ContractEventFileService contractEventFileService;
-	
+
 	private BeanItemContainer<ContractInvoiceOffset> linkInvoiceContainer;
 	private BeanItemContainer<ContractEventFile> contractEventFileContainer;
 	private BeanItemContainer<ContractEventFile> blEventFileContainer;
@@ -107,7 +109,7 @@ public class ViewContractInvoiceWindow extends Window {
 
 		contractInvoiceDetailService = context.getBean(ContractInvoiceDetailService.class);
 		contractInvoiceOffsetService = context.getBean(ContractInvoiceOffsetService.class);
-		
+
 		contractShipmentEventService = context.getBean(ContractShipmentEventService.class);
 		contractEventFileService = context.getBean(ContractEventFileService.class);
 		lcResourceService = context.getBean(LCResourceService.class);
@@ -268,6 +270,16 @@ public class ViewContractInvoiceWindow extends Window {
 		paymentRoleValue = new Label();
 		paymentRoleValue.addStyleName("erp-form-control");
 
+		Label createUser = new Label(StringConstants.CREATE_USER);
+		createUser.addStyleName("erp-control-label");
+		createUserValue = new Label();
+		createUserValue.addStyleName("erp-form-control");
+
+		Label updateUser = new Label(StringConstants.UPDATE_USER);
+		updateUser.addStyleName("erp-control-label");
+		updateUserValue = new Label();
+		updateUserValue.addStyleName("erp-form-control");
+
 		mainInfo.addComponent(InvoiceRef, 0, 0);
 		mainInfo.addComponent(InvoiceRefValue, 1, 0);
 		mainInfo.addComponent(CounterParty, 2, 0);
@@ -289,7 +301,11 @@ public class ViewContractInvoiceWindow extends Window {
 		mainInfo.addComponent(paymentRoleValue, 5, 2);
 
 		mainInfo.addComponent(InvoiceDate, 0, 3);
-		mainInfo.addComponent(InvoiceDateValue, 1, 3, 5, 3);
+		mainInfo.addComponent(InvoiceDateValue, 1, 3);
+		mainInfo.addComponent(createUser, 2, 3);
+		mainInfo.addComponent(createUserValue, 3, 3);
+		mainInfo.addComponent(updateUser, 4, 3);
+		mainInfo.addComponent(updateUserValue, 5, 3);
 
 		return leftlayout;
 	}
@@ -372,13 +388,13 @@ public class ViewContractInvoiceWindow extends Window {
 		fileTable.setColumnHeader("action", StringConstants.ACTION);
 
 		fileTable.setWidth("100%");
-		
+
 		fileTable.addGeneratedColumn("eventName", new ColumnGenerator() {
 			@Override
 			public Object generateCell(Table source, Object itemId, Object columnId) {
 				ContractEventFile contractEventFile = (ContractEventFile) itemId;
 
-				if (contractEventFile.getContractShipmentEvent() == null 
+				if (contractEventFile.getContractShipmentEvent() == null
 						|| contractEventFile.getContractShipmentEvent().getEventId() == null)
 					return "";
 				else
@@ -639,6 +655,14 @@ public class ViewContractInvoiceWindow extends Window {
 			percentageValue.setValue(df.format(contractInvoice.getPercentage()));
 		}
 
+		if (contractInvoice.getCreateBy() != null) {
+			createUserValue.setValue(contractInvoice.getCreateBy().getName());
+		}
+
+		if (contractInvoice.getUpdateBy() != null) {
+			updateUserValue.setValue(contractInvoice.getUpdateBy().getName());
+		}
+
 		if (contractInvoice.getCounterpartyId() != null) {
 			setCounterParty();
 		}
@@ -657,7 +681,7 @@ public class ViewContractInvoiceWindow extends Window {
 				contract = detailList.get(0).getContractCost().getContract();
 			}
 		}
-		
+
 		if (contract.getRoleId() != null && contract.getRoleId().getId().intValue() == ItemConstants.ITEM_ROLE_SELLER
 				&& contractInvoice.getInvoiceType() != null) {
 			Button InvoiceDownload = new Button("Download : Generate Invoice");
@@ -671,7 +695,7 @@ public class ViewContractInvoiceWindow extends Window {
 			}
 
 			StreamSourceAsExcelTemplate excelTemplate = context.getBean(StreamSourceAsExcelTemplate.class);
-			
+
 			int invoiceType = contractInvoice.getInvoiceType().getId().intValue();
 			if (invoiceType == ItemEnum.getInstance().INV_TYPE_ADVANCE.getId()) {
 				InvoiceADApprove ADpprove = context.getBean(InvoiceADApprove.class);
@@ -713,41 +737,43 @@ public class ViewContractInvoiceWindow extends Window {
 				InvoicePAApprove fAApprove = context.getBean(InvoicePAApprove.class);
 				// 根据合同数据以及模板文件，进行初始化
 				excelTemplate.initData(fAApprove.getConfig(contractInvoice), "Invoice_PA_Approve.xlsx");
-				DownloaderUtil fAApproveDownloader = new DownloaderUtil(excelTemplate, invoiceRef + "Invoice_PA_Approve.xlsx");
+				DownloaderUtil fAApproveDownloader = new DownloaderUtil(excelTemplate,
+						invoiceRef + "Invoice_PA_Approve.xlsx");
 				fAApproveDownloader.extend(InvoiceDownload);
 			} else if (invoiceType == ItemEnum.getInstance().INV_TYPE_COMMERCIAL_INVOICE.getId()) {
 				InvoiceCIpprove cIApprove = context.getBean(InvoiceCIpprove.class);
 				// 根据合同数据以及模板文件，进行初始化
 				excelTemplate.initData(cIApprove.getConfig(contractInvoice), "Invoice_CI_Approve.xlsx");
-				DownloaderUtil cIApproveDownloader = new DownloaderUtil(excelTemplate, invoiceRef + "Invoice_CI_Approve.xlsx");
+				DownloaderUtil cIApproveDownloader = new DownloaderUtil(excelTemplate,
+						invoiceRef + "Invoice_CI_Approve.xlsx");
 				cIApproveDownloader.extend(InvoiceDownload);
 			}
 		}
 
 		blEventFileContainer.removeAllItems();
 		contractEventFileContainer.removeAllItems();
-		
+
 		List<ContractEventFile> contractEventFiles = new Vector<>();
-		
+
 		List<Letterofcredit> lcs = lcResourceService.findLCByContract(contract);
 		for (Letterofcredit lc : lcs) {
-			List<ContractEventFile> files = contractEventFileService
-					.findByEventLinkTypeAndEventLinkId("LC", lc.getId());
-			
+			List<ContractEventFile> files = contractEventFileService.findByEventLinkTypeAndEventLinkId("LC",
+					lc.getId());
+
 			contractEventFiles.addAll(files);
 		}
-		
+
 		List<ContractShipmentEvent> contractShipmentEvents = contractShipmentEventService.findByContract(contract);
 		for (ContractShipmentEvent event : contractShipmentEvents) {
 			Set<ContractEventFile> files = contractEventFileService.findByContractShipmentEvent(event);
-			
+
 			contractEventFiles.addAll(files);
 		}
-		
+
 		List<ContractEventFile> list = new ArrayList<>();
-		
+
 		for (ContractEventFile file : contractEventFiles) {
-			if (org.apache.commons.lang3.StringUtils.equals(file.getEventLinkType(), "Invoice") 
+			if (org.apache.commons.lang3.StringUtils.equals(file.getEventLinkType(), "Invoice")
 					&& file.getFileName().startsWith("BL")) {
 				blEventFileContainer.addItem(file);
 			} else {

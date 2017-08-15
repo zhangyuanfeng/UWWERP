@@ -7,7 +7,6 @@ import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 
 import javax.annotation.PostConstruct;
@@ -75,8 +74,6 @@ public class WeeklySummaryView extends CustomComponent implements BaseView{
 		// 查询处理数据
 		ProcessingDataBuy(StringConstants.WEEKLY_SUMMARY_BUY_Query);
 		ProcessingDataSell(StringConstants.WEEKLY_SUMMARY_SELL_Query);
-
-		setLocale(new Locale("ENGLISH"));
 		VerticalLayout mainLayout = new VerticalLayout();
 		mainLayout.setMargin(new MarginInfo(true, false, false, false));
 		mainLayout.setSizeFull();

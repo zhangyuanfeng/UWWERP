@@ -1,18 +1,27 @@
 package com.bpt.service;
 
+import java.text.ParseException;
+import java.text.ParsePosition;
+import java.text.SimpleDateFormat;
 import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import com.bpt.entity.DerivativeAccount;
+import com.bpt.entity.DerivativeBalance;
 import com.bpt.entity.DerivativeTransaction;
+import com.bpt.repository.DerivativeBalanceRepository;
 import com.bpt.repository.DerivativeTransactionRepository;
+import com.bpt.util.ObjectUtils;
 
 @Service
 public class DerivativeTransactionService {
 
 	@Autowired
 	private DerivativeTransactionRepository derivativeTransactionRepository;
+	@Autowired
+	private DerivativeBalanceRepository derivativeBalanceRepository;
 
 	public DerivativeTransaction findById(int id) {
 		return derivativeTransactionRepository.findById(id);
@@ -23,6 +32,32 @@ public class DerivativeTransactionService {
 	}
 	
 	public List<DerivativeTransaction> save(List<DerivativeTransaction> derivativeTransactionList) {
+		return (List<DerivativeTransaction>) derivativeTransactionRepository.save(derivativeTransactionList);
+	}
+	
+	public List<DerivativeTransaction> save(DerivativeBalance derivativeBalance, List<DerivativeTransaction> derivativeTransactionList) {
+		if (derivativeBalance == null 
+				|| derivativeBalance.getAccount() == null || derivativeBalance.getAccount().getId() == null
+				|| ObjectUtils.isEmpty(derivativeTransactionList))
+			return null;
+		
+		DerivativeAccount derivativeAccount = derivativeBalance.getAccount();
+		
+		derivativeBalanceRepository.save(derivativeBalance);
+
+		SimpleDateFormat dateFormat = new SimpleDateFormat("yyyy-MM-dd");
+		SimpleDateFormat toDate = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
+		ParsePosition pos = new ParsePosition(0);
+		
+		for (DerivativeTransaction derivativeTransaction : derivativeTransactionList) {
+			derivativeTransaction.setDerivativeAccount(derivativeAccount);
+			
+			String tradeDate = dateFormat.format(derivativeBalance.getTradeDate()) + " " 
+			+ derivativeTransaction.getFormatTime();
+			
+			derivativeTransaction.setTradeDate(toDate.parse(tradeDate, pos));
+		}
+		
 		return (List<DerivativeTransaction>) derivativeTransactionRepository.save(derivativeTransactionList);
 	}
 

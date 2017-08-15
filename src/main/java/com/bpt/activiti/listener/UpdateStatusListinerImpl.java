@@ -25,6 +25,7 @@ import com.bpt.entity.Loi;
 import com.bpt.service.BLTransferDetailService;
 import com.bpt.service.BLTransferService;
 import com.bpt.entity.LongTermContract;
+import com.bpt.entity.User;
 import com.bpt.service.CompanyService;
 import com.bpt.service.ContractCostService;
 import com.bpt.service.ContractInvoiceService;
@@ -38,6 +39,7 @@ import com.bpt.service.LongTermContractService;
 import com.bpt.service.UserService;
 import com.bpt.util.NumberUtils;
 import com.constant.ItemConstants;
+import com.vaadin.server.VaadinSession;
 
 @Component
 @Scope("prototype")
@@ -82,6 +84,10 @@ public class UpdateStatusListinerImpl implements TaskListener, ExecutionListener
 	private BLTransferService bLTransferService;
     
     private FixedValue statusUpdate;
+    
+    private User getCurrentUser() {
+		return (User) VaadinSession.getCurrent().getAttribute(User.class.getName());
+	}
 	
      
     public void notify(DelegateTask delegateTask) { 
@@ -100,7 +106,7 @@ public class UpdateStatusListinerImpl implements TaskListener, ExecutionListener
 	        	if(status!=null){
 		        	contractCost.setStatus(status);
 		        	contractCost.setUpdateTime(new Date());
-		        	contractCost.setUpdateBy(userService.findByUserid(delegateTask.getAssignee()));
+		        	contractCost.setUpdateBy(getCurrentUser());
 		        	contractCostService.save(contractCost);
 	        	}
 	        }
@@ -117,7 +123,7 @@ public class UpdateStatusListinerImpl implements TaskListener, ExecutionListener
 	        	if(status!=null){
 	        		contractPayment.setPaymentStatus(status);
 	        		contractPayment.setUpdateTime(new Date());
-	        		contractPayment.setUpdateBy(userService.findByUserid(delegateTask.getAssignee()));
+	        		contractPayment.setUpdateBy(getCurrentUser());
 	        		contractPaymentService.save(contractPayment);
 	        	}
 	        }
@@ -134,7 +140,7 @@ public class UpdateStatusListinerImpl implements TaskListener, ExecutionListener
 	        	if(status!=null){
 	        		contractInvoice.setInvoiceStatusId(status);
 	        		contractInvoice.setUpdateTime(new Date());
-	        		contractInvoice.setUpdateBy(userService.findByUserid(delegateTask.getAssignee()));
+	        		contractInvoice.setUpdateBy(getCurrentUser());
 	        		contractInvoiceService.save(contractInvoice);
 	        	}
 	        }
@@ -149,7 +155,7 @@ public class UpdateStatusListinerImpl implements TaskListener, ExecutionListener
 	        	if(status!=null){
 	        		contract.setStatusId(status);
 	        		contract.setUpdateTime(new Date());
-	        		contract.setUpdateBy(userService.findByUserid(delegateTask.getAssignee()));;
+	        		contract.setUpdateBy(getCurrentUser());;
 		        	contractService.save(contract);
 	        	}
 	        }
@@ -179,7 +185,7 @@ public class UpdateStatusListinerImpl implements TaskListener, ExecutionListener
 	        	if(status!=null){
 	        		LC.setStatus(status);
 	        		LC.setUpdateTime(new Date());
-	        		LC.setUpdateBy(userService.findByUserid(delegateTask.getAssignee()));;
+	        		LC.setUpdateBy(getCurrentUser());;
 	        		lcService.save(LC);
 	        	}
 	        }
@@ -281,7 +287,6 @@ public class UpdateStatusListinerImpl implements TaskListener, ExecutionListener
 
 		if (costType.equals("Invoice")) {
 
-			System.out.println(costId);
 			ContractInvoice contractInvoice = contractInvoiceService.findById(NumberUtils.parseInt(costId));
 
 			

@@ -9,17 +9,26 @@ public class FormatUtil {
 
 	private static DecimalFormat decimalFormatForValue = new DecimalFormat(",##0.000");
 
+	private static DecimalFormat decimalFormatForNumber = new DecimalFormat("##0.00#");
+
 	public static String formatBigDecimal(BigDecimal bigDecimal) {
-		if(bigDecimal==null){
+		if (bigDecimal == null) {
 			bigDecimal = new BigDecimal("0");
 		}
 		return decimalFormatForLabel.format(bigDecimal);
 	}
-	
+
 	public static String formatBigDecimalForValue(BigDecimal bigDecimal) {
-		if(bigDecimal==null){
+		if (bigDecimal == null) {
 			bigDecimal = new BigDecimal("0");
 		}
 		return decimalFormatForValue.format(bigDecimal);
+	}
+
+	public static String formatBigDecimalForNumber(BigDecimal bigDecimal) {
+		if (bigDecimal == null) {
+			bigDecimal = new BigDecimal("0");
+		}
+		return decimalFormatForNumber.format(bigDecimal);
 	}
 }

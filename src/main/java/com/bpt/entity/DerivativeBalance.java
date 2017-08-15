@@ -59,32 +59,6 @@ public class DerivativeBalance implements Serializable, BaseEntity {
 	public DerivativeBalance() {
 	}
 	
-	
-
-	public BigDecimal getTradeCost() {
-		return tradeCost;
-	}
-
-
-
-	public void setTradeCost(BigDecimal tradeCost) {
-		this.tradeCost = tradeCost;
-	}
-
-
-
-	public BigDecimal getDepositAmount() {
-		return depositAmount;
-	}
-
-
-
-	public void setDepositAmount(BigDecimal depositAmount) {
-		this.depositAmount = depositAmount;
-	}
-
-
-
 	public BigDecimal getUnrealizedAmount() {
 		return unrealizedAmount;
 	}
@@ -147,6 +121,22 @@ public class DerivativeBalance implements Serializable, BaseEntity {
 
 	public void setId(Integer id) {
 		this.id = id;
+	}
+
+	public BigDecimal getDepositAmount() {
+		return depositAmount;
+	}
+
+	public void setDepositAmount(BigDecimal depositAmount) {
+		this.depositAmount = depositAmount;
+	}
+
+	public BigDecimal getTradeCost() {
+		return tradeCost;
+	}
+
+	public void setTradeCost(BigDecimal tradeCost) {
+		this.tradeCost = tradeCost;
 	}
 
 
