@@ -527,7 +527,7 @@ public class CostConfirmComponent extends CustomComponent {
 		
 		quantityLabel.setValue(FormatUtil.formatBigDecimalForValue(quantity));
 		
-		quantityDryLabel.setValue(FormatUtil.formatBigDecimalForValue(quantityDry));
+		quantityDryLabel.setValue(NumberUtils.toString(quantityDry, 3, true));
 		
 		if(contractCost.getPaymentRole() !=null)
 			paymentRoleLabel.setValue(contractCost.getPaymentRole().getName());
