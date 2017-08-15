@@ -169,15 +169,14 @@ public class FtpHelper {
 				if (ftpClient.changeWorkingDirectory(directory)) {
 					fileArr = ftpClient.listFiles();
 				} else {
-					System.out.println("FTP:目录切换失败");
+					logger.warn("FTP:目录切换失败");
 				}
 			} else {
-				System.out.println("FTP:登录失败");
-				// System.out.println("Login Failed");
+				logger.warn("FTP:登录失败");
 			}
 
 		} catch (Exception e) {
-			System.out.println("删除文件失败！");
+			logger.warn("删除文件失败！");
 			return fileArr;
 		} finally {
 			// 关闭连接
@@ -185,8 +184,7 @@ public class FtpHelper {
 				ftpClient.quit();
 				ftpClient.disconnect();
 			} catch (IOException e) {
-				e.printStackTrace();
-				System.out.println(e.getStackTrace());
+				logger.warn(e.getStackTrace().toString());
 				return fileArr;
 			}
 			

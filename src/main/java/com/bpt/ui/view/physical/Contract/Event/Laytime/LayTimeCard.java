@@ -643,16 +643,16 @@ public class LayTimeCard extends CustomComponent {
 			cost.setCreateBy(contractShipmentEvent.getCreateBy());
 			cost.setCreateTime(new Date());
 			cost.setAmount(new BigDecimal(costLabel.getValue()));
-			cost.setStatus(ItemEnum.getInstance().CONTRACT_COST_STATUS_DRAFT.getItem());
+			cost.setStatus(ItemEnum.getInstance().COST_STATUS_DRAFT.getItem());
 			cost.setCostStage(ItemEnum.getInstance().CONTRACT_COST_STAGE_OTHER.getItem());
 			cost.setDate(disportNorLabel.getValue());
 			cost.setDetail("Port " + contractShipmentEvent.getUnloadingPort().getName() + " "
 					+ contractShipmentEvent.getEventId().getName() + " " + cost.getCostType().getName() + " cost.");
 			cost.setCurrency(ItemEnum.getInstance().CURRENCY_USD.getItem());
 			if (contractShipmentEvent.getContract().getRoleId().getId() == ItemConstants.ITEM_ROLE_BUYER) {
-				cost.setPaymentRole(ItemEnum.getInstance().CONTRACT_COST_ROLE_AP.getItem());
+				cost.setPaymentRole(ItemEnum.getInstance().PAYMENT_ROLE_AP.getItem());
 			} else {
-				cost.setPaymentRole(ItemEnum.getInstance().CONTRACT_COST_ROLE_AR.getItem());
+				cost.setPaymentRole(ItemEnum.getInstance().PAYMENT_ROLE_AR.getItem());
 			}
 			contractCostService.save(cost);
 		}

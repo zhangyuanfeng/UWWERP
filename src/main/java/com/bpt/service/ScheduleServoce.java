@@ -32,15 +32,15 @@ public class ScheduleServoce {
 
 		logger.info("ScheduleServoce...");
 		contractRemindServiceDelegate.execute(null);
-		System.out.println("ScheduleServoce...end");
+		logger.info("ScheduleServoce...end");
 	}
 
 	// 新浪期货数据
 	@Scheduled(cron = "0 0 17 * * ?")
 	public void sinaData() throws Exception {
-		System.out.println("SinaInterface...start");
+		logger.info("SinaInterface...start");
 		sinaInterface.synchronousData();
-		System.out.println("SinaInterface...end");
+		logger.info("SinaInterface...end");
 	}
 
 	/**

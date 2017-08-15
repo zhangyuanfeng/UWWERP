@@ -16,6 +16,8 @@ import org.apache.poi.xssf.eventusermodel.XSSFReader.SheetIterator;
 import org.apache.poi.xssf.model.SharedStringsTable;
 import org.apache.poi.xssf.usermodel.XSSFRichTextString;
 import org.openxmlformats.schemas.spreadsheetml.x2006.main.CTRst;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.xml.sax.Attributes;
 import org.xml.sax.InputSource;
 import org.xml.sax.SAXException;
@@ -27,6 +29,9 @@ import com.bpt.util.NumberUtils;
 import com.bpt.util.StringUtils;
 
 public class TsiSwapBigExcel extends DefaultHandler {
+	
+	private final static Logger logger = LoggerFactory.getLogger(TsiSwapBigExcel.class);
+	
 	List<List<String>> list = new ArrayList<>();
 
 	public List<List<String>> getList() {
@@ -94,9 +99,7 @@ public class TsiSwapBigExcel extends DefaultHandler {
 		XSSFReader r = new XSSFReader(pkg);
 		SharedStringsTable sst = r.getSharedStringsTable();
 
-		for (CTRst rst : sst.getItems()) {
-			// System.out.println( rst.get);
-		}
+	
 
 		XMLReader parser = fetchSheetParser(sst);
 

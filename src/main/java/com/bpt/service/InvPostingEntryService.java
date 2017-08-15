@@ -194,7 +194,7 @@ public class InvPostingEntryService {
 		String qSql = getSql(startDate,endDate,list,statusIds);
 		RowMapper<ArApIntegrationData> rm = new BeanPropertyRowMapper<ArApIntegrationData>(ArApIntegrationData.class);
 		result = query.query(qSql,rm);
-		System.out.println(qSql);
+		logger.debug(qSql);
 		for(ArApIntegrationData d : result){
 			ContractInvoice ci = ciSvc.findByInvoiceRefAndStatus(d.getInvNo(),statusIds);
 			

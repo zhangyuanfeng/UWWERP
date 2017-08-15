@@ -6,12 +6,15 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.BeanPropertyRowMapper;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.RowMapper;
 import org.springframework.stereotype.Service;
 
+import com.bpt.activiti.delegate.ContractRemindServiceDelegate;
 import com.bpt.entity.Contract;
 import com.bpt.entity.ContractCost;
 import com.bpt.entity.ContractInvoice;
@@ -33,6 +36,8 @@ public class ContractInvoiceDetailService {
 
 	@Autowired
 	private JdbcTemplate jdbcTemplate;
+	
+	private final Logger logger = LoggerFactory.getLogger(ContractRemindServiceDelegate.class);
 
 	public ContractInvoiceDetail findById(Integer id) {
 		return contractInvoiceDetailRepository.findById(id);
@@ -309,7 +314,7 @@ public class ContractInvoiceDetailService {
 		sql.append(" AND i.invoice_status_id NOT IN (").append(status.substring(1, status.length() - 1)).append(")");
 
 		// 根据条件查询出发票id集合
-		System.out.println(sql.toString());
+		logger.info(sql.toString());
 		List<Integer> invoiceIds = jdbcTemplate.queryForList(sql.toString(), Integer.class);
 
 		// 根据发票id集合获取发票
