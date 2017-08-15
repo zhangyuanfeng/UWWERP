@@ -96,7 +96,7 @@ public class ContractView extends CustomComponent implements BaseView {
 	private Button addContractBtn;
 
 	private TableExport tableExport;
-	
+
 	private PagedFilterTable<IndexedContainer> pagedFilterTable;
 
 	public ContractView(@Autowired ApplicationContext context) {
@@ -134,7 +134,7 @@ public class ContractView extends CustomComponent implements BaseView {
 		mainLayout.addComponent(pagedFilterTable);
 		mainLayout.addComponent(pagedFilterTable.createControls(new PagedFilterControlConfig()));
 		mainLayout.setExpandRatio(pagedFilterTable, 1.0f);
-		
+
 		mainLayout.addComponent(buildActionLayout());
 
 		setSizeFull();
@@ -155,7 +155,7 @@ public class ContractView extends CustomComponent implements BaseView {
 
 	private PagedFilterTable<IndexedContainer> buildPagedFilterTable() {
 		PagedFilterTable<IndexedContainer> filterTable = new PagedFilterTable<IndexedContainer>();
-        filterTable.setWidth("100%");
+		filterTable.setWidth("100%");
 		filterTable.setSizeFull();
 		filterTable.setFilterBarVisible(true);
 		filterTable.addStyleName("erp-table erp-table-striped");
@@ -198,6 +198,7 @@ public class ContractView extends CustomComponent implements BaseView {
 		filterTable.setColumnHeader("roleName", StringConstants.Contract_Role);
 		filterTable.setColumnHeader("shipName", StringConstants.NAMEA_OF_VESSEL);
 		filterTable.setColumnHeader("counterParty", StringConstants.COUNTER_PARTY);
+		filterTable.setColumnHeader("broker", StringConstants.BROKER);
 		filterTable.setColumnHeader("contractType", StringConstants.Contract_Type);
 		filterTable.setColumnHeader("commodity", StringConstants.COMMODITY);
 		filterTable.setColumnHeader("commodityNameCn", StringConstants.Commodity_CN);
@@ -310,13 +311,13 @@ public class ContractView extends CustomComponent implements BaseView {
 				copyBtn.addClickListener(e -> {
 					UI.getCurrent().addWindow(buildCopyMessageBox(contractRespond));
 				});
-				
-				//Query 查询历史审批流程
-				if(contractRespond.getStatusId() == ItemConstants.CONTRACT_STATUS_ContractPosted){
+
+				// Query 查询历史审批流程
+				if (contractRespond.getStatusId() == ItemConstants.CONTRACT_STATUS_ContractPosted) {
 					Button queryBtn = new Button("Query");
 					horLayout.addComponent(queryBtn);
 					queryBtn.addStyleName("link erp-txt-blue");
-					queryBtn.addClickListener((e)->{
+					queryBtn.addClickListener((e) -> {
 						List<HistoricProcessInstance> contractHistoricProcessInstances = historyService
 								.createHistoricProcessInstanceQuery()
 								// 流程定义名称
@@ -325,6 +326,7 @@ public class ContractView extends CustomComponent implements BaseView {
 								.variableValueEquals("eventType", "Contract")
 								// 数据主键
 								.variableValueEquals("eventId", contractRespond.getContractId().toString()).list();
+
 						
 						List<HistoricProcessInstance> contractRGLHistoricProcessInstances = historyService
 								.createHistoricProcessInstanceQuery()
@@ -345,14 +347,13 @@ public class ContractView extends CustomComponent implements BaseView {
 								Window window = context.getBean(LogWindow.class, historicProcessInstance);
 								UI.getCurrent().addWindow(window);
 							}
+
 						}
-						
+
 					});
-					
+
 				}
-				
-				
-				
+
 				/* 取消合同 */
 				if (contractRespond.getStatusId() == ItemConstants.CONTRACT_STATUS_ContractFulfill) {
 					// 消息提示框
@@ -387,7 +388,7 @@ public class ContractView extends CustomComponent implements BaseView {
 		});
 
 		filterTable.setVisibleColumns("contractRef", "statusName", "contractResourceRef", "roleName", "shipName",
-				"counterParty", "contractType", "commodity", "commodityNameCn", "quantity", "laycan", "price",
+				"counterParty", "broker", "contractType", "commodity", "commodityNameCn", "quantity", "laycan", "price",
 				"createDate", "contractDate", "operationUser", "teamName", "action");
 
 		return filterTable;
@@ -773,45 +774,45 @@ public class ContractView extends CustomComponent implements BaseView {
 		pagedFilterTable.setContainerDataSource(container);
 		pageSort();
 	}
-	
+
 	/**
 	 * 导出按钮
+	 * 
 	 * @return
 	 */
 	private HorizontalLayout buildActionLayout() {
 		HorizontalLayout ActionLayout = new HorizontalLayout();
 		ActionLayout.addStyleName("erp-mb-15");
 		ActionLayout.setWidth("100%");
-		
+
 		Button export = new Button(StringConstants.Export);
 		ActionLayout.addComponent(export);
 		ActionLayout.setComponentAlignment(export, Alignment.MIDDLE_RIGHT);
 		export.addStyleName("erp-btn erp-primary erp-mr-5");
-		
+
 		tableExport = context.getBean(TableExport.class);
 		tableExport.initData("Contract Report", pagedFilterTable);
-		
+
 		FileDownloader xlsxDownloader = new FileDownloader(new StreamResource(tableExport, "Contract_Report.xlsx"));
 		xlsxDownloader.extend(export);
-		
+
 		pagedFilterTable.addValueChangeListener(e -> {
 			ActionLayout.removeAllComponents();
-			
+
 			Button exportBT = new Button(StringConstants.Export);
 			ActionLayout.addComponent(exportBT);
 			ActionLayout.setComponentAlignment(exportBT, Alignment.MIDDLE_RIGHT);
 			exportBT.addStyleName("erp-btn erp-primary erp-mr-5");
-			
+
 			tableExport.clear();
 			tableExport.initData("Contract Report", pagedFilterTable);
-			
+
 			FileDownloader downloader = new FileDownloader(new StreamResource(tableExport, "Contract_Report.xlsx"));
 			downloader.extend(exportBT);
 		});
-		
+
 		return ActionLayout;
 	}
-	
 
 	public void search(ContractRespond contractRespond) {
 		container.removeAllItems();
@@ -820,10 +821,10 @@ public class ContractView extends CustomComponent implements BaseView {
 		pagedFilterTable.setContainerDataSource(container);
 		pageSort();
 	}
-	
-	public void pageSort(){
+
+	public void pageSort() {
 		pagedFilterTable.setVisibleColumns("contractRef", "statusName", "contractResourceRef", "roleName", "shipName",
-				"counterParty", "contractType", "commodity", "commodityNameCn", "quantity", "laycan", "price",
+				"counterParty", "broker", "contractType", "commodity", "commodityNameCn", "quantity", "laycan", "price",
 				"createDate", "contractDate", "operationUser", "teamName", "action");
 	}
 

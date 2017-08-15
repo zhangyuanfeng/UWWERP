@@ -22,21 +22,21 @@ public class ContractRequest {
 		SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
 
 		String sql = " select c.id as contractId, c.status_id as statusId, c.contract_id as contractRef,itm.name AS roleName,cs.status_name as statusName,"
-				+ "  u.userid as operationUser,rr.resourceRef as contractResourceRef, "
+				+ "  u.userid as operationUser,rr.resourceRef as contractResourceRef, bc.company_code as broker,"
 				+ "  co.company_code as counterparty, cr.commodityName AS commodity, cr.commodityNameCn, cr.quantity,"
 				+ "	 cr.priceShortForm as price,  c.offer_date as offerDate, c.create_time, cr.name  as origin, "
-				+ "	 ct.team_name as teamName,  cse.`name` as shipName, ie.`name` as contractType, c.contract_date"
-				+ " ,cr.laycan" + "	 from contract c left join contract_status cs on cs.id=c.status_id"
+				+ "	 ct.team_name as teamName,  cse.`name` as shipName, ie.`name` as contractType, c.contract_date,cr.laycan"
+				+ "	 from contract c left join contract_status cs on cs.id=c.status_id"
 				+ "  left join item itm on itm.id = c.role_id" + "	 left join `user` u on u.id=c.operation_user_id"
 				+ "	 left join  company  co on co.id=c.counterparty_id"
+				+ "	 left join  company  bc on bc.id=c.broker_id"
 				+ "	 left join company_team ct on ct.id =c.cost_center"
 				+ "	 left join (select contract_id,group_concat(s.name separator '/')  as name from contract_shipment_event con "
 				+ "	 left join ship   s on s.id=con.vessel_id"
 				+ "	 where con.event_id=170 group by contract_id ) cse on cse.contract_id=c.id "
 				+ "	 left join item ie on ie.id=c.contract_type_id LEFT JOIN  ("
 				+ "  select r.contract_id, group_concat(case ctr.role_id when 1 THEN r.resource_ref  else cont.resource_ref END separator '/')  as resourceRef"
-				+ "  from contractresource as r "
-				+ "  LEFT JOIN contract ctr on ctr.id = r.contract_id  "
+				+ "  from contractresource as r " + "  LEFT JOIN contract ctr on ctr.id = r.contract_id  "
 				+ "  LEFT JOIN contractresource cont on cont.id=r.counterparty_resource  GROUP BY r.contract_id"
 				+ " )as rr on  rr.contract_id = c.id" + "  LEFT JOIN ("
 				+ " select r.contract_id, group_concat(m.`name` separator '/') as commodityName , group_concat(m.cn_name SEPARATOR '/') AS commodityNameCn,  SUM(quantity) as quantity,group_concat(r.price_short_form separator '/') as priceShortForm, cu.name"
@@ -45,10 +45,10 @@ public class ContractRequest {
 				+ " left join country cu on cu.id= m.country_id "
 				+ " GROUP BY r.contract_id )as cr on  cr.contract_id = c.id ";
 
-		sql += " WHERE ( c.trader_id = '"
-				+ contractRespond.getCreateBy().toString() + "' OR "+contractRespond.getCreateBy().toString()+" in (select um.user_id from user_memeber um WHERE "
- 				+" um.team_id = 1 or um.team_id = 3 or um.team_id = c.profit_center_id or team_id = c.cost_center ) ) ";
-		
+		sql += " WHERE ( c.trader_id = '" + contractRespond.getCreateBy().toString() + "' OR "
+				+ contractRespond.getCreateBy().toString() + " in (select um.user_id from user_memeber um WHERE "
+				+ " um.team_id = 1 or um.team_id = 3 or um.team_id = c.profit_center_id or team_id = c.cost_center ) ) ";
+
 		sql += " AND (cs.status_name like 'Contract%')";
 
 		String sqql = "";
