@@ -15,6 +15,7 @@ import org.springframework.context.ApplicationContext;
 import org.springframework.stereotype.Component;
 
 import com.bpt.configure.FtpSource;
+import com.bpt.entity.BLDDMapping;
 import com.bpt.entity.Company;
 import com.bpt.entity.Contract;
 import com.bpt.entity.ContractCost;
@@ -24,7 +25,10 @@ import com.bpt.entity.ContractInvoiceDetail;
 import com.bpt.entity.ContractInvoiceOffset;
 import com.bpt.entity.ContractShipmentEvent;
 import com.bpt.entity.Contractresource;
+import com.bpt.entity.Ladingbill;
 import com.bpt.entity.Letterofcredit;
+import com.bpt.service.BLDDMappingService;
+import com.bpt.service.BillLadingService;
 import com.bpt.service.ContractCostService;
 import com.bpt.service.ContractEventFileService;
 import com.bpt.service.ContractInvoiceDetailService;
@@ -96,6 +100,8 @@ public class InvoiceApproveView extends CustomComponent implements LinkInvoiceSe
 	private ContractInvoiceService contractInvoiceService;
 
 	private ContractCostService contractCostService;
+	private BillLadingService blService;
+	private BLDDMappingService blDDMappingService;
 
 	private ApplicationContext context;
 
@@ -134,6 +140,8 @@ public class InvoiceApproveView extends CustomComponent implements LinkInvoiceSe
 		contractInvoiceDetailService = context.getBean(ContractInvoiceDetailService.class);
 		contractInvoiceOffsetService = context.getBean(ContractInvoiceOffsetService.class);
 		contractCostService = context.getBean(ContractCostService.class);
+		blService = context.getBean(BillLadingService.class);
+		blDDMappingService = context.getBean(BLDDMappingService.class);
 		
 		contractEventFileService = context.getBean(ContractEventFileService.class);
 		lcResourceService = context.getBean(LCResourceService.class);
@@ -302,6 +310,7 @@ public class InvoiceApproveView extends CustomComponent implements LinkInvoiceSe
 		table.setColumnHeader("costType", StringConstants.Cost_Type);
 		table.setColumnHeader("paymentRole", StringConstants.Payment_Role);
 		table.setColumnHeader("counterParty", StringConstants.COUNTER_PARTY);
+		table.setColumnHeader("dischargePort", StringConstants.Dischange_Port);
 		table.setColumnHeader("costDetail", StringConstants.Cost_Detail);
 		table.setColumnHeader("amount", StringConstants.Total_Amount);
 		table.setColumnHeader("balAmount", StringConstants.Bal_Amount);
@@ -314,6 +323,7 @@ public class InvoiceApproveView extends CustomComponent implements LinkInvoiceSe
 		table.addContainerProperty("costType", Label.class, null);
 		table.addContainerProperty("paymentRole", Label.class, null);
 		table.addContainerProperty("counterParty", Label.class, null);
+		table.addContainerProperty("dischargePort", Label.class, null);
 		table.addContainerProperty("costDetail", Label.class, null);
 		table.addContainerProperty("balAmount", Label.class, null);
 		table.addContainerProperty("amount", Label.class, null);
@@ -322,8 +332,8 @@ public class InvoiceApproveView extends CustomComponent implements LinkInvoiceSe
 		table.addContainerProperty("currency", Label.class, null);
 		table.addContainerProperty("costId", AbstractComponent.class, null);
 
-		table.setVisibleColumns("contractRef", "resrouceRef", "costId", "costType", "counterParty", "costDetail",
-				"paymentRole", "amount", "balAmount",  "unitPrice", "payAmount", "currency");
+		table.setVisibleColumns("contractRef", "resrouceRef", "costId", "costType", "counterParty", "dischargePort", 
+				"costDetail", "paymentRole", "amount", "balAmount",  "unitPrice", "payAmount", "currency");
 		table.setWidth("100%");
 		mainLayout.addComponent(table);
 
@@ -619,7 +629,7 @@ public class InvoiceApproveView extends CustomComponent implements LinkInvoiceSe
 
 			Label paymentRole = new Label(
 					contractCost.getPaymentRole() == null ? "" : contractCost.getPaymentRole().getName());
-
+			
 			Label counterParty = new Label(contractCost.getCompany().getCompanyCode());
 
 			BigDecimal amtValue = contractCost.getAmount() == null ? new BigDecimal(0) : contractCost.getAmount();
@@ -678,21 +688,36 @@ public class InvoiceApproveView extends CustomComponent implements LinkInvoiceSe
 
 			Button remove = new Button("Remove");
 			remove.addClickListener(new RowDeleteListener(new Integer(j)));
+			
+			Label disPort = new Label();
+			Ladingbill bl = blService.findByContractCost(contractCost);
+			if (bl != null) {
+				StringBuffer sb = new StringBuffer();
+				List<BLDDMapping> mappings = blDDMappingService.findByBl(bl);
+				for (BLDDMapping map : mappings) {
+					if (map.getDisportDeclaration() != null && map.getDisportDeclaration().getPort() != null) {
+						sb.append(sb.length() == 0 ? "" : ",")
+						.append(map.getDisportDeclaration().getPort().getName());
+					}
+				}
+				
+				disPort.setValue(sb.toString());
+			}
 
-			Object[] linesTypical = new Object[12];
+			Object[] linesTypical = new Object[13];
 			linesTypical[0] = contractRef;
 			linesTypical[1] = resourceRef;
 			linesTypical[2] = costId;
 			linesTypical[3] = costType;
-			linesTypical[5] = costDetail;
 			linesTypical[4] = counterParty;
-			// linesTypical[5] = costDetail;
-			linesTypical[6] = paymentRole;
-			linesTypical[7] = amount;
-			linesTypical[8] = balAmount;
-			linesTypical[9] = unitPrice;
-			linesTypical[10] = payAmount;
-			linesTypical[11] = currency;
+			linesTypical[5] = disPort;
+			linesTypical[6] = costDetail;
+			linesTypical[7] = paymentRole;
+			linesTypical[8] = amount;
+			linesTypical[9] = balAmount;
+			linesTypical[10] = unitPrice;
+			linesTypical[11] = payAmount;
+			linesTypical[12] = currency;
 
 			table.addItem(linesTypical, new Integer(j));
 			j++;
