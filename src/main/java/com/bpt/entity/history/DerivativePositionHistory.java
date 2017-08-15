@@ -183,10 +183,7 @@ public class DerivativePositionHistory implements BaseEntityHistory {
 		this.lot = derivativePosition.getLot();
 		this.margin = derivativePosition.getMargin();
 		this.positionType = derivativePosition.getPositionType();
-		if (derivativePosition.getProduct() != null)
-			this.productId = derivativePosition.getProduct().getId();
-		else
-			this.productId = null;	
+		this.productId = derivativePosition.getProductId();
 		this.tradeDate = derivativePosition.getTradeDate();
 		this.volume = derivativePosition.getVolume();
 	}
