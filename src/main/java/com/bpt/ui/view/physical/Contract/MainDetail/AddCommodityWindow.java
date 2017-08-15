@@ -111,6 +111,7 @@ public class AddCommodityWindow extends Window {
 
 	private Button EdidCounterparty;
 	private Button CloneCounterparty;
+	private Button cancelCounterparty;
 	private Button submit;
 
 	private String resourceId;
@@ -243,7 +244,9 @@ public class AddCommodityWindow extends Window {
 		CounterpartyResourceValue.setEnabled(false);
 
 		EdidCounterparty = new Button(StringConstants.Allocate);
+		EdidCounterparty.addStyleName("erp-btn erp-primary");
 		HorizontalLayout resouceLayout = new HorizontalLayout();
+		resouceLayout.setSpacing(true);
 		resouceLayout.addComponent(CounterpartyResourceValue);
 		resouceLayout.addComponent(EdidCounterparty);
 
@@ -255,6 +258,13 @@ public class AddCommodityWindow extends Window {
 			EditCounterpartyResourceWindow editCounterpartyResourceWindow = new EditCounterpartyResourceWindow(context);
 			UI.getCurrent().addWindow(editCounterpartyResourceWindow);
 			editCounterpartyResourceWindow.inint((com.bpt.entity.Commodity) BrandValue.getValue());
+		});
+
+		cancelCounterparty = new Button(StringConstants.CANCEL_ALLOCATE);
+		cancelCounterparty.addStyleName("erp-btn erp-dark");
+		resouceLayout.addComponent(cancelCounterparty);
+		cancelCounterparty.addClickListener((e) -> {
+			CounterpartyResourceValue.setValue("");
 		});
 
 		CloneCounterparty = new Button(StringConstants.Copy_Data);
@@ -279,8 +289,6 @@ public class AddCommodityWindow extends Window {
 				}
 			}
 		});
-
-		
 
 		// 资源中文名
 		Label commodityNameCn = new Label(StringConstants.Commodity_CN);
@@ -322,8 +330,8 @@ public class AddCommodityWindow extends Window {
 		TolerPlusValue = new TextField();
 		TolerPlusValue.setRequired(true);
 		TolerPlusValue.setRequiredError("Plus can not be null.");
-		TolerPlusValue.addValidator(
-				new RegexpValidator("^[-+]?[0-9]+(.\\d{0,3})?$", "The Plus is a BigDecimal and has 1-3 decimal places."));
+		TolerPlusValue.addValidator(new RegexpValidator("^[-+]?[0-9]+(.\\d{0,3})?$",
+				"The Plus is a BigDecimal and has 1-3 decimal places."));
 		TolerPlusValue.setWidth("100");
 
 		TolerPlusValue.addValueChangeListener(e -> {
@@ -349,8 +357,8 @@ public class AddCommodityWindow extends Window {
 		TolerMinusValue = new TextField();
 		TolerMinusValue.setRequired(true);
 		TolerMinusValue.setRequiredError("Minus can not be null.");
-		TolerMinusValue.addValidator(
-				new RegexpValidator("^[-+]?[0-9]+(.\\d{0,3})?$", "The Minus is a BigDecimal and has 1-3 decimal places."));
+		TolerMinusValue.addValidator(new RegexpValidator("^[-+]?[0-9]+(.\\d{0,3})?$",
+				"The Minus is a BigDecimal and has 1-3 decimal places."));
 		TolerMinusValue.setWidth("100");
 		Label TolerEnd = new Label("%");
 
@@ -1823,15 +1831,15 @@ public class AddCommodityWindow extends Window {
 				resourcecomponentDMT.setValue(DMTValue);
 				resourcecomponentDMT
 						.setMaxValue(DMTValue.multiply(new BigDecimal("100").add(resourceItem.getTolerancePlus()))
-								.divide(new BigDecimal("100"),3,RoundingMode.HALF_UP));
+								.divide(new BigDecimal("100"), 3, RoundingMode.HALF_UP));
 				resourcecomponentDMT
 						.setMinValue(DMTValue.multiply(new BigDecimal("100").subtract(resourceItem.getToleranceMinus()))
-								.divide(new BigDecimal("100"),3,RoundingMode.HALF_UP));
+								.divide(new BigDecimal("100"), 3, RoundingMode.HALF_UP));
 				resourcecomponentDMT.setComponentValueStage("Contract Value");
 				resourceComponentService.save(resourcecomponentDMT);
 
 				BigDecimal WMTValue = DMTValue.multiply(new BigDecimal("100"))
-						.divide((new BigDecimal("100").subtract(waterValue)),3,RoundingMode.HALF_UP);
+						.divide((new BigDecimal("100").subtract(waterValue)), 3, RoundingMode.HALF_UP);
 				ResourceComponent resourcecomponentWMT = new ResourceComponent();
 				resourcecomponentWMT.setContractresource(resourceItem);
 				resourcecomponentWMT.setEvent(contractShipEvent);
@@ -1840,10 +1848,10 @@ public class AddCommodityWindow extends Window {
 				resourcecomponentWMT.setComponentValueStage("Contract Value");
 				resourcecomponentWMT
 						.setMaxValue(WMTValue.multiply(new BigDecimal("100").add(resourceItem.getTolerancePlus()))
-								.divide(new BigDecimal("100"),3,RoundingMode.HALF_UP));
+								.divide(new BigDecimal("100"), 3, RoundingMode.HALF_UP));
 				resourcecomponentWMT
 						.setMinValue(WMTValue.multiply(new BigDecimal("100").subtract(resourceItem.getToleranceMinus()))
-								.divide(new BigDecimal("100"),3,RoundingMode.HALF_UP));
+								.divide(new BigDecimal("100"), 3, RoundingMode.HALF_UP));
 				resourceComponentService.save(resourcecomponentWMT);
 
 			} else if (((Item) unitValue.getValue()).getName().equals("WMT")) {
@@ -1859,15 +1867,15 @@ public class AddCommodityWindow extends Window {
 				resourcecomponentDMT.setPriceComponent(DMT);
 				BigDecimal WMTValue = resourceItem.getQuantity();
 				BigDecimal DMTValue = WMTValue.multiply(new BigDecimal("100").subtract(waterValue))
-						.divide(new BigDecimal("100"),3,RoundingMode.HALF_UP);
+						.divide(new BigDecimal("100"), 3, RoundingMode.HALF_UP);
 				resourcecomponentDMT.setValue(DMTValue);
 				resourcecomponentDMT.setComponentValueStage("Contract Value");
 				resourcecomponentDMT
 						.setMaxValue(DMTValue.multiply(new BigDecimal("100").add(resourceItem.getTolerancePlus()))
-								.divide(new BigDecimal("100"),3,RoundingMode.HALF_UP));
+								.divide(new BigDecimal("100"), 3, RoundingMode.HALF_UP));
 				resourcecomponentDMT
 						.setMinValue(DMTValue.multiply(new BigDecimal("100").subtract(resourceItem.getToleranceMinus()))
-								.divide(new BigDecimal("100"),3,RoundingMode.HALF_UP));
+								.divide(new BigDecimal("100"), 3, RoundingMode.HALF_UP));
 				resourceComponentService.save(resourcecomponentDMT);
 
 				ResourceComponent resourcecomponentWMT = new ResourceComponent();
@@ -1878,10 +1886,10 @@ public class AddCommodityWindow extends Window {
 				resourcecomponentWMT.setComponentValueStage("Contract Value");
 				resourcecomponentWMT
 						.setMaxValue(WMTValue.multiply(new BigDecimal("100").add(resourceItem.getTolerancePlus()))
-								.divide(new BigDecimal("100"),3,RoundingMode.HALF_UP));
+								.divide(new BigDecimal("100"), 3, RoundingMode.HALF_UP));
 				resourcecomponentWMT
 						.setMinValue(WMTValue.multiply(new BigDecimal("100").subtract(resourceItem.getToleranceMinus()))
-								.divide(new BigDecimal("100"),3,RoundingMode.HALF_UP));
+								.divide(new BigDecimal("100"), 3, RoundingMode.HALF_UP));
 				resourceComponentService.save(resourcecomponentWMT);
 			}
 
@@ -1951,44 +1959,44 @@ public class AddCommodityWindow extends Window {
 					resourcecomponentDMT.setValue(DMTValue);
 					resourcecomponentDMT
 							.setMaxValue(DMTValue.multiply(new BigDecimal("100").add(resourceItem.getTolerancePlus()))
-									.divide(new BigDecimal("100"),3,RoundingMode.HALF_UP));
+									.divide(new BigDecimal("100"), 3, RoundingMode.HALF_UP));
 					resourcecomponentDMT.setMinValue(
 							DMTValue.multiply(new BigDecimal("100").subtract(resourceItem.getToleranceMinus()))
-									.divide(new BigDecimal("100"),3,RoundingMode.HALF_UP));
+									.divide(new BigDecimal("100"), 3, RoundingMode.HALF_UP));
 					resourceComponentService.save(resourcecomponentDMT);
 					BigDecimal WMTValue = DMTValue.multiply(new BigDecimal("100"))
-							.divide(new BigDecimal("100").subtract(waterValue),3,RoundingMode.HALF_UP);
+							.divide(new BigDecimal("100").subtract(waterValue), 3, RoundingMode.HALF_UP);
 
 					resourcecomponentWMT.setValue(WMTValue);
 					resourcecomponentWMT
 							.setMaxValue(WMTValue.multiply(new BigDecimal("100").add(resourceItem.getTolerancePlus()))
-									.divide(new BigDecimal("100"),3,RoundingMode.HALF_UP));
+									.divide(new BigDecimal("100"), 3, RoundingMode.HALF_UP));
 					resourcecomponentWMT.setMinValue(
 							WMTValue.multiply(new BigDecimal("100").subtract(resourceItem.getToleranceMinus()))
-									.divide(new BigDecimal("100"),3,RoundingMode.HALF_UP));
+									.divide(new BigDecimal("100"), 3, RoundingMode.HALF_UP));
 					resourceComponentService.save(resourcecomponentWMT);
 
 				} else if (((Item) unitValue.getValue()).getName().equals("WMT")) {
 
 					BigDecimal WMTValue = resourceItem.getQuantity();
 					BigDecimal DMTValue = WMTValue.multiply(new BigDecimal("100").subtract(waterValue))
-							.divide(new BigDecimal("100"),3,RoundingMode.HALF_UP);
+							.divide(new BigDecimal("100"), 3, RoundingMode.HALF_UP);
 					resourcecomponentDMT.setValue(DMTValue);
 					resourcecomponentDMT
 							.setMaxValue(DMTValue.multiply(new BigDecimal("100").add(resourceItem.getTolerancePlus()))
-									.divide(new BigDecimal("100"),3,RoundingMode.HALF_UP));
+									.divide(new BigDecimal("100"), 3, RoundingMode.HALF_UP));
 					resourcecomponentDMT.setMinValue(
 							DMTValue.multiply(new BigDecimal("100").subtract(resourceItem.getToleranceMinus()))
-									.divide(new BigDecimal("100"),3,RoundingMode.HALF_UP));
+									.divide(new BigDecimal("100"), 3, RoundingMode.HALF_UP));
 					resourceComponentService.save(resourcecomponentDMT);
 
 					resourcecomponentWMT.setValue(WMTValue);
 					resourcecomponentWMT
 							.setMaxValue(WMTValue.multiply(new BigDecimal("100").add(resourceItem.getTolerancePlus()))
-									.divide(new BigDecimal("100"),3,RoundingMode.HALF_UP));
+									.divide(new BigDecimal("100"), 3, RoundingMode.HALF_UP));
 					resourcecomponentWMT.setMinValue(
 							WMTValue.multiply(new BigDecimal("100").subtract(resourceItem.getToleranceMinus()))
-									.divide(new BigDecimal("100"),3,RoundingMode.HALF_UP));
+									.divide(new BigDecimal("100"), 3, RoundingMode.HALF_UP));
 					resourceComponentService.save(resourcecomponentWMT);
 				}
 			}
@@ -2035,20 +2043,20 @@ public class AddCommodityWindow extends Window {
 			}
 		}
 
+		// 这一步可能没必要，暂且保留
 		refreshCounterPartyResourceBal(resourceItem);
 
-		int flag = 1;
+		// 更新当前对手资源的可供量
 		if (resourceItem.getCounterpartyResource() != null) {
-			flag = refreshCounterPartyResourceBal(resourceItem.getCounterpartyResource());
+			refreshCounterPartyResourceBal(resourceItem.getCounterpartyResource());
 		}
 
-		if (flag == 1) {
-			if (counterpartyResource != null) {
-				refreshCounterPartyResourceBal(counterpartyResource);
-			}
-			commitAfter();
+		// 更新之前对手资源的可供量
+		if (counterpartyResource != null) {
+			refreshCounterPartyResourceBal(counterpartyResource);
 		}
 
+		commitAfter();
 	}
 
 	public void initData(Contractresource initResourceItem) {
@@ -2057,19 +2065,23 @@ public class AddCommodityWindow extends Window {
 		resourceId = resourceItem.getResourceRef();
 		if (resourceItem.getContract().getRoleId().getId() == 1) {
 			EdidCounterparty.setEnabled(false);
+			cancelCounterparty.setEnabled(false);
 			CounterParty.setVisible(false);
 			EdidCounterparty.setVisible(false);
 			CloneCounterparty.setVisible(false);
 			CounterpartyResourceValue.setVisible(false);
+			cancelCounterparty.setVisible(false);
 			// AllcateAmount.setVisible(false);
 			// AllcateAmountValue.setVisible(false);
 		} else {
 			ResourceOrBatch = "Batch Ref.: ";
 			EdidCounterparty.setEnabled(true);
+			cancelCounterparty.setEnabled(true);
 			CounterParty.setVisible(true);
 			EdidCounterparty.setVisible(true);
 			CloneCounterparty.setVisible(true);
 			CounterpartyResourceValue.setVisible(true);
+			cancelCounterparty.setVisible(true);
 			// AllcateAmount.setVisible(true);
 			// AllcateAmountValue.setVisible(true);
 		}
@@ -2204,18 +2216,22 @@ public class AddCommodityWindow extends Window {
 		resourceId = resourceItem.getContract().getContractId();
 		if (resourceItem.getContract().getRoleId().getId() == 1) {
 			EdidCounterparty.setEnabled(false);
+			cancelCounterparty.setEnabled(false);
 			CloneCounterparty.setVisible(false);
 			CounterParty.setVisible(false);
 			EdidCounterparty.setVisible(false);
 			CounterpartyResourceValue.setVisible(false);
+			cancelCounterparty.setVisible(false);
 			// AllcateAmount.setVisible(false);
 			// AllcateAmountValue.setVisible(false);
 		} else {
 			EdidCounterparty.setEnabled(true);
+			cancelCounterparty.setEnabled(true);
 			CloneCounterparty.setEnabled(true);
 			CounterParty.setVisible(true);
 			EdidCounterparty.setVisible(true);
 			CounterpartyResourceValue.setVisible(true);
+			cancelCounterparty.setVisible(true);
 			// AllcateAmount.setVisible(true);
 			// AllcateAmountValue.setVisible(true);
 			ResourceOrBatch = "Batch Ref.: ";
