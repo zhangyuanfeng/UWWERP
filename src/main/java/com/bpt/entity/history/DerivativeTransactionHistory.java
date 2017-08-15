@@ -5,15 +5,20 @@ import java.util.Date;
 
 import javax.persistence.Column;
 import javax.persistence.Entity;
+import javax.persistence.FetchType;
 import javax.persistence.GeneratedValue;
 import javax.persistence.GenerationType;
 import javax.persistence.Id;
+import javax.persistence.JoinColumn;
+import javax.persistence.ManyToOne;
 import javax.persistence.Table;
 import javax.persistence.Temporal;
 import javax.persistence.TemporalType;
 
 import com.bpt.aop.history.BaseEntityHistory;
+import com.bpt.entity.DerivativeProduct;
 import com.bpt.entity.DerivativeTransaction;
+import com.bpt.entity.Item;
 
 /**
  * The persistent class for the derivative_transaction database table.
@@ -27,33 +32,25 @@ public class DerivativeTransactionHistory implements BaseEntityHistory {
 	@GeneratedValue(strategy = GenerationType.AUTO)
 	private Integer id;
 
-	@Column(name = "clearing_fee")
-	private BigDecimal clearingFee;
-
-	private BigDecimal commission;
-
-	private Integer lot;
-
-	@Column(name = "position_type")
-	private String positionType;
-
-	private BigDecimal price;
-
 	@Column(name = "product_id")
-	private Integer productId;
-
+	private Integer product;
+	
+	@Column(name = "position_type_id")
+	private Integer positionTypeId;
+	
+	@Column(name = "trade_type_id")
+	private Integer tradeTypeId;
+	
+	private Integer lot;
+	
+	private BigDecimal price;
+	
 	@Temporal(TemporalType.DATE)
 	@Column(name = "trade_date")
 	private Date tradeDate;
-
-	@Column(name = "trade_type_id")
-	private Integer tradeTypeId;
-
-	@Column(name = "broker_id")
-	private Integer companyId;
-
+	
 	@Column(name = "account_id")
-	private Integer accountId;
+	private Integer derivativeAccountId;
 
 	@Column(name = "derivative_transaction_id")
 	private Integer derivativeTransactionId;
@@ -80,60 +77,20 @@ public class DerivativeTransactionHistory implements BaseEntityHistory {
 		this.id = id;
 	}
 
-	public BigDecimal getClearingFee() {
-		return clearingFee;
+	public Integer getProduct() {
+		return product;
 	}
 
-	public void setClearingFee(BigDecimal clearingFee) {
-		this.clearingFee = clearingFee;
+	public void setProduct(Integer product) {
+		this.product = product;
 	}
 
-	public BigDecimal getCommission() {
-		return commission;
+	public Integer getPositionTypeId() {
+		return positionTypeId;
 	}
 
-	public void setCommission(BigDecimal commission) {
-		this.commission = commission;
-	}
-
-	public int getLot() {
-		return lot;
-	}
-
-	public void setLot(int lot) {
-		this.lot = lot;
-	}
-
-	public String getPositionType() {
-		return positionType;
-	}
-
-	public void setPositionType(String positionType) {
-		this.positionType = positionType;
-	}
-
-	public BigDecimal getPrice() {
-		return price;
-	}
-
-	public void setPrice(BigDecimal price) {
-		this.price = price;
-	}
-
-	public Integer getProductId() {
-		return productId;
-	}
-
-	public void setProductId(Integer productId) {
-		this.productId = productId;
-	}
-
-	public Date getTradeDate() {
-		return tradeDate;
-	}
-
-	public void setTradeDate(Date tradeDate) {
-		this.tradeDate = tradeDate;
+	public void setPositionTypeId(Integer positionTypeId) {
+		this.positionTypeId = positionTypeId;
 	}
 
 	public Integer getTradeTypeId() {
@@ -144,20 +101,24 @@ public class DerivativeTransactionHistory implements BaseEntityHistory {
 		this.tradeTypeId = tradeTypeId;
 	}
 
-	public Integer getCompanyId() {
-		return companyId;
+	public BigDecimal getPrice() {
+		return price;
 	}
 
-	public void setCompanyId(Integer companyId) {
-		this.companyId = companyId;
+	public void setPrice(BigDecimal price) {
+		this.price = price;
 	}
 
-	public Integer getAccountId() {
-		return accountId;
+	public Date getTradeDate() {
+		return tradeDate;
 	}
 
-	public void setAccountId(Integer accountId) {
-		this.accountId = accountId;
+	public void setTradeDate(Date tradeDate) {
+		this.tradeDate = tradeDate;
+	}
+
+	public Integer getLot() {
+		return lot;
 	}
 
 	public Integer getDerivativeTransactionId() {
@@ -204,36 +165,41 @@ public class DerivativeTransactionHistory implements BaseEntityHistory {
 		this.lot = lot;
 	}
 
+	public Integer getDerivativeAccountId() {
+		return derivativeAccountId;
+	}
+
+	public void setDerivativeAccountId(Integer derivativeAccountId) {
+		this.derivativeAccountId = derivativeAccountId;
+	}
+
 	@Override
 	public void paste(Object obj) {
 		DerivativeTransaction derivativeTransaction = (DerivativeTransaction) obj;
-		this.derivativeTransactionId = derivativeTransaction.getId();
-		this.clearingFee = derivativeTransaction.getClearingFee();
-		this.commission = derivativeTransaction.getCommission();
-		this.lot = derivativeTransaction.getLot();
-		this.positionType = derivativeTransaction.getPositionType();
-		this.price = derivativeTransaction.getPrice();
 		if (derivativeTransaction.getProduct() != null) {
-			this.productId = derivativeTransaction.getProduct().getId();
+			this.derivativeTransactionId = derivativeTransaction.getProduct().getId();
 		} else {
-			this.productId = null;
+			this.derivativeTransactionId = null;
 		}
-		this.tradeDate = derivativeTransaction.getTradeDate();
+		if (derivativeTransaction.getPositionType() != null) {
+			this.positionTypeId = derivativeTransaction.getPositionType().getId();
+		} else {
+			this.positionTypeId = null;
+		}
 		if (derivativeTransaction.getTradeType() != null) {
 			this.tradeTypeId = derivativeTransaction.getTradeType().getId();
 		} else {
 			this.tradeTypeId = null;
 		}
-		if (derivativeTransaction.getCompany() != null) {
-			this.companyId = derivativeTransaction.getCompany().getId();
+		this.lot = derivativeTransaction.getLot();
+		this.price = derivativeTransaction.getPrice();
+		this.tradeDate = derivativeTransaction.getTradeDate();
+		if (derivativeTransaction.getDerivativeAccount() != null) {
+			this.derivativeAccountId = derivativeTransaction.getDerivativeAccount().getId();
 		} else {
-			this.companyId = null;
+			this.derivativeAccountId = null;
 		}
-		if (derivativeTransaction.getAccount() != null) {
-			this.accountId = derivativeTransaction.getAccount().getId();
-		} else {
-			this.accountId = null;
-		}
+		this.derivativeTransactionId = derivativeTransaction.getId();
 	}
 
 }
