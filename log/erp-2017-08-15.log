@@ -1,0 +1,187 @@
+2017-08-15 15:21:47.676 INFO  [restartedMain] com.bpt.ErpApplication :Starting ErpApplication on Nathan with PID 2472 (E:\git\bpt_erp\target\classes started by dell9010 in E:\git\bpt_erp)
+2017-08-15 15:21:47.692 DEBUG [restartedMain] com.bpt.ErpApplication :Running with Spring Boot v1.4.2.RELEASE, Spring v4.3.4.RELEASE
+2017-08-15 15:21:47.693 INFO  [restartedMain] com.bpt.ErpApplication :No active profile set, falling back to default profiles: default
+2017-08-15 15:26:33.351 INFO  [restartedMain] com.bpt.ErpApplication :Starting ErpApplication on Nathan with PID 5604 (E:\git\bpt_erp\target\classes started by dell9010 in E:\git\bpt_erp)
+2017-08-15 15:26:33.386 DEBUG [restartedMain] com.bpt.ErpApplication :Running with Spring Boot v1.4.2.RELEASE, Spring v4.3.4.RELEASE
+2017-08-15 15:26:33.386 INFO  [restartedMain] com.bpt.ErpApplication :No active profile set, falling back to default profiles: default
+2017-08-15 15:32:59.042 INFO  [restartedMain] com.bpt.ErpApplication :Starting ErpApplication on Nathan with PID 4476 (E:\git\bpt_erp\target\classes started by dell9010 in E:\git\bpt_erp)
+2017-08-15 15:32:59.103 DEBUG [restartedMain] com.bpt.ErpApplication :Running with Spring Boot v1.4.2.RELEASE, Spring v4.3.4.RELEASE
+2017-08-15 15:32:59.103 INFO  [restartedMain] com.bpt.ErpApplication :No active profile set, falling back to default profiles: default
+2017-08-15 15:33:34.479 INFO  [restartedMain] com.bpt.ErpApplication :Starting ErpApplication on Nathan with PID 5340 (E:\git\bpt_erp\target\classes started by dell9010 in E:\git\bpt_erp)
+2017-08-15 15:33:34.505 DEBUG [restartedMain] com.bpt.ErpApplication :Running with Spring Boot v1.4.2.RELEASE, Spring v4.3.4.RELEASE
+2017-08-15 15:33:34.505 INFO  [restartedMain] com.bpt.ErpApplication :No active profile set, falling back to default profiles: default
+2017-08-15 15:59:39.430 INFO  [restartedMain] com.bpt.ErpApplication
+				:Starting ErpApplication on Nathan with PID 164 (E:\git\bpt_erp\target\classes started by dell9010 in E:\git\bpt_erp)
+2017-08-15 15:59:39.437 DEBUG [restartedMain] com.bpt.ErpApplication
+				:Running with Spring Boot v1.4.2.RELEASE, Spring v4.3.4.RELEASE
+2017-08-15 15:59:39.437 INFO  [restartedMain] com.bpt.ErpApplication
+				:No active profile set, falling back to default profiles: default
+2017-08-15 15:59:47.410 INFO  [restartedMain] com.bpt.GlobalDataConfiguration
+				:-------------------- primaryDataSource init ---------------------
+2017-08-15 16:00:12.413 INFO  [restartedMain] com.bpt.ErpApplication
+				:Started ErpApplication in 33.855 seconds (JVM running for 34.867)
+2017-08-15 16:00:28.517 INFO  [restartedMain] com.bpt.ErpApplication
+				:Starting ErpApplication on Nathan with PID 4980 (E:\git\bpt_erp\target\classes started by dell9010 in E:\git\bpt_erp)
+2017-08-15 16:00:28.649 DEBUG [restartedMain] com.bpt.ErpApplication
+				:Running with Spring Boot v1.4.2.RELEASE, Spring v4.3.4.RELEASE
+2017-08-15 16:00:28.652 INFO  [restartedMain] com.bpt.ErpApplication
+				:No active profile set, falling back to default profiles: default
+2017-08-15 16:00:30.983 INFO  [restartedMain] com.bpt.ErpApplication
+				:Starting ErpApplication on Nathan with PID 5188 (E:\git\bpt_erp\target\classes started by dell9010 in E:\git\bpt_erp)
+2017-08-15 16:00:31.541 DEBUG [restartedMain] com.bpt.ErpApplication
+				:Running with Spring Boot v1.4.2.RELEASE, Spring v4.3.4.RELEASE
+2017-08-15 16:00:31.541 INFO  [restartedMain] com.bpt.ErpApplication
+				:No active profile set, falling back to default profiles: default
+2017-08-15 16:00:45.348 INFO  [restartedMain] com.bpt.GlobalDataConfiguration
+				:-------------------- primaryDataSource init ---------------------
+2017-08-15 16:00:48.465 INFO  [restartedMain] com.bpt.GlobalDataConfiguration
+				:-------------------- primaryDataSource init ---------------------
+2017-08-15 16:01:26.342 INFO  [restartedMain] com.bpt.ErpApplication
+				:Started ErpApplication in 58.791 seconds (JVM running for 59.807)
+2017-08-15 16:01:27.406 ERROR [restartedMain] o.s.b.d.LoggingFailureAnalysisReporter
+				:
+
+***************************
+APPLICATION FAILED TO START
+***************************
+
+Description:
+
+Embedded servlet container failed to start. Port 8080 was already in use.
+
+Action:
+
+Identify and stop the process that's listening on port 8080 or configure this application to listen on another port.
+
+2017-08-15 16:04:10.704 INFO  [restartedMain] com.bpt.ErpApplication
+				:Starting ErpApplication on Nathan with PID 5272 (E:\git\bpt_erp\target\classes started by dell9010 in E:\git\bpt_erp)
+2017-08-15 16:04:10.817 DEBUG [restartedMain] com.bpt.ErpApplication
+				:Running with Spring Boot v1.4.2.RELEASE, Spring v4.3.4.RELEASE
+2017-08-15 16:04:10.818 INFO  [restartedMain] com.bpt.ErpApplication
+				:No active profile set, falling back to default profiles: default
+2017-08-15 16:04:18.188 INFO  [restartedMain] com.bpt.GlobalDataConfiguration
+				:-------------------- primaryDataSource init ---------------------
+2017-08-15 16:04:42.828 INFO  [restartedMain] com.bpt.ErpApplication
+				:Started ErpApplication in 32.844 seconds (JVM running for 33.699)
+2017-08-15 16:07:09.222 INFO  [restartedMain] com.bpt.ErpApplication
+				:Starting ErpApplication on Nathan with PID 4016 (E:\git\bpt_erp\target\classes started by dell9010 in E:\git\bpt_erp)
+2017-08-15 16:07:09.231 DEBUG [restartedMain] com.bpt.ErpApplication
+				:Running with Spring Boot v1.4.2.RELEASE, Spring v4.3.4.RELEASE
+2017-08-15 16:07:09.232 INFO  [restartedMain] com.bpt.ErpApplication
+				:No active profile set, falling back to default profiles: default
+2017-08-15 16:07:17.039 INFO  [restartedMain] com.bpt.GlobalDataConfiguration
+				:-------------------- primaryDataSource init ---------------------
+2017-08-15 16:07:41.144 INFO  [restartedMain] com.bpt.ErpApplication
+				:Started ErpApplication in 32.654 seconds (JVM running for 33.515)
+2017-08-15 16:08:47.055 INFO  [restartedMain] com.bpt.ErpApplication
+				:Starting ErpApplication on Nathan with PID 5504 (E:\git\bpt_erp\target\classes started by dell9010 in E:\git\bpt_erp)
+2017-08-15 16:08:47.120 DEBUG [restartedMain] com.bpt.ErpApplication
+				:Running with Spring Boot v1.4.2.RELEASE, Spring v4.3.4.RELEASE
+2017-08-15 16:08:47.120 INFO  [restartedMain] com.bpt.ErpApplication
+				:No active profile set, falling back to default profiles: default
+2017-08-15 16:08:54.874 INFO  [restartedMain] com.bpt.GlobalDataConfiguration
+				:-------------------- primaryDataSource init ---------------------
+2017-08-15 16:09:06.901 INFO  [restartedMain] com.bpt.ErpApplication
+				:Starting ErpApplication on Nathan with PID 5952 (E:\git\bpt_erp\target\classes started by dell9010 in E:\git\bpt_erp)
+2017-08-15 16:09:06.909 DEBUG [restartedMain] com.bpt.ErpApplication
+				:Running with Spring Boot v1.4.2.RELEASE, Spring v4.3.4.RELEASE
+2017-08-15 16:09:06.916 INFO  [restartedMain] com.bpt.ErpApplication
+				:No active profile set, falling back to default profiles: default
+2017-08-15 16:09:12.607 INFO  [restartedMain] com.bpt.ErpApplication
+				:Starting ErpApplication on Nathan with PID 4352 (E:\git\bpt_erp\target\classes started by dell9010 in E:\git\bpt_erp)
+2017-08-15 16:09:12.686 DEBUG [restartedMain] com.bpt.ErpApplication
+				:Running with Spring Boot v1.4.2.RELEASE, Spring v4.3.4.RELEASE
+2017-08-15 16:09:12.686 INFO  [restartedMain] com.bpt.ErpApplication
+				:No active profile set, falling back to default profiles: default
+2017-08-15 16:09:17.442 WARN  [restartedMain] o.s.c.a.ConfigurationClassPostProcessor
+				:Cannot enhance @Configuration bean definition 'com.vaadin.spring.VaadinConfiguration' since its singleton instance has been created too early. The typical cause is a non-static @Bean method with a BeanDefinitionRegistryPostProcessor return type: Consider declaring such methods as 'static'.
+2017-08-15 16:09:20.161 INFO  [restartedMain] com.bpt.GlobalDataConfiguration
+				:-------------------- primaryDataSource init ---------------------
+2017-08-15 16:09:29.387 WARN  [restartedMain] o.s.b.f.a.AutowiredAnnotationBeanPostProcessor
+				:Autowired annotation is not supported on static fields: private static org.springframework.context.ApplicationContext com.bpt.listener.AutowireHelper.applicationContext
+2017-08-15 16:09:30.888 WARN  [restartedMain] o.s.b.f.a.AutowiredAnnotationBeanPostProcessor
+				:Autowired annotation is not supported on static fields: private static org.springframework.context.ApplicationContext com.bpt.listener.AutowireHelper.applicationContext
+2017-08-15 16:09:44.153 INFO  [restartedMain] com.bpt.ErpApplication
+				:Started ErpApplication in 32.254 seconds (JVM running for 33.125)
+2017-08-15 16:10:57.137 INFO  [restartedMain] com.bpt.ErpApplication
+				:Starting ErpApplication on Nathan with PID 3672 (E:\git\bpt_erp\target\classes started by dell9010 in E:\git\bpt_erp)
+2017-08-15 16:10:57.256 DEBUG [restartedMain] com.bpt.ErpApplication
+				:Running with Spring Boot v1.4.2.RELEASE, Spring v4.3.4.RELEASE
+2017-08-15 16:10:57.257 INFO  [restartedMain] com.bpt.ErpApplication
+				:No active profile set, falling back to default profiles: default
+2017-08-15 16:11:04.867 INFO  [restartedMain] com.bpt.GlobalDataConfiguration
+				:-------------------- primaryDataSource init ---------------------
+2017-08-15 16:11:28.710 INFO  [restartedMain] com.bpt.ErpApplication
+				:Started ErpApplication in 32.268 seconds (JVM running for 33.145)
+2017-08-15 16:12:18.546 INFO  [XNIO-2 task-15] com.bpt.ui.menu.MainMenu
+				:develop
+2017-08-15 16:12:18.589 ERROR [XNIO-2 task-15] o.h.e.jdbc.spi.SqlExceptionHelper
+				:Unknown column 'company2_.customer_code' in 'field list'
+2017-08-15 16:16:01.725 INFO  [XNIO-2 task-19] com.bpt.ui.menu.MainMenu
+				:develop
+2017-08-15 16:16:02.503 ERROR [XNIO-2 task-19] o.h.e.jdbc.spi.SqlExceptionHelper
+				:Unknown column 'bankaccoun11_.ufida_account_code' in 'field list'
+2017-08-15 16:16:03.608 INFO  [XNIO-2 task-30] com.bpt.ui.menu.MainMenu
+				:develop
+2017-08-15 16:16:03.889 ERROR [XNIO-2 task-30] o.h.e.jdbc.spi.SqlExceptionHelper
+				:Unknown column 'bankaccoun11_.ufida_account_code' in 'field list'
+2017-08-15 16:16:04.524 INFO  [XNIO-2 task-6] com.bpt.ui.menu.MainMenu
+				:develop
+2017-08-15 16:16:04.738 ERROR [XNIO-2 task-6] o.h.e.jdbc.spi.SqlExceptionHelper
+				:Unknown column 'bankaccoun11_.ufida_account_code' in 'field list'
+2017-08-15 16:16:13.730 INFO  [restartedMain] com.bpt.ErpApplication
+				:Starting ErpApplication on Nathan with PID 5756 (E:\git\bpt_erp\target\classes started by dell9010 in E:\git\bpt_erp)
+2017-08-15 16:16:13.745 DEBUG [restartedMain] com.bpt.ErpApplication
+				:Running with Spring Boot v1.4.2.RELEASE, Spring v4.3.4.RELEASE
+2017-08-15 16:16:13.745 INFO  [restartedMain] com.bpt.ErpApplication
+				:No active profile set, falling back to default profiles: default
+2017-08-15 16:16:22.104 INFO  [restartedMain] com.bpt.GlobalDataConfiguration
+				:-------------------- primaryDataSource init ---------------------
+2017-08-15 16:16:46.706 INFO  [restartedMain] com.bpt.ErpApplication
+				:Started ErpApplication in 33.67 seconds (JVM running for 34.567)
+2017-08-15 16:16:54.446 INFO  [XNIO-2 task-13] com.bpt.ui.menu.MainMenu
+				:develop
+2017-08-15 16:16:55.168 ERROR [XNIO-2 task-13] o.h.e.jdbc.spi.SqlExceptionHelper
+				:Unknown column 'bankaccoun11_.ufida_account_code' in 'field list'
+2017-08-15 16:21:10.683 INFO  [restartedMain] com.bpt.ErpApplication
+				:Starting ErpApplication on Nathan with PID 2916 (E:\git\bpt_erp\target\classes started by dell9010 in E:\git\bpt_erp)
+2017-08-15 16:21:10.691 DEBUG [restartedMain] com.bpt.ErpApplication
+				:Running with Spring Boot v1.4.2.RELEASE, Spring v4.3.4.RELEASE
+2017-08-15 16:21:10.691 INFO  [restartedMain] com.bpt.ErpApplication
+				:No active profile set, falling back to default profiles: default
+2017-08-15 16:21:18.464 INFO  [restartedMain] com.bpt.GlobalDataConfiguration
+				:-------------------- primaryDataSource init ---------------------
+2017-08-15 16:21:43.356 INFO  [restartedMain] com.bpt.ErpApplication
+				:Started ErpApplication in 33.363 seconds (JVM running for 34.235)
+2017-08-15 16:22:01.019 INFO  [XNIO-2 task-14] com.bpt.ui.menu.MainMenu
+				:develop
+2017-08-15 16:22:02.413 ERROR [XNIO-2 task-14] o.h.e.jdbc.spi.SqlExceptionHelper
+				:Unknown column 'contractev0_.status_id' in 'field list'
+2017-08-15 16:25:51.612 INFO  [restartedMain] com.bpt.ErpApplication
+				:Starting ErpApplication on Nathan with PID 5284 (E:\git\bpt_erp\target\classes started by dell9010 in E:\git\bpt_erp)
+2017-08-15 16:25:51.618 DEBUG [restartedMain] com.bpt.ErpApplication
+				:Running with Spring Boot v1.4.2.RELEASE, Spring v4.3.4.RELEASE
+2017-08-15 16:25:51.618 INFO  [restartedMain] com.bpt.ErpApplication
+				:No active profile set, falling back to default profiles: default
+2017-08-15 16:25:59.231 INFO  [restartedMain] com.bpt.GlobalDataConfiguration
+				:-------------------- primaryDataSource init ---------------------
+2017-08-15 16:26:23.078 INFO  [restartedMain] com.bpt.ErpApplication
+				:Started ErpApplication in 32.148 seconds (JVM running for 33.011)
+2017-08-15 16:26:29.826 INFO  [XNIO-2 task-13] com.bpt.ui.menu.MainMenu
+				:develop
+2017-08-15 16:26:31.107 ERROR [XNIO-2 task-13] o.h.e.jdbc.spi.SqlExceptionHelper
+				:Unknown column 'contractev0_.status_id' in 'field list'
+2017-08-15 16:52:27.225 INFO  [restartedMain] com.bpt.ErpApplication
+				:Starting ErpApplication on Nathan with PID 4072 (E:\git\bpt_erp\target\classes started by dell9010 in E:\git\bpt_erp)
+2017-08-15 16:52:27.343 DEBUG [restartedMain] com.bpt.ErpApplication
+				:Running with Spring Boot v1.4.2.RELEASE, Spring v4.3.4.RELEASE
+2017-08-15 16:52:27.343 INFO  [restartedMain] com.bpt.ErpApplication
+				:No active profile set, falling back to default profiles: default
+2017-08-15 16:52:34.752 INFO  [restartedMain] com.bpt.GlobalDataConfiguration
+				:-------------------- primaryDataSource init ---------------------
+2017-08-15 16:52:59.124 INFO  [restartedMain] com.bpt.ErpApplication
+				:Started ErpApplication in 32.604 seconds (JVM running for 33.457)
+2017-08-15 16:53:17.588 INFO  [XNIO-2 task-13] com.bpt.ui.menu.MainMenu
+				:develop
+2017-08-15 16:54:04.897 DEBUG [XNIO-2 task-27] c.b.u.v.p.C.E.ContractDetailEventView
+				:init0
