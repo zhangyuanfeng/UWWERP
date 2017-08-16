@@ -38,25 +38,7 @@ public class DerivativeTransactionService {
 	}
 	
 	public List<DerivativeTransaction> save(List<DerivativeTransaction> derivativeTransactionList) {
-		List<DerivativeTransaction> tmpList = new ArrayList<>();
-		
-		if (ObjectUtils.isEmpty(derivativeTransactionList))
-			return tmpList;
-		
-		for (DerivativeTransaction derivativeTransaction : derivativeTransactionList) {
-			if (derivativeTransaction == null 
-					|| derivativeTransaction.getDerivativeAccount() == null || derivativeTransaction.getDerivativeAccount().getId() == null
-					|| derivativeTransaction.getTradeDate() == null)
-				continue;
-			
-			DerivativeTransaction tmp = save(derivativeTransaction);
-
-			if (tmp != null) {
-				tmpList.add(tmp);
-			}
-		}
-		
-		return tmpList;
+		return (List<DerivativeTransaction>) derivativeTransactionRepository.save(derivativeTransactionList);
 	}
 	
 	public List<DerivativeTransaction> save(DerivativeBalance derivativeBalance, List<DerivativeTransaction> derivativeTransactionList) {
