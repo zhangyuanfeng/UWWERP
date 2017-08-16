@@ -59,8 +59,8 @@ public class AddIntentionCommodityWindow extends Window {
 	private CommodityService commodityService;
 	@Autowired
 	private ContractresourceService contractresourceService;
-//	@Autowired
-	//private ContractresourcePriceService contractresourcePriceService;
+	// @Autowired
+	// private ContractresourcePriceService contractresourcePriceService;
 	@Autowired
 	private ApplicationContext context;
 	@Autowired
@@ -85,10 +85,11 @@ public class AddIntentionCommodityWindow extends Window {
 	private ComboBox incotermsValue;
 	private Button EdidCounterparty;
 	private Button CloneCounterparty;
+	private Button cancelCounterparty;
 	private Button submit;
 	private Label ResourceRef;
-	//private Label AllcateAmount;
-	//private TextField AllcateAmountValue;
+	// private Label AllcateAmount;
+	// private TextField AllcateAmountValue;
 	private String ResourceOrBatch;
 	private Label CounterParty;
 	private ComboBox loadPortValue;
@@ -114,7 +115,6 @@ public class AddIntentionCommodityWindow extends Window {
 		Panel panel = new Panel();
 		setContent(panel);
 
-		
 		VerticalLayout mainLayout = new VerticalLayout();
 		mainLayout.setSpacing(true);
 		mainLayout.setMargin(true);
@@ -153,7 +153,7 @@ public class AddIntentionCommodityWindow extends Window {
 		CommodityValue.setItemCaptionPropertyId("name");
 		CommodityValue.setNullSelectionAllowed(false);
 		gridLayout.addComponent(CommodityValue, 1, 0);
-		
+
 		// 商品
 		Label Brand = new Label(StringConstants.Brand);
 		Brand.addStyleName("erp-control-label");
@@ -175,6 +175,7 @@ public class AddIntentionCommodityWindow extends Window {
 
 		// 选择资源
 		HorizontalLayout resouceLayout = new HorizontalLayout();
+		resouceLayout.setSpacing(true);
 		gridLayout.addComponent(resouceLayout, 1, 1);
 
 		CounterpartyResourceValue = new TextField();
@@ -185,6 +186,13 @@ public class AddIntentionCommodityWindow extends Window {
 		EdidCounterparty = new Button(StringConstants.Allocate);
 		EdidCounterparty.addStyleName("erp-btn erp-primary");
 		resouceLayout.addComponent(EdidCounterparty);
+
+		cancelCounterparty = new Button(StringConstants.CANCEL_ALLOCATE);
+		cancelCounterparty.addStyleName("erp-btn erp-dark");
+		resouceLayout.addComponent(cancelCounterparty);
+		cancelCounterparty.addClickListener((e) -> {
+			CounterpartyResourceValue.setValue("");
+		});
 
 		CloneCounterparty = new Button(StringConstants.Copy_Data);
 		CloneCounterparty.addStyleName("erp-btn erp-secondary");
@@ -209,21 +217,20 @@ public class AddIntentionCommodityWindow extends Window {
 			}
 		});
 
-		/**去掉此字段
-		// 设置选择资源的分配量
-		AllcateAmount = new Label("Allocate Amount");
-		AllcateAmount.addStyleName("erp-control-label");
-		gridLayout.addComponent(AllcateAmount, 2, 1);
+		/**
+		 * 去掉此字段 // 设置选择资源的分配量 AllcateAmount = new Label("Allocate Amount");
+		 * AllcateAmount.addStyleName("erp-control-label");
+		 * gridLayout.addComponent(AllcateAmount, 2, 1);
+		 * 
+		 * AllcateAmountValue = new TextField();
+		 * AllcateAmountValue.addStyleName("erp-form-control");
+		 * AllcateAmountValue.addValidator( new
+		 * RegexpValidator("^[-+]?[0-9]+(.\\d{0,3})?$", "The Quantity is a
+		 * BigDecimal and has 1-3 decimal places."));
+		 * gridLayout.addComponent(AllcateAmountValue, 3, 1);
+		 **/
 
-		AllcateAmountValue = new TextField();
-		AllcateAmountValue.addStyleName("erp-form-control");
-		AllcateAmountValue.addValidator(
-				new RegexpValidator("^[-+]?[0-9]+(.\\d{0,3})?$", "The Quantity is a BigDecimal and has 1-3 decimal places."));
-		gridLayout.addComponent(AllcateAmountValue, 3, 1);
-		**/
-
-		
-		//资源中文名
+		// 资源中文名
 		Label commodityNameCn = new Label(StringConstants.Commodity_CN);
 		commodityNameCn.addStyleName("erp-control-label");
 		gridLayout.addComponent(commodityNameCn, 0, 2);
@@ -231,9 +238,8 @@ public class AddIntentionCommodityWindow extends Window {
 		commodityNameCnValue = new TextField();
 		commodityNameCnValue.addStyleName("erp-form-control");
 		commodityNameCnValue.setEnabled(false);
-		gridLayout.addComponent(commodityNameCnValue, 1, 2 , 3 ,2);
-		
-		
+		gridLayout.addComponent(commodityNameCnValue, 1, 2, 3, 2);
+
 		// ******************** Line 3 ****************
 		// 数量
 		Label Quantity = new Label(StringConstants.QUANTITY);
@@ -244,8 +250,8 @@ public class AddIntentionCommodityWindow extends Window {
 		QuantityValue.addStyleName("erp-form-control");
 		QuantityValue.setRequired(true);
 		QuantityValue.setRequiredError("Quantity can not be null.");
-		QuantityValue.addValidator(
-				new RegexpValidator("^[-+]?[0-9]+(.\\d{0,3})?$", "The Quantity is a BigDecimal and has 1-3 decimal places."));
+		QuantityValue.addValidator(new RegexpValidator("^[-+]?[0-9]+(.\\d{0,3})?$",
+				"The Quantity is a BigDecimal and has 1-3 decimal places."));
 		gridLayout.addComponent(QuantityValue, 1, 3);
 
 		// 浮动
@@ -259,8 +265,8 @@ public class AddIntentionCommodityWindow extends Window {
 		TolerPlusValue.addStyleName("erp-form-control erp-pull-left");
 		TolerPlusValue.setRequired(true);
 		TolerPlusValue.setRequiredError("Plus can not be null.");
-		TolerPlusValue.addValidator(
-				new RegexpValidator("^[-+]?[0-9]+(.\\d{0,3})?$", "The Plus is a BigDecimal and has 1-3 decimal places."));
+		TolerPlusValue.addValidator(new RegexpValidator("^[-+]?[0-9]+(.\\d{0,3})?$",
+				"The Plus is a BigDecimal and has 1-3 decimal places."));
 		TolerPlusValue.setWidth("100");
 
 		Label TolerMinus = new Label("%/-");
@@ -270,8 +276,8 @@ public class AddIntentionCommodityWindow extends Window {
 		TolerMinusValue.addStyleName("erp-form-control erp-pull-left");
 		TolerMinusValue.setRequired(true);
 		TolerMinusValue.setRequiredError("Minus can not be null.");
-		TolerMinusValue.addValidator(
-				new RegexpValidator("^[-+]?[0-9]+(.\\d{0,3})?$", "The Minus is a BigDecimal and has 1-3 decimal places."));
+		TolerMinusValue.addValidator(new RegexpValidator("^[-+]?[0-9]+(.\\d{0,3})?$",
+				"The Minus is a BigDecimal and has 1-3 decimal places."));
 		TolerMinusValue.setWidth("100");
 		Label TolerEnd = new Label("%");
 		TolerEnd.setWidth("");
@@ -304,7 +310,7 @@ public class AddIntentionCommodityWindow extends Window {
 		unitValue.setNullSelectionAllowed(false);
 		unitValue.setValue(itemService.findById(ItemConstants.ITEM_WMT));
 		gridLayout.addComponent(unitValue, 1, 4);
-		
+
 		Item WMT = itemService.findByItemGroupAndName(unitValueGroup, "WMT");
 		unitValue.select(WMT);
 
@@ -328,7 +334,7 @@ public class AddIntentionCommodityWindow extends Window {
 		currencyValue.setNullSelectionAllowed(false);
 		currencyValue.setValue(itemService.findById(ItemConstants.ITEM_USD));
 		gridLayout.addComponent(currencyValue, 3, 4);
-		
+
 		Item USD = itemService.findByItemGroupAndName(currencyValueGroup, "USD");
 		currencyValue.select(USD);
 
@@ -628,26 +634,28 @@ public class AddIntentionCommodityWindow extends Window {
 			EdidCounterparty.setEnabled(false);
 			CounterParty.setVisible(false);
 			EdidCounterparty.setVisible(false);
+			cancelCounterparty.setVisible(false);
 			CloneCounterparty.setVisible(false);
 			CounterpartyResourceValue.setVisible(false);
-			//AllcateAmount.setVisible(false);
-			//AllcateAmountValue.setVisible(false);
+			// AllcateAmount.setVisible(false);
+			// AllcateAmountValue.setVisible(false);
 		} else {
 			ResourceOrBatch = "Batch Ref.: ";
 			EdidCounterparty.setEnabled(true);
 			CounterParty.setVisible(true);
 			EdidCounterparty.setVisible(true);
+			cancelCounterparty.setVisible(true);
 			CloneCounterparty.setVisible(true);
 			CounterpartyResourceValue.setVisible(true);
-			//AllcateAmount.setVisible(true);
-			//AllcateAmountValue.setVisible(true);
+			// AllcateAmount.setVisible(true);
+			// AllcateAmountValue.setVisible(true);
 		}
 		if (resourceItem.getCommodity() != null) {
 			CommodityValue.setValue(resourceItem.getCommodity().getGroup());
-			
+
 			BrandValue.setValue(resourceItem.getCommodity());
 			commodityNameCnValue.setValue(resourceItem.getCommodity().getCnName());
-			
+
 			loadPortValue.setValue(resourceItem.getCommodity().getLoadPort());
 			dischargingPortValue.setValue(resourceItem.getCommodity().getDischargingPort());
 		}
@@ -693,12 +701,12 @@ public class AddIntentionCommodityWindow extends Window {
 		BrandValue.addValueChangeListener(e -> {
 			if (BrandValue.getValue() != null) {
 				Commodity commodity = (Commodity) BrandValue.getValue();
-				
+
 				resourceId = contractresourceService.findResourceRef(resourceItem.getContract(), commodity);
-				
+
 				ResourceRef.setValue(ResourceOrBatch + resourceId);
 				commodityNameCnValue.setValue(commodity.getCnName());
-				
+
 				loadPortValue.setValue(commodity.getLoadPort());
 				dischargingPortValue.setValue(commodity.getDischargingPort());
 			}
@@ -719,30 +727,25 @@ public class AddIntentionCommodityWindow extends Window {
 			editIntentionCounterpartyResourceWindow.setTextField(CounterpartyResourceValue);
 		});
 
-		/*AllcateAmountValue.addValueChangeListener(e -> {
-			try {
-				String str = AllcateAmountValue.getValue();
-				String newStr = AllcateAmountValue.getValue().trim().replaceAll(",", "");
-				
-				if(!str.equals(newStr)){
-					AllcateAmountValue.setValue(newStr);
-					return;
-				}
-				AllcateAmountValue.validate();
-				submit.setEnabled(true);
-			} catch (InvalidValueException invalidValueException) {
-				NotificationUtil.show(invalidValueException.getMessage());
-				AllcateAmountValue.setValidationVisible(true);
-				submit.setEnabled(false);
-			}
-		});*/
+		/*
+		 * AllcateAmountValue.addValueChangeListener(e -> { try { String str =
+		 * AllcateAmountValue.getValue(); String newStr =
+		 * AllcateAmountValue.getValue().trim().replaceAll(",", "");
+		 * 
+		 * if(!str.equals(newStr)){ AllcateAmountValue.setValue(newStr); return;
+		 * } AllcateAmountValue.validate(); submit.setEnabled(true); } catch
+		 * (InvalidValueException invalidValueException) {
+		 * NotificationUtil.show(invalidValueException.getMessage());
+		 * AllcateAmountValue.setValidationVisible(true);
+		 * submit.setEnabled(false); } });
+		 */
 
 		QuantityValue.addValueChangeListener(e -> {
 			try {
 				String str = QuantityValue.getValue();
 				String newStr = QuantityValue.getValue().trim().replaceAll(",", "");
-				
-				if(!str.equals(newStr)){
+
+				if (!str.equals(newStr)) {
 					QuantityValue.setValue(newStr);
 					return;
 				}
@@ -759,8 +762,8 @@ public class AddIntentionCommodityWindow extends Window {
 			try {
 				String str = TolerPlusValue.getValue();
 				String newStr = TolerPlusValue.getValue().trim().replaceAll(",", "");
-				
-				if(!str.equals(newStr)){
+
+				if (!str.equals(newStr)) {
 					TolerPlusValue.setValue(newStr);
 					return;
 				}
@@ -777,8 +780,8 @@ public class AddIntentionCommodityWindow extends Window {
 			try {
 				String str = TolerMinusValue.getValue();
 				String newStr = TolerMinusValue.getValue().trim().replaceAll(",", "");
-				
-				if(!str.equals(newStr)){
+
+				if (!str.equals(newStr)) {
 					TolerMinusValue.setValue(newStr);
 					return;
 				}
@@ -812,7 +815,8 @@ public class AddIntentionCommodityWindow extends Window {
 
 			if (laycanStartDateValue.getValue() == null && latestShipmentDateValue.getValue() == null
 					&& latestArrivalPeriodDateValue.getValue() == null) {
-				NotificationUtil.error("Laycan Dates, Latest Shipment Date, Lastest Arrival Date must have at least one set.");
+				NotificationUtil
+						.error("Laycan Dates, Latest Shipment Date, Lastest Arrival Date must have at least one set.");
 				return;
 			}
 
@@ -820,14 +824,14 @@ public class AddIntentionCommodityWindow extends Window {
 				NotificationUtil.error("Laycan End Date can not be null.");
 				return;
 			}
-			
-			if(incotermsValue.getValue() ==null){
+
+			if (incotermsValue.getValue() == null) {
 				NotificationUtil.error("Incoterms can not be null.");
 				return;
 			}
-			
+
 			save();
-			
+
 		});
 
 		CommodityValue.addValueChangeListener(e -> {
@@ -837,9 +841,9 @@ public class AddIntentionCommodityWindow extends Window {
 			BrandValue.setContainerDataSource(CommodityValueContainer);
 			BrandValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
 			BrandValue.setItemCaptionPropertyId("name");
-			
+
 		});
-		
+
 	}
 
 	private String checkDate() {
@@ -918,18 +922,21 @@ public class AddIntentionCommodityWindow extends Window {
 		resourceItem.setCommodity((Commodity) BrandValue.getValue());
 		resourceItem.setQuantity(new BigDecimal(QuantityValue.getValue() == null || QuantityValue.getValue().equals("")
 				? "0" : QuantityValue.getValue()));
-		resourceItem.setBalQty(new BigDecimal(QuantityValue.getValue() == null || QuantityValue.getValue().equals("") ? "0"
-				: QuantityValue.getValue()));
-		resourceItem.setTolerancePlus(new BigDecimal(TolerPlusValue.getValue() == null ? "0" : TolerPlusValue.getValue()));
+		resourceItem.setBalQty(new BigDecimal(QuantityValue.getValue() == null || QuantityValue.getValue().equals("")
+				? "0" : QuantityValue.getValue()));
 		resourceItem
-				.setToleranceMinus(new BigDecimal(TolerMinusValue.getValue() == null ? "0" : TolerMinusValue.getValue()));
+				.setTolerancePlus(new BigDecimal(TolerPlusValue.getValue() == null ? "0" : TolerPlusValue.getValue()));
+		resourceItem.setToleranceMinus(
+				new BigDecimal(TolerMinusValue.getValue() == null ? "0" : TolerMinusValue.getValue()));
 
 		resourceItem.setResourceRef(resourceId);
 		resourceItem.setCurrency((Item) currencyValue.getValue());
 		resourceItem.setUint((Item) unitValue.getValue());
+		
+		// 在设置新的对手资源时，因将之前的对手资源保存起来
+		counterpartyResource = resourceItem.getCounterpartyResource();		
 		resourceItem.setCounterpartyResource(
 				contractresourceService.findByResourceRef(CounterpartyResourceValue.getValue()));
-
 		if (PriceShortFormValue.getValue() == null || PriceShortFormValue.getValue().equals(""))
 			resourceItem.setPriceDetail(null);
 		else
@@ -964,23 +971,23 @@ public class AddIntentionCommodityWindow extends Window {
 		else
 			resourceItem.setMemo(memoValue.getValue());
 
-		resourceItem = contractresourceService.save(resourceItem);
-
+		resourceItem = contractresourceService.save(resourceItem);		
+		
+		// 这一步可能没必要，暂且保留
 		refreshCounterPartyResourceBal(resourceItem);
 
-		int flag = 1;
+		// 更新之前对手资源的可供量
+		if (counterpartyResource != null) {
+			refreshCounterPartyResourceBal(counterpartyResource);
+		}
+
+		// 更新当前对手资源的可供量
 		if (resourceItem.getCounterpartyResource() != null) {
-			flag = refreshCounterPartyResourceBal(resourceItem.getCounterpartyResource());
-			
+			refreshCounterPartyResourceBal(resourceItem.getCounterpartyResource());
 		}
-		if(flag == 1){
-			if (counterpartyResource != null) {
-				refreshCounterPartyResourceBal(counterpartyResource);
-			}
-			commitAfter();
-		}
-		
-		}
+
+		commitAfter();
+	}
 
 	public int refreshCounterPartyResourceBal(Contractresource resource) {
 		BigDecimal useAmount = contractresourceService.findCounterPartyAmnout(resource);
@@ -1008,8 +1015,9 @@ public class AddIntentionCommodityWindow extends Window {
 			EdidCounterparty.setVisible(false);
 			CounterpartyResourceValue.setVisible(false);
 			CloneCounterparty.setVisible(false);
-			//AllcateAmount.setVisible(false);
-			//AllcateAmountValue.setVisible(false);
+			cancelCounterparty.setVisible(false);
+			// AllcateAmount.setVisible(false);
+			// AllcateAmountValue.setVisible(false);
 		} else {
 			ResourceOrBatch = "Batch Ref.: ";
 		}
@@ -1020,12 +1028,12 @@ public class AddIntentionCommodityWindow extends Window {
 		BrandValue.addValueChangeListener(e -> {
 			if (BrandValue.getValue() != null) {
 				Commodity commodity = (Commodity) BrandValue.getValue();
-				
+
 				resourceId = contractresourceService.findResourceRef(resourceItem.getContract(), commodity);
-				
+
 				ResourceRef.setValue(ResourceOrBatch + resourceId);
 				commodityNameCnValue.setValue(commodity.getCnName());
-				
+
 				loadPortValue.setValue(commodity.getLoadPort());
 				dischargingPortValue.setValue(commodity.getDischargingPort());
 			}

@@ -15,6 +15,8 @@ import org.apache.poi.ss.usermodel.Row;
 import org.apache.poi.ss.usermodel.Sheet;
 import org.apache.poi.ss.usermodel.Workbook;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
@@ -30,7 +32,9 @@ public class ExcelBuilder implements StreamSource {
 	private String name;
 
 	@Autowired  
-	BPTSettings bptSettings;
+	private BPTSettings bptSettings;
+	
+	private final Logger logger = LoggerFactory.getLogger(ExcelBuilder.class);
 
 	public void build(String name) {
 		this.name = name;
@@ -90,9 +94,11 @@ public class ExcelBuilder implements StreamSource {
 			}
 			workbook.write(buffer);
 		} catch (Exception e) {
-			System.out.println(e.getMessage());
+			logger.warn(e.getMessage());
 		}
 		return new ByteArrayInputStream(buffer.toByteArray());
 	}
 
+	
+	
 }

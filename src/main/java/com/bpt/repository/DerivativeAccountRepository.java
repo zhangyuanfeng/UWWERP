@@ -17,5 +17,8 @@ public interface DerivativeAccountRepository extends CrudRepository<DerivativeAc
 	@Query("select t from DerivativeAccount t where lower(t.accountName)= lower(:name)")
     public DerivativeAccount findByName(@Param("name") String name);
 	
+	@Query("select t from DerivativeAccount t where t.active = 1 ")
+	public List<DerivativeAccount> findAllActive();
+	
 	public List<DerivativeAccount> findAll();
 }

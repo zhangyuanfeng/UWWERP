@@ -36,7 +36,7 @@ INNER JOIN (
 		FROM
 			contract_cost
 		WHERE
-			contract_cost.cost_status = 129
+			(contract_cost.cost_status = 129 or contract_cost.cost_status = 374 )
 		AND contract_cost.cost_type = 31
 	) shipmentFee ON shipmentFee.contract_id = contract.id
 	INNER JOIN company ON company.id = contract.regard_counterparty_id

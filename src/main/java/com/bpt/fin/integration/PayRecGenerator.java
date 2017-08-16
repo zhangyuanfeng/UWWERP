@@ -9,6 +9,8 @@ import javax.xml.parsers.ParserConfigurationException;
 import javax.xml.transform.TransformerException;
 
 import org.activiti.engine.delegate.DelegateExecution;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Configuration;
 
@@ -25,6 +27,8 @@ public class PayRecGenerator implements FinGenerator {
 	private PayRecPostingEntryService svc;
 	@Autowired
 	private FinPostingLogService finPostingLogSvc;
+	
+	private final Logger logger = LoggerFactory.getLogger(PayRecGenerator.class);
 
 	public void process(Date startDate, Date endDate) {
 		
@@ -59,32 +63,34 @@ public class PayRecGenerator implements FinGenerator {
 		Date date = new Date(System.currentTimeMillis());
 		Calendar cal = Calendar.getInstance();
 		cal.setTime(date);
-		cal.set(Calendar.MONTH, Calendar.MAY);
-		cal.set(Calendar.DAY_OF_MONTH, 1);
-		cal.set(Calendar.HOUR_OF_DAY, 0);
-		cal.set(Calendar.MINUTE, 0);
-		cal.set(Calendar.SECOND, 0);
-		cal.set(Calendar.MILLISECOND, 0);
+//		cal.set(Calendar.MONTH, Calendar.MAY);
+//		cal.set(Calendar.DAY_OF_MONTH, 1);
+//		cal.set(Calendar.HOUR_OF_DAY, 0);
+//		cal.set(Calendar.MINUTE, 0);
+//		cal.set(Calendar.SECOND, 0);
+//		cal.set(Calendar.MILLISECOND, 0);
+		Date endDate = cal.getTime();
+		cal.roll(Calendar.DATE, -1);
 		Date startDate = cal.getTime();
 		
-		cal.set(Calendar.MONTH, Calendar.JUNE);
-		cal.set(Calendar.DAY_OF_MONTH, 28);
-		cal.set(Calendar.HOUR_OF_DAY, 23);
-		cal.set(Calendar.MINUTE, 59);
-		cal.set(Calendar.SECOND, 59);
-		cal.set(Calendar.MILLISECOND, 999);
-		Date endDate = cal.getTime();
+//		cal.set(Calendar.MONTH, Calendar.JUNE);
+//		cal.set(Calendar.DAY_OF_MONTH, 28);
+//		cal.set(Calendar.HOUR_OF_DAY, 23);
+//		cal.set(Calendar.MINUTE, 59);
+//		cal.set(Calendar.SECOND, 59);
+//		cal.set(Calendar.MILLISECOND, 999);
+		
 		
 		
 		try{
-			System.out.println("------------------ Activit Timer Task Called ------------------------");
+			logger.info("------------------ Activit Timer Task Called ------------------------");
 			int logId = finPostingLogSvc.createLog(FinPostingTypeConst.PayRec_Posting, startDate);
 			process(startDate,endDate);
 			finPostingLogSvc.updateEndTime(logId);
-			System.out.println("------------------ Activit Timer Task Succeed ------------------------");
+			logger.info("------------------ Activit Timer Task Succeed ------------------------");
 		}catch(Exception e){
 			e.printStackTrace();
-			System.out.println("------------------ Activit Timer Task Failed ------------------------");
+			logger.info("------------------ Activit Timer Task Failed ------------------------");
 		}
 		
 	}

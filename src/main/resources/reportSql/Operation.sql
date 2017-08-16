@@ -3,7 +3,12 @@ SELECT
 	contractall.cost_center_name AS 'COST_CONTER',
 	contractresource.resource_ref AS 'B_REF',
 	commodity.cn_name AS 'B_GRADE',
-	contractresource.quantity AS 'B_QTY',
+	CASE
+	WHEN bls.issue_date IS NOT NULL THEN
+		bls.issue_weight
+	ELSE
+		contractresource.quantity
+	END AS 'B_QTY',
 	contractall.ship_name AS 'TRANSPORT',
 	contractall.dwt AS 'DWT',
 	contractall.ship_parameters AS 'PARAMETERS_OF_TRANSPORT',
@@ -96,7 +101,7 @@ INNER JOIN (
 		FROM
 			contract_cost
 		WHERE
-			contract_cost.cost_status = 129
+			(contract_cost.cost_status = 129 or contract_cost.cost_status = 374 )
 		AND contract_cost.cost_type = 31
 	) shipmentFee ON shipmentFee.contract_id = contract.id
 	LEFT JOIN company ON company.id = contract.regard_counterparty_id
@@ -238,7 +243,7 @@ LEFT JOIN (
 	FROM
 		contract_cost
 	WHERE
-		contract_cost.cost_status = 129
+		(contract_cost.cost_status = 129 or contract_cost.cost_status = 374 )
 	AND contract_cost.cost_type = 29
 	GROUP BY
 		contractresource_id
@@ -250,7 +255,7 @@ LEFT JOIN (
 	FROM
 		contract_cost
 	WHERE
-		contract_cost.cost_status = 129
+		(contract_cost.cost_status = 129 or contract_cost.cost_status = 374 )
 	AND contract_cost.cost_type = 142
 	GROUP BY
 		contractresource_id
@@ -262,7 +267,7 @@ LEFT JOIN (
 	FROM
 		contract_cost
 	WHERE
-		contract_cost.cost_status = 129
+		(contract_cost.cost_status = 129 or contract_cost.cost_status = 374 )
 	AND contract_cost.cost_type = 144
 	GROUP BY
 		contractresource_id
@@ -301,7 +306,7 @@ LEFT JOIN (
 	FROM
 		contract_cost
 	WHERE
-		contract_cost.cost_status = 129
+		(contract_cost.cost_status = 129 or contract_cost.cost_status = 374 )
 	AND contract_cost.cost_type = 92
 	GROUP BY
 		contractresource_id

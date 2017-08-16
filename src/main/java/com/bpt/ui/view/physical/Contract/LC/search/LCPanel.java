@@ -1,6 +1,7 @@
 package com.bpt.ui.view.physical.Contract.LC.search;
 
 import java.text.SimpleDateFormat;
+import java.util.ArrayList;
 import java.util.List;
 
 import javax.annotation.PostConstruct;
@@ -11,12 +12,14 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
+import org.tepi.filtertable.paged.PagedFilterControlConfig;
 import org.tepi.filtertable.paged.PagedFilterTable;
 
 import com.bpt.entity.Item;
 import com.bpt.entity.Letterofcredit;
 import com.bpt.service.ItemService;
 import com.bpt.service.LCService;
+import com.bpt.ui.component.ErpPagedFilterTable;
 import com.bpt.ui.component.NumberLabel;
 import com.bpt.ui.view.physical.Contract.LC.AddLCWindow;
 import com.bpt.ui.view.physical.Contract.LC.BrowseLCWindow;
@@ -24,10 +27,12 @@ import com.bpt.ui.view.physical.Contract.LC.IssueLCWindow;
 import com.bpt.ui.view.physical.Contract.LC.LCDecorator;
 import com.bpt.ui.view.physical.Contract.LC.LCView;
 import com.bpt.ui.view.physical.Contract.LC.lcamend.LCAmendWindow;
+import com.bpt.util.EnumUtil;
 import com.bpt.util.StringUtils;
 import com.bpt.ui.view.physical.Contract.log.LogWindow;
 import com.bpt.ui.view.report.export.TableExport;
 import com.constant.ItemConstants;
+import com.constant.LCStatus;
 import com.constant.StringConstants;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.data.util.IndexedContainer;
@@ -63,6 +68,8 @@ public class LCPanel extends CustomComponent {
 	private ItemService itemService;
 	@Autowired
 	private HistoryService historyService;
+	@Autowired
+	private EnumUtil eu;
 	private BeanItemContainer<LCResponse> container;
 
 	private LCRequest lcRequest = new LCRequest();
@@ -71,19 +78,12 @@ public class LCPanel extends CustomComponent {
 	private LCView lcView;
 	private MenuBar statusMenuBar;
 	private TableExport tableExport;
+	private Item lcRole;
 	
-	private PagedFilterTable<IndexedContainer> table;
+	private ErpPagedFilterTable<IndexedContainer> table;
 
 	public LCPanel(Item lcRole, LCView lcView) {
-		if (lcRole != null) {
-			if (lcRole.getId() == ItemConstants.ITEM_LC_IMPORT) {
-				lcRequest.setLcstatus("Import");
-			}
-			if (lcRole.getId() == ItemConstants.ITEM_LC_EXPORT) {
-				lcRequest.setLcstatus("Export");
-			}
-		}
-		lcRequest.setLcRole(lcRole);
+		this.lcRole = lcRole;
 		this.lcView = lcView;
 	}
 
@@ -95,7 +95,6 @@ public class LCPanel extends CustomComponent {
 		List<LCResponse> lcResponses = lcService.findLCBySql(lcRequest);
 		container.removeAllItems();
 		container.addAll(lcResponses);
-		table.setPageLength(container.size());
 	}
 
 	@PostConstruct
@@ -131,15 +130,16 @@ public class LCPanel extends CustomComponent {
 		mainLayout.addComponent(menuBar);
 
 		// 表格
-		PagedFilterTable<IndexedContainer> table = buildPagedFilterTable();
+		table = buildPagedFilterTable();
 		mainLayout.addComponent(table);
+		mainLayout.addComponent(table.createControls(new PagedFilterControlConfig()));
 		mainLayout.setExpandRatio(table, 1.0f);
 		
 		mainLayout.addComponent(buildActionLayout());
 	}
 
-	private PagedFilterTable<IndexedContainer> buildPagedFilterTable() {
-		table = new PagedFilterTable<IndexedContainer>();
+	private ErpPagedFilterTable<IndexedContainer> buildPagedFilterTable() {
+		table = new ErpPagedFilterTable<IndexedContainer>();
 		table.setSizeFull();
 		table.setFilterBarVisible(true);
 		table.addStyleName("erp-table erp-table-striped");
@@ -193,6 +193,18 @@ public class LCPanel extends CustomComponent {
 			}
 		});
 
+		table.addGeneratedColumn("keyinDate", new ColumnGenerator() {
+			@Override
+			public Object generateCell(CustomTable source, Object itemId, Object columnId) {
+				LCResponse lc = (LCResponse) itemId;
+				if (lc.getKeyinDate() != null) {
+					return new Label(sdf.format(lc.getKeyinDate()));
+				} else {
+					return new Label();
+				}
+			}
+		});
+		
 		table.addGeneratedColumn("action", new ColumnGenerator() {
 
 			@Override
@@ -304,11 +316,12 @@ public class LCPanel extends CustomComponent {
 		table.setColumnHeader("documentsPresentationDate", StringConstants.Documents_presentation_date);
 		table.setColumnHeader("finaceOperater", StringConstants.FinanceOperater);
 		table.setColumnHeader("group", StringConstants.Group);
+		table.setColumnHeader("keyinDate", StringConstants.Keyin_Date);
 		table.setColumnHeader("action", StringConstants.ACTION);
 
 		table.setVisibleColumns("lxStatus", "resourceRef", "contractRef", "lcNo", "lcDate", "beneficiary",
 				"counterCompanyCode", "commodity","settlementTimes", "price", "quantity", "amount", "issuingBank", "expiryDate",
-				"dueDate", "documentsPresentationDate", "finaceOperater", "group", "action");
+				"dueDate", "documentsPresentationDate", "finaceOperater", "group","keyinDate", "action");
 		return table;
 	}
 	
@@ -357,10 +370,41 @@ public class LCPanel extends CustomComponent {
 		statusMenuBar = new MenuBar();
 		statusMenuBar.addStyleName("erp-menubar");
 		mainLayout.addComponent(statusMenuBar);
-		List<Item> lcStatusList = itemService.findByGroup(ItemConstants.GROUP_LC_STATUS);
-		for (Item lcStatus : lcStatusList) {
-			statusMenuBar.addItem(lcStatus.getName(), new SearchCommand(lcStatus)).setCheckable(true);
+		if (lcRole != null) {
+			if (lcRole.getId() == ItemConstants.ITEM_LC_IMPORT) {
+				lcRequest.setLcstatus("Import");
+				List<Item> statusList = new ArrayList<>();
+				statusList.add(itemService.findById(eu.getId(LCStatus.Draft)));
+				statusList.add(itemService.findById(eu.getId(LCStatus.pendingApproval)));
+				statusList.add(itemService.findById(eu.getId(LCStatus.Approval)));
+				statusList.add(itemService.findById(eu.getId(LCStatus.Rejected)));
+				statusList.add(itemService.findById(eu.getId(LCStatus.Submit)));
+				statusList.add(itemService.findById(eu.getId(LCStatus.bankReject)));
+				statusList.add(itemService.findById(eu.getId(LCStatus.issued)));
+				statusList.add(itemService.findById(eu.getId(LCStatus.AmendSubmit)));
+				statusList.add(itemService.findById(eu.getId(LCStatus.Expired)));
+				statusList.add(itemService.findById(eu.getId(LCStatus.Cancel)));
+				for (Item lcStatus : statusList) {
+					statusMenuBar.addItem(lcStatus.getName(), new SearchCommand(lcStatus)).setCheckable(true);
+				}
+			}
+			if (lcRole.getId() == ItemConstants.ITEM_LC_EXPORT) {
+				lcRequest.setLcstatus("Export");
+				lcRequest.setLcstatus("Import");
+				List<Item> statusList = new ArrayList<>();
+				statusList.add(itemService.findById(eu.getId(LCStatus.Draft)));
+				statusList.add(itemService.findById(eu.getId(LCStatus.recived)));
+				statusList.add(itemService.findById(eu.getId(LCStatus.issued)));
+				statusList.add(itemService.findById(eu.getId(LCStatus.AmendSubmit)));
+				statusList.add(itemService.findById(eu.getId(LCStatus.Expired)));
+				statusList.add(itemService.findById(eu.getId(LCStatus.Cancel)));
+
+				for (Item lcStatus : statusList) {
+					statusMenuBar.addItem(lcStatus.getName(), new SearchCommand(lcStatus)).setCheckable(true);
+				}
+			}
 		}
+		lcRequest.setLcRole(lcRole);
 		addLC = new Button(StringConstants.New_LC);
 		addLC.setIcon(FontAwesome.PLUS);
 		addLC.addStyleName("erp-btn erp-primary erp-pull-right");

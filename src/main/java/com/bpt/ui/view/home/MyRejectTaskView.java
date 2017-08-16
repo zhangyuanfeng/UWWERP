@@ -522,7 +522,10 @@ public class MyRejectTaskView extends CustomComponent implements BaseView,LCFina
 				Set<String> vesselSet = new HashSet<String>();
 				Set<String> resourceNameSet = new HashSet<String>();
 				BLTransfer blTransfer = bLTransferService.findById(NumberUtils.parseInt(costId));
-				refNo = blTransfer.getTransferRef();
+				
+				// 编号为：合同编号+接收方
+				refNo = blTransfer.getContract().getContractId() + "/"
+						+ blTransfer.getContract().getCounterpartyId().getCompanyCode();
 				 List<BLTransferMapping> blTransferMapList = blTransferMappingService.findByBLTransferMapping(blTransfer);
 				for(BLTransferMapping blTransferMap:blTransferMapList){
 					if(blTransferMap.getLadingBillId() !=null){
@@ -581,7 +584,7 @@ public class MyRejectTaskView extends CustomComponent implements BaseView,LCFina
 			taskRespond.setApprovedBy(task.getAssignee());
 			
 			//taskTime
-			taskRespond.setTaskTime(task.getCreateTime());
+			taskRespond.setTaskTime(task.getEndTime());
 			//eventUser
 			HistoricVariableInstance eventUser = historyService.createHistoricVariableInstanceQuery().processInstanceId(task.getProcessInstanceId()).variableName("eventUser").singleResult();
 			taskRespond.setEventUser((String) eventUser.getValue());

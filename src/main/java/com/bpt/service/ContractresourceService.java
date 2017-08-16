@@ -55,7 +55,7 @@ public class ContractresourceService {
 	}
 
 	public Contractresource save(Contractresource contract) {
-		return contractresourceRepository.save(contract);
+		return contractresourceRepository.findById(contractresourceRepository.save(contract).getId());
 	}
 
 	public void delete(Contractresource contract) {
@@ -134,7 +134,7 @@ public class ContractresourceService {
 	public String findResourceRef(Contract contract, Commodity commodity) {
 
 		String resourceRef = "";
-		if(contract.getRoleId()!=null&&contract.getRoleId().getId()==ItemConstants.ITEM_BUYER){
+		if (contract.getRoleId() != null && contract.getRoleId().getId() == ItemConstants.ITEM_BUYER) {
 			String findResourceRef = contract.getContractId() + commodity.getShortName();
 
 			String maxRef = contractresourceRepository.findforResourceRef(contract, commodity);
@@ -157,7 +157,7 @@ public class ContractresourceService {
 			}
 
 			resourceRef = findResourceRef + num;
-		}else{
+		} else {
 			String findResourceRef = contract.getContractId();
 			String maxRef = contractresourceRepository.findforResourceRef(contract);
 			String num = "01";

@@ -48,8 +48,8 @@ public class Company implements Serializable, BaseEntity {
 	@JoinColumn(name = "compnay_status")
 	private Item companyStatus;
 
-	@Column(name = "cutomer_code")
-	private String cutomerCode;
+	@Column(name = "customer_code")
+	private String customerCode;
 
 	@Column(name = "supplier_code")
 	private String supplierCode;
@@ -137,12 +137,12 @@ public class Company implements Serializable, BaseEntity {
 		this.companyStatus = companyStatus;
 	}
 
-	public String getCutomerCode() {
-		return cutomerCode;
+	public String getCustomerCode() {
+		return customerCode;
 	}
 
-	public void setCutomerCode(String cutomerCode) {
-		this.cutomerCode = cutomerCode;
+	public void setCustomerCode(String customerCode) {
+		this.customerCode = customerCode;
 	}
 
 	public String getSupplierCode() {
@@ -222,10 +222,10 @@ public class Company implements Serializable, BaseEntity {
 				return false;
 		} else if (!supplierCode.equals(other.supplierCode))
 			return false;
-		if (cutomerCode == null) {
-			if (other.cutomerCode != null)
+		if (customerCode == null) {
+			if (other.customerCode != null)
 				return false;
-		} else if (!cutomerCode.equals(other.cutomerCode))
+		} else if (!customerCode.equals(other.customerCode))
 			return false;
 		if (companyPhone == null) {
 			if (other.companyPhone != null)

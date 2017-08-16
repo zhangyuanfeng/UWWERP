@@ -11,6 +11,7 @@ import com.bpt.entity.Contract;
 import com.bpt.entity.ContractEventFile;
 import com.bpt.entity.ContractShipmentEvent;
 import com.bpt.repository.ContractEventFileRepository;
+import com.constant.ItemEnum;
 
 @Service
 public class ContractEventFileService {
@@ -39,6 +40,9 @@ public class ContractEventFileService {
 		String fileName = contractEventFile.getFileName();
 		if(fileName!=null){
 			fileName.replaceAll("超", "Chao");
+		}
+		if(contractEventFile.getStatus()==null){
+			contractEventFile.setStatus(ItemEnum.getInstance().ATTACHMENT_STATUS_VALID.getItem());
 		}
 		contractEventFileRepository.save(contractEventFile);
 	}

@@ -23,6 +23,8 @@ import org.apache.poi.ss.usermodel.Row;
 import org.apache.poi.ss.usermodel.Sheet;
 import org.apache.poi.ss.usermodel.Workbook;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
@@ -53,6 +55,7 @@ public class MarketElementExcelHandler {
 	// 数据的第一行
 	private int DATA_ROW_NUM = -1;
 
+	private final Logger logger = LoggerFactory.getLogger(MarketElementExcelHandler.class);
 	/**
 	 * 解析Excel文件，并返回Transaction集合， 支持的文件格式包括：xls、xlsx。
 	 * 
@@ -88,13 +91,13 @@ public class MarketElementExcelHandler {
 						// 将生成的对象添加到集合中
 						marketElementTmps.add(buildMarketElement(columnMap, row));
 					} catch (Exception e) {
-						System.out.println(e);
+						logger.warn(e.toString());
 						continue;
 					}
 				}
 			}
 		} catch (Exception e) {
-			System.out.println(e);
+			logger.warn(e.toString());
 			return marketElementTmps;
 		} finally {
 			// 关闭文档资源

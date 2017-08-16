@@ -14,6 +14,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
+import org.tepi.filtertable.paged.PagedFilterControlConfig;
 import org.tepi.filtertable.paged.PagedFilterTable;
 
 import com.bpt.entity.ContractInvoice;
@@ -25,6 +26,7 @@ import com.bpt.service.ContractPaymentDetailService;
 import com.bpt.service.ContractPaymentService;
 import com.bpt.service.InvoiceSearchService;
 import com.bpt.service.ItemService;
+import com.bpt.ui.component.ErpPagedFilterTable;
 import com.bpt.ui.view.physical.Contract.Invoice.AddContractInvoiceWindow;
 import com.bpt.ui.view.physical.Contract.Invoice.CompleteInvoiceWindow;
 import com.bpt.ui.view.physical.Contract.Invoice.InvoiceView;
@@ -86,7 +88,7 @@ public class InvoiceSearch extends CustomComponent {
 	private InvoiceView invoiceView;
 	
 	private TableExport tableExport;
-	private PagedFilterTable<IndexedContainer> table;
+	private ErpPagedFilterTable<IndexedContainer> table;
 
 	public InvoiceSearch(Item role,InvoiceView invoiceView) {
 		invoiceRequest.setRole(role);
@@ -132,15 +134,16 @@ public class InvoiceSearch extends CustomComponent {
 		mainLayout.addComponent(menuBar);
 
 		// 表格
-		PagedFilterTable<IndexedContainer> table = buildPagedFilterTable();
+		table = buildPagedFilterTable();
 		mainLayout.addComponent(table);
+		mainLayout.addComponent(table.createControls(new PagedFilterControlConfig()));
 		mainLayout.setExpandRatio(table, 1.0f);
 		
 		mainLayout.addComponent(buildActionLayout());
 	}
 
-	private PagedFilterTable<IndexedContainer> buildPagedFilterTable() {
-		table = new PagedFilterTable<IndexedContainer>();
+	private ErpPagedFilterTable<IndexedContainer> buildPagedFilterTable() {
+		table = new ErpPagedFilterTable<IndexedContainer>();
 		table.setSizeFull();
 		table.setFilterBarVisible(true);
 		table.addStyleName("erp-table erp-table-striped");
@@ -423,7 +426,6 @@ public class InvoiceSearch extends CustomComponent {
 		List<InvoiceResponse> invoiceResponses = invoiceSearchService.findInvoiceBySql(invoiceRequest);
 		container.removeAllItems();
 		container.addAll(invoiceResponses);
-		table.setPageLength(container.size());
 	}
 
 	/**

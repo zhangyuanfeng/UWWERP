@@ -167,8 +167,7 @@ public class HistoryAspect {
 	}
 
 	private Class getHistoryRepostioryClass(Class entityClass) throws ClassNotFoundException {
-		String name = "com.bpt.repository.history." + entityClass.getSimpleName() + "Repository";
-		// System.out.println("Repository:" + name);
+		String name = "com.bpt.repository.history." + entityClass.getSimpleName() + "Repository";		
 		return Class.forName(name);
 	}
 
@@ -184,6 +183,17 @@ public class HistoryAspect {
 	}
 
 	private User getCurrentUser() {
-		return (User) VaadinSession.getCurrent().getAttribute(User.class.getName());
+		VaadinSession obj = VaadinSession.getCurrent();
+		
+		if (obj == null) {
+			User user = new User();
+			user.setId(0);
+			user.setUserid("system");
+			user.setLastname("system");
+			
+			return user;
+		}
+		
+		return (User) obj.getAttribute(User.class.getName());
 	}
 }

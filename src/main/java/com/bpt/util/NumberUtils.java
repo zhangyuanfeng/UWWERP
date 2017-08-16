@@ -592,11 +592,5 @@ public abstract class NumberUtils {
 		return pattern.toString();
 	}
 	
-	/*public static void main(String[] arg) {
-		DecimalFormat decimalFormat = new DecimalFormat("#");
-		
-		BigDecimal num = new BigDecimal(5233.331400);
-		
-		System.out.println(decimalFormat.format(num));
-	}*/
+
 }

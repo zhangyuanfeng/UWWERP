@@ -47,11 +47,13 @@ import com.bpt.ui.view.physical.Contract.LC.template.ImportApproval;
 import com.bpt.ui.view.physical.Contract.LC.template.LCApplication;
 import com.bpt.ui.view.physical.Contract.LC.template.LCExcelTemplate;
 import com.bpt.ui.view.physical.Contract.LC.template.WordTemplate;
+import com.bpt.util.EnumUtil;
 import com.bpt.util.FtpFileReceiver;
 import com.bpt.util.NotificationUtil;
 import com.bpt.util.NumberUtils;
 import com.bpt.util.StringUtils;
 import com.constant.ItemConstants;
+import com.constant.LCStatus;
 import com.constant.StringConstants;
 import com.vaadin.data.Validator.InvalidValueException;
 import com.vaadin.data.util.BeanItemContainer;
@@ -175,6 +177,9 @@ public class AddLCWindow extends Window implements AddLC {
 
 	@Autowired
 	private TaskService taskService;
+	
+	@Autowired
+	private EnumUtil eu;
 
 	public AddLCWindow(@Autowired ApplicationContext context, LCRefresh lcRefresh) {
 		super(); // Set window caption
@@ -204,6 +209,8 @@ public class AddLCWindow extends Window implements AddLC {
 		contractEventFileService = context.getBean(ContractEventFileService.class);
 		
 		contractShipmentEventService = context.getBean(ContractShipmentEventService.class);
+		
+		eu = context.getBean(EnumUtil.class);
 		
 		// priceComponentService = context.getBean(PriceComponentService.class);
 		// resourceComponentService =
@@ -534,7 +541,7 @@ public class AddLCWindow extends Window implements AddLC {
 			addLCDetailWindow.setLc(lc, contract);
 			addLCDetailWindow.initData(LcResourceMappingList);
 			// addContractPaymentDetailWindow.initData(contract,PaymentDetailList);
-			addLCDetailWindow.setWidth("1500");
+			
 			UI.getCurrent().addWindow(addLCDetailWindow);
 		});
 
@@ -1053,7 +1060,11 @@ public class AddLCWindow extends Window implements AddLC {
 					// 进口不填，出口默认为advising bank，允许修改
 					NegotiatingBankValue.setValue(null);
 					NegotiatingBankValue.setEnabled(false);
-
+			
+					LCReferenceValue.setEnabled(false);
+					LCDescValue.setEnabled(false);
+					IssuingBankValue.setEnabled(false);
+					LCDateValue.setEnabled(false);
 				} else if (StringUtils.equals((String) ImportedValue.getValue(), "Export")) {
 					// 进口默认进口合同方，设下拉菜单可选出口合同相关开证公司/出口默认PSU
 					ApplicantValueContainer.removeAllItems();
@@ -1068,6 +1079,11 @@ public class AddLCWindow extends Window implements AddLC {
 
 					// 进口不填，出口默认为advising bank，允许修改
 					NegotiatingBankValue.setEnabled(true);
+					
+					LCReferenceValue.setEnabled(true);
+					LCDescValue.setEnabled(true);
+					IssuingBankValue.setEnabled(true);
+					LCDateValue.setEnabled(true);
 				}
 			}
 
@@ -1134,7 +1150,7 @@ public class AddLCWindow extends Window implements AddLC {
 			} else {
 				// 出口LC不需要审批，直接由财务通知
 				Item approved = new Item();
-				approved.setId(ItemConstants.ITEM_LC_Submited);
+				approved.setId(eu.getId(LCStatus.Submit));
 				lc.setStatus(approved);
 				lc = lcService.save(lc);
 			}

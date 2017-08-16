@@ -13,8 +13,6 @@ import com.bpt.entity.ContractShipmentEvent;
 import com.bpt.entity.Contractresource;
 import com.bpt.entity.Item;
 
-
-
 /**
  * @author 周昌旭
  *
@@ -24,42 +22,51 @@ import com.bpt.entity.Item;
 public interface ContractShipmentEventRepository extends CrudRepository<ContractShipmentEvent, Integer> {
 
 	public ContractShipmentEvent findById(Integer id);
-	
-	public ContractShipmentEvent findByContractAndEventName (Contract contract,String eventName);
-	
-	public List<ContractShipmentEvent> findByContractOrderByEventTime(Contract contract);
-	public List<ContractShipmentEvent> findByContractOrderById(Contract contract);
-	
-	public List<ContractShipmentEvent> findByContract(Contract contract);
-	
-	public List<ContractShipmentEvent> findByContractresourceAndEventIdOrderByEventTimeDesc(Contractresource resource,Item eventType);
-	
-	public List<ContractShipmentEvent> findByContractAndParamenterUpdateNeed(Contract contract,Integer need);
-	
-	@Query ("select o from ContractShipmentEvent o where o.contract = ?1  and (o.contractresource = ?2 or o.contractresource is null) and o.paramenterUpdateNeed = ?3")
-	public List<ContractShipmentEvent> findByContractResourcAndParamenterUpdateNeed(Contract contract,Contractresource resource,Integer need);
-	
-	public ContractShipmentEvent findByContractAndEventId(Contract type,Item event);
-	
-	public List<ContractShipmentEvent> findByContractAndEventIdOrderByEventTime(Contract type,Item event);
-	
-	public List<ContractShipmentEvent> findByContractAndEventIdAndEventTimeBefore(Contract contract, Item event, Date eventTime);
 
-	@Query ("select o from ContractShipmentEvent o where o.contract = ?1  and (o.contractresource = ?2 or o.contractresource is null) and o.eventName = ?3")
-	public ContractShipmentEvent findByContractresourceAndEventName(Contract type,Contractresource resource,String eventName);
-	
-	@Query ("select o from ContractShipmentEvent o where o.contract = ?1  and (o.contractresource = ?2 or o.contractresource is null) and o.eventId = ?3")
-	public ContractShipmentEvent findByContractresourceAndEventId(Contract type,Contractresource resource,Item eventId);
-	
-	public List<ContractShipmentEvent>  findByContractresourceAndSubeventType(Contractresource resource,Item subeventType);
-	
-	public List<ContractShipmentEvent>  findByContractresourceAndSubeventTypeOrderByEventTime(Contractresource resource,Item subeventType);
-	
-	public List<ContractShipmentEvent>  findByContractAndSubeventTypeOrderByEventTime(Contract contract,Item subeventType);
-	
+	public ContractShipmentEvent findByContractAndEventName(Contract contract, String eventName);
+
+	public List<ContractShipmentEvent> findByContractOrderByEventTime(Contract contract);
+
+	public List<ContractShipmentEvent> findByContractOrderById(Contract contract);
+
+	public List<ContractShipmentEvent> findByContract(Contract contract);
+
+	public List<ContractShipmentEvent> findByContractresourceIdAndEventIdOrderByEventTimeDesc(Integer contractresourceId,
+			Item eventType);
+
+	public List<ContractShipmentEvent> findByContractAndParamenterUpdateNeed(Contract contract, Integer need);
+
+	@Query("select o from ContractShipmentEvent o where o.contract = ?1  and (o.contractresourceId = ?2 or o.contractresourceId is null) and o.paramenterUpdateNeed = ?3")
+	public List<ContractShipmentEvent> findByContractResourceIdAndParamenterUpdateNeed(Contract contract,
+			Integer contractresourceId, Integer need);
+
+	public ContractShipmentEvent findByContractAndEventId(Contract type, Item event);
+
+	public List<ContractShipmentEvent> findByContractAndEventIdOrderByEventTime(Contract type, Item event);
+
+	public List<ContractShipmentEvent> findByContractAndEventIdAndEventTimeBefore(Contract contract, Item event,
+			Date eventTime);
+
+	@Query("select o from ContractShipmentEvent o where o.contract = ?1  and (o.contractresourceId = ?2 or o.contractresourceId is null) and o.eventName = ?3")
+	public ContractShipmentEvent findByContractresourceIdAndEventName(Contract type, Integer contractresourceId,
+			String eventName);
+
+	@Query("select o from ContractShipmentEvent o where o.contract = ?1  and (o.contractresourceId = ?2 or o.contractresourceId is null) and o.eventId = ?3")
+	public ContractShipmentEvent findByContractresourceIdAndEventId(Contract type, Integer contractresourceId,
+			Item eventId);
+
+	public List<ContractShipmentEvent> findByContractresourceIdAndSubeventType(Integer contractresourceId,
+			Item subeventType);
+
+	public List<ContractShipmentEvent> findByContractresourceIdAndSubeventTypeOrderByEventTime(Integer contractresourceId,
+			Item subeventType);
+
+	public List<ContractShipmentEvent> findByContractAndSubeventTypeOrderByEventTime(Contract contract,
+			Item subeventType);
+
 	@Transactional
-	public void deleteByContractresource(Contractresource resource);
-	
+	public void deleteByContractresourceId(Integer contractresourceId);
+
 	public List<ContractShipmentEvent> findAll();
 
 }

@@ -460,9 +460,20 @@ public class ContractApproveView extends CustomComponent {
 		contractEventFileContainer = new BeanItemContainer<ContractEventFile>(ContractEventFile.class);
 		table.setContainerDataSource(contractEventFileContainer);
 		table.setColumnHeader("fileName", StringConstants.FILE_NAME);
+		table.setColumnHeader("status", StringConstants.STATUS);
 		table.setColumnHeader("action", StringConstants.ACTION);
 
 		table.setWidth("100%");
+		
+		table.addGeneratedColumn("status", new ColumnGenerator() {
+			@Override
+			public Object generateCell(final Table source, final Object itemId, Object columnId) {
+				ContractEventFile contractEventFile = (ContractEventFile) itemId;
+				if(contractEventFile.getStatus()!=null)
+					return new Label(contractEventFile.getStatus().getName());
+				return null;
+			}
+		});
 
 		table.addGeneratedColumn("action", new ColumnGenerator() {
 			@Override
@@ -482,7 +493,7 @@ public class ContractApproveView extends CustomComponent {
 			}
 		});
 
-		table.setVisibleColumns("fileName", "action");
+		table.setVisibleColumns("fileName", "status", "action");
 
 		rightlayout.addComponents(filename, table);
 
@@ -963,25 +974,6 @@ public class ContractApproveView extends CustomComponent {
 			resourceRefTxt = sb.toString();
 		} else {
 			resourceRefTxt = "Resource" + i + ": " + resourceItem.getResourceRef();
-		}
-
-		if (amendResource != null) {
-			String resourceAmendRefTxt = "";
-			if (contract.getRoleId() != null && contract.getRoleId().getId() != null
-					&& contract.getRoleId().getId().intValue() == ItemConstants.ITEM_ROLE_SELLER) {
-				StringBuffer sb = new StringBuffer();
-				sb.append("Batch").append(i).append(":").append(amendResource.getResourceRef()).append(" ResourceID: <")
-						.append(amendResource.getCounterpartyResource() == null ? ""
-								: amendResource.getCounterpartyResource().getResourceRef())
-						.append(">");
-				resourceAmendRefTxt = sb.toString();
-			} else {
-				resourceAmendRefTxt = "Resource" + i + ": " + amendResource.getResourceRef();
-			}
-
-			// resourceRefTxt =
-			// this.getAmend(resourceRefTxt,resourceAmendRefTxt);
-			resourceRefTxt = resourceAmendRefTxt;
 		}
 
 		commodityInfoPanel.setHeader(resourceRefTxt);

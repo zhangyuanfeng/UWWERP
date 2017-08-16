@@ -138,6 +138,13 @@
 			<systemPath>${basedir}/lib/poi-ooxml-3.15.jar</systemPath>
 		</dependency>
 		<dependency>
+		    <groupId>org.apache.xerces</groupId>
+		    <artifactId>xerces-parsers</artifactId>
+		    <version>2.2.1</version>
+		    <scope>system</scope>
+			<systemPath>${basedir}/lib/xerces-2.2.1.jar</systemPath>
+		</dependency>
+		<dependency>
 			<groupId>org.apache.commons</groupId>
 			<artifactId>commons-collections4</artifactId>
 			<version>4.1</version>

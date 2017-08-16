@@ -3,6 +3,8 @@ package com.bpt.ui.view.physical.insurance.requestrespond;
 import java.text.SimpleDateFormat;
 import java.util.List;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.BeanPropertyRowMapper;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -14,6 +16,8 @@ public class InsurqnceRequest {
 	
 	@Autowired
 	private JdbcTemplate query;
+	
+	private final Logger logger = LoggerFactory.getLogger(InsurqnceRequest.class);
 		
 	public List<InsuranceRespond> queryInsurance(InsuranceRespond insuranceRespond){
 		SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
@@ -106,7 +110,7 @@ public class InsurqnceRequest {
 		
 
 		RowMapper<InsuranceRespond> rm = new BeanPropertyRowMapper<InsuranceRespond>(InsuranceRespond.class);		
-		System.out.println(sql);
+		logger.debug(sql);
 		
 		return query.query(sql, rm);
 

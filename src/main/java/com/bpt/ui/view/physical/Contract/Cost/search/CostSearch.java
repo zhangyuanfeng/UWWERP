@@ -16,6 +16,7 @@ import org.springframework.context.ApplicationContext;
 import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
 import org.springframework.util.ObjectUtils;
+import org.tepi.filtertable.paged.PagedFilterControlConfig;
 import org.tepi.filtertable.paged.PagedFilterTable;
 
 import com.bpt.entity.ContractCost;
@@ -26,6 +27,7 @@ import com.bpt.service.ContractCostService;
 import com.bpt.service.ContractInvoiceDetailService;
 import com.bpt.service.CostSearchService;
 import com.bpt.service.ItemService;
+import com.bpt.ui.component.ErpPagedFilterTable;
 import com.bpt.ui.component.MessageBox;
 import com.bpt.ui.view.physical.Contract.Cost.AddCostWindow;
 import com.bpt.ui.view.physical.Contract.Cost.BrowseContractCostWindow;
@@ -35,6 +37,7 @@ import com.bpt.ui.view.physical.Contract.Cost.CostView;
 import com.bpt.ui.view.physical.Contract.log.LogWindow;
 import com.bpt.util.NotificationUtil;
 import com.constant.ItemConstants;
+import com.constant.ItemEnum;
 import com.constant.StringConstants;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.data.util.IndexedContainer;
@@ -86,7 +89,7 @@ public class CostSearch extends CustomComponent {
 	private Button setCostRequest;
 	private Button addCost;
 	private Button costCancel;
-	private PagedFilterTable<IndexedContainer> table;
+	private ErpPagedFilterTable<IndexedContainer> table;
 
 	private CostRequest costRequest = new CostRequest();
 
@@ -101,10 +104,8 @@ public class CostSearch extends CustomComponent {
 
 	public void updateData() {
 		List<CostResponse> costResponses = costSearchService.findCostBySql(costRequest);
-
 		container.removeAllItems();
 		container.addAll(costResponses);
-		table.setPageLength(container.size());
 	}
 
 	@PostConstruct
@@ -141,15 +142,16 @@ public class CostSearch extends CustomComponent {
 		mainLayout.addComponent(menuBar);
 
 		// 表格
-		PagedFilterTable<IndexedContainer> table = buildPagedFilterTable();
+		table = buildPagedFilterTable();
 		mainLayout.addComponent(table);
+		mainLayout.addComponent(table.createControls(new PagedFilterControlConfig()));
 		mainLayout.setExpandRatio(table, 1.0f);
 
 	}
 
 	// 可过滤表格
-	private PagedFilterTable<IndexedContainer> buildPagedFilterTable() {
-		table = new PagedFilterTable<IndexedContainer>();
+	private ErpPagedFilterTable<IndexedContainer> buildPagedFilterTable() {
+		table = new ErpPagedFilterTable<IndexedContainer>();
 		table.setSizeFull();
 		table.setFilterBarVisible(true);
 		table.addStyleName("erp-table erp-table-striped");
@@ -216,6 +218,43 @@ public class CostSearch extends CustomComponent {
 					}
 				});
 
+				if (costResponse.getStatusName().equals("Unconfirm")) {
+					Button editButton = new Button("confirm");
+					operationLayout.addComponent(editButton);
+					editButton.addStyleName("link erp-txt-blue");
+					editButton.addClickListener(e -> {
+						// 消息提示框
+						MessageBox box = new MessageBox();
+						box.setBtnConfirmIcon();
+						box.setInfo("Do You Want to Confirm this Cost?");
+						box.setYesBtnEvent(new ClickListener() {
+							@Override
+							public void buttonClick(ClickEvent event) {
+								// 保存的提示确认框
+								box.close();
+
+								String msg = "";
+
+								ContractCost cc = new ContractCost();
+								cc.setId(costResponse.getCostId());
+
+									Item item = ItemEnum.getInstance().COST_STATUS_CONFIRM.getItem();
+									ContractCost cost = contractCostService.findById(costResponse.getCostId());
+									cost.setStatus(item);
+									contractCostService.save(cost);
+									refresh(item);
+							}
+						});
+						box.setNoBtnEvent(new ClickListener() {
+							@Override
+							public void buttonClick(ClickEvent event) {
+								box.close();
+							}
+						});
+						UI.getCurrent().addWindow(box);
+					});
+				}
+				
 				if (costResponse.getStatusName().equals("Draft")) {
 					Button editButton = new Button("Edit");
 					operationLayout.addComponent(editButton);
@@ -351,7 +390,6 @@ public class CostSearch extends CustomComponent {
 		// 控制标题
 		table.setColumnHeader("statusName", StringConstants.Cost_status);
 		table.setColumnHeader("costTypeName", StringConstants.Cost_Type);
-		table.setColumnHeader("settlementCompanyCode", StringConstants.SETTLEMENT_PARTY);
 		table.setColumnHeader("price", StringConstants.PRICE);
 		table.setColumnHeader("amount", StringConstants.AMOUNT);
 		table.setColumnHeader("resourceRef", StringConstants.RESOURCE_REF);
@@ -365,7 +403,7 @@ public class CostSearch extends CustomComponent {
 		table.setColumnHeader("action", StringConstants.ACTION);
 
 		// 控制排序和字段
-		table.setVisibleColumns("statusName", "costTypeName", "settlementCompanyCode", "price", "amount", "resourceRef",
+		table.setVisibleColumns("statusName", "costTypeName", "price", "amount", "resourceRef",
 				"vesselName", "dischargePort", "contractRef", "counterCompanyCode", "applyDate", "operationUserName",
 				"paymentRoleName", "action");
 

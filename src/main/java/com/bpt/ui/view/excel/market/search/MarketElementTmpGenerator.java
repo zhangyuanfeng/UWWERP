@@ -2,6 +2,8 @@ package com.bpt.ui.view.excel.market.search;
 
 import java.io.Serializable;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.tepi.filtertable.FilterGenerator;
 
 import com.bpt.util.NotificationUtil;
@@ -16,9 +18,11 @@ import com.vaadin.ui.Notification;
 @SuppressWarnings("serial")
 public class MarketElementTmpGenerator implements FilterGenerator, Serializable {
 
+	private final Logger logger = LoggerFactory.getLogger(MarketElementTmpGenerator.class);
+	
     @Override
     public Filter generateFilter(Object propertyId, Object value) {
-        System.err.println("Custom Filter Requested (with value) for PropId: " + propertyId);
+    	logger.debug("Custom Filter Requested (with value) for PropId: " + propertyId);
         if ("Select".equals(propertyId)) {
         	if (value != null && value instanceof Boolean) {
                 if (Boolean.TRUE.equals(value)) {
@@ -35,14 +39,14 @@ public class MarketElementTmpGenerator implements FilterGenerator, Serializable 
 
     @Override
     public Filter generateFilter(Object propertyId, Field<?> originatingField) {
-        System.err.println("Custom Filter Requested (with field) for PropId: " + propertyId);
+    	logger.debug("Custom Filter Requested (with field) for PropId: " + propertyId);
         // Use the default filter
         return null;
     }
 
     @Override
     public AbstractField<?> getCustomFilterComponent(Object propertyId) {
-        System.err.println("Custom Filter Component Requested for PropId: " + propertyId);
+    	logger.debug("Custom Filter Component Requested for PropId: " + propertyId);
         // removed custom filter component for id
         if ("Select".equals(propertyId)) {
             CheckBox box = new CheckBox();

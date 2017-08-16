@@ -104,7 +104,6 @@ public class AddContractInvoiceOffsetWindow extends Window {
 			if (companyComboBox.getValue() != null)
 				companyCode = ((Company) companyComboBox.getValue()).getCompanyCode();
 			String contractId = contractRefValue.getValue();
-			// System.out.println(companyCode + "/" + contractId);
 			List<ContractInvoice> contractInvoices = contractInvoiceService
 					.findByInvoiceByCompanyAndContract(companyCode, contractId);
 

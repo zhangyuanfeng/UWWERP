@@ -1,20 +1,35 @@
 SELECT
     cpidTocsid.counterparty_resource AS 's_cpidTocsid',
     contractall.counterparty_name AS 'BUYER',
-    contractresource.quantity AS 'S_QTY',
-    TRIM(
-        CONCAT(
-            DATE_FORMAT(
-                contractresource.laycan_start_date,
-                '%Y-%m-%d'
-            ),
-            'To',
-            DATE_FORMAT(
-                contractresource.laycan_end_date,
-                '%Y-%m-%d'
-            )
-        )
-    ) AS 'S_Laycan_Date',
+    CASE
+	WHEN bls.issue_date IS NOT NULL THEN
+		bls.issue_weight
+	ELSE
+		contractresource.quantity
+	END AS 'S_QTY',
+	CASE
+	WHEN contractresource.laycan_start_date IS NOT NULL THEN
+		TRIM(
+			CONCAT(
+				DATE_FORMAT(
+					contractresource.laycan_start_date,
+					'%Y-%m-%d'
+				),
+				'To',
+				DATE_FORMAT(
+					contractresource.laycan_end_date,
+					'%Y-%m-%d'
+				)
+			)
+		)
+	ELSE
+		TRIM(
+			DATE_FORMAT(
+				contractresource.latest_shipment_date,
+				'%Y-%m-%d'
+			)
+		)
+	END AS 'S_Laycan_Date',
     contractresource.price_short_form AS 'S_PRICE_SHORT_FORM',
     cs_price.`name` AS 'S_INCOTERMS',
     contractresource.latest_lc_date AS 'S_latest_lc_date',
@@ -88,7 +103,7 @@ LEFT JOIN (
         FROM
             contract_cost
         WHERE
-            contract_cost.cost_status = 129
+            (contract_cost.cost_status = 129 or contract_cost.cost_status = 374 )
         AND contract_cost.cost_type = 31
     ) shipmentFee ON shipmentFee.contract_id = contract.id
     LEFT JOIN (
@@ -239,7 +254,7 @@ LEFT JOIN (
             contract_invoice_detail.cost_id
     ) invoice_payment ON invoice_payment.cost_id = contract_cost.id
     WHERE
-        contract_cost.cost_status = 129
+        (contract_cost.cost_status = 129 or contract_cost.cost_status = 374 )
     AND contract_cost.cost_type = 29
     AND contractresource_id IS NOT NULL
     GROUP BY
@@ -305,7 +320,7 @@ LEFT JOIN (
             contract_invoice_detail.cost_id
     ) invoice_payment ON invoice_payment.cost_id = contract_cost.id
     WHERE
-        contract_cost.cost_status = 129
+        (contract_cost.cost_status = 129 or contract_cost.cost_status = 374 )
     AND contract_cost.cost_type = 142
     AND contractresource_id IS NOT NULL
     GROUP BY
@@ -371,7 +386,7 @@ LEFT JOIN (
             contract_invoice_detail.cost_id
     ) invoice_payment ON invoice_payment.cost_id = contract_cost.id
     WHERE
-        contract_cost.cost_status = 129
+        (contract_cost.cost_status = 129 or contract_cost.cost_status = 374 )
     AND contract_cost.cost_type = 144
     AND contractresource_id IS NOT NULL
     GROUP BY
@@ -411,7 +426,7 @@ LEFT JOIN (
     FROM
         contract_cost
     WHERE
-        contract_cost.cost_status = 129
+        (contract_cost.cost_status = 129 or contract_cost.cost_status = 374 )
     AND contract_cost.cost_type = 92
     GROUP BY
         contractresource_id
