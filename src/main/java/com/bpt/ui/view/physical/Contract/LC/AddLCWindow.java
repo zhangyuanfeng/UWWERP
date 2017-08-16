@@ -1150,7 +1150,7 @@ public class AddLCWindow extends Window implements AddLC {
 			} else {
 				// 出口LC不需要审批，直接由财务通知
 				Item approved = new Item();
-				approved.setId(eu.getId(LCStatus.recived));
+				approved.setId(eu.getId(LCStatus.Submit));
 				lc.setStatus(approved);
 				lc = lcService.save(lc);
 			}
