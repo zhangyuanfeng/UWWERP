@@ -177,6 +177,8 @@ public class EditLCWindow extends Window {
 		contractShipmentEventService = context.getBean(ContractShipmentEventService.class);
 
 		contractEventFileService = context.getBean(ContractEventFileService.class);
+		
+		lcHistService = context.getBean(LetterofcreditHistoryService.class);
 
 		eu = context.getBean(EnumUtil.class);
 		// Panel panel = new Panel();
