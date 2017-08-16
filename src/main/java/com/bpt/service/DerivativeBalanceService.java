@@ -108,8 +108,8 @@ public class DerivativeBalanceService {
 				Date lastDateEnd = new Date();
 				try {
 					lastDate = sdf.parse(startTime.trim()+" 00:00:00");
-					lastDateEnd = sdf.parse(startTime.trim()+" 23:59:59");
-					currentEnd = sdf.parse(endTime.trim()+" 23:59:59");	
+					lastDateEnd = sdf.parse(startTime.trim()+" 15:59:59");
+					currentEnd = sdf.parse(endTime.trim()+" 15:59:59");	
 				} catch (ParseException e) {
 					e.printStackTrace();
 				}
