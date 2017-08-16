@@ -65,7 +65,7 @@ public class LCView extends CustomComponent implements BaseView, LCRefresh {
 		// 出口信用证
 		Item exportLC = new Item();
 		exportLC.setId(ItemConstants.ITEM_LC_EXPORT);
-		exportLCPanel = context.getBean(LCPanel.class, exportLC,LCView.this);
+		exportLCPanel = context.getBean(LCPanel.class, exportLC, LCView.this);
 		tabSheet.addTab(exportLCPanel, StringConstants.LC_EXPORT);
 		
 		setSizeFull();
