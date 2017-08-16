@@ -133,7 +133,7 @@ public class DerivativeBalanceManageView extends CustomComponent implements Base
 			@Override
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
 				DerivativeBalance elementData = (DerivativeBalance) itemId;
-				return new Label(NumberUtils.numberToString(elementData.getBalanceAmount(),true));
+				return new Label(NumberUtils.toString(elementData.getBalanceAmount(),true));
 			}
 		});
 		
@@ -141,7 +141,7 @@ public class DerivativeBalanceManageView extends CustomComponent implements Base
 			@Override
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
 				DerivativeBalance elementData = (DerivativeBalance) itemId;
-				return new Label(NumberUtils.numberToString(elementData.getRealizedAmount(),true));
+				return new Label(NumberUtils.toString(elementData.getRealizedAmount(),true));
 			}
 		});
 		
@@ -149,7 +149,7 @@ public class DerivativeBalanceManageView extends CustomComponent implements Base
 			@Override
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
 				DerivativeBalance elementData = (DerivativeBalance) itemId;
-				Button btn = new Button(NumberUtils.numberToString(elementData.getUnrealizedAmount(),true));
+				Button btn = new Button(NumberUtils.toString(elementData.getUnrealizedAmount(),true));
 				btn.addStyleName("link erp-txt-blue");
 				btn.addClickListener(e->{
 					BrowseDerivativePositionWindow window = context.getBean(BrowseDerivativePositionWindow.class);
@@ -165,7 +165,7 @@ public class DerivativeBalanceManageView extends CustomComponent implements Base
 			@Override
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
 				DerivativeBalance elementData = (DerivativeBalance) itemId;
-				return new Label(NumberUtils.toString(elementData.getDepositAmount()));
+				return new Label(NumberUtils.toString(elementData.getDepositAmount(),true));
 			}
 		});
 		
@@ -173,7 +173,7 @@ public class DerivativeBalanceManageView extends CustomComponent implements Base
 			@Override
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
 				DerivativeBalance elementData = (DerivativeBalance) itemId;
-				return new Label(NumberUtils.toString(elementData.getTradeCost()));
+				return new Label(NumberUtils.toString(elementData.getTradeCost(),true));
 			}
 		});
 		
