@@ -257,7 +257,7 @@ public class DerivativeTransactionExcelView extends CustomComponent implements B
 							if (tmp.getPositionType() != null)
 								positionType.setValue(getNameCN(tmp.getPositionType().getName()));
 							
-							Label lot = new Label(tmp.getLot() + "");
+							Label lot = new Label(tmp.getLot() == null ? "" : tmp.getLot().toString());
 							Label price = new Label(NumberUtils.toString(tmp.getPrice(), 2));
 							Label formatTime = new Label(tmp.getFormatTime());
 							Label result = new Label(tmp.getResult().replaceAll("##", "\\r\\n"));

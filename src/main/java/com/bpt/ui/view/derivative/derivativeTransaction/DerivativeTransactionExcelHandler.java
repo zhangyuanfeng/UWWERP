@@ -279,10 +279,10 @@ public class DerivativeTransactionExcelHandler {
 					prompt.append("The Trading Lot can not be empty.");
 					break;
 				case "price":
-					prompt.append("The Trading Price can not be empty.").append("##");
+					prompt.append("The Trading Price can not be empty.");
 					break;
 				case "formatTime":
-					prompt.append("The Trading Time can not be empty.").append("##");;
+					prompt.append("The Trading Time can not be empty.");
 					break;
 				default:
 					break;

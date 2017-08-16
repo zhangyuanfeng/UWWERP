@@ -5,17 +5,15 @@ import java.util.List;
 
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.CrudRepository;
-import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import com.bpt.entity.DerivativeAccount;
 import com.bpt.entity.DerivativeBalance;
-import com.bpt.entity.DerivativeProduct;
 
 @Repository
 public interface DerivativeBalanceRepository extends CrudRepository<DerivativeBalance, Integer> {
 
-	public DerivativeBalance findById(int id);
+	public DerivativeBalance findById(Integer id);
 	
 	public List<DerivativeBalance> findByAccount(DerivativeAccount account);
 	
