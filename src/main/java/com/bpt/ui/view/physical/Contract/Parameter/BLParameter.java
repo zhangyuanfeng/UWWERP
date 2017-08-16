@@ -281,6 +281,7 @@ public class BLParameter extends CustomComponent {
 	private void createLoadColumn(Contractresource resource, Ladingbill ladingbill) {
 		String propertyName = ladingbill.getBlRef() + "|Load|" + ladingbill.getLoadingPort().getName();
 		String displayName = propertyName.replace("|Load|", "|L|");
+
 		displayName = displayName.replace(ladingbill.getLoadingPort().getName(), ladingbill.getLoadingPort().getShortname());
 		columnNames.add(displayName);
 		table.addGeneratedColumn(displayName, new ColumnGenerator() {
@@ -293,11 +294,9 @@ public class BLParameter extends CustomComponent {
 				if (priceIndex.getId().equals(ItemConstants.PRICE_COMPONENT_BL)) {
 					return buildTextField(ladingbill.getWeight());
 				}
-
-				ResourceComponent resourceComponent = resourceComponentService
-						.findByContractresourceAndBlAndDisportDeclarationAndPriceComponentAndEvent(resource, ladingbill,
-								null, priceIndex, null);
-
+				ResourceComponent resourceComponent = 
+				resourceComponentService.findByContractresourceAndComponentNameAndPriceComponent(resource, propertyName, priceIndex);
+				System.out.println("resourceComponent:"+resourceComponent);
 				if (resourceComponent == null) {
 					resourceComponent = new ResourceComponent();
 					resourceComponent.setContractresource(resource);
@@ -379,9 +378,7 @@ public class BLParameter extends CustomComponent {
 					if (priceIndex.getId().equals(ItemConstants.PRICE_COMPONENT_BL)) {
 						return buildTextField(bLDDMapping.getAmount());
 					}
-					ResourceComponent resourceComponent = resourceComponentService
-							.findByContractresourceAndBlAndDisportDeclarationAndPriceComponentAndEvent(resource,
-									ladingbill, bLDDMapping.getDisportDeclaration(), priceIndex, null);
+					ResourceComponent resourceComponent = resourceComponentService.findByContractresourceAndComponentNameAndPriceComponent(resource, pName, priceIndex);
 
 					if (resourceComponent == null) {
 						resourceComponent = new ResourceComponent();
@@ -421,9 +418,7 @@ public class BLParameter extends CustomComponent {
 						if (priceIndex.getId().equals(ItemConstants.PRICE_COMPONENT_BL)) {
 							return buildTextField(null);
 						}
-						ResourceComponent resourceComponent = resourceComponentService
-								.findByContractresourceAndBlAndDisportDeclarationAndPriceComponentAndEvent(resource,
-										ladingbill, bLDDMapping.getDisportDeclaration(), priceIndex, actualEvent);
+						ResourceComponent resourceComponent = resourceComponentService.findByContractresourceAndComponentNameAndPriceComponent(resource, ppName, priceIndex);
 						if (resourceComponent == null) {
 							resourceComponent = new ResourceComponent();
 							resourceComponent.setContractresource(resource);
