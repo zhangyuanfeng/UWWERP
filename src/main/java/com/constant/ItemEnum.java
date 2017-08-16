@@ -150,12 +150,9 @@ public class ItemEnum {
 	
 	public Content CONTRACT_COST_ROLE_AP = new Content ("AP","Payment Role");
 	public Content CONTRACT_COST_ROLE_AR = new Content ("AR","Payment Role");
-
-
-	
-
 	
 	// Contract Role
+	public Content CONTRACT_ROLE_BUYER = new Content("Buy","Contract Role");
 	public Content CONTRACT_ROLE_SELLER = new Content("Sell","Contract Role");
 
 	// Price Component Type
