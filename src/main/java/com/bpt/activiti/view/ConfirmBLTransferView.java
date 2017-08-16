@@ -1,5 +1,6 @@
 package com.bpt.activiti.view;
 
+import java.math.BigDecimal;
 import java.text.SimpleDateFormat;
 import java.util.List;
 
@@ -24,6 +25,7 @@ import com.bpt.service.BLTransferDetailService;
 import com.bpt.service.BLTransferMappingService;
 import com.bpt.service.ContractShipmentEventService;
 import com.bpt.util.ERPPanel;
+import com.bpt.util.FormatUtil;
 import com.bpt.util.NumberUtils;
 import com.bpt.util.StringUtils;
 import com.constant.ItemEnum;
@@ -456,7 +458,7 @@ public class ConfirmBLTransferView extends CustomComponent {
 				if (blTransferMapping.getLadingBillId().getWeight() == null)
 					return null;
 				else
-					return new Label(NumberUtils.numberToString(blTransferMapping.getLadingBillId().getWeight(), true));
+					return new Label(FormatUtil.formatBigDecimal(blTransferMapping.getLadingBillId().getWeight()));
 			}
 		});
 
