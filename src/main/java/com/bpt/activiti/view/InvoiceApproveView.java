@@ -712,7 +712,7 @@ public class InvoiceApproveView extends CustomComponent implements LinkInvoiceSe
 			Label disPort = new Label();
 			if (contractresource != null) {
 				List<DisportDeclaration> ddList = disportDeclarationService.findByResource(contractresource);
-				if (tmp.getRoleId().equals(ItemEnum.getInstance().CONTRACT_ROLE_BUYER))
+				if (tmp.getRoleId().getId().equals(ItemEnum.getInstance().CONTRACT_ROLE_BUYER.getId()))
 					ddList = disportDeclarationService.findByResourceCounterpartyResource(contractresource);
 				
 				StringBuffer sb = new StringBuffer();
