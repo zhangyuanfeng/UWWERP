@@ -126,7 +126,7 @@ public class AddContractEventWindow extends Window {
 
 	// 可能的事件集合
 	private List<ContractShipmentEvent> contractShipmentEvents = new ArrayList<>();
-	
+
 	private final Logger logger = LoggerFactory.getLogger(AddContractEventWindow.class);
 
 	public AddContractEventWindow(@Autowired ApplicationContext context) {
@@ -189,7 +189,7 @@ public class AddContractEventWindow extends Window {
 
 		eventTypeValue.addValueChangeListener(e -> {
 			// 当选择值之后，如果Event Name为空，将Event Name的值设置为Event Type的名称
-			if (eventTypeValue.getValue() != null ) {
+			if (eventTypeValue.getValue() != null) {
 				Item eventType = (Item) eventTypeValue.getValue();
 				eventNameValue.setValue(eventType.getName());
 
@@ -245,11 +245,11 @@ public class AddContractEventWindow extends Window {
 		gridLayout.addComponent(resourceValue, 1, 3);
 
 		// 右边的上传文件文件布局
-		
+
 		// 添加左、右布局
 		VerticalLayout rightlayout = buildRightlayout();
 		contentLayout.addComponents(gridLayout, rightlayout);
-		
+
 		// 点击上传
 		ftpSource = context.getBean(FtpSource.class, receiver);
 		upload.addSucceededListener(new SucceededListener() {
@@ -270,8 +270,7 @@ public class AddContractEventWindow extends Window {
 					contractEventFileList.add(contractEventFile);
 					contractEventFileContainer.removeAllItems();
 					contractEventFileContainer.addAll(contractEventFileList);
-					logger.debug(
-							contractEventFile.getFileName() + "上传成功！更名为:->" + contractEventFile.getFileLocation());
+					logger.debug(contractEventFile.getFileName() + "上传成功！更名为:->" + contractEventFile.getFileLocation());
 				} else {
 					NotificationUtil.error("Please select the correct file upload ");
 				}
@@ -310,7 +309,7 @@ public class AddContractEventWindow extends Window {
 			if (contractShipmentEvent == null) {
 
 				List<Contractresource> contractresources = new ArrayList<>();
-				
+
 				if (resourceValue.getValue() == null) {
 					// 将合同所有的资源都添加进去
 					contractresources.addAll(resourceValueContainer.getItemIds());
@@ -327,10 +326,10 @@ public class AddContractEventWindow extends Window {
 					switch ((int) eventType.getId()) {
 					case ItemConstants.LOADING_QUANTITY:
 					case ItemConstants.ITEM_VESSEL_NOMINATION:
-					case ItemConstants.ITEM_LOADING_QUALITY:	
+					case ItemConstants.ITEM_LOADING_QUALITY:
 					case ItemConstants.ITEM_DISPORT_DECLARATION:
 						List<ContractShipmentEvent> list = contractShipmentEventService
-						.findByContractresourceAndEventId(contractresource, eventType);
+								.findByContractresourceAndEventId(contractresource, eventType);
 						if (list.size() > 0) {
 							NotificationUtil.error(StringConstants.THIS_EVENT_TYPE_HAS_EXIST);
 							submit.setEnabled(true);
@@ -339,7 +338,7 @@ public class AddContractEventWindow extends Window {
 						break;
 					case ItemConstants.ITEM_ACTUAL_RESULTS:
 						List<ContractShipmentEvent> actualList = contractShipmentEventService
-						.findByContractresourceAndEventId(contractresource, eventType);
+								.findByContractresourceAndEventId(contractresource, eventType);
 						for (ContractShipmentEvent actualEvent : actualList) {
 							if (actualEvent.getEventName().equals(eventName)) {
 								NotificationUtil.error("Resource:" + actualEvent.getContractresource().getResourceRef()
@@ -360,13 +359,13 @@ public class AddContractEventWindow extends Window {
 							Contractresource buyRes = contractresource.getCounterpartyResource();
 							if (buyRes == null) {
 								NotificationUtil.error("Resource：" + contractresource.getResourceRef()
-								+ " has not the Counterparty Resouce!");
+										+ " has not the Counterparty Resouce!");
 								submit.setEnabled(true);
 								return;
 							}
 							if (blResourceMappingService.findBLByResource(buyRes).size() == 0) {
 								NotificationUtil.error("Resource：" + contractresource.getResourceRef()
-								+ " it`s Counterparty Resouce has not any one BillLading!");
+										+ " it`s Counterparty Resouce has not any one BillLading!");
 								submit.setEnabled(true);
 								return;
 							}
@@ -376,64 +375,72 @@ public class AddContractEventWindow extends Window {
 						break;
 					}
 				}
-				// ZCX  出口合同 新增 Vessel Nomination 和 Vessel Movement 两种状态的 Event 的时候，contract 和 resource 使用 进口合同和资源 的 信息 
+				// ZCX 出口合同 新增 Vessel Nomination 和 Vessel Movement 两种状态的 Event
+				// 的时候，contract 和 resource 使用 进口合同和资源 的 信息
 				Item item = (Item) eventTypeValue.getValue();
 				for (Contractresource contractresource : contractresources) {
-                  if(item.getId()!= ItemEnum.getInstance().CONTRACT_EVENT_LAYTIME.getId() ){
+					if (item.getId().intValue() != ItemEnum.getInstance().CONTRACT_EVENT_LAYTIME.getId()) {
 						ContractShipmentEvent contractShipmentEvent = new ContractShipmentEvent();
-						if(contractresource.getContract().getRoleId().getId()==ItemConstants.ITEM_ROLE_SELLER && (
-	                    		item.getId()==ItemConstants.ITEM_VESSEL_NOMINATION || item.getId()==ItemConstants.ITEM_VESSEL_MOVEMENT)){
+						if (contractresource.getContract().getRoleId().getId() == ItemConstants.ITEM_ROLE_SELLER
+								&& (item.getId() == ItemConstants.ITEM_VESSEL_NOMINATION
+										|| item.getId() == ItemConstants.ITEM_VESSEL_MOVEMENT)) {
 							// 使用 进口合同
 							contractShipmentEvent.setContract(contractresource.getCounterpartyResource().getContract());
 							// 使用 进口资源
 							contractShipmentEvent.setContractresource(contractresource.getCounterpartyResource());
-	                    }else{
-	                    	contractShipmentEvent.setContract(contract);
-	    					contractShipmentEvent.setContractresource(contractresource);
-	                    }
-						
+						} else {
+							contractShipmentEvent.setContract(contract);
+							contractShipmentEvent.setContractresource(contractresource);
+						}
+
 						contractShipmentEvent.setEventId((Item) eventTypeValue.getValue());
 						contractShipmentEvent.setEventTime(EventDateValue.getValue());
 						contractShipmentEvent.setCreateBy(getCurrentUser());
-						
+
 						if (eventNameValue.getValue() != null && !eventNameValue.getValue().equals(""))
 							contractShipmentEvent.setEventName(eventNameValue.getValue());
-	
+
 						if (!checkSubmit((Item) eventTypeValue.getValue(), contractresource)) {
 							submit.setEnabled(true);
 							return;
 						}
-	
+
 						if (eventType.getId().intValue() != ItemConstants.ITEM_DISPORT_DECLARATION)
-							contractShipmentEvent = contractShipmentEventService.save(contractShipmentEvent, contractEventFileList);
-						
+							contractShipmentEvent = contractShipmentEventService.save(contractShipmentEvent,
+									contractEventFileList);
+
 						if (eventType.getId().intValue() == ItemConstants.ITEM_ACTUAL_RESULTS) {
-							List<ResourceComponent> resourceComponentList = getActualResultsParameter(contractresource, contractShipmentEvent);
+							List<ResourceComponent> resourceComponentList = getActualResultsParameter(contractresource,
+									contractShipmentEvent);
 							if (!ObjectUtils.isEmpty(CommodityValueList)) {
 								for (ResourceComponent component : resourceComponentList) {
 									resourceComponentService.save(component);
 								}
 							}
 						}
-						
+
 						contractShipmentEvents.add(contractShipmentEvent);
-					}else{
+					} else {
 						List<DisportDeclaration> ddports;
-						if(contractresource.getContract().getRoleId().getId() == ItemConstants.ITEM_ROLE_BUYER ){
+						if (contractresource.getContract().getRoleId().getId() == ItemConstants.ITEM_ROLE_BUYER) {
 							ddports = disportDeclarationService.findByResourceCounterpartyResource(contractresource);
-						}else{
+						} else {
 							ddports = disportDeclarationService.findByResource(contractresource);
 						}
-						for(DisportDeclaration dd:ddports){
+						if (ddports.size() == 0) {
+							NotificationUtil.error("No Disport Declaration Event!");
+						}
+						for (DisportDeclaration dd : ddports) {
 							ContractShipmentEvent contractShipmentEvent = new ContractShipmentEvent();
-	                    	contractShipmentEvent.setContract(contract);
-	    					contractShipmentEvent.setContractresource(contractresource);
+							contractShipmentEvent.setContract(contract);
+							contractShipmentEvent.setContractresource(contractresource);
 							contractShipmentEvent.setEventId((Item) eventTypeValue.getValue());
 							contractShipmentEvent.setEventTime(EventDateValue.getValue());
 							contractShipmentEvent.setCreateBy(getCurrentUser());
 							contractShipmentEvent.setEventName(eventNameValue.getValue());
 							contractShipmentEvent.setUnloadingPort(dd.getPort());
-							contractShipmentEvent = contractShipmentEventService.save(contractShipmentEvent, contractEventFileList);
+							contractShipmentEvent = contractShipmentEventService.save(contractShipmentEvent,
+									contractEventFileList);
 							contractShipmentEvents.add(contractShipmentEvent);
 						}
 					}
@@ -483,8 +490,7 @@ public class AddContractEventWindow extends Window {
 						}
 					}
 				}
-			
-				
+
 				contractShipmentEvent.setEventId((Item) eventTypeValue.getValue());
 				contractShipmentEvent.setEventTime(EventDateValue.getValue());
 				if (eventNameValue.getValue() != null && !eventNameValue.getValue().equals(""))
@@ -514,7 +520,7 @@ public class AddContractEventWindow extends Window {
 		setContent(panel);
 		setModal(true);
 	}
-	
+
 	private VerticalLayout buildRightlayout() {
 		VerticalLayout rightlayout = new VerticalLayout();
 		rightlayout.setSpacing(true);
@@ -529,22 +535,22 @@ public class AddContractEventWindow extends Window {
 		// 自动生成模版文件到附件中
 		HorizontalLayout fileTemplateLayout = new HorizontalLayout();
 		fileTemplateLayout.setWidth("100%");
-		
+
 		// 选择文件模版
 		BeanItemContainer<FileTemplate> fileTemplateContainer = new BeanItemContainer<>(FileTemplate.class);
-		
+
 		List<FileTemplate> fileTemplateList = fileTemplateService.findAll();
 		fileTemplateContainer.addAll(fileTemplateList);
-		
+
 		for (FileTemplate tmp : fileTemplateList) {
 			if (tmp.getPath().startsWith("Cert")) {
 				fileTemplateContainer.removeItem(tmp);
 			}
 		}
-		
+
 		ComboBox fileTemplateComboBox = new ComboBox();
 		fileTemplateLayout.addComponent(fileTemplateComboBox);
-		
+
 		fileTemplateComboBox.setContainerDataSource(fileTemplateContainer);
 		fileTemplateComboBox.setItemCaptionMode(ItemCaptionMode.PROPERTY);
 		fileTemplateComboBox.setItemCaptionPropertyId("name");
@@ -591,14 +597,14 @@ public class AddContractEventWindow extends Window {
 			String contractId = "";
 			if (contractShipmentEvent.getContract() != null) {
 				contractId = contractShipmentEvent.getContract().getContractId() + "_";
-				
+
 				contractEventFile.setEventLinkId(contractShipmentEvent.getContract().getId());
 			}
 			contractEventFile.setFileName(contractId + contract.getContractId() + "_" + newFilename);
 			contractEventFile.setEventLinkType("Contract");
 			contractEventFile.setUploadTime(new Date());
 			contractEventFile.setUpLoadUser(getCurrentUser());
-			
+
 			contractEventFileList.add(contractEventFile);
 			contractEventFileContainer.removeAllItems();
 			contractEventFileContainer.addAll(contractEventFileList);
@@ -662,7 +668,7 @@ public class AddContractEventWindow extends Window {
 		});
 		table.setVisibleColumns("fileName", "fileDescription", "action");
 		rightlayout.addComponents(name, upload, fileTemplateLayout, table);
-		
+
 		return rightlayout;
 	}
 
@@ -720,7 +726,8 @@ public class AddContractEventWindow extends Window {
 			List<Ladingbill> ladingbillList = blResourceMappingService.findBLByResource(contractresource);
 			BigDecimal loadTotalQty = blResourceMappingService.getLoadTotalQty(contractresource);
 
-			if (ObjectUtils.isEmpty(ladingbillList) || loadTotalQty == null || loadTotalQty.compareTo(new BigDecimal("0")) == 0) {
+			if (ObjectUtils.isEmpty(ladingbillList) || loadTotalQty == null
+					|| loadTotalQty.compareTo(new BigDecimal("0")) == 0) {
 				NotificationUtil.error(contractresource.getResourceRef()
 						+ " resource bill of lading can not be empty, and the total Qty of Bill is greater than 0.");
 				return false;
@@ -786,7 +793,7 @@ public class AddContractEventWindow extends Window {
 		close();
 
 		// 如果未选择事件则刷新当前界面
-		if (eventTypeValue.getValue() == null) {
+		if (eventTypeValue.getValue() == null || contractShipmentEvents.size() == 0) {
 			ContractDetail view = (ContractDetail) UI.getCurrent().getNavigator().getCurrentView();
 			view.getContractDetailEventView().initDate(contract);
 		}
@@ -803,7 +810,7 @@ public class AddContractEventWindow extends Window {
 					.getCurrentView();
 			NominationView.init(contractShipmentEvents);
 			break;
-			// 跳转
+		// 跳转
 		case ItemConstants.ITEM_VESSEL_MOVEMENT:
 			// 跳转到Vessel Movement处理界面
 			UI.getCurrent().getNavigator().navigateTo(VesselMovementView.VESSEL_MOVEMENT_VIEW);
@@ -846,7 +853,7 @@ public class AddContractEventWindow extends Window {
 					.getNavigator().getCurrentView();
 			DisportDeclarationview.init(contractShipmentEvents);
 			break;
-			// 跳转
+		// 跳转
 		case ItemConstants.ITEM_Laytime:
 			UI.getCurrent().getNavigator().navigateTo(LayTimeView.LAYTIME_VIEW);
 			LayTimeView layTimeView = (LayTimeView) UI.getCurrent().getNavigator().getCurrentView();
@@ -861,108 +868,100 @@ public class AddContractEventWindow extends Window {
 
 	}
 
-	private List<ResourceComponent> getActualResultsParameter(Contractresource contractresource, ContractShipmentEvent event) {
+	private List<ResourceComponent> getActualResultsParameter(Contractresource contractresource,
+			ContractShipmentEvent event) {
 		List<ResourceComponent> list = new ArrayList<ResourceComponent>();
-		
-		if (contractresource == null || contractresource.getId() == null
-				|| event == null || event.getId() == null) 
+
+		if (contractresource == null || contractresource.getId() == null || event == null || event.getId() == null)
 			return list;
-		
+
 		// 合同类型：买盘、卖盘
 		boolean isSell = contractresource.getContract().getRoleId().getId().equals(ItemConstants.ITEM_ROLE_SELLER);
-				
-		List<ResourceComponent> resourceComponents =
-				resourceComponentService.findByContractresource(contractresource);
-		
+
+		List<ResourceComponent> resourceComponents = resourceComponentService.findByContractresource(contractresource);
+
 		if (ObjectUtils.isEmpty(resourceComponents))
 			return list;
-		
+
 		List<ResourceComponent> resourceComponentList = new ArrayList<ResourceComponent>();
 		for (ResourceComponent component : resourceComponents) {
 			if (component.getBl() == null)
 				continue;
-			
+
 			resourceComponentList.add(component);
 		}
-		
+
 		List<List<BigDecimal>> arrList = new ArrayList<>();
 		List<List<Integer>> mrkList = new ArrayList<>();
 		Map<String, Integer> count = new HashMap<>();
 		Map<Integer, String> key = new HashMap<>();
 		Map<Integer, ResourceComponent> componentMap = new HashMap<>();
 		int index = 0;
-		
+
 		for (ResourceComponent component : resourceComponentList) {
 			if (StringUtils.isTrimEmpty(component.getComponentValueStage()))
 				continue;
-			
+
 			if (component.getBl() == null)
 				continue;
-			
+
 			String blRef = "";
 			int mark = 0;
-			
+
 			String componentName = component.getComponentValueStage();
-			StringTokenizer st = new StringTokenizer(componentName, "|"); 	
-    		Vector<String> elements = new Vector<>();
-    		while( st.hasMoreElements() ){
-    		    elements.addElement(st.nextToken().trim());
-    		}
-			
-			if(elements.size() >= 2) {
+			StringTokenizer st = new StringTokenizer(componentName, "|");
+			Vector<String> elements = new Vector<>();
+			while (st.hasMoreElements()) {
+				elements.addElement(st.nextToken().trim());
+			}
+
+			if (elements.size() >= 2) {
 				blRef = (String) elements.get(0);
 				String flag = (String) elements.get(1);
-				if(flag.equals("Load")){
+				if (flag.equals("Load")) {
 					mark = 1;
-				}
-				else
-				if(flag.equals("Disport")){	
+				} else if (flag.equals("Disport")) {
 					mark = 2;
-				}
-				else
-				if(flag.equals("SGS Results")){	
+				} else if (flag.equals("SGS Results")) {
 					mark = 3;
 				}
 			}
-			
+
 			if (mark == 0)
 				continue;
-			
+
 			String name = blRef + "_";
-			
+
 			if (mark == 1) {
 				Ladingbill bl = component.getBl();
-				
+
 				if (isSell) {// 卖盘
 					List<BLDDMapping> bLDDMappings = blDDMappingService.findByBl(bl);
 					if (ObjectUtils.isEmpty(bLDDMappings)) {
 						componentName = bl.getBlRef() + "|Actual Results";
-						
+
 						component.setComponentValueStage(componentName);
 						component.setDisportDeclaration(null);
-						
+
 						name += 0;
-						
-						index = setList(name,mark,component, 
-								arrList,mrkList, 
-								index,count, key, componentMap);
+
+						index = setList(name, mark, component, arrList, mrkList, index, count, key, componentMap);
 					} else {
 						for (BLDDMapping bLDDMapping : bLDDMappings) {
 							if (bLDDMapping.getDisportDeclaration() == null)
 								continue;
-							
+
 							componentName = bLDDMapping.getBl().getBlRef() + "|Actual Results|";
 							if (bLDDMapping.getDisportDeclaration().getPort() != null)
-								componentName += StringUtils.ObjectToString(bLDDMapping.getDisportDeclaration().getPort().getName());
-							
+								componentName += StringUtils
+										.ObjectToString(bLDDMapping.getDisportDeclaration().getPort().getName());
+
 							component.setComponentValueStage(componentName);
 							component.setDisportDeclaration(bLDDMapping.getDisportDeclaration());
-							
+
 							name += bLDDMapping.getDisportDeclaration().getId();
-							
-							index = setList(name,mark,component, 
-									arrList,mrkList, 
-									index,count, key, componentMap);
+
+							index = setList(name, mark, component, arrList, mrkList, index, count, key, componentMap);
 						}
 					}
 				} else {// 买盘
@@ -973,65 +972,60 @@ public class AddContractEventWindow extends Window {
 						List<BLDDMapping> bLDDMappings = blDDMappingService.findByBl(tmp);
 						if (ObjectUtils.isEmpty(bLDDMappings))
 							continue;
-						
+
 						for (BLDDMapping bLDDMapping : bLDDMappings) {
 							if (bLDDMapping.getDisportDeclaration() == null)
 								continue;
-							
+
 							nullDD = false;
-							
+
 							componentName = bLDDMapping.getBl().getBlRef() + "|Actual Results|";
 							if (bLDDMapping.getDisportDeclaration().getPort() != null)
-								componentName += StringUtils.ObjectToString(bLDDMapping.getDisportDeclaration().getPort().getName());
-							
+								componentName += StringUtils
+										.ObjectToString(bLDDMapping.getDisportDeclaration().getPort().getName());
+
 							component.setComponentValueStage(componentName);
 							component.setDisportDeclaration(bLDDMapping.getDisportDeclaration());
 							component.setBl(bLDDMapping.getBl());
-							
+
 							name += bLDDMapping.getDisportDeclaration().getId();
-							
-							index = setList(name,mark,component, 
-									arrList,mrkList, 
-									index,count, key, componentMap);
+
+							index = setList(name, mark, component, arrList, mrkList, index, count, key, componentMap);
 						}
 					}
-					
+
 					if (nullDD) {
 						componentName = bl.getBlRef() + "|Actual Results";
-						
+
 						component.setComponentValueStage(componentName);
 						component.setDisportDeclaration(null);
-						
+
 						name += 0;
-						
-						index = setList(name,mark,component, 
-								arrList,mrkList, 
-								index,count, key, componentMap);
-					} 
+
+						index = setList(name, mark, component, arrList, mrkList, index, count, key, componentMap);
+					}
 				}
-				
+
 				continue;
 			}
-			
+
 			if (component.getDisportDeclaration() == null)
 				continue;
-			
+
 			name += component.getDisportDeclaration().getId();
-			
-			index = setList(name,mark,component, 
-					arrList,mrkList, 
-					index,count, key, componentMap);
+
+			index = setList(name, mark, component, arrList, mrkList, index, count, key, componentMap);
 		}
-		
+
 		return getResourceComponentList(contractresource, event, arrList, mrkList, count, key, componentMap);
 	}
-	
-	private int setList(String name, int mark, ResourceComponent component, 
-			List<List<BigDecimal>> arrList, List<List<Integer>> mrkList, 
-			int index, Map<String, Integer> count, Map<Integer, String> key, Map<Integer, ResourceComponent>componentMap) {
-		String code =  name + "#" + component.getPriceComponent().getComponentCode();
+
+	private int setList(String name, int mark, ResourceComponent component, List<List<BigDecimal>> arrList,
+			List<List<Integer>> mrkList, int index, Map<String, Integer> count, Map<Integer, String> key,
+			Map<Integer, ResourceComponent> componentMap) {
+		String code = name + "#" + component.getPriceComponent().getComponentCode();
 		BigDecimal value = component.getValue() == null ? new BigDecimal("0") : component.getValue();
-		
+
 		List<BigDecimal> arr = null;
 		List<Integer> mrk = null;
 		if (count.containsKey(code)) {
@@ -1042,185 +1036,188 @@ public class AddContractEventWindow extends Window {
 			arrList.add(arr);
 			mrk = new ArrayList<Integer>();
 			mrkList.add(mrk);
-			
+
 			count.put(code, index);
 			key.put(index, code);
 			componentMap.put(index, component);
-			
-			index ++;
+
+			index++;
 		}
-		
+
 		arr.add(value);
 		mrk.add(mark);
-		
+
 		return index;
 	}
-	
-	private List<ResourceComponent> getResourceComponentList(Contractresource contractresource, ContractShipmentEvent event, 
-			List<List<BigDecimal>> arrList, List<List<Integer>> mrkList, 
+
+	private List<ResourceComponent> getResourceComponentList(Contractresource contractresource,
+			ContractShipmentEvent event, List<List<BigDecimal>> arrList, List<List<Integer>> mrkList,
 			Map<String, Integer> count, Map<Integer, String> key, Map<Integer, ResourceComponent> componentMap) {
 		List<ResourceComponent> list = new ArrayList<ResourceComponent>();
-		
-		if (contractresource == null || contractresource.getId() == null
-				|| event == null || event.getId() == null) 
+
+		if (contractresource == null || contractresource.getId() == null || event == null || event.getId() == null)
 			return list;
-		
+
 		if (ObjectUtils.isEmpty(arrList) || ObjectUtils.isEmpty(mrkList) || arrList.size() != mrkList.size())
 			return list;
-		
+
 		String WeightSettlement = "CIQ";
-		if (contractresource.getSettlement() != null && !StringUtils.isTrimEmpty(contractresource.getSettlement().getName()))
+		if (contractresource.getSettlement() != null
+				&& !StringUtils.isTrimEmpty(contractresource.getSettlement().getName()))
 			WeightSettlement = contractresource.getSettlement().getName();
-		
+
 		String FeSettlement = "CIQ";
-		if (contractresource.getFeSettlement() != null && !StringUtils.isTrimEmpty(contractresource.getFeSettlement().getName()))
+		if (contractresource.getFeSettlement() != null
+				&& !StringUtils.isTrimEmpty(contractresource.getFeSettlement().getName()))
 			FeSettlement = contractresource.getFeSettlement().getName();
-		
+
 		String ChemicalSettlement = "CIQ";
-		if (contractresource.getChemicalSettlement() != null && !StringUtils.isTrimEmpty(contractresource.getChemicalSettlement().getName()))
+		if (contractresource.getChemicalSettlement() != null
+				&& !StringUtils.isTrimEmpty(contractresource.getChemicalSettlement().getName()))
 			ChemicalSettlement = contractresource.getChemicalSettlement().getName();
-		
+
 		int index = 0;
 		for (List<BigDecimal> arr : arrList) {
 			String code = key.get(index);
-			
+
 			if (code.split("#").length < 2)
 				continue;
-			
+
 			String name = code.split("#")[0];
 			String componentCode = key.get(index).split("#")[1];
-			
+
 			if (name.split("_").length < 2)
 				continue;
-			
+
 			List<Integer> mrk = mrkList.get(count.get(code));
-			
-			if (ObjectUtils.isEmpty(mrk) || arr.size() != mrk.size()) 
+
+			if (ObjectUtils.isEmpty(mrk) || arr.size() != mrk.size())
 				continue;
-			
+
 			ResourceComponent component = componentMap.get(index);
 			if (component == null)
 				continue;
-			
+
 			int componentType = 0;
 			if (component.getPriceComponent() != null && component.getPriceComponent().getComponentType() != null)
 				componentType = component.getPriceComponent().getComponentType().getId().intValue();
-			
+
 			if (componentType == 0)
 				continue;
-			
+
 			ResourceComponent tmp = new ResourceComponent();
 			list.add(tmp);
-			
+
 			String componentName = component.getComponentValueStage();
 			componentName = componentName.replace("Load", "Actual Results");
 			componentName = componentName.replace("Disport", "Actual Results");
 			componentName = componentName.replace("SGS Results", "Actual Results");
-			
+
 			tmp.setComponentValueStage(componentName);
 			tmp.setContractresource(contractresource);
 			tmp.setDisportDeclaration(component.getDisportDeclaration());
 			tmp.setBl(component.getBl());
 			tmp.setEvent(event);
 			tmp.setPriceComponent(component.getPriceComponent());
-			
+
 			switch (componentType) {
-			case ItemConstants.ITEM_COMMODITY_COMPONENT :
+			case ItemConstants.ITEM_COMMODITY_COMPONENT:
 				if (componentCode.toLowerCase().equals("fe"))
 					tmp.setValue(average(arr, mrk, FeSettlement));
 				else
 					tmp.setValue(average(arr, mrk, ChemicalSettlement));
 				break;
-			case ItemConstants.ITEM_PHYSICAL_COMPONENT :
+			case ItemConstants.ITEM_PHYSICAL_COMPONENT:
 				tmp.setValue(average(arr, mrk, ChemicalSettlement));
 				break;
-			case ItemConstants.ITEM_QUANTITY_COMPONENT :
+			case ItemConstants.ITEM_QUANTITY_COMPONENT:
 				tmp.setValue(average(arr, mrk, WeightSettlement));
 				break;
-			default :
+			default:
 				tmp.setValue(average(arr, mrk, "CIQ"));
-				break ;
+				break;
 			}
-			
-			index ++;
+
+			index++;
 		}
 
 		return list;
 	}
-	
+
 	/**
 	 * 平均值
+	 * 
 	 * @param arr
 	 * @param mrk
 	 * @return
 	 */
 	protected BigDecimal average(List<BigDecimal> arr, List<Integer> mrk, String settlement) {
 		BigDecimal ave = new BigDecimal(0);
-		
+
 		if (ObjectUtils.isEmpty(arr) || ObjectUtils.isEmpty(mrk) || arr.size() != mrk.size())
 			return ave;
-		
+
 		BigDecimal sumLP = new BigDecimal(0);
-		int countLP  = 0;
+		int countLP = 0;
 		BigDecimal sumCIQ = new BigDecimal(0);
-		int countCIQ  = 0;
+		int countCIQ = 0;
 		BigDecimal sumSGS = new BigDecimal(0);
-		int countSGS  = 0;
-		for (int i = 0; i < arr.size(); i ++) {
+		int countSGS = 0;
+		for (int i = 0; i < arr.size(); i++) {
 			switch (mrk.get(i)) {
-			case 1 :
+			case 1:
 				if (countLP > 0)
 					break;
 				sumLP = sumLP.add(arr.get(i));
-				countLP ++;
+				countLP++;
 				break;
-			case 2 :
+			case 2:
 				if (countCIQ > 0)
 					break;
 				sumCIQ = sumCIQ.add(arr.get(i));
-				countCIQ ++;
+				countCIQ++;
 				break;
-			case 3 :
+			case 3:
 				if (countSGS > 0)
 					break;
 				sumSGS = sumSGS.add(arr.get(i));
-				countSGS ++;
+				countSGS++;
 				break;
-			default :
-				break ;
+			default:
+				break;
 			}
 		}
-		
+
 		BigDecimal sum = new BigDecimal(0);
 		int count = 0;
-		
+
 		switch (settlement) {
-		case "LP" :
+		case "LP":
 			if (countLP > 0)
 				ave = sumLP.divide(new BigDecimal(countLP), 3, BigDecimal.ROUND_HALF_UP);
 			break;
-		case "CIQ" :
+		case "CIQ":
 			if (countCIQ > 0)
 				ave = sumCIQ.divide(new BigDecimal(countCIQ), 3, BigDecimal.ROUND_HALF_UP);
 			break;
-		case "LP VS CIQ" :
+		case "LP VS CIQ":
 			sum = sumLP.add(sumCIQ);
 			count = countLP + countCIQ;
-			
+
 			if (count > 0)
 				ave = sum.divide(new BigDecimal(count), 3, BigDecimal.ROUND_HALF_UP);
 			break;
-		case "CIQ VS SGS" :
+		case "CIQ VS SGS":
 			sum = sumLP.add(sumSGS);
 			count = countLP + countSGS;
-			
+
 			if (count > 0)
 				ave = sum.divide(new BigDecimal(count), 3, BigDecimal.ROUND_HALF_UP);
 			break;
-		default :
-			break ;
+		default:
+			break;
 		}
-		
+
 		return ave;
 	}
 }

@@ -24,6 +24,8 @@ public class StringConstants {
 
 	
 	public static final String DELETED = "Delete";
+	
+	public static final String LAT_TIME_VIEW = "Lay Time View";
 
 	public static final String AUTO_GENERATION = "Auto Generation";
 	// 最后LC日期
