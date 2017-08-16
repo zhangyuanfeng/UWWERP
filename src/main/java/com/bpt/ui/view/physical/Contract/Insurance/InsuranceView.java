@@ -86,7 +86,7 @@ public class InsuranceView extends CustomComponent {
 		table.setColumnHeader("ratio", StringConstants.Ratio);
 		table.setColumnHeader("fee", StringConstants.Fee);
 		table.setColumnHeader("paymentDate", StringConstants.Payment_Date);
-		table.setColumnHeader("status", StringConstants.Detail);
+		table.setColumnHeader("status", StringConstants.STATUS);
 		table.setColumnHeader("Action", StringConstants.ACTION);
 
 		table.addGeneratedColumn("resource", new ColumnGenerator() {

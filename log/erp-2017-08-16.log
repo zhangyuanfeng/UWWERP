@@ -3445,3 +3445,423 @@ Caused by: java.io.NotSerializableException: com.bpt.service.BLResourceMappingSe
 				:Started ErpApplication in 33.945 seconds (JVM running for 34.837)
 2017-08-16 14:08:57.663 INFO  [XNIO-2 task-7] com.bpt.ui.menu.MainMenu
 				:develop
+2017-08-16 14:11:59.409 INFO  [main] com.bpt.ErpApplicationTests
+				:Starting ErpApplicationTests on Nathan with PID 4940 (started by dell9010 in E:\git\bpt_erp)
+2017-08-16 14:11:59.413 DEBUG [main] com.bpt.ErpApplicationTests
+				:Running with Spring Boot v1.4.2.RELEASE, Spring v4.3.4.RELEASE
+2017-08-16 14:11:59.414 INFO  [main] com.bpt.ErpApplicationTests
+				:No active profile set, falling back to default profiles: default
+2017-08-16 14:12:03.083 WARN  [main] o.s.c.a.ConfigurationClassPostProcessor
+				:Cannot enhance @Configuration bean definition 'com.vaadin.spring.VaadinConfiguration' since its singleton instance has been created too early. The typical cause is a non-static @Bean method with a BeanDefinitionRegistryPostProcessor return type: Consider declaring such methods as 'static'.
+2017-08-16 14:12:04.493 INFO  [main] com.bpt.GlobalDataConfiguration
+				:-------------------- primaryDataSource init ---------------------
+2017-08-16 14:12:07.630 WARN  [main] com.arjuna.ats.common
+				:ARJUNA048002: Could not find configuration file, URL was: null
+2017-08-16 14:12:12.157 WARN  [main] o.s.b.f.a.AutowiredAnnotationBeanPostProcessor
+				:Autowired annotation is not supported on static fields: private static org.springframework.context.ApplicationContext com.bpt.listener.AutowireHelper.applicationContext
+2017-08-16 14:12:13.369 WARN  [main] o.s.b.f.a.AutowiredAnnotationBeanPostProcessor
+				:Autowired annotation is not supported on static fields: private static org.springframework.context.ApplicationContext com.bpt.listener.AutowireHelper.applicationContext
+2017-08-16 14:12:17.664 INFO  [main] com.bpt.ErpApplicationTests
+				:Started ErpApplicationTests in 18.844 seconds (JVM running for 19.674)
+2017-08-16 14:45:13.719 INFO  [restartedMain] com.bpt.ErpApplication
+				:Starting ErpApplication on Nathan with PID 5964 (E:\git\bpt_erp\target\classes started by dell9010 in E:\git\bpt_erp)
+2017-08-16 14:45:13.726 DEBUG [restartedMain] com.bpt.ErpApplication
+				:Running with Spring Boot v1.4.2.RELEASE, Spring v4.3.4.RELEASE
+2017-08-16 14:45:13.726 INFO  [restartedMain] com.bpt.ErpApplication
+				:No active profile set, falling back to default profiles: default
+2017-08-16 14:45:18.841 WARN  [restartedMain] o.s.c.a.ConfigurationClassPostProcessor
+				:Cannot enhance @Configuration bean definition 'com.vaadin.spring.VaadinConfiguration' since its singleton instance has been created too early. The typical cause is a non-static @Bean method with a BeanDefinitionRegistryPostProcessor return type: Consider declaring such methods as 'static'.
+2017-08-16 14:45:21.351 WARN  [restartedMain] io.undertow.websockets.jsr
+				:UT026009: XNIO worker was not set on WebSocketDeploymentInfo, the default worker will be used
+2017-08-16 14:45:21.353 WARN  [restartedMain] io.undertow.websockets.jsr
+				:UT026010: Buffer pool was not set on WebSocketDeploymentInfo, the default pool will be used
+2017-08-16 14:45:21.747 INFO  [restartedMain] com.bpt.GlobalDataConfiguration
+				:-------------------- primaryDataSource init ---------------------
+2017-08-16 14:45:25.908 WARN  [restartedMain] com.arjuna.ats.common
+				:ARJUNA048002: Could not find configuration file, URL was: null
+2017-08-16 14:45:35.747 WARN  [restartedMain] o.s.b.f.a.AutowiredAnnotationBeanPostProcessor
+				:Autowired annotation is not supported on static fields: private static org.springframework.context.ApplicationContext com.bpt.listener.AutowireHelper.applicationContext
+2017-08-16 14:45:37.147 WARN  [restartedMain] o.s.b.f.a.AutowiredAnnotationBeanPostProcessor
+				:Autowired annotation is not supported on static fields: private static org.springframework.context.ApplicationContext com.bpt.listener.AutowireHelper.applicationContext
+2017-08-16 14:45:50.665 WARN  [restartedMain] io.undertow.servlet
+				:UT015008: Failed to load development mode persistent sessions
+java.io.InvalidClassException: com.bpt.ui.view.home.MyNoticeView; local class incompatible: stream classdesc serialVersionUID = 4230733333975133056, local class serialVersionUID = -4918377498852687776
+	at java.io.ObjectStreamClass.initNonProxy(ObjectStreamClass.java:616)
+	at java.io.ObjectInputStream.readNonProxyDesc(ObjectInputStream.java:1630)
+	at java.io.ObjectInputStream.readClassDesc(ObjectInputStream.java:1521)
+	at java.io.ObjectInputStream.readClass(ObjectInputStream.java:1486)
+	at java.io.ObjectInputStream.readObject0(ObjectInputStream.java:1336)
+	at java.io.ObjectInputStream.readObject(ObjectInputStream.java:373)
+	at java.util.HashMap.readObject(HashMap.java:1402)
+	at sun.reflect.NativeMethodAccessorImpl.invoke0(Native Method)
+	at sun.reflect.NativeMethodAccessorImpl.invoke(NativeMethodAccessorImpl.java:62)
+	at sun.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43)
+	at java.lang.reflect.Method.invoke(Method.java:498)
+	at java.io.ObjectStreamClass.invokeReadObject(ObjectStreamClass.java:1058)
+	at java.io.ObjectInputStream.readSerialData(ObjectInputStream.java:1909)
+	at java.io.ObjectInputStream.readOrdinaryObject(ObjectInputStream.java:1808)
+	at java.io.ObjectInputStream.readObject0(ObjectInputStream.java:1353)
+	at java.io.ObjectInputStream.defaultReadFields(ObjectInputStream.java:2018)
+	at java.io.ObjectInputStream.readSerialData(ObjectInputStream.java:1942)
+	at java.io.ObjectInputStream.readOrdinaryObject(ObjectInputStream.java:1808)
+	at java.io.ObjectInputStream.readObject0(ObjectInputStream.java:1353)
+	at java.io.ObjectInputStream.defaultReadFields(ObjectInputStream.java:2018)
+	at java.io.ObjectInputStream.defaultReadObject(ObjectInputStream.java:503)
+	at com.vaadin.server.VaadinSession.readObject(VaadinSession.java:1420)
+	at sun.reflect.NativeMethodAccessorImpl.invoke0(Native Method)
+	at sun.reflect.NativeMethodAccessorImpl.invoke(NativeMethodAccessorImpl.java:62)
+	at sun.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43)
+	at java.lang.reflect.Method.invoke(Method.java:498)
+	at java.io.ObjectStreamClass.invokeReadObject(ObjectStreamClass.java:1058)
+	at java.io.ObjectInputStream.readSerialData(ObjectInputStream.java:1909)
+	at java.io.ObjectInputStream.readOrdinaryObject(ObjectInputStream.java:1808)
+	at java.io.ObjectInputStream.readObject0(ObjectInputStream.java:1353)
+	at java.io.ObjectInputStream.readObject(ObjectInputStream.java:373)
+	at java.util.HashMap.readObject(HashMap.java:1404)
+	at sun.reflect.NativeMethodAccessorImpl.invoke0(Native Method)
+	at sun.reflect.NativeMethodAccessorImpl.invoke(NativeMethodAccessorImpl.java:62)
+	at sun.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43)
+	at java.lang.reflect.Method.invoke(Method.java:498)
+	at java.io.ObjectStreamClass.invokeReadObject(ObjectStreamClass.java:1058)
+	at java.io.ObjectInputStream.readSerialData(ObjectInputStream.java:1909)
+	at java.io.ObjectInputStream.readOrdinaryObject(ObjectInputStream.java:1808)
+	at java.io.ObjectInputStream.readObject0(ObjectInputStream.java:1353)
+	at java.io.ObjectInputStream.defaultReadFields(ObjectInputStream.java:2018)
+	at java.io.ObjectInputStream.readSerialData(ObjectInputStream.java:1942)
+	at java.io.ObjectInputStream.readOrdinaryObject(ObjectInputStream.java:1808)
+	at java.io.ObjectInputStream.readObject0(ObjectInputStream.java:1353)
+	at java.io.ObjectInputStream.readObject(ObjectInputStream.java:373)
+	at java.util.HashMap.readObject(HashMap.java:1404)
+	at sun.reflect.NativeMethodAccessorImpl.invoke0(Native Method)
+	at sun.reflect.NativeMethodAccessorImpl.invoke(NativeMethodAccessorImpl.java:62)
+	at sun.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43)
+	at java.lang.reflect.Method.invoke(Method.java:498)
+	at java.io.ObjectStreamClass.invokeReadObject(ObjectStreamClass.java:1058)
+	at java.io.ObjectInputStream.readSerialData(ObjectInputStream.java:1909)
+	at java.io.ObjectInputStream.readOrdinaryObject(ObjectInputStream.java:1808)
+	at java.io.ObjectInputStream.readObject0(ObjectInputStream.java:1353)
+	at java.io.ObjectInputStream.readObject(ObjectInputStream.java:373)
+	at org.springframework.boot.context.embedded.undertow.FileSessionPersistence.readSession(FileSessionPersistence.java:123)
+	at org.springframework.boot.context.embedded.undertow.FileSessionPersistence.load(FileSessionPersistence.java:107)
+	at org.springframework.boot.context.embedded.undertow.FileSessionPersistence.load(FileSessionPersistence.java:98)
+	at org.springframework.boot.context.embedded.undertow.FileSessionPersistence.loadSessionAttributes(FileSessionPersistence.java:85)
+	at io.undertow.servlet.handlers.SessionRestoringHandler.start(SessionRestoringHandler.java:74)
+	at io.undertow.servlet.core.DeploymentManagerImpl.start(DeploymentManagerImpl.java:507)
+	at org.springframework.boot.context.embedded.undertow.UndertowEmbeddedServletContainer.createUndertowServer(UndertowEmbeddedServletContainer.java:244)
+	at org.springframework.boot.context.embedded.undertow.UndertowEmbeddedServletContainer.start(UndertowEmbeddedServletContainer.java:209)
+	at org.springframework.boot.context.embedded.EmbeddedWebApplicationContext.startEmbeddedServletContainer(EmbeddedWebApplicationContext.java:297)
+	at org.springframework.boot.context.embedded.EmbeddedWebApplicationContext.finishRefresh(EmbeddedWebApplicationContext.java:145)
+	at org.springframework.context.support.AbstractApplicationContext.refresh(AbstractApplicationContext.java:545)
+	at org.springframework.boot.context.embedded.EmbeddedWebApplicationContext.refresh(EmbeddedWebApplicationContext.java:122)
+	at org.springframework.boot.SpringApplication.refresh(SpringApplication.java:761)
+	at org.springframework.boot.SpringApplication.refreshContext(SpringApplication.java:371)
+	at org.springframework.boot.SpringApplication.run(SpringApplication.java:315)
+	at org.springframework.boot.SpringApplication.run(SpringApplication.java:1186)
+	at org.springframework.boot.SpringApplication.run(SpringApplication.java:1175)
+	at com.bpt.ErpApplication.main(ErpApplication.java:25)
+	at sun.reflect.NativeMethodAccessorImpl.invoke0(Native Method)
+	at sun.reflect.NativeMethodAccessorImpl.invoke(NativeMethodAccessorImpl.java:62)
+	at sun.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43)
+	at java.lang.reflect.Method.invoke(Method.java:498)
+	at org.springframework.boot.devtools.restart.RestartLauncher.run(RestartLauncher.java:49)
+2017-08-16 14:45:50.727 INFO  [restartedMain] com.bpt.ErpApplication
+				:Started ErpApplication in 37.708 seconds (JVM running for 38.595)
+2017-08-16 14:46:00.209 INFO  [XNIO-2 task-6] com.bpt.ui.menu.MainMenu
+				:develop
+2017-08-16 14:46:20.066 DEBUG [XNIO-2 task-16] c.b.u.v.p.C.E.ContractDetailEventView
+				:init0
+2017-08-16 14:55:47.882 INFO  [restartedMain] com.bpt.ErpApplication
+				:Starting ErpApplication on Nathan with PID 2296 (E:\git\bpt_erp\target\classes started by dell9010 in E:\git\bpt_erp)
+2017-08-16 14:55:47.896 DEBUG [restartedMain] com.bpt.ErpApplication
+				:Running with Spring Boot v1.4.2.RELEASE, Spring v4.3.4.RELEASE
+2017-08-16 14:55:47.896 INFO  [restartedMain] com.bpt.ErpApplication
+				:No active profile set, falling back to default profiles: default
+2017-08-16 14:55:52.740 WARN  [restartedMain] o.s.c.a.ConfigurationClassPostProcessor
+				:Cannot enhance @Configuration bean definition 'com.vaadin.spring.VaadinConfiguration' since its singleton instance has been created too early. The typical cause is a non-static @Bean method with a BeanDefinitionRegistryPostProcessor return type: Consider declaring such methods as 'static'.
+2017-08-16 14:55:55.052 WARN  [restartedMain] io.undertow.websockets.jsr
+				:UT026009: XNIO worker was not set on WebSocketDeploymentInfo, the default worker will be used
+2017-08-16 14:55:55.055 WARN  [restartedMain] io.undertow.websockets.jsr
+				:UT026010: Buffer pool was not set on WebSocketDeploymentInfo, the default pool will be used
+2017-08-16 14:55:55.459 INFO  [restartedMain] com.bpt.GlobalDataConfiguration
+				:-------------------- primaryDataSource init ---------------------
+2017-08-16 14:55:59.176 WARN  [restartedMain] com.arjuna.ats.common
+				:ARJUNA048002: Could not find configuration file, URL was: null
+2017-08-16 14:56:05.078 WARN  [restartedMain] o.s.b.f.a.AutowiredAnnotationBeanPostProcessor
+				:Autowired annotation is not supported on static fields: private static org.springframework.context.ApplicationContext com.bpt.listener.AutowireHelper.applicationContext
+2017-08-16 14:56:06.521 WARN  [restartedMain] o.s.b.f.a.AutowiredAnnotationBeanPostProcessor
+				:Autowired annotation is not supported on static fields: private static org.springframework.context.ApplicationContext com.bpt.listener.AutowireHelper.applicationContext
+2017-08-16 14:56:19.792 WARN  [restartedMain] io.undertow.servlet
+				:UT015008: Failed to load development mode persistent sessions
+java.io.InvalidClassException: com.bpt.ui.view.home.MyNoticeView; local class incompatible: stream classdesc serialVersionUID = 4230733333975133056, local class serialVersionUID = -4918377498852687776
+	at java.io.ObjectStreamClass.initNonProxy(ObjectStreamClass.java:616)
+	at java.io.ObjectInputStream.readNonProxyDesc(ObjectInputStream.java:1630)
+	at java.io.ObjectInputStream.readClassDesc(ObjectInputStream.java:1521)
+	at java.io.ObjectInputStream.readClass(ObjectInputStream.java:1486)
+	at java.io.ObjectInputStream.readObject0(ObjectInputStream.java:1336)
+	at java.io.ObjectInputStream.readObject(ObjectInputStream.java:373)
+	at java.util.HashMap.readObject(HashMap.java:1402)
+	at sun.reflect.NativeMethodAccessorImpl.invoke0(Native Method)
+	at sun.reflect.NativeMethodAccessorImpl.invoke(NativeMethodAccessorImpl.java:62)
+	at sun.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43)
+	at java.lang.reflect.Method.invoke(Method.java:498)
+	at java.io.ObjectStreamClass.invokeReadObject(ObjectStreamClass.java:1058)
+	at java.io.ObjectInputStream.readSerialData(ObjectInputStream.java:1909)
+	at java.io.ObjectInputStream.readOrdinaryObject(ObjectInputStream.java:1808)
+	at java.io.ObjectInputStream.readObject0(ObjectInputStream.java:1353)
+	at java.io.ObjectInputStream.defaultReadFields(ObjectInputStream.java:2018)
+	at java.io.ObjectInputStream.readSerialData(ObjectInputStream.java:1942)
+	at java.io.ObjectInputStream.readOrdinaryObject(ObjectInputStream.java:1808)
+	at java.io.ObjectInputStream.readObject0(ObjectInputStream.java:1353)
+	at java.io.ObjectInputStream.defaultReadFields(ObjectInputStream.java:2018)
+	at java.io.ObjectInputStream.defaultReadObject(ObjectInputStream.java:503)
+	at com.vaadin.server.VaadinSession.readObject(VaadinSession.java:1420)
+	at sun.reflect.NativeMethodAccessorImpl.invoke0(Native Method)
+	at sun.reflect.NativeMethodAccessorImpl.invoke(NativeMethodAccessorImpl.java:62)
+	at sun.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43)
+	at java.lang.reflect.Method.invoke(Method.java:498)
+	at java.io.ObjectStreamClass.invokeReadObject(ObjectStreamClass.java:1058)
+	at java.io.ObjectInputStream.readSerialData(ObjectInputStream.java:1909)
+	at java.io.ObjectInputStream.readOrdinaryObject(ObjectInputStream.java:1808)
+	at java.io.ObjectInputStream.readObject0(ObjectInputStream.java:1353)
+	at java.io.ObjectInputStream.readObject(ObjectInputStream.java:373)
+	at java.util.HashMap.readObject(HashMap.java:1404)
+	at sun.reflect.NativeMethodAccessorImpl.invoke0(Native Method)
+	at sun.reflect.NativeMethodAccessorImpl.invoke(NativeMethodAccessorImpl.java:62)
+	at sun.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43)
+	at java.lang.reflect.Method.invoke(Method.java:498)
+	at java.io.ObjectStreamClass.invokeReadObject(ObjectStreamClass.java:1058)
+	at java.io.ObjectInputStream.readSerialData(ObjectInputStream.java:1909)
+	at java.io.ObjectInputStream.readOrdinaryObject(ObjectInputStream.java:1808)
+	at java.io.ObjectInputStream.readObject0(ObjectInputStream.java:1353)
+	at java.io.ObjectInputStream.defaultReadFields(ObjectInputStream.java:2018)
+	at java.io.ObjectInputStream.readSerialData(ObjectInputStream.java:1942)
+	at java.io.ObjectInputStream.readOrdinaryObject(ObjectInputStream.java:1808)
+	at java.io.ObjectInputStream.readObject0(ObjectInputStream.java:1353)
+	at java.io.ObjectInputStream.readObject(ObjectInputStream.java:373)
+	at java.util.HashMap.readObject(HashMap.java:1404)
+	at sun.reflect.NativeMethodAccessorImpl.invoke0(Native Method)
+	at sun.reflect.NativeMethodAccessorImpl.invoke(NativeMethodAccessorImpl.java:62)
+	at sun.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43)
+	at java.lang.reflect.Method.invoke(Method.java:498)
+	at java.io.ObjectStreamClass.invokeReadObject(ObjectStreamClass.java:1058)
+	at java.io.ObjectInputStream.readSerialData(ObjectInputStream.java:1909)
+	at java.io.ObjectInputStream.readOrdinaryObject(ObjectInputStream.java:1808)
+	at java.io.ObjectInputStream.readObject0(ObjectInputStream.java:1353)
+	at java.io.ObjectInputStream.readObject(ObjectInputStream.java:373)
+	at org.springframework.boot.context.embedded.undertow.FileSessionPersistence.readSession(FileSessionPersistence.java:123)
+	at org.springframework.boot.context.embedded.undertow.FileSessionPersistence.load(FileSessionPersistence.java:107)
+	at org.springframework.boot.context.embedded.undertow.FileSessionPersistence.load(FileSessionPersistence.java:98)
+	at org.springframework.boot.context.embedded.undertow.FileSessionPersistence.loadSessionAttributes(FileSessionPersistence.java:85)
+	at io.undertow.servlet.handlers.SessionRestoringHandler.start(SessionRestoringHandler.java:74)
+	at io.undertow.servlet.core.DeploymentManagerImpl.start(DeploymentManagerImpl.java:507)
+	at org.springframework.boot.context.embedded.undertow.UndertowEmbeddedServletContainer.createUndertowServer(UndertowEmbeddedServletContainer.java:244)
+	at org.springframework.boot.context.embedded.undertow.UndertowEmbeddedServletContainer.start(UndertowEmbeddedServletContainer.java:209)
+	at org.springframework.boot.context.embedded.EmbeddedWebApplicationContext.startEmbeddedServletContainer(EmbeddedWebApplicationContext.java:297)
+	at org.springframework.boot.context.embedded.EmbeddedWebApplicationContext.finishRefresh(EmbeddedWebApplicationContext.java:145)
+	at org.springframework.context.support.AbstractApplicationContext.refresh(AbstractApplicationContext.java:545)
+	at org.springframework.boot.context.embedded.EmbeddedWebApplicationContext.refresh(EmbeddedWebApplicationContext.java:122)
+	at org.springframework.boot.SpringApplication.refresh(SpringApplication.java:761)
+	at org.springframework.boot.SpringApplication.refreshContext(SpringApplication.java:371)
+	at org.springframework.boot.SpringApplication.run(SpringApplication.java:315)
+	at org.springframework.boot.SpringApplication.run(SpringApplication.java:1186)
+	at org.springframework.boot.SpringApplication.run(SpringApplication.java:1175)
+	at com.bpt.ErpApplication.main(ErpApplication.java:25)
+	at sun.reflect.NativeMethodAccessorImpl.invoke0(Native Method)
+	at sun.reflect.NativeMethodAccessorImpl.invoke(NativeMethodAccessorImpl.java:62)
+	at sun.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43)
+	at java.lang.reflect.Method.invoke(Method.java:498)
+	at org.springframework.boot.devtools.restart.RestartLauncher.run(RestartLauncher.java:49)
+2017-08-16 14:56:19.850 INFO  [restartedMain] com.bpt.ErpApplication
+				:Started ErpApplication in 32.654 seconds (JVM running for 33.535)
+2017-08-16 14:56:27.734 INFO  [XNIO-2 task-15] com.bpt.ui.menu.MainMenu
+				:develop
+2017-08-16 14:56:47.874 ERROR [XNIO-2 task-28] c.vaadin.server.DefaultErrorHandler
+				:
+com.vaadin.ui.Table$CacheUpdateException: Error during Table cache update.
+	at com.vaadin.ui.Table.maybeThrowCacheUpdateExceptions(Table.java:1769)
+	at com.vaadin.ui.Table.refreshRenderedCells(Table.java:1758)
+	at com.vaadin.ui.Table.refreshRowCache(Table.java:2694)
+	at com.vaadin.ui.Table.containerItemSetChange(Table.java:4592)
+	at com.vaadin.data.util.AbstractContainer.fireItemSetChange(AbstractContainer.java:246)
+	at com.vaadin.data.util.AbstractInMemoryContainer.fireItemsAdded(AbstractInMemoryContainer.java:1012)
+	at com.vaadin.data.util.AbstractBeanContainer.addAll(AbstractBeanContainer.java:717)
+	at com.vaadin.data.util.BeanItemContainer.addAll(BeanItemContainer.java:176)
+	at com.bpt.ui.view.physical.Contract.Insurance.InsuranceView.initDate(InsuranceView.java:202)
+	at com.bpt.ui.view.physical.Contract.ContractDetail$1.selectedTabChange(ContractDetail.java:177)
+	at sun.reflect.NativeMethodAccessorImpl.invoke0(Native Method)
+	at sun.reflect.NativeMethodAccessorImpl.invoke(NativeMethodAccessorImpl.java:62)
+	at sun.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43)
+	at java.lang.reflect.Method.invoke(Method.java:498)
+	at com.vaadin.event.ListenerMethod.receiveEvent(ListenerMethod.java:510)
+	at com.vaadin.event.EventRouter.fireEvent(EventRouter.java:200)
+	at com.vaadin.event.EventRouter.fireEvent(EventRouter.java:163)
+	at com.vaadin.server.AbstractClientConnector.fireEvent(AbstractClientConnector.java:1015)
+	at com.vaadin.ui.TabSheet.fireSelectedTabChange(TabSheet.java:891)
+	at com.vaadin.ui.TabSheet.setSelectedTab(TabSheet.java:563)
+	at com.vaadin.ui.TabSheet$TabsheetServerRpcImpl.setSelected(TabSheet.java:92)
+	at sun.reflect.NativeMethodAccessorImpl.invoke0(Native Method)
+	at sun.reflect.NativeMethodAccessorImpl.invoke(NativeMethodAccessorImpl.java:62)
+	at sun.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43)
+	at java.lang.reflect.Method.invoke(Method.java:498)
+	at com.vaadin.server.ServerRpcManager.applyInvocation(ServerRpcManager.java:158)
+	at com.vaadin.server.ServerRpcManager.applyInvocation(ServerRpcManager.java:119)
+	at com.vaadin.server.communication.ServerRpcHandler.handleInvocation(ServerRpcHandler.java:435)
+	at com.vaadin.server.communication.ServerRpcHandler.handleInvocations(ServerRpcHandler.java:407)
+	at com.vaadin.server.communication.ServerRpcHandler.handleRpc(ServerRpcHandler.java:273)
+	at com.vaadin.server.communication.UidlRequestHandler.synchronizedHandleRequest(UidlRequestHandler.java:90)
+	at com.vaadin.server.SynchronizedRequestHandler.handleRequest(SynchronizedRequestHandler.java:41)
+	at com.vaadin.server.VaadinService.handleRequest(VaadinService.java:1422)
+	at com.vaadin.server.VaadinServlet.service(VaadinServlet.java:379)
+	at javax.servlet.http.HttpServlet.service(HttpServlet.java:729)
+	at io.undertow.servlet.handlers.ServletHandler.handleRequest(ServletHandler.java:85)
+	at io.undertow.servlet.handlers.FilterHandler$FilterChainImpl.doFilter(FilterHandler.java:129)
+	at org.springframework.web.filter.RequestContextFilter.doFilterInternal(RequestContextFilter.java:99)
+	at org.springframework.web.filter.OncePerRequestFilter.doFilter(OncePerRequestFilter.java:107)
+	at io.undertow.servlet.core.ManagedFilter.doFilter(ManagedFilter.java:61)
+	at io.undertow.servlet.handlers.FilterHandler$FilterChainImpl.doFilter(FilterHandler.java:131)
+	at org.springframework.web.filter.HttpPutFormContentFilter.doFilterInternal(HttpPutFormContentFilter.java:89)
+	at org.springframework.web.filter.OncePerRequestFilter.doFilter(OncePerRequestFilter.java:107)
+	at io.undertow.servlet.core.ManagedFilter.doFilter(ManagedFilter.java:61)
+	at io.undertow.servlet.handlers.FilterHandler$FilterChainImpl.doFilter(FilterHandler.java:131)
+	at org.springframework.web.filter.HiddenHttpMethodFilter.doFilterInternal(HiddenHttpMethodFilter.java:77)
+	at org.springframework.web.filter.OncePerRequestFilter.doFilter(OncePerRequestFilter.java:107)
+	at io.undertow.servlet.core.ManagedFilter.doFilter(ManagedFilter.java:61)
+	at io.undertow.servlet.handlers.FilterHandler$FilterChainImpl.doFilter(FilterHandler.java:131)
+	at org.springframework.web.filter.CharacterEncodingFilter.doFilterInternal(CharacterEncodingFilter.java:197)
+	at org.springframework.web.filter.OncePerRequestFilter.doFilter(OncePerRequestFilter.java:107)
+	at io.undertow.servlet.core.ManagedFilter.doFilter(ManagedFilter.java:61)
+	at io.undertow.servlet.handlers.FilterHandler$FilterChainImpl.doFilter(FilterHandler.java:131)
+	at io.undertow.servlet.handlers.FilterHandler.handleRequest(FilterHandler.java:84)
+	at io.undertow.servlet.handlers.security.ServletSecurityRoleHandler.handleRequest(ServletSecurityRoleHandler.java:62)
+	at io.undertow.servlet.handlers.ServletDispatchingHandler.handleRequest(ServletDispatchingHandler.java:36)
+	at io.undertow.servlet.handlers.security.SSLInformationAssociationHandler.handleRequest(SSLInformationAssociationHandler.java:131)
+	at io.undertow.servlet.handlers.security.ServletAuthenticationCallHandler.handleRequest(ServletAuthenticationCallHandler.java:57)
+	at io.undertow.server.handlers.PredicateHandler.handleRequest(PredicateHandler.java:43)
+	at io.undertow.security.handlers.AbstractConfidentialityHandler.handleRequest(AbstractConfidentialityHandler.java:46)
+	at io.undertow.servlet.handlers.security.ServletConfidentialityConstraintHandler.handleRequest(ServletConfidentialityConstraintHandler.java:64)
+	at io.undertow.security.handlers.AuthenticationMechanismsHandler.handleRequest(AuthenticationMechanismsHandler.java:60)
+	at io.undertow.servlet.handlers.security.CachedAuthenticatedSessionHandler.handleRequest(CachedAuthenticatedSessionHandler.java:77)
+	at io.undertow.security.handlers.AbstractSecurityContextAssociationHandler.handleRequest(AbstractSecurityContextAssociationHandler.java:43)
+	at io.undertow.server.handlers.PredicateHandler.handleRequest(PredicateHandler.java:43)
+	at io.undertow.server.handlers.PredicateHandler.handleRequest(PredicateHandler.java:43)
+	at io.undertow.servlet.handlers.SessionRestoringHandler.handleRequest(SessionRestoringHandler.java:119)
+	at io.undertow.servlet.handlers.ServletInitialHandler.handleFirstRequest(ServletInitialHandler.java:285)
+	at io.undertow.servlet.handlers.ServletInitialHandler.dispatchRequest(ServletInitialHandler.java:264)
+	at io.undertow.servlet.handlers.ServletInitialHandler.access$000(ServletInitialHandler.java:81)
+	at io.undertow.servlet.handlers.ServletInitialHandler$1.handleRequest(ServletInitialHandler.java:175)
+	at io.undertow.server.Connectors.executeRootHandler(Connectors.java:207)
+	at io.undertow.server.HttpServerExchange$1.run(HttpServerExchange.java:802)
+	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1142)
+	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:617)
+	at java.lang.Thread.run(Thread.java:745)
+Caused by: java.lang.NullPointerException: null
+	at com.bpt.ui.view.physical.Contract.Insurance.ContractCostVo.parseDetail(ContractCostVo.java:31)
+	at com.bpt.ui.view.physical.Contract.Insurance.ContractCostVo.<init>(ContractCostVo.java:25)
+	at com.bpt.ui.view.physical.Contract.Insurance.InsuranceView$4.generateCell(InsuranceView.java:134)
+	at com.vaadin.ui.Table.parseItemIdToCells(Table.java:2372)
+	at com.vaadin.ui.Table.getVisibleCellsNoCache(Table.java:2232)
+	at com.vaadin.ui.Table.refreshRenderedCells(Table.java:1747)
+	... 74 common frames omitted
+2017-08-16 14:58:24.777 INFO  [XNIO-2 task-22] com.bpt.ui.menu.MainMenu
+				:develop
+2017-08-16 14:58:43.165 ERROR [XNIO-2 task-8] c.vaadin.server.DefaultErrorHandler
+				:
+com.vaadin.ui.Table$CacheUpdateException: Error during Table cache update.
+	at com.vaadin.ui.Table.maybeThrowCacheUpdateExceptions(Table.java:1769)
+	at com.vaadin.ui.Table.refreshRenderedCells(Table.java:1758)
+	at com.vaadin.ui.Table.refreshRowCache(Table.java:2694)
+	at com.vaadin.ui.Table.containerItemSetChange(Table.java:4592)
+	at com.vaadin.data.util.AbstractContainer.fireItemSetChange(AbstractContainer.java:246)
+	at com.vaadin.data.util.AbstractInMemoryContainer.fireItemsAdded(AbstractInMemoryContainer.java:1012)
+	at com.vaadin.data.util.AbstractBeanContainer.addAll(AbstractBeanContainer.java:717)
+	at com.vaadin.data.util.BeanItemContainer.addAll(BeanItemContainer.java:176)
+	at com.bpt.ui.view.physical.Contract.Insurance.InsuranceView.initDate(InsuranceView.java:202)
+	at com.bpt.ui.view.physical.Contract.ContractDetail$1.selectedTabChange(ContractDetail.java:177)
+	at sun.reflect.NativeMethodAccessorImpl.invoke0(Native Method)
+	at sun.reflect.NativeMethodAccessorImpl.invoke(NativeMethodAccessorImpl.java:62)
+	at sun.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43)
+	at java.lang.reflect.Method.invoke(Method.java:498)
+	at com.vaadin.event.ListenerMethod.receiveEvent(ListenerMethod.java:510)
+	at com.vaadin.event.EventRouter.fireEvent(EventRouter.java:200)
+	at com.vaadin.event.EventRouter.fireEvent(EventRouter.java:163)
+	at com.vaadin.server.AbstractClientConnector.fireEvent(AbstractClientConnector.java:1015)
+	at com.vaadin.ui.TabSheet.fireSelectedTabChange(TabSheet.java:891)
+	at com.vaadin.ui.TabSheet.setSelectedTab(TabSheet.java:563)
+	at com.vaadin.ui.TabSheet$TabsheetServerRpcImpl.setSelected(TabSheet.java:92)
+	at sun.reflect.NativeMethodAccessorImpl.invoke0(Native Method)
+	at sun.reflect.NativeMethodAccessorImpl.invoke(NativeMethodAccessorImpl.java:62)
+	at sun.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43)
+	at java.lang.reflect.Method.invoke(Method.java:498)
+	at com.vaadin.server.ServerRpcManager.applyInvocation(ServerRpcManager.java:158)
+	at com.vaadin.server.ServerRpcManager.applyInvocation(ServerRpcManager.java:119)
+	at com.vaadin.server.communication.ServerRpcHandler.handleInvocation(ServerRpcHandler.java:435)
+	at com.vaadin.server.communication.ServerRpcHandler.handleInvocations(ServerRpcHandler.java:407)
+	at com.vaadin.server.communication.ServerRpcHandler.handleRpc(ServerRpcHandler.java:273)
+	at com.vaadin.server.communication.UidlRequestHandler.synchronizedHandleRequest(UidlRequestHandler.java:90)
+	at com.vaadin.server.SynchronizedRequestHandler.handleRequest(SynchronizedRequestHandler.java:41)
+	at com.vaadin.server.VaadinService.handleRequest(VaadinService.java:1422)
+	at com.vaadin.server.VaadinServlet.service(VaadinServlet.java:379)
+	at javax.servlet.http.HttpServlet.service(HttpServlet.java:729)
+	at io.undertow.servlet.handlers.ServletHandler.handleRequest(ServletHandler.java:85)
+	at io.undertow.servlet.handlers.FilterHandler$FilterChainImpl.doFilter(FilterHandler.java:129)
+	at org.springframework.web.filter.RequestContextFilter.doFilterInternal(RequestContextFilter.java:99)
+	at org.springframework.web.filter.OncePerRequestFilter.doFilter(OncePerRequestFilter.java:107)
+	at io.undertow.servlet.core.ManagedFilter.doFilter(ManagedFilter.java:61)
+	at io.undertow.servlet.handlers.FilterHandler$FilterChainImpl.doFilter(FilterHandler.java:131)
+	at org.springframework.web.filter.HttpPutFormContentFilter.doFilterInternal(HttpPutFormContentFilter.java:89)
+	at org.springframework.web.filter.OncePerRequestFilter.doFilter(OncePerRequestFilter.java:107)
+	at io.undertow.servlet.core.ManagedFilter.doFilter(ManagedFilter.java:61)
+	at io.undertow.servlet.handlers.FilterHandler$FilterChainImpl.doFilter(FilterHandler.java:131)
+	at org.springframework.web.filter.HiddenHttpMethodFilter.doFilterInternal(HiddenHttpMethodFilter.java:77)
+	at org.springframework.web.filter.OncePerRequestFilter.doFilter(OncePerRequestFilter.java:107)
+	at io.undertow.servlet.core.ManagedFilter.doFilter(ManagedFilter.java:61)
+	at io.undertow.servlet.handlers.FilterHandler$FilterChainImpl.doFilter(FilterHandler.java:131)
+	at org.springframework.web.filter.CharacterEncodingFilter.doFilterInternal(CharacterEncodingFilter.java:197)
+	at org.springframework.web.filter.OncePerRequestFilter.doFilter(OncePerRequestFilter.java:107)
+	at io.undertow.servlet.core.ManagedFilter.doFilter(ManagedFilter.java:61)
+	at io.undertow.servlet.handlers.FilterHandler$FilterChainImpl.doFilter(FilterHandler.java:131)
+	at io.undertow.servlet.handlers.FilterHandler.handleRequest(FilterHandler.java:84)
+	at io.undertow.servlet.handlers.security.ServletSecurityRoleHandler.handleRequest(ServletSecurityRoleHandler.java:62)
+	at io.undertow.servlet.handlers.ServletDispatchingHandler.handleRequest(ServletDispatchingHandler.java:36)
+	at io.undertow.servlet.handlers.security.SSLInformationAssociationHandler.handleRequest(SSLInformationAssociationHandler.java:131)
+	at io.undertow.servlet.handlers.security.ServletAuthenticationCallHandler.handleRequest(ServletAuthenticationCallHandler.java:57)
+	at io.undertow.server.handlers.PredicateHandler.handleRequest(PredicateHandler.java:43)
+	at io.undertow.security.handlers.AbstractConfidentialityHandler.handleRequest(AbstractConfidentialityHandler.java:46)
+	at io.undertow.servlet.handlers.security.ServletConfidentialityConstraintHandler.handleRequest(ServletConfidentialityConstraintHandler.java:64)
+	at io.undertow.security.handlers.AuthenticationMechanismsHandler.handleRequest(AuthenticationMechanismsHandler.java:60)
+	at io.undertow.servlet.handlers.security.CachedAuthenticatedSessionHandler.handleRequest(CachedAuthenticatedSessionHandler.java:77)
+	at io.undertow.security.handlers.AbstractSecurityContextAssociationHandler.handleRequest(AbstractSecurityContextAssociationHandler.java:43)
+	at io.undertow.server.handlers.PredicateHandler.handleRequest(PredicateHandler.java:43)
+	at io.undertow.server.handlers.PredicateHandler.handleRequest(PredicateHandler.java:43)
+	at io.undertow.servlet.handlers.SessionRestoringHandler.handleRequest(SessionRestoringHandler.java:119)
+	at io.undertow.servlet.handlers.ServletInitialHandler.handleFirstRequest(ServletInitialHandler.java:285)
+	at io.undertow.servlet.handlers.ServletInitialHandler.dispatchRequest(ServletInitialHandler.java:264)
+	at io.undertow.servlet.handlers.ServletInitialHandler.access$000(ServletInitialHandler.java:81)
+	at io.undertow.servlet.handlers.ServletInitialHandler$1.handleRequest(ServletInitialHandler.java:175)
+	at io.undertow.server.Connectors.executeRootHandler(Connectors.java:207)
+	at io.undertow.server.HttpServerExchange$1.run(HttpServerExchange.java:802)
+	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1142)
+	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:617)
+	at java.lang.Thread.run(Thread.java:745)
+Caused by: java.lang.NullPointerException: null
+	at com.bpt.ui.view.physical.Contract.Insurance.ContractCostVo.parseDetail(ContractCostVo.java:31)
+	at com.bpt.ui.view.physical.Contract.Insurance.ContractCostVo.<init>(ContractCostVo.java:25)
+	at com.bpt.ui.view.physical.Contract.Insurance.InsuranceView$4.generateCell(InsuranceView.java:134)
+	at com.vaadin.ui.Table.parseItemIdToCells(Table.java:2372)
+	at com.vaadin.ui.Table.getVisibleCellsNoCache(Table.java:2232)
+	at com.vaadin.ui.Table.refreshRenderedCells(Table.java:1747)
+	... 74 common frames omitted
+2017-08-16 15:01:27.340 INFO  [XNIO-2 task-13] com.bpt.ui.menu.MainMenu
+				:develop
+2017-08-16 15:37:25.500 DEBUG [XNIO-2 task-12] c.b.u.v.p.C.P.ApprovePriceViewWindow
+				:blRef:Contract Value
+2017-08-16 15:38:06.211 DEBUG [XNIO-2 task-1] c.b.u.v.p.C.P.ApprovePriceViewWindow
+				:blRef:BL1708160004
+2017-08-16 15:38:33.838 DEBUG [XNIO-2 task-23] c.b.u.v.p.C.P.ApprovePriceViewWindow
+				:blRef:BL1708160004
+2017-08-16 15:38:55.632 DEBUG [XNIO-2 task-5] c.b.u.v.p.C.P.ApprovePriceViewWindow
+				:blRef:BL1708160004
+2017-08-16 15:45:00.719 DEBUG [XNIO-2 task-32] c.bpt.service.ContractInvoiceService
+				:SQL:select count(distinct ci.id) from contract_invoice ci left outer join contract_invoice_detail cid on ci.id = cid.invoice_id left outer join contract_cost cc on cid.cost_id = cc.id left outer join contractresource cr on cc.contractresource_id = cr.id left outer join contractresource cr2 on cr.counterparty_resource = cr2.id  where 1=1  and ci.invoice_type_id=373  and cr2.id=972 
+2017-08-16 15:45:58.926 INFO  [XNIO-2 task-23] com.bpt.ui.menu.MainMenu
+				:develop

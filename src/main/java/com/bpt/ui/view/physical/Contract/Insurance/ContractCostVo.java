@@ -10,44 +10,56 @@ public class ContractCostVo implements Serializable {
 	private Integer id;
 	private String desc;
 	private ContractCost entity;
-	
+
 	public ContractCostVo() {
-		
+
 	}
-	
-	public ContractCostVo (ContractCost entity) {
+
+	public ContractCostVo(ContractCost entity) {
 		this.entity = entity;
-		
+
 		if (entity != null) {
 			this.id = entity.getId();
-			
-			StringBuffer sb = new StringBuffer();
-			sb.append(entity.getCostType().getName())
-			.append(" (").append(entity.getCompany().getCompanyCode()).append(")");
-			
-			this.desc = sb.toString();
+			this.desc = parseDetail(entity.getDetail());
 		}
 	}
-	
+
+	private String parseDetail(String detail) {
+
+		if (detail == null || detail.isEmpty())
+			return "";
+
+		int index = detail.indexOf("quantity");
+		if (index == -1)
+			return "";
+
+		return detail.substring(0, index).trim();
+	}
+
 	public Integer getId() {
 		return id;
 	}
+
 	public void setId(Integer id) {
 		this.id = id;
 	}
+
 	public String getDesc() {
 		return desc;
 	}
+
 	public void setDesc(String desc) {
 		this.desc = desc;
 	}
+
 	public ContractCost getEntity() {
 		return entity;
 	}
+
 	public void setEntity(ContractCost entity) {
 		this.entity = entity;
 	}
-	
+
 	@Override
 	public int hashCode() {
 		final int prime = 32;
