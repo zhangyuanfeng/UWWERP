@@ -66,11 +66,11 @@ public class DerivativePosition implements Serializable, BaseEntity {
 		this.id = id;
 	}
 
-	public int getLot() {
+	public Integer getLot() {
 		return this.lot;
 	}
 
-	public void setLot(int lot) {
+	public void setLot(Integer lot) {
 		this.lot = lot;
 	}
 

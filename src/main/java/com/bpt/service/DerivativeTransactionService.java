@@ -1,12 +1,16 @@
 package com.bpt.service;
 
+import java.text.ParseException;
 import java.text.ParsePosition;
 import java.text.SimpleDateFormat;
 import java.util.List;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import com.bpt.activiti.delegate.ContractRemindServiceDelegate;
 import com.bpt.entity.DerivativeAccount;
 import com.bpt.entity.DerivativeBalance;
 import com.bpt.entity.DerivativeTransaction;
@@ -22,6 +26,8 @@ public class DerivativeTransactionService {
 	@Autowired
 	private DerivativeBalanceRepository derivativeBalanceRepository;
 
+	final Logger logger = LoggerFactory.getLogger(DerivativeTransactionService.class);
+	
 	public DerivativeTransaction findById(int id) {
 		return derivativeTransactionRepository.findById(id);
 	}
@@ -46,7 +52,6 @@ public class DerivativeTransactionService {
 
 		SimpleDateFormat dateFormat = new SimpleDateFormat("yyyy-MM-dd");
 		SimpleDateFormat toDate = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
-		ParsePosition pos = new ParsePosition(0);
 		
 		for (DerivativeTransaction derivativeTransaction : derivativeTransactionList) {
 			derivativeTransaction.setDerivativeAccount(derivativeAccount);
@@ -54,7 +59,12 @@ public class DerivativeTransactionService {
 			String tradeDate = dateFormat.format(derivativeBalance.getTradeDate()) + " " 
 			+ derivativeTransaction.getFormatTime();
 			
-			derivativeTransaction.setTradeDate(toDate.parse(tradeDate, pos));
+			try {
+				derivativeTransaction.setTradeDate(toDate.parse(tradeDate));
+			} catch (ParseException e) {
+				// TODO Auto-generated catch block
+				e.printStackTrace();
+			}
 		}
 		
 		return (List<DerivativeTransaction>) derivativeTransactionRepository.save(derivativeTransactionList);

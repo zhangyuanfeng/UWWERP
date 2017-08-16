@@ -16,11 +16,13 @@ import com.bpt.entity.DerivativeProduct;
 @Repository
 public interface DerivativePositionRepository extends CrudRepository<DerivativePosition, Integer> {
 
-	public DerivativeBalance findById(int id);
+	public DerivativePosition findById(int id);
 	
 	public List<DerivativePosition> findByAccount(DerivativeAccount account);
 	
 	public List<DerivativePosition> findByAccountAndTradeDate(DerivativeAccount account,Date tradeDate);
+	
+	public List<DerivativePosition> findByTradeDate(Date tradeDate);
 	
 	public List<DerivativePosition> findAll();
 }

@@ -1,10 +1,12 @@
 package com.bpt.service;
 
+import java.util.Date;
 import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import com.bpt.entity.DerivativeProduct;
 import com.bpt.entity.DerivativeProductPrice;
 import com.bpt.repository.DerivativeProductPriceRepository;
 
@@ -24,6 +26,10 @@ public class DerivativeProductPriceService {
 		}
 
 		return derivativeProductPriceRepository.save(derivativeProductPrice);
+	}
+	
+	public DerivativeProductPrice findByProductAndTradeDate(DerivativeProduct product, Date tradeDate){
+		return derivativeProductPriceRepository.findByProductAndTradeDate(product, tradeDate);
 	}
 
 	public void save(List<DerivativeProductPrice> derivativeProductPrices) {

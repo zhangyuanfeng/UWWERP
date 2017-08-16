@@ -26,7 +26,7 @@ import com.bpt.aop.history.BaseEntity;
 @Entity
 @Table(name = "derivative_balance")
 @NamedQuery(name = "DerivativeBalance.findAll", query = "SELECT d FROM DerivativeBalance d")
-public class DerivativeBalance implements Serializable, BaseEntity {
+public class DerivativeBalance implements Serializable {
 	private static final long serialVersionUID = 1L;
 
 	@Column(name = "trade_cost")
@@ -117,7 +117,9 @@ public class DerivativeBalance implements Serializable, BaseEntity {
 		this.tradeDate = tradeDate;
 	}
 
-
+	public Integer getId() {
+		return id;
+	}
 
 	public void setId(Integer id) {
 		this.id = id;
@@ -138,20 +140,5 @@ public class DerivativeBalance implements Serializable, BaseEntity {
 	public void setTradeCost(BigDecimal tradeCost) {
 		this.tradeCost = tradeCost;
 	}
-
-
-
-	@Override
-	public boolean entityEqual(Object obj) {
-		// TODO Auto-generated method stub
-		return false;
-	}
-
-	@Override
-	public Integer getId() {
-		// TODO Auto-generated method stub
-		return null;
-	}
-
 
 }

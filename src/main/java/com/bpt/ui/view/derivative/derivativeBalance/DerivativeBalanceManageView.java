@@ -5,21 +5,25 @@ import java.text.SimpleDateFormat;
 import javax.annotation.PostConstruct;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.ApplicationContext;
 
 import com.bpt.entity.DerivativeBalance;
 import com.bpt.service.DerivativeBalanceService;
 import com.bpt.ui.view.BaseView;
 import com.bpt.ui.view.derivative.DerivativeView;
 import com.bpt.ui.view.excel.ExcelView;
+import com.bpt.ui.view.physical.Contract.BrowContractDetailWindow;
 import com.bpt.util.NumberUtils;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.navigator.ViewChangeListener.ViewChangeEvent;
 import com.vaadin.server.FontAwesome;
 import com.vaadin.spring.annotation.SpringView;
 import com.vaadin.spring.annotation.UIScope;
+import com.vaadin.ui.Button;
 import com.vaadin.ui.CustomComponent;
 import com.vaadin.ui.Label;
 import com.vaadin.ui.Table;
+import com.vaadin.ui.UI;
 import com.vaadin.ui.Table.ColumnGenerator;
 import com.vaadin.ui.VerticalLayout;
 
@@ -34,6 +38,9 @@ public class DerivativeBalanceManageView extends CustomComponent implements Base
 	
 	@Autowired
 	private DerivativeBalanceService derivativeBalanceService;
+	
+	@Autowired
+	private ApplicationContext context;
 	
 	@PostConstruct
 	private void init() {
@@ -126,7 +133,7 @@ public class DerivativeBalanceManageView extends CustomComponent implements Base
 			@Override
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
 				DerivativeBalance elementData = (DerivativeBalance) itemId;
-				return new Label(NumberUtils.toString(elementData.getBalanceAmount()));
+				return new Label(NumberUtils.numberToString(elementData.getBalanceAmount(),true));
 			}
 		});
 		
@@ -134,7 +141,7 @@ public class DerivativeBalanceManageView extends CustomComponent implements Base
 			@Override
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
 				DerivativeBalance elementData = (DerivativeBalance) itemId;
-				return new Label(NumberUtils.toString(elementData.getRealizedAmount()));
+				return new Label(NumberUtils.numberToString(elementData.getRealizedAmount(),true));
 			}
 		});
 		
@@ -142,7 +149,15 @@ public class DerivativeBalanceManageView extends CustomComponent implements Base
 			@Override
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
 				DerivativeBalance elementData = (DerivativeBalance) itemId;
-				return new Label(NumberUtils.toString(elementData.getUnrealizedAmount()));
+				Button btn = new Button(NumberUtils.numberToString(elementData.getUnrealizedAmount(),true));
+				btn.addStyleName("link erp-txt-blue");
+				btn.addClickListener(e->{
+					BrowseDerivativePositionWindow window = context.getBean(BrowseDerivativePositionWindow.class);
+					window.initBrowseData(elementData);
+					window.setWidth("1200px");
+					UI.getCurrent().addWindow(window);
+				});
+				return btn;
 			}
 		});
 		
