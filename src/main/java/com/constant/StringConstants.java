@@ -1481,4 +1481,6 @@ public class StringConstants {
 	public static final String Trade_Date = "Trade Date";
 	public static final String Trade_Cost = "Trade Cost";
 	public static final String Deposit_Amount = "Deposit Amount";
+	public static final String Derivative_Transaction_Time_Start = "15:00:00";
+	public static final String Derivative_Transaction_Time_End = "15:00:00";
 }
