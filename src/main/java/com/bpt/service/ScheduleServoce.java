@@ -1,20 +1,21 @@
 package com.bpt.service;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import java.util.List;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 
 import com.bpt.activiti.delegate.ContractRemindServiceDelegate;
-import com.bpt.interfaces.SinaInterface;
 import com.bpt.entity.Item;
 import com.bpt.entity.TSISwap;
+import com.bpt.interfaces.SinaInterface;
 import com.bpt.ui.view.excel.tsiSwap.analyze.TsiSwapLocalExcel;
 import com.bpt.util.StringUtils;
 import com.constant.ItemEnum;
+import com.constant.StringConstants;
 
 @Service
 public class ScheduleServoce {
@@ -74,7 +75,8 @@ public class ScheduleServoce {
 		if (directory != null && !StringUtils.isTrimEmpty(directory.getDescription())) {
 			TsiSwapLocalExcel tsiSwapLocalExcel = new TsiSwapLocalExcel(directory.getDescription());
 
-			List<TSISwap> list = tsiSwapLocalExcel.readData(2, 6);
+			List<TSISwap> list = 
+					tsiSwapLocalExcel.readData(StringConstants.TSI_Swap_Data_Column_Start, StringConstants.TSI_Swap_Data_Column_End);
 
 			tsiSwapTmpService.save(list);
 		}
