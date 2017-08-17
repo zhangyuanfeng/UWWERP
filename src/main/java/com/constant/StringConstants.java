@@ -1093,6 +1093,7 @@ public class StringConstants {
 	public static final String Documents_presentation_status = "Documents presentation status";
 	public static final String Keyin_Date_From = "Key-in Date From";
 	public static final String Keyin_Date = "Key-in date";
+	public static final String Update_Date = "Update date";
 	public static final String Operater = "Operater";
 	public static final String Finance_Operater = "Finance Operater";
 	public static final String Select_Resource = "Select Resource";

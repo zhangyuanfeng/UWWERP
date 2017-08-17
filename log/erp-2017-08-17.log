@@ -1,0 +1,16 @@
+2017-08-17 09:25:21.029 INFO  [restartedMain] com.bpt.ErpApplication
+				:Starting ErpApplication on Nathan with PID 3440 (E:\git\bpt_erp\target\classes started by dell9010 in E:\git\bpt_erp)
+2017-08-17 09:25:21.052 DEBUG [restartedMain] com.bpt.ErpApplication
+				:Running with Spring Boot v1.4.2.RELEASE, Spring v4.3.4.RELEASE
+2017-08-17 09:25:21.052 INFO  [restartedMain] com.bpt.ErpApplication
+				:No active profile set, falling back to default profiles: default
+2017-08-17 09:25:25.797 WARN  [restartedMain] o.s.c.a.ConfigurationClassPostProcessor
+				:Cannot enhance @Configuration bean definition 'com.vaadin.spring.VaadinConfiguration' since its singleton instance has been created too early. The typical cause is a non-static @Bean method with a BeanDefinitionRegistryPostProcessor return type: Consider declaring such methods as 'static'.
+2017-08-17 09:25:27.913 WARN  [restartedMain] io.undertow.websockets.jsr
+				:UT026009: XNIO worker was not set on WebSocketDeploymentInfo, the default worker will be used
+2017-08-17 09:25:27.915 WARN  [restartedMain] io.undertow.websockets.jsr
+				:UT026010: Buffer pool was not set on WebSocketDeploymentInfo, the default pool will be used
+2017-08-17 09:25:28.312 INFO  [restartedMain] com.bpt.GlobalDataConfiguration
+				:-------------------- primaryDataSource init ---------------------
+2017-08-17 09:25:32.242 WARN  [restartedMain] com.arjuna.ats.common
+				:ARJUNA048002: Could not find configuration file, URL was: null

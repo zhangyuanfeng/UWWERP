@@ -593,8 +593,12 @@ public class EditLCWindow extends Window {
 			lc = lcService.save(lc);
 			
 			LetterofcreditHist lchist = lcHistService.findByLcAndMaxVersion(lc);
-			lchist.setAmendNo(lcAmendNoValue.getValue());
-			lcHistService.save(lchist);
+			if(lchist!=null){//amendment hist found
+				String val = lcAmendNoValue.getValue();
+				lchist.setAmendNo(val);
+				lcHistService.save(lchist);
+			}
+			
 
 			if (lc.getStatus().getId() == ItemConstants.ITEM_LC_Pending_Approval) {
 				List<Task> taskList = taskService.createTaskQuery().taskDefinitionKeyLike("Update%")

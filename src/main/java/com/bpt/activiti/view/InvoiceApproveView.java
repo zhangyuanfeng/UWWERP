@@ -26,6 +26,7 @@ import com.bpt.entity.ContractInvoiceOffset;
 import com.bpt.entity.ContractPayment;
 import com.bpt.entity.ContractShipmentEvent;
 import com.bpt.entity.Contractresource;
+import com.bpt.entity.DisportDeclaration;
 import com.bpt.entity.Ladingbill;
 import com.bpt.entity.Letterofcredit;
 import com.bpt.service.BLDDMappingService;
@@ -37,6 +38,7 @@ import com.bpt.service.ContractInvoiceOffsetService;
 import com.bpt.service.ContractInvoiceService;
 import com.bpt.service.ContractPaymentDetailService;
 import com.bpt.service.ContractShipmentEventService;
+import com.bpt.service.DisportDeclarationService;
 import com.bpt.service.LCResourceService;
 import com.bpt.ui.view.physical.Contract.BrowContractDetailWindow;
 import com.bpt.ui.view.physical.Contract.Cost.BrowseContractCostWindow;
@@ -49,6 +51,7 @@ import com.bpt.ui.view.physical.Contract.Invoice.template.InvoiceFApprove;
 import com.bpt.ui.view.physical.Contract.Invoice.template.InvoicePAApprove;
 import com.bpt.ui.view.physical.Contract.Invoice.template.InvoicePApprove;
 import com.bpt.util.DownloaderUtil;
+import com.bpt.util.ObjectUtils;
 import com.bpt.util.StringUtils;
 import com.bpt.util.downloader.StreamSourceAsExcelTemplate;
 import com.constant.ItemConstants;
@@ -102,8 +105,7 @@ public class InvoiceApproveView extends CustomComponent implements LinkInvoiceSe
 	private ContractInvoiceService contractInvoiceService;
 	private ContractPaymentDetailService contractPaymentDetailService;
 	private ContractCostService contractCostService;
-	private BillLadingService blService;
-	private BLDDMappingService blDDMappingService;
+	private DisportDeclarationService disportDeclarationService;
 
 	private ApplicationContext context;
 
@@ -142,8 +144,7 @@ public class InvoiceApproveView extends CustomComponent implements LinkInvoiceSe
 		contractInvoiceDetailService = context.getBean(ContractInvoiceDetailService.class);
 		contractInvoiceOffsetService = context.getBean(ContractInvoiceOffsetService.class);
 		contractCostService = context.getBean(ContractCostService.class);
-		blService = context.getBean(BillLadingService.class);
-		blDDMappingService = context.getBean(BLDDMappingService.class);
+		disportDeclarationService = context.getBean(DisportDeclarationService.class);
 		
 		contractEventFileService = context.getBean(ContractEventFileService.class);
 		lcResourceService = context.getBean(LCResourceService.class);
@@ -704,15 +705,27 @@ public class InvoiceApproveView extends CustomComponent implements LinkInvoiceSe
 			Button remove = new Button("Remove");
 			remove.addClickListener(new RowDeleteListener(new Integer(j)));
 			
+			Contract tmp = contractCost.getContract();
+			if (tmp == null && contractresource != null)
+				tmp = contractresource.getContract();
+			
 			Label disPort = new Label();
-			Ladingbill bl = blService.findByContractCost(contractCost);
-			if (bl != null) {
+			if (contractresource != null) {
+				List<DisportDeclaration> ddList = disportDeclarationService.findByResource(contractresource);
+				if (tmp.getRoleId().getId().equals(ItemEnum.getInstance().CONTRACT_ROLE_BUYER.getId()))
+					ddList = disportDeclarationService.findByResourceCounterpartyResource(contractresource);
+				
 				StringBuffer sb = new StringBuffer();
-				List<BLDDMapping> mappings = blDDMappingService.findByBl(bl);
-				for (BLDDMapping map : mappings) {
-					if (map.getDisportDeclaration() != null && map.getDisportDeclaration().getPort() != null) {
-						sb.append(sb.length() == 0 ? "" : ",")
-						.append(map.getDisportDeclaration().getPort().getName());
+				
+				if (!ObjectUtils.isEmpty(ddList)) {
+					Set<Integer> idSet = new HashSet<>();
+					for (DisportDeclaration dd : ddList) {
+						if (!idSet.contains(dd.getId())) {
+							sb.append(sb.length() == 0 ? "" : ",")
+							.append(dd.getPort().getName());
+							
+							idSet.add(dd.getId());
+						}
 					}
 				}
 				
