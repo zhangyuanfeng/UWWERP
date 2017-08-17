@@ -24,6 +24,8 @@ public class StringConstants {
 
 	
 	public static final String DELETED = "Delete";
+	
+	public static final String LAT_TIME_VIEW = "Lay Time View";
 
 	public static final String AUTO_GENERATION = "Auto Generation";
 	// 最后LC日期
@@ -1476,7 +1478,11 @@ public class StringConstants {
 	public static final String Fund_Received = "Fund Received";
 	
 	public static final String Generate_Invoice = "Generate Cost Invoice";
-
+	
+	// TSI-Swap数据
+	public static final int TSI_Swap_Data_Column_Start = 2;
+	public static final int TSI_Swap_Data_Column_End = 6;
+	
 	// 每日期货交易
 	public static final String Trade_Date = "Trade Date";
 	public static final String Trade_Cost = "Trade Cost";

@@ -360,10 +360,18 @@ public class AddInsuranceWindow extends Window {
 
 		ItemGroup costTypeGroup = new ItemGroup();
 		costTypeGroup.setId(ItemConstants.GROUP_COMODITY_COST_TYPE);
+
+		// 查询的是Comodity Cost
 		List<ContractCost> contractCostList = contractCostService.findByContractAndCostTypeItemGroup(contract,
 				costTypeGroup);
 		if (!ObjectUtils.isEmpty(contractCostList)) {
 			for (ContractCost tmp : contractCostList) {
+				
+				//如果为空不处理
+				if (tmp.getDetail() == null || tmp.getDetail().isEmpty()) {
+					continue;
+				}
+
 				contractCostVoList.add(new ContractCostVo(tmp));
 			}
 		}
@@ -463,13 +471,13 @@ public class AddInsuranceWindow extends Window {
 		contractInvoice.setAmount(insurance.getFee());
 		contractInvoice.setCurrency(ItemEnum.getInstance().CURRENCY_USD.getItem());
 
-		//草稿状态
+		// 草稿状态
 		contractInvoice.setInvoiceStatusId(ItemEnum.getInstance().INV_STATUS_DRAFT.getItem());
 		contractInvoice.setPaymentRole(ItemEnum.getInstance().PAYMENT_ROLE_AP.getItem());
 		contractInvoice.setDetail(StringConstants.SYSTEM_GENERATED);
-		//发票编号
+		// 发票编号
 		contractInvoice.setInvoiceRef(getInvoiceRef(contractInvoice, contractInvoiceDetails));
-		
+
 		contractInvoiceService.save(contractInvoice);
 
 		// 发票明细
@@ -497,7 +505,7 @@ public class AddInsuranceWindow extends Window {
 			contractTmp = contract;
 
 		invoiceRef = contractInvoiceService.findInvoiceRef(resource, contractTmp, contractInvoice);
-		
+
 		return invoiceRef;
 	}
 }
