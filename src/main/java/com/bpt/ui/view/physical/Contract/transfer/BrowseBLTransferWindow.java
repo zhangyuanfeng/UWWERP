@@ -460,7 +460,7 @@ public class BrowseBLTransferWindow extends Window {
 				if (blTransferMapping.getLadingBillId().getWeight() == null)
 					return null;
 				else
-					return new Label(NumberUtils.numberToString(blTransferMapping.getLadingBillId().getWeight(), true));
+					return new Label(NumberUtils.toString(blTransferMapping.getLadingBillId().getWeight(), true));
 			}
 		});
 
