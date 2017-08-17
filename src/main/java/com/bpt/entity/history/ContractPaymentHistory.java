@@ -99,6 +99,9 @@ public class ContractPaymentHistory implements BaseEntityHistory {
 	@Column(name = "operation_type")
 	private Integer operationType;
 
+	@Column(name = "payment_party")
+	private String paymentParty;
+
 	public ContractPaymentHistory() {
 	}
 
@@ -302,6 +305,14 @@ public class ContractPaymentHistory implements BaseEntityHistory {
 		this.operationType = operationType;
 	}
 
+	public String getPaymentParty() {
+		return paymentParty;
+	}
+
+	public void setPaymentParty(String paymentParty) {
+		this.paymentParty = paymentParty;
+	}
+
 	@Override
 	public void paste(Object obj) {
 		ContractPayment contractPayment = (ContractPayment) obj;
@@ -368,6 +379,7 @@ public class ContractPaymentHistory implements BaseEntityHistory {
 			this.updateBy = null;
 		}
 		this.updateTime = contractPayment.getUpdateTime();
+		this.paymentParty = contractPayment.getPaymentParty();
 	}
 
 }

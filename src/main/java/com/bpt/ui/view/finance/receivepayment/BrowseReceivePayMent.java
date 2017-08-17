@@ -21,8 +21,8 @@ import com.vaadin.ui.Window;
 @SuppressWarnings("serial")
 @Component
 @Scope("prototype")
-public class BrowseReceivePayMent extends Window{
-	
+public class BrowseReceivePayMent extends Window {
+
 	private Label paymentRefValue;
 	private Label counterPartyValue;
 	private Label amountValue;
@@ -31,20 +31,22 @@ public class BrowseReceivePayMent extends Window{
 	private Label accountValue;
 	private Label paymentDateValue;
 	private Label contractIdValue;
+	private Label paymentParty;
 
 	@Autowired
 	private ContractService contractService;
 
-	public BrowseReceivePayMent(){
-		
+	public BrowseReceivePayMent() {
+
 	}
+
 	@PostConstruct
-	public void init(){
+	public void init() {
 		initUI();
 	}
-	
-	public void initUI(){
-		setWidth("760px");
+
+	public void initUI() {
+		setWidth("1000px");
 		center();
 		setCaption(StringConstants.Browse_receive_payment);
 		setModal(true);
@@ -60,14 +62,14 @@ public class BrowseReceivePayMent extends Window{
 		mainLayout.addComponent(grid);
 
 		setContent(panel);
-				
+
 	}
-	
+
 	public GridLayout buidGrid() {
 		GridLayout editGrid = new GridLayout(6, 3);
 		editGrid.addStyleName("erp-form-view");
 		editGrid.setWidth("100%");
-		
+
 		Label paymentRefLabel = new Label(StringConstants.Payment_Ref);
 		paymentRefLabel.addStyleName("erp-control-label");
 		editGrid.addComponent(paymentRefLabel, 0, 0);
@@ -99,7 +101,7 @@ public class BrowseReceivePayMent extends Window{
 		Label bankLabel = new Label(StringConstants.Bank);
 		bankLabel.addStyleName("erp-control-label");
 		editGrid.addComponent(bankLabel, 2, 1);
-		bankValue= new Label();
+		bankValue = new Label();
 		bankValue.addStyleName("erp-form-control");
 		editGrid.addComponent(bankValue, 3, 1);
 
@@ -123,10 +125,17 @@ public class BrowseReceivePayMent extends Window{
 		contractIdValue = new Label();
 		contractIdValue.addStyleName("erp-form-control");
 		editGrid.addComponent(contractIdValue, 3, 2);
+
+		Label paymentPartyLabel = new Label(StringConstants.PAYMENT_PARTY);
+		paymentPartyLabel.addStyleName("erp-control-label");
+		editGrid.addComponent(paymentPartyLabel, 4, 2);
+		paymentParty = new Label();
+		paymentParty.addStyleName("erp-form-control");
+		editGrid.addComponent(paymentParty, 5, 2);
 		return editGrid;
 
 	}
-			
+
 	public void initData(ContractPayment contractPayment) {
 		if (!contractPayment.getPaymentRef().equals(""))
 			paymentRefValue.setValue(contractPayment.getPaymentRef());
@@ -134,7 +143,7 @@ public class BrowseReceivePayMent extends Window{
 		if (contractPayment.getCounterparty() != null)
 			counterPartyValue.setValue(contractPayment.getCounterparty().getCompanyName());
 
-		if (contractPayment.getAmount()!=null)
+		if (contractPayment.getAmount() != null)
 			amountValue.setValue(FormatUtil.formatBigDecimal(contractPayment.getAmount()));
 
 		if (contractPayment.getCurrency() != null)
@@ -148,10 +157,13 @@ public class BrowseReceivePayMent extends Window{
 		if (contractPayment.getPaymentDate() != null)
 			paymentDateValue.setValue(contractPayment.getPaymentDate().toString());
 
-		if (contractPayment.getContractId() != null){
+		if (contractPayment.getContractId() != null) {
 			Contract contract = contractService.findById(contractPayment.getContractId());
 			contractIdValue.setValue(contract.getContractId());
 		}
+
+		if (contractPayment.getPaymentParty() != null)
+			paymentParty.setValue(contractPayment.getPaymentParty());
 
 	}
 }

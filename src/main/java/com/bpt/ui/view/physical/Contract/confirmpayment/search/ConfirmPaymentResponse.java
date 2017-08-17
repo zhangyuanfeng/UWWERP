@@ -41,9 +41,12 @@ public class ConfirmPaymentResponse {
 
 	// 创建人
 	private String creatBy;
-	
-	//发票类型
+
+	// 发票类型
 	private String invoiceType;
+
+	// 付款单位
+	private String paymentParty;
 
 	public Integer getPaymentId() {
 		return paymentId;
@@ -155,6 +158,14 @@ public class ConfirmPaymentResponse {
 
 	public void setCreatBy(String creatBy) {
 		this.creatBy = creatBy;
+	}
+
+	public String getPaymentParty() {
+		return paymentParty;
+	}
+
+	public void setPaymentParty(String paymentParty) {
+		this.paymentParty = paymentParty;
 	}
 
 }
