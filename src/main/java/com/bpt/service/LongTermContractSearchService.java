@@ -92,7 +92,7 @@ public class LongTermContractSearchService {
 		if (!StringUtils.isTrimEmpty(request.getAdditionalRemarks()))
 			sql += "and ltc.additional_remarks = '%" + StringUtils.trimSpaces(request.getAdditionalRemarks()) + "%' ";
 		
-		logger.info(sql);
+		logger.debug(sql);
 		
 		return jdbcTemplate.query(sql, rowMappernew);
 	}
