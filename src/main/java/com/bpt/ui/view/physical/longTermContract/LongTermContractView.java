@@ -57,29 +57,29 @@ public class LongTermContractView extends CustomComponent implements BaseView {
 
 	private ApplicationContext context;
 	private BeanItemContainer<LongTermContractResponse> container;
-	
+
 	private MenuBar status;
 	private Button searchBtn;
 	private Button addLongTermContract;
-	
+
 	private LongTermContractService longTermContractService;
 	private LongTermContractSearchService longTermContractSearchService;
 	private ContractStatusService contractStatusService;
-	
+
 	private PagedFilterTable<IndexedContainer> table;
 	private TableExport tableExport;
-	
+
 	private LongTermContractRequest longTermContractRequest = new LongTermContractRequest();
 
 	public LongTermContractView(@Autowired ApplicationContext context) {
 		this.context = context;
-		
+
 		longTermContractService = context.getBean(LongTermContractService.class);
 		longTermContractSearchService = context.getBean(LongTermContractSearchService.class);
 		contractStatusService = context.getBean(ContractStatusService.class);
-		
-		longTermContractRequest.setOperator(getCurrentUser());
-		
+
+		// longTermContractRequest.setOperator(getCurrentUser());
+
 		initUI();
 		initEvent();
 	}
@@ -113,7 +113,7 @@ public class LongTermContractView extends CustomComponent implements BaseView {
 		table.setSizeFull();
 		contentLayout.addComponent(table);
 		contentLayout.setExpandRatio(table, 1.0f);
-		
+
 		mainLayout.addComponent(buildActionLayout());
 
 		setSizeFull();
@@ -138,10 +138,11 @@ public class LongTermContractView extends CustomComponent implements BaseView {
 		table.addItemClickListener(new ItemClickListener() {
 			@Override
 			public void itemClick(ItemClickEvent event) {
-				if(event.isDoubleClick()){
+				if (event.isDoubleClick()) {
 					LongTermContractResponse contractRespond = (LongTermContractResponse) event.getItemId();
 					UI.getCurrent().getNavigator().navigateTo(LongTermContractDetail.LONGTERMCONTRACT_DETAIL);
-					LongTermContractDetail view = (LongTermContractDetail) UI.getCurrent().getNavigator().getCurrentView();
+					LongTermContractDetail view = (LongTermContractDetail) UI.getCurrent().getNavigator()
+							.getCurrentView();
 					view.initData(longTermContractService.findById(contractRespond.getLongTermContractId()));
 				}
 			}
@@ -155,12 +156,12 @@ public class LongTermContractView extends CustomComponent implements BaseView {
 		table.setColumnReorderingAllowed(true);
 		table.setColumnCollapsingAllowed(true);
 
-		List<LongTermContractResponse> responseList = 
-				longTermContractSearchService.findLongTermContractBySql(longTermContractRequest);
-		
+		List<LongTermContractResponse> responseList = longTermContractSearchService
+				.findLongTermContractBySql(longTermContractRequest);
+
 		container = new BeanItemContainer<LongTermContractResponse>(LongTermContractResponse.class);
 		container.addAll(responseList);
-		
+
 		table.setContainerDataSource(container);
 
 		table.setColumnHeader("ltContractRef", StringConstants.LongTermContract_ref);
@@ -175,7 +176,7 @@ public class LongTermContractView extends CustomComponent implements BaseView {
 		table.setColumnHeader("quantityUnit", StringConstants.Unit);
 		table.setColumnHeader("contractDate", StringConstants.LongTermContract_Date);
 		table.setColumnHeader("contractExpiredDate", StringConstants.LongTermContractExpired_Date);
-		table.setColumnHeader("operatorUser",StringConstants.OPERATION_USER);
+		table.setColumnHeader("operatorUser", StringConstants.OPERATION_USER);
 		table.setColumnHeader("contractCreateDate", StringConstants.LongTermContract_Date);
 
 		table.addGeneratedColumn("contractCreateDate", new ColumnGenerator() {
@@ -189,7 +190,7 @@ public class LongTermContractView extends CustomComponent implements BaseView {
 					return new Label(sdf.format(contractRespond.getContractCreateDate()));
 			}
 		});
-		
+
 		table.addGeneratedColumn("contractDate", new ColumnGenerator() {
 			@Override
 			public Object generateCell(CustomTable source, Object itemId, Object columnId) {
@@ -201,7 +202,7 @@ public class LongTermContractView extends CustomComponent implements BaseView {
 					return new Label(sdf.format(contractRespond.getContractDate()));
 			}
 		});
-		
+
 		table.addGeneratedColumn("contractExpiredDate", new ColumnGenerator() {
 			@Override
 			public Object generateCell(CustomTable source, Object itemId, Object columnId) {
@@ -214,9 +215,9 @@ public class LongTermContractView extends CustomComponent implements BaseView {
 			}
 		});
 
-		table.setVisibleColumns("ltContractRef", "statusName", "counterparty", "brokerCompany",
-				"regardAsCompany", "counterpartyRef", "traderUser", "intBu", "quantity", "quantityUnit", 
-				"contractDate", "contractExpiredDate", "operatorUser", "contractCreateDate");
+		table.setVisibleColumns("ltContractRef", "statusName", "counterparty", "brokerCompany", "regardAsCompany",
+				"counterpartyRef", "traderUser", "intBu", "quantity", "quantityUnit", "contractDate",
+				"contractExpiredDate", "operatorUser", "contractCreateDate");
 
 		return table;
 	}
@@ -240,12 +241,12 @@ public class LongTermContractView extends CustomComponent implements BaseView {
 	public void deleteLongTermContract(LongTermContractResponse longTermContractResponse) {
 
 		if (longTermContractResponse.getLongTermContractId() != null) {
-			LongTermContract contract = 
-					longTermContractService.findById(longTermContractResponse.getLongTermContractId());
+			LongTermContract contract = longTermContractService
+					.findById(longTermContractResponse.getLongTermContractId());
 
 			longTermContractService.delete(contract);
 		}
-		
+
 		refresh();
 	}
 
@@ -315,26 +316,25 @@ public class LongTermContractView extends CustomComponent implements BaseView {
 			}
 			if (contractStatus.equals(longTermContractRequest.getStatus())) {
 				selectedItem.setChecked(false);
-				container.removeAllItems();
 				longTermContractRequest.setStatus(null);
 			} else {
 				selectedItem.setChecked(true);
-				container.removeAllItems();
 				longTermContractRequest.setStatus(contractStatus);
 			}
-			
-			container.addAll(longTermContractSearchService.findLongTermContractBySql(longTermContractRequest));
+
+			updateData();
 		}
 
 	}
-	
-	public void search(LongTermContractRequest longTermContractRequest) {
+
+	private void updateData() {
 		container.removeAllItems();
 		container.addAll(longTermContractSearchService.findLongTermContractBySql(longTermContractRequest));
 	}
-	
-	private User getCurrentUser() {
-		return (User) VaadinSession.getCurrent().getAttribute(User.class.getName());
+
+	public void search(LongTermContractRequest longTermContractRequest) {
+		this.longTermContractRequest = longTermContractRequest;
+		updateData();
 	}
 
 	@Override
@@ -356,42 +356,43 @@ public class LongTermContractView extends CustomComponent implements BaseView {
 	public String getParentViewName() {
 		return PhysicalView.PHYSICAL_VIEW;
 	}
-	
+
 	/**
 	 * 导出按钮
+	 * 
 	 * @return
 	 */
 	private HorizontalLayout buildActionLayout() {
 		HorizontalLayout ActionLayout = new HorizontalLayout();
 		ActionLayout.addStyleName("erp-mb-15");
 		ActionLayout.setWidth("100%");
-		
+
 		Button export = new Button(StringConstants.Export);
 		ActionLayout.addComponent(export);
 		ActionLayout.setComponentAlignment(export, Alignment.MIDDLE_RIGHT);
 		export.addStyleName("erp-btn erp-primary erp-mr-5");
-		
+
 		tableExport = context.getBean(TableExport.class);
 		tableExport.initData("LTC Report", table);
-		
+
 		FileDownloader xlsxDownloader = new FileDownloader(new StreamResource(tableExport, "LTC_Report.xlsx"));
 		xlsxDownloader.extend(export);
-		
+
 		table.addValueChangeListener(e -> {
 			ActionLayout.removeAllComponents();
-			
+
 			Button exportBT = new Button(StringConstants.Export);
 			ActionLayout.addComponent(exportBT);
 			ActionLayout.setComponentAlignment(exportBT, Alignment.MIDDLE_RIGHT);
 			exportBT.addStyleName("erp-btn erp-primary erp-mr-5");
-			
+
 			tableExport.clear();
 			tableExport.initData("LTC Report", table);
-			
+
 			FileDownloader downloader = new FileDownloader(new StreamResource(tableExport, "LTC_Report.xlsx"));
 			downloader.extend(exportBT);
 		});
-		
+
 		return ActionLayout;
 	}
 }
