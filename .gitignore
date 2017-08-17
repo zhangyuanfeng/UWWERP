@@ -32,6 +32,6 @@ nbdist/
 .bpmn/
 src/main/resources/application.*
 .bpmn/
-
+/log
 # Propertie Files
 *.properties
