@@ -3,12 +3,16 @@ package com.bpt.ui.view.report;
 import com.bpt.ui.view.report.BalancePayment.BalancePaymentView;
 import com.bpt.ui.view.report.BalancePaymentSummary.BalancePaymentSummaryView;
 import com.bpt.ui.view.report.Inventory.InventoryView;
+import com.bpt.ui.view.report.InvoiceExport.InvoiceImportView;
+import com.bpt.ui.view.report.InvoiceImport.InvoiceExportView;
 import com.bpt.ui.view.report.Offer.OfferView;
 import com.bpt.ui.view.report.Operation.OperationView;
 import com.bpt.ui.view.report.PSU_Purchase.PurchaseView;
 import com.bpt.ui.view.report.PSU_Sales.SalesView;
 import com.bpt.ui.view.report.Resource.ResourceView;
 import com.bpt.ui.view.report.Settlement.SettlementView;
+import com.bpt.ui.view.report.SettlementExport.SettlementExportView;
+import com.bpt.ui.view.report.SettlementImport.SettlementImportView;
 import com.bpt.ui.view.report.WeeklyPayment.WeeklyPaymentView;
 import com.bpt.ui.view.report.WeeklySummary.WeeklySummaryView;
 
@@ -23,7 +27,11 @@ public enum ReportType {
 	OPERATION_VIEW("Operation", OperationView.OPERATION_VIEW, "Operation Report"),
 	OFFER_VIEW("Offer", OfferView.OFFER_VIEW, "Offer Report"),
 	PSU_Purchse_VIEW("PSU-Purchse", PurchaseView.PURCHASE_VIEW, "PSU-Purchse Report"),
-	PSU_Sales_VIEW("PSU-Sales", SalesView.SALES_VIEW, "PSU-Sales Report");
+	PSU_Sales_VIEW("PSU-Sales", SalesView.SALES_VIEW, "PSU-Sales Report"),
+	Settlement_Import_VIEW("Settlement_Import", SettlementImportView.Settlement_Import_VIEW, "Settlement Report-Import"),
+	Settlement_Export_VIEW("Settlement_Export", SettlementExportView.Settlement_Export_VIEW, "Settlement Report-Export"),
+	Invoice_Import_VIEW("Invoice_Import", InvoiceImportView.InvoiceImport_VIEW, "Invoice Report-Import"),
+	Invoice_Export_VIEW("Invoice_Export", InvoiceExportView.InvoiceExport_VIEW, "Invoice Report-Export");
 	/**
 	 * 模块
 	 */

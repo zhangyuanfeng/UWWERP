@@ -822,7 +822,11 @@ public class StringConstants {
 	public static final String PSU_Purchase_Query = "reportSql" + File.separator + "PSU_Purchase.sql";
 	public static final String PSU_Sales_Query = "reportSql" + File.separator + "PSU_Sales.sql";
 	public static final String PSU_Sales_BuyToSell_Query = "reportSql" + File.separator + "PSU_Sales_BuyToSell.sql";
-
+	public static final String Settlement_IMPORT="reportSql" + File.separator + "Settlement_IMPORT.sql";
+	public static final String Settlement_EXPORT="reportSql" + File.separator + "Settlement_EXPORT.sql";
+	public static final String INVOICE_IMPORT="reportSql" + File.separator + "INVOICE_IMPORT.sql";
+	public static final String INVOICE_EXPORT="reportSql" + File.separator + "INVOICE_EXPORT.sql";
+	
 	public static final String WMT = "WMT";
 	public static final String DMT = "DMT";
 	public static final String WATER = "Moisture";
