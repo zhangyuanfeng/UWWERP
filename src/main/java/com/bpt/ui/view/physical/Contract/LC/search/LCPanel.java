@@ -205,6 +205,18 @@ public class LCPanel extends CustomComponent {
 			}
 		});
 		
+		table.addGeneratedColumn("updateDate", new ColumnGenerator() {
+			@Override
+			public Object generateCell(CustomTable source, Object itemId, Object columnId) {
+				LCResponse lc = (LCResponse) itemId;
+				if (lc.getKeyinDate() != null) {
+					return new Label(sdf.format(lc.getUpdateDate()));
+				} else {
+					return new Label();
+				}
+			}
+		});
+		
 		table.addGeneratedColumn("action", new ColumnGenerator() {
 
 			@Override
@@ -303,8 +315,13 @@ public class LCPanel extends CustomComponent {
 		table.setColumnHeader("contractRef", StringConstants.CONTRACT_REFERENCEE);
 		table.setColumnHeader("lcNo", StringConstants.LC_No);
 		table.setColumnHeader("lcDate", StringConstants.LC_Date);
-		table.setColumnHeader("beneficiary", StringConstants.Beneficiary);
-		table.setColumnHeader("counterCompanyCode", StringConstants.COUNTER_PARTY);
+		if (lcRole.getId() == ItemConstants.ITEM_LC_IMPORT) {
+			table.setColumnHeader("beneficiary", StringConstants.Beneficiary);
+			table.setColumnHeader("counterCompanyCode", StringConstants.COUNTER_PARTY);
+		}else{
+			table.setColumnHeader("counterCompanyCode", StringConstants.Beneficiary);
+			table.setColumnHeader("beneficiary", StringConstants.COUNTER_PARTY);
+		}
 		table.setColumnHeader("commodity", StringConstants.COMMODITY);
 		table.setColumnHeader("settlementTimes", StringConstants.Settlement_Times);
 		table.setColumnHeader("price", StringConstants.LC_Price);
@@ -317,11 +334,12 @@ public class LCPanel extends CustomComponent {
 		table.setColumnHeader("finaceOperater", StringConstants.FinanceOperater);
 		table.setColumnHeader("group", StringConstants.Group);
 		table.setColumnHeader("keyinDate", StringConstants.Keyin_Date);
+		table.setColumnHeader("updateDate", StringConstants.Update_Date);
 		table.setColumnHeader("action", StringConstants.ACTION);
 
 		table.setVisibleColumns("lxStatus", "resourceRef", "contractRef", "lcNo", "lcDate", "beneficiary",
 				"counterCompanyCode", "commodity","settlementTimes", "price", "quantity", "amount", "issuingBank", "expiryDate",
-				"dueDate", "documentsPresentationDate", "finaceOperater", "group","keyinDate", "action");
+				"dueDate", "documentsPresentationDate", "finaceOperater", "group","keyinDate","updateDate", "action");
 		return table;
 	}
 	
@@ -390,7 +408,6 @@ public class LCPanel extends CustomComponent {
 			}
 			if (lcRole.getId() == ItemConstants.ITEM_LC_EXPORT) {
 				lcRequest.setLcstatus("Export");
-				lcRequest.setLcstatus("Import");
 				List<Item> statusList = new ArrayList<>();
 				statusList.add(itemService.findById(eu.getId(LCStatus.Draft)));
 				statusList.add(itemService.findById(eu.getId(LCStatus.recived)));
