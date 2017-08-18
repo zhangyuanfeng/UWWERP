@@ -28,14 +28,14 @@ public interface MarketFutureElementRepository extends CrudRepository<MarketFutu
 	@Query("SELECT p FROM MarketFutureElement p where element = ?1 AND date >= ?2 AND date <= ?3")
 	public List<MarketFutureElement> findListByElementAndLEPeriodOrderByDate(PriceIndex element,Date Start, Date End);
 
-	@Query(value="SELECT * from market_future_data where element_id = ?1 and element_date < str_to_date(?2,'%Y-%m-%d') order by element_date desc limit ?3", nativeQuery = true)
-	public List<MarketFutureElement> findByElementAndBeforeIndex(Integer element_id,String Day, Integer number);
+	@Query(value="SELECT * from market_future_data where price_index_id = ?1 and date < str_to_date(?2,'%Y-%m-%d') order by date desc limit ?3", nativeQuery = true)
+	public List<MarketFutureElement> findByElementAndBeforeIndex(Integer price_index_id,String Day, Integer number);
 
-	@Query(value="SELECT * from market_future_data where element_id = ?1 and element_date >= str_to_date(?2,'%Y-%m-%d') order by element_date limit ?3", nativeQuery = true)
-	public List<MarketFutureElement> findByElementAndAfterIndex(Integer element_id,String Day, Integer number);
+	@Query(value="SELECT * from market_future_data where price_index_id = ?1 and date >= str_to_date(?2,'%Y-%m-%d') order by date limit ?3", nativeQuery = true)
+	public List<MarketFutureElement> findByElementAndAfterIndex(Integer price_index_id,String Day, Integer number);
 
-	@Query(value="SELECT * from market_future_data where element_id = ?1 and element_date >= str_to_date(?2,'%Y-%m') order by element_date ", nativeQuery = true)
-	public List<MarketFutureElement> findCurrnetMonthDataByElement(Integer element_id,String Month);
+	@Query(value="SELECT * from market_future_data where price_index_id = ?1 and date >= str_to_date(?2,'%Y-%m') order by date ", nativeQuery = true)
+	public List<MarketFutureElement> findCurrnetMonthDataByElement(Integer price_index_id,String Month);
 
 	@Query("SELECT p FROM MarketFutureElement p where DATE_FORMAT(p.date, '%Y-%m-%d') = ?1 AND p.element = ?2")
 	public MarketFutureElement findByDateAndAlement(String date, PriceIndex element);

@@ -151,6 +151,7 @@ public class ConfirmPaymentSearch extends CustomComponent {
 		table.setColumnHeader("bank", StringConstants.Bank);
 		table.setColumnHeader("accountNo", StringConstants.USER_ACCOUNT);
 		table.setColumnHeader("resourceRef", StringConstants.RESOURCE_REF);
+		table.setColumnHeader("paymentParty", StringConstants.PAYMENT_PARTY);
 		table.setColumnHeader("paymentDate", StringConstants.Payment_Date);
 		table.setColumnHeader("creatDate", StringConstants.Creat_Date);
 		table.setColumnHeader("creatBy", StringConstants.Creat_By);
@@ -158,7 +159,7 @@ public class ConfirmPaymentSearch extends CustomComponent {
 
 		// 控制排序和字段
 		table.setVisibleColumns("paymentRef", "paymentTerm", "amount", "currency", "paymentRole", "bank", "accountNo",
-				"resourceRef", "paymentDate", "creatDate", "creatBy", "action");
+				"resourceRef", "paymentParty", "paymentDate", "creatDate", "creatBy", "action");
 
 		return table;
 	}

@@ -3,6 +3,8 @@ package com.bpt.service;
 import java.text.SimpleDateFormat;
 import java.util.List;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.BeanPropertyRowMapper;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -17,6 +19,8 @@ import com.bpt.util.StringUtils;
 public class LongTermContractSearchService {
 	@Autowired
 	private JdbcTemplate jdbcTemplate;
+	
+	private static final Logger logger = LoggerFactory.getLogger(LongTermContractSearchService.class);
 
 	public List<LongTermContractResponse> findLongTermContractBySql(LongTermContractRequest request) {
 		RowMapper<LongTermContractResponse> rowMappernew = new BeanPropertyRowMapper<LongTermContractResponse>(LongTermContractResponse.class);
@@ -87,6 +91,8 @@ public class LongTermContractSearchService {
 			sql += "and ltc.counterparty_ref = '%" + StringUtils.trimSpaces(request.getCounterpartyRef()) + "%' ";
 		if (!StringUtils.isTrimEmpty(request.getAdditionalRemarks()))
 			sql += "and ltc.additional_remarks = '%" + StringUtils.trimSpaces(request.getAdditionalRemarks()) + "%' ";
+		
+		logger.debug(sql);
 		
 		return jdbcTemplate.query(sql, rowMappernew);
 	}

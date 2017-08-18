@@ -120,6 +120,8 @@ public class StringConstants {
 	public static final String INVOICE_REF = "Invoice No.";
 	// 资源号
 	public static final String RESOURCE_REF = "Resource Ref.";
+	
+	public static final String PAYMENT_PARTY = "Payment Party";
 	// 录入人员
 	public static final String INPUT_USER = "Key-in Person";
 
