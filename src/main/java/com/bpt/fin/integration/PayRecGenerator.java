@@ -4,6 +4,7 @@ import java.lang.reflect.InvocationTargetException;
 import java.util.Calendar;
 import java.util.Date;
 import java.util.List;
+import java.util.stream.Collectors;
 
 import javax.xml.parsers.ParserConfigurationException;
 import javax.xml.transform.TransformerException;
@@ -30,53 +31,54 @@ public class PayRecGenerator implements FinGenerator {
 		
 		
 		List<PayRecIntegrationData>list = svc.findByInvDate(startDate,endDate);
+		
+		List<String> paymentIds = list.stream().map(x->x.getPayRecNo()).distinct().collect(Collectors.toList());
+		
 		//retry failed generation
-		for(PayRecIntegrationData d: list){
+		for(String id : paymentIds){
+			
+			List<PayRecIntegrationData> listData = list.stream().filter(x->x.getPayRecNo().equalsIgnoreCase(id)).collect(Collectors.toList());
+			
+			//check if all data in listdata is ready for generation
+			boolean isReady = true;
+			for(PayRecIntegrationData d : listData){
+				isReady = isReady && (d.getPostFlag() == PostFlagConst.Pending_File_Gen);
+			}
+			
 			//only process the rows that is ready for xml generation
-			if(d.getPostFlag() == PostFlagConst.Pending_File_Gen){
+			if(isReady){
 				try{
-					generateFile(d,getFilePath(d),new FinIntegrationPayRecConst(),"Pay_RecList","Pay_Rec");
+					generateFile(getFilePath(id),new FinIntegrationPayRecConst(),"Pay_RecList","Pay_Rec",listData.toArray());
 					
-					d.setPostFlag(PostFlagConst.File_Gen_Success);
-					d.setPostTime(new Date());
+					for (PayRecIntegrationData d : listData){
+						d.setPostFlag(PostFlagConst.File_Gen_Success);
+						d.setPostTime(new Date());
+					}
 				}catch (ParserConfigurationException|NoSuchMethodException
 						|SecurityException|IllegalAccessException
 						|IllegalArgumentException|InvocationTargetException
 						|TransformerException|NullPointerException pce) {
 					pce.printStackTrace();
-					d.setPostFlag(PostFlagConst.File_Gen_Failed);
+					for(PayRecIntegrationData d:listData){
+						d.setPostFlag(PostFlagConst.File_Gen_Failed);
+					}
 				} 
-				svc.save(d);
+				svc.save(listData);
 			}
 		}
 	}
 
-	private String getFilePath(PayRecIntegrationData data){
-		return "d:/ARAP_Inoivce/"+data.getPayRecNo().replaceAll("/", "-")+".xml";
+	private String getFilePath(String data){
+		return "d:/ARAP_Inoivce/"+data.replaceAll("/", "-")+".xml";
 	}
 	
 	public void execute(DelegateExecution execution) throws Exception {
 		Date date = new Date(System.currentTimeMillis());
 		Calendar cal = Calendar.getInstance();
 		cal.setTime(date);
-//		cal.set(Calendar.MONTH, Calendar.MAY);
-//		cal.set(Calendar.DAY_OF_MONTH, 1);
-//		cal.set(Calendar.HOUR_OF_DAY, 0);
-//		cal.set(Calendar.MINUTE, 0);
-//		cal.set(Calendar.SECOND, 0);
-//		cal.set(Calendar.MILLISECOND, 0);
 		Date endDate = cal.getTime();
 		cal.roll(Calendar.DATE, -1);
 		Date startDate = cal.getTime();
-		
-//		cal.set(Calendar.MONTH, Calendar.JUNE);
-//		cal.set(Calendar.DAY_OF_MONTH, 28);
-//		cal.set(Calendar.HOUR_OF_DAY, 23);
-//		cal.set(Calendar.MINUTE, 59);
-//		cal.set(Calendar.SECOND, 59);
-//		cal.set(Calendar.MILLISECOND, 999);
-		
-		
 		
 		try{
 			System.out.println("------------------ Activit Timer Task Called ------------------------");

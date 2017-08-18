@@ -63,6 +63,39 @@ public class PayRecIntegrationData {//extends FinIntegrationBase {
 	@Column(name = "post_flag")
 	private Integer postFlag;
 
+	@Column(name = "invoice_no")
+	private String invoiceNo;
+	@Column(name = "quantity")
+	private BigDecimal quantity;
+	
+	public BigDecimal getQuantity() {
+		return quantity;
+	}
+
+	public void setQuantity(BigDecimal quantity) {
+		this.quantity = quantity;
+	}
+
+	public String getInvoiceNo() {
+		return invoiceNo;
+	}
+
+	public void setInvoiceNo(String invoiceNo) {
+		this.invoiceNo = invoiceNo;
+	}
+
+	public String getDc() {
+		return dc;
+	}
+
+	public void setDc(String dc) {
+		this.dc = dc;
+	}
+
+	@Column(name = "dc")
+	private String dc;
+	
+	
 	public PayRecIntegrationData(){
 
 	}

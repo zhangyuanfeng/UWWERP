@@ -64,7 +64,7 @@ public class ArApGenerator implements FinGenerator{// implements JavaDelegate {
 			//only process the rows that is ready for xml generation
 			if(d.getPostFlag() == PostFlagConst.Pending_File_Gen){
 				try{
-					generateFile(d,getFilePath(d),new FinIntegrationConst(),"InvoiceList","Invoice");
+					generateFile(getFilePath(d),new FinIntegrationConst(),"InvoiceList","Invoice",d);
 					
 					d.setPostFlag(PostFlagConst.File_Gen_Success);
 					d.setPostTime(new Date());
