@@ -4,22 +4,21 @@ import java.io.File;
 
 public class StringConstants {
 	// Account
-	public static final String ACCOUNT = "Account";	
-	
-	//装港
-	public static final String ALL_LOAD= "All Load";
-	public static final String ALL_LOAD_SEPARATOR= "|Load|";
-	//卸港
-	public static final String ALL_DISPORT_CIQ= "All Disport CIQ";
-	public static final String ALL_DISPORT_CIQ_SEPARATOR= "|Disport|";
-	//结算
-	public static final String ALL_ACTUAL = "All Actual";
-	public static final String ALL_ACTUAL_SEPARATOR= "|Actual Results|";	
-	//SGS结算
-	public static final String ALL_DISPORT_SGS = "All Disport SGS";
-	public static final String ALL_DISPORT_SGS_SEPARATOR= "|SGS Results|";
+	public static final String ACCOUNT = "Account";
 
-	
+	// 装港
+	public static final String ALL_LOAD = "All Load";
+	public static final String ALL_LOAD_SEPARATOR = "|Load|";
+	// 卸港
+	public static final String ALL_DISPORT_CIQ = "All Disport CIQ";
+	public static final String ALL_DISPORT_CIQ_SEPARATOR = "|Disport|";
+	// 结算
+	public static final String ALL_ACTUAL = "All Actual";
+	public static final String ALL_ACTUAL_SEPARATOR = "|Actual Results|";
+	// SGS结算
+	public static final String ALL_DISPORT_SGS = "All Disport SGS";
+	public static final String ALL_DISPORT_SGS_SEPARATOR = "|SGS Results|";
+
 	public static final String DELETED = "Delete";
 
 	public static final String AUTO_GENERATION = "Auto Generation";
@@ -1449,7 +1448,7 @@ public class StringConstants {
 
 	// Cost加总金额
 	public static final String Cost_Amount = "Cost Total Amount";
-	
+
 	public static final String LC_Balance_Amount = "LC Balance Amount";
 
 	public static final String ORIGINAL = "Original";
@@ -1461,11 +1460,12 @@ public class StringConstants {
 
 	public static final String Receive_Date = "Payment Date";
 
-	
 	public static final String Fund_Received = "Fund Received";
-	
 
-	
 	public static final String Generate_Invoice = "Generate Cost Invoice";
 
+	public static final String COMFIRM_INFO = "Are you sure you want to do this?";
+	public static final String COMFIRM_DELETE = "Are you sure you want to delete？";
+	public static final String COMFIRM_REJECT = "Do you want to Reject this？";
+	public static final String COMFIRM_AGREE = "Do you want to Agree this？";
 }

@@ -33,7 +33,7 @@ import com.bpt.service.ItemService;
 import com.bpt.service.LCResourceService;
 import com.bpt.service.LCService;
 import com.bpt.service.LetterofcreditHistoryService;
-import com.bpt.ui.component.MessageBox;
+import com.bpt.ui.component.ConfirmButton;
 import com.bpt.ui.view.company.create.AfterInsertCompany;
 import com.bpt.ui.view.company.create.CreateCompanyWindowImpl;
 import com.bpt.ui.view.physical.Contract.BrowContractDetailWindow;
@@ -41,7 +41,6 @@ import com.bpt.util.EnumUtil;
 import com.bpt.util.FormatUtil;
 import com.bpt.util.FtpFileReceiver;
 import com.bpt.util.NotificationUtil;
-import com.bpt.util.NumberUtils;
 import com.bpt.util.StringUtils;
 import com.constant.ItemConstants;
 import com.constant.ItemGroupConst;
@@ -115,7 +114,7 @@ public class EditLCWindow extends Window {
 	private Button save;
 
 	private Button rejected;
-	
+
 	private Button submit;
 
 	private TextField settlingAmt;
@@ -177,7 +176,7 @@ public class EditLCWindow extends Window {
 		contractShipmentEventService = context.getBean(ContractShipmentEventService.class);
 
 		contractEventFileService = context.getBean(ContractEventFileService.class);
-		
+
 		lcHistService = context.getBean(LetterofcreditHistoryService.class);
 
 		eu = context.getBean(EnumUtil.class);
@@ -273,28 +272,26 @@ public class EditLCWindow extends Window {
 		LCAmountLabel = new Label();
 		LCAmountLabel.addStyleName("erp-form-control");
 		LCAmountLayout.addComponent(LCAmountLabel);
-		
+
 		Label plus = new Label(" +");
 		plus.addStyleName("erp-form-control");
 		LCAmountLayout.addComponent(plus);
-		
+
 		Label PositiveTolerance = new Label(StringConstants.APT);
 		PositiveTolerance.addStyleName("erp-control-label");
 		PositiveToleranceLabel = new Label();
 		PositiveToleranceLabel.addStyleName("erp-form-control");
 		LCAmountLayout.addComponent(PositiveToleranceLabel);
-		
+
 		Label symbol = new Label("%/-");
 		symbol.addStyleName("erp-form-control");
 		LCAmountLayout.addComponent(symbol);
-		
+
 		Label NegativeTolerance = new Label(StringConstants.ANT);
 		NegativeTolerance.addStyleName("erp-control-label");
 		NegativeToleranceLabel = new Label();
 		NegativeToleranceLabel.addStyleName("erp-form-control");
 		LCAmountLayout.addComponent(NegativeToleranceLabel);
-
-		
 
 		Label percent = new Label("%");
 		percent.addStyleName("erp-form-control");
@@ -490,7 +487,8 @@ public class EditLCWindow extends Window {
 
 		addExportLCBank.addClickListener(e -> {
 			CreateCompanyWindowImpl window = (CreateCompanyWindowImpl) context.getBean(CreateCompanyWindowImpl.class);
-			window.initCompanyType(itemService.findByItemGroupAndName(itemGroupService.findByName(ItemGroupConst.Company_Type),StringConstants.Export_LC_Bank).getId());
+			window.initCompanyType(itemService.findByItemGroupAndName(
+					itemGroupService.findByName(ItemGroupConst.Company_Type), StringConstants.Export_LC_Bank).getId());
 			window.addAfterInsertCompany(new AfterInsertCompany() {
 
 				@Override
@@ -524,12 +522,12 @@ public class EditLCWindow extends Window {
 		financeGrid.addComponent(createLayout, 3, 1);
 		financeGrid.addComponent(LCDate, 4, 1);
 		financeGrid.addComponent(LCDateValue, 5, 1);
-		
+
 		Label settlingAmtLabel = new Label(StringConstants.Settling_Amt);
 		settlingAmt = new TextField();
 		settlingAmt.setConverter(BigDecimal.class);
 		settlingAmt.addStyleName("erp-form-control");
-		
+
 		financeGrid.addComponent(settlingAmtLabel, 0, 2);
 		financeGrid.addComponent(settlingAmt, 1, 2);
 
@@ -538,10 +536,10 @@ public class EditLCWindow extends Window {
 		lcAmendNoValue = new TextField();
 		lcAmendNoValue.addStyleName("erp-form-control");
 		lcAmendNoValue.addValidator(new StringLengthValidator("L/C Amend No. must be 0-255 characters.", 0, 255, true));
-		
+
 		financeGrid.addComponent(lcAmendNo, 2, 2);
 		financeGrid.addComponent(lcAmendNoValue, 3, 2);
-		
+
 		// 附件表格布局
 		VerticalLayout tableLayout = buildFile();
 		mainLayout.addComponents(tableLayout);
@@ -551,7 +549,7 @@ public class EditLCWindow extends Window {
 		mainLayout.addComponent(ActionLayout);
 		mainLayout.setComponentAlignment(ActionLayout, Alignment.MIDDLE_CENTER);
 
-		//ActionLayout.addComponent(settlingAmt);
+		// ActionLayout.addComponent(settlingAmt);
 		// ActionLayout.setComponentAlignment(settlingAmt,
 		// Alignment.MIDDLE_CENTER);
 
@@ -566,12 +564,12 @@ public class EditLCWindow extends Window {
 
 		ActionLayout.addComponent(rejected);
 		ActionLayout.setComponentAlignment(rejected, Alignment.MIDDLE_CENTER);
-		
+
 		submit = new Button(StringConstants.SAVE);
 		submit.addStyleName("erp-btn erp-primary erp-mr-5");
 		ActionLayout.addComponent(submit);
 		ActionLayout.setComponentAlignment(submit, Alignment.MIDDLE_CENTER);
-		
+
 		initEvent();
 	}
 
@@ -591,14 +589,13 @@ public class EditLCWindow extends Window {
 			lc.setActualLCExpiryDate(ActualLCExpiryDateValue.getValue());
 
 			lc = lcService.save(lc);
-			
+
 			LetterofcreditHist lchist = lcHistService.findByLcAndMaxVersion(lc);
-			if(lchist!=null){//amendment hist found
+			if (lchist != null) {// amendment hist found
 				String val = lcAmendNoValue.getValue();
 				lchist.setAmendNo(val);
 				lcHistService.save(lchist);
 			}
-			
 
 			if (lc.getStatus().getId() == ItemConstants.ITEM_LC_Pending_Approval) {
 				List<Task> taskList = taskService.createTaskQuery().taskDefinitionKeyLike("Update%")
@@ -621,7 +618,7 @@ public class EditLCWindow extends Window {
 				lc = lcService.save(lc);
 			} else if (lc.getStatus().getId() == eu.getId(LCStatus.issued)) {
 				Item updateToStatus = new Item();
-				String settlingAmtVal = settlingAmt.getValue().replace(",","");
+				String settlingAmtVal = settlingAmt.getValue().replace(",", "");
 				BigDecimal s = new BigDecimal(settlingAmtVal);
 				if (s.equals(lc.getSettlingAmt())) {
 					updateToStatus.setId(eu.getId(LCStatus.Expired));
@@ -646,10 +643,10 @@ public class EditLCWindow extends Window {
 			lc = lcService.save(lc);
 			commitAfter();
 		});
-		
-		submit.addClickListener((e)->{
+
+		submit.addClickListener((e) -> {
 			submit.setEnabled(false);
-			
+
 			lc.setUpdateBy(getCurrentUser());
 			lc.setUpdateTime(new Date());
 
@@ -661,7 +658,7 @@ public class EditLCWindow extends Window {
 			lc.setActualLCExpiryDate(ActualLCExpiryDateValue.getValue());
 
 			lc = lcService.save(lc);
-			
+
 			for (ContractEventFile contractEventFile : contractEventFileList) {
 
 				contractEventFileService.save(contractEventFile);
@@ -677,7 +674,6 @@ public class EditLCWindow extends Window {
 		LcResourceMappingContainer = new BeanItemContainer<LcResourceMapping>(LcResourceMapping.class);
 		table.setContainerDataSource(LcResourceMappingContainer);
 
-
 		table.setColumnHeader("contractRef", StringConstants.RESOURCE_REF);
 		// table.setColumnHeader("resourceRef","Resource Ref");
 		table.setColumnHeader("quantity", "Total Quantity");
@@ -686,7 +682,6 @@ public class EditLCWindow extends Window {
 		table.setColumnHeader("ppCalculation", "Provisional Price Calculation");
 		// table.setColumnHeader("totalamount","Total Amount");
 		// table.setColumnHeader("latestShipmentDate","Latest Shipment Date");
-
 
 		table.addGeneratedColumn("contractRef", new ColumnGenerator() { // or
 																		// instead
@@ -700,16 +695,17 @@ public class EditLCWindow extends Window {
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
 				LcResourceMapping elementData = (LcResourceMapping) itemId;
 				Button btn = new Button(elementData.getResource().getResourceRef());
-		    	btn.addStyleName("link erp-txt-blue");
-		    	btn.addClickListener((e)->{
-		    		BrowContractDetailWindow window = context.getBean(BrowContractDetailWindow.class);
-					window.initBrowseData(elementData.getResource().getContract());					
+				btn.addStyleName("link erp-txt-blue");
+				btn.addClickListener((e) -> {
+					BrowContractDetailWindow window = context.getBean(BrowContractDetailWindow.class);
+					window.initBrowseData(elementData.getResource().getContract());
 					UI.getCurrent().addWindow(window);
-		    	});
+				});
 				return btn;
-			} });
+			}
+		});
 
-		table.addGeneratedColumn("quantity", new ColumnGenerator() { 
+		table.addGeneratedColumn("quantity", new ColumnGenerator() {
 			@Override
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
 				LcResourceMapping elementData = (LcResourceMapping) itemId;
@@ -727,17 +723,17 @@ public class EditLCWindow extends Window {
 				sb.append(FormatUtil.formatBigDecimal(elementData.getQunatity()));
 				if (elementData.getPositiveTolerance() != null)
 					sb.append(" ").append("+").append(FormatUtil.formatBigDecimal(elementData.getPositiveTolerance()))
-					.append("%");
+							.append("%");
 				if (elementData.getNegativeTolerance() != null)
 					sb.append(elementData.getPositiveTolerance() == null ? " " : "/").append("-")
-					.append(FormatUtil.formatBigDecimal(elementData.getNegativeTolerance())).append("%");
+							.append(FormatUtil.formatBigDecimal(elementData.getNegativeTolerance())).append("%");
 
 				return new Label(sb.toString());
 
 			}
 		});
 
-		table.addGeneratedColumn("price", new ColumnGenerator() { 
+		table.addGeneratedColumn("price", new ColumnGenerator() {
 			@Override
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
 				LcResourceMapping elementData = (LcResourceMapping) itemId;
@@ -754,8 +750,6 @@ public class EditLCWindow extends Window {
 
 			}
 		});
-
-		
 
 		table.setVisibleColumns("contractRef", "quantity", "allquantity", "price", "ppCalculation");
 		table.setPageLength(table.getItemIds().size());
@@ -779,7 +773,9 @@ public class EditLCWindow extends Window {
 			LCTypeValueContainer = new BeanItemContainer<Item>(Item.class);
 			LCTypeValueContainer.addAll(LCTypeValueList);
 
-			List<Company> IssuingBankValueList = companyService.findActiveByCompanyTypeId(itemService.findByItemGroupAndName(itemGroupService.findByName(ItemGroupConst.Company_Type),StringConstants.Export_LC_Bank).getId());
+			List<Company> IssuingBankValueList = companyService.findActiveByCompanyTypeId(
+					itemService.findByItemGroupAndName(itemGroupService.findByName(ItemGroupConst.Company_Type),
+							StringConstants.Export_LC_Bank).getId());
 			BeanItemContainer<Company> IssuingBankValueContainer = new BeanItemContainer<Company>(Company.class);
 			IssuingBankValueContainer.addAll(IssuingBankValueList);
 			IssuingBankValue.setContainerDataSource(IssuingBankValueContainer);
@@ -821,43 +817,43 @@ public class EditLCWindow extends Window {
 			NegotiatingBankLabel.setValue(lc.getNegotiatingBank().getCompanyCode());
 		if (lc.getLatestOpenDate() != null)
 			LatestOpenDateLabel.setValue(sdf.format(lc.getLatestOpenDate()));
-		if (!StringUtils.isTrimEmpty(lc.getExpiryDateDesc())){
-            if(lc.getExpiryDateDesc().startsWith("DD")){
-                String expiryDateName = lc.getExpiryDateDesc();
-                expiryDateName = expiryDateName.substring(2);
-                ExpiryDateLabel.setValue(expiryDateName);
-            }else
-                ExpiryDateLabel.setValue(lc.getExpiryDateDesc());
-		
+		if (!StringUtils.isTrimEmpty(lc.getExpiryDateDesc())) {
+			if (lc.getExpiryDateDesc().startsWith("DD")) {
+				String expiryDateName = lc.getExpiryDateDesc();
+				expiryDateName = expiryDateName.substring(2);
+				ExpiryDateLabel.setValue(expiryDateName);
+			} else
+				ExpiryDateLabel.setValue(lc.getExpiryDateDesc());
+
 		}
 		if (lc.getPlaceOfExpiry() != null)
 			PlaceOfExpiryLabel.setValue(lc.getPlaceOfExpiry().getName());
 		if (lc.getLcAmount() != null) {
 			LCAmountLabel.setValue(df.format(lc.getLcAmount()));
 		}
-		if(lc.getLcCurrency().getName()!=null){
+		if (lc.getLcCurrency().getName() != null) {
 			LCCurrencyLabel.setValue(lc.getLcCurrency().getName());
 		}
 		if (lc.getUsanceDays() != null)
 			UsanceDaysLabel.setValue(lc.getUsanceDays().toString());
-		
+
 		if (lc.getPositiveTolerance() != null)
 			PositiveToleranceLabel.setValue(FormatUtil.formatBigDecimal(lc.getPositiveTolerance()));
-	
+
 		if (lc.getNegativeTolerance() != null)
 			NegativeToleranceLabel.setValue(FormatUtil.formatBigDecimal(lc.getNegativeTolerance()));
-		
+
 		if (lc.getDocPresentationDays() != null)
 			DocPresentationDaysLabel.setValue(lc.getDocPresentationDays().toString());
-		
+
 		PresentationLabel.setValue(lc.getPresentation());
-		
+
 		if (lc.getPresentationBasis() != null)
 			PresentationBasisLabel.setValue(lc.getPresentationBasis().getName());
 		PartialShipmentAllowedLabel.setValue(lc.getPartialShipmentAllowed());
-		
+
 		TranshipmentAllowedLabel.setValue(lc.getTranshipmentAllowed());
-		
+
 		LCAmountCalculationLabel.setValue(lc.getLcAmountCalculation());
 		AnnualInterestRateLabel.setValue(FormatUtil.formatBigDecimal(lc.getAnnualInterestRate()));
 		if (lc.getLatestShipmentDate() != null)
@@ -899,19 +895,18 @@ public class EditLCWindow extends Window {
 			save.setCaption(LCStatus.Expired.getName());
 			rejected.setVisible(false);
 			submit.setVisible(true);
-		}  else if (lc.getStatus().getId() == eu.getId(LCStatus.AmendSubmit))  {
+		} else if (lc.getStatus().getId() == eu.getId(LCStatus.AmendSubmit)) {
 			settlingAmt.setVisible(false);
 			rejected.setVisible(true);
 			submit.setVisible(false);
 			save.setCaption("LC Amened");
-		} else if (lc.getStatus().getId() == eu.getId(LCStatus.recived))  {
+		} else if (lc.getStatus().getId() == eu.getId(LCStatus.recived)) {
 			settlingAmt.setVisible(false);
 			save.setCaption("LC Issued");
 			save.setVisible(true);
 			rejected.setVisible(true);
 			submit.setVisible(false);
-		}
-		else {
+		} else {
 			settlingAmt.setVisible(false);
 			save.setVisible(false);
 			rejected.setVisible(false);
@@ -1022,10 +1017,9 @@ public class EditLCWindow extends Window {
 				fileDownloader.extend(downloadButton);
 
 				// Delete Button
-				Button deleteBtn = new Button(FontAwesome.TRASH_O);
+				ConfirmButton deleteBtn = new ConfirmButton(FontAwesome.TRASH_O, StringConstants.COMFIRM_DELETE);
 				deleteBtn.addClickListener(e -> {
-					// 删除的弹窗
-					UI.getCurrent().addWindow(buildDeleteFileMessageBox(contractEventFile));
+					deleteFile(contractEventFile);
 				});
 				operationLayout.addComponents(downloadButton, deleteBtn);
 
@@ -1066,20 +1060,6 @@ public class EditLCWindow extends Window {
 		});
 		return filelayout;
 
-	}
-
-	public MessageBox buildDeleteFileMessageBox(ContractEventFile contractEventFile) {
-		MessageBox box = new MessageBox();
-		box.setBtnDeleteIcon();
-		box.setInfo("Are you sure you want to delete ？");
-		box.setYesBtnEvent(e -> {
-			box.close();
-			deleteFile(contractEventFile);
-		});
-		box.setNoBtnEvent(e -> {
-			box.close();
-		});
-		return box;
 	}
 
 	private void deleteFile(ContractEventFile contractEventFile) {

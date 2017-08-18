@@ -53,6 +53,7 @@ import com.bpt.service.PriceIndexService;
 import com.bpt.service.ResourceComponentService;
 import com.bpt.service.UserMemeberService;
 import com.bpt.service.UserService;
+import com.bpt.ui.component.ConfirmButton;
 import com.bpt.ui.component.MessageBox;
 import com.bpt.ui.view.physical.Contract.ContractDetail;
 import com.bpt.ui.view.physical.Contract.ContractView;
@@ -1325,13 +1326,13 @@ public class IntentionDetailView extends CustomComponent {
 						UI.getCurrent().addWindow(addIntentionCommodityWindow);
 					});
 					// 删除按钮
-					Button commDel = new Button(StringConstants.DELETE);
+					ConfirmButton commDel = new ConfirmButton(StringConstants.DELETE, StringConstants.COMFIRM_DELETE);
 					commDel.addStyleName("erp-btn erp-primary");
 					commodityPanel.addHeaderBtns(commDel);
 
 					// 资源删除
 					commDel.addClickListener(e -> {
-						UI.getCurrent().addWindow(buildDeleteMessageBox(resourceItem));
+						delete(resourceItem);
 					});
 
 				}
@@ -1575,21 +1576,6 @@ public class IntentionDetailView extends CustomComponent {
 		}
 		refreshCommodity();
 
-	}
-
-	public MessageBox buildDeleteMessageBox(Contractresource resourceItem) {
-		// 消息删除提示框
-		MessageBox box = new MessageBox();
-		box.setBtnDeleteIcon();
-		box.setInfo("Are you sure you want to delete？");
-		box.setYesBtnEvent(e -> {
-			box.close();
-			delete(resourceItem);
-		});
-		box.setNoBtnEvent(e -> {
-			box.close();
-		});
-		return box;
 	}
 
 	public MessageBox buildSaveMessageBox(Contractresource resourceItem) {

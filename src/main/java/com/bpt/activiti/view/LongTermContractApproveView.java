@@ -31,7 +31,7 @@ import com.bpt.service.LongTermContractCommodityService;
 import com.bpt.service.LongTermContractService;
 import com.bpt.service.UserMemeberService;
 import com.bpt.service.UserService;
-import com.bpt.ui.component.MessageBox;
+import com.bpt.ui.component.ConfirmButton;
 import com.bpt.util.ERPPanel;
 import com.bpt.util.FtpFileReceiver;
 import com.bpt.util.NotificationUtil;
@@ -843,13 +843,13 @@ public class LongTermContractApproveView extends CustomComponent {
 				if (longTermContract.getStatus().getId() == ItemConstants.LONG_TERM_CONTRACT_STATUS_DRAFT) {
 
 					// 删除按钮
-					Button commDel = new Button(StringConstants.DELETE);
+					ConfirmButton commDel = new ConfirmButton(StringConstants.DELETE, StringConstants.COMFIRM_DELETE);
 					commDel.addStyleName("erp-btn erp-primary");
 					commodityPanel.addHeaderBtns(commDel);
 
 					// 资源删除
-					commDel.addClickListener(e -> {
-						UI.getCurrent().addWindow(buildDeleteMessageBox(longTermContractCommodity));
+					commDel.addClickListener(e -> {			
+						delete(longTermContractCommodity);
 					});
 
 				}
@@ -1031,10 +1031,9 @@ public class LongTermContractApproveView extends CustomComponent {
 				fileDownloader.extend(downloadButton);
 
 				// Delete Button
-				Button deleteBtn = new Button(FontAwesome.TRASH_O);
+				ConfirmButton deleteBtn = new ConfirmButton(FontAwesome.TRASH_O, StringConstants.COMFIRM_DELETE);
 				deleteBtn.addClickListener(e -> {
-					// 删除的弹窗
-					UI.getCurrent().addWindow(buildDeleteFileMessageBox(contractEventFile, ftpSource, table));
+					deleteFile(contractEventFile, ftpSource, table);
 				});
 				operationLayout.addComponents(downloadButton, deleteBtn);
 
@@ -1104,34 +1103,7 @@ public class LongTermContractApproveView extends CustomComponent {
 		refreshCommodity();
 	}
 
-	public MessageBox buildDeleteMessageBox(LongTermContractCommodity longTermContractCommodity) {
-		// 消息删除提示框
-		MessageBox box = new MessageBox();
-		box.setBtnDeleteIcon();
-		box.setInfo("Are you sure you want to delete？");
-		box.setYesBtnEvent(e -> {
-			box.close();
-			delete(longTermContractCommodity);
-		});
-		box.setNoBtnEvent(e -> {
-			box.close();
-		});
-		return box;
-	}
 
-	// 删除上传文件提示框
-	public MessageBox buildDeleteFileMessageBox(ContractEventFile contractEventFile, FtpSource ftpSource, Table table) {
-		MessageBox box = new MessageBox();
-		box.setBtnDeleteIcon();
-		box.setInfo("Are you sure you want to delete ？");
-		box.setYesBtnEvent(e -> {
-			box.close();
-			deleteFile(contractEventFile, ftpSource, table);
-		});
-		box.setNoBtnEvent(e -> {
-			box.close();
-		});
-		return box;
 
-	}
+
 }

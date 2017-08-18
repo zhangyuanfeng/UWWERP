@@ -20,10 +20,11 @@ import com.bpt.entity.MarketElementTmp;
 import com.bpt.entity.User;
 import com.bpt.service.MarketElementTmpSearchService;
 import com.bpt.service.MarketElementTmpService;
-import com.bpt.ui.component.MessageBox;
+import com.bpt.ui.component.ConfirmButton;
 import com.bpt.util.NotificationUtil;
 import com.bpt.util.ObjectUtils;
 import com.bpt.util.StringUtils;
+import com.constant.StringConstants;
 import com.vaadin.data.Container;
 import com.vaadin.data.Item;
 import com.vaadin.data.Property.ReadOnlyException;
@@ -33,9 +34,6 @@ import com.vaadin.data.util.IndexedContainer;
 import com.vaadin.event.FieldEvents.FocusEvent;
 import com.vaadin.event.FieldEvents.FocusListener;
 import com.vaadin.server.VaadinSession;
-import com.vaadin.ui.Button;
-import com.vaadin.ui.Button.ClickEvent;
-import com.vaadin.ui.Button.ClickListener;
 import com.vaadin.ui.CheckBox;
 import com.vaadin.ui.CssLayout;
 import com.vaadin.ui.CustomComponent;
@@ -43,7 +41,6 @@ import com.vaadin.ui.CustomTable;
 import com.vaadin.ui.CustomTable.ColumnGenerator;
 import com.vaadin.ui.CustomTable.RowHeaderMode;
 import com.vaadin.ui.HorizontalLayout;
-import com.vaadin.ui.UI;
 import com.vaadin.ui.VerticalLayout;
 
 @SuppressWarnings("serial")
@@ -55,7 +52,7 @@ public class MarketElementTmpSearch extends CustomComponent {
 	private MarketElementTmpSearchService marketElementTmpSearchService;
 	@Autowired
 	private MarketElementTmpService marketElementTmpService;
-	
+
 	private MarketElementTmpRequest marketElementTmpRequest = new MarketElementTmpRequest();
 
 	private PagedFilterTable<IndexedContainer> pagedFilterTable;
@@ -82,7 +79,7 @@ public class MarketElementTmpSearch extends CustomComponent {
 		tabsMap.put("Action", HorizontalLayout.class.getName());
 
 		// 查询数据，并显示
-		datas = marketElementTmpSearchService.findMarketElementTmpBySql(marketElementTmpRequest,getCurrentUser());
+		datas = marketElementTmpSearchService.findMarketElementTmpBySql(marketElementTmpRequest, getCurrentUser());
 		try {
 
 			pagedFilterTable.setContainerDataSource(buildContainer());
@@ -166,106 +163,63 @@ public class MarketElementTmpSearch extends CustomComponent {
 			}
 		});
 
-		Button AgreeBtn = new Button("Batch Agree");
+		ConfirmButton AgreeBtn = new ConfirmButton("Batch Agree", StringConstants.COMFIRM_AGREE);
 		mainLayout.addComponent(AgreeBtn);
 
 		AgreeBtn.addStyleName("erp-btn erp-primary erp-pull-right");
 
 		AgreeBtn.addClickListener(e -> {
 
-			// 消息提示框
-			MessageBox box = new MessageBox();
-			box.setBtnConfirmIcon();
-			box.setInfo("Do You Want to Agree this Index data in bulk.");
-			box.setYesBtnEvent(new ClickListener() {
-				@Override
-				public void buttonClick(ClickEvent event) {
-					// 保存的提示确认框
-					box.close();
+			if (ObjectUtils.isEmpty(selectedMap)) {
+				NotificationUtil.error("Please select the Index data.");
+				return;
+			}
 
-					if (ObjectUtils.isEmpty(selectedMap)) {
-						NotificationUtil.error("Please select the Index data.");
-						return;
-					}
+			List<MarketElementTmp> marketElementTmpList = new ArrayList<MarketElementTmp>();
 
-					List<MarketElementTmp> marketElementTmpList = new ArrayList<MarketElementTmp>();
+			Iterator<Entry<Integer, MarketElementTmpResponse>> iterator = selectedMap.entrySet().iterator();
+			while (iterator.hasNext()) {
 
-					Iterator<Entry<Integer, MarketElementTmpResponse>> iterator = selectedMap.entrySet().iterator();
-					while (iterator.hasNext()) {
+				Entry<Integer, MarketElementTmpResponse> entry = iterator.next();
 
-						Entry<Integer, MarketElementTmpResponse> entry = iterator.next();
+				MarketElementTmp marketElementTmp = marketElementTmpService.findById(entry.getKey());
 
-						MarketElementTmp marketElementTmp = marketElementTmpService.findById(entry.getKey());
+				if (marketElementTmp != null)
+					marketElementTmpList.add(marketElementTmp);
+			}
 
-						if (marketElementTmp != null)
-							marketElementTmpList.add(marketElementTmp);
-					}
+			marketElementTmpService.approved(marketElementTmpList);
 
-					marketElementTmpService.approved(marketElementTmpList);
-
-					refreshTable(selectedMap);
-				}
-			});
-
-			box.setNoBtnEvent(new ClickListener() {
-				@Override
-				public void buttonClick(ClickEvent event) {
-					box.close();
-				}
-			});
-
-			UI.getCurrent().addWindow(box);
-
+			refreshTable(selectedMap);
 		});
 
-		Button RejectBtn = new Button("Batch Reject");
+		ConfirmButton RejectBtn = new ConfirmButton("Batch Reject", StringConstants.COMFIRM_REJECT);
 		mainLayout.addComponent(RejectBtn);
 
 		RejectBtn.addStyleName("erp-btn erp-primary erp-pull-right");
 
 		RejectBtn.addClickListener(e -> {
 
-			// 消息提示框
-			MessageBox box = new MessageBox();
-			box.setBtnConfirmIcon();
-			box.setInfo("Do You Want to Reject this Index data in bulk.");
-			box.setYesBtnEvent(new ClickListener() {
-				@Override
-				public void buttonClick(ClickEvent event) {
-					// 保存的提示确认框
-					box.close();
+			if (ObjectUtils.isEmpty(selectedMap)) {
+				NotificationUtil.error("Please select the Index data.");
+				return;
+			}
 
-					if (ObjectUtils.isEmpty(selectedMap)) {
-						NotificationUtil.error("Please select the Index data.");
-						return;
-					}
+			List<MarketElementTmp> marketElementTmpList = new ArrayList<MarketElementTmp>();
 
-					List<MarketElementTmp> marketElementTmpList = new ArrayList<MarketElementTmp>();
+			Iterator<Entry<Integer, MarketElementTmpResponse>> iterator = selectedMap.entrySet().iterator();
+			while (iterator.hasNext()) {
+				Entry<Integer, MarketElementTmpResponse> entry = iterator.next();
 
-					Iterator<Entry<Integer, MarketElementTmpResponse>> iterator = selectedMap.entrySet().iterator();
-					while (iterator.hasNext()) {
-						Entry<Integer, MarketElementTmpResponse> entry = iterator.next();
+				MarketElementTmp marketElementTmp = marketElementTmpService.findById(entry.getKey());
 
-						MarketElementTmp marketElementTmp = marketElementTmpService.findById(entry.getKey());
+				if (marketElementTmp != null)
+					marketElementTmpList.add(marketElementTmp);
+			}
 
-						if (marketElementTmp != null)
-							marketElementTmpList.add(marketElementTmp);
-					}
+			marketElementTmpService.Rejected(marketElementTmpList);
 
-					marketElementTmpService.Rejected(marketElementTmpList);
-
-					refreshTable(selectedMap);
-				}
-			});
-
-			box.setNoBtnEvent(new ClickListener() {
-				@Override
-				public void buttonClick(ClickEvent event) {
-					box.close();
-				}
-			});
-
-			UI.getCurrent().addWindow(box);
+			refreshTable(selectedMap);
 
 		});
 
@@ -310,9 +264,9 @@ public class MarketElementTmpSearch extends CustomComponent {
 		tabsMap.put("Index Code", String.class.getName());
 		tabsMap.put("Index Value", BigDecimal.class.getName());
 		tabsMap.put("Action", HorizontalLayout.class.getName());
-		
+
 		// 查询数据，并显示
-		datas = marketElementTmpSearchService.findMarketElementTmpBySql(marketElementTmpRequest,getCurrentUser());
+		datas = marketElementTmpSearchService.findMarketElementTmpBySql(marketElementTmpRequest, getCurrentUser());
 		filterTable.setContainerDataSource(buildContainer());
 
 		filterTable.setVisibleColumns("Select", "Date", "Index Name", "Index Code", "Index Value", "Action");
@@ -394,88 +348,46 @@ public class MarketElementTmpSearch extends CustomComponent {
 						} else if (cp.equals("Action")) {
 							HorizontalLayout operationLayout = new HorizontalLayout();
 
-							Button AgreeBtn = new Button("Agree");
+							ConfirmButton AgreeBtn = new ConfirmButton("Agree", StringConstants.COMFIRM_AGREE);
 							operationLayout.addComponent(AgreeBtn);
 
 							AgreeBtn.addStyleName("link erp-txt-blue");
 
 							AgreeBtn.addClickListener(e -> {
 
-								// 消息提示框
-								MessageBox box = new MessageBox();
-								box.setBtnConfirmIcon();
-								box.setInfo("Do You Want to Agree this Index data.");
-								box.setYesBtnEvent(new ClickListener() {
-									@Override
-									public void buttonClick(ClickEvent event) {
-										// 保存的提示确认框
-										box.close();
+								MarketElementTmp marketElementTmp = marketElementTmpService
+										.findById(response.getElementId());
 
-										MarketElementTmp marketElementTmp = marketElementTmpService
-												.findById(response.getElementId());
+								if (marketElementTmp != null) {
+									marketElementTmpService.approved(marketElementTmp);
+								}
 
-										if (marketElementTmp != null) {
-											marketElementTmpService.approved(marketElementTmp);
-										}
+								Map<Integer, MarketElementTmpResponse> selectedMap = new HashMap<Integer, MarketElementTmpResponse>();
+								selectedMap.put(response.getElementId(), response);
 
-										Map<Integer, MarketElementTmpResponse> selectedMap = new HashMap<Integer, MarketElementTmpResponse>();
-										selectedMap.put(response.getElementId(), response);
-
-										refreshTable(selectedMap);
-									}
-								});
-
-								box.setNoBtnEvent(new ClickListener() {
-									@Override
-									public void buttonClick(ClickEvent event) {
-										box.close();
-									}
-								});
-
-								UI.getCurrent().addWindow(box);
+								refreshTable(selectedMap);
 
 							});
 
-							Button RejectBtn = new Button("Reject");
+							ConfirmButton RejectBtn = new ConfirmButton("Reject", StringConstants.COMFIRM_REJECT);
 							operationLayout.addComponent(RejectBtn);
 
 							RejectBtn.addStyleName("link erp-txt-blue");
 
 							RejectBtn.addClickListener(e -> {
 
-								// 消息提示框
-								MessageBox box = new MessageBox();
-								box.setBtnConfirmIcon();
-								box.setInfo("Do You Want to Reject this Index data.");
-								box.setYesBtnEvent(new ClickListener() {
-									@Override
-									public void buttonClick(ClickEvent event) {
-										// 保存的提示确认框
-										box.close();
+								MarketElementTmp marketElementTmp = marketElementTmpService
+										.findById(response.getElementId());
 
-										MarketElementTmp marketElementTmp = marketElementTmpService
-												.findById(response.getElementId());
+								if (marketElementTmp != null) {
+									marketElementTmpService.Rejected(marketElementTmp);
+									// marketElementTmpService.approved(marketElementTmp);
+								}
 
-										if (marketElementTmp != null) {
-											marketElementTmpService.Rejected(marketElementTmp);
-											// marketElementTmpService.approved(marketElementTmp);
-										}
+								Map<Integer, MarketElementTmpResponse> selectedMap = new HashMap<Integer, MarketElementTmpResponse>();
+								selectedMap.put(response.getElementId(), response);
 
-										Map<Integer, MarketElementTmpResponse> selectedMap = new HashMap<Integer, MarketElementTmpResponse>();
-										selectedMap.put(response.getElementId(), response);
-
-										refreshTable(selectedMap);
-									}
-								});
-
-								box.setNoBtnEvent(new ClickListener() {
-									@Override
-									public void buttonClick(ClickEvent event) {
-										box.close();
-									}
-								});
-
-								UI.getCurrent().addWindow(box);
+								refreshTable(selectedMap);
 
 							});
 
@@ -499,9 +411,11 @@ public class MarketElementTmpSearch extends CustomComponent {
 
 		return cont;
 	}
+
 	private User getCurrentUser() {
 		return (User) VaadinSession.getCurrent().getAttribute(User.class.getName());
 	}
+
 	/**
 	 * 刷新页面
 	 */

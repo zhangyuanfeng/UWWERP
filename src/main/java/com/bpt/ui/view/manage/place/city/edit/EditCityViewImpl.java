@@ -8,7 +8,7 @@ import org.springframework.context.ApplicationContext;
 import com.bpt.entity.City;
 import com.bpt.entity.Country;
 import com.bpt.entity.Province;
-import com.bpt.ui.component.MessageBox;
+import com.bpt.ui.component.ConfirmButton;
 import com.bpt.ui.view.BaseView;
 import com.bpt.ui.view.manage.place.PlaceManageView;
 import com.bpt.util.NotificationUtil;
@@ -50,7 +50,7 @@ public class EditCityViewImpl extends CustomComponent implements BaseView, EditC
 	private TextField code;
 	private TextField desc;
 	private Button commit;
-	private Button delete;
+	private ConfirmButton delete;
 	private Button back;
 
 	public EditCityViewImpl(@Autowired ApplicationContext context) {
@@ -74,7 +74,7 @@ public class EditCityViewImpl extends CustomComponent implements BaseView, EditC
 		back.addClickListener(e -> {
 			back();
 		});
-		
+
 		provinceComboBox.addValueChangeListener(e -> {
 			try {
 				provinceComboBox.validate();
@@ -85,7 +85,7 @@ public class EditCityViewImpl extends CustomComponent implements BaseView, EditC
 				commit.setEnabled(false);
 			}
 		});
-		
+
 		name.addValueChangeListener(e -> {
 			try {
 				name.validate();
@@ -96,7 +96,7 @@ public class EditCityViewImpl extends CustomComponent implements BaseView, EditC
 				commit.setEnabled(false);
 			}
 		});
-		
+
 		code.addValueChangeListener(e -> {
 			try {
 				code.validate();
@@ -107,7 +107,7 @@ public class EditCityViewImpl extends CustomComponent implements BaseView, EditC
 				commit.setEnabled(false);
 			}
 		});
-		
+
 		desc.addValueChangeListener(e -> {
 			try {
 				desc.validate();
@@ -118,11 +118,11 @@ public class EditCityViewImpl extends CustomComponent implements BaseView, EditC
 				commit.setEnabled(false);
 			}
 		});
-		
+
 		// 保存
 		commit.addClickListener(e -> {
 			commit.setEnabled(false);
-			
+
 			if (provinceComboBox.getValue() == null) {
 				showError(StringConstants.PROVINCE_CANNOT_BE_NULL);
 				return;
@@ -132,19 +132,19 @@ public class EditCityViewImpl extends CustomComponent implements BaseView, EditC
 				showError(StringConstants.CITY_NAME_CANNOT_BE_NULL);
 				return;
 			}
-			
+
 			City city = presenter.getCity();
 			city.setCode(code.getValue());
 			city.setName(name.getValue());
 			city.setDesc(desc.getValue());
 			city.setProvince((Province) provinceComboBox.getValue());
-			
+
 			presenter.submit();
 
 		});
 		// 删除
 		delete.addClickListener(e -> {
-			UI.getCurrent().addWindow(buildDeleteCityMessageBox());
+			presenter.delete();
 		});
 
 		countryComboBox.addValueChangeListener(new ValueChangeListener() {
@@ -157,22 +157,10 @@ public class EditCityViewImpl extends CustomComponent implements BaseView, EditC
 
 		});
 	}
-	public MessageBox buildDeleteCityMessageBox(){
-		// City删除提示框
-		MessageBox box = new MessageBox();
-		box.setBtnDeleteIcon();
-		box.setInfo("Are you sure you want to delete？");
-		box.setYesBtnEvent(e ->{
-			box.close();
-			// 删除
-			presenter.delete();
-		});
-		box.setNoBtnEvent(e->{box.close();});
-		return box;
-	}
+
 	private void initUI() {
 		addStyleName("default-textfield");
-		
+
 		Panel panel = new Panel();
 		panel.setSizeFull();
 
@@ -188,7 +176,7 @@ public class EditCityViewImpl extends CustomComponent implements BaseView, EditC
 		back = new Button(StringConstants.BACK);
 		operation.addComponent(back);
 		operation.setComponentAlignment(back, Alignment.MIDDLE_LEFT);
-		delete = new Button(StringConstants.DELETE);
+		delete = new ConfirmButton(StringConstants.DELETE, StringConstants.COMFIRM_DELETE);
 		operation.addComponent(delete);
 		operation.setComponentAlignment(delete, Alignment.MIDDLE_RIGHT);
 
@@ -217,7 +205,7 @@ public class EditCityViewImpl extends CustomComponent implements BaseView, EditC
 		provinceComboBox.setItemCaptionMode(ItemCaptionMode.PROPERTY);
 		provinceComboBox.setItemCaptionPropertyId("name");
 		provinceLayout.addComponent(provinceComboBox);
-		
+
 		// 城市名称Lab及输入框
 		VerticalLayout nameLayout = new VerticalLayout();
 		mainLayout.addComponent(nameLayout);
@@ -229,7 +217,7 @@ public class EditCityViewImpl extends CustomComponent implements BaseView, EditC
 		name.addValidator(new StringLengthValidator("The City Name must be 1-255 characters.", 1, 255, false));
 		name.setImmediate(true);
 		nameLayout.addComponent(name);
-		
+
 		// 城市编号Lab及输入框
 		VerticalLayout codeLayout = new VerticalLayout();
 		mainLayout.addComponent(codeLayout);
@@ -238,7 +226,7 @@ public class EditCityViewImpl extends CustomComponent implements BaseView, EditC
 		code = new TextField();
 		code.addValidator(new StringLengthValidator("The City Code must be 0-255 characters.", 0, 255, true));
 		codeLayout.addComponent(code);
-		
+
 		VerticalLayout descLayout = new VerticalLayout();
 		mainLayout.addComponent(descLayout);
 		Label descLabel = new Label(StringConstants.CITY_DESC);

@@ -58,17 +58,17 @@ public class MessageBox extends Window {
 	}
 
 	private void initUI() {
-		this.addStyleName("erp-messageBox");
-
-		// 主布局
-		mainLayout = new VerticalLayout();
-		mainLayout.addStyleName("erp-messageBox-wrap");
-		setContent(mainLayout);
-		mainLayout.setWidth("400px");
-		//mainLayout.setHeight("200px");
+		addStyleName("erp-messageBox");
 		setResizable(false);
 		setModal(true);
-		center();		
+		center();
+		
+		// 主布局
+		mainLayout = new VerticalLayout();
+		mainLayout.setWidth("400px");
+		mainLayout.addStyleName("erp-messageBox-wrap");
+		setContent(mainLayout);				
+				
 		//信息
 		CssLayout	messageLayout =buildInfo();
 		mainLayout.addComponent(messageLayout);
@@ -79,6 +79,7 @@ public class MessageBox extends Window {
 		btnLayout.setHeight("");
 		btnLayout.setWidth("100%");
 		mainLayout.addComponent(btnLayout);
+		
 		// 按钮
 		buildBtn("");
 		

@@ -1,12 +1,13 @@
 package com.bpt.ui.view.manage.commodity.commodity.edit.info;
+
 import java.util.ArrayList;
 import java.util.List;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 import com.bpt.entity.Commodity;
 import com.bpt.entity.CommodityTypicalValue;
+import com.bpt.ui.component.ConfirmButton;
 import com.bpt.ui.component.ERPPanel;
-import com.bpt.ui.component.MessageBox;
 import com.bpt.ui.view.BaseView;
 import com.bpt.ui.view.manage.commodity.CommodityManageView;
 import com.bpt.ui.view.manage.commodity.commodity.edit.EditCommodityViewImpl;
@@ -51,12 +52,12 @@ public class CommodityInfoView extends CustomComponent implements BaseView {
 	private Label manufactory;
 	private Label grade;
 	private Label description;
-	
+
 	private GridLayout parytInfo;
-	
+
 	private Table typicalValueList;
 	private BeanItemContainer<CommodityTypicalValue> typicalValueContainer;
-	
+
 	private Button editCommodity;
 	private Button addTypicalValue;
 
@@ -66,7 +67,7 @@ public class CommodityInfoView extends CustomComponent implements BaseView {
 		initUI();
 		initEvent();
 	}
- 
+
 	private void initUI() {
 		setSizeFull();
 		// 主布局
@@ -76,86 +77,84 @@ public class CommodityInfoView extends CustomComponent implements BaseView {
 		setCompositionRoot(mainLayout);
 		/*-------------------------------------------------------*/
 
-		//information
+		// information
 		ERPPanel lft = buildCommodityInfo();
 		mainLayout.addComponents(lft);
 		mainLayout.setExpandRatio(lft, .4f);
-		
-		//typical value
+
+		// typical value
 		VerticalLayout rgt = buildTypicalValueLayout();
 		mainLayout.addComponents(rgt);
 		mainLayout.setExpandRatio(rgt, .5f);
 
-		
-		
 	}
-	
+
 	private ERPPanel buildCommodityInfo() {
 		ERPPanel panel = new ERPPanel();
 		panel.setHeader(StringConstants.COMMODITY_INFO);
-		
+
 		// 编辑
 		editCommodity = new Button(StringConstants.EDIT_COMMODITY);
 		editCommodity.setIcon(FontAwesome.EDIT);
 		editCommodity.addStyleName("erp-btn erp-primary");
 		panel.addHeaderComponents(editCommodity);
-		
-		//内容
+
+		// 内容
 		parytInfo = new GridLayout(4, 6);
 		parytInfo.addStyleName("erp-form-view");
 		parytInfo.setSizeFull();
-		panel.addBodyContent(parytInfo);	 
-		
-		Label nameLabel = new Label(StringConstants.COMMODITY_NAME+":");
+		panel.addBodyContent(parytInfo);
+
+		Label nameLabel = new Label(StringConstants.COMMODITY_NAME + ":");
 		nameLabel.addStyleName("erp-control-label");
 		name = new Label();
 		name.addStyleName("erp-form-control");
 		parytInfo.addComponent(nameLabel, 0, 0);
 		parytInfo.addComponent(name, 1, 0, 3, 0);
 
-		Label shortNameLabel = new Label(StringConstants.COMMODITY_NAME_SHORT+":");
+		Label shortNameLabel = new Label(StringConstants.COMMODITY_NAME_SHORT + ":");
 		shortNameLabel.addStyleName("erp-control-label");
 		shortName = new Label();
 		shortName.addStyleName("erp-form-control");
 		parytInfo.addComponent(shortNameLabel, 0, 1);
 		parytInfo.addComponent(shortName, 1, 1);
 
-		Label cnNameLabel = new Label(StringConstants.COMMODITY_NAME_CN+":");
+		Label cnNameLabel = new Label(StringConstants.COMMODITY_NAME_CN + ":");
 		cnNameLabel.addStyleName("erp-control-label");
 		cnName = new Label();
 		cnName.addStyleName("erp-form-control");
 		parytInfo.addComponent(cnNameLabel, 2, 1);
 		parytInfo.addComponent(cnName, 3, 1);
-		
-		Label groupLabel = new Label(StringConstants.COMMODITY_GROUP+":");
+
+		Label groupLabel = new Label(StringConstants.COMMODITY_GROUP + ":");
 		groupLabel.addStyleName("erp-control-label");
 		group = new Label();
 		group.addStyleName("erp-form-control");
 		parytInfo.addComponent(groupLabel, 0, 2);
 		parytInfo.addComponent(group, 1, 2, 3, 2);
-		
-		Label gradeLabel = new Label(StringConstants.COMMODITY_GRADE+":");
+
+		Label gradeLabel = new Label(StringConstants.COMMODITY_GRADE + ":");
 		gradeLabel.addStyleName("erp-control-label");
 		grade = new Label();
 		grade.addStyleName("erp-form-control");
 		parytInfo.addComponent(gradeLabel, 0, 3);
 		parytInfo.addComponent(grade, 1, 3, 3, 3);
 
-		Label countryLabel = new Label(StringConstants.COMMODITY_COUNTRY+":");
+		Label countryLabel = new Label(StringConstants.COMMODITY_COUNTRY + ":");
 		countryLabel.addStyleName("erp-control-label");
 		country = new Label();
 		country.addStyleName("erp-form-control");
 		parytInfo.addComponent(countryLabel, 0, 4);
 		parytInfo.addComponent(country, 1, 4);
 
-		Label manufactoryLabel = new Label(StringConstants.COMMODITY_MANUFACTORY+":");
+		Label manufactoryLabel = new Label(StringConstants.COMMODITY_MANUFACTORY + ":");
 		manufactoryLabel.addStyleName("erp-control-label");
 		manufactory = new Label();
 		manufactory.addStyleName("erp-form-control");
 		parytInfo.addComponent(manufactoryLabel, 2, 4);
 		parytInfo.addComponent(manufactory, 3, 4);
 
-		Label descLabel = new Label(StringConstants.COMMODITY_DESC+":");
+		Label descLabel = new Label(StringConstants.COMMODITY_DESC + ":");
 		descLabel.addStyleName("erp-control-label");
 		description = new Label();
 		description.addStyleName("erp-form-control");
@@ -164,15 +163,15 @@ public class CommodityInfoView extends CustomComponent implements BaseView {
 
 		return panel;
 	}
-	
+
 	private VerticalLayout buildTypicalValueLayout() {
 		VerticalLayout panel = new VerticalLayout();
-		
+
 		HorizontalLayout toolbar = new HorizontalLayout();
 		toolbar.addStyleName("erp-mb-10");
 		toolbar.setWidth("100%");
 		panel.addComponent(toolbar);
-		//标题
+		// 标题
 		Label title = new Label(DisplayConstants.typicalValue);
 		title.addStyleName("erp-pull-left");
 		toolbar.addComponent(title);
@@ -181,13 +180,13 @@ public class CommodityInfoView extends CustomComponent implements BaseView {
 		addTypicalValue.setIcon(FontAwesome.PLUS);
 		addTypicalValue.addStyleName("erp-btn erp-primary erp-pull-right");
 		toolbar.addComponent(addTypicalValue);
-		
+
 		// 内容
 		// 关联客户
 		typicalValueList = new Table();
 		typicalValueList.addStyleName("erp-table erp-table-striped");
 		panel.addComponent(typicalValueList);
-		
+
 		typicalValueList.setColumnHeader("id", StringConstants.Id);
 		typicalValueList.setColumnHeader("commodity", StringConstants.TYPICALVALUE_COMMODITY);
 		typicalValueList.setColumnHeader("priceComponent", StringConstants.TYPICALVALUE_PARAMETERCODE);
@@ -201,7 +200,7 @@ public class CommodityInfoView extends CustomComponent implements BaseView {
 				return new Label(typicalValue.getCommodity().getName());
 			}
 		});
-		
+
 		typicalValueList.addGeneratedColumn("priceComponent", new ColumnGenerator() {
 			@Override
 			public Object generateCell(Table source, Object itemId, Object columnId) {
@@ -209,7 +208,7 @@ public class CommodityInfoView extends CustomComponent implements BaseView {
 				return new Label(typicalValue.getPriceComponent().getComponentCode());
 			}
 		});
-		
+
 		typicalValueList.addGeneratedColumn("standardValue", new ColumnGenerator() {
 			@Override
 			public Object generateCell(Table source, Object itemId, Object columnId) {
@@ -217,7 +216,7 @@ public class CommodityInfoView extends CustomComponent implements BaseView {
 				return new Label(typicalValue.getStandardValue().toString());
 			}
 		});
-		
+
 		// 编辑、删除
 		typicalValueList.addGeneratedColumn("operation", new ColumnGenerator() {
 
@@ -228,30 +227,31 @@ public class CommodityInfoView extends CustomComponent implements BaseView {
 				Button editButton = new Button(FontAwesome.PENCIL);
 				editButton.addClickListener(e -> {
 					SaveOrUpdateTypicalValueWindow typicalValueWindow = new SaveOrUpdateTypicalValueWindow();
-					SaveTypicalValuePresenter typicalValuePresenter = context.getBean(SaveTypicalValuePresenter.class, typicalValueWindow);
-					
+					SaveTypicalValuePresenter typicalValuePresenter = context.getBean(SaveTypicalValuePresenter.class,
+							typicalValueWindow);
+
 					typicalValuePresenter.open(typicalValue);
-					
+
 					UI.getCurrent().addWindow(typicalValueWindow);
 				});
 
-				Button deleteButton = new Button(FontAwesome.TRASH_O);
+				ConfirmButton deleteButton = new ConfirmButton(FontAwesome.TRASH_O, StringConstants.COMFIRM_DELETE);
 				// table的删除按钮
 				deleteButton.addClickListener(e -> {
-					UI.getCurrent().addWindow(buildDeleteTypicalValueMessageBox(typicalValue));
+					presenter.deleteTypicalValue(typicalValue);
 				});
-				
+
 				HorizontalLayout operationLayout = new HorizontalLayout();
 				operationLayout.addComponents(editButton, deleteButton);
 				return operationLayout;
 			}
 		});
-		
+
 		List<String> visibleColumns = new ArrayList<String>();
 		visibleColumns.add("priceComponent");
 		visibleColumns.add("standardValue");
 		visibleColumns.add("operation");
-		
+
 		typicalValueList.setVisibleColumns(visibleColumns.toArray());
 
 		typicalValueList.setPageLength(8);
@@ -261,19 +261,7 @@ public class CommodityInfoView extends CustomComponent implements BaseView {
 
 		return panel;
 	}
-	public MessageBox buildDeleteTypicalValueMessageBox(CommodityTypicalValue typicalValue){
-		// TypicalValue删除提示框
-		MessageBox box = new MessageBox();
-		box.setBtnDeleteIcon();
-		box.setInfo("Are you sure you want to delete？");
-		box.setYesBtnEvent(e ->{
-			box.close();
-			// 删除
-			presenter.deleteTypicalValue(typicalValue);
-		});
-		box.setNoBtnEvent(e->{box.close();});
-		return box;
-	}
+
 	@Override
 	public void enter(ViewChangeEvent event) {
 
@@ -282,17 +270,17 @@ public class CommodityInfoView extends CustomComponent implements BaseView {
 	public void initCommodityInfo(Commodity commodity) {
 		if (commodity.getName() != null)
 			name.setValue(commodity.getName());
-		
+
 		if (commodity.getGroup() != null && !StringUtils.isTrimEmpty(commodity.getGroup().getName()))
 			group.setValue(commodity.getGroup().getName());
 		else
 			group.setValue("");
-		
+
 		if (!StringUtils.isTrimEmpty(commodity.getShortName()))
 			shortName.setValue(commodity.getShortName());
 		else
 			shortName.setValue("");
-		
+
 		if (!StringUtils.isTrimEmpty(commodity.getCnName()))
 			cnName.setValue(commodity.getCnName());
 		else
@@ -302,17 +290,17 @@ public class CommodityInfoView extends CustomComponent implements BaseView {
 			country.setValue(commodity.getCountry().getName());
 		else
 			country.setValue("");
-		
-		if (commodity.getManufactory()!= null && !StringUtils.isTrimEmpty(commodity.getManufactory().getCompanyName()))
+
+		if (commodity.getManufactory() != null && !StringUtils.isTrimEmpty(commodity.getManufactory().getCompanyName()))
 			manufactory.setValue(commodity.getManufactory().getCompanyName());
 		else
 			manufactory.setValue("");
-		
+
 		if (!StringUtils.isTrimEmpty(commodity.getGrade()))
 			grade.setValue(commodity.getGrade());
 		else
 			grade.setValue("");
-		
+
 		if (!StringUtils.isTrimEmpty(commodity.getDescription()))
 			description.setValue(commodity.getDescription());
 		else
@@ -324,6 +312,7 @@ public class CommodityInfoView extends CustomComponent implements BaseView {
 		typicalValueContainer.addAll(typicalValueList);
 
 	}
+
 	private void initEvent() {
 		// 打开新增关联客户子窗体
 		addTypicalValue.addClickListener(new ClickListener() {
@@ -331,11 +320,12 @@ public class CommodityInfoView extends CustomComponent implements BaseView {
 			@Override
 			public void buttonClick(ClickEvent event) {
 				SaveOrUpdateTypicalValueWindow typicalValueWindow = new SaveOrUpdateTypicalValueWindow();
-				SaveTypicalValuePresenter typicalValuePresenter = context.getBean(SaveTypicalValuePresenter.class, typicalValueWindow);
-				
+				SaveTypicalValuePresenter typicalValuePresenter = context.getBean(SaveTypicalValuePresenter.class,
+						typicalValueWindow);
+
 				CommodityTypicalValue typicalValue = new CommodityTypicalValue();
 				typicalValue.setCommodity(presenter.getCommodity());
-				
+
 				typicalValuePresenter.open(typicalValue);
 				UI.getCurrent().addWindow(typicalValueWindow);
 			}
