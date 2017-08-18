@@ -26,6 +26,8 @@ import org.apache.poi.xwpf.usermodel.XWPFRun;
 import org.apache.poi.xwpf.usermodel.XWPFTable;
 import org.apache.poi.xwpf.usermodel.XWPFTableCell;
 import org.apache.poi.xwpf.usermodel.XWPFTableRow;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 import org.springframework.context.annotation.Scope;
@@ -51,6 +53,7 @@ import com.bpt.service.ContractPaymentDetailService;
 import com.bpt.service.ContractShipmentEventService;
 import com.bpt.service.ContractresourceService;
 import com.bpt.service.LCResourceService;
+import com.bpt.util.NumberUtils;
 import com.bpt.util.StringUtils;
 import com.constant.ItemConstants;
  
@@ -78,7 +81,8 @@ public class ContractPaymentWordTemplate implements ContractPaymentTemplate {
     private LCResourceService lcResourceService;
     @Autowired
     private HistoryService historyService;
- 
+    private final Logger logger = LoggerFactory.getLogger(ContractPaymentWordTemplate.class);
+    		
     public void initData(ContractPayment contractPayment, String templateName) {
         this.contractPayment = contractPayment;
         this.templateName = templateName;
@@ -339,7 +343,8 @@ public class ContractPaymentWordTemplate implements ContractPaymentTemplate {
             			&& resource.getContract().getRegardCounterpartyId() != null)
         			regardAs.append("销售").append(resource.getContract().getRegardCounterpartyId().getCompanyCode()).append(" ");
         		
-        		regardAs.append(resource.getQuantity() == null ? "" : df.format(resource.getQuantity())).append(u).append(" ");
+        		BigDecimal totalQty = billLadingService.getLoadTotalQty(resource);
+        		regardAs.append(NumberUtils.toString(totalQty)).append(u).append(" ");
         		
         		List<LcResourceMapping> mapList = lcResourceService.findByResource(resource);
         		if (ObjectUtils.isEmpty(mapList)) {
@@ -546,7 +551,6 @@ public class ContractPaymentWordTemplate implements ContractPaymentTemplate {
             List<XWPFTableCell> cells = row.getTableCells();
             for (XWPFTableCell cell : cells) {
                 // String key = cell.getText();
-                // System.out.println("cell :" + key);
                 readParagraph(cell, obj);
             }
         }
@@ -558,7 +562,6 @@ public class ContractPaymentWordTemplate implements ContractPaymentTemplate {
             List<XWPFRun> runs = paragraph.getRuns();
             for (XWPFRun run : runs) {
                 String key = run.text();
-                // System.out.println("key:" + key);
                 String value = obj.get(key);
                 if (value != null)
                     run.setText(value, 0);
@@ -606,7 +609,7 @@ public class ContractPaymentWordTemplate implements ContractPaymentTemplate {
             // 将文件与数据整合
             fillDoc(new ByteArrayInputStream(source.toByteArray()), target, map);
         } catch (Exception e) {
-            System.out.println(e.getMessage());
+        	logger.warn(e.getMessage());
         }
         return new ByteArrayInputStream(target.toByteArray());
         // return new ByteArrayInputStream(source.toByteArray());
