@@ -18,7 +18,8 @@ SELECT
 	letterofcredit.due_date AS 'docPresentationDate',
 	ref.operationuser AS 'finaceOperater',
 	ref.team_name AS 'group',
-	letterofcredit.create_time AS 'keyinDate'
+	letterofcredit.create_time AS 'keyinDate',
+	letterofcredit.update_time AS 'updateDate'
 FROM
 	letterofcredit
 LEFT JOIN item statusitem ON statusitem.id = letterofcredit.status_id
