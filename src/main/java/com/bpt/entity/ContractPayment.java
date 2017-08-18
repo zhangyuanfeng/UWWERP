@@ -103,6 +103,9 @@ public class ContractPayment implements Serializable, BaseEntity {
 	@Column(name = "contract_id")
 	private Integer contractId;
 
+	@Column(name = "payment_party")
+	private String paymentParty;
+
 	public ContractPayment() {
 	}
 
@@ -177,7 +180,6 @@ public class ContractPayment implements Serializable, BaseEntity {
 	public void setLc(Letterofcredit lc) {
 		this.lc = lc;
 	}
-
 
 	public Date getPaymentDate() {
 		return paymentDate;
@@ -259,13 +261,20 @@ public class ContractPayment implements Serializable, BaseEntity {
 		this.contractId = contractId;
 	}
 
-
 	public Date getRequestPaymentDate() {
 		return requestPaymentDate;
 	}
 
 	public void setRequestPaymentDate(Date requestPaymentDate) {
 		this.requestPaymentDate = requestPaymentDate;
+	}
+
+	public String getPaymentParty() {
+		return paymentParty;
+	}
+
+	public void setPaymentParty(String paymentParty) {
+		this.paymentParty = paymentParty;
 	}
 
 	@Override
@@ -398,6 +407,12 @@ public class ContractPayment implements Serializable, BaseEntity {
 				return false;
 		} else if (!updateTime.equals(other.updateTime))
 			return false;
+		if (paymentParty == null) {
+			if (other.paymentParty != null)
+				return false;
+		} else if (!paymentParty.equals(other.paymentParty))
+			return false;
+		
 		return true;
 	}
 
