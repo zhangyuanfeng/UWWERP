@@ -14,7 +14,7 @@ import com.vaadin.ui.Button;
 @SuppressWarnings("serial")
 public class ConfirmButton extends Button {
 
-	private String info = StringConstants.COMFIRM_INFO;
+	private String info = StringConstants.CONFIRM_INFO;
 
 	public ConfirmButton() {
 		super();

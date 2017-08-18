@@ -46,6 +46,7 @@ import com.bpt.service.ContractShipmentEventService;
 import com.bpt.service.FileTemplateService;
 import com.bpt.service.PortService;
 import com.bpt.service.ResourceComponentService;
+import com.bpt.ui.component.ConfirmButton;
 import com.bpt.ui.component.ERPPanel;
 import com.bpt.ui.view.physical.Contract.Event.ResourceInfoCard;
 import com.bpt.ui.view.physical.Contract.MainDetail.template.ContractExcelTemplate;
@@ -532,7 +533,7 @@ public class LoadingQuantityCard extends CustomComponent implements LadingbillSe
 			@Override
 			public Object generateCell(Table source, Object itemId, Object columnId) {
 				BLResourceMapping mapping = (BLResourceMapping) itemId;
-				Button deleteLadingbill = new Button("Delete");
+				ConfirmButton deleteLadingbill = new ConfirmButton(StringConstants.DELETE, StringConstants.CONFIRM_DELETE);
 				deleteLadingbill.addClickListener(e -> {
 					deleteLadingbill(mapping);
 				});
@@ -745,8 +746,8 @@ public class LoadingQuantityCard extends CustomComponent implements LadingbillSe
 						new StreamResource(context.getBean(FtpSource.class, newName), oldname));
 				fileDownloader.extend(downloadButton);
 
-				// Delete Button
-				Button deleteBtn = new Button(FontAwesome.TRASH_O);
+				
+				ConfirmButton deleteBtn = new ConfirmButton(FontAwesome.TRASH_O, StringConstants.CONFIRM_DELETE);
 				deleteBtn.addClickListener(e -> {
 					// 删除
 					if (contractEventFile.getId() != null) {

@@ -163,7 +163,7 @@ public class MarketElementTmpSearch extends CustomComponent {
 			}
 		});
 
-		ConfirmButton AgreeBtn = new ConfirmButton("Batch Agree", StringConstants.COMFIRM_AGREE);
+		ConfirmButton AgreeBtn = new ConfirmButton("Batch Agree", StringConstants.CONFIRM_AGREE);
 		mainLayout.addComponent(AgreeBtn);
 
 		AgreeBtn.addStyleName("erp-btn erp-primary erp-pull-right");
@@ -193,7 +193,7 @@ public class MarketElementTmpSearch extends CustomComponent {
 			refreshTable(selectedMap);
 		});
 
-		ConfirmButton RejectBtn = new ConfirmButton("Batch Reject", StringConstants.COMFIRM_REJECT);
+		ConfirmButton RejectBtn = new ConfirmButton("Batch Reject", StringConstants.CONFIRM_REJECT);
 		mainLayout.addComponent(RejectBtn);
 
 		RejectBtn.addStyleName("erp-btn erp-primary erp-pull-right");
@@ -348,7 +348,7 @@ public class MarketElementTmpSearch extends CustomComponent {
 						} else if (cp.equals("Action")) {
 							HorizontalLayout operationLayout = new HorizontalLayout();
 
-							ConfirmButton AgreeBtn = new ConfirmButton("Agree", StringConstants.COMFIRM_AGREE);
+							ConfirmButton AgreeBtn = new ConfirmButton("Agree", StringConstants.CONFIRM_AGREE);
 							operationLayout.addComponent(AgreeBtn);
 
 							AgreeBtn.addStyleName("link erp-txt-blue");
@@ -369,7 +369,7 @@ public class MarketElementTmpSearch extends CustomComponent {
 
 							});
 
-							ConfirmButton RejectBtn = new ConfirmButton("Reject", StringConstants.COMFIRM_REJECT);
+							ConfirmButton RejectBtn = new ConfirmButton("Reject", StringConstants.CONFIRM_REJECT);
 							operationLayout.addComponent(RejectBtn);
 
 							RejectBtn.addStyleName("link erp-txt-blue");

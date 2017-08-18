@@ -25,10 +25,8 @@ import com.bpt.service.ContractInvoiceService;
 import com.bpt.service.ItemService;
 import com.bpt.service.NoticeDebetDetailService;
 import com.bpt.service.NoticeDebetService;
-import com.bpt.service.UserService;
-import com.bpt.ui.component.MessageBox;
+import com.bpt.ui.component.ConfirmButton;
 import com.bpt.util.NotificationUtil;
-import com.bpt.util.NumberUtils;
 import com.constant.ItemConstants;
 import com.constant.ItemEnum;
 import com.constant.StringConstants;
@@ -67,8 +65,6 @@ public class AddNoticeDebetWindow extends Window {
 	private Button addInvoiceBtn;
 	private BeanItemContainer<Item> typeContainer;
 	private BeanItemContainer<Company> companyContainer;
-	private BeanItemContainer<User> usercontainer;
-
 	private Table infoTable;
 	private int j = 1;
 	private List<NoticeDebetDetail> noticeDebetDetailList;
@@ -77,8 +73,6 @@ public class AddNoticeDebetWindow extends Window {
 	private ItemService itemService;
 	@Autowired
 	private CompanyService companyService;
-	@Autowired
-	private UserService userService;
 	@Autowired
 	private ApplicationContext context;
 	@Autowired
@@ -217,7 +211,7 @@ public class AddNoticeDebetWindow extends Window {
 			Label amount = new Label(noticeDebetDetail.getContractInvoice().getAmount().toString());
 			Label currency = new Label(noticeDebetDetail.getContractInvoice().getCurrency().getName());
 
-			Button remove = new Button(StringConstants.Remove);
+			ConfirmButton remove = new ConfirmButton(StringConstants.Remove, StringConstants.DELETE);
 			remove.addClickListener(new RowDeleteListener(new Integer(j)));
 
 			Object[] linesTypical = new Object[7];
@@ -274,23 +268,8 @@ public class AddNoticeDebetWindow extends Window {
 		}
 
 		public void buttonClick(ClickEvent event) {
-			UI.getCurrent().addWindow(deleteInvoiceMessageBox(rowId));
-		}
-	}
-
-	public MessageBox deleteInvoiceMessageBox(Object rowId) {
-		// Invoice删除提示框
-		MessageBox box = new MessageBox();
-		box.setBtnDeleteIcon();
-		box.setInfo("Are you sure you want to delete？");
-		box.setYesBtnEvent(e -> {
-			box.close();
 			deleteInvoice(rowId);
-		});
-		box.setNoBtnEvent(e -> {
-			box.close();
-		});
-		return box;
+		}
 	}
 
 	// Invoice删除方法
@@ -341,7 +320,7 @@ public class AddNoticeDebetWindow extends Window {
 		List<NoticeDebetDetail> noticeDebetDetailList = new ArrayList<NoticeDebetDetail>();
 
 		String companyName = "";
-		BigDecimal totalAmount = new BigDecimal("0.0"); // 用来存放总的金额
+		new BigDecimal("0.0");
 
 		for (Iterator ids = infoTable.getItemIds().iterator(); ids.hasNext();) {
 			int iid = (Integer) ids.next();
@@ -479,8 +458,8 @@ public class AddNoticeDebetWindow extends Window {
 		amountLabel.addStyleName("erp-form-label");
 		infoGrid.addComponent(amountLabel, 2, 1);
 		amountValue = new TextField();
-		amountValue.addValidator(
-				new RegexpValidator("^[-+]?[0-9]+(.\\d{0,3})?$", "The Amount is a BigDecimal and has 1-3 decimal places."));
+		amountValue.addValidator(new RegexpValidator("^[-+]?[0-9]+(.\\d{0,3})?$",
+				"The Amount is a BigDecimal and has 1-3 decimal places."));
 		amountValue.setRequired(true);
 		amountValue.setRequiredError(StringConstants.AMOUNT_CAN_NOT_BE_NULL);
 		amountValue.setEnabled(false);

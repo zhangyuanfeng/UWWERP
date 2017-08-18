@@ -13,7 +13,6 @@ import com.bpt.entity.User;
 import com.bpt.service.ContractStatusService;
 import com.bpt.service.LongTermContractSearchService;
 import com.bpt.service.LongTermContractService;
-import com.bpt.ui.component.MessageBox;
 import com.bpt.ui.view.BaseView;
 import com.bpt.ui.view.physical.PhysicalView;
 import com.bpt.ui.view.physical.longTermContract.detail.LongTermContractAddView;
@@ -221,21 +220,6 @@ public class LongTermContractView extends CustomComponent implements BaseView {
 		return table;
 	}
 
-	public MessageBox buildDeleteOfferMessageBox(LongTermContractResponse longTermContractResponse) {
-		// Offer删除提示框
-		MessageBox box = new MessageBox();
-		box.setBtnDeleteIcon();
-		box.setInfo("Are you sure you want to delete？");
-		box.setYesBtnEvent(e -> {
-			box.close();
-			// 删除
-			deleteLongTermContract(longTermContractResponse);
-		});
-		box.setNoBtnEvent(e -> {
-			box.close();
-		});
-		return box;
-	}
 
 	public void deleteLongTermContract(LongTermContractResponse longTermContractResponse) {
 

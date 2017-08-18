@@ -151,7 +151,7 @@ public class NoticeDebetSearch extends CustomComponent {
 					UI.getCurrent().addWindow(window);
 				});
 
-				ConfirmButton deletedBtn = new ConfirmButton(StringConstants.DELETE, StringConstants.COMFIRM_DELETE);
+				ConfirmButton deletedBtn = new ConfirmButton(StringConstants.DELETE, StringConstants.CONFIRM_DELETE);
 				deletedBtn.addStyleName("link erp-txt-blue");
 				btnLayout.addComponent(deletedBtn);
 				deletedBtn.addClickListener(e -> {

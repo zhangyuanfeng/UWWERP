@@ -458,7 +458,6 @@ public class IntentionApproveView extends CustomComponent {
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
 				ContractEventFile contractEventFile = (ContractEventFile) itemId;
 				HorizontalLayout operationLayout = new HorizontalLayout();
-				// Download Button
 				Button downloadButton = new Button(FontAwesome.DOWNLOAD);
 				String oldname = contractEventFile.getFileName();
 				String newName = contractEventFile.getFileLocation();

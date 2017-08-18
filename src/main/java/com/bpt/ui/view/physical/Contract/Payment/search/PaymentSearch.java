@@ -20,8 +20,8 @@ import com.bpt.entity.Item;
 import com.bpt.service.ContractPaymentService;
 import com.bpt.service.ItemService;
 import com.bpt.service.PaymentSearchService;
+import com.bpt.ui.component.ConfirmButton;
 import com.bpt.ui.component.ErpPagedFilterTable;
-import com.bpt.ui.component.MessageBox;
 import com.bpt.ui.view.physical.Contract.Payment.AddContractPaymentWindow;
 import com.bpt.ui.view.physical.Contract.Payment.BrowsePaymentWindow;
 import com.bpt.ui.view.physical.Contract.Payment.PaymentDecorator;
@@ -40,8 +40,6 @@ import com.vaadin.server.FontAwesome;
 import com.vaadin.server.StreamResource;
 import com.vaadin.ui.Alignment;
 import com.vaadin.ui.Button;
-import com.vaadin.ui.Button.ClickEvent;
-import com.vaadin.ui.Button.ClickListener;
 import com.vaadin.ui.CssLayout;
 import com.vaadin.ui.CustomComponent;
 import com.vaadin.ui.CustomTable;
@@ -276,17 +274,8 @@ public class PaymentSearch extends CustomComponent {
 				if (paymentResponse.getStatusId() != null
 						&& paymentResponse.getStatusId() == ItemConstants.ITEM_APPROVED
 						&& paymentResponse.getPaymentRoleId()==ItemConstants.ITEM_PAYMENT_ROLE_CREDIT) {
-					Button cancelButton = new Button(StringConstants.Cancel);
+					ConfirmButton cancelButton = new ConfirmButton(StringConstants.Cancel, StringConstants.CONFIRM_CANCEL);
 					cancelButton.addClickListener(e -> {
-						// Cancel消息提示框
-						MessageBox box = new MessageBox();
-						box.setBtnConfirmIcon();
-						box.setInfo("Do You Want to Cancel this Payment?");
-						box.setYesBtnEvent(new ClickListener() {
-							@Override
-							public void buttonClick(ClickEvent event) {
-								// 保存的提示确认框
-								box.close();
 								if(paymentResponse.getPaymentId()==null){
 									NotificationUtil
 									.error("PaymentId is null.");
@@ -305,15 +294,6 @@ public class PaymentSearch extends CustomComponent {
 									
 									refresh(item);
 								}
-							}
-						});
-						box.setNoBtnEvent(new ClickListener() {
-							@Override
-							public void buttonClick(ClickEvent event) {
-								box.close();
-							}
-						});
-						UI.getCurrent().addWindow(box);
 					});
 					cancelButton.setStyleName("link erp-txt-blue");
 					operationLayout.addComponents(cancelButton);

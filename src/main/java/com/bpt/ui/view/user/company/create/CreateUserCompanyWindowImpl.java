@@ -190,7 +190,7 @@ public class CreateUserCompanyWindowImpl extends Window implements CreateUserCom
 
 				HorizontalLayout operationLayout = new HorizontalLayout();
 
-				ConfirmButton deleteButton = new ConfirmButton(StringConstants.DELETE, StringConstants.COMFIRM_DELETE);
+				ConfirmButton deleteButton = new ConfirmButton(StringConstants.DELETE, StringConstants.CONFIRM_DELETE);
 				operationLayout.addComponents(deleteButton);
 				deleteButton.setStyleName("link");
 				deleteButton.addClickListener(e -> {

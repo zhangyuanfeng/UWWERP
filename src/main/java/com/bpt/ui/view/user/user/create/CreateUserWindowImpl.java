@@ -11,6 +11,7 @@ import org.springframework.stereotype.Component;
 
 import com.bpt.entity.User;
 import com.bpt.entity.UserMemeber;
+import com.bpt.ui.component.ConfirmButton;
 import com.bpt.ui.view.user.user.query.QueryUserViewImpl;
 import com.bpt.ui.view.user.user.team.AfterEditUserMemeber;
 import com.bpt.ui.view.user.user.team.AfterSelectTeam;
@@ -420,7 +421,7 @@ public class CreateUserWindowImpl extends Window implements CreateUserWindow {
 					UI.getCurrent().addWindow(editUserMemeberWindow);
 				});
 
-				Button deleteButton = new Button(StringConstants.DELETE);
+				ConfirmButton deleteButton = new ConfirmButton(StringConstants.DELETE, StringConstants.CONFIRM_DELETE);
 				operationLayout.addComponents(deleteButton);
 				deleteButton.setStyleName("link");
 				deleteButton.addClickListener(e -> {

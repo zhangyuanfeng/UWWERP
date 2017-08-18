@@ -29,6 +29,7 @@ import com.bpt.service.ContractPaymentDetailService;
 import com.bpt.service.ContractPaymentService;
 import com.bpt.service.ContractService;
 import com.bpt.service.ContractresourceService;
+import com.bpt.ui.component.ConfirmButton;
 import com.bpt.util.NotificationUtil;
 import com.bpt.util.NumberUtils;
 import com.constant.ItemConstants;
@@ -356,7 +357,7 @@ public class ConfirmPaymentWindow extends Window implements InvoiceSelect{
 				});
 				Label invoiceId = new Label(paymentDetail.getContractInvoice().getId().toString());
 
-				Button remove = new Button(StringConstants.Remove);
+				ConfirmButton remove = new ConfirmButton(StringConstants.DELETE, StringConstants.CONFIRM_DELETE);
 				remove.addClickListener(new RowDeleteListener(new Integer(j)));
 
 				Object[] linesTypical = new Object[10];

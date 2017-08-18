@@ -29,10 +29,9 @@ import com.bpt.service.ItemService;
 import com.bpt.service.LCResourceService;
 import com.bpt.service.PriceIndexService;
 import com.bpt.service.ResourceComponentService;
-import com.bpt.ui.component.MessageBox;
+import com.bpt.ui.component.ConfirmButton;
 import com.bpt.util.FormatUtil;
 import com.bpt.util.NotificationUtil;
-import com.bpt.util.NumberUtils;
 import com.bpt.util.ObjectUtils;
 import com.bpt.util.StringUtils;
 import com.bpt.util.calculate.ExpressionCalculateService;
@@ -43,7 +42,6 @@ import com.vaadin.data.validator.RegexpValidator;
 import com.vaadin.data.validator.StringLengthValidator;
 import com.vaadin.ui.AbstractSelect.ItemCaptionMode;
 import com.vaadin.ui.Alignment;
-import com.vaadin.ui.Button;
 import com.vaadin.ui.ComboBox;
 import com.vaadin.ui.CssLayout;
 import com.vaadin.ui.CustomComponent;
@@ -51,7 +49,6 @@ import com.vaadin.ui.GridLayout;
 import com.vaadin.ui.HorizontalLayout;
 import com.vaadin.ui.Label;
 import com.vaadin.ui.TextField;
-import com.vaadin.ui.UI;
 import com.vaadin.ui.VerticalLayout;
 
 @SuppressWarnings("serial")
@@ -167,13 +164,12 @@ public class ResourceCard extends CustomComponent {
 		btLayout.setWidth("100%");
 		btLayout.addStyleName("erp-pull-right");
 
-		Button RemoveButton = new Button(StringConstants.Remove);
+		ConfirmButton RemoveButton = new ConfirmButton(StringConstants.DELETE, StringConstants.CONFIRM_DELETE);
 		btLayout.addComponent(RemoveButton);
 		RemoveButton.addStyleName("erp-btn erp-primary");
 		RemoveButton.addStyleName("erp-fs-14 erp-pull-right erp-mr-10");
 		RemoveButton.addClickListener(e -> {
-			// 调用删除提示
-			UI.getCurrent().addWindow(buildCommitMessageBox());
+			resourceCardRefresh.refreshCards(this);
 		});
 
 		setCompositionRoot(cardStyle);
@@ -270,15 +266,15 @@ public class ResourceCard extends CustomComponent {
 		Label totalamount = new Label(StringConstants.Total_Amount);
 		totalamountValue = new Label();
 
-		
 		priceValue.addValueChangeListener(e -> {
 			try {
 				priceValue.validate();
 
-	        	
-	        	if (!StringUtils.isTrimEmpty(qtyValue.getValue()) && !StringUtils.isTrimEmpty(priceValue.getValue())&&moisture!=null) {
-					if((qtyValue.getValue().matches("^[-+]?[0-9]+(.\\d{0,8})?"))){
-						BigDecimal newtotalAmount = CountAmount(new BigDecimal(priceValue.getValue()), new BigDecimal(qtyValue.getValue()), uintSettlement);
+				if (!StringUtils.isTrimEmpty(qtyValue.getValue()) && !StringUtils.isTrimEmpty(priceValue.getValue())
+						&& moisture != null) {
+					if ((qtyValue.getValue().matches("^[-+]?[0-9]+(.\\d{0,8})?"))) {
+						BigDecimal newtotalAmount = CountAmount(new BigDecimal(priceValue.getValue()),
+								new BigDecimal(qtyValue.getValue()), uintSettlement);
 						totalamountValue.setValue(FormatUtil.formatBigDecimal(newtotalAmount));
 					} else {
 						NotificationUtil.error("Quantity must be a decimal up to eight places precision");
@@ -298,11 +294,12 @@ public class ResourceCard extends CustomComponent {
 			try {
 				qtyValue.validate();
 
-				
-				if (!StringUtils.isTrimEmpty(priceValue.getValue()) && !StringUtils.isTrimEmpty(qtyValue.getValue())&&moisture!=null) {
-					if((priceValue.getValue().matches("^[-+]?[0-9]+(.\\d{0,8})?"))){
+				if (!StringUtils.isTrimEmpty(priceValue.getValue()) && !StringUtils.isTrimEmpty(qtyValue.getValue())
+						&& moisture != null) {
+					if ((priceValue.getValue().matches("^[-+]?[0-9]+(.\\d{0,8})?"))) {
 
-						BigDecimal newtotalAmount = CountAmount(new BigDecimal(priceValue.getValue()), new BigDecimal(qtyValue.getValue()), uintSettlement);
+						BigDecimal newtotalAmount = CountAmount(new BigDecimal(priceValue.getValue()),
+								new BigDecimal(qtyValue.getValue()), uintSettlement);
 						totalamountValue.setValue(FormatUtil.formatBigDecimal(newtotalAmount));
 
 					} else {
@@ -471,9 +468,11 @@ public class ResourceCard extends CustomComponent {
 			provisionalparameterPeriod.select("Contract Value");
 			qtyValue.setValue(balQtyValue.getValue());
 
-			BigDecimal tolerancePlus = resource.getTolerancePlus() == null ? new BigDecimal("0") : resource.getTolerancePlus();
+			BigDecimal tolerancePlus = resource.getTolerancePlus() == null ? new BigDecimal("0")
+					: resource.getTolerancePlus();
 			positive.setValue(format.format(tolerancePlus));
-			BigDecimal toleranceMinus = resource.getToleranceMinus() == null ? new BigDecimal("0")  : resource.getToleranceMinus();
+			BigDecimal toleranceMinus = resource.getToleranceMinus() == null ? new BigDecimal("0")
+					: resource.getToleranceMinus();
 			negative.setValue(format.format(toleranceMinus));
 
 			BigDecimal price = new BigDecimal(priceValue.getValue());
@@ -604,9 +603,9 @@ public class ResourceCard extends CustomComponent {
 
 		balQtyValue.setValue(qtyFormat.format(bal));
 
-		//qtyValue.setValue(balQtyValue.getValue());
+		// qtyValue.setValue(balQtyValue.getValue());
 		qtyValue.setValue(lcResourceMapping.getQunatity().toString());
-		
+
 		/*
 		 * if(lcResourceMapping.getQunatity()!=null &&
 		 * !lcResourceMapping.equals("")){
@@ -625,7 +624,8 @@ public class ResourceCard extends CustomComponent {
 
 		moistureValue.setValue(priceFormat.format(m));
 
-		BigDecimal p = lcResourceMapping.getProvisionalPrice() == null ? new BigDecimal("0") : lcResourceMapping.getProvisionalPrice();
+		BigDecimal p = lcResourceMapping.getProvisionalPrice() == null ? new BigDecimal("0")
+				: lcResourceMapping.getProvisionalPrice();
 		priceValue.setValue(priceFormat.format(p));
 
 		contractRefValue.setValue(resource.getContract().getContractId());
@@ -681,7 +681,7 @@ public class ResourceCard extends CustomComponent {
 			if (!provisionalQuantityPeriod.getValue().equals("Contract Value")) {
 				BigDecimal totalBLQty = bLResourceMappingService.getLoadTotalQty(resourceItem);
 
-				WMTamount = (totalBLQty == null ?new BigDecimal("0") : totalBLQty);
+				WMTamount = (totalBLQty == null ? new BigDecimal("0") : totalBLQty);
 			}
 		}
 
@@ -711,11 +711,12 @@ public class ResourceCard extends CustomComponent {
 					if (resourceComponent != null) {
 						if (uomType.startsWith("WMT")) {
 							amount = WMTamount;
-						}else if (uomType.startsWith("BL")) {
+						} else if (uomType.startsWith("BL")) {
 							amount = bLResourceMappingService.getLoadTotalQty(resourceItem);
-							if(amount.compareTo(new BigDecimal("0"))<=0){
+							if (amount.compareTo(new BigDecimal("0")) <= 0) {
 								ResourceComponent resourceContractComponent = resourceComponentService
-										.findByContractresourceAndComponentNameAndPriceComponent(resourceItem, "Contract Value", priceIndex);
+										.findByContractresourceAndComponentNameAndPriceComponent(resourceItem,
+												"Contract Value", priceIndex);
 								amount = resourceContractComponent.getValue();
 							}
 						} else {
@@ -738,10 +739,7 @@ public class ResourceCard extends CustomComponent {
 					}
 				}
 
-				totalamount = price.multiply(amount).multiply(unit)
-						.setScale(precision, BigDecimal.ROUND_HALF_UP);
-
-				
+				totalamount = price.multiply(amount).multiply(unit).setScale(precision, BigDecimal.ROUND_HALF_UP);
 
 				totalValue = totalValue.add(totalamount);
 			}
@@ -814,20 +812,6 @@ public class ResourceCard extends CustomComponent {
 		return amount;
 	}
 
-	private MessageBox buildCommitMessageBox() {
-		MessageBox box = new MessageBox();
-		box.setBtnConfirmIcon();
-		box.setInfo("Are you sure you want to delete ?");
-		box.setYesBtnEvent(e -> {
-			box.close();
-			resourceCardRefresh.refreshCards(this);
-		});
-		box.setNoBtnEvent(e -> {
-			box.close();
-		});
-		return box;
-	}
-
 	public Contractresource getResource() {
 		return resource;
 	}
@@ -861,15 +845,15 @@ public class ResourceCard extends CustomComponent {
 	public LcResourceMapping getLcResourceMapping() {
 		LcResourceMapping LCDetail = new LcResourceMapping();
 
-		LCDetail.setProvisionalPrice(new BigDecimal(priceValue.getValue().replace(",","")));
-		LCDetail.setMoisture(new BigDecimal(moistureValue.getValue().replace(",","")));
-		LCDetail.setQunatity(new BigDecimal(qtyValue.getValue().replace(",","")));
-		LCDetail.setPositiveTolerance(new BigDecimal(positive.getValue().replace(",","")));
-		LCDetail.setNegativeTolerance(new BigDecimal(negative.getValue().replace(",","")));
+		LCDetail.setProvisionalPrice(new BigDecimal(priceValue.getValue().replace(",", "")));
+		LCDetail.setMoisture(new BigDecimal(moistureValue.getValue().replace(",", "")));
+		LCDetail.setQunatity(new BigDecimal(qtyValue.getValue().replace(",", "")));
+		LCDetail.setPositiveTolerance(new BigDecimal(positive.getValue().replace(",", "")));
+		LCDetail.setNegativeTolerance(new BigDecimal(negative.getValue().replace(",", "")));
 		LCDetail.setResource(resource);
 		LCDetail.setProvisionalPriceCalculation(ppCalculationValue.getValue());
 
-		LCDetail.setAmount(new BigDecimal(totalamountValue.getValue().replace(",","")));
+		LCDetail.setAmount(new BigDecimal(totalamountValue.getValue().replace(",", "")));
 
 		return LCDetail;
 	}

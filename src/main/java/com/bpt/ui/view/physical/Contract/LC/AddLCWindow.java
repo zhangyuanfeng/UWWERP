@@ -41,12 +41,8 @@ import com.bpt.service.ItemService;
 import com.bpt.service.LCResourceService;
 import com.bpt.service.LCService;
 import com.bpt.service.PlaceService;
-import com.bpt.ui.component.MessageBox;
+import com.bpt.ui.component.ConfirmButton;
 import com.bpt.ui.view.physical.Contract.BrowContractDetailWindow;
-import com.bpt.ui.view.physical.Contract.LC.template.ImportApproval;
-import com.bpt.ui.view.physical.Contract.LC.template.LCApplication;
-import com.bpt.ui.view.physical.Contract.LC.template.LCExcelTemplate;
-import com.bpt.ui.view.physical.Contract.LC.template.WordTemplate;
 import com.bpt.util.EnumUtil;
 import com.bpt.util.FtpFileReceiver;
 import com.bpt.util.NotificationUtil;
@@ -139,8 +135,8 @@ public class AddLCWindow extends Window implements AddLC {
 	private Button save;
 	private Button submit;
 	private Button resubmit;
-	private Button cancel;
-	private Button saveApproved;
+	private ConfirmButton cancel;
+	private ConfirmButton saveApproved;
 
 	private ItemService itemService;
 
@@ -177,7 +173,7 @@ public class AddLCWindow extends Window implements AddLC {
 
 	@Autowired
 	private TaskService taskService;
-	
+
 	@Autowired
 	private EnumUtil eu;
 
@@ -207,11 +203,11 @@ public class AddLCWindow extends Window implements AddLC {
 		taskService = context.getBean(TaskService.class);
 
 		contractEventFileService = context.getBean(ContractEventFileService.class);
-		
+
 		contractShipmentEventService = context.getBean(ContractShipmentEventService.class);
-		
+
 		eu = context.getBean(EnumUtil.class);
-		
+
 		// priceComponentService = context.getBean(PriceComponentService.class);
 		// resourceComponentService =
 		// context.getBean(ResourceComponentService.class);
@@ -1000,7 +996,6 @@ public class AddLCWindow extends Window implements AddLC {
 		VerticalLayout tableLayout = buildFile();
 		mainLayout.addComponents(tableLayout);
 
-
 		// 提交
 		HorizontalLayout ActionLayout = new HorizontalLayout();
 		ActionLayout.addStyleName("erp-mb-15");
@@ -1016,10 +1011,10 @@ public class AddLCWindow extends Window implements AddLC {
 		resubmit = new Button(StringConstants.Resubmit_LC);
 		resubmit.addStyleName("erp-btn erp-dark erp-mr-5");
 
-		cancel = new Button(StringConstants.Delete_LC);
+		cancel = new ConfirmButton(StringConstants.CANCEL, StringConstants.CONFIRM_CANCEL);
 		cancel.addStyleName("erp-btn erp-secondary");
 
-		saveApproved = new Button(StringConstants.SAVE);
+		saveApproved = new ConfirmButton(StringConstants.SAVE, StringConstants.CONFIRM_CONFIRM);
 		saveApproved.addStyleName("erp-btn erp-dark erp-mr-5");
 
 		ActionLayout.addComponent(save);
@@ -1060,7 +1055,7 @@ public class AddLCWindow extends Window implements AddLC {
 					// 进口不填，出口默认为advising bank，允许修改
 					NegotiatingBankValue.setValue(null);
 					NegotiatingBankValue.setEnabled(false);
-			
+
 					LCReferenceValue.setEnabled(false);
 					LCDescValue.setEnabled(false);
 					IssuingBankValue.setEnabled(false);
@@ -1079,7 +1074,7 @@ public class AddLCWindow extends Window implements AddLC {
 
 					// 进口不填，出口默认为advising bank，允许修改
 					NegotiatingBankValue.setEnabled(true);
-					
+
 					LCReferenceValue.setEnabled(true);
 					LCDescValue.setEnabled(true);
 					IssuingBankValue.setEnabled(true);
@@ -1115,7 +1110,7 @@ public class AddLCWindow extends Window implements AddLC {
 			save.setEnabled(false);
 
 			saveData();
-			
+
 			Item lcstatus = new Item();
 			lcstatus.setId(ItemConstants.ITEM_LC_DRAFT);
 			lc.setStatus(lcstatus);
@@ -1182,7 +1177,31 @@ public class AddLCWindow extends Window implements AddLC {
 		});
 
 		cancel.addClickListener(e -> {
-			LCCancelMessagBox();
+			List<Task> taskList = taskService.createTaskQuery().processVariableValueEquals("eventType", "LC")
+					.processVariableValueEquals("eventId", new Integer(lc.getId()).toString()).list();
+			for (Task task : taskList) {
+				Map<String, String> processInsteanceVariables = new HashMap<>();
+				processInsteanceVariables.put("RejectedAction", "Delete");
+				taskService.setVariables(task.getId(), processInsteanceVariables);
+				taskService.setAssignee(task.getId(), getCurrentUser().getUserid());
+				taskService.complete(task.getId());
+			}
+
+			ProcessDefinition processDefintition = repositoryService.createProcessDefinitionQuery()
+					.processDefinitionKey("LCConfirm").latestVersion().singleResult();
+			if (taskList.size() == 0) {
+				Map<String, String> variables = new HashMap<String, String>();
+				variables.put("costCenter", contract.getCostCenter().getCostCenterCode());
+				variables.put("eventType", "LC");
+				variables.put("eventAction", "Delete");
+				variables.put("eventUser", getCurrentUser().getUserid());
+				variables.put("eventId", new Integer(lc.getId()).toString());
+
+				ProcessInstance processInstance = formService.submitStartFormData(processDefintition.getId(),
+						variables);
+			}
+
+			commitAfter();
 		});
 
 		saveApproved.addClickListener((e) -> {
@@ -1193,7 +1212,7 @@ public class AddLCWindow extends Window implements AddLC {
 				return;
 			}
 
-			lc.setEditTimes(lc.getEditTimes()+1);
+			lc.setEditTimes(lc.getEditTimes() + 1);
 			saveData();
 
 			commitAfter();
@@ -1264,9 +1283,9 @@ public class AddLCWindow extends Window implements AddLC {
 		lc.setPartialShipmentAllowed((String) PartialShipmentAllowedValue.getValue());
 		lc.setTranshipmentAllowed((String) TranshipmentAllowedValue.getValue());
 		lc.setLcAmountCalculation(LCAmountCalculationValue.getValue());
-		
+
 		if (!AnnualInterestRateValue.getValue().isEmpty())
-			lc.setAnnualInterestRate(new BigDecimal(AnnualInterestRateValue.getValue().replace(",","" )));
+			lc.setAnnualInterestRate(new BigDecimal(AnnualInterestRateValue.getValue().replace(",", "")));
 		lc.setLcReference(LCReferenceValue.getValue());
 		lc.setLcShortDesc(LCDescValue.getValue());
 		lc.setLatestShipmentDate(LatestShipmentDateValue.getValue());
@@ -1289,9 +1308,9 @@ public class AddLCWindow extends Window implements AddLC {
 			if (contract == null && lcresource.getResource() != null && lcresource.getResource().getContract() != null)
 				contract = lcresource.getResource().getContract();
 		}
-		
-		ContractShipmentEvent contractShipmentEvent = 
-				contractShipmentEventService.findByContractAndEventName(contract, "Contract Create");
+
+		ContractShipmentEvent contractShipmentEvent = contractShipmentEventService.findByContractAndEventName(contract,
+				"Contract Create");
 
 		// 上传的文件设置event_link_id的值
 		for (ContractEventFile contractEventFile : contractEventFileList) {
@@ -1301,47 +1320,7 @@ public class AddLCWindow extends Window implements AddLC {
 		}
 	}
 
-	public void LCCancelMessagBox() {
-		// 消息提示框
-		MessageBox box = new MessageBox();
-		box.setBtnConfirmIcon();
-		box.setInfo("Do You Want to Cancel this LC?");
-		box.setYesBtnEvent(e -> {
-			// 保存的提示确认框
-			box.close();
 
-			List<Task> taskList = taskService.createTaskQuery().processVariableValueEquals("eventType", "LC")
-					.processVariableValueEquals("eventId", new Integer(lc.getId()).toString()).list();
-			for (Task task : taskList) {
-				Map<String, String> processInsteanceVariables = new HashMap<>();
-				processInsteanceVariables.put("RejectedAction", "Delete");
-				taskService.setVariables(task.getId(), processInsteanceVariables);
-				taskService.setAssignee(task.getId(), getCurrentUser().getUserid());
-				taskService.complete(task.getId());
-			}
-
-			ProcessDefinition processDefintition = repositoryService.createProcessDefinitionQuery()
-					.processDefinitionKey("LCConfirm").latestVersion().singleResult();
-			if (taskList.size() == 0) {
-				Map<String, String> variables = new HashMap<String, String>();
-				variables.put("costCenter", contract.getCostCenter().getCostCenterCode());
-				variables.put("eventType", "LC");
-				variables.put("eventAction", "Delete");
-				variables.put("eventUser", getCurrentUser().getUserid());
-				variables.put("eventId", new Integer(lc.getId()).toString());
-
-				ProcessInstance processInstance = formService.submitStartFormData(processDefintition.getId(),
-						variables);
-			}
-
-			commitAfter();
-
-		});
-		box.setNoBtnEvent(e -> {
-			box.close();
-		});
-		UI.getCurrent().addWindow(box);
-	}
 
 	private Table buildTable() {
 		table = new Table();
@@ -1364,12 +1343,12 @@ public class AddLCWindow extends Window implements AddLC {
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
 				LcResourceMapping elementData = (LcResourceMapping) itemId;
 				Button btn = new Button(elementData.getResource().getResourceRef());
-		    	btn.addStyleName("link erp-txt-blue");
-		    	btn.addClickListener((e)->{
-		    		BrowContractDetailWindow window = context.getBean(BrowContractDetailWindow.class);
-					window.initBrowseData(elementData.getResource().getContract());					
+				btn.addStyleName("link erp-txt-blue");
+				btn.addClickListener((e) -> {
+					BrowContractDetailWindow window = context.getBean(BrowContractDetailWindow.class);
+					window.initBrowseData(elementData.getResource().getContract());
 					UI.getCurrent().addWindow(window);
-		    	});
+				});
 				return btn;
 			}
 		});
@@ -1395,10 +1374,10 @@ public class AddLCWindow extends Window implements AddLC {
 					sb.append(df.format(elementData.getQunatity()));
 				else
 					sb.append("0.00");
-				
+
 				if (elementData.getPositiveTolerance() != null)
-					sb.append(" ").append("+").append(NumberUtils.bigDecimalToString(elementData.getPositiveTolerance()))
-							.append("%");
+					sb.append(" ").append("+")
+							.append(NumberUtils.bigDecimalToString(elementData.getPositiveTolerance())).append("%");
 				if (elementData.getNegativeTolerance() != null)
 					sb.append(elementData.getPositiveTolerance() == null ? " " : "/").append("-")
 							.append(NumberUtils.bigDecimalToString(elementData.getNegativeTolerance())).append("%");
@@ -1509,7 +1488,7 @@ public class AddLCWindow extends Window implements AddLC {
 	// 初始化数据
 	public void initDate(Contract contract) {
 		this.contract = contract;
-		
+
 		save.setVisible(true);
 		submit.setVisible(true);
 		resubmit.setVisible(false);
@@ -1651,7 +1630,7 @@ public class AddLCWindow extends Window implements AddLC {
 			cancel.setVisible(false);
 			saveApproved.setVisible(false);
 		}
-		
+
 	}
 
 	// 提交后关闭
@@ -1817,10 +1796,9 @@ public class AddLCWindow extends Window implements AddLC {
 				fileDownloader.extend(downloadButton);
 
 				// Delete Button
-				Button deleteBtn = new Button(FontAwesome.TRASH_O);
+				ConfirmButton deleteBtn = new ConfirmButton(FontAwesome.TRASH_O, StringConstants.CONFIRM_DELETE);
 				deleteBtn.addClickListener(e -> {
-					// 删除的弹窗
-					UI.getCurrent().addWindow(buildDeleteFileMessageBox(contractEventFile));
+					deleteFile(contractEventFile);
 				});
 				operationLayout.addComponents(downloadButton, deleteBtn);
 
@@ -1839,7 +1817,7 @@ public class AddLCWindow extends Window implements AddLC {
 		upload.addSucceededListener(new SucceededListener() {
 			@Override
 			public void uploadSucceeded(SucceededEvent event) {
-				
+
 				// create object
 				ContractEventFile contractEventFile = new ContractEventFile();
 				contractEventFile.setFileName(receiver.getOldName());
@@ -1860,20 +1838,6 @@ public class AddLCWindow extends Window implements AddLC {
 		});
 		return filelayout;
 
-	}
-
-	public MessageBox buildDeleteFileMessageBox(ContractEventFile contractEventFile) {
-		MessageBox box = new MessageBox();
-		box.setBtnDeleteIcon();
-		box.setInfo("Are you sure you want to delete ？");
-		box.setYesBtnEvent(e -> {
-			box.close();
-			deleteFile(contractEventFile);
-		});
-		box.setNoBtnEvent(e -> {
-			box.close();
-		});
-		return box;
 	}
 
 	private void deleteFile(ContractEventFile contractEventFile) {

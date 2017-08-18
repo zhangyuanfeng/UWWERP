@@ -113,7 +113,7 @@ public class EditLCWindow extends Window {
 
 	private Button save;
 
-	private Button rejected;
+	private ConfirmButton rejected;
 
 	private Button submit;
 
@@ -559,7 +559,7 @@ public class EditLCWindow extends Window {
 		ActionLayout.addComponent(save);
 		ActionLayout.setComponentAlignment(save, Alignment.MIDDLE_CENTER);
 
-		rejected = new Button(StringConstants.Bank_Rejected);
+		rejected = new ConfirmButton(StringConstants.Bank_Rejected, StringConstants.CONFIRM_REJECT);
 		rejected.addStyleName("erp-btn erp-primary erp-mr-5");
 
 		ActionLayout.addComponent(rejected);
@@ -1017,7 +1017,7 @@ public class EditLCWindow extends Window {
 				fileDownloader.extend(downloadButton);
 
 				// Delete Button
-				ConfirmButton deleteBtn = new ConfirmButton(FontAwesome.TRASH_O, StringConstants.COMFIRM_DELETE);
+				ConfirmButton deleteBtn = new ConfirmButton(FontAwesome.TRASH_O, StringConstants.CONFIRM_DELETE);
 				deleteBtn.addClickListener(e -> {
 					deleteFile(contractEventFile);
 				});

@@ -235,7 +235,7 @@ public class CommodityInfoView extends CustomComponent implements BaseView {
 					UI.getCurrent().addWindow(typicalValueWindow);
 				});
 
-				ConfirmButton deleteButton = new ConfirmButton(FontAwesome.TRASH_O, StringConstants.COMFIRM_DELETE);
+				ConfirmButton deleteButton = new ConfirmButton(FontAwesome.TRASH_O, StringConstants.CONFIRM_DELETE);
 				// table的删除按钮
 				deleteButton.addClickListener(e -> {
 					presenter.deleteTypicalValue(typicalValue);

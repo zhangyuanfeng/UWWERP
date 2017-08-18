@@ -37,10 +37,9 @@ import com.bpt.service.ContractService;
 import com.bpt.service.ContractShipmentEventService;
 import com.bpt.service.ContractresourceService;
 import com.bpt.service.ItemService;
-import com.bpt.ui.component.MessageBox;
+import com.bpt.ui.component.ConfirmButton;
 import com.bpt.ui.view.physical.Contract.ContractDetail;
 import com.bpt.ui.view.physical.Contract.Invoice.AddContractInvoiceWindow;
-import com.bpt.ui.view.physical.Contract.Invoice.ContractInvoiceView;
 import com.bpt.ui.view.physical.Contract.Invoice.InvoiceView;
 import com.bpt.util.FtpFileReceiver;
 import com.bpt.util.NotificationUtil;
@@ -628,10 +627,9 @@ public class AddCostWindow extends Window {
 				fileDownloader.extend(downloadButton);
 
 				// Delete Button
-				Button deleteBtn = new Button(FontAwesome.TRASH_O);
+				ConfirmButton deleteBtn = new ConfirmButton(FontAwesome.TRASH_O, StringConstants.CONFIRM_DELETE);
 				deleteBtn.addClickListener(e -> {
-					// 弹出消息确认按钮
-					UI.getCurrent().addWindow(buildDeleteFileMessageBox(contractEventFile));
+					deleteFile(contractEventFile);
 				});
 				operationLayout.addComponents(downloadButton, deleteBtn);
 
@@ -858,23 +856,7 @@ public class AddCostWindow extends Window {
 		}
 	}
 
-	/*
-	 * ZCX 删除按钮的提示框
-	 */
-	public MessageBox buildDeleteFileMessageBox(ContractEventFile contractEventFile) {
-		MessageBox box = new MessageBox();
-		box.setBtnDeleteIcon();
-		box.setInfo("Are you sure you want to delete ？");
-		box.setYesBtnEvent(e -> {
-			box.close();
-			deleteFile(contractEventFile);
-		});
-		box.setNoBtnEvent(e -> {
-			box.close();
-		});
-		return box;
 
-	}
 
 	private void deleteFile(ContractEventFile contractEventFile) {
 		if (contractEventFile.getId() == null) {

@@ -273,7 +273,7 @@ public class UserInfoView extends CustomComponent implements BaseView {
 					UI.getCurrent().addWindow(editUserMemeberWindow);
 				});
 				// 删除所属的Team
-				ConfirmButton deleteButton = new ConfirmButton(StringConstants.DELETE, StringConstants.COMFIRM_DELETE);
+				ConfirmButton deleteButton = new ConfirmButton(StringConstants.DELETE, StringConstants.CONFIRM_DELETE);
 				operationLayout.addComponents(deleteButton);
 				deleteButton.setStyleName("link");
 				deleteButton.addClickListener(e -> {

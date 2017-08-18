@@ -35,7 +35,7 @@ import com.bpt.service.ContractEventFileService;
 import com.bpt.service.ContractShipmentEventService;
 import com.bpt.service.ContractresourceService;
 import com.bpt.service.ItemService;
-import com.bpt.ui.component.MessageBox;
+import com.bpt.ui.component.ConfirmButton;
 import com.bpt.util.FtpFileReceiver;
 import com.bpt.util.NotificationUtil;
 import com.bpt.util.NumberUtils;
@@ -62,7 +62,6 @@ import com.vaadin.ui.Panel;
 import com.vaadin.ui.Table;
 import com.vaadin.ui.Table.ColumnGenerator;
 import com.vaadin.ui.TextField;
-import com.vaadin.ui.UI;
 import com.vaadin.ui.Upload;
 import com.vaadin.ui.Upload.SucceededEvent;
 import com.vaadin.ui.Upload.SucceededListener;
@@ -294,8 +293,8 @@ public class AddContractCostWindow extends Window {
 		Label Quantity = new Label(StringConstants.QUANTITY);
 		gridLayout.addComponent(Quantity, 4, 1);
 		quantityValue = new TextField();
-		quantityValue.addValidator(
-				new RegexpValidator("^\\d{1,10}(.\\d{0,8})?$", "The Quality is a BigDecimal and has 1-8 decimal places."));
+		quantityValue.addValidator(new RegexpValidator("^\\d{1,10}(.\\d{0,8})?$",
+				"The Quality is a BigDecimal and has 1-8 decimal places."));
 		gridLayout.addComponent(quantityValue, 5, 1);
 
 		quantityValue.addValueChangeListener(e -> {
@@ -303,7 +302,7 @@ public class AddContractCostWindow extends Window {
 				String str = quantityValue.getValue();
 				String newStr = quantityValue.getValue().trim().replaceAll(",", "");
 
-				if(!str.equals(newStr)){
+				if (!str.equals(newStr)) {
 					quantityValue.setValue(newStr);
 					return;
 				}
@@ -340,7 +339,7 @@ public class AddContractCostWindow extends Window {
 				String str = amountValue.getValue();
 				String newStr = amountValue.getValue().trim().replaceAll(",", "");
 
-				if(!str.equals(newStr)){
+				if (!str.equals(newStr)) {
 					amountValue.setValue(newStr);
 					return;
 				}
@@ -458,7 +457,7 @@ public class AddContractCostWindow extends Window {
 				submit.setEnabled(false);
 			}
 		});
-        // 费用阶段
+		// 费用阶段
 		Label costStage = new Label(StringConstants.Cost_Stage);
 		gridLayout.addComponent(costStage, 4, 3);
 		costStageValue = new ComboBox();
@@ -551,10 +550,9 @@ public class AddContractCostWindow extends Window {
 				fileDownloader.extend(downloadButton);
 
 				// Delete Button
-				Button deleteBtn = new Button(FontAwesome.TRASH_O);
+				ConfirmButton deleteBtn = new ConfirmButton(FontAwesome.TRASH_O, StringConstants.CONFIRM_DELETE);
 				deleteBtn.addClickListener(e -> {
-					// 删除前提示框
-					UI.getCurrent().addWindow(buildDeleteFileMessageBox(contractEventFile));
+					deleteFile(contractEventFile);
 				});
 				operationLayout.addComponents(downloadButton, deleteBtn);
 
@@ -636,7 +634,7 @@ public class AddContractCostWindow extends Window {
 
 				save.setEnabled(true);
 
-				return ;
+				return;
 			}
 
 			// 存储Cost相关数据
@@ -702,7 +700,7 @@ public class AddContractCostWindow extends Window {
 
 		actionLayout.addComponents(save, submit);
 
-		mainLayout.addComponents(gridLayout,attachmentLayout, actionLayout);
+		mainLayout.addComponents(gridLayout, attachmentLayout, actionLayout);
 		mainLayout.setComponentAlignment(actionLayout, Alignment.MIDDLE_CENTER);
 
 		Panel panel = new Panel();
@@ -765,7 +763,7 @@ public class AddContractCostWindow extends Window {
 
 		if (paymentTermValue.getValue() != null)
 			contractCost.setPaymentTerm((Item) paymentTermValue.getValue());
-		
+
 		if (costStageValue.getValue() != null)
 			contractCost.setCostStage((Item) costStageValue.getValue());
 
@@ -774,11 +772,12 @@ public class AddContractCostWindow extends Window {
 		// 1.保存Cost
 		contractCost = contractCostService.save(contractCost);
 
-		// 关联当时创建合同 时  事件的event_id
-		ContractShipmentEvent contractShipment = contractShipmentEventService.findByContractAndEventName(contractCost.getContract(), "Contract Create");
+		// 关联当时创建合同 时 事件的event_id
+		ContractShipmentEvent contractShipment = contractShipmentEventService
+				.findByContractAndEventName(contractCost.getContract(), "Contract Create");
 
 		// 3.保存付款及Event之后保存附件
-		for(ContractEventFile contractEventFile:contractEventFileList){
+		for (ContractEventFile contractEventFile : contractEventFileList) {
 			contractEventFile.setEventLinkId(contractCost.getId());
 			contractEventFile.setContractShipmentEvent(contractShipment);
 			byte[] contractMap = contractEventFileMap.get(contractEventFile);
@@ -793,7 +792,7 @@ public class AddContractCostWindow extends Window {
 		this.contract = contract;
 		List<Contractresource> ContractresourceList = contractresourceService.findByContract(contract);
 		costCenterValue.removeAllItems();
-		//costCenterValue.addItem(contract.getContractId());
+		// costCenterValue.addItem(contract.getContractId());
 		for (Contractresource contractresource : ContractresourceList) {
 			costCenterValue.addItem(contractresource.getResourceRef());
 		}
@@ -807,10 +806,9 @@ public class AddContractCostWindow extends Window {
 			ItemGroup CommodityValueGroup = new ItemGroup();
 			CommodityValueGroup.setId(ItemConstants.GROUP_COMODITY_COST_TYPE);
 			List<Item> types = itemService.findByItemGroup(CommodityValueGroup);
-			for(Item item : types){
-				if(!(item.getName().equals("Provisional Price Cost") 
-						|| item.getName().equals("Price Adjustment Cost")
-						|| item.getName().equals("Final Price Cost"))){
+			for (Item item : types) {
+				if (!(item.getName().equals("Provisional Price Cost") || item.getName().equals("Price Adjustment Cost")
+						|| item.getName().equals("Final Price Cost"))) {
 					costTypeValueList.add(item);
 				}
 			}
@@ -858,15 +856,15 @@ public class AddContractCostWindow extends Window {
 
 		List<Contractresource> ContractresourceList = contractresourceService.findByContract(contract);
 		costCenterValue.removeAllItems();
-		//costCenterValue.addItem(contract.getContractId());
+		// costCenterValue.addItem(contract.getContractId());
 		for (Contractresource contractresource : ContractresourceList) {
 			costCenterValue.addItem(contractresource.getResourceRef());
 		}
-		//if (contractCost.getContractresource() != null) {
+		// if (contractCost.getContractresource() != null) {
 		costCenterValue.setValue(contractCost.getContractresource().getResourceRef());
-		//		} else {
-		//			costCenterValue.setValue(contract.getContractId());
-		//		}
+		// } else {
+		// costCenterValue.setValue(contract.getContractId());
+		// }
 
 		costTypeValue.select(contractCost.getCostType());
 
@@ -890,7 +888,6 @@ public class AddContractCostWindow extends Window {
 				save.setVisible(false);
 			}
 		}
-
 
 		if (contractCost.getStatus() != null) {
 			if (contractCost.getStatus().getId().intValue() == ItemConstants.ITEM_COST_DRAFT) {
@@ -916,25 +913,10 @@ public class AddContractCostWindow extends Window {
 		}
 
 		if (!unitPriceValue.getValue().equals("") && !quantityValue.getValue().equals("")) {
-			BigDecimal amount = unitPrice .multiply(quantity);
+			BigDecimal amount = unitPrice.multiply(quantity);
 			amount = amount.setScale(2, BigDecimal.ROUND_HALF_UP);
 			amountValue.setValue(amount.toString());
 		}
-	}
-
-	public MessageBox buildDeleteFileMessageBox(ContractEventFile contractEventFile) {
-		MessageBox box = new MessageBox();
-		box.setBtnDeleteIcon();
-		box.setInfo("Are you sure you want to delete ？");
-		box.setYesBtnEvent(e -> {
-			box.close();
-			deleteFile(contractEventFile);
-		});
-		box.setNoBtnEvent(e -> {
-			box.close();
-		});
-		return box;
-
 	}
 
 	private void deleteFile(ContractEventFile contractEventFile) {

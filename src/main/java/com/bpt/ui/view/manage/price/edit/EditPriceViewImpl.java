@@ -92,7 +92,7 @@ public class EditPriceViewImpl extends CustomComponent implements BaseView, Edit
 		back.addStyleName("erp-btn erp-secondary");
 		panel.addHeaderComponents(back);
 		// 删除
-		delete = new ConfirmButton(StringConstants.DELETE, StringConstants.COMFIRM_DELETE);
+		delete = new ConfirmButton(StringConstants.DELETE, StringConstants.CONFIRM_DELETE);
 		delete.addStyleName("erp-btn erp-danger");
 		panel.addHeaderComponents(delete);
 		// 保存

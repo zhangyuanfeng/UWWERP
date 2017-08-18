@@ -176,7 +176,7 @@ public class EditCityViewImpl extends CustomComponent implements BaseView, EditC
 		back = new Button(StringConstants.BACK);
 		operation.addComponent(back);
 		operation.setComponentAlignment(back, Alignment.MIDDLE_LEFT);
-		delete = new ConfirmButton(StringConstants.DELETE, StringConstants.COMFIRM_DELETE);
+		delete = new ConfirmButton(StringConstants.DELETE, StringConstants.CONFIRM_DELETE);
 		operation.addComponent(delete);
 		operation.setComponentAlignment(delete, Alignment.MIDDLE_RIGHT);
 

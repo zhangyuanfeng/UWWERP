@@ -34,6 +34,7 @@ import com.bpt.service.DisportDeclarationService;
 import com.bpt.service.FileTemplateService;
 import com.bpt.service.ItemService;
 import com.bpt.service.PortService;
+import com.bpt.ui.component.ConfirmButton;
 import com.bpt.ui.component.ERPPanel;
 import com.bpt.ui.view.physical.Contract.Event.ResourceInfoCard;
 import com.bpt.ui.view.physical.Contract.MainDetail.template.ContractExcelTemplate;
@@ -85,7 +86,7 @@ public class LayTimeCard extends CustomComponent {
 	private BeanItemContainer<Port> portContainer;
 	private ERPPanel panel;
 	private Boolean submitFail;
-	
+
 	private DateField disportStartLabel;
 	private DateField disportEndLabel;
 	private DateField disportNorLabel;
@@ -96,9 +97,9 @@ public class LayTimeCard extends CustomComponent {
 	private ComboBox costType;
 	private Label demurrageLabel;
 	private Label turnTimeLabel;
-	
+
 	private Ship ship;
-	
+
 	private ContractShipmentEvent contractShipmentEvent;
 	@Autowired
 	private PortService portService;
@@ -159,9 +160,9 @@ public class LayTimeCard extends CustomComponent {
 	}
 
 	private ContractShipmentEvent getContractShipmentEvent() {
-		if(disportRateLabel.getValue()!=null&&!disportRateLabel.getValue().equals("")){
+		if (disportRateLabel.getValue() != null && !disportRateLabel.getValue().equals("")) {
 			contractShipmentEvent.setDischargeRate(new BigDecimal(disportRateLabel.getValue()));
-		}else{
+		} else {
 			contractShipmentEvent.setDischargeRate(null);
 		}
 		contractShipmentEvent.setDischargeStart(disportStartLabel.getValue());
@@ -237,14 +238,14 @@ public class LayTimeCard extends CustomComponent {
 			String contractId = "";
 			if (contractShipmentEvent.getContract() != null) {
 				contractId = contractShipmentEvent.getContract().getContractId() + "_";
-				
+
 				contractEventFile.setEventLinkId(contractShipmentEvent.getContract().getId());
 			}
 			contractEventFile.setFileName(contractId + newFilename);
 			contractEventFile.setEventLinkType("Contract");
 			contractEventFile.setUploadTime(new Date());
 			contractEventFile.setUpLoadUser(getCurrentUser());
-			
+
 			contractEventFileList.add(contractEventFile);
 
 			contractEventFileContainer.removeAllItems();
@@ -283,7 +284,7 @@ public class LayTimeCard extends CustomComponent {
 			contractEventFileList.addAll(contractShipmentEvent.getContractEventFileList());
 		contractEventFileContainer.removeAllItems();
 		contractEventFileContainer.addAll(contractEventFileList);
-		
+
 		eventTypeLabel.setValue(contractShipmentEvent.getEventId().getName());
 		portValue.setValue(contractShipmentEvent.getUnloadingPort().getName());
 		demurrageLabel.setValue(contractShipmentEvent.getContractresource().getDemurrageRate());
@@ -314,7 +315,7 @@ public class LayTimeCard extends CustomComponent {
 		portValue = new Label();
 		portValue.addStyleName("erp-form-label");
 		mainInfo.addComponent(portValue, 3, 0);
-		
+
 		Label disportNor = new Label(StringConstants.Dischange_Port_NOR);
 		disportNor.addStyleName("erp-control-label");
 		mainInfo.addComponent(disportNor, 0, 1);
@@ -323,7 +324,7 @@ public class LayTimeCard extends CustomComponent {
 		disportNorLabel.setRequired(true);
 		disportNorLabel.addStyleName("erp-form-label");
 		mainInfo.addComponent(disportNorLabel, 1, 1);
-		
+
 		Label disportRate = new Label(StringConstants.Dischange_Rate);
 		disportRate.addStyleName("erp-control-label");
 		mainInfo.addComponent(disportRate, 2, 1);
@@ -338,25 +339,30 @@ public class LayTimeCard extends CustomComponent {
 			try {
 				disportRateLabel.validate();
 				List<DisportDeclaration> ddList;
-				if(contractShipmentEvent.getContract().getRoleId().getId()==ItemConstants.ITEM_ROLE_SELLER){
-					ddList = disportDeclarationService.findByResourceAndPortName(contractShipmentEvent.getContractresource(), contractShipmentEvent.getUnloadingPort().getName());
-				}else{
-					ddList = disportDeclarationService.findByResourceCounterpartyResourceAndPortName(contractShipmentEvent.getContractresource(), contractShipmentEvent.getUnloadingPort().getName());
+				if (contractShipmentEvent.getContract().getRoleId().getId() == ItemConstants.ITEM_ROLE_SELLER) {
+					ddList = disportDeclarationService.findByResourceAndPortName(
+							contractShipmentEvent.getContractresource(),
+							contractShipmentEvent.getUnloadingPort().getName());
+				} else {
+					ddList = disportDeclarationService.findByResourceCounterpartyResourceAndPortName(
+							contractShipmentEvent.getContractresource(),
+							contractShipmentEvent.getUnloadingPort().getName());
 
 				}
-				if(ddList.size() > 0){
+				if (ddList.size() > 0) {
 					BigDecimal totalAmount = new BigDecimal(0);
-					for(DisportDeclaration dd:ddList){
+					for (DisportDeclaration dd : ddList) {
 						totalAmount = totalAmount.add(dd.getQuantity());
 					}
-					layTimeAllowed.setValue(totalAmount.divide(new BigDecimal(disportRateLabel.getValue()),2,BigDecimal.ROUND_UP).toString());
+					layTimeAllowed.setValue(totalAmount
+							.divide(new BigDecimal(disportRateLabel.getValue()), 2, BigDecimal.ROUND_UP).toString());
 				}
 			} catch (InvalidValueException invalidValueException) {
 				NotificationUtil.show(invalidValueException.getMessage());
 				disportRateLabel.setValidationVisible(true);
 			}
 		});
-		
+
 		Label turnTime = new Label(StringConstants.Turntime);
 		turnTime.addStyleName("erp-control-label");
 		mainInfo.addComponent(turnTime, 0, 2);
@@ -372,7 +378,7 @@ public class LayTimeCard extends CustomComponent {
 		demurrageLabel = new Label();
 		demurrageLabel.addStyleName("erp-form-label");
 		mainInfo.addComponent(demurrageLabel, 3, 2);
-		
+
 		Label disportStart = new Label(StringConstants.LayTime_Start);
 		disportStart.addStyleName("erp-form-label");
 		mainInfo.addComponent(disportStart, 0, 3);
@@ -382,19 +388,20 @@ public class LayTimeCard extends CustomComponent {
 		disportStartLabel.setResolution(Resolution.MINUTE);
 		disportStartLabel.addStyleName("erp-form-control");
 		mainInfo.addComponent(disportStartLabel, 1, 3);
-		
+
 		disportStartLabel.addValueChangeListener(e -> {
-			if(disportStartLabel.getValue()!=null && disportEndLabel.getValue()!=null){
-				if(disportStartLabel.getValue().before(disportEndLabel.getValue())) {
-					BigDecimal DateDiff = new BigDecimal(disportEndLabel.getValue().getTime()-disportStartLabel.getValue().getTime());
-					DateDiff = DateDiff.divide(new BigDecimal(24.0*60*60*1000),2,BigDecimal.ROUND_UP);
+			if (disportStartLabel.getValue() != null && disportEndLabel.getValue() != null) {
+				if (disportStartLabel.getValue().before(disportEndLabel.getValue())) {
+					BigDecimal DateDiff = new BigDecimal(
+							disportEndLabel.getValue().getTime() - disportStartLabel.getValue().getTime());
+					DateDiff = DateDiff.divide(new BigDecimal(24.0 * 60 * 60 * 1000), 2, BigDecimal.ROUND_UP);
 					layTime.setValue(DateDiff.toString());
-				}else{
+				} else {
 					NotificationUtil.show("Discharge Commenced Time Must Early Than Discharge Completed Time.");
 				}
 			}
 		});
-		
+
 		Label dischargeEnd = new Label(StringConstants.LayTime_End);
 		dischargeEnd.addStyleName("erp-control-label");
 		mainInfo.addComponent(dischargeEnd, 2, 3);
@@ -404,19 +411,20 @@ public class LayTimeCard extends CustomComponent {
 		disportEndLabel.setResolution(Resolution.MINUTE);
 		disportEndLabel.addStyleName("erp-form-control");
 		mainInfo.addComponent(disportEndLabel, 3, 3);
-		
+
 		disportEndLabel.addValueChangeListener(e -> {
-			if(disportStartLabel.getValue()!=null && disportEndLabel.getValue()!=null){
-				if(disportStartLabel.getValue().before(disportEndLabel.getValue())) {
-					BigDecimal DateDiff = new BigDecimal(disportEndLabel.getValue().getTime()-disportStartLabel.getValue().getTime());
-					DateDiff = DateDiff.divide(new BigDecimal(24.0*60*60*1000),2,BigDecimal.ROUND_UP);
+			if (disportStartLabel.getValue() != null && disportEndLabel.getValue() != null) {
+				if (disportStartLabel.getValue().before(disportEndLabel.getValue())) {
+					BigDecimal DateDiff = new BigDecimal(
+							disportEndLabel.getValue().getTime() - disportStartLabel.getValue().getTime());
+					DateDiff = DateDiff.divide(new BigDecimal(24.0 * 60 * 60 * 1000), 2, BigDecimal.ROUND_UP);
 					layTime.setValue(DateDiff.toString());
-				}else{
+				} else {
 					NotificationUtil.show("Discharge Commenced Time Must Early Than Discharge Completed Time.");
 				}
 			}
 		});
-		
+
 		Label layTimeAllowedLabel = new Label(StringConstants.LayTime_Allowed);
 		layTimeAllowedLabel.addStyleName("erp-form-label");
 		mainInfo.addComponent(layTimeAllowedLabel, 0, 4);
@@ -424,7 +432,7 @@ public class LayTimeCard extends CustomComponent {
 		layTimeAllowed = new Label();
 		layTimeAllowed.addStyleName("erp-form-label");
 		mainInfo.addComponent(layTimeAllowed, 1, 4);
-		
+
 		Label layTimeLabel = new Label(StringConstants.LayTime);
 		layTimeLabel.addStyleName("erp-form-label");
 		mainInfo.addComponent(layTimeLabel, 2, 4);
@@ -432,7 +440,7 @@ public class LayTimeCard extends CustomComponent {
 		layTime = new Label();
 		layTime.addStyleName("erp-form-label");
 		mainInfo.addComponent(layTime, 3, 4);
-		
+
 		Label costTypeLabel = new Label(StringConstants.CostType);
 		costTypeLabel.addStyleName("erp-form-label");
 		mainInfo.addComponent(costTypeLabel, 0, 5);
@@ -446,7 +454,7 @@ public class LayTimeCard extends CustomComponent {
 		costValueContainer.addItem(ItemEnum.getInstance().OTHER_COST_TYPE_DEMURRAGE.getItem());
 		costValueContainer.addItem(ItemEnum.getInstance().OTHER_COST_TYPE_DESPATCH.getItem());
 		mainInfo.addComponent(costType, 1, 5);
-		
+
 		Label cost = new Label(StringConstants.Cost);
 		cost.addStyleName("erp-control-label");
 		mainInfo.addComponent(cost, 2, 5);
@@ -454,8 +462,8 @@ public class LayTimeCard extends CustomComponent {
 		costLabel = new TextField();
 		costLabel.addStyleName("erp-form-control");
 		mainInfo.addComponent(costLabel, 3, 5);
-		costLabel.addValidator(new RegexpValidator("^\\d{1,10}(.\\d{0,2})?$",
-				"Cost is a BigDecimal and has 1-2 decimal places."));
+		costLabel.addValidator(
+				new RegexpValidator("^\\d{1,10}(.\\d{0,2})?$", "Cost is a BigDecimal and has 1-2 decimal places."));
 		costLabel.addValueChangeListener(e -> {
 			try {
 				costLabel.validate();
@@ -464,7 +472,7 @@ public class LayTimeCard extends CustomComponent {
 				costLabel.setValidationVisible(true);
 			}
 		});
-		
+
 		return mainInfo;
 	}
 
@@ -565,7 +573,7 @@ public class LayTimeCard extends CustomComponent {
 				fileDownloader.extend(downloadButton);
 
 				// Delete Button
-				Button deleteBtn = new Button(FontAwesome.TRASH_O);
+				ConfirmButton deleteBtn = new ConfirmButton(FontAwesome.TRASH_O, StringConstants.CONFIRM_DELETE);
 				deleteBtn.addClickListener(e -> {
 					// 删除
 					if (contractEventFile.getId() != null) {
@@ -611,7 +619,7 @@ public class LayTimeCard extends CustomComponent {
 		ContractShipmentEvent contractShipmentEvent = getContractShipmentEvent();
 		contractShipmentEvent.setVessel(ship);
 		contractShipmentEventService.save(contractShipmentEvent, contractEventFileList);
-		
+
 		ContractShipmentEvent contractShipmentNorEvent = new ContractShipmentEvent();
 		contractShipmentNorEvent.setContract(contractShipmentEvent.getContract());
 		contractShipmentNorEvent.setContractresource(contractShipmentEvent.getContractresource());
@@ -622,10 +630,10 @@ public class LayTimeCard extends CustomComponent {
 		contractShipmentNorEvent.setEventName(ItemEnum.getInstance().CONTRACT_EVENT_DISCHARGE_NOR.getName());
 		contractShipmentNorEvent.setEventId(ItemEnum.getInstance().CONTRACT_EVENT_MOVEMENT.getItem());
 		contractShipmentNorEvent.setSubeventType(ItemEnum.getInstance().CONTRACT_EVENT_DISCHARGE_NOR.getItem());
-		
+
 		contractShipmentEventService.save(contractShipmentNorEvent);
-		
-		if(costType.getValue()!=null && costLabel.getValue()!=null){
+
+		if (costType.getValue() != null && costLabel.getValue() != null) {
 			ContractCost cost = new ContractCost();
 			cost.setContract(contractShipmentEvent.getContract());
 			cost.setContractresource(contractShipmentEvent.getContractresource());
@@ -636,39 +644,40 @@ public class LayTimeCard extends CustomComponent {
 			cost.setStatus(ItemEnum.getInstance().CONTRACT_COST_STATUS_DRAFT.getItem());
 			cost.setCostStage(ItemEnum.getInstance().CONTRACT_COST_STAGE_OTHER.getItem());
 			cost.setDate(disportNorLabel.getValue());
-			cost.setDetail("Port "+contractShipmentEvent.getUnloadingPort().getName()+ " "+contractShipmentEvent.getEventId().getName()+" "+cost.getCostType().getName()+" cost.");
+			cost.setDetail("Port " + contractShipmentEvent.getUnloadingPort().getName() + " "
+					+ contractShipmentEvent.getEventId().getName() + " " + cost.getCostType().getName() + " cost.");
 			cost.setCurrency(ItemEnum.getInstance().CURRENCY_USD.getItem());
-			if(contractShipmentEvent.getContract().getRoleId().getId() == ItemConstants.ITEM_ROLE_BUYER){
+			if (contractShipmentEvent.getContract().getRoleId().getId() == ItemConstants.ITEM_ROLE_BUYER) {
 				cost.setPaymentRole(ItemEnum.getInstance().CONTRACT_COST_ROLE_AP.getItem());
-			}else{
+			} else {
 				cost.setPaymentRole(ItemEnum.getInstance().CONTRACT_COST_ROLE_AR.getItem());
 			}
 			contractCostService.save(cost);
 		}
-		
+
 	}
 
 	public boolean getFail() {
-		if(disportStartLabel.getValue()!=null && disportEndLabel.getValue()!=null){
-			if(!disportStartLabel.getValue().before(disportEndLabel.getValue())) {
+		if (disportStartLabel.getValue() != null && disportEndLabel.getValue() != null) {
+			if (!disportStartLabel.getValue().before(disportEndLabel.getValue())) {
 				NotificationUtil.show("Discharge Commenced Time Must Early Than Discharge Completed Time.");
 				return true;
 			}
-		}else{
+		} else {
 			NotificationUtil.show("Discharge Commenced Time And Discharge Completed Time Cannot Be Null.");
 			return true;
 		}
-		
-		if(disportNorLabel.getValue() == null){
+
+		if (disportNorLabel.getValue() == null) {
 			NotificationUtil.show("Discharge Nor Date Cannot Be Null.");
 			return true;
 		}
-		
-		if(disportRateLabel.getValue() == null){
+
+		if (disportRateLabel.getValue() == null) {
 			NotificationUtil.show("Discharge Rate Cannot Be Null.");
 			return true;
 		}
-		
+
 		submitFail = false;// true为有空值，不能保存
 
 		return submitFail;
@@ -678,7 +687,7 @@ public class LayTimeCard extends CustomComponent {
 		// 初始化合同模版
 		List<FileTemplate> fileTemplateList = fileTemplateService.findAll();
 		fileTemplateContainer.addAll(fileTemplateList);
-		
+
 		for (FileTemplate tmp : fileTemplateList) {
 			if (tmp.getPath().startsWith("Cert")) {
 				fileTemplateContainer.removeItem(tmp);
@@ -688,7 +697,7 @@ public class LayTimeCard extends CustomComponent {
 		// FTP文件处理器
 		ftpHelper = context.getBean(FtpHelper.class, "/ERP/EventFile/");
 	}
-	
+
 	private User getCurrentUser() {
 		return (User) VaadinSession.getCurrent().getAttribute(User.class.getName());
 	}

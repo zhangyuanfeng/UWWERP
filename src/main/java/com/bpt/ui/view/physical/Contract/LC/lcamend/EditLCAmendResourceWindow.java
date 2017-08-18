@@ -26,6 +26,7 @@ import com.bpt.service.ItemService;
 import com.bpt.service.LCResourceService;
 import com.bpt.service.PriceIndexService;
 import com.bpt.service.ResourceComponentService;
+import com.bpt.ui.component.ConfirmButton;
 import com.bpt.util.NotificationUtil;
 import com.bpt.util.NumberUtils;
 import com.bpt.util.StringUtils;
@@ -86,7 +87,7 @@ public class EditLCAmendResourceWindow extends Window {
 		priceComponentService = context.getBean(PriceIndexService.class);
 		resourceComponentService = context.getBean(ResourceComponentService.class);
 		itemService = context.getBean(ItemService.class);
-		
+
 		LCDetailList = new Vector();
 
 		VerticalLayout mainLayout = new VerticalLayout();
@@ -169,7 +170,8 @@ public class EditLCAmendResourceWindow extends Window {
 					if (component instanceof TextField) {
 						TextField tmp = (TextField) component;
 
-						BigDecimal d = StringUtils.isEmpty(tmp.getValue()) ? new BigDecimal("0") : new BigDecimal(tmp.getValue());
+						BigDecimal d = StringUtils.isEmpty(tmp.getValue()) ? new BigDecimal("0")
+								: new BigDecimal(tmp.getValue());
 
 						switch (component.getId()) {
 						case "quantity":
@@ -347,12 +349,13 @@ public class EditLCAmendResourceWindow extends Window {
 			latestShipmentDate.setDateFormat("yyyy-MM-dd");
 			latestShipmentDate.setValue(LCDetail.getLatestShipmentDate());
 
-			Button remove = new Button(StringConstants.Remove);
+			ConfirmButton remove = new ConfirmButton(StringConstants.DELETE, StringConstants.CONFIRM_DELETE);
 
 			price.addValueChangeListener(e -> {
 				if (price != null && allquantity != null) {
 					if (!price.getValue().isEmpty() && !allquantity.getValue().isEmpty()) {
-						BigDecimal newtotalAmount = new BigDecimal(price.getValue()).multiply(new BigDecimal(allquantity.getValue()));
+						BigDecimal newtotalAmount = new BigDecimal(price.getValue())
+								.multiply(new BigDecimal(allquantity.getValue()));
 						String sMoney = format.format(newtotalAmount);
 						totalamount.setValue(sMoney);
 					}
@@ -378,7 +381,8 @@ public class EditLCAmendResourceWindow extends Window {
 			allquantity.addValueChangeListener(e -> {
 				if (price != null && allquantity != null) {
 					if (!price.getValue().isEmpty() && !allquantity.getValue().isEmpty()) {
-						BigDecimal newtotalAmount = new BigDecimal(price.getValue()) .multiply( new BigDecimal(allquantity.getValue()));
+						BigDecimal newtotalAmount = new BigDecimal(price.getValue())
+								.multiply(new BigDecimal(allquantity.getValue()));
 						String sMoney = format.format(newtotalAmount);
 						totalamount.setValue(sMoney);
 					}
@@ -568,12 +572,13 @@ public class EditLCAmendResourceWindow extends Window {
 		latestShipmentDate.setRequiredError("Latest Shipment Date can not be null.");
 		latestShipmentDate.setDateFormat("yyyy-MM-dd");
 
-		Button remove = new Button(StringConstants.Remove);
+		ConfirmButton remove = new ConfirmButton(StringConstants.DELETE, StringConstants.CONFIRM_DELETE);
 
 		price.addValueChangeListener(e -> {
 			if (price != null && allquantity != null) {
 				if (!price.getValue().isEmpty() && !allquantity.getValue().isEmpty()) {
-					BigDecimal newtotalAmount = new BigDecimal(price.getValue()) .multiply( new BigDecimal(allquantity.getValue()));
+					BigDecimal newtotalAmount = new BigDecimal(price.getValue())
+							.multiply(new BigDecimal(allquantity.getValue()));
 					String sMoney = format.format(newtotalAmount);
 					totalamount.setValue(sMoney);
 				}
@@ -601,7 +606,8 @@ public class EditLCAmendResourceWindow extends Window {
 		allquantity.addValueChangeListener(e -> {
 			if (price != null && allquantity != null) {
 				if (!price.getValue().isEmpty() && !allquantity.getValue().isEmpty()) {
-					BigDecimal newtotalAmount = new BigDecimal(price.getValue()).multiply( new BigDecimal(allquantity.getValue()));
+					BigDecimal newtotalAmount = new BigDecimal(price.getValue())
+							.multiply(new BigDecimal(allquantity.getValue()));
 					String sMoney = format.format(newtotalAmount);
 					totalamount.setValue(sMoney);
 				}
@@ -804,13 +810,15 @@ public class EditLCAmendResourceWindow extends Window {
 				if (resourceComponent != null) {
 					if (uomType.startsWith("WMT")) {
 						if (resourceComponent.getValue() != null)
-								amount = resourceComponent.getValue();
-					}if (uomType.startsWith("BL")) {
+							amount = resourceComponent.getValue();
+					}
+					if (uomType.startsWith("BL")) {
 						if (resourceComponent.getBl() != null && resourceComponent.getBl().getWeight() != null)
 							amount = resourceComponent.getBl().getWeight();
-						else{
+						else {
 							ResourceComponent resourceContractComponent = resourceComponentService
-										.findByContractresourceAndComponentNameAndPriceComponent(resourceItem, "Contract Value", priceIndex);
+									.findByContractresourceAndComponentNameAndPriceComponent(resourceItem,
+											"Contract Value", priceIndex);
 							amount = resourceContractComponent.getValue();
 						}
 					} else {

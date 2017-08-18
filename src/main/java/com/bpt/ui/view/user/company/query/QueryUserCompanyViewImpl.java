@@ -200,7 +200,7 @@ public class QueryUserCompanyViewImpl extends CustomComponent implements BaseVie
 
 				HorizontalLayout operationLayout = new HorizontalLayout();
 
-				ConfirmButton deleteButton = new ConfirmButton(StringConstants.DELETE, StringConstants.COMFIRM_DELETE);
+				ConfirmButton deleteButton = new ConfirmButton(StringConstants.DELETE, StringConstants.CONFIRM_DELETE);
 				deleteButton.setStyleName("link");
 				deleteButton.addClickListener(e -> {
 					deleteCompany(elementData);

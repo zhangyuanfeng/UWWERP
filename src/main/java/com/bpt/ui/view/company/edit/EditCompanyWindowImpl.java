@@ -628,7 +628,7 @@ public class EditCompanyWindowImpl extends Window implements EditCompanyWindow {
 				fileDownloader.extend(downloadButton);
 
 				// Delete Button
-				ConfirmButton deleteBtn = new ConfirmButton(FontAwesome.TRASH_O, StringConstants.COMFIRM_DELETE);
+				ConfirmButton deleteBtn = new ConfirmButton(FontAwesome.TRASH_O, StringConstants.CONFIRM_DELETE);
 				deleteBtn.addClickListener(e -> {
 					deleteFile(contractEventFile);
 				});

@@ -21,7 +21,7 @@ import com.bpt.service.ContractStatusService;
 import com.bpt.service.ContractresourcePriceService;
 import com.bpt.service.ContractresourceService;
 import com.bpt.service.ResourcePriceQPService;
-import com.bpt.ui.component.MessageBox;
+import com.bpt.ui.component.ConfirmButton;
 import com.bpt.ui.view.BaseView;
 import com.bpt.ui.view.physical.PhysicalView;
 import com.bpt.ui.view.physical.Contract.MainDetail.ContractDetailAddView;
@@ -62,8 +62,6 @@ import com.vaadin.ui.MenuBar.MenuItem;
 import com.vaadin.ui.UI;
 import com.vaadin.ui.VerticalLayout;
 import com.vaadin.ui.Window;
-import com.vaadin.ui.Button.ClickEvent;
-import com.vaadin.ui.Button.ClickListener;
 
 @SuppressWarnings("serial")
 @UIScope
@@ -96,7 +94,7 @@ public class ContractView extends CustomComponent implements BaseView {
 	private Button addContractBtn;
 
 	private TableExport tableExport;
-	
+
 	private PagedFilterTable<IndexedContainer> pagedFilterTable;
 
 	public ContractView(@Autowired ApplicationContext context) {
@@ -134,7 +132,7 @@ public class ContractView extends CustomComponent implements BaseView {
 		mainLayout.addComponent(pagedFilterTable);
 		mainLayout.addComponent(pagedFilterTable.createControls(new PagedFilterControlConfig()));
 		mainLayout.setExpandRatio(pagedFilterTable, 1.0f);
-		
+
 		mainLayout.addComponent(buildActionLayout());
 
 		setSizeFull();
@@ -147,7 +145,7 @@ public class ContractView extends CustomComponent implements BaseView {
 			window.initData(contractRespond);
 			UI.getCurrent().addWindow(window);
 		});
-		
+
 		addContractBtn.addClickListener((e) -> {
 			UI.getCurrent().getNavigator().navigateTo(ContractDetailAddView.CONTRACT_ADD);
 		});
@@ -155,7 +153,7 @@ public class ContractView extends CustomComponent implements BaseView {
 
 	private PagedFilterTable<IndexedContainer> buildPagedFilterTable() {
 		PagedFilterTable<IndexedContainer> filterTable = new PagedFilterTable<IndexedContainer>();
-        filterTable.setWidth("100%");
+		filterTable.setWidth("100%");
 		filterTable.setSizeFull();
 		filterTable.setFilterBarVisible(true);
 		filterTable.addStyleName("erp-table erp-table-striped");
@@ -275,16 +273,16 @@ public class ContractView extends CustomComponent implements BaseView {
 				HorizontalLayout horLayout = new HorizontalLayout();
 
 				/*
-				Button BrowseBtn = new Button("Browse");
-				horLayout.addComponent(BrowseBtn);
-				BrowseBtn.addStyleName("link erp-txt-blue");
-				BrowseBtn.addClickListener(e -> {
-					BrowContractDetailWindow window = context.getBean(BrowContractDetailWindow.class);
-					window.initBrowseData(contractService.findByContractId(contractRespond.getContractRef()));
-					window.setWidth("1200px");
-					UI.getCurrent().addWindow(window);
-				});
-				*/
+				 * Button BrowseBtn = new Button("Browse");
+				 * horLayout.addComponent(BrowseBtn);
+				 * BrowseBtn.addStyleName("link erp-txt-blue");
+				 * BrowseBtn.addClickListener(e -> { BrowContractDetailWindow
+				 * window = context.getBean(BrowContractDetailWindow.class);
+				 * window.initBrowseData(contractService.findByContractId(
+				 * contractRespond.getContractRef()));
+				 * window.setWidth("1200px"); UI.getCurrent().addWindow(window);
+				 * });
+				 */
 
 				if (contractRespond.getStatusId() == ItemConstants.CONTRACT_STATUS_ContractConfirmed
 						|| contractRespond.getStatusId() == ItemConstants.CONTRACT_STATUS_ContractSigned
@@ -304,19 +302,26 @@ public class ContractView extends CustomComponent implements BaseView {
 
 				}
 				/* 复制合同 */
-				Button copyBtn = new Button("Copy");
+				ConfirmButton copyBtn = new ConfirmButton(StringConstants.COPY, StringConstants.CONFIRM_COPY);
 				horLayout.addComponent(copyBtn);
 				copyBtn.addStyleName("link erp-txt-blue");
 				copyBtn.addClickListener(e -> {
-					UI.getCurrent().addWindow(buildCopyMessageBox(contractRespond));
+					copyContract(contractRespond);
+					NotificationUtil.success("Cloning success!");
+					UI.getCurrent().getNavigator().navigateTo(IntentionView.INTENTION_VIEW);
+					IntentionView view = (IntentionView) UI.getCurrent().getNavigator().getCurrentView();
+
+					ContractStatus contractStatus = contractStatusService
+							.findById(ItemConstants.CONTRACT_STATUS_IntentionDraft);
+					view.searchOfferDraft(contractStatus);
 				});
-				
-				//Query 查询历史审批流程
-				if(contractRespond.getStatusId() == ItemConstants.CONTRACT_STATUS_ContractPosted){
+
+				// Query 查询历史审批流程
+				if (contractRespond.getStatusId() == ItemConstants.CONTRACT_STATUS_ContractPosted) {
 					Button queryBtn = new Button("Query");
 					horLayout.addComponent(queryBtn);
 					queryBtn.addStyleName("link erp-txt-blue");
-					queryBtn.addClickListener((e)->{
+					queryBtn.addClickListener((e) -> {
 						List<HistoricProcessInstance> contractHistoricProcessInstances = historyService
 								.createHistoricProcessInstanceQuery()
 								// 流程定义名称
@@ -325,7 +330,7 @@ public class ContractView extends CustomComponent implements BaseView {
 								.variableValueEquals("eventType", "Contract")
 								// 数据主键
 								.variableValueEquals("eventId", contractRespond.getContractId().toString()).list();
-						
+
 						List<HistoricProcessInstance> contractRGLHistoricProcessInstances = historyService
 								.createHistoricProcessInstanceQuery()
 								// 流程定义名称
@@ -334,38 +339,26 @@ public class ContractView extends CustomComponent implements BaseView {
 								.variableValueEquals("eventType", "Contract")
 								// 数据主键
 								.variableValueEquals("eventId", contractRespond.getContractId().toString()).list();
-						
-						if(contractHistoricProcessInstances.size()>0){
-							for(HistoricProcessInstance historicProcessInstance : contractHistoricProcessInstances){
+
+						if (contractHistoricProcessInstances.size() > 0) {
+							for (HistoricProcessInstance historicProcessInstance : contractHistoricProcessInstances) {
 								Window window = context.getBean(LogWindow.class, historicProcessInstance);
 								UI.getCurrent().addWindow(window);
 							}
-						}else{		
-							for(HistoricProcessInstance historicProcessInstance : contractRGLHistoricProcessInstances){
+						} else {
+							for (HistoricProcessInstance historicProcessInstance : contractRGLHistoricProcessInstances) {
 								Window window = context.getBean(LogWindow.class, historicProcessInstance);
 								UI.getCurrent().addWindow(window);
 							}
 						}
-						
+
 					});
-					
+
 				}
-				
-				
-				
+
 				/* 取消合同 */
 				if (contractRespond.getStatusId() == ItemConstants.CONTRACT_STATUS_ContractFulfill) {
-					// 消息提示框
-					MessageBox box = new MessageBox();
-					box.setBtnConfirmIcon();
-					box.setInfo("Do You Want to Cancel this Cost?");
-					box.setYesBtnEvent(new ClickListener() {
-						@Override
-						public void buttonClick(ClickEvent event) {
-							// 保存的提示确认框
-							box.close();
-						}
-					});
+					
 				}
 				/*
 				 * if (contractRespond.getStatusId()==ItemConstants.
@@ -391,29 +384,6 @@ public class ContractView extends CustomComponent implements BaseView {
 				"createDate", "contractDate", "operationUser", "teamName", "action");
 
 		return filterTable;
-	}
-
-	// 复制合同信息提示框
-	public MessageBox buildCopyMessageBox(ContractRespond contractRespond) {
-		MessageBox box = new MessageBox();
-		box.setBtnConfirmIcon();
-		box.setInfo("Are you sure you want to copy the current contract?");
-		box.setYesBtnEvent(e -> {
-			copyContract(contractRespond);
-			box.close();
-			NotificationUtil.success("Cloning success!");
-			UI.getCurrent().getNavigator().navigateTo(IntentionView.INTENTION_VIEW);
-			IntentionView view = (IntentionView) UI.getCurrent().getNavigator().getCurrentView();
-
-			ContractStatus contractStatus = contractStatusService
-					.findById(ItemConstants.CONTRACT_STATUS_IntentionDraft);
-			view.searchOfferDraft(contractStatus);
-		});
-		box.setNoBtnEvent(e -> {
-			box.close();
-		});
-
-		return box;
 	}
 
 	/* 复制合同创建草稿意向2222 */
@@ -704,7 +674,7 @@ public class ContractView extends CustomComponent implements BaseView {
 		searchBtn = new Button("Set Condition");
 		searchBtn.setIcon(FontAwesome.SEARCH);
 		searchBtn.addStyleName("erp-btn erp-primary erp-pull-right");
-		mainLayout.addComponent(searchBtn);	
+		mainLayout.addComponent(searchBtn);
 
 		return mainLayout;
 	}
@@ -773,45 +743,45 @@ public class ContractView extends CustomComponent implements BaseView {
 		pagedFilterTable.setContainerDataSource(container);
 		pageSort();
 	}
-	
+
 	/**
 	 * 导出按钮
+	 * 
 	 * @return
 	 */
 	private HorizontalLayout buildActionLayout() {
 		HorizontalLayout ActionLayout = new HorizontalLayout();
 		ActionLayout.addStyleName("erp-mb-15");
 		ActionLayout.setWidth("100%");
-		
+
 		Button export = new Button(StringConstants.Export);
 		ActionLayout.addComponent(export);
 		ActionLayout.setComponentAlignment(export, Alignment.MIDDLE_RIGHT);
 		export.addStyleName("erp-btn erp-primary erp-mr-5");
-		
+
 		tableExport = context.getBean(TableExport.class);
 		tableExport.initData("Contract Report", pagedFilterTable);
-		
+
 		FileDownloader xlsxDownloader = new FileDownloader(new StreamResource(tableExport, "Contract_Report.xlsx"));
 		xlsxDownloader.extend(export);
-		
+
 		pagedFilterTable.addValueChangeListener(e -> {
 			ActionLayout.removeAllComponents();
-			
+
 			Button exportBT = new Button(StringConstants.Export);
 			ActionLayout.addComponent(exportBT);
 			ActionLayout.setComponentAlignment(exportBT, Alignment.MIDDLE_RIGHT);
 			exportBT.addStyleName("erp-btn erp-primary erp-mr-5");
-			
+
 			tableExport.clear();
 			tableExport.initData("Contract Report", pagedFilterTable);
-			
+
 			FileDownloader downloader = new FileDownloader(new StreamResource(tableExport, "Contract_Report.xlsx"));
 			downloader.extend(exportBT);
 		});
-		
+
 		return ActionLayout;
 	}
-	
 
 	public void search(ContractRespond contractRespond) {
 		container.removeAllItems();
@@ -820,8 +790,8 @@ public class ContractView extends CustomComponent implements BaseView {
 		pagedFilterTable.setContainerDataSource(container);
 		pageSort();
 	}
-	
-	public void pageSort(){
+
+	public void pageSort() {
 		pagedFilterTable.setVisibleColumns("contractRef", "statusName", "contractResourceRef", "roleName", "shipName",
 				"counterParty", "contractType", "commodity", "commodityNameCn", "quantity", "laycan", "price",
 				"createDate", "contractDate", "operationUser", "teamName", "action");

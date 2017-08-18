@@ -843,7 +843,7 @@ public class LongTermContractApproveView extends CustomComponent {
 				if (longTermContract.getStatus().getId() == ItemConstants.LONG_TERM_CONTRACT_STATUS_DRAFT) {
 
 					// 删除按钮
-					ConfirmButton commDel = new ConfirmButton(StringConstants.DELETE, StringConstants.COMFIRM_DELETE);
+					ConfirmButton commDel = new ConfirmButton(StringConstants.DELETE, StringConstants.CONFIRM_DELETE);
 					commDel.addStyleName("erp-btn erp-primary");
 					commodityPanel.addHeaderBtns(commDel);
 
@@ -1031,7 +1031,7 @@ public class LongTermContractApproveView extends CustomComponent {
 				fileDownloader.extend(downloadButton);
 
 				// Delete Button
-				ConfirmButton deleteBtn = new ConfirmButton(FontAwesome.TRASH_O, StringConstants.COMFIRM_DELETE);
+				ConfirmButton deleteBtn = new ConfirmButton(FontAwesome.TRASH_O, StringConstants.CONFIRM_DELETE);
 				deleteBtn.addClickListener(e -> {
 					deleteFile(contractEventFile, ftpSource, table);
 				});

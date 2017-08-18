@@ -1110,6 +1110,7 @@ public class StringConstants {
 	public static final String LC_Status = "LC Status";
 	public static final String Allocate = "Allocate";
 	public static final String Copy_Data = "Copy Data";
+	public static final String COPY = "Copy";
 	public static final String Unit = "Unit";
 	public static final String Commodity_CN = "Commodity(CN)";
 	public static final String Price_Short_Form = "Price Short Form";
@@ -1464,8 +1465,14 @@ public class StringConstants {
 
 	public static final String Generate_Invoice = "Generate Cost Invoice";
 
-	public static final String COMFIRM_INFO = "Are you sure you want to do this?";
-	public static final String COMFIRM_DELETE = "Are you sure you want to delete？";
-	public static final String COMFIRM_REJECT = "Do you want to Reject this？";
-	public static final String COMFIRM_AGREE = "Do you want to Agree this？";
+	public static final String CONFIRM_INFO = "Are you sure you want to do this?";
+	public static final String CONFIRM_DELETE = "Are you sure you want to delete？";
+	public static final String CONFIRM_REJECT = "Do you want to Reject this？";
+	public static final String CONFIRM_AGREE = "Do you want to Agree this？";
+	public static final String CONFIRM_CANCEL = "Do You Want to Cancel this？";
+	public static final String CONFIRM_CLONE = "Do You Want to clone this？";
+	public static final String CONFIRM_CONFIRM = "Do You Want to confirm this？";
+	public static final String CONFIRM_COMPLETE = "Do You Want to complete this？";
+	public static final String CONFIRM_COPY = "Do You Want to copy this？";
+	public static final String CONFIRM_AMEND = "Do You Want to amend this？";
 }
