@@ -9,8 +9,13 @@ import javax.persistence.criteria.CriteriaQuery;
 import javax.persistence.criteria.Predicate;
 import javax.persistence.criteria.Root;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.jpa.domain.Specification;
+import org.springframework.jdbc.core.BeanPropertyRowMapper;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.jdbc.core.RowMapper;
 import org.springframework.stereotype.Service;
 
 import com.bpt.entity.Commodity;
@@ -20,6 +25,7 @@ import com.bpt.entity.Contractresource;
 import com.bpt.entity.Item;
 import com.bpt.repository.ContractStatusRepository;
 import com.bpt.repository.ContractresourceRepository;
+import com.bpt.ui.menu.ResourceMapper;
 import com.bpt.util.Condition;
 import com.bpt.util.NumberUtils;
 import com.bpt.util.StringUtils;
@@ -33,6 +39,21 @@ public class ContractresourceService {
 
 	@Autowired
 	private ContractStatusRepository contractStatusRepository;
+
+	@Autowired
+	private JdbcTemplate jdbcTemplate;
+	private static final Logger logger = LoggerFactory.getLogger(ContractresourceService.class);
+
+	public List<ResourceMapper> queryByResourceRef(String resourceRef) {
+		RowMapper<ResourceMapper> resourceMapper = new BeanPropertyRowMapper<ResourceMapper>(ResourceMapper.class);
+
+		StringBuffer buffer = new StringBuffer(
+				"SELECT r.id AS resourceId, r.contract_id AS contractId, r.resource_ref AS resourceRef FROM contractresource r ");
+		buffer.append(" WHERE r.resource_ref LIKE '%").append(resourceRef).append("%'");
+
+		logger.debug(buffer.toString());
+		return jdbcTemplate.query(buffer.toString(), resourceMapper);
+	}
 
 	public Contractresource findById(Integer id) {
 		return contractresourceRepository.findById(id);
@@ -134,7 +155,7 @@ public class ContractresourceService {
 	public String findResourceRef(Contract contract, Commodity commodity) {
 
 		String resourceRef = "";
-		if(contract.getRoleId()!=null&&contract.getRoleId().getId()==ItemConstants.ITEM_BUYER){
+		if (contract.getRoleId() != null && contract.getRoleId().getId() == ItemConstants.ITEM_BUYER) {
 			String findResourceRef = contract.getContractId() + commodity.getShortName();
 
 			String maxRef = contractresourceRepository.findforResourceRef(contract, commodity);
@@ -157,7 +178,7 @@ public class ContractresourceService {
 			}
 
 			resourceRef = findResourceRef + num;
-		}else{
+		} else {
 			String findResourceRef = contract.getContractId();
 			String maxRef = contractresourceRepository.findforResourceRef(contract);
 			String num = "01";
