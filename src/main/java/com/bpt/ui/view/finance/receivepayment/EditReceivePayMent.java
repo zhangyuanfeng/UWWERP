@@ -45,7 +45,7 @@ import com.vaadin.ui.AbstractSelect.ItemCaptionMode;
 @SuppressWarnings("serial")
 @Component
 @Scope("prototype")
-public class EditReceivePayMent extends Window implements SelectContractAfter{
+public class EditReceivePayMent extends Window implements SelectContractAfter {
 
 	private Button submitBtn;
 	private TextField paymentRef;
@@ -60,7 +60,8 @@ public class EditReceivePayMent extends Window implements SelectContractAfter{
 	private Button selectBtn;
 	private Letterofcredit lc;
 	private Label LCIdValueLabel;
-	
+	private TextField paymentParty;
+
 	private BeanItemContainer<Contract> contractContainer;
 	@Autowired
 	private BankAccountService bankAccountService;
@@ -88,7 +89,7 @@ public class EditReceivePayMent extends Window implements SelectContractAfter{
 	}
 
 	public void initUI() {
-	    setWidth("1200px");
+		setWidth("1200px");
 		center();
 		setCaption(StringConstants.Edit_receive_payment);
 		setModal(true);
@@ -98,7 +99,7 @@ public class EditReceivePayMent extends Window implements SelectContractAfter{
 		mainLayout.addStyleName("erp-p-15 erp-componentAutoHeight erp-scrollable-y");
 		mainLayout.setSpacing(true);
 		panel.setContent(mainLayout);
-		
+
 		// 编辑布局
 		GridLayout grid = buidGrid();
 		mainLayout.addComponent(grid);
@@ -146,8 +147,8 @@ public class EditReceivePayMent extends Window implements SelectContractAfter{
 		amountLabel.addStyleName("erp-form-label");
 		editGrid.addComponent(amountLabel, 4, 0);
 		amount = new TextField();
-		amount.addValidator(
-				new RegexpValidator("^[-+]?[0-9]+(.\\d{0,3})?$", "The Amount is a BigDecimal and has 1-3 decimal places."));
+		amount.addValidator(new RegexpValidator("^[-+]?[0-9]+(.\\d{0,3})?$",
+				"The Amount is a BigDecimal and has 1-3 decimal places."));
 		amount.addStyleName("erp-form-control");
 		amount.setRequired(true);
 		editGrid.addComponent(amount, 5, 0);
@@ -170,13 +171,13 @@ public class EditReceivePayMent extends Window implements SelectContractAfter{
 		bankLabel.addStyleName("erp-form-label");
 		editGrid.addComponent(bankLabel, 2, 1);
 		bankBox = new ComboBox();
-//		bankValueContainer = new BeanItemContainer<Company>(Company.class);
-//		bankBox.setContainerDataSource(bankValueContainer);
-//		bankBox.setItemCaptionMode(ItemCaptionMode.PROPERTY);
-//		bankBox.setItemCaptionPropertyId("companyCode");
+		// bankValueContainer = new BeanItemContainer<Company>(Company.class);
+		// bankBox.setContainerDataSource(bankValueContainer);
+		// bankBox.setItemCaptionMode(ItemCaptionMode.PROPERTY);
+		// bankBox.setItemCaptionPropertyId("companyCode");
 		bankBox.addStyleName("erp-form-control");
 		editGrid.addComponent(bankBox, 3, 1);
-		
+
 		Company PSU = companyService.findByCode("PSU");
 		List<Company> BankValueList = bankAccountService.findCompanyBank(PSU);
 		BeanItemContainer<Company> BankValueContainer = new BeanItemContainer<Company>(Company.class);
@@ -222,11 +223,11 @@ public class EditReceivePayMent extends Window implements SelectContractAfter{
 		selectBtn.addStyleName("erp-btn erp-primary");
 		selectLayout.addComponents(contractIdBox, selectBtn);
 		editGrid.addComponent(selectLayout, 3, 2);
-		
+
 		Label LCIdLabel = new Label(StringConstants.LC_Reference);
 		LCIdLabel.addStyleName("erp-form-label");
 		editGrid.addComponent(LCIdLabel, 4, 2);
-		
+
 		LCIdValueLabel.addStyleName("erp-form-control");
 		editGrid.addComponent(LCIdValueLabel, 5, 2);
 
@@ -239,13 +240,20 @@ public class EditReceivePayMent extends Window implements SelectContractAfter{
 		modeBox.addItem("TT");
 		modeBox.setRequired(true);
 		editGrid.addComponent(modeBox, 1, 3);
-		
+
+		Label paymentPartyLabel = new Label(StringConstants.PAYMENT_PARTY);
+		paymentPartyLabel.addStyleName("erp-form-label");
+		editGrid.addComponent(paymentPartyLabel, 2, 3);
+		paymentParty = new TextField();
+		paymentParty.addStyleName("erp-form-control");
+		editGrid.addComponent(paymentParty, 3, 3);
+
 		return editGrid;
 
 	}
 
 	public void initEvent() {
-		
+
 		amount.addValueChangeListener(e1 -> {
 			try {
 				String value = amount.getValue();
@@ -255,7 +263,7 @@ public class EditReceivePayMent extends Window implements SelectContractAfter{
 					amount.setValue(newstr);
 					return;
 				}
-				
+
 				amount.validate();
 				submitBtn.setEnabled(true);
 			} catch (InvalidValueException e2) {
@@ -265,56 +273,58 @@ public class EditReceivePayMent extends Window implements SelectContractAfter{
 			}
 		});
 
-/*		counterPartyBox.addValueChangeListener(e -> {
-			bankValueContainer.removeAllItems();				
-			List<Company> bankValueList = bankAccountService.findCompanyBank((Company) counterPartyBox.getValue());
-			bankValueContainer.addAll(bankValueList);
-			
-		});
-*/
+		/*
+		 * counterPartyBox.addValueChangeListener(e -> {
+		 * bankValueContainer.removeAllItems(); List<Company> bankValueList =
+		 * bankAccountService.findCompanyBank((Company)
+		 * counterPartyBox.getValue());
+		 * bankValueContainer.addAll(bankValueList);
+		 * 
+		 * });
+		 */
 		bankBox.addValueChangeListener(e -> {
 			accountValueContainer.removeAllItems();
 			Company PSU = companyService.findByCode("PSU");
-			List<BankAccount> accountValueList = bankAccountService
-					.findByCompanyAndBank(PSU, (Company) bankBox.getValue());
+			List<BankAccount> accountValueList = bankAccountService.findByCompanyAndBank(PSU,
+					(Company) bankBox.getValue());
 			accountValueContainer.addAll(accountValueList);
 		});
 
 		selectBtn.addClickListener(e -> {
-			SelectContractWindow window = context.getBean(SelectContractWindow.class,this);
+			SelectContractWindow window = context.getBean(SelectContractWindow.class, this);
 			window.setWidth("1500");
 			UI.getCurrent().addWindow(window);
 		});
-		
+
 		modeBox.addValueChangeListener(e -> {
-			if(modeBox.getValue()!=null){
-				if("TT".equals(modeBox.getValue().toString())){
+			if (modeBox.getValue() != null) {
+				if ("TT".equals(modeBox.getValue().toString())) {
 					selectBtn.setEnabled(false);
 					contractIdBox.setRequired(false);
-				}else{
+				} else {
 					selectBtn.setEnabled(true);
 				}
-			}else{
+			} else {
 				selectBtn.setEnabled(true);
 			}
 		});
 
 		submitBtn.addClickListener(e -> {
-			if(modeBox.getValue()==null){
+			if (modeBox.getValue() == null) {
 				NotificationUtil.error("Payment Mode can not be bull");
 				return;
 			}
-			
-			if(counterPartyBox.getValue()==null){
+
+			if (counterPartyBox.getValue() == null) {
 				NotificationUtil.error("Counter Party can not be null！");
 				return;
 			}
-			
-			if(amount.getValue().equals("")){
+
+			if (amount.getValue().equals("")) {
 				NotificationUtil.error("Amount can not be null");
 				return;
 			}
-			if(currencyBox.getValue()==null){
+			if (currencyBox.getValue() == null) {
 				NotificationUtil.error("Currency can not be bull");
 				return;
 			}
@@ -330,8 +340,8 @@ public class EditReceivePayMent extends Window implements SelectContractAfter{
 			contractPayment.setBankAccount((BankAccount) accountBox.getValue());
 			contractPayment.setPaymentDate(paymentDate.getValue());
 			contractPayment.setLc(lc);
-			if(!"TT".equals(modeBox.getValue().toString())){
-				if(contractIdBox.getValue()==null){
+			if (!"TT".equals(modeBox.getValue().toString())) {
+				if (contractIdBox.getValue() == null) {
 					NotificationUtil.error("Contract Ref can not be bull");
 					return;
 				}
@@ -339,13 +349,13 @@ public class EditReceivePayMent extends Window implements SelectContractAfter{
 				paymentTerm.setId(ItemConstants.ITEM_PAYMENT_LC);
 				contractPayment.setPaymentTerm(paymentTerm);
 				contractPayment.setContractId(((Contract) contractIdBox.getValue()).getId());
-			}else{
+			} else {
 				Item paymentTerm = new Item();
 				paymentTerm.setId(ItemConstants.ITEM_PAYMENT_TT);
 				contractPayment.setPaymentTerm(paymentTerm);
 			}
 			contractPayment.setContractId(((Contract) contractIdBox.getValue()).getId());
-			
+			contractPayment.setPaymentParty(paymentParty.getValue());
 			contractPaymentService.save(contractPayment);
 
 			submitAfter();
@@ -361,8 +371,11 @@ public class EditReceivePayMent extends Window implements SelectContractAfter{
 		if (contractPayment.getCounterparty() != null)
 			counterPartyBox.setValue(contractPayment.getCounterparty());
 
-		if (contractPayment.getAmount()!=null)
+		if (contractPayment.getAmount() != null)
 			amount.setValue(contractPayment.getAmount().toString());
+
+		if (contractPayment.getPaymentParty() != null)
+			paymentParty.setValue(contractPayment.getPaymentParty());
 
 		if (contractPayment.getCurrency() != null)
 			currencyBox.setValue(contractPayment.getCurrency());
@@ -375,17 +388,17 @@ public class EditReceivePayMent extends Window implements SelectContractAfter{
 		if (contractPayment.getPaymentDate() != null)
 			paymentDate.setValue(contractPayment.getPaymentDate());
 
-		if (contractPayment.getContractId() != null){
-			contractContainer.removeAllItems();	
+		if (contractPayment.getContractId() != null) {
+			contractContainer.removeAllItems();
 			contractContainer.addItem(contractPayment.getContractId());
 			contractIdBox.setValue(contractPayment.getContractId());
 		}
-		
-		if(contractPayment.getLc()!=null){
+
+		if (contractPayment.getLc() != null) {
 			LCIdValueLabel.setValue(contractPayment.getLc().getLcReference());
 			lc = contractPayment.getLc();
 		}
-		
+
 	}
 
 	public void submitAfter() {
@@ -398,12 +411,12 @@ public class EditReceivePayMent extends Window implements SelectContractAfter{
 
 	@Override
 	public void selectAfter(LcResourceMapping lcResourceMapping) {
-		contractContainer.removeAllItems();	
+		contractContainer.removeAllItems();
 		contractContainer.addItem(lcResourceMapping.getResource().getContract());
 		contractIdBox.setValue(lcResourceMapping.getResource().getContract());
 		LCIdValueLabel.setValue(lcResourceMapping.getLetterofcredit().getLcReference());
 		lc = lcResourceMapping.getLetterofcredit();
-		
+
 	}
 
 }

@@ -33,6 +33,7 @@ public class BrowseReceivePayMent extends Window {
 	private Label contractIdValue;
 	private Label createUserValue;
 	private Label updateUserValue;
+	private Label paymentParty;
 
 	@Autowired
 	private ContractService contractService;
@@ -47,7 +48,7 @@ public class BrowseReceivePayMent extends Window {
 	}
 
 	public void initUI() {
-		setWidth("760px");
+		setWidth("1000px");
 		center();
 		setCaption(StringConstants.Browse_receive_payment);
 		setModal(true);
@@ -136,11 +137,17 @@ public class BrowseReceivePayMent extends Window {
 
 		Label contractIdLabel = new Label(StringConstants.CONTRACT_REFERENCE);
 		contractIdLabel.addStyleName("erp-control-label");
-		editGrid.addComponent(contractIdLabel, 0, 3);
+		editGrid.addComponent(contractIdLabel, 2, 3);
 		contractIdValue = new Label();
 		contractIdValue.addStyleName("erp-form-control");
-		editGrid.addComponent(contractIdValue, 1, 3, 5, 3);
+		editGrid.addComponent(contractIdValue, 3, 3, 5, 3);
 
+		Label paymentPartyLabel = new Label(StringConstants.PAYMENT_PARTY);
+		paymentPartyLabel.addStyleName("erp-control-label");
+		editGrid.addComponent(paymentPartyLabel, 0, 3);
+		paymentParty = new Label();
+		paymentParty.addStyleName("erp-form-control");
+		editGrid.addComponent(paymentParty, 1, 3);
 		return editGrid;
 
 	}
@@ -178,5 +185,8 @@ public class BrowseReceivePayMent extends Window {
 		if (contractPayment.getUpdateBy() != null) {
 			updateUserValue.setValue(contractPayment.getUpdateBy().getName());
 		}
+		if (contractPayment.getPaymentParty() != null)
+			paymentParty.setValue(contractPayment.getPaymentParty());
+
 	}
 }
