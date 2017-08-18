@@ -262,6 +262,12 @@ public class LCSearch extends CustomComponent implements LCFinanceRefresh {
 			lcPendingUpdateRequest.setStatus(itemService.findById(eu.getId(LCStatus.issued)));
 			container.addAll(lcSearchService.findLcPendingUpdateBysql(lcPendingUpdateRequest));
 			
+			lcPendingUpdateRequest.setStatus(itemService.findById(eu.getId(LCStatus.AmendSubmit)));
+			container.addAll(lcSearchService.findLcPendingUpdateBysql(lcPendingUpdateRequest));
+			
+			lcPendingUpdateRequest.setStatus(itemService.findById(eu.getId(LCStatus.recived)));
+			container.addAll(lcSearchService.findLcPendingUpdateBysql(lcPendingUpdateRequest));
+			
 			lcPendingUpdateRequest.setStatus(null);
 			return;
 		}
