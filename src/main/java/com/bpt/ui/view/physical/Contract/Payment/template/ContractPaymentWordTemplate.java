@@ -47,6 +47,7 @@ import com.bpt.entity.Item;
 import com.bpt.entity.Ladingbill;
 import com.bpt.entity.LcResourceMapping;
 import com.bpt.entity.Letterofcredit;
+import com.bpt.service.BLResourceMappingService;
 import com.bpt.service.BillLadingService;
 import com.bpt.service.ContractInvoiceDetailService;
 import com.bpt.service.ContractPaymentDetailService;
@@ -77,6 +78,8 @@ public class ContractPaymentWordTemplate implements ContractPaymentTemplate {
     private ContractShipmentEventService contractShipmentEventService;
     @Autowired
     private ContractresourceService contractresourceService;
+    @Autowired
+    private BLResourceMappingService blResourceMappingService;
     @Autowired
     private LCResourceService lcResourceService;
     @Autowired
@@ -343,7 +346,7 @@ public class ContractPaymentWordTemplate implements ContractPaymentTemplate {
             			&& resource.getContract().getRegardCounterpartyId() != null)
         			regardAs.append("销售").append(resource.getContract().getRegardCounterpartyId().getCompanyCode()).append(" ");
         		
-        		BigDecimal totalQty = billLadingService.getLoadTotalQty(resource);
+        		BigDecimal totalQty = blResourceMappingService.getLoadTotalQty(resource);
         		regardAs.append(NumberUtils.toString(totalQty)).append(u).append(" ");
         		
         		List<LcResourceMapping> mapList = lcResourceService.findByResource(resource);
