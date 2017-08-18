@@ -293,6 +293,27 @@ public class LCSearch extends CustomComponent implements LCFinanceRefresh {
 		}else if(it.getId() == eu.getId(LCStatus.issued)){
 			lcPendingUpdateRequest.setStatus(itemService.findById(eu.getId(LCStatus.issued)));
 			container.addAll(lcSearchService.findLcPendingUpdateBysql(lcPendingUpdateRequest));
+		}else if(it.getId() == eu.getId(LCStatus.AmendSubmit)){
+			lcPendingUpdateRequest.setStatus(itemService.findById(eu.getId(LCStatus.AmendSubmit)));
+			container.addAll(lcSearchService.findLcPendingUpdateBysql(lcPendingUpdateRequest));
+		}else if(it.getId() == eu.getId(LCStatus.recived)){
+			lcPendingUpdateRequest.setStatus(itemService.findById(eu.getId(LCStatus.recived)));
+			container.addAll(lcSearchService.findLcPendingUpdateBysql(lcPendingUpdateRequest));
+		}else{
+			lcPendingUpdateRequest.setStatus(itemService.findById(ItemConstants.ITEM_LC_Approved));
+			container.addAll(lcSearchService.findLcPendingUpdateBysql(lcPendingUpdateRequest));
+
+			lcPendingUpdateRequest.setStatus(itemService.findById(ItemConstants.ITEM_LC_Submited));
+			container.addAll(lcSearchService.findLcPendingUpdateBysql(lcPendingUpdateRequest));
+
+			lcPendingUpdateRequest.setStatus(itemService.findById(eu.getId(LCStatus.issued)));
+			container.addAll(lcSearchService.findLcPendingUpdateBysql(lcPendingUpdateRequest));
+			
+			lcPendingUpdateRequest.setStatus(itemService.findById(eu.getId(LCStatus.AmendSubmit)));
+			container.addAll(lcSearchService.findLcPendingUpdateBysql(lcPendingUpdateRequest));
+			
+			lcPendingUpdateRequest.setStatus(itemService.findById(eu.getId(LCStatus.recived)));
+			container.addAll(lcSearchService.findLcPendingUpdateBysql(lcPendingUpdateRequest));
 		}
 		table.setPageLength(container.size());
 	}
