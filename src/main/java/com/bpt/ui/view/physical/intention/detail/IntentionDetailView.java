@@ -905,6 +905,7 @@ public class IntentionDetailView extends CustomComponent {
 		contract.setProfitCenter((CompanyTeam) profitCenterBox.getValue());
 		contract.setPaymentTermId((Item) paymentTermBox.getValue());
 		contract.setBroker((Company) brokerBox.getValue());
+		contract.setOperationUserId(getCurrentUser());
 		contract.setUpdateBy(getCurrentUser());
 		contract.setUpdateTime(new Date());
 		contractService.save(contract);
@@ -928,6 +929,8 @@ public class IntentionDetailView extends CustomComponent {
 		contract.setCounterpartyId(contract.getOfferCounterparty());
 		contract.setShipCounterpartyId(contract.getOfferCounterparty());
 		contract.setInvoiceCounterpartyId(contract.getOfferCounterparty());
+		
+		contract.setOperationUserId(getCurrentUser());
 
 		contract = contractService.save(contract);
 

@@ -859,8 +859,7 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 				}
 			}
 
-			ProcessDefinition processDefintition = repositoryService.createProcessDefinitionQuery()
-					.processDefinitionKey("PaymentConfirm").latestVersion().singleResult();
+			ProcessDefinition processDefintition;
 
 			// 获取Team,如果contract为空取第一条发票中第一条费用中的合同
 			String costCenterCode = "";
@@ -879,6 +878,15 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 			} else {
 				costCenterCode = contract.getCostCenter().getCostCenterCode();
 			}
+			
+			if(contractPayment.getLc()!=null){
+				processDefintition = repositoryService.createProcessDefinitionQuery()
+						.processDefinitionKey("PaymentConfirm").latestVersion().singleResult();
+			}else{
+				processDefintition = repositoryService.createProcessDefinitionQuery()
+						.processDefinitionKey("TTPaymentConfirm").latestVersion().singleResult();
+			}
+			
 			Map<String, String> variables = new HashMap<String, String>();
 			variables.put("costCenter", costCenterCode);
 			variables.put("eventType", "Payment");

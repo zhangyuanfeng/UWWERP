@@ -73,6 +73,8 @@ public class GetCandidateListinerImpl implements TaskListener {
 	private FixedValue department;
 
 	private FixedValue role;
+	
+	private FixedValue team;
 
 	public void notify(DelegateTask delegateTask) {
 		
@@ -123,13 +125,16 @@ public class GetCandidateListinerImpl implements TaskListener {
 		if(departmentValue.getCostCenterCode()!=null &&  department.getValue(delegateTask).toString().equalsIgnoreCase("Business Department")){
 			delegateTask.addCandidateGroup(departmentValue.getCostCenterCode() + role.getValue(delegateTask).toString());
 		}else{
-
-			CompanyTeam team = companyTeamService.findByCostCenterCode(value);
+			if(team!=null && team.getValue(delegateTask)!=null && team.getValue(delegateTask).toString().length() > 0){
+				CompanyTeam assignTeam = companyTeamService.findByTeamNameAndDepartmentName
+						(team.getValue(delegateTask).toString(), department.getValue(delegateTask).toString());
+				delegateTask.addCandidateGroup(assignTeam.getCostCenterCode() + role.getValue(delegateTask).toString());
+			}else{
+				CompanyDepartment olddepartment = companyDepartmentService
+						.findByCompanyAndName(departmentValue.getDepartment().getCompany(), department.getValue(delegateTask).toString());
+				delegateTask.addCandidateGroup(olddepartment.getDepartmentCode() + role.getValue(delegateTask).toString());
+			}
 	
-			CompanyDepartment olddepartment = companyDepartmentService
-					.findByCompanyAndName(team.getDepartment().getCompany(), department.getValue(delegateTask).toString());
-	
-			delegateTask.addCandidateGroup(olddepartment.getDepartmentCode() + role.getValue(delegateTask).toString());
 		}
 	}
 
@@ -149,4 +154,13 @@ public class GetCandidateListinerImpl implements TaskListener {
 		this.role = role;
 	}
 
+	public FixedValue getTeam() {
+		return team;
+	}
+
+	public void setTeam(FixedValue team) {
+		this.team = team;
+	}
+
+	
 }

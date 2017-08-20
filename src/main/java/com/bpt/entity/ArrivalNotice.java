@@ -37,6 +37,13 @@ public class ArrivalNotice {
 
 	@Column(name = "create_time")
 	private Date createDate;
+	
+	@ManyToOne(fetch = FetchType.EAGER)
+	@JoinColumn(name = "notice")
+	private User notice;
+	
+	@Column(name = "notice_time")
+	private Date noticeDate;
 
 	public Integer getId() {
 		return id;
@@ -85,5 +92,23 @@ public class ArrivalNotice {
 	public void setCreateDate(Date createDate) {
 		this.createDate = createDate;
 	}
+
+	public User getNotice() {
+		return notice;
+	}
+
+	public void setNotice(User notice) {
+		this.notice = notice;
+	}
+
+	public Date getNoticeDate() {
+		return noticeDate;
+	}
+
+	public void setNoticeDate(Date noticeDate) {
+		this.noticeDate = noticeDate;
+	}
+
+
 
 }

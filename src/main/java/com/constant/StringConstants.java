@@ -187,7 +187,9 @@ public class StringConstants {
 	public static final String CANCEL = "Cancel";
 	public static final String BUSSINESS_TEAM = "Bussiness Team";
 	public static final String PAYMENT_DUE_DATE = "Payment Due Date";
-
+	public static final String NOTICEBY = "Noticed By";
+	public static final String NOTICEDATE = "Noticed Date";
+	
 	// 意向
 	public static final String REVOKE = "Revoke"; // 撤销
 	public static final String FINACE_USER = "Finance User";
@@ -1290,6 +1292,7 @@ public class StringConstants {
 	public static final String LC_Pending_Update = "LC Pending Update";
 	public static final String LC_Reference = "L/C Reference";
 	public static final String Notice_of_arrival = "Notice of arrival";
+	public static final String Add_New_Arrival = "Add New Arrival";
 	public static final String Make_Payment = "Make Payment";
 	public static final String TR_Mix = "TR Mix";
 	public static final String TR_Expried_Date = "TR Expried Date";

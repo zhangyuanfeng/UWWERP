@@ -663,6 +663,10 @@ public class ContractDetailMainView extends CustomComponent {
 					taskService.complete(task.getId());
 				}
 			}
+			
+			contract.setUpdateBy(getCurrentUser());
+			contract.setUpdateTime(new Date());
+			contractService.save(contract);
 
 			UI.getCurrent().getNavigator().navigateTo(ContractView.CONTRACT_VIEW);
 			ContractView view = (ContractView) UI.getCurrent().getNavigator().getCurrentView();
@@ -687,6 +691,8 @@ public class ContractDetailMainView extends CustomComponent {
 
 			ContractStatus status = contractStatusService.findById(ItemConstants.CONTRACT_STATUS_ContractSigned);
 			contract.setStatusId(status);
+			contract.setUpdateBy(getCurrentUser());
+			contract.setUpdateTime(new Date());
 			contractService.save(contract);
 
 			UI.getCurrent().getNavigator().navigateTo(ContractView.CONTRACT_VIEW);
@@ -698,6 +704,8 @@ public class ContractDetailMainView extends CustomComponent {
 		StatusFulfilled.addClickListener(e -> {
 			ContractStatus cs = contractStatusService.findById(ItemConstants.CONTRACT_STATUS_ContractFulfill);
 			contract.setStatusId(cs);
+			contract.setUpdateBy(getCurrentUser());
+			contract.setUpdateTime(new Date());
 			contractService.save(contract);
 
 			UI.getCurrent().getNavigator().navigateTo(ContractView.CONTRACT_VIEW);
@@ -760,6 +768,8 @@ public class ContractDetailMainView extends CustomComponent {
 
 			ContractStatus cs = contractStatusService.findById(ItemConstants.CONTRACT_STATUS_ContractClose);
 			contract.setStatusId(cs);
+			contract.setUpdateBy(getCurrentUser());
+			contract.setUpdateTime(new Date());
 			contractService.save(contract);
 
 			UI.getCurrent().getNavigator().navigateTo(ContractView.CONTRACT_VIEW);
@@ -874,7 +884,12 @@ public class ContractDetailMainView extends CustomComponent {
 
 				}
 			}
-
+			
+			contract.setUpdateBy(getCurrentUser());
+			contract.setUpdateTime(new Date());
+			contractService.save(contract);
+			
+			
 			if (contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractDraft) {
 				ProcessDefinition processDefintition;
 				if(contract.getCounterpartyId().getCompanyCode().equals(StringConstants.RGL)||
@@ -1015,6 +1030,8 @@ public class ContractDetailMainView extends CustomComponent {
 			contractAmend.setVersion(version);
 			contractAmendService.save(contractAmend);
 			contract.setStatusId(status);
+			contract.setUpdateBy(getCurrentUser());
+			contract.setUpdateTime(new Date());
 			contractService.save(contract);
 
 			List<Contractresource> contractresourceList = contractresourceService.findByContract(contract);
@@ -1061,6 +1078,10 @@ public class ContractDetailMainView extends CustomComponent {
 			// 保存的提示确认框
 			box.close();
 			ProcessDefinition processDefintition;
+			
+			contract.setUpdateBy(getCurrentUser());
+			contract.setUpdateTime(new Date());
+			contractService.save(contract);
 			
 			if(contract.getCounterpartyId().getCompanyCode().equals(StringConstants.RGL)||
 					contract.getCounterpartyId().getCompanyCode().equals(StringConstants.RGL)){

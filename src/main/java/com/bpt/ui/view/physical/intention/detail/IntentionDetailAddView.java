@@ -365,6 +365,7 @@ public class IntentionDetailAddView extends CustomComponent implements BaseView 
 			contract.setBroker((Company) brokerBox.getValue());
 			contract.setCreateBy(getCurrentUser());
 			contract.setCreateTime(new Date());
+			contract.setOperationUserId(getCurrentUser());
 			contract = contractService.save(contract);
 			submitAfter();
 		});
