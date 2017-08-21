@@ -386,6 +386,7 @@ public class StringConstants {
 	public static final String TRADE_DATE = "交易日期";
 	public static final String DELIVERY_DATE = "交割日期";
 	public static final String PLATFORM_MATCH = "是否平台接口";
+	public static final String UPDATE_TIME = "Update Time";
 
 	// 导入
 	public static final String PORT = "港口";

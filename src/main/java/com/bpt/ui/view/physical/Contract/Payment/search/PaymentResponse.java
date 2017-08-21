@@ -61,6 +61,8 @@ public class PaymentResponse {
 
 	private String dnRef;
 
+	private Date updateTime;
+
 	public String getDnRef() {
 		return dnRef;
 	}
@@ -219,6 +221,14 @@ public class PaymentResponse {
 
 	public void setPaymentTermsName(String paymentTermsName) {
 		this.paymentTermsName = paymentTermsName;
+	}
+
+	public Date getUpdateTime() {
+		return updateTime;
+	}
+
+	public void setUpdateTime(Date updateTime) {
+		this.updateTime = updateTime;
 	}
 
 }
