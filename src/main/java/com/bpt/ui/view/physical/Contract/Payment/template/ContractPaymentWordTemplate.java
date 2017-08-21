@@ -47,12 +47,14 @@ import com.bpt.entity.Item;
 import com.bpt.entity.Ladingbill;
 import com.bpt.entity.LcResourceMapping;
 import com.bpt.entity.Letterofcredit;
+import com.bpt.service.BLResourceMappingService;
 import com.bpt.service.BillLadingService;
 import com.bpt.service.ContractInvoiceDetailService;
 import com.bpt.service.ContractPaymentDetailService;
 import com.bpt.service.ContractShipmentEventService;
 import com.bpt.service.ContractresourceService;
 import com.bpt.service.LCResourceService;
+import com.bpt.util.NumberUtils;
 import com.bpt.util.StringUtils;
 import com.constant.ItemConstants;
  
@@ -76,6 +78,8 @@ public class ContractPaymentWordTemplate implements ContractPaymentTemplate {
     private ContractShipmentEventService contractShipmentEventService;
     @Autowired
     private ContractresourceService contractresourceService;
+    @Autowired
+    private BLResourceMappingService blResourceMappingService;
     @Autowired
     private LCResourceService lcResourceService;
     @Autowired
@@ -342,7 +346,8 @@ public class ContractPaymentWordTemplate implements ContractPaymentTemplate {
             			&& resource.getContract().getRegardCounterpartyId() != null)
         			regardAs.append("销售").append(resource.getContract().getRegardCounterpartyId().getCompanyCode()).append(" ");
         		
-        		regardAs.append(resource.getQuantity() == null ? "" : df.format(resource.getQuantity())).append(u).append(" ");
+        		BigDecimal totalQty = blResourceMappingService.getLoadTotalQty(resource);
+        		regardAs.append(NumberUtils.toString(totalQty)).append(u).append(" ");
         		
         		List<LcResourceMapping> mapList = lcResourceService.findByResource(resource);
         		if (ObjectUtils.isEmpty(mapList)) {

@@ -1,0 +1,113 @@
+package com.bpt.entity;
+
+import java.math.BigDecimal;
+import java.util.Date;
+
+import javax.persistence.Column;
+import javax.persistence.Entity;
+import javax.persistence.FetchType;
+import javax.persistence.GeneratedValue;
+import javax.persistence.GenerationType;
+import javax.persistence.Id;
+import javax.persistence.JoinColumn;
+import javax.persistence.ManyToOne;
+import javax.persistence.Table;
+import javax.persistence.Temporal;
+import javax.persistence.TemporalType;
+
+@Entity
+@Table(name = "arrival_notice")
+public class ContractResourcePriceForcast {
+
+	@Id
+	@GeneratedValue(strategy = GenerationType.AUTO)
+	private Integer id;
+
+	@ManyToOne(fetch = FetchType.EAGER)
+	@JoinColumn(name = "contract_resource_id")
+	private Contractresource contractresource;
+	
+	@Column(name = "qp_start_time")
+	private Date qpStart;
+	
+	@Column(name = "qp_end_time")
+	private Date qpEnd;	
+
+	@Column(name = "pro_unit_price")
+	private BigDecimal proUnitPrice;
+	
+	@Column(name = "pro_price")
+	private BigDecimal proPrice;
+
+	@Column(name = "final_unit_price")
+	private BigDecimal finalUnitPrice;
+	
+	@Column(name = "final_price")
+	private BigDecimal finalPrice;
+
+	public Integer getId() {
+		return id;
+	}
+
+	public void setId(Integer id) {
+		this.id = id;
+	}
+
+	public Contractresource getContractresource() {
+		return contractresource;
+	}
+
+	public void setContractresource(Contractresource contractresource) {
+		this.contractresource = contractresource;
+	}
+
+	public Date getQpStart() {
+		return qpStart;
+	}
+
+	public void setQpStart(Date qpStart) {
+		this.qpStart = qpStart;
+	}
+
+	public Date getQpEnd() {
+		return qpEnd;
+	}
+
+	public void setQpEnd(Date qpEnd) {
+		this.qpEnd = qpEnd;
+	}
+
+	public BigDecimal getProUnitPrice() {
+		return proUnitPrice;
+	}
+
+	public void setProUnitPrice(BigDecimal proUnitPrice) {
+		this.proUnitPrice = proUnitPrice;
+	}
+
+	public BigDecimal getProPrice() {
+		return proPrice;
+	}
+
+	public void setProPrice(BigDecimal proPrice) {
+		this.proPrice = proPrice;
+	}
+
+	public BigDecimal getFinalUnitPrice() {
+		return finalUnitPrice;
+	}
+
+	public void setFinalUnitPrice(BigDecimal finalUnitPrice) {
+		this.finalUnitPrice = finalUnitPrice;
+	}
+
+	public BigDecimal getFinalPrice() {
+		return finalPrice;
+	}
+
+	public void setFinalPrice(BigDecimal finalPrice) {
+		this.finalPrice = finalPrice;
+	}
+
+	
+}

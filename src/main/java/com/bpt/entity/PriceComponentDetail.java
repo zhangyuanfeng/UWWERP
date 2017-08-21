@@ -35,6 +35,9 @@ public class PriceComponentDetail implements Serializable, BaseEntity {
 	
 	@Column(name = "precision_value")
 	private Integer precisionValue;
+	
+	@Column(name = "main_component")
+	private Integer mainComponent;
 
 	public PriceComponentDetail() {
 	}
@@ -85,6 +88,14 @@ public class PriceComponentDetail implements Serializable, BaseEntity {
 
 	public void setPrecisionValue(Integer precisionValue) {
 		this.precisionValue = precisionValue;
+	}
+
+	public Integer getMainComponent() {
+		return mainComponent;
+	}
+
+	public void setMainComponent(Integer mainComponent) {
+		this.mainComponent = mainComponent;
 	}
 
 	@Override

@@ -26,6 +26,8 @@ public class ScheduleServoce {
 	private SinaInterface sinaInterface;
 	@Autowired
 	private DerivativeBalanceService derivativeBalanceService;
+	@Autowired
+	private ContractresourceService contractresourceService;
 
 	private final Logger logger = LoggerFactory.getLogger(ScheduleServoce.class);
 	private TSISwapService tsiSwapTmpService;
@@ -82,11 +84,18 @@ public class ScheduleServoce {
 		}
 	}
 	
-	// 新浪期货数据
+	// 期货数据
 	@Scheduled(cron = "0 30 17 * * ?")
 	public void derivativeBalance() throws Exception {
 		System.out.println("DerivativeBalance...start");
 		derivativeBalanceService.dailyBalance();
 		System.out.println("DerivativeBalance...end");
+	}
+	
+	@Scheduled(cron = "0 30 0 * * ?")
+	public void resouceCheck() throws Exception {
+		System.out.println("ResourceBalance...start");
+		contractresourceService.resourceBalance();
+		System.out.println("ResourceBalance...end");
 	}
 }
