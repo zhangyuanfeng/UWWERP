@@ -1013,11 +1013,12 @@ public class IntentionDetailView extends CustomComponent {
 				resourcecomponent.setContractresource(resourceItem);
 				resourcecomponent.setEvent(contractShipEvent);
 				resourcecomponent.setPriceComponent(typicalValue.getPriceComponent());
-				resourcecomponent.setValue(new BigDecimal(typicalValue.getStandardValue()));
-				if (typicalValue.getMinValue() != null)
-					resourcecomponent.setMinValue(new BigDecimal(typicalValue.getMinValue()));
-				if (typicalValue.getMaxValue() != null)
+				if(typicalValue.getStandardValue()!=null&&NumberUtils.isFloatNumber(typicalValue.getStandardValue()))
+					resourcecomponent.setValue(new BigDecimal(typicalValue.getStandardValue()));
+				if(typicalValue.getMaxValue()!=null&&NumberUtils.isFloatNumber(typicalValue.getMaxValue()))
 					resourcecomponent.setMaxValue(new BigDecimal(typicalValue.getMaxValue()));
+				if(typicalValue.getMinValue()!=null&&NumberUtils.isFloatNumber(typicalValue.getMinValue()))
+					resourcecomponent.setMinValue(new BigDecimal(typicalValue.getMinValue()));
 				resourcecomponent.setComponentValueStage("Contract Value");
 				resourceComponentService.save(resourcecomponent);
 				if (typicalValue.getPriceComponent().getId() == ItemConstants.PRICE_INDEX_Moisture) {
