@@ -851,10 +851,12 @@ public class AddCostWindow extends Window {
 			contractEventFile.setContractShipmentEvent(contractShipment);
 
 			byte[] contractMap = contractEventFileMap.get(contractEventFile);
-			// 上传到FTP
-			ftpSource.storeFile(contractEventFile.getFileLocation(), new ByteArrayInputStream(contractMap));
-			// 保存到库
-			contractEventFileService.save(contractEventFile);
+			if(contractMap!=null){
+				// 上传到FTP
+				ftpSource.storeFile(contractEventFile.getFileLocation(), new ByteArrayInputStream(contractMap));
+				// 保存到库
+				contractEventFileService.save(contractEventFile);
+			}
 		}
 	}
 
