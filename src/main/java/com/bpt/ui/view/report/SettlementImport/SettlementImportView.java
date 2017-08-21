@@ -105,6 +105,7 @@ public class SettlementImportView extends CustomComponent implements BaseView {
 	private void ProcessingData(String fileName) {
 		// 获取所需数据
 		datas = reportService.findMapObj(fileName);
+		tabsMap.put("Crt_No.", String.class.getName());
 		tabsMap.put("Res_No.", String.class.getName());
 		tabsMap.put("Crt_Party", String.class.getName());
 		tabsMap.put("Invoice_Party", String.class.getName());
@@ -125,6 +126,7 @@ public class SettlementImportView extends CustomComponent implements BaseView {
 		tabsMap.put("Uninvoiced_Cost", BigDecimal.class.getName());
 		tabsMap.put("Cost_Item", String.class.getName());
 		
+		headerEndatas.put("Crt_No.", "Crt No.");
 		headerEndatas.put("Res_No.", "Res No.");
 		headerEndatas.put("Crt_Party", "Crt Party");
 		headerEndatas.put("Invoice_Party", "Invoice Party");
