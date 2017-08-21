@@ -134,7 +134,6 @@ public class GetCandidateListinerImpl implements TaskListener {
 						.findByCompanyAndName(departmentValue.getDepartment().getCompany(), department.getValue(delegateTask).toString());
 				delegateTask.addCandidateGroup(olddepartment.getDepartmentCode() + role.getValue(delegateTask).toString());
 			}
-	
 		}
 	}
 

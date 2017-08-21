@@ -309,7 +309,7 @@ public class InvoiceApproveView extends CustomComponent implements LinkInvoiceSe
 		table.setColumnHeader("costId", StringConstants.Cost_ID);
 		table.setColumnHeader("costType", StringConstants.Cost_Type);
 		table.setColumnHeader("paymentRole", StringConstants.Payment_Role);
-		table.setColumnHeader("counterParty", StringConstants.COUNTER_PARTY);
+		table.setColumnHeader("costStatus", StringConstants.Cost_status);
 		table.setColumnHeader("dischargePort", StringConstants.Dischange_Port);
 		table.setColumnHeader("costDetail", StringConstants.Cost_Detail);
 		table.setColumnHeader("amount", StringConstants.Total_Amount);
@@ -322,7 +322,7 @@ public class InvoiceApproveView extends CustomComponent implements LinkInvoiceSe
 		table.addContainerProperty("resrouceRef", Label.class, null);
 		table.addContainerProperty("costType", Label.class, null);
 		table.addContainerProperty("paymentRole", Label.class, null);
-		table.addContainerProperty("counterParty", Label.class, null);
+		table.addContainerProperty("costStatus", Label.class, null);
 		table.addContainerProperty("dischargePort", Label.class, null);
 		table.addContainerProperty("costDetail", Label.class, null);
 		table.addContainerProperty("balAmount", Label.class, null);
@@ -333,7 +333,7 @@ public class InvoiceApproveView extends CustomComponent implements LinkInvoiceSe
 		table.addContainerProperty("costId", AbstractComponent.class, null);
 
 
-		table.setVisibleColumns("contractRef", "resrouceRef", "costId", "costType", "counterParty", "dischargePort", 
+		table.setVisibleColumns("contractRef", "resrouceRef", "costId", "costType", "costStatus", "dischargePort", 
 				"costDetail", "paymentRole", "amount", "balAmount",  "unitPrice", "payAmount", "currency");
 
 		table.setWidth("100%");
@@ -647,7 +647,7 @@ public class InvoiceApproveView extends CustomComponent implements LinkInvoiceSe
 			Label paymentRole = new Label(
 					contractCost.getPaymentRole() == null ? "" : contractCost.getPaymentRole().getName());
 			
-			Label counterParty = new Label(contractCost.getCompany().getCompanyCode());
+			Label coststatus = new Label(contractCost.getStatus().getName());
 
 			BigDecimal amtValue = contractCost.getAmount() == null ? new BigDecimal(0) : contractCost.getAmount();
 
@@ -737,7 +737,7 @@ public class InvoiceApproveView extends CustomComponent implements LinkInvoiceSe
 			linesTypical[1] = resourceRef;
 			linesTypical[2] = costId;
 			linesTypical[3] = costType;
-			linesTypical[4] = counterParty;
+			linesTypical[4] = coststatus;
 			linesTypical[5] = disPort;
 			linesTypical[6] = costDetail;
 			linesTypical[7] = paymentRole;
@@ -967,7 +967,7 @@ public class InvoiceApproveView extends CustomComponent implements LinkInvoiceSe
 				}
 				Label costType = new Label(invoiceDetail.getContractCost().getCostType().getName());
 				Label costDetail = new Label(invoiceDetail.getContractCost().getDetail());
-				Label counterParty = new Label(invoiceDetail.getContractCost().getCompany().getCompanyCode());
+				Label costStatus = new Label(invoiceDetail.getContractCost().getStatus().getName());
 				BigDecimal amountValue = invoiceDetail.getContractCost().getAmount() == null ? new BigDecimal(0)
 						: invoiceDetail.getContractCost().getAmount();
 				Label amount = new Label(df.format(amountValue));
@@ -992,7 +992,7 @@ public class InvoiceApproveView extends CustomComponent implements LinkInvoiceSe
 				linesTypical[2] = costId;
 				linesTypical[3] = costType;
 				linesTypical[5] = costDetail;
-				linesTypical[4] = counterParty;
+				linesTypical[4] = costStatus;
 				linesTypical[6] = amount;
 				linesTypical[7] = balAmount;
 				linesTypical[8] = percentage;
