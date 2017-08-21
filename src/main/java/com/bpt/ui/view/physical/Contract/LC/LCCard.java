@@ -25,6 +25,7 @@ import com.bpt.ui.view.physical.Contract.LC.template.ImportApproval;
 import com.bpt.ui.view.physical.Contract.LC.template.LCApplication;
 import com.bpt.ui.view.physical.Contract.LC.template.LCExcelTemplate;
 import com.bpt.ui.view.physical.Contract.LC.template.WordTemplate;
+import com.bpt.util.FormatUtil;
 import com.bpt.util.NumberUtils;
 import com.bpt.util.StringUtils;
 import com.constant.StringConstants;
@@ -102,8 +103,7 @@ public class LCCard extends CustomComponent {
 	private void initUI() {
 
 		VerticalLayout mainLayout = new VerticalLayout();
-		mainLayout.addStyleName("erp-p-15 erp-componentAutoHeight erp-scrollable-y");
-		mainLayout.setSpacing(true);
+		mainLayout.addStyleName(" erp-componentAutoHeight erp-scrollable-y");
 		setCompositionRoot(mainLayout);
 
 		// 主要基本信息
@@ -305,6 +305,7 @@ public class LCCard extends CustomComponent {
 		table.setColumnHeader("allquantity", "Quantity");
 		table.setColumnHeader("price", "Provisional Price");
 		table.setColumnHeader("ppCalculation", "Provisional Price Calculation");
+		table.setColumnHeader("amount", StringConstants.AMOUNT);
 
 		table.addGeneratedColumn("status", new ColumnGenerator() {
 			@Override
@@ -341,13 +342,13 @@ public class LCCard extends CustomComponent {
 				LcResourceGroup lcResourceGroup = (LcResourceGroup) itemId;
 				String beforeValue = null;
 				if (lcResourceGroup.getBeforeMapping() != null)
-					beforeValue = NumberUtils
-							.numberToString(lcResourceGroup.getBeforeMapping().getResource().getQuantity(), true);
+					beforeValue = FormatUtil
+							.formatBigDecimal(lcResourceGroup.getBeforeMapping().getResource().getQuantity());
 
 				String afterValue = null;
 				if (lcResourceGroup.getAfterMapping() != null)
-					afterValue = NumberUtils
-							.numberToString(lcResourceGroup.getAfterMapping().getResource().getQuantity(), true);
+					afterValue = FormatUtil
+							.formatBigDecimal(lcResourceGroup.getAfterMapping().getResource().getQuantity());
 
 				Label label = new Label(getValue(beforeValue, afterValue));
 				label.setContentMode(ContentMode.HTML);
@@ -361,36 +362,34 @@ public class LCCard extends CustomComponent {
 				LcResourceGroup lcResourceGroup = (LcResourceGroup) itemId;
 				StringBuffer beforeValue = new StringBuffer();
 				if (lcResourceGroup.getBeforeMapping() != null) {
-					beforeValue
-							.append(NumberUtils.numberToString(lcResourceGroup.getBeforeMapping().getQunatity(), true));
+					beforeValue.append(FormatUtil.formatBigDecimal(lcResourceGroup.getBeforeMapping().getQunatity()));
 					if (lcResourceGroup.getBeforeMapping().getPositiveTolerance() != null)
 						beforeValue.append(" ").append("+")
-								.append(NumberUtils
-										.bigDecimalToString(lcResourceGroup.getBeforeMapping().getPositiveTolerance()))
+								.append(FormatUtil
+										.formatBigDecimal(lcResourceGroup.getBeforeMapping().getPositiveTolerance()))
 								.append("%");
 					if (lcResourceGroup.getBeforeMapping().getNegativeTolerance() != null)
 						beforeValue
 								.append(lcResourceGroup.getBeforeMapping().getPositiveTolerance() == null ? " " : "/")
 								.append("-")
-								.append(NumberUtils
-										.bigDecimalToString(lcResourceGroup.getBeforeMapping().getNegativeTolerance()))
+								.append(FormatUtil
+										.formatBigDecimal(lcResourceGroup.getBeforeMapping().getNegativeTolerance()))
 								.append("%");
 				}
 
 				StringBuffer afterValue = new StringBuffer();
 				if (lcResourceGroup.getAfterMapping() != null) {
-					afterValue
-							.append(NumberUtils.numberToString(lcResourceGroup.getAfterMapping().getQunatity(), true));
+					afterValue.append(FormatUtil.formatBigDecimal(lcResourceGroup.getAfterMapping().getQunatity()));
 					if (lcResourceGroup.getAfterMapping().getPositiveTolerance() != null)
 						afterValue.append(" ").append("+")
-								.append(NumberUtils
-										.bigDecimalToString(lcResourceGroup.getAfterMapping().getPositiveTolerance()))
+								.append(FormatUtil
+										.formatBigDecimal(lcResourceGroup.getAfterMapping().getPositiveTolerance()))
 								.append("%");
 					if (lcResourceGroup.getAfterMapping().getNegativeTolerance() != null)
 						afterValue.append(lcResourceGroup.getAfterMapping().getPositiveTolerance() == null ? " " : "/")
 								.append("-")
-								.append(NumberUtils
-										.bigDecimalToString(lcResourceGroup.getAfterMapping().getNegativeTolerance()))
+								.append(FormatUtil
+										.formatBigDecimal(lcResourceGroup.getAfterMapping().getNegativeTolerance()))
 								.append("%");
 				}
 
@@ -406,12 +405,10 @@ public class LCCard extends CustomComponent {
 				LcResourceGroup lcResourceGroup = (LcResourceGroup) itemId;
 				String beforeValue = null;
 				if (lcResourceGroup.getBeforeMapping() != null)
-					beforeValue = NumberUtils.numberToString(lcResourceGroup.getBeforeMapping().getProvisionalPrice(),
-							true);
+					beforeValue = FormatUtil.formatBigDecimal(lcResourceGroup.getBeforeMapping().getProvisionalPrice());
 				String afterValue = null;
 				if (lcResourceGroup.getAfterMapping() != null)
-					afterValue = NumberUtils.numberToString(lcResourceGroup.getAfterMapping().getProvisionalPrice(),
-							true);
+					afterValue = FormatUtil.formatBigDecimal(lcResourceGroup.getAfterMapping().getProvisionalPrice());
 
 				Label label = new Label(getValue(beforeValue, afterValue));
 				label.setContentMode(ContentMode.HTML);
@@ -435,7 +432,24 @@ public class LCCard extends CustomComponent {
 				return label;
 			}
 		});
-		table.setVisibleColumns("status", "resourceRef", "quantity", "allquantity", "price", "ppCalculation");
+
+		table.addGeneratedColumn("amount", new ColumnGenerator() {
+			@Override
+			public Object generateCell(final Table source, final Object itemId, Object columnId) {
+				LcResourceGroup lcResourceGroup = (LcResourceGroup) itemId;
+				String beforeValue = null;
+				if (lcResourceGroup.getBeforeMapping() != null)
+					beforeValue = FormatUtil.formatBigDecimal(lcResourceGroup.getBeforeMapping().getAmount());
+				String afterValue = null;
+				if (lcResourceGroup.getAfterMapping() != null)
+					afterValue = FormatUtil.formatBigDecimal(lcResourceGroup.getAfterMapping().getAmount());
+
+				Label label = new Label(getValue(beforeValue, afterValue));
+				label.setContentMode(ContentMode.HTML);
+				return label;
+			}
+		});
+		table.setVisibleColumns("status", "resourceRef", "quantity", "allquantity", "price", "ppCalculation", "amount");
 		table.setPageLength(table.getItemIds().size());
 
 		return table;
@@ -498,7 +512,7 @@ public class LCCard extends CustomComponent {
 		BeneficiaryLabel.setContentMode(ContentMode.HTML);
 
 		Label ReImbursement = new Label(StringConstants.TT_Reimbursement_Allowed);
-		ReImbursement.addStyleName("erp-control-label erp-verticalAlign-top");
+		ReImbursement.addStyleName("erp-control-label");
 		ReImbursementLabel = new Label();
 		ReImbursementLabel.addStyleName("erp-form-control");
 		ReImbursementLabel.setContentMode(ContentMode.HTML);
@@ -535,40 +549,44 @@ public class LCCard extends CustomComponent {
 		PlaceOfExpiryLabel.addStyleName("erp-form-control");
 		PlaceOfExpiryLabel.setContentMode(ContentMode.HTML);
 
-		HorizontalLayout LCAmountLayout = new HorizontalLayout();
+		HorizontalLayout LCAmountLayoutWraper = new HorizontalLayout();
+		LCAmountLayoutWraper.setWidth("100%");
+		LCAmountLayoutWraper.addStyleName("erp-form-control");
 
+		HorizontalLayout LCAmountLayout = new HorizontalLayout();
+		LCAmountLayoutWraper.addComponent(LCAmountLayout);
 		// .......................................6
 		Label LCAmount = new Label(StringConstants.LC_Amount);
 		LCAmount.addStyleName("erp-control-label");
 		LCAmountLabel = new Label();
-		LCAmountLabel.addStyleName("erp-form-control");
+		// LCAmountLabel.addStyleName("erp-form-control");
 		LCAmountLabel.setContentMode(ContentMode.HTML);
 		LCAmountLayout.addComponent(LCAmountLabel);
 
 		Label plus = new Label(" +");
-		plus.addStyleName("erp-form-control");
+		// plus.addStyleName("erp-form-control");
 		LCAmountLayout.addComponent(plus);
 
 		// Label PositiveTolerance = new Label("Amount Positive Tolerance %");
 		// PositiveTolerance.addStyleName("erp-control-label");
 		PositiveToleranceLabel = new Label();
-		PositiveToleranceLabel.addStyleName("erp-form-control");
+		// PositiveToleranceLabel.addStyleName("erp-form-control");
 		PositiveToleranceLabel.setContentMode(ContentMode.HTML);
 		LCAmountLayout.addComponent(PositiveToleranceLabel);
 
 		Label symbol = new Label("%/-");
-		symbol.addStyleName("erp-form-control");
+		// symbol.addStyleName("erp-form-control");
 		LCAmountLayout.addComponent(symbol);
 
 		// Label NegativeTolerance = new Label("Amount Negative Tolerance %");
 		// NegativeTolerance.addStyleName("erp-control-label");
 		NegativeToleranceLabel = new Label();
-		NegativeToleranceLabel.addStyleName("erp-form-control");
+		// NegativeToleranceLabel.addStyleName("erp-form-control");
 		NegativeToleranceLabel.setContentMode(ContentMode.HTML);
 		LCAmountLayout.addComponent(NegativeToleranceLabel);
 
 		Label percent = new Label("%");
-		percent.addStyleName("erp-form-control");
+		// percent.addStyleName("erp-form-control");
 		LCAmountLayout.addComponent(percent);
 
 		// .......................................7
@@ -670,7 +688,7 @@ public class LCCard extends CustomComponent {
 		gridLayout.addComponent(PlaceOfExpiryLabel, 3, 4, 5, 4);
 
 		gridLayout.addComponent(LCAmount, 0, 5);
-		gridLayout.addComponent(LCAmountLayout, 1, 5, 5, 5);
+		gridLayout.addComponent(LCAmountLayoutWraper, 1, 5, 5, 5);
 
 		gridLayout.addComponent(LCAmountCalculation, 0, 6);
 		gridLayout.addComponent(LCAmountCalculationLabel, 1, 6);
@@ -699,7 +717,8 @@ public class LCCard extends CustomComponent {
 		return gridLayout;
 	}
 
-	public void initData(LetterofcreditHist before, LetterofcreditHist after, boolean isVisible, boolean isVisibleStatus) {
+	public void initData(LetterofcreditHist before, LetterofcreditHist after, boolean isVisible,
+			boolean isVisibleStatus) {
 		initMainInfoData(before, after);
 		initFinaceData(before, after);
 		initResourceData(before, after, isVisibleStatus);
@@ -1051,7 +1070,7 @@ public class LCCard extends CustomComponent {
 		LCDateLabel.setValue(getValue(beforeValue, afterValue));
 	}
 
-	private void initResourceData(LetterofcreditHist before, LetterofcreditHist after,boolean isVisibleStatus) {
+	private void initResourceData(LetterofcreditHist before, LetterofcreditHist after, boolean isVisibleStatus) {
 		List<LcResourceHistMapping> beforeMappings = buildResourceData(before);
 		List<LcResourceHistMapping> afterMappings = buildResourceData(after);
 
@@ -1065,14 +1084,15 @@ public class LCCard extends CustomComponent {
 
 			for (int j = 0; j < afterMappings.size(); j++) {
 				LcResourceHistMapping afterMapping = afterMappings.get(j);
-				//System.out.println(bm.getResource().getId() + ">>" + afterMapping.getResource().getId());
+				// System.out.println(bm.getResource().getId() + ">>" +
+				// afterMapping.getResource().getId());
 				if (bm.getResource().getId().equals(afterMapping.getResource().getId())) {
 					am = afterMapping;
 					temps.add(j);
 					break;
 				}
 			}
-			//System.out.println(bm + ">>>" + am);
+			// System.out.println(bm + ">>>" + am);
 			lcResourceGroup.setBeforeMapping(bm);
 			lcResourceGroup.setAfterMapping(am);
 			lcResourceGroups.add(lcResourceGroup);
@@ -1093,9 +1113,10 @@ public class LCCard extends CustomComponent {
 		LcResourceMappingContainer.addAll(lcResourceGroups);
 
 		if (isVisibleStatus) {
-			table.setVisibleColumns("status", "resourceRef", "quantity", "allquantity", "price", "ppCalculation");
+			table.setVisibleColumns("status", "resourceRef", "quantity", "allquantity", "price", "ppCalculation",
+					"amount");
 		} else {
-			table.setVisibleColumns("resourceRef", "quantity", "allquantity", "price", "ppCalculation");
+			table.setVisibleColumns("resourceRef", "quantity", "allquantity", "price", "ppCalculation", "amount");
 		}
 	}
 
@@ -1275,7 +1296,8 @@ public class LCCard extends CustomComponent {
 		if (beforeValue.equals(afterValue)) {
 			return beforeValue;
 		}
-		return "<span class=\"erp-txt-lineth erp-txt-red\">" + beforeValue + "</span>" + afterValue;
+		return "<span class=\"erp-txt-lineth\">" + beforeValue + "</span> <span class=\"erp-txt-red\">" + afterValue
+				+ "</span>";
 
 	}
 
