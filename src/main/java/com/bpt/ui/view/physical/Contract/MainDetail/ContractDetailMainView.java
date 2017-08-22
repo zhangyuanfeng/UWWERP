@@ -637,6 +637,10 @@ public class ContractDetailMainView extends CustomComponent {
 
 		amendPost.addClickListener(e -> {
 
+			contract.setUpdateBy(getCurrentUser());
+			contract.setUpdateTime(new Date());
+			contractService.save(contract);
+
 			if (contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractAmend) {
 				ProcessDefinition processDefintition = repositoryService.createProcessDefinitionQuery()
 						.processDefinitionKey("ContractAmend").latestVersion().singleResult();
@@ -663,10 +667,6 @@ public class ContractDetailMainView extends CustomComponent {
 				}
 			}
 			
-			contract.setUpdateBy(getCurrentUser());
-			contract.setUpdateTime(new Date());
-			contractService.save(contract);
-
 			UI.getCurrent().getNavigator().navigateTo(ContractView.CONTRACT_VIEW);
 			ContractView view = (ContractView) UI.getCurrent().getNavigator().getCurrentView();
 			ContractStatus cs = new ContractStatus();
