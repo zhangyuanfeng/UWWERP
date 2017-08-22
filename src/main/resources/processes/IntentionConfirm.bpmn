@@ -40,8 +40,10 @@
           <activiti:field name="role">
             <activiti:string><![CDATA[02]]></activiti:string>
           </activiti:field>
-          <activiti:field name="team">
-            <activiti:string><![CDATA[ ]]></activiti:string>
+        </activiti:taskListener>
+        <activiti:taskListener event="create" delegateExpression="${updateStatusListinerImpl}">
+          <activiti:field name="statusUpdate">
+            <activiti:string><![CDATA[Offer Posted]]></activiti:string>
           </activiti:field>
         </activiti:taskListener>
       </extensionElements>
@@ -54,9 +56,6 @@
           </activiti:field>
           <activiti:field name="role">
             <activiti:string><![CDATA[02]]></activiti:string>
-          </activiti:field>
-          <activiti:field name="team">
-            <activiti:string><![CDATA[ ]]></activiti:string>
           </activiti:field>
         </activiti:taskListener>
       </extensionElements>
@@ -137,7 +136,7 @@
         <omgdi:waypoint x="280.0" y="136.0"></omgdi:waypoint>
         <omgdi:waypoint x="179.0" y="150.0"></omgdi:waypoint>
         <bpmndi:BPMNLabel>
-          <omgdc:Bounds height="14.0" width="44.0" x="304.0" y="117.0"></omgdc:Bounds>
+          <omgdc:Bounds height="14.0" width="100.0" x="304.0" y="117.0"></omgdc:Bounds>
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge bpmnElement="flow10" id="BPMNEdge_flow10">
@@ -149,7 +148,7 @@
         <omgdi:waypoint x="287.0" y="205.0"></omgdi:waypoint>
         <omgdi:waypoint x="330.0" y="177.0"></omgdi:waypoint>
         <bpmndi:BPMNLabel>
-          <omgdc:Bounds height="14.0" width="30.0" x="258.0" y="192.0"></omgdc:Bounds>
+          <omgdc:Bounds height="14.0" width="100.0" x="258.0" y="192.0"></omgdc:Bounds>
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge bpmnElement="Reject2" id="BPMNEdge_Reject2">
