@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 2017-08-21 00:07:58.903 INFO  [restartedMain] com.bpt.ErpApplication
 				:Starting ErpApplication on zyf-PC with PID 20072 (D:\Git\bpt_erp\target\classes started by zyf in D:\Git\bpt_erp)
 2017-08-21 00:07:58.908 DEBUG [restartedMain] com.bpt.ErpApplication
@@ -6367,3 +6368,128 @@ java.io.NotSerializableException: org.springframework.boot.context.embedded.Anno
 				:Autowired annotation is not supported on static fields: private static org.springframework.context.ApplicationContext com.bpt.listener.AutowireHelper.applicationContext
 2017-08-21 23:50:37.765 INFO  [main] com.bpt.ErpApplicationTests
 				:Started ErpApplicationTests in 43.215 seconds (JVM running for 44.27)
+=======
+2017-08-21 14:55:35.532 INFO  [restartedMain] com.bpt.ErpApplication
+				:Starting ErpApplication on Nathan with PID 4748 (E:\git\bpt_erp\target\classes started by dell9010 in E:\git\bpt_erp)
+2017-08-21 14:55:35.606 DEBUG [restartedMain] com.bpt.ErpApplication
+				:Running with Spring Boot v1.4.2.RELEASE, Spring v4.3.4.RELEASE
+2017-08-21 14:55:35.607 INFO  [restartedMain] com.bpt.ErpApplication
+				:No active profile set, falling back to default profiles: default
+2017-08-21 14:55:40.365 WARN  [restartedMain] o.s.c.a.ConfigurationClassPostProcessor
+				:Cannot enhance @Configuration bean definition 'com.vaadin.spring.VaadinConfiguration' since its singleton instance has been created too early. The typical cause is a non-static @Bean method with a BeanDefinitionRegistryPostProcessor return type: Consider declaring such methods as 'static'.
+2017-08-21 14:55:42.734 WARN  [restartedMain] io.undertow.websockets.jsr
+				:UT026009: XNIO worker was not set on WebSocketDeploymentInfo, the default worker will be used
+2017-08-21 14:55:42.736 WARN  [restartedMain] io.undertow.websockets.jsr
+				:UT026010: Buffer pool was not set on WebSocketDeploymentInfo, the default pool will be used
+2017-08-21 14:55:43.157 INFO  [restartedMain] com.bpt.GlobalDataConfiguration
+				:-------------------- primaryDataSource init ---------------------
+2017-08-21 14:55:47.093 WARN  [restartedMain] com.arjuna.ats.common
+				:ARJUNA048002: Could not find configuration file, URL was: null
+2017-08-21 14:55:56.407 WARN  [restartedMain] o.s.b.f.a.AutowiredAnnotationBeanPostProcessor
+				:Autowired annotation is not supported on static fields: private static org.springframework.context.ApplicationContext com.bpt.listener.AutowireHelper.applicationContext
+2017-08-21 14:55:57.830 WARN  [restartedMain] o.s.b.f.a.AutowiredAnnotationBeanPostProcessor
+				:Autowired annotation is not supported on static fields: private static org.springframework.context.ApplicationContext com.bpt.listener.AutowireHelper.applicationContext
+2017-08-21 14:56:10.963 WARN  [restartedMain] io.undertow.servlet
+				:UT015008: Failed to load development mode persistent sessions
+java.io.InvalidClassException: com.bpt.ui.menu.MainMenu; local class incompatible: stream classdesc serialVersionUID = 2971366067751646178, local class serialVersionUID = 5476570526065477127
+	at java.io.ObjectStreamClass.initNonProxy(ObjectStreamClass.java:616)
+	at java.io.ObjectInputStream.readNonProxyDesc(ObjectInputStream.java:1630)
+	at java.io.ObjectInputStream.readClassDesc(ObjectInputStream.java:1521)
+	at java.io.ObjectInputStream.readClass(ObjectInputStream.java:1486)
+	at java.io.ObjectInputStream.readObject0(ObjectInputStream.java:1336)
+	at java.io.ObjectInputStream.readObject(ObjectInputStream.java:373)
+	at java.util.HashMap.readObject(HashMap.java:1402)
+	at sun.reflect.NativeMethodAccessorImpl.invoke0(Native Method)
+	at sun.reflect.NativeMethodAccessorImpl.invoke(NativeMethodAccessorImpl.java:62)
+	at sun.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43)
+	at java.lang.reflect.Method.invoke(Method.java:498)
+	at java.io.ObjectStreamClass.invokeReadObject(ObjectStreamClass.java:1058)
+	at java.io.ObjectInputStream.readSerialData(ObjectInputStream.java:1909)
+	at java.io.ObjectInputStream.readOrdinaryObject(ObjectInputStream.java:1808)
+	at java.io.ObjectInputStream.readObject0(ObjectInputStream.java:1353)
+	at java.io.ObjectInputStream.defaultReadFields(ObjectInputStream.java:2018)
+	at java.io.ObjectInputStream.readSerialData(ObjectInputStream.java:1942)
+	at java.io.ObjectInputStream.readOrdinaryObject(ObjectInputStream.java:1808)
+	at java.io.ObjectInputStream.readObject0(ObjectInputStream.java:1353)
+	at java.io.ObjectInputStream.defaultReadFields(ObjectInputStream.java:2018)
+	at java.io.ObjectInputStream.defaultReadObject(ObjectInputStream.java:503)
+	at com.vaadin.server.VaadinSession.readObject(VaadinSession.java:1420)
+	at sun.reflect.NativeMethodAccessorImpl.invoke0(Native Method)
+	at sun.reflect.NativeMethodAccessorImpl.invoke(NativeMethodAccessorImpl.java:62)
+	at sun.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43)
+	at java.lang.reflect.Method.invoke(Method.java:498)
+	at java.io.ObjectStreamClass.invokeReadObject(ObjectStreamClass.java:1058)
+	at java.io.ObjectInputStream.readSerialData(ObjectInputStream.java:1909)
+	at java.io.ObjectInputStream.readOrdinaryObject(ObjectInputStream.java:1808)
+	at java.io.ObjectInputStream.readObject0(ObjectInputStream.java:1353)
+	at java.io.ObjectInputStream.readObject(ObjectInputStream.java:373)
+	at java.util.HashMap.readObject(HashMap.java:1404)
+	at sun.reflect.NativeMethodAccessorImpl.invoke0(Native Method)
+	at sun.reflect.NativeMethodAccessorImpl.invoke(NativeMethodAccessorImpl.java:62)
+	at sun.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43)
+	at java.lang.reflect.Method.invoke(Method.java:498)
+	at java.io.ObjectStreamClass.invokeReadObject(ObjectStreamClass.java:1058)
+	at java.io.ObjectInputStream.readSerialData(ObjectInputStream.java:1909)
+	at java.io.ObjectInputStream.readOrdinaryObject(ObjectInputStream.java:1808)
+	at java.io.ObjectInputStream.readObject0(ObjectInputStream.java:1353)
+	at java.io.ObjectInputStream.defaultReadFields(ObjectInputStream.java:2018)
+	at java.io.ObjectInputStream.readSerialData(ObjectInputStream.java:1942)
+	at java.io.ObjectInputStream.readOrdinaryObject(ObjectInputStream.java:1808)
+	at java.io.ObjectInputStream.readObject0(ObjectInputStream.java:1353)
+	at java.io.ObjectInputStream.readObject(ObjectInputStream.java:373)
+	at java.util.HashMap.readObject(HashMap.java:1404)
+	at sun.reflect.NativeMethodAccessorImpl.invoke0(Native Method)
+	at sun.reflect.NativeMethodAccessorImpl.invoke(NativeMethodAccessorImpl.java:62)
+	at sun.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43)
+	at java.lang.reflect.Method.invoke(Method.java:498)
+	at java.io.ObjectStreamClass.invokeReadObject(ObjectStreamClass.java:1058)
+	at java.io.ObjectInputStream.readSerialData(ObjectInputStream.java:1909)
+	at java.io.ObjectInputStream.readOrdinaryObject(ObjectInputStream.java:1808)
+	at java.io.ObjectInputStream.readObject0(ObjectInputStream.java:1353)
+	at java.io.ObjectInputStream.readObject(ObjectInputStream.java:373)
+	at org.springframework.boot.context.embedded.undertow.FileSessionPersistence.readSession(FileSessionPersistence.java:123)
+	at org.springframework.boot.context.embedded.undertow.FileSessionPersistence.load(FileSessionPersistence.java:107)
+	at org.springframework.boot.context.embedded.undertow.FileSessionPersistence.load(FileSessionPersistence.java:98)
+	at org.springframework.boot.context.embedded.undertow.FileSessionPersistence.loadSessionAttributes(FileSessionPersistence.java:85)
+	at io.undertow.servlet.handlers.SessionRestoringHandler.start(SessionRestoringHandler.java:74)
+	at io.undertow.servlet.core.DeploymentManagerImpl.start(DeploymentManagerImpl.java:507)
+	at org.springframework.boot.context.embedded.undertow.UndertowEmbeddedServletContainer.createUndertowServer(UndertowEmbeddedServletContainer.java:244)
+	at org.springframework.boot.context.embedded.undertow.UndertowEmbeddedServletContainer.start(UndertowEmbeddedServletContainer.java:209)
+	at org.springframework.boot.context.embedded.EmbeddedWebApplicationContext.startEmbeddedServletContainer(EmbeddedWebApplicationContext.java:297)
+	at org.springframework.boot.context.embedded.EmbeddedWebApplicationContext.finishRefresh(EmbeddedWebApplicationContext.java:145)
+	at org.springframework.context.support.AbstractApplicationContext.refresh(AbstractApplicationContext.java:545)
+	at org.springframework.boot.context.embedded.EmbeddedWebApplicationContext.refresh(EmbeddedWebApplicationContext.java:122)
+	at org.springframework.boot.SpringApplication.refresh(SpringApplication.java:761)
+	at org.springframework.boot.SpringApplication.refreshContext(SpringApplication.java:371)
+	at org.springframework.boot.SpringApplication.run(SpringApplication.java:315)
+	at org.springframework.boot.SpringApplication.run(SpringApplication.java:1186)
+	at org.springframework.boot.SpringApplication.run(SpringApplication.java:1175)
+	at com.bpt.ErpApplication.main(ErpApplication.java:25)
+	at sun.reflect.NativeMethodAccessorImpl.invoke0(Native Method)
+	at sun.reflect.NativeMethodAccessorImpl.invoke(NativeMethodAccessorImpl.java:62)
+	at sun.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43)
+	at java.lang.reflect.Method.invoke(Method.java:498)
+	at org.springframework.boot.devtools.restart.RestartLauncher.run(RestartLauncher.java:49)
+2017-08-21 14:56:11.026 INFO  [restartedMain] com.bpt.ErpApplication
+				:Started ErpApplication in 36.081 seconds (JVM running for 36.937)
+2017-08-21 14:56:34.872 INFO  [XNIO-2 task-25] com.bpt.ui.menu.MainMenu
+				:develop
+2017-08-21 14:58:22.135 INFO  [main] com.bpt.ErpApplicationTests
+				:Starting ErpApplicationTests on Nathan with PID 5480 (started by dell9010 in E:\git\bpt_erp)
+2017-08-21 14:58:22.139 DEBUG [main] com.bpt.ErpApplicationTests
+				:Running with Spring Boot v1.4.2.RELEASE, Spring v4.3.4.RELEASE
+2017-08-21 14:58:22.139 INFO  [main] com.bpt.ErpApplicationTests
+				:No active profile set, falling back to default profiles: default
+2017-08-21 14:58:25.720 WARN  [main] o.s.c.a.ConfigurationClassPostProcessor
+				:Cannot enhance @Configuration bean definition 'com.vaadin.spring.VaadinConfiguration' since its singleton instance has been created too early. The typical cause is a non-static @Bean method with a BeanDefinitionRegistryPostProcessor return type: Consider declaring such methods as 'static'.
+2017-08-21 14:58:27.133 INFO  [main] com.bpt.GlobalDataConfiguration
+				:-------------------- primaryDataSource init ---------------------
+2017-08-21 14:58:30.281 WARN  [main] com.arjuna.ats.common
+				:ARJUNA048002: Could not find configuration file, URL was: null
+2017-08-21 14:58:34.725 WARN  [main] o.s.b.f.a.AutowiredAnnotationBeanPostProcessor
+				:Autowired annotation is not supported on static fields: private static org.springframework.context.ApplicationContext com.bpt.listener.AutowireHelper.applicationContext
+2017-08-21 14:58:35.828 WARN  [main] o.s.b.f.a.AutowiredAnnotationBeanPostProcessor
+				:Autowired annotation is not supported on static fields: private static org.springframework.context.ApplicationContext com.bpt.listener.AutowireHelper.applicationContext
+2017-08-21 14:58:40.111 INFO  [main] com.bpt.ErpApplicationTests
+				:Started ErpApplicationTests in 18.537 seconds (JVM running for 19.282)
+>>>>>>> 7597bcb0445d6003f5c669c487850d97049a854b
