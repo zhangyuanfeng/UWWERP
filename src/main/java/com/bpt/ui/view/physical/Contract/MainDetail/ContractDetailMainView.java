@@ -243,7 +243,6 @@ public class ContractDetailMainView extends CustomComponent {
 	private ComboBox regardCounterpartyValue;
 	private ComboBox paymentDueDatePre;
 	private TextField paymentDueDateTxt;
-	private ComboBox TeamValue;
 	private Label statusValue;
 	private ComboBox offerCounterpartyValue;
 	private DateField offerConfirmationDateValue;
@@ -1530,90 +1529,6 @@ public class ContractDetailMainView extends CustomComponent {
 		TraderValue.setItemCaptionPropertyId("userid");
 		TraderValue.setValue(contract.getTraderId());
 
-		// Cost Center
-		Label CostCenter = new Label(StringConstants.INT_BU + ":");
-		CostCenter.addStyleName("erp-form-label");
-		TeamValue = new ComboBox();
-		TeamValue.addStyleName("erp-form-control");
-		TeamValue.setRequired(true);
-		TeamValue.setRequiredError("Operation Team can not be null.");
-		List<CompanyTeam> teamList = userMemeberService.findTeamByUserAndDepartmentName(contract.getTraderId(),
-				"Operation Department");
-		TeamContainer = new BeanItemContainer<CompanyTeam>(CompanyTeam.class);
-		TeamContainer.addAll(teamList);
-		TeamValue.setContainerDataSource(TeamContainer);
-		TeamValue.setItemCaptionMode(ItemCaptionMode.EXPLICIT);
-		// 设置标题
-		for (CompanyTeam team : teamList) {
-			String teamNmae = StringUtils.ObjectToString(team.getName());
-			String companyCode = "";
-			if (team.getDepartment() != null && team.getDepartment().getCompany() != null)
-				companyCode = StringUtils.ObjectToString(team.getDepartment().getCompany().getCompanyCode());
-
-			TeamValue.setItemCaption(team, teamNmae + "(" + companyCode + ")");
-		}
-
-		TeamValue.setValue(contract.getCostCenter());
-
-		// TraderLayout.addComponents(TraderValue, TeamValue);
-		// mainInfo.addComponent(TraderLayout, 1, 3, 3, 3);
-
-		TraderValue.addValueChangeListener(e -> {
-			TeamContainer.removeAllItems();
-
-			if (e.getProperty().getValue() == null) {
-				// TeamValue.setRequired(false);
-			} else {
-				User user = (User) e.getProperty().getValue();
-
-				List<CompanyTeam> teams = userMemeberService.findTeamByUserAndDepartmentName(user,
-						"Operation Department");
-
-				TeamContainer.removeAllItems();
-				TeamContainer.addAll(teams);
-
-				// trader所在的组是否为空，为空TeamContainer制空，不为空则判断
-				if (teams.size() <= 0) {
-					TeamValue.setValue(null);
-					TeamContainer.removeAllItems();
-				} else {
-					int i = 0;
-					int j = 0;
-					// 遍历trader所在的组，如果Int.
-					// BU的当前值包含在组中，则不作修改，否则制空，同时重新添加traderlist到Int.
-					// BU的container中
-					for (CompanyTeam companyTeam : teams) {
-						if (TeamValue.getValue() != null) {
-							CompanyTeam ccompanyTeam = (com.bpt.entity.CompanyTeam) TeamValue.getValue();
-							if (!companyTeam.getName().equals(ccompanyTeam.getName())) {
-
-								j++;
-								continue;
-							} else
-								i++;
-						}
-					}
-					// j大于零且i等于零，说名当前Int. BU值没有包含在trader所在的组中，需重新添加
-					if (j > 0 && i == 0) {
-						TeamValue.setValue(null);
-						TeamContainer.removeAllItems();
-						TeamContainer.addAll(teams);
-					}
-
-				}
-
-				// 设置标题
-				for (CompanyTeam team : teams) {
-					String teamNmae = StringUtils.ObjectToString(team.getName());
-					String companyCode = "";
-					if (team.getDepartment() != null && team.getDepartment().getCompany() != null)
-						companyCode = StringUtils.ObjectToString(team.getDepartment().getCompany().getCompanyCode());
-
-					TeamValue.setItemCaption(team, teamNmae + "(" + companyCode + ")");
-				}
-			}
-		});
-
 		// Operation User
 		Label OperationUser = new Label(StringConstants.OPERATION_USERR + ":");
 		OperationUser.addStyleName("erp-form-label");
@@ -1861,8 +1776,6 @@ public class ContractDetailMainView extends CustomComponent {
 		mainInfo.addComponent(CounterpartyRefValue, 5, 4);
 		mainInfo.addComponent(Trader, 2, 2);
 		mainInfo.addComponent(TraderValue, 3, 2);
-		mainInfo.addComponent(CostCenter, 2, 5);
-		mainInfo.addComponent(TeamValue, 3, 5);
 		mainInfo.addComponent(OperationUser, 4, 5);
 		mainInfo.addComponent(OperationUserValue, 5, 5);
 		mainInfo.addComponent(PaymentTerms, 0, 6);
@@ -1916,7 +1829,6 @@ public class ContractDetailMainView extends CustomComponent {
 			CounterpartyRefValue.setEnabled(true);
 			ciqDueDateValue.setEnabled(false);
 			TraderValue.setEnabled(false);
-			TeamValue.setEnabled(false);
 			paymentDueDateLayout.setEnabled(false);
 			paymentTermsRemarksValue.setEnabled(true);
 			PaymentTermsValue.setEnabled(false);
@@ -1938,7 +1850,6 @@ public class ContractDetailMainView extends CustomComponent {
 			CounterpartyRefValue.setEnabled(true);
 			ciqDueDateValue.setEnabled(true);
 			TraderValue.setEnabled(true);
-			TeamValue.setEnabled(true);
 			paymentDueDateLayout.setEnabled(true);
 			PaymentTermsValue.setEnabled(true);
 			// strategyValue.setEnabled(true);
@@ -2063,10 +1974,6 @@ public class ContractDetailMainView extends CustomComponent {
 			NotificationUtil.error("Trader can not be null");
 			return false;
 		}
-		if (TeamValue.getValue() == null) {
-			NotificationUtil.error("Int. BU can not be null");
-			return false;
-		}
 
 		if (OperationUserValue.getValue() == null || OperationUserValue.getValue().equals("")) {
 			NotificationUtil.error("Operation User can not be null");
@@ -2160,11 +2067,7 @@ public class ContractDetailMainView extends CustomComponent {
 			contract.setPaymentTermsRemarks(paymentTermsRemarksValue.getValue());
 		else
 			contract.setPaymentTermsRemarks(null);
-		// 2017-02-14 BE-45
-		if (TeamValue.getValue() != null) {
-			contract.setCostCenter((CompanyTeam) TeamValue.getValue());
-		}
-
+		
 		contractService.save(contract);
 
 	}

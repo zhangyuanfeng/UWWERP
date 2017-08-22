@@ -126,7 +126,6 @@ public class IntentionDetailView extends CustomComponent {
 	private ComboBox brokerBox;
 	private VerticalLayout mainLayout;
 	private Button editBtn;
-	private ComboBox costCenterBox;
 	private ComboBox profitCenterBox;
 	private BeanItemContainer<CompanyTeam> TeamContainer;
 	private Label intentionRefLabel;
@@ -518,76 +517,6 @@ public class IntentionDetailView extends CustomComponent {
 		profitCenterBox.setItemCaptionPropertyId("name");
 		infoGrid.addComponent(profitCenterBox, 5, 1);
 
-		// Cost Center
-		Label costCenter = new Label(StringConstants.Int_BU);
-		costCenter.addStyleName("erp-control-label");
-		infoGrid.addComponent(costCenter, 2, 3);
-		costCenterBox = new ComboBox();
-		costCenterBox.addStyleName("erp-form-control");
-		costCenterBox.setRequired(true);
-		costCenterBox.setRequiredError("Operation Team can not be null.");
-		TeamContainer = new BeanItemContainer<CompanyTeam>(CompanyTeam.class);
-		costCenterBox.setContainerDataSource(TeamContainer);
-		costCenterBox.setItemCaptionMode(ItemCaptionMode.EXPLICIT);
-		infoGrid.addComponent(costCenterBox, 3, 3);
-
-		traderBox.addValueChangeListener(e -> {
-			TeamContainer.removeAllItems();
-
-			if (e.getProperty().getValue() == null) {
-				// costCenterBox.setRequired(false);
-			} else {
-				User user = (User) e.getProperty().getValue();
-
-				List<CompanyTeam> teamList = userMemberService.findTeamByUserAndDepartmentName(user,
-						"Operation Department");
-
-				TeamContainer.removeAllItems();
-				TeamContainer.addAll(teamList);
-
-				// trader所在的组是否为空，为空TeamContainer制空，不为空则判断
-				if (teamList.size() <= 0) {
-					costCenterBox.setValue(null);
-					TeamContainer.removeAllItems();
-				} else {
-					int i = 0;
-					int j = 0;
-					// 遍历trader所在的组，如果Int.
-					// BU的当前值包含在组中，则不作修改，否则制空，同时重新添加traderlist到Int.
-					// BU的container中
-					for (CompanyTeam companyTeam : teamList) {
-						if (costCenterBox.getValue() != null) {
-							CompanyTeam ccompanyTeam = (com.bpt.entity.CompanyTeam) costCenterBox.getValue();
-							if (!companyTeam.getName().equals(ccompanyTeam.getName())) {
-								j++;
-								continue;
-							} else
-								i++;
-						}
-					}
-					// j大于零且i等于零，说名当前Int. BU值没有包含在trader所在的组中，需重新添加
-					if (j > 0 && i == 0) {
-						costCenterBox.setValue(null);
-						TeamContainer.removeAllItems();
-						TeamContainer.addAll(teamList);
-					}
-
-				}
-
-				// 设置标题
-				for (CompanyTeam team : teamList) {
-					String teamNmae = StringUtils.ObjectToString(team.getName());
-					String companyCode = "";
-					if (team.getDepartment() != null && team.getDepartment().getCompany() != null)
-						companyCode = StringUtils.ObjectToString(team.getDepartment().getCompany().getCompanyCode());
-
-					costCenterBox.setItemCaption(team, teamNmae + "(" + companyCode + ")");
-				}
-
-				// costCenterBox.setRequired(true);
-			}
-		});
-
 		// Offer Date
 		Label offerDateLabel = new Label(StringConstants.OFFER_DATE);
 		offerDateLabel.addStyleName("erp-control-label");
@@ -851,26 +780,6 @@ public class IntentionDetailView extends CustomComponent {
 
 		traderBox.setValue(contract.getTraderId());
 
-		if (contract.getTraderId() != null) {
-			List<CompanyTeam> teamList = userMemberService.findTeamByUserAndDepartmentName(contract.getTraderId(),
-					"Operation Department");
-
-			TeamContainer.removeAllItems();
-			TeamContainer.addAll(teamList);
-
-			// 设置标题
-			for (CompanyTeam team : teamList) {
-				String teamNmae = StringUtils.ObjectToString(team.getName());
-				String companyCode = "";
-				if (team.getDepartment() != null && team.getDepartment().getCompany() != null)
-					companyCode = StringUtils.ObjectToString(team.getDepartment().getCompany().getCompanyCode());
-
-				costCenterBox.setItemCaption(team, teamNmae + "(" + companyCode + ")");
-			}
-		}
-
-		costCenterBox.setValue(contract.getCostCenter());
-
 		// offerTypeBox.setValue(contract.getOfferType());
 		offerDateDateField.setValue(contract.getOfferDate());
 		operationUserBox.setValue(contract.getOperationUserId());
@@ -896,7 +805,8 @@ public class IntentionDetailView extends CustomComponent {
 		contract.setRoleId((Item) roleValueBox.getValue());
 		// 状态不修改
 		contract.setOfferCounterparty((Company) counterpartyBox.getValue());
-		contract.setCostCenter((CompanyTeam) costCenterBox.getValue());
+		CompanyTeam team = companyTeamService.findOne(24);
+		contract.setCostCenter(team);
 		contract.setTraderId((User) traderBox.getValue());
 
 		// contract.setOfferType((Item) offerTypeBox.getValue());
@@ -1613,10 +1523,6 @@ public class IntentionDetailView extends CustomComponent {
 			return false;
 		}
 
-		if (costCenterBox.getValue() == null) {
-			NotificationUtil.show("Int. BU can not be null");
-			return false;
-		}
 
 		if (traderBox.getValue() == null) {
 			NotificationUtil.show("Trader can not be null");

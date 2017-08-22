@@ -32,7 +32,7 @@ public class ArrivalNoticeService {
 	}
 	
 	public List<NoticeArrivalResponse> findAllResponse(){
-		List<ArrivalNotice> list = (List<ArrivalNotice>) arrivalNoticeRepository.findAll();
+		List<ArrivalNotice> list = (List<ArrivalNotice>) arrivalNoticeRepository.findAllByOrderByCreateDateDesc();
 		List<NoticeArrivalResponse> responseList = new Vector();
 		for(ArrivalNotice item :list){
 			NoticeArrivalResponse response = new NoticeArrivalResponse();
@@ -46,6 +46,9 @@ public class ArrivalNoticeService {
 			if (item.getNotice() != null) {
 				response.setNotice(item.getNotice().getUserid());
 			} 
+			if(item.getPayment()!=null){
+				response.setPaymentStatus(item.getPayment().getPaymentStatus().getName());
+			}
 			response.setNoticeDate(item.getNoticeDate());
 			response.setCreateDate(item.getCreateDate());
 			response.setPaymentDueDate(item.getPaymentDueDate());

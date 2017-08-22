@@ -236,10 +236,11 @@ public class NoticeView extends CustomComponent implements BaseView, View {
 				Item it = itemService.findById(ItemConstants.ITEM_COST_AP);
 				contractPayment.setPayRole(it);
 
-				contractPaymentService.save(contractPayment);
+				contractPayment = contractPaymentService.save(contractPayment);
 				
 				arrivalNotice.setNotice(getCurrentUser());
 				arrivalNotice.setNoticeDate(new Date());
+				arrivalNotice.setPayment(contractPayment);
 				arrivalNoticeService.save(arrivalNotice);
 				
 				// 查询并转换附件的类型

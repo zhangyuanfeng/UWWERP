@@ -19,6 +19,8 @@ public class NoticeArrivalResponse {
 	private String lcRef;
 
 	private String operatorId;
+	
+	private String paymentStatus;
 
 	private Date paymentDueDate;
 
@@ -82,6 +84,14 @@ public class NoticeArrivalResponse {
 
 	public void setNoticeDate(Date noticeDate) {
 		this.noticeDate = noticeDate;
+	}
+
+	public String getPaymentStatus() {
+		return paymentStatus;
+	}
+
+	public void setPaymentStatus(String paymentStatus) {
+		this.paymentStatus = paymentStatus;
 	}
 	
 	
