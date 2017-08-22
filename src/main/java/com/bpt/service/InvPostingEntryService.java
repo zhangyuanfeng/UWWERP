@@ -13,7 +13,6 @@ import java.util.stream.Collectors;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.jdbc.core.BeanPropertyRowMapper;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.RowMapper;
@@ -25,7 +24,6 @@ import com.bpt.entity.ContractInvoice;
 import com.bpt.entity.ContractInvoiceDetail;
 import com.bpt.entity.ContractInvoiceOffset;
 import com.bpt.entity.Contractresource;
-import com.bpt.entity.PriceIndex;
 import com.bpt.fin.integration.exception.FinIntegrationDocTypeNotDefinedException;
 import com.bpt.fin.integration.exception.FinIntegrationInvTypeNotDefinedException;
 import com.bpt.fin.integration.exception.FinIntegrationOppositeAccountCodeNotDefinedException;
@@ -145,8 +143,8 @@ public class InvPostingEntryService {
 			"case when contract.role_id = 1 then cr.resource_ref else cr.counterparty_resource end as resource_ref, "+ 
 			"contract.role_id "+
 			",ship.name as vessel "+
-			", SUM(cc.quantity) as blqty "+
-			", sum(cc.amount) as inv_amount "+
+			", sum(case when cc.cost_type in ("+ItemEnum.getInstance().COST_TYPE_PROVISIONAL.getId()+","+ItemEnum.getInstance().COST_TYPE_PRICE_ADJUSTMENT.getId()+","+ItemEnum.getInstance().COST_TYPE_FINAL.getId()+") then cc.quantity else 0 end) as blqty "+
+			", abs(sum(case when cc.payment_role = "+ItemEnum.getInstance().PAYMENT_ROLE_AP.getId()+" then cc.amount*-1 else cc.amount end)) as inv_amount "+
 			"from contract_invoice ci "+ 
 			"join contract_invoice_detail cid on ci.id = cid.invoice_id "+
 			"join contract_cost cc on cc.id = cid.cost_id "+
