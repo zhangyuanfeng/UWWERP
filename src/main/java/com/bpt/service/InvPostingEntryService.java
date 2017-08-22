@@ -145,7 +145,7 @@ public class InvPostingEntryService {
 			"case when contract.role_id = 1 then cr.resource_ref else cr.counterparty_resource end as resource_ref, "+ 
 			"contract.role_id "+
 			",ship.name as vessel "+
-			", CAST( ifnull(rc.`value`,cc.quantity)as DECIMAL(18,8)) as blqty "+
+			", SUM(cc.quantity) as blqty "+
 			", sum(cc.amount) as inv_amount "+
 			"from contract_invoice ci "+ 
 			"join contract_invoice_detail cid on ci.id = cid.invoice_id "+
