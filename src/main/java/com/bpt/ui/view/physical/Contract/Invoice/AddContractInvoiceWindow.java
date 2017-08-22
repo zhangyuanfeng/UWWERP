@@ -597,7 +597,7 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 							//历史原因 首款的名称只能用Final
 					} else {
 							processDefintition = repositoryService.createProcessDefinitionQuery()
-									.processDefinitionKey("LCInvoiceConfirm").latestVersion().singleResult();
+									.processDefinitionKey("ExportInvoiceConfirm").latestVersion().singleResult();
 					}
 	
 					Map<String, String> variables = new HashMap<String, String>();
