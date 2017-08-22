@@ -15,6 +15,8 @@ import org.activiti.engine.FormService;
 import org.activiti.engine.RepositoryService;
 import org.activiti.engine.repository.ProcessDefinition;
 import org.activiti.engine.runtime.ProcessInstance;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 import org.springframework.util.ObjectUtils;
@@ -117,6 +119,8 @@ public class ApprovePriceViewWindow extends Window {
 	private ResourceComponentService resourceComponentService;
 
 	private CompanyService companyService;
+	
+	private final Logger logger = LoggerFactory.getLogger(ApprovePriceViewWindow.class);
 
 	public ApprovePriceViewWindow(@Autowired ApplicationContext context) {
 		super(); // Set window caption
@@ -559,7 +563,7 @@ public class ApprovePriceViewWindow extends Window {
 			String[] str_blRef = QuantityPeriod.split("\\|");
 			if (str_blRef.length > 0) {
 				String blRef = str_blRef[0];
-				System.out.println("blRef:" + blRef);
+				logger.debug("blRef:" + blRef);
 				bl = billLadingService.findByResourceAndBlRef(contractResource, blRef);
 				contractCost.setBl(bl);
 			}
@@ -570,6 +574,7 @@ public class ApprovePriceViewWindow extends Window {
 			Item status = itemService.findById(ItemConstants.ITEM_COST_REQUEST);
 			contractCost.setStatus(status);
 
+			
 			contractCost = contractCostService.save(contractCost);
 
 			List<ContractCostDetail> detailList = new ArrayList<ContractCostDetail>();

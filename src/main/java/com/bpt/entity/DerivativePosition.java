@@ -37,11 +37,13 @@ public class DerivativePosition implements Serializable, BaseEntity {
 
 	private BigDecimal margin;
 
-	@Column(name = "position_type")
-	private String positionType;
+	@ManyToOne(fetch = FetchType.EAGER)
+	@JoinColumn(name = "position_type")
+	private Item positionType;
 
-	@Column(name = "product_id")
-	private int productId;
+	@ManyToOne(fetch = FetchType.EAGER)
+	@JoinColumn(name = "product_id")
+	private DerivativeProduct product;
 
 	@Temporal(TemporalType.TIMESTAMP)
 	@Column(name = "trade_date")
@@ -49,10 +51,9 @@ public class DerivativePosition implements Serializable, BaseEntity {
 
 	private int volume;
 
-	// bi-directional many-to-one association to DerivativeAccount
-	@ManyToOne(fetch = FetchType.LAZY)
+	@ManyToOne(fetch = FetchType.EAGER)
 	@JoinColumn(name = "account_id")
-	private DerivativeAccount derivativeAccount;
+	private DerivativeAccount account;
 
 	public DerivativePosition() {
 	}
@@ -65,11 +66,11 @@ public class DerivativePosition implements Serializable, BaseEntity {
 		this.id = id;
 	}
 
-	public int getLot() {
+	public Integer getLot() {
 		return this.lot;
 	}
 
-	public void setLot(int lot) {
+	public void setLot(Integer lot) {
 		this.lot = lot;
 	}
 
@@ -81,20 +82,20 @@ public class DerivativePosition implements Serializable, BaseEntity {
 		this.margin = margin;
 	}
 
-	public String getPositionType() {
+	public Item getPositionType() {
 		return this.positionType;
 	}
 
-	public void setPositionType(String positionType) {
+	public void setPositionType(Item positionType) {
 		this.positionType = positionType;
 	}
 
-	public int getProductId() {
-		return this.productId;
+	public DerivativeProduct getProduct() {
+		return product;
 	}
 
-	public void setProductId(int productId) {
-		this.productId = productId;
+	public void setProduct(DerivativeProduct product) {
+		this.product = product;
 	}
 
 	public Date getTradeDate() {
@@ -113,12 +114,12 @@ public class DerivativePosition implements Serializable, BaseEntity {
 		this.volume = volume;
 	}
 
-	public DerivativeAccount getDerivativeAccount() {
-		return this.derivativeAccount;
+	public DerivativeAccount getAccount() {
+		return this.account;
 	}
 
-	public void setDerivativeAccount(DerivativeAccount derivativeAccount) {
-		this.derivativeAccount = derivativeAccount;
+	public void setAccount(DerivativeAccount derivativeAccount) {
+		this.account = derivativeAccount;
 	}
 
 	@Override
@@ -155,10 +156,10 @@ public class DerivativePosition implements Serializable, BaseEntity {
 		if (getClass() != obj.getClass())
 			return false;
 		DerivativePosition other = (DerivativePosition) obj;
-		if (derivativeAccount == null) {
-			if (other.derivativeAccount != null)
+		if (account == null) {
+			if (other.account != null)
 				return false;
-		} else if (!derivativeAccount.equals(other.derivativeAccount))
+		} else if (!account.equals(other.account))
 			return false;
 		if (id == null) {
 			if (other.id != null)
@@ -176,8 +177,6 @@ public class DerivativePosition implements Serializable, BaseEntity {
 			if (other.positionType != null)
 				return false;
 		} else if (!positionType.equals(other.positionType))
-			return false;
-		if (productId != other.productId)
 			return false;
 		if (tradeDate == null) {
 			if (other.tradeDate != null)

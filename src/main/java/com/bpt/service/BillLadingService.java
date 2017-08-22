@@ -6,6 +6,7 @@ import java.util.List;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import com.bpt.entity.ContractCost;
 import com.bpt.entity.Contractresource;
 import com.bpt.entity.Ladingbill;
 import com.bpt.repository.BillLadingRepository;
@@ -30,6 +31,23 @@ public class BillLadingService {
 			return null;
 
 		return billLadingRepository.findByResourceAndBlRef(contractresource, blRef);
+	}
+	
+	public Ladingbill findByContractCost(ContractCost contractCost) {
+		if (contractCost == null)
+			return null;
+		
+		if (contractCost.getBl() != null)
+			return contractCost.getBl();
+
+		if (!StringUtils.isTrimEmpty(contractCost.getQuantityPeriodName())) {
+			String[] str_blRef = contractCost.getQuantityPeriodName().split("\\|");
+			if (str_blRef.length > 0) {
+				return findByResourceAndBlRef(contractCost.getContractresource(), str_blRef[0]);
+			}
+		}
+		
+		return null;
 	}
 
 	public Ladingbill findByResourceCounterpartyResourceAndBlRef(Contractresource contractresource, String blRef) {

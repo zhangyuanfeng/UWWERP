@@ -15,11 +15,16 @@ import org.springframework.stereotype.Service;
 
 import com.bpt.entity.Commodity;
 import com.bpt.entity.Contract;
+import com.bpt.entity.ContractResourcePrice;
+import com.bpt.entity.ContractResourcePriceForcast;
 import com.bpt.entity.ContractStatus;
 import com.bpt.entity.Contractresource;
 import com.bpt.entity.Item;
+import com.bpt.repository.ContractResourcePriceForcastRepository;
+import com.bpt.repository.ContractResourcePriceRepository;
 import com.bpt.repository.ContractStatusRepository;
 import com.bpt.repository.ContractresourceRepository;
+import com.bpt.repository.PriceComponentDetailRepository;
 import com.bpt.util.Condition;
 import com.bpt.util.NumberUtils;
 import com.bpt.util.StringUtils;
@@ -33,6 +38,15 @@ public class ContractresourceService {
 
 	@Autowired
 	private ContractStatusRepository contractStatusRepository;
+	
+	@Autowired
+	private ContractResourcePriceForcastRepository contractResourcePriceForcastRepository;
+	
+	@Autowired
+	private ContractResourcePriceRepository contractResourcePriceRepository;
+	
+	@Autowired
+	private PriceComponentDetailRepository priceComponentDetailRepository;
 
 	public Contractresource findById(Integer id) {
 		return contractresourceRepository.findById(id);
@@ -55,7 +69,7 @@ public class ContractresourceService {
 	}
 
 	public Contractresource save(Contractresource contract) {
-		return contractresourceRepository.save(contract);
+		return contractresourceRepository.findById(contractresourceRepository.save(contract).getId());
 	}
 
 	public void delete(Contractresource contract) {
@@ -134,7 +148,7 @@ public class ContractresourceService {
 	public String findResourceRef(Contract contract, Commodity commodity) {
 
 		String resourceRef = "";
-		if(contract.getRoleId()!=null&&contract.getRoleId().getId()==ItemConstants.ITEM_BUYER){
+		if (contract.getRoleId() != null && contract.getRoleId().getId() == ItemConstants.ITEM_BUYER) {
 			String findResourceRef = contract.getContractId() + commodity.getShortName();
 
 			String maxRef = contractresourceRepository.findforResourceRef(contract, commodity);
@@ -157,7 +171,7 @@ public class ContractresourceService {
 			}
 
 			resourceRef = findResourceRef + num;
-		}else{
+		} else {
 			String findResourceRef = contract.getContractId();
 			String maxRef = contractresourceRepository.findforResourceRef(contract);
 			String num = "01";
@@ -198,4 +212,21 @@ public class ContractresourceService {
 		return contractresourceRepository.findByContractAndResourceRef(contractId, resourceRef);
 	}
 
+	public void resourceBalance(){
+		List<ContractStatus> activeStatusList = new ArrayList<>();
+		activeStatusList.addAll(contractStatusRepository.findByActiveResourceFlag("2"));
+		List<Contractresource> contractResourceList = contractresourceRepository.findActiveResource(activeStatusList);
+		
+		for(Contractresource resource:contractResourceList){
+			ContractResourcePriceForcast priceForcast = contractResourcePriceForcastRepository.findByContractresource(resource);
+			if(priceForcast!=null){
+				if(priceForcast.getQpStart()!=null&&priceForcast.getQpEnd()!=null){
+					List<ContractResourcePrice> priceList = contractResourcePriceRepository.findByContractResource(resource);
+					for(ContractResourcePrice price:priceList){
+					}
+				}
+			}
+		}
+		
+	}
 }

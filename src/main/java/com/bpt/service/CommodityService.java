@@ -9,6 +9,8 @@ import javax.persistence.criteria.JoinType;
 import javax.persistence.criteria.Predicate;
 import javax.persistence.criteria.Root;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
@@ -24,6 +26,8 @@ public class CommodityService {
 
 	@Autowired
 	private CommodityRepository commodityRepository;
+	
+	private Logger logger = LoggerFactory.getLogger(CommodityService.class);
 
 	public Commodity findById(int id) {
 		return commodityRepository.findById(id);
@@ -67,9 +71,9 @@ public class CommodityService {
 				List<Predicate> predicateList = new ArrayList<Predicate>();
 				// 其他条件
 				for (Condition condition : conditionList) {
-					System.out.println(condition.getDataType().intValue());
-					System.out.println(condition.getScopeType());
-					System.out.println(condition.getStrList());
+					logger.debug(condition.getDataType().toString());
+					logger.debug(condition.getScopeType().toString());
+					logger.debug(condition.getStrList().toString());
 					// 获取范围类型
 					int scopeType = condition.getScopeType();
 					if (scopeType == 4) {// 4：等于（整形、浮点型）或者包含于（字符型）

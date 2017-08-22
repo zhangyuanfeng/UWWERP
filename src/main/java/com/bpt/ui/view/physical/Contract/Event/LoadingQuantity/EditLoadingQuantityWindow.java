@@ -16,6 +16,8 @@ import java.util.UUID;
 
 import javax.annotation.PostConstruct;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 import org.springframework.context.annotation.Scope;
@@ -139,6 +141,8 @@ public class EditLoadingQuantityWindow extends Window implements LadingbillSelec
 	// 记录父级资源-占用量
 	private Map<Ladingbill, BigDecimal> sourceMap = new HashMap<>();
 
+	private final Logger logger = LoggerFactory.getLogger(EditLoadingQuantityWindow.class);
+	
 	public EditLoadingQuantityWindow() {
 		initUI();
 	}
@@ -638,15 +642,13 @@ public class EditLoadingQuantityWindow extends Window implements LadingbillSelec
 			}
 			index ++;
 		}
-		// System.out.println(deleteBLMapping);
-		// System.out.println("deleteBLMapping>edit>" + deleteBLMapping);
 		if (deleteBLMapping != null) {			
 			Ladingbill parent = deleteBLMapping.getParentBL();
 			BigDecimal tempValue = sourceMap.get(parent);
 			sourceMap.put(parent, tempValue.subtract(child.getWeight()));
 			allBLMappings.remove(index);
-			System.out.println(parent.getBlRef());
-			System.out.println(sourceMap.get(parent));
+			logger.debug(parent.getBlRef());
+			logger.debug(sourceMap.get(parent).toString());
 		}
 
 		// 直接从容器中删除，是否也行？能同步吗？

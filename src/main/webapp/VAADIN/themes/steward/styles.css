@@ -10806,6 +10806,14 @@ div.v-layout.v-horizontal.v-widget {
 	overflow: hidden;
 }
 
+.steward .upload-button-hide .v-upload {
+	display: none;
+}
+
+.steward .upload-button-hide .v-button {
+	display: none;
+}
+
 .steward .erp-gridLayout {
 	padding: 10px 0px 10px 0px;
 }

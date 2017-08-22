@@ -11,6 +11,8 @@ import javax.xml.parsers.ParserConfigurationException;
 import javax.xml.transform.TransformerException;
 
 import org.activiti.engine.delegate.DelegateExecution;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Configuration;
 
@@ -28,6 +30,7 @@ public class ArApGenerator implements FinGenerator{// implements JavaDelegate {
 	private InvPostingEntryService svc;
 	@Autowired
 	private FinPostingLogService finPostingLogSvc;
+	private final Logger logger = LoggerFactory.getLogger(ArApGenerator.class);
 	
 	// an invoice should only appear twice at most - confirmed and cancel (if there is any)
 	
@@ -115,14 +118,14 @@ public class ArApGenerator implements FinGenerator{// implements JavaDelegate {
 		cal.roll(Calendar.DATE, -1);
 		Date startDate = cal.getTime();
 		try{
-			System.out.println("------------------ Activit Timer Task Called ------------------------");
+			logger.info("------------------ Activit Timer Task Called ------------------------");
 			int logId = finPostingLogSvc.createLog(FinPostingTypeConst.PayRec_Posting, startDate);
 			process(startDate,endDate);
 			finPostingLogSvc.updateEndTime(logId);
-			System.out.println("------------------ Activit Timer Task Succeed ------------------------");
+			logger.info("------------------ Activit Timer Task Succeed ------------------------");
 		}catch(Exception e){
 			e.printStackTrace();
-			System.out.println("------------------ Activit Timer Task Failed ------------------------");
+			logger.info("------------------ Activit Timer Task Failed ------------------------");
 		}
 		
 	}

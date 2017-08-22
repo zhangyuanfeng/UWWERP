@@ -382,7 +382,6 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 			contractInvoice.setUpdateTime(new Date());
 
 			contractInvoice.setInvoiceType((Item) InvoiceTypeValue.getValue());
-			
 
 			if (contractInvoice.getId() == null) {
 				Contractresource resource = null;
@@ -574,40 +573,43 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 
 			contractInvoice.setDetail(detailValue.getValue());
 			contractInvoice.setPaymentRole((Item) paymentRoleValue.getValue());
-			Item invoiceStatus = new Item();
-			invoiceStatus.setId(ItemConstants.ITEM_INVOICE_REQUEST);
-			contractInvoice.setInvoiceStatusId(invoiceStatus);
-
-			contractInvoice = contractInvoiceService.save(contractInvoice);
-
-			if (contractInvoiceDetails.size() > 0) {
-				ContractInvoiceDetail contractInvoiceDetail = contractInvoiceDetails.get(0);
-				ContractCost contractCost = contractInvoiceDetail.getContractCost();
-				ProcessDefinition processDefintition;
-				if (contractCost.getContract().getRoleId().getId() == ItemConstants.ITEM_BUYER) {
+			
+			if(contractInvoice.getCounterpartyId().getCompanyName().equals("RGL")||
+					contractInvoice.getCounterpartyId().getCompanyName().equals("RYL")){
+				Item invoiceStatus = new Item();
+				invoiceStatus.setId(ItemConstants.ITEM_INVOICE_APPROVED);
+				contractInvoice.setInvoiceStatusId(invoiceStatus);
+				contractInvoice = contractInvoiceService.save(contractInvoice);
+			}else{
+				Item invoiceStatus = new Item();
+				invoiceStatus.setId(ItemConstants.ITEM_INVOICE_REQUEST);
+				contractInvoice.setInvoiceStatusId(invoiceStatus);
+				
+				if (contractInvoiceDetails.size() > 0) {
+					ContractInvoiceDetail contractInvoiceDetail = contractInvoiceDetails.get(0);
+					ContractCost contractCost = contractInvoiceDetail.getContractCost();
+					ProcessDefinition processDefintition;
 					if (contractCost.getPaymentTerm().getId() == ItemConstants.ITEM_PAYMENT_LC
-							&& contractInvoice.getInvoiceType().getId() == ItemConstants.ITEM_INVOICE_PROVISION) {
-						processDefintition = repositoryService.createProcessDefinitionQuery()
-								.processDefinitionKey("LCInvoiceConfirm").latestVersion().singleResult();
+								&& contractInvoice.getInvoiceType().getId() == ItemConstants.ITEM_INVOICE_PROVISION) {
+							processDefintition = repositoryService.createProcessDefinitionQuery()
+									.processDefinitionKey("FinalInvoiceConfirm").latestVersion().singleResult();
+							//历史原因 首款的名称只能用Final
 					} else {
-						processDefintition = repositoryService.createProcessDefinitionQuery()
-								.processDefinitionKey("FinalInvoiceConfirm").latestVersion().singleResult();
+							processDefintition = repositoryService.createProcessDefinitionQuery()
+									.processDefinitionKey("LCInvoiceConfirm").latestVersion().singleResult();
 					}
-				} else {
-					processDefintition = repositoryService.createProcessDefinitionQuery()
-							.processDefinitionKey("ExportInvoiceConfirm").latestVersion().singleResult();
+	
+					Map<String, String> variables = new HashMap<String, String>();
+					variables.put("costCenter", contractCost.getContract().getCostCenter().getCostCenterCode());
+					variables.put("eventType", "Invoice");
+					variables.put("eventAction", "Submit");
+					variables.put("eventUser", getCurrentUser().getUserid());
+					variables.put("contractOperator", contractCost.getContract().getOperationUserId().getUserid());
+					variables.put("eventId", new Integer(contractInvoice.getId()).toString());
+	
+					ProcessInstance processInstance = formService.submitStartFormData(processDefintition.getId(),
+							variables);
 				}
-
-				Map<String, String> variables = new HashMap<String, String>();
-				variables.put("costCenter", contractCost.getContract().getCostCenter().getCostCenterCode());
-				variables.put("eventType", "Invoice");
-				variables.put("eventAction", "Submit");
-				variables.put("eventUser", getCurrentUser().getUserid());
-				variables.put("eventId", new Integer(contractInvoice.getId()).toString());
-
-				ProcessInstance processInstance = formService.submitStartFormData(processDefintition.getId(),
-						variables);
-
 			}
 
 			// Detail集赋予contractInvoice
@@ -1489,7 +1491,7 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 		cancel.setVisible(false);
 		j = 1;
 	}
-	
+
 	public void initNewEventByCost(ContractCost contractCost) {
 		contractInvoice = new ContractInvoice();
 		InvoiceDetailList = new Vector<ContractInvoiceDetail>();
@@ -1499,19 +1501,19 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 		resubmit.setVisible(false);
 		cancel.setVisible(false);
 		j = 1;
-		
+
 		Item invoiceType = ItemEnum.getInstance().INV_TYPE_COMMERCIAL_INVOICE.getItem();
 		InvoiceTypeValue.setValue(invoiceType);
-		
+
 		if (contractCost != null) {
 			List<ContractInvoiceDetail> newInvoiceDetailList = new Vector<ContractInvoiceDetail>();
-			
+
 			ContractInvoiceDetail InvoiceDetail = new ContractInvoiceDetail();
 			newInvoiceDetailList.add(InvoiceDetail);
-			
+
 			InvoiceDetail.setContractCost(contractCost);
 			InvoiceDetail.setCurrency(contractCost.getCurrency());
-			
+
 			initEditInvoiceData(newInvoiceDetailList);
 		}
 	}
@@ -1732,7 +1734,11 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 		// AmountValue.setValue(df.format(amount));
 		InvoiceRefValue.setValue(contractInvoice.getInvoiceRef());
 		// CounterpartyValue.setValue(contractInvoice.getCounterpartyId());
-		CounterpartyRefValue.setValue(contractInvoice.getCounterpartyRef());
+		if (contractInvoice.getCounterpartyRef() != null) {
+			CounterpartyRefValue.setValue(contractInvoice.getCounterpartyRef());
+		} else {
+			CounterpartyRefValue.setValue("");
+		}
 		StatusValue.setValue(contractInvoice.getInvoiceStatusId().getName());
 		InvoiceDateValue.setValue(contractInvoice.getCreateDate());
 		CurrencyValue.setValue(contractInvoice.getCurrency());
@@ -1805,7 +1811,7 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 	public void commitAfter() {
 		close();
 		invoiceRefresh.refresh();
-		
+
 		Collection<Window> wins = UI.getCurrent().getWindows();
 		if (!ObjectUtils.isEmpty(wins)) {
 			for (Window win : wins) {
@@ -1816,14 +1822,14 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 							ContractDetail view = (ContractDetail) obj;
 							view.setSelectedTab(view.getContractInvoiceView());
 						});
-					} 
+					}
 					if (obj instanceof CostView) {
 						this.addCloseListener(listener -> {
 							UI.getCurrent().getNavigator().navigateTo(InvoiceView.INVOICE_VIEW);
 						});
 					}
 				}
-				
+
 				win.close();
 			}
 		}
@@ -2040,7 +2046,7 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 				BigDecimal payAmountValue = new BigDecimal("0");
 				try {
 					payAmount.validate();
-					
+
 					payAmountValue = new BigDecimal(payAmount.getValue());
 					if (payAmountValue.compareTo(bal) > 0) {
 						NotificationUtil.show("Pay Amount can not exceed Bal. Amount.");
@@ -2251,9 +2257,11 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 			TextField offsetAmountSelect = (TextField) (item.getItemProperty("offsetAmount").getValue());
 
 			BigDecimal value = new BigDecimal(offsetAmountSelect.getValue());
+
 			
 			ContractInvoice linkInvoice = contractInvoiceService.findByInvoiceRefAndStatus(invoiceRef.getValue(),ItemEnum.getInstance().INV_STATUS_Approved.getId(),ItemEnum.getInstance().getInstance().INV_STATUS_Completed.getId());
 			if (linkInvoice == null) 
+
 				continue;
 
 			int paymentRoleId = 0;
@@ -2280,14 +2288,14 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 		}
 
 		amount = amount.abs();
-		
+
 		BigDecimal percentage = new BigDecimal("0");
-		if(!percentageValue.isEmpty()){
+		if (!percentageValue.isEmpty()) {
 			percentage = new BigDecimal(percentageValue.getValue());
 		}
-		
+
 		amount = amount.multiply(percentage).divide(new BigDecimal("100"));
-		
+
 		AmountValue.setValue(df.format(amount));
 
 	}

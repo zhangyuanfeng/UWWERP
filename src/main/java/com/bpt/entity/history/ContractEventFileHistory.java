@@ -6,6 +6,7 @@ import javax.persistence.*;
 
 import com.bpt.aop.history.BaseEntityHistory;
 import com.bpt.entity.ContractEventFile;
+import com.bpt.entity.Item;
 
 /**
  * The persistent class for the contract_event_file database table.
@@ -55,6 +56,14 @@ public class ContractEventFileHistory implements BaseEntityHistory {
 
 	@Column(name = "operation_type")
 	private Integer operationType;
+
+	@ManyToOne(fetch = FetchType.EAGER)
+	@JoinColumn(name = "attachment_type")
+	private Item attachmentType;
+
+	@ManyToOne(fetch = FetchType.EAGER)
+	@JoinColumn(name = "status_id")
+	private Item status;
 
 	public ContractEventFileHistory() {
 	}
@@ -163,6 +172,22 @@ public class ContractEventFileHistory implements BaseEntityHistory {
 		this.operationType = operationType;
 	}
 
+	public Item getAttachmentType() {
+		return attachmentType;
+	}
+
+	public void setAttachmentType(Item attachmentType) {
+		this.attachmentType = attachmentType;
+	}
+
+	public Item getStatus() {
+		return status;
+	}
+
+	public void setStatus(Item status) {
+		this.status = status;
+	}
+
 	@Override
 	public void paste(Object obj) {
 		ContractEventFile contractEventFile = (ContractEventFile) obj;
@@ -177,6 +202,8 @@ public class ContractEventFileHistory implements BaseEntityHistory {
 		this.fileDescription = contractEventFile.getFileDescription();
 		this.fileLocation = contractEventFile.getFileLocation();
 		this.fileName = contractEventFile.getFileName();
+		this.status = contractEventFile.getStatus();
+		this.attachmentType = contractEventFile.getAttachmentType();
 	}
 
 }

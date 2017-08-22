@@ -80,6 +80,7 @@ public class LayTimeView extends AbstractEventView implements BaseView {
 	}
 
 	public void init(List<ContractShipmentEvent> contractShipmentEvents) {
+		System.out.println(contractShipmentEvents.size());
 		cardLayout.removeAllComponents();
 		int index = 1;
 		for (ContractShipmentEvent contractShipmentEvent : contractShipmentEvents) {
@@ -99,7 +100,7 @@ public class LayTimeView extends AbstractEventView implements BaseView {
 
 	@Override
 	public String getPathName() {
-		return StringConstants.Vessel_Movement;
+		return StringConstants.LAT_TIME_VIEW;
 	}
 
 	@Override

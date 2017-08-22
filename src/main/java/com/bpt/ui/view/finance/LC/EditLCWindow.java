@@ -619,6 +619,11 @@ public class EditLCWindow extends Window {
 				lcBankReject.setId(ItemConstants.ITEM_Bank_Issued);
 				lc.setStatus(lcBankReject);
 				lc = lcService.save(lc);
+			} else if (lc.getStatus().getId() == eu.getId(LCStatus.AmendSubmit)) {
+				Item lcBankReject = new Item();
+				lcBankReject.setId(eu.getId(LCStatus.issued));
+				lc.setStatus(lcBankReject);
+				lc = lcService.save(lc);
 			} else if (lc.getStatus().getId() == eu.getId(LCStatus.issued)) {
 				Item updateToStatus = new Item();
 				String settlingAmtVal = settlingAmt.getValue().replace(",","");

@@ -45,7 +45,7 @@ public class AddLCDetailWindow extends Window implements ResourceCardRefresh {
 
 	public AddLCDetailWindow(@Autowired ApplicationContext context, AddLC window) {
 		super(); // Set window caption
-		center();
+		
 
 		this.context = context;
 		
@@ -143,7 +143,10 @@ public class AddLCDetailWindow extends Window implements ResourceCardRefresh {
 		mainLayout.setComponentAlignment(submit, Alignment.MIDDLE_CENTER);
 		setCaption(StringConstants.Select_Resource);
 		setContent(mainLayout);
+		setWidth("1200px");
 		setModal(true);
+		center();
+		
 	}
 
 	public void initData(List<LcResourceMapping> LCDetailList) {

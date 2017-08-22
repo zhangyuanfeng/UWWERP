@@ -93,7 +93,7 @@ public class TaskView extends CustomComponent implements BaseView, View {
 	@Autowired
 	private BLTransferService bLTransferService;
 	private LongTermContractService longTermContractService;
-	
+
 	private VerticalLayout documentInfoLayout;
 	private VerticalLayout approvalInfoLayout;
 	private TabSheet tabSheet;
@@ -111,8 +111,8 @@ public class TaskView extends CustomComponent implements BaseView, View {
 		lcService = context.getBean(LCService.class);
 		contractInvoiceService = context.getBean(ContractInvoiceService.class);
 		contractPaymentService = context.getBean(ContractPaymentService.class);
-		companyService = context.getBean(CompanyService.class); 
-		loiService = context.getBean(LoiService.class); 
+		companyService = context.getBean(CompanyService.class);
+		loiService = context.getBean(LoiService.class);
 		bLTransferService = context.getBean(BLTransferService.class);
 		initUI();
 	}
@@ -171,11 +171,11 @@ public class TaskView extends CustomComponent implements BaseView, View {
 	 */
 	public void initData(Task task) {
 		this.task = task;
-		if(task==null){
+		if (task == null) {
 			UI.getCurrent().getNavigator().navigateTo(HomeView.HOME_VIEW);
 			HomeView view = (HomeView) UI.getCurrent().getNavigator().getCurrentView();
 			view.getPendingApproveSheet().refreshPendingList();
-		}else{
+		} else {
 			String processInstanceId = task.getProcessInstanceId();
 			// 表单信息
 			VerticalLayout documentInfo = buildDocumentInfo(processInstanceId);
@@ -185,14 +185,14 @@ public class TaskView extends CustomComponent implements BaseView, View {
 			HorizontalLayout approvalInfo = buildApprovalInfo(processInstanceId);
 			approvalInfoLayout.removeAllComponents();
 			approvalInfoLayout.addComponent(approvalInfo);
-	
+
 			tabSheet.setSelectedTab(documentInfoLayout);
 		}
 
 	}
-	
+
 	public void initHistData(HistoricTaskInstance task) {
-		if(task==null){
+		if (task == null) {
 			UI.getCurrent().getNavigator().navigateTo(HomeView.HOME_VIEW);
 			HomeView view = (HomeView) UI.getCurrent().getNavigator().getCurrentView();
 			view.getPendingApproveSheet().refreshPendingList();
@@ -253,14 +253,14 @@ public class TaskView extends CustomComponent implements BaseView, View {
 				}
 			}
 		}
-		if(costType.equals("LongTermContract")){
-    		LongTermContract ltContract = longTermContractService.findById(NumberUtils.parseInt(costId));
-    		if(ltContract != null){
-    			LongTermContractApproveView mainView = context.getBean(LongTermContractApproveView.class);
-    			mainView.initDate(ltContract);
-    			mainLayout.addComponent(mainView);
-    		}
-    	}
+		if (costType.equals("LongTermContract")) {
+			LongTermContract ltContract = longTermContractService.findById(NumberUtils.parseInt(costId));
+			if (ltContract != null) {
+				LongTermContractApproveView mainView = context.getBean(LongTermContractApproveView.class);
+				mainView.initDate(ltContract);
+				mainLayout.addComponent(mainView);
+			}
+		}
 		if (costType.equals("ComodityCost")) {
 
 			ContractCost contractCost = contractCostService.findById(NumberUtils.parseInt(costId));
@@ -291,16 +291,16 @@ public class TaskView extends CustomComponent implements BaseView, View {
 			}
 		}
 
-    	if(costType.equals("LOI")){
-    		
-    		Loi loi = loiService.findById(NumberUtils.parseInt(costId));
-	        if(loi !=null){
-	        	ConfirmLoiView mainView =context.getBean(ConfirmLoiView.class);
+		if (costType.equals("LOI")) {
+
+			Loi loi = loiService.findById(NumberUtils.parseInt(costId));
+			if (loi != null) {
+				ConfirmLoiView mainView = context.getBean(ConfirmLoiView.class);
 				mainView.initData(loi);
 				mainLayout.addComponent(mainView);
-	        }
-    	}
-    	
+			}
+		}
+
 		if (costType.equals("LC")) {
 
 			Letterofcredit contractCost = lcService.findById(NumberUtils.parseInt(costId));
@@ -319,29 +319,31 @@ public class TaskView extends CustomComponent implements BaseView, View {
 				mainLayout.addComponent(mainView);
 			}
 		}
-		
-    	if(costType.equals("BLTransfer")){
-    		BLTransfer blTransfer = bLTransferService.findById(NumberUtils.parseInt(costId));
-	        if(blTransfer !=null){
-	        	ConfirmBLTransferView mainView =context.getBean(ConfirmBLTransferView.class);
-					mainView.initData(blTransfer);
-					mainLayout.addComponent(mainView);
-	        }
-    	}
+
+		if (costType.equals("BLTransfer")) {
+			BLTransfer blTransfer = bLTransferService.findById(NumberUtils.parseInt(costId));
+			if (blTransfer != null) {
+				ConfirmBLTransferView mainView = context.getBean(ConfirmBLTransferView.class);
+				mainView.initData(blTransfer);
+				mainLayout.addComponent(mainView);
+			}
+		}
 
 		return mainLayout;
 	}
 
-	//Hist Task Data
+	// Hist Task Data
 	private VerticalLayout buildHistDocumentInfo(HistoricTaskInstance task) {
 		VerticalLayout mainLayout = new VerticalLayout();
 		mainLayout.setSizeFull();
 		mainLayout.removeAllComponents();
-		HistoricVariableInstance eventId = historyService.createHistoricVariableInstanceQuery().processInstanceId(task.getProcessInstanceId()).variableName("eventId").singleResult();
-		HistoricVariableInstance eventType = historyService.createHistoricVariableInstanceQuery().processInstanceId(task.getProcessInstanceId()).variableName("eventType").singleResult();
-		//taskRef
-    	String costId = eventId.getValue().toString(); 	
-    	String costType = eventType.getValue().toString(); 
+		HistoricVariableInstance eventId = historyService.createHistoricVariableInstanceQuery()
+				.processInstanceId(task.getProcessInstanceId()).variableName("eventId").singleResult();
+		HistoricVariableInstance eventType = historyService.createHistoricVariableInstanceQuery()
+				.processInstanceId(task.getProcessInstanceId()).variableName("eventType").singleResult();
+		// taskRef
+		String costId = eventId.getValue().toString();
+		String costType = eventType.getValue().toString();
 		if (costType.equals("Contract")) {
 
 			Contract contract = contractService.findById(NumberUtils.parseInt(costId));
@@ -406,30 +408,40 @@ public class TaskView extends CustomComponent implements BaseView, View {
 				mainLayout.addComponent(mainView);
 			}
 		}
-		
-    	if(costType.equals("LOI")){
-    		
-    		Loi loi = loiService.findById(NumberUtils.parseInt(costId));
-	        if(loi !=null){
-	        	ConfirmLoiView mainView =context.getBean(ConfirmLoiView.class);
+
+		if (costType.equals("LOI")) {
+
+			Loi loi = loiService.findById(NumberUtils.parseInt(costId));
+			if (loi != null) {
+				ConfirmLoiView mainView = context.getBean(ConfirmLoiView.class);
 				mainView.initData(loi);
 				mainLayout.addComponent(mainView);
-	        }
-    	}
-		
-    	if(costType.equals("Company")){
-    		
-    		Company company = companyService.findById(NumberUtils.parseInt(costId));
-	        if(company !=null){
-	        	CompanyConfirmView mainView =context.getBean(CompanyConfirmView.class);
+			}
+		}
+
+		if (costType.equals("Company")) {
+
+			Company company = companyService.findById(NumberUtils.parseInt(costId));
+			if (company != null) {
+				CompanyConfirmView mainView = context.getBean(CompanyConfirmView.class);
 				mainView.initCompany(company);
 				mainLayout.addComponent(mainView);
-	        }
-    	}
+			}
+		}
+
+		if (costType.equals("BLTransfer")) {
+
+			BLTransfer  blTransfer = bLTransferService.findById(NumberUtils.parseInt(costId));
+			if (blTransfer != null) {
+				ConfirmBLTransferView mainView = context.getBean(ConfirmBLTransferView.class);
+				mainView.initData(blTransfer);
+				mainLayout.addComponent(mainView);
+			}
+		}
 
 		return mainLayout;
 	}
-	
+
 	// 审批历史
 	private HorizontalLayout buildApprovalInfo(String processInstanceId) {
 		HorizontalLayout mainLayout = new HorizontalLayout();

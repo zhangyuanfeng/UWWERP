@@ -9,11 +9,13 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
+import org.tepi.filtertable.paged.PagedFilterControlConfig;
 import org.tepi.filtertable.paged.PagedFilterTable;
 
 import com.bpt.entity.ContractPayment;
 import com.bpt.service.ContractPaymentService;
 import com.bpt.service.MakePaymentSearchService;
+import com.bpt.ui.component.ErpPagedFilterTable;
 import com.bpt.ui.view.finance.payment.PayMentView;
 import com.bpt.ui.view.finance.payment.UpdatePayMentWindow;
 import com.bpt.ui.view.physical.Contract.Payment.PaymentDecorator;
@@ -44,6 +46,8 @@ public class MakePaymentSearch extends CustomComponent {
 
 	private PayMentView paymentView;
 	
+	private ErpPagedFilterTable<IndexedContainer> table;
+	
 	@Autowired
 	private ContractPaymentService contractPaymentService;
 	
@@ -73,15 +77,16 @@ public class MakePaymentSearch extends CustomComponent {
 		setCompositionRoot(mainLayout);
 
 		// 表格
-		PagedFilterTable<IndexedContainer> table = buildPagedFilterTable();
+		ErpPagedFilterTable<IndexedContainer> table = buildPagedFilterTable();
 		mainLayout.addComponent(table);
+		mainLayout.addComponent(table.createControls(new PagedFilterControlConfig()));
 		mainLayout.setExpandRatio(table, 1.0f);
 
 	}
 
 
-	private PagedFilterTable<IndexedContainer> buildPagedFilterTable() {
-		PagedFilterTable<IndexedContainer> table = new PagedFilterTable<IndexedContainer>();
+	private ErpPagedFilterTable<IndexedContainer> buildPagedFilterTable() {
+		table = new ErpPagedFilterTable<IndexedContainer>();
 		table.setSizeFull();
 		table.setFilterBarVisible(true);
 		table.addStyleName("erp-table erp-table-striped");

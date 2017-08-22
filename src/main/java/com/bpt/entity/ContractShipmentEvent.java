@@ -8,6 +8,7 @@ import java.util.Set;
 
 import javax.persistence.Column;
 import javax.persistence.Entity;
+import javax.persistence.EntityListeners;
 import javax.persistence.FetchType;
 import javax.persistence.GeneratedValue;
 import javax.persistence.GenerationType;
@@ -19,8 +20,10 @@ import javax.persistence.OneToMany;
 import javax.persistence.Table;
 import javax.persistence.Temporal;
 import javax.persistence.TemporalType;
+import javax.persistence.Transient;
 
 import com.bpt.aop.history.BaseEntity;
+import com.bpt.listener.ContractShipmentEventListener;
 
 /**
  * The persistent class for the contract_shipment_event database table.
@@ -28,6 +31,7 @@ import com.bpt.aop.history.BaseEntity;
  */
 @Entity
 @Table(name = "contract_shipment_event")
+@EntityListeners({ContractShipmentEventListener.class})
 @NamedQuery(name = "ContractShipmentEvent.findAll", query = "SELECT c FROM ContractShipmentEvent c")
 public class ContractShipmentEvent implements Serializable, BaseEntity {
 	private static final long serialVersionUID = 1L;
@@ -60,9 +64,11 @@ public class ContractShipmentEvent implements Serializable, BaseEntity {
 	@JoinColumn(name = "contract_id")
 	private Contract contract;
 
-	@ManyToOne(fetch = FetchType.EAGER)
-	@JoinColumn(name = "contractresource_id")
+	@Transient
 	private Contractresource contractresource;
+
+	@Column(name = "contractresource_id")
+	private Integer contractresourceId;
 
 	@ManyToOne(fetch = FetchType.EAGER)
 	@JoinColumn(name = "vessel_id")
@@ -111,7 +117,6 @@ public class ContractShipmentEvent implements Serializable, BaseEntity {
 	@JoinColumn(name = "subevent_type")
 	private Item subeventType;
 
-
 	@ManyToOne(fetch = FetchType.EAGER)
 	@JoinColumn(name = "create_by")
 	private User createBy;
@@ -123,7 +128,6 @@ public class ContractShipmentEvent implements Serializable, BaseEntity {
 	@Temporal(TemporalType.TIMESTAMP)
 	@Column(name = "discharge_end")
 	private Date dischargeEnd;
-
 
 	/**
 	 * 附件
@@ -211,7 +215,13 @@ public class ContractShipmentEvent implements Serializable, BaseEntity {
 	}
 
 	public void setContractresource(Contractresource contractresource) {
-		this.contractresource = contractresource;
+		if (contractresource != null) {
+			this.contractresource = contractresource;
+			this.contractresourceId = contractresource.getId();
+		} else {
+			this.contractresource = null;
+			this.contractresourceId = null;
+		}
 	}
 
 	public Place getLocation() {
@@ -318,7 +328,6 @@ public class ContractShipmentEvent implements Serializable, BaseEntity {
 		this.createBy = createBy;
 	}
 
-
 	public Date getDischargeStart() {
 		return dischargeStart;
 	}
@@ -335,14 +344,20 @@ public class ContractShipmentEvent implements Serializable, BaseEntity {
 		this.dischargeEnd = dischargeEnd;
 	}
 
-
-
 	public BigDecimal getDischargeRate() {
 		return dischargeRate;
 	}
 
 	public void setDischargeRate(BigDecimal dischargeRate) {
 		this.dischargeRate = dischargeRate;
+	}
+
+	public Integer getContractresourceId() {
+		return contractresourceId;
+	}
+
+	public void setContractresourceId(Integer contractresourceId) {
+		this.contractresourceId = contractresourceId;
 	}
 
 	@Override
@@ -394,10 +409,10 @@ public class ContractShipmentEvent implements Serializable, BaseEntity {
 				return false;
 		} else if (!contractEventFileList.equals(other.contractEventFileList))
 			return false;
-		if (contractresource == null) {
-			if (other.contractresource != null)
+		if (contractresourceId == null) {
+			if (other.contractresourceId != null)
 				return false;
-		} else if (!contractresource.equals(other.contractresource))
+		} else if (!contractresourceId.equals(other.contractresourceId))
 			return false;
 		if (demurrageRate == null) {
 			if (other.demurrageRate != null)

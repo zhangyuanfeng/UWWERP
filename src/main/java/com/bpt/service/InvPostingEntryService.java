@@ -10,6 +10,8 @@ import java.util.List;
 import java.util.StringJoiner;
 import java.util.stream.Collectors;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.jdbc.core.BeanPropertyRowMapper;
@@ -53,12 +55,15 @@ public class InvPostingEntryService {
 	private ContractCostService ccSvc;
 	@Autowired
 	private ContractInvoiceDetailService cidSvc;
+
 	@Autowired
 	private ContractresourceService crSvc;
 	@Autowired
 	private FinIntegrationInvOppositeAccountCodeService fiioaSvc;
 	@Autowired
 	private ResourceComponentService rcSvc;
+	
+	private final Logger logger = LoggerFactory.getLogger(InvPostingEntryService.class);
 	
 	private String getSql(Date startDate, Date endDate,List<ArApIntegrationData> list, Integer ... statusIds) {
 		SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
@@ -116,12 +121,12 @@ public class InvPostingEntryService {
 			"null as description, "+
 			"ccy.`name` as ccy, "+
 			"1.0 as exchangeRate, "+
-			"ci.amount as originalAMT, "+
+			"res_ref.inv_amount as originalAMT, "+
 			"0.00 as originalTaxAMT, "+
-			"ci.amount as originalAMTExTax, "+
-			"ci.amount as localAMT, "+
+			"res_ref.inv_amount as originalAMTExTax, "+
+			"res_ref.inv_amount as localAMT, "+
 			"0.00 as localTaxAMT, "+
-			"ci.amount as localAMTExTax, "+
+			"res_ref.inv_amount as localAMTExTax, "+
 			"res_ref.blqty as bl_quantity, "+ // bl_quantity will be overwritten in the later part. quantity will be the dmt qty used to generate the invoice
 			"'' as arap_account, "+
 			"null as tax_account, "+
@@ -141,6 +146,7 @@ public class InvPostingEntryService {
 			"contract.role_id "+
 			",ship.name as vessel "+
 			", CAST( ifnull(rc.`value`,cc.quantity)as DECIMAL(18,8)) as blqty "+
+			", sum(cc.amount) as inv_amount "+
 			"from contract_invoice ci "+ 
 			"join contract_invoice_detail cid on ci.id = cid.invoice_id "+
 			"join contract_cost cc on cc.id = cid.cost_id "+
@@ -183,12 +189,13 @@ public class InvPostingEntryService {
 	}
 	
 	public List<ArApIntegrationData> findByInvDate(Date startDate, Date endDate,List<ArApIntegrationData> list, Integer ... statusIds){
+
 		
 		List<ArApIntegrationData> result = new ArrayList<ArApIntegrationData>();
 		String qSql = getSql(startDate,endDate,list,statusIds);
 		RowMapper<ArApIntegrationData> rm = new BeanPropertyRowMapper<ArApIntegrationData>(ArApIntegrationData.class);
 		result = query.query(qSql,rm);
-		System.out.println(qSql);
+		logger.debug(qSql);
 		for(ArApIntegrationData d : result){
 			ContractInvoice ci = ciSvc.findByInvoiceRefAndStatus(d.getInvNo(),statusIds);
 			
@@ -293,6 +300,7 @@ public class InvPostingEntryService {
 		
 	public ArApIntegrationData findByInvNoAndAction(String invNo,String action){
 		return invPostingEntryRepo.findByInvNoAndAction(invNo,action);
+
 	}
 
 }

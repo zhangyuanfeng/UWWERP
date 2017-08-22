@@ -6,6 +6,8 @@ import java.util.List;
 import org.activiti.engine.delegate.DelegateTask;
 import org.activiti.engine.delegate.TaskListener;
 import org.activiti.engine.impl.el.FixedValue;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
@@ -23,6 +25,7 @@ import com.bpt.entity.ItemGroup;
 import com.bpt.entity.LcResourceMapping;
 import com.bpt.entity.Letterofcredit;
 import com.bpt.service.CompanyDepartmentService;
+import com.bpt.service.CompanyService;
 import com.bpt.service.CompanyTeamService;
 import com.bpt.service.ContractInvoiceDetailService;
 import com.bpt.service.ContractInvoiceService;
@@ -31,6 +34,7 @@ import com.bpt.service.ContractPaymentService;
 import com.bpt.service.ContractService;
 import com.bpt.service.LCResourceService;
 import com.bpt.service.LCService;
+import com.bpt.service.ScheduleServoce;
 import com.bpt.util.NumberUtils;
 import com.constant.ItemConstants;
 
@@ -46,6 +50,9 @@ public class GetCandidateListinerImpl implements TaskListener {
 
 	private static final long serialVersionUID = -3323445775884905692L;
 
+	@Autowired
+	private CompanyService companyService;
+	
 	@Autowired
 	private CompanyTeamService companyTeamService;
 
@@ -69,10 +76,14 @@ public class GetCandidateListinerImpl implements TaskListener {
 
 	@Autowired
 	public ContractService contractService;
+	
+	private final Logger logger = LoggerFactory.getLogger(ScheduleServoce.class);
 
 	private FixedValue department;
 
 	private FixedValue role;
+	
+	private FixedValue team;
 
 	public void notify(DelegateTask delegateTask) {
 		
@@ -123,13 +134,27 @@ public class GetCandidateListinerImpl implements TaskListener {
 		if(departmentValue.getCostCenterCode()!=null &&  department.getValue(delegateTask).toString().equalsIgnoreCase("Business Department")){
 			delegateTask.addCandidateGroup(departmentValue.getCostCenterCode() + role.getValue(delegateTask).toString());
 		}else{
-
-			CompanyTeam team = companyTeamService.findByCostCenterCode(value);
-	
-			CompanyDepartment olddepartment = companyDepartmentService
-					.findByCompanyAndName(team.getDepartment().getCompany(), department.getValue(delegateTask).toString());
-	
-			delegateTask.addCandidateGroup(olddepartment.getDepartmentCode() + role.getValue(delegateTask).toString());
+			if(team!=null && team.getValue(delegateTask)!=null && team.getValue(delegateTask).toString().length() > 0){
+				logger.info("team:"+team.getValue(delegateTask).toString());
+				logger.info("department:"+department.getValue(delegateTask).toString());
+				CompanyTeam assignTeam = companyTeamService.findByTeamNameAndDepartmentName
+						(team.getValue(delegateTask).toString(), department.getValue(delegateTask).toString());
+				if(assignTeam==null){
+					delegateTask.addCandidateGroup(assignTeam.getCostCenterCode() + role.getValue(delegateTask).toString());
+				}else{
+					CompanyDepartment olddepartment = companyDepartmentService
+							.findByCompanyAndName(companyService.findByCode("PSU"), department.getValue(delegateTask).toString());
+					delegateTask.addCandidateGroup(olddepartment.getDepartmentCode() + role.getValue(delegateTask).toString());
+				}
+			}else if(departmentValue.getCostCenterCode()!=null){
+				CompanyDepartment olddepartment = companyDepartmentService
+						.findByCompanyAndName(departmentValue.getDepartment().getCompany(), department.getValue(delegateTask).toString());
+				delegateTask.addCandidateGroup(olddepartment.getDepartmentCode() + role.getValue(delegateTask).toString());
+			}else{
+				CompanyDepartment olddepartment = companyDepartmentService
+						.findByCompanyAndName(companyService.findByCode("PSU"), department.getValue(delegateTask).toString());
+				delegateTask.addCandidateGroup(olddepartment.getDepartmentCode() + role.getValue(delegateTask).toString());
+			}
 		}
 	}
 
@@ -149,4 +174,13 @@ public class GetCandidateListinerImpl implements TaskListener {
 		this.role = role;
 	}
 
+	public FixedValue getTeam() {
+		return team;
+	}
+
+	public void setTeam(FixedValue team) {
+		this.team = team;
+	}
+
+	
 }

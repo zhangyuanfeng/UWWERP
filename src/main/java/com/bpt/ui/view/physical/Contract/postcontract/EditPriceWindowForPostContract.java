@@ -7,6 +7,8 @@ import java.util.Vector;
 import java.util.regex.Pattern;
 
 import org.apache.commons.lang3.math.NumberUtils;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 
@@ -76,6 +78,8 @@ public class EditPriceWindowForPostContract extends Window{
 	private boolean updatePriceQP = false;
 
 	private Contractresource contractResource;
+	
+	private final Logger logger = LoggerFactory.getLogger(EditPriceWindowForPostContract.class);
 
 	public EditPriceWindowForPostContract(@Autowired ApplicationContext context) {
 		super(); // Set window caption
@@ -321,7 +325,7 @@ public class EditPriceWindowForPostContract extends Window{
 
 			// 刷新父页面
 			PostContractDetailView view = (PostContractDetailView) UI.getCurrent().getNavigator().getCurrentView();
-			System.out.println(view.getAddAmendContractResourceWindow());
+			logger.debug(view.getAddAmendContractResourceWindow().toString());
 		if (contractResourcePrice.getPriceType().getName().equals("Provisional Price")) {
 				view.getAddAmendContractResourceWindow()
 						.refreshProvisionalPriceTable(contractResource.getContractResourcePrices());

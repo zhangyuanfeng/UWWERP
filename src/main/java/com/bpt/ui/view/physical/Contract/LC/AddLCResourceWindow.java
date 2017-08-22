@@ -19,6 +19,7 @@ import com.bpt.service.ContractService;
 import com.bpt.service.ContractresourceService;
 import com.bpt.service.ItemService;
 import com.bpt.service.LCResourceService;
+import com.bpt.util.FormatUtil;
 import com.bpt.util.NotificationUtil;
 import com.bpt.util.NumberUtils;
 import com.bpt.util.StringUtils;
@@ -216,7 +217,7 @@ public class AddLCResourceWindow extends Window {
 				brand.setValue(resourceDetail.getCommodity().getName());
 			Label quantity = new Label("0.0");
 			if (resourceDetail.getQuantity() != null)
-				quantity.setValue(NumberUtils.numberToString(resourceDetail.getQuantity(), true));
+				quantity.setValue(FormatUtil.formatBigDecimal(resourceDetail.getQuantity()));
 			Item stausBank = itemService.findById(ItemConstants.ITEM_LC_BANK_REJECT);
 			Item stausCancel = itemService.findById(ItemConstants.ITEM_LC_BANK_Cancel);
 			
@@ -232,7 +233,7 @@ public class AddLCResourceWindow extends Window {
 			}
 			if(used !=null)
 					bal = bal.subtract(used);
-			Label balquantity = new Label(NumberUtils.numberToString(bal));
+			Label balquantity = new Label(FormatUtil.formatBigDecimal(bal));
 			
 			if (bal.compareTo(new BigDecimal("0")) <= 0)
 				select.setEnabled(false);

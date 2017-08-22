@@ -37,6 +37,8 @@ public class ContractRespond {
 	private String shipName;
 	// 合同方
 	private String counterParty;
+	// 代理
+	private String broker;
 	// 合同类型
 	private String contractType;
 	// 装期时间
@@ -281,5 +283,12 @@ public class ContractRespond {
 		this.commodityNameCn = commodityNameCn;
 	}
 
-	
+	public String getBroker() {
+		return broker;
+	}
+
+	public void setBroker(String broker) {
+		this.broker = broker;
+	}
+
 }

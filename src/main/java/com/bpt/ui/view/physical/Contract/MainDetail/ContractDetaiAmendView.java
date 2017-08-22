@@ -21,6 +21,8 @@ import org.activiti.engine.TaskService;
 import org.activiti.engine.repository.ProcessDefinition;
 import org.activiti.engine.runtime.ProcessInstance;
 import org.activiti.engine.task.Task;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
@@ -256,6 +258,8 @@ public class ContractDetaiAmendView extends CustomComponent {
 	private BeanItemContainer contractEventFileContainer;
 
 	private Table table;
+	
+	private final Logger logger = LoggerFactory.getLogger(ContractDetaiAmendView.class);
 
 	public ContractDetaiAmendView(@Autowired ApplicationContext context) {
 
@@ -1135,7 +1139,7 @@ public class ContractDetaiAmendView extends CustomComponent {
 					paymentDueDateTxt.setVisible(false);
 					paymentDueDateTxt.setRequired(false);
 				} else if (paymentDueDatePre.getValue().equals("LD") || paymentDueDatePre.getValue().equals("CD")) {
-					System.out.println("CD/LD");
+					logger.debug("CD/LD");
 					paymentDueDateDte.setVisible(false);
 					paymentDueDateDte.setRequired(false);
 

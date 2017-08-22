@@ -531,7 +531,7 @@ public class QueryContractByLCView extends CustomComponent implements BaseView {
 
 	public void submitAfter() {
 		NotificationUtil.success("Success");
-		UI.getCurrent().getNavigator().navigateTo(FinanceView.FINANCE_VIEW);
+		UI.getCurrent().getNavigator().navigateTo(NoticeLCArrivalView.NOTICEARRIVAL_VIEW);
 	}
 
 	@Override
