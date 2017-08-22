@@ -139,7 +139,7 @@ public class GetCandidateListinerImpl implements TaskListener {
 				logger.info("department:"+department.getValue(delegateTask).toString());
 				CompanyTeam assignTeam = companyTeamService.findByTeamNameAndDepartmentName
 						(team.getValue(delegateTask).toString(), department.getValue(delegateTask).toString());
-				if(assignTeam==null){
+				if(assignTeam!=null){
 					delegateTask.addCandidateGroup(assignTeam.getCostCenterCode() + role.getValue(delegateTask).toString());
 				}else{
 					CompanyDepartment olddepartment = companyDepartmentService
