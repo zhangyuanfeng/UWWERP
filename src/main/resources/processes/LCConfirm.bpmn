@@ -83,6 +83,9 @@
           <activiti:field name="role">
             <activiti:string><![CDATA[02]]></activiti:string>
           </activiti:field>
+          <activiti:field name="team">
+            <activiti:string><![CDATA[ ]]></activiti:string>
+          </activiti:field>
         </activiti:taskListener>
       </extensionElements>
     </userTask>
@@ -119,6 +122,9 @@
           <activiti:field name="department">
             <activiti:string><![CDATA[Finance Department]]></activiti:string>
           </activiti:field>
+          <activiti:field name="team">
+            <activiti:string><![CDATA[ ]]></activiti:string>
+          </activiti:field>
         </activiti:taskListener>
         <activiti:taskListener event="create" delegateExpression="${getCandidateListinerImpl}">
           <activiti:field name="department">
@@ -126,6 +132,9 @@
           </activiti:field>
           <activiti:field name="role">
             <activiti:string><![CDATA[02]]></activiti:string>
+          </activiti:field>
+          <activiti:field name="team">
+            <activiti:string><![CDATA[ ]]></activiti:string>
           </activiti:field>
         </activiti:taskListener>
       </extensionElements>

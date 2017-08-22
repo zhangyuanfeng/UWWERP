@@ -67,6 +67,9 @@
           <activiti:field name="role">
             <activiti:string><![CDATA[02]]></activiti:string>
           </activiti:field>
+          <activiti:field name="team">
+            <activiti:string><![CDATA[ ]]></activiti:string>
+          </activiti:field>
         </activiti:taskListener>
       </extensionElements>
     </userTask>
