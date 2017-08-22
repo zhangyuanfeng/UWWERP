@@ -101,7 +101,7 @@ public class StringConstants {
 	// 付款目录
 	public static final String PAYMENT_LIST = "Payment List";
 	// 结算方
-	public static final String SETTLEMENT_PARTY = "Settlement party";
+	public static final String SETTLEMENT_PARTY = "Settlement Party";
 	// 收款日期
 	public static final String RECEIVING_DATE = "Receiving date";
 	// 申请日期From
