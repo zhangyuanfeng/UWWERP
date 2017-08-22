@@ -590,14 +590,13 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 					ContractInvoiceDetail contractInvoiceDetail = contractInvoiceDetails.get(0);
 					ContractCost contractCost = contractInvoiceDetail.getContractCost();
 					ProcessDefinition processDefintition;
-					if (contractCost.getPaymentTerm().getId() == ItemConstants.ITEM_PAYMENT_LC
-								&& contractInvoice.getInvoiceType().getId() == ItemConstants.ITEM_INVOICE_PROVISION) {
+					if (contractInvoice.getInvoiceType().getId() == ItemConstants.ITEM_INVOICE_PROVISION) {
 							processDefintition = repositoryService.createProcessDefinitionQuery()
 									.processDefinitionKey("FinalInvoiceConfirm").latestVersion().singleResult();
 							//历史原因 首款的名称只能用Final
 					} else {
 							processDefintition = repositoryService.createProcessDefinitionQuery()
-									.processDefinitionKey("LCInvoiceConfirm").latestVersion().singleResult();
+									.processDefinitionKey("ExportInvoiceConfirm").latestVersion().singleResult();
 					}
 	
 					Map<String, String> variables = new HashMap<String, String>();
@@ -757,15 +756,10 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 				ContractInvoiceDetail contractInvoiceDetail = contractInvoiceDetails.get(0);
 				ContractCost contractCost = contractInvoiceDetail.getContractCost();
 				ProcessDefinition processDefintition;
-				if (contractCost.getContract().getRoleId().getId() == ItemConstants.ITEM_BUYER) {
-					if (contractCost.getPaymentTerm().getId() == ItemConstants.ITEM_PAYMENT_LC
-							&& contractInvoice.getInvoiceType().getId() == ItemConstants.ITEM_INVOICE_PROVISION) {
-						processDefintition = repositoryService.createProcessDefinitionQuery()
-								.processDefinitionKey("LCInvoiceConfirm").latestVersion().singleResult();
-					} else {
-						processDefintition = repositoryService.createProcessDefinitionQuery()
-								.processDefinitionKey("FinalInvoiceConfirm").latestVersion().singleResult();
-					}
+				if (contractInvoice.getInvoiceType().getId() == ItemConstants.ITEM_INVOICE_PROVISION) {
+					processDefintition = repositoryService.createProcessDefinitionQuery()
+							.processDefinitionKey("FinalInvoiceConfirm").latestVersion().singleResult();
+					//历史原因 首款的名称只能用Final
 				} else {
 					processDefintition = repositoryService.createProcessDefinitionQuery()
 							.processDefinitionKey("ExportInvoiceConfirm").latestVersion().singleResult();

@@ -64,6 +64,9 @@
           <activiti:field name="role">
             <activiti:string><![CDATA[02]]></activiti:string>
           </activiti:field>
+          <activiti:field name="team">
+            <activiti:string><![CDATA[ ]]></activiti:string>
+          </activiti:field>
         </activiti:taskListener>
       </extensionElements>
     </userTask>
@@ -150,7 +153,7 @@
         <omgdi:waypoint x="110.0" y="205.0"></omgdi:waypoint>
         <omgdi:waypoint x="65.0" y="204.0"></omgdi:waypoint>
         <bpmndi:BPMNLabel>
-          <omgdc:Bounds height="14.0" width="68.0" x="6.0" y="146.0"></omgdc:Bounds>
+          <omgdc:Bounds height="14.0" width="68.0" x="-9.0" y="131.0"></omgdc:Bounds>
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNEdge>
     </bpmndi:BPMNPlane>
