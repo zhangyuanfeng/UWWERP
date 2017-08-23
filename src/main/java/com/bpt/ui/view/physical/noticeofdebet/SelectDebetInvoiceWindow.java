@@ -154,7 +154,7 @@ public class SelectDebetInvoiceWindow extends Window {
 		infoTable.addContainerProperty("currency", Label.class, null);
 		infoTable.addContainerProperty("id", Label.class, null);
 
-		infoTable.setVisibleColumns("select", "id", "invoiceType", "counterParty", "invoiceDetail", "amount",
+		infoTable.setVisibleColumns("select", "id", "invoiceRef","invoiceType", "counterParty", "invoiceDetail","paymentRole", "amount",
 				"currency");
 		return infoTable;
 
