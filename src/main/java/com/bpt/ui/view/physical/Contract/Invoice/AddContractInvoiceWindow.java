@@ -591,12 +591,20 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 					ContractCost contractCost = contractInvoiceDetail.getContractCost();
 					ProcessDefinition processDefintition;
 					if (contractInvoice.getInvoiceType().getId() == ItemConstants.ITEM_INVOICE_PROVISION) {
+						if(contractCost.getPaymentRole().getId()==ItemConstants.ITEM_PAYMENT_TT){
 							processDefintition = repositoryService.createProcessDefinitionQuery()
-									.processDefinitionKey("FinalInvoiceConfirm").latestVersion().singleResult();
-							//历史原因 首款的名称只能用Final
-					} else {
+									.processDefinitionKey("ProvisionalInvoiceConfirm").latestVersion().singleResult();
+						}else{
 							processDefintition = repositoryService.createProcessDefinitionQuery()
-									.processDefinitionKey("ExportInvoiceConfirm").latestVersion().singleResult();
+									.processDefinitionKey("LCInvoiceConfirm").latestVersion().singleResult();
+						}
+					}else if(contractCost.getContract().getRoleId().getId()==ItemConstants.ITEM_ROLE_BUYER){
+							processDefintition = repositoryService.createProcessDefinitionQuery()
+										.processDefinitionKey("FinalInvoiceConfirm").latestVersion().singleResult();
+								//历史原因 首款的名称只能用Final
+					}else {
+								processDefintition = repositoryService.createProcessDefinitionQuery()
+										.processDefinitionKey("ExportInvoiceConfirm").latestVersion().singleResult();
 					}
 	
 					Map<String, String> variables = new HashMap<String, String>();
@@ -757,12 +765,20 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 				ContractCost contractCost = contractInvoiceDetail.getContractCost();
 				ProcessDefinition processDefintition;
 				if (contractInvoice.getInvoiceType().getId() == ItemConstants.ITEM_INVOICE_PROVISION) {
-					processDefintition = repositoryService.createProcessDefinitionQuery()
-							.processDefinitionKey("FinalInvoiceConfirm").latestVersion().singleResult();
-					//历史原因 首款的名称只能用Final
-				} else {
-					processDefintition = repositoryService.createProcessDefinitionQuery()
-							.processDefinitionKey("ExportInvoiceConfirm").latestVersion().singleResult();
+					if(contractCost.getPaymentRole().getId()==ItemConstants.ITEM_PAYMENT_TT){
+						processDefintition = repositoryService.createProcessDefinitionQuery()
+								.processDefinitionKey("ProvisionalInvoiceConfirm").latestVersion().singleResult();
+					}else{
+						processDefintition = repositoryService.createProcessDefinitionQuery()
+								.processDefinitionKey("LCInvoiceConfirm").latestVersion().singleResult();
+					}
+				}else if(contractCost.getContract().getRoleId().getId()==ItemConstants.ITEM_ROLE_BUYER){
+						processDefintition = repositoryService.createProcessDefinitionQuery()
+									.processDefinitionKey("FinalInvoiceConfirm").latestVersion().singleResult();
+							//历史原因 首款的名称只能用Final
+				}else {
+						processDefintition = repositoryService.createProcessDefinitionQuery()
+									.processDefinitionKey("ExportInvoiceConfirm").latestVersion().singleResult();
 				}
 
 				Map<String, String> variables = new HashMap<String, String>();
