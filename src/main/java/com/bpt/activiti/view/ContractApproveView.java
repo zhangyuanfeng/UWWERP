@@ -74,8 +74,8 @@ public class ContractApproveView extends CustomComponent {
 	private Label role;
 	private Label contractDate;
 	private Label contractType;
-	private Label LongTermAmount;
-	private Label longTermAmount;
+	private Label LongTermContract;
+	private Label longTermContract;
 	private Label counterparty;
 	private Label scounterparty;
 	private Label trader;
@@ -282,10 +282,10 @@ public class ContractApproveView extends CustomComponent {
 		contractType = new Label();
 		contractType.addStyleName("erp-form-control");
 
-		LongTermAmount = new Label("　");
-		LongTermAmount.addStyleName("erp-control-label");
-		longTermAmount = new Label();
-		longTermAmount.addStyleName("erp-form-control");
+		LongTermContract = new Label("　");
+		LongTermContract.addStyleName("erp-control-label");
+		longTermContract = new Label();
+		longTermContract.addStyleName("erp-form-control");
 
 		// Counterparty Ref
 		Label CounterpartyRef = new Label(StringConstants.COUNTERPARY_REF);
@@ -364,8 +364,8 @@ public class ContractApproveView extends CustomComponent {
 		mainInfo.addComponent(createDate, 5, 3);
 		mainInfo.addComponent(ContractType, 4, 1);
 		mainInfo.addComponent(contractType, 5, 1);
-		mainInfo.addComponent(LongTermAmount, 2, 4);
-		mainInfo.addComponent(longTermAmount, 3, 4);
+		mainInfo.addComponent(LongTermContract, 2, 4);
+		mainInfo.addComponent(longTermContract, 3, 4);
 		mainInfo.addComponent(CounterpartyRef, 4, 4);
 		mainInfo.addComponent(counterpartyRef, 5, 4);
 		mainInfo.addComponent(Trader, 2, 2);
@@ -691,19 +691,18 @@ public class ContractApproveView extends CustomComponent {
 			}
 
 			if (txt.startsWith("LTC")) {
-				LongTermAmount.setVisible(true);
-				longTermAmount.setVisible(true);
+				LongTermContract.setVisible(true);
+				longTermContract.setVisible(true);
 
-				LongTermAmount.setValue("Long Term Amount");
-				DecimalFormat df = new DecimalFormat("###,###,##0.00");
-				if (contract.getLongTermAmount() != null) {
-					longTermAmount.setValue(df.format(contract.getLongTermAmount()));
+				LongTermContract.setValue("Long Term Contract");
+				if (contract.getLongTermContract() != null) {
+					longTermContract.setValue(contract.getLongTermContract().getCounterpartyRef());
 				}
 			} else {
-				LongTermAmount.setVisible(false);
-				longTermAmount.setVisible(false);
-				LongTermAmount.setValue("");
-				longTermAmount.setValue("");
+				LongTermContract.setVisible(false);
+				longTermContract.setVisible(false);
+				LongTermContract.setValue("");
+				longTermContract.setValue("");
 
 			}
 		}
