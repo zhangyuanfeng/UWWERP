@@ -134,18 +134,22 @@ public class SelectDebetInvoiceWindow extends Window {
 		infoTable.addStyleName("erp-table erp-table-striped");
 		infoTable.setColumnHeader("select", " ");
 		infoTable.setColumnHeader("id", StringConstants.Id);
+		infoTable.setColumnHeader("invoiceRef", StringConstants.INVOICE_REF);
 		infoTable.setColumnHeader("invoiceType", StringConstants.Invoice_Type);
 		infoTable.setColumnHeader("counterParty", StringConstants.COUNTER_PARTY);
 		infoTable.setColumnHeader("invoiceDetail", StringConstants.Invoice_Detail);
+		infoTable.setColumnHeader("paymentRole", StringConstants.Payment_Role);
 		infoTable.setColumnHeader("amount", StringConstants.Total_Amount);
 		infoTable.setColumnHeader("currency", StringConstants.Currency);
 
 		infoTable.setPageLength(10);
 
 		infoTable.addContainerProperty("select", CheckBox.class, null);
+		infoTable.addContainerProperty("invoiceRef", Label.class, null);
 		infoTable.addContainerProperty("invoiceType", Label.class, null);
 		infoTable.addContainerProperty("counterParty", Label.class, null);
 		infoTable.addContainerProperty("invoiceDetail", Label.class, null);
+		infoTable.addContainerProperty("paymentRole", Label.class, null);
 		infoTable.addContainerProperty("amount", Label.class, null);
 		infoTable.addContainerProperty("currency", Label.class, null);
 		infoTable.addContainerProperty("id", Label.class, null);
@@ -226,19 +230,23 @@ public class SelectDebetInvoiceWindow extends Window {
 			Label invoiceType = new Label(
 					contractInvoice.getInvoiceType() == null ? null : contractInvoice.getInvoiceType().getName());
 			Label invoiceDetail = new Label(contractInvoice.getDetail());
+			Label invoiceRef = new Label(contractInvoice.getInvoiceRef());
 			Label counterParty = new Label(contractInvoice.getCounterpartyId().getCompanyName());
+			Label paymentRole = new Label(contractInvoice.getPaymentRole().getName());
 			Label amount = new Label(contractInvoice.getAmount().toString());
 			Label currency = new Label(contractInvoice.getCurrency().getName());
 			Label id = new Label(contractInvoice.getId().toString());
 
-			Object[] linesTypical = new Object[7];
+			Object[] linesTypical = new Object[9];
 			linesTypical[0] = select;
 			linesTypical[1] = id;
-			linesTypical[2] = invoiceType;
+			linesTypical[2] = invoiceRef;
+			linesTypical[3] = invoiceType;
 			linesTypical[4] = invoiceDetail;
-			linesTypical[3] = counterParty;
-			linesTypical[5] = amount;
-			linesTypical[6] = currency;
+			linesTypical[5] = counterParty;
+			linesTypical[6] = paymentRole;
+			linesTypical[7] = amount;
+			linesTypical[8] = currency;
 			infoTable.addItem(linesTypical, new Integer(j));
 			j++;
 		}

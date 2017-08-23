@@ -132,6 +132,7 @@ public class AddNoticeDebetWindow extends Window {
 		infoTable.setColumnHeader("invoiceType", StringConstants.Invoice_Type);
 		infoTable.setColumnHeader("counterParty", StringConstants.COUNTER_PARTY);
 		infoTable.setColumnHeader("invoiceDetail", StringConstants.Invoice_Detail);
+		infoTable.setColumnHeader("paymentRole", StringConstants.Payment_Role);
 		infoTable.setColumnHeader("amount", StringConstants.Total_Amount);
 		infoTable.setColumnHeader("currency", StringConstants.CURRENCY);
 		infoTable.setColumnHeader("action", StringConstants.ACTION);
@@ -140,11 +141,12 @@ public class AddNoticeDebetWindow extends Window {
 		infoTable.addContainerProperty("invoiceType", Label.class, null);
 		infoTable.addContainerProperty("counterParty", Label.class, null);
 		infoTable.addContainerProperty("invoiceDetail", Label.class, null);
+		infoTable.addContainerProperty("paymentRole", Label.class, null);
 		infoTable.addContainerProperty("amount", Label.class, null);
 		infoTable.addContainerProperty("currency", Label.class, null);
 		infoTable.addContainerProperty("action", Button.class, null);
 
-		infoTable.setVisibleColumns("invoiceRef", "invoiceType", "counterParty", "invoiceDetail", "amount", "currency",
+		infoTable.setVisibleColumns("invoiceRef", "invoiceType", "counterParty", "invoiceDetail","paymentRole", "amount", "currency",
 				"action");
 
 		mainLayout.addComponent(infoTable);
@@ -213,6 +215,7 @@ public class AddNoticeDebetWindow extends Window {
 				invoiceType.setValue(noticeDebetDetail.getContractInvoice().getInvoiceType().getName());
 			}
 			Label invoiceDetail = new Label(noticeDebetDetail.getContractInvoice().getDetail());
+			Label paymentRole = new Label(noticeDebetDetail.getContractInvoice().getPaymentRole().getName());
 			Label counterParty = new Label(noticeDebetDetail.getContractInvoice().getCounterpartyId().getCompanyCode());
 			Label amount = new Label(noticeDebetDetail.getContractInvoice().getAmount().toString());
 			Label currency = new Label(noticeDebetDetail.getContractInvoice().getCurrency().getName());
@@ -220,26 +223,23 @@ public class AddNoticeDebetWindow extends Window {
 			Button remove = new Button(StringConstants.Remove);
 			remove.addClickListener(new RowDeleteListener(new Integer(j)));
 
-			Object[] linesTypical = new Object[7];
+			Object[] linesTypical = new Object[8];
 			linesTypical[0] = invoiceRef;
 			linesTypical[1] = invoiceType;
 			linesTypical[2] = counterParty;
 			linesTypical[3] = invoiceDetail;
-			linesTypical[4] = amount;
-			linesTypical[5] = currency;
-			linesTypical[6] = remove;
+			linesTypical[4] = paymentRole;
+			linesTypical[5] = amount;
+			linesTypical[6] = currency;
+			linesTypical[7] = remove;
 
 			infoTable.addItem(linesTypical, new Integer(j));
 
 			j++;
 			ContractInvoice invoice = noticeDebetDetail.getContractInvoice();
-			if (invoice.getInvoiceType().getId() == ItemConstants.ITEM_INVOICE_DEBET_NOTE) {
+			if (invoice.getPaymentRole().getId() == ItemEnum.getInstance().PAYMENT_ROLE_AR.getId()) {
 				totalAmount = totalAmount.add(invoice.getAmount());
-			} else if (invoice.getInvoiceType().getId() == ItemConstants.ITEM_INVOICE_CREDIT_NOTE) {
-				totalAmount = totalAmount.subtract(invoice.getAmount());
-			} else if (invoice.getInvoiceRef().startsWith("S")) {
-				totalAmount = totalAmount.add(invoice.getAmount());
-			} else if (invoice.getInvoiceRef().startsWith("P")) {
+			} else if (invoice.getPaymentRole().getId() == ItemEnum.getInstance().PAYMENT_ROLE_AP.getId()) {
 				totalAmount = totalAmount.subtract(invoice.getAmount());
 			}
 
@@ -318,15 +318,10 @@ public class AddNoticeDebetWindow extends Window {
 
 			// 根据发票Id得到发票
 			ContractInvoice invoice = contractInvoiceService.findByApprovedInvoiceRef(invoiceRefSelect.getValue());
-			if (invoice.getInvoiceType().getId() == ItemConstants.ITEM_INVOICE_DEBET_NOTE) {
+			if (invoice.getPaymentRole().getId() == ItemEnum.getInstance().PAYMENT_ROLE_AR.getId()) {
 				totalAmount = totalAmount.add(invoice.getAmount());
-			} else if (invoice.getInvoiceType().getId() == ItemConstants.ITEM_INVOICE_CREDIT_NOTE) {
+			} else if (invoice.getPaymentRole().getId() == ItemEnum.getInstance().PAYMENT_ROLE_AP.getId()) {
 				totalAmount = totalAmount.subtract(invoice.getAmount());
-			} else if (invoice.getInvoiceRef().startsWith("S")) {
-				totalAmount = totalAmount.add(invoice.getAmount());
-			} else if (invoice.getInvoiceRef().startsWith("P")) {
-				totalAmount = totalAmount.subtract(invoice.getAmount());
-
 			}
 		}
 
