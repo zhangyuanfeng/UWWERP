@@ -636,7 +636,7 @@ public class ExpressionCalculateService {
 					itemService.findById(ItemConstants.ITEM_Load_Port_Nor));
 			if (contractShipmentEvent.size() > 0) {
 				LabelValue = contractShipmentEvent.get(0).getEventTime();
-			} else {
+			} else  if(elementData.getContractResourcePrice().getContractResource().getCounterpartyResource()!=null) {
 				contractShipmentEvent = contractShipmentEventService.findByContractresourceAndSubeventType(
 						elementData.getContractResourcePrice().getContractResource().getCounterpartyResource(),
 						itemService.findById(ItemConstants.ITEM_Load_Port_Nor));
@@ -653,7 +653,7 @@ public class ExpressionCalculateService {
 					itemService.findById(ItemConstants.ITEM_Discharge_Port_Nor));
 			if (contractShipmentEvent.size() > 0) {
 				LabelValue = contractShipmentEvent.get(0).getEventTime();
-			} else {
+			} else if(elementData.getContractResourcePrice().getContractResource().getCounterpartyResource()!=null) {
 				contractShipmentEvent = contractShipmentEventService.findByContractresourceAndSubeventType(
 						elementData.getContractResourcePrice().getContractResource().getCounterpartyResource(),
 						itemService.findById(ItemConstants.ITEM_Discharge_Port_Nor));
@@ -691,7 +691,7 @@ public class ExpressionCalculateService {
 					itemService.findById(ItemConstants.ITEM_Load_Port_Nor));
 			if (contractShipmentEvent.size() > 0) {
 				LabelValue = contractShipmentEvent.get(0).getEventTime();
-			} else {
+			} else  if(elementData.getContractResourcePrice().getContractResource().getCounterpartyResource()!=null) {
 				contractShipmentEvent = contractShipmentEventService.findByContractresourceAndSubeventType(
 						elementData.getContractResourcePrice().getContractResource().getCounterpartyResource(),
 						itemService.findById(ItemConstants.ITEM_Load_Port_Nor));
@@ -708,7 +708,7 @@ public class ExpressionCalculateService {
 					itemService.findById(ItemConstants.ITEM_Discharge_Port_Nor));
 			if (contractShipmentEvent.size() > 0) {
 				LabelValue = contractShipmentEvent.get(0).getEventTime();
-			} else {
+			} else  if(elementData.getContractResourcePrice().getContractResource().getCounterpartyResource()!=null) {
 				contractShipmentEvent = contractShipmentEventService.findByContractresourceAndSubeventType(
 						elementData.getContractResourcePrice().getContractResource().getCounterpartyResource(),
 						itemService.findById(ItemConstants.ITEM_Discharge_Port_Nor));
