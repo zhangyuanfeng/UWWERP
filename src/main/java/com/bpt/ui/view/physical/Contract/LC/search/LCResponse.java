@@ -4,13 +4,14 @@ import java.math.BigDecimal;
 import java.util.Date;
 
 import com.bpt.entity.Item;
+import com.bpt.ui.component.EntityKey;
+import com.bpt.ui.component.EntityKey.EntityType;
+import com.bpt.ui.component.EntityKey.KeyType;
+import com.bpt.ui.component.EntityKey.ViewType;
+import com.bpt.ui.view.physical.Contract.ContractDetail;
 
-public class LCResponse{
+public class LCResponse {
 
-	/**
-	 * 
-	 */
-	private static final long serialVersionUID = 1L;
 	private Integer lcId;
 	// 信用证状态
 	private Item status;
@@ -20,8 +21,11 @@ public class LCResponse{
 	private String settlementTimes;
 	// 资源号
 	private String resourceRef;
+
 	// 合同号
+	@EntityKey(entityType = EntityType.CONTRACT, keyType = KeyType.CODE, viewType = ViewType.VIEW, viewName = ContractDetail.CONTRACT_DETAIL)
 	private String contractRef;
+
 	// 信用证号
 	private String lcNo;
 	// 信用证日期
@@ -134,7 +138,6 @@ public class LCResponse{
 		this.price = price;
 	}
 
-
 	public BigDecimal getQuantity() {
 		return quantity;
 	}
@@ -231,5 +234,4 @@ public class LCResponse{
 		this.updateDate = updateDate;
 	}
 
-	
 }
