@@ -796,6 +796,8 @@ public class StringConstants {
 	public static final String RISK_DEPARTMENT = "Risk Department";
 
 	public static final String FINANCE_TEAM = "PSU财务部";
+	
+	public static final String COMPANY_EDIT_TEAM = "客户管理";
 
 	public static final String RISK_TEAM = "PSU综合部";
 	public static final String MARKET_APPROVAL = "市场数据审批";

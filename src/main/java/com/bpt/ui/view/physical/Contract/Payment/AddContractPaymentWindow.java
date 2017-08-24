@@ -1218,8 +1218,8 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 		this.contract = contractService.findById(contractPayment.getContractId());
 		PaymentDetailList = contractPaymentDetailService.findByPayment(contractPayment);
 		table.removeAllItems();
-		
-		AmountValue.setValue(decimalFormat.format(contractPayment.getAmount()));
+		if(contractPayment.getAmount()!=null)
+			AmountValue.setValue(decimalFormat.format(contractPayment.getAmount()));
 		table.setPageLength(table.getItemIds().size());
 		if (contractPayment.getCurrency() != null) {
 			CurrencyValue.setValue(contractPayment.getCurrency());
@@ -1272,8 +1272,9 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 				bal = bal.subtract(payment);
 			}
 			Label balAmount = new Label();
-			if (bal != null)
+			if (bal != null){
 				balAmount.setValue(decimalFormat.format(bal));
+			}
 
 			Label currency = new Label();
 			if (contractInvoice.getCurrency() != null) {
