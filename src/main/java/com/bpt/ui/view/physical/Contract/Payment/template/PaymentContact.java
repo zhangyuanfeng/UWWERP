@@ -473,12 +473,7 @@ public class PaymentContact {
             contractPaymentMap.put("${TeamLeaderApproveComment}", "");
         }
         
-        if (contractPaymentMap.get("${RiskDeptMgrApproveOperator}") == null) {
-        	 contractPaymentMap.put("${MOBillMgrApproveOperator}", "");
-             contractPaymentMap.put("${MOBillMgrApproveTime}", "");
-             contractPaymentMap.put("${MOBillMgrApproveResult}", "");
-             contractPaymentMap.put("${MOBillMgrApproveComment}", "");
-        } else {
+        if (contractPaymentMap.get("${RiskDeptMgrApproveOperator}") != null) {
         	 contractPaymentMap.put("${MOBillMgrApproveOperator}", contractPaymentMap.get("${RiskDeptMgrApproveOperator}"));
              contractPaymentMap.put("${MOBillMgrApproveTime}", contractPaymentMap.get("${RiskDeptMgrApproveTime}"));
              contractPaymentMap.put("${MOBillMgrApproveResult}", contractPaymentMap.get("${RiskDeptMgrApproveResult}"));
@@ -492,12 +487,7 @@ public class PaymentContact {
             contractPaymentMap.put("${MOBillMgrApproveComment}", "");
         }
         
-        if (contractPaymentMap.get("${BizDeptMgrApproveOperator}") == null) {
-        	contractPaymentMap.put("${MOMgrApproveOperator}", "");
-            contractPaymentMap.put("${MOMgrApproveTime}", "");
-            contractPaymentMap.put("${MOMgrApproveResult}", "");
-            contractPaymentMap.put("${MOMgrApproveComment}", "");
-        } else {
+        if (contractPaymentMap.get("${BizDeptMgrApproveOperator}") != null) {
         	 contractPaymentMap.put("${MOMgrApproveOperator}", contractPaymentMap.get("${BizDeptMgrApproveOperator}"));
              contractPaymentMap.put("${MOMgrApproveTime}", contractPaymentMap.get("${BizDeptMgrApproveTime}"));
              contractPaymentMap.put("${MOMgrApproveResult}", contractPaymentMap.get("${BizDeptMgrApproveResult}"));
