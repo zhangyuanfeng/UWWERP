@@ -13,7 +13,6 @@ import org.springframework.context.ApplicationContext;
 import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
 import org.tepi.filtertable.paged.PagedFilterControlConfig;
-import org.tepi.filtertable.paged.PagedFilterTable;
 
 import com.bpt.entity.Item;
 import com.bpt.entity.Letterofcredit;
@@ -28,7 +27,6 @@ import com.bpt.ui.view.physical.Contract.LC.LCDecorator;
 import com.bpt.ui.view.physical.Contract.LC.LCView;
 import com.bpt.ui.view.physical.Contract.LC.lcamend.LCAmendWindow;
 import com.bpt.util.EnumUtil;
-import com.bpt.util.StringUtils;
 import com.bpt.ui.view.physical.Contract.log.LogWindow;
 import com.bpt.ui.view.report.export.TableExport;
 import com.constant.ItemConstants;
@@ -49,7 +47,6 @@ import com.vaadin.ui.CustomTable.RowHeaderMode;
 import com.vaadin.ui.HorizontalLayout;
 import com.vaadin.ui.Label;
 import com.vaadin.ui.MenuBar;
-import com.vaadin.ui.Table;
 import com.vaadin.ui.MenuBar.Command;
 import com.vaadin.ui.MenuBar.MenuItem;
 import com.vaadin.ui.UI;
@@ -79,6 +76,10 @@ public class LCPanel extends CustomComponent {
 	private MenuBar statusMenuBar;
 	private TableExport tableExport;
 	private Item lcRole;
+	/**
+	 * 给过滤器传参
+	 */
+	private List<String> filterItems;
 	
 	private ErpPagedFilterTable<IndexedContainer> table;
 
@@ -93,8 +94,19 @@ public class LCPanel extends CustomComponent {
 
 	public void updateData() {
 		List<LCResponse> lcResponses = lcService.findLCBySql(lcRequest);
+		table.setFilterGenerator(lcFG(lcResponses));
+		
 		container.removeAllItems();
 		container.addAll(lcResponses);
+		
+		table.setPageLength(StringConstants.PAGE_LENGTH);
+		table.setContainerDataSource(container);
+		pageSort();
+	}
+	public void pageSort() {
+		table.setVisibleColumns("lxStatus", "resourceRef", "contractRef", "lcNo", "lcDate", "beneficiary",
+				"counterCompanyCode", "commodity","settlementTimes", "price", "quantity", "amount", "issuingBank", "expiryDate",
+				"dueDate", "documentsPresentationDate", "finaceOperater", "group","keyinDate","updateDate", "action");
 	}
 
 	@PostConstruct
@@ -336,10 +348,7 @@ public class LCPanel extends CustomComponent {
 		table.setColumnHeader("keyinDate", StringConstants.Keyin_Date);
 		table.setColumnHeader("updateDate", StringConstants.Update_Date);
 		table.setColumnHeader("action", StringConstants.ACTION);
-
-		table.setVisibleColumns("lxStatus", "resourceRef", "contractRef", "lcNo", "lcDate", "beneficiary",
-				"counterCompanyCode", "commodity","settlementTimes", "price", "quantity", "amount", "issuingBank", "expiryDate",
-				"dueDate", "documentsPresentationDate", "finaceOperater", "group","keyinDate","updateDate", "action");
+		pageSort();
 		return table;
 	}
 	
@@ -458,5 +467,18 @@ public class LCPanel extends CustomComponent {
 			updateData();
 		}
 
+	}
+	
+	//设置过滤器
+	public LCFilterGenerator lcFG(List<LCResponse> respondLCList){
+		LCFilterGenerator lfg=new LCFilterGenerator();
+		filterItems=new ArrayList<String>();
+		for(LCResponse contract:respondLCList){
+			if(contract.getContractRef()!=null&&!"".equals(contract.getContractRef())){
+				filterItems.add(contract.getContractRef());
+			}
+		}
+		lfg.setFilterItems(filterItems);
+		return lfg;
 	}
 }

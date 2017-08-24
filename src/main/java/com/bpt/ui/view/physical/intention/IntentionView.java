@@ -1,8 +1,7 @@
 package com.bpt.ui.view.physical.intention;
 
 import java.text.SimpleDateFormat;
-import java.util.Calendar;
-import java.util.Date;
+import java.util.ArrayList;
 import java.util.List;
 
 import org.activiti.engine.HistoryService;
@@ -21,7 +20,6 @@ import com.bpt.service.ContractresourceService;
 import com.bpt.ui.component.MessageBox;
 import com.bpt.ui.view.BaseView;
 import com.bpt.ui.view.physical.PhysicalView;
-import com.bpt.ui.view.physical.Contract.Payment.PaymentDecorator;
 import com.bpt.ui.view.physical.Contract.log.LogWindow;
 import com.bpt.ui.view.physical.intention.detail.IntentionDetailAddView;
 import com.bpt.ui.view.physical.intention.queryrespond.OfferRequest;
@@ -75,6 +73,10 @@ public class IntentionView extends CustomComponent implements BaseView {
 	private ApplicationContext context;
 	private OfferRespond offerRespond = new OfferRespond();
 	private TableExport tableExport;
+	/**
+	 * 给过滤器传参
+	 */
+	private List<String> filterItems;
 	
 	private PagedFilterTable<IndexedContainer> pagedFilterTable;
 
@@ -158,6 +160,7 @@ public class IntentionView extends CustomComponent implements BaseView {
 		filterTable.setColumnCollapsingAllowed(true);
 
 		List<OfferRespond> respondOfferList = requestOffer.queryOffer(offerRespond);
+		filterTable.setFilterGenerator(offerFG(respondOfferList));
 		container = new BeanItemContainer<OfferRespond>(OfferRespond.class);
 		container.addAll(respondOfferList);
 		filterTable.setContainerDataSource(container);
@@ -295,7 +298,9 @@ public class IntentionView extends CustomComponent implements BaseView {
 
 	public void refresh() {
 		container.removeAllItems();
-		container.addAll(requestOffer.queryOffer(offerRespond));
+		List<OfferRespond> respondOfferList = requestOffer.queryOffer(offerRespond);
+		pagedFilterTable.setFilterGenerator(offerFG(respondOfferList));
+		container.addAll(respondOfferList);
 		pagedFilterTable.setPageLength(StringConstants.PAGE_LENGTH);
 		pagedFilterTable.setContainerDataSource(container);
 		tableSort();
@@ -351,7 +356,9 @@ public class IntentionView extends CustomComponent implements BaseView {
 				container.removeAllItems();
 				offerRespond.setStatusName(contractStatus.getStatusName());
 			}
-			container.addAll(requestOffer.queryOffer(offerRespond));
+			List<OfferRespond> respondOfferList = requestOffer.queryOffer(offerRespond);
+			pagedFilterTable.setFilterGenerator(offerFG(respondOfferList));
+			container.addAll(respondOfferList);
 			pagedFilterTable.setPageLength(StringConstants.PAGE_LENGTH);
 			pagedFilterTable.setContainerDataSource(container);
 			tableSort();
@@ -370,7 +377,9 @@ public class IntentionView extends CustomComponent implements BaseView {
 		offerRespond.setStatusName("Offer Draft");
 		offerRespond.setCreateBy(getCurrentUser().getId());
 		container.removeAllItems();
-		container.addAll(requestOffer.queryOffer(offerRespond));
+		List<OfferRespond> respondOfferList = requestOffer.queryOffer(offerRespond);
+		pagedFilterTable.setFilterGenerator(offerFG(respondOfferList));
+		container.addAll(respondOfferList);
 		pagedFilterTable.setPageLength(StringConstants.PAGE_LENGTH);
 		pagedFilterTable.setContainerDataSource(container);
 		tableSort();
@@ -416,7 +425,9 @@ public class IntentionView extends CustomComponent implements BaseView {
 
 	public void search(OfferRespond offerRespond) {
 		container.removeAllItems();
-		container.addAll(requestOffer.queryOffer(offerRespond));
+		List<OfferRespond> respondOfferList = requestOffer.queryOffer(offerRespond);
+		pagedFilterTable.setFilterGenerator(offerFG(respondOfferList));
+		container.addAll(respondOfferList);
 		pagedFilterTable.setPageLength(StringConstants.PAGE_LENGTH);
 		pagedFilterTable.setContainerDataSource(container);
 		tableSort();
@@ -445,5 +456,18 @@ public class IntentionView extends CustomComponent implements BaseView {
 	public void tableSort(){
 		pagedFilterTable.setVisibleColumns("contractRef", "statusName", "roleName", "offerCounterparty",
 				"contractResourceRef", "commodity","commodityNameCn", "quantity", "price", "operationUser", "offerDate","action");
+	}
+	//设置过滤器
+	public IntentionFilterGenerator offerFG(List<OfferRespond> respondOfferList){
+		//设置过滤器
+		IntentionFilterGenerator ifg=new IntentionFilterGenerator();
+		filterItems=new ArrayList<String>();
+		for(OfferRespond offer:respondOfferList){
+			if(offer.getContractRef()!=null&&!"".equals(offer.getContractRef())){
+				filterItems.add(offer.getContractRef());
+			}
+		}
+		ifg.setFilterItems(filterItems);
+		return ifg;
 	}
 }

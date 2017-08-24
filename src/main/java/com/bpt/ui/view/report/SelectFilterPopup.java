@@ -16,7 +16,7 @@ import com.vaadin.ui.Component;
 import com.vaadin.ui.CustomField;
 import com.vaadin.ui.GridLayout;
 import com.vaadin.ui.HorizontalLayout;
-import com.vaadin.ui.ListSelect;
+import com.vaadin.ui.OptionGroup;
 import com.vaadin.ui.Button.ClickEvent;
 import com.vaadin.ui.Button.ClickListener;
 
@@ -33,7 +33,7 @@ public class SelectFilterPopup extends CustomField<SelectInterval> {
 	private boolean settingValue;
 	private SelectInterval interval;
 
-	private ListSelect select;
+	private OptionGroup select;
 
 	private static final String DEFAULT_OK_CAPTION = "Set";
 	private static final String DEFAULT_RESET_CAPTION = "Clear";
@@ -49,17 +49,18 @@ public class SelectFilterPopup extends CustomField<SelectInterval> {
 	}
 
 	private void initPopup() {
-		final GridLayout content = new GridLayout(2, 4);
-		content.setSpacing(true);
-		content.setMargin(true);
-		content.setSizeUndefined();
-    	select = new ListSelect();
+		final GridLayout grid = new GridLayout(2, 4);
+		grid.setHeight("450");
+		grid.setWidth("100%");
+		grid.setSpacing(true);
+		grid.setMargin(true);
+		grid.setSizeUndefined();
+    	select = new OptionGroup();
+    	select.addStyleName("erp-scrollable-y");
     	select.addItems(items);
-    	select.setWidth("100");
-    	select.setNullSelectionAllowed(false);
+    	select.setHeight("400");
     	select.setMultiSelect(true);
-    	select.setRows(8);
-		content.addComponent(select,0,0,1,2);
+		grid.addComponent(select,0,0,1,2);
 
 		ok = new Button(DEFAULT_OK_CAPTION, new ClickListener() {
 			@Override
@@ -82,14 +83,18 @@ public class SelectFilterPopup extends CustomField<SelectInterval> {
 		HorizontalLayout buttons = new HorizontalLayout();
 		buttons.setWidth("100%");
 		buttons.setSpacing(true);
+		ok.setWidth("100%");
 		buttons.addComponent(ok);
+		buttons.setExpandRatio(ok, 1.0f);
 		buttons.addComponent(reset);
+		reset.setWidth("100%");
+		buttons.addComponent(reset);
+		buttons.setExpandRatio(reset, 1.0f);
 		buttons.setExpandRatio(ok, 1);
 		buttons.setComponentAlignment(ok, Alignment.MIDDLE_RIGHT);
-//		content.addComponent(buttons);
-		content.addComponent(buttons, 0, 3, 1, 3);
+		grid.addComponent(buttons, 0, 3, 1, 3);
 
-		this.content.setContent(content);
+		this.content.setContent(grid);
 	}
 
 	@Override
