@@ -5,7 +5,6 @@ import java.io.File;
 import java.io.FileFilter;
 import java.io.FileInputStream;
 import java.io.FileNotFoundException;
-import java.io.IOException;
 import java.math.BigDecimal;
 import java.text.SimpleDateFormat;
 import java.util.Date;
@@ -14,6 +13,8 @@ import java.util.HashSet;
 import java.util.Iterator;
 import java.util.Map;
 import java.util.Map.Entry;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 import org.apache.poi.hssf.usermodel.HSSFWorkbook;
 import org.apache.poi.ss.usermodel.Cell;
@@ -25,17 +26,21 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
 import com.bpt.BPTSettings;
+import com.bpt.entity.Company;
 import com.bpt.entity.DerivativeAccount;
+import com.bpt.entity.DerivativeProduct;
 import com.bpt.entity.DerivativeStockBalance;
 import com.bpt.entity.DerivativeStockBalanceDetail;
 import com.bpt.entity.Item;
 import com.bpt.entity.ItemGroup;
+import com.bpt.service.CompanyService;
 import com.bpt.service.DerivativeAccountService;
 import com.bpt.service.DerivativeProductService;
 import com.bpt.service.DerivativeStockBalanceDetailService;
 import com.bpt.service.DerivativeStockBalanceService;
 import com.bpt.service.ItemGroupService;
 import com.bpt.service.ItemService;
+import com.bpt.util.ERPException;
 import com.bpt.util.FileUtil;
 import com.bpt.util.ObjectUtils;
 import com.bpt.util.StringUtils;
@@ -59,6 +64,8 @@ public class StockInterface {
 	@Autowired
 	private DerivativeStockBalanceService stockBalanceService;
 	@Autowired
+	private CompanyService companyService;
+	@Autowired
 	private DerivativeStockBalanceDetailService stockBalanceDetailService;
 	
 	public void readData() {
@@ -67,7 +74,7 @@ public class StockInterface {
 		
 		File dir = new File(path);
 		if (!dir.isDirectory()) {
-			throw new RuntimeException("模版路径解析失败");
+			throw new ERPException("模版路径解析失败");
 		}
 		
 		SimpleDateFormat format = new SimpleDateFormat("yyyyMMdd");
@@ -95,15 +102,26 @@ public class StockInterface {
 			}
 		});
 		
+		StringBuffer msg = new StringBuffer();
+		
 		Iterator<Entry<String, DerivativeAccount>> iterator = dirMap.entrySet().iterator();
 		while (iterator.hasNext()) {
 			Entry<String, DerivativeAccount> entry = iterator.next();
 			
-			analyzeFile(path + "/" + entry.getKey(), entry.getValue());
+			try {
+				String tmp = analyzeFile(path + "/" + entry.getKey(), entry.getValue());
+				if (!StringUtils.isTrimEmpty(tmp))
+					msg.append(tmp);
+			} catch (Exception e) {
+				e.printStackTrace();
+			}
 		}
+		
+		if (msg.length() > 0)
+			throw new ERPException(msg.toString());
 	}
 	
-	private void analyzeFile(String path, DerivativeAccount account) {
+	private String analyzeFile(String path, DerivativeAccount account) throws Exception {
 		File directory = new File(path);
 		// 获取路径下所有的Excel文件
 		File[] fileArr = directory.listFiles(new FileFilter() {
@@ -119,7 +137,7 @@ public class StockInterface {
 		});
 		
 		if (ObjectUtils.isEmpty(fileArr)) {
-			return ;
+			return "";
 		}
 		
 		// 获取最近Excel文件
@@ -142,7 +160,7 @@ public class StockInterface {
 		
 		// 创建文档对象
 		Workbook book = null;
-		
+		Sheet sheet = null;
 		try {
 			FileInputStream fileInputStream = new FileInputStream(file);
 			
@@ -154,29 +172,26 @@ public class StockInterface {
 				// 针对2007格式文件
 				book = new XSSFWorkbook(new BufferedInputStream(fileInputStream));
 			} else {
-				throw new RuntimeException("文件格式不支持");
+				return "";
 			}
 			
 			// 获取文档的第一个工作表
-			Sheet sheet = book.getSheetAt(0);
-			
-			analyzeWorkbook(sheet, account, balanceTitle, balanceProperty, balanceDetailTitle, balanceDetailProperty);
-			
+			sheet = book.getSheetAt(0);
 		} catch (FileNotFoundException e) {
 			e.printStackTrace();
-		} catch (IOException e) {
+		} catch (Exception e) {
 			e.printStackTrace();
-		} finally {
-			// 关闭文档资源
-			try {
-				book.close();
-			} catch (IOException e) {
-				e.printStackTrace();
-			}
-		}
+		} 
+		
+		String msg = analyzeWorkbook(sheet, account, balanceTitle, balanceProperty, balanceDetailTitle, balanceDetailProperty);
+		
+		// 关闭文档资源
+		book.close();
+		
+		return msg;
 	}
 	
-	private void analyzeWorkbook(Sheet sheet, DerivativeAccount account, 
+	private String analyzeWorkbook(Sheet sheet, DerivativeAccount account, 
 			HashMap<String, String> balanceTitle, HashMap<String, HashMap<String, String>> balanceProperty, 
 			HashMap<String, String> balanceDetailTitle, HashMap<String, HashMap<String, String>> balanceDetailProperty) {
 		int rowB = -1;
@@ -212,11 +227,13 @@ public class StockInterface {
 				break;
 		}
 		
+		Item currency = null;
+		
 		// 可用的最后一行
 		int lastRowNum = sheet.getLastRowNum();
 		
+		DerivativeStockBalance stockBalance = null;
 		int rowEnd = rowBD > rowB ? rowBD : lastRowNum;
-		
 		// 遍历每一行数据
 		for (int i = rowB + 1; i <= rowEnd; i++) {
 			// 获取指定数据行
@@ -225,13 +242,77 @@ public class StockInterface {
 			if (null == row)
 				continue;
 			
-			try {
-				buildDerivativeStockBalance(account, columnMapB, row);
-			} catch (Exception e) {
-				System.out.println(e);
-				continue;
+			DerivativeStockBalance tmp = buildDerivativeStockBalance(account, currency, columnMapB, row);
+			if (tmp != null) {
+				stockBalance = tmp;
 			}
 		}
+		
+		if (stockBalance != null) {
+			stockBalanceService.save(stockBalance);
+		}
+		
+		StringBuffer msg = new StringBuffer();
+		if (currency == null)
+			msg.append("币种 is empty. ");
+		
+		rowEnd = rowB > rowBD ? rowB : lastRowNum;
+		// 遍历每一行数据
+		for (int i = rowBD + 1; i <= rowEnd; i++) {
+			// 获取指定数据行
+			Row row = sheet.getRow(i);
+			// 允许为空
+			if (null == row)
+				continue;
+
+			DerivativeStockBalanceDetail tmp = buildDerivativeStockBalanceDetail(account, columnMapBD, row);
+			if (tmp != null) {
+				if (tmp.getProduct() != null)
+					stockBalanceDetailService.save(tmp);
+				else {
+					if (currency == null) {
+						continue;
+					}
+					if (StringUtils.isTrimEmpty(tmp.getProductCode())) {
+						msg.append("Row " + i + ":证券代码 is empty. ");
+						continue;
+					}
+					if (StringUtils.isTrimEmpty(tmp.getProductName())) {
+						msg.append("Row " + i + ":证券代码 is empty. ");
+						continue;
+					}
+					
+					Company exchange = companyService.findByNameCn(tmp.getExchangeName());
+					
+					if (exchange == null) {
+						msg.append("Row " + i + ":交易市场 [" + tmp.getExchangeName() + "] does not exist. ");
+						continue;
+					}
+					
+					DerivativeProduct product = new DerivativeProduct();
+					
+					product.setProductTypeId(ItemEnum.getInstance().DERIVATIVE_TYPE_STOCK.getId());
+					
+					product.setProductCode(tmp.getProductCode());
+					product.setProductName(tmp.getProductName());
+					
+					product.setCurrencyId(currency.getId());
+					product.setExchangeId(exchange.getId());
+					product.setLotVolume(1);
+					
+					product = derivativeProductService.save(product);
+					
+					tmp.setProduct(product);
+					
+					stockBalanceDetailService.save(tmp);
+				}
+			}
+		}
+		
+		if (msg.length() == 0)
+			return "";
+		
+		return "account :"+ account.getAccountName() + " -> " + msg.toString();
 	}
 	
 	private Map<Integer, HashMap<String, String>> buildColumnMap(Row row, HashMap<String, String> title, HashMap<String, HashMap<String, String>> property) {
@@ -286,7 +367,8 @@ public class StockInterface {
 		return map;
 	}
 
-	private void buildDerivativeStockBalance(DerivativeAccount account, Map<Integer, HashMap<String, String>> columnMap, Row row) {
+	private DerivativeStockBalance buildDerivativeStockBalance(DerivativeAccount account, Item currency, 
+			Map<Integer, HashMap<String, String>> columnMap, Row row) {
 		DerivativeStockBalance stockBalance = new DerivativeStockBalance();
 		stockBalance.setTradeDate(new Date());
 		stockBalance.setAccount(account);
@@ -294,9 +376,6 @@ public class StockInterface {
 		Map<Integer, HashMap<String, String>> map = new HashMap<Integer, HashMap<String, String>>();
 		map.putAll(columnMap);
 		
-		// 解析提示
-		StringBuffer prompt = new StringBuffer();
-
 		// 可用的第一个单元格的序号
 		int firstDataNum = row.getFirstCellNum();
 		// 可用的最后一个单元格的序号
@@ -312,36 +391,32 @@ public class StockInterface {
 			HashMap<String, String> excelColumn = columnMap.get(j);
 			map.remove(j);
 			
-			String tmp = "";
+			String msg = "";
 			
 			// 根据数据类型分别处理
 			switch (excelColumn.get("type")) {
 			case "NumberColumn":
-				tmp = setNumberColumn(stockBalance, excelColumn, cell);
+				msg = setNumberColumn(stockBalance, excelColumn, cell);
+				if (!StringUtils.isTrimEmpty(msg))
+					return null;
 				break;
 			case "ForeignColumn":
-				tmp = setForeignColumn(stockBalance, excelColumn, cell);
+				msg = setForeignColumn(currency, excelColumn, cell);
+				if (!StringUtils.isTrimEmpty(msg))
+					return null;
 				break;
 			default:
 				break;
 			}
-			
-			if (!StringUtils.isTrimEmpty(tmp)) {
-				if (prompt.length() > 0)
-					prompt.append("##");
-
-				prompt.append(tmp);
-			}
 		}
 			
-		for (HashMap<String, String> tmp :map.values()) {
+		for (HashMap<String, String> tmp : map.values()) {
 			if (tmp.get("isNeed").equals("Y")) {
-				if (prompt.length() > 0)
-					prompt.append("##");
-				
-				prompt.append("The Cell can not be empty.");
+				return null;
 			}
 		}
+			
+		return stockBalance;
 	}
 	
 	@SuppressWarnings("deprecation")
@@ -351,7 +426,7 @@ public class StockInterface {
 
 		if (dataCell == null) {
 			if (excelColumn.get("isNeed").equals("Y"))
-				prompt = "The Cell can not be empty.";
+				prompt = excelColumn.get("name") + " can not be empty.";
 
 			return prompt;
 		}
@@ -380,7 +455,7 @@ public class StockInterface {
 			}
 
 			if (excelColumn.get("isNeed").equals("Y") && totalAmount == null) {
-				prompt = "The Cell can not be empty.";
+				prompt = excelColumn.get("name") + " can not be empty.";
 			}
 			break;
 		case "cashAmount":
@@ -393,7 +468,7 @@ public class StockInterface {
 			}
 
 			if (excelColumn.get("isNeed").equals("Y") && cashAmount == null) {
-				prompt = "The Cell can not be empty.";
+				prompt = excelColumn.get("name") + " can not be empty.";
 			}
 			break;
 		case "stockAmount":
@@ -406,7 +481,7 @@ public class StockInterface {
 			}
 
 			if (excelColumn.get("isNeed").equals("Y") && stockAmount == null) {
-				prompt = "The Cell can not be empty.";
+				prompt = excelColumn.get("name") + " can not be empty.";
 			}
 			break;
 		case "unrealProfitAmount":
@@ -419,7 +494,7 @@ public class StockInterface {
 			}
 
 			if (excelColumn.get("isNeed").equals("Y") && unrealProfitAmount == null) {
-				prompt = "The Cell can not be empty.";
+				prompt = excelColumn.get("name") + " can not be empty.";
 			}
 			break;
 		default:
@@ -430,13 +505,13 @@ public class StockInterface {
 	}
 	
 	@SuppressWarnings("deprecation")
-	private String setForeignColumn(DerivativeStockBalance stockBalance, HashMap<String, String> excelColumn, Cell dataCell) {
+	private String setForeignColumn(Item currency, HashMap<String, String> excelColumn, Cell dataCell) {
 		String prompt = "";
 		String criteria = "";
 
 		if (dataCell == null) {
 			if (excelColumn.get("isNeed").equals("Y"))
-				prompt = "The Cell can not be empty.";
+				prompt = excelColumn.get("name") + " can not be empty.";
 
 			return prompt;
 		}
@@ -456,13 +531,10 @@ public class StockInterface {
 		
 		switch (excelColumn.get("name")) {
 		case "currency":
-			Item currency = getItem(criteria);
+			currency = getItem(criteria);
 			if (currency == null) {
 				ItemGroup tradeTypeGroup = itemGroupService.findByName(ItemGroupConst.Currency_Type);
 				currency = itemService.findByItemGroupAndName(tradeTypeGroup,criteria);
-			}
-			if (currency == null) {
-				prompt = "Trading Type [" + criteria + "] does not exist.";
 			}
 			break;
 		default:
@@ -472,7 +544,7 @@ public class StockInterface {
 		return prompt;
 	}
 	
-	private void buildDerivativeStockBalanceDetail(DerivativeAccount account, Map<Integer, HashMap<String, String>> columnMap, Row row) {
+	private DerivativeStockBalanceDetail buildDerivativeStockBalanceDetail(DerivativeAccount account, Map<Integer, HashMap<String, String>> columnMap, Row row) {
 		DerivativeStockBalanceDetail stockBalanceDetail = new DerivativeStockBalanceDetail();
 		stockBalanceDetail.setTradeDate(new Date());
 		stockBalanceDetail.setAccount(account);
@@ -480,9 +552,6 @@ public class StockInterface {
 		Map<Integer, HashMap<String, String>> map = new HashMap<Integer, HashMap<String, String>>();
 		map.putAll(columnMap);
 		
-		// 解析提示
-		StringBuffer prompt = new StringBuffer();
-
 		// 可用的第一个单元格的序号
 		int firstDataNum = row.getFirstCellNum();
 		// 可用的最后一个单元格的序号
@@ -498,36 +567,37 @@ public class StockInterface {
 			HashMap<String, String> excelColumn = columnMap.get(j);
 			map.remove(j);
 			
-			String tmp = "";
+			String msg = "";
 			
 			// 根据数据类型分别处理
 			switch (excelColumn.get("type")) {
 			case "NumberColumn":
-				tmp = setNumberColumn(stockBalance, excelColumn, cell);
+				msg = setNumberColumn(stockBalanceDetail, excelColumn, cell);
+				if (!StringUtils.isTrimEmpty(msg))
+					return null;
 				break;
 			case "ForeignColumn":
-				tmp = setForeignColumn(stockBalance, excelColumn, cell);
+				msg = setForeignColumn(stockBalanceDetail, excelColumn, cell);
+				if (!StringUtils.isTrimEmpty(msg))
+					return null;
+				break;
+			case "BasicColumn":
+				msg = setBasicColumn(stockBalanceDetail, excelColumn, cell);
+				if (!StringUtils.isTrimEmpty(msg))
+					return null;
 				break;
 			default:
 				break;
 			}
-			
-			if (!StringUtils.isTrimEmpty(tmp)) {
-				if (prompt.length() > 0)
-					prompt.append("##");
-
-				prompt.append(tmp);
-			}
 		}
 			
-		for (HashMap<String, String> tmp :map.values()) {
+		for (HashMap<String, String> tmp : map.values()) {
 			if (tmp.get("isNeed").equals("Y")) {
-				if (prompt.length() > 0)
-					prompt.append("##");
-				
-				prompt.append("The Cell can not be empty.");
+				return null;
 			}
 		}
+			
+		return stockBalanceDetail;
 	}
 	
 	@SuppressWarnings("deprecation")
@@ -537,7 +607,7 @@ public class StockInterface {
 
 		if (dataCell == null) {
 			if (excelColumn.get("isNeed").equals("Y"))
-				prompt = "The Cell can not be empty.";
+				prompt = excelColumn.get("name") + " can not be empty.";
 
 			return prompt;
 		}
@@ -566,61 +636,72 @@ public class StockInterface {
 			}
 
 			if (excelColumn.get("isNeed").equals("Y") && lot == null) {
-				prompt = "The Trading Lot can not be empty.";
-				if (!StringUtils.isTrimEmpty(criteria) && !criteria.matches("^[-+]?\\d+$"))
-					prompt = "The Trading Lot [" + criteria + "] format is not supported.";
+				prompt = excelColumn.get("name") + " can not be empty.";
 			}
 			break;
-		case "totalAmount":
-			BigDecimal totalAmount = null;
+		case "profitAmount":
+			BigDecimal profitAmount = null;
 
 			if (criteria.matches("^[-+]?\\d+(.\\d*)?$")) {
-				totalAmount = new BigDecimal(criteria);
+				profitAmount = new BigDecimal(criteria);
 
-				stockBalanceDetail.setTotalAmount(totalAmount);
+				stockBalanceDetail.setProfitAmount(profitAmount);
 			}
 
-			if (excelColumn.get("isNeed").equals("Y") && totalAmount == null) {
-				prompt = "The Cell can not be empty.";
+			if (excelColumn.get("isNeed").equals("Y") && profitAmount == null) {
+				prompt = excelColumn.get("name") + " can not be empty.";
 			}
 			break;
-		case "cashAmount":
-			BigDecimal cashAmount = null;
+		case "profitPercent":
+			BigDecimal profitPercent = null;
 
 			if (criteria.matches("^[-+]?\\d+(.\\d*)?$")) {
-				cashAmount = new BigDecimal(criteria);
+				profitPercent = new BigDecimal(criteria);
 
-				stockBalanceDetail.setCashAmount(cashAmount);
+				stockBalanceDetail.setProfitPercent(profitPercent);
 			}
 
-			if (excelColumn.get("isNeed").equals("Y") && cashAmount == null) {
-				prompt = "The Cell can not be empty.";
+			if (excelColumn.get("isNeed").equals("Y") && profitPercent == null) {
+				prompt = excelColumn.get("name") + " can not be empty.";
 			}
 			break;
-		case "stockAmount":
-			BigDecimal stockAmount = null;
+		case "marketAmount":
+			BigDecimal marketAmount = null;
 
 			if (criteria.matches("^[-+]?\\d+(.\\d*)?$")) {
-				stockAmount = new BigDecimal(criteria);
+				marketAmount = new BigDecimal(criteria);
 
-				stockBalanceDetail.setStockAmount(stockAmount);
+				stockBalanceDetail.setMarketAmount(marketAmount);
 			}
 
-			if (excelColumn.get("isNeed").equals("Y") && stockAmount == null) {
-				prompt = "The Cell can not be empty.";
+			if (excelColumn.get("isNeed").equals("Y") && marketAmount == null) {
+				prompt = excelColumn.get("name") + " can not be empty.";
 			}
 			break;
-		case "unrealProfitAmount":
-			BigDecimal unrealProfitAmount = null;
+		case "marketPrice":
+			BigDecimal marketPrice = null;
 
 			if (criteria.matches("^[-+]?\\d+(.\\d*)?$")) {
-				unrealProfitAmount = new BigDecimal(criteria);
+				marketPrice = new BigDecimal(criteria);
 
-				stockBalanceDetail.setUnrealProfitAmount(unrealProfitAmount);
+				stockBalanceDetail.setMarketPrice(marketPrice);
 			}
 
-			if (excelColumn.get("isNeed").equals("Y") && unrealProfitAmount == null) {
-				prompt = "The Cell can not be empty.";
+			if (excelColumn.get("isNeed").equals("Y") && marketPrice == null) {
+				prompt = excelColumn.get("name") + " can not be empty.";
+			}
+			break;
+		case "costPrice":
+			BigDecimal costPrice = null;
+
+			if (criteria.matches("^[-+]?\\d+(.\\d*)?$")) {
+				marketPrice = new BigDecimal(criteria);
+
+				stockBalanceDetail.setCostPrice(costPrice);
+			}
+
+			if (excelColumn.get("isNeed").equals("Y") && costPrice == null) {
+				prompt = excelColumn.get("name") + " can not be empty.";
 			}
 			break;
 		default:
@@ -637,7 +718,7 @@ public class StockInterface {
 
 		if (dataCell == null) {
 			if (excelColumn.get("isNeed").equals("Y"))
-				prompt = "The Cell can not be empty.";
+				prompt = excelColumn.get("name") + " can not be empty.";
 
 			return prompt;
 		}
@@ -656,20 +737,61 @@ public class StockInterface {
 		}
 		
 		switch (excelColumn.get("name")) {
-		case "currency":
-			Item currency = getItem(criteria);
-			if (currency == null) {
-				ItemGroup tradeTypeGroup = itemGroupService.findByName(ItemGroupConst.Currency_Type);
-				currency = itemService.findByItemGroupAndName(tradeTypeGroup,criteria);
+		case "productCode":
+			DerivativeProduct product = derivativeProductService.findByCode(criteria);
+			if (product == null) {
+				stockBalanceDetail.setProductCode(criteria);
 			}
-			if (currency == null) {
-				prompt = "Trading Type [" + criteria + "] does not exist.";
-			}
+			stockBalanceDetail.setProduct(product);
 			break;
 		default:
 			break;
 		}
 		
+		return prompt;
+	}
+	
+	@SuppressWarnings("deprecation")
+	private String setBasicColumn(DerivativeStockBalanceDetail stockBalanceDetail, HashMap<String, String> excelColumn, Cell dataCell) {
+		String prompt = "";
+
+		String criteria = "";
+
+		if (dataCell == null) {
+			if (excelColumn.get("isNeed").equals("Y"))
+				prompt = excelColumn.get("name") + " can not be empty.";
+
+			return prompt;
+		}
+
+		switch (dataCell.getCellType()) {
+		case Cell.CELL_TYPE_NUMERIC: // 数字
+			criteria = dataCell.getNumericCellValue() + "";
+			break;
+		case Cell.CELL_TYPE_STRING: // 字符串
+			criteria = StringUtils.formatSpaces(dataCell.getStringCellValue());
+			break;
+		default:
+			dataCell.setCellType(Cell.CELL_TYPE_STRING);
+			criteria = StringUtils.formatSpaces(dataCell.toString());
+			break;
+		}
+
+		switch (excelColumn.get("name")) {
+		case "productName":
+			Matcher mP = Pattern.compile("\\s+").matcher(criteria);
+			String productName = mP.replaceAll(" ");
+			stockBalanceDetail.setProductName(productName);
+			break;
+		case "exchangeName":
+			Matcher mE = Pattern.compile("\\s+").matcher(criteria);
+			String exchangeName = mE.replaceAll(" ");
+			stockBalanceDetail.setExchangeName(exchangeName);
+			break;
+		default:
+			break;
+		}
+
 		return prompt;
 	}
 	

@@ -13,6 +13,10 @@ public class DerivativeStockBalanceDetailService {
 	@Autowired
 	private DerivativeStockBalanceDetailRepository derivativeStockBalanceDetailRepository;
 	
+	public DerivativeStockBalanceDetail save(DerivativeStockBalanceDetail stockBalanceDetail) {
+		return (DerivativeStockBalanceDetail) derivativeStockBalanceDetailRepository.save(stockBalanceDetail);
+	}
+	
 	public List<DerivativeStockBalanceDetail> save(List<DerivativeStockBalanceDetail> stockBalanceDetailList) {
 		return (List<DerivativeStockBalanceDetail>) derivativeStockBalanceDetailRepository.save(stockBalanceDetailList);
 	}

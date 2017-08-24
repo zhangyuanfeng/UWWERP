@@ -55,9 +55,6 @@ public class DerivativeStockBalance implements Serializable {
 	@GeneratedValue(strategy = GenerationType.AUTO)
 	private Integer id;
 	
-	@Transient
-	private Item currency;
-
 	public Date getTradeDate() {
 		return tradeDate;
 	}

@@ -16,6 +16,7 @@ import javax.persistence.NamedQuery;
 import javax.persistence.Table;
 import javax.persistence.Temporal;
 import javax.persistence.TemporalType;
+import javax.persistence.Transient;
 
 /**
  * The persistent class for the derivative_product database table.
@@ -59,6 +60,13 @@ public class DerivativeStockBalanceDetail implements Serializable {
 	@Id
 	@GeneratedValue(strategy = GenerationType.AUTO)
 	private Integer id;
+	
+	@Transient
+	private String productCode;
+	@Transient
+	private String productName;
+	@Transient
+	private String exchangeName;
 
 	public Date getTradeDate() {
 		return tradeDate;
@@ -138,5 +146,29 @@ public class DerivativeStockBalanceDetail implements Serializable {
 
 	public void setId(Integer id) {
 		this.id = id;
+	}
+
+	public String getProductName() {
+		return productName;
+	}
+
+	public void setProductName(String productName) {
+		this.productName = productName;
+	}
+
+	public String getExchangeName() {
+		return exchangeName;
+	}
+
+	public void setExchangeName(String exchangeName) {
+		this.exchangeName = exchangeName;
+	}
+
+	public String getProductCode() {
+		return productCode;
+	}
+
+	public void setProductCode(String productCode) {
+		this.productCode = productCode;
 	}
 }
