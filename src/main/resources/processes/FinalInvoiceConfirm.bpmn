@@ -23,6 +23,17 @@
             <activiti:string><![CDATA[MO Bill Team]]></activiti:string>
           </activiti:field>
         </activiti:taskListener>
+        <activiti:taskListener event="create" delegateExpression="${getCandidateListinerImpl}">
+          <activiti:field name="team">
+            <activiti:string><![CDATA[MO Management]]></activiti:string>
+          </activiti:field>
+          <activiti:field name="role">
+            <activiti:string><![CDATA[03]]></activiti:string>
+          </activiti:field>
+          <activiti:field name="department">
+            <activiti:string><![CDATA[Middle Office]]></activiti:string>
+          </activiti:field>
+        </activiti:taskListener>
         <activiti:taskListener event="create" delegateExpression="${updateStatusListinerImpl}">
           <activiti:field name="statusUpdate">
             <activiti:string><![CDATA[Pending Approval]]></activiti:string>
