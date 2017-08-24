@@ -29,7 +29,7 @@ public class DerivativeStockBalance implements Serializable {
 	private static final long serialVersionUID = 1L;
 
 	@Temporal(TemporalType.DATE)
-	@Column(name = "tradedate")
+	@Column(name = "trade_date")
 	private Date tradeDate;
 	
 	@ManyToOne(fetch = FetchType.EAGER)

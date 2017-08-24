@@ -78,7 +78,6 @@ public class StockInterface {
 		}
 		
 		SimpleDateFormat format = new SimpleDateFormat("yyyyMMdd");
-		
 		String date = format.format(new Date());
 				
 		Map<String, DerivativeAccount> dirMap = new HashMap<>();
@@ -102,6 +101,16 @@ public class StockInterface {
 			}
 		});
 		
+		if (ObjectUtils.isEmpty(dirMap))
+			throw new ERPException(path + " 所有二级目录(/账号/当前日期<格式：yyyyMMdd>)中没有找到有效Excel文件.");
+		
+		// 所有的字段信息
+		HashMap<String, String> balanceTitle = bptSettings.getExcelTitleConfigByClassName("DerivativeStockBalance");
+		HashMap<String, HashMap<String, String>> balanceProperty = bptSettings.getExcelColumnPropertyByClassName("DerivativeStockBalance");
+		
+		HashMap<String, String> balanceDetailTitle = bptSettings.getExcelTitleConfigByClassName("DerivativeStockBalanceDetail");
+		HashMap<String, HashMap<String, String>> balanceDetailProperty = bptSettings.getExcelColumnPropertyByClassName("DerivativeStockBalanceDetail");
+		
 		StringBuffer msg = new StringBuffer();
 		
 		Iterator<Entry<String, DerivativeAccount>> iterator = dirMap.entrySet().iterator();
@@ -109,7 +118,8 @@ public class StockInterface {
 			Entry<String, DerivativeAccount> entry = iterator.next();
 			
 			try {
-				String tmp = analyzeFile(path + "/" + entry.getKey(), entry.getValue());
+				String tmp = analyzeFile(path + "/" + entry.getKey(), entry.getValue(), 
+						balanceTitle, balanceProperty, balanceDetailTitle, balanceDetailProperty);
 				if (!StringUtils.isTrimEmpty(tmp))
 					msg.append(tmp);
 			} catch (Exception e) {
@@ -121,14 +131,16 @@ public class StockInterface {
 			throw new ERPException(msg.toString());
 	}
 	
-	private String analyzeFile(String path, DerivativeAccount account) throws Exception {
+	private String analyzeFile(String path, DerivativeAccount account, 
+			HashMap<String, String> balanceTitle, HashMap<String, HashMap<String, String>> balanceProperty, 
+			HashMap<String, String> balanceDetailTitle, HashMap<String, HashMap<String, String>> balanceDetailProperty) throws Exception {
 		File directory = new File(path);
 		// 获取路径下所有的Excel文件
 		File[] fileArr = directory.listFiles(new FileFilter() {
 			public boolean accept(File file) {
 				if (file.getName().endsWith(".xls") 
-						|| file.getName().endsWith(".xlsx") 
-						|| file.getName().endsWith(".xlsm")
+//						|| file.getName().endsWith(".xlsx") 
+//						|| file.getName().endsWith(".xlsm")
 						|| file.getName().indexOf(StringConstants.Stock_File_Name) != -1) {
 					return true;
 				}
@@ -137,7 +149,7 @@ public class StockInterface {
 		});
 		
 		if (ObjectUtils.isEmpty(fileArr)) {
-			return "";
+			throw new ERPException(path + " 中没有找到有效Excel文件.");
 		}
 		
 		// 获取最近Excel文件
@@ -151,16 +163,17 @@ public class StockInterface {
 			}
 		}
 		
-		// 所有的字段信息
-		HashMap<String, String> balanceTitle = bptSettings.getExcelTitleConfigByClassName("DerivativeStockBalance");
-		HashMap<String, HashMap<String, String>> balanceProperty = bptSettings.getExcelColumnPropertyByClassName("DerivativeStockBalance");
+		String fileName = file.getName();
 		
-		HashMap<String, String> balanceDetailTitle = bptSettings.getExcelTitleConfigByClassName("DerivativeStockBalanceDetail");
-		HashMap<String, HashMap<String, String>> balanceDetailProperty = bptSettings.getExcelColumnPropertyByClassName("DerivativeStockBalanceDetail");
+		// 转化成csv文件
+		file.renameTo(new File(fileName.substring(0, fileName.indexOf("xls")) + "csv"));
 		
+		String prefix = path + "/" + file.getName() + " ";
+		
+		String msg = analyzeCSV(file, account, balanceTitle, balanceProperty, balanceDetailTitle, balanceDetailProperty);
+/*		
 		// 创建文档对象
 		Workbook book = null;
-		Sheet sheet = null;
 		try {
 			FileInputStream fileInputStream = new FileInputStream(file);
 			
@@ -171,24 +184,32 @@ public class StockInterface {
 					|| FileUtil.getExtensionName(file.getName()).equals("xlsm")) {
 				// 针对2007格式文件
 				book = new XSSFWorkbook(new BufferedInputStream(fileInputStream));
-			} else {
-				return "";
 			}
-			
-			// 获取文档的第一个工作表
-			sheet = book.getSheetAt(0);
 		} catch (FileNotFoundException e) {
 			e.printStackTrace();
 		} catch (Exception e) {
 			e.printStackTrace();
-		} 
+		}
+		
+		if (book == null)
+			throw new ERPException(prefix + "Excel文件解析错误");
+		
+		// 获取文档的第一个工作表
+		Sheet sheet = book.getSheetAt(0);
 		
 		String msg = analyzeWorkbook(sheet, account, balanceTitle, balanceProperty, balanceDetailTitle, balanceDetailProperty);
 		
 		// 关闭文档资源
 		book.close();
+*/		
+		return prefix + msg;
+	}
+	
+	private String analyzeCSV(File csv, DerivativeAccount account, 
+			HashMap<String, String> balanceTitle, HashMap<String, HashMap<String, String>> balanceProperty, 
+			HashMap<String, String> balanceDetailTitle, HashMap<String, HashMap<String, String>> balanceDetailProperty) {
 		
-		return msg;
+		return "";
 	}
 	
 	private String analyzeWorkbook(Sheet sheet, DerivativeAccount account, 
@@ -309,10 +330,7 @@ public class StockInterface {
 			}
 		}
 		
-		if (msg.length() == 0)
-			return "";
-		
-		return "account :"+ account.getAccountName() + " -> " + msg.toString();
+		return msg.toString();
 	}
 	
 	private Map<Integer, HashMap<String, String>> buildColumnMap(Row row, HashMap<String, String> title, HashMap<String, HashMap<String, String>> property) {
