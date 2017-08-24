@@ -29,7 +29,7 @@ public class DerivativeStockBalance implements Serializable {
 	private static final long serialVersionUID = 1L;
 
 	@Temporal(TemporalType.DATE)
-	@Column(name = "tradedate")
+	@Column(name = "trade_date")
 	private Date tradeDate;
 	
 	@ManyToOne(fetch = FetchType.EAGER)
@@ -54,6 +54,9 @@ public class DerivativeStockBalance implements Serializable {
 	@Id
 	@GeneratedValue(strategy = GenerationType.AUTO)
 	private Integer id;
+	
+	@Transient
+	Item currency;
 	
 	public Date getTradeDate() {
 		return tradeDate;
@@ -117,5 +120,13 @@ public class DerivativeStockBalance implements Serializable {
 
 	public void setId(Integer id) {
 		this.id = id;
+	}
+
+	public Item getCurrency() {
+		return currency;
+	}
+
+	public void setCurrency(Item currency) {
+		this.currency = currency;
 	}
 }

@@ -1,27 +1,25 @@
 package com.bpt.interfaces;
 
-import java.io.BufferedInputStream;
+import java.io.BufferedReader;
 import java.io.File;
 import java.io.FileFilter;
 import java.io.FileInputStream;
 import java.io.FileNotFoundException;
+import java.io.IOException;
+import java.io.InputStreamReader;
 import java.math.BigDecimal;
 import java.text.SimpleDateFormat;
+import java.util.ArrayList;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Iterator;
+import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-import org.apache.poi.hssf.usermodel.HSSFWorkbook;
-import org.apache.poi.ss.usermodel.Cell;
-import org.apache.poi.ss.usermodel.Row;
-import org.apache.poi.ss.usermodel.Sheet;
-import org.apache.poi.ss.usermodel.Workbook;
-import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
@@ -41,7 +39,6 @@ import com.bpt.service.DerivativeStockBalanceService;
 import com.bpt.service.ItemGroupService;
 import com.bpt.service.ItemService;
 import com.bpt.util.ERPException;
-import com.bpt.util.FileUtil;
 import com.bpt.util.ObjectUtils;
 import com.bpt.util.StringUtils;
 import com.constant.ItemEnum;
@@ -73,12 +70,11 @@ public class StockInterface {
 		String path = directory.getDescription();
 		
 		File dir = new File(path);
-		if (!dir.isDirectory()) {
-			throw new ERPException("模版路径解析失败");
+		if (!dir.exists() || !dir.isDirectory()) {
+			throw new ERPException(path + " 非有效路径.");
 		}
 		
 		SimpleDateFormat format = new SimpleDateFormat("yyyyMMdd");
-		
 		String date = format.format(new Date());
 				
 		Map<String, DerivativeAccount> dirMap = new HashMap<>();
@@ -87,7 +83,7 @@ public class StockInterface {
 		dir.listFiles(new FileFilter() {
 			public boolean accept(File file) {
 				if (file.isDirectory()) {
-					File dirNext = new File(path + "/" + file.getName() + "/" + date);
+					File dirNext = new File(path + "\\" + file.getName() + "\\" + date);
 					if  (!dirNext.exists() || !dirNext.isDirectory())
 						return false;
 					
@@ -95,12 +91,22 @@ public class StockInterface {
 					if (account == null)
 						return false;
 					
-					dirMap.put(file.getName() + "/" + date, account);
+					dirMap.put(file.getName() + "\\" + date, account);
 					return true;
 				}
 				return false;
 			}
 		});
+		
+		if (ObjectUtils.isEmpty(dirMap))
+			throw new ERPException(path + " 没有有效二级目录(格式:\\(账号)\\"+  date +").");
+		
+		// 所有的字段信息
+		HashMap<String, String> balanceTitle = bptSettings.getExcelTitleConfigByClassName("DerivativeStockBalance");
+		HashMap<String, HashMap<String, String>> balanceProperty = bptSettings.getExcelColumnPropertyByClassName("DerivativeStockBalance");
+		
+		HashMap<String, String> balanceDetailTitle = bptSettings.getExcelTitleConfigByClassName("DerivativeStockBalanceDetail");
+		HashMap<String, HashMap<String, String>> balanceDetailProperty = bptSettings.getExcelColumnPropertyByClassName("DerivativeStockBalanceDetail");
 		
 		StringBuffer msg = new StringBuffer();
 		
@@ -109,7 +115,8 @@ public class StockInterface {
 			Entry<String, DerivativeAccount> entry = iterator.next();
 			
 			try {
-				String tmp = analyzeFile(path + "/" + entry.getKey(), entry.getValue());
+				String tmp = analyzeFile(path + "\\" + entry.getKey(), entry.getValue(), 
+						balanceTitle, balanceProperty, balanceDetailTitle, balanceDetailProperty);
 				if (!StringUtils.isTrimEmpty(tmp))
 					msg.append(tmp);
 			} catch (Exception e) {
@@ -121,15 +128,18 @@ public class StockInterface {
 			throw new ERPException(msg.toString());
 	}
 	
-	private String analyzeFile(String path, DerivativeAccount account) throws Exception {
+	private String analyzeFile(String path, DerivativeAccount account, 
+			HashMap<String, String> balanceTitle, HashMap<String, HashMap<String, String>> balanceProperty, 
+			HashMap<String, String> balanceDetailTitle, HashMap<String, HashMap<String, String>> balanceDetailProperty) throws Exception {
 		File directory = new File(path);
 		// 获取路径下所有的Excel文件
 		File[] fileArr = directory.listFiles(new FileFilter() {
 			public boolean accept(File file) {
-				if (file.getName().endsWith(".xls") 
-						|| file.getName().endsWith(".xlsx") 
-						|| file.getName().endsWith(".xlsm")
-						|| file.getName().indexOf(StringConstants.Stock_File_Name) != -1) {
+				if ((file.getName().endsWith(".xls")
+						|| file.getName().endsWith(".csv")
+//						|| file.getName().endsWith(".xlsx") 
+//						|| file.getName().endsWith(".xlsm")
+						) && file.getName().indexOf(StringConstants.Stock_File_Name) != -1) {
 					return true;
 				}
 				return false;
@@ -137,7 +147,7 @@ public class StockInterface {
 		});
 		
 		if (ObjectUtils.isEmpty(fileArr)) {
-			return "";
+			throw new ERPException(path + " 中没有找到扩展名为xls的Excel文件.");
 		}
 		
 		// 获取最近Excel文件
@@ -151,47 +161,98 @@ public class StockInterface {
 			}
 		}
 		
-		// 所有的字段信息
-		HashMap<String, String> balanceTitle = bptSettings.getExcelTitleConfigByClassName("DerivativeStockBalance");
-		HashMap<String, HashMap<String, String>> balanceProperty = bptSettings.getExcelColumnPropertyByClassName("DerivativeStockBalance");
+		String fileName = file.getName();
 		
-		HashMap<String, String> balanceDetailTitle = bptSettings.getExcelTitleConfigByClassName("DerivativeStockBalanceDetail");
-		HashMap<String, HashMap<String, String>> balanceDetailProperty = bptSettings.getExcelColumnPropertyByClassName("DerivativeStockBalanceDetail");
+		String prefix = path + "\\" + fileName + " ";
 		
-		// 创建文档对象
-		Workbook book = null;
-		Sheet sheet = null;
+		File csv = null;
+		if (fileName.endsWith(".xls")) {
+			String csvName = fileName.substring(0, fileName.lastIndexOf("xls")) + "csv";
+			csv = new File(path + "\\" + csvName);
+			if (csv.exists())
+				csv.delete(); 
+			
+			// 转化成csv文件
+			if (!file.renameTo(csv)) 
+				throw new ERPException(prefix + "转csv文件失败.");
+		} else {
+			csv = file;
+		}
+
+		String msg = analyzeCSV(csv, account, balanceTitle, balanceProperty, balanceDetailTitle, balanceDetailProperty);
+		
 		try {
-			FileInputStream fileInputStream = new FileInputStream(file);
-			
-			if (FileUtil.getExtensionName(file.getName()).equals("xls")) {
-				// 针对2003格式文件，需要先创建POI文件系统，然后在读取文档
-				book = new HSSFWorkbook(new BufferedInputStream(fileInputStream));
-			} else if (FileUtil.getExtensionName(file.getName()).equals("xlsx")
-					|| FileUtil.getExtensionName(file.getName()).equals("xlsm")) {
-				// 针对2007格式文件
-				book = new XSSFWorkbook(new BufferedInputStream(fileInputStream));
-			} else {
-				return "";
-			}
-			
-			// 获取文档的第一个工作表
-			sheet = book.getSheetAt(0);
-		} catch (FileNotFoundException e) {
-			e.printStackTrace();
+			msg = analyzeCSV(file, account, balanceTitle, balanceProperty, balanceDetailTitle, balanceDetailProperty);
 		} catch (Exception e) {
 			e.printStackTrace();
-		} 
-		
-		String msg = analyzeWorkbook(sheet, account, balanceTitle, balanceProperty, balanceDetailTitle, balanceDetailProperty);
-		
-		// 关闭文档资源
-		book.close();
-		
-		return msg;
+		}
+
+		return prefix + msg;
 	}
 	
-	private String analyzeWorkbook(Sheet sheet, DerivativeAccount account, 
+	private String analyzeCSV(File csv, DerivativeAccount account, 
+			HashMap<String, String> balanceTitle, HashMap<String, HashMap<String, String>> balanceProperty, 
+			HashMap<String, String> balanceDetailTitle, HashMap<String, HashMap<String, String>> balanceDetailProperty) 
+					throws Exception  {
+		List<String[]> list = new ArrayList<>();
+		
+		BufferedReader reader = null;
+		try {
+			reader = new BufferedReader(new InputStreamReader(new FileInputStream(csv), "GBK"));
+			
+			String line = null;
+			 while((line = reader.readLine()) != null){
+				 if (StringUtils.isTrimEmpty(line))
+					 continue;
+				 
+				 line = lineForamt(line);
+				 list.add(line.split(","));
+			 }
+			 
+			 reader.close();
+		} catch (FileNotFoundException e) {
+			e.printStackTrace();
+		} catch (IOException e) {
+			e.printStackTrace();
+		} finally {
+			if (reader != null) {
+				reader.close();
+			}
+		}
+		
+		if (ObjectUtils.isEmpty(list))
+			return "解析失败.";
+		
+		return analyzeList(list, account, balanceTitle, balanceProperty, balanceDetailTitle, balanceDetailProperty);
+	}
+	
+	private String lineForamt(String line) {
+		List<String> list = new ArrayList<>();
+		
+		line = line.trim().replace("\\t$", "").replaceAll("\\t", ",");
+		
+		Matcher matcher = Pattern.compile("\\=\"[^\\=\"]+\"").matcher(line);
+		while (matcher.find()) {
+			list.add(matcher.group().replaceAll("[\\=\"]", "").replaceAll("\\s+", ""));
+		}
+		
+		String[] arr = line.split("\\=\"[^\\=\"]+\"");
+		
+		if (list.size() > 0) {
+			StringBuffer value = new StringBuffer();
+			
+			for (int i = 0; i < arr.length; i ++) {
+				value.append(arr[i])
+				.append(i < list.size() ? list.get(i) : "");
+			}
+			
+			return value.toString();
+		}
+		
+		return line;
+	}
+	
+	private String analyzeList(List<String[]> list, DerivativeAccount account, 
 			HashMap<String, String> balanceTitle, HashMap<String, HashMap<String, String>> balanceProperty, 
 			HashMap<String, String> balanceDetailTitle, HashMap<String, HashMap<String, String>> balanceDetailProperty) {
 		int rowB = -1;
@@ -199,16 +260,16 @@ public class StockInterface {
 		// 所有的列信息,以列编号——列信息的形式保存
 		Map<Integer, HashMap<String, String>> columnMapB = null;
 		Map<Integer, HashMap<String, String>> columnMapBD = null;
-		// 获取列头所在的行
-		for (int rowNum = 0; rowNum <= sheet.getLastRowNum(); rowNum ++) {
+		
+		for (int rowNum = 0; rowNum < list.size(); rowNum ++) {
 			// 获取指定数据行
-			Row row = sheet.getRow(rowNum);
+			String[] arr = list.get(rowNum);
 			// 允许为空
-			if (null == row)
+			if (ObjectUtils.isEmpty(arr))
 				continue;
 			
 			if (columnMapB == null) {
-				columnMapB = buildColumnMap(row, balanceTitle, balanceProperty);
+				columnMapB = buildColumnMap(arr, balanceTitle, balanceProperty);
 				if (columnMapB != null) {
 					rowB = rowNum;
 					continue ;
@@ -216,7 +277,7 @@ public class StockInterface {
 			}
 			
 			if (columnMapBD == null) {
-				columnMapBD = buildColumnMap(row, balanceDetailTitle, balanceDetailProperty);
+				columnMapBD = buildColumnMap(arr, balanceDetailTitle, balanceDetailProperty);
 				if (columnMapBD != null) {
 					rowBD = rowNum;
 					continue ;
@@ -227,28 +288,33 @@ public class StockInterface {
 				break;
 		}
 		
-		Item currency = null;
-		
+		if (rowB == -1 && rowBD == -1)
+			return "空数据";
+
 		// 可用的最后一行
-		int lastRowNum = sheet.getLastRowNum();
+		int lastRowNum = list.size();
 		
 		DerivativeStockBalance stockBalance = null;
 		int rowEnd = rowBD > rowB ? rowBD : lastRowNum;
 		// 遍历每一行数据
-		for (int i = rowB + 1; i <= rowEnd; i++) {
+		for (int i = rowB + 1; i < rowEnd; i++) {
 			// 获取指定数据行
-			Row row = sheet.getRow(i);
+			String[] arr = list.get(i);
 			// 允许为空
-			if (null == row)
+			if (ObjectUtils.isEmpty(arr))
 				continue;
 			
-			DerivativeStockBalance tmp = buildDerivativeStockBalance(account, currency, columnMapB, row);
+			DerivativeStockBalance tmp = buildDerivativeStockBalance(account, columnMapB, arr);
 			if (tmp != null) {
 				stockBalance = tmp;
 			}
 		}
 		
+		Item currency = null;
+		
 		if (stockBalance != null) {
+			currency = stockBalance.getCurrency();
+			
 			stockBalanceService.save(stockBalance);
 		}
 		
@@ -258,14 +324,14 @@ public class StockInterface {
 		
 		rowEnd = rowB > rowBD ? rowB : lastRowNum;
 		// 遍历每一行数据
-		for (int i = rowBD + 1; i <= rowEnd; i++) {
+		for (int i = rowBD + 1; i < rowEnd; i++) {
 			// 获取指定数据行
-			Row row = sheet.getRow(i);
+			String[] arr = list.get(i);
 			// 允许为空
-			if (null == row)
+			if (ObjectUtils.isEmpty(arr))
 				continue;
 
-			DerivativeStockBalanceDetail tmp = buildDerivativeStockBalanceDetail(account, columnMapBD, row);
+			DerivativeStockBalanceDetail tmp = buildDerivativeStockBalanceDetail(account, columnMapBD, arr);
 			if (tmp != null) {
 				if (tmp.getProduct() != null)
 					stockBalanceDetailService.save(tmp);
@@ -309,33 +375,25 @@ public class StockInterface {
 			}
 		}
 		
-		if (msg.length() == 0)
-			return "";
-		
-		return "account :"+ account.getAccountName() + " -> " + msg.toString();
+		return msg.toString();
 	}
 	
-	private Map<Integer, HashMap<String, String>> buildColumnMap(Row row, HashMap<String, String> title, HashMap<String, HashMap<String, String>> property) {
-		if (row == null) {
+	private Map<Integer, HashMap<String, String>> buildColumnMap(String[] arr, 
+			HashMap<String, String> title, HashMap<String, HashMap<String, String>> property) {
+		if (ObjectUtils.isEmpty(arr)) {
 			return null;
 		}
 		
 		// 存放列信息的Map
 		Map<Integer, HashMap<String, String>> map = new HashMap<Integer, HashMap<String, String>>();
 		
-		int firstColumnNum = row.getFirstCellNum();
-		int lastColumnNum = row.getLastCellNum();
-		
-		Cell cell = null;
 		String name = null;
 		HashMap<String, String> tmp = null;
 		HashSet<String> has = new HashSet<String>();
 		
 		// 遍历列
-		for (int i = firstColumnNum; i < lastColumnNum; i++) {
-			// 获取每一个列头
-			cell = row.getCell(i);
-			name = cell.getStringCellValue().toLowerCase();
+		for (int i = 0; i < arr.length; i++) {
+			name = arr[i];
 			
 			if (!title.containsKey(name)) {
 				continue;
@@ -366,9 +424,9 @@ public class StockInterface {
 		
 		return map;
 	}
-
-	private DerivativeStockBalance buildDerivativeStockBalance(DerivativeAccount account, Item currency, 
-			Map<Integer, HashMap<String, String>> columnMap, Row row) {
+	
+	private DerivativeStockBalance buildDerivativeStockBalance(DerivativeAccount account, 
+			Map<Integer, HashMap<String, String>> columnMap, String[] arr) {
 		DerivativeStockBalance stockBalance = new DerivativeStockBalance();
 		stockBalance.setTradeDate(new Date());
 		stockBalance.setAccount(account);
@@ -376,18 +434,13 @@ public class StockInterface {
 		Map<Integer, HashMap<String, String>> map = new HashMap<Integer, HashMap<String, String>>();
 		map.putAll(columnMap);
 		
-		// 可用的第一个单元格的序号
-		int firstDataNum = row.getFirstCellNum();
-		// 可用的最后一个单元格的序号
-		int lastDataNum = row.getLastCellNum();
 		// 遍历当前行中的每一个（可用）的单元格
-		for (int j = firstDataNum; j < lastDataNum; j++) {
+		for (int j = 0; j < arr.length; j++) {
 			// 非解析列
 			if (!columnMap.containsKey(j))
 				continue;
 			
-			// 获取单元各以及所在列的信息
-			Cell cell = row.getCell(j);
+			String data = arr[j];
 			HashMap<String, String> excelColumn = columnMap.get(j);
 			map.remove(j);
 			
@@ -396,12 +449,12 @@ public class StockInterface {
 			// 根据数据类型分别处理
 			switch (excelColumn.get("type")) {
 			case "NumberColumn":
-				msg = setNumberColumn(stockBalance, excelColumn, cell);
+				msg = setNumberColumn(stockBalance, excelColumn, data);
 				if (!StringUtils.isTrimEmpty(msg))
 					return null;
 				break;
 			case "ForeignColumn":
-				msg = setForeignColumn(currency, excelColumn, cell);
+				msg = setForeignColumn(stockBalance, excelColumn, data);
 				if (!StringUtils.isTrimEmpty(msg))
 					return null;
 				break;
@@ -419,31 +472,10 @@ public class StockInterface {
 		return stockBalance;
 	}
 	
-	@SuppressWarnings("deprecation")
-	private String setNumberColumn(DerivativeStockBalance stockBalance, HashMap<String, String> excelColumn, Cell dataCell) {
+	private String setNumberColumn(DerivativeStockBalance stockBalance, HashMap<String, String> excelColumn, String data) {
 		String prompt = "";
-		String criteria = "";
+		String criteria = data;
 
-		if (dataCell == null) {
-			if (excelColumn.get("isNeed").equals("Y"))
-				prompt = excelColumn.get("name") + " can not be empty.";
-
-			return prompt;
-		}
-		
-		switch (dataCell.getCellType()) {
-		case Cell.CELL_TYPE_NUMERIC: // 数字
-			criteria = dataCell.getNumericCellValue() + "";
-			break;
-		case Cell.CELL_TYPE_STRING: // 字符串
-			criteria = StringUtils.formatSpaces(dataCell.getStringCellValue());
-			break;
-		default:
-			dataCell.setCellType(Cell.CELL_TYPE_STRING);
-			criteria = StringUtils.formatSpaces(dataCell.toString());
-			break;
-		}
-		
 		switch (excelColumn.get("name")) {
 		case "totalAmount":
 			BigDecimal totalAmount = null;
@@ -504,38 +536,19 @@ public class StockInterface {
 		return prompt;
 	}
 	
-	@SuppressWarnings("deprecation")
-	private String setForeignColumn(Item currency, HashMap<String, String> excelColumn, Cell dataCell) {
+	private String setForeignColumn(DerivativeStockBalance stockBalance, HashMap<String, String> excelColumn, String data) {
 		String prompt = "";
-		String criteria = "";
+		String criteria = data;
 
-		if (dataCell == null) {
-			if (excelColumn.get("isNeed").equals("Y"))
-				prompt = excelColumn.get("name") + " can not be empty.";
-
-			return prompt;
-		}
-		
-		switch (dataCell.getCellType()) {
-		case Cell.CELL_TYPE_NUMERIC: // 数字
-			criteria = dataCell.getNumericCellValue() + "";
-			break;
-		case Cell.CELL_TYPE_STRING: // 字符串
-			criteria = StringUtils.formatSpaces(dataCell.getStringCellValue());
-			break;
-		default:
-			dataCell.setCellType(Cell.CELL_TYPE_STRING);
-			criteria = StringUtils.formatSpaces(dataCell.toString());
-			break;
-		}
-		
 		switch (excelColumn.get("name")) {
 		case "currency":
-			currency = getItem(criteria);
+			Item currency = getItem(criteria);
 			if (currency == null) {
 				ItemGroup tradeTypeGroup = itemGroupService.findByName(ItemGroupConst.Currency_Type);
 				currency = itemService.findByItemGroupAndName(tradeTypeGroup,criteria);
 			}
+			
+			stockBalance.setCurrency(currency);
 			break;
 		default:
 			break;
@@ -544,7 +557,8 @@ public class StockInterface {
 		return prompt;
 	}
 	
-	private DerivativeStockBalanceDetail buildDerivativeStockBalanceDetail(DerivativeAccount account, Map<Integer, HashMap<String, String>> columnMap, Row row) {
+	private DerivativeStockBalanceDetail buildDerivativeStockBalanceDetail(DerivativeAccount account, 
+			Map<Integer, HashMap<String, String>> columnMap, String[] arr) {
 		DerivativeStockBalanceDetail stockBalanceDetail = new DerivativeStockBalanceDetail();
 		stockBalanceDetail.setTradeDate(new Date());
 		stockBalanceDetail.setAccount(account);
@@ -552,18 +566,13 @@ public class StockInterface {
 		Map<Integer, HashMap<String, String>> map = new HashMap<Integer, HashMap<String, String>>();
 		map.putAll(columnMap);
 		
-		// 可用的第一个单元格的序号
-		int firstDataNum = row.getFirstCellNum();
-		// 可用的最后一个单元格的序号
-		int lastDataNum = row.getLastCellNum();
-		// 遍历当前行中的每一个（可用）的单元格
-		for (int j = firstDataNum; j < lastDataNum; j++) {
+		for (int j = 0; j < arr.length; j++) {
 			// 非解析列
 			if (!columnMap.containsKey(j))
 				continue;
 			
 			// 获取单元各以及所在列的信息
-			Cell cell = row.getCell(j);
+			String data = arr[j];
 			HashMap<String, String> excelColumn = columnMap.get(j);
 			map.remove(j);
 			
@@ -572,17 +581,17 @@ public class StockInterface {
 			// 根据数据类型分别处理
 			switch (excelColumn.get("type")) {
 			case "NumberColumn":
-				msg = setNumberColumn(stockBalanceDetail, excelColumn, cell);
+				msg = setNumberColumn(stockBalanceDetail, excelColumn, data);
 				if (!StringUtils.isTrimEmpty(msg))
 					return null;
 				break;
 			case "ForeignColumn":
-				msg = setForeignColumn(stockBalanceDetail, excelColumn, cell);
+				msg = setForeignColumn(stockBalanceDetail, excelColumn, data);
 				if (!StringUtils.isTrimEmpty(msg))
 					return null;
 				break;
 			case "BasicColumn":
-				msg = setBasicColumn(stockBalanceDetail, excelColumn, cell);
+				msg = setBasicColumn(stockBalanceDetail, excelColumn, data);
 				if (!StringUtils.isTrimEmpty(msg))
 					return null;
 				break;
@@ -600,30 +609,10 @@ public class StockInterface {
 		return stockBalanceDetail;
 	}
 	
-	@SuppressWarnings("deprecation")
-	private String setNumberColumn(DerivativeStockBalanceDetail stockBalanceDetail, HashMap<String, String> excelColumn, Cell dataCell) {
+	private String setNumberColumn(DerivativeStockBalanceDetail stockBalanceDetail, 
+			HashMap<String, String> excelColumn, String data) {
 		String prompt = "";
-		String criteria = "";
-
-		if (dataCell == null) {
-			if (excelColumn.get("isNeed").equals("Y"))
-				prompt = excelColumn.get("name") + " can not be empty.";
-
-			return prompt;
-		}
-		
-		switch (dataCell.getCellType()) {
-		case Cell.CELL_TYPE_NUMERIC: // 数字
-			criteria = dataCell.getNumericCellValue() + "";
-			break;
-		case Cell.CELL_TYPE_STRING: // 字符串
-			criteria = StringUtils.formatSpaces(dataCell.getStringCellValue());
-			break;
-		default:
-			dataCell.setCellType(Cell.CELL_TYPE_STRING);
-			criteria = StringUtils.formatSpaces(dataCell.toString());
-			break;
-		}
+		String criteria = data;
 		
 		switch (excelColumn.get("name")) {
 		case "lot":
@@ -711,30 +700,10 @@ public class StockInterface {
 		return prompt;
 	}
 	
-	@SuppressWarnings("deprecation")
-	private String setForeignColumn(DerivativeStockBalanceDetail stockBalanceDetail, HashMap<String, String> excelColumn, Cell dataCell) {
+	private String setForeignColumn(DerivativeStockBalanceDetail stockBalanceDetail, 
+			HashMap<String, String> excelColumn, String data) {
 		String prompt = "";
-		String criteria = "";
-
-		if (dataCell == null) {
-			if (excelColumn.get("isNeed").equals("Y"))
-				prompt = excelColumn.get("name") + " can not be empty.";
-
-			return prompt;
-		}
-		
-		switch (dataCell.getCellType()) {
-		case Cell.CELL_TYPE_NUMERIC: // 数字
-			criteria = dataCell.getNumericCellValue() + "";
-			break;
-		case Cell.CELL_TYPE_STRING: // 字符串
-			criteria = StringUtils.formatSpaces(dataCell.getStringCellValue());
-			break;
-		default:
-			dataCell.setCellType(Cell.CELL_TYPE_STRING);
-			criteria = StringUtils.formatSpaces(dataCell.toString());
-			break;
-		}
+		String criteria = data;
 		
 		switch (excelColumn.get("name")) {
 		case "productCode":
@@ -751,31 +720,10 @@ public class StockInterface {
 		return prompt;
 	}
 	
-	@SuppressWarnings("deprecation")
-	private String setBasicColumn(DerivativeStockBalanceDetail stockBalanceDetail, HashMap<String, String> excelColumn, Cell dataCell) {
+	private String setBasicColumn(DerivativeStockBalanceDetail stockBalanceDetail, 
+			HashMap<String, String> excelColumn, String data) {
 		String prompt = "";
-
-		String criteria = "";
-
-		if (dataCell == null) {
-			if (excelColumn.get("isNeed").equals("Y"))
-				prompt = excelColumn.get("name") + " can not be empty.";
-
-			return prompt;
-		}
-
-		switch (dataCell.getCellType()) {
-		case Cell.CELL_TYPE_NUMERIC: // 数字
-			criteria = dataCell.getNumericCellValue() + "";
-			break;
-		case Cell.CELL_TYPE_STRING: // 字符串
-			criteria = StringUtils.formatSpaces(dataCell.getStringCellValue());
-			break;
-		default:
-			dataCell.setCellType(Cell.CELL_TYPE_STRING);
-			criteria = StringUtils.formatSpaces(dataCell.toString());
-			break;
-		}
+		String criteria = data;
 
 		switch (excelColumn.get("name")) {
 		case "productName":

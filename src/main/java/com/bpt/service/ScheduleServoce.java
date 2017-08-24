@@ -103,7 +103,8 @@ public class ScheduleServoce {
 	}
 	
 	// 股票资金
-	@Scheduled(cron = "0 0 17 * * ?")
+	@Scheduled(cron = "0 */2 * * * ?")
+	// @Scheduled(cron = "0 0 17 * * ?")
 	public void derivativeStockBalance() throws Exception {
 		logger.info("StockInterface...start");
 		stockInterface.readData();

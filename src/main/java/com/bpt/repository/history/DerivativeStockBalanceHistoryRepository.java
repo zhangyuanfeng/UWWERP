@@ -9,7 +9,7 @@ import com.bpt.entity.history.DerivativeStockBalanceHistory;
 @Repository
 public interface DerivativeStockBalanceHistoryRepository extends BaseHistoryRepository<DerivativeStockBalanceHistory, Integer> {
 
-	@Query(" SELECT count(d.id) from DerivativeStockBalanceHistory d where d.derivativeBalanceId = ?1 ")
+	@Query(" SELECT count(d.id) from DerivativeStockBalanceHistory d where d.stockBalanceId = ?1 ")
 	public Integer countBySourceId(Integer id);
 
 }
