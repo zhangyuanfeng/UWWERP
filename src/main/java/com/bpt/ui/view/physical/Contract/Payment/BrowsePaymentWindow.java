@@ -22,6 +22,7 @@ import com.bpt.ui.view.physical.Contract.Invoice.InvoiceRefresh;
 import com.bpt.ui.view.physical.Contract.Invoice.ViewContractInvoiceWindow;
 import com.bpt.ui.view.physical.Contract.Payment.template.PaymentContact;
 import com.bpt.util.DownloaderUtil;
+import com.bpt.util.NumberUtils;
 import com.bpt.util.downloader.StreamSourceAsWordTemplate;
 import com.constant.StringConstants;
 import com.vaadin.data.util.BeanItemContainer;
@@ -357,7 +358,7 @@ public class BrowsePaymentWindow extends Window implements InvoiceRefresh {
 		List<ContractPaymentDetail> PaymentDetailList = contractPaymentDetailService.findByPayment(contractPayment);
 		table.removeAllItems();
 
-		AmountValue.setValue(decimalFormat.format(contractPayment.getAmount()));
+		AmountValue.setValue(NumberUtils.toString(contractPayment.getAmount(), 2));
 
 		if (contractPayment.getCurrency() != null) {
 			CurrencyValue.setValue(contractPayment.getCurrency().getName());

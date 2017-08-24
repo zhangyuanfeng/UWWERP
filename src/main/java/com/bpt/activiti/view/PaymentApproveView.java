@@ -29,6 +29,9 @@ import com.bpt.ui.view.physical.Contract.Invoice.InvoiceRefresh;
 import com.bpt.ui.view.physical.Contract.Invoice.ViewContractInvoiceWindow;
 import com.bpt.ui.view.physical.Contract.Payment.template.ContractPaymentTemplate;
 import com.bpt.ui.view.physical.Contract.Payment.template.ContractPaymentWordTemplate;
+import com.bpt.ui.view.physical.Contract.Payment.template.PaymentContact;
+import com.bpt.util.DownloaderUtil;
+import com.bpt.util.downloader.StreamSourceAsWordTemplate;
 import com.constant.ItemEnum;
 import com.constant.StringConstants;
 import com.vaadin.data.util.BeanItemContainer;
@@ -552,14 +555,23 @@ public class PaymentApproveView extends CustomComponent implements InvoiceRefres
 		}
 		table.setPageLength(table.getItemIds().size());
 
-		// 初始化模版下载
+/*		// 初始化模版下载
 		ContractPaymentTemplate template = (ContractPaymentTemplate) context.getBean(ContractPaymentWordTemplate.class);
 		template.initData(contractPayment, StringConstants.ContractPaymentWordTemplateName);
 
 		FileDownloader fileDownloader = new FileDownloader(
 				new StreamResource(template, contractPayment.getPaymentRef() + "付款联系单.docx"));
 		fileDownloader.extend(downloadFile);
-
+*/
+		StreamSourceAsWordTemplate wordTemplate = context.getBean(StreamSourceAsWordTemplate.class);
+		PaymentContact paymentContact = context.getBean(PaymentContact.class);
+		
+		// 根据合同数据以及模板文件，进行初始化
+		wordTemplate.initData(paymentContact.getConfig(contractPayment), StringConstants.ContractPaymentWordTemplateName);
+		DownloaderUtil confirmationReceiptDownloader = 
+				new DownloaderUtil(wordTemplate, contractPayment.getPaymentRef() + "付款联系单.docx");
+		confirmationReceiptDownloader.extend(downloadFile);
+		
 		// // 查询该显示该payment的附件 可下载。
 		attachmentTable.setPageLength(attachmentTable.getItemIds().size());
 		paymentEventFileContainer.removeAllItems();
