@@ -646,7 +646,7 @@ public class ContractDetailAddView extends CustomComponent implements BaseView {
 		TraderValue.addStyleName("erp-form-control");
 		TraderValue.setRequired(true);
 		TraderValue.setRequiredError("Trader can not be null.");
-		List<User> TraderValueList = userService.findAll();
+		List<User> TraderValueList = userService.findTrader();
 		BeanItemContainer<User> TraderValueContainer = new BeanItemContainer<User>(User.class);
 		TraderValueContainer.addAll(TraderValueList);
 		TraderValue.setContainerDataSource(TraderValueContainer);
