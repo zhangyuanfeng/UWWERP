@@ -12,6 +12,7 @@ import com.bpt.activiti.delegate.ContractRemindServiceDelegate;
 import com.bpt.entity.Item;
 import com.bpt.entity.TSISwap;
 import com.bpt.interfaces.SinaInterface;
+import com.bpt.interfaces.StockInterface;
 import com.bpt.ui.view.excel.tsiSwap.analyze.TsiSwapLocalExcel;
 import com.bpt.util.StringUtils;
 import com.constant.ItemEnum;
@@ -28,6 +29,8 @@ public class ScheduleServoce {
 	private DerivativeBalanceService derivativeBalanceService;
 	@Autowired
 	private ContractresourceService contractresourceService;
+	@Autowired
+	private StockInterface stockInterface;
 
 	private final Logger logger = LoggerFactory.getLogger(ScheduleServoce.class);
 	private TSISwapService tsiSwapTmpService;
@@ -97,5 +100,13 @@ public class ScheduleServoce {
 		System.out.println("ResourceBalance...start");
 		contractresourceService.resourceBalance();
 		System.out.println("ResourceBalance...end");
+	}
+	
+	// 股票资金
+	@Scheduled(cron = "0 0 17 * * ?")
+	public void derivativeStockBalance() throws Exception {
+		logger.info("StockInterface...start");
+		stockInterface.readData();
+		logger.info("StockInterface...end");
 	}
 }
