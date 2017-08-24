@@ -258,7 +258,7 @@ public class ConfirmPaymentWindow extends Window implements InvoiceSelect {
 		// 添加发票的按钮
 		addinvoiceBtn.addClickListener(e -> {
 			SelectInvoiceWindow window = context.getBean(SelectInvoiceWindow.class, this);
-			window.initData(paymentDetailList, contractPayment.getCounterparty(), contractPayment.getPaymentRef());
+			window.initData(paymentDetailList, contractPayment.getCounterparty(), contractPayment.getPaymentRef(),NumberUtils.numberToString(contractPayment.getAmount(),true));
 			UI.getCurrent().addWindow(window);
 		});
 		// 提交按钮

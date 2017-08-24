@@ -51,6 +51,7 @@ public class SelectInvoiceWindow extends Window {
 	private Button search;
 	private Table table;
 	private Button submit;
+	private Label receiveAmountValue;
 
 	private List<ContractInvoice> contractInvoiceList;
 	private List<ContractPaymentDetail> selectPaymentDetailList;
@@ -84,7 +85,7 @@ public class SelectInvoiceWindow extends Window {
 		VerticalLayout mainLayout = new VerticalLayout();
 		mainLayout.setSpacing(true);
 
-		GridLayout gridLayout = new GridLayout(4, 2);
+		GridLayout gridLayout = new GridLayout(4, 3);
 		gridLayout.setWidth("800px");
 		gridLayout.setSpacing(true);
 		mainLayout.addComponent(gridLayout);
@@ -122,6 +123,14 @@ public class SelectInvoiceWindow extends Window {
 
 		resourceRefValue = new TextField();
 		gridLayout.addComponent(resourceRefValue, 3, 1);
+		
+		Label receiveAmount = new Label(StringConstants.RECEIVEAMOUNT);
+		gridLayout.addComponent(receiveAmount, 0, 2);
+		gridLayout.setComponentAlignment(receiveAmount, Alignment.MIDDLE_CENTER);
+
+		receiveAmountValue = new Label();
+		gridLayout.addComponent(receiveAmountValue, 1, 2);
+		gridLayout.setComponentAlignment(receiveAmountValue, Alignment.MIDDLE_CENTER);
 
 		search = new Button(StringConstants.Search);
 		search.setWidth("300px");
@@ -292,12 +301,13 @@ public class SelectInvoiceWindow extends Window {
 		// table.setPageLength(table.getItemIds().size());
 	}
 	
-	public void initData(List<ContractPaymentDetail> selectPaymentDetailList, Company company ,String paymentRef) {
+	public void initData(List<ContractPaymentDetail> selectPaymentDetailList, Company company ,String paymentRef, String PayAmount) {
 
 		contractInvoiceList = new ArrayList<ContractInvoice>();
 		this.selectPaymentDetailList = selectPaymentDetailList;
 		CounterpartyValue.setValue(company);
 		invoiceRefValue.setValue(paymentRef);
+		receiveAmountValue.setValue(PayAmount);
 	}
 
 }

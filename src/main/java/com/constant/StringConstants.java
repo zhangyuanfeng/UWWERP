@@ -189,6 +189,7 @@ public class StringConstants {
 	public static final String PAYMENT_DUE_DATE = "Payment Due Date";
 	public static final String NOTICEBY = "Noticed By";
 	public static final String NOTICEDATE = "Noticed Date";
+	public static final String RECEIVEAMOUNT = "Receive Amount";
 	
 	// 意向
 	public static final String REVOKE = "Revoke"; // 撤销

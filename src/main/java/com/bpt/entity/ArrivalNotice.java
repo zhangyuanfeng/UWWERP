@@ -48,6 +48,9 @@ public class ArrivalNotice {
 	@ManyToOne(fetch = FetchType.EAGER)
 	@JoinColumn(name = "payment_id")
 	private ContractPayment payment;
+	
+	@Column(name = "event_id")
+	private Integer eventId;
 
 	public Integer getId() {
 		return id;
@@ -119,6 +122,14 @@ public class ArrivalNotice {
 
 	public void setPayment(ContractPayment payment) {
 		this.payment = payment;
+	}
+
+	public Integer getEventId() {
+		return eventId;
+	}
+
+	public void setEventId(Integer eventId) {
+		this.eventId = eventId;
 	}
 
 
