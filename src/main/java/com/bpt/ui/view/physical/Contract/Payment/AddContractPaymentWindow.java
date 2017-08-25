@@ -1218,8 +1218,9 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 		this.contract = contractService.findById(contractPayment.getContractId());
 		PaymentDetailList = contractPaymentDetailService.findByPayment(contractPayment);
 		table.removeAllItems();
-		if(contractPayment.getAmount()!=null)
-			AmountValue.setValue(decimalFormat.format(contractPayment.getAmount()));
+		
+		AmountValue.setValue(NumberUtils.toString(contractPayment.getAmount(), 2));
+
 		table.setPageLength(table.getItemIds().size());
 		if (contractPayment.getCurrency() != null) {
 			CurrencyValue.setValue(contractPayment.getCurrency());

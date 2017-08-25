@@ -412,6 +412,22 @@ public class PaymentContact {
                 .variableValueEquals("eventType", "Payment")
                 // 数据主键
                 .variableValueEquals("eventId", contractPayment.getId().toString()).list();
+        
+        if (ObjectUtils.isEmpty(historicProcessInstances)) {
+        	// 信用证号
+            contractPaymentMap.put("${LCNO}", "");
+            // 开证行
+            contractPaymentMap.put("${BankName}", "");
+        	
+        	historicProcessInstances = historyService
+                    .createHistoricProcessInstanceQuery()
+                    // 流程定义名称
+                    .processDefinitionKey("TTPaymentConfirm")
+                    // 数据类型
+                    .variableValueEquals("eventType", "Payment")
+                    // 数据主键
+                    .variableValueEquals("eventId", contractPayment.getId().toString()).list();
+        }
  
         for (HistoricProcessInstance hpi : historicProcessInstances) {
             String userName = (String) historyService.createHistoricVariableInstanceQuery()
