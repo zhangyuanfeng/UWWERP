@@ -788,10 +788,9 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 				variables.put("eventAction", "Submit");
 				variables.put("eventUser", getCurrentUser().getUserid());
 				variables.put("eventId", new Integer(contractInvoice.getId()).toString());
-
+				variables.put("contractOperator", contract.getOperationUserId().getId().toString());
 				ProcessInstance processInstance = formService.submitStartFormData(processDefintition.getId(),
 						variables);
-
 			}
 
 			// Detail集赋予contractInvoice

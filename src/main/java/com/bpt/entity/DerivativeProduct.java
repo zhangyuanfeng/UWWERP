@@ -53,6 +53,9 @@ public class DerivativeProduct implements Serializable, BaseEntity {
 
 	@Column(name = "product_type_id")
 	private int productTypeId;
+	
+	@Column(name = "future_group")
+	private int futureGroup;
 
 	public DerivativeProduct() {
 	}
@@ -135,6 +138,18 @@ public class DerivativeProduct implements Serializable, BaseEntity {
 
 	public void setProductTypeId(int productTypeId) {
 		this.productTypeId = productTypeId;
+	}
+
+	public int getFutureGroup() {
+		return futureGroup;
+	}
+
+	public void setFutureGroup(int futureGroup) {
+		this.futureGroup = futureGroup;
+	}
+
+	public void setLotVolume(Integer lotVolume) {
+		this.lotVolume = lotVolume;
 	}
 
 	@Override

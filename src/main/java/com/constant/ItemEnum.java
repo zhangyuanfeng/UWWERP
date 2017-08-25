@@ -164,6 +164,9 @@ public class ItemEnum {
     public Content DERIVATIVE_POSITION_TYPE_OPEN = new Content("Open Position", "Derivative Position Type");
     public Content DERIVATIVE_POSITION_TYPE_CLOSE = new Content("Close Position", "Derivative Position Type");
     
+    //Derivative Product Type
+    public Content DERIVATIVE_PRODUCT_TYPE = new Content("Future", "Derivative Type");
+    
     @Autowired
     private ItemService itemSvc;
     @Autowired

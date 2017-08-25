@@ -10,6 +10,8 @@ import java.util.List;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
@@ -20,6 +22,8 @@ import com.bpt.entity.DerivativeProduct;
 import com.bpt.entity.DerivativeProductPrice;
 import com.bpt.service.DerivativeProductPriceService;
 import com.bpt.service.DerivativeProductService;
+import com.bpt.service.ScheduleServoce;
+import com.constant.ItemEnum;
 
 /**
  * 新浪接口，用来获取新浪的期货信息
@@ -39,12 +43,15 @@ public class SinaInterface {
 	private DerivativeProductService derivativeProductService;
 	@Autowired
 	private DerivativeProductPriceService derivativeProductPriceService;
+	
+	private final Logger logger = LoggerFactory.getLogger(ScheduleServoce.class);
 
 	// 数据同步逻辑
 	public void synchronousData() {
 
 		// 获取需要同步的商品，并不一定所有商品都需要同步。
-		List<DerivativeProduct> derivativeProducts = derivativeProductService.findAll();
+		List<DerivativeProduct> derivativeProducts = derivativeProductService.findByProductTypeId(ItemEnum.getInstance().DERIVATIVE_PRODUCT_TYPE.getId());
+		
 		if (derivativeProducts.size() == 0) {
 			return;
 		}
@@ -68,6 +75,11 @@ public class SinaInterface {
 
 		for (DerivativeProduct derivativeProduct : derivativeProducts) {
 			String productCode = derivativeProduct.getProductCode();
+			if(derivativeProduct.getExchangeId()==1188){
+				productCode = productCode.substring(0, productCode.length()-3)+"1"+productCode.substring(productCode.length()-3);
+				logger.debug("ProductCode:"+productCode);
+			}
+			
 			// 如果商品的编号为空则跳过
 			if (productCode == null || productCode.isEmpty()) {
 				continue;
@@ -92,6 +104,7 @@ public class SinaInterface {
 
 		// 构造URL
 		String productCodesString = productCodes.toString();
+		
 		// 取出中括号中间的数据
 		String url = URL + productCodesString.substring(1, productCodesString.length() - 1).replaceAll(" ", "");
 
