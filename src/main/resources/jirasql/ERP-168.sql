@@ -38,3 +38,20 @@ CREATE TABLE `derivative_stock_balance_detail_history` (
   `operation_type` int(11) DEFAULT NULL,
   PRIMARY KEY (`id`)
 );
+
+CREATE TABLE `derivative_future_group_balance_history` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `trade_date` datetime DEFAULT NULL,
+  `future_group` int(11) DEFAULT NULL,
+  `total_gross_profit` double DEFAULT NULL,
+  `total_cost` double DEFAULT NULL,
+  `total_net_profit` double DEFAULT NULL,
+  `today_gross_profit` double DEFAULT NULL,
+  `today_cost` double DEFAULT NULL,
+  `derivative_future_group_balance_id` int(11) DEFAULT NULL,
+  `version` int(11) DEFAULT NULL,
+  `update_user_id` int(11) DEFAULT NULL,
+  `update_date` datetime DEFAULT NULL,
+  `operation_type` int(11) DEFAULT NULL,
+  PRIMARY KEY (`id`)
+);

@@ -14,9 +14,13 @@ import com.bpt.entity.User;
 
 public class NoticeArrivalResponse {
 
+	private Integer id;
+	
 	private String contractRef;
 
 	private String lcRef;
+	
+	private String resouceRef;
 
 	private String operatorId;
 	
@@ -29,6 +33,23 @@ public class NoticeArrivalResponse {
 	private String notice;
 	
 	private Date noticeDate;
+	
+
+	public Integer getId() {
+		return id;
+	}
+
+	public void setId(Integer id) {
+		this.id = id;
+	}
+
+	public String getResouceRef() {
+		return resouceRef;
+	}
+
+	public void setResouceRef(String resouceRef) {
+		this.resouceRef = resouceRef;
+	}
 
 	public String getContractRef() {
 		return contractRef;

@@ -1,5 +1,6 @@
 package com.bpt.ui.view.physical.Contract;
 
+import java.text.DateFormat;
 import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.List;
@@ -34,6 +35,7 @@ import com.bpt.ui.view.physical.Contract.log.LogWindow;
 import com.bpt.ui.view.physical.intention.IntentionView;
 import com.bpt.ui.view.report.export.TableExport;
 import com.bpt.util.NotificationUtil;
+import com.bpt.util.StringUtils;
 import com.constant.ItemConstants;
 import com.constant.StringConstants;
 import com.vaadin.data.util.BeanItemContainer;
@@ -205,6 +207,7 @@ public class ContractView extends CustomComponent implements BaseView {
 		filterTable.setColumnHeader("quantity", StringConstants.QUANTITY);
 		filterTable.setColumnHeader("laycan", StringConstants.LAYCAN);
 		filterTable.setColumnHeader("price", StringConstants.PRICE);
+		filterTable.setColumnHeader("lastLC", StringConstants.LATEST_LC_DATE);
 		filterTable.setColumnHeader("createDate", StringConstants.CREATE_DATE);
 		filterTable.setColumnHeader("contractDate", StringConstants.Contract_Date);
 		filterTable.setColumnHeader("operationUser", StringConstants.OPERATION_USER);
@@ -268,6 +271,38 @@ public class ContractView extends CustomComponent implements BaseView {
 			}
 		});
 
+		filterTable.addGeneratedColumn("lastLC", new ColumnGenerator() {
+
+			@Override
+			public Object generateCell(CustomTable source, Object itemId, Object columnId) {
+				ContractRespond contractRespond = (ContractRespond) itemId;
+				Contract contract = contractService.findById(contractRespond.getContractId());
+				String paymentDueDatevalue = contract.getPaymentDueDate();
+				if (paymentDueDatevalue == null)
+					return new Label();
+				else{
+					String preName = paymentDueDatevalue.substring(0, 2);
+					String lastName = paymentDueDatevalue.substring(2, paymentDueDatevalue.length());
+					String txt = "";
+					if (preName.equals("LD")) {
+						txt = lastName + " days after B/L Issue Date";
+					} else if (preName.equals("CD")) {
+						txt = lastName + " days after Contract Date";
+					} else if (preName.equals("DD")) {
+						txt = "Determine the date " + lastName;
+					} else if (preName.equals("BD")) {
+						txt = lastName + " days before Laycan Start";
+					} else if (preName.equals("SD")) {
+						txt = lastName + " days after Vessel Pass SG";
+					} else if (preName.equals("DC")) {
+						txt = lastName + " days after Custom Declaration";
+					}
+					
+					return new Label(txt);
+				}
+			}
+		});
+		
 		filterTable.addGeneratedColumn("action", new ColumnGenerator() {
 
 			@Override
@@ -388,7 +423,7 @@ public class ContractView extends CustomComponent implements BaseView {
 		});
 
 		filterTable.setVisibleColumns("contractRef", "statusName", "contractResourceRef", "roleName", "shipName",
-				"counterParty", "broker", "contractType", "commodity", "commodityNameCn", "quantity", "laycan", "price",
+				"counterParty", "broker", "contractType", "commodity", "commodityNameCn", "quantity", "laycan", "price","lastLC",
 				"createDate", "contractDate", "operationUser", "teamName", "action");
 
 		return filterTable;
@@ -824,7 +859,7 @@ public class ContractView extends CustomComponent implements BaseView {
 
 	public void pageSort() {
 		pagedFilterTable.setVisibleColumns("contractRef", "statusName", "contractResourceRef", "roleName", "shipName",
-				"counterParty", "broker", "contractType", "commodity", "commodityNameCn", "quantity", "laycan", "price",
+				"counterParty", "broker", "contractType", "commodity", "commodityNameCn", "quantity", "laycan", "price","lastLC",
 				"createDate", "contractDate", "operationUser", "teamName", "action");
 	}
 

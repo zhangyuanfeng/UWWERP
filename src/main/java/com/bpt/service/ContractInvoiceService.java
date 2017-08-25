@@ -60,7 +60,8 @@ public class ContractInvoiceService {
 	}
 	
 	public ContractInvoice findByApprovedInvoiceRef(String id){
-		return contractInvoiceRepository.findByInvoiceRef(id).stream().filter(x->x.getInvoiceStatusId().getId() == ItemEnum.getInstance().INV_STATUS_Approved.getId()).findFirst().get();
+		return contractInvoiceRepository.findByInvoiceRef(id).stream().filter(x-> (x.getInvoiceStatusId().getId() == ItemEnum.getInstance().INV_STATUS_Approved.getId()||
+				x.getInvoiceStatusId().getId() == ItemEnum.getInstance().INV_STATUS_Completed.getId())).findFirst().get();
 	}
 	
 	public ContractInvoice findByInvoiceRefAndStatus(String id, Integer ... statusIds){

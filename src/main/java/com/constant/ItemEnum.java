@@ -167,6 +167,7 @@ public class ItemEnum {
     
     // Derivative Type
     public Content DERIVATIVE_TYPE_STOCK = new Content("Stock", "Derivative Type");
+	public Content DERIVATIVE_PRODUCT_TYPE = new Content("Future", "Derivative Type");
     
     // Currency Type
     public Content CURRENCY_TYPE_USD = new Content("USD", "Currency Type");

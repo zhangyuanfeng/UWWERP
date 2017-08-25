@@ -10,6 +10,8 @@ import java.util.Map;
 
 import javax.annotation.PostConstruct;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
@@ -90,7 +92,9 @@ public class BLParameter extends CustomComponent {
 	private ResourceParameter resourceParameter;
 
 	private String propertyName = null;
-
+	
+	private final Logger logger = LoggerFactory.getLogger(BLParameter.class);
+	
 	@PostConstruct
 	private void init() {
 		resourceComponents.clear();
@@ -281,7 +285,7 @@ public class BLParameter extends CustomComponent {
 				PriceIndex priceIndex = (PriceIndex) itemId;
 				// 对于复制，粘贴特殊处理
 				if (priceIndex.getId() == null) {
-					return buildAction(columnId.toString());
+					return buildAction(columnId.toString(),propertyName);
 				}
 
 				boolean isUpdateDwt = false;
@@ -291,7 +295,6 @@ public class BLParameter extends CustomComponent {
 				}
 				ResourceComponent resourceComponent = 
 				resourceComponentService.findByContractresourceAndComponentNameAndPriceComponent(resource, propertyName, priceIndex);
-				System.out.println("resourceComponent:"+resourceComponent);
 				if (resourceComponent == null) {
 					resourceComponent = new ResourceComponent();
 					resourceComponent.setContractresource(resource);
@@ -351,28 +354,14 @@ public class BLParameter extends CustomComponent {
 		});
 	}
 
-	private HorizontalLayout buildAction(String propertyName) {
+	private HorizontalLayout buildAction(String propertyName,String componentName) {
 		HorizontalLayout mainLayout = new HorizontalLayout();
 		mainLayout.setSpacing(true);
 
 		Button copy = new Button(StringConstants.COPY);
 		copy.addStyleName("erp-btn erp-dark");
 		copy.addClickListener((e) -> {
-			// 点击复制时，将该列的列名标识存起来
-			this.propertyName = propertyName;
-			// table.refreshRowCache();
-			NotificationUtil.success("Copy data completed!");
-
-		});
-
-		Button paste = new Button(StringConstants.PASTE);
-		paste.addStyleName("erp-btn erp-dark");
-		paste.addClickListener((e) -> {
-			if (this.propertyName == null) {
-				NotificationUtil.errorrYellowCenter("Copy data before paste, please!");
-				return;
-			}
-
+			resourceParameter.getCopyComponents().clear();
 			for (ResourceComponent resourceComponent : this.resourceComponents) {
 				PriceIndex priceIndex = resourceComponent.getPriceComponent();
 				// 过滤掉重量数据
@@ -381,11 +370,36 @@ public class BLParameter extends CustomComponent {
 						|| priceIndex.getId().equals(ItemConstants.PRICE_INDEX_WMT)) {
 					continue;
 				}
-				// 复制的输入框
-				TextField beforeTextField = textFieldMap.get(this.propertyName + priceIndex.getId());
+				if(!resourceComponent.getComponentValueStage().equals(componentName)){
+					continue;
+				}
+				resourceParameter.getCopyComponents().add(resourceComponent);			
+			}
+			
+			NotificationUtil.success("Copy data completed!");
+
+		});
+
+		Button paste = new Button(StringConstants.PASTE);
+		paste.addStyleName("erp-btn erp-dark");
+		paste.addClickListener((e) -> {
+			if (resourceParameter.getCopyComponents().size()==0) {
+				NotificationUtil.errorrYellowCenter("Copy data before paste, please!");
+				return;
+			}
+
+			for (ResourceComponent resourceComponent : resourceParameter.getCopyComponents()) {
+				PriceIndex priceIndex = resourceComponent.getPriceComponent();
+				// 过滤掉重量数据
+				if (priceIndex.getId() == null || priceIndex.getId().equals(ItemConstants.PRICE_COMPONENT_BL)
+						|| priceIndex.getId().equals(ItemConstants.PRICE_INDEX_DMT)
+						|| priceIndex.getId().equals(ItemConstants.PRICE_INDEX_WMT)) {
+					continue;
+				}
 				// 粘贴的输入框
 				TextField afterTextField = textFieldMap.get(propertyName + priceIndex.getId());
-				afterTextField.setValue(beforeTextField.getValue());
+				if(resourceComponent.getValue()!=null)
+					afterTextField.setValue(resourceComponent.getValue().toString());
 			}
 
 			NotificationUtil.success("Paste data completed!");
@@ -418,7 +432,7 @@ public class BLParameter extends CustomComponent {
 					PriceIndex priceIndex = (PriceIndex) itemId;
 					// 对于复制，粘贴特殊处理
 					if (priceIndex.getId() == null) {
-						return buildAction(columnId.toString());
+						return buildAction(columnId.toString(),pName);
 					}
 
 					if (priceIndex.getId().equals(ItemConstants.PRICE_COMPONENT_BL)) {
@@ -464,7 +478,7 @@ public class BLParameter extends CustomComponent {
 						PriceIndex priceIndex = (PriceIndex) itemId;
 						// 对于复制，粘贴特殊处理
 						if (priceIndex.getId() == null) {
-							return buildAction(columnId.toString());
+							return buildAction(columnId.toString(),ppName);
 						}
 
 						if (priceIndex.getId().equals(ItemConstants.PRICE_COMPONENT_BL)) {
@@ -635,4 +649,6 @@ public class BLParameter extends CustomComponent {
 		}
 
 	}
+
+	
 }

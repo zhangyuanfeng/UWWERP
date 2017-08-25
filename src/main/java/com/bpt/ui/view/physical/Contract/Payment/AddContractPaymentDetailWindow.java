@@ -221,8 +221,6 @@ public class AddContractPaymentDetailWindow extends Window {
 		table.setColumnHeader("balAmount", StringConstants.Bal_Amount);
 		table.setColumnHeader("currency", StringConstants.Currency);
 		
-		table.setPageLength(3);
-
 		table.addContainerProperty("select", CheckBox.class, null);
 		table.addContainerProperty("invoiceType", Label.class, null);
 		table.addContainerProperty("counterParty", Label.class, null);
@@ -338,6 +336,9 @@ public class AddContractPaymentDetailWindow extends Window {
 			BigDecimal bal = amountValue;
 			if (payment != null) {
 				bal = bal.subtract(payment);
+				if(bal.compareTo(new BigDecimal("0"))<=0){
+					continue;
+				}
 			}
 			Label balAmount = new Label(decimalFormat.format(bal));
 			

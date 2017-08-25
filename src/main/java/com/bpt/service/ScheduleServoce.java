@@ -96,16 +96,16 @@ public class ScheduleServoce {
 	// 期货数据
 	@Scheduled(cron = "0 30 17 * * ?")
 	public void derivativeBalance() throws Exception {
-		System.out.println("DerivativeBalance...start");
+		logger.info("DerivativeBalance...start");
 		derivativeBalanceService.dailyBalance();
-		System.out.println("DerivativeBalance...end");
+		logger.info("DerivativeBalance...end");
 	}
 	
 	@Scheduled(cron = "0 30 0 * * ?")
 	public void resouceCheck() throws Exception {
-		System.out.println("ResourceBalance...start");
+		logger.info("ResourceBalance...start");
 		contractresourceService.resourceBalance();
-		System.out.println("ResourceBalance...end");
+		logger.info("ResourceBalance...end");
 	}
 	
 	// 股票资金

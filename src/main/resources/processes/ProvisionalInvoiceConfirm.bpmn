@@ -40,7 +40,7 @@
         </activiti:executionListener>
       </extensionElements>
     </endEvent>
-    <userTask id="Rejected" name="Resubmit Cost" activiti:formKey="rejected">
+    <userTask id="Rejected" name="Resubmit Invoice" activiti:formKey="rejected">
       <extensionElements>
         <activiti:formProperty id="RejectedAction" name="RejectedAction" type="string" required="true"></activiti:formProperty>
         <activiti:taskListener event="create" class="com.bpt.activiti.listener.GetMemberByCostCenterListinerImpl"></activiti:taskListener>

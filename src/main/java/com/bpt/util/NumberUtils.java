@@ -414,29 +414,17 @@ public abstract class NumberUtils {
 	 * @return
 	 */
 	public static String toString(BigDecimal num, boolean setSeparate) {
-		if (num == null) {
-			return "0";
-		}
-		
-		DecimalFormat decimalFormat = getDecimalFormat(num, -99, setSeparate);
-		
-		return decimalFormat.format(num);
+		return toString(num, -99, setSeparate);
 	}
 	
 	/**
 	 * BigDecimal转成String
 	 * @param num
-	 * @param setSeparate 千分号设置 true:设置
+	 * @param scale 小数位数
 	 * @return
 	 */
 	public static String toString(BigDecimal num, int scale) {
-		if (num == null) {
-			return "0";
-		}
-		
-		DecimalFormat decimalFormat = getDecimalFormat(num, scale, false);
-		
-		return decimalFormat.format(num);
+		return toString(num, scale, false);
 	}
 	
 	/**

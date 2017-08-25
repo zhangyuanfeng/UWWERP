@@ -575,7 +575,8 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 			contractInvoice.setPaymentRole((Item) paymentRoleValue.getValue());
 			
 			if(contractInvoice.getCounterpartyId().getCompanyName().equals("RGL")||
-					contractInvoice.getCounterpartyId().getCompanyName().equals("RYL")){
+					contractInvoice.getCounterpartyId().getCompanyName().equals("RYL")||
+					contractInvoice.getCounterpartyId().getCompanyName().equals("Spring Cent")){
 				Item invoiceStatus = new Item();
 				invoiceStatus.setId(ItemConstants.ITEM_INVOICE_APPROVED);
 				contractInvoice.setInvoiceStatusId(invoiceStatus);
@@ -787,10 +788,9 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 				variables.put("eventAction", "Submit");
 				variables.put("eventUser", getCurrentUser().getUserid());
 				variables.put("eventId", new Integer(contractInvoice.getId()).toString());
-
+				variables.put("contractOperator", contract.getOperationUserId().getId().toString());
 				ProcessInstance processInstance = formService.submitStartFormData(processDefintition.getId(),
 						variables);
-
 			}
 
 			// Detail集赋予contractInvoice

@@ -476,16 +476,6 @@ public class QueryContractByLCView extends CustomComponent implements BaseView {
 
 				lcService.save(lc);
 				
-				//添加一个最晚付款日期,保存到notice arrival 表 BE-734
-				ArrivalNotice  arrivalNotice =new ArrivalNotice();
-				arrivalNotice.setContractId(lcResourceMapping.getResource().getContract());
-				arrivalNotice.setLcId(lc);
-				arrivalNotice.setPaymentDueDate(lastPaymentDate.getValue());
-				arrivalNotice.setCreateDate(new Date());
-				arrivalNotice.setOperatorId(getCurrentUser());
-				
-			    arrivalNoticeService.save(arrivalNotice);
-
 				// 为每个合同都追加附件
 				for (ContractEventFile contractEventFile : contractEventFileList) {
 					// 重命名
@@ -500,23 +490,19 @@ public class QueryContractByLCView extends CustomComponent implements BaseView {
 				}
 
 				contractShipmentEvent = contractShipmentEventService.save(contractShipmentEvent, contractEventFileList);
-
-				ProcessDefinition processDefintition = repositoryService.createProcessDefinitionQuery()
-						.processDefinitionKey("NoticeOfArrival").latestVersion().singleResult();
-
-				Map<String, String> variables = new HashMap<String, String>();
-                if (lcResourceMapping.getResource().getContract() == null || lcResourceMapping.getResource().getContract().getCostCenter() == null)
-                    variables.put("costCenter", "");
-                else
-                    variables.put("costCenter", lcResourceMapping.getResource().getContract().getCostCenter().getCostCenterCode());
-				variables.put("eventType", "Event");
-				variables.put("eventUser", getCurrentUser().getUserid());
-				variables.put("operaterUser", lcResourceMapping.getResource().getContract().getOperationUserId().getUserid());
-				variables.put("eventId", new Integer(contractShipmentEvent.getId()).toString());
-				variables.put("LCRef", lcResourceMapping.getLetterofcredit().getLcReference());
-				variables.put("ArrivalNoticeId", arrivalNotice.getId().toString());
 				
-				ProcessInstance processInstance = formService.submitStartFormData(processDefintition.getId(), variables);
+				//添加一个最晚付款日期,保存到notice arrival 表 BE-734
+				ArrivalNotice  arrivalNotice =new ArrivalNotice();
+				arrivalNotice.setContractId(lcResourceMapping.getResource().getContract());
+				arrivalNotice.setLcId(lc);
+				arrivalNotice.setPaymentDueDate(lastPaymentDate.getValue());
+				arrivalNotice.setCreateDate(new Date());
+				arrivalNotice.setOperatorId(getCurrentUser());
+				arrivalNotice.setEventId(contractShipmentEvent.getId());
+				
+			    arrivalNoticeService.save(arrivalNotice);
+
+
 			}
 			submitAfter();
 		});

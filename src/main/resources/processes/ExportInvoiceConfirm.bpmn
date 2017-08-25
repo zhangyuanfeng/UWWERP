@@ -30,15 +30,15 @@
         </activiti:executionListener>
       </extensionElements>
     </endEvent>
-    <userTask id="Rejected" name="Resubmit Cost" activiti:formKey="rejected">
+    <userTask id="Rejected" name="Resubmit Invoice" activiti:formKey="rejected">
       <extensionElements>
         <activiti:formProperty id="RejectedAction" name="RejectedAction" type="string" required="true"></activiti:formProperty>
-        <activiti:taskListener event="create" class="com.bpt.activiti.listener.GetMemberByCostCenterListinerImpl"></activiti:taskListener>
         <activiti:taskListener event="create" delegateExpression="${updateStatusListinerImpl}">
           <activiti:field name="statusUpdate">
             <activiti:string><![CDATA[Rejected]]></activiti:string>
           </activiti:field>
         </activiti:taskListener>
+        <activiti:taskListener event="create" class="com.bpt.activiti.listener.GetMemberByCostCenterListinerImpl"></activiti:taskListener>
       </extensionElements>
     </userTask>
     <endEvent id="endevent3" name="End">

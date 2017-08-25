@@ -491,28 +491,21 @@ public class ContractPaymentWordTemplate implements ContractPaymentTemplate {
         
         if (contractPaymentMap.get("${SubmitOperator}") == null) {
         	contractPaymentMap.put("${SubmitOperator}", "");
-        	 contractPaymentMap.put("${SubmitTime}", "");
+        	contractPaymentMap.put("${SubmitTime}", "");
         }
         
-        if (contractPaymentMap.get("${TeamLeaderApproveOperator}") == null) {
-            contractPaymentMap.put("${TeamLeaderApproveOperator}", "");
-            contractPaymentMap.put("${TeamLeaderApproveTime}", "");
-            contractPaymentMap.put("${TeamLeaderApproveResult}", "");
-            contractPaymentMap.put("${TeamLeaderApproveComment}", "");
+        if (contractPaymentMap.get("${MOBillMgrApproveOperator}") == null) {
+            contractPaymentMap.put("${MOBillMgrApproveOperator}", "");
+            contractPaymentMap.put("${MOBillMgrApproveTime}", "");
+            contractPaymentMap.put("${MOBillMgrApproveResult}", "");
+            contractPaymentMap.put("${MOBillMgrApproveComment}", "");
         }
         
-        if (contractPaymentMap.get("${BizDeptMgrApproveOperator}") == null) {
-            contractPaymentMap.put("${BizDeptMgrApproveOperator}", "");
-            contractPaymentMap.put("${BizDeptMgrApproveTime}", "");
-            contractPaymentMap.put("${BizDeptMgrApproveResult}", "");
-            contractPaymentMap.put("${BizDeptMgrApproveComment}", "");
-        }
-        
-        if (contractPaymentMap.get("${RiskDeptMgrApproveOperator}") == null) {
-            contractPaymentMap.put("${RiskDeptMgrApproveOperator}", "");
-            contractPaymentMap.put("${RiskDeptMgrApproveTime}", "");
-            contractPaymentMap.put("${RiskDeptMgrApproveResult}", "");
-            contractPaymentMap.put("${RiskDeptMgrApproveComment}", "");
+        if (contractPaymentMap.get("${MOMgrApproveOperator}") == null) {
+            contractPaymentMap.put("${MOMgrApproveOperator}", "");
+            contractPaymentMap.put("${MOMgrApproveTime}", "");
+            contractPaymentMap.put("${MOMgrApproveResult}", "");
+            contractPaymentMap.put("${MOMgrApproveComment}", "");
         }
         
         if (contractPaymentMap.get("${FinDeptMgrApproveOperator}") == null) {

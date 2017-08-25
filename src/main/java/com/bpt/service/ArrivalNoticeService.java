@@ -1,13 +1,16 @@
 package com.bpt.service;
 
 import java.util.List;
+import java.util.StringJoiner;
 import java.util.Vector;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import com.bpt.entity.ArrivalNotice;
+import com.bpt.entity.LcResourceMapping;
 import com.bpt.repository.ArrivalNoticeRepository;
+import com.bpt.repository.LCResourceRepository;
 import com.bpt.ui.view.finance.noticeofarrival.NoticeArrivalResponse;
 import com.vaadin.ui.Label;
 
@@ -16,6 +19,8 @@ public class ArrivalNoticeService {
 
 	@Autowired
 	private ArrivalNoticeRepository  arrivalNoticeRepository;
+	@Autowired
+	private LCResourceRepository lcResourceRepository;
 	
 	public ArrivalNotice save(ArrivalNotice arrivalNotice){
 		return arrivalNoticeRepository.save(arrivalNotice);
@@ -38,8 +43,15 @@ public class ArrivalNoticeService {
 			NoticeArrivalResponse response = new NoticeArrivalResponse();
 			if(item.getContractId()!=null)
 				response.setContractRef(item.getContractId().getContractId());
-			if(item.getLcId()!=null)
+			if(item.getLcId()!=null){
 				response.setLcRef(item.getLcId().getLcReference());
+				List<LcResourceMapping> lcresourceMappings = lcResourceRepository.findByLetterofcredit(item.getLcId());
+				StringJoiner result = new StringJoiner("/");
+				for(LcResourceMapping lcmap:lcresourceMappings){
+					result.add(lcmap.getResource().getResourceRef());
+				}
+				response.setResouceRef(result.toString());
+			}
 			if (item.getOperatorId() != null) {
 				response.setOperatorId(item.getOperatorId().getUserid());
 			} 
@@ -49,6 +61,7 @@ public class ArrivalNoticeService {
 			if(item.getPayment()!=null){
 				response.setPaymentStatus(item.getPayment().getPaymentStatus().getName());
 			}
+			response.setId(item.getId());
 			response.setNoticeDate(item.getNoticeDate());
 			response.setCreateDate(item.getCreateDate());
 			response.setPaymentDueDate(item.getPaymentDueDate());
