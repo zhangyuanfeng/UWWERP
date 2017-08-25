@@ -47,23 +47,23 @@ public class NoticeArrivalSearch extends CustomComponent {
 	private ArrivalNoticeService arrivalNoticeService;
 
 	private BeanItemContainer<NoticeArrivalResponse> container;
-	
+
 	private Button addNoa;
-	
+
 	private ErpPagedFilterTable<IndexedContainer> table;
-	
+
 	@Autowired
 	private ApplicationContext context;
 
 	@PostConstruct
 	private void init() {
 		initUI();
-		
+
 		addNoa.addClickListener(e -> {
 			UI.getCurrent().getNavigator().navigateTo(QueryContractByLCView.QUERYCONTRACTBYLC_VIEW);
 		});
 	}
-	
+
 	private void initUI() {
 		setSizeFull();
 
@@ -76,12 +76,12 @@ public class NoticeArrivalSearch extends CustomComponent {
 		CssLayout menuBar = new CssLayout();
 		mainLayout.setWidth("100%");
 		mainLayout.addComponent(menuBar);
-			
+
 		addNoa = new Button(StringConstants.Add_New_Arrival);
 		addNoa.setIcon(FontAwesome.PLUS);
 		addNoa.addStyleName("erp-btn erp-primary erp-pull-right");
 		menuBar.addComponent(addNoa);
-		
+
 		// 表格
 		table = buildPagedFilterTable();
 		mainLayout.addComponent(table);
@@ -90,20 +90,11 @@ public class NoticeArrivalSearch extends CustomComponent {
 
 	}
 
-
 	private ErpPagedFilterTable<IndexedContainer> buildPagedFilterTable() {
-		table = new ErpPagedFilterTable<IndexedContainer>();
+		table = context.getBean(ErpPagedFilterTable.class, "791ec16a-896b-11e7-8868-005056be5fdf");
 		table.setSizeFull();
 		table.setFilterBarVisible(true);
-		table.addStyleName("erp-table erp-table-striped");
-
-		table.setSelectable(true);
-		table.setImmediate(true);
-		table.setMultiSelect(true);
-
-		table.setRowHeaderMode(RowHeaderMode.INDEX);
-		table.setColumnReorderingAllowed(true);
-		table.setColumnCollapsingAllowed(true);
+		
 		table.setFilterDecorator(new PaymentDecorator());
 
 		container = new BeanItemContainer<>(NoticeArrivalResponse.class);
@@ -130,7 +121,6 @@ public class NoticeArrivalSearch extends CustomComponent {
 				}
 			}
 		});
-		
 
 		table.addGeneratedColumn("createDate", new ColumnGenerator() {
 			@Override
@@ -143,7 +133,7 @@ public class NoticeArrivalSearch extends CustomComponent {
 				}
 			}
 		});
-		
+
 		table.addGeneratedColumn("noticeDate", new ColumnGenerator() {
 			@Override
 			public Object generateCell(CustomTable source, Object itemId, Object columnId) {
@@ -155,8 +145,9 @@ public class NoticeArrivalSearch extends CustomComponent {
 				}
 			}
 		});
-		
-		table.setVisibleColumns("contractRef", "lcRef", "paymentDueDate", "notice", "noticeDate", "operatorId", "createDate");
+
+		table.setVisibleColumns("contractRef", "lcRef", "paymentDueDate", "notice", "noticeDate", "operatorId",
+				"createDate");
 
 		return table;
 	}

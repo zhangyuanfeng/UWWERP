@@ -13,6 +13,7 @@ import com.bpt.entity.User;
 import com.bpt.service.ContractStatusService;
 import com.bpt.service.LongTermContractSearchService;
 import com.bpt.service.LongTermContractService;
+import com.bpt.ui.component.ErpPagedFilterTable;
 import com.bpt.ui.component.MessageBox;
 import com.bpt.ui.view.BaseView;
 import com.bpt.ui.view.physical.PhysicalView;
@@ -66,7 +67,7 @@ public class LongTermContractView extends CustomComponent implements BaseView {
 	private LongTermContractSearchService longTermContractSearchService;
 	private ContractStatusService contractStatusService;
 
-	private PagedFilterTable<IndexedContainer> table;
+	private ErpPagedFilterTable<IndexedContainer> table;
 	private TableExport tableExport;
 
 	private LongTermContractRequest longTermContractRequest = new LongTermContractRequest();
@@ -124,16 +125,15 @@ public class LongTermContractView extends CustomComponent implements BaseView {
 		VerticalLayout mainLayout = new VerticalLayout();
 		mainLayout.setSpacing(true);
 
-		PagedFilterTable<IndexedContainer> pagedFilterTable = buildPagedFilterTable();
+		ErpPagedFilterTable<IndexedContainer> pagedFilterTable = buildPagedFilterTable();
 		mainLayout.addComponent(pagedFilterTable);
 		return mainLayout;
 	}
 
-	private PagedFilterTable<IndexedContainer> buildPagedFilterTable() {
-		table = new PagedFilterTable<IndexedContainer>();
+	private ErpPagedFilterTable<IndexedContainer> buildPagedFilterTable() {
+		table = context.getBean(ErpPagedFilterTable.class, "27a1a241-8976-11e7-8868-005056be5fdf");
 		table.setSizeFull();
 		table.setFilterBarVisible(true);
-		table.addStyleName("erp-table erp-table-striped");
 
 		table.addItemClickListener(new ItemClickListener() {
 			@Override
@@ -147,14 +147,6 @@ public class LongTermContractView extends CustomComponent implements BaseView {
 				}
 			}
 		});
-
-		table.setSelectable(true);
-		table.setImmediate(true);
-		table.setMultiSelect(true);
-
-		table.setRowHeaderMode(RowHeaderMode.INDEX);
-		table.setColumnReorderingAllowed(true);
-		table.setColumnCollapsingAllowed(true);
 
 		List<LongTermContractResponse> responseList = longTermContractSearchService
 				.findLongTermContractBySql(longTermContractRequest);

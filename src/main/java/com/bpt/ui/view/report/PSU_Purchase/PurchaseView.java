@@ -17,6 +17,7 @@ import org.tepi.filtertable.paged.PagedFilterControlConfig;
 import org.tepi.filtertable.paged.PagedFilterTable;
 
 import com.bpt.service.ReportService;
+import com.bpt.ui.component.ErpPagedFilterTable;
 import com.bpt.ui.view.BaseView;
 import com.bpt.ui.view.report.ReportView;
 import com.bpt.ui.view.report.export.TableExport;
@@ -51,7 +52,7 @@ public class PurchaseView extends CustomComponent implements BaseView {
 	@Autowired
 	private ApplicationContext context;
 
-	private PagedFilterTable<IndexedContainer> pagedFilterTable;
+	private ErpPagedFilterTable<IndexedContainer> pagedFilterTable;
 
 	/**
 	 * 列名
@@ -87,7 +88,6 @@ public class PurchaseView extends CustomComponent implements BaseView {
 		mainLayout.addComponent(pagedFilterTable.createControls(new PagedFilterControlConfig()));
 		mainLayout.setExpandRatio(pagedFilterTable, 1.0f);
 		mainLayout.addComponent(buildActionLayout());
-		
 
 		setSizeFull();
 		setCompositionRoot(mainLayout);
@@ -202,27 +202,18 @@ public class PurchaseView extends CustomComponent implements BaseView {
 		return ActionLayout;
 	}
 
-	private PagedFilterTable<IndexedContainer> buildPagedFilterTable() {
-		PagedFilterTable<IndexedContainer> filterTable = new PagedFilterTable<IndexedContainer>();
+	private ErpPagedFilterTable<IndexedContainer> buildPagedFilterTable() {
+		ErpPagedFilterTable<IndexedContainer> filterTable = context.getBean(ErpPagedFilterTable.class,
+				"4072cc67-8979-11e7-8868-005056be5fdf");
 		Container con = buildContainer();
-		filterTable.addStyleName("erp-table erp-table-striped");
 
-//		filterTable.setFilterDecorator(new PurchaseFilterDecorator());
+		// filterTable.setFilterDecorator(new PurchaseFilterDecorator());
 		PurchaseFilterGenerator pfg = new PurchaseFilterGenerator();
 		pfg.setFilterItems(filterItems);
 		filterTable.setFilterGenerator(pfg);
 		filterTable.setSizeFull();
 		filterTable.setFilterBarVisible(true);
 
-		filterTable.setSelectable(true);
-		filterTable.setImmediate(true);
-		filterTable.setMultiSelect(true);
-
-		filterTable.setRowHeaderMode(RowHeaderMode.INDEX);
-
-		filterTable.setColumnCollapsingAllowed(true);
-
-		filterTable.setColumnReorderingAllowed(true);
 		filterTable.setContainerDataSource(con);
 
 		return filterTable;
@@ -278,7 +269,7 @@ public class PurchaseView extends CustomComponent implements BaseView {
 							} else {
 								cont.getContainerProperty(i, cp).setValue(dMap.get(cp).toString());
 							}
-							if("REF".equals(cp)){
+							if ("REF".equals(cp)) {
 								this.filterItems.add(dMap.get(cp).toString());
 							}
 						}

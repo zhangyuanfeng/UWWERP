@@ -1,0 +1,77 @@
+package com.bpt.service;
+
+import java.util.Arrays;
+import java.util.List;
+import javax.annotation.PostConstruct;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+
+import com.bpt.entity.PersonalizeTable;
+import com.bpt.repository.PersonalizeColumnRepository;
+import com.bpt.repository.PersonalizeConfigureRepository;
+import com.bpt.repository.PersonalizeTableRepository;
+
+@Service
+public class PersonalizeTableService {
+
+	@Autowired
+	private PersonalizeTableRepository personalizeTableRepository;
+	@Autowired
+	private PersonalizeColumnRepository personalizeColumnRepository;
+	@Autowired
+	private PersonalizeConfigureRepository personalizeConfigureRepository;
+
+	@PostConstruct
+	private void initTable() {
+		String[] tablesArray = new String[] { "dc25791c-8969-11e7-8868-005056be5fdf",
+				"f1dda356-8969-11e7-8868-005056be5fdf", "0ad63360-896a-11e7-8868-005056be5fdf",
+				"4924447d-896a-11e7-8868-005056be5fdf", "8d1afd2d-896a-11e7-8868-005056be5fdf",
+				"b2ab1fb3-896a-11e7-8868-005056be5fdf", "fc6dd640-896a-11e7-8868-005056be5fdf",
+				"34632693-896b-11e7-8868-005056be5fdf", "53022d2a-896b-11e7-8868-005056be5fdf",
+				"791ec16a-896b-11e7-8868-005056be5fdf", "c23c3cc4-896b-11e7-8868-005056be5fdf",
+				"01469b05-896d-11e7-8868-005056be5fdf", "fcc18aa9-896c-11e7-8868-005056be5fdf",
+				"e72645b2-896d-11e7-8868-005056be5fdf", "0705a9a3-896e-11e7-8868-005056be5fdf",
+				"2b069c1d-896e-11e7-8868-005056be5fdf", "498c80b4-896e-11e7-8868-005056be5fdf",
+				"fd3021ad-896e-11e7-8868-005056be5fdf", "906d3492-896f-11e7-8868-005056be5fdf",
+				"8c5db480-896f-11e7-8868-005056be5fdf", "d3d6f7f2-896f-11e7-8868-005056be5fdf",
+				"cf2d7485-896f-11e7-8868-005056be5fdf", "1aa0eecc-8970-11e7-8868-005056be5fdf",
+				"7a05171e-8970-11e7-8868-005056be5fdf", "7d8650ac-8970-11e7-8868-005056be5fdf",
+				"b42904f3-8970-11e7-8868-005056be5fdf", "04e396d9-8971-11e7-8868-005056be5fdf",
+				"245c1a6c-8971-11e7-8868-005056be5fdf", "87b51093-8971-11e7-8868-005056be5fdf",
+				"27a1a241-8976-11e7-8868-005056be5fdf", "546c099b-8976-11e7-8868-005056be5fdf",
+				"9ae53288-8976-11e7-8868-005056be5fdf", "dc07a308-8976-11e7-8868-005056be5fdf",
+				"7baf4942-8977-11e7-8868-005056be5fdf", "7f3dc91d-8977-11e7-8868-005056be5fdf",
+				"21432bdf-8978-11e7-8868-005056be5fdf", "64da5589-8978-11e7-8868-005056be5fdf",
+				"9c0765b4-8978-11e7-8868-005056be5fdf", "c869f20a-8978-11e7-8868-005056be5fdf",
+				"ef55934d-8978-11e7-8868-005056be5fdf", "1b34f1cd-8979-11e7-8868-005056be5fdf",
+				"4072cc67-8979-11e7-8868-005056be5fdf", "8e8ffa9e-8979-11e7-8868-005056be5fdf",
+				"b80a9deb-8979-11e7-8868-005056be5fdf", "db5c2c79-8979-11e7-8868-005056be5fdf",
+				"0f9e4c25-897a-11e7-8868-005056be5fdf", "416dfa3e-897a-11e7-8868-005056be5fdf" };
+
+		List<String> tables = Arrays.asList(tablesArray);
+		List<PersonalizeTable> personalizeTables = personalizeTableRepository.findAll();
+		for (PersonalizeTable personalizeTable : personalizeTables) {
+			if (!tables.contains(personalizeTable.getCode()))
+				delete(personalizeTable);
+		}
+	}
+
+	public PersonalizeTable findById(Integer id) {
+		return personalizeTableRepository.findById(id);
+	}
+
+	public PersonalizeTable findByCode(String code) {
+		return personalizeTableRepository.findByCode(code);
+	}
+
+	public PersonalizeTable save(PersonalizeTable personalizeTable) {
+		return personalizeTableRepository.save(personalizeTable);
+	}
+
+	public void delete(PersonalizeTable personalizeTable) {
+		personalizeConfigureRepository.deleteByPersonalizeColumnPersonalizeTable(personalizeTable);
+		personalizeColumnRepository.deleteByPersonalizeTable(personalizeTable);
+		personalizeTableRepository.delete(personalizeTable);
+	}
+}

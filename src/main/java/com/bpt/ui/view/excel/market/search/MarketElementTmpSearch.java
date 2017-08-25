@@ -12,6 +12,7 @@ import java.util.Map;
 import java.util.Map.Entry;
 import javax.annotation.PostConstruct;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.ApplicationContext;
 import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
 import org.tepi.filtertable.paged.PagedFilterControlConfig;
@@ -20,6 +21,7 @@ import com.bpt.entity.MarketElementTmp;
 import com.bpt.entity.User;
 import com.bpt.service.MarketElementTmpSearchService;
 import com.bpt.service.MarketElementTmpService;
+import com.bpt.ui.component.ErpPagedFilterTable;
 import com.bpt.ui.component.MessageBox;
 import com.bpt.util.NotificationUtil;
 import com.bpt.util.ObjectUtils;
@@ -55,10 +57,12 @@ public class MarketElementTmpSearch extends CustomComponent {
 	private MarketElementTmpSearchService marketElementTmpSearchService;
 	@Autowired
 	private MarketElementTmpService marketElementTmpService;
+	@Autowired
+	private ApplicationContext context;
 	
 	private MarketElementTmpRequest marketElementTmpRequest = new MarketElementTmpRequest();
 
-	private PagedFilterTable<IndexedContainer> pagedFilterTable;
+	private ErpPagedFilterTable<IndexedContainer> pagedFilterTable;
 	private Map<String, Object> tabsMap = new LinkedHashMap<String, Object>();
 	private List<MarketElementTmpResponse> datas = null;
 	private Map<Integer, MarketElementTmpResponse> dataMap = new HashMap<Integer, MarketElementTmpResponse>();
@@ -272,23 +276,13 @@ public class MarketElementTmpSearch extends CustomComponent {
 		return mainLayout;
 	}
 
-	private PagedFilterTable<IndexedContainer> buildPagedFilterTable()
+	private ErpPagedFilterTable<IndexedContainer> buildPagedFilterTable()
 			throws ReadOnlyException, UnsupportedEncodingException {
-		PagedFilterTable<IndexedContainer> filterTable = new PagedFilterTable<IndexedContainer>();
+		ErpPagedFilterTable<IndexedContainer> filterTable = context.getBean(ErpPagedFilterTable.class,"fc6dd640-896a-11e7-8868-005056be5fdf");
 		filterTable.setPageLength(10);
-		filterTable.setWidth("100%");
-		filterTable.addStyleName("erp-table erp-table-striped");
+		filterTable.setWidth("100%");		
 
 		filterTable.setFilterBarVisible(true);
-
-		filterTable.setSelectable(true);
-		filterTable.setImmediate(true);
-		filterTable.setMultiSelect(true);
-
-		filterTable.setRowHeaderMode(RowHeaderMode.INDEX);
-		filterTable.setColumnCollapsingAllowed(true);
-		filterTable.setColumnReorderingAllowed(true);
-
 		filterTable.setFilterDecorator(new MarketElementTmpDecorator());
 		// Index Value这一列为BigDecimal类型，默认最多只显示3位小数，所以通过自增长列处理一下，显示原始值
 		filterTable.addGeneratedColumn("Index Value", new ColumnGenerator() {

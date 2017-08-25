@@ -17,6 +17,7 @@ import org.tepi.filtertable.paged.PagedFilterControlConfig;
 import org.tepi.filtertable.paged.PagedFilterTable;
 
 import com.bpt.service.ReportService;
+import com.bpt.ui.component.ErpPagedFilterTable;
 import com.bpt.ui.view.BaseView;
 import com.bpt.ui.view.report.ReportView;
 import com.bpt.ui.view.report.export.TableExport;
@@ -48,7 +49,7 @@ public class BalancePaymentView extends CustomComponent implements BaseView {
 	@Autowired
 	private ApplicationContext context;
 	
-	private PagedFilterTable<IndexedContainer> pagedFilterTable;
+	private ErpPagedFilterTable<IndexedContainer> pagedFilterTable;
 
 	/**
 	 * 列名
@@ -167,20 +168,12 @@ public class BalancePaymentView extends CustomComponent implements BaseView {
 		return ActionLayout;
 	}
 
-	private PagedFilterTable<IndexedContainer> buildPagedFilterTable() {
-		PagedFilterTable<IndexedContainer> filterTable = new PagedFilterTable<IndexedContainer>();
-		filterTable.addStyleName("erp-table erp-table-striped");
+	private ErpPagedFilterTable<IndexedContainer> buildPagedFilterTable() {
+		ErpPagedFilterTable<IndexedContainer> filterTable = context.getBean(ErpPagedFilterTable.class,"9ae53288-8976-11e7-8868-005056be5fdf");
+		
 		filterTable.setFilterBarVisible(true);
 		filterTable.setSizeFull();
-		filterTable.setSelectable(true);
-		filterTable.setImmediate(true);
-		filterTable.setMultiSelect(true);
-
-		filterTable.setRowHeaderMode(RowHeaderMode.INDEX);
-
-		filterTable.setColumnCollapsingAllowed(true);
-
-		filterTable.setColumnReorderingAllowed(true);
+		
 		filterTable.setContainerDataSource(buildContainer());
 
 		return filterTable;

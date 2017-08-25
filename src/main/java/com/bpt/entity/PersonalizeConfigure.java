@@ -15,32 +15,32 @@ import javax.persistence.Table;
 public class PersonalizeConfigure {
 
 	@Id
-	@GeneratedValue(strategy = GenerationType.IDENTITY)
-	private String uuid;
+	@GeneratedValue(strategy = GenerationType.AUTO)
+	private Integer id;
 
 	@ManyToOne(fetch = FetchType.EAGER)
-	@JoinColumn(name = "personalize_column_uuid")
+	@JoinColumn(name = "personalize_column_id")
 	private PersonalizeColumn personalizeColumn;
 
-	@Column(name = "is_visible")
-	private Boolean isVisible;
+	@Column(name = "is_collapsed")
+	private Boolean isCollapsed;
 
-	@Column(name = "size")
-	private Integer size;
+	@Column(name = "width")
+	private Integer width;
 
-	@Column(name = "order")
-	private Integer order;
+	@Column(name = "order_no")
+	private Integer orderNo;
 
 	@ManyToOne(fetch = FetchType.EAGER)
 	@JoinColumn(name = "user_id")
 	private User user;
 
-	public String getUuid() {
-		return uuid;
+	public Integer getId() {
+		return id;
 	}
 
-	public void setUuid(String uuid) {
-		this.uuid = uuid;
+	public void setId(Integer id) {
+		this.id = id;
 	}
 
 	public PersonalizeColumn getPersonalizeColumn() {
@@ -51,28 +51,28 @@ public class PersonalizeConfigure {
 		this.personalizeColumn = personalizeColumn;
 	}
 
-	public Boolean getIsVisible() {
-		return isVisible;
+	public Boolean getIsCollapsed() {
+		return isCollapsed;
 	}
 
-	public void setIsVisible(Boolean isVisible) {
-		this.isVisible = isVisible;
+	public void setIsCollapsed(Boolean isCollapsed) {
+		this.isCollapsed = isCollapsed;
 	}
 
-	public Integer getSize() {
-		return size;
+	public Integer getWidth() {
+		return width;
 	}
 
-	public void setSize(Integer size) {
-		this.size = size;
+	public void setWidth(Integer width) {
+		this.width = width;
 	}
 
-	public Integer getOrder() {
-		return order;
+	public Integer getOrderNo() {
+		return orderNo;
 	}
 
-	public void setOrder(Integer order) {
-		this.order = order;
+	public void setOrderNo(Integer orderNo) {
+		this.orderNo = orderNo;
 	}
 
 	public User getUser() {

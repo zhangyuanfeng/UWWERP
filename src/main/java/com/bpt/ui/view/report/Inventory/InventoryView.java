@@ -18,6 +18,7 @@ import org.tepi.filtertable.paged.PagedFilterControlConfig;
 import org.tepi.filtertable.paged.PagedFilterTable;
 
 import com.bpt.service.ReportService;
+import com.bpt.ui.component.ErpPagedFilterTable;
 import com.bpt.ui.view.BaseView;
 import com.bpt.ui.view.report.ReportView;
 import com.bpt.ui.view.report.export.TableExport;
@@ -50,9 +51,9 @@ public class InventoryView extends CustomComponent implements BaseView {
 	private ReportService reportService;
 	@Autowired
 	private ApplicationContext context;
-	
-	private PagedFilterTable<IndexedContainer> pagedFilterTable;
-	
+
+	private ErpPagedFilterTable<IndexedContainer> pagedFilterTable;
+
 	/**
 	 * 列名
 	 */
@@ -62,7 +63,7 @@ public class InventoryView extends CustomComponent implements BaseView {
 	 * 数据集合
 	 */
 	private List<Map<String, Object>> datas = null;
-	
+
 	private TableExport tableExport;
 	/**
 	 * 给过滤器传参
@@ -83,7 +84,7 @@ public class InventoryView extends CustomComponent implements BaseView {
 		mainLayout.addComponent(pagedFilterTable.createControls(new PagedFilterControlConfig()));
 		mainLayout.setExpandRatio(pagedFilterTable, 1.0f);
 		mainLayout.addComponent(buildActionLayout());
-		
+
 		// setContent(mainLayout);
 		setSizeFull();
 		setCompositionRoot(mainLayout);
@@ -135,73 +136,63 @@ public class InventoryView extends CustomComponent implements BaseView {
 		mainLayout.addComponent(pagedFilterTable.createControls(new PagedFilterControlConfig()));
 		return mainLayout;
 	}
-	
+
 	/**
 	 * 导出按钮
+	 * 
 	 * @return
 	 */
 	private HorizontalLayout buildActionLayout() {
 		HorizontalLayout ActionLayout = new HorizontalLayout();
 		ActionLayout.addStyleName("erp-mb-15");
 		ActionLayout.setWidth("100%");
-		
+
 		Button export = new Button(StringConstants.Export);
 		ActionLayout.addComponent(export);
 		ActionLayout.setComponentAlignment(export, Alignment.MIDDLE_RIGHT);
 		export.addStyleName("erp-btn erp-primary erp-mr-5");
-		
+
 		tableExport = context.getBean(TableExport.class);
 		tableExport.initData("Inventory Report", pagedFilterTable);
-		
+
 		FileDownloader xlsxDownloader = new FileDownloader(new StreamResource(tableExport, "Inventory_Report.xlsx"));
 		xlsxDownloader.extend(export);
-		
+
 		pagedFilterTable.addValueChangeListener(e -> {
 			ActionLayout.removeAllComponents();
-			
+
 			Button exportBT = new Button(StringConstants.Export);
 			ActionLayout.addComponent(exportBT);
 			ActionLayout.setComponentAlignment(exportBT, Alignment.MIDDLE_RIGHT);
 			exportBT.addStyleName("erp-btn erp-primary erp-mr-5");
-			
+
 			tableExport.clear();
 			tableExport.initData("Inventory Report", pagedFilterTable);
-			
+
 			FileDownloader downloader = new FileDownloader(new StreamResource(tableExport, "Inventory_Report.xlsx"));
 			downloader.extend(exportBT);
 		});
-		
+
 		return ActionLayout;
 	}
 
-	private PagedFilterTable<IndexedContainer> buildPagedFilterTable()
+	private ErpPagedFilterTable<IndexedContainer> buildPagedFilterTable()
 			throws ReadOnlyException, UnsupportedEncodingException {
-		PagedFilterTable<IndexedContainer> filterTable = new PagedFilterTable<IndexedContainer>();
-		filterTable.addStyleName("erp-table erp-table-striped");
+		ErpPagedFilterTable<IndexedContainer> filterTable = context.getBean(ErpPagedFilterTable.class,
+				"416dfa3e-897a-11e7-8868-005056be5fdf");
 		Container con = buildContainer();
 
-//		filterTable.setFilterDecorator(new InventoryFilterDecorator());
+		// filterTable.setFilterDecorator(new InventoryFilterDecorator());
 		InventoryFilterGenerator ifg = new InventoryFilterGenerator();
 		ifg.setFilterItems(filterItems);
 		filterTable.setFilterGenerator(ifg);
 		filterTable.setSizeFull();
 		filterTable.setFilterBarVisible(true);
 
-		filterTable.setSelectable(true);
-		filterTable.setImmediate(true);
-		filterTable.setMultiSelect(true);
-
-		filterTable.setRowHeaderMode(RowHeaderMode.INDEX);
-
-		filterTable.setColumnCollapsingAllowed(true);
-
-		filterTable.setColumnReorderingAllowed(true);
 		filterTable.setContainerDataSource(con);
 
 		return filterTable;
 	}
-
-
 
 	/**
 	 * 处理页面数据部分
@@ -240,14 +231,14 @@ public class InventoryView extends CustomComponent implements BaseView {
 									|| dMap.get(cp) instanceof BigDecimal) {
 								cont.getContainerProperty(i, cp).setValue(new BigDecimal(dMap.get(cp).toString()));
 							} else if (dMap.get(cp) instanceof Timestamp) {
-								Date d=new Date(((Timestamp) dMap.get(cp)).getTime());
+								Date d = new Date(((Timestamp) dMap.get(cp)).getTime());
 								cont.getContainerProperty(i, cp).setValue(d);
 							} else if (dMap.get(cp) instanceof Date) {
 								cont.getContainerProperty(i, cp).setValue(dMap.get(cp));
 							} else {
 								cont.getContainerProperty(i, cp).setValue(dMap.get(cp).toString());
 							}
-							if("BUY_REF".equals(cp)){
+							if ("BUY_REF".equals(cp)) {
 								this.filterItems.add(dMap.get(cp).toString());
 							}
 						}

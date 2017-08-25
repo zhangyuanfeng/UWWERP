@@ -79,7 +79,7 @@ public class LCPanel extends CustomComponent {
 	private MenuBar statusMenuBar;
 	private TableExport tableExport;
 	private Item lcRole;
-	
+
 	private ErpPagedFilterTable<IndexedContainer> table;
 
 	public LCPanel(Item lcRole, LCView lcView) {
@@ -130,29 +130,26 @@ public class LCPanel extends CustomComponent {
 		mainLayout.addComponent(menuBar);
 
 		// 表格
-		table = buildPagedFilterTable();
+		String tableCode = "";
+		if (lcRole.getId().intValue() == ItemConstants.ITEM_LC_IMPORT)
+			tableCode = "cf2d7485-896f-11e7-8868-005056be5fdf";
+		else if (lcRole.getId().intValue() == ItemConstants.ITEM_LC_EXPORT)
+			tableCode = "d3d6f7f2-896f-11e7-8868-005056be5fdf";
+		table = buildPagedFilterTable(tableCode);
 		mainLayout.addComponent(table);
 		mainLayout.addComponent(table.createControls(new PagedFilterControlConfig()));
 		mainLayout.setExpandRatio(table, 1.0f);
-		
+
 		mainLayout.addComponent(buildActionLayout());
 	}
 
-	private ErpPagedFilterTable<IndexedContainer> buildPagedFilterTable() {
-		table = new ErpPagedFilterTable<IndexedContainer>();
+	private ErpPagedFilterTable<IndexedContainer> buildPagedFilterTable(String tableCode) {
+		table = context.getBean(ErpPagedFilterTable.class, tableCode);
 		table.setSizeFull();
 		table.setFilterBarVisible(true);
-		table.addStyleName("erp-table erp-table-striped");
 
-		table.setSelectable(true);
-		table.setImmediate(true);
-		table.setMultiSelect(true);
-
-		table.setRowHeaderMode(RowHeaderMode.INDEX);
-		table.setColumnReorderingAllowed(true);
-		table.setColumnCollapsingAllowed(true);
 		table.setFilterDecorator(new LCDecorator());
-		
+
 		SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
 		table.addGeneratedColumn("lcDate", new ColumnGenerator() {
 			@Override
@@ -165,8 +162,12 @@ public class LCPanel extends CustomComponent {
 				}
 			}
 		});
-		
-		table.addGeneratedColumn("price", new ColumnGenerator() { // or instead of "Action" you can add  ""
+
+		table.addGeneratedColumn("price", new ColumnGenerator() { // or instead
+																	// of
+																	// "Action"
+																	// you can
+																	// add ""
 			@Override
 			public Object generateCell(CustomTable source, Object itemId, Object columnId) {
 				LCResponse lc = (LCResponse) itemId;
@@ -174,8 +175,15 @@ public class LCPanel extends CustomComponent {
 
 			}
 		});
-		
-		table.addGeneratedColumn("quantity", new ColumnGenerator() { // or instead of "Action" you can add  ""
+
+		table.addGeneratedColumn("quantity", new ColumnGenerator() { // or
+																		// instead
+																		// of
+																		// "Action"
+																		// you
+																		// can
+																		// add
+																		// ""
 			@Override
 			public Object generateCell(CustomTable source, Object itemId, Object columnId) {
 				LCResponse lc = (LCResponse) itemId;
@@ -183,8 +191,12 @@ public class LCPanel extends CustomComponent {
 
 			}
 		});
-		
-		table.addGeneratedColumn("amount", new ColumnGenerator() { // or instead of "Action" you can add  ""
+
+		table.addGeneratedColumn("amount", new ColumnGenerator() { // or instead
+																	// of
+																	// "Action"
+																	// you can
+																	// add ""
 			@Override
 			public Object generateCell(CustomTable source, Object itemId, Object columnId) {
 				LCResponse lc = (LCResponse) itemId;
@@ -204,7 +216,7 @@ public class LCPanel extends CustomComponent {
 				}
 			}
 		});
-		
+
 		table.addGeneratedColumn("updateDate", new ColumnGenerator() {
 			@Override
 			public Object generateCell(CustomTable source, Object itemId, Object columnId) {
@@ -216,7 +228,7 @@ public class LCPanel extends CustomComponent {
 				}
 			}
 		});
-		
+
 		table.addGeneratedColumn("action", new ColumnGenerator() {
 
 			@Override
@@ -236,8 +248,9 @@ public class LCPanel extends CustomComponent {
 					UI.getCurrent().addWindow(browseLCWindow);
 				});
 				if (elementData.getStatus() != null) {
-					if (elementData.getStatus().getId() == ItemConstants.ITEM_LC_DRAFT||elementData.getStatus().getId() == ItemConstants.ITEM_LC_Rejected
-							||elementData.getStatus().getId() == ItemConstants.ITEM_LC_Approved) {
+					if (elementData.getStatus().getId() == ItemConstants.ITEM_LC_DRAFT
+							|| elementData.getStatus().getId() == ItemConstants.ITEM_LC_Rejected
+							|| elementData.getStatus().getId() == ItemConstants.ITEM_LC_Approved) {
 						Button EditBtn = new Button(StringConstants.EDIT);
 						horLayout.addComponents(EditBtn);
 						EditBtn.addStyleName("link erp-txt-blue");
@@ -248,13 +261,13 @@ public class LCPanel extends CustomComponent {
 							UI.getCurrent().addWindow(addLCWindow);
 						});
 					}
-					
-					//Query 历史流程审批
-					if(elementData.getStatus().getName().equals("Pending Approval")){
+
+					// Query 历史流程审批
+					if (elementData.getStatus().getName().equals("Pending Approval")) {
 						Button queryBtn = new Button("Query");
 						horLayout.addComponent(queryBtn);
 						queryBtn.addStyleName("link erp-txt-blue");
-						queryBtn.addClickListener((e)->{
+						queryBtn.addClickListener((e) -> {
 							List<HistoricProcessInstance> lcHistoricProcessInstances = historyService
 									.createHistoricProcessInstanceQuery()
 									// 流程定义名称
@@ -263,17 +276,15 @@ public class LCPanel extends CustomComponent {
 									.variableValueEquals("eventType", "LC")
 									// 数据主键
 									.variableValueEquals("eventId", lc.getLcId().toString()).list();
-							
-							for(HistoricProcessInstance historicProcessInstance : lcHistoricProcessInstances){
+
+							for (HistoricProcessInstance historicProcessInstance : lcHistoricProcessInstances) {
 								Window window = context.getBean(LogWindow.class, historicProcessInstance);
 								UI.getCurrent().addWindow(window);
 							}
-							
-							
+
 						});
 					}
-					
-					
+
 					if (elementData.getStatus().getId() == ItemConstants.ITEM_Bank_Issued) {
 						Button amendBtn = new Button(StringConstants.Amend);
 						amendBtn.addStyleName("link erp-txt-blue");
@@ -318,7 +329,7 @@ public class LCPanel extends CustomComponent {
 		if (lcRole.getId() == ItemConstants.ITEM_LC_IMPORT) {
 			table.setColumnHeader("beneficiary", StringConstants.Beneficiary);
 			table.setColumnHeader("counterCompanyCode", StringConstants.COUNTER_PARTY);
-		}else{
+		} else {
 			table.setColumnHeader("counterCompanyCode", StringConstants.Beneficiary);
 			table.setColumnHeader("beneficiary", StringConstants.COUNTER_PARTY);
 		}
@@ -338,46 +349,48 @@ public class LCPanel extends CustomComponent {
 		table.setColumnHeader("action", StringConstants.ACTION);
 
 		table.setVisibleColumns("lxStatus", "resourceRef", "contractRef", "lcNo", "lcDate", "beneficiary",
-				"counterCompanyCode", "commodity","settlementTimes", "price", "quantity", "amount", "issuingBank", "expiryDate",
-				"dueDate", "documentsPresentationDate", "finaceOperater", "group","keyinDate","updateDate", "action");
+				"counterCompanyCode", "commodity", "settlementTimes", "price", "quantity", "amount", "issuingBank",
+				"expiryDate", "dueDate", "documentsPresentationDate", "finaceOperater", "group", "keyinDate",
+				"updateDate", "action");
 		return table;
 	}
-	
+
 	/**
 	 * 导出按钮
+	 * 
 	 * @return
 	 */
 	private HorizontalLayout buildActionLayout() {
 		HorizontalLayout ActionLayout = new HorizontalLayout();
 		ActionLayout.addStyleName("erp-mb-15");
 		ActionLayout.setWidth("100%");
-		
+
 		Button export = new Button(StringConstants.Export);
 		ActionLayout.addComponent(export);
 		ActionLayout.setComponentAlignment(export, Alignment.MIDDLE_RIGHT);
 		export.addStyleName("erp-btn erp-primary erp-mr-5");
-		
+
 		tableExport = context.getBean(TableExport.class);
 		tableExport.initData("LC Report", table);
-		
+
 		FileDownloader xlsxDownloader = new FileDownloader(new StreamResource(tableExport, "LC_Report.xlsx"));
 		xlsxDownloader.extend(export);
-		
+
 		table.addValueChangeListener(e -> {
 			ActionLayout.removeAllComponents();
-			
+
 			Button exportBT = new Button(StringConstants.Export);
 			ActionLayout.addComponent(exportBT);
 			ActionLayout.setComponentAlignment(exportBT, Alignment.MIDDLE_RIGHT);
 			exportBT.addStyleName("erp-btn erp-primary erp-mr-5");
-			
+
 			tableExport.clear();
 			tableExport.initData("LC Report", table);
-			
+
 			FileDownloader downloader = new FileDownloader(new StreamResource(tableExport, "LC_Report.xlsx"));
 			downloader.extend(exportBT);
 		});
-		
+
 		return ActionLayout;
 	}
 

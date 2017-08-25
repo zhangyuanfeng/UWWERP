@@ -19,6 +19,7 @@ import com.bpt.entity.Letterofcredit;
 import com.bpt.service.ItemService;
 import com.bpt.service.LCSearchService;
 import com.bpt.service.LCService;
+import com.bpt.ui.component.ErpPagedFilterTable;
 import com.bpt.ui.view.finance.LC.EditLCWindow;
 import com.bpt.ui.view.finance.LC.LCFinanceRefresh;
 import com.bpt.ui.view.finance.LC.LCFinanceView;
@@ -75,8 +76,8 @@ public class LCSearch extends CustomComponent implements LCFinanceRefresh {
 	private MenuBar statusMenuBar;
 
 	private EditLCWindow editLCWindow;
-	
-	private PagedFilterTable<IndexedContainer> table;
+
+	private ErpPagedFilterTable<IndexedContainer> table;
 
 	public LCSearch(LCFinanceView lcFinanceView) {
 		this.lcFinanceView = lcFinanceView;
@@ -112,23 +113,15 @@ public class LCSearch extends CustomComponent implements LCFinanceRefresh {
 
 	}
 
-	private PagedFilterTable<IndexedContainer> buildPagedFilterTable() {
-		PagedFilterTable<IndexedContainer> table = new PagedFilterTable<IndexedContainer>();
+	private ErpPagedFilterTable<IndexedContainer> buildPagedFilterTable() {
+		ErpPagedFilterTable<IndexedContainer> table = context.getBean(ErpPagedFilterTable.class,
+				"53022d2a-896b-11e7-8868-005056be5fdf");
 		table.setSizeFull();
 		table.setFilterBarVisible(true);
-		table.addStyleName("erp-table erp-table-striped");
-
-		table.setSelectable(true);
-		table.setImmediate(true);
-		table.setMultiSelect(true);
-
-		table.setRowHeaderMode(RowHeaderMode.INDEX);
-		table.setColumnReorderingAllowed(true);
-		table.setColumnCollapsingAllowed(true);
+		
 		table.setFilterDecorator(new LCDecorator());
 		container = new BeanItemContainer<>(LCPendingUpdateResponse.class);
 		table.setContainerDataSource(container);
-		
 
 		// 控制标题
 		table.setColumnHeader("lcRef", StringConstants.LC_Reference);
@@ -186,7 +179,6 @@ public class LCSearch extends CustomComponent implements LCFinanceRefresh {
 		return table;
 	}
 
-
 	private CssLayout buildMenuBar() {
 
 		// 工具条布局
@@ -223,13 +215,13 @@ public class LCSearch extends CustomComponent implements LCFinanceRefresh {
 			for (MenuItem it : statusMenuBar.getItems()) {
 				it.setChecked(false);
 			}
-			
+
 			if (item.equals(lcPendingUpdateRequest.getStatus())) {
-				//取消选中的状态
+				// 取消选中的状态
 				selectedItem.setChecked(false);
 				lcPendingUpdateRequest.setStatus(null);
 			} else {
-				//按特定状态查询
+				// 按特定状态查询
 				selectedItem.setChecked(true);
 				lcPendingUpdateRequest.setStatus(item);
 			}
@@ -238,10 +230,10 @@ public class LCSearch extends CustomComponent implements LCFinanceRefresh {
 	}
 
 	private void refreshData(Item it) {
-		
+
 		container.removeAllItems();
-		
-		if(it==null){
+
+		if (it == null) {
 			lcPendingUpdateRequest.setStatus(itemService.findById(ItemConstants.ITEM_LC_Pending_Approval));
 			List<LCPendingUpdateResponse> lclist = lcSearchService.findLcPendingUpdateBysql(lcPendingUpdateRequest);
 			for (LCPendingUpdateResponse pendingLc : lclist) {
@@ -261,18 +253,17 @@ public class LCSearch extends CustomComponent implements LCFinanceRefresh {
 
 			lcPendingUpdateRequest.setStatus(itemService.findById(eu.getId(LCStatus.issued)));
 			container.addAll(lcSearchService.findLcPendingUpdateBysql(lcPendingUpdateRequest));
-			
+
 			lcPendingUpdateRequest.setStatus(itemService.findById(eu.getId(LCStatus.AmendSubmit)));
 			container.addAll(lcSearchService.findLcPendingUpdateBysql(lcPendingUpdateRequest));
-			
+
 			lcPendingUpdateRequest.setStatus(itemService.findById(eu.getId(LCStatus.recived)));
 			container.addAll(lcSearchService.findLcPendingUpdateBysql(lcPendingUpdateRequest));
-			
+
 			lcPendingUpdateRequest.setStatus(null);
 			return;
 		}
-		
-		
+
 		if (it.getId() == ItemConstants.ITEM_LC_Pending_Approval) {
 			lcPendingUpdateRequest.setStatus(itemService.findById(ItemConstants.ITEM_LC_Pending_Approval));
 			List<LCPendingUpdateResponse> lclist = lcSearchService.findLcPendingUpdateBysql(lcPendingUpdateRequest);
@@ -284,22 +275,22 @@ public class LCSearch extends CustomComponent implements LCFinanceRefresh {
 					container.addBean(pendingLc);
 				}
 			}
-		}else if(it.getId() == ItemConstants.ITEM_LC_Approved){
+		} else if (it.getId() == ItemConstants.ITEM_LC_Approved) {
 			lcPendingUpdateRequest.setStatus(itemService.findById(ItemConstants.ITEM_LC_Approved));
 			container.addAll(lcSearchService.findLcPendingUpdateBysql(lcPendingUpdateRequest));
-		}else if(it.getId() == ItemConstants.ITEM_LC_Submited){		
+		} else if (it.getId() == ItemConstants.ITEM_LC_Submited) {
 			lcPendingUpdateRequest.setStatus(itemService.findById(ItemConstants.ITEM_LC_Submited));
 			container.addAll(lcSearchService.findLcPendingUpdateBysql(lcPendingUpdateRequest));
-		}else if(it.getId() == eu.getId(LCStatus.issued)){
+		} else if (it.getId() == eu.getId(LCStatus.issued)) {
 			lcPendingUpdateRequest.setStatus(itemService.findById(eu.getId(LCStatus.issued)));
 			container.addAll(lcSearchService.findLcPendingUpdateBysql(lcPendingUpdateRequest));
-		}else if(it.getId() == eu.getId(LCStatus.AmendSubmit)){
+		} else if (it.getId() == eu.getId(LCStatus.AmendSubmit)) {
 			lcPendingUpdateRequest.setStatus(itemService.findById(eu.getId(LCStatus.AmendSubmit)));
 			container.addAll(lcSearchService.findLcPendingUpdateBysql(lcPendingUpdateRequest));
-		}else if(it.getId() == eu.getId(LCStatus.recived)){
+		} else if (it.getId() == eu.getId(LCStatus.recived)) {
 			lcPendingUpdateRequest.setStatus(itemService.findById(eu.getId(LCStatus.recived)));
 			container.addAll(lcSearchService.findLcPendingUpdateBysql(lcPendingUpdateRequest));
-		}else{
+		} else {
 			lcPendingUpdateRequest.setStatus(itemService.findById(ItemConstants.ITEM_LC_Approved));
 			container.addAll(lcSearchService.findLcPendingUpdateBysql(lcPendingUpdateRequest));
 
@@ -308,10 +299,10 @@ public class LCSearch extends CustomComponent implements LCFinanceRefresh {
 
 			lcPendingUpdateRequest.setStatus(itemService.findById(eu.getId(LCStatus.issued)));
 			container.addAll(lcSearchService.findLcPendingUpdateBysql(lcPendingUpdateRequest));
-			
+
 			lcPendingUpdateRequest.setStatus(itemService.findById(eu.getId(LCStatus.AmendSubmit)));
 			container.addAll(lcSearchService.findLcPendingUpdateBysql(lcPendingUpdateRequest));
-			
+
 			lcPendingUpdateRequest.setStatus(itemService.findById(eu.getId(LCStatus.recived)));
 			container.addAll(lcSearchService.findLcPendingUpdateBysql(lcPendingUpdateRequest));
 		}
@@ -323,6 +314,4 @@ public class LCSearch extends CustomComponent implements LCFinanceRefresh {
 		refreshData(lcPendingUpdateRequest.getStatus());
 	}
 
-
 }
-

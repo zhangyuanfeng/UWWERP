@@ -21,6 +21,7 @@ import com.bpt.entity.TrustReceipt;
 import com.bpt.service.ItemService;
 import com.bpt.service.TrustReceiptSearchService;
 import com.bpt.service.TrustReceiptService;
+import com.bpt.ui.component.ErpPagedFilterTable;
 import com.bpt.ui.component.MessageBox;
 import com.bpt.ui.view.finance.tr.TRDecorator;
 import com.bpt.ui.view.finance.tr.TrustReceiptView;
@@ -65,8 +66,8 @@ public class TrustReceiptSearch extends CustomComponent {
 
 	private TrustReceiptRequest trustReceiptRequest = new TrustReceiptRequest();
 
-	private PagedFilterTable<IndexedContainer> table;
-	
+	private ErpPagedFilterTable<IndexedContainer> table;
+
 	private DateField expireDateField;
 
 	public TrustReceiptSearch(Item trStatus, TrustReceiptView trView) {
@@ -102,26 +103,25 @@ public class TrustReceiptSearch extends CustomComponent {
 		setCompositionRoot(mainLayout);
 
 		// 表格
-		PagedFilterTable<IndexedContainer> table = buildPagedFilterTable();
+		String tableCode = "";
+		if (trustReceiptRequest.getStatus().getId().compareTo(ItemConstants.ITEM_TR_STATUS_SETTLED) == 0) {
+			tableCode = "fcc18aa9-896c-11e7-8868-005056be5fdf";
+		} else if (trustReceiptRequest.getStatus().getId().compareTo(ItemConstants.ITEM_TR_STATUS_ACTIVE) == 0) {
+			tableCode = "01469b05-896d-11e7-8868-005056be5fdf";
+		}
+
+		ErpPagedFilterTable<IndexedContainer> table = buildPagedFilterTable(tableCode);
 		mainLayout.addComponent(table);
 		mainLayout.setExpandRatio(table, 1.0f);
 
 	}
 
 	// 可过滤表格
-	private PagedFilterTable<IndexedContainer> buildPagedFilterTable() {
-		table = new PagedFilterTable<IndexedContainer>();
+	private ErpPagedFilterTable<IndexedContainer> buildPagedFilterTable(String tableCode) {
+		table = context.getBean(ErpPagedFilterTable.class, tableCode);
 		table.setSizeFull();
 		table.setFilterBarVisible(true);
-		table.addStyleName("erp-table erp-table-striped");
-
-		table.setSelectable(true);
-		table.setImmediate(true);
-		table.setMultiSelect(true);
-
-		table.setRowHeaderMode(RowHeaderMode.INDEX);
-		table.setColumnReorderingAllowed(true);
-		table.setColumnCollapsingAllowed(true);
+		
 
 		table.setFilterDecorator(new TRDecorator());
 
@@ -175,7 +175,8 @@ public class TrustReceiptSearch extends CustomComponent {
 				if (trustReceipt.getSettledAmt() != null) {
 					settled = trustReceipt.getSettledAmt();
 				}
-				BigDecimal settling = trustReceipt.getSettlingAmt() == null? trustReceipt.getAmount().subtract(trustReceipt.getSettledAmt() == null ? new BigDecimal("0") : trustReceipt.getSettledAmt())
+				BigDecimal settling = trustReceipt.getSettlingAmt() == null ? trustReceipt.getAmount().subtract(
+						trustReceipt.getSettledAmt() == null ? new BigDecimal("0") : trustReceipt.getSettledAmt())
 						: trustReceipt.getSettlingAmt();
 				BigDecimal total = trustReceipt.getAmount();
 				BigDecimal remainAmt = total.subtract(settled).subtract(settling);
@@ -193,11 +194,11 @@ public class TrustReceiptSearch extends CustomComponent {
 				DateField expireDateField = new DateField();
 				expireDateField.setDateFormat("yyyy-MM-dd");
 				expireDateField.setValue(trustReceipt.getExpireDate());
-				
+
 				expireDateField.addBlurListener((e) -> {
-					if(e.getSource() != null){
+					if (e.getSource() != null) {
 						String ep = e.getSource().toString();
-					    SimpleDateFormat df = new SimpleDateFormat ("EEE MMM dd HH:mm:ss Z yyyy", Locale.UK);
+						SimpleDateFormat df = new SimpleDateFormat("EEE MMM dd HH:mm:ss Z yyyy", Locale.UK);
 						try {
 							Date date = df.parse(ep);
 							trustReceipt.setExpireDate(date);
@@ -205,16 +206,14 @@ public class TrustReceiptSearch extends CustomComponent {
 							e1.printStackTrace();
 						}
 					}
-					
+
 				});
 
 				return expireDateField;
 			}
-			
+
 		});
-		
-		
-		
+
 		table.addGeneratedColumn("settlingAmt", new ColumnGenerator() {
 
 			@Override
@@ -228,7 +227,7 @@ public class TrustReceiptSearch extends CustomComponent {
 				textField.addTextChangeListener((e) -> {
 					if (!StringUtils.isEmpty(e.getText())) {
 						trustReceipt.setSettlingAmt(new BigDecimal(e.getText()));
-					}else{
+					} else {
 						trustReceipt.setSettlingAmt(null);
 					}
 					source.refreshRowCache();
@@ -242,52 +241,52 @@ public class TrustReceiptSearch extends CustomComponent {
 			@Override
 			public Object generateCell(CustomTable source, Object itemId, Object columnId) {
 				TrustReceiptResponse trustReceipt = (TrustReceiptResponse) itemId;
-				
+
 				HorizontalLayout horLayout = new HorizontalLayout();
-				
+
 				Button saveDateBtn = new Button("Save Date");
 				horLayout.addComponent(saveDateBtn);
 				saveDateBtn.addStyleName("link");
-				saveDateBtn.addClickListener((e) ->{
+				saveDateBtn.addClickListener((e) -> {
 					TrustReceipt tr = trustReceiptService.findById(trustReceipt.getJobNo());
 					SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
-					String expireDate = sdf.format(table.getItem(trustReceipt).getItemProperty("expireDate").getValue());
-					
+					String expireDate = sdf
+							.format(table.getItem(trustReceipt).getItemProperty("expireDate").getValue());
+
 					try {
 						Date da = sdf.parse(expireDate);
 						tr.setExpireDate(da);
 					} catch (Exception e1) {
 						e1.printStackTrace();
 					}
-					
+
 					trustReceiptService.save(tr);
 					NotificationUtil.success("Save successfully!");
-					
+
 				});
-				
+
 				Button saveBankAccountBtn = new Button("Edit BankAcount");
 				horLayout.addComponent(saveBankAccountBtn);
 				saveBankAccountBtn.addStyleName("link");
-				saveBankAccountBtn.addClickListener((e) ->{
-					
-					TrustReceipt tr = trustReceiptService.findById(trustReceipt.getJobNo());	
-					
+				saveBankAccountBtn.addClickListener((e) -> {
+
+					TrustReceipt tr = trustReceiptService.findById(trustReceipt.getJobNo());
+
 					Window window = context.getBean(EditBandAccountWindow.class, tr);
-					window.addCloseListener(new CloseListener() {						
+					window.addCloseListener(new CloseListener() {
 						@Override
 						public void windowClose(CloseEvent e) {
-							//刷新数据
+							// 刷新数据
 							trustReceipt.setBankName(tr.getBankAccount().getBank().getCompanyCode());
 							trustReceipt.setAccount(tr.getBankAccount().getAccountNo());
-							
+
 							table.refreshRowCache();
 						}
-					});	
+					});
 					UI.getCurrent().addWindow(window);
-					
+
 				});
-				
-				
+
 				Button editBtn = new Button("settle");
 				horLayout.addComponent(editBtn);
 				editBtn.addStyleName("link");
@@ -299,10 +298,11 @@ public class TrustReceiptSearch extends CustomComponent {
 				editBtn.addClickListener(e -> {
 
 					DecimalFormat decimalFormat = new DecimalFormat("###,###,##0.###");
-                    String input = decimalFormat.format(table.getItem(trustReceipt).getItemProperty("settlingAmt").getValue());
-                    try{
-                    	
-                        UI.getCurrent().addWindow(buildCommitMessageBox(trustReceipt,input));
+					String input = decimalFormat
+							.format(table.getItem(trustReceipt).getItemProperty("settlingAmt").getValue());
+					try {
+
+						UI.getCurrent().addWindow(buildCommitMessageBox(trustReceipt, input));
 
 					} catch (NumberFormatException nfe) {
 						NotificationUtil.errorRedCenter("Format Error : " + input);

@@ -18,6 +18,7 @@ import org.tepi.filtertable.paged.PagedFilterControlConfig;
 import org.tepi.filtertable.paged.PagedFilterTable;
 
 import com.bpt.service.ReportService;
+import com.bpt.ui.component.ErpPagedFilterTable;
 import com.bpt.ui.view.BaseView;
 import com.bpt.ui.view.report.ReportView;
 import com.bpt.ui.view.report.export.TableExport;
@@ -54,7 +55,7 @@ public class ResourceView extends CustomComponent implements BaseView {
 	@Autowired
 	private ApplicationContext context;
 
-	private PagedFilterTable<IndexedContainer> pagedFilterTable;
+	private ErpPagedFilterTable<IndexedContainer> pagedFilterTable;
 
 	/**
 	 * 列名
@@ -65,7 +66,7 @@ public class ResourceView extends CustomComponent implements BaseView {
 	 * 英文标题集合
 	 */
 	private Map<String, Object> headerEndatas = new LinkedHashMap<String, Object>();
-	
+
 	/**
 	 * 数据集合
 	 */
@@ -88,7 +89,7 @@ public class ResourceView extends CustomComponent implements BaseView {
 	 * 给过滤器传参
 	 */
 	private List<String> filterItems = new ArrayList<String>();
-	
+
 	private IndexedContainer cont;
 
 	@PostConstruct
@@ -96,7 +97,7 @@ public class ResourceView extends CustomComponent implements BaseView {
 		// 查询处理数据
 		ProcessingData(StringConstants.Resource_Report_Query);
 
-//		setLocale(new Locale("ENGLISH"));
+		// setLocale(new Locale("ENGLISH"));
 		VerticalLayout mainLayout = new VerticalLayout();
 		mainLayout.setMargin(new MarginInfo(true, false, false, false));
 		mainLayout.setSizeFull();
@@ -143,7 +144,7 @@ public class ResourceView extends CustomComponent implements BaseView {
 		tabsMap.put("P", BigDecimal.class.getName());
 		tabsMap.put("S", BigDecimal.class.getName());
 		tabsMap.put("H2O", BigDecimal.class.getName());
-		
+
 		headerEndatas.put("COST_CONTER", "Porfit Center");
 		headerEndatas.put("BUYER", "Sell To");
 		headerEndatas.put("SCTRREF", "Resource Ref.");
@@ -206,54 +207,46 @@ public class ResourceView extends CustomComponent implements BaseView {
 		return ActionLayout;
 	}
 
-	private PagedFilterTable<IndexedContainer> buildPagedFilterTable() {
-		PagedFilterTable<IndexedContainer> filterTable = new PagedFilterTable<IndexedContainer>();
+	private ErpPagedFilterTable<IndexedContainer> buildPagedFilterTable() {
+		ErpPagedFilterTable<IndexedContainer> filterTable = context.getBean(ErpPagedFilterTable.class,
+				"ef55934d-8978-11e7-8868-005056be5fdf");
 		Container con = buildContainer();
 		filterTable.setSizeFull();
-		filterTable.addStyleName("erp-table erp-table-striped");
-//		filterTable.setFilterDecorator(new ResourceFilterDecorator());
+		// filterTable.setFilterDecorator(new ResourceFilterDecorator());
 		ResourceFilterGenerator rfg = new ResourceFilterGenerator();
 		rfg.setFilterItems(filterItems);
 		filterTable.setFilterGenerator(rfg);
 
 		filterTable.setFilterBarVisible(true);
 
-		filterTable.setSelectable(true);
-		filterTable.setImmediate(true);
-		filterTable.setMultiSelect(true);
-
-		filterTable.setRowHeaderMode(RowHeaderMode.INDEX);
-		filterTable.setColumnReorderingAllowed(true);
-		filterTable.setColumnCollapsingAllowed(true);
-
 		filterTable.setContainerDataSource(con);
-				
+
 		Iterator<?> iter = tabsMap.entrySet().iterator();
 		while (iter.hasNext()) {
 			Map.Entry entry = (Map.Entry) iter.next();
 			Object key = entry.getKey();
 			Object val = entry.getValue();
-			
-			if(headerEndatas.get(key.toString())!=null)
+
+			if (headerEndatas.get(key.toString()) != null)
 				filterTable.setColumnHeader(key.toString(), headerEndatas.get(key.toString()).toString());
 
 		}
-		//格式化ISSUE_DATE日期
+		// 格式化ISSUE_DATE日期
 		SimpleDateFormat formatter = new SimpleDateFormat("yyyy-MM-dd");
 		filterTable.addGeneratedColumn("ISSUE_DATE", new ColumnGenerator() {
 			@Override
 			public Object generateCell(CustomTable source, Object itemId, Object columnId) {
-				
-				Object d=cont.getContainerProperty(itemId, columnId).getValue();
-				if(d!=null){
+
+				Object d = cont.getContainerProperty(itemId, columnId).getValue();
+				if (d != null) {
 					Date elementData = (Date) d;
 					return formatter.format(elementData);
-				}else{
+				} else {
 					return "";
 				}
 			}
 		});
-		
+
 		return filterTable;
 	}
 
@@ -281,7 +274,7 @@ public class ResourceView extends CustomComponent implements BaseView {
 			}
 			tabs.add(key.toString());
 		}
-		List<Object> tempMap=new ArrayList<Object>();
+		List<Object> tempMap = new ArrayList<Object>();
 		if (datas != null && datas.size() > 0) {
 			int i = 0;
 			for (Map<String, Object> dMap : datas) {
@@ -289,14 +282,14 @@ public class ResourceView extends CustomComponent implements BaseView {
 				for (Map<String, Object> eMap : elementDatas) {
 					if (dMap.get("ID").equals(eMap.get("ID"))) {
 						dMap.putAll(eMap);
-						//removeList(elementDatas, eMap);
+						// removeList(elementDatas, eMap);
 						break;
 					}
 				}
 				// 遍历BUYTOSELL数据
 				for (Map<String, Object> eMap : sellDatas) {
 					if (dMap.get("ID").equals(eMap.get("s_cpidTocsid"))) {
-						if(tempMap.contains(dMap.get("ID"))){
+						if (tempMap.contains(dMap.get("ID"))) {
 							dMap.put("IMPORT_QTY", null);
 						}
 						dMap.putAll(eMap);
@@ -328,7 +321,7 @@ public class ResourceView extends CustomComponent implements BaseView {
 							} else {
 								cont.getContainerProperty(i, cp).setValue(dMap.get(cp).toString());
 							}
-							if("SCTRREF".equals(cp)){
+							if ("SCTRREF".equals(cp)) {
 								this.filterItems.add(dMap.get(cp).toString());
 							}
 						}

@@ -14,6 +14,7 @@ import org.tepi.filtertable.paged.PagedFilterTable;
 import com.bpt.entity.NoticeDebet;
 import com.bpt.service.NoticeDebetSearchService;
 import com.bpt.service.NoticeDebetService;
+import com.bpt.ui.component.ErpPagedFilterTable;
 import com.bpt.ui.component.MessageBox;
 import com.bpt.ui.view.physical.noticeofdebet.AddNoticeDebetWindow;
 import com.bpt.ui.view.physical.noticeofdebet.BrowseNoicedebetWindow;
@@ -94,7 +95,7 @@ public class NoticeDebetSearch extends CustomComponent {
 		mainLayout.addComponent(menuBar);
 
 		// 表格
-		PagedFilterTable<IndexedContainer> table = buildPagedFilterTable();
+		ErpPagedFilterTable<IndexedContainer> table = buildPagedFilterTable();
 		mainLayout.addComponent(table);
 		mainLayout.setExpandRatio(table, 1.0f);
 	}
@@ -112,19 +113,11 @@ public class NoticeDebetSearch extends CustomComponent {
 		return mainLayout;
 	}
 
-	private PagedFilterTable<IndexedContainer> buildPagedFilterTable() {
-		PagedFilterTable<IndexedContainer> table = new PagedFilterTable<IndexedContainer>();
+	private ErpPagedFilterTable<IndexedContainer> buildPagedFilterTable() {
+		ErpPagedFilterTable<IndexedContainer> table = context.getBean(ErpPagedFilterTable.class,
+				"546c099b-8976-11e7-8868-005056be5fdf");
 		table.setSizeFull();
 		table.setFilterBarVisible(true);
-		table.addStyleName("erp-table erp-table-striped");
-
-		table.setSelectable(true);
-		table.setImmediate(true);
-		table.setMultiSelect(true);
-
-		table.setRowHeaderMode(RowHeaderMode.INDEX);
-		table.setColumnReorderingAllowed(true);
-		table.setColumnCollapsingAllowed(true);
 
 		table.setFilterDecorator(new NoticeDebetDecorator());
 
@@ -177,7 +170,7 @@ public class NoticeDebetSearch extends CustomComponent {
 						};
 					});
 					box.setNoBtnEvent(new ClickListener() {
-						
+
 						@Override
 						public void buttonClick(ClickEvent event) {
 							box.close();

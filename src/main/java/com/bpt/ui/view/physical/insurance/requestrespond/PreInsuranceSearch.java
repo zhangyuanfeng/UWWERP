@@ -13,6 +13,7 @@ import org.tepi.filtertable.paged.PagedFilterTable;
 import com.bpt.entity.PreInsurance;
 import com.bpt.service.PreInsuranceSearchService;
 import com.bpt.service.PreInsuranceService;
+import com.bpt.ui.component.ErpPagedFilterTable;
 import com.bpt.ui.component.MessageBox;
 import com.bpt.ui.view.physical.Contract.Invoice.search.InvoiceRequestWindow;
 import com.bpt.ui.view.physical.Contract.Payment.PaymentDecorator;
@@ -49,7 +50,7 @@ public class PreInsuranceSearch extends CustomComponent {
 	private BeanItemContainer<PreInsuranceResponse> container;
 	private PreInsuranceRequest preInsuranceRequest = new PreInsuranceRequest();
 	
-	private PagedFilterTable<IndexedContainer> table;
+	private ErpPagedFilterTable<IndexedContainer> table;
 
 	@PostConstruct
 	private void init() {
@@ -82,24 +83,16 @@ public class PreInsuranceSearch extends CustomComponent {
 		btnLayout.addComponents(searchBtn);
 
 		// 表格
-		PagedFilterTable<IndexedContainer> table = buildPagedFilterTable();
+		ErpPagedFilterTable<IndexedContainer> table = buildPagedFilterTable();
 		mainLayout.addComponent(table);
 		mainLayout.setExpandRatio(table, 1.0f);
 	}
 
-	private PagedFilterTable<IndexedContainer> buildPagedFilterTable() {
-		table = new PagedFilterTable<IndexedContainer>();
+	private ErpPagedFilterTable<IndexedContainer> buildPagedFilterTable() {
+		table =context.getBean(ErpPagedFilterTable.class,"245c1a6c-8971-11e7-8868-005056be5fdf");
 		table.setSizeFull();
 		table.setFilterBarVisible(true);
-		table.addStyleName("erp-table erp-table-striped");
-
-		table.setSelectable(true);
-		table.setImmediate(true);
-		table.setMultiSelect(true);
-
-		table.setRowHeaderMode(RowHeaderMode.INDEX);
-		table.setColumnReorderingAllowed(true);
-		table.setColumnCollapsingAllowed(true);
+		
 		table.setFilterDecorator(new PaymentDecorator());
 
 		table.addGeneratedColumn("action", new ColumnGenerator() {

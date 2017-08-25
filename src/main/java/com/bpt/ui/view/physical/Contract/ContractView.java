@@ -21,6 +21,7 @@ import com.bpt.service.ContractStatusService;
 import com.bpt.service.ContractresourcePriceService;
 import com.bpt.service.ContractresourceService;
 import com.bpt.service.ResourcePriceQPService;
+import com.bpt.ui.component.ErpPagedFilterTable;
 import com.bpt.ui.component.MessageBox;
 import com.bpt.ui.view.BaseView;
 import com.bpt.ui.view.physical.PhysicalView;
@@ -97,7 +98,7 @@ public class ContractView extends CustomComponent implements BaseView {
 
 	private TableExport tableExport;
 
-	private PagedFilterTable<IndexedContainer> pagedFilterTable;
+	private ErpPagedFilterTable<IndexedContainer> pagedFilterTable;
 
 	public ContractView(@Autowired ApplicationContext context) {
 		this.context = context;
@@ -147,18 +148,18 @@ public class ContractView extends CustomComponent implements BaseView {
 			window.initData(contractRespond);
 			UI.getCurrent().addWindow(window);
 		});
-		
+
 		addContractBtn.addClickListener((e) -> {
 			UI.getCurrent().getNavigator().navigateTo(ContractDetailAddView.CONTRACT_ADD);
 		});
 	}
 
-	private PagedFilterTable<IndexedContainer> buildPagedFilterTable() {
-		PagedFilterTable<IndexedContainer> filterTable = new PagedFilterTable<IndexedContainer>();
+	private ErpPagedFilterTable<IndexedContainer> buildPagedFilterTable() {
+		ErpPagedFilterTable<IndexedContainer> filterTable = context.getBean(ErpPagedFilterTable.class,
+				"b42904f3-8970-11e7-8868-005056be5fdf");
 		filterTable.setWidth("100%");
 		filterTable.setSizeFull();
 		filterTable.setFilterBarVisible(true);
-		filterTable.addStyleName("erp-table erp-table-striped");
 
 		filterTable.addItemClickListener(new ItemClickListener() {
 
@@ -176,13 +177,6 @@ public class ContractView extends CustomComponent implements BaseView {
 			}
 		});
 
-		filterTable.setSelectable(true);
-		filterTable.setImmediate(true);
-		filterTable.setMultiSelect(true);
-
-		filterTable.setRowHeaderMode(RowHeaderMode.INDEX);
-		filterTable.setColumnReorderingAllowed(true);
-		filterTable.setColumnCollapsingAllowed(true);
 		filterTable.setFilterDecorator(new PaymentDecorator());
 
 		List<ContractRespond> respondOfferList = contractRequest.queryContract(contractRespond);
@@ -276,16 +270,16 @@ public class ContractView extends CustomComponent implements BaseView {
 				HorizontalLayout horLayout = new HorizontalLayout();
 
 				/*
-				Button BrowseBtn = new Button("Browse");
-				horLayout.addComponent(BrowseBtn);
-				BrowseBtn.addStyleName("link erp-txt-blue");
-				BrowseBtn.addClickListener(e -> {
-					BrowContractDetailWindow window = context.getBean(BrowContractDetailWindow.class);
-					window.initBrowseData(contractService.findByContractId(contractRespond.getContractRef()));
-					window.setWidth("1200px");
-					UI.getCurrent().addWindow(window);
-				});
-				*/
+				 * Button BrowseBtn = new Button("Browse");
+				 * horLayout.addComponent(BrowseBtn);
+				 * BrowseBtn.addStyleName("link erp-txt-blue");
+				 * BrowseBtn.addClickListener(e -> { BrowContractDetailWindow
+				 * window = context.getBean(BrowContractDetailWindow.class);
+				 * window.initBrowseData(contractService.findByContractId(
+				 * contractRespond.getContractRef()));
+				 * window.setWidth("1200px"); UI.getCurrent().addWindow(window);
+				 * });
+				 */
 
 				if (contractRespond.getStatusId() == ItemConstants.CONTRACT_STATUS_ContractConfirmed
 						|| contractRespond.getStatusId() == ItemConstants.CONTRACT_STATUS_ContractSigned
@@ -327,7 +321,6 @@ public class ContractView extends CustomComponent implements BaseView {
 								// 数据主键
 								.variableValueEquals("eventId", contractRespond.getContractId().toString()).list();
 
-						
 						List<HistoricProcessInstance> contractRGLHistoricProcessInstances = historyService
 								.createHistoricProcessInstanceQuery()
 								// 流程定义名称
@@ -336,14 +329,14 @@ public class ContractView extends CustomComponent implements BaseView {
 								.variableValueEquals("eventType", "Contract")
 								// 数据主键
 								.variableValueEquals("eventId", contractRespond.getContractId().toString()).list();
-						
-						if(contractHistoricProcessInstances.size()>0){
-							for(HistoricProcessInstance historicProcessInstance : contractHistoricProcessInstances){
+
+						if (contractHistoricProcessInstances.size() > 0) {
+							for (HistoricProcessInstance historicProcessInstance : contractHistoricProcessInstances) {
 								Window window = context.getBean(LogWindow.class, historicProcessInstance);
 								UI.getCurrent().addWindow(window);
 							}
-						}else{		
-							for(HistoricProcessInstance historicProcessInstance : contractRGLHistoricProcessInstances){
+						} else {
+							for (HistoricProcessInstance historicProcessInstance : contractRGLHistoricProcessInstances) {
 								Window window = context.getBean(LogWindow.class, historicProcessInstance);
 								UI.getCurrent().addWindow(window);
 							}
@@ -705,7 +698,7 @@ public class ContractView extends CustomComponent implements BaseView {
 		searchBtn = new Button("Set Condition");
 		searchBtn.setIcon(FontAwesome.SEARCH);
 		searchBtn.addStyleName("erp-btn erp-primary erp-pull-right");
-		mainLayout.addComponent(searchBtn);	
+		mainLayout.addComponent(searchBtn);
 
 		return mainLayout;
 	}

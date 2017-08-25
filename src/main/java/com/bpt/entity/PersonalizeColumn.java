@@ -15,22 +15,22 @@ import javax.persistence.Table;
 public class PersonalizeColumn {
 
 	@Id
-	@GeneratedValue(strategy = GenerationType.IDENTITY)
-	private String uuid;
+	@GeneratedValue(strategy = GenerationType.AUTO)
+	private Integer id;
 
 	@Column(name = "name")
 	private String name;
 
 	@ManyToOne(fetch = FetchType.EAGER)
-	@JoinColumn(name = "personalize_table_uuid")
+	@JoinColumn(name = "personalize_table_id")
 	private PersonalizeTable personalizeTable;
 
-	public String getUuid() {
-		return uuid;
+	public Integer getId() {
+		return id;
 	}
 
-	public void setUuid(String uuid) {
-		this.uuid = uuid;
+	public void setId(Integer id) {
+		this.id = id;
 	}
 
 	public String getName() {

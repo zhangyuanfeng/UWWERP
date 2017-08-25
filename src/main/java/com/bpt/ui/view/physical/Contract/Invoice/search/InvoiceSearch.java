@@ -134,7 +134,12 @@ public class InvoiceSearch extends CustomComponent {
 		mainLayout.addComponent(menuBar);
 
 		// 表格
-		table = buildPagedFilterTable();
+		String tableCode = "";
+		if(invoiceRequest.getRole().getId().intValue() == ItemConstants.ITEM_ROLE_BUYER)
+			tableCode = "8c5db480-896f-11e7-8868-005056be5fdf";
+		else if(invoiceRequest.getRole().getId().intValue() == ItemConstants.ITEM_ROLE_SELLER)
+			tableCode = "906d3492-896f-11e7-8868-005056be5fdf";
+		table = buildPagedFilterTable(tableCode);
 		mainLayout.addComponent(table);
 		mainLayout.addComponent(table.createControls(new PagedFilterControlConfig()));
 		mainLayout.setExpandRatio(table, 1.0f);
@@ -142,11 +147,11 @@ public class InvoiceSearch extends CustomComponent {
 		mainLayout.addComponent(buildActionLayout());
 	}
 
-	private ErpPagedFilterTable<IndexedContainer> buildPagedFilterTable() {
-		table = new ErpPagedFilterTable<IndexedContainer>();
+	private ErpPagedFilterTable<IndexedContainer> buildPagedFilterTable(String tableCode) {
+		table = context.getBean(ErpPagedFilterTable.class, tableCode);
 		table.setSizeFull();
 		table.setFilterBarVisible(true);
-		table.addStyleName("erp-table erp-table-striped");
+		
 		
 		//双击事件
 		table.addItemClickListener(new ItemClickListener() {
@@ -164,13 +169,7 @@ public class InvoiceSearch extends CustomComponent {
 			}
 		});
 
-		table.setSelectable(true);
-		table.setImmediate(true);
-		table.setMultiSelect(true);
-
-		table.setRowHeaderMode(RowHeaderMode.INDEX);
-		table.setColumnReorderingAllowed(true);
-		table.setColumnCollapsingAllowed(true);
+		
 		table.setFilterDecorator(new PaymentDecorator());
 		
 		SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");

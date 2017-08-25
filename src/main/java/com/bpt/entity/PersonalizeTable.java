@@ -1,6 +1,5 @@
 package com.bpt.entity;
 
-import javax.persistence.Column;
 import javax.persistence.Entity;
 import javax.persistence.GeneratedValue;
 import javax.persistence.GenerationType;
@@ -8,30 +7,29 @@ import javax.persistence.Id;
 import javax.persistence.Table;
 
 @Entity
-@Table(name="personalize_table")
+@Table(name = "personalize_table")
 public class PersonalizeTable {
-	
+
 	@Id
-	@GeneratedValue(strategy = GenerationType.IDENTITY)
-	private String uuid;
-	
-	@Column(name = "name")
-	private String name;
+	@GeneratedValue(strategy = GenerationType.AUTO)
+	private Integer id;
 
-	public String getUuid() {
-		return uuid;
+	private String code;
+
+	public Integer getId() {
+		return id;
 	}
 
-	public void setUuid(String uuid) {
-		this.uuid = uuid;
+	public void setId(Integer id) {
+		this.id = id;
 	}
 
-	public String getName() {
-		return name;
+	public String getCode() {
+		return code;
 	}
 
-	public void setName(String name) {
-		this.name = name;
+	public void setCode(String code) {
+		this.code = code;
 	}
-		
+
 }

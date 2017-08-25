@@ -17,6 +17,7 @@ import org.tepi.filtertable.paged.PagedFilterControlConfig;
 import org.tepi.filtertable.paged.PagedFilterTable;
 
 import com.bpt.service.ReportService;
+import com.bpt.ui.component.ErpPagedFilterTable;
 import com.bpt.ui.view.BaseView;
 import com.bpt.ui.view.report.ReportView;
 import com.bpt.ui.view.report.export.TableExport;
@@ -44,19 +45,19 @@ import com.vaadin.ui.themes.Reindeer;
 @SuppressWarnings("serial")
 @UIScope
 @SpringView(name = WeeklySummaryView.WEEKLY_SUMMARY_VIEW)
-public class WeeklySummaryView extends CustomComponent implements BaseView{
+public class WeeklySummaryView extends CustomComponent implements BaseView {
 	public final static String WEEKLY_SUMMARY_VIEW = "WeeklySummaryView";
 
 	@Autowired
 	private ReportService reportService;
 	@Autowired
 	private ApplicationContext context;
-	
-	private PagedFilterTable<IndexedContainer> pagedFilterTableBuy;
-	private PagedFilterTable<IndexedContainer> pagedFilterTableSell;
-	
-	private Map<String,Object> tabsBuy=new LinkedHashMap<String,Object>();
-	private Map<String,Object> tabsSell=new LinkedHashMap<String,Object>();
+
+	private ErpPagedFilterTable<IndexedContainer> pagedFilterTableBuy;
+	private ErpPagedFilterTable<IndexedContainer> pagedFilterTableSell;
+
+	private Map<String, Object> tabsBuy = new LinkedHashMap<String, Object>();
+	private Map<String, Object> tabsSell = new LinkedHashMap<String, Object>();
 
 	/**
 	 * Buy数据集合
@@ -66,7 +67,7 @@ public class WeeklySummaryView extends CustomComponent implements BaseView{
 	 * Sell数据集合
 	 */
 	private List<Map<String, Object>> datasSell = null;
-	
+
 	private TablesExport tablesExport;
 
 	@PostConstruct
@@ -84,11 +85,11 @@ public class WeeklySummaryView extends CustomComponent implements BaseView{
 		mainLayout.addComponent(ts);
 		mainLayout.setExpandRatio(ts, 1);
 
-		ts.addTab(buildPagedTableTab(datasBuy,tabsBuy, "Buy"), "WeeklySummaryBuy Report");
-		ts.addTab(buildPagedTableTab(datasSell,tabsSell, "Sell"), "WeeklySummarySell Report");
-		
+		ts.addTab(buildPagedTableTab(datasBuy, tabsBuy, "Buy"), "WeeklySummaryBuy Report");
+		ts.addTab(buildPagedTableTab(datasSell, tabsSell, "Sell"), "WeeklySummarySell Report");
+
 		mainLayout.addComponent(buildActionLayout());
-		
+
 		// setContent(mainLayout);
 		setSizeFull();
 		setCompositionRoot(mainLayout);
@@ -111,6 +112,7 @@ public class WeeklySummaryView extends CustomComponent implements BaseView{
 		tabsBuy.put("IMPORT_QTY", BigDecimal.class.getName());
 		tabsBuy.put("CONTRACT_MAN", String.class.getName());
 	}
+
 	/**
 	 * 查询和处理Sell数据
 	 */
@@ -133,14 +135,20 @@ public class WeeklySummaryView extends CustomComponent implements BaseView{
 	 * 
 	 * @return
 	 */
-	private Component buildPagedTableTab(List<Map<String,Object>> datas,Map<String,Object> tabs, String type) {
+	private Component buildPagedTableTab(List<Map<String, Object>> datas, Map<String, Object> tabs, String type) {
 		/* Create FilterTable */
-		PagedFilterTable<IndexedContainer> pagedFilterTable = buildPagedFilterTable(datas,tabs);
+		String tableCode = "";
+		if (!type.equals("Sell"))
+			tableCode = "7baf4942-8977-11e7-8868-005056be5fdf";
+		else
+			tableCode = "7f3dc91d-8977-11e7-8868-005056be5fdf";
+
+		ErpPagedFilterTable<IndexedContainer> pagedFilterTable = buildPagedFilterTable(datas, tabs, tableCode);
 		if (!type.equals("Sell"))
 			pagedFilterTableBuy = pagedFilterTable;
 		else
 			pagedFilterTableSell = pagedFilterTable;
-		
+
 		final VerticalLayout mainLayout = new VerticalLayout();
 		mainLayout.setSpacing(true);
 		mainLayout.setMargin(true);
@@ -150,106 +158,100 @@ public class WeeklySummaryView extends CustomComponent implements BaseView{
 		// mainLayout.addComponent(buildButtons(pagedFilterTable));
 		return mainLayout;
 	}
-	
+
 	/**
 	 * 导出按钮
+	 * 
 	 * @return
 	 */
 	private HorizontalLayout buildActionLayout() {
 		HorizontalLayout ActionLayout = new HorizontalLayout();
 		ActionLayout.addStyleName("erp-mb-15");
 		ActionLayout.setWidth("100%");
-		
+
 		Button export = new Button(StringConstants.Export);
 		ActionLayout.addComponent(export);
 		ActionLayout.setComponentAlignment(export, Alignment.MIDDLE_RIGHT);
 		export.addStyleName("erp-btn erp-primary erp-mr-5");
-		
+
 		List<String> tableNames = new ArrayList<>();
 		tableNames.add("WeeklySummaryBuy Report");
 		tableNames.add("WeeklySummarySell Report");
-		
-		List<PagedFilterTable<IndexedContainer>> pagedFilterTables= new ArrayList<>();
+
+		List<ErpPagedFilterTable<IndexedContainer>> pagedFilterTables = new ArrayList<>();
 		pagedFilterTables.add(pagedFilterTableBuy);
 		pagedFilterTables.add(pagedFilterTableSell);
-		
+
 		tablesExport = context.getBean(TableExport.class);
 		tablesExport.initData(tableNames, pagedFilterTables);
-		
-		FileDownloader xlsxDownloader = new FileDownloader(new StreamResource(tablesExport, "WeeklySummary_Report.xlsx"));
+
+		FileDownloader xlsxDownloader = new FileDownloader(
+				new StreamResource(tablesExport, "WeeklySummary_Report.xlsx"));
 		xlsxDownloader.extend(export);
-		
+
 		pagedFilterTableBuy.addValueChangeListener(e -> {
 			ActionLayout.removeAllComponents();
-			
+
 			Button exportBT = new Button(StringConstants.Export);
 			ActionLayout.addComponent(exportBT);
 			ActionLayout.setComponentAlignment(exportBT, Alignment.MIDDLE_RIGHT);
 			exportBT.addStyleName("erp-btn erp-primary erp-mr-5");
-			
+
 			List<String> names = new ArrayList<>();
 			tableNames.add("WeeklySummaryBuy Report");
 			tableNames.add("WeeklySummarySell Report");
-			
-			List<PagedFilterTable<IndexedContainer>> tables= new ArrayList<>();
+
+			List<ErpPagedFilterTable<IndexedContainer>> tables = new ArrayList<>();
 			tables.add(pagedFilterTableBuy);
 			tables.add(pagedFilterTableSell);
-			
+
 			tablesExport.clear();
 			tablesExport.initData(names, tables);
-			
-			FileDownloader downloader = new FileDownloader(new StreamResource(tablesExport, "WeeklySummary_Report.xlsx"));
+
+			FileDownloader downloader = new FileDownloader(
+					new StreamResource(tablesExport, "WeeklySummary_Report.xlsx"));
 			downloader.extend(exportBT);
 		});
-		
+
 		pagedFilterTableSell.addValueChangeListener(e -> {
 			ActionLayout.removeAllComponents();
-			
+
 			Button exportBT = new Button(StringConstants.Export);
 			ActionLayout.addComponent(exportBT);
 			ActionLayout.setComponentAlignment(exportBT, Alignment.MIDDLE_RIGHT);
 			exportBT.addStyleName("erp-btn erp-primary erp-mr-5");
-			
+
 			List<String> names = new ArrayList<>();
 			tableNames.add("WeeklySummaryBuy Report");
 			tableNames.add("WeeklySummarySell Report");
-			
-			List<PagedFilterTable<IndexedContainer>> tables= new ArrayList<>();
+
+			List<ErpPagedFilterTable<IndexedContainer>> tables = new ArrayList<>();
 			tables.add(pagedFilterTableBuy);
 			tables.add(pagedFilterTableSell);
-			
+
 			tablesExport.clear();
 			tablesExport.initData(names, tables);
-			
-			FileDownloader downloader = new FileDownloader(new StreamResource(tablesExport, "WeeklySummary_Report.xlsx"));
+
+			FileDownloader downloader = new FileDownloader(
+					new StreamResource(tablesExport, "WeeklySummary_Report.xlsx"));
 			downloader.extend(exportBT);
 		});
-		
+
 		return ActionLayout;
 	}
 
-	private PagedFilterTable<IndexedContainer> buildPagedFilterTable(List<Map<String,Object>> datas,Map<String,Object> tabs) {
-		PagedFilterTable<IndexedContainer> filterTable = new PagedFilterTable<IndexedContainer>();
-		filterTable.addStyleName("erp-table erp-table-striped");
+	private ErpPagedFilterTable<IndexedContainer> buildPagedFilterTable(List<Map<String, Object>> datas,
+			Map<String, Object> tabs, String tableCode) {
+		ErpPagedFilterTable<IndexedContainer> filterTable = context.getBean(ErpPagedFilterTable.class, tableCode);
+		
 		filterTable.setSizeFull();
 		filterTable.setFilterBarVisible(true);
 
-		filterTable.setSelectable(true);
-		filterTable.setImmediate(true);
-		filterTable.setMultiSelect(true);
-
-		filterTable.setRowHeaderMode(RowHeaderMode.INDEX);
-
-		filterTable.setColumnCollapsingAllowed(true);
-
-
-		filterTable.setColumnReorderingAllowed(true);
-		filterTable.setContainerDataSource(buildContainer(datas,tabs));
+		
+		filterTable.setContainerDataSource(buildContainer(datas, tabs));
 
 		return filterTable;
 	}
-
-
 
 	/**
 	 * 处理页面数据部分
@@ -257,17 +259,17 @@ public class WeeklySummaryView extends CustomComponent implements BaseView{
 	 * @return
 	 */
 	@SuppressWarnings("unchecked")
-	private Container buildContainer(List<Map<String,Object>> datas,Map<String,Object> tabsMap) {
+	private Container buildContainer(List<Map<String, Object>> datas, Map<String, Object> tabsMap) {
 		IndexedContainer cont = new IndexedContainer();
-		//列名List
-		List<String> tabs=new ArrayList<String>();
-		//处理列名Map
+		// 列名List
+		List<String> tabs = new ArrayList<String>();
+		// 处理列名Map
 		Iterator<?> iter = tabsMap.entrySet().iterator();
 		while (iter.hasNext()) {
 			Map.Entry entry = (Map.Entry) iter.next();
 			Object key = entry.getKey();
 			Object val = entry.getValue();
-			//给列名赋值
+			// 给列名赋值
 			try {
 				cont.addContainerProperty(key.toString(), Class.forName(val.toString()), null);
 			} catch (ClassNotFoundException e) {
@@ -282,10 +284,11 @@ public class WeeklySummaryView extends CustomComponent implements BaseView{
 				if (tabs != null && tabs.size() > 0) {
 					for (String cp : tabs) {
 						if (dMap.get(cp) != null) {
-							if (dMap.get(cp) instanceof Long || dMap.get(cp) instanceof Double|| dMap.get(cp) instanceof BigDecimal) {
+							if (dMap.get(cp) instanceof Long || dMap.get(cp) instanceof Double
+									|| dMap.get(cp) instanceof BigDecimal) {
 								cont.getContainerProperty(i, cp).setValue(new BigDecimal(dMap.get(cp).toString()));
 							} else if (dMap.get(cp) instanceof Timestamp) {
-								Date d=new Date(((Timestamp) dMap.get(cp)).getTime());
+								Date d = new Date(((Timestamp) dMap.get(cp)).getTime());
 								cont.getContainerProperty(i, cp).setValue(d);
 							} else if (dMap.get(cp) instanceof Date) {
 								cont.getContainerProperty(i, cp).setValue(dMap.get(cp));
@@ -298,7 +301,7 @@ public class WeeklySummaryView extends CustomComponent implements BaseView{
 				i++;
 			}
 		}
-		
+
 		return cont;
 	}
 
