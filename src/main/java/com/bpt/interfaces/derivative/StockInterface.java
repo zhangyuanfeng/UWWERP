@@ -1,12 +1,7 @@
-package com.bpt.interfaces;
+package com.bpt.interfaces.derivative;
 
-import java.io.BufferedReader;
 import java.io.File;
 import java.io.FileFilter;
-import java.io.FileInputStream;
-import java.io.FileNotFoundException;
-import java.io.IOException;
-import java.io.InputStreamReader;
 import java.math.BigDecimal;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
@@ -41,6 +36,7 @@ import com.bpt.service.ItemService;
 import com.bpt.util.ERPException;
 import com.bpt.util.ObjectUtils;
 import com.bpt.util.StringUtils;
+import com.bpt.util.analysis.CSVAnalysis;
 import com.constant.ItemEnum;
 import com.constant.ItemGroupConst;
 import com.constant.StringConstants;
@@ -65,10 +61,7 @@ public class StockInterface {
 	@Autowired
 	private DerivativeStockBalanceDetailService stockBalanceDetailService;
 	
-	public void readData() {
-		Item directory = ItemEnum.getInstance().STOCK_FOLDER.getItem();
-		String path = directory.getDescription();
-		
+	public void readData(String path) {
 		File dir = new File(path);
 		if (!dir.exists() || !dir.isDirectory()) {
 			throw new ERPException(path + " 非有效路径.");
@@ -179,13 +172,16 @@ public class StockInterface {
 			csv = file;
 		}
 
-		String msg = analyzeCSV(csv, account, balanceTitle, balanceProperty, balanceDetailTitle, balanceDetailProperty);
+		String msg = "";
 		
 		try {
-			msg = analyzeCSV(file, account, balanceTitle, balanceProperty, balanceDetailTitle, balanceDetailProperty);
+			msg = analyzeCSV(csv, account, balanceTitle, balanceProperty, balanceDetailTitle, balanceDetailProperty);
 		} catch (Exception e) {
 			e.printStackTrace();
 		}
+		
+		if (StringUtils.isTrimEmpty(msg))
+			return "";
 
 		return prefix + msg;
 	}
@@ -196,60 +192,20 @@ public class StockInterface {
 					throws Exception  {
 		List<String[]> list = new ArrayList<>();
 		
-		BufferedReader reader = null;
 		try {
-			reader = new BufferedReader(new InputStreamReader(new FileInputStream(csv), "GBK"));
+			CSVAnalysis analysis = new CSVAnalysis();
+			analysis.process(csv);
 			
-			String line = null;
-			 while((line = reader.readLine()) != null){
-				 if (StringUtils.isTrimEmpty(line))
-					 continue;
-				 
-				 line = lineForamt(line);
-				 list.add(line.split(","));
-			 }
-			 
-			 reader.close();
-		} catch (FileNotFoundException e) {
+			list = analysis.getList();
+
+		} catch (Exception e) {
 			e.printStackTrace();
-		} catch (IOException e) {
-			e.printStackTrace();
-		} finally {
-			if (reader != null) {
-				reader.close();
-			}
 		}
 		
 		if (ObjectUtils.isEmpty(list))
 			return "解析失败.";
 		
 		return analyzeList(list, account, balanceTitle, balanceProperty, balanceDetailTitle, balanceDetailProperty);
-	}
-	
-	private String lineForamt(String line) {
-		List<String> list = new ArrayList<>();
-		
-		line = line.trim().replace("\\t$", "").replaceAll("\\t", ",");
-		
-		Matcher matcher = Pattern.compile("\\=\"[^\\=\"]+\"").matcher(line);
-		while (matcher.find()) {
-			list.add(matcher.group().replaceAll("[\\=\"]", "").replaceAll("\\s+", ""));
-		}
-		
-		String[] arr = line.split("\\=\"[^\\=\"]+\"");
-		
-		if (list.size() > 0) {
-			StringBuffer value = new StringBuffer();
-			
-			for (int i = 0; i < arr.length; i ++) {
-				value.append(arr[i])
-				.append(i < list.size() ? list.get(i) : "");
-			}
-			
-			return value.toString();
-		}
-		
-		return line;
 	}
 	
 	private String analyzeList(List<String[]> list, DerivativeAccount account, 
@@ -270,7 +226,7 @@ public class StockInterface {
 			
 			if (columnMapB == null) {
 				columnMapB = buildColumnMap(arr, balanceTitle, balanceProperty);
-				if (columnMapB != null) {
+				if (columnMapB != null && columnMapB.size() > 1) {
 					rowB = rowNum;
 					continue ;
 				}
@@ -278,7 +234,7 @@ public class StockInterface {
 			
 			if (columnMapBD == null) {
 				columnMapBD = buildColumnMap(arr, balanceDetailTitle, balanceDetailProperty);
-				if (columnMapBD != null) {
+				if (columnMapBD != null && columnMapBD.size() > 1) {
 					rowBD = rowNum;
 					continue ;
 				}
@@ -344,7 +300,7 @@ public class StockInterface {
 						continue;
 					}
 					if (StringUtils.isTrimEmpty(tmp.getProductName())) {
-						msg.append("Row " + i + ":证券代码 is empty. ");
+						msg.append("Row " + i + ":证券名称 is empty. ");
 						continue;
 					}
 					
@@ -488,6 +444,8 @@ public class StockInterface {
 
 			if (excelColumn.get("isNeed").equals("Y") && totalAmount == null) {
 				prompt = excelColumn.get("name") + " can not be empty.";
+				if (!StringUtils.isTrimEmpty(criteria) && !criteria.matches("^[-+]?\\d+(.\\d*)?$"))
+					prompt = excelColumn.get("name") + "[" + criteria + "] format is not supported.";
 			}
 			break;
 		case "cashAmount":
@@ -501,6 +459,8 @@ public class StockInterface {
 
 			if (excelColumn.get("isNeed").equals("Y") && cashAmount == null) {
 				prompt = excelColumn.get("name") + " can not be empty.";
+				if (!StringUtils.isTrimEmpty(criteria) && !criteria.matches("^[-+]?\\d+(.\\d*)?$"))
+					prompt = excelColumn.get("name") + "[" + criteria + "] format is not supported.";
 			}
 			break;
 		case "stockAmount":
@@ -514,6 +474,8 @@ public class StockInterface {
 
 			if (excelColumn.get("isNeed").equals("Y") && stockAmount == null) {
 				prompt = excelColumn.get("name") + " can not be empty.";
+				if (!StringUtils.isTrimEmpty(criteria) && !criteria.matches("^[-+]?\\d+(.\\d*)?$"))
+					prompt = excelColumn.get("name") + "[" + criteria + "] format is not supported.";
 			}
 			break;
 		case "unrealProfitAmount":
@@ -527,6 +489,8 @@ public class StockInterface {
 
 			if (excelColumn.get("isNeed").equals("Y") && unrealProfitAmount == null) {
 				prompt = excelColumn.get("name") + " can not be empty.";
+				if (!StringUtils.isTrimEmpty(criteria) && !criteria.matches("^[-+]?\\d+(.\\d*)?$"))
+					prompt = excelColumn.get("name") + "[" + criteria + "] format is not supported.";
 			}
 			break;
 		default:
@@ -626,6 +590,8 @@ public class StockInterface {
 
 			if (excelColumn.get("isNeed").equals("Y") && lot == null) {
 				prompt = excelColumn.get("name") + " can not be empty.";
+				if (!StringUtils.isTrimEmpty(criteria) && !criteria.matches("^[-+]?\\d+$"))
+					prompt = excelColumn.get("name") + "[" + criteria + "] format is not supported.";
 			}
 			break;
 		case "profitAmount":
@@ -639,6 +605,8 @@ public class StockInterface {
 
 			if (excelColumn.get("isNeed").equals("Y") && profitAmount == null) {
 				prompt = excelColumn.get("name") + " can not be empty.";
+				if (!StringUtils.isTrimEmpty(criteria) && !criteria.matches("^[-+]?\\d+(.\\d*)?$"))
+					prompt = excelColumn.get("name") + "[" + criteria + "] format is not supported.";
 			}
 			break;
 		case "profitPercent":
@@ -652,6 +620,8 @@ public class StockInterface {
 
 			if (excelColumn.get("isNeed").equals("Y") && profitPercent == null) {
 				prompt = excelColumn.get("name") + " can not be empty.";
+				if (!StringUtils.isTrimEmpty(criteria) && !criteria.matches("^[-+]?\\d+(.\\d*)?$"))
+					prompt = excelColumn.get("name") + "[" + criteria + "] format is not supported.";
 			}
 			break;
 		case "marketAmount":
@@ -665,6 +635,8 @@ public class StockInterface {
 
 			if (excelColumn.get("isNeed").equals("Y") && marketAmount == null) {
 				prompt = excelColumn.get("name") + " can not be empty.";
+				if (!StringUtils.isTrimEmpty(criteria) && !criteria.matches("^[-+]?\\d+(.\\d*)?$"))
+					prompt = excelColumn.get("name") + "[" + criteria + "] format is not supported.";
 			}
 			break;
 		case "marketPrice":
@@ -678,19 +650,23 @@ public class StockInterface {
 
 			if (excelColumn.get("isNeed").equals("Y") && marketPrice == null) {
 				prompt = excelColumn.get("name") + " can not be empty.";
+				if (!StringUtils.isTrimEmpty(criteria) && !criteria.matches("^[-+]?\\d+(.\\d*)?$"))
+					prompt = excelColumn.get("name") + "[" + criteria + "] format is not supported.";
 			}
 			break;
 		case "costPrice":
 			BigDecimal costPrice = null;
 
 			if (criteria.matches("^[-+]?\\d+(.\\d*)?$")) {
-				marketPrice = new BigDecimal(criteria);
+				costPrice = new BigDecimal(criteria);
 
 				stockBalanceDetail.setCostPrice(costPrice);
 			}
 
 			if (excelColumn.get("isNeed").equals("Y") && costPrice == null) {
 				prompt = excelColumn.get("name") + " can not be empty.";
+				if (!StringUtils.isTrimEmpty(criteria) && !criteria.matches("^[-+]?\\d+(.\\d*)?$"))
+					prompt = excelColumn.get("name") + "[" + criteria + "] format is not supported.";
 			}
 			break;
 		default:
@@ -728,12 +704,12 @@ public class StockInterface {
 		switch (excelColumn.get("name")) {
 		case "productName":
 			Matcher mP = Pattern.compile("\\s+").matcher(criteria);
-			String productName = mP.replaceAll(" ");
+			String productName = mP.replaceAll("");
 			stockBalanceDetail.setProductName(productName);
 			break;
 		case "exchangeName":
 			Matcher mE = Pattern.compile("\\s+").matcher(criteria);
-			String exchangeName = mE.replaceAll(" ");
+			String exchangeName = mE.replaceAll("");
 			stockBalanceDetail.setExchangeName(exchangeName);
 			break;
 		default:

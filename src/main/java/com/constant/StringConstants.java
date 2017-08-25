@@ -1502,4 +1502,7 @@ public class StringConstants {
 	
 	// 股票资金文件
 	public static final String Stock_File_Name = "资金股份";
+	// 每日股票交易记录
+	public static final String Transaction_File_Name = "当日成交";
+	public static final String Transaction_Hong_Kong = "港股";
 }

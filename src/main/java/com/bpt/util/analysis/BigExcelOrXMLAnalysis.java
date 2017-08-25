@@ -1,4 +1,4 @@
-package com.bpt.util;
+package com.bpt.util.analysis;
 
 import java.io.ByteArrayOutputStream;
 import java.io.InputStream;
@@ -31,7 +31,7 @@ public class BigExcelOrXMLAnalysis extends DefaultHandler {
 	
 	private final static Logger logger = LoggerFactory.getLogger(BigExcelOrXMLAnalysis.class);
 	
-	List<List<String>> list = new ArrayList<>();
+	private List<List<String>> list = new ArrayList<>();
 
 	public List<List<String>> getList() {
 		return list;

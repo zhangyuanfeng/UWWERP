@@ -12,7 +12,9 @@ import com.bpt.activiti.delegate.ContractRemindServiceDelegate;
 import com.bpt.entity.Item;
 import com.bpt.entity.TSISwap;
 import com.bpt.interfaces.SinaInterface;
-import com.bpt.interfaces.StockInterface;
+import com.bpt.interfaces.derivative.BalanceInterface;
+import com.bpt.interfaces.derivative.StockInterface;
+import com.bpt.interfaces.derivative.TransactionInterface;
 import com.bpt.ui.view.excel.tsiSwap.analyze.TsiSwapLocalExcel;
 import com.bpt.util.StringUtils;
 import com.constant.ItemEnum;
@@ -31,6 +33,10 @@ public class ScheduleServoce {
 	private ContractresourceService contractresourceService;
 	@Autowired
 	private StockInterface stockInterface;
+	@Autowired
+	private TransactionInterface transactionInterface;
+	@Autowired
+	private BalanceInterface balanceInterface;
 
 	private final Logger logger = LoggerFactory.getLogger(ScheduleServoce.class);
 	private TSISwapService tsiSwapTmpService;
@@ -103,11 +109,22 @@ public class ScheduleServoce {
 	}
 	
 	// 股票资金
-	// @Scheduled(cron = "0 */2 * * * ?")
-	@Scheduled(cron = "0 0 17 * * ?")
+	@Scheduled(cron = "0 */2 * * * ?")
+	// @Scheduled(cron = "0 0 17 * * ?")
 	public void derivativeStockBalance() throws Exception {
+		Item directory = ItemEnum.getInstance().STOCK_FOLDER.getItem();
+		String path = directory.getDescription();
+		
 		logger.info("StockInterface...start");
-		stockInterface.readData();
+		stockInterface.readData(path);
 		logger.info("StockInterface...end");
+		
+//		logger.info("TransactionInterface...start");
+//		transactionInterface.readData(path);
+//		logger.info("TransactionInterface...end");
+		
+//		logger.info("BalanceInterface...start");
+//		balanceInterface.readData(path);
+//		logger.info("BalanceInterface...end");
 	}
 }
