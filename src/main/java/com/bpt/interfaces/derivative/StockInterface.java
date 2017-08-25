@@ -130,8 +130,6 @@ public class StockInterface {
 			public boolean accept(File file) {
 				if ((file.getName().endsWith(".xls")
 						|| file.getName().endsWith(".csv")
-//						|| file.getName().endsWith(".xlsx") 
-//						|| file.getName().endsWith(".xlsm")
 						) && file.getName().indexOf(StringConstants.Stock_File_Name) != -1) {
 					return true;
 				}
@@ -245,7 +243,7 @@ public class StockInterface {
 		}
 		
 		if (rowB == -1 && rowBD == -1)
-			return "空数据";
+			return "解析数据空.";
 
 		// 可用的最后一行
 		int lastRowNum = list.size();
@@ -370,7 +368,7 @@ public class StockInterface {
 		Iterator<Entry<String, HashMap<String, String>>> iterator = property.entrySet().iterator();
 		while (iterator.hasNext()) {
 			Entry<String, HashMap<String, String>> entry = iterator.next();
-			
+
 			tmp = entry.getValue();
 			
 			if (tmp.get("isNeed").equals("Y") && !has.contains(entry.getKey())) {

@@ -30,10 +30,14 @@ public class CSVAnalysis {
 		if (!csv.exists() || !csv.isFile())
 			return ;
 		
-		if (!csv.getName().toLowerCase().endsWith(".csv"))
+		if (!csv.getName().toLowerCase().endsWith(".csv") && !csv.getName().toLowerCase().endsWith(".txt"))
 			return ;
 		
-		logger.info("CSVAnalysis.processOneSheet("+ csv.getAbsolutePath() +")...start");
+		String suffix = "csv";
+		if (csv.getName().toLowerCase().endsWith(".txt"))
+			suffix = "txt";
+		
+		logger.info("CSVAnalysis.process("+ csv.getAbsolutePath() +")...start");
 		BufferedReader reader = null;
 		try {
 			reader = new BufferedReader(new InputStreamReader(new FileInputStream(csv), "GBK"));
@@ -43,7 +47,7 @@ public class CSVAnalysis {
 				 if (StringUtils.isTrimEmpty(line))
 					 continue;
 				 
-				 String[] arr = lineForamt(line);
+				 String[] arr = lineForamt(line, suffix);
 				 if (arr != null)
 					 list.add(arr);
 			 }
@@ -59,26 +63,39 @@ public class CSVAnalysis {
 			}
 		}
 		
-		logger.info("CSVAnalysis.processOneSheet("+ csv.getAbsolutePath() +")...end");
+		logger.info("CSVAnalysis.process("+ csv.getAbsolutePath() +")...end");
 	}
 	
-	private String[] lineForamt(String line) {
+	private String[] lineForamt(String line, String suffix) {
 		Matcher m = Pattern.compile("\\t$").matcher(line);
 		line = m.replaceAll("");
 		
-		String[] arr = line.split("\\t");
+		String[] arr = null;
+		if (suffix.equals("txt")) {
+			
+			m = Pattern.compile("\\|$").matcher(line.trim());
+			line = m.replaceAll("");
+			
+			m = Pattern.compile("^\\|").matcher(line.trim());
+			line = m.replaceAll("");
+			
+			arr = line.split("\\|");
+		} else {
+			arr = line.split("\\t");
+		}
 		
 		if (arr.length == 0) 
 			return null;
 		
 		for (int i = 0; i < arr.length; i ++) {
-			String tmp = arr[i];
-			
-			m = Pattern.compile("^[\\=\"]+").matcher(tmp);
-			tmp = m.replaceAll("");
-			
-			m = Pattern.compile("\"+$").matcher(tmp);
-			tmp = m.replaceAll("");
+			String tmp = arr[i].trim();
+			if (!tmp.equals("")) {
+				m = Pattern.compile("^[\\=\"]+").matcher(tmp);
+				tmp = m.replaceAll("");
+				
+				m = Pattern.compile("\"+$").matcher(tmp);
+				tmp = m.replaceAll("");
+			}
 			
 			arr[i] = tmp;
 		}

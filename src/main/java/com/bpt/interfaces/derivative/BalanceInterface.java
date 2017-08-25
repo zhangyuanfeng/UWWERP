@@ -290,7 +290,7 @@ public class BalanceInterface {
 		}
 		
 		if (row == -1)
-			return "空数据";
+			return "解析数据空.";
 
 		StringBuffer msg = new StringBuffer();
 		

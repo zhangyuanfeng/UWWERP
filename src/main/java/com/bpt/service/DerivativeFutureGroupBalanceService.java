@@ -18,13 +18,13 @@ public class DerivativeFutureGroupBalanceService {
 	
 	public DerivativeFutureGroupBalance save(DerivativeFutureGroupBalance FutureGroupBalance) {
 		if (FutureGroupBalance == null || FutureGroupBalance.getTradeDate() == null 
-				|| FutureGroupBalance.getProduct() == null)
+				|| FutureGroupBalance.getFutureGroup() == null)
 			return null;
 		
 		SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
 		
-		DerivativeFutureGroupBalance tmp = derivativeFutureGroupBalanceRepository.findByTradeDateAndProduct(
-				sdf.format(FutureGroupBalance.getTradeDate()), FutureGroupBalance.getProduct());
+		DerivativeFutureGroupBalance tmp = derivativeFutureGroupBalanceRepository.findByTradeDateAndFutureGroup(
+				sdf.format(FutureGroupBalance.getTradeDate()), FutureGroupBalance.getFutureGroup());
 		
 		if (tmp != null) {
 			FutureGroupBalance.setId(tmp.getId());

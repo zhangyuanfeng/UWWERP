@@ -29,7 +29,7 @@ public class DerivativeFutureGroupBalanceHistory implements BaseEntityHistory{
 	private Date tradeDate;
 	
 	@JoinColumn(name = "future_group")
-	private Integer productId;
+	private Integer futureGroupId;
 	
 	@Column(name = "total_gross_profit")
 	private BigDecimal totalGrossProfit;
@@ -47,7 +47,7 @@ public class DerivativeFutureGroupBalanceHistory implements BaseEntityHistory{
 	private BigDecimal todaycost;
 
 	@Column(name = "derivative_future_group_balance_id")
-	private Integer futureGroupId;
+	private Integer futureGroupBalanceId;
 
 	private Integer version;
 
@@ -76,12 +76,12 @@ public class DerivativeFutureGroupBalanceHistory implements BaseEntityHistory{
 		this.tradeDate = tradeDate;
 	}
 
-	public Integer getProductId() {
-		return productId;
+	public Integer getFutureGroupBalanceId() {
+		return futureGroupBalanceId;
 	}
 
-	public void setProductId(Integer productId) {
-		this.productId = productId;
+	public void setFutureGroupBalanceId(Integer futureGroupBalanceId) {
+		this.futureGroupBalanceId = futureGroupBalanceId;
 	}
 
 	public BigDecimal getTotalGrossProfit() {
@@ -168,15 +168,15 @@ public class DerivativeFutureGroupBalanceHistory implements BaseEntityHistory{
 	public void paste(Object obj) {
 		DerivativeFutureGroupBalance futureGroupBalance = (DerivativeFutureGroupBalance) obj;
 		this.tradeDate = futureGroupBalance.getTradeDate();
-		if (futureGroupBalance.getProduct() != null) {
-			this.productId = futureGroupBalance.getProduct().getId();
-		} else {
-			this.productId = null;
-		}
+		if (futureGroupBalance.getFutureGroup() != null)
+			this.futureGroupBalanceId = futureGroupBalance.getFutureGroup().getId().intValue();
+		else
+			this.futureGroupBalanceId = null;
 		this.totalGrossProfit = futureGroupBalance.getTodayGrossProfit();
 		this.totalCost = futureGroupBalance.getTodaycost();
 		this.totalNetProfit = futureGroupBalance.getTotalNetProfit();
 		this.todayGrossProfit = futureGroupBalance.getTodayGrossProfit();
 		this.todaycost = futureGroupBalance.getTodaycost();
+		this.futureGroupBalanceId = futureGroupBalance.getId();
 	}
 }

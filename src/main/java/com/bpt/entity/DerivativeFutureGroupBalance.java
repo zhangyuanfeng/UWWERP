@@ -16,7 +16,6 @@ import javax.persistence.NamedQuery;
 import javax.persistence.Table;
 import javax.persistence.Temporal;
 import javax.persistence.TemporalType;
-import javax.persistence.Transient;
 
 /**
  * The persistent class for the derivative_product database table.
@@ -32,9 +31,8 @@ public class DerivativeFutureGroupBalance implements Serializable {
 	@Column(name = "trade_date")
 	private Date tradeDate;
 	
-	@ManyToOne(fetch = FetchType.EAGER)
-	@JoinColumn(name = "future_group")
-	private DerivativeProduct product;
+	@Column(name = "future_group")
+	private Item futureGroup;
 	
 	@Column(name = "total_gross_profit")
 	private BigDecimal totalGrossProfit;
@@ -63,12 +61,12 @@ public class DerivativeFutureGroupBalance implements Serializable {
 		this.tradeDate = tradeDate;
 	}
 
-	public DerivativeProduct getProduct() {
-		return product;
+	public Item getFutureGroup() {
+		return futureGroup;
 	}
 
-	public void setProduct(DerivativeProduct product) {
-		this.product = product;
+	public void setFutureGroup(Item futureGroup) {
+		this.futureGroup = futureGroup;
 	}
 
 	public BigDecimal getTotalGrossProfit() {

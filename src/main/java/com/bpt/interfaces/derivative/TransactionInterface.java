@@ -267,7 +267,7 @@ public class TransactionInterface {
 		}
 		
 		if (row == -1)
-			return "空数据";
+			return "解析数据空.";
 
 		Item currency = ItemEnum.getInstance().CURRENCY_TYPE_CNY.getItem();
 		
@@ -382,6 +382,9 @@ public class TransactionInterface {
 		Iterator<Entry<String, HashMap<String, String>>> iterator = property.entrySet().iterator();
 		while (iterator.hasNext()) {
 			Entry<String, HashMap<String, String>> entry = iterator.next();
+			
+			if (entry.getKey().equals("positionType")) 
+				continue;
 			
 			tmp = entry.getValue();
 			
