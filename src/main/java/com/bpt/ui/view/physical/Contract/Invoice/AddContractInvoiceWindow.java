@@ -576,7 +576,7 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 			
 			if(contractInvoice.getCounterpartyId().getCompanyName().equals("RGL")||
 					contractInvoice.getCounterpartyId().getCompanyName().equals("RYL")||
-					contractInvoice.getCounterpartyId().getCompanyName().equals("SPRING CENTURY")){
+					contractInvoice.getCounterpartyId().getCompanyName().equals("Spring Cent")){
 				Item invoiceStatus = new Item();
 				invoiceStatus.setId(ItemConstants.ITEM_INVOICE_APPROVED);
 				contractInvoice.setInvoiceStatusId(invoiceStatus);

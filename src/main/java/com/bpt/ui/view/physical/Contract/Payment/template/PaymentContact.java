@@ -271,25 +271,21 @@ public class PaymentContact {
         		cpresourceList.add(resource);
         		resourceRefSet.add(resource.getResourceRef());
         	}
-        	
-        	List<LcResourceMapping> mapList = lcResourceService.findByResource(contractresource);
-        	for (LcResourceMapping map : mapList) {
-        		if (map.getLetterofcredit() == null)
-        			continue;
-        		
-        		Letterofcredit letterofcredit = map.getLetterofcredit();
-        		if (letterofcredit.getStatus() != null
-        				&& letterofcredit.getStatus().getId() == ItemConstants.ITEM_Bank_Issued) {
-            		if (!StringUtils.isTrimEmpty(letterofcredit.getLcReference())) {
-            			lcNO.append(letterofcredit.getLcReference()).append("/");
-            		}
-            		
-            		if (letterofcredit.getIssueBank() != null) {
-            			bankName.append(letterofcredit.getIssueBank().getCompanyName()).append("/");
-            		}
-        		}
-        	}
         }
+       
+    		
+    	Letterofcredit letterofcredit = contractPayment.getLc();
+    	if (letterofcredit!=null&&letterofcredit.getStatus() != null
+    				&& letterofcredit.getStatus().getId() == ItemConstants.ITEM_Bank_Issued) {
+        		if (!StringUtils.isTrimEmpty(letterofcredit.getLcReference())) {
+        			lcNO.append(letterofcredit.getLcReference()).append("/");
+        		}
+        		
+        		if (letterofcredit.getIssueBank() != null) {
+        			bankName.append(letterofcredit.getIssueBank().getCompanyName()).append("/");
+        	}
+    	}
+    
         
         deleteChar(shipName);
         deleteChar(resourceRef);
@@ -328,7 +324,7 @@ public class PaymentContact {
                 		if (map.getLetterofcredit() == null) 
                 			continue;
                 		
-                		Letterofcredit letterofcredit = map.getLetterofcredit();
+                		letterofcredit = map.getLetterofcredit();
                 		if (letterofcredit.getStatus() != null
                 				&& (letterofcredit.getStatus().getId() == ItemConstants.ITEM_LC_Approved
                 				|| letterofcredit.getStatus().getId() == ItemConstants.ITEM_Bank_Issued
@@ -414,11 +410,7 @@ public class PaymentContact {
                 .variableValueEquals("eventId", contractPayment.getId().toString()).list();
         
         if (ObjectUtils.isEmpty(historicProcessInstances)) {
-        	// 信用证号
-            contractPaymentMap.put("${LCNO}", "");
-            // 开证行
-            contractPaymentMap.put("${BankName}", "");
-        	
+ 	
         	historicProcessInstances = historyService
                     .createHistoricProcessInstanceQuery()
                     // 流程定义名称
@@ -494,9 +486,12 @@ public class PaymentContact {
              contractPaymentMap.put("${MOBillMgrApproveTime}", contractPaymentMap.get("${RiskDeptMgrApproveTime}"));
              contractPaymentMap.put("${MOBillMgrApproveResult}", contractPaymentMap.get("${RiskDeptMgrApproveResult}"));
              contractPaymentMap.put("${MOBillMgrApproveComment}", contractPaymentMap.get("${RiskDeptMgrApproveComment}"));
-        }
-        
-        if (contractPaymentMap.get("${MOBillMgrApproveOperator}") == null) {
+        }else if (contractPaymentMap.get("${MOAssistantApproveOperator}") != null) {
+       	 contractPaymentMap.put("${MOBillMgrApproveOperator}", contractPaymentMap.get("${MOAssistantApproveOperator}"));
+         contractPaymentMap.put("${MOBillMgrApproveTime}", contractPaymentMap.get("${MOAssistantApproveTime}"));
+         contractPaymentMap.put("${MOBillMgrApproveResult}", contractPaymentMap.get("${MOAssistantApproveResult}"));
+         contractPaymentMap.put("${MOBillMgrApproveComment}", contractPaymentMap.get("${MOAssistantApproveComment}"));
+        }else if (contractPaymentMap.get("${MOBillMgrApproveOperator}") == null) {
             contractPaymentMap.put("${MOBillMgrApproveOperator}", "");
             contractPaymentMap.put("${MOBillMgrApproveTime}", "");
             contractPaymentMap.put("${MOBillMgrApproveResult}", "");
@@ -508,9 +503,7 @@ public class PaymentContact {
              contractPaymentMap.put("${MOMgrApproveTime}", contractPaymentMap.get("${BizDeptMgrApproveTime}"));
              contractPaymentMap.put("${MOMgrApproveResult}", contractPaymentMap.get("${BizDeptMgrApproveResult}"));
              contractPaymentMap.put("${MOMgrApproveComment}", contractPaymentMap.get("${MOBillMgrApproveComment}"));
-        }
-        
-        if (contractPaymentMap.get("${MOMgrApproveOperator}") == null) {
+        }else if (contractPaymentMap.get("${MOMgrApproveOperator}") == null) {
             contractPaymentMap.put("${MOMgrApproveOperator}", "");
             contractPaymentMap.put("${MOMgrApproveTime}", "");
             contractPaymentMap.put("${MOMgrApproveResult}", "");
