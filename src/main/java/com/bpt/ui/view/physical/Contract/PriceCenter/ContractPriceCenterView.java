@@ -1349,8 +1349,8 @@ public class ContractPriceCenterView extends CustomComponent {
 				String uomType = crPrice.getUomType() == null ? "" : crPrice.getUomType().getName();
 				Integer precision = crPrice.getPrecision() == null ? 0 : crPrice.getPrecision();
 
-				BigDecimal unitValue = expressionCalculateService.getMKTPrice(crPrice, parameterPeriod);
-
+				//BigDecimal unitValue = expressionCalculateService.getMKTPrice(crPrice, parameterPeriod);
+				BigDecimal unitValue = new BigDecimal(0);
 				BigDecimal price = new BigDecimal(0);
 				if (unitValue != null)
 					price = unitValue.setScale(precision, BigDecimal.ROUND_HALF_UP);

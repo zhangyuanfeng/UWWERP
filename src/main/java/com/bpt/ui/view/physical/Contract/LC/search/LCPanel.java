@@ -412,6 +412,7 @@ public class LCPanel extends CustomComponent {
 				statusList.add(itemService.findById(eu.getId(LCStatus.Draft)));
 				statusList.add(itemService.findById(eu.getId(LCStatus.recived)));
 				statusList.add(itemService.findById(eu.getId(LCStatus.issued)));
+				statusList.add(itemService.findById(eu.getId(LCStatus.Submit)));
 				statusList.add(itemService.findById(eu.getId(LCStatus.AmendSubmit)));
 				statusList.add(itemService.findById(eu.getId(LCStatus.Expired)));
 				statusList.add(itemService.findById(eu.getId(LCStatus.Cancel)));

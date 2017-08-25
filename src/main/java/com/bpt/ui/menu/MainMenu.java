@@ -23,6 +23,7 @@ import com.bpt.ui.event.LogoutEvent;
 import com.bpt.ui.event.UpdateUserEvent;
 import com.bpt.ui.menu.user.UpdateUserWindow;
 import com.bpt.ui.view.ViewType;
+import com.bpt.ui.view.company.CompanyTypeView;
 import com.bpt.ui.view.finance.FinanceView;
 import com.bpt.ui.view.physical.PhysicalType;
 import com.bpt.ui.view.user.UserMemberView;
@@ -277,6 +278,7 @@ public final class MainMenu extends CustomComponent {
 
 		boolean displayFinance = false;
 		boolean displayOrganization=false;
+		boolean displayCompany=false;
 		// 左侧Finance栏只有在 PSU财务部 Team的人登陆以后才可以看到
 		List<UserMemeber> list = userMemeberService.findByUser(getCurrentUser());
 		if (!ObjectUtils.isEmpty(list)) {
@@ -290,6 +292,9 @@ public final class MainMenu extends CustomComponent {
 					if(!StringUtils.isTrimEmpty(team.getName()) && team.getName().startsWith("系统管理")){
 						displayOrganization=true;
 					}
+					if (!StringUtils.isTrimEmpty(team.getName()) && team.getName().indexOf(StringConstants.COMPANY_EDIT_TEAM) != -1) {
+						displayCompany = true;
+					}
 				}
 			}
 		}
@@ -302,6 +307,10 @@ public final class MainMenu extends CustomComponent {
 				}
 				//只有team中系统管理员才可以看单到organization栏
 				if (view.getViewName().equals(UserMemberView.USERMEMBER_VIEW) && !displayOrganization) {
+					continue;
+				}
+				
+				if (view.getViewName().equals(CompanyTypeView.COMPANYTYPE_VIEW) && !displayCompany) {
 					continue;
 				}
 
