@@ -347,6 +347,15 @@ public abstract class NumberUtils {
 			return new BigDecimal(0);
 		}
 		
+		Pattern pattern = Pattern.compile("^[+-]?(\\d+[,，\\s]?)*\\d+(\\s+?)(\\.\\d*)?$");
+		if (pattern.matcher(num).matches()) {
+			// 过滤分隔符
+    		Pattern separatePattern = Pattern.compile("[,，\\s]");
+			Matcher separateMatcher = separatePattern.matcher(num);
+
+			num = separateMatcher.replaceAll("");
+		}
+		
     	if (Pattern.matches("^\\s+$", num)) {
     		return new BigDecimal(0);
 		}

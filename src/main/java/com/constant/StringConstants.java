@@ -1503,4 +1503,10 @@ public class StringConstants {
 	public static final String Deposit_Amount = "Deposit Amount";
 	public static final String Derivative_Transaction_Time_Start = "15:00:00";
 	public static final String Derivative_Transaction_Time_End = "15:00:00";
+	
+	// 股票资金文件
+	public static final String Stock_File_Name = "资金股份";
+	// 每日股票交易记录
+	public static final String Transaction_File_Name = "当日成交";
+	public static final String Transaction_Hong_Kong = "港股";
 }

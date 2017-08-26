@@ -558,5 +558,4 @@ public abstract class StringUtils {
 
 		return tmp;
 	}
-
 }
