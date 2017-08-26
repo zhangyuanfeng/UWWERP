@@ -44,6 +44,11 @@ public class ResourceComponentService {
 			ContractShipmentEvent event) {
 		return resourceComponentRepository.findByContractresourceAndEventOrderByPriceComponent_ComponentType_Id(contractresource, event);
 	}
+	
+	public List<ResourceComponent> findByContractresourceAndPriceIndex(Contractresource contractresource,
+			PriceIndex priceComponent) {
+		return resourceComponentRepository.findByContractresourceAndPriceComponent(contractresource, priceComponent);
+	}
 
 	
 	public List<ResourceComponent> findByContractresourceAndEventAndBlAndDisportDeclaration(Contractresource contractresource,
@@ -173,8 +178,6 @@ public class ResourceComponentService {
 	public List<ResourceComponent> findByContractresourceAndComponentType(Contractresource contractresource, Item componentType) {
 		return resourceComponentRepository.findByContractresourceAndComponentType(contractresource, componentType);
 	}
-	
-	
 	
 	public List<String> buildComponentList(Contractresource resourceItem) {
 		List<String> componentNameList = new ArrayList<>();

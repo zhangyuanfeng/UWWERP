@@ -7,6 +7,7 @@ import javax.annotation.PostConstruct;
 import org.springframework.beans.factory.annotation.Autowired;
 
 import com.bpt.entity.DerivativeBalance;
+import com.bpt.service.ContractresourceService;
 import com.bpt.service.DerivativeBalanceService;
 import com.bpt.ui.view.BaseView;
 import com.bpt.ui.view.derivative.DerivativeView;
@@ -34,6 +35,9 @@ public class DerivativeActionView extends CustomComponent implements BaseView {
 	@Autowired
 	private DerivativeBalanceService derivativeBalanceService;
 	
+	@Autowired
+	private ContractresourceService contractresourceService;
+	
 	@PostConstruct
 	private void init() {
 		initUI();
@@ -59,7 +63,8 @@ public class DerivativeActionView extends CustomComponent implements BaseView {
 		contentLayout.addComponent(action);
 		
 		action.addClickListener(e->{
-			derivativeBalanceService.dailyBalance();
+			//derivativeBalanceService.dailyBalance();
+			contractresourceService.resourceBalance();
 		});
 
 		setSizeFull();
