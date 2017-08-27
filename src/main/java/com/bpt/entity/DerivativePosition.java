@@ -26,7 +26,7 @@ import com.bpt.aop.history.BaseEntity;
 @Entity
 @Table(name = "derivative_position")
 @NamedQuery(name = "DerivativePosition.findAll", query = "SELECT d FROM DerivativePosition d")
-public class DerivativePosition implements Serializable, BaseEntity {
+public class DerivativePosition implements Serializable {
 	private static final long serialVersionUID = 1L;
 
 	@Id
@@ -143,47 +143,6 @@ public class DerivativePosition implements Serializable, BaseEntity {
 			if (other.id != null)
 				return false;
 		} else if (!id.equals(other.id))
-			return false;
-		return true;
-	}
-
-	@Override
-	public boolean entityEqual(Object obj) {
-		if (this == obj)
-			return true;
-		if (obj == null)
-			return false;
-		if (getClass() != obj.getClass())
-			return false;
-		DerivativePosition other = (DerivativePosition) obj;
-		if (account == null) {
-			if (other.account != null)
-				return false;
-		} else if (!account.equals(other.account))
-			return false;
-		if (id == null) {
-			if (other.id != null)
-				return false;
-		} else if (!id.equals(other.id))
-			return false;
-		if (lot == null) {
-			if (other.lot != null)
-				return false;
-		} else if (!lot.equals(other.lot))
-			return false;
-		if (margin.compareTo(other.margin)!=0)
-			return false;
-		if (positionType == null) {
-			if (other.positionType != null)
-				return false;
-		} else if (!positionType.equals(other.positionType))
-			return false;
-		if (tradeDate == null) {
-			if (other.tradeDate != null)
-				return false;
-		} else if (!tradeDate.equals(other.tradeDate))
-			return false;
-		if (volume != other.volume)
 			return false;
 		return true;
 	}

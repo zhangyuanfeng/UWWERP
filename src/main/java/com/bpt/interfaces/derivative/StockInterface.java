@@ -319,6 +319,7 @@ public class StockInterface {
 					product.setCurrencyId(currency.getId());
 					product.setExchangeId(exchange.getId());
 					product.setLotVolume(1);
+					product.setFutureGroup(ItemEnum.getInstance().DERIVATIVE_TYPE_STOCK.getId());
 					
 					product = derivativeProductService.save(product);
 					

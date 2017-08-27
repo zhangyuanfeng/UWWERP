@@ -813,6 +813,8 @@ public class StringConstants {
 	public static final String WEEKLY_SUMMARY_BUY_Query = "reportSql" + File.separator + "WeeklySummaryBuy.sql";
 	public static final String WEEKLY_SUMMARY_SELL_Query = "reportSql" + File.separator + "WeeklySummarySell.sql";
 	public static final String BALANCE_PAYMENT_Query = "reportSql" + File.separator + "BALANCE_PAYMENT.sql";
+	public static final String OUTIMPORT_PAYMENT_Query = "reportSql" + File.separator + "outstanding_lc_import.sql";
+	public static final String OUTEXPORT_PAYMENT_Query = "reportSql" + File.separator + "outstanding_lc_export.sql";
 	public static final String BALANCE_PAYMENT_SUMMARY_Query = "reportSql" + File.separator
 			+ "BALANCE_PAYMENT_SUMMARY.sql";
 	public static final String WEEKLY_PAYMENT_Query = "reportSql" + File.separator + "WEEKLY_PAYMENT.sql";
@@ -1509,4 +1511,8 @@ public class StringConstants {
 	// 每日股票交易记录
 	public static final String Transaction_File_Name = "当日成交";
 	public static final String Transaction_Hong_Kong = "港股";
+	public static final String Transaction_Future ="成交记录";
+	
+	public static final String Derivative_Trust ="基金损溢表";
+	public static final String Derivative_Trust_Future ="期货损溢表";
 }

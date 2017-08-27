@@ -31,7 +31,12 @@ public class DerivativeFutureGroupBalance implements Serializable {
 	@Column(name = "trade_date")
 	private Date tradeDate;
 	
-	@Column(name = "future_group")
+	@ManyToOne(fetch = FetchType.EAGER)
+	@JoinColumn(name = "account_id")
+	private DerivativeAccount account;
+	
+	@ManyToOne(fetch = FetchType.EAGER)
+	@JoinColumn(name = "future_group")
 	private Item futureGroup;
 	
 	@Column(name = "total_gross_profit")
@@ -116,4 +121,14 @@ public class DerivativeFutureGroupBalance implements Serializable {
 	public void setId(Integer id) {
 		this.id = id;
 	}
+
+	public DerivativeAccount getAccount() {
+		return account;
+	}
+
+	public void setAccount(DerivativeAccount account) {
+		this.account = account;
+	}
+	
+	
 }

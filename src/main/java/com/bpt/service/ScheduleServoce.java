@@ -14,6 +14,7 @@ import com.bpt.entity.TSISwap;
 import com.bpt.interfaces.SinaInterface;
 import com.bpt.interfaces.derivative.BalanceInterface;
 import com.bpt.interfaces.derivative.FutureGroupBalanceInterface;
+import com.bpt.interfaces.derivative.FutureTransactionInterface;
 import com.bpt.interfaces.derivative.StockInterface;
 import com.bpt.interfaces.derivative.TransactionInterface;
 import com.bpt.ui.view.excel.tsiSwap.analyze.TsiSwapLocalExcel;
@@ -39,7 +40,11 @@ public class ScheduleServoce {
 	@Autowired
 	private BalanceInterface balanceInterface;
 	@Autowired
+	private FutureTransactionInterface futureTransactionInterface;
+	@Autowired
 	private FutureGroupBalanceInterface futureGroupBalanceInterface;
+	@Autowired
+	private DerivativeStockBalanceService derivativeStockBalanceService;
 
 	private final Logger logger = LoggerFactory.getLogger(ScheduleServoce.class);
 	private TSISwapService tsiSwapTmpService;
@@ -96,14 +101,6 @@ public class ScheduleServoce {
 		}
 	}
 	
-	// 期货数据
-	@Scheduled(cron = "0 30 17 * * ?")
-	public void derivativeBalance() throws Exception {
-		logger.info("DerivativeBalance...start");
-		derivativeBalanceService.dailyBalance();
-		logger.info("DerivativeBalance...end");
-	}
-	
 	@Scheduled(cron = "0 30 0 * * ?")
 	public void resouceCheck() throws Exception {
 		logger.info("ResourceBalance...start");
@@ -126,13 +123,25 @@ public class ScheduleServoce {
 		transactionInterface.readData(path);
 		logger.info("TransactionInterface...end");
 		
+		logger.info("FutureTransactionInterface...start");
+		futureTransactionInterface.readData(path);
+		logger.info("FutureTransactionInterface...end");
+		
 		logger.info("BalanceInterface...start");
 		balanceInterface.readData(path);
 		logger.info("BalanceInterface...end");
 		
 		logger.info("FutureGroupBalanceInterface...start");
-		futureGroupBalanceInterface.readData(path);
+		futureGroupBalanceInterface.readCSVData(path);
 		logger.info("FutureGroupBalanceInterface...end");
+		
+		logger.info("StockSetteface...start");
+		derivativeStockBalanceService.SetDerivativeStockBalance();
+		logger.info("StockSetteface...end");
+		
+		logger.info("DerivativeBalance...start");
+		derivativeBalanceService.dailyFutureBalance();
+		logger.info("DerivativeBalance...end");
 	}
 	
 	/**
@@ -146,7 +155,7 @@ public class ScheduleServoce {
 		String path = directory.getDescription();
 		
 		logger.info("FutureGroupBalanceInterface...start");
-		futureGroupBalanceInterface.readData(path);
+		futureGroupBalanceInterface.readDocData(path);
 		logger.info("FutureGroupBalanceInterface...end");
 	}
 }

@@ -7,6 +7,8 @@ import com.bpt.ui.view.report.InvoiceExport.InvoiceImportView;
 import com.bpt.ui.view.report.InvoiceImport.InvoiceExportView;
 import com.bpt.ui.view.report.Offer.OfferView;
 import com.bpt.ui.view.report.Operation.OperationView;
+import com.bpt.ui.view.report.OutstandingPayment.OutstandingExportPaymentView;
+import com.bpt.ui.view.report.OutstandingPayment.OutstandingImportPaymentView;
 import com.bpt.ui.view.report.PSU_Purchase.PurchaseView;
 import com.bpt.ui.view.report.PSU_Sales.SalesView;
 import com.bpt.ui.view.report.Resource.ResourceView;
@@ -31,7 +33,9 @@ public enum ReportType {
 	Settlement_Import_VIEW("Settlement_Import", SettlementImportView.Settlement_Import_VIEW, "Settlement Report-Import"),
 	Settlement_Export_VIEW("Settlement_Export", SettlementExportView.Settlement_Export_VIEW, "Settlement Report-Export"),
 	Invoice_Import_VIEW("Invoice_Import", InvoiceImportView.InvoiceImport_VIEW, "Invoice Report-Import"),
-	Invoice_Export_VIEW("Invoice_Export", InvoiceExportView.InvoiceExport_VIEW, "Invoice Report-Export");
+	Invoice_Export_VIEW("Invoice_Export", InvoiceExportView.InvoiceExport_VIEW, "Invoice Report-Export"),
+	Outstanding_Import_VIEW("Outstanding_Import", OutstandingImportPaymentView.OUTIMPORTPAYMENT_VIEW, "Outstadning Payment Report-Import"),
+	Outstanding_Export_VIEW("Outstanding_Export", OutstandingExportPaymentView.OUTEXPORTPAYMENT_VIEW, "Outstadning Payment Report-Export");
 	/**
 	 * 模块
 	 */
