@@ -57,6 +57,7 @@ import com.bpt.service.LCResourceService;
 import com.bpt.util.NumberUtils;
 import com.bpt.util.StringUtils;
 import com.constant.ItemConstants;
+import com.constant.StringConstants;
  
 @SuppressWarnings("serial")
 @Component
@@ -131,6 +132,13 @@ public class ContractPaymentWordTemplate implements ContractPaymentTemplate {
         DecimalFormat df = new DecimalFormat("###,###,###,###,###,##0.00####");
         SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
         
+        Set<String> quantityPeriod = new HashSet<String>();
+        quantityPeriod.add(StringConstants.Contract_Value);
+        quantityPeriod.add(StringConstants.ALL_ACTUAL);
+        quantityPeriod.add(StringConstants.ALL_LOAD);
+        quantityPeriod.add(StringConstants.ALL_DISPORT_CIQ);
+        quantityPeriod.add(StringConstants.ALL_DISPORT_SGS);
+        
         List<Contractresource> resourceList = new ArrayList<Contractresource>();
         Map<Integer, List<Ladingbill>> blListMap = new HashMap<Integer, List<Ladingbill>>();
         Set<Integer> contractSet = new HashSet<Integer>();
@@ -184,8 +192,14 @@ public class ContractPaymentWordTemplate implements ContractPaymentTemplate {
                 	String[] str_blRef=StringUtils.ObjectToString(contractCost.getQuantityPeriodName()).split("\\|");
         			if(str_blRef.length > 0){
         				String blRef = str_blRef[0];
-        				bl = billLadingService.findByResourceAndBlRef(contractresource, blRef);
-        				contractCost.setBl(bl);
+        				
+        				if (str_blRef.length == 1 && quantityPeriod.contains(blRef)) {
+        					blList.addAll(billLadingService.findByResource(contractresource));
+        					
+        				} else {
+            				bl = billLadingService.findByResourceAndBlRef(contractresource, blRef);
+            				contractCost.setBl(bl);
+        				}
         			}
                 }
                 
@@ -277,13 +291,15 @@ public class ContractPaymentWordTemplate implements ContractPaymentTemplate {
         	if (blList.size() > 0) {
         		quantity.append(quantity.length() == 0 ? "" : "\r\n").append(contractresource.getResourceRef()).append(" ");
         		
-        		int index = 0;
+        		Set<Integer> blSet = new HashSet<>();
         		String date = "";
         		for (Ladingbill bl : blList) {
-        			if (bl.getWeight() != null) {
-        				quantity.append(index == 0 ? "" : " /").append(df.format(bl.getWeight())).append(uint);
+        			if (!blSet.contains(bl.getId())) {
+        				if (bl.getWeight() != null) {
+            				quantity.append(blSet.size() == 0 ? "" : " /").append(df.format(bl.getWeight())).append(uint);
+            			}
         				
-        				index ++;
+        				blSet.add(bl.getId());
         			}
         			
         			if (bl.getIssueDate() != null && date.equals(""))
