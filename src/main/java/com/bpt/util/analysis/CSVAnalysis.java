@@ -67,22 +67,12 @@ public class CSVAnalysis {
 	}
 	
 	private String[] lineForamt(String line, String suffix) {
-		Matcher m = Pattern.compile("\\t$").matcher(line);
+		Matcher m = Pattern.compile("^[\\|]").matcher(line);
+		line = m.replaceAll("");
+		m = Pattern.compile("[\\t\\|\\,]$").matcher(line);
 		line = m.replaceAll("");
 		
-		String[] arr = null;
-		if (suffix.equals("txt")) {
-			
-			m = Pattern.compile("\\|$").matcher(line.trim());
-			line = m.replaceAll("");
-			
-			m = Pattern.compile("^\\|").matcher(line.trim());
-			line = m.replaceAll("");
-			
-			arr = line.split("\\|");
-		} else {
-			arr = line.split("\\t");
-		}
+		String[] arr = line.split("[\\t\\|\\,]");
 		
 		if (arr.length == 0) 
 			return null;

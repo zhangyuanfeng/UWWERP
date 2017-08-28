@@ -17,6 +17,7 @@ import com.bpt.interfaces.derivative.FutureGroupBalanceInterface;
 import com.bpt.interfaces.derivative.FutureTransactionInterface;
 import com.bpt.interfaces.derivative.StockInterface;
 import com.bpt.interfaces.derivative.TransactionInterface;
+import com.bpt.interfaces.derivative.UpdateFutureGroupBalanceInterface;
 import com.bpt.ui.view.excel.tsiSwap.analyze.TsiSwapLocalExcel;
 import com.bpt.util.StringUtils;
 import com.constant.ItemEnum;
@@ -45,6 +46,8 @@ public class ScheduleServoce {
 	private FutureGroupBalanceInterface futureGroupBalanceInterface;
 	@Autowired
 	private DerivativeStockBalanceService derivativeStockBalanceService;
+	@Autowired
+	private UpdateFutureGroupBalanceInterface updateFutureGroupBalanceInterface;
 
 	private final Logger logger = LoggerFactory.getLogger(ScheduleServoce.class);
 	private TSISwapService tsiSwapTmpService;
@@ -132,7 +135,7 @@ public class ScheduleServoce {
 		logger.info("BalanceInterface...end");
 		
 		logger.info("FutureGroupBalanceInterface...start");
-		futureGroupBalanceInterface.readCSVData(path);
+		futureGroupBalanceInterface.readData(path);
 		logger.info("FutureGroupBalanceInterface...end");
 		
 		logger.info("StockSetteface...start");
@@ -155,7 +158,7 @@ public class ScheduleServoce {
 		String path = directory.getDescription();
 		
 		logger.info("FutureGroupBalanceInterface...start");
-		futureGroupBalanceInterface.readDocData(path);
+		updateFutureGroupBalanceInterface.readData(path);
 		logger.info("FutureGroupBalanceInterface...end");
 	}
 }

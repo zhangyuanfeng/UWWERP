@@ -5,8 +5,6 @@ import java.io.FileFilter;
 import java.math.BigDecimal;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
-import java.util.Collections;
-import java.util.Comparator;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -14,7 +12,6 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
-import java.util.Set;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
@@ -34,6 +31,8 @@ import com.bpt.util.ObjectUtils;
 import com.bpt.util.StringUtils;
 import com.bpt.util.analysis.CSVAnalysis;
 import com.bpt.util.analysis.ComCSVAnalysis;
+import com.constant.ItemGroupConst;
+import com.constant.StringConstants;
 
 @Component
 public class FutureGroupBalanceInterface {
@@ -51,7 +50,7 @@ public class FutureGroupBalanceInterface {
 	@Autowired
 	private DerivativeFutureGroupBalanceService derivativeFutureGroupBalanceService;
 	
-	public void readCSVData(String path) {
+	public void readData(String path) {
 		File dir = new File(path);
 		if (!dir.exists() || !dir.isDirectory()) {
 			throw new ERPException(path + " 非有效路径.");
@@ -107,133 +106,15 @@ public class FutureGroupBalanceInterface {
 			throw new ERPException(msg.toString());
 	}
 	
-	public void readDocData(String path) {
-		File dir = new File(path);
-		if (!dir.exists() || !dir.isDirectory()) {
-			throw new ERPException(path + " 非有效路径.");
-		}
-		
-		SimpleDateFormat format = new SimpleDateFormat("yyyyMMdd");
-		String date = format.format(new Date());
-				
-		Map<String, DerivativeAccount> dirMap = new HashMap<>();
-		
-		// 获取路径下所有的 文件夹
-		dir.listFiles(new FileFilter() {
-			public boolean accept(File file) {
-				if (file.isDirectory()) {
-					File dirNext = new File(path + "\\" + file.getName() + "\\" + date);
-					if  (!dirNext.exists() || !dirNext.isDirectory())
-						return false;
-					
-					DerivativeAccount account = derivativeAccountService.findByName(file.getName());
-					if (account == null)
-						return false;
-					
-					dirMap.put(file.getName() + "\\" + date, account);
-					return true;
-				}
-				return false;
-			}
-		});
-		
-		if (ObjectUtils.isEmpty(dirMap))
-			throw new ERPException(path + " 没有有效二级目录(格式:\\(账号)\\"+  date +").");
-		
-		// 所有的字段信息
-		HashMap<String, String> title = bptSettings.getExcelTitleConfigByClassName("DerivativeFutureGroupBalance");
-		HashMap<String, HashMap<String, String>> property = bptSettings.getExcelColumnPropertyByClassName("DerivativeFutureGroupBalance");
-		
-		StringBuffer msg = new StringBuffer();
-		
-		Iterator<Entry<String, DerivativeAccount>> iterator = dirMap.entrySet().iterator();
-		while (iterator.hasNext()) {
-			Entry<String, DerivativeAccount> entry = iterator.next();
-			
-			try {
-				String tmp = analyzeDocFile(path + "\\" + entry.getKey(), entry.getValue(), title, property);
-				if (!StringUtils.isTrimEmpty(tmp))
-					msg.append(tmp);
-			} catch (Exception e) {
-				e.printStackTrace();
-			}
-		}
-		
-		if (msg.length() > 0)
-			throw new ERPException(msg.toString());
-	}
-	
-	@SuppressWarnings("deprecation")
-	private String analyzeDocFile(String path, DerivativeAccount account, 
+	protected String analyzeFile(String path, DerivativeAccount account, 
 			HashMap<String, String> title, HashMap<String, HashMap<String, String>> property) throws Exception {
-		Date today = new Date();
-		int hh = today.getHours();
-		
-		Date yesterday = new Date(today.getTime() - 1 * 24 * 60 * 60 * 1000);
-		
 		File directory = new File(path);
-		SimpleDateFormat format = new SimpleDateFormat("yyMMdd");
-		// 获取路径下所有的Excel文件
-		File[] fileArr = directory.listFiles(new FileFilter() {
-			public boolean accept(File file) {
-				if (file.getName().endsWith(".txt") 
-						&& (file.getName().indexOf("结算单") != -1)) {
-					return true;
-				}
-				return false;
-			}
-		});
-		
-		if (ObjectUtils.isEmpty(fileArr)) {
-			throw new ERPException(path + " 中没有找到扩展名为csv的文件.");
-		}
-		
-		// 获取最近Excel文件
-		long lastModified = 0;
-		File file = null;
 
-		for (int i = 0; i < fileArr.length; i ++) {
-			if (lastModified < fileArr[i].lastModified()) {
-				lastModified = fileArr[i].lastModified();
-				file = fileArr[i];
-			}
-		}
-		
-		String prefix = path + "\\" + file.getName() + " ";
-		
-		String msg = "";
-		try {
-			if (file.getName().endsWith(".csv")) {
-				msg = analyzeCSV(file, today, title, property,account);
-			} else if (file.getName().endsWith(".txt")) {
-				msg = analyzeCSV(file, yesterday, title, property,account);
-			}
-			
-		} catch (Exception e) {
-			e.printStackTrace();
-		}
-		
-		if (StringUtils.isTrimEmpty(msg))
-			return "";
-
-		return prefix + msg;
-	}
-	
-	@SuppressWarnings("deprecation")
-	private String analyzeFile(String path, DerivativeAccount account, 
-			HashMap<String, String> title, HashMap<String, HashMap<String, String>> property) throws Exception {
-		Date today = new Date();
-		int hh = today.getHours();
-		
-		Date yesterday = new Date(today.getTime() - 1 * 24 * 60 * 60 * 1000);
-		
-		File directory = new File(path);
-		SimpleDateFormat format = new SimpleDateFormat("yyMMdd");
 		// 获取路径下所有的Excel文件
 		File[] fileArr = directory.listFiles(new FileFilter() {
 			public boolean accept(File file) {
 				if (file.getName().endsWith(".csv") 
-						&& (file.getName().indexOf("成交统计") != -1)) {
+						&& file.getName().indexOf(StringConstants.Transaction_Future_Group) != -1) {
 					return true;
 				}
 				return false;
@@ -260,6 +141,7 @@ public class FutureGroupBalanceInterface {
 		String msg = "";
 		try {
 			if (file.getName().endsWith(".csv")) {
+				Date today = new Date();
 				msg = analyzeCSV(file, today, title, property,account);
 			}
 		} catch (Exception e) {
@@ -272,12 +154,12 @@ public class FutureGroupBalanceInterface {
 		return prefix + msg;
 	}
 	
-	private String analyzeCSV(File csv, Date tradeDate, 
+	protected String analyzeCSV(File csv, Date tradeDate, 
 			HashMap<String, String> title, HashMap<String, HashMap<String, String>> property,DerivativeAccount account) throws Exception {
 		List<String[]> list = new ArrayList<>();
 		
 		try {
-			ComCSVAnalysis analysis = new ComCSVAnalysis();
+			CSVAnalysis analysis = new CSVAnalysis();
 			analysis.process(csv);
 			
 			list = analysis.getList();
@@ -335,20 +217,9 @@ public class FutureGroupBalanceInterface {
 		
 		if (ObjectUtils.isEmpty(tmpList))
 			return "解析数据空.";
-		/*
-		Collections.sort(tmpList, new Comparator<DerivativeFutureGroupBalance>(){  
-			public int compare(DerivativeFutureGroupBalance b1, DerivativeFutureGroupBalance b2) {
-				if (b1.getFutureGroup().getId().intValue() > b2.getFutureGroup().getId().intValue()) 
-					return 1;
-				else if (b1.getFutureGroup().getId().intValue() < b2.getFutureGroup().getId().intValue()) 
-					return -1;
-				else 
-					return 0;
-			}
-        }); 
-		*/
+
 		try {		
-			List<Item> groupList = itemService.findByGroup(itemGrpSvc.findByName("Future Group").getId());
+			List<Item> groupList = itemService.findByGroup(itemGrpSvc.findByName(ItemGroupConst.Future_Group).getId());
 			
 			for(Item futuregroup:groupList){
 				DerivativeFutureGroupBalance tempData = derivativeFutureGroupBalanceService.findByAccountAndTradeDateAndFutureGroup(account,new Date(),futuregroup);
