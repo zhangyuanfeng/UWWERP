@@ -231,7 +231,7 @@ public class LongTermContractSearch extends Window {
 		traderLabel.addStyleName("erp-control-label");
 		traderBox = new ComboBox();
 		traderBox.addStyleName("erp-form-control");
-		List<User> TraderValueList = userService.findTraderAndOperationUser();
+		List<User> TraderValueList = userService.findTrader();
 		BeanItemContainer<User> TraderValueContainer = new BeanItemContainer<User>(User.class);
 		TraderValueContainer.addAll(TraderValueList);
 		traderBox.setContainerDataSource(TraderValueContainer);

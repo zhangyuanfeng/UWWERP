@@ -297,7 +297,7 @@ public class LongTermContractApproveView extends CustomComponent {
 		traderBox.setRequired(true);
 		traderBox.setRequiredError("Trader can not be null.");
 		traderBox.addStyleName("erp-form-control");
-		List<User> TraderValueList = userService.findTraderAndOperationUser();
+		List<User> TraderValueList = userService.findTrader();
 		BeanItemContainer<User> TraderValueContainer = new BeanItemContainer<User>(User.class);
 		TraderValueContainer.addAll(TraderValueList);
 		traderBox.setContainerDataSource(TraderValueContainer);

@@ -284,7 +284,7 @@ public class IntentionApproveView extends CustomComponent {
 		traderBox.addStyleName("erp-form-control");
 		traderBox.setRequired(true);
 		traderBox.setRequiredError("Trader can not be null.");
-		List<User> TraderValueList = userService.findAll();
+		List<User> TraderValueList = userService.findTrader();
 		BeanItemContainer<User> TraderValueContainer = new BeanItemContainer<User>(User.class);
 		TraderValueContainer.addAll(TraderValueList);
 		traderBox.setContainerDataSource(TraderValueContainer);
