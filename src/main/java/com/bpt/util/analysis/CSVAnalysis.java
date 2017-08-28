@@ -67,7 +67,7 @@ public class CSVAnalysis {
 	}
 	
 	private String[] lineForamt(String line, String suffix) {
-		Matcher m = Pattern.compile("^ [\\|\\,]").matcher(line);
+		Matcher m = Pattern.compile("^[\\|]").matcher(line);
 		line = m.replaceAll("");
 		m = Pattern.compile("[\\t\\|\\,]$").matcher(line);
 		line = m.replaceAll("");
