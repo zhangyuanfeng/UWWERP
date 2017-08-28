@@ -1,0 +1,51 @@
+package com.bpt.service;
+
+import java.math.BigDecimal;
+import java.text.ParseException;
+import java.text.SimpleDateFormat;
+import java.util.Date;
+import java.util.List;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.stereotype.Service;
+
+import com.bpt.entity.DerivativeStockBalance;
+import com.bpt.entity.DerivativeStockBalanceDetail;
+import com.bpt.entity.DerivativeStockSettle;
+import com.bpt.entity.DerivativeTransaction;
+import com.bpt.entity.DerivativeTrustDetail;
+import com.bpt.repository.DerivativeStockBalanceDetailRepository;
+import com.bpt.repository.DerivativeStockBalanceRepository;
+import com.bpt.repository.DerivativeStockSettleRepository;
+import com.bpt.repository.DerivativeTransactionRepository;
+import com.bpt.repository.DerivativeTrustDetailRepository;
+
+@Service
+public class DerivativeTrustDetailService {
+	@Autowired
+	private DerivativeTrustDetailRepository derivativeTrustDetailRepository;
+	
+	public DerivativeTrustDetail findLastTradeDateByTrust(Integer account){
+		return derivativeTrustDetailRepository.findLastTradeDateByTrust(account);
+	}
+	
+	public BigDecimal findSumManageFeeByTrust(Integer account){
+		return derivativeTrustDetailRepository.findSumManageFeeByTrust(account);
+	}
+	
+	public BigDecimal findSumTrustFeeByTrust(Integer account){
+		return derivativeTrustDetailRepository.findSumTrustFeeByTrust(account);
+	}
+	
+
+	public BigDecimal findSumOutsourcingFeeByTrust(Integer account){
+		return derivativeTrustDetailRepository.findSumOutsourcingFeeByTrust(account);
+	}
+	
+	public List<DerivativeTrustDetail> findByTradeDate(Date tradeDate){
+		return derivativeTrustDetailRepository.findByTradeDate(tradeDate);
+	}
+	
+	
+}

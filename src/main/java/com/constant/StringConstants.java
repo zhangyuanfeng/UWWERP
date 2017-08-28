@@ -956,9 +956,10 @@ public class StringConstants {
 	public static final String PSU = "PSU";
 	public static final String RGL = "RGL";
 	public static final String RYL = "RYL";
-	public static final String SPRING = "Spring Cent";
+	public static final String SPRING = "SPRING CENTURY";
 	public static final String CHINESE_RYL = "瑞冶联";
 	public static final String CHINESE_RGL = "瑞钢联";
+	public static final String CHINESE_SC = "Spring Cent";
 	public static final String Select_Bill = "Select Bill";
 	// DisportDeclarationEventCard
 	public static final String New_Disport_Declaration = "New Disport Declaration";

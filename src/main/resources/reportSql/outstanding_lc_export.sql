@@ -49,6 +49,7 @@ LEFT JOIN contract_resource_forcast crf ON crf.contract_resource_id = cr.id
 where 
 c.role_id = 2 and
 cs.active_resource_flag = 2 and 
+(c.payment_term_id = 12 or c.payment_term_id = 277) and 
 cr.id not in (SELECT resource_id FROM lc_resource_mapping lcr 
 LEFT JOIN letterofcredit lcs ON lcr.lc_id = lcs.id 
 WHERE lcs.status_id in (121,122,254,378)
