@@ -4,14 +4,27 @@ import java.text.SimpleDateFormat;
 
 import javax.annotation.PostConstruct;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 
 import com.bpt.entity.DerivativeBalance;
+import com.bpt.entity.Item;
+import com.bpt.interfaces.SinaInterface;
+import com.bpt.interfaces.derivative.BalanceInterface;
+import com.bpt.interfaces.derivative.FutureGroupBalanceInterface;
+import com.bpt.interfaces.derivative.FutureTransactionInterface;
+import com.bpt.interfaces.derivative.StockInterface;
+import com.bpt.interfaces.derivative.TransactionInterface;
+import com.bpt.service.ContractresourceService;
 import com.bpt.service.DerivativeBalanceService;
+import com.bpt.service.DerivativeStockBalanceService;
+import com.bpt.service.ScheduleServoce;
 import com.bpt.ui.view.BaseView;
 import com.bpt.ui.view.derivative.DerivativeView;
 import com.bpt.ui.view.excel.ExcelView;
 import com.bpt.util.NumberUtils;
+import com.constant.ItemEnum;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.navigator.ViewChangeListener.ViewChangeEvent;
 import com.vaadin.server.FontAwesome;
@@ -33,6 +46,27 @@ public class DerivativeActionView extends CustomComponent implements BaseView {
 	
 	@Autowired
 	private DerivativeBalanceService derivativeBalanceService;
+	
+	@Autowired
+	private ContractresourceService ScheduleServoce;
+	
+	@Autowired
+	private SinaInterface sinaInterface;
+	
+	@Autowired
+	private StockInterface stockInterface;
+	@Autowired
+	private TransactionInterface transactionInterface;
+	@Autowired
+	private BalanceInterface balanceInterface;
+	@Autowired
+	private FutureGroupBalanceInterface futureGroupBalanceInterface;
+	@Autowired
+	private DerivativeStockBalanceService derivativeStockBalanceService;
+	@Autowired
+	private FutureTransactionInterface futureTransactionInterface;
+	
+	private final Logger logger = LoggerFactory.getLogger(ScheduleServoce.class);
 	
 	@PostConstruct
 	private void init() {
@@ -59,7 +93,32 @@ public class DerivativeActionView extends CustomComponent implements BaseView {
 		contentLayout.addComponent(action);
 		
 		action.addClickListener(e->{
-			derivativeBalanceService.dailyBalance();
+			//derivativeBalanceService.dailyBalance();
+			
+			Item directory = ItemEnum.getInstance().STOCK_FOLDER.getItem();
+			String path = directory.getDescription();
+			
+			/*
+			logger.info("StockInterface...start");
+			stockInterface.readData(path);
+			logger.info("StockInterface...end");
+			
+			logger.info("TransactionInterface...start");
+			transactionInterface.readData(path);
+			logger.info("TransactionInterface...end");
+			
+			logger.info("BalanceInterface...start");
+			balanceInterface.readData(path);
+			logger.info("BalanceInterface...end");
+			
+			logger.info("FutureGroupBalanceInterface...start");
+			futureGroupBalanceInterface.readCSVData(path);
+			logger.info("FutureGroupBalanceInterface...end");
+			*/
+			logger.info("DerivativeBalance...start");
+			derivativeBalanceService.dailyFutureBalance();
+			logger.info("DerivativeBalance...end");
+			
 		});
 
 		setSizeFull();

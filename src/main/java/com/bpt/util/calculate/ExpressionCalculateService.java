@@ -188,7 +188,7 @@ public class ExpressionCalculateService {
 			String userexpression = contractResourcePrice.getComponentDetail();
 
 			if (StringUtils.isTrimEmpty(userexpression)) {
-				return new BigDecimal(0);
+				return new BigDecimal("0");
 			}
 
 			if (userexpression != null && userexpression.startsWith("-")) {
@@ -248,7 +248,9 @@ public class ExpressionCalculateService {
 			e.printStackTrace();
 		}
 
-		return new BigDecimal(0);
+
+		return new BigDecimal("0");
+
 	}
 	
 

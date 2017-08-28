@@ -22,6 +22,8 @@ public interface DerivativePositionRepository extends CrudRepository<DerivativeP
 	
 	public List<DerivativePosition> findByAccountAndTradeDate(DerivativeAccount account,Date tradeDate);
 	
+	public DerivativePosition findByAccountAndTradeDateAndProduct(DerivativeAccount account,Date tradeDate,DerivativeProduct product);
+	
 	public List<DerivativePosition> findByTradeDate(Date tradeDate);
 	
 	public List<DerivativePosition> findAll();

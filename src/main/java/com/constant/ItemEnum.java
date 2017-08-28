@@ -155,6 +155,7 @@ public class ItemEnum {
  
     // Folder
     public Content SWAP_FOLDER = new Content("Swap数据文件夹路径", "Folder");
+    public Content STOCK_FOLDER = new Content("Stock数据文件夹路径", "Folder");
     
     // Derivative Trading Type
     public Content DERIVATIVE_TRADING_TYPE_BUY = new Content("Buy", "Derivative Trading Type");
@@ -164,8 +165,13 @@ public class ItemEnum {
     public Content DERIVATIVE_POSITION_TYPE_OPEN = new Content("Open Position", "Derivative Position Type");
     public Content DERIVATIVE_POSITION_TYPE_CLOSE = new Content("Close Position", "Derivative Position Type");
     
-    //Derivative Product Type
-    public Content DERIVATIVE_PRODUCT_TYPE = new Content("Future", "Derivative Type");
+    // Derivative Type
+    public Content DERIVATIVE_TYPE_STOCK = new Content("Stock", "Derivative Type");
+	public Content DERIVATIVE_PRODUCT_TYPE = new Content("Future", "Derivative Type");
+    
+    // Currency Type
+    public Content CURRENCY_TYPE_USD = new Content("USD", "Currency Type");
+    public Content CURRENCY_TYPE_CNY = new Content("CNY", "Currency Type");
     
     @Autowired
     private ItemService itemSvc;

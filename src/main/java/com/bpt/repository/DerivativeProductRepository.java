@@ -19,5 +19,7 @@ public interface DerivativeProductRepository extends CrudRepository<DerivativePr
 	
 	public List<DerivativeProduct> findByProductTypeId(Integer productType);
 	
+	public List<DerivativeProduct> findByFutureGroup(Integer futureGroup);
+	
 	public List<DerivativeProduct> findAll();
 }

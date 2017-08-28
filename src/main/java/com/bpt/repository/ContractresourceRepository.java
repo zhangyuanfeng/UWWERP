@@ -40,7 +40,7 @@ public interface ContractresourceRepository extends CrudRepository<Contractresou
 	@Query("select c from Contractresource c where c.contract.roleId = ?1 AND c.commodity = ?2 AND c.balQty >0 AND c.contract.statusId in ?3 ")
 	public List<Contractresource> findActiveCounterPartyResource(Item Role,Commodity commodity,List<ContractStatus> statusList);
 	
-	@Query("select c from Contractresource c where  c.contract.statusId in ?3 ")
+	@Query("select c from Contractresource c where  c.contract.statusId in ?1 ")
 	public List<Contractresource> findActiveResource(List<ContractStatus> statusList);
 
 	@Query("select SUM(quantity) from Contractresource c where c.counterpartyResourceId = ?1")

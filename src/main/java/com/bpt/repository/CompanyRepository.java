@@ -57,4 +57,6 @@ public interface CompanyRepository extends CrudRepository<Company, Integer>, Jpa
 	public int countByCode(@Param("code") String code);
 
 	public int countByCompanyCodeAndCompanyType(String companyCode, Item companyType);
+	
+	public Company findByCompanyNameCn(String companyNameCn);
 }

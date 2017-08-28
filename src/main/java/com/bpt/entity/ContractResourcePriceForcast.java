@@ -16,7 +16,7 @@ import javax.persistence.Temporal;
 import javax.persistence.TemporalType;
 
 @Entity
-@Table(name = "arrival_notice")
+@Table(name = "contract_resource_forcast")
 public class ContractResourcePriceForcast {
 
 	@Id
@@ -32,6 +32,9 @@ public class ContractResourcePriceForcast {
 	
 	@Column(name = "qp_end_time")
 	private Date qpEnd;	
+	
+	@Column(name = "qp_event_date")
+	private Date qpEventDate;	
 
 	@Column(name = "pro_unit_price")
 	private BigDecimal proUnitPrice;
@@ -107,6 +110,14 @@ public class ContractResourcePriceForcast {
 
 	public void setFinalPrice(BigDecimal finalPrice) {
 		this.finalPrice = finalPrice;
+	}
+
+	public Date getQpEventDate() {
+		return qpEventDate;
+	}
+
+	public void setQpEventDate(Date qpEventDate) {
+		this.qpEventDate = qpEventDate;
 	}
 
 	
