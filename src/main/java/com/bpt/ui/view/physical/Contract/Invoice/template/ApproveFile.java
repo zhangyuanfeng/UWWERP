@@ -490,7 +490,7 @@ public class ApproveFile {
 				list.add(tmp);
 
 				tmp.put("${componentName}", StringUtils.ObjectToString(detail.getComponentName()));
-				tmp.put("${unitValue}", StringUtils.ObjectToString(detail.getCalculateUnitValue()));
+				tmp.put("${unitValue}", NumberUtils.toString(detail.getCalculateUnitValue(), 2));
 
 				if (detail != null && detail.getUomType() != null)
 					tmp.put("${UOM}", StringUtils.ObjectToString(detail.getUomType().getName()));
