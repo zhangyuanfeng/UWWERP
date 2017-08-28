@@ -3480,7 +3480,7 @@ public class ContractDetailMainView extends CustomComponent {
 		commodityInfo.addComponent(latestArrivalPeriodDateValue, 3, 9);
 
 		Item incoterms = resourceItem.getIncoterms();
-		if (incoterms.getId() == ItemConstants.ITEM_INCOTERMS_CFR) {
+		if (NumberUtils.parseInt(incoterms.getId()) == ItemEnum.getInstance().INCORTERM_TYPE_CFR.getId()) {
 			commodityInfo.addComponent(incotermsLabel, 0, 5);
 			commodityInfo.addComponent(incotermsValue, 1, 5);
 			commodityInfo.addComponent(basisPortLabel, 2, 5);

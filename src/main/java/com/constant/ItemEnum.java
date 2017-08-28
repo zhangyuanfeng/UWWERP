@@ -164,6 +164,11 @@ public class ItemEnum {
     public Content DERIVATIVE_POSITION_TYPE_OPEN = new Content("Open Position", "Derivative Position Type");
     public Content DERIVATIVE_POSITION_TYPE_CLOSE = new Content("Close Position", "Derivative Position Type");
     
+    // Incorterm Type
+    public Content INCORTERM_TYPE_CFR = new Content("CFR", "Incorterm Type");
+    public Content INCORTERM_TYPE_FOB = new Content("FOB", "Incorterm Type");
+    public Content INCORTERM_TYPE_CIF = new Content("CIF", "Incorterm Type");
+    
     @Autowired
     private ItemService itemSvc;
     @Autowired
