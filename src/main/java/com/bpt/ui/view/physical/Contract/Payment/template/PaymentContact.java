@@ -186,7 +186,6 @@ public class PaymentContact {
     			}
             }
             
-            
             paymentTerm.append(paymentTerm.length() == 0 ? "" : "\r\n")
             .append(percentage.toString()).append("% ");
             if (contractInvoice.getInvoiceType() != null) {
@@ -424,6 +423,10 @@ public class PaymentContact {
                 .variableValueEquals("eventId", contractPayment.getId().toString()).list();
         
         if (ObjectUtils.isEmpty(historicProcessInstances)) {
+        	// 信用证号
+            contractPaymentMap.put("${LCNO}", "");
+            // 开证行
+            contractPaymentMap.put("${BankName}", "");
  	
         	historicProcessInstances = historyService
                     .createHistoricProcessInstanceQuery()
