@@ -148,6 +148,7 @@ public class MySubmitTaskView extends CustomComponent implements BaseView, LCFin
 		bLTransferService = context.getBean(BLTransferService.class);
 		blTransferMappingService = context.getBean(BLTransferMappingService.class);
 		bLResourceMappingService = context.getBean(BLResourceMappingService.class);
+		this.context = context;
 		init();
 	}
 
@@ -193,7 +194,7 @@ public class MySubmitTaskView extends CustomComponent implements BaseView, LCFin
 
 		table.setFilterDecorator(new PendingApproveDecorator());
 
-		List<Task> taskList = taskService.createTaskQuery().list();
+		taskService.createTaskQuery().list();
 		// getTaskRespondList(taskList);
 		table.setContainerDataSource(container);
 

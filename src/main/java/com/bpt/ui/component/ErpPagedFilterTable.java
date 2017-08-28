@@ -53,7 +53,6 @@ public class ErpPagedFilterTable<IndexedContainer> extends PagedFilterTable {
 		setRowHeaderMode(RowHeaderMode.INDEX);
 		addStyleName("erp-table erp-table-striped");
 
-		initEvent();
 	}
 
 	public ErpPagedFilterTable(String code) {
@@ -70,6 +69,8 @@ public class ErpPagedFilterTable<IndexedContainer> extends PagedFilterTable {
 
 		// 初始化
 		initTable();
+
+		initEvent();
 	}
 
 	// 初始化自身

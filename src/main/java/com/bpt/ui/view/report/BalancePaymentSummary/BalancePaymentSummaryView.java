@@ -161,6 +161,7 @@ public class BalancePaymentSummaryView extends CustomComponent implements BaseVi
 				"dc07a308-8976-11e7-8868-005056be5fdf");
 
 		filterTable.setFilterBarVisible(true);
+		filterTable.setSizeFull();
 
 		filterTable.setContainerDataSource(buildContainer());
 

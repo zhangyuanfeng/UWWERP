@@ -24,10 +24,10 @@ public class PersonalizeTableService {
 
 	@PostConstruct
 	private void initTable() {
-		String[] tablesArray = new String[] { "dc25791c-8969-11e7-8868-005056be5fdf",
-				"f1dda356-8969-11e7-8868-005056be5fdf", "0ad63360-896a-11e7-8868-005056be5fdf",
-				"4924447d-896a-11e7-8868-005056be5fdf", "8d1afd2d-896a-11e7-8868-005056be5fdf",
-				"b2ab1fb3-896a-11e7-8868-005056be5fdf", "fc6dd640-896a-11e7-8868-005056be5fdf",
+		String[] tablesArray = new String[] { "f1dda356-8969-11e7-8868-005056be5fdf",
+				"b2ab1fb3-896a-11e7-8868-005056be5fdf", "8d1afd2d-896a-11e7-8868-005056be5fdf",
+				"dc25791c-8969-11e7-8868-005056be5fdf", "0ad63360-896a-11e7-8868-005056be5fdf",
+				"4924447d-896a-11e7-8868-005056be5fdf", "fc6dd640-896a-11e7-8868-005056be5fdf",
 				"34632693-896b-11e7-8868-005056be5fdf", "53022d2a-896b-11e7-8868-005056be5fdf",
 				"791ec16a-896b-11e7-8868-005056be5fdf", "c23c3cc4-896b-11e7-8868-005056be5fdf",
 				"01469b05-896d-11e7-8868-005056be5fdf", "fcc18aa9-896c-11e7-8868-005056be5fdf",
