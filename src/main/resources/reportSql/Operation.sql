@@ -78,7 +78,30 @@ END AS 'B_DOC_Presentation_Status',
  ship_agent.agent_nominator AS 'Agent_Nominator',**/
  contractall.NOR AS 'NOR',
  contractall.Discharge_Finish_Date AS 'Discharge_Finish_Date',
- contractresource.latest_ciq_date AS 'B_latest_ciq_date'
+ contractresource.latest_ciq_date AS 'B_latest_ciq_date',
+CASE
+	WHEN contractresource.laycan_start_date IS NOT NULL THEN
+		TRIM(
+			CONCAT(
+				DATE_FORMAT(
+					contractresource.laycan_start_date,
+					'%m-%d'
+				),
+				'/',
+				DATE_FORMAT(
+					contractresource.laycan_end_date,
+					'%m-%d'
+				)
+			)
+		)
+	ELSE
+		TRIM(
+			DATE_FORMAT(
+				contractresource.latest_shipment_date,
+				'%m-%d'
+			)
+		)
+	END AS 'S_Laycan_Date'
 FROM
 	contractresource
 INNER JOIN (
@@ -106,6 +129,7 @@ INNER JOIN (
 	) shipmentFee ON shipmentFee.contract_id = contract.id
 	LEFT JOIN company ON company.id = contract.regard_counterparty_id
 	LEFT JOIN company_team ON company_team.id = contract.cost_center
+	LEFT JOIN contract_status ON contract_status.id=contract.status_id
 	LEFT JOIN (
 		SELECT DISTINCT
 			(
@@ -158,7 +182,7 @@ INNER JOIN (
 			contract_shipment_event.event_id = 210
 	) ship_disport_over ON ship_disport_over.contract_id = contract.id
 	WHERE
-		contract.role_id = 1
+		contract.role_id = 1 AND contract_status.active_resource_flag>0
 ) contractall ON contractresource.contract_id = contractall.id/**
 LEFT JOIN (
 	SELECT

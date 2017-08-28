@@ -8,29 +8,6 @@ SELECT
 	ELSE
 		contractresource.quantity
 	END AS 'EXPORT_QTY',
-	CASE
-	WHEN contractresource.laycan_start_date IS NOT NULL THEN
-		TRIM(
-			CONCAT(
-				DATE_FORMAT(
-					contractresource.laycan_start_date,
-					'%Y-%m-%d'
-				),
-				'To',
-				DATE_FORMAT(
-					contractresource.laycan_end_date,
-					'%Y-%m-%d'
-				)
-			)
-		)
-	ELSE
-		TRIM(
-			DATE_FORMAT(
-				contractresource.latest_shipment_date,
-				'%Y-%m-%d'
-			)
-		)
-	END AS 'SELL_Laycan_Date',
     contractresource.price_short_form AS 'SELL_PRICE_SHORT_FORM',
     FORMAT(
         adjustment_payment.amount / bls.issue_weight,
