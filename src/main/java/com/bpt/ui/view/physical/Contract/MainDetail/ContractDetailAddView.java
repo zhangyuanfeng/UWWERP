@@ -585,9 +585,7 @@ public class ContractDetailAddView extends CustomComponent implements BaseView {
 			longTermContractValue.setRequired(visible);
 
 			if (visible) {
-				// List<LongTermContract> longTermContractList =
-				// longTermContractService.findByConfirmStatus();
-				List<LongTermContract> longTermContractList = longTermContractService.findAll();
+				List<LongTermContract> longTermContractList = longTermContractService.findByConfirmStatus();
 				longTermContractContainer.removeAllItems();
 				longTermContractContainer.addAll(longTermContractList);
 			}
