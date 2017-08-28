@@ -20,16 +20,12 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
 import com.bpt.BPTSettings;
-import com.bpt.entity.Company;
 import com.bpt.entity.DerivativeAccount;
-import com.bpt.entity.DerivativeBalance;
 import com.bpt.entity.DerivativeProduct;
 import com.bpt.entity.DerivativeTransaction;
 import com.bpt.entity.Item;
 import com.bpt.entity.ItemGroup;
-import com.bpt.service.CompanyService;
 import com.bpt.service.DerivativeAccountService;
-import com.bpt.service.DerivativeBalanceService;
 import com.bpt.service.DerivativeProductService;
 import com.bpt.service.DerivativeTransactionService;
 import com.bpt.service.ItemGroupService;
@@ -38,8 +34,6 @@ import com.bpt.util.ERPException;
 import com.bpt.util.ObjectUtils;
 import com.bpt.util.StringUtils;
 import com.bpt.util.analysis.CSVAnalysis;
-import com.bpt.util.analysis.ComCSVAnalysis;
-import com.bpt.util.analysis.WordAnalysis;
 import com.constant.ItemEnum;
 import com.constant.ItemGroupConst;
 import com.constant.StringConstants;
@@ -57,8 +51,6 @@ public class FutureTransactionInterface {
 	private ItemService itemService;
 	@Autowired
 	private DerivativeProductService derivativeProductService;
-	@Autowired
-	private CompanyService companyService;
 	@Autowired
 	private DerivativeTransactionService derivativeTransactionService;
 	
@@ -181,7 +173,7 @@ public class FutureTransactionInterface {
 		List<String[]> list = new ArrayList<>();
 		
 		try {
-			ComCSVAnalysis analysis = new ComCSVAnalysis();
+			CSVAnalysis analysis = new CSVAnalysis();
 			analysis.process(csv);
 			
 			list = analysis.getList();
@@ -232,7 +224,7 @@ public class FutureTransactionInterface {
 		if (row == -1)
 			return "解析数据空.";
 
-		Item currency = ItemEnum.getInstance().CURRENCY_TYPE_CNY.getItem();
+//		Item currency = ItemEnum.getInstance().CURRENCY_TYPE_CNY.getItem();
 		
 		StringBuffer msg = new StringBuffer();
 		

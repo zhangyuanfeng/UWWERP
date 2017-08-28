@@ -416,7 +416,7 @@ public class EditPostContractWindow extends Window{
 		TraderValue.setRequired(true);
 		TraderValue.setRequiredError("Trader can not be null.");
 		TraderValue.addStyleName("erp-form-control");
-		List<User> TraderValueList = userService.findTraderAndOperationUser();
+		List<User> TraderValueList = userService.findTrader();
 		BeanItemContainer<User> TraderValueContainer = new BeanItemContainer<User>(User.class);
 		TraderValueContainer.addAll(TraderValueList);
 		TraderValue.setContainerDataSource(TraderValueContainer);

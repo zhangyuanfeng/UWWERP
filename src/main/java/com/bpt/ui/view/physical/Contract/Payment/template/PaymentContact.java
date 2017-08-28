@@ -40,6 +40,7 @@ import com.bpt.service.LCResourceService;
 import com.bpt.util.NumberUtils;
 import com.bpt.util.StringUtils;
 import com.constant.ItemConstants;
+import com.constant.StringConstants;
 
 @Component
 @Scope("prototype")
@@ -96,6 +97,13 @@ public class PaymentContact {
         DecimalFormat df = new DecimalFormat("###,###,###,###,###,##0.00####");
         SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
         
+        Set<String> quantityPeriod = new HashSet<String>();
+        quantityPeriod.add(StringConstants.Contract_Value);
+        quantityPeriod.add(StringConstants.ALL_ACTUAL);
+        quantityPeriod.add(StringConstants.ALL_LOAD);
+        quantityPeriod.add(StringConstants.ALL_DISPORT_CIQ);
+        quantityPeriod.add(StringConstants.ALL_DISPORT_SGS);
+        
         List<Contractresource> resourceList = new ArrayList<Contractresource>();
         Map<Integer, List<Ladingbill>> blListMap = new HashMap<Integer, List<Ladingbill>>();
         Set<Integer> contractSet = new HashSet<Integer>();
@@ -147,11 +155,15 @@ public class PaymentContact {
                     bl = contractCost.getBl();
                 } else {
                 	String[] str_blRef=StringUtils.ObjectToString(contractCost.getQuantityPeriodName()).split("\\|");
-        			if(str_blRef.length > 0){
-        				String blRef = str_blRef[0];
+                	String blRef = str_blRef[0];
+    				
+    				if (str_blRef.length == 1 && quantityPeriod.contains(blRef)) {
+    					blList.addAll(billLadingService.findByResource(contractresource));
+    					
+    				} else {
         				bl = billLadingService.findByResourceAndBlRef(contractresource, blRef);
         				contractCost.setBl(bl);
-        			}
+    				}
                 }
                 
                 if (bl != null) {
@@ -173,7 +185,6 @@ public class PaymentContact {
                 	percentage = new BigDecimal(0.1).setScale(1, BigDecimal.ROUND_HALF_UP);
     			}
             }
-            
             
             paymentTerm.append(paymentTerm.length() == 0 ? "" : "\r\n")
             .append(percentage.toString()).append("% ");
@@ -242,13 +253,15 @@ public class PaymentContact {
         	if (blList.size() > 0) {
         		quantity.append(quantity.length() == 0 ? "" : "\r\n").append(contractresource.getResourceRef()).append(" ");
         		
-        		int index = 0;
+        		Set<Integer> blSet = new HashSet<>();
         		String date = "";
         		for (Ladingbill bl : blList) {
-        			if (bl.getWeight() != null) {
-        				quantity.append(index == 0 ? "" : " /").append(df.format(bl.getWeight())).append(uint);
+        			if (!blSet.contains(bl.getId())) {
+        				if (bl.getWeight() != null) {
+            				quantity.append(blSet.size() == 0 ? "" : " /").append(df.format(bl.getWeight())).append(uint);
+            			}
         				
-        				index ++;
+        				blSet.add(bl.getId());
         			}
         			
         			if (bl.getIssueDate() != null && date.equals(""))
@@ -410,6 +423,10 @@ public class PaymentContact {
                 .variableValueEquals("eventId", contractPayment.getId().toString()).list();
         
         if (ObjectUtils.isEmpty(historicProcessInstances)) {
+        	// 信用证号
+            contractPaymentMap.put("${LCNO}", "");
+            // 开证行
+            contractPaymentMap.put("${BankName}", "");
  	
         	historicProcessInstances = historyService
                     .createHistoricProcessInstanceQuery()

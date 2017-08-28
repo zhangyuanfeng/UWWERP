@@ -1513,6 +1513,8 @@ public class StringConstants {
 	public static final String Transaction_File_Name = "当日成交";
 	public static final String Transaction_Hong_Kong = "港股";
 	public static final String Transaction_Future ="成交记录";
+	public static final String Transaction_Future_Group ="成交统计";
+	public static final String Transaction_Future_Group_Update ="结算单";
 	
 	public static final String Derivative_Trust ="基金损溢表";
 	public static final String Derivative_Trust_Future ="期货损溢表";

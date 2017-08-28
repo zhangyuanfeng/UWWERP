@@ -109,14 +109,13 @@ public class DerivativeTrustView extends CustomComponent implements BaseView {
 	private void initUI() {
 		Panel panel = new Panel();
 		panel.addStyleName("erp-p-0 erp-nobackground erp-noshadow erp-noborder");
-		
+		panel.setSizeFull();
 		// 主布局
 		VerticalLayout mainLayout = new VerticalLayout();
-		mainLayout.addStyleName("erp-box-block erp-p-15");
+		mainLayout.addStyleName("erp-box-block erp-gridLayout v-scrollable erp-componentAutoHeight");
 		mainLayout.setSizeFull();
 		mainLayout.setSpacing(true);
 		
-		panel.setSizeFull();
 		panel.setContent(mainLayout);
 
 		setCompositionRoot(panel);
