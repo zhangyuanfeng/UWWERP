@@ -19,5 +19,7 @@ public interface DerivativeTrustRepository extends CrudRepository<DerivativeTrus
 
 	public DerivativeTrust findByDerivativeAccount(DerivativeAccount account);
 	
+	public DerivativeTrust findByTrustCode(String trustCode);
+	
 	public List<DerivativeTrust> findAll();
 }

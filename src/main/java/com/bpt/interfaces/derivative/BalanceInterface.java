@@ -53,15 +53,15 @@ public class BalanceInterface {
         dir.listFiles(new FileFilter() {
             public boolean accept(File file) {
                 if (file.isDirectory()) {
-                    File dirNext = new File(path + "\\" + file.getName() + "\\" + date);
-                    if  (!dirNext.exists() || !dirNext.isDirectory())
-                        return false;
-                    
-                    DerivativeAccount account = derivativeAccountService.findByName(file.getName());
-                    if (account == null)
-                        return false;
-                    
-                    dirMap.put(file.getName() + "\\" + date, account);
+					File dirNext = new File(path + "\\" + date + "\\" + file.getName());
+					if  (!dirNext.exists() || !dirNext.isDirectory())
+						return false;
+					
+					DerivativeAccount account = derivativeAccountService.findByName(file.getName());
+					if (account == null)
+						return false;
+					
+					dirMap.put(date + "\\" + file.getName(), account);
                     return true;
                 }
                 return false;

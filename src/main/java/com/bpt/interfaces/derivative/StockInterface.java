@@ -76,7 +76,7 @@ public class StockInterface {
 		dir.listFiles(new FileFilter() {
 			public boolean accept(File file) {
 				if (file.isDirectory()) {
-					File dirNext = new File(path + "\\" + file.getName() + "\\" + date);
+					File dirNext = new File(path + "\\" + date + "\\" + file.getName());
 					if  (!dirNext.exists() || !dirNext.isDirectory())
 						return false;
 					
@@ -84,7 +84,7 @@ public class StockInterface {
 					if (account == null)
 						return false;
 					
-					dirMap.put(file.getName() + "\\" + date, account);
+					dirMap.put(date + "\\" + file.getName(), account);
 					return true;
 				}
 				return false;

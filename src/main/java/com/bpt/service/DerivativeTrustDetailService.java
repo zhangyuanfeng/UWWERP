@@ -47,5 +47,7 @@ public class DerivativeTrustDetailService {
 		return derivativeTrustDetailRepository.findByTradeDate(tradeDate);
 	}
 	
-	
+	public DerivativeTrustDetail save(DerivativeTrustDetail detail){
+		return derivativeTrustDetailRepository.save(detail);
+	}
 }
