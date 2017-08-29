@@ -107,18 +107,14 @@ public class DerivativeTrustView extends CustomComponent implements BaseView {
 	}
 	
 	private void initUI() {
-		Panel panel = new Panel();
-		panel.addStyleName("erp-p-0 erp-nobackground erp-noshadow erp-noborder");
-		panel.setSizeFull();
+		setSizeFull();
 		// 主布局
 		VerticalLayout mainLayout = new VerticalLayout();
 		mainLayout.addStyleName("erp-box-block erp-gridLayout v-scrollable erp-componentAutoHeight");
 		mainLayout.setSizeFull();
 		mainLayout.setSpacing(true);
 		
-		panel.setContent(mainLayout);
-
-		setCompositionRoot(panel);
+		setCompositionRoot(mainLayout);
 
 		mainLayout.setCaption(StringConstants.Derivative_Trust);
 		
@@ -163,7 +159,7 @@ public class DerivativeTrustView extends CustomComponent implements BaseView {
 		Label futureDisportValue = new Label();
 		futureDisportValue.addStyleName("erp-form-control");
 		if(futureBalance.getDepositAmount()!=null)
-			futureDisportValue.setValue(NumberUtils.numberToString(futureBalance.getDepositAmount(), true));
+			futureDisportValue.setValue(NumberUtils.numberToMoneryString(futureBalance.getDepositAmount(), true));
 		
 		mainInfo.addComponent(futureDisport, 0, 0);
 		mainInfo.addComponent(futureDisportValue, 1, 0);
@@ -174,7 +170,7 @@ public class DerivativeTrustView extends CustomComponent implements BaseView {
 		Label futureProfitValue = new Label();
 		futureProfitValue.addStyleName("erp-form-control");
 		if(futureBalance.getBalanceAmount()!=null&&trust.getInitialFutureAmount()!=null)
-			futureProfitValue.setValue(NumberUtils.numberToString(futureBalance.getBalanceAmount().subtract(trust.getInitialFutureAmount()), true));
+			futureProfitValue.setValue(NumberUtils.numberToMoneryString(futureBalance.getBalanceAmount().subtract(trust.getInitialFutureAmount().setScale(2,BigDecimal.ROUND_HALF_UP)), true));
 		
 		mainInfo.addComponent(futureProfit, 0, 1);
 		mainInfo.addComponent(futureProfitValue, 1, 1);
@@ -185,7 +181,7 @@ public class DerivativeTrustView extends CustomComponent implements BaseView {
 		Label futureInitalAmountValue = new Label();
 		futureInitalAmountValue.addStyleName("erp-form-control");
 		if(trust.getInitialFutureAmount()!=null)
-			futureInitalAmountValue.setValue(NumberUtils.numberToString(trust.getInitialFutureAmount(), true));
+			futureInitalAmountValue.setValue(NumberUtils.numberToMoneryString(trust.getInitialFutureAmount(), true));
 		
 		mainInfo.addComponent(futureInitalAmount, 0, 2);
 		mainInfo.addComponent(futureInitalAmountValue, 1, 2);
@@ -196,7 +192,7 @@ public class DerivativeTrustView extends CustomComponent implements BaseView {
 		Label futureTotalAmountValue = new Label();
 		futureTotalAmountValue.addStyleName("erp-form-control");
 		if(futureBalance.getBalanceAmount()!=null)
-			futureTotalAmountValue.setValue(NumberUtils.numberToString(futureBalance.getBalanceAmount(), true));
+			futureTotalAmountValue.setValue(NumberUtils.numberToMoneryString(futureBalance.getBalanceAmount(), true));
 		
 		mainInfo.addComponent(futureTotalAmount, 0, 3);
 		mainInfo.addComponent(futureTotalAmountValue, 1, 3);
@@ -207,7 +203,7 @@ public class DerivativeTrustView extends CustomComponent implements BaseView {
 		Label otherInitalAmountValue = new Label();
 		otherInitalAmountValue.addStyleName("erp-form-control");
 		if(trust.getInitialFutureAmount()!=null)
-			otherInitalAmountValue.setValue(NumberUtils.numberToString(trust.getInitialOtherAmount(), true));
+			otherInitalAmountValue.setValue(NumberUtils.numberToMoneryString(trust.getInitialOtherAmount(), true));
 		
 		mainInfo.addComponent(otherInitalAmount, 0, 4);
 		mainInfo.addComponent(otherInitalAmountValue, 1, 4);
@@ -218,7 +214,7 @@ public class DerivativeTrustView extends CustomComponent implements BaseView {
 		Label stockAmountValue = new Label();
 		stockAmountValue.addStyleName("erp-form-control");
 		if(stockBalance.getTotalAmount()!=null)
-			stockAmountValue.setValue(NumberUtils.numberToString(stockBalance.getTotalAmount(), true));
+			stockAmountValue.setValue(NumberUtils.numberToMoneryString(stockBalance.getTotalAmount().setScale(2,BigDecimal.ROUND_HALF_UP), true));
 		
 		mainInfo.addComponent(stockAmount, 2, 0);
 		mainInfo.addComponent(stockAmountValue, 3, 0);
@@ -229,7 +225,7 @@ public class DerivativeTrustView extends CustomComponent implements BaseView {
 		Label stockProfitAmountValue = new Label();
 		stockProfitAmountValue.addStyleName("erp-form-control");
 		if(stockBalance.getRealProfitAmount()!=null)
-			stockProfitAmountValue.setValue(NumberUtils.numberToString(stockBalance.getRealProfitAmount().add(stockBalance.getUnrealProfitAmount()), true));
+			stockProfitAmountValue.setValue(NumberUtils.numberToMoneryString(stockBalance.getRealProfitAmount().add(stockBalance.getUnrealProfitAmount()).setScale(2,BigDecimal.ROUND_HALF_UP), true));
 		
 		mainInfo.addComponent(stockProfitAmount, 2, 1);
 		mainInfo.addComponent(stockProfitAmountValue, 3, 1);
@@ -240,7 +236,7 @@ public class DerivativeTrustView extends CustomComponent implements BaseView {
 		Label stockCashAmountValue = new Label();
 		stockCashAmountValue.addStyleName("erp-form-control");
 		if(stockBalance.getTotalAmount()!=null)
-			stockCashAmountValue.setValue(NumberUtils.numberToString(stockBalance.getCashAmount(), true));
+			stockCashAmountValue.setValue(NumberUtils.numberToMoneryString(stockBalance.getCashAmount(), true));
 		
 		mainInfo.addComponent(stockCashAmount, 2, 2);
 		mainInfo.addComponent(stockCashAmountValue, 3, 2);
@@ -251,7 +247,7 @@ public class DerivativeTrustView extends CustomComponent implements BaseView {
 		Label stockMarketAmountValue = new Label();
 		stockMarketAmountValue.addStyleName("erp-form-control");
 		if(stockBalance.getTotalAmount()!=null)
-			stockMarketAmountValue.setValue(NumberUtils.numberToString(stockBalance.getStockAmount(), true));
+			stockMarketAmountValue.setValue(NumberUtils.numberToMoneryString(stockBalance.getStockAmount(), true));
 		
 		mainInfo.addComponent(stockMarketAmount, 2, 3);
 		mainInfo.addComponent(stockMarketAmountValue, 3, 3);
@@ -259,13 +255,15 @@ public class DerivativeTrustView extends CustomComponent implements BaseView {
 		Label gcAmount = new Label("逆回购及利息收益");
 		gcAmount.addStyleName("erp-control-label");
 		
+		BigDecimal gc = new BigDecimal("0");
 		Label gcAmountValue = new Label();
 		gcAmountValue.addStyleName("erp-form-control");
 		if(stockBalance.getTotalAmount()!=null){
-			BigDecimal gc = trustDetail.getTrustTotalAmount().subtract(trust.getInitialAmount()).add(totalMagFee).add(totalTrustFee)
+			gc = trustDetail.getTrustTotalAmount().subtract(trust.getInitialAmount()).add(totalMagFee).add(totalTrustFee)
 					.add(totalOSFee).subtract(futureBalance.getBalanceAmount().subtract(trust.getInitialFutureAmount()))
-							.subtract(stockBalance.getRealProfitAmount().add(stockBalance.getUnrealProfitAmount()));
-			gcAmountValue.setValue(NumberUtils.numberToString(gc, true));
+							.subtract(stockBalance.getRealProfitAmount().add(stockBalance.getUnrealProfitAmount())).subtract(trustDetail.getManageFee())
+							.subtract(trustDetail.getOutsourcingFee()).subtract(trustDetail.getTrustFee());
+			gcAmountValue.setValue(NumberUtils.numberToMoneryString(gc.setScale(2,BigDecimal.ROUND_HALF_UP), true));
 		}
 		
 		mainInfo.addComponent(gcAmount, 2, 4);
@@ -285,7 +283,7 @@ public class DerivativeTrustView extends CustomComponent implements BaseView {
 		
 		Label mgrFeeValue = new Label();
 		mgrFeeValue.addStyleName("erp-form-control");
-		mgrFeeValue.setValue(NumberUtils.numberToString(totalMagFee,true));
+		mgrFeeValue.setValue(NumberUtils.numberToMoneryString(totalMagFee.setScale(2,BigDecimal.ROUND_HALF_UP),true));
 		
 		mainInfo.addComponent(mgrFee, 4, 1);
 		mainInfo.addComponent(mgrFeeValue, 5, 1);
@@ -295,7 +293,7 @@ public class DerivativeTrustView extends CustomComponent implements BaseView {
 		
 		Label otherFeeValue = new Label();
 		otherFeeValue.addStyleName("erp-form-control");
-		otherFeeValue.setValue(NumberUtils.numberToString(totalTrustFee.add(totalOSFee),true));
+		otherFeeValue.setValue(NumberUtils.numberToMoneryString(totalTrustFee.add(totalOSFee).setScale(2,BigDecimal.ROUND_HALF_UP),true));
 		
 		mainInfo.addComponent(otherFee, 4, 2);
 		mainInfo.addComponent(otherFeeValue, 5, 2);
@@ -305,7 +303,7 @@ public class DerivativeTrustView extends CustomComponent implements BaseView {
 		
 		Label initalAmountValue = new Label();
 		initalAmountValue.addStyleName("erp-form-control");
-		initalAmountValue.setValue(NumberUtils.numberToString(trust.getInitialAmount(),true));
+		initalAmountValue.setValue(NumberUtils.numberToMoneryString(trust.getInitialAmount(),true));
 		
 		mainInfo.addComponent(initalAmount, 6, 0);
 		mainInfo.addComponent(initalAmountValue, 7, 0);
@@ -313,9 +311,13 @@ public class DerivativeTrustView extends CustomComponent implements BaseView {
 		Label netProfit = new Label("总利润");
 		netProfit.addStyleName("erp-control-label");
 		
-		Label netProfitValue = new Label();
+		
+		Label netProfitValue = new Label("");
 		netProfitValue.addStyleName("erp-form-control");
-		netProfitValue.setValue(NumberUtils.numberToString(trustDetail.getTrustTotalAmount().subtract(trust.getInitialAmount()),true));
+		BigDecimal netValue = new BigDecimal("0");
+		
+		
+		netProfitValue.setValue(NumberUtils.numberToMoneryString(trustDetail.getTrustTotalAmount().subtract(trust.getInitialAmount()).setScale(2,BigDecimal.ROUND_HALF_UP),true));
 		
 		mainInfo.addComponent(netProfit, 6, 1);
 		mainInfo.addComponent(netProfitValue, 7, 1);
@@ -325,21 +327,29 @@ public class DerivativeTrustView extends CustomComponent implements BaseView {
 		
 		Label netPriceValue = new Label();
 		netPriceValue.addStyleName("erp-form-control");
-		netPriceValue.setValue(NumberUtils.numberToString(trustDetail.getTrustTotalAmount().divide(trust.getIntitalQuantity(),2,BigDecimal.ROUND_HALF_UP),true));
+		netPriceValue.setValue(NumberUtils.numberToMoneryString(trustDetail.getTrustTotalAmount().divide(trust.getIntitalQuantity(),2,BigDecimal.ROUND_HALF_UP).setScale(2,BigDecimal.ROUND_HALF_UP),true));
 		
 		mainInfo.addComponent(netPrice, 6, 2);
 		mainInfo.addComponent(netPriceValue, 7, 2);
 		
 		Label deport = new Label("保证金比率");
-		netPrice.addStyleName("erp-control-label");
+		deport.addStyleName("erp-control-label");
 		
 		Label deportValue = new Label();
 		deportValue.addStyleName("erp-form-control");
-		deportValue.setValue(NumberUtils.numberToString(futureBalance.getDepositAmount().multiply(new BigDecimal("100")).divide(trustDetail.getTrustTotalAmount(),2,BigDecimal.ROUND_HALF_UP),true)+"%");
+		deportValue.setValue(NumberUtils.numberToMoneryString(futureBalance.getDepositAmount().multiply(new BigDecimal("100")).divide(trustDetail.getTrustTotalAmount(),2,BigDecimal.ROUND_HALF_UP).setScale(2,BigDecimal.ROUND_HALF_UP),true)+"%");
 		
 		mainInfo.addComponent(deport, 6, 3);
 		mainInfo.addComponent(deportValue, 7, 3);
 		
+		Label leverage = new Label("杠杆率");
+		leverage.addStyleName("erp-control-label");
+		
+		Label leverageValue = new Label();
+		leverageValue.addStyleName("erp-form-control");
+
+		mainInfo.addComponent(leverage, 6, 4);
+		mainInfo.addComponent(leverageValue, 7, 4);
 		return mainInfo;
 	}
 	
@@ -365,23 +375,23 @@ public class DerivativeTrustView extends CustomComponent implements BaseView {
 			if(balance !=null){		
 				lastTradeDate = balance.getTradeDate();
 				account = balance.getAccount();
-				Label yestProfitLabel = new Label(NumberUtils.numberToString(balance.getTotalGrossProfit().subtract(balance.getTodayGrossProfit()), true));
+				Label yestProfitLabel = new Label(NumberUtils.numberToMoneryString(balance.getTotalGrossProfit().subtract(balance.getTodayGrossProfit()).setScale(2,BigDecimal.ROUND_HALF_UP), true));
 				yestProfitLabels.add(yestProfitLabel);
 				mainInfo.addComponent(yestProfitLabel,i,1);
 				
-				Label todayProfitLabel = new Label(NumberUtils.numberToString(balance.getTodayGrossProfit(), true));
+				Label todayProfitLabel = new Label(NumberUtils.numberToMoneryString(balance.getTodayGrossProfit().setScale(2,BigDecimal.ROUND_HALF_UP), true));
 				todayProfitLabels.add(todayProfitLabel);
 				mainInfo.addComponent(todayProfitLabel,i,2);
 				
-				Label gProfitLabel = new Label(NumberUtils.numberToString(balance.getTotalGrossProfit(), true));
+				Label gProfitLabel = new Label(NumberUtils.numberToMoneryString(balance.getTotalGrossProfit().setScale(2,BigDecimal.ROUND_HALF_UP), true));
 				gProfitLabels.add(gProfitLabel);
 				mainInfo.addComponent(gProfitLabel,i,3);
 				
-				Label totalCostLabel = new Label(NumberUtils.numberToString(balance.getTotalCost(), true));
+				Label totalCostLabel = new Label(NumberUtils.numberToMoneryString(balance.getTotalCost().setScale(2,BigDecimal.ROUND_HALF_UP), true));
 				totalCostLabels.add(totalCostLabel);
 				mainInfo.addComponent(totalCostLabel,i,4);
 				
-				Label totalProfitLabel = new Label(NumberUtils.numberToString(balance.getTotalNetProfit(), true));
+				Label totalProfitLabel = new Label(NumberUtils.numberToMoneryString(balance.getTotalNetProfit().setScale(2,BigDecimal.ROUND_HALF_UP), true));
 				totalProfitLabels.add(totalProfitLabel);
 				mainInfo.addComponent(totalProfitLabel,i,5);
 			}
@@ -510,6 +520,7 @@ public class DerivativeTrustView extends CustomComponent implements BaseView {
 		futurePosTable.setSelectable(true);
 
 		futurePosTable.setColumnHeader("productCode", "Product Name");
+		futurePosTable.setColumnHeader("productGroup", "Product Group");
 		futurePosTable.setColumnHeader("lot", "Balance Lots");
 		futurePosTable.setColumnHeader("Qty", "净持仓(干吨)");
 		futurePosTable.setColumnHeader("closePrice", "Close Price");
@@ -521,6 +532,15 @@ public class DerivativeTrustView extends CustomComponent implements BaseView {
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
 				DerivativePosition elementData = (DerivativePosition) itemId;
 				return new Label(elementData.getProduct().getProductCode());
+			}
+		});
+		
+		futurePosTable.addGeneratedColumn("productGroup", new ColumnGenerator() {
+			@Override
+			public Object generateCell(final Table source, final Object itemId, Object columnId) {
+				DerivativePosition elementData = (DerivativePosition) itemId;
+				
+				return new Label(itemService.findById(elementData.getProduct().getFutureGroup()).getName());
 			}
 		});
 		
@@ -539,7 +559,7 @@ public class DerivativeTrustView extends CustomComponent implements BaseView {
 				DerivativePosition elementData = (DerivativePosition) itemId;
 				DerivativeProductPrice closePrice = derivativeProductPriceService.findByProductAndTradeDate(elementData.getProduct(), elementData.getTradeDate());
 				BigDecimal value = closePrice.getClosePrice().multiply(new BigDecimal(elementData.getLot())).multiply(new BigDecimal(elementData.getProduct().getLotVolume()));
-				return new Label(NumberUtils.numberToString(value, true));
+				return new Label(NumberUtils.numberToMoneryString(value, true));
 			}
 		});
 		
@@ -560,7 +580,7 @@ public class DerivativeTrustView extends CustomComponent implements BaseView {
 			}
 		});
 		
-		futurePosTable.setVisibleColumns("productCode", "lot","qty", "closePrice" , "value" );
+		futurePosTable.setVisibleColumns("productCode","productGroup", "lot","qty", "closePrice" , "value" );
 		
 		container.addAll(derivativePositionService.findByAccountAndTradeDate(account, lastTradeDate));
 		futurePosTable.setPageLength(container.size());
