@@ -525,7 +525,6 @@ public class LongTermContractDetailView extends CustomComponent {
 
 		// 新增 Commodity
 		commAdd = new Button(StringConstants.Add_Commodity);
-		infoPanel.addFooterCompents(commAdd, "left");
 		commAdd.addStyleName("erp-btn erp-primary");
 		
 		// Amend
@@ -944,9 +943,11 @@ public class LongTermContractDetailView extends CustomComponent {
 				infoPanel.addHeaderBtns(submitBtn);
 			} else if (status == ContractStatusEnum.getInstance().Long_Term_Confirm.getId()) {
 				infoPanel.addHeaderBtns(amendCancelBtn);
+				submitBtn.setEnabled(true);
 				infoPanel.addHeaderBtns(amendSubmitBtn);
 			}  else if (status == ContractStatusEnum.getInstance().Long_Term_Amend.getId()) {
 				infoPanel.addHeaderBtns(amendCancelBtn);
+				submitBtn.setEnabled(true);
 				infoPanel.addHeaderBtns(amendSubmitBtn);
 			}
 		}
