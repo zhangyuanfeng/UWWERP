@@ -16,7 +16,9 @@ import com.vaadin.ui.Component;
 import com.vaadin.ui.CustomField;
 import com.vaadin.ui.GridLayout;
 import com.vaadin.ui.HorizontalLayout;
+import com.vaadin.ui.Label;
 import com.vaadin.ui.OptionGroup;
+import com.vaadin.ui.TextField;
 import com.vaadin.ui.Button.ClickEvent;
 import com.vaadin.ui.Button.ClickListener;
 
@@ -34,6 +36,7 @@ public class SelectFilterPopup extends CustomField<SelectInterval> {
 	private SelectInterval interval;
 
 	private OptionGroup select;
+	private TextField searchInput;
 
 	private static final String DEFAULT_OK_CAPTION = "Set";
 	private static final String DEFAULT_RESET_CAPTION = "Clear";
@@ -49,25 +52,32 @@ public class SelectFilterPopup extends CustomField<SelectInterval> {
 	}
 
 	private void initPopup() {
-		final GridLayout grid = new GridLayout(2, 4);
+		final GridLayout grid = new GridLayout(2, 5);
 		grid.setHeight("450");
 		grid.setWidth("100%");
 		grid.setSpacing(true);
 		grid.setMargin(true);
 		grid.setSizeUndefined();
+		searchInput = new TextField();
+		searchInput.setNullRepresentation("");
+		grid.addComponent(new Label("模糊查询:"),0,0,1,0);
+		grid.addComponent(searchInput,0,1,1,1);
+		grid.addComponent(new Label("多选查询:"),0,2,1,2);
     	select = new OptionGroup();
     	select.addStyleName("erp-scrollable-y");
     	select.addItems(items);
-    	select.setHeight("400");
+    	select.setWidth("100%");
+    	select.setHeight("350");
     	select.setMultiSelect(true);
-		grid.addComponent(select,0,0,1,2);
+		grid.addComponent(select,0,3,1,3);
 
 		ok = new Button(DEFAULT_OK_CAPTION, new ClickListener() {
 			@Override
 			public void buttonClick(ClickEvent event) {
+				String searchNow=searchInput.getValue();
 				@SuppressWarnings("unchecked")
 				Set<String> items=(Set<String>)select.getValue();
-				setValue(new SelectInterval(null,items));
+				setValue(new SelectInterval(searchNow,items));
 				SelectFilterPopup.this.content.setPopupVisible(false);
 			}
 		});
@@ -92,7 +102,7 @@ public class SelectFilterPopup extends CustomField<SelectInterval> {
 		buttons.setExpandRatio(reset, 1.0f);
 		buttons.setExpandRatio(ok, 1);
 		buttons.setComponentAlignment(ok, Alignment.MIDDLE_RIGHT);
-		grid.addComponent(buttons, 0, 3, 1, 3);
+		grid.addComponent(buttons, 0, 4, 1, 4);
 
 		this.content.setContent(grid);
 	}
@@ -104,10 +114,13 @@ public class SelectFilterPopup extends CustomField<SelectInterval> {
 		boolean nullValue = false;
 		if (newFieldValue == null || (newFieldValue.getItem() == null && newFieldValue.getItems() == null)) {
 			nullValue = true;
+			searchInput.setEnabled(true);
+			select.setEnabled(true);
 			newFieldValue = null;
 		}
-		interval = newFieldValue;
+		interval = newFieldValue;	
 		select.setValue(nullValue ? null : newFieldValue.getItems());
+		searchInput.setValue(nullValue ? null : newFieldValue.getItem());
 		super.setValue(newFieldValue);
 		updateCaption();
 		settingValue = false;
@@ -118,10 +131,14 @@ public class SelectFilterPopup extends CustomField<SelectInterval> {
 			content.setCaption(decorator != null && decorator.getAllItemsVisibleString() != null
 					? decorator.getAllItemsVisibleString() : "");
 		} else {
-			if(interval.getItems()!=null){
-				for(String item:interval.getItems()){
-					content.setCaption(item+"···");
-					break;
+			if(interval.getItem()!=null&&!"".equals(interval.getItem())){
+				content.setCaption(interval.getItem()+"···");
+			}else{
+				if(interval.getItems()!=null){
+					for(String item:interval.getItems()){
+						content.setCaption(item+"···");
+						break;
+					}
 				}
 			}
 		}
@@ -170,8 +187,10 @@ public class SelectFilterPopup extends CustomField<SelectInterval> {
 						settingValue = false;
 					} else if (interval == null) {
 						select.setValue("");
+						searchInput.setValue("");
 					} else {
 						select.setValue(interval.getItems());
+						searchInput.setValue(interval.getItem());
 					}
 				}
 			});
@@ -191,6 +210,7 @@ public class SelectFilterPopup extends CustomField<SelectInterval> {
 		ok.setEnabled(!readOnly);
 		reset.setEnabled(!readOnly);
 		select.setEnabled(!readOnly);
+		searchInput.setEnabled(!readOnly);
 	}
 
 }
