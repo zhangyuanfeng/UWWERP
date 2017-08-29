@@ -9,13 +9,13 @@ import org.tepi.filtertable.paged.PagedFilterTable;
 
 import com.bpt.entity.ContractStatus;
 import com.bpt.entity.LongTermContract;
-import com.bpt.entity.User;
 import com.bpt.service.ContractStatusService;
 import com.bpt.service.LongTermContractSearchService;
 import com.bpt.service.LongTermContractService;
 import com.bpt.ui.component.MessageBox;
 import com.bpt.ui.view.BaseView;
 import com.bpt.ui.view.physical.PhysicalView;
+import com.bpt.ui.view.physical.Contract.ContractDetail;
 import com.bpt.ui.view.physical.longTermContract.detail.LongTermContractAddView;
 import com.bpt.ui.view.physical.longTermContract.search.LongTermContractRequest;
 import com.bpt.ui.view.physical.longTermContract.search.LongTermContractResponse;
@@ -30,7 +30,6 @@ import com.vaadin.navigator.ViewChangeListener.ViewChangeEvent;
 import com.vaadin.server.FileDownloader;
 import com.vaadin.server.FontAwesome;
 import com.vaadin.server.StreamResource;
-import com.vaadin.server.VaadinSession;
 import com.vaadin.spring.annotation.SpringView;
 import com.vaadin.spring.annotation.UIScope;
 import com.vaadin.ui.Alignment;
@@ -38,9 +37,9 @@ import com.vaadin.ui.Button;
 import com.vaadin.ui.CssLayout;
 import com.vaadin.ui.CustomComponent;
 import com.vaadin.ui.CustomTable;
-import com.vaadin.ui.HorizontalLayout;
 import com.vaadin.ui.CustomTable.ColumnGenerator;
 import com.vaadin.ui.CustomTable.RowHeaderMode;
+import com.vaadin.ui.HorizontalLayout;
 import com.vaadin.ui.Label;
 import com.vaadin.ui.MenuBar;
 import com.vaadin.ui.MenuBar.Command;
@@ -141,8 +140,7 @@ public class LongTermContractView extends CustomComponent implements BaseView {
 				if (event.isDoubleClick()) {
 					LongTermContractResponse contractRespond = (LongTermContractResponse) event.getItemId();
 					UI.getCurrent().getNavigator().navigateTo(LongTermContractDetail.LONGTERMCONTRACT_DETAIL);
-					LongTermContractDetail view = (LongTermContractDetail) UI.getCurrent().getNavigator()
-							.getCurrentView();
+					LongTermContractDetail view = (LongTermContractDetail) UI.getCurrent().getNavigator().getCurrentView();
 					view.initData(longTermContractService.findById(contractRespond.getLongTermContractId()));
 				}
 			}
@@ -178,12 +176,30 @@ public class LongTermContractView extends CustomComponent implements BaseView {
 		table.setColumnHeader("contractExpiredDate", StringConstants.LongTermContractExpired_Date);
 		table.setColumnHeader("operatorUser", StringConstants.OPERATION_USER);
 		table.setColumnHeader("contractCreateDate", StringConstants.LongTermContract_Date);
+		
+		table.addGeneratedColumn("ltContractRef", new ColumnGenerator() {
+			@Override
+			public Object generateCell(CustomTable source, Object itemId, Object columnId) {
+				LongTermContractResponse contractRespond = (LongTermContractResponse) itemId;
+				HorizontalLayout btnLayout = new HorizontalLayout();
+				Button btn = new Button(contractRespond.getLtContractRef());
+				btn.addStyleName("link erp-txt-blue");
+				btnLayout.addComponent(btn);
+				btn.addClickListener(e -> {
+					UI.getCurrent().getNavigator().navigateTo(LongTermContractDetail.LONGTERMCONTRACT_DETAIL);
+					LongTermContractDetail view = (LongTermContractDetail) UI.getCurrent().getNavigator().getCurrentView();
+					view.initData(longTermContractService.findById(contractRespond.getLongTermContractId()));
+				});
 
+				return btnLayout;
+			}
+		});
+
+		SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
 		table.addGeneratedColumn("contractCreateDate", new ColumnGenerator() {
 			@Override
 			public Object generateCell(CustomTable source, Object itemId, Object columnId) {
 				LongTermContractResponse contractRespond = (LongTermContractResponse) itemId;
-				SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
 				if (contractRespond.getContractCreateDate() == null)
 					return new Label();
 				else
@@ -283,7 +299,7 @@ public class LongTermContractView extends CustomComponent implements BaseView {
 		mainLayout.addComponent(status);
 		List<ContractStatus> contractStatusList = contractStatusService.findStatusName("Long Term");
 		for (ContractStatus contractStatus : contractStatusList) {
-			status.addItem(contractStatus.getStatusName(), new SearchCommand(contractStatus)).setCheckable(true);
+			status.addItem(contractStatus.getStatusName().replace("Long Term", "").trim(), new SearchCommand(contractStatus)).setCheckable(true);
 		}
 
 		// 按钮
