@@ -16,13 +16,19 @@ import org.springframework.context.ApplicationContext;
 import org.tepi.filtertable.paged.PagedFilterControlConfig;
 import org.tepi.filtertable.paged.PagedFilterTable;
 
+import com.bpt.entity.Contract;
+import com.bpt.service.ContractService;
 import com.bpt.service.ReportService;
 import com.bpt.ui.view.BaseView;
+import com.bpt.ui.view.physical.Contract.ContractDetail;
+import com.bpt.ui.view.physical.intention.IntentionDetail;
 import com.bpt.ui.view.report.ReportView;
 import com.bpt.ui.view.report.export.TableExport;
 import com.constant.StringConstants;
 import com.vaadin.data.Container;
 import com.vaadin.data.util.IndexedContainer;
+import com.vaadin.event.ItemClickEvent;
+import com.vaadin.event.ItemClickEvent.ItemClickListener;
 import com.vaadin.navigator.ViewChangeListener.ViewChangeEvent;
 import com.vaadin.server.FileDownloader;
 import com.vaadin.server.FontAwesome;
@@ -36,6 +42,7 @@ import com.vaadin.ui.Component;
 import com.vaadin.ui.CustomComponent;
 import com.vaadin.ui.CustomTable.RowHeaderMode;
 import com.vaadin.ui.HorizontalLayout;
+import com.vaadin.ui.UI;
 import com.vaadin.ui.VerticalLayout;
 
 @SuppressWarnings("serial")
@@ -47,7 +54,8 @@ public class OutstandingExportPaymentView extends CustomComponent implements Bas
 	private ReportService reportService;
 	@Autowired
 	private ApplicationContext context;
-	
+	@Autowired
+	private ContractService contractService;
 	private PagedFilterTable<IndexedContainer> pagedFilterTable;
 
 	/**
@@ -152,6 +160,23 @@ public class OutstandingExportPaymentView extends CustomComponent implements Bas
 			
 			FileDownloader downloader = new FileDownloader(new StreamResource(tableExport, "OutStandingExportPayment_Report.xlsx"));
 			downloader.extend(exportBT);
+		});
+		
+		pagedFilterTable.addItemClickListener(new ItemClickListener() {
+
+			@Override
+			public void itemClick(ItemClickEvent event) {
+				if (event.isDoubleClick()) {
+					com.vaadin.data.Item item = event.getItem();
+					String contractId = (String) item.getItemProperty("CONTRACTREF").getValue();
+					Contract contract = contractService.findByContractId(contractId);
+					UI.getCurrent().getNavigator().navigateTo(ContractDetail.CONTRACT_DETAIL);
+					ContractDetail view = (ContractDetail) UI.getCurrent().getNavigator().getCurrentView();
+					view.initData(contract);
+					view.setSelectedTab(view.getLcSheet());
+				}
+
+			}
 		});
 		
 		return ActionLayout;

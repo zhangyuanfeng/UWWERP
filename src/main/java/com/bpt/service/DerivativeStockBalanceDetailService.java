@@ -2,11 +2,13 @@ package com.bpt.service;
 
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
+import java.util.Date;
 import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import com.bpt.entity.DerivativeAccount;
 import com.bpt.entity.DerivativeStockBalanceDetail;
 import com.bpt.repository.DerivativeStockBalanceDetailRepository;
 import com.bpt.util.ObjectUtils;
@@ -15,6 +17,10 @@ import com.bpt.util.ObjectUtils;
 public class DerivativeStockBalanceDetailService {
 	@Autowired
 	private DerivativeStockBalanceDetailRepository derivativeStockBalanceDetailRepository;
+	
+	public List<DerivativeStockBalanceDetail> findByTradeDateAndAccount(Date tradeDate,DerivativeAccount account){
+		return derivativeStockBalanceDetailRepository.findByTradeDateAndAccount(tradeDate, account);
+	}
 	
 	public DerivativeStockBalanceDetail save(DerivativeStockBalanceDetail stockBalanceDetail) {
 		if (stockBalanceDetail == null || stockBalanceDetail.getTradeDate() == null 

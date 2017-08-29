@@ -29,6 +29,10 @@ public class DerivativeStockBalanceService {
 	@Autowired
 	private DerivativeTransactionRepository derivativeTransactionRepository;
 	
+	public DerivativeStockBalance findByLastTradeDateAndAccount(Integer account){
+		return derivativeStockBalanceRepository.findByLastTradeDateAndAccount(account);
+	}
+	
 	public DerivativeStockBalance save(DerivativeStockBalance stockBalance) {
 		if (stockBalance == null || stockBalance.getTradeDate() == null || stockBalance.getAccount() == null)
 			return null;

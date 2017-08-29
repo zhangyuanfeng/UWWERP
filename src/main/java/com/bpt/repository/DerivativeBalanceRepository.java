@@ -19,10 +19,10 @@ public interface DerivativeBalanceRepository extends CrudRepository<DerivativeBa
 	
 	public DerivativeBalance findByAccountAndTradeDate(DerivativeAccount account,Date tradeDate);
 	
-	@Query(value="select * from derivative_balance t where t.account_id = ?1 and t.balance_amount is null order by tradeDate desc limit 1", nativeQuery = true)
+	@Query(value="select * from derivative_balance t where t.account_id = ?1 and t.balance_amount is not null order by tradeDate desc limit 1", nativeQuery = true)
 	public DerivativeBalance findLatestByAccount(Integer accountId);
 	
-	@Query(value="select * from derivative_balance t where t.account_id = ?1 and t.balance_amount is null ", nativeQuery = true)
+	@Query(value="select * from derivative_balance t where t.account_id = ?1 and t.balance_amount is not null ", nativeQuery = true)
 	public List<DerivativeBalance> findUnsetByAccount(Integer accountId);
 	
 	@Query(value="select * from derivative_balance t where t.account_id = ?1 and t.balance_amount is not null order by tradeDate desc limit 1", nativeQuery = true)
