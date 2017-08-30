@@ -2,7 +2,9 @@ package com.bpt.ui.view.physical.Contract.LC.search;
 
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -15,11 +17,9 @@ import org.springframework.context.ApplicationContext;
 import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
 import org.tepi.filtertable.paged.PagedFilterControlConfig;
-import org.tepi.filtertable.paged.PagedFilterTable;
 
 import com.bpt.entity.Item;
 import com.bpt.entity.Letterofcredit;
-import com.bpt.service.ContractShipmentEventService;
 import com.bpt.service.ItemService;
 import com.bpt.service.LCService;
 import com.bpt.ui.component.ErpPagedFilterTable;
@@ -30,10 +30,10 @@ import com.bpt.ui.view.physical.Contract.LC.IssueLCWindow;
 import com.bpt.ui.view.physical.Contract.LC.LCDecorator;
 import com.bpt.ui.view.physical.Contract.LC.LCView;
 import com.bpt.ui.view.physical.Contract.LC.lcamend.LCAmendWindow;
-import com.bpt.util.EnumUtil;
-import com.bpt.util.StringUtils;
 import com.bpt.ui.view.physical.Contract.log.LogWindow;
 import com.bpt.ui.view.report.export.TableExport;
+import com.bpt.util.EnumUtil;
+import com.bpt.util.StringUtils;
 import com.constant.ItemConstants;
 import com.constant.LCStatus;
 import com.constant.StringConstants;
@@ -52,7 +52,6 @@ import com.vaadin.ui.CustomTable.RowHeaderMode;
 import com.vaadin.ui.HorizontalLayout;
 import com.vaadin.ui.Label;
 import com.vaadin.ui.MenuBar;
-import com.vaadin.ui.Table;
 import com.vaadin.ui.MenuBar.Command;
 import com.vaadin.ui.MenuBar.MenuItem;
 import com.vaadin.ui.UI;
@@ -170,9 +169,17 @@ public class LCPanel extends CustomComponent {
 			@Override
 			public Object generateCell(CustomTable source, Object itemId, Object columnId) {
 				LCResponse lc = (LCResponse) itemId;
-				String vesselMovement = lc.getVesselMovement();
-				Matcher m = Pattern.compile("\\/").matcher(vesselMovement);
-				return new Label(m.replaceAll("\\/ "));
+				String[] arr = lc.getVesselMovement().split("\\/");
+				StringBuffer vesselMovement = new StringBuffer();
+				if (arr.length > 0) {
+					Set<String> set = new HashSet<>();
+					for (int i = 0; i < arr.length; i ++) {
+						if (!set.contains(arr[i])) {
+							vesselMovement.append(vesselMovement.length() == 0 ? "" : "\\/ ").append(arr[i]);
+						}
+					}
+				}
+				return new Label(vesselMovement.toString());
 			}
 		});
 		

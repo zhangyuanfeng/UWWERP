@@ -75,7 +75,7 @@ LEFT JOIN (
 				LEFT JOIN contractresource cr  ON lrm.resource_id = cr.id 
 				LEFT JOIN contract ctr on ctr.id = cr.contract_id  
 				LEFT JOIN contractresource cont on cont.id=cr.counterparty_resource 
-				GROUP BY lrm.lc_id
+				GROUP BY lrm.lc_id ORDER BY cr.id
 ) AResourceR ON AResourceR.lc_id=letterofcredit.id
 LEFT JOIN company beneficiarycompany ON beneficiarycompany.id = letterofcredit.applicant
 LEFT JOIN company counterCompanyCodecompany ON counterCompanyCodecompany.id = letterofcredit.counterparty_id
@@ -106,6 +106,7 @@ LEFT JOIN (
 			FROM (SELECT MAX(`id`) id FROM `contract_shipment_event` GROUP BY `contractresource_id`) g
 		LEFT OUTER JOIN `contract_shipment_event` e ON e.`id` = g.id
 		) s ON s.contractresource_id = r.`id`
+		ORDER BY r.`id`
 	) cs ON cs.id = l.resource_id
 	GROUP BY l.`lc_id`
 ) mvt ON mvt.lc_id = letterofcredit.id
