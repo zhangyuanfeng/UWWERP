@@ -17,6 +17,7 @@ import org.tepi.filtertable.paged.PagedFilterTable;
 
 import com.bpt.entity.Item;
 import com.bpt.entity.Letterofcredit;
+import com.bpt.service.ContractShipmentEventService;
 import com.bpt.service.ItemService;
 import com.bpt.service.LCService;
 import com.bpt.ui.component.ErpPagedFilterTable;
@@ -152,6 +153,34 @@ public class LCPanel extends CustomComponent {
 		table.setColumnReorderingAllowed(true);
 		table.setColumnCollapsingAllowed(true);
 		table.setFilterDecorator(new LCDecorator());
+		
+		table.addGeneratedColumn("latestLCIssueDate", new ColumnGenerator() {
+			@Override
+			public Object generateCell(CustomTable source, Object itemId, Object columnId) {
+				LCResponse lc = (LCResponse) itemId;
+				String latestLCIssueDate = lc.getLatestLCIssueDate();
+				String txt = "";
+				if (!StringUtils.isTrimEmpty(latestLCIssueDate) && latestLCIssueDate.length() > 2) {
+					String preName = latestLCIssueDate.substring(0, 2);
+					String lastName = latestLCIssueDate.substring(2, latestLCIssueDate.length());
+
+					if (preName.equals("LD")) {
+						txt = lastName + " days after B/L Issue Date";
+					} else if (preName.equals("CD")) {
+						txt = lastName + " days after Contract Date";
+					} else if (preName.equals("DD")) {
+						txt = "Determine the date " + lastName;
+					} else if (preName.equals("BD")) {
+						txt = lastName + " days before Laycan Start";
+					} else if (preName.equals("SD")) {
+						txt = lastName + " days after Vessel Pass SG";
+					} else if (preName.equals("DC")) {
+						txt = lastName + " days after Custom Declaration";
+					}
+				}
+				return new Label(txt);
+			}
+		});
 		
 		SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
 		table.addGeneratedColumn("lcDate", new ColumnGenerator() {
@@ -313,6 +342,10 @@ public class LCPanel extends CustomComponent {
 		table.setColumnHeader("lxStatus", StringConstants.STATUS);
 		table.setColumnHeader("resourceRef", StringConstants.RESOURCE_REF);
 		table.setColumnHeader("contractRef", StringConstants.CONTRACT_REFERENCEE);
+		
+		table.setColumnHeader("vesselMovement", StringConstants.Vessel_Movement);
+		table.setColumnHeader("latestLCIssueDate", StringConstants.LATEST_LC_ISSUE_DATE);
+		
 		table.setColumnHeader("lcNo", StringConstants.LC_No);
 		table.setColumnHeader("lcDate", StringConstants.LC_Date);
 		if (lcRole.getId() == ItemConstants.ITEM_LC_IMPORT) {
@@ -337,7 +370,7 @@ public class LCPanel extends CustomComponent {
 		table.setColumnHeader("updateDate", StringConstants.Update_Date);
 		table.setColumnHeader("action", StringConstants.ACTION);
 
-		table.setVisibleColumns("lxStatus", "resourceRef", "contractRef", "lcNo", "lcDate", "beneficiary",
+		table.setVisibleColumns("lxStatus", "resourceRef", "contractRef", "vesselMovement", "latestLCIssueDate", "lcNo", "lcDate", "beneficiary",
 				"counterCompanyCode", "commodity","settlementTimes", "price", "quantity", "amount", "issuingBank", "expiryDate",
 				"dueDate", "documentsPresentationDate", "finaceOperater", "group","keyinDate","updateDate", "action");
 		return table;

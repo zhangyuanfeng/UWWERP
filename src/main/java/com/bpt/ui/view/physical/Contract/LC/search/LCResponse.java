@@ -54,6 +54,13 @@ public class LCResponse{
 	// 部门
 	private String group;
 
+	// 2017-08-30
+	// Latest LC issue date
+	private String latestLCIssueDate;
+	
+	// vessel movement 沒有值refer Laycan / Shipment Date
+	private String vesselMovement;
+	
 	public Item getStatus() {
 		return status;
 	}
@@ -231,5 +238,19 @@ public class LCResponse{
 		this.updateDate = updateDate;
 	}
 
-	
+	public String getLatestLCIssueDate() {
+		return latestLCIssueDate;
+	}
+
+	public void setLatestLCIssueDate(String latestLCIssueDate) {
+		this.latestLCIssueDate = latestLCIssueDate;
+	}
+
+	public String getVesselMovement() {
+		return vesselMovement;
+	}
+
+	public void setVesselMovement(String vesselMovement) {
+		this.vesselMovement = vesselMovement;
+	}
 }

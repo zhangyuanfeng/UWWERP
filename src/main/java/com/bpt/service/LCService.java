@@ -16,6 +16,7 @@ import com.bpt.repository.LetterofcreditRepository;
 import com.bpt.ui.view.physical.Contract.LC.search.LCRequest;
 import com.bpt.ui.view.physical.Contract.LC.search.LCResponse;
 import com.bpt.util.StringUtils;
+import com.constant.ItemEnum;
 
 @Service
 public class LCService {
@@ -35,6 +36,10 @@ public class LCService {
 	public List<LCResponse> findLCBySql(LCRequest request) {
 		RowMapper<LCResponse> rowMappernew = new BeanPropertyRowMapper<LCResponse>(LCResponse.class);
 		String sql = StringUtils.file2String(new File(PATH + "viewsql" + File.separator + "lc.sql"), "UTF-8");
+		
+		sql += " and ref.`payment_term_id` = " + ItemEnum.getInstance().CONTRACT_PAYMENT_TERM_LC.getId()
+				+ " and mvt.`event_id` = " + ItemEnum.getInstance().CONTRACT_EVENT_MOVEMENT.getId();
+		
 		SimpleDateFormat format = new SimpleDateFormat("yyyy-MM-dd");
 		// ��Դ�� Contract Reference
 		if (request.getResourceRef() != null && !"".equals(request.getResourceRef().trim())) {
