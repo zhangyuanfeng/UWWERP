@@ -37,6 +37,8 @@ public class OfferRespond {
 	private Date formdate;
 
 	private Date toDate;
+	
+	private Date createDate;
 	// 创建者
 	private Integer createBy;
 
@@ -159,6 +161,16 @@ public class OfferRespond {
 	public void setCommodityNameCn(String commodityNameCn) {
 		this.commodityNameCn = commodityNameCn;
 	}
+	
+	
+
+	public Date getCreateDate() {
+		return createDate;
+	}
+
+	public void setCreateDate(Date createDate) {
+		this.createDate = createDate;
+	}
 
 	public void clear() {
 		this.contractId = null;
@@ -176,6 +188,7 @@ public class OfferRespond {
 		this.toDate = null;
 		this.createBy = null;
 		this.commodityNameCn = null;
+		this.createDate = null;
 	}
 
 }
