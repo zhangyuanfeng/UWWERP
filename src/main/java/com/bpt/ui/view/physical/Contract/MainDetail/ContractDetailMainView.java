@@ -3591,7 +3591,7 @@ public class ContractDetailMainView extends CustomComponent {
 					List<ResourcePriceQp> qps = resourcePriceQPService.findByContractResourcePrice(elementData);
 					elementData.setResourcePriceQps(qps);
 					editPriceComponentWindow.initValue(elementData);
-					editPriceComponentWindow.setWidth("1500px");
+					editPriceComponentWindow.setWidth("800px");
 					UI.getCurrent().addWindow(editPriceComponentWindow);
 				});
 
@@ -3676,7 +3676,7 @@ public class ContractDetailMainView extends CustomComponent {
 						}
 						element.setResourcePriceQps(qps);
 						editPriceComponentWindow.initValue(element);
-						editPriceComponentWindow.setWidth("1500");
+						editPriceComponentWindow.setWidth("800px");
 						UI.getCurrent().addWindow(editPriceComponentWindow);
 					});
 
@@ -3772,7 +3772,7 @@ public class ContractDetailMainView extends CustomComponent {
 					// );
 
 					editPriceComponentWindow.initValue(elementData);
-					editPriceComponentWindow.setWidth("1500");
+					editPriceComponentWindow.setWidth("800px");
 					UI.getCurrent().addWindow(editPriceComponentWindow);
 				});
 
@@ -3858,7 +3858,7 @@ public class ContractDetailMainView extends CustomComponent {
 
 						elementData.setResourcePriceQps(resourcePriceQps);
 						editPriceComponentWindow.initValue(elementData);
-						editPriceComponentWindow.setWidth("1500");
+						editPriceComponentWindow.setWidth("800px");
 						UI.getCurrent().addWindow(editPriceComponentWindow);
 					});
 
