@@ -92,16 +92,21 @@ LEFT JOIN (
 		lc_resource_mapping.lc_id
 ) lcquantity ON lcquantity.lc_id = letterofcredit.id
 LEFT JOIN (
-	SELECT l.lc_id, s.`event_id`, 
-		CASE WHEN s.vessel_movement IS NOT NULL THEN s.vessel_movement 
-		WHEN r.laycan_end_date IS NOT NULL THEN CONCAT('Laycan End Date ', DATE_FORMAT(r.laycan_end_date , '%Y-%m-%d'))
-		WHEN r.latest_shipment_date IS NOT NULL THEN CONCAT('Latest Shipment Date ', DATE_FORMAT(r.latest_shipment_date , '%Y-%m-%d')) ELSE '' END vessel_movement
-	
-	FROM `lc_resource_mapping` l
-	LEFT OUTER JOIN `contractresource` r ON r.`id` = l.resource_id
+	SELECT l.`lc_id`, MAX(cs.event_id) event_id, GROUP_CONCAT(cs.vessel_movement SEPARATOR '/') vessel_movement
+	FROM `lc_resource_mapping` l 
 	LEFT OUTER JOIN (
-		SELECT e.`contractresource_id`, e.`event_id`, CONCAT(e.`detail`, ' ',DATE_FORMAT(e.`event_time`, '%Y-%m-%d')) vessel_movement
-		FROM (SELECT MAX(`id`) id FROM `contract_shipment_event` GROUP BY `contractresource_id`) g
-		LEFT OUTER JOIN `contract_shipment_event` e ON e.`id` = g.id) s ON s.contractresource_id = r.`id`
+		SELECT r.`id`, s.`event_id`, 
+			CASE WHEN s.vessel_movement IS NOT NULL THEN s.vessel_movement 
+			WHEN r.laycan_end_date IS NOT NULL THEN CONCAT('Latest Laycan Date ', DATE_FORMAT(r.laycan_end_date , '%Y-%m-%d'))
+			WHEN r.latest_shipment_date IS NOT NULL THEN CONCAT('Latest Shipment Date ', DATE_FORMAT(r.latest_shipment_date , '%Y-%m-%d')) 
+			ELSE '' END vessel_movement
+		FROM `contractresource` r
+		LEFT OUTER JOIN (
+			SELECT e.`contractresource_id`, e.`event_id`, CONCAT(e.`detail`, ' ',DATE_FORMAT(e.`event_time`, '%Y-%m-%d')) vessel_movement
+			FROM (SELECT MAX(`id`) id FROM `contract_shipment_event` GROUP BY `contractresource_id`) g
+		LEFT OUTER JOIN `contract_shipment_event` e ON e.`id` = g.id
+		) s ON s.contractresource_id = r.`id`
+	) cs ON cs.id = l.resource_id
+	GROUP BY l.`lc_id`
 ) mvt ON mvt.lc_id = letterofcredit.id
 WHERE 1=1

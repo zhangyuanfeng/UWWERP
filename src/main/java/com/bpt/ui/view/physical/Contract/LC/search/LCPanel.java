@@ -3,6 +3,8 @@ package com.bpt.ui.view.physical.Contract.LC.search;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 import javax.annotation.PostConstruct;
 
@@ -153,6 +155,26 @@ public class LCPanel extends CustomComponent {
 		table.setColumnReorderingAllowed(true);
 		table.setColumnCollapsingAllowed(true);
 		table.setFilterDecorator(new LCDecorator());
+		
+		table.addGeneratedColumn("resourceRef", new ColumnGenerator() {
+			@Override
+			public Object generateCell(CustomTable source, Object itemId, Object columnId) {
+				LCResponse lc = (LCResponse) itemId;
+				String resourceRef = lc.getResourceRef();
+				Matcher m = Pattern.compile("\\/").matcher(resourceRef);
+				return new Label(m.replaceAll("\\/ "));
+			}
+		});
+		
+		table.addGeneratedColumn("vesselMovement", new ColumnGenerator() {
+			@Override
+			public Object generateCell(CustomTable source, Object itemId, Object columnId) {
+				LCResponse lc = (LCResponse) itemId;
+				String vesselMovement = lc.getVesselMovement();
+				Matcher m = Pattern.compile("\\/").matcher(vesselMovement);
+				return new Label(m.replaceAll("\\/ "));
+			}
+		});
 		
 		table.addGeneratedColumn("latestLCIssueDate", new ColumnGenerator() {
 			@Override
@@ -369,6 +391,8 @@ public class LCPanel extends CustomComponent {
 		table.setColumnHeader("keyinDate", StringConstants.Keyin_Date);
 		table.setColumnHeader("updateDate", StringConstants.Update_Date);
 		table.setColumnHeader("action", StringConstants.ACTION);
+		
+		table.setColumnWidth("vesselMovement", 230);
 
 		table.setVisibleColumns("lxStatus", "resourceRef", "contractRef", "vesselMovement", "latestLCIssueDate", "lcNo", "lcDate", "beneficiary",
 				"counterCompanyCode", "commodity","settlementTimes", "price", "quantity", "amount", "issuingBank", "expiryDate",
