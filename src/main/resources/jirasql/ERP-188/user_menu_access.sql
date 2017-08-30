@@ -34,23 +34,113 @@ CREATE TABLE `user_menu_access` (
 -- ----------------------------
 -- Records of user_menu_access
 -- ----------------------------
-INSERT INTO `user_menu_access` VALUES ('1', '11', '1', '1');
-INSERT INTO `user_menu_access` VALUES ('2', '11', '2', '1');
-INSERT INTO `user_menu_access` VALUES ('3', '11', '3', '1');
-INSERT INTO `user_menu_access` VALUES ('4', '11', '4', '1');
-INSERT INTO `user_menu_access` VALUES ('5', '11', '5', '1');
-INSERT INTO `user_menu_access` VALUES ('6', '11', '6', '1');
-INSERT INTO `user_menu_access` VALUES ('7', '11', '7', '1');
-INSERT INTO `user_menu_access` VALUES ('8', '11', '8', '1');
-INSERT INTO `user_menu_access` VALUES ('9', '11', '9', '1');
-INSERT INTO `user_menu_access` VALUES ('10', '11', '10', '1');
-INSERT INTO `user_menu_access` VALUES ('11', '11', '11', '1');
-INSERT INTO `user_menu_access` VALUES ('12', '11', '12', '0');
-INSERT INTO `user_menu_access` VALUES ('13', '11', '13', '1');
-INSERT INTO `user_menu_access` VALUES ('14', '11', '14', '1');
-INSERT INTO `user_menu_access` VALUES ('15', '11', '15', '1');
-INSERT INTO `user_menu_access` VALUES ('16', '11', '16', '1');
-INSERT INTO `user_menu_access` VALUES ('17', '11', '17', '1');
-INSERT INTO `user_menu_access` VALUES ('18', '11', '18', '1');
-INSERT INTO `user_menu_access` VALUES ('19', '11', '19', '1');
-INSERT INTO `user_menu_access` VALUES ('20', '11', '20', '1');
+
+-- lizijun
+INSERT INTO `user_menu_access` (user_id,function_id,access_flag) VALUES (11, 1, 1);
+INSERT INTO `user_menu_access` (user_id,function_id,access_flag) VALUES (11, 2, 1);
+INSERT INTO `user_menu_access` (user_id,function_id,access_flag) VALUES (11, 3, 1);
+INSERT INTO `user_menu_access` (user_id,function_id,access_flag) VALUES (11, 4, 1);
+INSERT INTO `user_menu_access` (user_id,function_id,access_flag) VALUES (11, 5, 1);
+INSERT INTO `user_menu_access` (user_id,function_id,access_flag) VALUES (11, 6, 1);
+INSERT INTO `user_menu_access` (user_id,function_id,access_flag) VALUES (11, 7, 1);
+INSERT INTO `user_menu_access` (user_id,function_id,access_flag) VALUES (11, 8, 1);
+INSERT INTO `user_menu_access` (user_id,function_id,access_flag) VALUES (11, 9, 1);
+INSERT INTO `user_menu_access` (user_id,function_id,access_flag) VALUES (11, 10, 1);
+INSERT INTO `user_menu_access` (user_id,function_id,access_flag) VALUES (11, 11, 1);
+INSERT INTO `user_menu_access` (user_id,function_id,access_flag) VALUES (11, 12, 1);
+INSERT INTO `user_menu_access` (user_id,function_id,access_flag) VALUES (11, 13, 1);
+INSERT INTO `user_menu_access` (user_id,function_id,access_flag) VALUES (11, 14, 1);
+INSERT INTO `user_menu_access` (user_id,function_id,access_flag) VALUES (11, 15, 1);
+INSERT INTO `user_menu_access` (user_id,function_id,access_flag) VALUES (11, 16, 1);
+INSERT INTO `user_menu_access` (user_id,function_id,access_flag) VALUES (11, 17, 1);
+INSERT INTO `user_menu_access` (user_id,function_id,access_flag) VALUES (11, 18, 1);
+INSERT INTO `user_menu_access` (user_id,function_id,access_flag) VALUES (11, 19, 1);
+INSERT INTO `user_menu_access` (user_id,function_id,access_flag) VALUES (11, 20, 1);
+
+--xiaoyu
+INSERT INTO `user_menu_access` (user_id,function_id,access_flag) VALUES (40, 1, 1);
+INSERT INTO `user_menu_access` (user_id,function_id,access_flag) VALUES (40, 2, 1);
+INSERT INTO `user_menu_access` (user_id,function_id,access_flag) VALUES (40, 3, 1);
+INSERT INTO `user_menu_access` (user_id,function_id,access_flag) VALUES (40, 4, 1);
+INSERT INTO `user_menu_access` (user_id,function_id,access_flag) VALUES (40, 5, 1);
+INSERT INTO `user_menu_access` (user_id,function_id,access_flag) VALUES (40, 6, 1);
+INSERT INTO `user_menu_access` (user_id,function_id,access_flag) VALUES (40, 7, 1);
+INSERT INTO `user_menu_access` (user_id,function_id,access_flag) VALUES (40, 8, 1);
+INSERT INTO `user_menu_access` (user_id,function_id,access_flag) VALUES (40, 9, 1);
+INSERT INTO `user_menu_access` (user_id,function_id,access_flag) VALUES (40, 10, 1);
+INSERT INTO `user_menu_access` (user_id,function_id,access_flag) VALUES (40, 11, 1);
+INSERT INTO `user_menu_access` (user_id,function_id,access_flag) VALUES (40, 12, 1);
+INSERT INTO `user_menu_access` (user_id,function_id,access_flag) VALUES (40, 13, 1);
+INSERT INTO `user_menu_access` (user_id,function_id,access_flag) VALUES (40, 14, 1);
+INSERT INTO `user_menu_access` (user_id,function_id,access_flag) VALUES (40, 15, 1);
+INSERT INTO `user_menu_access` (user_id,function_id,access_flag) VALUES (40, 16, 1);
+INSERT INTO `user_menu_access` (user_id,function_id,access_flag) VALUES (40, 17, 1);
+INSERT INTO `user_menu_access` (user_id,function_id,access_flag) VALUES (40, 18, 1);
+INSERT INTO `user_menu_access` (user_id,function_id,access_flag) VALUES (40, 19, 1);
+INSERT INTO `user_menu_access` (user_id,function_id,access_flag) VALUES (40, 20, 1);
+
+-- yuelei
+INSERT INTO `user_menu_access` (user_id,function_id,access_flag) VALUES (57, 1, 1);
+INSERT INTO `user_menu_access` (user_id,function_id,access_flag) VALUES (57, 2, 1);
+INSERT INTO `user_menu_access` (user_id,function_id,access_flag) VALUES (57, 3, 1);
+INSERT INTO `user_menu_access` (user_id,function_id,access_flag) VALUES (57, 4, 1);
+INSERT INTO `user_menu_access` (user_id,function_id,access_flag) VALUES (57, 5, 1);
+INSERT INTO `user_menu_access` (user_id,function_id,access_flag) VALUES (57, 6, 1);
+INSERT INTO `user_menu_access` (user_id,function_id,access_flag) VALUES (57, 7, 1);
+INSERT INTO `user_menu_access` (user_id,function_id,access_flag) VALUES (57, 8, 1);
+INSERT INTO `user_menu_access` (user_id,function_id,access_flag) VALUES (57, 9, 1);
+INSERT INTO `user_menu_access` (user_id,function_id,access_flag) VALUES (57, 10, 1);
+INSERT INTO `user_menu_access` (user_id,function_id,access_flag) VALUES (57, 11, 1);
+INSERT INTO `user_menu_access` (user_id,function_id,access_flag) VALUES (57, 12, 1);
+INSERT INTO `user_menu_access` (user_id,function_id,access_flag) VALUES (57, 13, 1);
+INSERT INTO `user_menu_access` (user_id,function_id,access_flag) VALUES (57, 14, 1);
+INSERT INTO `user_menu_access` (user_id,function_id,access_flag) VALUES (57, 15, 1);
+INSERT INTO `user_menu_access` (user_id,function_id,access_flag) VALUES (57, 16, 1);
+INSERT INTO `user_menu_access` (user_id,function_id,access_flag) VALUES (57, 17, 1);
+INSERT INTO `user_menu_access` (user_id,function_id,access_flag) VALUES (57, 18, 1);
+INSERT INTO `user_menu_access` (user_id,function_id,access_flag) VALUES (57, 19, 1);
+INSERT INTO `user_menu_access` (user_id,function_id,access_flag) VALUES (57, 20, 1);
+
+-- xieminling
+INSERT INTO `user_menu_access` (user_id,function_id,access_flag) VALUES (35, 1, 1);
+INSERT INTO `user_menu_access` (user_id,function_id,access_flag) VALUES (35, 2, 1);
+INSERT INTO `user_menu_access` (user_id,function_id,access_flag) VALUES (35, 3, 1);
+INSERT INTO `user_menu_access` (user_id,function_id,access_flag) VALUES (35, 4, 1);
+INSERT INTO `user_menu_access` (user_id,function_id,access_flag) VALUES (35, 5, 1);
+INSERT INTO `user_menu_access` (user_id,function_id,access_flag) VALUES (35, 6, 1);
+INSERT INTO `user_menu_access` (user_id,function_id,access_flag) VALUES (35, 7, 1);
+INSERT INTO `user_menu_access` (user_id,function_id,access_flag) VALUES (35, 8, 1);
+INSERT INTO `user_menu_access` (user_id,function_id,access_flag) VALUES (35, 9, 1);
+INSERT INTO `user_menu_access` (user_id,function_id,access_flag) VALUES (35, 10, 1);
+INSERT INTO `user_menu_access` (user_id,function_id,access_flag) VALUES (35, 11, 1);
+INSERT INTO `user_menu_access` (user_id,function_id,access_flag) VALUES (35, 12, 1);
+INSERT INTO `user_menu_access` (user_id,function_id,access_flag) VALUES (35, 13, 1);
+INSERT INTO `user_menu_access` (user_id,function_id,access_flag) VALUES (35, 14, 1);
+INSERT INTO `user_menu_access` (user_id,function_id,access_flag) VALUES (35, 15, 1);
+INSERT INTO `user_menu_access` (user_id,function_id,access_flag) VALUES (35, 16, 1);
+INSERT INTO `user_menu_access` (user_id,function_id,access_flag) VALUES (35, 17, 1);
+INSERT INTO `user_menu_access` (user_id,function_id,access_flag) VALUES (35, 18, 1);
+INSERT INTO `user_menu_access` (user_id,function_id,access_flag) VALUES (35, 19, 1);
+INSERT INTO `user_menu_access` (user_id,function_id,access_flag) VALUES (35, 20, 1);
+
+-- zhangcheng
+INSERT INTO `user_menu_access` (user_id,function_id,access_flag) VALUES (58, 1, 1);
+INSERT INTO `user_menu_access` (user_id,function_id,access_flag) VALUES (58, 2, 1);
+INSERT INTO `user_menu_access` (user_id,function_id,access_flag) VALUES (58, 3, 1);
+INSERT INTO `user_menu_access` (user_id,function_id,access_flag) VALUES (58, 4, 1);
+INSERT INTO `user_menu_access` (user_id,function_id,access_flag) VALUES (58, 5, 1);
+INSERT INTO `user_menu_access` (user_id,function_id,access_flag) VALUES (58, 6, 1);
+INSERT INTO `user_menu_access` (user_id,function_id,access_flag) VALUES (58, 7, 1);
+INSERT INTO `user_menu_access` (user_id,function_id,access_flag) VALUES (58, 8, 1);
+INSERT INTO `user_menu_access` (user_id,function_id,access_flag) VALUES (58, 9, 1);
+INSERT INTO `user_menu_access` (user_id,function_id,access_flag) VALUES (58, 10, 1);
+INSERT INTO `user_menu_access` (user_id,function_id,access_flag) VALUES (58, 11, 1);
+INSERT INTO `user_menu_access` (user_id,function_id,access_flag) VALUES (58, 12, 1);
+INSERT INTO `user_menu_access` (user_id,function_id,access_flag) VALUES (58, 13, 1);
+INSERT INTO `user_menu_access` (user_id,function_id,access_flag) VALUES (58, 14, 1);
+INSERT INTO `user_menu_access` (user_id,function_id,access_flag) VALUES (58, 15, 1);
+INSERT INTO `user_menu_access` (user_id,function_id,access_flag) VALUES (58, 16, 1);
+INSERT INTO `user_menu_access` (user_id,function_id,access_flag) VALUES (58, 17, 1);
+INSERT INTO `user_menu_access` (user_id,function_id,access_flag) VALUES (58, 18, 1);
+INSERT INTO `user_menu_access` (user_id,function_id,access_flag) VALUES (58, 19, 1);
+INSERT INTO `user_menu_access` (user_id,function_id,access_flag) VALUES (58, 20, 1);
