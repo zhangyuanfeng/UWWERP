@@ -577,10 +577,28 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 			if(contractInvoice.getCounterpartyId().getCompanyCode().equals("RGL")||
 					contractInvoice.getCounterpartyId().getCompanyCode().equals("RYL")||
 					contractInvoice.getCounterpartyId().getCompanyCode().equals("SPRING CENTURY")){
-				Item invoiceStatus = new Item();
-				invoiceStatus.setId(ItemConstants.ITEM_INVOICE_APPROVED);
-				contractInvoice.setInvoiceStatusId(invoiceStatus);
-				contractInvoice = contractInvoiceService.save(contractInvoice);
+				if (contractInvoice.getInvoiceType().getId() == ItemConstants.ITEM_INVOICE_PROVISION) {
+					Item invoiceStatus = new Item();
+					invoiceStatus.setId(ItemConstants.ITEM_INVOICE_APPROVED);
+					contractInvoice.setInvoiceStatusId(invoiceStatus);
+					contractInvoice = contractInvoiceService.save(contractInvoice);
+				}else{
+					ContractInvoiceDetail contractInvoiceDetail = contractInvoiceDetails.get(0);
+					ContractCost contractCost = contractInvoiceDetail.getContractCost();
+					ProcessDefinition processDefintition;
+					processDefintition = repositoryService.createProcessDefinitionQuery()
+							.processDefinitionKey("FinalInvoiceConfirm").latestVersion().singleResult();
+					Map<String, String> variables = new HashMap<String, String>();
+					variables.put("costCenter", contractCost.getContract().getCostCenter().getCostCenterCode());
+					variables.put("eventType", "Invoice");
+					variables.put("eventAction", "Submit");
+					variables.put("eventUser", getCurrentUser().getUserid());
+					variables.put("contractOperator", contractCost.getContract().getOperationUserId().getUserid());
+					variables.put("eventId", new Integer(contractInvoice.getId()).toString());
+	
+					ProcessInstance processInstance = formService.submitStartFormData(processDefintition.getId(),
+							variables);
+				}
 			}else{
 				Item invoiceStatus = new Item();
 				invoiceStatus.setId(ItemConstants.ITEM_INVOICE_REQUEST);
