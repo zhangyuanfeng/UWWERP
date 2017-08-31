@@ -1,81 +1,67 @@
 package com.bpt.ui.view.finance.noticeofarrival;
 
-import java.math.BigDecimal;
 import java.util.Date;
-
-import javax.persistence.Column;
-import javax.persistence.FetchType;
-import javax.persistence.JoinColumn;
-import javax.persistence.ManyToOne;
-
-import com.bpt.entity.Contract;
-import com.bpt.entity.Letterofcredit;
-import com.bpt.entity.User;
 
 public class NoticeArrivalResponse {
 
-	private String contractRef;
+	private String resourceRef;
 
-	private String lcRef;
+	private String lcReference;
 
-	private String operatorId;
-	
-	private String paymentStatus;
+	private String loadValue;
 
-	private Date paymentDueDate;
+	private String paymentStatusName;
+
+	private String noticeUserName;
+
+	private String noticeOperatorUserName;
+
+	private String contractOperatorUserName;
+
+	private Date noticeDate;
 
 	private Date createDate;
 
-	private String notice;
-	
-	private Date noticeDate;
+	private Date paymentDueDate;
 
-	public String getContractRef() {
-		return contractRef;
+	public String getResourceRef() {
+		return resourceRef;
 	}
 
-	public void setContractRef(String contractRef) {
-		this.contractRef = contractRef;
+	public void setResourceRef(String resourceRef) {
+		this.resourceRef = resourceRef;
 	}
 
-	public String getLcRef() {
-		return lcRef;
+	public String getLcReference() {
+		return lcReference;
 	}
 
-	public void setLcRef(String lcRef) {
-		this.lcRef = lcRef;
+	public void setLcReference(String lcReference) {
+		this.lcReference = lcReference;
 	}
 
-	public String getOperatorId() {
-		return operatorId;
+	public String getLoadValue() {
+		return loadValue;
 	}
 
-	public void setOperatorId(String operatorId) {
-		this.operatorId = operatorId;
+	public void setLoadValue(String loadValue) {
+		this.loadValue = loadValue;
 	}
 
-	public Date getPaymentDueDate() {
-		return paymentDueDate;
+	public String getPaymentStatusName() {
+		return paymentStatusName;
 	}
 
-	public void setPaymentDueDate(Date paymentDueDate) {
-		this.paymentDueDate = paymentDueDate;
+	public void setPaymentStatusName(String paymentStatusName) {
+		this.paymentStatusName = paymentStatusName;
 	}
 
-	public Date getCreateDate() {
-		return createDate;
+	public String getNoticeUserName() {
+		return noticeUserName;
 	}
 
-	public void setCreateDate(Date createDate) {
-		this.createDate = createDate;
-	}
-
-	public String getNotice() {
-		return notice;
-	}
-
-	public void setNotice(String notice) {
-		this.notice = notice;
+	public void setNoticeUserName(String noticeUserName) {
+		this.noticeUserName = noticeUserName;
 	}
 
 	public Date getNoticeDate() {
@@ -86,13 +72,36 @@ public class NoticeArrivalResponse {
 		this.noticeDate = noticeDate;
 	}
 
-	public String getPaymentStatus() {
-		return paymentStatus;
+	public Date getCreateDate() {
+		return createDate;
 	}
 
-	public void setPaymentStatus(String paymentStatus) {
-		this.paymentStatus = paymentStatus;
+	public void setCreateDate(Date createDate) {
+		this.createDate = createDate;
 	}
-	
-	
+
+	public Date getPaymentDueDate() {
+		return paymentDueDate;
+	}
+
+	public void setPaymentDueDate(Date paymentDueDate) {
+		this.paymentDueDate = paymentDueDate;
+	}
+
+	public String getNoticeOperatorUserName() {
+		return noticeOperatorUserName;
+	}
+
+	public void setNoticeOperatorUserName(String noticeOperatorUserName) {
+		this.noticeOperatorUserName = noticeOperatorUserName;
+	}
+
+	public String getContractOperatorUserName() {
+		return contractOperatorUserName;
+	}
+
+	public void setContractOperatorUserName(String contractOperatorUserName) {
+		this.contractOperatorUserName = contractOperatorUserName;
+	}
+
 }

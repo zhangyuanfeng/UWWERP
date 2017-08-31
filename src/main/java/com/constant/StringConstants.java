@@ -3,6 +3,14 @@ package com.constant;
 import java.io.File;
 
 public class StringConstants {
+	
+	public static final String LOAD_PORT_SPEC_FE = "Loadport Spec Fe";
+	public static final String CONTRACT_OPERATOR = "Contract Operator";
+	public static final String NOTICE_OPERATOR = "Notice Operator";
+	public static final String ACK_ED_BY = "Ack-ed By";
+	public static final String ACK_ED_DATE = "Ack-ed Date";
+	public static final String UPLOAD_ED_BY = "Uploaded By";
+	
 	// Account
 	public static final String ACCOUNT = "Account";	
 	public static final String SYSTEM_GENERATED = "System Generated";	
