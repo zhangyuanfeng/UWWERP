@@ -81,6 +81,7 @@ import com.bpt.util.NotificationUtil;
 import com.bpt.util.NumberUtils;
 import com.bpt.util.ObjectUtils;
 import com.bpt.util.StringUtils;
+import com.constant.ContractStatusEnum;
 import com.constant.ItemConstants;
 import com.constant.ItemEnum;
 import com.constant.StringConstants;
@@ -226,6 +227,10 @@ public class ContractDetailMainView extends CustomComponent {
 	private Button StatusFulfilled;
 	private Button StatusClosed;
 	private Button cancelPost;
+	
+	private Button terminated;
+	private Button hedged;
+	
 	private Upload upload;
 	private OptionGroup roleValue;
 	private DateField contractDateValue;
@@ -575,8 +580,6 @@ public class ContractDetailMainView extends CustomComponent {
 		// Amend主信息
 		amend = new Button(StringConstants.Amend_Contract_Detail);
 		amend.addStyleName("erp-btn erp-primary");
-		// operation.addComponent(Edit);
-		// operation.setComponentAlignment(Edit, Alignment.MIDDLE_LEFT);
 		mainInfoPanel.addHeaderComponents(amend);
 
 		amendCancel = new Button(StringConstants.Amend_Cancel);
@@ -614,6 +617,16 @@ public class ContractDetailMainView extends CustomComponent {
 		StatusClosed = new Button(StringConstants.Contract_Close);
 		StatusClosed.setStyleName("erp-btn erp-primary");
 		mainInfoPanel.addHeaderComponents(StatusClosed);
+		
+		// Terminated主信息
+		terminated = new Button(StringConstants.Contract_Terminate);
+		terminated.addStyleName("erp-btn erp-primary");
+		mainInfoPanel.addHeaderComponents(terminated);
+		
+		// Hedged主信息
+		hedged = new Button(StringConstants.Contract_Hedge);
+		hedged.addStyleName("erp-btn erp-primary");
+		mainInfoPanel.addHeaderComponents(hedged);
 
 		Edit.addClickListener(e -> {
 			buildEditMainInfo();
@@ -945,6 +958,14 @@ public class ContractDetailMainView extends CustomComponent {
 			}
 
 		});
+		
+		terminated.addClickListener(e -> {
+			ContactTerminateMessagBox();
+		});
+		
+		hedged.addClickListener(e -> {
+			ContactHedgeMessagBox();
+		});
 
 		// 添加商品
 		commAdd = new Button(StringConstants.ADD_COMMODITY);
@@ -1213,6 +1234,56 @@ public class ContractDetailMainView extends CustomComponent {
 			UI.getCurrent().getNavigator().navigateTo(ContractView.CONTRACT_VIEW);
 			ContractView view = (ContractView) UI.getCurrent().getNavigator().getCurrentView();
 			view.updateData(null);
+		});
+		box.setNoBtnEvent(e -> {
+			box.close();
+		});
+		UI.getCurrent().addWindow(box);
+	}
+	
+	public void ContactTerminateMessagBox() {
+		// 消息提示框
+		MessageBox box = new MessageBox();
+		box.setBtnConfirmIcon();
+		box.setInfo("Do You Want to Terminate this Contract?");
+		box.setYesBtnEvent(e -> {
+			// 保存的提示确认框
+			box.close();
+
+			ContractStatus cs = ContractStatusEnum.getInstance().Contract_Terminated.getStatus();
+			contract.setStatusId(cs);
+			contract.setUpdateBy(getCurrentUser());
+			contract.setUpdateTime(new Date());
+			contractService.save(contract);
+
+			UI.getCurrent().getNavigator().navigateTo(ContractView.CONTRACT_VIEW);
+			ContractView view = (ContractView) UI.getCurrent().getNavigator().getCurrentView();
+			view.updateData(cs);
+		});
+		box.setNoBtnEvent(e -> {
+			box.close();
+		});
+		UI.getCurrent().addWindow(box);
+	}
+	
+	public void ContactHedgeMessagBox() {
+		// 消息提示框
+		MessageBox box = new MessageBox();
+		box.setBtnConfirmIcon();
+		box.setInfo("Do You Want to Hedge this Contract?");
+		box.setYesBtnEvent(e -> {
+			// 保存的提示确认框
+			box.close();
+
+			ContractStatus cs = ContractStatusEnum.getInstance().Contract_Hedged.getStatus();
+			contract.setStatusId(cs);
+			contract.setUpdateBy(getCurrentUser());
+			contract.setUpdateTime(new Date());
+			contractService.save(contract);
+
+			UI.getCurrent().getNavigator().navigateTo(ContractView.CONTRACT_VIEW);
+			ContractView view = (ContractView) UI.getCurrent().getNavigator().getCurrentView();
+			view.updateData(cs);
 		});
 		box.setNoBtnEvent(e -> {
 			box.close();
@@ -1902,6 +1973,8 @@ public class ContractDetailMainView extends CustomComponent {
 			mainInfoPanel.addHeaderComponents(StatusSigned);
 			mainInfoPanel.addHeaderComponents(cancelPost);
 			mainInfoPanel.addHeaderComponents(StatusFulfilled);
+			mainInfoPanel.addHeaderComponents(terminated);
+			mainInfoPanel.addHeaderComponents(hedged);
 			mainInfoPanel.addBottomComponents(commAdd, "left");
 		});
 
@@ -1919,6 +1992,8 @@ public class ContractDetailMainView extends CustomComponent {
 			mainInfoPanel.addHeaderComponents(StatusSigned);
 			mainInfoPanel.addHeaderComponents(cancelPost);
 			mainInfoPanel.addHeaderComponents(StatusFulfilled);
+			mainInfoPanel.addHeaderComponents(terminated);
+			mainInfoPanel.addHeaderComponents(hedged);
 			mainInfoPanel.addBottomComponents(commAdd, "left");
 		});
 
@@ -2379,6 +2454,8 @@ public class ContractDetailMainView extends CustomComponent {
 		mainInfoPanel.addHeaderComponents(ConCancel);
 		mainInfoPanel.addHeaderComponents(StatusSigned);
 		mainInfoPanel.addHeaderComponents(StatusFulfilled);
+		mainInfoPanel.addHeaderComponents(terminated);
+		mainInfoPanel.addHeaderComponents(hedged);
 		mainInfoPanel.addBottomComponents(commAdd, "left");
 
 		if (contract.getRoleId().getId() == ItemConstants.ITEM_ROLE_SELLER) {
@@ -2769,6 +2846,8 @@ public class ContractDetailMainView extends CustomComponent {
 			StatusFulfilled.setVisible(false);
 			StatusClosed.setVisible(false);
 			cancelPost.setVisible(false);
+			terminated.setVisible(false);
+			hedged.setVisible(false);
 		} else if (contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractConfirmed) {
 			Edit.setVisible(true);
 			amend.setVisible(true);
@@ -2782,6 +2861,8 @@ public class ContractDetailMainView extends CustomComponent {
 			ConSubmit.setVisible(false);
 			commAdd.setVisible(false);
 			cancelPost.setVisible(false);
+			terminated.setVisible(true);
+			hedged.setVisible(true);
 		} else if (contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractSigned) {
 			Edit.setVisible(false);
 			amend.setVisible(true);
@@ -2793,6 +2874,8 @@ public class ContractDetailMainView extends CustomComponent {
 			ConSubmit.setVisible(false);
 			commAdd.setVisible(false);
 			StatusFulfilled.setVisible(true);
+			terminated.setVisible(true);
+			hedged.setVisible(true);
 			cancelPost.setVisible(false);
 		} else if (contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractAmend
 				|| contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractAmendReject) {
@@ -2808,6 +2891,8 @@ public class ContractDetailMainView extends CustomComponent {
 			ConCancel.setVisible(false);
 			ConSubmit.setVisible(false);
 			cancelPost.setVisible(false);
+			terminated.setVisible(false);
+			hedged.setVisible(false);
 		} else if (contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractFulfill) {
 			Edit.setVisible(false);
 			upload.setEnabled(false);
@@ -2821,6 +2906,8 @@ public class ContractDetailMainView extends CustomComponent {
 			amend.setVisible(true);
 			amendPost.setVisible(false);
 			cancelPost.setVisible(false);
+			terminated.setVisible(true);
+			hedged.setVisible(true);
 		} else if (contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractPosted
 				|| contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractAmendPost) {
 			cancelPost.setVisible(false);
@@ -2835,6 +2922,8 @@ public class ContractDetailMainView extends CustomComponent {
 			amendCancel.setVisible(false);
 			StatusFulfilled.setVisible(false);
 			StatusClosed.setVisible(false);
+			terminated.setVisible(false);
+			hedged.setVisible(false);
 		} else {
 			cancelPost.setVisible(false);
 			Edit.setVisible(false);
@@ -2848,6 +2937,8 @@ public class ContractDetailMainView extends CustomComponent {
 			amendCancel.setVisible(false);
 			StatusFulfilled.setVisible(false);
 			StatusClosed.setVisible(false);
+			terminated.setVisible(false);
+			hedged.setVisible(false);
 		}
 
 		Item contractEvent = new Item();
