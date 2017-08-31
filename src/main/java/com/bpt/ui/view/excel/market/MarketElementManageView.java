@@ -201,7 +201,7 @@ public class MarketElementManageView extends CustomComponent implements BaseView
 	private void updateValue(BigDecimal value){
 		if(value == null)
 			averageValue.setValue("");
-		averageValue.setValue(value.toString());
+		averageValue.setValue(NumberUtils.numberToString(value,false,((PriceIndex)priceIndexValue.getValue()).getPrecision()));
 	}
 
 	private Table buildTable() {
@@ -258,7 +258,7 @@ public class MarketElementManageView extends CustomComponent implements BaseView
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
 				MarketElement elementData = (MarketElement) itemId;
 				if (elementData.getValue() != null) {
-					return new Label(elementData.getValue().toString());
+					return new Label(NumberUtils.numberToString(elementData.getValue(),false,elementData.getElement().getPrecision()));
 				} else
 					return new Label();
 			}

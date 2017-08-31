@@ -9,6 +9,7 @@ import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 
 import com.bpt.activiti.delegate.ContractRemindServiceDelegate;
+import com.bpt.activiti.listener.MarketValueListinerInterface;
 import com.bpt.entity.Item;
 import com.bpt.entity.TSISwap;
 import com.bpt.interfaces.SinaInterface;
@@ -48,8 +49,11 @@ public class ScheduleServoce {
 	private DerivativeStockBalanceService derivativeStockBalanceService;
 	@Autowired
 	private UpdateFutureGroupBalanceInterface updateFutureGroupBalanceInterface;
+	@Autowired
+	private MarketValueListinerInterface marketValueListinerInterface;
 
 	private final Logger logger = LoggerFactory.getLogger(ScheduleServoce.class);
+	@Autowired
 	private TSISwapService tsiSwapTmpService;
 
 	@Scheduled(cron = "0 0 0 * * ?")
@@ -102,6 +106,8 @@ public class ScheduleServoce {
 
 			tsiSwapTmpService.save(list);
 		}
+		
+		marketValueListinerInterface.savefutureValue();
 	}
 	
 	@Scheduled(cron = "0 30 0 * * ?")

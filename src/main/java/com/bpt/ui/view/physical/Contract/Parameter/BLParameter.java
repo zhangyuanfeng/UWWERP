@@ -114,7 +114,19 @@ public class BLParameter extends CustomComponent {
 	public void save() {
 		for (ResourceComponent resourceComponent : resourceComponents) {
 			if (resourceComponent.getValue() != null) {
-				resourceComponentService.save(resourceComponent);
+				if(resourceComponent.getId() == null){
+					ResourceComponent resourceOldComponent = 
+					resourceComponentService.findByContractresourceAndComponentNameAndPriceComponent(
+							resourceComponent.getContractresource(), resourceComponent.getComponentValueStage(), resourceComponent.getPriceComponent());
+					if(resourceOldComponent==null){
+						resourceComponentService.save(resourceComponent);
+					}else{
+						resourceOldComponent.setValue(resourceComponent.getValue());
+						resourceComponentService.save(resourceOldComponent);
+					}
+				}else{
+					resourceComponentService.save(resourceComponent);
+				}
 			}
 		}
 	}

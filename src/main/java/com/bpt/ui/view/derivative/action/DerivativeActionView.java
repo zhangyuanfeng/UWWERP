@@ -8,6 +8,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 
+import com.bpt.activiti.listener.MarketValueListinerInterface;
 import com.bpt.entity.DerivativeBalance;
 import com.bpt.entity.Item;
 import com.bpt.interfaces.SinaInterface;
@@ -48,7 +49,7 @@ public class DerivativeActionView extends CustomComponent implements BaseView {
 	private DerivativeBalanceService derivativeBalanceService;
 	
 	@Autowired
-	private ContractresourceService ScheduleServoce;
+	private ScheduleServoce ScheduleServoce;
 	
 	@Autowired
 	private SinaInterface sinaInterface;
@@ -65,8 +66,12 @@ public class DerivativeActionView extends CustomComponent implements BaseView {
 	private DerivativeStockBalanceService derivativeStockBalanceService;
 	@Autowired
 	private FutureTransactionInterface futureTransactionInterface;
+	@Autowired
+	private ContractresourceService contractresourceService;
+	@Autowired
+	private MarketValueListinerInterface marketValueListinerInterface;
 	
-	private final Logger logger = LoggerFactory.getLogger(ScheduleServoce.class);
+	private final Logger logger = LoggerFactory.getLogger(DerivativeActionView.class);
 	
 	@PostConstruct
 	private void init() {
@@ -115,9 +120,8 @@ public class DerivativeActionView extends CustomComponent implements BaseView {
 			futureGroupBalanceInterface.readCSVData(path);
 			logger.info("FutureGroupBalanceInterface...end");
 			*/
-			logger.info("DerivativeBalance...start");
-			derivativeBalanceService.dailyFutureBalance();
-			logger.info("DerivativeBalance...end");
+			
+			contractresourceService.resourceBalance();
 			
 		});
 
