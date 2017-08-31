@@ -15,6 +15,8 @@ import javax.persistence.criteria.CriteriaQuery;
 import javax.persistence.criteria.Predicate;
 import javax.persistence.criteria.Root;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
@@ -52,7 +54,6 @@ import com.bpt.util.calculate.ExpressionCalculateService;
 import com.constant.ItemConstants;
 import com.vaadin.ui.Label;
 
-import ch.qos.logback.classic.Logger;
 import fr.expression4j.basic.MathematicalElement;
 import fr.expression4j.factory.NumberFactory;
 
@@ -97,6 +98,8 @@ public class ContractresourceService {
 	
 	private BigDecimal totalValue;
 	private BigDecimal priceValue;
+	
+	private final Logger logger = LoggerFactory.getLogger(ContractresourceService.class);
 	
 	public Contractresource findById(Integer id) {
 		return contractresourceRepository.findById(id);
@@ -277,7 +280,7 @@ public class ContractresourceService {
 				priceForcast.setFinalPrice(new BigDecimal("0"));
 				priceForcast.setFinalUnitPrice(new BigDecimal("0"));
 			}
-				if(priceForcast.getQpEventDate()==null){
+			if(priceForcast.getQpEventDate()==null){
 					List<ContractResourcePrice> priceList = contractResourcePriceRepository.findByContractResource(resource);
 					ContractResourcePrice mainPrice = null;
 					for(ContractResourcePrice price:priceList){
@@ -302,6 +305,7 @@ public class ContractresourceService {
 							if (mainQP.getPeriodTypeId().getId() == ItemConstants.ITEM_QP_Date_Range){
 								priceForcast.setQpStart(mainQP.getStartDay());
 								priceForcast.setQpEnd(mainQP.getEndDay());
+								priceForcast.setQpEventDate(mainQP.getEndDay());
 							}else{
 								Date qpEventDate = getQPQPEventDate(mainQP);
 								if(qpEventDate!=null){
@@ -383,12 +387,10 @@ public class ContractresourceService {
 							}
 						}
 					}
-				
+			}
 				if(priceForcast.getQpEventDate()==null||priceForcast.getQpEnd().before(new Date())){
 					totalValue = new BigDecimal("0");
 					priceValue = new BigDecimal("0");
-					BigDecimal totalfianlValue = priceForcast.getFinalPrice();
-					BigDecimal pricefinalValue = priceForcast.getFinalUnitPrice();
 					countMKTPrice(resource,"Contract Value",49);
 					priceForcast.setProPrice(totalValue);
 					priceForcast.setProUnitPrice(priceValue);
@@ -399,7 +401,6 @@ public class ContractresourceService {
 					priceForcast.setFinalUnitPrice(priceValue);
 				}
 				contractResourcePriceForcastRepository.save(priceForcast);
-			}
 		}
 		
 	}
@@ -571,12 +572,14 @@ public class ContractresourceService {
 		}
 		
 		PriceIndex unitIndex = priceIndexRepository.findByComponentCode("Moisture");
-		
+		List<ResourceComponent> unitIndexList = resourceComponentService.findByContractresourceAndPriceIndex(resourceItem, unitIndex);
 		ResourceComponent unitComponent = null;
 		
-		for(ResourceComponent component : componentList){
-			if(component.getComponentValueStage().contains(parameterPeriod)&&component.getValue()!=null&&component.getValue().compareTo(new BigDecimal("0"))>0){
-				moisture = component.getValue();
+		for(ResourceComponent component : unitIndexList){
+			if(component.getComponentValueStage()!=null&&
+					component.getComponentValueStage().contains(parameterPeriod)&&
+					component.getValue()!=null&&component.getValue().compareTo(new BigDecimal("0"))>0){
+				moisture = new BigDecimal("100").subtract(component.getValue());
 				unitComponent = component;
 				break;
 			}

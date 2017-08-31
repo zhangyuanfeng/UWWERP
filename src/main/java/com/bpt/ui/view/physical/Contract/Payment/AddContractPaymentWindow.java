@@ -810,7 +810,7 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 				contractPayment.setPaymentTerm((Item) PaymentTermsValue.getValue());
 
 
-			if (LCValue.getValue() != null)
+			if (LCValue.getValue() == null)
 				contractPayment.setLc(null);
 			else
 				contractPayment.setLc((Letterofcredit) LCValue.getValue());

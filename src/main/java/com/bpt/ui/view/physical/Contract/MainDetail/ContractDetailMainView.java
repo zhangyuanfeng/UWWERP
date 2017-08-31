@@ -1127,6 +1127,11 @@ public class ContractDetailMainView extends CustomComponent {
 						variables);
 			}
 
+			List<Contractresource> resourceList = contractresourceService.findByContract(contract);
+			for(Contractresource resource:resourceList){
+				updateCounterPartyResource(resource);
+			}
+
 			UI.getCurrent().getNavigator().navigateTo(ContractView.CONTRACT_VIEW);
 			ContractView view = (ContractView) UI.getCurrent().getNavigator().getCurrentView();
 			ContractStatus cs = new ContractStatus();
@@ -4076,6 +4081,11 @@ public class ContractDetailMainView extends CustomComponent {
 		resourceComponentService.deleteByContractresource(resourceItem);
 		contractresourcePriceService.deleteByContractResource(resourceItem);
 		contractresourceService.delete(resourceItem);
+		updateCounterPartyResource(resourceItem);
+		refreshCommodity();
+	}
+	
+	private void updateCounterPartyResource(Contractresource resourceItem){
 		if (resourceItem.getCounterpartyResource() != null) {
 			BigDecimal CTuseAmount = contractresourceService
 					.findCounterPartyAmnout(resourceItem.getCounterpartyResource());
@@ -4087,7 +4097,6 @@ public class ContractDetailMainView extends CustomComponent {
 			}
 			contractresourceService.save(resourceItem.getCounterpartyResource());
 		}
-		refreshCommodity();
 	}
 
 	public Contract getContract() {

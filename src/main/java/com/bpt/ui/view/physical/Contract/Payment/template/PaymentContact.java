@@ -331,6 +331,7 @@ public class PaymentContact {
         		List<LcResourceMapping> mapList = lcResourceService.findByResource(resource);
         		if (ObjectUtils.isEmpty(mapList)) {
         			regardAs.append("未开证");
+        			regardAsList.add(regardAs.toString());
         		} else {
         			boolean issuing = false;
         			for (LcResourceMapping map : mapList) {
