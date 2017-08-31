@@ -10,8 +10,6 @@ import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Map.Entry;
-
 import org.activiti.engine.FormService;
 import org.activiti.engine.RepositoryService;
 import org.activiti.engine.TaskService;
@@ -28,11 +26,13 @@ import com.bpt.entity.Contract;
 import com.bpt.entity.ContractShipmentEvent;
 import com.bpt.entity.Contractresource;
 import com.bpt.entity.Item;
+import com.bpt.entity.Letterofcredit;
 import com.bpt.service.ContractService;
 import com.bpt.service.ContractShipmentEventService;
 import com.bpt.service.ContractresourceService;
 import com.bpt.service.LCResourceService;
 import com.constant.ItemConstants;
+import com.constant.StringConstants;
 
 @Configuration
 public class ContractRemindServiceDelegate implements JavaDelegate, Serializable {
@@ -71,30 +71,31 @@ public class ContractRemindServiceDelegate implements JavaDelegate, Serializable
 			}
 			logger.info("清空任务：" + tasks.size());
 			// 封装需要生成的任务的基础信息
-			Map<Contract, ContractInfo> map = new HashMap<>();
+			List<ContractInfo> contractInfos = new ArrayList<>();
 
 			// 获取所有合同
 			List<Contract> contracts = contractService.findAll();
 			for (Contract contract : contracts) {
-				boolean needIssuedLC = checkNeedIssuedLC(contract);
-				boolean needUpdateCIQ = checkNeedUpdateCIQ(contract);
-				if (needIssuedLC == true || needUpdateCIQ == true) {
-					map.put(contract, new ContractInfo(needIssuedLC, needUpdateCIQ));
+				String lcStatus = getLcStatusByContract(contract);
+				String ciqStatus = getCiqStatusByContract(contract);
+
+				if (!lcStatus.equals(StringConstants.NORMAL) || !ciqStatus.equals(StringConstants.NORMAL)) {
+					contractInfos.add(new ContractInfo(contract, lcStatus, ciqStatus));
 				}
 			}
 
 			// 开启新的任务
 			ProcessDefinition processDefintition = repositoryService.createProcessDefinitionQuery()
 					.processDefinitionKey("RemindTask").latestVersion().singleResult();
-			for (Entry<Contract, ContractInfo> entry : map.entrySet()) {
+			for (ContractInfo contractInfo : contractInfos) {
 				Map<String, String> variables = new HashMap<String, String>();
-				variables.put("eventId", entry.getKey().getId().toString());
-				variables.put("costCenter", entry.getKey().getCostCenter().getCostCenterCode());
-				variables.put("needIssuedLC", entry.getValue().getNeedIssuedLC().toString());
-				variables.put("needUpdateCIQ", entry.getValue().getNeedUpdateCIQ().toString());
+				variables.put("eventId", contractInfo.getContract().getId().toString());
+				variables.put("costCenter", contractInfo.getContract().getCostCenter().getCostCenterCode());
+				variables.put("lcStatus", contractInfo.getLcStatus());
+				variables.put("ciqStatus", contractInfo.getCiqStatus());
 				formService.submitStartFormData(processDefintition.getId(), variables);
 			}
-			logger.info("新增任务：" + map.size());
+			logger.info("新增任务：" + contractInfos.size());
 		} catch (Exception e) {
 			e.printStackTrace();
 		}
@@ -104,35 +105,36 @@ public class ContractRemindServiceDelegate implements JavaDelegate, Serializable
 		logger.info("ContractRemindServiceDelegate耗时：" + (end - start) / 1000 + "s");
 	}
 
-	private boolean checkNeedIssuedLC(Contract contract) {
+	private String getLcStatusByContract(Contract contract) {
 		Item paymentTerm = contract.getPaymentTermId();
 
 		// 只有在PaymentTemrs 为L/C的时候才需要进行处理
 		if (paymentTerm == null || paymentTerm.getId() != ItemConstants.ITEM_PAYMENT_LC) {
-			return false;
+			return StringConstants.NORMAL;
 		}
 
 		String paymentDueDate = contract.getPaymentDueDate();
 		if (paymentDueDate == null || paymentDueDate.length() <= 2) {
-			return false;
+			return StringConstants.NORMAL;
 		}
-
-		Calendar calendar = Calendar.getInstance();
-		Date currentTime = new Date();
 
 		if (paymentDueDate.startsWith("CD")) {
 			// after Contract，取合同签订日期后几天
-			Integer days = Integer.parseInt(paymentDueDate.substring(2));
-
-			calendar.setTime(contract.getContractDate());
-			calendar.add(Calendar.DAY_OF_YEAR, days);
-			if (calendar.getTime().after(currentTime)) {
-				return false;
+			Integer days = null;
+			try {
+				Integer.parseInt(paymentDueDate.substring(2));
+			} catch (Exception e) {
+				return StringConstants.NORMAL;
+			}
+			if (days == null) {
+				return StringConstants.NORMAL;
 			}
 
-			if (lcResourceService.findIssuedLCByContractAndRequestDateBefore(contract, calendar.getTime()).size() > 7) {
-				return false;
-			}
+			Calendar lastTime = Calendar.getInstance();
+			lastTime.setTime(contract.getContractDate());
+			lastTime.add(Calendar.DAY_OF_YEAR, days);
+
+			return getLcResultByContract(lastTime, contract);
 
 		} else if (paymentDueDate.startsWith("LD")) {
 			// after B/L Issue，取最早提单事件日期后几天
@@ -142,35 +144,28 @@ public class ContractRemindServiceDelegate implements JavaDelegate, Serializable
 			List<ContractShipmentEvent> events = contractShipmentEventService
 					.findByContractAndEventIdOrderByEventTime(contract, eventType);
 			if (events.size() == 0) {
-				return false;
+				return StringConstants.NORMAL;
 			}
 			ContractShipmentEvent event = events.get(0);
-			calendar.setTime(event.getEventTime());
-			calendar.add(Calendar.DAY_OF_YEAR, days);
-			if (calendar.getTime().after(currentTime)) {
-				return false;
-			}
 
-			if (lcResourceService.findIssuedLCByContractAndRequestDateBefore(contract, calendar.getTime()).size() > 7) {
-				return false;
-			}
+			Calendar lastTime = Calendar.getInstance();
+			lastTime.setTime(event.getEventTime());
+			lastTime.add(Calendar.DAY_OF_YEAR, days);
+
+			return getLcResultByContract(lastTime, contract);
 
 		} else if (paymentDueDate.startsWith("DD")) {
 			// Determine the date，取准确日期
+			Calendar lastTime = Calendar.getInstance();
 			SimpleDateFormat format = new SimpleDateFormat("yyyy-MM-dd");
 			try {
 				Date date = format.parse(paymentDueDate.substring(2));
-				calendar.setTime(date);
-				if (calendar.getTime().after(currentTime)) {
-					return false;
-				}
-				if (lcResourceService.findIssuedLCByContractAndRequestDateBefore(contract, date).size() > 7) {
-					return false;
-				}
+				lastTime.setTime(date);
 			} catch (ParseException e) {
-				e.printStackTrace();
-				return false;
+				return StringConstants.NORMAL;
 			}
+
+			return getLcResultByContract(lastTime, contract);
 
 		} else if (paymentDueDate.startsWith("SD")) {
 			// after Vessel Pass SG，取经过新加坡的船移动事件后几天
@@ -180,18 +175,15 @@ public class ContractRemindServiceDelegate implements JavaDelegate, Serializable
 			List<ContractShipmentEvent> events = contractShipmentEventService
 					.findByContractAndSubeventTypeOrderByEventTime(contract, vesselMovementType);
 			if (events.size() == 0) {
-				return false;
+				return StringConstants.NORMAL;
 			}
 			ContractShipmentEvent event = events.get(0);
-			calendar.setTime(event.getEventTime());
-			calendar.add(Calendar.DAY_OF_YEAR, days);
-			if (calendar.getTime().after(currentTime)) {
-				return false;
-			}
 
-			if (lcResourceService.findIssuedLCByContractAndRequestDateBefore(contract, calendar.getTime()).size() > 7) {
-				return false;
-			}
+			Calendar lastTime = Calendar.getInstance();
+			lastTime.setTime(event.getEventTime());
+			lastTime.add(Calendar.DAY_OF_YEAR, days);
+
+			return getLcResultByContract(lastTime, contract);
 
 		} else if (paymentDueDate.startsWith("DC")) {
 			// after Custom Declaration，取报关事件后几天
@@ -202,33 +194,40 @@ public class ContractRemindServiceDelegate implements JavaDelegate, Serializable
 			List<ContractShipmentEvent> events = contractShipmentEventService
 					.findByContractAndEventIdOrderByEventTime(contract, eventType);
 			if (events.size() == 0) {
-				return false;
+				return StringConstants.NORMAL;
 			}
 			ContractShipmentEvent event = events.get(0);
-			calendar.setTime(event.getEventTime());
-			calendar.add(Calendar.DAY_OF_YEAR, days);
-			if (calendar.getTime().after(currentTime)) {
-				return false;
-			}
 
-			if (lcResourceService.findIssuedLCByContractAndRequestDateBefore(contract, calendar.getTime()).size() > 7) {
-				return false;
-			}
+			Calendar lastTime = Calendar.getInstance();
+			lastTime.setTime(event.getEventTime());
+			lastTime.add(Calendar.DAY_OF_YEAR, days);
+
+			return getLcResultByContract(lastTime, contract);
 		}
-		return true;
+		return StringConstants.NORMAL;
 	}
 
-	private boolean checkNeedUpdateCIQ(Contract contract) {
+	private String getLcResultByContract(Calendar lastTime, Contract contract) {
+		Calendar eventTime = null;
+		List<Letterofcredit> lcs = lcResourceService.findIssuedLCByContractOrderByRequestDate(contract);
+		if (lcs.size() > 0) {
+			eventTime = Calendar.getInstance();
+			eventTime.setTime(lcs.get(0).getRequestDate());
+		}
+		return getResulteByLastTime(lastTime, eventTime);
+	}
+
+	private String getCiqStatusByContract(Contract contract) {
 		// CIQ事件：Disport Results NOR事件，Discharge Port nor类型的船移动事件
-		// 时间差
+
+		// 时间差,为空的话，没有意义，视为正常
 		Integer ciqDueDate = contract.getCiqDueDate();
 		if (ciqDueDate == null) {
-			return false;
+			return StringConstants.NORMAL;
 		}
 
 		List<ContractShipmentEvent> movementEvents = new ArrayList<>();
 		Item vesselMovementType = new Item(ItemConstants.ITEM_Discharge_Port_Nor);
-
 		// 当前出口合同的所有资源
 		List<Contractresource> contractResourcelist = contractresourceService.findByContract(contract);
 		if (contract.getRoleId().getId() == ItemConstants.ITEM_ROLE_SELLER) { // 出口
@@ -250,8 +249,9 @@ public class ContractRemindServiceDelegate implements JavaDelegate, Serializable
 			}
 		}
 
+		// 如果为空，没有参考异议，视为正常
 		if (movementEvents.size() == 0) {
-			return false;
+			return StringConstants.NORMAL;
 		}
 
 		movementEvents.sort(new Comparator<ContractShipmentEvent>() {
@@ -263,52 +263,120 @@ public class ContractRemindServiceDelegate implements JavaDelegate, Serializable
 
 		// 取最早的一条船移动事件作为参照
 		ContractShipmentEvent moventEvent = movementEvents.get(0);
+		// 截至时间
+		Calendar lastTime = Calendar.getInstance();
+		lastTime.setTime(moventEvent.getEventTime());
+		lastTime.add(Calendar.DAY_OF_YEAR, ciqDueDate);
 
-		Date currentTime = new Date();
-		Calendar calendar = Calendar.getInstance();
-		calendar.setTime(moventEvent.getEventTime());
-		calendar.add(Calendar.DAY_OF_YEAR, ciqDueDate);
-		// 这里需要跟当前时间进行比较，如果晚于当前时间才有必要进行后续验证
-		if (calendar.getTime().after(currentTime)) {
-			return false;
-		}
-
+		// 获取CIQ事件
 		Item disportResultsType = new Item(ItemConstants.ITEM_DISPORT_RESULTS);
 		List<ContractShipmentEvent> disportResultsEvents = contractShipmentEventService
-				.findByContractAndEventIdAndEventTimeBefore(contract, disportResultsType, calendar.getTime());
+				.findByContractAndEventIdOrderByEventTime(contract, disportResultsType);
+		Calendar eventTime = null;
 		if (disportResultsEvents.size() > 0) {
-			return false;
+			eventTime = Calendar.getInstance();
+			eventTime.setTime(disportResultsEvents.get(0).getEventTime());
 		}
 
-		return true;
+		return getResulteByLastTime(lastTime, eventTime);
+	}
+
+	private String getResulteByLastTime(Calendar lastTime, Calendar eventTime) {
+		// lastTime：最后日期，最后日期属于正常日期的范畴；如果超过该日期，哪怕只有一天都将视为非法日期。
+		initCalendar(lastTime);
+
+		// 非法日期，最后日期的天数加1。
+		Calendar errorTime = Calendar.getInstance();
+		errorTime.setTime(lastTime.getTime());
+		errorTime.add(Calendar.DAY_OF_YEAR, 1);
+		initCalendar(errorTime);
+
+		// 提前7天
+		Calendar sevenBeforeLastTime = Calendar.getInstance();
+		sevenBeforeLastTime.setTime(lastTime.getTime());
+		sevenBeforeLastTime.add(Calendar.DAY_OF_YEAR, -7);
+
+		// 当前时间
+		Calendar currentTime = Calendar.getInstance();
+		initCalendar(currentTime);
+
+		// 事件特定时间
+		initCalendar(eventTime);
+
+		if (currentTime.before(sevenBeforeLastTime)) {
+			// 为进入前7天
+			return StringConstants.NORMAL;
+		} else if (currentTime.before(errorTime)) {
+			// 前7天到最后一天，&& eventTime.before(errorTime)
+			if (eventTime != null) {
+				// 如果有就正常
+				return StringConstants.NORMAL;
+			} else {
+				// 没有就是警告
+				return StringConstants.SOON_DUE;
+			}
+		} else {
+			// 超过最后日期
+			if (eventTime != null) {
+				if (eventTime.before(errorTime)) {
+					return StringConstants.NORMAL;
+				} else {
+					return StringConstants.PAST_DUE_COMPLETED;
+				}
+			} else {
+				return StringConstants.PAST_DUE;
+			}
+		}
+	}
+
+	// 清空:时，分，秒，毫秒
+	private static void initCalendar(Calendar calendar) {
+		if (calendar == null)
+			return;
+		calendar.set(Calendar.HOUR_OF_DAY, 0);
+		calendar.set(Calendar.MINUTE, 0);
+		calendar.set(Calendar.SECOND, 0);
+		calendar.set(Calendar.MILLISECOND, 0);
 	}
 
 	class ContractInfo {
-		private Boolean needIssuedLC;
-		private Boolean needUpdateCIQ;
 
-		public Boolean getNeedIssuedLC() {
-			return needIssuedLC;
-		}
+		private Contract contract;
 
-		public void setNeedIssuedLC(Boolean needIssuedLC) {
-			this.needIssuedLC = needIssuedLC;
-		}
+		private String lcStatus;
 
-		public Boolean getNeedUpdateCIQ() {
-			return needUpdateCIQ;
-		}
+		private String ciqStatus;
 
-		public void setNeedUpdateCIQ(Boolean needUpdateCIQ) {
-			this.needUpdateCIQ = needUpdateCIQ;
-		}
-
-		public ContractInfo(Boolean needIssuedLC, Boolean needUpdateCIQ) {
+		public ContractInfo(Contract contract, String lcStatus, String ciqStatus) {
 			super();
-			this.needIssuedLC = needIssuedLC;
-			this.needUpdateCIQ = needUpdateCIQ;
+			this.contract = contract;
+			this.lcStatus = lcStatus;
+			this.ciqStatus = ciqStatus;
 		}
 
+		public Contract getContract() {
+			return contract;
+		}
+
+		public void setContract(Contract contract) {
+			this.contract = contract;
+		}
+
+		public String getLcStatus() {
+			return lcStatus;
+		}
+
+		public void setLcStatus(String lcStatus) {
+			this.lcStatus = lcStatus;
+		}
+
+		public String getCiqStatus() {
+			return ciqStatus;
+		}
+
+		public void setCiqStatus(String ciqStatus) {
+			this.ciqStatus = ciqStatus;
+		}
 	}
 
 }

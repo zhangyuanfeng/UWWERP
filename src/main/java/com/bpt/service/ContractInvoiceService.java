@@ -5,7 +5,6 @@ import java.text.DecimalFormat;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.Collections;
 import java.util.Date;
 import java.util.HashSet;
 import java.util.List;
@@ -23,11 +22,9 @@ import com.bpt.entity.ContractInvoiceDetail;
 import com.bpt.entity.Contractresource;
 import com.bpt.entity.Item;
 import com.bpt.entity.Letterofcredit;
-import com.bpt.repository.ContractCostRepository;
 import com.bpt.repository.ContractInvoiceDetailRepository;
 import com.bpt.repository.ContractInvoiceRepository;
 import com.bpt.repository.LCResourceRepository;
-import com.bpt.repository.LetterofcreditRepository;
 import com.bpt.util.StringUtils;
 import com.constant.ItemConstants;
 import com.constant.ItemEnum;
@@ -37,12 +34,6 @@ public class ContractInvoiceService {
 
 	@Autowired
 	private ContractInvoiceRepository contractInvoiceRepository;
-	
-	@Autowired
-	private ContractCostRepository contractCostRepository;
-
-	@Autowired
-	private LetterofcreditRepository lcRepository;
 	
 	@Autowired
 	private ContractInvoiceDetailRepository contractInvoiceDetailRepository;
@@ -279,7 +270,7 @@ public class ContractInvoiceService {
 			
 			Item issued = new Item();
 			issued.setId(ItemConstants.ITEM_Bank_Issued);
-			List<Letterofcredit> lcs = lcResourceRepository.findIssuedLCByContract(contract, issued);
+			List<Letterofcredit> lcs = lcResourceRepository.findIssuedLCByContractOrderByRequestDate(contract, issued);
 			BigDecimal lcAmount = new BigDecimal("0");
 			for(Letterofcredit lc:lcs){
 				lcAmount = lcAmount.add(lc.getLcAmount().multiply(lc.getPositiveTolerance().add(new BigDecimal(100)).divide(new BigDecimal(100),2,BigDecimal.ROUND_HALF_UP)));

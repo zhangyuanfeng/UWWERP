@@ -206,7 +206,7 @@ public class ContractPriceCenterView extends CustomComponent {
 		BigDecimal finalSum = new BigDecimal("0.00");
 
 		// 鏌ヨ鎵€鏈夎鍚堝悓涓婰C
-		List<Letterofcredit> lclist = lcResourceService.findIssuedLCByContract(contract);
+		List<Letterofcredit> lclist = lcResourceService.findIssuedLCByContractOrderByRequestDate(contract);
 
 		// lc鎬婚噾棰�
 		BigDecimal lcAmount = new BigDecimal("0");

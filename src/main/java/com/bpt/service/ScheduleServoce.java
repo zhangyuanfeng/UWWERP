@@ -32,7 +32,7 @@ public class ScheduleServoce {
 	private final Logger logger = LoggerFactory.getLogger(ScheduleServoce.class);
 	private TSISwapService tsiSwapTmpService;
 
-	@Scheduled(cron = "0 0 0 * * ?")
+	@Scheduled(cron = "0 23 * * * ?")
 	public void contractRemind() throws Exception {
 
 		logger.info("ScheduleServoce...");
