@@ -37,6 +37,7 @@ import com.bpt.util.ERPException;
 import com.bpt.util.ObjectUtils;
 import com.bpt.util.StringUtils;
 import com.bpt.util.analysis.CSVAnalysis;
+import com.bpt.util.analysis.ComCSVAnalysis;
 import com.constant.ItemEnum;
 import com.constant.ItemGroupConst;
 import com.constant.StringConstants;
@@ -128,8 +129,7 @@ public class StockInterface {
 		// 获取路径下所有的Excel文件
 		File[] fileArr = directory.listFiles(new FileFilter() {
 			public boolean accept(File file) {
-				if ((file.getName().endsWith(".xls")
-						|| file.getName().endsWith(".csv")
+				if ((file.getName().endsWith(".csv")
 						) && file.getName().indexOf(StringConstants.Stock_File_Name) != -1) {
 					return true;
 				}
@@ -191,7 +191,7 @@ public class StockInterface {
 		List<String[]> list = new ArrayList<>();
 		
 		try {
-			CSVAnalysis analysis = new CSVAnalysis();
+			ComCSVAnalysis analysis = new ComCSVAnalysis();
 			analysis.process(csv);
 			
 			list = analysis.getList();

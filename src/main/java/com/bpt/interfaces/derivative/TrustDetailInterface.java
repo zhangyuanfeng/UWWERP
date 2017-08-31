@@ -120,8 +120,8 @@ public class TrustDetailInterface {
 		// 获取路径下所有的Excel文件
 		File[] fileArr = directory.listFiles(new FileFilter() {
 			public boolean accept(File file) {
-				if (file.getName().endsWith(".xls")
-						||file.getName().endsWith(".csv") 
+				if ((file.getName().endsWith(".xls")
+						||file.getName().endsWith(".csv") )
 						&& file.getName().indexOf(StringConstants.Trust_Detail) != -1) {
 					return true;
 				}
@@ -146,12 +146,25 @@ public class TrustDetailInterface {
 		
 		String prefix = path + "\\" + file.getName() + " ";
 		
+		String fileName = file.getName();
+		
+		File csv = null;
+		if (fileName.endsWith(".xls")) {
+			String csvName = fileName.substring(0, fileName.lastIndexOf("xls")) + "csv";
+			csv = new File(path + "\\" + csvName);
+			if (csv.exists())
+				csv.delete(); 
+			
+			// 转化成csv文件
+			if (!file.renameTo(csv)) 
+				throw new ERPException(prefix + "转csv文件失败.");
+		} else {
+			csv = file;
+		}
+		
 		String msg = "";
 		try {
-			if (file.getName().endsWith(".csv")) {
-				Date today = new Date();
-				msg = analyzeCSV(file, today, title, property,account);
-			}
+			msg = analyzeCSV(csv, title, property,account);
 		} catch (Exception e) {
 			e.printStackTrace();
 		}
@@ -162,7 +175,7 @@ public class TrustDetailInterface {
 		return prefix + msg;
 	}
 	
-	protected String analyzeCSV(File csv, Date tradeDate, 
+	protected String analyzeCSV(File csv,
 			HashMap<String, String> title, HashMap<String, HashMap<String, String>> property,DerivativeAccount account) throws Exception {
 		List<String[]> list = new ArrayList<>();
 		
@@ -179,10 +192,10 @@ public class TrustDetailInterface {
 		if (ObjectUtils.isEmpty(list))
 			return "解析失败.";
 		
-		return analyzeList(list, tradeDate, title, property,account);
+		return analyzeList(list,title, property,account);
 	}
 	
-	private String analyzeList(List<String[]> list, Date tradeDate, 
+	private String analyzeList(List<String[]> list,
 			HashMap<String, String> title, HashMap<String, HashMap<String, String>> property, DerivativeAccount account) throws Exception {
 		int row = -1;
 		// 所有的列信息,以列编号——列信息的形式保存
@@ -205,7 +218,7 @@ public class TrustDetailInterface {
 		}
 		
 		if (row == -1)
-			return "解析数据空.";
+			return "解析标题数据空.";
 
 		List<DerivativeTrustDetail> tmpList = new ArrayList<>();
 		
@@ -230,6 +243,10 @@ public class TrustDetailInterface {
 				for (DerivativeTrustDetail data : tmpList) {
 					DerivativeTrustDetail has = derivativeTrustDetailService.findByTradeDateAndDerivativeTrust(data.getTradeDate(),data.getDerivativeTrust());
 					if(has == null){	
+						DerivativeTrust trust = data.getDerivativeTrust();
+						data.setManageFee(data.getTrustTotalAmount().multiply(trust.getManageFeeRate()).divide(new BigDecimal("365"),2,BigDecimal.ROUND_HALF_UP));
+						data.setTrustFee(data.getTrustTotalAmount().multiply(trust.getTrustFeeRate()).divide(new BigDecimal("365"),2,BigDecimal.ROUND_HALF_UP));
+						data.setOutsourcingFee(data.getTrustTotalAmount().multiply(trust.getOutsourcingFeeRate()).divide(new BigDecimal("365"),2,BigDecimal.ROUND_HALF_UP));
 						derivativeTrustDetailService.save(data);
 					}
 				}
@@ -257,7 +274,6 @@ public class TrustDetailInterface {
 		// 遍历列
 		for (int i = 0; i < arr.length; i++) {
 			name = arr[i];
-	
 			if (!title.containsKey(name)) {
 				continue;
 			}
@@ -341,12 +357,10 @@ public class TrustDetailInterface {
 	private String setDateColumn(DerivativeTrustDetail trustDetail, HashMap<String, String> excelColumn, String data) {
 		String prompt = "";
 		String criteria = data;
-		
 		switch (excelColumn.get("name")) {
 		case "tradeDate":
 			Date totalCost = null;
 			SimpleDateFormat sdf = new SimpleDateFormat("yyyyMMdd");
-
 			if (criteria.matches("^[-+]?\\d+(.\\d*)?$")) {
 				try {
 					totalCost = sdf.parse(criteria);
@@ -373,11 +387,9 @@ public class TrustDetailInterface {
 	private String setNumberColumn(DerivativeTrustDetail trustDetail, HashMap<String, String> excelColumn, String data) {
 		String prompt = "";
 		String criteria = data;
-		
 		switch (excelColumn.get("name")) {
-		case "totalCost":
+		case "totalAmount":
 			BigDecimal totalCost = null;
-
 			if (criteria.matches("^[-+]?\\d+(.\\d*)?$")) {
 				totalCost = new BigDecimal(criteria);
 
@@ -401,15 +413,14 @@ public class TrustDetailInterface {
 			HashMap<String, String> excelColumn, String data) {
 		String prompt = "";
 		String criteria = data;
-		
 		switch (excelColumn.get("name")) {
-		case "productCode":
+		case "trustCode":
 			DerivativeTrust trust = derivativeTrustService.findByTrustCode(data);
 			
 			if (trust != null){
 				trustDetail.setDerivativeTrust(trust);
 			}
-			if (excelColumn.get("isNeed").equals("Y")) {
+			if (excelColumn.get("isNeed").equals("Y")&&trust==null) {
 				prompt = excelColumn.get("name") + "[" + criteria + "]'s FutureGroup does not exist.";
 			}
 			break;
