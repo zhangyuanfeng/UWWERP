@@ -18,6 +18,7 @@ import com.bpt.interfaces.derivative.FutureGroupBalanceInterface;
 import com.bpt.interfaces.derivative.FutureTransactionInterface;
 import com.bpt.interfaces.derivative.StockInterface;
 import com.bpt.interfaces.derivative.TransactionInterface;
+import com.bpt.interfaces.derivative.TrustDetailInterface;
 import com.bpt.interfaces.derivative.UpdateFutureGroupBalanceInterface;
 import com.bpt.ui.view.excel.tsiSwap.analyze.TsiSwapLocalExcel;
 import com.bpt.util.StringUtils;
@@ -51,6 +52,8 @@ public class ScheduleServoce {
 	private UpdateFutureGroupBalanceInterface updateFutureGroupBalanceInterface;
 	@Autowired
 	private MarketValueListinerInterface marketValueListinerInterface;
+	@Autowired
+	private TrustDetailInterface trustDetailInterface;
 
 	private final Logger logger = LoggerFactory.getLogger(ScheduleServoce.class);
 	@Autowired
@@ -143,6 +146,10 @@ public class ScheduleServoce {
 		logger.info("FutureGroupBalanceInterface...start");
 		futureGroupBalanceInterface.readData(path);
 		logger.info("FutureGroupBalanceInterface...end");
+		
+		logger.info("trustDetailInterface...start");
+		trustDetailInterface.readData(path);
+		logger.info("trustDetailInterface...end");
 		
 		logger.info("StockSetteface...start");
 		derivativeStockBalanceService.SetDerivativeStockBalance();

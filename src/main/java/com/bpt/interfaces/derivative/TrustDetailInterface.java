@@ -58,27 +58,27 @@ public class TrustDetailInterface {
 	private DerivativeFutureGroupBalanceService derivativeFutureGroupBalanceService;
 	
 	public void readData(String path) {
-		File dir = new File(path);
-		if (!dir.exists() || !dir.isDirectory()) {
-			throw new ERPException(path + " 非有效路径.");
-		}
 		
 		SimpleDateFormat format = new SimpleDateFormat("yyyyMMdd");
 		String date = format.format(new Date());
-				
+		File dir = new File(path+"\\"+date);
 		Map<String, DerivativeAccount> dirMap = new HashMap<>();
 		
+		if (!dir.exists() || !dir.isDirectory()) {
+			throw new ERPException(path + " 非有效路径.");
+		}
 		// 获取路径下所有的 文件夹
 		dir.listFiles(new FileFilter() {
 			public boolean accept(File file) {
 				if (file.isDirectory()) {
-					File dirNext = new File(path + "\\" + date + "\\" + file.getName());
+					File dirNext = new File(path+"\\"+date +"\\" + file.getName());
 					if  (!dirNext.exists() || !dirNext.isDirectory())
 						return false;
 					
 					DerivativeAccount account = derivativeAccountService.findByName(file.getName());
 					if (account == null)
 						return false;
+			
 					
 					dirMap.put(date + "\\" + file.getName(), account);
 					return true;
@@ -88,7 +88,7 @@ public class TrustDetailInterface {
 		});
 		
 		if (ObjectUtils.isEmpty(dirMap))
-			throw new ERPException(path + " 没有有效二级目录(格式:\\(账号)\\"+  date +").");
+			throw new ERPException(path +"\\"+date +" 没有有效二级目录(格式:\\(账号)\\");
 		
 		// 所有的字段信息
 		HashMap<String, String> title = bptSettings.getExcelTitleConfigByClassName("DerivativeTrustDetail");
@@ -120,7 +120,8 @@ public class TrustDetailInterface {
 		// 获取路径下所有的Excel文件
 		File[] fileArr = directory.listFiles(new FileFilter() {
 			public boolean accept(File file) {
-				if (file.getName().endsWith(".csv") 
+				if (file.getName().endsWith(".xls")
+						||file.getName().endsWith(".csv") 
 						&& file.getName().indexOf(StringConstants.Trust_Detail) != -1) {
 					return true;
 				}
@@ -226,10 +227,11 @@ public class TrustDetailInterface {
 			return "解析数据空.";
 
 		try {		
-			DerivativeTrustDetail lastData = derivativeTrustDetailService.findLastTradeDateByTrust(account.getId());
 				for (DerivativeTrustDetail data : tmpList) {
-					if(lastData==null||lastData.getTradeDate().before(data.getTradeDate()))
+					DerivativeTrustDetail has = derivativeTrustDetailService.findByTradeDateAndDerivativeTrust(data.getTradeDate(),data.getDerivativeTrust());
+					if(has == null){	
 						derivativeTrustDetailService.save(data);
+					}
 				}
 
 		} catch (Exception e) {

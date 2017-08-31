@@ -10,6 +10,7 @@ import org.springframework.stereotype.Repository;
 
 import com.bpt.entity.DerivativeAccount;
 import com.bpt.entity.DerivativeStockBalance;
+import com.bpt.entity.DerivativeTrust;
 import com.bpt.entity.DerivativeTrustDetail;
 
 @Repository
@@ -29,4 +30,6 @@ public interface DerivativeTrustDetailRepository extends CrudRepository<Derivati
 	public BigDecimal findSumOutsourcingFeeByTrust(Integer account);
 	
 	public List<DerivativeTrustDetail> findByTradeDate(Date tradeDate);
+	
+	public DerivativeTrustDetail findByTradeDateAndDerivativeTrust (Date tradeDate, DerivativeTrust derivativeTrust);
 }
