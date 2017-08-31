@@ -13,20 +13,29 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
+import java.util.Vector;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
 import com.bpt.BPTSettings;
 import com.bpt.entity.DerivativeAccount;
+import com.bpt.entity.DerivativeBalance;
 import com.bpt.entity.DerivativeFutureGroupBalance;
+import com.bpt.entity.DerivativePosition;
 import com.bpt.entity.DerivativeProduct;
+import com.bpt.entity.DerivativeProductPrice;
+import com.bpt.entity.DerivativeStockBalance;
 import com.bpt.entity.DerivativeTrust;
 import com.bpt.entity.DerivativeTrustDetail;
 import com.bpt.entity.Item;
 import com.bpt.service.DerivativeAccountService;
+import com.bpt.service.DerivativeBalanceService;
 import com.bpt.service.DerivativeFutureGroupBalanceService;
+import com.bpt.service.DerivativePositionService;
+import com.bpt.service.DerivativeProductPriceService;
 import com.bpt.service.DerivativeProductService;
+import com.bpt.service.DerivativeStockBalanceService;
 import com.bpt.service.DerivativeTrustDetailService;
 import com.bpt.service.DerivativeTrustService;
 import com.bpt.service.ItemGroupService;
@@ -50,6 +59,14 @@ public class TrustDetailInterface {
 	private DerivativeTrustService derivativeTrustService;
 	@Autowired
 	private DerivativeTrustDetailService derivativeTrustDetailService;
+	@Autowired
+	private DerivativeStockBalanceService derivativeStockBalanceService;
+	@Autowired
+	private DerivativeBalanceService derivativeBalanceService;
+	@Autowired
+	private DerivativePositionService derivativePositionService;
+	@Autowired
+	private DerivativeProductPriceService derivativeProductPriceService;
 	@Autowired
 	private ItemService itemService;
     @Autowired
@@ -242,11 +259,74 @@ public class TrustDetailInterface {
 		try {		
 				for (DerivativeTrustDetail data : tmpList) {
 					DerivativeTrustDetail has = derivativeTrustDetailService.findByTradeDateAndDerivativeTrust(data.getTradeDate(),data.getDerivativeTrust());
-					if(has == null){	
+					if(has == null){
 						DerivativeTrust trust = data.getDerivativeTrust();
+						
+						BigDecimal totalMagFee = derivativeTrustDetailService.findSumManageFeeByTrust(trust.getId());
+						BigDecimal totalTrustFee = derivativeTrustDetailService.findSumTrustFeeByTrust(trust.getId());
+						BigDecimal totalOSFee = derivativeTrustDetailService.findSumOutsourcingFeeByTrust(trust.getId());
+						
+						DerivativeStockBalance stockBalance = derivativeStockBalanceService.findByLastTradeDateAndAccount(trust.getDerivativeAccount().getId());
+						
+						DerivativeBalance futureBalance = derivativeBalanceService.findLatestSetByAccount(trust.getDerivativeAccount().getId());
+						
+						DerivativeTrustDetail trustDetail = derivativeTrustDetailService.findLastTradeDateByTrust(trust.getId());
+						
 						data.setManageFee(data.getTrustTotalAmount().multiply(trust.getManageFeeRate()).divide(new BigDecimal("365"),2,BigDecimal.ROUND_HALF_UP));
 						data.setTrustFee(data.getTrustTotalAmount().multiply(trust.getTrustFeeRate()).divide(new BigDecimal("365"),2,BigDecimal.ROUND_HALF_UP));
 						data.setOutsourcingFee(data.getTrustTotalAmount().multiply(trust.getOutsourcingFeeRate()).divide(new BigDecimal("365"),2,BigDecimal.ROUND_HALF_UP));
+						BigDecimal gcAmount = 
+								data.getTrustTotalAmount().subtract(trust.getInitialAmount()).add(totalMagFee).add(totalTrustFee)
+								.add(totalOSFee).subtract(futureBalance.getBalanceAmount().subtract(trust.getInitialFutureAmount()))
+										.subtract(stockBalance.getRealProfitAmount().add(stockBalance.getUnrealProfitAmount()));
+						
+						data.setGcAmount(gcAmount.setScale(2, BigDecimal.ROUND_HALF_UP));
+						
+						BigDecimal leverageAmount = new BigDecimal("0");
+						
+						List<DerivativePosition> positionGroupList = 
+								derivativePositionService.findProductGroupByAccountAndTradeDate(trust.getDerivativeAccount(), data.getTradeDate());
+						BigDecimal plus = new BigDecimal("0");
+						BigDecimal minus = new BigDecimal("0");
+						List<Integer> futureGroupList = new Vector();
+						for(DerivativePosition positionGroup:positionGroupList){
+							if(futureGroupList.contains(positionGroup.getProduct().getFutureGroup())){
+								continue;
+							}else{
+								futureGroupList.add(positionGroup.getProduct().getFutureGroup());
+							}
+							List<DerivativePosition> positionList =
+							derivativePositionService.findByAccountAndTradeDateAndFutureType(trust.getDerivativeAccount(), data.getTradeDate(),positionGroup.getProduct().getFutureGroup());
+							BigDecimal total = new BigDecimal("0");
+							BigDecimal totalPlus = new BigDecimal("0");
+							BigDecimal totalMins= new BigDecimal("0");
+							for(DerivativePosition position:positionList){
+								DerivativeProductPrice price = derivativeProductPriceService.findByProductAndTradeDate(position.getProduct(), position.getTradeDate());
+								if(position.getLot()>0){
+									totalPlus = totalPlus.add(price.getClosePrice().multiply(new BigDecimal(position.getProduct().getLotVolume())).multiply(new BigDecimal(position.getLot())));
+								}else{
+									totalMins = totalMins.add(price.getClosePrice().multiply(new BigDecimal(position.getProduct().getLotVolume())).multiply(new BigDecimal(position.getLot())));
+								}
+							}
+							total = totalPlus.add(totalMins);
+							if(total.compareTo(new BigDecimal("0"))>0){
+								total = total.add(totalMins.multiply(new BigDecimal("-0.2")));
+								plus = plus.add(total);
+							}else{
+								total = total.add(totalPlus.multiply(new BigDecimal("-0.2")));
+								minus = minus.add(total);
+							}
+						}
+						
+						leverageAmount = plus.add(minus);
+						if(leverageAmount.compareTo(new BigDecimal("0"))>0){
+							leverageAmount = leverageAmount.add(minus.multiply(new BigDecimal("-0.2")));
+						}else{
+							leverageAmount = leverageAmount.add(plus.multiply(new BigDecimal("-0.2")));
+						}
+						
+						data.setLeverage(leverageAmount);
+						
 						derivativeTrustDetailService.save(data);
 					}
 				}
