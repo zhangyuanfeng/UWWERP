@@ -32,7 +32,7 @@ public class ScheduleServoce {
 	private final Logger logger = LoggerFactory.getLogger(ScheduleServoce.class);
 	private TSISwapService tsiSwapTmpService;
 
-	@Scheduled(cron = "0 23 * * * ?")
+	@Scheduled(cron = "0 0 0 * * ?")
 	public void contractRemind() throws Exception {
 
 		logger.info("ScheduleServoce...");
@@ -77,13 +77,13 @@ public class ScheduleServoce {
 		if (directory != null && !StringUtils.isTrimEmpty(directory.getDescription())) {
 			TsiSwapLocalExcel tsiSwapLocalExcel = new TsiSwapLocalExcel(directory.getDescription());
 
-			List<TSISwap> list = 
-					tsiSwapLocalExcel.readData(StringConstants.TSI_Swap_Data_Column_Start, StringConstants.TSI_Swap_Data_Column_End);
+			List<TSISwap> list = tsiSwapLocalExcel.readData(StringConstants.TSI_Swap_Data_Column_Start,
+					StringConstants.TSI_Swap_Data_Column_End);
 
 			tsiSwapTmpService.save(list);
 		}
 	}
-	
+
 	// 期货数据
 	@Scheduled(cron = "0 30 17 * * ?")
 	public void derivativeBalance() throws Exception {
@@ -91,7 +91,7 @@ public class ScheduleServoce {
 		derivativeBalanceService.dailyBalance();
 		System.out.println("DerivativeBalance...end");
 	}
-	
+
 	@Scheduled(cron = "0 30 0 * * ?")
 	public void resouceCheck() throws Exception {
 		System.out.println("ResourceBalance...start");
