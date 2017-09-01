@@ -46,3 +46,67 @@
 				:develop
 2017-09-01 10:00:00.070 INFO  [pool-3-thread-1] c.b.service.MarketElementTmpService
 				:MarketElementUploadService Start....
+2017-09-01 11:09:56.037 INFO  [restartedMain] com.bpt.ErpApplication
+				:Starting ErpApplication on Nathan with PID 3500 (E:\git\bpt_erp\target\classes started by dell9010 in E:\git\bpt_erp)
+2017-09-01 11:09:56.045 DEBUG [restartedMain] com.bpt.ErpApplication
+				:Running with Spring Boot v1.4.2.RELEASE, Spring v4.3.4.RELEASE
+2017-09-01 11:09:56.045 INFO  [restartedMain] com.bpt.ErpApplication
+				:No active profile set, falling back to default profiles: default
+2017-09-01 11:10:01.068 WARN  [restartedMain] o.s.c.a.ConfigurationClassPostProcessor
+				:Cannot enhance @Configuration bean definition 'com.vaadin.spring.VaadinConfiguration' since its singleton instance has been created too early. The typical cause is a non-static @Bean method with a BeanDefinitionRegistryPostProcessor return type: Consider declaring such methods as 'static'.
+2017-09-01 11:10:03.566 WARN  [restartedMain] io.undertow.websockets.jsr
+				:UT026009: XNIO worker was not set on WebSocketDeploymentInfo, the default worker will be used
+2017-09-01 11:10:03.568 WARN  [restartedMain] io.undertow.websockets.jsr
+				:UT026010: Buffer pool was not set on WebSocketDeploymentInfo, the default pool will be used
+2017-09-01 11:10:04.007 INFO  [restartedMain] com.bpt.GlobalDataConfiguration
+				:-------------------- primaryDataSource init ---------------------
+2017-09-01 11:10:08.110 WARN  [restartedMain] com.arjuna.ats.common
+				:ARJUNA048002: Could not find configuration file, URL was: null
+2017-09-01 11:10:17.270 WARN  [restartedMain] o.s.b.f.a.AutowiredAnnotationBeanPostProcessor
+				:Autowired annotation is not supported on static fields: private static org.springframework.context.ApplicationContext com.bpt.listener.AutowireHelper.applicationContext
+2017-09-01 11:10:18.622 WARN  [restartedMain] o.s.b.f.a.AutowiredAnnotationBeanPostProcessor
+				:Autowired annotation is not supported on static fields: private static org.springframework.context.ApplicationContext com.bpt.listener.AutowireHelper.applicationContext
+2017-09-01 11:10:31.521 INFO  [restartedMain] com.bpt.ErpApplication
+				:Started ErpApplication in 36.073 seconds (JVM running for 36.952)
+2017-09-01 11:10:39.128 INFO  [XNIO-2 task-15] com.bpt.ui.menu.MainMenu
+				:develop
+2017-09-01 11:12:22.236 INFO  [XNIO-2 task-3] com.bpt.ui.menu.MainMenu
+				:develop
+2017-09-01 11:15:33.298 INFO  [XNIO-2 task-1] com.bpt.service.ScheduleServoce
+				:team:MO Bill Team
+2017-09-01 11:15:33.298 INFO  [XNIO-2 task-1] com.bpt.service.ScheduleServoce
+				:department:Middle Office
+2017-09-01 11:20:26.252 INFO  [XNIO-2 task-14] com.bpt.ui.menu.MainMenu
+				:develop
+2017-09-01 11:20:49.740 INFO  [XNIO-2 task-27] com.bpt.service.ScheduleServoce
+				:team:MO Management
+2017-09-01 11:20:49.742 INFO  [XNIO-2 task-27] com.bpt.service.ScheduleServoce
+				:department:Middle Office
+2017-09-01 11:23:28.239 INFO  [restartedMain] com.bpt.ErpApplication
+				:Starting ErpApplication on Nathan with PID 2256 (E:\git\bpt_erp\target\classes started by dell9010 in E:\git\bpt_erp)
+2017-09-01 11:23:28.378 DEBUG [restartedMain] com.bpt.ErpApplication
+				:Running with Spring Boot v1.4.2.RELEASE, Spring v4.3.4.RELEASE
+2017-09-01 11:23:28.378 INFO  [restartedMain] com.bpt.ErpApplication
+				:No active profile set, falling back to default profiles: default
+2017-09-01 11:23:33.559 WARN  [restartedMain] o.s.c.a.ConfigurationClassPostProcessor
+				:Cannot enhance @Configuration bean definition 'com.vaadin.spring.VaadinConfiguration' since its singleton instance has been created too early. The typical cause is a non-static @Bean method with a BeanDefinitionRegistryPostProcessor return type: Consider declaring such methods as 'static'.
+2017-09-01 11:23:36.004 WARN  [restartedMain] io.undertow.websockets.jsr
+				:UT026009: XNIO worker was not set on WebSocketDeploymentInfo, the default worker will be used
+2017-09-01 11:23:36.006 WARN  [restartedMain] io.undertow.websockets.jsr
+				:UT026010: Buffer pool was not set on WebSocketDeploymentInfo, the default pool will be used
+2017-09-01 11:23:36.456 INFO  [restartedMain] com.bpt.GlobalDataConfiguration
+				:-------------------- primaryDataSource init ---------------------
+2017-09-01 11:23:40.906 WARN  [restartedMain] com.arjuna.ats.common
+				:ARJUNA048002: Could not find configuration file, URL was: null
+2017-09-01 11:23:46.830 WARN  [restartedMain] o.s.b.f.a.AutowiredAnnotationBeanPostProcessor
+				:Autowired annotation is not supported on static fields: private static org.springframework.context.ApplicationContext com.bpt.listener.AutowireHelper.applicationContext
+2017-09-01 11:23:48.399 WARN  [restartedMain] o.s.b.f.a.AutowiredAnnotationBeanPostProcessor
+				:Autowired annotation is not supported on static fields: private static org.springframework.context.ApplicationContext com.bpt.listener.AutowireHelper.applicationContext
+2017-09-01 11:24:02.187 INFO  [restartedMain] com.bpt.ErpApplication
+				:Started ErpApplication in 34.602 seconds (JVM running for 35.573)
+2017-09-01 11:24:05.842 INFO  [XNIO-2 task-13] com.bpt.ui.menu.MainMenu
+				:develop
+2017-09-01 11:24:46.488 INFO  [XNIO-2 task-30] com.bpt.service.ScheduleServoce
+				:team:MO Bill Team
+2017-09-01 11:24:46.488 INFO  [XNIO-2 task-30] com.bpt.service.ScheduleServoce
+				:department:Middle Office

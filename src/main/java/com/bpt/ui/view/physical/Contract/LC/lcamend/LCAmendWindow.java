@@ -25,6 +25,7 @@ import com.bpt.configure.FtpSource;
 import com.bpt.entity.Company;
 import com.bpt.entity.Contract;
 import com.bpt.entity.ContractEventFile;
+import com.bpt.entity.ContractShipmentEvent;
 import com.bpt.entity.Item;
 import com.bpt.entity.ItemGroup;
 import com.bpt.entity.LcResourceHistMapping;
@@ -35,6 +36,7 @@ import com.bpt.entity.Place;
 import com.bpt.entity.User;
 import com.bpt.service.CompanyService;
 import com.bpt.service.ContractEventFileService;
+import com.bpt.service.ContractShipmentEventService;
 import com.bpt.service.ItemService;
 import com.bpt.service.LCResourceHistService;
 import com.bpt.service.LCResourceService;
@@ -159,6 +161,8 @@ public class LCAmendWindow extends Window implements AddLC {
 	private ApplicationContext context;
 	@Autowired
 	private ContractEventFileService contractEventFileService;
+	@Autowired
+	private ContractShipmentEventService contractShipmentEventService;
 
 	private LCRefresh lcRefresh;
 
@@ -791,6 +795,16 @@ public class LCAmendWindow extends Window implements AddLC {
 				if (contract == null && lcresource.getResource() != null
 						&& lcresource.getResource().getContract() != null)
 					contract = lcresource.getResource().getContract();
+			}
+			
+			ContractShipmentEvent contractShipmentEvent = 
+					contractShipmentEventService.findByContractAndEventName(contract, "Contract Create");
+
+			// 上传的文件设置event_link_id的值
+			for (ContractEventFile contractEventFile : contractEventFileList) {
+				contractEventFile.setContractShipmentEvent(contractShipmentEvent);
+				contractEventFile.setEventLinkId(lc.getId());
+				contractEventFileService.save(contractEventFile);
 			}
 
 			ProcessDefinition processDefintition = repositoryService.createProcessDefinitionQuery()
