@@ -63,6 +63,9 @@ public class PayRecPostingEntryService {
 	public void save(PayRecIntegrationData data) {
 		payRecPostingEntryRepo.save(data);
 	}
+	public void save(List<PayRecIntegrationData> data) {
+		payRecPostingEntryRepo.save(data);
+	}
 	
 	public List<PayRecIntegrationData> findByPostFlag(Integer ... x){
 		List<PayRecIntegrationData> ret = new ArrayList<PayRecIntegrationData>();
@@ -100,8 +103,16 @@ public class PayRecPostingEntryService {
 					ccy = ci.getCurrency().getName();
 				}
 				
-				PayRecIntegrationData data = new PayRecIntegrationData(FinIntegrationUtil.getPayRecDocType(cp, ci),cp.getCreateTime(),cp.getPaymentRef(),ccy,new BigDecimal("1.0"),cp.getAmount(),cp.getAmount(),"M");
-				
+				PayRecIntegrationData data = new PayRecIntegrationData(FinIntegrationUtil.getPayRecDocType(cp, ci),cp.getCreateTime(),cp.getPaymentRef(),ccy,new BigDecimal("1.0"),cpd.getAmount(),cpd.getAmount(),"M");
+				data.setInvoiceNo(ci.getInvoiceRef());
+				String dc = "";
+				if(ci.getPaymentRole().getId() == ItemEnum.getInstance().PAYMENT_ROLE_AR.getId()){
+					dc = "D";
+				}
+				if(ci.getPaymentRole().getId() == ItemEnum.getInstance().PAYMENT_ROLE_AP.getId()){
+					dc = "C";
+				}
+				data.setDc(dc);
 				ContractCost cc = cidSvc.findByContractInvoice(ci).get(0).getContractCost();
 				String resourceNo =cc.getContractresource().getResourceRef();
 				Company c = cp.getCounterparty();

@@ -13,7 +13,6 @@ import java.util.stream.Collectors;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.jdbc.core.BeanPropertyRowMapper;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.RowMapper;
@@ -25,7 +24,6 @@ import com.bpt.entity.ContractInvoice;
 import com.bpt.entity.ContractInvoiceDetail;
 import com.bpt.entity.ContractInvoiceOffset;
 import com.bpt.entity.Contractresource;
-import com.bpt.entity.PriceIndex;
 import com.bpt.fin.integration.exception.FinIntegrationDocTypeNotDefinedException;
 import com.bpt.fin.integration.exception.FinIntegrationInvTypeNotDefinedException;
 import com.bpt.fin.integration.exception.FinIntegrationOppositeAccountCodeNotDefinedException;
@@ -121,12 +119,12 @@ public class InvPostingEntryService {
 			"null as description, "+
 			"ccy.`name` as ccy, "+
 			"1.0 as exchangeRate, "+
-			"ci.amount as originalAMT, "+
+			"res_ref.inv_amount as originalAMT, "+
 			"0.00 as originalTaxAMT, "+
-			"ci.amount as originalAMTExTax, "+
-			"ci.amount as localAMT, "+
+			"res_ref.inv_amount as originalAMTExTax, "+
+			"res_ref.inv_amount as localAMT, "+
 			"0.00 as localTaxAMT, "+
-			"ci.amount as localAMTExTax, "+
+			"res_ref.inv_amount as localAMTExTax, "+
 			"res_ref.blqty as bl_quantity, "+ // bl_quantity will be overwritten in the later part. quantity will be the dmt qty used to generate the invoice
 			"'' as arap_account, "+
 			"null as tax_account, "+
@@ -145,7 +143,8 @@ public class InvPostingEntryService {
 			"case when contract.role_id = 1 then cr.resource_ref else cr.counterparty_resource end as resource_ref, "+ 
 			"contract.role_id "+
 			",ship.name as vessel "+
-			", CAST( ifnull(rc.`value`,cc.quantity)as DECIMAL(18,8)) as blqty "+
+			", sum(case when cc.cost_type in ("+ItemEnum.getInstance().COST_TYPE_PROVISIONAL.getId()+","+ItemEnum.getInstance().COST_TYPE_PRICE_ADJUSTMENT.getId()+","+ItemEnum.getInstance().COST_TYPE_FINAL.getId()+") then cc.quantity else 0 end) as blqty "+
+			", abs(sum(case when cc.payment_role = "+ItemEnum.getInstance().PAYMENT_ROLE_AP.getId()+" then cc.amount*-1 else cc.amount end)) as inv_amount "+
 			"from contract_invoice ci "+ 
 			"join contract_invoice_detail cid on ci.id = cid.invoice_id "+
 			"join contract_cost cc on cc.id = cid.cost_id "+
