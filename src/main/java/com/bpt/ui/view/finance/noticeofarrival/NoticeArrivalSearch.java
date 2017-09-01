@@ -94,20 +94,20 @@ public class NoticeArrivalSearch extends CustomComponent {
 		table = context.getBean(ErpPagedFilterTable.class, "791ec16a-896b-11e7-8868-005056be5fdf");
 		table.setSizeFull();
 		table.setFilterBarVisible(true);
-		
+
 		table.setFilterDecorator(new PaymentDecorator());
 
 		container = new BeanItemContainer<>(NoticeArrivalResponse.class);
 		table.setContainerDataSource(container);
 
 		// 控制标题
-		table.setColumnHeader("contractRef", StringConstants.CONTRACT_REFERENCE);
-		table.setColumnHeader("lcRef", StringConstants.LC_Reference);
+		table.setColumnHeader("resourceRef", StringConstants.CONTRACT_RESOURCE_REF);
+		table.setColumnHeader("lcReference", StringConstants.LC_Reference);
 		table.setColumnHeader("paymentDueDate", StringConstants.PAYMENT_DUE_DATE);
-		table.setColumnHeader("notice", StringConstants.NOTICEBY);
+		table.setColumnHeader("noticeUserName", StringConstants.NOTICEBY);
 		table.setColumnHeader("noticeDate", StringConstants.NOTICEDATE);
 		table.setColumnHeader("createDate", StringConstants.Creat_Date);
-		table.setColumnHeader("operatorId", StringConstants.Requestor);
+		table.setColumnHeader("noticeOperatorUserName", StringConstants.Requestor);
 
 		SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
 		table.addGeneratedColumn("paymentDueDate", new ColumnGenerator() {
@@ -146,8 +146,8 @@ public class NoticeArrivalSearch extends CustomComponent {
 			}
 		});
 
-		table.setVisibleColumns("contractRef", "lcRef", "paymentDueDate", "notice", "noticeDate", "operatorId",
-				"createDate");
+		table.setVisibleColumns("resourceRef", "lcReference", "paymentDueDate", "noticeUserName", "noticeDate",
+				"noticeOperatorUserName", "createDate");
 
 		return table;
 	}

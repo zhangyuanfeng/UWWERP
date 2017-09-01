@@ -6,10 +6,7 @@ public class NoticeArrivalResponse {
 
 	private Integer id;
 
-	private String contractRef;
 	private String resourceRef;
-
-	private String lcRef;
 
 	private String resouceRef;
 	private String lcReference;

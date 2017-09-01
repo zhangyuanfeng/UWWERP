@@ -610,12 +610,12 @@ public class ContractDetailMainView extends CustomComponent {
 		mainInfoPanel.addHeaderComponents(StatusClosed);
 
 		// Terminated主信息
-		terminated = new ConfirmButton(StringConstants.CONFIRM_TERMINATE);
+		terminated = new ConfirmButton(StringConstants.Contract_Terminate, StringConstants.CONFIRM_TERMINATE);
 		terminated.addStyleName("erp-btn erp-primary");
 		mainInfoPanel.addHeaderComponents(terminated);
 
 		// Hedged主信息
-		hedged = new ConfirmButton(StringConstants.CONFIRM_HEDGE);
+		hedged = new ConfirmButton(StringConstants.Contract_Hedge, StringConstants.CONFIRM_HEDGE);
 		hedged.addStyleName("erp-btn erp-primary");
 		mainInfoPanel.addHeaderComponents(hedged);
 
