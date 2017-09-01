@@ -14,9 +14,12 @@ import org.springframework.util.ObjectUtils;
 
 import com.bpt.configuration.FtpConfiguration;
 import com.bpt.configure.FtpHelper;
+import com.bpt.entity.Company;
 import com.bpt.entity.CompanyTeam;
 import com.bpt.entity.User;
 import com.bpt.entity.UserMemeber;
+import com.bpt.service.ContractService;
+import com.bpt.service.ContractresourceService;
 import com.bpt.service.UserMemeberService;
 import com.bpt.ui.MainUI;
 import com.bpt.ui.event.LogoutEvent;
@@ -26,16 +29,19 @@ import com.bpt.ui.view.ViewType;
 import com.bpt.ui.view.company.CompanyTypeView;
 import com.bpt.ui.view.finance.FinanceView;
 import com.bpt.ui.view.physical.PhysicalType;
+import com.bpt.ui.view.physical.Contract.ContractDetail;
 import com.bpt.ui.view.user.UserMemberView;
 import com.bpt.util.StringUtils;
 import com.constant.StringConstants;
 import com.google.common.eventbus.Subscribe;
+import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.server.FontAwesome;
 import com.vaadin.server.StreamResource;
 import com.vaadin.server.ThemeResource;
 import com.vaadin.server.VaadinSession;
 import com.vaadin.shared.ui.label.ContentMode;
 import com.vaadin.ui.Button;
+import com.vaadin.ui.ComboBox;
 import com.vaadin.ui.Component;
 import com.vaadin.ui.CssLayout;
 import com.vaadin.ui.CustomComponent;
@@ -43,6 +49,9 @@ import com.vaadin.ui.Image;
 import com.vaadin.ui.Label;
 import com.vaadin.ui.UI;
 import com.vaadin.ui.VerticalLayout;
+import com.vaadin.ui.AbstractSelect.ItemCaptionMode;
+import com.vaadin.ui.AbstractSelect.NewItemHandler;
+import com.vaadin.ui.Alignment;
 import com.vaadin.ui.Window.CloseEvent;
 import com.vaadin.ui.Window.CloseListener;
 import com.vaadin.ui.themes.ValoTheme;
@@ -58,16 +67,20 @@ import com.vaadin.ui.themes.ValoTheme;
 @Scope("prototype")
 public final class MainMenu extends CustomComponent {
 
-	//private MenuItem menuItem;
+	// private MenuItem menuItem;
 	private Label userName;
 	private ApplicationContext context;
 	private Image picture;
 	private Button action;
 	private VerticalLayout left;
 	private CssLayout mainLayout;
-	
+
 	@Autowired
 	private FtpConfiguration ftpConfiguration;
+	@Autowired
+	private ContractresourceService contractresourceService;
+	@Autowired
+	private ContractService contractService;
 
 	// 当前选中菜单
 	private MenuItemButton selectedButton;
@@ -76,21 +89,22 @@ public final class MainMenu extends CustomComponent {
 
 	private UserMemeberService userMemeberService;
 	
-	private final Logger logger = LoggerFactory.getLogger(MainMenu.class);
+
+	private static final Logger logger = LoggerFactory.getLogger(MainMenu.class);
 
 	public MainMenu(@Autowired ApplicationContext context) {
 		this.context = context;
 
 		userMemeberService = context.getBean(UserMemeberService.class);
 		ftpConfiguration = context.getBean(FtpConfiguration.class);
-		
-		
+
 		// 设置菜单样式
 		setPrimaryStyleName("valo-menu");
 		// 添加样式
-		if(ftpConfiguration.getStage()!=null&&ftpConfiguration.getStage().equalsIgnoreCase(StringConstants.SERVER_UAT)){
+		if (ftpConfiguration.getStage() != null
+				&& ftpConfiguration.getStage().equalsIgnoreCase(StringConstants.SERVER_UAT)) {
 			setStyleName("erp-sidebar2");
-		}else{
+		} else {
 			setStyleName("erp-sidebar");
 		}
 		
@@ -117,13 +131,14 @@ public final class MainMenu extends CustomComponent {
 	 */
 	private Component buildMenuContent() {
 		mainLayout = new CssLayout();
-		
+
 		mainLayout.addStyleName("erp-sidebar-show");
 		mainLayout.setHeight("100%");
 		// 添加样式
-		if(ftpConfiguration.getStage()!=null&&ftpConfiguration.getStage().equalsIgnoreCase(StringConstants.SERVER_UAT)){
+		if (ftpConfiguration.getStage() != null
+				&& ftpConfiguration.getStage().equalsIgnoreCase(StringConstants.SERVER_UAT)) {
 			setStyleName("erp-sidebar2");
-		}else{
+		} else {
 			setStyleName("erp-sidebar");
 		}
 		left = buildMenuLeft();
@@ -134,7 +149,8 @@ public final class MainMenu extends CustomComponent {
 
 		return mainLayout;
 	}
-    // 主菜单右侧的开关按钮
+
+	// 主菜单右侧的开关按钮
 	private Button buildMenuRight() {
 
 		action = new Button();
@@ -142,23 +158,23 @@ public final class MainMenu extends CustomComponent {
 		action.setHeight("");
 		action.setIcon(FontAwesome.ANGLE_DOUBLE_LEFT);
 		action.addStyleName("erp-btn erp-dark erp-sidebar-toggle");
-		action.addClickListener(e ->{
-			if(mainLayout.getStyleName().equals("erp-sidebar-show")){
+		action.addClickListener(e -> {
+			if (mainLayout.getStyleName().equals("erp-sidebar-show")) {
 				mainLayout.removeStyleName("erp-sidebar-show");
 				mainLayout.addStyleName("erp-sidebar-hide");
-				
-				action.setIcon(FontAwesome.ANGLE_DOUBLE_RIGHT);	
-			}else if(mainLayout.getStyleName().equals("erp-sidebar-hide")){
+
+				action.setIcon(FontAwesome.ANGLE_DOUBLE_RIGHT);
+			} else if (mainLayout.getStyleName().equals("erp-sidebar-hide")) {
 				mainLayout.removeStyleName("erp-sidebar-hide");
 				mainLayout.addStyleName("erp-sidebar-show");
 				action.setIcon(FontAwesome.ANGLE_DOUBLE_LEFT);
 			}
-			
+
 		});
 		return action;
 
 	}
-	
+
 	// 左侧的菜单栏
 	private VerticalLayout buildMenuLeft() {
 		VerticalLayout menuContent = new VerticalLayout();
@@ -172,6 +188,10 @@ public final class MainMenu extends CustomComponent {
 		menuContent.addComponent(buildSidebarHeader());
 		// 用户信息
 		menuContent.addComponent(buildUserMenu());
+
+		// 资源搜索框
+		menuContent.addComponent(buildresourceComboBox());
+
 		// 系统菜单
 		Component menus = buildMenuItems();
 		menuContent.addComponent(menus);
@@ -185,14 +205,57 @@ public final class MainMenu extends CustomComponent {
 		return menuContent;
 	}
 
+	private VerticalLayout buildresourceComboBox() {
+		VerticalLayout resourceLayout = new VerticalLayout();
+		resourceLayout.setMargin(true);
+
+		BeanItemContainer<ResourceMapper> container = new BeanItemContainer<>(ResourceMapper.class);
+
+		ComboBox comboBox = new ComboBox();
+		resourceLayout.addComponent(comboBox);
+		resourceLayout.setComponentAlignment(comboBox, Alignment.MIDDLE_CENTER);
+		comboBox.addStyleName("erp-form-control");
+		comboBox.setInputPrompt("ResourceRef");
+		comboBox.setContainerDataSource(container);
+		comboBox.setItemCaptionMode(ItemCaptionMode.PROPERTY);
+		comboBox.setItemCaptionPropertyId("resourceRef");
+		comboBox.setNullSelectionAllowed(false);
+		// 开启新增功能，但是并不新增记录，而是利用它对Enter按键的监听功能
+		comboBox.setNewItemsAllowed(true);
+		comboBox.setNewItemHandler((resourceRef) -> {
+			container.removeAllItems();
+			if (resourceRef == null || resourceRef.isEmpty())
+				return;
+
+			// 它会把输入的字符串传递过来
+			container.addAll(contractresourceService.queryByResourceRef(resourceRef));
+
+		});
+
+		comboBox.addValueChangeListener((e) -> {
+			if (comboBox.isEmpty())
+				return;
+
+			// 跳转的合同界面
+			ResourceMapper resourceMapper = (ResourceMapper) comboBox.getValue();
+
+			UI.getCurrent().getNavigator().navigateTo(ContractDetail.CONTRACT_DETAIL);
+			ContractDetail view = (ContractDetail) UI.getCurrent().getNavigator().getCurrentView();
+			view.initData(contractService.findById(resourceMapper.getContractId()));
+		});
+
+		return resourceLayout;
+	}
+
 	/**
 	 * 创建系统标题 logo栏,展示当前系统名称logo
 	 */
 	private Component buildSidebarHeader() {
 		final Label title = new Label();
-		if(ftpConfiguration.getStage()!=null&&ftpConfiguration.getStage().equalsIgnoreCase(StringConstants.SERVER_UAT)){
+		if (ftpConfiguration.getStage() != null
+				&& ftpConfiguration.getStage().equalsIgnoreCase(StringConstants.SERVER_UAT)) {
 			title.setValue("ERP-UAT");
-		}else{
+		} else {
 			title.setValue("ERP");
 		}
 		title.addStyleName("erp-sidebar-header");
@@ -285,12 +348,13 @@ public final class MainMenu extends CustomComponent {
 			for (UserMemeber tmp : list) {
 				if (tmp.getTeam() != null) {
 					CompanyTeam team = tmp.getTeam();
-					if (!StringUtils.isTrimEmpty(team.getName()) && team.getName().indexOf(StringConstants.FINANCE_TEAM) != -1) {
+					if (!StringUtils.isTrimEmpty(team.getName())
+							&& team.getName().indexOf(StringConstants.FINANCE_TEAM) != -1) {
 						displayFinance = true;
 					}
-					//只有team中系统管理员才可以看单到organization栏
-					if(!StringUtils.isTrimEmpty(team.getName()) && team.getName().startsWith("系统管理")){
-						displayOrganization=true;
+					// 只有team中系统管理员才可以看单到organization栏
+					if (!StringUtils.isTrimEmpty(team.getName()) && team.getName().startsWith("系统管理")) {
+						displayOrganization = true;
 					}
 					if (!StringUtils.isTrimEmpty(team.getName()) && team.getName().indexOf(StringConstants.COMPANY_EDIT_TEAM) != -1) {
 						displayCompany = true;
@@ -305,7 +369,7 @@ public final class MainMenu extends CustomComponent {
 				if (view.getViewName().equals(FinanceView.FINANCE_VIEW) && !displayFinance) {
 					continue;
 				}
-				//只有team中系统管理员才可以看单到organization栏
+				// 只有team中系统管理员才可以看单到organization栏
 				if (view.getViewName().equals(UserMemberView.USERMEMBER_VIEW) && !displayOrganization) {
 					continue;
 				}
@@ -439,5 +503,4 @@ public final class MainMenu extends CustomComponent {
 		return (User) VaadinSession.getCurrent().getAttribute(User.class.getName());
 	}
 
-	
 }
