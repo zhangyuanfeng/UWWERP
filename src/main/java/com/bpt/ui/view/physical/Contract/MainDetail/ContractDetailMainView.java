@@ -77,6 +77,7 @@ import com.bpt.ui.view.physical.Contract.ContractView;
 import com.bpt.util.FormatUtil;
 import com.bpt.util.FtpFileReceiver;
 import com.bpt.util.NotificationUtil;
+import com.bpt.util.NumberUtils;
 import com.bpt.util.ObjectUtils;
 import com.bpt.util.StringUtils;
 import com.constant.ItemConstants;
@@ -167,8 +168,6 @@ public class ContractDetailMainView extends CustomComponent {
 
 	private ContractShipmentEventService contractShipmentEventService;
 
-	private CompanyDepartmentService companyDepartmentService;
-
 	private PriceIndexService priceComponentService;
 
 	private LongTermContractService longTermContractService;
@@ -183,7 +182,6 @@ public class ContractDetailMainView extends CustomComponent {
 
 	private Label refName;
 	private Label additionalRemarksLabel;
-	private Label strategyLabel;
 	private Label paymentTermsRemarksLabel;
 	private Label ciqDueDateLabel;
 	private Label offerConfirmationDate;
@@ -254,7 +252,6 @@ public class ContractDetailMainView extends CustomComponent {
 
 	private AddCommodityWindow addShipPartyWindow;
 	private UserMemeberService userMemeberService;
-	private BeanItemContainer<CompanyTeam> TeamContainer;
 	private BeanItemContainer<LongTermContract> longTermContractContainer;
 
 	@Autowired
@@ -262,9 +259,6 @@ public class ContractDetailMainView extends CustomComponent {
 
 	@Autowired
 	private FormService formService;
-
-	@Autowired
-	private UserMemeberService userMemberService;
 
 	@Autowired
 	private ContractStatusService contractStatusService;
@@ -1079,7 +1073,7 @@ public class ContractDetailMainView extends CustomComponent {
 			variables.put("eventUser", getCurrentUser().getUserid());
 			variables.put("eventId", new Integer(contract.getId()).toString());
 
-			ProcessInstance processInstance = formService.submitStartFormData(processDefintition.getId(), variables);
+			formService.submitStartFormData(processDefintition.getId(), variables);
 		}
 
 		UI.getCurrent().getNavigator().navigateTo(ContractView.CONTRACT_VIEW);
@@ -1144,7 +1138,7 @@ public class ContractDetailMainView extends CustomComponent {
 			variables.put("eventUser", getCurrentUser().getUserid());
 			variables.put("eventId", new Integer(contract.getId()).toString());
 
-			ProcessInstance processInstance = formService.submitStartFormData(processDefintition.getId(), variables);
+			formService.submitStartFormData(processDefintition.getId(), variables);
 		}
 
 		UI.getCurrent().getNavigator().navigateTo(ContractView.CONTRACT_VIEW);
@@ -3409,7 +3403,7 @@ public class ContractDetailMainView extends CustomComponent {
 		commodityInfo.addComponent(latestArrivalPeriodDateValue, 3, 9);
 
 		Item incoterms = resourceItem.getIncoterms();
-		if (incoterms.getId() == ItemConstants.ITEM_INCOTERMS_CFR) {
+		if (NumberUtils.parseInt(incoterms.getId()) == ItemEnum.getInstance().INCORTERM_TYPE_CFR.getId()) {
 			commodityInfo.addComponent(incotermsLabel, 0, 5);
 			commodityInfo.addComponent(incotermsValue, 1, 5);
 			commodityInfo.addComponent(basisPortLabel, 2, 5);
