@@ -319,6 +319,42 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 		setCaption(StringConstants.Browse);
 	}
 
+	// 保存前的验证
+	private boolean checkCostByType() {
+		Item invoiceType = (Item) InvoiceTypeValue.getValue();
+		if (invoiceType.equals(ItemEnum.getInstance().INV_TYPE_ADJUSTMENT.getItem())
+				|| invoiceType.equals(ItemEnum.getInstance().INV_TYPE_FINAL.getItem())) {
+
+			// 是否存在运费差Freight Differential
+			boolean hasFreightDifferential = false;
+			// 是否存在速遣费Despatch
+			boolean hasDespatch = false;
+			// 是否存在滞期费Demurrage
+			boolean hasDemurrage = false;
+
+			for (ContractInvoiceDetail contractInvoiceDetail : InvoiceDetailList) {
+				Item costType = contractInvoiceDetail.getContractCost().getCostType();
+				if (costType.equals(ItemEnum.getInstance().OTHER_COST_TYPE_FREIGHT_DIFFERENTIAL.getItem())) {
+					hasFreightDifferential = true;
+				} else if (costType.equals(ItemEnum.getInstance().OTHER_COST_TYPE_DESPATCH.getItem())) {
+					hasDespatch = true;
+				} else if (costType.equals(ItemEnum.getInstance().OTHER_COST_TYPE_DEMURRAGE.getItem())) {
+					hasDemurrage = true;
+				}
+			}
+
+			if (hasFreightDifferential == false) {
+				NotificationUtil.error("Need the Cost kind of Freight Differential!");
+				return false;
+			}
+			if (hasDespatch == false && hasDemurrage == false) {
+				NotificationUtil.error("Need the Cost kind of Despatch or Demurrage!");
+				return false;
+			}
+		}
+		return true;
+	}
+
 	private void initEvent() {
 		save.addClickListener(e -> {
 			save.setEnabled(false);
@@ -336,6 +372,12 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 
 			if (InvoiceDetailList.size() == 0) {
 				NotificationUtil.error("Cost Detail can not be null.");
+				save.setEnabled(true);
+				return;
+			}
+
+			if (!checkCostByType()) {
+				save.setEnabled(true);
 				return;
 			}
 
@@ -498,6 +540,11 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 			}
 			if (contractInvoiceDetails.size() == 0) {
 				NotificationUtil.error("Cost Detail can not be null.");
+				return;
+			}
+
+			if (!checkCostByType()) {
+				submit.setEnabled(true);
 				return;
 			}
 
@@ -693,7 +740,7 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 		});
 
 		resubmit.addClickListener(e -> {
-			submit.setEnabled(false);
+			resubmit.setEnabled(false);
 
 			try {
 				percentageValue.validate();
@@ -702,7 +749,7 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 				NotificationUtil.show(invalidValueException.getMessage());
 				InvoiceTypeValue.setValidationVisible(true);
 				percentageValue.setValidationVisible(true);
-				submit.setEnabled(true);
+				resubmit.setEnabled(true);
 				return;
 			}
 
@@ -718,6 +765,11 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 			}
 			if (contractInvoiceDetails.size() == 0) {
 				NotificationUtil.error("Cost Detail can not be null.");
+				return;
+			}
+
+			if (!checkCostByType()) {
+				resubmit.setEnabled(true);
 				return;
 			}
 
@@ -861,7 +913,10 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 					taskService.setAssignee(task.getId(), getCurrentUser().getUserid());
 					taskService.complete(task.getId());
 				}
+
 			}
+
+			// .........
 
 			// Detail集赋予contractInvoice
 			for (ContractInvoiceDetail tmp : contractInvoiceDetails) {
