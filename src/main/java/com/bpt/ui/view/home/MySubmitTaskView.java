@@ -177,7 +177,7 @@ public class MySubmitTaskView extends CustomComponent implements BaseView, LCFin
 		mainLayout.setExpandRatio(contentLayout, 1f);
 
 		// 筛选功能的表格布局
-		PagedFilterTable<IndexedContainer> table = buildPagedFilterTable();
+		ErpPagedFilterTable<IndexedContainer> table = buildPagedFilterTable();
 		table.setSizeFull();
 
 		contentLayout.addComponent(table);

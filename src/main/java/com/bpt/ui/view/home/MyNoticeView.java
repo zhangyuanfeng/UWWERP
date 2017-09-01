@@ -144,7 +144,7 @@ public class MyNoticeView extends CustomComponent implements BaseView, LCFinance
 		VerticalLayout mainLayout = new VerticalLayout();
 		mainLayout.setSpacing(true);
 
-		PagedFilterTable<IndexedContainer> pagedFilterTable = buildPagedFilterTable();
+		ErpPagedFilterTable<IndexedContainer> pagedFilterTable = buildPagedFilterTable();
 		mainLayout.addComponent(pagedFilterTable);
 		return mainLayout;
 	}

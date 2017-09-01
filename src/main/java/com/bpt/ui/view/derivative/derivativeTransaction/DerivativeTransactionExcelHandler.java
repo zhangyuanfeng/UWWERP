@@ -95,14 +95,12 @@ public class DerivativeTransactionExcelHandler {
 						// 将生成的对象添加到集合中
 						derivativeTransactionList.add(buildDerivativeTransaction(columnMap, row));
 					} catch (Exception e) {
-						System.out.println(e);
 						continue;
 					}
 				}
 			}
 			
 		} catch (Exception e) {
-			System.out.println(e);
 			return derivativeTransactionList;
 		} finally {
 			// 关闭文档资源

@@ -113,9 +113,9 @@ public class ScheduleServoce {
 	// 期货数据
 	@Scheduled(cron = "0 30 17 * * ?")
 	public void derivativeBalance() throws Exception {
-		System.out.println("DerivativeBalance...start");
+		logger.info("DerivativeBalance...start");
 		derivativeBalanceService.dailyBalance();
-		System.out.println("DerivativeBalance...end");
+		logger.info("DerivativeBalance...end");
 	}
 
 	@Scheduled(cron = "0 30 0 * * ?")

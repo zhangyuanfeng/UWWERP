@@ -203,7 +203,7 @@ public class PendingApproveView extends CustomComponent implements BaseView, LCF
 		VerticalLayout mainLayout = new VerticalLayout();
 		mainLayout.setSpacing(true);
 
-		PagedFilterTable<IndexedContainer> pagedFilterTable = buildPagedFilterTable();
+		ErpPagedFilterTable<IndexedContainer> pagedFilterTable = buildPagedFilterTable();
 		mainLayout.addComponent(pagedFilterTable);
 		return mainLayout;
 	}

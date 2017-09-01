@@ -27,8 +27,7 @@ public class ContractRequest {
 
 				+ "	 cr.priceShortForm as price,  c.offer_date as offerDate, c.create_time AS createDate, c.update_time AS updateTime, cr.name  as origin, "
 				+ "	 ct.team_name as teamName,  cse.`name` as shipName, ie.`name` as contractType, c.contract_date"
-				+ " ,cr.laycan" 
-				+ "	 from contract c left join contract_status cs on cs.id=c.status_id"
+				+ " ,cr.laycan" + "	 from contract c left join contract_status cs on cs.id=c.status_id"
 				+ "  left join item itm on itm.id = c.role_id" + "	 left join `user` u on u.id=c.operation_user_id"
 				+ "	 left join  company  co on co.id=c.counterparty_id"
 				+ "	 left join  company  bc on bc.id=c.broker_id"
@@ -120,7 +119,6 @@ public class ContractRequest {
 
 		sql = sql + " order by c.update_time desc ";
 		RowMapper<ContractRespond> rm = new BeanPropertyRowMapper<ContractRespond>(ContractRespond.class);
-		System.out.println(sql);
 		return query.query(sql, rm);
 
 	}

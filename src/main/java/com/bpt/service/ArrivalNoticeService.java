@@ -68,7 +68,6 @@ public class ArrivalNoticeService {
 				+ "				GROUP BY c.contractresource_id" + "			) lv on lv.contractresource_id = r.id"
 				+ "		)cr GROUP BY cr.contract_id" + "	) cg on cg.contract_id = n.contract_id"
 				+ "	ORDER BY n.create_time DESC";
-		System.out.println(sql);
 		return jdbcTemplate.query(sql, noticeArrivalResponseMapper);
 	}
 
