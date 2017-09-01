@@ -43,6 +43,7 @@ import com.bpt.service.LongTermContractService;
 import com.bpt.service.UserMemeberService;
 import com.bpt.service.UserService;
 import com.bpt.ui.component.ConfirmButton;
+import com.bpt.ui.component.MessageBox;
 import com.bpt.ui.view.physical.longTermContract.LongTermContractView;
 import com.bpt.util.ERPPanel;
 import com.bpt.util.FormatUtil;
@@ -50,6 +51,7 @@ import com.bpt.util.FtpFileReceiver;
 import com.bpt.util.NotificationUtil;
 import com.bpt.util.ObjectUtils;
 import com.bpt.util.StringUtils;
+import com.constant.ContractStatusEnum;
 import com.constant.ItemConstants;
 import com.constant.StringConstants;
 import com.vaadin.data.Validator.InvalidValueException;
@@ -152,6 +154,11 @@ public class LongTermContractDetailView extends CustomComponent {
 	private ConfirmButton deleteBtn = new ConfirmButton();
 	private ConfirmButton cancelPost = new ConfirmButton();
 
+	private Button amendBtn = new Button();
+	private Button amendSubmitBtn = new Button();
+	private Button amendCancelBtn = new Button();
+	private Button amendPostBtn = new Button();
+
 	private VerticalLayout fileLayout;
 	private HorizontalLayout commodityLayout;
 
@@ -230,9 +237,7 @@ public class LongTermContractDetailView extends CustomComponent {
 		});
 
 		cancelBtn.addClickListener(e -> {
-			buildInfo();
-			buildBtn();
-			refreshData();
+			ContractCancelMessagBox();
 		});
 
 		postBtn.addClickListener(e -> {
@@ -241,22 +246,23 @@ public class LongTermContractDetailView extends CustomComponent {
 				NotificationUtil.error("No commodity under current contract,not post");
 				return;
 			}
-
-			List<Task> taskList = taskService.createTaskQuery()
-					.processVariableValueEquals("eventType", "LongTermContract")
-					.processDefinitionKey("LongTermContractConfirm")
-					.processVariableValueEquals("eventId", new Integer(longTermContract.getId()).toString()).list();
-			for (Task task : taskList) {
-				Map<String, String> processInsteanceVariables = new HashMap<>();
-				processInsteanceVariables.put("RejectedAction", "ReSubmit");
-				taskService.setVariables(task.getId(), processInsteanceVariables);
-				taskService.setAssignee(task.getId(), getCurrentUser().getUserid());
-				taskService.complete(task.getId());
+			
+			if (longTermContract.getStatus().getId() == ContractStatusEnum.getInstance().Long_Term_Rejected.getId()) {
+				List<Task> taskList = taskService.createTaskQuery()
+						.processVariableValueEquals("eventType", "LongTermContract")
+						.processVariableValueEquals("eventId", new Integer(longTermContract.getId()).toString()).list();
+				for (Task task : taskList) {
+					Map<String, String> processInsteanceVariables = new HashMap<>();
+					processInsteanceVariables.put("RejectedAction", "ReSubmit");
+					taskService.setVariables(task.getId(), processInsteanceVariables);
+					taskService.setAssignee(task.getId(), getCurrentUser().getUserid());
+					taskService.complete(task.getId());
+				}
 			}
 
-			if (taskList.size() == 0) {
+			if (longTermContract.getStatus().getId() == ContractStatusEnum.getInstance().Long_Term_Draft.getId()) {
 				ProcessDefinition processDefintition = repositoryService.createProcessDefinitionQuery()
-						.processDefinitionKey("LTCConfirm").latestVersion().singleResult();
+						.processDefinitionKey("LongTermContractConfirm").latestVersion().singleResult();
 
 				Map<String, String> variables = new HashMap<String, String>();
 				variables.put("costCenter", longTermContract.getIntBu().getCostCenterCode());
@@ -265,8 +271,11 @@ public class LongTermContractDetailView extends CustomComponent {
 				variables.put("eventUser", getCurrentUser().getUserid());
 				variables.put("eventId", new Integer(longTermContract.getId()).toString());
 				formService.submitStartFormData(processDefintition.getId(), variables);
+				
+				longTermContract.setStatus(ContractStatusEnum.getInstance().Long_Term_Posted.getStatus());
+				longTermContractService.save(longTermContract);
 			}
-
+			
 			UI.getCurrent().getNavigator().navigateTo(LongTermContractView.LONGTERMCONTRACT_VIEW);
 			LongTermContractView view = (LongTermContractView) UI.getCurrent().getNavigator().getCurrentView();
 			view.refresh();
@@ -284,6 +293,140 @@ public class LongTermContractDetailView extends CustomComponent {
 			// 刷新
 			refreshCommodity();
 		});
+		
+		amendBtn.addClickListener(e -> {
+			editInfo();
+			buildEditBtn();
+			updateData();
+		});
+		
+		amendSubmitBtn.addClickListener(e -> {
+			amendSubmitBtn.setEnabled(false);
+
+			try {
+				intBuBox.validate();
+				counterpartyBox.validate();
+				traderBox.validate();
+				brokerBox.validate();
+				contractDateField.validate();
+				contractExpiredDateField.validate();
+				quantityTxt.validate();
+				regardAsBox.validate();
+				additionalRemarksTxt.validate();
+			} catch (InvalidValueException invalidValueException) {
+				NotificationUtil.show(invalidValueException.getMessage());
+				intBuBox.setValidationVisible(true);
+				counterpartyBox.setValidationVisible(true);
+				traderBox.setValidationVisible(true);
+				brokerBox.setValidationVisible(true);
+				contractDateField.setValidationVisible(true);
+				contractExpiredDateField.setValidationVisible(true);
+				quantityTxt.setValidationVisible(true);
+				regardAsBox.setValidationVisible(true);
+				additionalRemarksTxt.setValidationVisible(true);
+
+				submitBtn.setEnabled(true);
+			}
+			
+			longTermContract.setStatus(ContractStatusEnum.getInstance().Long_Term_Amend.getStatus());
+
+			submit();
+			buildInfo();
+			buildBtn();
+			refreshData();
+		});
+		
+		amendCancelBtn.addClickListener(e -> {
+			ContactAmendCancelMessagBox();
+		});
+		
+		amendPostBtn.addClickListener(e -> {
+			// 先判断是否有资源
+			if (commodityLayout == null || commodityLayout.getComponentCount() == 0) {
+				NotificationUtil.error("No commodity under current contract,not post");
+				return;
+			}
+			
+			if (longTermContract.getStatus().getId() == ContractStatusEnum.getInstance().Long_Term_Amend.getId()) {
+				ProcessDefinition processDefintition = repositoryService.createProcessDefinitionQuery()
+						.processDefinitionKey("LongTermContractAmend").latestVersion().singleResult();
+
+				Map<String, String> variables = new HashMap<String, String>();
+				variables.put("costCenter", longTermContract.getIntBu().getCostCenterCode());
+				variables.put("eventType", "LongTermContract");
+				variables.put("eventAction", "Submit");
+				variables.put("eventUser", getCurrentUser().getUserid());
+				variables.put("eventId", new Integer(longTermContract.getId()).toString());
+				formService.submitStartFormData(processDefintition.getId(), variables);
+			
+				longTermContract.setStatus(ContractStatusEnum.getInstance().Long_Term_Amend_Posted.getStatus());
+				longTermContractService.save(longTermContract);
+			}
+			
+			if (longTermContract.getStatus().getId() == ContractStatusEnum.getInstance().Long_Term_Amend_Rejected.getId()) {
+				List<Task> taskList = taskService.createTaskQuery()
+						.processVariableValueEquals("eventType", "LongTermContract")
+						.processVariableValueEquals("eventId", new Integer(longTermContract.getId()).toString()).list();
+				for (Task task : taskList) {
+					Map<String, String> processInsteanceVariables = new HashMap<>();
+					processInsteanceVariables.put("RejectedAction", "ReSubmit");
+					taskService.setVariables(task.getId(), processInsteanceVariables);
+					taskService.setAssignee(task.getId(), getCurrentUser().getUserid());
+					taskService.complete(task.getId());
+				}
+			}
+
+			UI.getCurrent().getNavigator().navigateTo(LongTermContractView.LONGTERMCONTRACT_VIEW);
+			LongTermContractView view = (LongTermContractView) UI.getCurrent().getNavigator().getCurrentView();
+			view.refresh();
+
+		});
+	}
+	
+	private void ContractCancelMessagBox() {
+		// 消息提示框
+		MessageBox box = new MessageBox();
+		box.setBtnConfirmIcon();
+		box.setInfo("Do You Want to Cancel this Long Term Contract?");
+		box.setYesBtnEvent(e -> {
+			// 保存的提示确认框
+			box.close();
+
+			longTermContract.setStatus(ContractStatusEnum.getInstance().Long_Term_Cancel.getStatus());
+			longTermContractService.save(longTermContract);
+			
+			UI.getCurrent().getNavigator().navigateTo(LongTermContractView.LONGTERMCONTRACT_VIEW);
+			LongTermContractView view = (LongTermContractView) UI.getCurrent().getNavigator().getCurrentView();
+			view.refresh();
+
+		});
+		box.setNoBtnEvent(e -> {
+			box.close();
+		});
+		UI.getCurrent().addWindow(box);
+	}
+	
+	private void ContactAmendCancelMessagBox() {
+		// 消息提示框
+		MessageBox box = new MessageBox();
+		box.setBtnConfirmIcon();
+		box.setInfo("Do You Want to Cancel Amend this Long Term Contract?");
+		box.setYesBtnEvent(e -> {
+			// 保存的提示确认框
+			box.close();
+
+			longTermContract.setStatus(ContractStatusEnum.getInstance().Long_Term_Amend_Cancel.getStatus());
+			longTermContractService.save(longTermContract);
+			
+			UI.getCurrent().getNavigator().navigateTo(LongTermContractView.LONGTERMCONTRACT_VIEW);
+			LongTermContractView view = (LongTermContractView) UI.getCurrent().getNavigator().getCurrentView();
+			view.refresh();
+
+		});
+		box.setNoBtnEvent(e -> {
+			box.close();
+		});
+		UI.getCurrent().addWindow(box);
 	}
 
 	private void contractPostCance() {
@@ -370,8 +513,23 @@ public class LongTermContractDetailView extends CustomComponent {
 
 		// 新增 Commodity
 		commAdd = new Button(StringConstants.Add_Commodity);
-		infoPanel.addFooterCompents(commAdd, "left");
 		commAdd.addStyleName("erp-btn erp-primary");
+		
+		// Amend
+		amendBtn = new Button(StringConstants.Amend);
+		amendBtn.addStyleName("erp-btn erp-primary");
+		
+		// Amend 提交
+		amendSubmitBtn = new Button(StringConstants.SUBMIT);
+		amendSubmitBtn.addStyleName("erp-btn erp-primary");
+		
+		// Amend 取消
+		amendCancelBtn = new Button(StringConstants.Amend_Cancel);
+		amendCancelBtn.addStyleName("erp-btn erp-primary");
+		
+		//Amend 审核
+		amendPostBtn = new Button(StringConstants.Amend_Post);
+		amendPostBtn.addStyleName("erp-btn erp-primary");
 	}
 
 	// 编辑意向主项界面的创建
@@ -758,8 +916,29 @@ public class LongTermContractDetailView extends CustomComponent {
 	// 编辑界面对应的按钮的创建
 	public void buildEditBtn() {
 		infoPanel.removeAllHeaderComponents();
-		infoPanel.addHeaderBtns(submitBtn);
-		infoPanel.addHeaderBtns(cancelBtn);
+		
+		Set<Integer> set = new HashSet<>();
+		set.add(ContractStatusEnum.getInstance().Long_Term_Draft.getId());
+		set.add(ContractStatusEnum.getInstance().Long_Term_Rejected.getId());
+		
+		if (longTermContract.getStatus() == null) {
+			
+		} else {
+			int status = longTermContract.getStatus().getId().intValue();
+			if (status == ContractStatusEnum.getInstance().Long_Term_Draft.getId()) {
+
+				infoPanel.addHeaderBtns(cancelBtn);
+				infoPanel.addHeaderBtns(submitBtn);
+			} else if (status == ContractStatusEnum.getInstance().Long_Term_Confirm.getId()) {
+				infoPanel.addHeaderBtns(amendCancelBtn);
+				submitBtn.setEnabled(true);
+				infoPanel.addHeaderBtns(amendSubmitBtn);
+			}  else if (status == ContractStatusEnum.getInstance().Long_Term_Amend.getId()) {
+				infoPanel.addHeaderBtns(amendCancelBtn);
+				submitBtn.setEnabled(true);
+				infoPanel.addHeaderBtns(amendSubmitBtn);
+			}
+		}
 	}
 
 	// 显示主项信息Label界面的创建
@@ -891,19 +1070,30 @@ public class LongTermContractDetailView extends CustomComponent {
 	public void buildBtn() {
 
 		infoPanel.removeAllHeaderComponents();
-
-		if (longTermContract.getStatus() != null
-				&& (longTermContract.getStatus().getId() == ItemConstants.LONG_TERM_CONTRACT_STATUS_DRAFT
-						|| longTermContract.getStatus().getId() == ItemConstants.LONG_TERM_CONTRACT_STATUS_REJECTED)) {
-
-			infoPanel.addHeaderBtns(editBtn);
-			infoPanel.addHeaderBtns(postBtn);
-			infoPanel.addFooterCompents(commAdd, "left");
-		} else if (longTermContract.getStatus() != null
-				&& (longTermContract.getStatus().getId() == ItemConstants.LONG_TERM_CONTRACT_STATUS_POST)) {
-			infoPanel.addHeaderBtns(cancelPost);
+		infoPanel.removeAllFooterComponents();
+		
+		Set<Integer> set = new HashSet<>();
+		set.add(ContractStatusEnum.getInstance().Long_Term_Draft.getId());
+		set.add(ContractStatusEnum.getInstance().Long_Term_Rejected.getId());
+		
+		if (longTermContract.getStatus() == null) {
+			
 		} else {
-			// actionLayout.setVisible(false);
+			int status = longTermContract.getStatus().getId().intValue();
+			if (set.contains(status)) {
+
+				infoPanel.addHeaderBtns(postBtn);
+				infoPanel.addHeaderBtns(editBtn);
+				
+				infoPanel.addFooterCompents(commAdd, "left");
+			} else if (status == ContractStatusEnum.getInstance().Long_Term_Confirm.getId()) {
+//				infoPanel.addHeaderBtns(cancelPost);
+				infoPanel.addHeaderBtns(amendBtn);
+			} else if (status == ContractStatusEnum.getInstance().Long_Term_Amend.getId()) {
+				infoPanel.addHeaderBtns(amendCancelBtn);
+				infoPanel.addHeaderBtns(amendPostBtn);
+				infoPanel.addHeaderBtns(editBtn);
+			}
 		}
 	}
 

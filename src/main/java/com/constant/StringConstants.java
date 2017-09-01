@@ -1531,4 +1531,6 @@ public class StringConstants {
 	public static final String CONFIRM_COMPLETE = "Do You Want to complete this？";
 	public static final String CONFIRM_COPY = "Do You Want to copy this？";
 	public static final String CONFIRM_AMEND = "Do You Want to amend this？";
+	// long term contract
+	public static final String Amend_Post = "Amend Post";
 }
