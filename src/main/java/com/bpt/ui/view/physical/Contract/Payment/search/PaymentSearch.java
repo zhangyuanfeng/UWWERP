@@ -85,8 +85,8 @@ public class PaymentSearch extends CustomComponent {
 	 * 给过滤器传参
 	 */
 	private List<String> filterItems;
-	
-	public PaymentSearch(Item paymentRole,PaymentView paymentView) {
+
+	public PaymentSearch(Item paymentRole, PaymentView paymentView) {
 		paymentRequest.setPaymentRole(paymentRole);
 		this.paymentView = paymentView;
 	}
@@ -124,16 +124,16 @@ public class PaymentSearch extends CustomComponent {
 		}
 
 		table.setFilterGenerator(paymentFG(paymentResponses));
-		
+
 		container.removeAllItems();
 		container.addAll(paymentResponses);
-		
+
 		table.setPageLength(StringConstants.PAGE_LENGTH);
 		table.setContainerDataSource(container);
 		pageSort();
 	}
-	
-	public void pageSort(){
+
+	public void pageSort() {
 		if (paymentRequest.getPaymentRole().getId() == ItemConstants.ITEM_PAYMENT_ROLE_DEBET) {
 			table.setColumnHeader("paymentRef", StringConstants.Receiving_No);
 			table.setColumnHeader("bankCompanyCode", StringConstants.Receiving_bank);
@@ -190,7 +190,12 @@ public class PaymentSearch extends CustomComponent {
 		mainLayout.addComponent(menuBar);
 
 		// 表格
-		table = buildPagedFilterTable();
+		String tableCode = "";
+		if (paymentRequest.getPaymentRole().getId().intValue() == ItemConstants.ITEM_PAYMENT_ROLE_DEBET)
+			tableCode = "7a05171e-8970-11e7-8868-005056be5fdf";
+		else if (paymentRequest.getPaymentRole().getId().intValue() == ItemConstants.ITEM_PAYMENT_ROLE_CREDIT)
+			tableCode = "7d8650ac-8970-11e7-8868-005056be5fdf";
+		table = buildPagedFilterTable(tableCode);
 		mainLayout.addComponent(table);
 		mainLayout.addComponent(table.createControls(new PagedFilterControlConfig()));
 		mainLayout.setExpandRatio(table, 1.0f);
@@ -199,11 +204,10 @@ public class PaymentSearch extends CustomComponent {
 	}
 
 	// 可过滤表格
-	private ErpPagedFilterTable<IndexedContainer> buildPagedFilterTable() {
-		table = new ErpPagedFilterTable<IndexedContainer>();
+	private ErpPagedFilterTable<IndexedContainer> buildPagedFilterTable(String tableCode) {
+		table = context.getBean(ErpPagedFilterTable.class, tableCode);
 		table.setSizeFull();
 		table.setFilterBarVisible(true);
-		table.addStyleName("erp-table erp-table-striped");
 
 		// 双击事件
 		table.addItemClickListener(new ItemClickListener() {
@@ -220,13 +224,6 @@ public class PaymentSearch extends CustomComponent {
 			}
 		});
 
-		table.setSelectable(true);
-		table.setImmediate(true);
-		table.setMultiSelect(true);
-
-		table.setRowHeaderMode(RowHeaderMode.INDEX);
-		table.setColumnReorderingAllowed(true);
-		table.setColumnCollapsingAllowed(true);
 		table.setFilterDecorator(new PaymentDecorator());
 
 		SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
@@ -304,29 +301,28 @@ public class PaymentSearch extends CustomComponent {
 				if (paymentResponse.getStatusId() != null
 						&& paymentResponse.getStatusId() == ItemConstants.ITEM_APPROVED
 
-						&& paymentResponse.getPaymentRoleId()==ItemConstants.ITEM_PAYMENT_ROLE_CREDIT) {
-					ConfirmButton cancelButton = new ConfirmButton(StringConstants.Cancel, StringConstants.CONFIRM_CANCEL);
+						&& paymentResponse.getPaymentRoleId() == ItemConstants.ITEM_PAYMENT_ROLE_CREDIT) {
+					ConfirmButton cancelButton = new ConfirmButton(StringConstants.Cancel,
+							StringConstants.CONFIRM_CANCEL);
 
 					cancelButton.addClickListener(e -> {
-								if(paymentResponse.getPaymentId()==null){
-									NotificationUtil
-									.error("PaymentId is null.");
+						if (paymentResponse.getPaymentId() == null) {
+							NotificationUtil.error("PaymentId is null.");
 
-									return;
-								}
-								ContractPayment payment = contractPaymentService
-										.findById(paymentResponse.getPaymentId());
-								if (payment == null) {
-									NotificationUtil.error("The Payment is null or not find.");
-									return;
-								} else {
-									Item item = itemService.findById(ItemConstants.ITEM_PAYMENT_CANCEL);
-									ContractPayment p = contractPaymentService.findById(paymentResponse.getPaymentId());
-									p.setPaymentStatus(item);
-									contractPaymentService.save(p);
+							return;
+						}
+						ContractPayment payment = contractPaymentService.findById(paymentResponse.getPaymentId());
+						if (payment == null) {
+							NotificationUtil.error("The Payment is null or not find.");
+							return;
+						} else {
+							Item item = itemService.findById(ItemConstants.ITEM_PAYMENT_CANCEL);
+							ContractPayment p = contractPaymentService.findById(paymentResponse.getPaymentId());
+							p.setPaymentStatus(item);
+							contractPaymentService.save(p);
 
-									refresh(item);
-								}
+							refresh(item);
+						}
 					});
 					cancelButton.setStyleName("link erp-txt-blue");
 					operationLayout.addComponents(cancelButton);
@@ -468,12 +464,13 @@ public class PaymentSearch extends CustomComponent {
 
 		return ActionLayout;
 	}
-	//设置过滤器
-	public PaymentFilterGenerator paymentFG(List<PaymentResponse> respondPaymentList){
-		PaymentFilterGenerator pfg=new PaymentFilterGenerator();
-		filterItems=new ArrayList<String>();
-		for(PaymentResponse contract:respondPaymentList){
-			if(contract.getPaymentRef()!=null&&!"".equals(contract.getPaymentRef())){
+
+	// 设置过滤器
+	public PaymentFilterGenerator paymentFG(List<PaymentResponse> respondPaymentList) {
+		PaymentFilterGenerator pfg = new PaymentFilterGenerator();
+		filterItems = new ArrayList<String>();
+		for (PaymentResponse contract : respondPaymentList) {
+			if (contract.getPaymentRef() != null && !"".equals(contract.getPaymentRef())) {
 				filterItems.add(contract.getPaymentRef());
 			}
 		}

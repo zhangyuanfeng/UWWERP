@@ -47,6 +47,7 @@ import com.bpt.service.ContractresourceService;
 import com.bpt.service.LCResourceService;
 import com.bpt.service.LCService;
 import com.bpt.service.LoiService;
+import com.bpt.ui.component.ErpPagedFilterTable;
 import com.bpt.ui.view.BaseView;
 import com.bpt.ui.view.activiti.NoticeView;
 import com.bpt.ui.view.activiti.TaskView;
@@ -119,13 +120,15 @@ public class MySubmitTaskView extends CustomComponent implements BaseView, LCFin
 	private BLTransferMappingService blTransferMappingService;
 	@Autowired
 	private BLResourceMappingService bLResourceMappingService;
+	@Autowired
+	private ApplicationContext context;
 
 	// private Table table;
-	private PagedFilterTable<IndexedContainer> table;
+	private ErpPagedFilterTable<IndexedContainer> table;
 
 	private User user;
 	private final Logger logger = LoggerFactory.getLogger(MySubmitTaskView.class);
-	
+
 	public MySubmitTaskView(@Autowired ApplicationContext context) {
 		setCaption(StringConstants.My_Submit_Task);
 
@@ -145,6 +148,7 @@ public class MySubmitTaskView extends CustomComponent implements BaseView, LCFin
 		bLTransferService = context.getBean(BLTransferService.class);
 		blTransferMappingService = context.getBean(BLTransferMappingService.class);
 		bLResourceMappingService = context.getBean(BLResourceMappingService.class);
+		this.context = context;
 		init();
 	}
 
@@ -183,22 +187,14 @@ public class MySubmitTaskView extends CustomComponent implements BaseView, LCFin
 
 	}
 
-	private PagedFilterTable<IndexedContainer> buildPagedFilterTable() {
-		table = new PagedFilterTable<IndexedContainer>();
+	private ErpPagedFilterTable<IndexedContainer> buildPagedFilterTable() {
+		table = context.getBean(ErpPagedFilterTable.class, "8d1afd2d-896a-11e7-8868-005056be5fdf");
 		table.setSizeFull();
 		table.setFilterBarVisible(true);
-		table.addStyleName("erp-table erp-table-striped");
 
-		table.setSelectable(true);
-		table.setImmediate(true);
-		table.setMultiSelect(true);
-
-		table.setRowHeaderMode(RowHeaderMode.INDEX);
-		table.setColumnReorderingAllowed(true);
-		table.setColumnCollapsingAllowed(true);
 		table.setFilterDecorator(new PendingApproveDecorator());
 
-		List<Task> taskList = taskService.createTaskQuery().list();
+		taskService.createTaskQuery().list();
 		// getTaskRespondList(taskList);
 		table.setContainerDataSource(container);
 

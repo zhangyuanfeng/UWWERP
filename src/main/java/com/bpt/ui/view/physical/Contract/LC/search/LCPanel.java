@@ -152,7 +152,12 @@ public class LCPanel extends CustomComponent {
 		mainLayout.addComponent(menuBar);
 
 		// 表格
-		table = buildPagedFilterTable();
+		String tableCode = "";
+		if (lcRole.getId().intValue() == ItemConstants.ITEM_LC_IMPORT)
+			tableCode = "cf2d7485-896f-11e7-8868-005056be5fdf";
+		else if (lcRole.getId().intValue() == ItemConstants.ITEM_LC_EXPORT)
+			tableCode = "d3d6f7f2-896f-11e7-8868-005056be5fdf";
+		table = buildPagedFilterTable(tableCode);
 		mainLayout.addComponent(table);
 		mainLayout.addComponent(table.createControls(new PagedFilterControlConfig()));
 		mainLayout.setExpandRatio(table, 1.0f);
@@ -160,20 +165,14 @@ public class LCPanel extends CustomComponent {
 		mainLayout.addComponent(buildActionLayout());
 	}
 
-	private ErpPagedFilterTable<IndexedContainer> buildPagedFilterTable() {
-		table = context.getBean(ErpPagedFilterTable.class, LCResponse.class);
+
+	private ErpPagedFilterTable<IndexedContainer> buildPagedFilterTable(String tableCode) {
+		table = context.getBean(ErpPagedFilterTable.class, tableCode);
 		table.setSizeFull();
 		table.setFilterBarVisible(true);
-		table.addStyleName("erp-table erp-table-striped");
 
-		table.setSelectable(true);
-		table.setImmediate(true);
-		table.setMultiSelect(true);
-
-		table.setRowHeaderMode(RowHeaderMode.INDEX);
-		table.setColumnReorderingAllowed(true);
-		table.setColumnCollapsingAllowed(true);
 		table.setFilterDecorator(new LCDecorator());
+
 
 		table.addGeneratedColumn("resourceRef", new ColumnGenerator() {
 			@Override
@@ -245,6 +244,7 @@ public class LCPanel extends CustomComponent {
 		});
 
 		table.addGeneratedColumn("price", new ColumnGenerator() {
+
 			@Override
 			public Object generateCell(CustomTable source, Object itemId, Object columnId) {
 				LCResponse lc = (LCResponse) itemId;
@@ -254,6 +254,7 @@ public class LCPanel extends CustomComponent {
 		});
 
 		table.addGeneratedColumn("quantity", new ColumnGenerator() {
+
 			@Override
 			public Object generateCell(CustomTable source, Object itemId, Object columnId) {
 				LCResponse lc = (LCResponse) itemId;
@@ -263,6 +264,7 @@ public class LCPanel extends CustomComponent {
 		});
 
 		table.addGeneratedColumn("amount", new ColumnGenerator() {
+
 			@Override
 			public Object generateCell(CustomTable source, Object itemId, Object columnId) {
 				LCResponse lc = (LCResponse) itemId;
@@ -422,10 +424,6 @@ public class LCPanel extends CustomComponent {
 
 		pageSort();
 
-		table.setVisibleColumns("lxStatus", "resourceRef", "contractRef", "vesselMovement", "latestLCIssueDate", "lcNo",
-				"lcDate", "beneficiary", "counterCompanyCode", "commodity", "settlementTimes", "price", "quantity",
-				"amount", "issuingBank", "expiryDate", "dueDate", "documentsPresentationDate", "finaceOperater",
-				"group", "keyinDate", "updateDate", "action");
 
 		return table;
 	}

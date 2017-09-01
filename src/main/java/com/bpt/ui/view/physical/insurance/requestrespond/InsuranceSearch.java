@@ -15,6 +15,7 @@ import com.bpt.entity.Contractresource;
 import com.bpt.entity.Insurance;
 import com.bpt.service.ContractresourceService;
 import com.bpt.service.InsuranceService;
+import com.bpt.ui.component.ErpPagedFilterTable;
 import com.bpt.ui.view.physical.insurance.AddInsuranceMainWindow;
 import com.bpt.ui.view.physical.insurance.EditInsuranceMainWindow;
 import com.constant.StringConstants;
@@ -106,25 +107,17 @@ public class InsuranceSearch extends CustomComponent {
 		VerticalLayout mainLayout = new VerticalLayout();
 		mainLayout.setSpacing(true);
 		
-		PagedFilterTable<IndexedContainer> pagedFilterTable = buildPagedFilterTable();
+		ErpPagedFilterTable<IndexedContainer> pagedFilterTable = buildPagedFilterTable();
 		mainLayout.addComponent(pagedFilterTable);
 		
 		return mainLayout;
 	}
 
-	private PagedFilterTable<IndexedContainer> buildPagedFilterTable() {
-		PagedFilterTable<IndexedContainer> filterTable = new PagedFilterTable<IndexedContainer>();
+	private ErpPagedFilterTable<IndexedContainer> buildPagedFilterTable() {
+		ErpPagedFilterTable<IndexedContainer> filterTable =context.getBean(ErpPagedFilterTable.class, "04e396d9-8971-11e7-8868-005056be5fdf");
 		filterTable.setSizeFull();
 		filterTable.setFilterBarVisible(true);
-		filterTable.addStyleName("erp-table erp-table-striped");
- 
-		filterTable.setSelectable(true);
-		filterTable.setImmediate(true);
-		filterTable.setMultiSelect(true);
- 
-        filterTable.setRowHeaderMode(RowHeaderMode.INDEX);
-        filterTable.setColumnReorderingAllowed(true);
-        filterTable.setColumnCollapsingAllowed(true);
+		
 		List<InsuranceRespond> insuranceList = insurqnceRequest.queryInsurance(null);
 		insuranceRespondContainer = new BeanItemContainer<InsuranceRespond>(InsuranceRespond.class);
 		insuranceRespondContainer.addAll(insuranceList);

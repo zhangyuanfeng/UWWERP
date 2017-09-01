@@ -7,6 +7,8 @@ public class MarketElementTmpResponse {
 
 	private Integer elementId;
 
+	private Boolean isSeleted = false;
+
 	private String componentCode;
 
 	private String componentName;
@@ -21,6 +23,14 @@ public class MarketElementTmpResponse {
 
 	public void setElementId(Integer elementId) {
 		this.elementId = elementId;
+	}
+
+	public Boolean getIsSeleted() {
+		return isSeleted;
+	}
+
+	public void setIsSeleted(Boolean isSeleted) {
+		this.isSeleted = isSeleted;
 	}
 
 	public String getComponentCode() {
@@ -54,4 +64,36 @@ public class MarketElementTmpResponse {
 	public void setElementDate(Date elementDate) {
 		this.elementDate = elementDate;
 	}
+
+	@Override
+	public int hashCode() {
+		final int prime = 31;
+		int result = 1;
+		result = prime * result + ((componentCode == null) ? 0 : componentCode.hashCode());
+		result = prime * result + ((elementId == null) ? 0 : elementId.hashCode());
+		return result;
+	}
+
+	@Override
+	public boolean equals(Object obj) {
+		if (this == obj)
+			return true;
+		if (obj == null)
+			return false;
+		if (getClass() != obj.getClass())
+			return false;
+		MarketElementTmpResponse other = (MarketElementTmpResponse) obj;
+		if (componentCode == null) {
+			if (other.componentCode != null)
+				return false;
+		} else if (!componentCode.equals(other.componentCode))
+			return false;
+		if (elementId == null) {
+			if (other.elementId != null)
+				return false;
+		} else if (!elementId.equals(other.elementId))
+			return false;
+		return true;
+	}
+
 }

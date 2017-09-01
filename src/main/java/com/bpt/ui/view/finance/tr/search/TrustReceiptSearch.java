@@ -21,6 +21,8 @@ import com.bpt.service.ItemService;
 import com.bpt.service.TrustReceiptSearchService;
 import com.bpt.service.TrustReceiptService;
 import com.bpt.ui.component.ConfirmButton;
+import com.bpt.ui.component.ErpPagedFilterTable;
+import com.bpt.ui.component.MessageBox;
 import com.bpt.ui.view.finance.tr.TRDecorator;
 import com.bpt.ui.view.finance.tr.TrustReceiptView;
 import com.bpt.util.FormatUtil;
@@ -62,7 +64,9 @@ public class TrustReceiptSearch extends CustomComponent {
 
 	private TrustReceiptRequest trustReceiptRequest = new TrustReceiptRequest();
 
-	private PagedFilterTable<IndexedContainer> table;
+	private ErpPagedFilterTable<IndexedContainer> table;
+
+	private DateField expireDateField;
 
 	public TrustReceiptSearch(Item trStatus, TrustReceiptView trView) {
 		trustReceiptRequest.setStatus(trStatus);
@@ -96,26 +100,24 @@ public class TrustReceiptSearch extends CustomComponent {
 		setCompositionRoot(mainLayout);
 
 		// 表格
-		PagedFilterTable<IndexedContainer> table = buildPagedFilterTable();
+		String tableCode = "";
+		if (trustReceiptRequest.getStatus().getId().compareTo(ItemConstants.ITEM_TR_STATUS_SETTLED) == 0) {
+			tableCode = "fcc18aa9-896c-11e7-8868-005056be5fdf";
+		} else if (trustReceiptRequest.getStatus().getId().compareTo(ItemConstants.ITEM_TR_STATUS_ACTIVE) == 0) {
+			tableCode = "01469b05-896d-11e7-8868-005056be5fdf";
+		}
+
+		ErpPagedFilterTable<IndexedContainer> table = buildPagedFilterTable(tableCode);
 		mainLayout.addComponent(table);
 		mainLayout.setExpandRatio(table, 1.0f);
 
 	}
 
 	// 可过滤表格
-	private PagedFilterTable<IndexedContainer> buildPagedFilterTable() {
-		table = new PagedFilterTable<IndexedContainer>();
+	private ErpPagedFilterTable<IndexedContainer> buildPagedFilterTable(String tableCode) {
+		table = context.getBean(ErpPagedFilterTable.class, tableCode);
 		table.setSizeFull();
 		table.setFilterBarVisible(true);
-		table.addStyleName("erp-table erp-table-striped");
-
-		table.setSelectable(true);
-		table.setImmediate(true);
-		table.setMultiSelect(true);
-
-		table.setRowHeaderMode(RowHeaderMode.INDEX);
-		table.setColumnReorderingAllowed(true);
-		table.setColumnCollapsingAllowed(true);
 
 		table.setFilterDecorator(new TRDecorator());
 
@@ -282,6 +284,7 @@ public class TrustReceiptSearch extends CustomComponent {
 				});
 
 				ConfirmButton editBtn = new ConfirmButton("Settle");
+
 				horLayout.addComponent(editBtn);
 				editBtn.addStyleName("link");
 				if (trustReceipt.getStatusName().equals(StringConstants.Active)) {
@@ -293,8 +296,10 @@ public class TrustReceiptSearch extends CustomComponent {
 					DecimalFormat decimalFormat = new DecimalFormat("###,###,##0.###");
 					String input = decimalFormat
 							.format(table.getItem(trustReceipt).getItemProperty("settlingAmt").getValue());
+
 					editBtn.setInfo("Are you settling : " + input + " ?");
 					updateStatus(trustReceipt);
+
 				});
 
 				return horLayout;

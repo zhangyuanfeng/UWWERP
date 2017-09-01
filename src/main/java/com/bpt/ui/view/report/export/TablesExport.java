@@ -27,6 +27,7 @@ import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
 import org.tepi.filtertable.paged.PagedFilterTable;
 
+import com.bpt.ui.component.ErpPagedFilterTable;
 import com.bpt.util.ObjectUtils;
 import com.bpt.util.StringUtils;
 import com.vaadin.data.util.IndexedContainer;
@@ -39,9 +40,9 @@ public class TablesExport implements StreamSource {
 	
 	private List<String> tableNames;
 	
-	private List<PagedFilterTable<IndexedContainer>> pagedFilterTables;
+	private List<ErpPagedFilterTable<IndexedContainer>> pagedFilterTables;
 	
-	public void initData(List<String> tableNames, List<PagedFilterTable<IndexedContainer>> pagedFilterTables) {
+	public void initData(List<String> tableNames, List<ErpPagedFilterTable<IndexedContainer>> pagedFilterTables) {
 		this.tableNames = tableNames;
 		this.pagedFilterTables = pagedFilterTables;
 	}
@@ -196,11 +197,11 @@ public class TablesExport implements StreamSource {
 		this.tableNames = tableNames;
 	}
 
-	public List<PagedFilterTable<IndexedContainer>> getPagedFilterTables() {
+	public List<ErpPagedFilterTable<IndexedContainer>> getPagedFilterTables() {
 		return pagedFilterTables;
 	}
 
-	public void setPagedFilterTables(List<PagedFilterTable<IndexedContainer>> pagedFilterTables) {
+	public void setPagedFilterTables(List<ErpPagedFilterTable<IndexedContainer>> pagedFilterTables) {
 		this.pagedFilterTables = pagedFilterTables;
 	}
 }

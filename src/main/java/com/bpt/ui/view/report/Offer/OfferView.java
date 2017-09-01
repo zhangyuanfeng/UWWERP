@@ -19,6 +19,7 @@ import org.tepi.filtertable.paged.PagedFilterTable;
 import com.bpt.entity.Contract;
 import com.bpt.service.ContractService;
 import com.bpt.service.ReportService;
+import com.bpt.ui.component.ErpPagedFilterTable;
 import com.bpt.ui.view.BaseView;
 import com.bpt.ui.view.physical.Contract.ContractDetail;
 import com.bpt.ui.view.physical.intention.IntentionDetail;
@@ -56,7 +57,7 @@ public class OfferView extends CustomComponent implements BaseView {
 	@Autowired
 	private ContractService contractService;
 
-	private PagedFilterTable<IndexedContainer> pagedFilterTable;
+	private ErpPagedFilterTable<IndexedContainer> pagedFilterTable;
 
 	/**
 	 * 列名
@@ -67,7 +68,7 @@ public class OfferView extends CustomComponent implements BaseView {
 	 * 数据集合
 	 */
 	private List<Map<String, Object>> datas = null;
-	
+
 	/**
 	 * 给过滤器传参
 	 */
@@ -148,7 +149,7 @@ public class OfferView extends CustomComponent implements BaseView {
 			FileDownloader downloader = new FileDownloader(new StreamResource(tableExport, "Offer_Report.xlsx"));
 			downloader.extend(exportBT);
 		});
-		
+
 		pagedFilterTable.addItemClickListener(new ItemClickListener() {
 
 			@Override
@@ -157,11 +158,11 @@ public class OfferView extends CustomComponent implements BaseView {
 					com.vaadin.data.Item item = event.getItem();
 					String contractId = (String) item.getItemProperty("Ref").getValue();
 					Contract contract = contractService.findByContractId(contractId);
-					if(contract.getStatusId().getStatusName().startsWith("Offer")){
+					if (contract.getStatusId().getStatusName().startsWith("Offer")) {
 						UI.getCurrent().getNavigator().navigateTo(IntentionDetail.INTENTION_DETAIL);
 						IntentionDetail view = (IntentionDetail) UI.getCurrent().getNavigator().getCurrentView();
 						view.initData(contract);
-					}else{
+					} else {
 						UI.getCurrent().getNavigator().navigateTo(ContractDetail.CONTRACT_DETAIL);
 						ContractDetail view = (ContractDetail) UI.getCurrent().getNavigator().getCurrentView();
 						view.initData(contract);
@@ -174,26 +175,17 @@ public class OfferView extends CustomComponent implements BaseView {
 		return ActionLayout;
 	}
 
-	private PagedFilterTable<IndexedContainer> buildPagedFilterTable() {
-		PagedFilterTable<IndexedContainer> filterTable = new PagedFilterTable<IndexedContainer>();
+	private ErpPagedFilterTable<IndexedContainer> buildPagedFilterTable() {
+		ErpPagedFilterTable<IndexedContainer> filterTable = context.getBean(ErpPagedFilterTable.class,
+				"b80a9deb-8979-11e7-8868-005056be5fdf");
 		Container con = buildContainer();
-		filterTable.addStyleName("erp-table erp-table-striped");
 		filterTable.setSizeFull();
 		filterTable.setFilterBarVisible(true);
-//		filterTable.setFilterDecorator(new OfferFilterDecorator());
+		// filterTable.setFilterDecorator(new OfferFilterDecorator());
 		OfferFilterGenerator ofg = new OfferFilterGenerator();
 		ofg.setFilterItems(filterItems);
 		filterTable.setFilterGenerator(ofg);
 
-		filterTable.setSelectable(true);
-		filterTable.setImmediate(true);
-		filterTable.setMultiSelect(true);
-
-		filterTable.setRowHeaderMode(RowHeaderMode.INDEX);
-
-		filterTable.setColumnCollapsingAllowed(true);
-
-		filterTable.setColumnReorderingAllowed(true);
 		filterTable.setContainerDataSource(con);
 
 		return filterTable;
@@ -241,7 +233,7 @@ public class OfferView extends CustomComponent implements BaseView {
 							} else {
 								cont.getContainerProperty(i, cp).setValue(dMap.get(cp).toString());
 							}
-							if("Ref".equals(cp)){
+							if ("Ref".equals(cp)) {
 								this.filterItems.add(dMap.get(cp).toString());
 							}
 						}

@@ -86,18 +86,10 @@ public class MakePaymentSearch extends CustomComponent {
 
 
 	private ErpPagedFilterTable<IndexedContainer> buildPagedFilterTable() {
-		table = new ErpPagedFilterTable<IndexedContainer>();
+		table = context.getBean(ErpPagedFilterTable.class, "c23c3cc4-896b-11e7-8868-005056be5fdf");
 		table.setSizeFull();
 		table.setFilterBarVisible(true);
-		table.addStyleName("erp-table erp-table-striped");
-
-		table.setSelectable(true);
-		table.setImmediate(true);
-		table.setMultiSelect(true);
-
-		table.setRowHeaderMode(RowHeaderMode.INDEX);
-		table.setColumnReorderingAllowed(true);
-		table.setColumnCollapsingAllowed(true);
+		
 		table.setFilterDecorator(new PaymentDecorator());
 
 		container = new BeanItemContainer<>(MakePaymentResponse.class);

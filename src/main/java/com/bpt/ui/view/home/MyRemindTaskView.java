@@ -11,11 +11,11 @@ import org.activiti.engine.TaskService;
 import org.activiti.engine.repository.ProcessDefinition;
 import org.activiti.engine.task.Task;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.ApplicationContext;
 import org.springframework.stereotype.Component;
-import org.tepi.filtertable.paged.PagedFilterTable;
-
 import com.bpt.entity.User;
 import com.bpt.service.ContractService;
+import com.bpt.ui.component.ErpPagedFilterTable;
 import com.bpt.ui.view.finance.LC.LCFinanceRefresh;
 import com.bpt.ui.view.physical.Contract.ContractDetail;
 import com.bpt.util.NumberUtils;
@@ -31,7 +31,6 @@ import com.vaadin.ui.Label;
 import com.vaadin.ui.UI;
 import com.vaadin.ui.VerticalLayout;
 import com.vaadin.ui.CustomTable.ColumnGenerator;
-import com.vaadin.ui.CustomTable.RowHeaderMode;
 
 @SuppressWarnings("serial")
 @Component
@@ -46,9 +45,11 @@ public class MyRemindTaskView extends CustomComponent implements LCFinanceRefres
 	RepositoryService repositoryService;
 	@Autowired
 	public ContractService contractService;
+	@Autowired
+	public ApplicationContext context;
 
 	private BeanItemContainer<RemindTaskRespond> container;
-	private PagedFilterTable<IndexedContainer> table;
+	private ErpPagedFilterTable<IndexedContainer> table;
 	private User user;
 
 	@PostConstruct
@@ -84,18 +85,10 @@ public class MyRemindTaskView extends CustomComponent implements LCFinanceRefres
 		contentLayout.addComponent(table);
 	}
 
-	private PagedFilterTable<IndexedContainer> buildPagedFilterTable() {
-		table = new PagedFilterTable<IndexedContainer>();
+	private ErpPagedFilterTable<IndexedContainer> buildPagedFilterTable() {
+		table = context.getBean(ErpPagedFilterTable.class, "4924447d-896a-11e7-8868-005056be5fdf");
 		table.setFilterBarVisible(true);
-		table.addStyleName("erp-table erp-table-striped");
 
-		table.setSelectable(true);
-		table.setImmediate(true);
-		table.setMultiSelect(true);
-
-		table.setRowHeaderMode(RowHeaderMode.INDEX);
-		table.setColumnReorderingAllowed(true);
-		table.setColumnCollapsingAllowed(true);
 		table.setFilterDecorator(new PendingApproveDecorator());
 
 		// 将task转换成taskRespond

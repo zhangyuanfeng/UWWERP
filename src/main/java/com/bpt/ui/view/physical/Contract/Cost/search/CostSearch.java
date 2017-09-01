@@ -113,8 +113,8 @@ public class CostSearch extends CustomComponent {
 	}
 
 	public void pageSort() {
-		table.setVisibleColumns("statusName", "costTypeName", "price", "amount", "resourceRef",
-				"vesselName", "dischargePort", "contractRef", "counterCompanyCode", "applyDate", "operationUserName",
+		table.setVisibleColumns("statusName", "costTypeName", "price", "amount", "resourceRef", "vesselName",
+				"dischargePort", "contractRef", "counterCompanyCode", "applyDate", "operationUserName",
 				"paymentRoleName", "action");
 	}
 
@@ -152,7 +152,12 @@ public class CostSearch extends CustomComponent {
 		mainLayout.addComponent(menuBar);
 
 		// 表格
-		table = buildPagedFilterTable();
+		String tableCode = "";
+		if (costRequest.getCostRole().getId().intValue() == ItemConstants.ITEM_ROLE_BUYER)
+			tableCode = "fd3021ad-896e-11e7-8868-005056be5fdf";
+		else if (costRequest.getCostRole().getId().intValue() == ItemConstants.ITEM_ROLE_SELLER)
+			tableCode = "498c80b4-896e-11e7-8868-005056be5fdf";
+		table = buildPagedFilterTable(tableCode);
 		mainLayout.addComponent(table);
 		mainLayout.addComponent(table.createControls(new PagedFilterControlConfig()));
 		mainLayout.setExpandRatio(table, 1.0f);
@@ -160,11 +165,11 @@ public class CostSearch extends CustomComponent {
 	}
 
 	// 可过滤表格
-	private ErpPagedFilterTable<IndexedContainer> buildPagedFilterTable() {
-		table = new ErpPagedFilterTable<IndexedContainer>();
+	private ErpPagedFilterTable<IndexedContainer> buildPagedFilterTable(String tableCode) {
+		table = context.getBean(ErpPagedFilterTable.class, tableCode);
 		table.setSizeFull();
 		table.setFilterBarVisible(true);
-		table.addStyleName("erp-table erp-table-striped");
+
 		// 双击事件
 		table.addItemClickListener(new ItemClickListener() {
 			@Override
@@ -179,14 +184,6 @@ public class CostSearch extends CustomComponent {
 				}
 			}
 		});
-
-		table.setSelectable(true);
-		table.setImmediate(true);
-		table.setMultiSelect(true);
-
-		table.setRowHeaderMode(RowHeaderMode.INDEX);
-		table.setColumnReorderingAllowed(true);
-		table.setColumnCollapsingAllowed(true);
 
 		table.setFilterDecorator(new CostDecorator());
 
@@ -244,6 +241,7 @@ public class CostSearch extends CustomComponent {
 						cost.setStatus(item);
 						contractCostService.save(cost);
 						refresh(item);
+
 					});
 				}
 
@@ -369,8 +367,6 @@ public class CostSearch extends CustomComponent {
 		table.setColumnHeader("paymentRoleName", StringConstants.Payment_Role);
 		table.setColumnHeader("action", StringConstants.ACTION);
 
-		
-
 		pageSort();
 
 		return table;
@@ -444,13 +440,13 @@ public class CostSearch extends CustomComponent {
 			updateData();
 		}
 	}
-	
-	//设置过滤器
-	public CostFilterGenerator costFG(List<CostResponse> respondCostList){
-		CostFilterGenerator cfg=new CostFilterGenerator();
-		filterItems=new ArrayList<String>();
-		for(CostResponse contract:respondCostList){
-			if(contract.getContractRef()!=null&&!"".equals(contract.getContractRef())){
+
+	// 设置过滤器
+	public CostFilterGenerator costFG(List<CostResponse> respondCostList) {
+		CostFilterGenerator cfg = new CostFilterGenerator();
+		filterItems = new ArrayList<String>();
+		for (CostResponse contract : respondCostList) {
+			if (contract.getContractRef() != null && !"".equals(contract.getContractRef())) {
 				filterItems.add(contract.getContractRef());
 			}
 		}

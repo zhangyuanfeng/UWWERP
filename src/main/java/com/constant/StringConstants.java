@@ -21,17 +21,22 @@ public class StringConstants {
 	public static final String ACK_ED_BY = "Ack-ed By";
 	public static final String ACK_ED_DATE = "Ack-ed Date";
 	public static final String UPLOAD_ED_BY = "Uploaded By";
-	
+
+	public static final String IS_SELETED = "IsSeleted";
+	public static final String ELEMENT_DATE = "ElementDate";
+	public static final String ELEMENT_CODE = "ElementCode";
+	public static final String ELEMENT_NAME = "ElementName";
+	public static final String ELEMENT_VALUE = "ElementValue";
 	// Account
-	public static final String ACCOUNT = "Account";	
-	public static final String SYSTEM_GENERATED = "System Generated";	
-	//装港
-	public static final String ALL_LOAD= "All Load";
-	public static final String ALL_LOAD_SEPARATOR= "|Load|";
-	//卸港
-	public static final String ALL_DISPORT_CIQ= "All Disport CIQ";
-	public static final String ALL_DISPORT_CIQ_SEPARATOR= "|Disport|";
-	//结算
+	public static final String ACCOUNT = "Account";
+	public static final String SYSTEM_GENERATED = "System Generated";
+	// 装港
+	public static final String ALL_LOAD = "All Load";
+	public static final String ALL_LOAD_SEPARATOR = "|Load|";
+	// 卸港
+	public static final String ALL_DISPORT_CIQ = "All Disport CIQ";
+	public static final String ALL_DISPORT_CIQ_SEPARATOR = "|Disport|";
+	// 结算
 	public static final String ALL_ACTUAL = "All Actual";
 	public static final String ALL_ACTUAL_SEPARATOR = "|Actual Results|";
 	// SGS结算

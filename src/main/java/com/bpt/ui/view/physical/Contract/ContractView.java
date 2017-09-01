@@ -24,6 +24,8 @@ import com.bpt.service.ContractresourceService;
 import com.bpt.service.ResourcePriceQPService;
 import com.bpt.ui.component.ConfirmButton;
 import com.bpt.ui.component.ErpPagedFilterTable;
+import com.bpt.ui.component.ErpPagedFilterTable;
+import com.bpt.ui.component.MessageBox;
 import com.bpt.ui.view.BaseView;
 import com.bpt.ui.view.physical.PhysicalView;
 import com.bpt.ui.view.physical.Contract.MainDetail.ContractDetailAddView;
@@ -97,7 +99,7 @@ public class ContractView extends CustomComponent implements BaseView {
 
 	private TableExport tableExport;
 
-	private PagedFilterTable<IndexedContainer> pagedFilterTable;
+	private ErpPagedFilterTable<IndexedContainer> pagedFilterTable;
 
 	/**
 	 * 给过滤器传参
@@ -158,14 +160,12 @@ public class ContractView extends CustomComponent implements BaseView {
 		});
 	}
 
-	private PagedFilterTable<IndexedContainer> buildPagedFilterTable() {
-
-		ErpPagedFilterTable<IndexedContainer> filterTable = new ErpPagedFilterTable<IndexedContainer>();
-
+	private ErpPagedFilterTable<IndexedContainer> buildPagedFilterTable() {
+		ErpPagedFilterTable<IndexedContainer> filterTable = context.getBean(ErpPagedFilterTable.class,
+				"b42904f3-8970-11e7-8868-005056be5fdf");
 		filterTable.setWidth("100%");
 		filterTable.setSizeFull();
 		filterTable.setFilterBarVisible(true);
-		filterTable.addStyleName("erp-table erp-table-striped");
 
 		filterTable.addItemClickListener(new ItemClickListener() {
 
@@ -183,13 +183,6 @@ public class ContractView extends CustomComponent implements BaseView {
 			}
 		});
 
-		filterTable.setSelectable(true);
-		filterTable.setImmediate(true);
-		filterTable.setMultiSelect(true);
-
-		filterTable.setRowHeaderMode(RowHeaderMode.INDEX);
-		filterTable.setColumnReorderingAllowed(true);
-		filterTable.setColumnCollapsingAllowed(true);
 		filterTable.setFilterDecorator(new PaymentDecorator());
 
 		List<ContractRespond> respondOfferList = contractRequest.queryContract(contractRespond);
@@ -699,6 +692,7 @@ public class ContractView extends CustomComponent implements BaseView {
 		pagedFilterTable.setPageLength(StringConstants.PAGE_LENGTH);
 		pagedFilterTable.setContainerDataSource(container);
 		pageSort();
+
 	}
 
 	private CssLayout buildMenuBar() {
@@ -793,6 +787,7 @@ public class ContractView extends CustomComponent implements BaseView {
 		pagedFilterTable.setPageLength(StringConstants.PAGE_LENGTH);
 		pagedFilterTable.setContainerDataSource(container);
 		pageSort();
+
 	}
 
 	/**

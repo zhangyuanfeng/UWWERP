@@ -7,6 +7,7 @@ import java.util.Set;
 import javax.annotation.PostConstruct;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.ApplicationContext;
 import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
 import org.tepi.filtertable.paged.PagedFilterControlConfig;
@@ -48,6 +49,12 @@ public class NoticePaymentArrivalSearch extends CustomComponent {
 	@Autowired
 	private ArrivalNoticeService arrivalNoticeService;
 
+	private BeanItemContainer<NoticeArrivalResponse> container;
+
+	private Button addNoa;
+
+	private ErpPagedFilterTable<IndexedContainer> table;
+
 	@Autowired
 	public ContractPaymentService contractPaymentService;
 
@@ -59,10 +66,8 @@ public class NoticePaymentArrivalSearch extends CustomComponent {
 
 	@Autowired
 	private ContractShipmentEventService contractShipmentEventService;
-
-	private BeanItemContainer<NoticeArrivalResponse> container;
-
-	private ErpPagedFilterTable<IndexedContainer> table;
+	@Autowired
+	private ApplicationContext context;
 
 	@PostConstruct
 	private void init() {
@@ -87,18 +92,9 @@ public class NoticePaymentArrivalSearch extends CustomComponent {
 	}
 
 	private ErpPagedFilterTable<IndexedContainer> buildPagedFilterTable() {
-		table = new ErpPagedFilterTable<IndexedContainer>();
+		table = context.getBean(ErpPagedFilterTable.class, "1aa0eecc-8970-11e7-8868-005056be5fdf");
 		table.setSizeFull();
 		table.setFilterBarVisible(true);
-		table.addStyleName("erp-table erp-table-striped");
-
-		table.setSelectable(true);
-		table.setImmediate(true);
-		table.setMultiSelect(true);
-
-		table.setRowHeaderMode(RowHeaderMode.INDEX);
-		table.setColumnReorderingAllowed(true);
-		table.setColumnCollapsingAllowed(true);
 		table.setFilterDecorator(new PaymentDecorator());
 
 		container = new BeanItemContainer<>(NoticeArrivalResponse.class);

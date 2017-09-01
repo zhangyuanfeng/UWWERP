@@ -19,6 +19,7 @@ import org.tepi.filtertable.paged.PagedFilterTable;
 import com.bpt.entity.Contract;
 import com.bpt.service.ContractService;
 import com.bpt.service.ReportService;
+import com.bpt.ui.component.ErpPagedFilterTable;
 import com.bpt.ui.view.BaseView;
 import com.bpt.ui.view.physical.Contract.ContractDetail;
 import com.bpt.ui.view.report.ReportView;
@@ -55,7 +56,7 @@ public class OutstandingImportPaymentView extends CustomComponent implements Bas
 	private ApplicationContext context;
 	@Autowired
 	private ContractService contractService;
-	private PagedFilterTable<IndexedContainer> pagedFilterTable;
+	private ErpPagedFilterTable<IndexedContainer> pagedFilterTable;
 
 	/**
 	 * 列名
@@ -181,8 +182,8 @@ public class OutstandingImportPaymentView extends CustomComponent implements Bas
 		return ActionLayout;
 	}
 
-	private PagedFilterTable<IndexedContainer> buildPagedFilterTable() {
-		PagedFilterTable<IndexedContainer> filterTable = new PagedFilterTable<IndexedContainer>();
+	private ErpPagedFilterTable<IndexedContainer> buildPagedFilterTable() {
+		ErpPagedFilterTable<IndexedContainer> filterTable = context.getBean(ErpPagedFilterTable.class, "7ba6c66a-8eef-11e7-8868-005056be5fdf");
 		filterTable.addStyleName("erp-table erp-table-striped");
 		filterTable.setFilterBarVisible(true);
 		filterTable.setSizeFull();

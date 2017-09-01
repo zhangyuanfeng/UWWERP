@@ -19,6 +19,7 @@ import org.tepi.filtertable.paged.PagedFilterControlConfig;
 import org.tepi.filtertable.paged.PagedFilterTable;
 
 import com.bpt.service.ReportService;
+import com.bpt.ui.component.ErpPagedFilterTable;
 import com.bpt.ui.view.BaseView;
 import com.bpt.ui.view.report.ReportView;
 import com.bpt.ui.view.report.export.TableExport;
@@ -55,7 +56,7 @@ public class InvoiceExportView extends CustomComponent implements BaseView {
 	@Autowired
 	private ApplicationContext context;
 
-	private PagedFilterTable<IndexedContainer> pagedFilterTable;
+	private ErpPagedFilterTable<IndexedContainer> pagedFilterTable;
 
 	/**
 	 * 列名
@@ -66,7 +67,7 @@ public class InvoiceExportView extends CustomComponent implements BaseView {
 	 * 英文标题集合
 	 */
 	private Map<String, Object> headerEndatas = new LinkedHashMap<String, Object>();
-	
+
 	/**
 	 * 数据集合
 	 */
@@ -77,7 +78,7 @@ public class InvoiceExportView extends CustomComponent implements BaseView {
 	 * 给过滤器传参
 	 */
 	private List<String> filterItems = new ArrayList<String>();
-	
+
 	private IndexedContainer cont;
 
 	@PostConstruct
@@ -106,7 +107,7 @@ public class InvoiceExportView extends CustomComponent implements BaseView {
 	private void ProcessingData(String fileName) {
 		// 获取所需数据
 		datas = reportService.findMapObj(fileName);
-		
+
 		tabsMap.put("Crt_No.", String.class.getName());
 		tabsMap.put("Res_No.", String.class.getName());
 		tabsMap.put("Crt_Party", String.class.getName());
@@ -125,7 +126,7 @@ public class InvoiceExportView extends CustomComponent implements BaseView {
 		tabsMap.put("Settled_Value", BigDecimal.class.getName());
 		tabsMap.put("Settled_Date", String.class.getName());
 		tabsMap.put("Outstanding", BigDecimal.class.getName());
-		
+
 		headerEndatas.put("Crt_No.", "Crt No.");
 		headerEndatas.put("Res_No.", "Res No.");
 		headerEndatas.put("Crt_Party", "Crt Party");
@@ -164,7 +165,8 @@ public class InvoiceExportView extends CustomComponent implements BaseView {
 		tableExport = context.getBean(TableExport.class);
 		tableExport.initData("Resource Report", pagedFilterTable);
 
-		FileDownloader xlsxDownloader = new FileDownloader(new StreamResource(tableExport, "Invoice Report-Export.xlsx"));
+		FileDownloader xlsxDownloader = new FileDownloader(
+				new StreamResource(tableExport, "Invoice Report-Export.xlsx"));
 		xlsxDownloader.extend(export);
 
 		pagedFilterTable.addValueChangeListener(e -> {
@@ -178,55 +180,48 @@ public class InvoiceExportView extends CustomComponent implements BaseView {
 			tableExport.clear();
 			tableExport.initData("Resource Report", pagedFilterTable);
 
-			FileDownloader downloader = new FileDownloader(new StreamResource(tableExport, "Invoice Report-Export.xlsx"));
+			FileDownloader downloader = new FileDownloader(
+					new StreamResource(tableExport, "Invoice Report-Export.xlsx"));
 			downloader.extend(exportBT);
 		});
 
 		return ActionLayout;
 	}
 
-	private PagedFilterTable<IndexedContainer> buildPagedFilterTable() {
-		PagedFilterTable<IndexedContainer> filterTable = new PagedFilterTable<IndexedContainer>();
+	private ErpPagedFilterTable<IndexedContainer> buildPagedFilterTable() {
+		ErpPagedFilterTable<IndexedContainer> filterTable = context.getBean(ErpPagedFilterTable.class,
+				"db5c2c79-8979-11e7-8868-005056be5fdf");
 		Container con = buildContainer();
 		filterTable.setSizeFull();
-		filterTable.addStyleName("erp-table erp-table-striped");
 		InvoiceExportFilterGenerator rfg = new InvoiceExportFilterGenerator();
 		rfg.setFilterItems(filterItems);
 		filterTable.setFilterGenerator(rfg);
 
 		filterTable.setFilterBarVisible(true);
 
-		filterTable.setSelectable(true);
-		filterTable.setImmediate(true);
-		filterTable.setMultiSelect(true);
-
-		filterTable.setRowHeaderMode(RowHeaderMode.INDEX);
-		filterTable.setColumnReorderingAllowed(true);
-		filterTable.setColumnCollapsingAllowed(true);
-
 		filterTable.setContainerDataSource(con);
-				
+
 		Iterator<?> iter = tabsMap.entrySet().iterator();
 		while (iter.hasNext()) {
 			Map.Entry entry = (Map.Entry) iter.next();
 			Object key = entry.getKey();
 			Object val = entry.getValue();
-			
-			if(headerEndatas.get(key.toString())!=null)
+
+			if (headerEndatas.get(key.toString()) != null)
 				filterTable.setColumnHeader(key.toString(), headerEndatas.get(key.toString()).toString());
 
 		}
-		//格式化ISSUE_DATE日期
+		// 格式化ISSUE_DATE日期
 		SimpleDateFormat formatter = new SimpleDateFormat("yyyy-MM-dd");
 		filterTable.addGeneratedColumn("BL_Date", new ColumnGenerator() {
 			@Override
 			public Object generateCell(CustomTable source, Object itemId, Object columnId) {
-				
-				Object d=cont.getContainerProperty(itemId, columnId).getValue();
-				if(d!=null){
+
+				Object d = cont.getContainerProperty(itemId, columnId).getValue();
+				if (d != null) {
 					Date elementData = (Date) d;
 					return formatter.format(elementData);
-				}else{
+				} else {
 					return "";
 				}
 			}
@@ -234,12 +229,12 @@ public class InvoiceExportView extends CustomComponent implements BaseView {
 		filterTable.addGeneratedColumn("Inv_Date", new ColumnGenerator() {
 			@Override
 			public Object generateCell(CustomTable source, Object itemId, Object columnId) {
-				
-				Object d=cont.getContainerProperty(itemId, columnId).getValue();
-				if(d!=null){
+
+				Object d = cont.getContainerProperty(itemId, columnId).getValue();
+				if (d != null) {
 					Date elementData = (Date) d;
 					return formatter.format(elementData);
-				}else{
+				} else {
 					return "";
 				}
 			}
@@ -271,7 +266,7 @@ public class InvoiceExportView extends CustomComponent implements BaseView {
 			}
 			tabs.add(key.toString());
 		}
-		List<Object> tempMap=new ArrayList<Object>();
+		List<Object> tempMap = new ArrayList<Object>();
 		if (datas != null && datas.size() > 0) {
 			int i = 0;
 			for (Map<String, Object> dMap : datas) {
@@ -290,7 +285,7 @@ public class InvoiceExportView extends CustomComponent implements BaseView {
 							} else {
 								cont.getContainerProperty(i, cp).setValue(dMap.get(cp).toString());
 							}
-							if("Res_No.".equals(cp)){
+							if ("Res_No.".equals(cp)) {
 								this.filterItems.add(dMap.get(cp).toString());
 							}
 						}
