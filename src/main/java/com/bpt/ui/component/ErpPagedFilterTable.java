@@ -10,7 +10,6 @@ public class ErpPagedFilterTable<IndexedContainer> extends PagedFilterTable {
 	public void setContainerDataSource(Container newDataSource) {
 		super.setContainerDataSource(newDataSource);
 		getContainerDataSource().addItemSetChangeListener((e) -> {
-			// resetFilters();
 			setCurrentPage(1);
 		});
 	}

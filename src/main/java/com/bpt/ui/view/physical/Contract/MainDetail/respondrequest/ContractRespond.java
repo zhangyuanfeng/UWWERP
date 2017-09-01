@@ -67,6 +67,8 @@ public class ContractRespond {
 	// 创建者
 	private Integer createBy;
 
+	private Date updateTime;
+
 	public Integer getContractId() {
 		return contractId;
 	}
@@ -289,6 +291,14 @@ public class ContractRespond {
 
 	public void setBroker(String broker) {
 		this.broker = broker;
+	}
+
+	public Date getUpdateTime() {
+		return updateTime;
+	}
+
+	public void setUpdateTime(Date updateTime) {
+		this.updateTime = updateTime;
 	}
 
 }

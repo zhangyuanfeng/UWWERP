@@ -1,6 +1,5 @@
 package com.bpt.ui.view.physical.Contract;
 
-import java.text.DateFormat;
 import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.List;
@@ -23,6 +22,7 @@ import com.bpt.service.ContractresourcePriceService;
 import com.bpt.service.ContractresourceService;
 import com.bpt.service.ResourcePriceQPService;
 import com.bpt.ui.component.ConfirmButton;
+import com.bpt.ui.component.ErpPagedFilterTable;
 import com.bpt.ui.view.BaseView;
 import com.bpt.ui.view.physical.PhysicalView;
 import com.bpt.ui.view.physical.Contract.MainDetail.ContractDetailAddView;
@@ -35,7 +35,6 @@ import com.bpt.ui.view.physical.Contract.log.LogWindow;
 import com.bpt.ui.view.physical.intention.IntentionView;
 import com.bpt.ui.view.report.export.TableExport;
 import com.bpt.util.NotificationUtil;
-import com.bpt.util.StringUtils;
 import com.constant.ItemConstants;
 import com.constant.StringConstants;
 import com.vaadin.data.util.BeanItemContainer;
@@ -154,7 +153,9 @@ public class ContractView extends CustomComponent implements BaseView {
 	}
 
 	private PagedFilterTable<IndexedContainer> buildPagedFilterTable() {
-		PagedFilterTable<IndexedContainer> filterTable = new PagedFilterTable<IndexedContainer>();
+
+		ErpPagedFilterTable<IndexedContainer> filterTable = new ErpPagedFilterTable<IndexedContainer>();
+
 		filterTable.setWidth("100%");
 		filterTable.setSizeFull();
 		filterTable.setFilterBarVisible(true);
@@ -206,6 +207,7 @@ public class ContractView extends CustomComponent implements BaseView {
 		filterTable.setColumnHeader("laycan", StringConstants.LAYCAN);
 		filterTable.setColumnHeader("price", StringConstants.PRICE);
 		filterTable.setColumnHeader("lastLC", StringConstants.LATEST_LC_DATE);
+		filterTable.setColumnHeader("updateTime", StringConstants.UPDATE_TIME);
 		filterTable.setColumnHeader("createDate", StringConstants.CREATE_DATE);
 		filterTable.setColumnHeader("contractDate", StringConstants.Contract_Date);
 		filterTable.setColumnHeader("operationUser", StringConstants.OPERATION_USER);
@@ -278,7 +280,7 @@ public class ContractView extends CustomComponent implements BaseView {
 				String paymentDueDatevalue = contract.getPaymentDueDate();
 				if (paymentDueDatevalue == null)
 					return new Label();
-				else{
+				else {
 					String preName = paymentDueDatevalue.substring(0, 2);
 					String lastName = paymentDueDatevalue.substring(2, paymentDueDatevalue.length());
 					String txt = "";
@@ -295,12 +297,12 @@ public class ContractView extends CustomComponent implements BaseView {
 					} else if (preName.equals("DC")) {
 						txt = lastName + " days after Custom Declaration";
 					}
-					
+
 					return new Label(txt);
 				}
 			}
 		});
-		
+
 		filterTable.addGeneratedColumn("action", new ColumnGenerator() {
 
 			@Override
@@ -395,7 +397,7 @@ public class ContractView extends CustomComponent implements BaseView {
 
 				/* 取消合同 */
 				if (contractRespond.getStatusId() == ItemConstants.CONTRACT_STATUS_ContractFulfill) {
-					
+
 				}
 				/*
 				 * if (contractRespond.getStatusId()==ItemConstants.
@@ -417,8 +419,9 @@ public class ContractView extends CustomComponent implements BaseView {
 		});
 
 		filterTable.setVisibleColumns("contractRef", "statusName", "contractResourceRef", "roleName", "shipName",
-				"counterParty", "broker", "contractType", "commodity", "commodityNameCn", "quantity", "laycan", "price","lastLC",
-				"createDate", "contractDate", "operationUser", "teamName", "action");
+
+				"counterParty", "broker", "contractType", "commodity", "commodityNameCn", "quantity", "laycan", "price",
+				"lastLC", "updateTime", "createDate", "contractDate", "operationUser", "teamName", "action");
 
 		return filterTable;
 	}
@@ -684,9 +687,6 @@ public class ContractView extends CustomComponent implements BaseView {
 	public void refresh() {
 		container.removeAllItems();
 		container.addAll(contractRequest.queryContract(contractRespond));
-		pagedFilterTable.setPageLength(StringConstants.PAGE_LENGTH);
-		pagedFilterTable.setContainerDataSource(container);
-		pageSort();
 	}
 
 	private CssLayout buildMenuBar() {
@@ -776,9 +776,6 @@ public class ContractView extends CustomComponent implements BaseView {
 			contractRespond.setStatusName(contractStatus.getStatusName());
 		}
 		container.addAll(contractRequest.queryContract(contractRespond));
-		pagedFilterTable.setPageLength(StringConstants.PAGE_LENGTH);
-		pagedFilterTable.setContainerDataSource(container);
-		pageSort();
 	}
 
 	/**
@@ -823,15 +820,6 @@ public class ContractView extends CustomComponent implements BaseView {
 	public void search(ContractRespond contractRespond) {
 		container.removeAllItems();
 		container.addAll(contractRequest.queryContract(contractRespond));
-		pagedFilterTable.setPageLength(StringConstants.PAGE_LENGTH);
-		pagedFilterTable.setContainerDataSource(container);
-		pageSort();
-	}
-
-	public void pageSort() {
-		pagedFilterTable.setVisibleColumns("contractRef", "statusName", "contractResourceRef", "roleName", "shipName",
-				"counterParty", "broker", "contractType", "commodity", "commodityNameCn", "quantity", "laycan", "price","lastLC",
-				"createDate", "contractDate", "operationUser", "teamName", "action");
 	}
 
 }

@@ -79,8 +79,8 @@ public class PaymentSearch extends CustomComponent {
 	private PaymentRequest paymentRequest = new PaymentRequest();
 	private TableExport tableExport;
 	private ErpPagedFilterTable<IndexedContainer> table;
-	
-	public PaymentSearch(Item paymentRole,PaymentView paymentView) {
+
+	public PaymentSearch(Item paymentRole, PaymentView paymentView) {
 		paymentRequest.setPaymentRole(paymentRole);
 		this.paymentView = paymentView;
 	}
@@ -91,30 +91,28 @@ public class PaymentSearch extends CustomComponent {
 
 	public void updateData() {
 		List<PaymentResponse> paymentResponses = tableSearchService.findPaymentBySql(paymentRequest);
-		
+
 		for (PaymentResponse response : paymentResponses) {
 			List<ResourceResponse> resourceResponses = tableSearchService.findResourceBySql(response.getPaymentId());
-			
+
 			Set<String> idSet = new HashSet<String>();
 			Set<String> refSet = new HashSet<String>();
 			StringBuffer idSB = new StringBuffer();
 			StringBuffer refSB = new StringBuffer();
-			for (ResourceResponse resourceResponse :resourceResponses) {
+			for (ResourceResponse resourceResponse : resourceResponses) {
 				if (!idSet.contains(resourceResponse.getContractRef())) {
-					idSB.append(idSet.size() > 0 ? "/" : "")
-					.append((String) resourceResponse.getContractRef());
-					
+					idSB.append(idSet.size() > 0 ? "/" : "").append((String) resourceResponse.getContractRef());
+
 					idSet.add(resourceResponse.getContractRef());
 				}
-				
+
 				if (!refSet.contains(resourceResponse.getResourceRef())) {
-					refSB.append(refSet.size() > 0 ? "/" : "")
-					.append((String) resourceResponse.getResourceRef());
-					
+					refSB.append(refSet.size() > 0 ? "/" : "").append((String) resourceResponse.getResourceRef());
+
 					refSet.add(resourceResponse.getResourceRef());
 				}
 			}
-			
+
 			response.setContractRef(idSB.toString());
 			response.setResourceRef(refSB.toString());
 		}
@@ -162,7 +160,7 @@ public class PaymentSearch extends CustomComponent {
 		mainLayout.addComponent(table);
 		mainLayout.addComponent(table.createControls(new PagedFilterControlConfig()));
 		mainLayout.setExpandRatio(table, 1.0f);
-		
+
 		mainLayout.addComponent(buildActionLayout());
 	}
 
@@ -172,12 +170,12 @@ public class PaymentSearch extends CustomComponent {
 		table.setSizeFull();
 		table.setFilterBarVisible(true);
 		table.addStyleName("erp-table erp-table-striped");
-		
-		//双击事件
+
+		// 双击事件
 		table.addItemClickListener(new ItemClickListener() {
 			@Override
 			public void itemClick(ItemClickEvent event) {
-				if(event.isDoubleClick()){
+				if (event.isDoubleClick()) {
 					PaymentResponse paymentResponse = (PaymentResponse) event.getItemId();
 					ContractPayment contractPayment = contractPaymentService.findById(paymentResponse.getPaymentId());
 					BrowsePaymentWindow browsePaymentWindow = context.getBean(BrowsePaymentWindow.class);
@@ -196,7 +194,7 @@ public class PaymentSearch extends CustomComponent {
 		table.setColumnReorderingAllowed(true);
 		table.setColumnCollapsingAllowed(true);
 		table.setFilterDecorator(new PaymentDecorator());
-		
+
 		SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
 		table.addGeneratedColumn("paymentDate", new ColumnGenerator() {
 			@Override
@@ -230,7 +228,7 @@ public class PaymentSearch extends CustomComponent {
 
 				if (paymentResponse.getStatusId() != null
 						&& (paymentResponse.getStatusId() == ItemConstants.ITEM_PAYMENT_DRAFT
-						|| paymentResponse.getStatusId() == ItemConstants.ITEM_PAYMENT_REJECT)) {
+								|| paymentResponse.getStatusId() == ItemConstants.ITEM_PAYMENT_REJECT)) {
 					Button editButton = new Button(StringConstants.EDIT);
 					editButton.addClickListener(e -> {
 						ContractPayment contractPayment = contractPaymentService
@@ -245,12 +243,12 @@ public class PaymentSearch extends CustomComponent {
 					editButton.setStyleName("link erp-txt-blue");
 					operationLayout.addComponents(editButton);
 				}
-				
-				if(paymentResponse.getStatusName().equals("Pending Approval")){
+
+				if (paymentResponse.getStatusName().equals("Pending Approval")) {
 					Button queryBtn = new Button("Query");
 					operationLayout.addComponent(queryBtn);
 					queryBtn.addStyleName("link erp-txt-blue");
-					queryBtn.addClickListener((e)->{
+					queryBtn.addClickListener((e) -> {
 						List<HistoricProcessInstance> paymentHistoricProcessInstances = historyService
 								.createHistoricProcessInstanceQuery()
 								// 流程定义名称
@@ -259,39 +257,40 @@ public class PaymentSearch extends CustomComponent {
 								.variableValueEquals("eventType", "Payment")
 								// 数据主键
 								.variableValueEquals("eventId", paymentResponse.getPaymentId().toString()).list();
-						
-						for(HistoricProcessInstance historicProcessInstance : paymentHistoricProcessInstances){
+
+						for (HistoricProcessInstance historicProcessInstance : paymentHistoricProcessInstances) {
 							Window window = context.getBean(LogWindow.class, historicProcessInstance);
 							UI.getCurrent().addWindow(window);
 						}
-						
-						
+
 					});
-					
+
 				}
-				
-				
+
 				if (paymentResponse.getStatusId() != null
 						&& paymentResponse.getStatusId() == ItemConstants.ITEM_APPROVED
+
 						&& paymentResponse.getPaymentRoleId()==ItemConstants.ITEM_PAYMENT_ROLE_CREDIT) {
 					ConfirmButton cancelButton = new ConfirmButton(StringConstants.Cancel, StringConstants.CONFIRM_CANCEL);
+
 					cancelButton.addClickListener(e -> {
 								if(paymentResponse.getPaymentId()==null){
 									NotificationUtil
 									.error("PaymentId is null.");
+
 									return;
 								}
-								ContractPayment payment = contractPaymentService.findById(paymentResponse.getPaymentId());
-								if(payment==null){
-									NotificationUtil
-									.error("The Payment is null or not find.");
+								ContractPayment payment = contractPaymentService
+										.findById(paymentResponse.getPaymentId());
+								if (payment == null) {
+									NotificationUtil.error("The Payment is null or not find.");
 									return;
-								}else{
+								} else {
 									Item item = itemService.findById(ItemConstants.ITEM_PAYMENT_CANCEL);
 									ContractPayment p = contractPaymentService.findById(paymentResponse.getPaymentId());
 									p.setPaymentStatus(item);
 									contractPaymentService.save(p);
-									
+
 									refresh(item);
 								}
 					});
@@ -318,6 +317,7 @@ public class PaymentSearch extends CustomComponent {
 		table.setColumnHeader("operationUserName", StringConstants.OPERATION_USER);
 		table.setColumnHeader("paymentTermsName", StringConstants.Payment_Terms);
 		table.setColumnHeader("inputDate", StringConstants.Keyin_Date);
+		table.setColumnHeader("updateTime", StringConstants.UPDATE_TIME);
 		table.setColumnHeader("inputUserName", StringConstants.INPUT_USER);
 		table.setColumnHeader("action", StringConstants.ACTION);
 
@@ -330,7 +330,7 @@ public class PaymentSearch extends CustomComponent {
 
 			table.setVisibleColumns("paymentRef", "dnRef", "statusName", "resourceRef", "contractRef", "roleName",
 					"counterCompanyCode", "settlementCompanyCode", "amount", "operationUserName", "paymentTermsName",
-					"bankCompanyCode", "account", "paymentDate", "inputDate", "inputUserName", "action");
+					"bankCompanyCode", "account", "paymentDate", "updateTime", "inputDate", "inputUserName", "action");
 		} else {
 			table.setColumnHeader("paymentRef", StringConstants.Payment_Ref);
 			table.setColumnHeader("bankCompanyCode", StringConstants.Payment_bank);
@@ -339,7 +339,7 @@ public class PaymentSearch extends CustomComponent {
 
 			table.setVisibleColumns("paymentRef", "statusName", "resourceRef", "contractRef", "roleName",
 					"counterCompanyCode", "settlementCompanyCode", "amount", "operationUserName", "paymentTermsName",
-					"bankCompanyCode", "account", "paymentDate", "inputDate", "inputUserName", "action");
+					"bankCompanyCode", "account", "paymentDate", "updateTime", "inputDate", "inputUserName", "action");
 		}
 		return table;
 	}
@@ -370,7 +370,7 @@ public class PaymentSearch extends CustomComponent {
 
 		return mainLayout;
 	}
-	
+
 	/**
 	 * 修改状态后
 	 * 
@@ -400,10 +400,10 @@ public class PaymentSearch extends CustomComponent {
 			for (MenuItem it : statusMenuBar.getItems()) {
 				it.setChecked(false);
 			}
-			if(status == paymentRequest.getStatus()){
+			if (status == paymentRequest.getStatus()) {
 				selectedItem.setChecked(false);
 				paymentRequest.setStatus(null);
-			}else{
+			} else {
 				selectedItem.setChecked(true);
 				paymentRequest.setStatus(status);
 			}
@@ -412,42 +412,43 @@ public class PaymentSearch extends CustomComponent {
 		}
 
 	}
-	
+
 	/**
 	 * 导出按钮
+	 * 
 	 * @return
 	 */
 	private HorizontalLayout buildActionLayout() {
 		HorizontalLayout ActionLayout = new HorizontalLayout();
 		ActionLayout.addStyleName("erp-mb-15");
 		ActionLayout.setWidth("100%");
-		
+
 		Button export = new Button(StringConstants.Export);
 		ActionLayout.addComponent(export);
 		ActionLayout.setComponentAlignment(export, Alignment.MIDDLE_RIGHT);
 		export.addStyleName("erp-btn erp-primary erp-mr-5");
-		
+
 		tableExport = context.getBean(TableExport.class);
 		tableExport.initData("Payment Report", table);
-		
+
 		FileDownloader xlsxDownloader = new FileDownloader(new StreamResource(tableExport, "Payment_Report.xlsx"));
 		xlsxDownloader.extend(export);
-		
+
 		table.addValueChangeListener(e -> {
 			ActionLayout.removeAllComponents();
-			
+
 			Button exportBT = new Button(StringConstants.Export);
 			ActionLayout.addComponent(exportBT);
 			ActionLayout.setComponentAlignment(exportBT, Alignment.MIDDLE_RIGHT);
 			exportBT.addStyleName("erp-btn erp-primary erp-mr-5");
-			
+
 			tableExport.clear();
 			tableExport.initData("Payment Report", table);
-			
+
 			FileDownloader downloader = new FileDownloader(new StreamResource(tableExport, "Payment_Report.xlsx"));
 			downloader.extend(exportBT);
 		});
-		
+
 		return ActionLayout;
 	}
 }
