@@ -137,6 +137,9 @@ public class BrowseContractEventWindow extends Window {
 		leftLayout.addComponent(cardLayout);
 		
 		GridLayout operatorLayout = new GridLayout(2, 1);
+		operatorLayout.addStyleName("crm-form-view");
+		operatorLayout.setSpacing(true);
+		operatorLayout.setWidth("100%");
 		leftLayout.addComponent(operatorLayout);
 		
 		Label operator = new Label(StringConstants.OPERATION_USER);
