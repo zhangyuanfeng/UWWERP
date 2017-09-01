@@ -38,7 +38,6 @@ import com.vaadin.spring.annotation.SpringView;
 import com.vaadin.spring.annotation.UIScope;
 import com.vaadin.ui.Alignment;
 import com.vaadin.ui.Button;
-import com.vaadin.ui.Component;
 import com.vaadin.ui.CustomComponent;
 import com.vaadin.ui.HorizontalLayout;
 import com.vaadin.ui.UI;
@@ -112,23 +111,6 @@ public class OfferView extends CustomComponent implements BaseView {
 		tabsMap.put("Price", String.class.getName());
 		tabsMap.put("OperationUser", String.class.getName());
 		tabsMap.put("OfferDate", Date.class.getName());
-		tabsMap.put("createDate", Date.class.getName());
-	}
-
-	/**
-	 * 分页
-	 * 
-	 * @return
-	 */
-	private Component buildPagedTableTab() {
-		pagedFilterTable = buildPagedFilterTable();
-
-		final VerticalLayout mainLayout = new VerticalLayout();
-		mainLayout.setSpacing(true);
-		mainLayout.setMargin(true);
-		mainLayout.addComponent(pagedFilterTable);
-		mainLayout.addComponent(pagedFilterTable.createControls(new PagedFilterControlConfig()));
-		return mainLayout;
 	}
 
 	/**

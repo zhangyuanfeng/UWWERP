@@ -12,6 +12,7 @@ import com.bpt.util.NotificationUtil;
 import com.vaadin.data.Container.Filter;
 import com.vaadin.data.util.filter.Compare;
 import com.vaadin.data.util.filter.Or;
+import com.vaadin.data.util.filter.SimpleStringFilter;
 import com.vaadin.server.Sizeable.Unit;
 import com.vaadin.ui.AbstractField;
 import com.vaadin.ui.Field;
@@ -32,6 +33,11 @@ public class InventoryFilterGenerator implements FilterGenerator, Serializable {
 	public Filter generateFilter(Object propertyId, Object value) {
 		if ("BUY_REF".equals(propertyId)) {
 			if (value != null) {
+				String searchItem=((SelectInterval) value).getItem();
+				if(searchItem!=null&&!"".equals(searchItem)){
+					return new SimpleStringFilter(propertyId, searchItem,
+							true, false);
+				}
 				Set<String> items = ((SelectInterval) value).getItems();
 				List<Compare.Equal> equals = new ArrayList<Compare.Equal>();
 				for (String item : items) {

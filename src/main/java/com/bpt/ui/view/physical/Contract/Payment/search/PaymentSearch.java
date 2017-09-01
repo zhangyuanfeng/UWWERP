@@ -1,6 +1,7 @@
 package com.bpt.ui.view.physical.Contract.Payment.search;
 
 import java.text.SimpleDateFormat;
+import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -80,7 +81,12 @@ public class PaymentSearch extends CustomComponent {
 	private TableExport tableExport;
 	private ErpPagedFilterTable<IndexedContainer> table;
 
-	public PaymentSearch(Item paymentRole, PaymentView paymentView) {
+	/**
+	 * 给过滤器传参
+	 */
+	private List<String> filterItems;
+	
+	public PaymentSearch(Item paymentRole,PaymentView paymentView) {
 		paymentRequest.setPaymentRole(paymentRole);
 		this.paymentView = paymentView;
 	}
@@ -117,8 +123,36 @@ public class PaymentSearch extends CustomComponent {
 			response.setResourceRef(refSB.toString());
 		}
 
+		table.setFilterGenerator(paymentFG(paymentResponses));
+		
 		container.removeAllItems();
 		container.addAll(paymentResponses);
+		
+		table.setPageLength(StringConstants.PAGE_LENGTH);
+		table.setContainerDataSource(container);
+		pageSort();
+	}
+	
+	public void pageSort(){
+		if (paymentRequest.getPaymentRole().getId() == ItemConstants.ITEM_PAYMENT_ROLE_DEBET) {
+			table.setColumnHeader("paymentRef", StringConstants.Receiving_No);
+			table.setColumnHeader("bankCompanyCode", StringConstants.Receiving_bank);
+			table.setColumnHeader("account", StringConstants.Receiving_account);
+			table.setColumnHeader("paymentDate", StringConstants.Date_of_receive);
+
+			table.setVisibleColumns("paymentRef", "dnRef", "statusName", "resourceRef", "contractRef", "roleName",
+					"counterCompanyCode", "settlementCompanyCode", "amount", "operationUserName", "paymentTermsName",
+					"bankCompanyCode", "account", "paymentDate", "inputDate", "inputUserName", "action");
+		} else {
+			table.setColumnHeader("paymentRef", StringConstants.Payment_Ref);
+			table.setColumnHeader("bankCompanyCode", StringConstants.Payment_bank);
+			table.setColumnHeader("account", StringConstants.Payment_account);
+			table.setColumnHeader("paymentDate", StringConstants.Payment_Date);
+
+			table.setVisibleColumns("paymentRef", "statusName", "resourceRef", "contractRef", "roleName",
+					"counterCompanyCode", "settlementCompanyCode", "amount", "operationUserName", "paymentTermsName",
+					"bankCompanyCode", "account", "paymentDate", "inputDate", "inputUserName", "action");
+		}
 	}
 
 	@PostConstruct
@@ -322,25 +356,8 @@ public class PaymentSearch extends CustomComponent {
 		table.setColumnHeader("action", StringConstants.ACTION);
 
 		// 控制排序，与字段
-		if (paymentRequest.getPaymentRole().getId() == ItemConstants.ITEM_PAYMENT_ROLE_DEBET) {
-			table.setColumnHeader("paymentRef", StringConstants.Receiving_No);
-			table.setColumnHeader("bankCompanyCode", StringConstants.Receiving_bank);
-			table.setColumnHeader("account", StringConstants.Receiving_account);
-			table.setColumnHeader("paymentDate", StringConstants.Date_of_receive);
 
-			table.setVisibleColumns("paymentRef", "dnRef", "statusName", "resourceRef", "contractRef", "roleName",
-					"counterCompanyCode", "settlementCompanyCode", "amount", "operationUserName", "paymentTermsName",
-					"bankCompanyCode", "account", "paymentDate", "updateTime", "inputDate", "inputUserName", "action");
-		} else {
-			table.setColumnHeader("paymentRef", StringConstants.Payment_Ref);
-			table.setColumnHeader("bankCompanyCode", StringConstants.Payment_bank);
-			table.setColumnHeader("account", StringConstants.Payment_account);
-			table.setColumnHeader("paymentDate", StringConstants.Payment_Date);
-
-			table.setVisibleColumns("paymentRef", "statusName", "resourceRef", "contractRef", "roleName",
-					"counterCompanyCode", "settlementCompanyCode", "amount", "operationUserName", "paymentTermsName",
-					"bankCompanyCode", "account", "paymentDate", "updateTime", "inputDate", "inputUserName", "action");
-		}
+		pageSort();
 		return table;
 	}
 
@@ -450,5 +467,17 @@ public class PaymentSearch extends CustomComponent {
 		});
 
 		return ActionLayout;
+	}
+	//设置过滤器
+	public PaymentFilterGenerator paymentFG(List<PaymentResponse> respondPaymentList){
+		PaymentFilterGenerator pfg=new PaymentFilterGenerator();
+		filterItems=new ArrayList<String>();
+		for(PaymentResponse contract:respondPaymentList){
+			if(contract.getPaymentRef()!=null&&!"".equals(contract.getPaymentRef())){
+				filterItems.add(contract.getPaymentRef());
+			}
+		}
+		pfg.setFilterItems(filterItems);
+		return pfg;
 	}
 }

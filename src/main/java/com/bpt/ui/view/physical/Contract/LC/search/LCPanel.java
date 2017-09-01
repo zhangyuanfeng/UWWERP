@@ -76,6 +76,11 @@ public class LCPanel extends CustomComponent {
 	private TableExport tableExport;
 	private Item lcRole;
 
+	/**
+	 * 给过滤器传参
+	 */
+	private List<String> filterItems;
+
 	private ErpPagedFilterTable<IndexedContainer> table;
 
 	public LCPanel(Item lcRole, LCView lcView) {
@@ -89,8 +94,21 @@ public class LCPanel extends CustomComponent {
 
 	public void updateData() {
 		List<LCResponse> lcResponses = lcService.findLCBySql(lcRequest);
+		table.setFilterGenerator(lcFG(lcResponses));
+
 		container.removeAllItems();
 		container.addAll(lcResponses);
+
+		table.setPageLength(StringConstants.PAGE_LENGTH);
+		table.setContainerDataSource(container);
+		pageSort();
+	}
+
+	public void pageSort() {
+		table.setVisibleColumns("lxStatus", "resourceRef", "contractRef", "lcNo", "lcDate", "beneficiary",
+				"counterCompanyCode", "commodity", "settlementTimes", "price", "quantity", "amount", "issuingBank",
+				"expiryDate", "dueDate", "documentsPresentationDate", "finaceOperater", "group", "keyinDate",
+				"updateDate", "action");
 	}
 
 	@PostConstruct
@@ -332,10 +350,8 @@ public class LCPanel extends CustomComponent {
 		table.setColumnHeader("updateDate", StringConstants.Update_Date);
 		table.setColumnHeader("action", StringConstants.ACTION);
 
-		table.setVisibleColumns("lxStatus", "resourceRef", "contractRef", "lcNo", "lcDate", "beneficiary",
-				"counterCompanyCode", "commodity", "settlementTimes", "price", "quantity", "amount", "issuingBank",
-				"expiryDate", "dueDate", "documentsPresentationDate", "finaceOperater", "group", "keyinDate",
-				"updateDate", "action");
+		pageSort();
+
 		return table;
 	}
 
@@ -456,5 +472,18 @@ public class LCPanel extends CustomComponent {
 			updateData();
 		}
 
+	}
+
+	// 设置过滤器
+	public LCFilterGenerator lcFG(List<LCResponse> respondLCList) {
+		LCFilterGenerator lfg = new LCFilterGenerator();
+		filterItems = new ArrayList<String>();
+		for (LCResponse contract : respondLCList) {
+			if (contract.getContractRef() != null && !"".equals(contract.getContractRef())) {
+				filterItems.add(contract.getContractRef());
+			}
+		}
+		lfg.setFilterItems(filterItems);
+		return lfg;
 	}
 }

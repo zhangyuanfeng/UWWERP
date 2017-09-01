@@ -1,6 +1,7 @@
 package com.bpt.ui.view.physical.Contract;
 
 import java.text.SimpleDateFormat;
+import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 
@@ -98,6 +99,11 @@ public class ContractView extends CustomComponent implements BaseView {
 
 	private PagedFilterTable<IndexedContainer> pagedFilterTable;
 
+	/**
+	 * 给过滤器传参
+	 */
+	private List<String> filterItems;
+
 	public ContractView(@Autowired ApplicationContext context) {
 		this.context = context;
 		contractService = context.getBean(ContractService.class);
@@ -187,6 +193,7 @@ public class ContractView extends CustomComponent implements BaseView {
 		filterTable.setFilterDecorator(new PaymentDecorator());
 
 		List<ContractRespond> respondOfferList = contractRequest.queryContract(contractRespond);
+		filterTable.setFilterGenerator(contractFG(respondOfferList));
 		container = new BeanItemContainer<ContractRespond>(ContractRespond.class);
 		container.addAll(respondOfferList);
 
@@ -686,7 +693,12 @@ public class ContractView extends CustomComponent implements BaseView {
 
 	public void refresh() {
 		container.removeAllItems();
-		container.addAll(contractRequest.queryContract(contractRespond));
+		List<ContractRespond> respondOfferList = contractRequest.queryContract(contractRespond);
+		pagedFilterTable.setFilterGenerator(contractFG(respondOfferList));
+		container.addAll(respondOfferList);
+		pagedFilterTable.setPageLength(StringConstants.PAGE_LENGTH);
+		pagedFilterTable.setContainerDataSource(container);
+		pageSort();
 	}
 
 	private CssLayout buildMenuBar() {
@@ -775,7 +787,12 @@ public class ContractView extends CustomComponent implements BaseView {
 			container.removeAllItems();
 			contractRespond.setStatusName(contractStatus.getStatusName());
 		}
-		container.addAll(contractRequest.queryContract(contractRespond));
+		List<ContractRespond> respondOfferList = contractRequest.queryContract(contractRespond);
+		pagedFilterTable.setFilterGenerator(contractFG(respondOfferList));
+		container.addAll(respondOfferList);
+		pagedFilterTable.setPageLength(StringConstants.PAGE_LENGTH);
+		pagedFilterTable.setContainerDataSource(container);
+		pageSort();
 	}
 
 	/**
@@ -819,7 +836,32 @@ public class ContractView extends CustomComponent implements BaseView {
 
 	public void search(ContractRespond contractRespond) {
 		container.removeAllItems();
-		container.addAll(contractRequest.queryContract(contractRespond));
+		List<ContractRespond> respondOfferList = contractRequest.queryContract(contractRespond);
+		pagedFilterTable.setFilterGenerator(contractFG(respondOfferList));
+		container.addAll(respondOfferList);
+		pagedFilterTable.setPageLength(StringConstants.PAGE_LENGTH);
+		pagedFilterTable.setContainerDataSource(container);
+		pageSort();
+	}
+
+	public void pageSort() {
+		pagedFilterTable.setVisibleColumns("contractRef", "statusName", "contractResourceRef", "roleName", "shipName",
+				"counterParty", "broker", "contractType", "commodity", "commodityNameCn", "quantity", "laycan", "price",
+				"createDate", "contractDate", "operationUser", "teamName", "action");
+
+	}
+
+	// 设置过滤器
+	public ContractFilterGenerator contractFG(List<ContractRespond> respondOfferList) {
+		ContractFilterGenerator cfg = new ContractFilterGenerator();
+		filterItems = new ArrayList<String>();
+		for (ContractRespond contract : respondOfferList) {
+			if (contract.getContractRef() != null && !"".equals(contract.getContractRef())) {
+				filterItems.add(contract.getContractRef());
+			}
+		}
+		cfg.setFilterItems(filterItems);
+		return cfg;
 	}
 
 }

@@ -15,7 +15,6 @@ import org.springframework.context.ApplicationContext;
 import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
 import org.tepi.filtertable.paged.PagedFilterControlConfig;
-import org.tepi.filtertable.paged.PagedFilterTable;
 
 import com.bpt.entity.ContractInvoice;
 import com.bpt.entity.ContractPayment;
@@ -90,6 +89,12 @@ public class InvoiceSearch extends CustomComponent {
 	
 	private TableExport tableExport;
 	private ErpPagedFilterTable<IndexedContainer> table;
+	
+	/**
+	 * 给过滤器传参
+	 */
+	private List<String> invoiceRefItems;
+	private List<String> resourceRefItems;
 
 	public InvoiceSearch(Item role,InvoiceView invoiceView) {
 		invoiceRequest.setRole(role);
@@ -337,9 +342,7 @@ public class InvoiceSearch extends CustomComponent {
 		table.setColumnHeader("action", StringConstants.ACTION);
 
 		// 控制排序，与字段
-		table.setVisibleColumns("statusName", "invoiceRef", "invoicePartyCode", "typeName", "counterPartyCode","paymentRole",
-				"resourceRef", "commodityName", "vesselName", "amount", "createDate",
-				"operationUserName", "action");
+		pageSort();
 
 		return table;
 	}
@@ -425,8 +428,19 @@ public class InvoiceSearch extends CustomComponent {
 	public void updateData() {
 		invoiceRequest.setGroupParam(" group by ci.id ");
 		List<InvoiceResponse> invoiceResponses = invoiceSearchService.findInvoiceBySql(invoiceRequest);
+		table.setFilterGenerator(invoiceFG(invoiceResponses));
 		container.removeAllItems();
 		container.addAll(invoiceResponses);
+		
+		table.setPageLength(StringConstants.PAGE_LENGTH);
+		table.setContainerDataSource(container);
+		pageSort();
+	}
+	
+	public void pageSort(){
+		table.setVisibleColumns("statusName", "invoiceRef", "invoicePartyCode", "typeName", "counterPartyCode","paymentRole",
+				"resourceRef", "commodityName", "vesselName", "amount", "createDate",
+				"operationUserName", "action");
 	}
 
 	/**
@@ -465,5 +479,24 @@ public class InvoiceSearch extends CustomComponent {
 		});
 		
 		return ActionLayout;
+	}
+	
+	//设置过滤器
+	public InvoiceFilterGenerator invoiceFG(List<InvoiceResponse> respondInvoiceList){
+		InvoiceFilterGenerator ifg=new InvoiceFilterGenerator();
+		resourceRefItems=new ArrayList<String>();
+		invoiceRefItems=new ArrayList<String>();
+		for(InvoiceResponse invoice:respondInvoiceList){
+			if(invoice.getResourceRef()!=null&&!"".equals(invoice.getResourceRef())){
+				resourceRefItems.add(invoice.getResourceRef());
+			}
+			if(invoice.getInvoiceRef()!=null&&!"".equals(invoice.getInvoiceRef())){
+				invoiceRefItems.add(invoice.getInvoiceRef());
+			}
+		}
+		//XXX 重复筛选框
+//		ifg.setInvoiceRefItems(invoiceRefItems);
+		ifg.setResourceRefItems(resourceRefItems);
+		return ifg;
 	}
 }

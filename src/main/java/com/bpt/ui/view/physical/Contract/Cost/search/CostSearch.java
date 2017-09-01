@@ -86,6 +86,10 @@ public class CostSearch extends CustomComponent {
 	private Button addCost;
 	private ConfirmButton costCancel;
 	private ErpPagedFilterTable<IndexedContainer> table;
+	/**
+	 * 给过滤器传参
+	 */
+	private List<String> filterItems;
 
 	private CostRequest costRequest = new CostRequest();
 
@@ -100,8 +104,18 @@ public class CostSearch extends CustomComponent {
 
 	public void updateData() {
 		List<CostResponse> costResponses = costSearchService.findCostBySql(costRequest);
+		table.setFilterGenerator(costFG(costResponses));
 		container.removeAllItems();
 		container.addAll(costResponses);
+		table.setPageLength(StringConstants.PAGE_LENGTH);
+		table.setContainerDataSource(container);
+		pageSort();
+	}
+
+	public void pageSort() {
+		table.setVisibleColumns("statusName", "costTypeName", "price", "amount", "resourceRef",
+				"vesselName", "dischargePort", "contractRef", "counterCompanyCode", "applyDate", "operationUserName",
+				"paymentRoleName", "action");
 	}
 
 	@PostConstruct
@@ -355,10 +369,9 @@ public class CostSearch extends CustomComponent {
 		table.setColumnHeader("paymentRoleName", StringConstants.Payment_Role);
 		table.setColumnHeader("action", StringConstants.ACTION);
 
-		// 控制排序和字段
-		table.setVisibleColumns("statusName", "costTypeName", "price", "amount", "resourceRef", "vesselName",
-				"dischargePort", "contractRef", "counterCompanyCode", "applyDate", "operationUserName",
-				"paymentRoleName", "action");
+		
+
+		pageSort();
 
 		return table;
 	}
@@ -430,6 +443,19 @@ public class CostSearch extends CustomComponent {
 			}
 			updateData();
 		}
+	}
+	
+	//设置过滤器
+	public CostFilterGenerator costFG(List<CostResponse> respondCostList){
+		CostFilterGenerator cfg=new CostFilterGenerator();
+		filterItems=new ArrayList<String>();
+		for(CostResponse contract:respondCostList){
+			if(contract.getContractRef()!=null&&!"".equals(contract.getContractRef())){
+				filterItems.add(contract.getContractRef());
+			}
+		}
+		cfg.setFilterItems(filterItems);
+		return cfg;
 	}
 
 }
