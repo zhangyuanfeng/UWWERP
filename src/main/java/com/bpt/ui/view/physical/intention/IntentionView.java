@@ -1,8 +1,6 @@
 package com.bpt.ui.view.physical.intention;
 
 import java.text.SimpleDateFormat;
-import java.util.Calendar;
-import java.util.Date;
 import java.util.List;
 
 import org.activiti.engine.HistoryService;
@@ -18,10 +16,8 @@ import com.bpt.entity.User;
 import com.bpt.service.ContractService;
 import com.bpt.service.ContractStatusService;
 import com.bpt.service.ContractresourceService;
-import com.bpt.ui.component.MessageBox;
 import com.bpt.ui.view.BaseView;
 import com.bpt.ui.view.physical.PhysicalView;
-import com.bpt.ui.view.physical.Contract.Payment.PaymentDecorator;
 import com.bpt.ui.view.physical.Contract.log.LogWindow;
 import com.bpt.ui.view.physical.intention.detail.IntentionDetailAddView;
 import com.bpt.ui.view.physical.intention.queryrespond.OfferRequest;
@@ -245,21 +241,6 @@ public class IntentionView extends CustomComponent implements BaseView {
 		return filterTable;
 	}
 
-	public MessageBox buildDeleteOfferMessageBox(OfferRespond respondOffer) {
-		// Offer删除提示框
-		MessageBox box = new MessageBox();
-		box.setBtnDeleteIcon();
-		box.setInfo("Are you sure you want to delete？");
-		box.setYesBtnEvent(e -> {
-			box.close();
-			// 删除
-			deleteOffer(respondOffer);
-		});
-		box.setNoBtnEvent(e -> {
-			box.close();
-		});
-		return box;
-	}
 
 	public void deleteOffer(OfferRespond respondOffer) {
 

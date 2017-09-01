@@ -2,7 +2,6 @@ package com.bpt.ui.view.physical.Contract.Cost;
 
 import java.text.SimpleDateFormat;
 import java.util.List;
-import java.util.function.Predicate;
 import java.util.stream.Collectors;
 
 import org.activiti.engine.RuntimeService;
@@ -23,8 +22,7 @@ import com.bpt.entity.ItemGroup;
 import com.bpt.service.ContractCostService;
 import com.bpt.service.ContractInvoiceDetailService;
 import com.bpt.service.ContractPaymentDetailService;
-import com.bpt.ui.component.MessageBox;
-import com.bpt.ui.view.physical.Contract.loi.BrowseLoiWindow;
+import com.bpt.ui.component.ConfirmButton;
 import com.bpt.util.ERPPanel;
 import com.bpt.util.NotificationUtil;
 import com.constant.ItemConstants;
@@ -33,8 +31,6 @@ import com.constant.StringConstants;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.spring.annotation.UIScope;
 import com.vaadin.ui.Button;
-import com.vaadin.ui.Button.ClickEvent;
-import com.vaadin.ui.Button.ClickListener;
 import com.vaadin.ui.CustomComponent;
 import com.vaadin.ui.HorizontalLayout;
 import com.vaadin.ui.Label;
@@ -60,7 +56,7 @@ public class ContractDetailCostView extends CustomComponent implements CostRefre
 	private ERPPanel panel;
 	private BeanItemContainer<ContractCost> container;
 	private Table table;
-	private Button costCancel;
+	private ConfirmButton costCancel;
 
 	private ERPPanel otherPanel;
 	private BeanItemContainer<ContractCost> otherContainer;
@@ -327,117 +323,79 @@ public class ContractDetailCostView extends CustomComponent implements CostRefre
 						UI.getCurrent().addWindow(addCostWindow);
 					});
 				}
-				
+
 				if (elementData.getStatus().getName().equals("Unconfirm")) {
-					Button editButton = new Button("confirm");
+					ConfirmButton editButton = new ConfirmButton(StringConstants.Confirm,
+							StringConstants.CONFIRM_CONFIRM);
 					operationLayout.addComponent(editButton);
 					editButton.addStyleName("link erp-txt-blue");
 					editButton.addClickListener(e -> {
-						// 消息提示框
-						MessageBox box = new MessageBox();
-						box.setBtnConfirmIcon();
-						box.setInfo("Do You Want to Confirm this Cost?");
-						box.setYesBtnEvent(new ClickListener() {
-							@Override
-							public void buttonClick(ClickEvent event) {
-								// 保存的提示确认框
-								box.close();
-
-								Item item = ItemEnum.getInstance().COST_STATUS_CONFIRM.getItem();
-								ContractCost cost = contractCostService.findById(elementData.getId());
-								cost.setStatus(item);
-								contractCostService.save(cost);
-								initDate(contract);
-							}
-						});
-						box.setNoBtnEvent(new ClickListener() {
-							@Override
-							public void buttonClick(ClickEvent event) {
-								box.close();
-							}
-						});
-						UI.getCurrent().addWindow(box);
+						Item item = ItemEnum.getInstance().COST_STATUS_CONFIRM.getItem();
+						ContractCost cost = contractCostService.findById(elementData.getId());
+						cost.setStatus(item);
+						contractCostService.save(cost);
+						initDate(contract);
 					});
 				}
 
 				if (!(elementData.getStatus() != null
 						&& elementData.getStatus().getId() == ItemConstants.ITEM_COST_CANCEL)) {
-					costCancel = new Button(StringConstants.Cancel);
+					costCancel = new ConfirmButton(StringConstants.Cancel, StringConstants.CONFIRM_CANCEL);
 					costCancel.addStyleName("link erp-txt-blue");
 					operationLayout.addComponent(costCancel);
 					costCancel.addClickListener(e -> {
 
-						// 消息提示框
-						MessageBox box = new MessageBox();
-						box.setBtnConfirmIcon();
-						box.setInfo("Do You Want to Cancel this Cost?");
-						box.setYesBtnEvent(new ClickListener() {
-							@Override
-							public void buttonClick(ClickEvent event) {
-								// 保存的提示确认框
-								box.close();
+						String msg = "";
 
-								String msg = "";
+						ContractCost cc = new ContractCost();
+						cc.setId(elementData.getId());
+						List<ContractInvoiceDetail> contractInvoiceList = contractInvoiceDetailService
+								.findByContractCost(cc);
 
-								ContractCost cc = new ContractCost();
-								cc.setId(elementData.getId());
-								List<ContractInvoiceDetail> contractInvoiceList = contractInvoiceDetailService
-										.findByContractCost(cc);
+						if (!ObjectUtils.isEmpty(contractInvoiceList)) {
+							StringBuffer sb = new StringBuffer();
 
-								if (!ObjectUtils.isEmpty(contractInvoiceList)) {
-									StringBuffer sb = new StringBuffer();
+							for (ContractInvoiceDetail detail : contractInvoiceList) {
+								ContractInvoice contractInvoice = detail.getContractInvoice();
 
-									for (ContractInvoiceDetail detail : contractInvoiceList) {
-										ContractInvoice contractInvoice = detail.getContractInvoice();
-
-										if (contractInvoice.getInvoiceStatusId() != null && contractInvoice
-												.getInvoiceStatusId().getId() == ItemConstants.ITEM_INVOICE_CANCEL) {
-											continue;
-										} else {
-											sb.append(sb.toString().equals("") ? "" : ",")
-													.append(contractInvoice.getInvoiceRef());
-										}
-									}
-
-									if (!sb.toString().equals("")) {
-
-										msg = "The Cost associated invoice(" + sb.toString()
-												+ ") is not cancelled and can not be cancelled.";
-									}
-								}
-
-								if (msg.equals("")) {
-									// 选取
-									Item item = new Item();
-									item.setId(ItemConstants.ITEM_COST_CANCEL);
-									ContractCost cost = contractCostService.findById(elementData.getId());
-									cost.setStatus(item);
-									contractCostService.save(cost);
-
-									initDate(contract);
-
-									List<Task> taskList = taskService.createTaskQuery()
-											.processVariableValueEquals("eventType", "ComodityCost")
-											.processVariableValueEquals("eventId",
-													new Integer(elementData.getId()).toString())
-											.list();
-									for (Task task : taskList) {
-										runtimeService.messageEventReceived("cancelMessage", task.getExecutionId());
-									}
-
+								if (contractInvoice.getInvoiceStatusId() != null && contractInvoice.getInvoiceStatusId()
+										.getId() == ItemConstants.ITEM_INVOICE_CANCEL) {
+									continue;
 								} else {
-									NotificationUtil.error(msg);
-									return;
+									sb.append(sb.toString().equals("") ? "" : ",")
+											.append(contractInvoice.getInvoiceRef());
 								}
 							}
-						});
-						box.setNoBtnEvent(new ClickListener() {
-							@Override
-							public void buttonClick(ClickEvent event) {
-								box.close();
+
+							if (!sb.toString().equals("")) {
+
+								msg = "The Cost associated invoice(" + sb.toString()
+										+ ") is not cancelled and can not be cancelled.";
 							}
-						});
-						UI.getCurrent().addWindow(box);
+						}
+
+						if (msg.equals("")) {
+							// 选取
+							Item item = new Item();
+							item.setId(ItemConstants.ITEM_COST_CANCEL);
+							ContractCost cost = contractCostService.findById(elementData.getId());
+							cost.setStatus(item);
+							contractCostService.save(cost);
+
+							initDate(contract);
+
+							List<Task> taskList = taskService.createTaskQuery()
+									.processVariableValueEquals("eventType", "ComodityCost")
+									.processVariableValueEquals("eventId", new Integer(elementData.getId()).toString())
+									.list();
+							for (Task task : taskList) {
+								runtimeService.messageEventReceived("cancelMessage", task.getExecutionId());
+							}
+
+						} else {
+							NotificationUtil.error(msg);
+							return;
+						}
 
 					});
 				}
@@ -665,110 +623,73 @@ public class ContractDetailCostView extends CustomComponent implements CostRefre
 				// 不是cancel状态的显示cancel按钮
 				if (!(elementData.getStatus() != null
 						&& elementData.getStatus().getId() == ItemConstants.ITEM_COST_CANCEL)) {
-					costCancel = new Button(StringConstants.Cancel);
+					costCancel = new ConfirmButton(StringConstants.Cancel, StringConstants.CONFIRM_CANCEL);
 					costCancel.addStyleName("link erp-txt-blue");
 					operationLayout.addComponent(costCancel);
 					costCancel.addClickListener(e -> {
 
-						// 消息提示框
-						MessageBox box = new MessageBox();
-						box.setBtnConfirmIcon();
-						box.setInfo("Do You Want to Cancel this Cost?");
-						box.setYesBtnEvent(new ClickListener() {
-							@Override
-							public void buttonClick(ClickEvent event) {
-								// 保存的提示确认框
-								box.close();
+						ContractCost cc = new ContractCost();
+						cc.setId(elementData.getId());
+						List<ContractInvoiceDetail> invoiceDetailList = contractInvoiceDetailService
+								.findByContractCost(cc);
+						if (!ObjectUtils.isEmpty(invoiceDetailList)) {
+							StringBuffer sb = new StringBuffer();
 
-								ContractCost cc = new ContractCost();
-								cc.setId(elementData.getId());
-								List<ContractInvoiceDetail> invoiceDetailList = contractInvoiceDetailService
-										.findByContractCost(cc);
-								if (!ObjectUtils.isEmpty(invoiceDetailList)) {
-									StringBuffer sb = new StringBuffer();
+							for (ContractInvoiceDetail detail : invoiceDetailList) {
+								ContractInvoice contractInvoice = detail.getContractInvoice();
 
-									for (ContractInvoiceDetail detail : invoiceDetailList) {
-										ContractInvoice contractInvoice = detail.getContractInvoice();
-
-										if (contractInvoice.getInvoiceStatusId() != null && contractInvoice
-												.getInvoiceStatusId().getId() == ItemConstants.ITEM_INVOICE_CANCEL) {
-											continue;
-										} else {
-											sb.append(sb.toString().equals("") ? "" : ",")
-													.append(contractInvoice.getInvoiceRef());
-										}
-									}
-
-									if (sb.toString().equals("")) {
-										// 选取
-										Item item = new Item();
-										item.setId(ItemConstants.ITEM_COST_CANCEL);
-										ContractCost cost = contractCostService.findById(elementData.getId());
-										cost.setStatus(item);
-										contractCostService.save(cost);
-
-										initDate(contract);
-									} else {
-										NotificationUtil.error("The Cost associated invoice(" + sb.toString()
-												+ ") is not cancelled and can not be cancelled.");
-										return;
-									}
+								if (contractInvoice.getInvoiceStatusId() != null && contractInvoice.getInvoiceStatusId()
+										.getId() == ItemConstants.ITEM_INVOICE_CANCEL) {
+									continue;
 								} else {
-									// 选取
-									Item item = new Item();
-									item.setId(ItemConstants.ITEM_COST_CANCEL);
-									ContractCost cost = contractCostService.findById(elementData.getId());
-									cost.setStatus(item);
-									contractCostService.save(cost);
-
-									initDate(contract);
+									sb.append(sb.toString().equals("") ? "" : ",")
+											.append(contractInvoice.getInvoiceRef());
 								}
 							}
-						});
-						box.setNoBtnEvent(new ClickListener() {
-							@Override
-							public void buttonClick(ClickEvent event) {
-								box.close();
-							}
-						});
-						UI.getCurrent().addWindow(box);
 
+							if (sb.toString().equals("")) {
+								// 选取
+								Item item = new Item();
+								item.setId(ItemConstants.ITEM_COST_CANCEL);
+								ContractCost cost = contractCostService.findById(elementData.getId());
+								cost.setStatus(item);
+								contractCostService.save(cost);
+
+								initDate(contract);
+							} else {
+								NotificationUtil.error("The Cost associated invoice(" + sb.toString()
+										+ ") is not cancelled and can not be cancelled.");
+								return;
+							}
+						} else {
+							// 选取
+							Item item = new Item();
+							item.setId(ItemConstants.ITEM_COST_CANCEL);
+							ContractCost cost = contractCostService.findById(elementData.getId());
+							cost.setStatus(item);
+							contractCostService.save(cost);
+
+							initDate(contract);
+						}
 					});
 
 				}
 
 				if (elementData.getStatus().getName().equals("Unconfirm")) {
-					Button editButton = new Button("confirm");
+					ConfirmButton editButton = new ConfirmButton("confirm");
 					operationLayout.addComponent(editButton);
 					editButton.addStyleName("link erp-txt-blue");
 					editButton.addClickListener(e -> {
-						// 消息提示框
-						MessageBox box = new MessageBox();
-						box.setBtnConfirmIcon();
-						box.setInfo("Do You Want to Confirm this Cost?");
-						box.setYesBtnEvent(new ClickListener() {
-							@Override
-							public void buttonClick(ClickEvent event) {
-								// 保存的提示确认框
-								box.close();
 
-								Item item = ItemEnum.getInstance().COST_STATUS_CONFIRM.getItem();
-								ContractCost cost = contractCostService.findById(elementData.getId());
-								cost.setStatus(item);
-								contractCostService.save(cost);
-								initDate(contract);
-							}
-						});
-						box.setNoBtnEvent(new ClickListener() {
-							@Override
-							public void buttonClick(ClickEvent event) {
-								box.close();
-							}
-						});
-						UI.getCurrent().addWindow(box);
+						Item item = ItemEnum.getInstance().COST_STATUS_CONFIRM.getItem();
+						ContractCost cost = contractCostService.findById(elementData.getId());
+						cost.setStatus(item);
+						contractCostService.save(cost);
+						initDate(contract);
+
 					});
 				}
-				
+
 				return operationLayout;
 			}
 		});
@@ -824,7 +745,6 @@ public class ContractDetailCostView extends CustomComponent implements CostRefre
 		otherContainer.addAll(filterCost(contractCostService.findByContractAndCostTypeItemGroup(contract, group)));
 		otherTable.setPageLength(otherContainer.size());
 	}
-
 
 	// 使用java8Stream来过滤非Cancel状态的元素，杀鸡焉用牛刀
 	private List<ContractCost> filterCost(List<ContractCost> costs) {

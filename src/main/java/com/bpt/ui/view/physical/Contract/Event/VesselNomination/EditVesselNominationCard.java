@@ -37,12 +37,10 @@ import com.bpt.service.ItemGroupService;
 import com.bpt.service.ItemService;
 import com.bpt.service.PreInsuranceService;
 import com.bpt.service.ShipService;
+import com.bpt.ui.component.ConfirmButton;
 import com.bpt.ui.component.ERPPanel;
-import com.bpt.ui.component.MessageBox;
 import com.bpt.ui.view.manage.ship.ship.create.CreateShipWindow;
 import com.bpt.ui.view.manage.ship.ship.create.ShipSubmitAfter;
-import com.bpt.ui.view.physical.Contract.ContractDetail;
-import com.bpt.ui.view.physical.Contract.Event.ContractDetailEventView;
 import com.bpt.ui.view.physical.Contract.Event.ResourceInfoCard;
 import com.bpt.ui.view.physical.Contract.MainDetail.template.ContractExcelTemplate;
 import com.bpt.ui.view.physical.Contract.MainDetail.template.ContractTemplate;
@@ -526,9 +524,9 @@ public class EditVesselNominationCard extends CustomComponent implements ShipSub
 				fileDownloader.extend(downloadButton);
 
 				// Delete Button
-				Button deleteBtn = new Button(FontAwesome.TRASH_O);
+				ConfirmButton deleteBtn = new ConfirmButton(FontAwesome.TRASH_O,StringConstants.CONFIRM_DELETE);
 				deleteBtn.addClickListener(e -> {
-					UI.getCurrent().addWindow(buildDeleteFileMessageBox(contractEventFile));
+					deleteFile(contractEventFile);
 				});
 				operationLayout.addComponents(downloadButton, deleteBtn);
 				return operationLayout;
@@ -538,23 +536,7 @@ public class EditVesselNominationCard extends CustomComponent implements ShipSub
 		table.setVisibleColumns("fileName", "fileDescription", "action");
 		return table;
 	}
-	/*  ZCX
-	 *  删除按钮的提示框
-	 */
-	public MessageBox buildDeleteFileMessageBox(ContractEventFile contractEventFile){
-		MessageBox box = new MessageBox();
-		box.setBtnDeleteIcon();
-		box.setInfo("Are you sure you want to delete ？");
-		box.setYesBtnEvent(e ->{
-			box.close();
-			deleteFile(contractEventFile);
-		});
-		box.setNoBtnEvent(e ->{
-			box.close();
-		});		
-		return box;
 
-	}
 	// 删除文件的方法 
 	private void deleteFile(ContractEventFile contractEventFile) {
 		if (contractEventFile.getId() != null) {

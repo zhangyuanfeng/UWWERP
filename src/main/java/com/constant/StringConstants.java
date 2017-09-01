@@ -3,19 +3,22 @@ package com.constant;
 import java.io.File;
 
 public class StringConstants {
-	// Account
-	public static final String ACCOUNT = "Account";	
 	public static final String SYSTEM_GENERATED = "System Generated";	
-	//装港
-	public static final String ALL_LOAD= "All Load";
-	public static final String ALL_LOAD_SEPARATOR= "|Load|";
-	//卸港
-	public static final String ALL_DISPORT_CIQ= "All Disport CIQ";
-	public static final String ALL_DISPORT_CIQ_SEPARATOR= "|Disport|";
+
 	//结算
+	// Account
+	public static final String ACCOUNT = "Account";
+
+	// 装港
+	public static final String ALL_LOAD = "All Load";
+	public static final String ALL_LOAD_SEPARATOR = "|Load|";
+	// 卸港
+	public static final String ALL_DISPORT_CIQ = "All Disport CIQ";
+	public static final String ALL_DISPORT_CIQ_SEPARATOR = "|Disport|";
+	// 结算
 	public static final String ALL_ACTUAL = "All Actual";
-	public static final String ALL_ACTUAL_SEPARATOR= "|Actual Results|";	
-	//SGS结算
+	public static final String ALL_ACTUAL_SEPARATOR = "|Actual Results|";
+	// SGS结算
 	public static final String ALL_DISPORT_SGS = "All Disport SGS";
 	public static final String ALL_DISPORT_SGS_SEPARATOR= "|SGS Results|";
 	
@@ -1479,7 +1482,7 @@ public class StringConstants {
 
 	// Cost加总金额
 	public static final String Cost_Amount = "Cost Total Amount";
-	
+
 	public static final String LC_Balance_Amount = "LC Balance Amount";
 
 	public static final String ORIGINAL = "Original";
@@ -1491,9 +1494,8 @@ public class StringConstants {
 
 	public static final String Receive_Date = "Payment Date";
 
-	
 	public static final String Fund_Received = "Fund Received";
-	
+
 	public static final String Generate_Invoice = "Generate Cost Invoice";
 	
 	// TSI-Swap数据
@@ -1518,4 +1520,15 @@ public class StringConstants {
 	
 	public static final String Derivative_Trust ="基金损溢表";
 	public static final String Derivative_Trust_Future ="期货损溢表";
+
+	public static final String CONFIRM_INFO = "Are you sure you want to do this?";
+	public static final String CONFIRM_DELETE = "Are you sure you want to delete？";
+	public static final String CONFIRM_REJECT = "Do you want to Reject this？";
+	public static final String CONFIRM_AGREE = "Do you want to Agree this？";
+	public static final String CONFIRM_CANCEL = "Do You Want to Cancel this？";
+	public static final String CONFIRM_CLONE = "Do You Want to clone this？";
+	public static final String CONFIRM_CONFIRM = "Do You Want to confirm this？";
+	public static final String CONFIRM_COMPLETE = "Do You Want to complete this？";
+	public static final String CONFIRM_COPY = "Do You Want to copy this？";
+	public static final String CONFIRM_AMEND = "Do You Want to amend this？";
 }

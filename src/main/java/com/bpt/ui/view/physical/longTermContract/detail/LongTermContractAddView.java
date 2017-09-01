@@ -22,6 +22,7 @@ import com.bpt.service.ItemService;
 import com.bpt.service.LongTermContractService;
 import com.bpt.service.UserMemeberService;
 import com.bpt.service.UserService;
+import com.bpt.ui.component.ConfirmButton;
 import com.bpt.ui.component.ERPPanel;
 import com.bpt.ui.view.BaseView;
 import com.bpt.ui.view.physical.intention.IntentionView;
@@ -94,7 +95,7 @@ public class LongTermContractAddView extends CustomComponent implements BaseView
 	private TextArea additionalRemarksTxt;
 
 	private Button submitBtn ;
-	private Button cancelBtn = new Button();
+	private ConfirmButton cancelBtn = new ConfirmButton();
 
 	public LongTermContractAddView() {
 	}
@@ -519,7 +520,7 @@ public class LongTermContractAddView extends CustomComponent implements BaseView
 		btnLayout.addComponent(submitBtn);
 		btnLayout.setComponentAlignment(submitBtn, Alignment.MIDDLE_RIGHT);
 
-		cancelBtn = new Button(StringConstants.Cancel);
+		cancelBtn = new ConfirmButton(StringConstants.Cancel, StringConstants.CONFIRM_CANCEL);
 		cancelBtn.addStyleName("erp-btn erp-secondary");
 		btnLayout.addComponent(cancelBtn);
 		btnLayout.setComponentAlignment(cancelBtn, Alignment.MIDDLE_LEFT);

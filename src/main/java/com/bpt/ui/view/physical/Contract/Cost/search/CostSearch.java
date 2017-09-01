@@ -17,8 +17,6 @@ import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
 import org.springframework.util.ObjectUtils;
 import org.tepi.filtertable.paged.PagedFilterControlConfig;
-import org.tepi.filtertable.paged.PagedFilterTable;
-
 import com.bpt.entity.ContractCost;
 import com.bpt.entity.ContractInvoice;
 import com.bpt.entity.ContractInvoiceDetail;
@@ -27,8 +25,8 @@ import com.bpt.service.ContractCostService;
 import com.bpt.service.ContractInvoiceDetailService;
 import com.bpt.service.CostSearchService;
 import com.bpt.service.ItemService;
+import com.bpt.ui.component.ConfirmButton;
 import com.bpt.ui.component.ErpPagedFilterTable;
-import com.bpt.ui.component.MessageBox;
 import com.bpt.ui.view.physical.Contract.Cost.AddCostWindow;
 import com.bpt.ui.view.physical.Contract.Cost.BrowseContractCostWindow;
 import com.bpt.ui.view.physical.Contract.Cost.ComodityCostWindows;
@@ -45,8 +43,6 @@ import com.vaadin.event.ItemClickEvent;
 import com.vaadin.event.ItemClickEvent.ItemClickListener;
 import com.vaadin.server.FontAwesome;
 import com.vaadin.ui.Button;
-import com.vaadin.ui.Button.ClickEvent;
-import com.vaadin.ui.Button.ClickListener;
 import com.vaadin.ui.CssLayout;
 import com.vaadin.ui.CustomComponent;
 import com.vaadin.ui.CustomTable;
@@ -88,7 +84,7 @@ public class CostSearch extends CustomComponent {
 	private BeanItemContainer<CostResponse> container;
 	private Button setCostRequest;
 	private Button addCost;
-	private Button costCancel;
+	private ConfirmButton costCancel;
 	private ErpPagedFilterTable<IndexedContainer> table;
 
 	private CostRequest costRequest = new CostRequest();
@@ -219,42 +215,24 @@ public class CostSearch extends CustomComponent {
 				});
 
 				if (costResponse.getStatusName().equals("Unconfirm")) {
-					Button editButton = new Button("confirm");
+					ConfirmButton editButton = new ConfirmButton(StringConstants.Confirm,
+							StringConstants.CONFIRM_CONFIRM);
 					operationLayout.addComponent(editButton);
 					editButton.addStyleName("link erp-txt-blue");
 					editButton.addClickListener(e -> {
-						// 消息提示框
-						MessageBox box = new MessageBox();
-						box.setBtnConfirmIcon();
-						box.setInfo("Do You Want to Confirm this Cost?");
-						box.setYesBtnEvent(new ClickListener() {
-							@Override
-							public void buttonClick(ClickEvent event) {
-								// 保存的提示确认框
-								box.close();
+						String msg = "";
 
-								String msg = "";
+						ContractCost cc = new ContractCost();
+						cc.setId(costResponse.getCostId());
 
-								ContractCost cc = new ContractCost();
-								cc.setId(costResponse.getCostId());
-
-									Item item = ItemEnum.getInstance().COST_STATUS_CONFIRM.getItem();
-									ContractCost cost = contractCostService.findById(costResponse.getCostId());
-									cost.setStatus(item);
-									contractCostService.save(cost);
-									refresh(item);
-							}
-						});
-						box.setNoBtnEvent(new ClickListener() {
-							@Override
-							public void buttonClick(ClickEvent event) {
-								box.close();
-							}
-						});
-						UI.getCurrent().addWindow(box);
+						Item item = ItemEnum.getInstance().COST_STATUS_CONFIRM.getItem();
+						ContractCost cost = contractCostService.findById(costResponse.getCostId());
+						cost.setStatus(item);
+						contractCostService.save(cost);
+						refresh(item);
 					});
 				}
-				
+
 				if (costResponse.getStatusName().equals("Draft")) {
 					Button editButton = new Button("Edit");
 					operationLayout.addComponent(editButton);
@@ -267,115 +245,90 @@ public class CostSearch extends CustomComponent {
 						UI.getCurrent().addWindow(addCostWindow);
 					});
 				}
-				//Query 历史流程查询
-				if(costResponse.getStatusName().equals("Pending Approval")){
+				// Query 历史流程查询
+				if (costResponse.getStatusName().equals("Pending Approval")) {
 					Button queryBtn = new Button("Query");
 					operationLayout.addComponent(queryBtn);
 					queryBtn.addStyleName("link erp-txt-blue");
-					queryBtn.addClickListener((e)->{
-						
+					queryBtn.addClickListener((e) -> {
+
 						List<HistoricProcessInstance> contractHistoricProcessInstances = new ArrayList<>();
-						contractHistoricProcessInstances.addAll(
-								historyService
-								.createHistoricProcessInstanceQuery()
+						contractHistoricProcessInstances.addAll(historyService.createHistoricProcessInstanceQuery()
 								// 流程定义名称
 								.processDefinitionKey("CostConfirm")
 								// 数据类型
 								.variableValueEquals("eventType", "Cost")
 								// 数据主键
 								.variableValueEquals("eventId", costResponse.getCostId().toString()).list());
-						contractHistoricProcessInstances.addAll(
-								historyService
-								.createHistoricProcessInstanceQuery()
+						contractHistoricProcessInstances.addAll(historyService.createHistoricProcessInstanceQuery()
 								// 流程定义名称
 								.processDefinitionKey("ComodityCostConfirm")
 								// 数据类型
 								.variableValueEquals("eventType", "ComodityCost")
 								// 数据主键
 								.variableValueEquals("eventId", costResponse.getCostId().toString()).list());
-						for(HistoricProcessInstance historicProcessInstance : contractHistoricProcessInstances){
+						for (HistoricProcessInstance historicProcessInstance : contractHistoricProcessInstances) {
 							Window window = context.getBean(LogWindow.class, historicProcessInstance);
 							UI.getCurrent().addWindow(window);
 						}
-						
+
 					});
 				}
 
 				// 不是cancel状态的显示cancel按钮
 				if (!costResponse.getStatusName().equals(StringConstants.Cancel)) {
-					costCancel = new Button(StringConstants.Cancel);
+					costCancel = new ConfirmButton(StringConstants.Cancel, StringConstants.CONFIRM_CANCEL);
 					costCancel.addStyleName("link erp-txt-blue");
 					operationLayout.addComponent(costCancel);
 					costCancel.addClickListener(e -> {
 
-						// 消息提示框
-						MessageBox box = new MessageBox();
-						box.setBtnConfirmIcon();
-						box.setInfo("Do You Want to Cancel this Cost?");
-						box.setYesBtnEvent(new ClickListener() {
-							@Override
-							public void buttonClick(ClickEvent event) {
-								// 保存的提示确认框
-								box.close();
+						String msg = "";
 
-								String msg = "";
+						ContractCost cc = new ContractCost();
+						cc.setId(costResponse.getCostId());
+						List<ContractInvoiceDetail> invoiceDetailList = contractInvoiceDetailService
+								.findByContractCost(cc);
+						if (!ObjectUtils.isEmpty(invoiceDetailList)) {
+							StringBuffer sb = new StringBuffer();
 
-								ContractCost cc = new ContractCost();
-								cc.setId(costResponse.getCostId());
-								List<ContractInvoiceDetail> invoiceDetailList = contractInvoiceDetailService
-										.findByContractCost(cc);
-								if (!ObjectUtils.isEmpty(invoiceDetailList)) {
-									StringBuffer sb = new StringBuffer();
+							for (ContractInvoiceDetail detail : invoiceDetailList) {
+								ContractInvoice contractInvoice = detail.getContractInvoice();
 
-									for (ContractInvoiceDetail detail : invoiceDetailList) {
-										ContractInvoice contractInvoice = detail.getContractInvoice();
-
-										if (contractInvoice.getInvoiceStatusId() != null && contractInvoice
-												.getInvoiceStatusId().getId() == ItemConstants.ITEM_INVOICE_CANCEL) {
-											continue;
-										} else {
-											sb.append(sb.toString().equals("") ? "" : ",")
-													.append(contractInvoice.getInvoiceRef());
-										}
-									}
-
-									if (!sb.toString().equals("")) {
-
-										msg = "The Cost associated invoice(" + sb.toString()
-												+ ") is not cancelled and can not be cancelled.";
-									}
-								}
-
-								if (msg.equals("")) {
-									Item item = itemService.findById(ItemConstants.ITEM_COST_CANCEL);
-									ContractCost cost = contractCostService.findById(costResponse.getCostId());
-									cost.setStatus(item);
-									contractCostService.save(cost);
-
-									List<Task> taskList = taskService.createTaskQuery()
-											.processVariableValueEquals("eventType", "ComodityCost")
-											.processVariableValueEquals("eventId",
-													new Integer(costResponse.getCostId()).toString())
-											.list();
-									for (Task task : taskList) {
-										runtimeService.messageEventReceived("cancelMessage", task.getExecutionId());
-									}
-
-									refresh(item);
+								if (contractInvoice.getInvoiceStatusId() != null && contractInvoice.getInvoiceStatusId()
+										.getId() == ItemConstants.ITEM_INVOICE_CANCEL) {
+									continue;
 								} else {
-									NotificationUtil.error(msg);
-									return;
+									sb.append(sb.toString().equals("") ? "" : ",")
+											.append(contractInvoice.getInvoiceRef());
 								}
 							}
-						});
-						box.setNoBtnEvent(new ClickListener() {
-							@Override
-							public void buttonClick(ClickEvent event) {
-								box.close();
-							}
-						});
-						UI.getCurrent().addWindow(box);
 
+							if (!sb.toString().equals("")) {
+
+								msg = "The Cost associated invoice(" + sb.toString()
+										+ ") is not cancelled and can not be cancelled.";
+							}
+						}
+
+						if (msg.equals("")) {
+							Item item = itemService.findById(ItemConstants.ITEM_COST_CANCEL);
+							ContractCost cost = contractCostService.findById(costResponse.getCostId());
+							cost.setStatus(item);
+							contractCostService.save(cost);
+
+							List<Task> taskList = taskService.createTaskQuery()
+									.processVariableValueEquals("eventType", "ComodityCost").processVariableValueEquals(
+											"eventId", new Integer(costResponse.getCostId()).toString())
+									.list();
+							for (Task task : taskList) {
+								runtimeService.messageEventReceived("cancelMessage", task.getExecutionId());
+							}
+
+							refresh(item);
+						} else {
+							NotificationUtil.error(msg);
+							return;
+						}
 					});
 				}
 
@@ -403,8 +356,8 @@ public class CostSearch extends CustomComponent {
 		table.setColumnHeader("action", StringConstants.ACTION);
 
 		// 控制排序和字段
-		table.setVisibleColumns("statusName", "costTypeName", "price", "amount", "resourceRef",
-				"vesselName", "dischargePort", "contractRef", "counterCompanyCode", "applyDate", "operationUserName",
+		table.setVisibleColumns("statusName", "costTypeName", "price", "amount", "resourceRef", "vesselName",
+				"dischargePort", "contractRef", "counterCompanyCode", "applyDate", "operationUserName",
 				"paymentRoleName", "action");
 
 		return table;

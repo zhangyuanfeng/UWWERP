@@ -11,16 +11,14 @@ import com.bpt.entity.ContractPayment;
 import com.bpt.entity.Item;
 import com.bpt.service.ContractPaymentService;
 import com.bpt.service.ItemService;
+import com.bpt.ui.component.ConfirmButton;
 import com.bpt.ui.component.ERPPanel;
-import com.bpt.ui.component.MessageBox;
 import com.bpt.util.NotificationUtil;
 import com.constant.ItemConstants;
 import com.constant.StringConstants;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.spring.annotation.UIScope;
 import com.vaadin.ui.Button;
-import com.vaadin.ui.Button.ClickEvent;
-import com.vaadin.ui.Button.ClickListener;
 import com.vaadin.ui.CustomComponent;
 import com.vaadin.ui.HorizontalLayout;
 import com.vaadin.ui.Label;
@@ -34,7 +32,7 @@ import com.vaadin.ui.VerticalLayout;
 @UIScope
 public class ContractPaymentView extends CustomComponent implements PaymentRefresh {
 
-	//private ApplicationContext context;
+	// private ApplicationContext context;
 
 	private Contract contract;
 
@@ -50,12 +48,12 @@ public class ContractPaymentView extends CustomComponent implements PaymentRefre
 	private AddContractPaymentWindow addContractPaymentWindow;
 
 	public ContractPaymentView(@Autowired ApplicationContext context) {
-		//this.context = context;
+		// this.context = context;
 		contract = new Contract();
 		setCaption("Payment");
 
 		contractPaymentService = context.getBean(ContractPaymentService.class);
-		itemService=context.getBean(ItemService.class);
+		itemService = context.getBean(ItemService.class);
 		//
 		setSizeFull();
 
@@ -100,11 +98,11 @@ public class ContractPaymentView extends CustomComponent implements PaymentRefre
 		table.setColumnHeader("paymentDueDate", StringConstants.Payment_Due_Date);
 		table.setColumnHeader("paymentDate", StringConstants.Payment_Date);
 		table.setColumnHeader("createTime", StringConstants.Creat_Date);
-        table.setColumnHeader("requester", StringConstants.Requestor);
+		table.setColumnHeader("requester", StringConstants.Requestor);
 		table.setColumnHeader("detail", StringConstants.Detail);
 		table.setColumnHeader("Action", StringConstants.ACTION);
 
-		table.addGeneratedColumn("counterParty", new ColumnGenerator() { 
+		table.addGeneratedColumn("counterParty", new ColumnGenerator() {
 			@Override
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
 				ContractPayment elementData = (ContractPayment) itemId;
@@ -122,16 +120,16 @@ public class ContractPaymentView extends CustomComponent implements PaymentRefre
 			}
 		});
 
-		table.addGeneratedColumn("payRole", new ColumnGenerator() { 
+		table.addGeneratedColumn("payRole", new ColumnGenerator() {
 
 			@Override
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
 				ContractPayment elementData = (ContractPayment) itemId;
-				return new Label(elementData.getPayRole()==null? "": elementData.getPayRole().getName());
+				return new Label(elementData.getPayRole() == null ? "" : elementData.getPayRole().getName());
 
 			}
 		});
-		
+
 		SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
 		table.addGeneratedColumn("paymentDueDate", new ColumnGenerator() {
 			@Override
@@ -143,7 +141,7 @@ public class ContractPaymentView extends CustomComponent implements PaymentRefre
 
 			}
 		});
-		
+
 		table.addGeneratedColumn("paymentDate", new ColumnGenerator() {
 			@Override
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
@@ -154,7 +152,7 @@ public class ContractPaymentView extends CustomComponent implements PaymentRefre
 
 			}
 		});
-		
+
 		table.addGeneratedColumn("createTime", new ColumnGenerator() {
 			@Override
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
@@ -176,14 +174,14 @@ public class ContractPaymentView extends CustomComponent implements PaymentRefre
 
 			}
 		});
-		
 
-		table.addGeneratedColumn("requester", new ColumnGenerator() { 
+		table.addGeneratedColumn("requester", new ColumnGenerator() {
 			@Override
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
 				ContractPayment elementData = (ContractPayment) itemId;
-				if(elementData.getRequester()!=null)
-					return new Label(elementData.getRequester().getFirstname() + elementData.getRequester().getLastname());
+				if (elementData.getRequester() != null)
+					return new Label(
+							elementData.getRequester().getFirstname() + elementData.getRequester().getLastname());
 				else
 					return new Label();
 
@@ -203,7 +201,7 @@ public class ContractPaymentView extends CustomComponent implements PaymentRefre
 						addContractPaymentWindow = new AddContractPaymentWindow(context, ContractPaymentView.this);
 						addContractPaymentWindow.initEditData(elementData);
 						addContractPaymentWindow.setContract(contract);
-						addContractPaymentWindow.setWidth("1350px"); 
+						addContractPaymentWindow.setWidth("1350px");
 						UI.getCurrent().addWindow(addContractPaymentWindow);
 					});
 					editButton.setStyleName("link");
@@ -220,45 +218,28 @@ public class ContractPaymentView extends CustomComponent implements PaymentRefre
 				browseButton.setStyleName("link");
 				if (elementData.getPaymentStatus() != null
 						&& elementData.getPaymentStatus().getId() == ItemConstants.ITEM_APPROVED
-						&& elementData.getPayRole().getId()==ItemConstants.ITEM_PAYMENT_ROLE_CREDIT) {
-					Button cancelButton = new Button("Cancel");
+						&& elementData.getPayRole().getId() == ItemConstants.ITEM_PAYMENT_ROLE_CREDIT) {
+					ConfirmButton cancelButton = new ConfirmButton(StringConstants.Cancel,
+							StringConstants.CONFIRM_CANCEL);
 					cancelButton.addClickListener(e -> {
-						// Cancel消息提示框
-						MessageBox box = new MessageBox();
-						box.setBtnConfirmIcon();
-						box.setInfo("Do You Want to Cancel this Payment?");
-						box.setYesBtnEvent(new ClickListener() {
-							@Override
-							public void buttonClick(ClickEvent event) {
-								// 保存的提示确认框
-								box.close();
-								if(elementData.getId()==null){
-									NotificationUtil
-									.error("PaymentId is null.");
-									return;
-								}
-								ContractPayment payment = contractPaymentService.findById(elementData.getId());
-								if(payment==null){
-									NotificationUtil
-									.error("The Payment is null or not find.");
-									return;
-								}else{
-									Item item = itemService.findById(ItemConstants.ITEM_PAYMENT_CANCEL);
-									ContractPayment p = contractPaymentService.findById(elementData.getId());
-									p.setPaymentStatus(item);
-									contractPaymentService.save(p);
-									
-									refresh();
-								}
-							}
-						});
-						box.setNoBtnEvent(new ClickListener() {
-							@Override
-							public void buttonClick(ClickEvent event) {
-								box.close();
-							}
-						});
-						UI.getCurrent().addWindow(box);
+
+						if (elementData.getId() == null) {
+							NotificationUtil.error("PaymentId is null.");
+							return;
+						}
+						ContractPayment payment = contractPaymentService.findById(elementData.getId());
+						if (payment == null) {
+							NotificationUtil.error("The Payment is null or not find.");
+							return;
+						} else {
+							Item item = itemService.findById(ItemConstants.ITEM_PAYMENT_CANCEL);
+							ContractPayment p = contractPaymentService.findById(elementData.getId());
+							p.setPaymentStatus(item);
+							contractPaymentService.save(p);
+
+							refresh();
+						}
+
 					});
 					cancelButton.setStyleName("link erp-txt-blue");
 					operationLayout.addComponents(cancelButton);
@@ -300,7 +281,5 @@ public class ContractPaymentView extends CustomComponent implements PaymentRefre
 	public void refresh() {
 		initDate(this.contract);
 	}
-	
-	
 
 }

@@ -14,7 +14,7 @@ import org.tepi.filtertable.paged.PagedFilterTable;
 import com.bpt.entity.NoticeDebet;
 import com.bpt.service.NoticeDebetSearchService;
 import com.bpt.service.NoticeDebetService;
-import com.bpt.ui.component.MessageBox;
+import com.bpt.ui.component.ConfirmButton;
 import com.bpt.ui.view.physical.noticeofdebet.AddNoticeDebetWindow;
 import com.bpt.ui.view.physical.noticeofdebet.BrowseNoicedebetWindow;
 import com.bpt.ui.view.physical.noticeofdebet.NoticeDebetDecorator;
@@ -34,8 +34,6 @@ import com.vaadin.ui.HorizontalLayout;
 import com.vaadin.ui.Label;
 import com.vaadin.ui.UI;
 import com.vaadin.ui.VerticalLayout;
-import com.vaadin.ui.Button.ClickEvent;
-import com.vaadin.ui.Button.ClickListener;
 
 @SuppressWarnings("serial")
 @Component
@@ -47,8 +45,6 @@ public class NoticeDebetSearch extends CustomComponent {
 	@Autowired
 	private NoticeDebetSearchService noticeDebetSearchService;
 
-	private NoticeDebetView noticeDebetView;
-
 	@Autowired
 	private NoticeDebetService noticeDebetService;
 
@@ -57,7 +53,6 @@ public class NoticeDebetSearch extends CustomComponent {
 	private BeanItemContainer<NoticeDebetResponse> container;
 
 	public NoticeDebetSearch(NoticeDebetView noticeDebetView) {
-		this.noticeDebetView = noticeDebetView;
 	}
 
 	@PostConstruct
@@ -156,34 +151,15 @@ public class NoticeDebetSearch extends CustomComponent {
 					UI.getCurrent().addWindow(window);
 				});
 
-				Button deletedBtn = new Button(StringConstants.DELETED);
+				ConfirmButton deletedBtn = new ConfirmButton(StringConstants.DELETE, StringConstants.CONFIRM_DELETE);
 				deletedBtn.addStyleName("link erp-txt-blue");
 				btnLayout.addComponent(deletedBtn);
 				deletedBtn.addClickListener(e -> {
-
-					MessageBox box = new MessageBox();
-					box.setBtnConfirmIcon();
-					box.setInfo("Do you want to delete this NoticeDebet?");
-					box.setYesBtnEvent(new ClickListener() {
-						@Override
-						public void buttonClick(ClickEvent event) {
-							// 保存的提示确认框
-							NoticeDebet noticeDebet = noticeDebetService
-									.findById(noticeDebetResponse.getDebetNoticeId());
-							noticeDebet.setStatus(ItemEnum.getInstance().NOTICE_DEBET_STATUS_DELETED.getItem());
-							noticeDebetService.save(noticeDebet);
-							box.close();
-							updateData();
-						};
-					});
-					box.setNoBtnEvent(new ClickListener() {
-						
-						@Override
-						public void buttonClick(ClickEvent event) {
-							box.close();
-						}
-					});
-					UI.getCurrent().addWindow(box);
+					// 保存的提示确认框
+					NoticeDebet noticeDebet = noticeDebetService.findById(noticeDebetResponse.getDebetNoticeId());
+					noticeDebet.setStatus(ItemEnum.getInstance().NOTICE_DEBET_STATUS_DELETED.getItem());
+					noticeDebetService.save(noticeDebet);
+					updateData();
 				});
 
 				return btnLayout;

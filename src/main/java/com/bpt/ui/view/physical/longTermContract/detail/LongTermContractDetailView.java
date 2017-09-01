@@ -42,14 +42,12 @@ import com.bpt.service.LongTermContractCommodityService;
 import com.bpt.service.LongTermContractService;
 import com.bpt.service.UserMemeberService;
 import com.bpt.service.UserService;
-import com.bpt.ui.component.MessageBox;
-import com.bpt.ui.view.physical.intention.IntentionView;
+import com.bpt.ui.component.ConfirmButton;
 import com.bpt.ui.view.physical.longTermContract.LongTermContractView;
 import com.bpt.util.ERPPanel;
 import com.bpt.util.FormatUtil;
 import com.bpt.util.FtpFileReceiver;
 import com.bpt.util.NotificationUtil;
-import com.bpt.util.NumberUtils;
 import com.bpt.util.ObjectUtils;
 import com.bpt.util.StringUtils;
 import com.constant.ItemConstants;
@@ -111,7 +109,7 @@ public class LongTermContractDetailView extends CustomComponent {
 	@Autowired
 	private ApplicationContext context;
 	@Autowired
-	private ContractStatusService contractStatusService; 
+	private ContractStatusService contractStatusService;
 
 	private VerticalLayout mainLayout;
 	private GridLayout infoGrid;
@@ -150,9 +148,9 @@ public class LongTermContractDetailView extends CustomComponent {
 	private Button editBtn = new Button();
 	private Button postBtn = new Button();
 	private Button submitBtn = new Button();
-	private Button cancelBtn = new Button();
-	private Button deleteBtn = new Button();
-	private Button cancelPost = new Button();
+	private ConfirmButton cancelBtn = new ConfirmButton();
+	private ConfirmButton deleteBtn = new ConfirmButton();
+	private ConfirmButton cancelPost = new ConfirmButton();
 
 	private VerticalLayout fileLayout;
 	private HorizontalLayout commodityLayout;
@@ -276,7 +274,7 @@ public class LongTermContractDetailView extends CustomComponent {
 		});
 
 		cancelPost.addClickListener(e -> {
-			ContractPostCancelMessagBox();
+			contractPostCance();
 		});
 
 		commAdd.addClickListener(e -> {
@@ -288,44 +286,30 @@ public class LongTermContractDetailView extends CustomComponent {
 		});
 	}
 
-	private void ContractPostCancelMessagBox() {
-		// 消息提示框
-		MessageBox box = new MessageBox();
-		box.setBtnConfirmIcon();
-		box.setInfo("Do You Want to Cancel the Apporval Loop of this Long Term Contract?");
-		box.setYesBtnEvent(e -> {
-			// 保存的提示确认框
-			box.close();
+	private void contractPostCance() {
 
-			List<Task> taskList = taskService.createTaskQuery()
-					.processVariableValueEquals("eventType", "LongTermContract")
-					.processVariableValueEquals("eventId", new Integer(longTermContract.getId()).toString()).list();
-			boolean cancelPostFlag = true;
-			for (Task task : taskList) {
-				if (task.getName().equalsIgnoreCase("Team Leader Appr")) {
-					runtimeService.messageEventReceived("cancelMessage", task.getExecutionId());
-				} else {
-					cancelPostFlag = false;
-				}
-			}
-			if (cancelPostFlag) {
-				ContractStatus cs = new ContractStatus();
-				cs.setId(ItemConstants.LONG_TERM_CONTRACT_STATUS_DRAFT);
-				longTermContract.setStatus(cs);
-				longTermContractService.save(longTermContract);
-
-				UI.getCurrent().getNavigator().navigateTo(LongTermContractView.LONGTERMCONTRACT_VIEW);
-				LongTermContractView view = (LongTermContractView) UI.getCurrent().getNavigator().getCurrentView();
-				view.refresh();
+		List<Task> taskList = taskService.createTaskQuery().processVariableValueEquals("eventType", "LongTermContract")
+				.processVariableValueEquals("eventId", new Integer(longTermContract.getId()).toString()).list();
+		boolean cancelPostFlag = true;
+		for (Task task : taskList) {
+			if (task.getName().equalsIgnoreCase("Team Leader Appr")) {
+				runtimeService.messageEventReceived("cancelMessage", task.getExecutionId());
 			} else {
-				NotificationUtil.error("Team Leader has approval this contract. Can't cancel the approval loop.");
+				cancelPostFlag = false;
 			}
+		}
+		if (cancelPostFlag) {
+			ContractStatus cs = new ContractStatus();
+			cs.setId(ItemConstants.LONG_TERM_CONTRACT_STATUS_DRAFT);
+			longTermContract.setStatus(cs);
+			longTermContractService.save(longTermContract);
 
-		});
-		box.setNoBtnEvent(e -> {
-			box.close();
-		});
-		UI.getCurrent().addWindow(box);
+			UI.getCurrent().getNavigator().navigateTo(LongTermContractView.LONGTERMCONTRACT_VIEW);
+			LongTermContractView view = (LongTermContractView) UI.getCurrent().getNavigator().getCurrentView();
+			view.refresh();
+		} else {
+			NotificationUtil.error("Team Leader has approval this contract. Can't cancel the approval loop.");
+		}
 	}
 
 	public void initUI() {
@@ -369,7 +353,7 @@ public class LongTermContractDetailView extends CustomComponent {
 		postBtn = new Button(StringConstants.Post);
 		postBtn.addStyleName("erp-btn erp-primary");
 
-		deleteBtn = new Button(StringConstants.DELETE);
+		deleteBtn = new ConfirmButton(StringConstants.DELETE, StringConstants.CONFIRM_DELETE);
 		deleteBtn.addStyleName("erp-btn erp-primary");
 
 		// 提交
@@ -377,11 +361,11 @@ public class LongTermContractDetailView extends CustomComponent {
 		submitBtn.addStyleName("erp-btn erp-primary");
 
 		// 取消
-		cancelBtn = new Button(StringConstants.Cancel);
+		cancelBtn = new ConfirmButton(StringConstants.Cancel, StringConstants.CONFIRM_CANCEL);
 		cancelBtn.addStyleName("erp-btn erp-primary");
 
 		// 取消审核
-		cancelPost = new Button(StringConstants.Cancel_Post);
+		cancelPost = new ConfirmButton(StringConstants.Cancel_Post, StringConstants.CONFIRM_CANCEL);
 		cancelPost.addStyleName("erp-btn erp-primary");
 
 		// 新增 Commodity
@@ -1089,13 +1073,13 @@ public class LongTermContractDetailView extends CustomComponent {
 				if (longTermContract.getStatus().getId() == ItemConstants.LONG_TERM_CONTRACT_STATUS_DRAFT) {
 
 					// 删除按钮
-					Button commDel = new Button(StringConstants.DELETE);
+					ConfirmButton commDel = new ConfirmButton(StringConstants.DELETE, StringConstants.CONFIRM_DELETE);
 					commDel.addStyleName("erp-btn erp-primary");
 					commodityPanel.addHeaderBtns(commDel);
 
 					// 资源删除
 					commDel.addClickListener(e -> {
-						UI.getCurrent().addWindow(buildDeleteMessageBox(longTermContractCommodity));
+						delete(longTermContractCommodity);
 					});
 
 				}
@@ -1277,10 +1261,9 @@ public class LongTermContractDetailView extends CustomComponent {
 				fileDownloader.extend(downloadButton);
 
 				// Delete Button
-				Button deleteBtn = new Button(FontAwesome.TRASH_O);
+				ConfirmButton deleteBtn = new ConfirmButton(FontAwesome.TRASH_O, StringConstants.CONFIRM_DELETE);
 				deleteBtn.addClickListener(e -> {
-					// 删除的弹窗
-					UI.getCurrent().addWindow(buildDeleteFileMessageBox(contractEventFile, ftpSource, table));
+					deleteFile(contractEventFile, ftpSource, table);
 				});
 				operationLayout.addComponents(downloadButton, deleteBtn);
 
@@ -1350,34 +1333,4 @@ public class LongTermContractDetailView extends CustomComponent {
 		refreshCommodity();
 	}
 
-	public MessageBox buildDeleteMessageBox(LongTermContractCommodity longTermContractCommodity) {
-		// 消息删除提示框
-		MessageBox box = new MessageBox();
-		box.setBtnDeleteIcon();
-		box.setInfo("Are you sure you want to delete？");
-		box.setYesBtnEvent(e -> {
-			box.close();
-			delete(longTermContractCommodity);
-		});
-		box.setNoBtnEvent(e -> {
-			box.close();
-		});
-		return box;
-	}
-
-	// 删除上传文件提示框
-	public MessageBox buildDeleteFileMessageBox(ContractEventFile contractEventFile, FtpSource ftpSource, Table table) {
-		MessageBox box = new MessageBox();
-		box.setBtnDeleteIcon();
-		box.setInfo("Are you sure you want to delete ？");
-		box.setYesBtnEvent(e -> {
-			box.close();
-			deleteFile(contractEventFile, ftpSource, table);
-		});
-		box.setNoBtnEvent(e -> {
-			box.close();
-		});
-		return box;
-
-	}
 }

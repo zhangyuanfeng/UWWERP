@@ -26,6 +26,7 @@ import com.bpt.service.ContractPaymentDetailService;
 import com.bpt.service.ContractPaymentService;
 import com.bpt.service.InvoiceSearchService;
 import com.bpt.service.ItemService;
+import com.bpt.ui.component.ConfirmButton;
 import com.bpt.ui.component.ErpPagedFilterTable;
 import com.bpt.ui.view.physical.Contract.Invoice.AddContractInvoiceWindow;
 import com.bpt.ui.view.physical.Contract.Invoice.CompleteInvoiceWindow;
@@ -281,11 +282,11 @@ public class InvoiceSearch extends CustomComponent {
 				// complete按钮及cancel按钮
 				if (invoiceResponse.getStatusId() == ItemConstants.ITEM_INVOICE_APPROVED) {
 					// complete按钮
-					Button completeButton = new Button(StringConstants.Complete);
+					ConfirmButton completeButton = new ConfirmButton(StringConstants.Complete, StringConstants.CONFIRM_COMPLETE);
 					completeButton.addStyleName("link erp-txt-blue");
 					operationLayout.addComponents(completeButton);
 					// cancel按钮
-					Button cancelButton = new Button(StringConstants.Cancel);
+					ConfirmButton cancelButton = new ConfirmButton(StringConstants.Cancel, StringConstants.CONFIRM_CANCEL);
 					cancelButton.addStyleName("link erp-txt-blue");
 					operationLayout.addComponents(cancelButton);
 

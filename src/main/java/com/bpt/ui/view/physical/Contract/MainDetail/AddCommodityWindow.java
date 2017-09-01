@@ -15,23 +15,21 @@ import java.util.regex.Pattern;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.BeanUtils;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 
 import com.bpt.entity.Commodity;
 import com.bpt.entity.CommodityTypicalValue;
 import com.bpt.entity.ContractResourcePrice;
-import com.bpt.entity.ContractResourcePriceAmend;
 import com.bpt.entity.ContractShipmentEvent;
 import com.bpt.entity.Contractresource;
-import com.bpt.entity.ContractresourceAmend;
 import com.bpt.entity.Item;
 import com.bpt.entity.ItemGroup;
 import com.bpt.entity.Port;
 import com.bpt.entity.PriceIndex;
 import com.bpt.entity.ResourceComponent;
 import com.bpt.entity.ResourcePriceQp;
-import com.bpt.entity.ResourcePriceQpAmend;
 import com.bpt.service.CommodityService;
 import com.bpt.service.CommodityTypicalValueService;
 import com.bpt.service.ContractResourcePriceAmendService;
@@ -45,7 +43,7 @@ import com.bpt.service.PriceIndexService;
 import com.bpt.service.ResourceComponentService;
 import com.bpt.service.ResourcePriceQPService;
 import com.bpt.service.ResourcePriceQpAmendService;
-import com.bpt.ui.component.MessageBox;
+import com.bpt.ui.component.ConfirmButton;
 import com.bpt.ui.view.physical.Contract.ContractDetail;
 import com.bpt.util.NotificationUtil;
 import com.bpt.util.NumberUtils;
@@ -1119,10 +1117,9 @@ public class AddCommodityWindow extends Window {
 				editButton.setStyleName("link");
 				operationLayout.addComponents(editButton);
 				// 首款价table的delete按钮
-				Button deleteButton = new Button(StringConstants.DELETE);
+				ConfirmButton deleteButton = new ConfirmButton(StringConstants.DELETE, StringConstants.CONFIRM_DELETE);
 				deleteButton.addClickListener(e -> {
-					UI.getCurrent().addWindow(buildDeleteProvisionalPriceMessageBox(elementData));
-
+					deleteProvisionalPrice(elementData);
 				});
 
 				deleteButton.setStyleName("link");
@@ -1215,9 +1212,9 @@ public class AddCommodityWindow extends Window {
 				editButton.setStyleName("link");
 				operationLayout.addComponents(editButton);
 				// 尾款价table的delete按钮
-				Button deleteButton = new Button(StringConstants.DELETE);
+				ConfirmButton deleteButton = new ConfirmButton(StringConstants.DELETE,StringConstants.CONFIRM_DELETE);
 				deleteButton.addClickListener(e -> {
-					UI.getCurrent().addWindow(buildDeleteFinalPriceMessageBox(elementData));
+					deleteFinalPrice(elementData);
 				});
 
 				deleteButton.setStyleName("link");
@@ -1338,20 +1335,7 @@ public class AddCommodityWindow extends Window {
 		return temp;
 	}
 
-	public MessageBox buildDeleteFinalPriceMessageBox(ContractResourcePrice elementData) {
-		// 尾款价消息删除提示框
-		MessageBox box = new MessageBox();
-		box.setBtnDeleteIcon();
-		box.setInfo("Are you sure you want to delete？");
-		box.setYesBtnEvent(e -> {
-			box.close();
-			deleteFinalPrice(elementData);
-		});
-		box.setNoBtnEvent(e -> {
-			box.close();
-		});
-		return box;
-	}
+
 
 	public void deleteFinalPrice(ContractResourcePrice elementData) {
 		resourceItem.remove(elementData);
@@ -1374,20 +1358,7 @@ public class AddCommodityWindow extends Window {
 		// resourceItem.addContractResourcePrice(finalPriceContainer.getItemIds());
 	}
 
-	public MessageBox buildDeleteProvisionalPriceMessageBox(ContractResourcePrice elementData) {
-		// 首款价消息删除提示框
-		MessageBox box = new MessageBox();
-		box.setBtnDeleteIcon();
-		box.setInfo("Are you sure you want to delete？");
-		box.setYesBtnEvent(e -> {
-			box.close();
-			deleteProvisionalPrice(elementData);
-		});
-		box.setNoBtnEvent(e -> {
-			box.close();
-		});
-		return box;
-	}
+
 
 	public void deleteProvisionalPrice(ContractResourcePrice elementData) {
 		resourceItem.remove(elementData);

@@ -10,6 +10,7 @@ import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
 
 import com.bpt.entity.User;
+import com.bpt.ui.component.ConfirmButton;
 import com.bpt.ui.view.home.HomeView;
 import com.constant.StringConstants;
 import com.vaadin.server.VaadinSession;
@@ -30,7 +31,7 @@ public class ApproveOperation extends CustomComponent {
 	private TaskService taskService;
 	private TextArea memoTextField;
 	private Button agreeBtn;
-	private Button rejectBtn;
+	private ConfirmButton rejectBtn;
 	private Task task;
 
 	public ApproveOperation(Task task) {
@@ -86,17 +87,17 @@ public class ApproveOperation extends CustomComponent {
 		HorizontalLayout btnLayout = new HorizontalLayout();
 		btnLayout.addStyleName("erp-componentAutoWidth txt-center");
 		btnLayout.setWidth("100%");
-		mainLayout.addComponents(memoLabel,memoTextField,btnLayout);
+		mainLayout.addComponents(memoLabel, memoTextField, btnLayout);
 
 		agreeBtn = new Button(StringConstants.Agree);
 		agreeBtn.addStyleName("erp-btn erp-primary erp-mr-5");
 		btnLayout.addComponent(agreeBtn);
 
-		rejectBtn = new Button(StringConstants.Reject);
+		rejectBtn = new ConfirmButton(StringConstants.Reject, StringConstants.CONFIRM_REJECT);
 		rejectBtn.addStyleName("erp-btn erp-secondary");
 		btnLayout.addComponent(rejectBtn);
 	}
-	
+
 	private User getCurrentUser() {
 		return (User) VaadinSession.getCurrent().getAttribute(User.class.getName());
 	}

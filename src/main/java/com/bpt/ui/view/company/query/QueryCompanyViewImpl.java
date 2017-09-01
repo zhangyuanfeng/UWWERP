@@ -306,11 +306,7 @@ public class QueryCompanyViewImpl extends CustomComponent implements BaseView, Q
 	 */
 	private void initEvent() {
 			// 搜索
-		search.addClickListener(e -> {
-/*
- * 			2017-02-20 BE-46
- * 			buttonSearch();
-*/			
+		search.addClickListener(e -> {		
 			search();
 		});
 

@@ -11,6 +11,8 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import com.bpt.util.NotificationUtil;
+import com.bpt.util.NumberUtils;
+
 import javax.annotation.PostConstruct;
 import org.activiti.engine.FormService;
 import org.activiti.engine.RepositoryService;
@@ -40,7 +42,6 @@ import com.bpt.entity.PriceIndex;
 import com.bpt.entity.ResourceComponent;
 import com.bpt.entity.User;
 import com.bpt.service.CommodityTypicalValueService;
-import com.bpt.service.CompanyDepartmentService;
 import com.bpt.service.CompanyService;
 import com.bpt.service.CompanyTeamService;
 import com.bpt.service.ContractEventFileService;
@@ -53,15 +54,12 @@ import com.bpt.service.PriceIndexService;
 import com.bpt.service.ResourceComponentService;
 import com.bpt.service.UserMemeberService;
 import com.bpt.service.UserService;
-import com.bpt.ui.component.MessageBox;
+import com.bpt.ui.component.ConfirmButton;
 import com.bpt.ui.view.physical.Contract.ContractDetail;
-import com.bpt.ui.view.physical.Contract.ContractView;
 import com.bpt.ui.view.physical.intention.IntentionView;
 import com.bpt.util.ERPPanel;
 import com.bpt.util.FormatUtil;
 import com.bpt.util.FtpFileReceiver;
-import com.bpt.util.NotificationUtil;
-import com.bpt.util.NumberUtils;
 import com.bpt.util.StringUtils;
 import com.constant.ItemConstants;
 import com.constant.StringConstants;
@@ -70,12 +68,10 @@ import com.vaadin.server.FileDownloader;
 import com.vaadin.server.FontAwesome;
 import com.vaadin.server.StreamResource;
 import com.vaadin.server.VaadinSession;
-import com.vaadin.spring.annotation.UIScope;
 import com.vaadin.ui.AbstractSelect.ItemCaptionMode;
 import com.vaadin.ui.Table.ColumnGenerator;
 import com.vaadin.ui.Upload.SucceededEvent;
 import com.vaadin.ui.Upload.SucceededListener;
-import com.vaadin.ui.Alignment;
 import com.vaadin.ui.Button;
 import com.vaadin.ui.ComboBox;
 import com.vaadin.ui.CustomComponent;
@@ -137,9 +133,9 @@ public class IntentionDetailView extends CustomComponent {
 	private Label profitCenterLabel;
 	private Button submitBtn;
 	private Button postBtn;
-	private Button cancelBtn;
-	private Button deleteBtn;
-	private Button cancelPost;
+	private ConfirmButton cancelBtn;
+	private ConfirmButton deleteBtn;
+	private ConfirmButton cancelPost;
 	private HorizontalLayout commodityLayout;
 	private GridLayout infoGrid;
 	private VerticalLayout fileLayout;
@@ -177,7 +173,6 @@ public class IntentionDetailView extends CustomComponent {
 
 	private Label paymentTermLLabel;
 	private Label offerDateLLabel;
-	private Label offerTypeLLabel;
 	private ComboBox paymentTermBox;
 	private TextField statusValue;
 	private DateField offerConfirmDateField;
@@ -268,7 +263,28 @@ public class IntentionDetailView extends CustomComponent {
 		});
 
 		cancelPost.addClickListener(e -> {
-			OfferPostCancelMessagBox();
+			List<Task> taskList = taskService.createTaskQuery().processVariableValueEquals("eventType", "Contract")
+					.processVariableValueEquals("eventId", new Integer(contract.getId()).toString()).list();
+			boolean cancelPostFlag = true;
+			for (Task task : taskList) {
+				if (task.getName().equalsIgnoreCase("Team Leader Approve")) {
+					runtimeService.messageEventReceived("cancelMessage", task.getExecutionId());
+				} else {
+					cancelPostFlag = false;
+				}
+			}
+			if (cancelPostFlag) {
+				ContractStatus cs = new ContractStatus();
+				cs.setId(ItemConstants.CONTRACT_STATUS_IntentionDraft);
+				contract.setStatusId(cs);
+				contractService.save(contract);
+
+				UI.getCurrent().getNavigator().navigateTo(IntentionView.INTENTION_VIEW);
+				IntentionView view = (IntentionView) UI.getCurrent().getNavigator().getCurrentView();
+				view.refresh();
+			} else {
+				NotificationUtil.error("Team Leader has approval this offer. Can't cancel the approval loop.");
+			}
 		});
 
 		// 审批
@@ -402,10 +418,10 @@ public class IntentionDetailView extends CustomComponent {
 		generateBtn = new Button(StringConstants.Generate_Contract);
 		generateBtn.addStyleName("erp-btn erp-dark");
 
-		deleteBtn = new Button(StringConstants.DELETE);
+		deleteBtn = new ConfirmButton(StringConstants.DELETE, StringConstants.CONFIRM_DELETE);
 		deleteBtn.addStyleName("erp-btn erp-primary");
 
-		cancelPost = new Button(StringConstants.Cancel_Post);
+		cancelPost = new ConfirmButton(StringConstants.Cancel_Post, StringConstants.CONFIRM_CANCEL);
 		cancelPost.addStyleName("erp-btn erp-primary");
 
 		// 提交
@@ -413,7 +429,7 @@ public class IntentionDetailView extends CustomComponent {
 		submitBtn.addStyleName("erp-btn erp-primary");
 
 		// 取消
-		cancelBtn = new Button(StringConstants.Cancel);
+		cancelBtn = new ConfirmButton(StringConstants.Cancel, StringConstants.CONFIRM_CANCEL);
 		cancelBtn.addStyleName("erp-btn erp-primary");
 
 		revokeBtn = new Button(StringConstants.REVOKE);
@@ -1181,12 +1197,13 @@ public class IntentionDetailView extends CustomComponent {
 				// 按钮组
 				// Clone按钮
 				if (contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_IntentionDraft) {
-					Button btnClone = new Button(StringConstants.Clone);
+					ConfirmButton btnClone = new ConfirmButton(StringConstants.Clone, StringConstants.CONFIRM_CLONE);
 					commodityPanel.addHeaderBtns(btnClone);
 					btnClone.addStyleName("erp-btn erp-primary");
 					// Clone按钮的点击事件、
 					btnClone.addClickListener(e -> {
-						UI.getCurrent().addWindow(buildSaveMessageBox(resourceItem));
+						cloneResource(resourceItem);
+						NotificationUtil.success("Cloning success!");
 					});
 				}
 				// confirm状态的意向，编辑和删除按钮不可见
@@ -1204,13 +1221,13 @@ public class IntentionDetailView extends CustomComponent {
 						UI.getCurrent().addWindow(addIntentionCommodityWindow);
 					});
 					// 删除按钮
-					Button commDel = new Button(StringConstants.DELETE);
+					ConfirmButton commDel = new ConfirmButton(StringConstants.DELETE, StringConstants.CONFIRM_DELETE);
 					commDel.addStyleName("erp-btn erp-primary");
 					commodityPanel.addHeaderBtns(commDel);
 
 					// 资源删除
 					commDel.addClickListener(e -> {
-						UI.getCurrent().addWindow(buildDeleteMessageBox(resourceItem));
+						delete(resourceItem);
 					});
 
 				}
@@ -1361,10 +1378,9 @@ public class IntentionDetailView extends CustomComponent {
 				fileDownloader.extend(downloadButton);
 
 				// Delete Button
-				Button deleteBtn = new Button(FontAwesome.TRASH_O);
+				ConfirmButton deleteBtn = new ConfirmButton(FontAwesome.TRASH_O, StringConstants.CONFIRM_DELETE);
 				deleteBtn.addClickListener(e -> {
-					// 删除的弹窗
-					UI.getCurrent().addWindow(buildDeleteFileMessageBox(contractEventFile, ftpSource, table));
+					deleteFile(contractEventFile, ftpSource, table);
 				});
 				operationLayout.addComponents(downloadButton, deleteBtn);
 
@@ -1456,53 +1472,6 @@ public class IntentionDetailView extends CustomComponent {
 
 	}
 
-	public MessageBox buildDeleteMessageBox(Contractresource resourceItem) {
-		// 消息删除提示框
-		MessageBox box = new MessageBox();
-		box.setBtnDeleteIcon();
-		box.setInfo("Are you sure you want to delete？");
-		box.setYesBtnEvent(e -> {
-			box.close();
-			delete(resourceItem);
-		});
-		box.setNoBtnEvent(e -> {
-			box.close();
-		});
-		return box;
-	}
-
-	public MessageBox buildSaveMessageBox(Contractresource resourceItem) {
-		// 消息保存提示框
-		MessageBox box = new MessageBox();
-		box.setBtnConfirmIcon();
-		box.setInfo("Are you sure you want to clone the current offer？");
-		box.setYesBtnEvent(e -> {
-			cloneResource(resourceItem);
-			box.close();
-			NotificationUtil.success("Cloning success!");
-		});
-		box.setNoBtnEvent(e -> {
-			box.close();
-		});
-		return box;
-	}
-
-	// 删除上传文件提示框
-	public MessageBox buildDeleteFileMessageBox(ContractEventFile contractEventFile, FtpSource ftpSource, Table table) {
-		MessageBox box = new MessageBox();
-		box.setBtnDeleteIcon();
-		box.setInfo("Are you sure you want to delete ？");
-		box.setYesBtnEvent(e -> {
-			box.close();
-			deleteFile(contractEventFile, ftpSource, table);
-		});
-		box.setNoBtnEvent(e -> {
-			box.close();
-		});
-		return box;
-
-	}
-
 	// 克隆资源
 	private void cloneResource(Contractresource resourceItem) {
 		// 查询出当前资源
@@ -1550,45 +1519,6 @@ public class IntentionDetailView extends CustomComponent {
 
 		return true;
 
-	}
-
-	public void OfferPostCancelMessagBox() {
-		// 消息提示框
-		MessageBox box = new MessageBox();
-		box.setBtnConfirmIcon();
-		box.setInfo("Do You Want to Cancel the Apporval Loop of this Offer?");
-		box.setYesBtnEvent(e -> {
-			// 保存的提示确认框
-			box.close();
-
-			List<Task> taskList = taskService.createTaskQuery().processVariableValueEquals("eventType", "Contract")
-					.processVariableValueEquals("eventId", new Integer(contract.getId()).toString()).list();
-			boolean cancelPostFlag = true;
-			for (Task task : taskList) {
-				if (task.getName().equalsIgnoreCase("Team Leader Approve")) {
-					runtimeService.messageEventReceived("cancelMessage", task.getExecutionId());
-				} else {
-					cancelPostFlag = false;
-				}
-			}
-			if (cancelPostFlag) {
-				ContractStatus cs = new ContractStatus();
-				cs.setId(ItemConstants.CONTRACT_STATUS_IntentionDraft);
-				contract.setStatusId(cs);
-				contractService.save(contract);
-
-				UI.getCurrent().getNavigator().navigateTo(IntentionView.INTENTION_VIEW);
-				IntentionView view = (IntentionView) UI.getCurrent().getNavigator().getCurrentView();
-				view.refresh();
-			} else {
-				NotificationUtil.error("Team Leader has approval this offer. Can't cancel the approval loop.");
-			}
-
-		});
-		box.setNoBtnEvent(e -> {
-			box.close();
-		});
-		UI.getCurrent().addWindow(box);
 	}
 	
 	private void updateCounterPartyResource(Contractresource resourceItem){
