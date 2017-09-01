@@ -7,8 +7,10 @@ import java.text.SimpleDateFormat;
 import java.util.Calendar;
 import java.util.Date;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.Vector;
 import javax.annotation.PostConstruct;
 import org.activiti.engine.FormService;
@@ -18,8 +20,11 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
+
+import com.bpt.configure.FtpSource;
 import com.bpt.entity.Company;
 import com.bpt.entity.Contract;
+import com.bpt.entity.ContractEventFile;
 import com.bpt.entity.Item;
 import com.bpt.entity.ItemGroup;
 import com.bpt.entity.LcResourceHistMapping;
@@ -29,16 +34,19 @@ import com.bpt.entity.LetterofcreditHist;
 import com.bpt.entity.Place;
 import com.bpt.entity.User;
 import com.bpt.service.CompanyService;
+import com.bpt.service.ContractEventFileService;
 import com.bpt.service.ItemService;
 import com.bpt.service.LCResourceHistService;
 import com.bpt.service.LCResourceService;
 import com.bpt.service.LCService;
 import com.bpt.service.LetterofcreditHistoryService;
 import com.bpt.service.PlaceService;
+import com.bpt.ui.component.MessageBox;
 import com.bpt.ui.view.physical.Contract.BrowContractDetailWindow;
 import com.bpt.ui.view.physical.Contract.LC.AddLC;
 import com.bpt.ui.view.physical.Contract.LC.AddLCDetailWindow;
 import com.bpt.ui.view.physical.Contract.LC.LCRefresh;
+import com.bpt.util.FtpFileReceiver;
 import com.bpt.util.NotificationUtil;
 import com.bpt.util.NumberUtils;
 import com.bpt.util.StringUtils;
@@ -48,6 +56,9 @@ import com.vaadin.data.Validator.InvalidValueException;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.data.validator.RegexpValidator;
 import com.vaadin.data.validator.StringLengthValidator;
+import com.vaadin.server.FileDownloader;
+import com.vaadin.server.FontAwesome;
+import com.vaadin.server.StreamResource;
 import com.vaadin.server.VaadinSession;
 import com.vaadin.ui.Alignment;
 import com.vaadin.ui.Button;
@@ -60,10 +71,13 @@ import com.vaadin.ui.OptionGroup;
 import com.vaadin.ui.Table;
 import com.vaadin.ui.TextField;
 import com.vaadin.ui.UI;
+import com.vaadin.ui.Upload;
 import com.vaadin.ui.VerticalLayout;
 import com.vaadin.ui.Window;
 import com.vaadin.ui.AbstractSelect.ItemCaptionMode;
 import com.vaadin.ui.Table.ColumnGenerator;
+import com.vaadin.ui.Upload.SucceededEvent;
+import com.vaadin.ui.Upload.SucceededListener;
 
 @SuppressWarnings("serial")
 @Component
@@ -119,6 +133,14 @@ public class LCAmendWindow extends Window implements AddLC {
 	private Letterofcredit lc;
 	private List<LcResourceMapping> LcResourceMappingList;
 
+	/* 文件上传 */
+	private BeanItemContainer<ContractEventFile> contractEventFileContainer;
+	private Upload upload;
+	private FtpFileReceiver receiver;
+	private FtpSource ftpSource;
+	private Table fileTable;
+	private Set<ContractEventFile> contractEventFileList = new HashSet<ContractEventFile>();
+
 	@Autowired
 	private ItemService itemService;
 	@Autowired
@@ -135,6 +157,8 @@ public class LCAmendWindow extends Window implements AddLC {
 	private LCResourceHistService lcResourceHistService;
 	@Autowired
 	private ApplicationContext context;
+	@Autowired
+	private ContractEventFileService contractEventFileService;
 
 	private LCRefresh lcRefresh;
 
@@ -199,9 +223,145 @@ public class LCAmendWindow extends Window implements AddLC {
 		// 信用证银行信息编辑布局
 		VerticalLayout financeLayout = buildFince();
 		mainLayout.addComponent(financeLayout);
+
+		// 附件表格布局
+		VerticalLayout fileTable = buildFileTable();
+		mainLayout.addComponents(fileTable);
+
 		// 提交按钮
 		HorizontalLayout actionLayout = buildBtn();
 		mainLayout.addComponent(actionLayout);
+	}
+
+	private VerticalLayout buildFileTable() {
+
+		VerticalLayout filelayout = new VerticalLayout();
+
+		Label attachLabel = new Label(StringConstants.Attachment_upload);
+
+		receiver = new FtpFileReceiver();
+		upload = new Upload(null, receiver);
+		upload.addStyleName("erp-primary");
+
+		fileTable = new Table();
+		fileTable.addStyleName("erp-table erp-table-striped");
+		fileTable.setWidth("100%");
+
+		contractEventFileContainer = new BeanItemContainer<ContractEventFile>(ContractEventFile.class);
+		fileTable.setContainerDataSource(contractEventFileContainer);
+		fileTable.setColumnHeader("fileName", StringConstants.FILE_NAME);
+		fileTable.setColumnHeader("attachmentType", StringConstants.Attachment_Type);
+		fileTable.setColumnHeader("upLoadUser", StringConstants.UpLoad_User);
+		fileTable.setColumnHeader("uploadTime", StringConstants.File_Upload_Time);
+		fileTable.setColumnHeader("action", StringConstants.ACTION);
+
+		// 附件类型
+		fileTable.addGeneratedColumn("attachmentType", new ColumnGenerator() {
+			@Override
+			public Object generateCell(Table source, Object itemId, Object columnId) {
+				ContractEventFile contractEventFile = (ContractEventFile) itemId;
+				return new Label(contractEventFile.getAttachmentType().getName());
+
+			}
+		});
+		fileTable.addGeneratedColumn("upLoadUser", new ColumnGenerator() {
+			@Override
+			public Object generateCell(Table source, Object itemId, Object columnId) {
+				ContractEventFile contractEventFile = (ContractEventFile) itemId;
+				if (contractEventFile.getUpLoadUser() == null)
+					return null;
+				return new Label(contractEventFile.getUpLoadUser().getUserid());
+			}
+		});
+
+		fileTable.addGeneratedColumn("action", new ColumnGenerator() {
+			@Override
+			public Object generateCell(final Table source, final Object itemId, Object columnId) {
+				ContractEventFile contractEventFile = (ContractEventFile) itemId;
+				HorizontalLayout operationLayout = new HorizontalLayout();
+				// Download Button
+				Button downloadButton = new Button(FontAwesome.DOWNLOAD);
+				String oldname = contractEventFile.getFileName();
+				String newName = contractEventFile.getFileLocation();
+				FileDownloader fileDownloader = new FileDownloader(
+						new StreamResource(context.getBean(FtpSource.class, newName), oldname));
+				fileDownloader.extend(downloadButton);
+
+				// Delete Button
+				Button deleteBtn = new Button(FontAwesome.TRASH_O);
+				deleteBtn.addClickListener(e -> {
+					// 删除的弹窗
+					UI.getCurrent().addWindow(buildDeleteFileMessageBox(contractEventFile));
+				});
+				operationLayout.addComponents(downloadButton, deleteBtn);
+
+				return operationLayout;
+			}
+		});
+		fileTable.setPageLength(5);
+		fileTable.setVisibleColumns("fileName", "attachmentType", "upLoadUser", "uploadTime", "action");
+
+		filelayout.addComponents(attachLabel, upload, fileTable);
+		// 附件类型
+		Item typeItem = itemService.findById(ItemConstants.ITEM_LC_SWIFT);
+
+		// 点击上传
+		ftpSource = context.getBean(FtpSource.class, receiver);
+		upload.addSucceededListener(new SucceededListener() {
+			@Override
+			public void uploadSucceeded(SucceededEvent event) {
+
+				// create object
+				ContractEventFile contractEventFile = new ContractEventFile();
+				contractEventFile.setFileName(receiver.getOldName());
+				contractEventFile.setFileLocation(receiver.getNewName());
+				contractEventFile.setUploadTime(new Date());
+				contractEventFile.setEventLinkType("LC");
+				contractEventFile.setUpLoadUser(getCurrentUser());
+				contractEventFile.setAttachmentType(typeItem);
+				if (!contractEventFile.getFileName().equals("") && contractEventFile.getFileName() != null) {
+					ftpSource.uploadFileFtp();
+					contractEventFileList.add(contractEventFile);
+					contractEventFileContainer.removeAllItems();
+					contractEventFileContainer.addAll(contractEventFileList);
+				} else {
+					NotificationUtil.error("Please select the correct file upload ");
+				}
+			}
+		});
+		return filelayout;
+
+	}
+
+	public MessageBox buildDeleteFileMessageBox(ContractEventFile contractEventFile) {
+		MessageBox box = new MessageBox();
+		box.setBtnDeleteIcon();
+		box.setInfo("Are you sure you want to delete ？");
+		box.setYesBtnEvent(e -> {
+			box.close();
+			deleteFile(contractEventFile);
+		});
+		box.setNoBtnEvent(e -> {
+			box.close();
+		});
+		return box;
+	}
+
+	private void deleteFile(ContractEventFile contractEventFile) {
+		if (contractEventFile.getId() == null) {
+			// Delete this file from FTP
+			ftpSource.deleteFileFtp(contractEventFile.getFileLocation());
+		} else {
+			// Delete this file from FTP
+			ftpSource.deleteFileFtp(contractEventFile.getFileLocation());
+			// Delete this file from DB
+			contractEventFileService.delete(contractEventFile);
+		}
+		contractEventFileList.remove(contractEventFile);
+		contractEventFileContainer.removeAllItems();
+		contractEventFileContainer.addAll(contractEventFileList);
+		table.setPageLength(table.getItemIds().size());
+
 	}
 
 	public void initEvent() {
@@ -532,14 +692,14 @@ public class LCAmendWindow extends Window implements AddLC {
 				submit.setEnabled(false);
 				return;
 			}
-			
+
 			submit.setEnabled(false);
 
 			LetterofcreditHist lchistory = new LetterofcreditHist();
 			lchistory.paste(lc);
 			int version = lcHistoryService.countBySourceId(lc.getId());
 			lchistory.setVersion(version + 1);
-			// Amend no			
+			// Amend no
 			lchistory.setAmendNo(lcAmendNoValue.getValue());
 			lchistory = lcHistoryService.save(lchistory);
 
@@ -600,7 +760,7 @@ public class LCAmendWindow extends Window implements AddLC {
 			lc.setPresentation((String) PresentationValue.getValue());
 			lc.setPresentationBasis((Item) PresentationBasisValue.getValue());
 			lc.setPartialShipmentAllowed((String) PartialShipmentAllowedValue.getValue());
-			lc.setTranshipmentAllowed((String) TranshipmentAllowedValue.getValue());			
+			lc.setTranshipmentAllowed((String) TranshipmentAllowedValue.getValue());
 			lc.setLcAmountCalculation(LCAmountCalculationValue.getValue());
 			if (!AnnualInterestRateValue.getValue().isEmpty())
 				lc.setAnnualInterestRate(new BigDecimal(AnnualInterestRateValue.getValue()));
@@ -686,7 +846,6 @@ public class LCAmendWindow extends Window implements AddLC {
 				LatestShipmentDateValue.setValue(first);
 			}
 		}
-				
 
 		DecimalFormat format = new DecimalFormat("#.00");
 		String sMoney = format.format(totalAmount);
@@ -784,6 +943,19 @@ public class LCAmendWindow extends Window implements AddLC {
 			NotificationUtil.error("L/C has been in Amend State, no operation.");
 			submit.setEnabled(false);
 		}
+
+		// 附件
+		List<ContractEventFile> contractEventFileListt = contractEventFileService
+				.findByEventLinkTypeAndEventLinkId("LC", lc.getId());
+
+		contractEventFileList.clear();
+		for (ContractEventFile contractEventFile : contractEventFileListt) {
+			contractEventFileList.add(contractEventFile);
+		}
+
+		contractEventFileContainer.removeAllItems();
+		contractEventFileContainer.addAll(contractEventFileListt);
+
 	}
 
 	private GridLayout buildGridDown() {
@@ -1237,8 +1409,8 @@ public class LCAmendWindow extends Window implements AddLC {
 				StringBuffer sb = new StringBuffer();
 				sb.append(NumberUtils.bigDecimalToString(elementData.getQunatity()));
 				if (elementData.getPositiveTolerance() != null)
-					sb.append(" ").append("+").append(NumberUtils.bigDecimalToString(elementData.getPositiveTolerance()))
-							.append("%");
+					sb.append(" ").append("+")
+							.append(NumberUtils.bigDecimalToString(elementData.getPositiveTolerance())).append("%");
 				if (elementData.getNegativeTolerance() != null)
 					sb.append(elementData.getPositiveTolerance() == null ? " " : "/").append("-")
 							.append(NumberUtils.bigDecimalToString(elementData.getNegativeTolerance())).append("%");
