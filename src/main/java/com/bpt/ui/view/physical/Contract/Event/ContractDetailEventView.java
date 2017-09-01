@@ -6,6 +6,8 @@ import java.util.List;
 
 import javax.annotation.PostConstruct;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 import org.springframework.stereotype.Component;
@@ -65,6 +67,7 @@ public class ContractDetailEventView extends CustomComponent implements Contract
 
 	private List<ContractShipmentEvent> list = new ArrayList<>();
 
+	private final Logger logger = LoggerFactory.getLogger(ContractDetailEventView.class);
 	@PostConstruct
 	private void init() {
 		initUI();
@@ -326,7 +329,7 @@ public class ContractDetailEventView extends CustomComponent implements Contract
 	public void initDate(Contract contract) {
 		this.contract = contract;
 		panel.setHeader("Contract Reference: " + contract.getContractId());
-		System.out.println("init"+container.size());
+		logger.debug("init"+container.size());
 		
 		// 更新Event列表
 		updateTable();
@@ -343,7 +346,7 @@ public class ContractDetailEventView extends CustomComponent implements Contract
 
 	@Override
 	public void refresh() {
-		System.out.println("refresh"+container.size());
+		logger.debug("refresh"+container.size());
 		updateTable();
 	}
 	// ZCX 修改出口合同Event显示列表。 关于 Vessel Nomination 和 Vessel Movement 两种状态的 Event 直接显示 资源 对应的进口合同资源的 Event

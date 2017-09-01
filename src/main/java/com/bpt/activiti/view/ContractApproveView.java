@@ -460,9 +460,20 @@ public class ContractApproveView extends CustomComponent {
 		contractEventFileContainer = new BeanItemContainer<ContractEventFile>(ContractEventFile.class);
 		table.setContainerDataSource(contractEventFileContainer);
 		table.setColumnHeader("fileName", StringConstants.FILE_NAME);
+		table.setColumnHeader("status", StringConstants.STATUS);
 		table.setColumnHeader("action", StringConstants.ACTION);
 
 		table.setWidth("100%");
+		
+		table.addGeneratedColumn("status", new ColumnGenerator() {
+			@Override
+			public Object generateCell(final Table source, final Object itemId, Object columnId) {
+				ContractEventFile contractEventFile = (ContractEventFile) itemId;
+				if(contractEventFile.getStatus()!=null)
+					return new Label(contractEventFile.getStatus().getName());
+				return null;
+			}
+		});
 
 		table.addGeneratedColumn("action", new ColumnGenerator() {
 			@Override
@@ -482,7 +493,7 @@ public class ContractApproveView extends CustomComponent {
 			}
 		});
 
-		table.setVisibleColumns("fileName", "action");
+		table.setVisibleColumns("fileName", "status", "action");
 
 		rightlayout.addComponents(filename, table);
 

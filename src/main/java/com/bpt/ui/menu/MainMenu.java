@@ -4,6 +4,9 @@ import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.InputStream;
 import java.util.List;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 import org.springframework.context.annotation.Scope;
@@ -71,6 +74,8 @@ public final class MainMenu extends CustomComponent {
 	private ChildMenuItemButton selectedChildMenuItem;
 
 	private UserMemeberService userMemeberService;
+	
+	private final Logger logger = LoggerFactory.getLogger(MainMenu.class);
 
 	public MainMenu(@Autowired ApplicationContext context) {
 		this.context = context;
@@ -87,7 +92,9 @@ public final class MainMenu extends CustomComponent {
 		}else{
 			setStyleName("erp-sidebar");
 		}
-		System.out.println(ftpConfiguration.getStage());
+		
+		logger.info(ftpConfiguration.getStage());
+		
 		setSizeUndefined();
 		// 为菜单页添加内容
 		setCompositionRoot(buildMenuContent());

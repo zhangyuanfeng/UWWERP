@@ -7,7 +7,6 @@ import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 
 import javax.annotation.PostConstruct;
@@ -19,17 +18,14 @@ import org.tepi.filtertable.paged.PagedFilterTable;
 
 import com.bpt.entity.Contract;
 import com.bpt.service.ContractService;
-import com.bpt.service.ContractStatusService;
 import com.bpt.service.ReportService;
 import com.bpt.ui.view.BaseView;
 import com.bpt.ui.view.physical.Contract.ContractDetail;
-import com.bpt.ui.view.physical.Contract.MainDetail.respondrequest.ContractRespond;
 import com.bpt.ui.view.physical.intention.IntentionDetail;
 import com.bpt.ui.view.report.ReportView;
 import com.bpt.ui.view.report.export.TableExport;
 import com.constant.StringConstants;
 import com.vaadin.data.Container;
-import com.vaadin.data.Item;
 import com.vaadin.data.util.IndexedContainer;
 import com.vaadin.event.ItemClickEvent;
 import com.vaadin.event.ItemClickEvent.ItemClickListener;
@@ -45,11 +41,9 @@ import com.vaadin.ui.Button;
 import com.vaadin.ui.Component;
 import com.vaadin.ui.CustomComponent;
 import com.vaadin.ui.HorizontalLayout;
-import com.vaadin.ui.TabSheet;
 import com.vaadin.ui.UI;
 import com.vaadin.ui.VerticalLayout;
 import com.vaadin.ui.CustomTable.RowHeaderMode;
-import com.vaadin.ui.themes.Reindeer;
 
 @SuppressWarnings("serial")
 @UIScope
@@ -87,7 +81,6 @@ public class OfferView extends CustomComponent implements BaseView {
 		// 查询处理数据
 		ProcessingData(StringConstants.Offer_Report_Query);
 
-		setLocale(new Locale("ENGLISH"));
 		VerticalLayout mainLayout = new VerticalLayout();
 		mainLayout.setMargin(new MarginInfo(true, false, false, false));
 		mainLayout.setSizeFull();

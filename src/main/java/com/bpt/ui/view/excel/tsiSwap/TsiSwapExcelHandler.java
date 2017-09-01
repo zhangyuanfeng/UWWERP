@@ -23,6 +23,8 @@ import org.apache.poi.ss.usermodel.Row;
 import org.apache.poi.ss.usermodel.Sheet;
 import org.apache.poi.ss.usermodel.Workbook;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
@@ -34,8 +36,9 @@ import com.bpt.util.FtpFileReceiver;
 import com.bpt.util.NumberUtils;
 import com.bpt.util.StringUtils;
 
-@Component
-@Scope("prototype")
+//因为名称冲突暂且去掉
+//@Component
+//@Scope("prototype")
 public class TsiSwapExcelHandler {
 
 	@Autowired
@@ -48,6 +51,7 @@ public class TsiSwapExcelHandler {
 	private int COLUMN_ROW_NUM = -1;
 	// 数据的第一行
 	private int DATA_ROW_NUM = -1;
+	private final Logger logger = LoggerFactory.getLogger(TsiSwapExcelHandler.class);
 
 	/**
 	 * 解析Excel文件，并返回Transaction集合， 支持的文件格式包括：xls、xlsx。
@@ -84,13 +88,13 @@ public class TsiSwapExcelHandler {
 						// 将生成的对象添加到集合中
 						marketElementTmps.add(buildTSISwap(columnMap, row));
 					} catch (Exception e) {
-						System.out.println(e);
+						logger.warn(e.toString());
 						continue;
 					}
 				}
 			}
 		} catch (Exception e) {
-			System.out.println(e);
+			logger.warn(e.toString());
 			return marketElementTmps;
 		} finally {
 			// 关闭文档资源
@@ -129,8 +133,7 @@ public class TsiSwapExcelHandler {
 		Map<Integer, HashMap<String, String>> map = new HashMap<Integer, HashMap<String, String>>();
 
 		// 所有的字段信息
-		HashMap<String, HashMap<String, String>> property = bptSettings
-				.getExcelTitlePropertyByClassName("TSISwap");
+		HashMap<String, HashMap<String, String>> property = bptSettings.getExcelTitlePropertyByClassName("TSISwap");
 		HashMap<String, String> title = bptSettings.getExcelTitleMapByClassName("TSISwap");
 
 		// 获取列头所在的行
@@ -198,10 +201,10 @@ public class TsiSwapExcelHandler {
 
 	private TSISwap buildTSISwap(Map<Integer, HashMap<String, String>> columnMap, Row row) {
 		TSISwap marketElement = new TSISwap();
-		
+
 		Map<Integer, HashMap<String, String>> map = new HashMap<Integer, HashMap<String, String>>();
 		map.putAll(columnMap);
-		
+
 		// 解析提示
 		StringBuffer prompt = new StringBuffer();
 
@@ -241,24 +244,26 @@ public class TsiSwapExcelHandler {
 				prompt.append(tmp);
 			}
 		}
-		
-		for (HashMap<String, String> tmp :map.values()) {
+
+		for (HashMap<String, String> tmp : map.values()) {
 			if (tmp.get("isNeed").equals("Y")) {
 				switch (tmp.get("name")) {
 				case "value":
-					prompt.append("The Index Value can not be empty.").append("##");;
+					prompt.append("The Index Value can not be empty.").append("##");
+					;
 					break;
 				case "date":
-					prompt.append("The Date can not be empty.").append("##");;
+					prompt.append("The Date can not be empty.").append("##");
+					;
 					break;
 				default:
 					break;
 				}
 			}
 		}
-		
+
 		marketElement.setResult(prompt.toString());
-		
+
 		return marketElement;
 	}
 

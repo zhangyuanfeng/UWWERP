@@ -11,6 +11,8 @@ import java.util.UUID;
 
 import javax.annotation.PostConstruct;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 import org.springframework.context.annotation.Scope;
@@ -126,6 +128,8 @@ public class VesselNominationCard extends CustomComponent implements ShipSubmitA
 
 	// 当前所在的View，用来调用船刷新方法
 	private VesselNominationView view;
+	
+	private final Logger logger = LoggerFactory.getLogger(VesselNominationCard.class);
 
 	public VesselNominationCard(VesselNominationView view) {
 		this.view = view;
@@ -313,7 +317,7 @@ public class VesselNominationCard extends CustomComponent implements ShipSubmitA
 					contractEventFileList.add(contractEventFile);
 					contractEventFileContainer.removeAllItems();
 					contractEventFileContainer.addAll(contractEventFileList);
-					System.out.println(
+					logger.debug(
 							contractEventFile.getFileName() + "上传成功！更名为:->" + contractEventFile.getFileLocation());
 				} else {
 					NotificationUtil.error("Please select the correct file upload ");

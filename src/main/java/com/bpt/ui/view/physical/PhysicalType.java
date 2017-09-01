@@ -4,6 +4,7 @@ import com.bpt.ui.view.physical.Contract.ContractView;
 import com.bpt.ui.view.physical.Contract.Cost.CostView;
 import com.bpt.ui.view.physical.Contract.Invoice.InvoiceView;
 import com.bpt.ui.view.physical.Contract.LC.LCView;
+import com.bpt.ui.view.physical.Contract.NoticeOfArrival.NoticePaymentArrivalView;
 import com.bpt.ui.view.physical.Contract.Payment.PaymentView;
 import com.bpt.ui.view.physical.Contract.confirmpayment.ConfirmPaymentView;
 import com.bpt.ui.view.physical.Contract.postcontract.PostContractView;
@@ -34,7 +35,8 @@ public enum PhysicalType {
 
 //	CONFIRMPREINSURANCE_VIEW("Confirm Pre-Insurance", ConfirmPreInsuranceView.CONFIRMPREINSURANCE_VIEW, "Confirm Pre-Insurance Book"),
 	INSURANCE_VIEW("Insurance", InsuranceMainView.INSURANCEMAIN_VIEW, "Insurance Book"),
-	AMENDCONTRACT_VIEW("Past Contract", PostContractView.POSTCONTRACT_VIEW, "Past Contract Book");//合同补录功能
+	NOTICEOFARRIVAL_VIEW("NoticeArrival", NoticePaymentArrivalView.NOTICEPAYMENTARRIVAL_VIEW, "Notice Arrival");
+	//AMENDCONTRACT_VIEW("Past Contract", PostContractView.POSTCONTRACT_VIEW, "Past Contract Book");//合同补录功能
 
 	/**
 	 * 模块

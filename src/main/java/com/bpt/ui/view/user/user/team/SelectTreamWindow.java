@@ -10,6 +10,8 @@ import java.util.Set;
 
 import javax.annotation.PostConstruct;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
@@ -65,6 +67,7 @@ public class SelectTreamWindow extends Window {
 	private ItemGroupService itemGroupService;
 	@Autowired
 	private ItemService itemService;
+	private final Logger logger = LoggerFactory.getLogger(SelectTreamWindow.class);
 	
 	public SelectTreamWindow(User user, List<UserMemeber> teamList, List<Item> roleList, AfterSelectTeam after) {
 		this.user = user;
@@ -164,7 +167,7 @@ public class SelectTreamWindow extends Window {
 				after.afterSelected(userMemebers);
 			} catch (Exception se) {
 				NotificationUtil.show("Something is wrong!");
-				 System.out.println(se.getMessage());
+				logger.warn(se.getMessage());
 				submit.setEnabled(true);
 			}
 			

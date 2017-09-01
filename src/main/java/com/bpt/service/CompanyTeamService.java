@@ -85,6 +85,14 @@ public class CompanyTeamService {
 		return teamRepository.findByTeamName(name);
 		
 	}
+	
+	public CompanyTeam findByTeamNameAndDepartmentNameAndCompanyName(String teamname, String dptName, String companyName){
+		return teamRepository.findByTeamNameAndDepartmentNameAndCompanyName(teamname, dptName, companyName);		
+	}
+	
+	public CompanyTeam findByTeamNameAndDepartmentName(String teamname, String dptName){
+		return teamRepository.findByTeamNameAndDepartmentName(teamname, dptName);		
+	}
 
     public CompanyTeam findByName(String name, int companyId){
     	if (StringUtils.isEmpty(name) || companyId == 0) {

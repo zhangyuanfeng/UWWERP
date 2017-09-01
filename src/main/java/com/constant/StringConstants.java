@@ -5,7 +5,7 @@ import java.io.File;
 public class StringConstants {
 	// Account
 	public static final String ACCOUNT = "Account";	
-	
+	public static final String SYSTEM_GENERATED = "System Generated";	
 	//装港
 	public static final String ALL_LOAD= "All Load";
 	public static final String ALL_LOAD_SEPARATOR= "|Load|";
@@ -18,9 +18,14 @@ public class StringConstants {
 	//SGS结算
 	public static final String ALL_DISPORT_SGS = "All Disport SGS";
 	public static final String ALL_DISPORT_SGS_SEPARATOR= "|SGS Results|";
+	
+	public static final String TO_VALID = "To Valid";
+	public static final String TO_INVALID = "To InValid";
 
 	
 	public static final String DELETED = "Delete";
+	
+	public static final String LAT_TIME_VIEW = "Lay Time View";
 
 	public static final String AUTO_GENERATION = "Auto Generation";
 	// 最后LC日期
@@ -56,6 +61,8 @@ public class StringConstants {
 	public static final String DHL_NO = "DHL No";
 	// 状态
 	public static final String STATUS = "Status";
+	
+	public static final String PAYMENT_STATUS = "Payment Status";
 	// 转单编号
 	public static final String BLTRANSFER_REF = "Ref No.";
 	// 付款方法
@@ -180,7 +187,9 @@ public class StringConstants {
 	public static final String CANCEL = "Cancel";
 	public static final String BUSSINESS_TEAM = "Bussiness Team";
 	public static final String PAYMENT_DUE_DATE = "Payment Due Date";
-
+	public static final String NOTICEBY = "Noticed By";
+	public static final String NOTICEDATE = "Noticed Date";
+	
 	// 意向
 	public static final String REVOKE = "Revoke"; // 撤销
 	public static final String FINACE_USER = "Finance User";
@@ -817,7 +826,11 @@ public class StringConstants {
 	public static final String PSU_Purchase_Query = "reportSql" + File.separator + "PSU_Purchase.sql";
 	public static final String PSU_Sales_Query = "reportSql" + File.separator + "PSU_Sales.sql";
 	public static final String PSU_Sales_BuyToSell_Query = "reportSql" + File.separator + "PSU_Sales_BuyToSell.sql";
-
+	public static final String Settlement_IMPORT="reportSql" + File.separator + "Settlement_IMPORT.sql";
+	public static final String Settlement_EXPORT="reportSql" + File.separator + "Settlement_EXPORT.sql";
+	public static final String INVOICE_IMPORT="reportSql" + File.separator + "INVOICE_IMPORT.sql";
+	public static final String INVOICE_EXPORT="reportSql" + File.separator + "INVOICE_EXPORT.sql";
+	
 	public static final String WMT = "WMT";
 	public static final String DMT = "DMT";
 	public static final String WATER = "Moisture";
@@ -859,6 +872,9 @@ public class StringConstants {
 	public static final String Payment_Date = "Payment Date";
 	public static final String Creat_Date = "Creation Date";
 	public static final String Creat_By = "Creat By";
+	
+	public static final String CREATE_USER = "Create User";
+	public static final String UPDATE_USER = "Update User";
 	// ConfirmPaymentView
 	public static final String Confirm_Payment_Book = "Confirm Payment Book";
 	// ConfirmPaymentWindow
@@ -867,6 +883,7 @@ public class StringConstants {
 	public static final String Invoice_Ref = "Invoice Ref";
 	public static final String Invoice_Type = "Invoice Type";
 	public static final String Invoice_Detail = "Invoice Detail";
+	public static final String PAYMENT_DETAIL = "Payment Detail";
 	public static final String Total_Amount = "Total Amount";
 	public static final String Bal_Amount = "Bal. Amount";
 	public static final String Pay_Amount = "Pay Amount";
@@ -1112,7 +1129,10 @@ public class StringConstants {
 	public static final String New_LOI = "New LOI";
 	public static final String LC_Status = "LC Status";
 	public static final String Allocate = "Allocate";
+	public static final String CANCEL_ALLOCATE = "Cancel Allocate";
 	public static final String Copy_Data = "Copy Data";
+	public static final String COPY = "Copy";
+	public static final String PASTE = "Paste";
 	public static final String Unit = "Unit";
 	public static final String Commodity_CN = "Commodity(CN)";
 	public static final String Price_Short_Form = "Price Short Form";
@@ -1276,6 +1296,7 @@ public class StringConstants {
 	public static final String LC_Pending_Update = "LC Pending Update";
 	public static final String LC_Reference = "L/C Reference";
 	public static final String Notice_of_arrival = "Notice of arrival";
+	public static final String Add_New_Arrival = "Add New Arrival";
 	public static final String Make_Payment = "Make Payment";
 	public static final String TR_Mix = "TR Mix";
 	public static final String TR_Expried_Date = "TR Expried Date";
@@ -1466,8 +1487,16 @@ public class StringConstants {
 	
 	public static final String Fund_Received = "Fund Received";
 	
-
-	
 	public static final String Generate_Invoice = "Generate Cost Invoice";
-
+	
+	// TSI-Swap数据
+	public static final int TSI_Swap_Data_Column_Start = 2;
+	public static final int TSI_Swap_Data_Column_End = 6;
+	
+	// 每日期货交易
+	public static final String Trade_Date = "Trade Date";
+	public static final String Trade_Cost = "Trade Cost";
+	public static final String Deposit_Amount = "Deposit Amount";
+	public static final String Derivative_Transaction_Time_Start = "15:00:00";
+	public static final String Derivative_Transaction_Time_End = "15:00:00";
 }

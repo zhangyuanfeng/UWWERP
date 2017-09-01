@@ -126,17 +126,14 @@ public class IntentionDetailView extends CustomComponent {
 	private ComboBox brokerBox;
 	private VerticalLayout mainLayout;
 	private Button editBtn;
-	private ComboBox costCenterBox;
 	private ComboBox profitCenterBox;
 	private BeanItemContainer<CompanyTeam> TeamContainer;
 	private Label intentionRefLabel;
 	private Label roleLLabel;
 	private Label counterpartyLLabel;
 	private Label traderLLabel;
-	private Label operationUserLLabel;
 	private Label brokerLLabel;
 	private Label statusValueLabel;
-	private Label costCenterLabel;
 	private Label profitCenterLabel;
 	private Button submitBtn;
 	private Button postBtn;
@@ -520,76 +517,6 @@ public class IntentionDetailView extends CustomComponent {
 		profitCenterBox.setItemCaptionPropertyId("name");
 		infoGrid.addComponent(profitCenterBox, 5, 1);
 
-		// Cost Center
-		Label costCenter = new Label(StringConstants.Int_BU);
-		costCenter.addStyleName("erp-control-label");
-		infoGrid.addComponent(costCenter, 2, 3);
-		costCenterBox = new ComboBox();
-		costCenterBox.addStyleName("erp-form-control");
-		costCenterBox.setRequired(true);
-		costCenterBox.setRequiredError("Operation Team can not be null.");
-		TeamContainer = new BeanItemContainer<CompanyTeam>(CompanyTeam.class);
-		costCenterBox.setContainerDataSource(TeamContainer);
-		costCenterBox.setItemCaptionMode(ItemCaptionMode.EXPLICIT);
-		infoGrid.addComponent(costCenterBox, 3, 3);
-
-		traderBox.addValueChangeListener(e -> {
-			TeamContainer.removeAllItems();
-
-			if (e.getProperty().getValue() == null) {
-				// costCenterBox.setRequired(false);
-			} else {
-				User user = (User) e.getProperty().getValue();
-
-				List<CompanyTeam> teamList = userMemberService.findTeamByUserAndDepartmentName(user,
-						"Operation Department");
-
-				TeamContainer.removeAllItems();
-				TeamContainer.addAll(teamList);
-
-				// trader所在的组是否为空，为空TeamContainer制空，不为空则判断
-				if (teamList.size() <= 0) {
-					costCenterBox.setValue(null);
-					TeamContainer.removeAllItems();
-				} else {
-					int i = 0;
-					int j = 0;
-					// 遍历trader所在的组，如果Int.
-					// BU的当前值包含在组中，则不作修改，否则制空，同时重新添加traderlist到Int.
-					// BU的container中
-					for (CompanyTeam companyTeam : teamList) {
-						if (costCenterBox.getValue() != null) {
-							CompanyTeam ccompanyTeam = (com.bpt.entity.CompanyTeam) costCenterBox.getValue();
-							if (!companyTeam.getName().equals(ccompanyTeam.getName())) {
-								j++;
-								continue;
-							} else
-								i++;
-						}
-					}
-					// j大于零且i等于零，说名当前Int. BU值没有包含在trader所在的组中，需重新添加
-					if (j > 0 && i == 0) {
-						costCenterBox.setValue(null);
-						TeamContainer.removeAllItems();
-						TeamContainer.addAll(teamList);
-					}
-
-				}
-
-				// 设置标题
-				for (CompanyTeam team : teamList) {
-					String teamNmae = StringUtils.ObjectToString(team.getName());
-					String companyCode = "";
-					if (team.getDepartment() != null && team.getDepartment().getCompany() != null)
-						companyCode = StringUtils.ObjectToString(team.getDepartment().getCompany().getCompanyCode());
-
-					costCenterBox.setItemCaption(team, teamNmae + "(" + companyCode + ")");
-				}
-
-				// costCenterBox.setRequired(true);
-			}
-		});
-
 		// Offer Date
 		Label offerDateLabel = new Label(StringConstants.OFFER_DATE);
 		offerDateLabel.addStyleName("erp-control-label");
@@ -732,13 +659,6 @@ public class IntentionDetailView extends CustomComponent {
 		profitCenterLabel.addStyleName("erp-form-control");
 		infoGrid.addComponent(profitCenter, 2, 1);
 		infoGrid.addComponent(profitCenterLabel, 3, 1);
-		// Cost Center
-		Label costCenter = new Label(StringConstants.Int_BU);
-		costCenter.addStyleName("erp-control-label");
-		costCenterLabel = new Label();
-		costCenterLabel.addStyleName("erp-form-control");
-		infoGrid.addComponent(costCenter, 2, 3);
-		infoGrid.addComponent(costCenterLabel, 3, 3);
 		// Trader
 		Label traderLabel = new Label(StringConstants.Trader);
 		traderLabel.addStyleName("erp-control-label");
@@ -747,14 +667,6 @@ public class IntentionDetailView extends CustomComponent {
 		traderLLabel.addStyleName("erp-form-control");
 		infoGrid.addComponent(traderLLabel, 5, 1);
 
-		/*
-		 * // Offer Type Label offerTypeLabel = new
-		 * Label(StringConstants.Offer_Type);
-		 * offerTypeLabel.addStyleName("erp-control-label");
-		 * infoGrid.addComponent(offerTypeLabel, 0, 2); offerTypeLLabel = new
-		 * Label(); offerTypeLLabel.addStyleName("erp-form-control");
-		 * infoGrid.addComponent(offerTypeLLabel, 1, 2);
-		 */
 
 		// Offer Date
 		Label offerDateLabel = new Label(StringConstants.OFFER_DATE);
@@ -764,29 +676,21 @@ public class IntentionDetailView extends CustomComponent {
 		offerDateLLabel.addStyleName("erp-form-control");
 		infoGrid.addComponent(offerDateLLabel, 1, 2);
 
-		// Operation User
-		Label operationUserLabel = new Label(StringConstants.OPERATION_USER);
-		operationUserLabel.addStyleName("erp-control-label");
-		infoGrid.addComponent(operationUserLabel, 2, 2);
-		operationUserLLabel = new Label();
-		operationUserLLabel.addStyleName("erp-form-control");
-		infoGrid.addComponent(operationUserLLabel, 3, 2);
-
 		// Payment Type
 		Label paymentTermLabel = new Label(StringConstants.Payment_Type);
 		paymentTermLabel.addStyleName("erp-control-label");
-		infoGrid.addComponent(paymentTermLabel, 4, 2);
+		infoGrid.addComponent(paymentTermLabel, 2, 2);
 		paymentTermLLabel = new Label();
 		paymentTermLLabel.addStyleName("erp-form-control");
-		infoGrid.addComponent(paymentTermLLabel, 5, 2);
+		infoGrid.addComponent(paymentTermLLabel, 3, 2);
 
 		// Broker
 		Label brokerLabel = new Label(StringConstants.Broker);
 		brokerLabel.addStyleName("erp-control-label");
-		infoGrid.addComponent(brokerLabel, 0, 3);
+		infoGrid.addComponent(brokerLabel, 4, 2);
 		brokerLLabel = new Label();
 		brokerLLabel.addStyleName("erp-form-control");
-		infoGrid.addComponent(brokerLLabel, 1, 3);
+		infoGrid.addComponent(brokerLLabel, 5, 2);
 
 	}
 
@@ -804,18 +708,12 @@ public class IntentionDetailView extends CustomComponent {
 		}
 		if (contract.getProfitCenter() != null)
 			profitCenterLabel.setValue(contract.getProfitCenter().getName());
-		if (contract.getCostCenter() != null)
-			costCenterLabel.setValue(contract.getCostCenter().getName());
 		if (contract.getTraderId() != null)
 			traderLLabel.setValue(contract.getTraderId().getLastname() + contract.getTraderId().getFirstname());
 		if (contract.getOfferDate() != null) {
 			SimpleDateFormat formater = new SimpleDateFormat("yyyy-MM-dd hh:MM:ss");
 			offerDateLLabel.setValue(formater.format(contract.getOfferDate()));
 		}
-		if (contract.getOperationUserId() != null)
-			operationUserLLabel.setValue(
-					contract.getOperationUserId().getLastname() + contract.getOperationUserId().getFirstname());
-
 		if (contract.getPaymentTermId() != null)
 			paymentTermLLabel.setValue(contract.getPaymentTermId().getName());
 		if (contract.getBroker() != null)
@@ -839,29 +737,20 @@ public class IntentionDetailView extends CustomComponent {
 		} else {
 			roleLLabel.setValue("");
 		}
-
 		if (contract.getProfitCenter() != null)
 			profitCenterLabel.setValue(contract.getProfitCenter().getName());
 
 		if (contract.getStatusId() != null)
 			statusValueLabel.setValue(contract.getStatusId().getStatusName());
-
 		if (contract.getOfferCounterparty() != null)
 			counterpartyLLabel.setValue(contract.getOfferCounterparty().getCompanyName());
-
 		if (contract.getTraderId() != null)
 			traderLLabel.setValue(contract.getTraderId().getLastname() + contract.getTraderId().getFirstname());
-
-		if (contract.getCostCenter() != null)
-			costCenterLabel.setValue(contract.getCostCenter().getName());
-
 		if (contract.getOfferDate() != null) {
 			// 时间格式加上“hh:MM:ss”时，显示的并不是数据库里的时间，暂时屏蔽，只显示到日
 			SimpleDateFormat formate = new SimpleDateFormat("yyyy-MM-dd ", Locale.US);
 			offerDateLLabel.setValue(formate.format(contract.getOfferDate()));
 		}
-		if (contract.getOperationUserId() != null)
-			operationUserLLabel.setValue(contract.getOperationUserId().getUserid());
 		if (contract.getPaymentTermId() != null)
 			paymentTermLLabel.setValue(contract.getPaymentTermId().getName());
 		if (contract.getBroker() != null)
@@ -891,26 +780,6 @@ public class IntentionDetailView extends CustomComponent {
 
 		traderBox.setValue(contract.getTraderId());
 
-		if (contract.getTraderId() != null) {
-			List<CompanyTeam> teamList = userMemberService.findTeamByUserAndDepartmentName(contract.getTraderId(),
-					"Operation Department");
-
-			TeamContainer.removeAllItems();
-			TeamContainer.addAll(teamList);
-
-			// 设置标题
-			for (CompanyTeam team : teamList) {
-				String teamNmae = StringUtils.ObjectToString(team.getName());
-				String companyCode = "";
-				if (team.getDepartment() != null && team.getDepartment().getCompany() != null)
-					companyCode = StringUtils.ObjectToString(team.getDepartment().getCompany().getCompanyCode());
-
-				costCenterBox.setItemCaption(team, teamNmae + "(" + companyCode + ")");
-			}
-		}
-
-		costCenterBox.setValue(contract.getCostCenter());
-
 		// offerTypeBox.setValue(contract.getOfferType());
 		offerDateDateField.setValue(contract.getOfferDate());
 		operationUserBox.setValue(contract.getOperationUserId());
@@ -936,7 +805,8 @@ public class IntentionDetailView extends CustomComponent {
 		contract.setRoleId((Item) roleValueBox.getValue());
 		// 状态不修改
 		contract.setOfferCounterparty((Company) counterpartyBox.getValue());
-		contract.setCostCenter((CompanyTeam) costCenterBox.getValue());
+		CompanyTeam team = companyTeamService.findOne(24);
+		contract.setCostCenter(team);
 		contract.setTraderId((User) traderBox.getValue());
 
 		// contract.setOfferType((Item) offerTypeBox.getValue());
@@ -945,6 +815,7 @@ public class IntentionDetailView extends CustomComponent {
 		contract.setProfitCenter((CompanyTeam) profitCenterBox.getValue());
 		contract.setPaymentTermId((Item) paymentTermBox.getValue());
 		contract.setBroker((Company) brokerBox.getValue());
+		contract.setOperationUserId(getCurrentUser());
 		contract.setUpdateBy(getCurrentUser());
 		contract.setUpdateTime(new Date());
 		contractService.save(contract);
@@ -968,6 +839,8 @@ public class IntentionDetailView extends CustomComponent {
 		contract.setCounterpartyId(contract.getOfferCounterparty());
 		contract.setShipCounterpartyId(contract.getOfferCounterparty());
 		contract.setInvoiceCounterpartyId(contract.getOfferCounterparty());
+		
+		contract.setOperationUserId(getCurrentUser());
 
 		contract = contractService.save(contract);
 
@@ -1013,11 +886,12 @@ public class IntentionDetailView extends CustomComponent {
 				resourcecomponent.setContractresource(resourceItem);
 				resourcecomponent.setEvent(contractShipEvent);
 				resourcecomponent.setPriceComponent(typicalValue.getPriceComponent());
-				resourcecomponent.setValue(new BigDecimal(typicalValue.getStandardValue()));
-				if (typicalValue.getMinValue() != null)
-					resourcecomponent.setMinValue(new BigDecimal(typicalValue.getMinValue()));
-				if (typicalValue.getMaxValue() != null)
+				if(typicalValue.getStandardValue()!=null&&NumberUtils.isFloatNumber(typicalValue.getStandardValue()))
+					resourcecomponent.setValue(new BigDecimal(typicalValue.getStandardValue()));
+				if(typicalValue.getMaxValue()!=null&&NumberUtils.isFloatNumber(typicalValue.getMaxValue()))
 					resourcecomponent.setMaxValue(new BigDecimal(typicalValue.getMaxValue()));
+				if(typicalValue.getMinValue()!=null&&NumberUtils.isFloatNumber(typicalValue.getMinValue()))
+					resourcecomponent.setMinValue(new BigDecimal(typicalValue.getMinValue()));
 				resourcecomponent.setComponentValueStage("Contract Value");
 				resourceComponentService.save(resourcecomponent);
 				if (typicalValue.getPriceComponent().getId() == ItemConstants.PRICE_INDEX_Moisture) {
@@ -1649,10 +1523,6 @@ public class IntentionDetailView extends CustomComponent {
 			return false;
 		}
 
-		if (costCenterBox.getValue() == null) {
-			NotificationUtil.show("Int. BU can not be null");
-			return false;
-		}
 
 		if (traderBox.getValue() == null) {
 			NotificationUtil.show("Trader can not be null");

@@ -32,6 +32,8 @@ public class BrowseReceivePayMent extends Window {
 	private Label paymentDateValue;
 	private Label contractIdValue;
 	private Label paymentParty;
+	private Label createUserValue;
+	private Label updateUserValue;
 
 	@Autowired
 	private ContractService contractService;
@@ -66,7 +68,7 @@ public class BrowseReceivePayMent extends Window {
 	}
 
 	public GridLayout buidGrid() {
-		GridLayout editGrid = new GridLayout(6, 3);
+		GridLayout editGrid = new GridLayout(6, 4);
 		editGrid.addStyleName("erp-form-view");
 		editGrid.setWidth("100%");
 
@@ -119,19 +121,34 @@ public class BrowseReceivePayMent extends Window {
 		paymentDateValue.addStyleName("erp-form-control");
 		editGrid.addComponent(paymentDateValue, 1, 2);
 
+		Label createUserLabel = new Label(StringConstants.CREATE_USER);
+		createUserLabel.addStyleName("erp-control-label");
+		editGrid.addComponent(createUserLabel, 2, 2);
+		createUserValue = new Label();
+		createUserValue.addStyleName("erp-form-control");
+		editGrid.addComponent(createUserValue, 3, 2);
+
+		Label updateUserLabel = new Label(StringConstants.UPDATE_USER);
+		updateUserLabel.addStyleName("erp-control-label");
+		editGrid.addComponent(updateUserLabel, 4, 2);
+		updateUserValue = new Label();
+		updateUserValue.addStyleName("erp-form-control");
+		editGrid.addComponent(updateUserValue, 5, 2);
+
 		Label contractIdLabel = new Label(StringConstants.CONTRACT_REFERENCE);
 		contractIdLabel.addStyleName("erp-control-label");
-		editGrid.addComponent(contractIdLabel, 2, 2);
+		editGrid.addComponent(contractIdLabel, 2, 3);
 		contractIdValue = new Label();
 		contractIdValue.addStyleName("erp-form-control");
-		editGrid.addComponent(contractIdValue, 3, 2);
+		editGrid.addComponent(contractIdValue, 3, 3, 5, 3);
+
 
 		Label paymentPartyLabel = new Label(StringConstants.PAYMENT_PARTY);
 		paymentPartyLabel.addStyleName("erp-control-label");
-		editGrid.addComponent(paymentPartyLabel, 4, 2);
+		editGrid.addComponent(paymentPartyLabel, 0, 3);
 		paymentParty = new Label();
 		paymentParty.addStyleName("erp-form-control");
-		editGrid.addComponent(paymentParty, 5, 2);
+		editGrid.addComponent(paymentParty, 1, 3);
 		return editGrid;
 
 	}
@@ -162,6 +179,13 @@ public class BrowseReceivePayMent extends Window {
 			contractIdValue.setValue(contract.getContractId());
 		}
 
+		if (contractPayment.getCreateBy() != null) {
+			createUserValue.setValue(contractPayment.getCreateBy().getName());
+		}
+
+		if (contractPayment.getUpdateBy() != null) {
+			updateUserValue.setValue(contractPayment.getUpdateBy().getName());
+		}
 		if (contractPayment.getPaymentParty() != null)
 			paymentParty.setValue(contractPayment.getPaymentParty());
 

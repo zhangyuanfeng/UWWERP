@@ -19,6 +19,8 @@ import org.activiti.engine.delegate.DelegateExecution;
 import org.activiti.engine.delegate.JavaDelegate;
 import org.activiti.engine.repository.ProcessDefinition;
 import org.activiti.engine.task.Task;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Configuration;
 
@@ -54,18 +56,20 @@ public class ContractRemindServiceDelegate implements JavaDelegate, Serializable
 
 	private SimpleDateFormat format = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
 
+	final Logger logger = LoggerFactory.getLogger(ContractRemindServiceDelegate.class);
+
 	@Override
 	public void execute(DelegateExecution execution) throws Exception {
 
 		long start = System.currentTimeMillis();
-		System.out.println(format.format(new Date(start)) + ":ContractRemindServiceDelegate...START");
+		logger.info(format.format(new Date(start)) + ":ContractRemindServiceDelegate...START");
 		try {
 			// 关闭昨天未完成的任务，因为接下来又会重新来创建任务
 			List<Task> tasks = taskService.createTaskQuery().processDefinitionKey("RemindTask").list();
 			for (Task task : tasks) {
 				taskService.complete(task.getId());
 			}
-			System.out.println("清空任务：" + tasks.size());
+			logger.info("清空任务：" + tasks.size());
 			// 封装需要生成的任务的基础信息
 			Map<Contract, ContractInfo> map = new HashMap<>();
 
@@ -90,14 +94,14 @@ public class ContractRemindServiceDelegate implements JavaDelegate, Serializable
 				variables.put("needUpdateCIQ", entry.getValue().getNeedUpdateCIQ().toString());
 				formService.submitStartFormData(processDefintition.getId(), variables);
 			}
-			System.out.println("新增任务：" + map.size());
+			logger.info("新增任务：" + map.size());
 		} catch (Exception e) {
 			e.printStackTrace();
 		}
 
 		long end = System.currentTimeMillis();
-		System.out.println(format.format(new Date(end)) + ":ContractRemindServiceDelegate...END");
-		System.out.println("ContractRemindServiceDelegate耗时：" + (end - start) / 1000 + "s");
+		logger.info(format.format(new Date(end)) + ":ContractRemindServiceDelegate...END");
+		logger.info("ContractRemindServiceDelegate耗时：" + (end - start) / 1000 + "s");
 	}
 
 	private boolean checkNeedIssuedLC(Contract contract) {

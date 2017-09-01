@@ -24,13 +24,18 @@ import com.bpt.service.BLResourceMappingService;
 import com.bpt.service.BLTransferDetailService;
 import com.bpt.service.BLTransferMappingService;
 import com.bpt.service.ContractShipmentEventService;
+import com.bpt.ui.view.physical.Contract.transfer.template.ConfirmationReceipt;
+import com.bpt.util.DownloaderUtil;
 import com.bpt.util.NumberUtils;
 import com.bpt.util.StringUtils;
+import com.bpt.util.downloader.StreamSourceAsWordTemplate;
 import com.constant.ItemEnum;
 import com.constant.StringConstants;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.server.FileDownloader;
+import com.vaadin.server.FontAwesome;
 import com.vaadin.server.StreamResource;
+import com.vaadin.ui.Alignment;
 import com.vaadin.ui.Button;
 import com.vaadin.ui.GridLayout;
 import com.vaadin.ui.Label;
@@ -68,10 +73,13 @@ public class BrowseBLTransferWindow extends Window {
 	private Label transferTypeValue;
 	private Label dhlNoValue;
 	private Label notesValue;
+	private Label counterPartyValue;
 
 	private SimpleDateFormat formater = new SimpleDateFormat("yyyy-MM-dd");
 	private BeanItemContainer<BLTransferDetail> container;
 	private BeanItemContainer<BLTransferMapping> blTransferMappingContainer;
+	
+	private Button downloadBtn;
 
 	public void initData(BLTransfer bLTransfer) {
 		transferRefValue.setValue(bLTransfer.getTransferRef());
@@ -102,34 +110,50 @@ public class BrowseBLTransferWindow extends Window {
 		}
 		if (bLTransfer.getTransferType() != null)
 			transferTypeValue.setValue(bLTransfer.getTransferType().getName());
+		
+		if (bLTransfer.getContract().getCounterpartyId() != null) {
+			counterPartyValue.setValue(bLTransfer.getContract().getCounterpartyId().getCompanyCode());
+		} else {
+			counterPartyValue.setValue("");
+		}
+		
 		if (bLTransfer.getDhlNo() != null)
 			dhlNoValue.setValue(bLTransfer.getDhlNo());
-		
+
 		notesValue.setValue(StringUtils.ObjectToString(bLTransfer.getNotes()));
-		
+
 		Item vnEvent = ItemEnum.getInstance().CONTRACT_EVENT_NOMINATION.getItem();
-		
+
 		blTransferMappingContainer.removeAllItems();
 		List<BLTransferMapping> maps = blTransferMappingService.findByBLTransferMapping(bLTransfer);
 		for (BLTransferMapping map : maps) {
 			BLResourceMapping bl = blResourceMappingService.findByLadingbill(map.getLadingBillId());
 			if (bl != null && bl.getContractResource() != null) {
 				map.setCommodity(bl.getContractResource().getCommodity());
-				
-				List<ContractShipmentEvent> mvList = 
-						contractShipmentEventService.findByContractresourceAndEventId(bl.getContractResource(), vnEvent);
+
+				List<ContractShipmentEvent> mvList = contractShipmentEventService
+						.findByContractresourceAndEventId(bl.getContractResource(), vnEvent);
 				if (!ObjectUtils.isEmpty(mvList))
-				for (ContractShipmentEvent event : mvList){
-					if (map.getVessel() == null && event.getVessel() != null) {
-						map.setVessel(event.getVessel());
+					for (ContractShipmentEvent event : mvList) {
+						if (map.getVessel() == null && event.getVessel() != null) {
+							map.setVessel(event.getVessel());
+						}
 					}
-				}
 			}
-			
+
 			blTransferMappingContainer.addItem(map);
 		}
-		
+
 		container.addAll(bLTransferDetailService.findByBLTransfer(bLTransfer));
+		
+		StreamSourceAsWordTemplate wordTemplate = context.getBean(StreamSourceAsWordTemplate.class);
+		ConfirmationReceipt confirmationReceipt = context.getBean(ConfirmationReceipt.class);
+		
+		// 根据合同数据以及模板文件，进行初始化
+		wordTemplate.initData(confirmationReceipt.getConfig(bLTransfer), "Confirmation_Receipt.docx");
+		DownloaderUtil confirmationReceiptDownloader = 
+				new DownloaderUtil(wordTemplate, bLTransfer.getTransferRef() + "_Confirmation_Receipt.docx");
+		confirmationReceiptDownloader.extend(downloadBtn);
 	}
 
 	@PostConstruct
@@ -146,17 +170,26 @@ public class BrowseBLTransferWindow extends Window {
 		setContent(panel);
 
 		VerticalLayout mainLayout = new VerticalLayout();
-		mainLayout.setWidth("800px");
+		mainLayout.setWidth("1000px");
 		mainLayout.setSpacing(true);
 		mainLayout.setMargin(true);
 		panel.setContent(mainLayout);
 
+
+
 		// 输入组件
 		GridLayout gridLayout = buildGridLayout();
-		mainLayout.addComponents(gridLayout);
-		
-		Table laindTable=buildLaindTable();
+		mainLayout.addComponent(gridLayout);
+
+		Table laindTable = buildLaindTable();
 		mainLayout.addComponents(laindTable);
+		
+		// 下载按钮
+		downloadBtn = new Button("Download : Generate Letter");
+		downloadBtn.addStyleName("erp-btn erp-primary");
+		downloadBtn.setIcon(FontAwesome.DOWNLOAD);
+		mainLayout.addComponents(downloadBtn);
+		mainLayout.setComponentAlignment(downloadBtn, Alignment.MIDDLE_RIGHT);
 
 		Table table = buildTable();
 		mainLayout.addComponents(table);
@@ -164,7 +197,7 @@ public class BrowseBLTransferWindow extends Window {
 
 	private GridLayout buildGridLayout() {
 		// 表单布局
-		GridLayout gridLayout = new GridLayout(4, 7);
+		GridLayout gridLayout = new GridLayout(4, 8);
 		gridLayout.setWidth("100%");
 		gridLayout.addStyleName("erp-form-view");
 
@@ -275,12 +308,24 @@ public class BrowseBLTransferWindow extends Window {
 		dhlNoValue = new Label();
 		dhlNoValue.addStyleName("erp-form-control");
 		gridLayout.addComponent(dhlNoValue, 3, 5);
-		
+
+		// counterparty
+		Label counterPartyLabel = new Label(StringConstants.COUNTER_PARTY);
+		counterPartyLabel.addStyleName("erp-control-label");
+		gridLayout.addComponent(counterPartyLabel, 0, 6);
+
+		counterPartyValue = new Label();
+		counterPartyValue.addStyleName("erp-form-control");
+		gridLayout.addComponent(counterPartyValue, 1, 6, 3, 6);
+
 		// notes
 		Label notesLabel = new Label(StringConstants.Notes);
-		gridLayout.addComponent(notesLabel, 0, 6);
+		notesLabel.addStyleName("erp-control-label");
+		gridLayout.addComponent(notesLabel, 0, 7);
+
 		notesValue = new Label();
-		gridLayout.addComponent(notesValue, 1, 6, 3, 6);
+		notesValue.addStyleName("erp-form-control");
+		gridLayout.addComponent(notesValue, 1, 7, 3, 7);
 
 		return gridLayout;
 	}
@@ -288,7 +333,7 @@ public class BrowseBLTransferWindow extends Window {
 	private Table buildTable() {
 		Table table = new Table();
 		table.setWidth("100%");
-		table.setPageLength(5);
+		table.setPageLength(3);
 		table.addStyleName("erp-table erp-table-striped");
 
 		container = new BeanItemContainer<>(BLTransferDetail.class);
@@ -351,100 +396,98 @@ public class BrowseBLTransferWindow extends Window {
 		table.setVisibleColumns("fileName", "fileDescription", "uploadTime", "action");
 		return table;
 	}
-	
-    
-	private Table buildLaindTable(){
-		Table lbTable=new Table();
+
+	private Table buildLaindTable() {
+		Table lbTable = new Table();
 		lbTable.setWidth("100%");
 		lbTable.setPageLength(3);
 		lbTable.addStyleName("erp-table erp-table-striped");
-		
-		blTransferMappingContainer=new BeanItemContainer<>(BLTransferMapping.class);
+
+		blTransferMappingContainer = new BeanItemContainer<>(BLTransferMapping.class);
 		lbTable.setContainerDataSource(blTransferMappingContainer);
-				
+
 		lbTable.addGeneratedColumn("ladingBillRef", new ColumnGenerator() {
 
 			@Override
 			public Object generateCell(Table source, Object itemId, Object columnId) {
-				BLTransferMapping blTransferMapping = (BLTransferMapping) itemId;				
+				BLTransferMapping blTransferMapping = (BLTransferMapping) itemId;
 				return new Label(blTransferMapping.getLadingBillId().getBlRef());
 			}
 		});
-		
+
 		lbTable.addGeneratedColumn("commodity", new ColumnGenerator() {
 
 			@Override
 			public Object generateCell(Table source, Object itemId, Object columnId) {
 				BLTransferMapping blTransferMapping = (BLTransferMapping) itemId;
-				if(blTransferMapping.getCommodity()==null)
+				if (blTransferMapping.getCommodity() == null)
 					return null;
 				else
-				    return new Label(blTransferMapping.getCommodity().getName());
+					return new Label(blTransferMapping.getCommodity().getName());
 			}
 		});
-		
+
 		lbTable.addGeneratedColumn("vessel", new ColumnGenerator() {
 
 			@Override
 			public Object generateCell(Table source, Object itemId, Object columnId) {
 				BLTransferMapping blTransferMapping = (BLTransferMapping) itemId;
-				if(blTransferMapping.getVessel()==null)
+				if (blTransferMapping.getVessel() == null)
 					return null;
 				else
-				    return new Label(blTransferMapping.getVessel().getName());
+					return new Label(blTransferMapping.getVessel().getName());
 			}
 		});
-		
+
 		SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
 		lbTable.addGeneratedColumn("issueDate", new ColumnGenerator() {
 
 			@Override
 			public Object generateCell(Table source, Object itemId, Object columnId) {
 				BLTransferMapping blTransferMapping = (BLTransferMapping) itemId;
-				if(blTransferMapping.getLadingBillId().getIssueDate()==null)
+				if (blTransferMapping.getLadingBillId().getIssueDate() == null)
 					return null;
 				else
-				    return new Label(sdf.format(blTransferMapping.getLadingBillId().getIssueDate()));
+					return new Label(sdf.format(blTransferMapping.getLadingBillId().getIssueDate()));
 			}
 		});
-		
+
 		lbTable.addGeneratedColumn("weight", new ColumnGenerator() {
 
 			@Override
 			public Object generateCell(Table source, Object itemId, Object columnId) {
-				BLTransferMapping blTransferMapping = (BLTransferMapping) itemId;	
-				if(blTransferMapping.getLadingBillId().getWeight()==null)
+				BLTransferMapping blTransferMapping = (BLTransferMapping) itemId;
+				if (blTransferMapping.getLadingBillId().getWeight() == null)
 					return null;
 				else
-				    return new Label(NumberUtils.numberToString(blTransferMapping.getLadingBillId().getWeight(), true));
+					return new Label(NumberUtils.toString(blTransferMapping.getLadingBillId().getWeight(), true));
 			}
 		});
-		
+
 		lbTable.addGeneratedColumn("dischargePort", new ColumnGenerator() {
 
 			@Override
 			public Object generateCell(Table source, Object itemId, Object columnId) {
-				BLTransferMapping blTransferMapping = (BLTransferMapping) itemId;	
-				if(blTransferMapping.getLadingBillId().getDischargePort()==null)
+				BLTransferMapping blTransferMapping = (BLTransferMapping) itemId;
+				if (blTransferMapping.getLadingBillId().getDischargePort() == null)
 					return null;
 				else
-				    return new Label(blTransferMapping.getLadingBillId().getDischargePort().getName());
+					return new Label(blTransferMapping.getLadingBillId().getDischargePort().getName());
 			}
 		});
 
-		
 		lbTable.addGeneratedColumn("loadingPort", new ColumnGenerator() {
 
 			@Override
 			public Object generateCell(Table source, Object itemId, Object columnId) {
-				BLTransferMapping blTransferMapping = (BLTransferMapping) itemId;	
-				if(blTransferMapping.getLadingBillId().getLoadingPort()==null)
+				BLTransferMapping blTransferMapping = (BLTransferMapping) itemId;
+				if (blTransferMapping.getLadingBillId().getLoadingPort() == null)
 					return null;
 				else
-				   return new Label(blTransferMapping.getLadingBillId().getLoadingPort().getName());
+					return new Label(blTransferMapping.getLadingBillId().getLoadingPort().getName());
 			}
 		});
-		
+
 		lbTable.setColumnHeader("ladingBillRef", StringConstants.LADING_BILL_REF);
 		lbTable.setColumnHeader("commodity", StringConstants.COMMODITY);
 		lbTable.setColumnHeader("vessel", StringConstants.Vessel);
@@ -454,11 +497,11 @@ public class BrowseBLTransferWindow extends Window {
 		lbTable.setColumnHeader("loadingPort", StringConstants.LOADING_PORT);
 		lbTable.setColumnHeader("action", StringConstants.ACTION);
 
+		lbTable.setVisibleColumns("ladingBillRef", "commodity", "vessel", "issueDate", "weight", "dischargePort",
+				"loadingPort");
 
-		lbTable.setVisibleColumns("ladingBillRef", "commodity", "vessel","issueDate","weight","dischargePort","loadingPort");
-		
-		return lbTable;		
+		return lbTable;
 
 	}
-	
+
 }

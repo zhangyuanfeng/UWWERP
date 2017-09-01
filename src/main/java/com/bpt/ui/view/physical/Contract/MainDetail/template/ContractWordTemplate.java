@@ -17,6 +17,8 @@ import org.apache.poi.xwpf.usermodel.XWPFRun;
 import org.apache.poi.xwpf.usermodel.XWPFTable;
 import org.apache.poi.xwpf.usermodel.XWPFTableCell;
 import org.apache.poi.xwpf.usermodel.XWPFTableRow;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 import org.springframework.context.annotation.Scope;
@@ -40,6 +42,8 @@ public class ContractWordTemplate implements ContractTemplate {
 	private ContractresourceService contractresourceService;
 	@Autowired
 	private ApplicationContext context;
+	
+	private final Logger logger = LoggerFactory.getLogger(ContractWordTemplate.class);
 
 	public ContractWordTemplate() {
 	}
@@ -165,7 +169,7 @@ public class ContractWordTemplate implements ContractTemplate {
 			// 将文件与数据整合
 			fillDoc(new ByteArrayInputStream(source.toByteArray()), target, map);
 		} catch (Exception e) {
-			System.out.println(e.getMessage());
+			logger.warn(e.getMessage());
 		}
 		return new ByteArrayInputStream(target.toByteArray());
 	}

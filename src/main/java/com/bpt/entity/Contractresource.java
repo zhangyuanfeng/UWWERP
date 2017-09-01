@@ -253,7 +253,7 @@ public class Contractresource implements Serializable, BaseEntity {
 	}
 
 	public Contractresource getCounterpartyResource() {
-		return counterpartyResource;
+		return this.counterpartyResource;
 	}
 
 	public void setCounterpartyResource(Contractresource counterpartyResource) {

@@ -258,7 +258,7 @@ public class LongTermContractDetailView extends CustomComponent {
 
 			if (taskList.size() == 0) {
 				ProcessDefinition processDefintition = repositoryService.createProcessDefinitionQuery()
-						.processDefinitionKey("LongTermContractConfirm").latestVersion().singleResult();
+						.processDefinitionKey("LTCConfirm").latestVersion().singleResult();
 
 				Map<String, String> variables = new HashMap<String, String>();
 				variables.put("costCenter", longTermContract.getIntBu().getCostCenterCode());

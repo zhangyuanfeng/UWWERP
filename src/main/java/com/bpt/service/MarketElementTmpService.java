@@ -16,6 +16,8 @@ import java.util.Map;
 import org.activiti.engine.FormService;
 import org.activiti.engine.RepositoryService;
 import org.activiti.engine.repository.ProcessDefinition;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
@@ -54,6 +56,8 @@ public class MarketElementTmpService {
 	private MarketElementTmpService marketElementTmpService;
 	@Autowired
 	private UserService userService;
+	
+	private final Logger logger = LoggerFactory.getLogger(MarketElementTmpService.class);
 
 	public MarketElementTmp findById(int id) {
 		return marketElementTmpRepository.findById(id);
@@ -69,6 +73,7 @@ public class MarketElementTmpService {
 		 * 3.LP_W 为每周四到下周三的 LP_D的平均值。
 		 */
 		Boolean ship = false;
+		Boolean marketData = false;
 		Calendar c = Calendar.getInstance();
 		List<MarketElementTmp> marketElementTmpList = findAll();
 		Date elementDate = new Date();
@@ -78,6 +83,8 @@ public class MarketElementTmpService {
 			// 如果当前临时表中存在LP_D 且日期为周三，即 需要计算LP_W的值
 			if(marketElementTmp.getElement().getShip()!=null){
 				ship = true;
+			}else{
+				marketData = true;
 			}
 			
 			if (marketElementTmp.getElement().getComponentCode().equals("LP_D") && c.get(Calendar.DAY_OF_WEEK) == 4) {
@@ -110,7 +117,8 @@ public class MarketElementTmpService {
 			variables.put("eventId", sdf.format(elementDate));
 	
 			formService.submitStartFormData(processDefintition.getId(), variables);
-		}else{
+		}
+		if(marketData){
 			ProcessDefinition processDefintition = repositoryService.createProcessDefinitionQuery()
 					.processDefinitionKey("NoticeOfApprove").latestVersion().singleResult();
 			Map<String, String> variables = new HashMap<String, String>();
@@ -291,7 +299,7 @@ public class MarketElementTmpService {
 	// 每天早上10点运行一次
 	@Scheduled(cron = "0 0 10 * * ?")
 	private void uploadTask() {
-		System.out.println("MarketElementUploadService Start....");
+		logger.info("MarketElementUploadService Start....");
 
 		// 根据指定路径读取文件列表
 		List<File> files = getFileList();
@@ -321,8 +329,13 @@ public class MarketElementTmpService {
 		User user = userService.findByUserid(StringConstants.SYSTEM);
 		if (user != null) {
 			marketElementTmpService.autoalculation(user);
+		}else{
+			User newUser = new User();
+			newUser.setId(6);
+			newUser.setUserid("System");
+			marketElementTmpService.autoalculation(newUser);
 		}
-		System.out.println("MarketElementUploadService End....");
+		logger.info("MarketElementUploadService End....");
 	}
 
 	private List<File> getFileList() {

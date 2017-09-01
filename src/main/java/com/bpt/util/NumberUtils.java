@@ -220,7 +220,9 @@ public abstract class NumberUtils {
 		
 		if(classType == BigDecimal.class){
 			String dPattern = getDPattern(precision, false);
-			decimalFormat = new DecimalFormat(iPattern + "." + dPattern);
+			decimalFormat = new DecimalFormat(iPattern);
+			if (precision > 0)
+				decimalFormat = new DecimalFormat(iPattern + "." + dPattern);
 			return decimalFormat;
 		}
 
@@ -592,11 +594,5 @@ public abstract class NumberUtils {
 		return pattern.toString();
 	}
 	
-	/*public static void main(String[] arg) {
-		DecimalFormat decimalFormat = new DecimalFormat("#");
-		
-		BigDecimal num = new BigDecimal(5233.331400);
-		
-		System.out.println(decimalFormat.format(num));
-	}*/
+
 }
