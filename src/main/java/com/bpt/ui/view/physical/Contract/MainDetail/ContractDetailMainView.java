@@ -1375,9 +1375,7 @@ public class ContractDetailMainView extends CustomComponent {
 			longTermContractValue.setRequired(visible);
 
 			if (visible) {
-				// List<LongTermContract> longTermContractList =
-				// longTermContractService.findByConfirmStatus();
-				List<LongTermContract> longTermContractList = longTermContractService.findAll();
+				List<LongTermContract> longTermContractList = longTermContractService.findByConfirmStatus();
 				longTermContractContainer.removeAllItems();
 				longTermContractContainer.addAll(longTermContractList);
 			}
@@ -1404,9 +1402,7 @@ public class ContractDetailMainView extends CustomComponent {
 
 		if (contract.getContractTypeId() != null) {
 			if (contract.getContractTypeId().getName().startsWith("LTC")) {
-				// List<LongTermContract> longTermContractList =
-				// longTermContractService.findByConfirmStatus();
-				List<LongTermContract> longTermContractList = longTermContractService.findAll();
+				List<LongTermContract> longTermContractList = longTermContractService.findByConfirmStatus();
 				longTermContractContainer.removeAllItems();
 				longTermContractContainer.addAll(longTermContractList);
 			}
