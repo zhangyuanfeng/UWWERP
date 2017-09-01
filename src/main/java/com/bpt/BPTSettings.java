@@ -16,6 +16,7 @@ public class BPTSettings {
 
 	private String excelTitle;
 	private String exportTitle;
+	private String ownCompanyCode;
 
 	public String getExcelTitle() {
 		return excelTitle;
@@ -25,6 +26,15 @@ public class BPTSettings {
 		this.excelTitle = excelTitle;
 	}
 	
+	
+	public String getOwnCompanyCode() {
+		return ownCompanyCode;
+	}
+
+	public void setOwnCompanyCode(String ownCompanyCode) {
+		this.ownCompanyCode = ownCompanyCode;
+	}
+
 	/**
 	 * 根据Class Name获取Import Excel每列属性
 	 * @param className
