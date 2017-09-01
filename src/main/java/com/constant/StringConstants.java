@@ -13,16 +13,25 @@ public class StringConstants {
 
 	public static final String LC_STATUS = "LC Status";
 	public static final String CIQ_STATUS = "CIQ Status";
+	
+	
+	public static final String LOAD_PORT_SPEC_FE = "Loadport Spec Fe";
+	public static final String CONTRACT_OPERATOR = "Contract Operator";
+	public static final String NOTICE_OPERATOR = "Notice Operator";
+	public static final String ACK_ED_BY = "Ack-ed By";
+	public static final String ACK_ED_DATE = "Ack-ed Date";
+	public static final String UPLOAD_ED_BY = "Uploaded By";
+	
 	// Account
-	public static final String ACCOUNT = "Account";
-	public static final String SYSTEM_GENERATED = "System Generated";
-	// 装港
-	public static final String ALL_LOAD = "All Load";
-	public static final String ALL_LOAD_SEPARATOR = "|Load|";
-	// 卸港
-	public static final String ALL_DISPORT_CIQ = "All Disport CIQ";
-	public static final String ALL_DISPORT_CIQ_SEPARATOR = "|Disport|";
-	// 结算
+	public static final String ACCOUNT = "Account";	
+	public static final String SYSTEM_GENERATED = "System Generated";	
+	//装港
+	public static final String ALL_LOAD= "All Load";
+	public static final String ALL_LOAD_SEPARATOR= "|Load|";
+	//卸港
+	public static final String ALL_DISPORT_CIQ= "All Disport CIQ";
+	public static final String ALL_DISPORT_CIQ_SEPARATOR= "|Disport|";
+	//结算
 	public static final String ALL_ACTUAL = "All Actual";
 	public static final String ALL_ACTUAL_SEPARATOR = "|Actual Results|";
 	// SGS结算
