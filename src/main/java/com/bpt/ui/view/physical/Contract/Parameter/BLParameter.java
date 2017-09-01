@@ -2,9 +2,7 @@ package com.bpt.ui.view.physical.Contract.Parameter;
 
 import java.math.BigDecimal;
 import java.util.ArrayList;
-import java.util.Collection;
 import java.util.HashMap;
-import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 
@@ -32,17 +30,19 @@ import com.bpt.service.ItemService;
 import com.bpt.service.PriceIndexService;
 import com.bpt.service.ResourceComponentService;
 import com.bpt.ui.component.ERPPanel;
+import com.bpt.util.FormatUtil;
 import com.bpt.util.NotificationUtil;
 import com.bpt.util.ObjectUtils;
 import com.bpt.util.StringUtils;
 import com.constant.ItemConstants;
 import com.constant.StringConstants;
-import com.ctc.wstx.util.StringUtil;
 import com.vaadin.data.util.BeanItemContainer;
+import com.vaadin.ui.Alignment;
 import com.vaadin.ui.Button;
 import com.vaadin.ui.ComboBox;
 import com.vaadin.ui.CustomComponent;
 import com.vaadin.ui.HorizontalLayout;
+import com.vaadin.ui.Label;
 import com.vaadin.ui.Table;
 import com.vaadin.ui.Table.CellStyleGenerator;
 import com.vaadin.ui.Table.ColumnGenerator;
@@ -89,11 +89,17 @@ public class BLParameter extends CustomComponent {
 	private Map<String, TextField> nameMap = new HashMap<String, TextField>();
 	private Map<String, TextField> textFieldMap = new HashMap<String, TextField>();
 
+	private Map<String, TextField> varianceMap = new HashMap<String, TextField>();
+	private String loadColumnId = "";
+	private List<String> disportColumnIds = new ArrayList<>();
+	private Map<String, Label> varianceLabels = new HashMap<>();
+
 	private ResourceParameter resourceParameter;
+
+	private static final Logger logger = LoggerFactory.getLogger(BLParameter.class);
 
 	private String propertyName = null;
 	
-	private final Logger logger = LoggerFactory.getLogger(BLParameter.class);
 	
 	@PostConstruct
 	private void init() {
@@ -146,6 +152,13 @@ public class BLParameter extends CustomComponent {
 		// panel.addHeaderComponents(save);
 		//panel.addHeaderComponents(copy);
 
+
+	}
+
+	@Override
+	public void attach() {
+		super.attach();
+		updateVariance();
 	}
 
 	private void initData() {
@@ -222,6 +235,7 @@ public class BLParameter extends CustomComponent {
 	}
 
 	public void initData(BLResourceMapping mapping) {
+
 		// 获取资源与提单
 		Contractresource resource = mapping.getContractResource();
 		Ladingbill ladingbill = mapping.getBl();
@@ -231,6 +245,7 @@ public class BLParameter extends CustomComponent {
 		initTable(resource, ladingbill);
 		addStyleForActualResults(table);
 		initTableData(resource, ladingbill);
+
 	}
 
 	// 创建输入框
@@ -267,6 +282,8 @@ public class BLParameter extends CustomComponent {
 			}
 			updateDmt(priceIndex, textField);
 
+			// 最后再计算差额
+			updateVariance();
 		});
 		return textField;
 
@@ -289,7 +306,10 @@ public class BLParameter extends CustomComponent {
 
 
 		displayName = displayName.replace(ladingbill.getLoadingPort().getName(), ladingbill.getLoadingPort().getShortname());
+
 		columnNames.add(displayName);
+
+		loadColumnId = displayName;
 		table.addGeneratedColumn(displayName, new ColumnGenerator() {
 
 			@Override
@@ -303,10 +323,13 @@ public class BLParameter extends CustomComponent {
 				boolean isUpdateDwt = false;
 
 				if (priceIndex.getId().equals(ItemConstants.PRICE_COMPONENT_BL)) {
-					return buildTextField(ladingbill.getWeight());
+					TextField textField = buildTextField(ladingbill.getWeight());
+					varianceMap.put(columnId.toString() + priceIndex.getComponentCode(), textField);
+					return textField;
 				}
 				ResourceComponent resourceComponent = 
 				resourceComponentService.findByContractresourceAndComponentNameAndPriceComponent(resource, propertyName, priceIndex);
+
 				if (resourceComponent == null) {
 					resourceComponent = new ResourceComponent();
 					resourceComponent.setContractresource(resource);
@@ -360,7 +383,12 @@ public class BLParameter extends CustomComponent {
 				}
 				String name = propertyName.substring(propertyName.indexOf("|") + 1);
 				nameMap.put(name + "|" + resourceComponent.getPriceComponent().getId(), textField);
+
 				textFieldMap.put(columnId.toString() + priceIndex.getId(), textField);
+
+
+				varianceMap.put(columnId.toString() + priceIndex.getComponentCode(), textField);
+
 				return textField;
 			}
 		});
@@ -437,6 +465,8 @@ public class BLParameter extends CustomComponent {
 					bLDDMapping.getDisportDeclaration().getPort().getShortname());
 			columnNames.add(displayName);
 			String pName = propertyName;
+
+			disportColumnIds.add(displayName);
 			table.addGeneratedColumn(displayName, new ColumnGenerator() {
 
 				@Override
@@ -448,9 +478,11 @@ public class BLParameter extends CustomComponent {
 					}
 
 					if (priceIndex.getId().equals(ItemConstants.PRICE_COMPONENT_BL)) {
-						return buildTextField(bLDDMapping.getAmount());
+						TextField textField = buildTextField(bLDDMapping.getAmount());
+						return buildLabel(columnId.toString(), priceIndex, textField);
 					}
-					ResourceComponent resourceComponent = resourceComponentService.findByContractresourceAndComponentNameAndPriceComponent(resource, pName, priceIndex);
+					ResourceComponent resourceComponent = resourceComponentService
+							.findByContractresourceAndComponentNameAndPriceComponent(resource, pName, priceIndex);
 
 					if (resourceComponent == null) {
 						resourceComponent = new ResourceComponent();
@@ -472,8 +504,11 @@ public class BLParameter extends CustomComponent {
 					String name = resourceComponent.getComponentValueStage()
 							.substring(resourceComponent.getComponentValueStage().indexOf("|") + 1);
 					nameMap.put(name + "|" + resourceComponent.getPriceComponent().getId(), textField);
+
 					textFieldMap.put(columnId.toString() + priceIndex.getId(), textField);
-					return textField;
+				
+
+					return buildLabel(columnId.toString(), priceIndex, textField);
 				}
 			});
 
@@ -496,7 +531,8 @@ public class BLParameter extends CustomComponent {
 						if (priceIndex.getId().equals(ItemConstants.PRICE_COMPONENT_BL)) {
 							return buildTextField(null);
 						}
-						ResourceComponent resourceComponent = resourceComponentService.findByContractresourceAndComponentNameAndPriceComponent(resource, ppName, priceIndex);
+						ResourceComponent resourceComponent = resourceComponentService
+								.findByContractresourceAndComponentNameAndPriceComponent(resource, ppName, priceIndex);
 						if (resourceComponent == null) {
 							resourceComponent = new ResourceComponent();
 							resourceComponent.setContractresource(resource);
@@ -525,6 +561,28 @@ public class BLParameter extends CustomComponent {
 				});
 			}
 		}
+	}
+
+	private HorizontalLayout buildLabel(String columnId, PriceIndex priceIndex, TextField textField) {
+		varianceMap.put(columnId.toString() + priceIndex.getComponentCode(), textField);
+
+		Label varianceLabel = new Label("0.00");
+		varianceLabels.put(columnId.toString() + priceIndex.getComponentCode(), varianceLabel);
+
+		Label percentLabel = new Label("%");
+
+		HorizontalLayout layout = new HorizontalLayout();
+		layout.setWidth("200px");
+
+		layout.addComponents(textField, varianceLabel, percentLabel);
+		layout.setComponentAlignment(textField, Alignment.MIDDLE_LEFT);
+		layout.setComponentAlignment(varianceLabel, Alignment.MIDDLE_CENTER);
+		layout.setComponentAlignment(percentLabel, Alignment.MIDDLE_RIGHT);
+		layout.setExpandRatio(textField, 6);
+		layout.setExpandRatio(varianceLabel, 3);
+		layout.setExpandRatio(percentLabel, 1);
+
+		return layout;
 	}
 
 	private void createPriceIndex() {
@@ -557,10 +615,15 @@ public class BLParameter extends CustomComponent {
 
 	// 动态生成表格的列
 	private void initTable(Contractresource resource, Ladingbill ladingbill) {
-		createPriceIndex();
-
 		nameMap.clear();
 		textFieldMap.clear();
+		varianceMap.clear();
+		loadColumnId = "";
+		disportColumnIds.clear();
+		varianceLabels.clear();
+
+		createPriceIndex();
+
 		// 生成装港列
 		createLoadColumn(resource, ladingbill);
 
@@ -618,6 +681,39 @@ public class BLParameter extends CustomComponent {
 	// 根据合同类型显示标题
 	private void setPanelCaption(Ladingbill ladingbill) {
 		panel.setHeader("LadingBill:" + ladingbill.getBlRef());
+	}
+
+	// 当数值发生变化后更新差额，注意该方法必须在界面被渲染后才可调用，因此重写了Component的attach()方法。
+	private void updateVariance() {
+
+		logger.debug("updateVariance...");
+
+		for (PriceIndex priceIndex : priceIndexs) {
+
+			// 对于某指标，获取其装港，以及装港对应的所有卸港值，并计算
+			TextField loadTextField = varianceMap.get(loadColumnId + priceIndex.getComponentCode());
+			BigDecimal loadValue = new BigDecimal("0");
+			if (loadTextField.getValue() != null && !loadTextField.getValue().isEmpty())
+				loadValue = new BigDecimal(loadTextField.getValue());
+
+			for (String disportColumnId : disportColumnIds) {
+
+				TextField disportTextField = varianceMap.get(disportColumnId + priceIndex.getComponentCode());
+				BigDecimal disportValue = new BigDecimal("0");
+				if (disportTextField.getValue() != null && !disportTextField.getValue().isEmpty())
+					disportValue = new BigDecimal(disportTextField.getValue());
+
+				// 计算：（卸港-装港）/装港，并转换称百分数
+				BigDecimal value = new BigDecimal("0");
+				if (!loadValue.equals(new BigDecimal("0")))
+					value = disportValue.subtract(loadValue).divide(loadValue, 4, BigDecimal.ROUND_HALF_EVEN)
+							.multiply(new BigDecimal("100"));
+
+				Label varianceLabel = varianceLabels.get(disportColumnId + priceIndex.getComponentCode());
+				varianceLabel.setValue(FormatUtil.formatBigDecimal(value));
+			}
+
+		}
 	}
 
 	// 当湿吨、水份发生变化时，动态计算干吨；而干吨发生变化时，不会反过来影响湿吨、水份
