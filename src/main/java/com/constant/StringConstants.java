@@ -1273,6 +1273,8 @@ public class StringConstants {
 	public static final String Pending_Task_Detail = "Pending Task Detail";
 	public static final String Document_Approval = "Document Approval";
 	public static final String REMIND_TASK_DETAIL = "Remind Task Detail";
+	public static final String Contract_Terminate = "Contract Terminate";
+	public static final String Contract_Hedge = "Contract Hedge";
 
 	public static final String PROCESS_BROWSE = "Process Browse";
 	public static final String PROCESS_KEY = "Process Name";
@@ -1532,6 +1534,10 @@ public class StringConstants {
 	public static final String CONFIRM_COMPLETE = "Do You Want to complete this？";
 	public static final String CONFIRM_COPY = "Do You Want to copy this？";
 	public static final String CONFIRM_AMEND = "Do You Want to amend this？";
+	public static final String CONFIRM_TERMINATE = "Do You Want to Terminate this Contract?";
+	public static final String CONFIRM_HEDGE = "Do You Want to Hedge this Contract?";
+	
+	
 	// long term contract
 	public static final String Amend_Post = "Amend Post";
 }
