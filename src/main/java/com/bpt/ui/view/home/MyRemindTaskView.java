@@ -25,7 +25,6 @@ import com.vaadin.data.util.IndexedContainer;
 import com.vaadin.server.VaadinSession;
 import com.vaadin.spring.annotation.UIScope;
 import com.vaadin.ui.Button;
-import com.vaadin.ui.CheckBox;
 import com.vaadin.ui.CustomComponent;
 import com.vaadin.ui.CustomTable;
 import com.vaadin.ui.Label;
@@ -108,31 +107,9 @@ public class MyRemindTaskView extends CustomComponent implements LCFinanceRefres
 		table.setColumnHeader("processName", StringConstants.Process_Name);
 		table.setColumnHeader("taskName", StringConstants.Task_Name);
 		table.setColumnHeader("taskRef", StringConstants.Task_Reference);
-		table.setColumnHeader("needIssuedLC", StringConstants.NEED_ISSUED_LC);
-		table.setColumnHeader("needUpdateCIQ", StringConstants.NEED_UPDATE_CIQ);
+		table.setColumnHeader("lcStatus", StringConstants.LC_STATUS);
+		table.setColumnHeader("ciqStatus", StringConstants.CIQ_STATUS);
 		table.setColumnHeader("action", StringConstants.ACTION);
-
-		table.addGeneratedColumn("needIssuedLC", new ColumnGenerator() {
-			@Override
-			public Object generateCell(CustomTable source, Object itemId, Object columnId) {
-				RemindTaskRespond taskRespond = (RemindTaskRespond) itemId;
-				CheckBox checkBox = new CheckBox();
-				checkBox.setValue(taskRespond.isNeedIssuedLC());
-				checkBox.setEnabled(false);
-				return checkBox;
-			}
-		});
-
-		table.addGeneratedColumn("needUpdateCIQ", new ColumnGenerator() {
-			@Override
-			public Object generateCell(CustomTable source, Object itemId, Object columnId) {
-				RemindTaskRespond taskRespond = (RemindTaskRespond) itemId;
-				CheckBox checkBox = new CheckBox();
-				checkBox.setValue(taskRespond.isNeedUpdateCIQ());
-				checkBox.setEnabled(false);
-				return checkBox;
-			}
-		});
 
 		table.addGeneratedColumn("action", new ColumnGenerator() {
 			@Override
@@ -153,7 +130,7 @@ public class MyRemindTaskView extends CustomComponent implements LCFinanceRefres
 			}
 		});
 
-		table.setVisibleColumns("taskId", "processName", "taskName", "taskRef", "needIssuedLC", "needUpdateCIQ",
+		table.setVisibleColumns("taskId", "processName", "taskName", "taskRef", "lcStatus", "ciqStatus",
 				"action");
 		table.setWidth("100%");
 		return table;
@@ -182,11 +159,11 @@ public class MyRemindTaskView extends CustomComponent implements LCFinanceRefres
 			String eventId = (String) taskService.getVariable(task.getId(), "eventId");
 			taskRespond.setTaskRef(contractService.findContractIdById(NumberUtils.parseInt(eventId)));
 
-			String needIssuedLC = (String) taskService.getVariable(task.getId(), "needIssuedLC");
-			taskRespond.setNeedIssuedLC(Boolean.parseBoolean(needIssuedLC));
+			String lcStatus = (String) taskService.getVariable(task.getId(), "lcStatus");
+			taskRespond.setLcStatus(lcStatus);
 
-			String needUpdateCIQ = (String) taskService.getVariable(task.getId(), "needUpdateCIQ");
-			taskRespond.setNeedUpdateCIQ(Boolean.parseBoolean(needUpdateCIQ));
+			String ciqStatus = (String) taskService.getVariable(task.getId(), "ciqStatus");
+			taskRespond.setCiqStatus(ciqStatus);
 
 			taskRespondList.add(taskRespond);
 		}

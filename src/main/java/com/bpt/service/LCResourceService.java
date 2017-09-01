@@ -41,17 +41,13 @@ public class LCResourceService {
 		return lcResourceRepository.findLCByContract(contract);
 	}
 
-	public List<Letterofcredit> findIssuedLCByContract(Contract contract) {
+	public List<Letterofcredit> findIssuedLCByContractOrderByRequestDate(Contract contract) {
 		Item issued = new Item();
 		issued.setId(ItemConstants.ITEM_Bank_Issued);
-		return lcResourceRepository.findIssuedLCByContract(contract, issued);
+		return lcResourceRepository.findIssuedLCByContractOrderByRequestDate(contract, issued);
 	}
 
-	public List<Letterofcredit> findIssuedLCByContractAndRequestDateBefore(Contract contract, Date date){
-		Item issued = new Item();
-		issued.setId(ItemConstants.ITEM_Bank_Issued);
-		return lcResourceRepository.findIssuedLCByContract(contract, issued);
-	}
+	
 
 	public BigDecimal findTotalAmountByLC(Letterofcredit lc) {
 		return lcResourceRepository.findTotalAmountByLC(lc);
