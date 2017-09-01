@@ -31,5 +31,7 @@ public interface DerivativeTrustDetailRepository extends CrudRepository<Derivati
 	
 	public List<DerivativeTrustDetail> findByTradeDate(Date tradeDate);
 	
+	public List<DerivativeTrustDetail> findByDerivativeTrust(DerivativeTrust derivativeTrust);
+	
 	public DerivativeTrustDetail findByTradeDateAndDerivativeTrust (Date tradeDate, DerivativeTrust derivativeTrust);
 }

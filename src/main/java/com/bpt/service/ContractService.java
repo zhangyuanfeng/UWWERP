@@ -103,14 +103,13 @@ public class ContractService {
 	}
 
 	public String findOfferSequeue(Item contractRole,Date resourceMonth){
+		
 		String contract_ref = new String("P");
 		if(contractRole.getId() == ItemConstants.ITEM_BUYER){
 			Date current = resourceMonth;
 			SimpleDateFormat sdf = new SimpleDateFormat("yyMM");
 
 			contract_ref = contract_ref + sdf.format(current);
-
-	
 
 			String number = jdbcTemplate.queryForObject("select nextval4('C','"+sdf.format(current)+"')", String.class);
 

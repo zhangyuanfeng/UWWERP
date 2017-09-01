@@ -54,11 +54,30 @@ import com.vaadin.spring.annotation.UIScope;
 import com.vaadin.ui.Button;
 import com.vaadin.ui.CustomComponent;
 import com.vaadin.ui.GridLayout;
+import com.vaadin.ui.HorizontalLayout;
 import com.vaadin.ui.Label;
 import com.vaadin.ui.Panel;
 import com.vaadin.ui.Table;
 import com.vaadin.ui.Table.ColumnGenerator;
 import com.vaadin.ui.VerticalLayout;
+
+import com.vaadin.addon.charts.Chart;
+import com.vaadin.addon.charts.model.AxisTitle;
+import com.vaadin.addon.charts.model.AxisType;
+import com.vaadin.addon.charts.model.ChartType;
+import com.vaadin.addon.charts.model.Configuration;
+import com.vaadin.addon.charts.model.DataSeries;
+import com.vaadin.addon.charts.model.DataSeriesItem;
+import com.vaadin.addon.charts.model.DateTimeLabelFormats;
+import com.vaadin.addon.charts.model.Hover;
+import com.vaadin.addon.charts.model.Marker;
+import com.vaadin.addon.charts.model.PlotOptionsArea;
+import com.vaadin.addon.charts.model.PlotOptionsSpline;
+import com.vaadin.addon.charts.model.States;
+import com.vaadin.addon.charts.model.YAxis;
+import com.vaadin.addon.charts.model.style.Color;
+import com.vaadin.addon.charts.model.style.GradientColor;
+import com.vaadin.addon.charts.model.style.SolidColor;
 
 @SuppressWarnings("serial")
 @UIScope
@@ -124,13 +143,150 @@ public class DerivativeTrustView extends CustomComponent implements BaseView {
 		GridLayout mainInfo = buildFutureGrid();
 		mainLayout.addComponent(mainInfo);
 		
+		HorizontalLayout tableLayout = new HorizontalLayout();
+		mainLayout.addComponent(tableLayout);
 		Table futurePosTable = buildFuturePosTable();
-		mainLayout.addComponent(futurePosTable);
-		
+		tableLayout.addComponent(futurePosTable);
 		Table stockPosTable = buildStockPosTable();
-		mainLayout.addComponent(stockPosTable);
+		tableLayout.addComponent(stockPosTable);
 		
+		HorizontalLayout charttableLayout = new HorizontalLayout();
+		Chart leverageChart = leverageChart();
+		charttableLayout.addComponent(leverageChart);
+		Chart unitPriceChart = unitPriceChart();
+		charttableLayout.addComponent(unitPriceChart);
+		mainLayout.addComponent(charttableLayout);
+		
+		HorizontalLayout charttableLayout2 = new HorizontalLayout();
+		Chart profitChart = profitChart();
+		charttableLayout2.addComponent(profitChart);
+		mainLayout.addComponent(charttableLayout2);
 	}
+	
+	private Chart profitChart(){
+		Chart chart = new Chart();
+		chart.setHeight("450px");
+		chart.setWidth("50%");
+		
+		Configuration configuration = chart.getConfiguration();
+        configuration.getChart().setType(ChartType.LINE);
+        configuration.getChart().setMarginRight(130);
+        configuration.getChart().setMarginBottom(25);
+        
+        configuration.getTitle().setText("净利润(YTD)");
+        
+        configuration.getxAxis().setType(AxisType.DATETIME);
+        configuration.getxAxis().setMinRange(24*3600*1000);
+        configuration.getxAxis().setDateTimeLabelFormats(new DateTimeLabelFormats("%e. %b", "%b"));
+
+        configuration.getLegend().setEnabled(false);
+
+        YAxis yAxis = configuration.getyAxis();
+        yAxis.setTitle(new AxisTitle("万元"));
+        yAxis.setMin(0.01);
+        yAxis.setStartOnTick(false);
+        yAxis.setShowFirstLabel(false);
+        
+        DataSeries ls = new DataSeries();
+        ls.setPlotOptions(new PlotOptionsSpline());
+
+        DerivativeTrust trust = new DerivativeTrust();
+        trust.setId(1);
+        List<DerivativeTrustDetail> trustDetailList = derivativeTrustDetailService.findByDerivativeTrust(trust);
+        
+        for (DerivativeTrustDetail trustDetail:trustDetailList) {
+            DataSeriesItem item = new DataSeriesItem(trustDetail.getTradeDate(),
+            		trustDetail.getTrustTotalAmount().subtract(trustDetail.getDerivativeTrust().getInitialAmount()).divide(new BigDecimal("10000"),4,
+            				BigDecimal.ROUND_HALF_UP));
+            ls.add(item);
+        }
+
+        configuration.addSeries(ls);   
+		return chart;
+	}
+	
+	private Chart leverageChart(){
+		Chart chart = new Chart();
+		chart.setHeight("450px");
+		chart.setWidth("50%");
+		
+		Configuration configuration = chart.getConfiguration();
+        configuration.getChart().setType(ChartType.LINE);
+        configuration.getChart().setMarginRight(130);
+        configuration.getChart().setMarginBottom(25);
+        
+        configuration.getTitle().setText("杠杆率");
+        
+        configuration.getxAxis().setType(AxisType.DATETIME);
+        configuration.getxAxis().setMinRange(24*3600*1000);
+        configuration.getxAxis().setDateTimeLabelFormats(new DateTimeLabelFormats("%e. %b", "%b"));
+
+        configuration.getLegend().setEnabled(false);
+
+        YAxis yAxis = configuration.getyAxis();
+        yAxis.setTitle(new AxisTitle("Leverage rate"));
+        yAxis.setMin(0.01);
+        yAxis.setStartOnTick(false);
+        yAxis.setShowFirstLabel(false);
+        
+        DataSeries ls = new DataSeries();
+        ls.setPlotOptions(new PlotOptionsSpline());
+
+        DerivativeTrust trust = new DerivativeTrust();
+        trust.setId(1);
+        List<DerivativeTrustDetail> trustDetailList = derivativeTrustDetailService.findByDerivativeTrust(trust);
+        
+        for (DerivativeTrustDetail trustDetail:trustDetailList) {
+            DataSeriesItem item = new DataSeriesItem(trustDetail.getTradeDate(),
+            		trustDetail.getLeverage()==null?null:trustDetail.getLeverage().setScale(3,BigDecimal.ROUND_HALF_UP));
+            ls.add(item);
+        }
+
+        configuration.addSeries(ls);   
+		return chart;
+	}
+	
+	private Chart unitPriceChart(){
+		Chart chart = new Chart();
+		chart.setHeight("450px");
+		chart.setWidth("50%");
+		
+		Configuration configuration = chart.getConfiguration();
+        configuration.getChart().setType(ChartType.LINE);
+        configuration.getChart().setMarginRight(130);
+        configuration.getChart().setMarginBottom(25);
+        
+        configuration.getTitle().setText("净值");
+        
+        configuration.getxAxis().setType(AxisType.DATETIME);
+        configuration.getxAxis().setMinRange(24*3600*1000);
+        configuration.getxAxis().setDateTimeLabelFormats(new DateTimeLabelFormats("%e. %b", "%b"));
+
+        configuration.getLegend().setEnabled(false);
+
+        YAxis yAxis = configuration.getyAxis();
+        yAxis.setTitle(new AxisTitle("Unit Price"));
+        yAxis.setMin(0.01);
+        yAxis.setStartOnTick(false);
+        yAxis.setShowFirstLabel(false);
+        
+        DataSeries ls = new DataSeries();
+        ls.setPlotOptions(new PlotOptionsSpline());
+
+        DerivativeTrust trust = new DerivativeTrust();
+        trust.setId(1);
+        List<DerivativeTrustDetail> trustDetailList = derivativeTrustDetailService.findByDerivativeTrust(trust);
+        
+        for (DerivativeTrustDetail trustDetail:trustDetailList) {
+            DataSeriesItem item = new DataSeriesItem(trustDetail.getTradeDate(),
+            		trustDetail.getTrustTotalAmount().divide(trustDetail.getDerivativeTrust().getIntitalQuantity(),3,BigDecimal.ROUND_HALF_UP));
+            ls.add(item);
+        }
+
+        configuration.addSeries(ls);   
+		return chart;
+	}
+	
 	
 	private GridLayout buildTrustGrid(){
 		GridLayout mainInfo = new GridLayout(8,5);
@@ -272,7 +428,7 @@ public class DerivativeTrustView extends CustomComponent implements BaseView {
 		Label trustRemain = new Label("托管账户余额");
 		trustRemain.addStyleName("erp-control-label");
 		
-		Label trustRemainValue = new Label();
+		Label trustRemainValue = new Label("-");
 		trustRemainValue.addStyleName("erp-form-control");
 		
 		mainInfo.addComponent(trustRemain, 4, 0);
@@ -347,6 +503,7 @@ public class DerivativeTrustView extends CustomComponent implements BaseView {
 		
 		Label leverageValue = new Label();
 		leverageValue.addStyleName("erp-form-control");
+		leverageValue.setValue(NumberUtils.numberToString(trustDetail.getLeverage(), false , 4));
 
 		mainInfo.addComponent(leverage, 6, 4);
 		mainInfo.addComponent(leverageValue, 7, 4);

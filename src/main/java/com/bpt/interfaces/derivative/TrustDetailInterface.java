@@ -325,8 +325,8 @@ public class TrustDetailInterface {
 							leverageAmount = leverageAmount.add(plus.multiply(new BigDecimal("-0.2")));
 						}
 						
-						data.setLeverage(leverageAmount);
-						
+						data.setLeverage(leverageAmount.divide(trust.getInitialAmount(), 6, BigDecimal.ROUND_HALF_UP));
+						data.setDeposit(futureBalance.getDepositAmount().divide(trustDetail.getTrustTotalAmount(),8,BigDecimal.ROUND_HALF_UP));
 						derivativeTrustDetailService.save(data);
 					}
 				}

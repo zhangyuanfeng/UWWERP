@@ -256,6 +256,11 @@
 			<artifactId>jboss-marshalling-osgi</artifactId>
 			<version>1.4.10.Final</version>
 		</dependency>
+		<dependency>
+  			 <groupId>com.vaadin.addon</groupId>
+   			<artifactId>vaadin-charts</artifactId>
+  			 <version>3.2.0</version>
+		</dependency>
 	</dependencies>
 
 	<dependencyManagement>
@@ -267,10 +272,16 @@
 				<type>pom</type>
 				<scope>import</scope>
 			</dependency>
-
 		</dependencies>
 	</dependencyManagement>
 
+	<repositories>
+	<repository>
+  		 <id>vaadin-addons</id>
+   		<url>http://maven.vaadin.com/vaadin-addons</url>
+	</repository>
+	</repositories>
+	
 	<build>
 		<finalName>erp</finalName>
 		<!-- 配置资源 -->

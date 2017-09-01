@@ -63,13 +63,13 @@ public class StockInterface {
 	private DerivativeStockBalanceDetailService stockBalanceDetailService;
 	
 	public void readData(String path) {
-		File dir = new File(path);
-		if (!dir.exists() || !dir.isDirectory()) {
-			throw new ERPException(path + " 非有效路径.");
-		}
-		
 		SimpleDateFormat format = new SimpleDateFormat("yyyyMMdd");
 		String date = format.format(new Date());
+		
+		File dir = new File(path+ "\\" + date);
+		if (!dir.exists() || !dir.isDirectory()) {
+			throw new ERPException(path+ "\\" + date + " 非有效路径.");
+		}
 				
 		Map<String, DerivativeAccount> dirMap = new HashMap<>();
 		

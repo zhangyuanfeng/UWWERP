@@ -222,21 +222,34 @@ public class FutureGroupBalanceInterface {
 			List<Item> groupList = itemService.findByGroup(itemGrpSvc.findByName(ItemGroupConst.Future_Group).getId());
 			
 			for(Item futuregroup:groupList){
-				DerivativeFutureGroupBalance tempData = derivativeFutureGroupBalanceService.findLastTradeDateByAccountAndFutureGroup(account.getId(), futuregroup.getId());
+				DerivativeFutureGroupBalance tempData = derivativeFutureGroupBalanceService.
+						findByAccountAndTradeDateAndFutureGroup(account, tradeDate, futuregroup);
 						
 				if(tempData==null){
-					continue;
-				}
-				BigDecimal cost = new BigDecimal("0");
-				
-				for (DerivativeFutureGroupBalance data : tmpList) {
-					if(data.getFutureGroup().getId().intValue() == futuregroup.getId().intValue()){
-						cost = cost.add(data.getTodaycost());
+					BigDecimal cost = new BigDecimal("0");
+					tempData = new DerivativeFutureGroupBalance();
+					for (DerivativeFutureGroupBalance data : tmpList) {
+						if(data.getFutureGroup().getId().intValue() == futuregroup.getId().intValue()){
+							cost = cost.add(data.getTodaycost());
+						}
 					}
+					tempData.setAccount(account);
+					tempData.setTradeDate(tradeDate);
+					tempData.setFutureGroup(futuregroup);
+					tempData.setTodaycost(cost);
+					derivativeFutureGroupBalanceService.save(tempData);
+				}else{
+					BigDecimal cost = new BigDecimal("0");
+					
+					for (DerivativeFutureGroupBalance data : tmpList) {
+						if(data.getFutureGroup().getId().intValue() == futuregroup.getId().intValue()){
+							cost = cost.add(data.getTodaycost());
+						}
+					}
+					tempData.setTotalCost(tempData.getTotalCost().add(cost).subtract(tempData.getTodaycost()));
+					tempData.setTodaycost(cost);
+					derivativeFutureGroupBalanceService.save(tempData);
 				}
-				tempData.setTotalCost(tempData.getTotalCost().add(cost).subtract(tempData.getTodaycost()));
-				tempData.setTodaycost(cost);
-				derivativeFutureGroupBalanceService.save(tempData);
 			}
 			
 		} catch (Exception e) {

@@ -59,6 +59,9 @@ public class DerivativeTrustDetail implements Serializable {
 	@Column(name = "leverage")
 	private BigDecimal leverage;
 	
+	@Column(name = "deposit")
+	private BigDecimal deposit;
+	
 	public DerivativeTrustDetail() {
 	}
 
@@ -133,6 +136,14 @@ public class DerivativeTrustDetail implements Serializable {
 
 	public void setLeverage(BigDecimal leverage) {
 		this.leverage = leverage;
+	}
+
+	public BigDecimal getDeposit() {
+		return deposit;
+	}
+
+	public void setDeposit(BigDecimal deposit) {
+		this.deposit = deposit;
 	}
 
 	
