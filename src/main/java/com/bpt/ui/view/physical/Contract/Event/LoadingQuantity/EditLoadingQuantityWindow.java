@@ -991,6 +991,7 @@ public class EditLoadingQuantityWindow extends Window implements LadingbillSelec
 				// BE-518 出口合同 分提单界面 提单日期 可以从进口提单代出
 				child.setIssueDate(parent.getIssueDate());
 			}
+			child.setIssuedPlace(parent.getIssuedPlace());
 
 			BLMapping newBLMapping = new BLMapping();
 			newBLMapping.setChildBL(child);

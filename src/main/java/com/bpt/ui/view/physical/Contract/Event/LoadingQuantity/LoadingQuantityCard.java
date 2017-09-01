@@ -928,7 +928,8 @@ public class LoadingQuantityCard extends CustomComponent implements LadingbillSe
 			} else {
 				newChild.setIssueDate(parent.getIssueDate());
 			}
-
+			newChild.setIssuedPlace(parent.getIssuedPlace());
+			
 			BLMapping newBLMapping = new BLMapping();
 			newBLMapping.setChildBL(newChild);
 			newBLMapping.setParentBL(parent);

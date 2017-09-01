@@ -76,7 +76,8 @@ public class SelectLaingbillWindow extends Window {
 			for (Ladingbill childLadingbill : childLadingbills) {
 				if (currentLadingbill.contains(childLadingbill))
 					continue;
-				weight = weight.subtract(childLadingbill.getWeight() == null ? new BigDecimal("0") : childLadingbill.getWeight());
+				weight = weight.subtract(
+						childLadingbill.getWeight() == null ? new BigDecimal("0") : childLadingbill.getWeight());
 			}
 			ladingbillMap.put(parentLadingbill, weight);
 		}
@@ -173,6 +174,7 @@ public class SelectLaingbillWindow extends Window {
 		templeTable.setColumnHeader("select", "");
 		templeTable.setColumnHeader("blRef", StringConstants.BL_NO);
 		templeTable.setColumnHeader("issueDate", StringConstants.BL_Date);
+		templeTable.setColumnHeader("issuedPlace", StringConstants.BL_Issued_Place);
 		templeTable.setColumnHeader("weight", StringConstants.Load_Qty);
 		templeTable.setColumnHeader("remainingWeight", StringConstants.Remaining_Weight);
 		templeTable.setColumnHeader("selectWeight", StringConstants.Select_Weight);
@@ -220,6 +222,17 @@ public class SelectLaingbillWindow extends Window {
 				if (ladingbill.getIssueDate() == null)
 					return null;
 				return new Label(format.format(ladingbill.getIssueDate()));
+			}
+		});
+
+		templeTable.addGeneratedColumn("issuedPlace", new ColumnGenerator() {
+
+			@Override
+			public Object generateCell(Table source, Object itemId, Object columnId) {
+				Ladingbill ladingbill = (Ladingbill) itemId;
+				if (ladingbill.getIssuedPlace() == null || ladingbill.getIssuedPlace().isEmpty())
+					return null;
+				return new Label(ladingbill.getIssuedPlace());
 			}
 		});
 
@@ -272,7 +285,7 @@ public class SelectLaingbillWindow extends Window {
 						value = new BigDecimal(weightValue.getValue());
 						// 0<=x<=剩余量
 						BigDecimal rWeight = ladingMap.get(ladingbill);
-						if (value.compareTo(rWeight) >0 )
+						if (value.compareTo(rWeight) > 0)
 							value = rWeight;
 						if (value.compareTo(new BigDecimal("0")) < 0)
 							value = new BigDecimal("0");
@@ -283,7 +296,7 @@ public class SelectLaingbillWindow extends Window {
 				return weightValue;
 			}
 		});
-		templeTable.setVisibleColumns("select", "id", "blRef", "issueDate", "weight", "remainingWeight",
+		templeTable.setVisibleColumns("select", "id", "blRef", "issueDate", "issuedPlace", "weight", "remainingWeight",
 				"selectWeight");
 		return templeTable;
 	}

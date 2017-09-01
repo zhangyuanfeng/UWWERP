@@ -3,6 +3,9 @@ package com.bpt.service;
 import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.List;
+
+import javax.transaction.Transactional;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
@@ -45,6 +48,7 @@ public class ContractService {
 		return contractRepository.findAll();
 	}
 
+	@Transactional
 	public Contract save(Contract contract) {
 		return contractRepository.save(contract);
 	}
