@@ -581,11 +581,14 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 					contractInvoice.setInvoiceStatusId(invoiceStatus);
 					contractInvoice = contractInvoiceService.save(contractInvoice);
 				} else {
+
 					ContractInvoiceDetail contractInvoiceDetail = contractInvoiceDetails.get(0);
 					ContractCost contractCost = contractInvoiceDetail.getContractCost();
 					ProcessDefinition processDefintition;
+
 					processDefintition = repositoryService.createProcessDefinitionQuery()
 							.processDefinitionKey("FinalInvoiceConfirm").latestVersion().singleResult();
+
 					Map<String, String> variables = new HashMap<String, String>();
 					variables.put("costCenter", contractCost.getContract().getCostCenter().getCostCenterCode());
 					variables.put("eventType", "Invoice");
@@ -848,6 +851,7 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 									.submitStartFormData(processDefintition.getId(), variables);
 						}
 					}
+
 				}
 
 				for (Task task : taskList) {
@@ -1472,8 +1476,8 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 		String companyName_oi = "";
 
 		for (ContractInvoiceOffset offset : InvoiceOffsetList) {
-			Company counterParty = offset.getContractInvoice() == null ? null
-					: offset.getContractInvoice().getCounterpartyId();
+			Company counterParty = offset.getLinkContractInvoice() == null ? null
+					: offset.getLinkContractInvoice().getCounterpartyId();
 
 			if (count == 0) {
 				if (counterParty != null)
@@ -1968,6 +1972,7 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 				linkInvoiceTable.removeItem(rowId);
 				deleteOffset(rowId);
 			}
+
 		}
 	}
 
@@ -2294,6 +2299,7 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 					ItemEnum.getInstance().INV_STATUS_Approved.getId(),
 					ItemEnum.getInstance().getInstance().INV_STATUS_Completed.getId());
 			if (linkInvoice == null)
+
 				continue;
 
 			int paymentRoleId = 0;
