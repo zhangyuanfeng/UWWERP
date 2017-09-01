@@ -65,17 +65,17 @@
     <sequenceFlow id="flow28" name="Delete" sourceRef="Rejected" targetRef="endevent2">
       <conditionExpression xsi:type="tFormalExpression"><![CDATA[${RejectedAction != 'ReSubmit'}]]></conditionExpression>
     </sequenceFlow>
-    <sequenceFlow id="flow29" sourceRef="Approve" targetRef="usertask1">
+    <sequenceFlow id="flow29" sourceRef="Approve" targetRef="Approve5">
       <conditionExpression xsi:type="tFormalExpression"><![CDATA[${ApproveAction == 'Approve'}]]></conditionExpression>
     </sequenceFlow>
-    <userTask id="usertask1" name="MO Mgr Approve">
+    <userTask id="Approve5" name="MO Mgr Approve">
       <extensionElements>
         <activiti:taskListener event="create" delegateExpression="${getCandidateListinerImpl}">
           <activiti:field name="department">
             <activiti:string><![CDATA[Middle Office]]></activiti:string>
           </activiti:field>
           <activiti:field name="role">
-            <activiti:string><![CDATA[03]]></activiti:string>
+            <activiti:string><![CDATA[02]]></activiti:string>
           </activiti:field>
           <activiti:field name="team">
             <activiti:string><![CDATA[MO Management]]></activiti:string>
@@ -83,10 +83,10 @@
         </activiti:taskListener>
       </extensionElements>
     </userTask>
-    <sequenceFlow id="flow31" sourceRef="usertask1" targetRef="endevent1">
+    <sequenceFlow id="flow31" sourceRef="Approve5" targetRef="endevent1">
       <conditionExpression xsi:type="tFormalExpression"><![CDATA[${ApproveAction == 'Approve'}]]></conditionExpression>
     </sequenceFlow>
-    <sequenceFlow id="flow32" sourceRef="usertask1" targetRef="Rejected">
+    <sequenceFlow id="flow32" sourceRef="Approve5" targetRef="Rejected">
       <conditionExpression xsi:type="tFormalExpression"><![CDATA[${ApproveAction != 'Approve'}]]></conditionExpression>
     </sequenceFlow>
   </process>
@@ -107,7 +107,7 @@
       <bpmndi:BPMNShape bpmnElement="endevent2" id="BPMNShape_endevent2">
         <omgdc:Bounds height="35.0" width="35.0" x="306.0" y="0.0"></omgdc:Bounds>
       </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape bpmnElement="usertask1" id="BPMNShape_usertask1">
+      <bpmndi:BPMNShape bpmnElement="Approve5" id="BPMNShape_Approve5">
         <omgdc:Bounds height="55.0" width="105.0" x="120.0" y="181.0"></omgdc:Bounds>
       </bpmndi:BPMNShape>
       <bpmndi:BPMNEdge bpmnElement="flow21" id="BPMNEdge_flow21">

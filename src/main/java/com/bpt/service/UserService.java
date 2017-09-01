@@ -19,6 +19,7 @@ import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.bpt.entity.CompanyDepartment;
 import com.bpt.entity.CompanyTeam;
 import com.bpt.entity.User;
 import com.bpt.entity.UserMemeber;
@@ -43,6 +44,9 @@ public class UserService {
 	@Autowired
 	private UserMemeberRepository userMemeberRepository;
 
+	@Autowired
+	private CompanyDepartmentService companyDepartmentService;
+
 	public User findById(Integer id) {
 		return userRepository.findById(id);
 	}
@@ -63,6 +67,12 @@ public class UserService {
 	// 首先获取当前登录的用户
 	private User getCurrentUser() {
 		return (User) VaadinSession.getCurrent().getAttribute(User.class.getName());
+	}
+
+	public List<User> findTrader() {
+		CompanyDepartment companyDepartment = companyDepartmentService.findByName("Business Department", 1);
+		Boolean isActived = new Boolean(true);
+		return userMemeberRepository.findUserByDepartment(isActived, companyDepartment);
 	}
 
 	public List<User> findTraderAndOperationUser() {

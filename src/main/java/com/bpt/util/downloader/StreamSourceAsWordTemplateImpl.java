@@ -197,13 +197,6 @@ public class StreamSourceAsWordTemplateImpl implements StreamSourceAsWordTemplat
                     }
                     
                     XWPFTable table = insertNewTable(doc, run, row, col);
-                    // 样式
-                    CTTblPr tablePr = getTableCTTblPr(table); 
-                    // 宽度
-                    tablePr.getTblW().setType(STTblWidth.DXA);
-                    tablePr.getTblW().setW(new BigInteger("9000"));
-                    // 无边框
-                    tablePr.unsetTblBorders();
                     
                     if (table != null) {
                         fillTable(paragraph, run, table, list);
@@ -343,30 +336,14 @@ public class StreamSourceAsWordTemplateImpl implements StreamSourceAsWordTemplat
                     String tcW = StringUtils.isTrimEmpty(w[j]) ? "1000" : w[j];
                     cell.getCTTc().addNewTcPr().addNewTcW().setW(new BigInteger(tcW));
                     
-//                    XWPFParagraph newP = cell.addParagraph();
-//                    newP.getCTP().setPPr(paragraph.getCTP().getPPr());
-                    
-//                    XWPFRun newR = newP.createRun();
-                    
                     String str = j < arr.length ? arr[j] : "";
-//                    newR.setText(str, 0);
                     
                     cell.setText(str);
-                    
-//                    newR.setFontFamily(run.getFontFamily());
-//                    newR.setFontSize(run.getFontSize());
                 }
             } else {
                 XWPFTableCell cell = row.getCell(0);
                 
-                XWPFParagraph newP = cell.addParagraph();
-                newP.getCTP().setPPr(paragraph.getCTP().getPPr());
-                
-                XWPFRun newR = newP.createRun();
-                newR.setText((String) list.get(i), 0);
-                
-                newR.setFontFamily(run.getFontFamily());
-                newR.setFontSize(run.getFontSize());
+                cell.setText((String) list.get(i));
             }
         }
     }

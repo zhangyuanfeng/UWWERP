@@ -9,9 +9,16 @@ import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 
 import com.bpt.activiti.delegate.ContractRemindServiceDelegate;
+import com.bpt.activiti.listener.MarketValueListinerInterface;
 import com.bpt.entity.Item;
 import com.bpt.entity.TSISwap;
 import com.bpt.interfaces.SinaInterface;
+import com.bpt.interfaces.derivative.BalanceInterface;
+import com.bpt.interfaces.derivative.FutureGroupBalanceInterface;
+import com.bpt.interfaces.derivative.FutureTransactionInterface;
+import com.bpt.interfaces.derivative.StockInterface;
+import com.bpt.interfaces.derivative.TransactionInterface;
+import com.bpt.interfaces.derivative.UpdateFutureGroupBalanceInterface;
 import com.bpt.ui.view.excel.tsiSwap.analyze.TsiSwapLocalExcel;
 import com.bpt.util.StringUtils;
 import com.constant.ItemEnum;
@@ -28,8 +35,25 @@ public class ScheduleServoce {
 	private DerivativeBalanceService derivativeBalanceService;
 	@Autowired
 	private ContractresourceService contractresourceService;
+	@Autowired
+	private StockInterface stockInterface;
+	@Autowired
+	private TransactionInterface transactionInterface;
+	@Autowired
+	private BalanceInterface balanceInterface;
+	@Autowired
+	private FutureTransactionInterface futureTransactionInterface;
+	@Autowired
+	private FutureGroupBalanceInterface futureGroupBalanceInterface;
+	@Autowired
+	private DerivativeStockBalanceService derivativeStockBalanceService;
+	@Autowired
+	private UpdateFutureGroupBalanceInterface updateFutureGroupBalanceInterface;
+	@Autowired
+	private MarketValueListinerInterface marketValueListinerInterface;
 
 	private final Logger logger = LoggerFactory.getLogger(ScheduleServoce.class);
+	@Autowired
 	private TSISwapService tsiSwapTmpService;
 
 	@Scheduled(cron = "0 0 0 * * ?")
@@ -82,20 +106,65 @@ public class ScheduleServoce {
 
 			tsiSwapTmpService.save(list);
 		}
-	}
-	
-	// 期货数据
-	@Scheduled(cron = "0 30 17 * * ?")
-	public void derivativeBalance() throws Exception {
-		System.out.println("DerivativeBalance...start");
-		derivativeBalanceService.dailyBalance();
-		System.out.println("DerivativeBalance...end");
+		
+		marketValueListinerInterface.savefutureValue();
 	}
 	
 	@Scheduled(cron = "0 30 0 * * ?")
 	public void resouceCheck() throws Exception {
-		System.out.println("ResourceBalance...start");
+		logger.info("ResourceBalance...start");
 		contractresourceService.resourceBalance();
-		System.out.println("ResourceBalance...end");
+		logger.info("ResourceBalance...end");
+	}
+	
+	// 股票资金
+	// @Scheduled(cron = "0 */2 * * * ?")
+	@Scheduled(cron = "0 0 17 * * ?")
+	public void derivativeStockBalance() throws Exception {
+		Item directory = ItemEnum.getInstance().STOCK_FOLDER.getItem();
+		String path = directory.getDescription();
+		
+		logger.info("StockInterface...start");
+		stockInterface.readData(path);
+		logger.info("StockInterface...end");
+		
+		logger.info("TransactionInterface...start");
+		transactionInterface.readData(path);
+		logger.info("TransactionInterface...end");
+		
+		logger.info("FutureTransactionInterface...start");
+		futureTransactionInterface.readData(path);
+		logger.info("FutureTransactionInterface...end");
+		
+		logger.info("BalanceInterface...start");
+		balanceInterface.readData(path);
+		logger.info("BalanceInterface...end");
+		
+		logger.info("FutureGroupBalanceInterface...start");
+		futureGroupBalanceInterface.readData(path);
+		logger.info("FutureGroupBalanceInterface...end");
+		
+		logger.info("StockSetteface...start");
+		derivativeStockBalanceService.SetDerivativeStockBalance();
+		logger.info("StockSetteface...end");
+		
+		logger.info("DerivativeBalance...start");
+		derivativeBalanceService.dailyFutureBalance();
+		logger.info("DerivativeBalance...end");
+	}
+	
+	/**
+	 * 每日导入期货交易种类手续费
+	 * 第二天上午10点读 txt文件，重新计算后覆盖前一天的值
+	 * @throws Exception
+	 */
+	@Scheduled(cron = "0 0 10 * * ?")
+	public void derivativeFutureGroupBalance() throws Exception {
+		Item directory = ItemEnum.getInstance().STOCK_FOLDER.getItem();
+		String path = directory.getDescription();
+		
+		logger.info("FutureGroupBalanceInterface...start");
+		updateFutureGroupBalanceInterface.readData(path);
+		logger.info("FutureGroupBalanceInterface...end");
 	}
 }

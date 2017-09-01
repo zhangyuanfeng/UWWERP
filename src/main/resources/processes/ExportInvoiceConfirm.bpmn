@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <definitions xmlns="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:activiti="http://activiti.org/bpmn" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:omgdc="http://www.omg.org/spec/DD/20100524/DC" xmlns:omgdi="http://www.omg.org/spec/DD/20100524/DI" typeLanguage="http://www.w3.org/2001/XMLSchema" expressionLanguage="http://www.w3.org/1999/XPath" targetNamespace="http://www.activiti.org/test">
-  <process id="ExportInvoiceConfirm" name="Confirm Adjust/Final Invoice" isExecutable="true">
+  <process id="ExportInvoiceConfirm" name="Confirm Export Invoice" isExecutable="true">
     <startEvent id="startevent1" name="Start Cost Confirm ">
       <extensionElements>
         <activiti:formProperty id="eventType" name="type" type="string" required="true"></activiti:formProperty>
@@ -30,15 +30,15 @@
         </activiti:executionListener>
       </extensionElements>
     </endEvent>
-    <userTask id="Rejected" name="Resubmit Cost" activiti:formKey="rejected">
+    <userTask id="Rejected" name="Resubmit Invoice" activiti:formKey="rejected">
       <extensionElements>
         <activiti:formProperty id="RejectedAction" name="RejectedAction" type="string" required="true"></activiti:formProperty>
-        <activiti:taskListener event="create" class="com.bpt.activiti.listener.GetMemberByCostCenterListinerImpl"></activiti:taskListener>
         <activiti:taskListener event="create" delegateExpression="${updateStatusListinerImpl}">
           <activiti:field name="statusUpdate">
             <activiti:string><![CDATA[Rejected]]></activiti:string>
           </activiti:field>
         </activiti:taskListener>
+        <activiti:taskListener event="create" class="com.bpt.activiti.listener.GetMemberByCostCenterListinerImpl"></activiti:taskListener>
       </extensionElements>
     </userTask>
     <endEvent id="endevent3" name="End">
@@ -107,7 +107,7 @@
         <omgdc:Bounds height="66.0" width="105.0" x="158.0" y="137.0"></omgdc:Bounds>
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape bpmnElement="endevent2" id="BPMNShape_endevent2">
-        <omgdc:Bounds height="35.0" width="35.0" x="193.0" y="388.0"></omgdc:Bounds>
+        <omgdc:Bounds height="35.0" width="35.0" x="193.0" y="360.0"></omgdc:Bounds>
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape bpmnElement="Rejected" id="BPMNShape_Rejected">
         <omgdc:Bounds height="55.0" width="105.0" x="378.0" y="141.0"></omgdc:Bounds>
@@ -168,7 +168,7 @@
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge bpmnElement="flow17" id="BPMNEdge_flow17">
         <omgdi:waypoint x="210.0" y="320.0"></omgdi:waypoint>
-        <omgdi:waypoint x="210.0" y="388.0"></omgdi:waypoint>
+        <omgdi:waypoint x="210.0" y="360.0"></omgdi:waypoint>
         <bpmndi:BPMNLabel>
           <omgdc:Bounds height="14.0" width="42.0" x="220.0" y="329.0"></omgdc:Bounds>
         </bpmndi:BPMNLabel>

@@ -20,9 +20,10 @@ import com.bpt.service.ContractEventFileService;
 import com.bpt.service.ContractPaymentDetailService;
 import com.bpt.ui.view.physical.Contract.Invoice.InvoiceRefresh;
 import com.bpt.ui.view.physical.Contract.Invoice.ViewContractInvoiceWindow;
-import com.bpt.ui.view.physical.Contract.Payment.template.ContractPaymentTemplate;
-import com.bpt.ui.view.physical.Contract.Payment.template.ContractPaymentWordTemplate;
+import com.bpt.ui.view.physical.Contract.Payment.template.PaymentContact;
+import com.bpt.util.DownloaderUtil;
 import com.bpt.util.NumberUtils;
+import com.bpt.util.downloader.StreamSourceAsWordTemplate;
 import com.constant.StringConstants;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.server.FileDownloader;
@@ -323,7 +324,7 @@ public class BrowsePaymentWindow extends Window implements InvoiceRefresh {
 	}
 
 	private void download(ContractPayment contractPayment) {
-		// 模版
+/*		// 模版
 		ContractPaymentTemplate template = (ContractPaymentTemplate) context.getBean(ContractPaymentWordTemplate.class);
 		template.initData(contractPayment, StringConstants.ContractPaymentWordTemplateName);
 		// 下载源
@@ -331,6 +332,15 @@ public class BrowsePaymentWindow extends Window implements InvoiceRefresh {
 				contractPayment.getPaymentRef() + "付款联系单.docx");
 		FileDownloader downloader = new FileDownloader(contractPaymentResource);
 		downloader.extend(downloadFile);
+*/		
+		StreamSourceAsWordTemplate wordTemplate = context.getBean(StreamSourceAsWordTemplate.class);
+		PaymentContact paymentContact = context.getBean(PaymentContact.class);
+		
+		// 根据合同数据以及模板文件，进行初始化
+		wordTemplate.initData(paymentContact.getConfig(contractPayment), StringConstants.ContractPaymentWordTemplateName);
+		DownloaderUtil confirmationReceiptDownloader = 
+				new DownloaderUtil(wordTemplate, contractPayment.getPaymentRef() + "付款联系单.docx");
+		confirmationReceiptDownloader.extend(downloadFile);
 	}
 
 	public void initData(ContractPayment contractPayment) {
@@ -348,7 +358,7 @@ public class BrowsePaymentWindow extends Window implements InvoiceRefresh {
 		List<ContractPaymentDetail> PaymentDetailList = contractPaymentDetailService.findByPayment(contractPayment);
 		table.removeAllItems();
 
-		AmountValue.setValue(decimalFormat.format(contractPayment.getAmount()));
+		AmountValue.setValue(NumberUtils.toString(contractPayment.getAmount(), 2));
 
 		if (contractPayment.getCurrency() != null) {
 			CurrencyValue.setValue(contractPayment.getCurrency().getName());

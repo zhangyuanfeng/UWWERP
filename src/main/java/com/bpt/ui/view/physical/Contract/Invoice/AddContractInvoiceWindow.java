@@ -574,12 +574,31 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 			contractInvoice.setDetail(detailValue.getValue());
 			contractInvoice.setPaymentRole((Item) paymentRoleValue.getValue());
 			
-			if(contractInvoice.getCounterpartyId().getCompanyName().equals("RGL")||
-					contractInvoice.getCounterpartyId().getCompanyName().equals("RYL")){
-				Item invoiceStatus = new Item();
-				invoiceStatus.setId(ItemConstants.ITEM_INVOICE_APPROVED);
-				contractInvoice.setInvoiceStatusId(invoiceStatus);
-				contractInvoice = contractInvoiceService.save(contractInvoice);
+			if(contractInvoice.getCounterpartyId().getCompanyCode().equals("RGL")||
+					contractInvoice.getCounterpartyId().getCompanyCode().equals("RYL")||
+					contractInvoice.getCounterpartyId().getCompanyCode().equals("SPRING CENTURY")){
+				if (contractInvoice.getInvoiceType().getId() == ItemConstants.ITEM_INVOICE_PROVISION) {
+					Item invoiceStatus = new Item();
+					invoiceStatus.setId(ItemConstants.ITEM_INVOICE_APPROVED);
+					contractInvoice.setInvoiceStatusId(invoiceStatus);
+					contractInvoice = contractInvoiceService.save(contractInvoice);
+				}else{
+					ContractInvoiceDetail contractInvoiceDetail = contractInvoiceDetails.get(0);
+					ContractCost contractCost = contractInvoiceDetail.getContractCost();
+					ProcessDefinition processDefintition;
+					processDefintition = repositoryService.createProcessDefinitionQuery()
+							.processDefinitionKey("FinalInvoiceConfirm").latestVersion().singleResult();
+					Map<String, String> variables = new HashMap<String, String>();
+					variables.put("costCenter", contractCost.getContract().getCostCenter().getCostCenterCode());
+					variables.put("eventType", "Invoice");
+					variables.put("eventAction", "Submit");
+					variables.put("eventUser", getCurrentUser().getUserid());
+					variables.put("contractOperator", contractCost.getContract().getOperationUserId().getUserid());
+					variables.put("eventId", new Integer(contractInvoice.getId()).toString());
+	
+					ProcessInstance processInstance = formService.submitStartFormData(processDefintition.getId(),
+							variables);
+				}
 			}else{
 				Item invoiceStatus = new Item();
 				invoiceStatus.setId(ItemConstants.ITEM_INVOICE_REQUEST);
@@ -591,12 +610,20 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 					ContractCost contractCost = contractInvoiceDetail.getContractCost();
 					ProcessDefinition processDefintition;
 					if (contractInvoice.getInvoiceType().getId() == ItemConstants.ITEM_INVOICE_PROVISION) {
+						if(contractCost.getPaymentRole().getId()==ItemConstants.ITEM_PAYMENT_TT){
 							processDefintition = repositoryService.createProcessDefinitionQuery()
-									.processDefinitionKey("FinalInvoiceConfirm").latestVersion().singleResult();
-							//历史原因 首款的名称只能用Final
-					} else {
+									.processDefinitionKey("ProvisionalInvoiceConfirm").latestVersion().singleResult();
+						}else{
 							processDefintition = repositoryService.createProcessDefinitionQuery()
-									.processDefinitionKey("ExportInvoiceConfirm").latestVersion().singleResult();
+									.processDefinitionKey("LCInvoiceConfirm").latestVersion().singleResult();
+						}
+					}else if(contractCost.getContract().getRoleId().getId()==ItemConstants.ITEM_ROLE_BUYER){
+							processDefintition = repositoryService.createProcessDefinitionQuery()
+										.processDefinitionKey("FinalInvoiceConfirm").latestVersion().singleResult();
+								//历史原因 首款的名称只能用Final
+					}else {
+								processDefintition = repositoryService.createProcessDefinitionQuery()
+										.processDefinitionKey("ExportInvoiceConfirm").latestVersion().singleResult();
 					}
 	
 					Map<String, String> variables = new HashMap<String, String>();
@@ -756,25 +783,78 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 				ContractInvoiceDetail contractInvoiceDetail = contractInvoiceDetails.get(0);
 				ContractCost contractCost = contractInvoiceDetail.getContractCost();
 				ProcessDefinition processDefintition;
-				if (contractInvoice.getInvoiceType().getId() == ItemConstants.ITEM_INVOICE_PROVISION) {
-					processDefintition = repositoryService.createProcessDefinitionQuery()
-							.processDefinitionKey("FinalInvoiceConfirm").latestVersion().singleResult();
-					//历史原因 首款的名称只能用Final
-				} else {
-					processDefintition = repositoryService.createProcessDefinitionQuery()
-							.processDefinitionKey("ExportInvoiceConfirm").latestVersion().singleResult();
+				
+				List<Task> taskList = taskService.createTaskQuery().processVariableValueEquals("eventType", "Invoice")
+						.processVariableValueEquals("eventId", new Integer(contractInvoice.getId()).toString()).list();
+				
+				if(taskList.size()==0){
+					if(contractInvoice.getCounterpartyId().getCompanyCode().equals("RGL")||
+							contractInvoice.getCounterpartyId().getCompanyCode().equals("RYL")||
+							contractInvoice.getCounterpartyId().getCompanyCode().equals("SPRING CENTURY")){
+						if (contractInvoice.getInvoiceType().getId() == ItemConstants.ITEM_INVOICE_PROVISION) {
+							invoiceStatus = new Item();
+							invoiceStatus.setId(ItemConstants.ITEM_INVOICE_APPROVED);
+							contractInvoice.setInvoiceStatusId(invoiceStatus);
+							contractInvoice = contractInvoiceService.save(contractInvoice);
+						}else{
+							processDefintition = repositoryService.createProcessDefinitionQuery()
+									.processDefinitionKey("FinalInvoiceConfirm").latestVersion().singleResult();
+							Map<String, String> variables = new HashMap<String, String>();
+							variables.put("costCenter", contractCost.getContract().getCostCenter().getCostCenterCode());
+							variables.put("eventType", "Invoice");
+							variables.put("eventAction", "Submit");
+							variables.put("eventUser", getCurrentUser().getUserid());
+							variables.put("contractOperator", contractCost.getContract().getOperationUserId().getUserid());
+							variables.put("eventId", new Integer(contractInvoice.getId()).toString());
+			
+							ProcessInstance processInstance = formService.submitStartFormData(processDefintition.getId(),
+									variables);
+						}
+					}else{
+						invoiceStatus = new Item();
+						invoiceStatus.setId(ItemConstants.ITEM_INVOICE_REQUEST);
+						contractInvoice.setInvoiceStatusId(invoiceStatus);
+						contractInvoice = contractInvoiceService.save(contractInvoice);
+						
+						if (contractInvoiceDetails.size() > 0) {
+							if (contractInvoice.getInvoiceType().getId() == ItemConstants.ITEM_INVOICE_PROVISION) {
+								if(contractCost.getPaymentRole().getId()==ItemConstants.ITEM_PAYMENT_TT){
+									processDefintition = repositoryService.createProcessDefinitionQuery()
+											.processDefinitionKey("ProvisionalInvoiceConfirm").latestVersion().singleResult();
+								}else{
+									processDefintition = repositoryService.createProcessDefinitionQuery()
+											.processDefinitionKey("LCInvoiceConfirm").latestVersion().singleResult();
+								}
+							}else if(contractCost.getContract().getRoleId().getId()==ItemConstants.ITEM_ROLE_BUYER){
+									processDefintition = repositoryService.createProcessDefinitionQuery()
+												.processDefinitionKey("FinalInvoiceConfirm").latestVersion().singleResult();
+										//历史原因 首款的名称只能用Final
+							}else {
+										processDefintition = repositoryService.createProcessDefinitionQuery()
+												.processDefinitionKey("ExportInvoiceConfirm").latestVersion().singleResult();
+							}
+			
+							Map<String, String> variables = new HashMap<String, String>();
+							variables.put("costCenter", contractCost.getContract().getCostCenter().getCostCenterCode());
+							variables.put("eventType", "Invoice");
+							variables.put("eventAction", "Submit");
+							variables.put("eventUser", getCurrentUser().getUserid());
+							variables.put("contractOperator", contractCost.getContract().getOperationUserId().getUserid());
+							variables.put("eventId", new Integer(contractInvoice.getId()).toString());
+			
+							ProcessInstance processInstance = formService.submitStartFormData(processDefintition.getId(),
+									variables);
+						}
+					}
 				}
-
-				Map<String, String> variables = new HashMap<String, String>();
-				variables.put("costCenter", contractCost.getContract().getCostCenter().getCostCenterCode());
-				variables.put("eventType", "Invoice");
-				variables.put("eventAction", "Submit");
-				variables.put("eventUser", getCurrentUser().getUserid());
-				variables.put("eventId", new Integer(contractInvoice.getId()).toString());
-
-				ProcessInstance processInstance = formService.submitStartFormData(processDefintition.getId(),
-						variables);
-
+				
+				for (Task task : taskList) {
+					Map<String, String> processInsteanceVariables = new HashMap<>();
+					processInsteanceVariables.put("RejectedAction", "ReSubmit");
+					taskService.setVariables(task.getId(), processInsteanceVariables);
+					taskService.setAssignee(task.getId(), getCurrentUser().getUserid());
+					taskService.complete(task.getId());
+				}
 			}
 
 			// Detail集赋予contractInvoice

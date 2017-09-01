@@ -1,5 +1,6 @@
 package com.bpt.ui.view.physical.Contract.Parameter;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Vector;
 
@@ -38,6 +39,9 @@ public class ResourceParameter extends CustomComponent {
 	private VerticalLayout mainLayout;
 
 	private List<BLParameter> blParameterList;
+	
+	// 资源组成
+	private List<ResourceComponent> copyComponents = new ArrayList<>();
 	
 	@PostConstruct
 	private void initInit() {
@@ -105,4 +109,13 @@ public class ResourceParameter extends CustomComponent {
 		setCaption(caption);
 	}
 
+	public List<ResourceComponent> getCopyComponents() {
+		return copyComponents;
+	}
+
+	public void setCopyComponents(List<ResourceComponent> copyComponents) {
+		this.copyComponents = copyComponents;
+	}
+
+	
 }

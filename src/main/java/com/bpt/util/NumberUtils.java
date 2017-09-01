@@ -157,6 +157,162 @@ public abstract class NumberUtils {
 	}
 	
 	/**
+	 * Double转成String
+	 * @param num
+	 * @param setSeparate 千分号设置 true:设置
+	 * @return
+	 */
+	public static String numberToMoneryString(Number num, boolean setSeparate) {
+		if (num == null) {
+			return "";
+		}
+		
+		DecimalFormat decimalFormat = getMoneyDecimalFormat(num, setSeparate);
+		
+		return decimalFormat.format(num);
+	}
+	
+	public static DecimalFormat getMoneyDecimalFormat(Number num, boolean setSeparate) {
+		DecimalFormat decimalFormat = new DecimalFormat("#");
+
+		if (num == null ) {
+			return decimalFormat;
+		}
+		
+		Class<?> classType = Double.class;
+		BigDecimal dou = new BigDecimal(0);
+		
+		if (num instanceof Short) {
+			classType = Short.class;
+			dou = new BigDecimal(num.shortValue());
+		}
+		else if (num instanceof Integer) {
+			classType = Integer.class;
+			dou = new BigDecimal(num.intValue());
+		}
+		else if (num instanceof Long) {
+			classType = Long.class;
+			dou = new BigDecimal(num.longValue());
+		}
+		else if (num instanceof Float) {
+			classType = Float.class;
+			dou = new BigDecimal(num.floatValue());
+		}
+		else if (num instanceof Double) {
+			classType = Double.class;
+			dou = new BigDecimal(num.doubleValue());
+		} else if (num instanceof BigDecimal) {
+			classType = BigDecimal.class;
+			dou = (BigDecimal) num;
+		}
+		else {
+			return decimalFormat;
+		}
+
+		String[] arr = dou.setScale(2, BigDecimal.ROUND_HALF_UP).toString().split("\\.");
+		String iPattern = getPattern(arr[0].length(), setSeparate);
+
+		if (classType == Short.class || classType == Integer.class || classType == Long.class) {
+			decimalFormat = new DecimalFormat(iPattern);
+
+			return decimalFormat;
+		}
+
+		if (classType == Float.class || classType == Double.class) {
+			String dPattern = "00";
+			decimalFormat = new DecimalFormat(iPattern + "." + dPattern);
+
+			return decimalFormat;
+		}
+		
+		if(classType == BigDecimal.class){
+			String dPattern = "00";
+			decimalFormat = new DecimalFormat(iPattern + "." + dPattern);
+			return decimalFormat;
+		}
+
+		return decimalFormat;
+	}
+	
+	public static String numberToString(Number num, boolean setSeparate,Integer precision) {
+		if (num == null) {
+			return "";
+		}
+		
+		if(precision == null){
+			precision = 0;
+		}
+		
+		DecimalFormat decimalFormat = getDecimalFormat(num, setSeparate,precision);
+		
+		return decimalFormat.format(num);
+	}
+	
+	public static DecimalFormat getDecimalFormat(Number num, boolean setSeparate,Integer precision ) {
+		DecimalFormat decimalFormat = new DecimalFormat("#");
+
+		if (num == null ) {
+			return decimalFormat;
+		}
+		
+		Class<?> classType = Double.class;
+		BigDecimal dou = new BigDecimal(0);
+		
+		if (num instanceof Short) {
+			classType = Short.class;
+			dou = new BigDecimal(num.shortValue());
+		}
+		else if (num instanceof Integer) {
+			classType = Integer.class;
+			dou = new BigDecimal(num.intValue());
+		}
+		else if (num instanceof Long) {
+			classType = Long.class;
+			dou = new BigDecimal(num.longValue());
+		}
+		else if (num instanceof Float) {
+			classType = Float.class;
+			dou = new BigDecimal(num.floatValue());
+		}
+		else if (num instanceof Double) {
+			classType = Double.class;
+			dou = new BigDecimal(num.doubleValue());
+		} else if (num instanceof BigDecimal) {
+			classType = BigDecimal.class;
+			dou = (BigDecimal) num;
+		}
+		else {
+			return decimalFormat;
+		}
+
+		String[] arr = dou.setScale(precision, BigDecimal.ROUND_HALF_UP).toString().split("\\.");
+		String iPattern = getPattern(arr[0].length(), setSeparate);
+
+		if (classType == Short.class || classType == Integer.class || classType == Long.class) {
+			decimalFormat = new DecimalFormat(iPattern);
+
+			return decimalFormat;
+		}
+
+		if (classType == Float.class || classType == Double.class) {
+			String dPattern = getDPattern(precision, false);
+			decimalFormat = new DecimalFormat(iPattern + "." + dPattern);
+
+			return decimalFormat;
+		}
+		
+		if(classType == BigDecimal.class){
+			String dPattern = getDPattern(precision, false);
+			decimalFormat = new DecimalFormat(iPattern);
+			if (precision > 0)
+				decimalFormat = new DecimalFormat(iPattern + "." + dPattern);
+			return decimalFormat;
+		}
+
+		return decimalFormat;
+	}
+	
+	/**
 	 * getDecimalFormat
 	 * @param classType
 	 * @param newValue
@@ -347,6 +503,15 @@ public abstract class NumberUtils {
 			return new BigDecimal(0);
 		}
 		
+		Pattern pattern = Pattern.compile("^[+-]?(\\d+[,，\\s]?)*\\d+(\\s+?)(\\.\\d*)?$");
+		if (pattern.matcher(num).matches()) {
+			// 过滤分隔符
+    		Pattern separatePattern = Pattern.compile("[,，\\s]");
+			Matcher separateMatcher = separatePattern.matcher(num);
+
+			num = separateMatcher.replaceAll("");
+		}
+		
     	if (Pattern.matches("^\\s+$", num)) {
     		return new BigDecimal(0);
 		}
@@ -405,29 +570,17 @@ public abstract class NumberUtils {
 	 * @return
 	 */
 	public static String toString(BigDecimal num, boolean setSeparate) {
-		if (num == null) {
-			return "0";
-		}
-		
-		DecimalFormat decimalFormat = getDecimalFormat(num, -99, setSeparate);
-		
-		return decimalFormat.format(num);
+		return toString(num, -99, setSeparate);
 	}
 	
 	/**
 	 * BigDecimal转成String
 	 * @param num
-	 * @param setSeparate 千分号设置 true:设置
+	 * @param scale 小数位数
 	 * @return
 	 */
 	public static String toString(BigDecimal num, int scale) {
-		if (num == null) {
-			return "0";
-		}
-		
-		DecimalFormat decimalFormat = getDecimalFormat(num, scale, false);
-		
-		return decimalFormat.format(num);
+		return toString(num, scale, false);
 	}
 	
 	/**

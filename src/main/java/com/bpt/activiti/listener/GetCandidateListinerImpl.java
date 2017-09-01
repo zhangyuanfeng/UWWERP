@@ -77,7 +77,7 @@ public class GetCandidateListinerImpl implements TaskListener {
 	@Autowired
 	public ContractService contractService;
 	
-	private final Logger logger = LoggerFactory.getLogger(ScheduleServoce.class);
+	private final Logger logger = LoggerFactory.getLogger(GetCandidateListinerImpl.class);
 
 	private FixedValue department;
 
@@ -142,9 +142,14 @@ public class GetCandidateListinerImpl implements TaskListener {
 				if(assignTeam!=null){
 					delegateTask.addCandidateGroup(assignTeam.getCostCenterCode() + role.getValue(delegateTask).toString());
 				}else{
-					CompanyDepartment olddepartment = companyDepartmentService
-							.findByCompanyAndName(companyService.findByCode("PSU"), department.getValue(delegateTask).toString());
-					delegateTask.addCandidateGroup(olddepartment.getDepartmentCode() + role.getValue(delegateTask).toString());
+					CompanyTeam assignTeam2 = companyTeamService.findByTeamName(team.getValue(delegateTask).toString());
+					if(assignTeam2!=null&&department.getValue(delegateTask).toString().equalsIgnoreCase("Middle Office")){
+						delegateTask.addCandidateGroup(assignTeam2.getCostCenterCode() + role.getValue(delegateTask).toString());
+					}else{
+						CompanyDepartment olddepartment = companyDepartmentService
+								.findByCompanyAndName(companyService.findByCode("PSU"), department.getValue(delegateTask).toString());
+						delegateTask.addCandidateGroup(olddepartment.getDepartmentCode() + role.getValue(delegateTask).toString());
+					}
 				}
 			}else if(departmentValue.getCostCenterCode()!=null){
 				CompanyDepartment olddepartment = companyDepartmentService

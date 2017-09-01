@@ -20,7 +20,7 @@ public class ConfirmPaymentSearchService {
 	public List<ConfirmPaymentResponse> findContractPaymentBySql(ConfirmPaymentRequest confirmPaymentRequest) {
 		RowMapper<ConfirmPaymentResponse> rowMappernew = new BeanPropertyRowMapper<ConfirmPaymentResponse>(
 				ConfirmPaymentResponse.class);
-		String sql = "SELECT cp.id AS paymentId,cp.payment_ref AS paymentRef,cpi.counterParty AS counterParty,"
+		String sql = "SELECT cp.id AS paymentId,cp.payment_ref AS paymentRef,cpy.company_name AS counterParty,"
 					+ "it.`name` AS paymentTerm,cpi.invoiceType AS invoiceType,cp.amount,ic.`name` AS currency,"
 					+ "ir.`name` AS paymentRole,bcp.company_code AS bank,ba.account_no AS accountNo,"
 					+ "rr.resourceRef AS resourceRef,cp.payment_date AS paymentDate,cp.create_time AS creatDate,"
@@ -28,12 +28,11 @@ public class ConfirmPaymentSearchService {
 					+ " FROM contract_payment cp"
 					+ " LEFT JOIN ("
 					+ "SELECT cpm.payment_id,GROUP_CONCAT(ci.invoice_ref SEPARATOR '/') AS invoiceRef,"
-					+ "GROUP_CONCAT(cpy.company_code SEPARATOR '/') AS counterParty,"
 					+ "GROUP_CONCAT(ie.`name` SEPARATOR '/') AS invoiceType "
 					+ " FROM contract_payment_detail cpm "
 					+ " LEFT JOIN contract_invoice AS ci ON cpm.contract_invoice_id = ci.id"
-					+ " LEFT JOIN company AS cpy ON ci.counterparty_id = cpy.id"
 					+ " LEFT JOIN item ie ON ie.id = ci.invoice_type_id GROUP BY cpm.payment_id) AS cpi ON cp.id = cpi.payment_id"
+					+ " LEFT JOIN company AS cpy ON cp.counterparty = cpy.id"
 					+ " LEFT JOIN item it ON cp.payment_term = it.id"
 					+ " LEFT JOIN item ic ON cp.currency = ic.id"
 					+ " LEFT JOIN item ir ON cp.payment_role_id = ir.id"
@@ -43,7 +42,7 @@ public class ConfirmPaymentSearchService {
 					+ " LEFT JOIN (SELECT r.contract_id,group_concat(r.resource_ref SEPARATOR '/') AS resourceRef"
 					+ " FROM contractresource AS r GROUP BY r.contract_id) AS rr ON rr.contract_id = ct.id"
 					+ " LEFT JOIN `user` us ON cp.create_by = us.id"
-					+ " WHERE cp.payment_status = 246";
+					+ " WHERE cp.payment_status = 246 ";
 
 		// 添加搜索条件
 		if (confirmPaymentRequest.getPaymentRef() != null)
@@ -80,7 +79,7 @@ public class ConfirmPaymentSearchService {
 		if (confirmPaymentRequest.getCreatBy() != null)
 			sql += " and CONCAT(us.lastname,us.firstname) like '%" + confirmPaymentRequest.getCreatBy().getLastname()
 					+ confirmPaymentRequest.getCreatBy().getFirstname() + "%'";
-		
+		sql += " Order By cp.update_time desc";
 		return jdbcTemplate.query(sql, rowMappernew);
 	}
 

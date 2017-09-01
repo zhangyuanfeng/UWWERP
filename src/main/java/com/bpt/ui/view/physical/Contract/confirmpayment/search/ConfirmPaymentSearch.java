@@ -158,7 +158,7 @@ public class ConfirmPaymentSearch extends CustomComponent {
 		table.setColumnHeader("action", StringConstants.ACTION);
 
 		// 控制排序和字段
-		table.setVisibleColumns("paymentRef", "paymentTerm", "amount", "currency", "paymentRole", "bank", "accountNo",
+		table.setVisibleColumns("paymentRef","counterParty", "paymentTerm", "amount", "currency", "paymentRole", "bank", "accountNo",
 				"resourceRef", "paymentParty", "paymentDate", "creatDate", "creatBy", "action");
 
 		return table;

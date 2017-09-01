@@ -7,6 +7,8 @@ import org.activiti.engine.delegate.DelegateTask;
 import org.activiti.engine.delegate.ExecutionListener;
 import org.activiti.engine.delegate.TaskListener;
 import org.activiti.engine.impl.el.FixedValue;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
@@ -36,6 +38,7 @@ import com.bpt.service.ItemService;
 import com.bpt.service.LCService;
 import com.bpt.service.LoiService;
 import com.bpt.service.LongTermContractService;
+import com.bpt.service.ScheduleServoce;
 import com.bpt.service.UserService;
 import com.bpt.util.NumberUtils;
 import com.constant.ItemConstants;
@@ -84,6 +87,8 @@ public class UpdateStatusListinerImpl implements TaskListener, ExecutionListener
 	private BLTransferService bLTransferService;
     
     private FixedValue statusUpdate;
+    
+    private final Logger logger = LoggerFactory.getLogger(UpdateStatusListinerImpl.class);
     
     private User getCurrentUser() {
 		return (User) VaadinSession.getCurrent().getAttribute(User.class.getName());
@@ -154,9 +159,8 @@ public class UpdateStatusListinerImpl implements TaskListener, ExecutionListener
 	        	ContractStatus status = contractStatusService.findByName(statusUpdate.getValue(delegateTask).toString());
 	        	if(status!=null){
 	        		contract.setStatusId(status);
-	        		contract.setUpdateTime(new Date());
-	        		contract.setUpdateBy(getCurrentUser());;
-		        	contractService.save(contract);
+	        		contract = contractService.save(contract);
+		        	logger.info("Contract:"+contract.getId()+" Status:"+contract.getStatusId().getId());
 	        	}
 	        }
     	}
@@ -313,6 +317,7 @@ public class UpdateStatusListinerImpl implements TaskListener, ExecutionListener
 					contractService.save(contract);
 				}
 			}
+			logger.info("OtherContract:"+contract.getId()+" Status:"+contract.getStatusId().getId());
 		}
 		
 		if (costType.equals("LongTermContract")) {

@@ -368,6 +368,7 @@ public class ContractDetailAddView extends CustomComponent implements BaseView {
 		List<Company> companyList = new ArrayList<>();
 		companyList.add(companyService.findByCode(StringConstants.RGL));
 		companyList.add(companyService.findByCode(StringConstants.RYL));
+		companyList.add(companyService.findByCode(StringConstants.SPRING));
 
 		// 自定义面板
 		ERPPanel panel = new ERPPanel();
@@ -496,6 +497,7 @@ public class ContractDetailAddView extends CustomComponent implements BaseView {
 		List<Company> regardCompanys = new ArrayList<>();
 		regardCompanys.add(companyService.findByCode(StringConstants.CHINESE_RYL));
 		regardCompanys.add(companyService.findByCode(StringConstants.CHINESE_RGL));
+		regardCompanys.add(companyService.findByCode(StringConstants.CHINESE_SC));
 		BeanItemContainer<Company> regardCounterpartyValueContainer = new BeanItemContainer<Company>(Company.class);
 		regardCounterpartyValueContainer.addAll(regardCompanys);
 		regardCounterpartyValue.setContainerDataSource(regardCounterpartyValueContainer);
@@ -646,7 +648,7 @@ public class ContractDetailAddView extends CustomComponent implements BaseView {
 		TraderValue.addStyleName("erp-form-control");
 		TraderValue.setRequired(true);
 		TraderValue.setRequiredError("Trader can not be null.");
-		List<User> TraderValueList = userService.findAll();
+		List<User> TraderValueList = userService.findTrader();
 		BeanItemContainer<User> TraderValueContainer = new BeanItemContainer<User>(User.class);
 		TraderValueContainer.addAll(TraderValueList);
 		TraderValue.setContainerDataSource(TraderValueContainer);

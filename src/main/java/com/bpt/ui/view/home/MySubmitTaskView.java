@@ -303,10 +303,10 @@ public class MySubmitTaskView extends CustomComponent implements BaseView, LCFin
 					Set<String> vesselSet = new HashSet<String>();
 					for (Contractresource contractresource : contractresources) {
 						if (contractresource.getCounterpartyResource() != null) {
-							if (!resourceNoSet.contains(contractresource.getResourceRef())) {
+							if (!resourceNoSet.contains(contractresource.getCounterpartyResource().getResourceRef())) {
 								resourceNo.append(resourceNoSet.size() > 0 ? "/" : "")
-										.append(contractresource.getResourceRef());
-								resourceNoSet.add(contractresource.getResourceRef());
+										.append(contractresource.getCounterpartyResource().getResourceRef());
+								resourceNoSet.add(contractresource.getCounterpartyResource().getResourceRef());
 							}
 						} else {
 							if (!resourceNoSet.contains(contractresource.getResourceRef())) {

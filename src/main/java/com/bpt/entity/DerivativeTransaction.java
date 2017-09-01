@@ -62,6 +62,15 @@ public class DerivativeTransaction implements Serializable, BaseEntity {
 	private String formatTime;
 	@Transient
 	private String result;
+	
+	@Transient
+	private String productCode;
+	@Transient
+	private String productName;
+	@Transient
+	private String exchangeName;
+	@Transient
+	private BigDecimal exchangeRate;
 
 	public DerivativeTransaction() {
 	}
@@ -144,6 +153,38 @@ public class DerivativeTransaction implements Serializable, BaseEntity {
 
 	public void setDerivativeAccount(DerivativeAccount derivativeAccount) {
 		this.derivativeAccount = derivativeAccount;
+	}
+
+	public String getProductCode() {
+		return productCode;
+	}
+
+	public void setProductCode(String productCode) {
+		this.productCode = productCode;
+	}
+
+	public String getProductName() {
+		return productName;
+	}
+
+	public void setProductName(String productName) {
+		this.productName = productName;
+	}
+
+	public String getExchangeName() {
+		return exchangeName;
+	}
+
+	public void setExchangeName(String exchangeName) {
+		this.exchangeName = exchangeName;
+	}
+
+	public BigDecimal getExchangeRate() {
+		return exchangeRate;
+	}
+
+	public void setExchangeRate(BigDecimal exchangeRate) {
+		this.exchangeRate = exchangeRate;
 	}
 
 	@Override

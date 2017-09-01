@@ -311,52 +311,52 @@ public class ImportApproval {
 		if (lcMain.get("${TeamLeaderApproveOperator}") == null) {
 			lcMain.put("${TeamLeaderApproveOperator}", "");
 			lcMain.put("${TeamLeaderApproveTime}", "");
-		}
-
-		if (lcMain.get("${TeamLeaderApproveResult}") == null) {
 			lcMain.put("${TeamLeaderApproveResult}", "");
-		}
-
-		if (lcMain.get("${TeamLeaderApproveComment}") == null) {
 			lcMain.put("${TeamLeaderApproveComment}", "");
 		}
-
+		
 		if (lcMain.get("${BizDeptMgrApproveOperator}") == null) {
 			lcMain.put("${BizDeptMgrApproveOperator}", "");
 			lcMain.put("${BizDeptMgrApproveTime}", "");
-		}
-
-		if (lcMain.get("${BizDeptMgrApproveResult}") == null) {
 			lcMain.put("${BizDeptMgrApproveResult}", "");
-		}
-
-		if (lcMain.get("${BizDeptMgrApproveComment}") == null) {
 			lcMain.put("${BizDeptMgrApproveComment}", "");
 		}
 
+		if (lcMain.get("${MOBillMgrApproveOperator}") == null) {
+			lcMain.put("${BizDeptMgrApproveOperator}", "");
+			lcMain.put("${BizDeptMgrApproveTime}", "");
+			lcMain.put("${BizDeptMgrApproveResult}", "");
+			lcMain.put("${BizDeptMgrApproveComment}", "");
+		} else {
+			lcMain.put("${BizDeptMgrApproveOperator}", lcMain.get("${MOBillMgrApproveOperator}"));
+			lcMain.put("${BizDeptMgrApproveTime}", lcMain.get("${MOBillMgrApproveTime}"));
+			lcMain.put("${BizDeptMgrApproveResult}", lcMain.get("${MOBillMgrApproveResult}"));
+			lcMain.put("${BizDeptMgrApproveComment}", lcMain.get("${MOBillMgrApproveComment}"));
+		}
+		
 		if (lcMain.get("${RiskDeptMgrApproveOperator}") == null) {
 			lcMain.put("${RiskDeptMgrApproveOperator}", "");
 			lcMain.put("${RiskDeptMgrApproveTime}", "");
-		}
-
-		if (lcMain.get("${RiskDeptMgrApproveResult}") == null) {
 			lcMain.put("${RiskDeptMgrApproveResult}", "");
+			lcMain.put("${RiskDeptMgrApproveComment}", "");
 		}
 
-		if (lcMain.get("${RiskDeptMgrApproveComment}") == null) {
+		if (lcMain.get("${MOMgrApproveOperator}") == null) {
+			lcMain.put("${RiskDeptMgrApproveOperator}", "");
+			lcMain.put("${RiskDeptMgrApproveTime}", "");
+			lcMain.put("${RiskDeptMgrApproveResult}", "");
 			lcMain.put("${RiskDeptMgrApproveComment}", "");
+		} else {
+			lcMain.put("${RiskDeptMgrApproveOperator}", lcMain.get("${MOMgrApproveOperator}"));
+			lcMain.put("${RiskDeptMgrApproveTime}", lcMain.get("${MOMgrApproveTime}"));
+			lcMain.put("${RiskDeptMgrApproveResult}", lcMain.get("${MOMgrApproveResult}"));
+			lcMain.put("${RiskDeptMgrApproveComment}", lcMain.get("${MOMgrApproveComment}"));
 		}
 
 		if (lcMain.get("${FinDeptMgrApproveOperator}") == null) {
 			lcMain.put("${FinDeptMgrApproveOperator}", "");
 			lcMain.put("${FinDeptMgrApproveTime}", "");
-		}
-
-		if (lcMain.get("${FinDeptMgrApproveResult}") == null) {
 			lcMain.put("${FinDeptMgrApproveResult}", "");
-		}
-
-		if (lcMain.get("${FinDeptMgrApproveComment}") == null) {
 			lcMain.put("${FinDeptMgrApproveComment}", "");
 		}
 

@@ -52,8 +52,7 @@ import com.bpt.util.NumberUtils;
 import com.constant.ItemConstants;
 
 @Component
-@Scope("prototype")
-public class MarketValueListinerImpl implements TaskListener {
+public class MarketValueListinerInterface{
 
 	private static final long serialVersionUID = -3323445775884905692L;
 
@@ -68,9 +67,10 @@ public class MarketValueListinerImpl implements TaskListener {
 	
 	@Autowired
 	public MarketFutureElementService marketFutureElementService;
-	private final Logger logger = LoggerFactory.getLogger(MarketValueListinerImpl.class);
+	
+	private final Logger logger = LoggerFactory.getLogger(MarketValueListinerInterface.class);
   
-    public void notify(DelegateTask delegateTask) { 
+    public void savefutureValue() { 
     	logger.info("Start Process");
     	SimpleDateFormat sdf=new SimpleDateFormat("yyyy-MM");
     	SimpleDateFormat sdfDay=new SimpleDateFormat("yyyy-MM-dd");
@@ -321,8 +321,6 @@ public class MarketValueListinerImpl implements TaskListener {
 	    	}
     	}
     	marketFutureElementService.save(futureElementList);
-    	
-    	
     }
 
 }

@@ -42,4 +42,8 @@ public class DerivativeProductService {
 	public List<DerivativeProduct> findAll() {
 		return derivativeProductRepository.findAll();
 	}
+	
+	public List<DerivativeProduct> findByProductTypeId(Integer productType){
+		return derivativeProductRepository.findByProductTypeId(productType);
+	}
 }

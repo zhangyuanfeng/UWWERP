@@ -237,10 +237,10 @@ public class EditVesselNominationCard extends CustomComponent implements ShipSub
 			contractShipmentEvent.setDemurrageRate(new BigDecimal(demurrageRateValue.getValue()));
 
 		// insured amount
-		if (insuredAmountValue.getValue() == null || insuredAmountValue.getValue().equals(""))
+		if (insuredAmountValue.getValue() == null || insuredAmountValue.getValue().equals("") || !NumberUtils.isFloatNumber(insuredAmountValue.getValue().trim()))
 			contractShipmentEvent.setInsuredAmount(null);
 		else
-			contractShipmentEvent.setInsuredAmount(new BigDecimal(insuredAmountValue.getValue()));
+			contractShipmentEvent.setInsuredAmount(new BigDecimal(insuredAmountValue.getValue().trim()));
 
 		// insurance Cover
 		if (insuranceCoverValue.getValue() != null)
@@ -599,6 +599,10 @@ public class EditVesselNominationCard extends CustomComponent implements ShipSub
 		if(insuranceCoverValue.getValue() != null && !it.getName().equals(ic.getName())){
 			if(insuredAmountValue.getValue() == null || insuredAmountValue.getValue().equals("")){
 				NotificationUtil.error("Insured Amount can not be null.");
+				return false;
+			}
+			if(!NumberUtils.isFloatNumber(insuredAmountValue.getValue().trim())){
+				NotificationUtil.error("Insured Amount must be a number.");
 				return false;
 			}
 		}

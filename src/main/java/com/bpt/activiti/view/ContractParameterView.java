@@ -9,12 +9,15 @@ import java.util.List;
 import java.util.Set;
 import java.util.StringTokenizer;
 import java.util.Vector;
- 
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 import org.springframework.stereotype.Component;
 import org.springframework.util.ObjectUtils;
- 
+
+import com.bpt.activiti.listener.UpdateStatusListinerImpl;
 import com.bpt.entity.BLDDMapping;
 import com.bpt.entity.BLResourceMapping;
 import com.bpt.entity.Contract;
@@ -89,6 +92,8 @@ public class ContractParameterView extends CustomComponent {
  
     private Boolean isSell;
  
+    private final Logger logger = LoggerFactory.getLogger(UpdateStatusListinerImpl.class);
+    
     // 主布局
     private VerticalLayout mainLayout;
     // 标记更新
@@ -132,10 +137,11 @@ public class ContractParameterView extends CustomComponent {
         setCompositionRoot(mainLayout);
     }
  
-    @SuppressWarnings("unused")
     public void initDate(Contract contract) {
+    	
+    	logger.info("StartViewParameter");
         
-        if(contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractPosted){
+        if(contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractPosted || contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractAmendPost ){
             this.setEnabled(false);
         }else{
             this.setEnabled(true);
