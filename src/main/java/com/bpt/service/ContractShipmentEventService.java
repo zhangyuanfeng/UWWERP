@@ -10,11 +10,14 @@ import org.springframework.stereotype.Service;
 import org.springframework.util.ObjectUtils;
 
 import com.bpt.entity.Contract;
+import com.bpt.entity.ContractConfirmedTransfer;
 import com.bpt.entity.ContractEventFile;
 import com.bpt.entity.ContractShipmentEvent;
 import com.bpt.entity.Contractresource;
 import com.bpt.entity.Item;
+import com.bpt.repository.ContractConfirmedTransferRepository;
 import com.bpt.repository.ContractEventFileRepository;
+import com.bpt.repository.ContractRepository;
 import com.bpt.repository.ContractShipmentEventRepository;
 import com.constant.ItemEnum;
 
@@ -23,9 +26,12 @@ public class ContractShipmentEventService {
 
 	@Autowired
 	private ContractShipmentEventRepository contractShipmentEventRepository;
-
 	@Autowired
 	private ContractEventFileRepository contractEventFileRepository;
+	@Autowired
+	private ContractRepository contractRepository;
+	@Autowired
+	private ContractConfirmedTransferRepository contractConfirmedTransferRepository;
 
 	public ContractShipmentEvent findById(int id) {
 		return contractShipmentEventRepository.findById(id);
@@ -109,6 +115,62 @@ public class ContractShipmentEventService {
 
 		return contractShipmentEvent;
 
+	}
+	
+	public ContractShipmentEvent saveForTransfer(ContractShipmentEvent contractShipmentEvent, 
+			ContractConfirmedTransfer contractConfirmedTransfer, Set<ContractEventFile> contractEventFileLis) {
+		if (contractConfirmedTransfer.getContract() == null)
+			return null;
+		
+		if (contractConfirmedTransfer.getTrader() == null && contractConfirmedTransfer.getProfitCenter() == null)
+			return null;
+
+		Set<ContractEventFile> NewcontractEventFileLis = new HashSet<>();
+		if (!ObjectUtils.isEmpty(contractEventFileLis)) {
+			for (ContractEventFile textInfoField : contractEventFileLis) {
+				ContractEventFile contractEventFile = new ContractEventFile();
+				contractEventFile.setId(textInfoField.getId());
+				contractEventFile.setFileDescription(textInfoField.getFileDescription());
+				contractEventFile.setFileLocation(textInfoField.getFileLocation());
+				contractEventFile.setFileName(textInfoField.getFileName());
+				contractEventFile.setEventLinkType(textInfoField.getEventLinkType());
+				contractEventFile.setEventLinkId(textInfoField.getEventLinkId());
+				contractEventFile.setContractShipmentEvent(contractShipmentEvent);
+				contractEventFile.setUploadTime(textInfoField.getUploadTime());
+				contractEventFile.setUpLoadUser(textInfoField.getUpLoadUser());
+				if (textInfoField.getStatus() == null) {
+					contractEventFile.setStatus(ItemEnum.getInstance().ATTACHMENT_STATUS_VALID.getItem());
+				} else {
+					contractEventFile.setStatus(textInfoField.getStatus());
+				}
+
+				NewcontractEventFileLis.add(contractEventFile);
+			}
+
+			contractShipmentEvent.setContractEventFileList(NewcontractEventFileLis);
+		}
+		
+		Contract contract = contractRepository.findById(contractConfirmedTransfer.getContract().getId());
+		
+		if (contractConfirmedTransfer.getTrader() == null)
+			contractConfirmedTransfer.setTrader(contract.getTraderId());
+		
+		if (contractConfirmedTransfer.getProfitCenter() == null)
+			contractConfirmedTransfer.setProfitCenter(contract.getProfitCenter());
+		
+		contractConfirmedTransfer.setContractShipmentEvent(contractShipmentEvent);
+		
+		// 记录转让前信息
+		contractConfirmedTransfer.setLatestTrader(contract.getTraderId());
+		contractConfirmedTransfer.setLatestProfitCenter(contract.getProfitCenter());
+		
+		contractShipmentEvent = save(contractShipmentEvent);
+		
+		contractConfirmedTransferRepository.save(contractConfirmedTransfer);
+
+		contractEventFileRepository.save(NewcontractEventFileLis);
+
+		return contractShipmentEvent;
 	}
 
 	public void delete(ContractShipmentEvent contract) {

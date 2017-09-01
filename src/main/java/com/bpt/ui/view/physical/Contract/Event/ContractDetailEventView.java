@@ -34,6 +34,7 @@ import com.bpt.ui.view.physical.Contract.Event.disportDeclaration.BrowseDisportD
 import com.bpt.ui.view.physical.Contract.Event.disportDeclaration.EditDisportDeclarationEvent;
 import com.bpt.util.NotificationUtil;
 import com.constant.ItemConstants;
+import com.constant.ItemEnum;
 import com.constant.StringConstants;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.spring.annotation.UIScope;
@@ -221,6 +222,9 @@ public class ContractDetailEventView extends CustomComponent implements Contract
 				});
 				// 如果是合同新增事件则不允许编辑
 				if (elementData.getEventId().getId().equals(ItemConstants.CONTRACT_CREATE))
+					editButton.setEnabled(false);
+				else if (elementData.getEventId().getId().intValue() 
+						== ItemEnum.getInstance().CONTRACT_EVENT_INTERNAL_TRANSFER.getId()) 
 					editButton.setEnabled(false);
 
 				Button BrowseBtn = new Button(StringConstants.Browse);

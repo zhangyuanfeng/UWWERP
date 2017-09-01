@@ -82,6 +82,7 @@ public class ItemEnum {
     public Content CONTRACT_EVENT_MOVEMENT = new Content("Vessel Movement", "Contract Event");
     public Content LOI = new Content("LOI", "Contract Event");
     public Content CONTRACT_CREATE = new Content("Contract Create", "Contract Event");
+    public Content CONTRACT_EVENT_INTERNAL_TRANSFER = new Content("Internal Transfer", "Contract Event");
  
     // Cost Status
     public Content COST_STATUS_DRAFT = new Content("Draft", "Cost Status");
