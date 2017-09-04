@@ -172,6 +172,7 @@ public class IntentionView extends CustomComponent implements BaseView {
 		filterTable.setColumnHeader("quantity", StringConstants.QUANTITY);
 		filterTable.setColumnHeader("price", StringConstants.PRICE);
 		filterTable.setColumnHeader("offerDate", StringConstants.OFFER_DATE);
+		filterTable.setColumnHeader("createDate", StringConstants.Creat_Date);
 		filterTable.setColumnHeader("operationUser",StringConstants.OPERATION_USER);
 		filterTable.setColumnHeader("action",StringConstants.ACTION);
 
@@ -239,7 +240,7 @@ public class IntentionView extends CustomComponent implements BaseView {
 		});
 
 		filterTable.setVisibleColumns("contractRef", "statusName", "roleName", "offerCounterparty",
-				"contractResourceRef", "commodity","commodityNameCn", "quantity", "price", "operationUser", "offerDate","action");
+				"contractResourceRef", "commodity","commodityNameCn", "quantity", "price", "operationUser", "offerDate","createDate","action");
 
 		return filterTable;
 	}
@@ -444,6 +445,6 @@ public class IntentionView extends CustomComponent implements BaseView {
 	
 	public void tableSort(){
 		pagedFilterTable.setVisibleColumns("contractRef", "statusName", "roleName", "offerCounterparty",
-				"contractResourceRef", "commodity","commodityNameCn", "quantity", "price", "operationUser", "offerDate","action");
+				"contractResourceRef", "commodity","commodityNameCn", "quantity", "price", "operationUser", "offerDate","createDate","action");
 	}
 }

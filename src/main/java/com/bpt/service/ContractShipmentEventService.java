@@ -4,6 +4,7 @@ import java.util.Date;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.Vector;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -126,12 +127,18 @@ public class ContractShipmentEventService {
 
 	public ContractShipmentEvent findByContractresourceAndEventName(Contractresource contractresource, String string) {
 		// TODO Auto-generated method stub
+		if(contractresource == null){
+			return null;
+		}
 		return contractShipmentEventRepository.findByContractresourceIdAndEventName(contractresource.getContract(),
 				contractresource.getId(), string);
 	}
 
 	public List<ContractShipmentEvent> findByContractresourceAndSubeventType(Contractresource resource,
 			Item subeventType) {
+		if(resource == null){
+			return new Vector();
+		}
 		return contractShipmentEventRepository.findByContractresourceIdAndSubeventType(resource.getId(), subeventType);
 	}
 
@@ -142,6 +149,9 @@ public class ContractShipmentEventService {
 
 	public List<ContractShipmentEvent> findByContractresourceAndSubeventTypeOrderByEventTime(Contractresource resource,
 			Item subeventType) {
+		if(resource == null){
+			return new Vector();
+		}
 		return contractShipmentEventRepository.findByContractresourceIdAndSubeventTypeOrderByEventTime(resource.getId(),
 				subeventType);
 	}

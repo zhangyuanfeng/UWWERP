@@ -15,6 +15,7 @@ import com.bpt.service.PriceIndexService;
 import com.bpt.ui.view.BaseView;
 import com.bpt.ui.view.excel.ExcelView;
 import com.bpt.util.NotificationUtil;
+import com.bpt.util.NumberUtils;
 import com.constant.ItemConstants;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.navigator.ViewChangeListener.ViewChangeEvent;
@@ -200,7 +201,7 @@ public class MarketElementManageView extends CustomComponent implements BaseView
 	private void updateValue(BigDecimal value){
 		if(value == null)
 			averageValue.setValue("");
-		averageValue.setValue(com.bpt.util.FormatUtil.formatBigDecimal(value));
+		averageValue.setValue(NumberUtils.numberToString(value,false,((PriceIndex)priceIndexValue.getValue()).getPrecision()));
 	}
 
 	private Table buildTable() {
@@ -257,7 +258,7 @@ public class MarketElementManageView extends CustomComponent implements BaseView
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
 				MarketElement elementData = (MarketElement) itemId;
 				if (elementData.getValue() != null) {
-					return new Label(com.bpt.util.FormatUtil.formatBigDecimal(elementData.getValue()));
+					return new Label(NumberUtils.numberToString(elementData.getValue(),false,elementData.getElement().getPrecision()));
 				} else
 					return new Label();
 			}

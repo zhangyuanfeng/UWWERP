@@ -112,6 +112,7 @@ public class OfferView extends CustomComponent implements BaseView {
 		tabsMap.put("Price", String.class.getName());
 		tabsMap.put("OperationUser", String.class.getName());
 		tabsMap.put("OfferDate", Date.class.getName());
+		tabsMap.put("createDate", Date.class.getName());
 	}
 
 	/**

@@ -19,7 +19,7 @@
         </activiti:taskListener>
       </extensionElements>
     </userTask>
-    <sequenceFlow id="flow1" name="Submit to Confirm" sourceRef="startevent1" targetRef="Approve"></sequenceFlow>
+    <sequenceFlow id="flow1" name="Submit to Confirm" sourceRef="startevent1" targetRef="endevent2"></sequenceFlow>
     <endEvent id="endevent2" name="End">
       <extensionElements>
         <activiti:executionListener event="start" delegateExpression="${updateStatusListinerImpl}">
@@ -67,13 +67,13 @@
   <bpmndi:BPMNDiagram id="BPMNDiagram_CompanyConfirm">
     <bpmndi:BPMNPlane bpmnElement="CompanyConfirm" id="BPMNPlane_CompanyConfirm">
       <bpmndi:BPMNShape bpmnElement="startevent1" id="BPMNShape_startevent1">
-        <omgdc:Bounds height="35.0" width="35.0" x="193.0" y="29.0"></omgdc:Bounds>
+        <omgdc:Bounds height="35.0" width="35.0" x="86.0" y="29.0"></omgdc:Bounds>
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape bpmnElement="Approve" id="BPMNShape_Approve">
         <omgdc:Bounds height="66.0" width="105.0" x="158.0" y="137.0"></omgdc:Bounds>
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape bpmnElement="endevent2" id="BPMNShape_endevent2">
-        <omgdc:Bounds height="35.0" width="35.0" x="193.0" y="270.0"></omgdc:Bounds>
+        <omgdc:Bounds height="35.0" width="35.0" x="86.0" y="195.0"></omgdc:Bounds>
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape bpmnElement="Rejected" id="BPMNShape_Rejected">
         <omgdc:Bounds height="55.0" width="105.0" x="378.0" y="141.0"></omgdc:Bounds>
@@ -85,10 +85,10 @@
         <omgdc:Bounds height="50.0" width="100.0" x="490.0" y="50.0"></omgdc:Bounds>
       </bpmndi:BPMNShape>
       <bpmndi:BPMNEdge bpmnElement="flow1" id="BPMNEdge_flow1">
-        <omgdi:waypoint x="210.0" y="64.0"></omgdi:waypoint>
-        <omgdi:waypoint x="210.0" y="137.0"></omgdi:waypoint>
+        <omgdi:waypoint x="103.0" y="64.0"></omgdi:waypoint>
+        <omgdi:waypoint x="103.0" y="195.0"></omgdi:waypoint>
         <bpmndi:BPMNLabel>
-          <omgdc:Bounds height="14.0" width="84.0" x="120.0" y="98.0"></omgdc:Bounds>
+          <omgdc:Bounds height="14.0" width="84.0" x="13.0" y="98.0"></omgdc:Bounds>
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge bpmnElement="flow11" id="BPMNEdge_flow11">
@@ -115,10 +115,10 @@
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge bpmnElement="flow14" id="BPMNEdge_flow14">
-        <omgdi:waypoint x="210.0" y="203.0"></omgdi:waypoint>
-        <omgdi:waypoint x="210.0" y="270.0"></omgdi:waypoint>
+        <omgdi:waypoint x="158.0" y="170.0"></omgdi:waypoint>
+        <omgdi:waypoint x="103.0" y="195.0"></omgdi:waypoint>
         <bpmndi:BPMNLabel>
-          <omgdc:Bounds height="14.0" width="42.0" x="221.0" y="222.0"></omgdc:Bounds>
+          <omgdc:Bounds height="14.0" width="42.0" x="169.0" y="189.0"></omgdc:Bounds>
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNEdge>
     </bpmndi:BPMNPlane>

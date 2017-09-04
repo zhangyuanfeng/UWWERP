@@ -5,4 +5,6 @@ public class ItemGroupConst {
 	public static String Payment_Status = "Payment Status";
 	public static String Derivative_Trading_Type = "Derivative Trading Type";
 	public static String Derivative_Position_Type = "Derivative Position Type";
+	public static String Currency_Type = "Currency Type";
+	public static String Future_Group = "Future Group";
 }

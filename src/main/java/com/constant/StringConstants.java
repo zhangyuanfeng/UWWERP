@@ -189,6 +189,7 @@ public class StringConstants {
 	public static final String PAYMENT_DUE_DATE = "Payment Due Date";
 	public static final String NOTICEBY = "Noticed By";
 	public static final String NOTICEDATE = "Noticed Date";
+	public static final String RECEIVEAMOUNT = "Receive Amount";
 	
 	// 意向
 	public static final String REVOKE = "Revoke"; // 撤销
@@ -796,6 +797,8 @@ public class StringConstants {
 	public static final String RISK_DEPARTMENT = "Risk Department";
 
 	public static final String FINANCE_TEAM = "PSU财务部";
+	
+	public static final String COMPANY_EDIT_TEAM = "客户管理";
 
 	public static final String RISK_TEAM = "PSU综合部";
 	public static final String MARKET_APPROVAL = "市场数据审批";
@@ -810,6 +813,8 @@ public class StringConstants {
 	public static final String WEEKLY_SUMMARY_BUY_Query = "reportSql" + File.separator + "WeeklySummaryBuy.sql";
 	public static final String WEEKLY_SUMMARY_SELL_Query = "reportSql" + File.separator + "WeeklySummarySell.sql";
 	public static final String BALANCE_PAYMENT_Query = "reportSql" + File.separator + "BALANCE_PAYMENT.sql";
+	public static final String OUTIMPORT_PAYMENT_Query = "reportSql" + File.separator + "outstanding_lc_import.sql";
+	public static final String OUTEXPORT_PAYMENT_Query = "reportSql" + File.separator + "outstanding_lc_export.sql";
 	public static final String BALANCE_PAYMENT_SUMMARY_Query = "reportSql" + File.separator
 			+ "BALANCE_PAYMENT_SUMMARY.sql";
 	public static final String WEEKLY_PAYMENT_Query = "reportSql" + File.separator + "WEEKLY_PAYMENT.sql";
@@ -951,8 +956,10 @@ public class StringConstants {
 	public static final String PSU = "PSU";
 	public static final String RGL = "RGL";
 	public static final String RYL = "RYL";
+	public static final String SPRING = "SPRING CENTURY";
 	public static final String CHINESE_RYL = "瑞冶联";
 	public static final String CHINESE_RGL = "瑞钢联";
+	public static final String CHINESE_SC = "Spring Cent";
 	public static final String Select_Bill = "Select Bill";
 	// DisportDeclarationEventCard
 	public static final String New_Disport_Declaration = "New Disport Declaration";
@@ -1499,4 +1506,16 @@ public class StringConstants {
 	public static final String Deposit_Amount = "Deposit Amount";
 	public static final String Derivative_Transaction_Time_Start = "15:00:00";
 	public static final String Derivative_Transaction_Time_End = "15:00:00";
+	
+	// 股票资金文件
+	public static final String Stock_File_Name = "资金股份";
+	// 每日股票交易记录
+	public static final String Transaction_File_Name = "当日成交";
+	public static final String Transaction_Hong_Kong = "港股";
+	public static final String Transaction_Future ="成交记录";
+	public static final String Transaction_Future_Group ="成交统计";
+	public static final String Transaction_Future_Group_Update ="结算单";
+	
+	public static final String Derivative_Trust ="基金损溢表";
+	public static final String Derivative_Trust_Future ="期货损溢表";
 }

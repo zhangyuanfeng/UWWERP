@@ -41,6 +41,9 @@ public class PriceIndex implements Serializable, BaseEntity {
 	@Column(name = "sort")
 	private Integer sort;
 	
+	@Column(name = "precision")
+	private Integer precision;
+	
 	@Column(name = "index_full_name")
 	private String componentFullName;
 	
@@ -133,6 +136,15 @@ public class PriceIndex implements Serializable, BaseEntity {
 
 	public void setComponentFullName(String componentFullName) {
 		this.componentFullName = componentFullName;
+	}
+
+	
+	public Integer getPrecision() {
+		return precision;
+	}
+
+	public void setPrecision(Integer precision) {
+		this.precision = precision;
 	}
 
 	@Override

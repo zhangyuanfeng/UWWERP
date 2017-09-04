@@ -7,6 +7,8 @@ import javax.annotation.PostConstruct;
 
 import org.activiti.engine.TaskService;
 import org.activiti.engine.task.Task;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 import org.springframework.context.annotation.Scope;
@@ -19,6 +21,8 @@ import com.bpt.entity.Letterofcredit;
 import com.bpt.service.ItemService;
 import com.bpt.service.LCSearchService;
 import com.bpt.service.LCService;
+import com.bpt.service.ScheduleServoce;
+import com.bpt.ui.component.ErpPagedFilterTable;
 import com.bpt.ui.view.finance.LC.EditLCWindow;
 import com.bpt.ui.view.finance.LC.LCFinanceRefresh;
 import com.bpt.ui.view.finance.LC.LCFinanceView;
@@ -76,7 +80,9 @@ public class LCSearch extends CustomComponent implements LCFinanceRefresh {
 
 	private EditLCWindow editLCWindow;
 	
-	private PagedFilterTable<IndexedContainer> table;
+	private ErpPagedFilterTable<IndexedContainer> table;
+	
+	private final Logger logger = LoggerFactory.getLogger(LCSearch.class);
 
 	public LCSearch(LCFinanceView lcFinanceView) {
 		this.lcFinanceView = lcFinanceView;
@@ -112,8 +118,8 @@ public class LCSearch extends CustomComponent implements LCFinanceRefresh {
 
 	}
 
-	private PagedFilterTable<IndexedContainer> buildPagedFilterTable() {
-		PagedFilterTable<IndexedContainer> table = new PagedFilterTable<IndexedContainer>();
+	private ErpPagedFilterTable<IndexedContainer> buildPagedFilterTable() {
+		table = new ErpPagedFilterTable<IndexedContainer>();
 		table.setSizeFull();
 		table.setFilterBarVisible(true);
 		table.addStyleName("erp-table erp-table-striped");
@@ -224,7 +230,7 @@ public class LCSearch extends CustomComponent implements LCFinanceRefresh {
 				it.setChecked(false);
 			}
 			
-			if (item.equals(lcPendingUpdateRequest.getStatus())) {
+			if (lcPendingUpdateRequest.getStatus()!=null && item.getId() == lcPendingUpdateRequest.getStatus().getId()) {
 				//取消选中的状态
 				selectedItem.setChecked(false);
 				lcPendingUpdateRequest.setStatus(null);
@@ -240,7 +246,7 @@ public class LCSearch extends CustomComponent implements LCFinanceRefresh {
 	private void refreshData(Item it) {
 		
 		container.removeAllItems();
-		
+		logger.debug("Item:"+it);
 		if(it==null){
 			lcPendingUpdateRequest.setStatus(itemService.findById(ItemConstants.ITEM_LC_Pending_Approval));
 			List<LCPendingUpdateResponse> lclist = lcSearchService.findLcPendingUpdateBysql(lcPendingUpdateRequest);
@@ -269,11 +275,9 @@ public class LCSearch extends CustomComponent implements LCFinanceRefresh {
 			container.addAll(lcSearchService.findLcPendingUpdateBysql(lcPendingUpdateRequest));
 			
 			lcPendingUpdateRequest.setStatus(null);
-			return;
-		}
-		
-		
-		if (it.getId() == ItemConstants.ITEM_LC_Pending_Approval) {
+			
+			logger.debug("Container:"+container.size());
+		}else if (it.getId() == ItemConstants.ITEM_LC_Pending_Approval) {
 			lcPendingUpdateRequest.setStatus(itemService.findById(ItemConstants.ITEM_LC_Pending_Approval));
 			List<LCPendingUpdateResponse> lclist = lcSearchService.findLcPendingUpdateBysql(lcPendingUpdateRequest);
 			for (LCPendingUpdateResponse pendingLc : lclist) {
@@ -315,7 +319,7 @@ public class LCSearch extends CustomComponent implements LCFinanceRefresh {
 			lcPendingUpdateRequest.setStatus(itemService.findById(eu.getId(LCStatus.recived)));
 			container.addAll(lcSearchService.findLcPendingUpdateBysql(lcPendingUpdateRequest));
 		}
-		table.setPageLength(container.size());
+		
 	}
 
 	@Override

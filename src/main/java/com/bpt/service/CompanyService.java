@@ -221,4 +221,12 @@ public class CompanyService {
 	public Company findByCompanyTypeAndCode(Item companyType, String companyCode) {
 		return companyRepository.findByCompanyTypeAndCompanyCode(companyType, companyCode);
 	}
+	
+	public Company findByNameCn(String companyNameCn) {
+		if (StringUtils.isEmpty(companyNameCn)) {
+			return null;
+		}
+
+		return companyRepository.findByCompanyNameCn(StringUtils.formatSpaces(companyNameCn));
+	}
 }

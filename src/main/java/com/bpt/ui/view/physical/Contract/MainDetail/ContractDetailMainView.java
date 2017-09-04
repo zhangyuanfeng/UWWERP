@@ -637,6 +637,10 @@ public class ContractDetailMainView extends CustomComponent {
 
 		amendPost.addClickListener(e -> {
 
+			contract.setUpdateBy(getCurrentUser());
+			contract.setUpdateTime(new Date());
+			contractService.save(contract);
+
 			if (contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractAmend) {
 				ProcessDefinition processDefintition = repositoryService.createProcessDefinitionQuery()
 						.processDefinitionKey("ContractAmend").latestVersion().singleResult();
@@ -663,10 +667,6 @@ public class ContractDetailMainView extends CustomComponent {
 				}
 			}
 			
-			contract.setUpdateBy(getCurrentUser());
-			contract.setUpdateTime(new Date());
-			contractService.save(contract);
-
 			UI.getCurrent().getNavigator().navigateTo(ContractView.CONTRACT_VIEW);
 			ContractView view = (ContractView) UI.getCurrent().getNavigator().getCurrentView();
 			ContractStatus cs = new ContractStatus();
@@ -892,7 +892,8 @@ public class ContractDetailMainView extends CustomComponent {
 			if (contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractDraft) {
 				ProcessDefinition processDefintition;
 				if(contract.getCounterpartyId().getCompanyCode().equals(StringConstants.RGL)||
-						contract.getCounterpartyId().getCompanyCode().equals(StringConstants.RGL)){
+						contract.getCounterpartyId().getCompanyCode().equals(StringConstants.RYL)||
+						contract.getCounterpartyId().getCompanyCode().equals(StringConstants.SPRING)){
 					 processDefintition = repositoryService.createProcessDefinitionQuery()
 								.processDefinitionKey("RGLContractConfirm").latestVersion().singleResult();
 				}else{
@@ -919,7 +920,8 @@ public class ContractDetailMainView extends CustomComponent {
 			if (contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractRejected) {
 				List<Task> taskList ;
 				if(contract.getCounterpartyId().getCompanyCode().equals(StringConstants.RGL)||
-						contract.getCounterpartyId().getCompanyCode().equals(StringConstants.RGL)){
+						contract.getCounterpartyId().getCompanyCode().equals(StringConstants.RYL)||
+						contract.getCounterpartyId().getCompanyCode().equals(StringConstants.SPRING)){
 					taskList = taskService.createTaskQuery().processVariableValueEquals("eventType", "Contract")
 							.processDefinitionKey("RGLContractConfirm")
 							.processVariableValueEquals("eventId", new Integer(contract.getId()).toString()).list();
@@ -1083,7 +1085,8 @@ public class ContractDetailMainView extends CustomComponent {
 			contractService.save(contract);
 			
 			if(contract.getCounterpartyId().getCompanyCode().equals(StringConstants.RGL)||
-					contract.getCounterpartyId().getCompanyCode().equals(StringConstants.RGL)){
+					contract.getCounterpartyId().getCompanyCode().equals(StringConstants.RYL)||
+					contract.getCounterpartyId().getCompanyCode().equals(StringConstants.SPRING)){
 				 processDefintition = repositoryService.createProcessDefinitionQuery()
 							.processDefinitionKey("RGLContractConfirm").latestVersion().singleResult();
 			}else{
@@ -1093,7 +1096,8 @@ public class ContractDetailMainView extends CustomComponent {
 			
 			List<Task> taskList ;
 			if(contract.getCounterpartyId().getCompanyCode().equals(StringConstants.RGL)||
-					contract.getCounterpartyId().getCompanyCode().equals(StringConstants.RGL)){
+					contract.getCounterpartyId().getCompanyCode().equals(StringConstants.RYL)||
+					contract.getCounterpartyId().getCompanyCode().equals(StringConstants.SPRING)){
 				taskList = taskService.createTaskQuery().processVariableValueEquals("eventType", "Contract")
 						.processDefinitionKey("RGLContractConfirm")
 						.processVariableValueEquals("eventId", new Integer(contract.getId()).toString()).list();
@@ -1121,6 +1125,11 @@ public class ContractDetailMainView extends CustomComponent {
 
 				ProcessInstance processInstance = formService.submitStartFormData(processDefintition.getId(),
 						variables);
+			}
+
+			List<Contractresource> resourceList = contractresourceService.findByContract(contract);
+			for(Contractresource resource:resourceList){
+				updateCounterPartyResource(resource);
 			}
 
 			UI.getCurrent().getNavigator().navigateTo(ContractView.CONTRACT_VIEW);
@@ -1521,7 +1530,7 @@ public class ContractDetailMainView extends CustomComponent {
 		TraderValue.addStyleName("erp-form-control");
 		TraderValue.setRequired(true);
 		TraderValue.setRequiredError("Trader can not be null.");
-		List<User> TraderValueList = userService.findAll();
+		List<User> TraderValueList = userService.findTrader();
 		BeanItemContainer<User> TraderValueContainer = new BeanItemContainer<User>(User.class);
 		TraderValueContainer.addAll(TraderValueList);
 		TraderValue.setContainerDataSource(TraderValueContainer);
@@ -4072,6 +4081,11 @@ public class ContractDetailMainView extends CustomComponent {
 		resourceComponentService.deleteByContractresource(resourceItem);
 		contractresourcePriceService.deleteByContractResource(resourceItem);
 		contractresourceService.delete(resourceItem);
+		updateCounterPartyResource(resourceItem);
+		refreshCommodity();
+	}
+	
+	private void updateCounterPartyResource(Contractresource resourceItem){
 		if (resourceItem.getCounterpartyResource() != null) {
 			BigDecimal CTuseAmount = contractresourceService
 					.findCounterPartyAmnout(resourceItem.getCounterpartyResource());
@@ -4083,7 +4097,6 @@ public class ContractDetailMainView extends CustomComponent {
 			}
 			contractresourceService.save(resourceItem.getCounterpartyResource());
 		}
-		refreshCommodity();
 	}
 
 	public Contract getContract() {

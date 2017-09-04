@@ -165,7 +165,7 @@
         <omgdc:Bounds height="35.0" width="35.0" x="306.0" y="0.0"></omgdc:Bounds>
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape bpmnElement="Approve3" id="BPMNShape_Approve3">
-        <omgdc:Bounds height="61.0" width="105.0" x="120.0" y="160.0"></omgdc:Bounds>
+        <omgdc:Bounds height="61.0" width="105.0" x="120.0" y="165.0"></omgdc:Bounds>
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape bpmnElement="UpdateByFinance" id="BPMNShape_UpdateByFinance">
         <omgdc:Bounds height="55.0" width="105.0" x="120.0" y="260.0"></omgdc:Bounds>
@@ -219,11 +219,11 @@
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge bpmnElement="flow30" id="BPMNEdge_flow30">
-        <omgdi:waypoint x="225.0" y="190.0"></omgdi:waypoint>
+        <omgdi:waypoint x="225.0" y="195.0"></omgdi:waypoint>
         <omgdi:waypoint x="323.0" y="190.0"></omgdi:waypoint>
         <omgdi:waypoint x="323.0" y="128.0"></omgdi:waypoint>
         <bpmndi:BPMNLabel>
-          <omgdc:Bounds height="14.0" width="30.0" x="257.0" y="160.0"></omgdc:Bounds>
+          <omgdc:Bounds height="14.0" width="30.0" x="257.0" y="165.0"></omgdc:Bounds>
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge bpmnElement="flow33" id="BPMNEdge_flow33">
@@ -234,15 +234,15 @@
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge bpmnElement="flow36" id="BPMNEdge_flow36">
-        <omgdi:waypoint x="172.0" y="221.0"></omgdi:waypoint>
+        <omgdi:waypoint x="172.0" y="226.0"></omgdi:waypoint>
         <omgdi:waypoint x="172.0" y="260.0"></omgdi:waypoint>
         <bpmndi:BPMNLabel>
-          <omgdc:Bounds height="14.0" width="42.0" x="123.0" y="237.0"></omgdc:Bounds>
+          <omgdc:Bounds height="14.0" width="42.0" x="123.0" y="242.0"></omgdc:Bounds>
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge bpmnElement="flow38" id="BPMNEdge_flow38">
         <omgdi:waypoint x="172.0" y="132.0"></omgdi:waypoint>
-        <omgdi:waypoint x="172.0" y="160.0"></omgdi:waypoint>
+        <omgdi:waypoint x="172.0" y="165.0"></omgdi:waypoint>
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge bpmnElement="flow42" id="BPMNEdge_flow42">
         <omgdi:waypoint x="172.0" y="315.0"></omgdi:waypoint>

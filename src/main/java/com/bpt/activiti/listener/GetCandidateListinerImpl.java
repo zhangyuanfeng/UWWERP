@@ -77,7 +77,7 @@ public class GetCandidateListinerImpl implements TaskListener {
 	@Autowired
 	public ContractService contractService;
 	
-	private final Logger logger = LoggerFactory.getLogger(ScheduleServoce.class);
+	private final Logger logger = LoggerFactory.getLogger(GetCandidateListinerImpl.class);
 
 	private FixedValue department;
 
@@ -134,17 +134,22 @@ public class GetCandidateListinerImpl implements TaskListener {
 		if(departmentValue.getCostCenterCode()!=null &&  department.getValue(delegateTask).toString().equalsIgnoreCase("Business Department")){
 			delegateTask.addCandidateGroup(departmentValue.getCostCenterCode() + role.getValue(delegateTask).toString());
 		}else{
-			if(team!=null && team.getValue(delegateTask)!=null && team.getValue(delegateTask).toString().length() > 0){
+			if(team!=null && team.getValue(delegateTask)!=null && team.getValue(delegateTask).toString().length() > 1){
 				logger.info("team:"+team.getValue(delegateTask).toString());
 				logger.info("department:"+department.getValue(delegateTask).toString());
 				CompanyTeam assignTeam = companyTeamService.findByTeamNameAndDepartmentName
 						(team.getValue(delegateTask).toString(), department.getValue(delegateTask).toString());
-				if(assignTeam==null){
+				if(assignTeam!=null){
 					delegateTask.addCandidateGroup(assignTeam.getCostCenterCode() + role.getValue(delegateTask).toString());
 				}else{
-					CompanyDepartment olddepartment = companyDepartmentService
-							.findByCompanyAndName(companyService.findByCode("PSU"), department.getValue(delegateTask).toString());
-					delegateTask.addCandidateGroup(olddepartment.getDepartmentCode() + role.getValue(delegateTask).toString());
+					CompanyTeam assignTeam2 = companyTeamService.findByTeamName(team.getValue(delegateTask).toString());
+					if(assignTeam2!=null&&department.getValue(delegateTask).toString().equalsIgnoreCase("Middle Office")){
+						delegateTask.addCandidateGroup(assignTeam2.getCostCenterCode() + role.getValue(delegateTask).toString());
+					}else{
+						CompanyDepartment olddepartment = companyDepartmentService
+								.findByCompanyAndName(companyService.findByCode("PSU"), department.getValue(delegateTask).toString());
+						delegateTask.addCandidateGroup(olddepartment.getDepartmentCode() + role.getValue(delegateTask).toString());
+					}
 				}
 			}else if(departmentValue.getCostCenterCode()!=null){
 				CompanyDepartment olddepartment = companyDepartmentService

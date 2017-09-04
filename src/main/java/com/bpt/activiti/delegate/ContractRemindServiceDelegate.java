@@ -122,7 +122,13 @@ public class ContractRemindServiceDelegate implements JavaDelegate, Serializable
 
 		if (paymentDueDate.startsWith("CD")) {
 			// after Contract，取合同签订日期后几天
-			Integer days = Integer.parseInt(paymentDueDate.substring(2));
+			Integer days;
+			try{
+				days = Integer.parseInt(paymentDueDate.substring(2));
+			}catch(Exception e){
+				logger.error("DD Number Format Error.");
+				return false;
+			}
 
 			calendar.setTime(contract.getContractDate());
 			calendar.add(Calendar.DAY_OF_YEAR, days);
@@ -136,7 +142,13 @@ public class ContractRemindServiceDelegate implements JavaDelegate, Serializable
 
 		} else if (paymentDueDate.startsWith("LD")) {
 			// after B/L Issue，取最早提单事件日期后几天
-			Integer days = Integer.parseInt(paymentDueDate.substring(2));
+			Integer days;
+			try{
+				days = Integer.parseInt(paymentDueDate.substring(2));
+			}catch(Exception e){
+				logger.error("LD Number Format Error.");
+				return false;
+			}
 			Item eventType = new Item(ItemConstants.ITEM_LOADING_QUANTITY);
 
 			List<ContractShipmentEvent> events = contractShipmentEventService
@@ -174,7 +186,13 @@ public class ContractRemindServiceDelegate implements JavaDelegate, Serializable
 
 		} else if (paymentDueDate.startsWith("SD")) {
 			// after Vessel Pass SG，取经过新加坡的船移动事件后几天
-			Integer days = Integer.parseInt(paymentDueDate.substring(2));
+			Integer days;
+			try{
+				days = Integer.parseInt(paymentDueDate.substring(2));
+			}catch(Exception e){
+				logger.error("SD Number Format Error.");
+				return false;
+			}
 
 			Item vesselMovementType = new Item(ItemConstants.ITEM_SINGAPORE_ETA);
 			List<ContractShipmentEvent> events = contractShipmentEventService
@@ -196,7 +214,13 @@ public class ContractRemindServiceDelegate implements JavaDelegate, Serializable
 		} else if (paymentDueDate.startsWith("DC")) {
 			// after Custom Declaration，取报关事件后几天
 
-			Integer days = Integer.parseInt(paymentDueDate.substring(2));
+			Integer days;
+			try{
+				days = Integer.parseInt(paymentDueDate.substring(2));
+			}catch(Exception e){
+				logger.error("DC Number Format Error.");
+				return false;
+			}
 			Item eventType = new Item(ItemConstants.CUSTOM_DECLARATION);
 
 			List<ContractShipmentEvent> events = contractShipmentEventService

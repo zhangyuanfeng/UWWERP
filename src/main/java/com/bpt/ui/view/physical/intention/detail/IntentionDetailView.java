@@ -323,6 +323,11 @@ public class IntentionDetailView extends CustomComponent {
 			variables.put("eventId", new Integer(contract.getId()).toString());
 
 			formService.submitStartFormData(processDefintition.getId(), variables);
+			
+			List<Contractresource> resourceList = contractresourceService.findByContract(contract);
+			for(Contractresource resource:resourceList){
+				updateCounterPartyResource(resource);
+			}
 
 			UI.getCurrent().getNavigator().navigateTo(IntentionView.INTENTION_VIEW);
 			IntentionView view = (IntentionView) UI.getCurrent().getNavigator().getCurrentView();
@@ -490,7 +495,7 @@ public class IntentionDetailView extends CustomComponent {
 		traderBox.addStyleName("erp-form-control");
 		traderBox.setRequired(true);
 		traderBox.setRequiredError("Trader can not be null.");
-		List<User> TraderValueList = userService.findAll();
+		List<User> TraderValueList = userService.findTrader();
 		BeanItemContainer<User> TraderValueContainer = new BeanItemContainer<User>(User.class);
 		TraderValueContainer.addAll(TraderValueList);
 		traderBox.setContainerDataSource(TraderValueContainer);
@@ -1584,6 +1589,20 @@ public class IntentionDetailView extends CustomComponent {
 			box.close();
 		});
 		UI.getCurrent().addWindow(box);
+	}
+	
+	private void updateCounterPartyResource(Contractresource resourceItem){
+		if (resourceItem.getCounterpartyResource() != null) {
+			BigDecimal CTuseAmount = contractresourceService
+					.findCounterPartyAmnout(resourceItem.getCounterpartyResource());
+			if (CTuseAmount != null) {
+				resourceItem.getCounterpartyResource()
+						.setBalQty(resourceItem.getCounterpartyResource().getQuantity().subtract(CTuseAmount));
+			} else {
+				resourceItem.getCounterpartyResource().setBalQty(resourceItem.getCounterpartyResource().getQuantity());
+			}
+			contractresourceService.save(resourceItem.getCounterpartyResource());
+		}
 	}
 
 }

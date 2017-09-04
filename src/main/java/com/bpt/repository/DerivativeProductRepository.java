@@ -17,5 +17,9 @@ public interface DerivativeProductRepository extends CrudRepository<DerivativePr
 	@Query("select t from DerivativeProduct t where lower(t.productCode)= lower(:code)")
     public DerivativeProduct findByCode(@Param("code") String code);
 	
+	public List<DerivativeProduct> findByProductTypeId(Integer productType);
+	
+	public List<DerivativeProduct> findByFutureGroup(Integer futureGroup);
+	
 	public List<DerivativeProduct> findAll();
 }

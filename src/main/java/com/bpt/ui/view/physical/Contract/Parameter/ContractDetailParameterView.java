@@ -3,6 +3,7 @@ package com.bpt.ui.view.physical.Contract.Parameter;
 import java.util.List;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
+import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
 import com.bpt.entity.Contract;
 import com.bpt.entity.Contractresource;
@@ -17,7 +18,7 @@ import com.vaadin.ui.VerticalLayout;
 
 @SuppressWarnings({ "serial" })
 @Component
-@UIScope
+@Scope("prototype")
 public class ContractDetailParameterView extends CustomComponent {
 
 	private Contract contract;

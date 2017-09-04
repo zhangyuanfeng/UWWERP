@@ -7,6 +7,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 
+import com.bpt.BPTSettings;
 import com.bpt.entity.Company;
 import com.bpt.entity.Contract;
 import com.bpt.entity.ContractStatus;
@@ -22,6 +23,9 @@ public class ContractService {
 
 	@Autowired
 	private JdbcTemplate jdbcTemplate;
+	
+    @Autowired
+    BPTSettings bptSettings;
 
 	public Contract findById(Integer id) {
 		return contractRepository.findById(id);
@@ -104,14 +108,15 @@ public class ContractService {
 
 	public String findOfferSequeue(Item contractRole,Date resourceMonth){
 		String contract_ref = new String("P");
+		if(bptSettings.getOwnCompanyCode()!=null){
+			contract_ref = bptSettings.getOwnCompanyCode();
+		}
 		if(contractRole.getId() == ItemConstants.ITEM_BUYER){
 			Date current = resourceMonth;
 			SimpleDateFormat sdf = new SimpleDateFormat("yyMM");
 
 			contract_ref = contract_ref + sdf.format(current);
-
-	
-
+			
 			String number = jdbcTemplate.queryForObject("select nextval4('C','"+sdf.format(current)+"')", String.class);
 
 			if (number.length() == 1) {

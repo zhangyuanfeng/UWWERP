@@ -77,7 +77,6 @@ public class BalancePaymentView extends CustomComponent implements BaseView {
 		mainLayout.addComponent(pagedFilterTable.createControls(new PagedFilterControlConfig()));
 		mainLayout.setExpandRatio(pagedFilterTable, 1.0f);
 		mainLayout.addComponent(buildActionLayout());
-		mainLayout.addComponent(buildActionLayout());
 		
 		// setContent(mainLayout);
 		setSizeFull();
