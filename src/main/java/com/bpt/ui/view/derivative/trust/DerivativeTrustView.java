@@ -69,11 +69,17 @@ import com.vaadin.addon.charts.model.Configuration;
 import com.vaadin.addon.charts.model.DataSeries;
 import com.vaadin.addon.charts.model.DataSeriesItem;
 import com.vaadin.addon.charts.model.DateTimeLabelFormats;
+import com.vaadin.addon.charts.model.HorizontalAlign;
 import com.vaadin.addon.charts.model.Hover;
+import com.vaadin.addon.charts.model.Legend;
 import com.vaadin.addon.charts.model.Marker;
 import com.vaadin.addon.charts.model.PlotOptionsArea;
+import com.vaadin.addon.charts.model.PlotOptionsColumn;
 import com.vaadin.addon.charts.model.PlotOptionsSpline;
+import com.vaadin.addon.charts.model.Stacking;
 import com.vaadin.addon.charts.model.States;
+import com.vaadin.addon.charts.model.VerticalAlign;
+import com.vaadin.addon.charts.model.XAxis;
 import com.vaadin.addon.charts.model.YAxis;
 import com.vaadin.addon.charts.model.style.Color;
 import com.vaadin.addon.charts.model.style.GradientColor;
@@ -161,6 +167,60 @@ public class DerivativeTrustView extends CustomComponent implements BaseView {
 		Chart profitChart = profitChart();
 		charttableLayout2.addComponent(profitChart);
 		mainLayout.addComponent(charttableLayout2);
+		
+		Chart profitDetailChart = profitDetailChart();
+		charttableLayout2.addComponent(profitDetailChart);
+	}
+	
+	private Chart profitDetailChart(){
+		Chart chart = new Chart(ChartType.COLUMN);
+		chart.setHeight("450px");
+		chart.setWidth("50%");
+		
+		Configuration configuration = chart.getConfiguration();
+        configuration.getTitle().setText("损益结构");
+        
+        XAxis xAxis = new XAxis();
+        xAxis.setCategories(new String[] { "期货", "股票", "逆回购"});
+        configuration.addxAxis(xAxis);
+
+        configuration.getLegend().setEnabled(false);
+
+        YAxis yAxis = configuration.getyAxis();
+        yAxis.setTitle(new AxisTitle("万元"));
+        yAxis.setMin(0);
+        yAxis.setStartOnTick(false);
+        yAxis.setShowFirstLabel(false);
+        
+        Legend legend = new Legend();
+        legend.setAlign(HorizontalAlign.RIGHT);
+        legend.setFloating(true);
+        legend.setVerticalAlign(VerticalAlign.TOP);
+        legend.setX(-100);
+        legend.setY(20);
+        configuration.setLegend(legend);
+        
+        DataSeries ls = new DataSeries();
+        PlotOptionsColumn plotOptions = new PlotOptionsColumn();
+        plotOptions.setStacking(Stacking.NORMAL);
+        ls.setPlotOptions(plotOptions);
+
+        DerivativeTrust trust = derivativeTrustService.findById(1);
+        ls.setName(trust.getTrustName());
+        DerivativeTrustDetail trustDetail = derivativeTrustDetailService.findLastTradeDateByTrust(trust.getId());
+        DerivativeStockBalance stockBalance = derivativeStockBalanceService.findByLastTradeDateAndAccount(2);
+        DerivativeBalance futureBalance = derivativeBalanceService.findLatestSetByAccount(2);
+        DataSeriesItem futureItem = new DataSeriesItem
+        		("期货",futureBalance.getBalanceAmount().subtract(trust.getInitialFutureAmount()).divide(new BigDecimal("10000"),2,BigDecimal.ROUND_HALF_UP));
+        ls.add(futureItem);
+        DataSeriesItem stockItem = new DataSeriesItem
+        		("股票",stockBalance.getRealProfitAmount().add(stockBalance.getUnrealProfitAmount()).divide(new BigDecimal("10000"),2,BigDecimal.ROUND_HALF_UP));
+        ls.add(stockItem);
+        DataSeriesItem gcItem = new DataSeriesItem
+        		("逆回购",trustDetail.getGcAmount().divide(new BigDecimal("10000"),2,BigDecimal.ROUND_HALF_UP));
+        ls.add(gcItem);
+        configuration.addSeries(ls);   
+		return chart;
 	}
 	
 	private Chart profitChart(){
@@ -183,17 +243,16 @@ public class DerivativeTrustView extends CustomComponent implements BaseView {
 
         YAxis yAxis = configuration.getyAxis();
         yAxis.setTitle(new AxisTitle("万元"));
-        yAxis.setMin(0.01);
+        yAxis.setMin(-100);
         yAxis.setStartOnTick(false);
         yAxis.setShowFirstLabel(false);
         
         DataSeries ls = new DataSeries();
         ls.setPlotOptions(new PlotOptionsSpline());
 
-        DerivativeTrust trust = new DerivativeTrust();
-        trust.setId(1);
+        DerivativeTrust trust = derivativeTrustService.findById(1);
         List<DerivativeTrustDetail> trustDetailList = derivativeTrustDetailService.findByDerivativeTrust(trust);
-        
+        ls.setName(trust.getTrustName());
         for (DerivativeTrustDetail trustDetail:trustDetailList) {
             DataSeriesItem item = new DataSeriesItem(trustDetail.getTradeDate(),
             		trustDetail.getTrustTotalAmount().subtract(trustDetail.getDerivativeTrust().getInitialAmount()).divide(new BigDecimal("10000"),4,
@@ -225,15 +284,15 @@ public class DerivativeTrustView extends CustomComponent implements BaseView {
 
         YAxis yAxis = configuration.getyAxis();
         yAxis.setTitle(new AxisTitle("Leverage rate"));
-        yAxis.setMin(0.01);
+        yAxis.setMin(0);
         yAxis.setStartOnTick(false);
         yAxis.setShowFirstLabel(false);
         
         DataSeries ls = new DataSeries();
         ls.setPlotOptions(new PlotOptionsSpline());
 
-        DerivativeTrust trust = new DerivativeTrust();
-        trust.setId(1);
+        DerivativeTrust trust = derivativeTrustService.findById(1);
+        ls.setName(trust.getTrustName());
         List<DerivativeTrustDetail> trustDetailList = derivativeTrustDetailService.findByDerivativeTrust(trust);
         
         for (DerivativeTrustDetail trustDetail:trustDetailList) {
@@ -266,15 +325,15 @@ public class DerivativeTrustView extends CustomComponent implements BaseView {
 
         YAxis yAxis = configuration.getyAxis();
         yAxis.setTitle(new AxisTitle("Unit Price"));
-        yAxis.setMin(0.01);
+        yAxis.setMin(0.9);
         yAxis.setStartOnTick(false);
         yAxis.setShowFirstLabel(false);
         
         DataSeries ls = new DataSeries();
         ls.setPlotOptions(new PlotOptionsSpline());
 
-        DerivativeTrust trust = new DerivativeTrust();
-        trust.setId(1);
+        DerivativeTrust trust = derivativeTrustService.findById(1);
+        ls.setName(trust.getTrustName());
         List<DerivativeTrustDetail> trustDetailList = derivativeTrustDetailService.findByDerivativeTrust(trust);
         
         for (DerivativeTrustDetail trustDetail:trustDetailList) {
