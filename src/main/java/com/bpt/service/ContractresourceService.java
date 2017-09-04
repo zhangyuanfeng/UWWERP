@@ -52,6 +52,7 @@ import com.bpt.util.NumberUtils;
 import com.bpt.util.StringUtils;
 import com.bpt.util.calculate.ExpressionCalculateService;
 import com.constant.ItemConstants;
+import com.constant.ItemEnum;
 import com.constant.StringConstants;
 import com.vaadin.ui.Label;
 
@@ -398,10 +399,10 @@ public class ContractresourceService {
 					totalValue = new BigDecimal("0");
 					priceValue = new BigDecimal("0");
 					
-					ContractShipmentEvent loadevent = 
-							contractShipmentEventService.findByContractresourceAndEventName(resource, StringConstants.Load_Quality_Event);
-					if(loadevent!=null){
-						countMKTPrice(resource,StringConstants.ALL_LOAD,49);
+					List<ContractShipmentEvent> loadevent = 
+							contractShipmentEventService.findByContractresourceAndEventId(resource, ItemEnum.getInstance().CONTRACT_EVENT_LOAD_QUALITY.getItem());
+					if(loadevent.size()>0){
+						countMKTPrice(resource,"|Load|",49);
 					}
 					else{
 						countMKTPrice(resource,"Contract Value",49);
@@ -410,17 +411,16 @@ public class ContractresourceService {
 					priceForcast.setProUnitPrice(priceValue);
 					totalValue = new BigDecimal("0");
 					priceValue = new BigDecimal("0");
-					ContractShipmentEvent disportevent = 
-							contractShipmentEventService.findByContractresourceAndEventName(resource, StringConstants.Disport_Quality_Event);
-					if(disportevent!=null){
-						countMKTPrice(resource,StringConstants.ALL_DISPORT_CIQ,50);
-					}else if(loadevent!=null){
-						countMKTPrice(resource,StringConstants.ALL_LOAD,50);
+					List<ContractShipmentEvent> disportevent = 
+							contractShipmentEventService.findByContractresourceAndEventId(resource, ItemEnum.getInstance().CONTRACT_EVENT_DISPORT_QUALITY.getItem());;
+					if(disportevent.size()>0){
+						countMKTPrice(resource,"|Disport|",50);
+					}else if(loadevent.size()>0){
+						countMKTPrice(resource,"|Load|",50);
 					}
 					else{
 						countMKTPrice(resource,"Contract Value",50);
 					}
-					countMKTPrice(resource,"Contract Value",50);
 					priceForcast.setFinalPrice(totalValue);
 					priceForcast.setFinalUnitPrice(priceValue);
 				}

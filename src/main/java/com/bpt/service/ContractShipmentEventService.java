@@ -130,8 +130,12 @@ public class ContractShipmentEventService {
 		if(contractresource == null){
 			return null;
 		}
-		return contractShipmentEventRepository.findByContractresourceIdAndEventName(contractresource.getContract(),
+		List<ContractShipmentEvent> list = contractShipmentEventRepository.findByContractresourceIdAndEventName(contractresource.getContract(),
 				contractresource.getId(), string);
+		if(list.size() > 0){
+			return list.get(0);
+		}else
+			return null;
 	}
 
 	public List<ContractShipmentEvent> findByContractresourceAndSubeventType(Contractresource resource,
