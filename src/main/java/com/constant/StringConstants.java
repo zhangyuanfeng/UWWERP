@@ -1518,4 +1518,5 @@ public class StringConstants {
 	
 	public static final String Derivative_Trust ="基金损溢表";
 	public static final String Derivative_Trust_Future ="期货损溢表";
+	public static final String Trust_Detail ="净值查询";
 }

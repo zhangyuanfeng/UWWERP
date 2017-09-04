@@ -271,6 +271,11 @@ public class ContractresourceService {
 		List<Contractresource> contractResourceList = contractresourceRepository.findActiveResource(activeStatusList);
 		
 		for(Contractresource resource:contractResourceList){
+			/*
+			if(resource.getId()!=386){
+				continue;
+			}
+			*/
 			ContractResourcePriceForcast priceForcast = contractResourcePriceForcastRepository.findByContractresource(resource);
 			if(priceForcast==null){
 				priceForcast = new ContractResourcePriceForcast();
@@ -619,10 +624,10 @@ public class ContractresourceService {
 						if (uomType.length() == 4) {
 							PriceIndex unitFeIndex = priceIndexRepository.findByComponentCode("Fe");
 							ResourceComponent unitFeComponent = null;
-							if (unitIndex != null)
+							if (unitFeIndex != null)
 								unitFeComponent = resourceComponentService
 										.findByContractresourceAndComponentNameAndPriceComponent(
-												crPrice.getContractResource(), unitComponent.getComponentValueStage(), unitIndex);
+												crPrice.getContractResource(), unitComponent.getComponentValueStage(), unitFeIndex);
 							if (unitFeComponent != null && unitFeComponent.getValue() != null) {
 								unit = unitFeComponent.getValue();
 							}

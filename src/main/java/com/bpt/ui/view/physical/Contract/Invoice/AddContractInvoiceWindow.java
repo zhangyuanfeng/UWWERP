@@ -609,6 +609,7 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 					ContractInvoiceDetail contractInvoiceDetail = contractInvoiceDetails.get(0);
 					ContractCost contractCost = contractInvoiceDetail.getContractCost();
 					ProcessDefinition processDefintition;
+					
 					if (contractInvoice.getInvoiceType().getId() == ItemConstants.ITEM_INVOICE_PROVISION) {
 						if(contractCost.getPaymentRole().getId()==ItemConstants.ITEM_PAYMENT_TT){
 							processDefintition = repositoryService.createProcessDefinitionQuery()

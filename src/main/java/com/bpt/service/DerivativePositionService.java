@@ -37,6 +37,18 @@ public class DerivativePositionService {
 		return derivativePositionRepository.findByAccountAndTradeDate(account, tradeDate);
 	}
 	
+	public  List<DerivativePosition> findByAccountAndTradeDate(DerivativeAccount account,Date tradeDate,Integer future_type) {
+		return derivativePositionRepository.findByAccountAndTradeDate(account, tradeDate);
+	}
+	
+	public List<DerivativePosition> findByAccountAndTradeDateAndFutureType(DerivativeAccount account,Date tradeDate,Integer futureType){
+		return derivativePositionRepository.findByAccountAndTradeDateAndProductFutureGroup(account, tradeDate, futureType);
+	}
+	
+	public List<DerivativePosition> findProductGroupByAccountAndTradeDate(DerivativeAccount account,Date tradeDate){
+		return derivativePositionRepository.findDistinctProductFutureGroupByAccountAndTradeDate(account, tradeDate);
+	}
+	
 	public  List<DerivativePosition> findByTradeDate(Date tradeDate) {
 		return derivativePositionRepository.findByTradeDate(tradeDate);
 	}

@@ -36,6 +36,7 @@ import com.bpt.repository.PriceIndexRepository;
 import com.bpt.repository.ResourceComponentRepository;
 import com.bpt.repository.ResourcePriceQpRepository;
 import com.bpt.service.ContractShipmentEventService;
+import com.bpt.service.MarketFutureElementService;
 import com.bpt.util.StringUtils;
 import com.constant.ItemConstants;
 import com.constant.StringConstants;
@@ -78,7 +79,7 @@ public class ExpressionCalculateService {
 	private MarketElementRepository marketElementRepository;
 	
 	@Autowired
-	private MarketFutureElementRepository marketFutureElementRepository;
+	private MarketFutureElementService marketFutureElementRepository;
 
 	@Autowired
 	private ResourcePriceQpRepository resourcePriceQPRepository;
@@ -817,9 +818,6 @@ public class ExpressionCalculateService {
 				}
 			}
 		} else if (priceIndex.getComponentType().getId() == 14) {
-			if(priceIndex.getId()==ItemConstants.TSI_62||priceIndex.getId()==ItemConstants.TSI_65||priceIndex.getId()==ItemConstants.TSI_58
-					||priceIndex.getId()==ItemConstants.Platts_58||priceIndex.getId()==ItemConstants.Platts_62||priceIndex.getId()==ItemConstants.Platts_65
-					||priceIndex.getId()==ItemConstants.MB_58||priceIndex.getId()==ItemConstants.MB_62||priceIndex.getId()==ItemConstants.MB_65){
 				Date startDay = new Date();
 				Date endDay = new Date();
 				Integer precisionValue = 0;
@@ -968,7 +966,6 @@ public class ExpressionCalculateService {
 						if (resourcePriceQp.getEndDay() != null)
 							endDay = resourcePriceQp.getEndDay();
 						value = marketFutureElementRepository.findByElementAndLEPeriod(priceIndex, startDay, endDay);
-						System.out.print("Value"+value);
 					} else if (resourcePriceQp.getPeriodTypeId().getId() == ItemConstants.ITEM_QP_UnContinue_Period) {
 						if (eventDate == null) {
 							MathematicalElement me = NumberFactory.createReal(value.doubleValue());
@@ -1018,15 +1015,7 @@ public class ExpressionCalculateService {
 					value = new BigDecimal(0);;
 				}
 				value = value.setScale(precisionValue, BigDecimal.ROUND_HALF_UP);
-			}else{
-				SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
-				List<MarketElement> elementLists = marketElementRepository.findByElementAndBeforeIndex(priceIndex.getId(),
-						sdf.format(new Date()), 1);
-				if(elementLists.size()>0){
-					value = elementLists.get(0).getValue();
-				}
 			}
-		}
 
 		if (value == null) {
 			value = new BigDecimal(0);
