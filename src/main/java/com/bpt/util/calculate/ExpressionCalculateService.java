@@ -97,7 +97,7 @@ public class ExpressionCalculateService {
 
 	public String getCalculateExpreession(ContractResourcePrice contractResourcePrice, String ParameterPeriod) {
 
-		String userexpression = contractResourcePrice.getComponentDetail();
+		String userexpression = contractResourcePrice.getComponentDetail().replaceAll(" ", "");
 
 		userexpression = userexpression.toUpperCase();
 
@@ -126,7 +126,7 @@ public class ExpressionCalculateService {
 			}
 		});
 
-		String calculateExpreession = contractResourcePrice.getComponentDetail().toUpperCase();
+		String calculateExpreession = contractResourcePrice.getComponentDetail().replaceAll(" ", "").toUpperCase();
 		for (int i = 0; i < elements.size(); i++) {
 			BigDecimal elementCostValue = getCostPriceDetailValue(contractResourcePrice, elements.get(i).toString());
 			MathematicalElement elementValue;
@@ -185,7 +185,7 @@ public class ExpressionCalculateService {
 			Expression expression3 = ExpressionFactory.createExpression("MAX(x,y)=x$y", ExpressionFactory.getCatalog(),
 					customOperatorExpressionModel);
 
-			String userexpression = contractResourcePrice.getComponentDetail();
+			String userexpression = contractResourcePrice.getComponentDetail().replaceAll(" ", "");
 
 			if (StringUtils.isTrimEmpty(userexpression)) {
 				return new BigDecimal("0");
@@ -299,7 +299,7 @@ public class ExpressionCalculateService {
 			Expression expression3 = ExpressionFactory.createExpression("MAX(x,y)=x$y", ExpressionFactory.getCatalog(),
 					customOperatorExpressionModel);
 
-			String userexpression = contractResourcePrice.getComponentDetail();
+			String userexpression = contractResourcePrice.getComponentDetail().replaceAll(" ", "");
 
 			if (StringUtils.isTrimEmpty(userexpression)) {
 				return new BigDecimal("0");
