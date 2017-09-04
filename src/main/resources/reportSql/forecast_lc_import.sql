@@ -15,12 +15,12 @@ lcr.provisional_price as lcUnitPrice,
 lcr.amount as lcAmount,
 lcr.quantity_positive_tolerance as lcPositiveTolerance,
 lcr.quantity_negative_tolerance as lcNegativeTolerance,
-CASE (crf.final_unit_price > 0 AND crf.final_unit_price > lcr.provisional_price) OR
-			(crf.final_unit_price = 0 AND crf.pro_unit_price > lcr.provisional_price) 
+CASE (crf.final_unit_price > 0 AND crf.final_unit_price > lcr.provisional_price * (100 + lcr.quantity_positive_tolerance)/100 ) OR
+			(crf.final_unit_price = 0 AND crf.pro_unit_price > lcr.provisional_price * (100 + lcr.quantity_positive_tolerance)/100 ) 
 		WHEN 1 THEN 'High'
 			ELSE '' end as highalarm,
-CASE (crf.final_unit_price > 0 AND crf.final_unit_price < lcr.provisional_price) OR
-			(crf.final_unit_price = 0 AND crf.pro_unit_price < lcr.provisional_price) 
+CASE (crf.final_unit_price > 0 AND crf.final_unit_price < lcr.provisional_price * (100 - lcr.quantity_negative_tolerance)/100) OR
+			(crf.final_unit_price = 0 AND crf.pro_unit_price < lcr.provisional_price * (100 - lcr.quantity_negative_tolerance)/100 )
 		WHEN 1 THEN 'Low'
 			ELSE '' end as lowalarm
 from contract_resource_forcast crf
