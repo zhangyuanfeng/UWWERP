@@ -52,6 +52,7 @@ import com.bpt.util.NumberUtils;
 import com.bpt.util.StringUtils;
 import com.bpt.util.calculate.ExpressionCalculateService;
 import com.constant.ItemConstants;
+import com.constant.StringConstants;
 import com.vaadin.ui.Label;
 
 import fr.expression4j.basic.MathematicalElement;
@@ -396,11 +397,29 @@ public class ContractresourceService {
 				if(priceForcast.getQpEventDate()==null||priceForcast.getQpEnd().before(new Date())){
 					totalValue = new BigDecimal("0");
 					priceValue = new BigDecimal("0");
-					countMKTPrice(resource,"Contract Value",49);
+					
+					ContractShipmentEvent loadevent = 
+							contractShipmentEventService.findByContractresourceAndEventName(resource, StringConstants.Load_Quality_Event);
+					if(loadevent!=null){
+						countMKTPrice(resource,StringConstants.ALL_LOAD,49);
+					}
+					else{
+						countMKTPrice(resource,"Contract Value",49);
+					}
 					priceForcast.setProPrice(totalValue);
 					priceForcast.setProUnitPrice(priceValue);
 					totalValue = new BigDecimal("0");
 					priceValue = new BigDecimal("0");
+					ContractShipmentEvent disportevent = 
+							contractShipmentEventService.findByContractresourceAndEventName(resource, StringConstants.Disport_Quality_Event);
+					if(disportevent!=null){
+						countMKTPrice(resource,StringConstants.ALL_DISPORT_CIQ,50);
+					}else if(loadevent!=null){
+						countMKTPrice(resource,StringConstants.ALL_LOAD,50);
+					}
+					else{
+						countMKTPrice(resource,"Contract Value",50);
+					}
 					countMKTPrice(resource,"Contract Value",50);
 					priceForcast.setFinalPrice(totalValue);
 					priceForcast.setFinalUnitPrice(priceValue);
