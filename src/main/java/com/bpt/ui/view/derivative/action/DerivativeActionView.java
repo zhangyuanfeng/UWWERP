@@ -126,10 +126,9 @@ public class DerivativeActionView extends CustomComponent implements BaseView {
 			
 			//contractresourceService.resourceBalance();
 			
-			logger.info("trustDetailInterface...start");
-			trustDetailInterface.readData(path);
-			logger.info("trustDetailInterface...end");
-			
+			logger.info("ResourceBalance...start");
+			contractresourceService.resourceBalance();
+			logger.info("ResourceBalance...end");
 		});
 
 		setSizeFull();
