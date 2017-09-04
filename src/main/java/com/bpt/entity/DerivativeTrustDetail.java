@@ -53,6 +53,14 @@ public class DerivativeTrustDetail implements Serializable {
 	@Column(name = "outsourcing_fee")
 	private BigDecimal outsourcingFee;
 	
+	@Column(name = "gc_amount")
+	private BigDecimal gcAmount;
+	
+	@Column(name = "leverage")
+	private BigDecimal leverage;
+	
+	@Column(name = "deposit")
+	private BigDecimal deposit;
 	
 	public DerivativeTrustDetail() {
 	}
@@ -112,6 +120,30 @@ public class DerivativeTrustDetail implements Serializable {
 
 	public void setOutsourcingFee(BigDecimal outsourcingFee) {
 		this.outsourcingFee = outsourcingFee;
+	}
+
+	public BigDecimal getGcAmount() {
+		return gcAmount;
+	}
+
+	public void setGcAmount(BigDecimal gcAmount) {
+		this.gcAmount = gcAmount;
+	}
+
+	public BigDecimal getLeverage() {
+		return leverage;
+	}
+
+	public void setLeverage(BigDecimal leverage) {
+		this.leverage = leverage;
+	}
+
+	public BigDecimal getDeposit() {
+		return deposit;
+	}
+
+	public void setDeposit(BigDecimal deposit) {
+		this.deposit = deposit;
 	}
 
 	

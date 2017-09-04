@@ -45,7 +45,7 @@ public class DerivativePosition implements Serializable {
 	@JoinColumn(name = "product_id")
 	private DerivativeProduct product;
 
-	@Temporal(TemporalType.TIMESTAMP)
+	@Temporal(TemporalType.DATE)
 	@Column(name = "trade_date")
 	private Date tradeDate;
 

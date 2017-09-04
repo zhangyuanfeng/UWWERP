@@ -1,5 +1,6 @@
 package com.bpt.repository;
 
+import java.math.BigDecimal;
 import java.util.Date;
 import java.util.List;
 
@@ -21,6 +22,12 @@ public interface DerivativePositionRepository extends CrudRepository<DerivativeP
 	public List<DerivativePosition> findByAccount(DerivativeAccount account);
 	
 	public List<DerivativePosition> findByAccountAndTradeDate(DerivativeAccount account,Date tradeDate);
+	
+	//@Query("select d from DerivativePosition d from d.Account = ?1 and d.TradeDate = ?2 and d.Product.FutureGroup = ?3 ")
+	public List<DerivativePosition> findByAccountAndTradeDateAndProductFutureGroup(DerivativeAccount account,Date tradeDate,Integer futureType);
+	
+	//@Query("select distince d.Product.FutureGroup from DerivativePosition d from d.Account = ?1 and d.TradeDate = ?2 ")
+	public List<DerivativePosition> findDistinctProductFutureGroupByAccountAndTradeDate(DerivativeAccount account,Date tradeDate);
 	
 	public DerivativePosition findByAccountAndTradeDateAndProduct(DerivativeAccount account,Date tradeDate,DerivativeProduct product);
 	

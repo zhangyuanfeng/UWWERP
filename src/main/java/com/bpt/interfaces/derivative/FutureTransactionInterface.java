@@ -55,21 +55,16 @@ public class FutureTransactionInterface {
 	private DerivativeTransactionService derivativeTransactionService;
 	
 	public void readData(String path) {
-		File dir = new File(path);
-		if (!dir.exists() || !dir.isDirectory()) {
-			throw new ERPException(path + " 非有效路径.");
-		}
-		
 		SimpleDateFormat format = new SimpleDateFormat("yyyyMMdd");
 		String date = format.format(new Date());
-				
+		File dir = new File(path+"\\"+date);
 		Map<String, DerivativeAccount> dirMap = new HashMap<>();
 		
 		// 获取路径下所有的 文件夹
 		dir.listFiles(new FileFilter() {
 			public boolean accept(File file) {
 				if (file.isDirectory()) {
-					File dirNext = new File(path + "\\" + file.getName() + "\\" + date);
+					File dirNext = new File(path + "\\" + date + "\\" + file.getName());
 					if  (!dirNext.exists() || !dirNext.isDirectory())
 						return false;
 					
@@ -77,7 +72,7 @@ public class FutureTransactionInterface {
 					if (account == null)
 						return false;
 					
-					dirMap.put(file.getName() + "\\" + date, account);
+					dirMap.put(date + "\\" + file.getName(), account);
 					return true;
 				}
 				return false;

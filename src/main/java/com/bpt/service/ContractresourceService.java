@@ -52,6 +52,8 @@ import com.bpt.util.NumberUtils;
 import com.bpt.util.StringUtils;
 import com.bpt.util.calculate.ExpressionCalculateService;
 import com.constant.ItemConstants;
+import com.constant.ItemEnum;
+import com.constant.StringConstants;
 import com.vaadin.ui.Label;
 
 import fr.expression4j.basic.MathematicalElement;
@@ -271,6 +273,11 @@ public class ContractresourceService {
 		List<Contractresource> contractResourceList = contractresourceRepository.findActiveResource(activeStatusList);
 		
 		for(Contractresource resource:contractResourceList){
+			/*
+			if(resource.getId()!=386){
+				continue;
+			}
+			*/
 			ContractResourcePriceForcast priceForcast = contractResourcePriceForcastRepository.findByContractresource(resource);
 			if(priceForcast==null){
 				priceForcast = new ContractResourcePriceForcast();
@@ -388,15 +395,32 @@ public class ContractresourceService {
 						}
 					}
 			}
-				if(priceForcast.getQpEventDate()==null||priceForcast.getQpEnd().before(new Date())){
+				if(priceForcast.getQpEventDate()==null||priceForcast.getQpEnd().after(new Date())||priceForcast.getFinalPrice().equals(new BigDecimal("0"))){
 					totalValue = new BigDecimal("0");
 					priceValue = new BigDecimal("0");
-					countMKTPrice(resource,"Contract Value",49);
+					
+					List<ContractShipmentEvent> loadevent = 
+							contractShipmentEventService.findByContractresourceAndEventId(resource, ItemEnum.getInstance().CONTRACT_EVENT_LOAD_QUALITY.getItem());
+					if(loadevent.size()>0){
+						countMKTPrice(resource,"|Load|",49);
+					}
+					else{
+						countMKTPrice(resource,"Contract Value",49);
+					}
 					priceForcast.setProPrice(totalValue);
 					priceForcast.setProUnitPrice(priceValue);
 					totalValue = new BigDecimal("0");
 					priceValue = new BigDecimal("0");
-					countMKTPrice(resource,"Contract Value",50);
+					List<ContractShipmentEvent> disportevent = 
+							contractShipmentEventService.findByContractresourceAndEventId(resource, ItemEnum.getInstance().CONTRACT_EVENT_DISPORT_QUALITY.getItem());;
+					if(disportevent.size()>0){
+						countMKTPrice(resource,"|Disport|",50);
+					}else if(loadevent.size()>0){
+						countMKTPrice(resource,"|Load|",50);
+					}
+					else{
+						countMKTPrice(resource,"Contract Value",50);
+					}
 					priceForcast.setFinalPrice(totalValue);
 					priceForcast.setFinalUnitPrice(priceValue);
 				}
@@ -619,10 +643,10 @@ public class ContractresourceService {
 						if (uomType.length() == 4) {
 							PriceIndex unitFeIndex = priceIndexRepository.findByComponentCode("Fe");
 							ResourceComponent unitFeComponent = null;
-							if (unitIndex != null)
+							if (unitFeIndex != null)
 								unitFeComponent = resourceComponentService
 										.findByContractresourceAndComponentNameAndPriceComponent(
-												crPrice.getContractResource(), unitComponent.getComponentValueStage(), unitIndex);
+												crPrice.getContractResource(), unitComponent.getComponentValueStage(), unitFeIndex);
 							if (unitFeComponent != null && unitFeComponent.getValue() != null) {
 								unit = unitFeComponent.getValue();
 							}

@@ -51,13 +51,13 @@ public class FutureGroupBalanceInterface {
 	private DerivativeFutureGroupBalanceService derivativeFutureGroupBalanceService;
 	
 	public void readData(String path) {
-		File dir = new File(path);
-		if (!dir.exists() || !dir.isDirectory()) {
-			throw new ERPException(path + " 非有效路径.");
-		}
-		
 		SimpleDateFormat format = new SimpleDateFormat("yyyyMMdd");
 		String date = format.format(new Date());
+		
+		File dir = new File(path+ "\\" + date);
+		if (!dir.exists() || !dir.isDirectory()) {
+			throw new ERPException(path+ "\\" + date + " 非有效路径.");
+		}
 				
 		Map<String, DerivativeAccount> dirMap = new HashMap<>();
 		
@@ -65,7 +65,7 @@ public class FutureGroupBalanceInterface {
 		dir.listFiles(new FileFilter() {
 			public boolean accept(File file) {
 				if (file.isDirectory()) {
-					File dirNext = new File(path + "\\" + file.getName() + "\\" + date);
+					File dirNext = new File(path + "\\" + date + "\\" + file.getName());
 					if  (!dirNext.exists() || !dirNext.isDirectory())
 						return false;
 					
@@ -73,7 +73,7 @@ public class FutureGroupBalanceInterface {
 					if (account == null)
 						return false;
 					
-					dirMap.put(file.getName() + "\\" + date, account);
+					dirMap.put(date + "\\" + file.getName(), account);
 					return true;
 				}
 				return false;
@@ -222,22 +222,34 @@ public class FutureGroupBalanceInterface {
 			List<Item> groupList = itemService.findByGroup(itemGrpSvc.findByName(ItemGroupConst.Future_Group).getId());
 			
 			for(Item futuregroup:groupList){
-				DerivativeFutureGroupBalance tempData = derivativeFutureGroupBalanceService.findByAccountAndTradeDateAndFutureGroup(account,new Date(),futuregroup);
+				DerivativeFutureGroupBalance tempData = derivativeFutureGroupBalanceService.
+						findByAccountAndTradeDateAndFutureGroup(account, tradeDate, futuregroup);
+						
 				if(tempData==null){
+					BigDecimal cost = new BigDecimal("0");
 					tempData = new DerivativeFutureGroupBalance();
-					tempData.setFutureGroup(futuregroup);
-					tempData.setTradeDate(new Date());
-				}
-				BigDecimal cost = new BigDecimal("0");
-				
-				for (DerivativeFutureGroupBalance data : tmpList) {
-					if(data.getFutureGroup().getId().intValue() == futuregroup.getId().intValue()){
-						cost = cost.add(data.getTodaycost());
+					for (DerivativeFutureGroupBalance data : tmpList) {
+						if(data.getFutureGroup().getId().intValue() == futuregroup.getId().intValue()){
+							cost = cost.add(data.getTodaycost());
+						}
 					}
+					tempData.setAccount(account);
+					tempData.setTradeDate(tradeDate);
+					tempData.setFutureGroup(futuregroup);
+					tempData.setTodaycost(cost);
+					derivativeFutureGroupBalanceService.save(tempData);
+				}else{
+					BigDecimal cost = new BigDecimal("0");
+					
+					for (DerivativeFutureGroupBalance data : tmpList) {
+						if(data.getFutureGroup().getId().intValue() == futuregroup.getId().intValue()){
+							cost = cost.add(data.getTodaycost());
+						}
+					}
+					tempData.setTotalCost(tempData.getTotalCost().add(cost).subtract(tempData.getTodaycost()));
+					tempData.setTodaycost(cost);
+					derivativeFutureGroupBalanceService.save(tempData);
 				}
-				tempData.setTodaycost(cost);
-				tempData.setAccount(account);
-				derivativeFutureGroupBalanceService.save(tempData);
 			}
 			
 		} catch (Exception e) {

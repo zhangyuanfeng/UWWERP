@@ -34,4 +34,6 @@
     <inherits name="org.tepi.filtertable.gwt.FilterTableWidgetset" />
 
     <inherits name="org.vaadin.teemu.ratingstars.gwt.RatingStarsWidgetset" />
+
+    <inherits name="com.vaadin.addon.charts.Widgetset" />
 </module>
