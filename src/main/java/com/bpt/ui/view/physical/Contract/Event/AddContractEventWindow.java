@@ -22,6 +22,7 @@ import com.bpt.configure.FtpHelper;
 import com.bpt.configure.FtpSource;
 import com.bpt.entity.BLDDMapping;
 import com.bpt.entity.Contract;
+import com.bpt.entity.ContractConfirmedTransfer;
 import com.bpt.entity.ContractEventFile;
 import com.bpt.entity.ContractShipmentEvent;
 import com.bpt.entity.Contractresource;
@@ -36,10 +37,12 @@ import com.bpt.service.BLDDMappingService;
 import com.bpt.service.BLMappingService;
 import com.bpt.service.BLResourceMappingService;
 import com.bpt.service.ContractEventFileService;
+import com.bpt.service.ContractService;
 import com.bpt.service.ContractShipmentEventService;
 import com.bpt.service.ContractresourceService;
 import com.bpt.service.DisportDeclarationService;
 import com.bpt.service.FileTemplateService;
+import com.bpt.service.ItemGroupService;
 import com.bpt.service.ItemService;
 import com.bpt.service.ResourceComponentService;
 import com.bpt.ui.component.ConfirmButton;
@@ -49,6 +52,7 @@ import com.bpt.ui.view.physical.Contract.Event.LoadingQuantity.LoadingQuantityVi
 import com.bpt.ui.view.physical.Contract.Event.VesselMovement.VesselMovementView;
 import com.bpt.ui.view.physical.Contract.Event.VesselNomination.VesselNominationView;
 import com.bpt.ui.view.physical.Contract.Event.disportDeclaration.DisportDeclarationEventView;
+import com.bpt.ui.view.physical.Contract.Event.transfer.TransferCard;
 import com.bpt.ui.view.physical.Contract.MainDetail.template.ContractExcelTemplate;
 import com.bpt.ui.view.physical.Contract.MainDetail.template.ContractTemplate;
 import com.bpt.ui.view.physical.Contract.MainDetail.template.ContractWordTemplate;
@@ -57,8 +61,10 @@ import com.bpt.util.FtpFileReceiver;
 import com.bpt.util.NotificationUtil;
 import com.bpt.util.ObjectUtils;
 import com.bpt.util.StringUtils;
+import com.constant.ContractStatusEnum;
 import com.constant.ItemConstants;
 import com.constant.ItemEnum;
+import com.constant.ItemGroupConst;
 import com.constant.StringConstants;
 import com.vaadin.data.Validator.InvalidValueException;
 import com.vaadin.data.util.BeanItemContainer;
@@ -93,14 +99,21 @@ public class AddContractEventWindow extends Window {
 	private BeanItemContainer<Item> CommodityValueContainer;
 	private TextField eventNameValue;
 	private DateField EventDateValue;
+	private Label resourceLabel;
 	private ComboBox resourceValue;
 	private BeanItemContainer<Contractresource> resourceValueContainer;
+	private VerticalLayout cardLayout;
+	private TransferCard transferCard;
+	
 	private Button submit;
 	// 上传
 	private Upload upload;
 	// 接收器
 	private FtpFileReceiver receiver;
 	private ItemService itemService;
+	private ItemGroupService itemGroupService;
+	private ContractService contractService;
+	
 	private ContractShipmentEventService contractShipmentEventService;
 	private ContractEventFileService contractEventFileService;
 	private ContractresourceService contractresourceService;
@@ -108,21 +121,18 @@ public class AddContractEventWindow extends Window {
 	private ResourceComponentService resourceComponentService;
 	private BLDDMappingService blDDMappingService;
 	private BLMappingService blMappingService;
-	private BeanItemContainer<ContractEventFile> contractEventFileContainer;
 	private DisportDeclarationService disportDeclarationService;
 
-	@SuppressWarnings("unused")
+	private FtpSource ftpSource;
+	private FileTemplateService fileTemplateService;
+	
+	private Contract contract;
+	private ContractShipmentEvent contractShipmentEvent;
+	
 	private ApplicationContext context;
 
-	private Contract contract;
-
-	private ContractShipmentEvent contractShipmentEvent;
-
-	private FtpSource ftpSource;
-
+	private BeanItemContainer<ContractEventFile> contractEventFileContainer;
 	private Set<ContractEventFile> contractEventFileList = new HashSet<ContractEventFile>();
-
-	private FileTemplateService fileTemplateService;
 
 	// 可能的事件集合
 	private List<ContractShipmentEvent> contractShipmentEvents = new ArrayList<>();
@@ -136,6 +146,9 @@ public class AddContractEventWindow extends Window {
 		center();
 
 		itemService = context.getBean(ItemService.class);
+		itemGroupService = context.getBean(ItemGroupService.class);
+		contractService = context.getBean(ContractService.class);
+		
 		contractShipmentEventService = context.getBean(ContractShipmentEventService.class);
 		contractEventFileService = context.getBean(ContractEventFileService.class);
 		fileTemplateService = context.getBean(FileTemplateService.class);
@@ -145,6 +158,8 @@ public class AddContractEventWindow extends Window {
 		blDDMappingService = context.getBean(BLDDMappingService.class);
 		blMappingService = context.getBean(BLMappingService.class);
 		disportDeclarationService = context.getBean(DisportDeclarationService.class);
+		
+		ftpSource = context.getBean(FtpSource.class, receiver);
 
 		VerticalLayout mainLayout = new VerticalLayout();
 		mainLayout.setWidth("100%");
@@ -155,20 +170,41 @@ public class AddContractEventWindow extends Window {
 		mainLayout.addComponent(contentLayout);
 
 		// 左边表单布局
-		GridLayout gridLayout = new GridLayout(2, 8);
-		gridLayout.setSpacing(true);
-		gridLayout.setWidth("400px");
+		VerticalLayout leftLayout = new VerticalLayout();
 
-		// Event Type
-		Label Commodity = new Label(StringConstants.Event_Type);
-		gridLayout.addComponent(Commodity, 0, 0);
+		GridLayout gridLayout = buildLeftLayout();
+		leftLayout.addComponent(gridLayout);
+		
+		cardLayout = new VerticalLayout();
+		leftLayout.addComponent(cardLayout);
+		
+		cardLayout.setVisible(false);
 
-		eventTypeValue = new ComboBox();
-		eventTypeValue.setRequired(true);
-		ItemGroup CommodityValueGroup = new ItemGroup();
-		CommodityValueGroup.setId(ItemConstants.GROUP_CONTRACT_EVENT);
+		// 右边的上传文件文件布局
+		VerticalLayout rightlayout = buildRightLayout();
+		// 添加左、右布局
+		
+		contentLayout.addComponents(leftLayout, rightlayout);
+
+		// submit
+		submit = new Button(StringConstants.SUBMIT);
+		submit.addStyleName("erp-btn erp-dark");
+
+		mainLayout.addComponents(contentLayout, submit);
+		mainLayout.setComponentAlignment(submit, Alignment.MIDDLE_CENTER);
+
+		Panel panel = new Panel();
+		panel.setContent(mainLayout);
+		setContent(panel);
+		setModal(true);
+		
+		initEvent();
+	}
+
+	private GridLayout buildLeftLayout() {
+		ItemGroup CommodityValueGroup = itemGroupService.findByName(ItemGroupConst.Contract_Event);
 		List<Item> CommodityValueList = itemService.findByItemGroup(CommodityValueGroup);
-		// Item itemm=null;
+
 		for (Item item : CommodityValueList) {
 			if (item.getId().equals(ItemConstants.CONTRACT_CREATE)) {
 				CommodityValueList.remove(item);
@@ -179,61 +215,35 @@ public class AddContractEventWindow extends Window {
 				break;
 			}
 		}
+		
+		GridLayout gridLayout = new GridLayout(2, 4);
+		
+		gridLayout.setSpacing(true);
+		gridLayout.setWidth("400px");
+
+		// Event Type
+		Label Commodity = new Label(StringConstants.Event_Type);
+
+		eventTypeValue = new ComboBox();
+		eventTypeValue.setRequired(true);
 		CommodityValueContainer = new BeanItemContainer<Item>(Item.class);
 		CommodityValueContainer.addAll(CommodityValueList);
 		eventTypeValue.setContainerDataSource(CommodityValueContainer);
 		eventTypeValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
 		eventTypeValue.setItemCaptionPropertyId("name");
 		eventTypeValue.setNullSelectionAllowed(false);
-		gridLayout.addComponent(eventTypeValue, 1, 0);
-
-		eventTypeValue.addValueChangeListener(e -> {
-			// 当选择值之后，如果Event Name为空，将Event Name的值设置为Event Type的名称
-			if (eventTypeValue.getValue() != null) {
-				Item eventType = (Item) eventTypeValue.getValue();
-				eventNameValue.setValue(eventType.getName());
-
-				if (EventDateValue.getValue() == null) {
-					EventDateValue.setValue(new Date());
-				}
-
-				if (eventType.getId().intValue() == ItemConstants.ITEM_DISPORT_DECLARATION) {
-					submit.setCaption("Next");
-					return;
-				}
-			}
-
-			submit.setCaption(StringConstants.SUBMIT);
-		});
 
 		// Event Name
 		Label EventName = new Label(StringConstants.Event_Name);
-		gridLayout.addComponent(EventName, 0, 1);
-		gridLayout.setComponentAlignment(EventName, Alignment.MIDDLE_CENTER);
 		eventNameValue = new TextField();
 		eventNameValue.addValidator(new StringLengthValidator("The Event Name must be 0-50 characters.", 0, 50, true));
-		gridLayout.addComponent(eventNameValue, 1, 1);
-		eventNameValue.addValueChangeListener(e -> {
-			try {
-				eventNameValue.validate();
-				submit.setEnabled(true);
-			} catch (InvalidValueException invalidValueException) {
-				NotificationUtil.error(invalidValueException.getMessage());
-				eventNameValue.setValidationVisible(true);
-				submit.setEnabled(false);
-			}
-		});
 
 		// Event Time
 		Label EventTime = new Label(StringConstants.Event_Time);
-		gridLayout.addComponent(EventTime, 0, 2);
-		gridLayout.setComponentAlignment(EventTime, Alignment.MIDDLE_CENTER);
 		EventDateValue = new DateField();
-		gridLayout.addComponent(EventDateValue, 1, 2);
 
 		// 资源
-		Label resource = new Label(StringConstants.CONTRACT_REF);
-		gridLayout.addComponent(resource, 0, 3);
+		resourceLabel = new Label(StringConstants.CONTRACT_REF);
 		resourceValue = new ComboBox();
 		List<Contractresource> resourceList = contractresourceService.findAll();
 		resourceValueContainer = new BeanItemContainer<Contractresource>(Contractresource.class);
@@ -242,293 +252,31 @@ public class AddContractEventWindow extends Window {
 		resourceValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
 		resourceValue.setItemCaptionPropertyId("resourceRef");
 		resourceValue.setNullSelectionAllowed(false);
+	
+		gridLayout.addComponent(Commodity, 0, 0);
+		gridLayout.addComponent(eventTypeValue, 1, 0);
+		gridLayout.addComponent(EventName, 0, 1);
+		gridLayout.addComponent(eventNameValue, 1, 1);
+		gridLayout.addComponent(EventTime, 0, 2);
+		gridLayout.addComponent(EventDateValue, 1, 2);
+		gridLayout.addComponent(resourceLabel, 0, 3);
 		gridLayout.addComponent(resourceValue, 1, 3);
-
-		// 右边的上传文件文件布局
-
-		// 添加左、右布局
-		VerticalLayout rightlayout = buildRightlayout();
-		contentLayout.addComponents(gridLayout, rightlayout);
-
-		// 点击上传
-		ftpSource = context.getBean(FtpSource.class, receiver);
-		upload.addSucceededListener(new SucceededListener() {
-
-			@Override
-			public void uploadSucceeded(SucceededEvent event) {
-
-				// create object
-				ContractEventFile contractEventFile = new ContractEventFile();
-				contractEventFile.setFileName(receiver.getOldName());
-				contractEventFile.setFileLocation(receiver.getNewName());
-				contractEventFile.setEventLinkType("Contract");
-				contractEventFile.setEventLinkId(contract.getId());
-				contractEventFile.setUploadTime(new Date());
-				contractEventFile.setUpLoadUser(getCurrentUser());
-				if (!contractEventFile.getFileName().equals("") && contractEventFile.getFileName() != null) {
-					ftpSource.uploadFileFtp();
-					contractEventFileList.add(contractEventFile);
-					contractEventFileContainer.removeAllItems();
-					contractEventFileContainer.addAll(contractEventFileList);
-					logger.debug(contractEventFile.getFileName() + "上传成功！更名为:->" + contractEventFile.getFileLocation());
-				} else {
-					NotificationUtil.error("Please select the correct file upload ");
-				}
-
-			}
-
-			private User getCurrentUser() {
-				return (User) VaadinSession.getCurrent().getAttribute(User.class.getName());
-			}
-		});
-		// submit
-		submit = new Button(StringConstants.SUBMIT);
-		submit.addStyleName("erp-btn erp-dark");
-
-		// save
-		submit.addClickListener(e -> {
-
-			// 验证
-			if (eventTypeValue.getValue() == null) {
-				NotificationUtil.error("Event Type can not be null!");
-				submit.setEnabled(true);
-				return;
-			}
-			if (eventNameValue.getValue() == null) {
-				NotificationUtil.error("Event Name can not be null!");
-				submit.setEnabled(true);
-				return;
-			}
-
-			// 禁用
-			submit.setEnabled(false);
-
-			contractShipmentEvents.clear();
-
-			// 如果为空，表示新增
-			if (contractShipmentEvent == null) {
-
-				List<Contractresource> contractresources = new ArrayList<>();
-
-				if (resourceValue.getValue() == null) {
-					// 将合同所有的资源都添加进去
-					contractresources.addAll(resourceValueContainer.getItemIds());
-				} else {
-					// 只添加选择的资源
-					contractresources.add((Contractresource) resourceValue.getValue());
-				}
-
-				// 特殊Event type同资源下允许存在一条
-				Item eventType = (Item) eventTypeValue.getValue();
-				String eventName = eventNameValue.getValue();
-				for (Contractresource contractresource : contractresources) {
-					// Loading Quantity、Vessel、Nomination、Disport 、Declaration
-					switch ((int) eventType.getId()) {
-					case ItemConstants.LOADING_QUANTITY:
-					case ItemConstants.ITEM_VESSEL_NOMINATION:
-					case ItemConstants.ITEM_LOADING_QUALITY:
-					case ItemConstants.ITEM_DISPORT_DECLARATION:
-						List<ContractShipmentEvent> list = contractShipmentEventService
-								.findByContractresourceAndEventId(contractresource, eventType);
-						if (list.size() > 0) {
-							NotificationUtil.error(StringConstants.THIS_EVENT_TYPE_HAS_EXIST);
-							submit.setEnabled(true);
-							return;
-						}
-						break;
-					case ItemConstants.ITEM_ACTUAL_RESULTS:
-						List<ContractShipmentEvent> actualList = contractShipmentEventService
-								.findByContractresourceAndEventId(contractresource, eventType);
-						for (ContractShipmentEvent actualEvent : actualList) {
-							if (actualEvent.getEventName().equals(eventName)) {
-								NotificationUtil.error("Resource:" + actualEvent.getContractresource().getResourceRef()
-										+ " has an event-type event named " + eventName);
-								submit.setEnabled(true);
-								return;
-							}
-						}
-						break;
-					default:
-						break;
-					}
-
-					switch ((int) eventType.getId()) {
-					case ItemConstants.LOADING_QUANTITY:
-						// 装港事件，如果是出口（卖盘），必须确保相应的买盘资源存在，并且买盘资源存在提单
-						if (contractresource.getContract().getRoleId().getId().equals(ItemConstants.ITEM_ROLE_SELLER)) {
-							Contractresource buyRes = contractresource.getCounterpartyResource();
-							if (buyRes == null) {
-								NotificationUtil.error("Resource：" + contractresource.getResourceRef()
-										+ " has not the Counterparty Resouce!");
-								submit.setEnabled(true);
-								return;
-							}
-							if (blResourceMappingService.findBLByResource(buyRes).size() == 0) {
-								NotificationUtil.error("Resource：" + contractresource.getResourceRef()
-										+ " it`s Counterparty Resouce has not any one BillLading!");
-								submit.setEnabled(true);
-								return;
-							}
-						}
-						break;
-					default:
-						break;
-					}
-				}
-				// ZCX 出口合同 新增 Vessel Nomination 和 Vessel Movement 两种状态的 Event
-				// 的时候，contract 和 resource 使用 进口合同和资源 的 信息
-				Item item = (Item) eventTypeValue.getValue();
-				for (Contractresource contractresource : contractresources) {
-					if (item.getId().intValue() != ItemEnum.getInstance().CONTRACT_EVENT_LAYTIME.getId()) {
-						ContractShipmentEvent contractShipmentEvent = new ContractShipmentEvent();
-						if (contractresource.getContract().getRoleId().getId() == ItemConstants.ITEM_ROLE_SELLER
-								&& (item.getId() == ItemConstants.ITEM_VESSEL_NOMINATION
-										|| item.getId() == ItemConstants.ITEM_VESSEL_MOVEMENT)) {
-							// 使用 进口合同
-							contractShipmentEvent.setContract(contractresource.getCounterpartyResource().getContract());
-							// 使用 进口资源
-							contractShipmentEvent.setContractresource(contractresource.getCounterpartyResource());
-						} else {
-							contractShipmentEvent.setContract(contract);
-							contractShipmentEvent.setContractresource(contractresource);
-						}
-
-						contractShipmentEvent.setEventId((Item) eventTypeValue.getValue());
-						contractShipmentEvent.setEventTime(EventDateValue.getValue());
-						contractShipmentEvent.setCreateBy(getCurrentUser());
-
-						if (eventNameValue.getValue() != null && !eventNameValue.getValue().equals(""))
-							contractShipmentEvent.setEventName(eventNameValue.getValue());
-
-						if (!checkSubmit((Item) eventTypeValue.getValue(), contractresource)) {
-							submit.setEnabled(true);
-							return;
-						}
-
-						if (eventType.getId().intValue() != ItemConstants.ITEM_DISPORT_DECLARATION)
-							contractShipmentEvent = contractShipmentEventService.save(contractShipmentEvent,
-									contractEventFileList);
-
-						if (eventType.getId().intValue() == ItemConstants.ITEM_ACTUAL_RESULTS) {
-							List<ResourceComponent> resourceComponentList = getActualResultsParameter(contractresource,
-									contractShipmentEvent);
-							if (!ObjectUtils.isEmpty(CommodityValueList)) {
-								for (ResourceComponent component : resourceComponentList) {
-									resourceComponentService.save(component);
-								}
-							}
-						}
-
-						contractShipmentEvents.add(contractShipmentEvent);
-					} else {
-						List<DisportDeclaration> ddports;
-						if (contractresource.getContract().getRoleId().getId() == ItemConstants.ITEM_ROLE_BUYER) {
-							ddports = disportDeclarationService.findByResourceCounterpartyResource(contractresource);
-						} else {
-							ddports = disportDeclarationService.findByResource(contractresource);
-						}
-						if (ddports.size() == 0) {
-							NotificationUtil.error("No Disport Declaration Event!");
-						}
-						for (DisportDeclaration dd : ddports) {
-							ContractShipmentEvent contractShipmentEvent = new ContractShipmentEvent();
-							contractShipmentEvent.setContract(contract);
-							contractShipmentEvent.setContractresource(contractresource);
-							contractShipmentEvent.setEventId((Item) eventTypeValue.getValue());
-							contractShipmentEvent.setEventTime(EventDateValue.getValue());
-							contractShipmentEvent.setCreateBy(getCurrentUser());
-							contractShipmentEvent.setEventName(eventNameValue.getValue());
-							contractShipmentEvent.setUnloadingPort(dd.getPort());
-							contractShipmentEvent = contractShipmentEventService.save(contractShipmentEvent,
-									contractEventFileList);
-							contractShipmentEvents.add(contractShipmentEvent);
-						}
-					}
-				}
-			} else {// 修改
-				// 修改时，资源不允许为空
-				if (resourceValue.getValue() == null) {
-					NotificationUtil.error("Resource can not be null");
-					submit.setEnabled(true);
-					return;
-				}
-
-				// 同一资源项下不能有相同Event Name的 Actual Results Event
-				// 选择的资源
-				Contractresource selectRes = (Contractresource) resourceValue.getValue();
-				// 类型
-				Item eventType = (Item) eventTypeValue.getValue();
-				if (eventType.getId().equals(ItemConstants.ITEM_ACTUAL_RESULTS)) {
-
-					// 事件的名称
-					String eventName = eventNameValue.getValue();
-					List<ContractShipmentEvent> events = contractShipmentEventService
-							.findByContractresourceAndEventId(selectRes, eventType);
-
-					for (ContractShipmentEvent event : events) {
-						if (event.getId().equals(contractShipmentEvent.getId()))
-							continue;
-						if (event.getEventName().equals(eventName)) {
-							NotificationUtil.error("Current Resource has an event-type event named " + eventName);
-							submit.setEnabled(true);
-							return;
-						}
-					}
-				} else if (eventType.getId().equals(ItemConstants.ITEM_LOADING_QUANTITY)) {
-					// 装港事件，如果是出口（卖盘），必须确保相应的买盘资源存在，并且存在提单
-					if (selectRes.getContract().getRoleId().getId().equals(ItemConstants.ITEM_ROLE_SELLER)) {
-						Contractresource buyRes = selectRes.getCounterpartyResource();
-						if (buyRes == null) {
-							NotificationUtil.error("Current Resource has not the Counterparty Resouce!");
-							submit.setEnabled(true);
-							return;
-						}
-						if (blResourceMappingService.findBLByResource(buyRes).size() == 0) {
-							NotificationUtil.error("Counterparty Resouce has not any one BillLading!");
-							submit.setEnabled(true);
-							return;
-						}
-					}
-				}
-
-				contractShipmentEvent.setEventId((Item) eventTypeValue.getValue());
-				contractShipmentEvent.setEventTime(EventDateValue.getValue());
-				if (eventNameValue.getValue() != null && !eventNameValue.getValue().equals(""))
-					contractShipmentEvent.setEventName(eventNameValue.getValue());
-				if (resourceValue.getValue() != null)
-					contractShipmentEvent.setContractresource((Contractresource) resourceValue.getValue());
-
-				if (!checkSubmit((Item) eventTypeValue.getValue(), (Contractresource) resourceValue.getValue())) {
-					submit.setEnabled(true);
-					return;
-				}
-
-				if (eventType.getId().intValue() != ItemConstants.ITEM_DISPORT_DECLARATION)
-					contractShipmentEventService.save(contractShipmentEvent, contractEventFileList);
-
-				contractShipmentEvents.add(contractShipmentEvent);
-			}
-
-			commitAfter();
-		});
-
-		mainLayout.addComponents(contentLayout, submit);
-		mainLayout.setComponentAlignment(submit, Alignment.MIDDLE_CENTER);
-
-		Panel panel = new Panel();
-		panel.setContent(mainLayout);
-		setContent(panel);
-		setModal(true);
+		
+		gridLayout.setComponentAlignment(EventName, Alignment.MIDDLE_CENTER);
+		gridLayout.setComponentAlignment(EventTime, Alignment.MIDDLE_CENTER);
+		
+		return gridLayout;
 	}
 
-	private VerticalLayout buildRightlayout() {
+	private VerticalLayout buildRightLayout() {
 		VerticalLayout rightlayout = new VerticalLayout();
 		rightlayout.setSpacing(true);
 
 		Label name = new Label(StringConstants.Attachment_upload);
 
 		receiver = new FtpFileReceiver();
-
+		
+		// 点击上传
 		upload = new Upload(null, receiver);
 		upload.addStyleName("erp-primary");
 
@@ -672,6 +420,353 @@ public class AddContractEventWindow extends Window {
 		return rightlayout;
 	}
 
+	private void initEvent() {
+		eventTypeValue.addValueChangeListener(e -> {
+			// 当选择值之后，如果Event Name为空，将Event Name的值设置为Event Type的名称
+			if (eventTypeValue.getValue() != null) {
+				Item eventType = (Item) eventTypeValue.getValue();
+				eventNameValue.setValue(eventType.getName());
+
+				if (EventDateValue.getValue() == null) {
+					EventDateValue.setValue(new Date());
+				}
+
+				if (eventType.getId().intValue() == ItemConstants.ITEM_DISPORT_DECLARATION) {
+					submit.setCaption("Next");
+					return;
+				}
+			
+				if (eventType.getId().intValue() == ItemEnum.getInstance().CONTRACT_EVENT_INTERNAL_TRANSFER.getId()) {
+					resourceLabel.setVisible(false);
+					resourceValue.setVisible(false);
+					
+					cardLayout.setVisible(true);
+				} else {
+					resourceLabel.setVisible(true);
+					resourceValue.setVisible(true);
+					
+					cardLayout.setVisible(false);
+				}
+			}
+
+			submit.setCaption(StringConstants.SUBMIT);
+		});
+		
+		eventNameValue.addValueChangeListener(e -> {
+			try {
+				eventNameValue.validate();
+				submit.setEnabled(true);
+			} catch (InvalidValueException invalidValueException) {
+				NotificationUtil.error(invalidValueException.getMessage());
+				eventNameValue.setValidationVisible(true);
+				submit.setEnabled(false);
+			}
+		});
+		
+		upload.addSucceededListener(new SucceededListener() {
+			@Override
+			public void uploadSucceeded(SucceededEvent event) {
+
+				// create object
+				ContractEventFile contractEventFile = new ContractEventFile();
+				contractEventFile.setFileName(receiver.getOldName());
+				contractEventFile.setFileLocation(receiver.getNewName());
+				contractEventFile.setEventLinkType("Contract");
+				contractEventFile.setEventLinkId(contract.getId());
+				contractEventFile.setUploadTime(new Date());
+				contractEventFile.setUpLoadUser(getCurrentUser());
+				if (!contractEventFile.getFileName().equals("") && contractEventFile.getFileName() != null) {
+					ftpSource.uploadFileFtp();
+					contractEventFileList.add(contractEventFile);
+					contractEventFileContainer.removeAllItems();
+					contractEventFileContainer.addAll(contractEventFileList);
+					logger.debug(contractEventFile.getFileName() + "上传成功！更名为:->" + contractEventFile.getFileLocation());
+				} else {
+					NotificationUtil.error("Please select the correct file upload ");
+				}
+
+			}
+
+			private User getCurrentUser() {
+				return (User) VaadinSession.getCurrent().getAttribute(User.class.getName());
+			}
+		});
+		
+		submit.addClickListener(e -> {
+
+			// 验证
+			if (eventTypeValue.getValue() == null) {
+				NotificationUtil.error("Event Type can not be null!");
+				submit.setEnabled(true);
+				return;
+			}
+			if (eventNameValue.getValue() == null) {
+				NotificationUtil.error("Event Name can not be null!");
+				submit.setEnabled(true);
+				return;
+			}
+
+			// 禁用
+			submit.setEnabled(false);
+
+			contractShipmentEvents.clear();
+
+			// 如果为空，表示新增
+			if (contractShipmentEvent == null) {
+				
+				// 选择时间
+				Item item = (Item) eventTypeValue.getValue();
+				
+				// 状态：Confirmed，Signed，Delivered 内部转让事件
+				if (item.getId() == ItemEnum.getInstance().CONTRACT_EVENT_INTERNAL_TRANSFER.getId()) {
+					if (!transferCard.checkSubmit()) {
+						submit.setEnabled(true);
+						return ;
+					}
+					
+					// 状态：Confirmed，Signed，Delivered 内部转让事件
+					Set<Integer> set = new HashSet<>();
+					set.add(ContractStatusEnum.getInstance().Contract_Confirmed.getId());
+					set.add(ContractStatusEnum.getInstance().Contract_Signed.getId());
+					set.add(ContractStatusEnum.getInstance().Contract_Delivered.getId());
+					
+					Contract tmp = contractService.findById(contract == null ? 0 : contract.getId());
+					 
+					 if (tmp == null || tmp.getStatusId() == null || !set.contains(tmp.getStatusId().getId())) {
+						 NotificationUtil.error("The Contract is not in the Confirmed, Signed and Signed state, can not be transferred.");
+							
+						 submit.setEnabled(true);
+						return ;
+					 }
+					 
+					ContractShipmentEvent contractShipmentEvent = new ContractShipmentEvent();
+					contractShipmentEvent.setContract(contract);
+					contractShipmentEvent.setEventId((Item) eventTypeValue.getValue());
+					contractShipmentEvent.setEventTime(EventDateValue.getValue());
+					contractShipmentEvent.setCreateBy(getCurrentUser());
+					contractShipmentEvent.setEventName(eventNameValue.getValue());
+
+					ContractConfirmedTransfer contractConfirmedTransfer = transferCard.getContractConfirmedTransfer();
+
+					contractShipmentEvent = contractShipmentEventService.saveForTransfer(contractShipmentEvent,
+							contractConfirmedTransfer, contractEventFileList);
+					
+					commitAfter();
+					
+					return ;
+					
+				}
+
+				List<Contractresource> contractresources = new ArrayList<>();
+
+				if (resourceValue.getValue() == null) {
+					// 将合同所有的资源都添加进去
+					contractresources.addAll(resourceValueContainer.getItemIds());
+				} else {
+					// 只添加选择的资源
+					contractresources.add((Contractresource) resourceValue.getValue());
+				}
+
+				// 特殊Event type同资源下允许存在一条
+				Item eventType = (Item) eventTypeValue.getValue();
+				String eventName = eventNameValue.getValue();
+				for (Contractresource contractresource : contractresources) {
+					// Loading Quantity、Vessel、Nomination、Disport 、Declaration
+					switch ((int) eventType.getId()) {
+					case ItemConstants.LOADING_QUANTITY:
+					case ItemConstants.ITEM_VESSEL_NOMINATION:
+					case ItemConstants.ITEM_LOADING_QUALITY:
+					case ItemConstants.ITEM_DISPORT_DECLARATION:
+						List<ContractShipmentEvent> list = contractShipmentEventService
+								.findByContractresourceAndEventId(contractresource, eventType);
+						if (list.size() > 0) {
+							NotificationUtil.error(StringConstants.THIS_EVENT_TYPE_HAS_EXIST);
+							submit.setEnabled(true);
+							return;
+						}
+						break;
+					case ItemConstants.ITEM_ACTUAL_RESULTS:
+						List<ContractShipmentEvent> actualList = contractShipmentEventService
+								.findByContractresourceAndEventId(contractresource, eventType);
+						for (ContractShipmentEvent actualEvent : actualList) {
+							if (actualEvent.getEventName().equals(eventName)) {
+								NotificationUtil.error("Resource:" + actualEvent.getContractresource().getResourceRef()
+										+ " has an event-type event named " + eventName);
+								submit.setEnabled(true);
+								return;
+							}
+						}
+						break;
+					default:
+						break;
+					}
+
+					switch ((int) eventType.getId()) {
+					case ItemConstants.LOADING_QUANTITY:
+						// 装港事件，如果是出口（卖盘），必须确保相应的买盘资源存在，并且买盘资源存在提单
+						if (contractresource.getContract().getRoleId().getId().equals(ItemConstants.ITEM_ROLE_SELLER)) {
+							Contractresource buyRes = contractresource.getCounterpartyResource();
+							if (buyRes == null) {
+								NotificationUtil.error("Resource：" + contractresource.getResourceRef()
+										+ " has not the Counterparty Resouce!");
+								submit.setEnabled(true);
+								return;
+							}
+							if (blResourceMappingService.findBLByResource(buyRes).size() == 0) {
+								NotificationUtil.error("Resource：" + contractresource.getResourceRef()
+										+ " it`s Counterparty Resouce has not any one BillLading!");
+								submit.setEnabled(true);
+								return;
+							}
+						}
+						break;
+					default:
+						break;
+					}
+				}
+				
+				/*
+				 * ZCX 出口合同 新增 Vessel Nomination 和 Vessel Movement 两种状态的 Event的时候，
+				 * contract 和 resource 使用 进口合同和资源 的 信息
+				 */
+				for (Contractresource contractresource : contractresources) {
+					if (item.getId().intValue() != ItemEnum.getInstance().CONTRACT_EVENT_LAYTIME.getId()) {
+						ContractShipmentEvent contractShipmentEvent = new ContractShipmentEvent();
+						
+						if (contractresource.getContract().getRoleId().getId() == ItemConstants.ITEM_ROLE_SELLER
+								&& (item.getId() == ItemConstants.ITEM_VESSEL_NOMINATION
+										|| item.getId() == ItemConstants.ITEM_VESSEL_MOVEMENT)) {
+							// 使用 进口合同
+							contractShipmentEvent.setContract(contractresource.getCounterpartyResource().getContract());
+							// 使用 进口资源
+							contractShipmentEvent.setContractresource(contractresource.getCounterpartyResource());
+						} else {
+							contractShipmentEvent.setContract(contract);
+							contractShipmentEvent.setContractresource(contractresource);
+						}
+
+						contractShipmentEvent.setEventId((Item) eventTypeValue.getValue());
+						contractShipmentEvent.setEventTime(EventDateValue.getValue());
+						contractShipmentEvent.setCreateBy(getCurrentUser());
+
+						if (eventNameValue.getValue() != null && !eventNameValue.getValue().equals(""))
+							contractShipmentEvent.setEventName(eventNameValue.getValue());
+
+						if (!checkSubmit((Item) eventTypeValue.getValue(), contractresource)) {
+							submit.setEnabled(true);
+							return;
+						}
+
+						if (eventType.getId().intValue() != ItemConstants.ITEM_DISPORT_DECLARATION)
+							contractShipmentEvent = contractShipmentEventService.save(contractShipmentEvent,
+									contractEventFileList);
+
+						if (eventType.getId().intValue() == ItemConstants.ITEM_ACTUAL_RESULTS) {
+							List<ResourceComponent> resourceComponentList = getActualResultsParameter(contractresource,
+									contractShipmentEvent);
+							if (!ObjectUtils.isEmpty(CommodityValueContainer.getItemIds())) {
+								for (ResourceComponent component : resourceComponentList) {
+									resourceComponentService.save(component);
+								}
+							}
+						}
+
+						contractShipmentEvents.add(contractShipmentEvent);
+					} else {
+						List<DisportDeclaration> ddports;
+						if (contractresource.getContract().getRoleId().getId() == ItemConstants.ITEM_ROLE_BUYER) {
+							ddports = disportDeclarationService.findByResourceCounterpartyResource(contractresource);
+						} else {
+							ddports = disportDeclarationService.findByResource(contractresource);
+						}
+						if (ddports.size() == 0) {
+							NotificationUtil.error("No Disport Declaration Event!");
+						}
+						for (DisportDeclaration dd : ddports) {
+							ContractShipmentEvent contractShipmentEvent = new ContractShipmentEvent();
+							contractShipmentEvent.setContract(contract);
+							contractShipmentEvent.setContractresource(contractresource);
+							contractShipmentEvent.setEventId((Item) eventTypeValue.getValue());
+							contractShipmentEvent.setEventTime(EventDateValue.getValue());
+							contractShipmentEvent.setCreateBy(getCurrentUser());
+							contractShipmentEvent.setEventName(eventNameValue.getValue());
+							contractShipmentEvent.setUnloadingPort(dd.getPort());
+							contractShipmentEvent = contractShipmentEventService.save(contractShipmentEvent,
+									contractEventFileList);
+							contractShipmentEvents.add(contractShipmentEvent);
+						}
+					}
+				}
+			} else {// 修改
+				// 修改时，资源不允许为空
+				if (resourceValue.getValue() == null) {
+					NotificationUtil.error("Resource can not be null");
+					submit.setEnabled(true);
+					return;
+				}
+
+				// 同一资源项下不能有相同Event Name的 Actual Results Event
+				// 选择的资源
+				Contractresource selectRes = (Contractresource) resourceValue.getValue();
+				// 类型
+				Item eventType = (Item) eventTypeValue.getValue();
+				if (eventType.getId().equals(ItemConstants.ITEM_ACTUAL_RESULTS)) {
+
+					// 事件的名称
+					String eventName = eventNameValue.getValue();
+					List<ContractShipmentEvent> events = contractShipmentEventService
+							.findByContractresourceAndEventId(selectRes, eventType);
+
+					for (ContractShipmentEvent event : events) {
+						if (event.getId().equals(contractShipmentEvent.getId()))
+							continue;
+						if (event.getEventName().equals(eventName)) {
+							NotificationUtil.error("Current Resource has an event-type event named " + eventName);
+							submit.setEnabled(true);
+							return;
+						}
+					}
+				} else if (eventType.getId().equals(ItemConstants.ITEM_LOADING_QUANTITY)) {
+					// 装港事件，如果是出口（卖盘），必须确保相应的买盘资源存在，并且存在提单
+					if (selectRes.getContract().getRoleId().getId().equals(ItemConstants.ITEM_ROLE_SELLER)) {
+						Contractresource buyRes = selectRes.getCounterpartyResource();
+						if (buyRes == null) {
+							NotificationUtil.error("Current Resource has not the Counterparty Resouce!");
+							submit.setEnabled(true);
+							return;
+						}
+						if (blResourceMappingService.findBLByResource(buyRes).size() == 0) {
+							NotificationUtil.error("Counterparty Resouce has not any one BillLading!");
+							submit.setEnabled(true);
+							return;
+						}
+					}
+				}
+
+				contractShipmentEvent.setEventId((Item) eventTypeValue.getValue());
+				contractShipmentEvent.setEventTime(EventDateValue.getValue());
+				if (eventNameValue.getValue() != null && !eventNameValue.getValue().equals(""))
+					contractShipmentEvent.setEventName(eventNameValue.getValue());
+				if (resourceValue.getValue() != null)
+					contractShipmentEvent.setContractresource((Contractresource) resourceValue.getValue());
+
+				if (!checkSubmit((Item) eventTypeValue.getValue(), (Contractresource) resourceValue.getValue())) {
+					submit.setEnabled(true);
+					return;
+				}
+
+				if (eventType.getId().intValue() != ItemConstants.ITEM_DISPORT_DECLARATION) {
+					contractShipmentEventService.save(contractShipmentEvent, contractEventFileList);
+				}
+
+				contractShipmentEvents.add(contractShipmentEvent);
+			}
+
+			commitAfter();
+		});
+	}
+	
+	
 	private User getCurrentUser() {
 		return (User) VaadinSession.getCurrent().getAttribute(User.class.getName());
 	}
@@ -729,26 +824,46 @@ public class AddContractEventWindow extends Window {
 
 	public void initNewEvent(Contract contract) {
 		this.contract = contract;
+		
 		List<Contractresource> resourceList = contractresourceService.findByContract(contract);
 		resourceValueContainer.removeAllItems();
 		resourceValueContainer.addAll(resourceList);
+		
+		cardLayout.removeAllComponents();
+		
+		if (contract != null) { 
+			// 进口合同不可以新增Disport Declaration Event,BL Transfer Evnet
+			if (contract.getRoleId() != null
+					&& contract.getRoleId().getId().equals(ItemConstants.ITEM_ROLE_BUYER)) {
+				Item item = itemService.findById(ItemConstants.ITEM_DISPORT_DECLARATION);
+				CommodityValueContainer.removeItem(item);
 
-		// 进口合同不可以新增Disport Declaration Event,BL Transfer Evnet
-		if (contract != null && contract.getRoleId() != null
-				&& contract.getRoleId().getId().equals(ItemConstants.ITEM_ROLE_BUYER)) {
-			Item item = itemService.findById(ItemConstants.ITEM_DISPORT_DECLARATION);
-			CommodityValueContainer.removeItem(item);
+				Item it = itemService.findById(ItemConstants.ITEM_BL_TRANSFER);
+				CommodityValueContainer.removeItem(it);
+			}
+			
+			// 状态：Confirmed，Signed，Delivered 内部转让事件
+			Set<Integer> set = new HashSet<>();
+			set.add(ContractStatusEnum.getInstance().Contract_Confirmed.getId());
+			set.add(ContractStatusEnum.getInstance().Contract_Signed.getId());
+			set.add(ContractStatusEnum.getInstance().Contract_Delivered.getId());
 
-			Item it = itemService.findById(ItemConstants.ITEM_BL_TRANSFER);
-			CommodityValueContainer.removeItem(it);
-
+			if (contract.getStatusId() == null
+					&& !set.contains(contract.getStatusId().getId())) {
+				Item item = ItemEnum.getInstance().CONTRACT_EVENT_INTERNAL_TRANSFER.getItem();
+				CommodityValueContainer.removeItem(item);
+			}
+		
+			transferCard = context.getBean(TransferCard.class);
+			cardLayout.addComponent(transferCard);
+			transferCard.init(contract);
 		}
 	}
 
 	public void initEditData(ContractShipmentEvent contractShipmentEvent) {
-
 		this.contractShipmentEvent = contractShipmentEvent;
 		this.contract = contractShipmentEvent.getContract();
+		
 		initNewEvent(contract);
 
 		eventTypeValue.setValue(contractShipmentEvent.getEventId());
@@ -763,13 +878,24 @@ public class AddContractEventWindow extends Window {
 			contractEventFileContainer.removeAllItems();
 			contractEventFileContainer.addAll(contractEventFileList);
 		}
+		
+		if (contract != null) { 
+			// 进口合同不可以新增Disport Declaration Event,BL Transfer Evnet
+			if (contract.getRoleId() != null
+					&& contract.getRoleId().getId().equals(ItemConstants.ITEM_ROLE_BUYER)) {
+				Item item = itemService.findById(ItemConstants.ITEM_DISPORT_DECLARATION);
+				CommodityValueContainer.removeItem(item);
 
-		// 进口合同不可以新增Disport Declaration Event
-		if (contract != null && contract.getRoleId() != null
-				&& contract.getRoleId().getId().equals(ItemConstants.ITEM_ROLE_BUYER)) {
-			Item item = itemService.findById(ItemConstants.ITEM_DISPORT_DECLARATION);
-			CommodityValueContainer.removeItem(item);
+				Item it = itemService.findById(ItemConstants.ITEM_BL_TRANSFER);
+				CommodityValueContainer.removeItem(it);
+			}
 		}
+		
+		// 内部转让事件不支持修改
+		Item item = ItemEnum.getInstance().CONTRACT_EVENT_INTERNAL_TRANSFER.getItem();
+		CommodityValueContainer.removeItem(item);
+		
+		cardLayout.removeAllComponents();
 	}
 
 	// 提交后关闭

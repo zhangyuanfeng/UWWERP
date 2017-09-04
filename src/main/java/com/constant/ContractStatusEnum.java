@@ -46,7 +46,7 @@ public class ContractStatusEnum {
 		if (contractStatusService == null) {
 			AutowireHelper.autowire(this, contractStatusService);
 		}
-	};
+	}
 
 	public class Content {
 		private int id = -1;
