@@ -85,6 +85,7 @@ public class MyRemindTaskView extends CustomComponent implements LCFinanceRefres
 		contentLayout.addComponent(table);
 	}
 
+	@SuppressWarnings("unchecked")
 	private ErpPagedFilterTable<IndexedContainer> buildPagedFilterTable() {
 		table = context.getBean(ErpPagedFilterTable.class, "4924447d-896a-11e7-8868-005056be5fdf");
 		table.setFilterBarVisible(true);

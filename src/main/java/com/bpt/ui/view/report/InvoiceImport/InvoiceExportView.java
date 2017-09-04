@@ -2,7 +2,6 @@ package com.bpt.ui.view.report.InvoiceImport;
 
 import java.math.BigDecimal;
 import java.util.Date;
-import java.util.HashMap;
 import java.sql.Timestamp;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
@@ -16,8 +15,6 @@ import javax.annotation.PostConstruct;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 import org.tepi.filtertable.paged.PagedFilterControlConfig;
-import org.tepi.filtertable.paged.PagedFilterTable;
-
 import com.bpt.service.ReportService;
 import com.bpt.ui.component.ErpPagedFilterTable;
 import com.bpt.ui.view.BaseView;
@@ -39,7 +36,6 @@ import com.vaadin.ui.CustomComponent;
 import com.vaadin.ui.CustomTable;
 import com.vaadin.ui.HorizontalLayout;
 import com.vaadin.ui.VerticalLayout;
-import com.vaadin.ui.CustomTable.RowHeaderMode;
 import com.vaadin.ui.CustomTable.ColumnGenerator;
 
 @UIScope
@@ -188,18 +184,19 @@ public class InvoiceExportView extends CustomComponent implements BaseView {
 		return ActionLayout;
 	}
 
+	@SuppressWarnings("unchecked")
 	private ErpPagedFilterTable<IndexedContainer> buildPagedFilterTable() {
 		ErpPagedFilterTable<IndexedContainer> filterTable = context.getBean(ErpPagedFilterTable.class,
 				"db5c2c79-8979-11e7-8868-005056be5fdf");
-		Container con = buildContainer();
+		buildContainer();
 		filterTable.setSizeFull();
-		InvoiceExportFilterGenerator rfg = new InvoiceExportFilterGenerator();
-		rfg.setFilterItems(filterItems);
-		filterTable.setFilterGenerator(rfg);
+		InvoiceExportFilterGenerator invoiceExportFilterGenerator = new InvoiceExportFilterGenerator();
+		invoiceExportFilterGenerator.setSelectFilterColumns("Res_No.");
+		filterTable.setFilterGenerator(invoiceExportFilterGenerator);
 
 		filterTable.setFilterBarVisible(true);
 
-		filterTable.setContainerDataSource(con);
+		filterTable.setContainerDataSource(cont);
 
 		Iterator<?> iter = tabsMap.entrySet().iterator();
 		while (iter.hasNext()) {
@@ -239,8 +236,11 @@ public class InvoiceExportView extends CustomComponent implements BaseView {
 				}
 			}
 		});
+		updateData();
 		return filterTable;
 	}
+
+	private List<String> tabs = new ArrayList<String>();
 
 	/**
 	 * 处理页面数据部分
@@ -251,7 +251,8 @@ public class InvoiceExportView extends CustomComponent implements BaseView {
 	private Container buildContainer() {
 		cont = new IndexedContainer();
 		// 列名List
-		List<String> tabs = new ArrayList<String>();
+		tabs.clear();
+
 		// 处理列名Map
 		Iterator<?> iter = tabsMap.entrySet().iterator();
 		while (iter.hasNext()) {
@@ -266,6 +267,11 @@ public class InvoiceExportView extends CustomComponent implements BaseView {
 			}
 			tabs.add(key.toString());
 		}
+
+		return cont;
+	}
+
+	private void updateData() {
 		List<Object> tempMap = new ArrayList<Object>();
 		if (datas != null && datas.size() > 0) {
 			int i = 0;
@@ -294,7 +300,6 @@ public class InvoiceExportView extends CustomComponent implements BaseView {
 				i++;
 			}
 		}
-		return cont;
 	}
 
 	@Override

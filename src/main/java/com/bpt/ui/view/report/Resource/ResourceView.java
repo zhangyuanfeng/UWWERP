@@ -15,8 +15,6 @@ import javax.annotation.PostConstruct;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 import org.tepi.filtertable.paged.PagedFilterControlConfig;
-import org.tepi.filtertable.paged.PagedFilterTable;
-
 import com.bpt.service.ReportService;
 import com.bpt.ui.component.ErpPagedFilterTable;
 import com.bpt.ui.view.BaseView;
@@ -38,7 +36,6 @@ import com.vaadin.ui.CustomComponent;
 import com.vaadin.ui.CustomTable;
 import com.vaadin.ui.HorizontalLayout;
 import com.vaadin.ui.VerticalLayout;
-import com.vaadin.ui.CustomTable.RowHeaderMode;
 import com.vaadin.ui.CustomTable.ColumnGenerator;
 
 @UIScope
@@ -216,7 +213,8 @@ public class ResourceView extends CustomComponent implements BaseView {
 		filterTable.setSizeFull();
 		// filterTable.setFilterDecorator(new ResourceFilterDecorator());
 		ResourceFilterGenerator rfg = new ResourceFilterGenerator();
-		rfg.setFilterItems(filterItems);
+		rfg.setSelectFilterColumns("SCTRREF");
+		// rfg.setFilterItems(filterItems);
 		filterTable.setFilterGenerator(rfg);
 
 		filterTable.setFilterBarVisible(true);
@@ -249,8 +247,12 @@ public class ResourceView extends CustomComponent implements BaseView {
 			}
 		});
 
+		updateData();
+
 		return filterTable;
 	}
+
+	private List<String> tabs = new ArrayList<>();
 
 	/**
 	 * 处理页面数据部分
@@ -261,7 +263,7 @@ public class ResourceView extends CustomComponent implements BaseView {
 	private Container buildContainer() {
 		cont = new IndexedContainer();
 		// 列名List
-		List<String> tabs = new ArrayList<String>();
+		tabs.clear();
 		// 处理列名Map
 		Iterator<?> iter = tabsMap.entrySet().iterator();
 		while (iter.hasNext()) {
@@ -276,6 +278,11 @@ public class ResourceView extends CustomComponent implements BaseView {
 			}
 			tabs.add(key.toString());
 		}
+
+		return cont;
+	}
+
+	public void updateData() {
 		List<Object> tempMap = new ArrayList<Object>();
 		if (datas != null && datas.size() > 0) {
 			int i = 0;
@@ -332,7 +339,6 @@ public class ResourceView extends CustomComponent implements BaseView {
 				i++;
 			}
 		}
-		return cont;
 	}
 
 	@Override

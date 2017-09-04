@@ -8,15 +8,11 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
-import org.tepi.filtertable.paged.PagedFilterTable;
-
 import com.bpt.entity.PreInsurance;
 import com.bpt.service.PreInsuranceSearchService;
 import com.bpt.service.PreInsuranceService;
 import com.bpt.ui.component.ConfirmButton;
 import com.bpt.ui.component.ErpPagedFilterTable;
-import com.bpt.ui.component.MessageBox;
-import com.bpt.ui.view.physical.Contract.Invoice.search.InvoiceRequestWindow;
 import com.bpt.ui.view.physical.Contract.Payment.PaymentDecorator;
 import com.bpt.util.StringUtils;
 import com.constant.StringConstants;
@@ -26,7 +22,6 @@ import com.vaadin.ui.Button;
 import com.vaadin.ui.CustomComponent;
 import com.vaadin.ui.CustomTable;
 import com.vaadin.ui.CustomTable.ColumnGenerator;
-import com.vaadin.ui.CustomTable.RowHeaderMode;
 import com.vaadin.ui.HorizontalLayout;
 import com.vaadin.ui.UI;
 import com.vaadin.ui.VerticalLayout;
@@ -87,6 +82,7 @@ public class PreInsuranceSearch extends CustomComponent {
 		mainLayout.setExpandRatio(table, 1.0f);
 	}
 
+	@SuppressWarnings("unchecked")
 	private ErpPagedFilterTable<IndexedContainer> buildPagedFilterTable() {
 		table = context.getBean(ErpPagedFilterTable.class, "245c1a6c-8971-11e7-8868-005056be5fdf");
 		table.setSizeFull();

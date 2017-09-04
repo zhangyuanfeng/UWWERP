@@ -16,8 +16,6 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 import org.springframework.stereotype.Component;
-import org.tepi.filtertable.paged.PagedFilterTable;
-
 import com.bpt.entity.BLTransfer;
 import com.bpt.entity.BLTransferMapping;
 import com.bpt.entity.Contract;
@@ -68,7 +66,6 @@ import com.vaadin.ui.Label;
 import com.vaadin.ui.UI;
 import com.vaadin.ui.VerticalLayout;
 import com.vaadin.ui.CustomTable.ColumnGenerator;
-import com.vaadin.ui.CustomTable.RowHeaderMode;
 
 @SuppressWarnings("serial")
 @Component
@@ -103,8 +100,6 @@ public class MySubmitTaskView extends CustomComponent implements BaseView, LCFin
 	public ContractPaymentService contractPaymentService;
 	@Autowired
 	private ContractShipmentEventService contractShipmentEventService;
-	@Autowired
-	private CompanyService companyService;
 	@Autowired
 	private LoiService loiService;
 	@Autowired
@@ -143,7 +138,7 @@ public class MySubmitTaskView extends CustomComponent implements BaseView, LCFin
 		contractInvoiceService = context.getBean(ContractInvoiceService.class);
 		contractPaymentService = context.getBean(ContractPaymentService.class);
 		contractShipmentEventService = context.getBean(ContractShipmentEventService.class);
-		companyService = context.getBean(CompanyService.class);
+		context.getBean(CompanyService.class);
 		loiService = context.getBean(LoiService.class);
 		bLTransferService = context.getBean(BLTransferService.class);
 		blTransferMappingService = context.getBean(BLTransferMappingService.class);
@@ -187,6 +182,7 @@ public class MySubmitTaskView extends CustomComponent implements BaseView, LCFin
 
 	}
 
+	@SuppressWarnings("unchecked")
 	private ErpPagedFilterTable<IndexedContainer> buildPagedFilterTable() {
 		table = context.getBean(ErpPagedFilterTable.class, "8d1afd2d-896a-11e7-8868-005056be5fdf");
 		table.setSizeFull();

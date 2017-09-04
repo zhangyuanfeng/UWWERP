@@ -5,18 +5,14 @@ import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
-import org.tepi.filtertable.paged.PagedFilterTable;
-
 import com.bpt.entity.ContractStatus;
 import com.bpt.entity.LongTermContract;
 import com.bpt.service.ContractStatusService;
 import com.bpt.service.LongTermContractSearchService;
 import com.bpt.service.LongTermContractService;
 import com.bpt.ui.component.ErpPagedFilterTable;
-import com.bpt.ui.component.MessageBox;
 import com.bpt.ui.view.BaseView;
 import com.bpt.ui.view.physical.PhysicalView;
-import com.bpt.ui.view.physical.Contract.ContractDetail;
 import com.bpt.ui.view.physical.longTermContract.detail.LongTermContractAddView;
 import com.bpt.ui.view.physical.longTermContract.search.LongTermContractRequest;
 import com.bpt.ui.view.physical.longTermContract.search.LongTermContractResponse;
@@ -39,7 +35,6 @@ import com.vaadin.ui.CssLayout;
 import com.vaadin.ui.CustomComponent;
 import com.vaadin.ui.CustomTable;
 import com.vaadin.ui.CustomTable.ColumnGenerator;
-import com.vaadin.ui.CustomTable.RowHeaderMode;
 import com.vaadin.ui.HorizontalLayout;
 import com.vaadin.ui.Label;
 import com.vaadin.ui.MenuBar;
@@ -129,6 +124,7 @@ public class LongTermContractView extends CustomComponent implements BaseView {
 		return mainLayout;
 	}
 
+	@SuppressWarnings("unchecked")
 	private ErpPagedFilterTable<IndexedContainer> buildPagedFilterTable() {
 		table = context.getBean(ErpPagedFilterTable.class, "27a1a241-8976-11e7-8868-005056be5fdf");
 		table.setSizeFull();

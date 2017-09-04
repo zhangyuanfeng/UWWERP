@@ -1369,6 +1369,8 @@ public class StringConstants {
 	public static final String REMIND_Action_List = "Remind Action List";
 	public static final String Export = "Export";
 	public static final String BalancePayment_Report = "BalancePayment Report";
+	public static final String OUTEXPORTPAYMENT_REPORT = "Outstanding_Export Report";
+	public static final String OUTIMPORTPAYMENT_REPORT = "Outstanding_Import Report";
 	public static final String Clear = "Clear";
 	public static final String Reset = "Reset";
 	public static final String Filter_lazily = "Filter lazily";

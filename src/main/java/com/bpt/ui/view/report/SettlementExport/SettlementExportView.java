@@ -190,15 +190,16 @@ public class SettlementExportView extends CustomComponent implements BaseView {
 		return ActionLayout;
 	}
 
+	@SuppressWarnings("unchecked")
 	private ErpPagedFilterTable<IndexedContainer> buildPagedFilterTable() {
 		ErpPagedFilterTable<IndexedContainer> filterTable = context.getBean(ErpPagedFilterTable.class,
 				"9c0765b4-8978-11e7-8868-005056be5fdf");
 		Container con = buildContainer();
 		filterTable.setSizeFull();
 
-		SettlementExportFilterGenerator rfg = new SettlementExportFilterGenerator();
-		rfg.setFilterItems(filterItems);
-		filterTable.setFilterGenerator(rfg);
+		SettlementExportFilterGenerator settlementExportFilterGenerator = new SettlementExportFilterGenerator();
+		settlementExportFilterGenerator.setSelectFilterColumns("Res_No.");
+		filterTable.setFilterGenerator(settlementExportFilterGenerator);
 
 		filterTable.setFilterBarVisible(true);
 
@@ -229,9 +230,12 @@ public class SettlementExportView extends CustomComponent implements BaseView {
 				}
 			}
 		});
-
+		updateData();
 		return filterTable;
 	}
+	
+	// 列名List
+			List<String> tabs = new ArrayList<String>();
 
 	/**
 	 * 处理页面数据部分
@@ -241,8 +245,7 @@ public class SettlementExportView extends CustomComponent implements BaseView {
 	@SuppressWarnings("unchecked")
 	private Container buildContainer() {
 		cont = new IndexedContainer();
-		// 列名List
-		List<String> tabs = new ArrayList<String>();
+		tabs.clear();
 		// 处理列名Map
 		Iterator<?> iter = tabsMap.entrySet().iterator();
 		while (iter.hasNext()) {
@@ -257,7 +260,11 @@ public class SettlementExportView extends CustomComponent implements BaseView {
 			}
 			tabs.add(key.toString());
 		}
-		List<Object> tempMap = new ArrayList<Object>();
+		
+		return cont;
+	}
+	
+	private void updateData(){
 		if (datas != null && datas.size() > 0) {
 			int i = 0;
 			for (Map<String, Object> dMap : datas) {
@@ -285,7 +292,6 @@ public class SettlementExportView extends CustomComponent implements BaseView {
 				i++;
 			}
 		}
-		return cont;
 	}
 
 	@Override

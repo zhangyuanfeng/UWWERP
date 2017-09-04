@@ -70,6 +70,8 @@ public class InventoryView extends CustomComponent implements BaseView {
 	 */
 	private List<String> filterItems = new ArrayList<String>();
 
+	private IndexedContainer cont;
+
 	@PostConstruct
 	public void OperationView() throws ReadOnlyException, UnsupportedEncodingException {
 		// 查询处理数据
@@ -176,23 +178,26 @@ public class InventoryView extends CustomComponent implements BaseView {
 		return ActionLayout;
 	}
 
+	@SuppressWarnings("unchecked")
 	private ErpPagedFilterTable<IndexedContainer> buildPagedFilterTable()
 			throws ReadOnlyException, UnsupportedEncodingException {
 		ErpPagedFilterTable<IndexedContainer> filterTable = context.getBean(ErpPagedFilterTable.class,
 				"416dfa3e-897a-11e7-8868-005056be5fdf");
-		Container con = buildContainer();
+		buildContainer();
 
 		// filterTable.setFilterDecorator(new InventoryFilterDecorator());
-		InventoryFilterGenerator ifg = new InventoryFilterGenerator();
-		ifg.setFilterItems(filterItems);
-		filterTable.setFilterGenerator(ifg);
+		InventoryFilterGenerator inventoryFilterGenerator = new InventoryFilterGenerator();
+		inventoryFilterGenerator.setSelectFilterColumns("BUY_REF");
+		filterTable.setFilterGenerator(inventoryFilterGenerator);
 		filterTable.setSizeFull();
 		filterTable.setFilterBarVisible(true);
 
-		filterTable.setContainerDataSource(con);
-
+		filterTable.setContainerDataSource(cont);
+		updateData();
 		return filterTable;
 	}
+
+	private List<String> tabs = new ArrayList<String>();
 
 	/**
 	 * 处理页面数据部分
@@ -203,9 +208,9 @@ public class InventoryView extends CustomComponent implements BaseView {
 	 */
 	@SuppressWarnings("unchecked")
 	private Container buildContainer() throws ReadOnlyException, UnsupportedEncodingException {
-		IndexedContainer cont = new IndexedContainer();
+		cont = new IndexedContainer();
 		// 列名List
-		List<String> tabs = new ArrayList<String>();
+		tabs.clear();
 		// 处理列名Map
 		Iterator<?> iter = tabsMap.entrySet().iterator();
 		while (iter.hasNext()) {
@@ -220,6 +225,11 @@ public class InventoryView extends CustomComponent implements BaseView {
 			}
 			tabs.add(key.toString());
 		}
+
+		return cont;
+	}
+
+	private void updateData() {
 		if (datas != null && datas.size() > 0) {
 			int i = 0;
 			for (Map dMap : datas) {
@@ -247,7 +257,6 @@ public class InventoryView extends CustomComponent implements BaseView {
 				i++;
 			}
 		}
-		return cont;
 	}
 
 	@Override

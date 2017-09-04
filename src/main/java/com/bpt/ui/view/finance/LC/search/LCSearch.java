@@ -14,14 +14,11 @@ import org.springframework.context.ApplicationContext;
 import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
 import org.tepi.filtertable.paged.PagedFilterControlConfig;
-import org.tepi.filtertable.paged.PagedFilterTable;
-
 import com.bpt.entity.Item;
 import com.bpt.entity.Letterofcredit;
 import com.bpt.service.ItemService;
 import com.bpt.service.LCSearchService;
 import com.bpt.service.LCService;
-import com.bpt.service.ScheduleServoce;
 import com.bpt.ui.component.ErpPagedFilterTable;
 import com.bpt.ui.view.finance.LC.EditLCWindow;
 import com.bpt.ui.view.finance.LC.LCFinanceRefresh;
@@ -42,7 +39,6 @@ import com.vaadin.ui.HorizontalLayout;
 import com.vaadin.ui.MenuBar;
 import com.vaadin.ui.VerticalLayout;
 import com.vaadin.ui.CustomTable.ColumnGenerator;
-import com.vaadin.ui.CustomTable.RowHeaderMode;
 import com.vaadin.ui.MenuBar.Command;
 import com.vaadin.ui.MenuBar.MenuItem;
 import com.vaadin.ui.UI;
@@ -55,8 +51,6 @@ public class LCSearch extends CustomComponent implements LCFinanceRefresh {
 	private BeanItemContainer<LCPendingUpdateResponse> container;
 
 	private LCPendingUpdateRequest lcPendingUpdateRequest = new LCPendingUpdateRequest();
-
-	private LCFinanceView lcFinanceView;
 
 	@Autowired
 	private LCSearchService lcSearchService;
@@ -85,7 +79,6 @@ public class LCSearch extends CustomComponent implements LCFinanceRefresh {
 	private final Logger logger = LoggerFactory.getLogger(LCSearch.class);
 
 	public LCSearch(LCFinanceView lcFinanceView) {
-		this.lcFinanceView = lcFinanceView;
 	}
 
 	public LCPendingUpdateRequest getLCPendingUpdateRequest() {
@@ -118,6 +111,7 @@ public class LCSearch extends CustomComponent implements LCFinanceRefresh {
 
 	}
 
+	@SuppressWarnings("unchecked")
 	private ErpPagedFilterTable<IndexedContainer> buildPagedFilterTable() {
 
 		ErpPagedFilterTable<IndexedContainer> table = context.getBean(ErpPagedFilterTable.class,

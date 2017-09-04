@@ -1,7 +1,6 @@
 package com.bpt.ui.view.physical.Contract.Payment.search;
 
 import java.text.SimpleDateFormat;
-import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -45,7 +44,6 @@ import com.vaadin.ui.CssLayout;
 import com.vaadin.ui.CustomComponent;
 import com.vaadin.ui.CustomTable;
 import com.vaadin.ui.CustomTable.ColumnGenerator;
-import com.vaadin.ui.CustomTable.RowHeaderMode;
 import com.vaadin.ui.HorizontalLayout;
 import com.vaadin.ui.Label;
 import com.vaadin.ui.MenuBar;
@@ -80,11 +78,6 @@ public class PaymentSearch extends CustomComponent {
 	private PaymentRequest paymentRequest = new PaymentRequest();
 	private TableExport tableExport;
 	private ErpPagedFilterTable<IndexedContainer> table;
-
-	/**
-	 * 给过滤器传参
-	 */
-	private List<String> filterItems;
 
 	public PaymentSearch(Item paymentRole, PaymentView paymentView) {
 		paymentRequest.setPaymentRole(paymentRole);
@@ -122,15 +115,11 @@ public class PaymentSearch extends CustomComponent {
 			response.setContractRef(idSB.toString());
 			response.setResourceRef(refSB.toString());
 		}
-
-		table.setFilterGenerator(paymentFG(paymentResponses));
+		
 
 		container.removeAllItems();
 		container.addAll(paymentResponses);
 
-		table.setPageLength(StringConstants.PAGE_LENGTH);
-		table.setContainerDataSource(container);
-		pageSort();
 	}
 
 	public void pageSort() {
@@ -204,6 +193,7 @@ public class PaymentSearch extends CustomComponent {
 	}
 
 	// 可过滤表格
+	@SuppressWarnings("unchecked")
 	private ErpPagedFilterTable<IndexedContainer> buildPagedFilterTable(String tableCode) {
 		table = context.getBean(ErpPagedFilterTable.class, tableCode);
 		table.setSizeFull();
@@ -330,6 +320,10 @@ public class PaymentSearch extends CustomComponent {
 				return operationLayout;
 			}
 		});
+		
+		PaymentFilterGenerator paymentFilterGenerator= new PaymentFilterGenerator ();
+		paymentFilterGenerator.setSelectFilterColumns("paymentRef");
+		table.setFilterGenerator(paymentFilterGenerator);
 
 		container = new BeanItemContainer<>(PaymentResponse.class);
 		table.setContainerDataSource(container);
@@ -354,6 +348,8 @@ public class PaymentSearch extends CustomComponent {
 		// 控制排序，与字段
 
 		pageSort();
+		
+		updateData();
 		return table;
 	}
 
@@ -465,16 +461,4 @@ public class PaymentSearch extends CustomComponent {
 		return ActionLayout;
 	}
 
-	// 设置过滤器
-	public PaymentFilterGenerator paymentFG(List<PaymentResponse> respondPaymentList) {
-		PaymentFilterGenerator pfg = new PaymentFilterGenerator();
-		filterItems = new ArrayList<String>();
-		for (PaymentResponse contract : respondPaymentList) {
-			if (contract.getPaymentRef() != null && !"".equals(contract.getPaymentRef())) {
-				filterItems.add(contract.getPaymentRef());
-			}
-		}
-		pfg.setFilterItems(filterItems);
-		return pfg;
-	}
 }

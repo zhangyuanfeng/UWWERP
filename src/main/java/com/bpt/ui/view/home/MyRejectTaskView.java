@@ -16,11 +16,8 @@ import org.activiti.engine.repository.ProcessDefinition;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 import org.springframework.stereotype.Component;
-import org.tepi.filtertable.paged.PagedFilterTable;
-
 import com.bpt.entity.BLTransfer;
 import com.bpt.entity.BLTransferMapping;
-import com.bpt.entity.Company;
 import com.bpt.entity.Contract;
 import com.bpt.entity.ContractCost;
 import com.bpt.entity.Loi;
@@ -71,7 +68,6 @@ import com.vaadin.ui.Label;
 import com.vaadin.ui.UI;
 import com.vaadin.ui.VerticalLayout;
 import com.vaadin.ui.CustomTable.ColumnGenerator;
-import com.vaadin.ui.CustomTable.RowHeaderMode;
 
 @SuppressWarnings("serial")
 @Component
@@ -111,8 +107,6 @@ public class MyRejectTaskView extends CustomComponent implements BaseView, LCFin
 	private ContractShipmentEventService contractShipmentEventService;
 	@Autowired
 	public RuntimeService runtimeService;
-	@Autowired
-	private CompanyService companyService;
 	@Autowired
 	public ApplicationContext context;
 	@Autowired
@@ -154,7 +148,7 @@ public class MyRejectTaskView extends CustomComponent implements BaseView, LCFin
 		contractInvoiceService = context.getBean(ContractInvoiceService.class);
 		contractShipmentEventService = context.getBean(ContractShipmentEventService.class);
 		contractPaymentService = context.getBean(ContractPaymentService.class);
-		companyService = context.getBean(CompanyService.class);
+		context.getBean(CompanyService.class);
 		loiService = context.getBean(LoiService.class);
 		bLTransferService = context.getBean(BLTransferService.class);
 		blTransferMappingService = context.getBean(BLTransferMappingService.class);
@@ -630,6 +624,7 @@ public class MyRejectTaskView extends CustomComponent implements BaseView, LCFin
 		return list;
 	}
 
+	@SuppressWarnings("unchecked")
 	private ErpPagedFilterTable<IndexedContainer> buildPagedFilterTable() {
 		table = context.getBean(ErpPagedFilterTable.class, "0ad63360-896a-11e7-8868-005056be5fdf");
 		table.setSizeFull();

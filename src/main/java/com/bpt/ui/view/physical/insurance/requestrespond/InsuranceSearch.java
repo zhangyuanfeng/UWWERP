@@ -9,14 +9,11 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
-import org.tepi.filtertable.paged.PagedFilterTable;
-
 import com.bpt.entity.Contractresource;
 import com.bpt.entity.Insurance;
 import com.bpt.service.ContractresourceService;
 import com.bpt.service.InsuranceService;
 import com.bpt.ui.component.ErpPagedFilterTable;
-import com.bpt.ui.view.physical.insurance.AddInsuranceMainWindow;
 import com.bpt.ui.view.physical.insurance.EditInsuranceMainWindow;
 import com.constant.StringConstants;
 import com.vaadin.data.util.BeanItemContainer;
@@ -26,7 +23,6 @@ import com.vaadin.ui.CssLayout;
 import com.vaadin.ui.CustomComponent;
 import com.vaadin.ui.CustomTable;
 import com.vaadin.ui.CustomTable.ColumnGenerator;
-import com.vaadin.ui.CustomTable.RowHeaderMode;
 import com.vaadin.ui.HorizontalLayout;
 import com.vaadin.ui.Label;
 import com.vaadin.ui.UI;
@@ -113,6 +109,7 @@ public class InsuranceSearch extends CustomComponent {
 		return mainLayout;
 	}
 
+	@SuppressWarnings("unchecked")
 	private ErpPagedFilterTable<IndexedContainer> buildPagedFilterTable() {
 		ErpPagedFilterTable<IndexedContainer> filterTable =context.getBean(ErpPagedFilterTable.class, "04e396d9-8971-11e7-8868-005056be5fdf");
 		filterTable.setSizeFull();

@@ -8,15 +8,12 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
-import org.tepi.filtertable.paged.PagedFilterTable;
-
 import com.bpt.service.CreditUsageService;
 import com.bpt.ui.component.ErpPagedFilterTable;
 import com.constant.StringConstants;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.data.util.IndexedContainer;
 import com.vaadin.ui.CustomComponent;
-import com.vaadin.ui.CustomTable.RowHeaderMode;
 import com.vaadin.ui.VerticalLayout;
 
 @SuppressWarnings("serial")
@@ -59,6 +56,7 @@ public class CreditUsageList extends CustomComponent {
 
 	}
 
+	@SuppressWarnings("unchecked")
 	private ErpPagedFilterTable<IndexedContainer> buildPagedFilterTable() {
 		ErpPagedFilterTable<IndexedContainer> table = context.getBean(ErpPagedFilterTable.class, "34632693-896b-11e7-8868-005056be5fdf");
 		table.setSizeFull();

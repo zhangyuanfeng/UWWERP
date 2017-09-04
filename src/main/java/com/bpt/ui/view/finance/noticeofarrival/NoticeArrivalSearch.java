@@ -1,8 +1,6 @@
 package com.bpt.ui.view.finance.noticeofarrival;
 
 import java.text.SimpleDateFormat;
-import java.util.List;
-
 import javax.annotation.PostConstruct;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -10,18 +8,8 @@ import org.springframework.context.ApplicationContext;
 import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
 import org.tepi.filtertable.paged.PagedFilterControlConfig;
-import org.tepi.filtertable.paged.PagedFilterTable;
-
-import com.bpt.entity.ArrivalNotice;
-import com.bpt.entity.ContractPayment;
 import com.bpt.service.ArrivalNoticeService;
-import com.bpt.service.ContractPaymentService;
-import com.bpt.service.MakePaymentSearchService;
 import com.bpt.ui.component.ErpPagedFilterTable;
-import com.bpt.ui.view.finance.FinanceView;
-import com.bpt.ui.view.finance.payment.PayMentView;
-import com.bpt.ui.view.finance.payment.UpdatePayMentWindow;
-import com.bpt.ui.view.physical.Contract.Cost.AddCostWindow;
 import com.bpt.ui.view.physical.Contract.Payment.PaymentDecorator;
 import com.constant.StringConstants;
 import com.vaadin.data.util.BeanItemContainer;
@@ -35,8 +23,6 @@ import com.vaadin.ui.Label;
 import com.vaadin.ui.UI;
 import com.vaadin.ui.VerticalLayout;
 import com.vaadin.ui.CustomTable.ColumnGenerator;
-import com.vaadin.ui.CustomTable.RowHeaderMode;
-import com.vaadin.ui.HorizontalLayout;
 
 @SuppressWarnings("serial")
 @Component
@@ -90,6 +76,7 @@ public class NoticeArrivalSearch extends CustomComponent {
 
 	}
 
+	@SuppressWarnings("unchecked")
 	private ErpPagedFilterTable<IndexedContainer> buildPagedFilterTable() {
 		table = context.getBean(ErpPagedFilterTable.class, "791ec16a-896b-11e7-8868-005056be5fdf");
 		table.setSizeFull();

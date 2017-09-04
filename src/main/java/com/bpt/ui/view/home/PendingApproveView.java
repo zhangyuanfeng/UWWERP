@@ -15,11 +15,8 @@ import org.activiti.engine.task.TaskQuery;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 import org.springframework.stereotype.Component;
-import org.tepi.filtertable.paged.PagedFilterTable;
-
 import com.bpt.entity.BLTransfer;
 import com.bpt.entity.BLTransferMapping;
-import com.bpt.entity.Commodity;
 import com.bpt.entity.Contract;
 import com.bpt.entity.ContractCost;
 import com.bpt.entity.ContractInvoice;
@@ -32,13 +29,10 @@ import com.bpt.entity.LcResourceMapping;
 import com.bpt.entity.Letterofcredit;
 import com.bpt.entity.Loi;
 import com.bpt.entity.LoiDetail;
-import com.bpt.entity.LongTermContract;
-import com.bpt.entity.LongTermContractCommodity;
 import com.bpt.entity.User;
 import com.bpt.service.BLResourceMappingService;
 import com.bpt.service.BLTransferMappingService;
 import com.bpt.service.BLTransferService;
-import com.bpt.service.CommodityService;
 import com.bpt.service.CompanyService;
 import com.bpt.service.ContractCostService;
 import com.bpt.service.ContractInvoiceDetailService;
@@ -52,8 +46,6 @@ import com.bpt.service.LCResourceService;
 import com.bpt.service.LCService;
 import com.bpt.service.LoiDetailService;
 import com.bpt.service.LoiService;
-import com.bpt.service.LongTermContractCommodityService;
-import com.bpt.service.LongTermContractService;
 import com.bpt.ui.component.ErpPagedFilterTable;
 import com.bpt.ui.view.BaseView;
 import com.bpt.ui.view.activiti.ApprovalView;
@@ -73,7 +65,6 @@ import com.vaadin.ui.Button;
 import com.vaadin.ui.CustomComponent;
 import com.vaadin.ui.CustomTable;
 import com.vaadin.ui.CustomTable.ColumnGenerator;
-import com.vaadin.ui.CustomTable.RowHeaderMode;
 import com.vaadin.ui.Label;
 import com.vaadin.ui.UI;
 import com.vaadin.ui.VerticalLayout;
@@ -110,13 +101,7 @@ public class PendingApproveView extends CustomComponent implements BaseView, LCF
 	@Autowired
 	private ContractShipmentEventService contractShipmentEventService;
 	@Autowired
-	private CompanyService companyService;
-	@Autowired
 	private ContractresourceService contractresourceService;
-	@Autowired
-	private LongTermContractCommodityService longTermContractCommodityService;
-	@Autowired
-	private LongTermContractService longTermContractService;
 	@Autowired
 	private LCResourceService lcResourceService;
 	@Autowired
@@ -156,7 +141,7 @@ public class PendingApproveView extends CustomComponent implements BaseView, LCF
 		contractInvoiceService = context.getBean(ContractInvoiceService.class);
 		contractPaymentService = context.getBean(ContractPaymentService.class);
 		contractShipmentEventService = context.getBean(ContractShipmentEventService.class);
-		companyService = context.getBean(CompanyService.class);
+		context.getBean(CompanyService.class);
 		loiService = context.getBean(LoiService.class);
 		bLTransferService = context.getBean(BLTransferService.class);
 		blTransferMappingService = context.getBean(BLTransferMappingService.class);
@@ -208,6 +193,7 @@ public class PendingApproveView extends CustomComponent implements BaseView, LCF
 		return mainLayout;
 	}
 
+	@SuppressWarnings("unchecked")
 	private ErpPagedFilterTable<IndexedContainer> buildPagedFilterTable() {
 		table = context.getBean(ErpPagedFilterTable.class, "b2ab1fb3-896a-11e7-8868-005056be5fdf");
 		table.setSizeFull();

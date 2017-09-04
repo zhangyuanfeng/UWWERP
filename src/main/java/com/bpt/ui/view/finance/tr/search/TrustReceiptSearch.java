@@ -13,8 +13,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
-import org.tepi.filtertable.paged.PagedFilterTable;
-
 import com.bpt.entity.Item;
 import com.bpt.entity.TrustReceipt;
 import com.bpt.service.ItemService;
@@ -22,7 +20,6 @@ import com.bpt.service.TrustReceiptSearchService;
 import com.bpt.service.TrustReceiptService;
 import com.bpt.ui.component.ConfirmButton;
 import com.bpt.ui.component.ErpPagedFilterTable;
-import com.bpt.ui.component.MessageBox;
 import com.bpt.ui.view.finance.tr.TRDecorator;
 import com.bpt.ui.view.finance.tr.TrustReceiptView;
 import com.bpt.util.FormatUtil;
@@ -38,7 +35,6 @@ import com.vaadin.ui.CustomTable;
 import com.vaadin.ui.VerticalLayout;
 import com.vaadin.ui.Window;
 import com.vaadin.ui.CustomTable.ColumnGenerator;
-import com.vaadin.ui.CustomTable.RowHeaderMode;
 import com.vaadin.ui.Window.CloseEvent;
 import com.vaadin.ui.Window.CloseListener;
 import com.vaadin.ui.DateField;
@@ -65,8 +61,6 @@ public class TrustReceiptSearch extends CustomComponent {
 	private TrustReceiptRequest trustReceiptRequest = new TrustReceiptRequest();
 
 	private ErpPagedFilterTable<IndexedContainer> table;
-
-	private DateField expireDateField;
 
 	public TrustReceiptSearch(Item trStatus, TrustReceiptView trView) {
 		trustReceiptRequest.setStatus(trStatus);
@@ -114,6 +108,7 @@ public class TrustReceiptSearch extends CustomComponent {
 	}
 
 	// 可过滤表格
+	@SuppressWarnings("unchecked")
 	private ErpPagedFilterTable<IndexedContainer> buildPagedFilterTable(String tableCode) {
 		table = context.getBean(ErpPagedFilterTable.class, tableCode);
 		table.setSizeFull();

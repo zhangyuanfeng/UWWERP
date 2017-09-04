@@ -3,8 +3,10 @@ package com.bpt.ui.component;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map.Entry;
 import java.util.Set;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -14,6 +16,7 @@ import org.tepi.filtertable.paged.PagedFilterTable;
 
 import com.bpt.service.ContractService;
 import com.bpt.ui.view.physical.Contract.ContractDetail;
+import com.bpt.ui.view.report.SelectFilterPopup;
 import com.bpt.entity.PersonalizeColumn;
 import com.bpt.entity.PersonalizeConfigure;
 import com.bpt.entity.PersonalizeTable;
@@ -22,7 +25,7 @@ import com.bpt.service.PersonalizeColumnService;
 import com.bpt.service.PersonalizeConfigureService;
 import com.bpt.service.PersonalizeTableService;
 import com.vaadin.data.Container;
-import com.vaadin.data.util.BeanItemContainer;
+import com.vaadin.data.Item;
 import com.vaadin.ui.Button;
 import com.vaadin.ui.CustomTable;
 import com.vaadin.ui.UI;
@@ -32,7 +35,7 @@ import com.vaadin.ui.Table.ColumnCollapseEvent;
 import com.vaadin.ui.Table.ColumnCollapseListener;
 
 /**
- * 修复了分页的BUG，同时动态生成连接列。
+ * ErpPagedFilterTable:分页过滤表格，修复了原有表格有关分页的BUG，同时动态生成连接列，以及实现个性化设置。
  * 
  * @author 宋永
  *
@@ -45,17 +48,6 @@ public class ErpPagedFilterTable<IndexedContainer> extends PagedFilterTable {
 
 	// 实体类类型
 	private Class beanType;
-
-	@Autowired
-	private ContractService contractService;
-
-	public ErpPagedFilterTable(Class beanType) {
-		super();
-		// 无法通过Container来获取实体类类型，只好通过构造方法处理了。
-		this.beanType = beanType;
-		buildEntityKey();
-	}
-
 	// Table的唯一标志符
 	private String code;
 	// 当前用户
@@ -69,8 +61,10 @@ public class ErpPagedFilterTable<IndexedContainer> extends PagedFilterTable {
 	private PersonalizeColumnService personalizeColumnService;
 	@Autowired
 	private PersonalizeConfigureService personalizeConfigureService;
+	@Autowired
+	private ContractService contractService;
 
-	public ErpPagedFilterTable() {
+	private ErpPagedFilterTable() {
 		super();
 
 		setImmediate(true);
@@ -83,9 +77,28 @@ public class ErpPagedFilterTable<IndexedContainer> extends PagedFilterTable {
 
 	}
 
+	/**
+	 * 可以使用
+	 * 
+	 * @param code
+	 */
 	public ErpPagedFilterTable(String code) {
 		this();
 		this.code = code;
+	}
+
+	/**
+	 * 当需要通过注解来控制列的调整时，可使用。Report不行
+	 * 
+	 * @param code
+	 * @param beanType
+	 */
+	public ErpPagedFilterTable(String code, Class beanType) {
+		super(code);
+		// 无法通过Container来获取实体类类型，只好通过构造方法处理了。
+		this.beanType = beanType;
+
+		buildEntityKey();
 	}
 
 	/**
@@ -256,15 +269,44 @@ public class ErpPagedFilterTable<IndexedContainer> extends PagedFilterTable {
 	/**
 	 * 重写该方法以便当Container的数据发生变化时自动更新界面
 	 */
+	@SuppressWarnings("unchecked")
+	@Override
 	public void setContainerDataSource(Container newDataSource) {
 		super.setContainerDataSource(newDataSource);
-		getContainerDataSource().addItemSetChangeListener((e) -> {
+		// 监听Container，当其中的元素发生变化时进行其他的处理
+		getContainerDataSource().addItemSetChangeListener((event) -> {
+			// 重新处理分页相关的
 			setCurrentPage(1);
+
+			// 重新处理过滤组件
+			if (getFilterGenerator() != null) {
+				// 获取过滤器
+				ErpFilterGenerator erpFilterGenerator = (ErpFilterGenerator) getFilterGenerator();
+				HashMap<String, SelectFilterPopup> selectMap = erpFilterGenerator.getSelectMap();
+				// 初始化
+				erpFilterGenerator.clear();
+
+				Container container = event.getContainer();
+				List<Object> items = (List<Object>) container.getItemIds();
+				for (Object item : items) {
+					for (Entry<String, SelectFilterPopup> entry : selectMap.entrySet()) {
+						String key = entry.getKey();
+						SelectFilterPopup selectFilterPopup = entry.getValue();
+						Object value = container.getContainerProperty(item, key).getValue();
+						if (value != null && !value.equals("")) {
+							selectFilterPopup.addItem(value.toString());
+						}
+					}
+				}
+
+				// 更新显示
+				erpFilterGenerator.update();
+			}
 		});
 	}
 
 	/**
-	 * 修复分页BUG
+	 * 重写，以便修复分页BUG
 	 */
 	@Override
 	public int getPageLength() {
@@ -273,7 +315,7 @@ public class ErpPagedFilterTable<IndexedContainer> extends PagedFilterTable {
 		return getContainerDataSource().getPageLength();
 	}
 
-	// 处理扩展字段的功能
+	// 处理扩展字段的功能，通过注解来实现跳转
 	@SuppressWarnings("unchecked")
 	private void buildEntityKey() {
 

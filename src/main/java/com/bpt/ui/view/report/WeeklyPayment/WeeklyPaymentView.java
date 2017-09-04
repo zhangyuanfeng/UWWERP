@@ -164,6 +164,7 @@ public class WeeklyPaymentView extends CustomComponent implements BaseView {
 		return ActionLayout;
 	}
 
+	@SuppressWarnings("unchecked")
 	private ErpPagedFilterTable<IndexedContainer> buildPagedFilterTable() {
 		ErpPagedFilterTable<IndexedContainer> filterTable = context.getBean(ErpPagedFilterTable.class,
 				"21432bdf-8978-11e7-8868-005056be5fdf");

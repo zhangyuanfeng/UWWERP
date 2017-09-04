@@ -1,0 +1,103 @@
+package com.bpt.ui.component;
+
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Set;
+import java.util.Map.Entry;
+
+import org.tepi.filtertable.FilterGenerator;
+import org.tepi.filtertable.FilterTable;
+
+import com.bpt.ui.view.report.SelectFilterPopup;
+import com.bpt.ui.view.report.SelectInterval;
+import com.vaadin.data.Container.Filter;
+import com.vaadin.data.util.filter.Compare;
+import com.vaadin.data.util.filter.Or;
+import com.vaadin.data.util.filter.SimpleStringFilter;
+import com.vaadin.server.Sizeable.Unit;
+import com.vaadin.ui.AbstractField;
+import com.vaadin.ui.Field;
+
+@SuppressWarnings("serial")
+public class ErpFilterGenerator implements FilterGenerator {
+
+	private HashMap<String, SelectFilterPopup> selectMap = new HashMap<>();
+
+	public void setSelectFilterColumns(String... columns) {
+		selectMap.clear();
+		for (String column : columns) {
+			selectMap.put(column, null);
+		}
+	}
+
+	public HashMap<String, SelectFilterPopup> getSelectMap() {
+		return selectMap;
+	}
+
+	public void clear() {
+		// 初始化
+		for (Entry<String, SelectFilterPopup> entry : selectMap.entrySet()) {
+			entry.getValue().removeAllItems();
+		}
+	}
+
+	public void update() {
+		for (Entry<String, SelectFilterPopup> entry : selectMap.entrySet()) {
+			entry.getValue().update();
+		}
+	}
+
+	@Override
+	public Filter generateFilter(Object propertyId, Object value) {
+		if (selectMap.containsKey(propertyId.toString())) {
+			if (value != null) {
+				String searchItem = ((SelectInterval) value).getItem();
+				if (searchItem != null && !"".equals(searchItem)) {
+					return new SimpleStringFilter(propertyId, searchItem, true, false);
+				}
+				Set<String> items = ((SelectInterval) value).getItems();
+				List<Compare.Equal> equals = new ArrayList<Compare.Equal>();
+				for (String item : items) {
+					equals.add(new Compare.Equal(propertyId, (String) item));
+				}
+				return new Or(equals.toArray(new Compare.Equal[equals.size()]));
+			}
+		}
+		return null;
+	}
+
+	@Override
+	public Filter generateFilter(Object propertyId, Field<?> originatingField) {
+		// TODO Auto-generated method stub
+		return null;
+	}
+
+	@Override
+	public AbstractField<?> getCustomFilterComponent(Object propertyId) {
+		if (selectMap.containsKey(propertyId.toString())) {
+			SelectFilterPopup selectFilterPopup = new SelectFilterPopup(new FilterTable().getFilterDecorator());
+			selectFilterPopup.setWidth(200, Unit.PERCENTAGE);
+			selectFilterPopup.setImmediate(true);
+			selectMap.put(propertyId.toString(), selectFilterPopup);
+			return selectFilterPopup;
+		}
+		return null;
+	}
+
+	@Override
+	public void filterRemoved(Object propertyId) {
+		// TODO Auto-generated method stub
+	}
+
+	@Override
+	public void filterAdded(Object propertyId, Class<? extends Filter> filterType, Object value) {
+		// TODO Auto-generated method stub
+	}
+
+	@Override
+	public Filter filterGeneratorFailed(Exception reason, Object propertyId, Object value) {
+		// TODO Auto-generated method stub
+		return null;
+	}
+}

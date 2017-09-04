@@ -109,8 +109,6 @@ public class MyApprovalTaskView extends CustomComponent implements BaseView, LCF
 	@Autowired
 	public RuntimeService runtimeService;
 	@Autowired
-	private CompanyService companyService;
-	@Autowired
 	private LoiService loiService;
 	@Autowired
 	public ApplicationContext context;
@@ -152,7 +150,7 @@ public class MyApprovalTaskView extends CustomComponent implements BaseView, LCF
 		contractInvoiceService = context.getBean(ContractInvoiceService.class);
 		contractShipmentEventService = context.getBean(ContractShipmentEventService.class);
 		contractPaymentService = context.getBean(ContractPaymentService.class);
-		companyService = context.getBean(CompanyService.class);
+		context.getBean(CompanyService.class);
 		loiService = context.getBean(LoiService.class);
 		bLTransferService = context.getBean(BLTransferService.class);
 		blTransferMappingService = context.getBean(BLTransferMappingService.class);
@@ -633,6 +631,7 @@ public class MyApprovalTaskView extends CustomComponent implements BaseView, LCF
 		return list;
 	}
 
+	@SuppressWarnings("unchecked")
 	private ErpPagedFilterTable<IndexedContainer> buildPagedFilterTable() {
 		table = context.getBean(ErpPagedFilterTable.class, "dc25791c-8969-11e7-8868-005056be5fdf");
 		table.setSizeFull();

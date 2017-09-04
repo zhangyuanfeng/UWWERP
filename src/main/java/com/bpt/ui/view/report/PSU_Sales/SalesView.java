@@ -14,8 +14,6 @@ import javax.annotation.PostConstruct;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 import org.tepi.filtertable.paged.PagedFilterControlConfig;
-import org.tepi.filtertable.paged.PagedFilterTable;
-
 import com.bpt.service.ReportService;
 import com.bpt.ui.component.ErpPagedFilterTable;
 import com.bpt.ui.view.BaseView;
@@ -37,7 +35,6 @@ import com.vaadin.ui.Component;
 import com.vaadin.ui.CustomComponent;
 import com.vaadin.ui.HorizontalLayout;
 import com.vaadin.ui.VerticalLayout;
-import com.vaadin.ui.CustomTable.RowHeaderMode;
 
 @SuppressWarnings("serial")
 @UIScope
@@ -75,6 +72,8 @@ public class SalesView extends CustomComponent implements BaseView {
 	 * 给过滤器传参
 	 */
 	private List<String> filterItems = new ArrayList<String>();
+	
+	private IndexedContainer cont;
 
 	@PostConstruct
 	public void OperationView() {
@@ -207,21 +206,25 @@ public class SalesView extends CustomComponent implements BaseView {
 		return ActionLayout;
 	}
 
+	@SuppressWarnings("unchecked")
 	private ErpPagedFilterTable<IndexedContainer> buildPagedFilterTable() {
 		ErpPagedFilterTable<IndexedContainer> filterTable = context.getBean(ErpPagedFilterTable.class,
 				"1b34f1cd-8979-11e7-8868-005056be5fdf");
-		Container con = buildContainer();
+		buildContainer();
 		filterTable.setSizeFull();
 		// filterTable.setFilterDecorator(new SalesFilterDecorator());
-		SalesFilterGenerator sfg = new SalesFilterGenerator();
-		sfg.setFilterItems(filterItems);
-		filterTable.setFilterGenerator(sfg);
+		SalesFilterGenerator salesFilterGenerator = new SalesFilterGenerator();
+		salesFilterGenerator.setSelectFilterColumns("REF");
+		filterTable.setFilterGenerator(salesFilterGenerator);
 		filterTable.setFilterBarVisible(true);
 
-		filterTable.setContainerDataSource(con);
+		filterTable.setContainerDataSource(cont);
 
+		updateData();
 		return filterTable;
 	}
+	
+	private List<String> tabs = new ArrayList<String>();
 
 	/**
 	 * 处理页面数据部分
@@ -230,9 +233,9 @@ public class SalesView extends CustomComponent implements BaseView {
 	 */
 	@SuppressWarnings("unchecked")
 	private Container buildContainer() {
-		IndexedContainer cont = new IndexedContainer();
+		cont = new IndexedContainer();
 		// 列名List
-		List<String> tabs = new ArrayList<String>();
+		tabs.clear();
 		// 处理列名Map
 		Iterator<?> iter = tabsMap.entrySet().iterator();
 		while (iter.hasNext()) {
@@ -247,6 +250,11 @@ public class SalesView extends CustomComponent implements BaseView {
 			}
 			tabs.add(key.toString());
 		}
+		
+		return cont;
+	}
+	
+	private void updateData(){
 		if (datas != null && datas.size() > 0) {
 			int i = 0;
 			for (Map<String, Object> dMap : datas) {
@@ -290,7 +298,6 @@ public class SalesView extends CustomComponent implements BaseView {
 				i++;
 			}
 		}
-		return cont;
 	}
 
 	@Override

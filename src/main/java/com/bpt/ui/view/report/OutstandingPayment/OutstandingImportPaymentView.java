@@ -262,7 +262,7 @@ public class OutstandingImportPaymentView extends CustomComponent implements Bas
 
 	@Override
 	public String getPathName() {
-		return StringConstants.BalancePayment_Report;
+		return StringConstants.OUTIMPORTPAYMENT_REPORT;
 	}
 
 	@Override

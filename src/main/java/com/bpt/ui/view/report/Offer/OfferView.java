@@ -14,8 +14,6 @@ import javax.annotation.PostConstruct;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 import org.tepi.filtertable.paged.PagedFilterControlConfig;
-import org.tepi.filtertable.paged.PagedFilterTable;
-
 import com.bpt.entity.Contract;
 import com.bpt.service.ContractService;
 import com.bpt.service.ReportService;
@@ -43,7 +41,6 @@ import com.vaadin.ui.CustomComponent;
 import com.vaadin.ui.HorizontalLayout;
 import com.vaadin.ui.UI;
 import com.vaadin.ui.VerticalLayout;
-import com.vaadin.ui.CustomTable.RowHeaderMode;
 
 @SuppressWarnings("serial")
 @UIScope
@@ -59,6 +56,7 @@ public class OfferView extends CustomComponent implements BaseView {
 
 	private ErpPagedFilterTable<IndexedContainer> pagedFilterTable;
 
+	private IndexedContainer cont;
 	/**
 	 * 列名
 	 */
@@ -175,32 +173,34 @@ public class OfferView extends CustomComponent implements BaseView {
 		return ActionLayout;
 	}
 
+	@SuppressWarnings("unchecked")
 	private ErpPagedFilterTable<IndexedContainer> buildPagedFilterTable() {
 		ErpPagedFilterTable<IndexedContainer> filterTable = context.getBean(ErpPagedFilterTable.class,
 				"b80a9deb-8979-11e7-8868-005056be5fdf");
-		Container con = buildContainer();
+		buildContainer();
 		filterTable.setSizeFull();
 		filterTable.setFilterBarVisible(true);
 		// filterTable.setFilterDecorator(new OfferFilterDecorator());
-		OfferFilterGenerator ofg = new OfferFilterGenerator();
-		ofg.setFilterItems(filterItems);
-		filterTable.setFilterGenerator(ofg);
+		OfferFilterGenerator offerFilterGenerator = new OfferFilterGenerator();
+		offerFilterGenerator.setSelectFilterColumns("Ref");
+		filterTable.setFilterGenerator(offerFilterGenerator);
 
-		filterTable.setContainerDataSource(con);
-
+		filterTable.setContainerDataSource(cont);
+		updateData();
 		return filterTable;
 	}
+
+	private List<String> tabs = new ArrayList<String>();
 
 	/**
 	 * 处理页面数据部分
 	 * 
 	 * @return
 	 */
-	@SuppressWarnings("unchecked")
 	private Container buildContainer() {
-		IndexedContainer cont = new IndexedContainer();
+		cont = new IndexedContainer();
 		// 列名List
-		List<String> tabs = new ArrayList<String>();
+		tabs.clear();
 		// 处理列名Map
 		Iterator<?> iter = tabsMap.entrySet().iterator();
 		while (iter.hasNext()) {
@@ -215,6 +215,11 @@ public class OfferView extends CustomComponent implements BaseView {
 			}
 			tabs.add(key.toString());
 		}
+
+		return cont;
+	}
+
+	private void updateData() {
 		if (datas != null && datas.size() > 0) {
 			int i = 0;
 			for (Map dMap : datas) {
@@ -242,7 +247,6 @@ public class OfferView extends CustomComponent implements BaseView {
 				i++;
 			}
 		}
-		return cont;
 	}
 
 	@Override

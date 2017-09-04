@@ -1,5 +1,6 @@
 package com.bpt.ui.view.report;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 
@@ -23,9 +24,9 @@ import com.vaadin.ui.Button.ClickEvent;
 import com.vaadin.ui.Button.ClickListener;
 
 /**
- * 报表下拉筛选界面
- * @author xushuai
- * 2017年7月27日
+ * 下拉筛选界面
+ * 
+ * @author xushuai 2017年7月27日
  */
 @SuppressWarnings("serial")
 public class SelectFilterPopup extends CustomField<SelectInterval> {
@@ -43,11 +44,30 @@ public class SelectFilterPopup extends CustomField<SelectInterval> {
 
 	private Button ok;
 	private Button reset;
-	private List<String> items;
+	private List<String> items = new ArrayList<>();
 
-	public SelectFilterPopup(FilterDecorator decorator,List<String> items) {
+	public void removeAllItems() {
+		items.clear();
+	}
+
+	public void addItem(String item) {
+		if (!items.contains(item))
+			items.add(item);
+	}
+
+	public void update() {
+		select.removeAllItems();
+		select.addItems(items);
+	}
+
+	public SelectFilterPopup(FilterDecorator decorator) {
 		this.decorator = decorator;
-		this.items=items;
+		getContent();
+	}
+
+	public SelectFilterPopup(FilterDecorator decorator, List<String> items) {
+		this.decorator = decorator;
+		this.items = items;
 		getContent();
 	}
 
@@ -60,24 +80,24 @@ public class SelectFilterPopup extends CustomField<SelectInterval> {
 		grid.setSizeUndefined();
 		searchInput = new TextField();
 		searchInput.setNullRepresentation("");
-		grid.addComponent(new Label("模糊查询:"),0,0,1,0);
-		grid.addComponent(searchInput,0,1,1,1);
-		grid.addComponent(new Label("多选查询:"),0,2,1,2);
-    	select = new OptionGroup();
-    	select.addStyleName("erp-scrollable-y");
-    	select.addItems(items);
-    	select.setWidth("100%");
-    	select.setHeight("350");
-    	select.setMultiSelect(true);
-		grid.addComponent(select,0,3,1,3);
+		grid.addComponent(new Label("模糊查询:"), 0, 0, 1, 0);
+		grid.addComponent(searchInput, 0, 1, 1, 1);
+		grid.addComponent(new Label("多选查询:"), 0, 2, 1, 2);
+		select = new OptionGroup();
+		select.addStyleName("erp-scrollable-y");
+		select.addItems(items);
+		select.setWidth("100%");
+		select.setHeight("350");
+		select.setMultiSelect(true);
+		grid.addComponent(select, 0, 3, 1, 3);
 
 		ok = new Button(DEFAULT_OK_CAPTION, new ClickListener() {
 			@Override
 			public void buttonClick(ClickEvent event) {
-				String searchNow=searchInput.getValue();
+				String searchNow = searchInput.getValue();
 				@SuppressWarnings("unchecked")
-				Set<String> items=(Set<String>)select.getValue();
-				setValue(new SelectInterval(searchNow,items));
+				Set<String> items = (Set<String>) select.getValue();
+				setValue(new SelectInterval(searchNow, items));
 				SelectFilterPopup.this.content.setPopupVisible(false);
 			}
 		});
@@ -118,7 +138,7 @@ public class SelectFilterPopup extends CustomField<SelectInterval> {
 			select.setEnabled(true);
 			newFieldValue = null;
 		}
-		interval = newFieldValue;	
+		interval = newFieldValue;
 		select.setValue(nullValue ? null : newFieldValue.getItems());
 		searchInput.setValue(nullValue ? null : newFieldValue.getItem());
 		super.setValue(newFieldValue);
@@ -131,12 +151,12 @@ public class SelectFilterPopup extends CustomField<SelectInterval> {
 			content.setCaption(decorator != null && decorator.getAllItemsVisibleString() != null
 					? decorator.getAllItemsVisibleString() : "");
 		} else {
-			if(interval.getItem()!=null&&!"".equals(interval.getItem())){
-				content.setCaption(interval.getItem()+"···");
-			}else{
-				if(interval.getItems()!=null){
-					for(String item:interval.getItems()){
-						content.setCaption(item+"···");
+			if (interval.getItem() != null && !"".equals(interval.getItem())) {
+				content.setCaption(interval.getItem() + "···");
+			} else {
+				if (interval.getItems() != null) {
+					for (String item : interval.getItems()) {
+						content.setCaption(item + "···");
 						break;
 					}
 				}
@@ -171,7 +191,7 @@ public class SelectFilterPopup extends CustomField<SelectInterval> {
 	}
 
 	@Override
-	protected Component initContent() {
+	public Component initContent() {
 		if (content == null) {
 			content = new PopupButton();
 			content.setWidth(100, Unit.PERCENTAGE);

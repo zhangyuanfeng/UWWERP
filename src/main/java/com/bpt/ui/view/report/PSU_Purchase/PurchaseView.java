@@ -14,8 +14,6 @@ import javax.annotation.PostConstruct;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 import org.tepi.filtertable.paged.PagedFilterControlConfig;
-import org.tepi.filtertable.paged.PagedFilterTable;
-
 import com.bpt.service.ReportService;
 import com.bpt.ui.component.ErpPagedFilterTable;
 import com.bpt.ui.view.BaseView;
@@ -36,10 +34,7 @@ import com.vaadin.ui.Button;
 import com.vaadin.ui.Component;
 import com.vaadin.ui.CustomComponent;
 import com.vaadin.ui.HorizontalLayout;
-import com.vaadin.ui.TabSheet;
 import com.vaadin.ui.VerticalLayout;
-import com.vaadin.ui.CustomTable.RowHeaderMode;
-import com.vaadin.ui.themes.Reindeer;
 
 @SuppressWarnings("serial")
 @UIScope
@@ -73,6 +68,8 @@ public class PurchaseView extends CustomComponent implements BaseView {
 	 * 给过滤器传参
 	 */
 	private List<String> filterItems = new ArrayList<String>();
+
+	private IndexedContainer cont;
 
 	@PostConstruct
 	public void OperationView() {
@@ -202,22 +199,26 @@ public class PurchaseView extends CustomComponent implements BaseView {
 		return ActionLayout;
 	}
 
+	@SuppressWarnings("unchecked")
 	private ErpPagedFilterTable<IndexedContainer> buildPagedFilterTable() {
 		ErpPagedFilterTable<IndexedContainer> filterTable = context.getBean(ErpPagedFilterTable.class,
 				"4072cc67-8979-11e7-8868-005056be5fdf");
-		Container con = buildContainer();
+		buildContainer();
 
 		// filterTable.setFilterDecorator(new PurchaseFilterDecorator());
-		PurchaseFilterGenerator pfg = new PurchaseFilterGenerator();
-		pfg.setFilterItems(filterItems);
-		filterTable.setFilterGenerator(pfg);
+		PurchaseFilterGenerator purchaseFilterGenerator = new PurchaseFilterGenerator();
+		purchaseFilterGenerator.setSelectFilterColumns("REF");
+		filterTable.setFilterGenerator(purchaseFilterGenerator);
 		filterTable.setSizeFull();
 		filterTable.setFilterBarVisible(true);
 
-		filterTable.setContainerDataSource(con);
-
+		filterTable.setContainerDataSource(cont);
+		updateData();
 		return filterTable;
 	}
+
+	// 列名List
+	private List<String> tabs = new ArrayList<String>();
 
 	/**
 	 * 处理页面数据部分
@@ -226,9 +227,8 @@ public class PurchaseView extends CustomComponent implements BaseView {
 	 */
 	@SuppressWarnings("unchecked")
 	private Container buildContainer() {
-		IndexedContainer cont = new IndexedContainer();
-		// 列名List
-		List<String> tabs = new ArrayList<String>();
+		cont = new IndexedContainer();
+		tabs.clear();
 		// 处理列名Map
 		Iterator<?> iter = tabsMap.entrySet().iterator();
 		while (iter.hasNext()) {
@@ -243,6 +243,11 @@ public class PurchaseView extends CustomComponent implements BaseView {
 			}
 			tabs.add(key.toString());
 		}
+
+		return cont;
+	}
+
+	private void updateData() {
 		if (datas != null && datas.size() > 0) {
 			int i = 0;
 			for (Map<String, Object> dMap : datas) {
@@ -278,7 +283,6 @@ public class PurchaseView extends CustomComponent implements BaseView {
 				i++;
 			}
 		}
-		return cont;
 	}
 
 	@Override

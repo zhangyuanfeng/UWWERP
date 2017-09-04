@@ -47,7 +47,6 @@ import com.vaadin.ui.CssLayout;
 import com.vaadin.ui.CustomComponent;
 import com.vaadin.ui.CustomTable;
 import com.vaadin.ui.CustomTable.ColumnGenerator;
-import com.vaadin.ui.CustomTable.RowHeaderMode;
 import com.vaadin.ui.HorizontalLayout;
 import com.vaadin.ui.Label;
 import com.vaadin.ui.MenuBar;
@@ -86,11 +85,6 @@ public class CostSearch extends CustomComponent {
 	private Button addCost;
 	private ConfirmButton costCancel;
 	private ErpPagedFilterTable<IndexedContainer> table;
-	/**
-	 * 给过滤器传参
-	 */
-	private List<String> filterItems;
-
 	private CostRequest costRequest = new CostRequest();
 
 	public CostSearch(Item costRole, CostView costView) {
@@ -104,12 +98,9 @@ public class CostSearch extends CustomComponent {
 
 	public void updateData() {
 		List<CostResponse> costResponses = costSearchService.findCostBySql(costRequest);
-		table.setFilterGenerator(costFG(costResponses));
 		container.removeAllItems();
 		container.addAll(costResponses);
-		table.setPageLength(StringConstants.PAGE_LENGTH);
-		table.setContainerDataSource(container);
-		pageSort();
+
 	}
 
 	public void pageSort() {
@@ -165,11 +156,14 @@ public class CostSearch extends CustomComponent {
 	}
 
 	// 可过滤表格
+	@SuppressWarnings("unchecked")
 	private ErpPagedFilterTable<IndexedContainer> buildPagedFilterTable(String tableCode) {
 		table = context.getBean(ErpPagedFilterTable.class, tableCode);
 		table.setSizeFull();
 		table.setFilterBarVisible(true);
-
+		CostFilterGenerator costFilterGenerator = new CostFilterGenerator();
+		costFilterGenerator.setSelectFilterColumns("contractRef");
+		table.setFilterGenerator(costFilterGenerator);
 		// 双击事件
 		table.addItemClickListener(new ItemClickListener() {
 			@Override
@@ -231,8 +225,6 @@ public class CostSearch extends CustomComponent {
 					operationLayout.addComponent(editButton);
 					editButton.addStyleName("link erp-txt-blue");
 					editButton.addClickListener(e -> {
-						String msg = "";
-
 						ContractCost cc = new ContractCost();
 						cc.setId(costResponse.getCostId());
 
@@ -439,19 +431,6 @@ public class CostSearch extends CustomComponent {
 			}
 			updateData();
 		}
-	}
-
-	// 设置过滤器
-	public CostFilterGenerator costFG(List<CostResponse> respondCostList) {
-		CostFilterGenerator cfg = new CostFilterGenerator();
-		filterItems = new ArrayList<String>();
-		for (CostResponse contract : respondCostList) {
-			if (contract.getContractRef() != null && !"".equals(contract.getContractRef())) {
-				filterItems.add(contract.getContractRef());
-			}
-		}
-		cfg.setFilterItems(filterItems);
-		return cfg;
 	}
 
 }

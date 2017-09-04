@@ -80,6 +80,7 @@ public class OperationView extends CustomComponent implements BaseView {
 	private List<String> filterItems = new ArrayList<String>();
 
 	private TableExport tableExport;
+	private IndexedContainer cont;
 
 	@PostConstruct
 	public void OperationView() {
@@ -236,22 +237,26 @@ public class OperationView extends CustomComponent implements BaseView {
 		return ActionLayout;
 	}
 
+	@SuppressWarnings("unchecked")
 	private ErpPagedFilterTable<IndexedContainer> buildPagedFilterTable() {
 		ErpPagedFilterTable<IndexedContainer> filterTable = context.getBean(ErpPagedFilterTable.class,
 				"8e8ffa9e-8979-11e7-8868-005056be5fdf");
-		Container con = buildContainer();
+		buildContainer();
 
 		// filterTable.setFilterDecorator(new OperationFilterDecorator());
-		OperationFilterGenerator ofg = new OperationFilterGenerator();
-		ofg.setFilterItems(filterItems);
-		filterTable.setFilterGenerator(ofg);
+		OperationFilterGenerator operationFilterGenerator = new OperationFilterGenerator();
+		operationFilterGenerator.setSelectFilterColumns("B_REF");
+		filterTable.setFilterGenerator(operationFilterGenerator);
 		filterTable.setSizeFull();
 		filterTable.setFilterBarVisible(true);
 
-		filterTable.setContainerDataSource(con);
+		filterTable.setContainerDataSource(cont);
+		updateData();
 
 		return filterTable;
 	}
+
+	private List<String> tabs = new ArrayList<String>();
 
 	/**
 	 * 处理页面数据部分
@@ -260,9 +265,9 @@ public class OperationView extends CustomComponent implements BaseView {
 	 */
 	@SuppressWarnings("unchecked")
 	private Container buildContainer() {
-		IndexedContainer cont = new IndexedContainer();
+		cont = new IndexedContainer();
 		// 列名List
-		List<String> tabs = new ArrayList<String>();
+		tabs.clear();
 		// 处理列名Map
 		Iterator<?> iter = tabsMap.entrySet().iterator();
 		while (iter.hasNext()) {
@@ -277,6 +282,11 @@ public class OperationView extends CustomComponent implements BaseView {
 			}
 			tabs.add(key.toString());
 		}
+
+		return cont;
+	}
+
+	public void updateData() {
 		if (datas != null && datas.size() > 0) {
 			int i = 0;
 			for (Map<String, Object> dMap : datas) {
@@ -328,7 +338,6 @@ public class OperationView extends CustomComponent implements BaseView {
 				i++;
 			}
 		}
-		return cont;
 	}
 
 	@Override
