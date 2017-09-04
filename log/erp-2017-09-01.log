@@ -514,3 +514,21 @@ Caused by: java.lang.IllegalArgumentException: Ids must exist in the Container o
 				:Started ErpApplication in 33.588 seconds (JVM running for 34.44)
 2017-09-01 17:23:58.293 INFO  [XNIO-2 task-14] com.bpt.ui.menu.MainMenu
 				:develop
+2017-09-01 17:31:56.302 INFO  [main] com.bpt.ErpApplicationTests
+				:Starting ErpApplicationTests on Nathan with PID 4216 (started by dell9010 in E:\git\bpt_erp)
+2017-09-01 17:31:56.306 DEBUG [main] com.bpt.ErpApplicationTests
+				:Running with Spring Boot v1.4.2.RELEASE, Spring v4.3.4.RELEASE
+2017-09-01 17:31:56.306 INFO  [main] com.bpt.ErpApplicationTests
+				:No active profile set, falling back to default profiles: default
+2017-09-01 17:31:59.952 WARN  [main] o.s.c.a.ConfigurationClassPostProcessor
+				:Cannot enhance @Configuration bean definition 'com.vaadin.spring.VaadinConfiguration' since its singleton instance has been created too early. The typical cause is a non-static @Bean method with a BeanDefinitionRegistryPostProcessor return type: Consider declaring such methods as 'static'.
+2017-09-01 17:32:01.292 INFO  [main] com.bpt.GlobalDataConfiguration
+				:-------------------- primaryDataSource init ---------------------
+2017-09-01 17:32:04.368 WARN  [main] com.arjuna.ats.common
+				:ARJUNA048002: Could not find configuration file, URL was: null
+2017-09-01 17:32:09.396 WARN  [main] o.s.b.f.a.AutowiredAnnotationBeanPostProcessor
+				:Autowired annotation is not supported on static fields: private static org.springframework.context.ApplicationContext com.bpt.listener.AutowireHelper.applicationContext
+2017-09-01 17:32:10.380 WARN  [main] o.s.b.f.a.AutowiredAnnotationBeanPostProcessor
+				:Autowired annotation is not supported on static fields: private static org.springframework.context.ApplicationContext com.bpt.listener.AutowireHelper.applicationContext
+2017-09-01 17:32:14.352 INFO  [main] com.bpt.ErpApplicationTests
+				:Started ErpApplicationTests in 18.567 seconds (JVM running for 19.442)
