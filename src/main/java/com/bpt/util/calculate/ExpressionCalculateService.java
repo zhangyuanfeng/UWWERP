@@ -527,7 +527,7 @@ public class ExpressionCalculateService {
 						totalValue = totalValue.add(element.getValue());
 					}
 					if (elementLists.size() > 0) {
-						value = totalValue.divide(new BigDecimal(elementLists.size()));
+						value = totalValue.divide(new BigDecimal(elementLists.size()),resourcePriceQp.getPrecisionValue(),BigDecimal.ROUND_HALF_UP);
 					}
 				} else if (resourcePriceQp.getPeriodTypeId().getId() == ItemConstants.ITEM_QP_UnContinue_Index) {
 					if (eventDate == null) {
@@ -550,7 +550,7 @@ public class ExpressionCalculateService {
 						totalValue = totalValue.add(element.getValue());
 					}
 					if (elementLists.size() > 0) {
-						value = totalValue.divide(new BigDecimal(elementLists.size()));
+						value = totalValue.divide(new BigDecimal(elementLists.size()),resourcePriceQp.getPrecisionValue(),BigDecimal.ROUND_HALF_UP);
 					}
 				} else if (resourcePriceQp.getPeriodTypeId().getId() == ItemConstants.ITEM_QP_Continue_Period) {
 					if (eventDate == null) {
@@ -611,7 +611,7 @@ public class ExpressionCalculateService {
 						totalValue = totalValue.add(element.getValue());
 					}
 					if (elementLists.size() > 0) {
-						value = totalValue.divide(new BigDecimal(elementLists.size()));
+						value = totalValue.divide(new BigDecimal(elementLists.size()),resourcePriceQp.getPrecisionValue(),BigDecimal.ROUND_HALF_UP);
 					}
 				}
 				precisionValue = resourcePriceQp.getPrecisionValue();
@@ -922,7 +922,7 @@ public class ExpressionCalculateService {
 							totalValue = totalValue.add(element.getValue());
 						}
 						if (elementLists.size() > 0) {
-							value = totalValue.divide(new BigDecimal(elementLists.size()));
+							value = totalValue.divide(new BigDecimal(elementLists.size()),resourcePriceQp.getPrecisionValue(),BigDecimal.ROUND_HALF_UP);
 						}
 					} else if (resourcePriceQp.getPeriodTypeId().getId() == ItemConstants.ITEM_QP_UnContinue_Index) {
 						if (eventDate == null) {
@@ -945,7 +945,7 @@ public class ExpressionCalculateService {
 							totalValue = totalValue.add(element.getValue());
 						}
 						if (elementLists.size() > 0) {
-							value = totalValue.divide(new BigDecimal(elementLists.size()));
+							value = totalValue.divide(new BigDecimal(elementLists.size()),resourcePriceQp.getPrecisionValue(),BigDecimal.ROUND_HALF_UP);
 						}
 					} else if (resourcePriceQp.getPeriodTypeId().getId() == ItemConstants.ITEM_QP_Continue_Period) {
 						if (eventDate == null) {
@@ -1006,7 +1006,7 @@ public class ExpressionCalculateService {
 							totalValue = totalValue.add(element.getValue());
 						}
 						if (elementLists.size() > 0) {
-							value = totalValue.divide(new BigDecimal(elementLists.size()));
+							value = totalValue.divide(new BigDecimal(elementLists.size()),resourcePriceQp.getPrecisionValue(),BigDecimal.ROUND_HALF_UP);
 						}
 					}
 					precisionValue = resourcePriceQp.getPrecisionValue();

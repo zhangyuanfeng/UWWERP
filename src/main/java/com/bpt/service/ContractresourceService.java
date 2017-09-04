@@ -395,7 +395,7 @@ public class ContractresourceService {
 						}
 					}
 			}
-				if(priceForcast.getQpEventDate()==null||priceForcast.getQpEnd().before(new Date())){
+				if(priceForcast.getQpEventDate()==null||priceForcast.getQpEnd().after(new Date())||priceForcast.getFinalPrice().equals(new BigDecimal("0"))){
 					totalValue = new BigDecimal("0");
 					priceValue = new BigDecimal("0");
 					
