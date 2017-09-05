@@ -92,6 +92,7 @@ public class TaskView extends CustomComponent implements BaseView, View {
 	private LoiService loiService;
 	@Autowired
 	private BLTransferService bLTransferService;
+	@Autowired
 	private LongTermContractService longTermContractService;
 
 	private VerticalLayout documentInfoLayout;
@@ -114,6 +115,7 @@ public class TaskView extends CustomComponent implements BaseView, View {
 		companyService = context.getBean(CompanyService.class);
 		loiService = context.getBean(LoiService.class);
 		bLTransferService = context.getBean(BLTransferService.class);
+		longTermContractService = context.getBean(LongTermContractService.class);
 		initUI();
 	}
 

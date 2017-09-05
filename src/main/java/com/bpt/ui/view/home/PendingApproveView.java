@@ -584,7 +584,7 @@ public class PendingApproveView extends CustomComponent implements BaseView, LCF
 						.getContractId();
 			} else if (costType.equals("MarketIndex")) {
 				refNo = costId;
-			}else if (costType.equals("LOI")) {
+			} else if (costType.equals("LOI")) {
 				Loi loi = loiService.findById(NumberUtils.parseInt(costId));
 				if(loi !=null){
 					refNo = loi.getContract().getContractId();
@@ -686,6 +686,11 @@ public class PendingApproveView extends CustomComponent implements BaseView, LCF
 					vesselName = vessel.toString();
 				if(commidity.length()>0)
 					commidityName = commidity.toString();
+			} else if (costType.equals("LongTermContract")) {
+				LongTermContract tmp = longTermContractService.findById(NumberUtils.parseInt(costId));
+				if(tmp != null){
+					refNo = tmp.getLtContractRef();
+				}
 			}
 			taskRespond.setTaskRef(refNo);
 			// 资源编号
