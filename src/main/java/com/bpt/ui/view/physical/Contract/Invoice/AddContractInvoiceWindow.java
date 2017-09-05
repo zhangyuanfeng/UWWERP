@@ -2012,21 +2012,7 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 		}
 
 		public void buttonClick(ClickEvent event) {
-			com.vaadin.data.Item item = linkInvoiceTable.getItem(rowId);
-			Label invoiceRef = (Label) (item.getItemProperty("invoiceRef").getValue());
-			ContractInvoice linkInvoice = contractInvoiceService.findByInvoiceRefAndStatus(invoiceRef.getValue(),
-					ItemEnum.getInstance().INV_STATUS_Approved.getId(),
-					ItemEnum.getInstance().INV_STATUS_Completed.getId());
-
-			if (contractInvoice.getId() != null) {
-				ContractInvoiceOffset InvoiceDetail = contractInvoiceOffsetService
-						.findByContractInvoiceAndLinkContractInvoice(contractInvoice, linkInvoice);
-				if (InvoiceDetail != null) {
-					contractInvoiceOffsetService.delete(InvoiceDetail);
-				}
-				linkInvoiceTable.removeItem(rowId);
-				deleteOffset(rowId);
-			}
+			deleteOffset(rowId);
 
 		}
 	}
