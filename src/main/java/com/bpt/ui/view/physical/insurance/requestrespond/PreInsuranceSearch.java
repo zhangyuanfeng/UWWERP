@@ -12,6 +12,7 @@ import com.bpt.entity.PreInsurance;
 import com.bpt.service.PreInsuranceSearchService;
 import com.bpt.service.PreInsuranceService;
 import com.bpt.ui.component.ConfirmButton;
+import com.bpt.ui.component.ErpFilterGenerator;
 import com.bpt.ui.component.ErpPagedFilterTable;
 import com.bpt.ui.view.physical.Contract.Payment.PaymentDecorator;
 import com.bpt.util.StringUtils;
@@ -112,6 +113,9 @@ public class PreInsuranceSearch extends CustomComponent {
 				return operationLayout;
 			}
 		});
+		ErpFilterGenerator erpFilterGenerator = new ErpFilterGenerator();
+		erpFilterGenerator.setSelectFilterColumns("resourceRef");
+		table.setFilterGenerator(erpFilterGenerator);
 
 		container = new BeanItemContainer<>(PreInsuranceResponse.class);
 		table.setContainerDataSource(container);
@@ -127,7 +131,7 @@ public class PreInsuranceSearch extends CustomComponent {
 		// 控制排序，与字段
 		table.setVisibleColumns("resourceRef", "vesselName", "insuranceCover", "insuredAmount", "preInsuranced",
 				"createDate", "action");
-
+		updateData();
 		return table;
 	}
 

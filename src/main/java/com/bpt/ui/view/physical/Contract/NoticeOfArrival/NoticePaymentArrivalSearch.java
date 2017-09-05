@@ -22,6 +22,7 @@ import com.bpt.service.ContractEventFileService;
 import com.bpt.service.ContractPaymentService;
 import com.bpt.service.ContractShipmentEventService;
 import com.bpt.service.ItemService;
+import com.bpt.ui.component.ErpFilterGenerator;
 import com.bpt.ui.component.ErpPagedFilterTable;
 import com.bpt.ui.view.finance.noticeofarrival.NoticeArrivalResponse;
 import com.bpt.ui.view.physical.Contract.ContractDetail;
@@ -96,6 +97,10 @@ public class NoticePaymentArrivalSearch extends CustomComponent {
 		table.setSizeFull();
 		table.setFilterBarVisible(true);
 		table.setFilterDecorator(new PaymentDecorator());
+
+		ErpFilterGenerator erpFilterGenerator = new ErpFilterGenerator();
+		erpFilterGenerator.setSelectFilterColumns("resourceRef", "lcReference");
+		table.setFilterGenerator(erpFilterGenerator);
 
 		container = new BeanItemContainer<>(NoticeArrivalResponse.class);
 		table.setContainerDataSource(container);

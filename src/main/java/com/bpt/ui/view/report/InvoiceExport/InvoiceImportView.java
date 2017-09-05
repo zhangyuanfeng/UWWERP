@@ -2,13 +2,11 @@ package com.bpt.ui.view.report.InvoiceExport;
 
 import java.math.BigDecimal;
 import java.util.Date;
-import java.sql.Timestamp;
 import java.text.SimpleDateFormat;
-import java.util.ArrayList;
-import java.util.Iterator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Map.Entry;
 
 import javax.annotation.PostConstruct;
 
@@ -16,12 +14,12 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 import org.tepi.filtertable.paged.PagedFilterControlConfig;
 import com.bpt.service.ReportService;
+import com.bpt.ui.component.ErpIndexedContainer;
 import com.bpt.ui.component.ErpPagedFilterTable;
 import com.bpt.ui.view.BaseView;
 import com.bpt.ui.view.report.ReportView;
 import com.bpt.ui.view.report.export.TableExport;
 import com.constant.StringConstants;
-import com.vaadin.data.Container;
 import com.vaadin.data.util.IndexedContainer;
 import com.vaadin.navigator.ViewChangeListener.ViewChangeEvent;
 import com.vaadin.server.FileDownloader;
@@ -62,7 +60,7 @@ public class InvoiceImportView extends CustomComponent implements BaseView {
 	/**
 	 * 英文标题集合
 	 */
-	private Map<String, Object> headerEndatas = new LinkedHashMap<String, Object>();
+	private Map<String, String> headerEndatas = new LinkedHashMap<String, String>();
 
 	/**
 	 * 数据集合
@@ -70,12 +68,7 @@ public class InvoiceImportView extends CustomComponent implements BaseView {
 	private List<Map<String, Object>> datas = null;
 
 	private TableExport tableExport;
-	/**
-	 * 给过滤器传参
-	 */
-	private List<String> filterItems = new ArrayList<String>();
 
-	private IndexedContainer cont;
 
 	@PostConstruct
 	public void OperationView() {
@@ -188,33 +181,28 @@ public class InvoiceImportView extends CustomComponent implements BaseView {
 	private ErpPagedFilterTable<IndexedContainer> buildPagedFilterTable() {
 		ErpPagedFilterTable<IndexedContainer> filterTable = context.getBean(ErpPagedFilterTable.class,
 				"0f9e4c25-897a-11e7-8868-005056be5fdf");
-		buildContainer();
 		filterTable.setSizeFull();
 		InvoiceImportFilterGenerator invoiceImportFilterGenerator = new InvoiceImportFilterGenerator();
-		invoiceImportFilterGenerator.setSelectFilterColumns("Res_No.");
+		invoiceImportFilterGenerator.setSelectFilterColumns("Crt_No.", "Res_No.");
 		filterTable.setFilterGenerator(invoiceImportFilterGenerator);
 
 		filterTable.setFilterBarVisible(true);
 
-		filterTable.setContainerDataSource(cont);
-
-		Iterator<?> iter = tabsMap.entrySet().iterator();
-		while (iter.hasNext()) {
-			Map.Entry entry = (Map.Entry) iter.next();
-			Object key = entry.getKey();
-			Object val = entry.getValue();
-
-			if (headerEndatas.get(key.toString()) != null)
-				filterTable.setColumnHeader(key.toString(), headerEndatas.get(key.toString()).toString());
-
+		ErpIndexedContainer container = new ErpIndexedContainer(tabsMap);
+		filterTable.setContainerDataSource(container);
+		
+		
+		for(Entry<String, String> entry:  headerEndatas.entrySet()){
+			filterTable.setColumnHeader(entry.getKey(), entry.getValue());
 		}
+		
 		// 格式化ISSUE_DATE日期
 		SimpleDateFormat formatter = new SimpleDateFormat("yyyy-MM-dd");
 		filterTable.addGeneratedColumn("BL_Date", new ColumnGenerator() {
 			@Override
 			public Object generateCell(CustomTable source, Object itemId, Object columnId) {
 
-				Object d = cont.getContainerProperty(itemId, columnId).getValue();
+				Object d = container.getContainerProperty(itemId, columnId).getValue();
 				if (d != null) {
 					Date elementData = (Date) d;
 					return formatter.format(elementData);
@@ -227,7 +215,7 @@ public class InvoiceImportView extends CustomComponent implements BaseView {
 			@Override
 			public Object generateCell(CustomTable source, Object itemId, Object columnId) {
 
-				Object d = cont.getContainerProperty(itemId, columnId).getValue();
+				Object d = container.getContainerProperty(itemId, columnId).getValue();
 				if (d != null) {
 					Date elementData = (Date) d;
 					return formatter.format(elementData);
@@ -236,68 +224,11 @@ public class InvoiceImportView extends CustomComponent implements BaseView {
 				}
 			}
 		});
-		updateData();
+
+		
+		container.addAll(datas);
+
 		return filterTable;
-	}
-	
-	private List<String> tabs = new ArrayList<String>();
-
-	/**
-	 * 处理页面数据部分
-	 * 
-	 * @return
-	 */
-	private Container buildContainer() {
-		cont = new IndexedContainer();
-		// 列名List
-		tabs.clear();
-		// 处理列名Map
-		Iterator<?> iter = tabsMap.entrySet().iterator();
-		while (iter.hasNext()) {
-			Map.Entry entry = (Map.Entry) iter.next();
-			Object key = entry.getKey();
-			Object val = entry.getValue();
-			// 给列名赋值
-			try {
-				cont.addContainerProperty(key.toString(), Class.forName(val.toString()), null);
-			} catch (ClassNotFoundException e) {
-				e.printStackTrace();
-			}
-			tabs.add(key.toString());
-		}
-
-		return cont;
-	}
-
-	private void updateData() {
-		List<Object> tempMap = new ArrayList<Object>();
-		if (datas != null && datas.size() > 0) {
-			int i = 0;
-			for (Map<String, Object> dMap : datas) {
-				cont.addItem(i);
-				if (tabs != null && tabs.size() > 0) {
-					for (String cp : tabs) {
-						if (dMap.get(cp) != null) {
-							if (dMap.get(cp) instanceof Long || dMap.get(cp) instanceof Double
-									|| dMap.get(cp) instanceof BigDecimal) {
-								cont.getContainerProperty(i, cp).setValue(new BigDecimal(dMap.get(cp).toString()));
-							} else if (dMap.get(cp) instanceof Timestamp) {
-								java.sql.Date d = new java.sql.Date(((Timestamp) dMap.get(cp)).getTime());
-								cont.getContainerProperty(i, cp).setValue(d);
-							} else if (dMap.get(cp) instanceof Date) {
-								cont.getContainerProperty(i, cp).setValue(dMap.get(cp));
-							} else {
-								cont.getContainerProperty(i, cp).setValue(dMap.get(cp).toString());
-							}
-							if ("Res_No.".equals(cp)) {
-								this.filterItems.add(dMap.get(cp).toString());
-							}
-						}
-					}
-				}
-				i++;
-			}
-		}
 	}
 
 	@Override

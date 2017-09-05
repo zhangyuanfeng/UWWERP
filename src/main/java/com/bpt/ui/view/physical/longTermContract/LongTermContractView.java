@@ -10,6 +10,7 @@ import com.bpt.entity.LongTermContract;
 import com.bpt.service.ContractStatusService;
 import com.bpt.service.LongTermContractSearchService;
 import com.bpt.service.LongTermContractService;
+import com.bpt.ui.component.ErpFilterGenerator;
 import com.bpt.ui.component.ErpPagedFilterTable;
 import com.bpt.ui.view.BaseView;
 import com.bpt.ui.view.physical.PhysicalView;
@@ -129,7 +130,10 @@ public class LongTermContractView extends CustomComponent implements BaseView {
 		table = context.getBean(ErpPagedFilterTable.class, "27a1a241-8976-11e7-8868-005056be5fdf");
 		table.setSizeFull();
 		table.setFilterBarVisible(true);
-
+		//可以继承来扩展
+		ErpFilterGenerator erpFilterGenerator = new ErpFilterGenerator();
+		erpFilterGenerator.setSelectFilterColumns("ltContractRef");
+		table.setFilterGenerator(erpFilterGenerator);
 		table.addItemClickListener(new ItemClickListener() {
 			@Override
 			public void itemClick(ItemClickEvent event) {
@@ -142,11 +146,8 @@ public class LongTermContractView extends CustomComponent implements BaseView {
 			}
 		});
 
-		List<LongTermContractResponse> responseList = longTermContractSearchService
-				.findLongTermContractBySql(longTermContractRequest);
-
 		container = new BeanItemContainer<LongTermContractResponse>(LongTermContractResponse.class);
-		container.addAll(responseList);
+
 
 		table.setContainerDataSource(container);
 
@@ -222,7 +223,7 @@ public class LongTermContractView extends CustomComponent implements BaseView {
 		table.setVisibleColumns("ltContractRef", "statusName", "counterparty", "brokerCompany", "regardAsCompany",
 				"counterpartyRef", "traderUser", "intBu", "quantity", "quantityUnit", "contractDate",
 				"contractExpiredDate", "operatorUser", "contractCreateDate");
-
+		updateData();
 		return table;
 	}
 

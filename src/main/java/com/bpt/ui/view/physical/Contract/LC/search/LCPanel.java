@@ -92,7 +92,7 @@ public class LCPanel extends CustomComponent {
 	}
 
 	public void updateData() {
-		List<LCResponse> lcResponses = lcService.findLCBySql(lcRequest);	
+		List<LCResponse> lcResponses = lcService.findLCBySql(lcRequest);
 		container.removeAllItems();
 		container.addAll(lcResponses);
 	}
@@ -152,16 +152,15 @@ public class LCPanel extends CustomComponent {
 		mainLayout.addComponent(buildActionLayout());
 	}
 
-
 	@SuppressWarnings("unchecked")
 	private ErpPagedFilterTable<IndexedContainer> buildPagedFilterTable(String tableCode) {
-		table = context.getBean(ErpPagedFilterTable.class, tableCode);
+		table = context.getBean(ErpPagedFilterTable.class, tableCode, LCResponse.class);
 		table.setSizeFull();
 		table.setFilterBarVisible(true);
 
 		table.setFilterDecorator(new LCDecorator());
 		LCFilterGenerator lcFilterGenerator = new LCFilterGenerator();
-		lcFilterGenerator.setSelectFilterColumns("contractRef");
+		lcFilterGenerator.setSelectFilterColumns("contractRef", "resourceRef");
 		table.setFilterGenerator(lcFilterGenerator);
 
 		table.addGeneratedColumn("resourceRef", new ColumnGenerator() {
@@ -414,7 +413,6 @@ public class LCPanel extends CustomComponent {
 
 		pageSort();
 
-
 		return table;
 	}
 
@@ -537,5 +535,4 @@ public class LCPanel extends CustomComponent {
 
 	}
 
-	
 }

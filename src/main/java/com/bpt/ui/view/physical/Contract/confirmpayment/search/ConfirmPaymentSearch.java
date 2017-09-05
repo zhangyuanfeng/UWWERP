@@ -13,6 +13,7 @@ import org.tepi.filtertable.paged.PagedFilterControlConfig;
 import com.bpt.entity.ContractPayment;
 import com.bpt.service.ConfirmPaymentSearchService;
 import com.bpt.service.ContractPaymentService;
+import com.bpt.ui.component.ErpFilterGenerator;
 import com.bpt.ui.component.ErpPagedFilterTable;
 import com.bpt.ui.view.physical.Contract.Payment.PaymentDecorator;
 import com.bpt.ui.view.physical.Contract.confirmpayment.ConfirmPaymentView;
@@ -87,12 +88,12 @@ public class ConfirmPaymentSearch extends CustomComponent {
 	}
 
 	private ErpPagedFilterTable<IndexedContainer> buildPagedFilterTable() {
-		table = context.getBean(ErpPagedFilterTable.class,"2b069c1d-896e-11e7-8868-005056be5fdf");
+		table = context.getBean(ErpPagedFilterTable.class, "2b069c1d-896e-11e7-8868-005056be5fdf");
 
 		table.setWidth("100%");
 		table.setSizeFull();
 		table.setFilterBarVisible(true);
-		
+
 		table.setFilterDecorator(new PaymentDecorator());
 
 		SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
@@ -129,6 +130,10 @@ public class ConfirmPaymentSearch extends CustomComponent {
 			}
 		});
 
+		ErpFilterGenerator erpFilterGenerator = new ErpFilterGenerator();
+		erpFilterGenerator.setSelectFilterColumns("paymentRef", "resourceRef");
+		table.setFilterGenerator(erpFilterGenerator);
+		
 		container = new BeanItemContainer<>(ConfirmPaymentResponse.class);
 		table.setContainerDataSource(container);
 
@@ -150,8 +155,8 @@ public class ConfirmPaymentSearch extends CustomComponent {
 		table.setColumnHeader("action", StringConstants.ACTION);
 
 		// 控制排序和字段
-		table.setVisibleColumns("paymentRef","counterParty", "paymentTerm", "amount", "currency", "paymentRole", "bank", "accountNo",
-				"resourceRef", "paymentParty", "paymentDate", "creatDate", "creatBy", "action");
+		table.setVisibleColumns("paymentRef", "counterParty", "paymentTerm", "amount", "currency", "paymentRole",
+				"bank", "accountNo", "resourceRef", "paymentParty", "paymentDate", "creatDate", "creatBy", "action");
 
 		return table;
 	}

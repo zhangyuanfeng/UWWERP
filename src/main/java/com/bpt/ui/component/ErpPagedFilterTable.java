@@ -25,7 +25,6 @@ import com.bpt.service.PersonalizeColumnService;
 import com.bpt.service.PersonalizeConfigureService;
 import com.bpt.service.PersonalizeTableService;
 import com.vaadin.data.Container;
-import com.vaadin.data.Item;
 import com.vaadin.ui.Button;
 import com.vaadin.ui.CustomTable;
 import com.vaadin.ui.UI;
@@ -94,7 +93,7 @@ public class ErpPagedFilterTable<IndexedContainer> extends PagedFilterTable {
 	 * @param beanType
 	 */
 	public ErpPagedFilterTable(String code, Class beanType) {
-		super(code);
+		this(code);
 		// 无法通过Container来获取实体类类型，只好通过构造方法处理了。
 		this.beanType = beanType;
 
@@ -271,7 +270,6 @@ public class ErpPagedFilterTable<IndexedContainer> extends PagedFilterTable {
 	/**
 	 * 重写该方法以便当Container的数据发生变化时自动更新界面
 	 */
-	@SuppressWarnings("unchecked")
 	@Override
 	public void setContainerDataSource(Container newDataSource) {
 		super.setContainerDataSource(newDataSource);
@@ -279,32 +277,36 @@ public class ErpPagedFilterTable<IndexedContainer> extends PagedFilterTable {
 		getContainerDataSource().addItemSetChangeListener((event) -> {
 			// 重新处理分页相关的
 			setCurrentPage(1);
+			handleFilterGenerator();
+		});
+	}
 
-			// 重新处理过滤组件
-			if (getFilterGenerator() != null) {
-				// 获取过滤器
-				ErpFilterGenerator erpFilterGenerator = (ErpFilterGenerator) getFilterGenerator();
-				HashMap<String, SelectFilterPopup> selectMap = erpFilterGenerator.getSelectMap();
-				// 初始化
-				erpFilterGenerator.clear();
+	@SuppressWarnings("unchecked")
+	private void handleFilterGenerator() {
+		// 重新处理过滤组件
+		if (getFilterGenerator() != null) {
+			// 获取过滤器
+			ErpFilterGenerator erpFilterGenerator = (ErpFilterGenerator) getFilterGenerator();
+			HashMap<String, SelectFilterPopup> selectMap = erpFilterGenerator.getSelectMap();
+			// 初始化
+			erpFilterGenerator.clear();
 
-				Container container = event.getContainer();
-				List<Object> items = (List<Object>) container.getItemIds();
-				for (Object item : items) {
-					for (Entry<String, SelectFilterPopup> entry : selectMap.entrySet()) {
-						String key = entry.getKey();
-						SelectFilterPopup selectFilterPopup = entry.getValue();
-						Object value = container.getContainerProperty(item, key).getValue();
-						if (value != null && !value.equals("")) {
-							selectFilterPopup.addItem(value.toString());
-						}
+			Container container = getContainerDataSource();
+			List<Object> items = (List<Object>) container.getItemIds();
+			for (Object item : items) {
+				for (Entry<String, SelectFilterPopup> entry : selectMap.entrySet()) {
+					String key = entry.getKey();
+					SelectFilterPopup selectFilterPopup = entry.getValue();
+					Object value = container.getContainerProperty(item, key).getValue();
+					if (value != null && !value.equals("")) {
+						selectFilterPopup.addItem(value.toString());
 					}
 				}
-
-				// 更新显示
-				erpFilterGenerator.update();
 			}
-		});
+
+			// 更新显示
+			erpFilterGenerator.update();
+		}
 	}
 
 	/**

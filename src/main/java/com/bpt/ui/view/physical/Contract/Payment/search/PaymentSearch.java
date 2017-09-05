@@ -115,7 +115,6 @@ public class PaymentSearch extends CustomComponent {
 			response.setContractRef(idSB.toString());
 			response.setResourceRef(refSB.toString());
 		}
-		
 
 		container.removeAllItems();
 		container.addAll(paymentResponses);
@@ -320,9 +319,9 @@ public class PaymentSearch extends CustomComponent {
 				return operationLayout;
 			}
 		});
-		
-		PaymentFilterGenerator paymentFilterGenerator= new PaymentFilterGenerator ();
-		paymentFilterGenerator.setSelectFilterColumns("paymentRef");
+
+		PaymentFilterGenerator paymentFilterGenerator = new PaymentFilterGenerator();
+		paymentFilterGenerator.setSelectFilterColumns("paymentRef", "resourceRef");
 		table.setFilterGenerator(paymentFilterGenerator);
 
 		container = new BeanItemContainer<>(PaymentResponse.class);
@@ -348,7 +347,7 @@ public class PaymentSearch extends CustomComponent {
 		// 控制排序，与字段
 
 		pageSort();
-		
+
 		updateData();
 		return table;
 	}

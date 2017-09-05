@@ -13,6 +13,7 @@ import com.bpt.entity.NoticeDebet;
 import com.bpt.service.NoticeDebetSearchService;
 import com.bpt.service.NoticeDebetService;
 import com.bpt.ui.component.ConfirmButton;
+import com.bpt.ui.component.ErpFilterGenerator;
 import com.bpt.ui.component.ErpPagedFilterTable;
 import com.bpt.ui.view.physical.noticeofdebet.AddNoticeDebetWindow;
 import com.bpt.ui.view.physical.noticeofdebet.BrowseNoicedebetWindow;
@@ -158,7 +159,11 @@ public class NoticeDebetSearch extends CustomComponent {
 				return btnLayout;
 			}
 		});
-
+		
+		ErpFilterGenerator erpFilterGenerator = new ErpFilterGenerator();
+		erpFilterGenerator.setSelectFilterColumns("debetNoticeRef");
+		table.setFilterGenerator(erpFilterGenerator);
+		
 		container = new BeanItemContainer<>(NoticeDebetResponse.class);
 		table.setContainerDataSource(container);
 

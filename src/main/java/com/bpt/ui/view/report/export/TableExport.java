@@ -5,8 +5,6 @@ import java.util.List;
 
 import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
-import org.tepi.filtertable.paged.PagedFilterTable;
-
 import com.bpt.ui.component.ErpPagedFilterTable;
 import com.vaadin.data.util.IndexedContainer;
 

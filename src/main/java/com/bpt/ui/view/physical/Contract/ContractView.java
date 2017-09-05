@@ -96,11 +96,6 @@ public class ContractView extends CustomComponent implements BaseView {
 
 	private ErpPagedFilterTable<IndexedContainer> pagedFilterTable;
 
-	/**
-	 * 给过滤器传参
-	 */
-	private List<String> filterItems;
-
 	public ContractView(@Autowired ApplicationContext context) {
 		this.context = context;
 		contractService = context.getBean(ContractService.class);
@@ -155,6 +150,7 @@ public class ContractView extends CustomComponent implements BaseView {
 		});
 	}
 
+	@SuppressWarnings("unchecked")
 	private ErpPagedFilterTable<IndexedContainer> buildPagedFilterTable() {
 		ErpPagedFilterTable<IndexedContainer> filterTable = context.getBean(ErpPagedFilterTable.class,
 				"b42904f3-8970-11e7-8868-005056be5fdf");
@@ -180,8 +176,9 @@ public class ContractView extends CustomComponent implements BaseView {
 
 		filterTable.setFilterDecorator(new PaymentDecorator());
 		ContractFilterGenerator contractFilterGenerator = new ContractFilterGenerator();
-		contractFilterGenerator.setSelectFilterColumns("contractRef", "statusName", "roleName");
+		contractFilterGenerator.setSelectFilterColumns("contractRef", "contractResourceRef");
 		filterTable.setFilterGenerator(contractFilterGenerator);
+		
 		container = new BeanItemContainer<ContractRespond>(ContractRespond.class);
 		filterTable.setContainerDataSource(container);
 
@@ -763,11 +760,9 @@ public class ContractView extends CustomComponent implements BaseView {
 		}
 		if (contractStatus == null || contractStatus.getStatusName().equals(contractRespond.getStatusName())) {
 			selectedItem.setChecked(false);
-			container.removeAllItems();
 			contractRespond.setStatusName(null);
 		} else {
 			selectedItem.setChecked(true);
-			container.removeAllItems();
 			contractRespond.setStatusName(contractStatus.getStatusName());
 		}
 		refresh();
@@ -817,20 +812,7 @@ public class ContractView extends CustomComponent implements BaseView {
 		container.removeAllItems();
 		List<ContractRespond> respondOfferList = contractRequest.queryContract(contractRespond);
 		container.addAll(respondOfferList);
-		// pagedFilterTable.setPageLength(StringConstants.PAGE_LENGTH);
-		// pagedFilterTable.setContainerDataSource(container);
-		// pageSort();
-	}
 
-	/*
-	 * public void pageSort() {
-	 * pagedFilterTable.setVisibleColumns("contractRef", "statusName",
-	 * "contractResourceRef", "roleName", "shipName", "counterParty", "broker",
-	 * "contractType", "commodity", "commodityNameCn", "quantity", "laycan",
-	 * "price", "createDate", "contractDate", "operationUser", "teamName",
-	 * "action");
-	 * 
-	 * }
-	 */
+	}
 
 }

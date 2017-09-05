@@ -2,9 +2,6 @@ package com.bpt.ui.view.report.Offer;
 
 import java.math.BigDecimal;
 import java.sql.Date;
-import java.sql.Timestamp;
-import java.util.ArrayList;
-import java.util.Iterator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -17,6 +14,7 @@ import org.tepi.filtertable.paged.PagedFilterControlConfig;
 import com.bpt.entity.Contract;
 import com.bpt.service.ContractService;
 import com.bpt.service.ReportService;
+import com.bpt.ui.component.ErpIndexedContainer;
 import com.bpt.ui.component.ErpPagedFilterTable;
 import com.bpt.ui.view.BaseView;
 import com.bpt.ui.view.physical.Contract.ContractDetail;
@@ -24,7 +22,6 @@ import com.bpt.ui.view.physical.intention.IntentionDetail;
 import com.bpt.ui.view.report.ReportView;
 import com.bpt.ui.view.report.export.TableExport;
 import com.constant.StringConstants;
-import com.vaadin.data.Container;
 import com.vaadin.data.util.IndexedContainer;
 import com.vaadin.event.ItemClickEvent;
 import com.vaadin.event.ItemClickEvent.ItemClickListener;
@@ -56,7 +53,6 @@ public class OfferView extends CustomComponent implements BaseView {
 
 	private ErpPagedFilterTable<IndexedContainer> pagedFilterTable;
 
-	private IndexedContainer cont;
 	/**
 	 * 列名
 	 */
@@ -67,10 +63,6 @@ public class OfferView extends CustomComponent implements BaseView {
 	 */
 	private List<Map<String, Object>> datas = null;
 
-	/**
-	 * 给过滤器传参
-	 */
-	private List<String> filterItems = new ArrayList<String>();
 
 	private TableExport tableExport;
 
@@ -177,77 +169,19 @@ public class OfferView extends CustomComponent implements BaseView {
 	private ErpPagedFilterTable<IndexedContainer> buildPagedFilterTable() {
 		ErpPagedFilterTable<IndexedContainer> filterTable = context.getBean(ErpPagedFilterTable.class,
 				"b80a9deb-8979-11e7-8868-005056be5fdf");
-		buildContainer();
 		filterTable.setSizeFull();
 		filterTable.setFilterBarVisible(true);
 		// filterTable.setFilterDecorator(new OfferFilterDecorator());
 		OfferFilterGenerator offerFilterGenerator = new OfferFilterGenerator();
-		offerFilterGenerator.setSelectFilterColumns("Ref");
+		offerFilterGenerator.setSelectFilterColumns("Ref", "ContractResourceRef");
 		filterTable.setFilterGenerator(offerFilterGenerator);
-
-		filterTable.setContainerDataSource(cont);
-		updateData();
+		ErpIndexedContainer container = new ErpIndexedContainer(tabsMap);
+		filterTable.setContainerDataSource(container);
+		container.addAll(datas);
 		return filterTable;
 	}
 
-	private List<String> tabs = new ArrayList<String>();
 
-	/**
-	 * 处理页面数据部分
-	 * 
-	 * @return
-	 */
-	private Container buildContainer() {
-		cont = new IndexedContainer();
-		// 列名List
-		tabs.clear();
-		// 处理列名Map
-		Iterator<?> iter = tabsMap.entrySet().iterator();
-		while (iter.hasNext()) {
-			Map.Entry entry = (Map.Entry) iter.next();
-			Object key = entry.getKey();
-			Object val = entry.getValue();
-			// 给列名赋值
-			try {
-				cont.addContainerProperty(key.toString(), Class.forName(val.toString()), null);
-			} catch (ClassNotFoundException e) {
-				e.printStackTrace();
-			}
-			tabs.add(key.toString());
-		}
-
-		return cont;
-	}
-
-	private void updateData() {
-		if (datas != null && datas.size() > 0) {
-			int i = 0;
-			for (Map dMap : datas) {
-				cont.addItem(i);
-				if (tabs != null && tabs.size() > 0) {
-					for (String cp : tabs) {
-						if (dMap.get(cp) != null) {
-							if (dMap.get(cp) instanceof Long || dMap.get(cp) instanceof Double
-									|| dMap.get(cp) instanceof BigDecimal) {
-								cont.getContainerProperty(i, cp).setValue(new BigDecimal(dMap.get(cp).toString()));
-							} else if (dMap.get(cp) instanceof Timestamp) {
-								Date d = new Date(((Timestamp) dMap.get(cp)).getTime());
-								cont.getContainerProperty(i, cp).setValue(d);
-							} else if (dMap.get(cp) instanceof Date) {
-								cont.getContainerProperty(i, cp).setValue(dMap.get(cp));
-							} else {
-								cont.getContainerProperty(i, cp).setValue(dMap.get(cp).toString());
-							}
-							if ("Ref".equals(cp)) {
-								this.filterItems.add(dMap.get(cp).toString());
-							}
-						}
-					}
-				}
-				i++;
-			}
-		}
-	}
 
 	@Override
 	public void enter(ViewChangeEvent event) {

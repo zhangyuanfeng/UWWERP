@@ -9,6 +9,7 @@ import org.springframework.context.ApplicationContext;
 import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
 import com.bpt.service.PreInsuranceSearchService;
+import com.bpt.ui.component.ErpFilterGenerator;
 import com.bpt.ui.component.ErpPagedFilterTable;
 import com.bpt.ui.view.physical.Contract.Payment.PaymentDecorator;
 import com.bpt.ui.view.physical.confirmPreInsurance.search.ConfirmPreInsuranceRequest;
@@ -99,15 +100,11 @@ public class ConfirmPreInsuranceView extends CustomComponent {
 				return operationLayout;
 			}
 		});
+		ErpFilterGenerator erpFilterGenerator = new ErpFilterGenerator();
+		erpFilterGenerator.setSelectFilterColumns("resourceRef", "sellContractRef");
+		table.setFilterGenerator(erpFilterGenerator);
 		
-		List<ConfirmPreInsuranceResponse> ConfirmPreInsuranceResponses = 
-				preInsuranceSearchService.findConfirmPreInsuranceBySql(confirmPreInsuranceRequest);
-
-		container = new BeanItemContainer<>(ConfirmPreInsuranceResponse.class);
-		
-		container.removeAllItems();
-		container.addAll(ConfirmPreInsuranceResponses);
-		
+		container = new BeanItemContainer<>(ConfirmPreInsuranceResponse.class);			
 		table.setContainerDataSource(container);
 
 		table.setColumnHeader("resourceRef", StringConstants.RESOURCE_REF);
@@ -120,6 +117,7 @@ public class ConfirmPreInsuranceView extends CustomComponent {
 		// 控制排序，与字段
 		table.setVisibleColumns("resourceRef", "vesselName", "sellContractRef", "incoterms", "insuredAmount", "action");
 
+		refresh();
 		return table;
 	}
 

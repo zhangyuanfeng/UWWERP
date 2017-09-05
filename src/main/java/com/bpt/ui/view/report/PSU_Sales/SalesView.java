@@ -2,9 +2,6 @@ package com.bpt.ui.view.report.PSU_Sales;
 
 import java.math.BigDecimal;
 import java.util.Date;
-import java.sql.Timestamp;
-import java.util.ArrayList;
-import java.util.Iterator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -15,12 +12,12 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 import org.tepi.filtertable.paged.PagedFilterControlConfig;
 import com.bpt.service.ReportService;
+import com.bpt.ui.component.ErpIndexedContainer;
 import com.bpt.ui.component.ErpPagedFilterTable;
 import com.bpt.ui.view.BaseView;
 import com.bpt.ui.view.report.ReportView;
 import com.bpt.ui.view.report.export.TableExport;
 import com.constant.StringConstants;
-import com.vaadin.data.Container;
 import com.vaadin.data.util.IndexedContainer;
 import com.vaadin.navigator.ViewChangeListener.ViewChangeEvent;
 import com.vaadin.server.FileDownloader;
@@ -31,7 +28,6 @@ import com.vaadin.spring.annotation.SpringView;
 import com.vaadin.spring.annotation.UIScope;
 import com.vaadin.ui.Alignment;
 import com.vaadin.ui.Button;
-import com.vaadin.ui.Component;
 import com.vaadin.ui.CustomComponent;
 import com.vaadin.ui.HorizontalLayout;
 import com.vaadin.ui.VerticalLayout;
@@ -68,12 +64,6 @@ public class SalesView extends CustomComponent implements BaseView {
 	private List<Map<String, Object>> sellDatas = null;
 
 	private TableExport tableExport;
-	/**
-	 * 给过滤器传参
-	 */
-	private List<String> filterItems = new ArrayList<String>();
-	
-	private IndexedContainer cont;
 
 	@PostConstruct
 	public void OperationView() {
@@ -102,6 +92,26 @@ public class SalesView extends CustomComponent implements BaseView {
 		datas = reportService.findMapObj(fileName);
 		elementDatas = reportService.findMapObj(StringConstants.ELEMENT_Report_Query);
 		sellDatas = reportService.findMapObj(StringConstants.PSU_Sales_BuyToSell_Query);
+		
+		for (Map<String, Object> dMap : datas) {
+			// 遍历元素数据
+			for (Map<String, Object> eMap : elementDatas) {
+				if (dMap.get("ID").equals(eMap.get("ID"))) {
+					dMap.putAll(eMap);
+					removeList(elementDatas, eMap);
+					break;
+				}
+			}
+			// 遍历BUYTOSELL数据
+			for (Map<String, Object> eMap : sellDatas) {
+				if (dMap.get("ID").equals(eMap.get("s_cpidTocsid"))) {
+					dMap.putAll(eMap);
+					removeList(sellDatas, eMap);
+					break;
+				}
+			}
+		}
+		
 		tabsMap.put("COST_CONTER", String.class.getName());
 		tabsMap.put("REF", String.class.getName());
 		tabsMap.put("BUYER", String.class.getName());
@@ -150,22 +160,6 @@ public class SalesView extends CustomComponent implements BaseView {
 		tabsMap.put("H2O", BigDecimal.class.getName());
 	}
 
-	/**
-	 * 分页
-	 * 
-	 * @return
-	 */
-	private Component buildPagedTableTab() {
-		/* Create FilterTable */
-		pagedFilterTable = buildPagedFilterTable();
-
-		final VerticalLayout mainLayout = new VerticalLayout();
-		mainLayout.setSpacing(true);
-		mainLayout.setMargin(true);
-		mainLayout.addComponent(pagedFilterTable);
-		mainLayout.addComponent(pagedFilterTable.createControls(new PagedFilterControlConfig()));
-		return mainLayout;
-	}
 
 	/**
 	 * 导出按钮
@@ -210,7 +204,6 @@ public class SalesView extends CustomComponent implements BaseView {
 	private ErpPagedFilterTable<IndexedContainer> buildPagedFilterTable() {
 		ErpPagedFilterTable<IndexedContainer> filterTable = context.getBean(ErpPagedFilterTable.class,
 				"1b34f1cd-8979-11e7-8868-005056be5fdf");
-		buildContainer();
 		filterTable.setSizeFull();
 		// filterTable.setFilterDecorator(new SalesFilterDecorator());
 		SalesFilterGenerator salesFilterGenerator = new SalesFilterGenerator();
@@ -218,86 +211,11 @@ public class SalesView extends CustomComponent implements BaseView {
 		filterTable.setFilterGenerator(salesFilterGenerator);
 		filterTable.setFilterBarVisible(true);
 
-		filterTable.setContainerDataSource(cont);
-
-		updateData();
-		return filterTable;
-	}
-	
-	private List<String> tabs = new ArrayList<String>();
-
-	/**
-	 * 处理页面数据部分
-	 * 
-	 * @return
-	 */
-	@SuppressWarnings("unchecked")
-	private Container buildContainer() {
-		cont = new IndexedContainer();
-		// 列名List
-		tabs.clear();
-		// 处理列名Map
-		Iterator<?> iter = tabsMap.entrySet().iterator();
-		while (iter.hasNext()) {
-			Map.Entry entry = (Map.Entry) iter.next();
-			Object key = entry.getKey();
-			Object val = entry.getValue();
-			// 给列名赋值
-			try {
-				cont.addContainerProperty(key.toString(), Class.forName(val.toString()), null);
-			} catch (ClassNotFoundException e) {
-				e.printStackTrace();
-			}
-			tabs.add(key.toString());
-		}
+		ErpIndexedContainer container = new ErpIndexedContainer(tabsMap);
+		filterTable.setContainerDataSource(container);
+		container.addAll(datas);
 		
-		return cont;
-	}
-	
-	private void updateData(){
-		if (datas != null && datas.size() > 0) {
-			int i = 0;
-			for (Map<String, Object> dMap : datas) {
-				// 遍历元素数据
-				for (Map<String, Object> eMap : elementDatas) {
-					if (dMap.get("ID").equals(eMap.get("ID"))) {
-						dMap.putAll(eMap);
-						removeList(elementDatas, eMap);
-						break;
-					}
-				}
-				// 遍历BUYTOSELL数据
-				for (Map<String, Object> eMap : sellDatas) {
-					if (dMap.get("ID").equals(eMap.get("s_cpidTocsid"))) {
-						dMap.putAll(eMap);
-						removeList(sellDatas, eMap);
-						break;
-					}
-				}
-				cont.addItem(i);
-				if (tabs != null && tabs.size() > 0) {
-					for (String cp : tabs) {
-						if (dMap.get(cp) != null) {
-							if (dMap.get(cp) instanceof Long || dMap.get(cp) instanceof Double
-									|| dMap.get(cp) instanceof BigDecimal) {
-								cont.getContainerProperty(i, cp).setValue(new BigDecimal(dMap.get(cp).toString()));
-							} else if (dMap.get(cp) instanceof Timestamp) {
-								java.sql.Date d = new java.sql.Date(((Timestamp) dMap.get(cp)).getTime());
-								cont.getContainerProperty(i, cp).setValue(d);
-							} else if (dMap.get(cp) instanceof Date) {
-								cont.getContainerProperty(i, cp).setValue(dMap.get(cp));
-							} else {
-								cont.getContainerProperty(i, cp).setValue(dMap.get(cp).toString());
-							}
-							if ("REF".equals(cp)) {
-								this.filterItems.add(dMap.get(cp).toString());
-							}
-						}
-					}
-				}
-				i++;
-			}
-		}
+		return filterTable;
 	}
 
 	@Override

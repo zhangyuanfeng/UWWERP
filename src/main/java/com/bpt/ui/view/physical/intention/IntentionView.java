@@ -144,7 +144,7 @@ public class IntentionView extends CustomComponent implements BaseView {
 		});
 
 		IntentionFilterGenerator intentionFilterGenerator = new IntentionFilterGenerator();
-		intentionFilterGenerator.setSelectFilterColumns("contractRef");
+		intentionFilterGenerator.setSelectFilterColumns("contractRef", "contractResourceRef");
 		filterTable.setFilterGenerator(intentionFilterGenerator);
 
 		container = new BeanItemContainer<OfferRespond>(OfferRespond.class);		

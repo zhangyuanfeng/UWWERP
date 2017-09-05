@@ -9,9 +9,6 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.RowMapper;
 import org.springframework.stereotype.Service;
 
-import com.bpt.entity.User;
-import com.vaadin.server.VaadinSession;
-
 @Service
 public class ContractRequest {
 
