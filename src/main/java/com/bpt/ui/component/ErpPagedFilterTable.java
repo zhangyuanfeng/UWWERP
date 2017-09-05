@@ -108,10 +108,12 @@ public class ErpPagedFilterTable<IndexedContainer> extends PagedFilterTable {
 	public void attach() {
 		super.attach();
 
-		// 初始化
-		initTable();
+		if (personalizeTable == null) {
+			// 初始化
+			initTable();
 
-		initEvent();
+			initEvent();
+		}
 	}
 
 	// 初始化自身
