@@ -24,7 +24,7 @@ public interface DerivativeTransactionRepository extends CrudRepository<Derivati
 	@Query("select t from DerivativeTransaction t where t.derivativeAccount = ?1 AND t.tradeDate >= ?2 AND t.tradeDate < ?3 order by t.tradeDate ")
 	public List<DerivativeTransaction> findByAccountAndTradeDateDuration(DerivativeAccount account,Date tradeStartDate,Date tradeEndDate);
 	
-	@Query("select t from DerivativeTransaction t where t.derivativeAccount = ?1 AND t.product = ?2 AND t.tradeDate >= ?3 AND t.tradeDate >= ?4 order by t.tradeDate ")
+	@Query("select t from DerivativeTransaction t where t.derivativeAccount = ?1 AND t.product = ?2 AND t.tradeDate >= ?3 AND t.tradeDate <= ?4 order by t.tradeDate ")
 	public List<DerivativeTransaction> findByAccountAndProductAndStartTradeDate(DerivativeAccount account, DerivativeProduct product, Date tradeStartDate,Date tradeEndDate);
 	
 	@Query("select t from DerivativeTransaction t where t.derivativeAccount = ?1 AND t.product = ?2 AND t.tradeDate <= ?3 order by t.tradeDate ")

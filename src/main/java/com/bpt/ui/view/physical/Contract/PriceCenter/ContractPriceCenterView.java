@@ -130,7 +130,6 @@ public class ContractPriceCenterView extends CustomComponent {
 	}
 
 	public void initDate(Contract contract, Boolean edit) {
-		System.out.println("Start Init");
 		this.contract = contract;
 
 		mainLayout.removeAllComponents();
@@ -269,7 +268,6 @@ public class ContractPriceCenterView extends CustomComponent {
 		// 鏌ヨ鎵€鏈夎祫婧愮殑鎻愬崟
 		for (Contractresource resourceItem : resourceList) {
 			SimpleDateFormat sdf = new SimpleDateFormat("yyyyMMdd");
-			System.out.println("ResourceItem:"+resourceItem.getResourceRef());
 			// 鎵€鏈塁omponent鐨凲P鍖洪棿,鏈€鍚庣殑鏃堕棿
 			Date lastDate = resourcePriceQPService.findByContractResource(resourceItem);
 
@@ -372,7 +370,6 @@ public class ContractPriceCenterView extends CustomComponent {
 				linesTypical[7] = finaltotalValue;
 
 				forecasPriceTable.addItem(linesTypical, new Integer(blindex));
-				System.out.println("TableSize："+forecasPriceTable.size());
 				blindex++;
 
 				String[] arr = StringUtils.trimSpaces(MTDtotalValue.getValue()).split("\\s+");

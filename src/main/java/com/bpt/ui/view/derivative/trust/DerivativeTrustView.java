@@ -254,10 +254,12 @@ public class DerivativeTrustView extends CustomComponent implements BaseView {
         List<DerivativeTrustDetail> trustDetailList = derivativeTrustDetailService.findByDerivativeTrust(trust);
         ls.setName(trust.getTrustName());
         for (DerivativeTrustDetail trustDetail:trustDetailList) {
-            DataSeriesItem item = new DataSeriesItem(trustDetail.getTradeDate(),
-            		trustDetail.getTrustTotalAmount().subtract(trustDetail.getDerivativeTrust().getInitialAmount()).divide(new BigDecimal("10000"),4,
-            				BigDecimal.ROUND_HALF_UP));
-            ls.add(item);
+        	if(trustDetail.getTrustTotalAmount()!=null){
+	            DataSeriesItem item = new DataSeriesItem(trustDetail.getTradeDate(),
+	            		trustDetail.getTrustTotalAmount().subtract(trustDetail.getDerivativeTrust().getInitialAmount()).divide(new BigDecimal("10000"),4,
+	            				BigDecimal.ROUND_HALF_UP));
+	            ls.add(item);
+        	}
         }
 
         configuration.addSeries(ls);   
@@ -337,9 +339,11 @@ public class DerivativeTrustView extends CustomComponent implements BaseView {
         List<DerivativeTrustDetail> trustDetailList = derivativeTrustDetailService.findByDerivativeTrust(trust);
         
         for (DerivativeTrustDetail trustDetail:trustDetailList) {
-            DataSeriesItem item = new DataSeriesItem(trustDetail.getTradeDate(),
-            		trustDetail.getTrustTotalAmount().divide(trustDetail.getDerivativeTrust().getIntitalQuantity(),3,BigDecimal.ROUND_HALF_UP));
-            ls.add(item);
+        	if(trustDetail.getTrustTotalAmount()!=null){
+	            DataSeriesItem item = new DataSeriesItem(trustDetail.getTradeDate(),
+	            		trustDetail.getTrustTotalAmount().divide(trustDetail.getDerivativeTrust().getIntitalQuantity(),3,BigDecimal.ROUND_HALF_UP));
+	            ls.add(item);
+        	}
         }
 
         configuration.addSeries(ls);   
@@ -363,6 +367,8 @@ public class DerivativeTrustView extends CustomComponent implements BaseView {
 		DerivativeStockBalance stockBalance = derivativeStockBalanceService.findByLastTradeDateAndAccount(2);
 		
 		DerivativeTrustDetail trustDetail = derivativeTrustDetailService.findLastTradeDateByTrust(trust.getId());
+		
+		DerivativeTrustDetail leverageDetail = derivativeTrustDetailService.findLastTradeDateLeverageByTrust(trust.getId());
 
 		BigDecimal totalMagFee = derivativeTrustDetailService.findSumManageFeeByTrust(trust.getId());
 		BigDecimal totalTrustFee = derivativeTrustDetailService.findSumTrustFeeByTrust(trust.getId());
@@ -473,13 +479,9 @@ public class DerivativeTrustView extends CustomComponent implements BaseView {
 		BigDecimal gc = new BigDecimal("0");
 		Label gcAmountValue = new Label();
 		gcAmountValue.addStyleName("erp-form-control");
-		if(stockBalance.getTotalAmount()!=null){
-			gc = trustDetail.getTrustTotalAmount().subtract(trust.getInitialAmount()).add(totalMagFee).add(totalTrustFee)
-					.add(totalOSFee).subtract(futureBalance.getBalanceAmount().subtract(trust.getInitialFutureAmount()))
-							.subtract(stockBalance.getRealProfitAmount().add(stockBalance.getUnrealProfitAmount())).subtract(trustDetail.getManageFee())
-							.subtract(trustDetail.getOutsourcingFee()).subtract(trustDetail.getTrustFee());
-			gcAmountValue.setValue(NumberUtils.numberToMoneryString(gc.setScale(2,BigDecimal.ROUND_HALF_UP), true));
-		}
+		gc = trustDetail.getGcAmount();
+		gcAmountValue.setValue(NumberUtils.numberToMoneryString(gc.setScale(2,BigDecimal.ROUND_HALF_UP), true));
+		
 		
 		mainInfo.addComponent(gcAmount, 2, 4);
 		mainInfo.addComponent(gcAmountValue, 3, 4);
@@ -530,9 +532,10 @@ public class DerivativeTrustView extends CustomComponent implements BaseView {
 		Label netProfitValue = new Label("");
 		netProfitValue.addStyleName("erp-form-control");
 		BigDecimal netValue = new BigDecimal("0");
+		netValue = futureBalance.getBalanceAmount().subtract(trust.getInitialFutureAmount()).add(stockBalance.getRealProfitAmount().add(stockBalance.getUnrealProfitAmount())).add(gc)
+				.subtract(totalMagFee).subtract(totalTrustFee).subtract(totalOSFee);
 		
-		
-		netProfitValue.setValue(NumberUtils.numberToMoneryString(trustDetail.getTrustTotalAmount().subtract(trust.getInitialAmount()).setScale(2,BigDecimal.ROUND_HALF_UP),true));
+		netProfitValue.setValue(NumberUtils.numberToMoneryString(netValue.setScale(2,BigDecimal.ROUND_HALF_UP),true));
 		
 		mainInfo.addComponent(netProfit, 6, 1);
 		mainInfo.addComponent(netProfitValue, 7, 1);
@@ -562,7 +565,7 @@ public class DerivativeTrustView extends CustomComponent implements BaseView {
 		
 		Label leverageValue = new Label();
 		leverageValue.addStyleName("erp-form-control");
-		leverageValue.setValue(NumberUtils.numberToString(trustDetail.getLeverage(), false , 4));
+		leverageValue.setValue(NumberUtils.numberToString(leverageDetail.getLeverage(), false , 4));
 
 		mainInfo.addComponent(leverage, 6, 4);
 		mainInfo.addComponent(leverageValue, 7, 4);

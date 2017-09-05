@@ -5,14 +5,19 @@ import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.List;
+import java.util.Vector;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import com.bpt.entity.DerivativePosition;
+import com.bpt.entity.DerivativeProductPrice;
 import com.bpt.entity.DerivativeStockBalance;
 import com.bpt.entity.DerivativeStockBalanceDetail;
 import com.bpt.entity.DerivativeStockSettle;
 import com.bpt.entity.DerivativeTransaction;
+import com.bpt.entity.DerivativeTrust;
+import com.bpt.entity.DerivativeTrustDetail;
 import com.bpt.repository.DerivativeStockBalanceDetailRepository;
 import com.bpt.repository.DerivativeStockBalanceRepository;
 import com.bpt.repository.DerivativeStockSettleRepository;
@@ -28,6 +33,7 @@ public class DerivativeStockBalanceService {
 	private DerivativeStockSettleRepository derivativeStockSettleRepository;
 	@Autowired
 	private DerivativeTransactionRepository derivativeTransactionRepository;
+
 	
 	public DerivativeStockBalance findByLastTradeDateAndAccount(Integer account){
 		return derivativeStockBalanceRepository.findByLastTradeDateAndAccount(account);

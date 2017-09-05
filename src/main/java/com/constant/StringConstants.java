@@ -1520,7 +1520,7 @@ public class StringConstants {
 	
 	public static final String Derivative_Trust ="基金损溢表";
 	public static final String Derivative_Trust_Future ="期货损溢表";
-	public static final String Trust_Detail ="净值查询";
+	public static final String Trust_Detail ="29145235";
 	
 	public static final String  Load_Quality_Event = "Loading Quality";
 	public static final String  Disport_Quality_Event = "Disport Results";

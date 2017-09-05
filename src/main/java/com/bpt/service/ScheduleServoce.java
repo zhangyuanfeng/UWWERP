@@ -122,7 +122,7 @@ public class ScheduleServoce {
 	
 	// 股票资金
 	// @Scheduled(cron = "0 */2 * * * ?")
-	@Scheduled(cron = "0 0 17 * * ?")
+	//@Scheduled(cron = "0 0 17 * * ?")
 	public void derivativeStockBalance() throws Exception {
 		Item directory = ItemEnum.getInstance().STOCK_FOLDER.getItem();
 		String path = directory.getDescription();
@@ -131,6 +131,10 @@ public class ScheduleServoce {
 		updateFutureGroupBalanceInterface.readData(path);
 		logger.info("FutureGroupBalanceInterface...end");
 		
+		logger.info("trustDetailInterface...start");
+		trustDetailInterface.readData(path);
+		logger.info("trustDetailInterface...end");
+			
 		logger.info("BalanceInterface...start");
 		balanceInterface.readData(path);
 		logger.info("BalanceInterface...end");
@@ -146,11 +150,7 @@ public class ScheduleServoce {
 		logger.info("DerivativeBalance...start");
 		derivativeBalanceService.dailyFutureBalance();
 		logger.info("DerivativeBalance...end");
-		
-		logger.info("trustDetailInterface...start");
-		trustDetailInterface.readData(path);
-		logger.info("trustDetailInterface...end");
-		
+			
 		logger.info("StockInterface...start");
 		stockInterface.readData(path);
 		logger.info("StockInterface...end");
