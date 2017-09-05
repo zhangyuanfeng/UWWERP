@@ -12,10 +12,12 @@ import org.springframework.stereotype.Component;
 import com.bpt.entity.Commodity;
 import com.bpt.entity.Contractresource;
 import com.bpt.entity.Item;
+import com.bpt.entity.User;
 import com.bpt.service.ContractresourceService;
 import com.constant.ItemConstants;
 import com.constant.StringConstants;
 import com.vaadin.data.util.BeanItemContainer;
+import com.vaadin.server.VaadinSession;
 import com.vaadin.ui.Button;
 import com.vaadin.ui.HorizontalLayout;
 import com.vaadin.ui.Label;
@@ -154,11 +156,14 @@ public class SelectCommodityWindow extends Window{
 	public void inint(Commodity commodity) {
 		Item Role = new Item();
 		Role.setId(ItemConstants.ITEM_BUYER);
-		container.addAll(contractresourceService.findActiveCounterPartyResource(Role, commodity));
+		container.addAll(contractresourceService.findActiveCounterPartyResource(Role, commodity,getCurrentUser()));
 		Commodity.setValue("Commodity: " + commodity.getGroup().getName());
 		Barnd.setValue("Brand: " + commodity.getName());
 	}
 
+	private User getCurrentUser() {
+		return (User) VaadinSession.getCurrent().getAttribute(User.class.getName());
+	}
 	
 	public void initEvent(){
 		

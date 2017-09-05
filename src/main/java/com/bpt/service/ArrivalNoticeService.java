@@ -8,10 +8,15 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import com.bpt.entity.ArrivalNotice;
+import com.bpt.entity.CompanyTeam;
 import com.bpt.entity.LcResourceMapping;
+import com.bpt.entity.User;
+import com.bpt.entity.UserMemeber;
 import com.bpt.repository.ArrivalNoticeRepository;
 import com.bpt.repository.LCResourceRepository;
+import com.bpt.repository.UserMemeberRepository;
 import com.bpt.ui.view.finance.noticeofarrival.NoticeArrivalResponse;
+import com.vaadin.server.VaadinSession;
 import com.vaadin.ui.Label;
 
 @Service
@@ -21,6 +26,8 @@ public class ArrivalNoticeService {
 	private ArrivalNoticeRepository  arrivalNoticeRepository;
 	@Autowired
 	private LCResourceRepository lcResourceRepository;
+	@Autowired
+	private UserMemeberRepository userMemberRepository;
 	
 	public ArrivalNotice save(ArrivalNotice arrivalNotice){
 		return arrivalNoticeRepository.save(arrivalNotice);
@@ -39,10 +46,29 @@ public class ArrivalNoticeService {
 	public List<NoticeArrivalResponse> findAllResponse(){
 		List<ArrivalNotice> list = (List<ArrivalNotice>) arrivalNoticeRepository.findAllByOrderByCreateDateDesc();
 		List<NoticeArrivalResponse> responseList = new Vector();
+		User user =  getCurrentUser();		
+		CompanyTeam financeTeam = new CompanyTeam();
+		financeTeam.setId(3);
+		UserMemeber financeMember = userMemberRepository.findByUserAndTeam(user,financeTeam);
+		Boolean isFiance = false;
+		if(financeMember!=null){
+			isFiance = true;
+		}
 		for(ArrivalNotice item :list){
 			NoticeArrivalResponse response = new NoticeArrivalResponse();
-			if(item.getContractId()!=null)
+			if(item.getContractId()!=null){
+				if(!isFiance){
+					CompanyTeam profitTeam = item.getContractId().getProfitCenter();
+					CompanyTeam operateTeam = item.getContractId().getCostCenter();
+					financeTeam.setId(3);
+					UserMemeber profitMember = userMemberRepository.findByUserAndTeam(user,profitTeam);
+					UserMemeber operateMember = userMemberRepository.findByUserAndTeam(user,operateTeam);
+					if(profitMember==null&&operateMember==null){
+						continue;
+					}
+				}
 				response.setContractRef(item.getContractId().getContractId());
+			}
 			if(item.getLcId()!=null){
 				response.setLcRef(item.getLcId().getLcReference());
 				List<LcResourceMapping> lcresourceMappings = lcResourceRepository.findByLetterofcredit(item.getLcId());
@@ -71,4 +97,7 @@ public class ArrivalNoticeService {
 		return responseList;
 	}
 	
+	private User getCurrentUser() {
+		return (User) VaadinSession.getCurrent().getAttribute(User.class.getName());
+	}
 }

@@ -23,6 +23,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.util.ObjectUtils;
 
 import com.bpt.entity.Commodity;
+import com.bpt.entity.CompanyTeam;
 import com.bpt.entity.Contract;
 import com.bpt.entity.ContractResourcePrice;
 import com.bpt.entity.ContractResourcePriceForcast;
@@ -37,7 +38,10 @@ import com.bpt.entity.PriceComponentDetail;
 import com.bpt.entity.PriceIndex;
 import com.bpt.entity.ResourceComponent;
 import com.bpt.entity.ResourcePriceQp;
+import com.bpt.entity.User;
+import com.bpt.entity.UserMemeber;
 import com.bpt.repository.BillLadingRepository;
+import com.bpt.repository.CompanyTeamRepository;
 import com.bpt.repository.ContractResourcePriceForcastRepository;
 import com.bpt.repository.ContractResourcePriceRepository;
 import com.bpt.repository.ContractStatusRepository;
@@ -47,6 +51,7 @@ import com.bpt.repository.PriceComponentDetailRepository;
 import com.bpt.repository.PriceIndexRepository;
 import com.bpt.repository.ResourceComponentRepository;
 import com.bpt.repository.ResourcePriceQpRepository;
+import com.bpt.repository.UserMemeberRepository;
 import com.bpt.util.Condition;
 import com.bpt.util.NumberUtils;
 import com.bpt.util.StringUtils;
@@ -87,7 +92,10 @@ public class ContractresourceService {
 	private ContractShipmentEventService contractShipmentEventService;
 	
 	@Autowired
-	ResourcePriceQpRepository resourcePriceQpRepository;
+	private ResourcePriceQpRepository resourcePriceQpRepository;
+	
+	@Autowired
+	private UserMemeberRepository userMemberRepository;
 
 	@Autowired
 	private ItemRepository itemService;
@@ -139,12 +147,23 @@ public class ContractresourceService {
 		return contractresourceRepository.findCounterPartyResource(Role, commodity);
 	}
 
-	public List<Contractresource> findActiveCounterPartyResource(Item Role, Commodity commodity) {
+	public List<Contractresource> findActiveCounterPartyResource(Item Role, Commodity commodity, User user) {
 
 		List<ContractStatus> activeStatusList = new ArrayList<>();
 		activeStatusList.addAll(contractStatusRepository.findByActiveResourceFlag("1"));
 		activeStatusList.addAll(contractStatusRepository.findByActiveResourceFlag("2"));
-		return contractresourceRepository.findActiveCounterPartyResource(Role, commodity, activeStatusList);
+		List<Contractresource> resultList = new Vector();
+		List<Contractresource> resoucreList = contractresourceRepository.findActiveCounterPartyResource(Role, commodity, activeStatusList);
+		for(Contractresource resourceItem:resoucreList){
+			CompanyTeam profitTeam = resourceItem.getContract().getProfitCenter();
+			CompanyTeam operateTeam = resourceItem.getContract().getCostCenter();
+			UserMemeber profitMember = userMemberRepository.findByUserAndTeam(user,profitTeam);
+			UserMemeber operateMember = userMemberRepository.findByUserAndTeam(user,operateTeam);
+			if(profitMember!=null||operateMember!=null){
+				resultList.add(resourceItem);
+			}
+		}
+		return resultList;
 	}
 
 	public BigDecimal findCounterPartyAmnout(Contractresource contractresource) {
