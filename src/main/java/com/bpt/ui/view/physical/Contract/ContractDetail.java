@@ -1,5 +1,7 @@
 package com.bpt.ui.view.physical.Contract;
 
+import javax.annotation.PostConstruct;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 
@@ -35,6 +37,9 @@ public class ContractDetail extends TabSheet implements BaseView {
 
 	public final static String CONTRACT_DETAIL = "contractDetail";
 
+	@Autowired
+	private ApplicationContext context;
+	
 	private Contract contractItem;
 
 	private ContractDetailMainView mainSheet;
@@ -67,8 +72,12 @@ public class ContractDetail extends TabSheet implements BaseView {
 	private ProcessView processView;
 
 	private ContractLogView logView;
+	
+	public ContractDetail(){
+	}
 
-	public ContractDetail(@Autowired ApplicationContext context) {
+	@PostConstruct
+	public void init(){
 		setSizeFull();
 		addStyleName("erp-tabs2");
 
@@ -102,42 +111,7 @@ public class ContractDetail extends TabSheet implements BaseView {
 		addTab(contractDetailLandBillingView);
 		transferView = context.getBean(BLTransferView.class);
 		addTab(transferView);
-
-	}
-
-	private void setTabVisible(boolean isVisible) {
-		getTab(contractDetailEventView).setVisible(isVisible);
-		getTab(contractPriceCenterView).setVisible(isVisible);
-		getTab(contractCostView).setVisible(isVisible);
-		getTab(contractPaymentView).setVisible(isVisible);
-		getTab(contractInvoiceView).setVisible(isVisible);
-		// getTab(lcSheet).setVisible(isVisible);
-		getTab(browseCenterView).setVisible(isVisible);
-		getTab(insuranceView).setVisible(isVisible);
-		getTab(loiView).setVisible(isVisible);
-		getTab(contractDetailLandBillingView).setVisible(isVisible);
-	}
-
-	private void setTabVisible(Contract contract) {
-		getTab(transferView).setVisible(contract.getRoleId().getId() == ItemConstants.ITEM_ROLE_SELLER);
-		getTab(loiView).setVisible(contract.getRoleId().getId() == ItemConstants.ITEM_ROLE_BUYER);
-	}
-
-	public void initData(Contract contract) {
-		contractItem = contract;
-		mainSheet.initDate(contract);
-		this.setSelectedTab(mainSheet);
-
-		if (contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractDraft
-				|| contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractPosted
-				|| contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractRejected) {
-			setTabVisible(false);
-		} else {
-			setTabVisible(true);
-		}
-		setTabVisible(contract);
-		getTab(processView).setVisible(false);
-
+		
 		this.addSelectedTabChangeListener(new TabSheet.SelectedTabChangeListener() {
 			public void selectedTabChange(SelectedTabChangeEvent event) {
 
@@ -190,6 +164,42 @@ public class ContractDetail extends TabSheet implements BaseView {
 				}
 			}
 		});
+
+	}
+
+	private void setTabVisible(boolean isVisible) {
+		getTab(contractDetailEventView).setVisible(isVisible);
+		getTab(contractPriceCenterView).setVisible(isVisible);
+		getTab(contractCostView).setVisible(isVisible);
+		getTab(contractPaymentView).setVisible(isVisible);
+		getTab(contractInvoiceView).setVisible(isVisible);
+		// getTab(lcSheet).setVisible(isVisible);
+		getTab(browseCenterView).setVisible(isVisible);
+		getTab(insuranceView).setVisible(isVisible);
+		getTab(loiView).setVisible(isVisible);
+		getTab(contractDetailLandBillingView).setVisible(isVisible);
+		
+	}
+
+	private void setTabVisible(Contract contract) {
+		getTab(transferView).setVisible(contract.getRoleId().getId() == ItemConstants.ITEM_ROLE_SELLER);
+		getTab(loiView).setVisible(contract.getRoleId().getId() == ItemConstants.ITEM_ROLE_BUYER);
+	}
+
+	public void initData(Contract contract) {
+		contractItem = contract;
+		mainSheet.initDate(contract);
+		this.setSelectedTab(mainSheet);
+
+		if (contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractDraft
+				|| contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractPosted
+				|| contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractRejected) {
+			setTabVisible(false);
+		} else {
+			setTabVisible(true);
+		}
+		setTabVisible(contract);
+		getTab(processView).setVisible(false);
 	}
 
 	public void refresh() {
