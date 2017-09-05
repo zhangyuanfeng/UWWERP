@@ -362,6 +362,32 @@ public class LongTermContractDetailView extends CustomComponent {
 		box.setYesBtnEvent(e -> {
 			// 保存的提示确认框
 			box.close();
+			
+			if (longTermContract.getStatus().getId() == ContractStatusEnum.getInstance().Long_Term_Rejected.getId()) {
+				List<Task> taskList = taskService.createTaskQuery().processVariableValueEquals("eventType", "LongTermContract")
+						.processVariableValueEquals("eventId", new Integer(longTermContract.getId()).toString()).list();
+				for (Task task : taskList) {
+					Map<String, String> processInsteanceVariables = new HashMap<>();
+					processInsteanceVariables.put("RejectedAction", "Delete");
+					taskService.setVariables(task.getId(), processInsteanceVariables);
+					taskService.setAssignee(task.getId(), getCurrentUser().getUserid());
+					taskService.complete(task.getId());
+				}
+
+				ProcessDefinition processDefintition = repositoryService.createProcessDefinitionQuery()
+						.processDefinitionKey("LongTermContract").latestVersion().singleResult();
+				if (taskList.size() == 0) {
+					Map<String, String> variables = new HashMap<String, String>();
+					variables.put("costCenter", longTermContract.getIntBu().getCostCenterCode());
+					variables.put("eventType", "LongTermContract");
+					variables.put("eventAction", "Delete");
+					variables.put("eventUser", getCurrentUser().getUserid());
+					variables.put("eventId", new Integer(longTermContract.getId()).toString());
+
+					ProcessInstance processInstance = 
+							formService.submitStartFormData(processDefintition.getId(), variables);
+				}
+			}
 
 			longTermContract.setStatus(ContractStatusEnum.getInstance().Long_Term_Cancel.getStatus());
 			longTermContractService.save(longTermContract);
@@ -421,28 +447,30 @@ public class LongTermContractDetailView extends CustomComponent {
 			// 保存的提示确认框
 			box.close();
 			
-			List<Task> taskList = taskService.createTaskQuery().processVariableValueEquals("eventType", "LongTermContract")
-					.processVariableValueEquals("eventId", new Integer(longTermContract.getId()).toString()).list();
-			for (Task task : taskList) {
-				Map<String, String> processInsteanceVariables = new HashMap<>();
-				processInsteanceVariables.put("RejectedAction", "Delete");
-				taskService.setVariables(task.getId(), processInsteanceVariables);
-				taskService.setAssignee(task.getId(), getCurrentUser().getUserid());
-				taskService.complete(task.getId());
-			}
+			if (longTermContract.getStatus().getId() == ContractStatusEnum.getInstance().Long_Term_Amend_Rejected.getId()) {
+				List<Task> taskList = taskService.createTaskQuery().processVariableValueEquals("eventType", "LongTermContract")
+						.processVariableValueEquals("eventId", new Integer(longTermContract.getId()).toString()).list();
+				for (Task task : taskList) {
+					Map<String, String> processInsteanceVariables = new HashMap<>();
+					processInsteanceVariables.put("RejectedAction", "Delete");
+					taskService.setVariables(task.getId(), processInsteanceVariables);
+					taskService.setAssignee(task.getId(), getCurrentUser().getUserid());
+					taskService.complete(task.getId());
+				}
 
-			ProcessDefinition processDefintition = repositoryService.createProcessDefinitionQuery()
-					.processDefinitionKey("LongTermContractAmend").latestVersion().singleResult();
-			if (taskList.size() == 0) {
-				Map<String, String> variables = new HashMap<String, String>();
-				variables.put("costCenter", longTermContract.getIntBu().getCostCenterCode());
-				variables.put("eventType", "LongTermContract");
-				variables.put("eventAction", "Delete");
-				variables.put("eventUser", getCurrentUser().getUserid());
-				variables.put("eventId", new Integer(longTermContract.getId()).toString());
+				ProcessDefinition processDefintition = repositoryService.createProcessDefinitionQuery()
+						.processDefinitionKey("LongTermContractAmend").latestVersion().singleResult();
+				if (taskList.size() == 0) {
+					Map<String, String> variables = new HashMap<String, String>();
+					variables.put("costCenter", longTermContract.getIntBu().getCostCenterCode());
+					variables.put("eventType", "LongTermContract");
+					variables.put("eventAction", "Delete");
+					variables.put("eventUser", getCurrentUser().getUserid());
+					variables.put("eventId", new Integer(longTermContract.getId()).toString());
 
-				ProcessInstance processInstance = formService.submitStartFormData(processDefintition.getId(),
-						variables);
+					ProcessInstance processInstance = formService.submitStartFormData(processDefintition.getId(),
+							variables);
+				}
 			}
 
 			LongTermContractAmend contractAmend = longTermContractAmendService.findLatestAmend(longTermContract.getId());
