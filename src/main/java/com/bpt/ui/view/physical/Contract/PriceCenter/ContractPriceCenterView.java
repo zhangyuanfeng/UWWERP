@@ -293,18 +293,14 @@ public class ContractPriceCenterView extends CustomComponent {
 				
 				ContractResourcePriceForcast priceForecast = contractResourcePriceForecastservice.findByContractresource(resourceItem);
 				
-				if(priceForecast!=null && priceForecast.getProUnitPrice().compareTo(new BigDecimal("0"))>0){
-					priceValue.setValue(NumberUtils.numberToMoneryString(priceForecast.getProUnitPrice(),true));
-					totalValue.setValue(NumberUtils.numberToMoneryString(priceForecast.getProUnitPrice().multiply(bl.getWeight()),true));
-				}else{
-					if (ComponentNamelist.size() >= 3) {
-						countPrice(resourceItem, ComponentNamelist.get(0).getComponentValueStage(), totalValue, priceValue,
-								ItemConstants.ITEM_PROVISIONAL_PRICE);
-					} else {
+				if (ComponentNamelist.size() >= 3) {
+					countPrice(resourceItem, ComponentNamelist.get(0).getComponentValueStage(), totalValue, priceValue,
+							ItemConstants.ITEM_PROVISIONAL_PRICE);
+				} else {
 						countPrice(resourceItem, "Contract Value", totalValue, priceValue,
 								ItemConstants.ITEM_PROVISIONAL_PRICE);
-					}
 				}
+				
 				linesTypical[2] = priceValue;
 				linesTypical[3] = totalValue;
 
@@ -316,11 +312,7 @@ public class ContractPriceCenterView extends CustomComponent {
 				Label MTDpriceValue = new Label("0");
 				Label MTDtotalValue = new Label("0");
 
-				if(priceForecast!=null && priceForecast.getFinalUnitPrice().compareTo(new BigDecimal("0"))>0){
-					MTDpriceValue.setValue(NumberUtils.numberToMoneryString(priceForecast.getFinalUnitPrice(),true));
-					MTDtotalValue.setValue(NumberUtils.numberToMoneryString(priceForecast.getFinalUnitPrice().multiply(bl.getWeight()),true));
-				}else{
-					if (resulteventList.size() > 0) {
+				if (resulteventList.size() > 0) {
 						List<ResourceComponent> resultlist = resourceComponentService
 								.findByContractresourceAndEventAndBlAndDisportDeclaration(resourceItem,
 										resulteventList.get(0), bl, null);
@@ -349,7 +341,7 @@ public class ContractPriceCenterView extends CustomComponent {
 									ItemConstants.ITEM_FINAL_PRICE);
 						}
 					}
-				}
+				
 				linesTypical[4] = MTDpriceValue;
 				linesTypical[5] = MTDtotalValue;
 
