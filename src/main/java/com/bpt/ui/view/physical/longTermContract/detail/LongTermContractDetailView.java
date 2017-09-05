@@ -358,7 +358,7 @@ public class LongTermContractDetailView extends CustomComponent {
 		// 消息提示框
 		MessageBox box = new MessageBox();
 		box.setBtnConfirmIcon();
-		box.setInfo("Do You Want to Cancel this Long Term Contract?");
+		box.setInfo("Do You Want to Cancel this Long Term Contractqqqq?");
 		box.setYesBtnEvent(e -> {
 			// 保存的提示确认框
 			box.close();
@@ -372,20 +372,6 @@ public class LongTermContractDetailView extends CustomComponent {
 					taskService.setVariables(task.getId(), processInsteanceVariables);
 					taskService.setAssignee(task.getId(), getCurrentUser().getUserid());
 					taskService.complete(task.getId());
-				}
-
-				ProcessDefinition processDefintition = repositoryService.createProcessDefinitionQuery()
-						.processDefinitionKey("LongTermContract").latestVersion().singleResult();
-				if (taskList.size() == 0) {
-					Map<String, String> variables = new HashMap<String, String>();
-					variables.put("costCenter", longTermContract.getIntBu().getCostCenterCode());
-					variables.put("eventType", "LongTermContract");
-					variables.put("eventAction", "Delete");
-					variables.put("eventUser", getCurrentUser().getUserid());
-					variables.put("eventId", new Integer(longTermContract.getId()).toString());
-
-					ProcessInstance processInstance = 
-							formService.submitStartFormData(processDefintition.getId(), variables);
 				}
 			}
 
@@ -451,6 +437,7 @@ public class LongTermContractDetailView extends CustomComponent {
 				List<Task> taskList = taskService.createTaskQuery().processVariableValueEquals("eventType", "LongTermContract")
 						.processVariableValueEquals("eventId", new Integer(longTermContract.getId()).toString()).list();
 				for (Task task : taskList) {
+					System.out.println(task.getName());
 					Map<String, String> processInsteanceVariables = new HashMap<>();
 					processInsteanceVariables.put("RejectedAction", "Delete");
 					taskService.setVariables(task.getId(), processInsteanceVariables);
@@ -458,19 +445,6 @@ public class LongTermContractDetailView extends CustomComponent {
 					taskService.complete(task.getId());
 				}
 
-				ProcessDefinition processDefintition = repositoryService.createProcessDefinitionQuery()
-						.processDefinitionKey("LongTermContractAmend").latestVersion().singleResult();
-				if (taskList.size() == 0) {
-					Map<String, String> variables = new HashMap<String, String>();
-					variables.put("costCenter", longTermContract.getIntBu().getCostCenterCode());
-					variables.put("eventType", "LongTermContract");
-					variables.put("eventAction", "Delete");
-					variables.put("eventUser", getCurrentUser().getUserid());
-					variables.put("eventId", new Integer(longTermContract.getId()).toString());
-
-					ProcessInstance processInstance = formService.submitStartFormData(processDefintition.getId(),
-							variables);
-				}
 			}
 
 			LongTermContractAmend contractAmend = longTermContractAmendService.findLatestAmend(longTermContract.getId());
@@ -1142,20 +1116,24 @@ public class LongTermContractDetailView extends CustomComponent {
 		set.add(ContractStatusEnum.getInstance().Long_Term_Draft.getId());
 		set.add(ContractStatusEnum.getInstance().Long_Term_Rejected.getId());
 		
+		Set<Integer> setAmend = new HashSet<>();
+		setAmend.add(ContractStatusEnum.getInstance().Long_Term_Amend.getId());
+		setAmend.add(ContractStatusEnum.getInstance().Long_Term_Amend_Rejected.getId());
+		
 		if (longTermContract.getStatus() == null) {
 			
 		} else {
 			int status = longTermContract.getStatus().getId().intValue();
 			if (set.contains(status)) {
 
+				infoPanel.addHeaderBtns(cancelBtn);
 				infoPanel.addHeaderBtns(postBtn);
 				infoPanel.addHeaderBtns(editBtn);
 				
 				infoPanel.addFooterCompents(commAdd, "left");
 			} else if (status == ContractStatusEnum.getInstance().Long_Term_Confirm.getId()) {
-//				infoPanel.addHeaderBtns(cancelPost);
 				infoPanel.addHeaderBtns(amendBtn);
-			} else if (status == ContractStatusEnum.getInstance().Long_Term_Amend.getId()) {
+			} else if (setAmend.contains(status)) {
 				infoPanel.addHeaderBtns(amendCancelBtn);
 				infoPanel.addHeaderBtns(amendPostBtn);
 				infoPanel.addHeaderBtns(editBtn);
