@@ -338,19 +338,38 @@ public class LongTermContractView extends CustomComponent implements BaseView {
 				longTermContractRequest.setStatus(contractStatus);
 			}
 
-			updateData();
+			refresh();
 		}
 
 	}
 
-	private void updateData() {
+	public void updateData(ContractStatus contractStatus) {
+		// 将被选中的菜单
+		MenuItem selectedItem = null;
+		List<MenuItem> items = status.getItems();
+		// 遍历菜单，设置默认状态，找出要被选择的菜单
+		for (MenuItem item : items) {
+			if (item.getText().equals(contractStatus.getStatusName().replace("Long Term", "").trim())) {
+				selectedItem = item;
+			}
+			item.setChecked(false);
+		}
+		
+		if (contractStatus == null || contractStatus.getId().equals(longTermContractRequest.getStatus().getId())) {
+			selectedItem.setChecked(false);
+			longTermContractRequest.setStatus(null);
+		} else {
+			selectedItem.setChecked(true);
+			longTermContractRequest.setStatus(contractStatus);
+		}
+		
 		container.removeAllItems();
 		container.addAll(longTermContractSearchService.findLongTermContractBySql(longTermContractRequest));
 	}
 
 	public void search(LongTermContractRequest longTermContractRequest) {
 		this.longTermContractRequest = longTermContractRequest;
-		updateData();
+		refresh();
 	}
 
 	@Override

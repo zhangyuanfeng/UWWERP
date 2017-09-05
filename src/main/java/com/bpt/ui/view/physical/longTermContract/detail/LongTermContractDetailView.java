@@ -17,7 +17,9 @@ import org.activiti.engine.RepositoryService;
 import org.activiti.engine.RuntimeService;
 import org.activiti.engine.TaskService;
 import org.activiti.engine.repository.ProcessDefinition;
+import org.activiti.engine.runtime.ProcessInstance;
 import org.activiti.engine.task.Task;
+import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 import org.springframework.stereotype.Component;
@@ -32,12 +34,14 @@ import com.bpt.entity.ContractStatus;
 import com.bpt.entity.Item;
 import com.bpt.entity.ItemGroup;
 import com.bpt.entity.LongTermContract;
+import com.bpt.entity.LongTermContractAmend;
 import com.bpt.entity.LongTermContractCommodity;
 import com.bpt.entity.User;
 import com.bpt.service.CompanyService;
 import com.bpt.service.ContractEventFileService;
 import com.bpt.service.ContractStatusService;
 import com.bpt.service.ItemService;
+import com.bpt.service.LongTermContractAmendService;
 import com.bpt.service.LongTermContractCommodityService;
 import com.bpt.service.LongTermContractService;
 import com.bpt.service.UserMemeberService;
@@ -61,6 +65,7 @@ import com.vaadin.server.FileDownloader;
 import com.vaadin.server.FontAwesome;
 import com.vaadin.server.StreamResource;
 import com.vaadin.server.VaadinSession;
+import com.vaadin.shared.ui.label.ContentMode;
 import com.vaadin.spring.annotation.UIScope;
 import com.vaadin.ui.AbstractSelect.ItemCaptionMode;
 import com.vaadin.ui.Button;
@@ -85,8 +90,12 @@ import com.vaadin.ui.VerticalLayout;
 @SuppressWarnings("serial")
 public class LongTermContractDetailView extends CustomComponent {
 	private LongTermContract longTermContract;
+	private LongTermContractAmend amendContract;
+	
 	@Autowired
 	private LongTermContractService longTermContractService;
+	@Autowired
+	private LongTermContractAmendService longTermContractAmendService;
 	@Autowired
 	private LongTermContractCommodityService longTermContractCommodityService;
 	@Autowired
@@ -145,15 +154,16 @@ public class LongTermContractDetailView extends CustomComponent {
 	private Label regardAsLabel;
 	private Label counterpartyRefLabel;
 	private Label additionalRemarksLabel;
+	
+	private Button submit = new Button();
+	private Button cancel = new Button();
 
 	private Button editBtn = new Button();
 	private Button postBtn = new Button();
-	private Button submitBtn = new Button();
 	private Button cancelBtn = new Button();
 	private Button deleteBtn = new Button();
 	private Button cancelPost = new Button();
 	private Button amendBtn = new Button();
-	private Button amendSubmitBtn = new Button();
 	private Button amendCancelBtn = new Button();
 	private Button amendPostBtn = new Button();
 
@@ -199,9 +209,14 @@ public class LongTermContractDetailView extends CustomComponent {
 			buildEditBtn();
 			updateData();
 		});
+		
+		cancel.addClickListener(e -> {
+			initDate(longTermContract);
+		});
+		
 		// 保存意向主项信息
-		submitBtn.addClickListener(e -> {
-			submitBtn.setEnabled(false);
+		submit.addClickListener(e -> {
+			submit.setEnabled(false);
 
 			try {
 				intBuBox.validate();
@@ -225,13 +240,11 @@ public class LongTermContractDetailView extends CustomComponent {
 				regardAsBox.setValidationVisible(true);
 				additionalRemarksTxt.setValidationVisible(true);
 
-				submitBtn.setEnabled(true);
+				submit.setEnabled(true);
 			}
 
 			submit();
-			buildInfo();
-			buildBtn();
-			refreshData();
+			initDate(longTermContract);
 		});
 
 		cancelBtn.addClickListener(e -> {
@@ -276,8 +289,7 @@ public class LongTermContractDetailView extends CustomComponent {
 			
 			UI.getCurrent().getNavigator().navigateTo(LongTermContractView.LONGTERMCONTRACT_VIEW);
 			LongTermContractView view = (LongTermContractView) UI.getCurrent().getNavigator().getCurrentView();
-			view.refresh();
-
+			view.updateData(longTermContract.getStatus());
 		});
 
 		cancelPost.addClickListener(e -> {
@@ -293,45 +305,7 @@ public class LongTermContractDetailView extends CustomComponent {
 		});
 		
 		amendBtn.addClickListener(e -> {
-			editInfo();
-			buildEditBtn();
-			updateData();
-		});
-		
-		amendSubmitBtn.addClickListener(e -> {
-			amendSubmitBtn.setEnabled(false);
-
-			try {
-				intBuBox.validate();
-				counterpartyBox.validate();
-				traderBox.validate();
-				brokerBox.validate();
-				contractDateField.validate();
-				contractExpiredDateField.validate();
-				quantityTxt.validate();
-				regardAsBox.validate();
-				additionalRemarksTxt.validate();
-			} catch (InvalidValueException invalidValueException) {
-				NotificationUtil.show(invalidValueException.getMessage());
-				intBuBox.setValidationVisible(true);
-				counterpartyBox.setValidationVisible(true);
-				traderBox.setValidationVisible(true);
-				brokerBox.setValidationVisible(true);
-				contractDateField.setValidationVisible(true);
-				contractExpiredDateField.setValidationVisible(true);
-				quantityTxt.setValidationVisible(true);
-				regardAsBox.setValidationVisible(true);
-				additionalRemarksTxt.setValidationVisible(true);
-
-				submitBtn.setEnabled(true);
-			}
-			
-			longTermContract.setStatus(ContractStatusEnum.getInstance().Long_Term_Amend.getStatus());
-
-			submit();
-			buildInfo();
-			buildBtn();
-			refreshData();
+			ContactAmendMessagBox();
 		});
 		
 		amendCancelBtn.addClickListener(e -> {
@@ -376,8 +350,7 @@ public class LongTermContractDetailView extends CustomComponent {
 
 			UI.getCurrent().getNavigator().navigateTo(LongTermContractView.LONGTERMCONTRACT_VIEW);
 			LongTermContractView view = (LongTermContractView) UI.getCurrent().getNavigator().getCurrentView();
-			view.refresh();
-
+			view.updateData(longTermContract.getStatus());
 		});
 	}
 	
@@ -395,8 +368,43 @@ public class LongTermContractDetailView extends CustomComponent {
 			
 			UI.getCurrent().getNavigator().navigateTo(LongTermContractView.LONGTERMCONTRACT_VIEW);
 			LongTermContractView view = (LongTermContractView) UI.getCurrent().getNavigator().getCurrentView();
-			view.refresh();
-
+			view.updateData(longTermContract.getStatus());
+		});
+		box.setNoBtnEvent(e -> {
+			box.close();
+		});
+		UI.getCurrent().addWindow(box);
+	}
+	
+	public void ContactAmendMessagBox() {
+		// 消息提示框
+		MessageBox box = new MessageBox();
+		box.setBtnConfirmIcon();
+		box.setInfo("Do You Want to Amend this Long Term Contract?");
+		box.setYesBtnEvent(e -> {
+			// 保存的提示确认框
+			box.close();
+			ContractStatus status = ContractStatusEnum.getInstance().Long_Term_Amend.getStatus();
+			LongTermContractAmend contractAmend = new LongTermContractAmend();
+			BeanUtils.copyProperties(longTermContract, contractAmend, "id");
+			contractAmend.setLongTermContract(longTermContract);
+			Integer version = longTermContractAmendService.findMaxVersion(longTermContract);
+			if (version == null) {
+				version = new Integer(1);
+			} else {
+				version = new Integer(version.intValue() + 1);
+			}
+			contractAmend.setVersion(version);
+			
+			longTermContractAmendService.save(contractAmend);
+			
+			longTermContract.setStatus(status);
+			
+			longTermContractService.save(longTermContract);
+			
+			editInfo();
+			buildEditBtn();
+			updateData();
 		});
 		box.setNoBtnEvent(e -> {
 			box.close();
@@ -412,14 +420,39 @@ public class LongTermContractDetailView extends CustomComponent {
 		box.setYesBtnEvent(e -> {
 			// 保存的提示确认框
 			box.close();
+			
+			List<Task> taskList = taskService.createTaskQuery().processVariableValueEquals("eventType", "LongTermContract")
+					.processVariableValueEquals("eventId", new Integer(longTermContract.getId()).toString()).list();
+			for (Task task : taskList) {
+				Map<String, String> processInsteanceVariables = new HashMap<>();
+				processInsteanceVariables.put("RejectedAction", "Delete");
+				taskService.setVariables(task.getId(), processInsteanceVariables);
+				taskService.setAssignee(task.getId(), getCurrentUser().getUserid());
+				taskService.complete(task.getId());
+			}
 
-			longTermContract.setStatus(ContractStatusEnum.getInstance().Long_Term_Amend_Cancel.getStatus());
+			ProcessDefinition processDefintition = repositoryService.createProcessDefinitionQuery()
+					.processDefinitionKey("LongTermContractAmend").latestVersion().singleResult();
+			if (taskList.size() == 0) {
+				Map<String, String> variables = new HashMap<String, String>();
+				variables.put("costCenter", longTermContract.getIntBu().getCostCenterCode());
+				variables.put("eventType", "LongTermContract");
+				variables.put("eventAction", "Delete");
+				variables.put("eventUser", getCurrentUser().getUserid());
+				variables.put("eventId", new Integer(longTermContract.getId()).toString());
+
+				ProcessInstance processInstance = formService.submitStartFormData(processDefintition.getId(),
+						variables);
+			}
+
+			LongTermContractAmend contractAmend = longTermContractAmendService.findLatestAmend(longTermContract.getId());
+			BeanUtils.copyProperties(contractAmend, longTermContract, "id", "longTermContract", "version");
+			
 			longTermContractService.save(longTermContract);
 			
 			UI.getCurrent().getNavigator().navigateTo(LongTermContractView.LONGTERMCONTRACT_VIEW);
 			LongTermContractView view = (LongTermContractView) UI.getCurrent().getNavigator().getCurrentView();
-			view.refresh();
-
+			view.updateData(longTermContract.getStatus());
 		});
 		box.setNoBtnEvent(e -> {
 			box.close();
@@ -455,7 +488,7 @@ public class LongTermContractDetailView extends CustomComponent {
 
 				UI.getCurrent().getNavigator().navigateTo(LongTermContractView.LONGTERMCONTRACT_VIEW);
 				LongTermContractView view = (LongTermContractView) UI.getCurrent().getNavigator().getCurrentView();
-				view.refresh();
+				view.updateData(longTermContract.getStatus());
 			} else {
 				NotificationUtil.error("Team Leader has approval this contract. Can't cancel the approval loop.");
 			}
@@ -511,9 +544,13 @@ public class LongTermContractDetailView extends CustomComponent {
 		deleteBtn = new Button(StringConstants.DELETE);
 		deleteBtn.addStyleName("erp-btn erp-primary");
 
-		// 提交
-		submitBtn = new Button(StringConstants.SUBMIT);
-		submitBtn.addStyleName("erp-btn erp-primary");
+		// 提交编辑
+		submit = new Button(StringConstants.SAVE);
+		submit.addStyleName("erp-btn erp-dark");
+
+		// 取消编辑
+		cancel = new Button(StringConstants.CANCEL);
+		cancel.addStyleName("erp-btn erp-secondary");
 
 		// 取消
 		cancelBtn = new Button(StringConstants.Cancel);
@@ -530,10 +567,6 @@ public class LongTermContractDetailView extends CustomComponent {
 		// Amend
 		amendBtn = new Button(StringConstants.Amend);
 		amendBtn.addStyleName("erp-btn erp-primary");
-		
-		// Amend 提交
-		amendSubmitBtn = new Button(StringConstants.SUBMIT);
-		amendSubmitBtn.addStyleName("erp-btn erp-primary");
 		
 		// Amend 取消
 		amendCancelBtn = new Button(StringConstants.Amend_Cancel);
@@ -582,11 +615,11 @@ public class LongTermContractDetailView extends CustomComponent {
 		counterpartyBox.addValueChangeListener(e -> {
 			try {
 				counterpartyBox.validate();
-				submitBtn.setEnabled(true);
+				submit.setEnabled(true);
 			} catch (InvalidValueException invalidValueException) {
 				NotificationUtil.show(invalidValueException.getMessage());
 				counterpartyBox.setValidationVisible(true);
-				submitBtn.setEnabled(false);
+				submit.setEnabled(false);
 			}
 		});
 
@@ -607,11 +640,11 @@ public class LongTermContractDetailView extends CustomComponent {
 		brokerBox.addValueChangeListener(e -> {
 			try {
 				brokerBox.validate();
-				submitBtn.setEnabled(true);
+				submit.setEnabled(true);
 			} catch (InvalidValueException invalidValueException) {
 				NotificationUtil.show(invalidValueException.getMessage());
 				brokerBox.setValidationVisible(true);
-				submitBtn.setEnabled(false);
+				submit.setEnabled(false);
 			}
 		});
 
@@ -632,11 +665,11 @@ public class LongTermContractDetailView extends CustomComponent {
 		regardAsBox.addValueChangeListener(e -> {
 			try {
 				regardAsBox.validate();
-				submitBtn.setEnabled(true);
+				submit.setEnabled(true);
 			} catch (InvalidValueException invalidValueException) {
 				NotificationUtil.show(invalidValueException.getMessage());
 				regardAsBox.setValidationVisible(true);
-				submitBtn.setEnabled(false);
+				submit.setEnabled(false);
 			}
 		});
 
@@ -698,11 +731,11 @@ public class LongTermContractDetailView extends CustomComponent {
 		traderBox.addValueChangeListener(e -> {
 			try {
 				traderBox.validate();
-				submitBtn.setEnabled(true);
+				submit.setEnabled(true);
 			} catch (InvalidValueException invalidValueException) {
 				NotificationUtil.show(invalidValueException.getMessage());
 				traderBox.setValidationVisible(true);
-				submitBtn.setEnabled(false);
+				submit.setEnabled(false);
 			}
 
 			intBuContainer.removeAllItems();
@@ -766,11 +799,11 @@ public class LongTermContractDetailView extends CustomComponent {
 		intBuBox.addValueChangeListener(e -> {
 			try {
 				intBuBox.validate();
-				submitBtn.setEnabled(true);
+				submit.setEnabled(true);
 			} catch (InvalidValueException invalidValueException) {
 				NotificationUtil.show(invalidValueException.getMessage());
 				intBuBox.setValidationVisible(true);
-				submitBtn.setEnabled(false);
+				submit.setEnabled(false);
 			}
 		});
 
@@ -787,11 +820,11 @@ public class LongTermContractDetailView extends CustomComponent {
 		contractDateField.addValueChangeListener(e -> {
 			try {
 				contractDateField.validate();
-				submitBtn.setEnabled(true);
+				submit.setEnabled(true);
 			} catch (InvalidValueException invalidValueException) {
 				NotificationUtil.show(invalidValueException.getMessage());
 				contractDateField.setValidationVisible(true);
-				submitBtn.setEnabled(false);
+				submit.setEnabled(false);
 			}
 		});
 
@@ -808,11 +841,11 @@ public class LongTermContractDetailView extends CustomComponent {
 		contractExpiredDateField.addValueChangeListener(e -> {
 			try {
 				contractExpiredDateField.validate();
-				submitBtn.setEnabled(true);
+				submit.setEnabled(true);
 			} catch (InvalidValueException invalidValueException) {
 				NotificationUtil.show(invalidValueException.getMessage());
 				contractExpiredDateField.setValidationVisible(true);
-				submitBtn.setEnabled(false);
+				submit.setEnabled(false);
 			}
 		});
 
@@ -835,11 +868,11 @@ public class LongTermContractDetailView extends CustomComponent {
 		quantityTxt.addValueChangeListener(e -> {
 			try {
 				quantityTxt.validate();
-				submitBtn.setEnabled(true);
+				submit.setEnabled(true);
 			} catch (InvalidValueException invalidValueException) {
 				NotificationUtil.show(invalidValueException.getMessage());
 				quantityTxt.setValidationVisible(true);
-				submitBtn.setEnabled(false);
+				submit.setEnabled(false);
 			}
 		});
 
@@ -863,11 +896,11 @@ public class LongTermContractDetailView extends CustomComponent {
 		quantityUnitBox.addValueChangeListener(e -> {
 			try {
 				quantityUnitBox.validate();
-				submitBtn.setEnabled(true);
+				submit.setEnabled(true);
 			} catch (InvalidValueException invalidValueException) {
 				NotificationUtil.show(invalidValueException.getMessage());
 				quantityUnitBox.setValidationVisible(true);
-				submitBtn.setEnabled(false);
+				submit.setEnabled(false);
 			}
 		});
 
@@ -882,11 +915,11 @@ public class LongTermContractDetailView extends CustomComponent {
 		additionalRemarksTxt.addValueChangeListener(e -> {
 			try {
 				additionalRemarksTxt.validate();
-				submitBtn.setEnabled(true);
+				submit.setEnabled(true);
 			} catch (InvalidValueException invalidValueException) {
 				NotificationUtil.show(invalidValueException.getMessage());
 				additionalRemarksTxt.setValidationVisible(true);
-				submitBtn.setEnabled(false);
+				submit.setEnabled(false);
 			}
 		});
 
@@ -929,28 +962,8 @@ public class LongTermContractDetailView extends CustomComponent {
 	public void buildEditBtn() {
 		infoPanel.removeAllHeaderComponents();
 		
-		Set<Integer> set = new HashSet<>();
-		set.add(ContractStatusEnum.getInstance().Long_Term_Draft.getId());
-		set.add(ContractStatusEnum.getInstance().Long_Term_Rejected.getId());
-		
-		if (longTermContract.getStatus() == null) {
-			
-		} else {
-			int status = longTermContract.getStatus().getId().intValue();
-			if (status == ContractStatusEnum.getInstance().Long_Term_Draft.getId()) {
-
-				infoPanel.addHeaderBtns(cancelBtn);
-				infoPanel.addHeaderBtns(submitBtn);
-			} else if (status == ContractStatusEnum.getInstance().Long_Term_Confirm.getId()) {
-				infoPanel.addHeaderBtns(amendCancelBtn);
-				submitBtn.setEnabled(true);
-				infoPanel.addHeaderBtns(amendSubmitBtn);
-			}  else if (status == ContractStatusEnum.getInstance().Long_Term_Amend.getId()) {
-				infoPanel.addHeaderBtns(amendCancelBtn);
-				submitBtn.setEnabled(true);
-				infoPanel.addHeaderBtns(amendSubmitBtn);
-			}
-		}
+		infoPanel.addHeaderBtns(cancel);
+		infoPanel.addHeaderBtns(submit);
 	}
 
 	// 显示主项信息Label界面的创建
@@ -965,6 +978,7 @@ public class LongTermContractDetailView extends CustomComponent {
 		ltContractRef.addStyleName("erp-control-label");
 		ltContractRefLabel = new Label();
 		ltContractRefLabel.addStyleName("erp-form-control");
+		ltContractRefLabel.setContentMode(ContentMode.HTML);
 
 		// 状态
 		Label status = new Label(StringConstants.STATUS);
@@ -977,70 +991,82 @@ public class LongTermContractDetailView extends CustomComponent {
 		counterparty.addStyleName("erp-control-label");
 		counterpartyLabel = new Label();
 		counterpartyLabel.addStyleName("erp-form-control");
+		counterpartyLabel.setContentMode(ContentMode.HTML);
 
 		// 中介方
 		Label broker = new Label(StringConstants.LongTermContract_broker);
 		broker.addStyleName("erp-control-label");
 		brokerLabel = new Label();
 		brokerLabel.addStyleName("erp-form-control");
+		brokerLabel.setContentMode(ContentMode.HTML);
 
 		// 实际买家/等同效力方
 		Label regardAs = new Label(StringConstants.LongTermContract_regardAs);
 		regardAs.addStyleName("erp-control-label");
 		regardAsLabel = new Label();
 		regardAsLabel.addStyleName("erp-form-control");
+		regardAsLabel.setContentMode(ContentMode.HTML);
 
 		// Counterparty Ref.
 		Label counterpartyRef = new Label(StringConstants.COUNTERPARY_REF);
 		counterpartyRef.addStyleName("erp-control-label");
 		counterpartyRefLabel = new Label();
 		counterpartyRefLabel.addStyleName("erp-form-control");
+		counterpartyRefLabel.setContentMode(ContentMode.HTML);
 
 		// 交易员
 		Label trader = new Label(StringConstants.Trader);
 		trader.addStyleName("erp-control-label");
 		traderLabel = new Label();
 		traderLabel.addStyleName("erp-form-control");
+		traderLabel.setContentMode(ContentMode.HTML);
 
 		Label intBu = new Label(StringConstants.Int_BU);
 		intBu.addStyleName("erp-control-label");
 		intBuLabel = new Label();
 		intBuLabel.addStyleName("erp-form-control");
+		intBuLabel.setContentMode(ContentMode.HTML);
 
 		// 合同签署日
 		Label contractDate = new Label(StringConstants.LongTermContract_Date);
 		contractDate.addStyleName("erp-control-label");
 		contractDateLabel = new Label();
 		contractDateLabel.addStyleName("erp-form-control");
+		contractDateLabel.setContentMode(ContentMode.HTML);
 
 		// 合同有效期
 		Label contractExpiredDate = new Label(StringConstants.LongTermContractExpired_Date);
 		contractExpiredDate.addStyleName("erp-control-label");
 		contractExpiredDateLabel = new Label();
 		contractExpiredDateLabel.addStyleName("erp-form-control");
+		contractExpiredDateLabel.setContentMode(ContentMode.HTML);
 
 		// 操作员
 		Label operator = new Label(StringConstants.OPERATION_USER);
 		operator.addStyleName("erp-control-label");
 		operatorLabel = new Label();
 		operatorLabel.addStyleName("erp-form-control");
+		operatorLabel.setContentMode(ContentMode.HTML);
 
 		// 长协重量
 		Label quantity = new Label(StringConstants.QUANTITY);
 		quantity.addStyleName("erp-control-label");
 		quantityLabel = new Label();
 		quantityLabel.addStyleName("erp-form-control");
+		quantityLabel.setContentMode(ContentMode.HTML);
 
 		// 重量单位
 		Label quantityUnit = new Label(StringConstants.Unit);
 		quantityUnit.addStyleName("erp-control-label");
 		quantityUnitLabel = new Label();
 		quantityUnitLabel.addStyleName("erp-form-control");
+		quantityUnitLabel.setContentMode(ContentMode.HTML);
 
 		Label additionalRemarks = new Label("Additional Remarks");
 		additionalRemarks.addStyleName("erp-control-label");
 		additionalRemarksLabel = new Label();
 		additionalRemarksLabel.addStyleName("erp-form-control");
+		additionalRemarksLabel.setContentMode(ContentMode.HTML);
 
 		infoGrid.addComponent(ltContractRef, 0, 0);
 		infoGrid.addComponent(ltContractRefLabel, 1, 0, 3, 0);
@@ -1116,6 +1142,16 @@ public class LongTermContractDetailView extends CustomComponent {
 
 	public void initDate(LongTermContract longTermContract) {
 		this.longTermContract = longTermContract;
+		this.amendContract = null;
+		
+		Set<Integer> set = new HashSet<>();
+		set.add( ContractStatusEnum.getInstance().Long_Term_Amend.getId());
+		set.add( ContractStatusEnum.getInstance().Long_Term_Amend_Posted.getId());
+		set.add( ContractStatusEnum.getInstance().Long_Term_Amend_Rejected.getId());
+		
+		if (longTermContract.getStatus() != null && set.contains(longTermContract.getStatus().getId())) {
+			amendContract = longTermContractAmendService.findLatestAmend(longTermContract.getId());
+		}
 
 		// 意向信息
 		buildInfo();
@@ -1131,31 +1167,126 @@ public class LongTermContractDetailView extends CustomComponent {
 
 	public void displayData() {
 		SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
+		
+		String txt = StringUtils.ObjectToString(longTermContract.getLtContractRef());
+		String amendTxt = "";
+		if (amendContract != null)
+			amendTxt = StringUtils.isTrimEmpty(amendContract.getLtContractRef()) ? " " : amendContract.getLtContractRef();
 
-		ltContractRefLabel.setValue(StringUtils.ObjectToString(longTermContract.getLtContractRef()));
+		ltContractRefLabel.setValue(getAmend(txt, amendTxt));
+		
+		txt = "";
 		if (longTermContract.getIntBu() != null)
-			intBuLabel.setValue(longTermContract.getIntBu().getName());
+			txt = longTermContract.getIntBu().getName();
+		amendTxt = "";
+		if (amendContract != null)
+			amendTxt = amendContract.getIntBu() == null ? "" : amendContract.getIntBu().getName();
+		
+		intBuLabel.setValue(getAmend(txt, amendTxt));
+		
+		txt = "";
 		if (longTermContract.getCounterparty() != null)
-			counterpartyLabel.setValue(longTermContract.getCounterparty().getCompanyCode());
+			txt = longTermContract.getCounterparty().getCompanyCode();
+		amendTxt = "";
+		if (amendContract != null)
+			amendTxt = amendContract.getCounterparty() == null ? " " : amendContract.getCounterparty().getCompanyCode();
+		
+		counterpartyLabel.setValue(getAmend(txt, amendTxt));
+		
 		if (longTermContract.getStatus() != null)
 			statusLabel.setValue(contractStatusService.findById(longTermContract.getStatus().getId()).getStatusName());
+		
+		txt = "";
 		if (longTermContract.getTrader() != null)
-			traderLabel.setValue(longTermContract.getTrader().getUserid());
+			txt = longTermContract.getTrader().getUserid();
+		amendTxt = "";
+		if (amendContract != null)
+			amendTxt = amendContract.getTrader() == null ? " " : amendContract.getTrader().getUserid();
+		
+		traderLabel.setValue(getAmend(txt, amendTxt));
+		
+		txt = "";
 		if (longTermContract.getOperator() != null)
-			operatorLabel.setValue(longTermContract.getOperator().getUserid());
+			txt = longTermContract.getOperator().getUserid();
+		amendTxt = "";
+		if (amendContract != null)
+			amendTxt = amendContract.getOperator() == null ? " " : amendContract.getOperator().getUserid();
+		
+		operatorLabel.setValue(getAmend(txt, amendTxt));
+		
+		txt = "";
 		if (longTermContract.getBroker() != null)
-			brokerLabel.setValue(longTermContract.getBroker().getCompanyCode());
+			txt = longTermContract.getBroker().getCompanyCode();
+		amendTxt = "";
+		if (amendContract != null)
+			amendTxt = amendContract.getBroker() == null ? " " : amendContract.getBroker().getCompanyCode();
+		
+		brokerLabel.setValue(getAmend(txt, amendTxt));
+		
+		txt = "";
 		if (longTermContract.getContractDate() != null)
-			contractDateLabel.setValue(sdf.format(longTermContract.getContractDate()));
+			txt = sdf.format(longTermContract.getContractDate());
+		amendTxt = "";
+		if (amendContract != null)
+			amendTxt = amendContract.getContractDate() == null ? " " : sdf.format(amendContract.getContractDate());
+		
+		contractDateLabel.setValue(getAmend(txt, amendTxt));
+		
+		txt = "";
 		if (longTermContract.getContractExpiredDate() != null)
-			contractExpiredDateLabel.setValue(sdf.format(longTermContract.getContractExpiredDate()));
-		quantityLabel.setValue(FormatUtil.formatBigDecimal(longTermContract.getQuantity()));
+			txt = sdf.format(longTermContract.getContractExpiredDate());
+		amendTxt = "";
+		if (amendContract != null)
+			amendTxt = amendContract.getContractExpiredDate() == null ? " " : sdf.format(amendContract.getContractExpiredDate());
+		
+		contractExpiredDateLabel.setValue(getAmend(txt, amendTxt));
+		
+		txt = FormatUtil.formatBigDecimal(longTermContract.getQuantity());
+		amendTxt = "";
+		if (amendContract != null)
+			amendTxt = amendContract.getQuantity() == null ? " " : FormatUtil.formatBigDecimal(amendContract.getQuantity());
+		
+		quantityLabel.setValue(getAmend(txt, amendTxt));
+		
+		txt = "";
 		if (longTermContract.getQuantityUnit() != null)
-			quantityUnitLabel.setValue(longTermContract.getQuantityUnit().getName());
+			txt = longTermContract.getQuantityUnit().getName();
+		amendTxt = "";
+		if (amendContract != null)
+			amendTxt = amendContract.getQuantityUnit() == null ? " " : amendContract.getQuantityUnit().getName();
+		
+		quantityUnitLabel.setValue(getAmend(txt, amendTxt));
+		
+		txt = "";
 		if (longTermContract.getRegardAs() != null)
-			regardAsLabel.setValue(longTermContract.getRegardAs().getCompanyCode());
-		counterpartyRefLabel.setValue(StringUtils.ObjectToString(longTermContract.getCounterpartyRef()));
-		additionalRemarksLabel.setValue(StringUtils.ObjectToString(longTermContract.getAdditionalRemarks()));
+			txt = longTermContract.getRegardAs().getCompanyCode();
+		amendTxt = "";
+		if (amendContract != null)
+			amendTxt = amendContract.getRegardAs() == null ? " " : amendContract.getRegardAs().getCompanyCode();
+		
+		regardAsLabel.setValue(getAmend(txt, amendTxt));
+		
+		txt =StringUtils.ObjectToString(longTermContract.getCounterpartyRef());
+		amendTxt = "";
+		if (amendContract != null)
+			amendTxt = StringUtils.isTrimEmpty(amendContract.getCounterpartyRef()) ? " " : amendContract.getCounterpartyRef();
+		
+		counterpartyRefLabel.setValue(getAmend(txt, amendTxt));
+		
+		txt =StringUtils.ObjectToString(longTermContract.getAdditionalRemarks());
+		amendTxt = "";
+		if (amendContract != null)
+			amendTxt = StringUtils.isTrimEmpty(amendContract.getAdditionalRemarks()) ? " " : amendContract.getAdditionalRemarks();
+		
+		additionalRemarksLabel.setValue(getAmend(txt, amendTxt));
+	}
+	
+	private String getAmend(String txt, String amendTxt) {
+		if (amendTxt != null && !amendTxt.equals("") && !amendTxt.equals(txt)) {
+			return "<span class=\"erp-txt-lineth erp-txt-red\">" + amendTxt + "</span>" + txt;
+		} else {
+			return txt;
+		}
 	}
 
 	// 编辑后信息的更新
@@ -1227,6 +1358,58 @@ public class LongTermContractDetailView extends CustomComponent {
 		longTermContract.setAdditionalRemarks(additionalRemarksTxt.getValue());
 
 		longTermContractService.save(longTermContract);
+	}
+	
+	// 主项中点击提交的方法
+	public void amendSubmit() {
+		if (counterpartyBox.getValue() != null)
+			longTermContract.setCounterparty((Company) counterpartyBox.getValue());
+
+		if (intBuBox.getValue() != null)
+			longTermContract.setIntBu((CompanyTeam) intBuBox.getValue());
+
+		if (traderBox.getValue() != null)
+			longTermContract.setTrader((User) traderBox.getValue());
+
+		if (brokerBox.getValue() != null)
+			longTermContract.setBroker((Company) brokerBox.getValue());
+
+		if (contractDateField.getValue() != null)
+			longTermContract.setContractDate(contractDateField.getValue());
+
+		if (contractExpiredDateField.getValue() != null)
+			longTermContract.setContractExpiredDate(contractExpiredDateField.getValue());
+
+		longTermContract.setQuantity(new BigDecimal(quantityTxt.getValue()));
+
+		if (quantityUnitBox.getValue() != null)
+			longTermContract.setQuantityUnit((Item) quantityUnitBox.getValue());
+
+		if (regardAsBox.getValue() != null)
+			longTermContract.setRegardAs((Company) regardAsBox.getValue());
+
+		longTermContract.setCounterpartyRef(counterpartyRefTxt.getValue());
+
+		longTermContract.setAdditionalRemarks(additionalRemarksTxt.getValue());
+
+		if (longTermContract.getStatus().getId() == ItemConstants.CONTRACT_STATUS_ContractAmend) {
+
+			LongTermContractAmend amend = new LongTermContractAmend();
+			BeanUtils.copyProperties(longTermContract, amend);
+			amend.setLongTermContract(longTermContract);
+			Integer version = longTermContractAmendService.findMaxVersion(longTermContract);
+			if(version == null){
+				version = new Integer(1);
+			} else {
+				version =new Integer(version.intValue() + 1);
+			}
+			amend.setVersion(version);
+			longTermContractAmendService.save(amend);
+
+		} else {
+
+			longTermContractService.save(longTermContract);
+		}
 	}
 
 	// 刷新商品信息
