@@ -115,7 +115,6 @@ public class LCService {
 		if (request.getCommodity() != null) {
 			sql += " and ref.commodity_id=" + request.getCommodity().getId();
 		}
-
 		return jdbcTemplate.query(sql, rowMappernew);
 	}
 
