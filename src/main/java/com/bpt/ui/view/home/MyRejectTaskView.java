@@ -22,6 +22,7 @@ import com.bpt.entity.Contract;
 import com.bpt.entity.ContractCost;
 import com.bpt.entity.Loi;
 import com.bpt.entity.LoiDetail;
+import com.bpt.entity.LongTermContract;
 import com.bpt.entity.ContractInvoice;
 import com.bpt.entity.ContractInvoiceDetail;
 import com.bpt.entity.ContractPayment;
@@ -48,6 +49,7 @@ import com.bpt.service.LCService;
 import com.bpt.service.LoiDetailService;
 import com.bpt.service.LoiService;
 import com.bpt.ui.component.ErpPagedFilterTable;
+import com.bpt.service.LongTermContractService;
 import com.bpt.ui.view.BaseView;
 import com.bpt.ui.view.activiti.TaskView;
 import com.bpt.ui.view.finance.LC.LCFinanceRefresh;
@@ -131,6 +133,9 @@ public class MyRejectTaskView extends CustomComponent implements BaseView, LCFin
 
 	private User user;
 
+	@Autowired
+	private LongTermContractService longTermContractService;
+
 	public MyRejectTaskView(@Autowired ApplicationContext context) {
 		setCaption(StringConstants.My_Reject_Task);
 		this.context = context;
@@ -154,6 +159,7 @@ public class MyRejectTaskView extends CustomComponent implements BaseView, LCFin
 		blTransferMappingService = context.getBean(BLTransferMappingService.class);
 		bLResourceMappingService = context.getBean(BLResourceMappingService.class);
 		loiDetailService = context.getBean(LoiDetailService.class);
+		longTermContractService = context.getBean(LongTermContractService.class);
 		init();
 	}
 
@@ -583,6 +589,11 @@ public class MyRejectTaskView extends CustomComponent implements BaseView, LCFin
 					vesselName = vessel.toString();
 				if (commidity.length() > 0)
 					commidityName = commidity.toString();
+			} else if (costType.equals("LongTermContract")) {
+				LongTermContract tmp = longTermContractService.findById(NumberUtils.parseInt(costId));
+				if (tmp != null) {
+					refNo = tmp.getLtContractRef();
+				}
 			}
 
 			taskRespond.setTaskRef(refNo);
