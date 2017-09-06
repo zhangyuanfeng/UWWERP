@@ -551,6 +551,9 @@ public class AddContractEventWindow extends Window {
 					contractShipmentEvent = contractShipmentEventService.saveForTransfer(contractShipmentEvent,
 							contractConfirmedTransfer, contractEventFileList);
 					
+					contract.setTraderId(contractConfirmedTransfer.getTrader());
+					contract.setProfitCenter(contractConfirmedTransfer.getProfitCenter());
+					
 					commitAfter();
 					
 					return ;
@@ -989,6 +992,11 @@ public class AddContractEventWindow extends Window {
 			// 刷新当前界面
 			view = (ContractDetail) UI.getCurrent().getNavigator().getCurrentView();
 			view.getContractDetailEventView().initDate(contract);
+			
+			if (eventType.getId() == ItemEnum.getInstance().CONTRACT_EVENT_INTERNAL_TRANSFER.getId()) {
+				view.getMainSheet().initDate(contract);
+			}
+			
 			break;
 		}
 
