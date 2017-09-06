@@ -14,6 +14,7 @@ import com.bpt.entity.DerivativeStockBalance;
 import com.bpt.entity.DerivativeStockBalanceDetail;
 import com.bpt.entity.DerivativeStockSettle;
 import com.bpt.entity.DerivativeTransaction;
+import com.bpt.entity.DerivativeTrust;
 import com.bpt.entity.DerivativeTrustDetail;
 import com.bpt.repository.DerivativeStockBalanceDetailRepository;
 import com.bpt.repository.DerivativeStockBalanceRepository;
@@ -28,6 +29,10 @@ public class DerivativeTrustDetailService {
 	
 	public DerivativeTrustDetail findLastTradeDateByTrust(Integer account){
 		return derivativeTrustDetailRepository.findLastTradeDateByTrust(account);
+	}
+	
+	public DerivativeTrustDetail findByTradeDateAndDerivativeTrust (Date tradeDate, DerivativeTrust derivativeTrust){
+		return derivativeTrustDetailRepository.findByTradeDateAndDerivativeTrust(tradeDate, derivativeTrust);
 	}
 	
 	public BigDecimal findSumManageFeeByTrust(Integer account){
@@ -47,5 +52,11 @@ public class DerivativeTrustDetailService {
 		return derivativeTrustDetailRepository.findByTradeDate(tradeDate);
 	}
 	
+	public List<DerivativeTrustDetail> findByDerivativeTrust(DerivativeTrust derivativeTrust){
+		return derivativeTrustDetailRepository.findByDerivativeTrust(derivativeTrust);
+	}
 	
+	public DerivativeTrustDetail save(DerivativeTrustDetail detail){
+		return derivativeTrustDetailRepository.save(detail);
+	}
 }

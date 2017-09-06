@@ -17,6 +17,7 @@ import com.bpt.interfaces.derivative.FutureGroupBalanceInterface;
 import com.bpt.interfaces.derivative.FutureTransactionInterface;
 import com.bpt.interfaces.derivative.StockInterface;
 import com.bpt.interfaces.derivative.TransactionInterface;
+import com.bpt.interfaces.derivative.TrustDetailInterface;
 import com.bpt.service.ContractresourceService;
 import com.bpt.service.DerivativeBalanceService;
 import com.bpt.service.DerivativeStockBalanceService;
@@ -70,6 +71,8 @@ public class DerivativeActionView extends CustomComponent implements BaseView {
 	private ContractresourceService contractresourceService;
 	@Autowired
 	private MarketValueListinerInterface marketValueListinerInterface;
+	@Autowired
+	private TrustDetailInterface trustDetailInterface;
 	
 	private final Logger logger = LoggerFactory.getLogger(DerivativeActionView.class);
 	
@@ -121,8 +124,11 @@ public class DerivativeActionView extends CustomComponent implements BaseView {
 			logger.info("FutureGroupBalanceInterface...end");
 			*/
 			
-			contractresourceService.resourceBalance();
+			//contractresourceService.resourceBalance();
 			
+			logger.info("ResourceBalance...start");
+			contractresourceService.resourceBalance();
+			logger.info("ResourceBalance...end");
 		});
 
 		setSizeFull();

@@ -44,4 +44,8 @@ public class DerivativeTrustService {
 	public DerivativeTrust findByDerivativeAccount(DerivativeAccount account){
 		return derivativeTrustRepository.findByDerivativeAccount(account);
 	}
+	
+	public DerivativeTrust findByTrustCode(String trustCode){
+		return derivativeTrustRepository.findByTrustCode(trustCode);
+	}
 }

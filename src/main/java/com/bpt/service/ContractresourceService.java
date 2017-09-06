@@ -53,6 +53,13 @@ import com.bpt.util.StringUtils;
 import com.bpt.util.calculate.ExpressionCalculateService;
 import com.constant.ItemConstants;
 
+import com.constant.ItemEnum;
+import com.constant.StringConstants;
+import com.vaadin.ui.Label;
+
+import fr.expression4j.basic.MathematicalElement;
+import fr.expression4j.factory.NumberFactory;
+
 @Service
 public class ContractresourceService {
 
@@ -278,11 +285,15 @@ public class ContractresourceService {
 		List<ContractStatus> activeStatusList = new ArrayList<>();
 		activeStatusList.addAll(contractStatusRepository.findByActiveResourceFlag("2"));
 		List<Contractresource> contractResourceList = contractresourceRepository.findActiveResource(activeStatusList);
-
-		for (Contractresource resource : contractResourceList) {
-			ContractResourcePriceForcast priceForcast = contractResourcePriceForcastRepository
-					.findByContractresource(resource);
-			if (priceForcast == null) {
+		
+		for(Contractresource resource:contractResourceList){
+			/*
+			if(resource.getId()!=386){
+				continue;
+			}
+			*/
+			ContractResourcePriceForcast priceForcast = contractResourcePriceForcastRepository.findByContractresource(resource);
+			if(priceForcast==null){
 				priceForcast = new ContractResourcePriceForcast();
 				priceForcast.setContractresource(resource);
 				priceForcast.setProPrice(new BigDecimal("0"));
@@ -304,6 +315,131 @@ public class ContractresourceService {
 							break;
 						}
 					}
+
+					if(mainPrice!=null){
+						ResourcePriceQp mainQP = null;
+						List<ResourcePriceQp> qpList = resourcePriceQpRepository.findByContractResourcePrice(mainPrice);
+						for(ResourcePriceQp qp:qpList){
+							if(qp.getPriceIndexNameId().getShip()==null){
+								mainQP = qp;
+								break;
+							}
+						}
+						if(mainQP!=null){
+							if (mainQP.getPeriodTypeId().getId() == ItemConstants.ITEM_QP_Date_Range){
+								priceForcast.setQpStart(mainQP.getStartDay());
+								priceForcast.setQpEnd(mainQP.getEndDay());
+								priceForcast.setQpEventDate(mainQP.getEndDay());
+							}else{
+								Date qpEventDate = getQPQPEventDate(mainQP);
+								if(qpEventDate!=null){
+									priceForcast.setQpEventDate(qpEventDate);
+								}else{
+									qpEventDate = getForcastQPEventDate(mainQP);
+								}
+								if(qpEventDate!=null){
+									Date startDay = null;
+									Date endDay = null;
+									if (mainQP.getPeriodTypeId().getId() == ItemConstants.ITEM_QP_Event_Month) {
+										GregorianCalendar gcLast = (GregorianCalendar) Calendar.getInstance();
+										gcLast.setTime(qpEventDate);
+										gcLast.add(Calendar.MONTH, 0);
+										gcLast.set(Calendar.DAY_OF_MONTH, 1);
+										startDay = gcLast.getTime();
+										gcLast.add(Calendar.MONTH, 1);
+										gcLast.add(Calendar.DATE, -1);
+										endDay = gcLast.getTime();
+									} else if (mainQP.getPeriodTypeId().getId() == ItemConstants.ITEM_QP_Event_MonthPlus1) {
+										GregorianCalendar gcLast = (GregorianCalendar) Calendar.getInstance();
+										gcLast.setTime(qpEventDate);
+										gcLast.add(Calendar.MONTH, 1);
+										gcLast.set(Calendar.DAY_OF_MONTH, 1);
+										startDay = gcLast.getTime();
+										gcLast.add(Calendar.MONTH, 1);
+										gcLast.add(Calendar.DATE, -1);
+										endDay = gcLast.getTime();
+									} else if (mainQP.getPeriodTypeId().getId() == ItemConstants.ITEM_QP_Event_MonthPlus2) {
+										GregorianCalendar gcLast = (GregorianCalendar) Calendar.getInstance();
+										gcLast.setTime(qpEventDate);
+										gcLast.add(Calendar.MONTH, 2);
+										gcLast.set(Calendar.DAY_OF_MONTH, 1);
+										startDay = gcLast.getTime();
+										gcLast.add(Calendar.MONTH, 1);
+										gcLast.add(Calendar.DATE, -1);
+										endDay = gcLast.getTime();
+									} else if (mainQP.getPeriodTypeId().getId() == ItemConstants.ITEM_QP_Event_MonthPlus3) {
+										GregorianCalendar gcLast = (GregorianCalendar) Calendar.getInstance();
+										gcLast.setTime(qpEventDate);
+										gcLast.add(Calendar.MONTH, 3);
+										gcLast.set(Calendar.DAY_OF_MONTH, 1);
+										startDay = gcLast.getTime();
+										gcLast.add(Calendar.MONTH, 1);
+										gcLast.add(Calendar.DATE, -1);
+										endDay = gcLast.getTime();
+									} else if (mainQP.getPeriodTypeId().getId() == ItemConstants.ITEM_QP_Event_MonthPlus4) {
+										GregorianCalendar gcLast = (GregorianCalendar) Calendar.getInstance();
+										gcLast.setTime(qpEventDate);
+										gcLast.add(Calendar.MONTH, 4);
+										gcLast.set(Calendar.DAY_OF_MONTH, 1);
+										startDay = gcLast.getTime();
+										gcLast.add(Calendar.MONTH, 1);
+										gcLast.add(Calendar.DATE, -1);
+										endDay = gcLast.getTime();
+									} else if (mainQP.getPeriodTypeId().getId() == ItemConstants.ITEM_QP_Continue_Index||
+											mainQP.getPeriodTypeId().getId() == ItemConstants.ITEM_QP_UnContinue_Index||
+											mainQP.getPeriodTypeId().getId() == ItemConstants.ITEM_QP_UnContinue_Period||
+											mainQP.getPeriodTypeId().getId() == ItemConstants.ITEM_QP_Continue_Period) {
+										GregorianCalendar gcLast = (GregorianCalendar) Calendar.getInstance();
+										gcLast.setTime(qpEventDate);
+										gcLast.add(Calendar.DATE, gcLast.get(Calendar.DATE) + mainQP.getDayBefore());
+										endDay = gcLast.getTime();
+										gcLast.setTime(qpEventDate);
+										gcLast.set(Calendar.DATE, gcLast.get(Calendar.DATE) -  mainQP.getDayBefore());
+										startDay = gcLast.getTime();
+									}else if (mainQP.getPeriodTypeId().getId() == ItemConstants.ITEM_QP_LAYCAN_BEFORE) {
+										GregorianCalendar gcLast = (GregorianCalendar) Calendar.getInstance();
+										gcLast.setTime(qpEventDate);
+										gcLast.set(Calendar.DATE, gcLast.get(Calendar.DATE) - mainQP.getDayBefore());
+										startDay = gcLast.getTime();
+										gcLast.setTime(qpEventDate);
+										gcLast.set(Calendar.DATE, gcLast.get(Calendar.DATE) - mainQP.getDayBefore() + 1);
+										endDay = gcLast.getTime();
+									}
+									priceForcast.setQpStart(startDay);
+									priceForcast.setQpEnd(endDay);
+								}
+							}
+						}
+					}
+			}
+				if(priceForcast.getQpEventDate()==null||priceForcast.getQpEnd().after(new Date())||priceForcast.getFinalPrice().equals(new BigDecimal("0"))){
+					totalValue = new BigDecimal("0");
+					priceValue = new BigDecimal("0");
+					
+					List<ContractShipmentEvent> loadevent = 
+							contractShipmentEventService.findByContractresourceAndEventId(resource, ItemEnum.getInstance().CONTRACT_EVENT_LOAD_QUALITY.getItem());
+					if(loadevent.size()>0){
+						countMKTPrice(resource,"|Load|",49);
+					}
+					else{
+						countMKTPrice(resource,"Contract Value",49);
+					}
+					priceForcast.setProPrice(totalValue);
+					priceForcast.setProUnitPrice(priceValue);
+					totalValue = new BigDecimal("0");
+					priceValue = new BigDecimal("0");
+					List<ContractShipmentEvent> disportevent = 
+							contractShipmentEventService.findByContractresourceAndEventId(resource, ItemEnum.getInstance().CONTRACT_EVENT_DISPORT_QUALITY.getItem());;
+					if(disportevent.size()>0){
+						countMKTPrice(resource,"|Disport|",50);
+					}else if(loadevent.size()>0){
+						countMKTPrice(resource,"|Load|",50);
+					}
+					else{
+						countMKTPrice(resource,"Contract Value",50);
+					}
+					priceForcast.setFinalPrice(totalValue);
+					priceForcast.setFinalUnitPrice(priceValue);
 				}
 				if (mainPrice != null) {
 					ResourcePriceQp mainQP = null;
@@ -638,11 +774,12 @@ public class ContractresourceService {
 						if (uomType.length() == 4) {
 							PriceIndex unitFeIndex = priceIndexRepository.findByComponentCode("Fe");
 							ResourceComponent unitFeComponent = null;
-							if (unitIndex != null)
+							if (unitFeIndex != null)
 								unitFeComponent = resourceComponentService
 										.findByContractresourceAndComponentNameAndPriceComponent(
-												crPrice.getContractResource(), unitComponent.getComponentValueStage(),
-												unitIndex);
+
+												crPrice.getContractResource(), unitComponent.getComponentValueStage(), unitFeIndex);
+
 							if (unitFeComponent != null && unitFeComponent.getValue() != null) {
 								unit = unitFeComponent.getValue();
 							}

@@ -39,13 +39,13 @@ public class BalanceInterface {
     private DerivativeBalanceService derivativeBalanceService;
     
     public void readData(String path) {
-        File dir = new File(path);
-        if (!dir.exists() || !dir.isDirectory()) {
-            throw new ERPException(path + " 非有效路径.");
-        }
-        
-        SimpleDateFormat format = new SimpleDateFormat("yyyyMMdd");
-        String date = format.format(new Date());
+		SimpleDateFormat format = new SimpleDateFormat("yyyyMMdd");
+		String date = format.format(new Date());
+		
+		File dir = new File(path+ "\\" + date);
+		if (!dir.exists() || !dir.isDirectory()) {
+			throw new ERPException(path+ "\\" + date + " 非有效路径.");
+		}
                 
         Map<String, DerivativeAccount> dirMap = new HashMap<>();
         
@@ -53,15 +53,15 @@ public class BalanceInterface {
         dir.listFiles(new FileFilter() {
             public boolean accept(File file) {
                 if (file.isDirectory()) {
-                    File dirNext = new File(path + "\\" + file.getName() + "\\" + date);
-                    if  (!dirNext.exists() || !dirNext.isDirectory())
-                        return false;
-                    
-                    DerivativeAccount account = derivativeAccountService.findByName(file.getName());
-                    if (account == null)
-                        return false;
-                    
-                    dirMap.put(file.getName() + "\\" + date, account);
+					File dirNext = new File(path + "\\" + date + "\\" + file.getName());
+					if  (!dirNext.exists() || !dirNext.isDirectory())
+						return false;
+					
+					DerivativeAccount account = derivativeAccountService.findByName(file.getName());
+					if (account == null)
+						return false;
+					
+					dirMap.put(date + "\\" + file.getName(), account);
                     return true;
                 }
                 return false;

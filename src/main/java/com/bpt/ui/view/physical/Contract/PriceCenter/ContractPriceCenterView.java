@@ -11,6 +11,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
 
+import javax.annotation.PostConstruct;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 import org.springframework.context.annotation.Scope;
@@ -20,6 +22,7 @@ import org.springframework.util.ObjectUtils;
 import com.bpt.entity.BLDDMapping;
 import com.bpt.entity.Contract;
 import com.bpt.entity.ContractResourcePrice;
+import com.bpt.entity.ContractResourcePriceForcast;
 import com.bpt.entity.ContractShipmentEvent;
 import com.bpt.entity.Contractresource;
 import com.bpt.entity.Item;
@@ -34,6 +37,7 @@ import com.bpt.service.BLMappingService;
 import com.bpt.service.BLResourceMappingService;
 import com.bpt.service.ContractPaymentDetailService;
 import com.bpt.service.ContractShipmentEventService;
+import com.bpt.service.ContractresourcePriceForecastService;
 import com.bpt.service.ContractresourcePriceService;
 import com.bpt.service.ContractresourceService;
 import com.bpt.service.ItemService;
@@ -70,70 +74,50 @@ import com.vaadin.ui.Window.CloseListener;
 @Component
 @Scope("prototype")
 public class ContractPriceCenterView extends CustomComponent {
-
+	@Autowired
 	private ApplicationContext context;
-
 	private Contract contract;
-
+	@Autowired
 	private ContractresourceService contractresourceService;
-
+	@Autowired
 	private ContractShipmentEventService contractShipmentEventService;
-
+	@Autowired
 	private ResourceComponentService resourceComponentService;
-
+	@Autowired
 	private PriceIndexService priceComponentService;
-
+	@Autowired
 	private ContractresourcePriceService contractresourcePriceService;
-
+	@Autowired
 	private ExpressionCalculateService expressionCalculateService;
-
+	@Autowired
 	private BLResourceMappingService blResourceMappingService;
-
+	@Autowired
 	private ItemService itemService;
-
+	@Autowired
 	private LCResourceService lcResourceService;
-
+	@Autowired
 	private ResourcePriceQPService resourcePriceQPService;
-
+	@Autowired
 	private BLDDMappingService blDDMappingService;
-
+	@Autowired
 	private BLMappingService blMappingService;
-
+	@Autowired
 	private ContractPaymentDetailService contractPaymentDetailService;
+	@Autowired
+	private ContractresourcePriceForecastService contractResourcePriceForecastservice;
 
 	// 涓诲竷灞€
 	private VerticalLayout mainLayout;
+	
+	@PostConstruct
+	private void init() {
+		initUI();
+	}
 
-	public ContractPriceCenterView(@Autowired ApplicationContext context) {
-		this.context = context;
-		contract = new Contract();
-
-		contractresourceService = context.getBean(ContractresourceService.class);
-
-		contractShipmentEventService = context.getBean(ContractShipmentEventService.class);
-
-		priceComponentService = context.getBean(PriceIndexService.class);
-
-		resourceComponentService = context.getBean(ResourceComponentService.class);
-
-		contractresourcePriceService = context.getBean(ContractresourcePriceService.class);
-
-		expressionCalculateService = context.getBean(ExpressionCalculateService.class);
-
-		blResourceMappingService = context.getBean(BLResourceMappingService.class);
-
-		itemService = context.getBean(ItemService.class);
-
-		lcResourceService = context.getBean(LCResourceService.class);
-
-		resourcePriceQPService = context.getBean(ResourcePriceQPService.class);
-
-		blDDMappingService = context.getBean(BLDDMappingService.class);
-
-		blMappingService = context.getBean(BLMappingService.class);
-
-		contractPaymentDetailService = context.getBean(ContractPaymentDetailService.class);
-
+	public ContractPriceCenterView() {
+	}
+	
+	private void initUI(){
 		setCaption(StringConstants.Price_Center);
 		setSizeFull();
 
@@ -145,9 +129,8 @@ public class ContractPriceCenterView extends CustomComponent {
 		setCompositionRoot(mainLayout);
 	}
 
-	@SuppressWarnings("unchecked")
 	public void initDate(Contract contract, Boolean edit) {
-
+		System.out.println("Start Init");
 		this.contract = contract;
 
 		mainLayout.removeAllComponents();
@@ -180,8 +163,6 @@ public class ContractPriceCenterView extends CustomComponent {
 		forecasPriceTable.setColumnHeader("resource", StringConstants.Resource_Id);
 		forecasPriceTable.setColumnHeader("proUnit", StringConstants.Provisional_Unit);
 		forecasPriceTable.setColumnHeader("proTotal", StringConstants.Provisional_Total);
-		forecasPriceTable.setColumnHeader("MKTUnit", StringConstants.MKT_Unit);
-		forecasPriceTable.setColumnHeader("MKTTotal", StringConstants.MKT_Total);
 		forecasPriceTable.setColumnHeader("MTDUnit", StringConstants.MTD_Unit);
 		forecasPriceTable.setColumnHeader("MTDTotal", StringConstants.MTD_Total);
 		forecasPriceTable.setColumnHeader("finalUnit", StringConstants.Final_Unit);
@@ -191,8 +172,6 @@ public class ContractPriceCenterView extends CustomComponent {
 		forecasPriceTable.addContainerProperty("resource", Label.class, null);
 		forecasPriceTable.addContainerProperty("proUnit", Label.class, null);
 		forecasPriceTable.addContainerProperty("proTotal", Label.class, null);
-		forecasPriceTable.addContainerProperty("MKTUnit", Label.class, null);
-		forecasPriceTable.addContainerProperty("MKTTotal", Label.class, null);
 		forecasPriceTable.addContainerProperty("MTDUnit", Label.class, null);
 		forecasPriceTable.addContainerProperty("MTDTotal", Label.class, null);
 		forecasPriceTable.addContainerProperty("finalUnit", Label.class, null);
@@ -201,7 +180,6 @@ public class ContractPriceCenterView extends CustomComponent {
 		// 定义四个变量来汇总相关的数值
 		String currencyName = "";
 		BigDecimal provisionalSum = new BigDecimal("0.00");
-		BigDecimal marketSum = new BigDecimal("0.00");
 		BigDecimal mtdSum = new BigDecimal("0.00");
 		BigDecimal finalSum = new BigDecimal("0.00");
 
@@ -291,7 +269,7 @@ public class ContractPriceCenterView extends CustomComponent {
 		// 鏌ヨ鎵€鏈夎祫婧愮殑鎻愬崟
 		for (Contractresource resourceItem : resourceList) {
 			SimpleDateFormat sdf = new SimpleDateFormat("yyyyMMdd");
-
+			System.out.println("ResourceItem:"+resourceItem.getResourceRef());
 			// 鎵€鏈塁omponent鐨凲P鍖洪棿,鏈€鍚庣殑鏃堕棿
 			Date lastDate = resourcePriceQPService.findByContractResource(resourceItem);
 
@@ -305,7 +283,7 @@ public class ContractPriceCenterView extends CustomComponent {
 			List<Ladingbill> blList = blResourceMappingService.findBLByResource(resourceItem);
 
 			for (Ladingbill bl : blList) {
-				Object[] linesTypical = new Object[10];
+				Object[] linesTypical = new Object[8];
 				linesTypical[0] = new Label(bl.getBlRef());
 				linesTypical[1] = new Label(resourceItem.getResourceRef());
 
@@ -314,13 +292,20 @@ public class ContractPriceCenterView extends CustomComponent {
 
 				Label totalValue = new Label("0");
 				Label priceValue = new Label("0");
-
-				if (ComponentNamelist.size() >= 3) {
-					countPrice(resourceItem, ComponentNamelist.get(0).getComponentValueStage(), totalValue, priceValue,
-							ItemConstants.ITEM_PROVISIONAL_PRICE);
-				} else {
-					countPrice(resourceItem, "Contract Value", totalValue, priceValue,
-							ItemConstants.ITEM_PROVISIONAL_PRICE);
+				
+				ContractResourcePriceForcast priceForecast = contractResourcePriceForecastservice.findByContractresource(resourceItem);
+				
+				if(priceForecast!=null && priceForecast.getProUnitPrice().compareTo(new BigDecimal("0"))>0){
+					priceValue.setValue(NumberUtils.numberToMoneryString(priceForecast.getProUnitPrice(),true));
+					totalValue.setValue(NumberUtils.numberToMoneryString(priceForecast.getProUnitPrice().multiply(bl.getWeight()),true));
+				}else{
+					if (ComponentNamelist.size() >= 3) {
+						countPrice(resourceItem, ComponentNamelist.get(0).getComponentValueStage(), totalValue, priceValue,
+								ItemConstants.ITEM_PROVISIONAL_PRICE);
+					} else {
+						countPrice(resourceItem, "Contract Value", totalValue, priceValue,
+								ItemConstants.ITEM_PROVISIONAL_PRICE);
+					}
 				}
 				linesTypical[2] = priceValue;
 				linesTypical[3] = totalValue;
@@ -330,77 +315,45 @@ public class ContractPriceCenterView extends CustomComponent {
 				List<ContractShipmentEvent> resulteventList = contractShipmentEventService
 						.findByContractresourceAndEventId(resourceItem, actualResult);
 
-				Label MKTpriceValue = new Label("0");
-				Label MKTtotalValue = new Label("0");
-
-				if (resulteventList.size() > 0) {
-					List<ResourceComponent> resultlist = resourceComponentService
-							.findByContractresourceAndEventAndBlAndDisportDeclaration(resourceItem,
-									resulteventList.get(0), bl, null);
-					if (resultlist.size() >= 3) {
-						countMKTPrice(resourceItem, resultlist.get(0).getComponentValueStage(), MKTtotalValue,
-								MKTpriceValue, ItemConstants.ITEM_FINAL_PRICE);
-					} else {
-						List<ResourceComponent> bllist = resourceComponentService
-								.findByContractresourceAndEventAndBlAndDisportDeclaration(resourceItem, null, bl, null);
-						if (bllist.size() >= 3) {
-							countMKTPrice(resourceItem, bllist.get(0).getComponentValueStage(), MKTtotalValue,
-									MKTpriceValue, ItemConstants.ITEM_FINAL_PRICE);
-						} else {
-							countMKTPrice(resourceItem, "Contract Value", MKTtotalValue, MKTpriceValue,
-									ItemConstants.ITEM_FINAL_PRICE);
-						}
-					}
-				} else {
-					List<ResourceComponent> bllist = resourceComponentService
-							.findByContractresourceAndEventAndBlAndDisportDeclaration(resourceItem, null, bl, null);
-					if (bllist.size() >= 3) {
-						countMKTPrice(resourceItem, bllist.get(0).getComponentValueStage(), MKTtotalValue,
-								MKTpriceValue, ItemConstants.ITEM_FINAL_PRICE);
-					} else {
-						countMKTPrice(resourceItem, "Contract Value", MKTtotalValue, MKTpriceValue,
-								ItemConstants.ITEM_FINAL_PRICE);
-					}
-				}
-
-				linesTypical[4] = MKTpriceValue;
-				linesTypical[5] = MKTtotalValue;
-
 				Label MTDpriceValue = new Label("0");
 				Label MTDtotalValue = new Label("0");
 
-				if (resulteventList.size() > 0) {
-					List<ResourceComponent> resultlist = resourceComponentService
-							.findByContractresourceAndEventAndBlAndDisportDeclaration(resourceItem,
-									resulteventList.get(0), bl, null);
-					if (resultlist.size() >= 3) {
-						countPrice(resourceItem, resultlist.get(0).getComponentValueStage(), MTDtotalValue,
-								MTDpriceValue, ItemConstants.ITEM_FINAL_PRICE);
+				if(priceForecast!=null && priceForecast.getFinalUnitPrice().compareTo(new BigDecimal("0"))>0){
+					MTDpriceValue.setValue(NumberUtils.numberToMoneryString(priceForecast.getFinalUnitPrice(),true));
+					MTDtotalValue.setValue(NumberUtils.numberToMoneryString(priceForecast.getFinalUnitPrice().multiply(bl.getWeight()),true));
+				}else{
+					if (resulteventList.size() > 0) {
+						List<ResourceComponent> resultlist = resourceComponentService
+								.findByContractresourceAndEventAndBlAndDisportDeclaration(resourceItem,
+										resulteventList.get(0), bl, null);
+						if (resultlist.size() >= 3) {
+							countPrice(resourceItem, resultlist.get(0).getComponentValueStage(), MTDtotalValue,
+									MTDpriceValue, ItemConstants.ITEM_FINAL_PRICE);
+						} else {
+							List<ResourceComponent> bllist = resourceComponentService
+									.findByContractresourceAndEventAndBlAndDisportDeclaration(resourceItem, null, bl, null);
+							if (bllist.size() >= 3) {
+								countPrice(resourceItem, bllist.get(0).getComponentValueStage(), MTDtotalValue,
+										MTDpriceValue, ItemConstants.ITEM_FINAL_PRICE);
+							} else {
+								countPrice(resourceItem, "Contract Value", MTDtotalValue, MTDpriceValue,
+										ItemConstants.ITEM_FINAL_PRICE);
+							}
+						}
 					} else {
 						List<ResourceComponent> bllist = resourceComponentService
 								.findByContractresourceAndEventAndBlAndDisportDeclaration(resourceItem, null, bl, null);
 						if (bllist.size() >= 3) {
-							countPrice(resourceItem, bllist.get(0).getComponentValueStage(), MTDtotalValue,
-									MTDpriceValue, ItemConstants.ITEM_FINAL_PRICE);
+							countPrice(resourceItem, bllist.get(0).getComponentValueStage(), MTDtotalValue, MTDpriceValue,
+									ItemConstants.ITEM_FINAL_PRICE);
 						} else {
 							countPrice(resourceItem, "Contract Value", MTDtotalValue, MTDpriceValue,
 									ItemConstants.ITEM_FINAL_PRICE);
 						}
 					}
-				} else {
-					List<ResourceComponent> bllist = resourceComponentService
-							.findByContractresourceAndEventAndBlAndDisportDeclaration(resourceItem, null, bl, null);
-					if (bllist.size() >= 3) {
-						countPrice(resourceItem, bllist.get(0).getComponentValueStage(), MTDtotalValue, MTDpriceValue,
-								ItemConstants.ITEM_FINAL_PRICE);
-					} else {
-						countPrice(resourceItem, "Contract Value", MTDtotalValue, MTDpriceValue,
-								ItemConstants.ITEM_FINAL_PRICE);
-					}
 				}
-
-				linesTypical[6] = MTDpriceValue;
-				linesTypical[7] = MTDtotalValue;
+				linesTypical[4] = MTDpriceValue;
+				linesTypical[5] = MTDtotalValue;
 
 				String currency = resourceItem.getCurrency() == null ? "" : resourceItem.getCurrency().getName();
 				String priceUint = resourceItem.getPriceUint() == null ? ""
@@ -415,10 +368,11 @@ public class ContractPriceCenterView extends CustomComponent {
 					finaltotalValue.setValue(MTDtotalValue.getValue());
 				}
 
-				linesTypical[8] = finalpriceValue;
-				linesTypical[9] = finaltotalValue;
+				linesTypical[6] = finalpriceValue;
+				linesTypical[7] = finaltotalValue;
 
 				forecasPriceTable.addItem(linesTypical, new Integer(blindex));
+				System.out.println("TableSize："+forecasPriceTable.size());
 				blindex++;
 
 				String[] arr = StringUtils.trimSpaces(MTDtotalValue.getValue()).split("\\s+");
@@ -428,7 +382,6 @@ public class ContractPriceCenterView extends CustomComponent {
 
 				//
 				provisionalSum = provisionalSum.add(getValueFromLabel(resourceItem, totalValue));
-				marketSum = marketSum.add(getValueFromLabel(resourceItem, MKTtotalValue));
 				mtdSum = mtdSum.add(getValueFromLabel(resourceItem, MTDtotalValue));
 				finalSum = finalSum.add(getValueFromLabel(resourceItem, finaltotalValue));
 				currencyName = resourceItem.getCurrency().getName();
@@ -840,10 +793,10 @@ public class ContractPriceCenterView extends CustomComponent {
 
 		forecasPriceTable.setPageLength(forecasPriceTable.getItemIds().size());
 
+		
 		// 设置列脚的汇总值
 		forecasPriceTable.setColumnFooter("blRef", "SUM");
 		forecasPriceTable.setColumnFooter("proTotal", currencyName + " " + FormatUtil.formatBigDecimal(provisionalSum));
-		forecasPriceTable.setColumnFooter("MKTTotal", currencyName + " " + FormatUtil.formatBigDecimal(marketSum));
 		forecasPriceTable.setColumnFooter("MTDTotal", currencyName + " " + FormatUtil.formatBigDecimal(mtdSum));
 		forecasPriceTable.setColumnFooter("finalTotal", currencyName + " " + FormatUtil.formatBigDecimal(finalSum));
 

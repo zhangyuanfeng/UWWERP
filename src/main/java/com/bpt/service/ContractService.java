@@ -111,6 +111,7 @@ public class ContractService {
 	}
 
 	public String findOfferSequeue(Item contractRole,Date resourceMonth){
+		
 		String contract_ref = new String("P");
 		if(bptSettings.getOwnCompanyCode()!=null){
 			contract_ref = bptSettings.getOwnCompanyCode();
