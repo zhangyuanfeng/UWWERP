@@ -12,9 +12,10 @@ public class StringConstants {
 	public static final String PAST_DUE_COMPLETED = "Completed With Past Due";
 
 	public static final String LC_STATUS = "LC Status";
+	public static final String LC_DUE_DATE = "LC Due Date";
 	public static final String CIQ_STATUS = "CIQ Status";
-	
-	
+	public static final String CIQ_DUE_DATE = "CIQ Due Date";
+
 	public static final String LOAD_PORT_SPEC_FE = "Loadport Spec Fe";
 	public static final String CONTRACT_OPERATOR = "Contract Operator";
 	public static final String NOTICE_OPERATOR = "Notice Operator";
@@ -1541,8 +1542,7 @@ public class StringConstants {
 	// 每日股票交易记录
 	public static final String Transaction_File_Name = "当日成交";
 	public static final String Transaction_Hong_Kong = "港股";
-	
-	
+
 	public static final String Transaction_Future = "成交记录";
 	public static final String Transaction_Future_Group = "成交统计";
 	public static final String Transaction_Future_Group_Update = "结算单";
@@ -1565,10 +1565,9 @@ public class StringConstants {
 
 	// long term contract
 	public static final String Amend_Post = "Amend Post";
-	
-	
-	public static final String Trust_Detail ="净值查询";
-	
-	public static final String  Load_Quality_Event = "Loading Quality";
-	public static final String  Disport_Quality_Event = "Disport Results";
+
+	public static final String Trust_Detail = "净值查询";
+
+	public static final String Load_Quality_Event = "Loading Quality";
+	public static final String Disport_Quality_Event = "Disport Results";
 }

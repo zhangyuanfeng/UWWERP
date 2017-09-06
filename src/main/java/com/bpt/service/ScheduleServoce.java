@@ -59,7 +59,7 @@ public class ScheduleServoce {
 	@Autowired
 	private TSISwapService tsiSwapTmpService;
 
-	@Scheduled(cron = "0 0 0 * * ?")
+	@Scheduled(cron = "0 18 18 * * ?")
 	public void contractRemind() throws Exception {
 
 		logger.info("ScheduleServoce...");
