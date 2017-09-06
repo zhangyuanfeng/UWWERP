@@ -130,7 +130,7 @@ public class LongTermContractView extends CustomComponent implements BaseView {
 		table = context.getBean(ErpPagedFilterTable.class, "27a1a241-8976-11e7-8868-005056be5fdf");
 		table.setSizeFull();
 		table.setFilterBarVisible(true);
-		//可以继承来扩展
+		// 可以继承来扩展
 		ErpFilterGenerator erpFilterGenerator = new ErpFilterGenerator();
 		erpFilterGenerator.setSelectFilterColumns("ltContractRef");
 		table.setFilterGenerator(erpFilterGenerator);
@@ -140,15 +140,14 @@ public class LongTermContractView extends CustomComponent implements BaseView {
 				if (event.isDoubleClick()) {
 					LongTermContractResponse contractRespond = (LongTermContractResponse) event.getItemId();
 					UI.getCurrent().getNavigator().navigateTo(LongTermContractDetail.LONGTERMCONTRACT_DETAIL);
-					LongTermContractDetail view = (LongTermContractDetail) UI.getCurrent().getNavigator().getCurrentView();
+					LongTermContractDetail view = (LongTermContractDetail) UI.getCurrent().getNavigator()
+							.getCurrentView();
 					view.initData(longTermContractService.findById(contractRespond.getLongTermContractId()));
 				}
 			}
 		});
 
 		container = new BeanItemContainer<LongTermContractResponse>(LongTermContractResponse.class);
-
-
 		table.setContainerDataSource(container);
 
 		table.setColumnHeader("ltContractRef", StringConstants.LongTermContract_ref);
@@ -165,7 +164,7 @@ public class LongTermContractView extends CustomComponent implements BaseView {
 		table.setColumnHeader("contractExpiredDate", StringConstants.LongTermContractExpired_Date);
 		table.setColumnHeader("operatorUser", StringConstants.OPERATION_USER);
 		table.setColumnHeader("contractCreateDate", StringConstants.LongTermContract_Date);
-		
+
 		table.addGeneratedColumn("ltContractRef", new ColumnGenerator() {
 			@Override
 			public Object generateCell(CustomTable source, Object itemId, Object columnId) {
@@ -176,7 +175,8 @@ public class LongTermContractView extends CustomComponent implements BaseView {
 				btnLayout.addComponent(btn);
 				btn.addClickListener(e -> {
 					UI.getCurrent().getNavigator().navigateTo(LongTermContractDetail.LONGTERMCONTRACT_DETAIL);
-					LongTermContractDetail view = (LongTermContractDetail) UI.getCurrent().getNavigator().getCurrentView();
+					LongTermContractDetail view = (LongTermContractDetail) UI.getCurrent().getNavigator()
+							.getCurrentView();
 					view.initData(longTermContractService.findById(contractRespond.getLongTermContractId()));
 				});
 
@@ -223,10 +223,9 @@ public class LongTermContractView extends CustomComponent implements BaseView {
 		table.setVisibleColumns("ltContractRef", "statusName", "counterparty", "brokerCompany", "regardAsCompany",
 				"counterpartyRef", "traderUser", "intBu", "quantity", "quantityUnit", "contractDate",
 				"contractExpiredDate", "operatorUser", "contractCreateDate");
-		updateData();
+		refresh();
 		return table;
 	}
-
 
 	public void deleteLongTermContract(LongTermContractResponse longTermContractResponse) {
 
@@ -273,7 +272,8 @@ public class LongTermContractView extends CustomComponent implements BaseView {
 		mainLayout.addComponent(status);
 		List<ContractStatus> contractStatusList = contractStatusService.findStatusName("Long Term");
 		for (ContractStatus contractStatus : contractStatusList) {
-			status.addItem(contractStatus.getStatusName().replace("Long Term", "").trim(), new SearchCommand(contractStatus)).setCheckable(true);
+			status.addItem(contractStatus.getStatusName().replace("Long Term", "").trim(),
+					new SearchCommand(contractStatus)).setCheckable(true);
 		}
 
 		// 按钮
@@ -312,19 +312,37 @@ public class LongTermContractView extends CustomComponent implements BaseView {
 				longTermContractRequest.setStatus(contractStatus);
 			}
 
-			updateData();
+			refresh();
 		}
 
 	}
 
-	private void updateData() {
-		container.removeAllItems();
-		container.addAll(longTermContractSearchService.findLongTermContractBySql(longTermContractRequest));
+	public void updateData(ContractStatus contractStatus) {
+		// 将被选中的菜单
+		MenuItem selectedItem = null;
+		List<MenuItem> items = status.getItems();
+		// 遍历菜单，设置默认状态，找出要被选择的菜单
+		for (MenuItem item : items) {
+			if (item.getText().equals(contractStatus.getStatusName().replace("Long Term", "").trim())) {
+				selectedItem = item;
+			}
+			item.setChecked(false);
+		}
+
+		if (contractStatus == null || contractStatus.getId().equals(longTermContractRequest.getStatus().getId())) {
+			selectedItem.setChecked(false);
+			longTermContractRequest.setStatus(null);
+		} else {
+			selectedItem.setChecked(true);
+			longTermContractRequest.setStatus(contractStatus);
+		}
+
+		refresh();
 	}
 
 	public void search(LongTermContractRequest longTermContractRequest) {
 		this.longTermContractRequest = longTermContractRequest;
-		updateData();
+		refresh();
 	}
 
 	@Override
