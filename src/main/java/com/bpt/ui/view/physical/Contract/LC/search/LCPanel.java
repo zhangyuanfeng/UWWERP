@@ -2,12 +2,7 @@ package com.bpt.ui.view.physical.Contract.LC.search;
 
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
-import java.util.HashSet;
 import java.util.List;
-import java.util.Set;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
-
 import javax.annotation.PostConstruct;
 
 import org.activiti.engine.HistoryService;
@@ -97,15 +92,6 @@ public class LCPanel extends CustomComponent {
 		container.addAll(lcResponses);
 	}
 
-	public void pageSort() {
-
-		table.setVisibleColumns("lxStatus", "resourceRef", "contractRef", "vesselMovement", "latestLCIssueDate", "lcNo",
-				"lcDate", "beneficiary", "counterCompanyCode", "commodity", "settlementTimes", "price", "quantity",
-				"amount", "issuingBank", "expiryDate", "dueDate", "documentsPresentationDate", "finaceOperater",
-				"group", "keyinDate", "updateDate", "action");
-
-	}
-
 	@PostConstruct
 	private void init() {
 		initUI();
@@ -162,34 +148,6 @@ public class LCPanel extends CustomComponent {
 		LCFilterGenerator lcFilterGenerator = new LCFilterGenerator();
 		lcFilterGenerator.setSelectFilterColumns("contractRef", "resourceRef");
 		table.setFilterGenerator(lcFilterGenerator);
-
-		table.addGeneratedColumn("resourceRef", new ColumnGenerator() {
-			@Override
-			public Object generateCell(CustomTable source, Object itemId, Object columnId) {
-				LCResponse lc = (LCResponse) itemId;
-				String resourceRef = lc.getResourceRef();
-				Matcher m = Pattern.compile("\\/").matcher(resourceRef);
-				return new Label(m.replaceAll("\\/ "));
-			}
-		});
-
-		table.addGeneratedColumn("vesselMovement", new ColumnGenerator() {
-			@Override
-			public Object generateCell(CustomTable source, Object itemId, Object columnId) {
-				LCResponse lc = (LCResponse) itemId;
-				String[] arr = lc.getVesselMovement().split("\\/");
-				StringBuffer vesselMovement = new StringBuffer();
-				if (arr.length > 0) {
-					Set<String> set = new HashSet<>();
-					for (int i = 0; i < arr.length; i++) {
-						if (!set.contains(arr[i])) {
-							vesselMovement.append(vesselMovement.length() == 0 ? "" : "/ ").append(arr[i]);
-						}
-					}
-				}
-				return new Label(vesselMovement.toString());
-			}
-		});
 
 		table.addGeneratedColumn("latestLCIssueDate", new ColumnGenerator() {
 			@Override
@@ -409,9 +367,10 @@ public class LCPanel extends CustomComponent {
 		table.setColumnHeader("updateDate", StringConstants.Update_Date);
 		table.setColumnHeader("action", StringConstants.ACTION);
 
-		table.setColumnWidth("vesselMovement", 230);
-
-		pageSort();
+		table.setVisibleColumns("lxStatus", "resourceRef", "contractRef", "vesselMovement", "latestLCIssueDate", "lcNo",
+				"lcDate", "beneficiary", "counterCompanyCode", "commodity", "settlementTimes", "price", "quantity",
+				"amount", "issuingBank", "expiryDate", "dueDate", "documentsPresentationDate", "finaceOperater",
+				"group", "keyinDate", "updateDate", "action");
 
 		return table;
 	}
