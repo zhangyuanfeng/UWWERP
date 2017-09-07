@@ -19,7 +19,11 @@ public class RemindTaskRespond {
 
 	private String lcStatus;
 
+	private Date lcDueDate;
+
 	private String ciqStatus;
+
+	private Date ciqDueDate;
 
 	public String getTaskId() {
 		return taskId;
@@ -83,6 +87,22 @@ public class RemindTaskRespond {
 
 	public void setTaskTime(Date taskTime) {
 		this.taskTime = taskTime;
+	}
+
+	public Date getLcDueDate() {
+		return lcDueDate;
+	}
+
+	public void setLcDueDate(Date lcDueDate) {
+		this.lcDueDate = lcDueDate;
+	}
+
+	public Date getCiqDueDate() {
+		return ciqDueDate;
+	}
+
+	public void setCiqDueDate(Date ciqDueDate) {
+		this.ciqDueDate = ciqDueDate;
 	}
 
 }

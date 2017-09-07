@@ -1,5 +1,6 @@
 package com.bpt.ui.view.home;
 
+import java.text.SimpleDateFormat;
 import java.util.List;
 import java.util.Vector;
 
@@ -102,8 +103,32 @@ public class MyRemindTaskView extends CustomComponent implements LCFinanceRefres
 		table.setColumnHeader("taskName", StringConstants.Task_Name);
 		table.setColumnHeader("taskRef", StringConstants.Task_Reference);
 		table.setColumnHeader("lcStatus", StringConstants.LC_STATUS);
+		table.setColumnHeader("lcDueDate", StringConstants.LC_DUE_DATE);
 		table.setColumnHeader("ciqStatus", StringConstants.CIQ_STATUS);
+		table.setColumnHeader("ciqDueDate", StringConstants.LC_DUE_DATE);
 		table.setColumnHeader("action", StringConstants.ACTION);
+
+		SimpleDateFormat dateFormat = new SimpleDateFormat("yyyy-MM-dd");
+
+		table.addGeneratedColumn("lcDueDate", new ColumnGenerator() {
+			@Override
+			public Object generateCell(CustomTable source, Object itemId, Object columnId) {
+				RemindTaskRespond taskRespond = (RemindTaskRespond) itemId;
+				if (taskRespond.getLcDueDate() == null)
+					return null;
+				return dateFormat.format(taskRespond.getLcDueDate());
+			}
+		});
+
+		table.addGeneratedColumn("ciqDueDate", new ColumnGenerator() {
+			@Override
+			public Object generateCell(CustomTable source, Object itemId, Object columnId) {
+				RemindTaskRespond taskRespond = (RemindTaskRespond) itemId;
+				if (taskRespond.getCiqDueDate() == null)
+					return null;
+				return dateFormat.format(taskRespond.getCiqDueDate());
+			}
+		});
 
 		table.addGeneratedColumn("action", new ColumnGenerator() {
 			@Override
@@ -124,8 +149,8 @@ public class MyRemindTaskView extends CustomComponent implements LCFinanceRefres
 			}
 		});
 
-		table.setVisibleColumns("taskId", "processName", "taskName", "taskRef", "lcStatus", "ciqStatus",
-				"action");
+		table.setVisibleColumns("taskId", "processName", "taskName", "taskRef", "lcStatus", "lcDueDate", "ciqStatus",
+				"ciqDueDate", "action");
 		table.setWidth("100%");
 		return table;
 	}
@@ -134,10 +159,13 @@ public class MyRemindTaskView extends CustomComponent implements LCFinanceRefres
 		container.removeAllItems();
 		List<RemindTaskRespond> taskRespondList = new Vector<RemindTaskRespond>();
 
+		SimpleDateFormat dateFormat = new SimpleDateFormat("yyyy-MM-dd");
+
 		// 查询出需要提醒的所有任务
 		List<Task> tasks = taskService.createTaskQuery().processDefinitionKey("RemindTask")
 				.taskCandidateUser((String) user.getUserid()).list();
 		for (Task task : tasks) {
+
 			RemindTaskRespond taskRespond = new RemindTaskRespond();
 
 			taskRespond.setTask(task);
@@ -158,6 +186,18 @@ public class MyRemindTaskView extends CustomComponent implements LCFinanceRefres
 
 			String ciqStatus = (String) taskService.getVariable(task.getId(), "ciqStatus");
 			taskRespond.setCiqStatus(ciqStatus);
+
+			try {
+				Object lcDueDate = taskService.getVariable(task.getId(), "lcDueDate");
+				if (lcDueDate != null)
+					taskRespond.setLcDueDate(dateFormat.parse((String) lcDueDate));
+
+				Object ciqDueDate = taskService.getVariable(task.getId(), "ciqDueDate");
+				if (ciqDueDate != null)
+					taskRespond.setCiqDueDate(dateFormat.parse((String) ciqDueDate));
+			} catch (Exception e) {
+				continue;
+			}
 
 			taskRespondList.add(taskRespond);
 		}

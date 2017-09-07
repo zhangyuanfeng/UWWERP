@@ -155,9 +155,13 @@ public class ContractShipmentEventService {
 		
 		if (contractConfirmedTransfer.getTrader() == null)
 			contractConfirmedTransfer.setTrader(contract.getTraderId());
+		else
+			contract.setTraderId(contractConfirmedTransfer.getTrader());
 		
 		if (contractConfirmedTransfer.getProfitCenter() == null)
 			contractConfirmedTransfer.setProfitCenter(contract.getProfitCenter());
+		else 
+			contract.setProfitCenter(contractConfirmedTransfer.getProfitCenter());
 		
 		contractConfirmedTransfer.setContractShipmentEvent(contractShipmentEvent);
 		
@@ -168,6 +172,8 @@ public class ContractShipmentEventService {
 		contractShipmentEvent = save(contractShipmentEvent);
 		
 		contractConfirmedTransferRepository.save(contractConfirmedTransfer);
+		
+		contractRepository.save(contract);
 
 		contractEventFileRepository.save(NewcontractEventFileLis);
 

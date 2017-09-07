@@ -29,6 +29,7 @@ import com.bpt.entity.LcResourceMapping;
 import com.bpt.entity.Letterofcredit;
 import com.bpt.entity.Loi;
 import com.bpt.entity.LoiDetail;
+import com.bpt.entity.LongTermContract;
 import com.bpt.entity.User;
 import com.bpt.service.BLResourceMappingService;
 import com.bpt.service.BLTransferMappingService;
@@ -46,6 +47,7 @@ import com.bpt.service.LCResourceService;
 import com.bpt.service.LCService;
 import com.bpt.service.LoiDetailService;
 import com.bpt.service.LoiService;
+import com.bpt.service.LongTermContractService;
 import com.bpt.ui.component.ErpPagedFilterTable;
 import com.bpt.ui.view.BaseView;
 import com.bpt.ui.view.activiti.ApprovalView;
@@ -116,6 +118,8 @@ public class PendingApproveView extends CustomComponent implements BaseView, LCF
 	private BLResourceMappingService bLResourceMappingService;
 	@Autowired
 	private LoiDetailService loiDetailService;
+	@Autowired
+	private LongTermContractService longTermContractService;
 	private LoiService loiService;
 	private BeanItemContainer<TaskRespond> container;
 
@@ -147,6 +151,7 @@ public class PendingApproveView extends CustomComponent implements BaseView, LCF
 		blTransferMappingService = context.getBean(BLTransferMappingService.class);
 		bLResourceMappingService = context.getBean(BLResourceMappingService.class);
 		loiDetailService = context.getBean(LoiDetailService.class);
+		longTermContractService = context.getBean(LongTermContractService.class);
 		init();
 	}
 
@@ -680,6 +685,11 @@ public class PendingApproveView extends CustomComponent implements BaseView, LCF
 					vesselName = vessel.toString();
 				if (commidity.length() > 0)
 					commidityName = commidity.toString();
+			} else if (costType.equals("LongTermContract")) {
+				LongTermContract tmp = longTermContractService.findById(NumberUtils.parseInt(costId));
+				if (tmp != null) {
+					refNo = tmp.getLtContractRef();
+				}
 			}
 			taskRespond.setTaskRef(refNo);
 			// 资源编号

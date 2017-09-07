@@ -76,23 +76,29 @@ public class ContractRemindServiceDelegate implements JavaDelegate, Serializable
 			// 获取所有合同
 			List<Contract> contracts = contractService.findAll();
 			for (Contract contract : contracts) {
-				String lcStatus = getLcStatusByContract(contract);
-				String ciqStatus = getCiqStatusByContract(contract);
+				Result lcResult = getLcStatusByContract(contract);
+				Result ciqResult = getCiqStatusByContract(contract);
 
-				if (!lcStatus.equals(StringConstants.NORMAL) || !ciqStatus.equals(StringConstants.NORMAL)) {
-					contractInfos.add(new ContractInfo(contract, lcStatus, ciqStatus));
+				if (!lcResult.getStatus().equals(StringConstants.NORMAL)
+						|| !ciqResult.getStatus().equals(StringConstants.NORMAL)) {
+					contractInfos.add(new ContractInfo(contract, lcResult, ciqResult));
 				}
 			}
 
 			// 开启新的任务
 			ProcessDefinition processDefintition = repositoryService.createProcessDefinitionQuery()
 					.processDefinitionKey("RemindTask").latestVersion().singleResult();
+			SimpleDateFormat dateFormat = new SimpleDateFormat("yyyy-MM-dd");
 			for (ContractInfo contractInfo : contractInfos) {
 				Map<String, String> variables = new HashMap<String, String>();
 				variables.put("eventId", contractInfo.getContract().getId().toString());
 				variables.put("costCenter", contractInfo.getContract().getCostCenter().getCostCenterCode());
-				variables.put("lcStatus", contractInfo.getLcStatus());
-				variables.put("ciqStatus", contractInfo.getCiqStatus());
+				variables.put("lcStatus", contractInfo.getLcResult().getStatus());
+				variables.put("lcDueDate", contractInfo.getLcResult().getDueDate() == null ? null
+						: dateFormat.format(contractInfo.getLcResult().getDueDate()));
+				variables.put("ciqStatus", contractInfo.getCiqResult().getStatus());
+				variables.put("ciqDueDate", contractInfo.getCiqResult().getDueDate() == null ? null
+						: dateFormat.format(contractInfo.getCiqResult().getDueDate()));
 				formService.submitStartFormData(processDefintition.getId(), variables);
 			}
 			logger.info("新增任务：" + contractInfos.size());
@@ -105,17 +111,17 @@ public class ContractRemindServiceDelegate implements JavaDelegate, Serializable
 		logger.info("ContractRemindServiceDelegate耗时：" + (end - start) / 1000 + "s");
 	}
 
-	private String getLcStatusByContract(Contract contract) {
+	private Result getLcStatusByContract(Contract contract) {
 		Item paymentTerm = contract.getPaymentTermId();
 
 		// 只有在PaymentTemrs 为L/C的时候才需要进行处理
 		if (paymentTerm == null || paymentTerm.getId() != ItemConstants.ITEM_PAYMENT_LC) {
-			return StringConstants.NORMAL;
+			return new Result(StringConstants.NORMAL, null);
 		}
 
 		String paymentDueDate = contract.getPaymentDueDate();
 		if (paymentDueDate == null || paymentDueDate.length() <= 2) {
-			return StringConstants.NORMAL;
+			return new Result(StringConstants.NORMAL, null);
 		}
 
 		if (paymentDueDate.startsWith("CD")) {
@@ -123,19 +129,17 @@ public class ContractRemindServiceDelegate implements JavaDelegate, Serializable
 
 			Integer days = null;
 			try {
-				Integer.parseInt(paymentDueDate.substring(2));
+				days = Integer.parseInt(paymentDueDate.substring(2));
 			} catch (Exception e) {
-				return StringConstants.NORMAL;
-			}
-			if (days == null) {
-				return StringConstants.NORMAL;
+				return new Result(StringConstants.NORMAL, null);
 			}
 
 			Calendar lastTime = Calendar.getInstance();
 			lastTime.setTime(contract.getContractDate());
 			lastTime.add(Calendar.DAY_OF_YEAR, days);
 
-			return getLcResultByContract(lastTime, contract);
+			String status = getLcResultByContract(lastTime, contract);
+			return new Result(status, lastTime.getTime());
 
 		} else if (paymentDueDate.startsWith("LD")) {
 			// after B/L Issue，取最早提单事件日期后几天
@@ -144,14 +148,14 @@ public class ContractRemindServiceDelegate implements JavaDelegate, Serializable
 				days = Integer.parseInt(paymentDueDate.substring(2));
 			} catch (Exception e) {
 				logger.error("LD Number Format Error.");
-				return StringConstants.NORMAL;
+				return new Result(StringConstants.NORMAL, null);
 			}
 			Item eventType = new Item(ItemConstants.ITEM_LOADING_QUANTITY);
 
 			List<ContractShipmentEvent> events = contractShipmentEventService
 					.findByContractAndEventIdOrderByEventTime(contract, eventType);
 			if (events.size() == 0) {
-				return StringConstants.NORMAL;
+				return new Result(StringConstants.NORMAL, null);
 			}
 			ContractShipmentEvent event = events.get(0);
 
@@ -159,7 +163,8 @@ public class ContractRemindServiceDelegate implements JavaDelegate, Serializable
 			lastTime.setTime(event.getEventTime());
 			lastTime.add(Calendar.DAY_OF_YEAR, days);
 
-			return getLcResultByContract(lastTime, contract);
+			String status = getLcResultByContract(lastTime, contract);
+			return new Result(status, lastTime.getTime());
 
 		} else if (paymentDueDate.startsWith("DD")) {
 			// Determine the date，取准确日期
@@ -169,10 +174,11 @@ public class ContractRemindServiceDelegate implements JavaDelegate, Serializable
 				Date date = format.parse(paymentDueDate.substring(2));
 				lastTime.setTime(date);
 			} catch (ParseException e) {
-				return StringConstants.NORMAL;
+				return new Result(StringConstants.NORMAL, null);
 			}
 
-			return getLcResultByContract(lastTime, contract);
+			String status = getLcResultByContract(lastTime, contract);
+			return new Result(status, lastTime.getTime());
 
 		} else if (paymentDueDate.startsWith("SD")) {
 			// after Vessel Pass SG，取经过新加坡的船移动事件后几天
@@ -181,14 +187,14 @@ public class ContractRemindServiceDelegate implements JavaDelegate, Serializable
 				days = Integer.parseInt(paymentDueDate.substring(2));
 			} catch (Exception e) {
 				logger.error("SD Number Format Error.");
-				return StringConstants.NORMAL;
+				return new Result(StringConstants.NORMAL, null);
 			}
 
 			Item vesselMovementType = new Item(ItemConstants.ITEM_SINGAPORE_ETA);
 			List<ContractShipmentEvent> events = contractShipmentEventService
 					.findByContractAndSubeventTypeOrderByEventTime(contract, vesselMovementType);
 			if (events.size() == 0) {
-				return StringConstants.NORMAL;
+				return new Result(StringConstants.NORMAL, null);
 			}
 			ContractShipmentEvent event = events.get(0);
 
@@ -196,7 +202,8 @@ public class ContractRemindServiceDelegate implements JavaDelegate, Serializable
 			lastTime.setTime(event.getEventTime());
 			lastTime.add(Calendar.DAY_OF_YEAR, days);
 
-			return getLcResultByContract(lastTime, contract);
+			String status = getLcResultByContract(lastTime, contract);
+			return new Result(status, lastTime.getTime());
 
 		} else if (paymentDueDate.startsWith("DC")) {
 			// after Custom Declaration，取报关事件后几天
@@ -206,14 +213,14 @@ public class ContractRemindServiceDelegate implements JavaDelegate, Serializable
 				days = Integer.parseInt(paymentDueDate.substring(2));
 			} catch (Exception e) {
 				logger.error("DC Number Format Error.");
-				return StringConstants.NORMAL;
+				return new Result(StringConstants.NORMAL, null);
 			}
 			Item eventType = new Item(ItemConstants.CUSTOM_DECLARATION);
 
 			List<ContractShipmentEvent> events = contractShipmentEventService
 					.findByContractAndEventIdOrderByEventTime(contract, eventType);
 			if (events.size() == 0) {
-				return StringConstants.NORMAL;
+				return new Result(StringConstants.NORMAL, null);
 			}
 			ContractShipmentEvent event = events.get(0);
 
@@ -221,9 +228,10 @@ public class ContractRemindServiceDelegate implements JavaDelegate, Serializable
 			lastTime.setTime(event.getEventTime());
 			lastTime.add(Calendar.DAY_OF_YEAR, days);
 
-			return getLcResultByContract(lastTime, contract);
+			String status = getLcResultByContract(lastTime, contract);
+			return new Result(status, lastTime.getTime());
 		}
-		return StringConstants.NORMAL;
+		return new Result(StringConstants.NORMAL, null);
 	}
 
 	private String getLcResultByContract(Calendar lastTime, Contract contract) {
@@ -236,13 +244,13 @@ public class ContractRemindServiceDelegate implements JavaDelegate, Serializable
 		return getResulteByLastTime(lastTime, eventTime);
 	}
 
-	private String getCiqStatusByContract(Contract contract) {
+	private Result getCiqStatusByContract(Contract contract) {
 		// CIQ事件：Disport Results NOR事件，Discharge Port nor类型的船移动事件
 
 		// 时间差,为空的话，没有意义，视为正常
 		Integer ciqDueDate = contract.getCiqDueDate();
 		if (ciqDueDate == null) {
-			return StringConstants.NORMAL;
+			return new Result(StringConstants.NORMAL, null);
 		}
 
 		List<ContractShipmentEvent> movementEvents = new ArrayList<>();
@@ -270,7 +278,7 @@ public class ContractRemindServiceDelegate implements JavaDelegate, Serializable
 
 		// 如果为空，没有参考异议，视为正常
 		if (movementEvents.size() == 0) {
-			return StringConstants.NORMAL;
+			return new Result(StringConstants.NORMAL, null);
 		}
 
 		movementEvents.sort(new Comparator<ContractShipmentEvent>() {
@@ -297,7 +305,8 @@ public class ContractRemindServiceDelegate implements JavaDelegate, Serializable
 			eventTime.setTime(disportResultsEvents.get(0).getEventTime());
 		}
 
-		return getResulteByLastTime(lastTime, eventTime);
+		String status = getResulteByLastTime(lastTime, eventTime);
+		return new Result(status, lastTime.getTime());
 	}
 
 	private String getResulteByLastTime(Calendar lastTime, Calendar eventTime) {
@@ -358,19 +367,47 @@ public class ContractRemindServiceDelegate implements JavaDelegate, Serializable
 		calendar.set(Calendar.MILLISECOND, 0);
 	}
 
+	class Result {
+		private String status;
+		private Date dueDate;
+
+		public Result(String status, Date dueDate) {
+			super();
+			this.status = status;
+			this.dueDate = dueDate;
+		}
+
+		public String getStatus() {
+			return status;
+		}
+
+		public void setStatus(String status) {
+			this.status = status;
+		}
+
+		public Date getDueDate() {
+			return dueDate;
+		}
+
+		public void setDueDate(Date dueDate) {
+			this.dueDate = dueDate;
+		}
+
+	}
+
 	class ContractInfo {
 
 		private Contract contract;
 
-		private String lcStatus;
+		private Result lcResult;
 
-		private String ciqStatus;
+		private Result ciqResult;
 
-		public ContractInfo(Contract contract, String lcStatus, String ciqStatus) {
+		public ContractInfo(Contract contract, Result lcResult, Result ciqResult) {
 			super();
 			this.contract = contract;
-			this.lcStatus = lcStatus;
-			this.ciqStatus = ciqStatus;
+			this.lcResult = lcResult;
+			this.ciqResult = ciqResult;
 		}
 
 		public Contract getContract() {
@@ -381,21 +418,22 @@ public class ContractRemindServiceDelegate implements JavaDelegate, Serializable
 			this.contract = contract;
 		}
 
-		public String getLcStatus() {
-			return lcStatus;
+		public Result getLcResult() {
+			return lcResult;
 		}
 
-		public void setLcStatus(String lcStatus) {
-			this.lcStatus = lcStatus;
+		public void setLcResult(Result lcResult) {
+			this.lcResult = lcResult;
 		}
 
-		public String getCiqStatus() {
-			return ciqStatus;
+		public Result getCiqResult() {
+			return ciqResult;
 		}
 
-		public void setCiqStatus(String ciqStatus) {
-			this.ciqStatus = ciqStatus;
+		public void setCiqResult(Result ciqResult) {
+			this.ciqResult = ciqResult;
 		}
+
 	}
 
 }
