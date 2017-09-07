@@ -223,7 +223,7 @@ public class LongTermContractView extends CustomComponent implements BaseView {
 		table.setVisibleColumns("ltContractRef", "statusName", "counterparty", "brokerCompany", "regardAsCompany",
 				"counterpartyRef", "traderUser", "intBu", "quantity", "quantityUnit", "contractDate",
 				"contractExpiredDate", "operatorUser", "contractCreateDate");
-		refresh();
+		
 		return table;
 	}
 
@@ -254,7 +254,7 @@ public class LongTermContractView extends CustomComponent implements BaseView {
 
 	@Override
 	public void enter(ViewChangeEvent event) {
-
+		refresh();
 	}
 
 	public void refresh() {
