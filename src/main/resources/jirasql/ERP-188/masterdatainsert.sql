@@ -1,6 +1,6 @@
 insert into commodity (group_id,short_name,name,cn_name,country_id) values (72,'HCCC','HAIL CREEK COKING COAL','海格瑞克焦煤',28);
-insert into commodity (group_id,short_name,name,cn_name,country_id) values (72,'KLCC','KESTREL COKING COAL','凯思卓焦煤,28);
-insert into commodity (group_id,short_name,name,cn_name,country_id) values (72,'GYCC','GOONYELLA COKING COAL','贡耶拉焦煤,28);
+insert into commodity (group_id,short_name,name,cn_name,country_id) values (72,'KLCC','KESTREL COKING COAL','凯思卓焦煤',28);
+insert into commodity (group_id,short_name,name,cn_name,country_id) values (72,'GYCC','GOONYELLA COKING COAL','贡耶拉焦煤',28);
 
 insert into price_index (index_type_id,index_name,index_desc,index_code,index_full_name) values (15,'NCV','NCV','NCV','NCV');
 insert into price_index (index_type_id,index_name,index_desc,index_code,index_full_name) values (15,'MOISTURE(ARB)','MOISTURE(ARB)','MOISTURE(ARB)','MOISTURE(ARB)');

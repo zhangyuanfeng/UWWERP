@@ -7,6 +7,7 @@ import org.springframework.context.ApplicationContext;
 
 import com.bpt.entity.Item;
 import com.bpt.ui.view.BaseView;
+import com.bpt.ui.view.ExtendedBaseView;
 import com.bpt.ui.view.physical.PhysicalView;
 import com.bpt.ui.view.physical.Contract.Invoice.search.InvoiceSearch;
 import com.constant.ItemConstants;
@@ -16,13 +17,14 @@ import com.vaadin.server.FontAwesome;
 import com.vaadin.spring.annotation.SpringView;
 import com.vaadin.spring.annotation.UIScope;
 import com.vaadin.ui.CustomComponent;
+import com.vaadin.ui.Label;
 import com.vaadin.ui.TabSheet;
 import com.vaadin.ui.VerticalLayout;
 
 @SuppressWarnings("serial")
 @UIScope
 @SpringView(name = InvoiceView.INVOICE_VIEW)
-public class InvoiceView extends CustomComponent implements BaseView, InvoiceRefresh {
+public class InvoiceView extends ExtendedBaseView implements InvoiceRefresh {
 
 	public final static String INVOICE_VIEW = "InvoiceView";
 
@@ -39,7 +41,11 @@ public class InvoiceView extends CustomComponent implements BaseView, InvoiceRef
 
 	@Override
 	public void enter(ViewChangeEvent event) {
-		initData();
+		if(isAccessible()){
+			refresh();
+		}else{
+			setCompositionRoot(new Label("You have no access to this view."));
+		}
 	}
 
 	@PostConstruct

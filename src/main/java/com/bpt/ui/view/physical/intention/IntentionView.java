@@ -20,6 +20,7 @@ import com.bpt.service.ContractStatusService;
 import com.bpt.service.ContractresourceService;
 import com.bpt.ui.component.MessageBox;
 import com.bpt.ui.view.BaseView;
+import com.bpt.ui.view.ExtendedBaseView;
 import com.bpt.ui.view.physical.PhysicalView;
 import com.bpt.ui.view.physical.Contract.Payment.PaymentDecorator;
 import com.bpt.ui.view.physical.Contract.log.LogWindow;
@@ -59,7 +60,7 @@ import com.vaadin.ui.UI;
 @SuppressWarnings("serial")
 @UIScope
 @SpringView(name = IntentionView.INTENTION_VIEW)
-public class IntentionView extends CustomComponent implements BaseView {
+public class IntentionView extends ExtendedBaseView {
 
 	public final static String INTENTION_VIEW = "IntentionView";
 
@@ -291,7 +292,11 @@ public class IntentionView extends CustomComponent implements BaseView {
 
 	@Override
 	public void enter(ViewChangeEvent event) {
-
+		if(isAccessible()){
+			refresh();
+		}else{
+			setCompositionRoot(new Label("You have no access to this view."));
+		}
 	}
 
 	public void refresh() {

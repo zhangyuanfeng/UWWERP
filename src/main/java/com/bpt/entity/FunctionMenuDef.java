@@ -35,6 +35,8 @@ public class FunctionMenuDef implements BaseEntity, Serializable {
 	private String menuViewName;
 	@Column(name = "level")
 	private Integer level;
+	@Column(name = "basic_function")
+	private Integer basic;
 	
 	public FunctionMenuDef(){
 		
@@ -55,5 +57,18 @@ public class FunctionMenuDef implements BaseEntity, Serializable {
 	public void setLevel(Integer level) {
 		this.level = level;
 	}
+
+	public Integer getBasic() {
+		return basic;
+	}
+
+	public void setBasic(Integer basic) {
+		this.basic = basic;
+	}
+
+	public void setId(Integer id) {
+		this.id = id;
+	}
+	
 	
 }

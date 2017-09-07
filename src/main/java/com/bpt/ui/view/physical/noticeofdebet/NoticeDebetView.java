@@ -8,6 +8,7 @@ import org.springframework.context.ApplicationContext;
 import com.bpt.entity.NoticeDebet;
 import com.bpt.service.NoticeDebetService;
 import com.bpt.ui.view.BaseView;
+import com.bpt.ui.view.ExtendedBaseView;
 import com.bpt.ui.view.physical.PhysicalView;
 import com.bpt.ui.view.physical.noticeofdebet.search.NoticeDebetSearch;
 import com.constant.StringConstants;
@@ -16,12 +17,13 @@ import com.vaadin.navigator.ViewChangeListener.ViewChangeEvent;
 import com.vaadin.server.FontAwesome;
 import com.vaadin.spring.annotation.SpringView;
 import com.vaadin.ui.CustomComponent;
+import com.vaadin.ui.Label;
 import com.vaadin.ui.TabSheet;
 import com.vaadin.ui.VerticalLayout;
 
 @SuppressWarnings("serial")
 @SpringView(name = NoticeDebetView.NOTICEDEBET_VIEW)
-public class NoticeDebetView extends CustomComponent implements BaseView {
+public class NoticeDebetView extends ExtendedBaseView implements BaseView {
 
 	public final static String NOTICEDEBET_VIEW = "noticeDebet";
 
@@ -68,7 +70,11 @@ public class NoticeDebetView extends CustomComponent implements BaseView {
 
 	@Override
 	public void enter(ViewChangeEvent event) {
-		noticeDebetSearch.updateData();
+		if(isAccessible()){
+			refresh();
+		}else{
+			setCompositionRoot(new Label("You have no access to this view."));
+		}
 	}
 
 	@Override

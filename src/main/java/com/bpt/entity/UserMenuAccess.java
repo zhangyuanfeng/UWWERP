@@ -14,17 +14,8 @@ import javax.persistence.Table;
 import com.bpt.aop.history.BaseEntity;
 @Entity
 @Table(name = "user_menu_access")
-public class UserMenuAccess implements BaseEntity, Serializable {
+public class UserMenuAccess implements Serializable {
 
-	@Override
-	public boolean entityEqual(Object obj) {
-		if(this.id == ((UserMenuAccess)obj).getId()){
-			return true;
-		}
-		return false;
-	}
-
-	@Override
 	public Integer getId() {
 		return id;
 	}

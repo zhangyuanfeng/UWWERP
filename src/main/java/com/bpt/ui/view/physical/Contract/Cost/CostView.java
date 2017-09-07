@@ -8,6 +8,7 @@ import org.springframework.context.ApplicationContext;
 import com.bpt.entity.Contract;
 import com.bpt.entity.Item;
 import com.bpt.ui.view.BaseView;
+import com.bpt.ui.view.ExtendedBaseView;
 import com.bpt.ui.view.physical.PhysicalView;
 import com.bpt.ui.view.physical.Contract.Cost.search.CostSearch;
 import com.constant.ItemConstants;
@@ -17,13 +18,14 @@ import com.vaadin.server.FontAwesome;
 import com.vaadin.spring.annotation.SpringView;
 import com.vaadin.spring.annotation.UIScope;
 import com.vaadin.ui.CustomComponent;
+import com.vaadin.ui.Label;
 import com.vaadin.ui.TabSheet;
 import com.vaadin.ui.VerticalLayout;
 
 @SuppressWarnings("serial")
 @UIScope
 @SpringView(name = CostView.CONTRACTCOST_VIEW)
-public class CostView extends CustomComponent implements BaseView, CostRefresh {
+public class CostView extends ExtendedBaseView implements CostRefresh {
 	public final static String CONTRACTCOST_VIEW = "ContractCostView";
 
 	@Autowired
@@ -74,7 +76,11 @@ public class CostView extends CustomComponent implements BaseView, CostRefresh {
 
 	@Override
 	public void enter(ViewChangeEvent event) {
-		initDate();
+		if(isAccessible()){
+			initDate();
+		}else{
+			setCompositionRoot(new Label("You have no access to this view."));
+		}
 	}
 
 	@Override
