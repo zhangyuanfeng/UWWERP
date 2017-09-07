@@ -113,6 +113,37 @@ public class DerivativeActionView extends CustomComponent implements BaseView {
 			updateFutureGroupBalanceInterface.readData(path);
 			logger.info("FutureGroupBalanceInterface...end");
 			
+			logger.info("trustDetailInterface...start");
+			trustDetailInterface.readData(path);
+			logger.info("trustDetailInterface...end");
+				
+			logger.info("BalanceInterface...start");
+			balanceInterface.readData(path);
+			logger.info("BalanceInterface...end");
+			
+			logger.info("FutureTransactionInterface...start");
+			futureTransactionInterface.readData(path);
+			logger.info("FutureTransactionInterface...end");
+			
+			logger.info("FutureGroupBalanceInterface...start");
+			futureGroupBalanceInterface.readData(path);
+			logger.info("FutureGroupBalanceInterface...end");
+			
+			logger.info("DerivativeBalance...start");
+			derivativeBalanceService.dailyFutureBalance();
+			logger.info("DerivativeBalance...end");
+				
+			logger.info("StockInterface...start");
+			stockInterface.readData(path);
+			logger.info("StockInterface...end");
+			
+			logger.info("TransactionInterface...start");
+			transactionInterface.readData(path);
+			logger.info("TransactionInterface...end");
+		
+			logger.info("StockSetteface...start");
+			derivativeStockBalanceService.SetDerivativeStockBalance();
+			logger.info("StockSetteface...end");
 		});
 
 		setSizeFull();
