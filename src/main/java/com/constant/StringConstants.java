@@ -202,6 +202,7 @@ public class StringConstants {
 	public static final String TRADER = "Trader";
 	public static final String INT_BU = "Int. BU";
 	public static final String OPERATION_USERR = "Operation User";
+	public static final String SIGNED_DATE = "Signed Date";
 	public static final String PAYMENT_TERMS = "Payment Terms";
 	public static final String LATEST_LC_ISSUE_DATE = "Latest LC Issue Date";
 	public static final String LATEST_PAYMENT_DUE_DATE = "Latest Payment Due Date";

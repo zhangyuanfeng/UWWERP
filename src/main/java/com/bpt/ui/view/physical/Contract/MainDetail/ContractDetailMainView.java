@@ -184,6 +184,7 @@ public class ContractDetailMainView extends CustomComponent {
 	private Label refName;
 	private Label additionalRemarksLabel;
 	private Label paymentTermsRemarksLabel;
+	private Label signedDateLabel;
 	private Label ciqDueDateLabel;
 	private Label offerConfirmationDate;
 	private Label createDate;
@@ -251,6 +252,7 @@ public class ContractDetailMainView extends CustomComponent {
 	private DateField paymentDueDateDte;
 	private TextField ciqDueDateValue;
 	private TextArea paymentTermsRemarksValue;
+	private DateField signedDateValue;
 	// private TextArea strategyValue;
 	private TextArea additionalRemarksValue;
 	private Label PaymentDueDate;
@@ -1759,10 +1761,19 @@ public class ContractDetailMainView extends CustomComponent {
 		mainInfo.addComponent(ciqLayout, 5, 6);
 
 		// ****************************** Line 8 *****************************
+		Label signedDate = new Label(StringConstants.SIGNED_DATE + ":");
+		signedDate.addStyleName("erp-form-label");
+		mainInfo.addComponent(signedDate, 0, 7);
+		signedDateValue = new DateField();
+		signedDateValue.addStyleName("erp-form-control");
+		signedDateValue.setValue(contract.getSignedDate());
+		mainInfo.addComponent(signedDateValue, 1, 7, 5, 7);
+
+		// ****************************** Line 9 *****************************
 		// Payment Terms Remarks
 		Label paymentTermsRemarksLabel = new Label(StringConstants.PAYMENT_TERMS_REMARKS + ":");
 		paymentTermsRemarksLabel.addStyleName("erp-form-label");
-		mainInfo.addComponent(paymentTermsRemarksLabel, 0, 7);
+		mainInfo.addComponent(paymentTermsRemarksLabel, 0, 8);
 
 		paymentTermsRemarksValue = new TextArea();
 		paymentTermsRemarksValue.setHeight("60px");
@@ -1770,13 +1781,13 @@ public class ContractDetailMainView extends CustomComponent {
 		if (contract.getPaymentTermsRemarks() != null && !contract.getPaymentTermsRemarks().equals(""))
 			paymentTermsRemarksValue.setValue(contract.getPaymentTermsRemarks());
 		// paymentTermsRemarksValue.addStyleName("erp-form-control");
-		mainInfo.addComponent(paymentTermsRemarksValue, 1, 7, 5, 7);
+		mainInfo.addComponent(paymentTermsRemarksValue, 1, 8, 5, 8);
 
 		// ****************************** Line 10 *****************************
 		// Additional Remarks
 		Label additionalRemarksLabel = new Label(StringConstants.ADDITIONAL_REMARKS + ":");
 		additionalRemarksLabel.addStyleName("erp-form-label");
-		mainInfo.addComponent(additionalRemarksLabel, 0, 8);
+		mainInfo.addComponent(additionalRemarksLabel, 0, 9);
 
 		additionalRemarksValue = new TextArea();
 		additionalRemarksValue.setHeight("60px");
@@ -1784,7 +1795,7 @@ public class ContractDetailMainView extends CustomComponent {
 		if (contract.getAdditionalRemarks() != null && !contract.getAdditionalRemarks().equals(""))
 			additionalRemarksValue.setValue(contract.getAdditionalRemarks());
 		// additionalRemarksValue.addStyleName("erp-form-control");
-		mainInfo.addComponent(additionalRemarksValue, 1, 8, 5, 8);
+		mainInfo.addComponent(additionalRemarksValue, 1, 9, 5, 9);
 
 		if (contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractConfirmed) {
 			roleValue.setEnabled(false);
@@ -1803,11 +1814,14 @@ public class ContractDetailMainView extends CustomComponent {
 			ciqDueDateValue.setEnabled(false);
 			TraderValue.setEnabled(false);
 			paymentDueDateLayout.setEnabled(false);
+			signedDateValue.setEnabled(false);
 			paymentTermsRemarksValue.setEnabled(true);
 			PaymentTermsValue.setEnabled(false);
 			// strategyValue.setEnabled(false);
 			additionalRemarksValue.setEnabled(true);
-		} else {
+		}else if(contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_AMEND) {
+			
+		}else {
 			roleValue.setEnabled(false);
 			contractDateValue.setEnabled(true);
 			CounterpartyValue.setEnabled(true);
@@ -1826,6 +1840,7 @@ public class ContractDetailMainView extends CustomComponent {
 			paymentDueDateLayout.setEnabled(true);
 			PaymentTermsValue.setEnabled(true);
 			// strategyValue.setEnabled(true);
+			signedDateValue.setEnabled(false);
 			additionalRemarksValue.setEnabled(true);
 			paymentTermsRemarksValue.setEnabled(true);
 		}
@@ -2044,6 +2059,8 @@ public class ContractDetailMainView extends CustomComponent {
 			contract.setPaymentTermsRemarks(paymentTermsRemarksValue.getValue());
 		else
 			contract.setPaymentTermsRemarks(null);
+
+		contract.setSignedDate(signedDateValue.getValue());
 
 		contractService.save(contract);
 
@@ -2264,15 +2281,24 @@ public class ContractDetailMainView extends CustomComponent {
 		mainInfo.addComponent(ciqDueDateLabel, 5, 5);
 
 		// *********************** Line 8 **************************************
+		Label signedDate = new Label(StringConstants.SIGNED_DATE + ":");
+		signedDate.addStyleName("erp-control-label");
+		mainInfo.addComponent(signedDate, 0, 6);
+		signedDateLabel = new Label();
+		signedDateLabel.addStyleName("erp-form-control");
+		mainInfo.addComponent(signedDateLabel, 1, 6, 5, 6);
+
+		// *********************** Line 9 **************************************
 		// Payment Terms Remarks
 		Label PaymentTermsRemarksLabel = new Label(StringConstants.PAYMENT_TERMS_REMARKS + ":");
 		PaymentTermsRemarksLabel.addStyleName("erp-control-label");
-		mainInfo.addComponent(PaymentTermsRemarksLabel, 0, 6);
+		mainInfo.addComponent(PaymentTermsRemarksLabel, 0, 7);
 		paymentTermsRemarksLabel = new Label();
 		paymentTermsRemarksLabel.addStyleName("erp-form-control");
-		mainInfo.addComponent(paymentTermsRemarksLabel, 1, 6, 5, 6);
+		mainInfo.addComponent(paymentTermsRemarksLabel, 1, 7, 5, 7);
 
-		// *********************** Line 9 **************************************
+		// *********************** Line 10
+		// **************************************
 		// Strategy
 		// Label StrategyLabel = new Label(StringConstants.STRATEGYY + ":");
 		// StrategyLabel.addStyleName("erp-control-label");
@@ -2285,10 +2311,10 @@ public class ContractDetailMainView extends CustomComponent {
 		// Additional Remarks
 		Label AdditionalRemarksLabel = new Label(StringConstants.ADDITIONAL_REMARKS + ":");
 		AdditionalRemarksLabel.addStyleName("erp-control-label");
-		mainInfo.addComponent(AdditionalRemarksLabel, 0, 7);
+		mainInfo.addComponent(AdditionalRemarksLabel, 0, 8);
 		additionalRemarksLabel = new Label();
 		additionalRemarksLabel.addStyleName("erp-form-control");
-		mainInfo.addComponent(additionalRemarksLabel, 1, 7, 5, 7);
+		mainInfo.addComponent(additionalRemarksLabel, 1, 8, 5, 8);
 
 		// ...................................
 		// 自定义容器
@@ -2704,6 +2730,21 @@ public class ContractDetailMainView extends CustomComponent {
 		} else {
 			PaymentDueDate.setValue(StringConstants.LATEST_LC_ISSUE_DATE + ":");
 		}
+
+		txt = "";
+		amendTxt = "";
+		if (contract.getSignedDate() != null) {
+			txt = sdf.format(contract.getSignedDate());
+		} else {
+			txt = "";
+		}
+
+		if (amendContract != null && amendContract.getSignedDate() != null) {
+			amendTxt = sdf.format(amendContract.getSignedDate());
+		} else {
+			amendTxt = "";
+		}
+		signedDateLabel.setValue(getAmend(txt, amendTxt));
 
 		txt = "";
 		amendTxt = "";
