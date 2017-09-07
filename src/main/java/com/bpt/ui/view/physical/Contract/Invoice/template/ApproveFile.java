@@ -489,8 +489,14 @@ public class ApproveFile {
 				Map<String, String> tmp = new HashMap<String, String>();
 				list.add(tmp);
 
+				/*
+				 * 根据表：contract_cost_detail 中的字段“value_precision”和字段“price_component_name”的值来控制commodity Cost的精度。
+				 * 对于没有的默认4位
+				 */
+				int precision = detail.getPrecision() == null ? 4 : detail.getPrecision();
+				
 				tmp.put("${componentName}", StringUtils.ObjectToString(detail.getComponentName()));
-				tmp.put("${unitValue}", NumberUtils.toString(detail.getCalculateUnitValue(), 2));
+				tmp.put("${unitValue}", NumberUtils.toString(detail.getCalculateUnitValue(), precision));
 
 				if (detail != null && detail.getUomType() != null)
 					tmp.put("${UOM}", StringUtils.ObjectToString(detail.getUomType().getName()));
