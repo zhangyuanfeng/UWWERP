@@ -130,7 +130,6 @@ public class ContractPriceCenterView extends CustomComponent {
 	}
 
 	public void initDate(Contract contract, Boolean edit) {
-		System.out.println("Start Init");
 		this.contract = contract;
 
 		mainLayout.removeAllComponents();
@@ -269,7 +268,6 @@ public class ContractPriceCenterView extends CustomComponent {
 		// 鏌ヨ鎵€鏈夎祫婧愮殑鎻愬崟
 		for (Contractresource resourceItem : resourceList) {
 			SimpleDateFormat sdf = new SimpleDateFormat("yyyyMMdd");
-			System.out.println("ResourceItem:"+resourceItem.getResourceRef());
 			// 鎵€鏈塁omponent鐨凲P鍖洪棿,鏈€鍚庣殑鏃堕棿
 			Date lastDate = resourcePriceQPService.findByContractResource(resourceItem);
 
@@ -295,18 +293,14 @@ public class ContractPriceCenterView extends CustomComponent {
 				
 				ContractResourcePriceForcast priceForecast = contractResourcePriceForecastservice.findByContractresource(resourceItem);
 				
-				if(priceForecast!=null && priceForecast.getProUnitPrice().compareTo(new BigDecimal("0"))>0){
-					priceValue.setValue(NumberUtils.numberToMoneryString(priceForecast.getProUnitPrice(),true));
-					totalValue.setValue(NumberUtils.numberToMoneryString(priceForecast.getProUnitPrice().multiply(bl.getWeight()),true));
-				}else{
-					if (ComponentNamelist.size() >= 3) {
-						countPrice(resourceItem, ComponentNamelist.get(0).getComponentValueStage(), totalValue, priceValue,
-								ItemConstants.ITEM_PROVISIONAL_PRICE);
-					} else {
+				if (ComponentNamelist.size() >= 3) {
+					countPrice(resourceItem, ComponentNamelist.get(0).getComponentValueStage(), totalValue, priceValue,
+							ItemConstants.ITEM_PROVISIONAL_PRICE);
+				} else {
 						countPrice(resourceItem, "Contract Value", totalValue, priceValue,
 								ItemConstants.ITEM_PROVISIONAL_PRICE);
-					}
 				}
+				
 				linesTypical[2] = priceValue;
 				linesTypical[3] = totalValue;
 
@@ -318,11 +312,7 @@ public class ContractPriceCenterView extends CustomComponent {
 				Label MTDpriceValue = new Label("0");
 				Label MTDtotalValue = new Label("0");
 
-				if(priceForecast!=null && priceForecast.getFinalUnitPrice().compareTo(new BigDecimal("0"))>0){
-					MTDpriceValue.setValue(NumberUtils.numberToMoneryString(priceForecast.getFinalUnitPrice(),true));
-					MTDtotalValue.setValue(NumberUtils.numberToMoneryString(priceForecast.getFinalUnitPrice().multiply(bl.getWeight()),true));
-				}else{
-					if (resulteventList.size() > 0) {
+				if (resulteventList.size() > 0) {
 						List<ResourceComponent> resultlist = resourceComponentService
 								.findByContractresourceAndEventAndBlAndDisportDeclaration(resourceItem,
 										resulteventList.get(0), bl, null);
@@ -351,7 +341,7 @@ public class ContractPriceCenterView extends CustomComponent {
 									ItemConstants.ITEM_FINAL_PRICE);
 						}
 					}
-				}
+				
 				linesTypical[4] = MTDpriceValue;
 				linesTypical[5] = MTDtotalValue;
 
@@ -372,7 +362,6 @@ public class ContractPriceCenterView extends CustomComponent {
 				linesTypical[7] = finaltotalValue;
 
 				forecasPriceTable.addItem(linesTypical, new Integer(blindex));
-				System.out.println("TableSize："+forecasPriceTable.size());
 				blindex++;
 
 				String[] arr = StringUtils.trimSpaces(MTDtotalValue.getValue()).split("\\s+");
@@ -1057,15 +1046,17 @@ public class ContractPriceCenterView extends CustomComponent {
 			String componentNameKey = entry.getKey();
 			ResourceComponent resourceComponentValue = entry.getValue();
 			// 累计湿吨
-			BigDecimal wmt = resourceComponentValue.getValue();
-			WMTamount = WMTamount.add(wmt);
-
-			// 根据水份计算干吨
-			if (moistureResourceComponent != null) {
-				BigDecimal moisture = new BigDecimal("100").subtract(moistureResourceComponent.getValue());
-				BigDecimal dmt = moisture.multiply(wmt).divide(new BigDecimal(100), 3, BigDecimal.ROUND_HALF_UP);
-				DMTamount = DMTamount.add(dmt);
-
+			if(resourceComponentValue!=null){
+				BigDecimal wmt = resourceComponentValue.getValue();
+				WMTamount = WMTamount.add(wmt);
+		
+				// 根据水份计算干吨
+				if (moistureResourceComponent != null) {
+					BigDecimal moisture = new BigDecimal("100").subtract(moistureResourceComponent.getValue());
+					BigDecimal dmt = moisture.multiply(wmt).divide(new BigDecimal(100), 3, BigDecimal.ROUND_HALF_UP);
+					DMTamount = DMTamount.add(dmt);
+	
+				}
 			}
 		}
 		// -----------------------

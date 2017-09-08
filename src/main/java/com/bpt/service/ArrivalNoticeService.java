@@ -1,6 +1,9 @@
 package com.bpt.service;
 
 import java.util.List;
+import java.util.StringJoiner;
+import java.util.Vector;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.BeanPropertyRowMapper;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -8,9 +11,16 @@ import org.springframework.jdbc.core.RowMapper;
 import org.springframework.stereotype.Service;
 
 import com.bpt.entity.ArrivalNotice;
+import com.bpt.entity.CompanyTeam;
+import com.bpt.entity.LcResourceMapping;
+import com.bpt.entity.User;
+import com.bpt.entity.UserMemeber;
 import com.bpt.repository.ArrivalNoticeRepository;
 import com.bpt.repository.LCResourceRepository;
+import com.bpt.repository.UserMemeberRepository;
 import com.bpt.ui.view.finance.noticeofarrival.NoticeArrivalResponse;
+import com.vaadin.server.VaadinSession;
+import com.vaadin.ui.Label;
 
 @Service
 public class ArrivalNoticeService {
@@ -19,7 +29,9 @@ public class ArrivalNoticeService {
 	private ArrivalNoticeRepository arrivalNoticeRepository;
 	@Autowired
 	private LCResourceRepository lcResourceRepository;
-
+	@Autowired
+	private UserMemeberRepository userMemberRepository;
+	
 	@Autowired
 	private JdbcTemplate jdbcTemplate;
 
@@ -36,39 +48,63 @@ public class ArrivalNoticeService {
 	public List<ArrivalNotice> findAll() {
 		return (List<ArrivalNotice>) arrivalNoticeRepository.findAll();
 	}
-
-	public List<NoticeArrivalResponse> findAllResponse() {
-		RowMapper<NoticeArrivalResponse> noticeArrivalResponseMapper = new BeanPropertyRowMapper<>(
-				NoticeArrivalResponse.class);
-
-		String sql = "SELECT cg.resource_ref as resourceRef, cg.load_value as loadValue, "
-				+ "	lc.lc_reference as lcReference, ps.`name` as paymentStatusName,"
-				+ "	CONCAT(nu.lastname, nu.firstname) as noticeUserName, CONCAT(ou.lastname, ou.firstname) as noticeOperatorUserName,"
-				+ "	CONCAT(cu.lastname, cu.firstname) as contractOperatorUserName,"
-				+ "	n.notice_time as noticeDate, n.create_time as createDate, n.payment_due_date as paymentDueDate"
-				+ "	FROM arrival_notice n" + "	LEFT JOIN user nu on nu.id = n.notice"
-				+ "	LEFT JOIN user ou on ou.id = n.operator_id" + "	LEFT JOIN letterofcredit lc on lc.id = n.lc_id"
-				+ "	LEFT JOIN contract_payment p on p.id = n.payment_id"
-				+ "	LEFT JOIN item ps on ps.id = p.payment_status" + "	LEFT JOIN contract cr on cr.id = n.contract_id"
-				+ "	LEFT JOIN user cu on cu.id = cr.operation_user_id" + "	LEFT JOIN (" + "		SELECT "
-				+ "			cr.contract_id, "
-				+ "			group_concat(cr.resource_ref separator ' / ') as resource_ref, "
-				+ "			group_concat(cr.load_value separator ' / ') as load_value" + "		FROM ("
-				+ "			SELECT r.contract_id, r.resource_ref, IFNULL(lv.load_value, cv.contract_value) as load_value"
-				+ "			FROM contractresource r" + "			LEFT JOIN ("
-				+ "				SELECT c.contractresource_id, c.value as contract_value"
-				+ "				FROM resource_component c "
-				+ "				LEFT JOIN price_index p on p.id = c.component_id"
-				+ "				WHERE p.index_code = 'Fe' AND c.component_value_stage like '%Contract Value%'"
-				+ "			)	cv on cv.contractresource_id = r.id" + "			LEFT JOIN ("
-				+ "				SELECT c.contractresource_id, group_concat(c.`value` separator ' , ') as load_value"
-				+ "				FROM resource_component c"
-				+ "				LEFT JOIN price_index p on p.id = c.component_id"
-				+ "				WHERE p.index_code = 'Fe' AND c.component_value_stage like '%Load%'"
-				+ "				GROUP BY c.contractresource_id" + "			) lv on lv.contractresource_id = r.id"
-				+ "		)cr GROUP BY cr.contract_id" + "	) cg on cg.contract_id = n.contract_id"
-				+ "	ORDER BY n.create_time DESC";
-		return jdbcTemplate.query(sql, noticeArrivalResponseMapper);
+	
+	public List<NoticeArrivalResponse> findAllResponse(){
+		List<ArrivalNotice> list = (List<ArrivalNotice>) arrivalNoticeRepository.findAllByOrderByCreateDateDesc();
+		List<NoticeArrivalResponse> responseList = new Vector();
+		User user =  getCurrentUser();		
+		CompanyTeam financeTeam = new CompanyTeam();
+		financeTeam.setId(3);
+		UserMemeber financeMember = userMemberRepository.findByUserAndTeam(user,financeTeam);
+		Boolean isFiance = false;
+		if(financeMember!=null){
+			isFiance = true;
+		}
+		for(ArrivalNotice item :list){
+			NoticeArrivalResponse response = new NoticeArrivalResponse();
+			if(item.getContractId()!=null){
+				if(!isFiance){
+					CompanyTeam profitTeam = item.getContractId().getProfitCenter();
+					CompanyTeam operateTeam = item.getContractId().getCostCenter();
+					financeTeam.setId(3);
+					UserMemeber profitMember = userMemberRepository.findByUserAndTeam(user,profitTeam);
+					UserMemeber operateMember = userMemberRepository.findByUserAndTeam(user,operateTeam);
+					if(profitMember==null&&operateMember==null){
+						continue;
+					}
+				}
+				response.setContractRef(item.getContractId().getContractId());
+			}
+			
+			if(item.getLcId()!=null){
+				response.setLcReference(item.getLcId().getLcReference());
+				List<LcResourceMapping> lcresourceMappings = lcResourceRepository.findByLetterofcredit(item.getLcId());
+				StringJoiner result = new StringJoiner("/");
+				for(LcResourceMapping lcmap:lcresourceMappings){
+					result.add(lcmap.getResource().getResourceRef());
+				}
+				response.setResourceRef(result.toString());
+			}
+			if (item.getOperatorId() != null) {
+				response.setContractOperatorUserName(item.getOperatorId().getUserid());
+			} 
+			if (item.getNotice() != null) {
+				response.setNoticeOperatorUserName(item.getNotice().getUserid());
+			} 
+			if(item.getPayment()!=null){
+				response.setPaymentStatusName(item.getPayment().getPaymentStatus().getName());
+			}
+			response.setId(item.getId());
+			response.setNoticeDate(item.getNoticeDate());
+			response.setCreateDate(item.getCreateDate());
+			response.setPaymentDueDate(item.getPaymentDueDate());
+			responseList.add(response);
+		}
+		
+		return responseList;
 	}
 
+	private User getCurrentUser() {
+		return (User) VaadinSession.getCurrent().getAttribute(User.class.getName());
+	}
 }

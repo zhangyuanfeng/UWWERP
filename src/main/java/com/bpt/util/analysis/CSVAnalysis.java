@@ -77,19 +77,43 @@ public class CSVAnalysis {
 		if (arr.length == 0) 
 			return null;
 		
+		String[] resultarr = new String[arr.length];
+		
+		int resulti=0;
+		boolean flag = false;
+		int start = 0;
+		int end = 0;
+		
+		//如果内容中有,需要区分
 		for (int i = 0; i < arr.length; i ++) {
 			String tmp = arr[i].trim();
 			if (!tmp.equals("")) {
-				m = Pattern.compile("^[\\=\"]+").matcher(tmp);
-				tmp = m.replaceAll("");
-				
-				m = Pattern.compile("\"+$").matcher(tmp);
+				m = Pattern.compile("^[\\=]+").matcher(tmp);
 				tmp = m.replaceAll("");
 			}
-			
 			arr[i] = tmp;
+			if(tmp.startsWith("\"")){
+				flag = true;
+				start = i;
+			}
+			if(tmp.endsWith("\"")){
+				end = i;
+			}
+			if(flag){
+				if(end>=start){
+					String tempresult = "";
+					for(int k=start;k<=end;k++){
+						tempresult = tempresult + arr[k];
+					}
+					resultarr[resulti] = tempresult.replace("\"", "");
+					resulti ++;
+					flag = false;
+				}
+			}else{
+				resultarr[resulti] = tmp;
+				resulti ++;
+			}
 		}
-		
-		return arr;
+		return resultarr;
 	}
 }

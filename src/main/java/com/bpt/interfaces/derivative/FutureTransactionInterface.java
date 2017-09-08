@@ -251,14 +251,12 @@ public class FutureTransactionInterface {
 				SimpleDateFormat dateFormat = new SimpleDateFormat("yyyy-MM-dd");
 				SimpleDateFormat toDate = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
 				
-				if(tmp.getFormatTime().startsWith("0")||tmp.getFormatTime().startsWith("10")||tmp.getFormatTime().startsWith("11")
-						||tmp.getFormatTime().startsWith("12")||tmp.getFormatTime().startsWith("13")||tmp.getFormatTime().startsWith("14")
-						||tmp.getFormatTime().startsWith("15")){
-					tmp.setTradeDate(
-						toDate.parse(dateFormat.format(new Date()) + " " + tmp.getFormatTime(), new ParsePosition(0)));
-				}else{
+				if(tmp.getFormatTime().startsWith("21")||tmp.getFormatTime().startsWith("22")||tmp.getFormatTime().startsWith("23")){
 					tmp.setTradeDate(
 							toDate.parse(dateFormat.format(new Date(new Date().getTime()-24*3600000)) + " " + tmp.getFormatTime(), new ParsePosition(0)));
+				}else{
+					tmp.setTradeDate(
+							toDate.parse(dateFormat.format(new Date()) + " " + tmp.getFormatTime(), new ParsePosition(0)));
 				}
 				
 				if (tmp.getProduct() != null)

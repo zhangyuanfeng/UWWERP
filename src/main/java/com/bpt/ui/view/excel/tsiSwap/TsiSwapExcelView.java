@@ -15,6 +15,7 @@ import org.springframework.context.ApplicationContext;
 import com.bpt.entity.TSISwap;
 import com.bpt.service.TSISwapService;
 import com.bpt.ui.view.BaseView;
+import com.bpt.ui.view.ExtendedBaseView;
 import com.bpt.ui.view.excel.ExcelView;
 import com.bpt.ui.view.excel.tsiSwap.analyze.TsiSwapExcelHandler;
 import com.bpt.util.DownloaderUtil;
@@ -45,7 +46,7 @@ import com.vaadin.ui.VerticalLayout;
 @SuppressWarnings("serial")
 @UIScope
 @SpringView(name = TsiSwapExcelView.TSI_SWAP_EXCEL_VIEW)
-public class TsiSwapExcelView extends CustomComponent implements BaseView {
+public class TsiSwapExcelView extends ExtendedBaseView {
 
 	public final static String TSI_SWAP_EXCEL_VIEW = "tsiSwapExcelView";
 
@@ -289,7 +290,11 @@ public class TsiSwapExcelView extends CustomComponent implements BaseView {
 
 	@Override
 	public void enter(ViewChangeEvent event) {
-
+		if(isAccessible()){
+			init();
+		}else{
+			setCompositionRoot(new Label("You have no access to this view."));
+		}
 	}
 
 	@Override

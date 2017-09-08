@@ -155,61 +155,66 @@ public class TransactionInterface {
 				}
 			}
 		}
-		
-		String fileName = file.getName();
-		String prefix = path + "\\" + fileName + " ";
-		
-		File csv = null;
-		if (fileName.endsWith(".xls")) {
-			String csvName = fileName.substring(0, fileName.lastIndexOf("xls")) + "csv";
-			csv = new File(path + "\\" + csvName);
-			if (csv.exists())
-				csv.delete(); 
-			
-			// 转化成csv文件
-			if (!file.renameTo(csv)) 
-				throw new ERPException(prefix + "转csv文件失败.");
-		} else {
-			csv = file;
-		}
-		
-		String fileNameHK = fileHK.getName();
-		String prefixHK = path + "\\" + fileNameHK + " ";
-		
-		File csvHK = null;
-		if (fileNameHK.endsWith(".xls")) {
-			String csvName = fileNameHK.substring(0, fileNameHK.lastIndexOf("xls")) + "csv";
-			csvHK = new File(path + "\\" + csvName);
-			if (csvHK.exists())
-				csvHK.delete(); 
-			
-			// 转化成csv文件
-			if (!fileHK.renameTo(csvHK)) 
-				throw new ERPException(prefixHK + "转csv文件失败.");
-		} else {
-			csvHK = fileHK;
-		}
-
 		String msg = "";
-		try {
-			msg = analyzeCSV(csv, account, title, property);
-		} catch (Exception e) {
-			e.printStackTrace();
+		if(file!=null){
+			String fileName = file.getName();
+			String prefix = path + "\\" + fileName + " ";
+			
+			File csv = null;
+			if (fileName.endsWith(".xls")) {
+				String csvName = fileName.substring(0, fileName.lastIndexOf("xls")) + "csv";
+				csv = new File(path + "\\" + csvName);
+				if (csv.exists())
+					csv.delete(); 
+				
+				// 转化成csv文件
+				if (!file.renameTo(csv)) 
+					throw new ERPException(prefix + "转csv文件失败.");
+			} else {
+				csv = file;
+			}
+			
+			try {
+				msg = analyzeCSV(csv, account, title, property);
+			} catch (Exception e) {
+				e.printStackTrace();
+			}
+			
+			if (!StringUtils.isTrimEmpty(msg))
+				msg = prefix + msg;
 		}
-		
 		String msgHK = "";
-		try {
-			msgHK = analyzeCSV(csvHK, account, title, property);
-		} catch (Exception e) {
-			e.printStackTrace();
+		
+		if(fileHK!=null){
+			String fileNameHK = fileHK.getName();
+			String prefixHK = path + "\\" + fileNameHK + " ";
+		
+			File csvHK = null;
+			if (fileNameHK.endsWith(".xls")) {
+				String csvName = fileNameHK.substring(0, fileNameHK.lastIndexOf("xls")) + "csv";
+				csvHK = new File(path + "\\" + csvName);
+				if (csvHK.exists())
+					csvHK.delete(); 
+				
+				// 转化成csv文件
+				if (!fileHK.renameTo(csvHK)) 
+					throw new ERPException(prefixHK + "转csv文件失败.");
+			} else {
+				csvHK = fileHK;
+			}
+			
+
+			try {
+				msgHK = analyzeCSV(csvHK, account, title, property);
+			} catch (Exception e) {
+				e.printStackTrace();
+			}
+			
+			if (!StringUtils.isTrimEmpty(msgHK))
+				msgHK = prefixHK + msgHK;
+
 		}
 		
-		if (!StringUtils.isTrimEmpty(msg))
-			msg = prefix + msg;
-		
-		if (!StringUtils.isTrimEmpty(msgHK))
-			msgHK = prefixHK + msgHK;
-
 		return msg + msgHK;
 	}
 	

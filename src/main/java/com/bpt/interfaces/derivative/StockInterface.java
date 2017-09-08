@@ -129,7 +129,8 @@ public class StockInterface {
 		// 获取路径下所有的Excel文件
 		File[] fileArr = directory.listFiles(new FileFilter() {
 			public boolean accept(File file) {
-				if ((file.getName().endsWith(".csv")
+				if ((file.getName().endsWith(".xls")
+						||file.getName().endsWith(".csv")
 						) && file.getName().indexOf(StringConstants.Stock_File_Name) != -1) {
 					return true;
 				}
@@ -191,7 +192,7 @@ public class StockInterface {
 		List<String[]> list = new ArrayList<>();
 		
 		try {
-			ComCSVAnalysis analysis = new ComCSVAnalysis();
+			CSVAnalysis analysis = new CSVAnalysis();
 			analysis.process(csv);
 			
 			list = analysis.getList();

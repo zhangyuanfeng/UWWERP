@@ -17,8 +17,11 @@ import com.bpt.entity.DerivativeTrustDetail;
 public interface DerivativeTrustDetailRepository extends CrudRepository<DerivativeTrustDetail, Integer> {
 
 	
-	@Query(value="SELECT * FROM derivative_trust_detail p where p.trust_id = ?1 order by trade_date desc limit 1", nativeQuery = true)
+	@Query(value="SELECT * FROM derivative_trust_detail p where p.trust_id = ?1 and p.trust_total_amount is not null order by trade_date desc limit 1", nativeQuery = true)
 	public DerivativeTrustDetail findLastTradeDateByTrust(Integer account);
+	
+	@Query(value="SELECT * FROM derivative_trust_detail p where p.trust_id = ?1 and p.leverage is not null order by trade_date desc limit 1", nativeQuery = true)
+	public DerivativeTrustDetail findLastTradeDateLeverageByTrust(Integer account);
 	
 	@Query(value="SELECT SUM(manage_fee) FROM derivative_trust_detail p where p.trust_id = ?1", nativeQuery = true)
 	public BigDecimal findSumManageFeeByTrust(Integer account);

@@ -21,10 +21,9 @@ public class ContractRequest {
 		String sql = " select c.id as contractId, c.status_id as statusId, c.contract_id as contractRef,itm.name AS roleName,cs.status_name as statusName,"
 				+ "  u.userid as operationUser,rr.resourceRef as contractResourceRef, bc.company_code as broker,"
 				+ "  co.company_code as counterparty, cr.commodityName AS commodity, cr.commodityNameCn, cr.quantity,"
-
-				+ "	 cr.priceShortForm as price,  c.offer_date as offerDate, c.create_time AS createDate, c.update_time AS updateTime, cr.name  as origin, "
-				+ "	 ct.team_name as teamName,  cse.`name` as shipName, ie.`name` as contractType, c.contract_date"
-				+ " ,cr.laycan" + "	 from contract c left join contract_status cs on cs.id=c.status_id"
+				+ "	 cr.priceShortForm as price,  c.offer_date as offerDate, c.create_time as createDate, cr.name  as origin, "
+				+ "	 ct.team_name as teamName,  cse.`name` as shipName, ie.`name` as contractType, c.contract_date as contractDate,c.update_time as updateDate,cr.laycan"
+				+ "	 from contract c left join contract_status cs on cs.id=c.status_id"
 				+ "  left join item itm on itm.id = c.role_id" + "	 left join `user` u on u.id=c.operation_user_id"
 				+ "	 left join  company  co on co.id=c.counterparty_id"
 				+ "	 left join  company  bc on bc.id=c.broker_id"

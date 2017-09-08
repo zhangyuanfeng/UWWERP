@@ -678,11 +678,11 @@ public class LongTermContractDetailView extends CustomComponent {
 		traderBox.setItemCaptionPropertyId("userid");
 
 		// 业务部门
-		Label intBuLabel = new Label(StringConstants.Int_BU);
+		Label intBuLabel = new Label(StringConstants.ProfitCenter);
 		intBuLabel.addStyleName("erp-form-label");
 		intBuBox = new ComboBox();
 		intBuBox.setRequired(true);
-		intBuBox.setRequiredError("Int. BU can not be null.");
+		intBuBox.setRequiredError("Profit center can not be null.");
 		intBuBox.addStyleName("erp-form-control");
 		intBuContainer = new BeanItemContainer<CompanyTeam>(CompanyTeam.class);
 		intBuBox.setContainerDataSource(intBuContainer);
@@ -693,7 +693,7 @@ public class LongTermContractDetailView extends CustomComponent {
 
 			intBuContainer.removeAllItems();
 			List<CompanyTeam> teamList = userMemberService.findTeamByUserAndDepartmentName(TraderValueList.get(0),
-					"Operation Department");
+					"Business Department");
 
 			if (!ObjectUtils.isEmpty(teamList)) {
 				intBuContainer.addAll(teamList);
@@ -730,7 +730,7 @@ public class LongTermContractDetailView extends CustomComponent {
 				User user = (User) e.getProperty().getValue();
 
 				List<CompanyTeam> teamList = userMemberService.findTeamByUserAndDepartmentName(user,
-						"Operation Department");
+						"Business Department");
 
 				intBuContainer.removeAllItems();
 				intBuContainer.addAll(teamList);

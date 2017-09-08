@@ -159,8 +159,8 @@ public class UpdateStatusListinerImpl implements TaskListener, ExecutionListener
 	        	ContractStatus status = contractStatusService.findByName(statusUpdate.getValue(delegateTask).toString());
 	        	if(status!=null){
 	        		contract.setStatusId(status);
+	        		contract.setUpdateTime(new Date());
 	        		contract = contractService.save(contract);
-		        	logger.info("Contract:"+contract.getId()+" Status:"+contract.getStatusId().getId());
 	        	}
 	        }
     	}

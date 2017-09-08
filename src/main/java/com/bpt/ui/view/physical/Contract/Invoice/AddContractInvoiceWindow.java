@@ -2341,7 +2341,6 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 					ItemEnum.getInstance().INV_STATUS_Approved.getId(),
 					ItemEnum.getInstance().getInstance().INV_STATUS_Completed.getId());
 			if (linkInvoice == null)
-
 				continue;
 
 			int paymentRoleId = 0;
@@ -2357,7 +2356,8 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 				arAmount = arAmount.subtract(value);
 			}
 		}
-
+		System.out.println("AR:"+arAmount);
+		System.out.println("AP:"+apAmount);
 		amount = apAmount.subtract(arAmount).setScale(2, BigDecimal.ROUND_HALF_UP);
 		if (amount.compareTo(new BigDecimal("0")) >= 0) {
 			Item paymentRole = itemService.findById(ItemConstants.ITEM_PAYMENT_ROLE_CREDIT);

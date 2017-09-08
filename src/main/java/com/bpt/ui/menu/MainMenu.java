@@ -3,31 +3,27 @@ package com.bpt.ui.menu;
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.InputStream;
-import java.util.List;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 import org.springframework.context.annotation.Scope;
-import org.springframework.util.ObjectUtils;
 
 import com.bpt.configuration.FtpConfiguration;
 import com.bpt.configure.FtpHelper;
 import com.bpt.entity.Company;
 import com.bpt.entity.CompanyTeam;
 import com.bpt.entity.User;
-import com.bpt.entity.UserMemeber;
 import com.bpt.service.ContractService;
 import com.bpt.service.ContractresourceService;
 import com.bpt.service.UserMemeberService;
+import com.bpt.service.UserMenuAccessService;
 import com.bpt.ui.MainUI;
 import com.bpt.ui.event.LogoutEvent;
 import com.bpt.ui.event.UpdateUserEvent;
 import com.bpt.ui.menu.user.UpdateUserWindow;
 import com.bpt.ui.view.ViewType;
-import com.bpt.ui.view.company.CompanyTypeView;
-import com.bpt.ui.view.finance.FinanceView;
 import com.bpt.ui.view.physical.PhysicalType;
 import com.bpt.ui.view.physical.Contract.ContractDetail;
 import com.bpt.ui.view.user.UserMemberView;
@@ -78,6 +74,8 @@ public final class MainMenu extends CustomComponent {
 	@Autowired
 	private FtpConfiguration ftpConfiguration;
 	@Autowired
+	private UserMenuAccessService umaSvc;
+	@Autowired
 	private ContractresourceService contractresourceService;
 	@Autowired
 	private ContractService contractService;
@@ -94,7 +92,7 @@ public final class MainMenu extends CustomComponent {
 
 	public MainMenu(@Autowired ApplicationContext context) {
 		this.context = context;
-
+		umaSvc = context.getBean(UserMenuAccessService.class);
 		userMemeberService = context.getBean(UserMemeberService.class);
 		ftpConfiguration = context.getBean(FtpConfiguration.class);
 
@@ -339,52 +337,53 @@ public final class MainMenu extends CustomComponent {
 		menuItems.addStyleName("valo-menuitems");
 		menuItems.addStyleName("erp-menu");
 
-		boolean displayFinance = false;
-		boolean displayOrganization=false;
-		boolean displayCompany=false;
+//		boolean displayFinance = false;
+//		boolean displayOrganization=false;
+//		boolean displayCompany=false;
 		// 左侧Finance栏只有在 PSU财务部 Team的人登陆以后才可以看到
-		List<UserMemeber> list = userMemeberService.findByUser(getCurrentUser());
-		if (!ObjectUtils.isEmpty(list)) {
-			for (UserMemeber tmp : list) {
-				if (tmp.getTeam() != null) {
-					CompanyTeam team = tmp.getTeam();
-					if (!StringUtils.isTrimEmpty(team.getName())
-							&& team.getName().indexOf(StringConstants.FINANCE_TEAM) != -1) {
-						displayFinance = true;
-					}
-					// 只有team中系统管理员才可以看单到organization栏
-					if (!StringUtils.isTrimEmpty(team.getName()) && team.getName().startsWith("系统管理")) {
-						displayOrganization = true;
-					}
-					if (!StringUtils.isTrimEmpty(team.getName()) && team.getName().indexOf(StringConstants.COMPANY_EDIT_TEAM) != -1) {
-						displayCompany = true;
-					}
-				}
-			}
-		}
+//		List<UserMemeber> list = userMemeberService.findByUser(getCurrentUser());
+//		if (!ObjectUtils.isEmpty(list)) {
+//			for (UserMemeber tmp : list) {
+//				if (tmp.getTeam() != null) {
+//					CompanyTeam team = tmp.getTeam();
+//					if (!StringUtils.isTrimEmpty(team.getName()) && team.getName().indexOf(StringConstants.FINANCE_TEAM) != -1) {
+//						displayFinance = true;
+//					}
+//					//只有team中系统管理员才可以看单到organization栏
+//					if(!StringUtils.isTrimEmpty(team.getName()) && team.getName().startsWith("系统管理")){
+//						displayOrganization=true;
+//					}
+//					if (!StringUtils.isTrimEmpty(team.getName()) && team.getName().indexOf(StringConstants.COMPANY_EDIT_TEAM) != -1) {
+//						displayCompany = true;
+//					}
+//				}
+//			}
+//		}
 
 		for (final ViewType view : ViewType.values()) {
 			if (!view.getViewName().equals("signout")) {
 				// 左侧Finance栏只有在 PSU财务部 Team的人登陆以后才可以看到
-				if (view.getViewName().equals(FinanceView.FINANCE_VIEW) && !displayFinance) {
-					continue;
-				}
-				// 只有team中系统管理员才可以看单到organization栏
-				if (view.getViewName().equals(UserMemberView.USERMEMBER_VIEW) && !displayOrganization) {
-					continue;
+//				if (view.getViewName().equals(FinanceView.FINANCE_VIEW) && !displayFinance) {
+//					continue;
+//				}
+//				//只有team中系统管理员才可以看单到organization栏
+//				if (view.getViewName().equals(UserMemberView.USERMEMBER_VIEW) && !displayOrganization) {
+//					continue;
+//				}
+//				
+//				if (view.getViewName().equals(CompanyTypeView.COMPANYTYPE_VIEW) && !displayCompany) {
+//					continue;
+//				}
+				
+				if(umaSvc.isAllowed(getCurrentUser(), view.getViewName(),1)){
+					MenuItemButton menuItemComponent = new MenuItemButton(view);
+					menuItems.addComponent(menuItemComponent);
+					if (view == ViewType.HOME) {
+						selectedButton = menuItemComponent;
+						selectedButton.addStyleName("erp-menu-item-selected");
+					}
 				}
 				
-				if (view.getViewName().equals(CompanyTypeView.COMPANYTYPE_VIEW) && !displayCompany) {
-					continue;
-				}
-
-				MenuItemButton menuItemComponent = new MenuItemButton(view);
-				menuItems.addComponent(menuItemComponent);
-
-				if (view == ViewType.HOME) {
-					selectedButton = menuItemComponent;
-					selectedButton.addStyleName("erp-menu-item-selected");
-				}
 			}
 		}
 		return menuItems;
@@ -462,8 +461,10 @@ public final class MainMenu extends CustomComponent {
 				layout.addComponent(childListlayout);
 
 				for (PhysicalType manageType : PhysicalType.values()) {
-					ChildMenuItemButton childItem = new ChildMenuItemButton(manageType);
-					childListlayout.addComponent(childItem);
+					if(umaSvc.isAllowed(getCurrentUser(), manageType.getViewName(), 2)){
+						ChildMenuItemButton childItem = new ChildMenuItemButton(manageType);
+						childListlayout.addComponent(childItem);
+					}
 				}
 			}
 

@@ -18,10 +18,12 @@ import org.springframework.stereotype.Component;
 
 import com.bpt.BPTSettings;
 import com.bpt.entity.DerivativeAccount;
+import com.bpt.entity.DerivativeBalance;
 import com.bpt.entity.DerivativeFutureGroupBalance;
 import com.bpt.entity.DerivativeProduct;
 import com.bpt.entity.Item;
 import com.bpt.service.DerivativeAccountService;
+import com.bpt.service.DerivativeBalanceService;
 import com.bpt.service.DerivativeFutureGroupBalanceService;
 import com.bpt.service.DerivativeProductService;
 import com.bpt.service.ItemGroupService;
@@ -49,6 +51,8 @@ public class FutureGroupBalanceInterface {
     private ItemGroupService itemGrpSvc;
 	@Autowired
 	private DerivativeFutureGroupBalanceService derivativeFutureGroupBalanceService;
+	@Autowired
+	private DerivativeBalanceService derivativeBalanceService;
 	
 	public void readData(String path) {
 		SimpleDateFormat format = new SimpleDateFormat("yyyyMMdd");
@@ -208,6 +212,9 @@ public class FutureGroupBalanceInterface {
 			// 允许为空
 			if (ObjectUtils.isEmpty(arr))
 				continue;
+			if(arr.length==12){
+				continue;
+			}
 
 			DerivativeFutureGroupBalance tmp = buildDerivativeFutureGroupBalance(columnMap, arr);
 			if (tmp != null) {
@@ -220,7 +227,7 @@ public class FutureGroupBalanceInterface {
 
 		try {		
 			List<Item> groupList = itemService.findByGroup(itemGrpSvc.findByName(ItemGroupConst.Future_Group).getId());
-			
+			BigDecimal totalCommission = new BigDecimal("0");
 			for(Item futuregroup:groupList){
 				DerivativeFutureGroupBalance tempData = derivativeFutureGroupBalanceService.
 						findByAccountAndTradeDateAndFutureGroup(account, tradeDate, futuregroup);
@@ -238,9 +245,9 @@ public class FutureGroupBalanceInterface {
 					tempData.setFutureGroup(futuregroup);
 					tempData.setTodaycost(cost);
 					derivativeFutureGroupBalanceService.save(tempData);
+					totalCommission = totalCommission.add(cost);
 				}else{
 					BigDecimal cost = new BigDecimal("0");
-					
 					for (DerivativeFutureGroupBalance data : tmpList) {
 						if(data.getFutureGroup().getId().intValue() == futuregroup.getId().intValue()){
 							cost = cost.add(data.getTodaycost());
@@ -248,8 +255,17 @@ public class FutureGroupBalanceInterface {
 					}
 					tempData.setTotalCost(tempData.getTotalCost().add(cost).subtract(tempData.getTodaycost()));
 					tempData.setTodaycost(cost);
+					tempData.setTotalNetProfit(tempData.getTotalGrossProfit().subtract(tempData.getTotalCost()));
 					derivativeFutureGroupBalanceService.save(tempData);
+					totalCommission = totalCommission.add(cost);
 				}
+			}
+			
+			DerivativeBalance balance = derivativeBalanceService.findByAccountAndTradeDate(account, tradeDate);
+			if(balance!=null){
+				balance.setBalanceAmount(balance.getBalanceAmount().add(totalCommission).subtract(balance.getTradeCost()));
+				balance.setTradeCost(totalCommission);
+				derivativeBalanceService.save(balance);
 			}
 			
 		} catch (Exception e) {
@@ -283,6 +299,8 @@ public class FutureGroupBalanceInterface {
 			// 将每一列的字段存起来
 			tmp = new HashMap<String, String>();
 			tmp.put("name", title.get(name));
+			System.out.println("Name:"+title.get(name));
+			System.out.println("property:"+property.get(title.get(name)));
 			tmp.putAll(property.get(title.get(name)));
 			
 			map.put(i, tmp);
@@ -359,10 +377,13 @@ public class FutureGroupBalanceInterface {
 		switch (excelColumn.get("name")) {
 		case "totalCost":
 			BigDecimal totalCost = null;
-
+			if(criteria!=null){
+				criteria = criteria.replace(",", "");
+			}
+			System.out.println("Cost:"+criteria);
 			if (criteria.matches("^[-+]?\\d+(.\\d*)?$")) {
 				totalCost = new BigDecimal(criteria);
-
+				System.out.println("totalCost:"+totalCost);
 				derivativeFutureGroupBalance.setTodaycost(totalCost);
 			}
 
@@ -394,6 +415,22 @@ public class FutureGroupBalanceInterface {
 			}
 			if (excelColumn.get("isNeed").equals("Y") && derivativeFutureGroupBalance.getFutureGroup() == null) {
 				prompt = excelColumn.get("name") + "[" + criteria + "]'s FutureGroup does not exist.";
+			}
+			break;
+		case "totalCost":
+			BigDecimal totalCost = null;
+			if(criteria!=null){
+				criteria = criteria.replace(",", "");
+			}
+			if (criteria.matches("^[-+]?\\d+(.\\d*)?$")) {
+				totalCost = new BigDecimal(criteria);
+				derivativeFutureGroupBalance.setTodaycost(totalCost);
+			}
+
+			if (excelColumn.get("isNeed").equals("Y") && totalCost == null) {
+				prompt = excelColumn.get("name") + " can not be empty.";
+				if (!StringUtils.isTrimEmpty(criteria) && !criteria.matches("^[-+]?\\d+(.\\d*)?$"))
+					prompt = excelColumn.get("name") + "[" + criteria + "] format is not supported.";
 			}
 			break;
 		default:

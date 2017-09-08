@@ -20,6 +20,8 @@ import com.bpt.entity.DerivativePosition;
 import com.bpt.entity.DerivativeProduct;
 import com.bpt.entity.DerivativeProductPrice;
 import com.bpt.entity.DerivativeTransaction;
+import com.bpt.entity.DerivativeTrust;
+import com.bpt.entity.DerivativeTrustDetail;
 import com.bpt.repository.DerivativeAccountProfitRepository;
 import com.bpt.repository.DerivativeAccountRepository;
 import com.bpt.repository.DerivativeBalanceRepository;
@@ -49,6 +51,14 @@ public class DerivativeBalanceService {
 	private DerivativeAccountProfitRepository derivativeAccountProfitRepository;
 	@Autowired
 	private DerivativeFutureGroupBalanceRepository derivativeFutureGroupBalanceRepository;
+	@Autowired
+	private DerivativeTrustDetailService derivativeTrustDetailService;
+	@Autowired
+	private DerivativeTrustService derivativeTrustService;
+	@Autowired
+	private DerivativePositionService derivativePositionService;
+	@Autowired
+	private DerivativeProductPriceService derivativeProductPriceService;
 
 	public DerivativeBalance findById(int id) {
 		return derivativeBalanceRepository.findById(id);
@@ -116,7 +126,7 @@ public class DerivativeBalanceService {
 						e.printStackTrace();
 					}
 					
-					DerivativePosition positionList = derivativePositionRepository.findByAccountAndTradeDateAndProduct(futureBalance.getAccount(), lastDate,product);
+					DerivativePosition positionList = derivativePositionRepository.findByAccountAndTradeDateAndProduct(futureBalance.getAccount(), lastFutureBalance.getTradeDate(), product);
 					transactionList = derivativeTransactionRepository.findByAccountAndProductAndStartTradeDate(futureBalance.getAccount(),product, lastDateEnd, currentEnd);
 					if(positionList!=null)
 						newPos.setLot(positionList.getLot());	
@@ -154,7 +164,7 @@ public class DerivativeBalanceService {
 				}
 				
 				newPos.setLot(newPos.getLot()+positionAmount.intValue());
-				if(newPos.getLot() > 0)
+				if(newPos.getLot() != 0)
 					derivativePositionRepository.save(newPos);
 				todayPorfit = todayPorfit.add(realAmount.add(unrealAmount));
 			}
@@ -169,6 +179,60 @@ public class DerivativeBalanceService {
 			}
 			futureBalance.setTotalNetProfit(futureBalance.getTotalGrossProfit().subtract(futureBalance.getTotalCost()));
 			derivativeFutureGroupBalanceRepository.save(futureBalance);
+		}
+		
+		List<DerivativeTrust> trustList = derivativeTrustService.findAll();
+		for(DerivativeTrust trust:trustList){
+			DerivativeTrustDetail data = new DerivativeTrustDetail();
+			BigDecimal leverageAmount = new BigDecimal("0");
+			
+			data.setTradeDate(new Date());
+			data.setDerivativeTrust(trust);
+				
+			List<DerivativePosition> positionGroupList = 
+						derivativePositionService.findProductGroupByAccountAndTradeDate(trust.getDerivativeAccount(), data.getTradeDate());
+			BigDecimal plus = new BigDecimal("0");
+			BigDecimal minus = new BigDecimal("0");
+			List<Integer> futureGroupList = new Vector();
+			for(DerivativePosition positionGroup:positionGroupList){
+				if(futureGroupList.contains(positionGroup.getProduct().getFutureGroup())){
+					continue;
+				}else{
+					futureGroupList.add(positionGroup.getProduct().getFutureGroup());
+				}
+				List<DerivativePosition> positionList =
+				derivativePositionService.findByAccountAndTradeDateAndFutureType(trust.getDerivativeAccount(), data.getTradeDate(),positionGroup.getProduct().getFutureGroup());
+				BigDecimal total = new BigDecimal("0");
+				BigDecimal totalPlus = new BigDecimal("0");
+				BigDecimal totalMins= new BigDecimal("0");
+				for(DerivativePosition position:positionList){
+					DerivativeProductPrice price = derivativeProductPriceService.findByProductAndTradeDate(position.getProduct(), position.getTradeDate());
+					if(position.getLot()>0){
+						totalPlus = totalPlus.add(price.getClosePrice().multiply(new BigDecimal(position.getProduct().getLotVolume())).multiply(new BigDecimal(position.getLot())));
+					}else{
+						totalMins = totalMins.add(price.getClosePrice().multiply(new BigDecimal(position.getProduct().getLotVolume())).multiply(new BigDecimal(position.getLot())));
+					}
+				}
+				total = totalPlus.add(totalMins);
+				if(total.compareTo(new BigDecimal("0"))>0){
+					total = total.add(totalMins.multiply(new BigDecimal("-0.2")));
+					plus = plus.add(total);
+				}else{
+					total = total.add(totalPlus.multiply(new BigDecimal("-0.2")));
+					minus = minus.add(total);
+				}
+			}
+				
+			leverageAmount = plus.add(minus);
+			if(leverageAmount.compareTo(new BigDecimal("0"))>0){
+				leverageAmount = leverageAmount.add(minus.multiply(new BigDecimal("-0.3")));
+			}else{
+				leverageAmount = leverageAmount.multiply(new BigDecimal("-1")).add(plus.multiply(new BigDecimal("0.3")));
+			}
+			
+			
+			data.setLeverage(leverageAmount.divide(trust.getInitialAmount(), 6, BigDecimal.ROUND_HALF_UP));
+			derivativeTrustDetailService.save(data);
 		}
 	}
 	

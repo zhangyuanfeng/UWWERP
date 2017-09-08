@@ -7,8 +7,9 @@ public class NoticeArrivalResponse {
 	private Integer id;
 
 	private String resourceRef;
+	
+	private String contractRef;
 
-	private String resouceRef;
 	private String lcReference;
 
 	private String loadValue;
@@ -37,12 +38,14 @@ public class NoticeArrivalResponse {
 		this.id = id;
 	}
 
-	public String getResouceRef() {
-		return resouceRef;
+	
+
+	public String getContractRef() {
+		return contractRef;
 	}
 
-	public void setResouceRef(String resouceRef) {
-		this.resouceRef = resouceRef;
+	public void setContractRef(String contractRef) {
+		this.contractRef = contractRef;
 	}
 
 	public String getResourceRef() {

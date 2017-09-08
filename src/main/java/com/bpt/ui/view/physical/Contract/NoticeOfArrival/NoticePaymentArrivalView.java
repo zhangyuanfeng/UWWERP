@@ -6,6 +6,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 
 import com.bpt.ui.view.BaseView;
+import com.bpt.ui.view.ExtendedBaseView;
 import com.bpt.ui.view.physical.PhysicalView;
 import com.constant.StringConstants;
 import com.vaadin.navigator.ViewChangeListener.ViewChangeEvent;
@@ -14,13 +15,14 @@ import com.vaadin.spring.annotation.SpringView;
 import com.vaadin.spring.annotation.UIScope;
 import com.vaadin.ui.Button;
 import com.vaadin.ui.CustomComponent;
+import com.vaadin.ui.Label;
 import com.vaadin.ui.TabSheet;
 import com.vaadin.ui.VerticalLayout;
 
 @SuppressWarnings("serial")
 @UIScope
 @SpringView(name = NoticePaymentArrivalView.NOTICEPAYMENTARRIVAL_VIEW)
-public class NoticePaymentArrivalView extends CustomComponent implements BaseView {
+public class NoticePaymentArrivalView extends ExtendedBaseView {
 
 	public final static String NOTICEPAYMENTARRIVAL_VIEW = "noticePaymentArrivalView";
 
@@ -63,7 +65,11 @@ public class NoticePaymentArrivalView extends CustomComponent implements BaseVie
 
 	@Override
 	public void enter(ViewChangeEvent event) {
-		initData();
+		if(isAccessible()){
+			initData();
+		}else{
+			setCompositionRoot(new Label("You have no access to this view."));
+		}
 	}
 
 	@Override

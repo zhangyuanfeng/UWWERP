@@ -204,7 +204,8 @@ public class TrustReceiptSearch extends CustomComponent {
 			}
 
 		});
-
+		
+		
 		table.addGeneratedColumn("settlingAmt", new ColumnGenerator() {
 
 			@Override

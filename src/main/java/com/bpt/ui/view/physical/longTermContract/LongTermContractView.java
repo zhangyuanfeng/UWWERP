@@ -13,6 +13,7 @@ import com.bpt.service.LongTermContractService;
 import com.bpt.ui.component.ErpFilterGenerator;
 import com.bpt.ui.component.ErpPagedFilterTable;
 import com.bpt.ui.view.BaseView;
+import com.bpt.ui.view.ExtendedBaseView;
 import com.bpt.ui.view.physical.PhysicalView;
 import com.bpt.ui.view.physical.longTermContract.detail.LongTermContractAddView;
 import com.bpt.ui.view.physical.longTermContract.search.LongTermContractRequest;
@@ -47,7 +48,7 @@ import com.vaadin.ui.VerticalLayout;
 @SuppressWarnings("serial")
 @UIScope
 @SpringView(name = LongTermContractView.LONGTERMCONTRACT_VIEW)
-public class LongTermContractView extends CustomComponent implements BaseView {
+public class LongTermContractView extends ExtendedBaseView{
 
 	public final static String LONGTERMCONTRACT_VIEW = "longTermContractView";
 
@@ -254,7 +255,11 @@ public class LongTermContractView extends CustomComponent implements BaseView {
 
 	@Override
 	public void enter(ViewChangeEvent event) {
-		refresh();
+		if(isAccessible()){
+			refresh();
+		}else{
+			setCompositionRoot(new Label("You have no access to this view."));
+		}
 	}
 
 	public void refresh() {

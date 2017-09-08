@@ -9,6 +9,7 @@ import org.activiti.engine.history.HistoricProcessInstance;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 import org.tepi.filtertable.paged.PagedFilterControlConfig;
+
 import com.bpt.entity.Contract;
 import com.bpt.entity.ContractResourcePrice;
 import com.bpt.entity.ContractStatus;
@@ -22,7 +23,7 @@ import com.bpt.service.ContractresourceService;
 import com.bpt.service.ResourcePriceQPService;
 import com.bpt.ui.component.ConfirmButton;
 import com.bpt.ui.component.ErpPagedFilterTable;
-import com.bpt.ui.view.BaseView;
+import com.bpt.ui.view.ExtendedBaseView;
 import com.bpt.ui.view.physical.PhysicalView;
 import com.bpt.ui.view.physical.Contract.MainDetail.ContractDetailAddView;
 import com.bpt.ui.view.physical.Contract.MainDetail.respondrequest.ContractRequest;
@@ -49,8 +50,9 @@ import com.vaadin.spring.annotation.SpringView;
 import com.vaadin.spring.annotation.UIScope;
 import com.vaadin.ui.Alignment;
 import com.vaadin.ui.Button;
+import com.vaadin.ui.Button.ClickEvent;
+import com.vaadin.ui.Button.ClickListener;
 import com.vaadin.ui.CssLayout;
-import com.vaadin.ui.CustomComponent;
 import com.vaadin.ui.CustomTable;
 import com.vaadin.ui.CustomTable.ColumnGenerator;
 import com.vaadin.ui.HorizontalLayout;
@@ -65,7 +67,8 @@ import com.vaadin.ui.Window;
 @SuppressWarnings("serial")
 @UIScope
 @SpringView(name = ContractView.CONTRACT_VIEW)
-public class ContractView extends CustomComponent implements BaseView {
+//public class ContractView extends CustomComponent implements BaseView {
+public class ContractView extends ExtendedBaseView{
 	public final static String CONTRACT_VIEW = "contractView";
 
 	private BeanItemContainer<ContractRespond> container;
@@ -201,6 +204,7 @@ public class ContractView extends CustomComponent implements BaseView {
 		filterTable.setColumnHeader("createDate", StringConstants.CREATE_DATE);
 		filterTable.setColumnHeader("contractDate", StringConstants.Contract_Date);
 		filterTable.setColumnHeader("operationUser", StringConstants.OPERATION_USER);
+		filterTable.setColumnHeader("updateDate", StringConstants.update_time);
 		filterTable.setColumnHeader("teamName", StringConstants.TEAM_NAME);
 		filterTable.setColumnHeader("action", StringConstants.ACTION);
 
@@ -248,6 +252,19 @@ public class ContractView extends CustomComponent implements BaseView {
 			}
 		});
 
+		filterTable.addGeneratedColumn("updateDate", new ColumnGenerator() {
+
+			@Override
+			public Object generateCell(CustomTable source, Object itemId, Object columnId) {
+				ContractRespond contractRespond = (ContractRespond) itemId;
+				SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
+				if (contractRespond.getUpdateDate() == null)
+					return new Label();
+				else
+					return new Label(sdf.format(contractRespond.getUpdateDate()));
+			}
+		});
+		
 		filterTable.addGeneratedColumn("laycan", new ColumnGenerator() {
 
 			@Override
@@ -389,30 +406,13 @@ public class ContractView extends CustomComponent implements BaseView {
 				if (contractRespond.getStatusId() == ItemConstants.CONTRACT_STATUS_ContractFulfill) {
 
 				}
-				/*
-				 * if (contractRespond.getStatusId()==ItemConstants.
-				 * CONTRACT_STATUS_ContractConfirmed||contractRespond.
-				 * getStatusId()==ItemConstants.CONTRACT_STATUS_ContractSigned){
-				 * 
-				 * Button AmendBtn=new Button("Amend");
-				 * horLayout.addComponent(AmendBtn); AmendBtn.addStyleName(
-				 * "link erp-txt-blue"); AmendBtn.addClickListener(e->{
-				 * AddAmendContractWindow window =
-				 * context.getBean(AddAmendContractWindow.class);
-				 * window.setWidth("1200px"); UI.getCurrent().addWindow(window);
-				 * });
-				 * 
-				 * }
-				 */
 				return horLayout;
 			}
 		});
 
 		filterTable.setVisibleColumns("contractRef", "statusName", "contractResourceRef", "roleName", "shipName",
-
-				"counterParty", "broker", "contractType", "commodity", "commodityNameCn", "quantity", "laycan", "price",
-				"lastLC", "updateTime", "createDate", "contractDate", "operationUser", "teamName", "action");
-
+				"counterParty", "broker", "contractType", "commodity", "commodityNameCn", "quantity", "laycan", "price","lastLC",
+				"createDate", "contractDate", "operationUser","updateDate", "teamName", "action");
 		return filterTable;
 	}
 
@@ -671,7 +671,11 @@ public class ContractView extends CustomComponent implements BaseView {
 
 	@Override
 	public void enter(ViewChangeEvent event) {
-		refresh();
+		if(isAccessible()){
+			refresh();
+		}else{
+			setCompositionRoot(new Label("You have no access to this view."));
+		}
 	}
 
 	public void refresh() {
@@ -704,6 +708,14 @@ public class ContractView extends CustomComponent implements BaseView {
 		searchBtn.setIcon(FontAwesome.SEARCH);
 		searchBtn.addStyleName("erp-btn erp-primary erp-pull-right");
 		mainLayout.addComponent(searchBtn);
+		
+		Button refreshBtn = new Button(StringConstants.Refresh);
+		refreshBtn.setIcon(FontAwesome.REFRESH);
+		refreshBtn.addStyleName("erp-btn erp-primary erp-pull-right");
+		refreshBtn.addClickListener(e->{
+			refresh();
+		});
+		mainLayout.addComponent(refreshBtn);
 
 		return mainLayout;
 	}
@@ -812,7 +824,12 @@ public class ContractView extends CustomComponent implements BaseView {
 		container.removeAllItems();
 		List<ContractRespond> respondOfferList = contractRequest.queryContract(contractRespond);
 		container.addAll(respondOfferList);
+	}
 
+	public void pageSort() {
+		pagedFilterTable.setVisibleColumns("contractRef", "statusName", "contractResourceRef", "roleName", "shipName",
+				"counterParty", "broker", "contractType", "commodity", "commodityNameCn", "quantity", "laycan", "price","lastLC",
+				"createDate", "contractDate", "operationUser","updateDate", "teamName", "action");
 	}
 
 }

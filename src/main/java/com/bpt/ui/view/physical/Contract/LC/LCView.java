@@ -8,6 +8,7 @@ import org.springframework.context.ApplicationContext;
 import com.bpt.entity.Contract;
 import com.bpt.entity.Item;
 import com.bpt.ui.view.BaseView;
+import com.bpt.ui.view.ExtendedBaseView;
 import com.bpt.ui.view.physical.PhysicalView;
 import com.bpt.ui.view.physical.Contract.LC.search.LCPanel;
 import com.constant.ItemConstants;
@@ -17,13 +18,14 @@ import com.vaadin.server.FontAwesome;
 import com.vaadin.spring.annotation.SpringView;
 import com.vaadin.spring.annotation.UIScope;
 import com.vaadin.ui.CustomComponent;
+import com.vaadin.ui.Label;
 import com.vaadin.ui.VerticalLayout;
 import com.vaadin.ui.TabSheet;
 
 @SuppressWarnings("serial")
 @UIScope
 @SpringView(name = LCView.LC_VIEW)
-public class LCView extends CustomComponent implements BaseView, LCRefresh {
+public class LCView extends ExtendedBaseView implements LCRefresh {
 	public final static String LC_VIEW = "LCView";
 
 	@Autowired
@@ -79,7 +81,11 @@ public class LCView extends CustomComponent implements BaseView, LCRefresh {
 
 	@Override
 	public void enter(ViewChangeEvent event) {
-		initData();
+		if(isAccessible()){
+			initData();
+		}else{
+			setCompositionRoot(new Label("You have no access to this view."));
+		}
 	}
 
 	@Override

@@ -31,6 +31,7 @@ import com.bpt.entity.LcResourceMapping;
 import com.bpt.entity.Letterofcredit;
 import com.bpt.entity.Loi;
 import com.bpt.entity.LoiDetail;
+import com.bpt.entity.LongTermContract;
 import com.bpt.entity.User;
 import com.bpt.service.BLResourceMappingService;
 import com.bpt.service.BLTransferMappingService;
@@ -48,6 +49,7 @@ import com.bpt.service.LCResourceService;
 import com.bpt.service.LCService;
 import com.bpt.service.LoiDetailService;
 import com.bpt.service.LoiService;
+import com.bpt.service.LongTermContractService;
 import com.bpt.ui.component.ErpPagedFilterTable;
 import com.bpt.ui.view.BaseView;
 import com.bpt.ui.view.activiti.TaskView;
@@ -127,6 +129,8 @@ public class MyApprovalTaskView extends CustomComponent implements BaseView, LCF
 	private BLResourceMappingService bLResourceMappingService;
 	@Autowired
 	private LoiDetailService loiDetailService;
+	@Autowired
+	public LongTermContractService longTermContractService;
 
 	// private Table table;
 	private ErpPagedFilterTable<IndexedContainer> table;
@@ -585,6 +589,10 @@ public class MyApprovalTaskView extends CustomComponent implements BaseView, LCF
 					vesselName = vessel.toString();
 				if (commidity.length() > 0)
 					commidityName = commidity.toString();
+			}else if (costType.equals("LongTermContract")) {
+				LongTermContract contract = longTermContractService.findById(NumberUtils.parseInt(costId));
+				if(contract!=null)
+					refNo = contract.getLtContractRef();
 			}
 
 			taskRespond.setTaskRef(refNo);

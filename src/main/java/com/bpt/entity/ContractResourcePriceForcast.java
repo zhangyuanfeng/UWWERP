@@ -47,6 +47,9 @@ public class ContractResourcePriceForcast {
 	
 	@Column(name = "final_price")
 	private BigDecimal finalPrice;
+	
+	@Column(name = "has_qp")
+	private Integer hasQP;
 
 	public Integer getId() {
 		return id;
@@ -118,6 +121,14 @@ public class ContractResourcePriceForcast {
 
 	public void setQpEventDate(Date qpEventDate) {
 		this.qpEventDate = qpEventDate;
+	}
+
+	public Integer getHasQP() {
+		return hasQP;
+	}
+
+	public void setHasQP(Integer hasQP) {
+		this.hasQP = hasQP;
 	}
 
 	
