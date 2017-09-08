@@ -1,3 +1,0 @@
-ALTER TABLE `contract` ADD COLUMN `signed_date`  datetime NULL;
-ALTER TABLE `contract_history` ADD COLUMN `signed_date`  datetime NULL;
-ALTER TABLE `contract_amend` ADD COLUMN `signed_date`  datetime NULL;

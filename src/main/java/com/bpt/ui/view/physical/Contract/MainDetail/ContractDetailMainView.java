@@ -72,6 +72,7 @@ import com.bpt.service.ResourcePriceQpAmendService;
 import com.bpt.service.UserMemeberService;
 import com.bpt.service.UserService;
 import com.bpt.ui.component.ConfirmButton;
+import com.bpt.ui.component.ConfirmDialog;
 import com.bpt.ui.component.ERPPanel;
 import com.bpt.ui.view.physical.Contract.ContractView;
 import com.bpt.util.FormatUtil;
@@ -220,7 +221,7 @@ public class ContractDetailMainView extends CustomComponent {
 	private Button Submit;
 	private Button commAdd;
 	private Button restoreSubmit;
-	private Button StatusSigned;
+	private ConfirmButton StatusSigned;
 	private Button StatusFulfilled;
 	private Button StatusClosed;
 	private ConfirmButton cancelPost;
@@ -285,6 +286,30 @@ public class ContractDetailMainView extends CustomComponent {
 	private BeanItemContainer contractEventFileContainer;
 
 	private Table table;
+
+	/**
+	 * 判断附件是否可以修改
+	 * 
+	 * @param contractEventFile
+	 * @return
+	 */
+	private boolean isEnableOfFileTable(ContractEventFile contractEventFile) {
+		Item type = contractEventFile.getAttachmentType();
+		if (type != null) {
+			if (type.getId() == ItemConstants.ITWM_ATTACHMENT_Contract_Draft) {
+				return false;
+			}
+
+			if (type.getId() == ItemConstants.ITWM_ATTACHMENT_Signed_Contract) {
+				if (contract.getStatusId().equals(ContractStatusEnum.getInstance().Contract_Confirmed.getStatus())) {
+					return true;
+				} else {
+					return false;
+				}
+			}
+		}
+		return true;
+	}
 
 	public ContractDetailMainView(@Autowired ApplicationContext context) {
 
@@ -375,6 +400,7 @@ public class ContractDetailMainView extends CustomComponent {
 		table.setColumnHeader("status", StringConstants.STATUS);
 		table.setColumnHeader("upLoadUser", StringConstants.UpLoad_User);
 		table.setColumnHeader("uploadTime", StringConstants.File_Upload_Time);
+		table.setColumnHeader("actionDate", StringConstants.FILE_ACTION_DATE);
 		table.setColumnHeader("action", StringConstants.ACTION);
 		// 附件类型
 		table.addGeneratedColumn("attachmentType", new ColumnGenerator() {
@@ -392,13 +418,7 @@ public class ContractDetailMainView extends CustomComponent {
 				typeBox.setValue(contractEventFile.getAttachmentType());
 				// 附件类型为contract draft
 				// 的不允许修改，防止操作员直接将draft改为sign(合同由comfirm转为sign时,必须有sign类型附件)
-				if (contractEventFile.getAttachmentType() != null) {
-					if (contractEventFile.getAttachmentType().getId() == ItemConstants.ITWM_ATTACHMENT_Contract_Draft) {
-						typeBox.setEnabled(false);
-					} else {
-						typeBox.setEnabled(true);
-					}
-				}
+				typeBox.setEnabled(isEnableOfFileTable(contractEventFile));
 				// ComboBox的值改变时间
 				typeBox.addValueChangeListener(e -> {
 					contractEventFile.setAttachmentType((Item) typeBox.getValue());
@@ -415,8 +435,22 @@ public class ContractDetailMainView extends CustomComponent {
 				ContractEventFile contractEventFile = (ContractEventFile) itemId;
 				if (contractEventFile.getUpLoadUser() == null)
 					return null;
-				else
-					return new Label(contractEventFile.getUpLoadUser().getUserid());
+				return new Label(contractEventFile.getUpLoadUser().getUserid());
+			}
+		});
+
+		table.addGeneratedColumn("actionDate", new ColumnGenerator() {
+			@Override
+			public Object generateCell(Table source, Object itemId, Object columnId) {
+				ContractEventFile contractEventFile = (ContractEventFile) itemId;
+				DateField actionDate = new DateField();
+				actionDate.setValue(contractEventFile.getActionDate());
+				actionDate.setEnabled(isEnableOfFileTable(contractEventFile));
+				actionDate.addValueChangeListener((e) -> {
+					contractEventFile.setActionDate(actionDate.getValue());
+					contractEventFileService.save(contractEventFile);
+				});
+				return actionDate;
 			}
 		});
 
@@ -496,7 +530,8 @@ public class ContractDetailMainView extends CustomComponent {
 			}
 		});
 
-		table.setVisibleColumns("fileName", "attachmentType", "status", "upLoadUser", "uploadTime", "action");
+		table.setVisibleColumns("fileName", "attachmentType", "status", "upLoadUser", "uploadTime", "actionDate",
+				"action");
 
 		rightlayout.addComponents(filename, upload, table);
 
@@ -599,7 +634,7 @@ public class ContractDetailMainView extends CustomComponent {
 		cancelPost.addStyleName("erp-btn erp-primary");
 		mainInfoPanel.addHeaderComponents(cancelPost);
 
-		StatusSigned = new Button(StringConstants.Contract_Sign);
+		StatusSigned = new ConfirmButton(StringConstants.Contract_Sign, StringConstants.CONFIRM_SIGNED);
 		StatusSigned.addStyleName("erp-btn erp-primary");
 		mainInfoPanel.addHeaderComponents(StatusSigned);
 
@@ -681,28 +716,38 @@ public class ContractDetailMainView extends CustomComponent {
 		});
 
 		StatusSigned.addClickListener(e -> {
-			// 判断是否有上传sign状态下的合同文件
-			int count = 0;
+			// 判断是否有上传sign类型的合同文件
+			ContractEventFile signedontractEventFile = null;
 			for (ContractEventFile contractEventFile : contractEventFileList) {
 				if (contractEventFile.getAttachmentType() != null && contractEventFile.getAttachmentType()
 						.getId() == ItemConstants.ITWM_ATTACHMENT_Signed_Contract) {
-					count = count + 1;
+					signedontractEventFile = contractEventFile;
+					break;
 				}
 			}
-			if (count < 1) {
+			if (signedontractEventFile == null) {
 				NotificationUtil.error("Upload attachments must have a Signed Contract type.");
 				return;
 			}
+			if (signedontractEventFile.getActionDate() == null) {
+				NotificationUtil.error("The Signed Docs need the Action Date.");
+				return;
+			}
+			Date signedDate = signedontractEventFile.getActionDate();
+			SimpleDateFormat dateFormat = new SimpleDateFormat("yyyy-MM-dd");
+			String info = "This action will modity the Signed Date of Contract to : " + dateFormat.format(signedDate);
+			ConfirmDialog.confirm(info, () -> {
+				ContractStatus status = contractStatusService.findById(ItemConstants.CONTRACT_STATUS_ContractSigned);
+				contract.setStatusId(status);
+				contract.setUpdateBy(getCurrentUser());
+				contract.setUpdateTime(new Date());
+				contract.setSignedDate(signedDate);
+				contractService.save(contract);
 
-			ContractStatus status = contractStatusService.findById(ItemConstants.CONTRACT_STATUS_ContractSigned);
-			contract.setStatusId(status);
-			contract.setUpdateBy(getCurrentUser());
-			contract.setUpdateTime(new Date());
-			contractService.save(contract);
-
-			UI.getCurrent().getNavigator().navigateTo(ContractView.CONTRACT_VIEW);
-			ContractView view = (ContractView) UI.getCurrent().getNavigator().getCurrentView();
-			view.updateData(status);
+				UI.getCurrent().getNavigator().navigateTo(ContractView.CONTRACT_VIEW);
+				ContractView view = (ContractView) UI.getCurrent().getNavigator().getCurrentView();
+				view.updateData(status);
+			});
 
 		});
 
@@ -1819,9 +1864,9 @@ public class ContractDetailMainView extends CustomComponent {
 			PaymentTermsValue.setEnabled(false);
 			// strategyValue.setEnabled(false);
 			additionalRemarksValue.setEnabled(true);
-		}else if(contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_AMEND) {
-			
-		}else {
+		} else if (contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_AMEND) {
+			signedDateValue.setEnabled(false);
+		} else {
 			roleValue.setEnabled(false);
 			contractDateValue.setEnabled(true);
 			CounterpartyValue.setEnabled(true);
@@ -2733,6 +2778,8 @@ public class ContractDetailMainView extends CustomComponent {
 
 		txt = "";
 		amendTxt = "";
+		signedDateLabel.setValue(null);
+		signedDateLabel.setContentMode(ContentMode.HTML);
 		if (contract.getSignedDate() != null) {
 			txt = sdf.format(contract.getSignedDate());
 		} else {
@@ -2744,7 +2791,7 @@ public class ContractDetailMainView extends CustomComponent {
 		} else {
 			amendTxt = "";
 		}
-		signedDateLabel.setValue(getAmend(txt, amendTxt));
+		signedDateLabel.setValue(this.getAmend(txt, amendTxt));
 
 		txt = "";
 		amendTxt = "";
@@ -3976,9 +4023,14 @@ public class ContractDetailMainView extends CustomComponent {
 		List<Item> typeList = new ArrayList<Item>();
 		List<Item> list = itemService.findByGroup(ItemConstants.GROUP_ATTACHMENT_TYPE);
 		for (Item item : list) {
-			if (item.getId() == ItemConstants.ITWM_ATTACHMENT_Contract_Draft
-					|| item.getId() == ItemConstants.ITWM_ATTACHMENT_Signed_Contract
-					|| item.getId() == ItemConstants.ITEM_COST_DRAFT) {
+			if (item.getId() == ItemConstants.ITEM_COST_DRAFT
+					|| item.equals(ItemEnum.getInstance().ATTACHMENT_TYPE_CONTRACT_DRAFT.getItem())
+					|| item.equals(ItemEnum.getInstance().ATTACHMENT_TYPE_CONTRACT_SIGNED.getItem())
+					|| item.equals(ItemEnum.getInstance().ATTACHMENT_TYPE_LOADING_DOCS.getItem())
+					|| item.equals(ItemEnum.getInstance().ATTACHMENT_TYPE_PRESENTED_DOCS.getItem())
+					|| item.equals(ItemEnum.getInstance().ATTACHMENT_TYPE_CIQ.getItem())
+					|| item.equals(ItemEnum.getInstance().ATTACHMENT_TYPE_LAYTIME.getItem())
+					|| item.equals(ItemEnum.getInstance().ATTACHMENT_TYPE_FRTDIFF.getItem())) {
 				typeList.add(item);
 			}
 		}

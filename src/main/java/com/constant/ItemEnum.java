@@ -30,6 +30,15 @@ public class ItemEnum {
     public Content COST_TYPE_NI_ADJUSTMENT = new Content("Ni Adjustment", "Commodity Cost Type");
     public Content COST_TYPE_SIZE_ADJUSTMENT = new Content("Size Adjustment", "Commodity Cost Type");
     public Content COST_TYPE_FE_ADJUSTMENT = new Content("Fe Adjustment", "Commodity Cost Type");
+    
+    //Attachment Type
+    public Content ATTACHMENT_TYPE_CONTRACT_DRAFT= new Content("Contract Draft", "Attachment Type");
+    public Content ATTACHMENT_TYPE_CONTRACT_SIGNED= new Content("Signed Contract", "Attachment Type");
+    public Content ATTACHMENT_TYPE_LOADING_DOCS= new Content("Loading Docs", "Attachment Type");
+    public Content ATTACHMENT_TYPE_PRESENTED_DOCS= new Content("Presented Docs", "Attachment Type");
+    public Content ATTACHMENT_TYPE_CIQ= new Content("CIQ", "Attachment Type");
+    public Content ATTACHMENT_TYPE_LAYTIME= new Content("Laytime", "Attachment Type");
+    public Content ATTACHMENT_TYPE_FRTDIFF= new Content("FrtDiff", "Attachment Type");
  
     // Inv Status
     public Content INV_STATUS_DRAFT = new Content("Draft", "Invoice Status");
