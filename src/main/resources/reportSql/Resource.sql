@@ -1,5 +1,6 @@
 SELECT
     contractresource.id AS 'ID',
+		contractall.contract_id,
     contractall.cost_center_name AS 'COST_CONTER',
     contractall.counterparty_name AS 'SELLER',
     contractresource.resource_ref AS 'SCTRREF',
@@ -26,12 +27,12 @@ SELECT
 			CONCAT(
 				DATE_FORMAT(
 					contractresource.laycan_start_date,
-					'%m-%d'
+					'%y%m%d'
 				),
-				'/',
+				'-',
 				DATE_FORMAT(
 					contractresource.laycan_end_date,
-					'%m-%d'
+					'%y%m%d'
 				)
 			)
 		)
@@ -39,7 +40,7 @@ SELECT
 		TRIM(
 			DATE_FORMAT(
 				contractresource.latest_shipment_date,
-				'%m-%d'
+				'%y%m%d'
 			)
 		)
 	END AS 'SELL_Laycan_Date'

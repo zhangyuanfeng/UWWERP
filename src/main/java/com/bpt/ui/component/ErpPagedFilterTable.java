@@ -2,6 +2,7 @@ package com.bpt.ui.component;
 
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
+import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -276,8 +277,44 @@ public class ErpPagedFilterTable<IndexedContainer> extends PagedFilterTable {
 		getContainerDataSource().addItemSetChangeListener((event) -> {
 			// 重新处理分页相关的
 			setCurrentPage(1);
+			// 计算列
+			addCalFilterGenerator();
 			handleFilterGenerator();
 		});
+	}
+
+	@SuppressWarnings("unchecked")
+	private void addCalFilterGenerator() {
+		// 重新处理过滤组件
+		if (getFilterGenerator() != null) {
+			// 获取过滤器
+			ErpFilterGenerator erpFilterGenerator = (ErpFilterGenerator) getFilterGenerator();
+			List<String> calList = erpFilterGenerator.getCalList();
+			Container container = getContainerDataSource();
+			List<Object> items = (List<Object>) container.getItemIds();
+			for (String property : calList) {
+				BigDecimal sum=new BigDecimal(0);
+				for (Object item : items) {
+					Object value = container.getContainerProperty(item, property).getValue();
+					if (value != null && !value.equals("")) {
+						if(value.getClass()==java.lang.String.class){
+							if(((String)value).contains("+")){
+								sum=sum.add(new BigDecimal(((String)value).substring(1, ((String)value).length())));
+							}else if(((String)value).contains("-")){
+								sum=sum.subtract(new BigDecimal(((String)value).substring(1, ((String)value).length())));
+							}else{
+								sum=sum.add(new BigDecimal((String)value));
+							}
+						}
+						if(value.getClass()==java.math.BigDecimal.class){
+							sum=sum.add((BigDecimal)value);
+						}
+					}
+				}
+				super.setColumnFooter(property, sum.toString());
+			}
+			
+		}		
 	}
 
 	@SuppressWarnings("unchecked")

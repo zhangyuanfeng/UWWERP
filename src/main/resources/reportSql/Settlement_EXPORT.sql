@@ -1,6 +1,6 @@
 SELECT
 	contractall.contract_id AS 'Crt_No.',
-	contractresource.resource_ref AS 'Res_No.',
+	cr_ref.resource_ref AS 'Res_No.',
 	contractall.counterparty_name AS 'Crt_Party',
 	CASE
 WHEN pro.Invoice_Party IS NOT NULL THEN
@@ -40,7 +40,7 @@ LEFT JOIN (
 		shipcse.ship_name AS 'ship_name'
 	FROM
 		contract
-	LEFT JOIN company ON company.id = contract.regard_counterparty_id
+	LEFT JOIN company ON company.id = contract.counterparty_id
 	LEFT JOIN (
 		SELECT DISTINCT
 			(
@@ -343,5 +343,10 @@ LEFT JOIN (
 	ORDER BY
 		cid.update_time DESC
 ) uninvoiced_cost ON uninvoiced_cost.contractresource_id = contractresource.id
+LEFT JOIN (
+	SELECT cr.id,contractresource.resource_ref
+	FROM contractresource
+	INNER JOIN contractresource cr ON cr.counterparty_resource=contractresource.id
+) cr_ref ON cr_ref.id=contractresource.id
 WHERE
 	contractall.role_id = 2
