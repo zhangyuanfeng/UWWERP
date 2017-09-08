@@ -33,6 +33,8 @@ public class ContractRespond {
 	private String price;
 	// 意向日期
 	private Date offerDate;
+	// 更新日期
+	private Date updateDate;
 	// 船名
 	private String shipName;
 	// 合同方
@@ -291,4 +293,13 @@ public class ContractRespond {
 		this.broker = broker;
 	}
 
+	public Date getUpdateDate() {
+		return updateDate;
+	}
+
+	public void setUpdateDate(Date updateDate) {
+		this.updateDate = updateDate;
+	}
+
+	
 }

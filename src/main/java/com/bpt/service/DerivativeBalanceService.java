@@ -179,14 +179,14 @@ public class DerivativeBalanceService {
 			}
 			futureBalance.setTotalNetProfit(futureBalance.getTotalGrossProfit().subtract(futureBalance.getTotalCost()));
 			derivativeFutureGroupBalanceRepository.save(futureBalance);
-			
+		}
+		
+		List<DerivativeTrust> trustList = derivativeTrustService.findAll();
+		for(DerivativeTrust trust:trustList){
 			DerivativeTrustDetail data = new DerivativeTrustDetail();
-			 
-			DerivativeTrust trust = derivativeTrustService.findByDerivativeAccount(futureBalance.getAccount());
-			 
 			BigDecimal leverageAmount = new BigDecimal("0");
 			
-			data.setTradeDate(futureBalance.getTradeDate());
+			data.setTradeDate(new Date());
 			data.setDerivativeTrust(trust);
 				
 			List<DerivativePosition> positionGroupList = 

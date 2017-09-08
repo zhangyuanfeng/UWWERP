@@ -1046,15 +1046,17 @@ public class ContractPriceCenterView extends CustomComponent {
 			String componentNameKey = entry.getKey();
 			ResourceComponent resourceComponentValue = entry.getValue();
 			// 累计湿吨
-			BigDecimal wmt = resourceComponentValue.getValue();
-			WMTamount = WMTamount.add(wmt);
-
-			// 根据水份计算干吨
-			if (moistureResourceComponent != null) {
-				BigDecimal moisture = new BigDecimal("100").subtract(moistureResourceComponent.getValue());
-				BigDecimal dmt = moisture.multiply(wmt).divide(new BigDecimal(100), 3, BigDecimal.ROUND_HALF_UP);
-				DMTamount = DMTamount.add(dmt);
-
+			if(resourceComponentValue!=null){
+				BigDecimal wmt = resourceComponentValue.getValue();
+				WMTamount = WMTamount.add(wmt);
+		
+				// 根据水份计算干吨
+				if (moistureResourceComponent != null) {
+					BigDecimal moisture = new BigDecimal("100").subtract(moistureResourceComponent.getValue());
+					BigDecimal dmt = moisture.multiply(wmt).divide(new BigDecimal(100), 3, BigDecimal.ROUND_HALF_UP);
+					DMTamount = DMTamount.add(dmt);
+	
+				}
 			}
 		}
 		// -----------------------

@@ -73,6 +73,7 @@ import com.vaadin.ui.CustomComponent;
 import com.vaadin.ui.CustomTable;
 import com.vaadin.ui.CustomTable.ColumnGenerator;
 import com.vaadin.ui.CustomTable.RowHeaderMode;
+import com.vaadin.ui.HorizontalLayout;
 import com.vaadin.ui.Label;
 import com.vaadin.ui.UI;
 import com.vaadin.ui.VerticalLayout;
@@ -130,6 +131,7 @@ public class PendingApproveView extends CustomComponent implements BaseView, LCF
 	private BLResourceMappingService bLResourceMappingService;
 	@Autowired
 	private LoiDetailService loiDetailService;
+	@Autowired
 	private LoiService loiService;
 	private BeanItemContainer<TaskRespond> container;
 
@@ -179,8 +181,17 @@ public class PendingApproveView extends CustomComponent implements BaseView, LCF
 		mainLayout.setSpacing(true);
 
 		// mainLayout.addComponent(new Label("MainPage"));
-
-		mainLayout.addComponent(new Label(StringConstants.Pending_Action_List));
+		
+		//HorizontalLayout actionLayout = new HorizontalLayout();
+		//mainLayout.addComponent(actionLayout);
+		//mainLayout.addComponent(new Label(StringConstants.Pending_Action_List));
+		Button refreshBtn = new Button(StringConstants.Refresh);
+		refreshBtn.setIcon(FontAwesome.REFRESH);
+		refreshBtn.addStyleName("erp-btn erp-primary erp-pull-right");
+		refreshBtn.addClickListener(e->{
+			refreshPendingList();
+		});
+		mainLayout.addComponent(refreshBtn);
 
 		// 表格数据布局
 		VerticalLayout contentLayout = new VerticalLayout();
@@ -686,7 +697,12 @@ public class PendingApproveView extends CustomComponent implements BaseView, LCF
 					vesselName = vessel.toString();
 				if(commidity.length()>0)
 					commidityName = commidity.toString();
+			}else if (costType.equals("LongTermContract")) {
+				LongTermContract contract = longTermContractService.findById(NumberUtils.parseInt(costId));
+				if(contract!=null)
+					refNo = contract.getLtContractRef();
 			}
+			
 			taskRespond.setTaskRef(refNo);
 			// 资源编号
 			taskRespond.setResourceRef(resourceRefNo);

@@ -1524,4 +1524,6 @@ public class StringConstants {
 	
 	public static final String  Load_Quality_Event = "Loading Quality";
 	public static final String  Disport_Quality_Event = "Disport Results";
+	
+	public static final String Refresh = "Refresh";
 }

@@ -411,9 +411,12 @@ public class ContractresourceService {
 									priceForcast.setQpEnd(endDay);
 								}
 							}
+							priceForcast.setHasQP(1);
+						}else{
+							priceForcast.setHasQP(0);
 						}
 					}
-			}
+				}
 				if(priceForcast.getQpEventDate()==null||priceForcast.getQpEnd().after(new Date())||priceForcast.getFinalPrice().equals(new BigDecimal("0"))){
 					totalValue = new BigDecimal("0");
 					priceValue = new BigDecimal("0");
@@ -423,7 +426,7 @@ public class ContractresourceService {
 					if(loadevent.size()>0){
 						countMKTPrice(resource,"|Load|",49);
 					}
-					else{
+					if(priceValue.compareTo(new BigDecimal("10"))<0){
 						countMKTPrice(resource,"Contract Value",49);
 					}
 					priceForcast.setProPrice(totalValue);
@@ -434,10 +437,11 @@ public class ContractresourceService {
 							contractShipmentEventService.findByContractresourceAndEventId(resource, ItemEnum.getInstance().CONTRACT_EVENT_DISPORT_QUALITY.getItem());;
 					if(disportevent.size()>0){
 						countMKTPrice(resource,"|Disport|",50);
-					}else if(loadevent.size()>0){
+					}
+					if(loadevent.size()>0 && priceValue.compareTo(new BigDecimal("10"))<0){
 						countMKTPrice(resource,"|Load|",50);
 					}
-					else{
+					if(priceValue.compareTo(new BigDecimal("10"))<0){
 						countMKTPrice(resource,"Contract Value",50);
 					}
 					priceForcast.setFinalPrice(totalValue);

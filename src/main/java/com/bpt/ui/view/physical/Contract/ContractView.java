@@ -210,6 +210,7 @@ public class ContractView extends ExtendedBaseView{
 		filterTable.setColumnHeader("createDate", StringConstants.CREATE_DATE);
 		filterTable.setColumnHeader("contractDate", StringConstants.Contract_Date);
 		filterTable.setColumnHeader("operationUser", StringConstants.OPERATION_USER);
+		filterTable.setColumnHeader("updateDate", StringConstants.update_time);
 		filterTable.setColumnHeader("teamName", StringConstants.TEAM_NAME);
 		filterTable.setColumnHeader("action", StringConstants.ACTION);
 
@@ -257,6 +258,19 @@ public class ContractView extends ExtendedBaseView{
 			}
 		});
 
+		filterTable.addGeneratedColumn("updateDate", new ColumnGenerator() {
+
+			@Override
+			public Object generateCell(CustomTable source, Object itemId, Object columnId) {
+				ContractRespond contractRespond = (ContractRespond) itemId;
+				SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
+				if (contractRespond.getUpdateDate() == null)
+					return new Label();
+				else
+					return new Label(sdf.format(contractRespond.getUpdateDate()));
+			}
+		});
+		
 		filterTable.addGeneratedColumn("laycan", new ColumnGenerator() {
 
 			@Override
@@ -308,18 +322,6 @@ public class ContractView extends ExtendedBaseView{
 			public Object generateCell(CustomTable source, Object itemId, Object columnId) {
 				ContractRespond contractRespond = (ContractRespond) itemId;
 				HorizontalLayout horLayout = new HorizontalLayout();
-
-				/*
-				Button BrowseBtn = new Button("Browse");
-				horLayout.addComponent(BrowseBtn);
-				BrowseBtn.addStyleName("link erp-txt-blue");
-				BrowseBtn.addClickListener(e -> {
-					BrowContractDetailWindow window = context.getBean(BrowContractDetailWindow.class);
-					window.initBrowseData(contractService.findByContractId(contractRespond.getContractRef()));
-					window.setWidth("1200px");
-					UI.getCurrent().addWindow(window);
-				});
-				*/
 
 				if (contractRespond.getStatusId() == ItemConstants.CONTRACT_STATUS_ContractConfirmed
 						|| contractRespond.getStatusId() == ItemConstants.CONTRACT_STATUS_ContractSigned
@@ -402,28 +404,13 @@ public class ContractView extends ExtendedBaseView{
 						}
 					});
 				}
-				/*
-				 * if (contractRespond.getStatusId()==ItemConstants.
-				 * CONTRACT_STATUS_ContractConfirmed||contractRespond.
-				 * getStatusId()==ItemConstants.CONTRACT_STATUS_ContractSigned){
-				 * 
-				 * Button AmendBtn=new Button("Amend");
-				 * horLayout.addComponent(AmendBtn); AmendBtn.addStyleName(
-				 * "link erp-txt-blue"); AmendBtn.addClickListener(e->{
-				 * AddAmendContractWindow window =
-				 * context.getBean(AddAmendContractWindow.class);
-				 * window.setWidth("1200px"); UI.getCurrent().addWindow(window);
-				 * });
-				 * 
-				 * }
-				 */
 				return horLayout;
 			}
 		});
 
 		filterTable.setVisibleColumns("contractRef", "statusName", "contractResourceRef", "roleName", "shipName",
 				"counterParty", "broker", "contractType", "commodity", "commodityNameCn", "quantity", "laycan", "price","lastLC",
-				"createDate", "contractDate", "operationUser", "teamName", "action");
+				"createDate", "contractDate", "operationUser","updateDate", "teamName", "action");
 
 		return filterTable;
 	}
@@ -744,6 +731,14 @@ public class ContractView extends ExtendedBaseView{
 		searchBtn.setIcon(FontAwesome.SEARCH);
 		searchBtn.addStyleName("erp-btn erp-primary erp-pull-right");
 		mainLayout.addComponent(searchBtn);	
+		
+		Button refreshBtn = new Button(StringConstants.Refresh);
+		refreshBtn.setIcon(FontAwesome.REFRESH);
+		refreshBtn.addStyleName("erp-btn erp-primary erp-pull-right");
+		refreshBtn.addClickListener(e->{
+			refresh();
+		});
+		mainLayout.addComponent(refreshBtn);
 
 		return mainLayout;
 	}
@@ -863,7 +858,7 @@ public class ContractView extends ExtendedBaseView{
 	public void pageSort() {
 		pagedFilterTable.setVisibleColumns("contractRef", "statusName", "contractResourceRef", "roleName", "shipName",
 				"counterParty", "broker", "contractType", "commodity", "commodityNameCn", "quantity", "laycan", "price","lastLC",
-				"createDate", "contractDate", "operationUser", "teamName", "action");
+				"createDate", "contractDate", "operationUser","updateDate", "teamName", "action");
 	}
 
 }
