@@ -79,8 +79,7 @@ public class ContractRemindServiceDelegate implements JavaDelegate, Serializable
 				Result lcResult = getLcStatusByContract(contract);
 				Result ciqResult = getCiqStatusByContract(contract);
 
-				if (!lcResult.getStatus().equals(StringConstants.NORMAL)
-						|| !ciqResult.getStatus().equals(StringConstants.NORMAL)) {
+				if (isNeedRemind(lcResult.getStatus(), ciqResult.getStatus())) {
 					contractInfos.add(new ContractInfo(contract, lcResult, ciqResult));
 				}
 			}
@@ -109,6 +108,19 @@ public class ContractRemindServiceDelegate implements JavaDelegate, Serializable
 		long end = System.currentTimeMillis();
 		logger.info(format.format(new Date(end)) + ":ContractRemindServiceDelegate...END");
 		logger.info("ContractRemindServiceDelegate耗时：" + (end - start) / 1000 + "s");
+	}
+
+	private boolean isNeedRemind(String lcStatus, String ciqStatus) {
+		// 都是正常状态，或者都是超期但完成状态，或是这两种状态的组合：不需要提醒
+		if ((lcStatus.equals(StringConstants.NORMAL) && ciqStatus.equals(StringConstants.NORMAL))
+				|| (lcStatus.equals(StringConstants.NORMAL) && ciqStatus.equals(StringConstants.PAST_DUE_COMPLETED))
+				|| (lcStatus.equals(StringConstants.PAST_DUE_COMPLETED) && ciqStatus.equals(StringConstants.NORMAL))
+				|| (lcStatus.equals(StringConstants.PAST_DUE_COMPLETED)
+						&& ciqStatus.equals(StringConstants.PAST_DUE_COMPLETED))) {
+			return false;
+		}
+
+		return true;
 	}
 
 	private Result getLcStatusByContract(Contract contract) {

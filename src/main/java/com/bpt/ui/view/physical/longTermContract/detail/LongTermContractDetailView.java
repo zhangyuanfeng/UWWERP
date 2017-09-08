@@ -358,38 +358,26 @@ public class LongTermContractDetailView extends CustomComponent {
 	}
 
 	private void ContractCancelMessagBox() {
-		// 消息提示框
-		MessageBox box = new MessageBox();
-		box.setBtnConfirmIcon();
-		box.setInfo("Do You Want to Cancel this Long Term Contractqqqq?");
-		box.setYesBtnEvent(e -> {
-			// 保存的提示确认框
-			box.close();
 
-			if (longTermContract.getStatus().getId() == ContractStatusEnum.getInstance().Long_Term_Rejected.getId()) {
-				List<Task> taskList = taskService.createTaskQuery()
-						.processVariableValueEquals("eventType", "LongTermContract")
-						.processVariableValueEquals("eventId", new Integer(longTermContract.getId()).toString()).list();
-				for (Task task : taskList) {
-					Map<String, String> processInsteanceVariables = new HashMap<>();
-					processInsteanceVariables.put("RejectedAction", "Delete");
-					taskService.setVariables(task.getId(), processInsteanceVariables);
-					taskService.setAssignee(task.getId(), getCurrentUser().getUserid());
-					taskService.complete(task.getId());
-				}
+		if (longTermContract.getStatus().getId() == ContractStatusEnum.getInstance().Long_Term_Rejected.getId()) {
+			List<Task> taskList = taskService.createTaskQuery()
+					.processVariableValueEquals("eventType", "LongTermContract")
+					.processVariableValueEquals("eventId", new Integer(longTermContract.getId()).toString()).list();
+			for (Task task : taskList) {
+				Map<String, String> processInsteanceVariables = new HashMap<>();
+				processInsteanceVariables.put("RejectedAction", "Delete");
+				taskService.setVariables(task.getId(), processInsteanceVariables);
+				taskService.setAssignee(task.getId(), getCurrentUser().getUserid());
+				taskService.complete(task.getId());
 			}
+		}
 
-			longTermContract.setStatus(ContractStatusEnum.getInstance().Long_Term_Cancel.getStatus());
-			longTermContractService.save(longTermContract);
+		longTermContract.setStatus(ContractStatusEnum.getInstance().Long_Term_Cancel.getStatus());
+		longTermContractService.save(longTermContract);
 
-			UI.getCurrent().getNavigator().navigateTo(LongTermContractView.LONGTERMCONTRACT_VIEW);
-			LongTermContractView view = (LongTermContractView) UI.getCurrent().getNavigator().getCurrentView();
-			view.updateData(longTermContract.getStatus());
-		});
-		box.setNoBtnEvent(e -> {
-			box.close();
-		});
-		UI.getCurrent().addWindow(box);
+		UI.getCurrent().getNavigator().navigateTo(LongTermContractView.LONGTERMCONTRACT_VIEW);
+		LongTermContractView view = (LongTermContractView) UI.getCurrent().getNavigator().getCurrentView();
+		view.updateData(longTermContract.getStatus());
 	}
 
 	public void ContactAmendMessagBox() {

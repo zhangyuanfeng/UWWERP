@@ -16,6 +16,7 @@ import org.springframework.context.ApplicationContext;
 import org.springframework.stereotype.Component;
 import com.bpt.entity.User;
 import com.bpt.service.ContractService;
+import com.bpt.ui.component.ErpFilterGenerator;
 import com.bpt.ui.component.ErpPagedFilterTable;
 import com.bpt.ui.view.finance.LC.LCFinanceRefresh;
 import com.bpt.ui.view.physical.Contract.ContractDetail;
@@ -93,6 +94,9 @@ public class MyRemindTaskView extends CustomComponent implements LCFinanceRefres
 
 		table.setFilterDecorator(new PendingApproveDecorator());
 
+		ErpFilterGenerator erpFilterGenerator = new ErpFilterGenerator();
+		erpFilterGenerator.setSelectFilterColumns("lcStatus", "ciqStatus");
+		table.setFilterGenerator(erpFilterGenerator);
 		// 将task转换成taskRespond
 		// getTaskRespond(taskList);
 		container = new BeanItemContainer<RemindTaskRespond>(RemindTaskRespond.class);
@@ -105,7 +109,7 @@ public class MyRemindTaskView extends CustomComponent implements LCFinanceRefres
 		table.setColumnHeader("lcStatus", StringConstants.LC_STATUS);
 		table.setColumnHeader("lcDueDate", StringConstants.LC_DUE_DATE);
 		table.setColumnHeader("ciqStatus", StringConstants.CIQ_STATUS);
-		table.setColumnHeader("ciqDueDate", StringConstants.LC_DUE_DATE);
+		table.setColumnHeader("ciqDueDate", StringConstants.CIQ_DUE_DATE);
 		table.setColumnHeader("action", StringConstants.ACTION);
 
 		SimpleDateFormat dateFormat = new SimpleDateFormat("yyyy-MM-dd");

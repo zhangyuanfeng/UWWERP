@@ -134,9 +134,8 @@ public class ErpPagedFilterTable<IndexedContainer> extends PagedFilterTable {
 
 		// 如果列尚未维护，就自动新增;对于不存在的遗留数据还要删除
 		// 处理新增
-		Set<String> visibleColumns = new HashSet<>();
+		List<String> visibleColumns = new ArrayList<>();
 		for (Object obj : getVisibleColumns()) {
-
 			// 存起来处于处理删除操作
 			visibleColumns.add(obj.toString());
 
