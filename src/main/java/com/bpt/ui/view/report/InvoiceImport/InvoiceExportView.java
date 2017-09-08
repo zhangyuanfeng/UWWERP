@@ -183,7 +183,7 @@ public class InvoiceExportView extends CustomComponent implements BaseView {
 				"db5c2c79-8979-11e7-8868-005056be5fdf");
 		filterTable.setSizeFull();
 		InvoiceExportFilterGenerator invoiceExportFilterGenerator = new InvoiceExportFilterGenerator();
-		invoiceExportFilterGenerator.setSelectFilterColumns("Crt_No.", "Res_No.");
+		invoiceExportFilterGenerator.setSelectFilterColumns("Crt_No.", "Res_No.","Commodity_CN","Commodity");
 		filterTable.setFilterGenerator(invoiceExportFilterGenerator);
 
 		filterTable.setFilterBarVisible(true);

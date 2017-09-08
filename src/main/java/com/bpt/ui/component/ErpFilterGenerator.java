@@ -53,10 +53,17 @@ public class ErpFilterGenerator implements FilterGenerator {
 		if (selectMap.containsKey(propertyId.toString())) {
 			if (value != null) {
 				String searchItem = ((SelectInterval) value).getItem();
+				Set<String> items = ((SelectInterval) value).getItems();
 				if (searchItem != null && !"".equals(searchItem)) {
+					if(items!=null&&items.size()>0){
+						List<Compare.Equal> equals = new ArrayList<Compare.Equal>();
+						for (String item : items) {
+							equals.add(new Compare.Equal(propertyId, (String) item));
+						}
+						return new Or(equals.toArray(new Compare.Equal[equals.size()]));
+					}
 					return new SimpleStringFilter(propertyId, searchItem, true, false);
 				}
-				Set<String> items = ((SelectInterval) value).getItems();
 				List<Compare.Equal> equals = new ArrayList<Compare.Equal>();
 				for (String item : items) {
 					equals.add(new Compare.Equal(propertyId, (String) item));

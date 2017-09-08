@@ -207,7 +207,7 @@ public class SalesView extends CustomComponent implements BaseView {
 		filterTable.setSizeFull();
 		// filterTable.setFilterDecorator(new SalesFilterDecorator());
 		SalesFilterGenerator salesFilterGenerator = new SalesFilterGenerator();
-		salesFilterGenerator.setSelectFilterColumns("REF");
+		salesFilterGenerator.setSelectFilterColumns("REF","GRADE");
 		filterTable.setFilterGenerator(salesFilterGenerator);
 		filterTable.setFilterBarVisible(true);
 
