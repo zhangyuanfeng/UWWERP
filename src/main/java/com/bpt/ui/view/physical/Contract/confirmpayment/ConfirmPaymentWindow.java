@@ -29,6 +29,7 @@ import com.bpt.service.ContractPaymentDetailService;
 import com.bpt.service.ContractPaymentService;
 import com.bpt.service.ContractService;
 import com.bpt.service.ContractresourceService;
+import com.bpt.ui.component.ConfirmButton;
 import com.bpt.util.NotificationUtil;
 import com.bpt.util.NumberUtils;
 import com.constant.ItemConstants;
@@ -229,6 +230,7 @@ public class ConfirmPaymentWindow extends Window implements InvoiceSelect {
 		infoTable.setColumnHeader("invoiceType", StringConstants.Invoice_Type);
 		infoTable.setColumnHeader("counterParty", StringConstants.COUNTER_PARTY);
 		infoTable.setColumnHeader("invoiceDetail", StringConstants.Invoice_Detail);
+		infoTable.setColumnHeader("paymentRole", StringConstants.Payment_Role);
 		infoTable.setColumnHeader("amount", StringConstants.Total_Amount);
 		infoTable.setColumnHeader("balAmount", StringConstants.Bal_Amount);
 		infoTable.setColumnHeader("payAmount", StringConstants.Pay_Amount);
@@ -240,6 +242,7 @@ public class ConfirmPaymentWindow extends Window implements InvoiceSelect {
 		infoTable.addContainerProperty("invoiceType", Label.class, null);
 		infoTable.addContainerProperty("counterParty", Label.class, null);
 		infoTable.addContainerProperty("invoiceDetail", Label.class, null);
+		infoTable.addContainerProperty("paymentRole", Label.class, null);
 		infoTable.addContainerProperty("balAmount", Label.class, null);
 		infoTable.addContainerProperty("amount", Label.class, null);
 		infoTable.addContainerProperty("payAmount", TextField.class, null);
@@ -247,7 +250,7 @@ public class ConfirmPaymentWindow extends Window implements InvoiceSelect {
 		infoTable.addContainerProperty("invoiceId", Label.class, null);
 		infoTable.addContainerProperty("action", Button.class, null);
 		infoTable.setWidth("90%");
-		infoTable.setVisibleColumns("invoiceId", "invoiceRef", "invoiceType", "counterParty", "invoiceDetail", "amount",
+		infoTable.setVisibleColumns("invoiceId", "invoiceRef", "invoiceType", "counterParty", "invoiceDetail","paymentRole", "amount",
 				"balAmount", "payAmount", "currency", "action");
 
 		return infoTable;
@@ -258,7 +261,8 @@ public class ConfirmPaymentWindow extends Window implements InvoiceSelect {
 		// 添加发票的按钮
 		addinvoiceBtn.addClickListener(e -> {
 			SelectInvoiceWindow window = context.getBean(SelectInvoiceWindow.class, this);
-			window.initData(paymentDetailList, contractPayment.getCounterparty(), contractPayment.getPaymentRef(),NumberUtils.numberToString(contractPayment.getAmount(),true));
+			window.initData(paymentDetailList, contractPayment.getCounterparty(), contractPayment.getPaymentRef(),
+					NumberUtils.numberToString(contractPayment.getAmount(), true));
 			UI.getCurrent().addWindow(window);
 		});
 		// 提交按钮
@@ -307,12 +311,11 @@ public class ConfirmPaymentWindow extends Window implements InvoiceSelect {
 			for (Contractresource cr : contractresourceList) {
 				st.add(cr.getResourceRef());
 			}
-			resourceValue.setValue(st.toString());			
+			resourceValue.setValue(st.toString());
 		}
-		
+
 		if (contractPayment.getPaymentParty() != null)
 			paymentPartyValue.setValue(contractPayment.getPaymentParty());
-
 
 		paymentDetailList = new Vector();
 	}
@@ -335,7 +338,7 @@ public class ConfirmPaymentWindow extends Window implements InvoiceSelect {
 			Label invoiceDetail = new Label(paymentDetail.getContractInvoice().getDetail());
 			Label counterParty = new Label(paymentDetail.getContractInvoice().getCounterpartyId().getCompanyCode());
 			Label amount = new Label(NumberUtils.bigDecimalToString(paymentDetail.getContractInvoice().getAmount()));
-
+			Label paymentRole = new Label(paymentDetail.getContractInvoice().getPaymentRole().getName());
 			BigDecimal bal = paymentDetail.getContractInvoice().getAmount();
 			Label balAmount = new Label(NumberUtils.bigDecimalToString(bal));
 			Label currency = new Label(paymentDetail.getContractInvoice().getCurrency().getName());
@@ -367,20 +370,21 @@ public class ConfirmPaymentWindow extends Window implements InvoiceSelect {
 			});
 			Label invoiceId = new Label(paymentDetail.getContractInvoice().getId().toString());
 
-			Button remove = new Button(StringConstants.Remove);
+			ConfirmButton remove = new ConfirmButton(StringConstants.DELETE, StringConstants.CONFIRM_DELETE);
 			remove.addClickListener(new RowDeleteListener(new Integer(j)));
 
-			Object[] linesTypical = new Object[10];
+			Object[] linesTypical = new Object[11];
 			linesTypical[0] = invoiceId;
 			linesTypical[1] = invoiceRef;
 			linesTypical[2] = invoiceType;
 			linesTypical[3] = counterParty;
 			linesTypical[4] = invoiceDetail;
-			linesTypical[5] = amount;
-			linesTypical[6] = balAmount;
-			linesTypical[7] = payAmount;
-			linesTypical[8] = currency;
-			linesTypical[9] = remove;
+			linesTypical[5] = paymentRole;
+			linesTypical[6] = amount;
+			linesTypical[7] = balAmount;
+			linesTypical[8] = payAmount;
+			linesTypical[9] = currency;
+			linesTypical[10] = remove;
 			infoTable.addItem(linesTypical, new Integer(j));
 			j++;
 		}
@@ -443,7 +447,8 @@ public class ConfirmPaymentWindow extends Window implements InvoiceSelect {
 			com.vaadin.data.Item item = infoTable.getItem(iid);
 
 			Label counterParty = (Label) item.getItemProperty("counterParty").getValue();
-
+			Label paymentRole = (Label) item.getItemProperty("paymentRole").getValue();
+			
 			companyName = counterParty.getValue();
 			// 判断付款上的公司是否与发票的公司一致
 			if (!contractPayment.getCounterparty().getCompanyCode().equals(companyName)) {
@@ -457,7 +462,11 @@ public class ConfirmPaymentWindow extends Window implements InvoiceSelect {
 				NotificationUtil.error("Please input a number in pay amount");
 				return null;
 			}
-			totalAmount = totalAmount.add(new BigDecimal(payAmountSelect.getValue()));
+			if(paymentRole.getValue().equals("AR")){
+				totalAmount = totalAmount.add(new BigDecimal(payAmountSelect.getValue()));
+			}else{
+				totalAmount = totalAmount.subtract(new BigDecimal(payAmountSelect.getValue()));
+			}
 
 			TextField payAmount = (TextField) (item.getItemProperty("payAmount").getValue());
 			Label invoiceid = (Label) (item.getItemProperty("invoiceId").getValue());

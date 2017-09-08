@@ -1,0 +1,1 @@
+ALTER TABLE `contract_invoice_detail_history` ADD COLUMN `percentage` DOUBLE NULL  ;

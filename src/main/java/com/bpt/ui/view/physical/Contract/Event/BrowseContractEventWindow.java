@@ -11,8 +11,12 @@ import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
 
 import com.bpt.configure.FtpSource;
+import com.bpt.entity.ContractConfirmedTransfer;
 import com.bpt.entity.ContractEventFile;
 import com.bpt.entity.ContractShipmentEvent;
+import com.bpt.service.ContractConfirmedTransferService;
+import com.bpt.ui.view.physical.Contract.Event.transfer.BrowseTransferCard;
+import com.constant.ItemEnum;
 import com.constant.StringConstants;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.server.FileDownloader;
@@ -25,9 +29,9 @@ import com.vaadin.ui.HorizontalLayout;
 import com.vaadin.ui.Label;
 import com.vaadin.ui.Panel;
 import com.vaadin.ui.Table;
+import com.vaadin.ui.Table.ColumnGenerator;
 import com.vaadin.ui.VerticalLayout;
 import com.vaadin.ui.Window;
-import com.vaadin.ui.Table.ColumnGenerator;
 
 @SuppressWarnings("serial")
 @Component
@@ -38,11 +42,16 @@ public class BrowseContractEventWindow extends Window {
 	private Label EventNameLabel;
 	private Label EventTimeLabel;
 	private Label resourceLabel;
+	private Label resourceValue;
+	private VerticalLayout cardLayout;
 	private Label operatorLabel;
 	private BeanItemContainer<ContractEventFile> contractEventFileContainer;
 	private Set<ContractEventFile> contractEventFileList = new HashSet<ContractEventFile>();
+	
 	@Autowired
 	private ApplicationContext context;
+	@Autowired
+	private ContractConfirmedTransferService contractConfirmedTransferService;
 
 	@PostConstruct
 	private void init() {
@@ -80,13 +89,18 @@ public class BrowseContractEventWindow extends Window {
 			close();
 		});
 		main.addComponents(mainLayout, btnLayout);
+		
+		// 左边表单布局
+		VerticalLayout leftLayout = new VerticalLayout();
+		mainLayout.addComponent(leftLayout);
+		
 		// 表单布局放在垂直布局中
-		GridLayout gridLayout = new GridLayout(2, 5);
+		GridLayout gridLayout = new GridLayout(2, 4);
 		gridLayout.addStyleName("crm-form-view");
 		gridLayout.setSpacing(true);
 		gridLayout.setWidth("100%");
-		mainLayout.addComponent(gridLayout);
-
+		leftLayout.addComponent(gridLayout);
+		
 		Label eventType = new Label(StringConstants.Event_Type);
 		eventType.addStyleName("crm-control-label");
 		gridLayout.addComponent(eventType, 0, 0);
@@ -111,21 +125,30 @@ public class BrowseContractEventWindow extends Window {
 		EventTimeLabel.addStyleName("crm-form-control");
 		gridLayout.addComponent(EventTimeLabel, 1, 2);
 
-		Label resource = new Label(StringConstants.RESOURCE_REF);
-		resource.addStyleName("crm-control-label");
-		gridLayout.addComponent(resource, 0, 3);
-		gridLayout.setComponentAlignment(resource, Alignment.MIDDLE_CENTER);
-		resourceLabel = new Label();
-		resourceLabel.addStyleName("crm-form-control");
-		gridLayout.addComponent(resourceLabel, 1, 3);
-
+		resourceLabel = new Label(StringConstants.RESOURCE_REF);
+		resourceLabel.addStyleName("crm-control-label");
+		gridLayout.addComponent(resourceLabel, 0, 3);
+		gridLayout.setComponentAlignment(resourceLabel, Alignment.MIDDLE_CENTER);
+		resourceValue = new Label();
+		resourceValue.addStyleName("crm-form-control");
+		gridLayout.addComponent(resourceValue, 1, 3);
+		
+		cardLayout = new VerticalLayout();
+		leftLayout.addComponent(cardLayout);
+		
+		GridLayout operatorLayout = new GridLayout(2, 1);
+		operatorLayout.addStyleName("crm-form-view");
+		operatorLayout.setSpacing(true);
+		operatorLayout.setWidth("100%");
+		leftLayout.addComponent(operatorLayout);
+		
 		Label operator = new Label(StringConstants.OPERATION_USER);
 		operator.addStyleName("crm-control-label");
-		gridLayout.addComponent(operator, 0, 4);
-		gridLayout.setComponentAlignment(operator, Alignment.MIDDLE_CENTER);
+		operatorLayout.addComponent(operator, 0, 0);
+		operatorLayout.setComponentAlignment(operator, Alignment.MIDDLE_CENTER);
 		operatorLabel = new Label();
 		operatorLabel.addStyleName("crm-form-control");
-		gridLayout.addComponent(operatorLabel, 1, 4);
+		operatorLayout.addComponent(operatorLabel, 1, 0);
 
 		Table table = new Table();
 		table.addStyleName("erp-table erp-table-striped");
@@ -177,8 +200,11 @@ public class BrowseContractEventWindow extends Window {
 
 	public void initBrowseData(ContractShipmentEvent contractShipmentEvent) {
 
-		if (contractShipmentEvent.getEventId() != null)
+		int eventId = 0;
+		if (contractShipmentEvent.getEventId() != null) {
+			eventId = contractShipmentEvent.getEventId().getId();
 			eventTypeLabel.setValue(contractShipmentEvent.getEventId().getName());
+		}
 		if (contractShipmentEvent.getEventName() != null)
 			EventNameLabel.setValue(contractShipmentEvent.getEventName());
 		if (contractShipmentEvent.getEventTime() != null)
@@ -194,6 +220,25 @@ public class BrowseContractEventWindow extends Window {
 				contractEventFileContainer.removeAllItems();
 				contractEventFileContainer.addAll(contractEventFileList);
 			}
+		}
+		
+		cardLayout.removeAllComponents();
+		
+		if (eventId == ItemEnum.getInstance().CONTRACT_EVENT_INTERNAL_TRANSFER.getId()) {
+			resourceLabel.setVisible(false);
+			resourceValue.setVisible(false);
+			
+			BrowseTransferCard transferCard = context.getBean(BrowseTransferCard.class);
+			cardLayout.addComponent(transferCard);
+			
+			ContractConfirmedTransfer transfer =
+					contractConfirmedTransferService.findByContractShipmentEvent(contractShipmentEvent);
+			if (transfer != null) {
+				transferCard.init(transfer);
+			}
+		} else {
+			resourceLabel.setVisible(true);
+			resourceValue.setVisible(true);
 		}
 	}
 }

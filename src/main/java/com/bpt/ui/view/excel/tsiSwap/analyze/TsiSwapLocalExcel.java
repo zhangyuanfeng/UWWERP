@@ -48,7 +48,6 @@ public class TsiSwapLocalExcel {
 			throw new RuntimeException("模版路径解析失败");
 		}
 		
-		System.out.println("StartCheck");
 		// 获取路径下所有的Excel文件
 		File[] fileArr = directory.listFiles(new FileFilter() {
 			public boolean accept(File file) {

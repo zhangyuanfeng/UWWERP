@@ -2,7 +2,6 @@ package com.bpt.ui.view.physical.Contract.Invoice;
 
 import java.io.ByteArrayInputStream;
 import java.math.BigDecimal;
-import java.text.Bidi;
 import java.text.DecimalFormat;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
@@ -59,6 +58,8 @@ import com.bpt.service.ContractShipmentEventService;
 import com.bpt.service.FileTemplateService;
 import com.bpt.service.ItemService;
 import com.bpt.service.LCResourceService;
+import com.bpt.ui.component.ConfirmButton;
+import com.bpt.ui.component.ConfirmDialog;
 import com.bpt.ui.component.MessageBox;
 import com.bpt.ui.view.physical.Contract.ContractDetail;
 import com.bpt.ui.view.physical.Contract.Cost.AddCostWindow;
@@ -71,7 +72,6 @@ import com.bpt.ui.view.physical.Contract.loi.template.ExcelTemplate;
 import com.bpt.util.FileUtil;
 import com.bpt.util.FtpFileReceiver;
 import com.bpt.util.NotificationUtil;
-import com.bpt.util.NumberUtils;
 import com.bpt.util.StringUtils;
 import com.constant.ItemConstants;
 import com.constant.ItemEnum;
@@ -89,6 +89,7 @@ import com.vaadin.ui.AbstractSelect.ItemCaptionMode;
 import com.vaadin.ui.Alignment;
 import com.vaadin.ui.Button;
 import com.vaadin.ui.Button.ClickEvent;
+import com.vaadin.ui.CheckBox;
 import com.vaadin.ui.ComboBox;
 import com.vaadin.ui.DateField;
 import com.vaadin.ui.GridLayout;
@@ -127,7 +128,7 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 	private Button save;
 	private Button submit;
 	private Button resubmit;
-	private Button cancel;
+	private ConfirmButton cancel;
 
 	private BeanItemContainer<ContractEventFile> blEventFileContainer;
 	private Set<ContractEventFile> blEventFileList = new HashSet<ContractEventFile>();
@@ -136,6 +137,7 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 	private Button createFileBtn;
 	private TextField percentageValue;
 	private Contract contract;
+	private CheckBox fdcheckbox = new CheckBox("No Need Freight Differential Cost or Laytime Cost");
 
 	private ContractInvoice contractInvoice;
 
@@ -256,6 +258,26 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 		table = buildAddCostTable();
 		mainLayout.addComponent(table);
 
+		fdcheckbox.addValueChangeListener(e->{
+			if(fdcheckbox.getValue()){
+				 // 消息提示框
+		        MessageBox box = new MessageBox();
+		        box.setBtnConfirmIcon();
+		        box.setInfo("Are you Confirm this Invoice no need Freight Differential Cost or Laytime Cost");
+		        box.setYesBtnEvent(e1 -> {
+		        	fdcheckbox.setValue(true);
+		        	box.close();
+		        });
+		        box.setNoBtnEvent(e2 -> {
+		        	fdcheckbox.setValue(false);
+		        	box.close();
+		        });
+		        UI.getCurrent().addWindow(box);
+			}
+		});
+		
+		mainLayout.addComponent(fdcheckbox);
+
 		// 关联发票
 		GridLayout linkInvoiceGridLayout = new GridLayout(6, 1);
 		mainLayout.addComponents(linkInvoiceGridLayout);
@@ -301,7 +323,7 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 		resubmit.addStyleName("erp-btn erp-dark erp-mr-5");
 		resubmit.setVisible(false);
 
-		cancel = new Button(StringConstants.CANCEL);
+		cancel = new ConfirmButton(StringConstants.CANCEL, StringConstants.CONFIRM_CANCEL);
 		cancel.addStyleName("erp-btn erp-secondary");
 
 		initEvent();
@@ -321,6 +343,42 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 		setCaption(StringConstants.Browse);
 	}
 
+	// 保存前的验证
+	private boolean checkCostByType() {
+		Item invoiceType = (Item) InvoiceTypeValue.getValue();
+		if (invoiceType.equals(ItemEnum.getInstance().INV_TYPE_ADJUSTMENT.getItem())
+				|| invoiceType.equals(ItemEnum.getInstance().INV_TYPE_FINAL.getItem())) {
+
+			// 是否存在运费差Freight Differential
+			boolean hasFreightDifferential = false;
+			// 是否存在速遣费Despatch
+			boolean hasDespatch = false;
+			// 是否存在滞期费Demurrage
+			boolean hasDemurrage = false;
+
+			for (ContractInvoiceDetail contractInvoiceDetail : InvoiceDetailList) {
+				Item costType = contractInvoiceDetail.getContractCost().getCostType();
+				if (costType.equals(ItemEnum.getInstance().OTHER_COST_TYPE_FREIGHT_DIFFERENTIAL.getItem())) {
+					hasFreightDifferential = true;
+				} else if (costType.equals(ItemEnum.getInstance().OTHER_COST_TYPE_DESPATCH.getItem())) {
+					hasDespatch = true;
+				} else if (costType.equals(ItemEnum.getInstance().OTHER_COST_TYPE_DEMURRAGE.getItem())) {
+					hasDemurrage = true;
+				}
+			}
+
+			if (hasFreightDifferential == false&&!fdcheckbox.getValue()) {
+				NotificationUtil.error("Need the Cost kind of Freight Differential!");
+				return false;
+			}
+			if (hasDespatch == false && hasDemurrage == false &&!fdcheckbox.getValue()) {
+				NotificationUtil.error("Need the Cost kind of Despatch or Demurrage!");
+				return false;
+			}
+		}
+		return true;
+	}
+
 	private void initEvent() {
 		save.addClickListener(e -> {
 			save.setEnabled(false);
@@ -338,8 +396,16 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 
 			if (InvoiceDetailList.size() == 0) {
 				NotificationUtil.error("Cost Detail can not be null.");
+				save.setEnabled(true);
 				return;
 			}
+
+			/*
+			if (!checkCostByType()) {
+				save.setEnabled(true);
+				return;
+			}
+			*/
 
 			for (ContractInvoiceDetail contractInvoiceDetail : InvoiceDetailList) {
 				// 判断是否有Vessel Nomination事件，没有的话不允许保存草稿箱
@@ -380,7 +446,13 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 
 			contractInvoice.setUpdateBy(getCurrentUser());
 			contractInvoice.setUpdateTime(new Date());
-
+			
+			if(fdcheckbox.getValue()){
+				contractInvoice.setNoNeedFd(1);
+			}else{
+				contractInvoice.setNoNeedFd(0);
+			}
+			
 			contractInvoice.setInvoiceType((Item) InvoiceTypeValue.getValue());
 
 			if (contractInvoice.getId() == null) {
@@ -503,6 +575,11 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 				return;
 			}
 
+			if (!checkCostByType()) {
+				submit.setEnabled(true);
+				return;
+			}
+
 			for (ContractInvoiceDetail contractInvoiceDetail : contractInvoiceDetails) {
 				// 判断是否有Vessel Nomination事件，没有的话不允许提交
 				int cseNum = 0;
@@ -535,6 +612,12 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 			contractInvoice.setLc((Letterofcredit) LCValue.getValue());
 			contractInvoice.setInvoiceType((Item) InvoiceTypeValue.getValue());
 
+			if(fdcheckbox.getValue()){
+				contractInvoice.setNoNeedFd(1);
+			}else{
+				contractInvoice.setNoNeedFd(0);
+			}
+			
 			if (contractInvoice.getId() == null) {
 				Contractresource resource = null;
 				Contract contractTmp = null;
@@ -573,21 +656,24 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 
 			contractInvoice.setDetail(detailValue.getValue());
 			contractInvoice.setPaymentRole((Item) paymentRoleValue.getValue());
-			
-			if(contractInvoice.getCounterpartyId().getCompanyCode().equals("RGL")||
-					contractInvoice.getCounterpartyId().getCompanyCode().equals("RYL")||
-					contractInvoice.getCounterpartyId().getCompanyCode().equals("SPRING CENTURY")){
+
+			if (contractInvoice.getCounterpartyId().getCompanyCode().equals("RGL")
+					|| contractInvoice.getCounterpartyId().getCompanyCode().equals("RYL")
+					|| contractInvoice.getCounterpartyId().getCompanyCode().equals("SPRING CENTURY")) {
 				if (contractInvoice.getInvoiceType().getId() == ItemConstants.ITEM_INVOICE_PROVISION) {
 					Item invoiceStatus = new Item();
 					invoiceStatus.setId(ItemConstants.ITEM_INVOICE_APPROVED);
 					contractInvoice.setInvoiceStatusId(invoiceStatus);
 					contractInvoice = contractInvoiceService.save(contractInvoice);
-				}else{
+				} else {
+
 					ContractInvoiceDetail contractInvoiceDetail = contractInvoiceDetails.get(0);
 					ContractCost contractCost = contractInvoiceDetail.getContractCost();
 					ProcessDefinition processDefintition;
+
 					processDefintition = repositoryService.createProcessDefinitionQuery()
 							.processDefinitionKey("FinalInvoiceConfirm").latestVersion().singleResult();
+
 					Map<String, String> variables = new HashMap<String, String>();
 					variables.put("costCenter", contractCost.getContract().getCostCenter().getCostCenterCode());
 					variables.put("eventType", "Invoice");
@@ -595,38 +681,38 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 					variables.put("eventUser", getCurrentUser().getUserid());
 					variables.put("contractOperator", contractCost.getContract().getOperationUserId().getUserid());
 					variables.put("eventId", new Integer(contractInvoice.getId()).toString());
-	
+
 					ProcessInstance processInstance = formService.submitStartFormData(processDefintition.getId(),
 							variables);
 				}
-			}else{
+			} else {
 				Item invoiceStatus = new Item();
 				invoiceStatus.setId(ItemConstants.ITEM_INVOICE_REQUEST);
 				contractInvoice.setInvoiceStatusId(invoiceStatus);
 				contractInvoice = contractInvoiceService.save(contractInvoice);
-				
+
 				if (contractInvoiceDetails.size() > 0) {
 					ContractInvoiceDetail contractInvoiceDetail = contractInvoiceDetails.get(0);
 					ContractCost contractCost = contractInvoiceDetail.getContractCost();
 					ProcessDefinition processDefintition;
 					
 					if (contractInvoice.getInvoiceType().getId() == ItemConstants.ITEM_INVOICE_PROVISION) {
-						if(contractCost.getPaymentRole().getId()==ItemConstants.ITEM_PAYMENT_TT){
+						if (contractCost.getPaymentRole().getId() == ItemConstants.ITEM_PAYMENT_TT) {
 							processDefintition = repositoryService.createProcessDefinitionQuery()
 									.processDefinitionKey("ProvisionalInvoiceConfirm").latestVersion().singleResult();
-						}else{
+						} else {
 							processDefintition = repositoryService.createProcessDefinitionQuery()
 									.processDefinitionKey("LCInvoiceConfirm").latestVersion().singleResult();
 						}
-					}else if(contractCost.getContract().getRoleId().getId()==ItemConstants.ITEM_ROLE_BUYER){
-							processDefintition = repositoryService.createProcessDefinitionQuery()
-										.processDefinitionKey("FinalInvoiceConfirm").latestVersion().singleResult();
-								//历史原因 首款的名称只能用Final
-					}else {
-								processDefintition = repositoryService.createProcessDefinitionQuery()
-										.processDefinitionKey("ExportInvoiceConfirm").latestVersion().singleResult();
+					} else if (contractCost.getContract().getRoleId().getId() == ItemConstants.ITEM_ROLE_BUYER) {
+						processDefintition = repositoryService.createProcessDefinitionQuery()
+								.processDefinitionKey("FinalInvoiceConfirm").latestVersion().singleResult();
+						// 历史原因 首款的名称只能用Final
+					} else {
+						processDefintition = repositoryService.createProcessDefinitionQuery()
+								.processDefinitionKey("ExportInvoiceConfirm").latestVersion().singleResult();
 					}
-	
+
 					Map<String, String> variables = new HashMap<String, String>();
 					variables.put("costCenter", contractCost.getContract().getCostCenter().getCostCenterCode());
 					variables.put("eventType", "Invoice");
@@ -634,7 +720,7 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 					variables.put("eventUser", getCurrentUser().getUserid());
 					variables.put("contractOperator", contractCost.getContract().getOperationUserId().getUserid());
 					variables.put("eventId", new Integer(contractInvoice.getId()).toString());
-	
+
 					ProcessInstance processInstance = formService.submitStartFormData(processDefintition.getId(),
 							variables);
 				}
@@ -693,7 +779,7 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 		});
 
 		resubmit.addClickListener(e -> {
-			submit.setEnabled(false);
+			resubmit.setEnabled(false);
 
 			try {
 				percentageValue.validate();
@@ -702,7 +788,7 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 				NotificationUtil.show(invalidValueException.getMessage());
 				InvoiceTypeValue.setValidationVisible(true);
 				percentageValue.setValidationVisible(true);
-				submit.setEnabled(true);
+				resubmit.setEnabled(true);
 				return;
 			}
 
@@ -718,6 +804,11 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 			}
 			if (contractInvoiceDetails.size() == 0) {
 				NotificationUtil.error("Cost Detail can not be null.");
+				return;
+			}
+
+			if (!checkCostByType()) {
+				resubmit.setEnabled(true);
 				return;
 			}
 
@@ -784,20 +875,20 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 				ContractInvoiceDetail contractInvoiceDetail = contractInvoiceDetails.get(0);
 				ContractCost contractCost = contractInvoiceDetail.getContractCost();
 				ProcessDefinition processDefintition;
-				
+
 				List<Task> taskList = taskService.createTaskQuery().processVariableValueEquals("eventType", "Invoice")
 						.processVariableValueEquals("eventId", new Integer(contractInvoice.getId()).toString()).list();
-				
-				if(taskList.size()==0){
-					if(contractInvoice.getCounterpartyId().getCompanyCode().equals("RGL")||
-							contractInvoice.getCounterpartyId().getCompanyCode().equals("RYL")||
-							contractInvoice.getCounterpartyId().getCompanyCode().equals("SPRING CENTURY")){
+
+				if (taskList.size() == 0) {
+					if (contractInvoice.getCounterpartyId().getCompanyCode().equals("RGL")
+							|| contractInvoice.getCounterpartyId().getCompanyCode().equals("RYL")
+							|| contractInvoice.getCounterpartyId().getCompanyCode().equals("SPRING CENTURY")) {
 						if (contractInvoice.getInvoiceType().getId() == ItemConstants.ITEM_INVOICE_PROVISION) {
 							invoiceStatus = new Item();
 							invoiceStatus.setId(ItemConstants.ITEM_INVOICE_APPROVED);
 							contractInvoice.setInvoiceStatusId(invoiceStatus);
 							contractInvoice = contractInvoiceService.save(contractInvoice);
-						}else{
+						} else {
 							processDefintition = repositoryService.createProcessDefinitionQuery()
 									.processDefinitionKey("FinalInvoiceConfirm").latestVersion().singleResult();
 							Map<String, String> variables = new HashMap<String, String>();
@@ -805,50 +896,55 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 							variables.put("eventType", "Invoice");
 							variables.put("eventAction", "Submit");
 							variables.put("eventUser", getCurrentUser().getUserid());
-							variables.put("contractOperator", contractCost.getContract().getOperationUserId().getUserid());
+							variables.put("contractOperator",
+									contractCost.getContract().getOperationUserId().getUserid());
 							variables.put("eventId", new Integer(contractInvoice.getId()).toString());
-			
-							ProcessInstance processInstance = formService.submitStartFormData(processDefintition.getId(),
-									variables);
+
+							ProcessInstance processInstance = formService
+									.submitStartFormData(processDefintition.getId(), variables);
 						}
-					}else{
+					} else {
 						invoiceStatus = new Item();
 						invoiceStatus.setId(ItemConstants.ITEM_INVOICE_REQUEST);
 						contractInvoice.setInvoiceStatusId(invoiceStatus);
 						contractInvoice = contractInvoiceService.save(contractInvoice);
-						
+
 						if (contractInvoiceDetails.size() > 0) {
 							if (contractInvoice.getInvoiceType().getId() == ItemConstants.ITEM_INVOICE_PROVISION) {
-								if(contractCost.getPaymentRole().getId()==ItemConstants.ITEM_PAYMENT_TT){
+								if (contractCost.getPaymentRole().getId() == ItemConstants.ITEM_PAYMENT_TT) {
 									processDefintition = repositoryService.createProcessDefinitionQuery()
-											.processDefinitionKey("ProvisionalInvoiceConfirm").latestVersion().singleResult();
-								}else{
+											.processDefinitionKey("ProvisionalInvoiceConfirm").latestVersion()
+											.singleResult();
+								} else {
 									processDefintition = repositoryService.createProcessDefinitionQuery()
 											.processDefinitionKey("LCInvoiceConfirm").latestVersion().singleResult();
 								}
-							}else if(contractCost.getContract().getRoleId().getId()==ItemConstants.ITEM_ROLE_BUYER){
-									processDefintition = repositoryService.createProcessDefinitionQuery()
-												.processDefinitionKey("FinalInvoiceConfirm").latestVersion().singleResult();
-										//历史原因 首款的名称只能用Final
-							}else {
-										processDefintition = repositoryService.createProcessDefinitionQuery()
-												.processDefinitionKey("ExportInvoiceConfirm").latestVersion().singleResult();
+							} else if (contractCost.getContract().getRoleId()
+									.getId() == ItemConstants.ITEM_ROLE_BUYER) {
+								processDefintition = repositoryService.createProcessDefinitionQuery()
+										.processDefinitionKey("FinalInvoiceConfirm").latestVersion().singleResult();
+								// 历史原因 首款的名称只能用Final
+							} else {
+								processDefintition = repositoryService.createProcessDefinitionQuery()
+										.processDefinitionKey("ExportInvoiceConfirm").latestVersion().singleResult();
 							}
-			
+
 							Map<String, String> variables = new HashMap<String, String>();
 							variables.put("costCenter", contractCost.getContract().getCostCenter().getCostCenterCode());
 							variables.put("eventType", "Invoice");
 							variables.put("eventAction", "Submit");
 							variables.put("eventUser", getCurrentUser().getUserid());
-							variables.put("contractOperator", contractCost.getContract().getOperationUserId().getUserid());
+							variables.put("contractOperator",
+									contractCost.getContract().getOperationUserId().getUserid());
 							variables.put("eventId", new Integer(contractInvoice.getId()).toString());
-			
-							ProcessInstance processInstance = formService.submitStartFormData(processDefintition.getId(),
-									variables);
+
+							ProcessInstance processInstance = formService
+									.submitStartFormData(processDefintition.getId(), variables);
 						}
 					}
+
 				}
-				
+
 				for (Task task : taskList) {
 					Map<String, String> processInsteanceVariables = new HashMap<>();
 					processInsteanceVariables.put("RejectedAction", "ReSubmit");
@@ -856,7 +952,10 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 					taskService.setAssignee(task.getId(), getCurrentUser().getUserid());
 					taskService.complete(task.getId());
 				}
+
 			}
+
+			// .........
 
 			// Detail集赋予contractInvoice
 			for (ContractInvoiceDetail tmp : contractInvoiceDetails) {
@@ -911,7 +1010,17 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 		});
 
 		cancel.addClickListener(e -> {
-			InvoiceCancelMessagBox();
+			List<Task> taskList = taskService.createTaskQuery().processVariableValueEquals("eventType", "Invoice")
+					.processVariableValueEquals("eventId", new Integer(contractInvoice.getId()).toString()).list();
+			for (Task task : taskList) {
+				Map<String, String> processInsteanceVariables = new HashMap<>();
+				processInsteanceVariables.put("RejectedAction", "Delete");
+				taskService.setVariables(task.getId(), processInsteanceVariables);
+				taskService.setAssignee(task.getId(), getCurrentUser().getUserid());
+				taskService.complete(task.getId());
+			}
+
+			commitAfter();
 		});
 
 		createFileBtn.addClickListener(e -> {
@@ -1324,10 +1433,9 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 				fileDownloader.extend(downloadButton);
 
 				// Delete Button
-				Button deleteBtn = new Button(FontAwesome.TRASH_O);
+				ConfirmButton deleteBtn = new ConfirmButton(FontAwesome.TRASH_O, StringConstants.CONFIRM_DELETE);
 				deleteBtn.addClickListener(e -> {
-					UI.getCurrent().addWindow(
-							buildDeleteFileMessageBox(contractEventFile, blEventFileList, blEventFileContainer, table));
+					deleteFile(contractEventFile, blEventFileList, blEventFileContainer, table);
 				});
 				operationLayout.addComponents(downloadButton, deleteBtn);
 				return operationLayout;
@@ -1339,36 +1447,6 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 		rightlayout.addComponents(name, upload, fileTemplateLayout, table);
 
 		return rightlayout;
-	}
-
-	private void InvoiceCancelMessagBox() {
-
-		// 消息提示框
-		MessageBox box = new MessageBox();
-		box.setBtnConfirmIcon();
-		box.setInfo("Do You Want to Cancel this Invoice?");
-		box.setYesBtnEvent(e -> {
-			// 保存的提示确认框
-			box.close();
-
-			List<Task> taskList = taskService.createTaskQuery().processVariableValueEquals("eventType", "Invoice")
-					.processVariableValueEquals("eventId", new Integer(contractInvoice.getId()).toString()).list();
-			for (Task task : taskList) {
-				Map<String, String> processInsteanceVariables = new HashMap<>();
-				processInsteanceVariables.put("RejectedAction", "Delete");
-				taskService.setVariables(task.getId(), processInsteanceVariables);
-				taskService.setAssignee(task.getId(), getCurrentUser().getUserid());
-				taskService.complete(task.getId());
-			}
-
-			commitAfter();
-
-		});
-		box.setNoBtnEvent(e -> {
-			box.close();
-		});
-		UI.getCurrent().addWindow(box);
-
 	}
 
 	private Table buildAddCostTable() {
@@ -1492,8 +1570,8 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 		String companyName_oi = "";
 
 		for (ContractInvoiceOffset offset : InvoiceOffsetList) {
-			Company counterParty = offset.getContractInvoice() == null ? null
-					: offset.getContractInvoice().getCounterpartyId();
+			Company counterParty = offset.getLinkContractInvoice() == null ? null
+					: offset.getLinkContractInvoice().getCounterpartyId();
 
 			if (count == 0) {
 				if (counterParty != null)
@@ -1535,7 +1613,9 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 			com.vaadin.data.Item item = linkInvoiceTable.getItem(iid);
 			TextField offsetAmount = (TextField) (item.getItemProperty("offsetAmount").getValue());
 			Label invoiceRef = (Label) (item.getItemProperty("invoiceRef").getValue());
-			ContractInvoice linkInvoice = contractInvoiceService.findByInvoiceRefAndStatus(invoiceRef.getValue(),ItemEnum.getInstance().INV_STATUS_Approved.getId(),ItemEnum.getInstance().INV_STATUS_Completed.getId());
+			ContractInvoice linkInvoice = contractInvoiceService.findByInvoiceRefAndStatus(invoiceRef.getValue(),
+					ItemEnum.getInstance().INV_STATUS_Approved.getId(),
+					ItemEnum.getInstance().INV_STATUS_Completed.getId());
 			if (contractInvoice.getId() != null) {
 				ContractInvoiceOffset InvoiceDetail = contractInvoiceOffsetService
 						.findByContractInvoiceAndLinkContractInvoice(contractInvoice, linkInvoice);
@@ -1641,7 +1721,7 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 				calculateAmount();
 			});
 			// 关联发票的删除
-			Button remove = new Button(StringConstants.Remove);
+			ConfirmButton remove = new ConfirmButton(StringConstants.DELETE, StringConstants.CONFIRM_DELETE);
 			remove.addClickListener(new offsetRowDeleteListener(new Integer(k)));
 
 			Object[] linesTypical = new Object[9];
@@ -1776,7 +1856,7 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 
 			Label costId = new Label(contractCost.getId().toString());
 
-			Button remove = new Button(StringConstants.Remove);
+			ConfirmButton remove = new ConfirmButton(StringConstants.DELETE, StringConstants.CONFIRM_DELETE);
 			remove.addClickListener(new RowDeleteListener(new Integer(j)));
 			/* 222 */
 			Object[] linesTypical = new Object[12];
@@ -1818,6 +1898,13 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 		StatusValue.setValue(contractInvoice.getInvoiceStatusId().getName());
 		InvoiceDateValue.setValue(contractInvoice.getCreateDate());
 		CurrencyValue.setValue(contractInvoice.getCurrency());
+		
+		if(contractInvoice.getNoNeedFd()!=null && contractInvoice.getNoNeedFd()==1){
+			fdcheckbox.setValue(true);
+		}else{
+			fdcheckbox.setValue(false);
+		}
+			
 
 		if (contractInvoice.getDetail() != null) {
 			detailValue.setValue(contractInvoice.getDetail());
@@ -1927,23 +2014,8 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 		}
 
 		public void buttonClick(ClickEvent event) {
-			UI.getCurrent().addWindow(deleteCostMessageBox(rowId));
-		}
-	}
-
-	public MessageBox deleteCostMessageBox(Object rowId) {
-		// Cost删除提示框
-		MessageBox box = new MessageBox();
-		box.setBtnDeleteIcon();
-		box.setInfo("Are you sure you want to delete？");
-		box.setYesBtnEvent(e -> {
-			box.close();
 			deleteCost(rowId);
-		});
-		box.setNoBtnEvent(e -> {
-			box.close();
-		});
-		return box;
+		}
 	}
 
 	// 删除Cost
@@ -1986,35 +2058,9 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 		}
 
 		public void buttonClick(ClickEvent event) {
-			com.vaadin.data.Item item = linkInvoiceTable.getItem(rowId);
-			Label invoiceRef = (Label) (item.getItemProperty("invoiceRef").getValue());
-			ContractInvoice linkInvoice = contractInvoiceService.findByInvoiceRefAndStatus(invoiceRef.getValue(),ItemEnum.getInstance().INV_STATUS_Approved.getId(),ItemEnum.getInstance().INV_STATUS_Completed.getId());
-
-			if (contractInvoice.getId() != null) {
-				ContractInvoiceOffset InvoiceDetail = contractInvoiceOffsetService
-						.findByContractInvoiceAndLinkContractInvoice(contractInvoice, linkInvoice);
-				if (InvoiceDetail != null) {
-					contractInvoiceOffsetService.delete(InvoiceDetail);
-				}
-				linkInvoiceTable.removeItem(rowId);
-				UI.getCurrent().addWindow(deleteOffSetMessageBox(rowId));
-			}
-		}
-	}
-
-	public MessageBox deleteOffSetMessageBox(Object rowId) {
-		// Offset删除提示框
-		MessageBox box = new MessageBox();
-		box.setBtnDeleteIcon();
-		box.setInfo("Are you sure you want to delete？");
-		box.setYesBtnEvent(e -> {
-			box.close();
 			deleteOffset(rowId);
-		});
-		box.setNoBtnEvent(e -> {
-			box.close();
-		});
-		return box;
+
+		}
 	}
 
 	// Offset删除方法
@@ -2022,7 +2068,9 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 
 		com.vaadin.data.Item item = linkInvoiceTable.getItem(rowId);
 		Label invoiceRef = (Label) (item.getItemProperty("invoiceRef").getValue());
-		ContractInvoice linkInvoice = contractInvoiceService.findByInvoiceRefAndStatus(invoiceRef.getValue(),ItemEnum.getInstance().INV_STATUS_Approved.getId(),ItemEnum.getInstance().INV_STATUS_Completed.getId());
+		ContractInvoice linkInvoice = contractInvoiceService.findByInvoiceRefAndStatus(invoiceRef.getValue(),
+				ItemEnum.getInstance().INV_STATUS_Approved.getId(),
+				ItemEnum.getInstance().INV_STATUS_Completed.getId());
 		if (contractInvoice.getId() != null) {
 			ContractInvoiceOffset InvoiceDetail = contractInvoiceOffsetService
 					.findByContractInvoiceAndLinkContractInvoice(contractInvoice, linkInvoice);
@@ -2155,7 +2203,7 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 
 			Label costId = new Label(contractCost.getId().toString());
 
-			Button remove = new Button(StringConstants.Remove);
+			ConfirmButton remove = new ConfirmButton(StringConstants.DELETE, StringConstants.CONFIRM_DELETE);
 			Integer itemId = new Integer(j);
 			remove.addClickListener(new RowDeleteListener(itemId));
 
@@ -2235,7 +2283,7 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 				}
 				calculateAmount();
 			});
-			Button remove = new Button("Remove");
+			ConfirmButton remove = new ConfirmButton(StringConstants.DELETE, StringConstants.CONFIRM_DELETE);
 			remove.addClickListener(new offsetRowDeleteListener(new Integer(k)));
 
 			Object[] linesTypical = new Object[9];
@@ -2334,9 +2382,10 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 
 			BigDecimal value = new BigDecimal(offsetAmountSelect.getValue());
 
-			
-			ContractInvoice linkInvoice = contractInvoiceService.findByInvoiceRefAndStatus(invoiceRef.getValue(),ItemEnum.getInstance().INV_STATUS_Approved.getId(),ItemEnum.getInstance().getInstance().INV_STATUS_Completed.getId());
-			if (linkInvoice == null) 
+			ContractInvoice linkInvoice = contractInvoiceService.findByInvoiceRefAndStatus(invoiceRef.getValue(),
+					ItemEnum.getInstance().INV_STATUS_Approved.getId(),
+					ItemEnum.getInstance().getInstance().INV_STATUS_Completed.getId());
+			if (linkInvoice == null)
 				continue;
 
 			int paymentRoleId = 0;
@@ -2479,10 +2528,9 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 				fileDownloader.extend(downloadButton);
 
 				// Delete Button
-				Button deleteBtn = new Button(FontAwesome.TRASH_O);
+				ConfirmButton deleteBtn = new ConfirmButton(FontAwesome.TRASH_O, StringConstants.CONFIRM_DELETE);
 				deleteBtn.addClickListener(e -> {
-					UI.getCurrent().addWindow(buildDeleteFileMessageBox(contractEventFile, contractEventFileList,
-							contractEventFileContainer, upLoadTable));
+					deleteFile(contractEventFile, contractEventFileList, contractEventFileContainer, upLoadTable);
 				});
 				operationLayout.addComponents(downloadButton, deleteBtn);
 				return operationLayout;
@@ -2515,22 +2563,6 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 		});
 
 		return fileLayout;
-	}
-
-	// 删除按钮的提示框
-	public MessageBox buildDeleteFileMessageBox(ContractEventFile contractEventFile, Set<ContractEventFile> fileList,
-			BeanItemContainer<ContractEventFile> fileContainer, Table fable) {
-		MessageBox box = new MessageBox();
-		box.setBtnDeleteIcon();
-		box.setInfo("Are you sure you want to delete ？");
-		box.setYesBtnEvent(e -> {
-			box.close();
-			deleteFile(contractEventFile, fileList, fileContainer, fable);
-		});
-		box.setNoBtnEvent(e -> {
-			box.close();
-		});
-		return box;
 	}
 
 	private void deleteFile(ContractEventFile contractEventFile, Set<ContractEventFile> fileList,

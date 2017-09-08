@@ -17,9 +17,13 @@ public class RemindTaskRespond {
 
 	private Date taskTime;
 
-	private boolean needIssuedLC;
+	private String lcStatus;
 
-	private boolean needUpdateCIQ;
+	private Date lcDueDate;
+
+	private String ciqStatus;
+
+	private Date ciqDueDate;
 
 	public String getTaskId() {
 		return taskId;
@@ -61,20 +65,20 @@ public class RemindTaskRespond {
 		this.task = task;
 	}
 
-	public boolean isNeedIssuedLC() {
-		return needIssuedLC;
+	public String getLcStatus() {
+		return lcStatus;
 	}
 
-	public void setNeedIssuedLC(boolean needIssuedLC) {
-		this.needIssuedLC = needIssuedLC;
+	public void setLcStatus(String lcStatus) {
+		this.lcStatus = lcStatus;
 	}
 
-	public boolean isNeedUpdateCIQ() {
-		return needUpdateCIQ;
+	public String getCiqStatus() {
+		return ciqStatus;
 	}
 
-	public void setNeedUpdateCIQ(boolean needUpdateCIQ) {
-		this.needUpdateCIQ = needUpdateCIQ;
+	public void setCiqStatus(String ciqStatus) {
+		this.ciqStatus = ciqStatus;
 	}
 
 	public Date getTaskTime() {
@@ -83,6 +87,22 @@ public class RemindTaskRespond {
 
 	public void setTaskTime(Date taskTime) {
 		this.taskTime = taskTime;
+	}
+
+	public Date getLcDueDate() {
+		return lcDueDate;
+	}
+
+	public void setLcDueDate(Date lcDueDate) {
+		this.lcDueDate = lcDueDate;
+	}
+
+	public Date getCiqDueDate() {
+		return ciqDueDate;
+	}
+
+	public void setCiqDueDate(Date ciqDueDate) {
+		this.ciqDueDate = ciqDueDate;
 	}
 
 }

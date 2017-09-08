@@ -1,11 +1,9 @@
 package com.bpt.ui.view.physical.Contract.MainDetail;
 
 import java.math.BigDecimal;
-import java.sql.Timestamp;
 import java.text.DateFormat;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
-import java.util.Calendar;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -19,7 +17,6 @@ import org.activiti.engine.FormService;
 import org.activiti.engine.RepositoryService;
 import org.activiti.engine.TaskService;
 import org.activiti.engine.repository.ProcessDefinition;
-import org.activiti.engine.runtime.ProcessInstance;
 import org.activiti.engine.task.Task;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -35,8 +32,6 @@ import com.bpt.entity.CompanyTeam;
 import com.bpt.entity.Contract;
 import com.bpt.entity.ContractAmend;
 import com.bpt.entity.ContractEventFile;
-import com.bpt.entity.ContractInvoice;
-import com.bpt.entity.ContractPayment;
 import com.bpt.entity.ContractResourcePrice;
 import com.bpt.entity.ContractResourcePriceAmend;
 import com.bpt.entity.ContractShipmentEvent;
@@ -69,13 +64,12 @@ import com.bpt.service.ResourcePriceQPService;
 import com.bpt.service.ResourcePriceQpAmendService;
 import com.bpt.service.UserMemeberService;
 import com.bpt.service.UserService;
+import com.bpt.ui.component.ConfirmButton;
 import com.bpt.ui.component.ERPPanel;
-import com.bpt.ui.component.MessageBox;
 import com.bpt.ui.view.physical.Contract.ContractView;
 import com.bpt.util.FormatUtil;
 import com.bpt.util.FtpFileReceiver;
 import com.bpt.util.NotificationUtil;
-import com.bpt.util.NumberUtils;
 import com.bpt.util.ObjectUtils;
 import com.bpt.util.StringUtils;
 import com.constant.ItemConstants;
@@ -83,8 +77,6 @@ import com.constant.StringConstants;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.data.validator.RegexpValidator;
 import com.vaadin.data.validator.StringLengthValidator;
-import com.vaadin.event.ItemClickEvent;
-import com.vaadin.event.ItemClickEvent.ItemClickListener;
 import com.vaadin.server.FileDownloader;
 import com.vaadin.server.FontAwesome;
 import com.vaadin.server.StreamResource;
@@ -194,10 +186,9 @@ public class ContractDetaiAmendView extends CustomComponent {
 	private Label paymentDueDate;
 	private Button Edit;
 
-
-	//提交amend以后的合同
+	// 提交amend以后的合同
 	private Button amendPost;
-	private Button Cancel;
+	private ConfirmButton Cancel;
 	private Button Submit;
 	private Button commAdd;
 	private Upload upload;
@@ -391,10 +382,9 @@ public class ContractDetaiAmendView extends CustomComponent {
 				fileDownloader.extend(downloadButton);
 
 				// Delete Button
-				Button deleteBtn = new Button(FontAwesome.TRASH_O);
+				ConfirmButton deleteBtn = new ConfirmButton(FontAwesome.TRASH_O, StringConstants.CONFIRM_DELETE);
 				deleteBtn.addClickListener(e -> {
-					// 删除的弹窗
-					UI.getCurrent().addWindow(buildDeleteFileMessageBox(contractEventFile));
+					deleteFile(contractEventFile);
 				});
 				operationLayout.addComponents(downloadButton, deleteBtn);
 
@@ -484,32 +474,30 @@ public class ContractDetaiAmendView extends CustomComponent {
 		// operation.addComponent(Edit);
 		// operation.setComponentAlignment(Edit, Alignment.MIDDLE_LEFT);
 		mainInfoPanel.addHeaderComponents(Edit);
-	
-		//Amend合同提交审批
+
+		// Amend合同提交审批
 		amendPost = new Button("Amend Post");
 		amendPost.addStyleName("erp-btn erp-primary");
 		mainInfoPanel.addHeaderComponents(amendPost);
-		
 
 		Edit.addClickListener(e -> {
 			buildEditMainInfo();
 		});
 
-		
-		//amendPost操作处理 启动审批流程
-		
-		amendPost.addClickListener(e->{
+		// amendPost操作处理 启动审批流程
+
+		amendPost.addClickListener(e -> {
 			if (contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractAmend) {
 				ProcessDefinition processDefintition = repositoryService.createProcessDefinitionQuery()
 						.processDefinitionKey("ContractAmend").latestVersion().singleResult();
-	
+
 				Map<String, String> variables = new HashMap<String, String>();
 				variables.put("costCenter", contract.getCostCenter().getCostCenterCode());
 				variables.put("eventType", "Contract");
 				variables.put("eventAction", "Submit");
 				variables.put("eventUser", getCurrentUser().getUserid());
 				variables.put("eventId", new Integer(contract.getId()).toString());
-	
+
 				formService.submitStartFormData(processDefintition.getId(), variables);
 			}
 
@@ -524,14 +512,13 @@ public class ContractDetaiAmendView extends CustomComponent {
 					taskService.complete(task.getId());
 				}
 			}
-			
+
 			UI.getCurrent().getNavigator().navigateTo(ContractView.CONTRACT_VIEW);
-			ContractView view =(ContractView)UI.getCurrent().getNavigator().getCurrentView();
+			ContractView view = (ContractView) UI.getCurrent().getNavigator().getCurrentView();
 			ContractStatus cs = new ContractStatus();
 			cs.setStatusName("Contract Amend Posted");
 			view.updateData(cs);
 		});
-		
 
 		// 添加商品
 		commAdd = new Button(StringConstants.ADD_COMMODITY);
@@ -558,24 +545,6 @@ public class ContractDetaiAmendView extends CustomComponent {
 		panel.setContent(mainLayout);
 
 		setCompositionRoot(panel);
-	}
-
-	/*
-	 * ZCX 删除按钮的提示框
-	 */
-	public MessageBox buildDeleteFileMessageBox(ContractEventFile contractEventFile) {
-		MessageBox box = new MessageBox();
-		box.setBtnDeleteIcon();
-		box.setInfo("Are you sure you want to delete ？");
-		box.setYesBtnEvent(e -> {
-			box.close();
-			deleteFile(contractEventFile);
-		});
-		box.setNoBtnEvent(e -> {
-			box.close();
-		});
-		return box;
-
 	}
 
 	private void deleteFile(ContractEventFile contractEventFile) {
@@ -1072,12 +1041,11 @@ public class ContractDetaiAmendView extends CustomComponent {
 		varyLayout.addComponent(paymentDueDateTxt);
 		varyLayout.setComponentAlignment(paymentDueDateTxt, Alignment.MIDDLE_LEFT);
 
-		
-		//mainInfo.addComponent(dayLabel, 2 , 6);
-		
+		// mainInfo.addComponent(dayLabel, 2 , 6);
+
 		varyLayout.addComponent(paymentDueDateTxt);
 		varyLayout.setComponentAlignment(paymentDueDateTxt, Alignment.MIDDLE_LEFT);
-		
+
 		paymentDueDateDte = new DateField();
 		varyLayout.addComponent(paymentDueDateDte);
 		varyLayout.setComponentAlignment(paymentDueDateDte, Alignment.MIDDLE_LEFT);
@@ -1193,7 +1161,7 @@ public class ContractDetaiAmendView extends CustomComponent {
 			additionalRemarksValue.setValue(contract.getAdditionalRemarks());
 		// additionalRemarksValue.addStyleName("erp-form-control");
 		mainInfo.addComponent(additionalRemarksValue, 1, 9, 5, 9);
-		
+
 		// 删除所有自定义容器头部组件
 		// operation.removeAllComponents();
 		mainInfoPanel.removeAllHeaderComponents();
@@ -1203,7 +1171,7 @@ public class ContractDetaiAmendView extends CustomComponent {
 		Submit.addStyleName("erp-btn erp-dark");
 
 		// 取消编辑
-		Cancel = new Button("Cancel");
+		Cancel = new ConfirmButton(StringConstants.CANCEL, StringConstants.CONFIRM_CANCEL);
 		Cancel.addStyleName("erp-btn erp-secondary");
 
 		// operation.addComponent(Submit);
@@ -1219,8 +1187,7 @@ public class ContractDetaiAmendView extends CustomComponent {
 		initEvent();
 
 	}
-	
-	
+
 	private void initEvent() {
 		Submit.addClickListener(e -> {
 			if (!check())
@@ -1236,7 +1203,6 @@ public class ContractDetaiAmendView extends CustomComponent {
 
 			mainInfoPanel.addHeaderComponents(Edit);
 
-			
 			mainInfoPanel.addHeaderComponents(amendPost);
 
 			mainInfoPanel.addBottomComponents(commAdd, "left");
@@ -1414,10 +1380,10 @@ public class ContractDetaiAmendView extends CustomComponent {
 			BeanUtils.copyProperties(contract, contractAmend);
 			contractAmend.setContract(contract);
 			Integer version = contractAmendService.findMaxVersion(contract);
-			if(version == null){
+			if (version == null) {
 				version = new Integer(1);
 			} else {
-				version =new Integer(version.intValue() + 1);
+				version = new Integer(version.intValue() + 1);
 			}
 			contractAmend.setVersion(version);
 			contractAmendService.save(contractAmend);
@@ -1616,8 +1582,7 @@ public class ContractDetaiAmendView extends CustomComponent {
 		paymentTerm.addStyleName("erp-form-control");
 		mainInfo.addComponent(PaymentTerms, 0, 6);
 		mainInfo.addComponent(paymentTerm, 1, 6);
-		
-		
+
 		// PaymentDueDate
 		PaymentDueDate = new Label();
 		PaymentDueDate.addStyleName("erp-control-label");
@@ -1660,12 +1625,12 @@ public class ContractDetaiAmendView extends CustomComponent {
 	public void initDate(Contract initContract) {
 		this.contract = initContract;
 		this.amendContract = null;
-		
-		//Amend状态的合同 需要从数据库中重新取得最新的信息,防止修改后 直接显示修改效果
-		
+
+		// Amend状态的合同 需要从数据库中重新取得最新的信息,防止修改后 直接显示修改效果
+
 		if (contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractAmend
 				|| contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractAmendPost
-				|| contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractAmendReject){
+				|| contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractAmendReject) {
 			this.amendContract = contractAmendService.findOne(contract.getId());
 			this.contract = contractService.findById(contract.getId());
 		}
@@ -1899,7 +1864,6 @@ public class ContractDetaiAmendView extends CustomComponent {
 		}
 		paymentDueDate.setValue(this.getAmend(txt, amendTxt));
 
-		
 		paymentTerm.setValue(null);
 		paymentTerm.setContentMode(ContentMode.HTML);
 		if (contract.getPaymentTermId() != null) {
@@ -1913,8 +1877,8 @@ public class ContractDetaiAmendView extends CustomComponent {
 			}
 
 		}
-		//根据paymentterm的值来定义label的值sj
-		if (paymentTerm.getValue()!=null&&!paymentTerm.getValue().equals("")) {
+		// 根据paymentterm的值来定义label的值sj
+		if (paymentTerm.getValue() != null && !paymentTerm.getValue().equals("")) {
 			if (paymentTerm.getValue().equals("L/C")) {
 				PaymentDueDate.setValue("latest LC issue date:");
 			} else {
@@ -1923,8 +1887,7 @@ public class ContractDetaiAmendView extends CustomComponent {
 		} else {
 			PaymentDueDate.setValue("latest LC issue date:");
 		}
-		
-		
+
 		paymentTermsRemarksLabel.setValue(null);
 		paymentTermsRemarksLabel.setContentMode(ContentMode.HTML);
 		if (contract.getPaymentTermsRemarks() != null) {
@@ -2062,7 +2025,8 @@ public class ContractDetaiAmendView extends CustomComponent {
 				// ************* Line 2 *****************
 				Label commodityNameCn = new Label("Commodity(CN)");
 				commodityNameCn.addStyleName("erp-control-label");
-				Label commodityNameCnValue = new Label(resourceItem.getCommodity()==null?"":resourceItem.getCommodity().getCnName());
+				Label commodityNameCnValue = new Label(
+						resourceItem.getCommodity() == null ? "" : resourceItem.getCommodity().getCnName());
 				commodityNameCnValue.addStyleName("erp-form-control");
 
 				Label Quantity = new Label("Quantity:");
@@ -2937,12 +2901,13 @@ public class ContractDetaiAmendView extends CustomComponent {
 				// 草稿状态的 合同/意向 下的资源增加 clone按钮、(草稿状态下clone按钮出现、其余状态下不出现)
 				if (contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractDraft
 						|| contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractAmend) {
-					Button btnClone = new Button("Clone");
+					ConfirmButton btnClone = new ConfirmButton(StringConstants.Clone, StringConstants.CONFIRM_CLONE);
 					commodityInfoPanel.addHeaderComponents(btnClone);
 					btnClone.addStyleName("erp-btn erp-primary");
 					// Clone按钮的点击事件、
 					btnClone.addClickListener(e -> {
-						UI.getCurrent().addWindow(buildSaveMessageBox(resourceItem));
+						cloneResource(resourceItem);
+						NotificationUtil.success("Cloning success!");
 					});
 				}
 
@@ -2963,14 +2928,14 @@ public class ContractDetaiAmendView extends CustomComponent {
 					UI.getCurrent().addWindow(addShipPartyWindow);
 				});
 
-				Button commDel = new Button("Delete");
+				ConfirmButton commDel = new ConfirmButton(StringConstants.DELETE, StringConstants.CONFIRM_DELETE);
 				commDel.addStyleName("erp-btn erp-secondary");
 				// commoperation.addComponent(commDel);
 				// commoperation.setComponentAlignment(commDel,
 				// Alignment.MIDDLE_LEFT);
 				commodityInfoPanel.addHeaderComponents(commDel);
 				commDel.addClickListener(e -> {
-					UI.getCurrent().addWindow(buildDeleteMessageBox(resourceItem));
+					deleteContractResource(resourceItem);
 				});
 
 				if (contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractDraft
@@ -3030,22 +2995,6 @@ public class ContractDetaiAmendView extends CustomComponent {
 		refreshCommodity();
 	}
 
-	public MessageBox buildSaveMessageBox(Contractresource resourceItem) {
-		// 消息提示框
-		MessageBox box = new MessageBox();
-		box.setBtnConfirmIcon();
-		box.setInfo("Are you sure you want to clone the current resource？");
-		box.setYesBtnEvent(e -> {
-			cloneResource(resourceItem);
-			box.close();
-			NotificationUtil.success("Cloning success!");
-		});
-		box.setNoBtnEvent(e -> {
-			box.close();
-		});
-		return box;
-	}
-
 	public void refreshCommodity() {
 
 		List<Contractresource> resourceList = contractresourceService.findByContract(contract);
@@ -3101,8 +3050,7 @@ public class ContractDetaiAmendView extends CustomComponent {
 				Label Tolerance = new Label("+" + resourceItem.getTolerancePlus() == null ? "0"
 						: FormatUtil.formatBigDecimal(resourceItem.getTolerancePlus()) + "%/-"
 								+ resourceItem.getToleranceMinus() == null ? "0"
-										: FormatUtil.formatBigDecimal(resourceItem.getToleranceMinus())
-												+ "%");
+										: FormatUtil.formatBigDecimal(resourceItem.getToleranceMinus()) + "%");
 				Tolerance.addStyleName("erp-form-control");
 
 				// ************* Line 3 *****************
@@ -3553,7 +3501,8 @@ public class ContractDetaiAmendView extends CustomComponent {
 					btnClone.addStyleName("erp-btn erp-primary");
 					// Clone按钮的点击事件、
 					btnClone.addClickListener(e -> {
-						UI.getCurrent().addWindow(buildSaveMessageBox(resourceItem));
+						cloneResource(resourceItem);
+						NotificationUtil.success("Cloning success!");
 					});
 				}
 				Button commEdit = new Button("Edit");
@@ -3566,32 +3515,17 @@ public class ContractDetaiAmendView extends CustomComponent {
 					UI.getCurrent().addWindow(addShipPartyWindow);
 				});
 
-				Button commDel = new Button("Delete");
+				ConfirmButton commDel = new ConfirmButton(StringConstants.DELETE, StringConstants.CONFIRM_DELETE);
 				commodityInfoPanel.addHeaderComponents(commDel);
 				commDel.addStyleName("erp-btn erp-secondary");
 				commDel.addClickListener(e -> {
-					UI.getCurrent().addWindow(buildDeleteMessageBox(resourceItem));
+					deleteContractResource(resourceItem);
 				});
 
 				i++;
 			}
 
 		}
-	}
-
-	public MessageBox buildDeleteMessageBox(Contractresource resourceItem) {
-		// 消息删除提示框
-		MessageBox box = new MessageBox();
-		box.setBtnDeleteIcon();
-		box.setInfo("Are you sure you want to delete？");
-		box.setYesBtnEvent(e -> {
-			box.close();
-			deleteContractResource(resourceItem);
-		});
-		box.setNoBtnEvent(e -> {
-			box.close();
-		});
-		return box;
 	}
 
 	public void deleteContractResource(Contractresource resourceItem) {
@@ -3726,7 +3660,7 @@ public class ContractDetaiAmendView extends CustomComponent {
 	 * @param property
 	 * @return
 	 */
-	
+
 	@SuppressWarnings("unchecked")
 	public Boolean checkPrice() {
 		if (commodityLayout == null || commodityLayout.getComponentCount() == 0) {

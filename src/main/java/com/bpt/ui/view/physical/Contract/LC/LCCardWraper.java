@@ -27,7 +27,6 @@ public class LCCardWraper extends CustomComponent {
 	
 	public LCCardWraper(){
 		mainLayout = new VerticalLayout();
-		mainLayout.setMargin(true);
 		setCompositionRoot(mainLayout);
 	}
 

@@ -30,8 +30,8 @@ import com.bpt.service.ContractShipmentEventService;
 import com.bpt.service.PriceIndexService;
 import com.bpt.service.ResourceComponentPenaltyService;
 import com.bpt.service.ResourceComponentService;
+import com.bpt.ui.component.ConfirmButton;
 import com.bpt.ui.component.ERPPanel;
-import com.bpt.ui.component.MessageBox;
 import com.bpt.util.NotificationUtil;
 import com.constant.ItemConstants;
 import com.constant.StringConstants;
@@ -99,8 +99,8 @@ public class ContractParameter extends CustomComponent {
 		initUI();
 		initEvent();
 	}
-	
-	public void save(){
+
+	public void save() {
 		for (ResourceComponent rresourceComponent : resourceComponents) {
 			if (rresourceComponent.getValue() == null) {
 				rresourceComponent.setValue(new BigDecimal("0"));
@@ -380,49 +380,36 @@ public class ContractParameter extends CustomComponent {
 			@Override
 			public Object generateCell(Table source, Object itemId, Object columnId) {
 				ResourceComponent resourceComponent = (ResourceComponent) itemId;
-				
-				HorizontalLayout btnLayout=new HorizontalLayout();			
+
+				HorizontalLayout btnLayout = new HorizontalLayout();
 				btnLayout.setSpacing(true);
-				Button deleteBtn = new Button(StringConstants.DELETE);
+				ConfirmButton deleteBtn = new ConfirmButton(StringConstants.DELETE, StringConstants.CONFIRM_DELETE);
 				deleteBtn.addStyleName("erp-btn erp-dark");
 				btnLayout.addComponent(deleteBtn);
 				deleteBtn.addClickListener(e -> {
-					UI.getCurrent().addWindow(buildDeleteMessageBox(resourceComponent));
+					deleteParameter(resourceComponent);
 				});
-				
-				//不是WMT和DMT的指标可以添加子项
-				Button addBtn=new Button(StringConstants.EditPenalty);
+
+				// 不是WMT和DMT的指标可以添加子项
+				Button addBtn = new Button(StringConstants.EditPenalty);
 				addBtn.addStyleName("erp-btn erp-dark");
-				//未实例化的不添加按钮
-				if(resourceComponent.getId()!=null){
-					if((resourceComponent.getPriceComponent().getId()!=ItemConstants.PRICE_INDEX_WMT&&
-							resourceComponent.getPriceComponent().getId()!=ItemConstants.PRICE_INDEX_DMT)){					 
+				// 未实例化的不添加按钮
+				if (resourceComponent.getId() != null) {
+					if ((resourceComponent.getPriceComponent().getId() != ItemConstants.PRICE_INDEX_WMT
+							&& resourceComponent.getPriceComponent().getId() != ItemConstants.PRICE_INDEX_DMT)) {
 						btnLayout.addComponent(addBtn);
 					}
-				}											
-				addBtn.addClickListener(e->{
-					BrowseResourceComponentPenaltyWindow window=context.getBean(BrowseResourceComponentPenaltyWindow.class);
+				}
+				addBtn.addClickListener(e -> {
+					BrowseResourceComponentPenaltyWindow window = context
+							.getBean(BrowseResourceComponentPenaltyWindow.class);
 					window.initData(resourceComponent);
 					UI.getCurrent().addWindow(window);
 				});
-				
+
 				return btnLayout;
 			}
 
-			private MessageBox buildDeleteMessageBox(ResourceComponent resourceComponent) {
-				MessageBox box = new MessageBox();
-				box.setBtnConfirmIcon();
-				box.setInfo("Are you sure you want to delete ?");
-				box.setYesBtnEvent(e -> {
-					deleteParameter(resourceComponent,box);
-				});
-				box.setNoBtnEvent(e -> {
-					box.close();
-				});
-				return box;
-			}
-
-			
 		});
 
 		table.setVisibleColumns("priceIndex", "value", "minValue", "maxValue", "action");
@@ -430,44 +417,44 @@ public class ContractParameter extends CustomComponent {
 		return table;
 	}
 
-	public void deleteParameter(ResourceComponent resourceComponent,MessageBox box) {
+	public void deleteParameter(ResourceComponent resourceComponent) {
 		/* 删除记录 */
 		if (resourceComponent.getPriceComponent() != null) {
 			String cpName = resourceComponent.getPriceComponent().getComponentName();
 			if (resourceComponent.getId() != null) {
-				//判断此删除对象在典型值表中有无数据，存在即不能被删除
+				// 判断此删除对象在典型值表中有无数据，存在即不能被删除
 				CommodityTypicalValue commodityTypicalValue = commodityTypicalValueService
-						.findByCommodityAndPriceComponent(resourceComponent.getContractresource().getCommodity(), resourceComponent.getPriceComponent());
+						.findByCommodityAndPriceComponent(resourceComponent.getContractresource().getCommodity(),
+								resourceComponent.getPriceComponent());
 				if (commodityTypicalValue != null || cpName.equals("WMT") || cpName.equals("MT")
 						|| cpName.equals("DMT")) {
 					NotificationUtil.error("Contract initial value cannot be deleted");
-					box.close();
-					return;
-				} else {//删除前先删除该指标下的子项
-					List<ResourceComponentPenalty> resourceComponentPenaltyList =
-							resourceComponentPenaltyService.findByResourceComponent(resourceComponent);
 
-				    for(ResourceComponentPenalty resourceComponentPenalty:resourceComponentPenaltyList){	
-							 resourceComponentPenaltyService.delete(resourceComponentPenalty);
+					return;
+				} else {// 删除前先删除该指标下的子项
+					List<ResourceComponentPenalty> resourceComponentPenaltyList = resourceComponentPenaltyService
+							.findByResourceComponent(resourceComponent);
+
+					for (ResourceComponentPenalty resourceComponentPenalty : resourceComponentPenaltyList) {
+						resourceComponentPenaltyService.delete(resourceComponentPenalty);
 					}
 
 					resourceComponentService.delete(resourceComponent);
 					resourceParameter.initData(resource);
-					box.close();
+
 				}
 			} else {
 				resourceParameter.initData(resource);
-				box.close();
+
 			}
 
 		} else {
 			resourceParameter.initData(resource);
-			box.close();
+
 		}
 
 	}
-	
-	
+
 	public void initData(Contractresource resource) {
 		this.resource = resource;
 		setPanelCaption(resource);

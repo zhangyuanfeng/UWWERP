@@ -3,28 +3,52 @@ package com.constant;
 import java.io.File;
 
 public class StringConstants {
+
+	// 结算
+
+	public static final String NORMAL = "Normal";
+	public static final String SOON_DUE = "Soon Due";
+	public static final String PAST_DUE = "Past Due";
+	public static final String PAST_DUE_COMPLETED = "Completed With Past Due";
+
+	public static final String LC_STATUS = "LC Status";
+	public static final String LC_DUE_DATE = "LC Due Date";
+	public static final String CIQ_STATUS = "CIQ Status";
+	public static final String CIQ_DUE_DATE = "CIQ Due Date";
+
+	public static final String LOAD_PORT_SPEC_FE = "Loadport Spec Fe";
+	public static final String CONTRACT_OPERATOR = "Contract Operator";
+	public static final String NOTICE_OPERATOR = "Notice Operator";
+	public static final String ACK_ED_BY = "Ack-ed By";
+	public static final String ACK_ED_DATE = "Ack-ed Date";
+	public static final String UPLOAD_ED_BY = "Uploaded By";
+
+	public static final String IS_SELETED = "IsSeleted";
+	public static final String ELEMENT_DATE = "ElementDate";
+	public static final String ELEMENT_CODE = "ElementCode";
+	public static final String ELEMENT_NAME = "ElementName";
+	public static final String ELEMENT_VALUE = "ElementValue";
 	// Account
-	public static final String ACCOUNT = "Account";	
-	public static final String SYSTEM_GENERATED = "System Generated";	
-	//装港
-	public static final String ALL_LOAD= "All Load";
-	public static final String ALL_LOAD_SEPARATOR= "|Load|";
-	//卸港
-	public static final String ALL_DISPORT_CIQ= "All Disport CIQ";
-	public static final String ALL_DISPORT_CIQ_SEPARATOR= "|Disport|";
-	//结算
+	public static final String ACCOUNT = "Account";
+	public static final String SYSTEM_GENERATED = "System Generated";
+	// 装港
+	public static final String ALL_LOAD = "All Load";
+	public static final String ALL_LOAD_SEPARATOR = "|Load|";
+	// 卸港
+	public static final String ALL_DISPORT_CIQ = "All Disport CIQ";
+	public static final String ALL_DISPORT_CIQ_SEPARATOR = "|Disport|";
+	// 结算
 	public static final String ALL_ACTUAL = "All Actual";
-	public static final String ALL_ACTUAL_SEPARATOR= "|Actual Results|";	
-	//SGS结算
+	public static final String ALL_ACTUAL_SEPARATOR = "|Actual Results|";
+	// SGS结算
 	public static final String ALL_DISPORT_SGS = "All Disport SGS";
-	public static final String ALL_DISPORT_SGS_SEPARATOR= "|SGS Results|";
-	
+	public static final String ALL_DISPORT_SGS_SEPARATOR = "|SGS Results|";
+
 	public static final String TO_VALID = "To Valid";
 	public static final String TO_INVALID = "To InValid";
 
-	
 	public static final String DELETED = "Delete";
-	
+
 	public static final String LAT_TIME_VIEW = "Lay Time View";
 
 	public static final String AUTO_GENERATION = "Auto Generation";
@@ -61,7 +85,7 @@ public class StringConstants {
 	public static final String DHL_NO = "DHL No";
 	// 状态
 	public static final String STATUS = "Status";
-	
+
 	public static final String PAYMENT_STATUS = "Payment Status";
 	// 转单编号
 	public static final String BLTRANSFER_REF = "Ref No.";
@@ -101,7 +125,7 @@ public class StringConstants {
 	// 付款目录
 	public static final String PAYMENT_LIST = "Payment List";
 	// 结算方
-	public static final String SETTLEMENT_PARTY = "Settlement party";
+	public static final String SETTLEMENT_PARTY = "Settlement Party";
 	// 收款日期
 	public static final String RECEIVING_DATE = "Receiving date";
 	// 申请日期From
@@ -120,7 +144,7 @@ public class StringConstants {
 	public static final String INVOICE_REF = "Invoice No.";
 	// 资源号
 	public static final String RESOURCE_REF = "Resource Ref.";
-	
+
 	public static final String PAYMENT_PARTY = "Payment Party";
 	// 录入人员
 	public static final String INPUT_USER = "Key-in Person";
@@ -190,7 +214,7 @@ public class StringConstants {
 	public static final String NOTICEBY = "Noticed By";
 	public static final String NOTICEDATE = "Noticed Date";
 	public static final String RECEIVEAMOUNT = "Receive Amount";
-	
+
 	// 意向
 	public static final String REVOKE = "Revoke"; // 撤销
 	public static final String FINACE_USER = "Finance User";
@@ -396,6 +420,7 @@ public class StringConstants {
 	public static final String TRADE_DATE = "交易日期";
 	public static final String DELIVERY_DATE = "交割日期";
 	public static final String PLATFORM_MATCH = "是否平台接口";
+	public static final String UPDATE_TIME = "Update Time";
 
 	// 导入
 	public static final String PORT = "港口";
@@ -797,7 +822,7 @@ public class StringConstants {
 	public static final String RISK_DEPARTMENT = "Risk Department";
 
 	public static final String FINANCE_TEAM = "PSU财务部";
-	
+
 	public static final String COMPANY_EDIT_TEAM = "客户管理";
 
 	public static final String RISK_TEAM = "PSU综合部";
@@ -833,11 +858,11 @@ public class StringConstants {
 	public static final String PSU_Purchase_Query = "reportSql" + File.separator + "PSU_Purchase.sql";
 	public static final String PSU_Sales_Query = "reportSql" + File.separator + "PSU_Sales.sql";
 	public static final String PSU_Sales_BuyToSell_Query = "reportSql" + File.separator + "PSU_Sales_BuyToSell.sql";
-	public static final String Settlement_IMPORT="reportSql" + File.separator + "Settlement_IMPORT.sql";
-	public static final String Settlement_EXPORT="reportSql" + File.separator + "Settlement_EXPORT.sql";
-	public static final String INVOICE_IMPORT="reportSql" + File.separator + "INVOICE_IMPORT.sql";
-	public static final String INVOICE_EXPORT="reportSql" + File.separator + "INVOICE_EXPORT.sql";
-	
+	public static final String Settlement_IMPORT = "reportSql" + File.separator + "Settlement_IMPORT.sql";
+	public static final String Settlement_EXPORT = "reportSql" + File.separator + "Settlement_EXPORT.sql";
+	public static final String INVOICE_IMPORT = "reportSql" + File.separator + "INVOICE_IMPORT.sql";
+	public static final String INVOICE_EXPORT = "reportSql" + File.separator + "INVOICE_EXPORT.sql";
+
 	public static final String WMT = "WMT";
 	public static final String DMT = "DMT";
 	public static final String WATER = "Moisture";
@@ -879,7 +904,7 @@ public class StringConstants {
 	public static final String Payment_Date = "Payment Date";
 	public static final String Creat_Date = "Creation Date";
 	public static final String Creat_By = "Creat By";
-	
+
 	public static final String CREATE_USER = "Create User";
 	public static final String UPDATE_USER = "Update User";
 	// ConfirmPaymentView
@@ -1271,6 +1296,8 @@ public class StringConstants {
 	public static final String Pending_Task_Detail = "Pending Task Detail";
 	public static final String Document_Approval = "Document Approval";
 	public static final String REMIND_TASK_DETAIL = "Remind Task Detail";
+	public static final String Contract_Terminate = "Contract Terminate";
+	public static final String Contract_Hedge = "Contract Hedge";
 
 	public static final String PROCESS_BROWSE = "Process Browse";
 	public static final String PROCESS_KEY = "Process Name";
@@ -1345,6 +1372,8 @@ public class StringConstants {
 	public static final String REMIND_Action_List = "Remind Action List";
 	public static final String Export = "Export";
 	public static final String BalancePayment_Report = "BalancePayment Report";
+	public static final String OUTEXPORTPAYMENT_REPORT = "Outstanding_Export Report";
+	public static final String OUTIMPORTPAYMENT_REPORT = "Outstanding_Import Report";
 	public static final String Clear = "Clear";
 	public static final String Reset = "Reset";
 	public static final String Filter_lazily = "Filter lazily";
@@ -1481,7 +1510,7 @@ public class StringConstants {
 
 	// Cost加总金额
 	public static final String Cost_Amount = "Cost Total Amount";
-	
+
 	public static final String LC_Balance_Amount = "LC Balance Amount";
 
 	public static final String ORIGINAL = "Original";
@@ -1493,37 +1522,56 @@ public class StringConstants {
 
 	public static final String Receive_Date = "Payment Date";
 
-	
 	public static final String Fund_Received = "Fund Received";
-	
+
 	public static final String Generate_Invoice = "Generate Cost Invoice";
-	
+
 	// TSI-Swap数据
 	public static final int TSI_Swap_Data_Column_Start = 2;
 	public static final int TSI_Swap_Data_Column_End = 6;
-	
+
 	// 每日期货交易
 	public static final String Trade_Date = "Trade Date";
 	public static final String Trade_Cost = "Trade Cost";
 	public static final String Deposit_Amount = "Deposit Amount";
 	public static final String Derivative_Transaction_Time_Start = "15:00:00";
 	public static final String Derivative_Transaction_Time_End = "15:00:00";
-	
+
 	// 股票资金文件
 	public static final String Stock_File_Name = "资金股份";
 	// 每日股票交易记录
 	public static final String Transaction_File_Name = "当日成交";
 	public static final String Transaction_Hong_Kong = "港股";
-	public static final String Transaction_Future ="成交记录";
-	public static final String Transaction_Future_Group ="成交统计";
-	public static final String Transaction_Future_Group_Update ="结算单";
-	
-	public static final String Derivative_Trust ="基金损溢表";
-	public static final String Derivative_Trust_Future ="期货损溢表";
-	public static final String Trust_Detail ="29145235";
-	
-	public static final String  Load_Quality_Event = "Loading Quality";
-	public static final String  Disport_Quality_Event = "Disport Results";
+
+	public static final String Transaction_Future = "成交记录";
+	public static final String Transaction_Future_Group = "成交统计";
+	public static final String Transaction_Future_Group_Update = "结算单";
+
+	public static final String Derivative_Trust = "基金损溢表";
+	public static final String Derivative_Trust_Future = "期货损溢表";
+
+	public static final String CONFIRM_INFO = "Are you sure you want to do this?";
+	public static final String CONFIRM_DELETE = "Are you sure you want to delete？";
+	public static final String CONFIRM_REJECT = "Do you want to Reject this？";
+	public static final String CONFIRM_AGREE = "Do you want to Agree this？";
+	public static final String CONFIRM_CANCEL = "Do You Want to Cancel this？";
+	public static final String CONFIRM_CLONE = "Do You Want to clone this？";
+	public static final String CONFIRM_CONFIRM = "Do You Want to confirm this？";
+	public static final String CONFIRM_COMPLETE = "Do You Want to complete this？";
+	public static final String CONFIRM_COPY = "Do You Want to copy this？";
+	public static final String CONFIRM_AMEND = "Do You Want to amend this？";
+	public static final String CONFIRM_TERMINATE = "Do You Want to Terminate this Contract?";
+	public static final String CONFIRM_HEDGE = "Do You Want to Hedge this Contract?";
+
+	// long term contract
+	public static final String Amend_Post = "Amend Post";
+
+	public static final String Trust_Detail = "净值查询";
+
+	public static final String Load_Quality_Event = "Loading Quality";
+	public static final String Disport_Quality_Event = "Disport Results";
 	
 	public static final String Refresh = "Refresh";
+
+
 }

@@ -104,33 +104,41 @@ public class ScheduleServoce {
 		if (directory != null && !StringUtils.isTrimEmpty(directory.getDescription())) {
 			TsiSwapLocalExcel tsiSwapLocalExcel = new TsiSwapLocalExcel(directory.getDescription());
 
-			List<TSISwap> list = 
-					tsiSwapLocalExcel.readData(StringConstants.TSI_Swap_Data_Column_Start, StringConstants.TSI_Swap_Data_Column_End);
+			List<TSISwap> list = tsiSwapLocalExcel.readData(StringConstants.TSI_Swap_Data_Column_Start,
+					StringConstants.TSI_Swap_Data_Column_End);
 
 			tsiSwapTmpService.save(list);
 		}
-		
+
 		marketValueListinerInterface.savefutureValue();
 	}
-	
+
+	// 期货数据
+	@Scheduled(cron = "0 30 17 * * ?")
+	public void derivativeBalance() throws Exception {
+		logger.info("DerivativeBalance...start");
+		derivativeBalanceService.dailyBalance();
+		logger.info("DerivativeBalance...end");
+	}
+
 	@Scheduled(cron = "0 30 0 * * ?")
 	public void resouceCheck() throws Exception {
 		logger.info("ResourceBalance...start");
 		contractresourceService.resourceBalance();
 		logger.info("ResourceBalance...end");
 	}
-	
+
 	// 股票资金
 	// @Scheduled(cron = "0 */2 * * * ?")
 	//@Scheduled(cron = "0 0 17 * * ?")
 	public void derivativeStockBalance() throws Exception {
 		Item directory = ItemEnum.getInstance().STOCK_FOLDER.getItem();
 		String path = directory.getDescription();
-		
+
 		logger.info("FutureGroupBalanceInterface...start");
 		updateFutureGroupBalanceInterface.readData(path);
 		logger.info("FutureGroupBalanceInterface...end");
-		
+
 		logger.info("trustDetailInterface...start");
 		trustDetailInterface.readData(path);
 		logger.info("trustDetailInterface...end");
@@ -138,15 +146,15 @@ public class ScheduleServoce {
 		logger.info("BalanceInterface...start");
 		balanceInterface.readData(path);
 		logger.info("BalanceInterface...end");
-		
+
 		logger.info("FutureTransactionInterface...start");
 		futureTransactionInterface.readData(path);
 		logger.info("FutureTransactionInterface...end");
-		
+
 		logger.info("FutureGroupBalanceInterface...start");
 		futureGroupBalanceInterface.readData(path);
 		logger.info("FutureGroupBalanceInterface...end");
-		
+
 		logger.info("DerivativeBalance...start");
 		derivativeBalanceService.dailyFutureBalance();
 		logger.info("DerivativeBalance...end");
@@ -154,13 +162,33 @@ public class ScheduleServoce {
 		logger.info("StockInterface...start");
 		stockInterface.readData(path);
 		logger.info("StockInterface...end");
-		
+
 		logger.info("TransactionInterface...start");
 		transactionInterface.readData(path);
 		logger.info("TransactionInterface...end");
-	
+
 		logger.info("StockSetteface...start");
 		derivativeStockBalanceService.SetDerivativeStockBalance();
 		logger.info("StockSetteface...end");
+
+		logger.info("DerivativeBalance...start");
+		derivativeBalanceService.dailyFutureBalance();
+		logger.info("DerivativeBalance...end");
+	}
+
+	/**
+	 * 每日导入期货交易种类手续费 第二天上午10点读 txt文件，重新计算后覆盖前一天的值
+	 * 
+	 * @throws Exception
+	 */
+	@Scheduled(cron = "0 0 10 * * ?")
+	public void derivativeFutureGroupBalance() throws Exception {
+		Item directory = ItemEnum.getInstance().STOCK_FOLDER.getItem();
+		String path = directory.getDescription();
+
+		logger.info("FutureGroupBalanceInterface...start");
+		updateFutureGroupBalanceInterface.readData(path);
+		logger.info("FutureGroupBalanceInterface...end");
+
 	}
 }

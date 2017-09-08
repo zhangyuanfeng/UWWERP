@@ -143,6 +143,11 @@ public class ERPPanel extends VerticalLayout {
 			panelFooter.addComponent(comp);
 		}
 	}
+	
+	// 删除所有底部按钮
+	public void removeAllFooterComponents() {
+		panelFooter.removeAllComponents();
+	}
 
 	@Override
 	public void addStyleName(String style) {

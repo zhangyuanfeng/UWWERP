@@ -27,8 +27,6 @@ import com.vaadin.ui.VerticalLayout;
 @UIScope
 public class InsuranceView extends CustomComponent {
 
-	private ApplicationContext context;
-	
 	private ERPPanel panel;
 	private BeanItemContainer<Insurance> container;
 	private Table table;
@@ -38,7 +36,6 @@ public class InsuranceView extends CustomComponent {
 	private InsuranceService insuranceService;
 	
 	public InsuranceView(@Autowired ApplicationContext context) {
-		this.context = context;
 		contract = new Contract();
 
 		insuranceService = context.getBean(InsuranceService.class);

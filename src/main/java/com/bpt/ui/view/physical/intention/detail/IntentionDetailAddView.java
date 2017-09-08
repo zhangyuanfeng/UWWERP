@@ -5,9 +5,6 @@ import java.util.List;
 
 import javax.annotation.PostConstruct;
 
-import org.activiti.engine.RuntimeService;
-import org.activiti.engine.TaskService;
-import org.activiti.engine.task.Task;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 
@@ -15,11 +12,9 @@ import com.bpt.entity.Company;
 import com.bpt.entity.CompanyDepartment;
 import com.bpt.entity.CompanyTeam;
 import com.bpt.entity.Contract;
-import com.bpt.entity.ContractStatus;
 import com.bpt.entity.Item;
 import com.bpt.entity.ItemGroup;
 import com.bpt.entity.User;
-import com.bpt.service.CompanyDepartmentService;
 import com.bpt.service.CompanyService;
 import com.bpt.service.CompanyTeamService;
 import com.bpt.service.ContractService;
@@ -27,10 +22,9 @@ import com.bpt.service.ContractStatusService;
 import com.bpt.service.ItemService;
 import com.bpt.service.UserMemeberService;
 import com.bpt.service.UserService;
+import com.bpt.ui.component.ConfirmButton;
 import com.bpt.ui.component.ERPPanel;
-import com.bpt.ui.component.MessageBox;
 import com.bpt.ui.view.BaseView;
-import com.bpt.ui.view.physical.Contract.ContractView;
 import com.bpt.ui.view.physical.intention.IntentionDetail;
 import com.bpt.ui.view.physical.intention.IntentionView;
 import com.bpt.util.NotificationUtil;
@@ -94,7 +88,7 @@ public class IntentionDetailAddView extends CustomComponent implements BaseView 
 	private DateField offerDateDateField = new DateField();
 	private TextField statusValue = new TextField();
 	private Button submitBtn ;
-	private Button cancelBtn = new Button();
+	private ConfirmButton cancelBtn = new ConfirmButton();
 	private ComboBox profitCenterBox = new ComboBox();
 
 	// 自定义容器
@@ -306,7 +300,7 @@ public class IntentionDetailAddView extends CustomComponent implements BaseView 
 		btnLayout.addComponent(submitBtn);
 		btnLayout.setComponentAlignment(submitBtn, Alignment.MIDDLE_RIGHT);
 
-		cancelBtn = new Button(StringConstants.Cancel);
+		cancelBtn = new ConfirmButton(StringConstants.Cancel, StringConstants.CONFIRM_CANCEL);
 		cancelBtn.addStyleName("erp-btn erp-secondary");
 		btnLayout.addComponent(cancelBtn);
 		btnLayout.setComponentAlignment(cancelBtn, Alignment.MIDDLE_LEFT);

@@ -1,6 +1,5 @@
 package com.bpt.ui.view.physical.Contract.LC;
 
-
 import javax.annotation.PostConstruct;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -33,35 +32,37 @@ public class LCView extends ExtendedBaseView implements LCRefresh {
 	private ApplicationContext context;
 	private LCPanel importLCPanel;
 	private LCPanel exportLCPanel;
-	
+	private TabSheet tabSheet;
+
 	@PostConstruct
 	private void init() {
 		initUI();
-		initData();
-	}
-	
-	private void initData() {
-		importLCPanel.updateData();
-		exportLCPanel.updateData();
 	}
 
+	private void initData() {
+		if (tabSheet.getSelectedTab() == importLCPanel) {
+			importLCPanel.updateData();
+		} else if (tabSheet.getSelectedTab() == exportLCPanel) {
+			exportLCPanel.updateData();
+		}
+	}
 
 	private void initUI() {
 		setSizeFull();
 		// 主布局
 		VerticalLayout mainLayout = new VerticalLayout();
 		mainLayout.setSizeFull();
-        mainLayout.setSpacing(true);
-		
-		TabSheet tabSheet = new TabSheet();
-        tabSheet.addStyleName("erp-tabs2");
-        tabSheet.setSizeFull();
-        mainLayout.addComponent(tabSheet);
-		
+		mainLayout.setSpacing(true);
+
+		tabSheet = new TabSheet();
+		mainLayout.addComponent(tabSheet);
+		tabSheet.addStyleName("erp-tabs2");
+		tabSheet.setSizeFull();
+
 		// 进口信用证
 		Item importLC = new Item();
 		importLC.setId(ItemConstants.ITEM_LC_IMPORT);
-		importLCPanel = context.getBean(LCPanel.class, importLC,LCView.this);
+		importLCPanel = context.getBean(LCPanel.class, importLC, LCView.this);
 		tabSheet.addTab(importLCPanel, StringConstants.LC_IMPORT);
 
 		// 出口信用证
@@ -69,7 +70,11 @@ public class LCView extends ExtendedBaseView implements LCRefresh {
 		exportLC.setId(ItemConstants.ITEM_LC_EXPORT);
 		exportLCPanel = context.getBean(LCPanel.class, exportLC, LCView.this);
 		tabSheet.addTab(exportLCPanel, StringConstants.LC_EXPORT);
-		
+
+		tabSheet.addSelectedTabChangeListener((e) -> {
+			initData();
+		});
+
 		setSizeFull();
 		setCompositionRoot(mainLayout);
 	}
@@ -107,6 +112,5 @@ public class LCView extends ExtendedBaseView implements LCRefresh {
 	public String getParentViewName() {
 		return PhysicalView.PHYSICAL_VIEW;
 	}
-
 
 }

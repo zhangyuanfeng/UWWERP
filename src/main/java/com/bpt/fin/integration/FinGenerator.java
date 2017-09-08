@@ -21,7 +21,10 @@ import org.w3c.dom.Document;
 import org.w3c.dom.Element;
 
 public interface FinGenerator extends JavaDelegate {
-	public default void generateFile(Object data, String filePath, Object constClass, String ... baseElementNames)throws ParserConfigurationException,
+	
+	//base element is mapped with each data entry
+	
+	public default void generateFile(String filePath, Object constClass,String fileElementName,String baseElementName, Object ... datas)throws ParserConfigurationException,
 																	NoSuchMethodException,
 																	SecurityException,
 																	IllegalAccessException,
@@ -34,45 +37,41 @@ public interface FinGenerator extends JavaDelegate {
 		DocumentBuilder docBuilder = docFactory.newDocumentBuilder();
 		
 		Document doc = docBuilder.newDocument();
-		Element parent = null;
-		for(String baseElementName : baseElementNames){
-			Element element = doc.createElement(baseElementName);
-			if(parent!=null){
-				parent.appendChild(element);
-			}else{
-				doc.appendChild(element);
-			}
-			//assigning parent element to the current. Next loop would be parents.
-			//if last, parent element will becoming the element for attributes loop
-			parent = element;
-		}
-	
-
-		Field[] fields = constClass.getClass().getDeclaredFields();
-		for(Field field:fields){
-			String fieldName = field.getName();
-			// get+First capitalised letter + field
-			String methodname = "get"+fieldName.substring(0,1).toUpperCase()+fieldName.substring(1);
-			Method getMethod =  data.getClass().getMethod(methodname);
-			Object valObj = getMethod.invoke(data);
+		
+		Element parent = doc.createElement(fileElementName);
+		doc.appendChild(parent);
+		
+		for(Object data:datas){
+		
+			Element baseElement = doc.createElement(baseElementName);
 			
-			String attrName = (String)field.get(constClass);
-			Element element = doc.createElement(attrName);
-
-			if(valObj == null){
+			Field[] fields = constClass.getClass().getDeclaredFields();
+			for(Field field:fields){
+				String fieldName = field.getName();
+				// get+First capitalised letter + field
+				String methodname = "get"+fieldName.substring(0,1).toUpperCase()+fieldName.substring(1);
+				Method getMethod =  data.getClass().getMethod(methodname);
+				Object valObj = getMethod.invoke(data);
 				
-			}else if(valObj instanceof String){
-				element.appendChild(doc.createCDATASection(valObj.toString()));
-			}else{
-				element.appendChild(doc.createTextNode(valObj.toString()));
+				String attrName = (String)field.get(constClass);
+				Element element = doc.createElement(attrName);
+	
+				if(valObj == null){
+					
+				}else if(valObj instanceof String){
+					element.appendChild(doc.createCDATASection(valObj.toString()));
+				}else{
+					element.appendChild(doc.createTextNode(valObj.toString()));
+				}
+				baseElement.appendChild(element);
 			}
-			parent.appendChild(element);
+			parent.appendChild(baseElement);
 		}
 		
 		TransformerFactory transformerFactory = TransformerFactory.newInstance();
 		Transformer transformer = transformerFactory.newTransformer();
 		DOMSource source = new DOMSource(doc);
-		StreamResult result = new StreamResult(new File(filePath));
+		StreamResult result = new StreamResult(new File(filePath)); 
 		
 		transformer.setOutputProperty(OutputKeys.INDENT, "yes");
 		transformer.transform(source, result);			

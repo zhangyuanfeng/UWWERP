@@ -1,8 +1,6 @@
 package com.bpt.ui.view.finance.noticeofarrival;
 
 import java.text.SimpleDateFormat;
-import java.util.List;
-
 import javax.annotation.PostConstruct;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -10,18 +8,8 @@ import org.springframework.context.ApplicationContext;
 import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
 import org.tepi.filtertable.paged.PagedFilterControlConfig;
-import org.tepi.filtertable.paged.PagedFilterTable;
-
-import com.bpt.entity.ArrivalNotice;
-import com.bpt.entity.ContractPayment;
 import com.bpt.service.ArrivalNoticeService;
-import com.bpt.service.ContractPaymentService;
-import com.bpt.service.MakePaymentSearchService;
 import com.bpt.ui.component.ErpPagedFilterTable;
-import com.bpt.ui.view.finance.FinanceView;
-import com.bpt.ui.view.finance.payment.PayMentView;
-import com.bpt.ui.view.finance.payment.UpdatePayMentWindow;
-import com.bpt.ui.view.physical.Contract.Cost.AddCostWindow;
 import com.bpt.ui.view.physical.Contract.Payment.PaymentDecorator;
 import com.constant.StringConstants;
 import com.vaadin.data.util.BeanItemContainer;
@@ -35,8 +23,6 @@ import com.vaadin.ui.Label;
 import com.vaadin.ui.UI;
 import com.vaadin.ui.VerticalLayout;
 import com.vaadin.ui.CustomTable.ColumnGenerator;
-import com.vaadin.ui.CustomTable.RowHeaderMode;
-import com.vaadin.ui.HorizontalLayout;
 
 @SuppressWarnings("serial")
 @Component
@@ -47,23 +33,23 @@ public class NoticeArrivalSearch extends CustomComponent {
 	private ArrivalNoticeService arrivalNoticeService;
 
 	private BeanItemContainer<NoticeArrivalResponse> container;
-	
+
 	private Button addNoa;
-	
+
 	private ErpPagedFilterTable<IndexedContainer> table;
-	
+
 	@Autowired
 	private ApplicationContext context;
 
 	@PostConstruct
 	private void init() {
 		initUI();
-		
+
 		addNoa.addClickListener(e -> {
 			UI.getCurrent().getNavigator().navigateTo(QueryContractByLCView.QUERYCONTRACTBYLC_VIEW);
 		});
 	}
-	
+
 	private void initUI() {
 		setSizeFull();
 
@@ -76,12 +62,12 @@ public class NoticeArrivalSearch extends CustomComponent {
 		CssLayout menuBar = new CssLayout();
 		mainLayout.setWidth("100%");
 		mainLayout.addComponent(menuBar);
-			
+
 		addNoa = new Button(StringConstants.Add_New_Arrival);
 		addNoa.setIcon(FontAwesome.PLUS);
 		addNoa.addStyleName("erp-btn erp-primary erp-pull-right");
 		menuBar.addComponent(addNoa);
-		
+
 		// 表格
 		table = buildPagedFilterTable();
 		mainLayout.addComponent(table);
@@ -90,33 +76,25 @@ public class NoticeArrivalSearch extends CustomComponent {
 
 	}
 
-
+	@SuppressWarnings("unchecked")
 	private ErpPagedFilterTable<IndexedContainer> buildPagedFilterTable() {
-		table = new ErpPagedFilterTable<IndexedContainer>();
+		table = context.getBean(ErpPagedFilterTable.class, "791ec16a-896b-11e7-8868-005056be5fdf");
 		table.setSizeFull();
 		table.setFilterBarVisible(true);
-		table.addStyleName("erp-table erp-table-striped");
 
-		table.setSelectable(true);
-		table.setImmediate(true);
-		table.setMultiSelect(true);
-
-		table.setRowHeaderMode(RowHeaderMode.INDEX);
-		table.setColumnReorderingAllowed(true);
-		table.setColumnCollapsingAllowed(true);
 		table.setFilterDecorator(new PaymentDecorator());
 
 		container = new BeanItemContainer<>(NoticeArrivalResponse.class);
 		table.setContainerDataSource(container);
 
 		// 控制标题
-		table.setColumnHeader("contractRef", StringConstants.CONTRACT_REFERENCE);
-		table.setColumnHeader("lcRef", StringConstants.LC_Reference);
+		table.setColumnHeader("resourceRef", StringConstants.CONTRACT_RESOURCE_REF);
+		table.setColumnHeader("lcReference", StringConstants.LC_Reference);
 		table.setColumnHeader("paymentDueDate", StringConstants.PAYMENT_DUE_DATE);
-		table.setColumnHeader("notice", StringConstants.NOTICEBY);
+		table.setColumnHeader("noticeUserName", StringConstants.NOTICEBY);
 		table.setColumnHeader("noticeDate", StringConstants.NOTICEDATE);
 		table.setColumnHeader("createDate", StringConstants.Creat_Date);
-		table.setColumnHeader("operatorId", StringConstants.Requestor);
+		table.setColumnHeader("noticeOperatorUserName", StringConstants.Requestor);
 
 		SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
 		table.addGeneratedColumn("paymentDueDate", new ColumnGenerator() {
@@ -130,7 +108,6 @@ public class NoticeArrivalSearch extends CustomComponent {
 				}
 			}
 		});
-		
 
 		table.addGeneratedColumn("createDate", new ColumnGenerator() {
 			@Override
@@ -143,7 +120,7 @@ public class NoticeArrivalSearch extends CustomComponent {
 				}
 			}
 		});
-		
+
 		table.addGeneratedColumn("noticeDate", new ColumnGenerator() {
 			@Override
 			public Object generateCell(CustomTable source, Object itemId, Object columnId) {
@@ -155,8 +132,9 @@ public class NoticeArrivalSearch extends CustomComponent {
 				}
 			}
 		});
-		
-		table.setVisibleColumns("contractRef", "lcRef", "paymentDueDate", "notice", "noticeDate", "operatorId", "createDate");
+
+		table.setVisibleColumns("resourceRef", "lcReference", "paymentDueDate", "noticeUserName", "noticeDate",
+				"noticeOperatorUserName", "createDate");
 
 		return table;
 	}

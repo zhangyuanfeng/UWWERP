@@ -17,11 +17,8 @@ import org.activiti.engine.repository.ProcessDefinition;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 import org.springframework.stereotype.Component;
-import org.tepi.filtertable.paged.PagedFilterTable;
-
 import com.bpt.entity.BLTransfer;
 import com.bpt.entity.BLTransferMapping;
-import com.bpt.entity.Company;
 import com.bpt.entity.Contract;
 import com.bpt.entity.ContractCost;
 import com.bpt.entity.ContractInvoice;
@@ -53,6 +50,7 @@ import com.bpt.service.LCService;
 import com.bpt.service.LoiDetailService;
 import com.bpt.service.LoiService;
 import com.bpt.service.LongTermContractService;
+import com.bpt.ui.component.ErpPagedFilterTable;
 import com.bpt.ui.view.BaseView;
 import com.bpt.ui.view.activiti.TaskView;
 import com.bpt.ui.view.finance.LC.LCFinanceRefresh;
@@ -70,7 +68,6 @@ import com.vaadin.ui.Button;
 import com.vaadin.ui.CustomComponent;
 import com.vaadin.ui.CustomTable;
 import com.vaadin.ui.CustomTable.ColumnGenerator;
-import com.vaadin.ui.CustomTable.RowHeaderMode;
 import com.vaadin.ui.Label;
 import com.vaadin.ui.UI;
 import com.vaadin.ui.VerticalLayout;
@@ -114,8 +111,6 @@ public class MyApprovalTaskView extends CustomComponent implements BaseView, LCF
 	@Autowired
 	public RuntimeService runtimeService;
 	@Autowired
-	private CompanyService companyService;
-	@Autowired
 	private LoiService loiService;
 	@Autowired
 	public ApplicationContext context;
@@ -138,7 +133,7 @@ public class MyApprovalTaskView extends CustomComponent implements BaseView, LCF
 	public LongTermContractService longTermContractService;
 
 	// private Table table;
-	private PagedFilterTable<IndexedContainer> table;
+	private ErpPagedFilterTable<IndexedContainer> table;
 
 	private User user;
 
@@ -159,7 +154,7 @@ public class MyApprovalTaskView extends CustomComponent implements BaseView, LCF
 		contractInvoiceService = context.getBean(ContractInvoiceService.class);
 		contractShipmentEventService = context.getBean(ContractShipmentEventService.class);
 		contractPaymentService = context.getBean(ContractPaymentService.class);
-		companyService = context.getBean(CompanyService.class);
+		context.getBean(CompanyService.class);
 		loiService = context.getBean(LoiService.class);
 		bLTransferService = context.getBean(BLTransferService.class);
 		blTransferMappingService = context.getBean(BLTransferMappingService.class);
@@ -608,8 +603,7 @@ public class MyApprovalTaskView extends CustomComponent implements BaseView, LCF
 			// 货种
 			taskRespond.setCommidity(commidityName);
 
-
-			//taskTime
+			// taskTime
 			taskRespond.setTaskTime(task.getEndTime());
 
 			taskRespond.setApprovedBy(task.getAssignee());
@@ -633,8 +627,7 @@ public class MyApprovalTaskView extends CustomComponent implements BaseView, LCF
 				+ "AND END_TIME_ > date_sub(curdate(),interval 14 day) "
 				+ "union  select * from act_hi_taskinst where #{userId3} in (select USER_ID_ from act_id_membership where GROUP_ID_ = '1010202' or GROUP_ID_ = '1010201') AND "
 				+ " ASSIGNEE_ in (select USER_ID_ from act_id_membership where GROUP_ID_ = '1010201' or GROUP_ID_ = '1010202') "
-				+ "AND ID_ IN ("
-				+"select TASK_ID_ from act_hi_varinst where NAME_ = 'result' AND TEXT_ = 'Approve' ) "
+				+ "AND ID_ IN (" + "select TASK_ID_ from act_hi_varinst where NAME_ = 'result' AND TEXT_ = 'Approve' ) "
 				+ "AND END_TIME_ > date_sub(curdate(),interval 14 day) order by END_TIME_ desc";
 
 		List<HistoricTaskInstance> list = historyService.createNativeHistoricTaskInstanceQuery().sql(sql2)
@@ -644,19 +637,12 @@ public class MyApprovalTaskView extends CustomComponent implements BaseView, LCF
 		return list;
 	}
 
-	private PagedFilterTable<IndexedContainer> buildPagedFilterTable() {
-		table = new PagedFilterTable<IndexedContainer>();
+	@SuppressWarnings("unchecked")
+	private ErpPagedFilterTable<IndexedContainer> buildPagedFilterTable() {
+		table = context.getBean(ErpPagedFilterTable.class, "dc25791c-8969-11e7-8868-005056be5fdf");
 		table.setSizeFull();
 		table.setFilterBarVisible(true);
-		table.addStyleName("erp-table erp-table-striped");
 
-		table.setSelectable(true);
-		table.setImmediate(true);
-		table.setMultiSelect(true);
-
-		table.setRowHeaderMode(RowHeaderMode.INDEX);
-		table.setColumnReorderingAllowed(true);
-		table.setColumnCollapsingAllowed(true);
 		table.setFilterDecorator(new PendingApproveDecorator());
 		table.setContainerDataSource(container);
 

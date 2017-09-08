@@ -36,6 +36,7 @@ import com.bpt.service.DisportDeclarationService;
 import com.bpt.service.FileTemplateService;
 import com.bpt.service.ItemService;
 import com.bpt.service.PortService;
+import com.bpt.ui.component.ConfirmButton;
 import com.bpt.ui.component.ERPPanel;
 import com.bpt.ui.view.physical.Contract.Event.ResourceInfoCard;
 import com.bpt.ui.view.physical.Contract.MainDetail.template.ContractExcelTemplate;
@@ -130,7 +131,7 @@ public class LayTimeCard extends CustomComponent {
 	private Button createFileBtn;
 	private ComboBox fileTemplateComboBox;
 	private final Logger logger = LoggerFactory.getLogger(LayTimeCard.class);
-	
+
 	public LayTimeCard() {
 
 	}
@@ -194,8 +195,7 @@ public class LayTimeCard extends CustomComponent {
 					contractEventFileList.add(contractEventFile);
 					contractEventFileContainer.removeAllItems();
 					contractEventFileContainer.addAll(contractEventFileList);
-					logger.debug(
-							contractEventFile.getFileName() + "上传成功！更名为:->" + contractEventFile.getFileLocation());
+					logger.debug(contractEventFile.getFileName() + "上传成功！更名为:->" + contractEventFile.getFileLocation());
 				} else {
 					NotificationUtil.error("Please select the correct file upload ");
 				}
@@ -240,14 +240,14 @@ public class LayTimeCard extends CustomComponent {
 			String contractId = "";
 			if (contractShipmentEvent.getContract() != null) {
 				contractId = contractShipmentEvent.getContract().getContractId() + "_";
-				
+
 				contractEventFile.setEventLinkId(contractShipmentEvent.getContract().getId());
 			}
 			contractEventFile.setFileName(contractId + newFilename);
 			contractEventFile.setEventLinkType("Contract");
 			contractEventFile.setUploadTime(new Date());
 			contractEventFile.setUpLoadUser(getCurrentUser());
-			
+
 			contractEventFileList.add(contractEventFile);
 
 			contractEventFileContainer.removeAllItems();
@@ -575,7 +575,7 @@ public class LayTimeCard extends CustomComponent {
 				fileDownloader.extend(downloadButton);
 
 				// Delete Button
-				Button deleteBtn = new Button(FontAwesome.TRASH_O);
+				ConfirmButton deleteBtn = new ConfirmButton(FontAwesome.TRASH_O, StringConstants.CONFIRM_DELETE);
 				deleteBtn.addClickListener(e -> {
 					// 删除
 					if (contractEventFile.getId() != null) {
@@ -636,6 +636,7 @@ public class LayTimeCard extends CustomComponent {
 		contractShipmentEventService.save(contractShipmentNorEvent);
 
 		if (costType.getValue() != null && !costLabel.isEmpty()) {
+
 			ContractCost cost = new ContractCost();
 			cost.setContract(contractShipmentEvent.getContract());
 			cost.setContractresource(contractShipmentEvent.getContractresource());
@@ -650,6 +651,7 @@ public class LayTimeCard extends CustomComponent {
 					+ contractShipmentEvent.getEventId().getName() + " " + cost.getCostType().getName() + " cost.");
 			cost.setCurrency(ItemEnum.getInstance().CURRENCY_USD.getItem());
 			if (contractShipmentEvent.getContract().getRoleId().getId() == ItemConstants.ITEM_ROLE_BUYER) {
+
 				cost.setPaymentRole(ItemEnum.getInstance().PAYMENT_ROLE_AP.getItem());
 			} else {
 				cost.setPaymentRole(ItemEnum.getInstance().PAYMENT_ROLE_AR.getItem());
@@ -695,7 +697,7 @@ public class LayTimeCard extends CustomComponent {
 		// 初始化合同模版
 		List<FileTemplate> fileTemplateList = fileTemplateService.findAll();
 		fileTemplateContainer.addAll(fileTemplateList);
-		
+
 		for (FileTemplate tmp : fileTemplateList) {
 			if (tmp.getPath().startsWith("Cert")) {
 				fileTemplateContainer.removeItem(tmp);
@@ -705,7 +707,7 @@ public class LayTimeCard extends CustomComponent {
 		// FTP文件处理器
 		ftpHelper = context.getBean(FtpHelper.class, "/ERP/EventFile/");
 	}
-	
+
 	private User getCurrentUser() {
 		return (User) VaadinSession.getCurrent().getAttribute(User.class.getName());
 	}

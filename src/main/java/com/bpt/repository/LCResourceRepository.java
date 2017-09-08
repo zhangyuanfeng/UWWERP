@@ -38,11 +38,8 @@ public interface LCResourceRepository extends CrudRepository<LcResourceMapping, 
 	@Query("select distinct c.letterofcredit from LcResourceMapping c where c.resource.contract = ?1 ")
 	public List<Letterofcredit> findLCByContract(Contract contract);
 
-	@Query("select distinct c.letterofcredit from LcResourceMapping c where c.resource.contract = ?1 AND c.letterofcredit.status = ?2  ")
-	public List<Letterofcredit> findIssuedLCByContract(Contract contract, Item status);
-
-	@Query("select distinct c.letterofcredit from LcResourceMapping c where c.resource.contract = ?1 AND c.letterofcredit.status = ?2  ")
-	public List<Letterofcredit> findIssuedLCByContractAndRequestDateBefore(Contract contract, Item status ,Date date);
+	@Query("select distinct c.letterofcredit from LcResourceMapping c where c.resource.contract = ?1 AND c.letterofcredit.status = ?2  ORDER BY c.letterofcredit.requestDate ")
+	public List<Letterofcredit> findIssuedLCByContractOrderByRequestDate(Contract contract, Item status);
 
 	@Query("select SUM(amount*qunatity) from LcResourceMapping o where o.letterofcredit = ?1")
 	public BigDecimal findTotalAmountByLC(Letterofcredit lc);
@@ -54,17 +51,17 @@ public interface LCResourceRepository extends CrudRepository<LcResourceMapping, 
 	public BigDecimal findTotalAmountByLCAndResource(List<Item> lcstatus, Contractresource resource);
 
 	@Query("select SUM(qunatity) from LcResourceMapping o where o.letterofcredit.status not in ?1 AND o.resource = ?2 AND o.letterofcredit != ?3")
-	public BigDecimal findTotalAmountByLCAndResourceAndLC(List<Item> lcstatus, Contractresource resource, Letterofcredit lc);
+	public BigDecimal findTotalAmountByLCAndResourceAndLC(List<Item> lcstatus, Contractresource resource,
+			Letterofcredit lc);
 
 	@Query("select o from LcResourceMapping o where o.letterofcredit.lcReference like ?1 and o.resource.counterpartyResourceId is not null")
 	public List<LcResourceMapping> findByExportLc(String lcRef);
-	
+
 	@Query("select o from LcResourceMapping o where o.letterofcredit.lcReference like ?1 and o.resource.counterpartyResourceId is null")
 	public List<LcResourceMapping> findByImportLc(String lcRef);
-	
+
 	@Query("select o from LcResourceMapping o where o.resource.counterpartyResourceId in (select id from Contractresource c where c.resourceRef like ?1) ")
 	public List<LcResourceMapping> findByResource(String resourceRef);
-
 
 	@Query("select count(c.letterofcredit) from LcResourceMapping c where c.resource.contract = ?1 AND c.letterofcredit.status = ?2  ")
 	public Integer countLCByContractAndLCStatus(Contract contract, Item status);

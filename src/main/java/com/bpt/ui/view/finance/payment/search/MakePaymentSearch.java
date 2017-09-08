@@ -10,8 +10,6 @@ import org.springframework.context.ApplicationContext;
 import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
 import org.tepi.filtertable.paged.PagedFilterControlConfig;
-import org.tepi.filtertable.paged.PagedFilterTable;
-
 import com.bpt.entity.ContractPayment;
 import com.bpt.service.ContractPaymentService;
 import com.bpt.service.MakePaymentSearchService;
@@ -29,7 +27,6 @@ import com.vaadin.ui.Label;
 import com.vaadin.ui.UI;
 import com.vaadin.ui.VerticalLayout;
 import com.vaadin.ui.CustomTable.ColumnGenerator;
-import com.vaadin.ui.CustomTable.RowHeaderMode;
 import com.vaadin.ui.HorizontalLayout;
 
 @SuppressWarnings("serial")
@@ -44,8 +41,6 @@ public class MakePaymentSearch extends CustomComponent {
 
 	private MakePaymentRequest makePaymentRequest = new MakePaymentRequest();
 
-	private PayMentView paymentView;
-	
 	private ErpPagedFilterTable<IndexedContainer> table;
 	
 	@Autowired
@@ -55,7 +50,6 @@ public class MakePaymentSearch extends CustomComponent {
 	private ApplicationContext context;
 
 	public MakePaymentSearch(PayMentView paymentView) {
-		this.paymentView = paymentView;
 	}
 
 	public MakePaymentRequest getMakePaymentRequest() {
@@ -85,19 +79,12 @@ public class MakePaymentSearch extends CustomComponent {
 	}
 
 
+	@SuppressWarnings("unchecked")
 	private ErpPagedFilterTable<IndexedContainer> buildPagedFilterTable() {
-		table = new ErpPagedFilterTable<IndexedContainer>();
+		table = context.getBean(ErpPagedFilterTable.class, "c23c3cc4-896b-11e7-8868-005056be5fdf");
 		table.setSizeFull();
 		table.setFilterBarVisible(true);
-		table.addStyleName("erp-table erp-table-striped");
-
-		table.setSelectable(true);
-		table.setImmediate(true);
-		table.setMultiSelect(true);
-
-		table.setRowHeaderMode(RowHeaderMode.INDEX);
-		table.setColumnReorderingAllowed(true);
-		table.setColumnCollapsingAllowed(true);
+		
 		table.setFilterDecorator(new PaymentDecorator());
 
 		container = new BeanItemContainer<>(MakePaymentResponse.class);

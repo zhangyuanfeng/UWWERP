@@ -4,8 +4,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 
 import com.bpt.entity.Country;
+import com.bpt.ui.component.ConfirmButton;
 import com.bpt.ui.component.ERPPanel;
-import com.bpt.ui.component.MessageBox;
 import com.bpt.ui.view.BaseView;
 import com.bpt.ui.view.manage.place.PlaceManageView;
 import com.bpt.util.NotificationUtil;
@@ -35,7 +35,7 @@ public class EditCountryViewImpl extends CustomComponent implements BaseView, Ed
 	private TextField code;
 	private TextField desc;
 	private Button commit;
-	private Button delete;
+	private ConfirmButton delete;
 	private Button back;
 
 	public EditCountryViewImpl(@Autowired ApplicationContext context) {
@@ -47,37 +47,37 @@ public class EditCountryViewImpl extends CustomComponent implements BaseView, Ed
 
 	public void initUI() {
 		setSizeFull();
-		
+
 		VerticalLayout mainLayout = new VerticalLayout();
 		mainLayout.setSizeFull();
 		mainLayout.addStyleName("erp-box-block");
 		setCompositionRoot(mainLayout);
-		
-		//自定义容器
+
+		// 自定义容器
 		ERPPanel panel = new ERPPanel();
 		panel.setWidth("500");
 		panel.setHeader("Detail");
 		mainLayout.addComponent(panel);
 
-		//返回
+		// 返回
 		back = new Button(StringConstants.BACK);
 		back.addStyleName("erp-btn erp-secondary");
 		panel.addHeaderComponents(back);
-		//删除
-		delete = new Button(StringConstants.DELETE);
+		// 删除
+		delete = new ConfirmButton(StringConstants.DELETE, StringConstants.CONFIRM_DELETE);
 		delete.addStyleName("erp-btn erp-danger");
 		panel.addHeaderComponents(delete);
-		//保存
+		// 保存
 		commit = new Button(StringConstants.SUBMIT);
 		commit.addStyleName("erp-btn erp-dark");
 		panel.addHeaderComponents(commit);
 
-		//form
+		// form
 		VerticalLayout formLayout = new VerticalLayout();
 		mainLayout.addStyleName("erp-form");
 		formLayout.setSpacing(true);
 		panel.addBodyContent(formLayout);
-				
+
 		HorizontalLayout nameLayout = new HorizontalLayout();
 		nameLayout.addStyleName("erp-form-group erp-form-control-requried");
 		formLayout.addComponent(nameLayout);
@@ -105,7 +105,7 @@ public class EditCountryViewImpl extends CustomComponent implements BaseView, Ed
 		code.addStyleName("erp-form-control");
 		code.addValidator(new StringLengthValidator("The Country Code must be 0-255 characters.", 0, 255, true));
 		codeLayout.addComponent(code);
-		
+
 		HorizontalLayout descLayout = new HorizontalLayout();
 		descLayout.addStyleName("erp-form-group");
 		formLayout.addComponent(descLayout);
@@ -131,7 +131,7 @@ public class EditCountryViewImpl extends CustomComponent implements BaseView, Ed
 				commit.setEnabled(false);
 			}
 		});
-		
+
 		code.addValueChangeListener(e -> {
 			try {
 				code.validate();
@@ -142,7 +142,7 @@ public class EditCountryViewImpl extends CustomComponent implements BaseView, Ed
 				commit.setEnabled(false);
 			}
 		});
-		
+
 		desc.addValueChangeListener(e -> {
 			try {
 				desc.validate();
@@ -153,11 +153,11 @@ public class EditCountryViewImpl extends CustomComponent implements BaseView, Ed
 				commit.setEnabled(false);
 			}
 		});
-		
+
 		// 保存
 		commit.addClickListener(e -> {
 			commit.setEnabled(false);
-			
+
 			if (name.getValue().isEmpty()) {
 				showInfo(StringConstants.COUNTRY_NAME_CANNOT_BE_NULL);
 			} else {
@@ -170,24 +170,12 @@ public class EditCountryViewImpl extends CustomComponent implements BaseView, Ed
 		});
 		// 删除
 		delete.addClickListener(e -> {
-			UI.getCurrent().addWindow(buildDeleteCountryMessageBox());
+			presenter.delete();
 		});
 		// 返回
 		back.addClickListener(e -> back());
 	}
-	public MessageBox buildDeleteCountryMessageBox(){
-		// Country删除提示框
-		MessageBox box = new MessageBox();
-		box.setBtnDeleteIcon();
-		box.setInfo("Are you sure you want to delete？");
-		box.setYesBtnEvent(e ->{
-			box.close();
-			// 删除
-			presenter.delete();
-		});
-		box.setNoBtnEvent(e->{box.close();});
-		return box;
-	}
+
 	// 显示国家信息
 	@Override
 	public void initCountry(Country country) {

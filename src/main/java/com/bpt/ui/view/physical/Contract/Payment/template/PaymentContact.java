@@ -40,6 +40,7 @@ import com.bpt.service.LCResourceService;
 import com.bpt.util.NumberUtils;
 import com.bpt.util.StringUtils;
 import com.constant.ItemConstants;
+import com.constant.ItemEnum;
 import com.constant.StringConstants;
 
 @Component
@@ -225,6 +226,7 @@ public class PaymentContact {
         
         Set<String> dateSet = new HashSet<String>();
         Set<String> resourceRefSet = new HashSet<String>();
+        Set<String> refSet = new HashSet<String>();
         for (Contractresource contractresource : resourceList) {
         	List<ContractShipmentEvent> events = 
                     contractShipmentEventService.findByContractresourceAndEventId(contractresource, eventType);
@@ -238,7 +240,6 @@ public class PaymentContact {
                 }
             }
         	
-            resourceRef.append(contractresource.getResourceRef()).append("/");
         	commodityName.append(contractresource.getCommodity().getCnName()).append("/");
         	
         	if (!StringUtils.isTrimEmpty(contractresource.getPriceDetail())) {
@@ -283,6 +284,23 @@ public class PaymentContact {
         		
         		cpresourceList.add(resource);
         		resourceRefSet.add(resource.getResourceRef());
+        	}
+        	
+        	Contract contract = contractresource.getContract();
+        	if (contract.getRoleId().getId().intValue() == ItemEnum.getInstance().CONTRACT_ROLE_SELLER.getId()) {
+        		if (!refSet.contains(contractresource.getResourceRef())) {
+        			refSet.add(contractresource.getResourceRef());
+        			
+        			resourceRef.append(contractresource.getResourceRef()).append("/");
+        		}
+        	} else {
+        		for (Contractresource resource : tmpList) {
+        			if (!refSet.contains(resource.getResourceRef())) {
+            			refSet.add(resource.getResourceRef());
+            			
+            			resourceRef.append(resource.getResourceRef()).append("/");
+            		}
+        		}
         	}
         }
        

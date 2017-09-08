@@ -8,8 +8,7 @@ SELECT
 	cr.quantity AS 'Quantity',
 	cr.priceShortForm AS 'Price',
 	u.userid AS 'OperationUser',
-	c.offer_date AS 'OfferDate',
-	c.create_time AS 'createDate'
+	c.offer_date AS 'OfferDate'
 FROM
 	contract c
 LEFT JOIN contract_status cs ON cs.id = c.status_id

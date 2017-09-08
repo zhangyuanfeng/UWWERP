@@ -36,7 +36,7 @@ import com.bpt.service.ContractShipmentEventService;
 import com.bpt.service.DisportDeclarationService;
 import com.bpt.service.FileTemplateService;
 import com.bpt.service.PortService;
-import com.bpt.ui.component.MessageBox;
+import com.bpt.ui.component.ConfirmButton;
 import com.bpt.ui.view.physical.Contract.ContractDetail;
 import com.bpt.ui.view.physical.Contract.Event.ContractDetailEventView;
 import com.bpt.ui.view.physical.Contract.MainDetail.template.ContractExcelTemplate;
@@ -114,16 +114,16 @@ public class EditDisportDeclarationEvent extends Window implements DisportDeclar
 
 	private Contractresource resource;
 
-	public EditDisportDeclarationEvent(@Autowired ApplicationContext context){
-		this.context=context;
+	public EditDisportDeclarationEvent(@Autowired ApplicationContext context) {
+		this.context = context;
 
-		contractShipmentEventService=context.getBean(ContractShipmentEventService.class);
-		blResourceMappingService=context.getBean(BLResourceMappingService.class);
+		contractShipmentEventService = context.getBean(ContractShipmentEventService.class);
+		blResourceMappingService = context.getBean(BLResourceMappingService.class);
 		blDDMappingService = context.getBean(BLDDMappingService.class);
 		portService = context.getBean(PortService.class);
-		disportDeclarationService=context.getBean(DisportDeclarationService.class);
-		fileTemplateService=context.getBean(FileTemplateService.class);
-		contractEventFileService=context.getBean(ContractEventFileService.class);
+		disportDeclarationService = context.getBean(DisportDeclarationService.class);
+		fileTemplateService = context.getBean(FileTemplateService.class);
+		contractEventFileService = context.getBean(ContractEventFileService.class);
 
 		initUI();
 		initEvent();
@@ -179,7 +179,7 @@ public class EditDisportDeclarationEvent extends Window implements DisportDeclar
 			DisportDeclarationCard card = context.getBean(DisportDeclarationCard.class);
 			cardLayout.addComponent(card);
 			cards.add(card);
-			
+
 			card.init(disportDeclaration, countQtyBill, EditDisportDeclarationEvent.this);
 			refreshDisportDeclaration();
 		} else {
@@ -187,7 +187,7 @@ public class EditDisportDeclarationEvent extends Window implements DisportDeclar
 				DisportDeclarationCard card = context.getBean(DisportDeclarationCard.class);
 				cardLayout.addComponent(card);
 				cards.add(card);
-				
+
 				card.init(disportDeclaration, countQtyBill, EditDisportDeclarationEvent.this);
 				refreshDisportDeclaration();
 				card.initEditDisportDeclaration();
@@ -207,7 +207,7 @@ public class EditDisportDeclarationEvent extends Window implements DisportDeclar
 		// 初始化合同模版
 		List<FileTemplate> fileTemplateList = fileTemplateService.findAll();
 		fileTemplateContainer.addAll(fileTemplateList);
-		
+
 		for (FileTemplate tmp : fileTemplateList) {
 			if (tmp.getPath().startsWith("Cert")) {
 				fileTemplateContainer.removeItem(tmp);
@@ -218,14 +218,10 @@ public class EditDisportDeclarationEvent extends Window implements DisportDeclar
 		ftpHelper = context.getBean(FtpHelper.class, "/ERP/EventFile/");
 	}
 
-	/*	@PostConstruct
-	private void init() {
-		initUI();
-		initEvent();
-		initData();
-
-		cardLayout.removeAllComponents();
-	}
+	/*
+	 * @PostConstruct private void init() { initUI(); initEvent(); initData();
+	 * 
+	 * cardLayout.removeAllComponents(); }
 	 */
 	private void initUI() {
 
@@ -263,7 +259,7 @@ public class EditDisportDeclarationEvent extends Window implements DisportDeclar
 						BigDecimal qty = countQtyBill.get(lb.getId());
 						if (lb.getWeight().compareTo(qty) != 0) {
 							Balance = true;
-							break ;
+							break;
 						}
 					}
 				}
@@ -271,14 +267,14 @@ public class EditDisportDeclarationEvent extends Window implements DisportDeclar
 
 			if (!Balance) {
 				NotificationUtil.error("All Bill has been allocated.");
-				return ;
+				return;
 			}
 
 			// 未分配完可以继续分配
 			DisportDeclarationCard card = context.getBean(DisportDeclarationCard.class);
 			cardLayout.addComponent(card);
 			cards.add(card);
-			
+
 			DisportDeclaration disportDeclaration = new DisportDeclaration();
 			disportDeclaration.setResource(resource);
 			card.init(disportDeclaration, countQtyBill, EditDisportDeclarationEvent.this);
@@ -363,14 +359,14 @@ public class EditDisportDeclarationEvent extends Window implements DisportDeclar
 			String contractId = "";
 			if (contractShipmentEvent.getContract() != null) {
 				contractId = contractShipmentEvent.getContract().getContractId() + "_";
-				
+
 				contractEventFile.setEventLinkId(contractShipmentEvent.getContract().getId());
 			}
 			contractEventFile.setFileName(contractId + newFilename);
 			contractEventFile.setEventLinkType("Contract");
 			contractEventFile.setUploadTime(new Date());
 			contractEventFile.setUpLoadUser(getCurrentUser());
-			
+
 			contractEventFileList.add(contractEventFile);
 
 			contractEventFileContainer.removeAllItems();
@@ -380,12 +376,12 @@ public class EditDisportDeclarationEvent extends Window implements DisportDeclar
 
 		submit.addClickListener(e -> {
 			if (!checkSubmit()) {
-				return ;
+				return;
 			}
 
 			for (DisportDeclarationCard card_c : cards) {
 				if (!card_c.checkSubmit())
-					return ;
+					return;
 			}
 
 			submit();
@@ -490,9 +486,9 @@ public class EditDisportDeclarationEvent extends Window implements DisportDeclar
 				fileDownloader.extend(downloadButton);
 
 				// Delete Button
-				Button deleteBtn = new Button(FontAwesome.TRASH_O);
+				ConfirmButton deleteBtn = new ConfirmButton(FontAwesome.TRASH_O, StringConstants.CONFIRM_DELETE);
 				deleteBtn.addClickListener(e -> {
-					UI.getCurrent().addWindow(buildDeleteFileMessageBox(contractEventFile));
+					deleteFile(contractEventFile);
 				});
 				operationLayout.addComponents(downloadButton, deleteBtn);
 				return operationLayout;
@@ -502,25 +498,9 @@ public class EditDisportDeclarationEvent extends Window implements DisportDeclar
 		table.setVisibleColumns("fileName", "fileDescription", "action");
 		return table;
 	}
-	/*  ZCX
-	 *  删除按钮的提示框
-	 */
-	public MessageBox buildDeleteFileMessageBox(ContractEventFile contractEventFile){
-		MessageBox box = new MessageBox();
-		box.setBtnDeleteIcon();
-		box.setInfo("Are you sure you want to delete ？");
-		box.setYesBtnEvent(e ->{
-			box.close();
-			deleteFile(contractEventFile);
-		});
-		box.setNoBtnEvent(e ->{
-			box.close();
-		});		
-		return box;
-		
-	}
+
 	// 删除按钮的点击事件
-	public void deleteFile(ContractEventFile contractEventFile){
+	public void deleteFile(ContractEventFile contractEventFile) {
 
 		// 删除
 		if (contractEventFile.getId() != null) {
@@ -532,8 +512,9 @@ public class EditDisportDeclarationEvent extends Window implements DisportDeclar
 		contractEventFileList.remove(contractEventFile);
 		contractEventFileContainer.removeAllItems();
 		contractEventFileContainer.addAll(contractEventFileList);
-	
+
 	}
+
 	// 输入信息，包括基本字段以及附件
 	private HorizontalLayout buildMainLayout() {
 
@@ -586,19 +567,18 @@ public class EditDisportDeclarationEvent extends Window implements DisportDeclar
 						return false;
 					}
 				}
-				
-				
+
 			}
 		}
-		
+
 		Set<Integer> ddIds = new HashSet<>();
 		for (DisportDeclarationCard card : cards) {
 			ComboBox DisportDeclarationValue = card.getDisportDeclarationValue();
-			
+
 			if (DisportDeclarationValue.getValue() == null) {
 				continue;
 			}
-			
+
 			Port port = (Port) DisportDeclarationValue.getValue();
 			if (ddIds.contains(port.getId())) {
 				NotificationUtil.error(port.getName() + " repeat selection, please choose another one.");
@@ -614,7 +594,7 @@ public class EditDisportDeclarationEvent extends Window implements DisportDeclar
 	public void submit() {
 		if (ObjectUtils.isEmpty(cards)) {
 			NotificationUtil.error(resource.getResourceRef() + " Resource have at least one Disport Declaration.");
-			return ;
+			return;
 		}
 
 		contractShipmentEventService.save(contractShipmentEvent, contractEventFileList);
@@ -636,32 +616,32 @@ public class EditDisportDeclarationEvent extends Window implements DisportDeclar
 
 	@Override
 	public void refreshCountQtyBill(Map<Integer, BigDecimal> alterQtyBill) {
-		//		countQtyBill.clear();
+		// countQtyBill.clear();
 		countQtyBill.putAll(alterQtyBill);
 	}
-	
+
 	@Override
 	public void refreshDisportDeclaration() {
 		List<Port> unselected = portService.findAll();
-		
+
 		// 移除已选港口
 		for (DisportDeclarationCard card : cards) {
 			ComboBox DisportDeclarationValue = card.getDisportDeclarationValue();
-			
+
 			if (DisportDeclarationValue.getValue() != null) {
 				unselected.remove((Port) DisportDeclarationValue.getValue());
 			}
 		}
-		
+
 		for (DisportDeclarationCard card : cards) {
 			ComboBox DisportDeclarationValue = card.getDisportDeclarationValue();
-			
+
 			List<Port> dds = new ArrayList<Port>();
 			dds.addAll(unselected);
 			if (DisportDeclarationValue.getValue() != null) {
 				dds.add(0, (Port) DisportDeclarationValue.getValue());
 			}
-			
+
 			BeanItemContainer<Port> disportDeclarationContainer = card.getDisportDeclarationContainer();
 			disportDeclarationContainer.removeAllItems();
 			disportDeclarationContainer.addAll(dds);
@@ -693,7 +673,7 @@ public class EditDisportDeclarationEvent extends Window implements DisportDeclar
 		view.refresh();
 
 	}
-	
+
 	private User getCurrentUser() {
 		return (User) VaadinSession.getCurrent().getAttribute(User.class.getName());
 	}

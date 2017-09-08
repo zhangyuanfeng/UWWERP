@@ -15,7 +15,6 @@ import org.springframework.context.ApplicationContext;
 import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
 import org.tepi.filtertable.paged.PagedFilterControlConfig;
-import org.tepi.filtertable.paged.PagedFilterTable;
 
 import com.bpt.entity.ContractInvoice;
 import com.bpt.entity.ContractPayment;
@@ -26,6 +25,7 @@ import com.bpt.service.ContractPaymentDetailService;
 import com.bpt.service.ContractPaymentService;
 import com.bpt.service.InvoiceSearchService;
 import com.bpt.service.ItemService;
+import com.bpt.ui.component.ConfirmButton;
 import com.bpt.ui.component.ErpPagedFilterTable;
 import com.bpt.ui.view.physical.Contract.Invoice.AddContractInvoiceWindow;
 import com.bpt.ui.view.physical.Contract.Invoice.CompleteInvoiceWindow;
@@ -50,7 +50,6 @@ import com.vaadin.ui.CssLayout;
 import com.vaadin.ui.CustomComponent;
 import com.vaadin.ui.CustomTable;
 import com.vaadin.ui.CustomTable.ColumnGenerator;
-import com.vaadin.ui.CustomTable.RowHeaderMode;
 import com.vaadin.ui.HorizontalLayout;
 import com.vaadin.ui.Label;
 import com.vaadin.ui.MenuBar;
@@ -79,18 +78,18 @@ public class InvoiceSearch extends CustomComponent {
 	private ContractPaymentService contractPaymentService;
 	@Autowired
 	private HistoryService historyService;
-	
+
 	private MenuBar statusMenuBar;
 	private Button setRequest;
 	private Button addInvoice;
 	private BeanItemContainer<InvoiceResponse> container;
 	private InvoiceRequest invoiceRequest = new InvoiceRequest();
 	private InvoiceView invoiceView;
-	
+
 	private TableExport tableExport;
 	private ErpPagedFilterTable<IndexedContainer> table;
 
-	public InvoiceSearch(Item role,InvoiceView invoiceView) {
+	public InvoiceSearch(Item role, InvoiceView invoiceView) {
 		invoiceRequest.setRole(role);
 		this.invoiceView = invoiceView;
 	}
@@ -134,25 +133,32 @@ public class InvoiceSearch extends CustomComponent {
 		mainLayout.addComponent(menuBar);
 
 		// 表格
-		table = buildPagedFilterTable();
+		String tableCode = "";
+		if (invoiceRequest.getRole().getId().intValue() == ItemConstants.ITEM_ROLE_BUYER)
+			tableCode = "8c5db480-896f-11e7-8868-005056be5fdf";
+		else if (invoiceRequest.getRole().getId().intValue() == ItemConstants.ITEM_ROLE_SELLER)
+			tableCode = "906d3492-896f-11e7-8868-005056be5fdf";
+		table = buildPagedFilterTable(tableCode);
 		mainLayout.addComponent(table);
 		mainLayout.addComponent(table.createControls(new PagedFilterControlConfig()));
 		mainLayout.setExpandRatio(table, 1.0f);
-		
+
 		mainLayout.addComponent(buildActionLayout());
 	}
 
-	private ErpPagedFilterTable<IndexedContainer> buildPagedFilterTable() {
-		table = new ErpPagedFilterTable<IndexedContainer>();
+	@SuppressWarnings("unchecked")
+	private ErpPagedFilterTable<IndexedContainer> buildPagedFilterTable(String tableCode) {
+		table = context.getBean(ErpPagedFilterTable.class, tableCode);
 		table.setSizeFull();
 		table.setFilterBarVisible(true);
-		table.addStyleName("erp-table erp-table-striped");
-		
-		//双击事件
+		InvoiceFilterGenerator invoiceFilterGenerator = new InvoiceFilterGenerator();
+		invoiceFilterGenerator.setSelectFilterColumns("resourceRef", "invoiceRef");
+		table.setFilterGenerator(invoiceFilterGenerator);
+		// 双击事件
 		table.addItemClickListener(new ItemClickListener() {
 			@Override
 			public void itemClick(ItemClickEvent event) {
-				if(event.isDoubleClick()){
+				if (event.isDoubleClick()) {
 					InvoiceResponse invoiceResponse = (InvoiceResponse) event.getItemId();
 					ContractInvoice contractInvoice = contractInvoiceService.findById(invoiceResponse.getInvoiceId());
 					ViewContractInvoiceWindow viewContractInvoiceWindow = new ViewContractInvoiceWindow(context,
@@ -164,15 +170,8 @@ public class InvoiceSearch extends CustomComponent {
 			}
 		});
 
-		table.setSelectable(true);
-		table.setImmediate(true);
-		table.setMultiSelect(true);
-
-		table.setRowHeaderMode(RowHeaderMode.INDEX);
-		table.setColumnReorderingAllowed(true);
-		table.setColumnCollapsingAllowed(true);
 		table.setFilterDecorator(new PaymentDecorator());
-		
+
 		SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
 		table.addGeneratedColumn("createDate", new ColumnGenerator() {
 			@Override
@@ -211,14 +210,15 @@ public class InvoiceSearch extends CustomComponent {
 					editButton.addStyleName("link erp-txt-blue");
 					operationLayout.addComponents(editButton);
 					editButton.addClickListener(e -> {
-						ContractInvoice contractInvoice = contractInvoiceService.findById(invoiceResponse.getInvoiceId());
+						ContractInvoice contractInvoice = contractInvoiceService
+								.findById(invoiceResponse.getInvoiceId());
 						AddContractInvoiceWindow addContractInvoiceWindow = new AddContractInvoiceWindow(context,
 								invoiceView);
-						addContractInvoiceWindow.initEditData(contractInvoice);							
+						addContractInvoiceWindow.initEditData(contractInvoice);
 						addContractInvoiceWindow.setContract(null);
 						UI.getCurrent().addWindow(addContractInvoiceWindow);
 					});
-					
+
 					// Cancle按钮
 					Button cancelButton = new Button(StringConstants.Cancel);
 					cancelButton.addStyleName("link erp-txt-blue");
@@ -228,64 +228,60 @@ public class InvoiceSearch extends CustomComponent {
 						CancelOperation(invoiceResponse);
 					});
 				}
-				//Query 查询历史审批流程记录
-				if(invoiceResponse.getStatusName().equals("Pending Approval")){
+				// Query 查询历史审批流程记录
+				if (invoiceResponse.getStatusName().equals("Pending Approval")) {
 					Button queryBtn = new Button("Query");
 					operationLayout.addComponent(queryBtn);
 					queryBtn.addStyleName("link erp-txt-blue");
-					queryBtn.addClickListener((e)->{
+					queryBtn.addClickListener((e) -> {
 						List<HistoricProcessInstance> contractHistoricProcessInstances = new ArrayList<>();
-						
-						contractHistoricProcessInstances.addAll(historyService
-								.createHistoricProcessInstanceQuery()
+
+						contractHistoricProcessInstances.addAll(historyService.createHistoricProcessInstanceQuery()
 								// 流程定义名称
 								.processDefinitionKey("ExportInvoiceConfirm")
 								// 数据类型
 								.variableValueEquals("eventType", "Invoice")
 								// 数据主键
 								.variableValueEquals("eventId", invoiceResponse.getInvoiceId().toString()).list());
-						
-						contractHistoricProcessInstances.addAll(historyService
-								.createHistoricProcessInstanceQuery()
+
+						contractHistoricProcessInstances.addAll(historyService.createHistoricProcessInstanceQuery()
 								// 流程定义名称
 								.processDefinitionKey("FinalInvoiceConfirm")
 								// 数据类型
 								.variableValueEquals("eventType", "Invoice")
 								// 数据主键
 								.variableValueEquals("eventId", invoiceResponse.getInvoiceId().toString()).list());
-						
-						contractHistoricProcessInstances.addAll(historyService
-								.createHistoricProcessInstanceQuery()
+
+						contractHistoricProcessInstances.addAll(historyService.createHistoricProcessInstanceQuery()
 								// 流程定义名称
 								.processDefinitionKey("LCInvoiceConfirm")
 								// 数据类型
 								.variableValueEquals("eventType", "Invoice")
 								// 数据主键
 								.variableValueEquals("eventId", invoiceResponse.getInvoiceId().toString()).list());
-						
-						for(HistoricProcessInstance historicProcessInstance : contractHistoricProcessInstances){
+
+						for (HistoricProcessInstance historicProcessInstance : contractHistoricProcessInstances) {
 							Window window = context.getBean(LogWindow.class, historicProcessInstance);
 							UI.getCurrent().addWindow(window);
 						}
-						
+
 					});
 				}
-				
-				
-				
+
 				/**
-				 *  ZCX
-				 *  1.当处于approved,completed,rejected状态下添加Cancel按钮。
-				 *  2.添加Cancel按钮，Cancel前需确认，该发票没有关联任何非Cancel状态的Payment
+				 * ZCX 1.当处于approved,completed,rejected状态下添加Cancel按钮。
+				 * 2.添加Cancel按钮，Cancel前需确认，该发票没有关联任何非Cancel状态的Payment
 				 */
 				// complete按钮及cancel按钮
 				if (invoiceResponse.getStatusId() == ItemConstants.ITEM_INVOICE_APPROVED) {
 					// complete按钮
-					Button completeButton = new Button(StringConstants.Complete);
+					ConfirmButton completeButton = new ConfirmButton(StringConstants.Complete,
+							StringConstants.CONFIRM_COMPLETE);
 					completeButton.addStyleName("link erp-txt-blue");
 					operationLayout.addComponents(completeButton);
 					// cancel按钮
-					Button cancelButton = new Button(StringConstants.Cancel);
+					ConfirmButton cancelButton = new ConfirmButton(StringConstants.Cancel,
+							StringConstants.CONFIRM_CANCEL);
 					cancelButton.addStyleName("link erp-txt-blue");
 					operationLayout.addComponents(cancelButton);
 
@@ -303,7 +299,7 @@ public class InvoiceSearch extends CustomComponent {
 				}
 
 				// cancel按钮
-				if (invoiceResponse.getStatusId() == ItemConstants.ITEM_INVOICE_COMPLETED ) {
+				if (invoiceResponse.getStatusId() == ItemConstants.ITEM_INVOICE_COMPLETED) {
 					Button cancelButton = new Button(StringConstants.Cancel);
 					cancelButton.addStyleName("link erp-txt-blue");
 					operationLayout.addComponents(cancelButton);
@@ -328,48 +324,47 @@ public class InvoiceSearch extends CustomComponent {
 		table.setColumnHeader("resourceRef", StringConstants.RESOURCE_REF);
 		table.setColumnHeader("commodityName", StringConstants.COMMODITY);
 		table.setColumnHeader("vesselName", StringConstants.NAMEA_OF_VESSEL);
-		//table.setColumnHeader("price", StringConstants.PRICE);
-		//table.setColumnHeader("quantity", StringConstants.QUANTITY);
+		// table.setColumnHeader("price", StringConstants.PRICE);
+		// table.setColumnHeader("quantity", StringConstants.QUANTITY);
 		table.setColumnHeader("amount", StringConstants.AMOUNT);
 		table.setColumnHeader("createDate", StringConstants.INVOICE_DATE);
 		table.setColumnHeader("operationUserName", StringConstants.OPERATION_USER);
 		table.setColumnHeader("action", StringConstants.ACTION);
 
 		// 控制排序，与字段
-		table.setVisibleColumns("statusName", "invoiceRef", "invoicePartyCode", "typeName", "counterPartyCode","paymentRole",
-				"resourceRef", "commodityName", "vesselName", "amount", "createDate",
-				"operationUserName", "action");
-
+		pageSort();
+		updateData();
 		return table;
 	}
+
 	/*
 	 * 操作Cancel的方法
 	 */
-	public void CancelOperation(InvoiceResponse invoiceResponse){
-		ContractInvoice contractInvoice = contractInvoiceService
-				.findById(invoiceResponse.getInvoiceId());
-		List<ContractPaymentDetail> contractPaymentDetailList = contractPaymentDetailService.findByContractInvoice(contractInvoice);
+	public void CancelOperation(InvoiceResponse invoiceResponse) {
+		ContractInvoice contractInvoice = contractInvoiceService.findById(invoiceResponse.getInvoiceId());
+		List<ContractPaymentDetail> contractPaymentDetailList = contractPaymentDetailService
+				.findByContractInvoice(contractInvoice);
 		// 定义set集合用来存放payment是cancel状态的ContractPaymentDetail
 		Set<ContractPaymentDetail> conList = new HashSet<>();
-		for(ContractPaymentDetail contractPaymentDetail:contractPaymentDetailList){
+		for (ContractPaymentDetail contractPaymentDetail : contractPaymentDetailList) {
 			// 如果该付款的状态不是Cancel
 			ContractPayment payment = contractPaymentService.findById(contractPaymentDetail.getPaymentId());
-			if(payment!=null&&payment.getPaymentStatus().getId()!=ItemConstants.ITEM_PAYMENT_CANCEL){
+			if (payment != null && payment.getPaymentStatus().getId() != ItemConstants.ITEM_PAYMENT_CANCEL) {
 				conList.add(contractPaymentDetail);
 			}
 		}
-		if(conList.size()>0){ // 该发票有关联  非Cancel状态的Payment  不能修改
+		if (conList.size() > 0) { // 该发票有关联 非Cancel状态的Payment 不能修改
 			NotificationUtil.error("Payment has not been canceled, can not be canceled.");
 
-		}else{ // 没有关联非Cancel的payment
+		} else { // 没有关联非Cancel的payment
 			contractInvoice.setInvoiceStatusId(itemService.findById(ItemConstants.ITEM_INVOICE_CANCEL));
 			contractInvoiceService.save(contractInvoice);
 			// 修改完成之后需刷新Table
 			updateData();
 		}
 
-
 	}
+
 	private CssLayout buildMenuBar() {
 		// 工具条布局
 		CssLayout mainLayout = new CssLayout();
@@ -409,10 +404,10 @@ public class InvoiceSearch extends CustomComponent {
 			for (MenuItem it : statusMenuBar.getItems()) {
 				it.setChecked(false);
 			}
-			if(status == invoiceRequest.getStatus()){
+			if (status == invoiceRequest.getStatus()) {
 				selectedItem.setChecked(false);
 				invoiceRequest.setStatus(null);
-			}else{
+			} else {
 				selectedItem.setChecked(true);
 				invoiceRequest.setStatus(status);
 			}
@@ -426,43 +421,52 @@ public class InvoiceSearch extends CustomComponent {
 		List<InvoiceResponse> invoiceResponses = invoiceSearchService.findInvoiceBySql(invoiceRequest);
 		container.removeAllItems();
 		container.addAll(invoiceResponses);
+
+	}
+
+	public void pageSort() {
+		table.setVisibleColumns("statusName", "invoiceRef", "invoicePartyCode", "typeName", "counterPartyCode",
+				"paymentRole", "resourceRef", "commodityName", "vesselName", "amount", "createDate",
+				"operationUserName", "action");
 	}
 
 	/**
 	 * 导出按钮
+	 * 
 	 * @return
 	 */
 	private HorizontalLayout buildActionLayout() {
 		HorizontalLayout ActionLayout = new HorizontalLayout();
 		ActionLayout.addStyleName("erp-mb-15");
 		ActionLayout.setWidth("100%");
-		
+
 		Button export = new Button(StringConstants.Export);
 		ActionLayout.addComponent(export);
 		ActionLayout.setComponentAlignment(export, Alignment.MIDDLE_RIGHT);
 		export.addStyleName("erp-btn erp-primary erp-mr-5");
-		
+
 		tableExport = context.getBean(TableExport.class);
 		tableExport.initData("Invoice Report", table);
-		
+
 		FileDownloader xlsxDownloader = new FileDownloader(new StreamResource(tableExport, "Invoice_Report.xlsx"));
 		xlsxDownloader.extend(export);
-		
+
 		table.addValueChangeListener(e -> {
 			ActionLayout.removeAllComponents();
-			
+
 			Button exportBT = new Button(StringConstants.Export);
 			ActionLayout.addComponent(exportBT);
 			ActionLayout.setComponentAlignment(exportBT, Alignment.MIDDLE_RIGHT);
 			exportBT.addStyleName("erp-btn erp-primary erp-mr-5");
-			
+
 			tableExport.clear();
 			tableExport.initData("Invoice Report", table);
-			
+
 			FileDownloader downloader = new FileDownloader(new StreamResource(tableExport, "Invoice_Report.xlsx"));
 			downloader.extend(exportBT);
 		});
-		
+
 		return ActionLayout;
 	}
+
 }

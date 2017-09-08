@@ -1,5 +1,6 @@
 package com.bpt.ui.view.home;
 
+import java.text.SimpleDateFormat;
 import java.util.List;
 import java.util.Vector;
 
@@ -11,11 +12,12 @@ import org.activiti.engine.TaskService;
 import org.activiti.engine.repository.ProcessDefinition;
 import org.activiti.engine.task.Task;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.ApplicationContext;
 import org.springframework.stereotype.Component;
-import org.tepi.filtertable.paged.PagedFilterTable;
-
 import com.bpt.entity.User;
 import com.bpt.service.ContractService;
+import com.bpt.ui.component.ErpFilterGenerator;
+import com.bpt.ui.component.ErpPagedFilterTable;
 import com.bpt.ui.view.finance.LC.LCFinanceRefresh;
 import com.bpt.ui.view.physical.Contract.ContractDetail;
 import com.bpt.util.NumberUtils;
@@ -25,14 +27,12 @@ import com.vaadin.data.util.IndexedContainer;
 import com.vaadin.server.VaadinSession;
 import com.vaadin.spring.annotation.UIScope;
 import com.vaadin.ui.Button;
-import com.vaadin.ui.CheckBox;
 import com.vaadin.ui.CustomComponent;
 import com.vaadin.ui.CustomTable;
 import com.vaadin.ui.Label;
 import com.vaadin.ui.UI;
 import com.vaadin.ui.VerticalLayout;
 import com.vaadin.ui.CustomTable.ColumnGenerator;
-import com.vaadin.ui.CustomTable.RowHeaderMode;
 
 @SuppressWarnings("serial")
 @Component
@@ -47,9 +47,11 @@ public class MyRemindTaskView extends CustomComponent implements LCFinanceRefres
 	RepositoryService repositoryService;
 	@Autowired
 	public ContractService contractService;
+	@Autowired
+	public ApplicationContext context;
 
 	private BeanItemContainer<RemindTaskRespond> container;
-	private PagedFilterTable<IndexedContainer> table;
+	private ErpPagedFilterTable<IndexedContainer> table;
 	private User user;
 
 	@PostConstruct
@@ -85,20 +87,16 @@ public class MyRemindTaskView extends CustomComponent implements LCFinanceRefres
 		contentLayout.addComponent(table);
 	}
 
-	private PagedFilterTable<IndexedContainer> buildPagedFilterTable() {
-		table = new PagedFilterTable<IndexedContainer>();
+	@SuppressWarnings("unchecked")
+	private ErpPagedFilterTable<IndexedContainer> buildPagedFilterTable() {
+		table = context.getBean(ErpPagedFilterTable.class, "4924447d-896a-11e7-8868-005056be5fdf");
 		table.setFilterBarVisible(true);
-		table.addStyleName("erp-table erp-table-striped");
 
-		table.setSelectable(true);
-		table.setImmediate(true);
-		table.setMultiSelect(true);
-
-		table.setRowHeaderMode(RowHeaderMode.INDEX);
-		table.setColumnReorderingAllowed(true);
-		table.setColumnCollapsingAllowed(true);
 		table.setFilterDecorator(new PendingApproveDecorator());
 
+		ErpFilterGenerator erpFilterGenerator = new ErpFilterGenerator();
+		erpFilterGenerator.setSelectFilterColumns("lcStatus", "ciqStatus");
+		table.setFilterGenerator(erpFilterGenerator);
 		// 将task转换成taskRespond
 		// getTaskRespond(taskList);
 		container = new BeanItemContainer<RemindTaskRespond>(RemindTaskRespond.class);
@@ -108,29 +106,31 @@ public class MyRemindTaskView extends CustomComponent implements LCFinanceRefres
 		table.setColumnHeader("processName", StringConstants.Process_Name);
 		table.setColumnHeader("taskName", StringConstants.Task_Name);
 		table.setColumnHeader("taskRef", StringConstants.Task_Reference);
-		table.setColumnHeader("needIssuedLC", StringConstants.NEED_ISSUED_LC);
-		table.setColumnHeader("needUpdateCIQ", StringConstants.NEED_UPDATE_CIQ);
+		table.setColumnHeader("lcStatus", StringConstants.LC_STATUS);
+		table.setColumnHeader("lcDueDate", StringConstants.LC_DUE_DATE);
+		table.setColumnHeader("ciqStatus", StringConstants.CIQ_STATUS);
+		table.setColumnHeader("ciqDueDate", StringConstants.CIQ_DUE_DATE);
 		table.setColumnHeader("action", StringConstants.ACTION);
 
-		table.addGeneratedColumn("needIssuedLC", new ColumnGenerator() {
+		SimpleDateFormat dateFormat = new SimpleDateFormat("yyyy-MM-dd");
+
+		table.addGeneratedColumn("lcDueDate", new ColumnGenerator() {
 			@Override
 			public Object generateCell(CustomTable source, Object itemId, Object columnId) {
 				RemindTaskRespond taskRespond = (RemindTaskRespond) itemId;
-				CheckBox checkBox = new CheckBox();
-				checkBox.setValue(taskRespond.isNeedIssuedLC());
-				checkBox.setEnabled(false);
-				return checkBox;
+				if (taskRespond.getLcDueDate() == null)
+					return null;
+				return dateFormat.format(taskRespond.getLcDueDate());
 			}
 		});
 
-		table.addGeneratedColumn("needUpdateCIQ", new ColumnGenerator() {
+		table.addGeneratedColumn("ciqDueDate", new ColumnGenerator() {
 			@Override
 			public Object generateCell(CustomTable source, Object itemId, Object columnId) {
 				RemindTaskRespond taskRespond = (RemindTaskRespond) itemId;
-				CheckBox checkBox = new CheckBox();
-				checkBox.setValue(taskRespond.isNeedUpdateCIQ());
-				checkBox.setEnabled(false);
-				return checkBox;
+				if (taskRespond.getCiqDueDate() == null)
+					return null;
+				return dateFormat.format(taskRespond.getCiqDueDate());
 			}
 		});
 
@@ -153,8 +153,8 @@ public class MyRemindTaskView extends CustomComponent implements LCFinanceRefres
 			}
 		});
 
-		table.setVisibleColumns("taskId", "processName", "taskName", "taskRef", "needIssuedLC", "needUpdateCIQ",
-				"action");
+		table.setVisibleColumns("taskId", "processName", "taskName", "taskRef", "lcStatus", "lcDueDate", "ciqStatus",
+				"ciqDueDate", "action");
 		table.setWidth("100%");
 		return table;
 	}
@@ -163,10 +163,13 @@ public class MyRemindTaskView extends CustomComponent implements LCFinanceRefres
 		container.removeAllItems();
 		List<RemindTaskRespond> taskRespondList = new Vector<RemindTaskRespond>();
 
+		SimpleDateFormat dateFormat = new SimpleDateFormat("yyyy-MM-dd");
+
 		// 查询出需要提醒的所有任务
 		List<Task> tasks = taskService.createTaskQuery().processDefinitionKey("RemindTask")
 				.taskCandidateUser((String) user.getUserid()).list();
 		for (Task task : tasks) {
+
 			RemindTaskRespond taskRespond = new RemindTaskRespond();
 
 			taskRespond.setTask(task);
@@ -182,11 +185,23 @@ public class MyRemindTaskView extends CustomComponent implements LCFinanceRefres
 			String eventId = (String) taskService.getVariable(task.getId(), "eventId");
 			taskRespond.setTaskRef(contractService.findContractIdById(NumberUtils.parseInt(eventId)));
 
-			String needIssuedLC = (String) taskService.getVariable(task.getId(), "needIssuedLC");
-			taskRespond.setNeedIssuedLC(Boolean.parseBoolean(needIssuedLC));
+			String lcStatus = (String) taskService.getVariable(task.getId(), "lcStatus");
+			taskRespond.setLcStatus(lcStatus);
 
-			String needUpdateCIQ = (String) taskService.getVariable(task.getId(), "needUpdateCIQ");
-			taskRespond.setNeedUpdateCIQ(Boolean.parseBoolean(needUpdateCIQ));
+			String ciqStatus = (String) taskService.getVariable(task.getId(), "ciqStatus");
+			taskRespond.setCiqStatus(ciqStatus);
+
+			try {
+				Object lcDueDate = taskService.getVariable(task.getId(), "lcDueDate");
+				if (lcDueDate != null)
+					taskRespond.setLcDueDate(dateFormat.parse((String) lcDueDate));
+
+				Object ciqDueDate = taskService.getVariable(task.getId(), "ciqDueDate");
+				if (ciqDueDate != null)
+					taskRespond.setCiqDueDate(dateFormat.parse((String) ciqDueDate));
+			} catch (Exception e) {
+				continue;
+			}
 
 			taskRespondList.add(taskRespond);
 		}

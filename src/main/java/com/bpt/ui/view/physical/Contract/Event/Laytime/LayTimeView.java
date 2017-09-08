@@ -80,7 +80,6 @@ public class LayTimeView extends AbstractEventView implements BaseView {
 	}
 
 	public void init(List<ContractShipmentEvent> contractShipmentEvents) {
-		System.out.println(contractShipmentEvents.size());
 		cardLayout.removeAllComponents();
 		int index = 1;
 		for (ContractShipmentEvent contractShipmentEvent : contractShipmentEvents) {

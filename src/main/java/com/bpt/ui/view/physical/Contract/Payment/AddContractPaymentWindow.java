@@ -26,7 +26,6 @@ import org.springframework.util.ObjectUtils;
 
 import com.bpt.configure.FtpHelper;
 import com.bpt.configure.FtpSource;
-import com.bpt.entity.BankAccount;
 import com.bpt.entity.Company;
 import com.bpt.entity.Contract;
 import com.bpt.entity.ContractCost;
@@ -52,7 +51,7 @@ import com.bpt.service.ContractShipmentEventService;
 import com.bpt.service.ItemService;
 import com.bpt.service.LCResourceService;
 import com.bpt.service.UserService;
-import com.bpt.ui.component.MessageBox;
+import com.bpt.ui.component.ConfirmButton;
 import com.bpt.util.FtpFileReceiver;
 import com.bpt.util.NotificationUtil;
 import com.bpt.util.NumberUtils;
@@ -105,7 +104,7 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 	private Button save;
 	private Button submit;
 	private Button resubmit;
-	private Button cancel;
+	private ConfirmButton cancel;
 
 	private ItemService itemService;
 
@@ -128,7 +127,7 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 	private ContractEventFileService contractEventFileService;
 
 	private ContractInvoiceDetailService contractInvoiceDetailService;
-	
+
 	private ContractService contractService;
 
 	private ApplicationContext context;
@@ -192,7 +191,7 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 		formService = context.getBean(FormService.class);
 
 		taskService = context.getBean(TaskService.class);
-		
+
 		contractService = context.getBean(ContractService.class);
 
 		contractShipmentEventService = context.getBean(ContractShipmentEventService.class);
@@ -218,7 +217,7 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 		resubmit = new Button(StringConstants.Submit_Payment);
 		resubmit.addStyleName("erp-btn erp-dark erp-mr-5");
 
-		cancel = new Button(StringConstants.Delete_Payment);
+		cancel = new ConfirmButton(StringConstants.DELETE, StringConstants.CONFIRM_DELETE);
 		cancel.addStyleName("erp-btn erp-secondary");
 
 		Label PaymentRef = new Label(StringConstants.Payment_Ref);
@@ -227,24 +226,19 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 		PaymentRefValue = new TextField();
 		gridLayout.addComponent(PaymentRefValue, 1, 0);
 		PaymentRefValue.setEnabled(false);
-		/*		PaymentRefValue.setRequired(true);
-		PaymentRefValue.setRequiredError("Payment Ref can not be null");
-		PaymentRefValue
-		.addValidator(new StringLengthValidator("The Payment Ref must be 1-50 characters.", 1, 50, false));
-		PaymentRefValue.setImmediate(true);
-
-		PaymentRefValue.addValueChangeListener(e1 -> {
-			try {
-				PaymentRefValue.validate();
-				save.setEnabled(true);
-				submit.setEnabled(true);
-			} catch (InvalidValueException e2) {
-				NotificationUtil.show(e2.getMessage());
-				PaymentRefValue.setValidationVisible(true);
-				save.setEnabled(false);
-				submit.setEnabled(true);
-			}
-		});
+		/*
+		 * PaymentRefValue.setRequired(true);
+		 * PaymentRefValue.setRequiredError("Payment Ref can not be null");
+		 * PaymentRefValue .addValidator(new
+		 * StringLengthValidator("The Payment Ref must be 1-50 characters.", 1,
+		 * 50, false)); PaymentRefValue.setImmediate(true);
+		 * 
+		 * PaymentRefValue.addValueChangeListener(e1 -> { try {
+		 * PaymentRefValue.validate(); save.setEnabled(true);
+		 * submit.setEnabled(true); } catch (InvalidValueException e2) {
+		 * NotificationUtil.show(e2.getMessage());
+		 * PaymentRefValue.setValidationVisible(true); save.setEnabled(false);
+		 * submit.setEnabled(true); } });
 		 */
 		Label CounterParty = new Label(StringConstants.COUNTER_PARTY);
 		gridLayout.addComponent(CounterParty, 2, 0);
@@ -272,8 +266,8 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 		Label Amount = new Label(StringConstants.AMOUNT);
 		gridLayout.addComponent(Amount, 0, 1);
 		AmountValue = new TextField();
-		AmountValue.addValidator(
-				new RegexpValidator("^[-+]?[0-9]+(.\\d{0,3})?$", "The Amount is a BigDecimal and has 1-3 decimal places."));
+		AmountValue.addValidator(new RegexpValidator("^[-+]?[0-9]+(.\\d{0,3})?$",
+				"The Amount is a BigDecimal and has 1-3 decimal places."));
 		AmountValue.setEnabled(false);
 		gridLayout.addComponent(AmountValue, 1, 1);
 
@@ -282,7 +276,7 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 				String str = AmountValue.getValue();
 				String newStr = AmountValue.getValue().trim().replaceAll(",", "");
 
-				if(!str.equals(newStr)){
+				if (!str.equals(newStr)) {
 					AmountValue.setValue(newStr);
 					return;
 				}
@@ -314,7 +308,7 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 		CurrencyValue.setItemCaptionPropertyId("name");
 		CurrencyValue.setNullSelectionAllowed(false);
 		gridLayout.addComponent(CurrencyValue, 3, 1);
-		
+
 		Label PaymentTerms = new Label(StringConstants.Payment_Terms);
 		PaymentTerms.setVisible(false);
 		PaymentTermsValue = new ComboBox();
@@ -329,7 +323,7 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 		PaymentTermsValue.setItemCaptionPropertyId("name");
 		gridLayout.addComponent(PaymentTerms, 4, 1);
 		gridLayout.addComponent(PaymentTermsValue, 5, 1);
-		
+
 		Label estimatePaymentDate = new Label(StringConstants.Payment_Due_Date);
 		estimatePaymentDateValue = new DateField();
 		estimatePaymentDateValue.setDateFormat("yyyy-MM-dd");
@@ -339,14 +333,14 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 		Label RequestDate = new Label(StringConstants.Request_Date);
 		requestDateValue = new Label();
 
-//		gridLayout.addComponent(RequestDate, 2, 2);
-//		gridLayout.addComponent(requestDateValue, 3, 2);
-		
+		// gridLayout.addComponent(RequestDate, 2, 2);
+		// gridLayout.addComponent(requestDateValue, 3, 2);
+
 		Label Status = new Label(StringConstants.STATUS);
 		gridLayout.addComponent(Status, 4, 2);
 		StatusValue = new Label();
 		gridLayout.addComponent(StatusValue, 5, 2);
-		
+
 		Label LCNo = new Label(StringConstants.LC_No);
 		LCValue = new ComboBox();
 		gridLayout.addComponent(LCNo, 0, 3);
@@ -374,12 +368,12 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 		payRoleBox.setNullSelectionItemId("");
 		gridLayout.addComponent(payRoleBox, 5, 3);
 		// ZCX payRoleBox的值改变事件
-		payRoleBox.addValueChangeListener(e ->{
-//			// 获取当前paymentRole的值付给当前对象
-//			Item pay= (Item) payRoleBox.getValue();
-//			contractPayment.setPayRole(pay);
-//			// 重新结算费用
-//			calculateAmount();
+		payRoleBox.addValueChangeListener(e -> {
+			// // 获取当前paymentRole的值付给当前对象
+			// Item pay= (Item) payRoleBox.getValue();
+			// contractPayment.setPayRole(pay);
+			// // 重新结算费用
+			// calculateAmount();
 			if (payRoleBox.getValue() != null) {
 				Item payRoleTmp = (Item) payRoleBox.getValue();
 				if (payRoleTmp.getId().intValue() == ItemConstants.ITEM_PAYMENT_ROLE_DEBET) {
@@ -388,8 +382,7 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 				}
 			}
 		});
-		
-		
+
 		Label invoiceDetail = new Label(StringConstants.Invoice_Detail);
 		gridLayout.addComponent(invoiceDetail, 0, 5);
 
@@ -398,16 +391,16 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 		gridLayout.addComponent(Add, 3, 5);
 
 		Add.addClickListener(e -> {
-//			if(payRoleBox.getValue()==null){
-//				NotificationUtil.error("Please select Payment Role");
-//				return;
-//			}
+			// if(payRoleBox.getValue()==null){
+			// NotificationUtil.error("Please select Payment Role");
+			// return;
+			// }
 			AddContractPaymentDetailWindow addContractPaymentDetailWindow = context
 					.getBean(AddContractPaymentDetailWindow.class, AddContractPaymentWindow.this);
 			Company company = null;
 			if (CounterpartyValue.getValue() != null)
 				company = (Company) CounterpartyValue.getValue();
-			
+
 			Item currency = null;
 			if (CurrencyValue.getValue() != null)
 				currency = (Item) CurrencyValue.getValue();
@@ -528,10 +521,9 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 				fileDownloader.extend(downloadButton);
 
 				// Delete Button
-				Button deleteBtn = new Button(FontAwesome.TRASH_O);
+				ConfirmButton deleteBtn = new ConfirmButton(FontAwesome.TRASH_O, StringConstants.CONFIRM_DELETE);
 				deleteBtn.addClickListener(e -> {
-					// 弹出消息确认按钮
-					UI.getCurrent().addWindow(buildDeleteFileMessageBox(contractEventFile));
+					deleteFile(contractEventFile);
 				});
 				operationLayout.addComponents(downloadButton, deleteBtn);
 
@@ -575,7 +567,7 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 
 		save.addClickListener(e -> {
 			save.setEnabled(false);
-			
+
 			try {
 				CurrencyValue.validate();
 				payRoleBox.validate();
@@ -584,7 +576,7 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 				CurrencyValue.setValidationVisible(true);
 				payRoleBox.setValidationVisible(true);
 				save.setEnabled(true);
-				
+
 				return;
 			}
 
@@ -599,7 +591,7 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 					bal = bal.subtract(payment);
 				}
 
-				if (contractPaymentDetail.getAmount().compareTo( bal)>0) {
+				if (contractPaymentDetail.getAmount().compareTo(bal) > 0) {
 					NotificationUtil.show("Pay Amount can not exceed Bal. Amount.");
 					submit.setEnabled(true);
 					return;
@@ -638,7 +630,7 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 
 			contractPayment.setAmount(
 					new BigDecimal(StringUtils.isTrimEmpty(AmountValue.getValue()) ? "0" : AmountValue.getValue()));
-			
+
 			if (CurrencyValue.getValue() == null) {
 				NotificationUtil.error("Currency Role can not be null.");
 				return;
@@ -708,7 +700,7 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 
 		submit.addClickListener(e -> {
 			submit.setEnabled(false);
-			
+
 			try {
 				CurrencyValue.validate();
 				payRoleBox.validate();
@@ -717,7 +709,7 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 				CurrencyValue.setValidationVisible(true);
 				payRoleBox.setValidationVisible(true);
 				save.setEnabled(true);
-				
+
 				return;
 			}
 
@@ -740,7 +732,7 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 				return;
 			} else {
 				contractPayment.setPayRole((Item) payRoleBox.getValue());
-				
+
 				if (contractPayment.getPayRole().getId().intValue() == ItemConstants.ITEM_PAYMENT_ROLE_DEBET) {
 					NotificationUtil.error("AR payment 由财务到款后，在confirm payment 连接invoice.");
 					return;
@@ -760,7 +752,7 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 					bal = bal.subtract(payment);
 				}
 
-				if (contractPaymentDetail.getAmount().compareTo(bal)>0) {
+				if (contractPaymentDetail.getAmount().compareTo(bal) > 0) {
 					NotificationUtil.show("Pay Amount can not exceed Bal. Amount.");
 					submit.setEnabled(true);
 					return;
@@ -781,7 +773,7 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 			contractPayment.setUpdateBy(getCurrentUser());
 			contractPayment.setUpdateTime(new Date());
 
-			//			contractPayment.setPaymentRef(PaymentRefValue.getValue());
+			// contractPayment.setPaymentRef(PaymentRefValue.getValue());
 			if (contractPayment.getId() == null) {
 				contractPayment.setPaymentRef(contractPaymentService.findPaymentRef());
 			} else {
@@ -801,14 +793,12 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 			contractPayment.setAmount(
 					new BigDecimal(StringUtils.isTrimEmpty(AmountValue.getValue()) ? "0" : AmountValue.getValue()));
 
-			
 			contractPayment.setCurrency((Item) CurrencyValue.getValue());
 
 			if (PaymentTermsValue.getValue() == null)
 				contractPayment.setPaymentTerm(null);
 			else
 				contractPayment.setPaymentTerm((Item) PaymentTermsValue.getValue());
-
 
 			if (LCValue.getValue() == null)
 				contractPayment.setLc(null);
@@ -838,7 +828,7 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 
 			// 2.保存Event
 			Item item = itemService.findById(ItemConstants.ITEM_PAYMENT);
-			ContractShipmentEvent contractShipmentEvent  = new ContractShipmentEvent();
+			ContractShipmentEvent contractShipmentEvent = new ContractShipmentEvent();
 			contractShipmentEvent.setContract(contract);
 			contractShipmentEvent.setEventId(item);
 			contractShipmentEvent.setEventName("Payment Create");
@@ -852,7 +842,7 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 
 				byte[] contractMap = contractEventFileMap.get(contractEventFile);
 				// 上传到FTP
-				if(contractMap!=null){
+				if (contractMap != null) {
 					ftpSource.storeFile(contractEventFile.getFileLocation(), new ByteArrayInputStream(contractMap));
 					// 保存到库
 					contractEventFileService.save(contractEventFile);
@@ -908,7 +898,7 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 				CurrencyValue.setValidationVisible(true);
 				payRoleBox.setValidationVisible(true);
 				save.setEnabled(true);
-				
+
 				return;
 			}
 
@@ -931,7 +921,7 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 				return;
 			} else {
 				contractPayment.setPayRole((Item) payRoleBox.getValue());
-				
+
 				if (contractPayment.getPayRole().getId().intValue() == ItemConstants.ITEM_PAYMENT_ROLE_DEBET) {
 					NotificationUtil.error("AR payment 由财务到款后，在confirm payment 连接invoice.");
 					return;
@@ -951,7 +941,7 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 					bal = bal.subtract(payment);
 				}
 
-				if (contractPaymentDetail.getAmount().compareTo(bal)>0) {
+				if (contractPaymentDetail.getAmount().compareTo(bal) > 0) {
 					NotificationUtil.show("Pay Amount can not exceed Bal. Amount.");
 					submit.setEnabled(true);
 					return;
@@ -972,7 +962,7 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 			contractPayment.setUpdateBy(getCurrentUser());
 			contractPayment.setUpdateTime(new Date());
 
-			//			contractPayment.setPaymentRef(PaymentRefValue.getValue());
+			// contractPayment.setPaymentRef(PaymentRefValue.getValue());
 			if (contractPayment.getId() == null) {
 				contractPayment.setPaymentRef(contractPaymentService.findPaymentRef());
 			} else {
@@ -992,14 +982,12 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 			contractPayment.setAmount(
 					new BigDecimal(StringUtils.isTrimEmpty(AmountValue.getValue()) ? "0" : AmountValue.getValue()));
 
-			
 			contractPayment.setCurrency((Item) CurrencyValue.getValue());
 
 			if (PaymentTermsValue.getValue() == null)
 				contractPayment.setPaymentTerm(null);
 			else
 				contractPayment.setPaymentTerm((Item) PaymentTermsValue.getValue());
-
 
 			if (LCValue.getValue() == null)
 				contractPayment.setLc(null);
@@ -1026,7 +1014,7 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 
 			// 批量新增Details
 			contractPaymentDetailService.save(contractPaymentDetails);
-			
+
 			// 2.保存Event
 			Item item = itemService.findById(ItemConstants.ITEM_PAYMENT);
 			ContractShipmentEvent contractShipmentEvent = new ContractShipmentEvent();
@@ -1035,7 +1023,7 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 			contractShipmentEvent.setEventName("Payment Create");
 			contractShipmentEvent.setEventTime(new Date());
 			contractShipmentEventService.save(contractShipmentEvent);
-			
+
 			// 3.保存付款及Event之后再保存附件
 			for (ContractEventFile contractEventFile : contractEventFileList) {
 				contractEventFile.setEventLinkId(contractPayment.getId());
@@ -1043,13 +1031,13 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 
 				byte[] contractMap = contractEventFileMap.get(contractEventFile);
 				// 上传到FTP
-				if(contractMap!=null){
+				if (contractMap != null) {
 					ftpSource.storeFile(contractEventFile.getFileLocation(), new ByteArrayInputStream(contractMap));
 					// 保存到库
 					contractEventFileService.save(contractEventFile);
 				}
 			}
-			
+
 			List<Task> taskList = taskService.createTaskQuery().processVariableValueEquals("eventType", "Payment")
 					.processVariableValueEquals("eventId", new Integer(contractPayment.getId()).toString()).list();
 			for (Task task : taskList) {
@@ -1119,23 +1107,7 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 		resubmit.setVisible(false);
 		cancel.setVisible(true);
 	}
-	/*  ZCX
-	 *  删除按钮的提示框
-	 */
-	public MessageBox buildDeleteFileMessageBox(ContractEventFile contractEventFile){
-		MessageBox box = new MessageBox();
-		box.setBtnDeleteIcon();
-		box.setInfo("Are you sure you want to delete ？");
-		box.setYesBtnEvent(e ->{
-			box.close();
-			deleteFile(contractEventFile);
-		});
-		box.setNoBtnEvent(e ->{
-			box.close();
-		});		
-		return box;
 
-	}
 	private void deleteFile(ContractEventFile contractEventFile) {
 		if (contractEventFile.getId() == null) {
 			// Delete this file from FTP
@@ -1153,10 +1125,11 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 		paymentEventFileContainer.removeAllItems();
 		paymentEventFileContainer.addAll(contractEventFileList);
 		// 重新结算
-		//calculateAmount();
+		// calculateAmount();
 		attachmentTable.setPageLength(attachmentTable.getItemIds().size());
 
 	}
+
 	private List<ContractPaymentDetail> checkDetailTable() {
 		List<ContractPaymentDetail> contractPaymentDetails = new ArrayList<ContractPaymentDetail>();
 
@@ -1213,14 +1186,14 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 
 	// 编辑-初始化数据
 	public void initEditData(ContractPayment contractPayment) {
-		DecimalFormat decimalFormat = new DecimalFormat("######0.00");//格式化设置  
+		DecimalFormat decimalFormat = new DecimalFormat("######0.00");// 格式化设置
 		this.contractPayment = contractPayment;
 		this.contract = contractService.findById(contractPayment.getContractId());
 		PaymentDetailList = contractPaymentDetailService.findByPayment(contractPayment);
 		table.removeAllItems();
-		
-		AmountValue.setValue(NumberUtils.toString(contractPayment.getAmount(), 2));
 
+
+		AmountValue.setValue(decimalFormat.format(contractPayment.getAmount()));
 		table.setPageLength(table.getItemIds().size());
 		if (contractPayment.getCurrency() != null) {
 			CurrencyValue.setValue(contractPayment.getCurrency());
@@ -1246,14 +1219,13 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 		LCValue.setItemCaptionPropertyId("lcReference");
 		LCValue.setValue(contractPayment.getLc());
 
-
 		j = 1;
 		for (ContractPaymentDetail paymentDetail : PaymentDetailList) {
 			if (paymentDetail.getContractInvoice() == null)
 				continue;
-			
+
 			ContractInvoice contractInvoice = paymentDetail.getContractInvoice();
-			
+
 			Label invoiceRef = new Label(contractInvoice.getInvoiceRef());
 			Label invoiceType = new Label();
 			if (contractInvoice.getInvoiceType() != null) {
@@ -1266,8 +1238,7 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 			if (contractInvoice.getAmount() != null)
 				amount.setValue(decimalFormat.format(contractInvoice.getAmount()));
 
-			BigDecimal payment = contractPaymentDetailService
-					.findTotalAmountByContractInvoice(contractInvoice);
+			BigDecimal payment = contractPaymentDetailService.findTotalAmountByContractInvoice(contractInvoice);
 			BigDecimal bal = contractInvoice.getAmount();
 			if (payment != null) {
 				bal = bal.subtract(payment);
@@ -1280,7 +1251,7 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 			Label currency = new Label();
 			if (contractInvoice.getCurrency() != null) {
 				currency.setValue(contractInvoice.getCurrency().getName());
-				
+
 				if (CurrencyValue.getValue() == null) {
 					CurrencyValue.setValue(contractInvoice.getCurrency());
 				}
@@ -1305,7 +1276,7 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 						balAmountTmp = new BigDecimal(balAmount.getValue());
 					}
 
-					if (payAmountTmp.compareTo(balAmountTmp)>0) {
+					if (payAmountTmp.compareTo(balAmountTmp) > 0) {
 						NotificationUtil.show("Pay Amount can not exceed Bal. Amount.");
 						save.setEnabled(false);
 						submit.setEnabled(false);
@@ -1332,8 +1303,8 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 			});
 			Label invoiceId = new Label(contractInvoice.getId().toString());
 
-			/*..*/
-			Button remove = new Button(StringConstants.Remove);
+			/* .. */
+			ConfirmButton remove = new ConfirmButton(StringConstants.DELETE, StringConstants.CONFIRM_DELETE);
 			remove.addClickListener(new RowDeleteListener(new Integer(j)));
 
 			Object[] linesTypical = new Object[10];
@@ -1383,7 +1354,7 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 		BigDecimal amount = new BigDecimal("0.0");
 		for (ContractPaymentDetail paymentDetail : PaymentDetailList) {
 			CurrencyValue.setValue(paymentDetail.getCurrency());
-			amount = amount .add(paymentDetail.getAmount());
+			amount = amount.add(paymentDetail.getAmount());
 			contractInvoiceContainer.addBean(paymentDetail);
 		}
 		AmountValue.setValue(amount.toString());
@@ -1393,9 +1364,9 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 	public void initEditPaymentData(List<ContractPaymentDetail> PaymentDetailList) {
 		if (!ObjectUtils.isEmpty(PaymentDetailList)) {
 			CurrencyValue.clear();
-//			CounterpartyValue.clear();
+			// CounterpartyValue.clear();
 		}
-		
+
 		Set<Integer> existSet = new HashSet<Integer>();
 		for (ContractPaymentDetail paymentOldDetail : this.PaymentDetailList) {
 			existSet.add(paymentOldDetail.getContractInvoice().getId());
@@ -1408,7 +1379,7 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 		for (ContractPaymentDetail paymentDetail : PaymentDetailList) {
 			if (paymentDetail.getContractInvoice() == null)
 				continue;
-			
+
 			ContractInvoice contractInvoice = paymentDetail.getContractInvoice();
 
 			if (CurrencyValue.getValue() == null && paymentDetail.getCurrency() != null)
@@ -1439,7 +1410,7 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 				Label currency = new Label();
 				if (contractInvoice.getCurrency() != null)
 					currency.setValue(contractInvoice.getCurrency().getName());
-				
+
 				TextField payAmount = new TextField();
 				payAmount.addValidator(new RegexpValidator("^\\d{1,10}(.\\d{0,3})?$",
 						"The Pay Amount Value is a BigDecimal and has 1-3 decimal places."));
@@ -1453,14 +1424,14 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 						}
 						// 将值取出放入invoiceDetail对象中
 						paymentDetail.setAmount(payAmountTmp);
-                        // 调用计算方法
+						// 调用计算方法
 						calculateAmount();
 						BigDecimal balAmountTmp = new BigDecimal("0");
 						if (!StringUtils.isTrimEmpty(balAmount.getValue())) {
 							balAmountTmp = new BigDecimal(balAmount.getValue());
 						}
 
-						if (payAmountTmp.compareTo(balAmountTmp)>0) {
+						if (payAmountTmp.compareTo(balAmountTmp) > 0) {
 							NotificationUtil.show("Pay Amount can not exceed Bal. Amount.");
 							save.setEnabled(false);
 							submit.setEnabled(false);
@@ -1474,7 +1445,7 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 							TextField payAmountSelect = (TextField) (item.getItemProperty("payAmount").getValue());
 							totalAmount = totalAmount.add(new BigDecimal(payAmountSelect.getValue()));
 						}
-						//AmountValue.setValue(df.format(totalAmount));
+						// AmountValue.setValue(df.format(totalAmount));
 						save.setEnabled(true);
 						submit.setEnabled(true);
 
@@ -1487,7 +1458,7 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 				});
 				Label invoiceId = new Label(contractInvoice.getId().toString());
 
-				Button remove = new Button(StringConstants.Remove);
+				ConfirmButton remove = new ConfirmButton(StringConstants.Remove, StringConstants.CONFIRM_DELETE);
 				remove.addClickListener(new RowDeleteListener(new Integer(j)));
 
 				Object[] linesTypical = new Object[10];
@@ -1542,27 +1513,11 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 
 		// remove 按钮的点击事件
 		public void buttonClick(ClickEvent event) {
-			UI.getCurrent().addWindow(buildDeleteInvoiceMessageBox(rowId));
+			delete(rowId);
 		}
 	}
 
-	public MessageBox buildDeleteInvoiceMessageBox(Object rowId) {
-		// Invoice Detail删除提示框
-		MessageBox box = new MessageBox();
-		box.setBtnDeleteIcon();
-		box.setInfo("Are you sure you want to delete？");
-		box.setYesBtnEvent(e -> {
-			box.close();
-			// 删除
-			delete(rowId);
-		});
-		box.setNoBtnEvent(e -> {
-			box.close();
-		});
-		return box;
-	}
-	
-    // remove方法
+	// remove方法
 	public void delete(Object rowId) {
 
 		com.vaadin.data.Item item = table.getItem(rowId);
@@ -1577,12 +1532,12 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 		contractInvoice.setUpdateTime(new Date());
 
 		if (PaymentDetail != null) {
-			contractInvoice.setAmount(contractInvoice.getAmount().subtract( PaymentDetail.getAmount()));
+			contractInvoice.setAmount(contractInvoice.getAmount().subtract(PaymentDetail.getAmount()));
 			contractInvoiceService.save(contractInvoice);
 			contractPaymentDetailService.delete(PaymentDetail);
 		}
 		table.removeItem(rowId);
-		
+
 		for (ContractPaymentDetail PaymentDetailOld : PaymentDetailList) {
 			if (PaymentDetailOld.getContractInvoice().getId() == new Integer(contractInvoiceid.getValue()).intValue()) {
 				PaymentDetailList.remove(PaymentDetailOld);
@@ -1595,7 +1550,7 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 
 		if (table.getItemIds().size() == 0) {
 			CurrencyValue.clear();
-//			CounterpartyValue.clear();
+			// CounterpartyValue.clear();
 			payRoleBox.clear();
 		}
 	}
@@ -1607,20 +1562,20 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 	public void setContract(Contract contract) {
 		this.contract = contract;
 	}
-	
+
 	private void calculateAmount() {
 		BigDecimal amount = new BigDecimal("0.0");
 		BigDecimal payAmount = new BigDecimal("0.0");
-		
+
 		BigDecimal arAmount = new BigDecimal(0);
 		BigDecimal apAmount = new BigDecimal(0);
-		
-		for(ContractPaymentDetail patmentDetail:PaymentDetailList){
+
+		for (ContractPaymentDetail patmentDetail : PaymentDetailList) {
 			if (patmentDetail.getContractInvoice() == null)
 				continue;
-			
+
 			BigDecimal value = patmentDetail.getAmount() == null ? new BigDecimal("0") : patmentDetail.getAmount();
-			
+
 			int paymentRoleId = 0;
 			if (patmentDetail.getContractInvoice().getPaymentRole() != null) {
 				paymentRoleId = patmentDetail.getContractInvoice().getPaymentRole().getId().intValue();
@@ -1628,15 +1583,15 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 			// 付款
 			if (paymentRoleId == ItemConstants.ITEM_PAYMENT_ROLE_CREDIT) {
 				apAmount = apAmount.add(value);
-			} else 
+			} else
 			// 收款
 			if (paymentRoleId == ItemConstants.ITEM_PAYMENT_ROLE_DEBET) {
 				arAmount = arAmount.add(value);
-			}	
+			}
 		}
 
 		DecimalFormat df = new DecimalFormat("##############0.00");
-		
+
 		amount = apAmount.subtract(arAmount).setScale(2, BigDecimal.ROUND_HALF_UP);
 		if (amount.compareTo(new BigDecimal("0")) >= 0) {
 			Item paymentRole = itemService.findById(ItemConstants.ITEM_PAYMENT_ROLE_CREDIT);
@@ -1645,11 +1600,10 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 			Item paymentRole = itemService.findById(ItemConstants.ITEM_PAYMENT_ROLE_DEBET);
 			payRoleBox.setValue(paymentRole);
 		}
-		
+
 		amount = amount.abs();
 		AmountValue.setValue(df.format(amount));
 	}
-
 
 	private User getCurrentUser() {
 		return (User) VaadinSession.getCurrent().getAttribute(User.class.getName());

@@ -82,8 +82,11 @@ public class ItemEnum {
     public Content CONTRACT_EVENT_MOVEMENT = new Content("Vessel Movement", "Contract Event");
     public Content LOI = new Content("LOI", "Contract Event");
     public Content CONTRACT_CREATE = new Content("Contract Create", "Contract Event");
+
+    public Content CONTRACT_EVENT_INTERNAL_TRANSFER = new Content("Internal Transfer", "Contract Event");
     public Content CONTRACT_EVENT_LOAD_QUALITY = new Content("Loading Quality", "Contract Event");
     public Content CONTRACT_EVENT_DISPORT_QUALITY = new Content("Disport Results", "Contract Event");
+
  
     // Cost Status
     public Content COST_STATUS_DRAFT = new Content("Draft", "Cost Status");
@@ -167,6 +170,7 @@ public class ItemEnum {
     public Content DERIVATIVE_POSITION_TYPE_OPEN = new Content("Open Position", "Derivative Position Type");
     public Content DERIVATIVE_POSITION_TYPE_CLOSE = new Content("Close Position", "Derivative Position Type");
     
+
     // Derivative Type
     public Content DERIVATIVE_TYPE_STOCK = new Content("Stock", "Derivative Type");
 	public Content DERIVATIVE_PRODUCT_TYPE = new Content("Future", "Derivative Type");
@@ -174,6 +178,10 @@ public class ItemEnum {
     // Currency Type
     public Content CURRENCY_TYPE_USD = new Content("USD", "Currency Type");
     public Content CURRENCY_TYPE_CNY = new Content("CNY", "Currency Type");
+    // Incorterm Type
+    public Content INCORTERM_TYPE_CFR = new Content("CFR", "Incorterm Type");
+    public Content INCORTERM_TYPE_FOB = new Content("FOB", "Incorterm Type");
+    public Content INCORTERM_TYPE_CIF = new Content("CIF", "Incorterm Type");
     
     @Autowired
     private ItemService itemSvc;

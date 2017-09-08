@@ -1,25 +1,408 @@
 package com.bpt.ui.component;
 
+import java.lang.reflect.Field;
+import java.lang.reflect.Method;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map.Entry;
+import java.util.Set;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.annotation.Scope;
+import org.springframework.stereotype.Component;
 import org.tepi.filtertable.paged.PagedFilterTable;
 
+import com.bpt.service.ContractService;
+import com.bpt.ui.view.physical.Contract.ContractDetail;
+import com.bpt.ui.view.report.SelectFilterPopup;
+import com.bpt.entity.PersonalizeColumn;
+import com.bpt.entity.PersonalizeConfigure;
+import com.bpt.entity.PersonalizeTable;
+import com.bpt.entity.User;
+import com.bpt.service.PersonalizeColumnService;
+import com.bpt.service.PersonalizeConfigureService;
+import com.bpt.service.PersonalizeTableService;
 import com.vaadin.data.Container;
+import com.vaadin.ui.Button;
+import com.vaadin.ui.CustomTable;
+import com.vaadin.ui.UI;
+import com.vaadin.server.VaadinSession;
+import com.vaadin.shared.ui.table.TableConstants;
+import com.vaadin.ui.Table.ColumnCollapseEvent;
+import com.vaadin.ui.Table.ColumnCollapseListener;
 
+/**
+ * ErpPagedFilterTable:分页过滤表格，修复了原有表格有关分页的BUG，同时动态生成连接列，以及实现个性化设置。
+ * 
+ * @author 宋永
+ *
+ * @param <IndexedContainer>
+ */
 @SuppressWarnings({ "serial", "rawtypes" })
+@Component
+@Scope("prototype")
 public class ErpPagedFilterTable<IndexedContainer> extends PagedFilterTable {
 
+	// 实体类类型
+	private Class beanType;
+	// Table的唯一标志符
+	private String code;
+	// 当前用户
+	private User user;
+	// 对应的PersonalizeTable
+	private PersonalizeTable personalizeTable;
+
+	@Autowired
+	private PersonalizeTableService personalizeTableService;
+	@Autowired
+	private PersonalizeColumnService personalizeColumnService;
+	@Autowired
+	private PersonalizeConfigureService personalizeConfigureService;
+	@Autowired
+	private ContractService contractService;
+
+	private ErpPagedFilterTable() {
+		super();
+
+		setImmediate(true);
+		setColumnReorderingAllowed(true);
+		setColumnCollapsingAllowed(true);
+		setSelectable(true);
+		setMultiSelect(true);
+		setRowHeaderMode(RowHeaderMode.INDEX);
+		addStyleName("erp-table erp-table-striped");
+
+	}
+
+	/**
+	 * 可以使用
+	 * 
+	 * @param code
+	 */
+	public ErpPagedFilterTable(String code) {
+		this();
+		this.code = code;
+	}
+
+	/**
+	 * 当需要通过注解来控制列的调整时，可使用。Report不行
+	 * 
+	 * @param code
+	 * @param beanType
+	 */
+	public ErpPagedFilterTable(String code, Class beanType) {
+		this(code);
+		// 无法通过Container来获取实体类类型，只好通过构造方法处理了。
+		this.beanType = beanType;
+
+		buildEntityKey();
+	}
+
+	/**
+	 * 重写该方法，为了在界面显示的时候根据用户的配置信息来调整Table的效果
+	 */
+	@Override
+	public void attach() {
+		super.attach();
+
+		if (personalizeTable == null) {
+			// 初始化
+			initTable();
+
+			initEvent();
+		}
+	}
+
+	// 初始化自身
+	private void initTable() {
+		user = (User) VaadinSession.getCurrent().getAttribute(User.class.getName());
+
+		// 根据当前开发的情况自动维护表相关的信息
+		personalizeTable = personalizeTableService.findByCode(code);
+
+		// 如果表尚未维护，就自动新增
+		if (personalizeTable == null) {
+			personalizeTable = new PersonalizeTable();
+			personalizeTable.setCode(code);
+			personalizeTable = personalizeTableService.save(personalizeTable);
+		}
+
+		Integer count = personalizeConfigureService.countByPersonalizeColumnPersonalizeTableAndUser(personalizeTable,
+				user);
+
+		// 如果列尚未维护，就自动新增;对于不存在的遗留数据还要删除
+		// 处理新增
+		List<String> visibleColumns = new ArrayList<>();
+		for (Object obj : getVisibleColumns()) {
+			// 存起来处于处理删除操作
+			visibleColumns.add(obj.toString());
+
+			// 界面上有的，数据库没有，就存起来
+			PersonalizeColumn personalizeColumn = personalizeColumnService
+					.findByPersonalizeTableAndName(personalizeTable, obj.toString());
+			if (personalizeColumn == null) {
+				personalizeColumn = new PersonalizeColumn();
+				personalizeColumn.setName(obj.toString());
+				personalizeColumn.setPersonalizeTable(personalizeTable);
+				personalizeColumn = personalizeColumnService.save(personalizeColumn);
+			}
+
+			PersonalizeConfigure personalizeConfigure = personalizeConfigureService
+					.findByPersonalizeColumnAndUser(personalizeColumn, user);
+
+			if (personalizeConfigure == null) {
+				personalizeConfigure = new PersonalizeConfigure();
+				personalizeConfigure.setIsCollapsed(isColumnCollapsed(obj));
+				personalizeConfigure.setWidth(getColumnWidth(obj));
+				personalizeConfigure.setOrderNo(count++);
+				personalizeConfigure.setPersonalizeColumn(personalizeColumn);
+				personalizeConfigure.setUser(user);
+				personalizeConfigureService.save(personalizeConfigure);
+			}
+		}
+
+		// 处理删除
+		List<PersonalizeColumn> personalizeColumns = personalizeColumnService.findByPersonalizeTable(personalizeTable);
+		for (PersonalizeColumn personalizeColumn : personalizeColumns) {
+			// 数据库有的，界面没有的就需要删除掉
+			if (!visibleColumns.contains(personalizeColumn.getName())) {
+				personalizeColumnService.delete(personalizeColumn);
+			}
+		}
+
+		// 根据用户现有的配置信息，控制表格
+		List<PersonalizeConfigure> personalizeConfigures = personalizeConfigureService
+				.findByPersonalizeColumnPersonalizeTableAndUserOrderByOrderNo(personalizeTable, user);
+		List<String> columns = new ArrayList<>();
+		for (PersonalizeConfigure personalizeConfigure : personalizeConfigures) {
+			columns.add(personalizeConfigure.getPersonalizeColumn().getName());
+
+			// 设置列宽
+			setColumnWidth(personalizeConfigure.getPersonalizeColumn().getName(), personalizeConfigure.getWidth());
+
+			// 设置是否显示
+			setColumnCollapsed(personalizeConfigure.getPersonalizeColumn().getName(),
+					personalizeConfigure.getIsCollapsed());
+		}
+		setVisibleColumns(columns.toArray());
+
+	}
+
+	/**
+	 * 当用户对Table做了任何个性化设置后会自动更新
+	 */
+	private void initEvent() {
+
+		addColumnResizeListener((e) -> {
+			saveConfigure();
+		});
+
+		addColumnReorderListener((e) -> {
+			saveConfigure();
+		});
+
+		addColumnCollapseListener((e) -> {
+			saveConfigure();
+		});
+
+	}
+
+	/**
+	 * 保存用户的个性化设置
+	 */
+	private void saveConfigure() {
+		Object[] objs = getVisibleColumns();
+		for (int i = 0; i < objs.length; i++) {
+			Object obj = objs[i];
+			PersonalizeColumn personalizeColumn = personalizeColumnService
+					.findByPersonalizeTableAndName(personalizeTable, obj.toString());
+
+			PersonalizeConfigure personalizeConfigure = personalizeConfigureService
+					.findByPersonalizeColumnAndUser(personalizeColumn, user);
+			personalizeConfigure.setIsCollapsed(isColumnCollapsed(obj.toString()));
+			personalizeConfigure.setWidth(getColumnWidth(obj));
+			personalizeConfigure.setOrderNo(i);
+			personalizeConfigureService.save(personalizeConfigure);
+
+		}
+	}
+
+	/**
+	 * 触发列显示事件
+	 * 
+	 * @param propertyId
+	 */
+	private void fireColumnCollapseEvent(Object propertyId) {
+		fireEvent(new ColumnCollapseEvent(this, propertyId));
+	}
+
+	/**
+	 * 重写了父类的方法以便在控制列显示或隐藏时触发列显示事件
+	 */
+	@Override
+	public void setColumnCollapsed(Object propertyId, boolean collapsed) throws IllegalStateException {
+		super.setColumnCollapsed(propertyId, collapsed);
+		fireColumnCollapseEvent(propertyId);
+	}
+
+	/**
+	 * 添加列显示监听器
+	 * 
+	 * @param listener
+	 */
+	public void addColumnCollapseListener(ColumnCollapseListener listener) {
+		addListener(TableConstants.COLUMN_COLLAPSE_EVENT_ID, ColumnCollapseEvent.class, listener,
+				ColumnCollapseEvent.METHOD);
+	}
+
+	/**
+	 * 移除列显示监听器
+	 * 
+	 * @param listener
+	 */
+	public void removeColumnCollapseListener(ColumnCollapseListener listener) {
+		removeListener(TableConstants.COLUMN_COLLAPSE_EVENT_ID, ColumnCollapseEvent.class, listener);
+	}
+
+	/**
+	 * 重写该方法以便当Container的数据发生变化时自动更新界面
+	 */
+	@Override
 	public void setContainerDataSource(Container newDataSource) {
 		super.setContainerDataSource(newDataSource);
-		getContainerDataSource().addItemSetChangeListener((e) -> {
-			// resetFilters();
+		// 监听Container，当其中的元素发生变化时进行其他的处理
+		getContainerDataSource().addItemSetChangeListener((event) -> {
+			// 重新处理分页相关的
 			setCurrentPage(1);
+			handleFilterGenerator();
 		});
 	}
 
+	@SuppressWarnings("unchecked")
+	private void handleFilterGenerator() {
+		// 重新处理过滤组件
+		if (getFilterGenerator() != null) {
+			// 获取过滤器
+			ErpFilterGenerator erpFilterGenerator = (ErpFilterGenerator) getFilterGenerator();
+			HashMap<String, SelectFilterPopup> selectMap = erpFilterGenerator.getSelectMap();
+			// 初始化
+			erpFilterGenerator.clear();
+
+			Container container = getContainerDataSource();
+			List<Object> items = (List<Object>) container.getItemIds();
+			for (Object item : items) {
+				for (Entry<String, SelectFilterPopup> entry : selectMap.entrySet()) {
+					String key = entry.getKey();
+					SelectFilterPopup selectFilterPopup = entry.getValue();
+					Object value = container.getContainerProperty(item, key).getValue();
+					if (value != null && !value.equals("")) {
+						selectFilterPopup.addItem(value.toString());
+					}
+				}
+			}
+
+			// 更新显示
+			erpFilterGenerator.update();
+		}
+	}
+
+	/**
+	 * 重写，以便修复分页BUG
+	 */
 	@Override
 	public int getPageLength() {
 		if (getContainerDataSource() == null)
 			return super.getPageLength();
 		return getContainerDataSource().getPageLength();
+	}
+
+	// 处理扩展字段的功能，通过注解来实现跳转
+	@SuppressWarnings("unchecked")
+	private void buildEntityKey() {
+
+		// 如果无法获取实体类型，不做处理
+		if (beanType == null)
+			return;
+
+		Field[] fields = beanType.getDeclaredFields();
+		for (Field field : fields) {
+
+			// 如果某个字段没有EntityKey类型的注解，跳过循环
+			EntityKey entityKey = field.getAnnotation(EntityKey.class);
+			if (entityKey == null)
+				continue;
+
+			// 获取该字段对应的get方法，如果获取不到，跳过循环
+			StringBuffer stringBuffer = new StringBuffer(field.getName());
+			stringBuffer.setCharAt(0, Character.toUpperCase(stringBuffer.charAt(0)));
+			Method method;
+			try {
+				method = beanType.getMethod("get" + stringBuffer.toString());
+			} catch (Exception e) {
+				continue;
+			}
+
+			this.addGeneratedColumn(field.getName(), new ColumnGenerator() {
+
+				@Override
+				public Object generateCell(CustomTable source, Object itemId, Object columnId) {
+					Object value = null;
+					try {
+						value = method.invoke(itemId);
+						// 如果字段的值为空，返回Null
+						if (value == null)
+							return null;
+					} catch (Exception e1) {
+						return null;
+					}
+
+					String entityId = value.toString();
+					Button linkBtn = new Button();
+					linkBtn.addStyleName("link erp-txt-blue");
+					linkBtn.setCaption(value.toString());
+					linkBtn.addClickListener((e) -> {
+						jumpByEntityKeyAndValue(entityKey, entityId);
+					});
+					return linkBtn;
+				}
+			});
+		}
+	}
+
+	private void jumpByEntityKeyAndValue(EntityKey entityKey, String value) {
+		Object data = getData(entityKey, value);
+		jumpView(entityKey, data);
+	}
+
+	private void jumpView(EntityKey entityKey, Object data) {
+		switch (entityKey.viewType()) {
+		case VIEW:
+			UI.getCurrent().getNavigator().navigateTo(entityKey.viewName());
+			EntityInit view = (ContractDetail) UI.getCurrent().getNavigator().getCurrentView();
+			view.initData(data);
+			break;
+		case WINDOW:
+
+			break;
+		}
+	}
+
+	@SuppressWarnings({ "incomplete-switch" })
+	private Object getData(EntityKey entityKey, String value) {
+		switch (entityKey.entityType()) {
+		case CONTRACT:
+			switch (entityKey.keyType()) {
+			case ID:
+				return contractService.findById(Integer.valueOf(value));
+			case CODE:
+				return contractService.findByContractId(value);
+			}
+			break;
+
+		}
+		return null;
 	}
 
 }

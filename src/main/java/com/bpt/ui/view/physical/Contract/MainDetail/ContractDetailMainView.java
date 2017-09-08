@@ -3,7 +3,6 @@ package com.bpt.ui.view.physical.Contract.MainDetail;
 import java.math.BigDecimal;
 import java.sql.Timestamp;
 import java.text.DateFormat;
-import java.text.DecimalFormat;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Date;
@@ -72,8 +71,8 @@ import com.bpt.service.ResourcePriceQPService;
 import com.bpt.service.ResourcePriceQpAmendService;
 import com.bpt.service.UserMemeberService;
 import com.bpt.service.UserService;
+import com.bpt.ui.component.ConfirmButton;
 import com.bpt.ui.component.ERPPanel;
-import com.bpt.ui.component.MessageBox;
 import com.bpt.ui.view.physical.Contract.ContractView;
 import com.bpt.util.FormatUtil;
 import com.bpt.util.FtpFileReceiver;
@@ -81,6 +80,7 @@ import com.bpt.util.NotificationUtil;
 import com.bpt.util.NumberUtils;
 import com.bpt.util.ObjectUtils;
 import com.bpt.util.StringUtils;
+import com.constant.ContractStatusEnum;
 import com.constant.ItemConstants;
 import com.constant.ItemEnum;
 import com.constant.StringConstants;
@@ -169,8 +169,6 @@ public class ContractDetailMainView extends CustomComponent {
 
 	private ContractShipmentEventService contractShipmentEventService;
 
-	private CompanyDepartmentService companyDepartmentService;
-
 	private PriceIndexService priceComponentService;
 
 	private LongTermContractService longTermContractService;
@@ -185,7 +183,6 @@ public class ContractDetailMainView extends CustomComponent {
 
 	private Label refName;
 	private Label additionalRemarksLabel;
-	private Label strategyLabel;
 	private Label paymentTermsRemarksLabel;
 	private Label ciqDueDateLabel;
 	private Label offerConfirmationDate;
@@ -212,20 +209,24 @@ public class ContractDetailMainView extends CustomComponent {
 	private Button Edit;
 	private Label Scounterparty;
 
-	private Button amend;
-	private Button amendCancel;
+	private ConfirmButton amend;
+	private ConfirmButton amendCancel;
 	// 提交amend以后的合同
 	private Button amendPost;
-	private Button Cancel;
+	private ConfirmButton Cancel;
 	private Button ConSubmit;
-	private Button ConCancel;
+	private ConfirmButton ConCancel;
 	private Button Submit;
 	private Button commAdd;
 	private Button restoreSubmit;
 	private Button StatusSigned;
 	private Button StatusFulfilled;
 	private Button StatusClosed;
-	private Button cancelPost;
+	private ConfirmButton cancelPost;
+
+	private ConfirmButton terminated;
+	private ConfirmButton hedged;
+
 	private Upload upload;
 	private OptionGroup roleValue;
 	private DateField contractDateValue;
@@ -256,7 +257,6 @@ public class ContractDetailMainView extends CustomComponent {
 
 	private AddCommodityWindow addShipPartyWindow;
 	private UserMemeberService userMemeberService;
-	private BeanItemContainer<CompanyTeam> TeamContainer;
 	private BeanItemContainer<LongTermContract> longTermContractContainer;
 
 	@Autowired
@@ -264,9 +264,6 @@ public class ContractDetailMainView extends CustomComponent {
 
 	@Autowired
 	private FormService formService;
-
-	@Autowired
-	private UserMemeberService userMemberService;
 
 	@Autowired
 	private ContractStatusService contractStatusService;
@@ -445,10 +442,9 @@ public class ContractDetailMainView extends CustomComponent {
 				fileDownloader.extend(downloadButton);
 
 				// Delete Button
-				Button deleteBtn = new Button(FontAwesome.TRASH_O);
+				ConfirmButton deleteBtn = new ConfirmButton(FontAwesome.TRASH_O, StringConstants.CONFIRM_DELETE);
 				deleteBtn.addClickListener(e -> {
-					// 删除的弹窗
-					UI.getCurrent().addWindow(buildDeleteFileMessageBox(contractEventFile));
+					deleteFile(contractEventFile);
 				});
 				Button switchValid = new Button();
 				if (contractEventFile.getStatus().getId() == ItemEnum.getInstance().ATTACHMENT_STATUS_VALID.getId()) {
@@ -573,13 +569,11 @@ public class ContractDetailMainView extends CustomComponent {
 		mainInfoPanel.addHeaderComponents(Edit);
 
 		// Amend主信息
-		amend = new Button(StringConstants.Amend_Contract_Detail);
+		amend = new ConfirmButton(StringConstants.Amend_Contract_Detail, StringConstants.CONFIRM_AMEND);
 		amend.addStyleName("erp-btn erp-primary");
-		// operation.addComponent(Edit);
-		// operation.setComponentAlignment(Edit, Alignment.MIDDLE_LEFT);
 		mainInfoPanel.addHeaderComponents(amend);
 
-		amendCancel = new Button(StringConstants.Amend_Cancel);
+		amendCancel = new ConfirmButton(StringConstants.Amend_Cancel, StringConstants.CONFIRM_CANCEL);
 		amendCancel.addStyleName("erp-btn erp-primary");
 		mainInfoPanel.addHeaderComponents(amendCancel);
 
@@ -595,11 +589,11 @@ public class ContractDetailMainView extends CustomComponent {
 		// operation.setComponentAlignment(ConSubmit, Alignment.MIDDLE_CENTER);
 		mainInfoPanel.addHeaderComponents(ConSubmit);
 
-		ConCancel = new Button(StringConstants.Contract_Cancel);
+		ConCancel = new ConfirmButton(StringConstants.Contract_Cancel, StringConstants.CONFIRM_CANCEL);
 		ConCancel.addStyleName("erp-btn erp-primary");
 		mainInfoPanel.addHeaderComponents(ConCancel);
 
-		cancelPost = new Button(StringConstants.Cancel_Post);
+		cancelPost = new ConfirmButton(StringConstants.Cancel_Post, StringConstants.CONFIRM_CANCEL);
 		cancelPost.addStyleName("erp-btn erp-primary");
 		mainInfoPanel.addHeaderComponents(cancelPost);
 
@@ -615,6 +609,16 @@ public class ContractDetailMainView extends CustomComponent {
 		StatusClosed.setStyleName("erp-btn erp-primary");
 		mainInfoPanel.addHeaderComponents(StatusClosed);
 
+		// Terminated主信息
+		terminated = new ConfirmButton(StringConstants.Contract_Terminate, StringConstants.CONFIRM_TERMINATE);
+		terminated.addStyleName("erp-btn erp-primary");
+		mainInfoPanel.addHeaderComponents(terminated);
+
+		// Hedged主信息
+		hedged = new ConfirmButton(StringConstants.Contract_Hedge, StringConstants.CONFIRM_HEDGE);
+		hedged.addStyleName("erp-btn erp-primary");
+		mainInfoPanel.addHeaderComponents(hedged);
+
 		Edit.addClickListener(e -> {
 			buildEditMainInfo();
 		});
@@ -622,15 +626,15 @@ public class ContractDetailMainView extends CustomComponent {
 		// Amend操作处理为标准的修改按钮
 		amend.addClickListener(e -> {
 			// 把当前合同的状态修改 Amend 状态
-			ContactAmendMessagBox();
+			contactAmend();
 		});
 
 		amendCancel.addClickListener(e -> {
-			ContactAmendCancelMessagBox();
+			contactAmendCancel();
 		});
 
 		cancelPost.addClickListener(e -> {
-			ContactPostCancelMessagBox();
+			contactPostCancel();
 		});
 
 		// amendPost操作处理 启动审批流程
@@ -666,7 +670,7 @@ public class ContractDetailMainView extends CustomComponent {
 					taskService.complete(task.getId());
 				}
 			}
-			
+
 			UI.getCurrent().getNavigator().navigateTo(ContractView.CONTRACT_VIEW);
 			ContractView view = (ContractView) UI.getCurrent().getNavigator().getCurrentView();
 			ContractStatus cs = new ContractStatus();
@@ -777,7 +781,7 @@ public class ContractDetailMainView extends CustomComponent {
 		});
 
 		ConCancel.addClickListener(e -> {
-			ContactCancelMessagBox();
+			contactCancel();
 		});
 
 		ConSubmit.addClickListener(e -> {
@@ -883,21 +887,22 @@ public class ContractDetailMainView extends CustomComponent {
 
 				}
 			}
-			
+
 			contract.setUpdateBy(getCurrentUser());
 			contract.setUpdateTime(new Date());
 			contractService.save(contract);
-			
-			
+
 			if (contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractDraft) {
 				ProcessDefinition processDefintition;
-				if(contract.getCounterpartyId().getCompanyCode().equals(StringConstants.RGL)||
-						contract.getCounterpartyId().getCompanyCode().equals(StringConstants.RYL)||
-						contract.getCounterpartyId().getCompanyCode().equals(StringConstants.SPRING)){
-					 processDefintition = repositoryService.createProcessDefinitionQuery()
-								.processDefinitionKey("RGLContractConfirm").latestVersion().singleResult();
-				}else{
-					 processDefintition = repositoryService.createProcessDefinitionQuery()
+
+				if (contract.getCounterpartyId().getCompanyCode().equals(StringConstants.RGL)
+						|| contract.getCounterpartyId().getCompanyCode().equals(StringConstants.RYL)
+						|| contract.getCounterpartyId().getCompanyCode().equals(StringConstants.SPRING)) {
+					processDefintition = repositoryService.createProcessDefinitionQuery()
+							.processDefinitionKey("RGLContractConfirm").latestVersion().singleResult();
+				} else {
+					processDefintition = repositoryService.createProcessDefinitionQuery()
+
 							.processDefinitionKey("ContractConfirm").latestVersion().singleResult();
 				}
 
@@ -918,19 +923,21 @@ public class ContractDetailMainView extends CustomComponent {
 			}
 
 			if (contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractRejected) {
-				List<Task> taskList ;
-				if(contract.getCounterpartyId().getCompanyCode().equals(StringConstants.RGL)||
-						contract.getCounterpartyId().getCompanyCode().equals(StringConstants.RYL)||
-						contract.getCounterpartyId().getCompanyCode().equals(StringConstants.SPRING)){
+
+				List<Task> taskList;
+				if (contract.getCounterpartyId().getCompanyCode().equals(StringConstants.RGL)
+						|| contract.getCounterpartyId().getCompanyCode().equals(StringConstants.RYL)
+						|| contract.getCounterpartyId().getCompanyCode().equals(StringConstants.SPRING)) {
+
 					taskList = taskService.createTaskQuery().processVariableValueEquals("eventType", "Contract")
 							.processDefinitionKey("RGLContractConfirm")
 							.processVariableValueEquals("eventId", new Integer(contract.getId()).toString()).list();
-				}else{
+				} else {
 					taskList = taskService.createTaskQuery().processVariableValueEquals("eventType", "Contract")
 							.processDefinitionKey("ContractConfirm")
 							.processVariableValueEquals("eventId", new Integer(contract.getId()).toString()).list();
 				}
-				
+
 				for (Task task : taskList) {
 					Map<String, String> processInsteanceVariables = new HashMap<>();
 					processInsteanceVariables.put("RejectedAction", "ReSubmit");
@@ -946,6 +953,14 @@ public class ContractDetailMainView extends CustomComponent {
 				view.updateData(cs);
 			}
 
+		});
+
+		terminated.addClickListener(e -> {
+			ContactTerminateMessagBox();
+		});
+
+		hedged.addClickListener(e -> {
+			ContactHedgeMessagBox();
 		});
 
 		// 添加商品
@@ -975,24 +990,6 @@ public class ContractDetailMainView extends CustomComponent {
 		setCompositionRoot(panel);
 	}
 
-	/*
-	 * ZCX 删除按钮的提示框
-	 */
-	public MessageBox buildDeleteFileMessageBox(ContractEventFile contractEventFile) {
-		MessageBox box = new MessageBox();
-		box.setBtnDeleteIcon();
-		box.setInfo("Are you sure you want to delete ？");
-		box.setYesBtnEvent(e -> {
-			box.close();
-			deleteFile(contractEventFile);
-		});
-		box.setNoBtnEvent(e -> {
-			box.close();
-		});
-		return box;
-
-	}
-
 	private void deleteFile(ContractEventFile contractEventFile) {
 		if (contractEventFile.getId() == null) {
 			// Delete this file from FTP
@@ -1010,223 +1007,194 @@ public class ContractDetailMainView extends CustomComponent {
 
 	}
 
-	public void ContactAmendMessagBox() {
-		// 消息提示框
-		MessageBox box = new MessageBox();
-		box.setBtnConfirmIcon();
-		box.setInfo("Do You Want to Amend this Contract?");
-		box.setYesBtnEvent(e -> {
-			// 保存的提示确认框
-			box.close();
-			ContractStatus status = contractStatusService.findById(ItemConstants.CONTRACT_STATUS_ContractAmend);
-			ContractAmend contractAmend = new ContractAmend();
-			BeanUtils.copyProperties(contract, contractAmend, "id");
-			contractAmend.setContract(contract);
-			Integer version = contractAmendService.findMaxVersion(contract);
-			if (version == null) {
-				version = new Integer(1);
-			} else {
-				version = new Integer(version.intValue() + 1);
-			}
-			contractAmend.setVersion(version);
-			contractAmendService.save(contractAmend);
-			contract.setStatusId(status);
-			contract.setUpdateBy(getCurrentUser());
-			contract.setUpdateTime(new Date());
-			contractService.save(contract);
+	private void contactAmend() {
 
-			List<Contractresource> contractresourceList = contractresourceService.findByContract(contract);
-			for (Contractresource contractresource : contractresourceList) {
-				ContractresourceAmend contractresourceAmend = new ContractresourceAmend();
-				BeanUtils.copyProperties(contractresource, contractresourceAmend, "id");
-				contractresourceAmend.setContractAmend(contractAmend);
-				contractresourceAmendService.save(contractresourceAmend);
+		ContractStatus status = contractStatusService.findById(ItemConstants.CONTRACT_STATUS_ContractAmend);
+		ContractAmend contractAmend = new ContractAmend();
+		BeanUtils.copyProperties(contract, contractAmend, "id");
+		contractAmend.setContract(contract);
+		Integer version = contractAmendService.findMaxVersion(contract);
+		if (version == null) {
+			version = new Integer(1);
+		} else {
+			version = new Integer(version.intValue() + 1);
+		}
+		contractAmend.setVersion(version);
+		contractAmendService.save(contractAmend);
+		contract.setStatusId(status);
+		contractService.save(contract);
 
-				List<ContractResourcePrice> contractResourcePriceList = contractresourcePriceService
-						.findByContractRresource(contractresource);
-				for (ContractResourcePrice contractResourcePrice : contractResourcePriceList) {
-					ContractResourcePriceAmend contractResourcePriceAmend = new ContractResourcePriceAmend();
-					BeanUtils.copyProperties(contractResourcePrice, contractResourcePriceAmend, "id");
-					contractResourcePriceAmend.setContractResourceAmend(contractresourceAmend);
-					contractResourcePriceAmendService.save(contractResourcePriceAmend);
+		List<Contractresource> contractresourceList = contractresourceService.findByContract(contract);
+		for (Contractresource contractresource : contractresourceList) {
+			ContractresourceAmend contractresourceAmend = new ContractresourceAmend();
+			BeanUtils.copyProperties(contractresource, contractresourceAmend, "id");
+			contractresourceAmend.setContractAmend(contractAmend);
+			contractresourceAmendService.save(contractresourceAmend);
 
-					List<ResourcePriceQp> resourcePriceQpList = resourcePriceQPService
-							.findByContractResourcePrice(contractResourcePrice);
-					for (ResourcePriceQp resourcePriceQp : resourcePriceQpList) {
-						ResourcePriceQpAmend resourcePriceQpAmend = new ResourcePriceQpAmend();
-						BeanUtils.copyProperties(resourcePriceQp, resourcePriceQpAmend, "id");
-						resourcePriceQpAmend.setContractresourcePriceId(contractResourcePriceAmend.getId());
-						resourcePriceQpAmendService.save(resourcePriceQpAmend);
-					}
+			List<ContractResourcePrice> contractResourcePriceList = contractresourcePriceService
+					.findByContractRresource(contractresource);
+			for (ContractResourcePrice contractResourcePrice : contractResourcePriceList) {
+				ContractResourcePriceAmend contractResourcePriceAmend = new ContractResourcePriceAmend();
+				BeanUtils.copyProperties(contractResourcePrice, contractResourcePriceAmend, "id");
+				contractResourcePriceAmend.setContractResourceAmend(contractresourceAmend);
+				contractResourcePriceAmendService.save(contractResourcePriceAmend);
+
+				List<ResourcePriceQp> resourcePriceQpList = resourcePriceQPService
+						.findByContractResourcePrice(contractResourcePrice);
+				for (ResourcePriceQp resourcePriceQp : resourcePriceQpList) {
+					ResourcePriceQpAmend resourcePriceQpAmend = new ResourcePriceQpAmend();
+					BeanUtils.copyProperties(resourcePriceQp, resourcePriceQpAmend, "id");
+					resourcePriceQpAmend.setContractresourcePriceId(contractResourcePriceAmend.getId());
+					resourcePriceQpAmendService.save(resourcePriceQpAmend);
 				}
 			}
+		}
 
-			buildEditMainInfo();
-
-		});
-		box.setNoBtnEvent(e -> {
-			box.close();
-		});
-		UI.getCurrent().addWindow(box);
+		buildEditMainInfo();
 	}
 
-	public void ContactCancelMessagBox() {
-		// 消息提示框
-		MessageBox box = new MessageBox();
-		box.setBtnConfirmIcon();
-		box.setInfo("Do You Want to Cancel this Contract?");
-		box.setYesBtnEvent(e -> {
-			// 保存的提示确认框
-			box.close();
-			ProcessDefinition processDefintition;
-			
-			contract.setUpdateBy(getCurrentUser());
-			contract.setUpdateTime(new Date());
-			contractService.save(contract);
-			
-			if(contract.getCounterpartyId().getCompanyCode().equals(StringConstants.RGL)||
-					contract.getCounterpartyId().getCompanyCode().equals(StringConstants.RYL)||
-					contract.getCounterpartyId().getCompanyCode().equals(StringConstants.SPRING)){
-				 processDefintition = repositoryService.createProcessDefinitionQuery()
-							.processDefinitionKey("RGLContractConfirm").latestVersion().singleResult();
-			}else{
-				 processDefintition = repositoryService.createProcessDefinitionQuery()
-						.processDefinitionKey("ContractConfirm").latestVersion().singleResult();
-			}
-			
-			List<Task> taskList ;
-			if(contract.getCounterpartyId().getCompanyCode().equals(StringConstants.RGL)||
-					contract.getCounterpartyId().getCompanyCode().equals(StringConstants.RYL)||
-					contract.getCounterpartyId().getCompanyCode().equals(StringConstants.SPRING)){
-				taskList = taskService.createTaskQuery().processVariableValueEquals("eventType", "Contract")
-						.processDefinitionKey("RGLContractConfirm")
-						.processVariableValueEquals("eventId", new Integer(contract.getId()).toString()).list();
-			}else{
-				taskList = taskService.createTaskQuery().processVariableValueEquals("eventType", "Contract")
-						.processDefinitionKey("ContractConfirm")
-						.processVariableValueEquals("eventId", new Integer(contract.getId()).toString()).list();
-			}
-			
-			for (Task task : taskList) {
-				Map<String, String> processInsteanceVariables = new HashMap<>();
-				processInsteanceVariables.put("RejectedAction", "Delete");
-				taskService.setVariables(task.getId(), processInsteanceVariables);
-				taskService.setAssignee(task.getId(), getCurrentUser().getUserid());
-				taskService.complete(task.getId());
+	public void contactCancel() {
+
+		ProcessDefinition processDefintition;
+
+		if (contract.getCounterpartyId().getCompanyCode().equals(StringConstants.RGL)
+				|| contract.getCounterpartyId().getCompanyCode().equals(StringConstants.RGL)) {
+			processDefintition = repositoryService.createProcessDefinitionQuery()
+					.processDefinitionKey("RGLContractConfirm").latestVersion().singleResult();
+		} else {
+			processDefintition = repositoryService.createProcessDefinitionQuery()
+					.processDefinitionKey("ContractConfirm").latestVersion().singleResult();
+		}
+
+		List<Task> taskList;
+		if (contract.getCounterpartyId().getCompanyCode().equals(StringConstants.RGL)
+				|| contract.getCounterpartyId().getCompanyCode().equals(StringConstants.RGL)) {
+			taskList = taskService.createTaskQuery().processVariableValueEquals("eventType", "Contract")
+					.processDefinitionKey("RGLContractConfirm")
+					.processVariableValueEquals("eventId", new Integer(contract.getId()).toString()).list();
+		} else {
+			taskList = taskService.createTaskQuery().processVariableValueEquals("eventType", "Contract")
+					.processDefinitionKey("ContractConfirm")
+					.processVariableValueEquals("eventId", new Integer(contract.getId()).toString()).list();
+		}
+
+		for (Task task : taskList) {
+			Map<String, String> processInsteanceVariables = new HashMap<>();
+			processInsteanceVariables.put("RejectedAction", "Delete");
+			taskService.setVariables(task.getId(), processInsteanceVariables);
+			taskService.setAssignee(task.getId(), getCurrentUser().getUserid());
+			taskService.complete(task.getId());
+		}
+
+		if (taskList.size() == 0) {
+			Map<String, String> variables = new HashMap<String, String>();
+			variables.put("costCenter", contract.getCostCenter().getCostCenterCode());
+			variables.put("eventType", "Contract");
+			variables.put("eventAction", "Delete");
+			variables.put("eventUser", getCurrentUser().getUserid());
+			variables.put("eventId", new Integer(contract.getId()).toString());
+
+			formService.submitStartFormData(processDefintition.getId(), variables);
+		}
+
+		UI.getCurrent().getNavigator().navigateTo(ContractView.CONTRACT_VIEW);
+		ContractView view = (ContractView) UI.getCurrent().getNavigator().getCurrentView();
+		ContractStatus cs = new ContractStatus();
+		cs.setId(8);
+		cs.setStatusName("Contract Cancel");
+		view.updateData(cs);
+
+	}
+
+	public void contactPostCancel() {
+
+		List<Task> taskList = taskService.createTaskQuery().processVariableValueEquals("eventType", "Contract")
+				.processVariableValueEquals("eventId", new Integer(contract.getId()).toString()).list();
+		boolean cancelPostFlag = true;
+		for (Task task : taskList) {
+			if (task.getName().equalsIgnoreCase("Team Leader Approve")) {
+				runtimeService.messageEventReceived("cancelMessage", task.getExecutionId());
+			} else {
+
+				cancelPostFlag = false;
 			}
 
-			if (taskList.size() == 0) {
-				Map<String, String> variables = new HashMap<String, String>();
-				variables.put("costCenter", contract.getCostCenter().getCostCenterCode());
-				variables.put("eventType", "Contract");
-				variables.put("eventAction", "Delete");
-				variables.put("eventUser", getCurrentUser().getUserid());
-				variables.put("eventId", new Integer(contract.getId()).toString());
-
-				ProcessInstance processInstance = formService.submitStartFormData(processDefintition.getId(),
-						variables);
-			}
-
-			List<Contractresource> resourceList = contractresourceService.findByContract(contract);
-			for(Contractresource resource:resourceList){
-				updateCounterPartyResource(resource);
-			}
-
-			UI.getCurrent().getNavigator().navigateTo(ContractView.CONTRACT_VIEW);
-			ContractView view = (ContractView) UI.getCurrent().getNavigator().getCurrentView();
+		}
+		if (cancelPostFlag) {
 			ContractStatus cs = new ContractStatus();
-			cs.setId(8);
-			cs.setStatusName("Contract Cancel");
-			view.updateData(cs);
 
-		});
-		box.setNoBtnEvent(e -> {
-			box.close();
-		});
-		UI.getCurrent().addWindow(box);
-	}
-
-	public void ContactPostCancelMessagBox() {
-		// 消息提示框
-		MessageBox box = new MessageBox();
-		box.setBtnConfirmIcon();
-		box.setInfo("Do You Want to Cancel the Apporval Loop of this Contract?");
-		box.setYesBtnEvent(e -> {
-			// 保存的提示确认框
-			box.close();
-
-			List<Task> taskList = taskService.createTaskQuery().processVariableValueEquals("eventType", "Contract")
-					.processVariableValueEquals("eventId", new Integer(contract.getId()).toString()).list();
-			boolean cancelPostFlag = true;
-			for (Task task : taskList) {
-				if (task.getName().equalsIgnoreCase("Team Leader Approve")) {
-					runtimeService.messageEventReceived("cancelMessage", task.getExecutionId());
-				} else {
-					cancelPostFlag = false;
-				}
-			}
-			if (cancelPostFlag) {
-				ContractStatus cs = new ContractStatus();
-				cs.setId(ItemConstants.CONTRACT_STATUS_ContractDraft);
-				contract.setStatusId(cs);
-				contractService.save(contract);
-
-				UI.getCurrent().getNavigator().navigateTo(ContractView.CONTRACT_VIEW);
-				ContractView view = (ContractView) UI.getCurrent().getNavigator().getCurrentView();
-				cs.setStatusName("Contract Draft");
-				view.updateData(cs);
-			} else {
-				NotificationUtil.error("Team Leader has approval this contract. Can't cancel the approval loop.");
-			}
-
-		});
-		box.setNoBtnEvent(e -> {
-			box.close();
-		});
-		UI.getCurrent().addWindow(box);
-	}
-
-	public void ContactAmendCancelMessagBox() {
-		// 消息提示框
-		MessageBox box = new MessageBox();
-		box.setBtnConfirmIcon();
-		box.setInfo("Do You Want to Cancel Amend this Contract?");
-		box.setYesBtnEvent(e -> {
-			// 保存的提示确认框
-			box.close();
-
-			List<Task> taskList = taskService.createTaskQuery().processVariableValueEquals("eventType", "Contract")
-					.processVariableValueEquals("eventId", new Integer(contract.getId()).toString()).list();
-			for (Task task : taskList) {
-				Map<String, String> processInsteanceVariables = new HashMap<>();
-				processInsteanceVariables.put("RejectedAction", "Delete");
-				taskService.setVariables(task.getId(), processInsteanceVariables);
-				taskService.setAssignee(task.getId(), getCurrentUser().getUserid());
-				taskService.complete(task.getId());
-			}
-
-			ProcessDefinition processDefintition = repositoryService.createProcessDefinitionQuery()
-					.processDefinitionKey("ContractAmend").latestVersion().singleResult();
-			if (taskList.size() == 0) {
-				Map<String, String> variables = new HashMap<String, String>();
-				variables.put("costCenter", contract.getCostCenter().getCostCenterCode());
-				variables.put("eventType", "Contract");
-				variables.put("eventAction", "Delete");
-				variables.put("eventUser", getCurrentUser().getUserid());
-				variables.put("eventId", new Integer(contract.getId()).toString());
-
-				ProcessInstance processInstance = formService.submitStartFormData(processDefintition.getId(),
-						variables);
-			}
+			cs.setId(ItemConstants.CONTRACT_STATUS_ContractDraft);
+			contract.setStatusId(cs);
+			contractService.save(contract);
 
 			UI.getCurrent().getNavigator().navigateTo(ContractView.CONTRACT_VIEW);
 			ContractView view = (ContractView) UI.getCurrent().getNavigator().getCurrentView();
-			view.updateData(null);
-		});
-		box.setNoBtnEvent(e -> {
-			box.close();
-		});
-		UI.getCurrent().addWindow(box);
+			cs.setStatusName("Contract Draft");
+			view.updateData(cs);
+		} else {
+			NotificationUtil.error("Team Leader has approval this contract. Can't cancel the approval loop.");
+		}
+
+	}
+
+	private void contactAmendCancel() {
+
+		List<Task> taskList = taskService.createTaskQuery().processVariableValueEquals("eventType", "Contract")
+				.processVariableValueEquals("eventId", new Integer(contract.getId()).toString()).list();
+		for (Task task : taskList) {
+			Map<String, String> processInsteanceVariables = new HashMap<>();
+			processInsteanceVariables.put("RejectedAction", "Delete");
+			taskService.setVariables(task.getId(), processInsteanceVariables);
+			taskService.setAssignee(task.getId(), getCurrentUser().getUserid());
+			taskService.complete(task.getId());
+		}
+
+		ProcessDefinition processDefintition = repositoryService.createProcessDefinitionQuery()
+				.processDefinitionKey("ContractAmend").latestVersion().singleResult();
+		if (taskList.size() == 0) {
+			Map<String, String> variables = new HashMap<String, String>();
+			variables.put("costCenter", contract.getCostCenter().getCostCenterCode());
+			variables.put("eventType", "Contract");
+			variables.put("eventAction", "Delete");
+			variables.put("eventUser", getCurrentUser().getUserid());
+			variables.put("eventId", new Integer(contract.getId()).toString());
+
+			formService.submitStartFormData(processDefintition.getId(), variables);
+		}
+
+		UI.getCurrent().getNavigator().navigateTo(ContractView.CONTRACT_VIEW);
+		ContractView view = (ContractView) UI.getCurrent().getNavigator().getCurrentView();
+		view.updateData(null);
+
+	}
+
+	public void ContactTerminateMessagBox() {
+
+		ContractStatus cs = ContractStatusEnum.getInstance().Contract_Terminated.getStatus();
+		contract.setStatusId(cs);
+		contract.setUpdateBy(getCurrentUser());
+		contract.setUpdateTime(new Date());
+		contractService.save(contract);
+
+		UI.getCurrent().getNavigator().navigateTo(ContractView.CONTRACT_VIEW);
+		ContractView view = (ContractView) UI.getCurrent().getNavigator().getCurrentView();
+		view.updateData(cs);
+
+	}
+
+	public void ContactHedgeMessagBox() {
+		// 消息提示框
+
+		ContractStatus cs = ContractStatusEnum.getInstance().Contract_Hedged.getStatus();
+		contract.setStatusId(cs);
+		contract.setUpdateBy(getCurrentUser());
+		contract.setUpdateTime(new Date());
+		contractService.save(contract);
+
+		UI.getCurrent().getNavigator().navigateTo(ContractView.CONTRACT_VIEW);
+		ContractView view = (ContractView) UI.getCurrent().getNavigator().getCurrentView();
+		view.updateData(cs);
+
 	}
 
 	// 编辑合同主信息
@@ -1451,9 +1419,7 @@ public class ContractDetailMainView extends CustomComponent {
 			longTermContractValue.setRequired(visible);
 
 			if (visible) {
-				// List<LongTermContract> longTermContractList =
-				// longTermContractService.findByConfirmStatus();
-				List<LongTermContract> longTermContractList = longTermContractService.findAll();
+				List<LongTermContract> longTermContractList = longTermContractService.findByConfirmStatus();
 				longTermContractContainer.removeAllItems();
 				longTermContractContainer.addAll(longTermContractList);
 			}
@@ -1480,9 +1446,7 @@ public class ContractDetailMainView extends CustomComponent {
 
 		if (contract.getContractTypeId() != null) {
 			if (contract.getContractTypeId().getName().startsWith("LTC")) {
-				// List<LongTermContract> longTermContractList =
-				// longTermContractService.findByConfirmStatus();
-				List<LongTermContract> longTermContractList = longTermContractService.findAll();
+				List<LongTermContract> longTermContractList = longTermContractService.findByConfirmStatus();
 				longTermContractContainer.removeAllItems();
 				longTermContractContainer.addAll(longTermContractList);
 			}
@@ -1875,7 +1839,7 @@ public class ContractDetailMainView extends CustomComponent {
 		Submit.addStyleName("erp-btn erp-dark");
 
 		// 取消编辑
-		Cancel = new Button(StringConstants.CANCEL);
+		Cancel = new ConfirmButton(StringConstants.CANCEL, StringConstants.CONFIRM_CANCEL);
 		Cancel.addStyleName("erp-btn erp-secondary");
 
 		// operation.addComponent(Submit);
@@ -1911,6 +1875,8 @@ public class ContractDetailMainView extends CustomComponent {
 			mainInfoPanel.addHeaderComponents(StatusSigned);
 			mainInfoPanel.addHeaderComponents(cancelPost);
 			mainInfoPanel.addHeaderComponents(StatusFulfilled);
+			mainInfoPanel.addHeaderComponents(terminated);
+			mainInfoPanel.addHeaderComponents(hedged);
 			mainInfoPanel.addBottomComponents(commAdd, "left");
 		});
 
@@ -1928,6 +1894,8 @@ public class ContractDetailMainView extends CustomComponent {
 			mainInfoPanel.addHeaderComponents(StatusSigned);
 			mainInfoPanel.addHeaderComponents(cancelPost);
 			mainInfoPanel.addHeaderComponents(StatusFulfilled);
+			mainInfoPanel.addHeaderComponents(terminated);
+			mainInfoPanel.addHeaderComponents(hedged);
 			mainInfoPanel.addBottomComponents(commAdd, "left");
 		});
 
@@ -1992,7 +1960,7 @@ public class ContractDetailMainView extends CustomComponent {
 			NotificationUtil.error("PaymentTermsValue can not be null");
 			return false;
 		}
-		
+
 		//
 		if ((paymentDueDatePre.getValue().equals("DD") && paymentDueDateDte.getValue() == null)
 				|| (!paymentDueDatePre.getValue().equals("DD") && paymentDueDateTxt.getValue().equals(""))) {
@@ -2076,7 +2044,7 @@ public class ContractDetailMainView extends CustomComponent {
 			contract.setPaymentTermsRemarks(paymentTermsRemarksValue.getValue());
 		else
 			contract.setPaymentTermsRemarks(null);
-		
+
 		contractService.save(contract);
 
 	}
@@ -2388,6 +2356,8 @@ public class ContractDetailMainView extends CustomComponent {
 		mainInfoPanel.addHeaderComponents(ConCancel);
 		mainInfoPanel.addHeaderComponents(StatusSigned);
 		mainInfoPanel.addHeaderComponents(StatusFulfilled);
+		mainInfoPanel.addHeaderComponents(terminated);
+		mainInfoPanel.addHeaderComponents(hedged);
 		mainInfoPanel.addBottomComponents(commAdd, "left");
 
 		if (contract.getRoleId().getId() == ItemConstants.ITEM_ROLE_SELLER) {
@@ -2778,6 +2748,8 @@ public class ContractDetailMainView extends CustomComponent {
 			StatusFulfilled.setVisible(false);
 			StatusClosed.setVisible(false);
 			cancelPost.setVisible(false);
+			terminated.setVisible(false);
+			hedged.setVisible(false);
 		} else if (contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractConfirmed) {
 			Edit.setVisible(true);
 			amend.setVisible(true);
@@ -2791,6 +2763,8 @@ public class ContractDetailMainView extends CustomComponent {
 			ConSubmit.setVisible(false);
 			commAdd.setVisible(false);
 			cancelPost.setVisible(false);
+			terminated.setVisible(true);
+			hedged.setVisible(true);
 		} else if (contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractSigned) {
 			Edit.setVisible(false);
 			amend.setVisible(true);
@@ -2802,6 +2776,8 @@ public class ContractDetailMainView extends CustomComponent {
 			ConSubmit.setVisible(false);
 			commAdd.setVisible(false);
 			StatusFulfilled.setVisible(true);
+			terminated.setVisible(true);
+			hedged.setVisible(true);
 			cancelPost.setVisible(false);
 		} else if (contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractAmend
 				|| contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractAmendReject) {
@@ -2817,6 +2793,8 @@ public class ContractDetailMainView extends CustomComponent {
 			ConCancel.setVisible(false);
 			ConSubmit.setVisible(false);
 			cancelPost.setVisible(false);
+			terminated.setVisible(false);
+			hedged.setVisible(false);
 		} else if (contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractFulfill) {
 			Edit.setVisible(false);
 			upload.setEnabled(false);
@@ -2830,6 +2808,8 @@ public class ContractDetailMainView extends CustomComponent {
 			amend.setVisible(true);
 			amendPost.setVisible(false);
 			cancelPost.setVisible(false);
+			terminated.setVisible(true);
+			hedged.setVisible(true);
 		} else if (contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractPosted
 				|| contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractAmendPost) {
 			cancelPost.setVisible(false);
@@ -2844,6 +2824,8 @@ public class ContractDetailMainView extends CustomComponent {
 			amendCancel.setVisible(false);
 			StatusFulfilled.setVisible(false);
 			StatusClosed.setVisible(false);
+			terminated.setVisible(false);
+			hedged.setVisible(false);
 		} else {
 			cancelPost.setVisible(false);
 			Edit.setVisible(false);
@@ -2857,6 +2839,8 @@ public class ContractDetailMainView extends CustomComponent {
 			amendCancel.setVisible(false);
 			StatusFulfilled.setVisible(false);
 			StatusClosed.setVisible(false);
+			terminated.setVisible(false);
+			hedged.setVisible(false);
 		}
 
 		Item contractEvent = new Item();
@@ -3489,7 +3473,7 @@ public class ContractDetailMainView extends CustomComponent {
 		commodityInfo.addComponent(latestArrivalPeriodDateValue, 3, 9);
 
 		Item incoterms = resourceItem.getIncoterms();
-		if (incoterms.getId() == ItemConstants.ITEM_INCOTERMS_CFR) {
+		if (NumberUtils.parseInt(incoterms.getId()) == ItemEnum.getInstance().INCORTERM_TYPE_CFR.getId()) {
 			commodityInfo.addComponent(incotermsLabel, 0, 5);
 			commodityInfo.addComponent(incotermsValue, 1, 5);
 			commodityInfo.addComponent(basisPortLabel, 2, 5);
@@ -3600,7 +3584,7 @@ public class ContractDetailMainView extends CustomComponent {
 					List<ResourcePriceQp> qps = resourcePriceQPService.findByContractResourcePrice(elementData);
 					elementData.setResourcePriceQps(qps);
 					editPriceComponentWindow.initValue(elementData);
-					editPriceComponentWindow.setWidth("1500px");
+					editPriceComponentWindow.setWidth("800px");
 					UI.getCurrent().addWindow(editPriceComponentWindow);
 				});
 
@@ -3685,7 +3669,7 @@ public class ContractDetailMainView extends CustomComponent {
 						}
 						element.setResourcePriceQps(qps);
 						editPriceComponentWindow.initValue(element);
-						editPriceComponentWindow.setWidth("1500");
+						editPriceComponentWindow.setWidth("800px");
 						UI.getCurrent().addWindow(editPriceComponentWindow);
 					});
 
@@ -3781,7 +3765,7 @@ public class ContractDetailMainView extends CustomComponent {
 					// );
 
 					editPriceComponentWindow.initValue(elementData);
-					editPriceComponentWindow.setWidth("1500");
+					editPriceComponentWindow.setWidth("800px");
 					UI.getCurrent().addWindow(editPriceComponentWindow);
 				});
 
@@ -3867,7 +3851,7 @@ public class ContractDetailMainView extends CustomComponent {
 
 						elementData.setResourcePriceQps(resourcePriceQps);
 						editPriceComponentWindow.initValue(elementData);
-						editPriceComponentWindow.setWidth("1500");
+						editPriceComponentWindow.setWidth("800px");
 						UI.getCurrent().addWindow(editPriceComponentWindow);
 					});
 
@@ -3888,12 +3872,13 @@ public class ContractDetailMainView extends CustomComponent {
 				|| contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractRejected
 				|| contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractAmend
 				|| contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractAmendReject) {
-			Button btnClone = new Button("Clone");
+			ConfirmButton btnClone = new ConfirmButton(StringConstants.Clone, StringConstants.CONFIRM_CLONE);
 			commodityInfoPanel.addHeaderComponents(btnClone);
 			btnClone.addStyleName("erp-btn erp-primary");
 			// Clone按钮的点击事件、
 			btnClone.addClickListener(e -> {
-				UI.getCurrent().addWindow(buildSaveMessageBox(resourceItem));
+				cloneResource(resourceItem);
+				NotificationUtil.success("Cloning success!");
 			});
 		}
 
@@ -3922,14 +3907,14 @@ public class ContractDetailMainView extends CustomComponent {
 			UI.getCurrent().addWindow(addShipPartyWindow);
 		});
 
-		Button commDel = new Button("Delete");
+		ConfirmButton commDel = new ConfirmButton(StringConstants.DELETE, StringConstants.CONFIRM_DELETE);
 		commDel.addStyleName("erp-btn erp-secondary");
 		// commoperation.addComponent(commDel);
 		// commoperation.setComponentAlignment(commDel,
 		// Alignment.MIDDLE_LEFT);
 		commodityInfoPanel.addHeaderComponents(commDel);
 		commDel.addClickListener(e -> {
-			UI.getCurrent().addWindow(buildDeleteMessageBox(resourceItem));
+			deleteContractResource(resourceItem);
 		});
 
 		if (contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractDraft
@@ -3994,39 +3979,8 @@ public class ContractDetailMainView extends CustomComponent {
 		refreshCommodity();
 	}
 
-	public MessageBox buildSaveMessageBox(Contractresource resourceItem) {
-		// 消息提示框
-		MessageBox box = new MessageBox();
-		box.setBtnConfirmIcon();
-		box.setInfo("Are you sure you want to clone the current resource？");
-		box.setYesBtnEvent(e -> {
-			cloneResource(resourceItem);
-			box.close();
-			NotificationUtil.success("Cloning success!");
-		});
-		box.setNoBtnEvent(e -> {
-			box.close();
-		});
-		return box;
-	}
-
 	public void refreshCommodity() {
 		buildResourceInfo();
-	}
-
-	public MessageBox buildDeleteMessageBox(Contractresource resourceItem) {
-		// 消息删除提示框
-		MessageBox box = new MessageBox();
-		box.setBtnDeleteIcon();
-		box.setInfo("Are you sure you want to delete？");
-		box.setYesBtnEvent(e -> {
-			box.close();
-			deleteContractResource(resourceItem);
-		});
-		box.setNoBtnEvent(e -> {
-			box.close();
-		});
-		return box;
 	}
 
 	// 资源删除前判断
@@ -4084,8 +4038,8 @@ public class ContractDetailMainView extends CustomComponent {
 		updateCounterPartyResource(resourceItem);
 		refreshCommodity();
 	}
-	
-	private void updateCounterPartyResource(Contractresource resourceItem){
+
+	private void updateCounterPartyResource(Contractresource resourceItem) {
 		if (resourceItem.getCounterpartyResource() != null) {
 			BigDecimal CTuseAmount = contractresourceService
 					.findCounterPartyAmnout(resourceItem.getCounterpartyResource());

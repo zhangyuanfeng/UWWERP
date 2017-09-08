@@ -26,11 +26,4 @@ public class ErpApplication {
 		ProcessEngine processEngine = ProcessEngines.getDefaultProcessEngine();
 	}
 
-	  
-	// @Override
-	// protected SpringApplicationBuilder configure(SpringApplicationBuilder
-	// builder) {
-	// return builder.sources(ErpApplication.class);
-	// }
-
 }
