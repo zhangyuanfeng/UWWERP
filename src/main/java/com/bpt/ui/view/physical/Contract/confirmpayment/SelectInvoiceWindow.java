@@ -159,6 +159,7 @@ public class SelectInvoiceWindow extends Window {
 		table.setColumnHeader("invoiceType", StringConstants.Invoice_Type);
 		table.setColumnHeader("counterParty", StringConstants.COUNTER_PARTY);
 		table.setColumnHeader("invoiceDetail", StringConstants.Invoice_Detail);
+		table.setColumnHeader("paymentRole", StringConstants.Payment_Role);
 		table.setColumnHeader("amount", StringConstants.Total_Amount);
 		table.setColumnHeader("balAmount", StringConstants.Bal_Amount);
 		table.setColumnHeader("currency", StringConstants.Currency);
@@ -168,12 +169,13 @@ public class SelectInvoiceWindow extends Window {
 		table.addContainerProperty("invoiceType", Label.class, null);
 		table.addContainerProperty("counterParty", Label.class, null);
 		table.addContainerProperty("invoiceDetail", Label.class, null);
+		table.addContainerProperty("paymentRole", Label.class, null);
 		table.addContainerProperty("balAmount", Label.class, null);
 		table.addContainerProperty("amount", Label.class, null);
 		table.addContainerProperty("currency", Label.class, null);
 		table.addContainerProperty("id", Label.class, null);
 
-		table.setVisibleColumns("select", "id","invoiceRef", "invoiceType", "counterParty", "invoiceDetail", "amount", "balAmount",
+		table.setVisibleColumns("select", "id","invoiceRef", "invoiceType", "counterParty", "invoiceDetail","paymentRole", "amount", "balAmount",
 				"currency");
 
 		mainLayout.addComponent(table);
@@ -272,9 +274,10 @@ public class SelectInvoiceWindow extends Window {
 
 			Label invoiceRef = new Label(contractInvoice.getInvoiceRef());
 			Label invoiceType = new Label(contractInvoice.getInvoiceType() == null ? null : contractInvoice.getInvoiceType().getName());
-
+			
 			Label invoiceDetail = new Label(contractInvoice.getDetail());
 			Label counterParty = new Label(contractInvoice.getCounterpartyId().getCompanyName());
+			Label paymentRole = new Label(contractInvoice.getPaymentRole().getName());
 			Label amount = new Label(NumberUtils.bigDecimalToString(contractInvoice.getAmount()));
 			BigDecimal payment = contractPaymentDetailService.findTotalAmountByContractInvoice(contractInvoice);
 			BigDecimal bal = contractInvoice.getAmount();
@@ -285,16 +288,17 @@ public class SelectInvoiceWindow extends Window {
 			Label currency = new Label(contractInvoice.getCurrency().getName());
 			Label id = new Label(contractInvoice.getId().toString());
 
-			Object[] linesTypical = new Object[9];
+			Object[] linesTypical = new Object[10];
 			linesTypical[0] = select;
 			linesTypical[1] = id;
 			linesTypical[2] = invoiceRef;
 			linesTypical[3] = invoiceType;
-			linesTypical[5] = invoiceDetail;
 			linesTypical[4] = counterParty;
-			linesTypical[6] = amount;
-			linesTypical[7] = balAmount;
-			linesTypical[8] = currency;
+			linesTypical[5] = invoiceDetail;
+			linesTypical[6] = paymentRole;
+			linesTypical[7] = amount;
+			linesTypical[8] = balAmount;
+			linesTypical[9] = currency;
 			table.addItem(linesTypical, new Integer(j));
 			j++;
 		}

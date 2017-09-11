@@ -52,7 +52,7 @@ public class PaymentSearchService {
 		}
 
 		sql += " LEFT JOIN contract as c on c.id = p.contract_id" + "	LEFT JOIN item as ri on ri.id = c.role_id"
-				+ "	LEFT JOIN company as cp on cp.id = c.counterparty_id"
+				+ "	LEFT JOIN company as cp on cp.id = p.counterparty"
 				+ "	LEFT JOIN company as sp on sp.id = c.ship_counterparty_id"
 				+ "	LEFT JOIN bank_account ba on ba.id = p.bank_account" + "	LEFT JOIN company b on b.id = ba.bank"
 				+ "	LEFT JOIN user as ru on ru.id = p.request_user"

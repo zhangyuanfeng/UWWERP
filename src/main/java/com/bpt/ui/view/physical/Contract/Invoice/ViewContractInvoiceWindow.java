@@ -74,6 +74,8 @@ public class ViewContractInvoiceWindow extends Window {
 	private Label percentageValue;
 	private Label createUserValue;
 	private Label updateUserValue;
+	
+	private Label needFDValue;
 
 	private VerticalLayout rightlayout;
 
@@ -183,6 +185,9 @@ public class ViewContractInvoiceWindow extends Window {
 				"paymentRole", "amount", "balAmount", "payAmount", "currency");
 
 		mainLayout.addComponent(table);
+		
+		needFDValue = new Label();
+		mainLayout.addComponent(needFDValue);
 
 		// 关联发票
 		GridLayout linkInvoiceGridLayout = new GridLayout(6, 1);
@@ -673,6 +678,9 @@ public class ViewContractInvoiceWindow extends Window {
 			AmountValue.setValue("");
 		}
 
+		if(contractInvoice.getNoNeedFd()!=null && contractInvoice.getNoNeedFd()==1){
+			needFDValue.setValue("This Invoice no need Freight Differential Cost or Laytime Cost.");
+		}
 		// 出口合同发票浏览界面提供出票功能
 		Contract contract = new Contract();
 		List<ContractInvoiceDetail> detailList = contractInvoiceDetailService.findByContractInvoice(contractInvoice);
