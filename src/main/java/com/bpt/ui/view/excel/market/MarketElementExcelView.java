@@ -26,6 +26,7 @@ import com.bpt.entity.User;
 import com.bpt.service.MarketElementTmpService;
 import com.bpt.service.PriceIndexService;
 import com.bpt.ui.view.BaseView;
+import com.bpt.ui.view.ExtendedBaseView;
 import com.bpt.ui.view.excel.ExcelView;
 import com.bpt.ui.view.excel.template.MarketElementFile;
 import com.bpt.ui.view.physical.Contract.loi.template.ExcelTemplate;
@@ -60,7 +61,7 @@ import com.vaadin.ui.VerticalLayout;
 @SuppressWarnings("serial")
 @UIScope
 @SpringView(name = MarketElementExcelView.MARKET_ELEMENT_EXCEL_VIEW)
-public class MarketElementExcelView extends CustomComponent implements BaseView {
+public class MarketElementExcelView extends ExtendedBaseView {
 
 	public final static String MARKET_ELEMENT_EXCEL_VIEW = "marketElementExcelView";
 
@@ -332,7 +333,11 @@ public class MarketElementExcelView extends CustomComponent implements BaseView 
 
 	@Override
 	public void enter(ViewChangeEvent event) {
-
+		if(isAccessible()){
+			init();
+		}else{
+			setCompositionRoot(new Label("You have no access to this view."));
+		}
 	}
 
 	@Override

@@ -7,6 +7,7 @@ import org.springframework.context.ApplicationContext;
 
 import com.bpt.entity.Item;
 import com.bpt.ui.view.BaseView;
+import com.bpt.ui.view.ExtendedBaseView;
 import com.bpt.ui.view.physical.PhysicalView;
 import com.bpt.ui.view.physical.confirmPreInsurance.ConfirmPreInsuranceView;
 import com.bpt.ui.view.physical.insurance.requestrespond.InsuranceSearch;
@@ -17,12 +18,13 @@ import com.vaadin.navigator.ViewChangeListener.ViewChangeEvent;
 import com.vaadin.server.FontAwesome;
 import com.vaadin.spring.annotation.SpringView;
 import com.vaadin.ui.CustomComponent;
+import com.vaadin.ui.Label;
 import com.vaadin.ui.TabSheet;
 import com.vaadin.ui.VerticalLayout;
 
 @SuppressWarnings("serial")
 @SpringView(name = InsuranceMainView.INSURANCEMAIN_VIEW)
-public class InsuranceMainView extends CustomComponent implements BaseView {
+public class InsuranceMainView extends ExtendedBaseView {
 
 	public final static String INSURANCEMAIN_VIEW = "insuranceMainView";
 
@@ -41,7 +43,11 @@ public class InsuranceMainView extends CustomComponent implements BaseView {
 
 	@Override
 	public void enter(ViewChangeEvent event) {
-		initData();
+		if(isAccessible()){
+			initData();
+		}else{
+			setCompositionRoot(new Label("You have no access to this view."));
+		}
 	}
 
 	@PostConstruct

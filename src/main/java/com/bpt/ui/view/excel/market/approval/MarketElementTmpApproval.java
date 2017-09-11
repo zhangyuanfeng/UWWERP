@@ -6,6 +6,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 
 import com.bpt.ui.view.BaseView;
+import com.bpt.ui.view.ExtendedBaseView;
 import com.bpt.ui.view.excel.ExcelView;
 import com.bpt.ui.view.excel.market.search.MarketElementTmpSearch;
 import com.vaadin.navigator.ViewChangeListener.ViewChangeEvent;
@@ -13,6 +14,7 @@ import com.vaadin.server.FontAwesome;
 import com.vaadin.spring.annotation.SpringView;
 import com.vaadin.spring.annotation.UIScope;
 import com.vaadin.ui.CustomComponent;
+import com.vaadin.ui.Label;
 import com.vaadin.ui.TabSheet;
 import com.vaadin.ui.VerticalLayout;
 import com.vaadin.ui.themes.Reindeer;
@@ -20,7 +22,7 @@ import com.vaadin.ui.themes.Reindeer;
 @SuppressWarnings("serial")
 @UIScope
 @SpringView(name = MarketElementTmpApproval.MARK_ETELEMENT_TMP_APPROVAL)
-public class MarketElementTmpApproval extends CustomComponent implements BaseView {
+public class MarketElementTmpApproval extends ExtendedBaseView {
 
 	public final static String MARK_ETELEMENT_TMP_APPROVAL = "marketElementTmpApproval";
 
@@ -68,7 +70,11 @@ public class MarketElementTmpApproval extends CustomComponent implements BaseVie
 
 	@Override
 	public void enter(ViewChangeEvent event) {
-		initData();
+		if(isAccessible()){
+			refresh();
+		}else{
+			setCompositionRoot(new Label("You have no access to this view."));
+		}
 	}
 
 	@Override

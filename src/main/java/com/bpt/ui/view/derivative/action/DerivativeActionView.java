@@ -17,6 +17,8 @@ import com.bpt.interfaces.derivative.FutureGroupBalanceInterface;
 import com.bpt.interfaces.derivative.FutureTransactionInterface;
 import com.bpt.interfaces.derivative.StockInterface;
 import com.bpt.interfaces.derivative.TransactionInterface;
+import com.bpt.interfaces.derivative.TrustDetailInterface;
+import com.bpt.interfaces.derivative.UpdateFutureGroupBalanceInterface;
 import com.bpt.service.ContractresourceService;
 import com.bpt.service.DerivativeBalanceService;
 import com.bpt.service.DerivativeStockBalanceService;
@@ -70,6 +72,10 @@ public class DerivativeActionView extends CustomComponent implements BaseView {
 	private ContractresourceService contractresourceService;
 	@Autowired
 	private MarketValueListinerInterface marketValueListinerInterface;
+	@Autowired
+	private TrustDetailInterface trustDetailInterface;
+	@Autowired
+	private UpdateFutureGroupBalanceInterface updateFutureGroupBalanceInterface;
 	
 	private final Logger logger = LoggerFactory.getLogger(DerivativeActionView.class);
 	
@@ -102,8 +108,31 @@ public class DerivativeActionView extends CustomComponent implements BaseView {
 			
 			Item directory = ItemEnum.getInstance().STOCK_FOLDER.getItem();
 			String path = directory.getDescription();
+				
+			logger.info("FutureGroupBalanceInterface...start");
+			updateFutureGroupBalanceInterface.readData(path);
+			logger.info("FutureGroupBalanceInterface...end");
 			
-			/*
+			logger.info("trustDetailInterface...start");
+			trustDetailInterface.readData(path);
+			logger.info("trustDetailInterface...end");
+				
+			logger.info("BalanceInterface...start");
+			balanceInterface.readData(path);
+			logger.info("BalanceInterface...end");
+			
+			logger.info("FutureTransactionInterface...start");
+			futureTransactionInterface.readData(path);
+			logger.info("FutureTransactionInterface...end");
+			
+			logger.info("FutureGroupBalanceInterface...start");
+			futureGroupBalanceInterface.readData(path);
+			logger.info("FutureGroupBalanceInterface...end");
+			
+			logger.info("DerivativeBalance...start");
+			derivativeBalanceService.dailyFutureBalance();
+			logger.info("DerivativeBalance...end");
+				
 			logger.info("StockInterface...start");
 			stockInterface.readData(path);
 			logger.info("StockInterface...end");
@@ -111,18 +140,10 @@ public class DerivativeActionView extends CustomComponent implements BaseView {
 			logger.info("TransactionInterface...start");
 			transactionInterface.readData(path);
 			logger.info("TransactionInterface...end");
-			
-			logger.info("BalanceInterface...start");
-			balanceInterface.readData(path);
-			logger.info("BalanceInterface...end");
-			
-			logger.info("FutureGroupBalanceInterface...start");
-			futureGroupBalanceInterface.readCSVData(path);
-			logger.info("FutureGroupBalanceInterface...end");
-			*/
-			
-			contractresourceService.resourceBalance();
-			
+		
+			logger.info("StockSetteface...start");
+			derivativeStockBalanceService.SetDerivativeStockBalance();
+			logger.info("StockSetteface...end");
 		});
 
 		setSizeFull();

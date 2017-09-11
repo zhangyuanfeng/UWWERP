@@ -609,6 +609,7 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 					ContractInvoiceDetail contractInvoiceDetail = contractInvoiceDetails.get(0);
 					ContractCost contractCost = contractInvoiceDetail.getContractCost();
 					ProcessDefinition processDefintition;
+					
 					if (contractInvoice.getInvoiceType().getId() == ItemConstants.ITEM_INVOICE_PROVISION) {
 						if(contractCost.getPaymentRole().getId()==ItemConstants.ITEM_PAYMENT_TT){
 							processDefintition = repositoryService.createProcessDefinitionQuery()
@@ -2336,7 +2337,6 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 			
 			ContractInvoice linkInvoice = contractInvoiceService.findByInvoiceRefAndStatus(invoiceRef.getValue(),ItemEnum.getInstance().INV_STATUS_Approved.getId(),ItemEnum.getInstance().getInstance().INV_STATUS_Completed.getId());
 			if (linkInvoice == null) 
-
 				continue;
 
 			int paymentRoleId = 0;
@@ -2352,7 +2352,8 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 				arAmount = arAmount.subtract(value);
 			}
 		}
-
+		System.out.println("AR:"+arAmount);
+		System.out.println("AP:"+apAmount);
 		amount = apAmount.subtract(arAmount).setScale(2, BigDecimal.ROUND_HALF_UP);
 		if (amount.compareTo(new BigDecimal("0")) >= 0) {
 			Item paymentRole = itemService.findById(ItemConstants.ITEM_PAYMENT_ROLE_CREDIT);

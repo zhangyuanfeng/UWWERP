@@ -55,21 +55,16 @@ public class FutureTransactionInterface {
 	private DerivativeTransactionService derivativeTransactionService;
 	
 	public void readData(String path) {
-		File dir = new File(path);
-		if (!dir.exists() || !dir.isDirectory()) {
-			throw new ERPException(path + " 非有效路径.");
-		}
-		
 		SimpleDateFormat format = new SimpleDateFormat("yyyyMMdd");
 		String date = format.format(new Date());
-				
+		File dir = new File(path+"\\"+date);
 		Map<String, DerivativeAccount> dirMap = new HashMap<>();
 		
 		// 获取路径下所有的 文件夹
 		dir.listFiles(new FileFilter() {
 			public boolean accept(File file) {
 				if (file.isDirectory()) {
-					File dirNext = new File(path + "\\" + file.getName() + "\\" + date);
+					File dirNext = new File(path + "\\" + date + "\\" + file.getName());
 					if  (!dirNext.exists() || !dirNext.isDirectory())
 						return false;
 					
@@ -77,7 +72,7 @@ public class FutureTransactionInterface {
 					if (account == null)
 						return false;
 					
-					dirMap.put(file.getName() + "\\" + date, account);
+					dirMap.put(date + "\\" + file.getName(), account);
 					return true;
 				}
 				return false;
@@ -256,14 +251,12 @@ public class FutureTransactionInterface {
 				SimpleDateFormat dateFormat = new SimpleDateFormat("yyyy-MM-dd");
 				SimpleDateFormat toDate = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
 				
-				if(tmp.getFormatTime().startsWith("0")||tmp.getFormatTime().startsWith("10")||tmp.getFormatTime().startsWith("11")
-						||tmp.getFormatTime().startsWith("12")||tmp.getFormatTime().startsWith("13")||tmp.getFormatTime().startsWith("14")
-						||tmp.getFormatTime().startsWith("15")){
-					tmp.setTradeDate(
-						toDate.parse(dateFormat.format(new Date()) + " " + tmp.getFormatTime(), new ParsePosition(0)));
-				}else{
+				if(tmp.getFormatTime().startsWith("21")||tmp.getFormatTime().startsWith("22")||tmp.getFormatTime().startsWith("23")){
 					tmp.setTradeDate(
 							toDate.parse(dateFormat.format(new Date(new Date().getTime()-24*3600000)) + " " + tmp.getFormatTime(), new ParsePosition(0)));
+				}else{
+					tmp.setTradeDate(
+							toDate.parse(dateFormat.format(new Date()) + " " + tmp.getFormatTime(), new ParsePosition(0)));
 				}
 				
 				if (tmp.getProduct() != null)

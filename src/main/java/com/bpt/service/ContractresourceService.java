@@ -23,6 +23,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.util.ObjectUtils;
 
 import com.bpt.entity.Commodity;
+import com.bpt.entity.CompanyTeam;
 import com.bpt.entity.Contract;
 import com.bpt.entity.ContractResourcePrice;
 import com.bpt.entity.ContractResourcePriceForcast;
@@ -37,7 +38,10 @@ import com.bpt.entity.PriceComponentDetail;
 import com.bpt.entity.PriceIndex;
 import com.bpt.entity.ResourceComponent;
 import com.bpt.entity.ResourcePriceQp;
+import com.bpt.entity.User;
+import com.bpt.entity.UserMemeber;
 import com.bpt.repository.BillLadingRepository;
+import com.bpt.repository.CompanyTeamRepository;
 import com.bpt.repository.ContractResourcePriceForcastRepository;
 import com.bpt.repository.ContractResourcePriceRepository;
 import com.bpt.repository.ContractStatusRepository;
@@ -47,11 +51,14 @@ import com.bpt.repository.PriceComponentDetailRepository;
 import com.bpt.repository.PriceIndexRepository;
 import com.bpt.repository.ResourceComponentRepository;
 import com.bpt.repository.ResourcePriceQpRepository;
+import com.bpt.repository.UserMemeberRepository;
 import com.bpt.util.Condition;
 import com.bpt.util.NumberUtils;
 import com.bpt.util.StringUtils;
 import com.bpt.util.calculate.ExpressionCalculateService;
 import com.constant.ItemConstants;
+import com.constant.ItemEnum;
+import com.constant.StringConstants;
 import com.vaadin.ui.Label;
 
 import fr.expression4j.basic.MathematicalElement;
@@ -85,7 +92,10 @@ public class ContractresourceService {
 	private ContractShipmentEventService contractShipmentEventService;
 	
 	@Autowired
-	ResourcePriceQpRepository resourcePriceQpRepository;
+	private ResourcePriceQpRepository resourcePriceQpRepository;
+	
+	@Autowired
+	private UserMemeberRepository userMemberRepository;
 
 	@Autowired
 	private ItemRepository itemService;
@@ -137,12 +147,23 @@ public class ContractresourceService {
 		return contractresourceRepository.findCounterPartyResource(Role, commodity);
 	}
 
-	public List<Contractresource> findActiveCounterPartyResource(Item Role, Commodity commodity) {
+	public List<Contractresource> findActiveCounterPartyResource(Item Role, Commodity commodity, User user) {
 
 		List<ContractStatus> activeStatusList = new ArrayList<>();
 		activeStatusList.addAll(contractStatusRepository.findByActiveResourceFlag("1"));
 		activeStatusList.addAll(contractStatusRepository.findByActiveResourceFlag("2"));
-		return contractresourceRepository.findActiveCounterPartyResource(Role, commodity, activeStatusList);
+		List<Contractresource> resultList = new Vector();
+		List<Contractresource> resoucreList = contractresourceRepository.findActiveCounterPartyResource(Role, commodity, activeStatusList);
+		for(Contractresource resourceItem:resoucreList){
+			CompanyTeam profitTeam = resourceItem.getContract().getProfitCenter();
+			CompanyTeam operateTeam = resourceItem.getContract().getCostCenter();
+			UserMemeber profitMember = userMemberRepository.findByUserAndTeam(user,profitTeam);
+			UserMemeber operateMember = userMemberRepository.findByUserAndTeam(user,operateTeam);
+			if(profitMember!=null||operateMember!=null){
+				resultList.add(resourceItem);
+			}
+		}
+		return resultList;
 	}
 
 	public BigDecimal findCounterPartyAmnout(Contractresource contractresource) {
@@ -271,6 +292,11 @@ public class ContractresourceService {
 		List<Contractresource> contractResourceList = contractresourceRepository.findActiveResource(activeStatusList);
 		
 		for(Contractresource resource:contractResourceList){
+			/*
+			if(resource.getId()!=386){
+				continue;
+			}
+			*/
 			ContractResourcePriceForcast priceForcast = contractResourcePriceForcastRepository.findByContractresource(resource);
 			if(priceForcast==null){
 				priceForcast = new ContractResourcePriceForcast();
@@ -385,18 +411,39 @@ public class ContractresourceService {
 									priceForcast.setQpEnd(endDay);
 								}
 							}
+							priceForcast.setHasQP(1);
+						}else{
+							priceForcast.setHasQP(0);
 						}
 					}
-			}
-				if(priceForcast.getQpEventDate()==null||priceForcast.getQpEnd().before(new Date())){
+				}
+				if(priceForcast.getQpEventDate()==null||priceForcast.getQpEnd().after(new Date())||priceForcast.getFinalPrice().equals(new BigDecimal("0"))){
 					totalValue = new BigDecimal("0");
 					priceValue = new BigDecimal("0");
-					countMKTPrice(resource,"Contract Value",49);
+					
+					List<ContractShipmentEvent> loadevent = 
+							contractShipmentEventService.findByContractresourceAndEventId(resource, ItemEnum.getInstance().CONTRACT_EVENT_LOAD_QUALITY.getItem());
+					if(loadevent.size()>0){
+						countMKTPrice(resource,"|Load|",49);
+					}
+					if(priceValue.compareTo(new BigDecimal("10"))<0){
+						countMKTPrice(resource,"Contract Value",49);
+					}
 					priceForcast.setProPrice(totalValue);
 					priceForcast.setProUnitPrice(priceValue);
 					totalValue = new BigDecimal("0");
 					priceValue = new BigDecimal("0");
-					countMKTPrice(resource,"Contract Value",50);
+					List<ContractShipmentEvent> disportevent = 
+							contractShipmentEventService.findByContractresourceAndEventId(resource, ItemEnum.getInstance().CONTRACT_EVENT_DISPORT_QUALITY.getItem());;
+					if(disportevent.size()>0){
+						countMKTPrice(resource,"|Disport|",50);
+					}
+					if(loadevent.size()>0 && priceValue.compareTo(new BigDecimal("10"))<0){
+						countMKTPrice(resource,"|Load|",50);
+					}
+					if(priceValue.compareTo(new BigDecimal("10"))<0){
+						countMKTPrice(resource,"Contract Value",50);
+					}
 					priceForcast.setFinalPrice(totalValue);
 					priceForcast.setFinalUnitPrice(priceValue);
 				}
@@ -619,10 +666,10 @@ public class ContractresourceService {
 						if (uomType.length() == 4) {
 							PriceIndex unitFeIndex = priceIndexRepository.findByComponentCode("Fe");
 							ResourceComponent unitFeComponent = null;
-							if (unitIndex != null)
+							if (unitFeIndex != null)
 								unitFeComponent = resourceComponentService
 										.findByContractresourceAndComponentNameAndPriceComponent(
-												crPrice.getContractResource(), unitComponent.getComponentValueStage(), unitIndex);
+												crPrice.getContractResource(), unitComponent.getComponentValueStage(), unitFeIndex);
 							if (unitFeComponent != null && unitFeComponent.getValue() != null) {
 								unit = unitFeComponent.getValue();
 							}

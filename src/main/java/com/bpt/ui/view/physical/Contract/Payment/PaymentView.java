@@ -7,6 +7,7 @@ import org.springframework.context.ApplicationContext;
 
 import com.bpt.entity.Item;
 import com.bpt.ui.view.BaseView;
+import com.bpt.ui.view.ExtendedBaseView;
 import com.bpt.ui.view.physical.PhysicalView;
 import com.bpt.ui.view.physical.Contract.Payment.search.PaymentSearch;
 import com.constant.ItemConstants;
@@ -16,13 +17,14 @@ import com.vaadin.server.FontAwesome;
 import com.vaadin.spring.annotation.SpringView;
 import com.vaadin.spring.annotation.UIScope;
 import com.vaadin.ui.CustomComponent;
+import com.vaadin.ui.Label;
 import com.vaadin.ui.TabSheet;
 import com.vaadin.ui.VerticalLayout;
 
 @SuppressWarnings("serial")
 @UIScope
 @SpringView(name = PaymentView.PAYMENT_VIEW)
-public class PaymentView extends CustomComponent implements BaseView, PaymentRefresh {
+public class PaymentView extends ExtendedBaseView implements PaymentRefresh {
 
 	public final static String PAYMENT_VIEW = "PaymentView";
 
@@ -85,7 +87,11 @@ public class PaymentView extends CustomComponent implements BaseView, PaymentRef
 
 	@Override
 	public void refresh() {
-		initData();
+		if(isAccessible()){
+			refresh();
+		}else{
+			setCompositionRoot(new Label("You have no access to this view."));
+		}
 	}
 
 	@Override

@@ -244,11 +244,11 @@ public class LongTermContractAddView extends CustomComponent implements BaseView
 		traderBox.setItemCaptionPropertyId("userid");
 		
 		// 业务部门
-		Label intBuLabel = new Label(StringConstants.Int_BU);
+		Label intBuLabel = new Label(StringConstants.ProfitCenter);
 		intBuLabel.addStyleName("erp-form-label");
 		intBuBox = new ComboBox();
 		intBuBox.setRequired(true);
-		intBuBox.setRequiredError("Int. BU can not be null.");
+		intBuBox.setRequiredError("Profit center can not be null.");
 		intBuBox.addStyleName("erp-form-control");
 		intBuContainer = new BeanItemContainer<CompanyTeam>(CompanyTeam.class);
 		intBuBox.setContainerDataSource(intBuContainer);
@@ -258,7 +258,7 @@ public class LongTermContractAddView extends CustomComponent implements BaseView
 			traderBox.select(TraderValueList.get(0));
 			
 			intBuContainer.removeAllItems();
-			List<CompanyTeam> teamList = userMemberService.findTeamByUserAndDepartmentName(TraderValueList.get(0), "Operation Department");
+			List<CompanyTeam> teamList = userMemberService.findTeamByUserAndDepartmentName(TraderValueList.get(0), "Business Department");
 			
 			if (!ObjectUtils.isEmpty(teamList)) {
 				intBuContainer.addAll(teamList);
@@ -295,7 +295,7 @@ public class LongTermContractAddView extends CustomComponent implements BaseView
 			} else {
 				User user = (User) e.getProperty().getValue();
 
-				List<CompanyTeam> teamList = userMemberService.findTeamByUserAndDepartmentName(user, "Operation Department");
+				List<CompanyTeam> teamList = userMemberService.findTeamByUserAndDepartmentName(user, "Business Department");
 
 				intBuContainer.removeAllItems();
 				intBuContainer.addAll(teamList);

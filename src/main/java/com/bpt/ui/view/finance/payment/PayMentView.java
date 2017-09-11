@@ -21,7 +21,6 @@ import com.vaadin.ui.VerticalLayout;
 @UIScope
 @SpringView(name = PayMentView.PAYMENT_VIEW)
 public class PayMentView extends CustomComponent implements BaseView {
-
 	public final static String PAYMENT_VIEW = "payMentView";
 
 	@Autowired

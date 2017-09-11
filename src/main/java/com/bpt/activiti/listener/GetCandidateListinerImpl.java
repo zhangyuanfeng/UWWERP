@@ -24,6 +24,7 @@ import com.bpt.entity.Item;
 import com.bpt.entity.ItemGroup;
 import com.bpt.entity.LcResourceMapping;
 import com.bpt.entity.Letterofcredit;
+import com.bpt.entity.LongTermContract;
 import com.bpt.service.CompanyDepartmentService;
 import com.bpt.service.CompanyService;
 import com.bpt.service.CompanyTeamService;
@@ -34,6 +35,7 @@ import com.bpt.service.ContractPaymentService;
 import com.bpt.service.ContractService;
 import com.bpt.service.LCResourceService;
 import com.bpt.service.LCService;
+import com.bpt.service.LongTermContractService;
 import com.bpt.service.ScheduleServoce;
 import com.bpt.util.NumberUtils;
 import com.constant.ItemConstants;
@@ -77,6 +79,10 @@ public class GetCandidateListinerImpl implements TaskListener {
 	@Autowired
 	public ContractService contractService;
 	
+	@Autowired
+	public LongTermContractService longTermContractService;
+
+	
 	private final Logger logger = LoggerFactory.getLogger(GetCandidateListinerImpl.class);
 
 	private FixedValue department;
@@ -95,6 +101,14 @@ public class GetCandidateListinerImpl implements TaskListener {
 		
 		CompanyTeam departmentValue = new CompanyTeam();
 		
+    	if(costType.equals("LongTermContract")){
+    		
+    		LongTermContract contract = longTermContractService.findById(NumberUtils.parseInt(costId));
+	        if(contract !=null){
+	        	departmentValue = contract.getIntBu();
+	        }
+    	}
+    	
     	if(costType.equals("Contract")){
     		
     		Contract contract = contractService.findById(NumberUtils.parseInt(costId));

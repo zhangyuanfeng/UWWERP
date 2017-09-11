@@ -10,14 +10,18 @@ import org.springframework.stereotype.Repository;
 
 import com.bpt.entity.DerivativeAccount;
 import com.bpt.entity.DerivativeStockBalance;
+import com.bpt.entity.DerivativeTrust;
 import com.bpt.entity.DerivativeTrustDetail;
 
 @Repository
 public interface DerivativeTrustDetailRepository extends CrudRepository<DerivativeTrustDetail, Integer> {
 
 	
-	@Query(value="SELECT * FROM derivative_trust_detail p where p.trust_id = ?1 order by trade_date desc limit 1", nativeQuery = true)
+	@Query(value="SELECT * FROM derivative_trust_detail p where p.trust_id = ?1 and p.trust_total_amount is not null order by trade_date desc limit 1", nativeQuery = true)
 	public DerivativeTrustDetail findLastTradeDateByTrust(Integer account);
+	
+	@Query(value="SELECT * FROM derivative_trust_detail p where p.trust_id = ?1 and p.leverage is not null order by trade_date desc limit 1", nativeQuery = true)
+	public DerivativeTrustDetail findLastTradeDateLeverageByTrust(Integer account);
 	
 	@Query(value="SELECT SUM(manage_fee) FROM derivative_trust_detail p where p.trust_id = ?1", nativeQuery = true)
 	public BigDecimal findSumManageFeeByTrust(Integer account);
@@ -29,4 +33,8 @@ public interface DerivativeTrustDetailRepository extends CrudRepository<Derivati
 	public BigDecimal findSumOutsourcingFeeByTrust(Integer account);
 	
 	public List<DerivativeTrustDetail> findByTradeDate(Date tradeDate);
+	
+	public List<DerivativeTrustDetail> findByDerivativeTrust(DerivativeTrust derivativeTrust);
+	
+	public DerivativeTrustDetail findByTradeDateAndDerivativeTrust (Date tradeDate, DerivativeTrust derivativeTrust);
 }

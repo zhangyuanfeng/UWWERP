@@ -33,6 +33,10 @@ public class DerivativeTrustService {
 		return derivativeTrustRepository.findById(id);
 	}
 	
+	public List<DerivativeTrust> findAll() {
+		return derivativeTrustRepository.findAll();
+	}
+	
 	public DerivativeTrust save(DerivativeTrust derivativeTrust) {
 		return derivativeTrustRepository.save(derivativeTrust);
 	}
@@ -43,5 +47,9 @@ public class DerivativeTrustService {
 	
 	public DerivativeTrust findByDerivativeAccount(DerivativeAccount account){
 		return derivativeTrustRepository.findByDerivativeAccount(account);
+	}
+	
+	public DerivativeTrust findByTrustCode(String trustCode){
+		return derivativeTrustRepository.findByTrustCode(trustCode);
 	}
 }

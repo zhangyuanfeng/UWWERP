@@ -5,6 +5,8 @@ import com.bpt.ui.view.report.BalancePaymentSummary.BalancePaymentSummaryView;
 import com.bpt.ui.view.report.Inventory.InventoryView;
 import com.bpt.ui.view.report.InvoiceExport.InvoiceImportView;
 import com.bpt.ui.view.report.InvoiceImport.InvoiceExportView;
+import com.bpt.ui.view.report.LCforcast.ExportLCForecastView;
+import com.bpt.ui.view.report.LCforcast.ImportLCForecastView;
 import com.bpt.ui.view.report.Offer.OfferView;
 import com.bpt.ui.view.report.Operation.OperationView;
 import com.bpt.ui.view.report.OutstandingPayment.OutstandingExportPaymentView;
@@ -35,7 +37,9 @@ public enum ReportType {
 	Invoice_Import_VIEW("Invoice_Import", InvoiceImportView.InvoiceImport_VIEW, "Invoice Report-Import"),
 	Invoice_Export_VIEW("Invoice_Export", InvoiceExportView.InvoiceExport_VIEW, "Invoice Report-Export"),
 	Outstanding_Import_VIEW("Outstanding_Import", OutstandingImportPaymentView.OUTIMPORTPAYMENT_VIEW, "Outstadning Payment Report-Import"),
-	Outstanding_Export_VIEW("Outstanding_Export", OutstandingExportPaymentView.OUTEXPORTPAYMENT_VIEW, "Outstadning Payment Report-Export");
+	Outstanding_Export_VIEW("Outstanding_Export", OutstandingExportPaymentView.OUTEXPORTPAYMENT_VIEW, "Outstadning Payment Report-Export"),
+	ImportLCForecast_VIEW("LCForecast_Import", ImportLCForecastView.ImportLCForecastView_VIEW, "LC Forecast Report-Import"),
+	ExportLCForecast_VIEW("LCForecast_Export", ExportLCForecastView.ExportLCForecastView_VIEW, "LC Forecast Report-Export");
 	/**
 	 * 模块
 	 */

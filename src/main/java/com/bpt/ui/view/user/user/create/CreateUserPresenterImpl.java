@@ -13,6 +13,7 @@ import com.bpt.entity.UserMemeber;
 import com.bpt.service.ItemGroupService;
 import com.bpt.service.ItemService;
 import com.bpt.service.UserMemeberService;
+import com.bpt.service.UserMenuAccessService;
 import com.bpt.service.UserService;
 import com.constant.StringConstants;
 
@@ -31,6 +32,8 @@ public class CreateUserPresenterImpl implements CreateUserPresenter {
 	private ItemGroupService itemGroupService;
 	@Autowired
 	private ItemService itemService;
+	@Autowired
+	private UserMenuAccessService userMenuAccessService;
 
 	public CreateUserPresenterImpl(CreateUserWindow view) {
 		this.view = view;
@@ -46,8 +49,9 @@ public class CreateUserPresenterImpl implements CreateUserPresenter {
 	@Override
 	public void submit(List<UserMemeber> userMemebers) {
 		if (userService.findByUserid(user.getUserid()) == null) {
-			userService.save(user);
+			user = userService.save(user);
 			userMemeberService.save(userMemebers);
+			userMenuAccessService.grantBasicAccess(user);
 			view.submitAfter();
 		} else {
 			view.showInfo(StringConstants.USER_ACCOUNT_ALREADY_EXISTS);

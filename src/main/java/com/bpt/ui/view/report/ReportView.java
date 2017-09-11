@@ -23,7 +23,7 @@ public class ReportView extends CustomComponent implements BaseView{
 
 		// 主布局
 		VerticalLayout mainLayout = new VerticalLayout();
-		mainLayout.addStyleName("erp-box-block ");
+		mainLayout.addStyleName("erp-box-block v-scrollable");
 		mainLayout.setSizeFull();
 		setCompositionRoot(mainLayout);
 
