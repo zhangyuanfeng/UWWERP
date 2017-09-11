@@ -56,6 +56,7 @@ import com.bpt.util.ObjectUtils;
 import com.bpt.util.StringUtils;
 import com.constant.ContractStatusEnum;
 import com.constant.ItemConstants;
+import com.constant.ItemEnum;
 import com.constant.StringConstants;
 import com.vaadin.data.Validator.InvalidValueException;
 import com.vaadin.data.util.BeanItemContainer;
@@ -589,7 +590,8 @@ public class LongTermContractDetailView extends CustomComponent {
 		counterpartyBox.setRequired(true);
 		counterpartyBox.setRequiredError("Long Term Contract Counterparty can not be null.");
 		counterpartyBox.addStyleName("erp-form-control");
-		List<Company> counterpartyList = companyService.findByCompanyTypeId(ItemConstants.ITEM_TRADER);
+		List<Company> counterpartyList = 
+				companyService.findByCompanyTypeId(ItemEnum.getInstance().COMPANY_TYPE_COMMERCIAL_TRADER.getId());
 		BeanItemContainer<Company> counterpartyContainer = new BeanItemContainer<Company>(Company.class);
 		counterpartyContainer.addAll(counterpartyList);
 		counterpartyBox.setContainerDataSource(counterpartyContainer);
@@ -614,7 +616,8 @@ public class LongTermContractDetailView extends CustomComponent {
 		brokerBox.setRequired(true);
 		brokerBox.setRequiredError("Long Term Contract Broker can not be null.");
 		brokerBox.addStyleName("erp-form-control");
-		List<Company> brokerList = companyService.findByCompanyTypeId(ItemConstants.ITEM_BROKER);
+		List<Company> brokerList = 
+				companyService.findByCompanyTypeId(ItemEnum.getInstance().COMPANY_TYPE_TRADE_BROKER.getId());
 		BeanItemContainer<Company> brokerContainer = new BeanItemContainer<Company>(Company.class);
 		brokerContainer.addAll(brokerList);
 		brokerBox.setContainerDataSource(brokerContainer);
@@ -639,7 +642,8 @@ public class LongTermContractDetailView extends CustomComponent {
 		regardAsBox.setRequired(true);
 		regardAsBox.setRequiredError("Long Term Contract Regard As can not be null.");
 		regardAsBox.addStyleName("erp-form-control");
-		List<Company> regardAsList = companyService.findByCompanyTypeId(ItemConstants.ITEM_CHINESE_COMPANY);
+		List<Company> regardAsList = 
+				companyService.findByCompanyTypeId(ItemEnum.getInstance().COMPANY_TYPE_CHINESE.getId());
 		BeanItemContainer<Company> regardAsContainer = new BeanItemContainer<Company>(Company.class);
 		regardAsContainer.addAll(regardAsList);
 		regardAsBox.setContainerDataSource(regardAsContainer);

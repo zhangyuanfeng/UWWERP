@@ -10,10 +10,9 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
-import com.bpt.util.NotificationUtil;
-import com.bpt.util.NumberUtils;
 
 import javax.annotation.PostConstruct;
+
 import org.activiti.engine.FormService;
 import org.activiti.engine.RepositoryService;
 import org.activiti.engine.RuntimeService;
@@ -60,8 +59,10 @@ import com.bpt.ui.view.physical.intention.IntentionView;
 import com.bpt.util.ERPPanel;
 import com.bpt.util.FormatUtil;
 import com.bpt.util.FtpFileReceiver;
-import com.bpt.util.StringUtils;
+import com.bpt.util.NotificationUtil;
+import com.bpt.util.NumberUtils;
 import com.constant.ItemConstants;
+import com.constant.ItemEnum;
 import com.constant.StringConstants;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.server.FileDownloader;
@@ -69,9 +70,6 @@ import com.vaadin.server.FontAwesome;
 import com.vaadin.server.StreamResource;
 import com.vaadin.server.VaadinSession;
 import com.vaadin.ui.AbstractSelect.ItemCaptionMode;
-import com.vaadin.ui.Table.ColumnGenerator;
-import com.vaadin.ui.Upload.SucceededEvent;
-import com.vaadin.ui.Upload.SucceededListener;
 import com.vaadin.ui.Button;
 import com.vaadin.ui.ComboBox;
 import com.vaadin.ui.CustomComponent;
@@ -81,9 +79,12 @@ import com.vaadin.ui.HorizontalLayout;
 import com.vaadin.ui.Label;
 import com.vaadin.ui.OptionGroup;
 import com.vaadin.ui.Table;
+import com.vaadin.ui.Table.ColumnGenerator;
 import com.vaadin.ui.TextField;
 import com.vaadin.ui.UI;
 import com.vaadin.ui.Upload;
+import com.vaadin.ui.Upload.SucceededEvent;
+import com.vaadin.ui.Upload.SucceededListener;
 import com.vaadin.ui.VerticalLayout;
 
 @Component
@@ -495,7 +496,8 @@ public class IntentionDetailView extends CustomComponent {
 		counterpartyBox.addStyleName("erp-form-control");
 		counterpartyBox.setRequired(true);
 		counterpartyBox.setRequiredError("Offer Counterparty can not be null.");
-		List<Company> CounterpartyValueList = companyService.findActiveByCompanyTypeId(10);
+		List<Company> CounterpartyValueList = 
+				companyService.findByCompanyTypeId(ItemEnum.getInstance().COMPANY_TYPE_COMMERCIAL_TRADER.getId());
 		BeanItemContainer<Company> CounterpartyValueContainer = new BeanItemContainer<Company>(Company.class);
 		CounterpartyValueContainer.addAll(CounterpartyValueList);
 		counterpartyBox.setContainerDataSource(CounterpartyValueContainer);
@@ -587,7 +589,8 @@ public class IntentionDetailView extends CustomComponent {
 		infoGrid.addComponent(brokerLabel, 0, 3);
 		brokerBox = new ComboBox();
 		brokerBox.addStyleName("erp-form-control");
-		List<Company> BrokerValueList = companyService.findActiveByCompanyTypeId(19);
+		List<Company> BrokerValueList = 
+				companyService.findByCompanyTypeId(ItemEnum.getInstance().COMPANY_TYPE_TRADE_BROKER.getId());
 		BeanItemContainer<Company> BrokerValueContainer = new BeanItemContainer<Company>(Company.class);
 		BrokerValueContainer.addAll(BrokerValueList);
 		brokerBox.setContainerDataSource(BrokerValueContainer);
