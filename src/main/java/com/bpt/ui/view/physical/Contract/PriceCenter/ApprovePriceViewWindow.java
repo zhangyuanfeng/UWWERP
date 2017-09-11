@@ -208,7 +208,7 @@ public class ApprovePriceViewWindow extends Window {
 
 		counterPartyValue = new ComboBox();
 		counterPartyValue.setRequired(true);
-		List<Company> counterPartyList = companyService.findActiveAll();
+		List<Company> counterPartyList = companyService.findActiveExcludeChinese();
 		BeanItemContainer<Company> counterPartyContainer = new BeanItemContainer<Company>(Company.class);
 		counterPartyContainer.addAll(counterPartyList);
 		counterPartyValue.setContainerDataSource(counterPartyContainer);

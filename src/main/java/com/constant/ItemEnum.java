@@ -114,6 +114,7 @@ public class ItemEnum {
     public Content COMPANY_TYPE_CHINESE = new Content("Chinese Company", "Company Type");
     public Content COMPANY_TYPE_TRADE_BROKER = new Content("Trade Broker", "Company Type");
     public Content COMPANY_TYPE_INSURANCE = new Content("Insurance", "Company Type");
+    public Content COMPANY_TYPE_PORT_AGENCY = new Content("Port Agency", "Company Type");
  
     // Contract Payment Term
     public Content CONTRACT_PAYMENT_TERM_TT = new Content("TT", "Contract Payment Term");

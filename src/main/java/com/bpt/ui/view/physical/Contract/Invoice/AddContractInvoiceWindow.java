@@ -245,7 +245,7 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 
 		addCost.addClickListener(e -> {
 			AddContractInvoiceDetailWindow addContractInvoiceDetailWindow = new AddContractInvoiceDetailWindow(context,
-					this, companyService.findActiveAll());
+					this, companyService.findActiveExcludeChinese());
 			addContractInvoiceDetailWindow.initData((Company) CounterpartyValue.getValue(), contract,
 					InvoiceDetailList);
 			UI.getCurrent().addWindow(addContractInvoiceDetailWindow);
@@ -1117,7 +1117,7 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 
 		Label CounterParty = new Label(StringConstants.COUNTER_PARTY);
 		CounterpartyValue = new ComboBox();
-		List<Company> CounterpartyValueList = companyService.findActiveAll();
+		List<Company> CounterpartyValueList = companyService.findActiveExcludeChinese();
 		BeanItemContainer<Company> CounterpartyValueContainer = new BeanItemContainer<Company>(Company.class);
 		CounterpartyValueContainer.addAll(CounterpartyValueList);
 		CounterpartyValue.setContainerDataSource(CounterpartyValueContainer);

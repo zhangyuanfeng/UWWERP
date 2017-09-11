@@ -49,6 +49,7 @@ import com.bpt.util.NotificationUtil;
 import com.bpt.util.NumberUtils;
 import com.bpt.util.StringUtils;
 import com.constant.ItemConstants;
+import com.constant.ItemEnum;
 import com.constant.LCStatus;
 import com.constant.StringConstants;
 import com.vaadin.data.Validator.InvalidValueException;
@@ -357,7 +358,8 @@ public class AddLCWindow extends Window implements AddLC {
 		AdvisingBankValue.addStyleName("erp-form-control");
 		AdvisingBankValue.setRequired(true);
 		AdvisingBankValue.setRequiredError("Advising Bank can not be null.");
-		List<Company> AdvisingBankValueList = companyService.findByCompanyTypeId(ItemConstants.ITEM_BANK);
+		List<Company> AdvisingBankValueList = 
+				companyService.findByCompanyTypeId(ItemEnum.getInstance().COMPANY_TYPE_BANK.getId());
 		BeanItemContainer<Company> AdvisingBankValueContainer = new BeanItemContainer<Company>(Company.class);
 		AdvisingBankValueContainer.addAll(AdvisingBankValueList);
 		AdvisingBankValue.setContainerDataSource(AdvisingBankValueContainer);
@@ -390,7 +392,8 @@ public class AddLCWindow extends Window implements AddLC {
 		NegotiatingBank.addStyleName("erp-form-label");
 		NegotiatingBankValue = new ComboBox();
 		NegotiatingBankValue.addStyleName("erp-form-control");
-		List<Company> NegotiatingBankValueList = companyService.findByCompanyTypeId(ItemConstants.ITEM_BANK);
+		List<Company> NegotiatingBankValueList = 
+				companyService.findByCompanyTypeId(ItemEnum.getInstance().COMPANY_TYPE_BANK.getId());
 		BeanItemContainer<Company> NegotiatingBankValueContainer = new BeanItemContainer<Company>(Company.class);
 		NegotiatingBankValueContainer.addAll(NegotiatingBankValueList);
 		NegotiatingBankValue.setContainerDataSource(NegotiatingBankValueContainer);
@@ -966,7 +969,8 @@ public class AddLCWindow extends Window implements AddLC {
 		IssuingBankValue = new ComboBox();
 		IssuingBankValue.setEnabled(false);
 		IssuingBankValue.addStyleName("erp-form-control");
-		List<Company> IssuingBankValueList = companyService.findByCompanyTypeId(34);
+		List<Company> IssuingBankValueList = 
+				companyService.findByCompanyTypeId(ItemEnum.getInstance().COMPANY_TYPE_BANK.getId());
 		BeanItemContainer<Company> IssuingBankValueContainer = new BeanItemContainer<Company>(Company.class);
 		IssuingBankValueContainer.addAll(IssuingBankValueList);
 		IssuingBankValue.setContainerDataSource(IssuingBankValueContainer);
@@ -1036,7 +1040,8 @@ public class AddLCWindow extends Window implements AddLC {
 			if (ImportedValue.getValue() != null) {
 				Company PSU = companyService.findByCode("PSU");
 
-				List<Company> companyList = companyService.findByCompanyTypeId(ItemConstants.ITEM_COMMERCIAL_TRADER);
+				List<Company> companyList = 
+						companyService.findByCompanyTypeId(ItemEnum.getInstance().COMPANY_TYPE_COMMERCIAL_TRADER.getId());
 				companyList.remove(PSU);
 
 				if (StringUtils.equals((String) ImportedValue.getValue(), "Import")) {
