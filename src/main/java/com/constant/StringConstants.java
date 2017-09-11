@@ -4,6 +4,12 @@ import java.io.File;
 
 public class StringConstants {
 
+	public static final String SUBJECT = "Subject";
+	public static final String CONTENT = "Content";
+	public static final String SERVER = "Server";
+	public static final String RECEIVERS = "Receivers";
+	public static final String EMAIL_ADDRESSES = "Email Addresses";
+	public static final String EMAIL_ADDRESSES_INPUT_PROMPT = "Email Addresses (Please separate the semicolons )";
 	// 结算
 
 	public static final String NORMAL = "Normal";
@@ -1386,6 +1392,8 @@ public class StringConstants {
 	public static final String Operation_Report = "Operation Report";
 	public static final String Set_the_State = "Set the State filter to 'Processed'";
 	public static final String Report = "Report";
+	public static final String MESSAGE = "Message";
+	public static final String MESSAGE_EMAIL = "Email";
 	public static final String Start = "start";
 	public static final String Task_Candidate = "Task Candidate";
 	// loginPage
@@ -1570,8 +1578,7 @@ public class StringConstants {
 
 	public static final String Load_Quality_Event = "Loading Quality";
 	public static final String Disport_Quality_Event = "Disport Results";
-	
-	public static final String Refresh = "Refresh";
 
+	public static final String Refresh = "Refresh";
 
 }
