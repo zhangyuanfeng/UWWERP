@@ -157,6 +157,10 @@ public class LCService {
 		if (request.getCommodity() != null) {
 			sql.append(" and AResourceR.commodity_name like '%" + request.getCommodity().getName() + "'%");
 		}
+		
+		// 排序
+		sql.append(" order by letterofcredit.update_time desc ");
+		
 		return jdbcTemplate.query(sql.toString(), rowMappernew);
 	}
 

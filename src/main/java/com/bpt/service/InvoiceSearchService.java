@@ -66,6 +66,9 @@ public class InvoiceSearchService {
 			sql += " and ci.create_date <= '" + formater.format(request.getEffectiveDateTo()) + "'";
 		if (StringUtils.isNotEmpty(request.getGroupParam()))
 			sql += request.getGroupParam();
+		
+		// 排序
+		sql += "order by ci.update_time desc";
 	
 		return jdbcTemplate.query(sql, rowMappernew);
 	}
