@@ -1052,6 +1052,17 @@ public class ContractPriceCenterView extends CustomComponent {
 		ResourceComponent moistureResourceComponent = resourceComponentService
 				.findByContractresourceAndComponentNameAndPriceComponent(resourceItem,
 						provisionalparameterPeriod.getValue().toString(), moistureIndex);
+		
+		for (Entry<String, ResourceComponent> entry : resourceComponents.entrySet()) {
+			ResourceComponent resourceComponentValue = entry.getValue();
+			WMTamount = WMTamount.add(resourceComponentValue.getValue());
+		}
+		
+		for (Entry<String, ResourceComponent> entry : resourceDMTComponents.entrySet()) {
+			ResourceComponent resourceComponentValue = entry.getValue();
+			DMTamount = DMTamount.add(resourceComponentValue.getValue());
+		}
+		
 
 		// -----------------------
 		for (ContractResourcePrice contractResourcePrice : contractResourcePrices) {

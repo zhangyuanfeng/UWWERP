@@ -39,6 +39,12 @@ public class DerivativeTrustDetailService {
 		return derivativeTrustDetailRepository.findByTradeDateAndDerivativeTrust(tradeDate, derivativeTrust);
 	}
 	
+	public DerivativeTrustDetail findLastByTradeDateAndDerivativeTrust (Date tradeDate, DerivativeTrust derivativeTrust){
+		SimpleDateFormat format = new SimpleDateFormat("yyyyMMdd");
+		String date = format.format(tradeDate);
+		return derivativeTrustDetailRepository.findLastByTradeDateAndDerivativeTrust(derivativeTrust.getId(),date);
+	}
+	
 	public BigDecimal findSumManageFeeByTrust(Integer account){
 		return derivativeTrustDetailRepository.findSumManageFeeByTrust(account);
 	}

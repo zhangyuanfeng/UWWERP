@@ -8,6 +8,7 @@ import javax.servlet.http.Cookie;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 
+import com.bpt.configuration.FtpConfiguration;
 import com.bpt.entity.User;
 import com.bpt.entity.UserLogin;
 import com.bpt.service.UserLoginService;
@@ -18,6 +19,7 @@ import com.bpt.ui.page.MainPage;
 import com.bpt.ui.page.login.LoginPage;
 import com.bpt.util.NotificationUtil;
 import com.constant.DisplayConstants;
+import com.constant.StringConstants;
 import com.google.common.eventbus.EventBus;
 import com.google.common.eventbus.Subscribe;
 
@@ -51,6 +53,8 @@ public class MainUI extends UI {
 	private EventBus eventBus = new EventBus();
 	@Autowired
 	private ApplicationContext context;
+	@Autowired
+	private FtpConfiguration ftpConfiguration;
 
 	// 读取到用户的cookie
 	private LoginEvent event;
@@ -58,7 +62,12 @@ public class MainUI extends UI {
 	@Override
 	protected void init(VaadinRequest request) {
 		// 设置页面标题
-		getPage().setTitle(DisplayConstants.pageTitle);
+		if (ftpConfiguration.getStage() != null
+				&& ftpConfiguration.getStage().equalsIgnoreCase(StringConstants.SERVER_BP)) {
+			getPage().setTitle("BP ERP");
+		} else {
+			getPage().setTitle(DisplayConstants.pageTitle);
+		}
 		// 设置语言环境
 		setLocale(Locale.CHINA);
 		// 设置全屏显示

@@ -159,8 +159,7 @@ public class AddContractEventWindow extends Window {
 		blMappingService = context.getBean(BLMappingService.class);
 		disportDeclarationService = context.getBean(DisportDeclarationService.class);
 		
-		ftpSource = context.getBean(FtpSource.class, receiver);
-
+	
 		VerticalLayout mainLayout = new VerticalLayout();
 		mainLayout.setWidth("100%");
 		mainLayout.setSpacing(true);
@@ -185,6 +184,8 @@ public class AddContractEventWindow extends Window {
 		// 添加左、右布局
 		
 		contentLayout.addComponents(leftLayout, rightlayout);
+		
+		ftpSource = context.getBean(FtpSource.class, receiver);
 
 		// submit
 		submit = new Button(StringConstants.SUBMIT);

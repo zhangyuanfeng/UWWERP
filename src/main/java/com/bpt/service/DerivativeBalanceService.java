@@ -9,6 +9,8 @@ import java.util.GregorianCalendar;
 import java.util.List;
 import java.util.Vector;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -59,6 +61,8 @@ public class DerivativeBalanceService {
 	private DerivativePositionService derivativePositionService;
 	@Autowired
 	private DerivativeProductPriceService derivativeProductPriceService;
+	
+	private final Logger logger = LoggerFactory.getLogger(DerivativeBalanceService.class);
 
 	public DerivativeBalance findById(int id) {
 		return derivativeBalanceRepository.findById(id);
@@ -221,6 +225,7 @@ public class DerivativeBalanceService {
 					total = total.add(totalPlus.multiply(new BigDecimal("-0.2")));
 					minus = minus.add(total);
 				}
+				logger.info("SubLeverageAmount:"+total);
 			}
 				
 			leverageAmount = plus.add(minus);
@@ -229,6 +234,8 @@ public class DerivativeBalanceService {
 			}else{
 				leverageAmount = leverageAmount.multiply(new BigDecimal("-1")).add(plus.multiply(new BigDecimal("0.3")));
 			}
+			
+			logger.info("TotalLeverageAmount:"+leverageAmount);
 			
 			
 			data.setLeverage(leverageAmount.divide(trust.getInitialAmount(), 6, BigDecimal.ROUND_HALF_UP));
