@@ -18,6 +18,13 @@ END AS 'Invoice_Party',
  contractall.ship_name AS 'Vesl',
  bls.issue_date AS 'BL_Date',
  bls.issue_weight AS 'BL_Qty',
+ CASE
+WHEN h2o.h2o IS NOT NULL
+AND bls.issue_weight IS NOT NULL THEN
+	bls.issue_weight * (1 - h2o.h2o / 100)
+ELSE
+	bls.issue_weight
+END AS 'Qty(DMT)',
  contractresource.price_short_form AS 'Price',
  outstanding.Outstanding AS 'Outstanding',
  pro.Pro_Value AS 'Pro_Value',
@@ -26,9 +33,65 @@ END AS 'Invoice_Party',
  adj.Adj_Value_Status AS 'Adj_Value_Status',
  final.Final_Value AS 'Final_Value',
  final.Final_Value_Status AS 'Final_Value_Status',
+ CASE
+WHEN commodity_cost.group_id = 44 THEN
+	TRIM(
+		CONCAT(
+			CASE
+			WHEN commodity_cost.payment_role = 191 THEN
+				'+'
+			WHEN commodity_cost.payment_role = 192 THEN
+				'-'
+			ELSE
+				''
+			END,
+			commodity_cost.Commodity_Cost
+		)
+	)
+END AS 'Commodity_Cost',
+ CASE
+WHEN commodity_cost.group_id = 44 THEN
+	commodity_cost.CommCost_Item
+END AS 'CommCost_Item',
+ CASE
+WHEN commodity_cost.group_id = 44 THEN
+	commodity_cost.Uninvoiced_CommCost
+END AS 'Uninvoiced_CommCost',
+ CASE
+WHEN commodity_cost.group_id = 44 THEN
+	commodity_cost.Uninvoiced_CommCost_Item
+END AS 'Uninvoiced_CommCost_Item',
+ CASE
+WHEN commodity_cost.group_id != 44 THEN
+	TRIM(
+		CONCAT(
+			CASE
+			WHEN commodity_cost.payment_role = 191 THEN
+				'+'
+			WHEN commodity_cost.payment_role = 192 THEN
+				'-'
+			ELSE
+				''
+			END,
+			commodity_cost.Commodity_Cost
+		)
+	)
+END AS 'Other_Cost_Value',
+ CASE
+WHEN commodity_cost.group_id != 44 THEN
+	commodity_cost.CommCost_Item
+END AS 'OtherCost_Item',
+ CASE
+WHEN commodity_cost.group_id != 44 THEN
+	commodity_cost.Uninvoiced_CommCost
+END AS 'Uninvoiced_Cost',
+ CASE
+WHEN commodity_cost.group_id != 44 THEN
+	commodity_cost.Uninvoiced_CommCost_Item
+END AS 'Uninvoiced_Cost_Item' /*
  cost_invoice.Cost_Invoice AS 'Cost_Invoice',
  uninvoiced_cost.Uninvoiced_Cost AS 'Uninvoiced_Cost',
- uninvoiced_cost.Cost_Item AS 'Cost_Item'
+ uninvoiced_cost.Cost_Item AS 'Cost_Item'*/
 FROM
 	contractresource
 LEFT JOIN (
@@ -40,7 +103,7 @@ LEFT JOIN (
 		shipcse.ship_name AS 'ship_name'
 	FROM
 		contract
-	LEFT JOIN company ON company.id = contract.regard_counterparty_id
+	LEFT JOIN company ON company.id = contract.counterparty_id
 	LEFT JOIN (
 		SELECT DISTINCT
 			(
@@ -67,22 +130,58 @@ LEFT JOIN (
 		bl_resource_mapping.resource_id
 	ORDER BY
 		ladingbill.issue_date
-) bls ON bls.resource_id = contractresource.id
+) bls ON bls.resource_id = contractresource.id /*H2O*/
+LEFT JOIN (
+	SELECT
+		t.contractresource_id,
+		t.`value` AS 'h2o'
+	FROM
+		(
+			SELECT
+				rc.contractresource_id,
+				rc.`value`,
+				rch.update_date
+			FROM
+				resource_component rc
+			INNER JOIN resource_component_history rch ON rc.id = rch.resource_component_id
+			WHERE
+				rc.component_id = 9
+			ORDER BY
+				rch.update_date DESC
+		) t
+	GROUP BY
+		t.contractresource_id
+) h2o ON h2o.contractresource_id = contractresource.id
 LEFT JOIN (
 	/*首款发票*/
 	SELECT
 		pro.contractresource_id,
 		SUM(pro.Pro_Value) AS 'Pro_Value',
-		pro.Pro_Value_Status,
-		pro.Invoice_Party
+		pro.Invoice_Party,
+		GROUP_CONCAT(
+			pro.Pro_Value_Status SEPARATOR '/'
+		) 'Pro_Value_Status'
 	FROM
 		(
 			SELECT
 				cid.cost_id,
 				cc.contractresource_id,
-				SUM(cid.amount) AS 'Pro_Value',
-				ci.sid AS 'Pro_Value_Status',
-				ci.Invoice_Party
+				cid.amount AS 'Pro_Value',
+				ci.Invoice_Party,
+				CASE
+			WHEN cc.cost_status = 127 THEN
+				'待开票'
+			WHEN cc.cost_status = 128 THEN
+				'已审批'
+			WHEN cc.cost_status = 129 THEN
+				'开票完成'
+			WHEN cc.cost_status = 130 THEN
+				'拒绝'
+			WHEN cc.cost_status = 131 THEN
+				'已取消'
+			WHEN cc.cost_status = 374 THEN
+				'等待对方确认'
+			END AS 'Pro_Value_Status'
 			FROM
 				(
 					SELECT
@@ -99,18 +198,15 @@ LEFT JOIN (
 					contract_invoice.update_time,
 					contract_invoice.invoice_type_id,
 					ti.description AS 'tid',
-					si.description AS 'sid',
 					company.company_code AS 'Invoice_Party'
 				FROM
 					contract_invoice
 				LEFT JOIN item ti ON ti.id = contract_invoice.invoice_type_id
-				LEFT JOIN item si ON si.id = contract_invoice.invoice_status_id
 				LEFT JOIN company ON company.id = contract_invoice.counterparty_id
 			) ci ON ci.id = cid.invoice_id
 			LEFT JOIN contract_cost cc ON cc.id = cid.cost_id
 			WHERE
 				ci.invoice_type_id = 141
-			AND cc.cost_status = 129
 			GROUP BY
 				cid.cost_id
 			ORDER BY
@@ -124,7 +220,9 @@ LEFT JOIN (
 	SELECT
 		adj.contractresource_id,
 		SUM(adj.Adj_Value) AS 'Adj_Value',
-		adj.Adj_Value_Status,
+		GROUP_CONCAT(
+			adj.Adj_Value_Status SEPARATOR '/'
+		) 'Adj_Value_Status',
 		adj.Invoice_Party
 	FROM
 		(
@@ -132,8 +230,21 @@ LEFT JOIN (
 				cid.cost_id,
 				cc.contractresource_id,
 				SUM(cid.amount) AS 'Adj_Value',
-				ci.sid AS 'Adj_Value_Status',
-				ci.Invoice_Party
+				ci.Invoice_Party,
+				CASE
+			WHEN cc.cost_status = 127 THEN
+				'待开票'
+			WHEN cc.cost_status = 128 THEN
+				'已审批'
+			WHEN cc.cost_status = 129 THEN
+				'开票完成'
+			WHEN cc.cost_status = 130 THEN
+				'拒绝'
+			WHEN cc.cost_status = 131 THEN
+				'已取消'
+			WHEN cc.cost_status = 374 THEN
+				'等待对方确认'
+			END AS 'Adj_Value_Status'
 			FROM
 				(
 					SELECT
@@ -150,18 +261,15 @@ LEFT JOIN (
 					contract_invoice.update_time,
 					contract_invoice.invoice_type_id,
 					ti.description AS 'tid',
-					si.description AS 'sid',
 					company.company_code AS 'Invoice_Party'
 				FROM
 					contract_invoice
 				LEFT JOIN item ti ON ti.id = contract_invoice.invoice_type_id
-				LEFT JOIN item si ON si.id = contract_invoice.invoice_status_id
 				LEFT JOIN company ON company.id = contract_invoice.counterparty_id
 			) ci ON ci.id = cid.invoice_id
 			LEFT JOIN contract_cost cc ON cc.id = cid.cost_id
 			WHERE
 				ci.invoice_type_id = 155
-			AND cc.cost_status = 129
 			GROUP BY
 				cid.cost_id
 			ORDER BY
@@ -175,7 +283,9 @@ LEFT JOIN (
 	SELECT
 		final.contractresource_id,
 		SUM(final.Final_Value) AS 'Final_Value',
-		final.Final_Value_Status,
+		GROUP_CONCAT(
+			final.Final_Value_Status SEPARATOR '/'
+		) 'Final_Value_Status',
 		final.Invoice_Party
 	FROM
 		(
@@ -183,8 +293,21 @@ LEFT JOIN (
 				cid.cost_id,
 				cc.contractresource_id,
 				SUM(cid.amount) AS 'Final_Value',
-				ci.sid AS 'Final_Value_Status',
-				ci.Invoice_Party
+				ci.Invoice_Party,
+				CASE
+			WHEN cc.cost_status = 127 THEN
+				'待开票'
+			WHEN cc.cost_status = 128 THEN
+				'已审批'
+			WHEN cc.cost_status = 129 THEN
+				'开票完成'
+			WHEN cc.cost_status = 130 THEN
+				'拒绝'
+			WHEN cc.cost_status = 131 THEN
+				'已取消'
+			WHEN cc.cost_status = 374 THEN
+				'等待对方确认'
+			END AS 'Final_Value_Status'
 			FROM
 				(
 					SELECT
@@ -201,18 +324,15 @@ LEFT JOIN (
 					contract_invoice.update_time,
 					contract_invoice.invoice_type_id,
 					ti.description AS 'tid',
-					si.description AS 'sid',
 					company.company_code AS 'Invoice_Party'
 				FROM
 					contract_invoice
 				LEFT JOIN item ti ON ti.id = contract_invoice.invoice_type_id
-				LEFT JOIN item si ON si.id = contract_invoice.invoice_status_id
 				LEFT JOIN company ON company.id = contract_invoice.counterparty_id
 			) ci ON ci.id = cid.invoice_id
 			LEFT JOIN contract_cost cc ON cc.id = cid.cost_id
 			WHERE
 				ci.invoice_type_id = 156
-			AND cc.cost_status = 129
 			GROUP BY
 				cid.cost_id
 			ORDER BY
@@ -311,7 +431,66 @@ LEFT JOIN (
 		cc.contractresource_id
 ) cost_invoice ON cost_invoice.contractresource_id = contractresource.id
 LEFT JOIN (
-	/*未出票COST类别*/
+	/*Commodity Cost*/
+	SELECT
+		cc.contractresource_id,
+		cc.cost_type,
+		cc.payment_role,
+		type_item.group_id,
+		CASE
+	WHEN cc.invoice_id IS NOT NULL THEN
+		SUM(cc.amount)
+	END AS 'Commodity_Cost',
+	CASE
+WHEN cc.invoice_id IS NOT NULL THEN
+	GROUP_CONCAT(
+		type_item.description SEPARATOR '/'
+	)
+END AS 'CommCost_Item',
+ CASE
+WHEN cc.invoice_id IS NULL THEN
+	SUM(cc.amount)
+END AS 'Uninvoiced_CommCost',
+ CASE
+WHEN cc.invoice_id IS NULL THEN
+	GROUP_CONCAT(
+		type_item.description SEPARATOR '/'
+	)
+END AS 'Uninvoiced_CommCost_Item'
+FROM
+	(
+		SELECT
+			cc.cost_type,
+			cc.contractresource_id,
+			cc.amount,
+			cid.cost_id,
+			cid.invoice_id,
+			cc.payment_role,
+			cc.cost_status
+		FROM
+			contract_cost cc
+		LEFT JOIN (
+			SELECT
+				contract_invoice_detail.cost_id,
+				contract_invoice.id 'invoice_id'
+			FROM
+				contract_invoice
+			LEFT JOIN contract_invoice_detail ON contract_invoice_detail.invoice_id = contract_invoice.id
+			WHERE
+				contract_invoice.invoice_status_id = 64
+			GROUP BY
+				contract_invoice_detail.cost_id
+		) cid ON cid.cost_id = cc.id
+		ORDER BY
+			cc.cost_stage_id DESC
+	) cc
+LEFT JOIN item type_item ON type_item.id = cc.cost_type
+WHERE
+	cc.cost_status = 129
+GROUP BY
+	cc.contractresource_id
+) commodity_cost ON commodity_cost.contractresource_id = contractresource.id /*未出票COST类别*/
+LEFT JOIN (
 	SELECT
 		GROUP_CONCAT(
 			DISTINCT (ti.description) SEPARATOR '/'

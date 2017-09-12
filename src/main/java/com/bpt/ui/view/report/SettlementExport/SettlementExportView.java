@@ -105,6 +105,7 @@ public class SettlementExportView extends CustomComponent implements BaseView {
 		tabsMap.put("Vesl", String.class.getName());
 		tabsMap.put("BL_Date", Date.class.getName());
 		tabsMap.put("BL_Qty", BigDecimal.class.getName());
+		tabsMap.put("Qty(DMT)", BigDecimal.class.getName());
 		tabsMap.put("Price", String.class.getName());
 		tabsMap.put("Outstanding", BigDecimal.class.getName());
 		tabsMap.put("Pro_Value", BigDecimal.class.getName());
@@ -113,9 +114,14 @@ public class SettlementExportView extends CustomComponent implements BaseView {
 		tabsMap.put("Adj_Value_Status", String.class.getName());
 		tabsMap.put("Final_Value", BigDecimal.class.getName());
 		tabsMap.put("Final_Value_Status", String.class.getName());
-		tabsMap.put("Cost_Invoice", String.class.getName());
+		tabsMap.put("Commodity_Cost", String.class.getName());
+		tabsMap.put("CommCost_Item", String.class.getName());
+		tabsMap.put("Uninvoiced_CommCost", BigDecimal.class.getName());
+		tabsMap.put("Uninvoiced_CommCost_Item", String.class.getName());
+		tabsMap.put("Other_Cost_Value", String.class.getName());
+		tabsMap.put("OtherCost_Item", String.class.getName());
 		tabsMap.put("Uninvoiced_Cost", BigDecimal.class.getName());
-		tabsMap.put("Cost_Item", String.class.getName());
+		tabsMap.put("Uninvoiced_Cost_Item", String.class.getName());
 
 		headerEndatas.put("Crt_No.", "Crt No.");
 		headerEndatas.put("Res_No.", "Res No.");
@@ -126,6 +132,7 @@ public class SettlementExportView extends CustomComponent implements BaseView {
 		headerEndatas.put("Vesl", "Vesl");
 		headerEndatas.put("BL_Date", "BL Date");
 		headerEndatas.put("BL_Qty", "BL Qty");
+		headerEndatas.put("Qty(DMT)","Qty(DMT)");
 		headerEndatas.put("Price", "Price");
 		headerEndatas.put("Outstanding", "Outstanding");
 		headerEndatas.put("Pro_Value", "Pro Value");
@@ -134,9 +141,14 @@ public class SettlementExportView extends CustomComponent implements BaseView {
 		headerEndatas.put("Adj_Value_Status", "Adj Value Status");
 		headerEndatas.put("Final_Value", "Final Value");
 		headerEndatas.put("Final_Value_Status", "Final Value Status");
-		headerEndatas.put("Cost_Invoice", "Cost Invoice");
+		headerEndatas.put("Commodity_Cost", "Commodity Cost");
+		headerEndatas.put("CommCost_Item", "CommCost Item");
+		headerEndatas.put("Uninvoiced_CommCost", "Uninvoiced CommCost");
+		headerEndatas.put("Uninvoiced_CommCost_Item", "Uninvoiced CommCost Item");
+		headerEndatas.put("Other_Cost_Value", "Other Cost Value");
+		headerEndatas.put("OtherCost_Item", "OtherCost Item");
 		headerEndatas.put("Uninvoiced_Cost", "Uninvoiced Cost");
-		headerEndatas.put("Cost_Item", "Cost Item");
+		headerEndatas.put("Uninvoiced_Cost_Item", "Uninvoiced Cost Item");
 	}
 
 	/**
