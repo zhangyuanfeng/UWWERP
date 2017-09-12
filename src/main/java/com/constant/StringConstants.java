@@ -5,7 +5,7 @@ import java.io.File;
 public class StringConstants {
 
 	// 结算
-
+	public static final String REMIND_TASK_REPORT = "Remind Task Report";
 	public static final String NORMAL = "Normal";
 	public static final String SOON_DUE = "Soon Due";
 	public static final String PAST_DUE = "Past Due";
@@ -862,6 +862,7 @@ public class StringConstants {
 	public static final String Settlement_EXPORT = "reportSql" + File.separator + "Settlement_EXPORT.sql";
 	public static final String INVOICE_IMPORT = "reportSql" + File.separator + "INVOICE_IMPORT.sql";
 	public static final String INVOICE_EXPORT = "reportSql" + File.separator + "INVOICE_EXPORT.sql";
+	public static final String REMIND_TASK_QUERY = "reportSql" + File.separator + "REMIND_TASK.sql";
 
 	public static final String WMT = "WMT";
 	public static final String DMT = "DMT";
