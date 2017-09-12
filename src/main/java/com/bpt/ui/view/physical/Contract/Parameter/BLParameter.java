@@ -703,9 +703,13 @@ public class BLParameter extends CustomComponent {
 
 				// 计算：（卸港-装港）/装港，并转换称百分数
 				BigDecimal value = new BigDecimal("0");
-				if (!loadValue.equals(new BigDecimal("0")))
-					value = disportValue.subtract(loadValue).divide(loadValue, 4, BigDecimal.ROUND_HALF_EVEN)
-							.multiply(new BigDecimal("100"));
+				if(priceIndex.getId() == ItemConstants.PRICE_INDEX_WMT||priceIndex.getId() == ItemConstants.PRICE_INDEX_DMT){
+					if (!loadValue.equals(new BigDecimal("0")))
+						value = disportValue.subtract(loadValue).divide(loadValue, 4, BigDecimal.ROUND_HALF_EVEN)
+								.multiply(new BigDecimal("100"));
+				}else{
+					value = disportValue.subtract(loadValue);
+				}
 
 				Label varianceLabel = varianceLabels.get(disportColumnId + priceIndex.getComponentCode());
 				varianceLabel.setValue(FormatUtil.formatBigDecimal(value));

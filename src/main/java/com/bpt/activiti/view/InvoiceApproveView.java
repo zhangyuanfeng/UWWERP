@@ -128,6 +128,7 @@ public class InvoiceApproveView extends CustomComponent implements LinkInvoiceSe
 	private Label resourceRefVal;
 	private Label vesselVal;
 	private Label commidityVal;
+	private Label needFDValue;
 	@Autowired
 	private ContractShipmentEventService contractShipmentEventService;
 	private LCResourceService lcResourceService;
@@ -338,6 +339,9 @@ public class InvoiceApproveView extends CustomComponent implements LinkInvoiceSe
 
 		table.setWidth("100%");
 		mainLayout.addComponent(table);
+		
+		needFDValue = new Label();
+		mainLayout.addComponent(needFDValue);
 
 		// 关联发票
 		GridLayout linkInvoiceGridLayout = new GridLayout(6, 1);
@@ -760,6 +764,10 @@ public class InvoiceApproveView extends CustomComponent implements LinkInvoiceSe
 		StatusValue.setValue(contractInvoice.getInvoiceStatusId().getName());
 		InvoiceDateValue.setValue(contractInvoice.getCreateDate().toString());
 		CurrencyValue.setValue(contractInvoice.getCurrency().getName());
+		
+		if(contractInvoice.getNoNeedFd()!=null && contractInvoice.getNoNeedFd()==1){
+			needFDValue.setValue("This Invoice no need Freight Differential Cost or Laytime Cost.");
+		}
 
 		if (contractInvoice.getPercentage() != null) {
 			percentageValue.setValue(df.format(contractInvoice.getPercentage()));

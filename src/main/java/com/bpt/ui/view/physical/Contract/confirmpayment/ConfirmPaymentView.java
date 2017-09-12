@@ -70,16 +70,16 @@ public class ConfirmPaymentView extends ExtendedBaseView {
 
 
 	public void refresh() {
+		initData();
+	}
+
+	@Override
+	public void enter(ViewChangeEvent event) {
 		if(isAccessible()){
 			refresh();
 		}else{
 			setCompositionRoot(new Label("You have no access to this view."));
 		}
-	}
-
-	@Override
-	public void enter(ViewChangeEvent event) {
-		initData();
 	}
 
 	@Override

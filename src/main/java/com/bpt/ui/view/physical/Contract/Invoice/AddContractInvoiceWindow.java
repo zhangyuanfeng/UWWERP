@@ -59,6 +59,8 @@ import com.bpt.service.FileTemplateService;
 import com.bpt.service.ItemService;
 import com.bpt.service.LCResourceService;
 import com.bpt.ui.component.ConfirmButton;
+import com.bpt.ui.component.ConfirmDialog;
+import com.bpt.ui.component.MessageBox;
 import com.bpt.ui.view.physical.Contract.ContractDetail;
 import com.bpt.ui.view.physical.Contract.Cost.AddCostWindow;
 import com.bpt.ui.view.physical.Contract.Cost.ContractDetailCostView;
@@ -87,6 +89,7 @@ import com.vaadin.ui.AbstractSelect.ItemCaptionMode;
 import com.vaadin.ui.Alignment;
 import com.vaadin.ui.Button;
 import com.vaadin.ui.Button.ClickEvent;
+import com.vaadin.ui.CheckBox;
 import com.vaadin.ui.ComboBox;
 import com.vaadin.ui.DateField;
 import com.vaadin.ui.GridLayout;
@@ -134,6 +137,7 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 	private Button createFileBtn;
 	private TextField percentageValue;
 	private Contract contract;
+	private CheckBox fdcheckbox = new CheckBox("No Need Freight Differential Cost or Laytime Cost");
 
 	private ContractInvoice contractInvoice;
 
@@ -254,6 +258,26 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 		table = buildAddCostTable();
 		mainLayout.addComponent(table);
 
+		fdcheckbox.addValueChangeListener(e->{
+			if(fdcheckbox.getValue()){
+				 // 消息提示框
+		        MessageBox box = new MessageBox();
+		        box.setBtnConfirmIcon();
+		        box.setInfo("Are you Confirm this Invoice no need Freight Differential Cost or Laytime Cost");
+		        box.setYesBtnEvent(e1 -> {
+		        	fdcheckbox.setValue(true);
+		        	box.close();
+		        });
+		        box.setNoBtnEvent(e2 -> {
+		        	fdcheckbox.setValue(false);
+		        	box.close();
+		        });
+		        UI.getCurrent().addWindow(box);
+			}
+		});
+		
+		mainLayout.addComponent(fdcheckbox);
+
 		// 关联发票
 		GridLayout linkInvoiceGridLayout = new GridLayout(6, 1);
 		mainLayout.addComponents(linkInvoiceGridLayout);
@@ -343,11 +367,11 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 				}
 			}
 
-			if (hasFreightDifferential == false) {
+			if (hasFreightDifferential == false&&!fdcheckbox.getValue()) {
 				NotificationUtil.error("Need the Cost kind of Freight Differential!");
 				return false;
 			}
-			if (hasDespatch == false && hasDemurrage == false) {
+			if (hasDespatch == false && hasDemurrage == false &&!fdcheckbox.getValue()) {
 				NotificationUtil.error("Need the Cost kind of Despatch or Demurrage!");
 				return false;
 			}
@@ -376,10 +400,12 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 				return;
 			}
 
+			/*
 			if (!checkCostByType()) {
 				save.setEnabled(true);
 				return;
 			}
+			*/
 
 			for (ContractInvoiceDetail contractInvoiceDetail : InvoiceDetailList) {
 				// 判断是否有Vessel Nomination事件，没有的话不允许保存草稿箱
@@ -420,7 +446,13 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 
 			contractInvoice.setUpdateBy(getCurrentUser());
 			contractInvoice.setUpdateTime(new Date());
-
+			
+			if(fdcheckbox.getValue()){
+				contractInvoice.setNoNeedFd(1);
+			}else{
+				contractInvoice.setNoNeedFd(0);
+			}
+			
 			contractInvoice.setInvoiceType((Item) InvoiceTypeValue.getValue());
 
 			if (contractInvoice.getId() == null) {
@@ -580,6 +612,12 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 			contractInvoice.setLc((Letterofcredit) LCValue.getValue());
 			contractInvoice.setInvoiceType((Item) InvoiceTypeValue.getValue());
 
+			if(fdcheckbox.getValue()){
+				contractInvoice.setNoNeedFd(1);
+			}else{
+				contractInvoice.setNoNeedFd(0);
+			}
+			
 			if (contractInvoice.getId() == null) {
 				Contractresource resource = null;
 				Contract contractTmp = null;
@@ -1860,6 +1898,13 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 		StatusValue.setValue(contractInvoice.getInvoiceStatusId().getName());
 		InvoiceDateValue.setValue(contractInvoice.getCreateDate());
 		CurrencyValue.setValue(contractInvoice.getCurrency());
+		
+		if(contractInvoice.getNoNeedFd()!=null && contractInvoice.getNoNeedFd()==1){
+			fdcheckbox.setValue(true);
+		}else{
+			fdcheckbox.setValue(false);
+		}
+			
 
 		if (contractInvoice.getDetail() != null) {
 			detailValue.setValue(contractInvoice.getDetail());
