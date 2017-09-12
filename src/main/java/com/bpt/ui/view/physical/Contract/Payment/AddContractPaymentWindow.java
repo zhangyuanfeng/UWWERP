@@ -14,6 +14,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.Vector;
+
 import org.activiti.engine.FormService;
 import org.activiti.engine.RepositoryService;
 import org.activiti.engine.TaskService;
@@ -41,6 +42,7 @@ import com.bpt.entity.Letterofcredit;
 import com.bpt.entity.User;
 import com.bpt.service.BankAccountService;
 import com.bpt.service.CompanyService;
+import com.bpt.service.ContractCostService;
 import com.bpt.service.ContractEventFileService;
 import com.bpt.service.ContractInvoiceDetailService;
 import com.bpt.service.ContractInvoiceService;
@@ -57,6 +59,7 @@ import com.bpt.util.NotificationUtil;
 import com.bpt.util.NumberUtils;
 import com.bpt.util.StringUtils;
 import com.constant.ItemConstants;
+import com.constant.ItemEnum;
 import com.constant.StringConstants;
 import com.vaadin.data.Validator.InvalidValueException;
 import com.vaadin.data.util.BeanItemContainer;
@@ -113,6 +116,7 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 	private UserService userService;
 
 	private ContractInvoiceService contractInvoiceService;
+	private ContractCostService contractCostService;
 
 	private LCResourceService lcResourceService;
 
@@ -145,6 +149,8 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 	private BeanItemContainer<ContractPaymentDetail> contractInvoiceContainer;
 
 	private BeanItemContainer<ContractEventFile> paymentEventFileContainer;
+	
+	private BeanItemContainer<Letterofcredit> lcValueContainer;
 
 	private List<ContractPaymentDetail> PaymentDetailList;
 
@@ -177,6 +183,7 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 		userService = context.getBean(UserService.class);
 
 		contractInvoiceService = context.getBean(ContractInvoiceService.class);
+		contractCostService = context.getBean(ContractCostService.class);
 
 		contractPaymentService = context.getBean(ContractPaymentService.class);
 
@@ -343,6 +350,10 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 
 		Label LCNo = new Label(StringConstants.LC_No);
 		LCValue = new ComboBox();
+		lcValueContainer = new BeanItemContainer<>(Letterofcredit.class);
+		LCValue.setContainerDataSource(lcValueContainer);
+		LCValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
+		LCValue.setItemCaptionPropertyId("lcReference");
 		gridLayout.addComponent(LCNo, 0, 3);
 		gridLayout.addComponent(LCValue, 1, 3);
 
@@ -1168,13 +1179,7 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 		contractPayment = new ContractPayment();
 		OperationUserValue.setValue(getCurrentUser());
 		PaymentDetailList = new Vector<>();
-		List<Letterofcredit> LCValueList = lcResourceService.findLCByContract(contract);
-		BeanItemContainer<Letterofcredit> LCValueContainer = new BeanItemContainer<Letterofcredit>(
-				Letterofcredit.class);
-		LCValueContainer.addAll(LCValueList);
-		LCValue.setContainerDataSource(LCValueContainer);
-		LCValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
-		LCValue.setItemCaptionPropertyId("lcReference");
+		
 		table.removeAllItems();
 		table.setPageLength(table.getItemIds().size());
 
@@ -1193,7 +1198,7 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 		table.removeAllItems();
 
 
-		AmountValue.setValue(decimalFormat.format(contractPayment.getAmount()));
+		AmountValue.setValue(NumberUtils.toString(contractPayment.getAmount(), 2));
 		table.setPageLength(table.getItemIds().size());
 		if (contractPayment.getCurrency() != null) {
 			CurrencyValue.setValue(contractPayment.getCurrency());
@@ -1210,14 +1215,33 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 		if (contractPayment.getDetail() != null) {
 			detailValue.setValue(contractPayment.getDetail());
 		}
-		List<Letterofcredit> LCValueList = lcResourceService.findLCByContract(contract);
-		BeanItemContainer<Letterofcredit> LCValueContainer = new BeanItemContainer<Letterofcredit>(
-				Letterofcredit.class);
-		LCValueContainer.addAll(LCValueList);
-		LCValue.setContainerDataSource(LCValueContainer);
-		LCValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
-		LCValue.setItemCaptionPropertyId("lcReference");
-		LCValue.setValue(contractPayment.getLc());
+		
+		List<Letterofcredit> lcValueList = new ArrayList<>();
+		
+		int paymentId = contractPayment == null ? 0 : contractPayment.getId();
+		List<ContractCost> costList = contractCostService.findByPayment(paymentId);
+		if (!ObjectUtils.isEmpty(costList)) {
+			Set<Integer> typeSet = new HashSet<>();
+			typeSet.add(ItemEnum.getInstance().COST_TYPE_PROVISIONAL.getId());
+			typeSet.add(ItemEnum.getInstance().COST_TYPE_PRICE_ADJUSTMENT.getId());
+			typeSet.add(ItemEnum.getInstance().COST_TYPE_FINAL.getId());
+			
+			Set<Integer> termSet = new HashSet<>();
+			termSet.add(ItemEnum.getInstance().CONTRACT_PAYMENT_TERM_LC.getId());
+			termSet.add(ItemEnum.getInstance().CONTRACT_PAYMENT_TERM_LC_TT.getId());
+			
+			for (ContractCost cost : costList) {
+				if (cost.getCostType() != null && typeSet.contains(cost.getCostType().getId())
+						&& cost.getPaymentTerm() != null && termSet.contains(cost.getPaymentTerm().getId())) {
+					lcValueList.addAll(lcResourceService.findLCByResource(cost.getContractresource()));
+				}
+			}
+		}
+		
+		lcValueContainer.removeAllItems();
+		lcValueContainer.addAll(lcValueList);
+		
+		LCValue.select(contractPayment.getLc());
 
 		j = 1;
 		for (ContractPaymentDetail paymentDetail : PaymentDetailList) {
@@ -1371,9 +1395,19 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 		for (ContractPaymentDetail paymentOldDetail : this.PaymentDetailList) {
 			existSet.add(paymentOldDetail.getContractInvoice().getId());
 		}
+		
+		Set<Integer> typeSet = new HashSet<>();
+		typeSet.add(ItemEnum.getInstance().COST_TYPE_PROVISIONAL.getId());
+		typeSet.add(ItemEnum.getInstance().COST_TYPE_PRICE_ADJUSTMENT.getId());
+		typeSet.add(ItemEnum.getInstance().COST_TYPE_FINAL.getId());
+		
+		Set<Integer> termSet = new HashSet<>();
+		termSet.add(ItemEnum.getInstance().CONTRACT_PAYMENT_TERM_LC.getId());
+		termSet.add(ItemEnum.getInstance().CONTRACT_PAYMENT_TERM_LC_TT.getId());
 
 		DecimalFormat df = new DecimalFormat("########.###");
 
+		List<Letterofcredit> lcValueList = new ArrayList<>();
 		List<ContractPaymentDetail> dtailList = new ArrayList<>();
 
 		for (ContractPaymentDetail paymentDetail : PaymentDetailList) {
@@ -1381,6 +1415,14 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 				continue;
 
 			ContractInvoice contractInvoice = paymentDetail.getContractInvoice();
+			
+			List<ContractCost> costList = contractCostService.findByInvoice(contractInvoice);
+			for (ContractCost cost : costList) {
+				if (cost.getCostType() != null && typeSet.contains(cost.getCostType().getId())
+						&& cost.getPaymentTerm() != null && termSet.contains(cost.getPaymentTerm().getId())) {
+					lcValueList.addAll(lcResourceService.findLCByResource(cost.getContractresource()));
+				}
+			}
 
 			if (CurrencyValue.getValue() == null && paymentDetail.getCurrency() != null)
 				CurrencyValue.setValue(paymentDetail.getCurrency());
@@ -1480,6 +1522,12 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 		// table.setPageLength(table.getItemIds().size());
 		table.setPageLength(3);
 		this.PaymentDetailList.addAll(dtailList);
+		
+		lcValueContainer.removeAllItems();
+		lcValueContainer.addAll(lcValueList);
+		
+		if (lcValueList.size() > 0)
+			LCValue.select(lcValueList.get(0));
 	}
 
 	// 提交后关闭
