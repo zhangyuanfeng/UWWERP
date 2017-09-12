@@ -86,10 +86,10 @@ public class ArrivalNoticeService {
 				response.setResourceRef(result.toString());
 			}
 			if (item.getOperatorId() != null) {
-				response.setContractOperatorUserName(item.getOperatorId().getUserid());
+				response.setNoticeOperatorUserName(item.getOperatorId().getUserid());
 			} 
 			if (item.getNotice() != null) {
-				response.setNoticeOperatorUserName(item.getNotice().getUserid());
+				response.setNoticeUserName(item.getNotice().getUserid());
 			} 
 			if(item.getPayment()!=null){
 				response.setPaymentStatusName(item.getPayment().getPaymentStatus().getName());

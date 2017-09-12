@@ -118,6 +118,7 @@ public class NoticePaymentArrivalSearch extends CustomComponent {
 		table.setColumnHeader("noticeDate", StringConstants.ACK_ED_DATE);
 		table.setColumnHeader("noticeOperatorUserName", StringConstants.UPLOAD_ED_BY);
 		table.setColumnHeader("createDate", StringConstants.CREATE_DATE);
+		table.setColumnHeader("action", StringConstants.ACTION);
 
 		SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
 
@@ -230,7 +231,7 @@ public class NoticePaymentArrivalSearch extends CustomComponent {
 		});
 
 		table.setVisibleColumns("resourceRef", "lcReference", "loadValue", "paymentDueDate", "paymentStatusName",
-				"contractOperatorUserName", "noticeUserName", "noticeDate", "noticeOperatorUserName", "createDate");
+				"contractOperatorUserName", "noticeUserName", "noticeDate", "noticeOperatorUserName", "createDate","action");
 
 		return table;
 	}
