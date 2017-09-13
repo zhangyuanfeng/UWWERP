@@ -102,6 +102,9 @@ public final class MainMenu extends CustomComponent {
 		if (ftpConfiguration.getStage() != null
 				&& ftpConfiguration.getStage().equalsIgnoreCase(StringConstants.SERVER_UAT)) {
 			setStyleName("erp-sidebar2");
+		}if (ftpConfiguration.getStage() != null
+				&& ftpConfiguration.getStage().equalsIgnoreCase(StringConstants.SERVER_BP)) {
+			setStyleName("erp-sidebar2");
 		} else {
 			setStyleName("erp-sidebar");
 		}
@@ -135,6 +138,9 @@ public final class MainMenu extends CustomComponent {
 		// 添加样式
 		if (ftpConfiguration.getStage() != null
 				&& ftpConfiguration.getStage().equalsIgnoreCase(StringConstants.SERVER_UAT)) {
+			setStyleName("erp-sidebar2");
+		}if (ftpConfiguration.getStage() != null
+				&& ftpConfiguration.getStage().equalsIgnoreCase(StringConstants.SERVER_BP)) {
 			setStyleName("erp-sidebar2");
 		} else {
 			setStyleName("erp-sidebar");
@@ -253,8 +259,11 @@ public final class MainMenu extends CustomComponent {
 		if (ftpConfiguration.getStage() != null
 				&& ftpConfiguration.getStage().equalsIgnoreCase(StringConstants.SERVER_UAT)) {
 			title.setValue("ERP-UAT");
+		}if (ftpConfiguration.getStage() != null
+				&& ftpConfiguration.getStage().equalsIgnoreCase(StringConstants.SERVER_BP)) {
+			title.setValue("BP ERP");
 		} else {
-			title.setValue("ERP");
+			title.setValue("PSU ERP");
 		}
 		title.addStyleName("erp-sidebar-header");
 		return title;

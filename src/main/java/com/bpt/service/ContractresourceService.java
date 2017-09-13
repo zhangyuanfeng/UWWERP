@@ -319,6 +319,7 @@ public class ContractresourceService {
 				priceForcast.setProUnitPrice(new BigDecimal("0"));
 				priceForcast.setFinalPrice(new BigDecimal("0"));
 				priceForcast.setFinalUnitPrice(new BigDecimal("0"));
+				priceForcast.setQuantity(resource.getQuantity());
 			}
 			if (priceForcast.getQpEventDate() == null) {
 				List<ContractResourcePrice> priceList = contractResourcePriceRepository

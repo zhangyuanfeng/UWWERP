@@ -171,9 +171,6 @@ public class ScheduleServoce {
 		derivativeStockBalanceService.SetDerivativeStockBalance();
 		logger.info("StockSetteface...end");
 
-		logger.info("DerivativeBalance...start");
-		derivativeBalanceService.dailyFutureBalance();
-		logger.info("DerivativeBalance...end");
 	}
 
 	/**
@@ -181,7 +178,7 @@ public class ScheduleServoce {
 	 * 
 	 * @throws Exception
 	 */
-	@Scheduled(cron = "0 0 10 * * ?")
+	//@Scheduled(cron = "0 0 10 * * ?")
 	public void derivativeFutureGroupBalance() throws Exception {
 		Item directory = ItemEnum.getInstance().STOCK_FOLDER.getItem();
 		String path = directory.getDescription();

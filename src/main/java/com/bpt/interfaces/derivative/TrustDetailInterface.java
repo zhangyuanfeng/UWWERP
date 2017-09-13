@@ -261,9 +261,8 @@ public class TrustDetailInterface {
 		try {		
 				for (DerivativeTrustDetail data : tmpList) {
 					DerivativeTrustDetail has = derivativeTrustDetailService.findByTradeDateAndDerivativeTrust(data.getTradeDate(),data.getDerivativeTrust());
+					DerivativeTrust trust = data.getDerivativeTrust();
 					if(has != null){
-						DerivativeTrust trust = data.getDerivativeTrust();
-						
 						BigDecimal totalMagFee = derivativeTrustDetailService.findSumManageFeeByTrust(trust.getId());
 						BigDecimal totalTrustFee = derivativeTrustDetailService.findSumTrustFeeByTrust(trust.getId());
 						BigDecimal totalOSFee = derivativeTrustDetailService.findSumOutsourcingFeeByTrust(trust.getId());
@@ -296,6 +295,19 @@ public class TrustDetailInterface {
 						
 						has.setGcAmount(gcAmount.setScale(2, BigDecimal.ROUND_HALF_UP));
 						
+						derivativeTrustDetailService.save(has);
+					}else{
+						DerivativeTrustDetail newDetail = new DerivativeTrustDetail();
+						newDetail.setDerivativeTrust(data.getDerivativeTrust());
+						newDetail.setTradeDate(data.getTradeDate());
+						newDetail.setTrustTotalAmount(data.getTrustTotalAmount());
+						newDetail.setManageFee(data.getTrustTotalAmount().multiply(trust.getManageFeeRate()).divide(new BigDecimal("365"),2,BigDecimal.ROUND_HALF_UP));
+						newDetail.setTrustFee(data.getTrustTotalAmount().multiply(trust.getTrustFeeRate()).divide(new BigDecimal("365"),2,BigDecimal.ROUND_HALF_UP));
+						
+						DerivativeTrustDetail lastData = derivativeTrustDetailService.findLastByTradeDateAndDerivativeTrust(data.getTradeDate(), data.getDerivativeTrust());
+						if(lastData!=null){
+							lastData.setLeverage(lastData.getLeverage());
+						}
 						derivativeTrustDetailService.save(has);
 					}
 				}
