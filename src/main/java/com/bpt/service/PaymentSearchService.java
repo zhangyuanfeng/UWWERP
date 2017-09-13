@@ -75,7 +75,7 @@ public class PaymentSearchService {
 			SimpleDateFormat format = new SimpleDateFormat("yyyy-MM-dd");
 			sql += " and p.payment_date = '" + format.format(request.getReceivingDate()) + "'";
 		}
-
+		System.out.println(sql);
 		return jdbcTemplate.query(sql, rowMappernew);
 	}
 
@@ -89,7 +89,7 @@ public class PaymentSearchService {
 				+ "left join contractresource cr on cr.id = cc.contractresource_id "
 				+ "left join contract c on case when cr.contract_id is NULL then c.id = cp.contract_id else c.id = cr.contract_id end "
 				+ "where cpd.payment_id = " + paymentId;
-
+		System.out.println(sql);
 		return jdbcTemplate.query(sql, rowMappernew);
 	}
 }

@@ -348,7 +348,6 @@ public class PaymentSearch extends CustomComponent {
 
 		pageSort();
 
-		updateData();
 		return table;
 	}
 
