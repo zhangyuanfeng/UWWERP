@@ -46,6 +46,7 @@ import com.bpt.service.LongTermContractService;
 import com.bpt.service.UserMemeberService;
 import com.bpt.service.UserService;
 import com.bpt.ui.component.ConfirmButton;
+import com.bpt.ui.component.FilePreviewWindow;
 import com.bpt.ui.component.MessageBox;
 import com.bpt.ui.view.physical.longTermContract.LongTermContractView;
 import com.bpt.util.ERPPanel;
@@ -1644,7 +1645,12 @@ public class LongTermContractDetailView extends CustomComponent {
 					deleteFile(contractEventFile, ftpSource, table);
 				});
 				operationLayout.addComponents(downloadButton, deleteBtn);
-
+				
+				Button filePreviewBtn = new Button(FontAwesome.ENVELOPE_O);
+				operationLayout.addComponent(filePreviewBtn);
+				filePreviewBtn.addClickListener((e) -> {
+					UI.getCurrent().addWindow(context.getBean(FilePreviewWindow.class, contractEventFile));
+				});
 				return operationLayout;
 			}
 		});

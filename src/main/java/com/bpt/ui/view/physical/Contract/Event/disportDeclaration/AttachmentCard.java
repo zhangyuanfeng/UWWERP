@@ -7,6 +7,7 @@ import org.springframework.context.ApplicationContext;
 
 import com.bpt.configure.FtpSource;
 import com.bpt.entity.ContractEventFile;
+import com.bpt.ui.component.FilePreviewWindow;
 import com.constant.StringConstants;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.server.FileDownloader;
@@ -17,6 +18,7 @@ import com.vaadin.ui.CustomComponent;
 import com.vaadin.ui.HorizontalLayout;
 import com.vaadin.ui.Label;
 import com.vaadin.ui.Table;
+import com.vaadin.ui.UI;
 import com.vaadin.ui.Table.ColumnGenerator;
 
 @SuppressWarnings("serial")
@@ -67,6 +69,12 @@ public class AttachmentCard extends CustomComponent {
 					fileDownloader.extend(downloadButton);
 				});				
 				operationLayout.addComponents(downloadButton);
+				
+				Button filePreviewBtn = new Button(FontAwesome.ENVELOPE_O);
+				operationLayout.addComponent(filePreviewBtn);
+				filePreviewBtn.addClickListener((e) -> {
+					UI.getCurrent().addWindow(context.getBean(FilePreviewWindow.class, contractEventFile));
+				});
 				return operationLayout;
 			}
 		});

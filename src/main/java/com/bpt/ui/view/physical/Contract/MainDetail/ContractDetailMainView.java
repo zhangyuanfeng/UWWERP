@@ -73,6 +73,7 @@ import com.bpt.service.UserMemeberService;
 import com.bpt.service.UserService;
 import com.bpt.ui.component.ConfirmButton;
 import com.bpt.ui.component.ERPPanel;
+import com.bpt.ui.component.FilePreviewWindow;
 import com.bpt.ui.view.physical.Contract.ContractView;
 import com.bpt.util.FormatUtil;
 import com.bpt.util.FtpFileReceiver;
@@ -490,6 +491,12 @@ public class ContractDetailMainView extends CustomComponent {
 						.getId() == ItemConstants.CONTRACT_STATUS_ContractPosted)
 					deleteBtn.setVisible(false);
 
+				
+				Button filePreviewBtn = new Button(FontAwesome.ENVELOPE_O);
+				operationLayout.addComponent(filePreviewBtn);
+				filePreviewBtn.addClickListener((e) -> {
+					UI.getCurrent().addWindow(context.getBean(FilePreviewWindow.class, contractEventFile));
+				});
 				return operationLayout;
 			}
 		});

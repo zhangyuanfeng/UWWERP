@@ -52,6 +52,7 @@ import com.bpt.service.ItemService;
 import com.bpt.service.LCResourceService;
 import com.bpt.service.UserService;
 import com.bpt.ui.component.ConfirmButton;
+import com.bpt.ui.component.FilePreviewWindow;
 import com.bpt.util.FtpFileReceiver;
 import com.bpt.util.NotificationUtil;
 import com.bpt.util.NumberUtils;
@@ -527,6 +528,12 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 				});
 				operationLayout.addComponents(downloadButton, deleteBtn);
 
+				
+				Button filePreviewBtn = new Button(FontAwesome.ENVELOPE_O);
+				operationLayout.addComponent(filePreviewBtn);
+				filePreviewBtn.addClickListener((e) -> {
+					UI.getCurrent().addWindow(context.getBean(FilePreviewWindow.class, contractEventFile));
+				});
 				return operationLayout;
 			}
 		});

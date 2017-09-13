@@ -42,6 +42,7 @@ import com.bpt.service.ItemService;
 import com.bpt.service.LCResourceService;
 import com.bpt.service.LoiDetailService;
 import com.bpt.ui.component.ERPPanel;
+import com.bpt.ui.component.FilePreviewWindow;
 import com.bpt.ui.view.physical.Contract.loi.LoiDetailCard;
 import com.bpt.ui.view.physical.Contract.loi.template.BHPLOI;
 import com.bpt.ui.view.physical.Contract.loi.template.FMGLOIBL;
@@ -71,6 +72,7 @@ import com.vaadin.ui.Panel;
 import com.vaadin.ui.Table;
 import com.vaadin.ui.Table.ColumnGenerator;
 import com.vaadin.ui.TextField;
+import com.vaadin.ui.UI;
 import com.vaadin.ui.Upload;
 import com.vaadin.ui.VerticalLayout;
 
@@ -556,10 +558,14 @@ public class ConfirmLoiView extends CustomComponent {
 					fileDownloader = new FileDownloader(
 							new StreamResource(context.getBean(FtpSource.class, newName), oldname));
 				}
-
 				fileDownloader.extend(downloadButton);
-
 				operationLayout.addComponents(downloadButton);
+				
+				Button filePreviewBtn = new Button(FontAwesome.ENVELOPE_O);
+				operationLayout.addComponent(filePreviewBtn);
+				filePreviewBtn.addClickListener((e) -> {
+					UI.getCurrent().addWindow(context.getBean(FilePreviewWindow.class, contractEventFile));
+				});
 
 				return operationLayout;
 			}

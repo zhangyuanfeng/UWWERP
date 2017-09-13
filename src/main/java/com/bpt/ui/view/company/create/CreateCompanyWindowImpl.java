@@ -29,6 +29,7 @@ import com.bpt.service.ContractEventFileService;
 import com.bpt.service.ItemGroupService;
 import com.bpt.service.ItemService;
 import com.bpt.ui.component.ConfirmButton;
+import com.bpt.ui.component.FilePreviewWindow;
 import com.bpt.ui.view.company.query.QueryCompanyViewImpl;
 import com.bpt.ui.view.finance.LC.EditLCWindow;
 import com.bpt.util.FtpFileReceiver;
@@ -652,6 +653,12 @@ public class CreateCompanyWindowImpl extends Window implements CreateCompanyWind
 					deleteFile(contractEventFile);
 				});
 				operationLayout.addComponents(downloadButton, deleteBtn);
+				
+				Button filePreviewBtn = new Button(FontAwesome.ENVELOPE_O);
+				operationLayout.addComponent(filePreviewBtn);
+				filePreviewBtn.addClickListener((e) -> {
+					UI.getCurrent().addWindow(context.getBean(FilePreviewWindow.class, contractEventFile));
+				});
 				return operationLayout;
 			}
 		});
