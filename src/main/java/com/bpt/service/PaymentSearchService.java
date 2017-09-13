@@ -21,75 +21,55 @@ public class PaymentSearchService {
 
 	public List<PaymentResponse> findPaymentBySql(PaymentRequest request) {
 		RowMapper<PaymentResponse> rowMappernew = new BeanPropertyRowMapper<PaymentResponse>(PaymentResponse.class);
-		String sql = "SELECT DISTINCT p.id as paymentId, p.payment_ref as paymentRef, si.id as statusId, "
-				+ " si.`name` as statusName, '' as resourceRef, '' as contractRef,"
-				+ " ri.`name` as roleName,cp.company_code as counterCompanyCode,"
-				+ " sp.company_code as settlementCompanyCode,	pi.`name` as paymentTermsName,"
-				+ " p.amount as amount,concat(ru.lastname,ru.firstname) as operationUserName,"
-				+ " concat(cu.lastname,cu.firstname) as inputUserName,ba.account_no as account,b.company_code as bankCompanyCode,"
-				+ " p.payment_date as paymentDate, p.update_time AS updateTime, p.create_time as inputDate, p.payment_due_date as paymentDueDate, p.payment_role_id as paymentRoleId"
-				+ "	FROM contract_payment as p " + " LEFT JOIN item as si on si.id = p.payment_status"
-				+ "	LEFT JOIN item as pi on pi.id = p.payment_term";
+		String sql = " SELECT p.id AS paymentId,	p.payment_ref AS paymentRef, si.id AS statusId,	si.`name` AS statusName, cc.resourceRef,"
+				+ "	cc.contractRef, ri.`name` AS roleName, cp.company_code AS counterCompanyCode, sp.company_code AS settlementCompanyCode,"
+				+ "	pi.`name` AS paymentTermsName, 	p.amount AS amount, concat(ru.lastname, ru.firstname) AS operationUserName,"
+				+ " concat(cu.lastname, cu.firstname) AS inputUserName, ba.account_no AS account, b.company_code AS bankCompanyCode,"
+				+ "	p.payment_date AS paymentDate, 	p.update_time AS updateTime, p.create_time AS inputDate, p.payment_due_date AS paymentDueDate,"
+				+ "	p.payment_role_id AS paymentRoleId FROM contract_payment AS p LEFT JOIN item AS si ON si.id = p.payment_status"
+				+ " LEFT JOIN item AS pi ON pi.id = p.payment_term LEFT JOIN company AS cp ON cp.id = p.counterparty"
+				+ " LEFT JOIN bank_account ba ON ba.id = p.bank_account LEFT JOIN company b ON b.id = ba.bank"
+				+ " LEFT JOIN USER AS ru ON ru.id = p.request_user LEFT JOIN USER AS cu ON cu.id = p.create_by"
+				+ " LEFT JOIN (	SELECT cp.id, c.id AS contract_id, c.contract_id AS contractRef,"
+				+ " GROUP_CONCAT(CASE WHEN c.role_id = 1 THEN r.resource_ref ELSE cr.resource_ref END SEPARATOR ' / ' ) AS resourceRef"
+				+ "	FROM contract_payment cp LEFT JOIN contract_payment_detail cpd ON cpd.payment_id = cp.id"
+				+ "	LEFT JOIN contract_invoice ci ON ci.id = cpd.contract_invoice_id"
+				+ "	LEFT JOIN contract_invoice_detail cid ON cid.invoice_id = ci.id"
+				+ " LEFT JOIN contract_cost cc ON cc.id = cid.cost_id"
+				+ "	LEFT JOIN contractresource r ON r.id = cc.contractresource_id"
+				+ "	LEFT JOIN contractresource cr ON cr.id = r.counterparty_resource "
+				+ " LEFT JOIN contract c ON c.id = CASE 	WHEN r.contract_id IS NULL THEN"
+				+ "	cp.contract_id ELSE r.contract_id END GROUP BY cp.id ) cc ON cc.id = p.id"
+				+ " LEFT JOIN contract AS c ON c.id = cc.contract_id LEFT JOIN item AS ri ON ri.id = c.role_id"
+				+ " LEFT JOIN company AS sp ON sp.id = c.ship_counterparty_id WHERE 1 = 1 ";
 
-		if (request.getResourceRef() != null) {
-			sql += " LEFT JOIN (" + "select distinct cpd.payment_id payment_id " + "from contract_payment_detail cpd "
-					+ "left join contract_invoice ci on ci.id = cpd.contract_invoice_id "
-					+ "left join contract_invoice_detail cid on cid.invoice_id = ci.id "
-					+ "left join contract_cost cc on cc.id = cid.cost_id "
-					+ "left join contractresource cr on cr.id = cc.contractresource_id "
-					+ "where cr.resource_ref like '%" + request.getResourceRef() + "%'"
-					+ ") pd on pd.payment_id = p.id";
-		}
-		if (request.getConractRef() != null) {
-			sql += " LEFT JOIN (" + "select distinct cp.id payment_id " + "from contract_payment cp "
-					+ "left join contract_payment_detail cpd on cpd.payment_id = cp.id "
-					+ "left join contract_invoice ci on ci.id = cpd.contract_invoice_id "
-					+ "left join contract_invoice_detail cid on cid.invoice_id = ci.id "
-					+ "left join contract_cost cc on cc.id = cid.cost_id "
-					+ "left join contractresource cr on cr.id = cc.contractresource_id "
-					+ "left join contract as c on CASE when cr.contract_id is NULL then c.id = cp.contract_id else c.id = cr.contract_id end "
-					+ "where c.contract_id like '%" + request.getConractRef() + "%'" + ") pd on pd.payment_id = p.id";
-		}
-
-		sql += " LEFT JOIN contract as c on c.id = p.contract_id" + "	LEFT JOIN item as ri on ri.id = c.role_id"
-				+ "	LEFT JOIN company as cp on cp.id = p.counterparty"
-				+ "	LEFT JOIN company as sp on sp.id = c.ship_counterparty_id"
-				+ "	LEFT JOIN bank_account ba on ba.id = p.bank_account" + "	LEFT JOIN company b on b.id = ba.bank"
-				+ "	LEFT JOIN user as ru on ru.id = p.request_user"
-				+ "	LEFT JOIN user as cu on cu.id = p.create_by where 1=1";
 		// 添加条件
-		if (request.getResourceRef() != null || request.getConractRef() != null) {
-			sql += " and pd.payment_id is not null";
-		}
+		if (request.getResourceRef() != null && !request.getResourceRef().isEmpty())
+			sql += " and cc.resourceRef like '%" + request.getResourceRef() + "%'";
+
+		if (request.getConractRef() != null && !request.getConractRef().isEmpty())
+			sql += " and cc.contractRef like '%" + request.getConractRef() + "%'";
+
 		if (request.getSettleParty() != null)
 			sql += " and sp.id = " + request.getSettleParty().getId();
+
 		if (request.getOperationUser() != null)
 			sql += " and ru.id = " + request.getOperationUser().getId();
+
 		if (request.getInputUser() != null)
 			sql += " and cu.id = " + request.getInputUser().getId();
+
 		if (request.getStatus() != null)
 			sql += " and p.payment_status = " + request.getStatus().getId();
+
 		if (request.getPaymentRole() != null)
 			sql += " and p.payment_role_id = " + request.getPaymentRole().getId();
+
 		if (request.getReceivingDate() != null) {
 			SimpleDateFormat format = new SimpleDateFormat("yyyy-MM-dd");
 			sql += " and p.payment_date = '" + format.format(request.getReceivingDate()) + "'";
 		}
-		System.out.println(sql);
-		return jdbcTemplate.query(sql, rowMappernew);
-	}
 
-	public List<ResourceResponse> findResourceBySql(Integer paymentId) {
-		RowMapper<ResourceResponse> rowMappernew = new BeanPropertyRowMapper<ResourceResponse>(ResourceResponse.class);
-		String sql = "select c.contract_id contractRef, cr.resource_ref resourceRef from contract_payment cp "
-				+ "left join contract_payment_detail cpd on cpd.payment_id = cp.id "
-				+ "left join contract_invoice ci on ci.id = cpd.contract_invoice_id "
-				+ "left join contract_invoice_detail cid on cid.invoice_id = ci.id "
-				+ "left join contract_cost cc on cc.id = cid.cost_id "
-				+ "left join contractresource cr on cr.id = cc.contractresource_id "
-				+ "left join contract c on case when cr.contract_id is NULL then c.id = cp.contract_id else c.id = cr.contract_id end "
-				+ "where cpd.payment_id = " + paymentId;
-		System.out.println(sql);
 		return jdbcTemplate.query(sql, rowMappernew);
 	}
 }
