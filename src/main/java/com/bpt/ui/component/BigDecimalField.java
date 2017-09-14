@@ -61,7 +61,7 @@ public class BigDecimalField extends TextField {
 		addValidator(validator);
 		
 		if (precision > 0) {
-			validator = new RegexpValidator("^([+1]?[\\d]+(\\.\\d{0,"+precision+"})?)|(\\.\\d{0,"+precision+"})$", 
+			validator = new RegexpValidator("^[+-]?[\\d,，\\s]*\\.\\d{0,"+precision+"}$", 
 					"The number has 1-"+precision+" decimal places.");
 			addValidator(validator);
 		}
@@ -80,6 +80,7 @@ public class BigDecimalField extends TextField {
     	if (Pattern.matches("^\\s+$", newValue)) {
     		return "";
 		}
+    	
 
 		if (iPattern.matcher(newValue).matches() 
 				|| dPpattern.matcher(newValue).matches()) {
@@ -132,7 +133,6 @@ public class BigDecimalField extends TextField {
 			
 			return newValue;
 		}
-	
     }
     
     private String getPattern(int length) {
@@ -233,7 +233,7 @@ public class BigDecimalField extends TextField {
     
     @Override
     public void setValue(String newValue) throws ReadOnlyException {
-    	newValue = formatForSet(newValue);
+    	newValue = formatForSet(newValue, true);
     	
         super.setValue(newValue);
     }
@@ -241,7 +241,7 @@ public class BigDecimalField extends TextField {
     @Override
     public void changeVariables(Object source, Map<String, Object> variables) {
     	if (variables.containsKey("text") && !isReadOnly()) {
-    		variables.put("text", formatForSet((String) variables.get("text")));
+    		variables.put("text", formatForSet((String) variables.get("text"), true));
     	}
     	
     	super.changeVariables(source, variables);

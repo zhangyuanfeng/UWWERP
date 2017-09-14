@@ -148,9 +148,9 @@ public class ItemEnum {
     // Cost Stage
     public Content CONTRACT_COST_STAGE_OTHER = new Content("Others", "Cost Stage");
     public Content CONTRACT_COST_STAGE_PRICE_ADJUSTMENT = new Content("Price Adjustment", "Cost Stage");
-    public Content CONTRACT_COST_STAGE_ADVANCE = new Content("Advance", "Invoice Type");
-    public Content CONTRACT_COST_STAGE_PROVISIONAL = new Content("Provisional", "Invoice Type");
-    public Content CONTRACT_COST_STAGE_FINAL = new Content("Final", "Invoice Type");
+    public Content CONTRACT_COST_STAGE_ADVANCE = new Content("Advance", "Cost Stage");
+    public Content CONTRACT_COST_STAGE_PROVISIONAL = new Content("Provisional", "Cost Stage");
+    public Content CONTRACT_COST_STAGE_FINAL = new Content("Final", "Cost Stage");
  
     // Currency Type
     public Content CURRENCY_USD = new Content("USD", "Currency Type");
