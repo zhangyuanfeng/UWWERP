@@ -35,6 +35,7 @@ import com.bpt.entity.Item;
 import com.bpt.entity.ItemGroup;
 import com.bpt.entity.Ship;
 import com.bpt.entity.User;
+import com.bpt.service.CommodityService;
 import com.bpt.service.CompanyDepartmentService;
 import com.bpt.service.CompanyService;
 import com.bpt.service.CompanyTeamService;
@@ -114,13 +115,15 @@ public class AddInvoiceWindow extends Window {
 	private ComboBox currencyValue;
 	
 	private DateField invoiceDateValue;
-	private Label statusValue;
+	private TextArea statusValue;
 	private TextArea detailValue;
 
 	private Button save;
 	private Button submit;
 
 	private ContractInvoice contractInvoice;
+	private Contract contract;
+	private Contractresource resource;
 	private ContractCost contractCost;
 	
 	private ApplicationContext context;
@@ -133,6 +136,7 @@ public class AddInvoiceWindow extends Window {
 	private CompanyDepartmentService companyDepartmentService;
 	private CompanyTeamService companyTeamService;
 	private ContractresourceService contractresourceService;
+	private CommodityService commodityService;
 	private ShipService shipService;
 	private ContractShipmentEventService contractShipmentEventService;
 	private ContractInvoiceService contractInvoiceService;
@@ -167,6 +171,7 @@ public class AddInvoiceWindow extends Window {
 		companyTeamService = context.getBean(CompanyTeamService.class);
 		
 		contractresourceService = context.getBean(ContractresourceService.class);
+		commodityService = context.getBean(CommodityService.class);
 		shipService = context.getBean(ShipService.class);
 		contractShipmentEventService = context.getBean(ContractShipmentEventService.class);
 		
@@ -201,10 +206,10 @@ public class AddInvoiceWindow extends Window {
 		mainLayout.addComponent(actionLayout);
 		mainLayout.setComponentAlignment(actionLayout, Alignment.MIDDLE_CENTER);
 
-		save = new Button(StringConstants.Save_Draft);
+		save = new Button(StringConstants.SAVE);
 		save.addStyleName("erp-btn erp-primary erp-mr-5");
 
-		submit = new Button(StringConstants.Submit_to_Approve);
+		submit = new Button(StringConstants.SUBMIT);
 		submit.addStyleName("erp-btn erp-dark");
 
 		initEvent();
@@ -218,7 +223,7 @@ public class AddInvoiceWindow extends Window {
 		setModal(true);
 		setCaption(StringConstants.Browse);
 		center();
-		setWidth("1500px");
+		setWidth("1200px");
 	}
 
 	private void initEvent() {
@@ -378,14 +383,28 @@ public class AddInvoiceWindow extends Window {
 		contractNoValue.addStyleName("erp-form-control");
 		contractNoValue.setRequired(true);
 		contractNoValue.setRequiredError(StringConstants.Contract_No + " can not be null.");
+		contractNoValue.addValueChangeListener(e -> {
+			try {
+				contractNoValue.validate();
+				save.setEnabled(true);
+				submit.setEnabled(true);
+			} catch (InvalidValueException invalidValueException) {
+				NotificationUtil.show(invalidValueException.getMessage());
+				contractNoValue.setValidationVisible(true);
+				save.setEnabled(false);
+				submit.setEnabled(false);
+			}
+		});
 		contractNoValue.addBlurListener(e -> {
 			if (contractNoValue.isEnabled()) {
+				contract = null;
+				
 				roleValue.setEnabled(true);
 				porfitCenterValue.setEnabled(true);
 				
 				if (!StringUtils.isTrimEmpty(contractNoValue.getValue())) {
 					String contractId = contractNoValue.getValue().trim().toUpperCase();
-					Contract contract = contractService.findByContractId(contractId);
+					contract = contractService.findByContractId(contractId);
 					if (contract != null) {
 						String msg = StringConstants.Contract_No + " already exists."
 								+ StringConstants.CONTRACT_BUY_SELL + ", " + StringConstants.ProfitCenter + " already exists too.";
@@ -430,6 +449,19 @@ public class AddInvoiceWindow extends Window {
 		porfitCenterValue.setContainerDataSource(priceCenterValueContainer);
 		porfitCenterValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
 		porfitCenterValue.setItemCaptionPropertyId("name");
+		porfitCenterValue.setNullSelectionAllowed(false);
+		porfitCenterValue.addValueChangeListener(e -> {
+			try {
+				porfitCenterValue.validate();
+				save.setEnabled(true);
+				submit.setEnabled(true);
+			} catch (InvalidValueException invalidValueException) {
+				NotificationUtil.show(invalidValueException.getMessage());
+				porfitCenterValue.setValidationVisible(true);
+				save.setEnabled(false);
+				submit.setEnabled(false);
+			}
+		});
 		
 		Label resourceRef = new Label(StringConstants.RESOURCE_REF);
 		resourceRef.addStyleName("erp-form-label");
@@ -437,7 +469,21 @@ public class AddInvoiceWindow extends Window {
 		resourceRefValue.addStyleName("erp-form-control");
 		resourceRefValue.setRequired(true);
 		resourceRefValue.setRequiredError(StringConstants.RESOURCE_REF + " can not be null.");
+		resourceRefValue.addValueChangeListener(e -> {
+			try {
+				resourceRefValue.validate();
+				save.setEnabled(true);
+				submit.setEnabled(true);
+			} catch (InvalidValueException invalidValueException) {
+				NotificationUtil.show(invalidValueException.getMessage());
+				resourceRefValue.setValidationVisible(true);
+				save.setEnabled(false);
+				submit.setEnabled(false);
+			}
+		});
 		resourceRefValue.addBlurListener(e -> {
+			resource = null;
+			
 			commodityValue.setEnabled(true);
 			incotermsValue.setEnabled(true);
 			
@@ -447,7 +493,7 @@ public class AddInvoiceWindow extends Window {
 			
 			if (!StringUtils.isTrimEmpty(resourceRefValue.getValue())) {
 				String ref = resourceRefValue.getValue().trim().toUpperCase();
-				Contractresource resource = contractresourceService.findByResourceRef(ref);
+				resource = contractresourceService.findByResourceRef(ref);
 				if (resource != null) {
 					String msg = StringConstants.RESOURCE_REF + " already exists."
 							+ StringConstants.COMMODITY + ", " + StringConstants.Incoterms + ", " 
@@ -461,7 +507,7 @@ public class AddInvoiceWindow extends Window {
 					incotermsValue.setValue(resource.getIncoterms());
 					incotermsValue.setEnabled(false);
 					
-					Contract contract = resource.getContract();
+					contract = resource.getContract();
 					
 					contractNoValue.setValue(contract.getContractId());
 					contractNoValue.setEnabled(false);
@@ -470,6 +516,9 @@ public class AddInvoiceWindow extends Window {
 					roleValue.setEnabled(false);
 					
 					porfitCenterValue.setValue(contract.getProfitCenter());
+					porfitCenterValue.setEnabled(false);
+				} else if (contract != null){
+					roleValue.setEnabled(false);
 					porfitCenterValue.setEnabled(false);
 				}
 			}
@@ -481,14 +530,24 @@ public class AddInvoiceWindow extends Window {
 		commodityValue.addStyleName("erp-form-control");
 		commodityValue.setRequired(true);
 		commodityValue.setRequiredError(StringConstants.COMMODITY + " can not be null.");
-		ItemGroup CommodityValueGroup = itemGroupService.findByName(ItemGroupConst.Commodity_Type);
-		List<Item> CommodityValueList = itemService.findByItemGroup(CommodityValueGroup);
-		BeanItemContainer<Item> CommodityValueContainer = new BeanItemContainer<Item>(Item.class);
-		CommodityValueContainer.addAll(CommodityValueList);
+		BeanItemContainer<Commodity> CommodityValueContainer = new BeanItemContainer<Commodity>(Commodity.class);
+		CommodityValueContainer.addAll(commodityService.findAll());
 		commodityValue.setContainerDataSource(CommodityValueContainer);
 		commodityValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
 		commodityValue.setItemCaptionPropertyId("name");
 		commodityValue.setNullSelectionAllowed(false);
+		commodityValue.addValueChangeListener(e -> {
+			try {
+				commodityValue.validate();
+				save.setEnabled(true);
+				submit.setEnabled(true);
+			} catch (InvalidValueException invalidValueException) {
+				NotificationUtil.show(invalidValueException.getMessage());
+				commodityValue.setValidationVisible(true);
+				save.setEnabled(false);
+				submit.setEnabled(false);
+			}
+		});
 		
 		Label incoterms  = new Label(StringConstants.Incoterms);
 		incoterms.addStyleName("erp-control-label");
@@ -504,6 +563,18 @@ public class AddInvoiceWindow extends Window {
 		incotermsValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
 		incotermsValue.setItemCaptionPropertyId("name");
 		incotermsValue.setNullSelectionAllowed(false);
+		incotermsValue.addValueChangeListener(e -> {
+			try {
+				incotermsValue.validate();
+				save.setEnabled(true);
+				submit.setEnabled(true);
+			} catch (InvalidValueException invalidValueException) {
+				NotificationUtil.show(invalidValueException.getMessage());
+				incotermsValue.setValidationVisible(true);
+				save.setEnabled(false);
+				submit.setEnabled(false);
+			}
+		});
 
 		Label vesselName = new Label(StringConstants.Vessel_Name);
 		vesselName.addStyleName("erp-form-label");
@@ -516,7 +587,19 @@ public class AddInvoiceWindow extends Window {
 		vesselNameValue.setContainerDataSource(shipContainer);
 		vesselNameValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
 		vesselNameValue.setItemCaptionPropertyId("name");
-		incotermsValue.setNullSelectionAllowed(false);
+		vesselNameValue.setNullSelectionAllowed(false);
+		vesselNameValue.addValueChangeListener(e -> {
+			try {
+				vesselNameValue.validate();
+				save.setEnabled(true);
+				submit.setEnabled(true);
+			} catch (InvalidValueException invalidValueException) {
+				NotificationUtil.show(invalidValueException.getMessage());
+				vesselNameValue.setValidationVisible(true);
+				save.setEnabled(false);
+				submit.setEnabled(false);
+			}
+		});
 
 		Label invoiceRef = new Label(StringConstants.Invoice_Ref);
 		invoiceRef.addStyleName("erp-form-label");
@@ -524,6 +607,18 @@ public class AddInvoiceWindow extends Window {
 		invoiceRefValue.addStyleName("erp-form-control");
 		invoiceRefValue.setRequired(true);
 		invoiceRefValue.setRequiredError(StringConstants.Invoice_Ref + " can not be null.");
+		invoiceRefValue.addValueChangeListener(e -> {
+			try {
+				invoiceRefValue.validate();
+				save.setEnabled(true);
+				submit.setEnabled(true);
+			} catch (InvalidValueException invalidValueException) {
+				NotificationUtil.show(invalidValueException.getMessage());
+				invoiceRefValue.setValidationVisible(true);
+				save.setEnabled(false);
+				submit.setEnabled(false);
+			}
+		});
 		invoiceRefValue.addBlurListener(e -> {
 			if (!StringUtils.isTrimEmpty(invoiceRefValue.getValue())) {
 				ContractInvoice request = new ContractInvoice();
@@ -549,7 +644,19 @@ public class AddInvoiceWindow extends Window {
 		counterpartyValue.setContainerDataSource(CounterpartyValueContainer);
 		counterpartyValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
 		counterpartyValue.setItemCaptionPropertyId("companyCode");
-		incotermsValue.setNullSelectionAllowed(false);
+		counterpartyValue.setNullSelectionAllowed(false);
+		counterpartyValue.addValueChangeListener(e -> {
+			try {
+				counterpartyValue.validate();
+				save.setEnabled(true);
+				submit.setEnabled(true);
+			} catch (InvalidValueException invalidValueException) {
+				NotificationUtil.show(invalidValueException.getMessage());
+				counterpartyValue.setValidationVisible(true);
+				save.setEnabled(false);
+				submit.setEnabled(false);
+			}
+		});
 		
 		Label paymentRole = new Label(StringConstants.Payment_Role);
 		paymentRole.addStyleName("erp-form-label");
@@ -565,6 +672,18 @@ public class AddInvoiceWindow extends Window {
 		paymentRoleValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
 		paymentRoleValue.setItemCaptionPropertyId("name");
 		paymentRoleValue.addStyleName("horizontal");
+		paymentRoleValue.addValueChangeListener(e -> {
+			try {
+				paymentRoleValue.validate();
+				save.setEnabled(true);
+				submit.setEnabled(true);
+			} catch (InvalidValueException invalidValueException) {
+				NotificationUtil.show(invalidValueException.getMessage());
+				paymentRoleValue.setValidationVisible(true);
+				save.setEnabled(false);
+				submit.setEnabled(false);
+			}
+		});
 
 		Label invoiceType = new Label(StringConstants.Invoice_Type);
 		invoiceType.addStyleName("erp-form-label");
@@ -580,21 +699,51 @@ public class AddInvoiceWindow extends Window {
 		invoiceTypeValue.setContainerDataSource(InvoiceTypeValueContainer);
 		invoiceTypeValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
 		invoiceTypeValue.setItemCaptionPropertyId("name");
-		incotermsValue.setNullSelectionAllowed(false);
+		invoiceTypeValue.setNullSelectionAllowed(false);
+		invoiceTypeValue.addValueChangeListener(e -> {
+			try {
+				invoiceTypeValue.validate();
+				save.setEnabled(true);
+				submit.setEnabled(true);
+			} catch (InvalidValueException invalidValueException) {
+				NotificationUtil.show(invalidValueException.getMessage());
+				invoiceTypeValue.setValidationVisible(true);
+				save.setEnabled(false);
+				submit.setEnabled(false);
+			}
+		});
 
 		Label amount = new Label(StringConstants.AMOUNT);
 		amount.addStyleName("erp-form-label");
-		amountValue = new BigDecimalField();
+		amountValue = new BigDecimalField(2);
 		amountValue.addStyleName("erp-form-control");
 		amountValue.setRequired(true);
 		amountValue.setRequiredError(StringConstants.AMOUNT + " can not be null.");
+		amountValue.addValueChangeListener(e -> {
+			try {
+				amountValue.validate();
+				save.setEnabled(true);
+				submit.setEnabled(true);
+			} catch (InvalidValueException invalidValueException) {
+				NotificationUtil.show(invalidValueException.getMessage());
+				amountValue.setValidationVisible(true);
+				save.setEnabled(false);
+				submit.setEnabled(false);
+			}
+		});
+		amountValue.addBlurListener(e -> {
+			if (!StringUtils.isTrimEmpty(amountValue.getValue())) {
+				BigDecimal num = NumberUtils.toBigDecimal(amountValue.getValue());
+				amountValue.setBigDecimalValue(NumberUtils.toString(num, 2, true));
+			}
+		});
 
 		Label currency = new Label(StringConstants.Currency);
 		currency.addStyleName("erp-form-label");
 		currencyValue = new ComboBox();
 		currencyValue.addStyleName("erp-form-control");
-		invoiceTypeValue.setRequired(true);
-		invoiceTypeValue.setRequiredError(StringConstants.Currency + " can not be null.");
+		currencyValue.setRequired(true);
+		currencyValue.setRequiredError(StringConstants.Currency + " can not be null.");
 		ItemGroup currencyValueGroup = itemGroupService.findByName(ItemGroupConst.Currency_Type);
 		List<Item> currencyValueList = itemService.findByItemGroup(currencyValueGroup);
 		BeanItemContainer<Item> currencyValueContainer = new BeanItemContainer<Item>(Item.class);
@@ -602,7 +751,19 @@ public class AddInvoiceWindow extends Window {
 		currencyValue.setContainerDataSource(currencyValueContainer);
 		currencyValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
 		currencyValue.setItemCaptionPropertyId("name");
-		incotermsValue.setNullSelectionAllowed(false);
+		currencyValue.setNullSelectionAllowed(false);
+		currencyValue.addValueChangeListener(e -> {
+			try {
+				currencyValue.validate();
+				save.setEnabled(true);
+				submit.setEnabled(true);
+			} catch (InvalidValueException invalidValueException) {
+				NotificationUtil.show(invalidValueException.getMessage());
+				currencyValue.setValidationVisible(true);
+				save.setEnabled(false);
+				submit.setEnabled(false);
+			}
+		});
 
 		Label invoiceDate = new Label(StringConstants.INVOICE_DATE);
 		invoiceDate.addStyleName("erp-form-label");
@@ -612,10 +773,23 @@ public class AddInvoiceWindow extends Window {
 		invoiceTypeValue.setRequiredError(StringConstants.INVOICE_DATE + " can not be null.");
 		invoiceDateValue.setDateFormat("yyyy-MM-dd");
 		invoiceDateValue.setValue(new Date());
+		invoiceDateValue.addValueChangeListener(e -> {
+			try {
+				invoiceDateValue.validate();
+				save.setEnabled(true);
+				submit.setEnabled(true);
+			} catch (InvalidValueException invalidValueException) {
+				NotificationUtil.show(invalidValueException.getMessage());
+				invoiceDateValue.setValidationVisible(true);
+				save.setEnabled(false);
+				submit.setEnabled(false);
+			}
+		});
 		
 		Label status = new Label(StringConstants.STATUS);
 		status.addStyleName("erp-form-label");
-		statusValue = new Label();
+		statusValue = new TextArea();
+		statusValue.addStyleName("erp-form-control");
 
 		Label detail = new Label(StringConstants.Detail);
 		detailValue = new TextArea();
@@ -718,11 +892,12 @@ public class AddInvoiceWindow extends Window {
 		
 		contractInvoice = contractInvoiceService.save(contractInvoice);
 		
-		Contract contract = contractService.findByContractId(contractNoValue.getValue());
 		if (contract == null) {
 			contract = new Contract();
 			
-			contract.setContractId(contractNoValue.getValue());
+			String contractId = contractNoValue.getValue().trim().toUpperCase();
+			contract.setContractId(contractId);
+			
 			contract.setRoleId((Item) roleValue.getValue());
 			contract.setProfitCenter((CompanyTeam) porfitCenterValue.getValue());
 			
@@ -750,12 +925,14 @@ public class AddInvoiceWindow extends Window {
 			contractShipmentEventService.save(createEvent);
 		}
 		
-		Contractresource resource = contractresourceService.findByResourceRef(resourceRefValue.getValue());
 		if (resource == null) {
 			resource = new Contractresource();
 			
 			resource.setContract(contract);
-			resource.setResourceRef(resourceRefValue.getValue());
+			
+			String ref = resourceRefValue.getValue().trim().toUpperCase();
+			resource.setResourceRef(ref);
+			
 			resource.setCommodity((Commodity) commodityValue.getValue());
 			resource.setIncoterms((Item) incotermsValue.getValue());
 			

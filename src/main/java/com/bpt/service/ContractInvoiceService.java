@@ -259,7 +259,7 @@ public class ContractInvoiceService {
 		
 		String sql = "select count(ci.id) "
 				+ "from contract_invoice ci "
-				+" where lower(ci.invoiceRef) = '" +invoiceRef+ "' ";
+				+" where lower(ci.invoice_ref) = '" +invoiceRef+ "' ";
 
 		// 添加搜索条件
 		if (contractInvoice.getId() != null) 
@@ -323,12 +323,5 @@ public class ContractInvoiceService {
 		}
 		
 		return bal;
-	}
-
-	public ContractInvoice save(ContractInvoice invoice, ContractCost cost) {
-		
-		
-		
-		return contractInvoiceRepository.save(invoice);
 	}
 }

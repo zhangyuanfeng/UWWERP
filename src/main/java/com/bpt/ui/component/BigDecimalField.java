@@ -24,6 +24,7 @@ public class BigDecimalField extends TextField {
 	 */
 	private boolean isRounding = true;
 	
+	private Pattern sPattern = Pattern.compile("^[+-]?(\\d+[,，\\s]?)*\\d+(\\s+)?(\\.\\d*)?$");
 	private Pattern iPattern = Pattern.compile("^[+-]?\\d+(\\.\\d*)?$");
 	private Pattern dPpattern = Pattern.compile("^([+-]?\\d*)?\\.\\d+$");
 
@@ -55,7 +56,7 @@ public class BigDecimalField extends TextField {
         
         clear();
         
-        Validator validator = new RegexpValidator("^(([+-]?\\d*)?\\.\\d+)|([+-]?\\d+(\\.\\d*)?)$", 
+		Validator validator = new RegexpValidator("^(([+-]?(\\d+[,，\\s]?)*\\d+(\\s+)?(\\.\\d*)?)|([+-]?\\d*)?\\.\\d+)|([+-]?\\d+(\\.\\d*)?)$", 
 				"The Text is not a number.");
 		addValidator(validator);
 		
@@ -91,7 +92,7 @@ public class BigDecimalField extends TextField {
 			String pattern = getPattern(arr[0].length());
 			DecimalFormat iDecimalFormat = new DecimalFormat(pattern);
 			
-			newValue = iDecimalFormat.format(arr[0]);
+			newValue = iDecimalFormat.format(new BigDecimal(arr[0]));
 			
 			// 格式化 小数部分
 			int scale = 0;
@@ -158,7 +159,7 @@ public class BigDecimalField extends TextField {
     }
     
    /**
-    * 格式化
+    * 格式化分隔符 分隔符,代替：，空格
     * @param newValue
     * @param hasSeparate 整数部分是否含有分隔符,分隔符：,，空格
     * @return
@@ -177,19 +178,25 @@ public class BigDecimalField extends TextField {
     	
 		// 含有分隔符
     	if (hasSeparate) {
-    		// 多个转换一个空格
+    		// 过滤多个空格 多个转换一个
         	Pattern spacePattern = Pattern.compile("\\s+");
     		Matcher spaceMatcher = spacePattern.matcher(newValue);
 
     		newValue = spaceMatcher.replaceAll(" ");
+    		
+    		// 过滤空格
+    		spacePattern = Pattern.compile("\\s\\.");
+    		spaceMatcher = spacePattern.matcher(newValue);
+
+    		newValue = spaceMatcher.replaceAll(".");
 			
-    		Pattern pattern = Pattern.compile("^[+-]?(\\d+[,，\\s]?)*\\d+(\\s+)?(\\.\\d*)?$");
+    		Pattern pattern = Pattern.compile("^[+-]?(\\d+[,，\\s]?)*\\d+(\\.\\d*)?$");
     		if (pattern.matcher(newValue).matches()) {
     			// 过滤分隔符
         		Pattern separatePattern = Pattern.compile("[,，\\s]");
     			Matcher separateMatcher = separatePattern.matcher(newValue);
 
-    			newValue = separateMatcher.replaceAll("");
+    			newValue = separateMatcher.replaceAll(",");
     		} else {
     			setValidationVisible(false);
     			NotificationUtil.show("The Text format is not supported.");

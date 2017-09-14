@@ -119,7 +119,7 @@ public class InvoiceSearch extends CustomComponent {
 		addoldResourceInvoice.addClickListener(e -> {
 			AddInvoiceWindow addInvoiceWindow = new AddInvoiceWindow(context);
 			addInvoiceWindow.initNewData(invoiceRequest.getRole());
-			addInvoiceWindow.setWidth("1500px");
+			addInvoiceWindow.setWidth("1200px");
 			UI.getCurrent().addWindow(addInvoiceWindow);
 		});
 	}
