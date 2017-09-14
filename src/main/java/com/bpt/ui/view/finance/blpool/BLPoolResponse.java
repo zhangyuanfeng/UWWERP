@@ -1,0 +1,127 @@
+package com.bpt.ui.view.finance.blpool;
+
+import java.math.BigDecimal;
+
+public class BLPoolResponse {
+
+	private boolean isSelected;
+
+	public String status;
+
+	private Integer bLId;
+
+	private String bLRef;
+
+	private String resourceRef;
+
+	private String contractRef;
+
+	private String commodity;
+
+	private String vessel;
+
+	private String issueDate;
+
+	private BigDecimal weight;
+
+	private String dischargePort;
+
+	private String loadingPort;
+
+	public boolean isSelected() {
+		return isSelected;
+	}
+
+	public void setSelected(boolean isSelected) {
+		this.isSelected = isSelected;
+	}
+
+	public Integer getbLId() {
+		return bLId;
+	}
+
+	public void setbLId(Integer bLId) {
+		this.bLId = bLId;
+	}
+
+	public String getStatus() {
+		return status;
+	}
+
+	public void setStatus(String status) {
+		this.status = status;
+	}
+
+	public String getbLRef() {
+		return bLRef;
+	}
+
+	public void setbLRef(String bLRef) {
+		this.bLRef = bLRef;
+	}
+
+	public String getResourceRef() {
+		return resourceRef;
+	}
+
+	public void setResourceRef(String resourceRef) {
+		this.resourceRef = resourceRef;
+	}
+
+	public String getContractRef() {
+		return contractRef;
+	}
+
+	public void setContractRef(String contractRef) {
+		this.contractRef = contractRef;
+	}
+
+	public String getCommodity() {
+		return commodity;
+	}
+
+	public void setCommodity(String commodity) {
+		this.commodity = commodity;
+	}
+
+	public String getVessel() {
+		return vessel;
+	}
+
+	public void setVessel(String vessel) {
+		this.vessel = vessel;
+	}
+
+	public String getIssueDate() {
+		return issueDate;
+	}
+
+	public void setIssueDate(String issueDate) {
+		this.issueDate = issueDate;
+	}
+
+	public BigDecimal getWeight() {
+		return weight;
+	}
+
+	public void setWeight(BigDecimal weight) {
+		this.weight = weight;
+	}
+
+	public String getDischargePort() {
+		return dischargePort;
+	}
+
+	public void setDischargePort(String dischargePort) {
+		this.dischargePort = dischargePort;
+	}
+
+	public String getLoadingPort() {
+		return loadingPort;
+	}
+
+	public void setLoadingPort(String loadingPort) {
+		this.loadingPort = loadingPort;
+	}
+
+}

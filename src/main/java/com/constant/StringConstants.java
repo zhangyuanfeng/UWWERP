@@ -4,6 +4,8 @@ import java.io.File;
 
 public class StringConstants {
 
+	public static final String BL_POOL = "BL Pool";
+	public static final String BL_STATUS = "BL Status";
 	// 结算
 
 	public static final String NORMAL = "Normal";
@@ -972,6 +974,7 @@ public class StringConstants {
 	public static final String Qty_Declared = "Qty Declared";
 	public static final String Bill_ID = "Bill ID";
 	public static final String Bill_Ref = "Bill Ref.";
+	public static final String BL_REF = "BL Ref";
 	public static final String Bill_Qty = "Bill Qty";
 	public static final String Qty = "Qty";
 	public static final String BAL_Qty = "Bal Qty";
@@ -1563,6 +1566,7 @@ public class StringConstants {
 	public static final String CONFIRM_AMEND = "Do You Want to amend this？";
 	public static final String CONFIRM_TERMINATE = "Do You Want to Terminate this Contract?";
 	public static final String CONFIRM_HEDGE = "Do You Want to Hedge this Contract?";
+	
 
 	// long term contract
 	public static final String Amend_Post = "Amend Post";
