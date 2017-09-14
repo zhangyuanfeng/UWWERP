@@ -15,7 +15,6 @@ import org.springframework.context.ApplicationContext;
 import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
 import org.tepi.filtertable.paged.PagedFilterControlConfig;
-import org.tepi.filtertable.paged.PagedFilterTable;
 
 import com.bpt.entity.ContractInvoice;
 import com.bpt.entity.ContractPayment;
@@ -31,6 +30,7 @@ import com.bpt.ui.view.physical.Contract.Invoice.AddContractInvoiceWindow;
 import com.bpt.ui.view.physical.Contract.Invoice.CompleteInvoiceWindow;
 import com.bpt.ui.view.physical.Contract.Invoice.InvoiceView;
 import com.bpt.ui.view.physical.Contract.Invoice.ViewContractInvoiceWindow;
+import com.bpt.ui.view.physical.Contract.Invoice.oldResource.AddInvoiceWindow;
 import com.bpt.ui.view.physical.Contract.Payment.PaymentDecorator;
 import com.bpt.ui.view.physical.Contract.log.LogWindow;
 import com.bpt.ui.view.report.export.TableExport;
@@ -83,6 +83,7 @@ public class InvoiceSearch extends CustomComponent {
 	private MenuBar statusMenuBar;
 	private Button setRequest;
 	private Button addInvoice;
+	private Button addoldResourceInvoice;
 	private BeanItemContainer<InvoiceResponse> container;
 	private InvoiceRequest invoiceRequest = new InvoiceRequest();
 	private InvoiceView invoiceView;
@@ -113,6 +114,13 @@ public class InvoiceSearch extends CustomComponent {
 			addContractInvoiceWindow.setContract(null);
 			addContractInvoiceWindow.setWidth("1500px");
 			UI.getCurrent().addWindow(addContractInvoiceWindow);
+		});
+		
+		addoldResourceInvoice.addClickListener(e -> {
+			AddInvoiceWindow addInvoiceWindow = new AddInvoiceWindow(context);
+			addInvoiceWindow.initNewData(invoiceRequest.getRole());
+			addInvoiceWindow.setWidth("1500px");
+			UI.getCurrent().addWindow(addInvoiceWindow);
 		});
 	}
 
@@ -382,6 +390,11 @@ public class InvoiceSearch extends CustomComponent {
 		for (Item item : paymentStatusList) {
 			statusMenuBar.addItem(item.getName(), new SearchCommand(item)).setCheckable(true);
 		}
+		
+		addoldResourceInvoice = new Button(StringConstants.Old_Resource_Invoice);
+		addoldResourceInvoice.setIcon(FontAwesome.PLUS);
+		addoldResourceInvoice.addStyleName("erp-btn erp-primary erp-pull-right");
+		mainLayout.addComponent(addoldResourceInvoice);
 
 		addInvoice = new Button(StringConstants.New_Invoice);
 		addInvoice.setIcon(FontAwesome.PLUS);

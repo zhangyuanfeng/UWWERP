@@ -30,6 +30,7 @@ public class ItemEnum {
     public Content COST_TYPE_NI_ADJUSTMENT = new Content("Ni Adjustment", "Commodity Cost Type");
     public Content COST_TYPE_SIZE_ADJUSTMENT = new Content("Size Adjustment", "Commodity Cost Type");
     public Content COST_TYPE_FE_ADJUSTMENT = new Content("Fe Adjustment", "Commodity Cost Type");
+    public Content COST_TYPE_OTHERS = new Content("Others Cost", "Commodity Cost Type");
  
     // Inv Status
     public Content INV_STATUS_DRAFT = new Content("Draft", "Invoice Status");
@@ -147,6 +148,9 @@ public class ItemEnum {
     // Cost Stage
     public Content CONTRACT_COST_STAGE_OTHER = new Content("Others", "Cost Stage");
     public Content CONTRACT_COST_STAGE_PRICE_ADJUSTMENT = new Content("Price Adjustment", "Cost Stage");
+    public Content CONTRACT_COST_STAGE_ADVANCE = new Content("Advance", "Invoice Type");
+    public Content CONTRACT_COST_STAGE_PROVISIONAL = new Content("Provisional", "Invoice Type");
+    public Content CONTRACT_COST_STAGE_FINAL = new Content("Final", "Invoice Type");
  
     // Currency Type
     public Content CURRENCY_USD = new Content("USD", "Currency Type");
@@ -174,6 +178,19 @@ public class ItemEnum {
     // Currency Type
     public Content CURRENCY_TYPE_USD = new Content("USD", "Currency Type");
     public Content CURRENCY_TYPE_CNY = new Content("CNY", "Currency Type");
+    
+    // Attachment Type
+    public Content ATTACHMENT_TYPE_SIGNED_CONTRACT = new Content("Signed Contract", "Attachment Type");
+    public Content ATTACHMENT_TYPE_LC_SWIFT = new Content("LC Swift", "Attachment Type");
+    public Content ATTACHMENT_TYPE_LC_ISSUANCE = new Content("LC Issuance", "Attachment Type");
+    public Content ATTACHMENT_TYPE_ARRIVAL_NOTICE = new Content("Arrival Notice", "Attachment Type");
+    public Content ATTACHMENT_TYPE_LOADING_DOCS = new Content("Loading Docs", "Attachment Type");
+    public Content ATTACHMENT_TYPE_INVOICE = new Content("Invoice", "Attachment Type");
+    public Content ATTACHMENT_TYPE_PRESENTED_DOCS = new Content("Presented Docs", "Attachment Type");
+    public Content ATTACHMENT_TYPE_CIQ = new Content("CIQ", "Attachment Type");
+    public Content ATTACHMENT_TYPE_LAYTIME = new Content("Laytime", "Attachment Type");
+    public Content ATTACHMENT_TYPE_FRTDIFF = new Content("FrtDiff", "Attachment Type");
+    public Content ATTACHMENT_TYPE_OTHERS = new Content("Others", "Attachment Type");
     
     @Autowired
     private ItemService itemSvc;

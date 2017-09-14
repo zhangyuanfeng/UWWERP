@@ -18,6 +18,7 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 
 import com.bpt.entity.Contract;
+import com.bpt.entity.ContractCost;
 import com.bpt.entity.ContractInvoice;
 import com.bpt.entity.ContractInvoiceDetail;
 import com.bpt.entity.Contractresource;
@@ -250,6 +251,26 @@ public class ContractInvoiceService {
 		return jdbcTemplate.queryForObject(sql, Integer.class);
 	}
 	
+	public boolean existsByInvoiceRef(ContractInvoice contractInvoice) {
+		if (contractInvoice == null || StringUtils.isTrimEmpty(contractInvoice.getInvoiceRef()))
+			return false;
+		
+		String invoiceRef = contractInvoice.getInvoiceRef().trim().toLowerCase();
+		
+		String sql = "select count(ci.id) "
+				+ "from contract_invoice ci "
+				+" where lower(ci.invoiceRef) = '" +invoiceRef+ "' ";
+
+		// 添加搜索条件
+		if (contractInvoice.getId() != null) 
+			sql += "and ci.id !=" + contractInvoice.getId() + " ";
+		
+		logger.debug("SQL:"+sql);
+		int count = jdbcTemplate.queryForObject(sql, Integer.class);
+		
+		return count > 0;
+	}
+	
 	public Boolean isLcInovice(ContractInvoice contractInvoice){
 		Boolean flag = false;
 		List<ContractInvoiceDetail> costDetailList = contractInvoiceDetailRepository.findByContractInvoice(contractInvoice);
@@ -303,5 +324,11 @@ public class ContractInvoiceService {
 		
 		return bal;
 	}
-	
+
+	public ContractInvoice save(ContractInvoice invoice, ContractCost cost) {
+		
+		
+		
+		return contractInvoiceRepository.save(invoice);
+	}
 }
