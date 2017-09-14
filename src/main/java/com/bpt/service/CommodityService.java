@@ -32,6 +32,10 @@ public class CommodityService {
 	public Commodity findById(int id) {
 		return commodityRepository.findById(id);
 	}
+	
+	public List<String> findAllCommodityGroup(){
+		return commodityRepository.findAllCommodityGroup();
+	}
 
 	public Commodity findByName(String name) {
 		if (StringUtils.isEmpty(name)) {

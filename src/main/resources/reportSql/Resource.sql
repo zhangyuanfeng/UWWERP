@@ -4,6 +4,7 @@ SELECT
     contractall.counterparty_name AS 'SELLER',
     contractresource.resource_ref AS 'SCTRREF',
     commodity.cn_name AS 'GRADE',
+		CONCAT(shipevent.eventName,shipevent.eventTime) AS 'VESSELMOV',
     commodity.description AS 'COMGROUP',
     CASE
 	WHEN bls.issue_date IS NOT NULL THEN
@@ -108,6 +109,10 @@ LEFT JOIN (
         (
             SELECT
                 contract.id,
+								contract.contract_id,
+								contract.counterparty_id,
+                contract.operation_user_id,
+								contract.profit_center_id,
                 contractresource.id AS ci,
                 contractresource.counterparty_resource,
                 contract.regard_counterparty_id,
@@ -145,5 +150,9 @@ LEFT JOIN (
             WHERE
                 t2.counterparty_resource = t1.ci
         )
-) cpidTocsid ON cpidTocsid.counterparty_resource = contractresource.id
-ORDER BY contractresource.resource_ref DESC
+) cpidTocsid ON cpidTocsid.counterparty_resource = contractresource.id 
+LEFT JOIN (select contractresource_id,item.`name` as eventName,date_format(event_time,'%y%m%d') as eventTime from 
+(SELECT * from contract_shipment_event 
+where event_id = 224 ORDER BY event_time desc ) a
+LEFT JOIN item on item.id = subevent_type
+GROUP BY contractresource_id) shipevent on contractresource.id = shipevent.contractresource_id

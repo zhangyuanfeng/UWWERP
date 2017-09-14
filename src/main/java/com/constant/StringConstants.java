@@ -764,7 +764,7 @@ public class StringConstants {
 	public static final String EDIT_TEAM = "Edit Team Details";
 
 	public static final String COMMODITY_INFO = "Information";
-	public static final String COMMODITY_GROUP = "Class";
+	public static final String COMMODITY_GROUP = "Commodity Group";
 	public static final String COMMODITY_NAME = "Name";
 	public static final String COMMODITY_NAME_SHORT = "Short Name";
 	public static final String COMMODITY_NAME_CN = "Name CN";
@@ -1574,5 +1574,5 @@ public class StringConstants {
 	
 	public static final String Refresh = "Refresh";
 
-
+	public static final String SOLDED = "Sold";
 }
