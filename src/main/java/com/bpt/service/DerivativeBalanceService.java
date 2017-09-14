@@ -141,7 +141,7 @@ public class DerivativeBalanceService {
 					Date currentEnd = new Date();
 					try {
 						currentEnd = sdf.parse(endTime.trim()+" 15:59:59");	
-					} catch (ParseException e) {
+					} catch (ParseException e){
 						e.printStackTrace();
 					}
 					transactionList = derivativeTransactionRepository.findByAccountAndProductAndEndTradeDate(futureBalance.getAccount(), product , currentEnd);
@@ -162,9 +162,12 @@ public class DerivativeBalanceService {
 					}
 				}
 				
+				DerivativeProductPrice lastprice = derivativeProductPriceRepository.findByProductAndTradeDate(product, lastFutureBalance.getTradeDate());
 				DerivativeProductPrice price = derivativeProductPriceRepository.findByProductAndTradeDate(product, futureBalance.getTradeDate());
 				if(price!=null){
 					unrealAmount = positionAmount.multiply(price.getClosePrice()).multiply(new BigDecimal(product.getLotVolume()));
+					unrealAmount = unrealAmount.add(price.getClosePrice().subtract(lastprice.getClosePrice()).
+							multiply(new BigDecimal(newPos.getLot())).multiply(new BigDecimal(product.getLotVolume())));
 				}
 				
 				newPos.setLot(newPos.getLot()+positionAmount.intValue());

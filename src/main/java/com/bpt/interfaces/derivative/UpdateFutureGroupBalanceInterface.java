@@ -2,6 +2,8 @@ package com.bpt.interfaces.derivative;
 
 import java.io.File;
 import java.io.FileFilter;
+import java.text.DateFormat;
+import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.HashMap;
 
@@ -55,8 +57,10 @@ public class UpdateFutureGroupBalanceInterface extends FutureGroupBalanceInterfa
 		String msg = "";
 		try {
 			if (file.getName().endsWith(".txt")) {
-				Date today = new Date();
-				Date yesterday = new Date(today.getTime() - 1 * 24 * 60 * 60 * 1000);
+				int year = file.getName().indexOf("20");
+				String fileDate = file.getName().substring(year,year+8);
+				SimpleDateFormat format = new SimpleDateFormat("yyyyMMdd");
+				Date yesterday = format.parse(fileDate);
 				
 				msg = super.analyzeCSV(file, yesterday, title, property,account);
 			}

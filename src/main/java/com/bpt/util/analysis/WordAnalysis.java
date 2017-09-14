@@ -1,8 +1,10 @@
 package com.bpt.util.analysis;
 
+import java.io.BufferedReader;
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.IOException;
+import java.io.InputStreamReader;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Iterator;
@@ -59,6 +61,8 @@ public class WordAnalysis {
 				readDOCX(word);
 			else if (word.getName().toLowerCase().endsWith(".doc"))
 				readDOC(word);
+			else if (word.getName().toLowerCase().endsWith(".txt"))
+				readTXT(word);
 			else
 				throw new ERPException(word.getAbsolutePath() + " 非Word文件.");
 		} catch (Exception e) {
@@ -143,6 +147,26 @@ public class WordAnalysis {
             
             list.add(text.toString().trim());
         }
+	}
+	
+	private void readTXT(File word) throws Exception {
+		BufferedReader reader = null;
+		try {
+			reader = new BufferedReader(new InputStreamReader(new FileInputStream(word), "GBK"));
+			
+			String line = null;
+			 while((line = reader.readLine()) != null){
+				 if (StringUtils.isTrimEmpty(line))
+					 continue;
+				 list.add(line);
+			 }
+			 reader.close();
+		} catch (Exception e) {
+			e.printStackTrace();
+		} finally {
+			if(reader!=null)
+				reader.close();
+		}
 	}
 	
 	private void readDOC(File word) throws Exception {

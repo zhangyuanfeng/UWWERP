@@ -15,6 +15,7 @@ import com.bpt.interfaces.SinaInterface;
 import com.bpt.interfaces.derivative.BalanceInterface;
 import com.bpt.interfaces.derivative.FutureGroupBalanceInterface;
 import com.bpt.interfaces.derivative.FutureTransactionInterface;
+import com.bpt.interfaces.derivative.NewFutureBalanceInterface;
 import com.bpt.interfaces.derivative.StockInterface;
 import com.bpt.interfaces.derivative.TransactionInterface;
 import com.bpt.interfaces.derivative.TrustDetailInterface;
@@ -76,6 +77,8 @@ public class DerivativeActionView extends CustomComponent implements BaseView {
 	private TrustDetailInterface trustDetailInterface;
 	@Autowired
 	private UpdateFutureGroupBalanceInterface updateFutureGroupBalanceInterface;
+	@Autowired
+	private NewFutureBalanceInterface newFutureBalanceInterface;
 	
 	private final Logger logger = LoggerFactory.getLogger(DerivativeActionView.class);
 	
@@ -108,8 +111,7 @@ public class DerivativeActionView extends CustomComponent implements BaseView {
 			Item directory = ItemEnum.getInstance().STOCK_FOLDER.getItem();
 			String path = directory.getDescription();
 			try {
-				//ScheduleServoce.derivativeStockBalance();
-				trustDetailInterface.readData(path);
+				ScheduleServoce.derivativeStockBalance();
 			} catch (Exception e1) {
 				// TODO Auto-generated catch block
 				e1.printStackTrace();
