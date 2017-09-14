@@ -10,6 +10,7 @@ import java.util.Vector;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import com.bpt.entity.DerivativeAccount;
 import com.bpt.entity.DerivativePosition;
 import com.bpt.entity.DerivativeProductPrice;
 import com.bpt.entity.DerivativeStockBalance;
@@ -37,6 +38,10 @@ public class DerivativeStockBalanceService {
 	
 	public DerivativeStockBalance findByLastTradeDateAndAccount(Integer account){
 		return derivativeStockBalanceRepository.findByLastTradeDateAndAccount(account);
+	}
+	
+	public DerivativeStockBalance findByTradeDateAndAccount(Date tradeDate, DerivativeAccount account){
+		return derivativeStockBalanceRepository.findByTradeDateAndAccount(tradeDate, account);
 	}
 	
 	public DerivativeStockBalance save(DerivativeStockBalance stockBalance) {
