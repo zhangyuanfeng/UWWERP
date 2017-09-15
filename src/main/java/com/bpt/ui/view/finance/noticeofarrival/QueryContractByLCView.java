@@ -29,6 +29,7 @@ import com.bpt.service.ArrivalNoticeService;
 import com.bpt.service.ContractShipmentEventService;
 import com.bpt.service.LCResourceService;
 import com.bpt.service.LCService;
+import com.bpt.ui.component.ConfirmButton;
 import com.bpt.ui.view.BaseView;
 import com.bpt.ui.view.finance.FinanceView;
 import com.bpt.util.FileUtil;
@@ -345,7 +346,7 @@ public class QueryContractByLCView extends CustomComponent implements BaseView {
 				// fileDownloader.extend(downloadButton);
 
 				// Delete Button
-				Button deleteBtn = new Button(FontAwesome.TRASH_O);
+				ConfirmButton deleteBtn = new ConfirmButton(FontAwesome.TRASH_O, StringConstants.CONFIRM_DELETE);
 				deleteBtn.addClickListener(e -> {
 					// 删除
 					contractEventFileList.remove(contractEventFile);

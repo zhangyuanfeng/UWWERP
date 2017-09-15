@@ -90,7 +90,6 @@ public class StreamSourceAsWordTemplateImpl implements StreamSourceAsWordTemplat
             List<XWPFTableCell> cells = row.getTableCells();
             for (XWPFTableCell cell : cells) {
                 // String key = cell.getText();
-                // System.out.println("cell :" + key);
                 fillParagraph(doc, cell.getParagraphs(), obj);
             }
         }

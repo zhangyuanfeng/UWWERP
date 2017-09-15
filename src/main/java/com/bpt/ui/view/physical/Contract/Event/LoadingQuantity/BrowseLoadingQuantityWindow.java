@@ -130,7 +130,7 @@ public class BrowseLoadingQuantityWindow extends Window {
 					return new Label(contractEventFile.getUpLoadUser().getUserid());
 			}
 		});
-		
+
 		// 操作
 		table.addGeneratedColumn("action", new ColumnGenerator() {
 			@Override
@@ -152,7 +152,7 @@ public class BrowseLoadingQuantityWindow extends Window {
 			}
 		});
 
-		table.setVisibleColumns("fileName", "fileDescription", "upLoadUser","action");
+		table.setVisibleColumns("fileName", "fileDescription", "upLoadUser", "action");
 		return table;
 	}
 
@@ -166,6 +166,7 @@ public class BrowseLoadingQuantityWindow extends Window {
 		table.setColumnHeader("sourceBLRef", StringConstants.Source_BL_NO);
 		table.setColumnHeader("blRef", StringConstants.BL_NO);
 		table.setColumnHeader("issueDate", StringConstants.BL_Date);
+		table.setColumnHeader("issuedPlace", StringConstants.BL_Issued_Place);
 		table.setColumnHeader("weight", StringConstants.Load_Qty);
 
 		mappingContainer = new BeanItemContainer<Ladingbill>(Ladingbill.class);
@@ -209,7 +210,17 @@ public class BrowseLoadingQuantityWindow extends Window {
 				return new Label(format.format(ladingbill.getIssueDate()));
 			}
 		});
+		// 提单地点
+		table.addGeneratedColumn("issuedPlace", new ColumnGenerator() {
 
+			@Override
+			public Object generateCell(Table source, Object itemId, Object columnId) {
+				Ladingbill ladingbill = (Ladingbill) itemId;
+				if (ladingbill.getIssuedPlace() == null || ladingbill.getIssuedPlace().isEmpty())
+					return null;
+				return new Label(ladingbill.getIssuedPlace());
+			}
+		});
 		// 提单量
 		table.addGeneratedColumn("weight", new ColumnGenerator() {
 			@Override
@@ -220,7 +231,7 @@ public class BrowseLoadingQuantityWindow extends Window {
 				return new Label(ladingbill.getWeight().toString());
 			}
 		});
-		table.setVisibleColumns("sourceBLRef", "blRef", "issueDate", "weight");
+		table.setVisibleColumns("sourceBLRef", "blRef", "issueDate", "issuedPlace", "weight");
 
 		return table;
 
@@ -256,15 +267,13 @@ public class BrowseLoadingQuantityWindow extends Window {
 		portOfDischargeValue = new Label();
 		portOfDischargeValue.addStyleName("erp-form-control");
 		mainLayout.addComponent(portOfDischargeValue, 1, 1);
-		
-		
+
 		Label operatorLabel = new Label(StringConstants.OPERATION_USER);
 		operatorLabel.addStyleName("erp-control-label");
 		mainLayout.addComponent(operatorLabel, 2, 1);
 		operatorValue = new Label();
 		operatorValue.addStyleName("erp-form-control");
 		mainLayout.addComponent(operatorValue, 3, 1);
-		
 
 		return mainLayout;
 	}
@@ -312,26 +321,25 @@ public class BrowseLoadingQuantityWindow extends Window {
 		List<ContractShipmentEvent> events = contractShipmentEventService.findByContractresourceAndEventId(resource,
 				eventType);
 		Ship ship = null;
-		
+
 		for (ContractShipmentEvent event : events) {
-			if(event.getCreateBy() != null){
+			if (event.getCreateBy() != null) {
 				operatorValue.setValue(event.getCreateBy().getUserid());
-			}else{
+			} else {
 				operatorValue.setValue("");
 			}
-			
+
 			if (event.getVessel() != null) {
 				ship = event.getVessel();
 				break;
 			}
 		}
-		if (ship != null){
+		if (ship != null) {
 			shipNameValue.setValue(ship.getName());
-		}else{
+		} else {
 			shipNameValue.setValue("");
 		}
-	
-	
+
 	}
 
 }

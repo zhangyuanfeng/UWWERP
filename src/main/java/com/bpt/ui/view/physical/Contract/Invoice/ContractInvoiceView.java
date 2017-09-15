@@ -23,6 +23,7 @@ import com.bpt.service.ContractInvoiceService;
 import com.bpt.service.ContractPaymentDetailService;
 import com.bpt.service.ContractPaymentService;
 import com.bpt.service.ItemService;
+import com.bpt.ui.component.ConfirmButton;
 import com.bpt.ui.component.ERPPanel;
 import com.bpt.util.NotificationUtil;
 import com.bpt.util.NumberUtils;
@@ -305,7 +306,7 @@ public class ContractInvoiceView extends CustomComponent implements View, Invoic
 				 */
 				// Complete按钮及Cancel按钮
 				if (elementData.getInvoiceStatusId().getId() == ItemConstants.ITEM_INVOICE_APPROVED) {
-					Button completeButton = new Button(StringConstants.Complete);
+					ConfirmButton completeButton = new ConfirmButton(StringConstants.Complete, StringConstants.CONFIRM_COMPLETE);
 					completeButton.addStyleName("link erp-txt-blue");
 					completeButton.addClickListener(e -> {
 						CompleteInvoiceWindow viewContractInvoiceWindow = new CompleteInvoiceWindow(context,
@@ -315,7 +316,7 @@ public class ContractInvoiceView extends CustomComponent implements View, Invoic
 						UI.getCurrent().addWindow(viewContractInvoiceWindow);
 					});
 					// cancel按钮
-					Button cancelButton = new Button(StringConstants.Cancel);
+					ConfirmButton cancelButton = new ConfirmButton(StringConstants.Cancel, StringConstants.CONFIRM_CANCEL);
 					cancelButton.addStyleName("link erp-txt-blue");
 					operationLayout.addComponents(cancelButton);
 

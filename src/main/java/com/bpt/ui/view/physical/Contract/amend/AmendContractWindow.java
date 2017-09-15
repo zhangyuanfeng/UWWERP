@@ -10,6 +10,7 @@ import org.tepi.filtertable.paged.PagedFilterTable;
 import com.bpt.entity.Contract;
 import com.bpt.entity.ContractAmend;
 import com.bpt.service.ContractAmendService;
+import com.bpt.ui.component.ErpPagedFilterTable;
 import com.bpt.ui.view.BaseView;
 import com.bpt.ui.view.physical.PhysicalView;
 import com.bpt.ui.view.physical.Contract.MainDetail.respondrequest.ContractRespond;
@@ -49,19 +50,19 @@ public class AmendContractWindow extends CustomComponent {
 	private ContractAmendRequest contractRequest;
 	private int contractId;
 
-	private PagedFilterTable<IndexedContainer> pagedFilterTable;
+	private ErpPagedFilterTable<IndexedContainer> pagedFilterTable;
 
 	public AmendContractWindow(@Autowired ApplicationContext context) {
 		this.context = context;
 		contractService = context.getBean(ContractAmendService.class);
 		contractRequest = context.getBean(ContractAmendRequest.class);
-		
+
 		init();
 	}
 
 	public void init() {
 		setSizeFull();
-		
+
 		// 主布局
 		VerticalLayout mainLayout = new VerticalLayout();
 		setCompositionRoot(mainLayout);
@@ -84,11 +85,11 @@ public class AmendContractWindow extends CustomComponent {
 		return mainLayout;
 	}
 
-	private PagedFilterTable<IndexedContainer> buildPagedFilterTable() {
-		PagedFilterTable<IndexedContainer> filterTable = new PagedFilterTable<IndexedContainer>();
+	private ErpPagedFilterTable<IndexedContainer> buildPagedFilterTable() {
+		ErpPagedFilterTable<IndexedContainer> filterTable = context.getBean(ErpPagedFilterTable.class,
+				"0705a9a3-896e-11e7-8868-005056be5fdf");
 		filterTable.setSizeFull();
 		filterTable.setFilterBarVisible(true);
-		filterTable.addStyleName("erp-table erp-table-striped");
 
 		filterTable.addItemClickListener(new ItemClickListener() {
 
@@ -107,13 +108,6 @@ public class AmendContractWindow extends CustomComponent {
 			}
 		});
 
-		filterTable.setSelectable(true);
-		filterTable.setImmediate(true);
-		filterTable.setMultiSelect(true);
-
-		filterTable.setRowHeaderMode(RowHeaderMode.INDEX);
-		filterTable.setColumnReorderingAllowed(true);
-		filterTable.setColumnCollapsingAllowed(true);
 		filterTable.setFilterDecorator(new PaymentDecorator());
 
 		container = new BeanItemContainer<ContractRespond>(ContractRespond.class);
@@ -145,7 +139,7 @@ public class AmendContractWindow extends CustomComponent {
 			public Object generateCell(CustomTable source, Object itemId, Object columnId) {
 				ContractRespond contractRespond = (ContractRespond) itemId;
 				HorizontalLayout btnLayout = new HorizontalLayout();
-				
+
 				ContractAmend contractAmend = contractService.findOne(contractRespond.getContractId());
 				Button btn = new Button(contractAmend.getVersion().toString());
 				btn.addStyleName("link erp-txt-blue");
@@ -230,7 +224,7 @@ public class AmendContractWindow extends CustomComponent {
 
 	public void initData(Contract contract) {
 		contractId = contract.getId();
-		
+
 		refresh();
 	}
 

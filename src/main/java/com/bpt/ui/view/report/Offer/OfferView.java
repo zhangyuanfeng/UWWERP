@@ -2,9 +2,6 @@ package com.bpt.ui.view.report.Offer;
 
 import java.math.BigDecimal;
 import java.sql.Date;
-import java.sql.Timestamp;
-import java.util.ArrayList;
-import java.util.Iterator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -14,18 +11,17 @@ import javax.annotation.PostConstruct;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 import org.tepi.filtertable.paged.PagedFilterControlConfig;
-import org.tepi.filtertable.paged.PagedFilterTable;
-
 import com.bpt.entity.Contract;
 import com.bpt.service.ContractService;
 import com.bpt.service.ReportService;
+import com.bpt.ui.component.ErpIndexedContainer;
+import com.bpt.ui.component.ErpPagedFilterTable;
 import com.bpt.ui.view.BaseView;
 import com.bpt.ui.view.physical.Contract.ContractDetail;
 import com.bpt.ui.view.physical.intention.IntentionDetail;
 import com.bpt.ui.view.report.ReportView;
 import com.bpt.ui.view.report.export.TableExport;
 import com.constant.StringConstants;
-import com.vaadin.data.Container;
 import com.vaadin.data.util.IndexedContainer;
 import com.vaadin.event.ItemClickEvent;
 import com.vaadin.event.ItemClickEvent.ItemClickListener;
@@ -38,12 +34,10 @@ import com.vaadin.spring.annotation.SpringView;
 import com.vaadin.spring.annotation.UIScope;
 import com.vaadin.ui.Alignment;
 import com.vaadin.ui.Button;
-import com.vaadin.ui.Component;
 import com.vaadin.ui.CustomComponent;
 import com.vaadin.ui.HorizontalLayout;
 import com.vaadin.ui.UI;
 import com.vaadin.ui.VerticalLayout;
-import com.vaadin.ui.CustomTable.RowHeaderMode;
 
 @SuppressWarnings("serial")
 @UIScope
@@ -57,7 +51,7 @@ public class OfferView extends CustomComponent implements BaseView {
 	@Autowired
 	private ContractService contractService;
 
-	private PagedFilterTable<IndexedContainer> pagedFilterTable;
+	private ErpPagedFilterTable<IndexedContainer> pagedFilterTable;
 
 	/**
 	 * 列名
@@ -68,11 +62,7 @@ public class OfferView extends CustomComponent implements BaseView {
 	 * 数据集合
 	 */
 	private List<Map<String, Object>> datas = null;
-	
-	/**
-	 * 给过滤器传参
-	 */
-	private List<String> filterItems = new ArrayList<String>();
+
 
 	private TableExport tableExport;
 
@@ -112,23 +102,6 @@ public class OfferView extends CustomComponent implements BaseView {
 		tabsMap.put("Price", String.class.getName());
 		tabsMap.put("OperationUser", String.class.getName());
 		tabsMap.put("OfferDate", Date.class.getName());
-		tabsMap.put("createDate", Date.class.getName());
-	}
-
-	/**
-	 * 分页
-	 * 
-	 * @return
-	 */
-	private Component buildPagedTableTab() {
-		pagedFilterTable = buildPagedFilterTable();
-
-		final VerticalLayout mainLayout = new VerticalLayout();
-		mainLayout.setSpacing(true);
-		mainLayout.setMargin(true);
-		mainLayout.addComponent(pagedFilterTable);
-		mainLayout.addComponent(pagedFilterTable.createControls(new PagedFilterControlConfig()));
-		return mainLayout;
 	}
 
 	/**
@@ -166,7 +139,7 @@ public class OfferView extends CustomComponent implements BaseView {
 			FileDownloader downloader = new FileDownloader(new StreamResource(tableExport, "Offer_Report.xlsx"));
 			downloader.extend(exportBT);
 		});
-		
+
 		pagedFilterTable.addItemClickListener(new ItemClickListener() {
 
 			@Override
@@ -175,11 +148,11 @@ public class OfferView extends CustomComponent implements BaseView {
 					com.vaadin.data.Item item = event.getItem();
 					String contractId = (String) item.getItemProperty("Ref").getValue();
 					Contract contract = contractService.findByContractId(contractId);
-					if(contract.getStatusId().getStatusName().startsWith("Offer")){
+					if (contract.getStatusId().getStatusName().startsWith("Offer")) {
 						UI.getCurrent().getNavigator().navigateTo(IntentionDetail.INTENTION_DETAIL);
 						IntentionDetail view = (IntentionDetail) UI.getCurrent().getNavigator().getCurrentView();
 						view.initData(contract);
-					}else{
+					} else {
 						UI.getCurrent().getNavigator().navigateTo(ContractDetail.CONTRACT_DETAIL);
 						ContractDetail view = (ContractDetail) UI.getCurrent().getNavigator().getCurrentView();
 						view.initData(contract);
@@ -192,84 +165,23 @@ public class OfferView extends CustomComponent implements BaseView {
 		return ActionLayout;
 	}
 
-	private PagedFilterTable<IndexedContainer> buildPagedFilterTable() {
-		PagedFilterTable<IndexedContainer> filterTable = new PagedFilterTable<IndexedContainer>();
-		Container con = buildContainer();
-		filterTable.addStyleName("erp-table erp-table-striped");
+	@SuppressWarnings("unchecked")
+	private ErpPagedFilterTable<IndexedContainer> buildPagedFilterTable() {
+		ErpPagedFilterTable<IndexedContainer> filterTable = context.getBean(ErpPagedFilterTable.class,
+				"b80a9deb-8979-11e7-8868-005056be5fdf");
 		filterTable.setSizeFull();
 		filterTable.setFilterBarVisible(true);
-//		filterTable.setFilterDecorator(new OfferFilterDecorator());
-		OfferFilterGenerator ofg = new OfferFilterGenerator();
-		ofg.setFilterItems(filterItems);
-		filterTable.setFilterGenerator(ofg);
-
-		filterTable.setSelectable(true);
-		filterTable.setImmediate(true);
-		filterTable.setMultiSelect(true);
-
-		filterTable.setRowHeaderMode(RowHeaderMode.INDEX);
-
-		filterTable.setColumnCollapsingAllowed(true);
-
-		filterTable.setColumnReorderingAllowed(true);
-		filterTable.setContainerDataSource(con);
-
+		// filterTable.setFilterDecorator(new OfferFilterDecorator());
+		OfferFilterGenerator offerFilterGenerator = new OfferFilterGenerator();
+		offerFilterGenerator.setSelectFilterColumns("Ref", "ContractResourceRef");
+		filterTable.setFilterGenerator(offerFilterGenerator);
+		ErpIndexedContainer container = new ErpIndexedContainer(tabsMap);
+		filterTable.setContainerDataSource(container);
+		container.addAll(datas);
 		return filterTable;
 	}
 
-	/**
-	 * 处理页面数据部分
-	 * 
-	 * @return
-	 */
-	@SuppressWarnings("unchecked")
-	private Container buildContainer() {
-		IndexedContainer cont = new IndexedContainer();
-		// 列名List
-		List<String> tabs = new ArrayList<String>();
-		// 处理列名Map
-		Iterator<?> iter = tabsMap.entrySet().iterator();
-		while (iter.hasNext()) {
-			Map.Entry entry = (Map.Entry) iter.next();
-			Object key = entry.getKey();
-			Object val = entry.getValue();
-			// 给列名赋值
-			try {
-				cont.addContainerProperty(key.toString(), Class.forName(val.toString()), null);
-			} catch (ClassNotFoundException e) {
-				e.printStackTrace();
-			}
-			tabs.add(key.toString());
-		}
-		if (datas != null && datas.size() > 0) {
-			int i = 0;
-			for (Map dMap : datas) {
-				cont.addItem(i);
-				if (tabs != null && tabs.size() > 0) {
-					for (String cp : tabs) {
-						if (dMap.get(cp) != null) {
-							if (dMap.get(cp) instanceof Long || dMap.get(cp) instanceof Double
-									|| dMap.get(cp) instanceof BigDecimal) {
-								cont.getContainerProperty(i, cp).setValue(new BigDecimal(dMap.get(cp).toString()));
-							} else if (dMap.get(cp) instanceof Timestamp) {
-								Date d = new Date(((Timestamp) dMap.get(cp)).getTime());
-								cont.getContainerProperty(i, cp).setValue(d);
-							} else if (dMap.get(cp) instanceof Date) {
-								cont.getContainerProperty(i, cp).setValue(dMap.get(cp));
-							} else {
-								cont.getContainerProperty(i, cp).setValue(dMap.get(cp).toString());
-							}
-							if("Ref".equals(cp)){
-								this.filterItems.add(dMap.get(cp).toString());
-							}
-						}
-					}
-				}
-				i++;
-			}
-		}
-		return cont;
-	}
+
 
 	@Override
 	public void enter(ViewChangeEvent event) {

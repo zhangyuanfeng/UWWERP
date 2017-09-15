@@ -16,8 +16,6 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 import org.springframework.stereotype.Component;
-import org.tepi.filtertable.paged.PagedFilterTable;
-
 import com.bpt.entity.BLTransfer;
 import com.bpt.entity.BLTransferMapping;
 import com.bpt.entity.Contract;
@@ -47,6 +45,7 @@ import com.bpt.service.ContractresourceService;
 import com.bpt.service.LCResourceService;
 import com.bpt.service.LCService;
 import com.bpt.service.LoiService;
+import com.bpt.ui.component.ErpPagedFilterTable;
 import com.bpt.ui.view.BaseView;
 import com.bpt.ui.view.activiti.NoticeView;
 import com.bpt.ui.view.activiti.TaskView;
@@ -67,7 +66,6 @@ import com.vaadin.ui.Label;
 import com.vaadin.ui.UI;
 import com.vaadin.ui.VerticalLayout;
 import com.vaadin.ui.CustomTable.ColumnGenerator;
-import com.vaadin.ui.CustomTable.RowHeaderMode;
 
 @SuppressWarnings("serial")
 @Component
@@ -103,8 +101,6 @@ public class MySubmitTaskView extends CustomComponent implements BaseView, LCFin
 	@Autowired
 	private ContractShipmentEventService contractShipmentEventService;
 	@Autowired
-	private CompanyService companyService;
-	@Autowired
 	private LoiService loiService;
 	@Autowired
 	private LCResourceService lcResourceService;
@@ -119,13 +115,15 @@ public class MySubmitTaskView extends CustomComponent implements BaseView, LCFin
 	private BLTransferMappingService blTransferMappingService;
 	@Autowired
 	private BLResourceMappingService bLResourceMappingService;
+	@Autowired
+	private ApplicationContext context;
 
 	// private Table table;
-	private PagedFilterTable<IndexedContainer> table;
+	private ErpPagedFilterTable<IndexedContainer> table;
 
 	private User user;
 	private final Logger logger = LoggerFactory.getLogger(MySubmitTaskView.class);
-	
+
 	public MySubmitTaskView(@Autowired ApplicationContext context) {
 		setCaption(StringConstants.My_Submit_Task);
 
@@ -140,11 +138,12 @@ public class MySubmitTaskView extends CustomComponent implements BaseView, LCFin
 		contractInvoiceService = context.getBean(ContractInvoiceService.class);
 		contractPaymentService = context.getBean(ContractPaymentService.class);
 		contractShipmentEventService = context.getBean(ContractShipmentEventService.class);
-		companyService = context.getBean(CompanyService.class);
+		context.getBean(CompanyService.class);
 		loiService = context.getBean(LoiService.class);
 		bLTransferService = context.getBean(BLTransferService.class);
 		blTransferMappingService = context.getBean(BLTransferMappingService.class);
 		bLResourceMappingService = context.getBean(BLResourceMappingService.class);
+		this.context = context;
 		init();
 	}
 
@@ -173,7 +172,7 @@ public class MySubmitTaskView extends CustomComponent implements BaseView, LCFin
 		mainLayout.setExpandRatio(contentLayout, 1f);
 
 		// 筛选功能的表格布局
-		PagedFilterTable<IndexedContainer> table = buildPagedFilterTable();
+		ErpPagedFilterTable<IndexedContainer> table = buildPagedFilterTable();
 		table.setSizeFull();
 
 		contentLayout.addComponent(table);
@@ -183,22 +182,15 @@ public class MySubmitTaskView extends CustomComponent implements BaseView, LCFin
 
 	}
 
-	private PagedFilterTable<IndexedContainer> buildPagedFilterTable() {
-		table = new PagedFilterTable<IndexedContainer>();
+	@SuppressWarnings("unchecked")
+	private ErpPagedFilterTable<IndexedContainer> buildPagedFilterTable() {
+		table = context.getBean(ErpPagedFilterTable.class, "8d1afd2d-896a-11e7-8868-005056be5fdf");
 		table.setSizeFull();
 		table.setFilterBarVisible(true);
-		table.addStyleName("erp-table erp-table-striped");
 
-		table.setSelectable(true);
-		table.setImmediate(true);
-		table.setMultiSelect(true);
-
-		table.setRowHeaderMode(RowHeaderMode.INDEX);
-		table.setColumnReorderingAllowed(true);
-		table.setColumnCollapsingAllowed(true);
 		table.setFilterDecorator(new PendingApproveDecorator());
 
-		List<Task> taskList = taskService.createTaskQuery().list();
+		taskService.createTaskQuery().list();
 		// getTaskRespondList(taskList);
 		table.setContainerDataSource(container);
 

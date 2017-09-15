@@ -16,6 +16,7 @@ import com.bpt.entity.Loi;
 import com.bpt.entity.LoiDetail;
 import com.bpt.service.LoiDetailService;
 import com.bpt.service.LoiService;
+import com.bpt.ui.component.ConfirmButton;
 import com.bpt.util.ERPPanel;
 import com.constant.ItemConstants;
 import com.constant.StringConstants;
@@ -174,7 +175,7 @@ public class LoiView extends CustomComponent {
 					UI.getCurrent().addWindow(window);
 				});
 				
-				Button cancelBtn = new Button(StringConstants.Cancel);
+				ConfirmButton cancelBtn = new ConfirmButton(StringConstants.Cancel, StringConstants.CONFIRM_CANCEL);
 				cancelBtn.setStyleName("link");
 				cancelBtn.addClickListener(e -> {
 					Item cancelStatus = new Item();

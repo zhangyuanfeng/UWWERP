@@ -28,7 +28,7 @@ import com.bpt.service.ContractInvoiceDetailService;
 import com.bpt.service.ContractInvoiceOffsetService;
 import com.bpt.service.ContractInvoiceService;
 import com.bpt.service.ContractShipmentEventService;
-import com.bpt.ui.component.MessageBox;
+import com.bpt.ui.component.ConfirmButton;
 import com.bpt.util.FtpFileReceiver;
 import com.bpt.util.NotificationUtil;
 import com.bpt.util.NumberUtils;
@@ -46,7 +46,6 @@ import com.vaadin.ui.HorizontalLayout;
 import com.vaadin.ui.Label;
 import com.vaadin.ui.Table;
 import com.vaadin.ui.Table.ColumnGenerator;
-import com.vaadin.ui.UI;
 import com.vaadin.ui.Upload;
 import com.vaadin.ui.Upload.SucceededEvent;
 import com.vaadin.ui.Upload.SucceededListener;
@@ -319,10 +318,9 @@ public class CompleteInvoiceWindow extends Window {
 				fileDownloader.extend(downloadButton);
 
 				// Delete Button
-				Button deleteBtn = new Button(FontAwesome.TRASH_O);
+				ConfirmButton deleteBtn = new ConfirmButton(FontAwesome.TRASH_O, StringConstants.CONFIRM_DELETE);
 				deleteBtn.addClickListener(e -> {
-					// 删除
-					UI.getCurrent().addWindow(buildDeleteFileMessageBox(contractEventFile));
+					deleteFile(contractEventFile);
 				});
 				operationLayout.addComponents(downloadButton, deleteBtn);
 				return operationLayout;
@@ -599,21 +597,6 @@ public class CompleteInvoiceWindow extends Window {
 
 		if (company != null)
 			CounterpartyValue.setValue(company.getCompanyCode());
-	}
-
-	// 删除按钮的提示框
-	public MessageBox buildDeleteFileMessageBox(ContractEventFile contractEventFile) {
-		MessageBox box = new MessageBox();
-		box.setBtnDeleteIcon();
-		box.setInfo("Are you sure you want to delete ？");
-		box.setYesBtnEvent(e -> {
-			box.close();
-			deleteFile(contractEventFile);
-		});
-		box.setNoBtnEvent(e -> {
-			box.close();
-		});
-		return box;
 	}
 
 	private void deleteFile(ContractEventFile contractEventFile) {

@@ -8,6 +8,7 @@ import org.activiti.engine.task.Task;
 import org.activiti.engine.task.TaskQuery;
 import org.springframework.beans.factory.annotation.Autowired;
 
+import com.bpt.ui.component.ConfirmButton;
 import com.constant.StringConstants;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.server.VaadinRequest;
@@ -141,7 +142,8 @@ public class activitiUI extends UI {
 			@Override
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
 				Task elementData = (Task) itemId;
-				Button Compeleted = new Button(StringConstants.Complete);
+				ConfirmButton Compeleted = new ConfirmButton(StringConstants.Complete,
+						StringConstants.CONFIRM_COMPLETE);
 				Compeleted.addClickListener(e -> {
 					taskService.claim(elementData.getId(), (String) userName.getValue());
 					taskService.complete(elementData.getId());

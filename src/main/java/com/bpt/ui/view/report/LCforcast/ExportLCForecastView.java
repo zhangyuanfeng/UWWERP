@@ -1,10 +1,6 @@
 package com.bpt.ui.view.report.LCforcast;
 
 import java.math.BigDecimal;
-import java.sql.Date;
-import java.sql.Timestamp;
-import java.util.ArrayList;
-import java.util.Iterator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -14,18 +10,16 @@ import javax.annotation.PostConstruct;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 import org.tepi.filtertable.paged.PagedFilterControlConfig;
-import org.tepi.filtertable.paged.PagedFilterTable;
-
 import com.bpt.entity.Contract;
 import com.bpt.service.ContractService;
 import com.bpt.service.ReportService;
+import com.bpt.ui.component.ErpIndexedContainer;
+import com.bpt.ui.component.ErpPagedFilterTable;
 import com.bpt.ui.view.BaseView;
 import com.bpt.ui.view.physical.Contract.ContractDetail;
-import com.bpt.ui.view.physical.intention.IntentionDetail;
 import com.bpt.ui.view.report.ReportView;
 import com.bpt.ui.view.report.export.TableExport;
 import com.constant.StringConstants;
-import com.vaadin.data.Container;
 import com.vaadin.data.util.IndexedContainer;
 import com.vaadin.event.ItemClickEvent;
 import com.vaadin.event.ItemClickEvent.ItemClickListener;
@@ -38,9 +32,7 @@ import com.vaadin.spring.annotation.SpringView;
 import com.vaadin.spring.annotation.UIScope;
 import com.vaadin.ui.Alignment;
 import com.vaadin.ui.Button;
-import com.vaadin.ui.Component;
 import com.vaadin.ui.CustomComponent;
-import com.vaadin.ui.CustomTable.RowHeaderMode;
 import com.vaadin.ui.HorizontalLayout;
 import com.vaadin.ui.UI;
 import com.vaadin.ui.VerticalLayout;
@@ -56,7 +48,7 @@ public class ExportLCForecastView extends CustomComponent implements BaseView {
 	private ApplicationContext context;
 	@Autowired
 	private ContractService contractService;
-	private PagedFilterTable<IndexedContainer> pagedFilterTable;
+	private ErpPagedFilterTable<IndexedContainer> pagedFilterTable;
 
 	/**
 	 * 列名
@@ -69,7 +61,7 @@ public class ExportLCForecastView extends CustomComponent implements BaseView {
 	private List<Map<String, Object>> datas = null;
 
 	private TableExport tableExport;
-	
+
 	@PostConstruct
 	public void OperationView() {
 		// 查询处理数据
@@ -78,14 +70,14 @@ public class ExportLCForecastView extends CustomComponent implements BaseView {
 		VerticalLayout mainLayout = new VerticalLayout();
 		mainLayout.setMargin(new MarginInfo(true, false, false, false));
 		mainLayout.setSizeFull();
-		
+
 		pagedFilterTable = buildPagedFilterTable();
 		mainLayout.setSpacing(true);
 		mainLayout.addComponent(pagedFilterTable);
 		mainLayout.addComponent(pagedFilterTable.createControls(new PagedFilterControlConfig()));
 		mainLayout.setExpandRatio(pagedFilterTable, 1.0f);
 		mainLayout.addComponent(buildActionLayout());
-		
+
 		// setContent(mainLayout);
 		setSizeFull();
 		setCompositionRoot(mainLayout);
@@ -111,59 +103,43 @@ public class ExportLCForecastView extends CustomComponent implements BaseView {
 	}
 
 	/**
-	 * 分页
-	 * 
-	 * @return
-	 */
-	private Component buildPagedTableTab() {
-		/* Create FilterTable */
-		pagedFilterTable = buildPagedFilterTable();
-
-		final VerticalLayout mainLayout = new VerticalLayout();
-		mainLayout.setSpacing(true);
-		mainLayout.setMargin(true);
-		mainLayout.addComponent(pagedFilterTable);
-		mainLayout.addComponent(pagedFilterTable.createControls(new PagedFilterControlConfig()));
-		// 取消最下面的Show Filters
-		// mainLayout.addComponent(buildButtons(pagedFilterTable));
-		return mainLayout;
-	}
-
-	/**
 	 * 导出按钮
+	 * 
 	 * @return
 	 */
 	private HorizontalLayout buildActionLayout() {
 		HorizontalLayout ActionLayout = new HorizontalLayout();
 		ActionLayout.addStyleName("erp-mb-15");
 		ActionLayout.setWidth("100%");
-		
+
 		Button export = new Button(StringConstants.Export);
 		ActionLayout.addComponent(export);
 		ActionLayout.setComponentAlignment(export, Alignment.MIDDLE_RIGHT);
 		export.addStyleName("erp-btn erp-primary erp-mr-5");
-		
+
 		tableExport = context.getBean(TableExport.class);
 		tableExport.initData("Export LC Forecast Report", pagedFilterTable);
-		
-		FileDownloader xlsxDownloader = new FileDownloader(new StreamResource(tableExport, "ExportLCForecast_Report.xlsx"));
+
+		FileDownloader xlsxDownloader = new FileDownloader(
+				new StreamResource(tableExport, "ExportLCForecast_Report.xlsx"));
 		xlsxDownloader.extend(export);
-		
+
 		pagedFilterTable.addValueChangeListener(e -> {
 			ActionLayout.removeAllComponents();
-			
+
 			Button exportBT = new Button(StringConstants.Export);
 			ActionLayout.addComponent(exportBT);
 			ActionLayout.setComponentAlignment(exportBT, Alignment.MIDDLE_RIGHT);
 			exportBT.addStyleName("erp-btn erp-primary erp-mr-5");
-			
+
 			tableExport.clear();
 			tableExport.initData("Export LC Forecast Report", pagedFilterTable);
-			
-			FileDownloader downloader = new FileDownloader(new StreamResource(tableExport, "ExportLCForecast_Report.xlsx"));
+
+			FileDownloader downloader = new FileDownloader(
+					new StreamResource(tableExport, "ExportLCForecast_Report.xlsx"));
 			downloader.extend(exportBT);
 		});
-		
+
 		pagedFilterTable.addItemClickListener(new ItemClickListener() {
 
 			@Override
@@ -180,81 +156,23 @@ public class ExportLCForecastView extends CustomComponent implements BaseView {
 
 			}
 		});
-		
+
 		return ActionLayout;
 	}
 
-	private PagedFilterTable<IndexedContainer> buildPagedFilterTable() {
-		PagedFilterTable<IndexedContainer> filterTable = new PagedFilterTable<IndexedContainer>();
-		filterTable.addStyleName("erp-table erp-table-striped");
+	@SuppressWarnings("unchecked")
+	private ErpPagedFilterTable<IndexedContainer> buildPagedFilterTable() {
+		ErpPagedFilterTable<IndexedContainer> filterTable = context.getBean(ErpPagedFilterTable.class,
+				"2c19f852-92c7-11e7-8868-005056be5fdf");
+
 		filterTable.setFilterBarVisible(true);
 		filterTable.setSizeFull();
-		filterTable.setSelectable(true);
-		filterTable.setImmediate(true);
-		filterTable.setMultiSelect(true);
 
-		filterTable.setRowHeaderMode(RowHeaderMode.INDEX);
+		ErpIndexedContainer container = new ErpIndexedContainer(tabsMap);
+		filterTable.setContainerDataSource(container);
 
-		filterTable.setColumnCollapsingAllowed(true);
-
-		filterTable.setColumnReorderingAllowed(true);
-		filterTable.setContainerDataSource(buildContainer());
-
+		container.addAll(datas);
 		return filterTable;
-	}
-
-
-
-	/**
-	 * 处理页面数据部分
-	 * 
-	 * @return
-	 */
-	@SuppressWarnings("unchecked")
-	private Container buildContainer() {
-		IndexedContainer cont = new IndexedContainer();
-		// 列名List
-		List<String> tabs = new ArrayList<String>();
-		// 处理列名Map
-		Iterator<?> iter = tabsMap.entrySet().iterator();
-		while (iter.hasNext()) {
-			Map.Entry entry = (Map.Entry) iter.next();
-			Object key = entry.getKey();
-			Object val = entry.getValue();
-			// 给列名赋值
-			try {
-				cont.addContainerProperty(key.toString(), Class.forName(val.toString()), null);
-			} catch (ClassNotFoundException e) {
-				e.printStackTrace();
-			}
-			tabs.add(key.toString());
-		}
-
-		if (datas != null && datas.size() > 0) {
-			int i = 0;
-			for (Map dMap : datas) {
-				cont.addItem(i);
-				if (tabs != null && tabs.size() > 0) {
-					for (String cp : tabs) {
-						if (dMap.get(cp) != null) {
-							if (dMap.get(cp) instanceof Long || dMap.get(cp) instanceof Double
-									|| dMap.get(cp) instanceof BigDecimal) {
-								cont.getContainerProperty(i, cp).setValue(new BigDecimal(dMap.get(cp).toString()));
-							} else if (dMap.get(cp) instanceof Timestamp) {
-								Date d=new Date(((Timestamp) dMap.get(cp)).getTime());
-								cont.getContainerProperty(i, cp).setValue(d);
-							} else if (dMap.get(cp) instanceof Date) {
-								cont.getContainerProperty(i, cp).setValue(dMap.get(cp));
-							} else {
-								cont.getContainerProperty(i, cp).setValue(dMap.get(cp).toString());
-							}
-						}
-					}
-				}
-				i++;
-			}
-		}
-		return cont;
 	}
 
 	@Override

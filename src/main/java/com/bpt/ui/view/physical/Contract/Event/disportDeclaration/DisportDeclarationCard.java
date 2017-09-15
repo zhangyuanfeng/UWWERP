@@ -30,8 +30,8 @@ import com.bpt.service.BillLadingService;
 import com.bpt.service.CompanyService;
 import com.bpt.service.ContractService;
 import com.bpt.service.DisportDeclarationService;
+import com.bpt.ui.component.ConfirmButton;
 import com.bpt.ui.component.ERPPanel;
-import com.bpt.ui.component.MessageBox;
 import com.bpt.util.NotificationUtil;
 import com.bpt.util.NumberUtils;
 import com.bpt.util.ObjectUtils;
@@ -68,7 +68,7 @@ public class DisportDeclarationCard extends CustomComponent {
 	private BeanItemContainer<BLDDMapping> blDDMappingContainer;
 	private ERPPanel panel;
 	
-	private Button RemoveButton;
+	private ConfirmButton RemoveButton;
 
 	private DisportDeclaration disportDeclaration;
 	private Set<BLDDMapping> blDDMappingList = new HashSet<BLDDMapping>();
@@ -190,12 +190,11 @@ public class DisportDeclarationCard extends CustomComponent {
 		setCompositionRoot(panel);
 		
 		// 按钮
-		RemoveButton = new Button(StringConstants.Remove);
+		RemoveButton = new ConfirmButton(StringConstants.DELETE, StringConstants.CONFIRM_DELETE);
 		panel.addHeaderComponents(RemoveButton);
 		RemoveButton.addStyleName("erp-btn erp-primary");
 		RemoveButton.addClickListener(e -> {
-			// 调用删除提示
-			UI.getCurrent().addWindow(buildCommitMessageBox());
+			delete();
 		});
 
 
@@ -416,21 +415,7 @@ public class DisportDeclarationCard extends CustomComponent {
 
 		table.setVisibleColumns("blId", "blRef", "weight", "amount");
 	}
-	/*
-	 *  ZCX
-	 *  Remove前的提示框
-	 */
-	public MessageBox buildCommitMessageBox(){
-		MessageBox box = new MessageBox();
-		box.setBtnConfirmIcon();
-		box.setInfo("Are you sure you want to delete？");
-		box.setYesBtnEvent(e ->{
-			box.close();
-			delete();
-		});
-		box.setNoBtnEvent(e->{box.close();});
-		return box;
-	}
+
 	// 删除方法
 	public void delete(){
 		// 移除card中已分配Qty

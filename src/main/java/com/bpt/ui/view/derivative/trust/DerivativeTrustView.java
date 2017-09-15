@@ -12,6 +12,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 
+import com.bpt.entity.Company;
 import com.bpt.entity.DerivativeAccount;
 import com.bpt.entity.DerivativeBalance;
 import com.bpt.entity.DerivativeFutureGroupBalance;
@@ -28,6 +29,7 @@ import com.bpt.interfaces.derivative.FutureGroupBalanceInterface;
 import com.bpt.interfaces.derivative.FutureTransactionInterface;
 import com.bpt.interfaces.derivative.StockInterface;
 import com.bpt.interfaces.derivative.TransactionInterface;
+import com.bpt.service.CompanyService;
 import com.bpt.service.ContractresourceService;
 import com.bpt.service.DerivativeBalanceService;
 import com.bpt.service.DerivativeFutureGroupBalanceService;
@@ -110,6 +112,8 @@ public class DerivativeTrustView extends CustomComponent implements BaseView {
 	private DerivativeTrustDetailService derivativeTrustDetailService;
 	@Autowired
 	private ItemService itemService;
+	@Autowired
+	private CompanyService comanyService;
 	
 	private List<Label> nameLabels = new Vector();
 	private List<Label> yestProfitLabels= new Vector();
@@ -652,7 +656,8 @@ public class DerivativeTrustView extends CustomComponent implements BaseView {
 		futurePosTable.setColumnHeader("porfitPercent", "盈亏比例(%)");
 		futurePosTable.setColumnHeader("marketValue", "市值");
 		futurePosTable.setColumnHeader("costPrice", "成本价");
-		futurePosTable.setColumnHeader("marketPrice", "交易市场");
+		futurePosTable.setColumnHeader("marketPrice", "市场价");
+		futurePosTable.setColumnHeader("market", "交易市场");
 		
 		futurePosTable.addGeneratedColumn("productCode", new ColumnGenerator() {
 			@Override
@@ -703,6 +708,18 @@ public class DerivativeTrustView extends CustomComponent implements BaseView {
 			}
 		});
 		
+		futurePosTable.addGeneratedColumn("market", new ColumnGenerator() {
+			@Override
+			public Object generateCell(final Table source, final Object itemId, Object columnId) {
+				DerivativeStockBalanceDetail elementData = (DerivativeStockBalanceDetail) itemId;
+				Company exchange = comanyService.findById(elementData.getProduct().getExchangeId());
+				if(exchange!=null)
+					return new Label(exchange.getCompanyNameCn());
+				else
+					return new Label();
+			}
+		});
+		
 		futurePosTable.addGeneratedColumn("costPrice", new ColumnGenerator() {
 			@Override
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
@@ -720,7 +737,7 @@ public class DerivativeTrustView extends CustomComponent implements BaseView {
 			}
 		});
 		
-		futurePosTable.setVisibleColumns("productCode", "productName", "lot","porfit","porfitPercent","marketValue", "costPrice" , "marketPrice" );
+		futurePosTable.setVisibleColumns("productCode", "productName", "lot","porfit","porfitPercent","marketValue", "costPrice" , "marketPrice","market" );
 		
 		container.addAll(derivativeStockBalanceDetailService.findByTradeDateAndAccount(lastTradeDate,account));
 		futurePosTable.setPageLength(container.size());

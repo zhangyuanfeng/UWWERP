@@ -7,8 +7,8 @@ import org.springframework.context.ApplicationContext;
 
 import com.bpt.entity.Country;
 import com.bpt.entity.Province;
+import com.bpt.ui.component.ConfirmButton;
 import com.bpt.ui.component.ERPPanel;
-import com.bpt.ui.component.MessageBox;
 import com.bpt.ui.view.BaseView;
 import com.bpt.ui.view.manage.place.PlaceManageView;
 import com.bpt.util.NotificationUtil;
@@ -42,7 +42,7 @@ public class EditProvinceViewImpl extends CustomComponent implements BaseView, E
 	private TextField desc;
 	private Button commit;
 	private Button back;
-	private Button delete;
+	private ConfirmButton delete;
 	private BeanItemContainer<Country> countryContainer;
 
 	public EditProvinceViewImpl(@Autowired ApplicationContext context) {
@@ -54,37 +54,37 @@ public class EditProvinceViewImpl extends CustomComponent implements BaseView, E
 
 	public void initUI() {
 		setSizeFull();
-		
+
 		VerticalLayout mainLayout = new VerticalLayout();
 		mainLayout.setSizeFull();
 		mainLayout.addStyleName("erp-box-block");
 		setCompositionRoot(mainLayout);
-		
-		//自定义容器
+
+		// 自定义容器
 		ERPPanel panel = new ERPPanel();
 		panel.setWidth("500");
 		panel.setHeader("Detail");
 		mainLayout.addComponent(panel);
-		
-		//返回
+
+		// 返回
 		back = new Button(StringConstants.BACK);
 		back.addStyleName("erp-btn erp-secondary");
 		panel.addHeaderComponents(back);
-		//删除
-		delete = new Button(StringConstants.DELETE);
+		// 删除
+		delete = new ConfirmButton(StringConstants.DELETE, StringConstants.CONFIRM_DELETE);
 		delete.addStyleName("erp-btn erp-danger");
 		panel.addHeaderComponents(delete);
-		//保存
+		// 保存
 		commit = new Button(StringConstants.SUBMIT);
 		commit.addStyleName("erp-btn erp-dark");
 		panel.addHeaderComponents(commit);
-		
-		//form
+
+		// form
 		VerticalLayout formLayout = new VerticalLayout();
 		mainLayout.addStyleName("erp-form");
 		formLayout.setSpacing(true);
 		panel.addBodyContent(formLayout);
-		
+
 		// 国家名称Lab及下拉框
 		HorizontalLayout countryLayout = new HorizontalLayout();
 		countryLayout.addStyleName("erp-form-group erp-form-control-required");
@@ -131,7 +131,7 @@ public class EditProvinceViewImpl extends CustomComponent implements BaseView, E
 		code.addStyleName("erp-form-control");
 		code.addValidator(new StringLengthValidator("The Province Code must be 0-255 characters.", 0, 255, true));
 		codeLayout.addComponent(code);
-		
+
 		HorizontalLayout descLayout = new HorizontalLayout();
 		descLayout.addStyleName("erp-form-group");
 		formLayout.addComponent(descLayout);
@@ -141,10 +141,10 @@ public class EditProvinceViewImpl extends CustomComponent implements BaseView, E
 		descLayout.addComponent(descLabel);
 		desc = new TextField();
 		desc.addStyleName("erp-form-control");
-		desc.addValidator(new StringLengthValidator("The Province Description must be 0-255 characters.", 0, 255, true));
+		desc.addValidator(
+				new StringLengthValidator("The Province Description must be 0-255 characters.", 0, 255, true));
 		descLayout.addComponent(desc);
 
-	
 	}
 
 	public void initEvent() {
@@ -158,7 +158,7 @@ public class EditProvinceViewImpl extends CustomComponent implements BaseView, E
 				commit.setEnabled(false);
 			}
 		});
-		
+
 		name.addValueChangeListener(e -> {
 			try {
 				name.validate();
@@ -169,7 +169,7 @@ public class EditProvinceViewImpl extends CustomComponent implements BaseView, E
 				commit.setEnabled(false);
 			}
 		});
-		
+
 		code.addValueChangeListener(e -> {
 			try {
 				code.validate();
@@ -180,7 +180,7 @@ public class EditProvinceViewImpl extends CustomComponent implements BaseView, E
 				commit.setEnabled(false);
 			}
 		});
-		
+
 		desc.addValueChangeListener(e -> {
 			try {
 				desc.validate();
@@ -191,7 +191,7 @@ public class EditProvinceViewImpl extends CustomComponent implements BaseView, E
 				commit.setEnabled(false);
 			}
 		});
-		
+
 		// 保存
 		commit.addClickListener(e -> {
 			commit.setEnabled(false);
@@ -212,37 +212,27 @@ public class EditProvinceViewImpl extends CustomComponent implements BaseView, E
 			}
 		});
 		// 删除
-		delete.addClickListener(e-> {
-				UI.getCurrent().addWindow(buildDeleteProvinceMessageBox());
-			});
+		delete.addClickListener(e -> {
+			presenter.delete();
+		});
 		// 返回
-		back.addClickListener(e->{back();});
+		back.addClickListener(e -> {
+			back();
+		});
 	}
 
 	public EditProvincePresenter getPresenter() {
 		return presenter;
 	}
-	public MessageBox buildDeleteProvinceMessageBox(){
-		// Province删除提示框
-		MessageBox box = new MessageBox();
-		box.setBtnDeleteIcon();
-		box.setInfo("Are you sure you want to delete？");
-		box.setYesBtnEvent(e ->{
-			box.close();
-			// 删除
-			presenter.delete();
-		});
-		box.setNoBtnEvent(e->{box.close();});
-		return box;
-	}
+
 	// 将卡片上的信息带过来
 	public void initCountry(Province province) {
 		countryComboBox.setValue(province.getCountry());
-		if (province.getName()==null)
+		if (province.getName() == null)
 			name.clear();
 		else
 			name.setValue(province.getName());
-		
+
 		if (province.getCode() == null) {
 			code.clear();
 		} else {
@@ -260,7 +250,7 @@ public class EditProvinceViewImpl extends CustomComponent implements BaseView, E
 	public void initCountryCombox(List<Country> countryList) {
 		countryContainer.removeAllItems();
 		countryContainer.addAll(countryList);
-		
+
 	}
 
 	@Override
@@ -283,7 +273,7 @@ public class EditProvinceViewImpl extends CustomComponent implements BaseView, E
 	@Override
 	public void showInfo(String info) {
 		NotificationUtil.show(info);
-		
+
 	}
 
 	@Override

@@ -29,6 +29,8 @@ import com.bpt.entity.DerivativeStockBalance;
 import com.bpt.entity.DerivativeTrust;
 import com.bpt.entity.DerivativeTrustDetail;
 import com.bpt.entity.Item;
+import com.bpt.repository.DerivativePositionRepository;
+import com.bpt.repository.DerivativeProductPriceRepository;
 import com.bpt.service.DerivativeAccountService;
 import com.bpt.service.DerivativeBalanceService;
 import com.bpt.service.DerivativeFutureGroupBalanceService;
@@ -69,6 +71,10 @@ public class TrustDetailInterface {
     private ItemGroupService itemGrpSvc;
 	@Autowired
 	private DerivativeFutureGroupBalanceService derivativeFutureGroupBalanceService;
+	@Autowired
+	private DerivativePositionRepository derivativePositionRepository;
+	@Autowired
+	private DerivativeProductPriceRepository derivativeProductPriceRepository;
 	
 	public void readData(String path) {
 		
@@ -255,9 +261,8 @@ public class TrustDetailInterface {
 		try {		
 				for (DerivativeTrustDetail data : tmpList) {
 					DerivativeTrustDetail has = derivativeTrustDetailService.findByTradeDateAndDerivativeTrust(data.getTradeDate(),data.getDerivativeTrust());
+					DerivativeTrust trust = data.getDerivativeTrust();
 					if(has != null){
-						DerivativeTrust trust = data.getDerivativeTrust();
-						
 						BigDecimal totalMagFee = derivativeTrustDetailService.findSumManageFeeByTrust(trust.getId());
 						BigDecimal totalTrustFee = derivativeTrustDetailService.findSumTrustFeeByTrust(trust.getId());
 						BigDecimal totalOSFee = derivativeTrustDetailService.findSumOutsourcingFeeByTrust(trust.getId());
@@ -267,17 +272,42 @@ public class TrustDetailInterface {
 						DerivativeBalance futureBalance = derivativeBalanceService.findLatestSetByAccount(trust.getDerivativeAccount().getId());
 						
 						DerivativeTrustDetail trustDetail = derivativeTrustDetailService.findLastTradeDateByTrust(trust.getId());
+							
+						List<DerivativePosition> positionList = derivativePositionRepository.findByAccountAndTradeDate(trust.getDerivativeAccount(), data.getTradeDate());
 						
+						BigDecimal diff = new BigDecimal("0");
+						
+						for(DerivativePosition posistion:positionList){
+							DerivativeProductPrice price =
+									derivativeProductPriceRepository.findByProductAndTradeDate(posistion.getProduct(), data.getTradeDate());
+							diff = diff.add(price.getSettlementPrice().subtract(price.getClosePrice()).multiply(new BigDecimal(posistion.getLot()))
+									.multiply(new BigDecimal(posistion.getProduct().getLotVolume())));
+						}
+						
+						has.setTrustTotalAmount(data.getTrustTotalAmount());
 						has.setManageFee(data.getTrustTotalAmount().multiply(trust.getManageFeeRate()).divide(new BigDecimal("365"),2,BigDecimal.ROUND_HALF_UP));
 						has.setTrustFee(data.getTrustTotalAmount().multiply(trust.getTrustFeeRate()).divide(new BigDecimal("365"),2,BigDecimal.ROUND_HALF_UP));
 						has.setOutsourcingFee(data.getTrustTotalAmount().multiply(trust.getOutsourcingFeeRate()).divide(new BigDecimal("365"),2,BigDecimal.ROUND_HALF_UP));
 						BigDecimal gcAmount = 
 								data.getTrustTotalAmount().subtract(trust.getInitialAmount()).add(totalMagFee).add(totalTrustFee)
 								.add(totalOSFee).subtract(futureBalance.getBalanceAmount().subtract(trust.getInitialFutureAmount()))
-										.subtract(stockBalance.getRealProfitAmount().add(stockBalance.getUnrealProfitAmount()));
+										.subtract(stockBalance.getRealProfitAmount().add(stockBalance.getUnrealProfitAmount())).subtract(diff);
 						
 						has.setGcAmount(gcAmount.setScale(2, BigDecimal.ROUND_HALF_UP));
 						
+						derivativeTrustDetailService.save(has);
+					}else{
+						DerivativeTrustDetail newDetail = new DerivativeTrustDetail();
+						newDetail.setDerivativeTrust(data.getDerivativeTrust());
+						newDetail.setTradeDate(data.getTradeDate());
+						newDetail.setTrustTotalAmount(data.getTrustTotalAmount());
+						newDetail.setManageFee(data.getTrustTotalAmount().multiply(trust.getManageFeeRate()).divide(new BigDecimal("365"),2,BigDecimal.ROUND_HALF_UP));
+						newDetail.setTrustFee(data.getTrustTotalAmount().multiply(trust.getTrustFeeRate()).divide(new BigDecimal("365"),2,BigDecimal.ROUND_HALF_UP));
+						
+						DerivativeTrustDetail lastData = derivativeTrustDetailService.findLastByTradeDateAndDerivativeTrust(data.getTradeDate(), data.getDerivativeTrust());
+						if(lastData!=null){
+							lastData.setLeverage(lastData.getLeverage());
+						}
 						derivativeTrustDetailService.save(has);
 					}
 				}

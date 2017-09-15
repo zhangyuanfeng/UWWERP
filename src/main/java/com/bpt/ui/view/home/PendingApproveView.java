@@ -15,11 +15,8 @@ import org.activiti.engine.task.TaskQuery;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 import org.springframework.stereotype.Component;
-import org.tepi.filtertable.paged.PagedFilterTable;
-
 import com.bpt.entity.BLTransfer;
 import com.bpt.entity.BLTransferMapping;
-import com.bpt.entity.Commodity;
 import com.bpt.entity.Contract;
 import com.bpt.entity.ContractCost;
 import com.bpt.entity.ContractInvoice;
@@ -33,12 +30,10 @@ import com.bpt.entity.Letterofcredit;
 import com.bpt.entity.Loi;
 import com.bpt.entity.LoiDetail;
 import com.bpt.entity.LongTermContract;
-import com.bpt.entity.LongTermContractCommodity;
 import com.bpt.entity.User;
 import com.bpt.service.BLResourceMappingService;
 import com.bpt.service.BLTransferMappingService;
 import com.bpt.service.BLTransferService;
-import com.bpt.service.CommodityService;
 import com.bpt.service.CompanyService;
 import com.bpt.service.ContractCostService;
 import com.bpt.service.ContractInvoiceDetailService;
@@ -52,8 +47,8 @@ import com.bpt.service.LCResourceService;
 import com.bpt.service.LCService;
 import com.bpt.service.LoiDetailService;
 import com.bpt.service.LoiService;
-import com.bpt.service.LongTermContractCommodityService;
 import com.bpt.service.LongTermContractService;
+import com.bpt.ui.component.ErpPagedFilterTable;
 import com.bpt.ui.view.BaseView;
 import com.bpt.ui.view.activiti.ApprovalView;
 import com.bpt.ui.view.activiti.TaskView;
@@ -72,7 +67,6 @@ import com.vaadin.ui.Button;
 import com.vaadin.ui.CustomComponent;
 import com.vaadin.ui.CustomTable;
 import com.vaadin.ui.CustomTable.ColumnGenerator;
-import com.vaadin.ui.CustomTable.RowHeaderMode;
 import com.vaadin.ui.HorizontalLayout;
 import com.vaadin.ui.Label;
 import com.vaadin.ui.UI;
@@ -110,13 +104,7 @@ public class PendingApproveView extends CustomComponent implements BaseView, LCF
 	@Autowired
 	private ContractShipmentEventService contractShipmentEventService;
 	@Autowired
-	private CompanyService companyService;
-	@Autowired
 	private ContractresourceService contractresourceService;
-	@Autowired
-	private LongTermContractCommodityService longTermContractCommodityService;
-	@Autowired
-	private LongTermContractService longTermContractService;
 	@Autowired
 	private LCResourceService lcResourceService;
 	@Autowired
@@ -132,11 +120,12 @@ public class PendingApproveView extends CustomComponent implements BaseView, LCF
 	@Autowired
 	private LoiDetailService loiDetailService;
 	@Autowired
-	private LoiService loiService;
+	private LongTermContractService longTermContractService;
+	@Autowired	private LoiService loiService;
 	private BeanItemContainer<TaskRespond> container;
 
 	// private Table table;
-	private PagedFilterTable<IndexedContainer> table;
+	private ErpPagedFilterTable<IndexedContainer> table;
 
 	private User user;
 
@@ -151,18 +140,19 @@ public class PendingApproveView extends CustomComponent implements BaseView, LCF
 		formService = context.getBean(FormService.class);
 		repositoryService = context.getBean(RepositoryService.class);
 		contractService = context.getBean(ContractService.class);
-		contractresourceService =  context.getBean(ContractresourceService.class);
+		contractresourceService = context.getBean(ContractresourceService.class);
 		contractCostService = context.getBean(ContractCostService.class);
 		lcService = context.getBean(LCService.class);
 		contractInvoiceService = context.getBean(ContractInvoiceService.class);
 		contractPaymentService = context.getBean(ContractPaymentService.class);
 		contractShipmentEventService = context.getBean(ContractShipmentEventService.class);
-		companyService = context.getBean(CompanyService.class); 
-		loiService = context.getBean(LoiService.class); 
+		context.getBean(CompanyService.class);
+		loiService = context.getBean(LoiService.class);
 		bLTransferService = context.getBean(BLTransferService.class);
 		blTransferMappingService = context.getBean(BLTransferMappingService.class);
 		bLResourceMappingService = context.getBean(BLResourceMappingService.class);
-		loiDetailService = context.getBean(LoiDetailService.class); 
+		loiDetailService = context.getBean(LoiDetailService.class);
+		longTermContractService = context.getBean(LongTermContractService.class);
 		init();
 	}
 
@@ -213,61 +203,54 @@ public class PendingApproveView extends CustomComponent implements BaseView, LCF
 		VerticalLayout mainLayout = new VerticalLayout();
 		mainLayout.setSpacing(true);
 
-		PagedFilterTable<IndexedContainer> pagedFilterTable = buildPagedFilterTable();
+		ErpPagedFilterTable<IndexedContainer> pagedFilterTable = buildPagedFilterTable();
 		mainLayout.addComponent(pagedFilterTable);
 		return mainLayout;
 	}
 
-	private PagedFilterTable<IndexedContainer> buildPagedFilterTable() {
-		table = new PagedFilterTable<IndexedContainer>();
+	@SuppressWarnings("unchecked")
+	private ErpPagedFilterTable<IndexedContainer> buildPagedFilterTable() {
+		table = context.getBean(ErpPagedFilterTable.class, "b2ab1fb3-896a-11e7-8868-005056be5fdf");
 		table.setSizeFull();
 		table.setFilterBarVisible(true);
-		table.addStyleName("erp-table erp-table-striped");
 
-		table.setSelectable(true);
-		table.setImmediate(true);
-		table.setMultiSelect(true);
-
-		table.setRowHeaderMode(RowHeaderMode.INDEX);
-		table.setColumnReorderingAllowed(true);
-		table.setColumnCollapsingAllowed(true);
 		table.setFilterDecorator(new PendingApproveDecorator());
 
 		// 将task转换成taskRespond
 		// getTaskRespond(taskList);
 		table.setContainerDataSource(container);
 
-		table.setColumnHeader("taskId",StringConstants.Task_Id);
-		table.setColumnHeader("processName",StringConstants.Process_Name);
-		table.setColumnHeader("taskName",StringConstants.Task_Name);
-		table.setColumnHeader("taskRef",StringConstants.Task_Reference);
-		table.setColumnHeader("taskTime",StringConstants.Task_Time);	
-		table.setColumnHeader("eventUser",StringConstants.Submit_By);
+		table.setColumnHeader("taskId", StringConstants.Task_Id);
+		table.setColumnHeader("processName", StringConstants.Process_Name);
+		table.setColumnHeader("taskName", StringConstants.Task_Name);
+		table.setColumnHeader("taskRef", StringConstants.Task_Reference);
+		table.setColumnHeader("taskTime", StringConstants.Task_Time);
+		table.setColumnHeader("eventUser", StringConstants.Submit_By);
 
-		table.setColumnHeader("resourceRef",StringConstants.RESOURCE_REF);
-		table.setColumnHeader("vessel",StringConstants.Vessel);
-		table.setColumnHeader("commidity",StringConstants.COMMODITY);
+		table.setColumnHeader("resourceRef", StringConstants.RESOURCE_REF);
+		table.setColumnHeader("vessel", StringConstants.Vessel);
+		table.setColumnHeader("commidity", StringConstants.COMMODITY);
 
-		table.setColumnHeader("action",StringConstants.ACTION);
+		table.setColumnHeader("action", StringConstants.ACTION);
 
-		table.addGeneratedColumn("action", new ColumnGenerator(){ 
+		table.addGeneratedColumn("action", new ColumnGenerator() {
 			@Override
 			public Object generateCell(CustomTable source, Object itemId, Object columnId) {
 				TaskRespond taskRespond = (TaskRespond) itemId;
 				Button Approve = new Button("Action");
-				if(taskRespond.isAction()){
+				if (taskRespond.isAction()) {
 					Approve.setCaption("Action");
-				}else{
+				} else {
 					Approve.setCaption("View");
 				}
 				Approve.addStyleName("link erp-txt-blue");
 				Approve.addClickListener(e -> {
 					Task elementData = taskRespond.getTask();
-					if (elementData.getTaskDefinitionKey().startsWith("Approve")&&taskRespond.isAction()) {
+					if (elementData.getTaskDefinitionKey().startsWith("Approve") && taskRespond.isAction()) {
 						UI.getCurrent().getNavigator().navigateTo(ApprovalView.APPROVAL_VIEW);
 						ApprovalView view = (ApprovalView) UI.getCurrent().getNavigator().getCurrentView();
 						view.initData(elementData);
-					}else{
+					} else {
 						UI.getCurrent().getNavigator().navigateTo(TaskView.TASK_VIEW);
 						TaskView view = (TaskView) UI.getCurrent().getNavigator().getCurrentView();
 						view.initData(elementData);
@@ -277,7 +260,8 @@ public class PendingApproveView extends CustomComponent implements BaseView, LCF
 			}
 		});
 
-		table.setVisibleColumns("taskId", "processName", "taskName", "taskRef", "resourceRef","vessel","commidity", "eventUser", "taskTime","action");
+		table.setVisibleColumns("taskId", "processName", "taskName", "taskRef", "resourceRef", "vessel", "commidity",
+				"eventUser", "taskTime", "action");
 		table.setWidth("100%");
 
 		return table;
@@ -303,8 +287,9 @@ public class PendingApproveView extends CustomComponent implements BaseView, LCF
 			}
 		}
 		container.removeAllItems();
-		getTaskRespond(listApproveTask,true);
-		TaskQuery userSubmittask = taskService.createTaskQuery().processVariableValueEquals("eventUser", (String) user.getUserid());
+		getTaskRespond(listApproveTask, true);
+		TaskQuery userSubmittask = taskService.createTaskQuery().processVariableValueEquals("eventUser",
+				(String) user.getUserid());
 		List<Task> listSubmitApproveTask = new Vector<Task>();
 		for (Task task : userSubmittask.list()) {
 			if (task.getTaskDefinitionKey().startsWith("Approve")) {
@@ -315,12 +300,12 @@ public class PendingApproveView extends CustomComponent implements BaseView, LCF
 						break;
 					}
 				}
-				if(flag){
+				if (flag) {
 					listSubmitApproveTask.add(task);
 				}
 			}
 		}
-		getTaskRespond(listSubmitApproveTask,false);
+		getTaskRespond(listSubmitApproveTask, false);
 		table.setPageLength(table.getItemIds().size());
 	}
 
@@ -360,53 +345,56 @@ public class PendingApproveView extends CustomComponent implements BaseView, LCF
 			if (costType.equals("Contract")) {
 				refNo = contractService.findContractIdById(NumberUtils.parseInt(costId));
 				Contract contract = contractService.findById(NumberUtils.parseInt(costId));
-				if(contract != null ){
+				if (contract != null) {
 					refNo = contract.getContractId();
 					List<Contractresource> contractresources = contractresourceService.findByContract(contract);
 					Set<String> resourceNoSet = new HashSet<String>();
 					Set<String> resourceNameSet = new HashSet<String>();
 					Set<String> vesselSet = new HashSet<String>();
-					for(Contractresource contractresource:contractresources){
-							if(contractresource.getCounterpartyResource()!=null){
-								if (!resourceNoSet.contains(contractresource.getCounterpartyResource().getResourceRef())) {
-									resourceNo.append(resourceNoSet.size() > 0 ? "/" : "")
-									.append(contractresource.getCounterpartyResource().getResourceRef());				
-									resourceNoSet.add(contractresource.getCounterpartyResource().getResourceRef());
-								}
-							}else{
-								if (!resourceNoSet.contains(contractresource.getResourceRef())) {
-									resourceNo.append(resourceNoSet.size() > 0 ? "/" : "")
-									.append(contractresource.getResourceRef());				
-									resourceNoSet.add(contractresource.getResourceRef());
-								}
-							}
-							// 货种-LC
-							if (!resourceNameSet.contains(contractresource.getCommodity().getShortName())) {
-								commidity.append(resourceNameSet.size() > 0 ? "/" : "")
-								.append(contractresource.getCommodity().getShortName());				
-								resourceNameSet.add(contractresource.getCommodity().getShortName());
-							}
-							// 船名-LC
-							List<ContractShipmentEvent> contractShipmentEvents = 							
-									contractShipmentEventService.findByContractresourceAndEventId(contractresource, ItemEnum.getInstance().CONTRACT_EVENT_NOMINATION.getItem());
 
-							if(contractShipmentEvents.size() >0){
-								ContractShipmentEvent contractShipmentEvent = contractShipmentEvents.get(0);
-								if(contractShipmentEvent.getVessel()!=null){
-									if (!vesselSet.contains(contractShipmentEvent.getVessel().getName())) {
+					for (Contractresource contractresource : contractresources) {
+						if (contractresource.getCounterpartyResource() != null) {
+							if (!resourceNoSet.contains(contractresource.getCounterpartyResource().getResourceRef())) {
+								resourceNo.append(resourceNoSet.size() > 0 ? "/" : "")
+										.append(contractresource.getCounterpartyResource().getResourceRef());
+								resourceNoSet.add(contractresource.getCounterpartyResource().getResourceRef());
+							}
+
+						} else {
+							if (!resourceNoSet.contains(contractresource.getResourceRef())) {
+								resourceNo.append(resourceNoSet.size() > 0 ? "/" : "")
+										.append(contractresource.getResourceRef());
+								resourceNoSet.add(contractresource.getResourceRef());
+							}
+						}
+						// 货种-LC
+						if (!resourceNameSet.contains(contractresource.getCommodity().getShortName())) {
+							commidity.append(resourceNameSet.size() > 0 ? "/" : "")
+									.append(contractresource.getCommodity().getShortName());
+							resourceNameSet.add(contractresource.getCommodity().getShortName());
+						}
+						// 船名-LC
+						List<ContractShipmentEvent> contractShipmentEvents = contractShipmentEventService
+								.findByContractresourceAndEventId(contractresource,
+										ItemEnum.getInstance().CONTRACT_EVENT_NOMINATION.getItem());
+
+						if (contractShipmentEvents.size() > 0) {
+							ContractShipmentEvent contractShipmentEvent = contractShipmentEvents.get(0);
+							if (contractShipmentEvent.getVessel() != null) {
+								if (!vesselSet.contains(contractShipmentEvent.getVessel().getName())) {
 									vessel.append(vesselSet.size() > 0 ? "/" : "")
-									.append(contractShipmentEvent.getVessel().getName());
-									
+											.append(contractShipmentEvent.getVessel().getName());
+
 									vesselSet.add(contractShipmentEvent.getVessel().getName());
-									}
 								}
 							}
+						}
 					}
-					if(resourceNo.length()>0)
+					if (resourceNo.length() > 0)
 						resourceRefNo = resourceNo.toString();
-					if(vessel.length()>0)
+					if (vessel.length() > 0)
 						vesselName = vessel.toString();
-					if(commidity.length()>0)
+					if (commidity.length() > 0)
 						commidityName = commidity.toString();
 				}
 			} else if (costType.equals("ComodityCost") || costType.equals("Cost")) {
@@ -414,76 +402,78 @@ public class PendingApproveView extends CustomComponent implements BaseView, LCF
 				if (contractCost != null) {
 					refNo = contractCost.getContract().getContractId();
 					// 资源编号-Cost
-					if(contractCost.getContractresource().getContract().getRoleId().getId() == ItemConstants.ITEM_ROLE_BUYER)
+					if (contractCost.getContractresource().getContract().getRoleId()
+							.getId() == ItemConstants.ITEM_ROLE_BUYER)
 						resourceRefNo = contractCost.getContractresource().getResourceRef();
 					else
 						resourceRefNo = contractCost.getContractresource().getCounterpartyResource().getResourceRef();
-					// 货       种 -Cost
+					// 货 种 -Cost
 					commidityName = contractCost.getContractresource().getCommodity().getShortName();
-					// 船       名-Cost
+					// 船 名-Cost
 					// 船名-LC
-					List<ContractShipmentEvent> contractShipmentEvents = 
-							contractShipmentEventService.findByContractresourceAndEventId(contractCost.getContractresource(), ItemEnum.getInstance().CONTRACT_EVENT_NOMINATION.getItem());
+					List<ContractShipmentEvent> contractShipmentEvents = contractShipmentEventService
+							.findByContractresourceAndEventId(contractCost.getContractresource(),
+									ItemEnum.getInstance().CONTRACT_EVENT_NOMINATION.getItem());
 
-					if(contractShipmentEvents.size() >0){
+					if (contractShipmentEvents.size() > 0) {
 						ContractShipmentEvent contractShipmentEvent = contractShipmentEvents.get(0);
-						if(contractShipmentEvent.getVessel()!=null){
+						if (contractShipmentEvent.getVessel() != null) {
 							vesselName = contractShipmentEvent.getVessel().getName();
 						}
 					}
 				}
 			} else if (costType.equals("LC")) {
 				refNo = lcService.findResourceRefByLcId(NumberUtils.parseInt(costId));
-				Letterofcredit lc =  lcService.findById(NumberUtils.parseInt(costId));
+				Letterofcredit lc = lcService.findById(NumberUtils.parseInt(costId));
 				// 资源编号-LC
 				List<LcResourceMapping> lcresourceMappings = lcResourceService.findByLetterofcredit(lc);
 				Set<String> resourceNoSet = new HashSet<String>();
 				Set<String> vesselSet = new HashSet<String>();
 				Set<String> resourceNameSet = new HashSet<String>();
-				for(LcResourceMapping LcResourceMapping:lcresourceMappings){
-					if(LcResourceMapping.getResource()!=null){
-						Contractresource tmp ;
-						if(LcResourceMapping.getResource().getCounterpartyResource()!=null)
+				for (LcResourceMapping LcResourceMapping : lcresourceMappings) {
+					if (LcResourceMapping.getResource() != null) {
+						Contractresource tmp;
+						if (LcResourceMapping.getResource().getCounterpartyResource() != null)
 							tmp = LcResourceMapping.getResource().getCounterpartyResource();
 						else
 							tmp = LcResourceMapping.getResource();
 						if (!resourceNoSet.contains(tmp.getResourceRef())) {
-							resourceNo.append(resourceNoSet.size() > 0 ? "/" : "")
-							.append(tmp.getResourceRef());
-							
+							resourceNo.append(resourceNoSet.size() > 0 ? "/" : "").append(tmp.getResourceRef());
+
 							resourceNoSet.add(tmp.getResourceRef());
 						}
-						
+
 						// 货种-LC
 						// 货种-LC
 						if (!resourceNameSet.contains(tmp.getCommodity().getShortName())) {
 							commidity.append(resourceNameSet.size() > 0 ? "/" : "")
-							.append(tmp.getCommodity().getShortName());				
+									.append(tmp.getCommodity().getShortName());
 							resourceNameSet.add(tmp.getCommodity().getShortName());
 						}
 						// 船名-LC
 						// 船名-LC
-						List<ContractShipmentEvent> contractShipmentEvents = 								
-								contractShipmentEventService.findByContractresourceAndEventId(tmp, ItemEnum.getInstance().CONTRACT_EVENT_NOMINATION.getItem());
+						List<ContractShipmentEvent> contractShipmentEvents = contractShipmentEventService
+								.findByContractresourceAndEventId(tmp,
+										ItemEnum.getInstance().CONTRACT_EVENT_NOMINATION.getItem());
 
-						if(contractShipmentEvents.size() >0){
+						if (contractShipmentEvents.size() > 0) {
 							ContractShipmentEvent contractShipmentEvent = contractShipmentEvents.get(0);
-							if(contractShipmentEvent.getVessel()!=null){
+							if (contractShipmentEvent.getVessel() != null) {
 								if (!vesselSet.contains(contractShipmentEvent.getVessel().getName())) {
-								vessel.append(vesselSet.size() > 0 ? "/" : "")
-								.append(contractShipmentEvent.getVessel().getName());
-								
-								vesselSet.add(contractShipmentEvent.getVessel().getName());
+									vessel.append(vesselSet.size() > 0 ? "/" : "")
+											.append(contractShipmentEvent.getVessel().getName());
+
+									vesselSet.add(contractShipmentEvent.getVessel().getName());
 								}
 							}
 						}
 					}
 				}
-				if(resourceNo.length()>0)
+				if (resourceNo.length() > 0)
 					resourceRefNo = resourceNo.toString();
-				if(vessel.length()>0)
+				if (vessel.length() > 0)
 					vesselName = vessel.toString();
-				if(commidity.length()>0)
+				if (commidity.length() > 0)
 					commidityName = commidity.toString();
 			} else if (costType.equals("Payment")) {
 				Set<String> resourceNoSet = new HashSet<String>();
@@ -492,215 +482,224 @@ public class PendingApproveView extends CustomComponent implements BaseView, LCF
 				refNo = contractPaymentService.findPaymentRefById(NumberUtils.parseInt(costId));
 				// 资源编号-Payment
 				ContractPayment contractPayment = contractPaymentService.findById(NumberUtils.parseInt(costId));
-				List<ContractPaymentDetail> contractPaymentDetailsList = contractPaymentDetailService.findByPayment(contractPayment);
-				for(ContractPaymentDetail contractPaymentDetail:contractPaymentDetailsList){
-					List<ContractInvoiceDetail> contractInvoiceDetails = contractInvoiceDetailService.findByContractInvoice(contractPaymentDetail.getContractInvoice());
-					for(ContractInvoiceDetail contractInvoiceDetail:contractInvoiceDetails){
-						if(contractInvoiceDetail.getContractCost().getContractresource()!=null){
+				List<ContractPaymentDetail> contractPaymentDetailsList = contractPaymentDetailService
+						.findByPayment(contractPayment);
+				for (ContractPaymentDetail contractPaymentDetail : contractPaymentDetailsList) {
+					List<ContractInvoiceDetail> contractInvoiceDetails = contractInvoiceDetailService
+							.findByContractInvoice(contractPaymentDetail.getContractInvoice());
+					for (ContractInvoiceDetail contractInvoiceDetail : contractInvoiceDetails) {
+						if (contractInvoiceDetail.getContractCost().getContractresource() != null) {
 							Contractresource tmp;
-							if(contractInvoiceDetail.getContractCost().getContractresource().getCounterpartyResource()!=null)
-								tmp = contractInvoiceDetail.getContractCost().getContractresource().getCounterpartyResource();
+							if (contractInvoiceDetail.getContractCost().getContractresource()
+									.getCounterpartyResource() != null)
+								tmp = contractInvoiceDetail.getContractCost().getContractresource()
+										.getCounterpartyResource();
 							else
 								tmp = contractInvoiceDetail.getContractCost().getContractresource();
-							
+
 							if (!resourceNoSet.contains(tmp.getResourceRef())) {
-								resourceNo.append(resourceNoSet.size() > 0 ? "/" : "")
-								.append(tmp.getResourceRef());
-								
+								resourceNo.append(resourceNoSet.size() > 0 ? "/" : "").append(tmp.getResourceRef());
+
 								resourceNoSet.add(tmp.getResourceRef());
 							}
-							
+
 							// 货种-LC
 							// 货种-LC
 							if (!resourceNameSet.contains(tmp.getCommodity().getShortName())) {
 								commidity.append(resourceNameSet.size() > 0 ? "/" : "")
-								.append(tmp.getCommodity().getShortName());				
+										.append(tmp.getCommodity().getShortName());
 								resourceNameSet.add(tmp.getCommodity().getShortName());
 							}
 							// 船名-LC
 							// 船名-LC
 
-							List<ContractShipmentEvent> contractShipmentEvents = 									
-									contractShipmentEventService.findByContractresourceAndEventId(tmp, ItemEnum.getInstance().CONTRACT_EVENT_NOMINATION.getItem());
+							List<ContractShipmentEvent> contractShipmentEvents = contractShipmentEventService
+									.findByContractresourceAndEventId(tmp,
+											ItemEnum.getInstance().CONTRACT_EVENT_NOMINATION.getItem());
 
-							if(contractShipmentEvents.size() >0){
+							if (contractShipmentEvents.size() > 0) {
 								ContractShipmentEvent contractShipmentEvent = contractShipmentEvents.get(0);
-								if(contractShipmentEvent.getVessel()!=null){
+								if (contractShipmentEvent.getVessel() != null) {
 									if (!vesselSet.contains(contractShipmentEvent.getVessel().getName())) {
-									vessel.append(vesselSet.size() > 0 ? "/" : "")
-									.append(contractShipmentEvent.getVessel().getName());
-									
-									vesselSet.add(contractShipmentEvent.getVessel().getName());
+										vessel.append(vesselSet.size() > 0 ? "/" : "")
+												.append(contractShipmentEvent.getVessel().getName());
+
+										vesselSet.add(contractShipmentEvent.getVessel().getName());
 									}
 								}
 							}
 						}
 					}
 				}
-				if(resourceNo.length()>0)
+				if (resourceNo.length() > 0)
 					resourceRefNo = resourceNo.toString();
-				if(vessel.length()>0)
+				if (vessel.length() > 0)
 					vesselName = vessel.toString();
-				if(commidity.length()>0)
+				if (commidity.length() > 0)
 					commidityName = commidity.toString();
-			}else if (costType.equals("Invoice")) {
+			} else if (costType.equals("Invoice")) {
 				Set<String> resourceNoSet = new HashSet<String>();
 				Set<String> vesselSet = new HashSet<String>();
-				
+
 				refNo = contractInvoiceService.findInvoiceRefById(NumberUtils.parseInt(costId));
 				// 资源编号-Invoice
 				ContractInvoice contractInvoice = contractInvoiceService.findById(NumberUtils.parseInt(costId));
-				List<ContractInvoiceDetail> contractInvoiceDetails = contractInvoiceDetailService.findByContractInvoice(contractInvoice);
-				for(ContractInvoiceDetail contractInvoiceDetail:contractInvoiceDetails){
-					if(contractInvoiceDetail.getContractCost().getContractresource()!=null){
+				List<ContractInvoiceDetail> contractInvoiceDetails = contractInvoiceDetailService
+						.findByContractInvoice(contractInvoice);
+				for (ContractInvoiceDetail contractInvoiceDetail : contractInvoiceDetails) {
+					if (contractInvoiceDetail.getContractCost().getContractresource() != null) {
 						Contractresource tmp;
-						if(contractInvoiceDetail.getContractCost().getContractresource().getCounterpartyResource() == null)
-							 tmp = contractInvoiceDetail.getContractCost().getContractresource();
+						if (contractInvoiceDetail.getContractCost().getContractresource()
+								.getCounterpartyResource() == null)
+							tmp = contractInvoiceDetail.getContractCost().getContractresource();
 						else
-							 tmp = contractInvoiceDetail.getContractCost().getContractresource().getCounterpartyResource();
-						
+							tmp = contractInvoiceDetail.getContractCost().getContractresource()
+									.getCounterpartyResource();
+
 						if (!resourceNoSet.contains(tmp.getResourceRef())) {
-							resourceNo.append(resourceNoSet.size() > 0 ? "/" : "")
-							.append(tmp.getResourceRef());
-							
+							resourceNo.append(resourceNoSet.size() > 0 ? "/" : "").append(tmp.getResourceRef());
+
 							resourceNoSet.add(tmp.getResourceRef());
 						}
-						
+
 						// 货种-LC
 						commidityName = tmp.getCommodity().getShortName();
 						// 船名-LC
 
-						List<ContractShipmentEvent> contractShipmentEvents = 							
-								contractShipmentEventService.findByContractresourceAndEventId(tmp, ItemEnum.getInstance().CONTRACT_EVENT_NOMINATION.getItem());
+						List<ContractShipmentEvent> contractShipmentEvents = contractShipmentEventService
+								.findByContractresourceAndEventId(tmp,
+										ItemEnum.getInstance().CONTRACT_EVENT_NOMINATION.getItem());
 
-						if(contractShipmentEvents.size() >0){
+						if (contractShipmentEvents.size() > 0) {
 							ContractShipmentEvent contractShipmentEvent = contractShipmentEvents.get(0);
-							if(contractShipmentEvent.getVessel()!=null){
+							if (contractShipmentEvent.getVessel() != null) {
 								if (!vesselSet.contains(contractShipmentEvent.getVessel().getName())) {
-								vessel.append(vesselSet.size() > 0 ? "/" : "")
-								.append(contractShipmentEvent.getVessel().getName());
-								
-								vesselSet.add(contractShipmentEvent.getVessel().getName());
+									vessel.append(vesselSet.size() > 0 ? "/" : "")
+											.append(contractShipmentEvent.getVessel().getName());
+
+									vesselSet.add(contractShipmentEvent.getVessel().getName());
 								}
 							}
 						}
 					}
 				}
-				if(resourceNo.length()>0)
+				if (resourceNo.length() > 0)
 					resourceRefNo = resourceNo.toString();
-				if(vessel.length()>0)
+				if (vessel.length() > 0)
 					vesselName = vessel.toString();
 			} else if (costType.equals("Event")) {
 				refNo = contractShipmentEventService.findById(NumberUtils.parseInt(costId)).getContract()
 						.getContractId();
 			} else if (costType.equals("MarketIndex")) {
 				refNo = costId;
-			}else if (costType.equals("LOI")) {
+			} else if (costType.equals("LOI")) {
 				Loi loi = loiService.findById(NumberUtils.parseInt(costId));
-				if(loi !=null){
+				if (loi != null) {
 					refNo = loi.getContract().getContractId();
 				}
 				Set<String> resourceNoSet = new HashSet<String>();
 				Set<String> vesselSet = new HashSet<String>();
 				List<LoiDetail> loiDetails = loiDetailService.findByLoi(loi);
-				for(LoiDetail loiDetail:loiDetails){
-					if(loiDetail.getResource()!=null){
+				for (LoiDetail loiDetail : loiDetails) {
+					if (loiDetail.getResource() != null) {
 						Contractresource tmp;
-						if(loiDetail.getResource().getCounterpartyResource() ==null)
-							 tmp = loiDetail.getResource();
+						if (loiDetail.getResource().getCounterpartyResource() == null)
+							tmp = loiDetail.getResource();
 						else
-							 tmp = loiDetail.getResource().getCounterpartyResource();
-						
+							tmp = loiDetail.getResource().getCounterpartyResource();
+
 						if (!resourceNoSet.contains(tmp.getResourceRef())) {
-							resourceNo.append(resourceNoSet.size() > 0 ? "/" : "")
-							.append(tmp.getResourceRef());
-							
+							resourceNo.append(resourceNoSet.size() > 0 ? "/" : "").append(tmp.getResourceRef());
+
 							resourceNoSet.add(tmp.getResourceRef());
 						}
-						
+
 						// 货种-LC
 						commidityName = tmp.getCommodity().getShortName();
 						// 船名-LC
 
-						List<ContractShipmentEvent> contractShipmentEvents = 							
-								contractShipmentEventService.findByContractresourceAndEventId(tmp, ItemEnum.getInstance().CONTRACT_EVENT_NOMINATION.getItem());
+						List<ContractShipmentEvent> contractShipmentEvents = contractShipmentEventService
+								.findByContractresourceAndEventId(tmp,
+										ItemEnum.getInstance().CONTRACT_EVENT_NOMINATION.getItem());
 
-						if(contractShipmentEvents.size() >0){
+						if (contractShipmentEvents.size() > 0) {
 							ContractShipmentEvent contractShipmentEvent = contractShipmentEvents.get(0);
-							if(contractShipmentEvent.getVessel()!=null){
+							if (contractShipmentEvent.getVessel() != null) {
 								if (!vesselSet.contains(contractShipmentEvent.getVessel().getName())) {
-								vessel.append(vesselSet.size() > 0 ? "/" : "")
-								.append(contractShipmentEvent.getVessel().getName());
-								
-								vesselSet.add(contractShipmentEvent.getVessel().getName());
+									vessel.append(vesselSet.size() > 0 ? "/" : "")
+											.append(contractShipmentEvent.getVessel().getName());
+
+									vesselSet.add(contractShipmentEvent.getVessel().getName());
 								}
 							}
 						}
 					}
 				}
-				if(resourceNo.length()>0)
+				if (resourceNo.length() > 0)
 					resourceRefNo = resourceNo.toString();
-				if(vessel.length()>0)
+				if (vessel.length() > 0)
 					vesselName = vessel.toString();
-				
-			}else if (costType.equals("BLTransfer")) {
+
+			} else if (costType.equals("BLTransfer")) {
 				Set<String> resourceNoSet = new HashSet<String>();
 				Set<String> vesselSet = new HashSet<String>();
 				Set<String> resourceNameSet = new HashSet<String>();
 				BLTransfer blTransfer = bLTransferService.findById(NumberUtils.parseInt(costId));
-				
+
 				// 编号为：合同编号+接收方
 				refNo = blTransfer.getContract().getContractId() + "/"
 						+ blTransfer.getContract().getCounterpartyId().getCompanyCode();
-				 List<BLTransferMapping> blTransferMapList = blTransferMappingService.findByBLTransferMapping(blTransfer);
-				for(BLTransferMapping blTransferMap:blTransferMapList){
-					if(blTransferMap.getLadingBillId() !=null){
-						Contractresource tmp = 
-								bLResourceMappingService.findByLadingbill(blTransferMap.getLadingBillId()).getContractResource().getCounterpartyResource();
-									
-							if (!resourceNoSet.contains(tmp.getResourceRef())) {
-								resourceNo.append(resourceNoSet.size() > 0 ? "/" : "")
-								.append(tmp.getResourceRef());
-								
-								resourceNoSet.add(tmp.getResourceRef());
-							}
-							
-							// 货种-LC
-							// 货种-LC
-							if (!resourceNameSet.contains(tmp.getCommodity().getShortName())) {
-								commidity.append(resourceNameSet.size() > 0 ? "/" : "")
-								.append(tmp.getCommodity().getShortName());				
-								resourceNameSet.add(tmp.getCommodity().getShortName());
-							}
-							// 船名-LC
-							// 船名-LC
-							List<ContractShipmentEvent> contractShipmentEvents = 
-									contractShipmentEventService.findByContractresourceAndEventId(tmp, ItemEnum.getInstance().CONTRACT_EVENT_NOMINATION.getItem());
+				List<BLTransferMapping> blTransferMapList = blTransferMappingService
+						.findByBLTransferMapping(blTransfer);
+				for (BLTransferMapping blTransferMap : blTransferMapList) {
+					if (blTransferMap.getLadingBillId() != null) {
+						Contractresource tmp = bLResourceMappingService
+								.findByLadingbill(blTransferMap.getLadingBillId()).getContractResource()
+								.getCounterpartyResource();
 
+						if (!resourceNoSet.contains(tmp.getResourceRef())) {
+							resourceNo.append(resourceNoSet.size() > 0 ? "/" : "").append(tmp.getResourceRef());
 
-							if(contractShipmentEvents.size() >0){
-								ContractShipmentEvent contractShipmentEvent = contractShipmentEvents.get(0);
-								if(contractShipmentEvent.getVessel()!=null){
-									if (!vesselSet.contains(contractShipmentEvent.getVessel().getName())) {
+							resourceNoSet.add(tmp.getResourceRef());
+						}
+
+						// 货种-LC
+						// 货种-LC
+						if (!resourceNameSet.contains(tmp.getCommodity().getShortName())) {
+							commidity.append(resourceNameSet.size() > 0 ? "/" : "")
+									.append(tmp.getCommodity().getShortName());
+							resourceNameSet.add(tmp.getCommodity().getShortName());
+						}
+						// 船名-LC
+						// 船名-LC
+						List<ContractShipmentEvent> contractShipmentEvents = contractShipmentEventService
+								.findByContractresourceAndEventId(tmp,
+										ItemEnum.getInstance().CONTRACT_EVENT_NOMINATION.getItem());
+
+						if (contractShipmentEvents.size() > 0) {
+							ContractShipmentEvent contractShipmentEvent = contractShipmentEvents.get(0);
+							if (contractShipmentEvent.getVessel() != null) {
+								if (!vesselSet.contains(contractShipmentEvent.getVessel().getName())) {
 									vessel.append(vesselSet.size() > 0 ? "/" : "")
-									.append(contractShipmentEvent.getVessel().getName());
-									
+											.append(contractShipmentEvent.getVessel().getName());
+
 									vesselSet.add(contractShipmentEvent.getVessel().getName());
-									}
 								}
 							}
 						}
+					}
 				}
-				if(resourceNo.length()>0)
+				if (resourceNo.length() > 0)
 					resourceRefNo = resourceNo.toString();
-				if(vessel.length()>0)
+				if (vessel.length() > 0)
 					vesselName = vessel.toString();
-				if(commidity.length()>0)
+				if (commidity.length() > 0)
 					commidityName = commidity.toString();
-			}else if (costType.equals("LongTermContract")) {
-				LongTermContract contract = longTermContractService.findById(NumberUtils.parseInt(costId));
-				if(contract!=null)
-					refNo = contract.getLtContractRef();
+			} else if (costType.equals("LongTermContract")) {
+				LongTermContract tmp = longTermContractService.findById(NumberUtils.parseInt(costId));
+				if (tmp != null) {
+					refNo = tmp.getLtContractRef();
+				}
 			}
 			
 			taskRespond.setTaskRef(refNo);

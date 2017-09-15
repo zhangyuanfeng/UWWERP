@@ -11,7 +11,6 @@ import com.bpt.entity.LetterofcreditHist;
 import com.bpt.service.LetterofcreditHistoryService;
 import com.constant.StringConstants;
 import com.vaadin.ui.TabSheet;
-import com.vaadin.ui.TabSheet.Tab;
 import com.vaadin.ui.VerticalLayout;
 import com.vaadin.ui.Window;
 
@@ -63,7 +62,7 @@ public class BrowseLCWindow extends Window {
 		for (int i = 0; i < letterofcreditHists.size() - 1; i++) {
 			LetterofcreditHist before = letterofcreditHists.get(i + 1);
 			LetterofcreditHist after = letterofcreditHists.get(i);
-			build(before, after, false, true, before.getAmendNo() +"["+ before.getVersion()+"]");
+			build(before, after, false, true, before.getAmendNo() + "[" + before.getVersion() + "]");
 		}
 
 		LetterofcreditHist original = letterofcreditHists.get(letterofcreditHists.size() - 1);

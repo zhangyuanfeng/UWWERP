@@ -6,6 +6,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 
 import com.bpt.entity.Contract;
+import com.bpt.ui.component.EntityInit;
 import com.bpt.ui.view.BaseView;
 import com.bpt.ui.view.physical.Contract.AttachmentBrowseCenter.BrowseCenterView;
 import com.bpt.ui.view.physical.Contract.Cost.ContractDetailCostView;
@@ -19,7 +20,6 @@ import com.bpt.ui.view.physical.Contract.Parameter.ContractDetailParameterView;
 import com.bpt.ui.view.physical.Contract.Payment.ContractPaymentView;
 import com.bpt.ui.view.physical.Contract.PriceCenter.ContractPriceCenterView;
 import com.bpt.ui.view.physical.Contract.log.ContractLogView;
-import com.bpt.ui.view.physical.Contract.log.LogView;
 import com.bpt.ui.view.physical.Contract.loi.LoiView;
 import com.bpt.ui.view.physical.Contract.process.ProcessView;
 import com.bpt.ui.view.physical.Contract.transfer.BLTransferView;
@@ -33,7 +33,7 @@ import com.vaadin.ui.TabSheet;
 @SuppressWarnings("serial")
 @UIScope
 @SpringView(name = ContractDetail.CONTRACT_DETAIL)
-public class ContractDetail extends TabSheet implements BaseView {
+public class ContractDetail extends TabSheet implements BaseView, EntityInit {
 
 	public final static String CONTRACT_DETAIL = "contractDetail";
 
@@ -124,7 +124,7 @@ public class ContractDetail extends TabSheet implements BaseView {
 					mainSheet.initDate(contractItem);
 				}
 				if (caption.equals("Parameter")) {
-					parameterSheet.initDate(contractItem,true);
+					parameterSheet.initDate(contractItem, true);
 				}
 				if (caption.equals("LC")) {
 					lcSheet.initDate(contractItem);
@@ -142,7 +142,7 @@ public class ContractDetail extends TabSheet implements BaseView {
 					contractInvoiceView.initDate(contractItem);
 				}
 				if (caption.equals("Price Center")) {
-					contractPriceCenterView.initDate(contractItem,true);
+					contractPriceCenterView.initDate(contractItem, true);
 				}
 				if (caption.equals("Attachment Center")) {
 					browseCenterView.initDate(contractItem);
@@ -342,6 +342,12 @@ public class ContractDetail extends TabSheet implements BaseView {
 
 	public void setContractDetailLandBillingView(ContractDetailLandBillingView contractDetailLandBillingView) {
 		this.contractDetailLandBillingView = contractDetailLandBillingView;
+	}
+
+	@Override
+	public void initData(Object object) {
+		initData((Contract) object);
+
 	}
 
 }

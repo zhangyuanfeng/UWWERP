@@ -5,15 +5,13 @@ import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
-import org.tepi.filtertable.paged.PagedFilterTable;
-
 import com.bpt.entity.ContractStatus;
 import com.bpt.entity.LongTermContract;
-import com.bpt.entity.User;
 import com.bpt.service.ContractStatusService;
 import com.bpt.service.LongTermContractSearchService;
 import com.bpt.service.LongTermContractService;
-import com.bpt.ui.component.MessageBox;
+import com.bpt.ui.component.ErpFilterGenerator;
+import com.bpt.ui.component.ErpPagedFilterTable;
 import com.bpt.ui.view.BaseView;
 import com.bpt.ui.view.ExtendedBaseView;
 import com.bpt.ui.view.physical.PhysicalView;
@@ -31,7 +29,6 @@ import com.vaadin.navigator.ViewChangeListener.ViewChangeEvent;
 import com.vaadin.server.FileDownloader;
 import com.vaadin.server.FontAwesome;
 import com.vaadin.server.StreamResource;
-import com.vaadin.server.VaadinSession;
 import com.vaadin.spring.annotation.SpringView;
 import com.vaadin.spring.annotation.UIScope;
 import com.vaadin.ui.Alignment;
@@ -39,9 +36,8 @@ import com.vaadin.ui.Button;
 import com.vaadin.ui.CssLayout;
 import com.vaadin.ui.CustomComponent;
 import com.vaadin.ui.CustomTable;
-import com.vaadin.ui.HorizontalLayout;
 import com.vaadin.ui.CustomTable.ColumnGenerator;
-import com.vaadin.ui.CustomTable.RowHeaderMode;
+import com.vaadin.ui.HorizontalLayout;
 import com.vaadin.ui.Label;
 import com.vaadin.ui.MenuBar;
 import com.vaadin.ui.MenuBar.Command;
@@ -67,7 +63,7 @@ public class LongTermContractView extends ExtendedBaseView{
 	private LongTermContractSearchService longTermContractSearchService;
 	private ContractStatusService contractStatusService;
 
-	private PagedFilterTable<IndexedContainer> table;
+	private ErpPagedFilterTable<IndexedContainer> table;
 	private TableExport tableExport;
 
 	private LongTermContractRequest longTermContractRequest = new LongTermContractRequest();
@@ -125,17 +121,20 @@ public class LongTermContractView extends ExtendedBaseView{
 		VerticalLayout mainLayout = new VerticalLayout();
 		mainLayout.setSpacing(true);
 
-		PagedFilterTable<IndexedContainer> pagedFilterTable = buildPagedFilterTable();
+		ErpPagedFilterTable<IndexedContainer> pagedFilterTable = buildPagedFilterTable();
 		mainLayout.addComponent(pagedFilterTable);
 		return mainLayout;
 	}
 
-	private PagedFilterTable<IndexedContainer> buildPagedFilterTable() {
-		table = new PagedFilterTable<IndexedContainer>();
+	@SuppressWarnings("unchecked")
+	private ErpPagedFilterTable<IndexedContainer> buildPagedFilterTable() {
+		table = context.getBean(ErpPagedFilterTable.class, "27a1a241-8976-11e7-8868-005056be5fdf");
 		table.setSizeFull();
 		table.setFilterBarVisible(true);
-		table.addStyleName("erp-table erp-table-striped");
-
+		// 可以继承来扩展
+		ErpFilterGenerator erpFilterGenerator = new ErpFilterGenerator();
+		erpFilterGenerator.setSelectFilterColumns("ltContractRef");
+		table.setFilterGenerator(erpFilterGenerator);
 		table.addItemClickListener(new ItemClickListener() {
 			@Override
 			public void itemClick(ItemClickEvent event) {
@@ -149,20 +148,7 @@ public class LongTermContractView extends ExtendedBaseView{
 			}
 		});
 
-		table.setSelectable(true);
-		table.setImmediate(true);
-		table.setMultiSelect(true);
-
-		table.setRowHeaderMode(RowHeaderMode.INDEX);
-		table.setColumnReorderingAllowed(true);
-		table.setColumnCollapsingAllowed(true);
-
-		List<LongTermContractResponse> responseList = longTermContractSearchService
-				.findLongTermContractBySql(longTermContractRequest);
-
 		container = new BeanItemContainer<LongTermContractResponse>(LongTermContractResponse.class);
-		container.addAll(responseList);
-
 		table.setContainerDataSource(container);
 
 		table.setColumnHeader("ltContractRef", StringConstants.LongTermContract_ref);
@@ -180,11 +166,30 @@ public class LongTermContractView extends ExtendedBaseView{
 		table.setColumnHeader("operatorUser", StringConstants.OPERATION_USER);
 		table.setColumnHeader("contractCreateDate", StringConstants.LongTermContract_Date);
 
+		table.addGeneratedColumn("ltContractRef", new ColumnGenerator() {
+			@Override
+			public Object generateCell(CustomTable source, Object itemId, Object columnId) {
+				LongTermContractResponse contractRespond = (LongTermContractResponse) itemId;
+				HorizontalLayout btnLayout = new HorizontalLayout();
+				Button btn = new Button(contractRespond.getLtContractRef());
+				btn.addStyleName("link erp-txt-blue");
+				btnLayout.addComponent(btn);
+				btn.addClickListener(e -> {
+					UI.getCurrent().getNavigator().navigateTo(LongTermContractDetail.LONGTERMCONTRACT_DETAIL);
+					LongTermContractDetail view = (LongTermContractDetail) UI.getCurrent().getNavigator()
+							.getCurrentView();
+					view.initData(longTermContractService.findById(contractRespond.getLongTermContractId()));
+				});
+
+				return btnLayout;
+			}
+		});
+
+		SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
 		table.addGeneratedColumn("contractCreateDate", new ColumnGenerator() {
 			@Override
 			public Object generateCell(CustomTable source, Object itemId, Object columnId) {
 				LongTermContractResponse contractRespond = (LongTermContractResponse) itemId;
-				SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
 				if (contractRespond.getContractCreateDate() == null)
 					return new Label();
 				else
@@ -219,24 +224,8 @@ public class LongTermContractView extends ExtendedBaseView{
 		table.setVisibleColumns("ltContractRef", "statusName", "counterparty", "brokerCompany", "regardAsCompany",
 				"counterpartyRef", "traderUser", "intBu", "quantity", "quantityUnit", "contractDate",
 				"contractExpiredDate", "operatorUser", "contractCreateDate");
-
+		
 		return table;
-	}
-
-	public MessageBox buildDeleteOfferMessageBox(LongTermContractResponse longTermContractResponse) {
-		// Offer删除提示框
-		MessageBox box = new MessageBox();
-		box.setBtnDeleteIcon();
-		box.setInfo("Are you sure you want to delete？");
-		box.setYesBtnEvent(e -> {
-			box.close();
-			// 删除
-			deleteLongTermContract(longTermContractResponse);
-		});
-		box.setNoBtnEvent(e -> {
-			box.close();
-		});
-		return box;
 	}
 
 	public void deleteLongTermContract(LongTermContractResponse longTermContractResponse) {
@@ -288,7 +277,8 @@ public class LongTermContractView extends ExtendedBaseView{
 		mainLayout.addComponent(status);
 		List<ContractStatus> contractStatusList = contractStatusService.findStatusName("Long Term");
 		for (ContractStatus contractStatus : contractStatusList) {
-			status.addItem(contractStatus.getStatusName(), new SearchCommand(contractStatus)).setCheckable(true);
+			status.addItem(contractStatus.getStatusName().replace("Long Term", "").trim(),
+					new SearchCommand(contractStatus)).setCheckable(true);
 		}
 
 		// 按钮
@@ -327,19 +317,37 @@ public class LongTermContractView extends ExtendedBaseView{
 				longTermContractRequest.setStatus(contractStatus);
 			}
 
-			updateData();
+			refresh();
 		}
 
 	}
 
-	private void updateData() {
-		container.removeAllItems();
-		container.addAll(longTermContractSearchService.findLongTermContractBySql(longTermContractRequest));
+	public void updateData(ContractStatus contractStatus) {
+		// 将被选中的菜单
+		MenuItem selectedItem = null;
+		List<MenuItem> items = status.getItems();
+		// 遍历菜单，设置默认状态，找出要被选择的菜单
+		for (MenuItem item : items) {
+			if (item.getText().equals(contractStatus.getStatusName().replace("Long Term", "").trim())) {
+				selectedItem = item;
+			}
+			item.setChecked(false);
+		}
+
+		if (contractStatus == null || contractStatus.getId().equals(longTermContractRequest.getStatus().getId())) {
+			selectedItem.setChecked(false);
+			longTermContractRequest.setStatus(null);
+		} else {
+			selectedItem.setChecked(true);
+			longTermContractRequest.setStatus(contractStatus);
+		}
+
+		refresh();
 	}
 
 	public void search(LongTermContractRequest longTermContractRequest) {
 		this.longTermContractRequest = longTermContractRequest;
-		updateData();
+		refresh();
 	}
 
 	@Override

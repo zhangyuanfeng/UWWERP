@@ -9,6 +9,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
 
+import com.bpt.ui.component.ConfirmButton;
 import com.constant.StringConstants;
 import com.vaadin.ui.Alignment;
 import com.vaadin.ui.Button;
@@ -26,7 +27,7 @@ public class RejectedOperation extends CustomComponent {
 	private TaskService taskService;
 	private TextField memoTextField;
 	private Button agreeBtn;
-	private Button rejectBtn;
+	private ConfirmButton rejectBtn;
 	private Task task;
 
 	public RejectedOperation(Task task) {
@@ -80,7 +81,7 @@ public class RejectedOperation extends CustomComponent {
 		agreeBtn.setWidth("100%");
 		btnLayout.addComponent(agreeBtn);
 
-		rejectBtn = new Button("Cancle");
+		rejectBtn = new ConfirmButton("Cancle", StringConstants.CONFIRM_CANCEL);
 		rejectBtn.setWidth("100%");
 		btnLayout.addComponent(rejectBtn);
 	}

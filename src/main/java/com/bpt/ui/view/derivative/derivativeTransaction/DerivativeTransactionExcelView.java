@@ -54,14 +54,14 @@ import com.vaadin.ui.VerticalLayout;
 @SpringView(name = DerivativeTransactionExcelView.DERIVATIVE_TRANSACTION_EXCEL_VIEW)
 public class DerivativeTransactionExcelView extends CustomComponent implements BaseView {
 	public final static String DERIVATIVE_TRANSACTION_EXCEL_VIEW = "derivativeTransactionExcelView";
-	
+
 	private ApplicationContext context;
-	
+
 	@Autowired
 	private DerivativeTransactionService derivativeTransactionService;
 	@Autowired
 	private DerivativeAccountService derivativeAccountService;
-	
+
 	private List<DerivativeTransaction> derivativeTransactionList;
 	private final Logger logger = LoggerFactory.getLogger(DerivativeTransactionExcelView.class);
 
@@ -71,13 +71,13 @@ public class DerivativeTransactionExcelView extends CustomComponent implements B
 	private TextField tradeCostValue;
 	private TextField depositAmountValue;
 	private Button save;
-	
+
 	public DerivativeTransactionExcelView(@Autowired ApplicationContext context) {
 		this.context = context;
-		
+
 		derivativeTransactionService = context.getBean(DerivativeTransactionService.class);
 		derivativeAccountService = context.getBean(DerivativeAccountService.class);
-		
+
 		init();
 	}
 
@@ -100,13 +100,13 @@ public class DerivativeTransactionExcelView extends CustomComponent implements B
 		contentLayout.setSizeFull();
 		mainLayout.addComponent(contentLayout);
 		mainLayout.setExpandRatio(contentLayout, 1f);
-		
+
 		// 数据表
 		Table table = buildTable();
 		table.setSizeFull();
 		contentLayout.addComponent(table);
 		contentLayout.setExpandRatio(table, 1f);
-		
+
 		GridLayout gridLayout = buildGridLayout();
 		contentLayout.addComponent(gridLayout);
 
@@ -116,17 +116,16 @@ public class DerivativeTransactionExcelView extends CustomComponent implements B
 
 		setSizeFull();
 		setCompositionRoot(mainLayout);
-		
+
 		initEvent();
 	}
-	
 
 	private Table buildTable() {
 
 		table = new Table();
 		table.addStyleName("erp-table erp-table-striped erp-table-hover");
-		
-        // 加入基础字段的列标题
+
+		// 加入基础字段的列标题
 		table.setColumnHeader("productCode", "Product Code");
 		table.setColumnHeader("tradeType", "Trading Type");
 		table.setColumnHeader("positionType", "Position Type");
@@ -134,7 +133,7 @@ public class DerivativeTransactionExcelView extends CustomComponent implements B
 		table.setColumnHeader("price", "Trading Price");
 		table.setColumnHeader("formatTime", "Trading Time");
 		table.setColumnHeader("result", "Analysis Result");
-		
+
 		table.addContainerProperty("productCode", Label.class, null);
 		table.addContainerProperty("positionType", Label.class, null);
 		table.addContainerProperty("tradeType", Label.class, null);
@@ -142,9 +141,9 @@ public class DerivativeTransactionExcelView extends CustomComponent implements B
 		table.addContainerProperty("price", Label.class, null);
 		table.addContainerProperty("formatTime", Label.class, null);
 		table.addContainerProperty("result", Label.class, null);
-		
-		table.setVisibleColumns("productCode","tradeType", "positionType", "lot", "price", "formatTime", "result");
-		
+
+		table.setVisibleColumns("productCode", "tradeType", "positionType", "lot", "price", "formatTime", "result");
+
 		return table;
 	}
 
@@ -153,50 +152,48 @@ public class DerivativeTransactionExcelView extends CustomComponent implements B
 		amountGrid.addStyleName("erp-form");
 		amountGrid.setWidth("100%");
 		amountGrid.setSpacing(true);
-		
+
 		BeanItemContainer<DerivativeAccount> accountContainer = new BeanItemContainer<>(DerivativeAccount.class);
 		accountContainer.removeAllItems();
-		
+
 		accountContainer.addAll(derivativeAccountService.findAll());
-		
+
 		Label tradeDateLabel = new Label(StringConstants.Trade_Date);
 		tradeDateLabel.addStyleName("erp-form-label");
-		
+
 		tradeDateValue = new DateField();
 		tradeDateValue.setRequired(true);
 		tradeDateValue.setRequiredError(StringConstants.Trade_Date + " can not be null.");
 		tradeDateValue.setDateFormat("yyyy-MM-dd");
-		
+
 		Label accountLabel = new Label(StringConstants.ACCOUNT);
 		accountLabel.addStyleName("erp-form-label");
-		
+
 		accountValue = new ComboBox();
 		accountValue.setContainerDataSource(accountContainer);
 		accountValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
 		accountValue.setItemCaptionPropertyId("accountName");
 		accountValue.setRequired(true);
 		accountValue.setRequiredError(StringConstants.ACCOUNT + " can not be null.");
-		
+
 		Label tradeCostLabel = new Label(StringConstants.Trade_Cost);
 		tradeCostLabel.addStyleName("erp-form-label");
-		
+
 		tradeCostValue = new TextField();
 		tradeCostValue.setRequired(true);
 		tradeCostValue.setRequiredError(StringConstants.Trade_Cost + " can not be null.");
-		tradeCostValue.addValidator(
-				new RegexpValidator("^\\d{1,10}(.\\d{0,2})?$",
+		tradeCostValue.addValidator(new RegexpValidator("^\\d{1,10}(.\\d{0,2})?$",
 				"The " + StringConstants.Trade_Cost + " is a BigDecimal and has 1-2 decimal places."));
-		
+
 		Label depositAmountLabel = new Label(StringConstants.Deposit_Amount);
 		depositAmountLabel.addStyleName("erp-form-label");
-		
+
 		depositAmountValue = new TextField();
 		depositAmountValue.setRequired(true);
 		depositAmountValue.setRequiredError(StringConstants.Deposit_Amount + " can not be null.");
-		depositAmountValue.addValidator(
-				new RegexpValidator("^\\d{1,10}(.\\d{0,2})?$",
+		depositAmountValue.addValidator(new RegexpValidator("^\\d{1,10}(.\\d{0,2})?$",
 				"The " + StringConstants.Deposit_Amount + " is a BigDecimal and has 1-2 decimal places."));
-		
+
 		amountGrid.addComponent(tradeDateLabel, 0, 0);
 		amountGrid.addComponent(tradeDateValue, 1, 0);
 		amountGrid.addComponent(accountLabel, 2, 0);
@@ -205,58 +202,58 @@ public class DerivativeTransactionExcelView extends CustomComponent implements B
 		amountGrid.addComponent(tradeCostValue, 5, 0);
 		amountGrid.addComponent(depositAmountLabel, 6, 0);
 		amountGrid.addComponent(depositAmountValue, 7, 0);
-		
+
 		return amountGrid;
 	}
-	
+
 	private CssLayout buildOperation() {
 		CssLayout mainLayout = new CssLayout();
 		mainLayout.addStyleName("erp-transactionExcel-upload");
 
 		mainLayout.removeAllComponents();
-		
+
 		Label label = new Label("Excel文件上传:");
 		label.setStyleName("erp-texcel-upload-caption");
 		mainLayout.addComponent(label);
-		
+
 		FtpFileReceiver receiver = new FtpFileReceiver();
 		Upload upload = new Upload(null, receiver);
 		upload.setStyleName("upload-button-hide");
 		mainLayout.addComponent(upload);
-		
+
 		Button uploadBtn = new Button("开始上传");
 		uploadBtn.addStyleName("erp-btn erp-warning erp-btn-xs");
 		mainLayout.addComponent(uploadBtn);
-		
+
 		upload.addSucceededListener(new SucceededListener() {
 
 			@Override
 			public void uploadSucceeded(SucceededEvent event) {
-				System.out.println("SucceededEvent");
+				logger.debug("SucceededEvent");
 				DerivativeTransactionExcelHandler handler = context.getBean(DerivativeTransactionExcelHandler.class);
 				try {
 					List<DerivativeTransaction> list = handler.decodeExcelFile(receiver);
-					
+
 					if (!ObjectUtils.isEmpty(list)) {
 						derivativeTransactionList = new ArrayList<>();
 						derivativeTransactionList.clear();
-						
+
 						table.removeAllItems();
-						
+
 						int j = 0;
-						for(DerivativeTransaction tmp : list){
+						for (DerivativeTransaction tmp : list) {
 							Label productCode = new Label();
 							if (tmp.getProduct() != null)
 								productCode.setValue(tmp.getProduct().getProductCode());
-							
+
 							Label tradeType = new Label();
 							if (tmp.getTradeType() != null)
 								tradeType.setValue(getNameCN(tmp.getTradeType().getName()));
-							
+
 							Label positionType = new Label();
 							if (tmp.getPositionType() != null)
 								positionType.setValue(getNameCN(tmp.getPositionType().getName()));
-							
+
 							Label lot = new Label(tmp.getLot() == null ? "" : tmp.getLot().toString());
 							Label price = new Label(NumberUtils.toString(tmp.getPrice(), 2));
 							Label formatTime = new Label(tmp.getFormatTime());
@@ -270,15 +267,15 @@ public class DerivativeTransactionExcelView extends CustomComponent implements B
 							linesTypical[4] = price;
 							linesTypical[5] = formatTime;
 							linesTypical[6] = result;
-							
-				    		table.addItem(linesTypical , new Integer(j));
-				    		
-				    		j++;
-				    		
-				    		if (StringUtils.isTrimEmpty(tmp.getResult()))
-				    			derivativeTransactionList.add(tmp);
+
+							table.addItem(linesTypical, new Integer(j));
+
+							j++;
+
+							if (StringUtils.isTrimEmpty(tmp.getResult()))
+								derivativeTransactionList.add(tmp);
 						}
-						
+
 						save.setEnabled(true);
 					}
 				} catch (Exception e) {
@@ -286,27 +283,27 @@ public class DerivativeTransactionExcelView extends CustomComponent implements B
 				}
 			}
 		});
-		
+
 		upload.addFinishedListener(new FinishedListener() {
 
 			@Override
 			public void uploadFinished(FinishedEvent event) {
 				logger.debug("FinishedEvent");
-				
+
 				uploadBtn.setEnabled(true);
 			}
 		});
-		
+
 		uploadBtn.addClickListener(e -> {
 			uploadBtn.setEnabled(false);
-			
+
 			upload.submitUpload();
 		});
 
 		save = new Button("提交");
 		save.addStyleName("erp-btn erp-danger erp-btn-xs");
 		mainLayout.addComponent(save);
-		
+
 		save.setEnabled(false);
 
 		return mainLayout;
@@ -314,27 +311,27 @@ public class DerivativeTransactionExcelView extends CustomComponent implements B
 
 	private String getNameCN(String criteria) {
 		Map<String, String> map = new HashMap<>();
-		
+
 		map.put(ItemEnum.getInstance().DERIVATIVE_TRADING_TYPE_BUY.getName(), "买入");
 		map.put(ItemEnum.getInstance().DERIVATIVE_TRADING_TYPE_SELL.getName(), "卖出");
-		
+
 		map.put(ItemEnum.getInstance().DERIVATIVE_POSITION_TYPE_OPEN.getName(), "开仓");
 		map.put(ItemEnum.getInstance().DERIVATIVE_POSITION_TYPE_CLOSE.getName(), "平仓");
-		
+
 		return map.get(criteria);
 	}
-	
+
 	private VerticalLayout buildTitle() {
 		VerticalLayout mainLayout = new VerticalLayout();
 
 		CssLayout titleLayout = new CssLayout();
 		titleLayout.addStyleName("erp-page-header");
 		mainLayout.addComponent(titleLayout);
-		
+
 		Label titleLabel = new Label("每日期货交易明细导入");
 		titleLabel.addStyleName("erp-ph-title");
 		titleLayout.addComponent(titleLabel);
-		
+
 		// Excel下载模板
 		CssLayout templateDownload = new CssLayout();
 		templateDownload.addStyleName("erp-ph-controls");
@@ -344,8 +341,9 @@ public class DerivativeTransactionExcelView extends CustomComponent implements B
 		templateDownload.addComponent(downloadButton);
 		downloadButton.addStyleName("crm-btn crm-primary");
 		downloadButton.setDescription("模板下载");
-		
-		DownloaderUtil fileDownloader = new DownloaderUtil(context, "/ERP/Template/Derivative_Transaction.xlsx", "Derivative_Transaction.xlsx");
+
+		DownloaderUtil fileDownloader = new DownloaderUtil(context, "/ERP/Template/Derivative_Transaction.xlsx",
+				"Derivative_Transaction.xlsx");
 		fileDownloader.extend(downloadButton);
 
 		return mainLayout;
@@ -355,12 +353,12 @@ public class DerivativeTransactionExcelView extends CustomComponent implements B
 		tradeDateValue.addValueChangeListener(e -> {
 			try {
 				tradeDateValue.validate();
-				
+
 				save.setEnabled(true);
 			} catch (InvalidValueException invalidValueException) {
 				NotificationUtil.show(invalidValueException.getMessage());
 				tradeDateValue.setValidationVisible(true);
-				
+
 				save.setEnabled(false);
 			}
 		});
@@ -368,12 +366,12 @@ public class DerivativeTransactionExcelView extends CustomComponent implements B
 		accountValue.addValueChangeListener(e -> {
 			try {
 				accountValue.validate();
-				
+
 				save.setEnabled(true);
 			} catch (InvalidValueException invalidValueException) {
 				NotificationUtil.show(invalidValueException.getMessage());
 				accountValue.setValidationVisible(true);
-				
+
 				save.setEnabled(false);
 			}
 		});
@@ -381,12 +379,12 @@ public class DerivativeTransactionExcelView extends CustomComponent implements B
 		tradeCostValue.addValueChangeListener(e -> {
 			try {
 				tradeCostValue.validate();
-				
+
 				save.setEnabled(true);
 			} catch (InvalidValueException invalidValueException) {
 				NotificationUtil.show(invalidValueException.getMessage());
 				tradeCostValue.setValidationVisible(true);
-				
+
 				save.setEnabled(false);
 			}
 		});
@@ -394,29 +392,29 @@ public class DerivativeTransactionExcelView extends CustomComponent implements B
 		depositAmountValue.addValueChangeListener(e -> {
 			try {
 				depositAmountValue.validate();
-				
+
 				save.setEnabled(true);
 			} catch (InvalidValueException invalidValueException) {
 				NotificationUtil.show(invalidValueException.getMessage());
 				depositAmountValue.setValidationVisible(true);
-				
+
 				save.setEnabled(false);
 			}
 		});
-		
+
 		save.addClickListener(e -> {
 			save.setEnabled(false);
-			
+
 			if (ObjectUtils.isEmpty(derivativeTransactionList)) {
 				NotificationUtil.error("列表为空,数据导入失败！");
-				
+
 				if (derivativeTransactionList != null && derivativeTransactionList.size() == 0) {
 					NotificationUtil.error("列表数据不全,数据导入失败！");
 				}
-				
-				return ;
+
+				return;
 			}
-			
+
 			try {
 				tradeDateValue.validate();
 				accountValue.validate();
@@ -428,28 +426,28 @@ public class DerivativeTransactionExcelView extends CustomComponent implements B
 				accountValue.setValidationVisible(true);
 				tradeCostValue.setValidationVisible(true);
 				depositAmountValue.setValidationVisible(true);
-				
+
 				save.setEnabled(true);
 				return;
 			}
-			
+
 			DerivativeBalance derivativeBalance = new DerivativeBalance();
-			
+
 			derivativeBalance.setTradeDate(tradeDateValue.getValue());
 			derivativeBalance.setAccount((DerivativeAccount) accountValue.getValue());
 			derivativeBalance.setDepositAmount(NumberUtils.toBigDecimal(depositAmountValue.getValue()));
 			derivativeBalance.setTradeCost(NumberUtils.toBigDecimal(tradeCostValue.getValue()));
-			
-			try{
+
+			try {
 				derivativeTransactionService.save(derivativeBalance, derivativeTransactionList);
 				NotificationUtil.success("数据导入成功！");
-			}catch (Exception er) {
+			} catch (Exception er) {
 				NotificationUtil.error("数据导入失败！");
 				er.printStackTrace();
 			}
 		});
 	}
-	
+
 	@Override
 	public void enter(ViewChangeEvent event) {
 

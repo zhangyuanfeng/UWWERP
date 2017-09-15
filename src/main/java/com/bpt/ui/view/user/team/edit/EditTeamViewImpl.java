@@ -7,6 +7,7 @@ import org.springframework.context.ApplicationContext;
 import com.bpt.entity.Company;
 import com.bpt.entity.CompanyDepartment;
 import com.bpt.entity.CompanyTeam;
+import com.bpt.ui.component.ConfirmButton;
 import com.bpt.ui.component.ERPPanel;
 import com.bpt.ui.view.BaseView;
 import com.bpt.ui.view.user.team.query.QueryTeamView;
@@ -48,7 +49,7 @@ public class EditTeamViewImpl extends CustomComponent implements BaseView, EditT
 	private TextField name;
 	private Button submit;
 	private Button back;
-	private Button delete;
+	private ConfirmButton delete;
 
 	public EditTeamViewImpl(@Autowired ApplicationContext context) {
 		presenter = context.getBean(EditTeamPresenter.class, this);
@@ -77,7 +78,7 @@ public class EditTeamViewImpl extends CustomComponent implements BaseView, EditT
 		back.addStyleName("erp-btn erp-secondary");
 		panel.addHeaderComponents(back);
 		
-		delete = new Button(StringConstants.DELETE);
+		delete = new ConfirmButton(StringConstants.DELETE, StringConstants.CONFIRM_DELETE);
 //		operation.addComponent(delete);
 //		operation.setComponentAlignment(delete, Alignment.MIDDLE_RIGHT);
 		

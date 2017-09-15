@@ -2,27 +2,24 @@ package com.bpt.ui.view.report.SettlementExport;
 
 import java.math.BigDecimal;
 import java.util.Date;
-import java.sql.Timestamp;
 import java.text.SimpleDateFormat;
-import java.util.ArrayList;
-import java.util.Iterator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Map.Entry;
 
 import javax.annotation.PostConstruct;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 import org.tepi.filtertable.paged.PagedFilterControlConfig;
-import org.tepi.filtertable.paged.PagedFilterTable;
-
 import com.bpt.service.ReportService;
+import com.bpt.ui.component.ErpIndexedContainer;
+import com.bpt.ui.component.ErpPagedFilterTable;
 import com.bpt.ui.view.BaseView;
 import com.bpt.ui.view.report.ReportView;
 import com.bpt.ui.view.report.export.TableExport;
 import com.constant.StringConstants;
-import com.vaadin.data.Container;
 import com.vaadin.data.util.IndexedContainer;
 import com.vaadin.navigator.ViewChangeListener.ViewChangeEvent;
 import com.vaadin.server.FileDownloader;
@@ -37,7 +34,6 @@ import com.vaadin.ui.CustomComponent;
 import com.vaadin.ui.CustomTable;
 import com.vaadin.ui.HorizontalLayout;
 import com.vaadin.ui.VerticalLayout;
-import com.vaadin.ui.CustomTable.RowHeaderMode;
 import com.vaadin.ui.CustomTable.ColumnGenerator;
 
 @UIScope
@@ -54,7 +50,7 @@ public class SettlementExportView extends CustomComponent implements BaseView {
 	@Autowired
 	private ApplicationContext context;
 
-	private PagedFilterTable<IndexedContainer> pagedFilterTable;
+	private ErpPagedFilterTable<IndexedContainer> pagedFilterTable;
 
 	/**
 	 * 列名
@@ -64,20 +60,15 @@ public class SettlementExportView extends CustomComponent implements BaseView {
 	/**
 	 * 英文标题集合
 	 */
-	private Map<String, Object> headerEndatas = new LinkedHashMap<String, Object>();
-	
+	private Map<String, String> headerEndatas = new LinkedHashMap<String, String>();
+
 	/**
 	 * 数据集合
 	 */
 	private List<Map<String, Object>> datas = null;
 
 	private TableExport tableExport;
-	/**
-	 * 给过滤器传参
-	 */
-	private List<String> filterItems = new ArrayList<String>();
-	
-	private IndexedContainer cont;
+
 
 	@PostConstruct
 	public void OperationView() {
@@ -125,7 +116,7 @@ public class SettlementExportView extends CustomComponent implements BaseView {
 		tabsMap.put("Cost_Invoice", String.class.getName());
 		tabsMap.put("Uninvoiced_Cost", BigDecimal.class.getName());
 		tabsMap.put("Cost_Item", String.class.getName());
-		
+
 		headerEndatas.put("Crt_No.", "Crt No.");
 		headerEndatas.put("Res_No.", "Res No.");
 		headerEndatas.put("Crt_Party", "Crt Party");
@@ -166,7 +157,8 @@ public class SettlementExportView extends CustomComponent implements BaseView {
 		tableExport = context.getBean(TableExport.class);
 		tableExport.initData("Resource Report", pagedFilterTable);
 
-		FileDownloader xlsxDownloader = new FileDownloader(new StreamResource(tableExport, "Settlement Report-Export.xlsx"));
+		FileDownloader xlsxDownloader = new FileDownloader(
+				new StreamResource(tableExport, "Settlement Report-Export.xlsx"));
 		xlsxDownloader.extend(export);
 
 		pagedFilterTable.addValueChangeListener(e -> {
@@ -180,117 +172,52 @@ public class SettlementExportView extends CustomComponent implements BaseView {
 			tableExport.clear();
 			tableExport.initData("Resource Report", pagedFilterTable);
 
-			FileDownloader downloader = new FileDownloader(new StreamResource(tableExport, "Settlement Report-Export.xlsx"));
+			FileDownloader downloader = new FileDownloader(
+					new StreamResource(tableExport, "Settlement Report-Export.xlsx"));
 			downloader.extend(exportBT);
 		});
 
 		return ActionLayout;
 	}
 
-	private PagedFilterTable<IndexedContainer> buildPagedFilterTable() {
-		PagedFilterTable<IndexedContainer> filterTable = new PagedFilterTable<IndexedContainer>();
-		Container con = buildContainer();
+	@SuppressWarnings({ "unchecked", "serial" })
+	private ErpPagedFilterTable<IndexedContainer> buildPagedFilterTable() {
+		ErpPagedFilterTable<IndexedContainer> filterTable = context.getBean(ErpPagedFilterTable.class,
+				"9c0765b4-8978-11e7-8868-005056be5fdf");
 		filterTable.setSizeFull();
-		filterTable.addStyleName("erp-table erp-table-striped");
-		SettlementExportFilterGenerator rfg = new SettlementExportFilterGenerator();
-		rfg.setFilterItems(filterItems);
-		filterTable.setFilterGenerator(rfg);
 
+		SettlementExportFilterGenerator settlementExportFilterGenerator = new SettlementExportFilterGenerator();
+		settlementExportFilterGenerator.setSelectFilterColumns("Crt_No.", "Res_No.");
+		filterTable.setFilterGenerator(settlementExportFilterGenerator);
 		filterTable.setFilterBarVisible(true);
 
-		filterTable.setSelectable(true);
-		filterTable.setImmediate(true);
-		filterTable.setMultiSelect(true);
-
-		filterTable.setRowHeaderMode(RowHeaderMode.INDEX);
-		filterTable.setColumnReorderingAllowed(true);
-		filterTable.setColumnCollapsingAllowed(true);
-
-		filterTable.setContainerDataSource(con);
-				
-		Iterator<?> iter = tabsMap.entrySet().iterator();
-		while (iter.hasNext()) {
-			Map.Entry entry = (Map.Entry) iter.next();
-			Object key = entry.getKey();
-			Object val = entry.getValue();
-			
-			if(headerEndatas.get(key.toString())!=null)
-				filterTable.setColumnHeader(key.toString(), headerEndatas.get(key.toString()).toString());
-
+		for(Entry<String, String> entry:  headerEndatas.entrySet()){
+			filterTable.setColumnHeader(entry.getKey(), entry.getValue());
 		}
-		//格式化ISSUE_DATE日期
+		
+		ErpIndexedContainer container = new ErpIndexedContainer(tabsMap);
+		filterTable.setContainerDataSource(container);
+		
+		// 格式化ISSUE_DATE日期
 		SimpleDateFormat formatter = new SimpleDateFormat("yyyy-MM-dd");
 		filterTable.addGeneratedColumn("BL_Date", new ColumnGenerator() {
 			@Override
 			public Object generateCell(CustomTable source, Object itemId, Object columnId) {
-				
-				Object d=cont.getContainerProperty(itemId, columnId).getValue();
-				if(d!=null){
+
+				Object d = container.getContainerProperty(itemId, columnId).getValue();
+				if (d != null) {
 					Date elementData = (Date) d;
 					return formatter.format(elementData);
-				}else{
+				} else {
 					return "";
 				}
 			}
 		});
 		
+		container.addAll(datas);
 		return filterTable;
 	}
 
-	/**
-	 * 处理页面数据部分
-	 * 
-	 * @return
-	 */
-	@SuppressWarnings("unchecked")
-	private Container buildContainer() {
-		cont = new IndexedContainer();
-		// 列名List
-		List<String> tabs = new ArrayList<String>();
-		// 处理列名Map
-		Iterator<?> iter = tabsMap.entrySet().iterator();
-		while (iter.hasNext()) {
-			Map.Entry entry = (Map.Entry) iter.next();
-			Object key = entry.getKey();
-			Object val = entry.getValue();
-			// 给列名赋值
-			try {
-				cont.addContainerProperty(key.toString(), Class.forName(val.toString()), null);
-			} catch (ClassNotFoundException e) {
-				e.printStackTrace();
-			}
-			tabs.add(key.toString());
-		}
-		List<Object> tempMap=new ArrayList<Object>();
-		if (datas != null && datas.size() > 0) {
-			int i = 0;
-			for (Map<String, Object> dMap : datas) {
-				cont.addItem(i);
-				if (tabs != null && tabs.size() > 0) {
-					for (String cp : tabs) {
-						if (dMap.get(cp) != null) {
-							if (dMap.get(cp) instanceof Long || dMap.get(cp) instanceof Double
-									|| dMap.get(cp) instanceof BigDecimal) {
-								cont.getContainerProperty(i, cp).setValue(new BigDecimal(dMap.get(cp).toString()));
-							} else if (dMap.get(cp) instanceof Timestamp) {
-								java.sql.Date d = new java.sql.Date(((Timestamp) dMap.get(cp)).getTime());
-								cont.getContainerProperty(i, cp).setValue(d);
-							} else if (dMap.get(cp) instanceof Date) {
-								cont.getContainerProperty(i, cp).setValue(dMap.get(cp));
-							} else {
-								cont.getContainerProperty(i, cp).setValue(dMap.get(cp).toString());
-							}
-							if("Res_No.".equals(cp)){
-								this.filterItems.add(dMap.get(cp).toString());
-							}
-						}
-					}
-				}
-				i++;
-			}
-		}
-		return cont;
-	}
 
 	@Override
 	public void enter(ViewChangeEvent event) {

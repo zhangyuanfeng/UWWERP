@@ -5,16 +5,15 @@ import java.util.List;
 import javax.annotation.PostConstruct;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.ApplicationContext;
 import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
-import org.tepi.filtertable.paged.PagedFilterTable;
-
 import com.bpt.service.CreditUsageService;
+import com.bpt.ui.component.ErpPagedFilterTable;
 import com.constant.StringConstants;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.data.util.IndexedContainer;
 import com.vaadin.ui.CustomComponent;
-import com.vaadin.ui.CustomTable.RowHeaderMode;
 import com.vaadin.ui.VerticalLayout;
 
 @SuppressWarnings("serial")
@@ -24,6 +23,8 @@ public class CreditUsageList extends CustomComponent {
 
 	@Autowired
 	private CreditUsageService creditUsageService;
+	@Autowired
+	private ApplicationContext context;
 
 	private BeanItemContainer<CreditUsageResponse> container;
 
@@ -49,25 +50,18 @@ public class CreditUsageList extends CustomComponent {
 		setCompositionRoot(mainLayout);
 
 		// 表格
-		PagedFilterTable<IndexedContainer> table = buildPagedFilterTable();
+		ErpPagedFilterTable<IndexedContainer> table = buildPagedFilterTable();
 		mainLayout.addComponent(table);
 		mainLayout.setExpandRatio(table, 1.0f);
 
 	}
 
-	private PagedFilterTable<IndexedContainer> buildPagedFilterTable() {
-		PagedFilterTable<IndexedContainer> table = new PagedFilterTable<IndexedContainer>();
+	@SuppressWarnings("unchecked")
+	private ErpPagedFilterTable<IndexedContainer> buildPagedFilterTable() {
+		ErpPagedFilterTable<IndexedContainer> table = context.getBean(ErpPagedFilterTable.class, "34632693-896b-11e7-8868-005056be5fdf");
 		table.setSizeFull();
 		table.setFilterBarVisible(true);
-		table.addStyleName("erp-table erp-table-striped");
-
-		table.setSelectable(true);
-		table.setImmediate(true);
-		table.setMultiSelect(true);
-
-		table.setRowHeaderMode(RowHeaderMode.INDEX);
-		table.setColumnReorderingAllowed(true);
-		table.setColumnCollapsingAllowed(true);
+		
 		
 		container = new BeanItemContainer<>(CreditUsageResponse.class);
 		table.setContainerDataSource(container);

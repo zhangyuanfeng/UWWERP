@@ -9,9 +9,6 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.RowMapper;
 import org.springframework.stereotype.Service;
 
-import com.bpt.entity.User;
-import com.vaadin.server.VaadinSession;
-
 @Service
 public class ContractRequest {
 
@@ -118,7 +115,6 @@ public class ContractRequest {
 
 		sql = sql + " order by c.update_time desc ";
 		RowMapper<ContractRespond> rm = new BeanPropertyRowMapper<ContractRespond>(ContractRespond.class);
-		System.out.println(sql);
 		return query.query(sql, rm);
 
 	}

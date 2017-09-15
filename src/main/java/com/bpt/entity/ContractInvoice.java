@@ -89,6 +89,9 @@ public class ContractInvoice implements Serializable, BaseEntity {
 	@ManyToOne(fetch = FetchType.EAGER)
 	@JoinColumn(name = "Payment_Role")
 	private Item paymentRole;
+	
+	@Column(name = "no_need_fd")
+	private Integer noNeedFd;
 
 	private BigDecimal percentage;
 
@@ -237,6 +240,15 @@ public class ContractInvoice implements Serializable, BaseEntity {
 
 	public void setPercentage(BigDecimal percentage) {
 		this.percentage = percentage;
+	}
+
+	
+	public Integer getNoNeedFd() {
+		return noNeedFd;
+	}
+
+	public void setNoNeedFd(Integer noNeedFd) {
+		this.noNeedFd = noNeedFd;
 	}
 
 	@Override

@@ -5,6 +5,9 @@ import java.util.StringJoiner;
 import java.util.Vector;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.jdbc.core.BeanPropertyRowMapper;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.jdbc.core.RowMapper;
 import org.springframework.stereotype.Service;
 
 import com.bpt.entity.ArrivalNotice;
@@ -23,23 +26,26 @@ import com.vaadin.ui.Label;
 public class ArrivalNoticeService {
 
 	@Autowired
-	private ArrivalNoticeRepository  arrivalNoticeRepository;
+	private ArrivalNoticeRepository arrivalNoticeRepository;
 	@Autowired
 	private LCResourceRepository lcResourceRepository;
 	@Autowired
 	private UserMemeberRepository userMemberRepository;
 	
-	public ArrivalNotice save(ArrivalNotice arrivalNotice){
+	@Autowired
+	private JdbcTemplate jdbcTemplate;
+
+	public ArrivalNotice save(ArrivalNotice arrivalNotice) {
 		return arrivalNoticeRepository.save(arrivalNotice);
-		
+
 	}
-	
-	public ArrivalNotice findById(Integer id){
+
+	public ArrivalNotice findById(Integer id) {
 		return arrivalNoticeRepository.findById(id);
-		
+
 	}
-	
-	public List<ArrivalNotice> findAll(){
+
+	public List<ArrivalNotice> findAll() {
 		return (List<ArrivalNotice>) arrivalNoticeRepository.findAll();
 	}
 	
@@ -69,23 +75,24 @@ public class ArrivalNoticeService {
 				}
 				response.setContractRef(item.getContractId().getContractId());
 			}
+			
 			if(item.getLcId()!=null){
-				response.setLcRef(item.getLcId().getLcReference());
+				response.setLcReference(item.getLcId().getLcReference());
 				List<LcResourceMapping> lcresourceMappings = lcResourceRepository.findByLetterofcredit(item.getLcId());
 				StringJoiner result = new StringJoiner("/");
 				for(LcResourceMapping lcmap:lcresourceMappings){
 					result.add(lcmap.getResource().getResourceRef());
 				}
-				response.setResouceRef(result.toString());
+				response.setResourceRef(result.toString());
 			}
 			if (item.getOperatorId() != null) {
-				response.setOperatorId(item.getOperatorId().getUserid());
+				response.setContractOperatorUserName(item.getOperatorId().getUserid());
 			} 
 			if (item.getNotice() != null) {
-				response.setNotice(item.getNotice().getUserid());
+				response.setNoticeOperatorUserName(item.getNotice().getUserid());
 			} 
 			if(item.getPayment()!=null){
-				response.setPaymentStatus(item.getPayment().getPaymentStatus().getName());
+				response.setPaymentStatusName(item.getPayment().getPaymentStatus().getName());
 			}
 			response.setId(item.getId());
 			response.setNoticeDate(item.getNoticeDate());
@@ -96,7 +103,7 @@ public class ArrivalNoticeService {
 		
 		return responseList;
 	}
-	
+
 	private User getCurrentUser() {
 		return (User) VaadinSession.getCurrent().getAttribute(User.class.getName());
 	}

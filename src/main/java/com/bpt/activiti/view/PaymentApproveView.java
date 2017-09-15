@@ -13,6 +13,7 @@ import org.springframework.context.ApplicationContext;
 import org.springframework.stereotype.Component;
 
 import com.bpt.configure.FtpSource;
+import com.bpt.entity.Contract;
 import com.bpt.entity.ContractEventFile;
 import com.bpt.entity.ContractInvoice;
 import com.bpt.entity.ContractInvoiceDetail;
@@ -71,6 +72,7 @@ public class PaymentApproveView extends CustomComponent implements InvoiceRefres
 	private Label PaymentDateValue;
 	private Label createTimeValue;
 	private Label detailValue;
+	private Label settlementPartyValue;
 	private Table table;
 	private Button downloadFile;
 	private Table attachmentTable;
@@ -83,7 +85,6 @@ public class PaymentApproveView extends CustomComponent implements InvoiceRefres
 
 	private BeanItemContainer<ContractEventFile> paymentEventFileContainer;
 
-
 	private ContractPaymentDetailService contractPaymentDetailService;
 
 	private ContractInvoiceDetailService contractInvoiceDetailService;
@@ -94,6 +95,7 @@ public class PaymentApproveView extends CustomComponent implements InvoiceRefres
 
 	@Autowired
 	private ContractShipmentEventService contractShipmentEventService;
+
 	public PaymentApproveView(@Autowired ApplicationContext context) {
 		super(); // Set window caption
 
@@ -121,7 +123,6 @@ public class PaymentApproveView extends CustomComponent implements InvoiceRefres
 			List<ContractPaymentDetail> detailList = contractPaymentDetailService.findByPayment(contractPayment);
 			ContractPaymentDetail contractPaymentDetail = detailList.get(0);
 
-
 			List<ContractInvoiceDetail> contractInvoiceDetailList = contractInvoiceDetailService
 					.findByContractInvoice(contractPaymentDetail.getContractInvoice());
 			ContractInvoiceDetail contractInvoiceDetail = contractInvoiceDetailList.get(0);
@@ -131,22 +132,22 @@ public class PaymentApproveView extends CustomComponent implements InvoiceRefres
 			UI.getCurrent().addWindow(window);
 		});
 		/**
-		 *  显示资源号，船名，货物的布局
+		 * 显示资源号，船名，货物的布局
 		 */
-		GridLayout headgridLayout = new GridLayout(6,1);
+		GridLayout headgridLayout = new GridLayout(6, 1);
 		headgridLayout.addStyleName("erp-form-view");
 		headgridLayout.setWidth("100%");
-		Label resourceRef = new Label(StringConstants.RESOURCE_REF+":");
+		Label resourceRef = new Label(StringConstants.RESOURCE_REF + ":");
 		resourceRef.addStyleName("erp-control-label erp-txt-orange erp-fb");
 		resourceRefVal = new Label();
 		resourceRefVal.addStyleName("erp-form-control");
 
-		Label vessel = new  Label(StringConstants.Vessel+":");
+		Label vessel = new Label(StringConstants.Vessel + ":");
 		vessel.addStyleName("erp-control-label erp-txt-orange erp-fb");
 		vesselVal = new Label();
 		vesselVal.addStyleName("erp-form-control");
 
-		Label commidity = new Label(StringConstants.COMMODITY+":");
+		Label commidity = new Label(StringConstants.COMMODITY + ":");
 		commidity.addStyleName("erp-control-label erp-txt-orange erp-fb");
 		commidityVal = new Label();
 		commidityVal.addStyleName("erp-form-control");
@@ -158,11 +159,12 @@ public class PaymentApproveView extends CustomComponent implements InvoiceRefres
 		headgridLayout.addComponent(commidity, 4, 0);
 		headgridLayout.addComponent(commidityVal, 5, 0);
 		mainLayout.addComponent(headgridLayout);
-		//-----------------------------------------------------------------
+		// -----------------------------------------------------------------
 		// 表单布局
 		GridLayout gridLayout = new GridLayout(6, 6);
 		gridLayout.addStyleName("erp-form-view");
 		gridLayout.setWidth("100%");
+		mainLayout.addComponents(gridLayout);
 
 		Label PaymentRef = new Label(StringConstants.Payment_Ref);
 		PaymentRef.addStyleName("erp-control-label");
@@ -243,11 +245,11 @@ public class PaymentApproveView extends CustomComponent implements InvoiceRefres
 		gridLayout.addComponent(PaymentDateValue, 3, 3);
 
 		Label createTime = new Label(StringConstants.CREATE_DATE);
-        createTime.addStyleName("erp-control-label");
-        createTimeValue = new Label();
-        createTimeValue.addStyleName("erp-form-control");
-        gridLayout.addComponent(createTime, 4, 3);
-        gridLayout.addComponent(createTimeValue, 5, 3);
+		createTime.addStyleName("erp-control-label");
+		createTimeValue = new Label();
+		createTimeValue.addStyleName("erp-form-control");
+		gridLayout.addComponent(createTime, 4, 3);
+		gridLayout.addComponent(createTimeValue, 5, 3);
 
 		Label LCNo = new Label(StringConstants.LC_No);
 		LCNo.addStyleName("erp-control-label");
@@ -256,17 +258,22 @@ public class PaymentApproveView extends CustomComponent implements InvoiceRefres
 		gridLayout.addComponent(LCNo, 0, 4);
 		gridLayout.addComponent(LCValue, 1, 4);
 
+		Label settlementParty = new Label(StringConstants.SETTLEMENT_COUNTERPARTY);
+		settlementParty.addStyleName("erp-control-label");
+		gridLayout.addComponent(settlementParty, 2, 4);
+		settlementPartyValue = new Label();
+		settlementPartyValue.addStyleName("erp-form-control");
+		gridLayout.addComponent(settlementPartyValue, 3, 4, 5, 4);
+
 		Label detail = new Label(StringConstants.Detail);
 		detail.addStyleName("erp-control-label");
-		gridLayout.addComponent(detail, 2, 4);
+		gridLayout.addComponent(detail, 0, 5);
 		detailValue = new Label();
 		detailValue.addStyleName("erp-form-control");
-		gridLayout.addComponent(detailValue, 3, 4, 5, 4);
+		gridLayout.addComponent(detailValue, 1, 5, 5, 5);
 
 		Label invoiceDetail = new Label(StringConstants.Invoice_Detail);
-		gridLayout.addComponent(invoiceDetail, 0, 5);
-
-		mainLayout.addComponents(gridLayout);
+		mainLayout.addComponent(invoiceDetail);
 
 		table = new Table();
 		table.addStyleName("erp-table erp-table-striped");
@@ -358,7 +365,6 @@ public class PaymentApproveView extends CustomComponent implements InvoiceRefres
 						new StreamResource(context.getBean(FtpSource.class, newName), oldname));
 				fileDownloader.extend(downloadButton);
 
-
 				operationLayout.addComponents(downloadButton);
 
 				return operationLayout;
@@ -367,7 +373,6 @@ public class PaymentApproveView extends CustomComponent implements InvoiceRefres
 
 		attachmentTable.setVisibleColumns("fileName", "upLoadUser", "uploadTime", "action");
 		mainLayout.addComponent(attachmentTable);
-
 
 		Panel panel = new Panel();
 		panel.setContent(mainLayout);
@@ -379,7 +384,6 @@ public class PaymentApproveView extends CustomComponent implements InvoiceRefres
 		this.contractPayment = contractPayment;
 
 		DecimalFormat df = new DecimalFormat("###,##0.000");
-
 
 		// 资源编号
 		String resourceRefNo = "";
@@ -394,21 +398,23 @@ public class PaymentApproveView extends CustomComponent implements InvoiceRefres
 		Set<String> vesselSet = new HashSet<String>();
 		Set<String> resourceNameSet = new HashSet<String>();
 		// 资源编号-LC
-		List<ContractPaymentDetail> contractPaymentDetailsList = contractPaymentDetailService.findByPayment(contractPayment);
-		for(ContractPaymentDetail contractPaymentDetail:contractPaymentDetailsList){
-			List<ContractInvoiceDetail> contractInvoiceDetails = contractInvoiceDetailService.findByContractInvoice(contractPaymentDetail.getContractInvoice());
-			for(ContractInvoiceDetail contractInvoiceDetail:contractInvoiceDetails){
-				if(contractInvoiceDetail.getContractCost().getContractresource()!=null){
+		List<ContractPaymentDetail> contractPaymentDetailsList = contractPaymentDetailService
+				.findByPayment(contractPayment);
+		for (ContractPaymentDetail contractPaymentDetail : contractPaymentDetailsList) {
+			List<ContractInvoiceDetail> contractInvoiceDetails = contractInvoiceDetailService
+					.findByContractInvoice(contractPaymentDetail.getContractInvoice());
+			for (ContractInvoiceDetail contractInvoiceDetail : contractInvoiceDetails) {
+				if (contractInvoiceDetail.getContractCost().getContractresource() != null) {
 					Contractresource tmp;
-					if(contractInvoiceDetail.getContractCost().getContractresource().getCounterpartyResource()!=null)
+					if (contractInvoiceDetail.getContractCost().getContractresource().getCounterpartyResource() != null)
 						tmp = contractInvoiceDetail.getContractCost().getContractresource().getCounterpartyResource();
 					else
 						tmp = contractInvoiceDetail.getContractCost().getContractresource();
-					
+
 					if (!resourceNoSet.contains(tmp.getResourceRef())) {
 						resourceNoSet.add(tmp.getResourceRef());
 					}
-					
+
 					// 货种-LC
 					// 货种-LC
 					if (!resourceNameSet.contains(tmp.getCommodity().getShortName())) {
@@ -417,12 +423,13 @@ public class PaymentApproveView extends CustomComponent implements InvoiceRefres
 					// 船名-LC
 					// 船名-LC
 
-					List<ContractShipmentEvent> contractShipmentEvents = 									
-							contractShipmentEventService.findByContractresourceAndEventId(tmp, ItemEnum.getInstance().CONTRACT_EVENT_NOMINATION.getItem());
+					List<ContractShipmentEvent> contractShipmentEvents = contractShipmentEventService
+							.findByContractresourceAndEventId(tmp,
+									ItemEnum.getInstance().CONTRACT_EVENT_NOMINATION.getItem());
 
-					if(contractShipmentEvents.size() >0){
+					if (contractShipmentEvents.size() > 0) {
 						ContractShipmentEvent contractShipmentEvent = contractShipmentEvents.get(0);
-						if(contractShipmentEvent.getVessel()!=null){
+						if (contractShipmentEvent.getVessel() != null) {
 							if (!vesselSet.contains(contractShipmentEvent.getVessel().getName())) {
 								vesselSet.add(contractShipmentEvent.getVessel().getName());
 							}
@@ -431,23 +438,23 @@ public class PaymentApproveView extends CustomComponent implements InvoiceRefres
 				}
 			}
 		}
-		
+
 		StringJoiner resourceJoiner = new StringJoiner("/");
 		resourceNoSet.forEach(resourceJoiner::add);
 		resourceRefNo = resourceJoiner.toString();
-		
+
 		StringJoiner vesselJoiner = new StringJoiner("/");
 		vesselSet.forEach(vesselJoiner::add);
 		vesselName = vesselJoiner.toString();
-		
+
 		StringJoiner resourceNameJoiner = new StringJoiner("/");
 		resourceNameSet.forEach(resourceNameJoiner::add);
 		commidityName = resourceNameJoiner.toString();
-		
+
 		resourceRefVal.setValue(resourceRefNo);
 		vesselVal.setValue(vesselName);
 		commidityVal.setValue(commidityName);
-		
+
 		List<ContractPaymentDetail> PaymentDetailList = contractPaymentDetailService.findByPayment(contractPayment);
 		table.removeAllItems();
 
@@ -493,7 +500,7 @@ public class PaymentApproveView extends CustomComponent implements InvoiceRefres
 		if (contractPayment.getPaymentDate() != null)
 			PaymentDateValue.setValue(sdf.format(contractPayment.getPaymentDate()));
 		if (contractPayment.getCreateTime() != null)
-            createTimeValue.setValue(sdf.format(contractPayment.getCreateTime()));
+			createTimeValue.setValue(sdf.format(contractPayment.getCreateTime()));
 		else
 			PaymentDateValue.setValue("");
 
@@ -501,7 +508,6 @@ public class PaymentApproveView extends CustomComponent implements InvoiceRefres
 			createTimeValue.setValue(sdf.format(contractPayment.getCreateTime()));
 		else
 			createTimeValue.setValue("");
-
 
 		if (contractPayment.getDetail() != null) {
 			detailValue.setValue(contractPayment.getDetail());
@@ -512,6 +518,15 @@ public class PaymentApproveView extends CustomComponent implements InvoiceRefres
 			LCValue.setValue(contractPayment.getLc().getLcReference());
 		else
 			LCValue.setValue("");
+		// 合同的结算单位
+		ContractInvoice myInvoice = PaymentDetailList.get(0).getContractInvoice();
+		ContractInvoiceDetail myInvoiceDetail = contractInvoiceDetailService.findByContractInvoice(myInvoice).get(0);
+		Contract myContract = myInvoiceDetail.getContractCost().getContract();
+		if (myContract.getInvoiceCounterpartyId() == null) {
+			settlementPartyValue.setValue("");
+		} else {
+			settlementPartyValue.setValue(myContract.getInvoiceCounterpartyId().getCompanyCode());
+		}
 
 		int j = 1;
 		for (ContractPaymentDetail paymentDetail : PaymentDetailList) {
@@ -575,7 +590,6 @@ public class PaymentApproveView extends CustomComponent implements InvoiceRefres
 		// // 查询该显示该payment的附件 可下载。
 		attachmentTable.setPageLength(attachmentTable.getItemIds().size());
 		paymentEventFileContainer.removeAllItems();
-
 
 		List<ContractEventFile> list = contractEventFileService.findByEventLinkTypeAndEventLinkId("Payment",
 				contractPayment.getId());

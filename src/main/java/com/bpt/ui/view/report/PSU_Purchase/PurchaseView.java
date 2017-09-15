@@ -2,9 +2,6 @@ package com.bpt.ui.view.report.PSU_Purchase;
 
 import java.math.BigDecimal;
 import java.sql.Date;
-import java.sql.Timestamp;
-import java.util.ArrayList;
-import java.util.Iterator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -14,14 +11,13 @@ import javax.annotation.PostConstruct;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 import org.tepi.filtertable.paged.PagedFilterControlConfig;
-import org.tepi.filtertable.paged.PagedFilterTable;
-
 import com.bpt.service.ReportService;
+import com.bpt.ui.component.ErpIndexedContainer;
+import com.bpt.ui.component.ErpPagedFilterTable;
 import com.bpt.ui.view.BaseView;
 import com.bpt.ui.view.report.ReportView;
 import com.bpt.ui.view.report.export.TableExport;
 import com.constant.StringConstants;
-import com.vaadin.data.Container;
 import com.vaadin.data.util.IndexedContainer;
 import com.vaadin.navigator.ViewChangeListener.ViewChangeEvent;
 import com.vaadin.server.FileDownloader;
@@ -32,13 +28,9 @@ import com.vaadin.spring.annotation.SpringView;
 import com.vaadin.spring.annotation.UIScope;
 import com.vaadin.ui.Alignment;
 import com.vaadin.ui.Button;
-import com.vaadin.ui.Component;
 import com.vaadin.ui.CustomComponent;
 import com.vaadin.ui.HorizontalLayout;
-import com.vaadin.ui.TabSheet;
 import com.vaadin.ui.VerticalLayout;
-import com.vaadin.ui.CustomTable.RowHeaderMode;
-import com.vaadin.ui.themes.Reindeer;
 
 @SuppressWarnings("serial")
 @UIScope
@@ -51,7 +43,7 @@ public class PurchaseView extends CustomComponent implements BaseView {
 	@Autowired
 	private ApplicationContext context;
 
-	private PagedFilterTable<IndexedContainer> pagedFilterTable;
+	private ErpPagedFilterTable<IndexedContainer> pagedFilterTable;
 
 	/**
 	 * 列名
@@ -68,10 +60,7 @@ public class PurchaseView extends CustomComponent implements BaseView {
 	private List<Map<String, Object>> elementDatas = null;
 
 	private TableExport tableExport;
-	/**
-	 * 给过滤器传参
-	 */
-	private List<String> filterItems = new ArrayList<String>();
+
 
 	@PostConstruct
 	public void OperationView() {
@@ -87,7 +76,6 @@ public class PurchaseView extends CustomComponent implements BaseView {
 		mainLayout.addComponent(pagedFilterTable.createControls(new PagedFilterControlConfig()));
 		mainLayout.setExpandRatio(pagedFilterTable, 1.0f);
 		mainLayout.addComponent(buildActionLayout());
-		
 
 		setSizeFull();
 		setCompositionRoot(mainLayout);
@@ -100,6 +88,18 @@ public class PurchaseView extends CustomComponent implements BaseView {
 		// 获取所需数据
 		datas = reportService.findMapObj(fileName);
 		elementDatas = reportService.findMapObj(StringConstants.ELEMENT_Report_Query);
+
+		for (Map<String, Object> dMap : datas) {
+			// 遍历元素数据
+			for (Map<String, Object> eMap : elementDatas) {
+				if (dMap.get("ID").equals(eMap.get("ID"))) {
+					dMap.putAll(eMap);
+					removeList(elementDatas, eMap);
+					break;
+				}
+			}
+		}
+
 		tabsMap.put("COST_CONTER", String.class.getName());
 		tabsMap.put("REF", String.class.getName());
 		tabsMap.put("SELLER", String.class.getName());
@@ -146,22 +146,6 @@ public class PurchaseView extends CustomComponent implements BaseView {
 		tabsMap.put("Latest_ciq_date", Date.class.getName());
 	}
 
-	/**
-	 * 分页
-	 * 
-	 * @return
-	 */
-	private Component buildPagedTableTab() {
-		/* Create FilterTable */
-		pagedFilterTable = buildPagedFilterTable();
-
-		final VerticalLayout mainLayout = new VerticalLayout();
-		mainLayout.setSpacing(true);
-		mainLayout.setMargin(true);
-		mainLayout.addComponent(pagedFilterTable);
-		mainLayout.addComponent(pagedFilterTable.createControls(new PagedFilterControlConfig()));
-		return mainLayout;
-	}
 
 	/**
 	 * 导出按钮
@@ -202,93 +186,25 @@ public class PurchaseView extends CustomComponent implements BaseView {
 		return ActionLayout;
 	}
 
-	private PagedFilterTable<IndexedContainer> buildPagedFilterTable() {
-		PagedFilterTable<IndexedContainer> filterTable = new PagedFilterTable<IndexedContainer>();
-		Container con = buildContainer();
-		filterTable.addStyleName("erp-table erp-table-striped");
+	@SuppressWarnings("unchecked")
+	private ErpPagedFilterTable<IndexedContainer> buildPagedFilterTable() {
+		ErpPagedFilterTable<IndexedContainer> filterTable = context.getBean(ErpPagedFilterTable.class,
+				"4072cc67-8979-11e7-8868-005056be5fdf");
 
-//		filterTable.setFilterDecorator(new PurchaseFilterDecorator());
-		PurchaseFilterGenerator pfg = new PurchaseFilterGenerator();
-		pfg.setFilterItems(filterItems);
-		filterTable.setFilterGenerator(pfg);
+		// filterTable.setFilterDecorator(new PurchaseFilterDecorator());
+		PurchaseFilterGenerator purchaseFilterGenerator = new PurchaseFilterGenerator();
+		purchaseFilterGenerator.setSelectFilterColumns("REF");
+		filterTable.setFilterGenerator(purchaseFilterGenerator);
 		filterTable.setSizeFull();
 		filterTable.setFilterBarVisible(true);
 
-		filterTable.setSelectable(true);
-		filterTable.setImmediate(true);
-		filterTable.setMultiSelect(true);
-
-		filterTable.setRowHeaderMode(RowHeaderMode.INDEX);
-
-		filterTable.setColumnCollapsingAllowed(true);
-
-		filterTable.setColumnReorderingAllowed(true);
-		filterTable.setContainerDataSource(con);
-
+		ErpIndexedContainer container = new ErpIndexedContainer(tabsMap);
+		filterTable.setContainerDataSource(container);
+		container.addAll(datas);
+		
 		return filterTable;
 	}
 
-	/**
-	 * 处理页面数据部分
-	 * 
-	 * @return
-	 */
-	@SuppressWarnings("unchecked")
-	private Container buildContainer() {
-		IndexedContainer cont = new IndexedContainer();
-		// 列名List
-		List<String> tabs = new ArrayList<String>();
-		// 处理列名Map
-		Iterator<?> iter = tabsMap.entrySet().iterator();
-		while (iter.hasNext()) {
-			Map.Entry entry = (Map.Entry) iter.next();
-			Object key = entry.getKey();
-			Object val = entry.getValue();
-			// 给列名赋值
-			try {
-				cont.addContainerProperty(key.toString(), Class.forName(val.toString()), null);
-			} catch (ClassNotFoundException e) {
-				e.printStackTrace();
-			}
-			tabs.add(key.toString());
-		}
-		if (datas != null && datas.size() > 0) {
-			int i = 0;
-			for (Map<String, Object> dMap : datas) {
-				// 遍历元素数据
-				for (Map<String, Object> eMap : elementDatas) {
-					if (dMap.get("ID").equals(eMap.get("ID"))) {
-						dMap.putAll(eMap);
-						removeList(elementDatas, eMap);
-						break;
-					}
-				}
-				cont.addItem(i);
-				if (tabs != null && tabs.size() > 0) {
-					for (String cp : tabs) {
-						if (dMap.get(cp) != null) {
-							if (dMap.get(cp) instanceof Long || dMap.get(cp) instanceof Double
-									|| dMap.get(cp) instanceof BigDecimal) {
-								cont.getContainerProperty(i, cp).setValue(new BigDecimal(dMap.get(cp).toString()));
-							} else if (dMap.get(cp) instanceof Timestamp) {
-								Date d = new Date(((Timestamp) dMap.get(cp)).getTime());
-								cont.getContainerProperty(i, cp).setValue(d);
-							} else if (dMap.get(cp) instanceof Date) {
-								cont.getContainerProperty(i, cp).setValue(dMap.get(cp));
-							} else {
-								cont.getContainerProperty(i, cp).setValue(dMap.get(cp).toString());
-							}
-							if("REF".equals(cp)){
-								this.filterItems.add(dMap.get(cp).toString());
-							}
-						}
-					}
-				}
-				i++;
-			}
-		}
-		return cont;
-	}
 
 	@Override
 	public void enter(ViewChangeEvent event) {

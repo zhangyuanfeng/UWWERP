@@ -48,7 +48,7 @@ import com.bpt.service.ContractShipmentEventService;
 import com.bpt.service.FileTemplateService;
 import com.bpt.service.PortService;
 import com.bpt.service.ResourceComponentService;
-import com.bpt.ui.component.MessageBox;
+import com.bpt.ui.component.ConfirmButton;
 import com.bpt.ui.view.physical.Contract.Event.ResourceInfoCard;
 import com.bpt.ui.view.physical.Contract.MainDetail.template.ContractExcelTemplate;
 import com.bpt.ui.view.physical.Contract.MainDetail.template.ContractTemplate;
@@ -533,26 +533,13 @@ public class EditLoadingQuantityWindow extends Window implements LadingbillSelec
 			public Object generateCell(Table source, Object itemId, Object columnId) {
 				BLResourceMapping mapping = (BLResourceMapping) itemId;
 				//				if(mapping.getBl().getStatus()==null){
-				Button deleteLadingbill = new Button("Delete");
+				ConfirmButton deleteLadingbill = new ConfirmButton(StringConstants.DELETE, StringConstants.CONFIRM_DELETE);
 				deleteLadingbill.setEnabled(checkLadingbill(mapping.getBl()));
 				deleteLadingbill.addClickListener(e -> {
 					deleteLadingbill(mapping);
 				});
 				return deleteLadingbill;
-				//				}else{
-				//					if(mapping.getBl().getStatus()==277){
-				//						return null;
-				//					}else{
-				//						Button deleteLadingbill = new Button("Delete");
-				//						
-				//						deleteLadingbill.setEnabled(checkLadingbill(mapping.getBl()));
-				//						
-				//						deleteLadingbill.addClickListener(e -> {
-				//							deleteLadingbill(mapping);
-				//						});
-				//						return deleteLadingbill;
-				//					}
-				//				}
+				
 			}
 		});
 		table.setVisibleColumns("lotNo", "sourceBLRef", "blRef", "issueDate", "issuedPlace", "weight", "action");
@@ -598,23 +585,7 @@ public class EditLoadingQuantityWindow extends Window implements LadingbillSelec
 	}
 
 	private List<BLResourceMapping> deleteBLResourceMappings = new ArrayList<>();
-	/*  ZCX
-	 *  delete按钮的提示框
-	 */
-	public MessageBox buildDeleteMessageBox(BLResourceMapping mapping){
-		MessageBox box = new MessageBox();
-		box.setBtnDeleteIcon();
-		box.setInfo("Are you sure you want to delete ？");
-		box.setYesBtnEvent(e ->{
-			box.close();
-			deleteLadingbill(mapping);
-		});
-		box.setNoBtnEvent(e ->{
-			box.close();
-		});		
-		return box;
-		
-	}
+
 	private void deleteLadingbill(BLResourceMapping mapping) {
 		// 删除提单资源	
 
@@ -793,10 +764,9 @@ public class EditLoadingQuantityWindow extends Window implements LadingbillSelec
 						new StreamResource(context.getBean(FtpSource.class, newName), oldname));
 				fileDownloader.extend(downloadButton);
 
-				// Delete Button
-				Button deleteBtn = new Button(FontAwesome.TRASH_O);
+				ConfirmButton deleteBtn = new ConfirmButton(FontAwesome.TRASH_O, StringConstants.CONFIRM_DELETE);
 				deleteBtn.addClickListener(e -> {
-					UI.getCurrent().addWindow(buildDeleteFileMessageBox(contractEventFile));
+					deleteFile(contractEventFile);
 				});
 				operationLayout.addComponents(downloadButton, deleteBtn);
 				return operationLayout;
@@ -806,23 +776,7 @@ public class EditLoadingQuantityWindow extends Window implements LadingbillSelec
 		table.setVisibleColumns("fileName", "fileDescription", "action");
 		return table;
 	}
-	/*  ZCX
-	 *  删除按钮的提示框
-	 */
-	public MessageBox buildDeleteFileMessageBox(ContractEventFile contractEventFile){
-		MessageBox box = new MessageBox();
-		box.setBtnDeleteIcon();
-		box.setInfo("Are you sure you want to delete ？");
-		box.setYesBtnEvent(e ->{
-			box.close();
-			deleteFile(contractEventFile);
-		});
-		box.setNoBtnEvent(e ->{
-			box.close();
-		});		
-		return box;
-		
-	}
+
 	private void deleteFile(ContractEventFile contractEventFile) {
 
 		// 删除
@@ -1037,6 +991,7 @@ public class EditLoadingQuantityWindow extends Window implements LadingbillSelec
 				// BE-518 出口合同 分提单界面 提单日期 可以从进口提单代出
 				child.setIssueDate(parent.getIssueDate());
 			}
+			child.setIssuedPlace(parent.getIssuedPlace());
 
 			BLMapping newBLMapping = new BLMapping();
 			newBLMapping.setChildBL(child);

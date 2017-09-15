@@ -7,7 +7,7 @@ import org.springframework.context.ApplicationContext;
 
 import com.bpt.entity.User;
 import com.bpt.entity.UserMemeber;
-import com.bpt.ui.component.MessageBox;
+import com.bpt.ui.component.ConfirmButton;
 import com.bpt.ui.view.BaseView;
 import com.bpt.ui.view.user.user.edit.EditUserViewImpl;
 import com.bpt.ui.view.user.user.query.QueryUserViewImpl;
@@ -50,7 +50,7 @@ public class UserInfoView extends CustomComponent implements BaseView {
 	private Label mobile;
 	private Label email;
 	private Label isActived;
-	
+
 	private Button editUser;
 
 	private GridLayout parytInfo;
@@ -86,7 +86,7 @@ public class UserInfoView extends CustomComponent implements BaseView {
 		ERPPanel teamsInfoLayout = buildTeamsInfo();
 		teamsInfoLayout.setSpacing(true);
 		mainLayout.addComponent(teamsInfoLayout);
-		
+
 	}
 
 	// 基本信息
@@ -99,12 +99,12 @@ public class UserInfoView extends CustomComponent implements BaseView {
 		editUser = new Button(StringConstants.EDIT_USER);
 		editUser.addStyleName("erp-btn erp-dark");
 		panel.addHeaderBtns(editUser);
-				
+
 		// 客户基本信息
 		parytInfo = new GridLayout(2, 7);
 		parytInfo.setWidth("400px");
 		parytInfo.addStyleName("erp-form-view");
-		//parytInfo.setSizeUndefined();
+		// parytInfo.setSizeUndefined();
 		panel.addBodyContent(parytInfo);
 
 		Label useridLabel = new Label(StringConstants.USER_ACCOUNT + ":");
@@ -149,13 +149,13 @@ public class UserInfoView extends CustomComponent implements BaseView {
 		parytInfo.addComponent(emailLabel, 0, 5);
 		parytInfo.addComponent(email, 1, 5);
 
-		Label isActivedLabel=new Label("isActived");
+		Label isActivedLabel = new Label("isActived");
 		isActivedLabel.addStyleName("erp-control-label");
-		isActived=new Label();
+		isActived = new Label();
 		isActived.addStyleName("erp-form-control");
 		parytInfo.addComponent(isActivedLabel, 0, 6);
 		parytInfo.addComponent(isActived, 1, 6);
-		
+
 		return panel;
 	}
 
@@ -195,10 +195,10 @@ public class UserInfoView extends CustomComponent implements BaseView {
 		teamsTable.setContainerDataSource(teamsContainer);
 
 		teamsTable.setColumnHeader("company", StringConstants.DEPARTMENT_COMPANY);
-		teamsTable.setColumnHeader("department",  StringConstants.TEAM_DEPARTMENT);
-		teamsTable.setColumnHeader("team",  StringConstants.TEAM);
-		teamsTable.setColumnHeader("role",  StringConstants.USER_ROLE);
-		teamsTable.setColumnHeader("action",  StringConstants.ACTION);
+		teamsTable.setColumnHeader("department", StringConstants.TEAM_DEPARTMENT);
+		teamsTable.setColumnHeader("team", StringConstants.TEAM);
+		teamsTable.setColumnHeader("role", StringConstants.USER_ROLE);
+		teamsTable.setColumnHeader("action", StringConstants.ACTION);
 		teamsTable.setPageLength(3);
 
 		teamsTable.setColumnExpandRatio("company", 2.5F);
@@ -272,12 +272,12 @@ public class UserInfoView extends CustomComponent implements BaseView {
 					editUserMemeberWindow.setWidth("1000");
 					UI.getCurrent().addWindow(editUserMemeberWindow);
 				});
-                // 删除所属的Team
-				Button deleteButton = new Button(StringConstants.DELETE);
+				// 删除所属的Team
+				ConfirmButton deleteButton = new ConfirmButton(StringConstants.DELETE, StringConstants.CONFIRM_DELETE);
 				operationLayout.addComponents(deleteButton);
 				deleteButton.setStyleName("link");
 				deleteButton.addClickListener(e -> {
-					UI.getCurrent().addWindow(buildDeleteTeamMessageBox(elementData));
+					deleteTeam(elementData);
 				});
 
 				return operationLayout;
@@ -288,22 +288,12 @@ public class UserInfoView extends CustomComponent implements BaseView {
 
 		return panel;
 	}
-	public MessageBox buildDeleteTeamMessageBox(UserMemeber elementData){
-		// Team消息删除提示框
-		MessageBox box = new MessageBox();
-		box.setBtnDeleteIcon();
-		box.setInfo("Are you sure you want to delete？");
-		box.setYesBtnEvent(e ->{
-			box.close();
-			deleteTeam(elementData);
-		});
-		box.setNoBtnEvent(e->{box.close();});
-		return box;
-	}
-	public void deleteTeam(UserMemeber elementData){
+
+	public void deleteTeam(UserMemeber elementData) {
 		presenter.deleteUserMemeber(elementData);
 		presenter.initUserMemeberList();
 	}
+
 	// 用于显示客户基本信息
 	public void initUserInfo(User user, List<UserMemeber> userMemebers) {
 		if (user.getUserid() != null)
@@ -324,9 +314,9 @@ public class UserInfoView extends CustomComponent implements BaseView {
 		if (user.getEmail() != null)
 			email.setValue(user.getEmail());
 
-		if(user.getIsActived()!=null)
-	       isActived.setValue(user.getIsActived()==true?"Active":"DeActive");
-		
+		if (user.getIsActived() != null)
+			isActived.setValue(user.getIsActived() == true ? "Active" : "DeActive");
+
 		teamsContainer.removeAllItems();
 		teamsContainer.addAll(userMemebers);
 

@@ -48,6 +48,9 @@ public class ContractResourcePriceForcast {
 	@Column(name = "final_price")
 	private BigDecimal finalPrice;
 	
+	@Column(name = "quantity")
+	private BigDecimal quantity;
+	
 	@Column(name = "has_qp")
 	private Integer hasQP;
 
@@ -129,6 +132,14 @@ public class ContractResourcePriceForcast {
 
 	public void setHasQP(Integer hasQP) {
 		this.hasQP = hasQP;
+	}
+
+	public BigDecimal getQuantity() {
+		return quantity;
+	}
+
+	public void setQuantity(BigDecimal quantity) {
+		this.quantity = quantity;
 	}
 
 	

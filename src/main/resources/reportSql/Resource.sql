@@ -18,9 +18,31 @@ SELECT
     FORMAT(
         adjustment_payment.amount / bls.issue_weight,
         2
-    ) AS 'BUY_Adjustment_Unit_Price'
-    /**,
-    ship_agent.port_name AS 'DISPORT'**/
+    ) AS 'BUY_Adjustment_Unit_Price',
+
+	CASE
+	WHEN contractresource.laycan_start_date IS NOT NULL THEN
+		TRIM(
+			CONCAT(
+				DATE_FORMAT(
+					contractresource.laycan_start_date,
+					'%m-%d'
+				),
+				'/',
+				DATE_FORMAT(
+					contractresource.laycan_end_date,
+					'%m-%d'
+				)
+			)
+		)
+	ELSE
+		TRIM(
+			DATE_FORMAT(
+				contractresource.latest_shipment_date,
+				'%m-%d'
+			)
+		)
+	END AS 'SELL_Laycan_Date'
 FROM
     contractresource
 INNER JOIN (
@@ -33,6 +55,7 @@ INNER JOIN (
         contract
     LEFT JOIN company ON company.id = contract.regard_counterparty_id
     LEFT JOIN company_team ON company_team.id = contract.profit_center_id
+	LEFT JOIN contract_status ON contract_status.id=contract.status_id
     LEFT JOIN (
         SELECT DISTINCT
             (
@@ -50,7 +73,7 @@ INNER JOIN (
             contract_shipment_event.contract_id
     ) AS shipcse ON contract.id = shipcse.contract_id
     WHERE
-        contract.role_id = 1
+        contract.role_id = 1 AND contract_status.active_resource_flag>0
 ) contractall ON contractresource.contract_id = contractall.id
 LEFT JOIN commodity ON commodity.id = contractresource.commodity_id
 LEFT JOIN (

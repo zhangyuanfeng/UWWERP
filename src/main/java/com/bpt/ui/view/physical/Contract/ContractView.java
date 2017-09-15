@@ -9,7 +9,6 @@ import org.activiti.engine.history.HistoricProcessInstance;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 import org.tepi.filtertable.paged.PagedFilterControlConfig;
-import org.tepi.filtertable.paged.PagedFilterTable;
 
 import com.bpt.entity.Contract;
 import com.bpt.entity.ContractResourcePrice;
@@ -22,7 +21,8 @@ import com.bpt.service.ContractStatusService;
 import com.bpt.service.ContractresourcePriceService;
 import com.bpt.service.ContractresourceService;
 import com.bpt.service.ResourcePriceQPService;
-import com.bpt.ui.component.MessageBox;
+import com.bpt.ui.component.ConfirmButton;
+import com.bpt.ui.component.ErpPagedFilterTable;
 import com.bpt.ui.view.ExtendedBaseView;
 import com.bpt.ui.view.physical.PhysicalView;
 import com.bpt.ui.view.physical.Contract.MainDetail.ContractDetailAddView;
@@ -55,7 +55,6 @@ import com.vaadin.ui.Button.ClickListener;
 import com.vaadin.ui.CssLayout;
 import com.vaadin.ui.CustomTable;
 import com.vaadin.ui.CustomTable.ColumnGenerator;
-import com.vaadin.ui.CustomTable.RowHeaderMode;
 import com.vaadin.ui.HorizontalLayout;
 import com.vaadin.ui.Label;
 import com.vaadin.ui.MenuBar;
@@ -98,7 +97,7 @@ public class ContractView extends ExtendedBaseView{
 
 	private TableExport tableExport;
 
-	private PagedFilterTable<IndexedContainer> pagedFilterTable;
+	private ErpPagedFilterTable<IndexedContainer> pagedFilterTable;
 
 	public ContractView(@Autowired ApplicationContext context) {
 		this.context = context;
@@ -148,18 +147,19 @@ public class ContractView extends ExtendedBaseView{
 			window.initData(contractRespond);
 			UI.getCurrent().addWindow(window);
 		});
-		
+
 		addContractBtn.addClickListener((e) -> {
 			UI.getCurrent().getNavigator().navigateTo(ContractDetailAddView.CONTRACT_ADD);
 		});
 	}
 
-	private PagedFilterTable<IndexedContainer> buildPagedFilterTable() {
-		PagedFilterTable<IndexedContainer> filterTable = new PagedFilterTable<IndexedContainer>();
+	@SuppressWarnings("unchecked")
+	private ErpPagedFilterTable<IndexedContainer> buildPagedFilterTable() {
+		ErpPagedFilterTable<IndexedContainer> filterTable = context.getBean(ErpPagedFilterTable.class,
+				"b42904f3-8970-11e7-8868-005056be5fdf");
 		filterTable.setWidth("100%");
 		filterTable.setSizeFull();
 		filterTable.setFilterBarVisible(true);
-		filterTable.addStyleName("erp-table erp-table-striped");
 
 		filterTable.addItemClickListener(new ItemClickListener() {
 
@@ -177,19 +177,12 @@ public class ContractView extends ExtendedBaseView{
 			}
 		});
 
-		filterTable.setSelectable(true);
-		filterTable.setImmediate(true);
-		filterTable.setMultiSelect(true);
-
-		filterTable.setRowHeaderMode(RowHeaderMode.INDEX);
-		filterTable.setColumnReorderingAllowed(true);
-		filterTable.setColumnCollapsingAllowed(true);
 		filterTable.setFilterDecorator(new PaymentDecorator());
-
-		List<ContractRespond> respondOfferList = contractRequest.queryContract(contractRespond);
+		ContractFilterGenerator contractFilterGenerator = new ContractFilterGenerator();
+		contractFilterGenerator.setSelectFilterColumns("contractRef", "contractResourceRef");
+		filterTable.setFilterGenerator(contractFilterGenerator);
+		
 		container = new BeanItemContainer<ContractRespond>(ContractRespond.class);
-		container.addAll(respondOfferList);
-
 		filterTable.setContainerDataSource(container);
 
 		filterTable.setColumnHeader("contractRef", StringConstants.CONTRACT_REF);
@@ -207,6 +200,7 @@ public class ContractView extends ExtendedBaseView{
 		filterTable.setColumnHeader("laycan", StringConstants.LAYCAN);
 		filterTable.setColumnHeader("price", StringConstants.PRICE);
 		filterTable.setColumnHeader("lastLC", StringConstants.LATEST_LC_DATE);
+		filterTable.setColumnHeader("updateTime", StringConstants.UPDATE_TIME);
 		filterTable.setColumnHeader("createDate", StringConstants.CREATE_DATE);
 		filterTable.setColumnHeader("contractDate", StringConstants.Contract_Date);
 		filterTable.setColumnHeader("operationUser", StringConstants.OPERATION_USER);
@@ -293,7 +287,7 @@ public class ContractView extends ExtendedBaseView{
 				String paymentDueDatevalue = contract.getPaymentDueDate();
 				if (paymentDueDatevalue == null)
 					return new Label();
-				else{
+				else {
 					String preName = paymentDueDatevalue.substring(0, 2);
 					String lastName = paymentDueDatevalue.substring(2, paymentDueDatevalue.length());
 					String txt = "";
@@ -310,18 +304,30 @@ public class ContractView extends ExtendedBaseView{
 					} else if (preName.equals("DC")) {
 						txt = lastName + " days after Custom Declaration";
 					}
-					
+
 					return new Label(txt);
 				}
 			}
 		});
-		
+
 		filterTable.addGeneratedColumn("action", new ColumnGenerator() {
 
 			@Override
 			public Object generateCell(CustomTable source, Object itemId, Object columnId) {
 				ContractRespond contractRespond = (ContractRespond) itemId;
 				HorizontalLayout horLayout = new HorizontalLayout();
+
+				/*
+				 * Button BrowseBtn = new Button("Browse");
+				 * horLayout.addComponent(BrowseBtn);
+				 * BrowseBtn.addStyleName("link erp-txt-blue");
+				 * BrowseBtn.addClickListener(e -> { BrowContractDetailWindow
+				 * window = context.getBean(BrowContractDetailWindow.class);
+				 * window.initBrowseData(contractService.findByContractId(
+				 * contractRespond.getContractRef()));
+				 * window.setWidth("1200px"); UI.getCurrent().addWindow(window);
+				 * });
+				 */
 
 				if (contractRespond.getStatusId() == ItemConstants.CONTRACT_STATUS_ContractConfirmed
 						|| contractRespond.getStatusId() == ItemConstants.CONTRACT_STATUS_ContractSigned
@@ -341,11 +347,18 @@ public class ContractView extends ExtendedBaseView{
 
 				}
 				/* 复制合同 */
-				Button copyBtn = new Button("Copy");
+				ConfirmButton copyBtn = new ConfirmButton(StringConstants.COPY, StringConstants.CONFIRM_COPY);
 				horLayout.addComponent(copyBtn);
 				copyBtn.addStyleName("link erp-txt-blue");
 				copyBtn.addClickListener(e -> {
-					UI.getCurrent().addWindow(buildCopyMessageBox(contractRespond));
+					copyContract(contractRespond);
+					NotificationUtil.success("Cloning success!");
+					UI.getCurrent().getNavigator().navigateTo(IntentionView.INTENTION_VIEW);
+					IntentionView view = (IntentionView) UI.getCurrent().getNavigator().getCurrentView();
+
+					ContractStatus contractStatus = contractStatusService
+							.findById(ItemConstants.CONTRACT_STATUS_IntentionDraft);
+					view.searchOfferDraft(contractStatus);
 				});
 
 				// Query 查询历史审批流程
@@ -363,7 +376,6 @@ public class ContractView extends ExtendedBaseView{
 								// 数据主键
 								.variableValueEquals("eventId", contractRespond.getContractId().toString()).list();
 
-						
 						List<HistoricProcessInstance> contractRGLHistoricProcessInstances = historyService
 								.createHistoricProcessInstanceQuery()
 								// 流程定义名称
@@ -372,14 +384,14 @@ public class ContractView extends ExtendedBaseView{
 								.variableValueEquals("eventType", "Contract")
 								// 数据主键
 								.variableValueEquals("eventId", contractRespond.getContractId().toString()).list();
-						
-						if(contractHistoricProcessInstances.size()>0){
-							for(HistoricProcessInstance historicProcessInstance : contractHistoricProcessInstances){
+
+						if (contractHistoricProcessInstances.size() > 0) {
+							for (HistoricProcessInstance historicProcessInstance : contractHistoricProcessInstances) {
 								Window window = context.getBean(LogWindow.class, historicProcessInstance);
 								UI.getCurrent().addWindow(window);
 							}
-						}else{		
-							for(HistoricProcessInstance historicProcessInstance : contractRGLHistoricProcessInstances){
+						} else {
+							for (HistoricProcessInstance historicProcessInstance : contractRGLHistoricProcessInstances) {
 								Window window = context.getBean(LogWindow.class, historicProcessInstance);
 								UI.getCurrent().addWindow(window);
 							}
@@ -392,17 +404,7 @@ public class ContractView extends ExtendedBaseView{
 
 				/* 取消合同 */
 				if (contractRespond.getStatusId() == ItemConstants.CONTRACT_STATUS_ContractFulfill) {
-					// 消息提示框
-					MessageBox box = new MessageBox();
-					box.setBtnConfirmIcon();
-					box.setInfo("Do You Want to Cancel this Cost?");
-					box.setYesBtnEvent(new ClickListener() {
-						@Override
-						public void buttonClick(ClickEvent event) {
-							// 保存的提示确认框
-							box.close();
-						}
-					});
+
 				}
 				return horLayout;
 			}
@@ -411,31 +413,7 @@ public class ContractView extends ExtendedBaseView{
 		filterTable.setVisibleColumns("contractRef", "statusName", "contractResourceRef", "roleName", "shipName",
 				"counterParty", "broker", "contractType", "commodity", "commodityNameCn", "quantity", "laycan", "price","lastLC",
 				"createDate", "contractDate", "operationUser","updateDate", "teamName", "action");
-
 		return filterTable;
-	}
-
-	// 复制合同信息提示框
-	public MessageBox buildCopyMessageBox(ContractRespond contractRespond) {
-		MessageBox box = new MessageBox();
-		box.setBtnConfirmIcon();
-		box.setInfo("Are you sure you want to copy the current contract?");
-		box.setYesBtnEvent(e -> {
-			copyContract(contractRespond);
-			box.close();
-			NotificationUtil.success("Cloning success!");
-			UI.getCurrent().getNavigator().navigateTo(IntentionView.INTENTION_VIEW);
-			IntentionView view = (IntentionView) UI.getCurrent().getNavigator().getCurrentView();
-
-			ContractStatus contractStatus = contractStatusService
-					.findById(ItemConstants.CONTRACT_STATUS_IntentionDraft);
-			view.searchOfferDraft(contractStatus);
-		});
-		box.setNoBtnEvent(e -> {
-			box.close();
-		});
-
-		return box;
 	}
 
 	/* 复制合同创建草稿意向2222 */
@@ -702,10 +680,9 @@ public class ContractView extends ExtendedBaseView{
 
 	public void refresh() {
 		container.removeAllItems();
-		container.addAll(contractRequest.queryContract(contractRespond));
-		pagedFilterTable.setPageLength(StringConstants.PAGE_LENGTH);
-		pagedFilterTable.setContainerDataSource(container);
-		pageSort();
+		List<ContractRespond> respondOfferList = contractRequest.queryContract(contractRespond);
+		container.addAll(respondOfferList);
+
 	}
 
 	private CssLayout buildMenuBar() {
@@ -730,7 +707,7 @@ public class ContractView extends ExtendedBaseView{
 		searchBtn = new Button("Set Condition");
 		searchBtn.setIcon(FontAwesome.SEARCH);
 		searchBtn.addStyleName("erp-btn erp-primary erp-pull-right");
-		mainLayout.addComponent(searchBtn);	
+		mainLayout.addComponent(searchBtn);
 		
 		Button refreshBtn = new Button(StringConstants.Refresh);
 		refreshBtn.setIcon(FontAwesome.REFRESH);
@@ -795,17 +772,13 @@ public class ContractView extends ExtendedBaseView{
 		}
 		if (contractStatus == null || contractStatus.getStatusName().equals(contractRespond.getStatusName())) {
 			selectedItem.setChecked(false);
-			container.removeAllItems();
 			contractRespond.setStatusName(null);
 		} else {
 			selectedItem.setChecked(true);
-			container.removeAllItems();
 			contractRespond.setStatusName(contractStatus.getStatusName());
 		}
-		container.addAll(contractRequest.queryContract(contractRespond));
-		pagedFilterTable.setPageLength(StringConstants.PAGE_LENGTH);
-		pagedFilterTable.setContainerDataSource(container);
-		pageSort();
+		refresh();
+
 	}
 
 	/**
@@ -849,10 +822,8 @@ public class ContractView extends ExtendedBaseView{
 
 	public void search(ContractRespond contractRespond) {
 		container.removeAllItems();
-		container.addAll(contractRequest.queryContract(contractRespond));
-		pagedFilterTable.setPageLength(StringConstants.PAGE_LENGTH);
-		pagedFilterTable.setContainerDataSource(container);
-		pageSort();
+		List<ContractRespond> respondOfferList = contractRequest.queryContract(contractRespond);
+		container.addAll(respondOfferList);
 	}
 
 	public void pageSort() {

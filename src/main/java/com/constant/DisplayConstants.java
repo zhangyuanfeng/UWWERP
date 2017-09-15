@@ -21,7 +21,7 @@ public class DisplayConstants {
 	public static String board = "Board";
 	public static String customers = "Customers";
 	public static String headerTitle = "BPT ERP Initiative";
-	public static String pageTitle = "BPT ERP";
+	public static String pageTitle = "PSU ERP";
 	public static String logout = "LogOut";
 	public static String login = "LogIn";
 	public static String company = "Company";

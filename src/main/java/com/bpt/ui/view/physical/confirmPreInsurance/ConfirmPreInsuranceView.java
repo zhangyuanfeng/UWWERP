@@ -8,9 +8,9 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
-import org.tepi.filtertable.paged.PagedFilterTable;
-
 import com.bpt.service.PreInsuranceSearchService;
+import com.bpt.ui.component.ErpFilterGenerator;
+import com.bpt.ui.component.ErpPagedFilterTable;
 import com.bpt.ui.view.physical.Contract.Payment.PaymentDecorator;
 import com.bpt.ui.view.physical.confirmPreInsurance.search.ConfirmPreInsuranceRequest;
 import com.bpt.ui.view.physical.confirmPreInsurance.search.ConfirmPreInsuranceResponse;
@@ -18,12 +18,10 @@ import com.bpt.ui.view.physical.confirmPreInsurance.search.ConfirmPreInsuranceSe
 import com.constant.StringConstants;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.data.util.IndexedContainer;
-import com.vaadin.spring.annotation.UIScope;
 import com.vaadin.ui.Button;
 import com.vaadin.ui.CustomComponent;
 import com.vaadin.ui.CustomTable;
 import com.vaadin.ui.CustomTable.ColumnGenerator;
-import com.vaadin.ui.CustomTable.RowHeaderMode;
 import com.vaadin.ui.HorizontalLayout;
 import com.vaadin.ui.UI;
 import com.vaadin.ui.VerticalLayout;
@@ -68,24 +66,17 @@ public class ConfirmPreInsuranceView extends CustomComponent {
 		btnLayout.addComponents(searchBtn);
 
 		// 表格
-		PagedFilterTable<IndexedContainer> table = buildPagedFilterTable();
+		ErpPagedFilterTable<IndexedContainer> table = buildPagedFilterTable();
 		mainLayout.addComponent(table);
 		mainLayout.setExpandRatio(table, 1.0f);
 	}
 
-	private PagedFilterTable<IndexedContainer> buildPagedFilterTable() {
-		PagedFilterTable<IndexedContainer> table = new PagedFilterTable<IndexedContainer>();
+	@SuppressWarnings("unchecked")
+	private ErpPagedFilterTable<IndexedContainer> buildPagedFilterTable() {
+		ErpPagedFilterTable<IndexedContainer> table = context.getBean(ErpPagedFilterTable.class,"e72645b2-896d-11e7-8868-005056be5fdf");
 		table.setSizeFull();
 		table.setFilterBarVisible(true);
-		table.addStyleName("erp-table erp-table-striped");
-
-		table.setSelectable(true);
-		table.setImmediate(true);
-		table.setMultiSelect(true);
-
-		table.setRowHeaderMode(RowHeaderMode.INDEX);
-		table.setColumnReorderingAllowed(true);
-		table.setColumnCollapsingAllowed(true);
+		
 		table.setFilterDecorator(new PaymentDecorator());
 
 		table.addGeneratedColumn("action", new ColumnGenerator() {
@@ -109,15 +100,11 @@ public class ConfirmPreInsuranceView extends CustomComponent {
 				return operationLayout;
 			}
 		});
+		ErpFilterGenerator erpFilterGenerator = new ErpFilterGenerator();
+		erpFilterGenerator.setSelectFilterColumns("resourceRef", "sellContractRef");
+		table.setFilterGenerator(erpFilterGenerator);
 		
-		List<ConfirmPreInsuranceResponse> ConfirmPreInsuranceResponses = 
-				preInsuranceSearchService.findConfirmPreInsuranceBySql(confirmPreInsuranceRequest);
-
-		container = new BeanItemContainer<>(ConfirmPreInsuranceResponse.class);
-		
-		container.removeAllItems();
-		container.addAll(ConfirmPreInsuranceResponses);
-		
+		container = new BeanItemContainer<>(ConfirmPreInsuranceResponse.class);			
 		table.setContainerDataSource(container);
 
 		table.setColumnHeader("resourceRef", StringConstants.RESOURCE_REF);
@@ -130,6 +117,7 @@ public class ConfirmPreInsuranceView extends CustomComponent {
 		// 控制排序，与字段
 		table.setVisibleColumns("resourceRef", "vesselName", "sellContractRef", "incoterms", "insuredAmount", "action");
 
+		refresh();
 		return table;
 	}
 
