@@ -184,6 +184,10 @@ public class ItemEnum {
     public Content INCORTERM_TYPE_FOB = new Content("FOB", "Incorterm Type");
     public Content INCORTERM_TYPE_CIF = new Content("CIF", "Incorterm Type");
     
+    //bank account type
+    public Content ACCOUNT_TYPE_TR = new Content("TR Account","Bank Account Type");
+    public Content ACCOUNT_TYPE_CURRENT = new Content("Current Account","Bank Account Type");
+    
     @Autowired
     private ItemService itemSvc;
     @Autowired

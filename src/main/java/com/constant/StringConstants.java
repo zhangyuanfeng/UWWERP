@@ -1337,7 +1337,7 @@ public class StringConstants {
 	public static final String TR_Mix = "TR Mix";
 	public static final String TR_Expried_Date = "TR Expried Date";
 	public static final String downloadFile = "downloadFile";
-	public static final String Update_PayMent = "Update PayMent";
+	public static final String Update_PayMent = "Update Payment";
 	public static final String Browse_receive_payment = "Browse receive payment";
 	public static final String Edit_receive_payment = "Edit receive payment";
 	public static final String Mode = "Mode";

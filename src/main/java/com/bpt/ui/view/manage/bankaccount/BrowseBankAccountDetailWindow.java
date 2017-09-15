@@ -92,8 +92,8 @@ public class BrowseBankAccountDetailWindow extends Window {
 			AccountNoLabel.setValue(bankAccount.getAccountNo());
 		if (bankAccount.getSwiftCode() != null)
 			SwiftCodeLabel.setValue(bankAccount.getSwiftCode());
-		if (bankAccount.getAccountType() !=null)
-			AccountTypeLabel.setValue(bankAccount.getAccountType().getName());
+		if (bankAccount.getAccountCcyType() !=null)
+			AccountTypeLabel.setValue(bankAccount.getAccountCcyType().getName());
 		
 	}
 }
