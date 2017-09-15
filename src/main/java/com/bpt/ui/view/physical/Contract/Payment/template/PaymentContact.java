@@ -276,31 +276,17 @@ public class PaymentContact {
         		dateSet.add(date);
         	}
         	
-        	List<Contractresource> tmpList = contractresourceService.findByCounterpartyResource(contractresource);
-        	for (Contractresource resource : tmpList) {
-        		if (resourceRefSet.contains(resource.getResourceRef())) {
-        			continue ;
-        		}
-        		
-        		cpresourceList.add(resource);
-        		resourceRefSet.add(resource.getResourceRef());
-        	}
-        	
         	Contract contract = contractresource.getContract();
         	if (contract.getRoleId().getId().intValue() == ItemEnum.getInstance().CONTRACT_ROLE_SELLER.getId()) {
-        		if (!refSet.contains(contractresource.getResourceRef())) {
-        			refSet.add(contractresource.getResourceRef());
-        			
-        			resourceRef.append(contractresource.getResourceRef()).append("/");
+        		if (!refSet.contains(contractresource.getCounterpartyResource().getResourceRef())) {
+        			refSet.add(contractresource.getCounterpartyResource().getResourceRef());
+        			resourceRef.append(contractresource.getCounterpartyResource().getResourceRef()).append("/");
         		}
         	} else {
-        		for (Contractresource resource : tmpList) {
-        			if (!refSet.contains(resource.getResourceRef())) {
-            			refSet.add(resource.getResourceRef());
-            			
-            			resourceRef.append(resource.getResourceRef()).append("/");
-            		}
-        		}
+        		if (!refSet.contains(contractresource.getResourceRef())) {
+            		refSet.add(contractresource.getResourceRef());
+            		resourceRef.append(contractresource.getResourceRef()).append("/");
+            	}
         	}
         }
        

@@ -164,7 +164,7 @@ public class SinaInterface {
 			// 0:名称；1：不明数字；2：开盘价；3：最高价；4：最低价；5：昨日收盘价；6：买价；7：卖价；8：最新价（收盘价）；9：结算价；
 			// 10：昨日结算价；11：买量；12：卖量；13：持仓量；14成交量;15:商品交易所简称；16；品种名称简称；17：日期
 			List<String> vars = Arrays.asList(value.split(","));
-			productInfo.setClosePrice(new BigDecimal(vars.get(5)));
+			productInfo.setClosePrice(new BigDecimal(vars.get(8)));
 			productInfo.setSettlementPrice(new BigDecimal(vars.get(9)));
 			try {
 				productInfo.setTradeDate(format.parse(vars.get(17)));

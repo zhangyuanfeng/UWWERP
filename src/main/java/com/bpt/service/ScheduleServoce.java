@@ -71,7 +71,7 @@ public class ScheduleServoce {
 	}
 
 	// 新浪期货数据
-	@Scheduled(cron = "0 50 16 * * ?")
+	@Scheduled(cron = "0 30 16 * * ?")
 	public void sinaData() throws Exception {
 		logger.info("SinaInterface...start");
 		sinaInterface.synchronousData();
