@@ -117,6 +117,7 @@ public class ResourceRequestWindow extends Window {
 		startBLValue.setValue(resourceReportRespond.getBlFromDate());
 		endBLValue.setValue(resourceReportRespond.getBlToDate());
 		monthValue.setValue(resourceReportRespond.getMonth());
+		soldValue.setValue(resourceReportRespond.getSold());
 		
 	}
 
@@ -135,7 +136,7 @@ public class ResourceRequestWindow extends Window {
 			resourceReportRespond.setBlFromDate(startBLValue.getValue());
 			resourceReportRespond.setBlToDate(endBLValue.getValue());
 			resourceReportRespond.setMonth(monthValue.getValue());
-			
+			resourceReportRespond.setSold((String) soldValue.getValue());
 			panel.setResourceReportRespond(resourceReportRespond);
 			panel.updateData();
 			close();
@@ -156,6 +157,7 @@ public class ResourceRequestWindow extends Window {
 			startBLValue.setValue(null);
 			endBLValue.setValue(null);
 			monthValue.setValue(null);
+			soldValue.setValue(null);
 		});
 
 	}
@@ -183,8 +185,11 @@ public class ResourceRequestWindow extends Window {
 		sumbit = new Button(StringConstants.SUBMIT);
 		sumbit.addStyleName("erp-btn erp-primary");
 		mainLayout.addComponent(actionLayout);
+		mainLayout.setComponentAlignment(actionLayout, Alignment.MIDDLE_CENTER);
 		actionLayout.addComponent(reset);
 		actionLayout.addComponent(sumbit);
+		actionLayout.setComponentAlignment(reset, Alignment.MIDDLE_CENTER);
+		actionLayout.setComponentAlignment(sumbit, Alignment.MIDDLE_CENTER);
 	}
 
 	private GridLayout buildInput() {

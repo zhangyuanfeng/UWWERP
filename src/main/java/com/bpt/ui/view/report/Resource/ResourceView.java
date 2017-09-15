@@ -203,6 +203,8 @@ public class ResourceView extends CustomComponent implements BaseView {
 		tabsMap.put("BUY_PRICE_SHORT_FORM", String.class.getName());
 		tabsMap.put("SELLER", String.class.getName());
 		tabsMap.put("BUYER", String.class.getName());
+		tabsMap.put("IMPORT_LC", String.class.getName());
+		tabsMap.put("EXPORT_LC", String.class.getName());
 		tabsMap.put("EXPORT_QTY", BigDecimal.class.getName());
 		tabsMap.put("SELL_PRICE_SHORT_FORM", String.class.getName());
 		tabsMap.put("FE", BigDecimal.class.getName());
@@ -222,6 +224,8 @@ public class ResourceView extends CustomComponent implements BaseView {
 		headerEndatas.put("VESSELMOV", "Vessel Movement");
 		headerEndatas.put("DISPORT", "Disport");
 		headerEndatas.put("ISSUE_DATE", "BL Date");
+		headerEndatas.put("IMPORT_LC", "Import LC Status");
+		headerEndatas.put("EXPORT_LC", "Export LC Status");
 		headerEndatas.put("BUY_PRICE_SHORT_FORM", "Buy Price");
 		headerEndatas.put("SELLER", "Buy From");
 		headerEndatas.put("EXPORT_QTY", "Export Qty");
