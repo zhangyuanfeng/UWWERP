@@ -221,16 +221,15 @@ public class ResourceComponentService {
 					List<BLDDMapping> bLDDMappings = blDDMappingService.findByBl(templadingbill);
 
 					for (BLDDMapping bLDDMapping : bLDDMappings) {
-						String DDpropertyName = ladingbill.getBlRef() + "|Disport|"
+						String DDpropertyName = templadingbill.getBlRef() + "|Disport|"
 								+ bLDDMapping.getDisportDeclaration().getPort().getName();
 						// 卸港CIQ
 						componentNameList.add(DDpropertyName);
 
 						// 卸港SGS和结算
 						for (ContractShipmentEvent actualEvent : actualEvents) {
-							String EventpropertyName = ladingbill.getBlRef() + "|" + actualEvent.getEventName() + "|"
+							String EventpropertyName = templadingbill.getBlRef() + "|" + actualEvent.getEventName() + "|"
 									+ bLDDMapping.getDisportDeclaration().getPort().getName();
-
 							componentNameList.add(EventpropertyName);
 						}
 					}
