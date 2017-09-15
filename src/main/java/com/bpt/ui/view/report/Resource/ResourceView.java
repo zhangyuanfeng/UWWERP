@@ -162,9 +162,12 @@ public class ResourceView extends CustomComponent implements BaseView {
 			// 遍历元素数据
 			for (Map<String, Object> eMap : elementDatas) {
 				if (dMap.get("ID").equals(eMap.get("ID"))) {
-					dMap.putAll(eMap);
-					// removeList(elementDatas, eMap);
-					break;
+					if (dMap.get("ID").equals(eMap.get("ID"))) {
+						if(eMap.get("CODE")!=null){
+							dMap.put(eMap.get("CODE").toString(), eMap.get("VALUE"));
+							dMap.put("ELEMENT_STAGE", eMap.get("STAGE"));
+						}
+					}
 				}
 			}
 			// 遍历BUYTOSELL数据
@@ -207,12 +210,13 @@ public class ResourceView extends CustomComponent implements BaseView {
 		tabsMap.put("EXPORT_LC", String.class.getName());
 		tabsMap.put("EXPORT_QTY", BigDecimal.class.getName());
 		tabsMap.put("SELL_PRICE_SHORT_FORM", String.class.getName());
-		tabsMap.put("FE", BigDecimal.class.getName());
-		tabsMap.put("SI", BigDecimal.class.getName());
-		tabsMap.put("AL", BigDecimal.class.getName());
+		tabsMap.put("Fe", BigDecimal.class.getName());
+		tabsMap.put("Si", BigDecimal.class.getName());
+		tabsMap.put("Al", BigDecimal.class.getName());
 		tabsMap.put("P", BigDecimal.class.getName());
 		tabsMap.put("S", BigDecimal.class.getName());
-		tabsMap.put("H2O", BigDecimal.class.getName());
+		tabsMap.put("Moisture", BigDecimal.class.getName());
+		tabsMap.put("ELEMENT_STAGE", String.class.getName());
 
 		headerEndatas.put("COST_CONTER", "Porfit Center");
 		headerEndatas.put("BUYER", "Sell To");
@@ -231,12 +235,13 @@ public class ResourceView extends CustomComponent implements BaseView {
 		headerEndatas.put("EXPORT_QTY", "Export Qty");
 		headerEndatas.put("SELL_Laycan_Date", "Laycan");
 		headerEndatas.put("SELL_PRICE_SHORT_FORM", "Sell Price");
-		headerEndatas.put("FE", "FE");
-		headerEndatas.put("SI", "SI");
-		headerEndatas.put("AL", "AL");
+		headerEndatas.put("Fe", "FE");
+		headerEndatas.put("Si", "SI");
+		headerEndatas.put("Al", "AL");
 		headerEndatas.put("P", "P");
 		headerEndatas.put("S", "S");
-		headerEndatas.put("H2O", "H2O");
+		headerEndatas.put("Moisture", "H2O");
+		headerEndatas.put("ELEMENT_STAGE", "Element Stage");
 	}
 
 	/**
@@ -332,9 +337,12 @@ public class ResourceView extends CustomComponent implements BaseView {
 					// 遍历元素数据
 					for (Map<String, Object> eMap : elementDatas) {
 						if (dMap.get("ID").equals(eMap.get("ID"))) {
-							dMap.putAll(eMap);
+							//dMap.putAll(eMap);
 							// removeList(elementDatas, eMap);
-							break;
+							if(eMap.get("CODE")!=null){
+								dMap.put(eMap.get("CODE").toString(), eMap.get("VALUE"));
+								dMap.put("ELEMENT_STAGE", eMap.get("STAGE"));
+							}
 						}
 					}
 					// 遍历BUYTOSELL数据

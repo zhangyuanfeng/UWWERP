@@ -22,13 +22,13 @@ SELECT
     ) AS 'BUY_Adjustment_Unit_Price',
 	CASE
 	WHEN import_lc.LC_STATUS is not null
-	THEN '已开证'
-	ELSE '未开证'
+	THEN 'Issued'
+	ELSE 'UnIssue'
 	END AS IMPORT_LC,
 	CASE
 	WHEN export_lc.LC_STATUS is not null 
-	THEN '已开证'
-	ELSE '未开证'
+	THEN 'Issued'
+	ELSE 'UnIssue'
 	END AS EXPORT_LC,
 	CASE
 	WHEN contractresource.laycan_start_date IS NOT NULL THEN
@@ -86,7 +86,7 @@ INNER JOIN (
         contract.role_id = 1 AND contract_status.active_resource_flag>0
 ) contractall ON contractresource.contract_id = contractall.id
 LEFT JOIN commodity ON commodity.id = contractresource.commodity_id
-LEFT JOIN (select id,'已开证' as LC_STATUS
+LEFT JOIN (select id,'1' as LC_STATUS
 from contractresource as import_res WHERE
 EXISTS (
 select * from lc_resource_mapping as import_lc_map
@@ -167,7 +167,7 @@ LEFT JOIN (
                 t2.counterparty_resource = t1.ci
         )
 ) cpidTocsid ON cpidTocsid.counterparty_resource = contractresource.id 
-LEFT JOIN (select id,'已开证' as LC_STATUS
+LEFT JOIN (select id,'1' as LC_STATUS
 from contractresource as export_res WHERE
 EXISTS (
 select * from lc_resource_mapping as export_lc_map
