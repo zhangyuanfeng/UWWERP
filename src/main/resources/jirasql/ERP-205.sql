@@ -58,3 +58,14 @@ LEFT JOIN (
 	LEFT JOIN item_group g on g.id = i.group_id
 	where g.group_name = 'BL Status'
 )m on m.name = d.status_name;
+
+-- 权限
+INSERT INTO function_menu_def (`menu_view_name`, `level`, `basic_function`) VALUES ( 'contractBLPoolView', '2', '0');
+
+INSERT INTO user_menu_access (`user_id`, `function_id`, `access_flag`) 
+SELECT u.id, f.function_id, 1
+FROM `user` u
+LEFT JOIN (
+	SELECT f.id AS function_id FROM function_menu_def f 
+	WHERE f.menu_view_name = 'contractBLPoolView'
+)f on 1=1;

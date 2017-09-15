@@ -9,9 +9,13 @@ import org.springframework.jdbc.core.RowMapper;
 import org.springframework.stereotype.Service;
 
 import com.bpt.entity.BLPool;
+import com.bpt.entity.Contractresource;
+import com.bpt.entity.Item;
+import com.bpt.entity.Ladingbill;
 import com.bpt.repository.BLPoolRepository;
 import com.bpt.ui.view.finance.blpool.BLPoolRequest;
 import com.bpt.ui.view.finance.blpool.BLPoolResponse;
+import com.constant.ItemEnum;
 
 @Service
 public class BLPoolService {
@@ -58,13 +62,14 @@ public class BLPoolService {
 				+ " WHERE t.`name` = 'Vessel Nomination' AND e.vessel_id IS NOT NULL GROUP BY r.id)ve on ve.id = pcr.id "
 				+ " WHERE 1=1 ";
 
-		if (bLPoolRequest.getStatus() != null)
+		if (bLPoolRequest.getStatus() != null) {
 			sql += " AND bp.status_id = " + bLPoolRequest.getStatus().getId();
-		System.out.println(sql);
+		}
+
 		return jdbcTemplate.query(sql, rowMappernew);
 	}
 
-	public List<BLPoolResponse> findUsableBL() {
+	public List<BLPoolResponse> findUsableBL(BLPoolRequest bLPoolRequest) {
 		RowMapper<BLPoolResponse> rowMappernew = new BeanPropertyRowMapper<>(BLPoolResponse.class);
 		String sql = "SELECT cbl.id AS bLId, cbl.bl_ref AS bLRef, cbl.issue_date AS issueDate, cbl.weight, dp. NAME AS dischargePort,"
 				+ "	lp. NAME AS loadingPort, cc.contract_id AS contractRef, pcr.resource_ref AS resourceRef, cm. NAME AS commodity,"
@@ -75,9 +80,30 @@ public class BLPoolService {
 				+ " LEFT JOIN bl_resource_mapping pbrm ON pbrm.bl_id = pbl.id LEFT JOIN contractresource pcr ON pcr.id = pbrm.resource_id"
 				+ " LEFT JOIN commodity cm ON cm.id = pcr.commodity_id LEFT JOIN (SELECT r.id, 	s.`name` FROM contractresource r "
 				+ " LEFT JOIN contract_shipment_event e ON e.contractresource_id = r.id LEFT JOIN ship s ON s.id = e.vessel_id "
-				+ "	LEFT JOIN item t ON t.id = e.event_id WHERE t.`name` = 'Vessel Nomination' AND e.vessel_id IS NOT NULL GROUP BY	r.id ) ve ON ve.id = pcr.id"
+				+ "	LEFT JOIN item t ON t.id = e.event_id WHERE t.`name` = 'Vessel Nomination' GROUP BY	r.id ) ve ON ve.id = pcr.id"
 				+ " WHERE cbl.id NOT in ( SELECT  p.bl_id FROM bl_pool p ) AND cc.role_id = 2";
-		System.out.println(sql);
+
+		if (bLPoolRequest.getResourceRef() != null && !bLPoolRequest.getResourceRef().isEmpty()) {
+			sql += " AND pcr.resource_ref = '" + bLPoolRequest.getResourceRef() + "'";
+		}
+
+		if (bLPoolRequest.getbLRef() != null && !bLPoolRequest.getbLRef().isEmpty()) {
+			sql += " AND cbl.bl_ref = '" + bLPoolRequest.getbLRef() + "'";
+		}
+
 		return jdbcTemplate.query(sql, rowMappernew);
+	}
+
+	public List<Ladingbill> findBLFromBLPoolByResourceAndStatus(Contractresource resource, Item status) {
+		return bLPoolRepository.findBLFromBLPoolByResourceAndStatus(resource, status);
+	}
+
+	public List<Ladingbill> findUsableBLFromBLPoolByResource(Contractresource contractresource) {
+		return bLPoolRepository.findBLFromBLPoolByResourceAndStatus(contractresource,
+				ItemEnum.getInstance().BL_USABLE.getItem());
+	}
+
+	public BLPool findByLadingbill(Ladingbill bl) {
+		return bLPoolRepository.findByLadingbill(bl);
 	}
 }

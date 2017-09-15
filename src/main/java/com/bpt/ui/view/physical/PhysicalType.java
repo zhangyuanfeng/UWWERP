@@ -6,9 +6,8 @@ import com.bpt.ui.view.physical.Contract.Invoice.InvoiceView;
 import com.bpt.ui.view.physical.Contract.LC.LCView;
 import com.bpt.ui.view.physical.Contract.NoticeOfArrival.NoticePaymentArrivalView;
 import com.bpt.ui.view.physical.Contract.Payment.PaymentView;
+import com.bpt.ui.view.physical.Contract.blpool.ContractBLPoolView;
 import com.bpt.ui.view.physical.Contract.confirmpayment.ConfirmPaymentView;
-import com.bpt.ui.view.physical.Contract.postcontract.PostContractView;
-import com.bpt.ui.view.physical.confirmPreInsurance.ConfirmPreInsuranceView;
 import com.bpt.ui.view.physical.insurance.InsuranceMainView;
 import com.bpt.ui.view.physical.intention.IntentionView;
 import com.bpt.ui.view.physical.longTermContract.LongTermContractView;
@@ -35,7 +34,8 @@ public enum PhysicalType {
 
 //	CONFIRMPREINSURANCE_VIEW("Confirm Pre-Insurance", ConfirmPreInsuranceView.CONFIRMPREINSURANCE_VIEW, "Confirm Pre-Insurance Book"),
 	INSURANCE_VIEW("Insurance", InsuranceMainView.INSURANCEMAIN_VIEW, "Insurance Book"),
-	NOTICEOFARRIVAL_VIEW("NoticeArrival", NoticePaymentArrivalView.NOTICEPAYMENTARRIVAL_VIEW, "Notice Arrival");
+	NOTICEOFARRIVAL_VIEW("NoticeArrival", NoticePaymentArrivalView.NOTICEPAYMENTARRIVAL_VIEW, "Notice Arrival"),
+	CONTRACT_BL_POOL_VIEW("Contract BL Pool", ContractBLPoolView.CONTRACT_BL_POLL_VIEW, "Contract BL Pool");
 	//AMENDCONTRACT_VIEW("Past Contract", PostContractView.POSTCONTRACT_VIEW, "Past Contract Book");//合同补录功能
 
 	/**

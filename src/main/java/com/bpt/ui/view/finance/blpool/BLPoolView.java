@@ -106,7 +106,6 @@ public class BLPoolView extends CustomComponent implements BaseView {
 		table.setColumnHeader("weight", StringConstants.BL_WEIGHT);
 		table.setColumnHeader("dischargePort", StringConstants.BL_DISCHARGE_PORT);
 		table.setColumnHeader("loadingPort", StringConstants.LOADING_PORT);
-		table.setColumnHeader("action", StringConstants.ACTION);
 
 		table.addGeneratedColumn("weight", new ColumnGenerator() {
 			@Override
@@ -116,25 +115,8 @@ public class BLPoolView extends CustomComponent implements BaseView {
 			}
 		});
 
-		table.addGeneratedColumn("action", new ColumnGenerator() {
-			@Override
-			public Object generateCell(CustomTable source, Object itemId, Object columnId) {
-				// BLPoolResponse bLPoolResponse = (BLPoolResponse) itemId;
-
-				HorizontalLayout horLayout = new HorizontalLayout();
-				Button EditBtn = new Button(StringConstants.EDIT);
-				horLayout.addComponents(EditBtn);
-				EditBtn.addStyleName("link");
-				EditBtn.addClickListener(e -> {
-
-				});
-				return horLayout;
-			}
-
-		});
-
 		table.setVisibleColumns("bLRef", "status", "contractRef", "resourceRef", "commodity", "vessel", "issueDate",
-				"weight", "loadingPort", "dischargePort", "action");
+				"weight", "loadingPort", "dischargePort");
 
 		return table;
 	}

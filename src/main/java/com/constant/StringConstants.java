@@ -331,7 +331,7 @@ public class StringConstants {
 	public static final String ACTION_BAR = "操作栏";
 	public static final String COMPARE = "对比";
 	public static final String UPLAOD = "上传";
-	public static final String CLEAR = "清空";
+	public static final String CLEAR = "Clear";
 
 	// 需求详情
 	public static final String TRANSACTION_DEMAND = "业务需求";

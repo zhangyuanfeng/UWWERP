@@ -21,6 +21,13 @@ public class ItemEnum {
 	public Content BL_IN_TRANSIT = new Content("InTransit", "BL Status");
 	public Content BL_COMPLETED = new Content("Completed", "BL Status");
 
+	// Transfer Status
+	public Content BL_TRANSFER_STATUS_REJECTED = new Content("Rejected", "B/L Transfer Status");
+	public Content BL_TRANSFER_STATUS_COSTOMER_RECIVED = new Content("Costomer Recived", "B/L Transfer Status");
+	public Content BL_TRANSFER_STATUS_SEND = new Content("Send", "B/L Transfer Status");
+	public Content BL_TRANSFER_STATUS_APPROVED = new Content("Approved", "B/L Transfer Status");
+	public Content BL_TRANSFER_STATUS_PENDING_APPROVE = new Content("Pending Approve", "B/L Transfer Status");
+
 	// naming convention <item name>_<group name>
 	// Commodity COST TYPE
 	public Content COST_TYPE_PROVISIONAL = new Content("Provisional Price Cost", "Commodity Cost Type");

@@ -27,6 +27,9 @@ import com.vaadin.ui.Button;
 import com.vaadin.ui.CheckBox;
 import com.vaadin.ui.CustomTable;
 import com.vaadin.ui.CustomTable.ColumnGenerator;
+import com.vaadin.ui.HorizontalLayout;
+import com.vaadin.ui.Label;
+import com.vaadin.ui.TextField;
 import com.vaadin.ui.VerticalLayout;
 import com.vaadin.ui.Window;
 
@@ -40,7 +43,11 @@ public class AddBLWindow extends Window {
 	@Autowired
 	private ApplicationContext context;
 
-	private List<BLPoolResponse> vos;
+	private List<BLPoolResponse> bLPoolResponses;
+
+	private BLPoolRequest bLPoolRequest = new BLPoolRequest();
+
+	private BeanItemContainer<BLPoolResponse> container;
 
 	@PostConstruct
 	private void initUI() {
@@ -55,6 +62,8 @@ public class AddBLWindow extends Window {
 		mainLayout.setSpacing(true);
 		setContent(mainLayout);
 
+		mainLayout.addComponent(buildSearchLayout());
+
 		ErpPagedFilterTable<IndexedContainer> table = buildBLTable();
 		mainLayout.addComponent(table);
 		mainLayout.addComponent(table.createControls(new PagedFilterControlConfig()));
@@ -63,6 +72,54 @@ public class AddBLWindow extends Window {
 		mainLayout.addComponent(submitBtn);
 		mainLayout.setComponentAlignment(submitBtn, Alignment.BOTTOM_CENTER);
 
+		updateData();
+	}
+
+	private HorizontalLayout buildSearchLayout() {
+		HorizontalLayout mainLayout = new HorizontalLayout();
+		mainLayout.setSpacing(true);
+
+		Label bLRefLabel = new Label("BL Ref");
+		mainLayout.addComponent(bLRefLabel);
+		mainLayout.setComponentAlignment(bLRefLabel, Alignment.MIDDLE_CENTER);
+
+		TextField bLRefTextField = new TextField();
+		bLRefTextField.setWidth("200px");
+		mainLayout.addComponent(bLRefTextField);
+
+		Label resoruceRefLabel = new Label("Resource Ref");
+		mainLayout.addComponent(resoruceRefLabel);
+		mainLayout.setComponentAlignment(resoruceRefLabel, Alignment.MIDDLE_CENTER);
+
+		TextField resourceTextField = new TextField();
+		resourceTextField.setWidth("200px");
+		mainLayout.addComponent(resourceTextField);
+
+		Button searchBtn = new Button(StringConstants.Search);
+		searchBtn.setWidth("100px");
+		searchBtn.addStyleName("erp-btn erp-primary");
+		mainLayout.addComponent(searchBtn);
+		mainLayout.setComponentAlignment(searchBtn, Alignment.MIDDLE_CENTER);
+		searchBtn.addClickListener((e) -> {
+			bLPoolRequest.setResourceRef(resourceTextField.getValue());
+			bLPoolRequest.setbLRef(bLRefTextField.getValue());
+			updateData();
+		});
+
+		Button clearBtn = new Button(StringConstants.CLEAR);
+		clearBtn.setWidth("100px");
+		clearBtn.addStyleName("erp-btn erp-primary");
+		mainLayout.addComponent(clearBtn);
+		mainLayout.setComponentAlignment(clearBtn, Alignment.MIDDLE_CENTER);
+		clearBtn.addClickListener((e) -> {
+			bLRefTextField.clear();
+			resourceTextField.clear();
+			bLPoolRequest.setResourceRef(null);
+			bLPoolRequest.setbLRef(null);
+			updateData();
+		});
+
+		return mainLayout;
 	}
 
 	@SuppressWarnings("unchecked")
@@ -88,18 +145,17 @@ public class AddBLWindow extends Window {
 		table.addGeneratedColumn("select", new ColumnGenerator() {
 			@Override
 			public Object generateCell(CustomTable source, Object itemId, Object columnId) {
-				BLPoolResponse vo = (BLPoolResponse) itemId;
+				BLPoolResponse bLPoolResponse = (BLPoolResponse) itemId;
 				CheckBox checkBox = new CheckBox();
+				checkBox.setValue(bLPoolResponse.isSelected());
 				checkBox.addValueChangeListener((e) -> {
-					vo.setSelected(checkBox.getValue());
+					bLPoolResponse.setSelected(checkBox.getValue());
 				});
 				return checkBox;
 			}
 		});
 
-		vos = bLPoolService.findUsableBL();
-		BeanItemContainer<BLPoolResponse> container = new BeanItemContainer<>(BLPoolResponse.class);
-		container.addAll(vos);
+		container = new BeanItemContainer<>(BLPoolResponse.class);
 		table.setContainerDataSource(container);
 
 		table.setVisibleColumns("select", "bLRef", "contractRef", "resourceRef", "commodity", "vessel", "issueDate",
@@ -118,12 +174,11 @@ public class AddBLWindow extends Window {
 
 			List<BLPool> bLPools = new ArrayList<>();
 			Item status = ItemEnum.getInstance().BL_USABLE.getItem();
-			for (BLPoolResponse vo : vos) {
-				if (vo.isSelected()) {
+			for (BLPoolResponse bLPoolResponse : bLPoolResponses) {
+				if (bLPoolResponse.isSelected()) {
 					BLPool bLPool = new BLPool();
-					System.out.println(vo.getbLId());
 					Ladingbill ladingbill = new Ladingbill();
-					ladingbill.setId(vo.getbLId());
+					ladingbill.setId(bLPoolResponse.getbLId());
 					bLPool.setLadingbill(ladingbill);
 
 					bLPool.setStatus(status);
@@ -141,5 +196,11 @@ public class AddBLWindow extends Window {
 			close();
 		});
 		return submitBtn;
+	}
+
+	private void updateData() {
+		container.removeAllItems();
+		bLPoolResponses = bLPoolService.findUsableBL(bLPoolRequest);
+		container.addAll(bLPoolResponses);
 	}
 }
