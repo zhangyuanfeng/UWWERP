@@ -637,8 +637,8 @@ public class AddInvoiceWindow extends Window {
 		Label counterParty = new Label(StringConstants.COUNTER_PARTY);
 		counterParty.addStyleName("erp-form-label");
 		counterpartyValue = new ComboBox();
-		roleValue.setRequired(true);
-		roleValue.setRequiredError(StringConstants.COUNTER_PARTY + " can not be null.");
+		counterpartyValue.setRequired(true);
+		counterpartyValue.setRequiredError(StringConstants.COUNTER_PARTY + " can not be null.");
 		counterpartyValue.addStyleName("erp-form-control");
 		List<Company> CounterpartyValueList = companyService.findActiveAll();
 		BeanItemContainer<Company> CounterpartyValueContainer = new BeanItemContainer<Company>(Company.class);
@@ -722,10 +722,6 @@ public class AddInvoiceWindow extends Window {
 		amountValue.setRequired(true);
 		amountValue.setRequiredError(StringConstants.AMOUNT + " can not be null.");
 		amountValue.addValueChangeListener(e -> {
-			if (!StringUtils.isTrimEmpty(amountValue.getValue())) {
-				BigDecimal num = NumberUtils.toBigDecimal(amountValue.getValue());
-//				amountValue.setBigDecimalValue(NumberUtils.toString(num, 2, true));
-			}
 			try {
 				amountValue.validate();
 				save.setEnabled(true);
@@ -735,6 +731,13 @@ public class AddInvoiceWindow extends Window {
 				amountValue.setValidationVisible(true);
 				save.setEnabled(false);
 				submit.setEnabled(false);
+				
+				return;
+			}
+			
+			if (!StringUtils.isTrimEmpty(amountValue.getValue())) {
+				BigDecimal num = NumberUtils.toBigDecimal(amountValue.getValue());
+				amountValue.setBigDecimalValue(NumberUtils.toString(num, 2, true));
 			}
 		});
 
@@ -876,7 +879,8 @@ public class AddInvoiceWindow extends Window {
 		contractInvoice.setUpdateBy(getCurrentUser());
 		contractInvoice.setUpdateTime(new Date());
 		
-		contractInvoice.setInvoiceRef(invoiceRefValue.getValue());
+		String value = invoiceRefValue.getValue().trim().toUpperCase();
+		contractInvoice.setInvoiceRef(value);
 		contractInvoice.setCounterpartyId(counterparty);
 		contractInvoice.setPaymentRole(paymentRole);
 		
@@ -1002,6 +1006,7 @@ public class AddInvoiceWindow extends Window {
 		contractCost = contractCostService.save(contractCost);
 		
 		ContractInvoiceDetail invoiceDetail = new ContractInvoiceDetail();
+		invoiceDetail.setContractInvoice(contractInvoice);
 		invoiceDetail.setContractCost(contractCost);
 		invoiceDetail.setCurrency(currency);
 
