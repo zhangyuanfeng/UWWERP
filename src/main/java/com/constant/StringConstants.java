@@ -800,6 +800,7 @@ public class StringConstants {
 	public static final String USER_EMAIL = "E-mail";
 	public static final String USER_ROLE = "Role";
 	public static final String USER_TEAM = "Team";
+	public static final String USER_MENU = "Menu";
 	public static final String USER_ACCOUNT_CANNOT_BE_NULL = "Account can not be null.";
 	public static final String USER_PWD_CANNOT_BE_NULL = "password can not be null.";
 	public static final String USER_FIRST_NAME_CAN_NOT_BE_NULL = "FirstName can not be null";
