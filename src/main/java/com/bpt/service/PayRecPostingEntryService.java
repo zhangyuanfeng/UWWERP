@@ -103,7 +103,7 @@ public class PayRecPostingEntryService {
 					ccy = ci.getCurrency().getName();
 				}
 				
-				PayRecIntegrationData data = new PayRecIntegrationData(FinIntegrationUtil.getPayRecDocType(cp, ci),cp.getCreateTime(),cp.getPaymentRef(),ccy,new BigDecimal("1.0"),cpd.getAmount(),cpd.getAmount(),"M");
+				PayRecIntegrationData data = new PayRecIntegrationData(FinIntegrationUtil.getPayRecDocType(cp, ci),cp.getPaymentDate(),cp.getPaymentRef(),ccy,new BigDecimal("1.0"),cpd.getAmount(),cpd.getAmount(),"M");
 				data.setInvoiceNo(ci.getInvoiceRef());
 				String dc = "";
 				if(ci.getPaymentRole().getId() == ItemEnum.getInstance().PAYMENT_ROLE_AR.getId()){
