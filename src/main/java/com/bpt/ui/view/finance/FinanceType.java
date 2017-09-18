@@ -3,9 +3,9 @@ package com.bpt.ui.view.finance;
 import com.bpt.ui.view.finance.payment.PayMentView;
 import com.bpt.ui.view.finance.receivepayment.ReceivePayMent;
 import com.bpt.ui.view.finance.LC.LCFinanceView;
+import com.bpt.ui.view.finance.blpool.BLPoolView;
 import com.bpt.ui.view.finance.creditusage.CreditUsageView;
 import com.bpt.ui.view.finance.noticeofarrival.NoticeLCArrivalView;
-import com.bpt.ui.view.finance.noticeofarrival.QueryContractByLCView;
 import com.bpt.ui.view.finance.tr.TrustReceiptView;
 
 public enum FinanceType {
@@ -14,7 +14,8 @@ public enum FinanceType {
 	FINANCE_LC_VIEW("LC Pending Update",LCFinanceView.FINANCE_LC_VIEW, "LC Pending Update"),
 	RECEIVE_PAYMENT("Receive PayMent",ReceivePayMent.RECEIVEPAYMENT_VIEW,"Create a payment"),
 	Credit_Usage("Credit Usage",CreditUsageView.CREDIT_USAGE_VIEW,"处理trust_receipt"),
-	NOTICE_OF_ARRIVAL("Notice of Arrival",NoticeLCArrivalView.NOTICEARRIVAL_VIEW,"Notice of Arrival");
+	NOTICE_OF_ARRIVAL("Notice of Arrival",NoticeLCArrivalView.NOTICEARRIVAL_VIEW,"Notice of Arrival"),
+	BL_POOL("BL Pool",BLPoolView.BL_POOL_VIEW,"BL Pool");
 	
 	/**
 	 * 模块

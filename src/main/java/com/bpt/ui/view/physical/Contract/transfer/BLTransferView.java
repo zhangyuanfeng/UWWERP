@@ -12,7 +12,10 @@ import com.bpt.entity.BLTransfer;
 import com.bpt.entity.Contract;
 import com.bpt.entity.User;
 import com.bpt.service.BLTransferService;
+import com.bpt.ui.component.ConfirmButton;
 import com.bpt.util.ERPPanel;
+import com.bpt.util.NotificationUtil;
+import com.constant.ItemEnum;
 import com.constant.StringConstants;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.server.VaadinSession;
@@ -23,6 +26,7 @@ import com.vaadin.ui.HorizontalLayout;
 import com.vaadin.ui.Label;
 import com.vaadin.ui.Table;
 import com.vaadin.ui.Table.ColumnGenerator;
+import com.vaadin.ui.TextField;
 import com.vaadin.ui.UI;
 import com.vaadin.ui.VerticalLayout;
 
@@ -197,13 +201,34 @@ public class BLTransferView extends CustomComponent {
 			}
 		});
 
+		table.addGeneratedColumn("dhlNo", new ColumnGenerator() {
+			@Override
+			public Object generateCell(final Table source, final Object itemId, Object columnId) {
+				BLTransfer bLTransfer = (BLTransfer) itemId;
+				TextField dhlNoTextField = new TextField();
+				dhlNoTextField.setValue(bLTransfer.getDhlNo() == null ? "" : bLTransfer.getDhlNo());
+				dhlNoTextField.addValueChangeListener((e) -> {
+					bLTransfer.setDhlNo(dhlNoTextField.getValue());
+					NotificationUtil.success("Status has changed.");
+				});
+				dhlNoTextField.setEnabled(
+						bLTransfer.getStatus().equals(ItemEnum.getInstance().BL_TRANSFER_STATUS_APPROVED.getItem()));
+
+				return dhlNoTextField;
+			}
+		});
+
 		table.addGeneratedColumn("action", new ColumnGenerator() {
 			@Override
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
 				BLTransfer bLTransfer = (BLTransfer) itemId;
 
 				HorizontalLayout operationLayout = new HorizontalLayout();
+
 				Button editButton = new Button(StringConstants.EDIT);
+				operationLayout.addComponent(editButton);
+				// 屏蔽掉
+				editButton.setVisible(false);
 				editButton.setStyleName("link");
 				editButton.addClickListener(e -> {
 					AddBLTransferWindow window = context.getBean(AddBLTransferWindow.class);
@@ -213,18 +238,43 @@ public class BLTransferView extends CustomComponent {
 
 				Button BrowseBtn = new Button(StringConstants.Browse);
 				BrowseBtn.setStyleName("link");
+				operationLayout.addComponents(BrowseBtn);
 				BrowseBtn.addClickListener(e -> {
 					BrowseBLTransferWindow window = context.getBean(BrowseBLTransferWindow.class);
 					window.initData(bLTransfer);
 					UI.getCurrent().addWindow(window);
 				});
-				editButton.setVisible(false);
-				operationLayout.addComponents(editButton, BrowseBtn);
+
+				ConfirmButton sendBtn = new ConfirmButton("Send");
+				operationLayout.addComponent(sendBtn);
+				sendBtn.setInfo("Do you want to change the status of this transfer to the Send?");
+				sendBtn.setStyleName("link");
+				sendBtn.setVisible(
+						bLTransfer.getStatus().equals(ItemEnum.getInstance().BL_TRANSFER_STATUS_APPROVED.getItem()));
+				sendBtn.addClickListener(e -> {
+					bLTransfer.setStatus(ItemEnum.getInstance().BL_TRANSFER_STATUS_SEND.getItem());
+					bLTransferService.save(bLTransfer);
+					table.refreshRowCache();
+				});
+
+				ConfirmButton costomerRecivedBtn = new ConfirmButton("Costomer Recived");
+				operationLayout.addComponent(costomerRecivedBtn);
+				costomerRecivedBtn
+						.setInfo("Do you want to change the status of this transfer to the Costomer Recived?");
+				costomerRecivedBtn.setStyleName("link");
+				costomerRecivedBtn.setVisible(
+						bLTransfer.getStatus().equals(ItemEnum.getInstance().BL_TRANSFER_STATUS_SEND.getItem()));
+				costomerRecivedBtn.addClickListener(e -> {
+					bLTransfer.setStatus(ItemEnum.getInstance().BL_TRANSFER_STATUS_COSTOMER_RECIVED.getItem());
+					bLTransferService.save(bLTransfer);
+					table.refreshRowCache();
+				});
+
 				return operationLayout;
 			}
 		});
 
-		table.setVisibleColumns("transferRef", "contract", "paymentMethod", "status", "createDate", "action");
+		table.setVisibleColumns("transferRef", "contract", "paymentMethod", "status", "createDate", "dhlNo", "action");
 		return table;
 	}
 

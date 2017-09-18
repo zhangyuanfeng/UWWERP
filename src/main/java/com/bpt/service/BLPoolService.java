@@ -1,0 +1,109 @@
+package com.bpt.service;
+
+import java.util.List;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.jdbc.core.BeanPropertyRowMapper;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.jdbc.core.RowMapper;
+import org.springframework.stereotype.Service;
+
+import com.bpt.entity.BLPool;
+import com.bpt.entity.Contractresource;
+import com.bpt.entity.Item;
+import com.bpt.entity.Ladingbill;
+import com.bpt.repository.BLPoolRepository;
+import com.bpt.ui.view.finance.blpool.BLPoolRequest;
+import com.bpt.ui.view.finance.blpool.BLPoolResponse;
+import com.constant.ItemEnum;
+
+@Service
+public class BLPoolService {
+
+	@Autowired
+	private BLPoolRepository bLPoolRepository;
+	@Autowired
+	private JdbcTemplate jdbcTemplate;
+
+	public BLPool save(BLPool bLPool) {
+		return bLPoolRepository.save(bLPool);
+	}
+
+	public List<BLPool> save(List<BLPool> bLPools) {
+		return (List<BLPool>) bLPoolRepository.save(bLPools);
+	}
+
+	public List<BLPool> findAll() {
+		return bLPoolRepository.findAll();
+	}
+
+	public void deleteBLPool(BLPool bLPool) {
+		bLPoolRepository.delete(bLPool);
+	}
+
+	public void deleteById(Integer id) {
+		bLPoolRepository.delete(id);
+	}
+
+	public List<BLPoolResponse> findByBLPoolRequest(BLPoolRequest bLPoolRequest) {
+		RowMapper<BLPoolResponse> rowMappernew = new BeanPropertyRowMapper<BLPoolResponse>(BLPoolResponse.class);
+		String sql = " SELECT bp.id, s. NAME AS status, cbl.bl_ref AS bLRef, cbl.issue_date AS issueDate,"
+				+ " cbl.weight, cbl.id AS bLId, dp. NAME AS dischargePort, lp. NAME AS loadingPort, cc.contract_id AS contractRef,"
+				+ "	pcr.resource_ref AS resourceRef, cm.name AS commodity, ve.name AS vessel "
+				+ " FROM bl_pool bp LEFT JOIN item s ON s.id = bp.status_id"
+				+ " LEFT JOIN ladingbill cbl ON cbl.id = bp.bl_id LEFT JOIN `port` dp ON dp.id = cbl.discharge_port"
+				+ " LEFT JOIN `port` lp ON lp.id = cbl.loading_port LEFT JOIN bl_resource_mapping cbrm ON cbrm.bl_id = cbl.id"
+				+ " LEFT JOIN contractresource ccr ON ccr.id = cbrm.resource_id LEFT JOIN contract cc ON cc.id = ccr.contract_id"
+				+ " LEFT JOIN bl_mapping bm ON bm.c_bl_id = cbl.id LEFT JOIN ladingbill pbl ON pbl.id = bm.p_bl_id"
+				+ " LEFT JOIN bl_resource_mapping pbrm on pbrm.bl_id = pbl.id LEFT JOIN contractresource pcr ON pcr.id = pbrm.resource_id"
+				+ " LEFT JOIN commodity cm ON cm.id = pcr.commodity_id"
+				+ " LEFT JOIN (SELECT r.id, s.`name` FROM contractresource r LEFT JOIN contract_shipment_event e on e.contractresource_id = r.id"
+				+ " LEFT JOIN ship s ON s.id = e.vessel_id LEFT JOIN item t on t.id = e.event_id "
+				+ " WHERE t.`name` = 'Vessel Nomination' AND e.vessel_id IS NOT NULL GROUP BY r.id)ve on ve.id = pcr.id "
+				+ " WHERE 1=1 ";
+
+		if (bLPoolRequest.getStatus() != null) {
+			sql += " AND bp.status_id = " + bLPoolRequest.getStatus().getId();
+		}
+
+		return jdbcTemplate.query(sql, rowMappernew);
+	}
+
+	public List<BLPoolResponse> findUsableBL(BLPoolRequest bLPoolRequest) {
+		RowMapper<BLPoolResponse> rowMappernew = new BeanPropertyRowMapper<>(BLPoolResponse.class);
+		String sql = "SELECT cbl.id AS bLId, cbl.bl_ref AS bLRef, cbl.issue_date AS issueDate, cbl.weight, dp. NAME AS dischargePort,"
+				+ "	lp. NAME AS loadingPort, cc.contract_id AS contractRef, pcr.resource_ref AS resourceRef, cm. NAME AS commodity,"
+				+ "	ve. NAME AS vessel FROM ladingbill cbl LEFT JOIN `port` dp ON dp.id = cbl.discharge_port"
+				+ " LEFT JOIN `port` lp ON lp.id = cbl.loading_port LEFT JOIN bl_resource_mapping cbrm ON cbrm.bl_id = cbl.id"
+				+ " LEFT JOIN contractresource ccr ON ccr.id = cbrm.resource_id LEFT JOIN contract cc ON cc.id = ccr.contract_id"
+				+ " LEFT JOIN bl_mapping bm ON bm.c_bl_id = cbl.id LEFT JOIN ladingbill pbl ON pbl.id = bm.p_bl_id"
+				+ " LEFT JOIN bl_resource_mapping pbrm ON pbrm.bl_id = pbl.id LEFT JOIN contractresource pcr ON pcr.id = pbrm.resource_id"
+				+ " LEFT JOIN commodity cm ON cm.id = pcr.commodity_id LEFT JOIN (SELECT r.id, 	s.`name` FROM contractresource r "
+				+ " LEFT JOIN contract_shipment_event e ON e.contractresource_id = r.id LEFT JOIN ship s ON s.id = e.vessel_id "
+				+ "	LEFT JOIN item t ON t.id = e.event_id WHERE t.`name` = 'Vessel Nomination' GROUP BY	r.id ) ve ON ve.id = pcr.id"
+				+ " WHERE cbl.id NOT in ( SELECT  p.bl_id FROM bl_pool p ) AND cc.role_id = 2";
+
+		if (bLPoolRequest.getResourceRef() != null && !bLPoolRequest.getResourceRef().isEmpty()) {
+			sql += " AND pcr.resource_ref = '" + bLPoolRequest.getResourceRef() + "'";
+		}
+
+		if (bLPoolRequest.getbLRef() != null && !bLPoolRequest.getbLRef().isEmpty()) {
+			sql += " AND cbl.bl_ref = '" + bLPoolRequest.getbLRef() + "'";
+		}
+
+		return jdbcTemplate.query(sql, rowMappernew);
+	}
+
+	public List<Ladingbill> findBLFromBLPoolByResourceAndStatus(Contractresource resource, Item status) {
+		return bLPoolRepository.findBLFromBLPoolByResourceAndStatus(resource, status);
+	}
+
+	public List<Ladingbill> findUsableBLFromBLPoolByResource(Contractresource contractresource) {
+		return bLPoolRepository.findBLFromBLPoolByResourceAndStatus(contractresource,
+				ItemEnum.getInstance().BL_USABLE.getItem());
+	}
+
+	public BLPool findByLadingbill(Ladingbill bl) {
+		return bLPoolRepository.findByLadingbill(bl);
+	}
+}
