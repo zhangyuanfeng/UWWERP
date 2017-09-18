@@ -15,6 +15,8 @@ import org.activiti.engine.task.TaskQuery;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 import org.springframework.stereotype.Component;
+import org.tepi.filtertable.paged.PagedFilterControlConfig;
+
 import com.bpt.entity.BLTransfer;
 import com.bpt.entity.BLTransferMapping;
 import com.bpt.entity.Contract;
@@ -205,6 +207,8 @@ public class PendingApproveView extends CustomComponent implements BaseView, LCF
 
 		ErpPagedFilterTable<IndexedContainer> pagedFilterTable = buildPagedFilterTable();
 		mainLayout.addComponent(pagedFilterTable);
+		mainLayout.addComponent(pagedFilterTable.createControls(new PagedFilterControlConfig()));
+		mainLayout.setExpandRatio(pagedFilterTable, 1.0f);
 		return mainLayout;
 	}
 
@@ -306,7 +310,6 @@ public class PendingApproveView extends CustomComponent implements BaseView, LCF
 			}
 		}
 		getTaskRespond(listSubmitApproveTask, false);
-		table.setPageLength(table.getItemIds().size());
 	}
 
 	private User getCurrentUser() {

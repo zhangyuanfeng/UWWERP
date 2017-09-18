@@ -12,6 +12,8 @@ import org.activiti.engine.task.TaskQuery;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 import org.springframework.stereotype.Component;
+import org.tepi.filtertable.paged.PagedFilterControlConfig;
+
 import com.bpt.entity.ContractCost;
 import com.bpt.entity.User;
 import com.bpt.service.CompanyService;
@@ -144,6 +146,8 @@ public class MyNoticeView extends CustomComponent implements BaseView, LCFinance
 
 		ErpPagedFilterTable<IndexedContainer> pagedFilterTable = buildPagedFilterTable();
 		mainLayout.addComponent(pagedFilterTable);
+		mainLayout.addComponent(pagedFilterTable.createControls(new PagedFilterControlConfig()));
+		mainLayout.setExpandRatio(pagedFilterTable, 1.0f);
 		return mainLayout;
 	}
 
@@ -240,7 +244,6 @@ public class MyNoticeView extends CustomComponent implements BaseView, LCFinance
 		}
 		container.removeAllItems();
 		getTaskRespond(listApproveTask);
-		table.setPageLength(table.getItemIds().size());
 	}
 
 	private User getCurrentUser() {
