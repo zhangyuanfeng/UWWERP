@@ -25,9 +25,11 @@ public class InvoiceSearchService {
 
 		String sql = "SELECT si.id as statusId, si.`name` as statusName, c.role_id as roleId,pi.`name` as paymentRole,"
 				+ " ci.invoice_ref as invoiceRef, ci.id as invoiceId, ic.company_code as invoicePartyCode,"
-				+ " ti.`name` as typeName, cp.company_code as counterPartyCode,"
-				+ " r.resource_ref as resourceRef, cm.`name` as commodityName,"
-				+ " cc.quantity, cc.unit_price as price, ci.amount, ci.create_date as createDate,"
+				+ " ti.`name` as typeName, cp.company_code as counterPartyCode, c.contract_id as contractRef,"
+				+ " GROUP_CONCAT(CASE WHEN c.role_id = 1 THEN r.resource_ref ELSE cr.resource_ref END SEPARATOR ' / ') as resourceRef,"
+				+ " GROUP_CONCAT(cm.`name` SEPARATOR ' / ') as commodityName,"
+				+ " GROUP_CONCAT(cc.quantity SEPARATOR ' / ') AS quantity, GROUP_CONCAT(cc.unit_price SEPARATOR ' / ') as price,"
+				+ " ci.amount, ci.create_date as createDate,"
 				+ " concat(cu.lastname,cu.firstname) as operationUserName, s.`name` as vesselName"
 				+ " FROM contract_invoice as ci" + " LEFT JOIN item as si on si.id = ci.invoice_status_id"
 				+ " LEFT JOIN item as ti on ti.id = ci.invoice_type_id"
@@ -35,6 +37,7 @@ public class InvoiceSearchService {
 				+ " LEFT JOIN contract_invoice_detail as cid on cid.invoice_id = ci.id"
 				+ " LEFT JOIN contract_cost cc on cc.id =cid.cost_id"
 				+ " LEFT JOIN contractresource as r on r.id = cc.contractresource_id"
+				+ " LEFT JOIN contractresource as cr on cr.id = r.counterparty_resource"
 				+ " LEFT JOIN contract as c on c.id = r.contract_id"
 				+ "	LEFT JOIN company as cp on cp.id = c.counterparty_id"
 				+ " LEFT JOIN commodity cm on cm.id = r.commodity_id"
@@ -49,11 +52,11 @@ public class InvoiceSearchService {
 		if (request.getStatus() != null)
 			sql += " and ci.invoice_status_id = " + request.getStatus().getId();
 		if (request.getResourceRef() != null)
-			sql += " and r.resource_ref = '" + request.getResourceRef() + "'";
+			sql += " and r.resource_ref like '%" + request.getResourceRef() + "%'";
 		if (request.getContractRef() != null)
-			sql += " and r.contract_id = '" + request.getContractRef() + "'";
+			sql += " and c.contract_id like '%" + request.getContractRef() + "%'";
 		if (request.getInvoiceRef() != null)
-			sql += " and ci.invoice_ref = '" + request.getInvoiceRef() + "'";
+			sql += " and ci.invoice_ref like '%" + request.getInvoiceRef() + "%'";
 		if (request.getOperationUser() != null)
 			sql += " and c.operation_user_id = " + request.getOperationUser().getId();
 		if (request.getApplyDateFrom() != null)
@@ -64,9 +67,10 @@ public class InvoiceSearchService {
 			sql += " and ci.create_date >= '" + formater.format(request.getEffectiveDateFrom()) + "'";
 		if (request.getEffectiveDateTo() != null)
 			sql += " and ci.create_date <= '" + formater.format(request.getEffectiveDateTo()) + "'";
-		if (StringUtils.isNotEmpty(request.getGroupParam()))
-			sql += request.getGroupParam();
-	
+		if(request.getCounterParty()!=null)
+			sql += " and ic.id = " + request.getCounterParty().getId();
+		sql += " GROUP BY ci.id";
+		System.out.println(sql);
 		return jdbcTemplate.query(sql, rowMappernew);
 	}
 }

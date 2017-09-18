@@ -51,7 +51,6 @@ public class InvoiceView extends ExtendedBaseView implements InvoiceRefresh {
 	@PostConstruct
 	private void init() {
 		initUI();
-		initData();
 	}
 
 	private void initUI() {
