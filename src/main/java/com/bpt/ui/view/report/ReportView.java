@@ -2,7 +2,6 @@ package com.bpt.ui.view.report;
 
 import com.bpt.ui.view.BaseView;
 import com.constant.StringConstants;
-import com.vaadin.navigator.View;
 import com.vaadin.navigator.ViewChangeListener.ViewChangeEvent;
 import com.vaadin.server.FontAwesome;
 import com.vaadin.spring.annotation.SpringView;

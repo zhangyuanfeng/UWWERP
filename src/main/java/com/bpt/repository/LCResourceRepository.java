@@ -1,7 +1,6 @@
 package com.bpt.repository;
 
 import java.math.BigDecimal;
-import java.util.Date;
 import java.util.List;
 
 import org.springframework.data.jpa.repository.Query;
@@ -40,6 +39,9 @@ public interface LCResourceRepository extends CrudRepository<LcResourceMapping, 
 
 	@Query("select distinct c.letterofcredit from LcResourceMapping c where c.resource.contract = ?1 AND c.letterofcredit.status = ?2  ORDER BY c.letterofcredit.requestDate ")
 	public List<Letterofcredit> findIssuedLCByContractOrderByRequestDate(Contract contract, Item status);
+	
+	@Query("select distinct c.letterofcredit from LcResourceMapping c where c.resource.contract = ?1 AND c.letterofcredit.status = ?2  ORDER BY c.letterofcredit.lcDate ")
+	public List<Letterofcredit> findIssuedLCByContractOrderByLcDate(Contract contract, Item status);
 
 	@Query("select SUM(amount*qunatity) from LcResourceMapping o where o.letterofcredit = ?1")
 	public BigDecimal findTotalAmountByLC(Letterofcredit lc);
