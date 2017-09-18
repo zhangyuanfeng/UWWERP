@@ -26,25 +26,18 @@ import com.bpt.service.ContractPaymentDetailService;
 import com.bpt.service.ContractPaymentService;
 import com.bpt.service.ItemService;
 import com.bpt.service.TrustReceiptService;
-import com.bpt.ui.view.physical.Contract.Payment.template.ContractPaymentTemplate;
-import com.bpt.ui.view.physical.Contract.Payment.template.ContractPaymentWordTemplate;
 import com.bpt.ui.view.physical.Contract.Payment.template.PaymentContact;
 import com.bpt.util.DownloaderUtil;
 import com.bpt.util.NotificationUtil;
-import com.bpt.util.NumberUtils;
 import com.bpt.util.downloader.StreamSourceAsWordTemplate;
 import com.constant.ItemConstants;
+import com.constant.ItemEnum;
 import com.constant.StringConstants;
 import com.vaadin.data.Validator.InvalidValueException;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.data.validator.RegexpValidator;
-import com.vaadin.server.FileDownloader;
-import com.vaadin.server.StreamResource;
 import com.vaadin.server.VaadinSession;
 import com.vaadin.ui.AbstractSelect.ItemCaptionMode;
-
-import io.undertow.security.idm.Account;
-
 import com.vaadin.ui.Alignment;
 import com.vaadin.ui.Button;
 import com.vaadin.ui.ComboBox;
@@ -462,6 +455,7 @@ public class UpdatePayMentWindow extends Window {
 				trMixLabel.setVisible(false);
 				trMixValue.setVisible(false);
 			}
+			updateAccountBox();
 		});
 		
 		paymentDateField.addValueChangeListener(e -> {
@@ -543,17 +537,47 @@ public class UpdatePayMentWindow extends Window {
 		});
 
 		BankBox.addValueChangeListener(e -> {
-			Company PSU = new Company();
-			PSU.setId(ItemConstants.COMPANY_PSU);
-			List<BankAccount> accountValueList = bankAccountService.findByCompanyAndBank(PSU,
-					(Company) BankBox.getValue());
-			accountValueContainer = new BeanItemContainer<BankAccount>(BankAccount.class);
-			accountValueContainer.addAll(accountValueList);
-			accountBox.setContainerDataSource(accountValueContainer);
-			accountBox.setItemCaptionMode(ItemCaptionMode.PROPERTY);
-			accountBox.setItemCaptionPropertyId("accountNo");
+			updateAccountBox();
 		});
 	}
+	
+	private void updateAccountBox(){
+		Company PSU = new Company();
+		PSU.setId(ItemConstants.COMPANY_PSU);
+		Item accountType = new Item();
+		Item ptSel = (Item)paymentTermsBox.getValue();
+		//accountType item
+		Item atItem = new Item();
+		if(ptSel.getId() == ItemEnum.getInstance().PAYMENT_TERM_TR.getId()){
+			atItem = ItemEnum.getInstance().ACCOUNT_TYPE_TR.getItem();
+		}
+		
+		if(ptSel.getId() == ItemEnum.getInstance().PAYMENT_TERM_TT.getId()){
+			atItem = ItemEnum.getInstance().ACCOUNT_TYPE_CURRENT.getItem();
+		}
+		
+		List<BankAccount> accountValueList = new ArrayList<BankAccount>();
+		
+		// if the payment term is mixed then have to choose account manually. However, the mix payment term is not properly designed.
+		if(ptSel.getId() == ItemEnum.getInstance().PAYMENT_TERM_MIX.getId()){
+			accountValueList = bankAccountService.findByCompanyAndBank(PSU,(Company) BankBox.getValue());
+		}else{
+			accountValueList = bankAccountService.findByCompanyAndBankAndAccountType(PSU,(Company) BankBox.getValue(),atItem);
+		}
+		accountValueContainer = new BeanItemContainer<BankAccount>(BankAccount.class);
+		accountValueContainer.addAll(accountValueList);
+		accountBox.setEnabled(true);
+		accountBox.setContainerDataSource(accountValueContainer);
+		accountBox.setItemCaptionMode(ItemCaptionMode.PROPERTY);
+		accountBox.setItemCaptionPropertyId("accountNo");
+		
+		if(accountValueList.size()==1){
+			//if the value has only one choice, set the value and disable it
+			accountBox.setValue(accountValueList.get(0));
+			accountBox.setEnabled(false);
+		}
+	}
+	
 	
 	public Boolean trMixCompare(){
 		    if(trMixValue.getValue().equals("")){

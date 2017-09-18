@@ -14,12 +14,18 @@ import javax.annotation.PostConstruct;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 import org.tepi.filtertable.paged.PagedFilterControlConfig;
+
+import com.bpt.entity.Item;
 import com.bpt.service.ReportService;
 import com.bpt.ui.component.ErpIndexedContainer;
 import com.bpt.ui.component.ErpPagedFilterTable;
 import com.bpt.ui.view.BaseView;
 import com.bpt.ui.view.report.ReportView;
+import com.bpt.ui.view.report.Resource.Search.ResourceReportRequest;
+import com.bpt.ui.view.report.Resource.Search.ResourceReportRespond;
+import com.bpt.ui.view.report.Resource.Search.ResourceRequestWindow;
 import com.bpt.ui.view.report.export.TableExport;
+import com.constant.ItemConstants;
 import com.constant.StringConstants;
 import com.vaadin.data.util.IndexedContainer;
 import com.vaadin.navigator.ViewChangeListener.ViewChangeEvent;
@@ -31,10 +37,14 @@ import com.vaadin.spring.annotation.SpringView;
 import com.vaadin.spring.annotation.UIScope;
 import com.vaadin.ui.Alignment;
 import com.vaadin.ui.Button;
+import com.vaadin.ui.CssLayout;
 import com.vaadin.ui.CustomComponent;
 import com.vaadin.ui.CustomTable;
 import com.vaadin.ui.HorizontalLayout;
+import com.vaadin.ui.MenuBar;
+import com.vaadin.ui.UI;
 import com.vaadin.ui.VerticalLayout;
+import com.vaadin.ui.Window;
 import com.vaadin.ui.CustomTable.ColumnGenerator;
 
 @UIScope
@@ -81,17 +91,30 @@ public class ResourceView extends CustomComponent implements BaseView {
 	private List<Map<String, Object>> portDatas = null;
 
 	private TableExport tableExport;
-
+	private Button setCondition;
+	
+	private ResourceReportRespond resourceReportRespond;
+	
+	private ErpIndexedContainer container;
+	
+	@Autowired
+	private ResourceReportRequest resourceReportRequest;
 
 	@PostConstruct
 	public void OperationView() {
 		// 查询处理数据
 		ProcessingData(StringConstants.Resource_Report_Query);
+		
+		resourceReportRespond = new ResourceReportRespond();
 
 		// setLocale(new Locale("ENGLISH"));
 		VerticalLayout mainLayout = new VerticalLayout();
 		mainLayout.setMargin(new MarginInfo(true, false, false, false));
 		mainLayout.setSizeFull();
+		
+		// 选项
+		CssLayout menuBar = buildMenuBar();
+		mainLayout.addComponent(menuBar);
 
 		pagedFilterTable = buildPagedFilterTable();
 		mainLayout.setSpacing(true);
@@ -100,10 +123,30 @@ public class ResourceView extends CustomComponent implements BaseView {
 		mainLayout.setExpandRatio(pagedFilterTable, 1.0f);
 		mainLayout.addComponent(buildActionLayout());
 
+		initEvent();
 		setSizeFull();
 		setCompositionRoot(mainLayout);
 	}
 
+	private CssLayout buildMenuBar() {
+		// 工具条布局
+		CssLayout mainLayout = new CssLayout();
+		mainLayout.setWidth("100%");
+
+		setCondition = new Button(StringConstants.Set_Condition);
+		setCondition.setIcon(FontAwesome.SEARCH);
+		setCondition.addStyleName("erp-btn erp-primary erp-pull-right");
+		mainLayout.addComponent(setCondition);
+
+		return mainLayout;
+	}
+	
+	private void initEvent() {
+		setCondition.addClickListener(e -> {
+			Window window = context.getBean(ResourceRequestWindow.class, this);
+			UI.getCurrent().addWindow(window);
+		});
+	}
 	/**
 	 * 查询和处理数据
 	 */
@@ -119,9 +162,12 @@ public class ResourceView extends CustomComponent implements BaseView {
 			// 遍历元素数据
 			for (Map<String, Object> eMap : elementDatas) {
 				if (dMap.get("ID").equals(eMap.get("ID"))) {
-					dMap.putAll(eMap);
-					// removeList(elementDatas, eMap);
-					break;
+					if (dMap.get("ID").equals(eMap.get("ID"))) {
+						if(eMap.get("CODE")!=null){
+							dMap.put(eMap.get("CODE").toString(), eMap.get("VALUE"));
+							dMap.put("ELEMENT_STAGE", eMap.get("STAGE"));
+						}
+					}
 				}
 			}
 			// 遍历BUYTOSELL数据
@@ -151,24 +197,26 @@ public class ResourceView extends CustomComponent implements BaseView {
 		tabsMap.put("GRADE", String.class.getName());
 		tabsMap.put("COMGROUP", String.class.getName());
 		tabsMap.put("VESSEL_NAME", String.class.getName());
-		tabsMap.put("DWT", String.class.getName());
+		tabsMap.put("VESSELMOV", String.class.getName());
 		tabsMap.put("ISSUE_DATE", Date.class.getName());
 		tabsMap.put("SELL_Laycan_Date", String.class.getName());
 		tabsMap.put("DISPORT", String.class.getName());
 		tabsMap.put("SELLER", String.class.getName());
 		tabsMap.put("IMPORT_QTY", BigDecimal.class.getName());
 		tabsMap.put("BUY_PRICE_SHORT_FORM", String.class.getName());
-		tabsMap.put("BUY_Adjustment_Unit_Price", String.class.getName());
 		tabsMap.put("SELLER", String.class.getName());
 		tabsMap.put("BUYER", String.class.getName());
+		tabsMap.put("IMPORT_LC", String.class.getName());
+		tabsMap.put("EXPORT_LC", String.class.getName());
 		tabsMap.put("EXPORT_QTY", BigDecimal.class.getName());
 		tabsMap.put("SELL_PRICE_SHORT_FORM", String.class.getName());
-		tabsMap.put("FE", BigDecimal.class.getName());
-		tabsMap.put("SI", BigDecimal.class.getName());
-		tabsMap.put("AL", BigDecimal.class.getName());
+		tabsMap.put("Fe", BigDecimal.class.getName());
+		tabsMap.put("Si", BigDecimal.class.getName());
+		tabsMap.put("Al", BigDecimal.class.getName());
 		tabsMap.put("P", BigDecimal.class.getName());
 		tabsMap.put("S", BigDecimal.class.getName());
-		tabsMap.put("H2O", BigDecimal.class.getName());
+		tabsMap.put("Moisture", BigDecimal.class.getName());
+		tabsMap.put("ELEMENT_STAGE", String.class.getName());
 
 		headerEndatas.put("COST_CONTER", "Porfit Center");
 		headerEndatas.put("BUYER", "Sell To");
@@ -177,21 +225,23 @@ public class ResourceView extends CustomComponent implements BaseView {
 		headerEndatas.put("COMGROUP", "Resource Group");
 		headerEndatas.put("IMPORT_QTY", "Import Qty");
 		headerEndatas.put("VESSEL_NAME", "Vessel Name");
-		headerEndatas.put("DWT", "Vessel DWT");
+		headerEndatas.put("VESSELMOV", "Vessel Movement");
 		headerEndatas.put("DISPORT", "Disport");
 		headerEndatas.put("ISSUE_DATE", "BL Date");
+		headerEndatas.put("IMPORT_LC", "Import LC Status");
+		headerEndatas.put("EXPORT_LC", "Export LC Status");
 		headerEndatas.put("BUY_PRICE_SHORT_FORM", "Buy Price");
-		headerEndatas.put("BUY_Adjustment_Unit_Price", "Buy Unit Price");
 		headerEndatas.put("SELLER", "Buy From");
 		headerEndatas.put("EXPORT_QTY", "Export Qty");
 		headerEndatas.put("SELL_Laycan_Date", "Laycan");
 		headerEndatas.put("SELL_PRICE_SHORT_FORM", "Sell Price");
-		headerEndatas.put("FE", "FE");
-		headerEndatas.put("SI", "SI");
-		headerEndatas.put("AL", "AL");
+		headerEndatas.put("Fe", "FE");
+		headerEndatas.put("Si", "SI");
+		headerEndatas.put("Al", "AL");
 		headerEndatas.put("P", "P");
 		headerEndatas.put("S", "S");
-		headerEndatas.put("H2O", "H2O");
+		headerEndatas.put("Moisture", "H2O");
+		headerEndatas.put("ELEMENT_STAGE", "Element Stage");
 	}
 
 	/**
@@ -247,7 +297,7 @@ public class ResourceView extends CustomComponent implements BaseView {
 
 		filterTable.setFilterBarVisible(true);
 		
-		ErpIndexedContainer container = new ErpIndexedContainer(tabsMap);
+		container = new ErpIndexedContainer(tabsMap);
 		filterTable.setContainerDataSource(container);
 		
 		for(Entry<String, String> entry:  headerEndatas.entrySet()){
@@ -275,6 +325,50 @@ public class ResourceView extends CustomComponent implements BaseView {
 	}
 
 
+	public void updateData(){
+		// 获取所需数据
+			datas = resourceReportRequest.queryContract(resourceReportRespond);
+			elementDatas = reportService.findMapObj(StringConstants.ELEMENT_Report_Query);
+			sellDatas = reportService.findMapObj(StringConstants.RESOURCE_BUYTOSELL_Report_Query);
+			portDatas = reportService.findMapObj(StringConstants.RESOURCE_PORT_Report_Query);
+
+			List<Object> tempMap = new ArrayList<Object>();
+			for (Map<String, Object> dMap : datas) {
+					// 遍历元素数据
+					for (Map<String, Object> eMap : elementDatas) {
+						if (dMap.get("ID").equals(eMap.get("ID"))) {
+							//dMap.putAll(eMap);
+							// removeList(elementDatas, eMap);
+							if(eMap.get("CODE")!=null){
+								dMap.put(eMap.get("CODE").toString(), eMap.get("VALUE"));
+								dMap.put("ELEMENT_STAGE", eMap.get("STAGE"));
+							}
+						}
+					}
+					// 遍历BUYTOSELL数据
+					for (Map<String, Object> eMap : sellDatas) {
+						if (dMap.get("ID").equals(eMap.get("s_cpidTocsid"))) {
+							if (tempMap.contains(dMap.get("ID"))) {
+								dMap.put("IMPORT_QTY", null);
+							}
+							dMap.putAll(eMap);
+							removeList(sellDatas, eMap);
+							tempMap.add(dMap.get("ID"));
+							break;
+						}
+					}
+					// 遍历PORT数据
+					for (Map<String, Object> eMap : portDatas) {
+						if (dMap.get("ID").equals(eMap.get("PORT_ID"))) {
+							dMap.putAll(eMap);
+							removeList(portDatas, eMap);
+							break;
+						}
+					}
+				}
+			container.removeAllItems();
+			container.addAll(datas);
+	}
 
 	@Override
 	public void enter(ViewChangeEvent event) {
@@ -315,4 +409,14 @@ public class ResourceView extends CustomComponent implements BaseView {
 			}
 		}
 	}
+
+	public ResourceReportRespond getResourceReportRespond() {
+		return resourceReportRespond;
+	}
+
+	public void setResourceReportRespond(ResourceReportRespond resourceReportRespond) {
+		this.resourceReportRespond = resourceReportRespond;
+	}
+	
+	
 }

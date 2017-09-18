@@ -168,7 +168,7 @@ public class ContractDetail extends TabSheet implements BaseView, EntityInit {
 	}
 
 	private void setTabVisible(boolean isVisible) {
-		getTab(contractDetailEventView).setVisible(isVisible);
+		//getTab(contractDetailEventView).setVisible(isVisible);
 		getTab(contractPriceCenterView).setVisible(isVisible);
 		getTab(contractCostView).setVisible(isVisible);
 		getTab(contractPaymentView).setVisible(isVisible);

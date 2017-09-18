@@ -16,6 +16,7 @@ import com.bpt.interfaces.SinaInterface;
 import com.bpt.interfaces.derivative.BalanceInterface;
 import com.bpt.interfaces.derivative.FutureGroupBalanceInterface;
 import com.bpt.interfaces.derivative.FutureTransactionInterface;
+import com.bpt.interfaces.derivative.NewFutureBalanceInterface;
 import com.bpt.interfaces.derivative.StockInterface;
 import com.bpt.interfaces.derivative.TransactionInterface;
 import com.bpt.interfaces.derivative.TrustDetailInterface;
@@ -54,6 +55,8 @@ public class ScheduleServoce {
 	private MarketValueListinerInterface marketValueListinerInterface;
 	@Autowired
 	private TrustDetailInterface trustDetailInterface;
+	@Autowired
+	private NewFutureBalanceInterface newFutureBalanceInterface;
 
 	private final Logger logger = LoggerFactory.getLogger(ScheduleServoce.class);
 	@Autowired
@@ -68,7 +71,7 @@ public class ScheduleServoce {
 	}
 
 	// 新浪期货数据
-	@Scheduled(cron = "0 50 16 * * ?")
+	@Scheduled(cron = "0 30 16 * * ?")
 	public void sinaData() throws Exception {
 		logger.info("SinaInterface...start");
 		sinaInterface.synchronousData();
@@ -138,7 +141,8 @@ public class ScheduleServoce {
 		logger.info("FutureGroupBalanceInterface...start");
 		updateFutureGroupBalanceInterface.readData(path);
 		logger.info("FutureGroupBalanceInterface...end");
-
+		newFutureBalanceInterface.readData(path);
+		
 		logger.info("trustDetailInterface...start");
 		trustDetailInterface.readData(path);
 		logger.info("trustDetailInterface...end");

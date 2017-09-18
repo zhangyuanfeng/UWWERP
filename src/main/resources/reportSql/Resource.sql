@@ -1,9 +1,10 @@
-SELECT
+SELECT 
     contractresource.id AS 'ID',
     contractall.cost_center_name AS 'COST_CONTER',
     contractall.counterparty_name AS 'SELLER',
     contractresource.resource_ref AS 'SCTRREF',
     commodity.cn_name AS 'GRADE',
+		CONCAT(shipevent.eventName,shipevent.eventTime) AS 'VESSELMOV',
     commodity.description AS 'COMGROUP',
     CASE
 	WHEN bls.issue_date IS NOT NULL THEN
@@ -19,7 +20,16 @@ SELECT
         adjustment_payment.amount / bls.issue_weight,
         2
     ) AS 'BUY_Adjustment_Unit_Price',
-
+	CASE
+	WHEN import_lc.LC_STATUS is not null
+	THEN 'Issued'
+	ELSE 'UnIssue'
+	END AS IMPORT_LC,
+	CASE
+	WHEN export_lc.LC_STATUS is not null 
+	THEN 'Issued'
+	ELSE 'UnIssue'
+	END AS EXPORT_LC,
 	CASE
 	WHEN contractresource.laycan_start_date IS NOT NULL THEN
 		TRIM(
@@ -76,6 +86,13 @@ INNER JOIN (
         contract.role_id = 1 AND contract_status.active_resource_flag>0
 ) contractall ON contractresource.contract_id = contractall.id
 LEFT JOIN commodity ON commodity.id = contractresource.commodity_id
+LEFT JOIN (select id,'1' as LC_STATUS
+from contractresource as import_res WHERE
+EXISTS (
+select * from lc_resource_mapping as import_lc_map
+LEFT JOIN letterofcredit importLC ON importLC.id = import_lc_map.lc_id
+WHERE importLC.status_id IN (121,122,149,150,254,376,378) AND import_lc_map.resource_id = import_res.id)
+) AS import_lc ON import_lc.id = contractresource.id
 LEFT JOIN (
     SELECT
         issue_date,
@@ -108,6 +125,10 @@ LEFT JOIN (
         (
             SELECT
                 contract.id,
+								contract.contract_id,
+								contract.counterparty_id,
+                contract.operation_user_id,
+								contract.profit_center_id,
                 contractresource.id AS ci,
                 contractresource.counterparty_resource,
                 contract.regard_counterparty_id,
@@ -145,5 +166,16 @@ LEFT JOIN (
             WHERE
                 t2.counterparty_resource = t1.ci
         )
-) cpidTocsid ON cpidTocsid.counterparty_resource = contractresource.id
-ORDER BY contractresource.resource_ref DESC
+) cpidTocsid ON cpidTocsid.counterparty_resource = contractresource.id 
+LEFT JOIN (select id,'1' as LC_STATUS
+from contractresource as export_res WHERE
+EXISTS (
+select * from lc_resource_mapping as export_lc_map
+LEFT JOIN letterofcredit exportLC ON exportLC.id = export_lc_map.lc_id
+WHERE exportLC.status_id IN (121,122,149,150,254,376,378) AND export_lc_map.resource_id = export_res.id)
+) AS export_lc ON export_lc.id = cpidTocsid.id
+LEFT JOIN (select contractresource_id,item.`name` as eventName,date_format(event_time,'%y%m%d') as eventTime from 
+(SELECT * from contract_shipment_event 
+where event_id = 224 ORDER BY event_time desc ) a
+LEFT JOIN item on item.id = subevent_type
+GROUP BY contractresource_id) shipevent on contractresource.id = shipevent.contractresource_id

@@ -135,13 +135,17 @@ public class TrustDetailInterface {
 	protected String analyzeFile(String path, DerivativeAccount account, 
 			HashMap<String, String> title, HashMap<String, HashMap<String, String>> property) throws Exception {
 		File directory = new File(path);
-
+		SimpleDateFormat format = new SimpleDateFormat("yyMMdd");
 		// 获取路径下所有的Excel文件
 		File[] fileArr = directory.listFiles(new FileFilter() {
 			public boolean accept(File file) {
 				if ((file.getName().endsWith(".xls")
-						||file.getName().endsWith(".csv") )
-						&& file.getName().indexOf(StringConstants.Trust_Detail) != -1) {
+						||file.getName().endsWith(".csv") )&& file.getName().indexOf(format.format(new Date())+"_") != -1
+						&& file.getName().indexOf(StringConstants.Transaction_File_Name) == -1
+						&& file.getName().indexOf(StringConstants.Transaction_Future) == -1
+						&& file.getName().indexOf(StringConstants.Transaction_Future_Group) == -1
+						&& file.getName().indexOf(StringConstants.Stock_File_Name) == -1
+						) {
 					return true;
 				}
 				return false;
@@ -267,25 +271,10 @@ public class TrustDetailInterface {
 						BigDecimal totalTrustFee = derivativeTrustDetailService.findSumTrustFeeByTrust(trust.getId());
 						BigDecimal totalOSFee = derivativeTrustDetailService.findSumOutsourcingFeeByTrust(trust.getId());
 						
-						System.out.println("totalMagFee:"+totalMagFee);
-						System.out.println("totalTrustFee:"+totalTrustFee);
-						System.out.println("totalOSFee:"+totalOSFee);
-						
 						DerivativeStockBalance stockBalance = derivativeStockBalanceService.findByTradeDateAndAccount(data.getTradeDate(),trust.getDerivativeAccount());
 						
 						DerivativeBalance futureBalance = derivativeBalanceService.findByAccountAndTradeDate(trust.getDerivativeAccount(),data.getTradeDate());
-							
-						List<DerivativePosition> positionList = derivativePositionRepository.findByAccountAndTradeDate(trust.getDerivativeAccount(), data.getTradeDate());
-						
-						BigDecimal diff = new BigDecimal("0");
-						
-						for(DerivativePosition posistion:positionList){
-							DerivativeProductPrice price =
-									derivativeProductPriceRepository.findByProductAndTradeDate(posistion.getProduct(), data.getTradeDate());
-							diff = diff.add(price.getSettlementPrice().subtract(price.getClosePrice()).multiply(new BigDecimal(posistion.getLot()))
-									.multiply(new BigDecimal(posistion.getProduct().getLotVolume())));
-						}
-						
+											
 						has.setTrustTotalAmount(data.getTrustTotalAmount());
 						has.setManageFee(data.getTrustTotalAmount().multiply(trust.getManageFeeRate()).divide(new BigDecimal("365"),2,BigDecimal.ROUND_HALF_UP));
 						has.setTrustFee(data.getTrustTotalAmount().multiply(trust.getTrustFeeRate()).divide(new BigDecimal("365"),2,BigDecimal.ROUND_HALF_UP));
@@ -293,12 +282,7 @@ public class TrustDetailInterface {
 						BigDecimal gcAmount = 
 								data.getTrustTotalAmount().subtract(trust.getInitialAmount()).add(totalMagFee).add(totalTrustFee)
 								.add(totalOSFee).subtract(futureBalance.getBalanceAmount().subtract(trust.getInitialFutureAmount()))
-										.subtract(stockBalance.getRealProfitAmount().add(stockBalance.getUnrealProfitAmount())).subtract(diff);
-						
-						System.out.println("TrustTotalAmount:"+data.getTrustTotalAmount());
-						System.out.println("BalanceAmount:"+futureBalance.getBalanceAmount());
-						System.out.println("StockBalanceAmount:"+stockBalance.getRealProfitAmount().add(stockBalance.getUnrealProfitAmount()));
-						System.out.println("diff:"+diff);
+										.subtract(stockBalance.getRealProfitAmount().add(stockBalance.getUnrealProfitAmount()));
 						
 						has.setGcAmount(gcAmount.setScale(2, BigDecimal.ROUND_HALF_UP));
 						

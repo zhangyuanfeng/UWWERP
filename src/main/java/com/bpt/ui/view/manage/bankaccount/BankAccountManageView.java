@@ -160,8 +160,8 @@ public class BankAccountManageView extends CustomComponent implements BaseView {
 			@Override
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
 				BankAccount bankAccount = (BankAccount) itemId;
-				if (bankAccount.getAccountType() != null) {
-					return new Label(bankAccount.getAccountType().getName());
+				if (bankAccount.getAccountCcyType() != null) {
+					return new Label(bankAccount.getAccountCcyType().getName());
 				} else
 					return null;
 			}

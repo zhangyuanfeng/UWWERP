@@ -111,6 +111,7 @@ public class ItemEnum {
     // Company Type
     public Content COMPANY_TYPE_COMMERCIAL_TRADER = new Content("Commercial Trader", "Company Type");
     public Content COMPANY_TYPE_BANK = new Content("Bank", "Company Type");
+    public Content COMPANY_TYPE_CN = new Content("Chinese Company", "Company Type");
  
     // Contract Payment Term
     public Content CONTRACT_PAYMENT_TERM_TT = new Content("TT", "Contract Payment Term");
@@ -182,6 +183,10 @@ public class ItemEnum {
     public Content INCORTERM_TYPE_CFR = new Content("CFR", "Incorterm Type");
     public Content INCORTERM_TYPE_FOB = new Content("FOB", "Incorterm Type");
     public Content INCORTERM_TYPE_CIF = new Content("CIF", "Incorterm Type");
+    
+    //bank account type
+    public Content ACCOUNT_TYPE_TR = new Content("TR Account","Bank Account Type");
+    public Content ACCOUNT_TYPE_CURRENT = new Content("Current Account","Bank Account Type");
     
     @Autowired
     private ItemService itemSvc;

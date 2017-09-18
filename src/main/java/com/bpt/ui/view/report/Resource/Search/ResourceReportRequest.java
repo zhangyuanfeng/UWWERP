@@ -1,0 +1,105 @@
+package com.bpt.ui.view.report.Resource.Search;
+
+import java.io.File;
+import java.text.SimpleDateFormat;
+import java.util.List;
+import java.util.Map;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.jdbc.core.BeanPropertyRowMapper;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.jdbc.core.RowMapper;
+import org.springframework.stereotype.Service;
+
+import com.bpt.repository.ReportRepository;
+import com.bpt.util.StringUtils;
+import com.constant.StringConstants;
+
+@Service
+public class ResourceReportRequest {
+
+	@Autowired
+	private ReportRepository reportRepository;
+	
+	private static final String PATH = Thread.currentThread().getContextClassLoader().getResource("").toString()
+			.replace("file:", "") + File.separator;
+
+	public List<Map<String, Object>>  queryContract(ResourceReportRespond resourceReportRespond) {
+		SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
+		SimpleDateFormat sdfYYMM = new SimpleDateFormat("yyMM");
+		String fileName = StringConstants.Resource_Report_Query;
+		String sql = StringUtils.file2String(new File(PATH + fileName), "UTF-8");
+
+		sql = sql + " where 1=1 ";
+		
+		if(resourceReportRespond.getContractRef()!=null){
+			sql = sql + " and (cpidTocsid.contract_id like '"+resourceReportRespond.getContractRef()
+			+"%' or contractall.contract_id like '"+resourceReportRespond.getContractRef()+"%')";
+		}
+		
+		if(resourceReportRespond.getContractResourceRef()!=null){
+			sql = sql + " and contractresource.resource_ref like '"+resourceReportRespond.getContractResourceRef()+"%'";
+		}
+		
+		if(resourceReportRespond.getCommodity()!=null){
+			sql = sql + " and commodity.group_id = "+resourceReportRespond.getCommodity().getId();
+		}
+		
+		if(resourceReportRespond.getCommodityGroup()!=null){
+			sql = sql + " and commodity.description = '"+resourceReportRespond.getCommodityGroup()+"'";
+		}
+		
+		if(resourceReportRespond.getCounterParty()!=null){
+			sql = sql + " and (cpidTocsid.counterparty_id = "+resourceReportRespond.getCounterParty().getId()+"  or contractall.counterparty_id = "+resourceReportRespond.getCounterParty().getId()+" )";
+		}
+		
+		if(resourceReportRespond.getRegardAs()!=null){
+			sql = sql + " and (cpidTocsid.regard_counterparty_id = "+resourceReportRespond.getRegardAs().getId()+"  or contractall.regard_counterparty_id = "+resourceReportRespond.getRegardAs().getId()+" )";			
+		}
+
+		if(resourceReportRespond.getOperationUser()!=null){
+			sql = sql + " and (cpidTocsid.operation_user_id = "+resourceReportRespond.getOperationUser().getId()+"  or contractall.operation_user_id = "+resourceReportRespond.getOperationUser().getId()+" )";			
+		}
+		
+		if(resourceReportRespond.getPorfitCenter()!=null){
+			sql = sql + " and (cpidTocsid.profit_center_id = "+resourceReportRespond.getPorfitCenter().getId()+"  or contractall.profit_center_id = "+resourceReportRespond.getPorfitCenter().getId()+" )";				
+		}
+		
+		if(resourceReportRespond.getSold()!=null){
+			if(resourceReportRespond.getSold().equals("Sold")){
+				sql = sql + " and cpidTocsid.id is not null";
+			}else{
+				sql = sql + " and cpidTocsid.id is null";
+			}
+		}
+		
+		if(resourceReportRespond.getMonth()!=null){
+			String yymm = sdfYYMM.format(resourceReportRespond.getMonth());
+			sql = sql + " and contractresource.resource_ref like '%"+yymm+"%'";
+		}
+		
+		if(resourceReportRespond.getLaycanFromDate()!=null){
+			String yymmdd = sdf.format(resourceReportRespond.getLaycanFromDate());
+			sql = sql + " and contractresource.laycan_start_date >= str_to_date('"+yymmdd+"','%Y-%m-%d')";
+		}
+		
+		if(resourceReportRespond.getLaycanToDate()!=null){
+			String yymmdd = sdf.format(resourceReportRespond.getLaycanToDate());
+			sql = sql + " and contractresource.laycan_start_date <= str_to_date('"+yymmdd+"','%Y-%m-%d')";
+		}
+		
+		if(resourceReportRespond.getBlFromDate()!=null){
+			String yymmdd = sdf.format(resourceReportRespond.getBlFromDate());
+			sql = sql + " and bls.issue_date  >= str_to_date('"+yymmdd+"','%Y-%m-%d')";
+		}
+		
+		if(resourceReportRespond.getBlToDate()!=null){
+			String yymmdd = sdf.format(resourceReportRespond.getBlToDate());
+			sql = sql + " and bls.issue_date  <= str_to_date('"+yymmdd+"','%Y-%m-%d')";
+		}
+		
+		return reportRepository.findMapObj(sql);
+
+	}
+
+}

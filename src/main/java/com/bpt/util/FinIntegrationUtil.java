@@ -260,7 +260,7 @@ public class FinIntegrationUtil {
 				return resourceRef+"-"+vessel+":"+"TT Pymt Imp Prov Inv";
 			}
 			if(cp.getPaymentTerm().getId() == ItemEnum.getInstance().PAYMENT_TERM_TR.getId()){
-				return resourceRef+"-"+vessel+":"+"TR Repay";
+				return resourceRef+"-"+vessel+":"+"TR";
 			}
 		}
 

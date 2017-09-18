@@ -259,15 +259,7 @@ public class FutureGroupBalanceInterface {
 					derivativeFutureGroupBalanceService.save(tempData);
 					totalCommission = totalCommission.add(cost);
 				}
-			}
-			
-			DerivativeBalance balance = derivativeBalanceService.findByAccountAndTradeDate(account, tradeDate);
-			if(balance!=null){
-				balance.setBalanceAmount(balance.getBalanceAmount().add(totalCommission).subtract(balance.getTradeCost()));
-				balance.setTradeCost(totalCommission);
-				derivativeBalanceService.save(balance);
-			}
-			
+			}	
 		} catch (Exception e) {
 			e.printStackTrace();
 		}
@@ -291,7 +283,6 @@ public class FutureGroupBalanceInterface {
 		// 遍历列
 		for (int i = 0; i < arr.length; i++) {
 			name = arr[i];
-	
 			if (!title.containsKey(name)) {
 				continue;
 			}
@@ -299,8 +290,6 @@ public class FutureGroupBalanceInterface {
 			// 将每一列的字段存起来
 			tmp = new HashMap<String, String>();
 			tmp.put("name", title.get(name));
-			System.out.println("Name:"+title.get(name));
-			System.out.println("property:"+property.get(title.get(name)));
 			tmp.putAll(property.get(title.get(name)));
 			
 			map.put(i, tmp);

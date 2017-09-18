@@ -240,8 +240,8 @@ public class AddBankAccountWindow extends Window {
 		if(bankAccount.getSwiftCode() !=null)
 			SwiftCodeValue.setValue(bankAccount.getSwiftCode());
 
-		if(bankAccount.getAccountType() !=null)
-			AccountTypeValue.setValue(bankAccount.getAccountType());
+		if(bankAccount.getAccountCcyType() !=null)
+			AccountTypeValue.setValue(bankAccount.getAccountCcyType());
 	}
 
 }

@@ -764,7 +764,7 @@ public class StringConstants {
 	public static final String EDIT_TEAM = "Edit Team Details";
 
 	public static final String COMMODITY_INFO = "Information";
-	public static final String COMMODITY_GROUP = "Class";
+	public static final String COMMODITY_GROUP = "Commodity Group";
 	public static final String COMMODITY_NAME = "Name";
 	public static final String COMMODITY_NAME_SHORT = "Short Name";
 	public static final String COMMODITY_NAME_CN = "Name CN";
@@ -1337,7 +1337,7 @@ public class StringConstants {
 	public static final String TR_Mix = "TR Mix";
 	public static final String TR_Expried_Date = "TR Expried Date";
 	public static final String downloadFile = "downloadFile";
-	public static final String Update_PayMent = "Update PayMent";
+	public static final String Update_PayMent = "Update Payment";
 	public static final String Browse_receive_payment = "Browse receive payment";
 	public static final String Edit_receive_payment = "Edit receive payment";
 	public static final String Mode = "Mode";
@@ -1574,5 +1574,5 @@ public class StringConstants {
 	
 	public static final String Refresh = "Refresh";
 
-
+	public static final String SOLDED = "Sold";
 }

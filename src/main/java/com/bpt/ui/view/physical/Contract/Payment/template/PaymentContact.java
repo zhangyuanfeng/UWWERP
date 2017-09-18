@@ -230,7 +230,9 @@ public class PaymentContact {
         for (Contractresource contractresource : resourceList) {
         	List<ContractShipmentEvent> events = 
                     contractShipmentEventService.findByContractresourceAndEventId(contractresource, eventType);
-            
+        	
+        	cpresourceList.addAll(contractresourceService.findByCounterpartyResource(contractresource));
+        	
             if (!ObjectUtils.isEmpty(events)) {
                 for (ContractShipmentEvent event : events) {
                     if (event.getVessel() != null) {
@@ -276,38 +278,28 @@ public class PaymentContact {
         		dateSet.add(date);
         	}
         	
-        	List<Contractresource> tmpList = contractresourceService.findByCounterpartyResource(contractresource);
-        	for (Contractresource resource : tmpList) {
-        		if (resourceRefSet.contains(resource.getResourceRef())) {
-        			continue ;
-        		}
-        		
-        		cpresourceList.add(resource);
-        		resourceRefSet.add(resource.getResourceRef());
-        	}
-        	
         	Contract contract = contractresource.getContract();
         	if (contract.getRoleId().getId().intValue() == ItemEnum.getInstance().CONTRACT_ROLE_SELLER.getId()) {
-        		if (!refSet.contains(contractresource.getResourceRef())) {
-        			refSet.add(contractresource.getResourceRef());
-        			
-        			resourceRef.append(contractresource.getResourceRef()).append("/");
+        		if (!refSet.contains(contractresource.getCounterpartyResource().getResourceRef())) {
+        			refSet.add(contractresource.getCounterpartyResource().getResourceRef());
+        			resourceRef.append(contractresource.getCounterpartyResource().getResourceRef()).append("/");
         		}
         	} else {
-        		for (Contractresource resource : tmpList) {
-        			if (!refSet.contains(resource.getResourceRef())) {
-            			refSet.add(resource.getResourceRef());
-            			
-            			resourceRef.append(resource.getResourceRef()).append("/");
-            		}
-        		}
+        		if (!refSet.contains(contractresource.getResourceRef())) {
+            		refSet.add(contractresource.getResourceRef());
+            		resourceRef.append(contractresource.getResourceRef()).append("/");
+            	}
         	}
         }
        
     		
     	Letterofcredit letterofcredit = contractPayment.getLc();
     	if (letterofcredit!=null&&letterofcredit.getStatus() != null
-    				&& letterofcredit.getStatus().getId() == ItemConstants.ITEM_Bank_Issued) {
+    				&& (letterofcredit.getStatus().getId() == ItemConstants.ITEM_Bank_Issued
+    				|| letterofcredit.getStatus().getId() == ItemConstants.ITEM_LC_AMEND
+    				|| letterofcredit.getStatus().getId() == ItemConstants.ITEM_LC_AMEND_SUBMIT
+    				|| letterofcredit.getStatus().getId() == ItemConstants.ITEM_LC_Submited)
+    	) {
         		if (!StringUtils.isTrimEmpty(letterofcredit.getLcReference())) {
         			lcNO.append(letterofcredit.getLcReference()).append("/");
         		}
@@ -324,10 +316,12 @@ public class PaymentContact {
         deleteChar(priceShortForm);
         deleteChar(lcNO);
         deleteChar(bankName);
+       
         
         // 下家
         List<String> regardAsList = new ArrayList<>();
         
+        System.out.println("cpresourceList:"+cpresourceList.size());
         for (Contractresource resource : cpresourceList) {
         	if (resource != null) {
         		StringBuffer regardAs = new StringBuffer();
@@ -338,6 +332,8 @@ public class PaymentContact {
             	
         		regardAs.append(regardAs.length() == 0 ? "" : "\r\n")
         		.append(resource.getResourceRef()).append(" ");
+        		
+        		resourceRefSet.add(resource.getResourceRef());
         		
         		if (resource.getContract() != null 
             			&& resource.getContract().getRegardCounterpartyId() != null)
@@ -358,8 +354,9 @@ public class PaymentContact {
                 		
                 		letterofcredit = map.getLetterofcredit();
                 		if (letterofcredit.getStatus() != null
-                				&& (letterofcredit.getStatus().getId() == ItemConstants.ITEM_LC_Approved
-                				|| letterofcredit.getStatus().getId() == ItemConstants.ITEM_Bank_Issued
+                				&& (letterofcredit.getStatus().getId() == ItemConstants.ITEM_Bank_Issued
+                				|| letterofcredit.getStatus().getId() == ItemConstants.ITEM_LC_AMEND
+                				|| letterofcredit.getStatus().getId() == ItemConstants.ITEM_LC_AMEND_SUBMIT
                 				|| letterofcredit.getStatus().getId() == ItemConstants.ITEM_LC_Submited)) {
                 			issuing = true;
                 			break;
@@ -424,7 +421,7 @@ public class PaymentContact {
         // 下家 
         // 如有销售合同显示合同买方“Regard as”,如多个要分别对应销售的资源和买方及相对应的数量
         contractPaymentMap.put("${RegardAs}", regardAsList);
-        if (ObjectUtils.isEmpty(resourceRefSet) || ObjectUtils.isEmpty(regardAsList)) {
+        if (ObjectUtils.isEmpty(regardAsList)) {
         	contractPaymentMap.put("${RegardAs}", "暂无");
         }
 
@@ -442,11 +439,6 @@ public class PaymentContact {
                 .variableValueEquals("eventId", contractPayment.getId().toString()).list();
         
         if (ObjectUtils.isEmpty(historicProcessInstances)) {
-        	// 信用证号
-            contractPaymentMap.put("${LCNO}", "");
-            // 开证行
-            contractPaymentMap.put("${BankName}", "");
- 	
         	historicProcessInstances = historyService
                     .createHistoricProcessInstanceQuery()
                     // 流程定义名称

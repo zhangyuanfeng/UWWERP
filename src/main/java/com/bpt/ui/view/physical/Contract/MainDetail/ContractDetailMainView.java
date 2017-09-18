@@ -4167,6 +4167,8 @@ public class ContractDetailMainView extends CustomComponent {
 		if (isSell) {
 			if (resource.getCounterpartyResource() != null) {
 				caption = "Resource Id:" + resource.getCounterpartyResource().getResourceRef();
+			}else{
+				caption = "Resource Id:" + resource.getResourceRef();
 			}
 		} else {
 			caption = "Resource Id:" + resource.getResourceRef();

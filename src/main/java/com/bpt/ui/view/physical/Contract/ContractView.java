@@ -179,7 +179,7 @@ public class ContractView extends ExtendedBaseView{
 
 		filterTable.setFilterDecorator(new PaymentDecorator());
 		ContractFilterGenerator contractFilterGenerator = new ContractFilterGenerator();
-		contractFilterGenerator.setSelectFilterColumns("contractRef", "contractResourceRef");
+		//contractFilterGenerator.setSelectFilterColumns("contractRef", "contractResourceRef");
 		filterTable.setFilterGenerator(contractFilterGenerator);
 		
 		container = new BeanItemContainer<ContractRespond>(ContractRespond.class);
@@ -316,18 +316,6 @@ public class ContractView extends ExtendedBaseView{
 			public Object generateCell(CustomTable source, Object itemId, Object columnId) {
 				ContractRespond contractRespond = (ContractRespond) itemId;
 				HorizontalLayout horLayout = new HorizontalLayout();
-
-				/*
-				 * Button BrowseBtn = new Button("Browse");
-				 * horLayout.addComponent(BrowseBtn);
-				 * BrowseBtn.addStyleName("link erp-txt-blue");
-				 * BrowseBtn.addClickListener(e -> { BrowContractDetailWindow
-				 * window = context.getBean(BrowContractDetailWindow.class);
-				 * window.initBrowseData(contractService.findByContractId(
-				 * contractRespond.getContractRef()));
-				 * window.setWidth("1200px"); UI.getCurrent().addWindow(window);
-				 * });
-				 */
 
 				if (contractRespond.getStatusId() == ItemConstants.CONTRACT_STATUS_ContractConfirmed
 						|| contractRespond.getStatusId() == ItemConstants.CONTRACT_STATUS_ContractSigned
