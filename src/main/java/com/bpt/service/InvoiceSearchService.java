@@ -67,10 +67,11 @@ public class InvoiceSearchService {
 			sql += " and ci.create_date >= '" + formater.format(request.getEffectiveDateFrom()) + "'";
 		if (request.getEffectiveDateTo() != null)
 			sql += " and ci.create_date <= '" + formater.format(request.getEffectiveDateTo()) + "'";
+
 		if(request.getCounterParty()!=null)
 			sql += " and ic.id = " + request.getCounterParty().getId();
-		sql += " GROUP BY ci.id";
-		System.out.println(sql);
+		sql += " order by ci.update_time desc GROUP BY ci.id";
+	
 		return jdbcTemplate.query(sql, rowMappernew);
 	}
 }

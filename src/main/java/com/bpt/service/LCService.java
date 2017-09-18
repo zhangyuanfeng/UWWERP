@@ -85,7 +85,7 @@ public class LCService {
 						+ ItemEnum.getInstance().CONTRACT_EVENT_MOVEMENT.getId()
 						+ " GROUP BY `contractresource_id` ) g LEFT OUTER JOIN `contract_shipment_event` e ON e.`id` = g.id 	) s"
 						+ " ON s.contractresource_id = r.`id` 	ORDER BY r.`id` ) cs ON cs.id = l.resource_id GROUP BY	l.`lc_id` ) "
-						+ " mvt ON mvt.lc_id = letterofcredit.id WHERE	1 = 1 and AResourceR.`payment_term_id` = "
+						+ " mvt ON mvt.lc_id = letterofcredit.id order by letterofcredit.update_time desc  WHERE	1 = 1 and AResourceR.`payment_term_id` = "
 						+ ItemEnum.getInstance().CONTRACT_PAYMENT_TERM_LC.getId());
 
 		// ��Դ�� Contract Reference
@@ -162,7 +162,8 @@ public class LCService {
 		if (request.getCommodity() != null) {
 			sql.append(" and AResourceR.commodity_name like '%" + request.getCommodity().getName() + "'%");
 		}
-		System.out.println(sql.toString());
+
+		
 		return jdbcTemplate.query(sql.toString(), rowMappernew);
 	}
 
