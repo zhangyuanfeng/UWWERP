@@ -244,7 +244,7 @@ public class OperationView extends CustomComponent implements BaseView {
 
 		// filterTable.setFilterDecorator(new OperationFilterDecorator());
 		OperationFilterGenerator operationFilterGenerator = new OperationFilterGenerator();
-		operationFilterGenerator.setSelectFilterColumns("B_REF");
+		operationFilterGenerator.setSelectFilterColumns("B_REF","B_GRADE");
 		filterTable.setFilterGenerator(operationFilterGenerator);
 		filterTable.setSizeFull();
 		filterTable.setFilterBarVisible(true);

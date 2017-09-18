@@ -146,7 +146,7 @@ public class LCPanel extends CustomComponent {
 
 		table.setFilterDecorator(new LCDecorator());
 		LCFilterGenerator lcFilterGenerator = new LCFilterGenerator();
-		lcFilterGenerator.setSelectFilterColumns("contractRef", "resourceRef");
+		lcFilterGenerator.setSelectFilterColumns("contractRef", "resourceRef","commodity");
 		table.setFilterGenerator(lcFilterGenerator);
 
 		table.addGeneratedColumn("latestLCIssueDate", new ColumnGenerator() {

@@ -198,7 +198,7 @@ public class SettlementImportView extends CustomComponent implements BaseView {
 		filterTable.setSizeFull();
 
 		SettlementImportFilterGenerator settlementImportFilterGenerator = new SettlementImportFilterGenerator();
-		settlementImportFilterGenerator.setSelectFilterColumns("Crt_No.", "Res_No.");
+		settlementImportFilterGenerator.setSelectFilterColumns("Crt_No.", "Res_No.","Commodity_CN","Commodity");
 		filterTable.setFilterGenerator(settlementImportFilterGenerator);
 
 		filterTable.setFilterBarVisible(true);

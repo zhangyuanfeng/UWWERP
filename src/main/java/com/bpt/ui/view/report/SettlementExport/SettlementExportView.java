@@ -199,7 +199,7 @@ public class SettlementExportView extends CustomComponent implements BaseView {
 		filterTable.setSizeFull();
 
 		SettlementExportFilterGenerator settlementExportFilterGenerator = new SettlementExportFilterGenerator();
-		settlementExportFilterGenerator.setSelectFilterColumns("Crt_No.", "Res_No.");
+		settlementExportFilterGenerator.setSelectFilterColumns("Crt_No.", "Res_No.","Commodity_CN","Commodity");
 		filterTable.setFilterGenerator(settlementExportFilterGenerator);
 		filterTable.setFilterBarVisible(true);
 
