@@ -15,6 +15,7 @@ import org.springframework.stereotype.Service;
 import com.bpt.entity.Contract;
 import com.bpt.entity.ContractCost;
 import com.bpt.entity.ContractInvoice;
+import com.bpt.entity.ContractPayment;
 import com.bpt.entity.Contractresource;
 import com.bpt.entity.Item;
 import com.bpt.entity.ItemGroup;
@@ -228,5 +229,13 @@ public class ContractCostService {
 
 	public List<ContractCost> findByContractresourceAndBl(Contractresource contractresource, Ladingbill ladingBill) {
 		return contractCostRepository.findByContractresourceAndBl(contractresource, ladingBill);
+	}
+	
+	public List<ContractCost> findByInvoice(ContractInvoice invoice) {
+		return contractCostRepository.findByInvoice(invoice);
+	}
+	
+	public List<ContractCost> findByPayment(Integer paymentId) {
+		return contractCostRepository.findByPayment(paymentId);
 	}
 }

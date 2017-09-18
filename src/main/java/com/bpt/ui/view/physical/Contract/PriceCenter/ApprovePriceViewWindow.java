@@ -545,7 +545,10 @@ public class ApprovePriceViewWindow extends Window {
 			contractCost.setUpdateTime(new Date());
 
 			contractCost.setUnit_price(unitPrice);
-			BigDecimal quantity = amount.divide(unitPrice, 3, BigDecimal.ROUND_HALF_UP);
+			BigDecimal quantity = new BigDecimal(0);
+			if (unitPrice.compareTo(new BigDecimal(0)) != 0) {
+				quantity = amount.divide(unitPrice, 3, BigDecimal.ROUND_HALF_UP);
+			}
 			contractCost.setQuantity(quantity);
 
 			contractCost.setPaymentTerm((Item) paymentModeValue.getValue());
