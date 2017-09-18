@@ -183,6 +183,9 @@ public class ContractAmend implements Serializable {
 	@JoinColumn(name = "profit_center_id")
 	private CompanyDepartment profitCenter;
 
+	@Column(name = "signed_date")
+	private Date signedDate;
+
 	public ContractAmend() {
 	}
 
@@ -522,13 +525,20 @@ public class ContractAmend implements Serializable {
 		this.contract = contract;
 	}
 
-
 	public CompanyDepartment getProfitCenter() {
 		return profitCenter;
 	}
 
 	public void setProfitCenter(CompanyDepartment profitCenter) {
 		this.profitCenter = profitCenter;
+	}
+
+	public Date getSignedDate() {
+		return signedDate;
+	}
+
+	public void setSignedDate(Date signedDate) {
+		this.signedDate = signedDate;
 	}
 
 	@Override
@@ -555,7 +565,6 @@ public class ContractAmend implements Serializable {
 			return false;
 		return true;
 	}
-
 
 	public boolean entityEqual(Object obj) {
 		if (this == obj)
@@ -764,6 +773,12 @@ public class ContractAmend implements Serializable {
 			if (other.updateTime != null)
 				return false;
 		} else if (!updateTime.equals(other.updateTime))
+			return false;
+
+		if (signedDate == null) {
+			if (other.signedDate != null)
+				return false;
+		} else if (!signedDate.equals(other.signedDate))
 			return false;
 		return true;
 	}

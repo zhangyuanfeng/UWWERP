@@ -72,6 +72,7 @@ import com.bpt.service.ResourcePriceQpAmendService;
 import com.bpt.service.UserMemeberService;
 import com.bpt.service.UserService;
 import com.bpt.ui.component.ConfirmButton;
+import com.bpt.ui.component.ConfirmDialog;
 import com.bpt.ui.component.ERPPanel;
 import com.bpt.ui.view.physical.Contract.ContractView;
 import com.bpt.util.FormatUtil;
@@ -184,6 +185,7 @@ public class ContractDetailMainView extends CustomComponent {
 	private Label refName;
 	private Label additionalRemarksLabel;
 	private Label paymentTermsRemarksLabel;
+	private Label signedDateLabel;
 	private Label ciqDueDateLabel;
 	private Label offerConfirmationDate;
 	private Label createDate;
@@ -219,7 +221,7 @@ public class ContractDetailMainView extends CustomComponent {
 	private Button Submit;
 	private Button commAdd;
 	private Button restoreSubmit;
-	private Button StatusSigned;
+	private ConfirmButton StatusSigned;
 	private Button StatusFulfilled;
 	private Button StatusClosed;
 	private ConfirmButton cancelPost;
@@ -251,6 +253,7 @@ public class ContractDetailMainView extends CustomComponent {
 	private DateField paymentDueDateDte;
 	private TextField ciqDueDateValue;
 	private TextArea paymentTermsRemarksValue;
+	private DateField signedDateValue;
 	// private TextArea strategyValue;
 	private TextArea additionalRemarksValue;
 	private Label PaymentDueDate;
@@ -283,6 +286,30 @@ public class ContractDetailMainView extends CustomComponent {
 	private BeanItemContainer contractEventFileContainer;
 
 	private Table table;
+
+	/**
+	 * 判断附件是否可以修改
+	 * 
+	 * @param contractEventFile
+	 * @return
+	 */
+	private boolean isEnableOfFileTable(ContractEventFile contractEventFile) {
+		Item type = contractEventFile.getAttachmentType();
+		if (type != null) {
+			if (type.getId() == ItemConstants.ITWM_ATTACHMENT_Contract_Draft) {
+				return false;
+			}
+
+			if (type.getId() == ItemConstants.ITWM_ATTACHMENT_Signed_Contract) {
+				if (contract.getStatusId().equals(ContractStatusEnum.getInstance().Contract_Confirmed.getStatus())) {
+					return true;
+				} else {
+					return false;
+				}
+			}
+		}
+		return true;
+	}
 
 	public ContractDetailMainView(@Autowired ApplicationContext context) {
 
@@ -373,6 +400,7 @@ public class ContractDetailMainView extends CustomComponent {
 		table.setColumnHeader("status", StringConstants.STATUS);
 		table.setColumnHeader("upLoadUser", StringConstants.UpLoad_User);
 		table.setColumnHeader("uploadTime", StringConstants.File_Upload_Time);
+		table.setColumnHeader("actionDate", StringConstants.FILE_ACTION_DATE);
 		table.setColumnHeader("action", StringConstants.ACTION);
 		// 附件类型
 		table.addGeneratedColumn("attachmentType", new ColumnGenerator() {
@@ -390,13 +418,7 @@ public class ContractDetailMainView extends CustomComponent {
 				typeBox.setValue(contractEventFile.getAttachmentType());
 				// 附件类型为contract draft
 				// 的不允许修改，防止操作员直接将draft改为sign(合同由comfirm转为sign时,必须有sign类型附件)
-				if (contractEventFile.getAttachmentType() != null) {
-					if (contractEventFile.getAttachmentType().getId() == ItemConstants.ITWM_ATTACHMENT_Contract_Draft) {
-						typeBox.setEnabled(false);
-					} else {
-						typeBox.setEnabled(true);
-					}
-				}
+				typeBox.setEnabled(isEnableOfFileTable(contractEventFile));
 				// ComboBox的值改变时间
 				typeBox.addValueChangeListener(e -> {
 					contractEventFile.setAttachmentType((Item) typeBox.getValue());
@@ -413,8 +435,22 @@ public class ContractDetailMainView extends CustomComponent {
 				ContractEventFile contractEventFile = (ContractEventFile) itemId;
 				if (contractEventFile.getUpLoadUser() == null)
 					return null;
-				else
-					return new Label(contractEventFile.getUpLoadUser().getUserid());
+				return new Label(contractEventFile.getUpLoadUser().getUserid());
+			}
+		});
+
+		table.addGeneratedColumn("actionDate", new ColumnGenerator() {
+			@Override
+			public Object generateCell(Table source, Object itemId, Object columnId) {
+				ContractEventFile contractEventFile = (ContractEventFile) itemId;
+				DateField actionDate = new DateField();
+				actionDate.setValue(contractEventFile.getActionDate());
+				actionDate.setEnabled(isEnableOfFileTable(contractEventFile));
+				actionDate.addValueChangeListener((e) -> {
+					contractEventFile.setActionDate(actionDate.getValue());
+					contractEventFileService.save(contractEventFile);
+				});
+				return actionDate;
 			}
 		});
 
@@ -494,7 +530,8 @@ public class ContractDetailMainView extends CustomComponent {
 			}
 		});
 
-		table.setVisibleColumns("fileName", "attachmentType", "status", "upLoadUser", "uploadTime", "action");
+		table.setVisibleColumns("fileName", "attachmentType", "status", "upLoadUser", "uploadTime", "actionDate",
+				"action");
 
 		rightlayout.addComponents(filename, upload, table);
 
@@ -597,7 +634,7 @@ public class ContractDetailMainView extends CustomComponent {
 		cancelPost.addStyleName("erp-btn erp-primary");
 		mainInfoPanel.addHeaderComponents(cancelPost);
 
-		StatusSigned = new Button(StringConstants.Contract_Sign);
+		StatusSigned = new ConfirmButton(StringConstants.Contract_Sign, StringConstants.CONFIRM_SIGNED);
 		StatusSigned.addStyleName("erp-btn erp-primary");
 		mainInfoPanel.addHeaderComponents(StatusSigned);
 
@@ -679,28 +716,38 @@ public class ContractDetailMainView extends CustomComponent {
 		});
 
 		StatusSigned.addClickListener(e -> {
-			// 判断是否有上传sign状态下的合同文件
-			int count = 0;
+			// 判断是否有上传sign类型的合同文件
+			ContractEventFile signedontractEventFile = null;
 			for (ContractEventFile contractEventFile : contractEventFileList) {
 				if (contractEventFile.getAttachmentType() != null && contractEventFile.getAttachmentType()
 						.getId() == ItemConstants.ITWM_ATTACHMENT_Signed_Contract) {
-					count = count + 1;
+					signedontractEventFile = contractEventFile;
+					break;
 				}
 			}
-			if (count < 1) {
+			if (signedontractEventFile == null) {
 				NotificationUtil.error("Upload attachments must have a Signed Contract type.");
 				return;
 			}
+			if (signedontractEventFile.getActionDate() == null) {
+				NotificationUtil.error("The Signed Docs need the Action Date.");
+				return;
+			}
+			Date signedDate = signedontractEventFile.getActionDate();
+			SimpleDateFormat dateFormat = new SimpleDateFormat("yyyy-MM-dd");
+			String info = "This action will modity the Signed Date of Contract to : " + dateFormat.format(signedDate);
+			ConfirmDialog.confirm(info, () -> {
+				ContractStatus status = contractStatusService.findById(ItemConstants.CONTRACT_STATUS_ContractSigned);
+				contract.setStatusId(status);
+				contract.setUpdateBy(getCurrentUser());
+				contract.setUpdateTime(new Date());
+				contract.setSignedDate(signedDate);
+				contractService.save(contract);
 
-			ContractStatus status = contractStatusService.findById(ItemConstants.CONTRACT_STATUS_ContractSigned);
-			contract.setStatusId(status);
-			contract.setUpdateBy(getCurrentUser());
-			contract.setUpdateTime(new Date());
-			contractService.save(contract);
-
-			UI.getCurrent().getNavigator().navigateTo(ContractView.CONTRACT_VIEW);
-			ContractView view = (ContractView) UI.getCurrent().getNavigator().getCurrentView();
-			view.updateData(status);
+				UI.getCurrent().getNavigator().navigateTo(ContractView.CONTRACT_VIEW);
+				ContractView view = (ContractView) UI.getCurrent().getNavigator().getCurrentView();
+				view.updateData(status);
+			});
 
 		});
 
@@ -1759,10 +1806,19 @@ public class ContractDetailMainView extends CustomComponent {
 		mainInfo.addComponent(ciqLayout, 5, 6);
 
 		// ****************************** Line 8 *****************************
+		Label signedDate = new Label(StringConstants.SIGNED_DATE + ":");
+		signedDate.addStyleName("erp-form-label");
+		mainInfo.addComponent(signedDate, 0, 7);
+		signedDateValue = new DateField();
+		signedDateValue.addStyleName("erp-form-control");
+		signedDateValue.setValue(contract.getSignedDate());
+		mainInfo.addComponent(signedDateValue, 1, 7, 5, 7);
+
+		// ****************************** Line 9 *****************************
 		// Payment Terms Remarks
 		Label paymentTermsRemarksLabel = new Label(StringConstants.PAYMENT_TERMS_REMARKS + ":");
 		paymentTermsRemarksLabel.addStyleName("erp-form-label");
-		mainInfo.addComponent(paymentTermsRemarksLabel, 0, 7);
+		mainInfo.addComponent(paymentTermsRemarksLabel, 0, 8);
 
 		paymentTermsRemarksValue = new TextArea();
 		paymentTermsRemarksValue.setHeight("60px");
@@ -1770,13 +1826,13 @@ public class ContractDetailMainView extends CustomComponent {
 		if (contract.getPaymentTermsRemarks() != null && !contract.getPaymentTermsRemarks().equals(""))
 			paymentTermsRemarksValue.setValue(contract.getPaymentTermsRemarks());
 		// paymentTermsRemarksValue.addStyleName("erp-form-control");
-		mainInfo.addComponent(paymentTermsRemarksValue, 1, 7, 5, 7);
+		mainInfo.addComponent(paymentTermsRemarksValue, 1, 8, 5, 8);
 
 		// ****************************** Line 10 *****************************
 		// Additional Remarks
 		Label additionalRemarksLabel = new Label(StringConstants.ADDITIONAL_REMARKS + ":");
 		additionalRemarksLabel.addStyleName("erp-form-label");
-		mainInfo.addComponent(additionalRemarksLabel, 0, 8);
+		mainInfo.addComponent(additionalRemarksLabel, 0, 9);
 
 		additionalRemarksValue = new TextArea();
 		additionalRemarksValue.setHeight("60px");
@@ -1784,7 +1840,7 @@ public class ContractDetailMainView extends CustomComponent {
 		if (contract.getAdditionalRemarks() != null && !contract.getAdditionalRemarks().equals(""))
 			additionalRemarksValue.setValue(contract.getAdditionalRemarks());
 		// additionalRemarksValue.addStyleName("erp-form-control");
-		mainInfo.addComponent(additionalRemarksValue, 1, 8, 5, 8);
+		mainInfo.addComponent(additionalRemarksValue, 1, 9, 5, 9);
 
 		if (contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractConfirmed) {
 			roleValue.setEnabled(false);
@@ -1803,10 +1859,13 @@ public class ContractDetailMainView extends CustomComponent {
 			ciqDueDateValue.setEnabled(false);
 			TraderValue.setEnabled(false);
 			paymentDueDateLayout.setEnabled(false);
+			signedDateValue.setEnabled(false);
 			paymentTermsRemarksValue.setEnabled(true);
 			PaymentTermsValue.setEnabled(false);
 			// strategyValue.setEnabled(false);
 			additionalRemarksValue.setEnabled(true);
+		} else if (contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_AMEND) {
+			signedDateValue.setEnabled(false);
 		} else {
 			roleValue.setEnabled(false);
 			contractDateValue.setEnabled(true);
@@ -1826,6 +1885,7 @@ public class ContractDetailMainView extends CustomComponent {
 			paymentDueDateLayout.setEnabled(true);
 			PaymentTermsValue.setEnabled(true);
 			// strategyValue.setEnabled(true);
+			signedDateValue.setEnabled(false);
 			additionalRemarksValue.setEnabled(true);
 			paymentTermsRemarksValue.setEnabled(true);
 		}
@@ -2044,6 +2104,8 @@ public class ContractDetailMainView extends CustomComponent {
 			contract.setPaymentTermsRemarks(paymentTermsRemarksValue.getValue());
 		else
 			contract.setPaymentTermsRemarks(null);
+
+		contract.setSignedDate(signedDateValue.getValue());
 
 		contractService.save(contract);
 
@@ -2264,15 +2326,24 @@ public class ContractDetailMainView extends CustomComponent {
 		mainInfo.addComponent(ciqDueDateLabel, 5, 5);
 
 		// *********************** Line 8 **************************************
+		Label signedDate = new Label(StringConstants.SIGNED_DATE + ":");
+		signedDate.addStyleName("erp-control-label");
+		mainInfo.addComponent(signedDate, 0, 6);
+		signedDateLabel = new Label();
+		signedDateLabel.addStyleName("erp-form-control");
+		mainInfo.addComponent(signedDateLabel, 1, 6, 5, 6);
+
+		// *********************** Line 9 **************************************
 		// Payment Terms Remarks
 		Label PaymentTermsRemarksLabel = new Label(StringConstants.PAYMENT_TERMS_REMARKS + ":");
 		PaymentTermsRemarksLabel.addStyleName("erp-control-label");
-		mainInfo.addComponent(PaymentTermsRemarksLabel, 0, 6);
+		mainInfo.addComponent(PaymentTermsRemarksLabel, 0, 7);
 		paymentTermsRemarksLabel = new Label();
 		paymentTermsRemarksLabel.addStyleName("erp-form-control");
-		mainInfo.addComponent(paymentTermsRemarksLabel, 1, 6, 5, 6);
+		mainInfo.addComponent(paymentTermsRemarksLabel, 1, 7, 5, 7);
 
-		// *********************** Line 9 **************************************
+		// *********************** Line 10
+		// **************************************
 		// Strategy
 		// Label StrategyLabel = new Label(StringConstants.STRATEGYY + ":");
 		// StrategyLabel.addStyleName("erp-control-label");
@@ -2285,10 +2356,10 @@ public class ContractDetailMainView extends CustomComponent {
 		// Additional Remarks
 		Label AdditionalRemarksLabel = new Label(StringConstants.ADDITIONAL_REMARKS + ":");
 		AdditionalRemarksLabel.addStyleName("erp-control-label");
-		mainInfo.addComponent(AdditionalRemarksLabel, 0, 7);
+		mainInfo.addComponent(AdditionalRemarksLabel, 0, 8);
 		additionalRemarksLabel = new Label();
 		additionalRemarksLabel.addStyleName("erp-form-control");
-		mainInfo.addComponent(additionalRemarksLabel, 1, 7, 5, 7);
+		mainInfo.addComponent(additionalRemarksLabel, 1, 8, 5, 8);
 
 		// ...................................
 		// 自定义容器
@@ -2704,6 +2775,23 @@ public class ContractDetailMainView extends CustomComponent {
 		} else {
 			PaymentDueDate.setValue(StringConstants.LATEST_LC_ISSUE_DATE + ":");
 		}
+
+		txt = "";
+		amendTxt = "";
+		signedDateLabel.setValue(null);
+		signedDateLabel.setContentMode(ContentMode.HTML);
+		if (contract.getSignedDate() != null) {
+			txt = sdf.format(contract.getSignedDate());
+		} else {
+			txt = "";
+		}
+
+		if (amendContract != null && amendContract.getSignedDate() != null) {
+			amendTxt = sdf.format(amendContract.getSignedDate());
+		} else {
+			amendTxt = "";
+		}
+		signedDateLabel.setValue(this.getAmend(txt, amendTxt));
 
 		txt = "";
 		amendTxt = "";
@@ -3935,9 +4023,14 @@ public class ContractDetailMainView extends CustomComponent {
 		List<Item> typeList = new ArrayList<Item>();
 		List<Item> list = itemService.findByGroup(ItemConstants.GROUP_ATTACHMENT_TYPE);
 		for (Item item : list) {
-			if (item.getId() == ItemConstants.ITWM_ATTACHMENT_Contract_Draft
-					|| item.getId() == ItemConstants.ITWM_ATTACHMENT_Signed_Contract
-					|| item.getId() == ItemConstants.ITEM_COST_DRAFT) {
+			if (item.getId() == ItemConstants.ITEM_COST_DRAFT
+					|| item.equals(ItemEnum.getInstance().ATTACHMENT_TYPE_CONTRACT_DRAFT.getItem())
+					|| item.equals(ItemEnum.getInstance().ATTACHMENT_TYPE_CONTRACT_SIGNED.getItem())
+					|| item.equals(ItemEnum.getInstance().ATTACHMENT_TYPE_LOADING_DOCS.getItem())
+					|| item.equals(ItemEnum.getInstance().ATTACHMENT_TYPE_PRESENTED_DOCS.getItem())
+					|| item.equals(ItemEnum.getInstance().ATTACHMENT_TYPE_CIQ.getItem())
+					|| item.equals(ItemEnum.getInstance().ATTACHMENT_TYPE_LAYTIME.getItem())
+					|| item.equals(ItemEnum.getInstance().ATTACHMENT_TYPE_FRTDIFF.getItem())) {
 				typeList.add(item);
 			}
 		}

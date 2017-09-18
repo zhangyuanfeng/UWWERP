@@ -75,6 +75,7 @@ public class StringConstants {
 	public static final String UpLoad_User = "UpLoad User";
 	// 文件上传时间
 	public static final String File_Upload_Time = "File Upload Time";
+	public static final String FILE_ACTION_DATE = "Action Date";
 	// 下载
 	public static final String DOWNLOAD = "Download";
 	// 选择文件
@@ -202,6 +203,7 @@ public class StringConstants {
 	public static final String TRADER = "Trader";
 	public static final String INT_BU = "Int. BU";
 	public static final String OPERATION_USERR = "Operation User";
+	public static final String SIGNED_DATE = "Signed Date";
 	public static final String PAYMENT_TERMS = "Payment Terms";
 	public static final String LATEST_LC_ISSUE_DATE = "Latest LC Issue Date";
 	public static final String LATEST_PAYMENT_DUE_DATE = "Latest Payment Due Date";
@@ -1557,6 +1559,7 @@ public class StringConstants {
 	public static final String CONFIRM_AGREE = "Do you want to Agree this？";
 	public static final String CONFIRM_CANCEL = "Do You Want to Cancel this？";
 	public static final String CONFIRM_CLONE = "Do You Want to clone this？";
+	public static final String CONFIRM_SIGNED = "Do You Want to signed this？";
 	public static final String CONFIRM_CONFIRM = "Do You Want to confirm this？";
 	public static final String CONFIRM_COMPLETE = "Do You Want to complete this？";
 	public static final String CONFIRM_COPY = "Do You Want to copy this？";
