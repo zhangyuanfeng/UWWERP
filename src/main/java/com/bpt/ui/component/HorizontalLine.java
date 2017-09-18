@@ -10,7 +10,7 @@ public class HorizontalLine extends HorizontalLayout {
 
 	public HorizontalLine() {
 		setHeight("1px");
-		addStyleName("line");
+		addStyleName("line erp-dark");
 	}
 
 }

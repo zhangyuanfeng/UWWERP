@@ -60,6 +60,7 @@ import com.bpt.service.ItemService;
 import com.bpt.service.LCResourceService;
 import com.bpt.ui.component.ConfirmButton;
 import com.bpt.ui.component.ConfirmDialog;
+import com.bpt.ui.component.FilePreviewWindow;
 import com.bpt.ui.component.MessageBox;
 import com.bpt.ui.view.physical.Contract.ContractDetail;
 import com.bpt.ui.view.physical.Contract.Cost.AddCostWindow;
@@ -1438,6 +1439,12 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 					deleteFile(contractEventFile, blEventFileList, blEventFileContainer, table);
 				});
 				operationLayout.addComponents(downloadButton, deleteBtn);
+				
+				Button filePreviewBtn = new Button(FontAwesome.ENVELOPE_O);
+				operationLayout.addComponent(filePreviewBtn);
+				filePreviewBtn.addClickListener((e) -> {
+					UI.getCurrent().addWindow(context.getBean(FilePreviewWindow.class, contractEventFile));
+				});
 				return operationLayout;
 			}
 		});
@@ -2533,6 +2540,12 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 					deleteFile(contractEventFile, contractEventFileList, contractEventFileContainer, upLoadTable);
 				});
 				operationLayout.addComponents(downloadButton, deleteBtn);
+				
+				Button filePreviewBtn = new Button(FontAwesome.ENVELOPE_O);
+				operationLayout.addComponent(filePreviewBtn);
+				filePreviewBtn.addClickListener((e) -> {
+					UI.getCurrent().addWindow(context.getBean(FilePreviewWindow.class, contractEventFile));
+				});
 				return operationLayout;
 			}
 		});

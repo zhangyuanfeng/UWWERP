@@ -34,6 +34,7 @@ import com.bpt.service.LCResourceService;
 import com.bpt.service.LCService;
 import com.bpt.service.LetterofcreditHistoryService;
 import com.bpt.ui.component.ConfirmButton;
+import com.bpt.ui.component.FilePreviewWindow;
 import com.bpt.ui.view.company.create.AfterInsertCompany;
 import com.bpt.ui.view.company.create.CreateCompanyWindowImpl;
 import com.bpt.ui.view.physical.Contract.BrowContractDetailWindow;
@@ -1028,6 +1029,11 @@ public class EditLCWindow extends Window {
 				});
 				operationLayout.addComponents(downloadButton, deleteBtn);
 
+				Button filePreviewBtn = new Button(FontAwesome.ENVELOPE_O);
+				operationLayout.addComponent(filePreviewBtn);
+				filePreviewBtn.addClickListener((e) -> {
+					UI.getCurrent().addWindow(context.getBean(FilePreviewWindow.class, contractEventFile));
+				});
 				return operationLayout;
 			}
 		});

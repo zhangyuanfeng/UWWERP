@@ -13,6 +13,7 @@ import com.bpt.entity.Company;
 import com.bpt.entity.ContractEventFile;
 import com.bpt.entity.User;
 import com.bpt.service.ContractEventFileService;
+import com.bpt.ui.component.FilePreviewWindow;
 import com.bpt.util.FtpFileReceiver;
 import com.constant.StringConstants;
 import com.vaadin.data.util.BeanItemContainer;
@@ -30,6 +31,7 @@ import com.vaadin.ui.Label;
 import com.vaadin.ui.Panel;
 import com.vaadin.ui.Table;
 import com.vaadin.ui.TextField;
+import com.vaadin.ui.UI;
 import com.vaadin.ui.VerticalLayout;
 import com.vaadin.ui.Table.ColumnGenerator;
 
@@ -189,6 +191,12 @@ public class CompanyConfirmView  extends CustomComponent{
 						new StreamResource(context.getBean(FtpSource.class, newName), oldname));
 				fileDownloader.extend(downloadButton);
 
+				Button filePreviewBtn = new Button(FontAwesome.ENVELOPE_O);
+				operationLayout.addComponent(filePreviewBtn);
+				filePreviewBtn.addClickListener((e) -> {
+					UI.getCurrent().addWindow(context.getBean(FilePreviewWindow.class, contractEventFile));
+				});
+				
 				return operationLayout;
 			}
 		});
