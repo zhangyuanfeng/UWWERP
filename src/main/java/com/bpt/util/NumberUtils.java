@@ -651,13 +651,19 @@ public abstract class NumberUtils {
 			return "";
 		}
 		
-		// 多个转换一个空格
+		// 过滤多空格， 多个转换一
     	Pattern spacePattern = Pattern.compile("\\s+");
 		Matcher spaceMatcher = spacePattern.matcher(patternValue);
 
-		patternValue = spaceMatcher.replaceAll(" ");
+		patternValue = spaceMatcher.replaceAll(" ").trim();
 		
-		Pattern pattern = Pattern.compile("^([#0]+[,，\\s])*[#0]+(\\s+)?(\\.0*#*)?$");
+		// 过滤空格
+		spacePattern = Pattern.compile("\\s\\.");
+		spaceMatcher = spacePattern.matcher(patternValue);
+
+		patternValue = spaceMatcher.replaceAll(".");
+		
+		Pattern pattern = Pattern.compile("^([#0]+[,，\\s])*[#0]+(\\.0*#*)?$");
 		if (pattern.matcher(patternValue).matches()) {
 			// 过滤分隔符
     		Pattern separatePattern = Pattern.compile("[,，\\s]");

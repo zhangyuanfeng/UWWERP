@@ -1317,7 +1317,8 @@ public class ContractDetailMainView extends CustomComponent {
 
 		offerCounterpartyValue = new ComboBox();
 		offerCounterpartyValue.addStyleName("erp-form-control");
-		List<Company> offerCounterpartyValueList = companyService.findActiveByCompanyTypeId(10);
+		List<Company> offerCounterpartyValueList = 
+				companyService.findByCompanyTypeId(ItemEnum.getInstance().COMPANY_TYPE_COMMERCIAL_TRADER.getId());
 		BeanItemContainer<Company> offerCounterpartyValueContainer = new BeanItemContainer<Company>(Company.class);
 		offerCounterpartyValueContainer.addAll(offerCounterpartyValueList);
 		offerCounterpartyValue.setContainerDataSource(offerCounterpartyValueContainer);
@@ -1332,7 +1333,8 @@ public class ContractDetailMainView extends CustomComponent {
 		CounterpartyValue.addStyleName("erp-form-control");
 		CounterpartyValue.setRequired(true);
 		CounterpartyValue.setRequiredError("Contract Counterparty can not be null.");
-		List<Company> CounterpartyValueList = companyService.findActiveByCompanyTypeId(10);
+		List<Company> CounterpartyValueList = 
+				companyService.findByCompanyTypeId(ItemEnum.getInstance().COMPANY_TYPE_COMMERCIAL_TRADER.getId());
 		BeanItemContainer<Company> CounterpartyValueContainer = new BeanItemContainer<Company>(Company.class);
 		CounterpartyValueContainer.addAll(CounterpartyValueList);
 		CounterpartyValue.setContainerDataSource(CounterpartyValueContainer);
@@ -1354,7 +1356,8 @@ public class ContractDetailMainView extends CustomComponent {
 		Scounterparty.addStyleName("erp-form-label");
 		SCounterpartyValue = new ComboBox();
 		SCounterpartyValue.addStyleName("erp-form-control");
-		List<Company> SCounterpartyValueList = companyService.findActiveByCompanyTypeId(10);
+		List<Company> SCounterpartyValueList = 
+				companyService.findByCompanyTypeId(ItemEnum.getInstance().COMPANY_TYPE_COMMERCIAL_TRADER.getId());
 		BeanItemContainer<Company> SCounterpartyValueContainer = new BeanItemContainer<Company>(Company.class);
 		SCounterpartyValueContainer.addAll(SCounterpartyValueList);
 		SCounterpartyValue.setContainerDataSource(SCounterpartyValueContainer);
@@ -1368,7 +1371,8 @@ public class ContractDetailMainView extends CustomComponent {
 		Icounterparty.addStyleName("erp-form-label");
 		ICounterpartyValue = new ComboBox();
 		ICounterpartyValue.addStyleName("erp-form-control");
-		List<Company> ICounterpartyValueList = companyService.findActiveByCompanyTypeId(10);
+		List<Company> ICounterpartyValueList = 
+				companyService.findByCompanyTypeId(ItemEnum.getInstance().COMPANY_TYPE_COMMERCIAL_TRADER.getId());
 		BeanItemContainer<Company> ICounterpartyValueContainer = new BeanItemContainer<Company>(Company.class);
 		ICounterpartyValueContainer.addAll(ICounterpartyValueList);
 		ICounterpartyValue.setContainerDataSource(ICounterpartyValueContainer);
@@ -1383,7 +1387,8 @@ public class ContractDetailMainView extends CustomComponent {
 		regardCounterpartyValue.addStyleName("erp-form-control");
 		regardCounterpartyValue.setRequired(true);
 		regardCounterpartyValue.setRequiredError("Regard Counterparty can not be null.");
-		List<Company> regardCounterpartyValueList = companyService.findActiveByCompanyTypeId(334);
+		List<Company> regardCounterpartyValueList = 
+				companyService.findByCompanyTypeId(ItemEnum.getInstance().COMPANY_TYPE_CHINESE.getId());
 		BeanItemContainer<Company> regardCounterpartyValueContainer = new BeanItemContainer<Company>(Company.class);
 		regardCounterpartyValueContainer.addAll(regardCounterpartyValueList);
 		regardCounterpartyValue.setContainerDataSource(regardCounterpartyValueContainer);
@@ -1404,7 +1409,8 @@ public class ContractDetailMainView extends CustomComponent {
 		Broker.addStyleName("erp-form-label");
 		BrokerValue = new ComboBox();
 		BrokerValue.addStyleName("erp-form-control");
-		List<Company> BrokerValueList = companyService.findActiveByCompanyTypeId(19);
+		List<Company> BrokerValueList = 
+				companyService.findByCompanyTypeId(ItemEnum.getInstance().COMPANY_TYPE_TRADE_BROKER.getId());
 		BeanItemContainer<Company> BrokerValueContainer = new BeanItemContainer<Company>(Company.class);
 		BrokerValueContainer.addAll(BrokerValueList);
 		BrokerValue.setContainerDataSource(BrokerValueContainer);

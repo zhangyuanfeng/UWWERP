@@ -22,7 +22,11 @@ public class ItemEnum {
 	public Content ATTACHMENT_TYPE_LAYTIME = new Content("Laytime", "Attachment Type");
 	public Content ATTACHMENT_TYPE_FRTDIFF = new Content("FrtDiff", "Attachment Type");
 
-	private static final ItemEnum INSTANCE = new ItemEnum();
+	// Company Type
+	public Content COMPANY_TYPE_CHINESE = new Content("Chinese Company", "Company Type");
+	public Content COMPANY_TYPE_TRADE_BROKER = new Content("Trade Broker", "Company Type");
+	public Content COMPANY_TYPE_INSURANCE = new Content("Insurance", "Company Type");
+	public Content COMPANY_TYPE_PORT_AGENCY = new Content("Port Agency", "Company Type");
 
 	// BL Status
 	public Content BL_USABLE = new Content("Usable", "BL Status");
@@ -212,6 +216,8 @@ public class ItemEnum {
 	private ItemService itemSvc;
 	@Autowired
 	private ItemGroupService itemGrpSvc;
+
+	private static final ItemEnum INSTANCE = new ItemEnum();
 
 	public static ItemEnum getInstance() {
 		return INSTANCE;

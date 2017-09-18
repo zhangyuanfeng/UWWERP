@@ -66,7 +66,7 @@ public class InvoiceRequestWindow extends Window {
 
 	private void initData() {
 		// 合同方
-		counterPartyContainer.addAll(companyService.findActiveAll());
+		counterPartyContainer.addAll(companyService.findActiveExcludeChinese());
 
 		// 业务员
 		List<User> users = userService.findByIsActived(true);

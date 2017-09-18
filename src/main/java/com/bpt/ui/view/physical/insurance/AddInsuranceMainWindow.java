@@ -32,6 +32,7 @@ import com.bpt.ui.view.physical.insurance.requestrespond.InsuranceSearch;
 import com.bpt.util.NotificationUtil;
 import com.bpt.util.StringUtils;
 import com.constant.ItemConstants;
+import com.constant.ItemEnum;
 import com.constant.StringConstants;
 import com.vaadin.data.Validator.InvalidValueException;
 import com.vaadin.data.util.BeanItemContainer;
@@ -150,7 +151,7 @@ public class AddInsuranceMainWindow extends Window {
 		Label company = new Label(StringConstants.DEPARTMENT_COMPANY);
 		companyValue = new ComboBox();
 		BeanItemContainer<Company> companyContainer = new BeanItemContainer<Company>(Company.class);
-		companyContainer.addAll(companyService.findByCompanyTypeId(ItemConstants.ITEM_INSURANCE, null).getContent());
+		companyContainer.addAll(companyService.findByCompanyTypeId(ItemEnum.getInstance().COMPANY_TYPE_INSURANCE.getId()));
 		companyValue.setContainerDataSource(companyContainer);
 		companyValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
 		companyValue.setItemCaptionPropertyId("companyCode");

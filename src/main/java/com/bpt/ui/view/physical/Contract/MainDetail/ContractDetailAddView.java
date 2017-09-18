@@ -517,7 +517,8 @@ public class ContractDetailAddView extends CustomComponent implements BaseView {
 		Broker.addStyleName("erp-form-label");
 		BrokerValue = new ComboBox();
 		BrokerValue.addStyleName("erp-form-control");
-		List<Company> BrokerValueList = companyService.findActiveByCompanyTypeId(19);
+		List<Company> BrokerValueList = 
+				companyService.findByCompanyTypeId(ItemEnum.getInstance().COMPANY_TYPE_TRADE_BROKER.getId());
 		BeanItemContainer<Company> BrokerValueContainer = new BeanItemContainer<Company>(Company.class);
 		BrokerValueContainer.addAll(BrokerValueList);
 		BrokerValue.setContainerDataSource(BrokerValueContainer);

@@ -126,7 +126,7 @@ public class AddInsuranceWindow extends Window {
 		companyValue = new ComboBox();
 		companyValue.setRequired(true);
 		BeanItemContainer<Company> companyContainer = new BeanItemContainer<Company>(Company.class);
-		companyContainer.addAll(companyService.findByCompanyTypeId(ItemConstants.ITEM_INSURANCE, null).getContent());
+		companyContainer.addAll(companyService.findByCompanyTypeId(ItemEnum.getInstance().COMPANY_TYPE_INSURANCE.getId()));
 		companyValue.setContainerDataSource(companyContainer);
 		companyValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
 		companyValue.setItemCaptionPropertyId("companyCode");

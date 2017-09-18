@@ -429,13 +429,19 @@ public class NumberField extends TextField {
     }
     
     private String formatSeparate(String newValue) {
-		// 多个转换一个空格
-    	Pattern spacePattern = Pattern.compile("\\s+");
+    	// 过滤多空格， 多个转换一
+		Pattern spacePattern = Pattern.compile("\\s+");
 		Matcher spaceMatcher = spacePattern.matcher(newValue);
 
-		newValue = spaceMatcher.replaceAll(" ");
+		newValue = spaceMatcher.replaceAll(" ").trim();
 		
-		Pattern pattern = Pattern.compile("^[+-]?(\\d+[,，\\s]?)*\\d+(\\s+?)(\\.\\d*)?$");
+		// 过滤空格
+		spacePattern = Pattern.compile("\\s\\.");
+		spaceMatcher = spacePattern.matcher(newValue);
+		
+		newValue = spaceMatcher.replaceAll(".");
+		
+		Pattern pattern = Pattern.compile("^[+-]?(\\d+[,，\\s]?)*\\d+(\\.\\d*)?$");
 		if (pattern.matcher(newValue).matches()) {
 			// 过滤分隔符
     		Pattern separatePattern = Pattern.compile("[,，\\s]");
