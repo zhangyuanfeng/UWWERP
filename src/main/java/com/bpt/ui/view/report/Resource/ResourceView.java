@@ -16,10 +16,16 @@ import org.springframework.context.ApplicationContext;
 import org.tepi.filtertable.paged.PagedFilterControlConfig;
 
 import com.bpt.entity.Item;
+import com.bpt.entity.Contract;
+import com.bpt.entity.Contractresource;
+import com.bpt.service.ContractService;
+import com.bpt.service.ContractresourceService;
 import com.bpt.service.ReportService;
 import com.bpt.ui.component.ErpIndexedContainer;
 import com.bpt.ui.component.ErpPagedFilterTable;
 import com.bpt.ui.view.BaseView;
+import com.bpt.ui.view.physical.Contract.ContractDetail;
+import com.bpt.ui.view.physical.intention.IntentionDetail;
 import com.bpt.ui.view.report.ReportView;
 import com.bpt.ui.view.report.Resource.Search.ResourceReportRequest;
 import com.bpt.ui.view.report.Resource.Search.ResourceReportRespond;
@@ -28,6 +34,8 @@ import com.bpt.ui.view.report.export.TableExport;
 import com.constant.ItemConstants;
 import com.constant.StringConstants;
 import com.vaadin.data.util.IndexedContainer;
+import com.vaadin.event.ItemClickEvent;
+import com.vaadin.event.ItemClickEvent.ItemClickListener;
 import com.vaadin.navigator.ViewChangeListener.ViewChangeEvent;
 import com.vaadin.server.FileDownloader;
 import com.vaadin.server.FontAwesome;
@@ -60,6 +68,10 @@ public class ResourceView extends CustomComponent implements BaseView {
 	private ReportService reportService;
 	@Autowired
 	private ApplicationContext context;
+	@Autowired
+	private ContractService contractService;
+	@Autowired
+	private ContractresourceService contractResourceService;
 
 	private ErpPagedFilterTable<IndexedContainer> pagedFilterTable;
 
@@ -210,9 +222,10 @@ public class ResourceView extends CustomComponent implements BaseView {
 		tabsMap.put("EXPORT_LC", String.class.getName());
 		tabsMap.put("EXPORT_QTY", BigDecimal.class.getName());
 		tabsMap.put("SELL_PRICE_SHORT_FORM", String.class.getName());
-		tabsMap.put("Fe", BigDecimal.class.getName());
-		tabsMap.put("Si", BigDecimal.class.getName());
-		tabsMap.put("Al", BigDecimal.class.getName());
+		tabsMap.put("Quality_Status", String.class.getName());
+		tabsMap.put("FE", BigDecimal.class.getName());
+		tabsMap.put("SI", BigDecimal.class.getName());
+		tabsMap.put("AL", BigDecimal.class.getName());
 		tabsMap.put("P", BigDecimal.class.getName());
 		tabsMap.put("S", BigDecimal.class.getName());
 		tabsMap.put("Moisture", BigDecimal.class.getName());
@@ -235,9 +248,11 @@ public class ResourceView extends CustomComponent implements BaseView {
 		headerEndatas.put("EXPORT_QTY", "Export Qty");
 		headerEndatas.put("SELL_Laycan_Date", "Laycan");
 		headerEndatas.put("SELL_PRICE_SHORT_FORM", "Sell Price");
-		headerEndatas.put("Fe", "FE");
-		headerEndatas.put("Si", "SI");
-		headerEndatas.put("Al", "AL");
+
+		headerEndatas.put("Quality_Status", "Quality Status");
+		headerEndatas.put("FE", "FE");
+		headerEndatas.put("SI", "SI");
+		headerEndatas.put("AL", "AL");
 		headerEndatas.put("P", "P");
 		headerEndatas.put("S", "S");
 		headerEndatas.put("Moisture", "H2O");
@@ -279,6 +294,36 @@ public class ResourceView extends CustomComponent implements BaseView {
 			FileDownloader downloader = new FileDownloader(new StreamResource(tableExport, "Resource_Report.xlsx"));
 			downloader.extend(exportBT);
 		});
+		
+		pagedFilterTable.addItemClickListener(new ItemClickListener() {
+
+			/**
+			 * 
+			 */
+			private static final long serialVersionUID = 1L;
+
+			@Override
+			public void itemClick(ItemClickEvent event) {
+				if (event.isDoubleClick()) {
+					com.vaadin.data.Item item = event.getItem();
+					String resourceRef = (String) item.getItemProperty("SCTRREF").getValue();
+					Contractresource contractResource = contractResourceService.findByResourceRef(resourceRef);
+					if(contractResource!=null){
+						Contract contract = contractResource.getContract();
+						if (contract.getStatusId().getStatusName().startsWith("Offer")) {
+							UI.getCurrent().getNavigator().navigateTo(IntentionDetail.INTENTION_DETAIL);
+							IntentionDetail view = (IntentionDetail) UI.getCurrent().getNavigator().getCurrentView();
+							view.initData(contract);
+						} else {
+							UI.getCurrent().getNavigator().navigateTo(ContractDetail.CONTRACT_DETAIL);
+							ContractDetail view = (ContractDetail) UI.getCurrent().getNavigator().getCurrentView();
+							view.initData(contract);
+						}
+					}
+				}
+
+			}
+		});
 
 		return ActionLayout;
 	}
@@ -299,6 +344,7 @@ public class ResourceView extends CustomComponent implements BaseView {
 		
 		container = new ErpIndexedContainer(tabsMap);
 		filterTable.setContainerDataSource(container);
+		
 		
 		for(Entry<String, String> entry:  headerEndatas.entrySet()){
 			filterTable.setColumnHeader(entry.getKey(), entry.getValue());

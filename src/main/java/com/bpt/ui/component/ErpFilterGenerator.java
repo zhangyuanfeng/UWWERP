@@ -8,6 +8,7 @@ import java.util.Map.Entry;
 
 import org.tepi.filtertable.FilterGenerator;
 import org.tepi.filtertable.FilterTable;
+import org.tepi.filtertable.numberfilter.NumberFilterPopup;
 
 import com.bpt.ui.view.report.SelectFilterPopup;
 import com.bpt.ui.view.report.SelectInterval;
@@ -23,12 +24,24 @@ import com.vaadin.ui.Field;
 public class ErpFilterGenerator implements FilterGenerator {
 
 	private HashMap<String, SelectFilterPopup> selectMap = new HashMap<>();
-
+	private List<String> calList=new ArrayList<>();
+	
 	public void setSelectFilterColumns(String... columns) {
 		selectMap.clear();
 		for (String column : columns) {
 			selectMap.put(column, null);
 		}
+	}
+	
+	public void setCalFilterColumns(String... columns) {
+		calList.clear();
+		for (String column : columns) {
+			calList.add(column);
+		}
+	}
+	
+	public List<String> getCalList() {
+		return calList;
 	}
 
 	public HashMap<String, SelectFilterPopup> getSelectMap() {
@@ -81,6 +94,12 @@ public class ErpFilterGenerator implements FilterGenerator {
 			selectFilterPopup.setImmediate(true);
 			selectMap.put(propertyId.toString(), selectFilterPopup);
 			return selectFilterPopup;
+		}
+		if("Outstanding".equals(propertyId.toString())){
+			NumberFilterPopup numberFilterPopup = new NumberFilterPopup(new FilterTable().getFilterDecorator());
+			numberFilterPopup.setWidth(200, Unit.PERCENTAGE);
+			numberFilterPopup.setImmediate(true);
+			return numberFilterPopup;
 		}
 		return null;
 	}

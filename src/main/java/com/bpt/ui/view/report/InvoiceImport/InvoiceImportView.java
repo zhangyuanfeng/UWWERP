@@ -1,6 +1,7 @@
 package com.bpt.ui.view.report.InvoiceImport;
 
 import java.math.BigDecimal;
+import java.util.Collection;
 import java.util.Date;
 import java.text.SimpleDateFormat;
 import java.util.LinkedHashMap;
@@ -20,6 +21,7 @@ import com.bpt.ui.view.BaseView;
 import com.bpt.ui.view.report.ReportView;
 import com.bpt.ui.view.report.export.TableExport;
 import com.constant.StringConstants;
+import com.vaadin.data.Property;
 import com.vaadin.data.util.IndexedContainer;
 import com.vaadin.navigator.ViewChangeListener.ViewChangeEvent;
 import com.vaadin.server.FileDownloader;
@@ -37,14 +39,14 @@ import com.vaadin.ui.VerticalLayout;
 import com.vaadin.ui.CustomTable.ColumnGenerator;
 
 @UIScope
-@SpringView(name = InvoiceExportView.InvoiceExport_VIEW)
-public class InvoiceExportView extends CustomComponent implements BaseView {
+@SpringView(name = InvoiceImportView.InvoiceImport_VIEW)
+public class InvoiceImportView extends CustomComponent implements BaseView {
 
 	/**
 	 * 
 	 */
 	private static final long serialVersionUID = 1L;
-	public final static String InvoiceExport_VIEW = "Invoice Report-Export View";
+	public final static String InvoiceImport_VIEW = "Invoice Report-Import View";
 	@Autowired
 	private ReportService reportService;
 	@Autowired
@@ -73,7 +75,7 @@ public class InvoiceExportView extends CustomComponent implements BaseView {
 	@PostConstruct
 	public void OperationView() {
 		// 查询处理数据
-		ProcessingData(StringConstants.INVOICE_EXPORT);
+		ProcessingData(StringConstants.INVOICE_IMPORT);
 
 		VerticalLayout mainLayout = new VerticalLayout();
 		mainLayout.setMargin(new MarginInfo(true, false, false, false));
@@ -100,6 +102,7 @@ public class InvoiceExportView extends CustomComponent implements BaseView {
 		tabsMap.put("Crt_No.", String.class.getName());
 		tabsMap.put("Res_No.", String.class.getName());
 		tabsMap.put("Crt_Party", String.class.getName());
+		tabsMap.put("Regard_As", String.class.getName());
 		tabsMap.put("Invoice_Party", String.class.getName());
 		tabsMap.put("Commodity_CN", String.class.getName());
 		tabsMap.put("Commodity", String.class.getName());
@@ -111,7 +114,7 @@ public class InvoiceExportView extends CustomComponent implements BaseView {
 		tabsMap.put("Inv_Type", String.class.getName());
 		tabsMap.put("Inv_Date", Date.class.getName());
 		tabsMap.put("Status", String.class.getName());
-		tabsMap.put("Inv_Value", BigDecimal.class.getName());
+		tabsMap.put("Inv_Value", String.class.getName());
 		tabsMap.put("Settled_Value", BigDecimal.class.getName());
 		tabsMap.put("Settled_Date", String.class.getName());
 		tabsMap.put("Outstanding", BigDecimal.class.getName());
@@ -119,6 +122,7 @@ public class InvoiceExportView extends CustomComponent implements BaseView {
 		headerEndatas.put("Crt_No.", "Crt No.");
 		headerEndatas.put("Res_No.", "Res No.");
 		headerEndatas.put("Crt_Party", "Crt Party");
+		headerEndatas.put("Regard_As", "Regard As");
 		headerEndatas.put("Invoice_Party", "Invoice Party");
 		headerEndatas.put("Commodity_CN", "Commodity CN");
 		headerEndatas.put("Commodity", "Commodity");
@@ -155,7 +159,7 @@ public class InvoiceExportView extends CustomComponent implements BaseView {
 		tableExport.initData("Resource Report", pagedFilterTable);
 
 		FileDownloader xlsxDownloader = new FileDownloader(
-				new StreamResource(tableExport, "Invoice Report-Export.xlsx"));
+				new StreamResource(tableExport, "Invoice Report-Import.xlsx"));
 		xlsxDownloader.extend(export);
 
 		pagedFilterTable.addValueChangeListener(e -> {
@@ -170,7 +174,7 @@ public class InvoiceExportView extends CustomComponent implements BaseView {
 			tableExport.initData("Resource Report", pagedFilterTable);
 
 			FileDownloader downloader = new FileDownloader(
-					new StreamResource(tableExport, "Invoice Report-Export.xlsx"));
+					new StreamResource(tableExport, "Invoice Report-Import.xlsx"));
 			downloader.extend(exportBT);
 		});
 
@@ -180,20 +184,28 @@ public class InvoiceExportView extends CustomComponent implements BaseView {
 	@SuppressWarnings({ "unchecked", "serial" })
 	private ErpPagedFilterTable<IndexedContainer> buildPagedFilterTable() {
 		ErpPagedFilterTable<IndexedContainer> filterTable = context.getBean(ErpPagedFilterTable.class,
-				"db5c2c79-8979-11e7-8868-005056be5fdf");
+				"0f9e4c25-897a-11e7-8868-005056be5fdf");
 		filterTable.setSizeFull();
-		InvoiceExportFilterGenerator invoiceExportFilterGenerator = new InvoiceExportFilterGenerator();
-		invoiceExportFilterGenerator.setSelectFilterColumns("Crt_No.", "Res_No.");
-		filterTable.setFilterGenerator(invoiceExportFilterGenerator);
+		InvoiceImportFilterGenerator invoiceImportFilterGenerator = new InvoiceImportFilterGenerator();
+		//设置多选查询列
+		invoiceImportFilterGenerator.setSelectFilterColumns("Crt_No.", "Res_No.");
+		//设置计算列
+		invoiceImportFilterGenerator.setCalFilterColumns("Inv_Value","Outstanding");
+		filterTable.setFilterGenerator(invoiceImportFilterGenerator);
 
 		filterTable.setFilterBarVisible(true);
+		filterTable.setFooterVisible(true);
+		//Summary标志
+		filterTable.setColumnFooter("Crt_No.", "Summary");
 
 		ErpIndexedContainer container = new ErpIndexedContainer(tabsMap);
 		filterTable.setContainerDataSource(container);
-
+		
+		
 		for(Entry<String, String> entry:  headerEndatas.entrySet()){
 			filterTable.setColumnHeader(entry.getKey(), entry.getValue());
 		}
+		
 		// 格式化ISSUE_DATE日期
 		SimpleDateFormat formatter = new SimpleDateFormat("yyyy-MM-dd");
 		filterTable.addGeneratedColumn("BL_Date", new ColumnGenerator() {
@@ -222,11 +234,11 @@ public class InvoiceExportView extends CustomComponent implements BaseView {
 				}
 			}
 		});
+
 		
 		container.addAll(datas);
 		return filterTable;
 	}
-
 
 	@Override
 	public void enter(ViewChangeEvent event) {
@@ -235,7 +247,7 @@ public class InvoiceExportView extends CustomComponent implements BaseView {
 
 	@Override
 	public String getPathName() {
-		return "Invoice Report-Export";
+		return "Invoice Report-Import";
 	}
 
 	@Override
@@ -245,7 +257,7 @@ public class InvoiceExportView extends CustomComponent implements BaseView {
 
 	@Override
 	public String getViewName() {
-		return InvoiceExport_VIEW;
+		return InvoiceImport_VIEW;
 	}
 
 	@Override
