@@ -70,7 +70,7 @@ public class InvoiceSearchService {
 
 		if(request.getCounterParty()!=null)
 			sql += " and ic.id = " + request.getCounterParty().getId();
-		sql += " order by ci.update_time desc GROUP BY ci.id";
+		sql += "  GROUP BY ci.id  order by ci.update_time desc";
 	
 		return jdbcTemplate.query(sql, rowMappernew);
 	}

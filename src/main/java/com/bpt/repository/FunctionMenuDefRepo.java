@@ -10,6 +10,6 @@ import com.bpt.entity.FunctionMenuDef;
 @Repository
 public interface FunctionMenuDefRepo extends CrudRepository<FunctionMenuDef, Integer> {
 	
-	@Query("select t from FunctionMenuDef t where t.basic = ?1")
+	@Query("select t from FunctionMenuDef t where t.basicFunction = ?1")
 	public List<FunctionMenuDef> findByBasic(Integer basic);
 }

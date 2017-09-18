@@ -69,7 +69,6 @@ public class InvoiceExportView extends CustomComponent implements BaseView {
 
 	private TableExport tableExport;
 
-
 	@PostConstruct
 	public void OperationView() {
 		// 查询处理数据
@@ -185,20 +184,20 @@ public class InvoiceExportView extends CustomComponent implements BaseView {
 				"db5c2c79-8979-11e7-8868-005056be5fdf");
 		filterTable.setSizeFull();
 		InvoiceExportFilterGenerator invoiceExportFilterGenerator = new InvoiceExportFilterGenerator();
-		//设置多选查询列
-		invoiceExportFilterGenerator.setSelectFilterColumns("Crt_No.", "Res_No.");
-		//设置计算列
-		invoiceExportFilterGenerator.setCalFilterColumns("Inv_Value","Outstanding");
+		// 设置多选查询列
+		invoiceExportFilterGenerator.setSelectFilterColumns("Crt_No.", "Res_No.", "Commodity_CN", "Commodity");
+		// 设置计算列
+		invoiceExportFilterGenerator.setCalFilterColumns("Inv_Value", "Outstanding");
 		filterTable.setFilterGenerator(invoiceExportFilterGenerator);
 
 		filterTable.setFilterBarVisible(true);
 		filterTable.setFooterVisible(true);
-		//Summary标志
+		// Summary标志
 		filterTable.setColumnFooter("Crt_No.", "Summary");
 		ErpIndexedContainer container = new ErpIndexedContainer(tabsMap);
 		filterTable.setContainerDataSource(container);
 
-		for(Entry<String, String> entry:  headerEndatas.entrySet()){
+		for (Entry<String, String> entry : headerEndatas.entrySet()) {
 			filterTable.setColumnHeader(entry.getKey(), entry.getValue());
 		}
 		// 格式化ISSUE_DATE日期
@@ -229,11 +228,10 @@ public class InvoiceExportView extends CustomComponent implements BaseView {
 				}
 			}
 		});
-		
+
 		container.addAll(datas);
 		return filterTable;
 	}
-
 
 	@Override
 	public void enter(ViewChangeEvent event) {
