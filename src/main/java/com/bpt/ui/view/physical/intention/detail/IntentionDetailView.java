@@ -297,6 +297,11 @@ public class IntentionDetailView extends CustomComponent {
 			}
 			contract.setOfferConfirmationDate(new Date());
 			contract.setContractDate(new Date());
+			
+			// ERP-189
+			contract.setCreateBy(getCurrentUser());
+			contract.setCreateTime(new Date());
+			
 			contractService.save(contract);
 
 			List<Task> taskList = taskService.createTaskQuery().processVariableValueEquals("eventType", "Contract")
