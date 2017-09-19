@@ -16,7 +16,6 @@ import org.springframework.stereotype.Component;
 
 import com.bpt.entity.BLDDMapping;
 import com.bpt.entity.BLResourceMapping;
-import com.bpt.entity.Contract;
 import com.bpt.entity.ContractShipmentEvent;
 import com.bpt.entity.Contractresource;
 import com.bpt.entity.Item;
@@ -96,6 +95,12 @@ public class BLParameter extends CustomComponent {
 
 	private ResourceParameter resourceParameter;
 
+	private BLSummary bLSummary;
+
+	// 提单的装港干吨，湿吨输入框，存起来以便进行汇总
+	private TextField wmtLoadTextField;
+	private TextField dmtLoadTextField;
+
 	private static final Logger logger = LoggerFactory.getLogger(BLParameter.class);
 
 	@PostConstruct
@@ -156,6 +161,7 @@ public class BLParameter extends CustomComponent {
 	public void attach() {
 		super.attach();
 		updateVariance();
+		bLSummary.refreshSummary();
 	}
 
 	private void initData() {
@@ -249,7 +255,7 @@ public class BLParameter extends CustomComponent {
 	private TextField buildTextField(ResourceComponent resourceComponent, String itemProperty) {
 		resourceComponents.add(resourceComponent);
 		TextField textField = new TextField();
-		textField.setWidth("100");
+		textField.setWidth("100px");
 		if (resourceComponent.getValue() != null) {
 			textField.setValue(resourceComponent.getValue().toString());
 		}
@@ -282,6 +288,23 @@ public class BLParameter extends CustomComponent {
 			// 最后再计算差额
 			updateVariance();
 		});
+		// 提单干吨、湿吨汇总处理，以装港指标来处理
+		if (itemProperty.contains("|Load|")) {
+			switch (priceIndex.getId()) {
+			case ItemConstants.PRICE_INDEX_WMT:
+				wmtLoadTextField = textField;
+				textField.addValueChangeListener((e) -> {
+					bLSummary.refreshSummary();
+				});
+				break;
+			case ItemConstants.PRICE_INDEX_DMT:
+				dmtLoadTextField = textField;
+				textField.addValueChangeListener((e) -> {
+					bLSummary.refreshSummary();
+				});
+				break;
+			}
+		}
 		return textField;
 
 	}
@@ -703,11 +726,12 @@ public class BLParameter extends CustomComponent {
 
 				// 计算：（卸港-装港）/装港，并转换称百分数
 				BigDecimal value = new BigDecimal("0");
-				if(priceIndex.getId() == ItemConstants.PRICE_INDEX_WMT||priceIndex.getId() == ItemConstants.PRICE_INDEX_DMT){
+				if (priceIndex.getId() == ItemConstants.PRICE_INDEX_WMT
+						|| priceIndex.getId() == ItemConstants.PRICE_INDEX_DMT) {
 					if (!loadValue.equals(new BigDecimal("0")))
 						value = disportValue.subtract(loadValue).divide(loadValue, 4, BigDecimal.ROUND_HALF_EVEN)
 								.multiply(new BigDecimal("100"));
-				}else{
+				} else {
 					value = disportValue.subtract(loadValue);
 				}
 
@@ -758,6 +782,18 @@ public class BLParameter extends CustomComponent {
 
 		}
 
+	}
+
+	public TextField getWmtLoadTextField() {
+		return wmtLoadTextField;
+	}
+
+	public TextField getDmtLoadTextField() {
+		return dmtLoadTextField;
+	}
+
+	public void setbLSummary(BLSummary bLSummary) {
+		this.bLSummary = bLSummary;
 	}
 
 }

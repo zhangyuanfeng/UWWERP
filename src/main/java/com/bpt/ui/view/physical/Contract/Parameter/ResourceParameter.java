@@ -58,12 +58,17 @@ public class ResourceParameter extends CustomComponent {
 		setCompositionRoot(mainLayout);
 	}
 
+	@SuppressWarnings({ "rawtypes", "unchecked" })
 	public void initData(Contractresource resource) {
 		mainLayout.removeAllComponents();
 		initCaption(resource);
 		ContractParameter contractParameter = context.getBean(ContractParameter.class, this);
 		contractParameter.initData(resource);
 		mainLayout.addComponent(contractParameter);
+		
+		//提单WMT DMT的汇总值
+		BLSummary bLSummary = new BLSummary();
+		mainLayout.addComponent(bLSummary);
 
 		if(blParameterList==null){
 			blParameterList = new Vector();
@@ -75,10 +80,12 @@ public class ResourceParameter extends CustomComponent {
 		List<BLResourceMapping> mappings = blResourceMappingService.findByContractResource(resource);
 		for (BLResourceMapping mapping : mappings) {
 			BLParameter bLParameter = context.getBean(BLParameter.class);
+			bLParameter.setbLSummary(bLSummary);
 			bLParameter.initData(mapping);
 			bLParameter.initResourceParameterData(this);
 			mainLayout.addComponent(bLParameter);
 			blParameterList.add(bLParameter);
+			bLSummary.addBLParameter(bLParameter);
 		}
 	}
 	
