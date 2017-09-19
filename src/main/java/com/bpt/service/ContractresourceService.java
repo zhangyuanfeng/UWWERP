@@ -558,6 +558,9 @@ public class ContractresourceService {
 								priceForcast.setQpEnd(endDay);
 							}
 						}
+						priceForcast.setHasQP(1);
+					}else{
+						priceForcast.setHasQP(0);
 					}
 				}
 			}
