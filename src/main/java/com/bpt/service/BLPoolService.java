@@ -84,13 +84,13 @@ public class BLPoolService {
 				+ " WHERE cbl.id NOT in ( SELECT  p.bl_id FROM bl_pool p ) AND cc.role_id = 2";
 
 		if (bLPoolRequest.getResourceRef() != null && !bLPoolRequest.getResourceRef().isEmpty()) {
-			sql += " AND pcr.resource_ref = '" + bLPoolRequest.getResourceRef() + "'";
+			sql += " AND pcr.resource_ref like '%" + bLPoolRequest.getResourceRef() + "%'";
 		}
 
 		if (bLPoolRequest.getbLRef() != null && !bLPoolRequest.getbLRef().isEmpty()) {
-			sql += " AND cbl.bl_ref = '" + bLPoolRequest.getbLRef() + "'";
+			sql += " AND cbl.bl_ref like '%" + bLPoolRequest.getbLRef() + "%'";
 		}
-
+		
 		return jdbcTemplate.query(sql, rowMappernew);
 	}
 
