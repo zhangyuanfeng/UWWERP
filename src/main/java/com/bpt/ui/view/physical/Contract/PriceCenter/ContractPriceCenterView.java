@@ -290,9 +290,7 @@ public class ContractPriceCenterView extends CustomComponent {
 
 				Label totalValue = new Label("0");
 				Label priceValue = new Label("0");
-				
-				ContractResourcePriceForcast priceForecast = contractResourcePriceForecastservice.findByContractresource(resourceItem);
-				
+
 				if (ComponentNamelist.size() >= 3) {
 					countPrice(resourceItem, ComponentNamelist.get(0).getComponentValueStage(), totalValue, priceValue,
 							ItemConstants.ITEM_PROVISIONAL_PRICE);

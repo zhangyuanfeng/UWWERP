@@ -38,7 +38,7 @@ public interface ResourcePriceQpRepository extends CrudRepository<ResourcePriceQ
 	@Query(value = "delete from resource_price_qp where contractresource_price_id in (select id from contractresource_price where contractresource_id = ?1)", nativeQuery = true)
 	public void deleteByContractResource(Integer contractid);
 
-	@Query(value = "select max(qp. endDay) from ResourcePriceQp qp where qp.contractResourcePrice.contractResource = ?1")
+	@Query(value = "select max(qp.endDay) from ResourcePriceQp qp where qp.contractResourcePrice.contractResource = ?1")
 	public Date findByContractResource(Contractresource resource);
 
 	@Query(value="select * from resource_price_qp where resource_price_qp.contractresource_price_id=?1", nativeQuery = true)

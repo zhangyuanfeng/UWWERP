@@ -86,6 +86,6 @@ public interface ContractCostRepository extends CrudRepository<ContractCost, Int
 
 	public List<ContractCost> findByContractresourceAndBl(Contractresource contractresource, Ladingbill ladingBill);
 
-	
+	public List<ContractCost> findByContractresourceAndBlAndCostType(Contractresource contractresource, Ladingbill ladingBill,Item costType);
 
 }

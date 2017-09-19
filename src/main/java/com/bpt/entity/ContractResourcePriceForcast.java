@@ -53,6 +53,15 @@ public class ContractResourcePriceForcast {
 	
 	@Column(name = "has_qp")
 	private Integer hasQP;
+	
+	@Column(name = "pricecenter_pro")
+	private BigDecimal pricecenterPro;
+	
+	@Column(name = "pricecenter_mtd")
+	private BigDecimal pricecenterMTD;
+	
+	@Column(name = "pricecenter_final")
+	private BigDecimal pricecenterFinal;
 
 	public Integer getId() {
 		return id;
@@ -140,6 +149,30 @@ public class ContractResourcePriceForcast {
 
 	public void setQuantity(BigDecimal quantity) {
 		this.quantity = quantity;
+	}
+
+	public BigDecimal getPricecenterPro() {
+		return pricecenterPro;
+	}
+
+	public void setPricecenterPro(BigDecimal pricecenterPro) {
+		this.pricecenterPro = pricecenterPro;
+	}
+
+	public BigDecimal getPricecenterMTD() {
+		return pricecenterMTD;
+	}
+
+	public void setPricecenterMTD(BigDecimal pricecenterMTD) {
+		this.pricecenterMTD = pricecenterMTD;
+	}
+
+	public BigDecimal getPricecenterFinal() {
+		return pricecenterFinal;
+	}
+
+	public void setPricecenterFinal(BigDecimal pricecenterFinal) {
+		this.pricecenterFinal = pricecenterFinal;
 	}
 
 	
