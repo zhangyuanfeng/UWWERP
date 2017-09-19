@@ -86,6 +86,7 @@ public class ItemEnum {
     public Content CONTRACT_EVENT_INTERNAL_TRANSFER = new Content("Internal Transfer", "Contract Event");
     public Content CONTRACT_EVENT_LOAD_QUALITY = new Content("Loading Quality", "Contract Event");
     public Content CONTRACT_EVENT_DISPORT_QUALITY = new Content("Disport Results", "Contract Event");
+    public Content CONTRACT_EVENT_LOAD_QUANTITY = new Content("Loading Quantity", "Contract Event");
 
  
     // Cost Status

@@ -8,4 +8,5 @@ public class ItemGroupConst {
 	public static String Currency_Type = "Currency Type";
 	public static String Future_Group = "Future Group";
 	public static String Contract_Event = "Contract Event";
+	public static String Vessel_Movement_Type = "Vessel Movement Type";
 }
