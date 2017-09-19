@@ -17,16 +17,19 @@ public class OfferRequest {
 
 	public List<OfferRespond> queryOffer(OfferRespond respondOffer) {
 		String sql = "SELECT  c.id AS contractId, c.contract_id AS contractRef," + "cs.status_name AS statusName,"
-				+ "it.name AS roleName," + "co.company_code AS offerCounterparty, rr.resourceRef as contractResourceRef, "
-				+ "cr.commodity, cr.commodityNameCn, cr.quantity," + "cr.priceShortForm as price, c.offer_date AS offerDate,c.create_time AS createDate, "
-				+ "u.userid AS operationUser" + " FROM contract c  " + " LEFT JOIN item it ON it.id = c.role_id"
-				+ " LEFT JOIN  contract_status cs ON cs.id=c.status_id "
-				+ " LEFT JOIN  `user` u ON u.id=c.operation_user_id "
-				+ " LEFT JOIN   company  co ON co.id=c.offer_counterparty_id "
-				+ "	LEFT JOIN ( "
+				+ "it.name AS roleName,"
+				+ "co.company_code AS offerCounterparty, rr.resourceRef as contractResourceRef, "
+				+ "cr.commodity, cr.commodityNameCn, cr.quantity,"
+				+ "cr.priceShortForm as price, c.offer_date AS offerDate,c.create_time AS createDate, "
+				+ "u.userid AS operationUser ,	ro.company_code AS regardCounterparty,	ct.team_name AS profitCenter"
+				+ " FROM contract c  LEFT JOIN item it ON it.id = c.role_id"
+				+ " LEFT JOIN contract_status cs ON cs.id=c.status_id "
+				+ " LEFT JOIN user u ON u.id=c.operation_user_id "
+				+ " LEFT JOIN company co ON co.id=c.offer_counterparty_id"
+				+ " LEFT JOIN company ro ON ro.id = c.regard_counterparty_id "
+				+ " LEFT JOIN company_team ct ON ct.id = c.profit_center_id" + "	LEFT JOIN ( "
 				+ "  select r.contract_id, group_concat(case ctr.role_id when 1 THEN r.resource_ref  else cont.resource_ref END separator '/')  as resourceRef"
-				+ "  from contractresource as r "
-				+ "  LEFT JOIN contract ctr on ctr.id = r.contract_id  "
+				+ "  from contractresource as r " + "  LEFT JOIN contract ctr on ctr.id = r.contract_id  "
 				+ "  LEFT JOIN contractresource cont on cont.id=r.counterparty_resource  GROUP BY r.contract_id"
 				+ " )AS rr ON  rr.contract_id = c.id LEFT JOIN  ( "
 				+ " SELECT r.contract_id, group_concat(m.`name` separator '/') AS commodity ,"
@@ -38,10 +41,10 @@ public class OfferRequest {
 
 		sql += " WHERE (CASE WHEN cs.status_name = 'Offer Draft' then c.create_by = '"
 				+ respondOffer.getCreateBy().toString() + "' else cs.status_name like 'Offer%'  end)";
-		
-		sql += " AND ( c.trader_id = '"
-				+ respondOffer.getCreateBy().toString() + "' OR "+respondOffer.getCreateBy().toString()+" in (select um.user_id from user_memeber um WHERE "
- 				+" um.team_id = 1 or um.team_id = 3 or um.team_id = c.profit_center_id or team_id = c.cost_center) ) ";
+
+		sql += " AND ( c.trader_id = '" + respondOffer.getCreateBy().toString() + "' OR "
+				+ respondOffer.getCreateBy().toString() + " in (select um.user_id from user_memeber um WHERE "
+				+ " um.team_id = 1 or um.team_id = 3 or um.team_id = c.profit_center_id or team_id = c.cost_center) ) ";
 
 		if (respondOffer.getStatusName() != null) {
 			sql = sql + " and cs.status_name='" + respondOffer.getStatusName() + "'";
@@ -72,7 +75,7 @@ public class OfferRequest {
 		if (respondOffer.getCommodityNameCn() != null) {
 			sql = sql + " and cr.commodityNameCn like'%" + respondOffer.getCommodityNameCn() + "%'";
 		}
-		
+
 		SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
 		if (respondOffer.getFormdate() != null) {
 			sql = sql + " and c.offer_date >='" + sdf.format(respondOffer.getFormdate()) + "'";
