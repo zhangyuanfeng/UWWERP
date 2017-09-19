@@ -607,6 +607,7 @@ public class AddContractEventWindow extends Window {
 							return;
 						}
 						if (!vesselMovementCard.checkSubmit()) {
+							submit.setEnabled(true);
 							return;
 						}
 						break;
