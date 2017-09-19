@@ -152,7 +152,7 @@ public class InvoiceSearch extends CustomComponent {
 		table.setSizeFull();
 		table.setFilterBarVisible(true);
 		InvoiceFilterGenerator invoiceFilterGenerator = new InvoiceFilterGenerator();
-		invoiceFilterGenerator.setSelectFilterColumns("resourceRef", "invoiceRef","commodityName");
+		invoiceFilterGenerator.setSelectFilterColumns("resourceRef", "invoiceRef", "commodityName", "settlementStatus");
 		table.setFilterGenerator(invoiceFilterGenerator);
 		// 双击事件
 		table.addItemClickListener(new ItemClickListener() {
@@ -328,13 +328,14 @@ public class InvoiceSearch extends CustomComponent {
 		// table.setColumnHeader("price", StringConstants.PRICE);
 		// table.setColumnHeader("quantity", StringConstants.QUANTITY);
 		table.setColumnHeader("amount", StringConstants.AMOUNT);
+		table.setColumnHeader("settlementStatus", StringConstants.SETTLEMENT_STATUS);
 		table.setColumnHeader("createDate", StringConstants.INVOICE_DATE);
 		table.setColumnHeader("operationUserName", StringConstants.OPERATION_USER);
 		table.setColumnHeader("action", StringConstants.ACTION);
-		
+
 		// 控制排序，与字段
 		pageSort();
-		//updateData();
+		// updateData();
 		return table;
 	}
 
@@ -417,7 +418,7 @@ public class InvoiceSearch extends CustomComponent {
 		}
 	}
 
-	public void updateData() {		
+	public void updateData() {
 		List<InvoiceResponse> invoiceResponses = invoiceSearchService.findInvoiceBySql(invoiceRequest);
 		container.removeAllItems();
 		container.addAll(invoiceResponses);
@@ -426,8 +427,8 @@ public class InvoiceSearch extends CustomComponent {
 
 	public void pageSort() {
 		table.setVisibleColumns("statusName", "invoiceRef", "invoicePartyCode", "typeName", "counterPartyCode",
-				"paymentRole", "contractRef","resourceRef", "commodityName", "vesselName", "amount", "createDate",
-				"operationUserName", "action");
+				"paymentRole", "contractRef", "resourceRef", "commodityName", "vesselName", "amount",
+				"settlementStatus", "createDate", "operationUserName", "action");
 	}
 
 	/**

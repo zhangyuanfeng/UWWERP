@@ -1593,5 +1593,7 @@ public class StringConstants {
 
 	public static final String SOLDED = "Sold";
 	public static final String Refresh = "Refresh";
+	
+	public static final String SETTLEMENT_STATUS = "Settlement Status";
 
 }
