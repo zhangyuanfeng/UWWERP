@@ -158,7 +158,13 @@ public class ItemEnum {
     // Contract Role
     public Content CONTRACT_ROLE_SELLER = new Content("Sell", "Contract Role");
     public Content CONTRACT_ROLE_BUYER = new Content("Buy", "Contract Role");
- 
+    
+    // ContactEventFile Type
+    public Content CONTRACTEVENTFILE_TYPE_MT = new Content("MT", "Attachment Type");
+    
+    // ContactEventFile Status
+    public Content CONTRACTEVENTFILE_STATUS_VALID = new Content("Valid", "Attachment Status");
+    
     // Folder
     public Content SWAP_FOLDER = new Content("Swap数据文件夹路径", "Folder");
     public Content STOCK_FOLDER = new Content("Stock数据文件夹路径", "Folder");

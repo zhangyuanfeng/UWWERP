@@ -7,14 +7,14 @@ import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Date;
 import java.util.List;
-
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
-
+import com.bpt.configure.FtpSource;
 import com.bpt.entity.BankAccount;
 import com.bpt.entity.Company;
+import com.bpt.entity.ContractEventFile;
 import com.bpt.entity.ContractPayment;
 import com.bpt.entity.ContractPaymentDetail;
 import com.bpt.entity.Item;
@@ -22,12 +22,15 @@ import com.bpt.entity.ItemGroup;
 import com.bpt.entity.TrustReceipt;
 import com.bpt.entity.User;
 import com.bpt.service.BankAccountService;
+import com.bpt.service.ContractEventFileService;
 import com.bpt.service.ContractPaymentDetailService;
 import com.bpt.service.ContractPaymentService;
 import com.bpt.service.ItemService;
 import com.bpt.service.TrustReceiptService;
+import com.bpt.ui.component.MessageBox;
 import com.bpt.ui.view.physical.Contract.Payment.template.PaymentContact;
 import com.bpt.util.DownloaderUtil;
+import com.bpt.util.FtpFileReceiver;
 import com.bpt.util.NotificationUtil;
 import com.bpt.util.downloader.StreamSourceAsWordTemplate;
 import com.constant.ItemConstants;
@@ -36,8 +39,14 @@ import com.constant.StringConstants;
 import com.vaadin.data.Validator.InvalidValueException;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.data.validator.RegexpValidator;
+import com.vaadin.server.FileDownloader;
+import com.vaadin.server.FontAwesome;
+import com.vaadin.server.StreamResource;
 import com.vaadin.server.VaadinSession;
 import com.vaadin.ui.AbstractSelect.ItemCaptionMode;
+import com.vaadin.ui.Table.ColumnGenerator;
+import com.vaadin.ui.Upload.SucceededEvent;
+import com.vaadin.ui.Upload.SucceededListener;
 import com.vaadin.ui.Alignment;
 import com.vaadin.ui.Button;
 import com.vaadin.ui.ComboBox;
@@ -49,6 +58,7 @@ import com.vaadin.ui.Panel;
 import com.vaadin.ui.Table;
 import com.vaadin.ui.TextField;
 import com.vaadin.ui.UI;
+import com.vaadin.ui.Upload;
 import com.vaadin.ui.VerticalLayout;
 import com.vaadin.ui.Window;
 
@@ -87,13 +97,20 @@ public class UpdatePayMentWindow extends Window {
 	private Label trMixLabel;
 	private TextField trMixValue;
 	private Button submitBtn;
+	private Button submit;
 	private ContractPayment contractPayment;
+	private Upload upload;
+	private Table fileTable;
+	private FtpFileReceiver receiver;
+	private FtpSource ftpSource;
 
 	private ItemService itemService;
 	private BankAccountService bankAccountService;
+	private BeanItemContainer<ContractEventFile> contractEventFileContainer; 
 	private BeanItemContainer<Company> bankValueContainer;
 	private BeanItemContainer<BankAccount> accountValueContainer;
 	private ContractPaymentService contractPaymentService;
+	private ContractEventFileService contractEventFileService;
 	private TrustReceiptService trustReceiptService;
 	private BeanItemContainer<Item> PaymentTermsValueContainer;
 	private DecimalFormat decimalFormat = new DecimalFormat("######0.00");//格式化设置  
@@ -106,6 +123,9 @@ public class UpdatePayMentWindow extends Window {
 		bankAccountService = context.getBean(BankAccountService.class);
 		contractPaymentService = context.getBean(ContractPaymentService.class);
 		trustReceiptService = context.getBean(TrustReceiptService.class);
+		contractEventFileService = context.getBean(ContractEventFileService.class);
+		receiver = new FtpFileReceiver();
+		ftpSource = context.getBean(FtpSource.class, receiver);
 		initUI();
 		initEvent();
 		setModal(true);
@@ -113,7 +133,6 @@ public class UpdatePayMentWindow extends Window {
 	}
 
 	public void initUI() {
-
 		Panel panel = new Panel();
 		// 主布局
 		VerticalLayout mainLayout = new VerticalLayout();
@@ -132,13 +151,17 @@ public class UpdatePayMentWindow extends Window {
 		// 表单布局
 		GridLayout infoGrid = buildGrid();
 		infoLayout.addComponents(infoGrid);
-        
+
 		//关联的发票信息table及下载按钮
 		table = buildTable();
 		infoLayout.addComponent(table);
 		downloadFile = new Button(StringConstants.downloadFile);
 		downloadFile.addStyleName("erp-btn erp-primary");
 		infoLayout.addComponent(downloadFile);
+
+		// 附件上传布局
+		VerticalLayout fileLayout = buildFileLayout();
+		infoLayout.addComponent(fileLayout);
 
 		// 下方编辑信息布局
 		VerticalLayout editLayout = new VerticalLayout();
@@ -152,6 +175,105 @@ public class UpdatePayMentWindow extends Window {
 		mainLayout.addComponent(submitBtn);
 		mainLayout.setComponentAlignment(submitBtn, Alignment.MIDDLE_CENTER);
 		setContent(panel);
+	}
+	// 附件布局
+	private VerticalLayout buildFileLayout() {
+		VerticalLayout main = new VerticalLayout();
+		main.setSpacing(true);
+		
+		HorizontalLayout cssLayout = new HorizontalLayout();
+		cssLayout.setWidth("700");
+		cssLayout.setSpacing(true);
+		Label label = new Label(StringConstants.Attachment_upload);
+		cssLayout.addComponent(label);
+		// 文档上传
+		upload = new Upload(null, receiver);
+		upload.setStyleName("upload-button");
+		cssLayout.addComponent(upload);
+
+		submit = new Button("Upload");
+		submit.addStyleName("erp-btn erp-danger erp-btn-xs");
+		submit.setWidth("100px");
+		cssLayout.addComponent(submit);
+        // 附件表格
+		fileTable = new Table();
+		fileTable.addStyleName("erp-table erp-table-striped");
+		fileTable.setPageLength(5);
+		fileTable.setWidth("100%");
+		// 配置文件列表
+		contractEventFileContainer = new BeanItemContainer<ContractEventFile>(ContractEventFile.class);
+		fileTable.setContainerDataSource(contractEventFileContainer);
+		fileTable.setColumnHeader("fileName", StringConstants.FILE_NAME);
+		fileTable.setColumnHeader("attachmentType", StringConstants.Attachment_Type);
+		fileTable.setColumnHeader("status", StringConstants.STATUS);
+		fileTable.setColumnHeader("upLoadUser", StringConstants.UpLoad_User);
+		fileTable.setColumnHeader("uploadTime", StringConstants.File_Upload_Time);
+		fileTable.setColumnHeader("action", StringConstants.ACTION);
+		fileTable.addGeneratedColumn("attachmentType", new ColumnGenerator() {
+			@Override
+			public Object generateCell(final Table source, final Object itemId, Object columnId) {
+				ContractEventFile contractEventFile = (ContractEventFile) itemId;
+				if(contractEventFile.getAttachmentType()!=null){
+					return new Label(contractEventFile.getAttachmentType().getName());
+				}else{
+					return null;
+				}
+
+			}
+		});
+		fileTable.addGeneratedColumn("status", new ColumnGenerator() {
+			@Override
+			public Object generateCell(final Table source, final Object itemId, Object columnId) {
+				ContractEventFile contractEventFile = (ContractEventFile) itemId;
+				if(contractEventFile.getStatus()!=null){
+					return new Label(contractEventFile.getStatus().getName());
+				}else{
+					return null;
+				}
+			}
+		});
+		fileTable.addGeneratedColumn("upLoadUser", new ColumnGenerator() {
+			@Override
+			public Object generateCell(final Table source, final Object itemId, Object columnId) {
+				ContractEventFile contractEventFile = (ContractEventFile) itemId;
+				if(contractEventFile.getUpLoadUser()!=null){
+					return new Label(contractEventFile.getUpLoadUser().getName());
+				}else{
+					return null;
+				}
+			}
+		});
+		fileTable.addGeneratedColumn("action", new ColumnGenerator() {
+			@Override
+			public Object generateCell(final Table source, final Object itemId, Object columnId) {
+				ContractEventFile contractEventFile = (ContractEventFile) itemId;
+
+				HorizontalLayout btnLayout = new HorizontalLayout();
+				// 下载按钮
+				Button downloadBtn = new Button();
+				downloadBtn.setIcon(FontAwesome.DOWNLOAD);
+				downloadBtn.addStyleName("erp-txt-blue");
+				String oldname = contractEventFile.getFileName();
+				String newName = contractEventFile.getFileLocation();
+				FileDownloader fileDownloader = new FileDownloader(new StreamResource(context.getBean(FtpSource.class, newName), oldname));
+
+				fileDownloader.extend(downloadBtn);		
+
+				// 删除按钮
+				Button deleteBtn = new Button();
+				deleteBtn.setIcon(FontAwesome.TRASH_O);
+				deleteBtn.addStyleName("erp-txt-red");
+				deleteBtn.addClickListener((e)->{
+					UI.getCurrent().addWindow(buildDeleteFile(contractEventFile));
+				});
+				btnLayout.addComponents(downloadBtn,deleteBtn);
+				return btnLayout;
+			}
+		});
+
+		fileTable.setVisibleColumns("fileName","attachmentType","status","upLoadUser","uploadTime","action");
+		main.addComponents(cssLayout, fileTable);
+		return main;
 	}
 
 	public GridLayout buildGrid() {
@@ -300,7 +422,6 @@ public class UpdatePayMentWindow extends Window {
 		table.addContainerProperty("payAmount", Label.class, null);
 		table.addContainerProperty("currency", Label.class, null);
 		table.addContainerProperty("invoiceId", Label.class, null);
-		table.setWidth("90%");
 		table.setVisibleColumns("invoiceId", "invoiceRef", "invoiceType", "counterParty", "invoiceDetail", "amount",
 				"payAmount", "currency");
 		return table;
@@ -315,10 +436,10 @@ public class UpdatePayMentWindow extends Window {
 		Label paymentTermsLabel = new Label(StringConstants.Payment_Terms);
 		paymentTermsLabel.addStyleName("erp-form-label");
 		grid.addComponent(paymentTermsLabel, 0, 0);
-		
+
 		HorizontalLayout paymentTermsLayout = new HorizontalLayout();
 		grid.addComponent(paymentTermsLayout, 1, 0);
-		
+
 		paymentTermsBox = new ComboBox();
 		paymentTermsLayout.addComponent(paymentTermsBox);
 		paymentTermsBox.setWidth("100px");
@@ -330,19 +451,19 @@ public class UpdatePayMentWindow extends Window {
 		paymentTermsBox.setContainerDataSource(PaymentTermsValueContainer);
 		paymentTermsBox.setItemCaptionMode(ItemCaptionMode.PROPERTY);
 		paymentTermsBox.setItemCaptionPropertyId("name");
-		
+
 		daysBox = new ComboBox();
 		paymentTermsLayout.addComponent(daysBox);
 		daysBox.setWidth("100px");
 		daysBox.setVisible(false);
 		daysBox.setItemCaptionMode(ItemCaptionMode.EXPLICIT);
-		
+
 		List<Integer> days = new ArrayList<Integer>();
 		days.add(new Integer(30));
 		days.add(new Integer(45));
 		days.add(new Integer(60));
 		days.add(new Integer(90));
-		
+
 		for (Integer day : days) {
 			daysBox.addItem(day);
 			daysBox.setItemCaption(day, day.toString() + "days");
@@ -385,7 +506,7 @@ public class UpdatePayMentWindow extends Window {
 		trExpriedDate.addStyleName("erp-form-control");
 		trExpriedDate.setVisible(false);
 		grid.addComponent(trExpriedDate, 3, 1);
-		
+
 		trMixLabel=new Label(StringConstants.TR_Mix);
 		trMixLabel.addStyleName("erp-form-label");
 		trMixLabel.setVisible(false);
@@ -394,7 +515,7 @@ public class UpdatePayMentWindow extends Window {
 		trMixValue.addStyleName("erp-form-control");
 		trMixValue.setVisible(false);
 		grid.addComponent(trMixValue, 5, 1);
-		
+
 		trMixValue.addValidator(new RegexpValidator("^[-+]?[0-9]+(.\\d{0,3})?$",
 				"The TR Mix is a BigDecimal and has 1-3 decimal places."));
 
@@ -410,44 +531,72 @@ public class UpdatePayMentWindow extends Window {
 
 				// 处理前后的值相等的情况下，再验证。
 				trMixValue.validate();
-				
+
 			} catch (InvalidValueException invalidValueException) {
 				NotificationUtil.error(invalidValueException.getMessage());
 				trMixValue.setValidationVisible(true);
-				
+
 			}
 		});
-		
-		
-		
 		return grid;
 
 	}
 
 	public void initEvent() {
+		submit.addClickListener((e)->{
+			upload.submitUpload();
+		});
+		// 文件上传按钮
+		upload.addSucceededListener(new SucceededListener() {			
+			@Override
+			public void uploadSucceeded(SucceededEvent event) {
+				ContractEventFile contractEventFile = new ContractEventFile();
+				contractEventFile.setFileName(receiver.getOldName());
+				contractEventFile.setFileLocation(receiver.getNewName());
+				contractEventFile.setUploadTime(new Date());
+				contractEventFile.setEventLinkType("Payment");
+				contractEventFile.setUpLoadUser(getCurrentUser());
+				contractEventFile.setEventLinkId(contractPayment.getId());
+				// 附件类型
+				Item itemType= ItemEnum.getInstance().CONTRACTEVENTFILE_TYPE_MT.getItem();
+				contractEventFile.setAttachmentType(itemType);
+				// 附件状态
+				Item itemStatus= ItemEnum.getInstance().CONTRACTEVENTFILE_STATUS_VALID.getItem();
+				contractEventFile.setStatus(itemStatus);
+
+				if (!contractEventFile.getFileName().equals("") && contractEventFile.getFileName() != null) {
+					ftpSource.uploadFileFtp();
+					contractEventFileService.save(contractEventFile);
+					// 提示信息
+					NotificationUtil.success(StringConstants.UPLOAD_SUCCESS);
+					// 刷新附件表格
+					initFileTable();
+				}
+			}
+		});
 
 		paymentTermsBox.addValueChangeListener(e -> {
 			if (e.getProperty().getValue() != null) {
 				Item item = (Item) e.getProperty().getValue();
-					if (item.getId().equals(ItemConstants.ITEM_PAYMENT_TERM_TR)) {
-						daysBox.setVisible(true);
-						trExpriedDateLabel.setVisible(true);
-						trExpriedDate.setVisible(true);
-						trMixLabel.setVisible(false);
-						trMixValue.setVisible(false);
-					} else if(item.getId().equals(ItemConstants.ITEM_PAYMENT_TERM_MIX)){
-						daysBox.setVisible(true);
-						trExpriedDateLabel.setVisible(true);
-						trExpriedDate.setVisible(true);
-						trMixLabel.setVisible(true);
-						trMixValue.setVisible(true);
-					}else{
-						daysBox.setVisible(false);
-						trExpriedDateLabel.setVisible(false);
-						trExpriedDate.setVisible(false);
-						trMixLabel.setVisible(false);
-						trMixValue.setVisible(false);
-					}
+				if (item.getId().equals(ItemConstants.ITEM_PAYMENT_TERM_TR)) {
+					daysBox.setVisible(true);
+					trExpriedDateLabel.setVisible(true);
+					trExpriedDate.setVisible(true);
+					trMixLabel.setVisible(false);
+					trMixValue.setVisible(false);
+				} else if(item.getId().equals(ItemConstants.ITEM_PAYMENT_TERM_MIX)){
+					daysBox.setVisible(true);
+					trExpriedDateLabel.setVisible(true);
+					trExpriedDate.setVisible(true);
+					trMixLabel.setVisible(true);
+					trMixValue.setVisible(true);
+				}else{
+					daysBox.setVisible(false);
+					trExpriedDateLabel.setVisible(false);
+					trExpriedDate.setVisible(false);
+					trMixLabel.setVisible(false);
+					trMixValue.setVisible(false);
+				}
 			}else{
 				daysBox.setVisible(false);
 				trExpriedDateLabel.setVisible(false);
@@ -457,7 +606,7 @@ public class UpdatePayMentWindow extends Window {
 			}
 			updateAccountBox();
 		});
-		
+
 		paymentDateField.addValueChangeListener(e -> {
 			if (e.getProperty().getValue() != null && daysBox.getValue() != null) {
 				int day = (int) daysBox.getValue();
@@ -467,7 +616,7 @@ public class UpdatePayMentWindow extends Window {
 				trExpriedDate.setValue(c.getTime());
 			}
 		});
-		
+
 		daysBox.addValueChangeListener(e -> {
 			if (paymentDateField.getValue() != null && daysBox.getValue() != null) {
 				int day = (int) daysBox.getValue();
@@ -479,7 +628,7 @@ public class UpdatePayMentWindow extends Window {
 		});
 
 		submitBtn.addClickListener(e -> {
-          	
+
 			if (paymentTermsBox.getValue() == null) {
 				NotificationUtil.error("PaymentTerms can not be null");
 				return;
@@ -494,7 +643,7 @@ public class UpdatePayMentWindow extends Window {
 			contractPayment.setPaymentStatus(status);
 			contractPayment.setBankAccount((BankAccount) accountBox.getValue());
 			contractPaymentService.save(contractPayment);
-			
+
 			//payment term选择tr时
 			if (contractPayment.getPaymentTerm().getId().equals(ItemConstants.ITEM_PAYMENT_TERM_TR)) {
 				TrustReceipt trustReceipt = new TrustReceipt();
@@ -519,7 +668,7 @@ public class UpdatePayMentWindow extends Window {
 			if(contractPayment.getPaymentTerm().getId().equals(ItemConstants.ITEM_PAYMENT_TERM_MIX)){
 				//判断trMix值
 				if(!trMixCompare())		
-					  return;
+					return;
 				TrustReceipt trustReceipt = new TrustReceipt();
 				trustReceipt.setBankAccount((BankAccount) accountBox.getValue());
 				trustReceipt.setExpireDate(trExpriedDate.getValue());
@@ -527,12 +676,12 @@ public class UpdatePayMentWindow extends Window {
 				trustReceipt.setCreateDate(new Date());
 				Item trStatus = itemService.findById(165);
 				trustReceipt.setStatus(trStatus);
-				   trustReceipt.setAmount(new BigDecimal(trMixValue.getValue()));
+				trustReceipt.setAmount(new BigDecimal(trMixValue.getValue()));
 				trustReceipt.setLetterOfCredit(contractPayment.getLc());				
 				trustReceipt.setContractPayment(contractPayment);
 				trustReceiptService.save(trustReceipt);
 			}
-			
+
 			submitAfter();
 		});
 
@@ -540,7 +689,7 @@ public class UpdatePayMentWindow extends Window {
 			updateAccountBox();
 		});
 	}
-	
+
 	private void updateAccountBox(){
 		Company PSU = new Company();
 		PSU.setId(ItemConstants.COMPANY_PSU);
@@ -551,13 +700,13 @@ public class UpdatePayMentWindow extends Window {
 		if(ptSel.getId() == ItemEnum.getInstance().PAYMENT_TERM_TR.getId()){
 			atItem = ItemEnum.getInstance().ACCOUNT_TYPE_TR.getItem();
 		}
-		
+
 		if(ptSel.getId() == ItemEnum.getInstance().PAYMENT_TERM_TT.getId()){
 			atItem = ItemEnum.getInstance().ACCOUNT_TYPE_CURRENT.getItem();
 		}
-		
+
 		List<BankAccount> accountValueList = new ArrayList<BankAccount>();
-		
+
 		// if the payment term is mixed then have to choose account manually. However, the mix payment term is not properly designed.
 		if(ptSel.getId() == ItemEnum.getInstance().PAYMENT_TERM_MIX.getId()){
 			accountValueList = bankAccountService.findByCompanyAndBank(PSU,(Company) BankBox.getValue());
@@ -570,43 +719,66 @@ public class UpdatePayMentWindow extends Window {
 		accountBox.setContainerDataSource(accountValueContainer);
 		accountBox.setItemCaptionMode(ItemCaptionMode.PROPERTY);
 		accountBox.setItemCaptionPropertyId("accountNo");
-		
+
 		if(accountValueList.size()==1){
 			//if the value has only one choice, set the value and disable it
 			accountBox.setValue(accountValueList.get(0));
 			accountBox.setEnabled(false);
 		}
 	}
-	
-	
+
+
 	public Boolean trMixCompare(){
-		    if(trMixValue.getValue().equals("")){
-		    	NotificationUtil.error("TR Mix can not be null");
-		    	return false;
-		    }
-		    if(new BigDecimal(trMixValue.getValue()).intValue()<=0){
-		    	NotificationUtil.error("TR Mix can not be less than or equals zero");
-		    	return false;
-		    }
-		    if(new BigDecimal(trMixValue.getValue()).compareTo(contractPayment.getAmount())>0){
-		    	NotificationUtil.error("TR Mix can not be greater than the amount of this payment");
-		    	return false;
-		    }
+		if(trMixValue.getValue().equals("")){
+			NotificationUtil.error("TR Mix can not be null");
+			return false;
+		}
+		if(new BigDecimal(trMixValue.getValue()).intValue()<=0){
+			NotificationUtil.error("TR Mix can not be less than or equals zero");
+			return false;
+		}
+		if(new BigDecimal(trMixValue.getValue()).compareTo(contractPayment.getAmount())>0){
+			NotificationUtil.error("TR Mix can not be greater than the amount of this payment");
+			return false;
+		}
 		return true;		
 	}
 
+	private void initFileTable() {
+		List<ContractEventFile> contractEventFileList = contractEventFileService.findByEventLinkTypeAndEventLinkId("Payment", contractPayment.getId());
+		contractEventFileContainer.removeAllItems();
+		contractEventFileContainer.addAll(contractEventFileList);
+	}
+	public MessageBox buildDeleteFile(ContractEventFile contractEventFile){
+		MessageBox box = new MessageBox();
+		box.setBtnDeleteIcon();
+		box.setInfo("Are you sure you want to delete this file ？");
+		box.setYesBtnEvent(e ->{// 删除
+			box.close();
+			ftpSource.deleteFileFtp(contractEventFile.getFileLocation());
+			contractEventFileService.delete(contractEventFile);
+			// 刷新
+			initFileTable();
+			NotificationUtil.error("Delete successfully !");
+		});
+		box.setNoBtnEvent(e ->{
+			box.close();
+		});
+		return box;
+
+	}
 	private void download(ContractPayment contractPayment) {
-/*		// 模版
+		/*		// 模版
 		ContractPaymentTemplate template = (ContractPaymentTemplate) context.getBean(ContractPaymentWordTemplate.class);
 		template.initData(contractPayment, StringConstants.ContractPaymentWordTemplateName);
 		// 下载源
 		StreamResource contractPaymentResource = new StreamResource(template, contractPayment.getPaymentRef() + "付款联系单.docx");
 		FileDownloader downloader = new FileDownloader(contractPaymentResource);
 		downloader.extend(downloadFile);
-*/	
+		 */	
 		StreamSourceAsWordTemplate wordTemplate = context.getBean(StreamSourceAsWordTemplate.class);
 		PaymentContact paymentContact = context.getBean(PaymentContact.class);
-		
+
 		// 根据合同数据以及模板文件，进行初始化
 		wordTemplate.initData(paymentContact.getConfig(contractPayment), StringConstants.ContractPaymentWordTemplateName);
 		DownloaderUtil confirmationReceiptDownloader = 
@@ -665,8 +837,8 @@ public class UpdatePayMentWindow extends Window {
 			Label counterParty = new Label(paymentDetail.getContractInvoice().getCounterpartyId().getCompanyCode());
 			Label amount = new Label(decimalFormat.format(paymentDetail.getContractInvoice().getAmount()));
 
-//			BigDecimal payment = contractPaymentDetailService
-//					.findTotalAmountByContractInvoice(paymentDetail.getContractInvoice());
+			//			BigDecimal payment = contractPaymentDetailService
+			//					.findTotalAmountByContractInvoice(paymentDetail.getContractInvoice());
 			Label currency = new Label(paymentDetail.getContractInvoice().getCurrency().getName());
 			Label payAmount = new Label(decimalFormat.format(paymentDetail.getAmount()));
 			Label invoiceId = new Label(paymentDetail.getContractInvoice().getId().toString());
@@ -697,7 +869,8 @@ public class UpdatePayMentWindow extends Window {
 			trExpriedDateLabel.setVisible(true);
 			trExpriedDate.setVisible(true);
 		}
-
+		// 初始化文件表格
+		initFileTable();
 	}
 
 	public ContractPayment getContractPayment() {

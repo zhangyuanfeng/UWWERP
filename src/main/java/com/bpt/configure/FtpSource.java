@@ -57,6 +57,7 @@ public class FtpSource implements StreamSource {
 			int replyCode = ftpClient.getReplyCode();
 			// 设置传输文件的类型为二进制类型  
 			ftpClient.setFileType(FTP.BINARY_FILE_TYPE);
+			ftpClient.enterLocalPassiveMode();
 			ftpClient.setControlEncoding("UTF-8");
 			// 验证是否登陆成功
 			if (FTPReply.isPositiveCompletion(replyCode))
@@ -92,6 +93,7 @@ public class FtpSource implements StreamSource {
 			int replyCode = ftpClient.getReplyCode();
 			// 设置传输文件的类型为二进制类型  
 			ftpClient.setFileType(FTP.BINARY_FILE_TYPE);
+			//ftpClient.enterLocalPassiveMode();
 			ftpClient.setControlEncoding("UTF-8");
 			// 验证是否登陆成功
 			if (FTPReply.isPositiveCompletion(replyCode))
@@ -132,6 +134,7 @@ public class FtpSource implements StreamSource {
 			int replyCode = ftpClient.getReplyCode();
 			// 设置传输文件的类型为二进制类型  
 			ftpClient.setFileType(FTP.BINARY_FILE_TYPE);
+			ftpClient.enterLocalPassiveMode();
 			ftpClient.setControlEncoding("UTF-8");
 			// 验证是否登陆成功
 			if (FTPReply.isPositiveCompletion(replyCode)) {
