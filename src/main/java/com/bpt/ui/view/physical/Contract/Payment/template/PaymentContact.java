@@ -75,7 +75,7 @@ public class PaymentContact {
         StringBuffer commodityName = new StringBuffer();
         // 付款性质
         // percentage Invoice type Payment method
-        StringBuffer paymentTerm = new StringBuffer();
+        List<String> paymentTermList = new ArrayList<>();
         // 发票编号
         StringBuffer invoiceRef = new StringBuffer();
         // 合同编号
@@ -172,23 +172,8 @@ public class PaymentContact {
                 }
             }
             
-            BigDecimal percentage = new BigDecimal(0);
-            if (contractInvoice.getAmount() != null && contractInvoice.getAmount().compareTo(new BigDecimal("0")) != 0 
-            		&& contractPaymentDetail.getAmount() != null && contractPaymentDetail.getAmount().compareTo(new BigDecimal("0")) != 0) {
-            	percentage = contractPaymentDetail.getAmount().multiply(new BigDecimal(100))
-                    	.divide(contractInvoice.getAmount(), 2, BigDecimal.ROUND_HALF_UP);
-            	
-                if (percentage.compareTo(new BigDecimal(1)) >= 0) {
-                	percentage = percentage.setScale(0, BigDecimal.ROUND_HALF_UP);
-    			} else if (percentage.compareTo(new BigDecimal(0.1)) >= 0) {
-    				percentage = percentage.setScale(1, BigDecimal.ROUND_HALF_UP);
-    			} else {
-                	percentage = new BigDecimal(0.1).setScale(1, BigDecimal.ROUND_HALF_UP);
-    			}
-            }
-            
-            paymentTerm.append(paymentTerm.length() == 0 ? "" : "\r\n")
-            .append(percentage.toString()).append("% ");
+            StringBuffer paymentTerm = new StringBuffer();
+            paymentTerm.append(NumberUtils.toString(contractInvoice.getPercentage())).append("% ");
             if (contractInvoice.getInvoiceType() != null) {
             	paymentTerm.append(contractInvoice.getInvoiceType().getName()).append(" ");
             }
@@ -204,6 +189,8 @@ public class PaymentContact {
             			paymentTerm.append("L/C+TT");
             	}
             }
+            
+            paymentTermList.add(paymentTerm.toString());
             
             invoiceRef.append(invoiceRef.length() == 0 ? "" : "\r\n")
             .append(contractInvoice.getInvoiceRef());
@@ -385,7 +372,7 @@ public class PaymentContact {
         // 货物
         contractPaymentMap.put("${CommodityName}", commodityName.toString());
         // 付款性质
-        contractPaymentMap.put("${PaymentTerm}", paymentTerm.toString());
+        contractPaymentMap.put("${PaymentTerm}", paymentTermList);
         // 发票号
         contractPaymentMap.put("${InvoiceRef}", invoiceRef.toString());
         // 单位全称
@@ -428,6 +415,9 @@ public class PaymentContact {
         // 最晚付款日
         contractPaymentMap.put("${DueDate}",
                 contractPayment.getPaymentDueDate() == null ? "" : sdf.format(contractPayment.getPaymentDueDate()));
+        
+        // 付款备注
+        contractPaymentMap.put("${detail}", StringUtils.ObjectToString(contractPayment.getDetail()));
         
         List<HistoricProcessInstance> historicProcessInstances = historyService
                 .createHistoricProcessInstanceQuery()
