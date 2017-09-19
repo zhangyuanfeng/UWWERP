@@ -12,11 +12,13 @@ import java.util.regex.Pattern;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 
+import com.bpt.entity.BLDDMapping;
 import com.bpt.entity.ContractCostPriceDetail;
 import com.bpt.entity.ContractResourcePrice;
 import com.bpt.entity.PriceIndex;
 import com.bpt.entity.ResourceComponent;
 import com.bpt.entity.ResourcePriceQp;
+import com.bpt.service.BLDDMappingService;
 import com.bpt.service.ContractCostPriceDetailService;
 import com.bpt.service.PriceIndexService;
 import com.bpt.service.ResourceComponentService;
@@ -66,6 +68,9 @@ public class ViewPriceComponentDetailWindow extends Window {
 
 	private Boolean editable;
 
+	@Autowired
+	private BLDDMappingService blDDMappingService;
+	
 	public ViewPriceComponentDetailWindow(@Autowired ApplicationContext context, Boolean editable) {
 		super(); // Set window caption
 		center();
@@ -77,7 +82,8 @@ public class ViewPriceComponentDetailWindow extends Window {
 		resourceComponentService = context.getBean(ResourceComponentService.class);
 		contractCostPriceDetailService = context.getBean(ContractCostPriceDetailService.class);
 		resourcePriceQPService = context.getBean(ResourcePriceQPService.class);
-
+		blDDMappingService = context.getBean(BLDDMappingService.class);
+		
 		VerticalLayout mainLayout = new VerticalLayout();
 		mainLayout.setSpacing(true);
 		mainLayout.setMargin(true);
@@ -219,14 +225,18 @@ public class ViewPriceComponentDetailWindow extends Window {
 
 		j++;
 
-		PriceIndex unitIndex = priceComponentService.findByComponentCode("Moisture");
-		ResourceComponent unitComponent = resourceComponentService
-				.findByContractresourceAndComponentNameAndPriceComponent(contractResourcePrice.getContractResource(),
-						ParameterPeriod, unitIndex);
-		BigDecimal DMT = new BigDecimal("0");
-		if (unitComponent != null) {
-			DMT = wmt.multiply((new BigDecimal("100").subtract(unitComponent.getValue())).divide(new BigDecimal("100")))
-					.setScale(3, BigDecimal.ROUND_HALF_UP);
+		PriceIndex priceIndexDMT = priceComponentService.findByComponentCode("DMT");	
+		BigDecimal DMT  = new BigDecimal("0");
+		
+		for (String quantityPeriod : quantityPeriods) {
+			ResourceComponent resourceComponent = resourceComponentService
+					.findByContractresourceAndComponentNameAndPriceComponent(contractResourcePrice.getContractResource(),
+							quantityPeriod, priceIndexDMT);
+			BigDecimal DMTTemp =  new BigDecimal("0");
+			if (resourceComponent != null) {
+				DMTTemp = resourceComponent.getValue();
+			}
+			DMT = DMT.add(DMTTemp);
 		}
 
 		Object[] linesTypicalDMT = new Object[5];
@@ -237,6 +247,43 @@ public class ViewPriceComponentDetailWindow extends Window {
 		table.addItem(linesTypicalDMT, new Integer(j));
 
 		j++;
+		
+		BigDecimal BLWMT  = new BigDecimal("0");
+		for (String quantityPeriod : quantityPeriods) {
+			ResourceComponent resourceComponent = resourceComponentService
+					.findByContractresourceAndComponentNameAndPriceComponent(contractResourcePrice.getContractResource(),
+							quantityPeriod, priceIndexWMT);
+			BigDecimal BLWMTTemp =  new BigDecimal("0");
+			if(resourceComponent != null && resourceComponent.getDisportDeclaration()!=null&&resourceComponent.getBl() != null){
+				BLDDMapping blDD = 
+						blDDMappingService.findByBlAndDisportDeclaration(resourceComponent.getBl(), resourceComponent.getDisportDeclaration());
+				if(blDD!=null){
+					BLWMTTemp = BLWMTTemp.add(blDD.getAmount());
+				}else{
+					BLWMTTemp = BLWMTTemp.add(resourceComponent.getBl().getWeight());
+				}
+			}
+			else if (resourceComponent != null && resourceComponent.getBl() != null){
+				BLWMTTemp = resourceComponent.getBl().getWeight();
+			}
+			else {
+				ResourceComponent resourceContractComponent = resourceComponentService
+						.findByContractresourceAndComponentNameAndPriceComponent(contractResourcePrice.getContractResource(),
+								"Contract Value", priceIndexWMT);
+				BLWMTTemp = resourceContractComponent.getValue();
+			}
+			BLWMT = BLWMT.add(BLWMTTemp);
+		}
+		
+		Object[] linesTypicalBLWMT = new Object[5];
+		linesTypicalBLWMT[0] = new Label("BL WMT");
+		linesTypicalBLWMT[1] = new Label("Commodity Component");
+		linesTypicalBLWMT[2] = new Label(decimalFormat.format(BLWMT));
+
+		table.addItem(linesTypicalBLWMT, new Integer(j));
+
+		j++;
+
 
 		PriceIndex FeIndex = priceComponentService.findByComponentCode("Fe");
 		ResourceComponent FeComponent = resourceComponentService

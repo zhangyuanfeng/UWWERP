@@ -15,10 +15,10 @@ public class OperatorPlussRealReal implements OperatorImpl {
 
 
 	public MathematicalElement compute(MathematicalElement leftElement, MathematicalElement rightElement) throws EvalException {
-		double tmpValue = leftElement.getRealValue(); 
-		double roundValue = rightElement.getRealValue();
-		double result = tmpValue+roundValue;
-		return NumberFactory.createReal(result);
+		BigDecimal tmpValue = new BigDecimal(leftElement.toString()); 
+		BigDecimal roundValue = new BigDecimal(rightElement.toString());
+		BigDecimal result = tmpValue.add(roundValue);
+		return NumberFactory.createReal(result.doubleValue());
 	}
 
 	public int getLeftOperandeType() {

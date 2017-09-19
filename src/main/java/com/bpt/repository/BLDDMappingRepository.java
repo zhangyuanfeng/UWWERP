@@ -20,6 +20,8 @@ import com.bpt.entity.Ladingbill;
 public interface BLDDMappingRepository extends CrudRepository<BLDDMapping, Integer> {
 
 	public BLDDMapping findById(Integer id);
+	
+	public BLDDMapping findByBlAndDisportDeclaration(Ladingbill bl,DisportDeclaration disportDeclaration);
 
 	public List<BLDDMapping> findByBl(Ladingbill bl);
 

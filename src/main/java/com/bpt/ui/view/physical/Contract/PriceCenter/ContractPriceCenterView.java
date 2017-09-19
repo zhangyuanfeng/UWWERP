@@ -1096,10 +1096,15 @@ public class ContractPriceCenterView extends CustomComponent {
 						}
 					} else if (contractResourcePrice.getUomType().getName().startsWith("BL")) {
 						for (Entry<String, ResourceComponent> entry : resourceComponents.entrySet()) {
-							ResourceComponent resourceComponentValue = entry.getValue();
-							
-							if (resourceComponentValue.getDisportDeclaration() != null) {
-								quantity = quantity.add(resourceComponentValue.getDisportDeclaration().getQuantity());
+							ResourceComponent resourceComponentValue = entry.getValue();					
+							if (resourceComponentValue.getDisportDeclaration() != null && resourceComponentValue.getBl() != null) {
+								BLDDMapping blDD = 
+										blDDMappingService.findByBlAndDisportDeclaration(resourceComponentValue.getBl(), resourceComponentValue.getDisportDeclaration());
+								if(blDD!=null){
+									quantity = quantity.add(blDD.getAmount());
+								}else{
+									quantity = quantity.add(resourceComponentValue.getBl().getWeight());
+								}
 							} else if (resourceComponentValue.getBl() != null) {
 								quantity = quantity.add(resourceComponentValue.getBl().getWeight());
 							} else {
@@ -1225,8 +1230,14 @@ public class ContractPriceCenterView extends CustomComponent {
 						if (resourceComponent != null && resourceComponent.getValue() != null)
 							amount = WMTamount;
 					} else if (uomType.startsWith("BL")) {
-						if(resourceComponent != null && resourceComponent.getDisportDeclaration()!=null){
-							amount = resourceComponent.getDisportDeclaration().getQuantity();
+						if(resourceComponent != null && resourceComponent.getDisportDeclaration()!=null&&resourceComponent.getBl() != null){
+							BLDDMapping blDD = 
+									blDDMappingService.findByBlAndDisportDeclaration(resourceComponent.getBl(), resourceComponent.getDisportDeclaration());
+							if(blDD!=null){
+								amount = amount.add(blDD.getAmount());
+							}else{
+								amount = amount.add(resourceComponent.getBl().getWeight());
+							}
 						}
 						else if (resourceComponent != null && resourceComponent.getBl() != null){
 							amount = resourceComponent.getBl().getWeight();

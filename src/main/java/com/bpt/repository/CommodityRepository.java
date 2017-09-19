@@ -20,7 +20,7 @@ public interface CommodityRepository extends CrudRepository<Commodity, Integer>,
 	@Query("select t from Commodity t where lower(t.name)= lower(:name)")
 	public Commodity findByName(@Param("name") String name);
 	
-	@Query("select distinct t.group.name from Commodity t")
+	@Query("select distinct t.description from Commodity t")
 	public List<String> findAllCommodityGroup();
 
 	public List<Commodity> findByGroup(Item type);

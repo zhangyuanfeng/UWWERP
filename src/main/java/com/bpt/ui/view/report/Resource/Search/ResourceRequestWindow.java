@@ -249,11 +249,11 @@ public class ResourceRequestWindow extends Window {
 		commodityGroupLabel.addStyleName("erp-form-label");
 		grid.addComponent(commodityGroupLabel, 0, 2);
 		commodityGroupValue = new ComboBox();
-		List<String> countryList = commodityService.findAllCommodityGroup();
-		commodityGroupContainer = new BeanItemContainer<String>(String.class);
-		commodityGroupContainer.addAll(countryList);
-		commodityGroupValue.setContainerDataSource(commodityGroupContainer);
-		commodityGroupValue.setItemCaptionMode(ItemCaptionMode.ITEM);
+		List<String> commodityGroupList = commodityService.findAllCommodityGroup();
+		commodityGroupValue.removeAllItems();
+		for(String commodityGroup:commodityGroupList){
+			commodityGroupValue.addItem(commodityGroup);
+		}
 		commodityGroupValue.addStyleName("erp-form-control");
 		grid.addComponent(commodityGroupValue, 1, 2);
 

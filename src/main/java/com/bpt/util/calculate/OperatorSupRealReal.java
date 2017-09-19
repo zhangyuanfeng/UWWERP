@@ -12,18 +12,16 @@ public class OperatorSupRealReal implements OperatorImpl {
         super();
 	}
 	
-	 private double round(double x,int y) {
-		 BigDecimal b = new BigDecimal(x);
-		 double f1 = b.setScale(y, BigDecimal.ROUND_HALF_UP).doubleValue();
-		 return f1;
+	 private BigDecimal round(BigDecimal x,int y) {
+		 return x.setScale(y, BigDecimal.ROUND_HALF_UP);
 	 }
 	 
 
 	public MathematicalElement compute(MathematicalElement leftElement, MathematicalElement rightElement) throws EvalException {
-		double tmpValue = leftElement.getRealValue(); 
-		int roundValue = new Double(rightElement.getRealValue()).intValue();
-		double result = round(tmpValue,roundValue);
-		return NumberFactory.createReal(result);
+		BigDecimal tmpValue = new BigDecimal(leftElement.toString()); 
+		Integer roundValue = new Double(rightElement.toString()).intValue();
+		BigDecimal result = round(tmpValue,roundValue);
+		return NumberFactory.createReal(result.doubleValue());
 	}
 
 	public int getLeftOperandeType() {

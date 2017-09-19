@@ -20,6 +20,10 @@ public class BLDDMappingService {
 	public BLDDMapping findById(Integer id) {
 		return blDDMappingRepository.findById(id);
 	}
+	
+	public BLDDMapping findByBlAndDisportDeclaration(Ladingbill bl,DisportDeclaration disportDeclaration) {
+		return blDDMappingRepository.findByBlAndDisportDeclaration(bl, disportDeclaration);
+	}
 
 	public List<BLDDMapping> findByBl(Ladingbill bl) {
 		return blDDMappingRepository.findByBl(bl);
