@@ -46,6 +46,7 @@ import com.bpt.service.ItemGroupService;
 import com.bpt.service.ItemService;
 import com.bpt.service.ResourceComponentService;
 import com.bpt.ui.component.ConfirmButton;
+import com.bpt.ui.component.FilePreviewWindow;
 import com.bpt.ui.view.physical.Contract.ContractDetail;
 import com.bpt.ui.view.physical.Contract.Event.Laytime.LayTimeView;
 import com.bpt.ui.view.physical.Contract.Event.LoadingQuantity.LoadingQuantityView;
@@ -424,6 +425,12 @@ public class AddContractEventWindow extends Window {
 					deleteFile(contractEventFile);
 				});
 				operationLayout.addComponents(downloadButton, deleteBtn);
+				
+				Button filePreviewBtn = new Button(FontAwesome.ENVELOPE_O);
+				operationLayout.addComponent(filePreviewBtn);
+				filePreviewBtn.addClickListener((e) -> {
+					UI.getCurrent().addWindow(context.getBean(FilePreviewWindow.class, contractEventFile));
+				});
 				return operationLayout;
 			}
 		});

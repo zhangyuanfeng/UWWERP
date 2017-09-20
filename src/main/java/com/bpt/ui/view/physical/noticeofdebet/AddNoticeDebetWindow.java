@@ -439,7 +439,8 @@ public class AddNoticeDebetWindow extends Window {
 		counterPartyBox = new ComboBox();
 		counterPartyBox.setRequired(true);
 		counterPartyBox.setRequiredError(StringConstants.COUNTER_PARTY_CAN_NOT_BE_NULL);
-		List<Company> companyList = companyService.findActiveAll();
+		List<Company> companyList = 
+				companyService.findByCompanyTypeId(ItemEnum.getInstance().COMPANY_TYPE_COMMERCIAL_TRADER.getId());
 		companyContainer = new BeanItemContainer<Company>(Company.class);
 		companyContainer.addAll(companyList);
 		counterPartyBox.setContainerDataSource(companyContainer);

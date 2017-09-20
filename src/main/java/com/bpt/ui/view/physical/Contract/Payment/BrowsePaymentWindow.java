@@ -18,6 +18,7 @@ import com.bpt.entity.ContractPayment;
 import com.bpt.entity.ContractPaymentDetail;
 import com.bpt.service.ContractEventFileService;
 import com.bpt.service.ContractPaymentDetailService;
+import com.bpt.ui.component.FilePreviewWindow;
 import com.bpt.ui.view.physical.Contract.Invoice.InvoiceRefresh;
 import com.bpt.ui.view.physical.Contract.Invoice.ViewContractInvoiceWindow;
 import com.bpt.ui.view.physical.Contract.Payment.template.PaymentContact;
@@ -307,8 +308,13 @@ public class BrowsePaymentWindow extends Window implements InvoiceRefresh {
 				FileDownloader fileDownloader = new FileDownloader(
 						new StreamResource(context.getBean(FtpSource.class, newName), oldname));
 				fileDownloader.extend(downloadButton);
-
 				operationLayout.addComponents(downloadButton);
+				
+				Button filePreviewBtn = new Button(FontAwesome.ENVELOPE_O);
+				operationLayout.addComponent(filePreviewBtn);
+				filePreviewBtn.addClickListener((e) -> {
+					UI.getCurrent().addWindow(context.getBean(FilePreviewWindow.class, contractEventFile));
+				});
 
 				return operationLayout;
 			}

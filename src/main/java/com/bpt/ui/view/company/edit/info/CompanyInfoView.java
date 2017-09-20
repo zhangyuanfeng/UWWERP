@@ -9,6 +9,7 @@ import org.springframework.context.ApplicationContext;
 import com.bpt.configure.FtpSource;
 import com.bpt.entity.Company;
 import com.bpt.entity.ContractEventFile;
+import com.bpt.ui.component.FilePreviewWindow;
 import com.bpt.ui.view.BaseView;
 import com.bpt.ui.view.company.edit.EditCompanyWindowImpl;
 import com.bpt.ui.view.company.query.QueryCompanyViewImpl;
@@ -308,6 +309,12 @@ public class CompanyInfoView extends CustomComponent implements BaseView {
 				fileDownloader.extend(downloadButton);
 
 				operationLayout.addComponent(downloadButton);
+				
+				Button filePreviewBtn = new Button(FontAwesome.ENVELOPE_O);
+				operationLayout.addComponent(filePreviewBtn);
+				filePreviewBtn.addClickListener((e) -> {
+					UI.getCurrent().addWindow(context.getBean(FilePreviewWindow.class, contractEventFile));
+				});
 				return operationLayout;
 			}
 		});

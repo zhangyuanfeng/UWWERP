@@ -146,7 +146,7 @@ public class LCPanel extends CustomComponent {
 
 		table.setFilterDecorator(new LCDecorator());
 		LCFilterGenerator lcFilterGenerator = new LCFilterGenerator();
-		lcFilterGenerator.setSelectFilterColumns("contractRef", "resourceRef");
+		lcFilterGenerator.setSelectFilterColumns("contractRef", "resourceRef","commodity");
 		table.setFilterGenerator(lcFilterGenerator);
 
 		table.addGeneratedColumn("latestLCIssueDate", new ColumnGenerator() {
@@ -361,16 +361,24 @@ public class LCPanel extends CustomComponent {
 		table.setColumnHeader("expiryDate", StringConstants.Expiry_Date);
 		table.setColumnHeader("dueDate", StringConstants.Due_Date);
 		table.setColumnHeader("documentsPresentationDate", StringConstants.Documents_presentation_date);
+		table.setColumnHeader("presentedDocsActionDate", StringConstants.Documents_presentation_date);
 		table.setColumnHeader("finaceOperater", StringConstants.FinanceOperater);
 		table.setColumnHeader("group", StringConstants.Group);
 		table.setColumnHeader("keyinDate", StringConstants.Keyin_Date);
 		table.setColumnHeader("updateDate", StringConstants.Update_Date);
 		table.setColumnHeader("action", StringConstants.ACTION);
 
-		table.setVisibleColumns("lxStatus", "resourceRef", "contractRef", "vesselMovement", "latestLCIssueDate", "lcNo",
-				"lcDate", "beneficiary", "counterCompanyCode", "commodity", "settlementTimes", "price", "quantity",
-				"amount", "issuingBank", "expiryDate", "dueDate", "documentsPresentationDate", "finaceOperater",
-				"group", "keyinDate", "updateDate", "action");
+		if (lcRole.getId() == ItemConstants.ITEM_LC_IMPORT) {
+			table.setVisibleColumns("lxStatus", "resourceRef", "contractRef", "vesselMovement", "latestLCIssueDate",
+					"lcNo", "lcDate", "beneficiary", "counterCompanyCode", "commodity", "settlementTimes", "price",
+					"quantity", "amount", "issuingBank", "expiryDate", "dueDate", "documentsPresentationDate",
+					"finaceOperater", "group", "keyinDate", "updateDate", "action");
+		} else {
+			table.setVisibleColumns("lxStatus", "resourceRef", "contractRef", "vesselMovement", "latestLCIssueDate",
+					"lcNo", "lcDate", "beneficiary", "counterCompanyCode", "commodity", "settlementTimes", "price",
+					"quantity", "amount", "issuingBank", "expiryDate", "dueDate", "presentedDocsActionDate",
+					"finaceOperater", "group", "keyinDate", "updateDate", "action");
+		}
 
 		return table;
 	}

@@ -14,6 +14,8 @@ import org.activiti.engine.task.Task;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 import org.springframework.stereotype.Component;
+import org.tepi.filtertable.paged.PagedFilterControlConfig;
+
 import com.bpt.entity.User;
 import com.bpt.service.ContractService;
 import com.bpt.ui.component.ErpFilterGenerator;
@@ -85,6 +87,8 @@ public class MyRemindTaskView extends CustomComponent implements LCFinanceRefres
 		table = buildPagedFilterTable();
 		table.setSizeFull();
 		contentLayout.addComponent(table);
+		contentLayout.addComponent(table.createControls(new PagedFilterControlConfig()));
+		contentLayout.setExpandRatio(table, 1.0f);
 	}
 
 	@SuppressWarnings("unchecked")
@@ -206,7 +210,6 @@ public class MyRemindTaskView extends CustomComponent implements LCFinanceRefres
 			taskRespondList.add(taskRespond);
 		}
 		container.addAll(taskRespondList);
-		table.setPageLength(container.size());
 	}
 
 	private User getCurrentUser() {

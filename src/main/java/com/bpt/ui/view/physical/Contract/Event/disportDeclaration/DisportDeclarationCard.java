@@ -36,7 +36,7 @@ import com.bpt.util.NotificationUtil;
 import com.bpt.util.NumberUtils;
 import com.bpt.util.ObjectUtils;
 import com.bpt.util.StringUtils;
-import com.constant.ItemConstants;
+import com.constant.ItemEnum;
 import com.constant.StringConstants;
 import com.vaadin.data.Validator.InvalidValueException;
 import com.vaadin.data.util.BeanItemContainer;
@@ -109,7 +109,7 @@ public class DisportDeclarationCard extends CustomComponent {
 		this.DDRefresh = DDRefresh;
 		
 		// 代理AgentNominator
-		List<Company> agencys = companyService.findByCompanyTypeId(ItemConstants.ITEM_AGENCY);
+		List<Company> agencys = companyService.findByCompanyTypeId(ItemEnum.getInstance().COMPANY_TYPE_PORT_AGENCY.getId());
 		
 		if (!ObjectUtils.isEmpty(agencys))
 		for (Company company : agencys) {

@@ -103,6 +103,9 @@ public class AddBLTransferWindow extends Window {
 	private TextField dhlNoValue;
 	private TextArea notesValue;
 
+	private Table lbTable;
+	private Table table;
+
 	private BeanItemContainer<Item> paymentStageContainer;
 	private BeanItemContainer<Letterofcredit> importLCContainer;
 	private BeanItemContainer<Letterofcredit> exportLCContainer;
@@ -204,22 +207,6 @@ public class AddBLTransferWindow extends Window {
 
 			bLTransferService.save(bLTransfer);
 
-			if (bLTransfer.getContract().getPaymentTermId().getId().intValue() == ItemConstants.ITEM_PAYMENT_TT) {
-
-				status.setId(ItemConstants.ITEM_LB_PENDING_APPROVE);
-				bLTransfer.setStatus(status);
-				ProcessDefinition processDefintition = repositoryService.createProcessDefinitionQuery()
-						.processDefinitionKey("BLTransferConfirm").latestVersion().singleResult();
-				Map<String, String> variables = new HashMap<String, String>();
-				variables.put("costCenter", bLTransfer.getContract().getCostCenter().getCostCenterCode());
-				variables.put("eventType", "BLTransfer");
-				variables.put("eventAction", "Submit");
-				variables.put("eventUser", getCurrentUser().getUserid());
-				variables.put("eventId", new Integer(bLTransfer.getId()).toString());
-
-				formService.submitStartFormData(processDefintition.getId(), variables);
-			}
-
 			for (BLTransferMapping blTransferMapping : deleteBLTransferMappingList) {
 				if (blTransferMapping.getId() != null) {
 					blTransferMappingService.delete(blTransferMapping);
@@ -237,6 +224,25 @@ public class AddBLTransferWindow extends Window {
 
 			for (BLTransferDetail bLTransferDetail : bLTransferDetails) {
 				bLTransferDetailService.save(bLTransferDetail);
+			}
+
+			// 这里需要再保存一次，以便触发状态更新事件
+			bLTransferService.save(bLTransfer);
+
+			if (bLTransfer.getContract().getPaymentTermId().getId().intValue() == ItemConstants.ITEM_PAYMENT_TT) {
+
+				status.setId(ItemConstants.ITEM_LB_PENDING_APPROVE);
+				bLTransfer.setStatus(status);
+				ProcessDefinition processDefintition = repositoryService.createProcessDefinitionQuery()
+						.processDefinitionKey("BLTransferConfirm").latestVersion().singleResult();
+				Map<String, String> variables = new HashMap<String, String>();
+				variables.put("costCenter", bLTransfer.getContract().getCostCenter().getCostCenterCode());
+				variables.put("eventType", "BLTransfer");
+				variables.put("eventAction", "Submit");
+				variables.put("eventUser", getCurrentUser().getUserid());
+				variables.put("eventId", bLTransfer.getId().toString());
+
+				formService.submitStartFormData(processDefintition.getId(), variables);
 			}
 
 			commitAfter();
@@ -366,15 +372,16 @@ public class AddBLTransferWindow extends Window {
 		selectLBBtn = new Button(StringConstants.Select_LadingBill);
 		selectLBBtn.addStyleName("erp-btn erp-primary");
 		mainLayout.addComponents(selectLBBtn);
+
 		// 提单信息table
-		Table lbTable = buildLBTable();
+		lbTable = buildLBTable();
 		mainLayout.addComponents(lbTable);
 		// 选择附件按钮
 		selectFile = new Button(StringConstants.CHOOSE_FILE);
 		selectFile.addStyleName("erp-btn erp-primary");
 		mainLayout.addComponents(selectFile);
 		// 附件信息显示table
-		Table table = buildTable();
+		table = buildTable();
 		mainLayout.addComponent(table);
 
 		// 提交

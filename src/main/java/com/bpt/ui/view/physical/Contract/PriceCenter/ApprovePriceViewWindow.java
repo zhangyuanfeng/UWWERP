@@ -208,7 +208,7 @@ public class ApprovePriceViewWindow extends Window {
 
 		counterPartyValue = new ComboBox();
 		counterPartyValue.setRequired(true);
-		List<Company> counterPartyList = companyService.findActiveAll();
+		List<Company> counterPartyList = companyService.findActiveExcludeChinese();
 		BeanItemContainer<Company> counterPartyContainer = new BeanItemContainer<Company>(Company.class);
 		counterPartyContainer.addAll(counterPartyList);
 		counterPartyValue.setContainerDataSource(counterPartyContainer);
@@ -545,7 +545,10 @@ public class ApprovePriceViewWindow extends Window {
 			contractCost.setUpdateTime(new Date());
 
 			contractCost.setUnit_price(unitPrice);
-			BigDecimal quantity = amount.divide(unitPrice, 3, BigDecimal.ROUND_HALF_UP);
+			BigDecimal quantity = new BigDecimal(0);
+			if (unitPrice.compareTo(new BigDecimal(0)) != 0) {
+				quantity = amount.divide(unitPrice, 3, BigDecimal.ROUND_HALF_UP);
+			}
 			contractCost.setQuantity(quantity);
 
 			contractCost.setPaymentTerm((Item) paymentModeValue.getValue());

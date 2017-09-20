@@ -146,7 +146,7 @@ public class ContractHistory implements BaseEntityHistory {
 
 	@Column(name = "offer_confirmation_date")
 	private Date offerConfirmationDate;
-	
+
 	@Column(name = "ltc_id")
 	private Integer longTermContractId;
 
@@ -163,6 +163,9 @@ public class ContractHistory implements BaseEntityHistory {
 
 	@Column(name = "operation_type")
 	private Integer operationType;
+
+	@Column(name = "signed_date")
+	private Date signedDate;
 
 	public ContractHistory() {
 	}
@@ -535,6 +538,14 @@ public class ContractHistory implements BaseEntityHistory {
 		this.longTermContractId = longTermContractId;
 	}
 
+	public Date getSignedDate() {
+		return signedDate;
+	}
+
+	public void setSignedDate(Date signedDate) {
+		this.signedDate = signedDate;
+	}
+
 	@Override
 	public void paste(Object obj) {
 
@@ -668,8 +679,10 @@ public class ContractHistory implements BaseEntityHistory {
 		this.updateTime = contract.getUpdateTime();
 		if (contract.getLongTermContract() != null) {
 			this.longTermContractId = contract.getLongTermContract().getId();
-		} else 
+		} else
 			this.longTermContractId = null;
+
+		this.signedDate = contract.getSignedDate();
 	}
 
 }

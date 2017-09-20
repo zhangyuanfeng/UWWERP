@@ -152,7 +152,7 @@ public class InvoiceSearch extends CustomComponent {
 		table.setSizeFull();
 		table.setFilterBarVisible(true);
 		InvoiceFilterGenerator invoiceFilterGenerator = new InvoiceFilterGenerator();
-		invoiceFilterGenerator.setSelectFilterColumns("resourceRef", "invoiceRef");
+		invoiceFilterGenerator.setSelectFilterColumns("resourceRef", "invoiceRef","commodityName");
 		table.setFilterGenerator(invoiceFilterGenerator);
 		// 双击事件
 		table.addItemClickListener(new ItemClickListener() {
@@ -321,6 +321,7 @@ public class InvoiceSearch extends CustomComponent {
 		table.setColumnHeader("typeName", StringConstants.Invoice_Type);
 		table.setColumnHeader("counterPartyCode", StringConstants.COUNTER_PARTY);
 		table.setColumnHeader("paymentRole", StringConstants.Payment_Role);
+		table.setColumnHeader("contractRef", StringConstants.CONTRACT_REF);
 		table.setColumnHeader("resourceRef", StringConstants.RESOURCE_REF);
 		table.setColumnHeader("commodityName", StringConstants.COMMODITY);
 		table.setColumnHeader("vesselName", StringConstants.NAMEA_OF_VESSEL);
@@ -330,10 +331,10 @@ public class InvoiceSearch extends CustomComponent {
 		table.setColumnHeader("createDate", StringConstants.INVOICE_DATE);
 		table.setColumnHeader("operationUserName", StringConstants.OPERATION_USER);
 		table.setColumnHeader("action", StringConstants.ACTION);
-
+		
 		// 控制排序，与字段
 		pageSort();
-		updateData();
+		//updateData();
 		return table;
 	}
 
@@ -416,8 +417,7 @@ public class InvoiceSearch extends CustomComponent {
 		}
 	}
 
-	public void updateData() {
-		invoiceRequest.setGroupParam(" group by ci.id ");
+	public void updateData() {		
 		List<InvoiceResponse> invoiceResponses = invoiceSearchService.findInvoiceBySql(invoiceRequest);
 		container.removeAllItems();
 		container.addAll(invoiceResponses);
@@ -426,7 +426,7 @@ public class InvoiceSearch extends CustomComponent {
 
 	public void pageSort() {
 		table.setVisibleColumns("statusName", "invoiceRef", "invoicePartyCode", "typeName", "counterPartyCode",
-				"paymentRole", "resourceRef", "commodityName", "vesselName", "amount", "createDate",
+				"paymentRole", "contractRef","resourceRef", "commodityName", "vesselName", "amount", "createDate",
 				"operationUserName", "action");
 	}
 

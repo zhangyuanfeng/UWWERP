@@ -93,7 +93,7 @@ public class AddContractInvoiceOffsetWindow extends Window {
 
 	private void initData() {
 		companyContainer.removeAllItems();
-		companyContainer.addAll(companyService.findActiveAll());
+		companyContainer.addAll(companyService.findActiveExcludeChinese());
 	}
 
 	private void initEvent() {

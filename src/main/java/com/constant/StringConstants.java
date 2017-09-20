@@ -4,8 +4,18 @@ import java.io.File;
 
 public class StringConstants {
 
-	// 结算
+	public static final String BL_POOL = "BL Pool";
+	public static final String BL_STATUS = "BL Status";
+	
+	public static final String SUBJECT = "Subject";
+	public static final String CONTENT = "Content";
+	public static final String SERVER = "Server";
+	public static final String RECEIVERS = "Receivers";
+	public static final String EMAIL_ADDRESSES = "Email Addresses";
+	public static final String EMAIL_ADDRESSES_INPUT_PROMPT = "Email Addresses (Please separate the semicolons )";
 
+	// 结算
+	public static final String REMIND_TASK_REPORT = "Remind Task Report";
 	public static final String NORMAL = "Normal";
 	public static final String SOON_DUE = "Soon Due";
 	public static final String PAST_DUE = "Past Due";
@@ -75,6 +85,7 @@ public class StringConstants {
 	public static final String UpLoad_User = "UpLoad User";
 	// 文件上传时间
 	public static final String File_Upload_Time = "File Upload Time";
+	public static final String FILE_ACTION_DATE = "Action Date";
 	// 下载
 	public static final String DOWNLOAD = "Download";
 	// 选择文件
@@ -202,6 +213,7 @@ public class StringConstants {
 	public static final String TRADER = "Trader";
 	public static final String INT_BU = "Int. BU";
 	public static final String OPERATION_USERR = "Operation User";
+	public static final String SIGNED_DATE = "Signed Date";
 	public static final String PAYMENT_TERMS = "Payment Terms";
 	public static final String LATEST_LC_ISSUE_DATE = "Latest LC Issue Date";
 	public static final String LATEST_PAYMENT_DUE_DATE = "Latest Payment Due Date";
@@ -329,7 +341,7 @@ public class StringConstants {
 	public static final String ACTION_BAR = "操作栏";
 	public static final String COMPARE = "对比";
 	public static final String UPLAOD = "上传";
-	public static final String CLEAR = "清空";
+	public static final String CLEAR = "Clear";
 
 	// 需求详情
 	public static final String TRANSACTION_DEMAND = "业务需求";
@@ -800,6 +812,7 @@ public class StringConstants {
 	public static final String USER_EMAIL = "E-mail";
 	public static final String USER_ROLE = "Role";
 	public static final String USER_TEAM = "Team";
+	public static final String USER_MENU = "Menu";
 	public static final String USER_ACCOUNT_CANNOT_BE_NULL = "Account can not be null.";
 	public static final String USER_PWD_CANNOT_BE_NULL = "password can not be null.";
 	public static final String USER_FIRST_NAME_CAN_NOT_BE_NULL = "FirstName can not be null";
@@ -862,6 +875,7 @@ public class StringConstants {
 	public static final String Settlement_EXPORT = "reportSql" + File.separator + "Settlement_EXPORT.sql";
 	public static final String INVOICE_IMPORT = "reportSql" + File.separator + "INVOICE_IMPORT.sql";
 	public static final String INVOICE_EXPORT = "reportSql" + File.separator + "INVOICE_EXPORT.sql";
+	public static final String REMIND_TASK_QUERY = "reportSql" + File.separator + "REMIND_TASK.sql";
 
 	public static final String WMT = "WMT";
 	public static final String DMT = "DMT";
@@ -972,6 +986,7 @@ public class StringConstants {
 	public static final String Qty_Declared = "Qty Declared";
 	public static final String Bill_ID = "Bill ID";
 	public static final String Bill_Ref = "Bill Ref.";
+	public static final String BL_REF = "BL Ref";
 	public static final String Bill_Qty = "Bill Qty";
 	public static final String Qty = "Qty";
 	public static final String BAL_Qty = "Bal Qty";
@@ -1386,6 +1401,8 @@ public class StringConstants {
 	public static final String Operation_Report = "Operation Report";
 	public static final String Set_the_State = "Set the State filter to 'Processed'";
 	public static final String Report = "Report";
+	public static final String MESSAGE = "Message";
+	public static final String MESSAGE_EMAIL = "Email";
 	public static final String Start = "start";
 	public static final String Task_Candidate = "Task Candidate";
 	// loginPage
@@ -1557,12 +1574,14 @@ public class StringConstants {
 	public static final String CONFIRM_AGREE = "Do you want to Agree this？";
 	public static final String CONFIRM_CANCEL = "Do You Want to Cancel this？";
 	public static final String CONFIRM_CLONE = "Do You Want to clone this？";
+	public static final String CONFIRM_SIGNED = "Do You Want to signed this？";
 	public static final String CONFIRM_CONFIRM = "Do You Want to confirm this？";
 	public static final String CONFIRM_COMPLETE = "Do You Want to complete this？";
 	public static final String CONFIRM_COPY = "Do You Want to copy this？";
 	public static final String CONFIRM_AMEND = "Do You Want to amend this？";
 	public static final String CONFIRM_TERMINATE = "Do You Want to Terminate this Contract?";
 	public static final String CONFIRM_HEDGE = "Do You Want to Hedge this Contract?";
+	
 
 	// long term contract
 	public static final String Amend_Post = "Amend Post";
@@ -1571,8 +1590,8 @@ public class StringConstants {
 
 	public static final String Load_Quality_Event = "Loading Quality";
 	public static final String Disport_Quality_Event = "Disport Results";
-	
-	public static final String Refresh = "Refresh";
 
 	public static final String SOLDED = "Sold";
+	public static final String Refresh = "Refresh";
+
 }

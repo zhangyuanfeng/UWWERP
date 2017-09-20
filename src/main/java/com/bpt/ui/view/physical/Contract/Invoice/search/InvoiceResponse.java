@@ -36,10 +36,10 @@ public class InvoiceResponse {
 	private String vesselName;
 
 	// 单价
-	private BigDecimal price;
+	private String price;
 
 	// 数量
-	private BigDecimal quantity;
+	private String quantity;
 
 	// 金额
 	private BigDecimal amount;
@@ -49,10 +49,20 @@ public class InvoiceResponse {
 
 	// 合同经办人
 	private String operationUserName;
-	
-	//PaymentRole
+
+	// PaymentRole
 	private String paymentRole;
-	
+
+	private String contractRef;
+
+	public String getContractRef() {
+		return contractRef;
+	}
+
+	public void setContractRef(String contractRef) {
+		this.contractRef = contractRef;
+	}
+
 	public Integer getStatusId() {
 		return statusId;
 	}
@@ -133,19 +143,19 @@ public class InvoiceResponse {
 		this.vesselName = vesselName;
 	}
 
-	public BigDecimal getPrice() {
+	public String getPrice() {
 		return price;
 	}
 
-	public void setPrice(BigDecimal price) {
+	public void setPrice(String price) {
 		this.price = price;
 	}
 
-	public BigDecimal getQuantity() {
+	public String getQuantity() {
 		return quantity;
 	}
 
-	public void setQuantity(BigDecimal quantity) {
+	public void setQuantity(String quantity) {
 		this.quantity = quantity;
 	}
 

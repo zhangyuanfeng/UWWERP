@@ -8,131 +8,173 @@ FROM
 			ci.Invoice_Party,
 			ci.invoice_ref,
 			ci.invoice_ref AS 'Inv_No.',
-			ci.tid AS 'Inv_Type',
-			ci.create_date AS 'Inv_Date',
-			ci.sid AS 'Status',
-			ci.amount AS 'Inv_Value',
-			ci.Settled_Value AS 'Settled_Value',
-			GROUP_CONCAT(
-				DISTINCT (ci.create_date) SEPARATOR '/'
-			) AS 'Settled_Date',
-			ci.Outstanding AS 'Outstanding'
-		FROM
-			(
-				SELECT
-					contract_invoice_detail.*, contract_cost.contractresource_id,
-					contract_invoice.update_time
-				FROM
-					contract_invoice_detail
-				LEFT JOIN contract_invoice ON contract_invoice.id = contract_invoice_detail.invoice_id
-				LEFT JOIN contract_cost ON contract_cost.id = contract_invoice_detail.cost_id
-				ORDER BY
-					contract_invoice.update_time DESC
-			) cid
-		LEFT JOIN (
-			SELECT
-				contractresource.id,
-				contractall.role_id,
-				contractresource.resource_ref AS 'Res_No.',
-				contractall.contract_id AS 'Crt_No.',
-				commodity.cn_name AS 'Commodity_CN',
-				commodity.short_name AS 'Commodity',
-				contractall.ship_name AS 'Vesl',
-				bls.issue_date AS 'BL_Date',
-				bls.issue_weight AS 'BL_Qty',
-				contractall.counterparty_name AS 'Crt_Party',
-				contractresource.price_short_form AS 'Price'
-			FROM
-				contractresource
-			LEFT JOIN (
-				SELECT
-					contract.id,
-					contract.contract_id,
-					contract.role_id,
-					company.company_code AS 'counterparty_name',
-					shipcse.ship_name AS 'ship_name'
-				FROM
-					contract
-				LEFT JOIN company ON company.id = contract.regard_counterparty_id
-				LEFT JOIN (
-					SELECT DISTINCT
-						(
-							contract_shipment_event.contract_id
-						),
-						ship.`name` AS 'ship_name'
-					FROM
-						contract_shipment_event
-					INNER JOIN ship ON ship.id = contract_shipment_event.vessel_id
-					WHERE
-						contract_shipment_event.event_id = 170
-				) AS shipcse ON contract.id = shipcse.contract_id
-			) contractall ON contractresource.contract_id = contractall.id
-			LEFT JOIN commodity ON commodity.id = contractresource.commodity_id
-			LEFT JOIN (
-				SELECT
-					issue_date,
-					SUM(weight) AS issue_weight,
-					bl_resource_mapping.resource_id
-				FROM
-					ladingbill
-				INNER JOIN bl_resource_mapping ON bl_resource_mapping.bl_id = ladingbill.id
-				GROUP BY
-					bl_resource_mapping.resource_id
-				ORDER BY
-					ladingbill.issue_date
-			) bls ON bls.resource_id = contractresource.id
-		) cr ON cr.id = cid.contractresource_id
-		LEFT JOIN (
-			SELECT
-				contract_invoice.id,
-				contract_invoice.update_time,
-				contract_invoice.invoice_type_id,
-				contract_invoice.invoice_status_id,
-				contract_invoice.invoice_ref,
-				contract_invoice.create_date,
-				ti.description AS 'tid',
-				si.description AS 'sid',
-				company.company_code AS 'Invoice_Party',
-				cpd.amount AS 'Settled_Value',
-				contract_invoice.amount,
-				CASE
-			WHEN cpd.amount IS NULL THEN
-				contract_invoice.amount
+			CASE
+		WHEN ci.invoice_ref LIKE '%-PA%' THEN
+			'调整发票'
+		WHEN ci.invoice_ref LIKE '%-CN%' THEN
+			'应付发票'
+		WHEN ci.invoice_ref LIKE '%-DN%' THEN
+			'应收发票'
+		ELSE
+			ci.tid
+		END AS 'Inv_Type',
+		ci.create_date AS 'Inv_Date',
+		CASE
+	WHEN ci.Outstanding = 0 THEN
+		'结算完成'
+	ELSE
+		(
+			CASE
+			WHEN ci.invoice_status_id = 61 THEN
+				'待开票'
+			WHEN ci.invoice_status_id = 63 THEN
+				'已审核'
+			WHEN ci.invoice_status_id = 64 THEN
+				'开票完成'
+			END
+		)
+	END AS 'Status',
+	TRIM(
+		CONCAT(
+			CASE
+			WHEN ci.invoice_ref LIKE '%-CN%' THEN
+				'-'
 			ELSE
-				contract_invoice.amount - cpd.amount
-			END AS 'Outstanding'
-			FROM
-				contract_invoice
-			LEFT JOIN item ti ON ti.id = contract_invoice.invoice_type_id
-			LEFT JOIN item si ON si.id = contract_invoice.invoice_status_id
-			LEFT JOIN company ON company.id = contract_invoice.counterparty_id
-			LEFT JOIN (
-				SELECT
-					SUM(
-						contract_payment_detail.amount
-					) AS 'amount',
-					contract_payment_detail.contract_invoice_id
-				FROM
-					contract_payment_detail
-				LEFT JOIN contract_payment ON contract_payment.id = contract_payment_detail.payment_id
-				WHERE
-					contract_payment.payment_status = 38
-				GROUP BY
-					contract_payment_detail.contract_invoice_id
-			) cpd ON cpd.contract_invoice_id = contract_invoice.id
-			WHERE
-				contract_invoice.invoice_status_id = 64
-			OR contract_invoice.invoice_status_id = 63
-		) ci ON ci.id = cid.invoice_id
-		LEFT JOIN contract_cost cc ON cc.id = cid.cost_id
-		WHERE
-			cc.cost_status = 129
-		AND cr.role_id = 2
-		AND ci.invoice_ref IS NOT NULL
-		GROUP BY
-			cid.cost_id
+				''
+			END,
+			ci.amount
+		)
+	) AS 'Inv_Value',
+	ci.Settled_Value AS 'Settled_Value',
+	GROUP_CONCAT(
+		DISTINCT (ci.create_date) SEPARATOR '/'
+	) AS 'Settled_Date',
+	ci.Outstanding AS 'Outstanding'
+FROM
+	(
+		SELECT
+			contract_invoice_detail.*, contract_cost.contractresource_id,
+			contract_invoice.update_time
+		FROM
+			contract_invoice_detail
+		LEFT JOIN contract_invoice ON contract_invoice.id = contract_invoice_detail.invoice_id
+		LEFT JOIN contract_cost ON contract_cost.id = contract_invoice_detail.cost_id
 		ORDER BY
-			cid.update_time DESC
+			contract_invoice.update_time DESC
+	) cid
+LEFT JOIN (
+	SELECT
+		contractresource.id,
+		contractall.role_id,
+		cr_ref.resource_ref AS 'Res_No.',
+		contractall.contract_id AS 'Crt_No.',
+		commodity.cn_name AS 'Commodity_CN',
+		commodity.short_name AS 'Commodity',
+		contractall.ship_name AS 'Vesl',
+		bls.issue_date AS 'BL_Date',
+		bls.issue_weight AS 'BL_Qty',
+		contractall.counterparty_name AS 'Crt_Party',
+		contractall.Regard_As AS 'Regard_As',
+		contractresource.price_short_form AS 'Price'
+	FROM
+		contractresource
+	LEFT JOIN (
+		SELECT cr.id,contractresource.resource_ref
+		FROM contractresource
+		INNER JOIN contractresource cr ON cr.counterparty_resource=contractresource.id
+	) cr_ref ON cr_ref.id=contractresource.id
+	LEFT JOIN (
+		SELECT
+			contract.id,
+			contract.contract_id,
+			contract.role_id,
+			company.company_code AS 'counterparty_name',
+			regardCompany.company_code AS 'Regard_As',
+			shipcse.ship_name AS 'ship_name'
+		FROM
+			contract
+		LEFT JOIN company ON company.id = contract.counterparty_id
+		LEFT JOIN company regardCompany ON regardCompany.id = contract.regard_counterparty_id
+		LEFT JOIN (
+			SELECT DISTINCT
+				(
+					contract_shipment_event.contract_id
+				),
+				ship.`name` AS 'ship_name'
+			FROM
+				contract_shipment_event
+			INNER JOIN ship ON ship.id = contract_shipment_event.vessel_id
+			WHERE
+				contract_shipment_event.event_id = 170
+		) AS shipcse ON contract.id = shipcse.contract_id
+	) contractall ON contractresource.contract_id = contractall.id
+	LEFT JOIN commodity ON commodity.id = contractresource.commodity_id
+	LEFT JOIN (
+		SELECT
+			issue_date,
+			SUM(weight) AS issue_weight,
+			bl_resource_mapping.resource_id
+		FROM
+			ladingbill
+		INNER JOIN bl_resource_mapping ON bl_resource_mapping.bl_id = ladingbill.id
+		GROUP BY
+			bl_resource_mapping.resource_id
+		ORDER BY
+			ladingbill.issue_date
+	) bls ON bls.resource_id = contractresource.id
+) cr ON cr.id = cid.contractresource_id
+LEFT JOIN (
+	SELECT
+		contract_invoice.id,
+		contract_invoice.update_time,
+		contract_invoice.invoice_type_id,
+		contract_invoice.invoice_status_id,
+		contract_invoice.invoice_ref,
+		contract_invoice.create_date,
+		ti.description AS 'tid',
+		si.description AS 'sid',
+		company.company_code AS 'Invoice_Party',
+		cpd.amount AS 'Settled_Value',
+		contract_invoice.amount,
+		CASE
+	WHEN cpd.amount IS NULL THEN
+		contract_invoice.amount
+	ELSE
+		contract_invoice.amount - cpd.amount
+	END AS 'Outstanding'
+	FROM
+		contract_invoice
+	LEFT JOIN item ti ON ti.id = contract_invoice.invoice_type_id
+	LEFT JOIN item si ON si.id = contract_invoice.invoice_status_id
+	LEFT JOIN company ON company.id = contract_invoice.counterparty_id
+	LEFT JOIN (
+		SELECT
+			SUM(
+				contract_payment_detail.amount
+			) AS 'amount',
+			contract_payment_detail.contract_invoice_id
+		FROM
+			contract_payment_detail
+		LEFT JOIN contract_payment ON contract_payment.id = contract_payment_detail.payment_id
+		WHERE
+			contract_payment.payment_status = 38
+		GROUP BY
+			contract_payment_detail.contract_invoice_id
+	) cpd ON cpd.contract_invoice_id = contract_invoice.id
+	WHERE
+		contract_invoice.invoice_status_id = 64
+	OR contract_invoice.invoice_status_id = 63
+	OR contract_invoice.invoice_status_id = 61
+) ci ON ci.id = cid.invoice_id
+LEFT JOIN contract_cost cc ON cc.id = cid.cost_id
+WHERE
+	cc.cost_status = 129
+AND cr.role_id = 2
+AND ci.invoice_ref IS NOT NULL
+GROUP BY
+	cid.cost_id
+ORDER BY
+	cid.update_time DESC
 	) t
 GROUP BY
 	t.invoice_ref
