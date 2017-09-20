@@ -1,5 +1,7 @@
 package com.bpt.ui.view.physical.Contract.Event.dischargePortNor;
 
+import java.util.Set;
+
 import javax.annotation.PostConstruct;
 
 import org.slf4j.Logger;
@@ -8,19 +10,15 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
 
-import com.bpt.entity.Contract;
+import com.bpt.entity.ContractEventFile;
 import com.bpt.entity.ContractShipmentEvent;
 import com.bpt.entity.Item;
-import com.bpt.entity.ItemGroup;
 import com.bpt.entity.Port;
 import com.bpt.service.ContractShipmentEventService;
-import com.bpt.service.ItemGroupService;
-import com.bpt.service.ItemService;
 import com.bpt.service.PortService;
 import com.bpt.ui.component.ERPPanel;
 import com.bpt.util.NotificationUtil;
 import com.constant.ItemEnum;
-import com.constant.ItemGroupConst;
 import com.constant.StringConstants;
 import com.vaadin.data.Validator.InvalidValueException;
 import com.vaadin.data.util.BeanItemContainer;
@@ -30,24 +28,21 @@ import com.vaadin.ui.CustomComponent;
 import com.vaadin.ui.DateField;
 import com.vaadin.ui.GridLayout;
 import com.vaadin.ui.Label;
+import com.vaadin.ui.TextField;
 
 @SuppressWarnings("serial")
 @Component
 @Scope("prototype")
 public class DischargePortNorCard extends CustomComponent {
 
-	private DateField movementTimeValue;
+	private TextField eventTypeLabel;
 	private ComboBox portValue;
-	private BeanItemContainer<Item> movementTypeContainer;
 	private BeanItemContainer<Port> portContainer;
+	private DateField movementTimeValue;
 	private ERPPanel panel;
 
 	private ContractShipmentEvent contractShipmentEvent;
 	
-	@Autowired
-	private ItemService itemService;
-	@Autowired
-	private ItemGroupService itemGroupService;
 	@Autowired
 	private PortService portService;
 	@Autowired
@@ -79,44 +74,40 @@ public class DischargePortNorCard extends CustomComponent {
 	}
 	
 	private GridLayout buildInfoLayout() {
-		movementTypeContainer = new BeanItemContainer<Item>(Item.class);
-		ItemGroup movementTypeGroup = itemGroupService.findByName(ItemGroupConst.Vessel_Movement_Type);
-		movementTypeContainer.addAll(itemService.findByItemGroup(movementTypeGroup));
-		
 		portContainer = new BeanItemContainer<Port>(Port.class);
 		portContainer.addAll(portService.findAll());
 		
 		GridLayout mainInfo = new GridLayout(2, 5);
-		mainInfo.addStyleName("erp-form");
 		mainInfo.setWidth("100%");
 		mainInfo.setSpacing(true);
+		
+		Label eventType = new Label(StringConstants.Movement_Type);
+		eventTypeLabel = new TextField();
 
 		// port
 		Label portLabel = new Label(StringConstants.PORT_NAME);
-		portLabel.addStyleName("erp-form-label");
 		portValue = new ComboBox();
 		portValue.setRequired(true);
 		portValue.setRequiredError(StringConstants.PORT_NAME + " can not be null.");
-		portValue.addStyleName("erp-form-control");
 		portValue.setContainerDataSource(portContainer);
 		portValue.setImmediate(true);
 		portValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
 		portValue.setNewItemsAllowed(true);
 		portValue.setItemCaptionPropertyId("name");
-		portValue.addStyleName("erp-form-control");
 
 		// Movement Time
 		Label movementTimeLabel = new Label(StringConstants.Movement_Time);
-		movementTimeLabel.addStyleName("erp-form-label");
 		movementTimeValue = new DateField();
+		movementTimeValue.setDateFormat("yyyy-MM-dd");
 		movementTimeValue.setRequired(true);
 		movementTimeValue.setRequiredError(StringConstants.Movement_Time + " can not be null.");
-		movementTimeValue.addStyleName("erp-form-control");
 		
-		mainInfo.addComponent(portLabel, 0, 0);
-		mainInfo.addComponent(portValue, 1, 0);
-		mainInfo.addComponent(movementTimeLabel, 0, 1);
-		mainInfo.addComponent(movementTimeValue, 1, 1);
+		mainInfo.addComponent(eventType, 0, 0);
+		mainInfo.addComponent(eventTypeLabel, 1, 0);
+		mainInfo.addComponent(portLabel, 0, 1);
+		mainInfo.addComponent(portValue, 1, 1);
+		mainInfo.addComponent(movementTimeLabel, 0, 2);
+		mainInfo.addComponent(movementTimeValue, 1, 2);
 		
 		return mainInfo;
 	}
@@ -131,6 +122,9 @@ public class DischargePortNorCard extends CustomComponent {
 		
 		contractShipmentEvent.setEventId(ItemEnum.getInstance().CONTRACT_EVENT_MOVEMENT.getItem());
 		contractShipmentEvent.setSubeventType(ItemEnum.getInstance().CONTRACT_EVENT_DISCHARGE_NOR.getItem());
+		
+		eventTypeLabel.setValue(contractShipmentEvent.getSubeventType().getName());
+		eventTypeLabel.setEnabled(false);
 	}
 	
 	public void initEditEvent(ContractShipmentEvent movementEvent) {
@@ -153,7 +147,7 @@ public class DischargePortNorCard extends CustomComponent {
 		return true;
 	}
 
-	public void submit(ContractShipmentEvent event) {
+	public void submit(ContractShipmentEvent event, Set<ContractEventFile> contractEventFileList) {
 		ContractShipmentEvent contractShipmentEvent = getContractShipmentEvent();
 		
 		contractShipmentEvent.setContract(event.getContract());
@@ -161,7 +155,7 @@ public class DischargePortNorCard extends CustomComponent {
 		contractShipmentEvent.setCreateBy(event.getCreateBy());
 		contractShipmentEvent.setEventName(event.getEventName());
 		
-		contractShipmentEventService.save(contractShipmentEvent);
+		contractShipmentEventService.save(contractShipmentEvent, contractEventFileList);
 	}
 	
 	private ContractShipmentEvent getContractShipmentEvent() {

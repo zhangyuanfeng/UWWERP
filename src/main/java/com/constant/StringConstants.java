@@ -994,9 +994,9 @@ public class StringConstants {
 	// DisportDeclarationEventView
 	public static final String Vessel_Nomination = "Vessel Nomination";
 	// EventInfoCard
-	public static final String Event_Type = "Event Type:";
-	public static final String Event_Name = "Event Name:";
-	public static final String Event_Time = "Event Time:";
+	public static final String Event_Type = "Event Type";
+	public static final String Event_Name = "Event Name";
+	public static final String Event_Time = "Event Time";
 	// ResourceInfoCard
 	public static final String Brand = "Brand";
 	public static final String Vessel = "Vessel";

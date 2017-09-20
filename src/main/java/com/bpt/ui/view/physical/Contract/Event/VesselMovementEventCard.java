@@ -88,43 +88,35 @@ public class VesselMovementEventCard extends CustomComponent {
 		portContainer.addAll(portService.findAll());
 		
 		GridLayout mainInfo = new GridLayout(2, 5);
-		mainInfo.addStyleName("erp-form");
 		mainInfo.setWidth("100%");
 		mainInfo.setSpacing(true);
 
 		// Movement Type
 		Label movementTypeLabel = new Label(StringConstants.Movement_Type);
-		movementTypeLabel.addStyleName("erp-form-label");
 		movementTypeValue = new ComboBox();
 		movementTypeValue.setRequired(true);
 		movementTypeValue.setRequiredError(StringConstants.Movement_Type + " can not be null.");
-		movementTypeValue.addStyleName("erp-form-control");
 		movementTypeValue.setContainerDataSource(movementTypeContainer);
 		movementTypeValue.setImmediate(true);
 		movementTypeValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
 		movementTypeValue.setNewItemsAllowed(true);
 		movementTypeValue.setItemCaptionPropertyId("name");
-		movementTypeValue.addStyleName("erp-form-control");
 
 		// port
 		Label portLabel = new Label(StringConstants.PORT_NAME);
-		portLabel.addStyleName("erp-form-label");
 		portValue = new ComboBox();
-		portValue.addStyleName("erp-form-control");
 		portValue.setContainerDataSource(portContainer);
 		portValue.setImmediate(true);
 		portValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
 		portValue.setNewItemsAllowed(true);
 		portValue.setItemCaptionPropertyId("name");
-		portValue.addStyleName("erp-form-control");
 
 		// Movement Time
 		Label movementTimeLabel = new Label(StringConstants.Movement_Time);
-		movementTimeLabel.addStyleName("erp-form-label");
 		movementTimeValue = new DateField();
+		movementTimeValue.setDateFormat("yyyy-MM-dd");
 		movementTimeValue.setRequired(true);
 		movementTimeValue.setRequiredError(StringConstants.Movement_Time + " can not be null.");
-		movementTimeValue.addStyleName("erp-form-control");
 		
 		mainInfo.addComponent(movementTypeLabel, 0, 0);
 		mainInfo.addComponent(movementTypeValue, 1, 0);
