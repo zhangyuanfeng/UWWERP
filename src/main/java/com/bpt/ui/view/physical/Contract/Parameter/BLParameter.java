@@ -16,6 +16,7 @@ import org.springframework.stereotype.Component;
 
 import com.bpt.entity.BLDDMapping;
 import com.bpt.entity.BLResourceMapping;
+import com.bpt.entity.CommodityTypicalValue;
 import com.bpt.entity.ContractShipmentEvent;
 import com.bpt.entity.Contractresource;
 import com.bpt.entity.Item;
@@ -24,6 +25,7 @@ import com.bpt.entity.PriceIndex;
 import com.bpt.entity.ResourceComponent;
 import com.bpt.service.BLDDMappingService;
 import com.bpt.service.BLMappingService;
+import com.bpt.service.CommodityTypicalValueService;
 import com.bpt.service.ContractShipmentEventService;
 import com.bpt.service.ItemService;
 import com.bpt.service.PriceIndexService;
@@ -69,6 +71,8 @@ public class BLParameter extends CustomComponent {
 	private BLDDMappingService blDDMappingService;
 	@Autowired
 	private ItemService itemService;
+	@Autowired
+	private CommodityTypicalValueService commodityTypicalValueService;
 
 	private BeanItemContainer<PriceIndex> container;
 	// 价格指标组成
@@ -100,6 +104,8 @@ public class BLParameter extends CustomComponent {
 	// 提单的装港干吨，湿吨输入框，存起来以便进行汇总
 	private TextField wmtLoadTextField;
 	private TextField dmtLoadTextField;
+	// 存放典型值的映射
+	private Map<PriceIndex, CommodityTypicalValue> typicalValueMap = new HashMap<>();
 
 	private static final Logger logger = LoggerFactory.getLogger(BLParameter.class);
 
@@ -307,6 +313,24 @@ public class BLParameter extends CustomComponent {
 		}
 		return textField;
 
+	}
+
+	private void checkTypicalValue(TextField textField, ResourceComponent resourceComponent) {
+
+		String valueStr = textField.getValue().trim();
+		if (valueStr.isEmpty()) {
+			// 样式为正常
+			return;
+		}
+		BigDecimal value = new BigDecimal(valueStr);
+
+		PriceIndex priceIndex = resourceComponent.getPriceComponent();
+		CommodityTypicalValue typicalValue = typicalValueMap.get(priceIndex);
+		if (value.compareTo(new BigDecimal(typicalValue.getMaxValue())) == 0) {
+			//正常
+		}else{
+			//无常
+		}
 	}
 
 	private TextField buildTextField(BigDecimal value) {
@@ -691,6 +715,13 @@ public class BLParameter extends CustomComponent {
 		// 添加一个空的记录用来生成，复制、粘贴按钮
 		PriceIndex nullPriceIndex = new PriceIndex();
 		priceIndexs.add(nullPriceIndex);
+
+		// 在向Table中方数据之前处理当前商品可用的典型值
+		List<CommodityTypicalValue> commodityTypicalValues = commodityTypicalValueService
+				.findByCommodity(resource.getCommodity());
+		for (CommodityTypicalValue commodityTypicalValue : commodityTypicalValues) {
+			typicalValueMap.put(commodityTypicalValue.getPriceComponent(), commodityTypicalValue);
+		}
 
 		container.addAll(this.priceIndexs);
 		table.setPageLength(container.size());
