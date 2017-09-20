@@ -308,7 +308,7 @@ public class ErpPagedFilterTable<IndexedContainer> extends PagedFilterTable {
 						}
 					}
 				}
-				super.setColumnFooter(property, sum.toString());
+				super.setColumnFooter(property, sum.setScale(2,BigDecimal.ROUND_HALF_UP).toString());
 			}
 			
 		}		

@@ -39,8 +39,6 @@ FROM
 			CASE
 			WHEN ci.invoice_ref LIKE '%-CN%' THEN
 				'-'
-			WHEN ci.invoice_ref LIKE '%-DN%' THEN
-				'+'
 			ELSE
 				''
 			END,

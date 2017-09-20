@@ -228,7 +228,23 @@ public class InvoiceExportView extends CustomComponent implements BaseView {
 				}
 			}
 		});
+		// 格式化Inv_Value
+		filterTable.addGeneratedColumn("Inv_Value", new ColumnGenerator() {
+			@Override
+			public Object generateCell(CustomTable source, Object itemId, Object columnId) {
 
+				Object value = container.getContainerProperty(itemId, columnId).getValue();
+				if (value != null) {
+					String elementData = (String) value;
+					if(elementData.contains("-")){
+						return "("+elementData+")";
+					}
+					return elementData;
+				} else {
+					return "";
+				}
+			}
+		});
 		container.addAll(datas);
 		return filterTable;
 	}
