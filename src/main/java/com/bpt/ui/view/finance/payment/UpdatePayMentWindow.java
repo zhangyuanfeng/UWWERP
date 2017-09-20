@@ -11,7 +11,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
-import com.bpt.configure.FtpSource;
 import com.bpt.entity.BankAccount;
 import com.bpt.entity.Company;
 import com.bpt.entity.ContractEventFile;
@@ -27,10 +26,8 @@ import com.bpt.service.ContractPaymentDetailService;
 import com.bpt.service.ContractPaymentService;
 import com.bpt.service.ItemService;
 import com.bpt.service.TrustReceiptService;
-import com.bpt.ui.component.MessageBox;
 import com.bpt.ui.view.physical.Contract.Payment.template.PaymentContact;
 import com.bpt.util.DownloaderUtil;
-import com.bpt.util.FtpFileReceiver;
 import com.bpt.util.NotificationUtil;
 import com.bpt.util.downloader.StreamSourceAsWordTemplate;
 import com.constant.ItemConstants;
@@ -39,14 +36,8 @@ import com.constant.StringConstants;
 import com.vaadin.data.Validator.InvalidValueException;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.data.validator.RegexpValidator;
-import com.vaadin.server.FileDownloader;
-import com.vaadin.server.FontAwesome;
-import com.vaadin.server.StreamResource;
 import com.vaadin.server.VaadinSession;
 import com.vaadin.ui.AbstractSelect.ItemCaptionMode;
-import com.vaadin.ui.Table.ColumnGenerator;
-import com.vaadin.ui.Upload.SucceededEvent;
-import com.vaadin.ui.Upload.SucceededListener;
 import com.vaadin.ui.Alignment;
 import com.vaadin.ui.Button;
 import com.vaadin.ui.ComboBox;
@@ -58,7 +49,6 @@ import com.vaadin.ui.Panel;
 import com.vaadin.ui.Table;
 import com.vaadin.ui.TextField;
 import com.vaadin.ui.UI;
-import com.vaadin.ui.Upload;
 import com.vaadin.ui.VerticalLayout;
 import com.vaadin.ui.Window;
 
@@ -97,16 +87,9 @@ public class UpdatePayMentWindow extends Window {
 	private Label trMixLabel;
 	private TextField trMixValue;
 	private Button submitBtn;
-	private Button submit;
 	private ContractPayment contractPayment;
-	private Upload upload;
-	private Table fileTable;
-	private FtpFileReceiver receiver;
-	private FtpSource ftpSource;
-
 	private ItemService itemService;
 	private BankAccountService bankAccountService;
-	private BeanItemContainer<ContractEventFile> contractEventFileContainer; 
 	private BeanItemContainer<Company> bankValueContainer;
 	private BeanItemContainer<BankAccount> accountValueContainer;
 	private ContractPaymentService contractPaymentService;
@@ -124,8 +107,6 @@ public class UpdatePayMentWindow extends Window {
 		contractPaymentService = context.getBean(ContractPaymentService.class);
 		trustReceiptService = context.getBean(TrustReceiptService.class);
 		contractEventFileService = context.getBean(ContractEventFileService.class);
-		receiver = new FtpFileReceiver();
-		ftpSource = context.getBean(FtpSource.class, receiver);
 		initUI();
 		initEvent();
 		setModal(true);
@@ -159,9 +140,6 @@ public class UpdatePayMentWindow extends Window {
 		downloadFile.addStyleName("erp-btn erp-primary");
 		infoLayout.addComponent(downloadFile);
 
-		// 附件上传布局
-		VerticalLayout fileLayout = buildFileLayout();
-		infoLayout.addComponent(fileLayout);
 
 		// 下方编辑信息布局
 		VerticalLayout editLayout = new VerticalLayout();
@@ -175,105 +153,6 @@ public class UpdatePayMentWindow extends Window {
 		mainLayout.addComponent(submitBtn);
 		mainLayout.setComponentAlignment(submitBtn, Alignment.MIDDLE_CENTER);
 		setContent(panel);
-	}
-	// 附件布局
-	private VerticalLayout buildFileLayout() {
-		VerticalLayout main = new VerticalLayout();
-		main.setSpacing(true);
-		
-		HorizontalLayout cssLayout = new HorizontalLayout();
-		cssLayout.setWidth("700");
-		cssLayout.setSpacing(true);
-		Label label = new Label(StringConstants.Attachment_upload);
-		cssLayout.addComponent(label);
-		// 文档上传
-		upload = new Upload(null, receiver);
-		upload.setStyleName("upload-button");
-		cssLayout.addComponent(upload);
-
-		submit = new Button("Upload");
-		submit.addStyleName("erp-btn erp-danger erp-btn-xs");
-		submit.setWidth("100px");
-		cssLayout.addComponent(submit);
-        // 附件表格
-		fileTable = new Table();
-		fileTable.addStyleName("erp-table erp-table-striped");
-		fileTable.setPageLength(5);
-		fileTable.setWidth("100%");
-		// 配置文件列表
-		contractEventFileContainer = new BeanItemContainer<ContractEventFile>(ContractEventFile.class);
-		fileTable.setContainerDataSource(contractEventFileContainer);
-		fileTable.setColumnHeader("fileName", StringConstants.FILE_NAME);
-		fileTable.setColumnHeader("attachmentType", StringConstants.Attachment_Type);
-		fileTable.setColumnHeader("status", StringConstants.STATUS);
-		fileTable.setColumnHeader("upLoadUser", StringConstants.UpLoad_User);
-		fileTable.setColumnHeader("uploadTime", StringConstants.File_Upload_Time);
-		fileTable.setColumnHeader("action", StringConstants.ACTION);
-		fileTable.addGeneratedColumn("attachmentType", new ColumnGenerator() {
-			@Override
-			public Object generateCell(final Table source, final Object itemId, Object columnId) {
-				ContractEventFile contractEventFile = (ContractEventFile) itemId;
-				if(contractEventFile.getAttachmentType()!=null){
-					return new Label(contractEventFile.getAttachmentType().getName());
-				}else{
-					return null;
-				}
-
-			}
-		});
-		fileTable.addGeneratedColumn("status", new ColumnGenerator() {
-			@Override
-			public Object generateCell(final Table source, final Object itemId, Object columnId) {
-				ContractEventFile contractEventFile = (ContractEventFile) itemId;
-				if(contractEventFile.getStatus()!=null){
-					return new Label(contractEventFile.getStatus().getName());
-				}else{
-					return null;
-				}
-			}
-		});
-		fileTable.addGeneratedColumn("upLoadUser", new ColumnGenerator() {
-			@Override
-			public Object generateCell(final Table source, final Object itemId, Object columnId) {
-				ContractEventFile contractEventFile = (ContractEventFile) itemId;
-				if(contractEventFile.getUpLoadUser()!=null){
-					return new Label(contractEventFile.getUpLoadUser().getName());
-				}else{
-					return null;
-				}
-			}
-		});
-		fileTable.addGeneratedColumn("action", new ColumnGenerator() {
-			@Override
-			public Object generateCell(final Table source, final Object itemId, Object columnId) {
-				ContractEventFile contractEventFile = (ContractEventFile) itemId;
-
-				HorizontalLayout btnLayout = new HorizontalLayout();
-				// 下载按钮
-				Button downloadBtn = new Button();
-				downloadBtn.setIcon(FontAwesome.DOWNLOAD);
-				downloadBtn.addStyleName("erp-txt-blue");
-				String oldname = contractEventFile.getFileName();
-				String newName = contractEventFile.getFileLocation();
-				FileDownloader fileDownloader = new FileDownloader(new StreamResource(context.getBean(FtpSource.class, newName), oldname));
-
-				fileDownloader.extend(downloadBtn);		
-
-				// 删除按钮
-				Button deleteBtn = new Button();
-				deleteBtn.setIcon(FontAwesome.TRASH_O);
-				deleteBtn.addStyleName("erp-txt-red");
-				deleteBtn.addClickListener((e)->{
-					UI.getCurrent().addWindow(buildDeleteFile(contractEventFile));
-				});
-				btnLayout.addComponents(downloadBtn,deleteBtn);
-				return btnLayout;
-			}
-		});
-
-		fileTable.setVisibleColumns("fileName","attachmentType","status","upLoadUser","uploadTime","action");
-		main.addComponents(cssLayout, fileTable);
-		return main;
 	}
 
 	public GridLayout buildGrid() {
@@ -543,37 +422,7 @@ public class UpdatePayMentWindow extends Window {
 	}
 
 	public void initEvent() {
-		submit.addClickListener((e)->{
-			upload.submitUpload();
-		});
-		// 文件上传按钮
-		upload.addSucceededListener(new SucceededListener() {			
-			@Override
-			public void uploadSucceeded(SucceededEvent event) {
-				ContractEventFile contractEventFile = new ContractEventFile();
-				contractEventFile.setFileName(receiver.getOldName());
-				contractEventFile.setFileLocation(receiver.getNewName());
-				contractEventFile.setUploadTime(new Date());
-				contractEventFile.setEventLinkType("Payment");
-				contractEventFile.setUpLoadUser(getCurrentUser());
-				contractEventFile.setEventLinkId(contractPayment.getId());
-				// 附件类型
-				Item itemType= ItemEnum.getInstance().CONTRACTEVENTFILE_TYPE_MT.getItem();
-				contractEventFile.setAttachmentType(itemType);
-				// 附件状态
-				Item itemStatus= ItemEnum.getInstance().CONTRACTEVENTFILE_STATUS_VALID.getItem();
-				contractEventFile.setStatus(itemStatus);
 
-				if (!contractEventFile.getFileName().equals("") && contractEventFile.getFileName() != null) {
-					ftpSource.uploadFileFtp();
-					contractEventFileService.save(contractEventFile);
-					// 提示信息
-					NotificationUtil.success(StringConstants.UPLOAD_SUCCESS);
-					// 刷新附件表格
-					initFileTable();
-				}
-			}
-		});
 
 		paymentTermsBox.addValueChangeListener(e -> {
 			if (e.getProperty().getValue() != null) {
@@ -744,29 +593,7 @@ public class UpdatePayMentWindow extends Window {
 		return true;		
 	}
 
-	private void initFileTable() {
-		List<ContractEventFile> contractEventFileList = contractEventFileService.findByEventLinkTypeAndEventLinkId("Payment", contractPayment.getId());
-		contractEventFileContainer.removeAllItems();
-		contractEventFileContainer.addAll(contractEventFileList);
-	}
-	public MessageBox buildDeleteFile(ContractEventFile contractEventFile){
-		MessageBox box = new MessageBox();
-		box.setBtnDeleteIcon();
-		box.setInfo("Are you sure you want to delete this file ？");
-		box.setYesBtnEvent(e ->{// 删除
-			box.close();
-			ftpSource.deleteFileFtp(contractEventFile.getFileLocation());
-			contractEventFileService.delete(contractEventFile);
-			// 刷新
-			initFileTable();
-			NotificationUtil.error("Delete successfully !");
-		});
-		box.setNoBtnEvent(e ->{
-			box.close();
-		});
-		return box;
-
-	}
+	
 	private void download(ContractPayment contractPayment) {
 		/*		// 模版
 		ContractPaymentTemplate template = (ContractPaymentTemplate) context.getBean(ContractPaymentWordTemplate.class);
@@ -869,8 +696,6 @@ public class UpdatePayMentWindow extends Window {
 			trExpriedDateLabel.setVisible(true);
 			trExpriedDate.setVisible(true);
 		}
-		// 初始化文件表格
-		initFileTable();
 	}
 
 	public ContractPayment getContractPayment() {

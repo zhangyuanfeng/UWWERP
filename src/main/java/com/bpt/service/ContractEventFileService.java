@@ -10,6 +10,7 @@ import org.springframework.stereotype.Service;
 import com.bpt.entity.Contract;
 import com.bpt.entity.ContractEventFile;
 import com.bpt.entity.ContractShipmentEvent;
+import com.bpt.entity.Item;
 import com.bpt.repository.ContractEventFileRepository;
 import com.constant.ItemEnum;
 
@@ -54,5 +55,9 @@ public class ContractEventFileService {
 	 */
 	public Date findLastUploadTimeByContract(Contract contract) {
 		return contractEventFileRepository.findLastUploadTimeByContract(contract);
+	}
+
+	public List<ContractEventFile> findByEventLinkTypeAndEventLinkIdAndAttachmentType(String type, Integer id,Item itemType) {
+		return contractEventFileRepository.findByEventLinkTypeAndEventLinkIdAndAttachmentType(type, id,itemType);
 	}
 }
