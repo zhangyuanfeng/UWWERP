@@ -503,13 +503,24 @@ public abstract class NumberUtils {
 			return new BigDecimal(0);
 		}
 		
-		Pattern pattern = Pattern.compile("^[+-]?(\\d+[,，\\s]?)*\\d+(\\s+?)(\\.\\d*)?$");
+		Pattern pattern = Pattern.compile("^[+-]?(\\d+([,，]|\\s+))*\\d+(\\s+)?(\\.\\d*)?$");
 		if (pattern.matcher(num).matches()) {
-			// 过滤分隔符
-    		Pattern separatePattern = Pattern.compile("[,，\\s]");
-			Matcher separateMatcher = separatePattern.matcher(num);
+			// 过滤多个空格 多个转换一个
+         	Pattern spacePattern = Pattern.compile("\\s+");
+     		Matcher spaceMatcher = spacePattern.matcher(num);
 
-			num = separateMatcher.replaceAll("");
+     		num = spaceMatcher.replaceAll(" ");
+     		
+     		// 过滤空格
+     		spacePattern = Pattern.compile("\\s\\.");
+     		spaceMatcher = spacePattern.matcher(num);
+
+     		num = spaceMatcher.replaceAll(".");
+			// 过滤分隔符
+     		spacePattern = Pattern.compile("[,，\\s]");
+     		spaceMatcher = spacePattern.matcher(num);
+
+			num = spaceMatcher.replaceAll("");
 		}
 		
     	if (Pattern.matches("^\\s+$", num)) {
@@ -517,7 +528,7 @@ public abstract class NumberUtils {
 		}
 		
 		Pattern iPattern = Pattern.compile("^[+-]?\\d+(\\.\\d*)?$");
-		Pattern dPpattern = Pattern.compile("^([+-]?\\d*)?\\.\\d+$");
+		Pattern dPpattern = Pattern.compile("^[+-]?(\\d+)?\\.\\d+$");
 		
 		if (iPattern.matcher(num).matches() 
 				|| dPpattern.matcher(num).matches()) {
@@ -620,7 +631,7 @@ public abstract class NumberUtils {
 			return decimalFormat;
 		}
 		
-		int precision = num.precision();
+		int precision = num.scale();
 		
 		String[] arr = num.toString().split("\\.");
 		String iPattern = getPattern(arr[0].length(), setSeparate);
@@ -651,17 +662,17 @@ public abstract class NumberUtils {
 			return "";
 		}
 		
-		// 过滤多空格， 多个转换一
+		// 多个转换一个空格
     	Pattern spacePattern = Pattern.compile("\\s+");
 		Matcher spaceMatcher = spacePattern.matcher(patternValue);
 
-		patternValue = spaceMatcher.replaceAll(" ").trim();
+		patternValue = spaceMatcher.replaceAll(" ");
 		
 		// 过滤空格
-		spacePattern = Pattern.compile("\\s\\.");
-		spaceMatcher = spacePattern.matcher(patternValue);
+ 		spacePattern = Pattern.compile("\\s\\.");
+ 		spaceMatcher = spacePattern.matcher(patternValue);
 
-		patternValue = spaceMatcher.replaceAll(".");
+ 		patternValue = spaceMatcher.replaceAll(".");
 		
 		Pattern pattern = Pattern.compile("^([#0]+[,，\\s])*[#0]+(\\.0*#*)?$");
 		if (pattern.matcher(patternValue).matches()) {

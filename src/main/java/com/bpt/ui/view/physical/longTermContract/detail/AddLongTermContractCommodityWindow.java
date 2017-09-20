@@ -1,8 +1,9 @@
 package com.bpt.ui.view.physical.longTermContract.detail;
 
-import java.text.DecimalFormat;
-import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.Iterator;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
 import javax.annotation.PostConstruct;
@@ -16,12 +17,15 @@ import com.bpt.entity.LongTermContract;
 import com.bpt.entity.LongTermContractCommodity;
 import com.bpt.service.CommodityService;
 import com.bpt.service.LongTermContractCommodityService;
+import com.bpt.ui.component.BigDecimalField;
 import com.bpt.ui.view.physical.longTermContract.LongTermContractDetail;
 import com.bpt.util.KeyDecodeUtil;
 import com.bpt.util.NotificationUtil;
+import com.bpt.util.NumberUtils;
 import com.bpt.util.ObjectUtils;
 import com.bpt.util.StringUtils;
 import com.constant.StringConstants;
+import com.vaadin.data.Validator.InvalidValueException;
 import com.vaadin.server.FontAwesome;
 import com.vaadin.ui.Alignment;
 import com.vaadin.ui.Button;
@@ -52,7 +56,7 @@ public class AddLongTermContractCommodityWindow extends Window {
 	
 	private List<Commodity> commodityList;
 	private Set<Integer> selectCommodityIdSet;
-	private List<Commodity> selectCommodityList = new ArrayList<>();
+	private Map<Integer, Commodity> selectCommodityList = new HashMap<Integer, Commodity>();
 	
 	private LongTermContractDetailView longTermContractDetailView;
 
@@ -64,24 +68,28 @@ public class AddLongTermContractCommodityWindow extends Window {
 	private void initUI() {
 
 		VerticalLayout mainLayout = new VerticalLayout();
+		mainLayout.setWidth("800px");
 		mainLayout.setSpacing(true);
 		mainLayout.setMargin(true);
 
 		HorizontalLayout serachLayout = new HorizontalLayout();
-		serachLayout.setWidth("100%");
 		mainLayout.addComponent(serachLayout);
 		
 		// 搜索框
 		TextField searchText = new TextField();
+		serachLayout.addComponent(searchText);
 		searchText.setInputPrompt("class/name/origin/manufactory");
-		searchText.setWidth("100%");
+		searchText.setWidth("300px");
 		searchText.addStyleName("erp-form-control");
+		
+		Label space = new Label("");
+		serachLayout.addComponent(space);
+		space.setWidth("20px");
+		
 		// 搜索按钮
 		Button searchButton = new Button(FontAwesome.SEARCH);
-		searchButton.addStyleName("erp-btn erp-primary");
-		
-		serachLayout.addComponent(searchText);
 		serachLayout.addComponent(searchButton);
+		searchButton.addStyleName("erp-btn erp-primary");
 
 		// ComboBox的值改变
 		searchText.addValueChangeListener(e -> {
@@ -105,31 +113,23 @@ public class AddLongTermContractCommodityWindow extends Window {
 		});
 
 		table = new Table();
+		table.setWidth("100%");
 		table.addStyleName("erp-table erp-table-striped");
 		table.setColumnHeader("select", " ");
 		table.setColumnHeader("id", StringConstants.Id);
-		table.setColumnHeader("shortName", StringConstants.COMMODITY_NAME_SHORT);
-		table.setColumnHeader("group", StringConstants.COMMODITY_GROUP);
-		table.setColumnHeader("cnName", StringConstants.COMMODITY_NAME_CN);
 		table.setColumnHeader("name", StringConstants.COMMODITY_NAME);
-		table.setColumnHeader("grade", StringConstants.COMMODITY_GRADE);
-		table.setColumnHeader("country", StringConstants.COMMODITY_COUNTRY);
-		table.setColumnHeader("manufactory", StringConstants.COMMODITY_MANUFACTORY);
+		table.setColumnHeader("quantity", StringConstants.QUANTITY);
 		
 		table.setPageLength(3);
 
 		table.addContainerProperty("select", CheckBox.class, null);
 		table.addContainerProperty("id", Label.class, null);
-		table.addContainerProperty("shortName", Label.class, null);
-		table.addContainerProperty("group", Label.class, null);
-		table.addContainerProperty("cnName", Label.class, null);
 		table.addContainerProperty("name", Label.class, null);
-		table.addContainerProperty("grade", Label.class, null);
-		table.addContainerProperty("country", Label.class, null);
-		table.addContainerProperty("manufactory", Label.class, null);
-
-		table.setVisibleColumns("select", "id", "shortName", "group", "cnName", "name", "grade",
-				"country", "manufactory");
+		table.addContainerProperty("quantity", BigDecimalField.class, null);
+		
+		table.setColumnWidth("name", 380);
+		
+		table.setVisibleColumns("select", "id", "name", "quantity");
 		
 		table.setWidth("100%");
 
@@ -140,17 +140,46 @@ public class AddLongTermContractCommodityWindow extends Window {
 
 		submit.addClickListener(e -> {
 			submit.setEnabled(false);
+			
+			for (Iterator<?> ids = table.getItemIds().iterator(); ids.hasNext();) {
+				int iid = (Integer) ids.next();
+				com.vaadin.data.Item item = table.getItem(iid);
+				CheckBox checkbox = (CheckBox) (item.getItemProperty("select").getValue());
+				BigDecimalField quantityTxt = (BigDecimalField) (item.getItemProperty("quantity").getValue());
+				
+				if(checkbox.isEnabled() && checkbox.getValue()){
+					try {
+						quantityTxt.validate();
+					} catch (InvalidValueException invalidValueException) {
+						NotificationUtil.show(invalidValueException.getMessage());
+						quantityTxt.setValidationVisible(true);
+						submit.setEnabled(true);
+						
+						return ;
+					}
+				}
+			}
 
-			for (Commodity commodity : selectCommodityList) {
-				if (commodity == null)
-					continue;
+			for (Iterator<?> ids = table.getItemIds().iterator(); ids.hasNext();) {
+				int iid = (Integer) ids.next();
+				com.vaadin.data.Item item = table.getItem(iid);
+				CheckBox checkbox = (CheckBox) (item.getItemProperty("select").getValue());
+				Label idTxt = (Label) (item.getItemProperty("id").getValue());
+				BigDecimalField quantityTxt = (BigDecimalField) (item.getItemProperty("quantity").getValue());
 				
-				LongTermContractCommodity longTermContractCommodity = new LongTermContractCommodity();
-				
-				longTermContractCommodity.setLongTermContract(longTermContract);
-				longTermContractCommodity.setCommodity(commodity);
-				
-				longTermContractCommodityService.save(longTermContractCommodity);
+				if(checkbox.isEnabled() && checkbox.getValue()){
+					int id = NumberUtils.parseInt(idTxt.getValue());
+					
+					if (selectCommodityList.containsKey(id)) {
+						LongTermContractCommodity longTermContractCommodity = new LongTermContractCommodity();
+						
+						longTermContractCommodity.setLongTermContract(longTermContract);
+						longTermContractCommodity.setCommodity(selectCommodityList.get(id));
+						longTermContractCommodity.setQuantity(NumberUtils.toBigDecimal(quantityTxt.getValue()));
+						
+						longTermContractCommodityService.save(longTermContractCommodity);
+					}
+				}
 			}
 			
 			longTermContractDetailView.refreshCommodity();
@@ -182,8 +211,6 @@ public class AddLongTermContractCommodityWindow extends Window {
 			return;
 		}
 		
-		DecimalFormat decimalFormat = new DecimalFormat("0.00");
-		
 		for (Commodity commodity : commodityList) {
 			if (commodity == null)
 				continue;
@@ -197,67 +224,41 @@ public class AddLongTermContractCommodityWindow extends Window {
 				select.setEnabled(false);
 			}
 			
-			select.addValueChangeListener(e -> {
-				if (select.getValue()) {
-					selectCommodityList.add(commodity);
-				} else {
-					selectCommodityList.remove(commodity);
-				}
-			});
-			
 			Label id = new Label(commodity.getId().toString());
-			
-			Label shortName = new Label();
-			Label group = new Label();
-			Label cnName = new Label();
 			Label name = new Label();
-			Label grade = new Label();
-			Label country = new Label();
-			Label manufactory = new Label();
 			
 			if (commodity.getName() != null)
 				name.setValue(commodity.getName());
 			
-			if (commodity.getGroup() != null && !StringUtils.isTrimEmpty(commodity.getGroup().getName()))
-				group.setValue(commodity.getGroup().getName());
-			else
-				group.setValue("");
+			BigDecimalField quantity = new BigDecimalField();
+			quantity.setRequiredError(commodity.getName() + "'s " + StringConstants.QUANTITY + " can not be null.");
 			
-			if (!StringUtils.isTrimEmpty(commodity.getShortName()))
-				shortName.setValue(commodity.getShortName());
-			else
-				shortName.setValue("");
-			
-			if (!StringUtils.isTrimEmpty(commodity.getCnName()))
-				cnName.setValue(commodity.getCnName());
-			else
-				cnName.setValue("");
+			select.addValueChangeListener(e -> {
+				if (select.getValue()) {
+					selectCommodityList.put(commodity.getId(), commodity);
+					quantity.setRequired(true);
+				} else {
+					selectCommodityList.remove(commodity.getId());
+					quantity.setRequired(false);
+				}
+			});
 
-			if (commodity.getCountry() != null && !StringUtils.isTrimEmpty(commodity.getCountry().getName()))
-				country.setValue(commodity.getCountry().getName());
-			else
-				country.setValue("");
-			
-			if (commodity.getManufactory()!= null && !StringUtils.isTrimEmpty(commodity.getManufactory().getCompanyName()))
-				manufactory.setValue(commodity.getManufactory().getCompanyName());
-			else
-				manufactory.setValue("");
-			
-			if (!StringUtils.isTrimEmpty(commodity.getGrade()))
-				grade.setValue(commodity.getGrade());
-			else
-				grade.setValue("");
+			quantity.addValueChangeListener(e -> {
+				try {
+					quantity.validate();
+					submit.setEnabled(true);
+				} catch (InvalidValueException invalidValueException) {
+					NotificationUtil.show(invalidValueException.getMessage());
+					quantity.setValidationVisible(true);
+					submit.setEnabled(false);
+				}
+			});
 
-			Object[] linesTypical = new Object[9];
+			Object[] linesTypical = new Object[4];
 			linesTypical[0] = select;
 			linesTypical[1] = id;
-			linesTypical[2] = shortName;
-			linesTypical[4] = group;
-			linesTypical[3] = cnName;
-			linesTypical[5] = name;
-			linesTypical[6] = grade;
-			linesTypical[7] = country;
-			linesTypical[8] = manufactory;
+			linesTypical[2] = name;
+			linesTypical[3] = quantity;
 			
 			table.addItem(linesTypical, new Integer(j));
 			j++;

@@ -1,5 +1,6 @@
 package com.bpt.entity.history;
 
+import java.math.BigDecimal;
 import java.util.Date;
 
 import javax.persistence.Column;
@@ -25,6 +26,8 @@ public class LongTermContractCommodityHistory implements BaseEntityHistory {
 	
 	@Column(name = "commodity_id")
 	private Integer commodityId;
+	
+	private BigDecimal quantity;
 	
 	@Column(name = "long_term_contract_commodity_id")
 	private Integer longTermContractCommodityId;
@@ -62,6 +65,14 @@ public class LongTermContractCommodityHistory implements BaseEntityHistory {
 
 	public void setCommodityId(Integer commodityId) {
 		this.commodityId = commodityId;
+	}
+
+	public BigDecimal getQuantity() {
+		return quantity;
+	}
+
+	public void setQuantity(BigDecimal quantity) {
+		this.quantity = quantity;
 	}
 
 	public Integer getLongTermContractCommodityId() {
@@ -111,6 +122,8 @@ public class LongTermContractCommodityHistory implements BaseEntityHistory {
 			this.longTermContractId = longTermContractCommodity.getLongTermContract().getId();
 		if (longTermContractCommodity.getCommodity() != null)
 			this.commodityId = longTermContractCommodity.getCommodity().getId();
+		if (longTermContractCommodity.getQuantity() != null)
+			this.quantity = longTermContractCommodity.getQuantity();
 		this.longTermContractCommodityId = longTermContractCommodity.getId();
 	}
 }
