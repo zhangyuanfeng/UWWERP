@@ -51,6 +51,7 @@ import com.bpt.ui.view.physical.Contract.Event.Laytime.LayTimeView;
 import com.bpt.ui.view.physical.Contract.Event.LoadingQuantity.LoadingQuantityView;
 import com.bpt.ui.view.physical.Contract.Event.VesselMovement.VesselMovementView;
 import com.bpt.ui.view.physical.Contract.Event.VesselNomination.VesselNominationView;
+import com.bpt.ui.view.physical.Contract.Event.dischargePortNor.DischargePortNorCard;
 import com.bpt.ui.view.physical.Contract.Event.disportDeclaration.DisportDeclarationEventView;
 import com.bpt.ui.view.physical.Contract.Event.transfer.TransferCard;
 import com.bpt.ui.view.physical.Contract.MainDetail.template.ContractExcelTemplate;
@@ -104,6 +105,7 @@ public class AddContractEventWindow extends Window {
 	private BeanItemContainer<Contractresource> resourceValueContainer;
 	private VerticalLayout cardLayout;
 	private TransferCard transferCard;
+	private DischargePortNorCard dischargePortNorCard;
 	
 	private Button submit;
 	// 上传
@@ -438,6 +440,11 @@ public class AddContractEventWindow extends Window {
 				}
 			
 				if (eventType.getId().intValue() == ItemEnum.getInstance().CONTRACT_EVENT_INTERNAL_TRANSFER.getId()) {
+					resourceLabel.setVisible(false);
+					resourceValue.setVisible(false);
+					
+					cardLayout.setVisible(true);
+				} else if (eventType.getId().intValue() == ItemEnum.getInstance().CONTRACT_EVENT_DISCHARGE_NOR.getId()) {
 					resourceLabel.setVisible(false);
 					resourceValue.setVisible(false);
 					
@@ -857,10 +864,16 @@ public class AddContractEventWindow extends Window {
 				Item item = ItemEnum.getInstance().CONTRACT_EVENT_INTERNAL_TRANSFER.getItem();
 				CommodityValueContainer.removeItem(item);
 			}
+			
+			// ERP-236
+			CommodityValueContainer.addItem(ItemEnum.getInstance().CONTRACT_EVENT_DISCHARGE_NOR.getItem());
 		
 			transferCard = context.getBean(TransferCard.class);
 			cardLayout.addComponent(transferCard);
 			transferCard.init(contract);
+			
+			dischargePortNorCard = context.getBean(DischargePortNorCard.class);
+			dischargePortNorCard.initNewEvent();
 		}
 	}
 
