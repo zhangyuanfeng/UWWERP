@@ -95,6 +95,8 @@ public class DischargePortNorCard extends CustomComponent {
 		Label portLabel = new Label(StringConstants.PORT_NAME);
 		portLabel.addStyleName("erp-form-label");
 		portValue = new ComboBox();
+		portValue.setRequired(true);
+		portValue.setRequiredError(StringConstants.PORT_NAME + " can not be null.");
 		portValue.addStyleName("erp-form-control");
 		portValue.setContainerDataSource(portContainer);
 		portValue.setImmediate(true);
@@ -137,10 +139,12 @@ public class DischargePortNorCard extends CustomComponent {
 	
 	public boolean checkSubmit() {
 		try {
+			portValue.validate();
 			movementTimeValue.validate();
 		} catch (InvalidValueException invalidValueException) {
 			NotificationUtil.show(invalidValueException.getMessage());
 			
+			portValue.setValidationVisible(true);
 			movementTimeValue.setValidationVisible(true);
 			
 			return false;

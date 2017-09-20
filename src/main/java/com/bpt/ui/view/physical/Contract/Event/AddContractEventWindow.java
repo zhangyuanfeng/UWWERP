@@ -105,6 +105,7 @@ public class AddContractEventWindow extends Window {
 	private BeanItemContainer<Contractresource> resourceValueContainer;
 	private VerticalLayout cardLayout;
 	private TransferCard transferCard;
+	private VesselMovementEventCard vesselMovementCard;
 	private DischargePortNorCard dischargePortNorCard;
 	
 	private Button submit;
@@ -160,7 +161,6 @@ public class AddContractEventWindow extends Window {
 		blDDMappingService = context.getBean(BLDDMappingService.class);
 		blMappingService = context.getBean(BLMappingService.class);
 		disportDeclarationService = context.getBean(DisportDeclarationService.class);
-		
 	
 		VerticalLayout mainLayout = new VerticalLayout();
 		mainLayout.setWidth("100%");
@@ -434,26 +434,35 @@ public class AddContractEventWindow extends Window {
 					EventDateValue.setValue(new Date());
 				}
 
-				if (eventType.getId().intValue() == ItemConstants.ITEM_DISPORT_DECLARATION) {
-					submit.setCaption("Next");
-					return;
-				}
+				Set<Integer> set = new HashSet<>();
+				set.add(ItemEnum.getInstance().CONTRACT_EVENT_NOMINATION.getId());
+				set.add(ItemEnum.getInstance().CONTRACT_EVENT_LOAD_QUANTITY.getId());
+				set.add(ItemEnum.getInstance().CONTRACT_EVENT_LOAD_QUALITY.getId());
+				set.add(ItemEnum.getInstance().CONTRACT_EVENT_DISPORT_DECLARATION.getId());
+				
+				resourceLabel.setVisible(true);
+				resourceValue.setVisible(true);
+				
+				cardLayout.setVisible(false);
+				cardLayout.removeAllComponents();
 			
 				if (eventType.getId().intValue() == ItemEnum.getInstance().CONTRACT_EVENT_INTERNAL_TRANSFER.getId()) {
 					resourceLabel.setVisible(false);
 					resourceValue.setVisible(false);
 					
 					cardLayout.setVisible(true);
+					cardLayout.addComponent(transferCard);
 				} else if (eventType.getId().intValue() == ItemEnum.getInstance().CONTRACT_EVENT_DISCHARGE_NOR.getId()) {
-					resourceLabel.setVisible(false);
-					resourceValue.setVisible(false);
-					
 					cardLayout.setVisible(true);
-				} else {
-					resourceLabel.setVisible(true);
-					resourceValue.setVisible(true);
-					
-					cardLayout.setVisible(false);
+					cardLayout.addComponent(dischargePortNorCard);
+				} else if (set.contains(eventType.getId().intValue()) && vesselMovementCard != null) {
+					cardLayout.setVisible(true);
+					cardLayout.addComponent(vesselMovementCard);
+				}
+				
+				if (eventType.getId().intValue() == ItemConstants.ITEM_DISPORT_DECLARATION) {
+					submit.setCaption("Next");
+					return;
 				}
 			}
 
@@ -501,7 +510,9 @@ public class AddContractEventWindow extends Window {
 		});
 		
 		submit.addClickListener(e -> {
-
+			// 禁用
+			submit.setEnabled(false);
+			
 			// 验证
 			if (eventTypeValue.getValue() == null) {
 				NotificationUtil.error("Event Type can not be null!");
@@ -514,19 +525,25 @@ public class AddContractEventWindow extends Window {
 				return;
 			}
 
-			// 禁用
-			submit.setEnabled(false);
-
 			contractShipmentEvents.clear();
+			
+			/*
+			 * ERP-229
+			 * 船动态在 VESSEL NOMINTION\ load quantity\ load quality\ Disport declaration中分别加入Vsl movement 的字段，设为必填项。
+			 */
+			Set<Integer> movementSet = new HashSet<>();
+			movementSet.add(ItemEnum.getInstance().CONTRACT_EVENT_NOMINATION.getId());
+			movementSet.add(ItemEnum.getInstance().CONTRACT_EVENT_LOAD_QUANTITY.getId());
+			movementSet.add(ItemEnum.getInstance().CONTRACT_EVENT_LOAD_QUALITY.getId());
+			movementSet.add(ItemEnum.getInstance().CONTRACT_EVENT_DISPORT_DECLARATION.getId());
+			
+			// 类型
+			Item eventType = (Item) eventTypeValue.getValue();
 
 			// 如果为空，表示新增
 			if (contractShipmentEvent == null) {
-				
-				// 选择时间
-				Item item = (Item) eventTypeValue.getValue();
-				
 				// 状态：Confirmed，Signed，Delivered 内部转让事件
-				if (item.getId() == ItemEnum.getInstance().CONTRACT_EVENT_INTERNAL_TRANSFER.getId()) {
+				if (eventType.getId() == ItemEnum.getInstance().CONTRACT_EVENT_INTERNAL_TRANSFER.getId()) {
 					if (!transferCard.checkSubmit()) {
 						submit.setEnabled(true);
 						return ;
@@ -579,15 +596,10 @@ public class AddContractEventWindow extends Window {
 				}
 
 				// 特殊Event type同资源下允许存在一条
-				Item eventType = (Item) eventTypeValue.getValue();
 				String eventName = eventNameValue.getValue();
 				for (Contractresource contractresource : contractresources) {
-					// Loading Quantity、Vessel、Nomination、Disport 、Declaration
-					switch ((int) eventType.getId()) {
-					case ItemConstants.LOADING_QUANTITY:
-					case ItemConstants.ITEM_VESSEL_NOMINATION:
-					case ItemConstants.ITEM_LOADING_QUALITY:
-					case ItemConstants.ITEM_DISPORT_DECLARATION:
+					// Vessel Nomination\ load quantity\ load quality\ Disport declaration
+					if (movementSet.contains(eventType.getId())) {
 						List<ContractShipmentEvent> list = contractShipmentEventService
 								.findByContractresourceAndEventId(contractresource, eventType);
 						if (list.size() > 0) {
@@ -595,8 +607,11 @@ public class AddContractEventWindow extends Window {
 							submit.setEnabled(true);
 							return;
 						}
-						break;
-					case ItemConstants.ITEM_ACTUAL_RESULTS:
+						if (!vesselMovementCard.checkSubmit()) {
+							submit.setEnabled(true);
+							return;
+						}
+					} else if (eventType.getId().intValue() == ItemEnum.getInstance().CONTRACT_EVENT_ACTUAL_RESULTS.getId()) {
 						List<ContractShipmentEvent> actualList = contractShipmentEventService
 								.findByContractresourceAndEventId(contractresource, eventType);
 						for (ContractShipmentEvent actualEvent : actualList) {
@@ -607,14 +622,15 @@ public class AddContractEventWindow extends Window {
 								return;
 							}
 						}
-						break;
-					default:
-						break;
+					} else if (eventType.getId().intValue() == ItemEnum.getInstance().CONTRACT_EVENT_DISCHARGE_NOR.getId()) {
+						if (!dischargePortNorCard.checkSubmit()) {
+							submit.setEnabled(true);
+							return;
+						}
 					}
-
-					switch ((int) eventType.getId()) {
-					case ItemConstants.LOADING_QUANTITY:
-						// 装港事件，如果是出口（卖盘），必须确保相应的买盘资源存在，并且买盘资源存在提单
+					
+					// 装港事件，如果是出口（卖盘），必须确保相应的买盘资源存在，并且买盘资源存在提单
+					if (eventType.getId().intValue() == ItemEnum.getInstance().CONTRACT_EVENT_LOAD_QUANTITY.getId()) {
 						if (contractresource.getContract().getRoleId().getId().equals(ItemConstants.ITEM_ROLE_SELLER)) {
 							Contractresource buyRes = contractresource.getCounterpartyResource();
 							if (buyRes == null) {
@@ -630,9 +646,6 @@ public class AddContractEventWindow extends Window {
 								return;
 							}
 						}
-						break;
-					default:
-						break;
 					}
 				}
 				
@@ -641,12 +654,12 @@ public class AddContractEventWindow extends Window {
 				 * contract 和 resource 使用 进口合同和资源 的 信息
 				 */
 				for (Contractresource contractresource : contractresources) {
-					if (item.getId().intValue() != ItemEnum.getInstance().CONTRACT_EVENT_LAYTIME.getId()) {
+					if (eventType.getId().intValue() != ItemEnum.getInstance().CONTRACT_EVENT_LAYTIME.getId()) {
 						ContractShipmentEvent contractShipmentEvent = new ContractShipmentEvent();
 						
 						if (contractresource.getContract().getRoleId().getId() == ItemConstants.ITEM_ROLE_SELLER
-								&& (item.getId() == ItemConstants.ITEM_VESSEL_NOMINATION
-										|| item.getId() == ItemConstants.ITEM_VESSEL_MOVEMENT)) {
+								&& (eventType.getId() == ItemConstants.ITEM_VESSEL_NOMINATION
+										|| eventType.getId() == ItemConstants.ITEM_VESSEL_MOVEMENT)) {
 							// 使用 进口合同
 							contractShipmentEvent.setContract(contractresource.getCounterpartyResource().getContract());
 							// 使用 进口资源
@@ -683,6 +696,17 @@ public class AddContractEventWindow extends Window {
 						}
 
 						contractShipmentEvents.add(contractShipmentEvent);
+						
+						// ERP-229
+						if (movementSet.contains(eventType.getId())) {
+							vesselMovementCard.submit(contractShipmentEvent);
+						}
+						
+						// ERP-236
+						if (eventType.getId().intValue() == ItemEnum.getInstance().CONTRACT_EVENT_DISCHARGE_NOR.getId()) {
+							dischargePortNorCard.submit(contractShipmentEvent);
+						}
+
 					} else {
 						List<DisportDeclaration> ddports;
 						if (contractresource.getContract().getRoleId().getId() == ItemConstants.ITEM_ROLE_BUYER) {
@@ -719,8 +743,7 @@ public class AddContractEventWindow extends Window {
 				// 同一资源项下不能有相同Event Name的 Actual Results Event
 				// 选择的资源
 				Contractresource selectRes = (Contractresource) resourceValue.getValue();
-				// 类型
-				Item eventType = (Item) eventTypeValue.getValue();
+				
 				if (eventType.getId().equals(ItemConstants.ITEM_ACTUAL_RESULTS)) {
 
 					// 事件的名称
@@ -768,6 +791,11 @@ public class AddContractEventWindow extends Window {
 
 				if (eventType.getId().intValue() != ItemConstants.ITEM_DISPORT_DECLARATION) {
 					contractShipmentEventService.save(contractShipmentEvent, contractEventFileList);
+				}
+				
+				// ERP-229
+				if (movementSet.contains(eventType.getId())) {
+					vesselMovementCard.submit(contractShipmentEvent);
 				}
 
 				contractShipmentEvents.add(contractShipmentEvent);
@@ -869,8 +897,10 @@ public class AddContractEventWindow extends Window {
 			CommodityValueContainer.addItem(ItemEnum.getInstance().CONTRACT_EVENT_DISCHARGE_NOR.getItem());
 		
 			transferCard = context.getBean(TransferCard.class);
-			cardLayout.addComponent(transferCard);
 			transferCard.init(contract);
+			
+			vesselMovementCard = context.getBean(VesselMovementEventCard.class);
+			vesselMovementCard.initNewEvent();
 			
 			dischargePortNorCard = context.getBean(DischargePortNorCard.class);
 			dischargePortNorCard.initNewEvent();
