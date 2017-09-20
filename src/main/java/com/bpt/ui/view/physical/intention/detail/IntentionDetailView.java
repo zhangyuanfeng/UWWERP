@@ -329,17 +329,30 @@ public class IntentionDetailView extends CustomComponent {
 		});
 
 		deleteBtn.addClickListener(e -> {
-			ProcessDefinition processDefintition = repositoryService.createProcessDefinitionQuery()
-					.processDefinitionKey("IntentionConfirm").latestVersion().singleResult();
-
-			Map<String, String> variables = new HashMap<String, String>();
-			variables.put("costCenter", "R");
-			variables.put("eventType", "Contract");
-			variables.put("eventAction", "Cancel");
-			variables.put("eventId", new Integer(contract.getId()).toString());
-
-			formService.submitStartFormData(processDefintition.getId(), variables);
 			
+			List<Task> taskList = taskService.createTaskQuery().processVariableValueEquals("eventType", "Contract")
+					.processDefinitionKey("IntentionConfirm")
+					.processVariableValueEquals("eventId", new Integer(contract.getId()).toString()).list();
+			for (Task task : taskList) {
+				Map<String, String> processInsteanceVariables = new HashMap<>();
+				processInsteanceVariables.put("RejectedAction", "Cancel");
+				taskService.setVariables(task.getId(), processInsteanceVariables);
+				taskService.setAssignee(task.getId(), getCurrentUser().getUserid());
+				taskService.complete(task.getId());
+			}
+			
+				if (taskList.size() == 0) {
+				ProcessDefinition processDefintition = repositoryService.createProcessDefinitionQuery()
+						.processDefinitionKey("IntentionConfirm").latestVersion().singleResult();
+	
+				Map<String, String> variables = new HashMap<String, String>();
+				variables.put("costCenter", "R");
+				variables.put("eventType", "Contract");
+				variables.put("eventAction", "Cancel");
+				variables.put("eventId", new Integer(contract.getId()).toString());
+	
+				formService.submitStartFormData(processDefintition.getId(), variables);
+			}
 			List<Contractresource> resourceList = contractresourceService.findByContract(contract);
 			for(Contractresource resource:resourceList){
 				updateCounterPartyResource(resource);
@@ -418,7 +431,7 @@ public class IntentionDetailView extends CustomComponent {
 		generateBtn = new Button(StringConstants.Generate_Contract);
 		generateBtn.addStyleName("erp-btn erp-dark");
 
-		deleteBtn = new ConfirmButton(StringConstants.DELETE, StringConstants.CONFIRM_DELETE);
+		deleteBtn = new ConfirmButton(StringConstants.Cancel, StringConstants.CONFIRM_CANCEL);
 		deleteBtn.addStyleName("erp-btn erp-primary");
 
 		cancelPost = new ConfirmButton(StringConstants.Cancel_Post, StringConstants.CONFIRM_CANCEL);
@@ -611,10 +624,11 @@ public class IntentionDetailView extends CustomComponent {
 				&& contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_IntentionConfirm) {
 			infoPanel.addHeaderBtns(revokeBtn);
 			infoPanel.addHeaderBtns(generateBtn);
+			infoPanel.addHeaderBtns(deleteBtn);
 		} else if (contract.getStatusId() != null
 				&& (contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_IntentionDraft
 						|| contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_IntentionRejected)) {
-
+			infoPanel.addHeaderBtns(deleteBtn);
 			infoPanel.addHeaderBtns(editBtn);
 			infoPanel.addHeaderBtns(postBtn);
 			infoPanel.addFooterCompents(commAdd, "left");

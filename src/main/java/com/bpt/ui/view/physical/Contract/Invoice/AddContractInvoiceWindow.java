@@ -666,7 +666,7 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 					contractInvoice.setInvoiceStatusId(invoiceStatus);
 					contractInvoice = contractInvoiceService.save(contractInvoice);
 				} else {
-
+					contractInvoice = contractInvoiceService.save(contractInvoice);
 					ContractInvoiceDetail contractInvoiceDetail = contractInvoiceDetails.get(0);
 					ContractCost contractCost = contractInvoiceDetail.getContractCost();
 					ProcessDefinition processDefintition;

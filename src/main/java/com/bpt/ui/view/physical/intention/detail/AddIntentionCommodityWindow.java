@@ -349,7 +349,7 @@ public class AddIntentionCommodityWindow extends Window {
 		PriceShortFormValue.setRequired(true);
 		PriceShortFormValue.setRequiredError("Price Short Form can not be null.");
 		PriceShortFormValue.addValidator(
-				new StringLengthValidator("The Price Short Form must be 0-250 characters.", 0, 250, true));
+				new StringLengthValidator("The Price Short Form must be 0-500 characters.", 0, 500, true));
 		gridLayout.addComponent(PriceShortFormValue, 1, 5, 3, 5);
 
 		// ******************** Line 6 ****************
