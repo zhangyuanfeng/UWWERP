@@ -264,6 +264,7 @@ public class BLParameter extends CustomComponent {
 		textField.setWidth("100px");
 		if (resourceComponent.getValue() != null) {
 			textField.setValue(resourceComponent.getValue().toString());
+			checkTypicalValue(textField, resourceComponent);
 		}
 
 		//
@@ -293,6 +294,8 @@ public class BLParameter extends CustomComponent {
 
 			// 最后再计算差额
 			updateVariance();
+
+			checkTypicalValue(textField, resourceComponent);
 		});
 		// 提单干吨、湿吨汇总处理，以装港指标来处理
 		if (itemProperty.contains("|Load|")) {
@@ -316,21 +319,40 @@ public class BLParameter extends CustomComponent {
 	}
 
 	private void checkTypicalValue(TextField textField, ResourceComponent resourceComponent) {
+		// 移除错误样式，初始化操作哦
+		textField.removeStyleName("erp-txt-red");
 
 		String valueStr = textField.getValue().trim();
 		if (valueStr.isEmpty()) {
-			// 样式为正常
 			return;
 		}
 		BigDecimal value = new BigDecimal(valueStr);
 
+		// 对于典型值，如果为空或者为0，无需比较处理
 		PriceIndex priceIndex = resourceComponent.getPriceComponent();
 		CommodityTypicalValue typicalValue = typicalValueMap.get(priceIndex);
-		if (value.compareTo(new BigDecimal(typicalValue.getMaxValue())) == 0) {
-			//正常
-		}else{
-			//无常
+		if (typicalValue == null) {
+			return;
 		}
+
+		if (typicalValue.getMaxValue() != null && !typicalValue.getMaxValue().trim().isEmpty()) {
+			BigDecimal maxValue = new BigDecimal(typicalValue.getMaxValue().trim());
+			if (maxValue.compareTo(new BigDecimal("0")) != 0 && value.compareTo(maxValue) > 0) {
+				// 添加红色
+				textField.addStyleName("erp-txt-red");
+				return;
+			}
+		}
+
+		if (typicalValue.getMinValue() != null && !typicalValue.getMinValue().trim().isEmpty()) {
+			BigDecimal minValue = new BigDecimal(typicalValue.getMinValue().trim());
+			if (minValue.compareTo(new BigDecimal("0")) != 0 && value.compareTo(minValue) < 0) {
+				// 添加红色
+				textField.addStyleName("erp-txt-red");
+				return;
+			}
+		}
+
 	}
 
 	private TextField buildTextField(BigDecimal value) {
