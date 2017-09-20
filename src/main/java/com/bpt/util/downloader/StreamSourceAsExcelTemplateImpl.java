@@ -148,10 +148,9 @@ public class StreamSourceAsExcelTemplateImpl implements StreamSourceAsExcelTempl
 					while (matcherStrat.find()) {
 						if (count == 0) {
 							String iteratorName = matcherStrat.group().split("#")[2];
-							
-							List<Map<String, String>> iteratorList = (List<Map<String, String>>) map.get(iteratorName);
+							Object iteratorList = map.get(iteratorName);
 							if (!ObjectUtils.isEmpty(iteratorList)) {
-								value = replaceIterator(book, sheet, r, lastRowNum, c, iteratorName, iteratorList);
+								value = replaceIterator(book, sheet, r, lastRowNum, c, iteratorName, (List<Map<String, String>>) iteratorList);
 								cell.setCellValue(value);
 							}
 							
