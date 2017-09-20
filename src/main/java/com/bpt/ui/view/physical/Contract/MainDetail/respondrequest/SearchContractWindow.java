@@ -26,12 +26,14 @@ import com.bpt.ui.view.physical.intention.queryrespond.OfferRespond;
 import com.constant.ItemConstants;
 import com.constant.StringConstants;
 import com.vaadin.data.util.BeanItemContainer;
+import com.vaadin.shared.ui.datefield.Resolution;
 import com.vaadin.ui.Alignment;
 import com.vaadin.ui.Button;
 import com.vaadin.ui.ComboBox;
 import com.vaadin.ui.DateField;
 import com.vaadin.ui.GridLayout;
 import com.vaadin.ui.HorizontalLayout;
+import com.vaadin.ui.InlineDateField;
 import com.vaadin.ui.Label;
 import com.vaadin.ui.Panel;
 import com.vaadin.ui.TextField;
@@ -59,6 +61,7 @@ public class SearchContractWindow extends Window {
 	private DateField endLaycanValue;
 	private DateField startOfferDateValue;
 	private DateField endOfferDateValue;
+	private DateField monthDateField;
 
 	private Button ensurebtn;
 	private BeanItemContainer<User> userContainer;
@@ -106,11 +109,13 @@ public class SearchContractWindow extends Window {
 		ensurebtn = new Button(StringConstants.SUBMIT);
 		ensurebtn.addStyleName("erp-btn erp-primary");
 		mainLayout.addComponent(ensurebtn);
-		mainLayout.setComponentAlignment(ensurebtn, Alignment.MIDDLE_CENTER);
+		mainLayout.setComponentAlignment(ensurebtn, Alignment.BOTTOM_CENTER);
 
 	}
 
 	public void initEvent() {
+		// 取出日期控件的时间，进行格式化后进入查询
+		//monthDateField.addValueChangeListener(listener);
 		ensurebtn.addClickListener(e -> {
 			// 合同号
 			if (!contractRefValue.getValue().equals("")) {
@@ -162,18 +167,18 @@ public class SearchContractWindow extends Window {
 				contractRespond.setTeamName(companyTeam.getName());
 			} else
 				contractRespond.setTeamName(null);
-			
+
 			// 合同角色
 			if (contractRoleValue.getValue() != null) {
 				Item item = (Item) contractRoleValue.getValue();
 				contractRespond.setRoleName(item.getName());
 			} else
 
-			// 装期时间from
-			if (startLaycanValue.getValue() != null)
-				contractRespond.setLaycanFromDate(startLaycanValue.getValue());
-			else
-				contractRespond.setLaycanFromDate(null);
+				// 装期时间from
+				if (startLaycanValue.getValue() != null)
+					contractRespond.setLaycanFromDate(startLaycanValue.getValue());
+				else
+					contractRespond.setLaycanFromDate(null);
 			// 装期时间to
 			if (endLaycanValue.getValue() != null)
 				contractRespond.setLaycanToDate(endLaycanValue.getValue());
@@ -269,7 +274,7 @@ public class SearchContractWindow extends Window {
 	}
 
 	public GridLayout buildGrid() {
-		GridLayout grid = new GridLayout(4, 7);
+		GridLayout grid = new GridLayout(4, 8);
 		grid.setWidth("100%");
 		grid.addStyleName("erp-form");
 		grid.setSpacing(true);
@@ -427,6 +432,15 @@ public class SearchContractWindow extends Window {
 		endLaycanValue.addStyleName("erp-form-control");
 		laycanLayout.addComponent(endLaycanValue);
 		grid.addComponent(laycanLayout, 1, 6, 3, 6);
+
+		// 日期月份筛选
+		Label monthLab = new Label("month");
+		monthDateField = new DateField();
+		monthDateField.setWidth("185px");
+		monthDateField.setResolution(Resolution.MONTH);
+		grid.addComponent(monthLab,0, 7);
+		grid.addComponent(monthDateField, 1, 7, 3, 7);
+		
 		return grid;
 	}
 
