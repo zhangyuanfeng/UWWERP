@@ -47,6 +47,9 @@ public class ConfirmPaymentResponse {
 
 	// 付款单位
 	private String paymentParty;
+	
+	// 合同号
+	private String contractNo;
 
 	public Integer getPaymentId() {
 		return paymentId;
@@ -166,6 +169,14 @@ public class ConfirmPaymentResponse {
 
 	public void setPaymentParty(String paymentParty) {
 		this.paymentParty = paymentParty;
+	}
+
+	public String getContractNo() {
+		return contractNo;
+	}
+
+	public void setContractNo(String contractNo) {
+		this.contractNo = contractNo;
 	}
 
 }

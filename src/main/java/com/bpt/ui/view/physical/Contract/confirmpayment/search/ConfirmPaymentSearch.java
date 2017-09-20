@@ -2,9 +2,7 @@ package com.bpt.ui.view.physical.Contract.confirmpayment.search;
 
 import java.text.SimpleDateFormat;
 import java.util.List;
-
 import javax.annotation.PostConstruct;
-
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 import org.springframework.context.annotation.Scope;
@@ -25,7 +23,6 @@ import com.vaadin.ui.Button;
 import com.vaadin.ui.CustomComponent;
 import com.vaadin.ui.CustomTable;
 import com.vaadin.ui.CustomTable.ColumnGenerator;
-import com.vaadin.ui.CustomTable.RowHeaderMode;
 import com.vaadin.ui.HorizontalLayout;
 import com.vaadin.ui.Label;
 import com.vaadin.ui.UI;
@@ -139,6 +136,8 @@ public class ConfirmPaymentSearch extends CustomComponent {
 
 		// 控制标题
 		table.setColumnHeader("paymentRef", StringConstants.Payment_Ref);
+		table.setColumnHeader("contractNo", StringConstants.CONTRACT_REF);
+		
 		table.setColumnHeader("counterParty", StringConstants.COUNTER_PARTY);
 		table.setColumnHeader("paymentTerm", StringConstants.Payment_Terms);
 		table.setColumnHeader("invoiceType", StringConstants.Invoice_Type);
@@ -155,7 +154,7 @@ public class ConfirmPaymentSearch extends CustomComponent {
 		table.setColumnHeader("action", StringConstants.ACTION);
 
 		// 控制排序和字段
-		table.setVisibleColumns("paymentRef", "counterParty", "paymentTerm", "amount", "currency", "paymentRole",
+		table.setVisibleColumns("paymentRef","contractNo", "counterParty", "paymentTerm", "amount", "currency", "paymentRole",
 				"bank", "accountNo", "resourceRef", "paymentParty", "paymentDate", "creatDate", "creatBy", "action");
 
 		return table;
