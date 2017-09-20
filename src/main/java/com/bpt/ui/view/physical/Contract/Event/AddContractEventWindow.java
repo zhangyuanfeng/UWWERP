@@ -460,7 +460,6 @@ public class AddContractEventWindow extends Window {
 					cardLayout.addComponent(transferCard);
 				} else if (movementSet.contains(eventType.getId().intValue()) && vesselMovementCard != null) {
 					dateLayout.setVisible(false);
-					
 					cardLayout.setVisible(true);
 					cardLayout.addComponent(vesselMovementCard);
 				} else if (eventType.getId().intValue() == ItemEnum.getInstance().CONTRACT_EVENT_DISCHARGE_NOR.getId()
