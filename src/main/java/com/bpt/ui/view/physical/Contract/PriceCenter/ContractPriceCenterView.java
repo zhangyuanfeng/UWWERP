@@ -21,6 +21,7 @@ import org.springframework.util.ObjectUtils;
 
 import com.bpt.entity.BLDDMapping;
 import com.bpt.entity.Contract;
+import com.bpt.entity.ContractCost;
 import com.bpt.entity.ContractResourcePrice;
 import com.bpt.entity.ContractResourcePriceForcast;
 import com.bpt.entity.ContractShipmentEvent;
@@ -35,6 +36,7 @@ import com.bpt.entity.User;
 import com.bpt.service.BLDDMappingService;
 import com.bpt.service.BLMappingService;
 import com.bpt.service.BLResourceMappingService;
+import com.bpt.service.ContractCostService;
 import com.bpt.service.ContractPaymentDetailService;
 import com.bpt.service.ContractShipmentEventService;
 import com.bpt.service.ContractresourcePriceForecastService;
@@ -52,6 +54,7 @@ import com.bpt.util.NumberUtils;
 import com.bpt.util.StringUtils;
 import com.bpt.util.calculate.ExpressionCalculateService;
 import com.constant.ItemConstants;
+import com.constant.ItemEnum;
 import com.constant.StringConstants;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.server.VaadinSession;
@@ -79,6 +82,8 @@ public class ContractPriceCenterView extends CustomComponent {
 	private Contract contract;
 	@Autowired
 	private ContractresourceService contractresourceService;
+	@Autowired
+	private ContractCostService contractCostService;
 	@Autowired
 	private ContractShipmentEventService contractShipmentEventService;
 	@Autowired
@@ -198,9 +203,7 @@ public class ContractPriceCenterView extends CustomComponent {
 		}
 
 		BigDecimal settleAmount = contractPaymentDetailService.findSettleAmountByContract(contract);
-
-		BigDecimal trAmount = contractPaymentDetailService.findTotalTRAmountByContract(contract);
-		BigDecimal lcValueBalance = lcMaxAmount.subtract(trAmount == null ? new BigDecimal("0") : trAmount);
+		BigDecimal lcValueBalance = lcMaxAmount.subtract(settleAmount == null ? new BigDecimal("0") : settleAmount);
 
 		DecimalFormat decimalFormat = new DecimalFormat("#,##0.00");
 
@@ -351,6 +354,17 @@ public class ContractPriceCenterView extends CustomComponent {
 				Label finalpriceValue = new Label(currency + " 0.00" + priceUint);
 				Label finaltotalValue = new Label(currency + " 0.00");
 
+				List<ContractCost> costList = 
+						contractCostService.findByContractresourceAndBlAndCostType(resourceItem,bl,ItemEnum.getInstance().COST_TYPE_FINAL.getItem());
+				for(ContractCost finalcost:costList){
+					if(finalcost.getStatus().getId() != ItemEnum.getInstance().COST_STATUS_CANCEL.getId()){
+						finaltotalValue.setValue(resourceItem.getCurrency().getName() + " " + decimalFormat.format(finalcost.getAmount()));
+						finalpriceValue.setValue(resourceItem.getCurrency().getName() + " " + decimalFormat.format(finalcost.getUnit_price()) + "/"
+								+ resourceItem.getPriceUint().getName());
+						break;
+					}
+				}
+				
 				if (later) {
 					finalpriceValue.setValue(MTDpriceValue.getValue());
 					finaltotalValue.setValue(MTDtotalValue.getValue());
@@ -358,7 +372,7 @@ public class ContractPriceCenterView extends CustomComponent {
 
 				linesTypical[6] = finalpriceValue;
 				linesTypical[7] = finaltotalValue;
-
+ 
 				forecasPriceTable.addItem(linesTypical, new Integer(blindex));
 				blindex++;
 

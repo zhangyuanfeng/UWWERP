@@ -101,16 +101,16 @@ public class DerivativeBalanceService {
 		for(DerivativeFutureGroupBalance futureBalance:futureBalanceList){
 			DerivativeFutureGroupBalance lastFutureBalance = 
 					derivativeFutureGroupBalanceRepository.findLastTradeDateByAccountAndFutureGroup(futureBalance.getAccount().getId(), futureBalance.getFutureGroup().getId());
-											
+			
 			List<DerivativeProduct> productList = 
 				derivativeProductRepository.findByFutureGroup(futureBalance.getFutureGroup().getId());
-			
+			logger.debug("ProductGroup:"+futureBalance.getFutureGroup().getId()+" LastBalance "+sdfDate.format(lastFutureBalance.getTradeDate()));
 			BigDecimal todayPorfit = new BigDecimal("0");
 
 			for(DerivativeProduct product:productList){
 				List<DerivativeTransaction> transactionList;
 				DerivativePosition newPos = new DerivativePosition();
-				
+				logger.debug("product:"+product.getId());
 				newPos.setAccount(futureBalance.getAccount());
 				newPos.setProduct(product);
 				newPos.setTradeDate(futureBalance.getTradeDate());
@@ -142,7 +142,7 @@ public class DerivativeBalanceService {
 					}
 					transactionList = derivativeTransactionRepository.findByAccountAndProductAndEndTradeDate(futureBalance.getAccount(), product , currentEnd);
 				}
-				
+				logger.debug("LastLot:"+startLot);
 				BigDecimal realAmount = new BigDecimal("0");
 				BigDecimal positionAmount = new BigDecimal("0");
 				BigDecimal unrealAmount = new BigDecimal("0");
@@ -164,9 +164,10 @@ public class DerivativeBalanceService {
 					BigDecimal lastCloseAmnount = lastprice.getClosePrice().multiply(new BigDecimal(startLot)).multiply(new BigDecimal(product.getLotVolume()));
 					unrealAmount = todayCloseAmount.subtract(lastCloseAmnount);
 				}
-				newPos.setLot(newPos.getLot()+positionAmount.intValue());
-				if(newPos.getLot() != 0)
+				logger.debug("TodayLot:"+positionAmount.intValue());		
+				if(newPos.getLot() != 0){
 					derivativePositionRepository.save(newPos);
+				}
 				todayPorfit = todayPorfit.add(realAmount.add(unrealAmount));
 			}
 			

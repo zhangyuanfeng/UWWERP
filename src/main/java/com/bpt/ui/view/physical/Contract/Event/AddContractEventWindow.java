@@ -465,7 +465,6 @@ public class AddContractEventWindow extends Window {
 				} else if (eventType.getId().intValue() == ItemEnum.getInstance().CONTRACT_EVENT_DISCHARGE_NOR.getId()
 						&& dischargePortNorCard != null) {
 					dateLayout.setVisible(false);
-					
 					cardLayout.setVisible(true);
 					cardLayout.addComponent(dischargePortNorCard);
 				}
