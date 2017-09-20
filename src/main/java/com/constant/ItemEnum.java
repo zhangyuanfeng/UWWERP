@@ -9,6 +9,9 @@ import com.bpt.service.ItemService;
 
 public class ItemEnum {
 
+	//Email Receiver
+	public Content EMAIL_RECEIVER_DEFAULT_RECEIVER = new Content("Default Receiver", "Email Receiver");
+	
 	// Attachment Status
 	public Content ATTACHMENT_STATUS_VALID = new Content("Valid", "Attachment Status");
 	public Content ATTACHMENT_STATUS_INVALID = new Content("InValid", "Attachment Status");

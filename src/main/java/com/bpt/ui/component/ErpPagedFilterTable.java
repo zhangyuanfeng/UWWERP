@@ -63,7 +63,6 @@ public class ErpPagedFilterTable<IndexedContainer> extends PagedFilterTable {
 
 	private ErpPagedFilterTable() {
 		super();
-
 		setImmediate(true);
 		setColumnReorderingAllowed(true);
 		setColumnCollapsingAllowed(true);

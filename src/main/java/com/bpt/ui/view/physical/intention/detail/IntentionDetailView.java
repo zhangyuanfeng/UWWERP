@@ -3,6 +3,7 @@ package com.bpt.ui.view.physical.intention.detail;
 import java.io.ByteArrayInputStream;
 import java.math.BigDecimal;
 import java.text.SimpleDateFormat;
+import java.util.ArrayList;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -55,6 +56,8 @@ import com.bpt.service.UserMemeberService;
 import com.bpt.service.UserService;
 import com.bpt.ui.component.ConfirmButton;
 import com.bpt.ui.component.FilePreviewWindow;
+import com.bpt.ui.view.message.SendEmailWindow;
+import com.bpt.ui.view.message.SendEmailWindow.EmailDataSource;
 import com.bpt.ui.view.physical.Contract.ContractDetail;
 import com.bpt.ui.view.physical.intention.IntentionView;
 import com.bpt.util.ERPPanel;
@@ -87,6 +90,7 @@ import com.vaadin.ui.Upload;
 import com.vaadin.ui.Upload.SucceededEvent;
 import com.vaadin.ui.Upload.SucceededListener;
 import com.vaadin.ui.VerticalLayout;
+import com.vaadin.ui.Window;
 
 @Component
 @Scope("prototype")
@@ -295,11 +299,11 @@ public class IntentionDetailView extends CustomComponent {
 			}
 			contract.setOfferConfirmationDate(new Date());
 			contract.setContractDate(new Date());
-			
+
 			// ERP-189
 			contract.setCreateBy(getCurrentUser());
 			contract.setCreateTime(new Date());
-			
+
 			contractService.save(contract);
 
 			List<Task> taskList = taskService.createTaskQuery().processVariableValueEquals("eventType", "Contract")
@@ -498,8 +502,8 @@ public class IntentionDetailView extends CustomComponent {
 		counterpartyBox.addStyleName("erp-form-control");
 		counterpartyBox.setRequired(true);
 		counterpartyBox.setRequiredError("Offer Counterparty can not be null.");
-		List<Company> CounterpartyValueList = 
-				companyService.findByCompanyTypeId(ItemEnum.getInstance().COMPANY_TYPE_COMMERCIAL_TRADER.getId());
+		List<Company> CounterpartyValueList = companyService
+				.findByCompanyTypeId(ItemEnum.getInstance().COMPANY_TYPE_COMMERCIAL_TRADER.getId());
 		BeanItemContainer<Company> CounterpartyValueContainer = new BeanItemContainer<Company>(Company.class);
 		CounterpartyValueContainer.addAll(CounterpartyValueList);
 		counterpartyBox.setContainerDataSource(CounterpartyValueContainer);
@@ -591,8 +595,8 @@ public class IntentionDetailView extends CustomComponent {
 		infoGrid.addComponent(brokerLabel, 0, 3);
 		brokerBox = new ComboBox();
 		brokerBox.addStyleName("erp-form-control");
-		List<Company> BrokerValueList = 
-				companyService.findByCompanyTypeId(ItemEnum.getInstance().COMPANY_TYPE_TRADE_BROKER.getId());
+		List<Company> BrokerValueList = companyService
+				.findByCompanyTypeId(ItemEnum.getInstance().COMPANY_TYPE_TRADE_BROKER.getId());
 		BeanItemContainer<Company> BrokerValueContainer = new BeanItemContainer<Company>(Company.class);
 		BrokerValueContainer.addAll(BrokerValueList);
 		brokerBox.setContainerDataSource(BrokerValueContainer);
@@ -1002,6 +1006,110 @@ public class IntentionDetailView extends CustomComponent {
 		return (User) VaadinSession.getCurrent().getAttribute(User.class.getName());
 	}
 
+	private Button buildSendEmailBtn(Contractresource resource) {
+		Button btn = new Button(StringConstants.EMAIL);
+		btn.addStyleName("erp-btn erp-primary");
+		btn.addClickListener((e) -> {
+			Window window = context.getBean(SendEmailWindow.class, buildEmailDataSource(resource));
+			UI.getCurrent().addWindow(window);
+		});
+		return btn;
+	}
+
+	private EmailDataSource buildEmailDataSource(Contractresource resource) {
+		List<ContractShipmentEvent> events = contractShipmentEventService.findByContractresourceAndEventId(resource,
+				ItemEnum.getInstance().CONTRACT_EVENT_NOMINATION.getItem());
+		String vessel = events.size() == 0 ? "" : events.get(0).getVessel().getName();
+
+		return new EmailDataSource() {
+
+			@Override
+			public String getSubjetct() {
+				StringBuffer buffer = new StringBuffer();
+				// 标题
+				buffer.append("新增资源：");
+				// 资源号
+				buffer.append(resource.getResourceRef());
+				// 商品
+				buffer.append("	");
+				buffer.append(resource.getCommodity().getName());
+				// 数量
+				buffer.append("	");
+				buffer.append(FormatUtil.formatBigDecimal(resource.getQuantity()));
+				// 单位
+				buffer.append(resource.getUint().getName());
+				// 船名，如果有
+				buffer.append("	");
+				buffer.append(vessel);
+				return buffer.toString();
+			}
+
+			@Override
+			public List<String> getContent() {
+
+				List<String> content = new ArrayList<>();
+				// 资源号
+				content.add("1.资源编号：" + resource.getResourceRef());
+				// 船舶名称
+
+				content.add("2.船舶名称：" + vessel);
+				// 货物名称
+				content.add("3.货物名称：" + resource.getCommodity().getName());
+				// 典型值
+				List<CommodityTypicalValue> typicalValues = commodityTypicalValueService
+						.findByCommodity(resource.getCommodity());
+				StringBuffer typicalValueBuffer = new StringBuffer();
+				for (CommodityTypicalValue typicalValue : typicalValues) {
+					typicalValueBuffer.append(typicalValue.getPriceComponent().getComponentName());
+					typicalValueBuffer.append(": ");
+					typicalValueBuffer.append(typicalValue.getStandardValue());
+					typicalValueBuffer.append("; ");
+				}
+				content.add("4.典型数值：" + typicalValueBuffer.toString());
+				// 货物重量
+				content.add("5.货物重量：" + FormatUtil.formatBigDecimal(resource.getQuantity()) + " "
+						+ resource.getUint().getName());
+				// 装货港口
+				content.add("6.装货港口：" + resource.getLoadPort().getName());
+				// 卸货港口
+				content.add("7.卸货港口：" + resource.getDischargingPort().getName());
+				// 预计船期
+				SimpleDateFormat dateFormat = new SimpleDateFormat("yyyy-MM-dd");
+				StringBuffer vesselDate = new StringBuffer("8.预计船期：");
+
+				if (resource.getLaycanStartDate() != null && resource.getLaycanStartDate() != null) {
+					// 优先取Laycan
+					vesselDate.append("Laycan ");
+					vesselDate.append(dateFormat.format(resource.getLaycanStartDate()) + "		"
+							+ dateFormat.format(resource.getLaycanStartDate()));
+				} else if (resource.getLatestShipmentDate() != null) {
+					// 最晚装期
+					vesselDate.append("Latest Shipment ");
+					vesselDate.append(dateFormat.format(resource.getLatestShipmentDate()));
+				}
+				content.add(vesselDate.toString());
+				// 卸货条款
+				String dem = resource.getDemurrageRate() == null ? "" : "dem=" + resource.getDemurrageRate() + "; ";
+				String tt = resource.getTurntime() == null ? "" : "tt=" + resource.getTurntime() + "; ";
+				content.add("9.卸货条款：" + dem + tt);
+				// 上家
+				content.add("10.上家单位：" + resource.getContract().getOfferCounterparty().getCompanyCode());
+				// 结算
+				String settlement = resource.getSettlement() == null ? "" : resource.getSettlement().getName();
+				content.add("11.结算方式：" + settlement);
+
+				return content;
+			}
+
+			@Override
+			public List<ContractEventFile> getAttachments() {
+
+				return null;
+			}
+
+		};
+	}
+
 	// 用于显示商品信息
 	public void CommodityInfo() {
 		List<Contractresource> resourceList = contractresourceService.findByContract(contract);
@@ -1012,7 +1120,6 @@ public class IntentionDetailView extends CustomComponent {
 				// 容器
 				ERPPanel commodityPanel = new ERPPanel();
 				commodityLayout.addComponent(commodityPanel);
-
 				commodityPanel.addStyleName("erp-mr-10");
 
 				if (contract.getRoleId() != null && contract.getRoleId().getId() != null
@@ -1024,9 +1131,12 @@ public class IntentionDetailView extends CustomComponent {
 							.append(">");
 
 					commodityPanel.setHeader(sb.toString());
-				} else
+				} else {
 					commodityPanel.setHeader("Resource" + i + ": " + resourceItem.getResourceRef());
 
+					// Send Email
+					commodityPanel.addHeaderBtns(buildSendEmailBtn(resourceItem));
+				}
 				commodityPanel.setWidth("");
 
 				// gridview
