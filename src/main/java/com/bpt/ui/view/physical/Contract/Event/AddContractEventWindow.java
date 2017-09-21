@@ -307,25 +307,25 @@ public class AddContractEventWindow extends Window {
 		// 选择文件模版
 		BeanItemContainer<FileTemplate> fileTemplateContainer = new BeanItemContainer<>(FileTemplate.class);
 
-		int index = 0;
+		List<FileTemplate> templateList = new ArrayList<>();
+		
 		List<FileTemplate> fileTemplateList = fileTemplateService.findAll();
-		for (FileTemplate tmp : fileTemplateList) {
-			if (tmp.getPath().startsWith("Cert")) {
-				tmp.setName(WaterRemarkContract.OrginalWaterRemark + " " + tmp.getName());
+		for (FileTemplate template : fileTemplateList) {
+			templateList.add(template);
+			
+			if (template.getPath().startsWith("Cert")) {
+				template.setName(WaterRemarkContract.OrginalWaterRemark + " " + template.getName());
 				
-				index ++;
 				
-				FileTemplate template = new FileTemplate();
-				fileTemplateList.add(index, tmp);
+				FileTemplate tmp = new FileTemplate();
+				templateList.add(tmp);
 				
-				template.setName(WaterRemarkContract.CopyWaterRemark + " " + tmp.getName());
-				template.setPath(tmp.getPath());
-				
-				index ++;
+				tmp.setName(WaterRemarkContract.CopyWaterRemark + " " + template.getName());
+				tmp.setPath(template.getPath());
 			}
 		}
 		
-		fileTemplateContainer.addAll(fileTemplateList);
+		fileTemplateContainer.addAll(templateList);
 
 		ComboBox fileTemplateComboBox = new ComboBox();
 		fileTemplateLayout.addComponent(fileTemplateComboBox);

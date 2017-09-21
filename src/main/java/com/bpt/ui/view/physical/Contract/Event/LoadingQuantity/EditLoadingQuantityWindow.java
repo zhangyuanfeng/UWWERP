@@ -386,27 +386,26 @@ public class EditLoadingQuantityWindow extends Window implements LadingbillSelec
 		portOfLoadingContainer.addAll(ports);
 		portOfDischargeContainer.addAll(ports);
 
-		int index = 0;
-		
 		// 初始化合同模版
+		List<FileTemplate> templateList = new ArrayList<>();
+		
 		List<FileTemplate> fileTemplateList = fileTemplateService.findAll();
-		for (FileTemplate tmp : fileTemplateList) {
-			if (tmp.getPath().startsWith("Cert")) {
-				tmp.setName(WaterRemarkContract.OrginalWaterRemark + " " + tmp.getName());
+		for (FileTemplate template : fileTemplateList) {
+			templateList.add(template);
+			
+			if (template.getPath().startsWith("Cert")) {
+				template.setName(WaterRemarkContract.OrginalWaterRemark + " " + template.getName());
 				
-				index ++;
 				
-				FileTemplate template = new FileTemplate();
-				fileTemplateList.add(index, tmp);
+				FileTemplate tmp = new FileTemplate();
+				templateList.add(tmp);
 				
-				template.setName(WaterRemarkContract.CopyWaterRemark + " " + tmp.getName());
-				template.setPath(tmp.getPath());
-				
-				index ++;
+				tmp.setName(WaterRemarkContract.CopyWaterRemark + " " + template.getName());
+				tmp.setPath(template.getPath());
 			}
 		}
 		
-		fileTemplateContainer.addAll(fileTemplateList);
+		fileTemplateContainer.addAll(templateList);
 
 		// FTP文件处理器
 		ftpHelper = context.getBean(FtpHelper.class, "/ERP/EventFile/");

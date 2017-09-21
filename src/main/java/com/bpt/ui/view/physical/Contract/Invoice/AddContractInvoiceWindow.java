@@ -1363,30 +1363,27 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 
 		// 选择文件模版
 		BeanItemContainer<FileTemplate> fileTemplateContainer = new BeanItemContainer<>(FileTemplate.class);
-
+		
+		// 初始化合同模版
+		List<FileTemplate> templateList = new ArrayList<>();
+		
 		List<FileTemplate> fileTemplateList = fileTemplateService.findAll();
-		for (FileTemplate tmp : fileTemplateList) {
-			if (tmp.getPath().startsWith("Contract")) {
-				fileTemplateList.remove(tmp);
+		for (FileTemplate template : fileTemplateList) {
+			if (template.getPath().startsWith("Cert")) {
+				templateList.add(template);
+				
+				template.setName(WaterRemarkContract.OrginalWaterRemark + " " + template.getName());
+				
+				
+				FileTemplate tmp = new FileTemplate();
+				templateList.add(tmp);
+				
+				tmp.setName(WaterRemarkContract.CopyWaterRemark + " " + template.getName());
+				tmp.setPath(template.getPath());
 			}
 		}
 		
-		int index = 0;
-		for (FileTemplate tmp : fileTemplateContainer.getItemIds()) {
-			tmp.setName(WaterRemarkContract.OrginalWaterRemark + " " + tmp.getName());
-			
-			index ++;
-			
-			FileTemplate template = new FileTemplate();
-			fileTemplateList.add(index, tmp);
-			
-			template.setName(WaterRemarkContract.CopyWaterRemark + " " + tmp.getName());
-			template.setPath(tmp.getPath());
-			
-			index ++;
-		}
-		
-		fileTemplateContainer.addAll(fileTemplateList);
+		fileTemplateContainer.addAll(templateList);
 
 		fileTemplateComboBox = new ComboBox();
 		fileTemplateLayout.addComponent(fileTemplateComboBox);
