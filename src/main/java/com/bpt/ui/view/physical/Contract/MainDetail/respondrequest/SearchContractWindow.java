@@ -1,28 +1,22 @@
 package com.bpt.ui.view.physical.Contract.MainDetail.respondrequest;
 
 import java.util.List;
-
 import javax.annotation.PostConstruct;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
-
 import com.bpt.entity.Company;
 import com.bpt.entity.CompanyTeam;
-import com.bpt.entity.ContractStatus;
 import com.bpt.entity.Country;
 import com.bpt.entity.Item;
 import com.bpt.entity.ItemGroup;
 import com.bpt.entity.User;
 import com.bpt.service.CompanyService;
 import com.bpt.service.CompanyTeamService;
-import com.bpt.service.ContractStatusService;
 import com.bpt.service.CountryService;
 import com.bpt.service.ItemService;
 import com.bpt.service.UserService;
 import com.bpt.ui.view.physical.Contract.ContractView;
-import com.bpt.ui.view.physical.intention.IntentionView;
-import com.bpt.ui.view.physical.intention.queryrespond.OfferRespond;
 import com.constant.ItemConstants;
 import com.constant.StringConstants;
 import com.vaadin.data.util.BeanItemContainer;
@@ -33,7 +27,6 @@ import com.vaadin.ui.ComboBox;
 import com.vaadin.ui.DateField;
 import com.vaadin.ui.GridLayout;
 import com.vaadin.ui.HorizontalLayout;
-import com.vaadin.ui.InlineDateField;
 import com.vaadin.ui.Label;
 import com.vaadin.ui.Panel;
 import com.vaadin.ui.TextField;
@@ -114,8 +107,6 @@ public class SearchContractWindow extends Window {
 	}
 
 	public void initEvent() {
-		// 取出日期控件的时间，进行格式化后进入查询
-		//monthDateField.addValueChangeListener(listener);
 		ensurebtn.addClickListener(e -> {
 			// 合同号
 			if (!contractRefValue.getValue().equals("")) {
@@ -194,6 +185,10 @@ public class SearchContractWindow extends Window {
 				contractRespond.setCreateToDate(createToDateValue.getValue());
 			else
 				contractRespond.setCreateToDate(null);
+			if(monthDateField.getValue() !=null)
+				contractRespond.setLaycanMonth(monthDateField.getValue());
+			else
+				contractRespond.setLaycanMonth(null);
 			sureAfter();
 		});
 
@@ -253,6 +248,9 @@ public class SearchContractWindow extends Window {
 		// 装期to
 		if (contractRespond.getLaycanToDate() != null) {
 			endLaycanValue.setValue(contractRespond.getLaycanToDate());
+		}
+		if (contractRespond.getLaycanMonth() != null) {
+			monthDateField.setValue(contractRespond.getLaycanMonth());
 		}
 		// 部门
 		if (contractRespond.getTeamName() != null) {
@@ -440,7 +438,7 @@ public class SearchContractWindow extends Window {
 		monthDateField.setResolution(Resolution.MONTH);
 		grid.addComponent(monthLab,0, 7);
 		grid.addComponent(monthDateField, 1, 7, 3, 7);
-		
+
 		return grid;
 	}
 

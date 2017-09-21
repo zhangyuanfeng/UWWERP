@@ -46,7 +46,7 @@ public class ContractRespond {
 	// 装期时间
 	private String laycan;
 	
-	private String laycanMonth;
+	private Date laycanMonth;
 	// 合同录入日期
 	private Date createDate;
 	// 合同实际日期
@@ -314,12 +314,14 @@ public class ContractRespond {
 		this.updateTime = updateTime;
 	}
 
-	public String getLaycanMonth() {
+	public Date getLaycanMonth() {
 		return laycanMonth;
 	}
 
-	public void setLaycanMonth(String laycanMonth) {
+	public void setLaycanMonth(Date laycanMonth) {
 		this.laycanMonth = laycanMonth;
 	}
+
+
 
 }

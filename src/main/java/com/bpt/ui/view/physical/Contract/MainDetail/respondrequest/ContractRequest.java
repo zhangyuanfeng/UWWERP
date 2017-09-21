@@ -58,12 +58,15 @@ public class ContractRequest {
 		}
 		// 查装期to
 		if (contractRespond.getLaycanToDate() != null) {
-			//if (sqql.equals("")) {
-				sql = sql + " and c.id in (SELECT r.contract_id FROM contractresource as r"+ " where r.laycan_end_date<='" 
-						+ sdf.format(contractRespond.getLaycanToDate()) + "'" + " GROUP BY r.contract_id ) ";
-			//}
+			sql = sql + " and c.id in (SELECT r.contract_id FROM contractresource as r"+ " where r.laycan_end_date<='" 
+					+ sdf.format(contractRespond.getLaycanToDate()) + "'" + " GROUP BY r.contract_id ) ";
 		}
-
+		// 按月份查询
+		if(contractRespond.getLaycanMonth() !=null){
+			SimpleDateFormat sdfMonth = new SimpleDateFormat("yyMM");
+			String date = sdfMonth.format(contractRespond.getLaycanMonth());
+			sql = sql +" and SUBSTRING(rr.resourceRef FROM 2 FOR 4) ='" + date + "'";
+		}
 		if (contractRespond.getStatusName() != null) {
 			sql = sql + " and cs.status_name='" + contractRespond.getStatusName() + "'";
 		}
