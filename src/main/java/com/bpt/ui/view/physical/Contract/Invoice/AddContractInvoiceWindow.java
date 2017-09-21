@@ -67,11 +67,11 @@ import com.bpt.ui.view.physical.Contract.Cost.CostView;
 import com.bpt.ui.view.physical.Contract.Event.template.CertOfAnalysis;
 import com.bpt.ui.view.physical.Contract.Event.template.CertOfOrigin;
 import com.bpt.ui.view.physical.Contract.Event.template.CertOfWeight;
-import com.bpt.ui.view.physical.Contract.loi.template.ExcelTemplate;
 import com.bpt.util.FileUtil;
 import com.bpt.util.FtpFileReceiver;
 import com.bpt.util.NotificationUtil;
 import com.bpt.util.StringUtils;
+import com.bpt.util.downloader.StreamSourceAsExcelTemplate;
 import com.bpt.util.downloader.WaterRemarkContract;
 import com.constant.ItemConstants;
 import com.constant.ItemEnum;
@@ -1083,7 +1083,7 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 			// 设置船信息
 			Item eventType = ItemEnum.getInstance().CONTRACT_EVENT_NOMINATION.getItem();
 
-			ExcelTemplate excelTemplate = context.getBean(ExcelTemplate.class);
+			StreamSourceAsExcelTemplate excelTemplate = context.getBean(StreamSourceAsExcelTemplate.class);
 
 			Set<Integer> resourceSet = new HashSet<>();
 			for (BLResourceMapping blResourceMapping : list) {
@@ -1113,7 +1113,13 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 				}
 
 				// 根据合同数据以及模板文件，进行初始化
-				excelTemplate.initData(map, filename);
+				String name = template.getName();
+				String waterRemark = WaterRemarkContract.OrginalWaterRemark;
+				if (name != null && name.startsWith(WaterRemarkContract.CopyWaterRemark))
+					waterRemark = WaterRemarkContract.CopyWaterRemark;
+
+				excelTemplate.initData(map, filename, waterRemark);
+				
 				// 生成处理后的数据
 				ByteArrayInputStream inputStream = (ByteArrayInputStream) excelTemplate.getStream();
 				// 生成新文件名，保存到FTP中的文件名
@@ -1123,9 +1129,9 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 				ftpHelper.storeFile(newFilename, inputStream);
 
 				ContractEventFile contractEventFile = new ContractEventFile();
-				contractEventFile.setFileName("BL_" + blResourceMapping.getBl().getBlRef() + "_" + filename);
+				contractEventFile.setFileName("BL_" + blResourceMapping.getBl().getBlRef() + "_" + waterRemark + "_" + filename);
 				contractEventFile.setFileLocation(newFilename);
-				contractEventFile.setFileDescription("模版生成文件" + filename);
+				contractEventFile.setFileDescription("模版生成"+ waterRemark +"版本文件" + filename);
 				contractEventFile.setEventLinkType("Invoice");
 				contractEventFile.setUpLoadUser(getCurrentUser());
 				contractEventFile.setUploadTime(new Date());
@@ -1370,17 +1376,19 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 		List<FileTemplate> fileTemplateList = fileTemplateService.findAll();
 		for (FileTemplate template : fileTemplateList) {
 			if (template.getPath().startsWith("Cert")) {
-				templateList.add(template);
-				
-				template.setName(WaterRemarkContract.OrginalWaterRemark + " " + template.getName());
-				
-				
-				FileTemplate tmp = new FileTemplate();
-				templateList.add(tmp);
-				
-				tmp.setName(WaterRemarkContract.CopyWaterRemark + " " + template.getName());
-				tmp.setPath(template.getPath());
-			}
+				FileTemplate orginal = new FileTemplate();
+				templateList.add(orginal);
+
+				orginal.setId(template.getId());
+				orginal.setName(WaterRemarkContract.OrginalWaterRemark + " " + template.getName());
+				orginal.setPath(template.getPath());
+
+				FileTemplate copy = new FileTemplate();
+				templateList.add(copy);
+
+				copy.setId(template.getId() + 10000);
+				copy.setName(WaterRemarkContract.CopyWaterRemark + " " + template.getName());
+				copy.setPath(template.getPath());}
 		}
 		
 		fileTemplateContainer.addAll(templateList);

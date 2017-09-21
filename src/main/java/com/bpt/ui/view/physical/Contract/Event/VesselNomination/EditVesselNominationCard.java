@@ -5,10 +5,8 @@ import java.math.BigDecimal;
 import java.sql.Timestamp;
 import java.util.ArrayList;
 import java.util.Date;
-import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
-import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 
@@ -20,11 +18,9 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
-import org.springframework.util.ObjectUtils;
 
 import com.bpt.configure.FtpHelper;
 import com.bpt.configure.FtpSource;
-import com.bpt.entity.BLResourceMapping;
 import com.bpt.entity.ContractEventFile;
 import com.bpt.entity.ContractShipmentEvent;
 import com.bpt.entity.Contractresource;
@@ -48,26 +44,23 @@ import com.bpt.ui.component.ERPPanel;
 import com.bpt.ui.view.manage.ship.ship.create.CreateShipWindow;
 import com.bpt.ui.view.manage.ship.ship.create.ShipSubmitAfter;
 import com.bpt.ui.view.physical.Contract.Event.ResourceInfoCard;
-import com.bpt.ui.view.physical.Contract.Event.template.CertOfAnalysis;
-import com.bpt.ui.view.physical.Contract.Event.template.CertOfOrigin;
-import com.bpt.ui.view.physical.Contract.Event.template.CertOfWeight;
+import com.bpt.ui.view.physical.Contract.Event.template.DownloaderCertFile;
 import com.bpt.ui.view.physical.Contract.MainDetail.template.ContractExcelTemplate;
 import com.bpt.ui.view.physical.Contract.MainDetail.template.ContractTemplate;
 import com.bpt.ui.view.physical.Contract.MainDetail.template.ContractWordTemplate;
-import com.bpt.ui.view.physical.Contract.loi.template.ExcelTemplate;
 import com.bpt.util.FileUtil;
 import com.bpt.util.FtpFileReceiver;
 import com.bpt.util.NotificationUtil;
 import com.bpt.util.NumberUtils;
 import com.bpt.util.downloader.WaterRemarkContract;
 import com.constant.ItemConstants;
-import com.constant.ItemEnum;
 import com.constant.StringConstants;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.server.FileDownloader;
 import com.vaadin.server.FontAwesome;
 import com.vaadin.server.StreamResource;
 import com.vaadin.server.VaadinSession;
+import com.vaadin.ui.AbstractSelect.ItemCaptionMode;
 import com.vaadin.ui.Button;
 import com.vaadin.ui.ComboBox;
 import com.vaadin.ui.CustomComponent;
@@ -75,15 +68,14 @@ import com.vaadin.ui.GridLayout;
 import com.vaadin.ui.HorizontalLayout;
 import com.vaadin.ui.Label;
 import com.vaadin.ui.Table;
+import com.vaadin.ui.Table.ColumnGenerator;
 import com.vaadin.ui.TextField;
 import com.vaadin.ui.UI;
 import com.vaadin.ui.Upload;
-import com.vaadin.ui.VerticalLayout;
-import com.vaadin.ui.Window;
-import com.vaadin.ui.AbstractSelect.ItemCaptionMode;
-import com.vaadin.ui.Table.ColumnGenerator;
 import com.vaadin.ui.Upload.SucceededEvent;
 import com.vaadin.ui.Upload.SucceededListener;
+import com.vaadin.ui.VerticalLayout;
+import com.vaadin.ui.Window;
 
 @SuppressWarnings("serial")
 @Component
@@ -196,17 +188,22 @@ public class EditVesselNominationCard extends CustomComponent implements ShipSub
 		
 		List<FileTemplate> fileTemplateList = fileTemplateService.findAll();
 		for (FileTemplate template : fileTemplateList) {
-			templateList.add(template);
-			
 			if (template.getPath().startsWith("Cert")) {
-				template.setName(WaterRemarkContract.OrginalWaterRemark + " " + template.getName());
+				FileTemplate orginal = new FileTemplate();
+				templateList.add(orginal);
 				
+				orginal.setId(template.getId());
+				orginal.setName(WaterRemarkContract.OrginalWaterRemark + " " + template.getName());
+				orginal.setPath(template.getPath());
 				
-				FileTemplate tmp = new FileTemplate();
-				templateList.add(tmp);
+				FileTemplate copy = new FileTemplate();
+				templateList.add(copy);
 				
-				tmp.setName(WaterRemarkContract.CopyWaterRemark + " " + template.getName());
-				tmp.setPath(template.getPath());
+				copy.setId(template.getId() + 10000);
+				copy.setName(WaterRemarkContract.CopyWaterRemark + " " + template.getName());
+				copy.setPath(template.getPath());
+			} else {
+				templateList.add(template);
 			}
 		}
 		
@@ -339,13 +336,13 @@ public class EditVesselNominationCard extends CustomComponent implements ShipSub
 			} else if (filename.equals("Contract.xlsx")) {
 				contractTemplate = context.getBean(ContractExcelTemplate.class);
 			} else if (filename.equals("Cert_Of_Analysis.xlsx")) {
-				downCertFile(template);
+				downloaderCertFile(template);
 				return;
 			} else if (filename.equals("Cert_Of_Origin.xlsx")) {
-				downCertFile(template);
+				downloaderCertFile(template);
 				return;
 			} else if (filename.equals("Cert_Of_Weight.xlsx")) {
-				downCertFile(template);
+				downloaderCertFile(template);
 				return;
 			} else {
 				NotificationUtil.error("Template not found!");
@@ -383,86 +380,13 @@ public class EditVesselNominationCard extends CustomComponent implements ShipSub
 		});
 	}
 	
-	private void downCertFile(FileTemplate template) {
-		// 获取模版文件名称
-		String filename = template.getPath();
-
-		// 模版
-		CertOfAnalysis certOfAnalysis = null;
-		CertOfOrigin certOfOrigin = null;
-		CertOfWeight certOfWeight = null;
-
-		if (filename.equals("Cert_Of_Analysis.xlsx")) {
-			certOfAnalysis = context.getBean(CertOfAnalysis.class);
-		} else if (filename.equals("Cert_Of_Origin.xlsx")) {
-			certOfOrigin = context.getBean(CertOfOrigin.class);
-		} else if (filename.equals("Cert_Of_Weight.xlsx")) {
-			certOfWeight = context.getBean(CertOfWeight.class);
-		} else {
-			NotificationUtil.error("Template not found!");
-			return;
-		}
-
-		List<BLResourceMapping> list = blResourceMappingService.findByContractResource(resource);
-		if (ObjectUtils.isEmpty(list)) {
-			NotificationUtil.error("The Invoice has not any one bill of lading.");
-			return;
-		}
-
-		// 设置船信息
-		Item eventType = ItemEnum.getInstance().CONTRACT_EVENT_NOMINATION.getItem();
-
-		ExcelTemplate excelTemplate = context.getBean(ExcelTemplate.class);
-
-		for (BLResourceMapping blResourceMapping : list) {
-			Ship ship = null;
-
-			List<ContractShipmentEvent> events = contractShipmentEventService
-					.findByContractresourceAndEventId(resource, eventType);
-			for (ContractShipmentEvent event : events) {
-				if (event.getVessel() != null) {
-					ship = event.getVessel();
-					break;
-				}
-			}
-
-			Map<String, Object> map = new HashMap<String, Object>();
-
-			if (filename.equals("Cert_Of_Analysis.xlsx")) {
-				map = certOfAnalysis.getConfig(blResourceMapping.getBl(), resource, ship);
-			} else if (filename.equals("Cert_Of_Origin.xlsx")) {
-				map = certOfOrigin.getConfig(blResourceMapping.getBl(), resource, ship);
-			} else if (filename.equals("Cert_Of_Weight.xlsx")) {
-				map = certOfWeight.getConfig(blResourceMapping.getBl(), resource, ship);
-			}
-
-			// 根据合同数据以及模板文件，进行初始化
-			String name = template.getName();
-			if (name != null && name.startsWith(WaterRemarkContract.CopyWaterRemark))
-				excelTemplate.initData(map, filename, WaterRemarkContract.CopyWaterRemark);
-			else 
-				excelTemplate.initData(map, filename);
-			// 生成处理后的数据
-			ByteArrayInputStream inputStream = (ByteArrayInputStream) excelTemplate.getStream();
-			// 生成新文件名，保存到FTP中的文件名
-			String newFilename = UUID.randomUUID().toString() + "." + FileUtil.getExtensionName(filename);
-			// FTP文件处理器
-			FtpHelper ftpHelper = context.getBean(FtpHelper.class, "/ERP/EventFile/");
-			ftpHelper.storeFile(newFilename, inputStream);
-
-			ContractEventFile contractEventFile = new ContractEventFile();
-			contractEventFile.setFileName("BL_" + blResourceMapping.getBl().getBlRef() + "_" + filename);
-			contractEventFile.setFileLocation(newFilename);
-			contractEventFile.setFileDescription("模版生成文件" + filename);
-			contractEventFile.setEventLinkType("Invoice");
-			contractEventFile.setUpLoadUser(getCurrentUser());
-			contractEventFile.setUploadTime(new Date());
-			
-			contractEventFileList.add(contractEventFile);
-			
-			contractEventFileContainer.removeAllItems();
-			contractEventFileContainer.addAll(contractEventFileList);
-		}
+	private void downloaderCertFile(FileTemplate template) {
+		DownloaderCertFile downloaderCertFile = context.getBean(DownloaderCertFile.class);
+	
+		contractEventFileList.addAll(downloaderCertFile.downloaderCertFile(resource, template));
+		
+		contractEventFileContainer.removeAllItems();
+		contractEventFileContainer.addAll(contractEventFileList);
 	}
 
 	private GridLayout buildInfoLayout() {

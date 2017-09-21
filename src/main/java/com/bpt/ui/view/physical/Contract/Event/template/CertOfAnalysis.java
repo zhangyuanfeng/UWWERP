@@ -20,6 +20,7 @@ import com.bpt.entity.Ladingbill;
 import com.bpt.entity.ResourceComponent;
 import com.bpt.entity.Ship;
 import com.bpt.service.ResourceComponentService;
+import com.bpt.util.StringUtils;
 import com.constant.ItemConstants;
 
 @Component
@@ -55,18 +56,15 @@ public class CertOfAnalysis extends CertFile {
 		
 		String currentName = "";
 		Map<String, List<Map<String, String>>> analysisList = new HashMap<>();
-		List<Map<String, String>> analysisTmpList = new ArrayList<>();
 		
 		switch (componentType) {
 		case ItemConstants.ITEM_COMMODITY_COMPONENT :
 			currentName = "chemicalAnalysisList";
-			map.put(currentName, analysisList);
-			analysisList.put(currentName, analysisTmpList);
+			analysisList.put(currentName,  new ArrayList<Map<String, String>>());
 			break;
 		case ItemConstants.ITEM_PHYSICAL_COMPONENT :
 			currentName = "physicalAnalysisList";
-			map.put(currentName, analysisList);
-			analysisList.put(currentName, analysisTmpList);
+			analysisList.put(currentName,  new ArrayList<Map<String, String>>());
 			break;
 		case ItemConstants.ITEM_QUANTITY_COMPONENT :
 			break;
@@ -112,7 +110,8 @@ public class CertOfAnalysis extends CertFile {
 			if (mark == 0)
 				continue;
 			
-			String code =  component.getPriceComponent().getComponentFullName();
+			String code =  StringUtils.isTrimEmpty(component.getPriceComponent().getComponentFullName()) ? 
+					 component.getPriceComponent().getComponentName() : component.getPriceComponent().getComponentFullName();
 			BigDecimal value = component.getValue() == null ? new BigDecimal("0") : component.getValue();
 			
 			List<BigDecimal> arr = null;
@@ -162,6 +161,8 @@ public class CertOfAnalysis extends CertFile {
 
 			index ++;
 		}
+		
+		map.putAll(analysisList);
 		
 		return ;
 	}

@@ -6,4 +6,6 @@ import com.vaadin.server.StreamResource.StreamSource;
 
 public interface StreamSourceAsExcelTemplate extends StreamSource {
 	public void initData(Map<String, Object> map, String templateName);
+	
+	public void initData(Map<String, Object> map, String templateName, String waterRemark);
 }

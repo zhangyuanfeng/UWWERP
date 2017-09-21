@@ -46,6 +46,7 @@ public class StreamSourceAsExcelTemplateImpl implements StreamSourceAsExcelTempl
 	
 	private Map<String, Object> map;
 	private String templateName;
+	private String waterRemark;
 	private String waterRemarkName;
 	@Autowired
 	private ApplicationContext context;
@@ -59,7 +60,7 @@ public class StreamSourceAsExcelTemplateImpl implements StreamSourceAsExcelTempl
 		initData(map, templateName, null);
 	}
 	
-	public void initData(Map<String, Object> map, String templateName, String waterRemarkName) {
+	public void initData(Map<String, Object> map, String templateName, String waterRemark) {
 		if (this.map != null)
 			this.map.clear();
 		if (this.rowForCombineCellList != null)
@@ -67,7 +68,13 @@ public class StreamSourceAsExcelTemplateImpl implements StreamSourceAsExcelTempl
 		
 		this.map = map;
 		this.templateName = templateName;
-		this.waterRemarkName = StringUtils.isTrimEmpty(waterRemarkName) ? null : waterRemarkName;
+		this.waterRemark = StringUtils.isTrimEmpty(waterRemark) ? null : waterRemark;
+		this.waterRemarkName = null;
+		if (StringUtils.equals(waterRemark, WaterRemarkContract.CopyWaterRemark)) {
+			this.waterRemarkName = WaterRemarkContract.CopyPath;
+		} else if (StringUtils.equals(waterRemark, WaterRemarkContract.OrginalWaterRemark)) {
+			this.waterRemarkName = WaterRemarkContract.OrginalPath;
+		}
 		
 		rowForCombineCellList = new ArrayList<List<Integer[]>>();
 	}
@@ -221,18 +228,26 @@ public class StreamSourceAsExcelTemplateImpl implements StreamSourceAsExcelTempl
 			// 合并单元格
 			changeCombineCell(sheet);
 			
-			int waterRemarkWidth = waterRemarkName.startsWith("orginal") ? WaterRemarkContract.Orginal_Width : WaterRemarkContract.Copy_Width;
-			int waterRemarkHeight = waterRemarkName.startsWith("orginal") ? WaterRemarkContract.Orginal_Height : WaterRemarkContract.Copy_Height;
-			
-			// 为Excel打上水印
-			try {
-				putWaterRemarkToExcel(book, sheet, 
-						WaterRemarkContract.startXCol_Cert, WaterRemarkContract.startYRow_Cert, 
-						WaterRemarkContract.betweenXCol_Cert, WaterRemarkContract.betweenYRow_Cert, 
-						WaterRemarkContract.XCount_Cert, WaterRemarkContract.YCount_Cert, 
-						waterRemarkWidth, waterRemarkHeight);
-			} catch (IOException e) {
-				e.printStackTrace();
+			if (waterRemark != null) {
+				int waterRemarkWidth = WaterRemarkContract.Orginal_Width;
+				if (StringUtils.equals(waterRemark, WaterRemarkContract.CopyWaterRemark)) {
+					waterRemarkWidth = WaterRemarkContract.Copy_Width;
+				}
+				
+				int waterRemarkHeight = WaterRemarkContract.Orginal_Height;
+				if (StringUtils.equals(waterRemark, WaterRemarkContract.CopyWaterRemark)) {
+					waterRemarkWidth = WaterRemarkContract.Copy_Height;
+				}
+				// 为Excel打上水印
+				try {
+					putWaterRemarkToExcel(book, sheet, 
+							WaterRemarkContract.startXCol_Cert, WaterRemarkContract.startYRow_Cert, 
+							WaterRemarkContract.betweenXCol_Cert, WaterRemarkContract.betweenYRow_Cert, 
+							WaterRemarkContract.XCount_Cert, WaterRemarkContract.YCount_Cert, 
+							waterRemarkWidth, waterRemarkHeight);
+				} catch (IOException e) {
+					e.printStackTrace();
+				}
 			}
 		} // end 遍历每个一个工作表
 

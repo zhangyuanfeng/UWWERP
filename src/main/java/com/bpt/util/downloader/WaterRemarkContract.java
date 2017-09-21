@@ -24,8 +24,8 @@ public class WaterRemarkContract {
 	public static final int betweenYRow_Cert = 7;
 	public static final int XCount_Cert = 1;
 	public static final int YCount_Cert = 1;
-	public static final int Copy_Width = 163;
-	public static final int Copy_Height = 167;
+	public static final int Copy_Width = 140;
+	public static final int Copy_Height = 140;
 	public static final int Orginal_Width = 140;
 	public static final int Orginal_Height = 140;
 }
