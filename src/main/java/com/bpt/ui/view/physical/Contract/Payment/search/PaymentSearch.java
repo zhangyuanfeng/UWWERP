@@ -12,6 +12,8 @@ import org.springframework.context.ApplicationContext;
 import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
 import org.tepi.filtertable.paged.PagedFilterControlConfig;
+
+import com.bpt.entity.ContractEventFile;
 import com.bpt.entity.ContractPayment;
 import com.bpt.entity.Item;
 import com.bpt.service.ContractEventFileService;
@@ -29,6 +31,7 @@ import com.bpt.ui.view.physical.Contract.log.LogWindow;
 import com.bpt.ui.view.report.export.TableExport;
 import com.bpt.util.NotificationUtil;
 import com.constant.ItemConstants;
+import com.constant.ItemEnum;
 import com.constant.StringConstants;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.data.util.IndexedContainer;
@@ -232,17 +235,17 @@ public class PaymentSearch extends CustomComponent {
 			@Override
 			public Object generateCell(CustomTable source, Object itemId, Object columnId) {
 				PaymentResponse paymentResponse = (PaymentResponse) itemId;
-//				ContractPayment contractPayment = contractPaymentService.findByPaymentRef(paymentResponse.getPaymentRef());
-//				// 附件类型
-//				Item itemType= ItemEnum.getInstance().CONTRACTEVENTFILE_TYPE_MT.getItem();
-//				List<ContractEventFile> contractEventFileList = contractEventFileService.
-//						findByEventLinkTypeAndEventLinkIdAndAttachmentType("Payment", contractPayment.getId(),itemType);
-//				if(contractEventFileList.size()>0){
-//					return new Label("Y");
-//				}else{
-//					return null;
-//				}
-				return null;
+				ContractPayment contractPayment = contractPaymentService.findById(paymentResponse.getPaymentId());
+				// 附件类型
+				Item itemType= ItemEnum.getInstance().CONTRACTEVENTFILE_TYPE_MT.getItem();
+				List<ContractEventFile> contractEventFileList = contractEventFileService.
+						findByEventLinkTypeAndEventLinkIdAndAttachmentType("Payment", contractPayment.getId(),itemType);
+				if(contractEventFileList.size()>0){
+					return new Label("Y");
+				}else{
+					return null;
+				}
+				//return null;
 			}
 		});
 		table.addGeneratedColumn("action", new ColumnGenerator() {

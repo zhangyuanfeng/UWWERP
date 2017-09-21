@@ -40,6 +40,10 @@ import com.vaadin.ui.Upload;
 import com.vaadin.ui.VerticalLayout;
 import com.vaadin.ui.Window;
 
+/** Payment 上传附件界面
+ * @author 周昌旭
+ *
+ */
 @SuppressWarnings("serial")
 @Component
 @Scope("prototype")
@@ -63,6 +67,7 @@ public class UploadAttachmentWindow extends Window {
 		super();
 		center();
 		setCaption(StringConstants.Attachment_upload);
+		setClosable(false);
 		context.getBean(ItemService.class);
 		context.getBean(BankAccountService.class);
 		contractPaymentService = context.getBean(ContractPaymentService.class);
@@ -174,7 +179,6 @@ public class UploadAttachmentWindow extends Window {
 				String oldname = contractEventFile.getFileName();
 				String newName = contractEventFile.getFileLocation();
 				FileDownloader fileDownloader = new FileDownloader(new StreamResource(context.getBean(FtpSource.class, newName), oldname));
-
 				fileDownloader.extend(downloadBtn);		
 
 				// 删除按钮
@@ -245,7 +249,9 @@ public class UploadAttachmentWindow extends Window {
 		box.setInfo("Are you sure you want to delete this file ？");
 		box.setYesBtnEvent(e ->{// 删除
 			box.close();
+			// 从服务器删除
 			ftpSource.deleteFileFtp(contractEventFile.getFileLocation());
+			// 从数据库删除
 			contractEventFileService.delete(contractEventFile);
 			// 刷新
 			initFileTable();

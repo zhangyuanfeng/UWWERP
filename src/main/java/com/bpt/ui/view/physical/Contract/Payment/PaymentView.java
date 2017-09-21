@@ -47,7 +47,13 @@ public class PaymentView extends ExtendedBaseView implements PaymentRefresh {
 		creditPaymentPanel.updateData();
 		debetPaymentPanel.updateData();
 	}
-
+	public void updateReceived() {
+		debetPaymentPanel.updateData();
+	}	
+	public void updatePayment() {
+		creditPaymentPanel.updateData();
+	}
+	
 	private void initUI() {
 		setSizeFull();
 
