@@ -2,8 +2,11 @@ package com.bpt.util.downloader;
 
 public class WaterRemarkContract {
 
-	public static final String CopyName = "copy.png";
-	public static final String OrginalName = "orginal.png";
+	public static final String CopyWaterRemark = "Copy";
+	public static final String OrginalWaterRemark = "Orginal";
+	
+	public static final String CopyPath = "copy.png";
+	public static final String OrginalPath = "orginal.png";
 	
    /* @param startXCol  水印起始列
     * @param startYRow  水印起始行

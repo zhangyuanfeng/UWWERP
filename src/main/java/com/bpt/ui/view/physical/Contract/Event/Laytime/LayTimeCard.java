@@ -3,8 +3,10 @@ package com.bpt.ui.view.physical.Contract.Event.Laytime;
 import java.io.ByteArrayInputStream;
 import java.math.BigDecimal;
 import java.util.Date;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 
@@ -16,9 +18,11 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
+import org.springframework.util.ObjectUtils;
 
 import com.bpt.configure.FtpHelper;
 import com.bpt.configure.FtpSource;
+import com.bpt.entity.BLResourceMapping;
 import com.bpt.entity.ContractCost;
 import com.bpt.entity.ContractEventFile;
 import com.bpt.entity.ContractShipmentEvent;
@@ -26,25 +30,28 @@ import com.bpt.entity.Contractresource;
 import com.bpt.entity.DisportDeclaration;
 import com.bpt.entity.FileTemplate;
 import com.bpt.entity.Item;
-import com.bpt.entity.Port;
 import com.bpt.entity.Ship;
 import com.bpt.entity.User;
+import com.bpt.service.BLResourceMappingService;
 import com.bpt.service.ContractCostService;
 import com.bpt.service.ContractEventFileService;
 import com.bpt.service.ContractShipmentEventService;
 import com.bpt.service.DisportDeclarationService;
 import com.bpt.service.FileTemplateService;
-import com.bpt.service.ItemService;
-import com.bpt.service.PortService;
 import com.bpt.ui.component.ConfirmButton;
 import com.bpt.ui.component.ERPPanel;
 import com.bpt.ui.view.physical.Contract.Event.ResourceInfoCard;
+import com.bpt.ui.view.physical.Contract.Event.template.CertOfAnalysis;
+import com.bpt.ui.view.physical.Contract.Event.template.CertOfOrigin;
+import com.bpt.ui.view.physical.Contract.Event.template.CertOfWeight;
 import com.bpt.ui.view.physical.Contract.MainDetail.template.ContractExcelTemplate;
 import com.bpt.ui.view.physical.Contract.MainDetail.template.ContractTemplate;
 import com.bpt.ui.view.physical.Contract.MainDetail.template.ContractWordTemplate;
+import com.bpt.ui.view.physical.Contract.loi.template.ExcelTemplate;
 import com.bpt.util.FileUtil;
 import com.bpt.util.FtpFileReceiver;
 import com.bpt.util.NotificationUtil;
+import com.bpt.util.downloader.WaterRemarkContract;
 import com.constant.ItemConstants;
 import com.constant.ItemEnum;
 import com.constant.StringConstants;
@@ -81,11 +88,8 @@ public class LayTimeCard extends CustomComponent {
 	private ShipCard shipCard;
 	private ResourceInfoCard resoruceInfoCard;
 
-	private DateField movementTimeValue;
 	private Label eventTypeLabel;
 	private Label portValue;
-	private BeanItemContainer<Item> movementTypeContainer;
-	private BeanItemContainer<Port> portContainer;
 	private ERPPanel panel;
 	private Boolean submitFail;
 
@@ -103,12 +107,12 @@ public class LayTimeCard extends CustomComponent {
 	private Ship ship;
 
 	private ContractShipmentEvent contractShipmentEvent;
-	@Autowired
-	private PortService portService;
-	@Autowired
-	private ItemService itemService;
+	private Contractresource resource;
+	
 	@Autowired
 	private ContractShipmentEventService contractShipmentEventService;
+	@Autowired
+	private BLResourceMappingService blResourceMappingService;
 	@Autowired
 	private FileTemplateService fileTemplateService;
 	@Autowired
@@ -220,6 +224,15 @@ public class LayTimeCard extends CustomComponent {
 				contractTemplate = context.getBean(ContractWordTemplate.class);
 			} else if (filename.equals("Contract.xlsx")) {
 				contractTemplate = context.getBean(ContractExcelTemplate.class);
+			} else if (filename.equals("Cert_Of_Analysis.xlsx")) {
+				downCertFile(template);
+				return;
+			} else if (filename.equals("Cert_Of_Origin.xlsx")) {
+				downCertFile(template);
+				return;
+			} else if (filename.equals("Cert_Of_Weight.xlsx")) {
+				downCertFile(template);
+				return;
 			} else {
 				NotificationUtil.error("Template not found!");
 				return;
@@ -254,6 +267,88 @@ public class LayTimeCard extends CustomComponent {
 			contractEventFileContainer.addAll(contractEventFileList);
 		});
 	}
+	
+	private void downCertFile(FileTemplate template) {
+		// 获取模版文件名称
+		String filename = template.getPath();
+
+		// 模版
+		CertOfAnalysis certOfAnalysis = null;
+		CertOfOrigin certOfOrigin = null;
+		CertOfWeight certOfWeight = null;
+
+		if (filename.equals("Cert_Of_Analysis.xlsx")) {
+			certOfAnalysis = context.getBean(CertOfAnalysis.class);
+		} else if (filename.equals("Cert_Of_Origin.xlsx")) {
+			certOfOrigin = context.getBean(CertOfOrigin.class);
+		} else if (filename.equals("Cert_Of_Weight.xlsx")) {
+			certOfWeight = context.getBean(CertOfWeight.class);
+		} else {
+			NotificationUtil.error("Template not found!");
+			return;
+		}
+
+		List<BLResourceMapping> list = blResourceMappingService.findByContractResource(resource);
+		if (ObjectUtils.isEmpty(list)) {
+			NotificationUtil.error("The Invoice has not any one bill of lading.");
+			return;
+		}
+
+		// 设置船信息
+		Item eventType = ItemEnum.getInstance().CONTRACT_EVENT_NOMINATION.getItem();
+
+		ExcelTemplate excelTemplate = context.getBean(ExcelTemplate.class);
+
+		for (BLResourceMapping blResourceMapping : list) {
+			Ship ship = null;
+
+			List<ContractShipmentEvent> events = contractShipmentEventService
+					.findByContractresourceAndEventId(resource, eventType);
+			for (ContractShipmentEvent event : events) {
+				if (event.getVessel() != null) {
+					ship = event.getVessel();
+					break;
+				}
+			}
+
+			Map<String, Object> map = new HashMap<String, Object>();
+
+			if (filename.equals("Cert_Of_Analysis.xlsx")) {
+				map = certOfAnalysis.getConfig(blResourceMapping.getBl(), resource, ship);
+			} else if (filename.equals("Cert_Of_Origin.xlsx")) {
+				map = certOfOrigin.getConfig(blResourceMapping.getBl(), resource, ship);
+			} else if (filename.equals("Cert_Of_Weight.xlsx")) {
+				map = certOfWeight.getConfig(blResourceMapping.getBl(), resource, ship);
+			}
+
+			// 根据合同数据以及模板文件，进行初始化
+			String name = template.getName();
+			if (name != null && name.startsWith(WaterRemarkContract.CopyWaterRemark))
+				excelTemplate.initData(map, filename, WaterRemarkContract.CopyWaterRemark);
+			else 
+				excelTemplate.initData(map, filename);
+			// 生成处理后的数据
+			ByteArrayInputStream inputStream = (ByteArrayInputStream) excelTemplate.getStream();
+			// 生成新文件名，保存到FTP中的文件名
+			String newFilename = UUID.randomUUID().toString() + "." + FileUtil.getExtensionName(filename);
+			// FTP文件处理器
+			FtpHelper ftpHelper = context.getBean(FtpHelper.class, "/ERP/EventFile/");
+			ftpHelper.storeFile(newFilename, inputStream);
+
+			ContractEventFile contractEventFile = new ContractEventFile();
+			contractEventFile.setFileName("BL_" + blResourceMapping.getBl().getBlRef() + "_" + filename);
+			contractEventFile.setFileLocation(newFilename);
+			contractEventFile.setFileDescription("模版生成文件" + filename);
+			contractEventFile.setEventLinkType("Invoice");
+			contractEventFile.setUpLoadUser(getCurrentUser());
+			contractEventFile.setUploadTime(new Date());
+			
+			contractEventFileList.add(contractEventFile);
+			
+			contractEventFileContainer.removeAllItems();
+			contractEventFileContainer.addAll(contractEventFileList);
+		}
+	}
 
 	// 初始化数据
 	public void init(ContractShipmentEvent contractShipmentEvent, int index) {
@@ -262,7 +357,7 @@ public class LayTimeCard extends CustomComponent {
 		panel.setHeader("Resource:" + index);
 
 		// 设置资源信息
-		Contractresource resource = contractShipmentEvent.getContractresource();
+		resource = contractShipmentEvent.getContractresource();
 		resoruceInfoCard.init(resource);
 
 		// 设置船信息
@@ -694,15 +789,27 @@ public class LayTimeCard extends CustomComponent {
 	}
 
 	private void initData() {
+		int index = 0;
+		
 		// 初始化合同模版
 		List<FileTemplate> fileTemplateList = fileTemplateService.findAll();
-		fileTemplateContainer.addAll(fileTemplateList);
-
 		for (FileTemplate tmp : fileTemplateList) {
 			if (tmp.getPath().startsWith("Cert")) {
-				fileTemplateContainer.removeItem(tmp);
+				tmp.setName(WaterRemarkContract.OrginalWaterRemark + " " + tmp.getName());
+				
+				index ++;
+				
+				FileTemplate template = new FileTemplate();
+				fileTemplateList.add(index, tmp);
+				
+				template.setName(WaterRemarkContract.CopyWaterRemark + " " + tmp.getName());
+				template.setPath(tmp.getPath());
+				
+				index ++;
 			}
 		}
+		
+		fileTemplateContainer.addAll(fileTemplateList);
 
 		// FTP文件处理器
 		ftpHelper = context.getBean(FtpHelper.class, "/ERP/EventFile/");

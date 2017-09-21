@@ -31,6 +31,9 @@ public interface BLResourceMappingRepository extends CrudRepository<BLResourceMa
 	public List<Ladingbill> findBLByContractResource(Contractresource contractresource);
 
 	public List<BLResourceMapping> findByContractResource(Contractresource contractresource);
+	
+	@Query("from BLResourceMapping i where i.contractResource.contract = ?1")
+	public List<BLResourceMapping> findByContract(Contract contract);
 
 	@Query("select i.bl from BLResourceMapping i where i.contractResource.contract = ?1")
 	public List<Ladingbill> findBLByContract(Contract contract);

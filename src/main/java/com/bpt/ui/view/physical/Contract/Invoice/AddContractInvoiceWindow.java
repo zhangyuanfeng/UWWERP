@@ -59,7 +59,6 @@ import com.bpt.service.FileTemplateService;
 import com.bpt.service.ItemService;
 import com.bpt.service.LCResourceService;
 import com.bpt.ui.component.ConfirmButton;
-import com.bpt.ui.component.ConfirmDialog;
 import com.bpt.ui.component.MessageBox;
 import com.bpt.ui.view.physical.Contract.ContractDetail;
 import com.bpt.ui.view.physical.Contract.Cost.AddCostWindow;
@@ -73,6 +72,7 @@ import com.bpt.util.FileUtil;
 import com.bpt.util.FtpFileReceiver;
 import com.bpt.util.NotificationUtil;
 import com.bpt.util.StringUtils;
+import com.bpt.util.downloader.WaterRemarkContract;
 import com.constant.ItemConstants;
 import com.constant.ItemEnum;
 import com.constant.StringConstants;
@@ -1365,13 +1365,28 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 		BeanItemContainer<FileTemplate> fileTemplateContainer = new BeanItemContainer<>(FileTemplate.class);
 
 		List<FileTemplate> fileTemplateList = fileTemplateService.findAll();
-		fileTemplateContainer.addAll(fileTemplateList);
-
 		for (FileTemplate tmp : fileTemplateList) {
 			if (tmp.getPath().startsWith("Contract")) {
-				fileTemplateContainer.removeItem(tmp);
+				fileTemplateList.remove(tmp);
 			}
 		}
+		
+		int index = 0;
+		for (FileTemplate tmp : fileTemplateContainer.getItemIds()) {
+			tmp.setName(WaterRemarkContract.OrginalWaterRemark + " " + tmp.getName());
+			
+			index ++;
+			
+			FileTemplate template = new FileTemplate();
+			fileTemplateList.add(index, tmp);
+			
+			template.setName(WaterRemarkContract.CopyWaterRemark + " " + tmp.getName());
+			template.setPath(tmp.getPath());
+			
+			index ++;
+		}
+		
+		fileTemplateContainer.addAll(fileTemplateList);
 
 		fileTemplateComboBox = new ComboBox();
 		fileTemplateLayout.addComponent(fileTemplateComboBox);
