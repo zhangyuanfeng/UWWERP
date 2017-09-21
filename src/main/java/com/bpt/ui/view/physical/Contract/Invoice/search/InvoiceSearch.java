@@ -152,7 +152,7 @@ public class InvoiceSearch extends CustomComponent {
 		table.setSizeFull();
 		table.setFilterBarVisible(true);
 		InvoiceFilterGenerator invoiceFilterGenerator = new InvoiceFilterGenerator();
-		invoiceFilterGenerator.setSelectFilterColumns("resourceRef", "invoiceRef","commodityName");
+		invoiceFilterGenerator.setSelectFilterColumns("commodityName");
 		table.setFilterGenerator(invoiceFilterGenerator);
 		// 双击事件
 		table.addItemClickListener(new ItemClickListener() {

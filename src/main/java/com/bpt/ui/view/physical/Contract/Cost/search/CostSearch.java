@@ -162,7 +162,6 @@ public class CostSearch extends CustomComponent {
 		table.setSizeFull();
 		table.setFilterBarVisible(true);
 		CostFilterGenerator costFilterGenerator = new CostFilterGenerator();
-		costFilterGenerator.setSelectFilterColumns("contractRef", "resourceRef");
 		table.setFilterGenerator(costFilterGenerator);
 		// 双击事件
 		table.addItemClickListener(new ItemClickListener() {

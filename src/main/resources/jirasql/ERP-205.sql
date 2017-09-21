@@ -28,36 +28,11 @@ CREATE TABLE `bl_pool_history` (
   PRIMARY KEY (`id`)
 );
 
--- 数据初始化
+ALTER TABLE `bl_pool`
+MODIFY COLUMN `id`  int(11) NOT NULL AUTO_INCREMENT FIRST ;
 
-INSERT INTO bl_pool (bl_id, status_id)
-SELECT 
-	d.lading_bill_id,
-	m.id
-	
-FROM (
-	-- 避免一个提单被添加多次
-	SELECT 
-		tm.lading_bill_id,
-		CASE
-			WHEN s.name = 'Pending Approve' THEN 'Pending Approval'
-			WHEN s.name = 'Approved' THEN 'InTransit'
-			WHEN s.name = 'Send' THEN 'InTransit'
-			WHEN s.name = 'Costomer Recived' THEN 'Completed'
-			WHEN s.name = 'Rejected' THEN 'Usable'
-		ELSE NULL	END status_name
-	FROM bl_transfer t
-	LEFT JOIN item s on s.id = t.status
-	LEFT JOIN bl_transfer_mapping tm on tm.bl_transfer_id = t.id
-	GROUP BY tm.lading_bill_id	
-)d
-LEFT JOIN (
-	SELECT 
-	i.id, i.name
-	FROM item i 
-	LEFT JOIN item_group g on g.id = i.group_id
-	where g.group_name = 'BL Status'
-)m on m.name = d.status_name;
+ALTER TABLE `bl_pool_history`
+MODIFY COLUMN `id`  int(11) NOT NULL AUTO_INCREMENT FIRST ;
 
 -- 权限
 INSERT INTO function_menu_def (`menu_view_name`, `level`, `basic_function`) VALUES ( 'contractBLPoolView', '2', '0');
