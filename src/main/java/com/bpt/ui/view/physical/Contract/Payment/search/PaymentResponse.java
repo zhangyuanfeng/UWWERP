@@ -50,6 +50,8 @@ public class PaymentResponse {
 
 	// 收款日期
 	private Date paymentDate;
+	
+	private Date MT;
 
 	// 录入日期
 	private Date inputDate;
@@ -229,6 +231,14 @@ public class PaymentResponse {
 
 	public void setUpdateTime(Date updateTime) {
 		this.updateTime = updateTime;
+	}
+
+	public Date getMT() {
+		return MT;
+	}
+
+	public void setMT(Date mT) {
+		MT = mT;
 	}
 
 }

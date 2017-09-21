@@ -322,11 +322,9 @@ public class ContractresourceService {
 		List<Contractresource> contractResourceList = contractresourceRepository.findActiveResource(activeStatusList);
 		
 		for(Contractresource resource:contractResourceList){
-			/*
-			if(resource.getId()!=386){
+			if(resource.getId()!=382){
 				continue;
 			}
-			*/
 			ContractResourcePriceForcast priceForcast = contractResourcePriceForcastRepository.findByContractresource(resource);
 			if(priceForcast==null){
 				priceForcast = new ContractResourcePriceForcast();
@@ -580,7 +578,7 @@ public class ContractresourceService {
 					}
 				}
 			}
-			if (priceForcast.getPricecenterFinal()==null || priceForcast.getPricecenterFinal().doubleValue() < 10) {
+			if (priceForcast.getPricecenterFinal() == null || priceForcast.getPricecenterFinal().doubleValue() < 10) {
 				totalValue = new BigDecimal("0");
 				priceValue = new BigDecimal("0");
 				countMKTPrice(resource, "Contract Value", 49);
@@ -857,7 +855,6 @@ public class ContractresourceService {
 					BigDecimal price = new BigDecimal(0);
 					if (unitValue != null)
 						price = unitValue.setScale(precision, BigDecimal.ROUND_HALF_UP);
-
 					BigDecimal amount = new BigDecimal(0);
 					BigDecimal totalamount = new BigDecimal(0);
 					BigDecimal unit = new BigDecimal(1);

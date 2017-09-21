@@ -247,6 +247,8 @@ public class ExpressionCalculateService {
 
 			MathematicalElement result = expression2.evaluate(supOperatorManager, parameters);
 
+			return new BigDecimal(result.getRealValue());
+			
 		} catch (ParsingException | EvalException e) {
 			// TODO Auto-generated catch block
 			e.printStackTrace();
@@ -942,7 +944,7 @@ public class ExpressionCalculateService {
 
 					BigDecimal totalValue = new BigDecimal(0);
 					for (MarketFutureElement element : elementLists) {
-						if(element!=null&element.getValue()!=null)
+						if(element!=null&&element.getValue()!=null)
 							totalValue = totalValue.add(element.getValue());
 					}
 					if (elementLists.size() > 0) {

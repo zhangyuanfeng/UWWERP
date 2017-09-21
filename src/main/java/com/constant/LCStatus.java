@@ -2,10 +2,7 @@ package com.constant;
 
 import org.springframework.beans.factory.annotation.Autowired;
 
-import com.bpt.entity.Item;
-import com.bpt.repository.ItemGroupRepository;
 import com.bpt.service.ItemService;
-import com.bpt.util.EnumUtil;
 
 public enum LCStatus {
 	

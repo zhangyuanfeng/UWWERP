@@ -11018,6 +11018,14 @@ div.v-layout.v-horizontal.v-widget {
 	width: 100%;
 }
 
+.steward .upload-button .v-upload {
+	display: none;
+}
+
+.steward .upload-button .v-button {
+	display: none;
+}
+
 .steward .erp-btn.erp-primary {
 	background: #5198df;
 	color: #fff;

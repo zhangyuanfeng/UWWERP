@@ -2,6 +2,7 @@ package com.bpt.ui.view.physical.intention.detail;
 
 import java.io.ByteArrayInputStream;
 import java.math.BigDecimal;
+import java.sql.Timestamp;
 import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.HashMap;
@@ -896,6 +897,8 @@ public class IntentionDetailView extends CustomComponent {
 			contractShipEvent = contractShipmentEventService.save(createEvent, null);
 		}
 
+
+			
 		// 查询当前意向的确定邮件附件
 		List<ContractEventFile> fileList = contractEventFileService.findByEventLinkTypeAndEventLinkId("Offer",
 				contract.getId());
@@ -1002,6 +1005,29 @@ public class IntentionDetailView extends CustomComponent {
 						.setMinValue(WMTValue.multiply(new BigDecimal("100").subtract(resourceItem.getToleranceMinus()))
 								.divide(new BigDecimal("100")));
 				resourceComponentService.save(resourcecomponentWMT);
+			}
+			
+			if(resourceItem.getCounterpartyResource()!=null){
+				Item item = itemService.findById(ItemConstants.ITEM_VESSEL_NOMINATION);
+				List<ContractShipmentEvent> eventList = contractShipmentEventService.findByContractresourceAndEventId(resourceItem.getCounterpartyResource(), item);
+				if(eventList.size()>0){
+					ContractShipmentEvent contractShipmentEvent = eventList.get(0);
+					ContractShipmentEvent event = new ContractShipmentEvent();
+					event.setContract(resourceItem.getContract());
+					event.setContractresource(resourceItem);
+					event.setEventId(contractShipmentEvent.getEventId());
+					event.setEventName(contractShipmentEvent.getEventName());
+					event.setEventTime(new Date());
+					event.setUpdatedTime(new Timestamp(new Date().getTime()));
+					event.setUpdatedBy(getCurrentUser());
+					event.setVessel(contractShipmentEvent.getVessel());
+					event.setDemurrageRate(contractShipmentEvent.getDemurrageRate());
+					event.setInsuredAmount(contractShipmentEvent.getInsuredAmount());
+					event.setInsuranceCover(contractShipmentEvent.getInsuranceCover());
+					event.setUponObl(contractShipmentEvent.getUponObl());
+					contractShipmentEventService.save(event);
+				}
+				
 			}
 		}
 		return contract;
