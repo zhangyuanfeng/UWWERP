@@ -35,6 +35,7 @@ import com.bpt.util.NotificationUtil;
 import com.bpt.util.ObjectUtils;
 import com.bpt.util.StringUtils;
 import com.constant.ItemConstants;
+import com.constant.ItemEnum;
 import com.constant.StringConstants;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.ui.Alignment;
@@ -95,6 +96,7 @@ public class BLParameter extends CustomComponent {
 	private Map<String, Label> varianceLabels = new HashMap<>();
 
 	private ResourceParameter resourceParameter;
+	private Contractresource resource;
 
 	private static final Logger logger = LoggerFactory.getLogger(BLParameter.class);
 
@@ -234,7 +236,7 @@ public class BLParameter extends CustomComponent {
 	public void initData(BLResourceMapping mapping) {
 
 		// 获取资源与提单
-		Contractresource resource = mapping.getContractResource();
+		resource = mapping.getContractResource();
 		Ladingbill ladingbill = mapping.getBl();
 
 		setPanelCaption(ladingbill);
@@ -322,6 +324,9 @@ public class BLParameter extends CustomComponent {
 				if (priceIndex.getId().equals(ItemConstants.PRICE_COMPONENT_BL)) {
 					TextField textField = buildTextField(ladingbill.getWeight());
 					varianceMap.put(columnId.toString() + priceIndex.getComponentCode(), textField);
+
+					// email
+					textFieldMap.put(columnId.toString() + priceIndex.getId(), textField);
 					return textField;
 				}
 				ResourceComponent resourceComponent = resourceComponentService
@@ -440,8 +445,35 @@ public class BLParameter extends CustomComponent {
 
 			NotificationUtil.success("Paste data completed!");
 		});
-
 		mainLayout.addComponents(copy, paste);
+
+		// 如果是装港、卸港时，才有Email功能
+		if (propertyName.contains("|L|") || propertyName.contains("D")) {
+			Button emailBtn = new Button(StringConstants.EMAIL);
+			emailBtn.addStyleName("erp-btn erp-primary");
+			emailBtn.addClickListener((e) -> {
+				// 将该列的信息生成Email
+				List<ResourceComponent> resourceComponents = new ArrayList<>();
+				for (PriceIndex priceIndex : priceIndexs) {
+					if (priceIndex.getId() == null)
+						continue;
+					// 这里使用ResourceComponent来封装数据
+					ResourceComponent resourceComponent = new ResourceComponent();
+					TextField textField = textFieldMap.get(propertyName + priceIndex.getId());
+
+					BigDecimal value = textField.getValue().trim().isEmpty() ? null
+							: new BigDecimal(textField.getValue());
+					resourceComponent.setValue(value);
+					resourceComponent.setPriceComponent(priceIndex);
+					resourceComponent.setContractresource(resource);
+					resourceComponents.add(resourceComponent);
+				}
+				//
+
+			});
+			mainLayout.addComponent(emailBtn);
+		}
+
 		return mainLayout;
 	}
 
@@ -475,6 +507,7 @@ public class BLParameter extends CustomComponent {
 
 					if (priceIndex.getId().equals(ItemConstants.PRICE_COMPONENT_BL)) {
 						TextField textField = buildTextField(bLDDMapping.getAmount());
+						textFieldMap.put(columnId.toString() + priceIndex.getId(), textField);
 						return buildLabel(columnId.toString(), priceIndex, textField);
 					}
 					ResourceComponent resourceComponent = resourceComponentService
@@ -524,7 +557,9 @@ public class BLParameter extends CustomComponent {
 						}
 
 						if (priceIndex.getId().equals(ItemConstants.PRICE_COMPONENT_BL)) {
-							return buildTextField(null);
+							TextField textField = buildTextField(null);
+							textFieldMap.put(columnId.toString() + priceIndex.getId(), textField);
+							return textField;
 						}
 						ResourceComponent resourceComponent = resourceComponentService
 								.findByContractresourceAndComponentNameAndPriceComponent(resource, ppName, priceIndex);
@@ -703,11 +738,12 @@ public class BLParameter extends CustomComponent {
 
 				// 计算：（卸港-装港）/装港，并转换称百分数
 				BigDecimal value = new BigDecimal("0");
-				if(priceIndex.getId() == ItemConstants.PRICE_INDEX_WMT||priceIndex.getId() == ItemConstants.PRICE_INDEX_DMT){
+				if (priceIndex.getId() == ItemConstants.PRICE_INDEX_WMT
+						|| priceIndex.getId() == ItemConstants.PRICE_INDEX_DMT) {
 					if (!loadValue.equals(new BigDecimal("0")))
 						value = disportValue.subtract(loadValue).divide(loadValue, 4, BigDecimal.ROUND_HALF_EVEN)
 								.multiply(new BigDecimal("100"));
-				}else{
+				} else {
 					value = disportValue.subtract(loadValue);
 				}
 

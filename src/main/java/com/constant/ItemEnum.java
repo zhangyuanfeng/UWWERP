@@ -9,9 +9,9 @@ import com.bpt.service.ItemService;
 
 public class ItemEnum {
 
-	//Email Receiver
+	// Email Receiver
 	public Content EMAIL_RECEIVER_DEFAULT_RECEIVER = new Content("Default Receiver", "Email Receiver");
-	
+
 	// Attachment Status
 	public Content ATTACHMENT_STATUS_VALID = new Content("Valid", "Attachment Status");
 	public Content ATTACHMENT_STATUS_INVALID = new Content("InValid", "Attachment Status");
@@ -24,6 +24,7 @@ public class ItemEnum {
 	public Content ATTACHMENT_TYPE_CIQ = new Content("CIQ", "Attachment Type");
 	public Content ATTACHMENT_TYPE_LAYTIME = new Content("Laytime", "Attachment Type");
 	public Content ATTACHMENT_TYPE_FRTDIFF = new Content("FrtDiff", "Attachment Type");
+	public Content ATTACHMENT_TYPE_VESSEL_INFO = new Content("Vessel Info", "Attachment Type");
 
 	// Company Type
 	public Content COMPANY_TYPE_CHINESE = new Content("Chinese Company", "Company Type");

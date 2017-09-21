@@ -25,16 +25,12 @@ import com.bpt.entity.Contractresource;
 import com.bpt.entity.DisportDeclaration;
 import com.bpt.entity.FileTemplate;
 import com.bpt.entity.Item;
-import com.bpt.entity.Port;
 import com.bpt.entity.Ship;
 import com.bpt.entity.User;
-import com.bpt.service.ContractCostService;
 import com.bpt.service.ContractEventFileService;
 import com.bpt.service.ContractShipmentEventService;
 import com.bpt.service.DisportDeclarationService;
 import com.bpt.service.FileTemplateService;
-import com.bpt.service.ItemService;
-import com.bpt.service.PortService;
 import com.bpt.ui.component.ConfirmButton;
 import com.bpt.ui.component.ERPPanel;
 import com.bpt.ui.component.FilePreviewWindow;
@@ -82,28 +78,19 @@ public class EditLayTimeCard  extends CustomComponent implements ShipSubmitAfter
 	private ResourceInfoCard resoruceInfoCard;
 
 	private Label portValue;
-	private BeanItemContainer<Item> movementTypeContainer;
-	private BeanItemContainer<Port> portContainer;
 	private ERPPanel panel;
 	private Boolean submitFail;
 	
 	private DateField disportStartLabel;
 	private DateField disportEndLabel;
-	private Label disportNorLabel;
 	private TextField disportRateLabel;
-	private Label costLabel;
 	private Label layTimeAllowed;
 	private Label layTime;
-	private Label costType;
 	private Label demurrageLabel;
 	private Label turnTimeLabel;
 	private Label eventTypeLabel;
 
 	private ContractShipmentEvent contractShipmentEvent;
-	@Autowired
-	private PortService portService;
-	@Autowired
-	private ItemService itemService;
 	@Autowired
 	private ContractShipmentEventService contractShipmentEventService;
 	@Autowired
@@ -112,8 +99,6 @@ public class EditLayTimeCard  extends CustomComponent implements ShipSubmitAfter
 	private ApplicationContext context;
 	@Autowired
 	private ContractEventFileService contractEventFileService;
-	@Autowired
-	private ContractCostService contractCostService;
 	@Autowired
 	private DisportDeclarationService disportDeclarationService;
 	// 上传

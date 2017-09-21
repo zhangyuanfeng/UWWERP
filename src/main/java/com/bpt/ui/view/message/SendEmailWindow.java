@@ -1,5 +1,8 @@
 package com.bpt.ui.view.message;
 
+import java.io.ByteArrayInputStream;
+import java.io.InputStream;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 
@@ -9,19 +12,26 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
 
-import com.bpt.entity.ContractEventFile;
 import com.bpt.service.email.Email;
 import com.bpt.service.email.EmailService;
 import com.bpt.ui.component.ConfirmButton;
+import com.bpt.util.FtpFileReceiver;
 import com.bpt.util.NotificationUtil;
 import com.constant.ItemEnum;
 import com.constant.StringConstants;
+import com.vaadin.data.util.BeanItemContainer;
+import com.vaadin.server.FileDownloader;
 import com.vaadin.server.FontAwesome;
+import com.vaadin.server.StreamResource;
+import com.vaadin.server.StreamResource.StreamSource;
 import com.vaadin.ui.Alignment;
 import com.vaadin.ui.Button;
 import com.vaadin.ui.HorizontalLayout;
 import com.vaadin.ui.RichTextArea;
+import com.vaadin.ui.Table;
+import com.vaadin.ui.Table.ColumnGenerator;
 import com.vaadin.ui.TextField;
+import com.vaadin.ui.Upload;
 import com.vaadin.ui.VerticalLayout;
 import com.vaadin.ui.Window;
 
@@ -33,6 +43,9 @@ public class SendEmailWindow extends Window {
 	private TextField emailSubject;
 	private TextField emailAddresses;
 	private RichTextArea emailContent;
+	private Table attachmentTable;
+
+	private BeanItemContainer<Attachment> container;
 
 	private Button sendBtn;
 	private ConfirmButton cancleBtn;
@@ -59,11 +72,14 @@ public class SendEmailWindow extends Window {
 
 		VerticalLayout mainLayout = new VerticalLayout();
 		mainLayout.setWidth("1000px");
+
 		mainLayout.setMargin(true);
 		mainLayout.setSpacing(true);
 		setContent(mainLayout);
 
 		VerticalLayout emailLayout = buildEmailLayout();
+		emailLayout.addStyleName("erp-componentAutoHeight erp-scrollable-y");
+		emailLayout.setHeight("600px");
 		mainLayout.addComponent(emailLayout);
 
 		HorizontalLayout btnLayout = buildBtn();
@@ -87,6 +103,8 @@ public class SendEmailWindow extends Window {
 			contentBuffer.append("<br>");
 		}
 		emailContent.setValue(contentBuffer.toString());
+
+		container.addAll(emailDataSource.getAttachments());
 
 	}
 
@@ -144,7 +162,72 @@ public class SendEmailWindow extends Window {
 		emailContent.setHeight("350px");
 		mainLayout.addComponent(emailContent);
 
+		Upload upload = buildUpload();
+		mainLayout.addComponent(upload);
+
+		buildAttachmentTable();
+		attachmentTable.setWidth("100%");
+		mainLayout.addComponent(attachmentTable);
+
 		return mainLayout;
+	}
+
+	private Upload buildUpload() {
+		FtpFileReceiver receiver = new FtpFileReceiver();
+		Upload upload = new Upload("Add a Attachment", receiver);
+		upload.addStyleName("erp-primary");
+		upload.addSucceededListener((e) -> {
+			Attachment attachment = new Attachment();
+			attachment.setFileName(receiver.getOldName());
+			attachment.setData(receiver.getFos().toByteArray());
+			container.addItem(attachment);
+			NotificationUtil.success("Lucky, upload succeeded!");
+		});
+		upload.addFailedListener((e) -> {
+			NotificationUtil.error("UnLucky, upload failed!");
+		});
+		return upload;
+	}
+
+	private void buildAttachmentTable() {
+		attachmentTable = new Table();
+		attachmentTable.addStyleName("erp-table");
+
+		attachmentTable.setColumnHeader("fileName", StringConstants.FILE_NAME);
+		attachmentTable.setColumnHeader("action", StringConstants.ACTION);
+
+		container = new BeanItemContainer<>(Attachment.class);
+		attachmentTable.setContainerDataSource(container);
+
+		attachmentTable.addGeneratedColumn("action", new ColumnGenerator() {
+
+			@Override
+			public Object generateCell(Table source, Object itemId, Object columnId) {
+				Attachment attachment = (Attachment) itemId;
+
+				HorizontalLayout layout = new HorizontalLayout();
+
+				Button downloadBtn = new Button(FontAwesome.DOWNLOAD);
+				layout.addComponent(downloadBtn);
+				FileDownloader downloader = new FileDownloader(new StreamResource(new StreamSource() {
+					@Override
+					public InputStream getStream() {
+						return new ByteArrayInputStream(attachment.getData());
+					}
+				}, attachment.getFileName()));
+				downloader.extend(downloadBtn);
+
+				ConfirmButton deleteBtn = new ConfirmButton(FontAwesome.TRASH_O, StringConstants.CONFIRM_DELETE);
+				layout.addComponent(deleteBtn);
+				deleteBtn.addClickListener((e) -> {
+					container.removeItem(attachment);
+				});
+
+				return layout;
+			}
+		});
+		attachmentTable.setVisibleColumns("fileName", "action");
+		attachmentTable.setPageLength(2);
 	}
 
 	private void sendEmail() {
@@ -183,6 +266,7 @@ public class SendEmailWindow extends Window {
 			Email email = new Email();
 			email.setSubject(subject);
 			email.setContent(content);
+			email.addAttachments(container.getItemIds());
 			// 还有附件待处理
 
 			emailService.sendEmail(email, addressesList);
@@ -202,6 +286,8 @@ public class SendEmailWindow extends Window {
 		public List<String> getContent();
 
 		// 附件
-		public List<ContractEventFile> getAttachments();
+		public default List<Attachment> getAttachments() {
+			return new ArrayList<>();
+		}
 	}
 }

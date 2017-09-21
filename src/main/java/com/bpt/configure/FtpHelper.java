@@ -2,7 +2,6 @@ package com.bpt.configure;
 
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
-import java.io.File;
 import java.io.IOException;
 
 import org.apache.commons.net.ftp.FTP;
@@ -24,8 +23,9 @@ public class FtpHelper {
 	@Autowired
 	private FtpConfiguration ftpConfiguration;
 
+	// 目录
 	private String directory;
-	
+
 	private final Logger logger = LoggerFactory.getLogger(FtpHelper.class);
 
 	public FtpHelper(String directory) {
@@ -108,6 +108,12 @@ public class FtpHelper {
 
 	}
 
+	public byte[] retrieveFile(String filename) {
+		ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
+		retrieveFile(filename, outputStream);
+		return outputStream.toByteArray();
+	}
+
 	// 从FTP删除文件的方法
 	public void deleteFile(String fileName) {
 		FTPClient ftpClient = new FTPClient();
@@ -187,9 +193,9 @@ public class FtpHelper {
 				logger.warn(e.getStackTrace().toString());
 				return fileArr;
 			}
-			
+
 		}
-		
+
 		return fileArr;
 	}
 }

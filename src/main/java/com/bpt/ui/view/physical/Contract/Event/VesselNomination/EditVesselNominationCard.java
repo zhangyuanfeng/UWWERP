@@ -51,6 +51,7 @@ import com.bpt.util.FtpFileReceiver;
 import com.bpt.util.NotificationUtil;
 import com.bpt.util.NumberUtils;
 import com.constant.ItemConstants;
+import com.constant.ItemEnum;
 import com.constant.StringConstants;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.server.FileDownloader;
@@ -77,7 +78,7 @@ import com.vaadin.ui.Upload.SucceededListener;
 @SuppressWarnings("serial")
 @Component
 @Scope("prototype")
-public class EditVesselNominationCard extends CustomComponent implements ShipSubmitAfter{
+public class EditVesselNominationCard extends CustomComponent implements ShipSubmitAfter {
 
 	private ShipInfoCard shipInfoCard;
 	private ResourceInfoCard resoruceInfoCard;
@@ -121,7 +122,7 @@ public class EditVesselNominationCard extends CustomComponent implements ShipSub
 	private BeanItemContainer<ContractEventFile> contractEventFileContainer;
 	private Button createFileBtn;
 	private ComboBox fileTemplateComboBox;
-	
+
 	private final Logger logger = LoggerFactory.getLogger(EditVesselNominationCard.class);
 
 	public EditVesselNominationCard() {
@@ -151,18 +152,16 @@ public class EditVesselNominationCard extends CustomComponent implements ShipSub
 
 		shipValue.setValue(contractShipmentEvent.getVessel());
 
-		if(contractShipmentEvent.getDemurrageRate()!=null)				
+		if (contractShipmentEvent.getDemurrageRate() != null)
 			demurrageRateValue.setValue(contractShipmentEvent.getDemurrageRate().toString());
 
-		if(contractShipmentEvent.getInsuredAmount()!=null)
+		if (contractShipmentEvent.getInsuredAmount() != null)
 			insuredAmountValue.setValue(contractShipmentEvent.getInsuredAmount().toString());
 
 		insuranceCoverValue.setValue(contractShipmentEvent.getInsuranceCover());
 
-		if(contractShipmentEvent.getUponObl()!=null)
+		if (contractShipmentEvent.getUponObl() != null)
 			uponOBLValue.setValue(contractShipmentEvent.getUponObl());
-
-
 
 	}
 
@@ -179,7 +178,7 @@ public class EditVesselNominationCard extends CustomComponent implements ShipSub
 		// 初始化合同模版
 		List<FileTemplate> fileTemplateList = fileTemplateService.findAll();
 		fileTemplateContainer.addAll(fileTemplateList);
-		
+
 		for (FileTemplate tmp : fileTemplateList) {
 			if (tmp.getPath().startsWith("Cert")) {
 				fileTemplateContainer.removeItem(tmp);
@@ -236,7 +235,8 @@ public class EditVesselNominationCard extends CustomComponent implements ShipSub
 			contractShipmentEvent.setDemurrageRate(new BigDecimal(demurrageRateValue.getValue()));
 
 		// insured amount
-		if (insuredAmountValue.getValue() == null || insuredAmountValue.getValue().equals("") || !NumberUtils.isFloatNumber(insuredAmountValue.getValue().trim()))
+		if (insuredAmountValue.getValue() == null || insuredAmountValue.getValue().equals("")
+				|| !NumberUtils.isFloatNumber(insuredAmountValue.getValue().trim()))
 			contractShipmentEvent.setInsuredAmount(null);
 		else
 			contractShipmentEvent.setInsuredAmount(new BigDecimal(insuredAmountValue.getValue().trim()));
@@ -286,8 +286,7 @@ public class EditVesselNominationCard extends CustomComponent implements ShipSub
 					contractEventFileList.add(contractEventFile);
 					contractEventFileContainer.removeAllItems();
 					contractEventFileContainer.addAll(contractEventFileList);
-					logger.debug(
-							contractEventFile.getFileName() + "上传成功！更名为:->" + contractEventFile.getFileLocation());
+					logger.debug(contractEventFile.getFileName() + "上传成功！更名为:->" + contractEventFile.getFileLocation());
 				} else {
 					NotificationUtil.error("Please select the correct file upload ");
 				}
@@ -332,14 +331,14 @@ public class EditVesselNominationCard extends CustomComponent implements ShipSub
 			String contractId = "";
 			if (contractShipmentEvent.getContract() != null) {
 				contractId = contractShipmentEvent.getContract().getContractId() + "_";
-				
+
 				contractEventFile.setEventLinkId(contractShipmentEvent.getContract().getId());
 			}
 			contractEventFile.setFileName(contractId + newFilename);
 			contractEventFile.setEventLinkType("Contract");
 			contractEventFile.setUploadTime(new Date());
 			contractEventFile.setUpLoadUser(getCurrentUser());
-			
+
 			contractEventFileList.add(contractEventFile);
 
 			contractEventFileContainer.removeAllItems();
@@ -486,11 +485,39 @@ public class EditVesselNominationCard extends CustomComponent implements ShipSub
 		table.setPageLength(3);
 		table.setWidth("100%");
 		table.setColumnHeader("fileName", StringConstants.FILE_NAME);
+		table.setColumnHeader("attachmentType", StringConstants.Attachment_Type);
 		table.setColumnHeader("fileDescription", StringConstants.File_Description);
 		table.setColumnHeader("action", StringConstants.ACTION);
 
 		contractEventFileContainer = new BeanItemContainer<ContractEventFile>(ContractEventFile.class);
 		table.setContainerDataSource(contractEventFileContainer);
+
+		table.addGeneratedColumn("attachmentType", new ColumnGenerator() {
+
+			@Override
+			public Object generateCell(Table source, Object itemId, Object columnId) {
+				ContractEventFile contractEventFile = (ContractEventFile) itemId;
+
+				BeanItemContainer<Item> itemContainer = new BeanItemContainer<Item>(Item.class);
+				itemContainer.addItem(ItemEnum.getInstance().ATTACHMENT_TYPE_VESSEL_INFO.getItem());
+
+				ComboBox typeBox = new ComboBox();
+				typeBox.setContainerDataSource(itemContainer);
+				typeBox.setItemCaptionMode(ItemCaptionMode.PROPERTY);
+				typeBox.setItemCaptionPropertyId("name");
+				// 如果数据库该附件类型已存入，则取出
+				typeBox.setValue(contractEventFile.getAttachmentType());
+				typeBox.addValueChangeListener(e -> {
+					if (typeBox.getValue() == null)
+						contractEventFile.setAttachmentType(null);
+					else
+						contractEventFile.setAttachmentType((Item) typeBox.getValue());
+					contractEventFileService.save(contractEventFile);
+					table.refreshRowCache();
+				});
+				return typeBox;
+			}
+		});
 
 		// 附件 描述
 		table.addGeneratedColumn("fileDescription", new ColumnGenerator() {
@@ -525,12 +552,12 @@ public class EditVesselNominationCard extends CustomComponent implements ShipSub
 				fileDownloader.extend(downloadButton);
 
 				// Delete Button
-				ConfirmButton deleteBtn = new ConfirmButton(FontAwesome.TRASH_O,StringConstants.CONFIRM_DELETE);
+				ConfirmButton deleteBtn = new ConfirmButton(FontAwesome.TRASH_O, StringConstants.CONFIRM_DELETE);
 				deleteBtn.addClickListener(e -> {
 					deleteFile(contractEventFile);
 				});
 				operationLayout.addComponents(downloadButton, deleteBtn);
-				
+
 				Button filePreviewBtn = new Button(FontAwesome.ENVELOPE_O);
 				operationLayout.addComponent(filePreviewBtn);
 				filePreviewBtn.addClickListener((e) -> {
@@ -540,11 +567,11 @@ public class EditVesselNominationCard extends CustomComponent implements ShipSub
 			}
 		});
 
-		table.setVisibleColumns("fileName", "fileDescription", "action");
+		table.setVisibleColumns("fileName", "attachmentType", "fileDescription", "action");
 		return table;
 	}
 
-	// 删除文件的方法 
+	// 删除文件的方法
 	private void deleteFile(ContractEventFile contractEventFile) {
 		if (contractEventFile.getId() != null) {
 			// delete this file from database.
@@ -559,6 +586,7 @@ public class EditVesselNominationCard extends CustomComponent implements ShipSub
 		contractEventFileContainer.addAll(contractEventFileList);
 
 	}
+
 	// 输入信息，包括基本字段以及附件
 	private HorizontalLayout buildMainLayout() {
 
@@ -578,19 +606,19 @@ public class EditVesselNominationCard extends CustomComponent implements ShipSub
 	}
 
 	public Boolean submit() {
-		if (insuranceCoverValue.getValue() == null || insuranceCoverValue.getValue().equals("")){
+		if (insuranceCoverValue.getValue() == null || insuranceCoverValue.getValue().equals("")) {
 			NotificationUtil.error("Insurance Cover can not be null.");
 			return false;
 		}
 		ItemGroup ig = itemGroupService.findByName("Insurance Cover");
-		Item it = itemService.findByItemGroupAndName(ig,StringConstants.No_Insurance);
+		Item it = itemService.findByItemGroupAndName(ig, StringConstants.No_Insurance);
 		Item ic = (Item) insuranceCoverValue.getValue();
-		if(insuranceCoverValue.getValue() != null && !it.getName().equals(ic.getName())){
-			if(insuredAmountValue.getValue() == null || insuredAmountValue.getValue().equals("")){
+		if (insuranceCoverValue.getValue() != null && !it.getName().equals(ic.getName())) {
+			if (insuredAmountValue.getValue() == null || insuredAmountValue.getValue().equals("")) {
 				NotificationUtil.error("Insured Amount can not be null.");
 				return false;
 			}
-			if(!NumberUtils.isFloatNumber(insuredAmountValue.getValue().trim())){
+			if (!NumberUtils.isFloatNumber(insuredAmountValue.getValue().trim())) {
 				NotificationUtil.error("Insured Amount must be a number.");
 				return false;
 			}
@@ -601,30 +629,29 @@ public class EditVesselNominationCard extends CustomComponent implements ShipSub
 		Contractresource resource = contractShipmentEvent.getContractresource();
 		resource.setDemurrageRate(demurrageRateValue.getValue());
 		contractresourceService.save(resource);
-		
+
 		// BE-596 phyiscal项目下insurance增加一个pre-insurance的sheet
 		Item insuranceCover = contractShipmentEvent.getInsuranceCover();
 		BigDecimal insuredAmount = contractShipmentEvent.getInsuredAmount();
-		
-		if ((insuranceCover != null && insuranceCover.getId() != null)
-				|| insuredAmount != null) {
-			PreInsurance preInsurance = 
-					preInsuranceService.findByResourceAndVessel(resource, contractShipmentEvent.getVessel());
-			
+
+		if ((insuranceCover != null && insuranceCover.getId() != null) || insuredAmount != null) {
+			PreInsurance preInsurance = preInsuranceService.findByResourceAndVessel(resource,
+					contractShipmentEvent.getVessel());
+
 			if (preInsurance == null) {
 				preInsurance = new PreInsurance();
-				
+
 				preInsurance.setResource(resource);
 				preInsurance.setVessel(contractShipmentEvent.getVessel());
 				preInsurance.setCreateBy(getCurrentUser());
 				preInsurance.setCreateDate(new Date());
 			}
-			
+
 			preInsurance.setInsuranceCover(insuranceCover);
 			preInsurance.setInsuredAmount(insuredAmount);
 			preInsurance.setUpdateBy(getCurrentUser());
 			preInsurance.setUpdateDate(new Date());
-			
+
 			preInsuranceService.save(preInsurance);
 		}
 
@@ -632,25 +659,25 @@ public class EditVesselNominationCard extends CustomComponent implements ShipSub
 		updateEvent(contractShipmentEvent);
 		return true;
 	}
-	
-	
+
 	/**
-	 *  进口合同报船信息新增和修改后，自动检索所有CounterParty是该资源的出口资源，新增和修改对应的报船信息
-	 *  ZCX
+	 * 进口合同报船信息新增和修改后，自动检索所有CounterParty是该资源的出口资源，新增和修改对应的报船信息 ZCX
 	 */
-	public void updateEvent(ContractShipmentEvent contractShipmentEvent){
-		if(contractShipmentEvent.getContract().getRoleId().getId()==ItemConstants.ITEM_ROLE_BUYER){ // 进口
+	public void updateEvent(ContractShipmentEvent contractShipmentEvent) {
+		if (contractShipmentEvent.getContract().getRoleId().getId() == ItemConstants.ITEM_ROLE_BUYER) { // 进口
 			// 报船
 			Item item = itemService.findById(ItemConstants.ITEM_VESSEL_NOMINATION);
-			List<Contractresource> ContractresourceList = contractresourceService.findByCounterpartyResource(contractShipmentEvent.getContractresource());
-			for(Contractresource resource:ContractresourceList){
-				List<ContractShipmentEvent> eventList = contractShipmentEventService.findByContractresourceAndEventId(resource, item);
+			List<Contractresource> ContractresourceList = contractresourceService
+					.findByCounterpartyResource(contractShipmentEvent.getContractresource());
+			for (Contractresource resource : ContractresourceList) {
+				List<ContractShipmentEvent> eventList = contractShipmentEventService
+						.findByContractresourceAndEventId(resource, item);
 				ContractShipmentEvent event;
 				// 对手的Event
-				if(eventList.size()==0){
-					event= new ContractShipmentEvent();
-				}else{
-					event= eventList.get(0);
+				if (eventList.size() == 0) {
+					event = new ContractShipmentEvent();
+				} else {
+					event = eventList.get(0);
 				}
 				event.setContract(resource.getContract());
 				event.setContractresource(resource);
@@ -665,15 +692,16 @@ public class EditVesselNominationCard extends CustomComponent implements ShipSub
 				event.setInsuranceCover(contractShipmentEvent.getInsuranceCover());
 				event.setUponObl(contractShipmentEvent.getUponObl());
 				contractShipmentEventService.save(event);
-				/** 
-				 *  处理附件
+				/**
+				 * 处理附件
 				 */
 				// 清空出口资源事件的所有附件
 				Set<ContractEventFile> sellList = contractEventFileService.findByContractShipmentEvent(event);
 				sellList.clear();
 				// 当前进口资源事件的所有附件
-				Set<ContractEventFile> buyList = contractEventFileService.findByContractShipmentEvent(contractShipmentEvent);
-				for(ContractEventFile oneFile:buyList){
+				Set<ContractEventFile> buyList = contractEventFileService
+						.findByContractShipmentEvent(contractShipmentEvent);
+				for (ContractEventFile oneFile : buyList) {
 					ContractEventFile copyFile = new ContractEventFile();
 					copyFile.setAttachmentType(oneFile.getAttachmentType());
 					copyFile.setEventLinkId(oneFile.getEventLinkId());
@@ -690,14 +718,15 @@ public class EditVesselNominationCard extends CustomComponent implements ShipSub
 			}
 		}
 	}
+
 	private User getCurrentUser() {
 		return (User) VaadinSession.getCurrent().getAttribute(User.class.getName());
 	}
+
 	@Override
 	public void sumbit(Ship ship) {
 		initShip();
 		shipValue.setValue(ship);
 	}
-
 
 }

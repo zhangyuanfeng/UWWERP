@@ -10,6 +10,7 @@ import org.springframework.stereotype.Service;
 import com.bpt.entity.Contract;
 import com.bpt.entity.ContractEventFile;
 import com.bpt.entity.ContractShipmentEvent;
+import com.bpt.entity.Item;
 import com.bpt.repository.ContractEventFileRepository;
 import com.constant.ItemEnum;
 
@@ -34,6 +35,10 @@ public class ContractEventFileService {
 	public Set<ContractEventFile>  findByContractShipmentEvent(ContractShipmentEvent contractShipmentEvent){
 		return contractEventFileRepository.findByContractShipmentEvent(contractShipmentEvent);
 		
+	}
+	
+	public List<ContractEventFile>  findByContractShipmentEventAndAttachmentType(ContractShipmentEvent contractShipmentEvent, Item attachmentType){
+		return contractEventFileRepository.findByContractShipmentEventAndAttachmentType(contractShipmentEvent, attachmentType);
 	}
 	
 	public void save(ContractEventFile contractEventFile){

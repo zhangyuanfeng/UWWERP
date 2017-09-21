@@ -15,12 +15,16 @@ import org.springframework.stereotype.Component;
 import com.bpt.entity.Contract;
 import com.bpt.entity.ContractShipmentEvent;
 import com.bpt.entity.Contractresource;
-import com.bpt.entity.Insurance;
 import com.bpt.entity.Item;
+import com.bpt.service.CommodityTypicalValueService;
+import com.bpt.service.ContractEventFileService;
 import com.bpt.service.ContractShipmentEventService;
 import com.bpt.service.ContractresourceService;
 import com.bpt.service.ItemService;
 import com.bpt.ui.component.ERPPanel;
+import com.bpt.ui.view.message.EmailDataSourceHelper;
+import com.bpt.ui.view.message.SendEmailWindow;
+import com.bpt.ui.view.message.SendEmailWindow.EmailDataSource;
 import com.bpt.ui.view.physical.Contract.ContractTabRefresh;
 import com.bpt.ui.view.physical.Contract.Event.Laytime.BrowseLaytimeView;
 import com.bpt.ui.view.physical.Contract.Event.Laytime.EditLayTimeWindow;
@@ -46,6 +50,7 @@ import com.vaadin.ui.Table;
 import com.vaadin.ui.Table.ColumnGenerator;
 import com.vaadin.ui.UI;
 import com.vaadin.ui.VerticalLayout;
+import com.vaadin.ui.Window;
 
 @SuppressWarnings("serial")
 @Component
@@ -65,10 +70,13 @@ public class ContractDetailEventView extends CustomComponent implements Contract
 	private ContractShipmentEventService contractShipmentEventService;
 	@Autowired
 	private ItemService itemService;
+	@Autowired
+	private EmailDataSourceHelper emailDataSourceHelper;
 
 	private List<ContractShipmentEvent> list = new ArrayList<>();
 
 	private final Logger logger = LoggerFactory.getLogger(ContractDetailEventView.class);
+
 	@PostConstruct
 	private void init() {
 		initUI();
@@ -137,7 +145,7 @@ public class ContractDetailEventView extends CustomComponent implements Contract
 
 			}
 		});
-		
+
 		table.addGeneratedColumn("eventName", new ColumnGenerator() {
 			@Override
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
@@ -146,7 +154,7 @@ public class ContractDetailEventView extends CustomComponent implements Contract
 
 			}
 		});
-		
+
 		SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
 		table.addGeneratedColumn("eventTime", new ColumnGenerator() {
 			@Override
@@ -168,7 +176,8 @@ public class ContractDetailEventView extends CustomComponent implements Contract
 					return new Label(elementData.getLoadingPort().getName());
 				else if (elementData.getUnloadingPort() != null)
 					return new Label(elementData.getUnloadingPort().getName());
-				else return new Label();
+				else
+					return new Label();
 
 			}
 		});
@@ -196,7 +205,7 @@ public class ContractDetailEventView extends CustomComponent implements Contract
 
 			}
 		});
-		
+
 		table.addGeneratedColumn("CreateBy", new ColumnGenerator() {
 			@Override
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
@@ -208,7 +217,7 @@ public class ContractDetailEventView extends CustomComponent implements Contract
 
 			}
 		});
-		
+
 		table.addGeneratedColumn("Action", new ColumnGenerator() {
 			@Override
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
@@ -223,8 +232,8 @@ public class ContractDetailEventView extends CustomComponent implements Contract
 				// 如果是合同新增事件则不允许编辑
 				if (elementData.getEventId().getId().equals(ItemConstants.CONTRACT_CREATE))
 					editButton.setEnabled(false);
-				else if (elementData.getEventId().getId().intValue() 
-						== ItemEnum.getInstance().CONTRACT_EVENT_INTERNAL_TRANSFER.getId()) 
+				else if (elementData.getEventId().getId()
+						.intValue() == ItemEnum.getInstance().CONTRACT_EVENT_INTERNAL_TRANSFER.getId())
 					editButton.setEnabled(false);
 
 				Button BrowseBtn = new Button(StringConstants.Browse);
@@ -233,17 +242,44 @@ public class ContractDetailEventView extends CustomComponent implements Contract
 					browseWindow(elementData);
 				});
 				operationLayout.addComponents(editButton, BrowseBtn);
+
+				if (elementData.getEventId().equals(ItemEnum.getInstance().CONTRACT_EVENT_NOMINATION.getItem())
+						|| elementData.getEventId().equals(ItemEnum.getInstance().CONTRACT_EVENT_MOVEMENT.getItem())) {
+					operationLayout.addComponent(buildSendEmailBtn(elementData));
+				}
+
 				return operationLayout;
 			}
 		});
 
-		table.setVisibleColumns("eventType", "eventName", "eventTime", "locationName", "Vessel", "Resource", "CreateBy","Action");
+		table.setVisibleColumns("eventType", "eventName", "eventTime", "locationName", "Vessel", "Resource", "CreateBy",
+				"Action");
 		table.setWidth("100%");
 		panel.addBodyContent(table);
 
 		setCompositionRoot(mainLayout);
 	}
 
+	private Button buildSendEmailBtn(ContractShipmentEvent event) {
+		Button btn = new Button(StringConstants.EMAIL);
+		btn.addStyleName("link");
+		btn.addClickListener((e) -> {
+			Window window = context.getBean(SendEmailWindow.class, buildEmailDataSource(event));
+			UI.getCurrent().addWindow(window);
+		});
+		return btn;
+	}
+
+	private EmailDataSource buildEmailDataSource(ContractShipmentEvent event) {
+		Item type = event.getEventId();
+
+		if (type.equals(ItemEnum.getInstance().CONTRACT_EVENT_NOMINATION.getItem())) {
+			return emailDataSourceHelper.buildNominationEventEmailDataSource(event);
+		} else if (type.equals(ItemEnum.getInstance().CONTRACT_EVENT_MOVEMENT.getItem())) {
+			return emailDataSourceHelper.buildMovementEventEmailDataSource(event);
+		}
+		return null;
+	}
 
 	private void browseWindow(ContractShipmentEvent elementData) {
 		switch ((int) elementData.getEventId().getId()) {
@@ -285,7 +321,7 @@ public class ContractDetailEventView extends CustomComponent implements Contract
 		}
 	}
 
-	public void editWindow(ContractShipmentEvent elementData){
+	public void editWindow(ContractShipmentEvent elementData) {
 		switch ((int) elementData.getEventId().getId()) {
 		case ItemConstants.ITEM_VESSEL_NOMINATION:
 			EditVesselNominationWindow editVesselNominationWindow = new EditVesselNominationWindow(context);
@@ -333,8 +369,8 @@ public class ContractDetailEventView extends CustomComponent implements Contract
 	public void initDate(Contract contract) {
 		this.contract = contract;
 		panel.setHeader("Contract Reference: " + contract.getContractId());
-		logger.debug("init"+container.size());
-		
+		logger.debug("init" + container.size());
+
 		// 更新Event列表
 		updateTable();
 
@@ -350,48 +386,54 @@ public class ContractDetailEventView extends CustomComponent implements Contract
 
 	@Override
 	public void refresh() {
-		logger.debug("refresh"+container.size());
+		logger.debug("refresh" + container.size());
 		updateTable();
 	}
-	// ZCX 修改出口合同Event显示列表。 关于 Vessel Nomination 和 Vessel Movement 两种状态的 Event 直接显示 资源 对应的进口合同资源的 Event
-	public void updateTable(){
+
+	// ZCX 修改出口合同Event显示列表。 关于 Vessel Nomination 和 Vessel Movement 两种状态的 Event
+	// 直接显示 资源 对应的进口合同资源的 Event
+	public void updateTable() {
 		container.removeAllItems();
 		// 报船
 		Item item = itemService.findById(ItemConstants.ITEM_VESSEL_NOMINATION);
 		// 船动
 		Item itemMove = itemService.findById(ItemConstants.ITEM_VESSEL_MOVEMENT);
 
-		if(contract.getRoleId().getId()==ItemConstants.ITEM_ROLE_SELLER){ // 出口
+		if (contract.getRoleId().getId() == ItemConstants.ITEM_ROLE_SELLER) { // 出口
 			list.clear();
-			List<ContractShipmentEvent> contractShipmentEventList = contractShipmentEventService.findByContract(contract);
+			List<ContractShipmentEvent> contractShipmentEventList = contractShipmentEventService
+					.findByContract(contract);
 
-			for(ContractShipmentEvent event:contractShipmentEventList){
-				// 如果不是Vessel Nomination 和 Vessel Movement这两种状态 
-				if(event.getEventId().getId()!=ItemConstants.ITEM_VESSEL_NOMINATION && event.getEventId().getId()!=ItemConstants.ITEM_VESSEL_MOVEMENT){
+			for (ContractShipmentEvent event : contractShipmentEventList) {
+				// 如果不是Vessel Nomination 和 Vessel Movement这两种状态
+				if (event.getEventId().getId() != ItemConstants.ITEM_VESSEL_NOMINATION
+						&& event.getEventId().getId() != ItemConstants.ITEM_VESSEL_MOVEMENT) {
 					list.add(event);
 				}
 			}
 			// 当前出口合同的所有资源
-			List <Contractresource> contractResourcelist = contractresourceService.findByContract(contract);
-			for(Contractresource contractResource:contractResourcelist){
+			List<Contractresource> contractResourcelist = contractresourceService.findByContract(contract);
+			for (Contractresource contractResource : contractResourcelist) {
 				// 查询已经存在相同对手 且意向相反的合同
-				if(contractResource.getCounterpartyResource()==null){
+				if (contractResource.getCounterpartyResource() == null) {
 					continue;
 				}
 				// 添加进口的报船事件
-				List<ContractShipmentEvent> contractShipmentEvents =contractShipmentEventService.findByContractresourceAndEventId(contractResource.getCounterpartyResource(), item);
+				List<ContractShipmentEvent> contractShipmentEvents = contractShipmentEventService
+						.findByContractresourceAndEventId(contractResource.getCounterpartyResource(), item);
 				list.addAll(contractShipmentEvents);
 				// 添加进口的船动事件
-				List<ContractShipmentEvent> MoveEvents =contractShipmentEventService.findByContractresourceAndEventId(contractResource.getCounterpartyResource(), itemMove);
+				List<ContractShipmentEvent> MoveEvents = contractShipmentEventService
+						.findByContractresourceAndEventId(contractResource.getCounterpartyResource(), itemMove);
 				list.addAll(MoveEvents);
 			}
 			container.removeAllItems();
 			container.addAll(list);
-			
-		}else{ // 进口
+
+		} else { // 进口
 			container.removeAllItems();
 			container.addAll(contractShipmentEventService.findByContract(contract));
-			
+
 		}
 	}
 }
