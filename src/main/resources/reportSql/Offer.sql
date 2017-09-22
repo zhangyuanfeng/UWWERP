@@ -91,7 +91,8 @@ UNION
 		cr.quantity AS 'Quantity',
 		cr.priceShortForm AS 'Price',
 		u.userid AS 'OperationUser',
-		c.offer_date AS 'OfferDate'
+		c.offer_date AS 'OfferDate',
+		c.create_time AS 'createDate'
 	FROM
 		contract c
 	LEFT JOIN item it ON it.id = c.role_id

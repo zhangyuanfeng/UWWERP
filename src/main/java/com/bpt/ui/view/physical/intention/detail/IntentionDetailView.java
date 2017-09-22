@@ -1027,7 +1027,6 @@ public class IntentionDetailView extends CustomComponent {
 					event.setUponObl(contractShipmentEvent.getUponObl());
 					contractShipmentEventService.save(event);
 				}
-				
 			}
 		}
 		return contract;
