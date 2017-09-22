@@ -123,6 +123,7 @@ public class IntentionDetailView extends CustomComponent {
 	private ComboBox traderBox;
 	private ComboBox operationUserBox;
 	private ComboBox brokerBox;
+	private ComboBox regardCounterpartyValue;
 	private VerticalLayout mainLayout;
 	private Button editBtn;
 	private ComboBox profitCenterBox;
@@ -131,6 +132,7 @@ public class IntentionDetailView extends CustomComponent {
 	private Label counterpartyLLabel;
 	private Label traderLLabel;
 	private Label brokerLLabel;
+	private Label regardCounterpartyLabel;
 	private Label statusValueLabel;
 	private Label profitCenterLabel;
 	private Button submitBtn;
@@ -344,7 +346,7 @@ public class IntentionDetailView extends CustomComponent {
 				taskService.setAssignee(task.getId(), getCurrentUser().getUserid());
 				taskService.complete(task.getId());
 			}
-			
+
 				if (taskList.size() == 0) {
 				ProcessDefinition processDefintition = repositoryService.createProcessDefinitionQuery()
 						.processDefinitionKey("IntentionConfirm").latestVersion().singleResult();
@@ -619,6 +621,30 @@ public class IntentionDetailView extends CustomComponent {
 			}
 		});
 
+		// Regard As ，Required
+		Label regardCounterparty = new Label(StringConstants.REGARD_AS_COUNTERPARY);
+		regardCounterparty.addStyleName("erp-control-label");
+		infoGrid.addComponent(regardCounterparty, 2, 3);
+
+		regardCounterpartyValue = new ComboBox();
+		regardCounterpartyValue.addStyleName("erp-form-control");
+		infoGrid.addComponent(regardCounterpartyValue, 3, 3);
+		regardCounterpartyValue.setRequired(true);
+		regardCounterpartyValue.setRequiredError("Regard Counterparty can not be null.");
+		List<Company> regardCounterpartyValueList = companyService.findActiveByCompanyTypeId(334);
+		BeanItemContainer<Company> regardCounterpartyValueContainer = new BeanItemContainer<Company>(Company.class);
+		regardCounterpartyValueContainer.addAll(regardCounterpartyValueList);
+		regardCounterpartyValue.setContainerDataSource(regardCounterpartyValueContainer);
+		// 设置模式
+		regardCounterpartyValue.setItemCaptionMode(ItemCaptionMode.EXPLICIT);
+		// 设置标题
+		List<Company> companys = regardCounterpartyValueContainer.getItemIds();
+		for (Company company : companys) {
+			String caption = StringUtils.isTrimEmpty(company.getCompanyNameCn()) ? company.getCompanyName()
+					: company.getCompanyNameCn();
+			regardCounterpartyValue.setItemCaption(company, caption);
+		}
+
 	}
 
 	// 显示主项信息界面对应编辑按钮的创建
@@ -732,6 +758,14 @@ public class IntentionDetailView extends CustomComponent {
 		brokerLLabel.addStyleName("erp-form-control");
 		infoGrid.addComponent(brokerLLabel, 5, 2);
 
+		// Regard As
+		Label regardCounterparty = new Label(StringConstants.REGARD_AS_COUNTERPARY);
+		regardCounterparty.addStyleName("erp-control-label");
+		infoGrid.addComponent(regardCounterparty, 0, 3);
+		regardCounterpartyLabel = new Label();
+		regardCounterpartyLabel.addStyleName("erp-form-control");
+		infoGrid.addComponent(regardCounterpartyLabel, 1, 3, 5, 3);
+
 	}
 
 	public void refreshData() {
@@ -758,6 +792,8 @@ public class IntentionDetailView extends CustomComponent {
 			paymentTermLLabel.setValue(contract.getPaymentTermId().getName());
 		if (contract.getBroker() != null)
 			brokerLLabel.setValue(contract.getBroker().getCompanyName());
+		if (contract.getRegardCounterpartyId() != null)
+			regardCounterpartyLabel.setValue(contract.getRegardCounterpartyId().getCompanyCode());
 
 	}
 
@@ -795,6 +831,8 @@ public class IntentionDetailView extends CustomComponent {
 			paymentTermLLabel.setValue(contract.getPaymentTermId().getName());
 		if (contract.getBroker() != null)
 			brokerLLabel.setValue(contract.getBroker().getCompanyName());
+		if (contract.getRegardCounterpartyId() != null)
+			regardCounterpartyLabel.setValue(contract.getRegardCounterpartyId().getCompanyCode());
 
 		CommodityInfo();
 
@@ -827,6 +865,8 @@ public class IntentionDetailView extends CustomComponent {
 		paymentTermBox.setValue(contract.getPaymentTermId());
 		brokerBox.setValue(contract.getBroker());
 
+		regardCounterpartyValue.setValue(contract.getRegardCounterpartyId());
+
 		profitCenterBox.setValue(contract.getProfitCenter());
 	}
 
@@ -839,7 +879,8 @@ public class IntentionDetailView extends CustomComponent {
 	}
 
 	// 主项中点击提交的方法
-	public void submit() {
+	private void submit() {
+
 		contract = getContract();
 		contract.setContractId(intentionRef.getValue());
 		contract.setRoleId((Item) roleValueBox.getValue());
@@ -855,6 +896,7 @@ public class IntentionDetailView extends CustomComponent {
 		contract.setProfitCenter((CompanyTeam) profitCenterBox.getValue());
 		contract.setPaymentTermId((Item) paymentTermBox.getValue());
 		contract.setBroker((Company) brokerBox.getValue());
+		contract.setRegardCounterpartyId((Company) regardCounterpartyValue.getValue());
 		contract.setOperationUserId(getCurrentUser());
 		contract.setUpdateBy(getCurrentUser());
 		contract.setUpdateTime(new Date());
@@ -1539,21 +1581,21 @@ public class IntentionDetailView extends CustomComponent {
 
 	private boolean judge() {
 		if (roleValueBox.getValue() == null || roleValueBox.getValue().equals("")) {
-			NotificationUtil.show("Role can not be null");
+			NotificationUtil.error("Role can not be null");
 			return false;
 		}
 		if (counterpartyBox.getValue() == null) {
-			NotificationUtil.show("Offer Counterparty can not be null");
+			NotificationUtil.error("Offer Counterparty can not be null");
 			return false;
 		}
 
 		if (traderBox.getValue() == null) {
-			NotificationUtil.show("Trader can not be null");
+			NotificationUtil.error("Trader can not be null");
 			return false;
 		}
 
 		if (offerDateDateField.getValue() == null) {
-			NotificationUtil.show("OfferDate can not be null");
+			NotificationUtil.error("OfferDate can not be null");
 			return false;
 		}
 		/*
@@ -1562,7 +1604,12 @@ public class IntentionDetailView extends CustomComponent {
 		 */
 
 		if (operationUserBox.getValue() == null) {
-			NotificationUtil.show("Operation User can not be null");
+			NotificationUtil.error("Operation User can not be null");
+			return false;
+		}
+
+		if (regardCounterpartyValue.getValue() == null) {
+			NotificationUtil.error("Regard Conuterparty can not be null");
 			return false;
 		}
 

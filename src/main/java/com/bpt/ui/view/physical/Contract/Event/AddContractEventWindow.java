@@ -466,9 +466,15 @@ public class AddContractEventWindow extends Window {
 					cardLayout.setVisible(true);
 					cardLayout.addComponent(transferCard);
 				} else if (movementSet.contains(eventType.getId().intValue()) && vesselMovementCard != null) {
-					dateLayout.setVisible(false);
-					cardLayout.setVisible(true);
-					cardLayout.addComponent(vesselMovementCard);
+					if(contract.getRoleId().getId() == ItemEnum.getInstance().CONTRACT_ROLE_BUYER.getId()){
+						dateLayout.setVisible(false);
+						cardLayout.setVisible(true);
+						cardLayout.addComponent(vesselMovementCard);
+					}else if(eventType.getId() == ItemEnum.getInstance().CONTRACT_EVENT_DISPORT_DECLARATION.getId()){
+						dateLayout.setVisible(false);
+						cardLayout.setVisible(true);
+						cardLayout.addComponent(vesselMovementCard);
+					}
 				} else if (eventType.getId().intValue() == ItemEnum.getInstance().CONTRACT_EVENT_DISCHARGE_NOR.getId()
 						&& dischargePortNorCard != null) {
 					dateLayout.setVisible(false);
@@ -600,17 +606,19 @@ public class AddContractEventWindow extends Window {
 				for (Contractresource contractresource : contractresources) {
 					// Vessel Nomination, load quantity,  load quality, Disport declaration
 					if (movementSet.contains(eventType.getId())) {
-						List<ContractShipmentEvent> list = contractShipmentEventService
-								.findByContractresourceAndEventId(contractresource, eventType);
-						if (list.size() > 0) {
-							NotificationUtil.error(StringConstants.THIS_EVENT_TYPE_HAS_EXIST);
-							submit.setEnabled(true);
-							return;
-						}
-						// ERP-229
-						if (vesselMovementCard != null && !vesselMovementCard.checkSubmit()) {
-							submit.setEnabled(true);
-							return;
+						if(contract.getRoleId().getId() == ItemEnum.getInstance().CONTRACT_ROLE_BUYER.getId()||eventType.getId() == ItemEnum.getInstance().CONTRACT_EVENT_DISPORT_DECLARATION.getId()){
+							List<ContractShipmentEvent> list = contractShipmentEventService
+									.findByContractresourceAndEventId(contractresource, eventType);
+							if (list.size() > 0) {
+								NotificationUtil.error(StringConstants.THIS_EVENT_TYPE_HAS_EXIST);
+								submit.setEnabled(true);
+								return;
+							}
+							// ERP-229
+							if (vesselMovementCard != null && !vesselMovementCard.checkSubmit()) {
+								submit.setEnabled(true);
+								return;
+							}
 						}
 					} else if (eventType.getId().intValue() == ItemEnum.getInstance().CONTRACT_EVENT_ACTUAL_RESULTS.getId()) {
 						List<ContractShipmentEvent> actualList = contractShipmentEventService

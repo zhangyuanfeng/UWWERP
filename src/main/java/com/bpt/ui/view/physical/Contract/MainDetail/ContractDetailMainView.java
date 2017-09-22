@@ -1382,7 +1382,7 @@ public class ContractDetailMainView extends CustomComponent {
 
 		// Regard as Counterparty
 		Label regardCounterparty = new Label(StringConstants.REGARD_AS_COUNTERPARY + ":");
-		Counterparty.addStyleName("erp-form-label");
+		regardCounterparty.addStyleName("erp-form-label");
 		regardCounterpartyValue = new ComboBox();
 		regardCounterpartyValue.addStyleName("erp-form-control");
 		regardCounterpartyValue.setRequired(true);
