@@ -2,8 +2,10 @@ package com.bpt.ui.view.message;
 
 import java.io.ByteArrayInputStream;
 import java.io.InputStream;
+import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Date;
 import java.util.List;
 
 import javax.annotation.PostConstruct;
@@ -12,6 +14,9 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
 
+import com.bpt.entity.EmailLog;
+import com.bpt.entity.User;
+import com.bpt.service.EmailLogService;
 import com.bpt.service.email.Email;
 import com.bpt.service.email.EmailService;
 import com.bpt.ui.component.ConfirmButton;
@@ -23,10 +28,12 @@ import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.server.FileDownloader;
 import com.vaadin.server.FontAwesome;
 import com.vaadin.server.StreamResource;
+import com.vaadin.server.VaadinSession;
 import com.vaadin.server.StreamResource.StreamSource;
 import com.vaadin.ui.Alignment;
 import com.vaadin.ui.Button;
 import com.vaadin.ui.HorizontalLayout;
+import com.vaadin.ui.Panel;
 import com.vaadin.ui.RichTextArea;
 import com.vaadin.ui.Table;
 import com.vaadin.ui.Table.ColumnGenerator;
@@ -44,6 +51,7 @@ public class SendEmailWindow extends Window {
 	private TextField emailAddresses;
 	private RichTextArea emailContent;
 	private Table attachmentTable;
+	private VerticalLayout emailLogLayout;
 
 	private BeanItemContainer<Attachment> container;
 
@@ -52,8 +60,15 @@ public class SendEmailWindow extends Window {
 
 	@Autowired
 	private EmailService emailService;
+	@Autowired
+	private EmailLogService emailLogService;
 
 	private EmailDataSource emailDataSource;
+	private SimpleDateFormat dateFormat = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
+	
+	//控制是否显示
+	private HorizontalLayout btnLayout;
+	private Upload upload;
 
 	public SendEmailWindow() {
 
@@ -70,19 +85,23 @@ public class SendEmailWindow extends Window {
 		setCaption("<b>" + StringConstants.SEND_EMAIL + "</b>");
 		setCaptionAsHtml(true);
 
-		VerticalLayout mainLayout = new VerticalLayout();
-		mainLayout.setWidth("1000px");
+		setWidth("1000px");
 
+		VerticalLayout mainLayout = new VerticalLayout();
 		mainLayout.setMargin(true);
 		mainLayout.setSpacing(true);
 		setContent(mainLayout);
 
-		VerticalLayout emailLayout = buildEmailLayout();
-		emailLayout.addStyleName("erp-componentAutoHeight erp-scrollable-y");
-		emailLayout.setHeight("600px");
-		mainLayout.addComponent(emailLayout);
+		Panel panel = new Panel();
+		panel.setHeight("600px");
+		panel.addStyleName("erp-p-0 erp-nobackground erp-noshadow erp-noborder");
+		mainLayout.addComponent(panel);
+		mainLayout.setExpandRatio(panel, 1.0f);
 
-		HorizontalLayout btnLayout = buildBtn();
+		VerticalLayout emailLayout = buildEmailLayout();
+		panel.setContent(emailLayout);
+
+		btnLayout = buildBtn();
 		mainLayout.addComponent(btnLayout);
 
 		initData();
@@ -103,9 +122,19 @@ public class SendEmailWindow extends Window {
 			contentBuffer.append("<br>");
 		}
 		emailContent.setValue(contentBuffer.toString());
-
 		container.addAll(emailDataSource.getAttachments());
 
+		List<EmailLog> emailLogs = emailLogService.findByLinkIdAndLinkType(emailDataSource.getLinkId(),
+				emailDataSource.getLinkType());
+		for (EmailLog emailLog : emailLogs) {
+			String caption = dateFormat.format(emailLog.getSendTime()) + " - " + emailLog.getSendUser().getUserid();
+			RichTextArea richTextArea = new RichTextArea(caption);
+			richTextArea.setHeightUndefined();
+			richTextArea.setValue(emailLog.getContent());
+			richTextArea.setWidth("100%");
+			richTextArea.setReadOnly(true);
+			emailLogLayout.addComponent(richTextArea);
+		}
 	}
 
 	private HorizontalLayout buildBtn() {
@@ -157,17 +186,20 @@ public class SendEmailWindow extends Window {
 
 		// 邮件内容
 		emailContent = new RichTextArea(StringConstants.CONTENT);
-		emailContent.addStyleName("crm-mt");
 		emailContent.setWidth("100%");
 		emailContent.setHeight("350px");
 		mainLayout.addComponent(emailContent);
 
-		Upload upload = buildUpload();
+		upload = buildUpload();
 		mainLayout.addComponent(upload);
 
 		buildAttachmentTable();
 		attachmentTable.setWidth("100%");
 		mainLayout.addComponent(attachmentTable);
+
+		emailLogLayout = new VerticalLayout();
+		emailLogLayout.setSpacing(true);
+		mainLayout.addComponent(emailLogLayout);
 
 		return mainLayout;
 	}
@@ -263,19 +295,31 @@ public class SendEmailWindow extends Window {
 		List<String> addressesList = Arrays.asList(addressesArray);
 
 		try {
+			// 发送附件
 			Email email = new Email();
 			email.setSubject(subject);
 			email.setContent(content);
 			email.addAttachments(container.getItemIds());
-			// 还有附件待处理
-
 			emailService.sendEmail(email, addressesList);
+			// 生成日志
+			EmailLog emailLog = new EmailLog();
+			emailLog.setContent(content);
+			emailLog.setSubject(subject);
+			emailLog.setSendTime(new Date());
+			emailLog.setSendUser(getCurrentUser());
+			emailLog.setLinkType(emailDataSource.getLinkType());
+			emailLog.setLinkId(emailDataSource.getLinkId());
+			emailLogService.save(emailLog);
 			NotificationUtil.success("Lucky, Send success!");
 			close();
 		} catch (Exception e) {
 			NotificationUtil.error("Unlucky, Send Failed!");
 			sendBtn.setEnabled(true);
 		}
+	}
+
+	private User getCurrentUser() {
+		return (User) VaadinSession.getCurrent().getAttribute(User.class.getName());
 	}
 
 	public interface EmailDataSource {
@@ -288,6 +332,22 @@ public class SendEmailWindow extends Window {
 		// 附件
 		public default List<Attachment> getAttachments() {
 			return new ArrayList<>();
+		}
+
+		public default Integer getLinkId() {
+			return null;
+		}
+
+		public default String getLinkType() {
+			return null;
+		}
+	}
+	
+	public void setReadOnly(boolean isReadOnly){
+		if(isReadOnly){
+			btnLayout.setVisible(false);
+			upload.setVisible(false);
+			attachmentTable.setVisible(false);
 		}
 	}
 }

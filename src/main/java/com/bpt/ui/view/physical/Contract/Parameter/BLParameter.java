@@ -11,6 +11,7 @@ import javax.annotation.PostConstruct;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.ApplicationContext;
 import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
 
@@ -19,6 +20,7 @@ import com.bpt.entity.BLResourceMapping;
 import com.bpt.entity.Contract;
 import com.bpt.entity.ContractShipmentEvent;
 import com.bpt.entity.Contractresource;
+import com.bpt.entity.DisportDeclaration;
 import com.bpt.entity.Item;
 import com.bpt.entity.Ladingbill;
 import com.bpt.entity.PriceIndex;
@@ -30,6 +32,9 @@ import com.bpt.service.ItemService;
 import com.bpt.service.PriceIndexService;
 import com.bpt.service.ResourceComponentService;
 import com.bpt.ui.component.ERPPanel;
+import com.bpt.ui.view.message.EmailDataSourceHelper;
+import com.bpt.ui.view.message.SendEmailWindow;
+import com.bpt.ui.view.message.SendEmailWindow.EmailDataSource;
 import com.bpt.util.FormatUtil;
 import com.bpt.util.NotificationUtil;
 import com.bpt.util.ObjectUtils;
@@ -48,6 +53,8 @@ import com.vaadin.ui.Table;
 import com.vaadin.ui.Table.CellStyleGenerator;
 import com.vaadin.ui.Table.ColumnGenerator;
 import com.vaadin.ui.TextField;
+import com.vaadin.ui.UI;
+import com.vaadin.ui.Window;
 import com.vaadin.ui.AbstractSelect.ItemCaptionMode;
 
 @SuppressWarnings("serial")
@@ -71,6 +78,10 @@ public class BLParameter extends CustomComponent {
 	private BLDDMappingService blDDMappingService;
 	@Autowired
 	private ItemService itemService;
+	@Autowired
+	private EmailDataSourceHelper emailDataSourceHelper;
+	@Autowired
+	private ApplicationContext context;
 
 	private BeanItemContainer<PriceIndex> container;
 	// 价格指标组成
@@ -314,9 +325,14 @@ public class BLParameter extends CustomComponent {
 			@Override
 			public Object generateCell(Table source, Object itemId, Object columnId) {
 				PriceIndex priceIndex = (PriceIndex) itemId;
-				// 对于复制，粘贴特殊处理
+				// 对于复制，粘贴，邮件特殊处理
 				if (priceIndex.getId() == null) {
-					return buildAction(columnId.toString(), propertyName);
+					// 生成复制，粘贴
+					HorizontalLayout layout = buildAction(columnId.toString(), propertyName);
+					// 如果是装港，卸港添加邮件功能
+					layout.addComponent(buildEmailBtn(columnId.toString(), null));
+					return layout;
+
 				}
 
 				boolean isUpdateDwt = false;
@@ -447,34 +463,47 @@ public class BLParameter extends CustomComponent {
 		});
 		mainLayout.addComponents(copy, paste);
 
-		// 如果是装港、卸港时，才有Email功能
-		if (propertyName.contains("|L|") || propertyName.contains("D")) {
-			Button emailBtn = new Button(StringConstants.EMAIL);
-			emailBtn.addStyleName("erp-btn erp-primary");
-			emailBtn.addClickListener((e) -> {
-				// 将该列的信息生成Email
-				List<ResourceComponent> resourceComponents = new ArrayList<>();
-				for (PriceIndex priceIndex : priceIndexs) {
-					if (priceIndex.getId() == null)
-						continue;
-					// 这里使用ResourceComponent来封装数据
-					ResourceComponent resourceComponent = new ResourceComponent();
-					TextField textField = textFieldMap.get(propertyName + priceIndex.getId());
-
-					BigDecimal value = textField.getValue().trim().isEmpty() ? null
-							: new BigDecimal(textField.getValue());
-					resourceComponent.setValue(value);
-					resourceComponent.setPriceComponent(priceIndex);
-					resourceComponent.setContractresource(resource);
-					resourceComponents.add(resourceComponent);
-				}
-				//
-
-			});
-			mainLayout.addComponent(emailBtn);
-		}
-
 		return mainLayout;
+	}
+
+	// 如果是装港、卸港时，才有Email功能
+	private Button buildEmailBtn(String propertyName, BLDDMapping bLDDMapping) {
+		Button emailBtn = new Button(StringConstants.EMAIL);
+		emailBtn.addStyleName("erp-btn erp-primary");
+		emailBtn.addClickListener((e) -> {
+			// 将该列的信息生成Email
+			List<ResourceComponent> resourceComponents = new ArrayList<>();
+			for (PriceIndex priceIndex : priceIndexs) {
+				if (priceIndex.getId() == null)
+					continue;
+				// 这里使用ResourceComponent来封装数据
+				ResourceComponent resourceComponent = new ResourceComponent();
+				TextField textField = textFieldMap.get(propertyName + priceIndex.getId());
+
+				BigDecimal value = textField.getValue().trim().isEmpty() ? null : new BigDecimal(textField.getValue());
+				resourceComponent.setValue(value);
+				resourceComponent.setPriceComponent(priceIndex);
+				resourceComponent.setContractresource(resource);
+				resourceComponents.add(resourceComponent);
+			}
+
+			List<ContractShipmentEvent> loadEvents = contractShipmentEventService.findByContractresourceAndEventId(
+					resource, ItemEnum.getInstance().CONTRACT_EVENT_LOADING_QUANTITY.getItem());
+			ContractShipmentEvent loadEvent = loadEvents.get(0);
+
+			EmailDataSource emailDataSource = null;
+			if (bLDDMapping == null) {
+				emailDataSource = emailDataSourceHelper.buildLoadParameterEmailDataSource(resource, resourceComponents,
+						loadEvent.getLoadingPort());
+			} else {
+				emailDataSource = emailDataSourceHelper.buildCIQParameterEmailDataSource(resource,
+						resourceComponents, loadEvent.getLoadingPort(), bLDDMapping.getDisportDeclaration().getPort());
+
+			}
+			Window window = context.getBean(SendEmailWindow.class, emailDataSource);
+			UI.getCurrent().addWindow(window);
+		});
+		return emailBtn;
 	}
 
 	// 创建宣港列、结算列
@@ -502,7 +531,11 @@ public class BLParameter extends CustomComponent {
 					PriceIndex priceIndex = (PriceIndex) itemId;
 					// 对于复制，粘贴特殊处理
 					if (priceIndex.getId() == null) {
-						return buildAction(columnId.toString(), pName);
+						// 生成复制，粘贴
+						HorizontalLayout layout = buildAction(columnId.toString(), pName);
+						// 如果是装港，卸港添加邮件功能
+						layout.addComponent(buildEmailBtn(columnId.toString(), bLDDMapping));
+						return layout;
 					}
 
 					if (priceIndex.getId().equals(ItemConstants.PRICE_COMPONENT_BL)) {

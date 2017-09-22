@@ -244,7 +244,9 @@ public class ContractDetailEventView extends CustomComponent implements Contract
 				operationLayout.addComponents(editButton, BrowseBtn);
 
 				if (elementData.getEventId().equals(ItemEnum.getInstance().CONTRACT_EVENT_NOMINATION.getItem())
-						|| elementData.getEventId().equals(ItemEnum.getInstance().CONTRACT_EVENT_MOVEMENT.getItem())) {
+						|| elementData.getEventId().equals(ItemEnum.getInstance().CONTRACT_EVENT_MOVEMENT.getItem())
+						|| elementData.getEventId()
+								.equals(ItemEnum.getInstance().CONTRACT_EVENT_DISPORT_DECLARATION.getItem())) {
 					operationLayout.addComponent(buildSendEmailBtn(elementData));
 				}
 
@@ -277,6 +279,8 @@ public class ContractDetailEventView extends CustomComponent implements Contract
 			return emailDataSourceHelper.buildNominationEventEmailDataSource(event);
 		} else if (type.equals(ItemEnum.getInstance().CONTRACT_EVENT_MOVEMENT.getItem())) {
 			return emailDataSourceHelper.buildMovementEventEmailDataSource(event);
+		}else if(type.equals(ItemEnum.getInstance().CONTRACT_EVENT_DISPORT_DECLARATION.getItem())){
+			return emailDataSourceHelper.buidlDisportDeclarationEventEmailDataSource(event);
 		}
 		return null;
 	}

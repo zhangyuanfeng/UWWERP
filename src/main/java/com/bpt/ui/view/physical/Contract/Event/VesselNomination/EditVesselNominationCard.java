@@ -508,12 +508,20 @@ public class EditVesselNominationCard extends CustomComponent implements ShipSub
 				// 如果数据库该附件类型已存入，则取出
 				typeBox.setValue(contractEventFile.getAttachmentType());
 				typeBox.addValueChangeListener(e -> {
-					if (typeBox.getValue() == null)
-						contractEventFile.setAttachmentType(null);
-					else
-						contractEventFile.setAttachmentType((Item) typeBox.getValue());
-					contractEventFileService.save(contractEventFile);
-					table.refreshRowCache();
+
+					for (ContractEventFile file : contractEventFileList) {
+						if (file == contractEventFile) {
+							if (typeBox.getValue() == null) {
+								file.setAttachmentType(null);
+								contractEventFile.setAttachmentType(null);
+							} else {
+								file.setAttachmentType((Item) typeBox.getValue());
+								contractEventFile.setAttachmentType((Item) typeBox.getValue());
+							}
+
+							break;
+						}
+					}
 				});
 				return typeBox;
 			}

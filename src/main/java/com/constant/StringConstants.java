@@ -326,7 +326,7 @@ public class StringConstants {
 	public static final String SELL_INFO = "卖盘信息";
 
 	public static final String INTENTION = "意向";
-	public static final String TYPE = "类型";
+	public static final String TYPE = "Type";
 	public static final String PRODUCT_NAME = "品名";
 	public static final String VOLUME = "数量";
 	public static final String QUOTE = "报价";
@@ -1595,4 +1595,7 @@ public class StringConstants {
 
 	public static final String CANCLE = "Cancle";
 	public static final String SEND_EMAIL = "Send Email";
+	public static final String SEND_TIME = "Send Time";
+	public static final String SEND_USER = "Send User";
+	public static final String REF = "REF";
 }
