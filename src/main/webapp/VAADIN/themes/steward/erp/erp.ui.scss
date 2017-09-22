@@ -199,7 +199,10 @@
   .erp-btn-block {
     width: 100%;
   }
-
+  .upload-button {
+	.v-upload {display: none}
+	.v-button {display: none}
+	}
   /*不同颜色按钮*/
   .erp-btn.erp-primary {
     background: $erp-primary;

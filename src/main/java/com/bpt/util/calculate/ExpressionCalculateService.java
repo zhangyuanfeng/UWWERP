@@ -147,44 +147,51 @@ public class ExpressionCalculateService {
 
 		try {
 
-			ExpressionModel customOperatorExpressionModel = ExpressionModelFactory
-					.createExpressionModel("CustomOperatorExpressionModel");
+			ExpressionModel customOperatorExpressionModel = ExpressionModelFactory.getExpressionModel("CustomOperatorExpressionModel");
+			
+			if(customOperatorExpressionModel==null){
+				
+				customOperatorExpressionModel = ExpressionModelFactory
+							.createExpressionModel("CustomOperatorExpressionModel");
+				
+				// create the new operator
+				Operator maxOperator = OperatorFactory.createOperator("max", "$", false);
+				Operator supOperator = OperatorFactory.createOperator("sup", "#", false);
+				Operator plusOperator = OperatorFactory.createOperator("plus", "+", false);
+				Operator minusOperator = OperatorFactory.createOperator("minus", "-", false);
+				Operator divOperator = OperatorFactory.createOperator("div", "/", false);
+				Operator timeOperator = OperatorFactory.createOperator("time", "*", false);
+				// add binary operator supported by the specific expression model
+				customOperatorExpressionModel.addBinaryOperator(supOperator, 1);
+				customOperatorExpressionModel.addBinaryOperator(plusOperator, 2);
+				customOperatorExpressionModel.addBinaryOperator(minusOperator, 3);
+				customOperatorExpressionModel.addBinaryOperator(divOperator, 4);
+				customOperatorExpressionModel.addBinaryOperator(timeOperator, 5);
+				customOperatorExpressionModel.addBinaryOperator(maxOperator, 6);
+	
+				// add standardexpression element
+				customOperatorExpressionModel.addExpressionElement(new ComplexOrRealExpressionElement(), 1);
+				customOperatorExpressionModel.addExpressionElement(new FunctionExpressionElement(), 2);
+				customOperatorExpressionModel.addExpressionElement(new ConstantOrVariableExpressionElement(), 3);
+				customOperatorExpressionModel.addExpressionElement(new ParenthesisExpressionElement(), 4);
+				
+				Expression expression = ExpressionFactory.createExpression("ROUND(x,y)=x#y", ExpressionFactory.getCatalog(),customOperatorExpressionModel);
 
-			// create the new operator
-			Operator maxOperator = OperatorFactory.createOperator("max", "$", false);
-			Operator supOperator = OperatorFactory.createOperator("sup", "#", false);
-			Operator plusOperator = OperatorFactory.createOperator("plus", "+", false);
-			Operator minusOperator = OperatorFactory.createOperator("minus", "-", false);
-			Operator divOperator = OperatorFactory.createOperator("div", "/", false);
-			Operator timeOperator = OperatorFactory.createOperator("time", "*", false);
-			// add binary operator supported by the specific expression model
-			customOperatorExpressionModel.addBinaryOperator(supOperator, 1);
-			customOperatorExpressionModel.addBinaryOperator(plusOperator, 2);
-			customOperatorExpressionModel.addBinaryOperator(minusOperator, 3);
-			customOperatorExpressionModel.addBinaryOperator(divOperator, 4);
-			customOperatorExpressionModel.addBinaryOperator(timeOperator, 5);
-			customOperatorExpressionModel.addBinaryOperator(maxOperator, 6);
+				Expression expression3 = ExpressionFactory.createExpression("MAX(x,y)=x$y", ExpressionFactory.getCatalog(),customOperatorExpressionModel);
+				
+			}
 
-			// add standardexpression element
-			customOperatorExpressionModel.addExpressionElement(new ComplexOrRealExpressionElement(), 1);
-			customOperatorExpressionModel.addExpressionElement(new FunctionExpressionElement(), 2);
-			customOperatorExpressionModel.addExpressionElement(new ConstantOrVariableExpressionElement(), 3);
-			customOperatorExpressionModel.addExpressionElement(new ParenthesisExpressionElement(), 4);
+			OperatorManager supOperatorManager = OperatorManagerFactory.getOperatorManager("supOperatorManager");
 
-			OperatorManager supOperatorManager = OperatorManagerFactory.createOperatorManager("supOperatorManager");
-
-			supOperatorManager.addOperatorImpl(new OperatorSupRealReal());
-			supOperatorManager.addOperatorImpl(new OperatorPlussRealReal());
-			supOperatorManager.addOperatorImpl(new OperatorMinusRealReal());
-			supOperatorManager.addOperatorImpl(new OperatorDivRealReal());
-			supOperatorManager.addOperatorImpl(new OperatorTimeRealReal());
-			supOperatorManager.addOperatorImpl(new OperatorMaxRealReal());
-
-			Expression expression = ExpressionFactory.createExpression("ROUND(x,y)=x#y", ExpressionFactory.getCatalog(),
-					customOperatorExpressionModel);
-
-			Expression expression3 = ExpressionFactory.createExpression("MAX(x,y)=x$y", ExpressionFactory.getCatalog(),
-					customOperatorExpressionModel);
+			if(supOperatorManager==null){
+				supOperatorManager = OperatorManagerFactory.createOperatorManager("supOperatorManager");
+				supOperatorManager.addOperatorImpl(new OperatorSupRealReal());
+				supOperatorManager.addOperatorImpl(new OperatorPlussRealReal());
+				supOperatorManager.addOperatorImpl(new OperatorMinusRealReal());
+				supOperatorManager.addOperatorImpl(new OperatorDivRealReal());
+				supOperatorManager.addOperatorImpl(new OperatorTimeRealReal());
+				supOperatorManager.addOperatorImpl(new OperatorMaxRealReal());
+			}
 
 			String userexpression = contractResourcePrice.getComponentDetail().replaceAll(" ", "");
 
@@ -224,7 +231,6 @@ public class ExpressionCalculateService {
 				BigDecimal elementCostValue = getCostPriceDetailValue(contractResourcePrice,
 						elements.get(i).toString());
 				MathematicalElement elementValue;
-
 				if (elementCostValue != null) {
 					elementValue = NumberFactory.createReal(elementCostValue.doubleValue());
 				} else {
@@ -242,7 +248,7 @@ public class ExpressionCalculateService {
 			MathematicalElement result = expression2.evaluate(supOperatorManager, parameters);
 
 			return new BigDecimal(result.getRealValue());
-
+			
 		} catch (ParsingException | EvalException e) {
 			// TODO Auto-generated catch block
 			e.printStackTrace();
@@ -258,45 +264,52 @@ public class ExpressionCalculateService {
 	public BigDecimal getPrice(ContractResourcePrice contractResourcePrice, String ParameterPeriod) {
 
 		try {
+	
+			ExpressionModel customOperatorExpressionModel = ExpressionModelFactory.getExpressionModel("CustomOperatorExpressionModel");
+			
+			if(customOperatorExpressionModel==null){
+				
+				customOperatorExpressionModel = ExpressionModelFactory
+							.createExpressionModel("CustomOperatorExpressionModel");
+				
+				// create the new operator
+				Operator maxOperator = OperatorFactory.createOperator("max", "$", false);
+				Operator supOperator = OperatorFactory.createOperator("sup", "#", false);
+				Operator plusOperator = OperatorFactory.createOperator("plus", "+", false);
+				Operator minusOperator = OperatorFactory.createOperator("minus", "-", false);
+				Operator divOperator = OperatorFactory.createOperator("div", "/", false);
+				Operator timeOperator = OperatorFactory.createOperator("time", "*", false);
+				// add binary operator supported by the specific expression model
+				customOperatorExpressionModel.addBinaryOperator(supOperator, 1);
+				customOperatorExpressionModel.addBinaryOperator(plusOperator, 2);
+				customOperatorExpressionModel.addBinaryOperator(minusOperator, 3);
+				customOperatorExpressionModel.addBinaryOperator(divOperator, 4);
+				customOperatorExpressionModel.addBinaryOperator(timeOperator, 5);
+				customOperatorExpressionModel.addBinaryOperator(maxOperator, 6);
+	
+				// add standardexpression element
+				customOperatorExpressionModel.addExpressionElement(new ComplexOrRealExpressionElement(), 1);
+				customOperatorExpressionModel.addExpressionElement(new FunctionExpressionElement(), 2);
+				customOperatorExpressionModel.addExpressionElement(new ConstantOrVariableExpressionElement(), 3);
+				customOperatorExpressionModel.addExpressionElement(new ParenthesisExpressionElement(), 4);
+				
+				Expression expression = ExpressionFactory.createExpression("ROUND(x,y)=x#y", ExpressionFactory.getCatalog(),customOperatorExpressionModel);
 
-			ExpressionModel customOperatorExpressionModel = ExpressionModelFactory
-					.createExpressionModel("CustomOperatorExpressionModel");
+				Expression expression3 = ExpressionFactory.createExpression("MAX(x,y)=x$y", ExpressionFactory.getCatalog(),customOperatorExpressionModel);
+				
+			}
 
-			// create the new operator
-			Operator maxOperator = OperatorFactory.createOperator("max", "$", false);
-			Operator supOperator = OperatorFactory.createOperator("sup", "#", false);
-			Operator plusOperator = OperatorFactory.createOperator("plus", "+", false);
-			Operator minusOperator = OperatorFactory.createOperator("minus", "-", false);
-			Operator divOperator = OperatorFactory.createOperator("div", "/", false);
-			Operator timeOperator = OperatorFactory.createOperator("time", "*", false);
-			// add binary operator supported by the specific expression model
-			customOperatorExpressionModel.addBinaryOperator(supOperator, 1);
-			customOperatorExpressionModel.addBinaryOperator(plusOperator, 2);
-			customOperatorExpressionModel.addBinaryOperator(minusOperator, 3);
-			customOperatorExpressionModel.addBinaryOperator(divOperator, 4);
-			customOperatorExpressionModel.addBinaryOperator(timeOperator, 5);
-			customOperatorExpressionModel.addBinaryOperator(maxOperator, 6);
+			OperatorManager supOperatorManager = OperatorManagerFactory.getOperatorManager("supOperatorManager");
 
-			// add standardexpression element
-			customOperatorExpressionModel.addExpressionElement(new ComplexOrRealExpressionElement(), 1);
-			customOperatorExpressionModel.addExpressionElement(new FunctionExpressionElement(), 2);
-			customOperatorExpressionModel.addExpressionElement(new ConstantOrVariableExpressionElement(), 3);
-			customOperatorExpressionModel.addExpressionElement(new ParenthesisExpressionElement(), 4);
-
-			OperatorManager supOperatorManager = OperatorManagerFactory.createOperatorManager("supOperatorManager");
-
-			supOperatorManager.addOperatorImpl(new OperatorSupRealReal());
-			supOperatorManager.addOperatorImpl(new OperatorPlussRealReal());
-			supOperatorManager.addOperatorImpl(new OperatorMinusRealReal());
-			supOperatorManager.addOperatorImpl(new OperatorDivRealReal());
-			supOperatorManager.addOperatorImpl(new OperatorTimeRealReal());
-			supOperatorManager.addOperatorImpl(new OperatorMaxRealReal());
-
-			Expression expression = ExpressionFactory.createExpression("ROUND(x,y)=x#y", ExpressionFactory.getCatalog(),
-					customOperatorExpressionModel);
-
-			Expression expression3 = ExpressionFactory.createExpression("MAX(x,y)=x$y", ExpressionFactory.getCatalog(),
-					customOperatorExpressionModel);
+			if(supOperatorManager==null){
+				supOperatorManager = OperatorManagerFactory.createOperatorManager("supOperatorManager");
+				supOperatorManager.addOperatorImpl(new OperatorSupRealReal());
+				supOperatorManager.addOperatorImpl(new OperatorPlussRealReal());
+				supOperatorManager.addOperatorImpl(new OperatorMinusRealReal());
+				supOperatorManager.addOperatorImpl(new OperatorDivRealReal());
+				supOperatorManager.addOperatorImpl(new OperatorTimeRealReal());
+				supOperatorManager.addOperatorImpl(new OperatorMaxRealReal());
+			}
 
 			String userexpression = contractResourcePrice.getComponentDetail().replaceAll(" ", "");
 
@@ -524,7 +537,8 @@ public class ExpressionCalculateService {
 
 					BigDecimal totalValue = new BigDecimal(0);
 					for (MarketElement element : elementLists) {
-						totalValue = totalValue.add(element.getValue());
+						if(element!=null&element.getValue()!=null)
+							totalValue = totalValue.add(element.getValue());
 					}
 					if (elementLists.size() > 0) {
 						value = totalValue.divide(new BigDecimal(elementLists.size()),
@@ -548,7 +562,8 @@ public class ExpressionCalculateService {
 
 					BigDecimal totalValue = new BigDecimal(0);
 					for (MarketElement element : elementLists) {
-						totalValue = totalValue.add(element.getValue());
+						if(element!=null&element.getValue()!=null)
+							totalValue = totalValue.add(element.getValue());
 					}
 					if (elementLists.size() > 0) {
 						value = totalValue.divide(new BigDecimal(elementLists.size()),
@@ -610,7 +625,8 @@ public class ExpressionCalculateService {
 
 					BigDecimal totalValue = new BigDecimal(0);
 					for (MarketElement element : elementLists) {
-						totalValue = totalValue.add(element.getValue());
+						if(element!=null&element.getValue()!=null)
+							totalValue = totalValue.add(element.getValue());
 					}
 					if (elementLists.size() > 0) {
 						value = totalValue.divide(new BigDecimal(elementLists.size()),
@@ -672,6 +688,8 @@ public class ExpressionCalculateService {
 				} else {
 					LabelValue = null;
 				}
+			}else{
+				LabelValue = null;
 			}
 		}
 		if (elementData.getReferenceEventId().getId() == ItemConstants.ITEM_BL_date) {
@@ -748,6 +766,8 @@ public class ExpressionCalculateService {
 						LabelValue = null;
 					}
 				}
+			}else {
+				LabelValue = null;
 			}
 		}
 
@@ -924,7 +944,8 @@ public class ExpressionCalculateService {
 
 					BigDecimal totalValue = new BigDecimal(0);
 					for (MarketFutureElement element : elementLists) {
-						totalValue = totalValue.add(element.getValue());
+						if(element!=null&&element.getValue()!=null)
+							totalValue = totalValue.add(element.getValue());
 					}
 					if (elementLists.size() > 0) {
 						value = totalValue.divide(new BigDecimal(elementLists.size()),
@@ -948,7 +969,8 @@ public class ExpressionCalculateService {
 
 					BigDecimal totalValue = new BigDecimal(0);
 					for (MarketFutureElement element : elementLists) {
-						totalValue = totalValue.add(element.getValue());
+						if(element!=null&element.getValue()!=null)
+							totalValue = totalValue.add(element.getValue());
 					}
 					if (elementLists.size() > 0) {
 						value = totalValue.divide(new BigDecimal(elementLists.size()),
@@ -1011,7 +1033,8 @@ public class ExpressionCalculateService {
 
 					BigDecimal totalValue = new BigDecimal(0);
 					for (MarketFutureElement element : elementLists) {
-						totalValue = totalValue.add(element.getValue());
+						if(element!=null&element.getValue()!=null)
+							totalValue = totalValue.add(element.getValue());
 					}
 					if (elementLists.size() > 0) {
 						value = totalValue.divide(new BigDecimal(elementLists.size()),

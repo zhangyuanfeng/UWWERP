@@ -11,6 +11,7 @@ import org.springframework.stereotype.Repository;
 import com.bpt.entity.Contract;
 import com.bpt.entity.ContractEventFile;
 import com.bpt.entity.ContractShipmentEvent;
+import com.bpt.entity.Item;
 
 /**
  * @author 周昌旭
@@ -32,4 +33,6 @@ public interface ContractEventFileRepository extends CrudRepository<ContractEven
 	
 	@Query(value = "select max(cf.uploadTime) from ContractEventFile cf where cf.contractShipmentEvent.contract = ?1")
 	public Date findLastUploadTimeByContract(Contract contract);
+
+	public List<ContractEventFile> findByEventLinkTypeAndEventLinkIdAndAttachmentType(String type, Integer id,Item itemType);
 }

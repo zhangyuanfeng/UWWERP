@@ -2,6 +2,7 @@ package com.bpt.ui.view.physical.intention.detail;
 
 import java.io.ByteArrayInputStream;
 import java.math.BigDecimal;
+import java.sql.Timestamp;
 import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.HashMap;
@@ -329,17 +330,30 @@ public class IntentionDetailView extends CustomComponent {
 		});
 
 		deleteBtn.addClickListener(e -> {
-			ProcessDefinition processDefintition = repositoryService.createProcessDefinitionQuery()
-					.processDefinitionKey("IntentionConfirm").latestVersion().singleResult();
-
-			Map<String, String> variables = new HashMap<String, String>();
-			variables.put("costCenter", "R");
-			variables.put("eventType", "Contract");
-			variables.put("eventAction", "Cancel");
-			variables.put("eventId", new Integer(contract.getId()).toString());
-
-			formService.submitStartFormData(processDefintition.getId(), variables);
 			
+			List<Task> taskList = taskService.createTaskQuery().processVariableValueEquals("eventType", "Contract")
+					.processDefinitionKey("IntentionConfirm")
+					.processVariableValueEquals("eventId", new Integer(contract.getId()).toString()).list();
+			for (Task task : taskList) {
+				Map<String, String> processInsteanceVariables = new HashMap<>();
+				processInsteanceVariables.put("RejectedAction", "Cancel");
+				taskService.setVariables(task.getId(), processInsteanceVariables);
+				taskService.setAssignee(task.getId(), getCurrentUser().getUserid());
+				taskService.complete(task.getId());
+			}
+			
+				if (taskList.size() == 0) {
+				ProcessDefinition processDefintition = repositoryService.createProcessDefinitionQuery()
+						.processDefinitionKey("IntentionConfirm").latestVersion().singleResult();
+	
+				Map<String, String> variables = new HashMap<String, String>();
+				variables.put("costCenter", "R");
+				variables.put("eventType", "Contract");
+				variables.put("eventAction", "Cancel");
+				variables.put("eventId", new Integer(contract.getId()).toString());
+	
+				formService.submitStartFormData(processDefintition.getId(), variables);
+			}
 			List<Contractresource> resourceList = contractresourceService.findByContract(contract);
 			for(Contractresource resource:resourceList){
 				updateCounterPartyResource(resource);
@@ -418,7 +432,7 @@ public class IntentionDetailView extends CustomComponent {
 		generateBtn = new Button(StringConstants.Generate_Contract);
 		generateBtn.addStyleName("erp-btn erp-dark");
 
-		deleteBtn = new ConfirmButton(StringConstants.DELETE, StringConstants.CONFIRM_DELETE);
+		deleteBtn = new ConfirmButton(StringConstants.Cancel, StringConstants.CONFIRM_CANCEL);
 		deleteBtn.addStyleName("erp-btn erp-primary");
 
 		cancelPost = new ConfirmButton(StringConstants.Cancel_Post, StringConstants.CONFIRM_CANCEL);
@@ -611,10 +625,11 @@ public class IntentionDetailView extends CustomComponent {
 				&& contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_IntentionConfirm) {
 			infoPanel.addHeaderBtns(revokeBtn);
 			infoPanel.addHeaderBtns(generateBtn);
+			infoPanel.addHeaderBtns(deleteBtn);
 		} else if (contract.getStatusId() != null
 				&& (contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_IntentionDraft
 						|| contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_IntentionRejected)) {
-
+			infoPanel.addHeaderBtns(deleteBtn);
 			infoPanel.addHeaderBtns(editBtn);
 			infoPanel.addHeaderBtns(postBtn);
 			infoPanel.addFooterCompents(commAdd, "left");
@@ -882,6 +897,8 @@ public class IntentionDetailView extends CustomComponent {
 			contractShipEvent = contractShipmentEventService.save(createEvent, null);
 		}
 
+
+			
 		// 查询当前意向的确定邮件附件
 		List<ContractEventFile> fileList = contractEventFileService.findByEventLinkTypeAndEventLinkId("Offer",
 				contract.getId());
@@ -988,6 +1005,28 @@ public class IntentionDetailView extends CustomComponent {
 						.setMinValue(WMTValue.multiply(new BigDecimal("100").subtract(resourceItem.getToleranceMinus()))
 								.divide(new BigDecimal("100")));
 				resourceComponentService.save(resourcecomponentWMT);
+			}
+			
+			if(resourceItem.getCounterpartyResource()!=null){
+				Item item = itemService.findById(ItemConstants.ITEM_VESSEL_NOMINATION);
+				List<ContractShipmentEvent> eventList = contractShipmentEventService.findByContractresourceAndEventId(resourceItem.getCounterpartyResource(), item);
+				if(eventList.size()>0){
+					ContractShipmentEvent contractShipmentEvent = eventList.get(0);
+					ContractShipmentEvent event = new ContractShipmentEvent();
+					event.setContract(resourceItem.getContract());
+					event.setContractresource(resourceItem);
+					event.setEventId(contractShipmentEvent.getEventId());
+					event.setEventName(contractShipmentEvent.getEventName());
+					event.setEventTime(new Date());
+					event.setUpdatedTime(new Timestamp(new Date().getTime()));
+					event.setUpdatedBy(getCurrentUser());
+					event.setVessel(contractShipmentEvent.getVessel());
+					event.setDemurrageRate(contractShipmentEvent.getDemurrageRate());
+					event.setInsuredAmount(contractShipmentEvent.getInsuredAmount());
+					event.setInsuranceCover(contractShipmentEvent.getInsuranceCover());
+					event.setUponObl(contractShipmentEvent.getUponObl());
+					contractShipmentEventService.save(event);
+				}
 			}
 		}
 		return contract;

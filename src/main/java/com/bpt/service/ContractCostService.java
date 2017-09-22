@@ -42,6 +42,9 @@ public class ContractCostService {
 		return contractCostRepository.findById(id);
 	}
 	
+	public List<ContractCost> findByContractresourceAndBlAndCostType(Contractresource contractresource, Ladingbill ladingBill,Item costType){
+		return contractCostRepository.findByContractresourceAndBlAndCostType(contractresource, ladingBill, costType);
+	}
 	public ContractCost findByContractresourceAndCostTypeAndQuantityPeriodAndParameterPeriod(
 
 			Contractresource contractResource, Item costType, String quantityPeriodName, String parameterPeriodName) {

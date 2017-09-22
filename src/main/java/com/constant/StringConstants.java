@@ -994,9 +994,9 @@ public class StringConstants {
 	// DisportDeclarationEventView
 	public static final String Vessel_Nomination = "Vessel Nomination";
 	// EventInfoCard
-	public static final String Event_Type = "Event Type:";
-	public static final String Event_Name = "Event Name:";
-	public static final String Event_Time = "Event Time:";
+	public static final String Event_Type = "Event Type";
+	public static final String Event_Name = "Event Name";
+	public static final String Event_Time = "Event Time";
 	// ResourceInfoCard
 	public static final String Brand = "Brand";
 	public static final String Vessel = "Vessel";
@@ -1563,6 +1563,7 @@ public class StringConstants {
 	public static final String CONFIRM_AMEND = "Do You Want to amend this？";
 	public static final String CONFIRM_TERMINATE = "Do You Want to Terminate this Contract?";
 	public static final String CONFIRM_HEDGE = "Do You Want to Hedge this Contract?";
+	public static final String UPLOAD_SUCCESS = "File upload successful !";
 
 	// long term contract
 	public static final String Amend_Post = "Amend Post";

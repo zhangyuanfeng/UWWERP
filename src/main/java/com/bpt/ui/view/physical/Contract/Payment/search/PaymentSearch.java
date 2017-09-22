@@ -4,9 +4,7 @@ import java.text.SimpleDateFormat;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
-
 import javax.annotation.PostConstruct;
-
 import org.activiti.engine.HistoryService;
 import org.activiti.engine.history.HistoricProcessInstance;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -15,8 +13,10 @@ import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
 import org.tepi.filtertable.paged.PagedFilterControlConfig;
 
+import com.bpt.entity.ContractEventFile;
 import com.bpt.entity.ContractPayment;
 import com.bpt.entity.Item;
+import com.bpt.service.ContractEventFileService;
 import com.bpt.service.ContractPaymentService;
 import com.bpt.service.ItemService;
 import com.bpt.service.PaymentSearchService;
@@ -26,10 +26,12 @@ import com.bpt.ui.view.physical.Contract.Payment.AddContractPaymentWindow;
 import com.bpt.ui.view.physical.Contract.Payment.BrowsePaymentWindow;
 import com.bpt.ui.view.physical.Contract.Payment.PaymentDecorator;
 import com.bpt.ui.view.physical.Contract.Payment.PaymentView;
+import com.bpt.ui.view.physical.Contract.Payment.UploadAttachmentWindow;
 import com.bpt.ui.view.physical.Contract.log.LogWindow;
 import com.bpt.ui.view.report.export.TableExport;
 import com.bpt.util.NotificationUtil;
 import com.constant.ItemConstants;
+import com.constant.ItemEnum;
 import com.constant.StringConstants;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.data.util.IndexedContainer;
@@ -64,6 +66,8 @@ public class PaymentSearch extends CustomComponent {
 	private PaymentSearchService tableSearchService;
 	@Autowired
 	private ContractPaymentService contractPaymentService;
+	@Autowired
+	private ContractEventFileService contractEventFileService;
 	@Autowired
 	private ItemService itemService;
 	@Autowired
@@ -130,7 +134,7 @@ public class PaymentSearch extends CustomComponent {
 
 			table.setVisibleColumns("paymentRef", "dnRef", "statusName", "resourceRef", "contractRef", "roleName",
 					"counterCompanyCode", "settlementCompanyCode", "amount", "operationUserName", "paymentTermsName",
-					"bankCompanyCode", "account", "paymentDate", "inputDate", "inputUserName", "updateTime", "action");
+					"bankCompanyCode", "account", "paymentDate","MT", "inputDate", "inputUserName", "updateTime", "action");
 		} else {
 			table.setColumnHeader("paymentRef", StringConstants.Payment_Ref);
 			table.setColumnHeader("bankCompanyCode", StringConstants.Payment_bank);
@@ -139,7 +143,7 @@ public class PaymentSearch extends CustomComponent {
 
 			table.setVisibleColumns("paymentRef", "statusName", "resourceRef", "contractRef", "roleName",
 					"counterCompanyCode", "settlementCompanyCode", "amount", "operationUserName", "paymentTermsName",
-					"bankCompanyCode", "account", "paymentDate", "inputDate", "inputUserName", "updateTime", "action");
+					"bankCompanyCode", "account", "paymentDate","MT", "inputDate", "inputUserName", "updateTime", "action");
 		}
 	}
 
@@ -227,32 +231,57 @@ public class PaymentSearch extends CustomComponent {
 				}
 			}
 		});
-
+		table.addGeneratedColumn("MT", new ColumnGenerator() {
+			@Override
+			public Object generateCell(CustomTable source, Object itemId, Object columnId) {
+				PaymentResponse paymentResponse = (PaymentResponse) itemId;
+				ContractPayment contractPayment = contractPaymentService.findById(paymentResponse.getPaymentId());
+				// 附件类型
+				Item itemType= ItemEnum.getInstance().CONTRACTEVENTFILE_TYPE_MT.getItem();
+				List<ContractEventFile> contractEventFileList = contractEventFileService.
+						findByEventLinkTypeAndEventLinkIdAndAttachmentType("Payment", contractPayment.getId(),itemType);
+				if(contractEventFileList.size()>0){
+					return new Label("Y");
+				}else{
+					return null;
+				}
+				//return null;
+			}
+		});
 		table.addGeneratedColumn("action", new ColumnGenerator() {
 
 			@Override
 			public Object generateCell(CustomTable source, Object itemId, Object columnId) {
 				PaymentResponse paymentResponse = (PaymentResponse) itemId;
 				HorizontalLayout operationLayout = new HorizontalLayout();
-
+				ContractPayment contractPayment = contractPaymentService.findById(paymentResponse.getPaymentId());
 				Button browseButton = new Button(StringConstants.Browse);
 				browseButton.addStyleName("link erp-txt-blue");
 				operationLayout.addComponents(browseButton);
 				browseButton.addClickListener(e -> {
-					ContractPayment contractPayment = contractPaymentService.findById(paymentResponse.getPaymentId());
+					
 					BrowsePaymentWindow browsePaymentWindow = context.getBean(BrowsePaymentWindow.class);
 					browsePaymentWindow.initData(contractPayment);
 					browsePaymentWindow.setWidth("1500");
 					UI.getCurrent().addWindow(browsePaymentWindow);
 				});
-
+				Button uploadBtn = new Button("Upload");
+				uploadBtn.addStyleName("link erp-txt-blue");
+				uploadBtn.setIcon(FontAwesome.UPLOAD);
+				uploadBtn.addClickListener((e)->{
+					UploadAttachmentWindow window = context.getBean(UploadAttachmentWindow.class);
+					window.initData(contractPayment);
+					window.setWidth("1200px");
+					UI.getCurrent().addWindow(window);
+				});
+				
+				operationLayout.addComponent(uploadBtn);
 				if (paymentResponse.getStatusId() != null
 						&& (paymentResponse.getStatusId() == ItemConstants.ITEM_PAYMENT_DRAFT
 								|| paymentResponse.getStatusId() == ItemConstants.ITEM_PAYMENT_REJECT)) {
 					Button editButton = new Button(StringConstants.EDIT);
 					editButton.addClickListener(e -> {
-						ContractPayment contractPayment = contractPaymentService
-								.findById(paymentResponse.getPaymentId());
+						
 						AddContractPaymentWindow addContractPaymentWindow = new AddContractPaymentWindow(context,
 								paymentView);
 						addContractPaymentWindow.initEditData(contractPayment);
@@ -339,6 +368,7 @@ public class PaymentSearch extends CustomComponent {
 		table.setColumnHeader("amount", StringConstants.AMOUNT);
 		table.setColumnHeader("operationUserName", StringConstants.OPERATION_USER);
 		table.setColumnHeader("paymentTermsName", StringConstants.Payment_Terms);
+		table.setColumnHeader("MT", "MT");
 		table.setColumnHeader("inputDate", StringConstants.Keyin_Date);
 		table.setColumnHeader("updateTime", StringConstants.UPDATE_TIME);
 		table.setColumnHeader("inputUserName", StringConstants.INPUT_USER);

@@ -469,7 +469,7 @@ public class AddCommodityWindow extends Window {
 		priceFormulaValue.setWidth("100%");
 		priceFormulaValue.setHeight("60px");
 		priceFormulaValue.addValidator(
-				new StringLengthValidator("The Price Short Form must be 0-250 characters.", 0, 250, true));
+				new StringLengthValidator("The Price Short Form must be 0-500 characters.", 0, 500, true));
 
 		priceFormulaValue.addValueChangeListener(e -> {
 			try {

@@ -21,14 +21,26 @@ SELECT
         2
     ) AS 'BUY_Adjustment_Unit_Price',
 	CASE
-	WHEN import_lc.LC_STATUS is not null
+	WHEN import_lc.id is not null AND contractall.payment_term_id in ('12','277')
 	THEN 'Issued'
-	ELSE 'UnIssue'
+	WHEN import_lc.id is null AND contractall.payment_term_id in ('12','277')
+	THEN 'UnIssue'
+	WHEN import_pay.id is not null AND contractall.payment_term_id in ('11')
+	THEN 'Payed'
+	WHEN import_pay.id is null AND contractall.payment_term_id in ('11')
+	THEN 'UnPay'
 	END AS IMPORT_LC,
 	CASE
-	WHEN export_lc.LC_STATUS is not null 
+	WHEN cpidTocsid.id is NULL
+	THEN 'UnSold'
+	WHEN export_lc.id is not null AND cpidTocsid.payment_term_id in ('12','277')
 	THEN 'Issued'
-	ELSE 'UnIssue'
+	WHEN export_lc.id is null AND cpidTocsid.payment_term_id in ('12','277')
+	THEN 'UnIssue'
+	WHEN export_pay.id is not null AND cpidTocsid.payment_term_id in ('11')
+	THEN 'Payed'
+	WHEN export_pay.id is null AND cpidTocsid.payment_term_id in ('11')
+	THEN 'UnPay'
 	END AS EXPORT_LC,
 	CASE
 	WHEN contractresource.laycan_start_date IS NOT NULL THEN
@@ -128,6 +140,7 @@ LEFT JOIN (
 								contract.contract_id,
 								contract.counterparty_id,
                 contract.operation_user_id,
+								contract.payment_term_id,
 								contract.profit_center_id,
                 contractresource.id AS ci,
                 contractresource.counterparty_resource,
@@ -138,8 +151,9 @@ LEFT JOIN (
                 contract
             INNER JOIN contractresource ON contractresource.contract_id = contract.id
             LEFT JOIN company ON company.id = contract.regard_counterparty_id
+            LEFT JOIN contract_status ON contract_status.id=contract.status_id
             WHERE
-                contract.role_id = 2
+                contract.role_id = 2 AND contract_status.active_resource_flag>0 
             AND contractresource.counterparty_resource IS NOT NULL
         ) t1
     WHERE
@@ -173,9 +187,23 @@ EXISTS (
 select * from lc_resource_mapping as export_lc_map
 LEFT JOIN letterofcredit exportLC ON exportLC.id = export_lc_map.lc_id
 WHERE exportLC.status_id IN (121,122,149,150,254,376,378) AND export_lc_map.resource_id = export_res.id)
-) AS export_lc ON export_lc.id = cpidTocsid.id
+) AS export_lc ON export_lc.id = cpidTocsid.ci
 LEFT JOIN (select contractresource_id,item.`name` as eventName,date_format(event_time,'%y%m%d') as eventTime from 
 (SELECT * from contract_shipment_event 
 where event_id = 224 ORDER BY event_time desc ) a
 LEFT JOIN item on item.id = subevent_type
 GROUP BY contractresource_id) shipevent on contractresource.id = shipevent.contractresource_id
+LEFT JOIN (select cr.id,'1' as payed from contractresource cr where EXISTS ( 
+select * from contract_cost ccd
+LEFT JOIN contract_invoice_detail cid on ccd.id = cid.cost_id
+LEFT JOIN contract_payment_detail cpd on cpd.contract_invoice_id = cid.invoice_id
+LEFT JOIN contract_payment cp on cp.id = cpd.payment_id
+WHERE cp.payment_status = 38 and ccd.contractresource_id = cr.id 
+and ccd.cost_type = 29 )) as import_pay on import_pay.id = contractresource.id
+LEFT JOIN (select cr.id,'1' as payed from contractresource cr where EXISTS ( 
+select * from contract_cost ccd
+LEFT JOIN contract_invoice_detail cid on ccd.id = cid.cost_id
+LEFT JOIN contract_payment_detail cpd on cpd.contract_invoice_id = cid.invoice_id
+LEFT JOIN contract_payment cp on cp.id = cpd.payment_id
+WHERE cp.payment_status = 38 and ccd.contractresource_id = cr.id 
+and ccd.cost_type = 29 )) as export_pay on export_pay.id = cpidTocsid.ci

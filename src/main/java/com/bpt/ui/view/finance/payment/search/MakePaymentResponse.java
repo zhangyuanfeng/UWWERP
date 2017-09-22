@@ -7,37 +7,40 @@ public class MakePaymentResponse {
 
 	//付款号
 	private String paymentRef;
-	
+
 	//发票号
 	private String invoiceRef;
-	
+
 	//结算单位
 	private String counterParty;
-	
+
 	//付款方式
 	private String paymentTerm;
-	
+
+	//付款方式
+	private String MT;
+
 	//金额
 	private BigDecimal amount;
-	
+
 	//币种
 	private String currency;
-	
+
 	//付款状态
 	private String paymentStatus;
-	
+
 	//付款角色
 	private String paymentRole;
-	
+
 	//创建者
 	private String createBy;
-	
+
 	//付款截止日期
 	private Date paymentDueDate;
 
 	// 收款日期
 	private Date paymentDate;
-	
+
 	//创建日期
 	private Date createDate;
 
@@ -147,5 +150,13 @@ public class MakePaymentResponse {
 	public void setDetail(String detail) {
 		this.detail = detail;
 	}
-	
+
+	public String getMT() {
+		return MT;
+	}
+
+	public void setMT(String mT) {
+		MT = mT;
+	}
+
 }

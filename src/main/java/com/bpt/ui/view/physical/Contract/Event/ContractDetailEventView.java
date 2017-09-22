@@ -125,6 +125,7 @@ public class ContractDetailEventView extends CustomComponent implements Contract
 		table.setColumnHeader("eventTime", StringConstants.Event_Time);
 		table.setColumnHeader("locationName", StringConstants.Location);
 		table.setColumnHeader("Vessel", StringConstants.Vessel);
+		table.setColumnHeader("VesselMovement", StringConstants.Vessel_Movement);
 		table.setColumnHeader("Resource", StringConstants.RESOURCE_REF);
 		table.setColumnHeader("CreateBy", StringConstants.OPERATION_USER);
 		table.setColumnHeader("Action", StringConstants.ACTION);
@@ -179,6 +180,24 @@ public class ContractDetailEventView extends CustomComponent implements Contract
 				ContractShipmentEvent elementData = (ContractShipmentEvent) itemId;
 				if (elementData.getVessel() != null)
 					return new Label(elementData.getVessel().getName());
+				else if(elementData.getContractresource()!=null) {
+					List<ContractShipmentEvent> vesselNom = 
+							contractShipmentEventService.findByContractresourceAndEventId(elementData.getContractresource(), ItemEnum.getInstance().CONTRACT_EVENT_NOMINATION.getItem());
+					if(vesselNom.size()>0 && vesselNom.get(0).getVessel()!=null){
+						return new Label(vesselNom.get(0).getVessel().getName());
+					}else
+						return new Label();
+				}
+				else return new Label();
+			}
+		});
+		
+		table.addGeneratedColumn("VesselMovement", new ColumnGenerator() {
+			@Override
+			public Object generateCell(final Table source, final Object itemId, Object columnId) {
+				ContractShipmentEvent elementData = (ContractShipmentEvent) itemId;
+				if (elementData.getSubeventType() != null)
+					return new Label(elementData.getSubeventType().getName());
 				else
 					return new Label();
 
@@ -237,7 +256,7 @@ public class ContractDetailEventView extends CustomComponent implements Contract
 			}
 		});
 
-		table.setVisibleColumns("eventType", "eventName", "eventTime", "locationName", "Vessel", "Resource", "CreateBy","Action");
+		table.setVisibleColumns("eventType", "eventName", "eventTime", "locationName", "Vessel","VesselMovement", "Resource", "CreateBy","Action");
 		table.setWidth("100%");
 		panel.addBodyContent(table);
 

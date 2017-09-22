@@ -91,6 +91,9 @@ public class TransferCard extends CustomComponent {
 		panel = new ERPPanel();
 		setCompositionRoot(panel);
 		
+		// 设置标题
+		panel.setHeader("Internal Transfer");
+		
 		GridLayout mainInfo = new GridLayout(6, 3);
 		panel.addBodyContent(mainInfo);
 		mainInfo.setWidth("100%");

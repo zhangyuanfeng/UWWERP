@@ -17,6 +17,9 @@ public class OperatorDivRealReal implements OperatorImpl {
 	public MathematicalElement compute(MathematicalElement leftElement, MathematicalElement rightElement) throws EvalException {
 		BigDecimal tmpValue = new BigDecimal(leftElement.toString()); 
 		BigDecimal roundValue = new BigDecimal(rightElement.toString());
+		if(roundValue.compareTo(new BigDecimal("0")) == 0){
+			return NumberFactory.createReal(0);
+		}
 		BigDecimal result = tmpValue.divide(roundValue,8,BigDecimal.ROUND_HALF_UP);
 		return NumberFactory.createReal(result.doubleValue());
 	}

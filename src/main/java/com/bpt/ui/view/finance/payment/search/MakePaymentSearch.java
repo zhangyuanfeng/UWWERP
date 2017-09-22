@@ -2,15 +2,14 @@ package com.bpt.ui.view.finance.payment.search;
 
 import java.text.SimpleDateFormat;
 import java.util.List;
-
 import javax.annotation.PostConstruct;
-
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
 import org.tepi.filtertable.paged.PagedFilterControlConfig;
 import com.bpt.entity.ContractPayment;
+import com.bpt.service.ContractEventFileService;
 import com.bpt.service.ContractPaymentService;
 import com.bpt.service.MakePaymentSearchService;
 import com.bpt.ui.component.ErpPagedFilterTable;
@@ -23,11 +22,11 @@ import com.vaadin.data.util.IndexedContainer;
 import com.vaadin.ui.Button;
 import com.vaadin.ui.CustomComponent;
 import com.vaadin.ui.CustomTable;
+import com.vaadin.ui.CustomTable.ColumnGenerator;
+import com.vaadin.ui.HorizontalLayout;
 import com.vaadin.ui.Label;
 import com.vaadin.ui.UI;
 import com.vaadin.ui.VerticalLayout;
-import com.vaadin.ui.CustomTable.ColumnGenerator;
-import com.vaadin.ui.HorizontalLayout;
 
 @SuppressWarnings("serial")
 @Component
@@ -45,6 +44,9 @@ public class MakePaymentSearch extends CustomComponent {
 	
 	@Autowired
 	private ContractPaymentService contractPaymentService;
+	
+	@Autowired
+	private ContractEventFileService contractEventFileService;
 	
 	@Autowired
 	private ApplicationContext context;
@@ -83,10 +85,8 @@ public class MakePaymentSearch extends CustomComponent {
 	private ErpPagedFilterTable<IndexedContainer> buildPagedFilterTable() {
 		table = context.getBean(ErpPagedFilterTable.class, "c23c3cc4-896b-11e7-8868-005056be5fdf");
 		table.setSizeFull();
-		table.setFilterBarVisible(true);
-		
+		table.setFilterBarVisible(true);		
 		table.setFilterDecorator(new PaymentDecorator());
-
 		container = new BeanItemContainer<>(MakePaymentResponse.class);
 		table.setContainerDataSource(container);
 
@@ -100,7 +100,7 @@ public class MakePaymentSearch extends CustomComponent {
 		table.setColumnHeader("paymentStatus", StringConstants.STATUS);
 		table.setColumnHeader("paymentRole", StringConstants.Payment_Role);
 		table.setColumnHeader("paymentDueDate", StringConstants.PAYMENT_DUE_DATE);
-		table.setColumnHeader("paymentDate", StringConstants.Receive_Date);
+		table.setColumnHeader("paymentDate", StringConstants.Receive_Date);		
 		table.setColumnHeader("createDate", StringConstants.Creat_Date);
 		table.setColumnHeader("createBy", StringConstants.Requestor);
 		table.setColumnHeader("detail", StringConstants.Detail);
@@ -119,6 +119,7 @@ public class MakePaymentSearch extends CustomComponent {
 			}
 		});
 		
+	
 		table.addGeneratedColumn("paymentDate", new ColumnGenerator() {
 			@Override
 			public Object generateCell(CustomTable source, Object itemId, Object columnId) {
@@ -130,7 +131,6 @@ public class MakePaymentSearch extends CustomComponent {
 				}
 			}
 		});
-		
 		table.addGeneratedColumn("createDate", new ColumnGenerator() {
 			@Override
 			public Object generateCell(CustomTable source, Object itemId, Object columnId) {
@@ -150,15 +150,16 @@ public class MakePaymentSearch extends CustomComponent {
 				HorizontalLayout horLayout = new HorizontalLayout();
 				Button editBtn = new Button("Update");
 				editBtn.addStyleName("link");
-				horLayout.addComponent(editBtn);
+				ContractPayment contractPayment = contractPaymentService.findByPaymentRef(elementData.getPaymentRef());
 				editBtn.addClickListener(e -> {
-					UpdatePayMentWindow window = context.getBean(UpdatePayMentWindow.class);
-					ContractPayment contractPayment = contractPaymentService.findByPaymentRef(elementData.getPaymentRef());
+					UpdatePayMentWindow window = context.getBean(UpdatePayMentWindow.class);					
 					window.initData(contractPayment);
 					window.setWidth("1200px");
 					UI.getCurrent().addWindow(window);
 
 				});
+			
+				horLayout.addComponents(editBtn);
 				return horLayout;
 			}
 		});

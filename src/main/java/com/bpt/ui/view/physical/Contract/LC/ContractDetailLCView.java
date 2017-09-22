@@ -92,7 +92,6 @@ public class ContractDetailLCView extends CustomComponent implements LCRefresh {
 		table.setColumnHeader("currency", StringConstants.LC_Currency);
 		table.setColumnHeader("type", StringConstants.LC_Type);
 		table.setColumnHeader("expiryDateDesc", StringConstants.Expiry_Date);
-		table.setColumnHeader("allocatedCurrValue", StringConstants.ATCC);
 		table.setColumnHeader("action", StringConstants.ACTION);
 
 		SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
@@ -168,21 +167,6 @@ public class ContractDetailLCView extends CustomComponent implements LCRefresh {
 			}
 		});
 
-		table.addGeneratedColumn("allocatedCurrValue", new ColumnGenerator() { // or instead  of "Action" you can add ""
-			@Override
-			public Object generateCell(final Table source, final Object itemId, Object columnId) {
-				Letterofcredit elementData = (Letterofcredit) itemId;
-				BigDecimal currValue = lcResourceService.findTotalAmountByLCAndContract(elementData, contract);
-				if (currValue != null) {
-					BigDecimal sMoney = lcResourceService.findTotalAmountByLCAndContract(elementData, contract);
-					return new NumberLabel(sMoney);
-				} else {
-					return new Label();
-				}
-
-			}
-		});
-
 		table.addGeneratedColumn("action", new ColumnGenerator() {
 
 			@Override
@@ -246,7 +230,7 @@ public class ContractDetailLCView extends CustomComponent implements LCRefresh {
 		});
 
 		table.setVisibleColumns("lcReference", "lcShortDesc", "lcDate", "imported", "status", "issuingBank", "lcAmount",
-				"currency", "type", "expiryDateDesc", "allocatedCurrValue", "action");
+				"currency", "type", "expiryDateDesc", "action");
 		table.setWidth("100%");
 		table.setPageLength(14);
 
