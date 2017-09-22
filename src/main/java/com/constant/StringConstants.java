@@ -926,7 +926,7 @@ public class StringConstants {
 	// ConfirmPaymentWindow
 	public static final String Browse_Receive_Payment = "Browse Receive Payment";
 	public static final String Invoice_ID = "Invoice ID";
-	public static final String Invoice_Ref = "Invoice Ref";
+	public static final String Invoice_Ref = "Invoice Ref.";
 	public static final String Invoice_Type = "Invoice Type";
 	public static final String Invoice_Detail = "Invoice Detail";
 	public static final String PAYMENT_DETAIL = "Payment Detail";
@@ -1593,5 +1593,8 @@ public class StringConstants {
 
 	public static final String SOLDED = "Sold";
 	public static final String Refresh = "Refresh";
-
+	
+	public static final String Old_Resource_Invoice = "Old Resource Invoice";
+	public static final String Contract_No = "Contract No.";
+	public static final String Vessel_Name = "Vessel Name";
 }

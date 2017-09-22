@@ -503,13 +503,24 @@ public abstract class NumberUtils {
 			return new BigDecimal(0);
 		}
 		
-		Pattern pattern = Pattern.compile("^[+-]?(\\d+[,，\\s]?)*\\d+(\\s+?)(\\.\\d*)?$");
+		Pattern pattern = Pattern.compile("^[+-]?(\\d+([,，]|\\s+))*\\d+(\\s+)?(\\.\\d*)?$");
 		if (pattern.matcher(num).matches()) {
-			// 过滤分隔符
-    		Pattern separatePattern = Pattern.compile("[,，\\s]");
-			Matcher separateMatcher = separatePattern.matcher(num);
+			// 过滤多个空格 多个转换一个
+         	Pattern spacePattern = Pattern.compile("\\s+");
+     		Matcher spaceMatcher = spacePattern.matcher(num);
 
-			num = separateMatcher.replaceAll("");
+     		num = spaceMatcher.replaceAll(" ");
+     		
+     		// 过滤空格
+     		spacePattern = Pattern.compile("\\s\\.");
+     		spaceMatcher = spacePattern.matcher(num);
+
+     		num = spaceMatcher.replaceAll(".");
+			// 过滤分隔符
+     		spacePattern = Pattern.compile("[,，\\s]");
+     		spaceMatcher = spacePattern.matcher(num);
+
+			num = spaceMatcher.replaceAll("");
 		}
 		
     	if (Pattern.matches("^\\s+$", num)) {
@@ -517,7 +528,7 @@ public abstract class NumberUtils {
 		}
 		
 		Pattern iPattern = Pattern.compile("^[+-]?\\d+(\\.\\d*)?$");
-		Pattern dPpattern = Pattern.compile("^([+-]?\\d*)?\\.\\d+$");
+		Pattern dPpattern = Pattern.compile("^[+-]?(\\d+)?\\.\\d+$");
 		
 		if (iPattern.matcher(num).matches() 
 				|| dPpattern.matcher(num).matches()) {

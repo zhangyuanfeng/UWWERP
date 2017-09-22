@@ -8,26 +8,21 @@ FROM
 			ci.Invoice_Party,
 			ci.invoice_ref,
 			ci.invoice_ref AS 'Inv_No.',
-			CASE
-				WHEN ci.invoice_ref LIKE '%-PA%' THEN '调整发票'
-				WHEN ci.invoice_ref LIKE '%-CN%' THEN '应付发票'
-				WHEN ci.invoice_ref LIKE '%-DN%' THEN '应收发票'
-				ELSE ci.tid
-			END AS 'Inv_Type',
+			ci.tid AS 'Inv_Type',
 			ci.create_date AS 'Inv_Date',
 			CASE
 		WHEN ci.Outstanding = 0 THEN
-			'结算完成'
+		'Settled'
 		ELSE
 			(
-				CASE
-					WHEN ci.invoice_status_id = 61 THEN
-						'待开票'
-					WHEN ci.invoice_status_id = 63 THEN
-						'已审核'
-					WHEN ci.invoice_status_id = 64 THEN
-						'开票完成'
-				END
+			CASE
+			WHEN ci.invoice_status_id in (61,62) THEN
+				'PendingIssue'
+			WHEN ci.invoice_status_id = 63 THEN
+				'Approved'
+			WHEN ci.invoice_status_id in (64,152,153,154) THEN
+				'PendingSettle'
+			END
 			)
 		END AS 'Status',
 		TRIM(
@@ -158,8 +153,12 @@ FROM
 		) cpd ON cpd.contract_invoice_id = contract_invoice.id
 		WHERE
 			contract_invoice.invoice_status_id = 64
+		OR contract_invoice.invoice_status_id = 62
 		OR contract_invoice.invoice_status_id = 63
 		OR contract_invoice.invoice_status_id = 61
+		OR contract_invoice.invoice_status_id = 152
+		OR contract_invoice.invoice_status_id = 153
+		OR contract_invoice.invoice_status_id = 154
 	) ci ON ci.id = cid.invoice_id
 	LEFT JOIN contract_cost cc ON cc.id = cid.cost_id
 	WHERE

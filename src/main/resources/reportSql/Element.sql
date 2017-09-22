@@ -1,13 +1,6 @@
 SELECT
 	contractresource.id AS 'ID',
-	CASE
-WHEN load_fe.contract_id IS NOT NULL THEN
-	'Load'
-ELSE
-	CASE
-WHEN FE_DISCHARGE.contract_id IS NOT NULL THEN
-	'Typical' END
-END AS 'Quality_Status',
+	t1.index_code AS 'CODE',
  CASE
 WHEN  t2.`value` is not NULL
 THEN t2.`value`

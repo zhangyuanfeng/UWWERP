@@ -7,6 +7,10 @@ public class ItemGroupConst {
 	public static String Derivative_Position_Type = "Derivative Position Type";
 	public static String Currency_Type = "Currency Type";
 	public static String Future_Group = "Future Group";
+	public static String Contract_Role = "Contract Role";
+	public static String Payment_Role = "Payment Role";
+	public static String Commodity_Type = "Commodity Type";
+	public static String Incorterm_Type = "Incorterm Type";
 	public static String Contract_Event = "Contract Event";
 	public static String Vessel_Movement_Type = "Vessel Movement Type";
 }
