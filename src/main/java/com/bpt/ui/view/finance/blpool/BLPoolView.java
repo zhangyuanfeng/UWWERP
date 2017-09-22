@@ -8,18 +8,23 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 import org.tepi.filtertable.paged.PagedFilterControlConfig;
 
+import com.bpt.entity.Contract;
 import com.bpt.entity.Item;
 import com.bpt.service.BLPoolService;
+import com.bpt.service.ContractService;
 import com.bpt.service.ItemGroupService;
 import com.bpt.service.ItemService;
 import com.bpt.ui.component.ErpPagedFilterTable;
 import com.bpt.ui.view.BaseView;
 import com.bpt.ui.view.finance.FinanceView;
+import com.bpt.ui.view.physical.Contract.ContractDetail;
 import com.bpt.ui.view.physical.Contract.LC.LCDecorator;
 import com.bpt.util.FormatUtil;
 import com.constant.StringConstants;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.data.util.IndexedContainer;
+import com.vaadin.event.ItemClickEvent;
+import com.vaadin.event.ItemClickEvent.ItemClickListener;
 import com.vaadin.navigator.ViewChangeListener.ViewChangeEvent;
 import com.vaadin.server.FontAwesome;
 import com.vaadin.spring.annotation.SpringView;
@@ -56,6 +61,8 @@ public class BLPoolView extends CustomComponent implements BaseView {
 	private ItemGroupService itemGroupService;
 	@Autowired
 	private BLPoolService bLPoolService;
+	@Autowired
+	private ContractService contractService;
 
 	private ErpPagedFilterTable<IndexedContainer> table;
 	private BeanItemContainer<BLPoolResponse> container;
@@ -115,6 +122,23 @@ public class BLPoolView extends CustomComponent implements BaseView {
 			}
 		});
 
+		table.addItemClickListener(new ItemClickListener() {
+
+			@Override
+			public void itemClick(ItemClickEvent event) {
+				if (event.isDoubleClick()) {
+					com.vaadin.data.Item item = event.getItem();
+					String contractId = (String) item.getItemProperty("contractRef").getValue();
+					Contract contract = contractService.findByContractId(contractId);
+					UI.getCurrent().getNavigator().navigateTo(ContractDetail.CONTRACT_DETAIL);
+					ContractDetail view = (ContractDetail) UI.getCurrent().getNavigator().getCurrentView();
+					view.initData(contract);
+					view.setSelectedTab(view.getTransferView());
+				}
+
+			}
+		});
+		
 		table.setVisibleColumns("bLRef", "status", "contractRef", "resourceRef", "commodity", "vessel", "issueDate",
 				"weight", "loadingPort", "dischargePort");
 
