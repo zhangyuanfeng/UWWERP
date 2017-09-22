@@ -3,19 +3,15 @@ package com.bpt.ui.view.physical.Contract.Event;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.List;
-
 import javax.annotation.PostConstruct;
-
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 import org.springframework.stereotype.Component;
-
 import com.bpt.entity.Contract;
 import com.bpt.entity.ContractShipmentEvent;
 import com.bpt.entity.Contractresource;
-import com.bpt.entity.Insurance;
 import com.bpt.entity.Item;
 import com.bpt.service.ContractShipmentEventService;
 import com.bpt.service.ContractresourceService;
@@ -360,14 +356,17 @@ public class ContractDetailEventView extends CustomComponent implements Contract
 		Item item = itemService.findById(ItemConstants.ITEM_VESSEL_NOMINATION);
 		// 船动
 		Item itemMove = itemService.findById(ItemConstants.ITEM_VESSEL_MOVEMENT);
+		// 结算指标
+		Item aResultsEvent = ItemEnum.getInstance().CONTRACT_EVENT_ACTUALRESULTS.getItem();
 
 		if(contract.getRoleId().getId()==ItemConstants.ITEM_ROLE_SELLER){ // 出口
 			list.clear();
 			List<ContractShipmentEvent> contractShipmentEventList = contractShipmentEventService.findByContract(contract);
 
 			for(ContractShipmentEvent event:contractShipmentEventList){
-				// 如果不是Vessel Nomination 和 Vessel Movement这两种状态 
-				if(event.getEventId().getId()!=ItemConstants.ITEM_VESSEL_NOMINATION && event.getEventId().getId()!=ItemConstants.ITEM_VESSEL_MOVEMENT){
+				// 如果不是Vessel Nomination 和 Vessel Movement这两种状态  以及Actual Results状态
+				if(event.getEventId().getId()!=ItemConstants.ITEM_VESSEL_NOMINATION && event.getEventId().getId()!=ItemConstants.ITEM_VESSEL_MOVEMENT &&
+						event.getEventId().getId()!=aResultsEvent.getId()){
 					list.add(event);
 				}
 			}
@@ -384,6 +383,9 @@ public class ContractDetailEventView extends CustomComponent implements Contract
 				// 添加进口的船动事件
 				List<ContractShipmentEvent> MoveEvents =contractShipmentEventService.findByContractresourceAndEventId(contractResource.getCounterpartyResource(), itemMove);
 				list.addAll(MoveEvents);
+				/// 添加进口的结算指标事件
+				List<ContractShipmentEvent> arEvents = contractShipmentEventService.findByContractresourceAndEventId(contractResource.getCounterpartyResource(), aResultsEvent);
+				list.addAll(arEvents);
 			}
 			container.removeAllItems();
 			container.addAll(list);

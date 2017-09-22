@@ -106,6 +106,7 @@ public class ItemEnum {
 	public Content CONTRACT_EVENT_NOMINATION = new Content("Vessel Nomination", "Contract Event");
 	public Content CONTRACT_EVENT_LAYTIME = new Content("Laytime", "Contract Event");
 	public Content CONTRACT_EVENT_MOVEMENT = new Content("Vessel Movement", "Contract Event");
+	public Content CONTRACT_EVENT_ACTUALRESULTS = new Content("Actual Results", "Contract Event");
 	public Content LOI = new Content("LOI", "Contract Event");
 	public Content CONTRACT_CREATE = new Content("Contract Create", "Contract Event");
 
