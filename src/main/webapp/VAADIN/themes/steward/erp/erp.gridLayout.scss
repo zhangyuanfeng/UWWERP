@@ -14,3 +14,19 @@
   }
 
 }
+
+
+.pos-search-ly{
+	background:#eee;
+}
+.pos-search-grid{
+	.v-gridlayout-slot{
+		background:#fff;
+		.v-label{
+			padding:0;
+			line-height:40px;
+			text-align:center;
+			width:100%;
+		}
+	}
+}

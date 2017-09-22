@@ -862,7 +862,9 @@ public class StringConstants {
 	public static final String Settlement_EXPORT = "reportSql" + File.separator + "Settlement_EXPORT.sql";
 	public static final String INVOICE_IMPORT = "reportSql" + File.separator + "INVOICE_IMPORT.sql";
 	public static final String INVOICE_EXPORT = "reportSql" + File.separator + "INVOICE_EXPORT.sql";
-
+	public static final String POSITION_QP_REPORT = "reportSql" + File.separator + "position_QP.sql";
+	public static final String POSITION_FIXED_REPORT = "reportSql" + File.separator + "position_FIXED.sql";
+	
 	public static final String WMT = "WMT";
 	public static final String DMT = "DMT";
 	public static final String WATER = "Moisture";
