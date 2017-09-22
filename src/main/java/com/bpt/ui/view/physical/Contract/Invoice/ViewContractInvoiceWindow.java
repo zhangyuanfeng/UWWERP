@@ -28,6 +28,7 @@ import com.bpt.service.ContractInvoiceDetailService;
 import com.bpt.service.ContractInvoiceOffsetService;
 import com.bpt.service.ContractShipmentEventService;
 import com.bpt.service.LCResourceService;
+import com.bpt.ui.component.FilePreviewWindow;
 import com.bpt.ui.view.physical.Contract.Cost.BrowseContractCostWindow;
 import com.bpt.ui.view.physical.Contract.Cost.ComodityCostWindows;
 import com.bpt.ui.view.physical.Contract.Invoice.template.InvoiceADApprove;
@@ -363,6 +364,12 @@ public class ViewContractInvoiceWindow extends Window {
 					fileDownloader.extend(downloadButton);
 				});
 				operationLayout.addComponents(downloadButton);
+				
+				Button filePreviewBtn = new Button(FontAwesome.ENVELOPE_O);
+				operationLayout.addComponent(filePreviewBtn);
+				filePreviewBtn.addClickListener((e) -> {
+					UI.getCurrent().addWindow(context.getBean(FilePreviewWindow.class, contractEventFile));
+				});
 				return operationLayout;
 			}
 		});
@@ -421,6 +428,12 @@ public class ViewContractInvoiceWindow extends Window {
 					fileDownloader.extend(downloadButton);
 				});
 				operationLayout.addComponents(downloadButton);
+				
+				Button filePreviewBtn = new Button(FontAwesome.ENVELOPE_O);
+				operationLayout.addComponent(filePreviewBtn);
+				filePreviewBtn.addClickListener((e) -> {
+					UI.getCurrent().addWindow(context.getBean(FilePreviewWindow.class, contractEventFile));
+				});
 				return operationLayout;
 			}
 		});

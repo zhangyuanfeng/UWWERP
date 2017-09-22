@@ -18,6 +18,7 @@ import com.bpt.entity.Contractresource;
 import com.bpt.service.ContractEventFileService;
 import com.bpt.service.DerivativeBalanceService;
 import com.bpt.service.DerivativePositionService;
+import com.bpt.ui.component.FilePreviewWindow;
 import com.bpt.util.FormatUtil;
 import com.bpt.util.NumberUtils;
 import com.constant.StringConstants;
@@ -31,6 +32,7 @@ import com.vaadin.ui.GridLayout;
 import com.vaadin.ui.HorizontalLayout;
 import com.vaadin.ui.Label;
 import com.vaadin.ui.Table;
+import com.vaadin.ui.UI;
 import com.vaadin.ui.Table.ColumnGenerator;
 import com.vaadin.ui.VerticalLayout;
 import com.vaadin.ui.Window;
@@ -247,6 +249,12 @@ public class BrowseContractCostWindow extends Window {
 
 				operationLayout.addComponents(downloadButton);
 
+				
+				Button filePreviewBtn = new Button(FontAwesome.ENVELOPE_O);
+				operationLayout.addComponent(filePreviewBtn);
+				filePreviewBtn.addClickListener((e) -> {
+					UI.getCurrent().addWindow(context.getBean(FilePreviewWindow.class, contractEventFile));
+				});
 				return operationLayout;
 			}
 		});

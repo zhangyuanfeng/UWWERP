@@ -145,7 +145,7 @@ public class IntentionView extends ExtendedBaseView {
 		});
 
 		IntentionFilterGenerator intentionFilterGenerator = new IntentionFilterGenerator();
-		intentionFilterGenerator.setSelectFilterColumns("contractRef", "contractResourceRef");
+		intentionFilterGenerator.setSelectFilterColumns("contractRef", "contractResourceRef","commodityNameCn","commodity");
 		filterTable.setFilterGenerator(intentionFilterGenerator);
 
 		container = new BeanItemContainer<OfferRespond>(OfferRespond.class);		

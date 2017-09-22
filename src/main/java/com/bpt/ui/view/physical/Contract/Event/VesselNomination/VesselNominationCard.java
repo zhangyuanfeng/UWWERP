@@ -39,6 +39,7 @@ import com.bpt.service.PreInsuranceService;
 import com.bpt.service.ShipService;
 import com.bpt.ui.component.ConfirmButton;
 import com.bpt.ui.component.ERPPanel;
+import com.bpt.ui.component.FilePreviewWindow;
 import com.bpt.ui.view.manage.ship.ship.create.CreateShipWindow;
 import com.bpt.ui.view.manage.ship.ship.create.ShipSubmitAfter;
 import com.bpt.ui.view.physical.Contract.Event.ResourceInfoCard;
@@ -588,6 +589,12 @@ public class VesselNominationCard extends CustomComponent implements ShipSubmitA
 					contractEventFileContainer.addAll(contractEventFileList);
 				});
 				operationLayout.addComponents(downloadButton, deleteBtn);
+				
+				Button filePreviewBtn = new Button(FontAwesome.ENVELOPE_O);
+				operationLayout.addComponent(filePreviewBtn);
+				filePreviewBtn.addClickListener((e) -> {
+					UI.getCurrent().addWindow(context.getBean(FilePreviewWindow.class, contractEventFile));
+				});
 				return operationLayout;
 			}
 		});

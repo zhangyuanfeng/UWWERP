@@ -28,9 +28,8 @@ import com.bpt.ui.view.BaseView;
 import com.bpt.ui.view.physical.intention.IntentionDetail;
 import com.bpt.ui.view.physical.intention.IntentionView;
 import com.bpt.util.NotificationUtil;
-import com.bpt.util.ObjectUtils;
-import com.bpt.util.StringUtils;
 import com.constant.ItemConstants;
+import com.constant.ItemEnum;
 import com.constant.StringConstants;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.navigator.ViewChangeListener.ViewChangeEvent;
@@ -190,7 +189,8 @@ public class IntentionDetailAddView extends CustomComponent implements BaseView 
 		counterpartyBox.setRequired(true);
 		counterpartyBox.setRequiredError("Offer Counterparty can not be null.");
 		counterpartyBox.addStyleName("erp-form-control");
-		List<Company> CounterpartyValueList = companyService.findActiveByCompanyTypeId(10);
+		List<Company> CounterpartyValueList = 
+				companyService.findByCompanyTypeId(ItemEnum.getInstance().COMPANY_TYPE_COMMERCIAL_TRADER.getId());
 		BeanItemContainer<Company> CounterpartyValueContainer = new BeanItemContainer<Company>(Company.class);
 		CounterpartyValueContainer.addAll(CounterpartyValueList);
 		counterpartyBox.setContainerDataSource(CounterpartyValueContainer);
@@ -266,7 +266,8 @@ public class IntentionDetailAddView extends CustomComponent implements BaseView 
 		brokerLabel.addStyleName("erp-form-label");
 		brokerBox = new ComboBox();
 		brokerBox.addStyleName("erp-form-control");
-		List<Company> BrokerValueList = companyService.findActiveByCompanyTypeId(19);
+		List<Company> BrokerValueList = 
+				companyService.findByCompanyTypeId(ItemEnum.getInstance().COMPANY_TYPE_TRADE_BROKER.getId());
 		BeanItemContainer<Company> BrokerValueContainer = new BeanItemContainer<Company>(Company.class);
 		BrokerValueContainer.addAll(BrokerValueList);
 		brokerBox.setContainerDataSource(BrokerValueContainer);

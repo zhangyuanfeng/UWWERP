@@ -183,6 +183,9 @@ public class Contract implements Serializable, BaseEntity {
 	@JoinColumn(name = "ltc_id")
 	private LongTermContract longTermContract;
 
+	@Column(name = "signed_date")
+	private Date signedDate;
+
 	public Contract() {
 	}
 
@@ -514,8 +517,6 @@ public class Contract implements Serializable, BaseEntity {
 		this.longTermAmount = longTermAmount;
 	}
 
-
-
 	public CompanyTeam getProfitCenter() {
 		return profitCenter;
 	}
@@ -530,6 +531,14 @@ public class Contract implements Serializable, BaseEntity {
 
 	public void setLongTermContract(LongTermContract longTermContract) {
 		this.longTermContract = longTermContract;
+	}
+
+	public Date getSignedDate() {
+		return signedDate;
+	}
+
+	public void setSignedDate(Date signedDate) {
+		this.signedDate = signedDate;
 	}
 
 	@Override
@@ -765,6 +774,11 @@ public class Contract implements Serializable, BaseEntity {
 			if (other.updateTime != null)
 				return false;
 		} else if (!updateTime.equals(other.updateTime))
+			return false;
+		if (signedDate == null) {
+			if (other.signedDate != null)
+				return false;
+		} else if (!signedDate.equals(other.signedDate))
 			return false;
 		return true;
 	}

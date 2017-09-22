@@ -34,6 +34,7 @@ import com.bpt.service.PriceIndexService;
 import com.bpt.service.ResourceComponentService;
 import com.bpt.service.UserMemeberService;
 import com.bpt.service.UserService;
+import com.bpt.ui.component.FilePreviewWindow;
 import com.bpt.util.ERPPanel;
 import com.bpt.util.NumberUtils;
 import com.bpt.util.StringUtils;
@@ -57,6 +58,7 @@ import com.vaadin.ui.Label;
 import com.vaadin.ui.OptionGroup;
 import com.vaadin.ui.Table;
 import com.vaadin.ui.TextField;
+import com.vaadin.ui.UI;
 import com.vaadin.ui.VerticalLayout;
 
 @Component
@@ -464,8 +466,13 @@ public class IntentionApproveView extends CustomComponent {
 				FtpSource ftpSource = context.getBean(FtpSource.class, newName);
 				FileDownloader fileDownloader = new FileDownloader(new StreamResource(ftpSource, oldname));
 				fileDownloader.extend(downloadButton);
-
 				operationLayout.addComponents(downloadButton);
+				
+				Button filePreviewBtn = new Button(FontAwesome.ENVELOPE_O);
+				operationLayout.addComponent(filePreviewBtn);
+				filePreviewBtn.addClickListener((e) -> {
+					UI.getCurrent().addWindow(context.getBean(FilePreviewWindow.class, contractEventFile));
+				});
 
 				return operationLayout;
 			}

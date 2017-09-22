@@ -65,6 +65,8 @@ public class LCResponse {
 	// vessel movement 沒有值refer Laycan / Shipment Date
 	private String vesselMovement;
 
+	private Date presentedDocsActionDate;
+
 	public Item getStatus() {
 		return status;
 	}
@@ -256,4 +258,13 @@ public class LCResponse {
 	public void setVesselMovement(String vesselMovement) {
 		this.vesselMovement = vesselMovement;
 	}
+
+	public Date getPresentedDocsActionDate() {
+		return presentedDocsActionDate;
+	}
+
+	public void setPresentedDocsActionDate(Date presentedDocsActionDate) {
+		this.presentedDocsActionDate = presentedDocsActionDate;
+	}
+
 }

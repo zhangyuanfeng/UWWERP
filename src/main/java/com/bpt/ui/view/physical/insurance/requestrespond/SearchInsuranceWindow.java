@@ -17,6 +17,7 @@ import com.bpt.service.ItemService;
 import com.bpt.service.ShipService;
 import com.bpt.service.UserService;
 import com.bpt.ui.view.physical.insurance.InsuranceMainView;
+import com.constant.ItemEnum;
 import com.constant.StringConstants;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.ui.Alignment;
@@ -294,7 +295,8 @@ public class SearchInsuranceWindow extends Window{
 		counteryPartyLabel.addStyleName("erp-form-label");
 		grid.addComponent(counteryPartyLabel, 0, 2);
 		counterPartyValue = new ComboBox();
-		List<Company> companyList = companyService.findActiveAll();
+		List<Company> companyList = 
+				companyService.findByCompanyTypeId(ItemEnum.getInstance().COMPANY_TYPE_INSURANCE.getId());
 		counterpartValueContainer = new BeanItemContainer<Company>(Company.class);
 		counterpartValueContainer.addAll(companyList);
 		counterPartyValue.setContainerDataSource(counterpartValueContainer);

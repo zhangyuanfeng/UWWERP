@@ -157,7 +157,7 @@ public class InventoryView extends CustomComponent implements BaseView {
 
 		// filterTable.setFilterDecorator(new InventoryFilterDecorator());
 		InventoryFilterGenerator inventoryFilterGenerator = new InventoryFilterGenerator();
-		inventoryFilterGenerator.setSelectFilterColumns("BUY_REF");
+		inventoryFilterGenerator.setSelectFilterColumns("BUY_REF","GRADE");
 		filterTable.setFilterGenerator(inventoryFilterGenerator);
 		filterTable.setSizeFull();
 		filterTable.setFilterBarVisible(true);

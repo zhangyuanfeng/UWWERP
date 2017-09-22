@@ -20,7 +20,7 @@ import com.bpt.entity.Contractresource;
 import com.bpt.entity.Item;
 import com.bpt.entity.Ladingbill;
 import com.bpt.entity.Ship;
-import com.bpt.service.BLResourceMappingService;
+import com.bpt.service.BLPoolService;
 import com.bpt.service.ContractShipmentEventService;
 import com.bpt.service.ContractresourceService;
 import com.bpt.util.NumberUtils;
@@ -48,9 +48,9 @@ public class SelectLBwindow extends Window {
 	@Autowired
 	private ContractresourceService contractresourceService;
 	@Autowired
-	private BLResourceMappingService blResourceMappingService;
-	@Autowired
 	private ContractShipmentEventService contractShipmentEventService;
+	@Autowired
+	private BLPoolService bLPoolService;
 
 	private List<BLTransferMapping> blTransferMappingList;
 
@@ -123,77 +123,77 @@ public class SelectLBwindow extends Window {
 				return checkBox;
 			}
 		});
-		
+
 		table.addGeneratedColumn("commodity", new ColumnGenerator() {
 
 			@Override
 			public Object generateCell(Table source, Object itemId, Object columnId) {
 				Ladingbill ladingbill = (Ladingbill) itemId;
-				if(ladingbill.getResource()==null || ladingbill.getResource().getCommodity()==null)
+				if (ladingbill.getResource() == null || ladingbill.getResource().getCommodity() == null)
 					return null;
 				else
-				    return new Label(ladingbill.getResource().getCommodity().getName());
+					return new Label(ladingbill.getResource().getCommodity().getName());
 			}
 		});
-		
+
 		table.addGeneratedColumn("vessel", new ColumnGenerator() {
 
 			@Override
 			public Object generateCell(Table source, Object itemId, Object columnId) {
 				Ladingbill ladingbill = (Ladingbill) itemId;
-				if(ladingbill.getVessel()==null)
+				if (ladingbill.getVessel() == null)
 					return null;
 				else
-				    return new Label(ladingbill.getVessel().getName());
+					return new Label(ladingbill.getVessel().getName());
 			}
 		});
-		
+
 		SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
 		table.addGeneratedColumn("issueDate", new ColumnGenerator() {
 
 			@Override
 			public Object generateCell(Table source, Object itemId, Object columnId) {
 				Ladingbill ladingbill = (Ladingbill) itemId;
-				if(ladingbill.getIssueDate()==null)
+				if (ladingbill.getIssueDate() == null)
 					return null;
 				else
-				    return new Label(sdf.format(ladingbill.getIssueDate()));
+					return new Label(sdf.format(ladingbill.getIssueDate()));
 			}
 		});
-		
+
 		table.addGeneratedColumn("weight", new ColumnGenerator() {
 
 			@Override
 			public Object generateCell(Table source, Object itemId, Object columnId) {
 				Ladingbill ladingbill = (Ladingbill) itemId;
-				if(ladingbill.getWeight()==null)
+				if (ladingbill.getWeight() == null)
 					return null;
 				else
-				    return new Label(NumberUtils.numberToString(ladingbill.getWeight(), true));
+					return new Label(NumberUtils.numberToString(ladingbill.getWeight(), true));
 			}
 		});
-		
+
 		table.addGeneratedColumn("dischargePort", new ColumnGenerator() {
 
 			@Override
 			public Object generateCell(Table source, Object itemId, Object columnId) {
 				Ladingbill ladingbill = (Ladingbill) itemId;
-				if(ladingbill.getDischargePort()==null)
+				if (ladingbill.getDischargePort() == null)
 					return null;
 				else
-				    return new Label(ladingbill.getDischargePort().getName());
+					return new Label(ladingbill.getDischargePort().getName());
 			}
 		});
-		
+
 		table.addGeneratedColumn("loadingPort", new ColumnGenerator() {
 
 			@Override
 			public Object generateCell(Table source, Object itemId, Object columnId) {
 				Ladingbill ladingbill = (Ladingbill) itemId;
-				if(ladingbill.getLoadingPort()==null)
+				if (ladingbill.getLoadingPort() == null)
 					return null;
 				else
-				   return new Label(ladingbill.getLoadingPort().getName());
+					return new Label(ladingbill.getLoadingPort().getName());
 			}
 		});
 
@@ -206,7 +206,8 @@ public class SelectLBwindow extends Window {
 		table.setColumnHeader("dischargePort", StringConstants.BL_DISCHARGE_PORT);
 		table.setColumnHeader("loadingPort", StringConstants.LOADING_PORT);
 
-		table.setVisibleColumns("select", "blRef", "commodity", "vessel", "issueDate", "weight","dischargePort","loadingPort");
+		table.setVisibleColumns("select", "blRef", "commodity", "vessel", "issueDate", "weight", "dischargePort",
+				"loadingPort");
 		return table;
 
 	}
@@ -221,34 +222,36 @@ public class SelectLBwindow extends Window {
 	private void initData() {
 		Contract contract = window.getContract();
 		blTransferMappingList = window.getBLTransferMapping();
-		
+
 		Item vnEvent = ItemEnum.getInstance().CONTRACT_EVENT_NOMINATION.getItem();
-		
+
 		// 由合同查询出资源
 		List<Contractresource> contractResourceList = contractresourceService.findByContract(contract);
 		Set<Ladingbill> ladingbillliist = new HashSet<>();
 		for (Contractresource contractresource : contractResourceList) {
 			// 由资源查询出提单，在blresourcemaping中
-			List<Ladingbill> ladingbillList = blResourceMappingService.findBLByResource(contractresource);
-			
+			// List<Ladingbill> ladingbillList =
+			// blResourceMappingService.findBLByResource(contractresource);
+			List<Ladingbill> ladingbillList = bLPoolService.findUsableBLFromBLPoolByResource(contractresource);
+
 			Ship vessel = null;
-			List<ContractShipmentEvent> mvList = 
-					contractShipmentEventService.findByContractresourceAndEventId(contractresource, vnEvent);
+			List<ContractShipmentEvent> mvList = contractShipmentEventService
+					.findByContractresourceAndEventId(contractresource, vnEvent);
 			if (!ObjectUtils.isEmpty(mvList))
-			for (ContractShipmentEvent event : mvList){
-				if (vessel == null && event.getVessel() != null) {
-					vessel = event.getVessel();
+				for (ContractShipmentEvent event : mvList) {
+					if (vessel == null && event.getVessel() != null) {
+						vessel = event.getVessel();
+					}
 				}
-			}
-			
+
 			for (Ladingbill bl : ladingbillList) {
 				bl.setResource(contractresource);
 				bl.setVessel(vessel);
 			}
-			
+
 			ladingbillliist.addAll(ladingbillList);
 		}
-		
+
 		LadingbillContainer.addAll(ladingbillliist);
 	}
 

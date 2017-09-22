@@ -20,6 +20,7 @@ import com.bpt.repository.CompanyRepository;
 import com.bpt.util.Condition;
 import com.bpt.util.StringUtils;
 import com.constant.ItemConstants;
+import com.constant.ItemEnum;
 
 @Service
 public class CompanyService {
@@ -61,6 +62,21 @@ public class CompanyService {
 		Item status = new Item();
 		status.setId(ItemConstants.COMPANY_APPROVE);
 		return companyRepository.findActiveByCompanyTypeId(status, gourpid);
+	}
+	
+	public List<Company> findActiveExcludeCompanyTypeId(int gourpid) {
+		Item status = new Item();
+		status.setId(ItemConstants.COMPANY_APPROVE);
+		return companyRepository.findActiveExcludeCompanyTypeId(status, gourpid);
+	}
+	
+	public List<Company> findActiveExcludeChinese() {
+		Item status = new Item();
+		status.setId(ItemConstants.COMPANY_APPROVE);
+		
+		int gourpid = ItemEnum.getInstance().COMPANY_TYPE_CHINESE.getId();
+		
+		return companyRepository.findActiveExcludeCompanyTypeId(status, gourpid);
 	}
 
 	public Page<Company> findAll(Pageable pageable) {

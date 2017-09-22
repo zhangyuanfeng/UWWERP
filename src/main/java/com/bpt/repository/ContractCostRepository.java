@@ -10,6 +10,8 @@ import org.springframework.stereotype.Repository;
 
 import com.bpt.entity.Contract;
 import com.bpt.entity.ContractCost;
+import com.bpt.entity.ContractInvoice;
+import com.bpt.entity.ContractPayment;
 import com.bpt.entity.Contractresource;
 import com.bpt.entity.Item;
 import com.bpt.entity.ItemGroup;
@@ -86,6 +88,10 @@ public interface ContractCostRepository extends CrudRepository<ContractCost, Int
 
 	public List<ContractCost> findByContractresourceAndBl(Contractresource contractresource, Ladingbill ladingBill);
 
+	@Query("select t.contractCost from ContractInvoiceDetail t where t.contractInvoice = ?1")
+	public List<ContractCost> findByInvoice(ContractInvoice invoice);
+	
 	public List<ContractCost> findByContractresourceAndBlAndCostType(Contractresource contractresource, Ladingbill ladingBill,Item costType);
-
+	@Query("select t.contractCost from ContractInvoiceDetail t, ContractPaymentDetail p where t.contractInvoice = p.contractInvoice and p.paymentId = ?1")
+	public List<ContractCost> findByPayment(Integer paymentId);
 }

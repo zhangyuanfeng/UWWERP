@@ -25,6 +25,7 @@ import com.bpt.util.NotificationUtil;
 import com.bpt.util.NumberUtils;
 import com.bpt.util.StringUtils;
 import com.constant.ItemConstants;
+import com.constant.ItemEnum;
 import com.constant.StringConstants;
 import com.vaadin.data.Validator.InvalidValueException;
 import com.vaadin.data.util.BeanItemContainer;
@@ -189,7 +190,8 @@ public class LongTermContractSearch extends Window {
 		counterpartyLabel.addStyleName("erp-control-label");
 		counterpartyBox = new ComboBox();
 		counterpartyBox.addStyleName("erp-form-control");
-		List<Company> counterpartyList = companyService.findByCompanyTypeId(ItemConstants.ITEM_TRADER);
+		List<Company> counterpartyList = 
+				companyService.findByCompanyTypeId(ItemEnum.getInstance().COMPANY_TYPE_COMMERCIAL_TRADER.getId());
 		BeanItemContainer<Company> counterpartyContainer = new BeanItemContainer<Company>(Company.class);
 		counterpartyContainer.addAll(counterpartyList);
 		counterpartyBox.setContainerDataSource(counterpartyContainer);
@@ -201,7 +203,8 @@ public class LongTermContractSearch extends Window {
 		brokerLabel.addStyleName("erp-control-label");
 		brokerBox = new ComboBox();
 		brokerBox.addStyleName("erp-form-control");
-		List<Company> brokerList = companyService.findByCompanyTypeId(ItemConstants.ITEM_BROKER);
+		List<Company> brokerList = 
+				companyService.findByCompanyTypeId(ItemEnum.getInstance().COMPANY_TYPE_TRADE_BROKER.getId());
 		BeanItemContainer<Company> brokerContainer = new BeanItemContainer<Company>(Company.class);
 		brokerContainer.addAll(brokerList);
 		brokerBox.setContainerDataSource(brokerContainer);
@@ -213,7 +216,8 @@ public class LongTermContractSearch extends Window {
 		regardAsLabel.addStyleName("erp-control-label");
 		regardAsBox = new ComboBox();
 		regardAsBox.addStyleName("erp-form-control");
-		List<Company> regardAsList = companyService.findByCompanyTypeId(ItemConstants.ITEM_CHINESE_COMPANY);
+		List<Company> regardAsList = 
+				companyService.findByCompanyTypeId(ItemEnum.getInstance().COMPANY_TYPE_CHINESE.getId());
 		BeanItemContainer<Company> regardAsContainer = new BeanItemContainer<Company>(Company.class);
 		regardAsContainer.addAll(regardAsList);
 		regardAsBox.setContainerDataSource(regardAsContainer);

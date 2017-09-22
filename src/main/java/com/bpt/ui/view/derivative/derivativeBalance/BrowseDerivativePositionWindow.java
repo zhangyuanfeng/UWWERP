@@ -1,38 +1,20 @@
 package com.bpt.ui.view.derivative.derivativeBalance;
 
 import java.math.BigDecimal;
-import java.text.DecimalFormat;
 import java.text.SimpleDateFormat;
-import java.util.List;
-
 import javax.annotation.PostConstruct;
 
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.context.ApplicationContext;
 import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
 
-import com.bpt.configure.FtpSource;
-import com.bpt.entity.ContractCost;
-import com.bpt.entity.ContractEventFile;
-import com.bpt.entity.Contractresource;
 import com.bpt.entity.DerivativeBalance;
 import com.bpt.entity.DerivativePosition;
 import com.bpt.entity.DerivativeProductPrice;
-import com.bpt.service.ContractEventFileService;
 import com.bpt.service.DerivativePositionService;
 import com.bpt.service.DerivativeProductPriceService;
-import com.bpt.util.FormatUtil;
 import com.bpt.util.NumberUtils;
-import com.constant.StringConstants;
 import com.vaadin.data.util.BeanItemContainer;
-import com.vaadin.server.FileDownloader;
-import com.vaadin.server.FontAwesome;
-import com.vaadin.server.StreamResource;
-import com.vaadin.ui.Alignment;
-import com.vaadin.ui.Button;
-import com.vaadin.ui.GridLayout;
-import com.vaadin.ui.HorizontalLayout;
 import com.vaadin.ui.Label;
 import com.vaadin.ui.Table;
 import com.vaadin.ui.Table.ColumnGenerator;

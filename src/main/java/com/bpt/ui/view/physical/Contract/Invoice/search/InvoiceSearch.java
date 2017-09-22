@@ -31,6 +31,7 @@ import com.bpt.ui.view.physical.Contract.Invoice.AddContractInvoiceWindow;
 import com.bpt.ui.view.physical.Contract.Invoice.CompleteInvoiceWindow;
 import com.bpt.ui.view.physical.Contract.Invoice.InvoiceView;
 import com.bpt.ui.view.physical.Contract.Invoice.ViewContractInvoiceWindow;
+import com.bpt.ui.view.physical.Contract.Invoice.oldResource.AddInvoiceWindow;
 import com.bpt.ui.view.physical.Contract.Payment.PaymentDecorator;
 import com.bpt.ui.view.physical.Contract.log.LogWindow;
 import com.bpt.ui.view.report.export.TableExport;
@@ -82,6 +83,7 @@ public class InvoiceSearch extends CustomComponent {
 	private MenuBar statusMenuBar;
 	private Button setRequest;
 	private Button addInvoice;
+	private Button addoldResourceInvoice;
 	private BeanItemContainer<InvoiceResponse> container;
 	private InvoiceRequest invoiceRequest = new InvoiceRequest();
 	private InvoiceView invoiceView;
@@ -112,6 +114,13 @@ public class InvoiceSearch extends CustomComponent {
 			addContractInvoiceWindow.setContract(null);
 			addContractInvoiceWindow.setWidth("1500px");
 			UI.getCurrent().addWindow(addContractInvoiceWindow);
+		});
+		
+		addoldResourceInvoice.addClickListener(e -> {
+			AddInvoiceWindow addInvoiceWindow = new AddInvoiceWindow(context);
+			addInvoiceWindow.initNewData(invoiceRequest.getRole());
+			addInvoiceWindow.setWidth("1200px");
+			UI.getCurrent().addWindow(addInvoiceWindow);
 		});
 	}
 
@@ -152,7 +161,7 @@ public class InvoiceSearch extends CustomComponent {
 		table.setSizeFull();
 		table.setFilterBarVisible(true);
 		InvoiceFilterGenerator invoiceFilterGenerator = new InvoiceFilterGenerator();
-		invoiceFilterGenerator.setSelectFilterColumns("resourceRef", "invoiceRef");
+		invoiceFilterGenerator.setSelectFilterColumns("commodityName");
 		table.setFilterGenerator(invoiceFilterGenerator);
 		// 双击事件
 		table.addItemClickListener(new ItemClickListener() {
@@ -321,6 +330,7 @@ public class InvoiceSearch extends CustomComponent {
 		table.setColumnHeader("typeName", StringConstants.Invoice_Type);
 		table.setColumnHeader("counterPartyCode", StringConstants.COUNTER_PARTY);
 		table.setColumnHeader("paymentRole", StringConstants.Payment_Role);
+		table.setColumnHeader("contractRef", StringConstants.CONTRACT_REF);
 		table.setColumnHeader("resourceRef", StringConstants.RESOURCE_REF);
 		table.setColumnHeader("commodityName", StringConstants.COMMODITY);
 		table.setColumnHeader("vesselName", StringConstants.NAMEA_OF_VESSEL);
@@ -330,10 +340,10 @@ public class InvoiceSearch extends CustomComponent {
 		table.setColumnHeader("createDate", StringConstants.INVOICE_DATE);
 		table.setColumnHeader("operationUserName", StringConstants.OPERATION_USER);
 		table.setColumnHeader("action", StringConstants.ACTION);
-
+		
 		// 控制排序，与字段
 		pageSort();
-		updateData();
+		//updateData();
 		return table;
 	}
 
@@ -377,6 +387,11 @@ public class InvoiceSearch extends CustomComponent {
 		for (Item item : paymentStatusList) {
 			statusMenuBar.addItem(item.getName(), new SearchCommand(item)).setCheckable(true);
 		}
+		
+		addoldResourceInvoice = new Button(StringConstants.Old_Resource_Invoice);
+		addoldResourceInvoice.setIcon(FontAwesome.PLUS);
+		addoldResourceInvoice.addStyleName("erp-btn erp-primary erp-pull-right");
+		mainLayout.addComponent(addoldResourceInvoice);
 
 		addInvoice = new Button(StringConstants.New_Invoice);
 		addInvoice.setIcon(FontAwesome.PLUS);
@@ -416,8 +431,7 @@ public class InvoiceSearch extends CustomComponent {
 		}
 	}
 
-	public void updateData() {
-		invoiceRequest.setGroupParam(" group by ci.id ");
+	public void updateData() {		
 		List<InvoiceResponse> invoiceResponses = invoiceSearchService.findInvoiceBySql(invoiceRequest);
 		container.removeAllItems();
 		container.addAll(invoiceResponses);
@@ -426,7 +440,7 @@ public class InvoiceSearch extends CustomComponent {
 
 	public void pageSort() {
 		table.setVisibleColumns("statusName", "invoiceRef", "invoicePartyCode", "typeName", "counterPartyCode",
-				"paymentRole", "resourceRef", "commodityName", "vesselName", "amount", "createDate",
+				"paymentRole", "contractRef","resourceRef", "commodityName", "vesselName", "amount", "createDate",
 				"operationUserName", "action");
 	}
 

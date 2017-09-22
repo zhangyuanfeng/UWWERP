@@ -1,5 +1,6 @@
-select  contractresource.id AS 'ID',
-t1.index_code AS 'CODE',
+SELECT
+	contractresource.id AS 'ID',
+	t1.index_code AS 'CODE',
  CASE
 WHEN  t2.`value` is not NULL
 THEN t2.`value`

@@ -12,8 +12,6 @@ import org.springframework.context.annotation.Scope;
 
 import com.bpt.configuration.FtpConfiguration;
 import com.bpt.configure.FtpHelper;
-import com.bpt.entity.Company;
-import com.bpt.entity.CompanyTeam;
 import com.bpt.entity.User;
 import com.bpt.service.ContractService;
 import com.bpt.service.ContractresourceService;
@@ -26,8 +24,6 @@ import com.bpt.ui.menu.user.UpdateUserWindow;
 import com.bpt.ui.view.ViewType;
 import com.bpt.ui.view.physical.PhysicalType;
 import com.bpt.ui.view.physical.Contract.ContractDetail;
-import com.bpt.ui.view.user.UserMemberView;
-import com.bpt.util.StringUtils;
 import com.constant.StringConstants;
 import com.google.common.eventbus.Subscribe;
 import com.vaadin.data.util.BeanItemContainer;
@@ -46,7 +42,6 @@ import com.vaadin.ui.Label;
 import com.vaadin.ui.UI;
 import com.vaadin.ui.VerticalLayout;
 import com.vaadin.ui.AbstractSelect.ItemCaptionMode;
-import com.vaadin.ui.AbstractSelect.NewItemHandler;
 import com.vaadin.ui.Alignment;
 import com.vaadin.ui.Window.CloseEvent;
 import com.vaadin.ui.Window.CloseListener;
@@ -85,15 +80,12 @@ public final class MainMenu extends CustomComponent {
 	// 当前选中二级菜单
 	private ChildMenuItemButton selectedChildMenuItem;
 
-	private UserMemeberService userMemeberService;
-	
-
 	private static final Logger logger = LoggerFactory.getLogger(MainMenu.class);
 
 	public MainMenu(@Autowired ApplicationContext context) {
 		this.context = context;
 		umaSvc = context.getBean(UserMenuAccessService.class);
-		userMemeberService = context.getBean(UserMemeberService.class);
+		context.getBean(UserMemeberService.class);
 		ftpConfiguration = context.getBean(FtpConfiguration.class);
 
 		// 设置菜单样式

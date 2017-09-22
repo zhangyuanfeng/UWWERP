@@ -104,17 +104,13 @@ public class SettlementImportView extends CustomComponent implements BaseView {
 		tabsMap.put("Vesl", String.class.getName());
 		tabsMap.put("BL_Date", Date.class.getName());
 		tabsMap.put("BL_Qty", BigDecimal.class.getName());
+		tabsMap.put("Qty(DMT)", BigDecimal.class.getName());
 		tabsMap.put("Price", String.class.getName());
-		tabsMap.put("Outstanding", BigDecimal.class.getName());
-		tabsMap.put("Pro_Value", BigDecimal.class.getName());
-		tabsMap.put("Pro_Value_Status", String.class.getName());
-		tabsMap.put("Adj_Value", BigDecimal.class.getName());
-		tabsMap.put("Adj_Value_Status", String.class.getName());
-		tabsMap.put("Final_Value", BigDecimal.class.getName());
-		tabsMap.put("Final_Value_Status", String.class.getName());
-		tabsMap.put("Cost_Invoice", String.class.getName());
-		tabsMap.put("Uninvoiced_Cost", BigDecimal.class.getName());
-		tabsMap.put("Cost_Item", String.class.getName());
+		tabsMap.put("Pro_Price", BigDecimal.class.getName());
+		tabsMap.put("MTD_Price", BigDecimal.class.getName());
+		tabsMap.put("Final_Price", BigDecimal.class.getName());
+		tabsMap.put("Settled_Value", BigDecimal.class.getName());
+		tabsMap.put("Est_Outstanding", BigDecimal.class.getName());
 
 		headerEndatas.put("Crt_No.", "Crt No.");
 		headerEndatas.put("Res_No.", "Res No.");
@@ -125,17 +121,13 @@ public class SettlementImportView extends CustomComponent implements BaseView {
 		headerEndatas.put("Vesl", "Vesl");
 		headerEndatas.put("BL_Date", "BL Date");
 		headerEndatas.put("BL_Qty", "BL Qty");
+		headerEndatas.put("Qty(DMT)","Qty(DMT)");
 		headerEndatas.put("Price", "Price");
-		headerEndatas.put("Outstanding", "Outstanding");
-		headerEndatas.put("Pro_Value", "Pro Value");
-		headerEndatas.put("Pro_Value_Status", "Pro Value Status");
-		headerEndatas.put("Adj_Value", "Adj Value");
-		headerEndatas.put("Adj_Value_Status", "Adj Value Status");
-		headerEndatas.put("Final_Value", "Final Value");
-		headerEndatas.put("Final_Value_Status", "Final Value Status");
-		headerEndatas.put("Cost_Invoice", "Cost Invoice");
-		headerEndatas.put("Uninvoiced_Cost", "Uninvoiced Cost");
-		headerEndatas.put("Cost_Item", "Cost Item");
+		headerEndatas.put("Pro_Price", "Pro Price");
+		headerEndatas.put("MTD_Price", "MTD Price");
+		headerEndatas.put("Final_Price", "Final Price");
+		headerEndatas.put("Settled_Value", "Settled Value");
+		headerEndatas.put("Est_Outstanding", "Est Outstanding");
 	}
 
 	/**
@@ -186,7 +178,7 @@ public class SettlementImportView extends CustomComponent implements BaseView {
 		filterTable.setSizeFull();
 
 		SettlementImportFilterGenerator settlementImportFilterGenerator = new SettlementImportFilterGenerator();
-		settlementImportFilterGenerator.setSelectFilterColumns("Crt_No.", "Res_No.");
+		settlementImportFilterGenerator.setSelectFilterColumns("Crt_No.", "Res_No.","Commodity_CN","Commodity");
 		filterTable.setFilterGenerator(settlementImportFilterGenerator);
 
 		filterTable.setFilterBarVisible(true);
