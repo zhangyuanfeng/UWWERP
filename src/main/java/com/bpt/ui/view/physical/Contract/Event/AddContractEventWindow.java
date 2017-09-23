@@ -21,6 +21,7 @@ import org.springframework.context.ApplicationContext;
 import com.bpt.configure.FtpHelper;
 import com.bpt.configure.FtpSource;
 import com.bpt.entity.BLDDMapping;
+import com.bpt.entity.BLResourceMapping;
 import com.bpt.entity.Contract;
 import com.bpt.entity.ContractConfirmedTransfer;
 import com.bpt.entity.ContractEventFile;
@@ -32,6 +33,7 @@ import com.bpt.entity.Item;
 import com.bpt.entity.ItemGroup;
 import com.bpt.entity.Ladingbill;
 import com.bpt.entity.ResourceComponent;
+import com.bpt.entity.Ship;
 import com.bpt.entity.User;
 import com.bpt.service.BLDDMappingService;
 import com.bpt.service.BLMappingService;
@@ -54,6 +56,10 @@ import com.bpt.ui.view.physical.Contract.Event.VesselMovement.VesselMovementView
 import com.bpt.ui.view.physical.Contract.Event.VesselNomination.VesselNominationView;
 import com.bpt.ui.view.physical.Contract.Event.dischargePortNor.DischargePortNorCard;
 import com.bpt.ui.view.physical.Contract.Event.disportDeclaration.DisportDeclarationEventView;
+import com.bpt.ui.view.physical.Contract.Event.template.CertOfAnalysis;
+import com.bpt.ui.view.physical.Contract.Event.template.CertOfOrigin;
+import com.bpt.ui.view.physical.Contract.Event.template.CertOfWeight;
+import com.bpt.ui.view.physical.Contract.Event.template.DownloaderCertFile;
 import com.bpt.ui.view.physical.Contract.Event.transfer.TransferCard;
 import com.bpt.ui.view.physical.Contract.MainDetail.template.ContractExcelTemplate;
 import com.bpt.ui.view.physical.Contract.MainDetail.template.ContractTemplate;
@@ -63,6 +69,8 @@ import com.bpt.util.FtpFileReceiver;
 import com.bpt.util.NotificationUtil;
 import com.bpt.util.ObjectUtils;
 import com.bpt.util.StringUtils;
+import com.bpt.util.downloader.StreamSourceAsExcelTemplate;
+import com.bpt.util.downloader.WaterRemarkContract;
 import com.constant.ContractStatusEnum;
 import com.constant.ItemConstants;
 import com.constant.ItemEnum;
@@ -301,14 +309,30 @@ public class AddContractEventWindow extends Window {
 		// 选择文件模版
 		BeanItemContainer<FileTemplate> fileTemplateContainer = new BeanItemContainer<>(FileTemplate.class);
 
+		List<FileTemplate> templateList = new ArrayList<>();
+		
 		List<FileTemplate> fileTemplateList = fileTemplateService.findAll();
-		fileTemplateContainer.addAll(fileTemplateList);
-
-		for (FileTemplate tmp : fileTemplateList) {
-			if (tmp.getPath().startsWith("Cert")) {
-				fileTemplateContainer.removeItem(tmp);
+		for (FileTemplate template : fileTemplateList) {
+			if (template.getPath().startsWith("Cert")) {
+				FileTemplate orginal = new FileTemplate();
+				templateList.add(orginal);
+				
+				orginal.setId(template.getId());
+				orginal.setName(WaterRemarkContract.OrginalWaterRemark + " " + template.getName());
+				orginal.setPath(template.getPath());
+				
+				FileTemplate copy = new FileTemplate();
+				templateList.add(copy);
+				
+				copy.setId(template.getId() + 10000);
+				copy.setName(WaterRemarkContract.CopyWaterRemark + " " + template.getName());
+				copy.setPath(template.getPath());
+			} else {
+				templateList.add(template);
 			}
 		}
+		
+		fileTemplateContainer.addAll(templateList);
 
 		ComboBox fileTemplateComboBox = new ComboBox();
 		fileTemplateLayout.addComponent(fileTemplateComboBox);
@@ -338,6 +362,15 @@ public class AddContractEventWindow extends Window {
 				contractTemplate = context.getBean(ContractWordTemplate.class);
 			} else if (filename.equals("Contract.xlsx")) {
 				contractTemplate = context.getBean(ContractExcelTemplate.class);
+			} else if (filename.equals("Cert_Of_Analysis.xlsx")) {
+				downloaderCertFile(template);
+				return;
+			} else if (filename.equals("Cert_Of_Origin.xlsx")) {
+				downloaderCertFile(template);
+				return;
+			} else if (filename.equals("Cert_Of_Weight.xlsx")) {
+				downloaderCertFile(template);
+				return;
 			} else {
 				NotificationUtil.error("Template not found!");
 				return;
@@ -438,6 +471,15 @@ public class AddContractEventWindow extends Window {
 		rightlayout.addComponents(name, upload, fileTemplateLayout, table);
 
 		return rightlayout;
+	}
+	
+	private void downloaderCertFile(FileTemplate template) {
+		DownloaderCertFile downloaderCertFile = context.getBean(DownloaderCertFile.class);
+	
+		contractEventFileList.addAll(downloaderCertFile.downloaderCertFile(contract, template));
+		
+		contractEventFileContainer.removeAllItems();
+		contractEventFileContainer.addAll(contractEventFileList);
 	}
 
 	private void initEvent() {

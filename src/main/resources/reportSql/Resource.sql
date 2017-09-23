@@ -65,7 +65,9 @@ SELECT
 				'%y%m%d'
 			)
 		)
-	END AS 'SELL_Laycan_Date'
+	END AS 'SELL_Laycan_Date',
+contractall.ImpCrt_Status,
+cpidTocsid.ExpCrt_Status
 FROM
     contractresource
 INNER JOIN (
@@ -73,6 +75,7 @@ INNER JOIN (
         contract.*, company.company_code AS 'counterparty_name',
         company_team.team_name AS 'cost_center_name',
         shipcse.ship_name AS 'ship_name',
+        contract_status.status_name AS 'ImpCrt_Status',
         shipcse.dwt
     FROM
         contract
@@ -147,7 +150,8 @@ LEFT JOIN (
                 contractresource.counterparty_resource,
                 contract.regard_counterparty_id,
                 company.company_name AS username,
-                contractresource.price_short_form AS buyPSF
+                contractresource.price_short_form AS buyPSF,
+								contract_status.status_name AS 'ExpCrt_Status'
             FROM
                 contract
             INNER JOIN contractresource ON contractresource.contract_id = contract.id

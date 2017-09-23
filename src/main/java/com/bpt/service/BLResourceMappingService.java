@@ -45,6 +45,10 @@ public class BLResourceMappingService {
 	public List<BLResourceMapping> findByContractResource(Contractresource contractresource) {
 		return blResourceMappingRepository.findByContractResource(contractresource);
 	}
+	
+	public List<BLResourceMapping> findByContract(Contract contract) {
+		return blResourceMappingRepository.findByContract(contract);
+	}
 
 	public List<Ladingbill> findBLByContract(Contract contract) {
 		return blResourceMappingRepository.findBLByContract(contract);
