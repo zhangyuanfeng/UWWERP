@@ -343,9 +343,6 @@ public class ContractPriceCenterView extends CustomComponent {
 						}
 					}
 				
-				linesTypical[4] = MTDpriceValue;
-				linesTypical[5] = MTDtotalValue;
-
 				String currency = resourceItem.getCurrency() == null ? "" : resourceItem.getCurrency().getName();
 				String priceUint = resourceItem.getPriceUint() == null ? ""
 						: "/" + resourceItem.getPriceUint().getName();
@@ -354,32 +351,38 @@ public class ContractPriceCenterView extends CustomComponent {
 				Label finalpriceValue = new Label(currency + " 0.00" + priceUint);
 				Label finaltotalValue = new Label(currency + " 0.00");
 
+				BigDecimal finalTotalValue = new BigDecimal("0");
+				BigDecimal finalUnitValue = new BigDecimal("0");
 				List<ContractCost> costList = 
 						contractCostService.findByContractresourceAndBlAndCostType(resourceItem,bl,ItemEnum.getInstance().COST_TYPE_FINAL.getItem());
 				for(ContractCost finalcost:costList){
 					if(finalcost.getStatus().getId() != ItemEnum.getInstance().COST_STATUS_CANCEL.getId()){
-						finaltotalValue.setValue(resourceItem.getCurrency().getName() + " " + decimalFormat.format(finalcost.getAmount()));
-						finalpriceValue.setValue(resourceItem.getCurrency().getName() + " " + decimalFormat.format(finalcost.getUnit_price()) + "/"
-								+ resourceItem.getPriceUint().getName());
-						break;
+						finalUnitValue = finalcost.getUnit_price();
+						finalTotalValue = finalTotalValue.add(finalcost.getAmount());
 					}
 				}
 				
-				if (later) {
-					finalpriceValue.setValue(MTDpriceValue.getValue());
-					finaltotalValue.setValue(MTDtotalValue.getValue());
+				if(finalTotalValue.compareTo(new BigDecimal("0"))>0){
+					finaltotalValue.setValue(resourceItem.getCurrency().getName() + " " + decimalFormat.format(finalTotalValue));
+					finalpriceValue.setValue(resourceItem.getCurrency().getName() + " " + decimalFormat.format(finalUnitValue) + "/"
+							+ resourceItem.getPriceUint().getName());
+					MTDpriceValue = finalpriceValue;
+					MTDtotalValue = finaltotalValue;
+					finalTotal = finalTotalValue;
+				}else{
+					String[] arr = StringUtils.trimSpaces(finaltotalValue.getValue()).split("\\s+");
+					if (arr.length > 1) {
+						finalTotal = finalTotal.add(new BigDecimal(arr[1].replaceAll(",", "")));
+					}
 				}
-
+				
 				linesTypical[6] = finalpriceValue;
 				linesTypical[7] = finaltotalValue;
+				linesTypical[4] = MTDpriceValue;
+				linesTypical[5] = MTDtotalValue;
  
 				forecasPriceTable.addItem(linesTypical, new Integer(blindex));
 				blindex++;
-
-				String[] arr = StringUtils.trimSpaces(MTDtotalValue.getValue()).split("\\s+");
-				if (arr.length > 1) {
-					finalTotal = finalTotal.add(new BigDecimal(arr[1].replaceAll(",", "")));
-				}
 
 				//
 				provisionalSum = provisionalSum.add(getValueFromLabel(resourceItem, totalValue));
@@ -389,10 +392,7 @@ public class ContractPriceCenterView extends CustomComponent {
 			}
 
 			BigDecimal balance = finalTotal.subtract(settleAmount == null ? new BigDecimal("0") : settleAmount);
-			if (balance.compareTo(new BigDecimal("0")) > 0)
-				balanceValueLabel.setValue(decimalFormat.format(balance));
-			else
-				balanceValueLabel.setValue("0.00");
+			balanceValueLabel.setValue(decimalFormat.format(balance));
 			// ----------------------
 
 			/*--------------------------------------------------------------------------------*/

@@ -1,6 +1,6 @@
 SELECT
 	contractall.contract_id AS 'Crt_No.',
-	contractresource.resource_ref AS 'Res_No.',
+	cr_ref.resource_ref AS 'Res_No.',
 	contractall.counterparty_name AS 'Crt_Party',
 	CASE
 WHEN pro.Invoice_Party IS NOT NULL THEN
@@ -35,8 +35,14 @@ END AS 'MTD_Price',
  crf.pricecenter_final AS 'Final_Price',
  settled.amount AS 'Settled_Value',
  (
-	IFNULL(crf.pricecenter_mtd, 0) + IFNULL(crf.pricecenter_final, 0) - IFNULL(settled.amount, 0)
-) AS 'Est_Outstanding'
+( case when crf.pricecenter_final > 10 then crf.pricecenter_final
+when crf.pricecenter_mtd > 10 then crf.pricecenter_mtd
+else crf.pricecenter_pro end ) * (
+	bls.issue_weight * (1 - h2o.h2o / 100)
+ )  - IFNULL(settled.amount, 0)
+) AS 'Est_Outstanding',
+crf.final_unit_price 'Est_Price',
+crf.out_lc_amount 'LC_OutSide_Amount'
 FROM
 	contractresource
 LEFT JOIN contract_resource_forcast crf ON crf.contract_resource_id = contractresource.id
@@ -106,6 +112,7 @@ LEFT JOIN (
 	FROM
 		(
 			SELECT
+				cid.cost_id,
 				cc.contractresource_id,
 				ci.Invoice_Party
 			FROM
@@ -149,6 +156,7 @@ LEFT JOIN (
 	FROM
 		(
 			SELECT
+				cid.cost_id,
 				cc.contractresource_id,
 				ci.Invoice_Party
 			FROM
@@ -192,6 +200,7 @@ LEFT JOIN (
 	FROM
 		(
 			SELECT
+				cid.cost_id,
 				cc.contractresource_id,
 				ci.Invoice_Party
 			FROM
@@ -246,11 +255,19 @@ LEFT JOIN (
 	) cpd ON cpd.contract_invoice_id = contract_invoice_detail.invoice_id
 	WHERE
 		cpd.amount IS NOT NULL
-	AND contract_cost.cost_status = 129
+	AND contract_cost.cost_status in (129,374)
 	GROUP BY
 		invoice_id
 	ORDER BY
 		contract_cost.contractresource_id
 ) settled ON settled.contractresource_id = contractresource.id
+LEFT JOIN (
+	SELECT
+		cr.id,
+		contractresource.resource_ref
+	FROM
+		contractresource
+	INNER JOIN contractresource cr ON cr.counterparty_resource = contractresource.id
+) cr_ref ON cr_ref.id = contractresource.id
 WHERE
 	contractall.role_id = 1

@@ -1,5 +1,6 @@
 package com.bpt.repository;
 
+import java.math.BigDecimal;
 import java.util.List;
 import java.util.Set;
 
@@ -92,6 +93,15 @@ public interface ContractCostRepository extends CrudRepository<ContractCost, Int
 	public List<ContractCost> findByInvoice(ContractInvoice invoice);
 	
 	public List<ContractCost> findByContractresourceAndBlAndCostType(Contractresource contractresource, Ladingbill ladingBill,Item costType);
+	
 	@Query("select t.contractCost from ContractInvoiceDetail t, ContractPaymentDetail p where t.contractInvoice = p.contractInvoice and p.paymentId = ?1")
 	public List<ContractCost> findByPayment(Integer paymentId);
+	
+	@Query(value =  "select sum(amount) from (select contractresource_id,cost_type,amount from contract_cost "+
+			"LEFT JOIN item on item.id = cost_type "+
+			"LEFT JOIN item_group on item.group_id = item_group.id "+
+			"where item_group.id = 20 and cost_status in (129,347) "+
+			"group by contractresource_id,cost_type order by contract_cost.create_time desc) cost "+
+			"where contractresource_id = ?1", nativeQuery = true)
+	public BigDecimal findTotalOtherCostByResource(Integer resourceId);
 }

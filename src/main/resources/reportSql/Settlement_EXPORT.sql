@@ -35,8 +35,14 @@ END AS 'MTD_Price',
  crf.pricecenter_final AS 'Final_Price',
  settled.amount AS 'Settled_Value',
  (
-	IFNULL(crf.pricecenter_mtd, 0) + IFNULL(crf.pricecenter_final, 0) - IFNULL(settled.amount, 0)
-) AS 'Est_Outstanding'
+( case when crf.pricecenter_final > 10 then crf.pricecenter_final
+when crf.pricecenter_mtd > 10 then crf.pricecenter_mtd
+else crf.pricecenter_pro end ) * (
+	bls.issue_weight * (1 - h2o.h2o / 100)
+ )  - IFNULL(settled.amount, 0)
+) AS 'Est_Outstanding',
+crf.final_unit_price 'Est_Price',
+crf.out_lc_amount 'LC_OutSide_Amount'
 FROM
 	contractresource
 LEFT JOIN contract_resource_forcast crf ON crf.contract_resource_id = contractresource.id
@@ -249,7 +255,7 @@ LEFT JOIN (
 	) cpd ON cpd.contract_invoice_id = contract_invoice_detail.invoice_id
 	WHERE
 		cpd.amount IS NOT NULL
-	AND contract_cost.cost_status = 129
+	AND contract_cost.cost_status in (129,374)
 	GROUP BY
 		invoice_id
 	ORDER BY

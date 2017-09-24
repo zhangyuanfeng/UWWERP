@@ -37,6 +37,7 @@ import com.bpt.entity.Contractresource;
 import com.bpt.entity.Country;
 import com.bpt.entity.Item;
 import com.bpt.entity.Ladingbill;
+import com.bpt.entity.Letterofcredit;
 import com.bpt.entity.PriceComponentDetail;
 import com.bpt.entity.PriceIndex;
 import com.bpt.entity.ResourceComponent;
@@ -113,6 +114,9 @@ public class ContractresourceService {
 	
 	@Autowired
 	private BLResourceMappingService blResourceMappingService;
+	
+	@Autowired
+	private LCResourceService lcResourceService;
 
 	@Autowired
 	private JdbcTemplate jdbcTemplate;
@@ -322,9 +326,6 @@ public class ContractresourceService {
 		List<Contractresource> contractResourceList = contractresourceRepository.findActiveResource(activeStatusList);
 		
 		for(Contractresource resource:contractResourceList){
-			if(resource.getId()!=382){
-				continue;
-			}
 			ContractResourcePriceForcast priceForcast = contractResourcePriceForcastRepository.findByContractresource(resource);
 			if(priceForcast==null){
 				priceForcast = new ContractResourcePriceForcast();
@@ -578,7 +579,7 @@ public class ContractresourceService {
 					}
 				}
 			}
-			if (priceForcast.getPricecenterFinal() == null || priceForcast.getPricecenterFinal().doubleValue() < 10) {
+			if (priceForcast.getPricecenterFinal() == null || priceForcast.getPricecenterFinal().compareTo(new BigDecimal("10")) < 0) {
 				totalValue = new BigDecimal("0");
 				priceValue = new BigDecimal("0");
 				countMKTPrice(resource, "Contract Value", 49);
@@ -595,6 +596,10 @@ public class ContractresourceService {
 				BigDecimal proValue = new BigDecimal("0");
 				BigDecimal mtdValue = new BigDecimal("0");
 				BigDecimal finalValue = new BigDecimal("0");
+				BigDecimal finalAmount = new BigDecimal("0");
+				BigDecimal otherAmount = new BigDecimal("0");
+				BigDecimal LCMaxAmount = new BigDecimal("0");
+				BigDecimal outLCAmount = new BigDecimal("0");
 				
 				if(blList.size()>0){
 					Ladingbill bl = blList.get(0);
@@ -638,13 +643,36 @@ public class ContractresourceService {
 					}
 					List<ContractCost> costList = 
 							contractcostRepository.findByContractresourceAndBlAndCostType(resource,bl,ItemEnum.getInstance().COST_TYPE_FINAL.getItem());
+					
 					for(ContractCost finalcost:costList){
 						if(finalcost.getStatus().getId() != ItemEnum.getInstance().COST_STATUS_CANCEL.getId()){
 							finalValue = finalcost.getUnit_price();
 							mtdValue = finalcost.getUnit_price();
-							break;
+							finalAmount = finalAmount.add(finalcost.getAmount());
 						}
 					}
+					
+					otherAmount = contractcostRepository.findTotalOtherCostByResource(resource.getId());
+					
+					List<Letterofcredit> lclist = lcResourceService.findIssuedLCByResouce(resource);
+					
+
+					// 璁＄畻鎵€鏈塋C鐨勬渶澶у€�
+					for (Letterofcredit lc : lclist) {
+						LCMaxAmount = LCMaxAmount.add(lc.getLcAmount()
+								.multiply(new BigDecimal("100").add(lc.getPositiveTolerance())).divide(new BigDecimal("100")));
+					}
+					
+					if(otherAmount!=null){
+						if(LCMaxAmount.compareTo(finalAmount.add(otherAmount)) <0){
+							outLCAmount = finalAmount.add(otherAmount).subtract(LCMaxAmount);
+						}
+					}else{
+						if(LCMaxAmount.compareTo(finalAmount) <0){
+							outLCAmount = finalAmount.subtract(LCMaxAmount);
+						}
+					}
+					
 				}else{
 					proValue = countPrice(resource, "Contract Value", proValue, ItemConstants.ITEM_PROVISIONAL_PRICE);
 				}
@@ -652,6 +680,7 @@ public class ContractresourceService {
 				priceForcast.setPricecenterFinal(finalValue);
 				priceForcast.setPricecenterMTD(mtdValue);
 				priceForcast.setPricecenterPro(proValue);
+				priceForcast.setOutLCAmount(outLCAmount);
 			}
 			contractResourcePriceForcastRepository.save(priceForcast);
 		}

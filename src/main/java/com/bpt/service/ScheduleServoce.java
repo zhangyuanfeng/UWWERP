@@ -124,7 +124,7 @@ public class ScheduleServoce {
 		logger.info("DerivativeBalance...end");
 	}
 
-	@Scheduled(cron = "0 30 0 * * ?")
+	@Scheduled(cron = "0 40 0 * * ?")
 	public void resouceCheck() throws Exception {
 		logger.info("ResourceBalance...start");
 		contractresourceService.resourceBalance();

@@ -9,6 +9,7 @@ import java.util.Date;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.Vector;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -290,9 +291,17 @@ public class ContractInvoiceService {
 			
 			List<ContractInvoice> invoiceList = contractInvoiceDetailRepository.findByContractAndNotStatus(contract.getContractId(),statusIds);
 			
+			List<Item> statusList = new Vector();
 			Item issued = new Item();
 			issued.setId(ItemConstants.ITEM_Bank_Issued);
-			List<Letterofcredit> lcs = lcResourceRepository.findIssuedLCByContractOrderByRequestDate(contract, issued);
+			statusList.add(issued);
+			Item amend = new Item();
+			amend.setId(ItemConstants.ITEM_LC_AMEND);
+			Item amendSubmit = new Item();
+			amendSubmit.setId(ItemConstants.ITEM_LC_AMEND_SUBMIT);
+			statusList.add(amend);
+			statusList.add(amendSubmit);
+			List<Letterofcredit> lcs = lcResourceRepository.findIssuedLCByContractOrderByRequestDate(contract, statusList);
 			BigDecimal lcAmount = new BigDecimal("0");
 			for(Letterofcredit lc:lcs){
 				lcAmount = lcAmount.add(lc.getLcAmount().multiply(lc.getPositiveTolerance().add(new BigDecimal(100)).divide(new BigDecimal(100),2,BigDecimal.ROUND_HALF_UP)));
