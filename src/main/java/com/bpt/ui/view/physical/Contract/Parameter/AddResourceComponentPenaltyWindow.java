@@ -300,7 +300,7 @@ public class AddResourceComponentPenaltyWindow extends Window {
 		detailValue.addValidator(new StringLengthValidator("The Detail must be 1-50 characters.", 1, 20, false));
 		detailValue.setImmediate(true);
 		grid.addComponent(detailLabel, 0, 4);
-		grid.addComponent(detailValue, 1, 4, 2, 4);
+		grid.addComponent(detailValue, 1, 4);
 		return grid;
 
 	}
