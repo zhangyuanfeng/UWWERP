@@ -147,7 +147,7 @@ public class InvoiceApproveView extends CustomComponent implements LinkInvoiceSe
 		contractInvoiceOffsetService = context.getBean(ContractInvoiceOffsetService.class);
 		contractCostService = context.getBean(ContractCostService.class);
 		disportDeclarationService = context.getBean(DisportDeclarationService.class);
-		
+
 		contractEventFileService = context.getBean(ContractEventFileService.class);
 		lcResourceService = context.getBean(LCResourceService.class);
 		contractInvoiceService = context.getBean(ContractInvoiceService.class);
@@ -334,13 +334,12 @@ public class InvoiceApproveView extends CustomComponent implements LinkInvoiceSe
 		table.addContainerProperty("currency", Label.class, null);
 		table.addContainerProperty("costId", AbstractComponent.class, null);
 
-
-		table.setVisibleColumns("contractRef", "resrouceRef", "costId", "costType", "costStatus", "dischargePort", 
-				"costDetail", "paymentRole", "amount", "balAmount",  "unitPrice", "payAmount", "currency");
+		table.setVisibleColumns("contractRef", "resrouceRef", "costId", "costType", "costStatus", "dischargePort",
+				"costDetail", "paymentRole", "amount", "balAmount", "unitPrice", "payAmount", "currency");
 
 		table.setWidth("100%");
 		mainLayout.addComponent(table);
-		
+
 		needFDValue = new Label();
 		mainLayout.addComponent(needFDValue);
 
@@ -651,7 +650,7 @@ public class InvoiceApproveView extends CustomComponent implements LinkInvoiceSe
 
 			Label paymentRole = new Label(
 					contractCost.getPaymentRole() == null ? "" : contractCost.getPaymentRole().getName());
-			
+
 			Label coststatus = new Label(contractCost.getStatus().getName());
 
 			BigDecimal amtValue = contractCost.getAmount() == null ? new BigDecimal(0) : contractCost.getAmount();
@@ -709,31 +708,30 @@ public class InvoiceApproveView extends CustomComponent implements LinkInvoiceSe
 
 			Button remove = new Button("Remove");
 			remove.addClickListener(new RowDeleteListener(new Integer(j)));
-			
+
 			Contract tmp = contractCost.getContract();
 			if (tmp == null && contractresource != null)
 				tmp = contractresource.getContract();
-			
+
 			Label disPort = new Label();
 			if (contractresource != null) {
 				List<DisportDeclaration> ddList = disportDeclarationService.findByResource(contractresource);
 				if (tmp.getRoleId().getId().equals(ItemEnum.getInstance().CONTRACT_ROLE_BUYER.getId()))
 					ddList = disportDeclarationService.findByResourceCounterpartyResource(contractresource);
-				
+
 				StringBuffer sb = new StringBuffer();
-				
+
 				if (!ObjectUtils.isEmpty(ddList)) {
 					Set<Integer> idSet = new HashSet<>();
 					for (DisportDeclaration dd : ddList) {
 						if (!idSet.contains(dd.getId())) {
-							sb.append(sb.length() == 0 ? "" : ",")
-							.append(dd.getPort().getName());
-							
+							sb.append(sb.length() == 0 ? "" : ",").append(dd.getPort().getName());
+
 							idSet.add(dd.getId());
 						}
 					}
 				}
-				
+
 				disPort.setValue(sb.toString());
 			}
 
@@ -765,8 +763,8 @@ public class InvoiceApproveView extends CustomComponent implements LinkInvoiceSe
 		StatusValue.setValue(contractInvoice.getInvoiceStatusId().getName());
 		InvoiceDateValue.setValue(contractInvoice.getCreateDate().toString());
 		CurrencyValue.setValue(contractInvoice.getCurrency().getName());
-		
-		if(contractInvoice.getNoNeedFd()!=null && contractInvoice.getNoNeedFd()==1){
+
+		if (contractInvoice.getNoNeedFd() != null && contractInvoice.getNoNeedFd() == 1) {
 			needFDValue.setValue("This Invoice no need Freight Differential Cost or Laytime Cost.");
 		}
 
@@ -1140,12 +1138,14 @@ public class InvoiceApproveView extends CustomComponent implements LinkInvoiceSe
 						new StreamResource(context.getBean(FtpSource.class, newName), oldname));
 				fileDownloader.extend(downloadButton);
 				operationLayout.addComponents(downloadButton);
-				
-				Button filePreviewBtn = new Button(FontAwesome.ENVELOPE_O);
-				operationLayout.addComponent(filePreviewBtn);
-				filePreviewBtn.addClickListener((e) -> {
-					UI.getCurrent().addWindow(context.getBean(FilePreviewWindow.class, contractEventFile));
-				});
+
+				if (contractEventFile.getFileName().endsWith(".eml")) {
+					Button filePreviewBtn = new Button(FontAwesome.SEARCH);
+					operationLayout.addComponent(filePreviewBtn);
+					filePreviewBtn.addClickListener((e) -> {
+						UI.getCurrent().addWindow(context.getBean(FilePreviewWindow.class, contractEventFile));
+					});
+				}
 				return operationLayout;
 			}
 		});

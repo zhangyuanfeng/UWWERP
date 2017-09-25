@@ -350,7 +350,7 @@ public class ConfirmBLTransferView extends CustomComponent {
 				Button download = new Button(StringConstants.DOWNLOAD);
 				download.addStyleName("link");
 				operationLayout.addComponent(download);
-				
+
 				ContractEventFile contractEventFile = bLTransferDetail.getContractEventFile();
 				// 为组件绑定下载事件
 				String oldname = contractEventFile.getFileName();
@@ -358,13 +358,15 @@ public class ConfirmBLTransferView extends CustomComponent {
 				FileDownloader fileDownloader = new FileDownloader(
 						new StreamResource(context.getBean(FtpSource.class, newName), oldname));
 				fileDownloader.extend(download);
-				
-				Button filePreviewBtn = new Button(FontAwesome.ENVELOPE_O);
-				operationLayout.addComponent(filePreviewBtn);
-				filePreviewBtn.addClickListener((e) -> {
-					UI.getCurrent().addWindow(context.getBean(FilePreviewWindow.class, contractEventFile));
-				});
-				
+
+				if (contractEventFile.getFileName().endsWith(".eml")) {
+					Button filePreviewBtn = new Button(FontAwesome.SEARCH);
+					operationLayout.addComponent(filePreviewBtn);
+					filePreviewBtn.addClickListener((e) -> {
+						UI.getCurrent().addWindow(context.getBean(FilePreviewWindow.class, contractEventFile));
+					});
+				}
+
 				return operationLayout;
 			}
 		});

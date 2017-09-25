@@ -139,13 +139,13 @@ public class LcInfoCard extends CustomComponent {
 		// if (letterofcredit.getExpiryDate() != null) {
 		// ExpiryDateLabel.setValue(sdf.format(letterofcredit.getExpiryDate()));
 
-		if (!StringUtils.isTrimEmpty(letterofcredit.getExpiryDateDesc())){			
-            if(letterofcredit.getExpiryDateDesc().startsWith("DD")){
-                String expiryDateName = letterofcredit.getExpiryDateDesc();
-                expiryDateName = expiryDateName.substring(2);                
-                ExpiryDateLabel.setValue(expiryDateName);
-            }else
-                ExpiryDateLabel.setValue(letterofcredit.getExpiryDateDesc());
+		if (!StringUtils.isTrimEmpty(letterofcredit.getExpiryDateDesc())) {
+			if (letterofcredit.getExpiryDateDesc().startsWith("DD")) {
+				String expiryDateName = letterofcredit.getExpiryDateDesc();
+				expiryDateName = expiryDateName.substring(2);
+				ExpiryDateLabel.setValue(expiryDateName);
+			} else
+				ExpiryDateLabel.setValue(letterofcredit.getExpiryDateDesc());
 		}
 		if (letterofcredit.getPlaceOfExpiry() != null)
 			PlaceOfExpiryLabel.setValue(letterofcredit.getPlaceOfExpiry().getName());
@@ -219,8 +219,8 @@ public class LcInfoCard extends CustomComponent {
 	}
 
 	@PostConstruct
-	private void initUI() {		
-		
+	private void initUI() {
+
 		VerticalLayout mainLayout = new VerticalLayout();
 		mainLayout.addStyleName("erp-p-15 erp-componentAutoHeight erp-scrollable-y");
 
@@ -577,8 +577,8 @@ public class LcInfoCard extends CustomComponent {
 				StringBuffer sb = new StringBuffer();
 				sb.append(NumberUtils.numberToString(elementData.getQunatity(), true));
 				if (elementData.getPositiveTolerance() != null)
-					sb.append(" ").append("+").append(NumberUtils.bigDecimalToString(elementData.getPositiveTolerance()))
-							.append("%");
+					sb.append(" ").append("+")
+							.append(NumberUtils.bigDecimalToString(elementData.getPositiveTolerance())).append("%");
 				if (elementData.getNegativeTolerance() != null)
 					sb.append(elementData.getPositiveTolerance() == null ? " " : "/").append("-")
 							.append(NumberUtils.bigDecimalToString(elementData.getNegativeTolerance())).append("%");
@@ -663,12 +663,14 @@ public class LcInfoCard extends CustomComponent {
 						new StreamResource(context.getBean(FtpSource.class, newName), oldname));
 				fileDownloader.extend(downloadButton);
 				operationLayout.addComponent(downloadButton);
-				
-				Button filePreviewBtn = new Button(FontAwesome.ENVELOPE_O);
-				operationLayout.addComponent(filePreviewBtn);
-				filePreviewBtn.addClickListener((e) -> {
-					UI.getCurrent().addWindow(context.getBean(FilePreviewWindow.class, contractEventFile));
-				});
+
+				if (contractEventFile.getFileName().endsWith(".eml")) {
+					Button filePreviewBtn = new Button(FontAwesome.SEARCH);
+					operationLayout.addComponent(filePreviewBtn);
+					filePreviewBtn.addClickListener((e) -> {
+						UI.getCurrent().addWindow(context.getBean(FilePreviewWindow.class, contractEventFile));
+					});
+				}
 
 				return operationLayout;
 			}

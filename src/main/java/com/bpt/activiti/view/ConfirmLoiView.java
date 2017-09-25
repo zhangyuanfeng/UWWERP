@@ -398,29 +398,28 @@ public class ConfirmLoiView extends CustomComponent {
 
 		GridLayout gridLayout = buildGridLayout();
 		basicInfoPanel.addBodyContent(gridLayout);
-		
+
 		HorizontalLayout horizontalLayout = new HorizontalLayout();
 		mainLayout.addComponents(horizontalLayout);
-		
+
 		horizontalLayout.setWidth("100%");
-		
+
 		Label name = new Label(StringConstants.Attachment_upload);
 		horizontalLayout.addComponents(name);
 		horizontalLayout.setComponentAlignment(name, Alignment.MIDDLE_LEFT);
-		
 
 		// 下载按钮
 		HorizontalLayout actionLayout = new HorizontalLayout();
 		horizontalLayout.addComponents(actionLayout);
 		horizontalLayout.setComponentAlignment(actionLayout, Alignment.MIDDLE_RIGHT);
-		
+
 		actionLayout.addStyleName("erp-mr-5");
 
 		actionLayout.addComponent(new Label("File Template　"));
 		fileNameValue = new ComboBox();
 		actionLayout.addComponents(fileNameValue);
 		actionLayout.setComponentAlignment(fileNameValue, Alignment.MIDDLE_CENTER);
-		
+
 		fileNameValue.setItemCaptionMode(ItemCaptionMode.EXPLICIT);
 		fileNameValue.setNullSelectionAllowed(false);
 
@@ -560,13 +559,14 @@ public class ConfirmLoiView extends CustomComponent {
 				}
 				fileDownloader.extend(downloadButton);
 				operationLayout.addComponents(downloadButton);
-				
-				Button filePreviewBtn = new Button(FontAwesome.ENVELOPE_O);
-				operationLayout.addComponent(filePreviewBtn);
-				filePreviewBtn.addClickListener((e) -> {
-					UI.getCurrent().addWindow(context.getBean(FilePreviewWindow.class, contractEventFile));
-				});
 
+				if (contractEventFile.getFileName().endsWith(".eml")) {
+					Button filePreviewBtn = new Button(FontAwesome.SEARCH);
+					operationLayout.addComponent(filePreviewBtn);
+					filePreviewBtn.addClickListener((e) -> {
+						UI.getCurrent().addWindow(context.getBean(FilePreviewWindow.class, contractEventFile));
+					});
+				}
 				return operationLayout;
 			}
 		});

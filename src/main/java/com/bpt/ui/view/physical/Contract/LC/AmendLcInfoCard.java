@@ -222,7 +222,7 @@ public class AmendLcInfoCard extends CustomComponent {
 		List<LcResourceMapping> mappings = new ArrayList<>();
 		List<LcResourceHistMapping> lcResourceHistMappings = lCResourceHistService
 				.findByLetterofcreditHist(letterofcreditHist);
-		for(LcResourceHistMapping lcResourceHistMapping: lcResourceHistMappings){
+		for (LcResourceHistMapping lcResourceHistMapping : lcResourceHistMappings) {
 			mappings.add(buildLcResourceMapping(lcResourceHistMapping));
 		}
 
@@ -601,8 +601,8 @@ public class AmendLcInfoCard extends CustomComponent {
 				StringBuffer sb = new StringBuffer();
 				sb.append(NumberUtils.bigDecimalToString(elementData.getQunatity()));
 				if (elementData.getPositiveTolerance() != null)
-					sb.append(" ").append("+").append(NumberUtils.bigDecimalToString(elementData.getPositiveTolerance()))
-							.append("%");
+					sb.append(" ").append("+")
+							.append(NumberUtils.bigDecimalToString(elementData.getPositiveTolerance())).append("%");
 				if (elementData.getNegativeTolerance() != null)
 					sb.append(elementData.getPositiveTolerance() == null ? " " : "/").append("-")
 							.append(NumberUtils.bigDecimalToString(elementData.getNegativeTolerance())).append("%");
@@ -688,11 +688,13 @@ public class AmendLcInfoCard extends CustomComponent {
 				fileDownloader.extend(downloadButton);
 				operationLayout.addComponent(downloadButton);
 
-				Button filePreviewBtn = new Button(FontAwesome.ENVELOPE_O);
-				operationLayout.addComponent(filePreviewBtn);
-				filePreviewBtn.addClickListener((e) -> {
-					UI.getCurrent().addWindow(context.getBean(FilePreviewWindow.class, contractEventFile));
-				});
+				if (contractEventFile.getFileName().endsWith(".eml")) {
+					Button filePreviewBtn = new Button(FontAwesome.SEARCH);
+					operationLayout.addComponent(filePreviewBtn);
+					filePreviewBtn.addClickListener((e) -> {
+						UI.getCurrent().addWindow(context.getBean(FilePreviewWindow.class, contractEventFile));
+					});
+				}
 				return operationLayout;
 			}
 		});
@@ -736,7 +738,7 @@ public class AmendLcInfoCard extends CustomComponent {
 		lc.setDayType(letterofcreditHist.getDayType());
 		lc.setHolidayType(letterofcreditHist.getHolidayType());
 		lc.setRevolvingLC(letterofcreditHist.getRevolvingLC());
-		lc.setExternalRef(letterofcreditHist.getExternalRef());		
+		lc.setExternalRef(letterofcreditHist.getExternalRef());
 		lc.setConfirmingBank(letterofcreditHist.getConfirmingBank());
 		lc.setAdvisingBank(letterofcreditHist.getAdvisingBank());
 		lc.setReimbursingBank(letterofcreditHist.getReimbursingBank());

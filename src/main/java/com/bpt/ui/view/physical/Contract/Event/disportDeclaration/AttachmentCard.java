@@ -23,25 +23,25 @@ import com.vaadin.ui.Table.ColumnGenerator;
 
 @SuppressWarnings("serial")
 public class AttachmentCard extends CustomComponent {
-	
+
 	private BeanItemContainer<ContractEventFile> contractEventFileContainer;
-	
+
 	public AttachmentCard(@Autowired ApplicationContext context) {
 		Table table = new Table();
 		setCompositionRoot(table);
-		
+
 		contractEventFileContainer = new BeanItemContainer<ContractEventFile>(ContractEventFile.class);
 		table.setContainerDataSource(contractEventFileContainer);
-		
+
 		table.addStyleName("erp-table erp-table-striped");
 		table.setPageLength(5);
 		table.setWidth("100%");
-		
-		table.setColumnHeader("fileName",StringConstants.FILE_NAME);
-		table.setColumnHeader("fileDescription",StringConstants.File_Description);
+
+		table.setColumnHeader("fileName", StringConstants.FILE_NAME);
+		table.setColumnHeader("fileDescription", StringConstants.File_Description);
 		table.setColumnHeader("upLoadUser", StringConstants.UpLoad_User);
-		table.setColumnHeader("action",StringConstants.ACTION);
-		
+		table.setColumnHeader("action", StringConstants.ACTION);
+
 		table.addGeneratedColumn("upLoadUser", new ColumnGenerator() {
 			@Override
 			public Object generateCell(Table source, Object itemId, Object columnId) {
@@ -52,10 +52,12 @@ public class AttachmentCard extends CustomComponent {
 					return new Label(contractEventFile.getUpLoadUser().getUserid());
 			}
 		});
-		
-		
-		table.addGeneratedColumn("action", new ColumnGenerator()
-		{ // or instead of "Action" you can add ""
+
+		table.addGeneratedColumn("action", new ColumnGenerator() { // or instead
+																	// of
+																	// "Action"
+																	// you can
+																	// add ""
 			@Override
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
 				ContractEventFile contractEventFile = (ContractEventFile) itemId;
@@ -65,24 +67,27 @@ public class AttachmentCard extends CustomComponent {
 				downloadButton.addClickListener(e -> {
 					String oldname = contractEventFile.getFileName();
 					String newName = contractEventFile.getFileLocation();
-					FileDownloader fileDownloader = new FileDownloader(new StreamResource(context.getBean(FtpSource.class,newName),oldname));
+					FileDownloader fileDownloader = new FileDownloader(
+							new StreamResource(context.getBean(FtpSource.class, newName), oldname));
 					fileDownloader.extend(downloadButton);
-				});				
-				operationLayout.addComponents(downloadButton);
-				
-				Button filePreviewBtn = new Button(FontAwesome.ENVELOPE_O);
-				operationLayout.addComponent(filePreviewBtn);
-				filePreviewBtn.addClickListener((e) -> {
-					UI.getCurrent().addWindow(context.getBean(FilePreviewWindow.class, contractEventFile));
 				});
+				operationLayout.addComponents(downloadButton);
+
+				if (contractEventFile.getFileName().endsWith(".eml")) {
+					Button filePreviewBtn = new Button(FontAwesome.SEARCH);
+					operationLayout.addComponent(filePreviewBtn);
+					filePreviewBtn.addClickListener((e) -> {
+						UI.getCurrent().addWindow(context.getBean(FilePreviewWindow.class, contractEventFile));
+					});
+				}
 				return operationLayout;
 			}
 		});
-		
-		table.setVisibleColumns("fileName","fileDescription", "upLoadUser","action");
+
+		table.setVisibleColumns("fileName", "fileDescription", "upLoadUser", "action");
 	}
-	
-	public void init(Set<ContractEventFile> contractEventFileList){
+
+	public void init(Set<ContractEventFile> contractEventFileList) {
 		contractEventFileContainer.removeAllItems();
 		contractEventFileContainer.addAll(contractEventFileList);
 	}

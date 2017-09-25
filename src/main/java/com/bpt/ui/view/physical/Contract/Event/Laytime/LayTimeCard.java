@@ -104,7 +104,7 @@ public class LayTimeCard extends CustomComponent {
 
 	private ContractShipmentEvent contractShipmentEvent;
 	private Contractresource resource;
-	
+
 	@Autowired
 	private ContractShipmentEventService contractShipmentEventService;
 	@Autowired
@@ -263,12 +263,12 @@ public class LayTimeCard extends CustomComponent {
 			contractEventFileContainer.addAll(contractEventFileList);
 		});
 	}
-	
+
 	private void downloaderCertFile(FileTemplate template) {
 		DownloaderCertFile downloaderCertFile = context.getBean(DownloaderCertFile.class);
-	
+
 		contractEventFileList.addAll(downloaderCertFile.downloaderCertFile(resource, template));
-		
+
 		contractEventFileContainer.removeAllItems();
 		contractEventFileContainer.addAll(contractEventFileList);
 	}
@@ -608,12 +608,14 @@ public class LayTimeCard extends CustomComponent {
 					contractEventFileContainer.addAll(contractEventFileList);
 				});
 				operationLayout.addComponents(downloadButton, deleteBtn);
-				
-				Button filePreviewBtn = new Button(FontAwesome.ENVELOPE_O);
-				operationLayout.addComponent(filePreviewBtn);
-				filePreviewBtn.addClickListener((e) -> {
-					UI.getCurrent().addWindow(context.getBean(FilePreviewWindow.class, contractEventFile));
-				});
+
+				if (contractEventFile.getFileName().endsWith(".eml")) {
+					Button filePreviewBtn = new Button(FontAwesome.SEARCH);
+					operationLayout.addComponent(filePreviewBtn);
+					filePreviewBtn.addClickListener((e) -> {
+						UI.getCurrent().addWindow(context.getBean(FilePreviewWindow.class, contractEventFile));
+					});
+				}
 				return operationLayout;
 			}
 		});
@@ -720,20 +722,20 @@ public class LayTimeCard extends CustomComponent {
 	private void initData() {
 		// 初始化合同模版
 		List<FileTemplate> templateList = new ArrayList<>();
-		
+
 		List<FileTemplate> fileTemplateList = fileTemplateService.findAll();
 		for (FileTemplate template : fileTemplateList) {
 			if (template.getPath().startsWith("Cert")) {
 				FileTemplate orginal = new FileTemplate();
 				templateList.add(orginal);
-				
+
 				orginal.setId(template.getId());
 				orginal.setName(WaterRemarkContract.OrginalWaterRemark + " " + template.getName());
 				orginal.setPath(template.getPath());
-				
+
 				FileTemplate copy = new FileTemplate();
 				templateList.add(copy);
-				
+
 				copy.setId(template.getId() + 10000);
 				copy.setName(WaterRemarkContract.CopyWaterRemark + " " + template.getName());
 				copy.setPath(template.getPath());
@@ -741,7 +743,7 @@ public class LayTimeCard extends CustomComponent {
 				templateList.add(template);
 			}
 		}
-		
+
 		fileTemplateContainer.addAll(templateList);
 
 		// FTP文件处理器

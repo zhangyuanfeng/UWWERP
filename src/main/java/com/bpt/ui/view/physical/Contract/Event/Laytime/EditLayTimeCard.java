@@ -77,14 +77,14 @@ import com.vaadin.ui.VerticalLayout;
 @SuppressWarnings("serial")
 @Component
 @Scope("prototype")
-public class EditLayTimeCard  extends CustomComponent implements ShipSubmitAfter{
+public class EditLayTimeCard extends CustomComponent implements ShipSubmitAfter {
 	private ShipCard shipCard;
 	private ResourceInfoCard resoruceInfoCard;
 
 	private Label portValue;
 	private ERPPanel panel;
 	private Boolean submitFail;
-	
+
 	private DateField disportStartLabel;
 	private DateField disportEndLabel;
 	private TextField disportRateLabel;
@@ -96,7 +96,7 @@ public class EditLayTimeCard  extends CustomComponent implements ShipSubmitAfter
 
 	private ContractShipmentEvent contractShipmentEvent;
 	private Contractresource resource;
-	
+
 	@Autowired
 	private ContractShipmentEventService contractShipmentEventService;
 	@Autowired
@@ -120,7 +120,7 @@ public class EditLayTimeCard  extends CustomComponent implements ShipSubmitAfter
 	private BeanItemContainer<ContractEventFile> contractEventFileContainer;
 	private Button createFileBtn;
 	private ComboBox fileTemplateComboBox;
-	
+
 	private final Logger logger = LoggerFactory.getLogger(EditLayTimeCard.class);
 
 	public EditLayTimeCard() {
@@ -154,9 +154,9 @@ public class EditLayTimeCard  extends CustomComponent implements ShipSubmitAfter
 	}
 
 	private ContractShipmentEvent getContractShipmentEvent() {
-		if(disportRateLabel.getValue()!=null&&!disportRateLabel.getValue().equals("")){
+		if (disportRateLabel.getValue() != null && !disportRateLabel.getValue().equals("")) {
 			contractShipmentEvent.setDischargeRate(new BigDecimal(disportRateLabel.getValue()));
-		}else{
+		} else {
 			contractShipmentEvent.setDischargeRate(null);
 		}
 		contractShipmentEvent.setDischargeStart(disportStartLabel.getValue());
@@ -186,8 +186,7 @@ public class EditLayTimeCard  extends CustomComponent implements ShipSubmitAfter
 					contractEventFileList.add(contractEventFile);
 					contractEventFileContainer.removeAllItems();
 					contractEventFileContainer.addAll(contractEventFileList);
-					logger.debug(
-							contractEventFile.getFileName() + "上传成功！更名为:->" + contractEventFile.getFileLocation());
+					logger.debug(contractEventFile.getFileName() + "上传成功！更名为:->" + contractEventFile.getFileLocation());
 				} else {
 					NotificationUtil.error("Please select the correct file upload ");
 				}
@@ -221,7 +220,7 @@ public class EditLayTimeCard  extends CustomComponent implements ShipSubmitAfter
 			} else if (filename.equals("Cert_Of_Weight.xlsx")) {
 				downloaderCertFile(template);
 				return;
-			}  else {
+			} else {
 				NotificationUtil.error("Template not found!");
 				return;
 			}
@@ -241,26 +240,26 @@ public class EditLayTimeCard  extends CustomComponent implements ShipSubmitAfter
 			String contractId = "";
 			if (contractShipmentEvent.getContract() != null) {
 				contractId = contractShipmentEvent.getContract().getContractId() + "_";
-				
+
 				contractEventFile.setEventLinkId(contractShipmentEvent.getContract().getId());
 			}
 			contractEventFile.setFileName(contractId + newFilename);
 			contractEventFile.setEventLinkType("Contract");
 			contractEventFile.setUploadTime(new Date());
 			contractEventFile.setUpLoadUser(getCurrentUser());
-			
+
 			contractEventFileList.add(contractEventFile);
 
 			contractEventFileContainer.removeAllItems();
 			contractEventFileContainer.addAll(contractEventFileList);
 		});
 	}
-	
+
 	private void downloaderCertFile(FileTemplate template) {
 		DownloaderCertFile downloaderCertFile = context.getBean(DownloaderCertFile.class);
-	
+
 		contractEventFileList.addAll(downloaderCertFile.downloaderCertFile(resource, template));
-		
+
 		contractEventFileContainer.removeAllItems();
 		contractEventFileContainer.addAll(contractEventFileList);
 	}
@@ -272,7 +271,7 @@ public class EditLayTimeCard  extends CustomComponent implements ShipSubmitAfter
 		// 设置资源信息
 		resource = contractShipmentEvent.getContractresource();
 		resoruceInfoCard.init(resource);
-	
+
 		// 设置船信息
 		Item vesselNomination = new Item();
 		vesselNomination.setId(ItemConstants.ITEM_VESSEL_NOMINATION);
@@ -289,7 +288,7 @@ public class EditLayTimeCard  extends CustomComponent implements ShipSubmitAfter
 
 		if (contractShipmentEvent.getEventId() != null)
 			eventTypeLabel.setValue(contractShipmentEvent.getEventId().getName());
-		if(contractShipmentEvent.getUnloadingPort() != null)
+		if (contractShipmentEvent.getUnloadingPort() != null)
 			portValue.setValue(contractShipmentEvent.getUnloadingPort().getName());
 
 		disportStartLabel.setValue(contractShipmentEvent.getDischargeStart());
@@ -302,16 +301,16 @@ public class EditLayTimeCard  extends CustomComponent implements ShipSubmitAfter
 			contractEventFileList.addAll(contractShipmentEvent.getContractEventFileList());
 		contractEventFileContainer.removeAllItems();
 		contractEventFileContainer.addAll(contractEventFileList);
-		
+
 		demurrageLabel.setValue(contractShipmentEvent.getContractresource().getDemurrageRate());
 		turnTimeLabel.setValue(contractShipmentEvent.getContractresource().getTurntime());
-		if(contractShipmentEvent.getDischargeRate()!=null){
+		if (contractShipmentEvent.getDischargeRate() != null) {
 			disportRateLabel.setValue(contractShipmentEvent.getDischargeRate().toString());
 		}
 	}
 
 	private GridLayout buildInfoLayout() {
-		GridLayout mainInfo = new GridLayout(4,5);
+		GridLayout mainInfo = new GridLayout(4, 5);
 		mainInfo.addStyleName("erp-form");
 		mainInfo.setWidth("100%");
 		mainInfo.setSpacing(true);
@@ -333,7 +332,7 @@ public class EditLayTimeCard  extends CustomComponent implements ShipSubmitAfter
 		portValue = new Label();
 		portValue.addStyleName("erp-form-label");
 		mainInfo.addComponent(portValue, 3, 0);
-				
+
 		Label disportRate = new Label(StringConstants.Dischange_Rate);
 		disportRate.addStyleName("erp-control-label");
 		mainInfo.addComponent(disportRate, 0, 1);
@@ -348,25 +347,30 @@ public class EditLayTimeCard  extends CustomComponent implements ShipSubmitAfter
 			try {
 				disportRateLabel.validate();
 				List<DisportDeclaration> ddList;
-				if(contractShipmentEvent.getContract().getRoleId().getId()==ItemConstants.ITEM_ROLE_SELLER){
-					ddList = disportDeclarationService.findByResourceAndPortName(contractShipmentEvent.getContractresource(), contractShipmentEvent.getUnloadingPort().getName());
-				}else{
-					ddList = disportDeclarationService.findByResourceCounterpartyResourceAndPortName(contractShipmentEvent.getContractresource(), contractShipmentEvent.getUnloadingPort().getName());
+				if (contractShipmentEvent.getContract().getRoleId().getId() == ItemConstants.ITEM_ROLE_SELLER) {
+					ddList = disportDeclarationService.findByResourceAndPortName(
+							contractShipmentEvent.getContractresource(),
+							contractShipmentEvent.getUnloadingPort().getName());
+				} else {
+					ddList = disportDeclarationService.findByResourceCounterpartyResourceAndPortName(
+							contractShipmentEvent.getContractresource(),
+							contractShipmentEvent.getUnloadingPort().getName());
 
 				}
-				if(ddList.size() > 0){
+				if (ddList.size() > 0) {
 					BigDecimal totalAmount = new BigDecimal(0);
-					for(DisportDeclaration dd:ddList){
+					for (DisportDeclaration dd : ddList) {
 						totalAmount = totalAmount.add(dd.getQuantity());
 					}
-					layTimeAllowed.setValue(totalAmount.divide(new BigDecimal(disportRateLabel.getValue()),2,BigDecimal.ROUND_UP).toString());
+					layTimeAllowed.setValue(totalAmount
+							.divide(new BigDecimal(disportRateLabel.getValue()), 2, BigDecimal.ROUND_UP).toString());
 				}
 			} catch (InvalidValueException invalidValueException) {
 				NotificationUtil.show(invalidValueException.getMessage());
 				disportRateLabel.setValidationVisible(true);
 			}
 		});
-		
+
 		Label turnTime = new Label(StringConstants.Turntime);
 		turnTime.addStyleName("erp-control-label");
 		mainInfo.addComponent(turnTime, 0, 2);
@@ -382,7 +386,7 @@ public class EditLayTimeCard  extends CustomComponent implements ShipSubmitAfter
 		demurrageLabel = new Label();
 		demurrageLabel.addStyleName("erp-form-label");
 		mainInfo.addComponent(demurrageLabel, 3, 2);
-		
+
 		Label disportStart = new Label(StringConstants.LayTime_Start);
 		disportStart.addStyleName("erp-form-label");
 		mainInfo.addComponent(disportStart, 0, 3);
@@ -392,19 +396,20 @@ public class EditLayTimeCard  extends CustomComponent implements ShipSubmitAfter
 		disportStartLabel.setResolution(Resolution.MINUTE);
 		disportStartLabel.addStyleName("erp-form-control");
 		mainInfo.addComponent(disportStartLabel, 1, 3);
-		
+
 		disportStartLabel.addValueChangeListener(e -> {
-			if(disportStartLabel.getValue()!=null && disportEndLabel.getValue()!=null){
-				if(disportStartLabel.getValue().before(disportEndLabel.getValue())) {
-					BigDecimal DateDiff = new BigDecimal(disportEndLabel.getValue().getTime()-disportStartLabel.getValue().getTime());
-					DateDiff = DateDiff.divide(new BigDecimal(24.0*60*60*1000),2,BigDecimal.ROUND_UP);
+			if (disportStartLabel.getValue() != null && disportEndLabel.getValue() != null) {
+				if (disportStartLabel.getValue().before(disportEndLabel.getValue())) {
+					BigDecimal DateDiff = new BigDecimal(
+							disportEndLabel.getValue().getTime() - disportStartLabel.getValue().getTime());
+					DateDiff = DateDiff.divide(new BigDecimal(24.0 * 60 * 60 * 1000), 2, BigDecimal.ROUND_UP);
 					layTime.setValue(DateDiff.toString());
-				}else{
+				} else {
 					NotificationUtil.show("Discharge Commenced Time Must Early Than Discharge Completed Time.");
 				}
 			}
 		});
-		
+
 		Label dischargeEnd = new Label(StringConstants.LayTime_End);
 		dischargeEnd.addStyleName("erp-control-label");
 		mainInfo.addComponent(dischargeEnd, 2, 3);
@@ -414,19 +419,20 @@ public class EditLayTimeCard  extends CustomComponent implements ShipSubmitAfter
 		disportEndLabel.setResolution(Resolution.MINUTE);
 		disportEndLabel.addStyleName("erp-form-control");
 		mainInfo.addComponent(disportEndLabel, 3, 3);
-		
+
 		disportEndLabel.addValueChangeListener(e -> {
-			if(disportStartLabel.getValue()!=null && disportEndLabel.getValue()!=null){
-				if(disportStartLabel.getValue().before(disportEndLabel.getValue())) {
-					BigDecimal DateDiff = new BigDecimal(disportEndLabel.getValue().getTime()-disportStartLabel.getValue().getTime());
-					DateDiff = DateDiff.divide(new BigDecimal(24.0*60*60*1000),2,BigDecimal.ROUND_UP);
+			if (disportStartLabel.getValue() != null && disportEndLabel.getValue() != null) {
+				if (disportStartLabel.getValue().before(disportEndLabel.getValue())) {
+					BigDecimal DateDiff = new BigDecimal(
+							disportEndLabel.getValue().getTime() - disportStartLabel.getValue().getTime());
+					DateDiff = DateDiff.divide(new BigDecimal(24.0 * 60 * 60 * 1000), 2, BigDecimal.ROUND_UP);
 					layTime.setValue(DateDiff.toString());
-				}else{
+				} else {
 					NotificationUtil.show("Discharge Commenced Time Must Early Than Discharge Completed Time.");
 				}
 			}
 		});
-		
+
 		Label layTimeAllowedLabel = new Label(StringConstants.LayTime_Allowed);
 		layTimeAllowedLabel.addStyleName("erp-form-label");
 		mainInfo.addComponent(layTimeAllowedLabel, 0, 4);
@@ -434,7 +440,7 @@ public class EditLayTimeCard  extends CustomComponent implements ShipSubmitAfter
 		layTimeAllowed = new Label();
 		layTimeAllowed.addStyleName("erp-form-label");
 		mainInfo.addComponent(layTimeAllowed, 1, 4);
-		
+
 		Label layTimeLabel = new Label(StringConstants.LayTime);
 		layTimeLabel.addStyleName("erp-form-label");
 		mainInfo.addComponent(layTimeLabel, 2, 4);
@@ -442,7 +448,7 @@ public class EditLayTimeCard  extends CustomComponent implements ShipSubmitAfter
 		layTime = new Label();
 		layTime.addStyleName("erp-form-label");
 		mainInfo.addComponent(layTime, 3, 4);
-		
+
 		return mainInfo;
 	}
 
@@ -558,12 +564,14 @@ public class EditLayTimeCard  extends CustomComponent implements ShipSubmitAfter
 					contractEventFileContainer.addAll(contractEventFileList);
 				});
 				operationLayout.addComponents(downloadButton, deleteBtn);
-				
-				Button filePreviewBtn = new Button(FontAwesome.ENVELOPE_O);
-				operationLayout.addComponent(filePreviewBtn);
-				filePreviewBtn.addClickListener((e) -> {
-					UI.getCurrent().addWindow(context.getBean(FilePreviewWindow.class, contractEventFile));
-				});
+
+				if (contractEventFile.getFileName().endsWith(".eml")) {
+					Button filePreviewBtn = new Button(FontAwesome.SEARCH);
+					operationLayout.addComponent(filePreviewBtn);
+					filePreviewBtn.addClickListener((e) -> {
+						UI.getCurrent().addWindow(context.getBean(FilePreviewWindow.class, contractEventFile));
+					});
+				}
 				return operationLayout;
 			}
 		});
@@ -607,20 +615,20 @@ public class EditLayTimeCard  extends CustomComponent implements ShipSubmitAfter
 	private void initData() {
 		// 初始化合同模版
 		List<FileTemplate> templateList = new ArrayList<>();
-		
+
 		List<FileTemplate> fileTemplateList = fileTemplateService.findAll();
 		for (FileTemplate template : fileTemplateList) {
 			if (template.getPath().startsWith("Cert")) {
 				FileTemplate orginal = new FileTemplate();
 				templateList.add(orginal);
-				
+
 				orginal.setId(template.getId());
 				orginal.setName(WaterRemarkContract.OrginalWaterRemark + " " + template.getName());
 				orginal.setPath(template.getPath());
-				
+
 				FileTemplate copy = new FileTemplate();
 				templateList.add(copy);
-				
+
 				copy.setId(template.getId() + 10000);
 				copy.setName(WaterRemarkContract.CopyWaterRemark + " " + template.getName());
 				copy.setPath(template.getPath());
@@ -628,7 +636,7 @@ public class EditLayTimeCard  extends CustomComponent implements ShipSubmitAfter
 				templateList.add(template);
 			}
 		}
-		
+
 		fileTemplateContainer.addAll(templateList);
 
 		// FTP文件处理器
@@ -638,7 +646,7 @@ public class EditLayTimeCard  extends CustomComponent implements ShipSubmitAfter
 	@Override
 	public void sumbit(Ship ship) {
 		// TODO Auto-generated method stub
-		
+
 	}
 
 	private User getCurrentUser() {
