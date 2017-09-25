@@ -23,6 +23,7 @@ import com.bpt.service.ContractResourcePriceAmendService;
 import com.bpt.service.ContractShipmentEventService;
 import com.bpt.service.ContractresourceAmendService;
 import com.bpt.ui.component.ERPPanel;
+import com.bpt.ui.component.FilePreviewWindow;
 import com.bpt.util.NumberUtils;
 import com.constant.ItemConstants;
 import com.constant.StringConstants;
@@ -365,6 +366,12 @@ public class AmendContractDetailWindow extends Window {
 				fileDownloader.extend(downloadButton);
 
 				operationLayout.addComponents(downloadButton);
+				
+				Button filePreviewBtn = new Button(FontAwesome.ENVELOPE_O);
+				operationLayout.addComponent(filePreviewBtn);
+				filePreviewBtn.addClickListener((e) -> {
+					UI.getCurrent().addWindow(context.getBean(FilePreviewWindow.class, contractEventFile));
+				});
 				return operationLayout;
 			}
 		});

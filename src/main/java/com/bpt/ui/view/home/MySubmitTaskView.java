@@ -16,6 +16,8 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 import org.springframework.stereotype.Component;
+import org.tepi.filtertable.paged.PagedFilterControlConfig;
+
 import com.bpt.entity.BLTransfer;
 import com.bpt.entity.BLTransferMapping;
 import com.bpt.entity.Contract;
@@ -176,7 +178,8 @@ public class MySubmitTaskView extends CustomComponent implements BaseView, LCFin
 		table.setSizeFull();
 
 		contentLayout.addComponent(table);
-		contentLayout.setExpandRatio(table, 1f);
+		contentLayout.addComponent(table.createControls(new PagedFilterControlConfig()));
+		contentLayout.setExpandRatio(table, 1.0f);
 		// refreshPendingList();
 		// 添加主菜单
 
@@ -253,7 +256,6 @@ public class MySubmitTaskView extends CustomComponent implements BaseView, LCFin
 
 		container.removeAllItems();
 		getTaskRespondList(listApproveTask);
-		table.setPageLength(table.getItemIds().size());
 	}
 
 	public void getTaskRespondList(List<Task> taskList) {

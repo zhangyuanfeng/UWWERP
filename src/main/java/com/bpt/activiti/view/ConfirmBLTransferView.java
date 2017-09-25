@@ -24,6 +24,7 @@ import com.bpt.service.BLResourceMappingService;
 import com.bpt.service.BLTransferDetailService;
 import com.bpt.service.BLTransferMappingService;
 import com.bpt.service.ContractShipmentEventService;
+import com.bpt.ui.component.FilePreviewWindow;
 import com.bpt.util.ERPPanel;
 import com.bpt.util.FormatUtil;
 import com.bpt.util.NumberUtils;
@@ -32,14 +33,17 @@ import com.constant.ItemEnum;
 import com.constant.StringConstants;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.server.FileDownloader;
+import com.vaadin.server.FontAwesome;
 import com.vaadin.server.StreamResource;
 import com.vaadin.spring.annotation.UIScope;
 import com.vaadin.ui.Button;
 import com.vaadin.ui.CustomComponent;
 import com.vaadin.ui.GridLayout;
+import com.vaadin.ui.HorizontalLayout;
 import com.vaadin.ui.Label;
 import com.vaadin.ui.Panel;
 import com.vaadin.ui.Table;
+import com.vaadin.ui.UI;
 import com.vaadin.ui.Table.ColumnGenerator;
 import com.vaadin.ui.VerticalLayout;
 
@@ -342,9 +346,11 @@ public class ConfirmBLTransferView extends CustomComponent {
 			public Object generateCell(Table source, Object itemId, Object columnId) {
 				BLTransferDetail bLTransferDetail = (BLTransferDetail) itemId;
 
+				HorizontalLayout operationLayout = new HorizontalLayout();
 				Button download = new Button(StringConstants.DOWNLOAD);
 				download.addStyleName("link");
-
+				operationLayout.addComponent(download);
+				
 				ContractEventFile contractEventFile = bLTransferDetail.getContractEventFile();
 				// 为组件绑定下载事件
 				String oldname = contractEventFile.getFileName();
@@ -352,7 +358,14 @@ public class ConfirmBLTransferView extends CustomComponent {
 				FileDownloader fileDownloader = new FileDownloader(
 						new StreamResource(context.getBean(FtpSource.class, newName), oldname));
 				fileDownloader.extend(download);
-				return download;
+				
+				Button filePreviewBtn = new Button(FontAwesome.ENVELOPE_O);
+				operationLayout.addComponent(filePreviewBtn);
+				filePreviewBtn.addClickListener((e) -> {
+					UI.getCurrent().addWindow(context.getBean(FilePreviewWindow.class, contractEventFile));
+				});
+				
+				return operationLayout;
 			}
 		});
 		table.addGeneratedColumn("fileName", new ColumnGenerator() {

@@ -16,6 +16,8 @@ import org.activiti.engine.repository.ProcessDefinition;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 import org.springframework.stereotype.Component;
+import org.tepi.filtertable.paged.PagedFilterControlConfig;
+
 import com.bpt.entity.BLTransfer;
 import com.bpt.entity.BLTransferMapping;
 import com.bpt.entity.Contract;
@@ -189,7 +191,8 @@ public class MyRejectTaskView extends CustomComponent implements BaseView, LCFin
 		table = buildPagedFilterTable();
 		table.setSizeFull();
 		contentLayout.addComponent(table);
-		contentLayout.setExpandRatio(table, 1f);
+		contentLayout.addComponent(table.createControls(new PagedFilterControlConfig()));
+		contentLayout.setExpandRatio(table, 1.0f);
 
 	}
 
@@ -201,7 +204,6 @@ public class MyRejectTaskView extends CustomComponent implements BaseView, LCFin
 	public void refreshRejectList() {
 		container.removeAllItems();
 		getTaskRespondList(getRejectList());
-		table.setPageLength(table.getItemIds().size());
 	}
 
 	public void getTaskRespondList(List<HistoricTaskInstance> taskList) {

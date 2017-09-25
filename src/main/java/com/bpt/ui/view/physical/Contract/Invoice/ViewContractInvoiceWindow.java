@@ -28,6 +28,7 @@ import com.bpt.service.ContractInvoiceDetailService;
 import com.bpt.service.ContractInvoiceOffsetService;
 import com.bpt.service.ContractShipmentEventService;
 import com.bpt.service.LCResourceService;
+import com.bpt.ui.component.FilePreviewWindow;
 import com.bpt.ui.view.physical.Contract.Cost.BrowseContractCostWindow;
 import com.bpt.ui.view.physical.Contract.Cost.ComodityCostWindows;
 import com.bpt.ui.view.physical.Contract.Invoice.template.InvoiceADApprove;
@@ -363,6 +364,12 @@ public class ViewContractInvoiceWindow extends Window {
 					fileDownloader.extend(downloadButton);
 				});
 				operationLayout.addComponents(downloadButton);
+				
+				Button filePreviewBtn = new Button(FontAwesome.ENVELOPE_O);
+				operationLayout.addComponent(filePreviewBtn);
+				filePreviewBtn.addClickListener((e) -> {
+					UI.getCurrent().addWindow(context.getBean(FilePreviewWindow.class, contractEventFile));
+				});
 				return operationLayout;
 			}
 		});
@@ -394,6 +401,17 @@ public class ViewContractInvoiceWindow extends Window {
 
 		fileTable.setWidth("100%");
 
+		fileTable.addGeneratedColumn("upLoadUser", new ColumnGenerator() {
+			@Override
+			public Object generateCell(Table source, Object itemId, Object columnId) {
+				ContractEventFile contractEventFile = (ContractEventFile) itemId;
+				if (contractEventFile.getUpLoadUser() == null)
+					return null;
+				else
+					return new Label(contractEventFile.getUpLoadUser().getUserid());
+			}
+		});
+		
 		fileTable.addGeneratedColumn("eventName", new ColumnGenerator() {
 			@Override
 			public Object generateCell(Table source, Object itemId, Object columnId) {
@@ -421,6 +439,12 @@ public class ViewContractInvoiceWindow extends Window {
 					fileDownloader.extend(downloadButton);
 				});
 				operationLayout.addComponents(downloadButton);
+				
+				Button filePreviewBtn = new Button(FontAwesome.ENVELOPE_O);
+				operationLayout.addComponent(filePreviewBtn);
+				filePreviewBtn.addClickListener((e) -> {
+					UI.getCurrent().addWindow(context.getBean(FilePreviewWindow.class, contractEventFile));
+				});
 				return operationLayout;
 			}
 		});

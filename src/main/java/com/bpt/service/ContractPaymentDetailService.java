@@ -126,7 +126,7 @@ public class ContractPaymentDetailService {
 		Item status = new Item();
 		status.setId(ItemConstants.ITEM_PAYMENT_COMPLETED);
 
-		return contractPaymentDetailRepository.findSettleAmountByContract(contract, paymentTerms, status);
+		return contractPaymentDetailRepository.findSettleAmountByContract(contract,status);
 	}
 
 	public String findResourceRefByPayment(ContractPayment payment) {

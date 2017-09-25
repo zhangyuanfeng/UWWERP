@@ -37,10 +37,14 @@ public class OfferRespond {
 	private Date formdate;
 
 	private Date toDate;
-	
+
 	private Date createDate;
 	// 创建者
 	private Integer createBy;
+
+	private String profitCenter;
+
+	private String regardCounterparty;
 
 	public Integer getContractId() {
 		return contractId;
@@ -161,8 +165,6 @@ public class OfferRespond {
 	public void setCommodityNameCn(String commodityNameCn) {
 		this.commodityNameCn = commodityNameCn;
 	}
-	
-	
 
 	public Date getCreateDate() {
 		return createDate;
@@ -170,6 +172,22 @@ public class OfferRespond {
 
 	public void setCreateDate(Date createDate) {
 		this.createDate = createDate;
+	}
+
+	public String getProfitCenter() {
+		return profitCenter;
+	}
+
+	public void setProfitCenter(String profitCenter) {
+		this.profitCenter = profitCenter;
+	}
+
+	public String getRegardCounterparty() {
+		return regardCounterparty;
+	}
+
+	public void setRegardCounterparty(String regardCounterparty) {
+		this.regardCounterparty = regardCounterparty;
 	}
 
 	public void clear() {
@@ -189,6 +207,8 @@ public class OfferRespond {
 		this.createBy = null;
 		this.commodityNameCn = null;
 		this.createDate = null;
+		this.profitCenter = null;
+		this.regardCounterparty = null;
 	}
 
 }

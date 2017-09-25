@@ -56,6 +56,9 @@ public class ContractEventFile implements Serializable, BaseEntity {
 	@ManyToOne(fetch = FetchType.EAGER)
 	@JoinColumn(name = "status_id")
 	private Item status;
+	
+	@Column(name = "action_date")
+	private Date actionDate;
 
 	public ContractEventFile() {
 	}
@@ -224,7 +227,22 @@ public class ContractEventFile implements Serializable, BaseEntity {
 				return false;
 		} else if (!attachmentType.equals(other.attachmentType))
 			return false;
+		if (actionDate == null) {
+			if (other.actionDate != null)
+				return false;
+		} else if (!actionDate.equals(other.actionDate))
+			return false;
 		return true;
 	}
+
+	public Date getActionDate() {
+		return actionDate;
+	}
+
+	public void setActionDate(Date actionDate) {
+		this.actionDate = actionDate;
+	}
+	
+	
 
 }

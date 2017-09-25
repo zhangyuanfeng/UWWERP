@@ -9,6 +9,8 @@ import org.springframework.jdbc.core.RowMapper;
 import org.springframework.stereotype.Service;
 import com.bpt.ui.view.physical.Contract.confirmpayment.search.ConfirmPaymentRequest;
 import com.bpt.ui.view.physical.Contract.confirmpayment.search.ConfirmPaymentResponse;
+import com.constant.ItemEnum;
+
 import java.text.SimpleDateFormat;
 
 @Service
@@ -42,7 +44,7 @@ public class ConfirmPaymentSearchService {
 					+ " LEFT JOIN (SELECT r.contract_id,group_concat(r.resource_ref SEPARATOR '/') AS resourceRef"
 					+ " FROM contractresource AS r GROUP BY r.contract_id) AS rr ON rr.contract_id = ct.id"
 					+ " LEFT JOIN `user` us ON cp.create_by = us.id"
-					+ " WHERE cp.payment_status = 246 ";
+					+ " WHERE cp.payment_status = " + ItemEnum.getInstance().PAYMENT_STATUS_RECEIVED.getId();
 
 		// 添加搜索条件
 		if (confirmPaymentRequest.getPaymentRef() != null)
@@ -79,7 +81,9 @@ public class ConfirmPaymentSearchService {
 		if (confirmPaymentRequest.getCreatBy() != null)
 			sql += " and CONCAT(us.lastname,us.firstname) like '%" + confirmPaymentRequest.getCreatBy().getLastname()
 					+ confirmPaymentRequest.getCreatBy().getFirstname() + "%'";
-		sql += " Order By cp.update_time desc";
+		
+		sql += " order By cp.update_time desc";
+		
 		return jdbcTemplate.query(sql, rowMappernew);
 	}
 

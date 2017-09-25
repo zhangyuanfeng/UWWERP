@@ -167,7 +167,7 @@ public class OutstandingExportPaymentView extends CustomComponent implements Bas
 		filterTable.setSizeFull();
 
 		ErpFilterGenerator erpFilterGenerator = new ErpFilterGenerator();
-		erpFilterGenerator.setSelectFilterColumns("CONTRACTREF", "RESOURCEREF");
+		erpFilterGenerator.setSelectFilterColumns("CONTRACTREF", "RESOURCEREF","COMMODITYNAME");
 		filterTable.setFilterGenerator(erpFilterGenerator);
 		
 		ErpIndexedContainer container = new ErpIndexedContainer(tabsMap);

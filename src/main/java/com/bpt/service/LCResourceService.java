@@ -3,6 +3,7 @@ package com.bpt.service;
 import java.math.BigDecimal;
 import java.util.Date;
 import java.util.List;
+import java.util.Vector;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -42,12 +43,46 @@ public class LCResourceService {
 	}
 
 	public List<Letterofcredit> findIssuedLCByContractOrderByRequestDate(Contract contract) {
+		List<Item> statusList = new Vector();
 		Item issued = new Item();
 		issued.setId(ItemConstants.ITEM_Bank_Issued);
-		return lcResourceRepository.findIssuedLCByContractOrderByRequestDate(contract, issued);
+		statusList.add(issued);
+		Item amend = new Item();
+		amend.setId(ItemConstants.ITEM_LC_AMEND);
+		Item amendSubmit = new Item();
+		amendSubmit.setId(ItemConstants.ITEM_LC_AMEND_SUBMIT);
+		statusList.add(amend);
+		statusList.add(amendSubmit);
+		return lcResourceRepository.findIssuedLCByContractOrderByRequestDate(contract, statusList);
+	}
+	
+	public List<Letterofcredit> findIssuedLCByResouce(Contractresource contractresouce) {
+		List<Item> statusList = new Vector();
+		Item issued = new Item();
+		issued.setId(ItemConstants.ITEM_Bank_Issued);
+		statusList.add(issued);
+		Item amend = new Item();
+		amend.setId(ItemConstants.ITEM_LC_AMEND);
+		Item amendSubmit = new Item();
+		amendSubmit.setId(ItemConstants.ITEM_LC_AMEND_SUBMIT);
+		statusList.add(amend);
+		statusList.add(amendSubmit);
+		return lcResourceRepository.findIssuedLCByContractResource(contractresouce, statusList);
 	}
 
-	
+	public List<Letterofcredit> findIssuedLCByContractOrderByLcDate(Contract contract) {
+		List<Item> statusList = new Vector();
+		Item issued = new Item();
+		issued.setId(ItemConstants.ITEM_Bank_Issued);
+		statusList.add(issued);
+		Item amend = new Item();
+		amend.setId(ItemConstants.ITEM_LC_AMEND);
+		Item amendSubmit = new Item();
+		amendSubmit.setId(ItemConstants.ITEM_LC_AMEND_SUBMIT);
+		statusList.add(amend);
+		statusList.add(amendSubmit);
+		return lcResourceRepository.findIssuedLCByContractOrderByLcDate(contract, statusList);
+	}
 
 	public BigDecimal findTotalAmountByLC(Letterofcredit lc) {
 		return lcResourceRepository.findTotalAmountByLC(lc);

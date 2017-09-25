@@ -16,7 +16,6 @@ import com.bpt.service.ContractService;
 import com.bpt.service.ContractStatusService;
 import com.bpt.service.ContractresourceService;
 import com.bpt.ui.component.ErpPagedFilterTable;
-import com.bpt.ui.view.BaseView;
 import com.bpt.ui.view.ExtendedBaseView;
 import com.bpt.ui.view.physical.PhysicalView;
 import com.bpt.ui.view.physical.Contract.log.LogWindow;
@@ -40,7 +39,6 @@ import com.vaadin.spring.annotation.UIScope;
 import com.vaadin.ui.Alignment;
 import com.vaadin.ui.Button;
 import com.vaadin.ui.CssLayout;
-import com.vaadin.ui.CustomComponent;
 import com.vaadin.ui.CustomTable;
 import com.vaadin.ui.MenuBar;
 import com.vaadin.ui.VerticalLayout;
@@ -145,16 +143,18 @@ public class IntentionView extends ExtendedBaseView {
 		});
 
 		IntentionFilterGenerator intentionFilterGenerator = new IntentionFilterGenerator();
-		intentionFilterGenerator.setSelectFilterColumns("contractRef", "contractResourceRef");
+		intentionFilterGenerator.setSelectFilterColumns("contractRef", "contractResourceRef","commodityNameCn","commodity");
 		filterTable.setFilterGenerator(intentionFilterGenerator);
 
-		container = new BeanItemContainer<OfferRespond>(OfferRespond.class);		
+		container = new BeanItemContainer<OfferRespond>(OfferRespond.class);
 		filterTable.setContainerDataSource(container);
 
 		filterTable.setColumnHeader("contractRef", StringConstants.OFFER_REFERENCE);
 		filterTable.setColumnHeader("statusName", StringConstants.STATUS);
 		filterTable.setColumnHeader("roleName", StringConstants.Contract_Role);
 		filterTable.setColumnHeader("offerCounterparty", StringConstants.Offer_Counterparty);
+		filterTable.setColumnHeader("regardCounterparty", StringConstants.REGARD_AS_COUNTERPARY);
+		filterTable.setColumnHeader("profitCenter", StringConstants.ProfitCenter);
 		filterTable.setColumnHeader("contractResourceRef", StringConstants.RESOURCE_REF);
 		filterTable.setColumnHeader("commodity", StringConstants.COMMODITY);
 		filterTable.setColumnHeader("commodityNameCn", StringConstants.Commodity_CN);
@@ -228,10 +228,9 @@ public class IntentionView extends ExtendedBaseView {
 		});
 
 		filterTable.setVisibleColumns("contractRef", "statusName", "roleName", "offerCounterparty",
-				"contractResourceRef", "commodity", "commodityNameCn", "quantity", "price", "operationUser",
-				"offerDate", "createDate", "action");
-
-		refresh();
+				"regardCounterparty", "profitCenter", "contractResourceRef", "commodity", "commodityNameCn", "quantity",
+				"price", "operationUser", "offerDate", "createDate", "action");
+		
 		return filterTable;
 	}
 
@@ -265,9 +264,9 @@ public class IntentionView extends ExtendedBaseView {
 
 	@Override
 	public void enter(ViewChangeEvent event) {
-		if(isAccessible()){
+		if (isAccessible()) {
 			refresh();
-		}else{
+		} else {
 			setCompositionRoot(new Label("You have no access to this view."));
 		}
 	}
@@ -315,7 +314,7 @@ public class IntentionView extends ExtendedBaseView {
 
 		@Override
 		public void menuSelected(MenuItem selectedItem) {
-			container.removeAllItems();
+
 			for (MenuItem item : status.getItems()) {
 				item.setChecked(false);
 			}
@@ -326,8 +325,8 @@ public class IntentionView extends ExtendedBaseView {
 				selectedItem.setChecked(true);
 				offerRespond.setStatusName(contractStatus.getStatusName());
 			}
-			List<OfferRespond> respondOfferList = requestOffer.queryOffer(offerRespond);
-			container.addAll(respondOfferList);
+
+			refresh();
 		}
 
 	}
@@ -342,9 +341,7 @@ public class IntentionView extends ExtendedBaseView {
 		offerRespond.clear();
 		offerRespond.setStatusName("Offer Draft");
 		offerRespond.setCreateBy(getCurrentUser().getId());
-		container.removeAllItems();
-		List<OfferRespond> respondOfferList = requestOffer.queryOffer(offerRespond);		
-		container.addAll(respondOfferList);		
+		refresh();
 	}
 
 	/**
@@ -388,9 +385,9 @@ public class IntentionView extends ExtendedBaseView {
 
 	public void search(OfferRespond offerRespond) {
 		container.removeAllItems();
-		List<OfferRespond> respondOfferList = requestOffer.queryOffer(offerRespond);		
+		List<OfferRespond> respondOfferList = requestOffer.queryOffer(offerRespond);
 		container.addAll(respondOfferList);
-		
+
 	}
 
 	@Override

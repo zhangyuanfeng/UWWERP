@@ -48,7 +48,9 @@ import com.bpt.service.PortService;
 import com.bpt.service.ResourceComponentService;
 import com.bpt.ui.component.ConfirmButton;
 import com.bpt.ui.component.ERPPanel;
+import com.bpt.ui.component.FilePreviewWindow;
 import com.bpt.ui.view.physical.Contract.Event.ResourceInfoCard;
+import com.bpt.ui.view.physical.Contract.Event.template.DownloaderCertFile;
 import com.bpt.ui.view.physical.Contract.MainDetail.template.ContractExcelTemplate;
 import com.bpt.ui.view.physical.Contract.MainDetail.template.ContractTemplate;
 import com.bpt.ui.view.physical.Contract.MainDetail.template.ContractWordTemplate;
@@ -56,6 +58,7 @@ import com.bpt.util.FileUtil;
 import com.bpt.util.FtpFileReceiver;
 import com.bpt.util.NotificationUtil;
 import com.bpt.util.StringUtils;
+import com.bpt.util.downloader.WaterRemarkContract;
 import com.constant.ItemConstants;
 import com.constant.StringConstants;
 import com.vaadin.data.util.BeanItemContainer;
@@ -256,6 +259,15 @@ public class LoadingQuantityCard extends CustomComponent implements LadingbillSe
 				contractTemplate = context.getBean(ContractWordTemplate.class);
 			} else if (filename.equals("Contract.xlsx")) {
 				contractTemplate = context.getBean(ContractExcelTemplate.class);
+			} else if (filename.equals("Cert_Of_Analysis.xlsx")) {
+				downloaderCertFile(template);
+				return;
+			} else if (filename.equals("Cert_Of_Origin.xlsx")) {
+				downloaderCertFile(template);
+				return;
+			} else if (filename.equals("Cert_Of_Weight.xlsx")) {
+				downloaderCertFile(template);
+				return;
 			} else {
 				NotificationUtil.error("Template not found!");
 				return;
@@ -291,6 +303,15 @@ public class LoadingQuantityCard extends CustomComponent implements LadingbillSe
 
 		});
 	}
+	
+	private void downloaderCertFile(FileTemplate template) {
+		DownloaderCertFile downloaderCertFile = context.getBean(DownloaderCertFile.class);
+	
+		contractEventFileList.addAll(downloaderCertFile.downloaderCertFile(resource, template));
+		
+		contractEventFileContainer.removeAllItems();
+		contractEventFileContainer.addAll(contractEventFileList);
+	}
 
 	private void initData() {
 
@@ -300,14 +321,30 @@ public class LoadingQuantityCard extends CustomComponent implements LadingbillSe
 		portOfDischargeContainer.addAll(ports);
 
 		// 初始化合同模版
-		List<FileTemplate> fileTemplateList = fileTemplateService.findAll();
-		fileTemplateContainer.addAll(fileTemplateList);
+		List<FileTemplate> templateList = new ArrayList<>();
 		
-		for (FileTemplate tmp : fileTemplateList) {
-			if (tmp.getPath().startsWith("Cert")) {
-				fileTemplateContainer.removeItem(tmp);
+		List<FileTemplate> fileTemplateList = fileTemplateService.findAll();
+		for (FileTemplate template : fileTemplateList) {
+			if (template.getPath().startsWith("Cert")) {
+				FileTemplate orginal = new FileTemplate();
+				templateList.add(orginal);
+				
+				orginal.setId(template.getId());
+				orginal.setName(WaterRemarkContract.OrginalWaterRemark + " " + template.getName());
+				orginal.setPath(template.getPath());
+				
+				FileTemplate copy = new FileTemplate();
+				templateList.add(copy);
+				
+				copy.setId(template.getId() + 10000);
+				copy.setName(WaterRemarkContract.CopyWaterRemark + " " + template.getName());
+				copy.setPath(template.getPath());
+			} else {
+				templateList.add(template);
 			}
 		}
+		
+		fileTemplateContainer.addAll(templateList);
 
 		// FTP文件处理器
 		ftpHelper = context.getBean(FtpHelper.class, "/ERP/EventFile/");
@@ -760,6 +797,12 @@ public class LoadingQuantityCard extends CustomComponent implements LadingbillSe
 					contractEventFileContainer.addAll(contractEventFileList);
 				});
 				operationLayout.addComponents(downloadButton, deleteBtn);
+				
+				Button filePreviewBtn = new Button(FontAwesome.ENVELOPE_O);
+				operationLayout.addComponent(filePreviewBtn);
+				filePreviewBtn.addClickListener((e) -> {
+					UI.getCurrent().addWindow(context.getBean(FilePreviewWindow.class, contractEventFile));
+				});
 				return operationLayout;
 			}
 		});

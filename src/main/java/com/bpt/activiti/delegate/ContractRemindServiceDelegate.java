@@ -248,7 +248,7 @@ public class ContractRemindServiceDelegate implements JavaDelegate, Serializable
 
 	private String getLcResultByContract(Calendar lastTime, Contract contract) {
 		Calendar eventTime = null;
-		List<Letterofcredit> lcs = lcResourceService.findIssuedLCByContractOrderByRequestDate(contract);
+		List<Letterofcredit> lcs = lcResourceService.findIssuedLCByContractOrderByLcDate(contract);
 		if (lcs.size() > 0) {
 			eventTime = Calendar.getInstance();
 			eventTime.setTime(lcs.get(0).getRequestDate());

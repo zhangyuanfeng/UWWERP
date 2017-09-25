@@ -11,10 +11,9 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
-import com.bpt.util.NotificationUtil;
-import com.bpt.util.NumberUtils;
 
 import javax.annotation.PostConstruct;
+
 import org.activiti.engine.FormService;
 import org.activiti.engine.RepositoryService;
 import org.activiti.engine.RuntimeService;
@@ -56,13 +55,17 @@ import com.bpt.service.ResourceComponentService;
 import com.bpt.service.UserMemeberService;
 import com.bpt.service.UserService;
 import com.bpt.ui.component.ConfirmButton;
+import com.bpt.ui.component.FilePreviewWindow;
 import com.bpt.ui.view.physical.Contract.ContractDetail;
 import com.bpt.ui.view.physical.intention.IntentionView;
 import com.bpt.util.ERPPanel;
 import com.bpt.util.FormatUtil;
 import com.bpt.util.FtpFileReceiver;
+import com.bpt.util.NotificationUtil;
+import com.bpt.util.NumberUtils;
 import com.bpt.util.StringUtils;
 import com.constant.ItemConstants;
+import com.constant.ItemEnum;
 import com.constant.StringConstants;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.server.FileDownloader;
@@ -70,9 +73,6 @@ import com.vaadin.server.FontAwesome;
 import com.vaadin.server.StreamResource;
 import com.vaadin.server.VaadinSession;
 import com.vaadin.ui.AbstractSelect.ItemCaptionMode;
-import com.vaadin.ui.Table.ColumnGenerator;
-import com.vaadin.ui.Upload.SucceededEvent;
-import com.vaadin.ui.Upload.SucceededListener;
 import com.vaadin.ui.Button;
 import com.vaadin.ui.ComboBox;
 import com.vaadin.ui.CustomComponent;
@@ -82,9 +82,12 @@ import com.vaadin.ui.HorizontalLayout;
 import com.vaadin.ui.Label;
 import com.vaadin.ui.OptionGroup;
 import com.vaadin.ui.Table;
+import com.vaadin.ui.Table.ColumnGenerator;
 import com.vaadin.ui.TextField;
 import com.vaadin.ui.UI;
 import com.vaadin.ui.Upload;
+import com.vaadin.ui.Upload.SucceededEvent;
+import com.vaadin.ui.Upload.SucceededListener;
 import com.vaadin.ui.VerticalLayout;
 
 @Component
@@ -121,15 +124,16 @@ public class IntentionDetailView extends CustomComponent {
 	private ComboBox traderBox;
 	private ComboBox operationUserBox;
 	private ComboBox brokerBox;
+	private ComboBox regardCounterpartyValue;
 	private VerticalLayout mainLayout;
 	private Button editBtn;
 	private ComboBox profitCenterBox;
-	private BeanItemContainer<CompanyTeam> TeamContainer;
 	private Label intentionRefLabel;
 	private Label roleLLabel;
 	private Label counterpartyLLabel;
 	private Label traderLLabel;
 	private Label brokerLLabel;
+	private Label regardCounterpartyLabel;
 	private Label statusValueLabel;
 	private Label profitCenterLabel;
 	private Button submitBtn;
@@ -163,9 +167,6 @@ public class IntentionDetailView extends CustomComponent {
 	@Autowired
 	private FormService formService;
 
-	@Autowired
-	private UserMemeberService userMemberService;
-
 	// 意向容器
 	private ERPPanel infoPanel;
 
@@ -195,7 +196,7 @@ public class IntentionDetailView extends CustomComponent {
 
 		contractStatusService = context.getBean(ContractStatusService.class);
 
-		userMemberService = context.getBean(UserMemeberService.class);
+		context.getBean(UserMemeberService.class);
 
 		contractShipmentEventService = context.getBean(ContractShipmentEventService.class);
 
@@ -298,6 +299,11 @@ public class IntentionDetailView extends CustomComponent {
 			}
 			contract.setOfferConfirmationDate(new Date());
 			contract.setContractDate(new Date());
+			
+			// ERP-189
+			contract.setCreateBy(getCurrentUser());
+			contract.setCreateTime(new Date());
+			
 			contractService.save(contract);
 
 			List<Task> taskList = taskService.createTaskQuery().processVariableValueEquals("eventType", "Contract")
@@ -330,7 +336,7 @@ public class IntentionDetailView extends CustomComponent {
 		});
 
 		deleteBtn.addClickListener(e -> {
-			
+
 			List<Task> taskList = taskService.createTaskQuery().processVariableValueEquals("eventType", "Contract")
 					.processDefinitionKey("IntentionConfirm")
 					.processVariableValueEquals("eventId", new Integer(contract.getId()).toString()).list();
@@ -341,7 +347,7 @@ public class IntentionDetailView extends CustomComponent {
 				taskService.setAssignee(task.getId(), getCurrentUser().getUserid());
 				taskService.complete(task.getId());
 			}
-			
+
 				if (taskList.size() == 0) {
 				ProcessDefinition processDefintition = repositoryService.createProcessDefinitionQuery()
 						.processDefinitionKey("IntentionConfirm").latestVersion().singleResult();
@@ -355,7 +361,7 @@ public class IntentionDetailView extends CustomComponent {
 				formService.submitStartFormData(processDefintition.getId(), variables);
 			}
 			List<Contractresource> resourceList = contractresourceService.findByContract(contract);
-			for(Contractresource resource:resourceList){
+			for (Contractresource resource : resourceList) {
 				updateCounterPartyResource(resource);
 			}
 
@@ -509,7 +515,8 @@ public class IntentionDetailView extends CustomComponent {
 		counterpartyBox.addStyleName("erp-form-control");
 		counterpartyBox.setRequired(true);
 		counterpartyBox.setRequiredError("Offer Counterparty can not be null.");
-		List<Company> CounterpartyValueList = companyService.findActiveByCompanyTypeId(10);
+		List<Company> CounterpartyValueList = 
+				companyService.findByCompanyTypeId(ItemEnum.getInstance().COMPANY_TYPE_COMMERCIAL_TRADER.getId());
 		BeanItemContainer<Company> CounterpartyValueContainer = new BeanItemContainer<Company>(Company.class);
 		CounterpartyValueContainer.addAll(CounterpartyValueList);
 		counterpartyBox.setContainerDataSource(CounterpartyValueContainer);
@@ -601,7 +608,8 @@ public class IntentionDetailView extends CustomComponent {
 		infoGrid.addComponent(brokerLabel, 0, 3);
 		brokerBox = new ComboBox();
 		brokerBox.addStyleName("erp-form-control");
-		List<Company> BrokerValueList = companyService.findActiveByCompanyTypeId(19);
+		List<Company> BrokerValueList = 
+				companyService.findByCompanyTypeId(ItemEnum.getInstance().COMPANY_TYPE_TRADE_BROKER.getId());
 		BeanItemContainer<Company> BrokerValueContainer = new BeanItemContainer<Company>(Company.class);
 		BrokerValueContainer.addAll(BrokerValueList);
 		brokerBox.setContainerDataSource(BrokerValueContainer);
@@ -613,6 +621,30 @@ public class IntentionDetailView extends CustomComponent {
 				operationUserBox.setValue((User) traderBox.getValue());
 			}
 		});
+
+		// Regard As ，Required
+		Label regardCounterparty = new Label(StringConstants.REGARD_AS_COUNTERPARY);
+		regardCounterparty.addStyleName("erp-control-label");
+		infoGrid.addComponent(regardCounterparty, 2, 3);
+
+		regardCounterpartyValue = new ComboBox();
+		regardCounterpartyValue.addStyleName("erp-form-control");
+		infoGrid.addComponent(regardCounterpartyValue, 3, 3);
+		regardCounterpartyValue.setRequired(true);
+		regardCounterpartyValue.setRequiredError("Regard Counterparty can not be null.");
+		List<Company> regardCounterpartyValueList = companyService.findActiveByCompanyTypeId(334);
+		BeanItemContainer<Company> regardCounterpartyValueContainer = new BeanItemContainer<Company>(Company.class);
+		regardCounterpartyValueContainer.addAll(regardCounterpartyValueList);
+		regardCounterpartyValue.setContainerDataSource(regardCounterpartyValueContainer);
+		// 设置模式
+		regardCounterpartyValue.setItemCaptionMode(ItemCaptionMode.EXPLICIT);
+		// 设置标题
+		List<Company> companys = regardCounterpartyValueContainer.getItemIds();
+		for (Company company : companys) {
+			String caption = StringUtils.isTrimEmpty(company.getCompanyNameCn()) ? company.getCompanyName()
+					: company.getCompanyNameCn();
+			regardCounterpartyValue.setItemCaption(company, caption);
+		}
 
 	}
 
@@ -703,7 +735,6 @@ public class IntentionDetailView extends CustomComponent {
 		traderLLabel.addStyleName("erp-form-control");
 		infoGrid.addComponent(traderLLabel, 5, 1);
 
-
 		// Offer Date
 		Label offerDateLabel = new Label(StringConstants.OFFER_DATE);
 		offerDateLabel.addStyleName("erp-control-label");
@@ -727,6 +758,14 @@ public class IntentionDetailView extends CustomComponent {
 		brokerLLabel = new Label();
 		brokerLLabel.addStyleName("erp-form-control");
 		infoGrid.addComponent(brokerLLabel, 5, 2);
+
+		// Regard As
+		Label regardCounterparty = new Label(StringConstants.REGARD_AS_COUNTERPARY);
+		regardCounterparty.addStyleName("erp-control-label");
+		infoGrid.addComponent(regardCounterparty, 0, 3);
+		regardCounterpartyLabel = new Label();
+		regardCounterpartyLabel.addStyleName("erp-form-control");
+		infoGrid.addComponent(regardCounterpartyLabel, 1, 3, 5, 3);
 
 	}
 
@@ -754,6 +793,8 @@ public class IntentionDetailView extends CustomComponent {
 			paymentTermLLabel.setValue(contract.getPaymentTermId().getName());
 		if (contract.getBroker() != null)
 			brokerLLabel.setValue(contract.getBroker().getCompanyName());
+		if (contract.getRegardCounterpartyId() != null)
+			regardCounterpartyLabel.setValue(contract.getRegardCounterpartyId().getCompanyCode());
 
 	}
 
@@ -791,6 +832,8 @@ public class IntentionDetailView extends CustomComponent {
 			paymentTermLLabel.setValue(contract.getPaymentTermId().getName());
 		if (contract.getBroker() != null)
 			brokerLLabel.setValue(contract.getBroker().getCompanyName());
+		if (contract.getRegardCounterpartyId() != null)
+			regardCounterpartyLabel.setValue(contract.getRegardCounterpartyId().getCompanyCode());
 
 		CommodityInfo();
 
@@ -823,6 +866,8 @@ public class IntentionDetailView extends CustomComponent {
 		paymentTermBox.setValue(contract.getPaymentTermId());
 		brokerBox.setValue(contract.getBroker());
 
+		regardCounterpartyValue.setValue(contract.getRegardCounterpartyId());
+
 		profitCenterBox.setValue(contract.getProfitCenter());
 	}
 
@@ -835,7 +880,8 @@ public class IntentionDetailView extends CustomComponent {
 	}
 
 	// 主项中点击提交的方法
-	public void submit() {
+	private void submit() {
+
 		contract = getContract();
 		contract.setContractId(intentionRef.getValue());
 		contract.setRoleId((Item) roleValueBox.getValue());
@@ -851,6 +897,7 @@ public class IntentionDetailView extends CustomComponent {
 		contract.setProfitCenter((CompanyTeam) profitCenterBox.getValue());
 		contract.setPaymentTermId((Item) paymentTermBox.getValue());
 		contract.setBroker((Company) brokerBox.getValue());
+		contract.setRegardCounterpartyId((Company) regardCounterpartyValue.getValue());
 		contract.setOperationUserId(getCurrentUser());
 		contract.setUpdateBy(getCurrentUser());
 		contract.setUpdateTime(new Date());
@@ -875,7 +922,7 @@ public class IntentionDetailView extends CustomComponent {
 		contract.setCounterpartyId(contract.getOfferCounterparty());
 		contract.setShipCounterpartyId(contract.getOfferCounterparty());
 		contract.setInvoiceCounterpartyId(contract.getOfferCounterparty());
-		
+
 		contract.setOperationUserId(getCurrentUser());
 
 		contract = contractService.save(contract);
@@ -924,11 +971,12 @@ public class IntentionDetailView extends CustomComponent {
 				resourcecomponent.setContractresource(resourceItem);
 				resourcecomponent.setEvent(contractShipEvent);
 				resourcecomponent.setPriceComponent(typicalValue.getPriceComponent());
-				if(typicalValue.getStandardValue()!=null&&NumberUtils.isFloatNumber(typicalValue.getStandardValue()))
+				if (typicalValue.getStandardValue() != null
+						&& NumberUtils.isFloatNumber(typicalValue.getStandardValue()))
 					resourcecomponent.setValue(new BigDecimal(typicalValue.getStandardValue()));
-				if(typicalValue.getMaxValue()!=null&&NumberUtils.isFloatNumber(typicalValue.getMaxValue()))
+				if (typicalValue.getMaxValue() != null && NumberUtils.isFloatNumber(typicalValue.getMaxValue()))
 					resourcecomponent.setMaxValue(new BigDecimal(typicalValue.getMaxValue()));
-				if(typicalValue.getMinValue()!=null&&NumberUtils.isFloatNumber(typicalValue.getMinValue()))
+				if (typicalValue.getMinValue() != null && NumberUtils.isFloatNumber(typicalValue.getMinValue()))
 					resourcecomponent.setMinValue(new BigDecimal(typicalValue.getMinValue()));
 				resourcecomponent.setComponentValueStage("Contract Value");
 				resourceComponentService.save(resourcecomponent);
@@ -1416,6 +1464,12 @@ public class IntentionDetailView extends CustomComponent {
 				FileDownloader fileDownloader = new FileDownloader(new StreamResource(ftpSource, oldname));
 				fileDownloader.extend(downloadButton);
 
+				Button filePreviewBtn = new Button(FontAwesome.ENVELOPE_O);
+				operationLayout.addComponent(filePreviewBtn);
+				filePreviewBtn.addClickListener((e) -> {
+					UI.getCurrent().addWindow(context.getBean(FilePreviewWindow.class, contractEventFile));
+				});
+
 				// Delete Button
 				ConfirmButton deleteBtn = new ConfirmButton(FontAwesome.TRASH_O, StringConstants.CONFIRM_DELETE);
 				deleteBtn.addClickListener(e -> {
@@ -1528,22 +1582,21 @@ public class IntentionDetailView extends CustomComponent {
 
 	private boolean judge() {
 		if (roleValueBox.getValue() == null || roleValueBox.getValue().equals("")) {
-			NotificationUtil.show("Role can not be null");
+			NotificationUtil.error("Role can not be null");
 			return false;
 		}
 		if (counterpartyBox.getValue() == null) {
-			NotificationUtil.show("Offer Counterparty can not be null");
+			NotificationUtil.error("Offer Counterparty can not be null");
 			return false;
 		}
 
-
 		if (traderBox.getValue() == null) {
-			NotificationUtil.show("Trader can not be null");
+			NotificationUtil.error("Trader can not be null");
 			return false;
 		}
 
 		if (offerDateDateField.getValue() == null) {
-			NotificationUtil.show("OfferDate can not be null");
+			NotificationUtil.error("OfferDate can not be null");
 			return false;
 		}
 		/*
@@ -1552,15 +1605,20 @@ public class IntentionDetailView extends CustomComponent {
 		 */
 
 		if (operationUserBox.getValue() == null) {
-			NotificationUtil.show("Operation User can not be null");
+			NotificationUtil.error("Operation User can not be null");
+			return false;
+		}
+
+		if (regardCounterpartyValue.getValue() == null) {
+			NotificationUtil.error("Regard Conuterparty can not be null");
 			return false;
 		}
 
 		return true;
 
 	}
-	
-	private void updateCounterPartyResource(Contractresource resourceItem){
+
+	private void updateCounterPartyResource(Contractresource resourceItem) {
 		if (resourceItem.getCounterpartyResource() != null) {
 			BigDecimal CTuseAmount = contractresourceService
 					.findCounterPartyAmnout(resourceItem.getCounterpartyResource());

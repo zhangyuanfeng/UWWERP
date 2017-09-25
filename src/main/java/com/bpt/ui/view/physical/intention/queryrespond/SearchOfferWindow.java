@@ -17,8 +17,11 @@ import com.bpt.service.ItemService;
 import com.bpt.service.UserService;
 import com.bpt.ui.view.physical.intention.IntentionView;
 import com.constant.ItemConstants;
+import com.constant.ItemEnum;
 import com.constant.StringConstants;
 import com.vaadin.data.util.BeanItemContainer;
+import com.vaadin.ui.AbstractSelect.ItemCaptionMode;
+import com.vaadin.ui.Alignment;
 import com.vaadin.ui.Button;
 import com.vaadin.ui.ComboBox;
 import com.vaadin.ui.DateField;
@@ -30,8 +33,6 @@ import com.vaadin.ui.TextField;
 import com.vaadin.ui.UI;
 import com.vaadin.ui.VerticalLayout;
 import com.vaadin.ui.Window;
-import com.vaadin.ui.AbstractSelect.ItemCaptionMode;
-import com.vaadin.ui.Alignment;
 
 @SuppressWarnings("serial")
 @Component
@@ -187,7 +188,8 @@ public class SearchOfferWindow extends Window {
 		offerCounteryPartyLabel.addStyleName("erp-form-label");
 		grid.addComponent(offerCounteryPartyLabel, 2, 1);
 		offerCounteryPartyValue = new ComboBox();
-		List<Company> companyList = companyService.findActiveAll();
+		List<Company> companyList = 
+				companyService.findByCompanyTypeId(ItemEnum.getInstance().COMPANY_TYPE_COMMERCIAL_TRADER.getId());
 		offerCounterpartyValueContainer = new BeanItemContainer<Company>(Company.class);
 		offerCounterpartyValueContainer.addAll(companyList);
 		offerCounteryPartyValue.setContainerDataSource(offerCounterpartyValueContainer);

@@ -63,6 +63,9 @@ public class ContractResourcePriceForcast {
 	@Column(name = "pricecenter_final")
 	private BigDecimal pricecenterFinal;
 
+	@Column(name = "out_lc_amount")
+	private BigDecimal outLCAmount;
+	
 	public Integer getId() {
 		return id;
 	}
@@ -173,6 +176,14 @@ public class ContractResourcePriceForcast {
 
 	public void setPricecenterFinal(BigDecimal pricecenterFinal) {
 		this.pricecenterFinal = pricecenterFinal;
+	}
+
+	public BigDecimal getOutLCAmount() {
+		return outLCAmount;
+	}
+
+	public void setOutLCAmount(BigDecimal outLCAmount) {
+		this.outLCAmount = outLCAmount;
 	}
 
 	

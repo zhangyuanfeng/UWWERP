@@ -62,7 +62,7 @@ public class PaymentRequestWindow extends Window {
 	private void initData() {
 
 		// 结算方
-		settlementPartyContainer.addAll(companyService.findActiveAll());
+		settlementPartyContainer.addAll(companyService.findActiveExcludeChinese());
 
 		// 业务员
 		List<User> users = userService.findByIsActived(true);

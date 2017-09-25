@@ -20,7 +20,6 @@ import com.bpt.service.CompanyTeamService;
 import com.bpt.service.ContractService;
 import com.bpt.service.ContractStatusService;
 import com.bpt.service.ItemService;
-import com.bpt.service.UserMemeberService;
 import com.bpt.service.UserService;
 import com.bpt.ui.component.ConfirmButton;
 import com.bpt.ui.component.ERPPanel;
@@ -28,9 +27,9 @@ import com.bpt.ui.view.BaseView;
 import com.bpt.ui.view.physical.intention.IntentionDetail;
 import com.bpt.ui.view.physical.intention.IntentionView;
 import com.bpt.util.NotificationUtil;
-import com.bpt.util.ObjectUtils;
 import com.bpt.util.StringUtils;
 import com.constant.ItemConstants;
+import com.constant.ItemEnum;
 import com.constant.StringConstants;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.navigator.ViewChangeListener.ViewChangeEvent;
@@ -70,8 +69,6 @@ public class IntentionDetailAddView extends CustomComponent implements BaseView 
 	@Autowired
 	private ContractStatusService contractStatusService;
 	@Autowired
-	private UserMemeberService userMemberService;
-	@Autowired
 	private ApplicationContext context;
 	@Autowired
 	private CompanyTeamService companyTeamService;
@@ -81,21 +78,22 @@ public class IntentionDetailAddView extends CustomComponent implements BaseView 
 	private ComboBox counterpartyBox = new ComboBox();
 	private ComboBox traderBox = new ComboBox();
 	private ComboBox brokerBox = new ComboBox();
+	private ComboBox regardCounterpartyValue;
 	private Label resourceMonthLabel;
 	private DateField resourceMonthDateField = new DateField();
 	private ComboBox paymentTermBox = new ComboBox();
-	private BeanItemContainer<CompanyTeam> TeamContainer;
 	private DateField offerDateDateField = new DateField();
 	private TextField statusValue = new TextField();
-	private Button submitBtn ;
+	private Button submitBtn;
 	private ConfirmButton cancelBtn = new ConfirmButton();
 	private ComboBox profitCenterBox = new ComboBox();
 
 	// 自定义容器
-	//private ERPPanel infoPanel;
+	// private ERPPanel infoPanel;
 
 	public IntentionDetailAddView() {
 	}
+
 	// 初始化
 	@PostConstruct
 	private void init() {
@@ -105,18 +103,18 @@ public class IntentionDetailAddView extends CustomComponent implements BaseView 
 
 	public void initUI() {
 		setSizeFull();
-		
-		//主布局
+
+		// 主布局
 		VerticalLayout mainLayout = new VerticalLayout();
 		mainLayout.addStyleName("erp-box-block");
 		mainLayout.setSizeFull();
 		setCompositionRoot(mainLayout);
 
-		//自定义容器
+		// 自定义容器
 		ERPPanel infoPanel = new ERPPanel();
 		infoPanel.setHeader(StringConstants.New_Offer);
 		mainLayout.addComponent(infoPanel);
-				
+
 		GridLayout infoGrid = buildGridLayout();
 		infoPanel.addBodyContent(infoGrid);
 
@@ -158,20 +156,18 @@ public class IntentionDetailAddView extends CustomComponent implements BaseView 
 		roleValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
 		roleValue.setItemCaptionPropertyId("name");
 		infoGrid.addComponent(roleValue, 3, 0);
-		
-		roleValue.addValueChangeListener((e)->{
-			Item it = (Item)roleValue.getValue();
-			if(it.getName().equals("Buy")){
+
+		roleValue.addValueChangeListener((e) -> {
+			Item it = (Item) roleValue.getValue();
+			if (it.getName().equals("Buy")) {
 				resourceMonthLabel.setVisible(true);
 				resourceMonthDateField.setVisible(true);
-			}else{
+			} else {
 				resourceMonthLabel.setVisible(false);
 				resourceMonthDateField.setVisible(false);
 			}
-			
+
 		});
-		
-		
 
 		// Status
 		Label status = new Label(StringConstants.STATUS);
@@ -190,7 +186,8 @@ public class IntentionDetailAddView extends CustomComponent implements BaseView 
 		counterpartyBox.setRequired(true);
 		counterpartyBox.setRequiredError("Offer Counterparty can not be null.");
 		counterpartyBox.addStyleName("erp-form-control");
-		List<Company> CounterpartyValueList = companyService.findActiveByCompanyTypeId(10);
+		List<Company> CounterpartyValueList = 
+				companyService.findByCompanyTypeId(ItemEnum.getInstance().COMPANY_TYPE_COMMERCIAL_TRADER.getId());
 		BeanItemContainer<Company> CounterpartyValueContainer = new BeanItemContainer<Company>(Company.class);
 		CounterpartyValueContainer.addAll(CounterpartyValueList);
 		counterpartyBox.setContainerDataSource(CounterpartyValueContainer);
@@ -212,8 +209,8 @@ public class IntentionDetailAddView extends CustomComponent implements BaseView 
 		traderBox.setContainerDataSource(TraderValueContainer);
 		traderBox.setItemCaptionMode(ItemCaptionMode.PROPERTY);
 		traderBox.setItemCaptionPropertyId("userid");
-		infoGrid.addComponent(traderBox, 3, 1);	
-		
+		infoGrid.addComponent(traderBox, 3, 1);
+
 		// Counterparty
 		Label priceCenterLabel = new Label(StringConstants.ProfitCenter);
 		priceCenterLabel.addStyleName("erp-form-label");
@@ -225,13 +222,13 @@ public class IntentionDetailAddView extends CustomComponent implements BaseView 
 		CompanyDepartment psu = new CompanyDepartment();
 		psu.setId(ItemConstants.Business_Department);
 		List<CompanyTeam> priceCenterValueList = companyTeamService.findByDepartment(psu);
-		BeanItemContainer<CompanyTeam> priceCenterValueContainer = new BeanItemContainer<CompanyTeam>(CompanyTeam.class);
+		BeanItemContainer<CompanyTeam> priceCenterValueContainer = new BeanItemContainer<CompanyTeam>(
+				CompanyTeam.class);
 		priceCenterValueContainer.addAll(priceCenterValueList);
 		profitCenterBox.setContainerDataSource(priceCenterValueContainer);
 		profitCenterBox.setItemCaptionMode(ItemCaptionMode.PROPERTY);
 		profitCenterBox.setItemCaptionPropertyId("name");
 		infoGrid.addComponent(profitCenterBox, 5, 1);
-
 
 		// Offer Date
 		Label offerDateLabel = new Label(StringConstants.OFFER_DATE);
@@ -266,17 +263,41 @@ public class IntentionDetailAddView extends CustomComponent implements BaseView 
 		brokerLabel.addStyleName("erp-form-label");
 		brokerBox = new ComboBox();
 		brokerBox.addStyleName("erp-form-control");
-		List<Company> BrokerValueList = companyService.findActiveByCompanyTypeId(19);
+		List<Company> BrokerValueList = 
+				companyService.findByCompanyTypeId(ItemEnum.getInstance().COMPANY_TYPE_TRADE_BROKER.getId());
 		BeanItemContainer<Company> BrokerValueContainer = new BeanItemContainer<Company>(Company.class);
 		BrokerValueContainer.addAll(BrokerValueList);
 		brokerBox.setContainerDataSource(BrokerValueContainer);
 		brokerBox.setItemCaptionPropertyId("companyCode");
 		infoGrid.addComponent(brokerBox, 1, 3);
-		
-		
-		//Resource Month
+
+		// Regard As ，Required
+		Label regardCounterparty = new Label(StringConstants.REGARD_AS_COUNTERPARY);
+		regardCounterparty.addStyleName("erp-form-label");
+		infoGrid.addComponent(regardCounterparty, 2, 3);
+
+		regardCounterpartyValue = new ComboBox();
+		regardCounterpartyValue.addStyleName("erp-form-control");
+		infoGrid.addComponent(regardCounterpartyValue, 3, 3);
+		regardCounterpartyValue.setRequired(true);
+		regardCounterpartyValue.setRequiredError("Regard Counterparty can not be null.");
+		List<Company> regardCounterpartyValueList = companyService.findActiveByCompanyTypeId(334);
+		BeanItemContainer<Company> regardCounterpartyValueContainer = new BeanItemContainer<Company>(Company.class);
+		regardCounterpartyValueContainer.addAll(regardCounterpartyValueList);
+		regardCounterpartyValue.setContainerDataSource(regardCounterpartyValueContainer);
+		// 设置模式
+		regardCounterpartyValue.setItemCaptionMode(ItemCaptionMode.EXPLICIT);
+		// 设置标题
+		List<Company> companys = regardCounterpartyValueContainer.getItemIds();
+		for (Company company : companys) {
+			String caption = StringUtils.isTrimEmpty(company.getCompanyNameCn()) ? company.getCompanyName()
+					: company.getCompanyNameCn();
+			regardCounterpartyValue.setItemCaption(company, caption);
+		}
+
+		// Resource Month
 		resourceMonthLabel = new Label(StringConstants.Resource_Month);
-		infoGrid.addComponent(resourceMonthLabel, 2, 3);
+		infoGrid.addComponent(resourceMonthLabel, 4, 3);
 		resourceMonthLabel.addStyleName("erp-form-label");
 		resourceMonthLabel.setVisible(false);
 		resourceMonthDateField = new DateField();
@@ -285,8 +306,8 @@ public class IntentionDetailAddView extends CustomComponent implements BaseView 
 		resourceMonthDateField.setVisible(false);
 		resourceMonthDateField.setRequired(true);
 		resourceMonthDateField.setRequiredError("Resource Month can not be null.");
-		infoGrid.addComponent(resourceMonthDateField, 3, 3);
-		
+		resourceMonthDateField.setValue(new Date());
+		infoGrid.addComponent(resourceMonthDateField, 5, 3);
 
 		return infoGrid;
 	}
@@ -304,7 +325,7 @@ public class IntentionDetailAddView extends CustomComponent implements BaseView 
 		cancelBtn.addStyleName("erp-btn erp-secondary");
 		btnLayout.addComponent(cancelBtn);
 		btnLayout.setComponentAlignment(cancelBtn, Alignment.MIDDLE_LEFT);
-		
+
 		return btnLayout;
 	}
 
@@ -329,23 +350,28 @@ public class IntentionDetailAddView extends CustomComponent implements BaseView 
 				NotificationUtil.show("OfferDate can not be null");
 				return;
 			}
-			
+
 			if (profitCenterBox.getValue() == null) {
 				NotificationUtil.show("Profit Center can not be null");
 				return;
 			}
-				
+
+			if (regardCounterpartyValue.getValue() == null) {
+				NotificationUtil.show("Regard Counterparty can not be null");
+				return;
+			}
+
 			contract = new Contract();
 			contract.setStatusId(contractStatusService.findById(ItemConstants.CONTRACT_STATUS_IntentionDraft));
 			contract.setRoleId((Item) roleValue.getValue());
-			if(contract.getRoleId().getName().equals("Buy")){
+			if (contract.getRoleId().getName().equals("Buy")) {
 				if (resourceMonthDateField.getValue() == null) {
 					NotificationUtil.show("Resource Month can not be null");
 					return;
 				}
 			}
 			Date rsMonth = resourceMonthDateField.getValue();
-			contract.setContractId(contractService.findOfferSequeue(contract.getRoleId(),rsMonth));
+			contract.setContractId(contractService.findOfferSequeue(contract.getRoleId(), rsMonth));
 
 			contract.setStatusId(contractStatusService.findById(ItemConstants.CONTRACT_STATUS_IntentionDraft));
 			contract.setOfferCounterparty((Company) counterpartyBox.getValue());
@@ -357,6 +383,7 @@ public class IntentionDetailAddView extends CustomComponent implements BaseView 
 			contract.setProfitCenter((CompanyTeam) profitCenterBox.getValue());
 			contract.setPaymentTermId((Item) paymentTermBox.getValue());
 			contract.setBroker((Company) brokerBox.getValue());
+			contract.setRegardCounterpartyId((Company) regardCounterpartyValue.getValue());
 			contract.setCreateBy(getCurrentUser());
 			contract.setCreateTime(new Date());
 			contract.setOperationUserId(getCurrentUser());
@@ -367,9 +394,9 @@ public class IntentionDetailAddView extends CustomComponent implements BaseView 
 		cancelBtn.addClickListener(e -> {
 			UI.getCurrent().getNavigator().navigateTo(IntentionView.INTENTION_VIEW);
 		});
-		
+
 	}
-	
+
 	private User getCurrentUser() {
 
 		return (User) VaadinSession.getCurrent().getAttribute(User.class.getName());
@@ -383,8 +410,8 @@ public class IntentionDetailAddView extends CustomComponent implements BaseView 
 		UI.getCurrent().getNavigator().navigateTo(IntentionDetail.INTENTION_DETAIL);
 		IntentionDetail view = (IntentionDetail) UI.getCurrent().getNavigator().getCurrentView();
 		view.initData(contract);
-		//table刷新
-		IntentionView intentionView=context.getBean(IntentionView.class);
+		// table刷新
+		IntentionView intentionView = context.getBean(IntentionView.class);
 		intentionView.refresh();
 	}
 

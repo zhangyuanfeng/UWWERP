@@ -1,4 +1,4 @@
-package com.bpt.ui.view.report.InvoiceExport;
+package com.bpt.ui.view.report.InvoiceImport;
 
 import com.bpt.ui.component.ErpFilterGenerator;
 

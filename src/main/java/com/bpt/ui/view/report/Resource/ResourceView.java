@@ -212,17 +212,19 @@ public class ResourceView extends CustomComponent implements BaseView {
 		tabsMap.put("SELL_Laycan_Date", String.class.getName());
 		tabsMap.put("DISPORT", String.class.getName());
 		tabsMap.put("SELLER", String.class.getName());
+		tabsMap.put("ImpCrt_Status", String.class.getName());
+		tabsMap.put("ExpCrt_Status", String.class.getName());
 		tabsMap.put("IMPORT_QTY", BigDecimal.class.getName());
-		tabsMap.put("BUY_PRICE_SHORT_FORM", String.class.getName());
-		tabsMap.put("SELLER", String.class.getName());
 		tabsMap.put("BUYER", String.class.getName());
 		tabsMap.put("IMPORT_LC", String.class.getName());
 		tabsMap.put("EXPORT_LC", String.class.getName());
 		tabsMap.put("EXPORT_QTY", BigDecimal.class.getName());
 		tabsMap.put("SELL_PRICE_SHORT_FORM", String.class.getName());
-		tabsMap.put("Fe", BigDecimal.class.getName());
-		tabsMap.put("Si", BigDecimal.class.getName());
-		tabsMap.put("Al", BigDecimal.class.getName());
+		tabsMap.put("BUY_PRICE_SHORT_FORM", String.class.getName());
+		tabsMap.put("Quality_Status", String.class.getName());
+		tabsMap.put("FE", BigDecimal.class.getName());
+		tabsMap.put("SI", BigDecimal.class.getName());
+		tabsMap.put("AL", BigDecimal.class.getName());
 		tabsMap.put("P", BigDecimal.class.getName());
 		tabsMap.put("S", BigDecimal.class.getName());
 		tabsMap.put("Moisture", BigDecimal.class.getName());
@@ -238,6 +240,8 @@ public class ResourceView extends CustomComponent implements BaseView {
 		headerEndatas.put("VESSELMOV", "Vessel Movement");
 		headerEndatas.put("DISPORT", "Disport");
 		headerEndatas.put("ISSUE_DATE", "BL Date");
+		headerEndatas.put("ImpCrt_Status", "ImpCrt Status");
+		headerEndatas.put("ExpCrt_Status", "ExpCrt Status");
 		headerEndatas.put("IMPORT_LC", "Import LC Status");
 		headerEndatas.put("EXPORT_LC", "Export LC Status");
 		headerEndatas.put("BUY_PRICE_SHORT_FORM", "Buy Price");
@@ -245,9 +249,11 @@ public class ResourceView extends CustomComponent implements BaseView {
 		headerEndatas.put("EXPORT_QTY", "Export Qty");
 		headerEndatas.put("SELL_Laycan_Date", "Laycan");
 		headerEndatas.put("SELL_PRICE_SHORT_FORM", "Sell Price");
-		headerEndatas.put("Fe", "FE");
-		headerEndatas.put("Si", "SI");
-		headerEndatas.put("Al", "AL");
+
+		headerEndatas.put("Quality_Status", "Quality Status");
+		headerEndatas.put("FE", "FE");
+		headerEndatas.put("SI", "SI");
+		headerEndatas.put("AL", "AL");
 		headerEndatas.put("P", "P");
 		headerEndatas.put("S", "S");
 		headerEndatas.put("Moisture", "H2O");
@@ -323,7 +329,7 @@ public class ResourceView extends CustomComponent implements BaseView {
 		filterTable.setSizeFull();
 		// filterTable.setFilterDecorator(new ResourceFilterDecorator());
 		ResourceFilterGenerator rfg = new ResourceFilterGenerator();
-		rfg.setSelectFilterColumns("SCTRREF");
+		rfg.setSelectFilterColumns("SCTRREF","GRADE");
 		// rfg.setFilterItems(filterItems);
 		filterTable.setFilterGenerator(rfg);
 
@@ -331,6 +337,7 @@ public class ResourceView extends CustomComponent implements BaseView {
 		
 		container = new ErpIndexedContainer(tabsMap);
 		filterTable.setContainerDataSource(container);
+		
 		
 		for(Entry<String, String> entry:  headerEndatas.entrySet()){
 			filterTable.setColumnHeader(entry.getKey(), entry.getValue());

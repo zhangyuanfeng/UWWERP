@@ -7,39 +7,43 @@ import javax.persistence.Entity;
 import javax.persistence.GeneratedValue;
 import javax.persistence.GenerationType;
 import javax.persistence.Id;
+import javax.persistence.NamedQuery;
 import javax.persistence.Table;
 
-import com.bpt.aop.history.BaseEntity;
 
 @Entity
 @Table(name = "function_menu_def")
-public class FunctionMenuDef implements BaseEntity, Serializable {
+@NamedQuery(name = "FunctionMenuDef.findAll", query = "SELECT l FROM FunctionMenuDef l")
+public class FunctionMenuDef implements  Serializable {
+	private static final long serialVersionUID = 1L;
 
-	@Override
+	@Id
+	@GeneratedValue(strategy = GenerationType.AUTO)
+	private Integer id;
+
+	@Column(name = "menu_view_name")
+	private String menuViewName;
+
+	@Column(name = "level")
+	private Integer level;
+
+	@Column(name = "basic_function")
+	private Integer basicFunction;
+
+	//@Override
 	public boolean entityEqual(Object obj) {
-		if(this.id == ((FunctionMenuDef)obj).getId()){
+		if (this.id == ((FunctionMenuDef) obj).getId()) {
 			return true;
 		}
 		return false;
 	}
 
-	@Override
 	public Integer getId() {
 		return id;
 	}
 
-	@Id
-	@GeneratedValue(strategy = GenerationType.AUTO)
-	private Integer id;
-	@Column(name = "menu_view_name")
-	private String menuViewName;
-	@Column(name = "level")
-	private Integer level;
-	@Column(name = "basic_function")
-	private Integer basic;
-	
-	public FunctionMenuDef(){
-		
+	public void setId(Integer id) {
+		this.id = id;
 	}
 
 	public String getMenuViewName() {
@@ -58,17 +62,36 @@ public class FunctionMenuDef implements BaseEntity, Serializable {
 		this.level = level;
 	}
 
-	public Integer getBasic() {
-		return basic;
+	public Integer getBasicFunction() {
+		return basicFunction;
 	}
 
-	public void setBasic(Integer basic) {
-		this.basic = basic;
+	public void setBasicFunction(Integer basicFunction) {
+		this.basicFunction = basicFunction;
 	}
 
-	public void setId(Integer id) {
-		this.id = id;
+	@Override
+	public int hashCode() {
+		final int prime = 31;
+		int result = 1;
+		result = prime * result + ((id == null) ? 0 : id.hashCode());
+		return result;
 	}
-	
-	
+
+	@Override
+	public boolean equals(Object obj) {
+		if (this == obj)
+			return true;
+		if (obj == null)
+			return false;
+		if (getClass() != obj.getClass())
+			return false;
+		FunctionMenuDef other = (FunctionMenuDef) obj;
+		if (id == null) {
+			if (other.id != null)
+				return false;
+		} else if (!id.equals(other.id))
+			return false;
+		return true;
+	}
 }

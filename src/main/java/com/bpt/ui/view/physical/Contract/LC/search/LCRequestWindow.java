@@ -19,8 +19,10 @@ import com.bpt.service.CompanyTeamService;
 import com.bpt.service.ItemService;
 import com.bpt.service.UserService;
 import com.constant.ItemConstants;
+import com.constant.ItemEnum;
 import com.constant.StringConstants;
 import com.vaadin.data.util.BeanItemContainer;
+import com.vaadin.ui.AbstractSelect.ItemCaptionMode;
 import com.vaadin.ui.Alignment;
 import com.vaadin.ui.Button;
 import com.vaadin.ui.ComboBox;
@@ -30,7 +32,6 @@ import com.vaadin.ui.Label;
 import com.vaadin.ui.TextField;
 import com.vaadin.ui.VerticalLayout;
 import com.vaadin.ui.Window;
-import com.vaadin.ui.AbstractSelect.ItemCaptionMode;
 
 @SuppressWarnings("serial")
 @Component
@@ -115,7 +116,7 @@ public class LCRequestWindow extends Window {
 		}
 		
 		// 客户Counter party
-		counterPartyContainer.addAll(companyService.findActiveAll());
+		counterPartyContainer.addAll(companyService.findByCompanyTypeId(ItemEnum.getInstance().COMPANY_TYPE_COMMERCIAL_TRADER.getId()));
 		
 		//// 信用证状态 L/C Status
 		 List<Item> lcStatusList = itemService.findByGroup(ItemConstants.GROUP_LC_STATUS);
@@ -128,7 +129,7 @@ public class LCRequestWindow extends Window {
 	        docPresentationStatusValue.addItem("N");
 
 		// 开证银行 Issuing bank
-		issuingBankContainer.addAll(companyService.findByCompanyTypeId(34));
+		issuingBankContainer.addAll(companyService.findByCompanyTypeId(ItemEnum.getInstance().COMPANY_TYPE_BANK.getId()));
 
 		// 部门Group
 		groupContainer.addAll(companyTeamService.findAll());

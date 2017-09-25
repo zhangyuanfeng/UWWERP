@@ -193,7 +193,7 @@ public class PurchaseView extends CustomComponent implements BaseView {
 
 		// filterTable.setFilterDecorator(new PurchaseFilterDecorator());
 		PurchaseFilterGenerator purchaseFilterGenerator = new PurchaseFilterGenerator();
-		purchaseFilterGenerator.setSelectFilterColumns("REF");
+		purchaseFilterGenerator.setSelectFilterColumns("REF","GRADE");
 		filterTable.setFilterGenerator(purchaseFilterGenerator);
 		filterTable.setSizeFull();
 		filterTable.setFilterBarVisible(true);

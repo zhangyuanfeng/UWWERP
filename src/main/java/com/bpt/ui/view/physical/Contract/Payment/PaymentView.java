@@ -40,7 +40,6 @@ public class PaymentView extends ExtendedBaseView implements PaymentRefresh {
 	@PostConstruct
 	private void init() {
 		initUI();
-		initData();
 	}
 
 	public void initData() {

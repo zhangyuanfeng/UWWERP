@@ -40,21 +40,9 @@ public class InvoiceRequest {
 
 	// 业务经办
 	private User operationUser;
-	// 分组参数
-	private String groupParam;
-	
-	//paymentRole
+
+	// paymentRole
 	private Item paymentRole;
-	
-	
-
-	public String getGroupParam() {
-		return groupParam;
-	}
-
-	public void setGroupParam(String groupParam) {
-		this.groupParam = groupParam;
-	}
 
 	public Item getRole() {
 		return role;
@@ -151,5 +139,5 @@ public class InvoiceRequest {
 	public void setPaymentRole(Item paymentRole) {
 		this.paymentRole = paymentRole;
 	}
-	
+
 }

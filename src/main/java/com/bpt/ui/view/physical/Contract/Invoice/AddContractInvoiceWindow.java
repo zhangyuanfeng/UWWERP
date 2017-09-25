@@ -59,7 +59,7 @@ import com.bpt.service.FileTemplateService;
 import com.bpt.service.ItemService;
 import com.bpt.service.LCResourceService;
 import com.bpt.ui.component.ConfirmButton;
-import com.bpt.ui.component.ConfirmDialog;
+import com.bpt.ui.component.FilePreviewWindow;
 import com.bpt.ui.component.MessageBox;
 import com.bpt.ui.view.physical.Contract.ContractDetail;
 import com.bpt.ui.view.physical.Contract.Cost.AddCostWindow;
@@ -68,11 +68,12 @@ import com.bpt.ui.view.physical.Contract.Cost.CostView;
 import com.bpt.ui.view.physical.Contract.Event.template.CertOfAnalysis;
 import com.bpt.ui.view.physical.Contract.Event.template.CertOfOrigin;
 import com.bpt.ui.view.physical.Contract.Event.template.CertOfWeight;
-import com.bpt.ui.view.physical.Contract.loi.template.ExcelTemplate;
 import com.bpt.util.FileUtil;
 import com.bpt.util.FtpFileReceiver;
 import com.bpt.util.NotificationUtil;
 import com.bpt.util.StringUtils;
+import com.bpt.util.downloader.StreamSourceAsExcelTemplate;
+import com.bpt.util.downloader.WaterRemarkContract;
 import com.constant.ItemConstants;
 import com.constant.ItemEnum;
 import com.constant.StringConstants;
@@ -249,7 +250,7 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 
 		addCost.addClickListener(e -> {
 			AddContractInvoiceDetailWindow addContractInvoiceDetailWindow = new AddContractInvoiceDetailWindow(context,
-					this, companyService.findActiveAll());
+					this, companyService.findActiveExcludeChinese());
 			addContractInvoiceDetailWindow.initData((Company) CounterpartyValue.getValue(), contract,
 					InvoiceDetailList);
 			UI.getCurrent().addWindow(addContractInvoiceDetailWindow);
@@ -1083,7 +1084,7 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 			// 设置船信息
 			Item eventType = ItemEnum.getInstance().CONTRACT_EVENT_NOMINATION.getItem();
 
-			ExcelTemplate excelTemplate = context.getBean(ExcelTemplate.class);
+			StreamSourceAsExcelTemplate excelTemplate = context.getBean(StreamSourceAsExcelTemplate.class);
 
 			Set<Integer> resourceSet = new HashSet<>();
 			for (BLResourceMapping blResourceMapping : list) {
@@ -1113,7 +1114,13 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 				}
 
 				// 根据合同数据以及模板文件，进行初始化
-				excelTemplate.initData(map, filename);
+				String name = template.getName();
+				String waterRemark = WaterRemarkContract.OrginalWaterRemark;
+				if (name != null && name.startsWith(WaterRemarkContract.CopyWaterRemark))
+					waterRemark = WaterRemarkContract.CopyWaterRemark;
+
+				excelTemplate.initData(map, filename, waterRemark);
+				
 				// 生成处理后的数据
 				ByteArrayInputStream inputStream = (ByteArrayInputStream) excelTemplate.getStream();
 				// 生成新文件名，保存到FTP中的文件名
@@ -1123,9 +1130,9 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 				ftpHelper.storeFile(newFilename, inputStream);
 
 				ContractEventFile contractEventFile = new ContractEventFile();
-				contractEventFile.setFileName("BL_" + blResourceMapping.getBl().getBlRef() + "_" + filename);
+				contractEventFile.setFileName("BL_" + blResourceMapping.getBl().getBlRef() + "_" + waterRemark + "_" + filename);
 				contractEventFile.setFileLocation(newFilename);
-				contractEventFile.setFileDescription("模版生成文件" + filename);
+				contractEventFile.setFileDescription("模版生成"+ waterRemark +"版本文件" + filename);
 				contractEventFile.setEventLinkType("Invoice");
 				contractEventFile.setUpLoadUser(getCurrentUser());
 				contractEventFile.setUploadTime(new Date());
@@ -1155,7 +1162,7 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 
 		Label CounterParty = new Label(StringConstants.COUNTER_PARTY);
 		CounterpartyValue = new ComboBox();
-		List<Company> CounterpartyValueList = companyService.findActiveAll();
+		List<Company> CounterpartyValueList = companyService.findActiveExcludeChinese();
 		BeanItemContainer<Company> CounterpartyValueContainer = new BeanItemContainer<Company>(Company.class);
 		CounterpartyValueContainer.addAll(CounterpartyValueList);
 		CounterpartyValue.setContainerDataSource(CounterpartyValueContainer);
@@ -1363,15 +1370,29 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 
 		// 选择文件模版
 		BeanItemContainer<FileTemplate> fileTemplateContainer = new BeanItemContainer<>(FileTemplate.class);
-
+		
+		// 初始化合同模版
+		List<FileTemplate> templateList = new ArrayList<>();
+		
 		List<FileTemplate> fileTemplateList = fileTemplateService.findAll();
-		fileTemplateContainer.addAll(fileTemplateList);
+		for (FileTemplate template : fileTemplateList) {
+			if (template.getPath().startsWith("Cert")) {
+				FileTemplate orginal = new FileTemplate();
+				templateList.add(orginal);
 
-		for (FileTemplate tmp : fileTemplateList) {
-			if (tmp.getPath().startsWith("Contract")) {
-				fileTemplateContainer.removeItem(tmp);
-			}
+				orginal.setId(template.getId());
+				orginal.setName(WaterRemarkContract.OrginalWaterRemark + " " + template.getName());
+				orginal.setPath(template.getPath());
+
+				FileTemplate copy = new FileTemplate();
+				templateList.add(copy);
+
+				copy.setId(template.getId() + 10000);
+				copy.setName(WaterRemarkContract.CopyWaterRemark + " " + template.getName());
+				copy.setPath(template.getPath());}
 		}
+		
+		fileTemplateContainer.addAll(templateList);
 
 		fileTemplateComboBox = new ComboBox();
 		fileTemplateLayout.addComponent(fileTemplateComboBox);
@@ -1438,6 +1459,12 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 					deleteFile(contractEventFile, blEventFileList, blEventFileContainer, table);
 				});
 				operationLayout.addComponents(downloadButton, deleteBtn);
+				
+				Button filePreviewBtn = new Button(FontAwesome.ENVELOPE_O);
+				operationLayout.addComponent(filePreviewBtn);
+				filePreviewBtn.addClickListener((e) -> {
+					UI.getCurrent().addWindow(context.getBean(FilePreviewWindow.class, contractEventFile));
+				});
 				return operationLayout;
 			}
 		});
@@ -2533,6 +2560,12 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 					deleteFile(contractEventFile, contractEventFileList, contractEventFileContainer, upLoadTable);
 				});
 				operationLayout.addComponents(downloadButton, deleteBtn);
+				
+				Button filePreviewBtn = new Button(FontAwesome.ENVELOPE_O);
+				operationLayout.addComponent(filePreviewBtn);
+				filePreviewBtn.addClickListener((e) -> {
+					UI.getCurrent().addWindow(context.getBean(FilePreviewWindow.class, contractEventFile));
+				});
 				return operationLayout;
 			}
 		});

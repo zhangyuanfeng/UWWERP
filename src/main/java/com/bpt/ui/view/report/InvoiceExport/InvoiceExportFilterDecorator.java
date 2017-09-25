@@ -1,4 +1,4 @@
-package com.bpt.ui.view.report.InvoiceImport;
+package com.bpt.ui.view.report.InvoiceExport;
  
 import java.io.Serializable;
 import java.text.DateFormat;

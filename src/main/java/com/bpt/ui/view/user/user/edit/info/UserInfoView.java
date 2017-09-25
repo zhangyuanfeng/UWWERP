@@ -7,6 +7,7 @@ import org.springframework.context.ApplicationContext;
 
 import com.bpt.entity.User;
 import com.bpt.entity.UserMemeber;
+import com.bpt.entity.UserMenuAccess;
 import com.bpt.ui.component.ConfirmButton;
 import com.bpt.ui.view.BaseView;
 import com.bpt.ui.view.user.user.edit.EditUserViewImpl;
@@ -16,6 +17,7 @@ import com.bpt.ui.view.user.user.team.AfterSelectTeam;
 import com.bpt.ui.view.user.user.team.EditUserMemeberWindow;
 import com.bpt.ui.view.user.user.team.SelectTreamWindow;
 import com.bpt.util.ERPPanel;
+import com.bpt.util.StringUtils;
 import com.constant.StringConstants;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.navigator.ViewChangeListener.ViewChangeEvent;
@@ -58,9 +60,11 @@ public class UserInfoView extends CustomComponent implements BaseView {
 	// 2017-02-17 BE-44
 	private Table teamsTable;
 	private BeanItemContainer<UserMemeber> teamsContainer;
+	private Table menusTable;
+	private BeanItemContainer<UserMenuAccess> menusContainer;
 
 	private EditUserMemeberWindow editUserMemeberWindow;
-
+	
 	public UserInfoView(@Autowired ApplicationContext context) {
 		this.context = context;
 		presenter = context.getBean(UserInfoViewPresenter.class, this);
@@ -73,7 +77,7 @@ public class UserInfoView extends CustomComponent implements BaseView {
 
 		// 主布局
 		VerticalLayout mainLayout = new VerticalLayout();
-		mainLayout.addStyleName("erp-box-block erp-componentAutoHeight");
+		mainLayout.addStyleName("erp-box-block erp-gridLayout v-scrollable erp-componentAutoHeight");
 		mainLayout.setSizeFull();
 		mainLayout.setSpacing(true);
 		setCompositionRoot(mainLayout);
@@ -86,7 +90,11 @@ public class UserInfoView extends CustomComponent implements BaseView {
 		ERPPanel teamsInfoLayout = buildTeamsInfo();
 		teamsInfoLayout.setSpacing(true);
 		mainLayout.addComponent(teamsInfoLayout);
-
+		
+		// 菜单信息
+		ERPPanel functionMenuLayout = buildFunctionMenu();
+		functionMenuLayout.setSpacing(true);
+		mainLayout.addComponent(functionMenuLayout);
 	}
 
 	// 基本信息
@@ -293,9 +301,91 @@ public class UserInfoView extends CustomComponent implements BaseView {
 		presenter.deleteUserMemeber(elementData);
 		presenter.initUserMemeberList();
 	}
+	
+	// 菜单信息
+	public ERPPanel buildFunctionMenu() {
+		ERPPanel panel = new ERPPanel();
+		panel.setHeader(StringConstants.USER_MENU);
+		panel.setPanelHeight("450");
 
+		// 表格
+		menusTable = new Table();
+		menusTable.addStyleName("erp-table erp-table-striped");
+		menusTable.setWidth("100%");
+		panel.addBodyContent(menusTable);
+
+		menusContainer = new BeanItemContainer<UserMenuAccess>(UserMenuAccess.class);
+		menusTable.setContainerDataSource(menusContainer);
+
+		menusTable.setColumnHeader("function", "Function Menu");
+		menusTable.setColumnHeader("accessFlag", "Allow Access");
+		menusTable.setColumnHeader("action", StringConstants.ACTION);
+		menusTable.setPageLength(3);
+
+		menusTable.addGeneratedColumn("function", new ColumnGenerator() {
+			@Override
+			public Object generateCell(final Table source, final Object itemId, Object columnId) {
+				UserMenuAccess elementData = (UserMenuAccess) itemId;
+				if (elementData.getFunction() == null)
+					return new Label("");
+				return new Label(StringUtils.ObjectToString(elementData.getFunction().getMenuViewName()));
+			}
+		});
+
+		menusTable.addGeneratedColumn("accessFlag", new ColumnGenerator() {
+			@Override
+			public Object generateCell(final Table source, final Object itemId, Object columnId) {
+				UserMenuAccess elementData = (UserMenuAccess) itemId;
+				if (elementData.getAccessFlag() == null || elementData.getAccessFlag().intValue() == 0)
+					return new Label("N");
+				return new Label("Y");
+			}
+		});
+
+		menusTable.addGeneratedColumn("action", new ColumnGenerator() {
+			@Override
+			public Object generateCell(final Table source, final Object itemId, Object columnId) {
+				UserMenuAccess elementData = (UserMenuAccess) itemId;
+
+				HorizontalLayout operationLayout = new HorizontalLayout();
+				
+				String caption = "Turn off";
+				if (elementData.getAccessFlag() == null || elementData.getAccessFlag().intValue() == 0)
+					caption = "Open";
+				
+				String confirmInfo = "Turn off access.";
+				if (elementData.getAccessFlag() == null || elementData.getAccessFlag().intValue() == 0)
+					confirmInfo = "Open access.";
+				
+				// 删除所属的Team
+				ConfirmButton deleteButton = new ConfirmButton(caption, confirmInfo);
+				operationLayout.addComponents(deleteButton);
+				deleteButton.setStyleName("link");
+				deleteButton.addClickListener(e -> {
+					if (elementData.getAccessFlag() == null || elementData.getAccessFlag().intValue() == 0)
+						elementData.setAccessFlag(1);
+					else
+						elementData.setAccessFlag(0);
+					
+					updateUserMenuAccess(elementData);
+				});
+
+				return operationLayout;
+			}
+		});
+
+		menusTable.setVisibleColumns("function", "accessFlag", "action");
+
+		return panel;
+	}
+	
+	public void updateUserMenuAccess(UserMenuAccess elementData) {
+		presenter.updateUserMenuAccess(elementData);
+		presenter.initUserMenuList();
+	}
+	
 	// 用于显示客户基本信息
-	public void initUserInfo(User user, List<UserMemeber> userMemebers) {
+	public void initUserInfo(User user, List<UserMemeber> userMemebers, List<UserMenuAccess> userMenuist) {
 		if (user.getUserid() != null)
 			userid.setValue(user.getUserid());
 
@@ -321,6 +411,11 @@ public class UserInfoView extends CustomComponent implements BaseView {
 		teamsContainer.addAll(userMemebers);
 
 		teamsTable.setPageLength(teamsTable.getItemIds().size());
+		
+		menusContainer.removeAllItems();
+		menusContainer.addAll(userMenuist);
+		
+		menusTable.setPageLength(menusContainer.getItemIds().size());
 	}
 
 	public void setUserMemeberList(List<UserMemeber> userMemeberList) {
@@ -328,6 +423,13 @@ public class UserInfoView extends CustomComponent implements BaseView {
 		teamsContainer.addAll(userMemeberList);
 
 		teamsTable.setPageLength(teamsTable.getItemIds().size());
+	}
+	
+	public void setUserMenuList(List<UserMenuAccess> userMenuList) {
+		menusContainer.removeAllItems();
+		menusContainer.addAll(userMenuList);
+		
+		menusTable.setPageLength(menusContainer.getItemIds().size());
 	}
 
 	private void initEvent() {

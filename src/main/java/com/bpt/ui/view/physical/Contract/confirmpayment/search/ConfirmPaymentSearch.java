@@ -131,7 +131,6 @@ public class ConfirmPaymentSearch extends CustomComponent {
 		});
 
 		ErpFilterGenerator erpFilterGenerator = new ErpFilterGenerator();
-		erpFilterGenerator.setSelectFilterColumns("paymentRef", "resourceRef");
 		table.setFilterGenerator(erpFilterGenerator);
 		
 		container = new BeanItemContainer<>(ConfirmPaymentResponse.class);

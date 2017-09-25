@@ -9,6 +9,7 @@ import java.util.Date;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.Vector;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -17,6 +18,7 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 
 import com.bpt.entity.Contract;
+import com.bpt.entity.ContractCost;
 import com.bpt.entity.ContractInvoice;
 import com.bpt.entity.ContractInvoiceDetail;
 import com.bpt.entity.Contractresource;
@@ -241,6 +243,26 @@ public class ContractInvoiceService {
 		return jdbcTemplate.queryForObject(sql, Integer.class);
 	}
 	
+	public boolean existsByInvoiceRef(ContractInvoice contractInvoice) {
+		if (contractInvoice == null || StringUtils.isTrimEmpty(contractInvoice.getInvoiceRef()))
+			return false;
+		
+		String invoiceRef = contractInvoice.getInvoiceRef().trim().toLowerCase();
+		
+		String sql = "select count(ci.id) "
+				+ "from contract_invoice ci "
+				+" where lower(ci.invoice_ref) = '" +invoiceRef+ "' ";
+
+		// 添加搜索条件
+		if (contractInvoice.getId() != null) 
+			sql += "and ci.id !=" + contractInvoice.getId() + " ";
+		
+		logger.debug("SQL:"+sql);
+		int count = jdbcTemplate.queryForObject(sql, Integer.class);
+		
+		return count > 0;
+	}
+	
 	public Boolean isLcInovice(ContractInvoice contractInvoice){
 		Boolean flag = false;
 		List<ContractInvoiceDetail> costDetailList = contractInvoiceDetailRepository.findByContractInvoice(contractInvoice);
@@ -269,9 +291,17 @@ public class ContractInvoiceService {
 			
 			List<ContractInvoice> invoiceList = contractInvoiceDetailRepository.findByContractAndNotStatus(contract.getContractId(),statusIds);
 			
+			List<Item> statusList = new Vector();
 			Item issued = new Item();
 			issued.setId(ItemConstants.ITEM_Bank_Issued);
-			List<Letterofcredit> lcs = lcResourceRepository.findIssuedLCByContractOrderByRequestDate(contract, issued);
+			statusList.add(issued);
+			Item amend = new Item();
+			amend.setId(ItemConstants.ITEM_LC_AMEND);
+			Item amendSubmit = new Item();
+			amendSubmit.setId(ItemConstants.ITEM_LC_AMEND_SUBMIT);
+			statusList.add(amend);
+			statusList.add(amendSubmit);
+			List<Letterofcredit> lcs = lcResourceRepository.findIssuedLCByContractOrderByRequestDate(contract, statusList);
 			BigDecimal lcAmount = new BigDecimal("0");
 			for(Letterofcredit lc:lcs){
 				lcAmount = lcAmount.add(lc.getLcAmount().multiply(lc.getPositiveTolerance().add(new BigDecimal(100)).divide(new BigDecimal(100),2,BigDecimal.ROUND_HALF_UP)));
@@ -294,5 +324,4 @@ public class ContractInvoiceService {
 		
 		return bal;
 	}
-	
 }

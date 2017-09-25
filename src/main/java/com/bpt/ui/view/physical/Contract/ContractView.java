@@ -177,7 +177,9 @@ public class ContractView extends ExtendedBaseView{
 
 		filterTable.setFilterDecorator(new PaymentDecorator());
 		ContractFilterGenerator contractFilterGenerator = new ContractFilterGenerator();
-		//contractFilterGenerator.setSelectFilterColumns("contractRef", "contractResourceRef");
+
+		contractFilterGenerator.setSelectFilterColumns("commodity","commodityNameCn");
+
 		filterTable.setFilterGenerator(contractFilterGenerator);
 		
 		container = new BeanItemContainer<ContractRespond>(ContractRespond.class);
