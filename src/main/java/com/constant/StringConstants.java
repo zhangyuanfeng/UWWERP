@@ -1603,4 +1603,7 @@ public class StringConstants {
 	public static final String SEND_TIME = "Send Time";
 	public static final String SEND_USER = "Send User";
 	public static final String REF = "REF";
+	
+	public static final String SETTLEMENT_STATUS = "Settlement Status";
+
 }
