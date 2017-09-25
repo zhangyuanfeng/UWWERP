@@ -3,13 +3,11 @@ package com.bpt.ui.view.physical.Contract;
 import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.List;
-
 import org.activiti.engine.HistoryService;
 import org.activiti.engine.history.HistoricProcessInstance;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 import org.tepi.filtertable.paged.PagedFilterControlConfig;
-
 import com.bpt.entity.Contract;
 import com.bpt.entity.ContractResourcePrice;
 import com.bpt.entity.ContractStatus;
@@ -140,12 +138,13 @@ public class ContractView extends ExtendedBaseView{
 	}
 
 	public void initEvent() {
+		// 搜索按钮点击事件
 		searchBtn.addClickListener(e -> {
 			SearchContractWindow window = context.getBean(SearchContractWindow.class);
 			window.initData(contractRespond);
 			UI.getCurrent().addWindow(window);
 		});
-
+		// 新增合同按妞点击事件
 		addContractBtn.addClickListener((e) -> {
 			UI.getCurrent().getNavigator().navigateTo(ContractDetailAddView.CONTRACT_ADD);
 		});
@@ -181,7 +180,7 @@ public class ContractView extends ExtendedBaseView{
 		contractFilterGenerator.setSelectFilterColumns("commodity","commodityNameCn");
 
 		filterTable.setFilterGenerator(contractFilterGenerator);
-		
+
 		container = new BeanItemContainer<ContractRespond>(ContractRespond.class);
 		filterTable.setContainerDataSource(container);
 
@@ -264,7 +263,7 @@ public class ContractView extends ExtendedBaseView{
 					return new Label(sdf.format(contractRespond.getUpdateDate()));
 			}
 		});
-		
+
 		filterTable.addGeneratedColumn("laycan", new ColumnGenerator() {
 
 			@Override
@@ -504,7 +503,7 @@ public class ContractView extends ExtendedBaseView{
 				contractResource.setContract(newContract);
 				contractResource.setCommodity(cr.getCommodity());
 				contractResource
-						.setResourceRef(contractresourceService.findResourceRef(newContract, cr.getCommodity()));
+				.setResourceRef(contractresourceService.findResourceRef(newContract, cr.getCommodity()));
 				contractResource.setQuantity(cr.getQuantity());
 				if (cr.getPriceUint() != null) {
 					contractResource.setPriceUint(cr.getPriceUint());
@@ -696,7 +695,7 @@ public class ContractView extends ExtendedBaseView{
 		searchBtn.setIcon(FontAwesome.SEARCH);
 		searchBtn.addStyleName("erp-btn erp-primary erp-pull-right");
 		mainLayout.addComponent(searchBtn);
-		
+
 		Button refreshBtn = new Button(StringConstants.Refresh);
 		refreshBtn.setIcon(FontAwesome.REFRESH);
 		refreshBtn.addStyleName("erp-btn erp-primary erp-pull-right");

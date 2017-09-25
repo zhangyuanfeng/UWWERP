@@ -37,7 +37,7 @@ public class ContractRequest {
 				+ "  LEFT JOIN contractresource cont on cont.id=r.counterparty_resource  GROUP BY r.contract_id"
 				+ " )as rr on  rr.contract_id = c.id" + "  LEFT JOIN ("
 				+ " select r.contract_id, group_concat(m.`name` separator '/') as commodityName , group_concat(m.cn_name SEPARATOR '/') AS commodityNameCn,  SUM(quantity) as quantity,group_concat(r.price_short_form separator '/') as priceShortForm, cu.name"
-				+ " ,group_concat(CONCAT(DATE_FORMAT(r.laycan_start_date,'%m%d'),'-',DATE_FORMAT(laycan_end_date,'%m%d') ) separator '/') as laycan"
+				+ " ,group_concat(CONCAT(DATE_FORMAT(r.laycan_start_date,'%m%d'),'-',DATE_FORMAT(r.laycan_end_date,'%m%d') ) separator '/') as laycan"
 				+ " from contractresource as r LEFT JOIN commodity m on m.id= r.commodity_id"
 				+ " left join country cu on cu.id= m.country_id "
 				+ " GROUP BY r.contract_id )as cr on  cr.contract_id = c.id ";
@@ -52,19 +52,21 @@ public class ContractRequest {
 
 		// 查装期from（有的合同没有资源，需要限制合同为有资源的合同）
 		if (contractRespond.getLaycanFromDate() != null) {
-			sqql = " and c.id in (SELECT r.contract_id FROM contractresource as r" + " where r.laycan_end_date>='"
+			sqql = " and c.id in (SELECT r.contract_id FROM contractresource as r" + " where r.laycan_start_date>='"
 					+ sdf.format(contractRespond.getLaycanFromDate()) + "'" + " GROUP BY r.contract_id ) ";
 			sql = sql + sqql;
 		}
 		// 查装期to
 		if (contractRespond.getLaycanToDate() != null) {
-			if (sqql.equals("")) {
-				sql = sql + " and c.id in (SELECT r.contract_id FROM contractresource as r"
-						+ " where r.laycan_start_date<='" + sdf.format(contractRespond.getLaycanToDate()) + "'"
-						+ " GROUP BY r.contract_id ) ";
-			}
+			sql = sql + " and c.id in (SELECT r.contract_id FROM contractresource as r"+ " where r.laycan_end_date<='" 
+					+ sdf.format(contractRespond.getLaycanToDate()) + "'" + " GROUP BY r.contract_id ) ";
 		}
-
+		// 按月份查询
+		if(contractRespond.getLaycanMonth() !=null){
+			SimpleDateFormat sdfMonth = new SimpleDateFormat("yyMM");
+			String date = sdfMonth.format(contractRespond.getLaycanMonth());
+			sql = sql +" and SUBSTRING(rr.resourceRef FROM 2 FOR 4) ='" + date + "'";
+		}
 		if (contractRespond.getStatusName() != null) {
 			sql = sql + " and cs.status_name='" + contractRespond.getStatusName() + "'";
 		}

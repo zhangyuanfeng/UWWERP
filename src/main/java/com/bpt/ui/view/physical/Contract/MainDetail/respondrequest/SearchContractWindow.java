@@ -1,31 +1,26 @@
 package com.bpt.ui.view.physical.Contract.MainDetail.respondrequest;
 
 import java.util.List;
-
 import javax.annotation.PostConstruct;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
-
 import com.bpt.entity.Company;
 import com.bpt.entity.CompanyTeam;
-import com.bpt.entity.ContractStatus;
 import com.bpt.entity.Country;
 import com.bpt.entity.Item;
 import com.bpt.entity.ItemGroup;
 import com.bpt.entity.User;
 import com.bpt.service.CompanyService;
 import com.bpt.service.CompanyTeamService;
-import com.bpt.service.ContractStatusService;
 import com.bpt.service.CountryService;
 import com.bpt.service.ItemService;
 import com.bpt.service.UserService;
 import com.bpt.ui.view.physical.Contract.ContractView;
-import com.bpt.ui.view.physical.intention.IntentionView;
-import com.bpt.ui.view.physical.intention.queryrespond.OfferRespond;
 import com.constant.ItemConstants;
 import com.constant.StringConstants;
 import com.vaadin.data.util.BeanItemContainer;
+import com.vaadin.shared.ui.datefield.Resolution;
 import com.vaadin.ui.Alignment;
 import com.vaadin.ui.Button;
 import com.vaadin.ui.ComboBox;
@@ -59,6 +54,7 @@ public class SearchContractWindow extends Window {
 	private DateField endLaycanValue;
 	private DateField startOfferDateValue;
 	private DateField endOfferDateValue;
+	private DateField monthDateField;
 
 	private Button ensurebtn;
 	private BeanItemContainer<User> userContainer;
@@ -106,7 +102,7 @@ public class SearchContractWindow extends Window {
 		ensurebtn = new Button(StringConstants.SUBMIT);
 		ensurebtn.addStyleName("erp-btn erp-primary");
 		mainLayout.addComponent(ensurebtn);
-		mainLayout.setComponentAlignment(ensurebtn, Alignment.MIDDLE_CENTER);
+		mainLayout.setComponentAlignment(ensurebtn, Alignment.BOTTOM_CENTER);
 
 	}
 
@@ -162,18 +158,18 @@ public class SearchContractWindow extends Window {
 				contractRespond.setTeamName(companyTeam.getName());
 			} else
 				contractRespond.setTeamName(null);
-			
+
 			// 合同角色
 			if (contractRoleValue.getValue() != null) {
 				Item item = (Item) contractRoleValue.getValue();
 				contractRespond.setRoleName(item.getName());
 			} else
 
-			// 装期时间from
-			if (startLaycanValue.getValue() != null)
-				contractRespond.setLaycanFromDate(startLaycanValue.getValue());
-			else
-				contractRespond.setLaycanFromDate(null);
+				// 装期时间from
+				if (startLaycanValue.getValue() != null)
+					contractRespond.setLaycanFromDate(startLaycanValue.getValue());
+				else
+					contractRespond.setLaycanFromDate(null);
 			// 装期时间to
 			if (endLaycanValue.getValue() != null)
 				contractRespond.setLaycanToDate(endLaycanValue.getValue());
@@ -189,6 +185,10 @@ public class SearchContractWindow extends Window {
 				contractRespond.setCreateToDate(createToDateValue.getValue());
 			else
 				contractRespond.setCreateToDate(null);
+			if(monthDateField.getValue() !=null)
+				contractRespond.setLaycanMonth(monthDateField.getValue());
+			else
+				contractRespond.setLaycanMonth(null);
 			sureAfter();
 		});
 
@@ -249,6 +249,9 @@ public class SearchContractWindow extends Window {
 		if (contractRespond.getLaycanToDate() != null) {
 			endLaycanValue.setValue(contractRespond.getLaycanToDate());
 		}
+		if (contractRespond.getLaycanMonth() != null) {
+			monthDateField.setValue(contractRespond.getLaycanMonth());
+		}
 		// 部门
 		if (contractRespond.getTeamName() != null) {
 			CompanyTeam companyTeam = companyTeamService.findByTeamName(contractRespond.getTeamName());
@@ -269,7 +272,7 @@ public class SearchContractWindow extends Window {
 	}
 
 	public GridLayout buildGrid() {
-		GridLayout grid = new GridLayout(4, 7);
+		GridLayout grid = new GridLayout(4, 8);
 		grid.setWidth("100%");
 		grid.addStyleName("erp-form");
 		grid.setSpacing(true);
@@ -427,6 +430,15 @@ public class SearchContractWindow extends Window {
 		endLaycanValue.addStyleName("erp-form-control");
 		laycanLayout.addComponent(endLaycanValue);
 		grid.addComponent(laycanLayout, 1, 6, 3, 6);
+
+		// 日期月份筛选
+		Label monthLab = new Label("month");
+		monthDateField = new DateField();
+		monthDateField.setWidth("185px");
+		monthDateField.setResolution(Resolution.MONTH);
+		grid.addComponent(monthLab,0, 7);
+		grid.addComponent(monthDateField, 1, 7, 3, 7);
+
 		return grid;
 	}
 
