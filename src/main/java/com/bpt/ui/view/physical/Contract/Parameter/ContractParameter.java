@@ -398,14 +398,15 @@ public class ContractParameter extends CustomComponent {
 					if ((resourceComponent.getPriceComponent().getId() != ItemConstants.PRICE_INDEX_WMT
 							&& resourceComponent.getPriceComponent().getId() != ItemConstants.PRICE_INDEX_DMT)) {
 						btnLayout.addComponent(addBtn);
-					}
-				}
-				addBtn.addClickListener(e -> {
-					BrowseResourceComponentPenaltyWindow window = context
-							.getBean(BrowseResourceComponentPenaltyWindow.class);
-					window.initData(resourceComponent);
-					UI.getCurrent().addWindow(window);
-				});
+						
+						addBtn.addClickListener(e -> {
+							BrowseResourceComponentPenaltyWindow window = context
+									.getBean(BrowseResourceComponentPenaltyWindow.class);
+							window.initData(resourceComponent);
+							UI.getCurrent().addWindow(window);
+						});
+					}					
+				}				
 
 				return btnLayout;
 			}

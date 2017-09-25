@@ -60,14 +60,14 @@ public class BrowseResourceComponentPenaltyWindow extends Window {
 
 		// 主布局
 		VerticalLayout mainlayout = new VerticalLayout();
-		mainlayout.setWidth("560px");
+		mainlayout.setWidth("600px");
 		mainlayout.setMargin(true);
 		mainlayout.setSpacing(true);
 		panel.setContent(mainlayout);
 
 		// 显示parametername
 		HorizontalLayout labelLayout = new HorizontalLayout();
-		Label parameterNameLabel = new Label(StringConstants.PARAMETER_NAME + ":");
+		Label parameterNameLabel = new Label(StringConstants.PARAMETER_NAME + ": ");
 		parameterNameValue = new Label();
 		labelLayout.addComponents(parameterNameLabel, parameterNameValue);
 		mainlayout.addComponent(labelLayout);
