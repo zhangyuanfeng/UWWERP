@@ -6,12 +6,10 @@ import java.util.List;
 import java.util.StringTokenizer;
 import java.util.Vector;
 import java.util.regex.Pattern;
-
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 import org.springframework.stereotype.Component;
 import org.springframework.util.ObjectUtils;
-
 import com.bpt.entity.ContractCost;
 import com.bpt.entity.ContractCostDetail;
 import com.bpt.entity.ContractCostPriceDetail;
@@ -30,13 +28,11 @@ import com.bpt.service.PriceIndexService;
 import com.bpt.service.ResourceComponentService;
 import com.bpt.ui.view.physical.Contract.PriceCenter.ViewPriceComponentDetailWindow;
 import com.bpt.util.FormatUtil;
-import com.bpt.util.NumberUtils;
 import com.bpt.util.StringUtils;
 import com.constant.ItemConstants;
 import com.constant.StringConstants;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.spring.annotation.UIScope;
-import com.vaadin.ui.Alignment;
 import com.vaadin.ui.Button;
 import com.vaadin.ui.CustomComponent;
 import com.vaadin.ui.GridLayout;
@@ -68,13 +64,11 @@ public class CostConfirmComponent extends CustomComponent {
 	private Label quantityDryLabel;
 	private Label createUserLabel;
 	private Label updateUserLabel;
-
 	private String QuantityPeriod;
 	private Label QuantityPeriodLabel;
-
 	private String ParameterPeriod;
 	private Label ParameterPeriodLabel;
-
+		
 	private Table pricetable;
 	private BeanItemContainer<ContractCostDetail> container;
 	private Table changedValueTable = new Table();

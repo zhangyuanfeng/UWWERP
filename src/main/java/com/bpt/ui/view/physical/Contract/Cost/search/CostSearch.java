@@ -209,11 +209,10 @@ public class CostSearch extends CustomComponent {
 						ComodityCostWindows browseContractCostWindow = context.getBean(ComodityCostWindows.class);
 						browseContractCostWindow.initData(contractCost);
 						UI.getCurrent().addWindow(browseContractCostWindow);
-					} else if (contractCost.getCostType().getItemGroup()
-							.getId() == ItemConstants.GROUP_OTHER_COST_TYPE) {
-						BrowseContractCostWindow browseContractCostWindow = context
-								.getBean(BrowseContractCostWindow.class);
+					} else if (contractCost.getCostType().getItemGroup().getId() == ItemConstants.GROUP_OTHER_COST_TYPE) {
+						BrowseContractCostWindow browseContractCostWindow = context.getBean(BrowseContractCostWindow.class);
 						browseContractCostWindow.initBrowseData(contractCost);
+						browseContractCostWindow.setWidth("1000px");
 						UI.getCurrent().addWindow(browseContractCostWindow);
 					}
 				});
