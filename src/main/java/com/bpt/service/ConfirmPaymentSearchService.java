@@ -26,7 +26,7 @@ public class ConfirmPaymentSearchService {
 					+ "it.`name` AS paymentTerm,cpi.invoiceType AS invoiceType,cp.amount,ic.`name` AS currency,"
 					+ "ir.`name` AS paymentRole,bcp.company_code AS bank,ba.account_no AS accountNo,"
 					+ "rr.resourceRef AS resourceRef,cp.payment_date AS paymentDate,cp.create_time AS creatDate,"
-					+ "CONCAT(us.lastname, us.firstname) AS creatBy, cp.payment_party as paymentParty "
+					+ "CONCAT(us.lastname, us.firstname) AS creatBy, cp.payment_party as paymentParty ,ct.contract_id AS contractNo"
 					+ " FROM contract_payment cp"
 					+ " LEFT JOIN ("
 					+ "SELECT cpm.payment_id,GROUP_CONCAT(ci.invoice_ref SEPARATOR '/') AS invoiceRef,"
@@ -83,7 +83,6 @@ public class ConfirmPaymentSearchService {
 					+ confirmPaymentRequest.getCreatBy().getFirstname() + "%'";
 		
 		sql += " order By cp.update_time desc";
-		
 		return jdbcTemplate.query(sql, rowMappernew);
 	}
 
