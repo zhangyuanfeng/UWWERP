@@ -6,7 +6,7 @@ public class StringConstants {
 
 	public static final String BL_POOL = "BL Pool";
 	public static final String BL_STATUS = "BL Status";
-	
+
 	public static final String SUBJECT = "Subject";
 	public static final String CONTENT = "Content";
 	public static final String SERVER = "Server";
@@ -276,9 +276,11 @@ public class StringConstants {
 	public static final String DETAIL_CAN_NOT_BE_NULL = "Detail can not be null";
 	public static final String GREATERTHAN_OR_LESSTHAN_CAN_NOT_BE_NULL_AT_LEAST = "GreaterThan or lessThan can not be null at least";
 	public static final String GREATERTHAN_VALUE_CAN_NOT_BE_GIGGER_THAN_LESSTHAN_VALUE = "GreaterThan Value can not be bigger than LessThan Value";
+	public static final String ADJUST_UNIT_CAN_NOT_BE_NULL = "Adjust Unit can not be null.";
+	public static final String ADJUST_FACTOR_CAN_NOT_BE_NULL = "Adjust Factor can not be null.";
 	public static final String ADJUST_UNIT = "Adjust Unit";
 	public static final String ADJUST_FACTOR = "Adjust Factor";
-	
+
 	// notice of arrival
 	public static final String LAST_PAYMENT_DATE = "Last Payment Date";
 	public static final String LAST_PAYMENT_DATE_CAN_NOT_BE_NULL = "Last Payment Date can not be null";
@@ -1595,7 +1597,7 @@ public class StringConstants {
 
 	public static final String SOLDED = "Sold";
 	public static final String Refresh = "Refresh";
-	
+
 	public static final String Old_Resource_Invoice = "Old Resource Invoice";
 	public static final String Contract_No = "Contract No.";
 	public static final String Vessel_Name = "Vessel Name";

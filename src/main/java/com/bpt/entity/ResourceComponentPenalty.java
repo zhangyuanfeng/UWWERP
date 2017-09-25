@@ -47,14 +47,15 @@ public class ResourceComponentPenalty {
 	/**
 	 * 超额重量单位
 	 */
-	@Column(name = "adjust_factor_unit")
-	private BigDecimal adjustFactorUnit;
+	@ManyToOne
+	@JoinColumn(name = "adjust_factor_unit")
+	private Item adjustFactorUnit;
 
 	@Column(name = "greater_include")
-	private BigDecimal greaterInclude;
+	private Boolean greaterInclude;
 
 	@Column(name = "less_include")
-	private BigDecimal lessInclude;
+	private Boolean lessInclude;
 
 	public Integer getId() {
 		return id;
@@ -112,27 +113,27 @@ public class ResourceComponentPenalty {
 		this.adjustFactorPrice = adjustFactorPrice;
 	}
 
-	public BigDecimal getAdjustFactorUnit() {
+	public Item getAdjustFactorUnit() {
 		return adjustFactorUnit;
 	}
 
-	public void setAdjustFactorUnit(BigDecimal adjustFactorUnit) {
+	public void setAdjustFactorUnit(Item adjustFactorUnit) {
 		this.adjustFactorUnit = adjustFactorUnit;
 	}
 
-	public BigDecimal getGreaterInclude() {
+	public Boolean getGreaterInclude() {
 		return greaterInclude;
 	}
 
-	public void setGreaterInclude(BigDecimal greaterInclude) {
+	public void setGreaterInclude(Boolean greaterInclude) {
 		this.greaterInclude = greaterInclude;
 	}
 
-	public BigDecimal getLessInclude() {
+	public Boolean getLessInclude() {
 		return lessInclude;
 	}
 
-	public void setLessInclude(BigDecimal lessInclude) {
+	public void setLessInclude(Boolean lessInclude) {
 		this.lessInclude = lessInclude;
 	}
 
