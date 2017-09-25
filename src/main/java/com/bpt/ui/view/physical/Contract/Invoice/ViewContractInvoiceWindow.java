@@ -401,6 +401,17 @@ public class ViewContractInvoiceWindow extends Window {
 
 		fileTable.setWidth("100%");
 
+		fileTable.addGeneratedColumn("upLoadUser", new ColumnGenerator() {
+			@Override
+			public Object generateCell(Table source, Object itemId, Object columnId) {
+				ContractEventFile contractEventFile = (ContractEventFile) itemId;
+				if (contractEventFile.getUpLoadUser() == null)
+					return null;
+				else
+					return new Label(contractEventFile.getUpLoadUser().getUserid());
+			}
+		});
+		
 		fileTable.addGeneratedColumn("eventName", new ColumnGenerator() {
 			@Override
 			public Object generateCell(Table source, Object itemId, Object columnId) {

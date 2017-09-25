@@ -1,6 +1,6 @@
 SELECT
 	contractall.contract_id AS 'Crt_No.',
-	cr_ref.resource_ref AS 'Res_No.',
+	contractresource.resource_ref AS 'Res_No.',
 	contractall.counterparty_name AS 'Crt_Party',
 	CASE
 WHEN pro.Invoice_Party IS NOT NULL THEN

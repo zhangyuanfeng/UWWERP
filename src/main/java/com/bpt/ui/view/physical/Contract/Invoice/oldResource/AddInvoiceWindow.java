@@ -942,7 +942,7 @@ public class AddInvoiceWindow extends Window {
 			
 			resource.setCommodity((Commodity) commodityValue.getValue());
 			resource.setIncoterms((Item) incotermsValue.getValue());
-			
+			resource.setQuantity(new BigDecimal("0"));
 			resource = contractresourceService.save(resource);
 		}
 		
