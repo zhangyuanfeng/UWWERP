@@ -111,8 +111,7 @@ public class DerivativeActionView extends CustomComponent implements BaseView {
 			Item directory = ItemEnum.getInstance().STOCK_FOLDER.getItem();
 			String path = directory.getDescription();
 			try {
-				//ScheduleServoce.derivativeStockBalance();
-				ScheduleServoce.resouceCheck();
+				ScheduleServoce.ReadSwapLocalData();
 			} catch (Exception e1) {
 				// TODO Auto-generated catch block
 				e1.printStackTrace();
