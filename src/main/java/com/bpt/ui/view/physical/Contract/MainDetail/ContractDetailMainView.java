@@ -1351,6 +1351,20 @@ public class ContractDetailMainView extends CustomComponent {
 			CounterpartyValue.setValue(contract.getCounterpartyId());
 		else
 			CounterpartyValue.setValue(contract.getOfferCounterparty());
+		
+		CounterpartyValue.addValueChangeListener(e -> {
+			Contract tmp = new Contract();
+			
+			if (CounterpartyValue.getValue() != null)
+				tmp.setCounterpartyId((Company) CounterpartyValue.getValue());
+			
+			if (ICounterpartyValue.getValue() != null)
+				tmp.setInvoiceCounterpartyId((Company) ICounterpartyValue.getValue());
+			
+			List<LongTermContract> longTermContractList = longTermContractService.findByContractAndConfirmStatus(tmp);
+			longTermContractContainer.removeAllItems();
+			longTermContractContainer.addAll(longTermContractList);
+		});
 
 		// LC issuer
 		Label Scounterparty;
@@ -1386,6 +1400,20 @@ public class ContractDetailMainView extends CustomComponent {
 		ICounterpartyValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
 		ICounterpartyValue.setItemCaptionPropertyId("companyCode");
 		ICounterpartyValue.setValue(contract.getInvoiceCounterpartyId());
+		
+		ICounterpartyValue.addValueChangeListener(e -> {
+			Contract tmp = new Contract();
+			
+			if (CounterpartyValue.getValue() != null)
+				tmp.setCounterpartyId((Company) CounterpartyValue.getValue());
+			
+			if (ICounterpartyValue.getValue() != null)
+				tmp.setInvoiceCounterpartyId((Company) ICounterpartyValue.getValue());
+			
+			List<LongTermContract> longTermContractList = longTermContractService.findByContractAndConfirmStatus(tmp);
+			longTermContractContainer.removeAllItems();
+			longTermContractContainer.addAll(longTermContractList);
+		});
 
 		// Regard as Counterparty
 		Label regardCounterparty = new Label(StringConstants.REGARD_AS_COUNTERPARY + ":");
@@ -1485,11 +1513,17 @@ public class ContractDetailMainView extends CustomComponent {
 			longTermContractValue.setVisible(visible);
 			longTermContractValue.setRequired(visible);
 
-			if (visible) {
-				List<LongTermContract> longTermContractList = longTermContractService.findByConfirmStatus();
-				longTermContractContainer.removeAllItems();
-				longTermContractContainer.addAll(longTermContractList);
-			}
+			Contract tmp = new Contract();
+			
+			if (CounterpartyValue.getValue() != null)
+				tmp.setCounterpartyId((Company) CounterpartyValue.getValue());
+			
+			if (ICounterpartyValue.getValue() != null)
+				tmp.setInvoiceCounterpartyId((Company) ICounterpartyValue.getValue());
+			
+			List<LongTermContract> longTermContractList = longTermContractService.findByContractAndConfirmStatus(tmp);
+			longTermContractContainer.removeAllItems();
+			longTermContractContainer.addAll(longTermContractList);
 		});
 
 		String typeValue = contract.getContractTypeId() == null ? "" : contract.getContractTypeId().getName();
