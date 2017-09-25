@@ -149,7 +149,7 @@ public class BrowseLaytimeView extends Window {
 		disportRateLabel = new Label();
 		disportRateLabel.addStyleName("erp-form-label");
 		gridLayout.addComponent(disportRateLabel, 1, 1);
-		
+
 		Label turnTime = new Label(StringConstants.Turntime);
 		turnTime.addStyleName("erp-control-label");
 		gridLayout.addComponent(turnTime, 0, 2);
@@ -165,7 +165,7 @@ public class BrowseLaytimeView extends Window {
 		demurrageLabel = new Label();
 		demurrageLabel.addStyleName("erp-form-label");
 		gridLayout.addComponent(demurrageLabel, 3, 2);
-		
+
 		Label disportStart = new Label(StringConstants.LayTime_Start);
 		disportStart.addStyleName("erp-control-label");
 		gridLayout.addComponent(disportStart, 0, 3);
@@ -173,7 +173,7 @@ public class BrowseLaytimeView extends Window {
 		disportStartLabel = new Label();
 		disportStartLabel.addStyleName("erp-form-label");
 		gridLayout.addComponent(disportStartLabel, 1, 3);
-		
+
 		Label dischargeEnd = new Label(StringConstants.LayTime_End);
 		dischargeEnd.addStyleName("erp-control-label");
 		gridLayout.addComponent(dischargeEnd, 2, 3);
@@ -181,7 +181,7 @@ public class BrowseLaytimeView extends Window {
 		disportEndLabel = new Label();
 		disportEndLabel.addStyleName("erp-form-label");
 		gridLayout.addComponent(disportEndLabel, 3, 3);
-		
+
 		return gridLayout;
 
 	}
@@ -193,14 +193,14 @@ public class BrowseLaytimeView extends Window {
 			eventTypeLabel.setValue(contractShipmentEvent.getEventId().getName());
 		if (contractShipmentEvent.getUnloadingPort() != null)
 			portValue.setValue(contractShipmentEvent.getUnloadingPort().getName());
-		 SimpleDateFormat df=new SimpleDateFormat("yyyy-MM-dd HH:mm");
-		 
-		if(contractShipmentEvent.getDischargeStart()!=null)
+		SimpleDateFormat df = new SimpleDateFormat("yyyy-MM-dd HH:mm");
+
+		if (contractShipmentEvent.getDischargeStart() != null)
 			disportStartLabel.setValue(df.format(contractShipmentEvent.getDischargeStart()));
-		
-		if(contractShipmentEvent.getDischargeEnd()!=null)
+
+		if (contractShipmentEvent.getDischargeEnd() != null)
 			disportEndLabel.setValue(df.format(contractShipmentEvent.getDischargeEnd()));
-			
+
 		// 设置船信息
 		Item vesselNomination = new Item();
 		vesselNomination.setId(ItemConstants.ITEM_VESSEL_NOMINATION);
@@ -228,7 +228,7 @@ public class BrowseLaytimeView extends Window {
 			}
 
 		}
-		
+
 		demurrageLabel.setValue(contractShipmentEvent.getContractresource().getDemurrageRate());
 		turnTimeLabel.setValue(contractShipmentEvent.getContractresource().getTurntime());
 		disportRateLabel.setValue(contractShipmentEvent.getDischargeRate().toString());
@@ -248,22 +248,21 @@ public class BrowseLaytimeView extends Window {
 		table.setColumnHeader("action", StringConstants.ACTION);
 
 		table.setWidth("100%");
-		
+
 		table.addGeneratedColumn("upLoadUser", new ColumnGenerator() {
-			
+
 			@Override
 			public Object generateCell(Table source, Object itemId, Object columnId) {
-				ContractEventFile contractEventFile = (ContractEventFile)itemId;
-				if(contractEventFile.getUpLoadUser() == null)
+				ContractEventFile contractEventFile = (ContractEventFile) itemId;
+				if (contractEventFile.getUpLoadUser() == null)
 					return null;
 				else
 					return new Label(contractEventFile.getUpLoadUser().getUserid());
 			}
 		});
-		
-		
-		table.addGeneratedColumn("action", new ColumnGenerator() { 
-			
+
+		table.addGeneratedColumn("action", new ColumnGenerator() {
+
 			@Override
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
 				ContractEventFile contractEventFile = (ContractEventFile) itemId;
@@ -278,16 +277,18 @@ public class BrowseLaytimeView extends Window {
 					fileDownloader.extend(downloadButton);
 				});
 				operationLayout.addComponents(downloadButton);
-				
-				Button filePreviewBtn = new Button(FontAwesome.ENVELOPE_O);
-				operationLayout.addComponent(filePreviewBtn);
-				filePreviewBtn.addClickListener((e) -> {
-					UI.getCurrent().addWindow(context.getBean(FilePreviewWindow.class, contractEventFile));
-				});
+
+				if (contractEventFile.getFileName().endsWith(".eml")) {
+					Button filePreviewBtn = new Button(FontAwesome.SEARCH);
+					operationLayout.addComponent(filePreviewBtn);
+					filePreviewBtn.addClickListener((e) -> {
+						UI.getCurrent().addWindow(context.getBean(FilePreviewWindow.class, contractEventFile));
+					});
+				}
 				return operationLayout;
 			}
 		});
-		table.setVisibleColumns("fileName", "fileDescription","upLoadUser","action");
+		table.setVisibleColumns("fileName", "fileDescription", "upLoadUser", "action");
 		return table;
 
 	}

@@ -98,7 +98,7 @@ public class AddCostWindow extends Window {
 	private BeanItemContainer<Item> paymentRoleContainer;
 	private BeanItemContainer<ContractEventFile> paymentEventFileContainer;
 	private BeanItemContainer<Item> costStageContainer;
-	
+
 	private ApplicationContext context;
 	private HorizontalLayout generateLayout;
 
@@ -136,11 +136,11 @@ public class AddCostWindow extends Window {
 
 	public AddCostWindow(@Autowired ApplicationContext context, CostRefresh costRefresh) {
 		super(); // Set window caption
-		
+
 		this.context = context;
-		
+
 		center();
-		
+
 		repositoryService = context.getBean(RepositoryService.class);
 
 		formService = context.getBean(FormService.class);
@@ -387,8 +387,8 @@ public class AddCostWindow extends Window {
 		amountValue = new TextField();
 		amountValue.setRequired(true);
 		amountValue.setRequiredError("Amount can not be null.");
-		amountValue.addValidator(
-				new RegexpValidator("^\\d{1,10}(.\\d{0,2})?$", "The Amount is a BigDecimal and has 1-2 decimal places."));
+		amountValue.addValidator(new RegexpValidator("^\\d{1,10}(.\\d{0,2})?$",
+				"The Amount is a BigDecimal and has 1-2 decimal places."));
 
 		amountValue.addValueChangeListener(e -> {
 			try {
@@ -543,12 +543,12 @@ public class AddCostWindow extends Window {
 		gridLayout.addComponent(paymentRoleValue, 5, 3);
 		gridLayout.addComponent(costStage, 0, 4);
 		gridLayout.addComponent(costStageValue, 1, 4);
-		
+
 		generateLayout = new HorizontalLayout();
 		generateLayout.setWidth("100%");
-		
+
 		generateLayout.setVisible(false);
-		
+
 		/**
 		 * zcx 新增Payment时的文件上传功能
 		 */
@@ -634,12 +634,13 @@ public class AddCostWindow extends Window {
 				});
 				operationLayout.addComponents(downloadButton, deleteBtn);
 
-				
-				Button filePreviewBtn = new Button(FontAwesome.ENVELOPE_O);
-				operationLayout.addComponent(filePreviewBtn);
-				filePreviewBtn.addClickListener((e) -> {
-					UI.getCurrent().addWindow(context.getBean(FilePreviewWindow.class, contractEventFile));
-				});
+				if (contractEventFile.getFileName().endsWith(".eml")) {
+					Button filePreviewBtn = new Button(FontAwesome.SEARCH);
+					operationLayout.addComponent(filePreviewBtn);
+					filePreviewBtn.addClickListener((e) -> {
+						UI.getCurrent().addWindow(context.getBean(FilePreviewWindow.class, contractEventFile));
+					});
+				}
 				return operationLayout;
 			}
 		});
@@ -856,7 +857,7 @@ public class AddCostWindow extends Window {
 			contractEventFile.setContractShipmentEvent(contractShipment);
 
 			byte[] contractMap = contractEventFileMap.get(contractEventFile);
-			if(contractMap!=null){
+			if (contractMap != null) {
 				// 上传到FTP
 				ftpSource.storeFile(contractEventFile.getFileLocation(), new ByteArrayInputStream(contractMap));
 				// 保存到库
@@ -864,8 +865,6 @@ public class AddCostWindow extends Window {
 			}
 		}
 	}
-
-
 
 	private void deleteFile(ContractEventFile contractEventFile) {
 		if (contractEventFile.getId() == null) {
@@ -890,7 +889,8 @@ public class AddCostWindow extends Window {
 	private void updateAmount() {
 		BigDecimal unitPrice = NumberUtils.toBigDecimal(unitPriceValue.getValue());
 
-		BigDecimal quantity = NumberUtils.toBigDecimal(quantityValue.getValue());;
+		BigDecimal quantity = NumberUtils.toBigDecimal(quantityValue.getValue());
+		;
 
 		BigDecimal amount = unitPrice.multiply(quantity).setScale(2, BigDecimal.ROUND_HALF_UP);
 		amountValue.setValue(amount.toString());
@@ -899,8 +899,11 @@ public class AddCostWindow extends Window {
 	public void initNewCost(Contract contract) {
 		List<Item> costTypeValueList = new ArrayList<Item>();
 
-	/*	Item type = itemService.findById(ItemConstants.ITEM_Provisional_Price_Cost);
-		costTypeValueList.add(type);*/
+		/*
+		 * Item type =
+		 * itemService.findById(ItemConstants.ITEM_Provisional_Price_Cost);
+		 * costTypeValueList.add(type);
+		 */
 
 		ItemGroup typeGroup = new ItemGroup();
 		typeGroup.setId(ItemConstants.GROUP_OTHER_COST_TYPE);
@@ -914,7 +917,7 @@ public class AddCostWindow extends Window {
 	}
 
 	public void initEditData(ContractCost contractCost, Integer costTypeId) {
-		DecimalFormat decimalFormat = new DecimalFormat("######0.00");//格式化设置  
+		DecimalFormat decimalFormat = new DecimalFormat("######0.00");// 格式化设置
 		this.contractCost = contractCost;
 
 		List<Item> costTypeValueList = new ArrayList<Item>();
@@ -987,10 +990,10 @@ public class AddCostWindow extends Window {
 		if (contractCost.getCostStage() != null) {
 			costStageValue.setValue(contractCost.getCostStage());
 		}
-		
+
 		if (contractCost != null && contractCost.getId() != null) {
 			generateLayout.setVisible(true);
-			
+
 			Button generateBtn = new Button(StringConstants.Generate_Invoice);
 			generateBtn.addStyleName("erp-btn erp-primary");
 			generateLayout.addComponents(generateBtn);
@@ -998,21 +1001,22 @@ public class AddCostWindow extends Window {
 
 			generateBtn.addClickListener(e -> {
 				View obj = UI.getCurrent().getNavigator().getCurrentView();
-				
+
 				if (obj instanceof ContractDetailCostView) {
 					ContractDetail view = (ContractDetail) obj;
-					AddContractInvoiceWindow addContractInvoiceWindow = 
-							new AddContractInvoiceWindow(context, view.getContractInvoiceView());
+					AddContractInvoiceWindow addContractInvoiceWindow = new AddContractInvoiceWindow(context,
+							view.getContractInvoiceView());
 					addContractInvoiceWindow.initNewEventByCost(contractCost);
 					addContractInvoiceWindow.setWidth("1500px");
-					
+
 					UI.getCurrent().addWindow(addContractInvoiceWindow);
 				} else {
 					InvoiceView invoiceView = context.getBean(InvoiceView.class);
-					AddContractInvoiceWindow addContractInvoiceWindow = new AddContractInvoiceWindow(context, invoiceView);
+					AddContractInvoiceWindow addContractInvoiceWindow = new AddContractInvoiceWindow(context,
+							invoiceView);
 					addContractInvoiceWindow.initNewEventByCost(contractCost);
 					addContractInvoiceWindow.setWidth("1500px");
-					
+
 					UI.getCurrent().addWindow(addContractInvoiceWindow);
 				}
 			});

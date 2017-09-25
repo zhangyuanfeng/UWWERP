@@ -46,46 +46,49 @@ public class BrowseCenterView extends CustomComponent {
 		this.context = context;
 		setCaption(StringConstants.Attachment_Center);
 		contractShipmentEventService = context.getBean(ContractShipmentEventService.class);
-		
+
 		setSizeFull();
-		
+
 		// main
 		VerticalLayout main = new VerticalLayout();
 		main.setSizeFull();
 		main.addStyleName("erp-box-block erp-p-15");
 		setCompositionRoot(main);
-		
-		//表格
+
+		// 表格
 		table = new Table();
 		table.setSizeFull();
 		table.addStyleName("erp-table erp-table-striped");
 		main.addComponent(table);
 		main.setExpandRatio(table, 1.0f);
-		
-		//table.setPageLength(7);
+
+		// table.setPageLength(7);
 
 		contractEventFileContainer = new BeanItemContainer<ContractEventFile>(ContractEventFile.class);
 		table.setContainerDataSource(contractEventFileContainer);
-		table.setColumnHeader("fileName",StringConstants.FILE_NAME);
-		table.setColumnHeader("upLoadUser",StringConstants.UpLoad_User);
-		table.setColumnHeader("uploadTime",StringConstants.File_Upload_Time);
-		table.setColumnHeader("fileDescription",StringConstants.DESCRIPTION);
-		table.setColumnHeader("action",StringConstants.ACTION);
+		table.setColumnHeader("fileName", StringConstants.FILE_NAME);
+		table.setColumnHeader("upLoadUser", StringConstants.UpLoad_User);
+		table.setColumnHeader("uploadTime", StringConstants.File_Upload_Time);
+		table.setColumnHeader("fileDescription", StringConstants.DESCRIPTION);
+		table.setColumnHeader("action", StringConstants.ACTION);
 		table.setWidth("100%");
-		
-		table.addGeneratedColumn("upLoadUser", new ColumnGenerator() {		
+
+		table.addGeneratedColumn("upLoadUser", new ColumnGenerator() {
 			@Override
 			public Object generateCell(Table source, Object itemId, Object columnId) {
 				ContractEventFile contractEventFile = (ContractEventFile) itemId;
-				if(contractEventFile.getUpLoadUser()==null)
-				    return null;
+				if (contractEventFile.getUpLoadUser() == null)
+					return null;
 				else
 					return new Label(contractEventFile.getUpLoadUser().getUserid());
 			}
 		});
 
-		table.addGeneratedColumn("action", new ColumnGenerator()
-		{ // or instead of "Action" you can add ""
+		table.addGeneratedColumn("action", new ColumnGenerator() { // or instead
+																	// of
+																	// "Action"
+																	// you can
+																	// add ""
 			@Override
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
 				ContractEventFile contractEventFile = (ContractEventFile) itemId;
@@ -95,41 +98,44 @@ public class BrowseCenterView extends CustomComponent {
 				downloadButton.addClickListener(e -> {
 					String oldname = contractEventFile.getFileName();
 					String newName = contractEventFile.getFileLocation();
-					FileDownloader fileDownloader = new FileDownloader(new StreamResource(context.getBean(FtpSource.class,newName),oldname));
+					FileDownloader fileDownloader = new FileDownloader(
+							new StreamResource(context.getBean(FtpSource.class, newName), oldname));
 					fileDownloader.extend(downloadButton);
-				});				
-				operationLayout.addComponents(downloadButton);
-				
-				Button filePreviewBtn = new Button(FontAwesome.ENVELOPE_O);
-				operationLayout.addComponent(filePreviewBtn);
-				filePreviewBtn.addClickListener((e) -> {
-					UI.getCurrent().addWindow(context.getBean(FilePreviewWindow.class, contractEventFile));
 				});
+				operationLayout.addComponents(downloadButton);
+
+				if (contractEventFile.getFileName().endsWith(".eml")) {
+					Button filePreviewBtn = new Button(FontAwesome.SEARCH);
+					operationLayout.addComponent(filePreviewBtn);
+					filePreviewBtn.addClickListener((e) -> {
+						UI.getCurrent().addWindow(context.getBean(FilePreviewWindow.class, contractEventFile));
+					});
+				}
 				return operationLayout;
 			}
 		});
-		table.setVisibleColumns("fileName","upLoadUser","uploadTime","fileDescription", "action");
+		table.setVisibleColumns("fileName", "upLoadUser", "uploadTime", "fileDescription", "action");
 		setCompositionRoot(main);
 
 	}
+
 	public void initDate(Contract contract) {
 		allContractEventFile.clear();
-		
-		List<ContractShipmentEvent> contractEventList=contractShipmentEventService.findEventByContract(contract);
 
-		for(ContractShipmentEvent contractEvent:contractEventList){
-			
-			if(contractEvent.getContractEventFileList()!=null){
-				
+		List<ContractShipmentEvent> contractEventList = contractShipmentEventService.findEventByContract(contract);
+
+		for (ContractShipmentEvent contractEvent : contractEventList) {
+
+			if (contractEvent.getContractEventFileList() != null) {
+
 				allContractEventFile.addAll(contractEvent.getContractEventFileList());
-				
+
 			}
 		}
 		contractEventFileContainer.removeAllItems();
-		
+
 		contractEventFileContainer.addAll(allContractEventFile);
 
 	}
-
 
 }

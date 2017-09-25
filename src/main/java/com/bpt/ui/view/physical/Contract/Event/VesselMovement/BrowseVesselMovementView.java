@@ -240,22 +240,21 @@ public class BrowseVesselMovementView extends Window {
 		table.setColumnHeader("action", StringConstants.ACTION);
 
 		table.setWidth("100%");
-		
+
 		table.addGeneratedColumn("upLoadUser", new ColumnGenerator() {
-			
+
 			@Override
 			public Object generateCell(Table source, Object itemId, Object columnId) {
-				ContractEventFile contractEventFile = (ContractEventFile)itemId;
-				if(contractEventFile.getUpLoadUser() == null)
+				ContractEventFile contractEventFile = (ContractEventFile) itemId;
+				if (contractEventFile.getUpLoadUser() == null)
 					return null;
 				else
 					return new Label(contractEventFile.getUpLoadUser().getUserid());
 			}
 		});
-		
-		
-		table.addGeneratedColumn("action", new ColumnGenerator() { 
-			
+
+		table.addGeneratedColumn("action", new ColumnGenerator() {
+
 			@Override
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
 				ContractEventFile contractEventFile = (ContractEventFile) itemId;
@@ -270,16 +269,18 @@ public class BrowseVesselMovementView extends Window {
 					fileDownloader.extend(downloadButton);
 				});
 				operationLayout.addComponents(downloadButton);
-				
-				Button filePreviewBtn = new Button(FontAwesome.ENVELOPE_O);
-				operationLayout.addComponent(filePreviewBtn);
-				filePreviewBtn.addClickListener((e) -> {
-					UI.getCurrent().addWindow(context.getBean(FilePreviewWindow.class, contractEventFile));
-				});
+
+				if (contractEventFile.getFileName().endsWith(".eml")) {
+					Button filePreviewBtn = new Button(FontAwesome.SEARCH);
+					operationLayout.addComponent(filePreviewBtn);
+					filePreviewBtn.addClickListener((e) -> {
+						UI.getCurrent().addWindow(context.getBean(FilePreviewWindow.class, contractEventFile));
+					});
+				}
 				return operationLayout;
 			}
 		});
-		table.setVisibleColumns("fileName", "fileDescription","upLoadUser","action");
+		table.setVisibleColumns("fileName", "fileDescription", "upLoadUser", "action");
 		return table;
 
 	}

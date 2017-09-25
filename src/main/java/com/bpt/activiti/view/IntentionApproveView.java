@@ -467,12 +467,14 @@ public class IntentionApproveView extends CustomComponent {
 				FileDownloader fileDownloader = new FileDownloader(new StreamResource(ftpSource, oldname));
 				fileDownloader.extend(downloadButton);
 				operationLayout.addComponents(downloadButton);
-				
-				Button filePreviewBtn = new Button(FontAwesome.ENVELOPE_O);
-				operationLayout.addComponent(filePreviewBtn);
-				filePreviewBtn.addClickListener((e) -> {
-					UI.getCurrent().addWindow(context.getBean(FilePreviewWindow.class, contractEventFile));
-				});
+
+				if (contractEventFile.getFileName().endsWith(".eml")) {
+					Button filePreviewBtn = new Button(FontAwesome.SEARCH);
+					operationLayout.addComponent(filePreviewBtn);
+					filePreviewBtn.addClickListener((e) -> {
+						UI.getCurrent().addWindow(context.getBean(FilePreviewWindow.class, contractEventFile));
+					});
+				}
 
 				return operationLayout;
 			}
@@ -817,9 +819,8 @@ public class IntentionApproveView extends CustomComponent {
 				DecimalFormat df = new DecimalFormat("###,###,###,##0.00");
 				Label QuantityValue = new Label(df.format(resourceItem.getQuantity()));
 				QuantityValue.addStyleName("erp-form-control");
-				Label Tolerance = new Label(
-						"+" + resourceItem.getTolerancePlus().toString() + "%/-"
-								+ resourceItem.getToleranceMinus().toString() + "%");
+				Label Tolerance = new Label("+" + resourceItem.getTolerancePlus().toString() + "%/-"
+						+ resourceItem.getToleranceMinus().toString() + "%");
 				Tolerance.addStyleName("erp-form-control");
 				commodityInfo.addComponent(Quantity, 0, 1);
 				commodityInfo.addComponent(QuantityValue, 1, 1);

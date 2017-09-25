@@ -299,11 +299,11 @@ public class IntentionDetailView extends CustomComponent {
 			}
 			contract.setOfferConfirmationDate(new Date());
 			contract.setContractDate(new Date());
-			
+
 			// ERP-189
 			contract.setCreateBy(getCurrentUser());
 			contract.setCreateTime(new Date());
-			
+
 			contractService.save(contract);
 
 			List<Task> taskList = taskService.createTaskQuery().processVariableValueEquals("eventType", "Contract")
@@ -348,16 +348,16 @@ public class IntentionDetailView extends CustomComponent {
 				taskService.complete(task.getId());
 			}
 
-				if (taskList.size() == 0) {
+			if (taskList.size() == 0) {
 				ProcessDefinition processDefintition = repositoryService.createProcessDefinitionQuery()
 						.processDefinitionKey("IntentionConfirm").latestVersion().singleResult();
-	
+
 				Map<String, String> variables = new HashMap<String, String>();
 				variables.put("costCenter", "R");
 				variables.put("eventType", "Contract");
 				variables.put("eventAction", "Cancel");
 				variables.put("eventId", new Integer(contract.getId()).toString());
-	
+
 				formService.submitStartFormData(processDefintition.getId(), variables);
 			}
 			List<Contractresource> resourceList = contractresourceService.findByContract(contract);
@@ -515,8 +515,8 @@ public class IntentionDetailView extends CustomComponent {
 		counterpartyBox.addStyleName("erp-form-control");
 		counterpartyBox.setRequired(true);
 		counterpartyBox.setRequiredError("Offer Counterparty can not be null.");
-		List<Company> CounterpartyValueList = 
-				companyService.findByCompanyTypeId(ItemEnum.getInstance().COMPANY_TYPE_COMMERCIAL_TRADER.getId());
+		List<Company> CounterpartyValueList = companyService
+				.findByCompanyTypeId(ItemEnum.getInstance().COMPANY_TYPE_COMMERCIAL_TRADER.getId());
 		BeanItemContainer<Company> CounterpartyValueContainer = new BeanItemContainer<Company>(Company.class);
 		CounterpartyValueContainer.addAll(CounterpartyValueList);
 		counterpartyBox.setContainerDataSource(CounterpartyValueContainer);
@@ -608,8 +608,8 @@ public class IntentionDetailView extends CustomComponent {
 		infoGrid.addComponent(brokerLabel, 0, 3);
 		brokerBox = new ComboBox();
 		brokerBox.addStyleName("erp-form-control");
-		List<Company> BrokerValueList = 
-				companyService.findByCompanyTypeId(ItemEnum.getInstance().COMPANY_TYPE_TRADE_BROKER.getId());
+		List<Company> BrokerValueList = companyService
+				.findByCompanyTypeId(ItemEnum.getInstance().COMPANY_TYPE_TRADE_BROKER.getId());
 		BeanItemContainer<Company> BrokerValueContainer = new BeanItemContainer<Company>(Company.class);
 		BrokerValueContainer.addAll(BrokerValueList);
 		brokerBox.setContainerDataSource(BrokerValueContainer);
@@ -944,8 +944,6 @@ public class IntentionDetailView extends CustomComponent {
 			contractShipEvent = contractShipmentEventService.save(createEvent, null);
 		}
 
-
-			
 		// 查询当前意向的确定邮件附件
 		List<ContractEventFile> fileList = contractEventFileService.findByEventLinkTypeAndEventLinkId("Offer",
 				contract.getId());
@@ -1054,11 +1052,12 @@ public class IntentionDetailView extends CustomComponent {
 								.divide(new BigDecimal("100")));
 				resourceComponentService.save(resourcecomponentWMT);
 			}
-			
-			if(resourceItem.getCounterpartyResource()!=null){
+
+			if (resourceItem.getCounterpartyResource() != null) {
 				Item item = itemService.findById(ItemConstants.ITEM_VESSEL_NOMINATION);
-				List<ContractShipmentEvent> eventList = contractShipmentEventService.findByContractresourceAndEventId(resourceItem.getCounterpartyResource(), item);
-				if(eventList.size()>0){
+				List<ContractShipmentEvent> eventList = contractShipmentEventService
+						.findByContractresourceAndEventId(resourceItem.getCounterpartyResource(), item);
+				if (eventList.size() > 0) {
 					ContractShipmentEvent contractShipmentEvent = eventList.get(0);
 					ContractShipmentEvent event = new ContractShipmentEvent();
 					event.setContract(resourceItem.getContract());
@@ -1464,12 +1463,6 @@ public class IntentionDetailView extends CustomComponent {
 				FileDownloader fileDownloader = new FileDownloader(new StreamResource(ftpSource, oldname));
 				fileDownloader.extend(downloadButton);
 
-				Button filePreviewBtn = new Button(FontAwesome.ENVELOPE_O);
-				operationLayout.addComponent(filePreviewBtn);
-				filePreviewBtn.addClickListener((e) -> {
-					UI.getCurrent().addWindow(context.getBean(FilePreviewWindow.class, contractEventFile));
-				});
-
 				// Delete Button
 				ConfirmButton deleteBtn = new ConfirmButton(FontAwesome.TRASH_O, StringConstants.CONFIRM_DELETE);
 				deleteBtn.addClickListener(e -> {
@@ -1477,6 +1470,13 @@ public class IntentionDetailView extends CustomComponent {
 				});
 				operationLayout.addComponents(downloadButton, deleteBtn);
 
+				if (contractEventFile.getFileName().endsWith(".eml")) {
+					Button filePreviewBtn = new Button(FontAwesome.SEARCH);
+					operationLayout.addComponent(filePreviewBtn);
+					filePreviewBtn.addClickListener((e) -> {
+						UI.getCurrent().addWindow(context.getBean(FilePreviewWindow.class, contractEventFile));
+					});
+				}
 				return operationLayout;
 			}
 		});

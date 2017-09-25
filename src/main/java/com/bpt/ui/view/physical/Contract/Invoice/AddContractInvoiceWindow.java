@@ -259,24 +259,24 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 		table = buildAddCostTable();
 		mainLayout.addComponent(table);
 
-		fdcheckbox.addValueChangeListener(e->{
-			if(fdcheckbox.getValue()){
-				 // 消息提示框
-		        MessageBox box = new MessageBox();
-		        box.setBtnConfirmIcon();
-		        box.setInfo("Are you Confirm this Invoice no need Freight Differential Cost or Laytime Cost");
-		        box.setYesBtnEvent(e1 -> {
-		        	fdcheckbox.setValue(true);
-		        	box.close();
-		        });
-		        box.setNoBtnEvent(e2 -> {
-		        	fdcheckbox.setValue(false);
-		        	box.close();
-		        });
-		        UI.getCurrent().addWindow(box);
+		fdcheckbox.addValueChangeListener(e -> {
+			if (fdcheckbox.getValue()) {
+				// 消息提示框
+				MessageBox box = new MessageBox();
+				box.setBtnConfirmIcon();
+				box.setInfo("Are you Confirm this Invoice no need Freight Differential Cost or Laytime Cost");
+				box.setYesBtnEvent(e1 -> {
+					fdcheckbox.setValue(true);
+					box.close();
+				});
+				box.setNoBtnEvent(e2 -> {
+					fdcheckbox.setValue(false);
+					box.close();
+				});
+				UI.getCurrent().addWindow(box);
 			}
 		});
-		
+
 		mainLayout.addComponent(fdcheckbox);
 
 		// 关联发票
@@ -368,11 +368,11 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 				}
 			}
 
-			if (hasFreightDifferential == false&&!fdcheckbox.getValue()) {
+			if (hasFreightDifferential == false && !fdcheckbox.getValue()) {
 				NotificationUtil.error("Need the Cost kind of Freight Differential!");
 				return false;
 			}
-			if (hasDespatch == false && hasDemurrage == false &&!fdcheckbox.getValue()) {
+			if (hasDespatch == false && hasDemurrage == false && !fdcheckbox.getValue()) {
 				NotificationUtil.error("Need the Cost kind of Despatch or Demurrage!");
 				return false;
 			}
@@ -402,11 +402,8 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 			}
 
 			/*
-			if (!checkCostByType()) {
-				save.setEnabled(true);
-				return;
-			}
-			*/
+			 * if (!checkCostByType()) { save.setEnabled(true); return; }
+			 */
 
 			for (ContractInvoiceDetail contractInvoiceDetail : InvoiceDetailList) {
 				// 判断是否有Vessel Nomination事件，没有的话不允许保存草稿箱
@@ -447,13 +444,13 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 
 			contractInvoice.setUpdateBy(getCurrentUser());
 			contractInvoice.setUpdateTime(new Date());
-			
-			if(fdcheckbox.getValue()){
+
+			if (fdcheckbox.getValue()) {
 				contractInvoice.setNoNeedFd(1);
-			}else{
+			} else {
 				contractInvoice.setNoNeedFd(0);
 			}
-			
+
 			contractInvoice.setInvoiceType((Item) InvoiceTypeValue.getValue());
 
 			if (contractInvoice.getId() == null) {
@@ -613,12 +610,12 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 			contractInvoice.setLc((Letterofcredit) LCValue.getValue());
 			contractInvoice.setInvoiceType((Item) InvoiceTypeValue.getValue());
 
-			if(fdcheckbox.getValue()){
+			if (fdcheckbox.getValue()) {
 				contractInvoice.setNoNeedFd(1);
-			}else{
+			} else {
 				contractInvoice.setNoNeedFd(0);
 			}
-			
+
 			if (contractInvoice.getId() == null) {
 				Contractresource resource = null;
 				Contract contractTmp = null;
@@ -696,7 +693,7 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 					ContractInvoiceDetail contractInvoiceDetail = contractInvoiceDetails.get(0);
 					ContractCost contractCost = contractInvoiceDetail.getContractCost();
 					ProcessDefinition processDefintition;
-					
+
 					if (contractInvoice.getInvoiceType().getId() == ItemConstants.ITEM_INVOICE_PROVISION) {
 						if (contractCost.getPaymentRole().getId() == ItemConstants.ITEM_PAYMENT_TT) {
 							processDefintition = repositoryService.createProcessDefinitionQuery()
@@ -1120,7 +1117,7 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 					waterRemark = WaterRemarkContract.CopyWaterRemark;
 
 				excelTemplate.initData(map, filename, waterRemark);
-				
+
 				// 生成处理后的数据
 				ByteArrayInputStream inputStream = (ByteArrayInputStream) excelTemplate.getStream();
 				// 生成新文件名，保存到FTP中的文件名
@@ -1130,9 +1127,10 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 				ftpHelper.storeFile(newFilename, inputStream);
 
 				ContractEventFile contractEventFile = new ContractEventFile();
-				contractEventFile.setFileName("BL_" + blResourceMapping.getBl().getBlRef() + "_" + waterRemark + "_" + filename);
+				contractEventFile
+						.setFileName("BL_" + blResourceMapping.getBl().getBlRef() + "_" + waterRemark + "_" + filename);
 				contractEventFile.setFileLocation(newFilename);
-				contractEventFile.setFileDescription("模版生成"+ waterRemark +"版本文件" + filename);
+				contractEventFile.setFileDescription("模版生成" + waterRemark + "版本文件" + filename);
 				contractEventFile.setEventLinkType("Invoice");
 				contractEventFile.setUpLoadUser(getCurrentUser());
 				contractEventFile.setUploadTime(new Date());
@@ -1370,10 +1368,10 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 
 		// 选择文件模版
 		BeanItemContainer<FileTemplate> fileTemplateContainer = new BeanItemContainer<>(FileTemplate.class);
-		
+
 		// 初始化合同模版
 		List<FileTemplate> templateList = new ArrayList<>();
-		
+
 		List<FileTemplate> fileTemplateList = fileTemplateService.findAll();
 		for (FileTemplate template : fileTemplateList) {
 			if (template.getPath().startsWith("Cert")) {
@@ -1389,9 +1387,10 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 
 				copy.setId(template.getId() + 10000);
 				copy.setName(WaterRemarkContract.CopyWaterRemark + " " + template.getName());
-				copy.setPath(template.getPath());}
+				copy.setPath(template.getPath());
+			}
 		}
-		
+
 		fileTemplateContainer.addAll(templateList);
 
 		fileTemplateComboBox = new ComboBox();
@@ -1459,12 +1458,14 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 					deleteFile(contractEventFile, blEventFileList, blEventFileContainer, table);
 				});
 				operationLayout.addComponents(downloadButton, deleteBtn);
-				
-				Button filePreviewBtn = new Button(FontAwesome.ENVELOPE_O);
-				operationLayout.addComponent(filePreviewBtn);
-				filePreviewBtn.addClickListener((e) -> {
-					UI.getCurrent().addWindow(context.getBean(FilePreviewWindow.class, contractEventFile));
-				});
+
+				if (contractEventFile.getFileName().endsWith(".eml")) {
+					Button filePreviewBtn = new Button(FontAwesome.SEARCH);
+					operationLayout.addComponent(filePreviewBtn);
+					filePreviewBtn.addClickListener((e) -> {
+						UI.getCurrent().addWindow(context.getBean(FilePreviewWindow.class, contractEventFile));
+					});
+				}
 				return operationLayout;
 			}
 		});
@@ -1925,13 +1926,12 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 		StatusValue.setValue(contractInvoice.getInvoiceStatusId().getName());
 		InvoiceDateValue.setValue(contractInvoice.getCreateDate());
 		CurrencyValue.setValue(contractInvoice.getCurrency());
-		
-		if(contractInvoice.getNoNeedFd()!=null && contractInvoice.getNoNeedFd()==1){
+
+		if (contractInvoice.getNoNeedFd() != null && contractInvoice.getNoNeedFd() == 1) {
 			fdcheckbox.setValue(true);
-		}else{
+		} else {
 			fdcheckbox.setValue(false);
 		}
-			
 
 		if (contractInvoice.getDetail() != null) {
 			detailValue.setValue(contractInvoice.getDetail());
@@ -2428,8 +2428,8 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 				arAmount = arAmount.subtract(value);
 			}
 		}
-		System.out.println("AR:"+arAmount);
-		System.out.println("AP:"+apAmount);
+		System.out.println("AR:" + arAmount);
+		System.out.println("AP:" + apAmount);
 		amount = apAmount.subtract(arAmount).setScale(2, BigDecimal.ROUND_HALF_UP);
 		if (amount.compareTo(new BigDecimal("0")) >= 0) {
 			Item paymentRole = itemService.findById(ItemConstants.ITEM_PAYMENT_ROLE_CREDIT);
@@ -2560,12 +2560,14 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 					deleteFile(contractEventFile, contractEventFileList, contractEventFileContainer, upLoadTable);
 				});
 				operationLayout.addComponents(downloadButton, deleteBtn);
-				
-				Button filePreviewBtn = new Button(FontAwesome.ENVELOPE_O);
-				operationLayout.addComponent(filePreviewBtn);
-				filePreviewBtn.addClickListener((e) -> {
-					UI.getCurrent().addWindow(context.getBean(FilePreviewWindow.class, contractEventFile));
-				});
+
+				if (contractEventFile.getFileName().endsWith(".eml")) {
+					Button filePreviewBtn = new Button(FontAwesome.SEARCH);
+					operationLayout.addComponent(filePreviewBtn);
+					filePreviewBtn.addClickListener((e) -> {
+						UI.getCurrent().addWindow(context.getBean(FilePreviewWindow.class, contractEventFile));
+					});
+				}
 				return operationLayout;
 			}
 		});

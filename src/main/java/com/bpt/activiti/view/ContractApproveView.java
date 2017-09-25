@@ -137,9 +137,9 @@ public class ContractApproveView extends CustomComponent {
 	private TabSheet resourceTabSheet;
 
 	private Panel panel = new Panel();
-	
+
 	private GridLayout mainInfo = new GridLayout(6, 10);
-	
+
 	public ContractApproveView(@Autowired ApplicationContext context) {
 		super(); // Set window caption
 
@@ -166,7 +166,6 @@ public class ContractApproveView extends CustomComponent {
 		mainLayout.setMargin(true);
 		mainLayout.setSpacing(true);
 
-		
 		panel.setContent(mainLayout);
 		tabSheet.addTab(panel, "Main Detail");
 
@@ -185,7 +184,7 @@ public class ContractApproveView extends CustomComponent {
 		outLayout.setExpandRatio(mainInfoPanel, 3.0f);
 
 		// gridview
-		
+
 		mainInfo.addStyleName("erp-form-view");
 		mainInfo.setWidth("100%");
 
@@ -299,7 +298,7 @@ public class ContractApproveView extends CustomComponent {
 		updateByLab.addStyleName("erp-control-label");
 		updateBy = new Label();
 		updateBy.addStyleName("erp-form-control");
-		
+
 		// CIQ Due Date
 		Label CiqDueDateLabel = new Label(StringConstants.CIQ_DUE_DATE_AFTER_NOR);
 		CiqDueDateLabel.addStyleName("erp-control-label");
@@ -427,15 +426,15 @@ public class ContractApproveView extends CustomComponent {
 		basicInfo.addComponent(OperationUser, 0, 1);
 		basicInfo.addComponent(operationUser, 1, 1);
 
-		//profitCenter
+		// profitCenter
 		Label profitCenter = new Label(StringConstants.ProfitCenter + ":");
 		profitCenter.addStyleName("erp-control-label");
 		profitCenterLabel = new Label();
 		profitCenterLabel.addStyleName("erp-form-control");
-		
+
 		basicInfo.addComponent(profitCenter, 0, 2);
 		basicInfo.addComponent(profitCenterLabel, 1, 2);
-		
+
 		basicInfo.addComponent(CostCenter, 0, 3);
 		basicInfo.addComponent(costCenter, 1, 3);
 
@@ -465,12 +464,12 @@ public class ContractApproveView extends CustomComponent {
 		table.setColumnHeader("action", StringConstants.ACTION);
 
 		table.setWidth("100%");
-		
+
 		table.addGeneratedColumn("status", new ColumnGenerator() {
 			@Override
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
 				ContractEventFile contractEventFile = (ContractEventFile) itemId;
-				if(contractEventFile.getStatus()!=null)
+				if (contractEventFile.getStatus() != null)
 					return new Label(contractEventFile.getStatus().getName());
 				return null;
 			}
@@ -488,12 +487,14 @@ public class ContractApproveView extends CustomComponent {
 						new StreamResource(context.getBean(FtpSource.class, newName), oldname));
 				fileDownloader.extend(downloadButton);
 				operationLayout.addComponents(downloadButton);
-				
-				Button filePreviewBtn = new Button(FontAwesome.ENVELOPE_O);
-				operationLayout.addComponent(filePreviewBtn);
-				filePreviewBtn.addClickListener((e) -> {
-					UI.getCurrent().addWindow(context.getBean(FilePreviewWindow.class, contractEventFile));
-				});
+
+				if (contractEventFile.getFileName().endsWith(".eml")) {
+					Button filePreviewBtn = new Button(FontAwesome.SEARCH);
+					operationLayout.addComponent(filePreviewBtn);
+					filePreviewBtn.addClickListener((e) -> {
+						UI.getCurrent().addWindow(context.getBean(FilePreviewWindow.class, contractEventFile));
+					});
+				}
 				return operationLayout;
 			}
 		});
@@ -548,16 +549,16 @@ public class ContractApproveView extends CustomComponent {
 			role.setValue("");
 
 		status.setValue(contract.getStatusId().getStatusName());
-		
+
 		counterpartyRef.setValue(contract.getCounterpartyRef());
 
 		offerCounterparty.setContentMode(ContentMode.HTML);
 		offerCounterparty.setValue(null);
-		
+
 		profitCenterLabel.setValue(null);
 		profitCenterLabel.setContentMode(ContentMode.HTML);
 
-		if (contract.getProfitCenter()!= null) {
+		if (contract.getProfitCenter() != null) {
 			profitCenterLabel.setValue(contract.getProfitCenter().getName());
 		}
 
@@ -583,7 +584,6 @@ public class ContractApproveView extends CustomComponent {
 			}
 		}
 
-
 		scounterparty.setContentMode(ContentMode.HTML);
 		scounterparty.setValue(null);
 		if (contract.getShipCounterpartyId() != null) {
@@ -595,7 +595,6 @@ public class ContractApproveView extends CustomComponent {
 				scounterparty.setValue(txt);
 			}
 		}
-
 
 		icounterparty.setContentMode(ContentMode.HTML);
 		icounterparty.setValue(null);
@@ -771,7 +770,7 @@ public class ContractApproveView extends CustomComponent {
 			txt = contract.getUpdateBy().getLastname() + contract.getUpdateBy().getFirstname();
 			updateBy.setValue(txt);
 		}
-		
+
 		txt = "";
 		amendTxt = "";
 		operationUser.setValue(null);
@@ -795,7 +794,7 @@ public class ContractApproveView extends CustomComponent {
 			String name = contract.getPaymentDueDate();
 			String preName = name.substring(0, 2);
 			String lastName = name.substring(2, name.length());
-			
+
 			if (preName.equals("LD")) {
 				txt = lastName + " days after B/L Issue Date";
 			} else if (preName.equals("CD")) {
@@ -809,14 +808,14 @@ public class ContractApproveView extends CustomComponent {
 			} else if (preName.equals("DC")) {
 				txt = lastName + " days after Custom Declaration";
 			}
-			
+
 		}
 		if (amendContract != null) {
 			if (amendContract.getPaymentDueDate() != null) {
 				String name = amendContract.getPaymentDueDate();
 				String preName = name.substring(0, 2);
 				String lastName = name.substring(2, name.length());
-				
+
 				if (preName.equals("LD")) {
 					amendTxt = lastName + " days after B/L Issue Date";
 				} else if (preName.equals("CD")) {
@@ -830,7 +829,7 @@ public class ContractApproveView extends CustomComponent {
 				} else if (preName.equals("DC")) {
 					amendTxt = lastName + " days after Custom Declaration";
 				}
-				
+
 			} else {
 				amendTxt = " ";
 			}
@@ -949,8 +948,9 @@ public class ContractApproveView extends CustomComponent {
 		if (contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractAmend
 				|| contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractAmendPost
 				|| contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractAmendReject) {
-			if(amendContract!=null)
-				amendResource = contractresourceAmendService.findByContractAmendAndResourceRef(amendContract,resourceItem.getResourceRef());
+			if (amendContract != null)
+				amendResource = contractresourceAmendService.findByContractAmendAndResourceRef(amendContract,
+						resourceItem.getResourceRef());
 		}
 
 		if (amendResource != null) {
@@ -983,7 +983,7 @@ public class ContractApproveView extends CustomComponent {
 		commodityInfoPanel.setHeader(resourceRefTxt);
 
 		resourceLayout.addComponent(commodityInfoPanel);
-		
+
 		// gridview
 		GridLayout commodityInfo = new GridLayout(4, 21);
 		commodityInfo.addStyleName("erp-form-view");
@@ -1055,8 +1055,8 @@ public class ContractApproveView extends CustomComponent {
 		Label Tolerance = new Label();
 		Tolerance.setContentMode(ContentMode.HTML);
 
-		txt = "+" + resourceItem.getTolerancePlus().toString() + "%/-"
-				+ resourceItem.getToleranceMinus().toString() + "%";
+		txt = "+" + resourceItem.getTolerancePlus().toString() + "%/-" + resourceItem.getToleranceMinus().toString()
+				+ "%";
 		amendTxt = "";
 		if (amendResource != null) {
 			amendTxt = "+" + amendResource.getTolerancePlus().toString() + "%/-"
@@ -1566,7 +1566,6 @@ public class ContractApproveView extends CustomComponent {
 			commodityInfo.addComponent(preInsuranceLabel, 0, 15);
 			commodityInfo.addComponent(preInsuranceGroupValue, 1, 15, 3, 15);
 		}
-
 
 		Table provisionalPriceTable = new Table();
 

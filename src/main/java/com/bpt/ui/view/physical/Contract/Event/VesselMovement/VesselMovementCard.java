@@ -88,7 +88,7 @@ public class VesselMovementCard extends CustomComponent {
 
 	private ContractShipmentEvent contractShipmentEvent;
 	private Contractresource resource;
-	
+
 	@Autowired
 	private PortService portService;
 	@Autowired
@@ -114,7 +114,7 @@ public class VesselMovementCard extends CustomComponent {
 	private BeanItemContainer<ContractEventFile> contractEventFileContainer;
 	private Button createFileBtn;
 	private ComboBox fileTemplateComboBox;
-	
+
 	private final Logger logger = LoggerFactory.getLogger(VesselMovementCard.class);
 
 	public VesselMovementCard() {
@@ -152,16 +152,16 @@ public class VesselMovementCard extends CustomComponent {
 		// Movement Type
 		if (movementTypeValue.getValue() == null || movementTypeValue.getValue().equals(""))
 			contractShipmentEvent.setSubeventType(null);
-		else{
-			Item item =(Item) movementTypeValue.getValue();
+		else {
+			Item item = (Item) movementTypeValue.getValue();
 			contractShipmentEvent.setSubeventType(item);
-			if(contractShipmentEvent.getDetail()==null){ 
-		       contractShipmentEvent.setDetail(item.getName());
-			}else{
-				StringBuffer buf=new StringBuffer(contractShipmentEvent.getDetail());
-				buf.append("/"+item.getName());
-		 		contractShipmentEvent.setDetail(buf.toString());
-			}				
+			if (contractShipmentEvent.getDetail() == null) {
+				contractShipmentEvent.setDetail(item.getName());
+			} else {
+				StringBuffer buf = new StringBuffer(contractShipmentEvent.getDetail());
+				buf.append("/" + item.getName());
+				contractShipmentEvent.setDetail(buf.toString());
+			}
 		}
 
 		// port
@@ -202,8 +202,7 @@ public class VesselMovementCard extends CustomComponent {
 					contractEventFileList.add(contractEventFile);
 					contractEventFileContainer.removeAllItems();
 					contractEventFileContainer.addAll(contractEventFileList);
-					logger.debug(
-							contractEventFile.getFileName() + "上传成功！更名为:->" + contractEventFile.getFileLocation());
+					logger.debug(contractEventFile.getFileName() + "上传成功！更名为:->" + contractEventFile.getFileLocation());
 				} else {
 					NotificationUtil.error("Please select the correct file upload ");
 				}
@@ -257,26 +256,26 @@ public class VesselMovementCard extends CustomComponent {
 			String contractId = "";
 			if (contractShipmentEvent.getContract() != null) {
 				contractId = contractShipmentEvent.getContract().getContractId() + "_";
-				
+
 				contractEventFile.setEventLinkId(contractShipmentEvent.getContract().getId());
 			}
 			contractEventFile.setFileName(contractId + newFilename);
 			contractEventFile.setEventLinkType("Contract");
 			contractEventFile.setUploadTime(new Date());
 			contractEventFile.setUpLoadUser(getCurrentUser());
-			
+
 			contractEventFileList.add(contractEventFile);
 
 			contractEventFileContainer.removeAllItems();
 			contractEventFileContainer.addAll(contractEventFileList);
 		});
 	}
-	
+
 	private void downloaderCertFile(FileTemplate template) {
 		DownloaderCertFile downloaderCertFile = context.getBean(DownloaderCertFile.class);
-	
+
 		contractEventFileList.addAll(downloaderCertFile.downloaderCertFile(resource, template));
-		
+
 		contractEventFileContainer.removeAllItems();
 		contractEventFileContainer.addAll(contractEventFileList);
 	}
@@ -460,7 +459,6 @@ public class VesselMovementCard extends CustomComponent {
 						new StreamResource(context.getBean(FtpSource.class, newName), oldname));
 				fileDownloader.extend(downloadButton);
 
-				
 				ConfirmButton deleteBtn = new ConfirmButton(FontAwesome.TRASH_O, StringConstants.CONFIRM_DELETE);
 				deleteBtn.addClickListener(e -> {
 					// 删除
@@ -476,12 +474,14 @@ public class VesselMovementCard extends CustomComponent {
 					contractEventFileContainer.addAll(contractEventFileList);
 				});
 				operationLayout.addComponents(downloadButton, deleteBtn);
-				
-				Button filePreviewBtn = new Button(FontAwesome.ENVELOPE_O);
-				operationLayout.addComponent(filePreviewBtn);
-				filePreviewBtn.addClickListener((e) -> {
-					UI.getCurrent().addWindow(context.getBean(FilePreviewWindow.class, contractEventFile));
-				});
+
+				if (contractEventFile.getFileName().endsWith(".eml")) {
+					Button filePreviewBtn = new Button(FontAwesome.SEARCH);
+					operationLayout.addComponent(filePreviewBtn);
+					filePreviewBtn.addClickListener((e) -> {
+						UI.getCurrent().addWindow(context.getBean(FilePreviewWindow.class, contractEventFile));
+					});
+				}
 				return operationLayout;
 			}
 		});
@@ -539,20 +539,20 @@ public class VesselMovementCard extends CustomComponent {
 
 		// 初始化合同模版
 		List<FileTemplate> templateList = new ArrayList<>();
-		
+
 		List<FileTemplate> fileTemplateList = fileTemplateService.findAll();
 		for (FileTemplate template : fileTemplateList) {
 			if (template.getPath().startsWith("Cert")) {
 				FileTemplate orginal = new FileTemplate();
 				templateList.add(orginal);
-				
+
 				orginal.setId(template.getId());
 				orginal.setName(WaterRemarkContract.OrginalWaterRemark + " " + template.getName());
 				orginal.setPath(template.getPath());
-				
+
 				FileTemplate copy = new FileTemplate();
 				templateList.add(copy);
-				
+
 				copy.setId(template.getId() + 10000);
 				copy.setName(WaterRemarkContract.CopyWaterRemark + " " + template.getName());
 				copy.setPath(template.getPath());
@@ -560,7 +560,7 @@ public class VesselMovementCard extends CustomComponent {
 				templateList.add(template);
 			}
 		}
-		
+
 		fileTemplateContainer.addAll(templateList);
 
 		// FTP文件处理器
