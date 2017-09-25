@@ -95,8 +95,10 @@ public class EditLayTimeCard  extends CustomComponent implements ShipSubmitAfter
 	private Label eventTypeLabel;
 
 	private ContractShipmentEvent contractShipmentEvent;
+
 	private Contractresource resource;
 	
+
 	@Autowired
 	private ContractShipmentEventService contractShipmentEventService;
 	@Autowired

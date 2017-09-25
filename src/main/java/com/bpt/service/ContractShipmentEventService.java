@@ -91,6 +91,7 @@ public class ContractShipmentEventService {
 				ContractEventFile contractEventFile = new ContractEventFile();
 				contractEventFile.setId(textInfoField.getId());
 				contractEventFile.setFileDescription(textInfoField.getFileDescription());
+				contractEventFile.setAttachmentType(textInfoField.getAttachmentType());
 				contractEventFile.setFileLocation(textInfoField.getFileLocation());
 				contractEventFile.setFileName(textInfoField.getFileName());
 				contractEventFile.setEventLinkType(textInfoField.getEventLinkType());

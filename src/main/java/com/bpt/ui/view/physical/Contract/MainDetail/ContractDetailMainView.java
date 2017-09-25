@@ -27,6 +27,7 @@ import org.springframework.context.ApplicationContext;
 import org.springframework.stereotype.Component;
 
 import com.bpt.configure.FtpSource;
+import com.bpt.entity.CommodityTypicalValue;
 import com.bpt.entity.Company;
 import com.bpt.entity.CompanyTeam;
 import com.bpt.entity.Contract;
@@ -48,6 +49,7 @@ import com.bpt.entity.ResourceComponent;
 import com.bpt.entity.ResourcePriceQp;
 import com.bpt.entity.ResourcePriceQpAmend;
 import com.bpt.entity.User;
+import com.bpt.service.CommodityTypicalValueService;
 import com.bpt.service.CompanyDepartmentService;
 import com.bpt.service.CompanyService;
 import com.bpt.service.ContractAmendService;
@@ -75,6 +77,9 @@ import com.bpt.ui.component.ConfirmButton;
 import com.bpt.ui.component.ConfirmDialog;
 import com.bpt.ui.component.ERPPanel;
 import com.bpt.ui.component.FilePreviewWindow;
+import com.bpt.ui.view.message.EmailDataSourceHelper;
+import com.bpt.ui.view.message.SendEmailWindow;
+import com.bpt.ui.view.message.SendEmailWindow.EmailDataSource;
 import com.bpt.ui.view.physical.Contract.ContractView;
 import com.bpt.util.FormatUtil;
 import com.bpt.util.FtpFileReceiver;
@@ -119,6 +124,7 @@ import com.vaadin.ui.Upload;
 import com.vaadin.ui.Upload.SucceededEvent;
 import com.vaadin.ui.Upload.SucceededListener;
 import com.vaadin.ui.VerticalLayout;
+import com.vaadin.ui.Window;
 import com.vaadin.ui.Window.CloseEvent;
 import com.vaadin.ui.Window.CloseListener;
 
@@ -276,13 +282,15 @@ public class ContractDetailMainView extends CustomComponent {
 	private ContractInvoiceService contractInvoiceService;
 	@Autowired
 	private ContractPaymentService contractPaymentService;
-
+	@Autowired
+	private EmailDataSourceHelper emailDataSourceHelper;
 	// 主信息容器
 	private ERPPanel mainInfoPanel;
 
 	private FtpSource ftpSource;
 
 	private ContractEventFileService contractEventFileService;
+	private CommodityTypicalValueService commodityTypicalValueService;
 
 	private BeanItemContainer contractEventFileContainer;
 
@@ -333,7 +341,7 @@ public class ContractDetailMainView extends CustomComponent {
 		runtimeService = context.getBean(RuntimeService.class);
 		contractAmendService = context.getBean(ContractAmendService.class);
 		contractresourceAmendService = context.getBean(ContractresourceAmendService.class);
-
+		emailDataSourceHelper = context.getBean(EmailDataSourceHelper.class);
 		contractResourcePriceAmendService = context.getBean(ContractResourcePriceAmendService.class);
 
 		resourcePriceQpAmendService = context.getBean(ResourcePriceQpAmendService.class);
@@ -341,7 +349,7 @@ public class ContractDetailMainView extends CustomComponent {
 		contractInvoiceService = context.getBean(ContractInvoiceService.class);
 		contractPaymentService = context.getBean(ContractPaymentService.class);
 		resourceComponentPenaltyService = context.getBean(ResourceComponentPenaltyService.class);
-
+		commodityTypicalValueService = context.getBean(CommodityTypicalValueService.class);
 		longTermContractService = context.getBean(LongTermContractService.class);
 
 		setCaption(StringConstants.Main);
@@ -527,7 +535,6 @@ public class ContractDetailMainView extends CustomComponent {
 						.getId() == ItemConstants.CONTRACT_STATUS_ContractPosted)
 					deleteBtn.setVisible(false);
 
-				
 				Button filePreviewBtn = new Button(FontAwesome.ENVELOPE_O);
 				operationLayout.addComponent(filePreviewBtn);
 				filePreviewBtn.addClickListener((e) -> {
@@ -1317,8 +1324,8 @@ public class ContractDetailMainView extends CustomComponent {
 
 		offerCounterpartyValue = new ComboBox();
 		offerCounterpartyValue.addStyleName("erp-form-control");
-		List<Company> offerCounterpartyValueList = 
-				companyService.findByCompanyTypeId(ItemEnum.getInstance().COMPANY_TYPE_COMMERCIAL_TRADER.getId());
+		List<Company> offerCounterpartyValueList = companyService
+				.findByCompanyTypeId(ItemEnum.getInstance().COMPANY_TYPE_COMMERCIAL_TRADER.getId());
 		BeanItemContainer<Company> offerCounterpartyValueContainer = new BeanItemContainer<Company>(Company.class);
 		offerCounterpartyValueContainer.addAll(offerCounterpartyValueList);
 		offerCounterpartyValue.setContainerDataSource(offerCounterpartyValueContainer);
@@ -1333,8 +1340,8 @@ public class ContractDetailMainView extends CustomComponent {
 		CounterpartyValue.addStyleName("erp-form-control");
 		CounterpartyValue.setRequired(true);
 		CounterpartyValue.setRequiredError("Contract Counterparty can not be null.");
-		List<Company> CounterpartyValueList = 
-				companyService.findByCompanyTypeId(ItemEnum.getInstance().COMPANY_TYPE_COMMERCIAL_TRADER.getId());
+		List<Company> CounterpartyValueList = companyService
+				.findByCompanyTypeId(ItemEnum.getInstance().COMPANY_TYPE_COMMERCIAL_TRADER.getId());
 		BeanItemContainer<Company> CounterpartyValueContainer = new BeanItemContainer<Company>(Company.class);
 		CounterpartyValueContainer.addAll(CounterpartyValueList);
 		CounterpartyValue.setContainerDataSource(CounterpartyValueContainer);
@@ -1356,8 +1363,8 @@ public class ContractDetailMainView extends CustomComponent {
 		Scounterparty.addStyleName("erp-form-label");
 		SCounterpartyValue = new ComboBox();
 		SCounterpartyValue.addStyleName("erp-form-control");
-		List<Company> SCounterpartyValueList = 
-				companyService.findByCompanyTypeId(ItemEnum.getInstance().COMPANY_TYPE_COMMERCIAL_TRADER.getId());
+		List<Company> SCounterpartyValueList = companyService
+				.findByCompanyTypeId(ItemEnum.getInstance().COMPANY_TYPE_COMMERCIAL_TRADER.getId());
 		BeanItemContainer<Company> SCounterpartyValueContainer = new BeanItemContainer<Company>(Company.class);
 		SCounterpartyValueContainer.addAll(SCounterpartyValueList);
 		SCounterpartyValue.setContainerDataSource(SCounterpartyValueContainer);
@@ -1371,8 +1378,8 @@ public class ContractDetailMainView extends CustomComponent {
 		Icounterparty.addStyleName("erp-form-label");
 		ICounterpartyValue = new ComboBox();
 		ICounterpartyValue.addStyleName("erp-form-control");
-		List<Company> ICounterpartyValueList = 
-				companyService.findByCompanyTypeId(ItemEnum.getInstance().COMPANY_TYPE_COMMERCIAL_TRADER.getId());
+		List<Company> ICounterpartyValueList = companyService
+				.findByCompanyTypeId(ItemEnum.getInstance().COMPANY_TYPE_COMMERCIAL_TRADER.getId());
 		BeanItemContainer<Company> ICounterpartyValueContainer = new BeanItemContainer<Company>(Company.class);
 		ICounterpartyValueContainer.addAll(ICounterpartyValueList);
 		ICounterpartyValue.setContainerDataSource(ICounterpartyValueContainer);
@@ -1387,8 +1394,8 @@ public class ContractDetailMainView extends CustomComponent {
 		regardCounterpartyValue.addStyleName("erp-form-control");
 		regardCounterpartyValue.setRequired(true);
 		regardCounterpartyValue.setRequiredError("Regard Counterparty can not be null.");
-		List<Company> regardCounterpartyValueList = 
-				companyService.findByCompanyTypeId(ItemEnum.getInstance().COMPANY_TYPE_CHINESE.getId());
+		List<Company> regardCounterpartyValueList = companyService
+				.findByCompanyTypeId(ItemEnum.getInstance().COMPANY_TYPE_CHINESE.getId());
 		BeanItemContainer<Company> regardCounterpartyValueContainer = new BeanItemContainer<Company>(Company.class);
 		regardCounterpartyValueContainer.addAll(regardCounterpartyValueList);
 		regardCounterpartyValue.setContainerDataSource(regardCounterpartyValueContainer);
@@ -1409,8 +1416,8 @@ public class ContractDetailMainView extends CustomComponent {
 		Broker.addStyleName("erp-form-label");
 		BrokerValue = new ComboBox();
 		BrokerValue.addStyleName("erp-form-control");
-		List<Company> BrokerValueList = 
-				companyService.findByCompanyTypeId(ItemEnum.getInstance().COMPANY_TYPE_TRADE_BROKER.getId());
+		List<Company> BrokerValueList = companyService
+				.findByCompanyTypeId(ItemEnum.getInstance().COMPANY_TYPE_TRADE_BROKER.getId());
 		BeanItemContainer<Company> BrokerValueContainer = new BeanItemContainer<Company>(Company.class);
 		BrokerValueContainer.addAll(BrokerValueList);
 		BrokerValue.setContainerDataSource(BrokerValueContainer);
@@ -4008,6 +4015,9 @@ public class ContractDetailMainView extends CustomComponent {
 			UI.getCurrent().addWindow(addShipPartyWindow);
 		});
 
+		if (resourceItem.getContract().getRoleId().equals(ItemEnum.getInstance().CONTRACT_ROLE_BUYER.getItem()))
+			commodityInfoPanel.addHeaderComponents(buildSendEmailBtn(resourceItem));
+
 		ConfirmButton commDel = new ConfirmButton(StringConstants.DELETE, StringConstants.CONFIRM_DELETE);
 		commDel.addStyleName("erp-btn erp-secondary");
 		// commoperation.addComponent(commDel);
@@ -4029,6 +4039,17 @@ public class ContractDetailMainView extends CustomComponent {
 			commDel.setVisible(false);
 		}
 		return resourceLayout;
+	}
+
+	private Button buildSendEmailBtn(Contractresource resource) {
+		Button btn = new Button(StringConstants.EMAIL);
+		btn.addStyleName("erp-btn erp-primary");
+		btn.addClickListener((e) -> {
+			Window window = context.getBean(SendEmailWindow.class,
+					emailDataSourceHelper.buildEmailDataSource(resource));
+			UI.getCurrent().addWindow(window);
+		});
+		return btn;
 	}
 
 	// 刷新附件表格
@@ -4273,7 +4294,7 @@ public class ContractDetailMainView extends CustomComponent {
 		if (isSell) {
 			if (resource.getCounterpartyResource() != null) {
 				caption = "Resource Id:" + resource.getCounterpartyResource().getResourceRef();
-			}else{
+			} else {
 				caption = "Resource Id:" + resource.getResourceRef();
 			}
 		} else {

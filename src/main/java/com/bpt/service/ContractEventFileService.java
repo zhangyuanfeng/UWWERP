@@ -37,6 +37,10 @@ public class ContractEventFileService {
 		
 	}
 	
+	public List<ContractEventFile>  findByContractShipmentEventAndAttachmentType(ContractShipmentEvent contractShipmentEvent, Item attachmentType){
+		return contractEventFileRepository.findByContractShipmentEventAndAttachmentType(contractShipmentEvent, attachmentType);
+	}
+	
 	public void save(ContractEventFile contractEventFile){
 		String fileName = contractEventFile.getFileName();
 		if(fileName!=null){
