@@ -1,6 +1,7 @@
 package com.bpt.entity;
 
 import java.io.Serializable;
+import java.math.BigDecimal;
 
 import javax.persistence.Entity;
 import javax.persistence.FetchType;
@@ -31,6 +32,8 @@ public class LongTermContractCommodity implements Serializable, BaseEntity {
 	@ManyToOne(fetch = FetchType.EAGER)
 	@JoinColumn(name = "commodity_id")
 	private Commodity commodity;
+	
+	private BigDecimal quantity;
 
 	public Integer getId() {
 		return id;
@@ -56,6 +59,14 @@ public class LongTermContractCommodity implements Serializable, BaseEntity {
 		this.commodity = commodity;
 	}
 	
+	public BigDecimal getQuantity() {
+		return quantity;
+	}
+
+	public void setQuantity(BigDecimal quantity) {
+		this.quantity = quantity;
+	}
+
 	@Override
 	public int hashCode() {
 		final int prime = 31;
@@ -104,6 +115,11 @@ public class LongTermContractCommodity implements Serializable, BaseEntity {
 			if (other.commodity != null)
 				return false;
 		} else if (!commodity.equals(other.commodity))
+			return false;
+		if (quantity == null) {
+			if (other.quantity != null)
+				return false;
+		} else if (!quantity.equals(other.quantity))
 			return false;
 		return true;
 	}
