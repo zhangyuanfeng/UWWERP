@@ -1,9 +1,7 @@
 package com.bpt.ui.view.physical.Contract.Payment.search;
 
 import java.text.SimpleDateFormat;
-import java.util.HashSet;
 import java.util.List;
-import java.util.Set;
 import javax.annotation.PostConstruct;
 import org.activiti.engine.HistoryService;
 import org.activiti.engine.history.HistoricProcessInstance;
@@ -12,7 +10,6 @@ import org.springframework.context.ApplicationContext;
 import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
 import org.tepi.filtertable.paged.PagedFilterControlConfig;
-
 import com.bpt.entity.ContractEventFile;
 import com.bpt.entity.ContractPayment;
 import com.bpt.entity.Item;
@@ -95,6 +92,17 @@ public class PaymentSearch extends CustomComponent {
 	public void updateData() {
 		container.removeAllItems();
 		List<PaymentResponse> paymentResponses = tableSearchService.findPaymentBySql(paymentRequest);
+		for (PaymentResponse response : paymentResponses) {			
+			// 处理MT
+			ContractPayment contractPayment = contractPaymentService.findById(response.getPaymentId());
+			// 附件类型
+			Item itemType= ItemEnum.getInstance().CONTRACTEVENTFILE_TYPE_MT.getItem();
+			List<ContractEventFile> contractEventFileList = contractEventFileService.
+					findByEventLinkTypeAndEventLinkIdAndAttachmentType("Payment", contractPayment.getId(),itemType);
+			if(contractEventFileList.size()>0){
+				response.setMT("Y");
+			}
+		}
 		container.addAll(paymentResponses);
 
 	}
@@ -209,17 +217,7 @@ public class PaymentSearch extends CustomComponent {
 			@Override
 			public Object generateCell(CustomTable source, Object itemId, Object columnId) {
 				PaymentResponse paymentResponse = (PaymentResponse) itemId;
-				ContractPayment contractPayment = contractPaymentService.findById(paymentResponse.getPaymentId());
-				// 附件类型
-				Item itemType= ItemEnum.getInstance().CONTRACTEVENTFILE_TYPE_MT.getItem();
-				List<ContractEventFile> contractEventFileList = contractEventFileService.
-						findByEventLinkTypeAndEventLinkIdAndAttachmentType("Payment", contractPayment.getId(),itemType);
-				if(contractEventFileList.size()>0){
-					return new Label("Y");
-				}else{
-					return null;
-				}
-				//return null;
+				return new Label(paymentResponse.getMT());
 			}
 		});
 		table.addGeneratedColumn("action", new ColumnGenerator() {
