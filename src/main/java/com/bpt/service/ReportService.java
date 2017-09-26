@@ -9,6 +9,7 @@ import org.springframework.stereotype.Repository;
 import org.springframework.stereotype.Service;
 
 import com.bpt.repository.ReportRepository;
+import com.bpt.ui.view.report.Index.IndexReportRespond;
 import com.bpt.util.StringUtils;
 
 @Repository
@@ -25,5 +26,22 @@ public class ReportService {
 	public List<Map<String, Object>> findMapObj(String fileName) {
 		String path = StringUtils.file2String(new File(PATH + fileName), "UTF-8");
 		return reportRepository.findMapObj(path);
+	}
+	
+	public List<Map<String, Object>> findIndexObj(String fileName, IndexReportRespond indexReportRespond) {
+		String sql = StringUtils.file2String(new File(PATH + fileName), "UTF-8");
+		return reportRepository.findIndexObj(sql,indexReportRespond);
+	}
+
+	public List<String> findIndexDesc() {
+		String sql=" SELECT DISTINCT"+
+				" (price_index.index_desc) AS 'index_desc'"+
+				" FROM"+
+				" price_index"+
+				" WHERE"+
+				" price_index.index_type_id = 14"+
+				" AND price_index.index_desc IS NOT NULL"+
+				" AND price_index.index_desc != ''";
+		return reportRepository.findIndexDesc(sql);
 	}
 }

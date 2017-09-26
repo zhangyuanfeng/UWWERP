@@ -2,6 +2,7 @@ package com.bpt.ui.view.report;
 
 import com.bpt.ui.view.report.BalancePayment.BalancePaymentView;
 import com.bpt.ui.view.report.BalancePaymentSummary.BalancePaymentSummaryView;
+import com.bpt.ui.view.report.Index.IndexView;
 import com.bpt.ui.view.report.Inventory.InventoryView;
 import com.bpt.ui.view.report.InvoiceExport.InvoiceExportView;
 import com.bpt.ui.view.report.InvoiceImport.InvoiceImportView;
@@ -40,7 +41,8 @@ public enum ReportType {
 	Outstanding_Export_VIEW("Outstanding_Export", OutstandingExportPaymentView.OUTEXPORTPAYMENT_VIEW, "Outstadning Payment Report-Export"),
 	ImportLCForecast_VIEW("LCForecast_Import", ImportLCForecastView.ImportLCForecastView_VIEW, "LC Forecast Report-Import"),
 	ExportLCForecast_VIEW("LCForecast_Export", ExportLCForecastView.ExportLCForecastView_VIEW, "LC Forecast Report-Export"),
-	REMIND_TASK_VIEW("RemindTask", RemindTaskView.REMIND_TASK_VIEW, "Remind Task Report");
+	REMIND_TASK_VIEW("RemindTask", RemindTaskView.REMIND_TASK_VIEW, "Remind Task Report"),
+	INDEX_VIEW("Index", IndexView.INDEX_VIEW, "Index Report");
 	/**
 	 * 模块
 	 */

@@ -1,0 +1,112 @@
+package com.bpt.ui.view.report.Index;
+
+import java.util.List;
+
+import javax.annotation.PostConstruct;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.annotation.Scope;
+import org.springframework.stereotype.Component;
+
+import com.bpt.service.ReportService;
+import com.constant.StringConstants;
+import com.vaadin.data.util.BeanItemContainer;
+import com.vaadin.ui.Alignment;
+import com.vaadin.ui.Button;
+import com.vaadin.ui.ComboBox;
+import com.vaadin.ui.GridLayout;
+import com.vaadin.ui.HorizontalLayout;
+import com.vaadin.ui.Label;
+import com.vaadin.ui.VerticalLayout;
+import com.vaadin.ui.Window;
+
+@SuppressWarnings("serial")
+@Component
+@Scope("prototype")
+public class IndexRequestWindow extends Window {
+
+
+	private ComboBox indexDescValue;
+	
+	private BeanItemContainer<String> indexDescContainer;
+	private Button sumbit;
+	private IndexView panel;
+
+	@Autowired
+	private ReportService reportService;
+	
+	private IndexReportRespond indexReportRespond;
+
+	public IndexRequestWindow(IndexView panel) {
+		this.panel = panel;
+	}
+
+	@PostConstruct
+	private void init() {
+		initUI();
+		initEvent();
+		initData();
+	}
+
+	private void initData() {
+		// 获取已有的查询条件
+		indexReportRespond = panel.getIndexReportRespond();
+		
+		indexDescValue.setValue(indexReportRespond.getIndexDesc());
+	}
+
+	private void initEvent() {
+		sumbit.addClickListener(e -> {	
+			indexReportRespond.setIndexDesc((String)indexDescValue.getValue());
+			panel.setIndexReportRespond(indexReportRespond);
+			panel.createUI();
+			close();
+		});
+	}
+
+	private void initUI() {
+		setModal(true);
+		center();
+		setWidth("800px");
+		setCaption(StringConstants.Set_Condition);
+
+		VerticalLayout mainLayout = new VerticalLayout();
+		mainLayout.setSpacing(true);
+		mainLayout.setMargin(true);
+		setContent(mainLayout);
+
+		GridLayout gridLayout = buildInput();
+		mainLayout.addComponent(gridLayout);
+		gridLayout.setSpacing(true);
+		gridLayout.setWidth("100%");
+		
+		HorizontalLayout actionLayout = new HorizontalLayout();
+
+		sumbit = new Button(StringConstants.SUBMIT);
+		sumbit.addStyleName("erp-btn erp-primary");
+		mainLayout.addComponent(actionLayout);
+		mainLayout.setComponentAlignment(actionLayout, Alignment.MIDDLE_CENTER);
+		actionLayout.addComponent(sumbit);
+		actionLayout.setComponentAlignment(sumbit, Alignment.MIDDLE_CENTER);
+	}
+
+	private GridLayout buildInput() {
+		GridLayout grid = new GridLayout(2, 1);
+		grid.setWidth("100%");
+		grid.addStyleName("erp-form");
+		grid.setSpacing(true);
+		
+		// 指数描述
+		Label contractRefLabel = new Label("Index Desc:");
+		contractRefLabel.addStyleName("erp-form-label");
+		grid.addComponent(contractRefLabel, 0, 0);
+		indexDescValue = new ComboBox();
+		List<String> indexDescList=this.reportService.findIndexDesc();
+		indexDescContainer=new BeanItemContainer<String>(String.class);
+		indexDescContainer.addAll(indexDescList);
+		indexDescValue.setContainerDataSource(indexDescContainer);
+		grid.addComponent(indexDescValue, 1, 0);
+
+		return grid;
+	}
+}
