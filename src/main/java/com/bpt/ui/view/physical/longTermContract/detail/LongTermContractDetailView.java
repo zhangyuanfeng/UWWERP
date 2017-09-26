@@ -591,8 +591,8 @@ public class LongTermContractDetailView extends CustomComponent {
 		counterpartyBox.setRequired(true);
 		counterpartyBox.setRequiredError("Long Term Contract Counterparty can not be null.");
 		counterpartyBox.addStyleName("erp-form-control");
-		List<Company> counterpartyList = 
-				companyService.findByCompanyTypeId(ItemEnum.getInstance().COMPANY_TYPE_COMMERCIAL_TRADER.getId());
+		List<Company> counterpartyList = companyService
+				.findByCompanyTypeId(ItemEnum.getInstance().COMPANY_TYPE_COMMERCIAL_TRADER.getId());
 		BeanItemContainer<Company> counterpartyContainer = new BeanItemContainer<Company>(Company.class);
 		counterpartyContainer.addAll(counterpartyList);
 		counterpartyBox.setContainerDataSource(counterpartyContainer);
@@ -617,8 +617,8 @@ public class LongTermContractDetailView extends CustomComponent {
 		brokerBox.setRequired(true);
 		brokerBox.setRequiredError("Long Term Contract Broker can not be null.");
 		brokerBox.addStyleName("erp-form-control");
-		List<Company> brokerList = 
-				companyService.findByCompanyTypeId(ItemEnum.getInstance().COMPANY_TYPE_TRADE_BROKER.getId());
+		List<Company> brokerList = companyService
+				.findByCompanyTypeId(ItemEnum.getInstance().COMPANY_TYPE_TRADE_BROKER.getId());
 		BeanItemContainer<Company> brokerContainer = new BeanItemContainer<Company>(Company.class);
 		brokerContainer.addAll(brokerList);
 		brokerBox.setContainerDataSource(brokerContainer);
@@ -643,8 +643,8 @@ public class LongTermContractDetailView extends CustomComponent {
 		regardAsBox.setRequired(true);
 		regardAsBox.setRequiredError("Long Term Contract Regard As can not be null.");
 		regardAsBox.addStyleName("erp-form-control");
-		List<Company> regardAsList = 
-				companyService.findByCompanyTypeId(ItemEnum.getInstance().COMPANY_TYPE_CHINESE.getId());
+		List<Company> regardAsList = companyService
+				.findByCompanyTypeId(ItemEnum.getInstance().COMPANY_TYPE_CHINESE.getId());
 		BeanItemContainer<Company> regardAsContainer = new BeanItemContainer<Company>(Company.class);
 		regardAsContainer.addAll(regardAsList);
 		regardAsBox.setContainerDataSource(regardAsContainer);
@@ -1649,12 +1649,14 @@ public class LongTermContractDetailView extends CustomComponent {
 					deleteFile(contractEventFile, ftpSource, table);
 				});
 				operationLayout.addComponents(downloadButton, deleteBtn);
-				
-				Button filePreviewBtn = new Button(FontAwesome.ENVELOPE_O);
-				operationLayout.addComponent(filePreviewBtn);
-				filePreviewBtn.addClickListener((e) -> {
-					UI.getCurrent().addWindow(context.getBean(FilePreviewWindow.class, contractEventFile));
-				});
+
+				if (contractEventFile.getFileName().endsWith(".eml")) {
+					Button filePreviewBtn = new Button(FontAwesome.SEARCH);
+					operationLayout.addComponent(filePreviewBtn);
+					filePreviewBtn.addClickListener((e) -> {
+						UI.getCurrent().addWindow(context.getBean(FilePreviewWindow.class, contractEventFile));
+					});
+				}
 				return operationLayout;
 			}
 		});

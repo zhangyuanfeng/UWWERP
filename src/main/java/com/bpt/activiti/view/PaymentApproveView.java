@@ -366,12 +366,14 @@ public class PaymentApproveView extends CustomComponent implements InvoiceRefres
 						new StreamResource(context.getBean(FtpSource.class, newName), oldname));
 				fileDownloader.extend(downloadButton);
 				operationLayout.addComponents(downloadButton);
-				
-				Button filePreviewBtn = new Button(FontAwesome.ENVELOPE_O);
-				operationLayout.addComponent(filePreviewBtn);
-				filePreviewBtn.addClickListener((e) -> {
-					UI.getCurrent().addWindow(context.getBean(FilePreviewWindow.class, contractEventFile));
-				});
+
+				if (contractEventFile.getFileName().endsWith(".eml")) {
+					Button filePreviewBtn = new Button(FontAwesome.SEARCH);
+					operationLayout.addComponent(filePreviewBtn);
+					filePreviewBtn.addClickListener((e) -> {
+						UI.getCurrent().addWindow(context.getBean(FilePreviewWindow.class, contractEventFile));
+					});
+				}
 
 				return operationLayout;
 			}
@@ -576,23 +578,27 @@ public class PaymentApproveView extends CustomComponent implements InvoiceRefres
 		}
 		table.setPageLength(table.getItemIds().size());
 
-/*		// 初始化模版下载
-		ContractPaymentTemplate template = (ContractPaymentTemplate) context.getBean(ContractPaymentWordTemplate.class);
-		template.initData(contractPayment, StringConstants.ContractPaymentWordTemplateName);
-
-		FileDownloader fileDownloader = new FileDownloader(
-				new StreamResource(template, contractPayment.getPaymentRef() + "付款联系单.docx"));
-		fileDownloader.extend(downloadFile);
-*/
+		/*
+		 * // 初始化模版下载 ContractPaymentTemplate template =
+		 * (ContractPaymentTemplate)
+		 * context.getBean(ContractPaymentWordTemplate.class);
+		 * template.initData(contractPayment,
+		 * StringConstants.ContractPaymentWordTemplateName);
+		 * 
+		 * FileDownloader fileDownloader = new FileDownloader( new
+		 * StreamResource(template, contractPayment.getPaymentRef() +
+		 * "付款联系单.docx")); fileDownloader.extend(downloadFile);
+		 */
 		StreamSourceAsWordTemplate wordTemplate = context.getBean(StreamSourceAsWordTemplate.class);
 		PaymentContact paymentContact = context.getBean(PaymentContact.class);
-		
+
 		// 根据合同数据以及模板文件，进行初始化
-		wordTemplate.initData(paymentContact.getConfig(contractPayment), StringConstants.ContractPaymentWordTemplateName);
-		DownloaderUtil confirmationReceiptDownloader = 
-				new DownloaderUtil(wordTemplate, contractPayment.getPaymentRef() + "付款联系单.docx");
+		wordTemplate.initData(paymentContact.getConfig(contractPayment),
+				StringConstants.ContractPaymentWordTemplateName);
+		DownloaderUtil confirmationReceiptDownloader = new DownloaderUtil(wordTemplate,
+				contractPayment.getPaymentRef() + "付款联系单.docx");
 		confirmationReceiptDownloader.extend(downloadFile);
-		
+
 		// // 查询该显示该payment的附件 可下载。
 		attachmentTable.setPageLength(attachmentTable.getItemIds().size());
 		paymentEventFileContainer.removeAllItems();

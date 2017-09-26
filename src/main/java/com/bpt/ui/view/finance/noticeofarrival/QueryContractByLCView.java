@@ -94,7 +94,7 @@ public class QueryContractByLCView extends CustomComponent implements BaseView {
 	private LCService lcService;
 	@Autowired
 	private ArrivalNoticeService arrivalNoticeService;
-	
+
 	@Autowired
 	private FormService formService;
 
@@ -171,7 +171,7 @@ public class QueryContractByLCView extends CustomComponent implements BaseView {
 		table.setColumnHeader("counterpartyId", StringConstants.COUNTER_PARTY);
 		table.setColumnHeader("roleId", StringConstants.USER_ROLE);
 		table.setColumnHeader("paymentTermId", StringConstants.Payment_Terms);
-		table.setColumnHeader("operationUserId",StringConstants.OPERATION_USER);
+		table.setColumnHeader("operationUserId", StringConstants.OPERATION_USER);
 
 		table.addGeneratedColumn("action", new ColumnGenerator() {
 			@Override
@@ -183,7 +183,8 @@ public class QueryContractByLCView extends CustomComponent implements BaseView {
 						Iterator<LcResourceMapping> stuIter = contractList.iterator();
 						if (stuIter.hasNext()) {
 							LcResourceMapping contract = stuIter.next();
-							if(!contract.getResource().getContract().getId().equals(elementData.getResource().getContract().getId())){
+							if (!contract.getResource().getContract().getId()
+									.equals(elementData.getResource().getContract().getId())) {
 
 								NotificationUtil.error("Please select the same contract.");
 								chkbox.setValue(false);
@@ -212,7 +213,6 @@ public class QueryContractByLCView extends CustomComponent implements BaseView {
 				return new Label(elementData.getLetterofcredit().getLcReference());
 			}
 		});
-
 
 		table.addGeneratedColumn("resourceId", new ColumnGenerator() {
 			@Override
@@ -255,7 +255,8 @@ public class QueryContractByLCView extends CustomComponent implements BaseView {
 			}
 		});
 
-		table.setVisibleColumns("action","LCRef", "resourceId", "counterpartyId", "roleId", "paymentTermId", "operationUserId");
+		table.setVisibleColumns("action", "LCRef", "resourceId", "counterpartyId", "roleId", "paymentTermId",
+				"operationUserId");
 		return table;
 	}
 
@@ -273,20 +274,20 @@ public class QueryContractByLCView extends CustomComponent implements BaseView {
 		// 上传器
 		upload = new Upload(null, receiver);
 		upload.addStyleName("erp-primary");
-		
-		HorizontalLayout  horLayout=new HorizontalLayout();
+
+		HorizontalLayout horLayout = new HorizontalLayout();
 		horLayout.setSpacing(true);
-		GridLayout grid=new GridLayout(2,1);
+		GridLayout grid = new GridLayout(2, 1);
 		grid.addStyleName("erp-form");
-		Label dateLabel=new Label(StringConstants.LAST_PAYMENT_DATE);
+		Label dateLabel = new Label(StringConstants.LAST_PAYMENT_DATE);
 		dateLabel.addStyleName("erp-form-label");
-		grid.addComponent(dateLabel,0,0);
-		lastPaymentDate=new DateField();
+		grid.addComponent(dateLabel, 0, 0);
+		lastPaymentDate = new DateField();
 		lastPaymentDate.setRequired(true);
 		lastPaymentDate.addStyleName("erp-form-control");
-		grid.addComponent(lastPaymentDate,1,0);
-		horLayout.addComponents(upload,grid);
-		
+		grid.addComponent(lastPaymentDate, 1, 0);
+		horLayout.addComponents(upload, grid);
+
 		fileLayout.addComponent(horLayout);
 
 		// 生成模版功能
@@ -354,14 +355,16 @@ public class QueryContractByLCView extends CustomComponent implements BaseView {
 					map.remove(contractEventFile);
 					contractEventFileContainer.removeAllItems();
 					contractEventFileContainer.addAll(contractEventFileList);
-				});							
-				operationLayout.addComponents(deleteBtn);
-				
-				Button filePreviewBtn = new Button(FontAwesome.ENVELOPE_O);
-				operationLayout.addComponent(filePreviewBtn);
-				filePreviewBtn.addClickListener((e) -> {
-					UI.getCurrent().addWindow(context.getBean(FilePreviewWindow.class, contractEventFile));
 				});
+				operationLayout.addComponents(deleteBtn);
+
+				if (contractEventFile.getFileName().endsWith(".eml")) {
+					Button filePreviewBtn = new Button(FontAwesome.SEARCH);
+					operationLayout.addComponent(filePreviewBtn);
+					filePreviewBtn.addClickListener((e) -> {
+						UI.getCurrent().addWindow(context.getBean(FilePreviewWindow.class, contractEventFile));
+					});
+				}
 				return operationLayout;
 			}
 		});
@@ -383,15 +386,16 @@ public class QueryContractByLCView extends CustomComponent implements BaseView {
 			List<LcResourceMapping> LcResourceMappingList = lcResourceService.findByImportLc(searchText.getValue());
 			List<LcResourceMapping> AddLcResourceMappingList = new Vector();
 			contractList.clear();
-			for(LcResourceMapping lcResourceMapping:LcResourceMappingList){
+			for (LcResourceMapping lcResourceMapping : LcResourceMappingList) {
 				Boolean addFlag = false;
-				for(LcResourceMapping lcResource:AddLcResourceMappingList){
-					if(lcResource.getResource().getContract().getId() == lcResourceMapping.getResource().getContract().getId()){
+				for (LcResourceMapping lcResource : AddLcResourceMappingList) {
+					if (lcResource.getResource().getContract().getId() == lcResourceMapping.getResource().getContract()
+							.getId()) {
 						addFlag = true;
 						break;
 					}
 				}
-				if(!addFlag){
+				if (!addFlag) {
 					AddLcResourceMappingList.add(lcResourceMapping);
 					contractContainer.addBean(lcResourceMapping);
 				}
@@ -457,8 +461,8 @@ public class QueryContractByLCView extends CustomComponent implements BaseView {
 				NotificationUtil.error(StringConstants.PLEASE_SELECT_A_CONTRACT);
 				return;
 			}
-			
-			if(lastPaymentDate.getValue() == null){
+
+			if (lastPaymentDate.getValue() == null) {
 				NotificationUtil.error(StringConstants.LAST_PAYMENT_DATE_CAN_NOT_BE_NULL);
 				return;
 			}
@@ -478,12 +482,12 @@ public class QueryContractByLCView extends CustomComponent implements BaseView {
 
 				Letterofcredit lc = lcResourceMapping.getLetterofcredit();
 
-				contractShipmentEvent.setEventName("Notice of Arrival L/C:"+lc.getLcReference());
+				contractShipmentEvent.setEventName("Notice of Arrival L/C:" + lc.getLcReference());
 
 				lc.setDocReciveDate(new Date());
 
 				lcService.save(lc);
-				
+
 				// 为每个合同都追加附件
 				for (ContractEventFile contractEventFile : contractEventFileList) {
 					// 重命名
@@ -498,18 +502,17 @@ public class QueryContractByLCView extends CustomComponent implements BaseView {
 				}
 
 				contractShipmentEvent = contractShipmentEventService.save(contractShipmentEvent, contractEventFileList);
-				
-				//添加一个最晚付款日期,保存到notice arrival 表 BE-734
-				ArrivalNotice  arrivalNotice =new ArrivalNotice();
+
+				// 添加一个最晚付款日期,保存到notice arrival 表 BE-734
+				ArrivalNotice arrivalNotice = new ArrivalNotice();
 				arrivalNotice.setContractId(lcResourceMapping.getResource().getContract());
 				arrivalNotice.setLcId(lc);
 				arrivalNotice.setPaymentDueDate(lastPaymentDate.getValue());
 				arrivalNotice.setCreateDate(new Date());
 				arrivalNotice.setOperatorId(getCurrentUser());
 				arrivalNotice.setEventId(contractShipmentEvent.getId());
-				
-			    arrivalNoticeService.save(arrivalNotice);
 
+				arrivalNoticeService.save(arrivalNotice);
 
 			}
 			submitAfter();

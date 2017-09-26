@@ -194,8 +194,6 @@ public class BrowsePaymentWindow extends Window implements InvoiceRefresh {
 		detailValue.addStyleName("erp-form-control");
 		gridLayout.addComponent(detailValue, 3, 4, 5, 4);
 
-	
-
 		Label createUser = new Label(StringConstants.CREATE_USER);
 		createUser.addStyleName("erp-control-label");
 		createUserValue = new Label();
@@ -209,7 +207,7 @@ public class BrowsePaymentWindow extends Window implements InvoiceRefresh {
 		updateUserValue.addStyleName("erp-form-control");
 		gridLayout.addComponent(updateUser, 2, 5);
 		gridLayout.addComponent(updateUserValue, 3, 5);
-		
+
 		// Payment Role
 		Label paymentRole = new Label("Payment Role");
 		paymentRole.addStyleName("erp-control-label");
@@ -309,12 +307,14 @@ public class BrowsePaymentWindow extends Window implements InvoiceRefresh {
 						new StreamResource(context.getBean(FtpSource.class, newName), oldname));
 				fileDownloader.extend(downloadButton);
 				operationLayout.addComponents(downloadButton);
-				
-				Button filePreviewBtn = new Button(FontAwesome.ENVELOPE_O);
-				operationLayout.addComponent(filePreviewBtn);
-				filePreviewBtn.addClickListener((e) -> {
-					UI.getCurrent().addWindow(context.getBean(FilePreviewWindow.class, contractEventFile));
-				});
+
+				if (contractEventFile.getFileName().endsWith(".eml")) {
+					Button filePreviewBtn = new Button(FontAwesome.SEARCH);
+					operationLayout.addComponent(filePreviewBtn);
+					filePreviewBtn.addClickListener((e) -> {
+						UI.getCurrent().addWindow(context.getBean(FilePreviewWindow.class, contractEventFile));
+					});
+				}
 
 				return operationLayout;
 			}
@@ -330,22 +330,24 @@ public class BrowsePaymentWindow extends Window implements InvoiceRefresh {
 	}
 
 	private void download(ContractPayment contractPayment) {
-/*		// 模版
-		ContractPaymentTemplate template = (ContractPaymentTemplate) context.getBean(ContractPaymentWordTemplate.class);
-		template.initData(contractPayment, StringConstants.ContractPaymentWordTemplateName);
-		// 下载源
-		StreamResource contractPaymentResource = new StreamResource(template,
-				contractPayment.getPaymentRef() + "付款联系单.docx");
-		FileDownloader downloader = new FileDownloader(contractPaymentResource);
-		downloader.extend(downloadFile);
-*/		
+		/*
+		 * // 模版 ContractPaymentTemplate template = (ContractPaymentTemplate)
+		 * context.getBean(ContractPaymentWordTemplate.class);
+		 * template.initData(contractPayment,
+		 * StringConstants.ContractPaymentWordTemplateName); // 下载源
+		 * StreamResource contractPaymentResource = new StreamResource(template,
+		 * contractPayment.getPaymentRef() + "付款联系单.docx"); FileDownloader
+		 * downloader = new FileDownloader(contractPaymentResource);
+		 * downloader.extend(downloadFile);
+		 */
 		StreamSourceAsWordTemplate wordTemplate = context.getBean(StreamSourceAsWordTemplate.class);
 		PaymentContact paymentContact = context.getBean(PaymentContact.class);
-		
+
 		// 根据合同数据以及模板文件，进行初始化
-		wordTemplate.initData(paymentContact.getConfig(contractPayment), StringConstants.ContractPaymentWordTemplateName);
-		DownloaderUtil confirmationReceiptDownloader = 
-				new DownloaderUtil(wordTemplate, contractPayment.getPaymentRef() + "付款联系单.docx");
+		wordTemplate.initData(paymentContact.getConfig(contractPayment),
+				StringConstants.ContractPaymentWordTemplateName);
+		DownloaderUtil confirmationReceiptDownloader = new DownloaderUtil(wordTemplate,
+				contractPayment.getPaymentRef() + "付款联系单.docx");
 		confirmationReceiptDownloader.extend(downloadFile);
 	}
 
@@ -394,13 +396,13 @@ public class BrowsePaymentWindow extends Window implements InvoiceRefresh {
 		if (contractPayment.getPayRole() != null) {
 			paymentRoleValue.setValue(contractPayment.getPayRole().getName());
 		}
-		if(contractPayment.getCreateBy()!=null){
+		if (contractPayment.getCreateBy() != null) {
 			createUserValue.setValue(contractPayment.getCreateBy().getName());
 		}
-		if(contractPayment.getUpdateBy()!=null){
+		if (contractPayment.getUpdateBy() != null) {
 			updateUserValue.setValue(contractPayment.getUpdateBy().getName());
 		}
-		if(contractPayment.getDetail()!=null){
+		if (contractPayment.getDetail() != null) {
 			detailValue.setValue(contractPayment.getDetail());
 		}
 		if (contractPayment.getLc() != null)

@@ -98,7 +98,7 @@ public class EditVesselNominationCard extends CustomComponent implements ShipSub
 
 	private ContractShipmentEvent contractShipmentEvent;
 	private Contractresource resource;
-	
+
 	@Autowired
 	private ContractresourceService contractresourceService;
 	@Autowired
@@ -185,20 +185,20 @@ public class EditVesselNominationCard extends CustomComponent implements ShipSub
 
 		// 初始化合同模版
 		List<FileTemplate> templateList = new ArrayList<>();
-		
+
 		List<FileTemplate> fileTemplateList = fileTemplateService.findAll();
 		for (FileTemplate template : fileTemplateList) {
 			if (template.getPath().startsWith("Cert")) {
 				FileTemplate orginal = new FileTemplate();
 				templateList.add(orginal);
-				
+
 				orginal.setId(template.getId());
 				orginal.setName(WaterRemarkContract.OrginalWaterRemark + " " + template.getName());
 				orginal.setPath(template.getPath());
-				
+
 				FileTemplate copy = new FileTemplate();
 				templateList.add(copy);
-				
+
 				copy.setId(template.getId() + 10000);
 				copy.setName(WaterRemarkContract.CopyWaterRemark + " " + template.getName());
 				copy.setPath(template.getPath());
@@ -207,7 +207,7 @@ public class EditVesselNominationCard extends CustomComponent implements ShipSub
 
 			}
 		}
-		
+
 		fileTemplateContainer.addAll(templateList);
 
 		// FTP文件处理器
@@ -380,12 +380,12 @@ public class EditVesselNominationCard extends CustomComponent implements ShipSub
 
 		});
 	}
-	
+
 	private void downloaderCertFile(FileTemplate template) {
 		DownloaderCertFile downloaderCertFile = context.getBean(DownloaderCertFile.class);
-	
+
 		contractEventFileList.addAll(downloaderCertFile.downloaderCertFile(resource, template));
-		
+
 		contractEventFileContainer.removeAllItems();
 		contractEventFileContainer.addAll(contractEventFileList);
 	}
@@ -608,11 +608,14 @@ public class EditVesselNominationCard extends CustomComponent implements ShipSub
 				});
 				operationLayout.addComponents(downloadButton, deleteBtn);
 
-				Button filePreviewBtn = new Button(FontAwesome.ENVELOPE_O);
-				operationLayout.addComponent(filePreviewBtn);
-				filePreviewBtn.addClickListener((e) -> {
-					UI.getCurrent().addWindow(context.getBean(FilePreviewWindow.class, contractEventFile));
-				});
+
+				if (contractEventFile.getFileName().endsWith(".eml")) {
+					Button filePreviewBtn = new Button(FontAwesome.SEARCH);
+					operationLayout.addComponent(filePreviewBtn);
+					filePreviewBtn.addClickListener((e) -> {
+						UI.getCurrent().addWindow(context.getBean(FilePreviewWindow.class, contractEventFile));
+					});
+				}
 				return operationLayout;
 			}
 		});

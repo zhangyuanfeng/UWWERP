@@ -75,7 +75,7 @@ public class ViewContractInvoiceWindow extends Window {
 	private Label percentageValue;
 	private Label createUserValue;
 	private Label updateUserValue;
-	
+
 	private Label needFDValue;
 
 	private VerticalLayout rightlayout;
@@ -186,7 +186,7 @@ public class ViewContractInvoiceWindow extends Window {
 				"paymentRole", "amount", "balAmount", "payAmount", "currency");
 
 		mainLayout.addComponent(table);
-		
+
 		needFDValue = new Label();
 		mainLayout.addComponent(needFDValue);
 
@@ -364,12 +364,14 @@ public class ViewContractInvoiceWindow extends Window {
 					fileDownloader.extend(downloadButton);
 				});
 				operationLayout.addComponents(downloadButton);
-				
-				Button filePreviewBtn = new Button(FontAwesome.ENVELOPE_O);
-				operationLayout.addComponent(filePreviewBtn);
-				filePreviewBtn.addClickListener((e) -> {
-					UI.getCurrent().addWindow(context.getBean(FilePreviewWindow.class, contractEventFile));
-				});
+
+				if (contractEventFile.getFileName().endsWith(".eml")) {
+					Button filePreviewBtn = new Button(FontAwesome.SEARCH);
+					operationLayout.addComponent(filePreviewBtn);
+					filePreviewBtn.addClickListener((e) -> {
+						UI.getCurrent().addWindow(context.getBean(FilePreviewWindow.class, contractEventFile));
+					});
+				}
 				return operationLayout;
 			}
 		});
@@ -411,7 +413,7 @@ public class ViewContractInvoiceWindow extends Window {
 					return new Label(contractEventFile.getUpLoadUser().getUserid());
 			}
 		});
-		
+
 		fileTable.addGeneratedColumn("eventName", new ColumnGenerator() {
 			@Override
 			public Object generateCell(Table source, Object itemId, Object columnId) {
@@ -439,12 +441,14 @@ public class ViewContractInvoiceWindow extends Window {
 					fileDownloader.extend(downloadButton);
 				});
 				operationLayout.addComponents(downloadButton);
-				
-				Button filePreviewBtn = new Button(FontAwesome.ENVELOPE_O);
-				operationLayout.addComponent(filePreviewBtn);
-				filePreviewBtn.addClickListener((e) -> {
-					UI.getCurrent().addWindow(context.getBean(FilePreviewWindow.class, contractEventFile));
-				});
+
+				if (contractEventFile.getFileName().endsWith(".eml")) {
+					Button filePreviewBtn = new Button(FontAwesome.SEARCH);
+					operationLayout.addComponent(filePreviewBtn);
+					filePreviewBtn.addClickListener((e) -> {
+						UI.getCurrent().addWindow(context.getBean(FilePreviewWindow.class, contractEventFile));
+					});
+				}
 				return operationLayout;
 			}
 		});
@@ -702,7 +706,7 @@ public class ViewContractInvoiceWindow extends Window {
 			AmountValue.setValue("");
 		}
 
-		if(contractInvoice.getNoNeedFd()!=null && contractInvoice.getNoNeedFd()==1){
+		if (contractInvoice.getNoNeedFd() != null && contractInvoice.getNoNeedFd() == 1) {
 			needFDValue.setValue("This Invoice no need Freight Differential Cost or Laytime Cost.");
 		}
 		// 出口合同发票浏览界面提供出票功能

@@ -49,7 +49,7 @@ public class BrowseContractEventWindow extends Window {
 	private Label operatorLabel;
 	private BeanItemContainer<ContractEventFile> contractEventFileContainer;
 	private Set<ContractEventFile> contractEventFileList = new HashSet<ContractEventFile>();
-	
+
 	@Autowired
 	private ApplicationContext context;
 	@Autowired
@@ -91,18 +91,18 @@ public class BrowseContractEventWindow extends Window {
 			close();
 		});
 		main.addComponents(mainLayout, btnLayout);
-		
+
 		// 左边表单布局
 		VerticalLayout leftLayout = new VerticalLayout();
 		mainLayout.addComponent(leftLayout);
-		
+
 		// 表单布局放在垂直布局中
 		GridLayout gridLayout = new GridLayout(2, 4);
 		gridLayout.addStyleName("crm-form-view");
 		gridLayout.setSpacing(true);
 		gridLayout.setWidth("100%");
 		leftLayout.addComponent(gridLayout);
-		
+
 		Label eventType = new Label(StringConstants.Event_Type);
 		eventType.addStyleName("crm-control-label");
 		gridLayout.addComponent(eventType, 0, 0);
@@ -134,16 +134,16 @@ public class BrowseContractEventWindow extends Window {
 		resourceValue = new Label();
 		resourceValue.addStyleName("crm-form-control");
 		gridLayout.addComponent(resourceValue, 1, 3);
-		
+
 		cardLayout = new VerticalLayout();
 		leftLayout.addComponent(cardLayout);
-		
+
 		GridLayout operatorLayout = new GridLayout(2, 1);
 		operatorLayout.addStyleName("crm-form-view");
 		operatorLayout.setSpacing(true);
 		operatorLayout.setWidth("100%");
 		leftLayout.addComponent(operatorLayout);
-		
+
 		Label operator = new Label(StringConstants.OPERATION_USER);
 		operator.addStyleName("crm-control-label");
 		operatorLayout.addComponent(operator, 0, 0);
@@ -166,7 +166,7 @@ public class BrowseContractEventWindow extends Window {
 		table.setColumnHeader("action", StringConstants.ACTION);
 
 		table.setWidth("100%");
-		
+
 		table.addGeneratedColumn("upLoadUser", new ColumnGenerator() {
 			@Override
 			public Object generateCell(Table source, Object itemId, Object columnId) {
@@ -177,8 +177,7 @@ public class BrowseContractEventWindow extends Window {
 					return new Label(contractEventFile.getUpLoadUser().getUserid());
 			}
 		});
-		
-		
+
 		table.addGeneratedColumn("action", new ColumnGenerator() {
 			@Override
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
@@ -194,12 +193,14 @@ public class BrowseContractEventWindow extends Window {
 					fileDownloader.extend(downloadButton);
 				});
 				operationLayout.addComponents(downloadButton);
-				
-				Button filePreviewBtn = new Button(FontAwesome.ENVELOPE_O);
-				operationLayout.addComponent(filePreviewBtn);
-				filePreviewBtn.addClickListener((e) -> {
-					UI.getCurrent().addWindow(context.getBean(FilePreviewWindow.class, contractEventFile));
-				});
+
+				if (contractEventFile.getFileName().endsWith(".eml")) {
+					Button filePreviewBtn = new Button(FontAwesome.SEARCH);
+					operationLayout.addComponent(filePreviewBtn);
+					filePreviewBtn.addClickListener((e) -> {
+						UI.getCurrent().addWindow(context.getBean(FilePreviewWindow.class, contractEventFile));
+					});
+				}
 				return operationLayout;
 			}
 		});
@@ -229,18 +230,18 @@ public class BrowseContractEventWindow extends Window {
 				contractEventFileContainer.addAll(contractEventFileList);
 			}
 		}
-		
+
 		cardLayout.removeAllComponents();
-		
+
 		if (eventId == ItemEnum.getInstance().CONTRACT_EVENT_INTERNAL_TRANSFER.getId()) {
 			resourceLabel.setVisible(false);
 			resourceValue.setVisible(false);
-			
+
 			BrowseTransferCard transferCard = context.getBean(BrowseTransferCard.class);
 			cardLayout.addComponent(transferCard);
-			
-			ContractConfirmedTransfer transfer =
-					contractConfirmedTransferService.findByContractShipmentEvent(contractShipmentEvent);
+
+			ContractConfirmedTransfer transfer = contractConfirmedTransferService
+					.findByContractShipmentEvent(contractShipmentEvent);
 			if (transfer != null) {
 				transferCard.init(transfer);
 			}

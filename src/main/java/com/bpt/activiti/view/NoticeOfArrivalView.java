@@ -95,15 +95,15 @@ public class NoticeOfArrivalView extends CustomComponent {
 		EventTimeLabel.addStyleName("erp-form-control");
 		gridLayout.addComponent(EventTimeLabel, 1, 2);
 
-		Label resource = new Label(StringConstants.Contract+":");
+		Label resource = new Label(StringConstants.Contract + ":");
 		resource.addStyleName("erp-control-label");
 		gridLayout.addComponent(resource, 0, 3);
 		gridLayout.setComponentAlignment(resource, Alignment.MIDDLE_CENTER);
 		resourceLabel = new Label();
 		resourceLabel.addStyleName("erp-form-control");
 		gridLayout.addComponent(resourceLabel, 1, 3);
-		
-		Label lastPaymentDate = new Label(StringConstants.LAST_PAYMENT_DATE+":");
+
+		Label lastPaymentDate = new Label(StringConstants.LAST_PAYMENT_DATE + ":");
 		lastPaymentDate.addStyleName("erp-control-label");
 		gridLayout.addComponent(lastPaymentDate, 0, 4);
 		gridLayout.setComponentAlignment(lastPaymentDate, Alignment.MIDDLE_CENTER);
@@ -140,12 +140,14 @@ public class NoticeOfArrivalView extends CustomComponent {
 					fileDownloader.extend(downloadButton);
 				});
 				operationLayout.addComponents(downloadButton);
-				
-				Button filePreviewBtn = new Button(FontAwesome.ENVELOPE_O);
-				operationLayout.addComponent(filePreviewBtn);
-				filePreviewBtn.addClickListener((e) -> {
-					UI.getCurrent().addWindow(context.getBean(FilePreviewWindow.class, contractEventFile));
-				});
+
+				if (contractEventFile.getFileName().endsWith(".eml")) {
+					Button filePreviewBtn = new Button(FontAwesome.SEARCH);
+					operationLayout.addComponent(filePreviewBtn);
+					filePreviewBtn.addClickListener((e) -> {
+						UI.getCurrent().addWindow(context.getBean(FilePreviewWindow.class, contractEventFile));
+					});
+				}
 				return operationLayout;
 			}
 		});
@@ -156,35 +158,35 @@ public class NoticeOfArrivalView extends CustomComponent {
 		setCompositionRoot(panel);
 	}
 
-	public void initBrowseData(ContractShipmentEvent contractShipmentEvent,ArrivalNotice arrivalNotice) {
+	public void initBrowseData(ContractShipmentEvent contractShipmentEvent, ArrivalNotice arrivalNotice) {
 
 		SimpleDateFormat formater = new SimpleDateFormat("yyyy-MM-dd");
 		if (contractShipmentEvent.getEventId() != null)
 			eventTypeLabel.setValue(contractShipmentEvent.getEventId().getName());
 		else
 			eventTypeLabel.setValue("");
-		
+
 		if (contractShipmentEvent.getEventName() != null)
 			EventNameLabel.setValue(contractShipmentEvent.getEventName());
 		else
 			EventNameLabel.setValue("");
-		
+
 		if (contractShipmentEvent.getEventTime() != null)
 			EventTimeLabel.setValue(contractShipmentEvent.getEventTime().toString());
 		else
 			EventTimeLabel.setValue("");
-		
+
 		if (contractShipmentEvent.getContract() != null)
 			resourceLabel.setValue(contractShipmentEvent.getContract().getContractId());
 		else
 			resourceLabel.setValue("");
-		
-		if(arrivalNotice!=null)
+
+		if (arrivalNotice != null)
 			lastPaymentDateLabel.setValue(formater.format(arrivalNotice.getPaymentDueDate()));
 		else
 			lastPaymentDateLabel.setValue("");
-		
-		//清除list之前的值
+
+		// 清除list之前的值
 		contractEventFileList.clear();
 		// 附件
 		if (contractShipmentEvent.getContractEventFileList() != null) {

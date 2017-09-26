@@ -234,7 +234,7 @@ public class LoadingQuantityCard extends CustomComponent implements LadingbillSe
 					contractEventFileList.add(contractEventFile);
 					contractEventFileContainer.removeAllItems();
 					contractEventFileContainer.addAll(contractEventFileList);
-					
+
 				} else {
 					NotificationUtil.error("Please select the correct file upload ");
 				}
@@ -288,14 +288,14 @@ public class LoadingQuantityCard extends CustomComponent implements LadingbillSe
 			String contractId = "";
 			if (contractShipmentEvent.getContract() != null) {
 				contractId = contractShipmentEvent.getContract().getContractId() + "_";
-				
+
 				contractEventFile.setEventLinkId(contractShipmentEvent.getContract().getId());
 			}
 			contractEventFile.setFileName(contractId + newFilename);
 			contractEventFile.setEventLinkType("Contract");
 			contractEventFile.setUploadTime(new Date());
 			contractEventFile.setUpLoadUser(getCurrentUser());
-			
+
 			contractEventFileList.add(contractEventFile);
 
 			contractEventFileContainer.removeAllItems();
@@ -303,12 +303,12 @@ public class LoadingQuantityCard extends CustomComponent implements LadingbillSe
 
 		});
 	}
-	
+
 	private void downloaderCertFile(FileTemplate template) {
 		DownloaderCertFile downloaderCertFile = context.getBean(DownloaderCertFile.class);
-	
+
 		contractEventFileList.addAll(downloaderCertFile.downloaderCertFile(resource, template));
-		
+
 		contractEventFileContainer.removeAllItems();
 		contractEventFileContainer.addAll(contractEventFileList);
 	}
@@ -322,20 +322,20 @@ public class LoadingQuantityCard extends CustomComponent implements LadingbillSe
 
 		// 初始化合同模版
 		List<FileTemplate> templateList = new ArrayList<>();
-		
+
 		List<FileTemplate> fileTemplateList = fileTemplateService.findAll();
 		for (FileTemplate template : fileTemplateList) {
 			if (template.getPath().startsWith("Cert")) {
 				FileTemplate orginal = new FileTemplate();
 				templateList.add(orginal);
-				
+
 				orginal.setId(template.getId());
 				orginal.setName(WaterRemarkContract.OrginalWaterRemark + " " + template.getName());
 				orginal.setPath(template.getPath());
-				
+
 				FileTemplate copy = new FileTemplate();
 				templateList.add(copy);
-				
+
 				copy.setId(template.getId() + 10000);
 				copy.setName(WaterRemarkContract.CopyWaterRemark + " " + template.getName());
 				copy.setPath(template.getPath());
@@ -343,7 +343,7 @@ public class LoadingQuantityCard extends CustomComponent implements LadingbillSe
 				templateList.add(template);
 			}
 		}
-		
+
 		fileTemplateContainer.addAll(templateList);
 
 		// FTP文件处理器
@@ -502,7 +502,7 @@ public class LoadingQuantityCard extends CustomComponent implements LadingbillSe
 				return issueDateValue;
 			}
 		});
-		
+
 		table.addGeneratedColumn("issuedPlace", new ColumnGenerator() {
 
 			@Override
@@ -520,7 +520,7 @@ public class LoadingQuantityCard extends CustomComponent implements LadingbillSe
 					else
 						ladingbill.setIssuedPlace(null);
 				});
-				
+
 				return placeValue;
 			}
 		});
@@ -568,7 +568,8 @@ public class LoadingQuantityCard extends CustomComponent implements LadingbillSe
 			@Override
 			public Object generateCell(Table source, Object itemId, Object columnId) {
 				BLResourceMapping mapping = (BLResourceMapping) itemId;
-				ConfirmButton deleteLadingbill = new ConfirmButton(StringConstants.DELETE, StringConstants.CONFIRM_DELETE);
+				ConfirmButton deleteLadingbill = new ConfirmButton(StringConstants.DELETE,
+						StringConstants.CONFIRM_DELETE);
 				deleteLadingbill.addClickListener(e -> {
 					deleteLadingbill(mapping);
 				});
@@ -781,7 +782,6 @@ public class LoadingQuantityCard extends CustomComponent implements LadingbillSe
 						new StreamResource(context.getBean(FtpSource.class, newName), oldname));
 				fileDownloader.extend(downloadButton);
 
-				
 				ConfirmButton deleteBtn = new ConfirmButton(FontAwesome.TRASH_O, StringConstants.CONFIRM_DELETE);
 				deleteBtn.addClickListener(e -> {
 					// 删除
@@ -797,12 +797,14 @@ public class LoadingQuantityCard extends CustomComponent implements LadingbillSe
 					contractEventFileContainer.addAll(contractEventFileList);
 				});
 				operationLayout.addComponents(downloadButton, deleteBtn);
-				
-				Button filePreviewBtn = new Button(FontAwesome.ENVELOPE_O);
-				operationLayout.addComponent(filePreviewBtn);
-				filePreviewBtn.addClickListener((e) -> {
-					UI.getCurrent().addWindow(context.getBean(FilePreviewWindow.class, contractEventFile));
-				});
+
+				if (contractEventFile.getFileName().endsWith(".eml")) {
+					Button filePreviewBtn = new Button(FontAwesome.SEARCH);
+					operationLayout.addComponent(filePreviewBtn);
+					filePreviewBtn.addClickListener((e) -> {
+						UI.getCurrent().addWindow(context.getBean(FilePreviewWindow.class, contractEventFile));
+					});
+				}
 				return operationLayout;
 			}
 		});
@@ -838,16 +840,16 @@ public class LoadingQuantityCard extends CustomComponent implements LadingbillSe
 		shipInfoCard.init(ship);
 
 		// 装港
-		if(contractShipmentEvent.getLoadingPort()!=null){
+		if (contractShipmentEvent.getLoadingPort() != null) {
 			portOfLoadingValue.setValue(contractShipmentEvent.getLoadingPort());
-		}else{
+		} else {
 			portOfLoadingValue.setValue(resource.getLoadPort());
 		}
-		
+
 		// 卸港
-		if(contractShipmentEvent.getUnloadingPort()!=null){
+		if (contractShipmentEvent.getUnloadingPort() != null) {
 			portOfDischargeValue.setValue(contractShipmentEvent.getUnloadingPort());
-		}else{
+		} else {
 			portOfDischargeValue.setValue(resource.getDischargingPort());
 		}
 
@@ -887,23 +889,23 @@ public class LoadingQuantityCard extends CustomComponent implements LadingbillSe
 
 		for (BLResourceMapping mapping : bLResourceMappings) {
 			Ladingbill bill = mapping.getBl();
-			
-			if(bill.getId() !=null){
+
+			if (bill.getId() != null) {
 				Ladingbill oldBill = billLadingService.findById(bill.getId());
-				if(!bill.getBlRef().equals(oldBill.getBlRef())){
+				if (!bill.getBlRef().equals(oldBill.getBlRef())) {
 					List<ResourceComponent> componentList = resourceComponentService.findByBl(oldBill);
-					for(ResourceComponent component : componentList){
+					for (ResourceComponent component : componentList) {
 						String oldName = component.getComponentValueStage();
-						if(oldName.indexOf("|") > 0){
+						if (oldName.indexOf("|") > 0) {
 							String newName = bill.getBlRef() + oldName.substring(oldName.indexOf("|"));
 							component.setComponentValueStage(newName);
 							resourceComponentService.save(component);
 						}
 					}
-					
+
 				}
 			}
-			
+
 			bill.setLoadingPort((Port) portOfLoadingValue.getValue());
 			// 非必选
 			if (portOfDischargeValue.getValue() == null)
@@ -913,27 +915,29 @@ public class LoadingQuantityCard extends CustomComponent implements LadingbillSe
 
 			billLadingService.save(bill);
 			bLResourceMappingService.save(mapping);
-			
+
 			PriceIndex priceComponent = new PriceIndex();
 			priceComponent.setId(ItemConstants.PRICE_INDEX_WMT);
-	
-			ResourceComponent resourcecomponent = resourceComponentService.findByContractresourceAndBlAndDisportDeclarationAndPriceComponentAndEvent(
-					mapping.getContractResource(), bill, null, priceComponent,null);
-	
-			if(resourcecomponent!=null){
-				resourcecomponent.setComponentValueStage(bill.getBlRef()+"|Load|"+bill.getLoadingPort().getName());
+
+			ResourceComponent resourcecomponent = resourceComponentService
+					.findByContractresourceAndBlAndDisportDeclarationAndPriceComponentAndEvent(
+							mapping.getContractResource(), bill, null, priceComponent, null);
+
+			if (resourcecomponent != null) {
+				resourcecomponent.setComponentValueStage(bill.getBlRef() + "|Load|" + bill.getLoadingPort().getName());
 				resourcecomponent.setValue(bill.getWeight());
 				resourceComponentService.save(resourcecomponent);
-			}else{
+			} else {
 				ResourceComponent newresourcecomponentEvent = new ResourceComponent();
 				newresourcecomponentEvent.setContractresource(mapping.getContractResource());
 				newresourcecomponentEvent.setPriceComponent(priceComponent);
 				newresourcecomponentEvent.setBl(bill);
-				newresourcecomponentEvent.setComponentValueStage(bill.getBlRef()+"|Load|"+bill.getLoadingPort().getName());
+				newresourcecomponentEvent
+						.setComponentValueStage(bill.getBlRef() + "|Load|" + bill.getLoadingPort().getName());
 				newresourcecomponentEvent.setValue(bill.getWeight());
 				resourceComponentService.save(newresourcecomponentEvent);
 			}
-	
+
 		}
 		// 卖盘
 		if (contract.getRoleId().getId().equals(ItemConstants.ITEM_ROLE_SELLER)) {
@@ -972,7 +976,7 @@ public class LoadingQuantityCard extends CustomComponent implements LadingbillSe
 				newChild.setIssueDate(parent.getIssueDate());
 			}
 			newChild.setIssuedPlace(parent.getIssuedPlace());
-			
+
 			BLMapping newBLMapping = new BLMapping();
 			newBLMapping.setChildBL(newChild);
 			newBLMapping.setParentBL(parent);
@@ -1015,30 +1019,30 @@ public class LoadingQuantityCard extends CustomComponent implements LadingbillSe
 		for (BLResourceMapping mapping : bLResourceMappings) {
 			if (mapping.getBl() == null)
 				continue;
-			
+
 			Ladingbill bl = mapping.getBl();
-			
-			if(bl.getBlRef() == null){
+
+			if (bl.getBlRef() == null) {
 				NotificationUtil.error("BL must has BL NO");
 				return false;
 			}
-			
+
 			int count = 0;
-			for(BLResourceMapping newmapping : bLResourceMappings){
+			for (BLResourceMapping newmapping : bLResourceMappings) {
 				Ladingbill newbl = newmapping.getBl();
-				if(newbl.getBlRef() == null){
+				if (newbl.getBlRef() == null) {
 					NotificationUtil.error("BL must has BL NO.");
 					return false;
 				}
-				if(newbl.getBlRef().equals(bl.getBlRef())){
-					count ++;
+				if (newbl.getBlRef().equals(bl.getBlRef())) {
+					count++;
 				}
 			}
-			if(count > 1){
+			if (count > 1) {
 				NotificationUtil.error("BL NO can not be same.");
 				return false;
 			}
-			
+
 			if (StringUtils.isTrimEmpty(mapping.getBl().getIssuedPlace())) {
 				NotificationUtil.error("The BL Issued Place can not be null.");
 				return false;
@@ -1053,16 +1057,16 @@ public class LoadingQuantityCard extends CustomComponent implements LadingbillSe
 
 		BigDecimal quantity = resource.getQuantity() == null ? new BigDecimal("0") : resource.getQuantity();
 
-		BigDecimal toleranceMinus = resource.getToleranceMinus() == null ? new BigDecimal("0") : resource.getToleranceMinus();
+		BigDecimal toleranceMinus = resource.getToleranceMinus() == null ? new BigDecimal("0")
+				: resource.getToleranceMinus();
 		toleranceMinus = new BigDecimal(100).subtract(toleranceMinus);
 
-		BigDecimal tolerancePlus = resource.getTolerancePlus() == null ? new BigDecimal("0") : resource.getTolerancePlus();
+		BigDecimal tolerancePlus = resource.getTolerancePlus() == null ? new BigDecimal("0")
+				: resource.getTolerancePlus();
 		tolerancePlus = new BigDecimal(100).add(tolerancePlus);
 
-		BigDecimal quantityMinus = quantity.multiply(toleranceMinus)
-				.divide(new BigDecimal(100));
-		BigDecimal quantityPlus = quantity.multiply(tolerancePlus)
-				.divide(new BigDecimal(100));
+		BigDecimal quantityMinus = quantity.multiply(toleranceMinus).divide(new BigDecimal(100));
+		BigDecimal quantityPlus = quantity.multiply(tolerancePlus).divide(new BigDecimal(100));
 
 		if (quantityMinus.compareTo(quantityTotal) > 0) {
 			NotificationUtil.error("The total Qty must be greater than " + toleranceMinus + "% of the "
@@ -1078,7 +1082,7 @@ public class LoadingQuantityCard extends CustomComponent implements LadingbillSe
 
 		return true;
 	}
-	
+
 	private User getCurrentUser() {
 		return (User) VaadinSession.getCurrent().getAttribute(User.class.getName());
 	}
