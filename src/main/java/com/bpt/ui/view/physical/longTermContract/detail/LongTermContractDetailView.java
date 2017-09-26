@@ -163,7 +163,7 @@ public class LongTermContractDetailView extends CustomComponent {
 
 	private Button editBtn = new Button();
 	private Button postBtn = new Button();
-//	private Button submitBtn = new Button();
+	// private Button submitBtn = new Button();
 	private ConfirmButton cancelBtn = new ConfirmButton();
 	private ConfirmButton deleteBtn = new ConfirmButton();
 	private ConfirmButton cancelPost = new ConfirmButton();
@@ -246,6 +246,7 @@ public class LongTermContractDetailView extends CustomComponent {
 				additionalRemarksTxt.setValidationVisible(true);
 
 				submit.setEnabled(true);
+				return;
 			}
 
 			submit();
@@ -1307,7 +1308,8 @@ public class LongTermContractDetailView extends CustomComponent {
 			contractDateField.setValue(longTermContract.getContractDate());
 		if (longTermContract.getContractExpiredDate() != null)
 			contractExpiredDateField.setValue(longTermContract.getContractExpiredDate());
-		quantityTxt.setValue(longTermContract.getQuantity().toString());
+		if (longTermContract.getQuantity() != null)
+			quantityTxt.setValue(longTermContract.getQuantity().toString());
 		if (longTermContract.getQuantityUnit() != null)
 			quantityUnitBox.setValue(longTermContract.getQuantityUnit());
 		if (longTermContract.getRegardAs() != null)
@@ -1344,7 +1346,8 @@ public class LongTermContractDetailView extends CustomComponent {
 		if (contractExpiredDateField.getValue() != null)
 			longTermContract.setContractExpiredDate(contractExpiredDateField.getValue());
 
-		longTermContract.setQuantity(new BigDecimal(quantityTxt.getValue()));
+		if (!quantityTxt.getValue().equals(""))
+			longTermContract.setQuantity(new BigDecimal(quantityTxt.getValue()));
 
 		if (quantityUnitBox.getValue() != null)
 			longTermContract.setQuantityUnit((Item) quantityUnitBox.getValue());
@@ -1472,7 +1475,7 @@ public class LongTermContractDetailView extends CustomComponent {
 				nameLabel.addStyleName("erp-control-label");
 				Label name = new Label();
 				name.addStyleName("erp-form-control");
-				
+
 				Label quantityLabel = new Label(StringConstants.QUANTITY + ":");
 				quantityLabel.addStyleName("erp-control-label");
 				Label quantity = new Label();
@@ -1480,7 +1483,7 @@ public class LongTermContractDetailView extends CustomComponent {
 
 				if (commodity.getName() != null)
 					name.setValue(commodity.getName());
-				
+
 				if (longTermContractCommodity.getQuantity() != null)
 					quantity.setValue(NumberUtils.toString(longTermContractCommodity.getQuantity(), true));
 
@@ -1488,7 +1491,7 @@ public class LongTermContractDetailView extends CustomComponent {
 				commodityInfo.addComponent(name, 1, 0);
 				commodityInfo.addComponent(quantityLabel, 0, 1);
 				commodityInfo.addComponent(quantity, 1, 1);
-				
+
 				num++;
 			}
 

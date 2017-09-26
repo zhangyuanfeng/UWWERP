@@ -25,11 +25,9 @@ import com.bpt.service.UserService;
 import com.bpt.ui.component.ConfirmButton;
 import com.bpt.ui.component.ERPPanel;
 import com.bpt.ui.view.BaseView;
-import com.bpt.ui.view.physical.intention.IntentionView;
 import com.bpt.ui.view.physical.longTermContract.LongTermContractDetail;
 import com.bpt.ui.view.physical.longTermContract.LongTermContractView;
 import com.bpt.util.NotificationUtil;
-import com.bpt.util.NumberUtils;
 import com.bpt.util.ObjectUtils;
 import com.bpt.util.StringUtils;
 import com.constant.ItemConstants;
@@ -565,6 +563,7 @@ public class LongTermContractAddView extends CustomComponent implements BaseView
 				additionalRemarksTxt.setValidationVisible(true);
 
 				submitBtn.setEnabled(true);
+				return;
 			}
 
 			longTermContract = new LongTermContract();

@@ -660,7 +660,7 @@ public class EmailDataSourceHelper {
 					disportBuffer.append(disportDeclaration.getPort().getName());
 					disportBuffer.append(" ");
 
-					agentBuffer.append(disportDeclaration.getAgentNominator());
+					agentBuffer.append(disportDeclaration.getAgentNominator().getCompanyCode());
 					agentBuffer.append(" ");
 				}
 

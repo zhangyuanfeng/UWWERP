@@ -734,13 +734,13 @@ public class AddContractEventWindow extends Window {
 						Item aResultsEvent = ItemEnum.getInstance().CONTRACT_EVENT_ACTUALRESULTS.getItem();
 
 						if (contractresource.getContract().getRoleId().getId() == ItemConstants.ITEM_ROLE_SELLER
-								&& (eventType.getId() == ItemConstants.ITEM_VESSEL_NOMINATION
-										|| eventType.getId() == ItemConstants.ITEM_VESSEL_MOVEMENT)
-								|| eventType.equals(aResultsEvent)) {
+								&& (eventType.getId().equals(ItemConstants.ITEM_VESSEL_NOMINATION)
+										|| eventType.getId().equals(ItemConstants.ITEM_VESSEL_MOVEMENT)
+										|| eventType.equals(aResultsEvent))) {
 
 							Contractresource buyRes = contractresource.getCounterpartyResource();
 							if (buyRes == null) {
-								NotificationUtil.error("Current Resource has not the Counterparty Resouce!");
+								NotificationUtil.error("Current Resource has not the Counterparty Resouce...!");
 								submit.setEnabled(true);
 								return;
 							}
