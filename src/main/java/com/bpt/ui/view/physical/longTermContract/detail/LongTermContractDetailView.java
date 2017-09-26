@@ -163,7 +163,7 @@ public class LongTermContractDetailView extends CustomComponent {
 
 	private Button editBtn = new Button();
 	private Button postBtn = new Button();
-	private Button submitBtn = new Button();
+//	private Button submitBtn = new Button();
 	private ConfirmButton cancelBtn = new ConfirmButton();
 	private ConfirmButton deleteBtn = new ConfirmButton();
 	private ConfirmButton cancelPost = new ConfirmButton();
