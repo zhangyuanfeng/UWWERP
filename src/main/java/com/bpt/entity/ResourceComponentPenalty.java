@@ -32,6 +32,31 @@ public class ResourceComponentPenalty {
 
 	private String detail;
 
+	/**
+	 * 超额度量单位
+	 */
+	@Column(name = "adjust_unit")
+	private BigDecimal adjustUnit;
+
+	/**
+	 * 超额单价
+	 */
+	@Column(name = "adjust_factor_price")
+	private BigDecimal adjustFactorPrice;
+
+	/**
+	 * 超额重量单位
+	 */
+	@ManyToOne
+	@JoinColumn(name = "adjust_factor_unit")
+	private Item adjustFactorUnit;
+
+	@Column(name = "greater_include")
+	private Boolean greaterInclude;
+
+	@Column(name = "less_include")
+	private Boolean lessInclude;
+
 	public Integer getId() {
 		return id;
 	}
@@ -72,5 +97,44 @@ public class ResourceComponentPenalty {
 		this.detail = detail;
 	}
 
+	public BigDecimal getAdjustUnit() {
+		return adjustUnit;
+	}
+
+	public void setAdjustUnit(BigDecimal adjustUnit) {
+		this.adjustUnit = adjustUnit;
+	}
+
+	public BigDecimal getAdjustFactorPrice() {
+		return adjustFactorPrice;
+	}
+
+	public void setAdjustFactorPrice(BigDecimal adjustFactorPrice) {
+		this.adjustFactorPrice = adjustFactorPrice;
+	}
+
+	public Item getAdjustFactorUnit() {
+		return adjustFactorUnit;
+	}
+
+	public void setAdjustFactorUnit(Item adjustFactorUnit) {
+		this.adjustFactorUnit = adjustFactorUnit;
+	}
+
+	public Boolean getGreaterInclude() {
+		return greaterInclude;
+	}
+
+	public void setGreaterInclude(Boolean greaterInclude) {
+		this.greaterInclude = greaterInclude;
+	}
+
+	public Boolean getLessInclude() {
+		return lessInclude;
+	}
+
+	public void setLessInclude(Boolean lessInclude) {
+		this.lessInclude = lessInclude;
+	}
 
 }
