@@ -1,4 +1,4 @@
-SELECT 
+SELECT DISTINCT
     contractresource.id AS 'ID',
 		contractall.contract_id,
     contractall.cost_center_name AS 'COST_CONTER',

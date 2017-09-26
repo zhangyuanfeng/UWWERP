@@ -7,9 +7,13 @@ import java.io.FileInputStream;
 import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.math.BigDecimal;
+import java.text.DateFormat;
+import java.text.ParseException;
+import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
+import java.util.Locale;
 
 import org.apache.poi.hssf.usermodel.HSSFDateUtil;
 import org.apache.poi.hssf.usermodel.HSSFWorkbook;
@@ -231,6 +235,7 @@ public class TsiSwapLocalExcel {
 		List<Date> dateList = new ArrayList<>();
 		List<BigDecimal> valueList = new ArrayList<>();
 		
+		SimpleDateFormat df = new SimpleDateFormat("dd-MMM-yyyy",Locale.ENGLISH); 
 		for (List<String> rowlist : listList) {
 			if (ObjectUtils.isEmpty(rowlist))
 				continue;
@@ -238,7 +243,15 @@ public class TsiSwapLocalExcel {
 			if (StringUtils.equals(rowlist.get(0), "掉期合约")) {
 				for (int i = colStart; i <= colEnd; i ++) {
 					if (i < rowlist.size() && !StringUtils.isTrimEmpty(rowlist.get(i))) {
-						Date date = HSSFDateUtil.getJavaDate(Double.valueOf(rowlist.get(i))); 
+						Date date = new Date();
+						try {
+							System.out.println("Date2:"+"01-"+rowlist.get(i));
+							date = df.parse("01-"+rowlist.get(i));
+						} catch (ParseException e) {
+							// TODO Auto-generated catch block
+							e.printStackTrace();
+							break;
+						} 
 						dateList.add(date);
 					} else {
 						dateList.add(null);
