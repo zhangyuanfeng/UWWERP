@@ -77,7 +77,6 @@ public class InvoiceSearchService {
 			sql += " and ic.id = " + request.getCounterParty().getId();
 		sql += "  GROUP BY ci.id  order by ci.update_time desc";
 
-		System.out.println(sql);
 		return jdbcTemplate.query(sql, rowMappernew);
 	}
 }
