@@ -20,7 +20,6 @@ import com.bpt.entity.BLResourceMapping;
 import com.bpt.entity.CommodityTypicalValue;
 import com.bpt.entity.ContractShipmentEvent;
 import com.bpt.entity.Contractresource;
-import com.bpt.entity.DisportDeclaration;
 import com.bpt.entity.Item;
 import com.bpt.entity.Ladingbill;
 import com.bpt.entity.PriceIndex;
@@ -83,6 +82,7 @@ public class BLParameter extends CustomComponent {
 	private EmailDataSourceHelper emailDataSourceHelper;
 	@Autowired
 	private ApplicationContext context;
+	@Autowired
 	private CommodityTypicalValueService commodityTypicalValueService;
 
 	private BeanItemContainer<PriceIndex> container;
