@@ -223,9 +223,9 @@ public class IndexView extends CustomComponent implements BaseView {
 		export.addStyleName("erp-btn erp-primary erp-mr-5");
 
 		tableExport = context.getBean(TableExport.class);
-		tableExport.initData("Resource Report", pagedFilterTable);
+		tableExport.initData("Index Report", pagedFilterTable);
 
-		FileDownloader xlsxDownloader = new FileDownloader(new StreamResource(tableExport, "Resource_Report.xlsx"));
+		FileDownloader xlsxDownloader = new FileDownloader(new StreamResource(tableExport, "Index_Report.xlsx"));
 		xlsxDownloader.extend(export);
 
 		pagedFilterTable.addValueChangeListener(e -> {
@@ -237,9 +237,9 @@ public class IndexView extends CustomComponent implements BaseView {
 			exportBT.addStyleName("erp-btn erp-primary erp-mr-5");
 
 			tableExport.clear();
-			tableExport.initData("Resource Report", pagedFilterTable);
+			tableExport.initData("Index Report", pagedFilterTable);
 
-			FileDownloader downloader = new FileDownloader(new StreamResource(tableExport, "Resource_Report.xlsx"));
+			FileDownloader downloader = new FileDownloader(new StreamResource(tableExport, "Index_Report.xlsx"));
 			downloader.extend(exportBT);
 		});
 
