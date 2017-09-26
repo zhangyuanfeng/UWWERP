@@ -13,4 +13,5 @@ public class ItemGroupConst {
 	public static String Incorterm_Type = "Incorterm Type";
 	public static String Contract_Event = "Contract Event";
 	public static String Vessel_Movement_Type = "Vessel Movement Type";
+	public static String Price_Component_Type = "Price Component Type";
 }

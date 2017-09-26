@@ -9,6 +9,7 @@ import com.bpt.ui.view.manage.item.ItemManageView;
 import com.bpt.ui.view.manage.place.PlaceManageView;
 import com.bpt.ui.view.manage.port.PortManageView;
 import com.bpt.ui.view.manage.price.PriceManageView;
+import com.bpt.ui.view.manage.priceindex.PriceIndexManageView;
 import com.bpt.ui.view.manage.pricetemplate.PriceTemplateManageView;
 import com.bpt.ui.view.manage.ship.ShipManageView;
 /**
@@ -30,7 +31,8 @@ public enum ManageType {
 	MANAGE_ITEM("管理Item", ItemManageView.MANAGE_ITEM, "管理合同类型、货币类型..."),
 	CREDITE_MANAGE("管理Bank Credit",CreditManageView.CREDIT_MANAGE_VIEW,"管理银行信用额度.."),
 	CREDITE_AJUST_MANAGE("管理Bank Credit Adjust",CreditAjustManageView.CREDIT_AJUST_MANAGE_VIEW,"管理银行临时信用额度.."),
-	BANK_ACCOUNT_MANAGE("管理Bank Account",BankAccountManageView.BANK_ACCOUNT_MANAGE_VIEW,"管理银行账户..");
+	BANK_ACCOUNT_MANAGE("管理Bank Account",BankAccountManageView.BANK_ACCOUNT_MANAGE_VIEW,"管理银行账户.."),
+	PRICE_INDEX_MANAGE("管理Price Index",PriceIndexManageView.PRICE_INDEX_MANAGE_VIEW,"管理价格指数..");
 	
 
 	/**
