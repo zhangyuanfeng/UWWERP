@@ -250,9 +250,9 @@ public class MarketElementPdfHandler {
 	}
 
 	private Date getMetalBulletinDate(String text) {
-		int index = text.indexOf("MARKET COMMENTARY");
+		int index = text.indexOf("REPORTED BY METAL BULLETIN EDITORIAL");
 		text = text.substring(0, index);
-
+//		int index = 0;
 		index = text.lastIndexOf("\n");
 		text = text.substring(0, index);
 
