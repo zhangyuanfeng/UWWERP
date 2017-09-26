@@ -5,6 +5,8 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Map.Entry;
+import java.util.Set;
 
 import javax.annotation.PostConstruct;
 
@@ -119,6 +121,8 @@ public class BLParameter extends CustomComponent {
 	private Map<PriceIndex, CommodityTypicalValue> typicalValueMap = new HashMap<>();
 
 	private static final Logger logger = LoggerFactory.getLogger(BLParameter.class);
+
+	private ContractParameter contractParameter;
 
 	@PostConstruct
 	private void init() {
@@ -275,7 +279,7 @@ public class BLParameter extends CustomComponent {
 		textField.setWidth("100px");
 		if (resourceComponent.getValue() != null) {
 			textField.setValue(resourceComponent.getValue().toString());
-			checkTypicalValue(textField, resourceComponent);
+			checkRangeValue(textField, resourceComponent.getPriceComponent());
 		}
 
 		//
@@ -305,8 +309,8 @@ public class BLParameter extends CustomComponent {
 
 			// 最后再计算差额
 			updateVariance();
-
-			checkTypicalValue(textField, resourceComponent);
+			// 检查是否超出范围
+			checkRangeValue(textField, resourceComponent.getPriceComponent());
 		});
 		// 提单干吨、湿吨汇总处理，以装港指标来处理
 		if (itemProperty.contains("|Load|")) {
@@ -329,7 +333,7 @@ public class BLParameter extends CustomComponent {
 
 	}
 
-	private void checkTypicalValue(TextField textField, ResourceComponent resourceComponent) {
+	private void checkRangeValue(TextField textField, PriceIndex priceIndex) {
 		// 移除错误样式，初始化操作哦
 		textField.removeStyleName("erp-txt-red");
 
@@ -340,14 +344,13 @@ public class BLParameter extends CustomComponent {
 		BigDecimal value = new BigDecimal(valueStr);
 
 		// 对于典型值，如果为空或者为0，无需比较处理
-		PriceIndex priceIndex = resourceComponent.getPriceComponent();
-		CommodityTypicalValue typicalValue = typicalValueMap.get(priceIndex);
-		if (typicalValue == null) {
+		ResourceComponent resourceComponent = contractParameter.getByPriceIndex(priceIndex);
+		if (resourceComponent == null) {
 			return;
 		}
 
-		if (typicalValue.getMaxValue() != null && !typicalValue.getMaxValue().trim().isEmpty()) {
-			BigDecimal maxValue = new BigDecimal(typicalValue.getMaxValue().trim());
+		if (resourceComponent.getMaxValue() != null) {
+			BigDecimal maxValue = resourceComponent.getMaxValue();
 			if (maxValue.compareTo(new BigDecimal("0")) != 0 && value.compareTo(maxValue) > 0) {
 				// 添加红色
 				textField.addStyleName("erp-txt-red");
@@ -355,8 +358,8 @@ public class BLParameter extends CustomComponent {
 			}
 		}
 
-		if (typicalValue.getMinValue() != null && !typicalValue.getMinValue().trim().isEmpty()) {
-			BigDecimal minValue = new BigDecimal(typicalValue.getMinValue().trim());
+		if (resourceComponent.getMinValue() != null) {
+			BigDecimal minValue = resourceComponent.getMinValue();
 			if (minValue.compareTo(new BigDecimal("0")) != 0 && value.compareTo(minValue) < 0) {
 				// 添加红色
 				textField.addStyleName("erp-txt-red");
@@ -913,6 +916,22 @@ public class BLParameter extends CustomComponent {
 
 	public void setbLSummary(BLSummary bLSummary) {
 		this.bLSummary = bLSummary;
+	}
+
+	public void setContractParameter(ContractParameter contractParameter) {
+		this.contractParameter = contractParameter;
+	}
+
+	public void checkRangeByPriceIndex(PriceIndex priceIndex) {
+		Set<Entry<String, TextField>> entrys = textFieldMap.entrySet();
+		for (Entry<String, TextField> entry : entrys) {
+			String key = entry.getKey();
+			TextField textField = entry.getValue();
+			if (key.endsWith(priceIndex.getId().toString())) {
+				checkRangeValue(textField, priceIndex);
+			}
+
+		}
 	}
 
 }

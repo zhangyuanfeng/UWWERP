@@ -89,9 +89,14 @@ public class ContractParameter extends CustomComponent {
 	private Map<ComboBox, BeanItemContainer<PriceIndex>> componts = new HashMap<>();
 	private boolean isUpdating = false;
 
+	//
+	private Map<PriceIndex, ResourceComponent> rangeMap = new HashMap<>();
+
 	public ContractParameter(ResourceParameter resourceParameter) {
 		this.resourceParameter = resourceParameter;
 	}
+	
+	private List<BLParameter> bLParameters = new ArrayList<>();
 
 	@PostConstruct
 	private void init() {
@@ -333,6 +338,7 @@ public class ContractParameter extends CustomComponent {
 						}
 						save.setEnabled(true);
 						updateDmt("minValue");
+						updateRange(resourceComponent.getPriceComponent());
 					} catch (InvalidValueException invalidValueException) {
 						NotificationUtil.error(invalidValueException.getMessage());
 						save.setEnabled(false);
@@ -365,6 +371,7 @@ public class ContractParameter extends CustomComponent {
 						}
 						save.setEnabled(true);
 						updateDmt("maxValue");
+						updateRange(resourceComponent.getPriceComponent());
 					} catch (InvalidValueException invalidValueException) {
 						NotificationUtil.error(invalidValueException.getMessage());
 						save.setEnabled(false);
@@ -398,15 +405,15 @@ public class ContractParameter extends CustomComponent {
 					if ((resourceComponent.getPriceComponent().getId() != ItemConstants.PRICE_INDEX_WMT
 							&& resourceComponent.getPriceComponent().getId() != ItemConstants.PRICE_INDEX_DMT)) {
 						btnLayout.addComponent(addBtn);
-						
+
 						addBtn.addClickListener(e -> {
 							BrowseResourceComponentPenaltyWindow window = context
 									.getBean(BrowseResourceComponentPenaltyWindow.class);
 							window.initData(resourceComponent);
 							UI.getCurrent().addWindow(window);
 						});
-					}					
-				}				
+					}
+				}
 
 				return btnLayout;
 			}
@@ -416,6 +423,13 @@ public class ContractParameter extends CustomComponent {
 		table.setVisibleColumns("priceIndex", "value", "minValue", "maxValue", "action");
 
 		return table;
+	}
+
+	//去检查提单中数值情况
+	private void updateRange(PriceIndex priceIndex) {
+		for(BLParameter bLParameter: bLParameters){
+			bLParameter.checkRangeByPriceIndex(priceIndex);
+		}		
 	}
 
 	public void deleteParameter(ResourceComponent resourceComponent) {
@@ -465,6 +479,7 @@ public class ContractParameter extends CustomComponent {
 
 	// 初始化数据
 	private void initTableData(Contractresource resource) {
+		bLParameters.clear();
 		resourceComponents.clear();
 		container.removeAllItems();
 
@@ -482,7 +497,10 @@ public class ContractParameter extends CustomComponent {
 				continue;
 			}
 			this.resourceComponents.add(resourceComponent);
+			// 存放的集合中，用于处理超出范围的情况
+			rangeMap.put(resourceComponent.getPriceComponent(), resourceComponent);
 		}
+
 		container.addAll(this.resourceComponents);
 		table.setPageLength(container.size());
 	}
@@ -580,6 +598,14 @@ public class ContractParameter extends CustomComponent {
 		}
 
 		table.refreshRowCache();
+	}
+
+	public ResourceComponent getByPriceIndex(PriceIndex priceIndex) {
+		return rangeMap.get(priceIndex);
+	}
+	
+	public void addBLParameter(BLParameter bLParameter){
+		bLParameters.add(bLParameter);
 	}
 
 }
