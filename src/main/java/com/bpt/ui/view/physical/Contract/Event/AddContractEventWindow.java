@@ -21,7 +21,6 @@ import org.springframework.context.ApplicationContext;
 import com.bpt.configure.FtpHelper;
 import com.bpt.configure.FtpSource;
 import com.bpt.entity.BLDDMapping;
-import com.bpt.entity.BLResourceMapping;
 import com.bpt.entity.Contract;
 import com.bpt.entity.ContractConfirmedTransfer;
 import com.bpt.entity.ContractEventFile;
@@ -33,7 +32,6 @@ import com.bpt.entity.Item;
 import com.bpt.entity.ItemGroup;
 import com.bpt.entity.Ladingbill;
 import com.bpt.entity.ResourceComponent;
-import com.bpt.entity.Ship;
 import com.bpt.entity.User;
 import com.bpt.service.BLDDMappingService;
 import com.bpt.service.BLMappingService;
@@ -56,9 +54,6 @@ import com.bpt.ui.view.physical.Contract.Event.VesselMovement.VesselMovementView
 import com.bpt.ui.view.physical.Contract.Event.VesselNomination.VesselNominationView;
 import com.bpt.ui.view.physical.Contract.Event.dischargePortNor.DischargePortNorCard;
 import com.bpt.ui.view.physical.Contract.Event.disportDeclaration.DisportDeclarationEventView;
-import com.bpt.ui.view.physical.Contract.Event.template.CertOfAnalysis;
-import com.bpt.ui.view.physical.Contract.Event.template.CertOfOrigin;
-import com.bpt.ui.view.physical.Contract.Event.template.CertOfWeight;
 import com.bpt.ui.view.physical.Contract.Event.template.DownloaderCertFile;
 import com.bpt.ui.view.physical.Contract.Event.transfer.TransferCard;
 import com.bpt.ui.view.physical.Contract.MainDetail.template.ContractExcelTemplate;
@@ -69,7 +64,6 @@ import com.bpt.util.FtpFileReceiver;
 import com.bpt.util.NotificationUtil;
 import com.bpt.util.ObjectUtils;
 import com.bpt.util.StringUtils;
-import com.bpt.util.downloader.StreamSourceAsExcelTemplate;
 import com.bpt.util.downloader.WaterRemarkContract;
 import com.constant.ContractStatusEnum;
 import com.constant.ItemConstants;
@@ -598,7 +592,7 @@ public class AddContractEventWindow extends Window {
 
 			// 如果为空，表示新增
 			if (contractShipmentEvent == null) {
-	
+
 				// 状态：Confirmed，Signed，Delivered 内部转让事件
 				if (eventType.getId() == ItemEnum.getInstance().CONTRACT_EVENT_INTERNAL_TRANSFER.getId()) {
 					if (!transferCard.checkSubmit()) {
@@ -738,13 +732,18 @@ public class AddContractEventWindow extends Window {
 
 						// 结算指标
 						Item aResultsEvent = ItemEnum.getInstance().CONTRACT_EVENT_ACTUALRESULTS.getItem();
-						
 
 						if (contractresource.getContract().getRoleId().getId() == ItemConstants.ITEM_ROLE_SELLER
-
 								&& (eventType.getId() == ItemConstants.ITEM_VESSEL_NOMINATION
 										|| eventType.getId() == ItemConstants.ITEM_VESSEL_MOVEMENT)
-									|| eventType.equals(aResultsEvent)) {
+								|| eventType.equals(aResultsEvent)) {
+
+							Contractresource buyRes = contractresource.getCounterpartyResource();
+							if (buyRes == null) {
+								NotificationUtil.error("Current Resource has not the Counterparty Resouce!");
+								submit.setEnabled(true);
+								return;
+							}
 
 							// 使用 进口合同
 							contractShipmentEvent.setContract(contractresource.getCounterpartyResource().getContract());
