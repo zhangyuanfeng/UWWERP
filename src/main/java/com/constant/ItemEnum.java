@@ -223,6 +223,7 @@ public class ItemEnum {
 	public Content ATTACHMENT_TYPE_CONTRACT_DRAFT = new Content("Contract Draft", "Attachment Type");
 	public Content ATTACHMENT_TYPE_CONTRACT_SIGNED = new Content("Signed Contract", "Attachment Type");
 	public Content CONTRACTEVENTFILE_TYPE_MT = new Content("MT", "Attachment Type");
+	public Content CONTRACTEVENTFILE_TYPE_MarketIndexAttachment = new Content("Market Index Attachment", "Attachment Type");
 	public Content ATTACHMENT_TYPE_VESSEL_INFO = new Content("Vessel Info", "Attachment Type");
 
 	public Content ATTACHMENT_TYPE_SIGNED_CONTRACT = new Content("Signed Contract", "Attachment Type");

@@ -197,10 +197,7 @@ public class UploadAttachmentWindow extends Window {
 		main.addComponents(cssLayout, fileTable);
 		return main;
 	}
-
-
-
-
+	
 	public void initEvent() {
 		submit.addClickListener((e)->{
 			upload.submitUpload();
