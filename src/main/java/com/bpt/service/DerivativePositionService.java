@@ -55,19 +55,20 @@ public class DerivativePositionService {
 		Calendar minCalendar = Calendar.getInstance();
 		minCalendar.setTime(derivativePositionRepository.getMinTradeDate());
 		
+		Date max = derivativePositionRepository.getMaxTradeDate();
         Calendar maxCalendar = Calendar.getInstance();
-        maxCalendar.setTime(derivativePositionRepository.getMaxTradeDate());
+        maxCalendar.setTime(max);
         
         List<String> list = new ArrayList<>();
         
         Calendar calendar = Calendar.getInstance();
-        calendar.setTime(derivativePositionRepository.getMinTradeDate());
+        calendar.setTime(max);
 		
         SimpleDateFormat sdf = new SimpleDateFormat("yyyy年MM月");
-        for (; calendar.compareTo(maxCalendar) != 1; ) {
+        for (; calendar.compareTo(minCalendar) >= 0; ) {
         	list.add(sdf.format(calendar.getTime()));
         	
-        	calendar.add(Calendar.MONTH, 1);
+        	calendar.add(Calendar.MONTH, -1);
         }
         
         return list;

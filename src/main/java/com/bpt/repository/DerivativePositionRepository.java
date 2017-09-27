@@ -26,7 +26,7 @@ public interface DerivativePositionRepository extends CrudRepository<DerivativeP
 	
 	public List<DerivativePosition> findByAccountAndTradeDate(DerivativeAccount account,Date tradeDate);
 	
-	@Query("select d from DerivativePosition d where d.account = ?1 and d.product.futureGroup = ?2 order by d.tradeDate desc")
+	@Query("select d from DerivativePosition d where d.account = ?1 and d.product.futureGroup = ?2 order by d.tradeDate desc, d.product.productCode desc")
 	public List<DerivativePosition> findByAccountAndProductFutureGroup(DerivativeAccount account, Integer futureType);
 	
 	//@Query("select d from DerivativePosition d where d.Account = ?1 and d.TradeDate = ?2 and d.Product.FutureGroup = ?3 ")

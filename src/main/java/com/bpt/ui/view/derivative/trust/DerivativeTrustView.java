@@ -827,7 +827,7 @@ public class DerivativeTrustView extends CustomComponent implements BaseView {
 					qty = new BigDecimal(elementData.getLot()).multiply(new BigDecimal(elementData.getProduct().getLotVolume())).intValue();
 				}
 				
-				if (tradeDate != null && qty != null)
+				if (!tmp.containsKey(tradeDate) && tradeDate != null && qty != null)
 					tmp.put(tradeDate, qty);
 				
 				if (!title.containsKey(type.getId()) && qty != null) {
@@ -858,7 +858,9 @@ public class DerivativeTrustView extends CustomComponent implements BaseView {
 		for(Item type : typeList) {
 			visible.add(type.getId().toString());
 			
-			String str = title.containsKey(type.getId()) ? (title.get(type.getId()) < 0 ? "("+ Math.abs(type.getId()) +")" : title.get(type.getId()).toString()) : "-";
+			Integer data = title.containsKey(type.getId()) ? title.get(type.getId()) : null;
+			String str = data == null ? "-" : (data.intValue() < 0 ? "("+ Math.abs(data) +")" : data.toString());
+			
 			futurePosTable.setColumnHeader(type.getId().toString(), str);
 			futurePosTable.addContainerProperty(type.getId().toString(), Label.class, null);
 			futurePosTable.setColumnExpandRatio(type.getId().toString(), 1.0f);
