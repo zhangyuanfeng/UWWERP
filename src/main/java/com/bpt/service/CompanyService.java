@@ -51,6 +51,10 @@ public class CompanyService {
 	public List<Company> findAll() {
 		return companyRepository.findAllOrderByCompanyCode();
 	}
+	
+	public List<Company> findNotBySelf() {
+		return companyRepository.findAllByCompanyCode();
+	}
 
 	public List<Company> findActiveAll() {
 		Item status = new Item();
