@@ -152,7 +152,9 @@ public class PriceIndexManageView extends CustomComponent implements BaseView {
 				horLayout.addComponent(BrowseBtn);
 				BrowseBtn.addStyleName("link erp-txt-blue");
 				BrowseBtn.addClickListener(e -> {
-
+					BrowsePriceIndexDetailWindow window = context.getBean(BrowsePriceIndexDetailWindow.class);
+					window.initBrowseData(index);
+					UI.getCurrent().addWindow(window);
 				});
 				// 编辑
 				Button EditBtn = new Button(StringConstants.EDIT);
