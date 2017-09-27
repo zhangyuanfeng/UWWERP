@@ -377,9 +377,13 @@ public class EmailDataSourceHelper {
 				List<String> content = new ArrayList<>();
 				StringBuffer mvBuffer = new StringBuffer();
 				mvBuffer.append("船只动态：");
-				mvBuffer.append(event.getSubeventType().getName());
-				mvBuffer.append(", ");
-				mvBuffer.append(format.format(event.getEventTime()));
+				if (event.getSubeventType() != null) {
+					mvBuffer.append(event.getSubeventType().getName());
+					mvBuffer.append(", ");
+				}
+				if (event.getEventTime() != null) {
+					mvBuffer.append(format.format(event.getEventTime()));
+				}
 				content.add(mvBuffer.toString());
 				return content;
 			}
@@ -701,9 +705,13 @@ public class EmailDataSourceHelper {
 				ItemEnum.getInstance().CONTRACT_EVENT_MOVEMENT.getItem());
 		if (moventEvents.size() != 0) {
 			ContractShipmentEvent moventEvent = moventEvents.get(0);
-			mvBuffer.append(moventEvent.getSubeventType().getName());
-			mvBuffer.append(", ");
-			mvBuffer.append(dateFormat.format(moventEvent.getEventTime()));
+			if (moventEvent.getSubeventType() != null) {
+				mvBuffer.append(moventEvent.getSubeventType().getName());
+				mvBuffer.append(", ");
+			}
+			if (moventEvent.getEventTime() != null) {
+				mvBuffer.append(dateFormat.format(moventEvent.getEventTime()));
+			}
 		}
 		return mvBuffer.toString();
 	}
