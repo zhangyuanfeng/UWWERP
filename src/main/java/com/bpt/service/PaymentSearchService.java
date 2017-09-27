@@ -72,4 +72,17 @@ public class PaymentSearchService {
 
 		return jdbcTemplate.query(sql, rowMappernew);
 	}
+	public List<ResourceResponse> findResourceBySql(Integer paymentId) {
+		RowMapper<ResourceResponse> rowMappernew = new BeanPropertyRowMapper<ResourceResponse>(ResourceResponse.class);
+		String sql = "select c.contract_id contractRef, cr.resource_ref resourceRef from contract_payment cp "
+				+ "left join contract_payment_detail cpd on cpd.payment_id = cp.id "
+				+ "left join contract_invoice ci on ci.id = cpd.contract_invoice_id "
+				+ "left join contract_invoice_detail cid on cid.invoice_id = ci.id "
+				+ "left join contract_cost cc on cc.id = cid.cost_id "
+				+ "left join contractresource cr on cr.id = cc.contractresource_id "
+				+ "left join contract c on case when cr.contract_id is NULL then c.id = cp.contract_id else c.id = cr.contract_id end "
+				+ "where cpd.payment_id = " + paymentId;
+
+		return jdbcTemplate.query(sql, rowMappernew);
+	}
 }
