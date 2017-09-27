@@ -5,6 +5,8 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
 @ConfigurationProperties(prefix = "ftp")
 public class FtpConfiguration {
 
+	// FTP服务器项目根目录
+	private String root;
 	// FTP服务器IP
 	private String address;
 	// FTP服务器端口
@@ -15,6 +17,8 @@ public class FtpConfiguration {
 	private String password;
 	// Server Stage
 	private String stage;
+
+	private Integer maxConnections;
 
 	public String getStage() {
 		return stage;
@@ -54,6 +58,22 @@ public class FtpConfiguration {
 
 	public void setPassword(String password) {
 		this.password = password;
+	}
+
+	public String getRoot() {
+		return root;
+	}
+
+	public void setRoot(String root) {
+		this.root = root;
+	}
+
+	public Integer getMaxConnections() {
+		return maxConnections;
+	}
+
+	public void setMaxConnections(Integer maxConnections) {
+		this.maxConnections = maxConnections;
 	}
 
 }
