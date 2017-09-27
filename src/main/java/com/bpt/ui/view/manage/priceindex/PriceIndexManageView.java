@@ -160,7 +160,7 @@ public class PriceIndexManageView extends CustomComponent implements BaseView {
 				EditBtn.addStyleName("link erp-txt-blue");
 				EditBtn.addClickListener(e -> {
 					AddPriceIndexWindow window = context.getBean(AddPriceIndexWindow.class);
-					window.initEditBankAccount(index);
+					window.initEditPriceIndex(index);
 					window.setCaption(StringConstants.Edit_Price_Index);
 					UI.getCurrent().addWindow(window);
 				});

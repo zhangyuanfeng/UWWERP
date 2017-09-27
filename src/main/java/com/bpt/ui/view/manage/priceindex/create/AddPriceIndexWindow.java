@@ -11,7 +11,6 @@ import com.bpt.entity.PriceIndex;
 import com.bpt.service.ItemGroupService;
 import com.bpt.service.ItemService;
 import com.bpt.service.PriceIndexService;
-import com.bpt.ui.component.BigDecimalField;
 import com.bpt.ui.view.manage.priceindex.PriceIndexManageView;
 import com.bpt.util.NotificationUtil;
 import com.constant.ItemGroupConst;
@@ -40,10 +39,10 @@ public class AddPriceIndexWindow extends Window {
 	private TextField codeValue;
 	private TextField descriptionValue;
 	private TextField fullNameValue;
-	private BigDecimalField shipValue;
-	private BigDecimalField sortValue;
+	private TextField shipValue;
+	private TextField sortValue;
 	private ComboBox conponentTypeValue;
-	
+
 	private Button submit;
 	private PriceIndex priceIndex;
 
@@ -53,18 +52,17 @@ public class AddPriceIndexWindow extends Window {
 	private ItemService itemService;
 	@Autowired
 	private ItemGroupService itemGroupService;
-
-
 	@PostConstruct
 	private void init() {
 		initUI();
-		initData();
 		initEvent();
 	}
 
 	private void initEvent() {
+
 		submit.addClickListener(e -> {
-			submit.setEnabled(false);
+			//submit.setEnabled(false);
+
 			if(priceIndex==null){
 				priceIndex = new PriceIndex();
 			}
@@ -78,35 +76,51 @@ public class AddPriceIndexWindow extends Window {
 				NotificationUtil.error("Component Type Type can not be null.");
 				return;
 			}
-			if(nameValue.getValue() !=null)
-				priceIndex.setComponentName(nameValue.getValue());
-			if (codeValue.getValue() != null)
-				priceIndex.setComponentCode(codeValue.getValue());
+			if(testTxt()==true){
+				if(nameValue.getValue() !=null)
+					priceIndex.setComponentName(nameValue.getValue());
+				if (codeValue.getValue() != null)
+					priceIndex.setComponentCode(codeValue.getValue());
 
-			if (descriptionValue.getValue() != null)
-				priceIndex.setComponentDesc(descriptionValue.getValue());
+				if (descriptionValue.getValue() != null)
+					priceIndex.setComponentDesc(descriptionValue.getValue());
 
-			if (fullNameValue.getValue() != null)
-				priceIndex.setComponentFullName(fullNameValue.getValue());
+				if (fullNameValue.getValue() != null)
+					priceIndex.setComponentFullName(fullNameValue.getValue());
 
-			if (conponentTypeValue.getValue() !=null)
-				priceIndex.setComponentType((Item) conponentTypeValue.getValue());
+				if (conponentTypeValue.getValue() !=null)
+					priceIndex.setComponentType((Item) conponentTypeValue.getValue());
+
+				if (sortValue.getValue() !=null && !sortValue.getValue().equals(""))
+					priceIndex.setSort(Integer.valueOf(sortValue.getValue()));
+
+				if (shipValue.getValue() !=null && !shipValue.getValue().equals(""))
+					priceIndex.setShip(Integer.valueOf(shipValue.getValue()));
+
+				priceIndexService.save(priceIndex);
+
+				commitAfter();
+			}
 			
-			if (sortValue.getValue() !=null && !sortValue.getValue().equals(""))
-				priceIndex.setSort(Integer.valueOf(sortValue.getValue()));
-			
-			if (shipValue.getValue() !=null && !shipValue.getValue().equals(""))
-				priceIndex.setShip(Integer.valueOf(shipValue.getValue()));
-
-			priceIndexService.save(priceIndex);
-
-			commitAfter();
 		});
 
 	}
-
-	private void initData() {
-	
+    // 验证输入框
+	private Boolean testTxt() {		
+		String txt="^[1-9]\\d*$";	
+		if(shipValue.getValue()!=null && !shipValue.getValue().equals("")){				
+			if(!shipValue.getValue().matches(txt)){
+				NotificationUtil.error("Please enter a positive integer in ship");
+				return false;
+			}	
+		}
+		if(sortValue.getValue()!=null && !sortValue.getValue().equals("")){				
+			if(!sortValue.getValue().matches(txt)){
+				NotificationUtil.error("Please enter a positive integer in sort");
+				return false;
+			}	
+		}
+		return true;
 	}
 
 	private void initUI() {
@@ -159,10 +173,10 @@ public class AddPriceIndexWindow extends Window {
 		Label type = new Label(StringConstants.COMPONENT_TYPE);
 		type.addStyleName("erp-form-label");
 		gridLayout.addComponent(type, 0, 4);
-		
+
 		conponentTypeValue = new ComboBox();
 		conponentTypeValue.addStyleName("erp-form-control");
-		
+
 		ItemGroup group = itemGroupService.findByName(ItemGroupConst.Price_Component_Type);
 		List<Item> priceComponentList = itemService.findByItemGroup(group);
 		BeanItemContainer<Item> currencyValueContainer = new BeanItemContainer<Item>(Item.class);
@@ -172,18 +186,18 @@ public class AddPriceIndexWindow extends Window {
 		conponentTypeValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
 		conponentTypeValue.setItemCaptionPropertyId("name");
 		conponentTypeValue.setNullSelectionAllowed(false);
-		
+
 		Label ship = new Label(StringConstants.Ship);
 		ship.addStyleName("erp-form-label");
 		gridLayout.addComponent(ship, 0, 5);
-		shipValue = new BigDecimalField();
+		shipValue = new TextField();
 		shipValue.addStyleName("erp-form-control");
 		gridLayout.addComponent(shipValue, 1, 5);		
-		
+
 		Label sort = new Label(StringConstants.SORT);
 		sort.addStyleName("erp-form-label");
 		gridLayout.addComponent(sort, 0, 6);
-		sortValue = new BigDecimalField();
+		sortValue = new TextField();
 		sortValue.addStyleName("erp-form-control");
 		gridLayout.addComponent(sortValue, 1, 6);
 
@@ -203,15 +217,15 @@ public class AddPriceIndexWindow extends Window {
 		view.updateData();
 	}
 
-	public void initEditBankAccount(PriceIndex priceIndex) {
+	public void initEditPriceIndex(PriceIndex priceIndex) {
 		this.priceIndex = priceIndex;
-		
+
 		if (priceIndex.getComponentName() != null) {
 			nameValue.setValue(priceIndex.getComponentName());
 		}else{
 			nameValue.setValue("");
 		}
-		
+
 		if (priceIndex.getComponentFullName() != null){
 			fullNameValue.setValue(priceIndex.getComponentFullName());
 		}else{
@@ -229,13 +243,13 @@ public class AddPriceIndexWindow extends Window {
 		}else{
 			descriptionValue.setValue("");
 		}	
-		
+
 		if(priceIndex.getShip() !=null){
 			shipValue.setValue(priceIndex.getShip().toString());
 		}else{
 			shipValue.setValue("");
 		}	
-		
+
 		if(priceIndex.getSort() !=null){
 			sortValue.setValue(priceIndex.getSort().toString());
 		}else{
