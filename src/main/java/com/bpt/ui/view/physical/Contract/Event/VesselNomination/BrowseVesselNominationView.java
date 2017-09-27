@@ -241,11 +241,22 @@ public class BrowseVesselNominationView extends Window {
 		contractEventFileContainer = new BeanItemContainer<ContractEventFile>(ContractEventFile.class);
 		table.setContainerDataSource(contractEventFileContainer);
 		table.setColumnHeader("fileName", StringConstants.FILE_NAME);
+		table.setColumnHeader("attachmentType", StringConstants.Attachment_Type);
 		table.setColumnHeader("fileDescription", StringConstants.File_Description);
 		table.setColumnHeader("upLoadUser", StringConstants.UpLoad_User);
 		table.setColumnHeader("action", StringConstants.ACTION);
 
 		table.setWidth("100%");
+		table.addGeneratedColumn("attachmentType", new ColumnGenerator() {
+			
+			@Override
+			public Object generateCell(Table source, Object itemId, Object columnId) {
+				ContractEventFile contractEventFile = (ContractEventFile)itemId;
+				if(contractEventFile.getAttachmentType()==null)
+					return null;
+				return contractEventFile.getAttachmentType().getName();
+			}
+		});
 		table.addGeneratedColumn("upLoadUser", new ColumnGenerator() {
 
 			@Override
@@ -284,7 +295,7 @@ public class BrowseVesselNominationView extends Window {
 				return operationLayout;
 			}
 		});
-		table.setVisibleColumns("fileName", "fileDescription", "upLoadUser", "action");
+		table.setVisibleColumns("fileName","attachmentType",  "fileDescription","upLoadUser", "action");
 		return table;
 
 	}

@@ -19,6 +19,7 @@ import com.bpt.ui.view.physical.Contract.MainDetail.ContractDetailMainView;
 import com.bpt.ui.view.physical.Contract.Parameter.ContractDetailParameterView;
 import com.bpt.ui.view.physical.Contract.Payment.ContractPaymentView;
 import com.bpt.ui.view.physical.Contract.PriceCenter.ContractPriceCenterView;
+import com.bpt.ui.view.physical.Contract.emaillog.EmailLogView;
 import com.bpt.ui.view.physical.Contract.log.ContractLogView;
 import com.bpt.ui.view.physical.Contract.loi.LoiView;
 import com.bpt.ui.view.physical.Contract.process.ProcessView;
@@ -39,7 +40,7 @@ public class ContractDetail extends TabSheet implements BaseView, EntityInit {
 
 	@Autowired
 	private ApplicationContext context;
-	
+
 	private Contract contractItem;
 
 	private ContractDetailMainView mainSheet;
@@ -72,12 +73,14 @@ public class ContractDetail extends TabSheet implements BaseView, EntityInit {
 	private ProcessView processView;
 
 	private ContractLogView logView;
-	
-	public ContractDetail(){
+
+	private EmailLogView emailLogView;
+
+	public ContractDetail() {
 	}
 
 	@PostConstruct
-	public void init(){
+	public void init() {
 		setSizeFull();
 		addStyleName("erp-tabs2");
 
@@ -111,7 +114,9 @@ public class ContractDetail extends TabSheet implements BaseView, EntityInit {
 		addTab(contractDetailLandBillingView);
 		transferView = context.getBean(BLTransferView.class);
 		addTab(transferView);
-		
+		emailLogView = context.getBean(EmailLogView.class);
+		addTab(emailLogView);
+
 		this.addSelectedTabChangeListener(new TabSheet.SelectedTabChangeListener() {
 			public void selectedTabChange(SelectedTabChangeEvent event) {
 
@@ -162,13 +167,16 @@ public class ContractDetail extends TabSheet implements BaseView, EntityInit {
 				if (caption.equals("Log")) {
 					logView.initData(contractItem);
 				}
+				if (caption.contains("Email Log")) {
+					emailLogView.initData(contractItem);
+				}
 			}
 		});
 
 	}
 
 	private void setTabVisible(boolean isVisible) {
-		//getTab(contractDetailEventView).setVisible(isVisible);
+		// getTab(contractDetailEventView).setVisible(isVisible);
 		getTab(contractPriceCenterView).setVisible(isVisible);
 		getTab(contractCostView).setVisible(isVisible);
 		getTab(contractPaymentView).setVisible(isVisible);
@@ -178,7 +186,7 @@ public class ContractDetail extends TabSheet implements BaseView, EntityInit {
 		getTab(insuranceView).setVisible(isVisible);
 		getTab(loiView).setVisible(isVisible);
 		getTab(contractDetailLandBillingView).setVisible(isVisible);
-		
+
 	}
 
 	private void setTabVisible(Contract contract) {
@@ -298,6 +306,14 @@ public class ContractDetail extends TabSheet implements BaseView, EntityInit {
 
 	public void setLogView(ContractLogView logView) {
 		this.logView = logView;
+	}
+
+	public EmailLogView getEmailLogView() {
+		return emailLogView;
+	}
+
+	public void setEmailLogView(EmailLogView emailLogView) {
+		this.emailLogView = emailLogView;
 	}
 
 	@Override

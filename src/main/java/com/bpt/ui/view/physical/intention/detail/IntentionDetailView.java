@@ -56,6 +56,8 @@ import com.bpt.service.UserMemeberService;
 import com.bpt.service.UserService;
 import com.bpt.ui.component.ConfirmButton;
 import com.bpt.ui.component.FilePreviewWindow;
+import com.bpt.ui.view.message.EmailDataSourceHelper;
+import com.bpt.ui.view.message.SendEmailWindow;
 import com.bpt.ui.view.physical.Contract.ContractDetail;
 import com.bpt.ui.view.physical.intention.IntentionView;
 import com.bpt.util.ERPPanel;
@@ -89,6 +91,7 @@ import com.vaadin.ui.Upload;
 import com.vaadin.ui.Upload.SucceededEvent;
 import com.vaadin.ui.Upload.SucceededListener;
 import com.vaadin.ui.VerticalLayout;
+import com.vaadin.ui.Window;
 
 @Component
 @Scope("prototype")
@@ -116,6 +119,8 @@ public class IntentionDetailView extends CustomComponent {
 	private RuntimeService runtimeService;
 	@Autowired
 	private CompanyTeamService companyTeamService;
+	@Autowired
+	private EmailDataSourceHelper emailDataSourceHelper;
 
 	private Contract contract;
 	private TextField intentionRef;
@@ -207,7 +212,7 @@ public class IntentionDetailView extends CustomComponent {
 		commodityTypicalValueService = context.getBean(CommodityTypicalValueService.class);
 
 		companyTeamService = context.getBean(CompanyTeamService.class);
-
+		emailDataSourceHelper = context.getBean(EmailDataSourceHelper.class);
 		setCaption("Offer");
 	}
 
@@ -1083,6 +1088,17 @@ public class IntentionDetailView extends CustomComponent {
 		return (User) VaadinSession.getCurrent().getAttribute(User.class.getName());
 	}
 
+	private Button buildSendEmailBtn(Contractresource resource) {
+		Button btn = new Button(StringConstants.EMAIL);
+		btn.addStyleName("erp-btn erp-primary");
+		btn.addClickListener((e) -> {
+			Window window = context.getBean(SendEmailWindow.class,
+					emailDataSourceHelper.buildEmailDataSource(resource));
+			UI.getCurrent().addWindow(window);
+		});
+		return btn;
+	}
+
 	// 用于显示商品信息
 	public void CommodityInfo() {
 		List<Contractresource> resourceList = contractresourceService.findByContract(contract);
@@ -1093,7 +1109,6 @@ public class IntentionDetailView extends CustomComponent {
 				// 容器
 				ERPPanel commodityPanel = new ERPPanel();
 				commodityLayout.addComponent(commodityPanel);
-
 				commodityPanel.addStyleName("erp-mr-10");
 
 				if (contract.getRoleId() != null && contract.getRoleId().getId() != null
@@ -1105,9 +1120,12 @@ public class IntentionDetailView extends CustomComponent {
 							.append(">");
 
 					commodityPanel.setHeader(sb.toString());
-				} else
+				} else {
 					commodityPanel.setHeader("Resource" + i + ": " + resourceItem.getResourceRef());
 
+					// Send Email
+					commodityPanel.addHeaderBtns(buildSendEmailBtn(resourceItem));
+				}
 				commodityPanel.setWidth("");
 
 				// gridview

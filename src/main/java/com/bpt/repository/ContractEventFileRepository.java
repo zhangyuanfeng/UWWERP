@@ -31,6 +31,8 @@ public interface ContractEventFileRepository extends CrudRepository<ContractEven
 	
 	public Set<ContractEventFile>  findByContractShipmentEvent(ContractShipmentEvent contractShipmentEvent);
 	
+	public List<ContractEventFile>  findByContractShipmentEventAndAttachmentType(ContractShipmentEvent contractShipmentEvent, Item attachmentType);
+	
 	@Query(value = "select max(cf.uploadTime) from ContractEventFile cf where cf.contractShipmentEvent.contract = ?1")
 	public Date findLastUploadTimeByContract(Contract contract);
 

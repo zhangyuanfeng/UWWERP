@@ -26,9 +26,9 @@ import com.vaadin.server.VaadinSession;
 @Component
 public class HistoryAspect {
 
-	private static Integer SAVE_OPERATION = 0;
-	private static Integer UPDATE_OPERATION = 1;
-	private static Integer DELETE_OPERATION = -1;
+	public static final Integer SAVE_OPERATION = 0;
+	public static final Integer UPDATE_OPERATION = 1;
+	public static final Integer DELETE_OPERATION = -1;
 
 	@Autowired
 	private ApplicationContext context;
@@ -167,7 +167,7 @@ public class HistoryAspect {
 	}
 
 	private Class getHistoryRepostioryClass(Class entityClass) throws ClassNotFoundException {
-		String name = "com.bpt.repository.history." + entityClass.getSimpleName() + "Repository";		
+		String name = "com.bpt.repository.history." + entityClass.getSimpleName() + "Repository";
 		return Class.forName(name);
 	}
 
@@ -184,16 +184,16 @@ public class HistoryAspect {
 
 	private User getCurrentUser() {
 		VaadinSession obj = VaadinSession.getCurrent();
-		
+
 		if (obj == null) {
 			User user = new User();
 			user.setId(0);
 			user.setUserid("system");
 			user.setLastname("system");
-			
+
 			return user;
 		}
-		
+
 		return (User) obj.getAttribute(User.class.getName());
 	}
 }

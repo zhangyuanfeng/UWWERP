@@ -6,7 +6,7 @@ public class StringConstants {
 
 	public static final String BL_POOL = "BL Pool";
 	public static final String BL_STATUS = "BL Status";
-	
+
 	public static final String SUBJECT = "Subject";
 	public static final String CONTENT = "Content";
 	public static final String SERVER = "Server";
@@ -319,14 +319,14 @@ public class StringConstants {
 	public static final String PHONE = "电话";
 	public static final String MEMO = "备注";
 
-	public static final String SEND = "发送";
+	public static final String SEND = "Send";
 
 	// 新增需求
 	public static final String BUY_INFO = "买盘信息";
 	public static final String SELL_INFO = "卖盘信息";
 
 	public static final String INTENTION = "意向";
-	public static final String TYPE = "类型";
+	public static final String TYPE = "Type";
 	public static final String PRODUCT_NAME = "品名";
 	public static final String VOLUME = "数量";
 	public static final String QUOTE = "报价";
@@ -386,7 +386,7 @@ public class StringConstants {
 	public static final String POSITION = "职位";
 	public static final String CELLPHONE = "手机";
 	public static final String WECHAT = "微信";
-	public static final String EMAIL = "邮箱";
+	public static final String EMAIL = "Email";
 	public static final String PROVINCE_CITY = "省市";
 	public static final String CONTACTPERSON_CODE = "联系人编号";
 
@@ -1597,4 +1597,9 @@ public class StringConstants {
 	public static final String Old_Resource_Invoice = "Old Resource Invoice";
 	public static final String Contract_No = "Contract No.";
 	public static final String Vessel_Name = "Vessel Name";
+	public static final String CANCLE = "Cancle";
+	public static final String SEND_EMAIL = "Send Email";
+	public static final String SEND_TIME = "Send Time";
+	public static final String SEND_USER = "Send User";
+	public static final String REF = "REF";
 }

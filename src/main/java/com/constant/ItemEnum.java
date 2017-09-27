@@ -10,8 +10,8 @@ import com.bpt.service.ItemService;
 public class ItemEnum {
  
 
-
- 
+	// Email Receiver
+	public Content EMAIL_RECEIVER_DEFAULT_RECEIVER = new Content("Default Receiver", "Email Receiver");
     // naming convention <item name>_<group name>
     // Commodity COST TYPE
     public Content COST_TYPE_OTHERS = new Content("Others Cost", "Commodity Cost Type");
@@ -24,11 +24,12 @@ public class ItemEnum {
 	public Content ATTACHMENT_STATUS_VALID = new Content("Valid", "Attachment Status");
 	public Content ATTACHMENT_STATUS_INVALID = new Content("InValid", "Attachment Status");
     public Content CONTRACT_EVENT_LOAD_QUANTITY = new Content("Loading Quantity", "Contract Event");
-    public Content CONTRACT_EVENT_DISPORT_DECLARATION = new Content("Disport Declaration", "Contract Event");
     public Content CONTRACT_EVENT_ACTUAL_RESULTS = new Content("Actual Results", "Contract Event");
 	// Attachment Type
 	public Content ATTACHMENT_TYPE_CONTRACT_DRAFT = new Content("Contract Draft", "Attachment Type");
 	public Content ATTACHMENT_TYPE_CONTRACT_SIGNED = new Content("Signed Contract", "Attachment Type");
+	public Content ATTACHMENT_TYPE_VESSEL_INFO = new Content("Vessel Info", "Attachment Type");
+
  
     // ContactEventFile Type
     public Content CONTRACTEVENTFILE_TYPE_MT = new Content("MT", "Attachment Type");
@@ -126,6 +127,8 @@ public class ItemEnum {
 	public Content CONTRACT_EVENT_INTERNAL_TRANSFER = new Content("Internal Transfer", "Contract Event");
 	public Content CONTRACT_EVENT_LOAD_QUALITY = new Content("Loading Quality", "Contract Event");
 	public Content CONTRACT_EVENT_DISPORT_QUALITY = new Content("Disport Results", "Contract Event");
+	public Content CONTRACT_EVENT_LOADING_QUANTITY = new Content("Loading Quantity", "Contract Event");
+	public Content CONTRACT_EVENT_DISPORT_DECLARATION = new Content("Disport Declaration", "Contract Event");
 
 	// Cost Status
 	public Content COST_STATUS_DRAFT = new Content("Draft", "Cost Status");
