@@ -24,12 +24,14 @@ import com.bpt.entity.Contractresource;
 import com.bpt.entity.DisportDeclaration;
 import com.bpt.entity.Ladingbill;
 import com.bpt.entity.Port;
+import com.bpt.entity.ResourceComponent;
 import com.bpt.entity.User;
 import com.bpt.service.BLDDMappingService;
 import com.bpt.service.BillLadingService;
 import com.bpt.service.CompanyService;
 import com.bpt.service.ContractService;
 import com.bpt.service.DisportDeclarationService;
+import com.bpt.service.ResourceComponentService;
 import com.bpt.ui.component.ConfirmButton;
 import com.bpt.ui.component.ERPPanel;
 import com.bpt.util.NotificationUtil;
@@ -87,6 +89,8 @@ public class DisportDeclarationCard extends CustomComponent {
 	private ApplicationContext context;
 	@Autowired
 	private BillLadingService billLadingService;
+	@Autowired
+	private ResourceComponentService resourceComponentService;
 
 	public DisportDeclarationCard() {
 		
@@ -466,6 +470,22 @@ public class DisportDeclarationCard extends CustomComponent {
 			if (ObjectUtils.isEmpty(blDDMappingList)) {
 				NotificationUtil.error("The Disport Declaration select at least one Bill.");
 				return ;
+			}
+		}
+		
+		if (disportDeclaration.getId() != null) {
+			DisportDeclaration oldDisportDeclaration = disportDeclarationService.findById(disportDeclaration.getId());
+			if (!disportDeclaration.getPort().getName().equals(oldDisportDeclaration.getPort().getName())) {
+				List<ResourceComponent> componentList = resourceComponentService.findByDisportDeclaration(oldDisportDeclaration);
+				for (ResourceComponent component : componentList) {
+					String oldName = component.getComponentValueStage();
+					if (oldName.indexOf("|") > 0) {
+						String newName = oldName.replace(oldDisportDeclaration.getPort().getName(), disportDeclaration.getPort().getName());
+						component.setComponentValueStage(newName);
+						resourceComponentService.save(component);
+					}
+				}
+
 			}
 		}
 		
