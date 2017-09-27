@@ -1,8 +1,8 @@
 package com.bpt.service;
 
-import java.text.ParseException;
-import java.text.ParsePosition;
 import java.text.SimpleDateFormat;
+import java.util.ArrayList;
+import java.util.Calendar;
 import java.util.Date;
 import java.util.List;
 
@@ -11,15 +11,9 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
-import com.bpt.activiti.delegate.ContractRemindServiceDelegate;
 import com.bpt.entity.DerivativeAccount;
-import com.bpt.entity.DerivativeBalance;
 import com.bpt.entity.DerivativePosition;
-import com.bpt.entity.DerivativeTransaction;
-import com.bpt.repository.DerivativeBalanceRepository;
 import com.bpt.repository.DerivativePositionRepository;
-import com.bpt.repository.DerivativeTransactionRepository;
-import com.bpt.util.ObjectUtils;
 
 @Service
 public class DerivativePositionService {
@@ -37,8 +31,8 @@ public class DerivativePositionService {
 		return derivativePositionRepository.findByAccountAndTradeDate(account, tradeDate);
 	}
 	
-	public  List<DerivativePosition> findByAccountAndTradeDate(DerivativeAccount account,Date tradeDate,Integer future_type) {
-		return derivativePositionRepository.findByAccountAndTradeDate(account, tradeDate);
+	public  List<DerivativePosition> findByAccountAndProductFutureGroup(DerivativeAccount account, Integer future_type) {
+		return derivativePositionRepository.findByAccountAndProductFutureGroup(account, future_type);
 	}
 	
 	public List<DerivativePosition> findByAccountAndTradeDateAndFutureType(DerivativeAccount account,Date tradeDate,Integer futureType){
@@ -55,5 +49,27 @@ public class DerivativePositionService {
 	
 	public List<DerivativePosition> findAll() {
 		return derivativePositionRepository.findAll();
+	}
+	
+	public List<String> getMonthList() {
+		Calendar minCalendar = Calendar.getInstance();
+		minCalendar.setTime(derivativePositionRepository.getMinTradeDate());
+		
+        Calendar maxCalendar = Calendar.getInstance();
+        maxCalendar.setTime(derivativePositionRepository.getMaxTradeDate());
+        
+        List<String> list = new ArrayList<>();
+        
+        Calendar calendar = Calendar.getInstance();
+        calendar.setTime(derivativePositionRepository.getMinTradeDate());
+		
+        SimpleDateFormat sdf = new SimpleDateFormat("yyyy年MM月");
+        for (; calendar.compareTo(maxCalendar) != 1; ) {
+        	list.add(sdf.format(calendar.getTime()));
+        	
+        	calendar.add(Calendar.MONTH, 1);
+        }
+        
+        return list;
 	}
 }

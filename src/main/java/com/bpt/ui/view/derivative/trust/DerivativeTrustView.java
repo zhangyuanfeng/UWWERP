@@ -2,9 +2,13 @@ package com.bpt.ui.view.derivative.trust;
 
 import java.math.BigDecimal;
 import java.text.SimpleDateFormat;
+import java.util.ArrayList;
 import java.util.Date;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Vector;
+import java.util.regex.Pattern;
 
 import javax.annotation.PostConstruct;
 
@@ -17,25 +21,16 @@ import com.bpt.entity.DerivativeAccount;
 import com.bpt.entity.DerivativeBalance;
 import com.bpt.entity.DerivativeFutureGroupBalance;
 import com.bpt.entity.DerivativePosition;
-import com.bpt.entity.DerivativeProductPrice;
 import com.bpt.entity.DerivativeStockBalance;
 import com.bpt.entity.DerivativeStockBalanceDetail;
 import com.bpt.entity.DerivativeTrust;
 import com.bpt.entity.DerivativeTrustDetail;
 import com.bpt.entity.Item;
-import com.bpt.interfaces.SinaInterface;
-import com.bpt.interfaces.derivative.BalanceInterface;
-import com.bpt.interfaces.derivative.FutureGroupBalanceInterface;
-import com.bpt.interfaces.derivative.FutureTransactionInterface;
-import com.bpt.interfaces.derivative.StockInterface;
-import com.bpt.interfaces.derivative.TransactionInterface;
 import com.bpt.service.CompanyService;
-import com.bpt.service.ContractresourceService;
 import com.bpt.service.DerivativeBalanceService;
 import com.bpt.service.DerivativeFutureGroupBalanceService;
 import com.bpt.service.DerivativePositionService;
 import com.bpt.service.DerivativeProductPriceService;
-import com.bpt.service.DerivativeProductService;
 import com.bpt.service.DerivativeStockBalanceDetailService;
 import com.bpt.service.DerivativeStockBalanceService;
 import com.bpt.service.DerivativeTrustDetailService;
@@ -44,25 +39,9 @@ import com.bpt.service.ItemService;
 import com.bpt.service.ScheduleServoce;
 import com.bpt.ui.view.BaseView;
 import com.bpt.ui.view.derivative.DerivativeView;
-import com.bpt.ui.view.excel.ExcelView;
 import com.bpt.util.NumberUtils;
-import com.constant.ItemEnum;
+import com.bpt.util.StringUtils;
 import com.constant.StringConstants;
-import com.vaadin.data.util.BeanItemContainer;
-import com.vaadin.navigator.ViewChangeListener.ViewChangeEvent;
-import com.vaadin.server.FontAwesome;
-import com.vaadin.spring.annotation.SpringView;
-import com.vaadin.spring.annotation.UIScope;
-import com.vaadin.ui.Button;
-import com.vaadin.ui.CustomComponent;
-import com.vaadin.ui.GridLayout;
-import com.vaadin.ui.HorizontalLayout;
-import com.vaadin.ui.Label;
-import com.vaadin.ui.Panel;
-import com.vaadin.ui.Table;
-import com.vaadin.ui.Table.ColumnGenerator;
-import com.vaadin.ui.VerticalLayout;
-
 import com.vaadin.addon.charts.Chart;
 import com.vaadin.addon.charts.model.AxisTitle;
 import com.vaadin.addon.charts.model.AxisType;
@@ -72,20 +51,25 @@ import com.vaadin.addon.charts.model.DataSeries;
 import com.vaadin.addon.charts.model.DataSeriesItem;
 import com.vaadin.addon.charts.model.DateTimeLabelFormats;
 import com.vaadin.addon.charts.model.HorizontalAlign;
-import com.vaadin.addon.charts.model.Hover;
 import com.vaadin.addon.charts.model.Legend;
-import com.vaadin.addon.charts.model.Marker;
-import com.vaadin.addon.charts.model.PlotOptionsArea;
 import com.vaadin.addon.charts.model.PlotOptionsColumn;
 import com.vaadin.addon.charts.model.PlotOptionsSpline;
 import com.vaadin.addon.charts.model.Stacking;
-import com.vaadin.addon.charts.model.States;
 import com.vaadin.addon.charts.model.VerticalAlign;
 import com.vaadin.addon.charts.model.XAxis;
 import com.vaadin.addon.charts.model.YAxis;
-import com.vaadin.addon.charts.model.style.Color;
-import com.vaadin.addon.charts.model.style.GradientColor;
-import com.vaadin.addon.charts.model.style.SolidColor;
+import com.vaadin.data.util.BeanItemContainer;
+import com.vaadin.navigator.ViewChangeListener.ViewChangeEvent;
+import com.vaadin.server.FontAwesome;
+import com.vaadin.spring.annotation.SpringView;
+import com.vaadin.spring.annotation.UIScope;
+import com.vaadin.ui.CustomComponent;
+import com.vaadin.ui.GridLayout;
+import com.vaadin.ui.HorizontalLayout;
+import com.vaadin.ui.Label;
+import com.vaadin.ui.Table;
+import com.vaadin.ui.Table.ColumnGenerator;
+import com.vaadin.ui.VerticalLayout;
 
 @SuppressWarnings("serial")
 @UIScope
@@ -153,12 +137,11 @@ public class DerivativeTrustView extends CustomComponent implements BaseView {
 		GridLayout mainInfo = buildFutureGrid();
 		mainLayout.addComponent(mainInfo);
 		
-		HorizontalLayout tableLayout = new HorizontalLayout();
-		mainLayout.addComponent(tableLayout);
 		Table futurePosTable = buildFuturePosTable();
-		tableLayout.addComponent(futurePosTable);
+		mainLayout.addComponent(futurePosTable);
+		
 		Table stockPosTable = buildStockPosTable();
-		tableLayout.addComponent(stockPosTable);
+		mainLayout.addComponent(stockPosTable);
 		
 		HorizontalLayout charttableLayout = new HorizontalLayout();
 		Chart leverageChart = leverageChart();
@@ -386,6 +369,8 @@ public class DerivativeTrustView extends CustomComponent implements BaseView {
 		if(futureBalance.getDepositAmount()!=null)
 			futureDisportValue.setValue(NumberUtils.numberToMoneryString(futureBalance.getDepositAmount(), true));
 		
+		formatLabel(futureDisportValue);
+		
 		mainInfo.addComponent(futureDisport, 0, 0);
 		mainInfo.addComponent(futureDisportValue, 1, 0);
 		
@@ -396,6 +381,8 @@ public class DerivativeTrustView extends CustomComponent implements BaseView {
 		futureProfitValue.addStyleName("erp-form-control");
 		if(futureBalance.getBalanceAmount()!=null&&trust.getInitialFutureAmount()!=null)
 			futureProfitValue.setValue(NumberUtils.numberToMoneryString(futureBalance.getBalanceAmount().subtract(trust.getInitialFutureAmount().setScale(2,BigDecimal.ROUND_HALF_UP)), true));
+		
+		formatLabel(futureProfitValue);
 		
 		mainInfo.addComponent(futureProfit, 0, 1);
 		mainInfo.addComponent(futureProfitValue, 1, 1);
@@ -408,6 +395,8 @@ public class DerivativeTrustView extends CustomComponent implements BaseView {
 		if(trust.getInitialFutureAmount()!=null)
 			futureInitalAmountValue.setValue(NumberUtils.numberToMoneryString(trust.getInitialFutureAmount(), true));
 		
+		formatLabel(futureInitalAmountValue);
+		
 		mainInfo.addComponent(futureInitalAmount, 0, 2);
 		mainInfo.addComponent(futureInitalAmountValue, 1, 2);
 		
@@ -418,6 +407,8 @@ public class DerivativeTrustView extends CustomComponent implements BaseView {
 		futureTotalAmountValue.addStyleName("erp-form-control");
 		if(futureBalance.getBalanceAmount()!=null)
 			futureTotalAmountValue.setValue(NumberUtils.numberToMoneryString(futureBalance.getBalanceAmount(), true));
+		
+		formatLabel(futureTotalAmountValue);
 		
 		mainInfo.addComponent(futureTotalAmount, 0, 3);
 		mainInfo.addComponent(futureTotalAmountValue, 1, 3);
@@ -430,6 +421,8 @@ public class DerivativeTrustView extends CustomComponent implements BaseView {
 		if(trust.getInitialFutureAmount()!=null)
 			otherInitalAmountValue.setValue(NumberUtils.numberToMoneryString(trust.getInitialOtherAmount(), true));
 		
+		formatLabel(otherInitalAmountValue);
+		
 		mainInfo.addComponent(otherInitalAmount, 0, 4);
 		mainInfo.addComponent(otherInitalAmountValue, 1, 4);
 		
@@ -440,6 +433,8 @@ public class DerivativeTrustView extends CustomComponent implements BaseView {
 		stockAmountValue.addStyleName("erp-form-control");
 		if(stockBalance.getTotalAmount()!=null)
 			stockAmountValue.setValue(NumberUtils.numberToMoneryString(stockBalance.getTotalAmount().setScale(2,BigDecimal.ROUND_HALF_UP), true));
+		
+		formatLabel(stockAmountValue);
 		
 		mainInfo.addComponent(stockAmount, 2, 0);
 		mainInfo.addComponent(stockAmountValue, 3, 0);
@@ -452,6 +447,8 @@ public class DerivativeTrustView extends CustomComponent implements BaseView {
 		if(stockBalance.getRealProfitAmount()!=null)
 			stockProfitAmountValue.setValue(NumberUtils.numberToMoneryString(stockBalance.getRealProfitAmount().add(stockBalance.getUnrealProfitAmount()).setScale(2,BigDecimal.ROUND_HALF_UP), true));
 		
+		formatLabel(stockProfitAmountValue);
+		
 		mainInfo.addComponent(stockProfitAmount, 2, 1);
 		mainInfo.addComponent(stockProfitAmountValue, 3, 1);
 		
@@ -463,6 +460,8 @@ public class DerivativeTrustView extends CustomComponent implements BaseView {
 		if(stockBalance.getTotalAmount()!=null)
 			stockCashAmountValue.setValue(NumberUtils.numberToMoneryString(stockBalance.getCashAmount(), true));
 		
+		formatLabel(stockCashAmountValue);
+		
 		mainInfo.addComponent(stockCashAmount, 2, 2);
 		mainInfo.addComponent(stockCashAmountValue, 3, 2);
 		
@@ -473,6 +472,8 @@ public class DerivativeTrustView extends CustomComponent implements BaseView {
 		stockMarketAmountValue.addStyleName("erp-form-control");
 		if(stockBalance.getTotalAmount()!=null)
 			stockMarketAmountValue.setValue(NumberUtils.numberToMoneryString(stockBalance.getStockAmount(), true));
+		
+		formatLabel(stockMarketAmountValue);
 		
 		mainInfo.addComponent(stockMarketAmount, 2, 3);
 		mainInfo.addComponent(stockMarketAmountValue, 3, 3);
@@ -486,6 +487,7 @@ public class DerivativeTrustView extends CustomComponent implements BaseView {
 		gc = trustDetail.getGcAmount();
 		gcAmountValue.setValue(NumberUtils.numberToMoneryString(gc.setScale(2,BigDecimal.ROUND_HALF_UP), true));
 		
+		formatLabel(gcAmountValue);
 		
 		mainInfo.addComponent(gcAmount, 2, 4);
 		mainInfo.addComponent(gcAmountValue, 3, 4);
@@ -506,6 +508,8 @@ public class DerivativeTrustView extends CustomComponent implements BaseView {
 		mgrFeeValue.addStyleName("erp-form-control");
 		mgrFeeValue.setValue(NumberUtils.numberToMoneryString(totalMagFee.setScale(2,BigDecimal.ROUND_HALF_UP),true));
 		
+		formatLabel(mgrFeeValue);
+		
 		mainInfo.addComponent(mgrFee, 4, 1);
 		mainInfo.addComponent(mgrFeeValue, 5, 1);
 		
@@ -516,6 +520,8 @@ public class DerivativeTrustView extends CustomComponent implements BaseView {
 		otherFeeValue.addStyleName("erp-form-control");
 		otherFeeValue.setValue(NumberUtils.numberToMoneryString(totalTrustFee.add(totalOSFee).setScale(2,BigDecimal.ROUND_HALF_UP),true));
 		
+		formatLabel(otherFeeValue);
+		
 		mainInfo.addComponent(otherFee, 4, 2);
 		mainInfo.addComponent(otherFeeValue, 5, 2);
 		
@@ -525,6 +531,8 @@ public class DerivativeTrustView extends CustomComponent implements BaseView {
 		Label initalAmountValue = new Label();
 		initalAmountValue.addStyleName("erp-form-control");
 		initalAmountValue.setValue(NumberUtils.numberToMoneryString(trust.getInitialAmount(),true));
+		
+		formatLabel(initalAmountValue);
 		
 		mainInfo.addComponent(initalAmount, 6, 0);
 		mainInfo.addComponent(initalAmountValue, 7, 0);
@@ -541,6 +549,8 @@ public class DerivativeTrustView extends CustomComponent implements BaseView {
 		
 		netProfitValue.setValue(NumberUtils.numberToMoneryString(netValue.setScale(2,BigDecimal.ROUND_HALF_UP),true));
 		
+		formatLabel(netProfitValue);
+		
 		mainInfo.addComponent(netProfit, 6, 1);
 		mainInfo.addComponent(netProfitValue, 7, 1);
 		
@@ -550,6 +560,8 @@ public class DerivativeTrustView extends CustomComponent implements BaseView {
 		Label netPriceValue = new Label();
 		netPriceValue.addStyleName("erp-form-control");
 		netPriceValue.setValue(NumberUtils.numberToMoneryString(trustDetail.getTrustTotalAmount().divide(trust.getIntitalQuantity(),2,BigDecimal.ROUND_HALF_UP).setScale(2,BigDecimal.ROUND_HALF_UP),true));
+		
+		formatLabel(netPriceValue);
 		
 		mainInfo.addComponent(netPrice, 6, 2);
 		mainInfo.addComponent(netPriceValue, 7, 2);
@@ -561,6 +573,8 @@ public class DerivativeTrustView extends CustomComponent implements BaseView {
 		deportValue.addStyleName("erp-form-control");
 		deportValue.setValue(NumberUtils.numberToMoneryString(futureBalance.getDepositAmount().multiply(new BigDecimal("100")).divide(trustDetail.getTrustTotalAmount(),2,BigDecimal.ROUND_HALF_UP).setScale(2,BigDecimal.ROUND_HALF_UP),true)+"%");
 		
+		formatLabel(deportValue);
+		
 		mainInfo.addComponent(deport, 6, 3);
 		mainInfo.addComponent(deportValue, 7, 3);
 		
@@ -570,6 +584,8 @@ public class DerivativeTrustView extends CustomComponent implements BaseView {
 		Label leverageValue = new Label();
 		leverageValue.addStyleName("erp-form-control");
 		leverageValue.setValue(NumberUtils.numberToString(leverageDetail.getLeverage(), false , 4));
+		
+		formatLabel(leverageValue);
 
 		mainInfo.addComponent(leverage, 6, 4);
 		mainInfo.addComponent(leverageValue, 7, 4);
@@ -593,31 +609,47 @@ public class DerivativeTrustView extends CustomComponent implements BaseView {
 			nameLabels.add(nameLabel);
 			mainInfo.addComponent(nameLabel,i,0);
 			
-			
 			DerivativeFutureGroupBalance balance = derivativeFutureGroupBalanceService.findLastTradeDateByAccountAndFutureGroup(2, type.getId());
 			if(balance !=null){		
 				lastTradeDate = balance.getTradeDate();
 				account = balance.getAccount();
+				
 				Label yestProfitLabel = new Label(NumberUtils.numberToMoneryString(balance.getTotalGrossProfit().subtract(balance.getTodayGrossProfit()).setScale(2,BigDecimal.ROUND_HALF_UP), true));
+				
+				formatLabel(yestProfitLabel);
+				
 				yestProfitLabels.add(yestProfitLabel);
 				mainInfo.addComponent(yestProfitLabel,i,1);
 				
 				Label todayProfitLabel = new Label(NumberUtils.numberToMoneryString(balance.getTodayGrossProfit().setScale(2,BigDecimal.ROUND_HALF_UP), true));
+				
+				formatLabel(todayProfitLabel);
+				
 				todayProfitLabels.add(todayProfitLabel);
 				mainInfo.addComponent(todayProfitLabel,i,2);
 				
 				Label gProfitLabel = new Label(NumberUtils.numberToMoneryString(balance.getTotalGrossProfit().setScale(2,BigDecimal.ROUND_HALF_UP), true));
+				
+				formatLabel(gProfitLabel);
+				
 				gProfitLabels.add(gProfitLabel);
 				mainInfo.addComponent(gProfitLabel,i,3);
 				
 				Label totalCostLabel = new Label(NumberUtils.numberToMoneryString(balance.getTotalCost().setScale(2,BigDecimal.ROUND_HALF_UP), true));
+				
+				formatLabel(totalCostLabel);
+				
 				totalCostLabels.add(totalCostLabel);
 				mainInfo.addComponent(totalCostLabel,i,4);
 				
 				Label totalProfitLabel = new Label(NumberUtils.numberToMoneryString(balance.getTotalNetProfit().setScale(2,BigDecimal.ROUND_HALF_UP), true));
+				
+				formatLabel(totalProfitLabel);
+				
 				totalProfitLabels.add(totalProfitLabel);
 				mainInfo.addComponent(totalProfitLabel,i,5);
 			}
+			
 			i++;
 		}
 		
@@ -642,6 +674,7 @@ public class DerivativeTrustView extends CustomComponent implements BaseView {
 	private Table buildStockPosTable() {
 		Table futurePosTable = new Table();
 		futurePosTable.setCaption("股票信息");	
+		futurePosTable.setWidth("100%");
 		futurePosTable.addStyleName("erp-table erp-table-striped");
 		BeanItemContainer<DerivativeStockBalanceDetail> container = new BeanItemContainer<DerivativeStockBalanceDetail>(DerivativeStockBalanceDetail.class);
 		container.removeAllItems();
@@ -680,7 +713,11 @@ public class DerivativeTrustView extends CustomComponent implements BaseView {
 			@Override
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
 				DerivativeStockBalanceDetail elementData = (DerivativeStockBalanceDetail) itemId;
-				return new Label(elementData.getLot().toString());
+				
+				Label label = new Label(elementData.getLot().toString());
+				formatLabel(label);
+				
+				return label;
 			}
 		});
 		
@@ -688,7 +725,11 @@ public class DerivativeTrustView extends CustomComponent implements BaseView {
 			@Override
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
 				DerivativeStockBalanceDetail elementData = (DerivativeStockBalanceDetail) itemId;
-				return new Label(elementData.getProfitAmount().toString());
+				
+				Label label = new Label(elementData.getProfitAmount().toString());
+				formatLabel(label);
+				
+				return label;
 			}
 		});
 		
@@ -696,7 +737,11 @@ public class DerivativeTrustView extends CustomComponent implements BaseView {
 			@Override
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
 				DerivativeStockBalanceDetail elementData = (DerivativeStockBalanceDetail) itemId;
-				return new Label(elementData.getProfitPercent().toString());
+				
+				Label label = new Label(elementData.getProfitPercent().toString());
+				formatLabel(label);
+				
+				return label;
 			}
 		});
 		
@@ -704,7 +749,11 @@ public class DerivativeTrustView extends CustomComponent implements BaseView {
 			@Override
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
 				DerivativeStockBalanceDetail elementData = (DerivativeStockBalanceDetail) itemId;
-				return new Label(elementData.getMarketAmount().toString());
+				
+				Label label = new Label(elementData.getMarketAmount().toString());
+				formatLabel(label);
+				
+				return label;
 			}
 		});
 		
@@ -724,7 +773,11 @@ public class DerivativeTrustView extends CustomComponent implements BaseView {
 			@Override
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
 				DerivativeStockBalanceDetail elementData = (DerivativeStockBalanceDetail) itemId;
-				return new Label(elementData.getCostPrice().toString());
+				
+				Label label = new Label(elementData.getCostPrice().toString());
+				formatLabel(label);
+				
+				return label;
 			}
 		});
 		
@@ -733,7 +786,11 @@ public class DerivativeTrustView extends CustomComponent implements BaseView {
 			@Override
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
 				DerivativeStockBalanceDetail elementData = (DerivativeStockBalanceDetail) itemId;
-				return new Label(elementData.getMarketPrice().toString());
+				
+				Label label = new Label(elementData.getMarketPrice().toString());
+				formatLabel(label);
+				
+				return label;
 			}
 		});
 		
@@ -747,80 +804,109 @@ public class DerivativeTrustView extends CustomComponent implements BaseView {
 	
 	private Table buildFuturePosTable() {
 		Table futurePosTable = new Table();
-		futurePosTable.setCaption("持仓信息");	
+		futurePosTable.setWidth("100%");
 		futurePosTable.addStyleName("erp-table erp-table-striped");
-		BeanItemContainer<DerivativePosition> container = new BeanItemContainer<DerivativePosition>(DerivativePosition.class);
-		container.removeAllItems();
-		
-		futurePosTable.setContainerDataSource(container);
 		futurePosTable.setSelectable(true);
-
-		futurePosTable.setColumnHeader("productCode", "Product Name");
-		futurePosTable.setColumnHeader("productGroup", "Product Group");
-		futurePosTable.setColumnHeader("lot", "Balance Lots");
-		futurePosTable.setColumnHeader("Qty", "净持仓(干吨)");
-		futurePosTable.setColumnHeader("closePrice", "Close Price");
-		futurePosTable.setColumnHeader("value", "Market Value");
-
-
-		futurePosTable.addGeneratedColumn("productCode", new ColumnGenerator() {
-			@Override
-			public Object generateCell(final Table source, final Object itemId, Object columnId) {
-				DerivativePosition elementData = (DerivativePosition) itemId;
-				return new Label(elementData.getProduct().getProductCode());
-			}
-		});
 		
-		futurePosTable.addGeneratedColumn("productGroup", new ColumnGenerator() {
-			@Override
-			public Object generateCell(final Table source, final Object itemId, Object columnId) {
-				DerivativePosition elementData = (DerivativePosition) itemId;
+		Map<Integer, List<Integer>> map = new HashMap<Integer, List<Integer>>();
+		
+		Map<Integer, Integer> title = new HashMap<Integer, Integer>();
+		
+		List<String> monthList = derivativePositionService.getMonthList();
+		SimpleDateFormat sdf = new SimpleDateFormat("yyyy年MM月");
+		
+		for(Item type : typeList) {
+			Map<String, Integer> tmp = new HashMap<>();
+			
+			List<DerivativePosition> list = derivativePositionService.findByAccountAndProductFutureGroup(account, type.getId());
+			for (DerivativePosition elementData : list) {
+				String tradeDate = elementData.getTradeDate() == null ? null : sdf.format(elementData.getTradeDate());
+				Integer qty = null;
+				if (elementData.getLot() != null && elementData.getLot().intValue() != 0 
+						&& elementData.getProduct() != null && elementData.getProduct().getLotVolume() != 0) {
+					qty = new BigDecimal(elementData.getLot()).multiply(new BigDecimal(elementData.getProduct().getLotVolume())).intValue();
+				}
 				
-				return new Label(itemService.findById(elementData.getProduct().getFutureGroup()).getName());
+				if (tradeDate != null && qty != null)
+					tmp.put(tradeDate, qty);
+				
+				if (!title.containsKey(type.getId()) && qty != null) {
+					title.put(type.getId(), qty);
+				}
 			}
-		});
-		
-		futurePosTable.addGeneratedColumn("closePrice", new ColumnGenerator() {
-			@Override
-			public Object generateCell(final Table source, final Object itemId, Object columnId) {
-				DerivativePosition elementData = (DerivativePosition) itemId;
-				DerivativeProductPrice closePrice = derivativeProductPriceService.findByProductAndTradeDate(elementData.getProduct(), elementData.getTradeDate());
-				return new Label(closePrice.getClosePrice().toString());
+			
+			List<Integer> dataList = new ArrayList<>();
+			
+			for (String month : monthList) {
+				if (tmp.containsKey(month)) {
+					dataList.add(tmp.get(month));
+				} else {
+					dataList.add(null);
+				}
 			}
-		});
+			
+			map.put(type.getId(), dataList);
+		}
 		
-		futurePosTable.addGeneratedColumn("value", new ColumnGenerator() {
-			@Override
-			public Object generateCell(final Table source, final Object itemId, Object columnId) {
-				DerivativePosition elementData = (DerivativePosition) itemId;
-				DerivativeProductPrice closePrice = derivativeProductPriceService.findByProductAndTradeDate(elementData.getProduct(), elementData.getTradeDate());
-				BigDecimal value = closePrice.getClosePrice().multiply(new BigDecimal(elementData.getLot())).multiply(new BigDecimal(elementData.getProduct().getLotVolume()));
-				return new Label(NumberUtils.numberToMoneryString(value, true));
+		List<String> visible = new ArrayList<>();
+		visible.add("month");
+		
+		futurePosTable.setColumnHeader("month", "净持仓(干吨)");
+		futurePosTable.addContainerProperty("month", Label.class, null);
+		futurePosTable.setColumnExpandRatio("month", 1.0f);
+		
+		for(Item type : typeList) {
+			visible.add(type.getId().toString());
+			
+			String str = title.containsKey(type.getId()) ? (title.get(type.getId()) < 0 ? "("+ Math.abs(type.getId()) +")" : title.get(type.getId()).toString()) : "-";
+			futurePosTable.setColumnHeader(type.getId().toString(), str);
+			futurePosTable.addContainerProperty(type.getId().toString(), Label.class, null);
+			futurePosTable.setColumnExpandRatio(type.getId().toString(), 1.0f);
+		}
+		
+		futurePosTable.setVisibleColumns(visible.toArray());
+		
+		for (int j = 0; j < monthList.size(); j ++) {
+			Object[] linesTypical = new Object[visible.size()];
+			
+			Label month = new Label(monthList.get(j));
+			linesTypical[0] = month;
+			
+			int i = 1;
+			for(Item type : typeList) {
+				List<Integer> tmp = map.get(type.getId());
+				Integer date = tmp.get(j);
+				
+				Label label = new Label("-");
+				
+				if (date != null) {
+					label.setValue(date.toString());
+					formatLabel(label);
+				}
+				
+				linesTypical[i] = label;
+				
+				i ++;
 			}
-		});
+			
+			futurePosTable.addItem(linesTypical, new Integer(j + 1));
+		}
 		
-		futurePosTable.addGeneratedColumn("lot", new ColumnGenerator() {
-			@Override
-			public Object generateCell(final Table source, final Object itemId, Object columnId) {
-				DerivativePosition elementData = (DerivativePosition) itemId;
-				return new Label(elementData.getLot().toString());
-			}
-		});
+		futurePosTable.setPageLength(monthList.size());
 		
-		futurePosTable.addGeneratedColumn("qty", new ColumnGenerator() {
-			@Override
-			public Object generateCell(final Table source, final Object itemId, Object columnId) {
-				DerivativePosition elementData = (DerivativePosition) itemId;
-				Integer qty = elementData.getLot()*elementData.getProduct().getLotVolume();
-				return new Label(qty.toString());
-			}
-		});
-		
-		futurePosTable.setVisibleColumns("productCode","productGroup", "lot","qty", "closePrice" , "value" );
-		
-		container.addAll(derivativePositionService.findByAccountAndTradeDate(account, lastTradeDate));
-		futurePosTable.setPageLength(container.size());
 		return futurePosTable;
+	}
+	
+	private void formatLabel(Label label) {
+		if (StringUtils.isTrimEmpty(label.getValue()))
+			return ;
+		
+		String sPattern = "^-(\\d+,)*\\d+(\\.\\d*)?$";
+		String txt = label.getValue();
+		
+		if (Pattern.matches(sPattern, txt)) {
+			label.setValue("(" + txt.substring(1) + ")");
+		}
 	}
 
 	@Override
