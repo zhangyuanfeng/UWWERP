@@ -1,0 +1,1 @@
+INSERT INTO personalize_table SET personalize_table.`code`='586ece6a-a28f-11e7-8868-005056be5fdf'

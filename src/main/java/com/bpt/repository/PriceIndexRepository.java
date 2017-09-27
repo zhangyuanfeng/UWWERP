@@ -38,4 +38,6 @@ public interface PriceIndexRepository extends CrudRepository<PriceIndex, Integer
 	public List<PriceIndex> findByPdfFileName(String pdfFileName);
 	
 	public PriceIndex findByComponentNameAndComponentType(String componentName, Item componentType);
+
+	public List<PriceIndex> findByComponentTypeAndComponentDesc(Item gourpid, String indexDesc);
 }
