@@ -197,10 +197,7 @@ public class UploadAttachmentWindow extends Window {
 		main.addComponents(cssLayout, fileTable);
 		return main;
 	}
-
-
-
-
+	
 	public void initEvent() {
 		submit.addClickListener((e)->{
 			upload.submitUpload();
@@ -220,7 +217,7 @@ public class UploadAttachmentWindow extends Window {
 				Item itemType= ItemEnum.getInstance().CONTRACTEVENTFILE_TYPE_MT.getItem();
 				contractEventFile.setAttachmentType(itemType);
 				// 附件状态
-				Item itemStatus= ItemEnum.getInstance().CONTRACTEVENTFILE_STATUS_VALID.getItem();
+				Item itemStatus= ItemEnum.getInstance().ATTACHMENT_STATUS_VALID.getItem();
 				contractEventFile.setStatus(itemStatus);
 
 				if (!contractEventFile.getFileName().equals("") && contractEventFile.getFileName() != null) {

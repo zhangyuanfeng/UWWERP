@@ -296,6 +296,7 @@ public class BrowseVesselNominationView extends Window {
 			}
 		});
 		table.setVisibleColumns("fileName","attachmentType",  "fileDescription","upLoadUser", "action");
+
 		return table;
 
 	}

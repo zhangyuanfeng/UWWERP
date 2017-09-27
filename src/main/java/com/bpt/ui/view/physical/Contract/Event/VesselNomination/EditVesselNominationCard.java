@@ -204,6 +204,7 @@ public class EditVesselNominationCard extends CustomComponent implements ShipSub
 				copy.setPath(template.getPath());
 			} else {
 				templateList.add(template);
+
 			}
 		}
 
@@ -606,6 +607,7 @@ public class EditVesselNominationCard extends CustomComponent implements ShipSub
 					deleteFile(contractEventFile);
 				});
 				operationLayout.addComponents(downloadButton, deleteBtn);
+
 
 				if (contractEventFile.getFileName().endsWith(".eml")) {
 					Button filePreviewBtn = new Button(FontAwesome.SEARCH);

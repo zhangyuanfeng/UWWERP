@@ -1,26 +1,19 @@
 package com.bpt.ui.view.physical.Contract.Cost;
 
-import java.text.DecimalFormat;
 import java.text.SimpleDateFormat;
 import java.util.List;
-
 import javax.annotation.PostConstruct;
-
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
-
 import com.bpt.configure.FtpSource;
 import com.bpt.entity.ContractCost;
 import com.bpt.entity.ContractEventFile;
 import com.bpt.entity.Contractresource;
 import com.bpt.service.ContractEventFileService;
-import com.bpt.service.DerivativeBalanceService;
-import com.bpt.service.DerivativePositionService;
 import com.bpt.ui.component.FilePreviewWindow;
 import com.bpt.util.FormatUtil;
-import com.bpt.util.NumberUtils;
 import com.constant.StringConstants;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.server.FileDownloader;
@@ -76,7 +69,7 @@ public class BrowseContractCostWindow extends Window {
 	}
 
 	private void initUI() {
-		// setWidth("1000px");
+		setCaption("Cost Detail");
 		setModal(true);
 		center();
 		// 垂直布局放在Panel中

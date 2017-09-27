@@ -11,7 +11,6 @@ import com.bpt.service.CommodityTypicalValueService;
 import com.bpt.service.ContractresourceService;
 import com.constant.ItemConstants;
 import com.constant.StringConstants;
-import com.vaadin.spring.annotation.UIScope;
 import com.vaadin.ui.CustomComponent;
 import com.vaadin.ui.TabSheet;
 import com.vaadin.ui.VerticalLayout;

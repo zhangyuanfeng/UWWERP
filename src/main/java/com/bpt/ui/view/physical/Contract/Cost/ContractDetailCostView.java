@@ -604,6 +604,7 @@ public class ContractDetailCostView extends CustomComponent implements CostRefre
 				BrowseBtn.addClickListener(e -> {
 					BrowseContractCostWindow browseContractCostWindow = context.getBean(BrowseContractCostWindow.class);
 					browseContractCostWindow.initBrowseData(elementData);
+					browseContractCostWindow.setWidth("1000px");
 					UI.getCurrent().addWindow(browseContractCostWindow);
 				});
 

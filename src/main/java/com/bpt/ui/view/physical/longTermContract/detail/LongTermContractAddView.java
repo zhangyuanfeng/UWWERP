@@ -25,11 +25,9 @@ import com.bpt.service.UserService;
 import com.bpt.ui.component.ConfirmButton;
 import com.bpt.ui.component.ERPPanel;
 import com.bpt.ui.view.BaseView;
-import com.bpt.ui.view.physical.intention.IntentionView;
 import com.bpt.ui.view.physical.longTermContract.LongTermContractDetail;
 import com.bpt.ui.view.physical.longTermContract.LongTermContractView;
 import com.bpt.util.NotificationUtil;
-import com.bpt.util.NumberUtils;
 import com.bpt.util.ObjectUtils;
 import com.bpt.util.StringUtils;
 import com.constant.ItemConstants;
@@ -78,7 +76,7 @@ public class LongTermContractAddView extends CustomComponent implements BaseView
 	private UserMemeberService userMemberService;
 	@Autowired
 	private ApplicationContext context;
-	
+
 	private TextField ltContractRefTxt;
 	private ComboBox intBuBox;
 	private BeanItemContainer<CompanyTeam> intBuContainer;
@@ -95,12 +93,12 @@ public class LongTermContractAddView extends CustomComponent implements BaseView
 	private TextField counterpartyRefTxt;
 	private TextArea additionalRemarksTxt;
 
-	private Button submitBtn ;
+	private Button submitBtn;
 	private ConfirmButton cancelBtn = new ConfirmButton();
 
 	public LongTermContractAddView() {
 	}
-	
+
 	// 初始化
 	@PostConstruct
 	private void init() {
@@ -110,18 +108,18 @@ public class LongTermContractAddView extends CustomComponent implements BaseView
 
 	public void initUI() {
 		setSizeFull();
-		
-		//主布局
+
+		// 主布局
 		VerticalLayout mainLayout = new VerticalLayout();
 		mainLayout.addStyleName("erp-box-block");
 		mainLayout.setSizeFull();
 		setCompositionRoot(mainLayout);
 
-		//自定义容器
+		// 自定义容器
 		ERPPanel infoPanel = new ERPPanel();
 		infoPanel.setHeader(StringConstants.New_LongTermContract);
 		mainLayout.addComponent(infoPanel);
-				
+
 		GridLayout infoGrid = buildGridLayout();
 		infoPanel.addBodyContent(infoGrid);
 
@@ -149,7 +147,7 @@ public class LongTermContractAddView extends CustomComponent implements BaseView
 		statusTxt = new TextField();
 		statusTxt.addStyleName("erp-form-control");
 		statusTxt.setEnabled(false);
-		
+
 		// 对手方
 		Label counterpartyLabel = new Label(StringConstants.LongTermContract_Counterparty);
 		counterpartyLabel.addStyleName("erp-form-label");
@@ -157,14 +155,14 @@ public class LongTermContractAddView extends CustomComponent implements BaseView
 		counterpartyBox.setRequired(true);
 		counterpartyBox.setRequiredError("Long Term Contract Counterparty can not be null.");
 		counterpartyBox.addStyleName("erp-form-control");
-		List<Company> counterpartyList = 
-				companyService.findByCompanyTypeId(ItemEnum.getInstance().COMPANY_TYPE_COMMERCIAL_TRADER.getId());
+		List<Company> counterpartyList = companyService
+				.findByCompanyTypeId(ItemEnum.getInstance().COMPANY_TYPE_COMMERCIAL_TRADER.getId());
 		BeanItemContainer<Company> counterpartyContainer = new BeanItemContainer<Company>(Company.class);
 		counterpartyContainer.addAll(counterpartyList);
 		counterpartyBox.setContainerDataSource(counterpartyContainer);
 		counterpartyBox.setItemCaptionMode(ItemCaptionMode.PROPERTY);
 		counterpartyBox.setItemCaptionPropertyId("companyCode");
-		
+
 		counterpartyBox.addValueChangeListener(e -> {
 			try {
 				counterpartyBox.validate();
@@ -183,14 +181,14 @@ public class LongTermContractAddView extends CustomComponent implements BaseView
 		brokerBox.setRequired(true);
 		brokerBox.setRequiredError("Long Term Contract Broker can not be null.");
 		brokerBox.addStyleName("erp-form-control");
-		List<Company> brokerList = 
-				companyService.findByCompanyTypeId(ItemEnum.getInstance().COMPANY_TYPE_TRADE_BROKER.getId());
+		List<Company> brokerList = companyService
+				.findByCompanyTypeId(ItemEnum.getInstance().COMPANY_TYPE_TRADE_BROKER.getId());
 		BeanItemContainer<Company> brokerContainer = new BeanItemContainer<Company>(Company.class);
 		brokerContainer.addAll(brokerList);
 		brokerBox.setContainerDataSource(brokerContainer);
 		brokerBox.setItemCaptionMode(ItemCaptionMode.PROPERTY);
 		brokerBox.setItemCaptionPropertyId("companyCode");
-		
+
 		brokerBox.addValueChangeListener(e -> {
 			try {
 				brokerBox.validate();
@@ -209,14 +207,14 @@ public class LongTermContractAddView extends CustomComponent implements BaseView
 		regardAsBox.setRequired(true);
 		regardAsBox.setRequiredError("Long Term Contract Regard As can not be null.");
 		regardAsBox.addStyleName("erp-form-control");
-		List<Company> regardAsList = 
-				companyService.findByCompanyTypeId(ItemEnum.getInstance().COMPANY_TYPE_CHINESE.getId());
+		List<Company> regardAsList = companyService
+				.findByCompanyTypeId(ItemEnum.getInstance().COMPANY_TYPE_CHINESE.getId());
 		BeanItemContainer<Company> regardAsContainer = new BeanItemContainer<Company>(Company.class);
 		regardAsContainer.addAll(regardAsList);
 		regardAsBox.setContainerDataSource(regardAsContainer);
 		regardAsBox.setItemCaptionMode(ItemCaptionMode.PROPERTY);
 		regardAsBox.setItemCaptionPropertyId("companyCode");
-		
+
 		regardAsBox.addValueChangeListener(e -> {
 			try {
 				regardAsBox.validate();
@@ -227,7 +225,7 @@ public class LongTermContractAddView extends CustomComponent implements BaseView
 				submitBtn.setEnabled(false);
 			}
 		});
-		
+
 		// Counterparty Ref.
 		Label counterpartyRefLabel = new Label(StringConstants.COUNTERPARY_REF);
 		counterpartyRefLabel.addStyleName("erp-form-label");
@@ -247,7 +245,7 @@ public class LongTermContractAddView extends CustomComponent implements BaseView
 		traderBox.setContainerDataSource(TraderValueContainer);
 		traderBox.setItemCaptionMode(ItemCaptionMode.PROPERTY);
 		traderBox.setItemCaptionPropertyId("userid");
-		
+
 		// 业务部门
 		Label intBuLabel = new Label(StringConstants.ProfitCenter);
 		intBuLabel.addStyleName("erp-form-label");
@@ -258,31 +256,31 @@ public class LongTermContractAddView extends CustomComponent implements BaseView
 		intBuContainer = new BeanItemContainer<CompanyTeam>(CompanyTeam.class);
 		intBuBox.setContainerDataSource(intBuContainer);
 		intBuBox.setItemCaptionMode(ItemCaptionMode.EXPLICIT);
-		
+
 		if (!ObjectUtils.isEmpty(TraderValueList)) {
 			traderBox.select(TraderValueList.get(0));
-			
+
 			intBuContainer.removeAllItems();
-			List<CompanyTeam> teamList = userMemberService.findTeamByUserAndDepartmentName(TraderValueList.get(0), "Business Department");
-			
+			List<CompanyTeam> teamList = userMemberService.findTeamByUserAndDepartmentName(TraderValueList.get(0),
+					"Business Department");
+
 			if (!ObjectUtils.isEmpty(teamList)) {
 				intBuContainer.addAll(teamList);
-				
+
 				// 设置标题
 				for (CompanyTeam team : teamList) {
 					String teamNmae = StringUtils.ObjectToString(team.getName());
 					String companyCode = "";
 					if (team.getDepartment() != null && team.getDepartment().getCompany() != null)
 						companyCode = StringUtils.ObjectToString(team.getDepartment().getCompany().getCompanyCode());
-					
-					intBuBox.setItemCaption(team, teamNmae + "("+ companyCode +")");
+
+					intBuBox.setItemCaption(team, teamNmae + "(" + companyCode + ")");
 				}
-				
-				
+
 				intBuBox.select(teamList.get(0));
 			}
 		}
-		
+
 		traderBox.addValueChangeListener(e -> {
 			try {
 				traderBox.validate();
@@ -292,62 +290,65 @@ public class LongTermContractAddView extends CustomComponent implements BaseView
 				traderBox.setValidationVisible(true);
 				submitBtn.setEnabled(false);
 			}
-			
+
 			intBuContainer.removeAllItems();
 
 			if (e.getProperty().getValue() == null) {
-//				costCenterBox.setRequired(false);
+				// costCenterBox.setRequired(false);
 			} else {
 				User user = (User) e.getProperty().getValue();
 
-				List<CompanyTeam> teamList = userMemberService.findTeamByUserAndDepartmentName(user, "Business Department");
+				List<CompanyTeam> teamList = userMemberService.findTeamByUserAndDepartmentName(user,
+						"Business Department");
 
 				intBuContainer.removeAllItems();
 				intBuContainer.addAll(teamList);
-				
+
 				// trader所在的组是否为空，为空TeamContainer制空，不为空则判断
 				if (teamList.size() <= 0) {
 					intBuBox.setValue(null);
 					intBuContainer.removeAllItems();
 				} else {
-					int i=0;
-					int j=0;
-					//遍历trader所在的组，如果Int. BU的当前值包含在组中，则不作修改，否则制空，同时重新添加traderlist到Int. BU的container中
+					int i = 0;
+					int j = 0;
+					// 遍历trader所在的组，如果Int.
+					// BU的当前值包含在组中，则不作修改，否则制空，同时重新添加traderlist到Int.
+					// BU的container中
 					for (CompanyTeam companyTeam : teamList) {
 						if (intBuBox.getValue() != null) {
 							CompanyTeam ccompanyTeam = (com.bpt.entity.CompanyTeam) intBuBox.getValue();
 							if (!companyTeam.getName().equals(ccompanyTeam.getName())) {
 								j++;
 								continue;
-							}else
+							} else
 								i++;
 						}
 					}
-					//j大于零且i等于零，说名当前Int. BU值没有包含在trader所在的组中，需重新添加
-					if(j>0 && i==0){
+					// j大于零且i等于零，说名当前Int. BU值没有包含在trader所在的组中，需重新添加
+					if (j > 0 && i == 0) {
 						intBuBox.setValue(null);
 						intBuContainer.removeAllItems();
 						intBuContainer.addAll(teamList);
 					}
-					
+
 				}
-				
+
 				// 设置标题
 				for (CompanyTeam team : teamList) {
 					String teamNmae = StringUtils.ObjectToString(team.getName());
 					String companyCode = "";
 					if (team.getDepartment() != null && team.getDepartment().getCompany() != null)
 						companyCode = StringUtils.ObjectToString(team.getDepartment().getCompany().getCompanyCode());
-					
-					intBuBox.setItemCaption(team, teamNmae + "("+ companyCode +")");
+
+					intBuBox.setItemCaption(team, teamNmae + "(" + companyCode + ")");
 				}
-				
+
 				if (!ObjectUtils.isEmpty(teamList)) {
 					intBuBox.setValue(teamList.get(0));
 				}
 			}
 		});
-		
+
 		intBuBox.addValueChangeListener(e -> {
 			try {
 				intBuBox.validate();
@@ -368,7 +369,7 @@ public class LongTermContractAddView extends CustomComponent implements BaseView
 		contractDateField.addStyleName("erp-form-control");
 		contractDateField.setRequired(true);
 		contractDateField.setRequiredError("Long Term Contract Date can not be null.");
-		
+
 		contractDateField.addValueChangeListener(e -> {
 			try {
 				contractDateField.validate();
@@ -379,7 +380,7 @@ public class LongTermContractAddView extends CustomComponent implements BaseView
 				submitBtn.setEnabled(false);
 			}
 		});
-		
+
 		// 合同有效期
 		Label contractExpiredDateLabel = new Label(StringConstants.LongTermContractExpired_Date);
 		contractExpiredDateLabel.addStyleName("erp-form-label");
@@ -389,7 +390,7 @@ public class LongTermContractAddView extends CustomComponent implements BaseView
 		contractExpiredDateField.addStyleName("erp-form-control");
 		contractExpiredDateField.setRequired(true);
 		contractExpiredDateField.setRequiredError("Long Term Contract Expired Date can not be null.");
-		
+
 		contractExpiredDateField.addValueChangeListener(e -> {
 			try {
 				contractExpiredDateField.validate();
@@ -427,7 +428,7 @@ public class LongTermContractAddView extends CustomComponent implements BaseView
 				submitBtn.setEnabled(false);
 			}
 		});
-		
+
 		// 重量单位
 		Label quantityUnitLabel = new Label(StringConstants.Unit);
 		quantityUnitLabel.addStyleName("erp-control-label");
@@ -444,10 +445,10 @@ public class LongTermContractAddView extends CustomComponent implements BaseView
 		quantityUnitBox.setItemCaptionMode(ItemCaptionMode.PROPERTY);
 		quantityUnitBox.setItemCaptionPropertyId("name");
 		quantityUnitBox.setNullSelectionAllowed(false);
-		
+
 		Item WMT = itemService.findByItemGroupAndName(unitValueGroup, "WMT");
 		quantityUnitBox.select(WMT);
-		
+
 		quantityUnitBox.addValueChangeListener(e -> {
 			try {
 				quantityUnitBox.validate();
@@ -477,7 +478,7 @@ public class LongTermContractAddView extends CustomComponent implements BaseView
 				submitBtn.setEnabled(false);
 			}
 		});
-		
+
 		infoGrid.addComponent(ltContractRefLabel, 0, 0);
 		infoGrid.addComponent(ltContractRefTxt, 1, 0);
 		infoGrid.addComponent(statusLabel, 4, 0);
@@ -534,9 +535,9 @@ public class LongTermContractAddView extends CustomComponent implements BaseView
 	private void initEvent() {
 		// 提交按钮的点击事件
 		submitBtn.addClickListener(e -> {
-			
+
 			submitBtn.setEnabled(false);
-			
+
 			try {
 				intBuBox.validate();
 				counterpartyBox.validate();
@@ -560,56 +561,58 @@ public class LongTermContractAddView extends CustomComponent implements BaseView
 				regardAsBox.setValidationVisible(true);
 				counterpartyRefTxt.setValidationVisible(true);
 				additionalRemarksTxt.setValidationVisible(true);
-				
+
 				submitBtn.setEnabled(true);
+				return;
 			}
-			
+
 			longTermContract = new LongTermContract();
-			
+
 			longTermContract.setLtContractRef(longTermContractService.findLongTermContractSequeue());
-			
+
 			longTermContract.setStatus(contractStatusService.findById(ItemConstants.LONG_TERM_CONTRACT_STATUS_DRAFT));
-			
+
 			User operator = userService.findByUserid(operatorTxt.getValue());
 			longTermContract.setOperator(operator);
-			
+
 			longTermContract.setContractCreateDate(new Date());
-			
+
 			if (counterpartyBox.getValue() != null)
 				longTermContract.setCounterparty((Company) counterpartyBox.getValue());
-			
+
 			if (intBuBox.getValue() != null)
 				longTermContract.setIntBu((CompanyTeam) intBuBox.getValue());
-			
+
 			if (traderBox.getValue() != null)
 				longTermContract.setTrader((User) traderBox.getValue());
-			
+
 			if (brokerBox.getValue() != null)
 				longTermContract.setBroker((Company) brokerBox.getValue());
-			
+
 			if (contractDateField.getValue() != null)
 				longTermContract.setContractDate(contractDateField.getValue());
-			
+
 			if (contractExpiredDateField.getValue() != null)
 				longTermContract.setContractExpiredDate(contractExpiredDateField.getValue());
-			
-			longTermContract.setQuantity(new BigDecimal(quantityTxt.getValue()));
-			
+
+			if (!quantityTxt.getValue().equals(""))
+				longTermContract.setQuantity(new BigDecimal(quantityTxt.getValue()));
+
 			if (quantityUnitBox.getValue() != null)
 				longTermContract.setQuantityUnit((Item) quantityUnitBox.getValue());
-			
+
 			if (regardAsBox.getValue() != null)
 				longTermContract.setRegardAs((Company) regardAsBox.getValue());
-			
+
 			longTermContract.setCounterpartyRef(counterpartyRefTxt.getValue());
-			
+
 			longTermContract.setAdditionalRemarks(additionalRemarksTxt.getValue());
-			
+
 			ContractStatus status = new ContractStatus();
 			status.setId(ItemConstants.LONG_TERM_CONTRACT_STATUS_DRAFT);
-			
+
 			longTermContract.setStatus(status);
-			
+
 			longTermContractService.save(longTermContract);
 
 			submitAfter();
@@ -619,6 +622,7 @@ public class LongTermContractAddView extends CustomComponent implements BaseView
 			UI.getCurrent().getNavigator().navigateTo(LongTermContractView.LONGTERMCONTRACT_VIEW);
 		});
 	}
+
 	private User getCurrentUser() {
 
 		return (User) VaadinSession.getCurrent().getAttribute(User.class.getName());
@@ -632,8 +636,8 @@ public class LongTermContractAddView extends CustomComponent implements BaseView
 		UI.getCurrent().getNavigator().navigateTo(LongTermContractDetail.LONGTERMCONTRACT_DETAIL);
 		LongTermContractDetail view = (LongTermContractDetail) UI.getCurrent().getNavigator().getCurrentView();
 		view.initData(longTermContract);
-		
-		//table刷新
+
+		// table刷新
 		LongTermContractView longTermContractView = context.getBean(LongTermContractView.class);
 		longTermContractView.refresh();
 	}

@@ -8,35 +8,30 @@ import com.bpt.service.ItemGroupService;
 import com.bpt.service.ItemService;
 
 public class ItemEnum {
- 
+
+	// Quantity Type
+	public Content QUANTITY_TYPE_WMT = new Content("WMT", "Quantity Type");
+	public Content QUANTITY_TYPE_DMT = new Content("DMT", "Quantity Type");
+	public Content QUANTITY_TYPE_MT = new Content("MT", "Quantity Type");
 
 	// Email Receiver
 	public Content EMAIL_RECEIVER_DEFAULT_RECEIVER = new Content("Default Receiver", "Email Receiver");
     // naming convention <item name>_<group name>
     // Commodity COST TYPE
     public Content COST_TYPE_OTHERS = new Content("Others Cost", "Commodity Cost Type");
+	public Content CONTRACT_COST_STAGE_ADVANCE = new Content("Advance", "Cost Stage");
+	public Content CONTRACT_COST_STAGE_PROVISIONAL = new Content("Provisional", "Cost Stage");
+	public Content CONTRACT_COST_STAGE_FINAL = new Content("Final", "Cost Stage");
 
-    public Content CONTRACT_COST_STAGE_ADVANCE = new Content("Advance", "Cost Stage");
-    public Content CONTRACT_COST_STAGE_PROVISIONAL = new Content("Provisional", "Cost Stage");
-    public Content CONTRACT_COST_STAGE_FINAL = new Content("Final", "Cost Stage");
 
 	// Attachment Status
 	public Content ATTACHMENT_STATUS_VALID = new Content("Valid", "Attachment Status");
 	public Content ATTACHMENT_STATUS_INVALID = new Content("InValid", "Attachment Status");
-    public Content CONTRACT_EVENT_LOAD_QUANTITY = new Content("Loading Quantity", "Contract Event");
-    public Content CONTRACT_EVENT_ACTUAL_RESULTS = new Content("Actual Results", "Contract Event");
-	// Attachment Type
-	public Content ATTACHMENT_TYPE_CONTRACT_DRAFT = new Content("Contract Draft", "Attachment Type");
-	public Content ATTACHMENT_TYPE_CONTRACT_SIGNED = new Content("Signed Contract", "Attachment Type");
-	public Content ATTACHMENT_TYPE_VESSEL_INFO = new Content("Vessel Info", "Attachment Type");
 
- 
-    // ContactEventFile Type
-    public Content CONTRACTEVENTFILE_TYPE_MT = new Content("MT", "Attachment Type");
-    
-    // ContactEventFile Status
-    public Content CONTRACTEVENTFILE_STATUS_VALID = new Content("Valid", "Attachment Status");
-    
+
+	// ContactEventFile Status
+	public Content CONTRACTEVENTFILE_STATUS_VALID = new Content("Valid", "Attachment Status");
+
 	// Company Type
 	public Content COMPANY_TYPE_CHINESE = new Content("Chinese Company", "Company Type");
 	public Content COMPANY_TYPE_TRADE_BROKER = new Content("Trade Broker", "Company Type");
@@ -121,6 +116,7 @@ public class ItemEnum {
 	public Content CONTRACT_EVENT_NOMINATION = new Content("Vessel Nomination", "Contract Event");
 	public Content CONTRACT_EVENT_LAYTIME = new Content("Laytime", "Contract Event");
 	public Content CONTRACT_EVENT_MOVEMENT = new Content("Vessel Movement", "Contract Event");
+	public Content CONTRACT_EVENT_ACTUALRESULTS = new Content("Actual Results", "Contract Event");
 	public Content LOI = new Content("LOI", "Contract Event");
 	public Content CONTRACT_CREATE = new Content("Contract Create", "Contract Event");
 
@@ -129,6 +125,8 @@ public class ItemEnum {
 	public Content CONTRACT_EVENT_DISPORT_QUALITY = new Content("Disport Results", "Contract Event");
 	public Content CONTRACT_EVENT_LOADING_QUANTITY = new Content("Loading Quantity", "Contract Event");
 	public Content CONTRACT_EVENT_DISPORT_DECLARATION = new Content("Disport Declaration", "Contract Event");
+	public Content CONTRACT_EVENT_LOAD_QUANTITY = new Content("Loading Quantity", "Contract Event");
+	public Content CONTRACT_EVENT_ACTUAL_RESULTS = new Content("Actual Results", "Contract Event");
 
 	// Cost Status
 	public Content COST_STATUS_DRAFT = new Content("Draft", "Cost Status");
@@ -216,21 +214,26 @@ public class ItemEnum {
 	// Derivative Type
 	public Content DERIVATIVE_TYPE_STOCK = new Content("Stock", "Derivative Type");
 	public Content DERIVATIVE_PRODUCT_TYPE = new Content("Future", "Derivative Type");
-    
-  
-    // Attachment Type
-    public Content ATTACHMENT_TYPE_SIGNED_CONTRACT = new Content("Signed Contract", "Attachment Type");
-    public Content ATTACHMENT_TYPE_LC_SWIFT = new Content("LC Swift", "Attachment Type");
-    public Content ATTACHMENT_TYPE_LC_ISSUANCE = new Content("LC Issuance", "Attachment Type");
-    public Content ATTACHMENT_TYPE_ARRIVAL_NOTICE = new Content("Arrival Notice", "Attachment Type");
-    public Content ATTACHMENT_TYPE_LOADING_DOCS = new Content("Loading Docs", "Attachment Type");
-    public Content ATTACHMENT_TYPE_INVOICE = new Content("Invoice", "Attachment Type");
-    public Content ATTACHMENT_TYPE_PRESENTED_DOCS = new Content("Presented Docs", "Attachment Type");
-    public Content ATTACHMENT_TYPE_CIQ = new Content("CIQ", "Attachment Type");
-    public Content ATTACHMENT_TYPE_LAYTIME = new Content("Laytime", "Attachment Type");
-    public Content ATTACHMENT_TYPE_FRTDIFF = new Content("FrtDiff", "Attachment Type");
-    public Content ATTACHMENT_TYPE_OTHERS = new Content("Others", "Attachment Type");
-    
+
+	// Attachment Type
+	public Content ATTACHMENT_TYPE_CONTRACT_DRAFT = new Content("Contract Draft", "Attachment Type");
+	public Content ATTACHMENT_TYPE_CONTRACT_SIGNED = new Content("Signed Contract", "Attachment Type");
+	public Content CONTRACTEVENTFILE_TYPE_MT = new Content("MT", "Attachment Type");
+	public Content CONTRACTEVENTFILE_TYPE_MarketIndexAttachment = new Content("Market Index Attachment", "Attachment Type");
+	public Content ATTACHMENT_TYPE_VESSEL_INFO = new Content("Vessel Info", "Attachment Type");
+
+	public Content ATTACHMENT_TYPE_SIGNED_CONTRACT = new Content("Signed Contract", "Attachment Type");
+	public Content ATTACHMENT_TYPE_LC_SWIFT = new Content("LC Swift", "Attachment Type");
+	public Content ATTACHMENT_TYPE_LC_ISSUANCE = new Content("LC Issuance", "Attachment Type");
+	public Content ATTACHMENT_TYPE_ARRIVAL_NOTICE = new Content("Arrival Notice", "Attachment Type");
+	public Content ATTACHMENT_TYPE_LOADING_DOCS = new Content("Loading Docs", "Attachment Type");
+	public Content ATTACHMENT_TYPE_INVOICE = new Content("Invoice", "Attachment Type");
+	public Content ATTACHMENT_TYPE_PRESENTED_DOCS = new Content("Presented Docs", "Attachment Type");
+	public Content ATTACHMENT_TYPE_CIQ = new Content("CIQ", "Attachment Type");
+	public Content ATTACHMENT_TYPE_LAYTIME = new Content("Laytime", "Attachment Type");
+	public Content ATTACHMENT_TYPE_FRTDIFF = new Content("FrtDiff", "Attachment Type");
+	public Content ATTACHMENT_TYPE_OTHERS = new Content("Others", "Attachment Type");
+
 	// Currency Type
 	public Content CURRENCY_TYPE_USD = new Content("USD", "Currency Type");
 	public Content CURRENCY_TYPE_CNY = new Content("CNY", "Currency Type");

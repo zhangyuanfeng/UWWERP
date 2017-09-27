@@ -3,15 +3,12 @@ package com.bpt.ui.view.physical.Contract.Event;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.List;
-
 import javax.annotation.PostConstruct;
-
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 import org.springframework.stereotype.Component;
-
 import com.bpt.entity.Contract;
 import com.bpt.entity.ContractShipmentEvent;
 import com.bpt.entity.Contractresource;
@@ -189,18 +186,19 @@ public class ContractDetailEventView extends CustomComponent implements Contract
 				ContractShipmentEvent elementData = (ContractShipmentEvent) itemId;
 				if (elementData.getVessel() != null)
 					return new Label(elementData.getVessel().getName());
-				else if(elementData.getContractresource()!=null) {
-					List<ContractShipmentEvent> vesselNom = 
-							contractShipmentEventService.findByContractresourceAndEventId(elementData.getContractresource(), ItemEnum.getInstance().CONTRACT_EVENT_NOMINATION.getItem());
-					if(vesselNom.size()>0 && vesselNom.get(0).getVessel()!=null){
+				else if (elementData.getContractresource() != null) {
+					List<ContractShipmentEvent> vesselNom = contractShipmentEventService
+							.findByContractresourceAndEventId(elementData.getContractresource(),
+									ItemEnum.getInstance().CONTRACT_EVENT_NOMINATION.getItem());
+					if (vesselNom.size() > 0 && vesselNom.get(0).getVessel() != null) {
 						return new Label(vesselNom.get(0).getVessel().getName());
-					}else
+					} else
 						return new Label();
-				}
-				else return new Label();
+				} else
+					return new Label();
 			}
 		});
-		
+
 		table.addGeneratedColumn("VesselMovement", new ColumnGenerator() {
 			@Override
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
@@ -273,7 +271,9 @@ public class ContractDetailEventView extends CustomComponent implements Contract
 			}
 		});
 
-		table.setVisibleColumns("eventType", "eventName", "eventTime", "locationName", "Vessel","VesselMovement", "Resource", "CreateBy","Action");
+		table.setVisibleColumns("eventType", "eventName", "eventTime", "locationName", "Vessel", "VesselMovement",
+				"Resource", "CreateBy", "Action");
+
 		table.setWidth("100%");
 		panel.addBodyContent(table);
 
@@ -420,6 +420,8 @@ public class ContractDetailEventView extends CustomComponent implements Contract
 		Item item = itemService.findById(ItemConstants.ITEM_VESSEL_NOMINATION);
 		// 船动
 		Item itemMove = itemService.findById(ItemConstants.ITEM_VESSEL_MOVEMENT);
+		// 结算指标
+		Item aResultsEvent = ItemEnum.getInstance().CONTRACT_EVENT_ACTUALRESULTS.getItem();
 
 		if (contract.getRoleId().getId() == ItemConstants.ITEM_ROLE_SELLER) { // 出口
 			list.clear();
@@ -427,9 +429,12 @@ public class ContractDetailEventView extends CustomComponent implements Contract
 					.findByContract(contract);
 
 			for (ContractShipmentEvent event : contractShipmentEventList) {
-				// 如果不是Vessel Nomination 和 Vessel Movement这两种状态
+				// 如果不是Vessel Nomination 和 Vessel Movement这两种状态 以及Actual
+				// Results状态
 				if (event.getEventId().getId() != ItemConstants.ITEM_VESSEL_NOMINATION
-						&& event.getEventId().getId() != ItemConstants.ITEM_VESSEL_MOVEMENT) {
+						&& event.getEventId().getId() != ItemConstants.ITEM_VESSEL_MOVEMENT
+						&& event.getEventId().getId() != aResultsEvent.getId()) {
+
 					list.add(event);
 				}
 			}
@@ -448,6 +453,10 @@ public class ContractDetailEventView extends CustomComponent implements Contract
 				List<ContractShipmentEvent> MoveEvents = contractShipmentEventService
 						.findByContractresourceAndEventId(contractResource.getCounterpartyResource(), itemMove);
 				list.addAll(MoveEvents);
+				/// 添加进口的结算指标事件
+				List<ContractShipmentEvent> arEvents = contractShipmentEventService
+						.findByContractresourceAndEventId(contractResource.getCounterpartyResource(), aResultsEvent);
+				list.addAll(arEvents);
 			}
 			container.removeAllItems();
 			container.addAll(list);

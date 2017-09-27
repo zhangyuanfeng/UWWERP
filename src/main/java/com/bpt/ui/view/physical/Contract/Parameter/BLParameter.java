@@ -5,6 +5,8 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Map.Entry;
+import java.util.Set;
 
 import javax.annotation.PostConstruct;
 
@@ -17,7 +19,7 @@ import org.springframework.stereotype.Component;
 
 import com.bpt.entity.BLDDMapping;
 import com.bpt.entity.BLResourceMapping;
-import com.bpt.entity.Contract;
+import com.bpt.entity.CommodityTypicalValue;
 import com.bpt.entity.ContractShipmentEvent;
 import com.bpt.entity.Contractresource;
 import com.bpt.entity.DisportDeclaration;
@@ -27,6 +29,7 @@ import com.bpt.entity.PriceIndex;
 import com.bpt.entity.ResourceComponent;
 import com.bpt.service.BLDDMappingService;
 import com.bpt.service.BLMappingService;
+import com.bpt.service.CommodityTypicalValueService;
 import com.bpt.service.ContractShipmentEventService;
 import com.bpt.service.ItemService;
 import com.bpt.service.PriceIndexService;
@@ -82,6 +85,8 @@ public class BLParameter extends CustomComponent {
 	private EmailDataSourceHelper emailDataSourceHelper;
 	@Autowired
 	private ApplicationContext context;
+	@Autowired
+	private CommodityTypicalValueService commodityTypicalValueService;
 
 	private BeanItemContainer<PriceIndex> container;
 	// 价格指标组成
@@ -108,8 +113,17 @@ public class BLParameter extends CustomComponent {
 
 	private ResourceParameter resourceParameter;
 	private Contractresource resource;
+	private BLSummary bLSummary;
+
+	// 提单的装港干吨，湿吨输入框，存起来以便进行汇总
+	private TextField wmtLoadTextField;
+	private TextField dmtLoadTextField;
+	// 存放典型值的映射
+	private Map<PriceIndex, CommodityTypicalValue> typicalValueMap = new HashMap<>();
 
 	private static final Logger logger = LoggerFactory.getLogger(BLParameter.class);
+
+	private ContractParameter contractParameter;
 
 	@PostConstruct
 	private void init() {
@@ -169,6 +183,7 @@ public class BLParameter extends CustomComponent {
 	public void attach() {
 		super.attach();
 		updateVariance();
+		bLSummary.refreshSummary();
 	}
 
 	private void initData() {
@@ -262,9 +277,10 @@ public class BLParameter extends CustomComponent {
 	private TextField buildTextField(ResourceComponent resourceComponent, String itemProperty) {
 		resourceComponents.add(resourceComponent);
 		TextField textField = new TextField();
-		textField.setWidth("100");
+		textField.setWidth("100px");
 		if (resourceComponent.getValue() != null) {
 			textField.setValue(resourceComponent.getValue().toString());
+			checkRangeValue(textField, resourceComponent.getPriceComponent());
 		}
 
 		//
@@ -294,8 +310,63 @@ public class BLParameter extends CustomComponent {
 
 			// 最后再计算差额
 			updateVariance();
+			// 检查是否超出范围
+			checkRangeValue(textField, resourceComponent.getPriceComponent());
 		});
+		// 提单干吨、湿吨汇总处理，以装港指标来处理
+		if (itemProperty.contains("|Load|")) {
+			switch (priceIndex.getId()) {
+			case ItemConstants.PRICE_INDEX_WMT:
+				wmtLoadTextField = textField;
+				textField.addValueChangeListener((e) -> {
+					bLSummary.refreshSummary();
+				});
+				break;
+			case ItemConstants.PRICE_INDEX_DMT:
+				dmtLoadTextField = textField;
+				textField.addValueChangeListener((e) -> {
+					bLSummary.refreshSummary();
+				});
+				break;
+			}
+		}
 		return textField;
+
+	}
+
+	private void checkRangeValue(TextField textField, PriceIndex priceIndex) {
+		// 移除错误样式，初始化操作哦
+		textField.removeStyleName("erp-txt-red");
+
+		String valueStr = textField.getValue().trim();
+		if (valueStr.isEmpty()) {
+			return;
+		}
+		BigDecimal value = new BigDecimal(valueStr);
+
+		// 对于典型值，如果为空或者为0，无需比较处理
+		ResourceComponent resourceComponent = contractParameter.getByPriceIndex(priceIndex);
+		if (resourceComponent == null) {
+			return;
+		}
+
+		if (resourceComponent.getMaxValue() != null) {
+			BigDecimal maxValue = resourceComponent.getMaxValue();
+			if (maxValue.compareTo(new BigDecimal("0")) != 0 && value.compareTo(maxValue) > 0) {
+				// 添加红色
+				textField.addStyleName("erp-txt-red");
+				return;
+			}
+		}
+
+		if (resourceComponent.getMinValue() != null) {
+			BigDecimal minValue = resourceComponent.getMinValue();
+			if (minValue.compareTo(new BigDecimal("0")) != 0 && value.compareTo(minValue) < 0) {
+				// 添加红色
+				textField.addStyleName("erp-txt-red");
+				return;
+			}
+		}
 
 	}
 
@@ -496,8 +567,8 @@ public class BLParameter extends CustomComponent {
 				emailDataSource = emailDataSourceHelper.buildLoadParameterEmailDataSource(resource, resourceComponents,
 						loadEvent.getLoadingPort());
 			} else {
-				emailDataSource = emailDataSourceHelper.buildCIQParameterEmailDataSource(resource,
-						resourceComponents, loadEvent.getLoadingPort(), bLDDMapping.getDisportDeclaration().getPort());
+				emailDataSource = emailDataSourceHelper.buildCIQParameterEmailDataSource(resource, resourceComponents,
+						loadEvent.getLoadingPort(), bLDDMapping.getDisportDeclaration().getPort());
 
 			}
 			Window window = context.getBean(SendEmailWindow.class, emailDataSource);
@@ -737,6 +808,13 @@ public class BLParameter extends CustomComponent {
 		PriceIndex nullPriceIndex = new PriceIndex();
 		priceIndexs.add(nullPriceIndex);
 
+		// 在向Table中方数据之前处理当前商品可用的典型值
+		List<CommodityTypicalValue> commodityTypicalValues = commodityTypicalValueService
+				.findByCommodity(resource.getCommodity());
+		for (CommodityTypicalValue commodityTypicalValue : commodityTypicalValues) {
+			typicalValueMap.put(commodityTypicalValue.getPriceComponent(), commodityTypicalValue);
+		}
+
 		container.addAll(this.priceIndexs);
 		table.setPageLength(container.size());
 	}
@@ -827,6 +905,34 @@ public class BLParameter extends CustomComponent {
 
 		}
 
+	}
+
+	public TextField getWmtLoadTextField() {
+		return wmtLoadTextField;
+	}
+
+	public TextField getDmtLoadTextField() {
+		return dmtLoadTextField;
+	}
+
+	public void setbLSummary(BLSummary bLSummary) {
+		this.bLSummary = bLSummary;
+	}
+
+	public void setContractParameter(ContractParameter contractParameter) {
+		this.contractParameter = contractParameter;
+	}
+
+	public void checkRangeByPriceIndex(PriceIndex priceIndex) {
+		Set<Entry<String, TextField>> entrys = textFieldMap.entrySet();
+		for (Entry<String, TextField> entry : entrys) {
+			String key = entry.getKey();
+			TextField textField = entry.getValue();
+			if (key.endsWith(priceIndex.getId().toString())) {
+				checkRangeValue(textField, priceIndex);
+			}
+
+		}
 	}
 
 }

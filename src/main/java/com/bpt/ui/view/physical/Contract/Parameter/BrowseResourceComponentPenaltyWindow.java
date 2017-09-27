@@ -1,6 +1,5 @@
 package com.bpt.ui.view.physical.Contract.Parameter;
 
-import java.text.DecimalFormat;
 import java.util.List;
 
 import javax.annotation.PostConstruct;
@@ -14,6 +13,7 @@ import com.bpt.entity.ResourceComponent;
 import com.bpt.entity.ResourceComponentPenalty;
 import com.bpt.service.ResourceComponentPenaltyService;
 import com.bpt.ui.component.ConfirmButton;
+import com.bpt.util.FormatUtil;
 import com.constant.StringConstants;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.ui.Alignment;
@@ -60,13 +60,14 @@ public class BrowseResourceComponentPenaltyWindow extends Window {
 
 		// 主布局
 		VerticalLayout mainlayout = new VerticalLayout();
-		mainlayout.setWidth("560px");
+		mainlayout.setWidth("800px");
 		mainlayout.setMargin(true);
 		mainlayout.setSpacing(true);
 		panel.setContent(mainlayout);
 
 		// 显示parametername
 		HorizontalLayout labelLayout = new HorizontalLayout();
+		labelLayout.setSpacing(true);
 		Label parameterNameLabel = new Label(StringConstants.PARAMETER_NAME + ":");
 		parameterNameValue = new Label();
 		labelLayout.addComponents(parameterNameLabel, parameterNameValue);
@@ -78,6 +79,7 @@ public class BrowseResourceComponentPenaltyWindow extends Window {
 
 		// 新增
 		addbtn = new Button(StringConstants.ADD);
+		addbtn.setWidth("200px");
 		addbtn.addStyleName("erp-btn erp-primary");
 		mainlayout.addComponent(addbtn);
 		mainlayout.setComponentAlignment(addbtn, Alignment.MIDDLE_CENTER);
@@ -87,8 +89,9 @@ public class BrowseResourceComponentPenaltyWindow extends Window {
 	private void initEvent() {
 		addbtn.addClickListener(e -> {
 			AddResourceComponentPenaltyWindow window = context.getBean(AddResourceComponentPenaltyWindow.class);
-			window.initData(resourceComponent, null);
-
+			ResourceComponentPenalty resourceComponentPenalty = new ResourceComponentPenalty();
+			resourceComponentPenalty.setResourceComponent(resourceComponent);
+			window.initData(resourceComponentPenalty);
 			window.addCloseListener(new CloseListener() {
 
 				@Override
@@ -123,21 +126,23 @@ public class BrowseResourceComponentPenaltyWindow extends Window {
 		table.addStyleName("erp-table erp-table-striped");
 		table.setColumnHeader("greaterThan", StringConstants.GREATER_THAN);
 		table.setColumnHeader("lessThan", StringConstants.LESS_THAN);
+		table.setColumnHeader("adjustUnit", StringConstants.ADJUST_UNIT);
+		table.setColumnHeader("adjustFactor", StringConstants.ADJUST_FACTOR);
 		table.setColumnHeader("detail", StringConstants.DETAIL);
 		table.setColumnHeader("action", StringConstants.ACTION);
-
-		DecimalFormat decimalFormat = new DecimalFormat("##,###,###,##0.00");
 
 		table.addGeneratedColumn("greaterThan", new ColumnGenerator() {
 
 			@Override
 			public Object generateCell(Table source, Object itemId, Object columnId) {
 				ResourceComponentPenalty resourceComponentPenalty = (ResourceComponentPenalty) itemId;
-				if (resourceComponentPenalty.getGreaterThan() != null) {
-					return new Label(decimalFormat.format(resourceComponentPenalty.getGreaterThan()));
-				} else {
-					return new Label();
+				if (resourceComponentPenalty.getGreaterThan() == null) {
+					return null;
 				}
+
+				String value = FormatUtil.formatBigDecimal(resourceComponentPenalty.getGreaterThan());
+				value += resourceComponentPenalty.getGreaterInclude() == true ? "(Include)" : "(Not Include)";
+				return new Label(value);
 			}
 		});
 
@@ -146,22 +151,39 @@ public class BrowseResourceComponentPenaltyWindow extends Window {
 			@Override
 			public Object generateCell(Table source, Object itemId, Object columnId) {
 				ResourceComponentPenalty resourceComponentPenalty = (ResourceComponentPenalty) itemId;
-				if (resourceComponentPenalty.getLessThan() != null) {
-					return new Label(decimalFormat.format(resourceComponentPenalty.getLessThan()));
-				} else {
-					return new Label();
+				if (resourceComponentPenalty.getLessThan() == null) {
+					return null;
 				}
+				HorizontalLayout layout = new HorizontalLayout();
+				layout.addComponent(new Label(FormatUtil.formatBigDecimal(resourceComponentPenalty.getLessThan())));
+				layout.addComponent(
+						new Label(resourceComponentPenalty.getLessInclude() == true ? "(Include)" : "(Not Include)"));
+				return layout;
 			}
 		});
 
-		table.addGeneratedColumn("detail", new ColumnGenerator() {
+		table.addGeneratedColumn("adjustUnit", new ColumnGenerator() {
 
 			@Override
 			public Object generateCell(Table source, Object itemId, Object columnId) {
 				ResourceComponentPenalty resourceComponentPenalty = (ResourceComponentPenalty) itemId;
-				return new Label(resourceComponentPenalty.getDetail());
+				return new Label(FormatUtil.formatBigDecimal(resourceComponentPenalty.getAdjustUnit()));
 			}
 		});
+
+		table.addGeneratedColumn("adjustFactor", new ColumnGenerator() {
+
+			@Override
+			public Object generateCell(Table source, Object itemId, Object columnId) {
+				ResourceComponentPenalty resourceComponentPenalty = (ResourceComponentPenalty) itemId;
+				HorizontalLayout layout = new HorizontalLayout();
+				layout.addComponent(
+						new Label(FormatUtil.formatBigDecimal(resourceComponentPenalty.getAdjustFactorPrice())));
+				layout.addComponent(new Label("(" + resourceComponentPenalty.getAdjustFactorUnit().getName() + ")"));
+				return layout;
+			}
+		});
+
 		table.addGeneratedColumn("action", new ColumnGenerator() {
 
 			@Override
@@ -176,7 +198,7 @@ public class BrowseResourceComponentPenaltyWindow extends Window {
 				btnLayout.addComponent(editbtn);
 				editbtn.addClickListener(e -> {
 					AddResourceComponentPenaltyWindow window = context.getBean(AddResourceComponentPenaltyWindow.class);
-					window.initData(resourceComponent, resourceComponentPenalty);
+					window.initData(resourceComponentPenalty);
 					window.addCloseListener(new CloseListener() {
 
 						@Override
@@ -198,8 +220,9 @@ public class BrowseResourceComponentPenaltyWindow extends Window {
 				return btnLayout;
 			}
 		});
-		table.setVisibleColumns("greaterThan", "lessThan", "detail", "action");
+		table.setVisibleColumns("greaterThan", "lessThan", "adjustUnit", "adjustFactor", "action");
 		table.setPageLength(5);
+
 		return table;
 	}
 
