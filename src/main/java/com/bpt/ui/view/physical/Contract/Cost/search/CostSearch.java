@@ -198,7 +198,6 @@ public class CostSearch extends CustomComponent {
 			public Object generateCell(CustomTable source, Object itemId, Object columnId) {
 				CostResponse costResponse = (CostResponse) itemId;
 				HorizontalLayout operationLayout = new HorizontalLayout();
-
 				// 浏览
 				Button browseBtn = new Button("Browse");
 				browseBtn.addStyleName("link erp-txt-blue");
@@ -209,11 +208,10 @@ public class CostSearch extends CustomComponent {
 						ComodityCostWindows browseContractCostWindow = context.getBean(ComodityCostWindows.class);
 						browseContractCostWindow.initData(contractCost);
 						UI.getCurrent().addWindow(browseContractCostWindow);
-					} else if (contractCost.getCostType().getItemGroup()
-							.getId() == ItemConstants.GROUP_OTHER_COST_TYPE) {
-						BrowseContractCostWindow browseContractCostWindow = context
-								.getBean(BrowseContractCostWindow.class);
+					} else if (contractCost.getCostType().getItemGroup().getId() == ItemConstants.GROUP_OTHER_COST_TYPE) {
+						BrowseContractCostWindow browseContractCostWindow = context.getBean(BrowseContractCostWindow.class);
 						browseContractCostWindow.initBrowseData(contractCost);
+						browseContractCostWindow.setWidth("1000px");
 						UI.getCurrent().addWindow(browseContractCostWindow);
 					}
 				});
