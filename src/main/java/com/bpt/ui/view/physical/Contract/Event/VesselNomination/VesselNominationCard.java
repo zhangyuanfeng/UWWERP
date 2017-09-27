@@ -164,7 +164,12 @@ public class VesselNominationCard extends CustomComponent implements ShipSubmitA
 		} else {
 			demurrageRateValue.setValue("");
 		}
-
+		
+		if(resource!=null){
+			BigDecimal proAmount = contractresourceService.getProAmount(resource);
+			insuredAmountValue.setValue(proAmount.toString());
+		}
+		
 		// 设置附件信息
 		// 初始化附件
 

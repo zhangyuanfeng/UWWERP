@@ -322,6 +322,7 @@ public class ContractresourceService {
 
 	public void resourceBalance() {
 		List<ContractStatus> activeStatusList = new ArrayList<>();
+		activeStatusList.addAll(contractStatusRepository.findByActiveResourceFlag("1"));
 		activeStatusList.addAll(contractStatusRepository.findByActiveResourceFlag("2"));
 		List<Contractresource> contractResourceList = contractresourceRepository.findActiveResource(activeStatusList);
 		
@@ -685,6 +686,12 @@ public class ContractresourceService {
 			contractResourcePriceForcastRepository.save(priceForcast);
 		}
 
+	}
+	
+	public BigDecimal getProAmount(Contractresource resource){
+		BigDecimal amount = new BigDecimal("0");
+		amount = countPrice(resource, "Contract Value", amount, ItemConstants.ITEM_PROVISIONAL_PRICE);
+		return amount;
 	}
 
 	private Date getQPQPEventDate(ResourcePriceQp elementData) {
