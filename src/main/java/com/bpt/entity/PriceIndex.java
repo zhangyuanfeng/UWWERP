@@ -41,7 +41,7 @@ public class PriceIndex implements Serializable, BaseEntity {
 	@Column(name = "sort")
 	private Integer sort;
 	
-	@Column(name = "precision")
+	@Column(name = "index_precision")
 	private Integer precision;
 	
 	@Column(name = "index_full_name")
@@ -102,9 +102,7 @@ public class PriceIndex implements Serializable, BaseEntity {
 
 	public void setPdfPathDescription(String pdfPathDescription) {
 		this.pdfPathDescription = pdfPathDescription;
-	}
-	
-	
+	}	
 
 	public String getPdfFileName() {
 		return pdfFileName;
@@ -137,7 +135,6 @@ public class PriceIndex implements Serializable, BaseEntity {
 	public void setComponentFullName(String componentFullName) {
 		this.componentFullName = componentFullName;
 	}
-
 	
 	public Integer getPrecision() {
 		return precision;

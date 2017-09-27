@@ -769,6 +769,12 @@ public class StringConstants {
 	public static final String DEPARTMENT_NAME_ALREADY_EXISTS = "Department Name already exists.";
 	public static final String ADD_DEPARTMENT = "Add Department";
 	public static final String EDIT_DEPARTMENT = "Edit Department Details";
+	
+	public static final String COMPONENT_DESC = "Component Desc";
+	public static final String COMPONENT_CODE = "Component Code";
+	public static final String COMPONENT_TYPE = "Component Type";
+	public static final String COMPONENT_FULL_NAME = "Component Full Name";
+	public static final String SORT = "Sort";
 
 	public static final String TEAM_COMPANY = "Select Company";
 	public static final String TEAM_DEPARTMENT = "Department";
@@ -1418,8 +1424,11 @@ public class StringConstants {
 	public static final String Ufida_Account_Name = "Ufida Account Name";
 	public static final String SwiftCode = "SwiftCode";
 	public static final String Bank_Account = "Bank Account";
+	public static final String Price_Index = "Price Index";
 	public static final String Edit_Bank_Account = "Edit Bank Account";
+	public static final String Edit_Price_Index = "Edit Price Index";
 	public static final String New_Bank_Account = "New Bank Account";
+	public static final String New_Price_Index = "New Price Index";
 	public static final String Bank_Account_Detail = "Bank Account Detail";
 	public static final String Commodity_Type = "Commodity Type";
 	public static final String Commodity_details = "Commodity details";
