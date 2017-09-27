@@ -446,8 +446,11 @@ public class EmailDataSourceHelper {
 				for (ResourceComponent resourceComponent : resourceComponents) {
 					loadValueBuffer.append(resourceComponent.getPriceComponent().getComponentName());
 					loadValueBuffer.append(": ");
-					loadValueBuffer.append(resourceComponent.getValue().toString());
-					loadValueBuffer.append("; ");
+					if (resourceComponent.getValue() == null)
+						loadValueBuffer.append("未知");
+					else
+						loadValueBuffer.append(resourceComponent.getValue().toString());
+					loadValueBuffer.append("； ");
 				}
 				content.add("4.装港数值：" + loadValueBuffer.toString());
 				// 货物重量
@@ -557,7 +560,10 @@ public class EmailDataSourceHelper {
 				for (ResourceComponent resourceComponent : resourceComponents) {
 					loadValueBuffer.append(resourceComponent.getPriceComponent().getComponentName());
 					loadValueBuffer.append(": ");
-					loadValueBuffer.append(resourceComponent.getValue().toString());
+					if (resourceComponent.getValue() == null)
+						loadValueBuffer.append("未知");
+					else
+						loadValueBuffer.append(resourceComponent.getValue().toString());
 					loadValueBuffer.append("; ");
 				}
 				content.add("4.装港数值：" + loadValueBuffer.toString());
@@ -659,9 +665,10 @@ public class EmailDataSourceHelper {
 				for (DisportDeclaration disportDeclaration : disportDeclarations) {
 					disportBuffer.append(disportDeclaration.getPort().getName());
 					disportBuffer.append(" ");
-
-					agentBuffer.append(disportDeclaration.getAgentNominator().getCompanyCode());
-					agentBuffer.append(" ");
+					if (disportDeclaration.getAgentNominator() != null) {
+						agentBuffer.append(disportDeclaration.getAgentNominator().getCompanyCode());
+						agentBuffer.append("； ");
+					}
 				}
 
 				content.add("2.卸港：" + disportBuffer);
