@@ -1,5 +1,7 @@
 package com.bpt.ui.view.report.Index;
 
+import java.util.Date;
+
 /**
  * 指标
  * 
@@ -8,6 +10,10 @@ public class IndexReportRespond {
 
 	// 指标描述
 	private String indexDesc;
+	
+	private Date startDate;
+	
+	private Date endDate;
 
 	public String getIndexDesc() {
 		return indexDesc;
@@ -17,4 +23,21 @@ public class IndexReportRespond {
 		this.indexDesc = indexDesc;
 	}
 
+	public Date getStartDate() {
+		return startDate;
+	}
+
+	public void setStartDate(Date startDate) {
+		this.startDate = startDate;
+	}
+
+	public Date getEndDate() {
+		return endDate;
+	}
+
+	public void setEndDate(Date endDate) {
+		this.endDate = endDate;
+	}
+
+	
 }

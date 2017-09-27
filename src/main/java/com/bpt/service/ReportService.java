@@ -124,6 +124,15 @@ public class ReportService {
 	
 	public List<Map<String, Object>> findIndexObj(String fileName, IndexReportRespond indexReportRespond) {
 		String sql = StringUtils.file2String(new File(PATH + fileName), "UTF-8");
+		SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
+		if(indexReportRespond.getStartDate()!=null){
+			String yymmdd = sdf.format(indexReportRespond.getStartDate());
+			sql = sql + " and market_element_data.element_date >= str_to_date('"+yymmdd+"','%Y-%m-%d')";
+		}
+		if(indexReportRespond.getEndDate()!=null){
+			String yymmdd = sdf.format(indexReportRespond.getEndDate());
+			sql = sql + " and market_element_data.element_date <= str_to_date('"+yymmdd+"','%Y-%m-%d')";
+		}
 		return reportRepository.findIndexObj(sql,indexReportRespond);
 	}
 

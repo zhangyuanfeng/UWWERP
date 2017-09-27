@@ -14,6 +14,7 @@ import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.ui.Alignment;
 import com.vaadin.ui.Button;
 import com.vaadin.ui.ComboBox;
+import com.vaadin.ui.DateField;
 import com.vaadin.ui.GridLayout;
 import com.vaadin.ui.HorizontalLayout;
 import com.vaadin.ui.Label;
@@ -30,6 +31,8 @@ public class IndexRequestWindow extends Window {
 	
 	private BeanItemContainer<String> indexDescContainer;
 	private Button sumbit;
+	private DateField startValue;
+	private DateField endValue;
 	private IndexView panel;
 
 	@Autowired
@@ -58,6 +61,8 @@ public class IndexRequestWindow extends Window {
 	private void initEvent() {
 		sumbit.addClickListener(e -> {	
 			indexReportRespond.setIndexDesc((String)indexDescValue.getValue());
+			indexReportRespond.setStartDate(startValue.getValue());
+			indexReportRespond.setEndDate(endValue.getValue());
 			panel.setIndexReportRespond(indexReportRespond);
 			panel.createUI();
 			close();
@@ -91,7 +96,7 @@ public class IndexRequestWindow extends Window {
 	}
 
 	private GridLayout buildInput() {
-		GridLayout grid = new GridLayout(2, 1);
+		GridLayout grid = new GridLayout(4, 2);
 		grid.setWidth("100%");
 		grid.addStyleName("erp-form");
 		grid.setSpacing(true);
@@ -106,6 +111,22 @@ public class IndexRequestWindow extends Window {
 		indexDescContainer.addAll(indexDescList);
 		indexDescValue.setContainerDataSource(indexDescContainer);
 		grid.addComponent(indexDescValue, 1, 0);
+		
+		HorizontalLayout blLayout = new HorizontalLayout();
+		blLayout.setSpacing(true);
+		Label blLabel = new Label(StringConstants.DATE+ ":from");
+		blLabel.addStyleName("erp-form-label");
+		grid.addComponent(blLabel, 0, 1);
+		startValue = new DateField();
+		startValue.addStyleName("erp-form-control");
+		blLayout.addComponent(startValue);
+		Label toblLabel = new Label(" to ");
+		toblLabel.addStyleName("erp-form-label");
+		blLayout.addComponent(toblLabel);
+		endValue = new DateField();
+		endValue.addStyleName("erp-form-control");
+		blLayout.addComponent(endValue);
+		grid.addComponent(blLayout, 1, 1, 3, 1);
 
 		return grid;
 	}
