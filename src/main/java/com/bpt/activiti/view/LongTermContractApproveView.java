@@ -13,7 +13,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 import org.springframework.stereotype.Component;
 
-import com.bpt.configure.FtpHelper;
 import com.bpt.configure.FtpSource;
 import com.bpt.entity.Commodity;
 import com.bpt.entity.Company;
@@ -26,6 +25,7 @@ import com.bpt.entity.LongTermContractCommodity;
 import com.bpt.entity.User;
 import com.bpt.service.CompanyService;
 import com.bpt.service.ContractEventFileService;
+import com.bpt.service.FtpService;
 import com.bpt.service.ItemService;
 import com.bpt.service.LongTermContractCommodityService;
 import com.bpt.service.LongTermContractService;
@@ -88,6 +88,8 @@ public class LongTermContractApproveView extends CustomComponent {
 	private UserMemeberService userMemberService;
 	@Autowired
 	private ContractEventFileService contractEventFileService;
+	@Autowired
+	private FtpService ftpService;
 
 	@Autowired
 	private ApplicationContext context;
@@ -1055,7 +1057,6 @@ public class LongTermContractApproveView extends CustomComponent {
 		rightlayout.addComponents(filename, upload, table);
 
 		// 点击上传
-		FtpHelper helper = context.getBean(FtpHelper.class, "/ERP/EventFile/");
 		upload.addSucceededListener(new SucceededListener() {
 			@Override
 			public void uploadSucceeded(SucceededEvent event) {
@@ -1068,8 +1069,14 @@ public class LongTermContractApproveView extends CustomComponent {
 				contractEventFile.setUpLoadUser(getCurrentUser());
 				contractEventFile.setEventLinkId(longTermContract.getId());
 				// 讲附件保存到FTP中，同时生成记录
-				helper.storeFile(contractEventFile.getFileLocation(),
-						new ByteArrayInputStream(receiver.getFos().toByteArray()));
+
+				try {
+					ftpService.storeFile("EventFile", contractEventFile.getFileLocation(),
+							new ByteArrayInputStream(receiver.getFos().toByteArray()));
+				} catch (Exception e) {
+					NotificationUtil.error(e.getMessage());
+					return;
+				}
 				contractEventFileService.save(contractEventFile);
 
 				// 更新Table数据

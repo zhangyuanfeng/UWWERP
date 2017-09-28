@@ -2,7 +2,6 @@ package com.bpt.configure;
 
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
-import java.io.File;
 import java.io.IOException;
 
 import org.apache.commons.net.ftp.FTP;
