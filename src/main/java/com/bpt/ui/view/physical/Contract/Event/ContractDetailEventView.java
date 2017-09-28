@@ -266,6 +266,12 @@ public class ContractDetailEventView extends CustomComponent implements Contract
 								.equals(ItemEnum.getInstance().CONTRACT_EVENT_DISPORT_DECLARATION.getItem())) {
 					operationLayout.addComponent(buildSendEmailBtn(elementData));
 				}
+				// 对于资源的为CRF的报船事件需要有特殊的邮件模版
+				if (elementData.getEventId().equals(ItemEnum.getInstance().CONTRACT_EVENT_NOMINATION.getItem())
+						&& elementData.getContractresource().getIncoterms()
+								.equals(ItemEnum.getInstance().INCORTERM_TYPE_CFR.getItem())) {
+					operationLayout.addComponent(buildSendInsuranceEmailBtn(elementData));
+				}
 
 				return operationLayout;
 			}
@@ -278,6 +284,20 @@ public class ContractDetailEventView extends CustomComponent implements Contract
 		panel.addBodyContent(table);
 
 		setCompositionRoot(mainLayout);
+	}
+
+	protected com.vaadin.ui.Component buildSendInsuranceEmailBtn(ContractShipmentEvent event) {
+		Button btn = new Button(StringConstants.INSURANCE_EMAIL);
+		btn.addStyleName("link");
+		btn.addClickListener((e) -> {
+			Window window = context.getBean(SendEmailWindow.class, buildInsuranceEmailDataSource(event));
+			UI.getCurrent().addWindow(window);
+		});
+		return btn;
+	}
+
+	private EmailDataSource buildInsuranceEmailDataSource(ContractShipmentEvent event) {
+		return emailDataSourceHelper.buildInsuranceEmailDataSource(event);
 	}
 
 	private Button buildSendEmailBtn(ContractShipmentEvent event) {
@@ -297,7 +317,7 @@ public class ContractDetailEventView extends CustomComponent implements Contract
 			return emailDataSourceHelper.buildNominationEventEmailDataSource(event);
 		} else if (type.equals(ItemEnum.getInstance().CONTRACT_EVENT_MOVEMENT.getItem())) {
 			return emailDataSourceHelper.buildMovementEventEmailDataSource(event);
-		}else if(type.equals(ItemEnum.getInstance().CONTRACT_EVENT_DISPORT_DECLARATION.getItem())){
+		} else if (type.equals(ItemEnum.getInstance().CONTRACT_EVENT_DISPORT_DECLARATION.getItem())) {
 			return emailDataSourceHelper.buidlDisportDeclarationEventEmailDataSource(event);
 		}
 		return null;

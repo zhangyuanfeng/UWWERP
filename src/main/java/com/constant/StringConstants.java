@@ -391,6 +391,7 @@ public class StringConstants {
 	public static final String CELLPHONE = "手机";
 	public static final String WECHAT = "微信";
 	public static final String EMAIL = "Email";
+	public static final String INSURANCE_EMAIL = "Insurance Email";
 	public static final String PROVINCE_CITY = "省市";
 	public static final String CONTACTPERSON_CODE = "联系人编号";
 
