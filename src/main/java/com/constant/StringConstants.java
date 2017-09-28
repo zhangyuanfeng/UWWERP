@@ -876,6 +876,7 @@ public class StringConstants {
 	public static final String INVOICE_IMPORT = "reportSql" + File.separator + "INVOICE_IMPORT.sql";
 	public static final String INVOICE_EXPORT = "reportSql" + File.separator + "INVOICE_EXPORT.sql";
 	public static final String REMIND_TASK_QUERY = "reportSql" + File.separator + "REMIND_TASK.sql";
+	public static final String PNL_QUERY = "reportSql" + File.separator + "pnl.sql";
 
 	public static final String WMT = "WMT";
 	public static final String DMT = "DMT";
