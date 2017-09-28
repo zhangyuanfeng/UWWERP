@@ -13,14 +13,23 @@ import javax.annotation.PostConstruct;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 import org.tepi.filtertable.paged.PagedFilterControlConfig;
+
+import com.bpt.entity.Contract;
+import com.bpt.entity.Contractresource;
+import com.bpt.service.ContractService;
+import com.bpt.service.ContractresourceService;
 import com.bpt.service.ReportService;
 import com.bpt.ui.component.ErpIndexedContainer;
 import com.bpt.ui.component.ErpPagedFilterTable;
 import com.bpt.ui.view.BaseView;
+import com.bpt.ui.view.physical.Contract.ContractDetail;
+import com.bpt.ui.view.physical.intention.IntentionDetail;
 import com.bpt.ui.view.report.ReportView;
 import com.bpt.ui.view.report.export.TableExport;
 import com.constant.StringConstants;
 import com.vaadin.data.util.IndexedContainer;
+import com.vaadin.event.ItemClickEvent;
+import com.vaadin.event.ItemClickEvent.ItemClickListener;
 import com.vaadin.navigator.ViewChangeListener.ViewChangeEvent;
 import com.vaadin.server.FileDownloader;
 import com.vaadin.server.FontAwesome;
@@ -33,6 +42,7 @@ import com.vaadin.ui.Button;
 import com.vaadin.ui.CustomComponent;
 import com.vaadin.ui.CustomTable;
 import com.vaadin.ui.HorizontalLayout;
+import com.vaadin.ui.UI;
 import com.vaadin.ui.VerticalLayout;
 import com.vaadin.ui.CustomTable.ColumnGenerator;
 
@@ -49,6 +59,8 @@ public class SettlementImportView extends CustomComponent implements BaseView {
 	private ReportService reportService;
 	@Autowired
 	private ApplicationContext context;
+	@Autowired
+	private ContractService contractService;
 
 	private ErpPagedFilterTable<IndexedContainer> pagedFilterTable;
 
@@ -172,6 +184,28 @@ public class SettlementImportView extends CustomComponent implements BaseView {
 			downloader.extend(exportBT);
 		});
 
+		pagedFilterTable.addItemClickListener(new ItemClickListener() {
+
+			@Override
+			public void itemClick(ItemClickEvent event) {
+				if (event.isDoubleClick()) {
+					com.vaadin.data.Item item = event.getItem();
+					String contractid = (String) item.getItemProperty("Crt_No.").getValue();
+					Contract contract = contractService.findByContractId(contractid);
+					if (contract.getStatusId().getStatusName().startsWith("Offer")) {
+						UI.getCurrent().getNavigator().navigateTo(IntentionDetail.INTENTION_DETAIL);
+						IntentionDetail view = (IntentionDetail) UI.getCurrent().getNavigator().getCurrentView();
+						view.initData(contract);
+					} else {
+						UI.getCurrent().getNavigator().navigateTo(ContractDetail.CONTRACT_DETAIL);
+						ContractDetail view = (ContractDetail) UI.getCurrent().getNavigator().getCurrentView();
+						view.initData(contract);
+					}
+				}
+
+			}
+		});
+		
 		return ActionLayout;
 	}
 

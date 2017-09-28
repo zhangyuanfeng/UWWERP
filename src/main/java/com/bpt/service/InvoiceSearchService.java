@@ -23,8 +23,8 @@ public class InvoiceSearchService {
 		RowMapper<InvoiceResponse> rowMappernew = new BeanPropertyRowMapper<InvoiceResponse>(InvoiceResponse.class);
 
 		String sql = "SELECT si.id as statusId, si.`name` as statusName, c.role_id as roleId,pi.`name` as paymentRole,"
-				+ " ci.invoice_ref as invoiceRef, ci.id as invoiceId, ic.company_code as invoicePartyCode,"
-				+ " ti.`name` as typeName, cp.company_code as counterPartyCode, c.contract_id as contractRef,"
+				+ " ci.invoice_ref as invoiceRef, ci.id as invoiceId, ic.company_name as invoicePartyCode,"
+				+ " ti.`name` as typeName, cp.company_name as counterPartyCode, c.contract_id as contractRef,"
 				+ " GROUP_CONCAT(CASE WHEN c.role_id = 1 THEN r.resource_ref ELSE cr.resource_ref END SEPARATOR ' / ') as resourceRef,"
 				+ " GROUP_CONCAT(cm.`name` SEPARATOR ' / ') as commodityName,"
 				+ " GROUP_CONCAT(cc.quantity SEPARATOR ' / ') AS quantity, GROUP_CONCAT(cc.unit_price SEPARATOR ' / ') as price,"
