@@ -25,7 +25,6 @@ import org.springframework.context.ApplicationContext;
 import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
 
-import com.bpt.configure.FtpHelper;
 import com.bpt.entity.Contract;
 import com.bpt.entity.ContractCost;
 import com.bpt.entity.ContractInvoice;
@@ -41,6 +40,7 @@ import com.bpt.service.BLResourceMappingService;
 import com.bpt.service.ContractInvoiceDetailService;
 import com.bpt.service.ContractPaymentDetailService;
 import com.bpt.service.ContractShipmentEventService;
+import com.bpt.service.FtpService;
 import com.bpt.util.NumberUtils;
 import com.constant.ItemConstants;
 import com.vaadin.server.StreamResource.StreamSource;
@@ -63,6 +63,9 @@ public class PaymentContactTTTemplate implements StreamSource {
 	private BLResourceMappingService bLResourceMappingService;
 	@Autowired
 	private ContractShipmentEventService contractShipmentEventService;
+	@Autowired
+	private FtpService ftpService;
+
 	private final Logger logger = LoggerFactory.getLogger(PaymentContactTTTemplate.class);
 
 	public void initData(ContractPayment contractPayment, String templateName) {
@@ -280,8 +283,7 @@ public class PaymentContactTTTemplate implements StreamSource {
 		ByteArrayOutputStream target = new ByteArrayOutputStream();
 		try {
 			// 从FTP服务器读取模板文件
-			FtpHelper ftpHelper = context.getBean(FtpHelper.class, "/ERP/Template/");
-			ftpHelper.retrieveFile(templateName, source);
+			ftpService.retrieveFile("Template", templateName, source);
 			// 将文件与数据整合
 			fillDoc(new ByteArrayInputStream(source.toByteArray()), target, map);
 		} catch (Exception e) {

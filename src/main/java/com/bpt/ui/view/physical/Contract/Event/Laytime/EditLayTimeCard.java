@@ -18,7 +18,6 @@ import org.springframework.context.ApplicationContext;
 import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
 
-import com.bpt.configure.FtpHelper;
 import com.bpt.configure.FtpSource;
 import com.bpt.entity.ContractEventFile;
 import com.bpt.entity.ContractShipmentEvent;
@@ -33,6 +32,7 @@ import com.bpt.service.ContractEventFileService;
 import com.bpt.service.ContractShipmentEventService;
 import com.bpt.service.DisportDeclarationService;
 import com.bpt.service.FileTemplateService;
+import com.bpt.service.FtpService;
 import com.bpt.ui.component.ConfirmButton;
 import com.bpt.ui.component.ERPPanel;
 import com.bpt.ui.component.FilePreviewWindow;
@@ -109,12 +109,12 @@ public class EditLayTimeCard extends CustomComponent implements ShipSubmitAfter 
 	private ContractEventFileService contractEventFileService;
 	@Autowired
 	private DisportDeclarationService disportDeclarationService;
+	@Autowired
+	private FtpService ftpService;
 	// 上传
 	private Upload upload;
 	// 接收器
 	private FtpFileReceiver receiver;
-	//
-	private FtpHelper ftpHelper;
 	private Set<ContractEventFile> contractEventFileList = new HashSet<ContractEventFile>();
 	private BeanItemContainer<FileTemplate> fileTemplateContainer;
 	private BeanItemContainer<ContractEventFile> contractEventFileContainer;
@@ -181,8 +181,13 @@ public class EditLayTimeCard extends CustomComponent implements ShipSubmitAfter 
 				contractEventFile.setUpLoadUser(getCurrentUser());
 				if (!contractEventFile.getFileName().equals("") && contractEventFile.getFileName() != null) {
 
-					ftpHelper.storeFile(receiver.getNewName(),
-							new ByteArrayInputStream(receiver.getFos().toByteArray()));
+					try {
+						ftpService.storeFile("EventFile", receiver.getNewName(),
+								new ByteArrayInputStream(receiver.getFos().toByteArray()));
+					} catch (Exception e) {
+						NotificationUtil.error(e.getMessage());
+						return;
+					}
 					contractEventFileList.add(contractEventFile);
 					contractEventFileContainer.removeAllItems();
 					contractEventFileContainer.addAll(contractEventFileList);
@@ -232,7 +237,12 @@ public class EditLayTimeCard extends CustomComponent implements ShipSubmitAfter 
 			// 生成新文件名，保存到FTP中的文件名
 			String newFilename = UUID.randomUUID().toString() + "." + FileUtil.getExtensionName(filename);
 
-			ftpHelper.storeFile(newFilename, inputStream);
+			try {
+				ftpService.storeFile("EventFile", newFilename, inputStream);
+			} catch (Exception e1) {
+				NotificationUtil.error(e1.getMessage());
+				return;
+			}
 
 			ContractEventFile contractEventFile = new ContractEventFile();
 			contractEventFile.setFileLocation(newFilename);
@@ -551,14 +561,15 @@ public class EditLayTimeCard extends CustomComponent implements ShipSubmitAfter 
 				// Delete Button
 				ConfirmButton deleteBtn = new ConfirmButton(FontAwesome.TRASH_O, StringConstants.CONFIRM_DELETE);
 				deleteBtn.addClickListener(e -> {
-					// 删除
+					try {
+						ftpService.deleteFile("EventFile", contractEventFile.getFileLocation());
+					} catch (Exception e1) {
+						NotificationUtil.error(e1.getMessage());
+						return;
+					}
 					if (contractEventFile.getId() != null) {
 						contractEventFileService.delete(contractEventFile);
 					}
-
-					// Delete this file from FTP
-					ftpHelper.deleteFile(contractEventFile.getFileLocation());
-
 					contractEventFileList.remove(contractEventFile);
 					contractEventFileContainer.removeAllItems();
 					contractEventFileContainer.addAll(contractEventFileList);
@@ -639,8 +650,6 @@ public class EditLayTimeCard extends CustomComponent implements ShipSubmitAfter 
 
 		fileTemplateContainer.addAll(templateList);
 
-		// FTP文件处理器
-		ftpHelper = context.getBean(FtpHelper.class, "/ERP/EventFile/");
 	}
 
 	@Override

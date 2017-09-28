@@ -19,13 +19,11 @@ import org.activiti.engine.FormService;
 import org.activiti.engine.RepositoryService;
 import org.activiti.engine.TaskService;
 import org.activiti.engine.repository.ProcessDefinition;
-import org.activiti.engine.runtime.ProcessInstance;
 import org.activiti.engine.task.Task;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 import org.springframework.util.ObjectUtils;
 
-import com.bpt.configure.FtpHelper;
 import com.bpt.configure.FtpSource;
 import com.bpt.entity.Company;
 import com.bpt.entity.Contract;
@@ -50,6 +48,7 @@ import com.bpt.service.ContractPaymentDetailService;
 import com.bpt.service.ContractPaymentService;
 import com.bpt.service.ContractService;
 import com.bpt.service.ContractShipmentEventService;
+import com.bpt.service.FtpService;
 import com.bpt.service.ItemService;
 import com.bpt.service.LCResourceService;
 import com.bpt.service.UserService;
@@ -101,7 +100,6 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 	private ComboBox LCValue;
 	private Label StatusValue;
 	private DateField estimatePaymentDateValue;
-	private DateField PaymentDateValue;
 	private TextField detailValue;
 	private ComboBox payRoleBox;
 	private Upload upload;
@@ -135,9 +133,6 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 
 	private ContractService contractService;
 
-	private ApplicationContext context;
-
-	private Label ResourceRef;
 	private Label requestDateValue;
 
 	private Table table;
@@ -156,8 +151,8 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 	private List<ContractPaymentDetail> PaymentDetailList;
 
 	private BeanItemContainer<Item> itemContainer;
-
-	private FtpHelper ftpSource;
+	@Autowired
+	private FtpService ftpService;
 
 	private Set<ContractEventFile> contractEventFileList = new HashSet<ContractEventFile>();
 	private Map<ContractEventFile, byte[]> contractEventFileMap = new HashMap<>();
@@ -178,7 +173,7 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 		center();
 		this.paymentRefresh = paymentRefresh;
 		itemService = context.getBean(ItemService.class);
-
+		ftpService = context.getBean(FtpService.class);
 		companyService = context.getBean(CompanyService.class);
 
 		userService = context.getBean(UserService.class);
@@ -338,7 +333,7 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 		gridLayout.addComponent(estimatePaymentDate, 0, 2);
 		gridLayout.addComponent(estimatePaymentDateValue, 1, 2);
 
-		Label RequestDate = new Label(StringConstants.Request_Date);
+		new Label(StringConstants.Request_Date);
 		requestDateValue = new Label();
 
 		// gridLayout.addComponent(RequestDate, 2, 2);
@@ -555,7 +550,7 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 		attachmentLayout.addComponents(name, upload, attachmentTable);
 
 		// 点击上传
-		ftpSource = context.getBean(FtpHelper.class, "/ERP/EventFile/");
+
 		upload.addSucceededListener(new SucceededListener() {
 			@Override
 			public void uploadSucceeded(SucceededEvent event) {
@@ -709,9 +704,14 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 
 				if (contractMap != null) {
 					// 上传到FTP
-					ftpSource.storeFile(contractEventFile.getFileLocation(), new ByteArrayInputStream(contractMap));
-					// 保存到库
-					contractEventFileService.save(contractEventFile);
+					try {
+						ftpService.storeFile("EventFile", contractEventFile.getFileLocation(),
+								new ByteArrayInputStream(contractMap));
+						contractEventFileService.save(contractEventFile);
+					} catch (Exception e2) {
+						NotificationUtil.error(e2.getMessage());
+					}
+
 				}
 			}
 			commitAfter();
@@ -862,9 +862,14 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 				byte[] contractMap = contractEventFileMap.get(contractEventFile);
 				// 上传到FTP
 				if (contractMap != null) {
-					ftpSource.storeFile(contractEventFile.getFileLocation(), new ByteArrayInputStream(contractMap));
-					// 保存到库
-					contractEventFileService.save(contractEventFile);
+					try {
+						ftpService.storeFile("EventFile", contractEventFile.getFileLocation(),
+								new ByteArrayInputStream(contractMap));
+						contractEventFileService.save(contractEventFile);
+					} catch (Exception e2) {
+						NotificationUtil.error(e2.getMessage());
+					}
+
 				}
 			}
 
@@ -903,7 +908,7 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 			variables.put("eventUser", getCurrentUser().getUserid());
 			variables.put("eventId", new Integer(contractPayment.getId()).toString());
 
-			ProcessInstance processInstance = formService.submitStartFormData(processDefintition.getId(), variables);
+			formService.submitStartFormData(processDefintition.getId(), variables);
 
 			commitAfter();
 		});
@@ -1051,9 +1056,14 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 				byte[] contractMap = contractEventFileMap.get(contractEventFile);
 				// 上传到FTP
 				if (contractMap != null) {
-					ftpSource.storeFile(contractEventFile.getFileLocation(), new ByteArrayInputStream(contractMap));
-					// 保存到库
-					contractEventFileService.save(contractEventFile);
+					try {
+						ftpService.storeFile("EventFile", contractEventFile.getFileLocation(),
+								new ByteArrayInputStream(contractMap));
+						contractEventFileService.save(contractEventFile);
+					} catch (Exception e2) {
+						NotificationUtil.error(e2.getMessage());
+					}
+
 				}
 			}
 
@@ -1101,7 +1111,7 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 				variables.put("eventUser", getCurrentUser().getUserid());
 				variables.put("eventId", new Integer(contractPayment.getId()).toString());
 
-				ProcessInstance processInstance = formService.submitStartFormData(processDefintition.getId(),
+				formService.submitStartFormData(processDefintition.getId(),
 						variables);
 			}
 
@@ -1128,15 +1138,15 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 	}
 
 	private void deleteFile(ContractEventFile contractEventFile) {
-		if (contractEventFile.getId() == null) {
-			// Delete this file from FTP
-			ftpSource.deleteFile(contractEventFile.getFileLocation());
-		} else {
-			// Delete this file from FTP
-			ftpSource.deleteFile(contractEventFile.getFileLocation());
-			// Delete this file from database
-			contractEventFileService.delete(contractEventFile);
+		try {
+			ftpService.deleteFile("EventFile", contractEventFile.getFileLocation());
+			if (contractEventFile.getId() != null) {
+				contractEventFileService.delete(contractEventFile);
+			}
+		} catch (Exception e) {
+			NotificationUtil.error(e.getMessage());
 		}
+
 		// 从set中删除
 		contractEventFileList.remove(contractEventFile);
 		// 从Map中删除
@@ -1218,7 +1228,7 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 		StatusValue.setValue(contractPayment.getPaymentStatus().getName());
 		payRoleBox.setValue(contractPayment.getPayRole());
 		estimatePaymentDateValue.setValue(contractPayment.getPaymentDueDate());
-		SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
+		new SimpleDateFormat("yyyy-MM-dd");
 		if (contractPayment.getDetail() != null) {
 			detailValue.setValue(contractPayment.getDetail());
 		}
@@ -1620,7 +1630,7 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 
 	private void calculateAmount() {
 		BigDecimal amount = new BigDecimal("0.0");
-		BigDecimal payAmount = new BigDecimal("0.0");
+		new BigDecimal("0.0");
 
 		BigDecimal arAmount = new BigDecimal(0);
 		BigDecimal apAmount = new BigDecimal(0);

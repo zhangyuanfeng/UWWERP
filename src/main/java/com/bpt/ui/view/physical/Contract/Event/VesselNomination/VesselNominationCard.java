@@ -19,7 +19,6 @@ import org.springframework.context.ApplicationContext;
 import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
 
-import com.bpt.configure.FtpHelper;
 import com.bpt.configure.FtpSource;
 import com.bpt.entity.ContractEventFile;
 import com.bpt.entity.ContractShipmentEvent;
@@ -35,6 +34,7 @@ import com.bpt.service.ContractEventFileService;
 import com.bpt.service.ContractShipmentEventService;
 import com.bpt.service.ContractresourceService;
 import com.bpt.service.FileTemplateService;
+import com.bpt.service.FtpService;
 import com.bpt.service.ItemGroupService;
 import com.bpt.service.ItemService;
 import com.bpt.service.PreInsuranceService;
@@ -123,12 +123,12 @@ public class VesselNominationCard extends CustomComponent implements ShipSubmitA
 	private ContractEventFileService contractEventFileService;
 	@Autowired
 	private ItemGroupService itemGroupService;
-	// 上传
+	@Autowired
+	private FtpService ftpService;
 	private Upload upload;
 	// 接收器
 	private FtpFileReceiver receiver;
 	//
-	private FtpHelper ftpHelper;
 	private Set<ContractEventFile> contractEventFileList = new HashSet<ContractEventFile>();
 	private BeanItemContainer<FileTemplate> fileTemplateContainer;
 	private BeanItemContainer<ContractEventFile> contractEventFileContainer;
@@ -211,8 +211,6 @@ public class VesselNominationCard extends CustomComponent implements ShipSubmitA
 
 		fileTemplateContainer.addAll(templateList);
 
-		// FTP文件处理器
-		ftpHelper = context.getBean(FtpHelper.class, "/ERP/EventFile/");
 	}
 
 	public void initShip() {
@@ -335,8 +333,14 @@ public class VesselNominationCard extends CustomComponent implements ShipSubmitA
 				contractEventFile.setUpLoadUser(getCurrentUser());
 				if (!contractEventFile.getFileName().equals("") && contractEventFile.getFileName() != null) {
 
-					ftpHelper.storeFile(receiver.getNewName(),
-							new ByteArrayInputStream(receiver.getFos().toByteArray()));
+					try {
+						ftpService.storeFile("EventFile", receiver.getNewName(),
+								new ByteArrayInputStream(receiver.getFos().toByteArray()));
+					} catch (Exception e) {
+						NotificationUtil.error(e.getMessage());
+						return;
+					}
+
 					contractEventFileList.add(contractEventFile);
 					contractEventFileContainer.removeAllItems();
 					contractEventFileContainer.addAll(contractEventFileList);
@@ -386,7 +390,12 @@ public class VesselNominationCard extends CustomComponent implements ShipSubmitA
 			// 生成新文件名，保存到FTP中的文件名
 			String newFilename = UUID.randomUUID().toString() + "." + FileUtil.getExtensionName(filename);
 
-			ftpHelper.storeFile(newFilename, inputStream);
+			try {
+				ftpService.storeFile("EventFile", newFilename, inputStream);
+			} catch (Exception e1) {
+				NotificationUtil.error(e1.getMessage());
+				return;
+			}
 
 			ContractEventFile contractEventFile = new ContractEventFile();
 			contractEventFile.setFileLocation(newFilename);
@@ -613,13 +622,17 @@ public class VesselNominationCard extends CustomComponent implements ShipSubmitA
 				// Delete Button
 				ConfirmButton deleteBtn = new ConfirmButton(FontAwesome.TRASH_O, StringConstants.CONFIRM_DELETE);
 				deleteBtn.addClickListener(e -> {
-					// 删除
-					if (contractEventFile.getId() != null) {
-						contractEventFileService.delete(contractEventFile);
-					}
 
-					// Delete this file from FTP
-					ftpHelper.deleteFile(contractEventFile.getFileLocation());
+					try {
+						ftpService.deleteFile("EventFile", contractEventFile.getFileLocation());
+						// 删除
+						if (contractEventFile.getId() != null) {
+							contractEventFileService.delete(contractEventFile);
+						}
+					} catch (Exception e1) {
+						NotificationUtil.error(e1.getMessage());
+						return;
+					}
 
 					contractEventFileList.remove(contractEventFile);
 					contractEventFileContainer.removeAllItems();

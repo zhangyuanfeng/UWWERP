@@ -1,5 +1,8 @@
 package com.bpt.activiti.view;
 
+import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
+import java.io.InputStream;
 import java.text.SimpleDateFormat;
 import java.util.HashSet;
 import java.util.List;
@@ -8,19 +11,21 @@ import java.util.Set;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 import org.springframework.stereotype.Component;
-import com.bpt.configure.FtpSource;
 import com.bpt.entity.Company;
 import com.bpt.entity.ContractEventFile;
 import com.bpt.entity.User;
 import com.bpt.service.ContractEventFileService;
+import com.bpt.service.FtpService;
 import com.bpt.ui.component.FilePreviewWindow;
 import com.bpt.util.FtpFileReceiver;
+import com.bpt.util.NotificationUtil;
 import com.constant.StringConstants;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.data.validator.StringLengthValidator;
 import com.vaadin.server.FileDownloader;
 import com.vaadin.server.FontAwesome;
 import com.vaadin.server.StreamResource;
+import com.vaadin.server.StreamResource.StreamSource;
 import com.vaadin.server.VaadinSession;
 import com.vaadin.spring.annotation.UIScope;
 import com.vaadin.ui.Button;
@@ -51,12 +56,11 @@ public class CompanyConfirmView extends CustomComponent {
 	private TextField companyEmail;
 
 	private BeanItemContainer<ContractEventFile> contractEventFileContainer;
-	private FtpFileReceiver receiver;
-	private FtpSource ftpSource;
 	private Table upLoadTable;
 	private ContractEventFileService contractEventFileService;
 	private Set<ContractEventFile> contractEventFileList = new HashSet<ContractEventFile>();
 	private ApplicationContext context;
+	private FtpService ftpService;
 
 	private GridLayout grid;
 
@@ -64,7 +68,7 @@ public class CompanyConfirmView extends CustomComponent {
 		super(); // Set window caption
 
 		this.context = context;
-
+		ftpService = context.getBean(FtpService.class);
 		contractEventFileService = context.getBean(ContractEventFileService.class);
 
 		VerticalLayout mainLayout = new VerticalLayout();
@@ -144,8 +148,6 @@ public class CompanyConfirmView extends CustomComponent {
 		VerticalLayout fileLayout = new VerticalLayout();
 		Label name = new Label(StringConstants.Attachment_upload);
 
-		receiver = new FtpFileReceiver();
-
 		upLoadTable = new Table();
 		upLoadTable.addStyleName("erp-table erp-table-striped");
 		upLoadTable.setPageLength(3);
@@ -188,8 +190,23 @@ public class CompanyConfirmView extends CustomComponent {
 				Button downloadButton = new Button(FontAwesome.DOWNLOAD);
 				String oldname = contractEventFile.getFileName();
 				String newName = contractEventFile.getFileLocation();
-				FileDownloader fileDownloader = new FileDownloader(
-						new StreamResource(context.getBean(FtpSource.class, newName), oldname));
+				// context.getBean(FtpSource.class, newName)
+
+				StreamSource streamSource = new StreamSource() {
+
+					@Override
+					public InputStream getStream() {
+						ByteArrayOutputStream buffer = new ByteArrayOutputStream();
+						try {
+							ftpService.retrieveFile("EventFile", newName, buffer);
+						} catch (Exception e) {
+							NotificationUtil.error(e.getMessage());
+							return null;
+						}
+						return new ByteArrayInputStream(buffer.toByteArray());
+					}
+				};
+				FileDownloader fileDownloader = new FileDownloader(new StreamResource(streamSource, oldname));
 				fileDownloader.extend(downloadButton);
 
 				if (contractEventFile.getFileName().endsWith(".eml")) {
@@ -204,8 +221,6 @@ public class CompanyConfirmView extends CustomComponent {
 		});
 		upLoadTable.setVisibleColumns("fileName", "upLoadUser", "uploadTime", "action");
 		fileLayout.addComponents(name, upLoadTable);
-
-		ftpSource = context.getBean(FtpSource.class, receiver);
 
 		return fileLayout;
 	}

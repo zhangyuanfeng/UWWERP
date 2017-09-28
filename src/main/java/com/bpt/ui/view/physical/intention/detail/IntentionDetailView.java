@@ -1,6 +1,8 @@
 package com.bpt.ui.view.physical.intention.detail;
 
 import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
+import java.io.InputStream;
 import java.math.BigDecimal;
 import java.sql.Timestamp;
 import java.text.SimpleDateFormat;
@@ -25,8 +27,6 @@ import org.springframework.context.ApplicationContext;
 import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
 
-import com.bpt.configure.FtpHelper;
-import com.bpt.configure.FtpSource;
 import com.bpt.entity.CommodityTypicalValue;
 import com.bpt.entity.Company;
 import com.bpt.entity.CompanyDepartment;
@@ -49,6 +49,7 @@ import com.bpt.service.ContractService;
 import com.bpt.service.ContractShipmentEventService;
 import com.bpt.service.ContractStatusService;
 import com.bpt.service.ContractresourceService;
+import com.bpt.service.FtpService;
 import com.bpt.service.ItemService;
 import com.bpt.service.PriceIndexService;
 import com.bpt.service.ResourceComponentService;
@@ -71,6 +72,7 @@ import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.server.FileDownloader;
 import com.vaadin.server.FontAwesome;
 import com.vaadin.server.StreamResource;
+import com.vaadin.server.StreamResource.StreamSource;
 import com.vaadin.server.VaadinSession;
 import com.vaadin.ui.AbstractSelect.ItemCaptionMode;
 import com.vaadin.ui.Button;
@@ -116,6 +118,8 @@ public class IntentionDetailView extends CustomComponent {
 	private RuntimeService runtimeService;
 	@Autowired
 	private CompanyTeamService companyTeamService;
+	@Autowired
+	private FtpService ftpService;
 
 	private Contract contract;
 	private TextField intentionRef;
@@ -166,7 +170,6 @@ public class IntentionDetailView extends CustomComponent {
 
 	@Autowired
 	private FormService formService;
-
 	// 意向容器
 	private ERPPanel infoPanel;
 
@@ -1459,14 +1462,28 @@ public class IntentionDetailView extends CustomComponent {
 				Button downloadButton = new Button(FontAwesome.DOWNLOAD);
 				String oldname = contractEventFile.getFileName();
 				String newName = contractEventFile.getFileLocation();
-				FtpSource ftpSource = context.getBean(FtpSource.class, newName);
-				FileDownloader fileDownloader = new FileDownloader(new StreamResource(ftpSource, oldname));
+
+				StreamSource streamSource = new StreamSource() {
+
+					@Override
+					public InputStream getStream() {
+						ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
+						try {
+							ftpService.retrieveFile("EventFile", newName, outputStream);
+						} catch (Exception e) {
+							NotificationUtil.error(e.getMessage());
+							return null;
+						}
+						return new ByteArrayInputStream(outputStream.toByteArray());
+					}
+				};
+				FileDownloader fileDownloader = new FileDownloader(new StreamResource(streamSource, oldname));
 				fileDownloader.extend(downloadButton);
 
 				// Delete Button
 				ConfirmButton deleteBtn = new ConfirmButton(FontAwesome.TRASH_O, StringConstants.CONFIRM_DELETE);
 				deleteBtn.addClickListener(e -> {
-					deleteFile(contractEventFile, ftpSource, table);
+					deleteFile(contractEventFile, table);
 				});
 				operationLayout.addComponents(downloadButton, deleteBtn);
 
@@ -1486,7 +1503,6 @@ public class IntentionDetailView extends CustomComponent {
 		rightlayout.addComponents(filename, upload, table);
 
 		// 点击上传
-		FtpHelper helper = context.getBean(FtpHelper.class, "/ERP/EventFile/");
 		upload.addSucceededListener(new SucceededListener() {
 			@Override
 			public void uploadSucceeded(SucceededEvent event) {
@@ -1499,9 +1515,15 @@ public class IntentionDetailView extends CustomComponent {
 				contractEventFile.setUpLoadUser(getCurrentUser());
 				contractEventFile.setEventLinkId(contract.getId());
 				// 讲附件保存到FTP中，同时生成记录
-				helper.storeFile(contractEventFile.getFileLocation(),
-						new ByteArrayInputStream(receiver.getFos().toByteArray()));
-				contractEventFileService.save(contractEventFile);
+				try {
+					ftpService.storeFile("EventFile", contractEventFile.getFileLocation(),
+							new ByteArrayInputStream(receiver.getFos().toByteArray()));
+					contractEventFileService.save(contractEventFile);
+					NotificationUtil.success("上传成功！");
+				} catch (Exception e) {
+					// TODO Auto-generated catch block
+					NotificationUtil.error(e.getMessage());
+				}
 
 				// 更新Table数据
 				refreshUploadFile(table);
@@ -1524,12 +1546,16 @@ public class IntentionDetailView extends CustomComponent {
 	}
 
 	// 删除文件
-	private void deleteFile(ContractEventFile contractEventFile, FtpSource ftpSource, Table table) {
+	private void deleteFile(ContractEventFile contractEventFile, Table table) {
 		if (contractEventFile.getId() == null) {
 			return;
 		}
-		// Delete this file from FTP and DB
-		ftpSource.deleteFileFtp(contractEventFile.getFileLocation());
+		try {
+			ftpService.deleteFile("EventFile", contractEventFile.getFileLocation());
+		} catch (Exception e) {
+			NotificationUtil.error(e.getMessage());
+			return;
+		}
 		contractEventFileService.delete(contractEventFile);
 
 		contractEventFileList.remove(contractEventFile);

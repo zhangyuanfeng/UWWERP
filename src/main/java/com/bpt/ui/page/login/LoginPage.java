@@ -71,8 +71,6 @@ public class LoginPage extends CustomComponent {
 		loginPanel.addComponent(loginForm);
 		loginPanel.setExpandRatio(loginForm, 1f);
 
-		// 添加图片
-		// loginForm.addComponent(buildPicture());
 		// 添加用户名
 		loginForm.addComponent(buildName());
 		// 添加密码
@@ -107,7 +105,6 @@ public class LoginPage extends CustomComponent {
 		// 登录按钮
 		final Button signin = new Button(StringConstants.Sign_in);
 		signin.setWidth("");
-		// signin.addStyleName(ValoTheme.BUTTON_PRIMARY);
 		signin.addStyleName("erp-btn erp-primary");
 		signin.setClickShortcut(KeyCode.ENTER);
 		signin.focus();
@@ -176,21 +173,7 @@ public class LoginPage extends CustomComponent {
 		if (event.getDecodePassword() != null) {
 			password.setValue(event.getDecodePassword());
 		}
-		/*
-		 * if (event.getPictureURL() != null) { ByteArrayOutputStream
-		 * outputStream = new ByteArrayOutputStream();
-		 * StreamResource.StreamSource source = new
-		 * StreamResource.StreamSource() {
-		 * 
-		 * @Override public InputStream getStream() { String directory =
-		 * "/ERP/user"; FtpHelper ftpHelper = context.getBean(FtpHelper.class,
-		 * directory); ftpHelper.retrieveFile(event.getPictureURL(),
-		 * outputStream); return new
-		 * ByteArrayInputStream(outputStream.toByteArray()); } };
-		 * picture.setSource(new StreamResource(source, event.getPictureURL()));
-		 * } else { picture.setSource(new
-		 * ThemeResource("img/profile-pic-300px.jpg")); }
-		 */
+
 		if (event.getKeep() != null && event.getKeep().equals("Y"))
 			keep.setValue(true);
 

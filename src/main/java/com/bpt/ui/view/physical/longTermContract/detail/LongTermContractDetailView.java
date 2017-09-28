@@ -23,7 +23,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 import org.springframework.stereotype.Component;
 
-import com.bpt.configure.FtpHelper;
 import com.bpt.configure.FtpSource;
 import com.bpt.entity.Commodity;
 import com.bpt.entity.Company;
@@ -39,6 +38,7 @@ import com.bpt.entity.User;
 import com.bpt.service.CompanyService;
 import com.bpt.service.ContractEventFileService;
 import com.bpt.service.ContractStatusService;
+import com.bpt.service.FtpService;
 import com.bpt.service.ItemService;
 import com.bpt.service.LongTermContractAmendService;
 import com.bpt.service.LongTermContractCommodityService;
@@ -122,6 +122,8 @@ public class LongTermContractDetailView extends CustomComponent {
 	private ApplicationContext context;
 	@Autowired
 	private ContractStatusService contractStatusService;
+	@Autowired
+	private FtpService ftpService;
 
 	private VerticalLayout mainLayout;
 	private GridLayout infoGrid;
@@ -196,7 +198,7 @@ public class LongTermContractDetailView extends CustomComponent {
 		userService = context.getBean(UserService.class);
 		userMemberService = context.getBean(UserMemeberService.class);
 		contractEventFileService = context.getBean(ContractEventFileService.class);
-
+		ftpService = context.getBean(FtpService.class);
 		setCaption("Long Term Contract");
 	}
 
@@ -1666,10 +1668,10 @@ public class LongTermContractDetailView extends CustomComponent {
 		rightlayout.addComponents(filename, upload, table);
 
 		// 点击上传
-		FtpHelper helper = context.getBean(FtpHelper.class, "/ERP/EventFile/");
 		upload.addSucceededListener(new SucceededListener() {
 			@Override
 			public void uploadSucceeded(SucceededEvent event) {
+
 				// create object
 				ContractEventFile contractEventFile = new ContractEventFile();
 				contractEventFile.setFileName(receiver.getOldName());
@@ -1679,13 +1681,18 @@ public class LongTermContractDetailView extends CustomComponent {
 				contractEventFile.setUpLoadUser(getCurrentUser());
 				contractEventFile.setEventLinkId(longTermContract.getId());
 				// 讲附件保存到FTP中，同时生成记录
-				helper.storeFile(contractEventFile.getFileLocation(),
-						new ByteArrayInputStream(receiver.getFos().toByteArray()));
-				contractEventFileService.save(contractEventFile);
+
+				try {
+					ftpService.storeFile("EventFile", contractEventFile.getFileLocation(),
+							new ByteArrayInputStream(receiver.getFos().toByteArray()));
+					contractEventFileService.save(contractEventFile);
+					NotificationUtil.success("上传成功。");
+				} catch (Exception e) {
+					NotificationUtil.error(e.getMessage());
+				}
 
 				// 更新Table数据
 				refreshUploadFile(table);
-
 			}
 
 		});

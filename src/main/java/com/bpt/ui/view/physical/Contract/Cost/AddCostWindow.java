@@ -19,7 +19,6 @@ import org.activiti.engine.repository.ProcessDefinition;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 
-import com.bpt.configure.FtpHelper;
 import com.bpt.configure.FtpSource;
 import com.bpt.entity.Company;
 import com.bpt.entity.Contract;
@@ -36,6 +35,7 @@ import com.bpt.service.ContractEventFileService;
 import com.bpt.service.ContractService;
 import com.bpt.service.ContractShipmentEventService;
 import com.bpt.service.ContractresourceService;
+import com.bpt.service.FtpService;
 import com.bpt.service.ItemService;
 import com.bpt.ui.component.ConfirmButton;
 import com.bpt.ui.component.FilePreviewWindow;
@@ -126,8 +126,7 @@ public class AddCostWindow extends Window {
 	private ContractCost contractCost;
 
 	private CostRefresh costRefresh;
-
-	private FtpHelper ftpSource;
+	private FtpService ftpService;
 
 	private Upload upload;
 
@@ -150,6 +149,7 @@ public class AddCostWindow extends Window {
 		companyService = context.getBean(CompanyService.class);
 
 		contractService = context.getBean(ContractService.class);
+		ftpService = context.getBean(FtpService.class);
 
 		contractresourceService = context.getBean(ContractresourceService.class);
 
@@ -650,7 +650,6 @@ public class AddCostWindow extends Window {
 		attachmentLayout.addComponents(name, upload, attachmentTable);
 
 		// 点击上传
-		ftpSource = context.getBean(FtpHelper.class, "/ERP/EventFile/");
 		upload.addSucceededListener(new SucceededListener() {
 			@Override
 			public void uploadSucceeded(SucceededEvent event) {
@@ -859,23 +858,28 @@ public class AddCostWindow extends Window {
 			byte[] contractMap = contractEventFileMap.get(contractEventFile);
 			if (contractMap != null) {
 				// 上传到FTP
-				ftpSource.storeFile(contractEventFile.getFileLocation(), new ByteArrayInputStream(contractMap));
-				// 保存到库
-				contractEventFileService.save(contractEventFile);
+				try {
+					ftpService.storeFile("EventFile", contractEventFile.getFileLocation(),
+							new ByteArrayInputStream(contractMap));
+					contractEventFileService.save(contractEventFile);
+				} catch (Exception e) {
+					NotificationUtil.error("文件保存失败");
+				}
+
 			}
 		}
 	}
 
 	private void deleteFile(ContractEventFile contractEventFile) {
-		if (contractEventFile.getId() == null) {
-			// Delete this file from FTP
-			ftpSource.deleteFile(contractEventFile.getFileLocation());
-		} else {
-			// Delete this file from FTP
-			ftpSource.deleteFile(contractEventFile.getFileLocation());
-			// Delete this file from database
-			contractEventFileService.delete(contractEventFile);
+		try {
+			ftpService.deleteFile("EventFile", contractEventFile.getFileLocation());
+			if (contractEventFile.getId() != null) {
+				contractEventFileService.delete(contractEventFile);
+			}
+		} catch (Exception e) {
+			NotificationUtil.error(e.getMessage());
 		}
+
 		// 从set中删除
 		contractEventFileList.remove(contractEventFile);
 		// 从Map中删除

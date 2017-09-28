@@ -11,8 +11,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 import org.springframework.context.annotation.Scope;
 
-import com.bpt.configure.FtpHelper;
 import com.bpt.entity.User;
+import com.bpt.service.FtpService;
 import com.bpt.ui.MainUI;
 import com.bpt.ui.component.CustomTextField;
 import com.bpt.ui.event.UpdateUserEvent;
@@ -21,15 +21,12 @@ import com.bpt.util.ImageReceiver;
 import com.bpt.util.NotificationUtil;
 import com.vaadin.data.Validator.InvalidValueException;
 import com.vaadin.data.validator.RegexpValidator;
-import com.vaadin.server.Page;
 import com.vaadin.server.StreamResource;
 import com.vaadin.server.ThemeResource;
-import com.vaadin.shared.Position;
 import com.vaadin.ui.Alignment;
 import com.vaadin.ui.Button;
 import com.vaadin.ui.Image;
 import com.vaadin.ui.Label;
-import com.vaadin.ui.Notification;
 import com.vaadin.ui.Upload;
 import com.vaadin.ui.VerticalLayout;
 import com.vaadin.ui.Window;
@@ -62,7 +59,8 @@ public class UpdateUserWindow extends Window {
 	private Button submit;
 	@Autowired
 	private ApplicationContext context;
-	private String directory = "/ERP/user";
+	@Autowired
+	private FtpService ftpService;
 
 	@PostConstruct
 	private void init() {
@@ -100,36 +98,44 @@ public class UpdateUserWindow extends Window {
 		});
 
 		submit.addClickListener(e -> {
-			// 保存修改后的个人信息
-			User user = presenter.getUser();
-			// 图片
-			if (loadFalg) {
-				if (imageReceiver.getFilename() != null) {
+			try {
+				// 保存修改后的个人信息
+				User user = presenter.getUser();
+				String pictureName = user.getPicture();
+				// 图片
+				if (loadFalg) {
+					if (imageReceiver.getFilename() != null) {
+						// 保存新图
+						String filename = UUID.randomUUID().toString() + "."
+								+ FileUtil.getExtensionName(imageReceiver.getFilename());
 
-					FtpHelper ftpHelper = context.getBean(FtpHelper.class, directory);
-					// 保存新图
-					String filename = UUID.randomUUID().toString() + "."
-							+ FileUtil.getExtensionName(imageReceiver.getFilename());
-					ftpHelper.storeFile(filename,
-							new ByteArrayInputStream(imageReceiver.getOutputStream().toByteArray()));
-
-					// 删除原有图片
-					ftpHelper.deleteFile(user.getPicture());
-					user.setPicture(filename);
+						ftpService.storeFile("user", filename,
+								new ByteArrayInputStream(imageReceiver.getOutputStream().toByteArray()));
+						user.setPicture(filename);
+					}
 				}
+				// 密码
+				user.setPassword(passwordField.getField().getValue());
+				// 手机
+				user.setMobile(mobileField.getField().getValue());
+				// 邮箱
+				user.setEmail(emailField.getField().getValue());
+
+				presenter.submit();
+				NotificationUtil.success("更新成功！");
+
+				// 删除原有图片
+				try {
+					ftpService.deleteFile("user", pictureName);
+				} catch (Exception e1) {
+					//
+					e1.printStackTrace();
+				}
+			} catch (Exception e1) {
+				NotificationUtil.error("用户信息更新失败");
 			}
-			// 密码
-			user.setPassword(passwordField.getField().getValue());
-			// 手机
-			user.setMobile(mobileField.getField().getValue());
-			// 邮箱
-			user.setEmail(emailField.getField().getValue());
 
-			presenter.submit();
 			close();
-
-			NotificationUtil.success("更新成功！");
-
 			MainUI.getEventBus().post(new UpdateUserEvent());
 		});
 
@@ -220,9 +226,12 @@ public class UpdateUserWindow extends Window {
 			StreamResource.StreamSource source = new StreamResource.StreamSource() {
 				@Override
 				public InputStream getStream() {
-					FtpHelper ftpHelper = context.getBean(FtpHelper.class, directory);
 					ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
-					ftpHelper.retrieveFile(user.getPicture(), outputStream);
+					try {
+						ftpService.retrieveFile("user", user.getPicture(), outputStream);
+					} catch (Exception e) {
+						NotificationUtil.error(e.getMessage());
+					}
 					return new ByteArrayInputStream(outputStream.toByteArray());
 				}
 			};

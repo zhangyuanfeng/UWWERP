@@ -13,12 +13,13 @@ import org.apache.poi.hssf.usermodel.HSSFWorkbook;
 import org.apache.poi.poifs.filesystem.POIFSFileSystem;
 import org.apache.poi.ss.usermodel.Workbook;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
 import org.springframework.util.ObjectUtils;
 
-import com.bpt.configure.FtpHelper;
 import com.bpt.entity.TSISwap;
+import com.bpt.service.FtpService;
 import com.bpt.util.FileUtil;
 import com.bpt.util.NotificationUtil;
 import com.vaadin.server.StreamResource.StreamSource;
@@ -29,55 +30,55 @@ import com.vaadin.server.StreamResource.StreamSource;
 public class TsiSwapRemoteExcel extends TsiSwapLocalExcel implements StreamSource {
 	private String templateName;
 	private TsiSwapBigExcel bigExcel;
-	
+	@Autowired
+	private FtpService ftpService;
+
 	public TsiSwapRemoteExcel() {
 		super();
 	}
-	
+
 	@Override
 	public InputStream getStream() {
 		ByteArrayOutputStream source = new ByteArrayOutputStream();
-		
+
 		try {
 			// 从FTP服务器读取模板文件
-			FtpHelper ftpHelper = new FtpHelper("/ERP/Swap/");
-			
+
 			// 获取路径下所有的Excel文件
-			FTPFile[] fileArr = ftpHelper.getFiles();
-			
-			if (ObjectUtils.isEmpty(fileArr))
+			List<FTPFile> files = ftpService.listFiles("Swap");
+
+			if (ObjectUtils.isEmpty(files))
 				return new ByteArrayInputStream(source.toByteArray());
-			
+
 			// 获取最近Excel文件
 			long lastModified = 0;
 			FTPFile file = null;
-			
-			for (int i = 0; i < fileArr.length; i ++) {
-				Calendar calendar = fileArr[i].getTimestamp();
-				
+
+			for (FTPFile ftpFile : files) {
+				Calendar calendar = ftpFile.getTimestamp();
 				if (lastModified < calendar.getTimeInMillis()) {
 					lastModified = calendar.getTimeInMillis();
-					file = fileArr[i];
+					file = ftpFile;
+					break;
 				}
 			}
-			
 			this.templateName = file.getName();
-			ftpHelper.retrieveFile(file.getName(), source);
+			ftpService.retrieveFile("Swap", file.getName(), source);
 		} catch (Exception e) {
 			e.printStackTrace();
 		}
-		
+
 		if (source.size() > 1024 * 1024) {
 			bigExcel = new TsiSwapBigExcel();
-			
+
 			try {
-				bigExcel.processOneSheet(source , "市场价格");
+				bigExcel.processOneSheet(source, "市场价格");
 			} catch (Exception e) {
 				e.printStackTrace();
 				NotificationUtil.error("模版解析失败");
 			}
 		}
-		
+
 		return new ByteArrayInputStream(source.toByteArray());
 	}
 
@@ -85,7 +86,7 @@ public class TsiSwapRemoteExcel extends TsiSwapLocalExcel implements StreamSourc
 		if (bigExcel != null) {
 			return getTSISwapList(bigExcel.getList(), colStart, colEnd);
 		}
-		
+
 		// 创建文档对象
 		Workbook book = null;
 
@@ -112,7 +113,7 @@ public class TsiSwapRemoteExcel extends TsiSwapLocalExcel implements StreamSourc
 			e.printStackTrace();
 			NotificationUtil.error("模版解析失败");
 		}
-		
+
 		return analyzeWorkbook(book, colStart, colEnd);
 	}
 }

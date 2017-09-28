@@ -20,7 +20,7 @@ import org.springframework.context.ApplicationContext;
 import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
 
-import com.bpt.configure.FtpHelper;
+import com.bpt.service.FtpService;
 
 @SuppressWarnings("serial")
 @Component
@@ -31,6 +31,8 @@ public class WordTemplate implements Template {
 	private String templateName;
 	@Autowired
 	private ApplicationContext context;
+	@Autowired
+	private FtpService ftpService;
 
 	public void initData(Map<String, String> map, String templateName) {
 		this.map = map;
@@ -41,20 +43,19 @@ public class WordTemplate implements Template {
 	public InputStream getStream() {
 		ByteArrayOutputStream source = new ByteArrayOutputStream();
 		ByteArrayOutputStream target = new ByteArrayOutputStream();
-		
+
 		try {
 			// 从FTP服务器读取模板文件
-			FtpHelper ftpHelper = context.getBean(FtpHelper.class, "/ERP/Template/");
-			ftpHelper.retrieveFile(templateName, source);
+			ftpService.retrieveFile("Template", templateName, source);
 			// 将文件与数据整合
 			fillDoc(new ByteArrayInputStream(source.toByteArray()), target, map);
 		} catch (Exception e) {
 			e.printStackTrace();
 		}
-		
+
 		return new ByteArrayInputStream(target.toByteArray());
 	}
-	
+
 	public void fillDoc(InputStream soruce, OutputStream target, Map<String, String> map) throws IOException {
 		// 通过流来创建文件，扩展型高些
 		@SuppressWarnings("resource")
@@ -72,7 +73,7 @@ public class WordTemplate implements Template {
 		// 将处理过的文档写入到输出流中
 		doc.write(target);
 	}
-	
+
 	private void fillTabel(XWPFTable table, Map<String, String> obj) {
 		List<XWPFTableRow> rows = table.getRows();
 		for (XWPFTableRow row : rows) {

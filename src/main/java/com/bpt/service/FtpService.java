@@ -3,10 +3,14 @@ package com.bpt.service;
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
 import java.util.concurrent.ConcurrentLinkedQueue;
 
 import org.apache.commons.net.ftp.FTP;
 import org.apache.commons.net.ftp.FTPClient;
+import org.apache.commons.net.ftp.FTPFile;
 import org.apache.commons.net.ftp.FTPReply;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -130,6 +134,32 @@ public class FtpService {
 				return "文件删除失败";
 			}
 		});
+	}
+
+	/**
+	 * 获取指定目录下的文件列表
+	 * 
+	 * @param directory
+	 * @return
+	 * @throws Exception
+	 */
+	public List<FTPFile> listFiles(String directory) throws Exception {
+		List<FTPFile> ftpFiles = new ArrayList<>();
+
+		ftp(directory, new FtpHandler() {
+
+			@Override
+			public void handle(FTPClient ftpClient) throws IOException {
+				ftpFiles.addAll(Arrays.asList(ftpClient.listFiles()));
+			}
+
+			@Override
+			public String getExceptionInfo() {
+				return "文件删除失败";
+			}
+		});
+
+		return ftpFiles;
 	}
 
 	// 处理ftp时的可服用代码，待验证该方式的可行性。

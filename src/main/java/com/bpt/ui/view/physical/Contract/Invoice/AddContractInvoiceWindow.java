@@ -26,7 +26,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 import org.springframework.util.ObjectUtils;
 
-import com.bpt.configure.FtpHelper;
 import com.bpt.configure.FtpSource;
 import com.bpt.entity.BLResourceMapping;
 import com.bpt.entity.Company;
@@ -56,6 +55,7 @@ import com.bpt.service.ContractInvoiceOffsetService;
 import com.bpt.service.ContractInvoiceService;
 import com.bpt.service.ContractShipmentEventService;
 import com.bpt.service.FileTemplateService;
+import com.bpt.service.FtpService;
 import com.bpt.service.ItemService;
 import com.bpt.service.LCResourceService;
 import com.bpt.ui.component.ConfirmButton;
@@ -186,7 +186,8 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 	private FormService formService;
 	@Autowired
 	private TaskService taskService;
-
+	@Autowired
+	private FtpService ftpService;
 	public AddContractInvoiceWindow(@Autowired ApplicationContext context, InvoiceRefresh invoiceRefresh) {
 		super();
 		center();
@@ -209,7 +210,7 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 		blResourceMappingService = context.getBean(BLResourceMappingService.class);
 		fileTemplateService = context.getBean(FileTemplateService.class);
 		blService = context.getBean(BillLadingService.class);
-
+		ftpService = context.getBean(FtpService.class);
 		receiver = new FtpFileReceiver();
 		upload = new Upload(null, receiver);
 		upload.addStyleName("erp-primary");
@@ -1123,18 +1124,21 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 				// 生成新文件名，保存到FTP中的文件名
 				String newFilename = UUID.randomUUID().toString() + "." + FileUtil.getExtensionName(filename);
 				// FTP文件处理器
-				FtpHelper ftpHelper = context.getBean(FtpHelper.class, "/ERP/EventFile/");
-				ftpHelper.storeFile(newFilename, inputStream);
-
-				ContractEventFile contractEventFile = new ContractEventFile();
-				contractEventFile
-						.setFileName("BL_" + blResourceMapping.getBl().getBlRef() + "_" + waterRemark + "_" + filename);
-				contractEventFile.setFileLocation(newFilename);
-				contractEventFile.setFileDescription("模版生成" + waterRemark + "版本文件" + filename);
-				contractEventFile.setEventLinkType("Invoice");
-				contractEventFile.setUpLoadUser(getCurrentUser());
-				contractEventFile.setUploadTime(new Date());
-				blEventFileList.add(contractEventFile);
+				try {
+					ftpService.storeFile("EventFile", newFilename, inputStream);
+					ContractEventFile contractEventFile = new ContractEventFile();
+					contractEventFile
+							.setFileName("BL_" + blResourceMapping.getBl().getBlRef() + "_" + waterRemark + "_" + filename);
+					contractEventFile.setFileLocation(newFilename);
+					contractEventFile.setFileDescription("模版生成" + waterRemark + "版本文件" + filename);
+					contractEventFile.setEventLinkType("Invoice");
+					contractEventFile.setUpLoadUser(getCurrentUser());
+					contractEventFile.setUploadTime(new Date());
+					blEventFileList.add(contractEventFile);
+				} catch (Exception e1) {
+					NotificationUtil.error(e1.getMessage());
+				}
+				
 				blEventFileContainer.removeAllItems();
 				blEventFileContainer.addAll(blEventFileList);
 			}

@@ -18,7 +18,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 import org.springframework.stereotype.Component;
 
-import com.bpt.configure.FtpHelper;
 import com.bpt.configure.FtpSource;
 import com.bpt.entity.BLDDMapping;
 import com.bpt.entity.Company;
@@ -28,7 +27,6 @@ import com.bpt.entity.ContractShipmentEvent;
 import com.bpt.entity.Contractresource;
 import com.bpt.entity.DisportDeclaration;
 import com.bpt.entity.Item;
-import com.bpt.entity.Ladingbill;
 import com.bpt.entity.LcResourceMapping;
 import com.bpt.entity.Loi;
 import com.bpt.entity.LoiDetail;
@@ -36,7 +34,6 @@ import com.bpt.service.BLDDMappingService;
 import com.bpt.service.CompanyService;
 import com.bpt.service.ContractEventFileService;
 import com.bpt.service.ContractShipmentEventService;
-import com.bpt.service.ContractresourceService;
 import com.bpt.service.DisportDeclarationService;
 import com.bpt.service.ItemService;
 import com.bpt.service.LCResourceService;
@@ -90,8 +87,6 @@ public class ConfirmLoiView extends CustomComponent {
 	@Autowired
 	private ContractShipmentEventService contractShipmentEventService;
 	@Autowired
-	private ContractresourceService contractresourceService;
-	@Autowired
 	private DisportDeclarationService disportDeclarationService;
 	@Autowired
 	private BLDDMappingService blDDMappingService;
@@ -116,7 +111,6 @@ public class ConfirmLoiView extends CustomComponent {
 	private ComboBox fileNameValue;
 	private VerticalLayout btLayout;
 
-	private FtpHelper ftpSource;
 	@Autowired
 	private ContractEventFileService contractEventFileService;
 

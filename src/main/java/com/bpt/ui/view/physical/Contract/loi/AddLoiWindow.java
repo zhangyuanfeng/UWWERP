@@ -23,7 +23,6 @@ import org.springframework.context.ApplicationContext;
 import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
 
-import com.bpt.configure.FtpHelper;
 import com.bpt.configure.FtpSource;
 import com.bpt.entity.BLDDMapping;
 import com.bpt.entity.Company;
@@ -43,6 +42,7 @@ import com.bpt.service.ContractEventFileService;
 import com.bpt.service.ContractShipmentEventService;
 import com.bpt.service.ContractresourceService;
 import com.bpt.service.DisportDeclarationService;
+import com.bpt.service.FtpService;
 import com.bpt.service.ItemService;
 import com.bpt.service.LCResourceService;
 import com.bpt.service.LoiDetailService;
@@ -110,6 +110,8 @@ public class AddLoiWindow extends Window {
 	private FormService formService;
 	@Autowired
 	private ContractEventFileService contractEventFileService;
+	@Autowired
+	private FtpService ftpService;	
 
 	private VerticalLayout cardsLayout;
 
@@ -129,7 +131,7 @@ public class AddLoiWindow extends Window {
 	private BeanItemContainer<ContractEventFile> loiEventFileContainer;
 	private Set<ContractEventFile> contractEventFileList = new HashSet<ContractEventFile>();
 	private Map<ContractEventFile, byte[]> contractEventFileMap = new HashMap<>();
-	private FtpHelper ftpSource;
+	
 
 	@Autowired
 	private ApplicationContext context;
@@ -469,9 +471,12 @@ public class AddLoiWindow extends Window {
 
 				if (contractMap != null) {
 					// 上传到FTP
-					ftpSource.storeFile(contractEventFile.getFileLocation(), new ByteArrayInputStream(contractMap));
-					// 保存到库
-					contractEventFileService.save(contractEventFile);
+					try {
+						ftpService.storeFile("EventFile", contractEventFile.getFileLocation(), new ByteArrayInputStream(contractMap));
+						contractEventFileService.save(contractEventFile);
+					} catch (Exception e1) {
+						NotificationUtil.error(e1.getMessage());
+					}					
 				}
 			}
 
@@ -543,9 +548,14 @@ public class AddLoiWindow extends Window {
 
 				if (contractMap != null) {
 					// 上传到FTP
-					ftpSource.storeFile(contractEventFile.getFileLocation(), new ByteArrayInputStream(contractMap));
-					// 保存到库
-					contractEventFileService.save(contractEventFile);
+					
+					try {
+						ftpService.storeFile("EventFile",contractEventFile.getFileLocation(), new ByteArrayInputStream(contractMap));
+						contractEventFileService.save(contractEventFile);
+					} catch (Exception e1) {
+						NotificationUtil.error(e1.getMessage());
+					}
+					
 				}
 			}
 
@@ -601,9 +611,13 @@ public class AddLoiWindow extends Window {
 
 				if (contractMap != null) {
 					// 上传到FTP
-					ftpSource.storeFile(contractEventFile.getFileLocation(), new ByteArrayInputStream(contractMap));
-					// 保存到库
-					contractEventFileService.save(contractEventFile);
+					try {
+						ftpService.storeFile("EventFile",contractEventFile.getFileLocation(), new ByteArrayInputStream(contractMap));
+						contractEventFileService.save(contractEventFile);
+					} catch (Exception e1) {
+						NotificationUtil.error(e1.getMessage());
+					}
+				
 				}
 			}
 
@@ -787,8 +801,7 @@ public class AddLoiWindow extends Window {
 
 		attachmentLayout.addComponents(name, upload, attachmentTable);
 
-		// 点击上传
-		ftpSource = context.getBean(FtpHelper.class, "/ERP/EventFile/");
+
 		upload.addSucceededListener(new SucceededListener() {
 			@Override
 			public void uploadSucceeded(SucceededEvent event) {
@@ -834,15 +847,15 @@ public class AddLoiWindow extends Window {
 	}
 
 	private void deleteFile(ContractEventFile contractEventFile) {
-		if (contractEventFile.getId() == null) {
-			// Delete this file from FTP
-			ftpSource.deleteFile(contractEventFile.getFileLocation());
-		} else {
-			// Delete this file from FTP
-			ftpSource.deleteFile(contractEventFile.getFileLocation());
-			// Delete this file from database
-			contractEventFileService.delete(contractEventFile);
+		try {
+			ftpService.deleteFile("EventFile", contractEventFile.getFileLocation());
+			if (contractEventFile.getId() != null) {
+				contractEventFileService.delete(contractEventFile);
+			}
+		} catch (Exception e) {
+			NotificationUtil.error(e.getMessage());
 		}
+		
 		// 从set中删除
 		contractEventFileList.remove(contractEventFile);
 		// 从Map中删除
