@@ -20,6 +20,7 @@ import com.bpt.ui.view.report.SettlementExport.SettlementExportView;
 import com.bpt.ui.view.report.SettlementImport.SettlementImportView;
 import com.bpt.ui.view.report.WeeklyPayment.WeeklyPaymentView;
 import com.bpt.ui.view.report.WeeklySummary.WeeklySummaryView;
+import com.bpt.ui.view.report.pnl.PNLView;
 import com.bpt.ui.view.report.remindtask.RemindTaskView;
 
 public enum ReportType {
@@ -42,6 +43,8 @@ public enum ReportType {
 	Outstanding_Export_VIEW("Outstanding_Export", OutstandingExportPaymentView.OUTEXPORTPAYMENT_VIEW, "Outstadning Payment Report-Export"),
 	ImportLCForecast_VIEW("LCForecast_Import", ImportLCForecastView.ImportLCForecastView_VIEW, "LC Forecast Report-Import"),
 	ExportLCForecast_VIEW("LCForecast_Export", ExportLCForecastView.ExportLCForecastView_VIEW, "LC Forecast Report-Export"),
+	REMIND_TASK_VIEW("RemindTask", RemindTaskView.REMIND_TASK_VIEW, "Remind Task Report"),
+	PNL_VIEW("PNL", PNLView.PNL_VIEW, "PNL Report"),
 	Position_VIEW("Position Report", PositionView.POSITION_VIEW, "Position Report"),
 	REMIND_TASK_VIEW("RemindTask", RemindTaskView.REMIND_TASK_VIEW, "Remind Task Report"),
 	INDEX_VIEW("Index", IndexView.INDEX_VIEW, "Index Report");

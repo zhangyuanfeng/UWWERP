@@ -889,6 +889,8 @@ public class StringConstants {
 	public static final String POSITION_FIXED_REPORT = "reportSql" + File.separator + "position_FIXED.sql";
 	
 	public static final String REMIND_TASK_QUERY = "reportSql" + File.separator + "REMIND_TASK.sql";
+	public static final String PNL_QUERY = "reportSql" + File.separator + "pnl.sql";
+
 	public static final String INDEX_QUERY = "reportSql" + File.separator + "index.sql";
 	
 	public static final String WMT = "WMT";
