@@ -20,6 +20,8 @@ public class FtpConfiguration {
 
 	private Integer maxConnections;
 
+	private long timeout;
+
 	public String getStage() {
 		return stage;
 	}
@@ -74,6 +76,14 @@ public class FtpConfiguration {
 
 	public void setMaxConnections(Integer maxConnections) {
 		this.maxConnections = maxConnections;
+	}
+
+	public long getTimeout() {
+		return timeout;
+	}
+
+	public void setTimeout(long timeout) {
+		this.timeout = timeout;
 	}
 
 }

@@ -5,8 +5,6 @@ import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.util.concurrent.ConcurrentLinkedQueue;
 
-import javax.annotation.PostConstruct;
-
 import org.apache.commons.net.ftp.FTP;
 import org.apache.commons.net.ftp.FTPClient;
 import org.apache.commons.net.ftp.FTPReply;
@@ -25,18 +23,45 @@ public class FtpService {
 
 	private final Logger logger = LoggerFactory.getLogger(FtpService.class);
 
-	private final ConcurrentLinkedQueue<FTPClient> ftpClientQueue = new ConcurrentLinkedQueue<>();
+	// ftpCline 队列，也就是一个ftpClient缓冲池，避免每次请求都创建新的连接
+	private ConcurrentLinkedQueue<FTPClient> ftpClientQueue = new ConcurrentLinkedQueue<>();
 
-	@PostConstruct
-	private void init() {
-		// 根据配置初始化
-		for (int i = 0; i < ftpConfiguration.getMaxConnections(); i++) {
-			ftpClientQueue.add(new FTPClient());
+	private FTPClient getFTPClient() throws Exception {
+		FTPClient ftpClient = ftpClientQueue.poll();
+		if (ftpClient == null) {
+			if (ftpClientQueue.size() == ftpConfiguration.getMaxConnections()) {
+				Thread.sleep(ftpConfiguration.getTimeout());
+				ftpClient = ftpClientQueue.poll();
+				if (ftpClient == null)
+					throw new InterruptedException();
+			} else {
+				ftpClient = new FTPClient();
+			}
 		}
-	}
-	
-	private void poll(){
-		ftpClientQueue.poll();
+		if (!ftpClient.isConnected()) {
+
+			// 连接FTP服务器
+			ftpClient.connect(ftpConfiguration.getAddress(), ftpConfiguration.getPort());
+			// 登录FTP服务器
+			ftpClient.login(ftpConfiguration.getUsername(), ftpConfiguration.getPassword());
+			// 设置传输文件的类型为二进制类型  
+			ftpClient.setFileType(FTP.BINARY_FILE_TYPE);
+			// 编码格式
+			ftpClient.setControlEncoding("UTF-8");
+			// 数据传输模式，使用服务器被动模式，客户端主动连接主动关闭，这样ftp服务器就不会出现大量的TIME_WAIT问题
+			ftpClient.enterLocalPassiveMode();
+			// 获取ftp登录应答代码，验证是否登陆成功
+			if (!FTPReply.isPositiveCompletion(ftpClient.getReplyCode())) {
+				throw new RuntimeException("FTP：登录失败！");
+			}
+
+			// 切换到项目根目录
+			if (!ftpClient.changeWorkingDirectory(ftpConfiguration.getRoot())) {
+				throw new RuntimeException("FTP：根目录切换失败！");
+			}
+		}
+
+		return ftpClient;
 	}
 
 	/**
@@ -109,42 +134,27 @@ public class FtpService {
 
 	// 处理ftp时的可服用代码，待验证该方式的可行性。
 	private void ftp(String directory, FtpHandler ftpHandler) throws Exception {
-		// 创建FTP客户端
-		FTPClient ftpClient = new FTPClient();
+		FTPClient ftpClient = null;
 		try {
-			// 连接FTP服务器
-			ftpClient.connect(ftpConfiguration.getAddress(), ftpConfiguration.getPort());
-			// 登录FTP服务器
-			ftpClient.login(ftpConfiguration.getUsername(), ftpConfiguration.getPassword());
-			// 设置传输文件的类型为二进制类型  
-			ftpClient.setFileType(FTP.BINARY_FILE_TYPE);
-			ftpClient.setControlEncoding("UTF-8");
-			// 获取ftp登录应答代码，验证是否登陆成功
-			if (!FTPReply.isPositiveCompletion(ftpClient.getReplyCode())) {
-				throw new RuntimeException("FTP：登录失败！");
-			}
-
-			// 切换到项目根目录
-			if (!ftpClient.changeWorkingDirectory(ftpConfiguration.getRoot())) {
-				throw new RuntimeException("FTP：根目录切换失败！");
-			}
-
+			// 获取FTP客户端
+			ftpClient = getFTPClient();
 			// 切换到项目根目录
 			if (!ftpClient.changeWorkingDirectory(directory)) {
 				throw new RuntimeException("FTP：指定目录切换失败！");
 			}
-
 			ftpHandler.handle(ftpClient);
+
 		} catch (Exception e) {
 			throw new RuntimeException(ftpHandler.getExceptionInfo());
 		} finally {
-			if (ftpClient.isConnected()) {
+			if (ftpClient != null && ftpClient.isConnected()) {
 				try {
-					logger.debug("disconnect()");
-					// 关闭连接
-					ftpClient.disconnect();
-				} catch (Exception e) {
-					logger.warn("FTP：关闭连接失败！");
+					// 切换回根目录
+					ftpClient.changeToParentDirectory();
+					ftpClientQueue.add(ftpClient);
+					// ftpClient.completePendingCommand();
+				} catch (IOException e) {
+					logger.warn(e.getMessage());
 				}
 			}
 		}
@@ -161,7 +171,7 @@ public class FtpService {
 		public void handle(FTPClient ftpClient) throws IOException;
 
 		public default String getExceptionInfo() {
-			return "操作失败";
+			return "FTP:操作失败!";
 		}
 
 	}
