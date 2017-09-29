@@ -15,6 +15,7 @@ import javax.annotation.PostConstruct;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.ApplicationContext;
 
 import com.bpt.entity.Company;
 import com.bpt.entity.DerivativeAccount;
@@ -60,10 +61,15 @@ import com.vaadin.addon.charts.model.XAxis;
 import com.vaadin.addon.charts.model.YAxis;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.navigator.ViewChangeListener.ViewChangeEvent;
+import com.vaadin.server.FileDownloader;
 import com.vaadin.server.FontAwesome;
+import com.vaadin.server.StreamResource;
 import com.vaadin.spring.annotation.SpringView;
 import com.vaadin.spring.annotation.UIScope;
+import com.vaadin.ui.Button;
+import com.vaadin.ui.CssLayout;
 import com.vaadin.ui.CustomComponent;
+import com.vaadin.ui.DateField;
 import com.vaadin.ui.GridLayout;
 import com.vaadin.ui.HorizontalLayout;
 import com.vaadin.ui.Label;
@@ -75,8 +81,10 @@ import com.vaadin.ui.VerticalLayout;
 @UIScope
 @SpringView(name = DerivativeTrustView.DERIVATIVE_TRUST_VIEW)
 public class DerivativeTrustView extends CustomComponent implements BaseView {
-
 	public final static String DERIVATIVE_TRUST_VIEW = "derivativeTrustView";
+	
+	@Autowired
+	private ApplicationContext context;
 	
 	@Autowired
 	private DerivativeBalanceService derivativeBalanceService;
@@ -114,6 +122,8 @@ public class DerivativeTrustView extends CustomComponent implements BaseView {
 	
 	private DerivativeAccount account;
 	
+	private DateField tradeDateValue;
+	
 	@PostConstruct
 	private void init() {
 		initUI();
@@ -130,6 +140,9 @@ public class DerivativeTrustView extends CustomComponent implements BaseView {
 		setCompositionRoot(mainLayout);
 
 		mainLayout.setCaption(StringConstants.Derivative_Trust);
+		
+		CssLayout actionLayout = actionLayout();
+		mainLayout.addComponent(actionLayout);
 		
 		GridLayout turstInfo = buildTrustGrid();
 		mainLayout.addComponent(turstInfo);
@@ -157,6 +170,39 @@ public class DerivativeTrustView extends CustomComponent implements BaseView {
 		
 		Chart profitDetailChart = profitDetailChart();
 		charttableLayout2.addComponent(profitDetailChart);
+	}
+	
+	private CssLayout actionLayout() {
+		CssLayout actionLayout = new CssLayout();
+		actionLayout.addStyleName("erp-pr-100");
+		actionLayout.setWidth("100%");
+		
+		Button export = new Button(StringConstants.Export);
+		actionLayout.addComponent(export);
+		export.addStyleName("erp-btn erp-primary erp-pull-right erp-mr-5");
+		
+		DerivativeTrustReport report = context.getBean(DerivativeTrustReport.class);
+		report.initData(new Date());
+
+		SimpleDateFormat sdf = new SimpleDateFormat("yyyyMMdd");
+		
+		FileDownloader exportDownloader = new FileDownloader(
+				new StreamResource(report, "Derivative_Trust_Report_Export_"+ sdf.format(new Date()) +".xlsx"));
+		exportDownloader.extend(export);
+		
+		tradeDateValue = new DateField();
+		actionLayout.addComponent(tradeDateValue);
+		tradeDateValue.setDateFormat("yyyy-MM-dd");
+		tradeDateValue.setValue(new Date());
+		tradeDateValue.addStyleName("erp-pull-right erp-mr-10");
+
+		tradeDateValue.addValueChangeListener(e -> {
+			Date tradeDate = tradeDateValue.getValue() == null ? new Date() : tradeDateValue.getValue();
+			
+			report.initData(tradeDate);
+		});
+		
+		return actionLayout;
 	}
 	
 	private Chart profitDetailChart(){
