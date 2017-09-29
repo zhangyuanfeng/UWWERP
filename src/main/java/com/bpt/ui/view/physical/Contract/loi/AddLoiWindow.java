@@ -1,6 +1,7 @@
 package com.bpt.ui.view.physical.Contract.loi;
 
 import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
 import java.io.InputStream;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
@@ -23,7 +24,6 @@ import org.springframework.context.ApplicationContext;
 import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
 
-import com.bpt.configure.FtpSource;
 import com.bpt.entity.BLDDMapping;
 import com.bpt.entity.Company;
 import com.bpt.entity.Contract;
@@ -63,6 +63,7 @@ import com.vaadin.server.FileDownloader;
 import com.vaadin.server.FontAwesome;
 import com.vaadin.server.StreamResource;
 import com.vaadin.server.VaadinSession;
+import com.vaadin.server.StreamResource.StreamSource;
 import com.vaadin.ui.AbstractSelect.ItemCaptionMode;
 import com.vaadin.ui.Alignment;
 import com.vaadin.ui.Button;
@@ -111,7 +112,7 @@ public class AddLoiWindow extends Window {
 	@Autowired
 	private ContractEventFileService contractEventFileService;
 	@Autowired
-	private FtpService ftpService;	
+	private FtpService ftpService;
 
 	private VerticalLayout cardsLayout;
 
@@ -131,7 +132,6 @@ public class AddLoiWindow extends Window {
 	private BeanItemContainer<ContractEventFile> loiEventFileContainer;
 	private Set<ContractEventFile> contractEventFileList = new HashSet<ContractEventFile>();
 	private Map<ContractEventFile, byte[]> contractEventFileMap = new HashMap<>();
-	
 
 	@Autowired
 	private ApplicationContext context;
@@ -472,11 +472,12 @@ public class AddLoiWindow extends Window {
 				if (contractMap != null) {
 					// 上传到FTP
 					try {
-						ftpService.storeFile("EventFile", contractEventFile.getFileLocation(), new ByteArrayInputStream(contractMap));
+						ftpService.storeFile("EventFile", contractEventFile.getFileLocation(),
+								new ByteArrayInputStream(contractMap));
 						contractEventFileService.save(contractEventFile);
 					} catch (Exception e1) {
 						NotificationUtil.error(e1.getMessage());
-					}					
+					}
 				}
 			}
 
@@ -548,14 +549,15 @@ public class AddLoiWindow extends Window {
 
 				if (contractMap != null) {
 					// 上传到FTP
-					
+
 					try {
-						ftpService.storeFile("EventFile",contractEventFile.getFileLocation(), new ByteArrayInputStream(contractMap));
+						ftpService.storeFile("EventFile", contractEventFile.getFileLocation(),
+								new ByteArrayInputStream(contractMap));
 						contractEventFileService.save(contractEventFile);
 					} catch (Exception e1) {
 						NotificationUtil.error(e1.getMessage());
 					}
-					
+
 				}
 			}
 
@@ -612,12 +614,13 @@ public class AddLoiWindow extends Window {
 				if (contractMap != null) {
 					// 上传到FTP
 					try {
-						ftpService.storeFile("EventFile",contractEventFile.getFileLocation(), new ByteArrayInputStream(contractMap));
+						ftpService.storeFile("EventFile", contractEventFile.getFileLocation(),
+								new ByteArrayInputStream(contractMap));
 						contractEventFileService.save(contractEventFile);
 					} catch (Exception e1) {
 						NotificationUtil.error(e1.getMessage());
 					}
-				
+
 				}
 			}
 
@@ -765,8 +768,21 @@ public class AddLoiWindow extends Window {
 						}
 					}, oldname));
 				} else { // 未存到FTP及数据库
-					fileDownloader = new FileDownloader(
-							new StreamResource(context.getBean(FtpSource.class, newName), oldname));
+					StreamSource streamSource = new StreamSource() {
+
+						@Override
+						public InputStream getStream() {
+							ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
+							try {
+								ftpService.retrieveFile("EventFile", newName, outputStream);
+							} catch (Exception e) {
+								NotificationUtil.error(e.getMessage());
+								return null;
+							}
+							return new ByteArrayInputStream(outputStream.toByteArray());
+						}
+					};
+					fileDownloader = new FileDownloader(new StreamResource(streamSource, oldname));
 				}
 
 				fileDownloader.extend(downloadButton);
@@ -800,7 +816,6 @@ public class AddLoiWindow extends Window {
 		attachmentTable.setVisibleColumns("fileName", "attachmentType", "upLoadUser", "uploadTime", "action");
 
 		attachmentLayout.addComponents(name, upload, attachmentTable);
-
 
 		upload.addSucceededListener(new SucceededListener() {
 			@Override
@@ -855,7 +870,7 @@ public class AddLoiWindow extends Window {
 		} catch (Exception e) {
 			NotificationUtil.error(e.getMessage());
 		}
-		
+
 		// 从set中删除
 		contractEventFileList.remove(contractEventFile);
 		// 从Map中删除

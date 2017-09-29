@@ -1,6 +1,8 @@
 package com.bpt.ui.view.physical.Contract.Event;
 
 import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
+import java.io.InputStream;
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.Date;
@@ -18,7 +20,6 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 
-import com.bpt.configure.FtpSource;
 import com.bpt.entity.BLDDMapping;
 import com.bpt.entity.Contract;
 import com.bpt.entity.ContractConfirmedTransfer;
@@ -77,6 +78,7 @@ import com.vaadin.server.FileDownloader;
 import com.vaadin.server.FontAwesome;
 import com.vaadin.server.StreamResource;
 import com.vaadin.server.VaadinSession;
+import com.vaadin.server.StreamResource.StreamSource;
 import com.vaadin.ui.AbstractSelect.ItemCaptionMode;
 import com.vaadin.ui.Alignment;
 import com.vaadin.ui.Button;
@@ -131,7 +133,6 @@ public class AddContractEventWindow extends Window {
 	private BLMappingService blMappingService;
 	private DisportDeclarationService disportDeclarationService;
 
-	private FtpSource ftpSource;
 	private FileTemplateService fileTemplateService;
 
 	private Contract contract;
@@ -196,8 +197,6 @@ public class AddContractEventWindow extends Window {
 		// 添加左、右布局
 
 		contentLayout.addComponents(leftLayout, rightlayout);
-
-		ftpSource = context.getBean(FtpSource.class, receiver);
 
 		// submit
 		submit = new Button(StringConstants.SUBMIT);
@@ -446,8 +445,22 @@ public class AddContractEventWindow extends Window {
 				Button downloadButton = new Button(FontAwesome.DOWNLOAD);
 				String oldname = contractEventFile.getFileName();
 				String newName = contractEventFile.getFileLocation();
-				FileDownloader fileDownloader = new FileDownloader(
-						new StreamResource(context.getBean(FtpSource.class, newName), oldname));
+
+				StreamSource streamSource = new StreamSource() {
+
+					@Override
+					public InputStream getStream() {
+						ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
+						try {
+							ftpService.retrieveFile("EventFile", newName, outputStream);
+						} catch (Exception e) {
+							NotificationUtil.error(e.getMessage());
+							return null;
+						}
+						return new ByteArrayInputStream(outputStream.toByteArray());
+					}
+				};
+				FileDownloader fileDownloader = new FileDownloader(new StreamResource(streamSource, oldname));
 				fileDownloader.extend(downloadButton);
 
 				// Delete Button
@@ -557,7 +570,14 @@ public class AddContractEventWindow extends Window {
 				contractEventFile.setUploadTime(new Date());
 				contractEventFile.setUpLoadUser(getCurrentUser());
 				if (!contractEventFile.getFileName().equals("") && contractEventFile.getFileName() != null) {
-					ftpSource.uploadFileFtp();
+
+					try {
+						ftpService.storeFile("EventFile", receiver.getNewName(),
+								new ByteArrayInputStream(receiver.getFos().toByteArray()));
+					} catch (Exception e) {
+						NotificationUtil.error(e.getMessage());
+						return;
+					}
 					contractEventFileList.add(contractEventFile);
 					contractEventFileContainer.removeAllItems();
 					contractEventFileContainer.addAll(contractEventFileList);
@@ -881,13 +901,13 @@ public class AddContractEventWindow extends Window {
 
 	private void deleteFile(ContractEventFile contractEventFile) {
 		// 删除
-		if (contractEventFile.getId() == null) {
-			// Delete this file from FTP
-			ftpSource.deleteFileFtp(contractEventFile.getFileLocation());
-		} else {
-			// Delete this file from FTP
-			ftpSource.deleteFileFtp(contractEventFile.getFileLocation());
-			// Delete this file from DB
+		try {
+			ftpService.deleteFile("EventFile", contractEventFile.getFileLocation());
+		} catch (Exception e) {
+			NotificationUtil.error(e.getMessage());
+			return;
+		}
+		if (contractEventFile.getId() != null) {
 			contractEventFileService.delete(contractEventFile);
 		}
 		contractEventFileList.remove(contractEventFile);

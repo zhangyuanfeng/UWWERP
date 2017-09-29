@@ -1,5 +1,8 @@
 package com.bpt.ui.view.physical.Contract.Cost;
 
+import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
+import java.io.InputStream;
 import java.text.DecimalFormat;
 import java.text.SimpleDateFormat;
 import java.util.List;
@@ -11,21 +14,23 @@ import org.springframework.context.ApplicationContext;
 import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
 
-import com.bpt.configure.FtpSource;
 import com.bpt.entity.ContractCost;
 import com.bpt.entity.ContractEventFile;
 import com.bpt.entity.Contractresource;
 import com.bpt.service.ContractEventFileService;
 import com.bpt.service.DerivativeBalanceService;
 import com.bpt.service.DerivativePositionService;
+import com.bpt.service.FtpService;
 import com.bpt.ui.component.FilePreviewWindow;
 import com.bpt.util.FormatUtil;
+import com.bpt.util.NotificationUtil;
 import com.bpt.util.NumberUtils;
 import com.constant.StringConstants;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.server.FileDownloader;
 import com.vaadin.server.FontAwesome;
 import com.vaadin.server.StreamResource;
+import com.vaadin.server.StreamResource.StreamSource;
 import com.vaadin.ui.Alignment;
 import com.vaadin.ui.Button;
 import com.vaadin.ui.GridLayout;
@@ -63,10 +68,13 @@ public class BrowseContractCostWindow extends Window {
 
 	private ContractEventFileService contractEventFileService;
 
+	private FtpService ftpService;
+
 	public BrowseContractCostWindow(@Autowired ApplicationContext context) {
 		super();
 		this.context = context;
 		contractEventFileService = context.getBean(ContractEventFileService.class);
+		ftpService = context.getBean(FtpService.class);
 	}
 
 	@PostConstruct
@@ -243,8 +251,21 @@ public class BrowseContractCostWindow extends Window {
 
 				FileDownloader fileDownloader = null;
 
-				fileDownloader = new FileDownloader(
-						new StreamResource(context.getBean(FtpSource.class, newName), oldname));
+				StreamSource streamSource = new StreamSource() {
+
+					@Override
+					public InputStream getStream() {
+						ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
+						try {
+							ftpService.retrieveFile("EventFile", newName, outputStream);
+						} catch (Exception e) {
+							NotificationUtil.error(e.getMessage());
+							return null;
+						}
+						return new ByteArrayInputStream(outputStream.toByteArray());
+					}
+				};
+				fileDownloader = new FileDownloader(new StreamResource(streamSource, oldname));
 				fileDownloader.extend(downloadButton);
 
 				operationLayout.addComponents(downloadButton);

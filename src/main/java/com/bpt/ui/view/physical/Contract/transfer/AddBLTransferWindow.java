@@ -1,5 +1,8 @@
 package com.bpt.ui.view.physical.Contract.transfer;
 
+import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
+import java.io.InputStream;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Date;
@@ -19,7 +22,6 @@ import org.springframework.context.ApplicationContext;
 import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
 
-import com.bpt.configure.FtpSource;
 import com.bpt.entity.BLTransfer;
 import com.bpt.entity.BLTransferDetail;
 import com.bpt.entity.BLTransferMapping;
@@ -34,6 +36,7 @@ import com.bpt.service.BLTransferDetailService;
 import com.bpt.service.BLTransferMappingService;
 import com.bpt.service.BLTransferService;
 import com.bpt.service.ContractresourceService;
+import com.bpt.service.FtpService;
 import com.bpt.service.ItemService;
 import com.bpt.service.LCResourceService;
 import com.bpt.service.UserService;
@@ -48,6 +51,7 @@ import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.server.FileDownloader;
 import com.vaadin.server.StreamResource;
 import com.vaadin.server.VaadinSession;
+import com.vaadin.server.StreamResource.StreamSource;
 import com.vaadin.ui.AbstractSelect.ItemCaptionMode;
 import com.vaadin.ui.Alignment;
 import com.vaadin.ui.Button;
@@ -90,6 +94,8 @@ public class AddBLTransferWindow extends Window {
 	private RepositoryService repositoryService;
 	@Autowired
 	private FormService formService;
+	@Autowired
+	private FtpService ftpService;
 
 	private TextField transferRefValue;
 	private Label contractRefValue;
@@ -422,8 +428,21 @@ public class AddBLTransferWindow extends Window {
 				// 为组件绑定下载事件
 				String oldname = contractEventFile.getFileName();
 				String newName = contractEventFile.getFileLocation();
-				FileDownloader fileDownloader = new FileDownloader(
-						new StreamResource(context.getBean(FtpSource.class, newName), oldname));
+				StreamSource streamSource = new StreamSource() {
+
+					@Override
+					public InputStream getStream() {
+						ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
+						try {
+							ftpService.retrieveFile("EventFile", newName, outputStream);
+						} catch (Exception e) {
+							NotificationUtil.error(e.getMessage());
+							return null;
+						}
+						return new ByteArrayInputStream(outputStream.toByteArray());
+					}
+				};
+				FileDownloader fileDownloader = new FileDownloader(new StreamResource(streamSource, oldname));
 				fileDownloader.extend(download);
 				btnLayout.addComponent(download);
 

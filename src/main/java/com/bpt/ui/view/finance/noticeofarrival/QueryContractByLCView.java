@@ -328,17 +328,7 @@ public class QueryContractByLCView extends CustomComponent implements BaseView {
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
 				ContractEventFile contractEventFile = (ContractEventFile) itemId;
 				HorizontalLayout operationLayout = new HorizontalLayout();
-				// Download Button
-				// Button downloadButton = new Button(FontAwesome.DOWNLOAD);
-				//
-				// // 为组件绑定下载事件
-				// String oldname = contractEventFile.getFileName();
-				// String newName = contractEventFile.getFileLocation();
-				// FileDownloader fileDownloader = new FileDownloader(
-				// new StreamResource(context.getBean(FtpSource.class, newName),
-				// oldname));
-				// fileDownloader.extend(downloadButton);
-
+				
 				// Delete Button
 				ConfirmButton deleteBtn = new ConfirmButton(FontAwesome.TRASH_O, StringConstants.CONFIRM_DELETE);
 				deleteBtn.addClickListener(e -> {

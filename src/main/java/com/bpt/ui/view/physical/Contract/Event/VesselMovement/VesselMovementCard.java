@@ -1,6 +1,8 @@
 package com.bpt.ui.view.physical.Contract.Event.VesselMovement;
 
 import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
+import java.io.InputStream;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.HashSet;
@@ -17,7 +19,6 @@ import org.springframework.context.ApplicationContext;
 import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
 
-import com.bpt.configure.FtpSource;
 import com.bpt.entity.ContractEventFile;
 import com.bpt.entity.ContractShipmentEvent;
 import com.bpt.entity.Contractresource;
@@ -54,6 +55,7 @@ import com.vaadin.server.FileDownloader;
 import com.vaadin.server.FontAwesome;
 import com.vaadin.server.StreamResource;
 import com.vaadin.server.VaadinSession;
+import com.vaadin.server.StreamResource.StreamSource;
 import com.vaadin.ui.AbstractSelect.ItemCaptionMode;
 import com.vaadin.ui.Button;
 import com.vaadin.ui.ComboBox;
@@ -200,7 +202,7 @@ public class VesselMovementCard extends CustomComponent {
 				if (!contractEventFile.getFileName().equals("") && contractEventFile.getFileName() != null) {
 
 					try {
-						ftpService.storeFile("EventFile",receiver.getNewName(),
+						ftpService.storeFile("EventFile", receiver.getNewName(),
 								new ByteArrayInputStream(receiver.getFos().toByteArray()));
 					} catch (Exception e) {
 						NotificationUtil.error(e.getMessage());
@@ -256,7 +258,7 @@ public class VesselMovementCard extends CustomComponent {
 			String newFilename = UUID.randomUUID().toString() + "." + FileUtil.getExtensionName(filename);
 
 			try {
-				ftpService.storeFile("EventFile",newFilename, inputStream);
+				ftpService.storeFile("EventFile", newFilename, inputStream);
 			} catch (Exception e1) {
 				NotificationUtil.error(e1.getMessage());
 				return;
@@ -466,14 +468,28 @@ public class VesselMovementCard extends CustomComponent {
 				// 为组件绑定下载事件
 				String oldname = contractEventFile.getFileName();
 				String newName = contractEventFile.getFileLocation();
-				FileDownloader fileDownloader = new FileDownloader(
-						new StreamResource(context.getBean(FtpSource.class, newName), oldname));
+
+				StreamSource streamSource = new StreamSource() {
+
+					@Override
+					public InputStream getStream() {
+						ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
+						try {
+							ftpService.retrieveFile("EventFile", newName, outputStream);
+						} catch (Exception e) {
+							NotificationUtil.error(e.getMessage());
+							return null;
+						}
+						return new ByteArrayInputStream(outputStream.toByteArray());
+					}
+				};
+				FileDownloader fileDownloader = new FileDownloader(new StreamResource(streamSource, oldname));
 				fileDownloader.extend(downloadButton);
 
 				ConfirmButton deleteBtn = new ConfirmButton(FontAwesome.TRASH_O, StringConstants.CONFIRM_DELETE);
 				deleteBtn.addClickListener(e -> {
 					try {
-						ftpService.deleteFile("EventFile",contractEventFile.getFileLocation());
+						ftpService.deleteFile("EventFile", contractEventFile.getFileLocation());
 					} catch (Exception e1) {
 						NotificationUtil.error(e1.getMessage());
 						return;
@@ -482,7 +498,6 @@ public class VesselMovementCard extends CustomComponent {
 					if (contractEventFile.getId() != null) {
 						contractEventFileService.delete(contractEventFile);
 					}
-
 
 					contractEventFileList.remove(contractEventFile);
 					contractEventFileContainer.removeAllItems();

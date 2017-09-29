@@ -190,7 +190,6 @@ public class CompanyConfirmView extends CustomComponent {
 				Button downloadButton = new Button(FontAwesome.DOWNLOAD);
 				String oldname = contractEventFile.getFileName();
 				String newName = contractEventFile.getFileLocation();
-				// context.getBean(FtpSource.class, newName)
 
 				StreamSource streamSource = new StreamSource() {
 

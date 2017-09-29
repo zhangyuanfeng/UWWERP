@@ -1,6 +1,7 @@
 package com.bpt.activiti.view;
 
 import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
 import java.io.InputStream;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
@@ -18,7 +19,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 import org.springframework.stereotype.Component;
 
-import com.bpt.configure.FtpSource;
 import com.bpt.entity.BLDDMapping;
 import com.bpt.entity.Company;
 import com.bpt.entity.Contract;
@@ -35,6 +35,7 @@ import com.bpt.service.CompanyService;
 import com.bpt.service.ContractEventFileService;
 import com.bpt.service.ContractShipmentEventService;
 import com.bpt.service.DisportDeclarationService;
+import com.bpt.service.FtpService;
 import com.bpt.service.ItemService;
 import com.bpt.service.LCResourceService;
 import com.bpt.service.LoiDetailService;
@@ -56,6 +57,7 @@ import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.server.FileDownloader;
 import com.vaadin.server.FontAwesome;
 import com.vaadin.server.StreamResource;
+import com.vaadin.server.StreamResource.StreamSource;
 import com.vaadin.spring.annotation.UIScope;
 import com.vaadin.ui.AbstractSelect.ItemCaptionMode;
 import com.vaadin.ui.Alignment;
@@ -92,7 +94,8 @@ public class ConfirmLoiView extends CustomComponent {
 	private BLDDMappingService blDDMappingService;
 	@Autowired
 	private LCResourceService lcResourceService;
-
+	@Autowired
+	private FtpService ftpService;
 	private VerticalLayout cardsLayout;
 
 	private ComboBox importDeliverValue;
@@ -547,9 +550,24 @@ public class ConfirmLoiView extends CustomComponent {
 							return new ByteArrayInputStream(contractEventFileMap.get(contractEventFile));
 						}
 					}, oldname));
-				} else { // 未存到FTP及数据库
+				} else { 
+					StreamSource streamSource = new StreamSource() {
+
+						@Override
+						public InputStream getStream() {
+							ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
+							try {
+								ftpService.retrieveFile("EventFile", newName, outputStream);
+							} catch (Exception e) {
+								NotificationUtil.error(e.getMessage());
+								return null;
+							}
+							return new ByteArrayInputStream(outputStream.toByteArray());
+						}
+					};
+					// 未存到FTP及数据库
 					fileDownloader = new FileDownloader(
-							new StreamResource(context.getBean(FtpSource.class, newName), oldname));
+							new StreamResource(streamSource, oldname));
 				}
 				fileDownloader.extend(downloadButton);
 				operationLayout.addComponents(downloadButton);

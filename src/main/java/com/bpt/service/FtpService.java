@@ -80,8 +80,9 @@ public class FtpService {
 		ftp(directory, new FtpHandler() {
 
 			@Override
-			public void handle(FTPClient ftpClient) throws IOException {
-				ftpClient.storeFile(filename, inputStream);
+			public void handle(FTPClient ftpClient) throws Exception {
+				if (!ftpClient.storeFile(filename, inputStream))
+					throw new RuntimeException(getExceptionInfo());
 			}
 
 			@Override
@@ -103,8 +104,11 @@ public class FtpService {
 		ftp(directory, new FtpHandler() {
 
 			@Override
-			public void handle(FTPClient ftpClient) throws IOException {
-				ftpClient.retrieveFile(filename, outputStream);
+			public void handle(FTPClient ftpClient) throws Exception {
+				checkFile(ftpClient, filename);
+				if (!ftpClient.retrieveFile(filename, outputStream)) {
+					throw new RuntimeException(getExceptionInfo());
+				}
 			}
 
 			@Override
@@ -121,12 +125,14 @@ public class FtpService {
 	 * @param fileName
 	 * @throws Exception
 	 */
-	public void deleteFile(String directory, String fileName) throws Exception {
+	public void deleteFile(String directory, String filename) throws Exception {
 		ftp(directory, new FtpHandler() {
 
 			@Override
-			public void handle(FTPClient ftpClient) throws IOException {
-				ftpClient.deleteFile(fileName);
+			public void handle(FTPClient ftpClient) throws Exception {
+				checkFile(ftpClient, filename);
+				if (!ftpClient.deleteFile(filename))
+					throw new RuntimeException(getExceptionInfo());
 			}
 
 			@Override
@@ -134,6 +140,11 @@ public class FtpService {
 				return "文件删除失败";
 			}
 		});
+	}
+
+	private void checkFile(FTPClient ftpClient, String fileName) throws Exception {
+		if (ftpClient.listFiles(fileName).length == 0)
+			throw new RuntimeException("文件不存在");
 	}
 
 	/**
@@ -198,7 +209,7 @@ public class FtpService {
 	 */
 	private interface FtpHandler {
 
-		public void handle(FTPClient ftpClient) throws IOException;
+		public void handle(FTPClient ftpClient) throws Exception;
 
 		public default String getExceptionInfo() {
 			return "FTP:操作失败!";
