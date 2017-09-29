@@ -592,13 +592,16 @@ public class PaymentApproveView extends CustomComponent implements InvoiceRefres
 		StreamSourceAsWordTemplate wordTemplate = context.getBean(StreamSourceAsWordTemplate.class);
 		PaymentContact paymentContact = context.getBean(PaymentContact.class);
 
-		// 根据合同数据以及模板文件，进行初始化
-		wordTemplate.initData(paymentContact.getConfig(contractPayment),
-				StringConstants.ContractPaymentWordTemplateName);
-		DownloaderUtil confirmationReceiptDownloader = new DownloaderUtil(wordTemplate,
-				contractPayment.getPaymentRef() + "付款联系单.docx");
-		confirmationReceiptDownloader.extend(downloadFile);
-
+		try{
+			// 根据合同数据以及模板文件，进行初始化
+			wordTemplate.initData(paymentContact.getConfig(contractPayment),
+					StringConstants.ContractPaymentWordTemplateName);
+			DownloaderUtil confirmationReceiptDownloader = new DownloaderUtil(wordTemplate,
+					contractPayment.getPaymentRef() + "付款联系单.docx");
+			confirmationReceiptDownloader.extend(downloadFile);
+		}catch(Exception e){
+			e.printStackTrace();
+		}
 		// // 查询该显示该payment的附件 可下载。
 		attachmentTable.setPageLength(attachmentTable.getItemIds().size());
 		paymentEventFileContainer.removeAllItems();
