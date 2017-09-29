@@ -6,7 +6,7 @@ public class StringConstants {
 
 	public static final String BL_POOL = "BL Pool";
 	public static final String BL_STATUS = "BL Status";
-	
+
 	public static final String SUBJECT = "Subject";
 	public static final String CONTENT = "Content";
 	public static final String SERVER = "Server";
@@ -276,6 +276,10 @@ public class StringConstants {
 	public static final String DETAIL_CAN_NOT_BE_NULL = "Detail can not be null";
 	public static final String GREATERTHAN_OR_LESSTHAN_CAN_NOT_BE_NULL_AT_LEAST = "GreaterThan or lessThan can not be null at least";
 	public static final String GREATERTHAN_VALUE_CAN_NOT_BE_GIGGER_THAN_LESSTHAN_VALUE = "GreaterThan Value can not be bigger than LessThan Value";
+	public static final String ADJUST_UNIT_CAN_NOT_BE_NULL = "Adjust Unit can not be null.";
+	public static final String ADJUST_FACTOR_CAN_NOT_BE_NULL = "Adjust Factor can not be null.";
+	public static final String ADJUST_UNIT = "Adjust Unit";
+	public static final String ADJUST_FACTOR = "Adjust Factor";
 
 	// notice of arrival
 	public static final String LAST_PAYMENT_DATE = "Last Payment Date";
@@ -319,14 +323,14 @@ public class StringConstants {
 	public static final String PHONE = "电话";
 	public static final String MEMO = "备注";
 
-	public static final String SEND = "发送";
+	public static final String SEND = "Send";
 
 	// 新增需求
 	public static final String BUY_INFO = "买盘信息";
 	public static final String SELL_INFO = "卖盘信息";
 
 	public static final String INTENTION = "意向";
-	public static final String TYPE = "类型";
+	public static final String TYPE = "Type";
 	public static final String PRODUCT_NAME = "品名";
 	public static final String VOLUME = "数量";
 	public static final String QUOTE = "报价";
@@ -386,7 +390,8 @@ public class StringConstants {
 	public static final String POSITION = "职位";
 	public static final String CELLPHONE = "手机";
 	public static final String WECHAT = "微信";
-	public static final String EMAIL = "邮箱";
+	public static final String EMAIL = "Email";
+	public static final String INSURANCE_EMAIL = "Insurance Email";
 	public static final String PROVINCE_CITY = "省市";
 	public static final String CONTACTPERSON_CODE = "联系人编号";
 
@@ -765,6 +770,12 @@ public class StringConstants {
 	public static final String DEPARTMENT_NAME_ALREADY_EXISTS = "Department Name already exists.";
 	public static final String ADD_DEPARTMENT = "Add Department";
 	public static final String EDIT_DEPARTMENT = "Edit Department Details";
+	
+	public static final String COMPONENT_DESC = "Component Desc";
+	public static final String COMPONENT_CODE = "Component Code";
+	public static final String COMPONENT_TYPE = "Component Type";
+	public static final String COMPONENT_FULL_NAME = "Component Full Name";
+	public static final String SORT = "Sort";
 
 	public static final String TEAM_COMPANY = "Select Company";
 	public static final String TEAM_DEPARTMENT = "Department";
@@ -875,8 +886,14 @@ public class StringConstants {
 	public static final String Settlement_EXPORT = "reportSql" + File.separator + "Settlement_EXPORT.sql";
 	public static final String INVOICE_IMPORT = "reportSql" + File.separator + "INVOICE_IMPORT.sql";
 	public static final String INVOICE_EXPORT = "reportSql" + File.separator + "INVOICE_EXPORT.sql";
+	public static final String POSITION_QP_REPORT = "reportSql" + File.separator + "position_QP.sql";
+	public static final String POSITION_FIXED_REPORT = "reportSql" + File.separator + "position_FIXED.sql";
+	
 	public static final String REMIND_TASK_QUERY = "reportSql" + File.separator + "REMIND_TASK.sql";
+	public static final String PNL_QUERY = "reportSql" + File.separator + "pnl.sql";
 
+	public static final String INDEX_QUERY = "reportSql" + File.separator + "index.sql";
+	
 	public static final String WMT = "WMT";
 	public static final String DMT = "DMT";
 	public static final String WATER = "Moisture";
@@ -1414,8 +1431,11 @@ public class StringConstants {
 	public static final String Ufida_Account_Name = "Ufida Account Name";
 	public static final String SwiftCode = "SwiftCode";
 	public static final String Bank_Account = "Bank Account";
+	public static final String Price_Index = "Price Index";
 	public static final String Edit_Bank_Account = "Edit Bank Account";
+	public static final String Edit_Price_Index = "Edit Price Index";
 	public static final String New_Bank_Account = "New Bank Account";
+	public static final String New_Price_Index = "New Price Index";
 	public static final String Bank_Account_Detail = "Bank Account Detail";
 	public static final String Commodity_Type = "Commodity Type";
 	public static final String Commodity_details = "Commodity details";
@@ -1593,8 +1613,17 @@ public class StringConstants {
 
 	public static final String SOLDED = "Sold";
 	public static final String Refresh = "Refresh";
-	
+
 	public static final String Old_Resource_Invoice = "Old Resource Invoice";
 	public static final String Contract_No = "Contract No.";
 	public static final String Vessel_Name = "Vessel Name";
+
+	public static final String CANCLE = "Cancle";
+	public static final String SEND_EMAIL = "Send Email";
+	public static final String SEND_TIME = "Send Time";
+	public static final String SEND_USER = "Send User";
+	public static final String REF = "REF";
+
+	public static final String SETTLEMENT_STATUS = "Settlement Status";
+
 }

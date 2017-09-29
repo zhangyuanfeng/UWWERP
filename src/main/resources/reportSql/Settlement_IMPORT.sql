@@ -239,7 +239,7 @@ LEFT JOIN (
 LEFT JOIN (
 	SELECT
 		contract_cost.contractresource_id,
-		cpd.amount
+		sum(cpd.amount) as amount
 	FROM
 		contract_invoice_detail
 	LEFT JOIN contract_cost ON contract_cost.id = contract_invoice_detail.cost_id
@@ -257,7 +257,7 @@ LEFT JOIN (
 		cpd.amount IS NOT NULL
 	AND contract_cost.cost_status in (129,374)
 	GROUP BY
-		invoice_id
+		contract_cost.contractresource_id
 	ORDER BY
 		contract_cost.contractresource_id
 ) settled ON settled.contractresource_id = contractresource.id

@@ -4,28 +4,23 @@ import java.io.ByteArrayInputStream;
 import java.math.BigDecimal;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
-import java.util.Calendar;
 import java.util.Date;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
-
 import javax.annotation.PostConstruct;
-
 import org.activiti.engine.FormService;
 import org.activiti.engine.RepositoryService;
-import org.activiti.engine.repository.ProcessDefinition;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
-
+import com.bpt.entity.ContractEventFile;
+import com.bpt.entity.Item;
 import com.bpt.entity.MarketElementTmp;
-import com.bpt.entity.PriceIndex;
 import com.bpt.entity.User;
+import com.bpt.service.ContractEventFileService;
+import com.bpt.service.FtpService;
 import com.bpt.service.MarketElementTmpService;
 import com.bpt.service.PriceIndexService;
-import com.bpt.ui.view.BaseView;
 import com.bpt.ui.view.ExtendedBaseView;
 import com.bpt.ui.view.excel.ExcelView;
 import com.bpt.ui.view.excel.template.MarketElementFile;
@@ -35,7 +30,7 @@ import com.bpt.util.FtpFileReceiver;
 import com.bpt.util.NotificationUtil;
 import com.bpt.util.ObjectUtils;
 import com.bpt.util.StringUtils;
-import com.constant.ItemConstants;
+import com.constant.ItemEnum;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.navigator.ViewChangeListener.ViewChangeEvent;
 import com.vaadin.server.FileDownloader;
@@ -46,7 +41,6 @@ import com.vaadin.spring.annotation.SpringView;
 import com.vaadin.spring.annotation.UIScope;
 import com.vaadin.ui.Button;
 import com.vaadin.ui.CssLayout;
-import com.vaadin.ui.CustomComponent;
 import com.vaadin.ui.Label;
 import com.vaadin.ui.Table;
 import com.vaadin.ui.Table.ColumnGenerator;
@@ -72,19 +66,28 @@ public class MarketElementExcelView extends ExtendedBaseView {
 	@Autowired
 	private ApplicationContext context;
 	@Autowired
+	private ContractEventFileService contractEventFileService;
+	@Autowired
 	private RepositoryService repositoryService;
+	private Upload upload;
+	private FtpFileReceiver receiver;
+	private ContractEventFile contractEventFile;
+	private Button save;
 	@Autowired
 	private FormService formService;
 	private BeanItemContainer<MarketElementTmp> container = new BeanItemContainer<>(MarketElementTmp.class);
 	private List<MarketElementTmp> marketElementList = new ArrayList<MarketElementTmp>();;
 	@Autowired
 	private MarketElementPdfHandler pdfHandler;;
-	
+	@Autowired
+	private FtpService ftpService;
 	private final Logger logger = LoggerFactory.getLogger(MarketElementExcelView.class);
 
 	@PostConstruct
 	private void init() {
+		receiver = new FtpFileReceiver();
 		initUI();
+		initEvent();
 	}
 
 	private void initUI() {
@@ -111,6 +114,36 @@ public class MarketElementExcelView extends ExtendedBaseView {
 		mainLayout.addComponent(operation);
 
 		setCompositionRoot(mainLayout);
+	}
+
+	private void initEvent() {
+		save.addClickListener(e -> {
+			if (ObjectUtils.isEmpty(marketElementList)) {
+				NotificationUtil.error("列表为空,数据导入失败！");
+			} else {
+				try {
+					// 保存列表中的数据到临时表
+					marketElementTmpService.saveMarketElementTmp(marketElementList);
+					NotificationUtil.success("数据导入成功！");
+					// 创建提醒
+					marketElementTmpService.autoalculation(getCurrentUser());
+					// 保存到FTP
+					if (contractEventFile != null) {
+						if (!contractEventFile.getFileName().equals("") && contractEventFile.getFileName() != null) {
+							contractEventFileService.save(contractEventFile);
+
+							ftpService.storeFile("EventFile", receiver.getNewName(),
+									new ByteArrayInputStream(receiver.getFos().toByteArray()));
+							// 提示信息
+							// NotificationUtil.success(StringConstants.UPLOAD_SUCCESS);
+						}
+					}
+
+				} catch (Exception er) {
+					NotificationUtil.error("数据导入失败");
+				}
+			}
+		});
 	}
 
 	private Table buildTable() {
@@ -203,14 +236,23 @@ public class MarketElementExcelView extends ExtendedBaseView {
 		mainLayout.addComponent(label);
 
 		// FileReceiver receiver = new FileReceiver("temp");
-		FtpFileReceiver receiver = new FtpFileReceiver();
-		Upload upload = new Upload(null, receiver);
+		// FtpFileReceiver receiver = new FtpFileReceiver();
+		upload = new Upload(null, receiver);
 		mainLayout.addComponent(upload);
 
 		upload.addSucceededListener(new SucceededListener() {
 
 			@Override
 			public void uploadSucceeded(SucceededEvent event) {
+				// 保存临时文件
+				contractEventFile = new ContractEventFile();
+				contractEventFile.setFileName(receiver.getOldName());
+				contractEventFile.setFileLocation(receiver.getNewName());
+				contractEventFile.setUploadTime(new Date());
+				contractEventFile.setUpLoadUser(getCurrentUser());
+				// 附件类型
+				Item itemType = ItemEnum.getInstance().CONTRACTEVENTFILE_TYPE_MarketIndexAttachment.getItem();
+				contractEventFile.setAttachmentType(itemType);
 
 				String fileName = receiver.getOldName();
 				String extensionName = FileUtil.getExtensionName(fileName).toUpperCase();
@@ -245,25 +287,9 @@ public class MarketElementExcelView extends ExtendedBaseView {
 		 * uploadBtn.addClickListener(e -> { upload.submitUpload(); });
 		 */
 
-		Button save = new Button("提交");
+		save = new Button("提交");
 		save.addStyleName("erp-btn erp-danger erp-btn-xs");
 		mainLayout.addComponent(save);
-
-		save.addClickListener(e -> {
-			if (ObjectUtils.isEmpty(marketElementList)) {
-				NotificationUtil.error("列表为空,数据导入失败！");
-			} else {
-				try {
-					// 保存列表中的数据到临时表
-					marketElementTmpService.saveMarketElementTmp(marketElementList);
-					NotificationUtil.success("数据导入成功！");
-					// 创建提醒
-					marketElementTmpService.autoalculation(getCurrentUser());
-				} catch (Exception er) {
-					NotificationUtil.error("数据导入失败");
-				}
-			}
-		});
 
 		return mainLayout;
 
@@ -333,9 +359,9 @@ public class MarketElementExcelView extends ExtendedBaseView {
 
 	@Override
 	public void enter(ViewChangeEvent event) {
-		if(isAccessible()){
+		if (isAccessible()) {
 			init();
-		}else{
+		} else {
 			setCompositionRoot(new Label("You have no access to this view."));
 		}
 	}

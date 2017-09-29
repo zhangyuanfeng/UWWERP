@@ -56,6 +56,7 @@ import com.bpt.util.NotificationUtil;
 import com.bpt.util.NumberUtils;
 import com.bpt.util.downloader.WaterRemarkContract;
 import com.constant.ItemConstants;
+import com.constant.ItemEnum;
 import com.constant.StringConstants;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.server.FileDownloader;
@@ -205,6 +206,7 @@ public class EditVesselNominationCard extends CustomComponent implements ShipSub
 				copy.setPath(template.getPath());
 			} else {
 				templateList.add(template);
+
 			}
 		}
 
@@ -534,11 +536,47 @@ public class EditVesselNominationCard extends CustomComponent implements ShipSub
 		table.setPageLength(3);
 		table.setWidth("100%");
 		table.setColumnHeader("fileName", StringConstants.FILE_NAME);
+		table.setColumnHeader("attachmentType", StringConstants.Attachment_Type);
 		table.setColumnHeader("fileDescription", StringConstants.File_Description);
 		table.setColumnHeader("action", StringConstants.ACTION);
 
 		contractEventFileContainer = new BeanItemContainer<ContractEventFile>(ContractEventFile.class);
 		table.setContainerDataSource(contractEventFileContainer);
+
+		table.addGeneratedColumn("attachmentType", new ColumnGenerator() {
+
+			@Override
+			public Object generateCell(Table source, Object itemId, Object columnId) {
+				ContractEventFile contractEventFile = (ContractEventFile) itemId;
+
+				BeanItemContainer<Item> itemContainer = new BeanItemContainer<Item>(Item.class);
+				itemContainer.addItem(ItemEnum.getInstance().ATTACHMENT_TYPE_VESSEL_INFO.getItem());
+
+				ComboBox typeBox = new ComboBox();
+				typeBox.setContainerDataSource(itemContainer);
+				typeBox.setItemCaptionMode(ItemCaptionMode.PROPERTY);
+				typeBox.setItemCaptionPropertyId("name");
+				// 如果数据库该附件类型已存入，则取出
+				typeBox.setValue(contractEventFile.getAttachmentType());
+				typeBox.addValueChangeListener(e -> {
+
+					for (ContractEventFile file : contractEventFileList) {
+						if (file == contractEventFile) {
+							if (typeBox.getValue() == null) {
+								file.setAttachmentType(null);
+								contractEventFile.setAttachmentType(null);
+							} else {
+								file.setAttachmentType((Item) typeBox.getValue());
+								contractEventFile.setAttachmentType((Item) typeBox.getValue());
+							}
+
+							break;
+						}
+					}
+				});
+				return typeBox;
+			}
+		});
 
 		// 附件 描述
 		table.addGeneratedColumn("fileDescription", new ColumnGenerator() {
@@ -593,6 +631,7 @@ public class EditVesselNominationCard extends CustomComponent implements ShipSub
 				});
 				operationLayout.addComponents(downloadButton, deleteBtn);
 
+
 				if (contractEventFile.getFileName().endsWith(".eml")) {
 					Button filePreviewBtn = new Button(FontAwesome.SEARCH);
 					operationLayout.addComponent(filePreviewBtn);
@@ -604,7 +643,7 @@ public class EditVesselNominationCard extends CustomComponent implements ShipSub
 			}
 		});
 
-		table.setVisibleColumns("fileName", "fileDescription", "action");
+		table.setVisibleColumns("fileName", "attachmentType", "fileDescription", "action");
 		return table;
 	}
 

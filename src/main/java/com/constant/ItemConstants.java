@@ -129,6 +129,8 @@ public class ItemConstants {
 	public static final int ITEM_INVOICE_CANCEL = 67;
 	// 发票草稿
 	public static final int ITEM_INVOICE_DRAFT = 61;
+	// 发票确认
+	public static final int ITEM_INVOICE_Customer_Confirmed = 154;
 	// 银行
 	public static final int ITEM_BANK = 34;
 	// 信用证草稿

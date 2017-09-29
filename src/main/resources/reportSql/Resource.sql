@@ -1,5 +1,5 @@
 SELECT DISTINCT
-    contractresource.id AS 'ID',
+    contractresource.id AS 'ID',cpidTocsid.ci AS 'SELLID',
 		contractall.contract_id,
     contractall.cost_center_name AS 'COST_CONTER',
     contractall.counterparty_name AS 'SELLER',
@@ -185,7 +185,7 @@ LEFT JOIN (
             WHERE
                 t2.counterparty_resource = t1.ci
         )
-) cpidTocsid ON cpidTocsid.counterparty_resource = contractresource.id 
+) cpidTocsid ON cpidTocsid.counterparty_resource = contractresource.id and cpidTocsid.counterparty_resource is not null
 LEFT JOIN (select id,'1' as LC_STATUS
 from contractresource as export_res WHERE
 EXISTS (
@@ -211,4 +211,4 @@ LEFT JOIN contract_invoice_detail cid on ccd.id = cid.cost_id
 LEFT JOIN contract_payment_detail cpd on cpd.contract_invoice_id = cid.invoice_id
 LEFT JOIN contract_payment cp on cp.id = cpd.payment_id
 WHERE cp.payment_status = 38 and ccd.contractresource_id = cr.id 
-and ccd.cost_type = 29 )) as export_pay on export_pay.id = cpidTocsid.ci
+and ccd.cost_type = 29 )) as export_pay on export_pay.id = cpidTocsid.ci 

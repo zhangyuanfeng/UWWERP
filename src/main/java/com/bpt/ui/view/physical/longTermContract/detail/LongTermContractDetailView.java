@@ -54,6 +54,7 @@ import com.bpt.util.ERPPanel;
 import com.bpt.util.FormatUtil;
 import com.bpt.util.FtpFileReceiver;
 import com.bpt.util.NotificationUtil;
+import com.bpt.util.NumberUtils;
 import com.bpt.util.ObjectUtils;
 import com.bpt.util.StringUtils;
 import com.constant.ContractStatusEnum;
@@ -166,7 +167,7 @@ public class LongTermContractDetailView extends CustomComponent {
 
 	private Button editBtn = new Button();
 	private Button postBtn = new Button();
-	private Button submitBtn = new Button();
+	// private Button submitBtn = new Button();
 	private ConfirmButton cancelBtn = new ConfirmButton();
 	private ConfirmButton deleteBtn = new ConfirmButton();
 	private ConfirmButton cancelPost = new ConfirmButton();
@@ -249,6 +250,7 @@ public class LongTermContractDetailView extends CustomComponent {
 				additionalRemarksTxt.setValidationVisible(true);
 
 				submit.setEnabled(true);
+				return;
 			}
 
 			submit();
@@ -1310,7 +1312,8 @@ public class LongTermContractDetailView extends CustomComponent {
 			contractDateField.setValue(longTermContract.getContractDate());
 		if (longTermContract.getContractExpiredDate() != null)
 			contractExpiredDateField.setValue(longTermContract.getContractExpiredDate());
-		quantityTxt.setValue(longTermContract.getQuantity().toString());
+		if (longTermContract.getQuantity() != null)
+			quantityTxt.setValue(longTermContract.getQuantity().toString());
 		if (longTermContract.getQuantityUnit() != null)
 			quantityUnitBox.setValue(longTermContract.getQuantityUnit());
 		if (longTermContract.getRegardAs() != null)
@@ -1347,7 +1350,8 @@ public class LongTermContractDetailView extends CustomComponent {
 		if (contractExpiredDateField.getValue() != null)
 			longTermContract.setContractExpiredDate(contractExpiredDateField.getValue());
 
-		longTermContract.setQuantity(new BigDecimal(quantityTxt.getValue()));
+		if (!quantityTxt.getValue().equals(""))
+			longTermContract.setQuantity(new BigDecimal(quantityTxt.getValue()));
 
 		if (quantityUnitBox.getValue() != null)
 			longTermContract.setQuantityUnit((Item) quantityUnitBox.getValue());
@@ -1451,7 +1455,7 @@ public class LongTermContractDetailView extends CustomComponent {
 				commodityPanel.setWidth("");
 
 				// gridview
-				GridLayout commodityInfo = new GridLayout(4, 11);
+				GridLayout commodityInfo = new GridLayout(2, 2);
 				commodityInfo.addStyleName("erp-form-view");
 				commodityInfo.setWidth("100%");
 				commodityPanel.addBodyContent(commodityInfo);
@@ -1475,84 +1479,23 @@ public class LongTermContractDetailView extends CustomComponent {
 				nameLabel.addStyleName("erp-control-label");
 				Label name = new Label();
 				name.addStyleName("erp-form-control");
-				commodityInfo.addComponent(nameLabel, 0, 0);
-				commodityInfo.addComponent(name, 1, 0, 3, 0);
 
-				Label shortNameLabel = new Label(StringConstants.COMMODITY_NAME_SHORT + ":");
-				shortNameLabel.addStyleName("erp-control-label");
-				Label shortName = new Label();
-				shortName.addStyleName("erp-form-control");
-				commodityInfo.addComponent(shortNameLabel, 0, 1);
-				commodityInfo.addComponent(shortName, 1, 1);
-
-				Label cnNameLabel = new Label(StringConstants.COMMODITY_NAME_CN + ":");
-				cnNameLabel.addStyleName("erp-control-label");
-				Label cnName = new Label();
-				cnName.addStyleName("erp-form-control");
-				commodityInfo.addComponent(cnNameLabel, 2, 1);
-				commodityInfo.addComponent(cnName, 3, 1);
-
-				Label groupLabel = new Label(StringConstants.COMMODITY_GROUP + ":");
-				groupLabel.addStyleName("erp-control-label");
-				Label group = new Label();
-				group.addStyleName("erp-form-control");
-				commodityInfo.addComponent(groupLabel, 0, 2);
-				commodityInfo.addComponent(group, 1, 2, 3, 2);
-
-				Label countryLabel = new Label(StringConstants.COMMODITY_COUNTRY + ":");
-				countryLabel.addStyleName("erp-control-label");
-				Label country = new Label();
-				country.addStyleName("erp-form-control");
-				commodityInfo.addComponent(countryLabel, 0, 3);
-				commodityInfo.addComponent(country, 1, 3);
-
-				Label manufactoryLabel = new Label(StringConstants.COMMODITY_MANUFACTORY + ":");
-				manufactoryLabel.addStyleName("erp-control-label");
-				Label manufactory = new Label();
-				manufactory.addStyleName("erp-form-control");
-				commodityInfo.addComponent(manufactoryLabel, 2, 3);
-				commodityInfo.addComponent(manufactory, 3, 3);
-
-				Label descLabel = new Label(StringConstants.COMMODITY_DESC + ":");
-				descLabel.addStyleName("erp-control-label");
-				Label description = new Label();
-				description.addStyleName("erp-form-control");
-				commodityInfo.addComponent(descLabel, 0, 4);
-				commodityInfo.addComponent(description, 1, 4, 3, 4);
+				Label quantityLabel = new Label(StringConstants.QUANTITY + ":");
+				quantityLabel.addStyleName("erp-control-label");
+				Label quantity = new Label();
+				quantity.addStyleName("erp-form-control");
 
 				if (commodity.getName() != null)
 					name.setValue(commodity.getName());
 
-				if (commodity.getGroup() != null && !StringUtils.isTrimEmpty(commodity.getGroup().getName()))
-					group.setValue(commodity.getGroup().getName());
-				else
-					group.setValue("");
+				if (longTermContractCommodity.getQuantity() != null)
+					quantity.setValue(NumberUtils.toString(longTermContractCommodity.getQuantity(), true));
 
-				if (!StringUtils.isTrimEmpty(commodity.getShortName()))
-					shortName.setValue(commodity.getShortName());
-				else
-					shortName.setValue("");
+				commodityInfo.addComponent(nameLabel, 0, 0);
+				commodityInfo.addComponent(name, 1, 0);
+				commodityInfo.addComponent(quantityLabel, 0, 1);
+				commodityInfo.addComponent(quantity, 1, 1);
 
-				if (!StringUtils.isTrimEmpty(commodity.getCnName()))
-					cnName.setValue(commodity.getCnName());
-				else
-					cnName.setValue("");
-
-				if (commodity.getCountry() != null && !StringUtils.isTrimEmpty(commodity.getCountry().getName()))
-					country.setValue(commodity.getCountry().getName());
-				else
-					country.setValue("");
-
-				if (commodity.getManufactory() != null
-						&& !StringUtils.isTrimEmpty(commodity.getManufactory().getCompanyName()))
-					manufactory.setValue(commodity.getManufactory().getCompanyName());
-				else
-					manufactory.setValue("");
-
-				if (!StringUtils.isTrimEmpty(commodity.getDescription()))
-					description.setValue(commodity.getDescription());
-				else
-					description.setValue("");
 				num++;
 			}
 

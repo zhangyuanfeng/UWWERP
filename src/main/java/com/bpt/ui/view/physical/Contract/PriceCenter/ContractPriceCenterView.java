@@ -368,7 +368,7 @@ public class ContractPriceCenterView extends CustomComponent {
 							+ resourceItem.getPriceUint().getName());
 					MTDpriceValue = finalpriceValue;
 					MTDtotalValue = finaltotalValue;
-					finalTotal = finalTotalValue;
+					finalTotal = finalTotal.add(finalTotalValue);
 				}else{
 					String[] arr = StringUtils.trimSpaces(finaltotalValue.getValue()).split("\\s+");
 					if (arr.length > 1) {

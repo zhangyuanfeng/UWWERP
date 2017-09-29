@@ -53,8 +53,16 @@ public interface ContractPaymentDetailRepository extends CrudRepository<Contract
 	@Query("select p from ContractPayment p where p.id in ( select distinct o.paymentId from ContractPaymentDetail o, ContractInvoiceDetail t where o.contractInvoice = t.contractInvoice and t.contractCost = ?1 )")
 	public List<ContractPayment> findPaymentByContractCost(ContractCost cost);
 
-	@Query("select SUM(t.contractCost.amount) from ContractPaymentDetail o, ContractInvoiceDetail t , ContractPayment p where o.contractInvoice = t.contractInvoice and t.contractCost.contract = ?1 and o.paymentId = p.id and p.paymentStatus = ?2")
-	public BigDecimal findSettleAmountByContract(Contract contract, Item status);
+	@Query(value = "SELECT SUM(cpd.amount) as amount FROM contract_invoice_detail "+
+	"LEFT JOIN contract_cost ON contract_cost.id = contract_invoice_detail.cost_id "+
+	"LEFT JOIN ( SELECT contract_payment_detail.amount, "+
+	"contract_payment_detail.contract_invoice_id FROM contract_payment_detail "+
+	"LEFT JOIN contract_payment ON contract_payment.id = contract_payment_detail.payment_id "+
+	"WHERE contract_payment.payment_status = 38 "+
+	") cpd ON cpd.contract_invoice_id = contract_invoice_detail.invoice_id "+
+	"WHERE cpd.amount IS NOT NULL "+
+	"AND contract_cost.cost_status in (129,374) AND contract_cost.contract_id = ?1",nativeQuery = true)
+	public BigDecimal findSettleAmountByContract(Integer contractId);
 
 	@Query("select SUM(t.contractCost.amount) from ContractPaymentDetail o, ContractInvoiceDetail t , ContractPayment p where o.contractInvoice = t.contractInvoice and t.contractCost.contract = ?1 and o.paymentId = p.id and p.paymentTerm = ?2 and p.paymentStatus = ?3")
 	public BigDecimal findTotalTRAmountByContract(Contract contract, Item paymentTerm, Item status);

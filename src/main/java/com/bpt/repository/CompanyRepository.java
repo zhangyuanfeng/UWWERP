@@ -62,4 +62,6 @@ public interface CompanyRepository extends CrudRepository<Company, Integer>, Jpa
 	public int countByCompanyCodeAndCompanyType(String companyCode, Item companyType);
 	
 	public Company findByCompanyNameCn(String companyNameCn);
+	@Query("select t from Company t where t.id not in (2,409) order by companyCode")
+	public List<Company> findAllByCompanyCode();
 }

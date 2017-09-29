@@ -1,6 +1,5 @@
 SELECT
-
-    cpidTocsid.counterparty_resource AS 's_cpidTocsid',
+    contractresource.id AS 's_cpidTocsid',
     contractall.counterparty_name AS 'BUYER',
     CASE
 	WHEN bls.issue_date IS NOT NULL THEN

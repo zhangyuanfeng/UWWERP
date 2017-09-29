@@ -3,7 +3,6 @@ package com.bpt.service;
 import java.text.SimpleDateFormat;
 import java.util.List;
 
-import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.BeanPropertyRowMapper;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -24,13 +23,15 @@ public class InvoiceSearchService {
 		RowMapper<InvoiceResponse> rowMappernew = new BeanPropertyRowMapper<InvoiceResponse>(InvoiceResponse.class);
 
 		String sql = "SELECT si.id as statusId, si.`name` as statusName, c.role_id as roleId,pi.`name` as paymentRole,"
-				+ " ci.invoice_ref as invoiceRef, ci.id as invoiceId, ic.company_code as invoicePartyCode,"
-				+ " ti.`name` as typeName, cp.company_code as counterPartyCode, c.contract_id as contractRef,"
+				+ " ci.invoice_ref as invoiceRef, ci.id as invoiceId, ic.company_name as invoicePartyCode,"
+				+ " ti.`name` as typeName, cp.company_name as counterPartyCode, c.contract_id as contractRef,"
 				+ " GROUP_CONCAT(CASE WHEN c.role_id = 1 THEN r.resource_ref ELSE cr.resource_ref END SEPARATOR ' / ') as resourceRef,"
 				+ " GROUP_CONCAT(cm.`name` SEPARATOR ' / ') as commodityName,"
 				+ " GROUP_CONCAT(cc.quantity SEPARATOR ' / ') AS quantity, GROUP_CONCAT(cc.unit_price SEPARATOR ' / ') as price,"
 				+ " ci.amount, ci.create_date as createDate,"
-				+ " concat(cu.lastname,cu.firstname) as operationUserName, s.`name` as vesselName"
+				+ " concat(cu.lastname,cu.firstname) as operationUserName, s.`name` as vesselName,"
+				+ " CASE WHEN ps.settlementAmount IS NULL THEN 'Unsettle' "
+				+ " WHEN ci.amount = ps.settlementAmount THEN 'Settled'	ELSE 'PartialSettled' END settlementStatus"
 				+ " FROM contract_invoice as ci" + " LEFT JOIN item as si on si.id = ci.invoice_status_id"
 				+ " LEFT JOIN item as ti on ti.id = ci.invoice_type_id"
 				+ " LEFT JOIN company as ic on ic.id = ci.counterparty_id"
@@ -44,7 +45,11 @@ public class InvoiceSearchService {
 				+ "	LEFT JOIN `user` cu on cu.id = c.operation_user_id "
 				+ " LEFT JOIN item as pi on pi.id = ci.payment_role"
 				+ "	LEFT JOIN contract_shipment_event e on e.contractresource_id= r.id and e.event_id = 170"
-				+ "	LEFT JOIN ship s on s.id = e.vessel_id where 1= 1 ";
+				+ "	LEFT JOIN ship s on s.id = e.vessel_id"
+				+ " LEFT JOIN (SELECT pd.contract_invoice_id, SUM(pd.amount) as settlementAmount "
+				+ " FROM contract_payment p	LEFT JOIN contract_payment_detail pd ON pd.payment_id = p.id"
+				+ " LEFT JOIN item s ON s.id = p.payment_status	WHERE s.`name` = 'Completed'"
+				+ " GROUP BY pd.contract_invoice_id)ps on ps.contract_invoice_id = ci.id" + " where 1= 1 ";
 
 		// 根据参数来添加查询条件
 		if (request.getRole() != null)
@@ -68,10 +73,10 @@ public class InvoiceSearchService {
 		if (request.getEffectiveDateTo() != null)
 			sql += " and ci.create_date <= '" + formater.format(request.getEffectiveDateTo()) + "'";
 
-		if(request.getCounterParty()!=null)
+		if (request.getCounterParty() != null)
 			sql += " and ic.id = " + request.getCounterParty().getId();
 		sql += "  GROUP BY ci.id  order by ci.update_time desc";
-	
+
 		return jdbcTemplate.query(sql, rowMappernew);
 	}
 }

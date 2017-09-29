@@ -55,6 +55,8 @@ public class InvoiceResponse {
 
 	private String contractRef;
 
+	private String settlementStatus;
+
 	public String getContractRef() {
 		return contractRef;
 	}
@@ -189,6 +191,14 @@ public class InvoiceResponse {
 
 	public void setPaymentRole(String paymentRole) {
 		this.paymentRole = paymentRole;
+	}
+
+	public String getSettlementStatus() {
+		return settlementStatus;
+	}
+
+	public void setSettlementStatus(String settlementStatus) {
+		this.settlementStatus = settlementStatus;
 	}
 
 }

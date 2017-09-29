@@ -1579,6 +1579,21 @@ div.v-layout.v-horizontal.v-widget {
 	}
 	}
 
+.pos-search-ly {
+	background: #eee;
+}
+
+.pos-search-grid .v-gridlayout-slot {
+	background: #fff;
+}
+
+.pos-search-grid .v-gridlayout-slot .v-label {
+	padding: 0;
+	line-height: 40px;
+	text-align: center;
+	width: 100%;
+}
+
 .steward.v-app, .steward.v-app-loading {
 	font: 400 13px/1.55 "Open Sans", "Microsoft YaHei", sans-serif;
 	color: #373a3c;

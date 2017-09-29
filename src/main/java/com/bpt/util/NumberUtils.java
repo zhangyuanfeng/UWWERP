@@ -631,7 +631,7 @@ public abstract class NumberUtils {
 			return decimalFormat;
 		}
 		
-		int precision = num.precision();
+		int precision = num.scale();
 		
 		String[] arr = num.toString().split("\\.");
 		String iPattern = getPattern(arr[0].length(), setSeparate);
@@ -662,17 +662,17 @@ public abstract class NumberUtils {
 			return "";
 		}
 		
-		// 过滤多空格， 多个转换一
+		// 多个转换一个空格
     	Pattern spacePattern = Pattern.compile("\\s+");
 		Matcher spaceMatcher = spacePattern.matcher(patternValue);
 
-		patternValue = spaceMatcher.replaceAll(" ").trim();
+		patternValue = spaceMatcher.replaceAll(" ");
 		
 		// 过滤空格
-		spacePattern = Pattern.compile("\\s\\.");
-		spaceMatcher = spacePattern.matcher(patternValue);
+ 		spacePattern = Pattern.compile("\\s\\.");
+ 		spaceMatcher = spacePattern.matcher(patternValue);
 
-		patternValue = spaceMatcher.replaceAll(".");
+ 		patternValue = spaceMatcher.replaceAll(".");
 		
 		Pattern pattern = Pattern.compile("^([#0]+[,，\\s])*[#0]+(\\.0*#*)?$");
 		if (pattern.matcher(patternValue).matches()) {

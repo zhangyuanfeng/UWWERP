@@ -29,6 +29,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 import org.springframework.stereotype.Component;
 
+import com.bpt.entity.CommodityTypicalValue;
 import com.bpt.entity.Company;
 import com.bpt.entity.CompanyTeam;
 import com.bpt.entity.Contract;
@@ -50,6 +51,7 @@ import com.bpt.entity.ResourceComponent;
 import com.bpt.entity.ResourcePriceQp;
 import com.bpt.entity.ResourcePriceQpAmend;
 import com.bpt.entity.User;
+import com.bpt.service.CommodityTypicalValueService;
 import com.bpt.service.CompanyDepartmentService;
 import com.bpt.service.CompanyService;
 import com.bpt.service.ContractAmendService;
@@ -78,6 +80,9 @@ import com.bpt.ui.component.ConfirmButton;
 import com.bpt.ui.component.ConfirmDialog;
 import com.bpt.ui.component.ERPPanel;
 import com.bpt.ui.component.FilePreviewWindow;
+import com.bpt.ui.view.message.EmailDataSourceHelper;
+import com.bpt.ui.view.message.SendEmailWindow;
+import com.bpt.ui.view.message.SendEmailWindow.EmailDataSource;
 import com.bpt.ui.view.physical.Contract.ContractView;
 import com.bpt.util.FormatUtil;
 import com.bpt.util.FtpFileReceiver;
@@ -123,6 +128,7 @@ import com.vaadin.ui.Upload;
 import com.vaadin.ui.Upload.SucceededEvent;
 import com.vaadin.ui.Upload.SucceededListener;
 import com.vaadin.ui.VerticalLayout;
+import com.vaadin.ui.Window;
 import com.vaadin.ui.Window.CloseEvent;
 import com.vaadin.ui.Window.CloseListener;
 
@@ -283,10 +289,12 @@ public class ContractDetailMainView extends CustomComponent {
 	@Autowired
 	private FtpService ftpService;
 
+	private EmailDataSourceHelper emailDataSourceHelper;
 	// 主信息容器
 	private ERPPanel mainInfoPanel;
 
 	private ContractEventFileService contractEventFileService;
+	private CommodityTypicalValueService commodityTypicalValueService;
 
 	private BeanItemContainer contractEventFileContainer;
 
@@ -320,7 +328,7 @@ public class ContractDetailMainView extends CustomComponent {
 
 		this.context = context;
 		contract = new Contract();
-
+		ftpService = context.getBean(FtpService.class);
 		contractService = context.getBean(ContractService.class);
 		itemService = context.getBean(ItemService.class);
 		contractresourceService = context.getBean(ContractresourceService.class);
@@ -337,7 +345,7 @@ public class ContractDetailMainView extends CustomComponent {
 		runtimeService = context.getBean(RuntimeService.class);
 		contractAmendService = context.getBean(ContractAmendService.class);
 		contractresourceAmendService = context.getBean(ContractresourceAmendService.class);
-
+		emailDataSourceHelper = context.getBean(EmailDataSourceHelper.class);
 		contractResourcePriceAmendService = context.getBean(ContractResourcePriceAmendService.class);
 
 		resourcePriceQpAmendService = context.getBean(ResourcePriceQpAmendService.class);
@@ -345,7 +353,7 @@ public class ContractDetailMainView extends CustomComponent {
 		contractInvoiceService = context.getBean(ContractInvoiceService.class);
 		contractPaymentService = context.getBean(ContractPaymentService.class);
 		resourceComponentPenaltyService = context.getBean(ResourceComponentPenaltyService.class);
-
+		commodityTypicalValueService = context.getBean(CommodityTypicalValueService.class);
 		longTermContractService = context.getBean(LongTermContractService.class);
 
 		setCaption(StringConstants.Main);
@@ -1370,6 +1378,20 @@ public class ContractDetailMainView extends CustomComponent {
 		else
 			CounterpartyValue.setValue(contract.getOfferCounterparty());
 
+		CounterpartyValue.addValueChangeListener(e -> {
+			Contract tmp = new Contract();
+
+			if (CounterpartyValue.getValue() != null)
+				tmp.setCounterpartyId((Company) CounterpartyValue.getValue());
+
+			if (ICounterpartyValue.getValue() != null)
+				tmp.setInvoiceCounterpartyId((Company) ICounterpartyValue.getValue());
+
+			List<LongTermContract> longTermContractList = longTermContractService.findByContractAndConfirmStatus(tmp);
+			longTermContractContainer.removeAllItems();
+			longTermContractContainer.addAll(longTermContractList);
+		});
+
 		// LC issuer
 		Label Scounterparty;
 		if (contract.getRoleId().getId() == ItemConstants.ITEM_ROLE_SELLER) {
@@ -1404,6 +1426,20 @@ public class ContractDetailMainView extends CustomComponent {
 		ICounterpartyValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
 		ICounterpartyValue.setItemCaptionPropertyId("companyCode");
 		ICounterpartyValue.setValue(contract.getInvoiceCounterpartyId());
+
+		ICounterpartyValue.addValueChangeListener(e -> {
+			Contract tmp = new Contract();
+
+			if (CounterpartyValue.getValue() != null)
+				tmp.setCounterpartyId((Company) CounterpartyValue.getValue());
+
+			if (ICounterpartyValue.getValue() != null)
+				tmp.setInvoiceCounterpartyId((Company) ICounterpartyValue.getValue());
+
+			List<LongTermContract> longTermContractList = longTermContractService.findByContractAndConfirmStatus(tmp);
+			longTermContractContainer.removeAllItems();
+			longTermContractContainer.addAll(longTermContractList);
+		});
 
 		// Regard as Counterparty
 		Label regardCounterparty = new Label(StringConstants.REGARD_AS_COUNTERPARY + ":");
@@ -1503,11 +1539,17 @@ public class ContractDetailMainView extends CustomComponent {
 			longTermContractValue.setVisible(visible);
 			longTermContractValue.setRequired(visible);
 
-			if (visible) {
-				List<LongTermContract> longTermContractList = longTermContractService.findByConfirmStatus();
-				longTermContractContainer.removeAllItems();
-				longTermContractContainer.addAll(longTermContractList);
-			}
+			Contract tmp = new Contract();
+
+			if (CounterpartyValue.getValue() != null)
+				tmp.setCounterpartyId((Company) CounterpartyValue.getValue());
+
+			if (ICounterpartyValue.getValue() != null)
+				tmp.setInvoiceCounterpartyId((Company) ICounterpartyValue.getValue());
+
+			List<LongTermContract> longTermContractList = longTermContractService.findByContractAndConfirmStatus(tmp);
+			longTermContractContainer.removeAllItems();
+			longTermContractContainer.addAll(longTermContractList);
 		});
 
 		String typeValue = contract.getContractTypeId() == null ? "" : contract.getContractTypeId().getName();
@@ -4033,6 +4075,9 @@ public class ContractDetailMainView extends CustomComponent {
 			UI.getCurrent().addWindow(addShipPartyWindow);
 		});
 
+		if (resourceItem.getContract().getRoleId().equals(ItemEnum.getInstance().CONTRACT_ROLE_BUYER.getItem()))
+			commodityInfoPanel.addHeaderComponents(buildSendEmailBtn(resourceItem));
+
 		ConfirmButton commDel = new ConfirmButton(StringConstants.DELETE, StringConstants.CONFIRM_DELETE);
 		commDel.addStyleName("erp-btn erp-secondary");
 		// commoperation.addComponent(commDel);
@@ -4054,6 +4099,17 @@ public class ContractDetailMainView extends CustomComponent {
 			commDel.setVisible(false);
 		}
 		return resourceLayout;
+	}
+
+	private Button buildSendEmailBtn(Contractresource resource) {
+		Button btn = new Button(StringConstants.EMAIL);
+		btn.addStyleName("erp-btn erp-primary");
+		btn.addClickListener((e) -> {
+			Window window = context.getBean(SendEmailWindow.class,
+					emailDataSourceHelper.buildEmailDataSource(resource));
+			UI.getCurrent().addWindow(window);
+		});
+		return btn;
 	}
 
 	// 刷新附件表格

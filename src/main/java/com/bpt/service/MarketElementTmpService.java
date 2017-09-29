@@ -168,9 +168,7 @@ public class MarketElementTmpService {
 					marketElementTmps.add(DMTAC);
 				}
 			}
-
 		}
-
 		// 保存列表中的数据到临时表
 		save(marketElementTmps);
 

@@ -27,7 +27,6 @@ import com.bpt.service.NoticeDebetDetailService;
 import com.bpt.service.NoticeDebetService;
 import com.bpt.ui.component.ConfirmButton;
 import com.bpt.util.NotificationUtil;
-import com.constant.ItemConstants;
 import com.constant.ItemEnum;
 import com.constant.StringConstants;
 import com.vaadin.data.Validator.InvalidValueException;

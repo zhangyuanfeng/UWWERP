@@ -1,5 +1,5 @@
 select contractRef,counterParty,resourceRef,provisionalUnitPrice,provisonalTotalAmount,finalUnitPrice,finalTotalAmount,lcUnitPrice
-,lcAmount,lcPositiveTolerance,lcNegativeTolerance,concat(highalarm,lowalarm) as alarm from 
+,lcAmount,lcPositiveTolerance,lcNegativeTolerance,concat(highalarm,lowalarm) as alarm,qp_start_time,qp_end_time  from 
 (select c.contract_id as contractRef,
 cm.company_code as counterParty,
 CASE c.role_id
@@ -22,7 +22,8 @@ CASE (crf.final_unit_price > 0 AND crf.final_unit_price > lcr.provisional_price 
 CASE (crf.final_unit_price > 0 AND crf.final_unit_price < lcr.provisional_price * (100 - lcr.quantity_negative_tolerance)/100) OR
 			(crf.final_unit_price = 0 AND crf.pro_unit_price < lcr.provisional_price * (100 - lcr.quantity_negative_tolerance)/100 )
 		WHEN 1 THEN 'High'
-			ELSE '' end as lowalarm
+			ELSE '' end as lowalarm,
+crf.qp_start_time,crf.qp_end_time
 from contract_resource_forcast crf
 LEFT JOIN lc_resource_mapping lcr on crf.contract_resource_id = lcr.resource_id
 LEFT JOIN contractresource cr on cr.id = crf.contract_resource_id

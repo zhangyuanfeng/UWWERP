@@ -179,6 +179,10 @@ public class ResourceComponentService {
 		return resourceComponentRepository.findByContractresourceAndComponentType(contractresource, componentType);
 	}
 	
+	public List<ResourceComponent> findByDisportDeclaration(DisportDeclaration dd){
+		return resourceComponentRepository.findByDisportDeclaration(dd);
+	}
+	
 	public List<String> buildComponentList(Contractresource resourceItem) {
 		List<String> componentNameList = new ArrayList<>();
 		componentNameList.add(StringConstants.CONTRACT_CREATE);

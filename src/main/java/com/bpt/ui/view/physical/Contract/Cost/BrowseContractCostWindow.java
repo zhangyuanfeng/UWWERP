@@ -6,14 +6,11 @@ import java.io.InputStream;
 import java.text.DecimalFormat;
 import java.text.SimpleDateFormat;
 import java.util.List;
-
 import javax.annotation.PostConstruct;
-
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
-
 import com.bpt.entity.ContractCost;
 import com.bpt.entity.ContractEventFile;
 import com.bpt.entity.Contractresource;
@@ -84,7 +81,7 @@ public class BrowseContractCostWindow extends Window {
 	}
 
 	private void initUI() {
-		// setWidth("1000px");
+		setCaption("Cost Detail");
 		setModal(true);
 		center();
 		// 垂直布局放在Panel中

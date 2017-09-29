@@ -39,10 +39,10 @@ public class ResourceParameter extends CustomComponent {
 	private VerticalLayout mainLayout;
 
 	private List<BLParameter> blParameterList;
-	
+
 	// 资源组成
 	private List<ResourceComponent> copyComponents = new ArrayList<>();
-	
+
 	@PostConstruct
 	private void initInit() {
 		initUI();
@@ -58,6 +58,7 @@ public class ResourceParameter extends CustomComponent {
 		setCompositionRoot(mainLayout);
 	}
 
+	@SuppressWarnings({ "rawtypes", "unchecked" })
 	public void initData(Contractresource resource) {
 		mainLayout.removeAllComponents();
 		initCaption(resource);
@@ -65,31 +66,39 @@ public class ResourceParameter extends CustomComponent {
 		contractParameter.initData(resource);
 		mainLayout.addComponent(contractParameter);
 
-		if(blParameterList==null){
+		// 提单WMT DMT的汇总值
+		BLSummary bLSummary = new BLSummary();
+		mainLayout.addComponent(bLSummary);
+
+		if (blParameterList == null) {
 			blParameterList = new Vector();
-		}else{
+		} else {
 			blParameterList.clear();
 		}
-		
+
 		// 找到资源的所有提单
 		List<BLResourceMapping> mappings = blResourceMappingService.findByContractResource(resource);
 		for (BLResourceMapping mapping : mappings) {
 			BLParameter bLParameter = context.getBean(BLParameter.class);
+			bLParameter.setbLSummary(bLSummary);
 			bLParameter.initData(mapping);
 			bLParameter.initResourceParameterData(this);
+			bLParameter.setContractParameter(contractParameter);
 			mainLayout.addComponent(bLParameter);
 			blParameterList.add(bLParameter);
+			bLSummary.addBLParameter(bLParameter);
+			contractParameter.addBLParameter(bLParameter);
 		}
 	}
-	
-	public void save(){
-		for(BLParameter bLParameter:blParameterList){
+
+	public void save() {
+		for (BLParameter bLParameter : blParameterList) {
 			bLParameter.save();
 		}
 	}
-	
-	public void copyBLParameter(List<ResourceComponent> resourceComponents){
-		for(BLParameter bLParameter:blParameterList){
+
+	public void copyBLParameter(List<ResourceComponent> resourceComponents) {
+		for (BLParameter bLParameter : blParameterList) {
 			bLParameter.copyData(resourceComponents);
 		}
 	}
@@ -117,5 +126,4 @@ public class ResourceParameter extends CustomComponent {
 		this.copyComponents = copyComponents;
 	}
 
-	
 }

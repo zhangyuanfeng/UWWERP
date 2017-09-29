@@ -81,4 +81,8 @@ public class PriceIndexService {
 	public PriceIndex findByComponentNameAndComponentType(String componentName, Item componentType){
 		return priceIndexRepository.findByComponentNameAndComponentType(componentName, componentType);
 	}
+
+	public List<PriceIndex> findByComponentTypeAndComponentDesc(Item gourpid, String indexDesc) {
+		return priceIndexRepository.findByComponentTypeAndComponentDesc(gourpid, indexDesc);
+	}
 }

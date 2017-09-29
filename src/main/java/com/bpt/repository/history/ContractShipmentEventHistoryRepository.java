@@ -12,4 +12,7 @@ public interface ContractShipmentEventHistoryRepository
 
 	@Query(" SELECT count(c.id) from ContractShipmentEventHistory c where c.contractShipmentEventId = ?1 ")
 	public Integer countBySourceId(Integer id);
+
+	@Query(" SELECT count(c.id) from ContractShipmentEventHistory c where c.contractShipmentEventId = ?1 AND c.operationType = ?2")
+	public Integer countBySourceIdAndType(Integer id, Integer type);
 }

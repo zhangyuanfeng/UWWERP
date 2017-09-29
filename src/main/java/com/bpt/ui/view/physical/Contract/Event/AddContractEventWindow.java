@@ -616,6 +616,7 @@ public class AddContractEventWindow extends Window {
 
 			// 如果为空，表示新增
 			if (contractShipmentEvent == null) {
+
 				// 状态：Confirmed，Signed，Delivered 内部转让事件
 				if (eventType.getId() == ItemEnum.getInstance().CONTRACT_EVENT_INTERNAL_TRANSFER.getId()) {
 					if (!transferCard.checkSubmit()) {
@@ -753,9 +754,21 @@ public class AddContractEventWindow extends Window {
 					if (eventType.getId().intValue() != ItemEnum.getInstance().CONTRACT_EVENT_LAYTIME.getId()) {
 						ContractShipmentEvent contractShipmentEvent = new ContractShipmentEvent();
 
+						// 结算指标
+						Item aResultsEvent = ItemEnum.getInstance().CONTRACT_EVENT_ACTUALRESULTS.getItem();
+
 						if (contractresource.getContract().getRoleId().getId() == ItemConstants.ITEM_ROLE_SELLER
-								&& (eventType.getId() == ItemConstants.ITEM_VESSEL_NOMINATION
-										|| eventType.getId() == ItemConstants.ITEM_VESSEL_MOVEMENT)) {
+								&& (eventType.getId().equals(ItemConstants.ITEM_VESSEL_NOMINATION)
+										|| eventType.getId().equals(ItemConstants.ITEM_VESSEL_MOVEMENT)
+										|| eventType.equals(aResultsEvent))) {
+
+							Contractresource buyRes = contractresource.getCounterpartyResource();
+							if (buyRes == null) {
+								NotificationUtil.error("Current Resource has not the Counterparty Resouce...!");
+								submit.setEnabled(true);
+								return;
+							}
+
 							// 使用 进口合同
 							contractShipmentEvent.setContract(contractresource.getCounterpartyResource().getContract());
 							// 使用 进口资源
