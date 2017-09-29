@@ -22,5 +22,8 @@ public interface DerivativeStockBalanceRepository extends CrudRepository<Derivat
 	@Query(value="SELECT * FROM derivative_stock_balance p where p.account_id = ?1 and real_profit_amount is not null order by trade_date desc limit 1", nativeQuery = true)
 	public DerivativeStockBalance findByLastTradeDateAndAccount(Integer account);
 	
+	@Query(value="SELECT * FROM derivative_stock_balance p where p.trade_date <= ?1 and p.account_id = ?2 and real_profit_amount is not null order by trade_date desc limit 1", nativeQuery = true)
+	public DerivativeStockBalance findOneByTradeDateAndAccount(Date TradeDate, Integer account);
+	
 	public List<DerivativeStockBalance> findByTradeDate(Date tradeDate);
 }

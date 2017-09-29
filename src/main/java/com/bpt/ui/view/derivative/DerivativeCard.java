@@ -58,6 +58,7 @@ public class DerivativeCard extends CustomComponent {
 				UI.getCurrent().getNavigator().navigateTo(excelType.getViewName());
 			}
 		});
+		
 		mainLayout.addComponent(moduleBtn);
 		mainLayout.setComponentAlignment(moduleBtn, Alignment.BOTTOM_CENTER);
 
