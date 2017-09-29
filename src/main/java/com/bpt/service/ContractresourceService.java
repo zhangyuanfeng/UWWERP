@@ -327,9 +327,10 @@ public class ContractresourceService {
 		List<Contractresource> contractResourceList = contractresourceRepository.findActiveResource(activeStatusList);
 		
 		for(Contractresource resource:contractResourceList){
-//			if(resource.getId().intValue() != 832){
+//			if(resource.getId().intValue() != 657){
 //				continue;
 //			}
+			System.out.println("resource"+resource.getId());
 			ContractResourcePriceForcast priceForcast = contractResourcePriceForcastRepository.findByContractresource(resource);
 			if(priceForcast==null){
 				priceForcast = new ContractResourcePriceForcast();
@@ -340,47 +341,46 @@ public class ContractresourceService {
 				priceForcast.setFinalUnitPrice(new BigDecimal("0"));
 				priceForcast.setQuantity(resource.getQuantity());
 			}
+			
 			if (priceForcast.getQpEventDate() == null) {
 				List<ContractResourcePrice> priceList = contractResourcePriceRepository
 						.findByContractResource(resource);
 				ContractResourcePrice mainPrice = null;
 				for (ContractResourcePrice price : priceList) {
 					if (price.getPriceType().getId() == ItemConstants.ITEM_FINAL_PRICE) {
-						PriceComponentDetail priceComponet = priceComponentDetailRepository
-								.findByComponentNameAndComponentType(price.getComponentName(), price.getPriceType());
-						if (priceComponet != null && priceComponet.getMainComponent() != null
-								&& priceComponet.getMainComponent() > 0) {
+						PriceComponentDetail priceComponet = priceComponentDetailRepository.findByComponentNameAndComponentType(price.getComponentName(), price.getPriceType());
+						if (priceComponet != null && priceComponet.getMainComponent() != null&& priceComponet.getMainComponent() > 0) {
 							mainPrice = price;
 							break;
 						}
 					}
-
-					if(mainPrice!=null){
-						ResourcePriceQp mainQP = null;
-						List<ResourcePriceQp> qpList = resourcePriceQpRepository.findByContractResourcePrice(mainPrice);
-						for(ResourcePriceQp qp:qpList){
-							if(qp.getPriceIndexNameId().getShip()==null){
-								mainQP = qp;
-								break;
-							}
+				}
+				if(mainPrice!=null){
+					ResourcePriceQp mainQP = null;
+					List<ResourcePriceQp> qpList = resourcePriceQpRepository.findByContractResourcePrice(mainPrice);
+					for(ResourcePriceQp qp:qpList){
+						if(qp.getPriceIndexNameId().getShip()==null){
+							mainQP = qp;
+							break;
 						}
-						if(mainQP!=null){
-							if (mainQP.getPeriodTypeId().getId() == ItemConstants.ITEM_QP_Date_Range){
-								priceForcast.setQpStart(mainQP.getStartDay());
-								priceForcast.setQpEnd(mainQP.getEndDay());
-								priceForcast.setQpEventDate(mainQP.getEndDay());
+					}
+					
+					if(mainQP!=null){
+						if (mainQP.getPeriodTypeId().getId() == ItemConstants.ITEM_QP_Date_Range){
+							priceForcast.setQpStart(mainQP.getStartDay());
+							priceForcast.setQpEnd(mainQP.getEndDay());
+							priceForcast.setQpEventDate(mainQP.getEndDay());
+						}else{
+							Date qpEventDate = getQPQPEventDate(mainQP);
+							if(qpEventDate!=null){
+								priceForcast.setQpEventDate(qpEventDate);
 							}else{
-								Date qpEventDate = getQPQPEventDate(mainQP);
-								System.out.println("EventDate:"+qpEventDate);
-								if(qpEventDate!=null){
-									priceForcast.setQpEventDate(qpEventDate);
-								}else{
-									qpEventDate = getForcastQPEventDate(mainQP);
-								}
-								if(qpEventDate!=null){
-									Date startDay = null;
-									Date endDay = null;
-									if (mainQP.getPeriodTypeId().getId() == ItemConstants.ITEM_QP_Event_Month) {
+								qpEventDate = getForcastQPEventDate(mainQP);
+							}
+							if(qpEventDate!=null){
+								Date startDay = null;
+								Date endDay = null;
+								if (mainQP.getPeriodTypeId().getId() == ItemConstants.ITEM_QP_Event_Month) {
 										GregorianCalendar gcLast = (GregorianCalendar) Calendar.getInstance();
 										gcLast.setTime(qpEventDate);
 										gcLast.add(Calendar.MONTH, 0);
@@ -454,12 +454,12 @@ public class ContractresourceService {
 							priceForcast.setHasQP(0);
 						}
 					}
-				}
 			}
 			
 			priceForcast = contractResourcePriceForcastRepository.save(priceForcast);
 			
 			if (priceForcast.getPricecenterFinal() == null || priceForcast.getPricecenterFinal().compareTo(new BigDecimal("10")) < 0) {
+				
 				totalValue = new BigDecimal("0");
 				priceValue = new BigDecimal("0");
 				
@@ -686,7 +686,7 @@ public class ContractresourceService {
 							.getLatestShipmentDate() != null) {
 						loadDate = elementData.getContractResourcePrice().getContractResource().getLatestShipmentDate();
 					}
-					System.out.println("BL Date"+loadDate);
+
 					if (loadDate != null) {
 						Country country = elementData.getContractResourcePrice().getContractResource().getCommodity()
 								.getCountry();
@@ -702,7 +702,6 @@ public class ContractresourceService {
 							gcLast.add(Calendar.DATE, 15);
 							LabelValue = gcLast.getTime();
 						}
-						System.out.println("Event Forcast Date"+LabelValue);
 					}
 		}
 
@@ -767,7 +766,6 @@ public class ContractresourceService {
 		}
 		
 		if (unitComponent != null) {
-			System.out.println("unitComponent"+unitComponent.getComponentValueStage());
 			DMTamount = moisture.multiply(WMTamount).divide(new BigDecimal(100), 3, BigDecimal.ROUND_HALF_UP);
 			if (!ObjectUtils.isEmpty(provisionaltypicalValueList)) {
 				for (ContractResourcePrice crPrice : provisionaltypicalValueList) {
@@ -816,7 +814,7 @@ public class ContractresourceService {
 					totalValue = totalValue.add(totalamount);
 				}
 			}
-			if (resourceItem.getPriceUint().getId() == ItemConstants.ITEM_DMT) {
+			if (resourceItem.getPriceUint() == null || resourceItem.getPriceUint().getId() == ItemConstants.ITEM_DMT) {
 				if (DMTamount.compareTo(new BigDecimal(0)) > 0)
 					priceValue = totalValue.divide(DMTamount, 4, BigDecimal.ROUND_HALF_UP);
 			} else {
@@ -935,7 +933,7 @@ public class ContractresourceService {
 				totalValue = totalValue.add(totalamount);
 			}
 
-		if (resourceItem.getPriceUint().getId() == ItemConstants.ITEM_DMT) {
+		if (resourceItem.getPriceUint() == null || resourceItem.getPriceUint().getId() == ItemConstants.ITEM_DMT) {
 			if (DMTamount.compareTo(new BigDecimal(0)) > 0)
 				priceValue = totalValue.divide(DMTamount, 4, BigDecimal.ROUND_HALF_UP);
 		} else {

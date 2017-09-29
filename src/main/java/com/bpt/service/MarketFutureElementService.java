@@ -49,6 +49,9 @@ public class MarketFutureElementService {
 		BigDecimal value = new BigDecimal("0");
 		
 		Date lastDate = marketElementRepository.findLastDateByElement(element);
+		if(lastDate==null||End==null){
+			return value;
+		}
 		if(lastDate.after(End)){
 			value = marketElementRepository.findByElementAndPeriod(element, Start, End);
 		}else{
