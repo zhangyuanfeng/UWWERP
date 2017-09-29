@@ -14,6 +14,7 @@ import org.springframework.stereotype.Service;
 import com.bpt.entity.DerivativeAccount;
 import com.bpt.entity.DerivativePosition;
 import com.bpt.repository.DerivativePositionRepository;
+import com.bpt.util.ObjectUtils;
 
 @Service
 public class DerivativePositionService {
@@ -25,6 +26,16 @@ public class DerivativePositionService {
 	
 	public DerivativePosition findById(int id) {
 		return derivativePositionRepository.findById(id);
+	}
+	
+	public DerivativePosition findByTradeDateAndAccountAndFutureType(Date tradeDate, DerivativeAccount account, Integer futureType){
+		List<DerivativePosition> list = 
+				derivativePositionRepository.findByTradeDateAndAccountAndFutureType(tradeDate, account, futureType);
+		
+		if (ObjectUtils.isEmpty(list))
+			return null;
+		
+		return list.get(0);
 	}
 	
 	public  List<DerivativePosition> findByAccountAndTradeDate(DerivativeAccount account,Date tradeDate) {
@@ -54,6 +65,30 @@ public class DerivativePositionService {
 	public List<String> getMonthList() {
 		Calendar minCalendar = Calendar.getInstance();
 		minCalendar.setTime(new Date());
+		if(minCalendar.get(Calendar.DAY_OF_MONTH) > 10){
+			minCalendar.add(Calendar.MONTH, 12);
+		}
+		
+        Calendar maxCalendar = Calendar.getInstance();
+        maxCalendar.setTime(minCalendar.getTime());
+        maxCalendar.add(Calendar.MONTH, 12);
+        List<String> list = new ArrayList<>();
+		
+        SimpleDateFormat sdf = new SimpleDateFormat("yyyy年MM月");
+        for (; minCalendar.compareTo(maxCalendar) <= 0; ) {
+        	list.add(sdf.format(minCalendar.getTime())); 	
+        	minCalendar.add(Calendar.MONTH, 1);
+        }
+        
+        return list;
+	}
+	
+	public List<String> getMonthList(Date date) {
+		if (date == null)
+			return getMonthList();
+		
+		Calendar minCalendar = Calendar.getInstance();
+		minCalendar.setTime(date);
 		if(minCalendar.get(Calendar.DAY_OF_MONTH) > 10){
 			minCalendar.add(Calendar.MONTH, 12);
 		}

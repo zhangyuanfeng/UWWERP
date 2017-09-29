@@ -31,8 +31,16 @@ public class DerivativeTrustDetailService {
 		return derivativeTrustDetailRepository.findLastTradeDateByTrust(account);
 	}
 	
+	public DerivativeTrustDetail findOneByTradeDateAndTrustAndTotalAmount(Date TradeDate, Integer account){
+		return derivativeTrustDetailRepository.findOneByTradeDateAndTrustAndTotalAmount(TradeDate, account);
+	}
+	
 	public DerivativeTrustDetail findLastTradeDateLeverageByTrust(Integer account){
 		return derivativeTrustDetailRepository.findLastTradeDateLeverageByTrust(account);
+	}
+	
+	public DerivativeTrustDetail findOneByTradeDateAndTrustAndLeverage(Date TradeDate, Integer account){
+		return derivativeTrustDetailRepository.findOneByTradeDateAndTrustAndLeverage(TradeDate, account);
 	}
 	
 	public DerivativeTrustDetail findByTradeDateAndDerivativeTrust (Date tradeDate, DerivativeTrust derivativeTrust){

@@ -16,12 +16,6 @@ public interface DerivativePositionRepository extends CrudRepository<DerivativeP
 
 	public DerivativePosition findById(Integer id);
 	
-	@Query("select min(d.tradeDate) from DerivativePosition d")
-	public Date getMinTradeDate();
-	
-	@Query("select max(d.tradeDate) from DerivativePosition d")
-	public Date getMaxTradeDate();
-	
 	public List<DerivativePosition> findByAccount(DerivativeAccount account);
 	
 	public List<DerivativePosition> findByAccountAndTradeDate(DerivativeAccount account,Date tradeDate);
@@ -40,4 +34,7 @@ public interface DerivativePositionRepository extends CrudRepository<DerivativeP
 	public List<DerivativePosition> findByTradeDate(Date tradeDate);
 	
 	public List<DerivativePosition> findAll();
+	
+	@Query("select d from DerivativePosition d where d.tradeDate <= ?1 and d.account = ?2 and d.product.futureGroup = ?3 order by d.tradeDate desc, d.product.productCode desc")
+	public List<DerivativePosition> findByTradeDateAndAccountAndFutureType(Date tradeDate, DerivativeAccount account, Integer futureType);
 }

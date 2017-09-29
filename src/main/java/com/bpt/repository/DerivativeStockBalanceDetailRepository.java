@@ -17,5 +17,5 @@ public interface DerivativeStockBalanceDetailRepository extends CrudRepository<D
 	@Query("SELECT p FROM DerivativeStockBalanceDetail p where DATE_FORMAT(p.tradeDate, '%Y-%m-%d') = ?1 AND p.account = ?2 AND p.product = ?3")
 	public DerivativeStockBalanceDetail findByTradeDateAndAccountAndProduct(String tradeDate, DerivativeAccount account, DerivativeProduct product);
 	
-	public List<DerivativeStockBalanceDetail> findByTradeDateAndAccount(Date tradeDate,DerivativeAccount account);
+	public List<DerivativeStockBalanceDetail> findByTradeDateAndAccount(Date tradeDate, DerivativeAccount account);
 }

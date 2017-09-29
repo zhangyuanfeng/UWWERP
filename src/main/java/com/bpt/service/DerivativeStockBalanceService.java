@@ -34,10 +34,13 @@ public class DerivativeStockBalanceService {
 	private DerivativeStockSettleRepository derivativeStockSettleRepository;
 	@Autowired
 	private DerivativeTransactionRepository derivativeTransactionRepository;
-
 	
 	public DerivativeStockBalance findByLastTradeDateAndAccount(Integer account){
 		return derivativeStockBalanceRepository.findByLastTradeDateAndAccount(account);
+	}
+	
+	public DerivativeStockBalance findOneByTradeDateAndAccount(Date TradeDate, Integer account){
+		return derivativeStockBalanceRepository.findOneByTradeDateAndAccount(TradeDate, account);
 	}
 	
 	public DerivativeStockBalance findByTradeDateAndAccount(Date tradeDate, DerivativeAccount account){

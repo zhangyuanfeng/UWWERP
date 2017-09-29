@@ -1,5 +1,7 @@
 package com.bpt.ui.view.derivative.trust;
 
+import java.awt.Color;
+import java.awt.Font;
 import java.awt.image.BufferedImage;
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
@@ -8,31 +10,38 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.math.BigDecimal;
 import java.text.SimpleDateFormat;
-import java.util.ArrayList;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.regex.Pattern;
 
 import javax.imageio.ImageIO;
 
-import org.apache.poi.hssf.usermodel.HSSFWorkbook;
 import org.apache.poi.ss.usermodel.Cell;
+import org.apache.poi.ss.usermodel.ClientAnchor;
 import org.apache.poi.ss.usermodel.Drawing;
+import org.apache.poi.ss.usermodel.Picture;
 import org.apache.poi.ss.usermodel.Row;
 import org.apache.poi.ss.usermodel.Sheet;
 import org.apache.poi.ss.usermodel.Workbook;
-import org.apache.poi.xssf.streaming.SXSSFSheet;
-import org.apache.poi.xssf.streaming.SXSSFWorkbook;
-import org.apache.poi.xssf.usermodel.XSSFClientAnchor;
-import org.apache.poi.xssf.usermodel.XSSFDrawing;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 import org.jfree.chart.ChartFactory;
 import org.jfree.chart.ChartUtilities;
 import org.jfree.chart.JFreeChart;
+import org.jfree.chart.StandardChartTheme;
+import org.jfree.chart.axis.DateAxis;
+import org.jfree.chart.plot.CategoryPlot;
 import org.jfree.chart.plot.PlotOrientation;
+import org.jfree.chart.plot.XYPlot;
+import org.jfree.chart.renderer.category.BarRenderer3D;
+import org.jfree.chart.renderer.xy.XYLineAndShapeRenderer;
+import org.jfree.chart.title.TextTitle;
 import org.jfree.data.category.DefaultCategoryDataset;
+import org.jfree.data.time.Day;
+import org.jfree.data.time.TimeSeries;
+import org.jfree.data.time.TimeSeriesCollection;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -44,6 +53,7 @@ import com.bpt.entity.DerivativeAccount;
 import com.bpt.entity.DerivativeBalance;
 import com.bpt.entity.DerivativeFutureGroupBalance;
 import com.bpt.entity.DerivativePosition;
+import com.bpt.entity.DerivativeProduct;
 import com.bpt.entity.DerivativeStockBalance;
 import com.bpt.entity.DerivativeStockBalanceDetail;
 import com.bpt.entity.DerivativeTrust;
@@ -53,6 +63,7 @@ import com.bpt.service.CompanyService;
 import com.bpt.service.DerivativeBalanceService;
 import com.bpt.service.DerivativeFutureGroupBalanceService;
 import com.bpt.service.DerivativePositionService;
+import com.bpt.service.DerivativeProductService;
 import com.bpt.service.DerivativeStockBalanceDetailService;
 import com.bpt.service.DerivativeStockBalanceService;
 import com.bpt.service.DerivativeTrustDetailService;
@@ -76,6 +87,8 @@ public class DerivativeTrustReport implements StreamSource {
 	private DerivativeBalanceService derivativeBalanceService;
 	@Autowired
 	private DerivativePositionService derivativePositionService;
+	@Autowired
+	private DerivativeProductService derivativeProductService;
 	@Autowired
 	private DerivativeStockBalanceService derivativeStockBalanceService;
 	@Autowired
@@ -116,10 +129,13 @@ public class DerivativeTrustReport implements StreamSource {
 			rowNum = buildFuturePosTable(tradeDate, sheet, rowNum);
 			rowNum = buildStockPosTable(tradeDate, sheet, rowNum);
 			
-//			rowNum = leverageChart(workbook, sheet, rowNum);
-//			rowNum = unitPriceChart(workbook, sheet, rowNum);
-//			rowNum = profitChart(workbook, sheet, rowNum);
-//			rowNum = profitDetailChart(workbook, sheet, rowNum);
+			// 开始打水印
+	        Drawing drawing = sheet.createDrawingPatriarch();
+	        
+			rowNum = leverageChart(workbook, drawing, rowNum);
+			rowNum = unitPriceChart(workbook, drawing, rowNum);
+			rowNum = profitChart(workbook, drawing, rowNum);
+			rowNum = profitDetailChart(workbook, drawing, rowNum);
 			
 			workbook.write(buffer);
 		} catch (Exception e) {
@@ -141,11 +157,13 @@ public class DerivativeTrustReport implements StreamSource {
 		
 		DerivativeTrust trust = derivativeTrustService.findByDerivativeAccount(futureBalance.getAccount());
 		
-		DerivativeStockBalance stockBalance = derivativeStockBalanceService.findByLastTradeDateAndAccount(2);
+		DerivativeStockBalance stockBalance = derivativeStockBalanceService.findOneByTradeDateAndAccount(tradeDate, 2);
 		
-		DerivativeTrustDetail trustDetail = derivativeTrustDetailService.findLastTradeDateByTrust(trust.getId());
+		DerivativeTrustDetail trustDetail = 
+				derivativeTrustDetailService.findOneByTradeDateAndTrustAndTotalAmount(tradeDate, trust.getId());
 		
-		DerivativeTrustDetail leverageDetail = derivativeTrustDetailService.findLastTradeDateLeverageByTrust(trust.getId());
+		DerivativeTrustDetail leverageDetail = 
+				derivativeTrustDetailService.findOneByTradeDateAndTrustAndLeverage(tradeDate, trust.getId());
 
 		BigDecimal totalMagFee = derivativeTrustDetailService.findSumManageFeeByTrust(trust.getId());
 		BigDecimal totalTrustFee = derivativeTrustDetailService.findSumTrustFeeByTrust(trust.getId());
@@ -333,7 +351,8 @@ public class DerivativeTrustReport implements StreamSource {
 			Cell cell4 = row4.createCell(i);
 			Cell cell5 = row5.createCell(i);
 			
-			DerivativeFutureGroupBalance balance = derivativeFutureGroupBalanceService.findLastTradeDateByAccountAndFutureGroup(2, type.getId());
+			DerivativeFutureGroupBalance balance = 
+					derivativeFutureGroupBalanceService.findOneByTradeDateByAccountAndFutureGroup(tradeDate, 2, type.getId());
 			if(balance !=null){		
 				account = balance.getAccount();
 				
@@ -360,44 +379,26 @@ public class DerivativeTrustReport implements StreamSource {
 	}
 	
 	private int buildFuturePosTable(Date tradeDate, Sheet sheet, int rowNum) {
-		Map<Integer, List<Integer>> map = new HashMap<Integer, List<Integer>>();
-		
+		Map<Integer, Integer> lot = new HashMap<Integer, Integer>();
 		Map<Integer, Integer> title = new HashMap<Integer, Integer>();
 		
-		List<String> monthList = derivativePositionService.getMonthList();
-		SimpleDateFormat sdf = new SimpleDateFormat("yyyy年MM月");
-		
 		for(Item type : typeList) {
-			Map<String, Integer> tmp = new HashMap<>();
+			DerivativePosition elementData = 
+					derivativePositionService.findByTradeDateAndAccountAndFutureType(tradeDate, account, type.getId());
 			
-			List<DerivativePosition> list = derivativePositionService.findByAccountAndProductFutureGroup(account, type.getId());
-			for (DerivativePosition elementData : list) {
-				String date = elementData.getTradeDate() == null ? null : sdf.format(elementData.getTradeDate());
-				Integer qty = null;
-				if (elementData.getLot() != null && elementData.getLot().intValue() != 0 
-						&& elementData.getProduct() != null && elementData.getProduct().getLotVolume() != 0) {
-					qty = new BigDecimal(elementData.getLot()).multiply(new BigDecimal(elementData.getProduct().getLotVolume())).intValue();
-				}
-				
-				if (!tmp.containsKey(date) && date != null && qty != null)
-					tmp.put(date, qty);
-				
-				if (!title.containsKey(type.getId()) && qty != null) {
-					title.put(type.getId(), qty);
-				}
+			if (elementData == null)
+				continue;
+			
+			if (elementData.getLot() != null) {
+				lot.put(type.getId(), elementData.getLot());
 			}
 			
-			List<Integer> dataList = new ArrayList<>();
-			
-			for (String month : monthList) {
-				if (tmp.containsKey(month)) {
-					dataList.add(tmp.get(month));
-				} else {
-					dataList.add(null);
-				}
+			if (elementData.getLot() != null && elementData.getLot().intValue() != 0 
+					&& elementData.getProduct() != null && elementData.getProduct().getLotVolume() != 0) {
+				Integer qty = new BigDecimal(elementData.getLot()).multiply(new BigDecimal(elementData.getProduct().getLotVolume())).intValue();
+				
+				title.put(type.getId(), qty);
 			}
-			
-			map.put(type.getId(), dataList);
 		}
 		
 		Row headRow = sheet.createRow(rowNum);
@@ -416,28 +417,38 @@ public class DerivativeTrustReport implements StreamSource {
 			i ++;
 		}
 		
-		for (int j = 0; j < monthList.size(); j ++) {
-			Row row = sheet.createRow(j + rowNum);
+		int j = 0;
+		List<String> monthList = derivativePositionService.getMonthList(tradeDate);
+		for (; j < monthList.size(); j ++) {
+			Row row = sheet.createRow(rowNum + j);
 			Cell cell = row.createCell(0);
 			String txt = monthList.get(j);
 			cell.setCellValue(txt);
 			
 			i = 1;
 			for(Item type : typeList) {
-				cell = headRow.createCell(i);
-				List<Integer> tmp = map.get(type.getId());
-				Integer date = tmp.get(j);
+				txt = txt.replace("年", "").replace("月", "");
+				DerivativeProduct product = derivativeProductService.findByDateAndFutureGroup(txt.substring(2), type.getId());
 				
-				if (date == null) {
+				BigDecimal qty  = null;
+				if (lot.get(type.getId()) != null 
+						&& product != null && product.getLotVolume() != 0) {
+					qty = new BigDecimal(lot.get(type.getId())).multiply(new BigDecimal(product.getLotVolume()));
+				}
+				
+				cell = row.createCell(i);
+				if (qty == null) {
 					cell.setCellValue("-");
 				} else {
-					txt = date.toString();
+					txt = qty.toString();
 					cell.setCellValue(formatTxt(txt));
 				}
 				
 				i ++;
 			}
 		}
+		
+		rowNum += j;
 		
 		sheet.createRow(rowNum);
 		rowNum ++;
@@ -475,34 +486,41 @@ public class DerivativeTrustReport implements StreamSource {
 		headCell.setCellValue("交易市场");
 		
 		List<DerivativeStockBalanceDetail> list = derivativeStockBalanceDetailService.findByTradeDateAndAccount(tradeDate, account);
-		
 		for (DerivativeStockBalanceDetail detail : list) {
 			Row row = sheet.createRow(rowNum);
 			rowNum ++;
 			
 			Cell cell = row.createCell(0);
 			cell.setCellValue(detail.getProduct().getProductCode());
+			
 			cell = row.createCell(1);
 			cell.setCellValue(detail.getProduct().getProductName());
+			
 			cell = row.createCell(2);
 			String txt = detail.getLot().toString();
 			cell.setCellValue(formatTxt(txt));
+			
 			cell = row.createCell(3);
 			txt = detail.getProfitAmount().toString();
 			cell.setCellValue(formatTxt(txt));
+			
 			cell = row.createCell(4);
 			txt = detail.getProfitPercent().toString();
 			cell.setCellValue(formatTxt(txt));
+			
 			cell = row.createCell(5);
 			txt = detail.getMarketAmount().toString();
 			cell.setCellValue(formatTxt(txt));
+			
 			cell = row.createCell(6);
 			Company exchange = comanyService.findById(detail.getProduct().getExchangeId());
 			txt = exchange == null ? "" : exchange.getCompanyNameCn(); 
 			cell.setCellValue(txt);
+			
 			cell = row.createCell(7);
 			txt = detail.getCostPrice().toString();
 			cell.setCellValue(formatTxt(txt));
+			
 			cell = row.createCell(8);
 			txt = detail.getMarketPrice().toString();
 			cell.setCellValue(formatTxt(txt));
@@ -524,177 +542,179 @@ public class DerivativeTrustReport implements StreamSource {
 			return "(" + txt.substring(1) + ")";
 		}
 		
-		return "-";
+		return txt;
 	}
 	
-	private int leverageChart(Workbook workbook, Sheet sheet, int rowNum){
-		DefaultCategoryDataset dataset = new DefaultCategoryDataset();
+	@SuppressWarnings("deprecation")
+	private int leverageChart(Workbook workbook, Drawing drawing, int rowNum) {
+		SimpleDateFormat sdf = new java.text.SimpleDateFormat();
+		
+		TimeSeries timeSeries = new TimeSeries("杠杆率", Day.class);
 		
 		DerivativeTrust trust = derivativeTrustService.findById(1);
 		List<DerivativeTrustDetail> trustDetailList = derivativeTrustDetailService.findByDerivativeTrust(trust);
-        for(DerivativeTrustDetail trustDetail:trustDetailList){
-        	BigDecimal leverage = new BigDecimal(0);
-        	if (trustDetail.getLeverage() != null)
-        		leverage = trustDetail.getLeverage().setScale(3,BigDecimal.ROUND_HALF_UP);
-            dataset.addValue(leverage, "杠杆率", trustDetail.getTradeDate());  
-        }  
-        
-        JFreeChart chart = ChartFactory.createLineChart("杠杆率", //图表的主标题   
-        		"",		//X轴（种类轴）外的标题  
-                "Leverage rate",		//Y轴（值轴）外的标题   
-                dataset,	//数据的集合  
-                PlotOrientation.VERTICAL, //图形的显示形式（水平/垂直）  
-                true,	//是否生成子标题   
-                true,	//是否生成提示的工具  
-                false);  //是否在图像上生成URL路径  
-        
-        File file = new File("杠杆率" + System.currentTimeMillis() + ".png");//保存文件到web容器中  
-        
-        try {  
-        	ChartUtilities.saveChartAsPNG(file, chart, 600, 450);  
-        } catch (IOException e) {  
-            e.printStackTrace();  
-            logger.error(e.getMessage());  
-        }  
-        
-        // 显示图片
-        ByteArrayOutputStream byteArrayOut = new ByteArrayOutputStream(); 
-		try {
-			BufferedImage bufferImg = ImageIO.read(file);
-			ImageIO.write(bufferImg, "JPG", byteArrayOut); 
-		} catch (IOException e) {
-			e.printStackTrace();
-		} finally {
-			if (file.exists()) {
-				file.delete();
+		for (DerivativeTrustDetail trustDetail : trustDetailList) {
+			if (trustDetail.getTradeDate() == null)
+				continue;
+			
+			sdf.applyPattern("dd");
+			int dd = NumberUtils.parseInt(sdf.format(trustDetail.getTradeDate()));
+			sdf.applyPattern("MM");
+			int mm = NumberUtils.parseInt(sdf.format(trustDetail.getTradeDate()));
+			sdf.applyPattern("yyyy");
+			int yyyy = NumberUtils.parseInt(sdf.format(trustDetail.getTradeDate()));
+
+			if (trustDetail.getLeverage() != null) {
+				BigDecimal leverage = trustDetail.getLeverage().setScale(3, BigDecimal.ROUND_HALF_UP);
+				
+				timeSeries.addOrUpdate(new Day(dd, mm, yyyy), leverage);
 			}
 		}
-        
-		if (byteArrayOut.size() > 0) {
-			// 设置图片位置  
-	        XSSFClientAnchor anchor = new XSSFClientAnchor(0, 0, Short.MAX_VALUE, Integer.MAX_VALUE, 0, rowNum, 75, (rowNum + 34));   
-	        
-	        // 显示图片
-	        XSSFDrawing drawing = (XSSFDrawing) sheet.createDrawingPatriarch();  
-	        drawing.createPicture(anchor ,workbook.addPicture(byteArrayOut.toByteArray(), HSSFWorkbook.PICTURE_TYPE_PNG));
-		}
-          
-        return rowNum + 35;  
+		
+		TimeSeriesCollection dataset = new TimeSeriesCollection();
+		dataset.addSeries(timeSeries);
+		
+		return drawingChart("杠杆率", "Leverage rate", dataset, workbook, drawing, rowNum);
 	}
 	
-	private int unitPriceChart(Workbook workbook, Sheet sheet, int rowNum) {
-		DefaultCategoryDataset dataset = new DefaultCategoryDataset();
+	@SuppressWarnings("deprecation")
+	private int unitPriceChart(Workbook workbook, Drawing drawing, int rowNum) {
+		SimpleDateFormat sdf = new java.text.SimpleDateFormat();
+		
+		TimeSeries timeSeries = new TimeSeries("净值", Day.class); 
 		
 		DerivativeTrust trust = derivativeTrustService.findById(1);
 		List<DerivativeTrustDetail> trustDetailList = derivativeTrustDetailService.findByDerivativeTrust(trust);
         for(DerivativeTrustDetail trustDetail:trustDetailList){
-        	BigDecimal divide = new BigDecimal(0);
+        	if (trustDetail.getTradeDate() == null)
+				continue;
+        	
+        	sdf.applyPattern("dd");
+			int dd = NumberUtils.parseInt(sdf.format(trustDetail.getTradeDate()));
+			sdf.applyPattern("MM");
+			int mm = NumberUtils.parseInt(sdf.format(trustDetail.getTradeDate()));
+			sdf.applyPattern("yyyy");
+			int yyyy = NumberUtils.parseInt(sdf.format(trustDetail.getTradeDate()));
+			
         	if (trustDetail.getTrustTotalAmount() != null 
-        			&& trustDetail.getDerivativeTrust() != null && trustDetail.getDerivativeTrust().getIntitalQuantity() != null)
-        		divide = trustDetail.getTrustTotalAmount().divide(trustDetail.getDerivativeTrust().getIntitalQuantity(), 3, BigDecimal.ROUND_HALF_UP);
-            dataset.addValue(divide, "净值", trustDetail.getTradeDate());  
-        }  
+        			&& trustDetail.getDerivativeTrust() != null && trustDetail.getDerivativeTrust().getIntitalQuantity() != null) {
+        		BigDecimal divide = trustDetail.getTrustTotalAmount().divide(trustDetail.getDerivativeTrust().getIntitalQuantity(), 3, BigDecimal.ROUND_HALF_UP);
+            	
+            	timeSeries.addOrUpdate(new Day(dd, mm, yyyy), divide);  
+        	}
+        }
         
-        JFreeChart chart = ChartFactory.createLineChart("净值", //图表的主标题   
-        		"",		//X轴（种类轴）外的标题  
-                "Unit Price",		//Y轴（值轴）外的标题   
-                dataset,	//数据的集合  
-                PlotOrientation.VERTICAL, //图形的显示形式（水平/垂直）  
-                true,	//是否生成子标题   
-                true,	//是否生成提示的工具  
-                false);  //是否在图像上生成URL路径  
-        
-        File file = new File("净值" + System.currentTimeMillis() + ".png");//保存文件到web容器中  
-        
-        try {  
-        	ChartUtilities.saveChartAsPNG(file, chart, 600, 450);  
-        } catch (IOException e) {  
-            e.printStackTrace();  
-            logger.error(e.getMessage());  
-        }  
-          
-        // 显示图片
-        ByteArrayOutputStream byteArrayOut = new ByteArrayOutputStream(); 
-		try {
-			BufferedImage bufferImg = ImageIO.read(file);
-			ImageIO.write(bufferImg, "JPG", byteArrayOut); 
-		} catch (IOException e) {
-			e.printStackTrace();
-		} finally {
-			if (file.exists()) {
-				file.delete();
-			}
-		}
-        
-		if (byteArrayOut.size() > 0) {
-			// 设置图片位置  
-	        XSSFClientAnchor anchor = new XSSFClientAnchor(0, 0, Short.MAX_VALUE, Integer.MAX_VALUE, 0, rowNum, 75, (rowNum + 34));   
-	        
-	        // 显示图片
-	        XSSFDrawing drawing = (XSSFDrawing) sheet.createDrawingPatriarch();  
-	        drawing.createPicture(anchor ,workbook.addPicture(byteArrayOut.toByteArray(), HSSFWorkbook.PICTURE_TYPE_PNG));
-		}
-          
-        return rowNum + 35;
+        TimeSeriesCollection dataset = new TimeSeriesCollection();
+		dataset.addSeries(timeSeries);
+		
+		return drawingChart("净值", "Unit Price", dataset, workbook, drawing, rowNum);
 	}
 
-	private int profitChart(Workbook workbook, Sheet sheet, int rowNum) {
-		DefaultCategoryDataset dataset = new DefaultCategoryDataset();
+	@SuppressWarnings("deprecation")
+	private int profitChart(Workbook workbook, Drawing drawing, int rowNum) {
+		SimpleDateFormat sdf = new java.text.SimpleDateFormat();
+		
+		TimeSeries timeSeries = new TimeSeries("净利润(YTD)", Day.class); 
 		
 		DerivativeTrust trust = derivativeTrustService.findById(1);
 		List<DerivativeTrustDetail> trustDetailList = derivativeTrustDetailService.findByDerivativeTrust(trust);
         for(DerivativeTrustDetail trustDetail:trustDetailList) {
-        	BigDecimal subtract = new BigDecimal(0);
+        	if (trustDetail.getTradeDate() == null)
+				continue;
+        	
+        	sdf.applyPattern("dd");
+			int dd = NumberUtils.parseInt(sdf.format(trustDetail.getTradeDate()));
+			sdf.applyPattern("MM");
+			int mm = NumberUtils.parseInt(sdf.format(trustDetail.getTradeDate()));
+			sdf.applyPattern("yyyy");
+			int yyyy = NumberUtils.parseInt(sdf.format(trustDetail.getTradeDate()));
+			
         	if (trustDetail.getTrustTotalAmount() != null 
-        			&& trustDetail.getDerivativeTrust()!= null && trustDetail.getDerivativeTrust().getInitialAmount() != null)
-        		subtract = trustDetail.getTrustTotalAmount().subtract(trustDetail.getDerivativeTrust().getInitialAmount()).divide(new BigDecimal("10000"), 4, BigDecimal.ROUND_HALF_UP);
-            dataset.addValue(subtract, "净利润(YTD)", trustDetail.getTradeDate());  
-        }  
+        			&& trustDetail.getDerivativeTrust()!= null && trustDetail.getDerivativeTrust().getInitialAmount() != null) {
+        		BigDecimal subtract = trustDetail.getTrustTotalAmount().subtract(trustDetail.getDerivativeTrust().getInitialAmount()).divide(new BigDecimal("10000"), 4, BigDecimal.ROUND_HALF_UP);
+            	
+            	timeSeries.addOrUpdate(new Day(dd, mm, yyyy), subtract);
+        	}
+        }
         
-        JFreeChart chart = ChartFactory.createLineChart("净利润(YTD)", //图表的主标题   
-        		"",		//X轴（种类轴）外的标题  
-                "万元",		//Y轴（值轴）外的标题   
-                dataset,	//数据的集合  
-                PlotOrientation.VERTICAL, //图形的显示形式（水平/垂直）  
-                true,	//是否生成子标题   
-                true,	//是否生成提示的工具  
-                false);  //是否在图像上生成URL路径  
+        TimeSeriesCollection dataset = new TimeSeriesCollection();
+		dataset.addSeries(timeSeries);
+		
+		return drawingChart("净利润(YTD)", "万元", dataset, workbook, drawing, rowNum);
+	}
+	
+	private int drawingChart(String title, String valueAxisLabel, TimeSeriesCollection dataset, 
+			Workbook workbook, Drawing drawing, int rowNum) {
+		// 增加汉字支持  
+        StandardChartTheme standardChartTheme = new StandardChartTheme("CN");	//创建主题样式            
+        standardChartTheme.setExtraLargeFont(new Font("宋体",Font.BOLD,20));		//设置标题字体        
+        standardChartTheme.setRegularFont(new Font("SimSun",Font.PLAIN,15));    //设置图例的字体      
+        standardChartTheme.setLargeFont(new Font("SimSun",Font.PLAIN,15));      //设置轴向的字体    
+        ChartFactory.setChartTheme(standardChartTheme); 						//应用主题样式 
+
+		JFreeChart chart = 
+				ChartFactory.createTimeSeriesChart(title, "", valueAxisLabel, dataset, true, false, false);
+
+		// 设置主标题
+		chart.setTitle(new TextTitle(title, new Font("宋体", Font.ITALIC, 15)));
+		chart.setAntiAlias(true);
+		//解决图表底部中文乱码问题  
+		chart.getLegend().setItemFont(new Font("宋体", Font.PLAIN, 12));  
+		
+		// 改变图表的背景颜色  
+		chart.setBackgroundPaint(Color.white);  
+		
+		// 生成图形
+		XYPlot plot = (XYPlot) chart.getPlot();
+		
+		DateAxis axis = (DateAxis) plot.getDomainAxis();
+        axis.setDateFormatOverride(new SimpleDateFormat("MMM yyyy", Locale.ENGLISH)); 
+
+        plot.setBackgroundPaint(Color.WHITE);			// 设置绘图区背景色
+        plot.setRangeGridlinePaint(Color.WHITE);		// 设置水平方向背景线颜色
+        plot.setRangeGridlinesVisible(true);			// 设置是否显示水平方向背景线,默认值为true
+        plot.setDomainGridlinePaint(Color.WHITE);		// 设置垂直方向背景线颜色
+        plot.setDomainGridlinesVisible(true);			// 设置是否显示垂直方向背景线,默认值为false
+        plot.setRangeGridlinesVisible(true);			// y轴  //数据轴网格是否可见
+        plot.setRangeGridlinePaint(Color.LIGHT_GRAY);	// 设置网格横线颜色
         
-        File file = new File("净利润(YTD)" + System.currentTimeMillis() + ".png");//保存文件到web容器中  
-        
-        try {  
-        	ChartUtilities.saveChartAsPNG(file, chart, 600, 450);  
-        } catch (IOException e) {  
-            e.printStackTrace();  
-            logger.error(e.getMessage());  
-        }  
-          
-        // 显示图片
-        ByteArrayOutputStream byteArrayOut = new ByteArrayOutputStream(); 
+        // 数据渲染部分 主要是对折线做操作
+        XYLineAndShapeRenderer renderer = (XYLineAndShapeRenderer ) plot.getRenderer();
+        renderer.setSeriesPaint(0, Color.BLUE);    //设置折线的颜色
+
+		File file = new File(title + System.currentTimeMillis() + ".png");// 保存文件到web容器中
+
+		try {
+			ChartUtilities.saveChartAsPNG(file, chart, 600, 450);
+		} catch (IOException e) {
+			e.printStackTrace();
+			logger.error(e.getMessage());
+		}
+
+		// 显示图片
+		ByteArrayOutputStream byteArrayOut = new ByteArrayOutputStream();
 		try {
 			BufferedImage bufferImg = ImageIO.read(file);
-			ImageIO.write(bufferImg, "JPG", byteArrayOut); 
+			ImageIO.write(bufferImg, "png", byteArrayOut);
 		} catch (IOException e) {
 			e.printStackTrace();
 		} finally {
-			if (file.exists()) {
-				file.delete();
-			}
+			 if (file.exists()) {
+			 file.delete();
+			 }
 		}
-        
+
 		if (byteArrayOut.size() > 0) {
-			// 设置图片位置  
-	        XSSFClientAnchor anchor = new XSSFClientAnchor(0, 0, Short.MAX_VALUE, Integer.MAX_VALUE, 0, rowNum, 75, (rowNum + 34));   
-	        
-	        // 显示图片
-	        XSSFDrawing drawing = (XSSFDrawing) sheet.createDrawingPatriarch();  
-	        drawing.createPicture(anchor ,workbook.addPicture(byteArrayOut.toByteArray(), HSSFWorkbook.PICTURE_TYPE_PNG));
+			ClientAnchor anchor = drawing.createAnchor(0, 0, Short.MAX_VALUE, Integer.MAX_VALUE, 0, rowNum, 9, (rowNum + 25));
+            
+            Picture pic = drawing.createPicture(anchor, workbook.addPicture(byteArrayOut.toByteArray(), Workbook.PICTURE_TYPE_PNG));
+            pic.resize();
 		}
-          
-        return rowNum + 35;
+
+		return rowNum + 25 + 1;
 	}
 	
-	private int profitDetailChart(Workbook workbook, Sheet sheet, int rowNum) {
+	private int profitDetailChart(Workbook workbook, Drawing drawing, int rowNum) {
 		DefaultCategoryDataset dataset = new DefaultCategoryDataset();
 		
 		DerivativeTrust trust = derivativeTrustService.findById(1);
@@ -720,14 +740,28 @@ public class DerivativeTrustReport implements StreamSource {
 	    	divide = trustDetail.getGcAmount().divide(new BigDecimal("10000"),2,BigDecimal.ROUND_HALF_UP);
 	    dataset.addValue(divide, "损益结构", "逆回购");
         
-        JFreeChart chart = ChartFactory.createBarChart("损益结构", //图表的主标题   
-        		trust.getTrustName(),		//X轴（种类轴）外的标题  
-                "万元",		//Y轴（值轴）外的标题   
-                dataset,	//数据的集合  
-                PlotOrientation.VERTICAL, //图形的显示形式（水平/垂直）  
-                true,	//是否生成子标题   
-                true,	//是否生成提示的工具  
-                false);  //是否在图像上生成URL路径  
+        JFreeChart chart = ChartFactory.createBarChart("损益结构", trust.getTrustName(), "万元", dataset, PlotOrientation.VERTICAL, true, false, false);
+        
+	     // 设置主标题
+		chart.setTitle(new TextTitle("损益结构", new Font("宋体", Font.ITALIC, 15)));
+		chart.setAntiAlias(true);
+		
+		// 改变图表的背景颜色  
+		chart.setBackgroundPaint(Color.white);
+		
+		//解决图表底部中文乱码问题  
+		chart.getLegend().setItemFont(new Font("宋体", Font.PLAIN, 12));
+		
+		CategoryPlot categoryplot = (CategoryPlot) chart.getPlot();
+		categoryplot.setRangeGridlinesVisible(true);			// 设置横虚线可见
+		categoryplot.setRangeGridlinePaint(Color.LIGHT_GRAY);	// 虚线色彩
+		
+		BarRenderer3D renderer = new BarRenderer3D();
+		renderer.setBaseOutlinePaint(Color.BLUE);				// 设置柱的边框颜色
+		renderer.setSeriesPaint(0, Color.BLUE);					// 设置柱的颜色
+		
+		categoryplot.setRenderer(renderer);
+		categoryplot.setForegroundAlpha(0.7f);					// 设置柱的透明度 
         
         File file = new File("损益结构" + System.currentTimeMillis() + ".png");//保存文件到web容器中  
         
@@ -742,7 +776,7 @@ public class DerivativeTrustReport implements StreamSource {
         ByteArrayOutputStream byteArrayOut = new ByteArrayOutputStream(); 
 		try {
 			BufferedImage bufferImg = ImageIO.read(file);
-			ImageIO.write(bufferImg, "JPG", byteArrayOut); 
+			ImageIO.write(bufferImg, "png", byteArrayOut); 
 		} catch (IOException e) {
 			e.printStackTrace();
 		} finally {
@@ -752,14 +786,12 @@ public class DerivativeTrustReport implements StreamSource {
 		}
         
 		if (byteArrayOut.size() > 0) {
-			// 设置图片位置  
-	        XSSFClientAnchor anchor = new XSSFClientAnchor(0, 0, Short.MAX_VALUE, Integer.MAX_VALUE, 0, rowNum, 75, (rowNum + 34));   
-	        
-	        // 显示图片
-	        XSSFDrawing drawing = (XSSFDrawing) sheet.createDrawingPatriarch();  
-	        drawing.createPicture(anchor ,workbook.addPicture(byteArrayOut.toByteArray(), HSSFWorkbook.PICTURE_TYPE_PNG));
+			ClientAnchor anchor = drawing.createAnchor(0, 0, Short.MAX_VALUE, Integer.MAX_VALUE, 0, rowNum, 9, (rowNum + 25));
+            
+            Picture pic = drawing.createPicture(anchor, workbook.addPicture(byteArrayOut.toByteArray(), Workbook.PICTURE_TYPE_PNG));
+            pic.resize();
 		}
           
-        return rowNum + 35;
+		return rowNum + 25 + 1;
 	}
 }
