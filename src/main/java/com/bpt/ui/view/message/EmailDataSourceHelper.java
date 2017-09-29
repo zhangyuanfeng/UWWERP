@@ -293,7 +293,7 @@ public class EmailDataSourceHelper {
 				}
 				content.add(vesselDate.toString());
 				// 船只动态
-				content.add(getVesselMoveInfo(resource));
+				content.add("9.船只动态：" + getVesselMoveInfo(resource));
 
 				// 卸货条款
 				String dem = resource.getDemurrageRate() == null ? "" : "dem=" + resource.getDemurrageRate() + "; ";
@@ -446,7 +446,8 @@ public class EmailDataSourceHelper {
 				for (ResourceComponent resourceComponent : resourceComponents) {
 					loadValueBuffer.append(resourceComponent.getPriceComponent().getComponentName());
 					loadValueBuffer.append(": ");
-					loadValueBuffer.append(resourceComponent.getValue().toString());
+					if(resourceComponent.getValue()!=null)
+						loadValueBuffer.append(resourceComponent.getValue().toString());
 					loadValueBuffer.append("; ");
 				}
 				content.add("4.装港数值：" + loadValueBuffer.toString());
@@ -490,7 +491,7 @@ public class EmailDataSourceHelper {
 				content.add(vesselDate.toString());
 
 				// 船只动态
-				content.add(getVesselMoveInfo(resource));
+				content.add("8.船只动态：" + getVesselMoveInfo(resource));
 
 				return content;
 			}
@@ -601,7 +602,7 @@ public class EmailDataSourceHelper {
 				content.add(vesselDate.toString());
 
 				// 船只动态
-				content.add(getVesselMoveInfo(resource));
+				content.add("8.船只动态：" + getVesselMoveInfo(resource));
 
 				return content;
 			}
@@ -633,10 +634,10 @@ public class EmailDataSourceHelper {
 				// 船名
 				buffer.append(vessel);
 				// 商品
-				buffer.append("	");
+				buffer.append("		");
 				buffer.append(resource.getCommodity().getName());
 				// 数量
-				buffer.append("	");
+				buffer.append("		");
 				buffer.append(FormatUtil.formatBigDecimal(resource.getQuantity()));
 				// 单位
 				buffer.append(resource.getUint().getName());
@@ -667,7 +668,7 @@ public class EmailDataSourceHelper {
 				content.add("2.卸港：" + disportBuffer);
 				content.add("3.代理：" + agentBuffer);
 				// 船只动态
-				content.add(getVesselMoveInfo(resource));
+				content.add("4.船只动态：" + getVesselMoveInfo(resource));
 				return content;
 			}
 
@@ -687,17 +688,104 @@ public class EmailDataSourceHelper {
 
 	private String getVesselMoveInfo(Contractresource resource) {
 		StringBuffer mvBuffer = new StringBuffer();
-		mvBuffer.append("9.船只动态：");
-
 		List<ContractShipmentEvent> moventEvents = contractShipmentEventService.findByContractresourceAndEventId(
 				resource.getCounterpartyResource() == null ? resource : resource.getCounterpartyResource(),
 				ItemEnum.getInstance().CONTRACT_EVENT_MOVEMENT.getItem());
 		if (moventEvents.size() != 0) {
 			ContractShipmentEvent moventEvent = moventEvents.get(0);
-			mvBuffer.append(moventEvent.getSubeventType().getName());
-			mvBuffer.append(", ");
-			mvBuffer.append(dateFormat.format(moventEvent.getEventTime()));
+			if(moventEvent.getSubeventType()!=null){
+				mvBuffer.append(moventEvent.getSubeventType().getName());
+				mvBuffer.append(", ");
+				mvBuffer.append(dateFormat.format(moventEvent.getEventTime()));
+			}
 		}
 		return mvBuffer.toString();
+	}
+
+	public EmailDataSource buildInsuranceEmailDataSource(ContractShipmentEvent event) {
+		Contractresource resource = event.getContractresource();
+		String vessel = event.getVessel() == null ? "" : event.getVessel().getName();
+		EmailDataSource email = new EmailDataSource() {
+
+			@Override
+			public String getSubjetct() {
+				StringBuffer buffer = new StringBuffer();
+				// 公司
+				buffer.append("PSU");
+				// 船名
+				buffer.append(" 	");
+				buffer.append(vessel);
+				// 商品
+				buffer.append("		");
+				buffer.append(resource.getCommodity().getName());
+				// 数量
+				buffer.append("		");
+				buffer.append(FormatUtil.formatBigDecimal(resource.getQuantity()));
+				// 单位
+				buffer.append(resource.getUint().getName());
+				// 资源号
+				buffer.append("		");
+				buffer.append(resource.getResourceRef());
+				return buffer.toString();
+			}
+
+			@Override
+			public List<String> getContent() {
+				List<String> content = new ArrayList<>();
+				// 船舶名称
+				content.add("1.船舶名称：" + vessel);
+				// 货物名称
+				content.add("2.货物名称：" + resource.getCommodity().getName() + " " + resource.getCommodity().getCnName());
+				// 货物重量
+				StringBuffer weight = new StringBuffer();
+				weight.append("3.货物重量：");
+				weight.append(FormatUtil.formatBigDecimal(resource.getQuantity()));
+				weight.append(resource.getUint().getName());
+				weight.append("(");
+				// 如果相等
+				if (resource.getToleranceMinus().compareTo(resource.getTolerancePlus()) == 0) {
+					weight.append("+/-");
+					weight.append(resource.getTolerancePlus().toString());
+				} else {
+					weight.append("+");
+					weight.append(resource.getTolerancePlus().toString());
+					weight.append("%/-");
+					weight.append(resource.getToleranceMinus().toString());
+				}
+
+				weight.append("%)");
+				content.add(weight.toString());
+				// 装货港口
+				StringBuffer loadPort = new StringBuffer("4.装货港口：");
+				if (resource.getLoadPort() != null) {
+					loadPort.append(resource.getLoadPort().getName());
+				}
+				content.add(loadPort.toString());
+				// 卸货港口
+				StringBuffer unloadPort = new StringBuffer("5.卸货港口：");
+				if (resource.getDischargingPort() != null) {
+					unloadPort.append(resource.getDischargingPort().getName());
+				}
+				content.add(unloadPort.toString());
+				//
+				content.add("6.船只动态：" + getVesselMoveInfo(resource));
+
+				// 预保金额
+				StringBuffer insuredAmountBuffer = new StringBuffer();
+				insuredAmountBuffer.append("7.预保金额： USD ");
+				insuredAmountBuffer.append(FormatUtil.formatBigDecimal(event.getInsuredAmount()));
+				insuredAmountBuffer.append("(+");
+				if (event.getDemurrageRate() != null) {
+					insuredAmountBuffer.append(event.getDemurrageRate().toString());
+				} else {
+					insuredAmountBuffer.append("0");
+				}
+				insuredAmountBuffer.append("%)");
+				content.add(insuredAmountBuffer.toString());
+				return content;
+			}
+		};
+			
+		return email;
 	}
 }

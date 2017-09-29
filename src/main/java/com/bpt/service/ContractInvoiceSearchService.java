@@ -37,7 +37,8 @@ public class ContractInvoiceSearchService {
 			ContractInvoice invoice = contractInvoiceRepository.findById(id);
 			
 			if (invoice != null &&(invoice.getInvoiceStatusId().getId()==ItemConstants.ITEM_INVOICE_APPROVED || 
-					invoice.getInvoiceStatusId().getId()==ItemConstants.ITEM_INVOICE_COMPLETED)){
+					invoice.getInvoiceStatusId().getId()==ItemConstants.ITEM_INVOICE_COMPLETED||
+					invoice.getInvoiceStatusId().getId()==ItemConstants.ITEM_INVOICE_Customer_Confirmed)){
 				list.add(invoice);
 			}
 		}

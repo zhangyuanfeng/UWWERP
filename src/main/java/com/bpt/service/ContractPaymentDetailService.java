@@ -114,19 +114,7 @@ public class ContractPaymentDetailService {
 	}
 
 	public BigDecimal findSettleAmountByContract(Contract contract) {
-		List<Item> paymentTerms = new ArrayList<>();
-
-		Item paymentTerm = new Item();
-		paymentTerms.add(paymentTerm);
-		paymentTerm.setId(ItemConstants.ITEM_PAYMENT_TERM_TR);
-		paymentTerm = new Item();
-		paymentTerms.add(paymentTerm);
-		paymentTerm.setId(ItemConstants.ITEM_PAYMENT_TERM_TT);
-
-		Item status = new Item();
-		status.setId(ItemConstants.ITEM_PAYMENT_COMPLETED);
-
-		return contractPaymentDetailRepository.findSettleAmountByContract(contract,status);
+		return contractPaymentDetailRepository.findSettleAmountByContract(contract.getId());
 	}
 
 	public String findResourceRefByPayment(ContractPayment payment) {

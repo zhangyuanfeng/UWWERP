@@ -1,6 +1,7 @@
 package com.bpt.ui.view.report.LCforcast;
 
 import java.math.BigDecimal;
+import java.util.Date;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -93,6 +94,8 @@ public class ExportLCForecastView extends CustomComponent implements BaseView {
 		tabsMap.put("contractRef", String.class.getName());
 		tabsMap.put("resourceRef", String.class.getName());
 		tabsMap.put("counterParty", String.class.getName());
+		tabsMap.put("qp_start_time", Date.class.getName());
+		tabsMap.put("qp_end_time", Date.class.getName());
 		tabsMap.put("provisionalUnitPrice", BigDecimal.class.getName());
 		tabsMap.put("provisonalTotalAmount", BigDecimal.class.getName());
 		tabsMap.put("finalUnitPrice", BigDecimal.class.getName());

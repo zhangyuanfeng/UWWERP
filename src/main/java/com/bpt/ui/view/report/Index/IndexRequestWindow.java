@@ -56,6 +56,8 @@ public class IndexRequestWindow extends Window {
 		indexReportRespond = panel.getIndexReportRespond();
 		
 		indexDescValue.setValue(indexReportRespond.getIndexDesc());
+		startValue.setValue(indexReportRespond.getStartDate());
+		endValue.setValue(indexReportRespond.getEndDate());
 	}
 
 	private void initEvent() {

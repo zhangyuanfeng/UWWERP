@@ -329,7 +329,7 @@ public class InvoiceSearch extends CustomComponent {
 		table.setColumnHeader("invoiceRef", StringConstants.INVOICE_REF);
 		table.setColumnHeader("invoicePartyCode", StringConstants.INVOICE_TO);
 		table.setColumnHeader("typeName", StringConstants.Invoice_Type);
-		table.setColumnHeader("counterPartyCode", StringConstants.COUNTER_PARTY);
+		table.setColumnHeader("counterPartyCode", StringConstants.CONTRACT_COUNTERPARTY);
 		table.setColumnHeader("paymentRole", StringConstants.Payment_Role);
 		table.setColumnHeader("contractRef", StringConstants.CONTRACT_REF);
 		table.setColumnHeader("resourceRef", StringConstants.RESOURCE_REF);

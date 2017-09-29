@@ -16,6 +16,7 @@ public class ItemEnum {
 
 	// Email Receiver
 	public Content EMAIL_RECEIVER_DEFAULT_RECEIVER = new Content("Default Receiver", "Email Receiver");
+	public Content EMAIL_RECEIVER_INSURANCE_RECEIVER = new Content("Insurance Receiver", "Email Receiver");
     // naming convention <item name>_<group name>
     // Commodity COST TYPE
     public Content COST_TYPE_OTHERS = new Content("Others Cost", "Commodity Cost Type");

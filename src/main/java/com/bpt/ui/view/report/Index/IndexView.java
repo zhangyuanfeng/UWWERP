@@ -2,9 +2,11 @@ package com.bpt.ui.view.report.Index;
 
 import java.math.BigDecimal;
 import java.util.Date;
+import java.util.GregorianCalendar;
 import java.util.HashMap;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
+import java.util.Calendar;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -99,7 +101,14 @@ public class IndexView extends CustomComponent implements BaseView {
 	public void OperationView() {
 
 		indexReportRespond = new IndexReportRespond();
-
+		GregorianCalendar gcLast = (GregorianCalendar) Calendar.getInstance();
+		gcLast.setTime(new Date());
+		gcLast.add(Calendar.MONTH, 0);
+		gcLast.set(Calendar.DAY_OF_MONTH, 1);
+		indexReportRespond.setStartDate(gcLast.getTime());
+		gcLast.add(Calendar.MONTH, 1);
+		gcLast.add(Calendar.DATE, -1);
+		indexReportRespond.setEndDate(gcLast.getTime());
 		createUI();
 	}
 

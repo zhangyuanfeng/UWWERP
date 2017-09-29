@@ -155,7 +155,7 @@ public class SendEmailWindow extends Window {
 			sendEmail();
 		});
 
-		cancleBtn = new ConfirmButton(StringConstants.CANCLE);
+		cancleBtn = new ConfirmButton(StringConstants.Cancel);
 		cancleBtn.setInfo("Do you want to cancle this operation?");
 		cancleBtn.setWidth(width);
 		mainLayout.addComponent(cancleBtn);
@@ -261,6 +261,10 @@ public class SendEmailWindow extends Window {
 		attachmentTable.setVisibleColumns("fileName", "action");
 		attachmentTable.setPageLength(2);
 	}
+	
+	public void setAddress(String address){
+		emailAddresses.setValue(address);
+	}
 
 	private void sendEmail() {
 		sendBtn.setEnabled(false);
@@ -313,6 +317,7 @@ public class SendEmailWindow extends Window {
 			NotificationUtil.success("Lucky, Send success!");
 			close();
 		} catch (Exception e) {
+			e.printStackTrace();
 			NotificationUtil.error("Unlucky, Send Failed!");
 			sendBtn.setEnabled(true);
 		}
