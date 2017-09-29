@@ -10,10 +10,8 @@ import org.springframework.context.ApplicationContext;
 import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
 import org.tepi.filtertable.paged.PagedFilterControlConfig;
-import com.bpt.entity.ContractEventFile;
 import com.bpt.entity.ContractPayment;
 import com.bpt.entity.Item;
-import com.bpt.service.ContractEventFileService;
 import com.bpt.service.ContractPaymentService;
 import com.bpt.service.ItemService;
 import com.bpt.service.PaymentSearchService;
@@ -28,7 +26,6 @@ import com.bpt.ui.view.physical.Contract.log.LogWindow;
 import com.bpt.ui.view.report.export.TableExport;
 import com.bpt.util.NotificationUtil;
 import com.constant.ItemConstants;
-import com.constant.ItemEnum;
 import com.constant.StringConstants;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.data.util.IndexedContainer;
@@ -64,8 +61,6 @@ public class PaymentSearch extends CustomComponent {
 	@Autowired
 	private ContractPaymentService contractPaymentService;
 	@Autowired
-	private ContractEventFileService contractEventFileService;
-	@Autowired
 	private ItemService itemService;
 	@Autowired
 	private HistoryService historyService;
@@ -92,19 +87,7 @@ public class PaymentSearch extends CustomComponent {
 	public void updateData() {
 		container.removeAllItems();
 		List<PaymentResponse> paymentResponses = tableSearchService.findPaymentBySql(paymentRequest);
-		for (PaymentResponse response : paymentResponses) {			
-			// 处理MT
-			ContractPayment contractPayment = contractPaymentService.findById(response.getPaymentId());
-			// 附件类型
-			Item itemType= ItemEnum.getInstance().CONTRACTEVENTFILE_TYPE_MT.getItem();
-			List<ContractEventFile> contractEventFileList = contractEventFileService.
-					findByEventLinkTypeAndEventLinkIdAndAttachmentType("Payment", contractPayment.getId(),itemType);
-			if(contractEventFileList.size()>0){
-				response.setMT("Y");
-			}
-		}
 		container.addAll(paymentResponses);
-
 	}
 
 	public void pageSort() {

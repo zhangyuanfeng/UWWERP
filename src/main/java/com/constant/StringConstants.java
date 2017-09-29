@@ -1602,6 +1602,7 @@ public class StringConstants {
 	public static final String CONFIRM_TERMINATE = "Do You Want to Terminate this Contract?";
 	public static final String CONFIRM_HEDGE = "Do You Want to Hedge this Contract?";
 	public static final String UPLOAD_SUCCESS = "File upload successful !";
+	public static final String UPLOAD_ERR = "Please select a file first !";
 
 	// long term contract
 	public static final String Amend_Post = "Amend Post";
