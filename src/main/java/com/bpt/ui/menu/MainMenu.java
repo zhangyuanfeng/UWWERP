@@ -3,13 +3,11 @@ package com.bpt.ui.menu;
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.InputStream;
-
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 import org.springframework.context.annotation.Scope;
-
 import com.bpt.configuration.FtpConfiguration;
 import com.bpt.entity.User;
 import com.bpt.service.ContractService;
@@ -42,7 +40,6 @@ import com.vaadin.ui.Label;
 import com.vaadin.ui.UI;
 import com.vaadin.ui.VerticalLayout;
 import com.vaadin.ui.AbstractSelect.ItemCaptionMode;
-import com.vaadin.ui.Alignment;
 import com.vaadin.ui.Window.CloseEvent;
 import com.vaadin.ui.Window.CloseListener;
 import com.vaadin.ui.themes.ValoTheme;
@@ -191,8 +188,9 @@ public final class MainMenu extends CustomComponent {
 		menuContent.addComponent(buildUserMenu());
 
 		// 资源搜索框
-		menuContent.addComponent(buildresourceComboBox());
-
+		ComboBox cb = buildresourceComboBox();
+		menuContent.addComponent(cb);
+		
 		// 系统菜单
 		Component menus = buildMenuItems();
 		menuContent.addComponent(menus);
@@ -206,15 +204,11 @@ public final class MainMenu extends CustomComponent {
 		return menuContent;
 	}
 
-	private VerticalLayout buildresourceComboBox() {
-		VerticalLayout resourceLayout = new VerticalLayout();
-		resourceLayout.setMargin(true);
-
+	private ComboBox buildresourceComboBox() {
 		BeanItemContainer<ResourceMapper> container = new BeanItemContainer<>(ResourceMapper.class);
 
 		ComboBox comboBox = new ComboBox();
-		resourceLayout.addComponent(comboBox);
-		resourceLayout.setComponentAlignment(comboBox, Alignment.MIDDLE_CENTER);
+		comboBox.setWidth("100%");
 		comboBox.addStyleName("erp-form-control");
 		comboBox.setInputPrompt("ResourceRef");
 		comboBox.setContainerDataSource(container);
@@ -245,7 +239,7 @@ public final class MainMenu extends CustomComponent {
 			view.initData(contractService.findById(resourceMapper.getContractId()));
 		});
 
-		return resourceLayout;
+		return comboBox;
 	}
 
 	/**
