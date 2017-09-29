@@ -84,16 +84,16 @@ public class PaymentView extends ExtendedBaseView implements PaymentRefresh {
 
 	@Override
 	public void enter(ViewChangeEvent event) {
-		initData();
-	}
-
-	@Override
-	public void refresh() {
 		if(isAccessible()){
 			refresh();
 		}else{
 			setCompositionRoot(new Label("You have no access to this view."));
 		}
+	}
+
+	@Override
+	public void refresh() {
+		initData();
 	}
 
 	@Override

@@ -914,6 +914,10 @@ public class AddInvoiceWindow extends Window {
 			contract.setTraderId(getCurrentUser());
 			contract.setOperationUserId(getCurrentUser());
 			
+			contract.setCounterpartyId(counterparty);
+			contract.setInvoiceCounterpartyId(counterparty);
+			contract.setShipCounterpartyId(counterparty);
+			
 			contract.setCreateBy(getCurrentUser());
 			contract.setCreateTime(new Date());
 			contract.setUpdateBy(getCurrentUser());

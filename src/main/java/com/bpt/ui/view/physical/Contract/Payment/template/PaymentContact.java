@@ -267,9 +267,11 @@ public class PaymentContact {
         	
         	Contract contract = contractresource.getContract();
         	if (contract.getRoleId().getId().intValue() == ItemEnum.getInstance().CONTRACT_ROLE_SELLER.getId()) {
-        		if (!refSet.contains(contractresource.getCounterpartyResource().getResourceRef())) {
-        			refSet.add(contractresource.getCounterpartyResource().getResourceRef());
-        			resourceRef.append(contractresource.getCounterpartyResource().getResourceRef()).append("/");
+        		if(contractresource.getCounterpartyResource()!=null){
+	        		if (!refSet.contains(contractresource.getCounterpartyResource().getResourceRef())) {
+	        			refSet.add(contractresource.getCounterpartyResource().getResourceRef());
+	        			resourceRef.append(contractresource.getCounterpartyResource().getResourceRef()).append("/");
+	        		}
         		}
         	} else {
         		if (!refSet.contains(contractresource.getResourceRef())) {
