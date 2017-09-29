@@ -147,6 +147,14 @@ public class ResourceView extends CustomComponent implements BaseView {
 		setCondition.setIcon(FontAwesome.SEARCH);
 		setCondition.addStyleName("erp-btn erp-primary erp-pull-right");
 		mainLayout.addComponent(setCondition);
+		
+		Button refreshBtn = new Button(StringConstants.Refresh);
+		refreshBtn.setIcon(FontAwesome.REFRESH);
+		refreshBtn.addStyleName("erp-btn erp-primary erp-pull-right");
+		refreshBtn.addClickListener(e->{
+			updateData();
+		});
+		mainLayout.addComponent(refreshBtn);
 
 		return mainLayout;
 	}
@@ -180,16 +188,18 @@ public class ResourceView extends CustomComponent implements BaseView {
 					}
 				}
 			}
-			// 遍历BUYTOSELL数据
-			for (Map<String, Object> eMap : sellDatas) {
-				if (dMap.get("ID").equals(eMap.get("s_cpidTocsid"))) {
-					if (tempMap.contains(dMap.get("ID"))) {
-						dMap.put("IMPORT_QTY", null);
+			if(dMap.get("SELLID")!=null){
+				// 遍历BUYTOSELL数据
+				for (Map<String, Object> eMap : sellDatas) {
+					if (dMap.get("SELLID").equals(eMap.get("s_cpidTocsid"))) {
+						if (tempMap.contains(dMap.get("ID"))) {
+							dMap.put("IMPORT_QTY", null);
+						}
+						dMap.putAll(eMap);
+						removeList(sellDatas, eMap);
+						tempMap.add(dMap.get("ID"));
+						break;
 					}
-					dMap.putAll(eMap);
-					removeList(sellDatas, eMap);
-					tempMap.add(dMap.get("ID"));
-					break;
 				}
 			}
 			// 遍历PORT数据
@@ -384,9 +394,10 @@ public class ResourceView extends CustomComponent implements BaseView {
 							}
 						}
 					}
+				if(dMap.get("SELLID")!=null){
 					// 遍历BUYTOSELL数据
 					for (Map<String, Object> eMap : sellDatas) {
-						if (dMap.get("ID").equals(eMap.get("s_cpidTocsid"))) {
+						if (dMap.get("SELLID").equals(eMap.get("s_cpidTocsid"))) {
 							if (tempMap.contains(dMap.get("ID"))) {
 								dMap.put("IMPORT_QTY", null);
 							}
@@ -396,6 +407,7 @@ public class ResourceView extends CustomComponent implements BaseView {
 							break;
 						}
 					}
+				}
 					// 遍历PORT数据
 					for (Map<String, Object> eMap : portDatas) {
 						if (dMap.get("ID").equals(eMap.get("PORT_ID"))) {

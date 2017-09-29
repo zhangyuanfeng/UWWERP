@@ -78,7 +78,7 @@ public class InvoiceImportView extends CustomComponent implements BaseView {
 	 * 数据集合
 	 */
 	private List<Map<String, Object>> datas = null;
-
+	private ErpIndexedContainer container;
 	private TableExport tableExport;
 
 	@PostConstruct
@@ -89,6 +89,16 @@ public class InvoiceImportView extends CustomComponent implements BaseView {
 		VerticalLayout mainLayout = new VerticalLayout();
 		mainLayout.setMargin(new MarginInfo(true, false, false, false));
 		mainLayout.setSizeFull();
+		
+		Button refreshBtn = new Button(StringConstants.Refresh);
+		refreshBtn.setIcon(FontAwesome.REFRESH);
+		refreshBtn.addStyleName("erp-btn erp-primary erp-pull-right");
+		refreshBtn.addClickListener(e->{
+			container.removeAllItems();
+			datas = reportService.findMapObj(StringConstants.INVOICE_EXPORT);
+			container.addAll(datas);
+		});
+		mainLayout.addComponent(refreshBtn);
 
 		pagedFilterTable = buildPagedFilterTable();
 		mainLayout.setSpacing(true);
@@ -230,7 +240,7 @@ public class InvoiceImportView extends CustomComponent implements BaseView {
 		// Summary标志
 		filterTable.setColumnFooter("Crt_No.", "Summary");
 
-		ErpIndexedContainer container = new ErpIndexedContainer(tabsMap);
+		container = new ErpIndexedContainer(tabsMap);
 		filterTable.setContainerDataSource(container);
 
 		for (Entry<String, String> entry : headerEndatas.entrySet()) {

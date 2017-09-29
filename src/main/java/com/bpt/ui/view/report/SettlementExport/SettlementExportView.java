@@ -78,6 +78,8 @@ public class SettlementExportView extends CustomComponent implements BaseView {
 	private List<Map<String, Object>> datas = null;
 
 	private TableExport tableExport;
+	
+	private ErpIndexedContainer container;
 
 
 	@PostConstruct
@@ -88,6 +90,16 @@ public class SettlementExportView extends CustomComponent implements BaseView {
 		VerticalLayout mainLayout = new VerticalLayout();
 		mainLayout.setMargin(new MarginInfo(true, false, false, false));
 		mainLayout.setSizeFull();
+		
+		Button refreshBtn = new Button(StringConstants.Refresh);
+		refreshBtn.setIcon(FontAwesome.REFRESH);
+		refreshBtn.addStyleName("erp-btn erp-primary erp-pull-right");
+		refreshBtn.addClickListener(e->{
+			container.removeAllItems();
+			datas = reportService.findMapObj(StringConstants.Settlement_IMPORT);
+			container.addAll(datas);
+		});
+		mainLayout.addComponent(refreshBtn);
 
 		pagedFilterTable = buildPagedFilterTable();
 		mainLayout.setSpacing(true);
@@ -223,7 +235,7 @@ public class SettlementExportView extends CustomComponent implements BaseView {
 			filterTable.setColumnHeader(entry.getKey(), entry.getValue());
 		}
 		
-		ErpIndexedContainer container = new ErpIndexedContainer(tabsMap);
+		container = new ErpIndexedContainer(tabsMap);
 		filterTable.setContainerDataSource(container);
 		
 		// 格式化ISSUE_DATE日期

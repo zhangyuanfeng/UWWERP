@@ -261,6 +261,10 @@ public class SendEmailWindow extends Window {
 		attachmentTable.setVisibleColumns("fileName", "action");
 		attachmentTable.setPageLength(2);
 	}
+	
+	public void setAddress(String address){
+		emailAddresses.setValue(address);
+	}
 
 	private void sendEmail() {
 		sendBtn.setEnabled(false);

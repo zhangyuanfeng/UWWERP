@@ -358,7 +358,7 @@ public class AddInvoiceWindow extends Window {
 
 			submitForm();
 			
-			contractInvoice.setInvoiceStatusId(ItemEnum.getInstance().INV_STATUS_Confirmed.getItem());
+			contractInvoice.setInvoiceStatusId(ItemEnum.getInstance().INV_STATUS_Completed.getItem());
 			contractInvoice = contractInvoiceService.save(contractInvoice);
 
 			commitAfter();

@@ -446,7 +446,8 @@ public class EmailDataSourceHelper {
 				for (ResourceComponent resourceComponent : resourceComponents) {
 					loadValueBuffer.append(resourceComponent.getPriceComponent().getComponentName());
 					loadValueBuffer.append(": ");
-					loadValueBuffer.append(resourceComponent.getValue().toString());
+					if(resourceComponent.getValue()!=null)
+						loadValueBuffer.append(resourceComponent.getValue().toString());
 					loadValueBuffer.append("; ");
 				}
 				content.add("4.装港数值：" + loadValueBuffer.toString());
@@ -692,9 +693,11 @@ public class EmailDataSourceHelper {
 				ItemEnum.getInstance().CONTRACT_EVENT_MOVEMENT.getItem());
 		if (moventEvents.size() != 0) {
 			ContractShipmentEvent moventEvent = moventEvents.get(0);
-			mvBuffer.append(moventEvent.getSubeventType().getName());
-			mvBuffer.append(", ");
-			mvBuffer.append(dateFormat.format(moventEvent.getEventTime()));
+			if(moventEvent.getSubeventType()!=null){
+				mvBuffer.append(moventEvent.getSubeventType().getName());
+				mvBuffer.append(", ");
+				mvBuffer.append(dateFormat.format(moventEvent.getEventTime()));
+			}
 		}
 		return mvBuffer.toString();
 	}
@@ -702,7 +705,7 @@ public class EmailDataSourceHelper {
 	public EmailDataSource buildInsuranceEmailDataSource(ContractShipmentEvent event) {
 		Contractresource resource = event.getContractresource();
 		String vessel = event.getVessel() == null ? "" : event.getVessel().getName();
-		return new EmailDataSource() {
+		EmailDataSource email = new EmailDataSource() {
 
 			@Override
 			public String getSubjetct() {
@@ -782,5 +785,7 @@ public class EmailDataSourceHelper {
 				return content;
 			}
 		};
+			
+		return email;
 	}
 }

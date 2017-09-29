@@ -818,7 +818,7 @@ public class DerivativeTrustView extends CustomComponent implements BaseView {
 		for(Item type : typeList) {
 			Map<String, Integer> tmp = new HashMap<>();
 			
-			List<DerivativePosition> list = derivativePositionService.findByAccountAndProductFutureGroup(account, type.getId());
+			List<DerivativePosition> list = derivativePositionService.findByAccountAndTradeDateAndFutureType(account,lastTradeDate,type.getId());
 			for (DerivativePosition elementData : list) {
 				String tradeDate = elementData.getTradeDate() == null ? null : sdf.format(elementData.getTradeDate());
 				Integer qty = null;

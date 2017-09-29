@@ -59,8 +59,8 @@ public interface ContractPaymentDetailRepository extends CrudRepository<Contract
 	"contract_payment_detail.contract_invoice_id FROM contract_payment_detail "+
 	"LEFT JOIN contract_payment ON contract_payment.id = contract_payment_detail.payment_id "+
 	"WHERE contract_payment.payment_status = 38 "+
-	") cpd ON cpd.contract_invoice_id = contract_invoice_detail.invoice_id"+
-	"WHERE cpd.amount IS NOT NULL"+
+	") cpd ON cpd.contract_invoice_id = contract_invoice_detail.invoice_id "+
+	"WHERE cpd.amount IS NOT NULL "+
 	"AND contract_cost.cost_status in (129,374) AND contract_cost.contract_id = ?1",nativeQuery = true)
 	public BigDecimal findSettleAmountByContract(Integer contractId);
 

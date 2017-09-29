@@ -61,7 +61,7 @@ public class InvoiceExportView extends CustomComponent implements BaseView {
 	private ContractService contractService;
 
 	private ErpPagedFilterTable<IndexedContainer> pagedFilterTable;
-
+	private ErpIndexedContainer container;
 	/**
 	 * 列名
 	 */
@@ -88,13 +88,23 @@ public class InvoiceExportView extends CustomComponent implements BaseView {
 		mainLayout.setMargin(new MarginInfo(true, false, false, false));
 		mainLayout.setSizeFull();
 
+		Button refreshBtn = new Button(StringConstants.Refresh);
+		refreshBtn.setIcon(FontAwesome.REFRESH);
+		refreshBtn.addStyleName("erp-btn erp-primary erp-pull-right");
+		refreshBtn.addClickListener(e->{
+			container.removeAllItems();
+			datas = reportService.findMapObj(StringConstants.INVOICE_EXPORT);
+			container.addAll(datas);
+		});
+		mainLayout.addComponent(refreshBtn);
+		
 		pagedFilterTable = buildPagedFilterTable();
 		mainLayout.setSpacing(true);
 		mainLayout.addComponent(pagedFilterTable);
 		mainLayout.addComponent(pagedFilterTable.createControls(new PagedFilterControlConfig()));
 		mainLayout.setExpandRatio(pagedFilterTable, 1.0f);
 		mainLayout.addComponent(buildActionLayout());
-
+		
 		setSizeFull();
 		setCompositionRoot(mainLayout);
 	}
@@ -228,7 +238,7 @@ public class InvoiceExportView extends CustomComponent implements BaseView {
 		filterTable.setFooterVisible(true);
 		// Summary标志
 		filterTable.setColumnFooter("Crt_No.", "Summary");
-		ErpIndexedContainer container = new ErpIndexedContainer(tabsMap);
+		container = new ErpIndexedContainer(tabsMap);
 		filterTable.setContainerDataSource(container);
 
 		for (Entry<String, String> entry : headerEndatas.entrySet()) {

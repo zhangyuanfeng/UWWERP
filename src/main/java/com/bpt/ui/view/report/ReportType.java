@@ -46,7 +46,6 @@ public enum ReportType {
 	REMIND_TASK_VIEW("RemindTask", RemindTaskView.REMIND_TASK_VIEW, "Remind Task Report"),
 	PNL_VIEW("PNL", PNLView.PNL_VIEW, "PNL Report"),
 	Position_VIEW("Position Report", PositionView.POSITION_VIEW, "Position Report"),
-	REMIND_TASK_VIEW("RemindTask", RemindTaskView.REMIND_TASK_VIEW, "Remind Task Report"),
 	INDEX_VIEW("Index", IndexView.INDEX_VIEW, "Index Report");
 	/**
 	 * 模块

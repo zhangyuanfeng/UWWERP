@@ -53,22 +53,20 @@ public class DerivativePositionService {
 	
 	public List<String> getMonthList() {
 		Calendar minCalendar = Calendar.getInstance();
-		minCalendar.setTime(derivativePositionRepository.getMinTradeDate());
+		minCalendar.setTime(new Date());
+		if(minCalendar.get(Calendar.DAY_OF_MONTH) > 10){
+			minCalendar.add(Calendar.MONTH, 12);
+		}
 		
-		Date max = derivativePositionRepository.getMaxTradeDate();
         Calendar maxCalendar = Calendar.getInstance();
-        maxCalendar.setTime(max);
-        
+        maxCalendar.setTime(minCalendar.getTime());
+        maxCalendar.add(Calendar.MONTH, 12);
         List<String> list = new ArrayList<>();
-        
-        Calendar calendar = Calendar.getInstance();
-        calendar.setTime(max);
 		
         SimpleDateFormat sdf = new SimpleDateFormat("yyyy年MM月");
-        for (; calendar.compareTo(minCalendar) >= 0; ) {
-        	list.add(sdf.format(calendar.getTime()));
-        	
-        	calendar.add(Calendar.MONTH, -1);
+        for (; minCalendar.compareTo(maxCalendar) <= 0; ) {
+        	list.add(sdf.format(minCalendar.getTime())); 	
+        	minCalendar.add(Calendar.MONTH, 1);
         }
         
         return list;
