@@ -1,6 +1,7 @@
 package com.bpt.ui.view.report.pnl;
 
 import java.math.BigDecimal;
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -94,6 +95,7 @@ public class PNLView extends CustomComponent implements BaseView {
 		// 获取所需数据
 		datas = reportService.findMapObj(fileName);
 		sellDatas = reportService.findMapObj(StringConstants.PNL_SellToBuy_QUERY);
+		List<Object> temp=new ArrayList<Object>();
 		for(Map<String,Object> data:datas){
 			out:for (Map<String, Object> eMap : sellDatas) {
 				if (data.get("id").equals(eMap.get("buy_id"))) {
@@ -109,6 +111,11 @@ public class PNLView extends CustomComponent implements BaseView {
 					break out;
 				}
 			}
+			if(!temp.contains(data.get("id"))){
+	            temp.add(data.get("id"));
+	        }else{
+	            data.put("ImportAmount", null);
+	        }
 		}
 
 		tabsMap.put("resource_ref", String.class.getName());
