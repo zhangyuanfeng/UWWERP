@@ -1,12 +1,14 @@
 package com.bpt.ui.view.physical.Contract.Payment;
 
+import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
+import java.io.InputStream;
 import java.util.Date;
 import java.util.List;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
-import com.bpt.configure.FtpSource;
 import com.bpt.entity.ContractEventFile;
 import com.bpt.entity.ContractPayment;
 import com.bpt.entity.Item;
@@ -15,6 +17,7 @@ import com.bpt.entity.User;
 import com.bpt.service.BankAccountService;
 import com.bpt.service.ContractEventFileService;
 import com.bpt.service.ContractPaymentService;
+import com.bpt.service.FtpService;
 import com.bpt.service.ItemGroupService;
 import com.bpt.service.ItemService;
 import com.bpt.service.TrustReceiptService;
@@ -28,6 +31,7 @@ import com.vaadin.server.FileDownloader;
 import com.vaadin.server.FontAwesome;
 import com.vaadin.server.StreamResource;
 import com.vaadin.server.VaadinSession;
+import com.vaadin.server.StreamResource.StreamSource;
 import com.vaadin.ui.Table.ColumnGenerator;
 import com.vaadin.ui.Upload.SucceededEvent;
 import com.vaadin.ui.Upload.SucceededListener;
@@ -44,7 +48,9 @@ import com.vaadin.ui.VerticalLayout;
 import com.vaadin.ui.Window;
 import com.vaadin.ui.AbstractSelect.ItemCaptionMode;
 
-/** Payment 上传附件界面
+/**
+ * Payment 上传附件界面
+ * 
  * @author 周昌旭
  *
  */
@@ -55,6 +61,8 @@ public class UploadAttachmentWindow extends Window {
 
 	@Autowired
 	private ApplicationContext context;
+	@Autowired
+	private FtpService ftpService;
 
 	private Button closeBtn;
 	private Button submit;
@@ -62,10 +70,9 @@ public class UploadAttachmentWindow extends Window {
 	private Upload upload;
 	private Table fileTable;
 	private FtpFileReceiver receiver;
-	private FtpSource ftpSource;
 	private ComboBox type;
 
-	private BeanItemContainer<ContractEventFile> contractEventFileContainer; 
+	private BeanItemContainer<ContractEventFile> contractEventFileContainer;
 	private ContractPaymentService contractPaymentService;
 	private ContractEventFileService contractEventFileService;
 	private ItemService itemService;
@@ -81,8 +88,8 @@ public class UploadAttachmentWindow extends Window {
 		itemGroupService = context.getBean(ItemGroupService.class);
 		context.getBean(TrustReceiptService.class);
 		contractEventFileService = context.getBean(ContractEventFileService.class);
+		ftpService = context.getBean(FtpService.class);
 		receiver = new FtpFileReceiver();
-		ftpSource = context.getBean(FtpSource.class, receiver);
 		initUI();
 		initEvent();
 		setModal(true);
@@ -108,11 +115,12 @@ public class UploadAttachmentWindow extends Window {
 		mainLayout.setComponentAlignment(closeBtn, Alignment.MIDDLE_CENTER);
 		setContent(panel);
 	}
+
 	// 附件布局
 	private VerticalLayout buildFileLayout() {
 		VerticalLayout main = new VerticalLayout();
 		main.setSpacing(true);
-		
+
 		HorizontalLayout cssLayout = new HorizontalLayout();
 		cssLayout.setWidth("1000");
 		cssLayout.setSpacing(true);
@@ -141,7 +149,7 @@ public class UploadAttachmentWindow extends Window {
 		submit.addStyleName("erp-btn erp-danger erp-btn-xs");
 		submit.setWidth("100px");
 		cssLayout.addComponent(submit);
-        // 附件表格
+		// 附件表格
 		fileTable = new Table();
 		fileTable.addStyleName("erp-table erp-table-striped");
 		fileTable.setPageLength(5);
@@ -159,9 +167,9 @@ public class UploadAttachmentWindow extends Window {
 			@Override
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
 				ContractEventFile contractEventFile = (ContractEventFile) itemId;
-				if(contractEventFile.getAttachmentType()!=null){
+				if (contractEventFile.getAttachmentType() != null) {
 					return new Label(contractEventFile.getAttachmentType().getName());
-				}else{
+				} else {
 					return null;
 				}
 
@@ -171,9 +179,9 @@ public class UploadAttachmentWindow extends Window {
 			@Override
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
 				ContractEventFile contractEventFile = (ContractEventFile) itemId;
-				if(contractEventFile.getStatus()!=null){
+				if (contractEventFile.getStatus() != null) {
 					return new Label(contractEventFile.getStatus().getName());
-				}else{
+				} else {
 					return null;
 				}
 			}
@@ -182,9 +190,9 @@ public class UploadAttachmentWindow extends Window {
 			@Override
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
 				ContractEventFile contractEventFile = (ContractEventFile) itemId;
-				if(contractEventFile.getUpLoadUser()!=null){
+				if (contractEventFile.getUpLoadUser() != null) {
 					return new Label(contractEventFile.getUpLoadUser().getName());
-				}else{
+				} else {
 					return null;
 				}
 			}
@@ -201,26 +209,39 @@ public class UploadAttachmentWindow extends Window {
 				downloadBtn.addStyleName("erp-txt-blue");
 				String oldname = contractEventFile.getFileName();
 				String newName = contractEventFile.getFileLocation();
-				FileDownloader fileDownloader = new FileDownloader(new StreamResource(context.getBean(FtpSource.class, newName), oldname));
-				fileDownloader.extend(downloadBtn);		
+				StreamSource streamSource = new StreamSource() {
+
+					@Override
+					public InputStream getStream() {
+						ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
+						try {
+							ftpService.retrieveFile("EventFile", newName, outputStream);
+						} catch (Exception e) {
+							NotificationUtil.error(e.getMessage());
+							return null;
+						}
+						return new ByteArrayInputStream(outputStream.toByteArray());
+					}
+				};
+				FileDownloader fileDownloader = new FileDownloader(new StreamResource(streamSource, oldname));
+				fileDownloader.extend(downloadBtn);
 
 				// 删除按钮
 				Button deleteBtn = new Button();
 				deleteBtn.setIcon(FontAwesome.TRASH_O);
 				deleteBtn.addStyleName("erp-txt-red");
-				deleteBtn.addClickListener((e)->{
+				deleteBtn.addClickListener((e) -> {
 					UI.getCurrent().addWindow(buildDeleteFile(contractEventFile));
 				});
-				btnLayout.addComponents(downloadBtn,deleteBtn);
+				btnLayout.addComponents(downloadBtn, deleteBtn);
 				return btnLayout;
 			}
 		});
 
-		fileTable.setVisibleColumns("fileName","attachmentType","status","upLoadUser","uploadTime","action");
+		fileTable.setVisibleColumns("fileName", "attachmentType", "status", "upLoadUser", "uploadTime", "action");
 		main.addComponents(cssLayout, fileTable);
 		return main;
 	}
-	
 	public void initEvent() {
 		this.addCloseListener((e)->{
 			PaymentView view = (PaymentView) UI.getCurrent().getNavigator().getCurrentView();
@@ -230,7 +251,7 @@ public class UploadAttachmentWindow extends Window {
 			upload.submitUpload();
 		});
 		// 文件上传按钮
-		upload.addSucceededListener(new SucceededListener() {			
+		upload.addSucceededListener(new SucceededListener() {
 			@Override
 			public void uploadSucceeded(SucceededEvent event) {
 				ContractEventFile contractEventFile = new ContractEventFile();
@@ -244,11 +265,20 @@ public class UploadAttachmentWindow extends Window {
 				Item itemType= (Item) type.getValue();
 				contractEventFile.setAttachmentType(itemType);
 				// 附件状态
+
 				Item itemStatus= ItemEnum.getInstance().ATTACHMENT_STATUS_VALID.getItem();
+
 				contractEventFile.setStatus(itemStatus);
 
 				if (!contractEventFile.getFileName().equals("") && contractEventFile.getFileName() != null) {
-					ftpSource.uploadFileFtp();
+
+					try {
+						ftpService.storeFile("EventFile", receiver.getNewName(),
+								new ByteArrayInputStream(receiver.getFos().toByteArray()));
+					} catch (Exception e) {
+						NotificationUtil.error(e.getMessage());
+						return;
+					}
 					contractEventFileService.save(contractEventFile);
 					// 提示信息
 					NotificationUtil.success(StringConstants.UPLOAD_SUCCESS);
@@ -264,36 +294,45 @@ public class UploadAttachmentWindow extends Window {
 			submitAfter();
 		});
 	}
+
 	private void initFileTable() {
-		List<ContractEventFile> contractEventFileList = contractEventFileService.findByEventLinkTypeAndEventLinkId("Payment", contractPayment.getId());
+		List<ContractEventFile> contractEventFileList = contractEventFileService
+				.findByEventLinkTypeAndEventLinkId("Payment", contractPayment.getId());
 		contractEventFileContainer.removeAllItems();
 		contractEventFileContainer.addAll(contractEventFileList);
 	}
-	public MessageBox buildDeleteFile(ContractEventFile contractEventFile){
+
+	public MessageBox buildDeleteFile(ContractEventFile contractEventFile) {
 		MessageBox box = new MessageBox();
 		box.setBtnDeleteIcon();
 		box.setInfo("Are you sure you want to delete this file ？");
-		box.setYesBtnEvent(e ->{// 删除
-			box.close();
-			// 从服务器删除
-			ftpSource.deleteFileFtp(contractEventFile.getFileLocation());
+		box.setYesBtnEvent(e -> {// 删除
+
+			try {
+				ftpService.deleteFile("EventFile", contractEventFile.getFileLocation());
+			} catch (Exception e1) {
+				NotificationUtil.error(e1.getMessage());
+				return;
+			}
+
 			// 从数据库删除
 			contractEventFileService.delete(contractEventFile);
 			// 刷新
 			initFileTable();
+			box.close();
 			NotificationUtil.error("Delete successfully !");
 		});
-		box.setNoBtnEvent(e ->{
+		box.setNoBtnEvent(e -> {
 			box.close();
 		});
 		return box;
 
 	}
-	
+
 	// 初始化信(上方显示基本信息，下面显示要修改的信息)
 	public void initData(ContractPayment contractPayment) {
 		this.contractPayment = contractPaymentService.findById(contractPayment.getId());
-		
+
 		// 初始化文件表格
 		initFileTable();
 	}

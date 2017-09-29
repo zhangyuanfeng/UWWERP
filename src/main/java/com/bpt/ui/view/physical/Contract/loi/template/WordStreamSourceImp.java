@@ -27,7 +27,7 @@ import org.springframework.context.ApplicationContext;
 import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
 
-import com.bpt.configure.FtpHelper;
+import com.bpt.service.FtpService;
 import com.bpt.util.ObjectUtils;
 
 @SuppressWarnings("serial")
@@ -39,6 +39,8 @@ public class WordStreamSourceImp implements WordStreamSource {
 	private String templateName;
 	@Autowired
 	private ApplicationContext context;
+	@Autowired
+	private FtpService ftpService;
 
 	public void initData(Map<String, Object> map, String templateName) {
 		this.map = map;
@@ -49,20 +51,19 @@ public class WordStreamSourceImp implements WordStreamSource {
 	public InputStream getStream() {
 		ByteArrayOutputStream source = new ByteArrayOutputStream();
 		ByteArrayOutputStream target = new ByteArrayOutputStream();
-		
+
 		try {
 			// 从FTP服务器读取模板文件
-			FtpHelper ftpHelper = context.getBean(FtpHelper.class, "/ERP/Template/");
-			ftpHelper.retrieveFile(templateName, source);
+			ftpService.retrieveFile("Template", templateName, source);
 			// 将文件与数据整合
 			fillDoc(new ByteArrayInputStream(source.toByteArray()), target, map);
 		} catch (Exception e) {
 			e.printStackTrace();
 		}
-		
+
 		return new ByteArrayInputStream(target.toByteArray());
 	}
-	
+
 	public void fillDoc(InputStream soruce, OutputStream target, Map<String, Object> map) throws IOException {
 		// 通过流来创建文件，扩展型高些
 		XWPFDocument doc = new XWPFDocument(soruce);
@@ -76,13 +77,13 @@ public class WordStreamSourceImp implements WordStreamSource {
 			}
 			i++;
 		}
-		
+
 		fillParagraph(doc, doc.getParagraphs(), map);
-		
+
 		// 将处理过的文档写入到输出流中
 		doc.write(target);
 	}
-	
+
 	private void fillTabel(XWPFDocument doc, XWPFTable table, Map<String, Object> obj) {
 		List<XWPFTableRow> rows = table.getRows();
 		for (XWPFTableRow row : rows) {
@@ -101,12 +102,12 @@ public class WordStreamSourceImp implements WordStreamSource {
 			String variableS = "";
 			for (XWPFRun run : runs) {
 				String key = run.text();
-				
+
 				Matcher matcher = Pattern.compile("\\$\\{[^\\$\\{]+\\}").matcher(key);
 				while (matcher.find()) {
 					Object value = obj.get(matcher.group());
 					String variable = matcher.group().replaceAll("[\\$\\{\\}]", "");
-					
+
 					key = replaceRun(doc, key, variable, value, paragraph, run);
 				}
 
@@ -116,61 +117,62 @@ public class WordStreamSourceImp implements WordStreamSource {
 					while (matcherStrat.find()) {
 						variableB = true;
 						variableS += matcherStrat.group();
-						
-						count ++;
+
+						count++;
 					}
-					
+
 					if (variableB && count > 0) {
 						key = matcherStrat.replaceAll("");
 						run.setText(key, 0);
-						
+
 						continue;
 					}
 				}
-				
+
 				if (variableB && variableS.length() > 0) {
 					Matcher matcherEnd = Pattern.compile("^[^\\$\\{]*\\}").matcher(key);
 					while (matcherEnd.find()) {
 						variableB = false;
 						variableS += matcherEnd.group();
 					}
-					
+
 					if (variableB) {
 						variableS += key;
 						run.setText("", 0);
-						
+
 						continue;
 					} else {
 						String value = replaceValue(doc, obj.get(variableS), paragraph, run);
-						
+
 						key = matcherEnd.replaceAll("");
-						
+
 						variableS = "";
 						Matcher matcherStrat = Pattern.compile("\\$\\{[^\\$\\{]*$").matcher(key);
 						while (matcherStrat.find()) {
 							variableB = true;
 							variableS += matcherStrat.group();
 						}
-						
+
 						if (variableB) {
 							key = matcherStrat.replaceAll("");
 						}
-						
+
 						run.setText(value + key, 0);
-						
+
 						continue;
 					}
 				}
-			
+
 				run.setText(key, 0);
-				
+
 				continue;
 			}
 		}
 	}
-	
+
 	@SuppressWarnings("unchecked")
-	private String replaceRun(XWPFDocument doc, String key, String variable, Object value, XWPFParagraph paragraph, XWPFRun run) {
+	private String replaceRun(XWPFDocument doc, String key, String variable, Object value, XWPFParagraph paragraph,
+			XWPFRun run) {
 		Matcher matcher = Pattern.compile("\\$\\{" + variable + "\\}").matcher(key);
 		if (value != null) {
 			if (value instanceof String) {
@@ -178,42 +180,42 @@ public class WordStreamSourceImp implements WordStreamSource {
 			} else if (value instanceof List) {
 				if (!ObjectUtils.isEmpty(value)) {
 					List<String> list = (List<String>) value;
-					
+
 					XWPFTable table = insertNewTable(doc, run, list.size(), 1);
 					// 样式
-					CTTblPr tablePr = getTableCTTblPr(table); 
+					CTTblPr tablePr = getTableCTTblPr(table);
 					// 宽度
 					tablePr.getTblW().setType(STTblWidth.DXA);
 					tablePr.getTblW().setW(new BigInteger("9000"));
 					// 无边框
 					tablePr.unsetTblBorders();
-					
+
 					if (table != null) {
-						for (int i = 0; i < list.size(); i ++) {
+						for (int i = 0; i < list.size(); i++) {
 							XWPFTableRow row = table.getRow(i);
 							XWPFTableCell cell = row.getCell(0);
-							
+
 							XWPFParagraph newP = cell.addParagraph();
 							newP.getCTP().setPPr(paragraph.getCTP().getPPr());
-							
+
 							XWPFRun newR = newP.createRun();
 							newR.setText(list.get(i), 0);
-							
+
 							newR.setFontFamily(run.getFontFamily());
 							newR.setFontSize(run.getFontSize());
 						}
 					}
 				}
-				
+
 				key = matcher.replaceAll("");
 			}
 		} else {
 			key = matcher.replaceAll("");
 		}
-		
+
 		return key;
 	}
-	
+
 	@SuppressWarnings("unchecked")
 	private String replaceValue(XWPFDocument doc, Object value, XWPFParagraph paragraph, XWPFRun run) {
 		if (value != null) {
@@ -222,42 +224,42 @@ public class WordStreamSourceImp implements WordStreamSource {
 			} else if (value instanceof List) {
 				if (!ObjectUtils.isEmpty(value)) {
 					List<String> list = (List<String>) value;
-					
+
 					XWPFTable table = insertNewTable(doc, run, list.size(), 1);
 					// 样式
-					CTTblPr tablePr = getTableCTTblPr(table); 
+					CTTblPr tablePr = getTableCTTblPr(table);
 					// 宽度
 					tablePr.getTblW().setType(STTblWidth.DXA);
 					tablePr.getTblW().setW(new BigInteger("9000"));
 					// 无边框
 					tablePr.unsetTblBorders();
-					
+
 					if (table != null) {
-						for (int i = 0; i < list.size(); i ++) {
+						for (int i = 0; i < list.size(); i++) {
 							XWPFTableRow row = table.getRow(i);
 							XWPFTableCell cell = row.getCell(0);
-							
+
 							XWPFParagraph newP = cell.addParagraph();
 							newP.getCTP().setPPr(paragraph.getCTP().getPPr());
-							
+
 							XWPFRun newR = newP.createRun();
 							newR.setText(list.get(i), 0);
-							
+
 							newR.setFontFamily(run.getFontFamily());
 							newR.setFontSize(run.getFontSize());
 						}
 					}
 				}
-				
+
 				return "";
 			}
 		} else {
 			return "";
 		}
-		
+
 		return "";
 	}
-	
+
 	/**
 	 * 在某个段落起始处插入表格
 	 * 
@@ -275,10 +277,10 @@ public class WordStreamSourceImp implements WordStreamSource {
 			cursor.toParent();
 
 			CTTbl t = (CTTbl) cursor.getObject();
-			
+
 			XWPFTable newT = new XWPFTable(t, doc, row, col);
 			XmlCursor tableCursor = t.newCursor();
-			
+
 			try {
 				cursor.toCursor(tableCursor);
 				cursor.toEndToken();
@@ -287,7 +289,7 @@ public class WordStreamSourceImp implements WordStreamSource {
 				tableCursor.dispose();
 			}
 		}
-		
+
 		return null;
 	}
 
@@ -300,14 +302,13 @@ public class WordStreamSourceImp implements WordStreamSource {
 			verify.dispose();
 		}
 	}
-	
-    /** 
-     * @Description: 得到Table的CTTblPr,不存在则新建 
-     */  
-    public CTTblPr getTableCTTblPr(XWPFTable table) {  
-        CTTbl ttbl = table.getCTTbl();  
-        CTTblPr tblPr = ttbl.getTblPr() == null ? ttbl.addNewTblPr() : ttbl  
-                .getTblPr();  
-        return tblPr;  
-    }
+
+	/**
+	 * @Description: 得到Table的CTTblPr,不存在则新建
+	 */
+	public CTTblPr getTableCTTblPr(XWPFTable table) {
+		CTTbl ttbl = table.getCTTbl();
+		CTTblPr tblPr = ttbl.getTblPr() == null ? ttbl.addNewTblPr() : ttbl.getTblPr();
+		return tblPr;
+	}
 }

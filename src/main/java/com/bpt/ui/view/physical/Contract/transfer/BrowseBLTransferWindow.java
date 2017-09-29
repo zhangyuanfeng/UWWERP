@@ -1,5 +1,8 @@
 package com.bpt.ui.view.physical.Contract.transfer;
 
+import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
+import java.io.InputStream;
 import java.text.SimpleDateFormat;
 import java.util.List;
 
@@ -11,7 +14,6 @@ import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
 import org.springframework.util.ObjectUtils;
 
-import com.bpt.configure.FtpSource;
 import com.bpt.entity.BLResourceMapping;
 import com.bpt.entity.BLTransfer;
 import com.bpt.entity.BLTransferDetail;
@@ -24,8 +26,10 @@ import com.bpt.service.BLResourceMappingService;
 import com.bpt.service.BLTransferDetailService;
 import com.bpt.service.BLTransferMappingService;
 import com.bpt.service.ContractShipmentEventService;
+import com.bpt.service.FtpService;
 import com.bpt.ui.view.physical.Contract.transfer.template.ConfirmationReceipt;
 import com.bpt.util.DownloaderUtil;
+import com.bpt.util.NotificationUtil;
 import com.bpt.util.NumberUtils;
 import com.bpt.util.StringUtils;
 import com.bpt.util.downloader.StreamSourceAsWordTemplate;
@@ -35,6 +39,7 @@ import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.server.FileDownloader;
 import com.vaadin.server.FontAwesome;
 import com.vaadin.server.StreamResource;
+import com.vaadin.server.StreamResource.StreamSource;
 import com.vaadin.ui.Alignment;
 import com.vaadin.ui.Button;
 import com.vaadin.ui.GridLayout;
@@ -59,6 +64,8 @@ public class BrowseBLTransferWindow extends Window {
 	private ContractShipmentEventService contractShipmentEventService;
 	@Autowired
 	private ApplicationContext context;
+	@Autowired
+	private FtpService ftpService;
 
 	private Label transferRefValue;
 	private Label contractRefValue;
@@ -78,7 +85,7 @@ public class BrowseBLTransferWindow extends Window {
 	private SimpleDateFormat formater = new SimpleDateFormat("yyyy-MM-dd");
 	private BeanItemContainer<BLTransferDetail> container;
 	private BeanItemContainer<BLTransferMapping> blTransferMappingContainer;
-	
+
 	private Button downloadBtn;
 
 	public void initData(BLTransfer bLTransfer) {
@@ -110,13 +117,13 @@ public class BrowseBLTransferWindow extends Window {
 		}
 		if (bLTransfer.getTransferType() != null)
 			transferTypeValue.setValue(bLTransfer.getTransferType().getName());
-		
+
 		if (bLTransfer.getContract().getCounterpartyId() != null) {
 			counterPartyValue.setValue(bLTransfer.getContract().getCounterpartyId().getCompanyCode());
 		} else {
 			counterPartyValue.setValue("");
 		}
-		
+
 		if (bLTransfer.getDhlNo() != null)
 			dhlNoValue.setValue(bLTransfer.getDhlNo());
 
@@ -145,14 +152,14 @@ public class BrowseBLTransferWindow extends Window {
 		}
 
 		container.addAll(bLTransferDetailService.findByBLTransfer(bLTransfer));
-		
+
 		StreamSourceAsWordTemplate wordTemplate = context.getBean(StreamSourceAsWordTemplate.class);
 		ConfirmationReceipt confirmationReceipt = context.getBean(ConfirmationReceipt.class);
-		
+
 		// 根据合同数据以及模板文件，进行初始化
 		wordTemplate.initData(confirmationReceipt.getConfig(bLTransfer), "Confirmation_Receipt.docx");
-		DownloaderUtil confirmationReceiptDownloader = 
-				new DownloaderUtil(wordTemplate, bLTransfer.getTransferRef() + "_Confirmation_Receipt.docx");
+		DownloaderUtil confirmationReceiptDownloader = new DownloaderUtil(wordTemplate,
+				bLTransfer.getTransferRef() + "_Confirmation_Receipt.docx");
 		confirmationReceiptDownloader.extend(downloadBtn);
 	}
 
@@ -175,15 +182,13 @@ public class BrowseBLTransferWindow extends Window {
 		mainLayout.setMargin(true);
 		panel.setContent(mainLayout);
 
-
-
 		// 输入组件
 		GridLayout gridLayout = buildGridLayout();
 		mainLayout.addComponent(gridLayout);
 
 		Table laindTable = buildLaindTable();
 		mainLayout.addComponents(laindTable);
-		
+
 		// 下载按钮
 		downloadBtn = new Button("Download : Generate Letter");
 		downloadBtn.addStyleName("erp-btn erp-primary");
@@ -351,8 +356,22 @@ public class BrowseBLTransferWindow extends Window {
 				// 为组件绑定下载事件
 				String oldname = contractEventFile.getFileName();
 				String newName = contractEventFile.getFileLocation();
-				FileDownloader fileDownloader = new FileDownloader(
-						new StreamResource(context.getBean(FtpSource.class, newName), oldname));
+
+				StreamSource streamSource = new StreamSource() {
+
+					@Override
+					public InputStream getStream() {
+						ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
+						try {
+							ftpService.retrieveFile("EventFile", newName, outputStream);
+						} catch (Exception e) {
+							NotificationUtil.error(e.getMessage());
+							return null;
+						}
+						return new ByteArrayInputStream(outputStream.toByteArray());
+					}
+				};
+				FileDownloader fileDownloader = new FileDownloader(new StreamResource(streamSource, oldname));
 				fileDownloader.extend(download);
 				return download;
 			}

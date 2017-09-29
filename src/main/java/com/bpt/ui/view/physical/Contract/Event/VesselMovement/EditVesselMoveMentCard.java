@@ -1,6 +1,8 @@
 package com.bpt.ui.view.physical.Contract.Event.VesselMovement;
 
 import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
+import java.io.InputStream;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.HashSet;
@@ -17,8 +19,6 @@ import org.springframework.context.ApplicationContext;
 import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
 
-import com.bpt.configure.FtpHelper;
-import com.bpt.configure.FtpSource;
 import com.bpt.entity.ContractEventFile;
 import com.bpt.entity.ContractShipmentEvent;
 import com.bpt.entity.Contractresource;
@@ -32,6 +32,7 @@ import com.bpt.service.BLResourceMappingService;
 import com.bpt.service.ContractEventFileService;
 import com.bpt.service.ContractShipmentEventService;
 import com.bpt.service.FileTemplateService;
+import com.bpt.service.FtpService;
 import com.bpt.service.ItemService;
 import com.bpt.service.PortService;
 import com.bpt.ui.component.ConfirmButton;
@@ -49,11 +50,13 @@ import com.bpt.util.NotificationUtil;
 import com.bpt.util.downloader.WaterRemarkContract;
 import com.constant.ItemConstants;
 import com.constant.StringConstants;
+import com.thoughtworks.selenium.condition.Not;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.server.FileDownloader;
 import com.vaadin.server.FontAwesome;
 import com.vaadin.server.StreamResource;
 import com.vaadin.server.VaadinSession;
+import com.vaadin.server.StreamResource.StreamSource;
 import com.vaadin.ui.AbstractSelect.ItemCaptionMode;
 import com.vaadin.ui.Button;
 import com.vaadin.ui.ComboBox;
@@ -103,12 +106,12 @@ public class EditVesselMoveMentCard extends CustomComponent implements ShipSubmi
 	private ApplicationContext context;
 	@Autowired
 	private ContractEventFileService contractEventFileService;
+	@Autowired
+	private FtpService ftpService;
 	// 上传
 	private Upload upload;
 	// 接收器
 	private FtpFileReceiver receiver;
-	//
-	private FtpHelper ftpHelper;
 	private Set<ContractEventFile> contractEventFileList = new HashSet<ContractEventFile>();
 	private BeanItemContainer<FileTemplate> fileTemplateContainer;
 	private BeanItemContainer<ContractEventFile> contractEventFileContainer;
@@ -190,8 +193,13 @@ public class EditVesselMoveMentCard extends CustomComponent implements ShipSubmi
 				contractEventFile.setUpLoadUser(getCurrentUser());
 				if (!contractEventFile.getFileName().equals("") && contractEventFile.getFileName() != null) {
 
-					ftpHelper.storeFile(receiver.getNewName(),
-							new ByteArrayInputStream(receiver.getFos().toByteArray()));
+					try {
+						ftpService.storeFile("EventFile", receiver.getNewName(),
+								new ByteArrayInputStream(receiver.getFos().toByteArray()));
+					} catch (Exception e) {
+						NotificationUtil.error(e.getMessage());
+						return;
+					}
 					contractEventFileList.add(contractEventFile);
 					contractEventFileContainer.removeAllItems();
 					contractEventFileContainer.addAll(contractEventFileList);
@@ -241,7 +249,12 @@ public class EditVesselMoveMentCard extends CustomComponent implements ShipSubmi
 			// 生成新文件名，保存到FTP中的文件名
 			String newFilename = UUID.randomUUID().toString() + "." + FileUtil.getExtensionName(filename);
 
-			ftpHelper.storeFile(newFilename, inputStream);
+			try {
+				ftpService.storeFile("EventFile", newFilename, inputStream);
+			} catch (Exception e1) {
+				NotificationUtil.error(e1.getMessage());
+				return;
+			}
 
 			ContractEventFile contractEventFile = new ContractEventFile();
 			contractEventFile.setFileLocation(newFilename);
@@ -456,19 +469,35 @@ public class EditVesselMoveMentCard extends CustomComponent implements ShipSubmi
 				// 为组件绑定下载事件
 				String oldname = contractEventFile.getFileName();
 				String newName = contractEventFile.getFileLocation();
-				FileDownloader fileDownloader = new FileDownloader(
-						new StreamResource(context.getBean(FtpSource.class, newName), oldname));
+
+				StreamSource streamSource = new StreamSource() {
+
+					@Override
+					public InputStream getStream() {
+						ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
+						try {
+							ftpService.retrieveFile("EventFile", newName, outputStream);
+						} catch (Exception e) {
+							NotificationUtil.error(e.getMessage());
+							return null;
+						}
+						return new ByteArrayInputStream(outputStream.toByteArray());
+					}
+				};
+				FileDownloader fileDownloader = new FileDownloader(new StreamResource(streamSource, oldname));
 				fileDownloader.extend(downloadButton);
 
 				ConfirmButton deleteBtn = new ConfirmButton(FontAwesome.TRASH_O, StringConstants.CONFIRM_DELETE);
 				deleteBtn.addClickListener(e -> {
-					// 删除
+					try {
+						ftpService.deleteFile("EventFile", contractEventFile.getFileLocation());
+					} catch (Exception e1) {
+						NotificationUtil.error(e1.getMessage());
+						return;
+					}
 					if (contractEventFile.getId() != null) {
 						contractEventFileService.delete(contractEventFile);
 					}
-
-					// Delete this file from FTP
-					ftpHelper.deleteFile(contractEventFile.getFileLocation());
 
 					contractEventFileList.remove(contractEventFile);
 					contractEventFileContainer.removeAllItems();
@@ -564,8 +593,6 @@ public class EditVesselMoveMentCard extends CustomComponent implements ShipSubmi
 
 		fileTemplateContainer.addAll(templateList);
 
-		// FTP文件处理器
-		ftpHelper = context.getBean(FtpHelper.class, "/ERP/EventFile/");
 	}
 
 	// 判断Movement Type的类型，Load 开头保存在 port_of_loading，Discharge 名字开头保存在

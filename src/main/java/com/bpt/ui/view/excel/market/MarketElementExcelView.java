@@ -13,12 +13,12 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
-import com.bpt.configure.FtpSource;
 import com.bpt.entity.ContractEventFile;
 import com.bpt.entity.Item;
 import com.bpt.entity.MarketElementTmp;
 import com.bpt.entity.User;
 import com.bpt.service.ContractEventFileService;
+import com.bpt.service.FtpService;
 import com.bpt.service.MarketElementTmpService;
 import com.bpt.service.PriceIndexService;
 import com.bpt.ui.view.ExtendedBaseView;
@@ -71,7 +71,6 @@ public class MarketElementExcelView extends ExtendedBaseView {
 	private RepositoryService repositoryService;
 	private Upload upload;
 	private FtpFileReceiver receiver;
-	private FtpSource ftpSource;
 	private ContractEventFile contractEventFile;
 	private Button save;
 	@Autowired
@@ -80,13 +79,13 @@ public class MarketElementExcelView extends ExtendedBaseView {
 	private List<MarketElementTmp> marketElementList = new ArrayList<MarketElementTmp>();;
 	@Autowired
 	private MarketElementPdfHandler pdfHandler;;
-
+	@Autowired
+	private FtpService ftpService;
 	private final Logger logger = LoggerFactory.getLogger(MarketElementExcelView.class);
 
 	@PostConstruct
 	private void init() {
 		receiver = new FtpFileReceiver();
-		ftpSource = context.getBean(FtpSource.class, receiver);
 		initUI();
 		initEvent();
 	}
@@ -116,6 +115,7 @@ public class MarketElementExcelView extends ExtendedBaseView {
 
 		setCompositionRoot(mainLayout);
 	}
+
 	private void initEvent() {
 		save.addClickListener(e -> {
 			if (ObjectUtils.isEmpty(marketElementList)) {
@@ -128,21 +128,24 @@ public class MarketElementExcelView extends ExtendedBaseView {
 					// 创建提醒
 					marketElementTmpService.autoalculation(getCurrentUser());
 					// 保存到FTP
-					if(contractEventFile!=null){
+					if (contractEventFile != null) {
 						if (!contractEventFile.getFileName().equals("") && contractEventFile.getFileName() != null) {
 							contractEventFileService.save(contractEventFile);
-							ftpSource.uploadFileFtp();
+
+							ftpService.storeFile("EventFile", receiver.getNewName(),
+									new ByteArrayInputStream(receiver.getFos().toByteArray()));
 							// 提示信息
-							//NotificationUtil.success(StringConstants.UPLOAD_SUCCESS);
+							// NotificationUtil.success(StringConstants.UPLOAD_SUCCESS);
 						}
-					}				
-					
+					}
+
 				} catch (Exception er) {
 					NotificationUtil.error("数据导入失败");
 				}
 			}
 		});
 	}
+
 	private Table buildTable() {
 
 		Table table = new Table();
@@ -233,8 +236,8 @@ public class MarketElementExcelView extends ExtendedBaseView {
 		mainLayout.addComponent(label);
 
 		// FileReceiver receiver = new FileReceiver("temp");
-//		FtpFileReceiver receiver = new FtpFileReceiver();
-    	upload = new Upload(null, receiver);
+		// FtpFileReceiver receiver = new FtpFileReceiver();
+		upload = new Upload(null, receiver);
 		mainLayout.addComponent(upload);
 
 		upload.addSucceededListener(new SucceededListener() {
@@ -248,12 +251,12 @@ public class MarketElementExcelView extends ExtendedBaseView {
 				contractEventFile.setUploadTime(new Date());
 				contractEventFile.setUpLoadUser(getCurrentUser());
 				// 附件类型
-				Item itemType= ItemEnum.getInstance().CONTRACTEVENTFILE_TYPE_MarketIndexAttachment.getItem();
+				Item itemType = ItemEnum.getInstance().CONTRACTEVENTFILE_TYPE_MarketIndexAttachment.getItem();
 				contractEventFile.setAttachmentType(itemType);
-								
+
 				String fileName = receiver.getOldName();
 				String extensionName = FileUtil.getExtensionName(fileName).toUpperCase();
-            
+
 				switch (extensionName) {
 				case "PDF":
 					PDF(receiver);
@@ -356,9 +359,9 @@ public class MarketElementExcelView extends ExtendedBaseView {
 
 	@Override
 	public void enter(ViewChangeEvent event) {
-		if(isAccessible()){
+		if (isAccessible()) {
 			init();
-		}else{
+		} else {
 			setCompositionRoot(new Label("You have no access to this view."));
 		}
 	}

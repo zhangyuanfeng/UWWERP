@@ -1,5 +1,8 @@
 package com.bpt.ui.view.physical.Contract;
 
+import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
+import java.io.InputStream;
 import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.HashSet;
@@ -13,7 +16,6 @@ import org.springframework.context.ApplicationContext;
 import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
 
-import com.bpt.configure.FtpSource;
 import com.bpt.entity.Contract;
 import com.bpt.entity.ContractEventFile;
 import com.bpt.entity.ContractResourcePrice;
@@ -26,10 +28,12 @@ import com.bpt.service.ContractService;
 import com.bpt.service.ContractShipmentEventService;
 import com.bpt.service.ContractresourcePriceService;
 import com.bpt.service.ContractresourceService;
+import com.bpt.service.FtpService;
 import com.bpt.ui.component.ERPPanel;
 import com.bpt.ui.component.FilePreviewWindow;
 import com.bpt.ui.view.physical.Contract.MainDetail.ViewPriceComponentWindow;
 import com.bpt.util.FormatUtil;
+import com.bpt.util.NotificationUtil;
 import com.bpt.util.NumberUtils;
 import com.constant.ItemConstants;
 import com.constant.StringConstants;
@@ -38,6 +42,7 @@ import com.vaadin.server.FileDownloader;
 import com.vaadin.server.FontAwesome;
 import com.vaadin.server.StreamResource;
 import com.vaadin.server.VaadinSession;
+import com.vaadin.server.StreamResource.StreamSource;
 import com.vaadin.ui.Button;
 import com.vaadin.ui.CheckBox;
 import com.vaadin.ui.GridLayout;
@@ -104,6 +109,7 @@ public class ContractDetailView extends Window {
 	private ContractresourcePriceService contractresourcePriceService;
 
 	private VerticalLayout commodityLayout;
+	private FtpService ftpService;
 
 	public ContractDetailView(@Autowired ApplicationContext context) {
 		super(); // Set window caption
@@ -116,6 +122,7 @@ public class ContractDetailView extends Window {
 		contractresourcePriceService = context.getBean(ContractresourcePriceService.class);
 
 		contractService = context.getBean(ContractService.class);
+		ftpService = context.getBean(FtpService.class);
 
 		this.context = context;
 	}
@@ -380,8 +387,22 @@ public class ContractDetailView extends Window {
 				Button downloadButton = new Button(FontAwesome.DOWNLOAD);
 				String oldname = contractEventFile.getFileName();
 				String newName = contractEventFile.getFileLocation();
+				StreamSource streamSource = new StreamSource() {
+
+					@Override
+					public InputStream getStream() {
+						ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
+						try {
+							ftpService.retrieveFile("EventFile", newName, outputStream);
+						} catch (Exception e) {
+							NotificationUtil.error(e.getMessage());
+							return null;
+						}
+						return new ByteArrayInputStream(outputStream.toByteArray());
+					}
+				};
 				FileDownloader fileDownloader = new FileDownloader(
-						new StreamResource(context.getBean(FtpSource.class, newName), oldname));
+						new StreamResource(streamSource, oldname));
 				fileDownloader.extend(downloadButton);
 
 				operationLayout.addComponents(downloadButton);

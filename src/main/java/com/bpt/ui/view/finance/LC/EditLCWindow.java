@@ -1,5 +1,8 @@
 package com.bpt.ui.view.finance.LC;
 
+import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
+import java.io.InputStream;
 import java.math.BigDecimal;
 import java.text.DecimalFormat;
 import java.text.SimpleDateFormat;
@@ -14,7 +17,6 @@ import org.activiti.engine.task.Task;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 
-import com.bpt.configure.FtpSource;
 import com.bpt.entity.Company;
 import com.bpt.entity.Contract;
 import com.bpt.entity.ContractEventFile;
@@ -28,6 +30,7 @@ import com.bpt.entity.User;
 import com.bpt.service.CompanyService;
 import com.bpt.service.ContractEventFileService;
 import com.bpt.service.ContractShipmentEventService;
+import com.bpt.service.FtpService;
 import com.bpt.service.ItemGroupService;
 import com.bpt.service.ItemService;
 import com.bpt.service.LCResourceService;
@@ -54,6 +57,7 @@ import com.vaadin.server.FileDownloader;
 import com.vaadin.server.FontAwesome;
 import com.vaadin.server.StreamResource;
 import com.vaadin.server.VaadinSession;
+import com.vaadin.server.StreamResource.StreamSource;
 import com.vaadin.ui.AbstractSelect.ItemCaptionMode;
 import com.vaadin.ui.Alignment;
 import com.vaadin.ui.Button;
@@ -147,7 +151,6 @@ public class EditLCWindow extends Window {
 
 	private Set<ContractEventFile> contractEventFileList = new HashSet<ContractEventFile>();
 	private Upload upload;
-	private FtpSource ftpSource;
 	private ContractEventFileService contractEventFileService;
 	private BeanItemContainer<ContractEventFile> contractEventFileContainer;
 	private Table fileTable;
@@ -155,13 +158,14 @@ public class EditLCWindow extends Window {
 	private ContractShipmentEvent contractShipmentEvent;
 	/* LC TYPE CONTAINER */
 	private BeanItemContainer<Item> LCTypeValueContainer;
+	private FtpService ftpService;
 
 	public EditLCWindow(@Autowired ApplicationContext context, LCFinanceRefresh lcRefresh) {
 		super(); // Set window caption
 		center();
 		this.context = context;
 		this.lcRefresh = lcRefresh;
-
+		ftpService = context.getBean(FtpService.class);
 		itemService = context.getBean(ItemService.class);
 		itemGroupService = context.getBean(ItemGroupService.class);
 		companyService = context.getBean(CompanyService.class);
@@ -1018,8 +1022,22 @@ public class EditLCWindow extends Window {
 				Button downloadButton = new Button(FontAwesome.DOWNLOAD);
 				String oldname = contractEventFile.getFileName();
 				String newName = contractEventFile.getFileLocation();
-				FileDownloader fileDownloader = new FileDownloader(
-						new StreamResource(context.getBean(FtpSource.class, newName), oldname));
+
+				StreamSource streamSource = new StreamSource() {
+
+					@Override
+					public InputStream getStream() {
+						ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
+						try {
+							ftpService.retrieveFile("EventFile", newName, outputStream);
+						} catch (Exception e) {
+							NotificationUtil.error(e.getMessage());
+							return null;
+						}
+						return new ByteArrayInputStream(outputStream.toByteArray());
+					}
+				};
+				FileDownloader fileDownloader = new FileDownloader(new StreamResource(streamSource, oldname));
 				fileDownloader.extend(downloadButton);
 
 				// Delete Button
@@ -1047,7 +1065,6 @@ public class EditLCWindow extends Window {
 		Item typeItem = itemService.findById(ItemConstants.ITEM_LC_SWIFT);
 
 		// 点击上传
-		ftpSource = context.getBean(FtpSource.class, receiver);
 		upload.addSucceededListener(new SucceededListener() {
 			@Override
 			public void uploadSucceeded(SucceededEvent event) {
@@ -1062,7 +1079,13 @@ public class EditLCWindow extends Window {
 				contractEventFile.setAttachmentType(typeItem);
 				contractEventFile.setEventLinkId(lc.getId());
 				if (!contractEventFile.getFileName().equals("") && contractEventFile.getFileName() != null) {
-					ftpSource.uploadFileFtp();
+					try {
+						ftpService.storeFile("EventFile", receiver.getNewName(),
+								new ByteArrayInputStream(receiver.getFos().toByteArray()));
+					} catch (Exception e) {
+						NotificationUtil.error(e.getMessage());
+						return;
+					}
 					contractEventFileList.add(contractEventFile);
 					contractEventFileContainer.removeAllItems();
 					contractEventFileContainer.addAll(contractEventFileList);
@@ -1076,13 +1099,13 @@ public class EditLCWindow extends Window {
 	}
 
 	private void deleteFile(ContractEventFile contractEventFile) {
-		if (contractEventFile.getId() == null) {
-			// Delete this file from FTP
-			ftpSource.deleteFileFtp(contractEventFile.getFileLocation());
-		} else {
-			// Delete this file from FTP
-			ftpSource.deleteFileFtp(contractEventFile.getFileLocation());
-			// Delete this file from DB
+		try {
+			ftpService.deleteFile("EventFile", contractEventFile.getFileLocation());
+		} catch (Exception e) {
+			NotificationUtil.error(e.getMessage());
+			return;
+		}
+		if (contractEventFile.getId() != null) {
 			contractEventFileService.delete(contractEventFile);
 		}
 		contractEventFileList.remove(contractEventFile);

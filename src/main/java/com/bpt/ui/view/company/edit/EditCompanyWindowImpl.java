@@ -1,5 +1,8 @@
 package com.bpt.ui.view.company.edit;
 
+import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
+import java.io.InputStream;
 import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.HashSet;
@@ -11,12 +14,12 @@ import org.springframework.context.ApplicationContext;
 import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
 
-import com.bpt.configure.FtpSource;
 import com.bpt.entity.Company;
 import com.bpt.entity.ContractEventFile;
 import com.bpt.entity.Item;
 import com.bpt.entity.User;
 import com.bpt.service.ContractEventFileService;
+import com.bpt.service.FtpService;
 import com.bpt.service.ItemGroupService;
 import com.bpt.service.ItemService;
 import com.bpt.ui.component.ConfirmButton;
@@ -28,6 +31,7 @@ import com.bpt.util.StringUtils;
 import com.constant.ItemConstants;
 import com.constant.ItemGroupConst;
 import com.constant.StringConstants;
+import com.thoughtworks.selenium.condition.Not;
 import com.vaadin.data.Validator.InvalidValueException;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.data.validator.StringLengthValidator;
@@ -35,6 +39,7 @@ import com.vaadin.server.FileDownloader;
 import com.vaadin.server.FontAwesome;
 import com.vaadin.server.StreamResource;
 import com.vaadin.server.VaadinSession;
+import com.vaadin.server.StreamResource.StreamSource;
 import com.vaadin.ui.Alignment;
 import com.vaadin.ui.Button;
 import com.vaadin.ui.GridLayout;
@@ -76,14 +81,14 @@ public class EditCompanyWindowImpl extends Window implements EditCompanyWindow {
 	private BeanItemContainer<ContractEventFile> contractEventFileContainer;
 	private Upload upload;
 	private FtpFileReceiver receiver;
-	private FtpSource ftpSource;
 	private Table upLoadTable;
 	private ContractEventFileService contractEventFileService;
 	private Set<ContractEventFile> contractEventFileList = new HashSet<ContractEventFile>();
 	private ApplicationContext context;
 	@Autowired
 	private ItemService itemService;
-
+	@Autowired
+	private FtpService ftpService;
 	@Autowired
 	private ItemGroupService itemGroupService;
 
@@ -624,8 +629,22 @@ public class EditCompanyWindowImpl extends Window implements EditCompanyWindow {
 				Button downloadButton = new Button(FontAwesome.DOWNLOAD);
 				String oldname = contractEventFile.getFileName();
 				String newName = contractEventFile.getFileLocation();
-				FileDownloader fileDownloader = new FileDownloader(
-						new StreamResource(context.getBean(FtpSource.class, newName), oldname));
+
+				StreamSource streamSource = new StreamSource() {
+
+					@Override
+					public InputStream getStream() {
+						ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
+						try {
+							ftpService.retrieveFile("EventFile", newName, outputStream);
+						} catch (Exception e) {
+							NotificationUtil.error(e.getMessage());
+							return null;
+						}
+						return new ByteArrayInputStream(outputStream.toByteArray());
+					}
+				};
+				FileDownloader fileDownloader = new FileDownloader(new StreamResource(streamSource, oldname));
 				fileDownloader.extend(downloadButton);
 
 				// Delete Button
@@ -648,7 +667,6 @@ public class EditCompanyWindowImpl extends Window implements EditCompanyWindow {
 		upLoadTable.setVisibleColumns("fileName", "upLoadUser", "uploadTime", "action");
 		fileLayout.addComponents(name, upload, upLoadTable);
 
-		ftpSource = context.getBean(FtpSource.class, receiver);
 		upload.addSucceededListener(new SucceededListener() {
 
 			@Override
@@ -661,7 +679,13 @@ public class EditCompanyWindowImpl extends Window implements EditCompanyWindow {
 				contractEventFile.setUpLoadUser(getCurrentUser());
 				contractEventFile.setUploadTime(new Date());
 				if (!contractEventFile.getFileName().equals("") && contractEventFile.getFileName() != null) {
-					ftpSource.uploadFileFtp();
+					try {
+						ftpService.storeFile("EventFile", receiver.getNewName(),
+								new ByteArrayInputStream(receiver.getFos().toByteArray()));
+					} catch (Exception e) {
+						NotificationUtil.error(e.getMessage());
+						return;
+					}
 					contractEventFileList.add(contractEventFile);
 					contractEventFileContainer.removeAllItems();
 					contractEventFileContainer.addAll(contractEventFileList);
@@ -675,13 +699,13 @@ public class EditCompanyWindowImpl extends Window implements EditCompanyWindow {
 	}
 
 	private void deleteFile(ContractEventFile contractEventFile) {
-		if (contractEventFile.getId() == null) {
-			// Delete this file from FTP
-			ftpSource.deleteFileFtp(contractEventFile.getFileLocation());
-		} else {
-			// Delete this file from FTP
-			ftpSource.deleteFileFtp(contractEventFile.getFileLocation());
-			// Delete this file from database
+		try {
+			ftpService.deleteFile("EventFile", contractEventFile.getFileLocation());
+		} catch (Exception e) {
+			NotificationUtil.error(e.getMessage());
+			return;
+		}
+		if (contractEventFile.getId() != null) {
 			contractEventFileService.delete(contractEventFile);
 		}
 		// 从set中删除

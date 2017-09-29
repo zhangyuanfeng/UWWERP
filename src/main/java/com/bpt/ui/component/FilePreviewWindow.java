@@ -8,12 +8,11 @@ import java.io.InputStream;
 import javax.annotation.PostConstruct;
 
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.context.ApplicationContext;
 import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
 
-import com.bpt.configure.FtpHelper;
 import com.bpt.entity.ContractEventFile;
+import com.bpt.service.FtpService;
 import com.bpt.util.NotificationUtil;
 import com.vaadin.ui.Window;
 
@@ -23,7 +22,7 @@ import com.vaadin.ui.Window;
 public class FilePreviewWindow extends Window {
 
 	@Autowired
-	private ApplicationContext context;
+	private FtpService ftpService;
 
 	private ContractEventFile contractEventFile;
 
@@ -68,10 +67,9 @@ public class FilePreviewWindow extends Window {
 	 * @return
 	 * @throws IOException
 	 */
-	private InputStream getDataSource() throws IOException {
+	private InputStream getDataSource() throws Exception {
 		ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
-		FtpHelper ftpHelper = context.getBean(FtpHelper.class, "/ERP/EventFile/");
-		ftpHelper.retrieveFile(contractEventFile.getFileLocation(), outputStream);
+		ftpService.retrieveFile("EventFile", contractEventFile.getFileLocation(), outputStream);
 		InputStream inputStream = new ByteArrayInputStream(outputStream.toByteArray());
 		outputStream.close();
 		return inputStream;

@@ -1,5 +1,8 @@
 package com.bpt.ui.view.physical.Contract.Event.Laytime;
 
+import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
+import java.io.InputStream;
 import java.text.SimpleDateFormat;
 import java.util.HashSet;
 import java.util.List;
@@ -8,7 +11,6 @@ import java.util.Set;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 
-import com.bpt.configure.FtpSource;
 import com.bpt.entity.ContractCost;
 import com.bpt.entity.ContractEventFile;
 import com.bpt.entity.ContractShipmentEvent;
@@ -17,8 +19,10 @@ import com.bpt.entity.Item;
 import com.bpt.entity.Ship;
 import com.bpt.service.ContractCostService;
 import com.bpt.service.ContractShipmentEventService;
+import com.bpt.service.FtpService;
 import com.bpt.ui.component.FilePreviewWindow;
 import com.bpt.ui.view.physical.Contract.Event.ResourceInfoCard;
+import com.bpt.util.NotificationUtil;
 import com.constant.ItemConstants;
 import com.constant.ItemEnum;
 import com.constant.StringConstants;
@@ -26,6 +30,7 @@ import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.server.FileDownloader;
 import com.vaadin.server.FontAwesome;
 import com.vaadin.server.StreamResource;
+import com.vaadin.server.StreamResource.StreamSource;
 import com.vaadin.ui.Alignment;
 import com.vaadin.ui.Button;
 import com.vaadin.ui.DateField;
@@ -68,11 +73,14 @@ public class BrowseLaytimeView extends Window {
 	private ContractShipmentEventService contractShipmentEventService;
 	@Autowired
 	private ContractCostService contractCostService;
-
+	@Autowired
+	private FtpService ftpService;
+	
 	public BrowseLaytimeView(@Autowired ApplicationContext context) {
 		this.context = context;
 		contractShipmentEventService = context.getBean(ContractShipmentEventService.class);
 		contractCostService = context.getBean(ContractCostService.class);
+		ftpService =context.getBean(FtpService.class);
 		initUI();
 	}
 
@@ -272,8 +280,23 @@ public class BrowseLaytimeView extends Window {
 				downloadButton.addClickListener(e -> {
 					String oldname = contractEventFile.getFileName();
 					String newName = contractEventFile.getFileLocation();
+					
+					StreamSource streamSource = new StreamSource() {
+
+						@Override
+						public InputStream getStream() {
+							ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
+							try {
+								ftpService.retrieveFile("EventFile", newName, outputStream);
+							} catch (Exception e) {
+								NotificationUtil.error(e.getMessage());
+								return null;
+							}
+							return new ByteArrayInputStream(outputStream.toByteArray());
+						}
+					};
 					FileDownloader fileDownloader = new FileDownloader(
-							new StreamResource(context.getBean(FtpSource.class, newName), oldname));
+							new StreamResource(streamSource, oldname));
 					fileDownloader.extend(downloadButton);
 				});
 				operationLayout.addComponents(downloadButton);

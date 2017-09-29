@@ -1,6 +1,8 @@
 package com.bpt.activiti.view;
 
 import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
+import java.io.InputStream;
 import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.HashSet;
@@ -13,8 +15,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 import org.springframework.stereotype.Component;
 
-import com.bpt.configure.FtpHelper;
-import com.bpt.configure.FtpSource;
 import com.bpt.entity.Commodity;
 import com.bpt.entity.Company;
 import com.bpt.entity.CompanyTeam;
@@ -26,6 +26,7 @@ import com.bpt.entity.LongTermContractCommodity;
 import com.bpt.entity.User;
 import com.bpt.service.CompanyService;
 import com.bpt.service.ContractEventFileService;
+import com.bpt.service.FtpService;
 import com.bpt.service.ItemService;
 import com.bpt.service.LongTermContractCommodityService;
 import com.bpt.service.LongTermContractService;
@@ -49,6 +50,7 @@ import com.vaadin.server.FileDownloader;
 import com.vaadin.server.FontAwesome;
 import com.vaadin.server.StreamResource;
 import com.vaadin.server.VaadinSession;
+import com.vaadin.server.StreamResource.StreamSource;
 import com.vaadin.spring.annotation.UIScope;
 import com.vaadin.ui.Button;
 import com.vaadin.ui.ComboBox;
@@ -88,6 +90,8 @@ public class LongTermContractApproveView extends CustomComponent {
 	private UserMemeberService userMemberService;
 	@Autowired
 	private ContractEventFileService contractEventFileService;
+	@Autowired
+	private FtpService ftpService;
 
 	@Autowired
 	private ApplicationContext context;
@@ -1028,14 +1032,29 @@ public class LongTermContractApproveView extends CustomComponent {
 				Button downloadButton = new Button(FontAwesome.DOWNLOAD);
 				String oldname = contractEventFile.getFileName();
 				String newName = contractEventFile.getFileLocation();
-				FtpSource ftpSource = context.getBean(FtpSource.class, newName);
-				FileDownloader fileDownloader = new FileDownloader(new StreamResource(ftpSource, oldname));
+				
+				StreamSource streamSource = new StreamSource() {
+
+					@Override
+					public InputStream getStream() {
+						ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
+						try {
+							ftpService.retrieveFile("EventFile", newName, outputStream);
+						} catch (Exception e) {
+							NotificationUtil.error(e.getMessage());
+							return null;
+						}
+						return new ByteArrayInputStream(outputStream.toByteArray());
+					}
+				};
+				
+				FileDownloader fileDownloader = new FileDownloader(new StreamResource(streamSource, oldname));
 				fileDownloader.extend(downloadButton);
 
 				// Delete Button
 				ConfirmButton deleteBtn = new ConfirmButton(FontAwesome.TRASH_O, StringConstants.CONFIRM_DELETE);
 				deleteBtn.addClickListener(e -> {
-					deleteFile(contractEventFile, ftpSource, table);
+					deleteFile(contractEventFile,  table);
 				});
 				operationLayout.addComponents(downloadButton, deleteBtn);
 
@@ -1055,7 +1074,6 @@ public class LongTermContractApproveView extends CustomComponent {
 		rightlayout.addComponents(filename, upload, table);
 
 		// 点击上传
-		FtpHelper helper = context.getBean(FtpHelper.class, "/ERP/EventFile/");
 		upload.addSucceededListener(new SucceededListener() {
 			@Override
 			public void uploadSucceeded(SucceededEvent event) {
@@ -1068,8 +1086,14 @@ public class LongTermContractApproveView extends CustomComponent {
 				contractEventFile.setUpLoadUser(getCurrentUser());
 				contractEventFile.setEventLinkId(longTermContract.getId());
 				// 讲附件保存到FTP中，同时生成记录
-				helper.storeFile(contractEventFile.getFileLocation(),
-						new ByteArrayInputStream(receiver.getFos().toByteArray()));
+
+				try {
+					ftpService.storeFile("EventFile", contractEventFile.getFileLocation(),
+							new ByteArrayInputStream(receiver.getFos().toByteArray()));
+				} catch (Exception e) {
+					NotificationUtil.error(e.getMessage());
+					return;
+				}
 				contractEventFileService.save(contractEventFile);
 
 				// 更新Table数据
@@ -1091,12 +1115,16 @@ public class LongTermContractApproveView extends CustomComponent {
 	}
 
 	// 删除文件
-	private void deleteFile(ContractEventFile contractEventFile, FtpSource ftpSource, Table table) {
+	private void deleteFile(ContractEventFile contractEventFile, Table table) {
 		if (contractEventFile.getId() == null) {
 			return;
 		}
-		// Delete this file from FTP and DB
-		ftpSource.deleteFileFtp(contractEventFile.getFileLocation());
+		try {
+			ftpService.deleteFile("EventFile",contractEventFile.getFileLocation());
+		} catch (Exception e) {
+			NotificationUtil.error(e.getMessage());
+			return;
+		}
 		contractEventFileService.delete(contractEventFile);
 
 		contractEventFileList.remove(contractEventFile);

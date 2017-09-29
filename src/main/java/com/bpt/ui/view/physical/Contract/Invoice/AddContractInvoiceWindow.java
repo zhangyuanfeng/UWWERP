@@ -1,6 +1,8 @@
 package com.bpt.ui.view.physical.Contract.Invoice;
 
 import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
+import java.io.InputStream;
 import java.math.BigDecimal;
 import java.text.DecimalFormat;
 import java.text.SimpleDateFormat;
@@ -26,8 +28,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 import org.springframework.util.ObjectUtils;
 
-import com.bpt.configure.FtpHelper;
-import com.bpt.configure.FtpSource;
 import com.bpt.entity.BLResourceMapping;
 import com.bpt.entity.Company;
 import com.bpt.entity.Contract;
@@ -56,6 +56,7 @@ import com.bpt.service.ContractInvoiceOffsetService;
 import com.bpt.service.ContractInvoiceService;
 import com.bpt.service.ContractShipmentEventService;
 import com.bpt.service.FileTemplateService;
+import com.bpt.service.FtpService;
 import com.bpt.service.ItemService;
 import com.bpt.service.LCResourceService;
 import com.bpt.ui.component.ConfirmButton;
@@ -86,6 +87,7 @@ import com.vaadin.server.FileDownloader;
 import com.vaadin.server.FontAwesome;
 import com.vaadin.server.StreamResource;
 import com.vaadin.server.VaadinSession;
+import com.vaadin.server.StreamResource.StreamSource;
 import com.vaadin.ui.AbstractSelect.ItemCaptionMode;
 import com.vaadin.ui.Alignment;
 import com.vaadin.ui.Button;
@@ -171,7 +173,6 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 	private BeanItemContainer<ContractEventFile> contractEventFileContainer;
 	private Upload upload;
 	private FtpFileReceiver receiver;
-	private FtpSource ftpSource;
 	private Table upLoadTable;
 	private ContractEventFileService contractEventFileService;
 	private Set<ContractEventFile> contractEventFileList = new HashSet<ContractEventFile>();
@@ -186,6 +187,8 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 	private FormService formService;
 	@Autowired
 	private TaskService taskService;
+	@Autowired
+	private FtpService ftpService;
 
 	public AddContractInvoiceWindow(@Autowired ApplicationContext context, InvoiceRefresh invoiceRefresh) {
 		super();
@@ -209,7 +212,7 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 		blResourceMappingService = context.getBean(BLResourceMappingService.class);
 		fileTemplateService = context.getBean(FileTemplateService.class);
 		blService = context.getBean(BillLadingService.class);
-
+		ftpService = context.getBean(FtpService.class);
 		receiver = new FtpFileReceiver();
 		upload = new Upload(null, receiver);
 		upload.addStyleName("erp-primary");
@@ -1123,18 +1126,21 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 				// 生成新文件名，保存到FTP中的文件名
 				String newFilename = UUID.randomUUID().toString() + "." + FileUtil.getExtensionName(filename);
 				// FTP文件处理器
-				FtpHelper ftpHelper = context.getBean(FtpHelper.class, "/ERP/EventFile/");
-				ftpHelper.storeFile(newFilename, inputStream);
+				try {
+					ftpService.storeFile("EventFile", newFilename, inputStream);
+					ContractEventFile contractEventFile = new ContractEventFile();
+					contractEventFile.setFileName(
+							"BL_" + blResourceMapping.getBl().getBlRef() + "_" + waterRemark + "_" + filename);
+					contractEventFile.setFileLocation(newFilename);
+					contractEventFile.setFileDescription("模版生成" + waterRemark + "版本文件" + filename);
+					contractEventFile.setEventLinkType("Invoice");
+					contractEventFile.setUpLoadUser(getCurrentUser());
+					contractEventFile.setUploadTime(new Date());
+					blEventFileList.add(contractEventFile);
+				} catch (Exception e1) {
+					NotificationUtil.error(e1.getMessage());
+				}
 
-				ContractEventFile contractEventFile = new ContractEventFile();
-				contractEventFile
-						.setFileName("BL_" + blResourceMapping.getBl().getBlRef() + "_" + waterRemark + "_" + filename);
-				contractEventFile.setFileLocation(newFilename);
-				contractEventFile.setFileDescription("模版生成" + waterRemark + "版本文件" + filename);
-				contractEventFile.setEventLinkType("Invoice");
-				contractEventFile.setUpLoadUser(getCurrentUser());
-				contractEventFile.setUploadTime(new Date());
-				blEventFileList.add(contractEventFile);
 				blEventFileContainer.removeAllItems();
 				blEventFileContainer.addAll(blEventFileList);
 			}
@@ -1448,8 +1454,22 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 				Button downloadButton = new Button(FontAwesome.DOWNLOAD);
 				String oldname = contractEventFile.getFileName();
 				String newName = contractEventFile.getFileLocation();
-				FileDownloader fileDownloader = new FileDownloader(
-						new StreamResource(context.getBean(FtpSource.class, newName), oldname));
+
+				StreamSource streamSource = new StreamSource() {
+
+					@Override
+					public InputStream getStream() {
+						ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
+						try {
+							ftpService.retrieveFile("EventFile", newName, outputStream);
+						} catch (Exception e) {
+							NotificationUtil.error(e.getMessage());
+							return null;
+						}
+						return new ByteArrayInputStream(outputStream.toByteArray());
+					}
+				};
+				FileDownloader fileDownloader = new FileDownloader(new StreamResource(streamSource, oldname));
 				fileDownloader.extend(downloadButton);
 
 				// Delete Button
@@ -2550,8 +2570,22 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 				Button downloadButton = new Button(FontAwesome.DOWNLOAD);
 				String oldname = contractEventFile.getFileName();
 				String newName = contractEventFile.getFileLocation();
-				FileDownloader fileDownloader = new FileDownloader(
-						new StreamResource(context.getBean(FtpSource.class, newName), oldname));
+
+				StreamSource streamSource = new StreamSource() {
+
+					@Override
+					public InputStream getStream() {
+						ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
+						try {
+							ftpService.retrieveFile("EventFile", newName, outputStream);
+						} catch (Exception e) {
+							NotificationUtil.error(e.getMessage());
+							return null;
+						}
+						return new ByteArrayInputStream(outputStream.toByteArray());
+					}
+				};
+				FileDownloader fileDownloader = new FileDownloader(new StreamResource(streamSource, oldname));
 				fileDownloader.extend(downloadButton);
 
 				// Delete Button
@@ -2574,7 +2608,6 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 		upLoadTable.setVisibleColumns("fileName", "upLoadUser", "uploadTime", "action");
 		fileLayout.addComponents(name, upload, upLoadTable);
 
-		ftpSource = context.getBean(FtpSource.class, receiver);
 		upload.addSucceededListener(new SucceededListener() {
 
 			@Override
@@ -2587,7 +2620,14 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 				contractEventFile.setUpLoadUser(getCurrentUser());
 				contractEventFile.setUploadTime(new Date());
 				if (!contractEventFile.getFileName().equals("") && contractEventFile.getFileName() != null) {
-					ftpSource.uploadFileFtp();
+
+					try {
+						ftpService.storeFile("EventFile", receiver.getNewName(),
+								new ByteArrayInputStream(receiver.getFos().toByteArray()));
+					} catch (Exception e) {
+						NotificationUtil.error(e.getMessage());
+						return;
+					}
 					contractEventFileList.add(contractEventFile);
 					contractEventFileContainer.removeAllItems();
 					contractEventFileContainer.addAll(contractEventFileList);
@@ -2602,13 +2642,15 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 
 	private void deleteFile(ContractEventFile contractEventFile, Set<ContractEventFile> fileList,
 			BeanItemContainer<ContractEventFile> fileContainer, Table table) {
-		if (contractEventFile.getId() == null) {
-			// Delete this file from FTP
-			ftpSource.deleteFileFtp(contractEventFile.getFileLocation());
-		} else {
-			// Delete this file from FTP
-			ftpSource.deleteFileFtp(contractEventFile.getFileLocation());
-			// Delete this file from database
+
+		try {
+			ftpService.deleteFile("EventFile", contractEventFile.getFileLocation());
+		} catch (Exception e) {
+			NotificationUtil.error(e.getMessage());
+			return;
+		}
+		if (contractEventFile.getId() != null) {
+
 			contractEventFileService.delete(contractEventFile);
 		}
 		// 从set中删除

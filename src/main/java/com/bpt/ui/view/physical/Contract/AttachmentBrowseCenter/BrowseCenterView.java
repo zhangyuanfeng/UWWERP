@@ -1,22 +1,27 @@
 package com.bpt.ui.view.physical.Contract.AttachmentBrowseCenter;
 
+import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
+import java.io.InputStream;
 import java.util.ArrayList;
 import java.util.List;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
-import com.bpt.configure.FtpSource;
 import com.bpt.entity.Contract;
 import com.bpt.entity.ContractEventFile;
 import com.bpt.entity.ContractShipmentEvent;
 import com.bpt.service.ContractShipmentEventService;
+import com.bpt.service.FtpService;
 import com.bpt.ui.component.FilePreviewWindow;
+import com.bpt.util.NotificationUtil;
 import com.constant.StringConstants;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.server.FileDownloader;
 import com.vaadin.server.FontAwesome;
 import com.vaadin.server.StreamResource;
+import com.vaadin.server.StreamResource.StreamSource;
 import com.vaadin.spring.annotation.UIScope;
 import com.vaadin.ui.Button;
 import com.vaadin.ui.CustomComponent;
@@ -42,11 +47,13 @@ public class BrowseCenterView extends CustomComponent {
 
 	private Table table;
 
+	private FtpService ftpService;
+
 	public BrowseCenterView(@Autowired ApplicationContext context) {
 		this.context = context;
 		setCaption(StringConstants.Attachment_Center);
 		contractShipmentEventService = context.getBean(ContractShipmentEventService.class);
-
+		ftpService = context.getBean(FtpService.class);
 		setSizeFull();
 
 		// main
@@ -98,8 +105,21 @@ public class BrowseCenterView extends CustomComponent {
 				downloadButton.addClickListener(e -> {
 					String oldname = contractEventFile.getFileName();
 					String newName = contractEventFile.getFileLocation();
-					FileDownloader fileDownloader = new FileDownloader(
-							new StreamResource(context.getBean(FtpSource.class, newName), oldname));
+					StreamSource streamSource = new StreamSource() {
+
+						@Override
+						public InputStream getStream() {
+							ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
+							try {
+								ftpService.retrieveFile("EventFile", newName, outputStream);
+							} catch (Exception e) {
+								NotificationUtil.error(e.getMessage());
+								return null;
+							}
+							return new ByteArrayInputStream(outputStream.toByteArray());
+						}
+					};
+					FileDownloader fileDownloader = new FileDownloader(new StreamResource(streamSource, oldname));
 					fileDownloader.extend(downloadButton);
 				});
 				operationLayout.addComponents(downloadButton);

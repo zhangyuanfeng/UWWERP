@@ -1,5 +1,8 @@
 package com.bpt.ui.view.physical.Contract.postcontract;
 
+import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
+import java.io.InputStream;
 import java.math.BigDecimal;
 import java.text.SimpleDateFormat;
 import java.util.Date;
@@ -12,7 +15,6 @@ import javax.annotation.PostConstruct;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 
-import com.bpt.configure.FtpSource;
 import com.bpt.entity.Contract;
 import com.bpt.entity.ContractEventFile;
 import com.bpt.entity.ContractResourcePrice;
@@ -26,6 +28,7 @@ import com.bpt.service.ContractService;
 import com.bpt.service.ContractShipmentEventService;
 import com.bpt.service.ContractresourcePriceService;
 import com.bpt.service.ContractresourceService;
+import com.bpt.service.FtpService;
 import com.bpt.service.ResourceComponentService;
 import com.bpt.service.ResourcePriceQPService;
 import com.bpt.ui.component.ConfirmButton;
@@ -44,6 +47,7 @@ import com.vaadin.server.FileDownloader;
 import com.vaadin.server.FontAwesome;
 import com.vaadin.server.StreamResource;
 import com.vaadin.server.VaadinSession;
+import com.vaadin.server.StreamResource.StreamSource;
 import com.vaadin.spring.annotation.SpringView;
 import com.vaadin.ui.Button;
 import com.vaadin.ui.CheckBox;
@@ -101,7 +105,6 @@ public class PostContractDetailView extends CustomComponent implements BaseView 
 	private VerticalLayout resourceLayout;
 	private Set<ContractEventFile> contractEventFileList = new HashSet<ContractEventFile>();
 	private Upload upload;
-	private FtpSource ftpSource;
 	private Table table;
 	private BeanItemContainer<ContractEventFile> contractEventFileContainer;
 
@@ -126,6 +129,8 @@ public class PostContractDetailView extends CustomComponent implements BaseView 
 	private ResourcePriceQPService resourcePriceQPService;
 	@Autowired
 	private ResourceComponentService resourceComponentService;
+	@Autowired
+	private FtpService ftpService;
 
 	@PostConstruct
 	public void init() {
@@ -218,21 +223,34 @@ public class PostContractDetailView extends CustomComponent implements BaseView 
 				Button downloadButton = new Button(FontAwesome.DOWNLOAD);
 				String oldname = contractEventFile.getFileName();
 				String newName = contractEventFile.getFileLocation();
-				FileDownloader fileDownloader = new FileDownloader(
-						new StreamResource(context.getBean(FtpSource.class, newName), oldname));
+				StreamSource streamSource = new StreamSource() {
+
+					@Override
+					public InputStream getStream() {
+						ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
+						try {
+							ftpService.retrieveFile("EventFile", newName, outputStream);
+						} catch (Exception e) {
+							NotificationUtil.error(e.getMessage());
+							return null;
+						}
+						return new ByteArrayInputStream(outputStream.toByteArray());
+					}
+				};
+				FileDownloader fileDownloader = new FileDownloader(new StreamResource(streamSource, oldname));
 				fileDownloader.extend(downloadButton);
 
 				// Delete Button
 				ConfirmButton deleteBtn = new ConfirmButton(FontAwesome.TRASH_O, StringConstants.CONFIRM_DELETE);
 				deleteBtn.addClickListener(e -> {
+					try {
+						ftpService.deleteFile("EventFile", contractEventFile.getFileLocation());
+					} catch (Exception e1) {
+						NotificationUtil.error(e1.getMessage());
+						return;
+					}
 					// 删除
-					if (contractEventFile.getId() == null) {
-						// Delete this file from FTP
-						ftpSource.deleteFileFtp(contractEventFile.getFileLocation());
-					} else {
-						// Delete this file from FTP
-						ftpSource.deleteFileFtp(contractEventFile.getFileLocation());
-						// Delete this file from FTP
+					if (contractEventFile.getId() != null) {
 						contractEventFileService.delete(contractEventFile);
 					}
 					contractEventFileList.remove(contractEventFile);
@@ -272,7 +290,6 @@ public class PostContractDetailView extends CustomComponent implements BaseView 
 		upLayout.addComponents(filename, upload, table);
 
 		// 点击上传
-		ftpSource = context.getBean(FtpSource.class, receiver);
 		upload.addSucceededListener(new SucceededListener() {
 			@Override
 			public void uploadSucceeded(SucceededEvent event) {
@@ -285,7 +302,15 @@ public class PostContractDetailView extends CustomComponent implements BaseView 
 				contractEventFile.setUpLoadUser(getCurrentUser());
 				contractEventFile.setEventLinkId(contract.getId());
 				if (!contractEventFile.getFileName().equals("") && contractEventFile.getFileName() != null) {
-					ftpSource.uploadFileFtp();
+
+					try {
+						ftpService.storeFile("EventFile", receiver.getNewName(),
+								new ByteArrayInputStream(receiver.getFos().toByteArray()));
+					} catch (Exception e) {
+						NotificationUtil.error(e.getMessage());
+						return;
+					}
+
 					Item contractEvent = new Item();
 					contractEvent.setId(ItemConstants.ITEM_CONTRACT);
 

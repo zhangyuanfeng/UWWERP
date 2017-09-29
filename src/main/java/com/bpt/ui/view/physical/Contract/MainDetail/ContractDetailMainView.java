@@ -1,5 +1,8 @@
 package com.bpt.ui.view.physical.Contract.MainDetail;
 
+import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
+import java.io.InputStream;
 import java.math.BigDecimal;
 import java.sql.Timestamp;
 import java.text.DateFormat;
@@ -26,7 +29,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 import org.springframework.stereotype.Component;
 
-import com.bpt.configure.FtpSource;
 import com.bpt.entity.CommodityTypicalValue;
 import com.bpt.entity.Company;
 import com.bpt.entity.CompanyTeam;
@@ -63,6 +65,7 @@ import com.bpt.service.ContractStatusService;
 import com.bpt.service.ContractresourceAmendService;
 import com.bpt.service.ContractresourcePriceService;
 import com.bpt.service.ContractresourceService;
+import com.bpt.service.FtpService;
 import com.bpt.service.ItemService;
 import com.bpt.service.LongTermContractService;
 import com.bpt.service.PortService;
@@ -99,6 +102,7 @@ import com.vaadin.server.FileDownloader;
 import com.vaadin.server.FontAwesome;
 import com.vaadin.server.StreamResource;
 import com.vaadin.server.VaadinSession;
+import com.vaadin.server.StreamResource.StreamSource;
 import com.vaadin.shared.ui.MarginInfo;
 import com.vaadin.shared.ui.label.ContentMode;
 import com.vaadin.spring.annotation.UIScope;
@@ -283,11 +287,11 @@ public class ContractDetailMainView extends CustomComponent {
 	@Autowired
 	private ContractPaymentService contractPaymentService;
 	@Autowired
+	private FtpService ftpService;
+
 	private EmailDataSourceHelper emailDataSourceHelper;
 	// 主信息容器
 	private ERPPanel mainInfoPanel;
-
-	private FtpSource ftpSource;
 
 	private ContractEventFileService contractEventFileService;
 	private CommodityTypicalValueService commodityTypicalValueService;
@@ -324,7 +328,7 @@ public class ContractDetailMainView extends CustomComponent {
 
 		this.context = context;
 		contract = new Contract();
-
+		ftpService = context.getBean(FtpService.class);
 		contractService = context.getBean(ContractService.class);
 		itemService = context.getBean(ItemService.class);
 		contractresourceService = context.getBean(ContractresourceService.class);
@@ -482,8 +486,22 @@ public class ContractDetailMainView extends CustomComponent {
 				Button downloadButton = new Button(FontAwesome.DOWNLOAD);
 				String oldname = contractEventFile.getFileName();
 				String newName = contractEventFile.getFileLocation();
-				FileDownloader fileDownloader = new FileDownloader(
-						new StreamResource(context.getBean(FtpSource.class, newName), oldname));
+
+				StreamSource streamSource = new StreamSource() {
+
+					@Override
+					public InputStream getStream() {
+						ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
+						try {
+							ftpService.retrieveFile("EventFile", newName, outputStream);
+						} catch (Exception e) {
+							NotificationUtil.error(e.getMessage());
+							return null;
+						}
+						return new ByteArrayInputStream(outputStream.toByteArray());
+					}
+				};
+				FileDownloader fileDownloader = new FileDownloader(new StreamResource(streamSource, oldname));
 				fileDownloader.extend(downloadButton);
 
 				// Delete Button
@@ -535,7 +553,6 @@ public class ContractDetailMainView extends CustomComponent {
 						.getId() == ItemConstants.CONTRACT_STATUS_ContractPosted)
 					deleteBtn.setVisible(false);
 
-
 				if (contractEventFile.getFileName().endsWith(".eml")) {
 					Button filePreviewBtn = new Button(FontAwesome.SEARCH);
 					operationLayout.addComponent(filePreviewBtn);
@@ -553,7 +570,6 @@ public class ContractDetailMainView extends CustomComponent {
 		rightlayout.addComponents(filename, upload, table);
 
 		// 点击上传
-		ftpSource = context.getBean(FtpSource.class, receiver);
 		upload.addSucceededListener(new SucceededListener() {
 			@Override
 			public void uploadSucceeded(SucceededEvent event) {
@@ -566,7 +582,14 @@ public class ContractDetailMainView extends CustomComponent {
 				contractEventFile.setUpLoadUser(getCurrentUser());
 				contractEventFile.setEventLinkId(contract.getId());
 				if (!contractEventFile.getFileName().equals("") && contractEventFile.getFileName() != null) {
-					ftpSource.uploadFileFtp();
+
+					try {
+						ftpService.storeFile("EventFile", receiver.getNewName(),
+								new ByteArrayInputStream(receiver.getFos().toByteArray()));
+					} catch (Exception e) {
+						NotificationUtil.error(e.getMessage());
+						return;
+					}
 					Item contractEvent = new Item();
 					contractEvent.setId(ItemConstants.ITEM_CONTRACT);
 
@@ -1055,13 +1078,13 @@ public class ContractDetailMainView extends CustomComponent {
 	}
 
 	private void deleteFile(ContractEventFile contractEventFile) {
-		if (contractEventFile.getId() == null) {
-			// Delete this file from FTP
-			ftpSource.deleteFileFtp(contractEventFile.getFileLocation());
-		} else {
-			// Delete this file from FTP
-			ftpSource.deleteFileFtp(contractEventFile.getFileLocation());
-			// Delete this file from DB
+		try {
+			ftpService.deleteFile("EventFile", contractEventFile.getFileLocation());
+		} catch (Exception e) {
+			NotificationUtil.error(e.getMessage());
+			return;
+		}
+		if (contractEventFile.getId() != null) {
 			contractEventFileService.delete(contractEventFile);
 		}
 		contractEventFileList.remove(contractEventFile);
@@ -1354,16 +1377,16 @@ public class ContractDetailMainView extends CustomComponent {
 			CounterpartyValue.setValue(contract.getCounterpartyId());
 		else
 			CounterpartyValue.setValue(contract.getOfferCounterparty());
-		
+
 		CounterpartyValue.addValueChangeListener(e -> {
 			Contract tmp = new Contract();
-			
+
 			if (CounterpartyValue.getValue() != null)
 				tmp.setCounterpartyId((Company) CounterpartyValue.getValue());
-			
+
 			if (ICounterpartyValue.getValue() != null)
 				tmp.setInvoiceCounterpartyId((Company) ICounterpartyValue.getValue());
-			
+
 			List<LongTermContract> longTermContractList = longTermContractService.findByContractAndConfirmStatus(tmp);
 			longTermContractContainer.removeAllItems();
 			longTermContractContainer.addAll(longTermContractList);
@@ -1403,16 +1426,16 @@ public class ContractDetailMainView extends CustomComponent {
 		ICounterpartyValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
 		ICounterpartyValue.setItemCaptionPropertyId("companyCode");
 		ICounterpartyValue.setValue(contract.getInvoiceCounterpartyId());
-		
+
 		ICounterpartyValue.addValueChangeListener(e -> {
 			Contract tmp = new Contract();
-			
+
 			if (CounterpartyValue.getValue() != null)
 				tmp.setCounterpartyId((Company) CounterpartyValue.getValue());
-			
+
 			if (ICounterpartyValue.getValue() != null)
 				tmp.setInvoiceCounterpartyId((Company) ICounterpartyValue.getValue());
-			
+
 			List<LongTermContract> longTermContractList = longTermContractService.findByContractAndConfirmStatus(tmp);
 			longTermContractContainer.removeAllItems();
 			longTermContractContainer.addAll(longTermContractList);
@@ -1517,13 +1540,13 @@ public class ContractDetailMainView extends CustomComponent {
 			longTermContractValue.setRequired(visible);
 
 			Contract tmp = new Contract();
-			
+
 			if (CounterpartyValue.getValue() != null)
 				tmp.setCounterpartyId((Company) CounterpartyValue.getValue());
-			
+
 			if (ICounterpartyValue.getValue() != null)
 				tmp.setInvoiceCounterpartyId((Company) ICounterpartyValue.getValue());
-			
+
 			List<LongTermContract> longTermContractList = longTermContractService.findByContractAndConfirmStatus(tmp);
 			longTermContractContainer.removeAllItems();
 			longTermContractContainer.addAll(longTermContractList);

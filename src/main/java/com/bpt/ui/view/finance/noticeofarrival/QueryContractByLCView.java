@@ -11,13 +11,8 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.Vector;
 import javax.annotation.PostConstruct;
-import org.activiti.engine.FormService;
-import org.activiti.engine.RepositoryService;
-import org.activiti.engine.repository.ProcessDefinition;
-import org.activiti.engine.runtime.ProcessInstance;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
-import com.bpt.configure.FtpHelper;
 import com.bpt.entity.ArrivalNotice;
 import com.bpt.entity.ContractEventFile;
 import com.bpt.entity.ContractShipmentEvent;
@@ -27,6 +22,7 @@ import com.bpt.entity.Letterofcredit;
 import com.bpt.entity.User;
 import com.bpt.service.ArrivalNoticeService;
 import com.bpt.service.ContractShipmentEventService;
+import com.bpt.service.FtpService;
 import com.bpt.service.LCResourceService;
 import com.bpt.service.LCService;
 import com.bpt.ui.component.ConfirmButton;
@@ -75,7 +71,6 @@ public class QueryContractByLCView extends CustomComponent implements BaseView {
 	private Upload upload;
 	// 接收器
 	private FtpFileReceiver receiver;
-	private FtpHelper ftpHelper;
 	private Set<ContractEventFile> contractEventFileList = new HashSet<ContractEventFile>();
 	private BeanItemContainer<LcResourceMapping> contractContainer;
 	private BeanItemContainer<ContractEventFile> contractEventFileContainer;
@@ -89,14 +84,11 @@ public class QueryContractByLCView extends CustomComponent implements BaseView {
 	@Autowired
 	private ContractShipmentEventService contractShipmentEventService;
 	@Autowired
-	private RepositoryService repositoryService;
-	@Autowired
 	private LCService lcService;
 	@Autowired
 	private ArrivalNoticeService arrivalNoticeService;
-
 	@Autowired
-	private FormService formService;
+	private FtpService ftpService;
 
 	public QueryContractByLCView() {
 
@@ -336,17 +328,7 @@ public class QueryContractByLCView extends CustomComponent implements BaseView {
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
 				ContractEventFile contractEventFile = (ContractEventFile) itemId;
 				HorizontalLayout operationLayout = new HorizontalLayout();
-				// Download Button
-				// Button downloadButton = new Button(FontAwesome.DOWNLOAD);
-				//
-				// // 为组件绑定下载事件
-				// String oldname = contractEventFile.getFileName();
-				// String newName = contractEventFile.getFileLocation();
-				// FileDownloader fileDownloader = new FileDownloader(
-				// new StreamResource(context.getBean(FtpSource.class, newName),
-				// oldname));
-				// fileDownloader.extend(downloadButton);
-
+				
 				// Delete Button
 				ConfirmButton deleteBtn = new ConfirmButton(FontAwesome.TRASH_O, StringConstants.CONFIRM_DELETE);
 				deleteBtn.addClickListener(e -> {
@@ -444,7 +426,7 @@ public class QueryContractByLCView extends CustomComponent implements BaseView {
 		 * newFilename = UUID.randomUUID().toString() + "." +
 		 * FileUtil.getExtensionName(filename);
 		 * 
-		 * ftpHelper.storeFile(newFilename, inputStream);
+		 * ftpService.storeFile("EventFile",newFilename, inputStream);
 		 * 
 		 * ContractEventFile contractEventFile = new ContractEventFile();
 		 * contractEventFile.setFileLocation(newFilename);
@@ -488,6 +470,7 @@ public class QueryContractByLCView extends CustomComponent implements BaseView {
 
 				lcService.save(lc);
 
+				Set<ContractEventFile> contractEventFileLis = new HashSet<>();
 				// 为每个合同都追加附件
 				for (ContractEventFile contractEventFile : contractEventFileList) {
 					// 重命名
@@ -498,10 +481,17 @@ public class QueryContractByLCView extends CustomComponent implements BaseView {
 					contractEventFile.setEventLinkId(ItemConstants.ITEM_NOTICE_OF_ARRIVAL);
 					contractEventFile.setEventLinkType("Notice of Arrival");
 					// 保存
-					ftpHelper.storeFile(newName, new ByteArrayInputStream(map.get(contractEventFile)));
+					try {
+						ftpService.storeFile("EventFile", newName,
+								new ByteArrayInputStream(map.get(contractEventFile)));
+						contractEventFileLis.add(contractEventFile);
+					} catch (Exception e1) {
+						//
+					}
+
 				}
 
-				contractShipmentEvent = contractShipmentEventService.save(contractShipmentEvent, contractEventFileList);
+				contractShipmentEvent = contractShipmentEventService.save(contractShipmentEvent, contractEventFileLis);
 
 				// 添加一个最晚付款日期,保存到notice arrival 表 BE-734
 				ArrivalNotice arrivalNotice = new ArrivalNotice();
@@ -523,7 +513,7 @@ public class QueryContractByLCView extends CustomComponent implements BaseView {
 		// 初始化合同模版
 		// fileTemplateContainer.addAll(fileTemplateService.findAll());
 		// FTP文件处理器
-		ftpHelper = context.getBean(FtpHelper.class, "/ERP/EventFile/");
+		
 	}
 
 	public void submitAfter() {

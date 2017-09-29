@@ -1,5 +1,6 @@
 package com.bpt.ui.view.message;
 
+import java.io.ByteArrayOutputStream;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.List;
@@ -8,7 +9,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 import org.springframework.stereotype.Component;
 
-import com.bpt.configure.FtpHelper;
 import com.bpt.entity.CommodityTypicalValue;
 import com.bpt.entity.ContractEventFile;
 import com.bpt.entity.ContractShipmentEvent;
@@ -23,8 +23,10 @@ import com.bpt.service.ContractEventFileService;
 import com.bpt.service.ContractShipmentEventService;
 import com.bpt.service.DisportDeclarationService;
 import com.bpt.service.EmailLogService;
+import com.bpt.service.FtpService;
 import com.bpt.ui.view.message.SendEmailWindow.EmailDataSource;
 import com.bpt.util.FormatUtil;
+import com.bpt.util.NotificationUtil;
 import com.constant.ItemEnum;
 
 @Component
@@ -42,6 +44,8 @@ public class EmailDataSourceHelper {
 	private DisportDeclarationService disportDeclarationService;
 	@Autowired
 	private EmailLogService emailLogService;
+	@Autowired
+	private FtpService ftpService;
 
 	private SimpleDateFormat dateFormat = new SimpleDateFormat("yyyy-MM-dd");
 
@@ -313,11 +317,18 @@ public class EmailDataSourceHelper {
 				List<Attachment> attachments = new ArrayList<>();
 				List<ContractEventFile> files = contractEventFileService.findByContractShipmentEventAndAttachmentType(
 						event, ItemEnum.getInstance().ATTACHMENT_TYPE_VESSEL_INFO.getItem());
-				FtpHelper ftpHelper = context.getBean(FtpHelper.class, "/ERP/EventFile/");
+
 				for (ContractEventFile file : files) {
 					Attachment attachment = new Attachment();
 					attachment.setFileName(file.getFileName());
-					attachment.setData(ftpHelper.retrieveFile(file.getFileLocation()));
+					ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
+					try {
+						ftpService.retrieveFile("EventFile", file.getFileLocation(), outputStream);
+					} catch (Exception e) {
+						NotificationUtil.error(e.getMessage());
+						continue;
+					}
+					attachment.setData(outputStream.toByteArray());
 					attachments.add(attachment);
 				}
 
@@ -446,7 +457,7 @@ public class EmailDataSourceHelper {
 				for (ResourceComponent resourceComponent : resourceComponents) {
 					loadValueBuffer.append(resourceComponent.getPriceComponent().getComponentName());
 					loadValueBuffer.append(": ");
-					if(resourceComponent.getValue()!=null)
+					if (resourceComponent.getValue() != null)
 						loadValueBuffer.append(resourceComponent.getValue().toString());
 					loadValueBuffer.append("; ");
 				}
@@ -693,7 +704,7 @@ public class EmailDataSourceHelper {
 				ItemEnum.getInstance().CONTRACT_EVENT_MOVEMENT.getItem());
 		if (moventEvents.size() != 0) {
 			ContractShipmentEvent moventEvent = moventEvents.get(0);
-			if(moventEvent.getSubeventType()!=null){
+			if (moventEvent.getSubeventType() != null) {
 				mvBuffer.append(moventEvent.getSubeventType().getName());
 				mvBuffer.append(", ");
 				mvBuffer.append(dateFormat.format(moventEvent.getEventTime()));
@@ -785,7 +796,7 @@ public class EmailDataSourceHelper {
 				return content;
 			}
 		};
-			
+
 		return email;
 	}
 }

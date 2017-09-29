@@ -11,8 +11,8 @@ import org.springframework.context.ApplicationContext;
 import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
 
-import com.bpt.configure.FtpHelper;
 import com.bpt.entity.User;
+import com.bpt.service.FtpService;
 import com.bpt.ui.view.user.user.edit.info.UserInfoView;
 import com.constant.StringConstants;
 import com.vaadin.server.StreamResource;
@@ -35,6 +35,8 @@ public class UserCard extends CustomComponent {
 	private Image modluleIcon;
 	@Autowired
 	private ApplicationContext context;
+	@Autowired
+	private FtpService ftpService;
 
 	public UserCard(User user) {
 		this.userId = user.getId();
@@ -90,10 +92,12 @@ public class UserCard extends CustomComponent {
 			StreamResource.StreamSource source = new StreamResource.StreamSource() {
 				@Override
 				public InputStream getStream() {
-					String directory = "/ERP/user";
-					FtpHelper ftpHelper = context.getBean(FtpHelper.class, directory);
 					ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
-					ftpHelper.retrieveFile(user.getPicture(), outputStream);
+					try {
+						ftpService.retrieveFile("user", user.getPicture(), outputStream);
+					} catch (Exception e) {
+
+					}
 					return new ByteArrayInputStream(outputStream.toByteArray());
 				}
 			};

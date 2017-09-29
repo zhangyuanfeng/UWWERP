@@ -33,7 +33,7 @@ import org.springframework.context.ApplicationContext;
 import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
 
-import com.bpt.configure.FtpHelper;
+import com.bpt.service.FtpService;
 import com.bpt.util.FileUtil;
 import com.bpt.util.NotificationUtil;
 import com.bpt.util.ObjectUtils;
@@ -51,7 +51,8 @@ public class ExcelTemplate implements Template {
 	private String waterRemarkName;
 	@Autowired
 	private ApplicationContext context;
-	
+	@Autowired
+	private FtpService ftpService;
 	// 记录行中 和并列
 	private List<List<Integer[]>> rowForCombineCellList = new ArrayList<List<Integer[]>>();
 	// 记录列中 和并行
@@ -79,8 +80,7 @@ public class ExcelTemplate implements Template {
 		
 		try {
 			// 从FTP服务器读取模板文件
-			FtpHelper ftpHelper = context.getBean(FtpHelper.class, "/ERP/Template/");
-			ftpHelper.retrieveFile(templateName, source);
+			ftpService.retrieveFile("Template",templateName, source);
 			// 将文件与数据整合
 			fillDoc(new ByteArrayInputStream(source.toByteArray()), target, map);
 		} catch (Exception e) {
@@ -1006,8 +1006,7 @@ public class ExcelTemplate implements Template {
 		
 		try {
 			// 从FTP服务器读取模板文件
-			FtpHelper ftpHelper = context.getBean(FtpHelper.class, "/ERP/Template/");
-			ftpHelper.retrieveFile(waterRemarkName, source);
+			ftpService.retrieveFile("Template", waterRemarkName, source);
 		} catch (Exception e) {
 			e.printStackTrace();
 			
