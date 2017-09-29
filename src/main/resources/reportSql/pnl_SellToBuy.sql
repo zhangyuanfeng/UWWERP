@@ -1,5 +1,6 @@
 SELECT
 		cr.buy_id AS 'buy_id',
+		cr.id AS 'sell_id',
 		contractall.company_code AS 'Sell_To',
 		cr.price_short_form AS 'Sell_Price',
 		(

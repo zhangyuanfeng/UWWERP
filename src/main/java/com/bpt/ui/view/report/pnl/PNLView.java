@@ -96,19 +96,45 @@ public class PNLView extends CustomComponent implements BaseView {
 		datas = reportService.findMapObj(fileName);
 		sellDatas = reportService.findMapObj(StringConstants.PNL_SellToBuy_QUERY);
 		List<Object> temp=new ArrayList<Object>();
+		List<Object> tempSum=new ArrayList<Object>();
+		List<Map<String,Object>> tempPNL = new ArrayList<Map<String,Object>>();
 		for(Map<String,Object> data:datas){
+			// 匹配sell数据
 			out:for (Map<String, Object> eMap : sellDatas) {
 				if (data.get("id").equals(eMap.get("buy_id"))) {
 					data.putAll(eMap);
-					if(eMap.get("ExportAmount")!=null&&data.get("ImportAmount")!=null){
-						BigDecimal ex=new BigDecimal(eMap.get("ExportAmount").toString());
-						BigDecimal im=new BigDecimal(data.get("ImportAmount").toString());
-						if(!ex.equals(0)&&!im.equals(0)){
-							data.put("PNL", ex.subtract(im));
-						}
-					}
 					removeList(sellDatas, eMap);
 					break out;
+				}
+			}
+			// 同一个进口合同有多个出口合同  合并出口合同的amount
+			if(!tempSum.contains(data.get("id"))&&data.get("sell_id")!=null){
+				tempSum.add(data.get("id"));
+				data.put("PNLExportAmount", data.get("ExportAmount"));
+				data.put("PNLImportAmount", data.get("ImportAmount"));
+				tempPNL.add(data);
+			}else{
+				for(Map<String,Object> tMap:tempPNL){
+					if(tMap.get("id").equals(data.get("id"))){
+						if(tMap.get("ExportAmount")!=null&&data.get("ExportAmount")!=null){
+							BigDecimal ex=new BigDecimal(tMap.get("ExportAmount").toString());
+							BigDecimal im=new BigDecimal(data.get("ExportAmount").toString());
+							if(!ex.equals(0)&&!im.equals(0)){
+								tMap.put("PNLExportAmount", ex.add(im));
+							}
+						}
+					}
+				}
+			}
+			
+		}
+		// 给PNL赋值 并且删除多余的进口Amount
+		for(Map<String,Object> data:datas){
+			for(Map<String,Object> tMap:tempPNL){
+				if(tMap.get("PNLExportAmount")!=null&&tMap.get("PNLImportAmount")!=null&&tMap.get("id").equals(data.get("id"))){
+					BigDecimal ex=new BigDecimal(tMap.get("PNLExportAmount").toString());
+					BigDecimal im=new BigDecimal(tMap.get("PNLImportAmount").toString());
+					data.put("PNL", ex.subtract(im));
 				}
 			}
 			if(!temp.contains(data.get("id"))){
