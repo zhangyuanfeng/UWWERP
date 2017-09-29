@@ -10,10 +10,12 @@ import com.bpt.configure.FtpSource;
 import com.bpt.entity.ContractEventFile;
 import com.bpt.entity.ContractPayment;
 import com.bpt.entity.Item;
+import com.bpt.entity.ItemGroup;
 import com.bpt.entity.User;
 import com.bpt.service.BankAccountService;
 import com.bpt.service.ContractEventFileService;
 import com.bpt.service.ContractPaymentService;
+import com.bpt.service.ItemGroupService;
 import com.bpt.service.ItemService;
 import com.bpt.service.TrustReceiptService;
 import com.bpt.ui.component.MessageBox;
@@ -31,6 +33,7 @@ import com.vaadin.ui.Upload.SucceededEvent;
 import com.vaadin.ui.Upload.SucceededListener;
 import com.vaadin.ui.Alignment;
 import com.vaadin.ui.Button;
+import com.vaadin.ui.ComboBox;
 import com.vaadin.ui.HorizontalLayout;
 import com.vaadin.ui.Label;
 import com.vaadin.ui.Panel;
@@ -39,6 +42,7 @@ import com.vaadin.ui.UI;
 import com.vaadin.ui.Upload;
 import com.vaadin.ui.VerticalLayout;
 import com.vaadin.ui.Window;
+import com.vaadin.ui.AbstractSelect.ItemCaptionMode;
 
 /** Payment 上传附件界面
  * @author 周昌旭
@@ -59,18 +63,22 @@ public class UploadAttachmentWindow extends Window {
 	private Table fileTable;
 	private FtpFileReceiver receiver;
 	private FtpSource ftpSource;
+	private ComboBox type;
 
 	private BeanItemContainer<ContractEventFile> contractEventFileContainer; 
 	private ContractPaymentService contractPaymentService;
 	private ContractEventFileService contractEventFileService;
+	private ItemService itemService;
+	private ItemGroupService itemGroupService;
 	public UploadAttachmentWindow(@Autowired ApplicationContext context) {
 		super();
 		center();
 		setCaption(StringConstants.Attachment_upload);
-		setClosable(false);
 		context.getBean(ItemService.class);
 		context.getBean(BankAccountService.class);
 		contractPaymentService = context.getBean(ContractPaymentService.class);
+		itemService = context.getBean(ItemService.class);
+		itemGroupService = context.getBean(ItemGroupService.class);
 		context.getBean(TrustReceiptService.class);
 		contractEventFileService = context.getBean(ContractEventFileService.class);
 		receiver = new FtpFileReceiver();
@@ -106,9 +114,24 @@ public class UploadAttachmentWindow extends Window {
 		main.setSpacing(true);
 		
 		HorizontalLayout cssLayout = new HorizontalLayout();
-		cssLayout.setWidth("700");
+		cssLayout.setWidth("1000");
 		cssLayout.setSpacing(true);
 
+		// 附件类型
+		type = new ComboBox();
+		ItemGroup group = itemGroupService.findByName(StringConstants.Attachment_Type);
+		List<Item> itemList = itemService.findByItemGroup(group);
+		BeanItemContainer<Item> itemContainer = new BeanItemContainer<Item>(Item.class);
+		itemContainer.addAll(itemList);
+		type.setContainerDataSource(itemContainer);
+		type.setItemCaptionMode(ItemCaptionMode.PROPERTY);
+		type.setItemCaptionPropertyId("name");
+		type.setNullSelectionItemId("");
+		// 附件类型默认为MT
+		Item itemType= ItemEnum.getInstance().CONTRACTEVENTFILE_TYPE_MT.getItem();
+		type.setValue(itemType);
+		cssLayout.addComponent(type);
+		
 		// 文档上传
 		upload = new Upload(null, receiver);
 		upload.setStyleName("upload-button");
@@ -199,6 +222,10 @@ public class UploadAttachmentWindow extends Window {
 	}
 	
 	public void initEvent() {
+		this.addCloseListener((e)->{
+			PaymentView view = (PaymentView) UI.getCurrent().getNavigator().getCurrentView();
+			view.initData();
+		});
 		submit.addClickListener((e)->{
 			upload.submitUpload();
 		});
@@ -214,7 +241,7 @@ public class UploadAttachmentWindow extends Window {
 				contractEventFile.setUpLoadUser(getCurrentUser());
 				contractEventFile.setEventLinkId(contractPayment.getId());
 				// 附件类型
-				Item itemType= ItemEnum.getInstance().CONTRACTEVENTFILE_TYPE_MT.getItem();
+				Item itemType= (Item) type.getValue();
 				contractEventFile.setAttachmentType(itemType);
 				// 附件状态
 				Item itemStatus= ItemEnum.getInstance().ATTACHMENT_STATUS_VALID.getItem();
@@ -227,6 +254,8 @@ public class UploadAttachmentWindow extends Window {
 					NotificationUtil.success(StringConstants.UPLOAD_SUCCESS);
 					// 刷新附件表格
 					initFileTable();
+				}else{
+					NotificationUtil.error(StringConstants.UPLOAD_ERR);
 				}
 			}
 		});
@@ -281,8 +310,7 @@ public class UploadAttachmentWindow extends Window {
 
 	public void submitAfter() {
 		close();
-		PaymentView view = (PaymentView) UI.getCurrent().getNavigator().getCurrentView();
-		view.initData();
+	
 	}
 
 }

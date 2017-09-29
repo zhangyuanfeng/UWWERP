@@ -26,7 +26,8 @@ public class PaymentSearchService {
 				+ "	pi.`name` AS paymentTermsName, 	p.amount AS amount, concat(ru.lastname, ru.firstname) AS operationUserName,"
 				+ " concat(cu.lastname, cu.firstname) AS inputUserName, ba.account_no AS account, b.company_code AS bankCompanyCode,"
 				+ "	p.payment_date AS paymentDate, 	p.update_time AS updateTime, p.create_time AS inputDate, p.payment_due_date AS paymentDueDate,"
-				+ "	p.payment_role_id AS paymentRoleId FROM contract_payment AS p LEFT JOIN item AS si ON si.id = p.payment_status"
+				+ "	p.payment_role_id AS paymentRoleId ,  CASE WHEN mt.fileCount>0 THEN 'Y' ELSE ''END AS MT"
+				+ " FROM contract_payment AS p LEFT JOIN item AS si ON si.id = p.payment_status"
 				+ " LEFT JOIN item AS pi ON pi.id = p.payment_term LEFT JOIN company AS cp ON cp.id = p.counterparty"
 				+ " LEFT JOIN bank_account ba ON ba.id = p.bank_account LEFT JOIN company b ON b.id = ba.bank"
 				+ " LEFT JOIN USER AS ru ON ru.id = p.request_user LEFT JOIN USER AS cu ON cu.id = p.create_by"
@@ -41,7 +42,11 @@ public class PaymentSearchService {
 				+ " LEFT JOIN contract c ON c.id = CASE 	WHEN r.contract_id IS NULL THEN"
 				+ "	cp.contract_id ELSE r.contract_id END GROUP BY cp.id ) cc ON cc.id = p.id"
 				+ " LEFT JOIN contract AS c ON c.id = cc.contract_id LEFT JOIN item AS ri ON ri.id = c.role_id"
-				+ " LEFT JOIN company AS sp ON sp.id = c.ship_counterparty_id WHERE 1 = 1 ";
+				+ " LEFT JOIN company AS sp ON sp.id = c.ship_counterparty_id "
+				+ " LEFT JOIN (SELECT COUNT(p.id) AS fileCount, p.id "
+				+ " FROM contract_payment p LEFT JOIN contract_event_file f ON p.id = f.event_link_id AND f.event_link_type = 'Payment'"
+				+ " LEFT JOIN item ti ON f.attachment_type = ti.id WHERE ti.`name` = 'MT' GROUP BY p.id ) mt ON p.id = mt.id "
+				+" WHERE 1 = 1 ";
 
 		// 添加条件
 		if (request.getResourceRef() != null && !request.getResourceRef().isEmpty())
