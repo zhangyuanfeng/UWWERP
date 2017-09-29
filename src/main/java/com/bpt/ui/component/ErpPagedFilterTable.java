@@ -29,6 +29,7 @@ import com.vaadin.data.Container;
 import com.vaadin.ui.Button;
 import com.vaadin.ui.CustomTable;
 import com.vaadin.ui.UI;
+import com.vaadin.ui.UniqueSerializable;
 import com.vaadin.server.VaadinSession;
 import com.vaadin.shared.ui.table.TableConstants;
 import com.vaadin.ui.Table.ColumnCollapseEvent;
@@ -374,13 +375,13 @@ public class ErpPagedFilterTable<IndexedContainer> extends PagedFilterTable {
 
 			StringBuffer footer = new StringBuffer();
 			if (columnOperation.isSum())
-				footer.append(" Sum:").append(FormatUtil.formatBigDecimal(columnOperation.getSumValue()));
+				footer.append(FormatUtil.formatBigDecimal(columnOperation.getSumValue())).append(" ");
 			if (columnOperation.isAvg())
-				footer.append(" Avg:").append(FormatUtil.formatBigDecimal(columnOperation.getAvgValue()));
+				footer.append(FormatUtil.formatBigDecimal(columnOperation.getAvgValue())).append(" ");
 			if (columnOperation.isMax())
-				footer.append(" Max:").append(FormatUtil.formatBigDecimal(columnOperation.getMaxValue()));
+				footer.append(FormatUtil.formatBigDecimal(columnOperation.getMaxValue())).append(" ");
 			if (columnOperation.isMin())
-				footer.append(" Min:").append(FormatUtil.formatBigDecimal(columnOperation.getMinValue()));
+				footer.append(FormatUtil.formatBigDecimal(columnOperation.getMinValue())).append(" ");
 
 			setColumnFooter(columnOperation.getColumn(), footer.toString());
 		}
