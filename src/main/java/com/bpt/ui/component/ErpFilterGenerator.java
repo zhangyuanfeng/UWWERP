@@ -25,21 +25,12 @@ public class ErpFilterGenerator implements FilterGenerator {
 
 	private HashMap<String, SelectFilterPopup> selectMap = new HashMap<>();
 	private List<String> calList=new ArrayList<>();
-	private String reportMark="";
 	
 	public void setSelectFilterColumns(String... columns) {
 		selectMap.clear();
 		for (String column : columns) {
 			selectMap.put(column, null);
 		}
-	}
-
-	public String getReportMark() {
-		return reportMark;
-	}
-
-	public void setReportMark(String reportMark) {
-			this.reportMark=reportMark;
 	}
 
 	public void setCalFilterColumns(String... columns) {
