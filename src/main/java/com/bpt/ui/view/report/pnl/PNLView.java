@@ -2,9 +2,6 @@ package com.bpt.ui.view.report.pnl;
 
 import java.math.BigDecimal;
 import java.util.ArrayList;
-import java.util.Collection;
-import java.util.Date;
-import java.text.SimpleDateFormat;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -23,7 +20,6 @@ import com.bpt.ui.view.BaseView;
 import com.bpt.ui.view.report.ReportView;
 import com.bpt.ui.view.report.export.TableExport;
 import com.constant.StringConstants;
-import com.vaadin.data.Property;
 import com.vaadin.data.util.IndexedContainer;
 import com.vaadin.navigator.ViewChangeListener.ViewChangeEvent;
 import com.vaadin.server.FileDownloader;
@@ -35,10 +31,8 @@ import com.vaadin.spring.annotation.UIScope;
 import com.vaadin.ui.Alignment;
 import com.vaadin.ui.Button;
 import com.vaadin.ui.CustomComponent;
-import com.vaadin.ui.CustomTable;
 import com.vaadin.ui.HorizontalLayout;
 import com.vaadin.ui.VerticalLayout;
-import com.vaadin.ui.CustomTable.ColumnGenerator;
 
 @UIScope
 @SpringView(name = PNLView.PNL_VIEW)
@@ -70,6 +64,7 @@ public class PNLView extends CustomComponent implements BaseView {
 	 * 数据集合
 	 */
 	private List<Map<String, Object>> datas = null;
+	private List<Map<String, Object>> sellDatas = null;
 
 	private TableExport tableExport;
 
@@ -99,82 +94,83 @@ public class PNLView extends CustomComponent implements BaseView {
 	private void ProcessingData(String fileName) {
 		// 获取所需数据
 		datas = reportService.findMapObj(fileName);
+		sellDatas = reportService.findMapObj(StringConstants.PNL_SellToBuy_QUERY);
 		List<Object> temp=new ArrayList<Object>();
+		List<Object> tempSum=new ArrayList<Object>();
+		List<Map<String,Object>> tempPNL = new ArrayList<Map<String,Object>>();
 		for(Map<String,Object> data:datas){
-			if(!temp.contains(data.get("id"))){
-				temp.add(data.get("id"));
-			}else{
-				data.put("buy_sum", null);
+			// 匹配sell数据
+			out:for (Map<String, Object> eMap : sellDatas) {
+				if (data.get("id").equals(eMap.get("buy_id"))) {
+					data.putAll(eMap);
+					removeList(sellDatas, eMap);
+					break out;
+				}
 			}
+			// 同一个进口合同有多个出口合同  合并出口合同的amount
+			if(!tempSum.contains(data.get("id"))&&data.get("sell_id")!=null){
+				tempSum.add(data.get("id"));
+				data.put("PNLExportAmount", data.get("ExportAmount"));
+				data.put("PNLImportAmount", data.get("ImportAmount"));
+				tempPNL.add(data);
+			}else{
+				for(Map<String,Object> tMap:tempPNL){
+					if(tMap.get("id").equals(data.get("id"))){
+						if(tMap.get("ExportAmount")!=null&&data.get("ExportAmount")!=null){
+							BigDecimal ex=new BigDecimal(tMap.get("ExportAmount").toString());
+							BigDecimal im=new BigDecimal(data.get("ExportAmount").toString());
+							if(!ex.equals(0)&&!im.equals(0)){
+								tMap.put("PNLExportAmount", ex.add(im));
+							}
+						}
+					}
+				}
+			}
+			
+		}
+		// 给PNL赋值 并且删除多余的进口Amount
+		for(Map<String,Object> data:datas){
+			for(Map<String,Object> tMap:tempPNL){
+				if(tMap.get("PNLExportAmount")!=null&&tMap.get("PNLImportAmount")!=null&&tMap.get("id").equals(data.get("id"))){
+					BigDecimal ex=new BigDecimal(tMap.get("PNLExportAmount").toString());
+					BigDecimal im=new BigDecimal(tMap.get("PNLImportAmount").toString());
+					data.put("PNL", ex.subtract(im));
+				}
+			}
+			if(!temp.contains(data.get("id"))){
+	            temp.add(data.get("id"));
+	        }else{
+	            data.put("ImportAmount", null);
+	        }
 		}
 
 		tabsMap.put("resource_ref", String.class.getName());
 		tabsMap.put("ship_name", String.class.getName());
-		tabsMap.put("buy_counterparty", String.class.getName());
-		tabsMap.put("sell_counterparty", String.class.getName());
-		tabsMap.put("buy_bl_weight", BigDecimal.class.getName());
-		tabsMap.put("buy_sum", BigDecimal.class.getName());
-		tabsMap.put("sell_sum", BigDecimal.class.getName());
-		tabsMap.put("buy_pro_amount", BigDecimal.class.getName());
-		tabsMap.put("buy_adj_amount", BigDecimal.class.getName());
-		tabsMap.put("buy_final_amount", BigDecimal.class.getName());
-		tabsMap.put("buy_ap_amount", BigDecimal.class.getName());
-		tabsMap.put("buy_p_amount", BigDecimal.class.getName());
-		tabsMap.put("buy_s_amount", BigDecimal.class.getName());
-		tabsMap.put("buy_sio2_amount", BigDecimal.class.getName());
-		tabsMap.put("buy_h2o_amount", BigDecimal.class.getName());
-		tabsMap.put("buy_al_amount", BigDecimal.class.getName());
-		tabsMap.put("buy_lump_amount", BigDecimal.class.getName());
-		tabsMap.put("buy_ni_amount", BigDecimal.class.getName());
-		tabsMap.put("buy_size_amount", BigDecimal.class.getName());
-		tabsMap.put("buy_fe_amount", BigDecimal.class.getName());
-		tabsMap.put("sell_pro_amount", BigDecimal.class.getName());
-		tabsMap.put("sell_adj_amount", BigDecimal.class.getName());
-		tabsMap.put("sell_final_amount", BigDecimal.class.getName());
-		tabsMap.put("sell_ap_amount", BigDecimal.class.getName());
-		tabsMap.put("sell_p_amount", BigDecimal.class.getName());
-		tabsMap.put("sell_s_amount", BigDecimal.class.getName());
-		tabsMap.put("sell_sio2_amount", BigDecimal.class.getName());
-		tabsMap.put("sell_h2o_amount", BigDecimal.class.getName());
-		tabsMap.put("sell_al_amount", BigDecimal.class.getName());
-		tabsMap.put("sell_lump_amount", BigDecimal.class.getName());
-		tabsMap.put("sell_ni_amount", BigDecimal.class.getName());
-		tabsMap.put("sell_size_amount", BigDecimal.class.getName());
-		tabsMap.put("sell_fe_amount", BigDecimal.class.getName());
+		tabsMap.put("Regard_As", String.class.getName());
+		tabsMap.put("BL_Weight", BigDecimal.class.getName());
+		tabsMap.put("BL_DMT", BigDecimal.class.getName());
+		tabsMap.put("Buy_Price", String.class.getName());
+		tabsMap.put("Sell_To", String.class.getName());
+		tabsMap.put("Sell_Price", String.class.getName());
+		tabsMap.put("Buy_Price_Fixed", BigDecimal.class.getName());
+		tabsMap.put("Sell_Price_Fixed", BigDecimal.class.getName());
+		tabsMap.put("ImportAmount", BigDecimal.class.getName());
+		tabsMap.put("ExportAmount", BigDecimal.class.getName());
+		tabsMap.put("PNL", BigDecimal.class.getName());
 
 		headerEndatas.put("resource_ref", "Ref");
 		headerEndatas.put("ship_name", "Ship Name");
-		headerEndatas.put("buy_counterparty", "Crt Party");
-		headerEndatas.put("sell_counterparty", "Regard As");
-		headerEndatas.put("buy_bl_weight", "Bl Weight");
-		headerEndatas.put("buy_sum", "Crt Amount");
-		headerEndatas.put("sell_sum", "Sell Amount");
-		headerEndatas.put("buy_pro_amount", "Crt Pro");
-		headerEndatas.put("buy_adj_amount", "Crt Adj");
-		headerEndatas.put("buy_final_amount", "Crt Final");
-		headerEndatas.put("buy_ap_amount", "Crt AP");
-		headerEndatas.put("buy_p_amount", "Crt P");
-		headerEndatas.put("buy_s_amount", "Crt S");
-		headerEndatas.put("buy_sio2_amount", "Crt SiO2");
-		headerEndatas.put("buy_h2o_amount", "Crt H2o");
-		headerEndatas.put("buy_al_amount", "Crt Al");
-		headerEndatas.put("buy_lump_amount", "Crt Lump");
-		headerEndatas.put("buy_ni_amount", "Crt Ni");
-		headerEndatas.put("buy_size_amount", "Crt Size");
-		headerEndatas.put("buy_fe_amount", "Crt Fe");
-		headerEndatas.put("sell_pro_amount", "Sell Pro");
-		headerEndatas.put("sell_adj_amount", "Sell Adj");
-		headerEndatas.put("sell_final_amount", "Sell Final");
-		headerEndatas.put("sell_ap_amount", "Sell AP");
-		headerEndatas.put("sell_p_amount", "Sell P");
-		headerEndatas.put("sell_s_amount", "Sell S");
-		headerEndatas.put("sell_sio2_amount", " Sell SiO2");
-		headerEndatas.put("sell_h2o_amount", "Sell H2o");
-		headerEndatas.put("sell_al_amount", "Sell Al");
-		headerEndatas.put("sell_lump_amount", "Sell Lump");
-		headerEndatas.put("sell_ni_amount", "Sell Ni");
-		headerEndatas.put("sell_size_amount", "Sell Size");
-		headerEndatas.put("sell_fe_amount", "Sell Fe");
+		headerEndatas.put("Regard_As", "Regard As");
+		headerEndatas.put("BL_Weight", "BL Weight");
+		headerEndatas.put("BL_DMT", "BL DMT");
+		headerEndatas.put("Buy_Price", "Buy Price");
+		headerEndatas.put("Sell_To", "Sell To");
+		headerEndatas.put("Sell_Price", "Sell Price");
+		headerEndatas.put("Buy_Price_Fixed", "Buy Price-Fixed");
+		headerEndatas.put("Sell_Price_Fixed", "Sell Price-Fixed");
+		headerEndatas.put("ImportAmount", "ImportAmount");
+		headerEndatas.put("ExportAmount", "ExportAmount");
+		headerEndatas.put("PNL", "PNL");
 	}
 
 	/**
@@ -218,18 +214,16 @@ public class PNLView extends CustomComponent implements BaseView {
 		return ActionLayout;
 	}
 
-	@SuppressWarnings({ "unchecked", "serial" })
+	@SuppressWarnings({ "unchecked"})
 	private ErpPagedFilterTable<IndexedContainer> buildPagedFilterTable() {
 		ErpPagedFilterTable<IndexedContainer> filterTable = context.getBean(ErpPagedFilterTable.class,
 				"0f9e4c25-897a-11e7-8868-005056be5fdf");
 		filterTable.setSizeFull();
 		ErpFilterGenerator filterGenerator = new ErpFilterGenerator();
 		// 设置多选查询列
-		filterGenerator.setSelectFilterColumns("resource_ref", "ship_name", "buy_counterparty", "sell_counterparty");
+		filterGenerator.setSelectFilterColumns("resource_ref", "ship_name", "Regard_As", "Sell_To");
 		// 设置计算列
-		filterGenerator.setCalFilterColumns("buy_sum", "sell_sum");
-		// 设置报表标记
-		filterGenerator.setReportMark("PNL");
+		filterGenerator.setCalFilterColumns("ImportAmount", "ExportAmount","PNL");
 		filterTable.setFilterGenerator(filterGenerator);
 
 		filterTable.setFilterBarVisible(true);
