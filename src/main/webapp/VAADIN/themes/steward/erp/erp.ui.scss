@@ -908,7 +908,7 @@ color:red;
   border-bottom: 1px solid #ddd;
 
 }
-
+.erp-table .v-table-footer td,
 .erp-table .v-table-header td {
   font-weight: bold;
 }
@@ -927,9 +927,11 @@ color:red;
 .erp-table .v-table-table td {
   border-top: none;
 }
+/*该样式会导致表脚和列对不齐
 .erp-table .v-table-footer td {
   border-left: none
 }
+*/
 /*.erp-table .v-table-caption-container,
 .erp-table .v-table-header-drag,
 .erp-table .v-table-footer td,

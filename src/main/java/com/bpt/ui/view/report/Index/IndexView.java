@@ -14,6 +14,8 @@ import java.util.Map.Entry;
 
 import javax.annotation.PostConstruct;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 import org.tepi.filtertable.paged.PagedFilterControlConfig;
@@ -73,6 +75,8 @@ public class IndexView extends CustomComponent implements BaseView {
 
 	private ErpPagedFilterTable<IndexedContainer> pagedFilterTable;
 
+	private final Logger logger = LoggerFactory.getLogger(IndexView.class);
+
 	/**
 	 * 列名
 	 */
@@ -95,7 +99,6 @@ public class IndexView extends CustomComponent implements BaseView {
 	private IndexReportRespond indexReportRespond;
 
 	private ErpIndexedContainer container;
-
 
 	@PostConstruct
 	public void OperationView() {
@@ -128,7 +131,7 @@ public class IndexView extends CustomComponent implements BaseView {
 		mainLayout.addComponent(pagedFilterTable);
 		mainLayout.addComponent(pagedFilterTable.createControls(new PagedFilterControlConfig()));
 		mainLayout.setExpandRatio(pagedFilterTable, 1.0f);
-		 mainLayout.addComponent(buildActionLayout());
+		mainLayout.addComponent(buildActionLayout());
 
 		initEvent();
 		setSizeFull();
@@ -171,24 +174,24 @@ public class IndexView extends CustomComponent implements BaseView {
 			tabsList = priceIndexService.findByComponentTypeAndComponentDesc(gourpid,
 					indexReportRespond.getIndexDesc());
 		} else {
-			//配置表
-			PersonalizeTable personalizeTable = personalizeTableService.findByCode("586ece6a-a28f-11e7-8868-005056be5fdf");
-			List<PersonalizeColumn> personalizeColumn=null;
-			if(personalizeTable!=null){
-				personalizeColumn = personalizeColumnService
-						.findByPersonalizeTable(personalizeTable);
+			// 配置表
+			PersonalizeTable personalizeTable = personalizeTableService
+					.findByCode("586ece6a-a28f-11e7-8868-005056be5fdf");
+			List<PersonalizeColumn> personalizeColumn = null;
+			if (personalizeTable != null) {
+				personalizeColumn = personalizeColumnService.findByPersonalizeTable(personalizeTable);
 			}
-			if(personalizeColumn!=null){
-				for(PersonalizeColumn p:personalizeColumn){
-					if(!"element_date".equals(p.getName().toString())){
+			if (personalizeColumn != null) {
+				for (PersonalizeColumn p : personalizeColumn) {
+					if (!"element_date".equals(p.getName().toString())) {
 						tabsMap.put(p.getName().toString(), BigDecimal.class.getName());
 					}
 				}
-			}else{
+			} else {
 				tabsList = priceIndexService.findByComponentType(gourpid);
 			}
 		}
-		if(tabsList!=null){
+		if (tabsList != null) {
 			for (PriceIndex index : tabsList) {
 				tabsMap.put(index.getComponentCode(), BigDecimal.class.getName());
 			}
@@ -213,7 +216,6 @@ public class IndexView extends CustomComponent implements BaseView {
 			}
 
 		}
-
 	}
 
 	/**
@@ -261,8 +263,13 @@ public class IndexView extends CustomComponent implements BaseView {
 				"586ece6a-a28f-11e7-8868-005056be5fdf");
 
 		filterTable.setSizeFull();
-
 		filterTable.setFilterBarVisible(true);
+		filterTable.setFooterVisible(true);
+		// 为所有BigDecimal类型的列添加平均值
+		for (Entry<String, Object> entry : tabsMap.entrySet()) {
+			if (entry.getValue().equals(BigDecimal.class.getName()))
+				filterTable.addColumnOperation(entry.getKey(), false, false, true, false);
+		}
 
 		container = new ErpIndexedContainer(tabsMap);
 		filterTable.setContainerDataSource(container);
