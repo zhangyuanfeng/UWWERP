@@ -8,6 +8,8 @@ public class FormatUtil {
 	private static DecimalFormat decimalFormatForLabel = new DecimalFormat(",##0.00");
 
 	private static DecimalFormat decimalFormatForValue = new DecimalFormat(",##0.000");
+	
+	private static DecimalFormat decimalFormatForParameter = new DecimalFormat(",##0.0000");
 
 	private static DecimalFormat decimalFormatForNumber = new DecimalFormat("##0.00#");
 
@@ -30,5 +32,12 @@ public class FormatUtil {
 			bigDecimal = new BigDecimal("0");
 		}
 		return decimalFormatForNumber.format(bigDecimal);
+	}
+	
+	public static String formatBigDecimalForParameter(BigDecimal bigDecimal) {
+		if (bigDecimal == null) {
+			bigDecimal = new BigDecimal("0");
+		}
+		return decimalFormatForParameter.format(bigDecimal);
 	}
 }

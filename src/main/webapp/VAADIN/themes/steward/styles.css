@@ -11753,7 +11753,7 @@ div.v-layout.v-horizontal.v-widget {
 	border-bottom: 1px solid #ddd;
 }
 
-.steward .erp-table .v-table-header td {
+.steward .erp-table .v-table-footer td, .steward .erp-table .v-table-header td {
 	font-weight: bold;
 }
 
@@ -11772,10 +11772,6 @@ div.v-layout.v-horizontal.v-widget {
 
 .steward .erp-table .v-table-table td {
 	border-top: none;
-}
-
-.steward .erp-table .v-table-footer td {
-	border-left: none;
 }
 
 .steward .erp-table [class*="-row"].v-selected {

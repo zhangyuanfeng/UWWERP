@@ -4,9 +4,11 @@ import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import java.math.BigDecimal;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map.Entry;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
@@ -15,6 +17,7 @@ import org.tepi.filtertable.paged.PagedFilterTable;
 import com.bpt.service.ContractService;
 import com.bpt.ui.view.physical.Contract.ContractDetail;
 import com.bpt.ui.view.report.SelectFilterPopup;
+import com.bpt.util.FormatUtil;
 import com.bpt.entity.PersonalizeColumn;
 import com.bpt.entity.PersonalizeConfigure;
 import com.bpt.entity.PersonalizeTable;
@@ -26,6 +29,7 @@ import com.vaadin.data.Container;
 import com.vaadin.ui.Button;
 import com.vaadin.ui.CustomTable;
 import com.vaadin.ui.UI;
+import com.vaadin.ui.UniqueSerializable;
 import com.vaadin.server.VaadinSession;
 import com.vaadin.shared.ui.table.TableConstants;
 import com.vaadin.ui.Table.ColumnCollapseEvent;
@@ -60,6 +64,8 @@ public class ErpPagedFilterTable<IndexedContainer> extends PagedFilterTable {
 	private PersonalizeConfigureService personalizeConfigureService;
 	@Autowired
 	private ContractService contractService;
+
+	private List<ColumnOperation> columnOperationList = new ArrayList<>();
 
 	private ErpPagedFilterTable() {
 		super();
@@ -103,7 +109,6 @@ public class ErpPagedFilterTable<IndexedContainer> extends PagedFilterTable {
 	@Override
 	public void attach() {
 		super.attach();
-
 		if (personalizeTable == null) {
 			// 初始化
 			initTable();
@@ -276,6 +281,7 @@ public class ErpPagedFilterTable<IndexedContainer> extends PagedFilterTable {
 			// 计算列
 			addCalFilterGenerator();
 			handleFilterGenerator();
+			dataOperation();
 		});
 	}
 
@@ -289,32 +295,36 @@ public class ErpPagedFilterTable<IndexedContainer> extends PagedFilterTable {
 			Container container = getContainerDataSource();
 			List<Object> items = (List<Object>) container.getItemIds();
 			for (String property : calList) {
-				BigDecimal sum=new BigDecimal(0);
+				BigDecimal sum = new BigDecimal(0);
 				for (Object item : items) {
 					Object value = container.getContainerProperty(item, property).getValue();
 					if (value != null && !value.equals("")) {
-						if(value.getClass()==java.lang.String.class){
-							if(((String)value).contains("+")){
-								sum=sum.add(new BigDecimal(((String)value).substring(1, ((String)value).length())));
-							}else if(((String)value).contains("-")){
-								sum=sum.subtract(new BigDecimal(((String)value).substring(1, ((String)value).length())));
-							}else{
-								sum=sum.add(new BigDecimal((String)value));
+						if (value.getClass() == java.lang.String.class) {
+							if (((String) value).contains("+")) {
+								sum = sum.add(new BigDecimal(((String) value).substring(1, ((String) value).length())));
+							} else if (((String) value).contains("-")) {
+								sum = sum.subtract(
+										new BigDecimal(((String) value).substring(1, ((String) value).length())));
+							} else {
+								sum = sum.add(new BigDecimal((String) value));
 							}
 						}
-						if(value.getClass()==java.math.BigDecimal.class){
-							sum=sum.add((BigDecimal)value);
+						if (value.getClass() == java.math.BigDecimal.class) {
+							sum = sum.add((BigDecimal) value);
 						}
 					}
 				}
-				super.setColumnFooter(property, sum.setScale(2,BigDecimal.ROUND_HALF_UP).toString());
+				super.setColumnFooter(property, sum.setScale(2, BigDecimal.ROUND_HALF_UP).toString());
 			}
-			if("PNL".equals(erpFilterGenerator.getReportMark())){
-				if(super.getColumnFooter("buy_sum")!=null&&super.getColumnFooter("sell_sum")!=null){
-					super.setColumnFooter("buy_pro_amount", "Profit:  "+(new BigDecimal(super.getColumnFooter("sell_sum")).subtract(new BigDecimal(super.getColumnFooter("buy_sum"))).setScale(2,BigDecimal.ROUND_HALF_UP).toString()));
+			if ("PNL".equals(erpFilterGenerator.getReportMark())) {
+				if (super.getColumnFooter("buy_sum") != null && super.getColumnFooter("sell_sum") != null) {
+					super.setColumnFooter("buy_pro_amount",
+							"Profit:  " + (new BigDecimal(super.getColumnFooter("sell_sum"))
+									.subtract(new BigDecimal(super.getColumnFooter("buy_sum")))
+									.setScale(2, BigDecimal.ROUND_HALF_UP).toString()));
 				}
 			}
-		}		
+		}
 	}
 
 	@SuppressWarnings("unchecked")
@@ -343,6 +353,39 @@ public class ErpPagedFilterTable<IndexedContainer> extends PagedFilterTable {
 			// 更新显示
 			erpFilterGenerator.update();
 		}
+	}
+
+	@SuppressWarnings("unchecked")
+	private void dataOperation() {
+
+		Container container = getContainerDataSource();
+		List<Object> items = (List<Object>) container.getItemIds();
+		for (Object item : items) {
+			// 对一些列做数据处理前摇
+			for (ColumnOperation columnOperation : columnOperationList) {
+				Object value = container.getContainerProperty(item, columnOperation.getColumn()).getValue();
+				if (value != null && !value.equals(""))
+					columnOperation.addValue(new BigDecimal(value.toString()));
+			}
+		}
+
+		// 处理每一列的数值，并根据设置来控制显示
+		for (ColumnOperation columnOperation : columnOperationList) {
+			columnOperation.handle();
+
+			StringBuffer footer = new StringBuffer();
+			if (columnOperation.isSum())
+				footer.append(FormatUtil.formatBigDecimal(columnOperation.getSumValue())).append(" ");
+			if (columnOperation.isAvg())
+				footer.append(FormatUtil.formatBigDecimal(columnOperation.getAvgValue())).append(" ");
+			if (columnOperation.isMax())
+				footer.append(FormatUtil.formatBigDecimal(columnOperation.getMaxValue())).append(" ");
+			if (columnOperation.isMin())
+				footer.append(FormatUtil.formatBigDecimal(columnOperation.getMinValue())).append(" ");
+
+			setColumnFooter(columnOperation.getColumn(), footer.toString());
+		}
+
 	}
 
 	/**
@@ -440,6 +483,113 @@ public class ErpPagedFilterTable<IndexedContainer> extends PagedFilterTable {
 
 		}
 		return null;
+	}
+
+	/**
+	 * 为某列在列脚处添加数据操作，如取该列最大值，最小值，平均值，汇总值。
+	 * 
+	 * @param column
+	 * @param type
+	 */
+	public void addColumnOperation(String column, boolean max, boolean min, boolean avg, boolean sum) {
+		columnOperationList.add(new ColumnOperation(column, max, min, avg, sum));
+	}
+
+	private class ColumnOperation {
+
+		private String column;
+
+		private boolean max;
+
+		private boolean min;
+
+		private boolean avg;
+
+		private boolean sum;
+
+		private List<BigDecimal> valueList = new ArrayList<>();
+
+		private BigDecimal maxValue;
+		private BigDecimal minValue;
+		private BigDecimal avgValue;
+		private BigDecimal sumValue;
+
+		public ColumnOperation(String column, boolean max, boolean min, boolean avg, boolean sum) {
+			super();
+			this.column = column;
+			this.max = max;
+			this.min = min;
+			this.avg = avg;
+			this.sum = sum;
+		}
+
+		public String getColumn() {
+			return column;
+		}
+
+		public void addValue(BigDecimal value) {
+			valueList.add(value);
+		}
+
+		/**
+		 * 请在获取值之前调用
+		 */
+		public void handle() {
+			maxValue = new BigDecimal("0");
+			minValue = new BigDecimal("0");
+			avgValue = new BigDecimal("0");
+			sumValue = new BigDecimal("0");
+			// 如果没有元素
+			if (valueList.size() == 0)
+				return;
+
+			Collections.sort(valueList);
+			maxValue = valueList.get(valueList.size() - 1);
+			minValue = valueList.get(0);
+
+			for (BigDecimal value : valueList) {
+				sumValue = sumValue.add(value);
+			}
+
+			avgValue = sumValue.divide(new BigDecimal(valueList.size()), BigDecimal.ROUND_HALF_UP);
+
+			// 清空，为了下次处理
+			valueList.clear();
+		}
+
+		public BigDecimal getMaxValue() {
+			return maxValue;
+		}
+
+		public BigDecimal getMinValue() {
+
+			return minValue;
+		}
+
+		public BigDecimal getAvgValue() {
+			return avgValue;
+		}
+
+		public BigDecimal getSumValue() {
+			return sumValue;
+		}
+
+		public boolean isMax() {
+			return max;
+		}
+
+		public boolean isMin() {
+			return min;
+		}
+
+		public boolean isAvg() {
+			return avg;
+		}
+
+		public boolean isSum() {
+			return sum;
+		}
+
 	}
 
 }
