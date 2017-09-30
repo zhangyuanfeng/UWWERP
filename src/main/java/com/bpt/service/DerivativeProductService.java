@@ -3,7 +3,6 @@ package com.bpt.service;
 import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Service;
 
 import com.bpt.entity.DerivativeProduct;
@@ -34,7 +33,7 @@ public class DerivativeProductService {
 			return null;
 		}
 		
-		if (!date.matches("^\\d{2}((0\\d)|(1[12]))$")) {
+		if (!date.matches("^\\d{2}((0[1-9])|(1[012]))$")) {
 			return null;
 		}
 		
