@@ -126,6 +126,8 @@ public class DerivativeTrustView extends CustomComponent implements BaseView {
 	
 	private DateField tradeDateValue;
 	
+	private VerticalLayout verticalLayout;
+	
 	@PostConstruct
 	private void init() {
 		initUI();
@@ -146,30 +148,34 @@ public class DerivativeTrustView extends CustomComponent implements BaseView {
 		CssLayout actionLayout = actionLayout();
 		mainLayout.addComponent(actionLayout);
 		
+		verticalLayout = new VerticalLayout();
+		mainLayout.addComponent(verticalLayout);
+		
 		GridLayout turstInfo = buildTrustGrid();
-		mainLayout.addComponent(turstInfo);
+		verticalLayout.addComponent(turstInfo);
 
 		GridLayout mainInfo = buildFutureGrid();
-		mainLayout.addComponent(mainInfo);
+		verticalLayout.addComponent(mainInfo);
 		
 		Table futurePosTable = buildFuturePosTable();
-		mainLayout.addComponent(futurePosTable);
+		verticalLayout.addComponent(futurePosTable);
 		
 		Table stockPosTable = buildStockPosTable();
-		mainLayout.addComponent(stockPosTable);
+		verticalLayout.addComponent(stockPosTable);
 		
 		HorizontalLayout charttableLayout = new HorizontalLayout();
+		verticalLayout.addComponent(charttableLayout);
+		
 		Chart leverageChart = leverageChart();
 		charttableLayout.addComponent(leverageChart);
 		Chart unitPriceChart = unitPriceChart();
 		charttableLayout.addComponent(unitPriceChart);
-		mainLayout.addComponent(charttableLayout);
 		
 		HorizontalLayout charttableLayout2 = new HorizontalLayout();
+		verticalLayout.addComponent(charttableLayout2);
+		
 		Chart profitChart = profitChart();
 		charttableLayout2.addComponent(profitChart);
-		mainLayout.addComponent(charttableLayout2);
-		
 		Chart profitDetailChart = profitDetailChart();
 		charttableLayout2.addComponent(profitDetailChart);
 	}
@@ -179,6 +185,56 @@ public class DerivativeTrustView extends CustomComponent implements BaseView {
 		actionLayout.addStyleName("erp-pr-100");
 		actionLayout.setWidth("100%");
 		
+		Button export = new Button("刷新");
+		actionLayout.addComponent(export);
+		export.addStyleName("erp-btn erp-primary erp-pull-right erp-mr-5");
+		
+		tradeDateValue = new DateField();
+		actionLayout.addComponent(tradeDateValue);
+		tradeDateValue.setDateFormat("yyyy-MM-dd");
+		tradeDateValue.setValue(new Date());
+		tradeDateValue.addStyleName("erp-pull-right erp-mr-10");
+
+		tradeDateValue.addValueChangeListener(e -> {
+			if (tradeDateValue.getValue() != null) {
+				tradeDate = tradeDateValue.getValue();
+			}
+		});
+		
+		export.addClickListener(e -> {
+			if (tradeDateValue.getValue() != null) {
+				verticalLayout.removeAllComponents();
+				
+				GridLayout turstInfo = buildTrustGrid();
+				verticalLayout.addComponent(turstInfo);
+
+				GridLayout mainInfo = buildFutureGrid();
+				verticalLayout.addComponent(mainInfo);
+				
+				Table futurePosTable = buildFuturePosTable();
+				verticalLayout.addComponent(futurePosTable);
+				
+				Table stockPosTable = buildStockPosTable();
+				verticalLayout.addComponent(stockPosTable);
+				
+				HorizontalLayout charttableLayout = new HorizontalLayout();
+				verticalLayout.addComponent(charttableLayout);
+				
+				Chart leverageChart = leverageChart();
+				charttableLayout.addComponent(leverageChart);
+				Chart unitPriceChart = unitPriceChart();
+				charttableLayout.addComponent(unitPriceChart);
+				
+				HorizontalLayout charttableLayout2 = new HorizontalLayout();
+				verticalLayout.addComponent(charttableLayout2);
+				
+				Chart profitChart = profitChart();
+				charttableLayout2.addComponent(profitChart);
+				Chart profitDetailChart = profitDetailChart();
+				charttableLayout2.addComponent(profitDetailChart);
+			}
+		});
+/*		
 		Button export = new Button(StringConstants.Export);
 		actionLayout.addComponent(export);
 		export.addStyleName("erp-btn erp-primary erp-pull-right erp-mr-5");
@@ -204,11 +260,9 @@ public class DerivativeTrustView extends CustomComponent implements BaseView {
 				tradeDate = tradeDateValue.getValue();
 				
 				report.initData(tradeDate);
-				
-				initUI();
 			}
 		});
-		
+*/		
 		return actionLayout;
 	}
 
