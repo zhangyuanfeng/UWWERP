@@ -70,11 +70,15 @@ public class DerivativeTrustDetailService {
 		return derivativeTrustDetailRepository.findByTradeDate(tradeDate);
 	}
 	
-	public List<DerivativeTrustDetail> findByDerivativeTrust(DerivativeTrust derivativeTrust){
-		return derivativeTrustDetailRepository.findByDerivativeTrust(derivativeTrust);
+	public List<DerivativeTrustDetail> findByDerivativeTrust(Date tradeDate, DerivativeTrust derivativeTrust){
+		return derivativeTrustDetailRepository.findByDerivativeTrust(tradeDate, derivativeTrust);
 	}
 	
 	public DerivativeTrustDetail save(DerivativeTrustDetail detail){
 		return derivativeTrustDetailRepository.save(detail);
+	}
+	
+	public Date findValidDateByTradeDateAndTrust(Date tradeDate, Integer account) {
+		return derivativeTrustDetailRepository.findValidDateByTradeDateAndTrust(tradeDate, account);
 	}
 }
