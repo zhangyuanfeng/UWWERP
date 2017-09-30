@@ -1,5 +1,6 @@
 SELECT
 	contractresource.id,
+contractall.role_id,
 	contractresource.resource_ref,
 	contractall.ship_name,
 	contractall.company_code AS 'Regard_As',
@@ -352,35 +353,8 @@ LEFT JOIN (
 	ORDER BY
 		contract_resource_forcast.pricecenter_mtd
 ) mtd ON mtd.contract_resource_id = contractresource.id /*sell to buy*/
-LEFT JOIN (
-	SELECT
-		cr.buy_id AS 'buy_id'
-	FROM
-		(
-			SELECT
-				cr.id,
-				contractresource.id AS 'buy_id'
-			FROM
-				contractresource
-			INNER JOIN contractresource cr ON cr.counterparty_resource = contractresource.id
-		) cr /*二次费用*/
-	LEFT JOIN (
-		SELECT
-			cc.contractresource_id,
-			SUM(cc.amount) AS 'amount'
-		FROM
-			contract_cost cc
-		WHERE
-			cc.cost_status != 131
-		AND cc.cost_type = 142
-		GROUP BY
-			cc.contractresource_id
-	) adj ON adj.contractresource_id = cr.id
-	WHERE
-		adj.amount IS NOT NULL
-) selltobuy ON selltobuy.buy_id = contractresource.id
-WHERE
-	adj.amount IS NOT NULL OR final.amount IS NOT NULL/*除去已对应的sell*/
+LEFT JOIN WHERE
+	(adj.amount IS NOT NULL OR final.amount IS NOT NULL/*除去已对应的sell*/)
 AND contractresource.id NOT IN (
 	SELECT
 		cr.id
@@ -388,3 +362,4 @@ AND contractresource.id NOT IN (
 		contractresource
 	INNER JOIN contractresource cr ON cr.counterparty_resource = contractresource.id
 )
+AND 	contractall.role_id = 1

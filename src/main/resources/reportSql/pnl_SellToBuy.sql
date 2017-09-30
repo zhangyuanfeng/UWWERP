@@ -27,7 +27,7 @@ SELECT
 			SELECT
 				cr.id AS 'id',
 				contractresource.id AS 'buy_id',
-				contractresource.price_short_form,
+				cr.price_short_form,
 				contractresource.resource_ref AS 'resource_ref',
 				cr.contract_id
 			FROM
