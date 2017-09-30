@@ -27,6 +27,6 @@ public interface DerivativeFutureGroupBalanceRepository extends CrudRepository<D
 	@Query(value="SELECT * FROM derivative_future_group_balance p where p.account_id = ?1 and p.future_group = ?2 and p.total_gross_profit is not null order by p.trade_date desc limit 1", nativeQuery = true)
 	public DerivativeFutureGroupBalance findLastTradeDateByAccountAndFutureGroup(Integer account, Integer futureGroup);
 
-	@Query(value="SELECT * FROM derivative_future_group_balance p where p.trade_date <= ?1 and p.account_id = ?2 and p.future_group = ?3 and p.total_gross_profit is not null order by p.trade_date desc limit 1", nativeQuery = true)
+	@Query(value="SELECT * FROM derivative_future_group_balance p where p.trade_date = ?1 and p.account_id = ?2 and p.future_group = ?3 and p.total_gross_profit is not null order by p.trade_date desc limit 1", nativeQuery = true)
 	public DerivativeFutureGroupBalance findOneByTradeDateByAccountAndFutureGroup(Date tradeDate, Integer account, Integer futureGroup);
 }

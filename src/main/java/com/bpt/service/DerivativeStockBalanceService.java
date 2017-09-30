@@ -39,8 +39,8 @@ public class DerivativeStockBalanceService {
 		return derivativeStockBalanceRepository.findByLastTradeDateAndAccount(account);
 	}
 	
-	public DerivativeStockBalance findOneByTradeDateAndAccount(Date TradeDate, Integer account){
-		return derivativeStockBalanceRepository.findOneByTradeDateAndAccount(TradeDate, account);
+	public DerivativeStockBalance findOneByTradeDateAndAccountAndRealProfitAmount(Date TradeDate, Integer account){
+		return derivativeStockBalanceRepository.findOneByTradeDateAndAccountAndRealProfitAmount(TradeDate, account);
 	}
 	
 	public DerivativeStockBalance findByTradeDateAndAccount(Date tradeDate, DerivativeAccount account){

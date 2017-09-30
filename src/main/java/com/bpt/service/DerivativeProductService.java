@@ -38,7 +38,7 @@ public class DerivativeProductService {
 			return null;
 		}
 		
-		List<DerivativeProduct> list = derivativeProductRepository.findByDateAndFutureGroup("%" + date, futureGroup);
+		List<DerivativeProduct> list = derivativeProductRepository.findByDateAndFutureGroup(date, futureGroup);
 		
 		if (ObjectUtils.isEmpty(list)) {
 			return null;

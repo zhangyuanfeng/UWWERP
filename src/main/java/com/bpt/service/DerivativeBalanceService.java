@@ -71,6 +71,11 @@ public class DerivativeBalanceService {
 	public DerivativeBalance findLatestSetByAccount(Integer accountId){
 		return derivativeBalanceRepository.findLatestByAccount(accountId);
 	}
+	
+	public DerivativeBalance findOneByTradeDateAndAccountAndBalanceAmount(Date tradeDate, Integer accountId){
+		return derivativeBalanceRepository.findOneByTradeDateAndAccountAndBalanceAmount(tradeDate, accountId);
+	}
+	
 	public List<DerivativeBalance> findByAccount(DerivativeAccount account){
 		return derivativeBalanceRepository.findByAccount(account);
 	}

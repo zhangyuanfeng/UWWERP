@@ -80,6 +80,7 @@ import com.vaadin.server.StreamResource.StreamSource;
 public class DerivativeTrustReport implements StreamSource {
 	
 	private Date tradeDate;
+	private Date validTradeDate;
 	private DerivativeAccount account;
 	private List<Item> typeList;
 	
@@ -124,10 +125,10 @@ public class DerivativeTrustReport implements StreamSource {
 			Sheet sheet = (Sheet) workbook.createSheet("DerivativeTrust");
 			
 			int rowNum = 0;
-			rowNum = buildTrustGrid(tradeDate, sheet, rowNum);
-			rowNum = buildFutureGrid(tradeDate, sheet, rowNum);
-			rowNum = buildFuturePosTable(tradeDate, sheet, rowNum);
-			rowNum = buildStockPosTable(tradeDate, sheet, rowNum);
+			rowNum = buildTrustGrid(sheet, rowNum);
+			rowNum = buildFutureGrid(sheet, rowNum);
+			rowNum = buildFuturePosTable(sheet, rowNum);
+			rowNum = buildStockPosTable(sheet, rowNum);
 			
 			// 开始打水印
 	        Drawing drawing = sheet.createDrawingPatriarch();
@@ -146,7 +147,7 @@ public class DerivativeTrustReport implements StreamSource {
 		return new ByteArrayInputStream(buffer.toByteArray());
 	}
 	
-	private int buildTrustGrid(Date tradeDate, Sheet sheet, int rowNum) {
+	private int buildTrustGrid(Sheet sheet, int rowNum) {
 		Row headRow = sheet.createRow(rowNum);
 		rowNum ++;
 		
@@ -155,15 +156,21 @@ public class DerivativeTrustReport implements StreamSource {
 		
 		DerivativeBalance futureBalance = derivativeBalanceService.findLatestSetByAccount(2);
 		
+		account = futureBalance.getAccount();
+		
 		DerivativeTrust trust = derivativeTrustService.findByDerivativeAccount(futureBalance.getAccount());
 		
-		DerivativeStockBalance stockBalance = derivativeStockBalanceService.findOneByTradeDateAndAccount(tradeDate, 2);
+		validTradeDate = 
+				derivativeTrustDetailService.findValidDateByTradeDateAndTrust(tradeDate, trust.getId());
+		
+		DerivativeStockBalance stockBalance = 
+				derivativeStockBalanceService.findOneByTradeDateAndAccountAndRealProfitAmount(validTradeDate, 2);
 		
 		DerivativeTrustDetail trustDetail = 
-				derivativeTrustDetailService.findOneByTradeDateAndTrustAndTotalAmount(tradeDate, trust.getId());
+				derivativeTrustDetailService.findOneByTradeDateAndTrustAndTotalAmount(validTradeDate, trust.getId());
 		
 		DerivativeTrustDetail leverageDetail = 
-				derivativeTrustDetailService.findOneByTradeDateAndTrustAndLeverage(tradeDate, trust.getId());
+				derivativeTrustDetailService.findOneByTradeDateAndTrustAndLeverage(validTradeDate, trust.getId());
 
 		BigDecimal totalMagFee = derivativeTrustDetailService.findSumManageFeeByTrust(trust.getId());
 		BigDecimal totalTrustFee = derivativeTrustDetailService.findSumTrustFeeByTrust(trust.getId());
@@ -303,7 +310,7 @@ public class DerivativeTrustReport implements StreamSource {
 		return rowNum;
 	}
 	
-	private int buildFutureGrid(Date tradeDate, Sheet sheet, int rowNum) {
+	private int buildFutureGrid(Sheet sheet, int rowNum) {
 		typeList = itemService.findByGroup(79);
 		
 		Row headRow = sheet.createRow(rowNum);
@@ -352,7 +359,8 @@ public class DerivativeTrustReport implements StreamSource {
 			Cell cell5 = row5.createCell(i);
 			
 			DerivativeFutureGroupBalance balance = 
-					derivativeFutureGroupBalanceService.findOneByTradeDateByAccountAndFutureGroup(tradeDate, 2, type.getId());
+					derivativeFutureGroupBalanceService.findOneByTradeDateByAccountAndFutureGroup(validTradeDate, 2, type.getId());
+			
 			if(balance !=null){		
 				account = balance.getAccount();
 				
@@ -378,13 +386,13 @@ public class DerivativeTrustReport implements StreamSource {
 		return rowNum;
 	}
 	
-	private int buildFuturePosTable(Date tradeDate, Sheet sheet, int rowNum) {
+	private int buildFuturePosTable(Sheet sheet, int rowNum) {
 		Map<Integer, Integer> lot = new HashMap<Integer, Integer>();
 		Map<Integer, Integer> title = new HashMap<Integer, Integer>();
 		
 		for(Item type : typeList) {
 			DerivativePosition elementData = 
-					derivativePositionService.findByTradeDateAndAccountAndFutureType(tradeDate, account, type.getId());
+					derivativePositionService.findByTradeDateAndAccountAndFutureType(validTradeDate, account, type.getId());
 			
 			if (elementData == null)
 				continue;
@@ -456,7 +464,7 @@ public class DerivativeTrustReport implements StreamSource {
 		return rowNum;
 	}
 
-	private int buildStockPosTable(Date tradeDate, Sheet sheet, int rowNum) {
+	private int buildStockPosTable(Sheet sheet, int rowNum) {
 		Row headRow = sheet.createRow(rowNum);
 		rowNum ++;
 		
@@ -485,7 +493,9 @@ public class DerivativeTrustReport implements StreamSource {
 		headCell = headRow.createCell(8);
 		headCell.setCellValue("交易市场");
 		
-		List<DerivativeStockBalanceDetail> list = derivativeStockBalanceDetailService.findByTradeDateAndAccount(tradeDate, account);
+		List<DerivativeStockBalanceDetail> list = 
+				derivativeStockBalanceDetailService.findByTradeDateAndAccount(validTradeDate, account);
+		
 		for (DerivativeStockBalanceDetail detail : list) {
 			Row row = sheet.createRow(rowNum);
 			rowNum ++;
@@ -552,7 +562,7 @@ public class DerivativeTrustReport implements StreamSource {
 		TimeSeries timeSeries = new TimeSeries("杠杆率", Day.class);
 		
 		DerivativeTrust trust = derivativeTrustService.findById(1);
-		List<DerivativeTrustDetail> trustDetailList = derivativeTrustDetailService.findByDerivativeTrust(trust);
+		List<DerivativeTrustDetail> trustDetailList = derivativeTrustDetailService.findByDerivativeTrust(tradeDate, trust);
 		for (DerivativeTrustDetail trustDetail : trustDetailList) {
 			if (trustDetail.getTradeDate() == null)
 				continue;
@@ -584,7 +594,7 @@ public class DerivativeTrustReport implements StreamSource {
 		TimeSeries timeSeries = new TimeSeries("净值", Day.class); 
 		
 		DerivativeTrust trust = derivativeTrustService.findById(1);
-		List<DerivativeTrustDetail> trustDetailList = derivativeTrustDetailService.findByDerivativeTrust(trust);
+		List<DerivativeTrustDetail> trustDetailList = derivativeTrustDetailService.findByDerivativeTrust(tradeDate, trust);
         for(DerivativeTrustDetail trustDetail:trustDetailList){
         	if (trustDetail.getTradeDate() == null)
 				continue;
@@ -617,7 +627,7 @@ public class DerivativeTrustReport implements StreamSource {
 		TimeSeries timeSeries = new TimeSeries("净利润(YTD)", Day.class); 
 		
 		DerivativeTrust trust = derivativeTrustService.findById(1);
-		List<DerivativeTrustDetail> trustDetailList = derivativeTrustDetailService.findByDerivativeTrust(trust);
+		List<DerivativeTrustDetail> trustDetailList = derivativeTrustDetailService.findByDerivativeTrust(tradeDate, trust);
         for(DerivativeTrustDetail trustDetail:trustDetailList) {
         	if (trustDetail.getTradeDate() == null)
 				continue;
@@ -718,9 +728,13 @@ public class DerivativeTrustReport implements StreamSource {
 		DefaultCategoryDataset dataset = new DefaultCategoryDataset();
 		
 		DerivativeTrust trust = derivativeTrustService.findById(1);
-	    DerivativeTrustDetail trustDetail = derivativeTrustDetailService.findLastTradeDateByTrust(trust.getId());
-	    DerivativeStockBalance stockBalance = derivativeStockBalanceService.findByLastTradeDateAndAccount(2);
-	    DerivativeBalance futureBalance = derivativeBalanceService.findLatestSetByAccount(2);
+		
+	    DerivativeTrustDetail trustDetail = 
+	    		derivativeTrustDetailService.findOneByTradeDateAndTrustAndTotalAmount(tradeDate, trust.getId());
+	    DerivativeStockBalance stockBalance = 
+	    		derivativeStockBalanceService.findOneByTradeDateAndAccountAndRealProfitAmount(tradeDate, 2);
+	    DerivativeBalance futureBalance = 
+	    		derivativeBalanceService.findOneByTradeDateAndAccountAndBalanceAmount(tradeDate, 2);
 	    
 	    BigDecimal subtract = new BigDecimal(0);
 	    if (futureBalance.getBalanceAmount() != null 
