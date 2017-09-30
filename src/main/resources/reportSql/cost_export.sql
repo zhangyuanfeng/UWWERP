@@ -242,7 +242,11 @@ LEFT JOIN (
 			WHEN contract_invoice.invoice_status_id IN (64, 152, 153) THEN
 				'已出票'
 			ELSE
-				'未出票'
+				CASE 
+					WHEN contract_invoice.invoice_type_id=157 THEN '已单独出票'
+					ELSE
+					'未出票'
+				END
 			END
 			END AS 'status',
 			company.company_code AS 'counterparty'
@@ -308,7 +312,11 @@ LEFT JOIN (
 			WHEN contract_invoice.invoice_status_id IN (64, 152, 153) THEN
 				'已出票'
 			ELSE
-				'未出票'
+				CASE 
+					WHEN contract_invoice.invoice_type_id=157 THEN '已单独出票'
+					ELSE
+					'未出票'
+				END
 			END
 			END AS 'status',
 			company.company_code AS 'counterparty'
@@ -374,7 +382,11 @@ LEFT JOIN (
 			WHEN contract_invoice.invoice_status_id IN (64, 152, 153) THEN
 				'已出票'
 			ELSE
-				'未出票'
+				CASE 
+					WHEN contract_invoice.invoice_type_id=157 THEN '已单独出票'
+					ELSE
+					'未出票'
+				END
 			END
 			END AS 'status',
 			company.company_code AS 'counterparty'
@@ -440,7 +452,11 @@ LEFT JOIN (
 			WHEN contract_invoice.invoice_status_id IN (64, 152, 153) THEN
 				'已出票'
 			ELSE
-				'未出票'
+				CASE 
+					WHEN contract_invoice.invoice_type_id=157 THEN '已单独出票'
+					ELSE
+					'未出票'
+				END
 			END
 			END AS 'status',
 			company.company_code AS 'counterparty'
@@ -506,7 +522,11 @@ LEFT JOIN (
 			WHEN contract_invoice.invoice_status_id IN (64, 152, 153) THEN
 				'已出票'
 			ELSE
-				'未出票'
+				CASE 
+					WHEN contract_invoice.invoice_type_id=157 THEN '已单独出票'
+					ELSE
+					'未出票'
+				END
 			END
 			END AS 'status',
 			company.company_code AS 'counterparty'
@@ -577,7 +597,11 @@ LEFT JOIN (
 			WHEN contract_invoice.invoice_status_id IN (64, 152, 153) THEN
 				'已出票'
 			ELSE
-				'未出票'
+				CASE 
+					WHEN contract_invoice.invoice_type_id=157 THEN '已单独出票'
+					ELSE
+					'未出票'
+				END
 			END
 			END AS 'status',
 			company.company_code AS 'counterparty'
