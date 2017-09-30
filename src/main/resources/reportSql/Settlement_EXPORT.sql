@@ -43,6 +43,7 @@ else crf.pricecenter_pro end ) * (
 ) AS 'Est_Outstanding',
 crf.final_unit_price 'Est_Price',
 crf.out_lc_amount 'LC_OutSide_Amount'
+,crf.qp_start_time,crf.qp_end_time
 FROM
 	contractresource
 LEFT JOIN contract_resource_forcast crf ON crf.contract_resource_id = contractresource.id

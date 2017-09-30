@@ -137,6 +137,8 @@ public class SettlementImportView extends CustomComponent implements BaseView {
 		tabsMap.put("Est_Outstanding", BigDecimal.class.getName());
 		tabsMap.put("LC_OutSide_Amount", BigDecimal.class.getName());
 		tabsMap.put("Est_Price", BigDecimal.class.getName());
+		tabsMap.put("qp_start_time", Date.class.getName());
+		tabsMap.put("qp_end_time", Date.class.getName());
 
 		headerEndatas.put("Crt_No.", "Crt No.");
 		headerEndatas.put("Res_No.", "Res No.");
@@ -156,6 +158,8 @@ public class SettlementImportView extends CustomComponent implements BaseView {
 		headerEndatas.put("Est_Outstanding", "Est Outstanding");
 		headerEndatas.put("LC_OutSide_Amount", "LC OutSide Amount");
 		headerEndatas.put("Est_Price", "Est Price");
+		headerEndatas.put("qp_start_time", "QP Start Date");
+		headerEndatas.put("qp_end_time", "QP End Date");
 	}
 
 	/**
