@@ -380,7 +380,7 @@ LEFT JOIN (
 		adj.amount IS NOT NULL
 ) selltobuy ON selltobuy.buy_id = contractresource.id
 WHERE
-	adj.amount IS NOT NULL /*除去已对应的sell*/
+	adj.amount IS NOT NULL OR final.amount IS NOT NULL/*除去已对应的sell*/
 AND contractresource.id NOT IN (
 	SELECT
 		cr.id
