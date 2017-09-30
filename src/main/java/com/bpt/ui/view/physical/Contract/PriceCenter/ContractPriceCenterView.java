@@ -370,7 +370,7 @@ public class ContractPriceCenterView extends CustomComponent {
 					MTDtotalValue = finaltotalValue;
 					finalTotal = finalTotal.add(finalTotalValue);
 				}else{
-					String[] arr = StringUtils.trimSpaces(finaltotalValue.getValue()).split("\\s+");
+					String[] arr = StringUtils.trimSpaces(MTDtotalValue.getValue()).split("\\s+");
 					if (arr.length > 1) {
 						finalTotal = finalTotal.add(new BigDecimal(arr[1].replaceAll(",", "")));
 					}

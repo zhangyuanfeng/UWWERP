@@ -237,29 +237,13 @@ LEFT JOIN (
 		final.contractresource_id
 ) final ON final.contractresource_id = contractresource.id
 LEFT JOIN (
-	SELECT
-		contract_cost.contractresource_id,
-		SUM(cpd.amount) as amount
-	FROM
-		contract_invoice_detail
-	LEFT JOIN contract_cost ON contract_cost.id = contract_invoice_detail.cost_id
-	LEFT JOIN (
-		SELECT
-			contract_payment_detail.amount,
-			contract_payment_detail.contract_invoice_id
-		FROM
-			contract_payment_detail
-		LEFT JOIN contract_payment ON contract_payment.id = contract_payment_detail.payment_id
-		WHERE
-			contract_payment.payment_status = 38
-	) cpd ON cpd.contract_invoice_id = contract_invoice_detail.invoice_id
-	WHERE
-		cpd.amount IS NOT NULL
-	AND contract_cost.cost_status in (129,374)
-	GROUP BY
-		contract_cost.contractresource_id
-	ORDER BY
-		contract_cost.contractresource_id
+SELECT contractresource_id,sum(contract_payment_detail.amount) AS amount 
+FROM contract_payment_detail
+LEFT JOIN contract_payment ON contract_payment.id = contract_payment_detail.payment_id
+LEFT JOIN ( SELECT DISTINCT contract_cost.contractresource_id,contract_invoice_detail.invoice_id
+FROM contract_invoice_detail LEFT JOIN contract_cost ON contract_cost.id = contract_invoice_detail.cost_id
+) invoiceResource ON invoiceResource.invoice_id = contract_payment_detail.contract_invoice_id
+WHERE contract_payment.payment_status = 38 GROUP BY invoiceResource.contractresource_id
 ) settled ON settled.contractresource_id = contractresource.id
 LEFT JOIN (
 	SELECT
