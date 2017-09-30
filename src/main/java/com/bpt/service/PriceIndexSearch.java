@@ -60,8 +60,8 @@ public class PriceIndexSearch {
 				+ " CASE WHEN t.element_value IS NOT NULL THEN 1 WHEN d.element_value IS NOT NULL THEN 2 ELSE 0 END AS type, "
 				+ " CASE WHEN t.element_value IS NOT NULL THEN t.element_value WHEN d.element_value IS NOT NULL THEN d.element_value ELSE NULL END AS value "
 				+ " FROM price_index p "
-				+ " LEFT JOIN market_element_tmp t ON p.id = t.element_id AND t.element_date = '" + date + "'"
-				+ " LEFT JOIN market_element_data d ON p.id = d.element_id  AND d.element_date = '" + date + "'"
+				+ " LEFT JOIN market_element_tmp t ON p.id = t.element_id AND date(t.element_date) = '" + date + "'"
+				+ " LEFT JOIN market_element_data d ON p.id = d.element_id  AND date(d.element_date) = '" + date + "'"
 				+ " WHERE p.id =" + id;
 		return sql;
 	}
