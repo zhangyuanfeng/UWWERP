@@ -2,6 +2,8 @@ package com.bpt.ui.view.report;
 
 import com.bpt.ui.view.report.BalancePayment.BalancePaymentView;
 import com.bpt.ui.view.report.BalancePaymentSummary.BalancePaymentSummaryView;
+import com.bpt.ui.view.report.CostExport.CostExportView;
+import com.bpt.ui.view.report.CostImport.CostImportView;
 import com.bpt.ui.view.report.Index.IndexView;
 import com.bpt.ui.view.report.Inventory.InventoryView;
 import com.bpt.ui.view.report.InvoiceExport.InvoiceExportView;
@@ -46,7 +48,9 @@ public enum ReportType {
 	REMIND_TASK_VIEW("RemindTask", RemindTaskView.REMIND_TASK_VIEW, "Remind Task Report"),
 	PNL_VIEW("PNL", PNLView.PNL_VIEW, "PNL Report"),
 	Position_VIEW("Position Report", PositionView.POSITION_VIEW, "Position Report"),
-	INDEX_VIEW("Index", IndexView.INDEX_VIEW, "Index Report");
+	INDEX_VIEW("Index", IndexView.INDEX_VIEW, "Index Report"),
+	Cost_Import_VIEW("Cost_Import", CostImportView.Cost_Import_VIEW, "Cost Report-Import"),
+	Cost_Export_VIEW("Cost_Export", CostExportView.Cost_Export_VIEW, "Cost Report-Export");
 	/**
 	 * 模块
 	 */

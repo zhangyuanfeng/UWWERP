@@ -888,7 +888,8 @@ public class StringConstants {
 	public static final String INVOICE_EXPORT = "reportSql" + File.separator + "INVOICE_EXPORT.sql";
 	public static final String POSITION_QP_REPORT = "reportSql" + File.separator + "position_QP.sql";
 	public static final String POSITION_FIXED_REPORT = "reportSql" + File.separator + "position_FIXED.sql";
-	
+	public static final String Cost_IMPORT = "reportSql" + File.separator + "cost_import.sql";
+	public static final String Cost_EXPORT = "reportSql" + File.separator + "cost_export.sql";
 	public static final String REMIND_TASK_QUERY = "reportSql" + File.separator + "REMIND_TASK.sql";
 	public static final String PNL_QUERY = "reportSql" + File.separator + "pnl.sql";
 
