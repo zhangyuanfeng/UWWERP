@@ -217,7 +217,7 @@ LEFT JOIN (
 					'已确认',
 					advance.`status`
 				)
-			WHEN contract_cost.cost_status = 374 THEN
+			WHEN contract_cost.cost_status in (127,374) THEN
 				CONCAT(
 					'未确认',
 					advance.`status`
@@ -290,7 +290,7 @@ LEFT JOIN (
 				CASE
 			WHEN contract_cost.cost_status = 129 THEN
 				CONCAT('已确认', pro.`status`)
-			WHEN contract_cost.cost_status = 374 THEN
+			WHEN contract_cost.cost_status in (127,374) THEN
 				CONCAT('未确认', pro.`status`)
 			ELSE
 				pro.`status`
@@ -360,7 +360,7 @@ LEFT JOIN (
 				CASE
 			WHEN contract_cost.cost_status = 129 THEN
 				CONCAT('已确认', pa.`status`)
-			WHEN contract_cost.cost_status = 374 THEN
+			WHEN contract_cost.cost_status in (127,374) THEN
 				CONCAT('未确认', pa.`status`)
 			ELSE
 				pa.`status`
@@ -430,7 +430,7 @@ LEFT JOIN (
 				CASE
 			WHEN contract_cost.cost_status = 129 THEN
 				CONCAT('已确认', final.`status`)
-			WHEN contract_cost.cost_status = 374 THEN
+			WHEN contract_cost.cost_status in (127,374) THEN
 				CONCAT('未确认', final.`status`)
 			ELSE
 				final.`status`
@@ -500,7 +500,7 @@ LEFT JOIN (
 				CASE
 			WHEN contract_cost.cost_status = 129 THEN
 				CONCAT('已确认', fd.`status`)
-			WHEN contract_cost.cost_status = 374 THEN
+			WHEN contract_cost.cost_status in (127,374) THEN
 				CONCAT('未确认', fd.`status`)
 			ELSE
 				fd.`status`
@@ -572,7 +572,7 @@ LEFT JOIN (
 					'已确认',
 					laytime.`status`
 				)
-			WHEN contract_cost.cost_status = 374 THEN
+			WHEN contract_cost.cost_status in (127,374) THEN
 				CONCAT(
 					'未确认',
 					laytime.`status`
