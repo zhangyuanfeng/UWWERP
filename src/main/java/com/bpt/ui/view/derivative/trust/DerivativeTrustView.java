@@ -274,14 +274,16 @@ public class DerivativeTrustView extends CustomComponent implements BaseView {
 		mainInfo.addStyleName("erp-form-view");
 		mainInfo.setWidth("100%");
 		
-		DerivativeBalance futureBalance = derivativeBalanceService.findLatestSetByAccount(2);
+		account = new DerivativeAccount();// futureBalance.getAccount();
+		account.setId(2);
 		
-		account = futureBalance.getAccount();
-		
-		DerivativeTrust trust = derivativeTrustService.findByDerivativeAccount(futureBalance.getAccount());
+		DerivativeTrust trust = derivativeTrustService.findByDerivativeAccount(account);
 		
 		validTradeDate = 
 				derivativeTrustDetailService.findValidDateByTradeDateAndTrust(tradeDate, trust.getId());
+		
+		DerivativeBalance futureBalance = 
+				derivativeBalanceService.findOneByTradeDateAndAccountAndBalanceAmount(validTradeDate, 2);
 		
 		DerivativeStockBalance stockBalance = 
 				derivativeStockBalanceService.findOneByTradeDateAndAccountAndRealProfitAmount(validTradeDate, 2);

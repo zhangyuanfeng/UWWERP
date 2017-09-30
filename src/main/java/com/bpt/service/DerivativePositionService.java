@@ -90,7 +90,7 @@ public class DerivativePositionService {
 		Calendar minCalendar = Calendar.getInstance();
 		minCalendar.setTime(date);
 		if(minCalendar.get(Calendar.DAY_OF_MONTH) > 10){
-			minCalendar.add(Calendar.MONTH, 12);
+			minCalendar.add(Calendar.MONTH, 1);
 		}
 		
         Calendar maxCalendar = Calendar.getInstance();
