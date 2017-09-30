@@ -319,4 +319,4 @@ SELECT
 			contract_resource_forcast.pricecenter_mtd
 	)mtd ON mtd.contract_resource_id=cr.id
 	WHERE
-		adj.amount IS NOT NULL
+		adj.amount IS NOT NULL OR final.amount IS NOT NULL
