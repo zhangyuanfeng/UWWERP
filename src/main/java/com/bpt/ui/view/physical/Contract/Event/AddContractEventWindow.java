@@ -898,6 +898,8 @@ public class AddContractEventWindow extends Window {
 
 				// ERP-229
 				if (movementSet.contains(eventType.getId())) {
+					vesselMovementCard = context.getBean(VesselMovementEventCard.class);
+					vesselMovementCard.initEditEvent(contractShipmentEvent);
 					vesselMovementCard.submit(contractShipmentEvent);
 				}
 
