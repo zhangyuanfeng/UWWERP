@@ -3,6 +3,7 @@ package com.bpt.ui.view.physical.Contract.LC.search;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.List;
+
 import javax.annotation.PostConstruct;
 
 import org.activiti.engine.HistoryService;
@@ -12,10 +13,12 @@ import org.springframework.context.ApplicationContext;
 import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
 import org.tepi.filtertable.paged.PagedFilterControlConfig;
+
 import com.bpt.entity.Item;
 import com.bpt.entity.Letterofcredit;
 import com.bpt.service.ItemService;
 import com.bpt.service.LCService;
+import com.bpt.ui.component.CustFileDownloader;
 import com.bpt.ui.component.ErpPagedFilterTable;
 import com.bpt.ui.component.NumberLabel;
 import com.bpt.ui.view.physical.Contract.LC.AddLCWindow;
@@ -24,16 +27,16 @@ import com.bpt.ui.view.physical.Contract.LC.IssueLCWindow;
 import com.bpt.ui.view.physical.Contract.LC.LCDecorator;
 import com.bpt.ui.view.physical.Contract.LC.LCView;
 import com.bpt.ui.view.physical.Contract.LC.lcamend.LCAmendWindow;
-import com.bpt.util.EnumUtil;
 import com.bpt.ui.view.physical.Contract.log.LogWindow;
 import com.bpt.ui.view.report.export.TableExport;
+import com.bpt.util.EnumUtil;
 import com.bpt.util.StringUtils;
 import com.constant.ItemConstants;
 import com.constant.LCStatus;
 import com.constant.StringConstants;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.data.util.IndexedContainer;
-import com.vaadin.server.FileDownloader;
+//import com.vaadin.server.FileDownloader;
 import com.vaadin.server.FontAwesome;
 import com.vaadin.server.StreamResource;
 import com.vaadin.ui.Alignment;
@@ -401,7 +404,7 @@ public class LCPanel extends CustomComponent {
 		tableExport = context.getBean(TableExport.class);
 		tableExport.initData("LC Report", table);
 
-		FileDownloader xlsxDownloader = new FileDownloader(new StreamResource(tableExport, "LC_Report.xlsx"));
+		CustFileDownloader xlsxDownloader = new CustFileDownloader(new StreamResource(tableExport, "LC_Report.xlsx"));
 		xlsxDownloader.extend(export);
 
 		table.addValueChangeListener(e -> {
@@ -415,7 +418,7 @@ public class LCPanel extends CustomComponent {
 			tableExport.clear();
 			tableExport.initData("LC Report", table);
 
-			FileDownloader downloader = new FileDownloader(new StreamResource(tableExport, "LC_Report.xlsx"));
+			CustFileDownloader downloader = new CustFileDownloader(new StreamResource(tableExport, "LC_Report.xlsx"));
 			downloader.extend(exportBT);
 		});
 

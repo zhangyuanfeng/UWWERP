@@ -26,6 +26,7 @@ import com.bpt.service.ContractPaymentService;
 import com.bpt.service.InvoiceSearchService;
 import com.bpt.service.ItemService;
 import com.bpt.ui.component.ConfirmButton;
+import com.bpt.ui.component.CustFileDownloader;
 import com.bpt.ui.component.ErpPagedFilterTable;
 import com.bpt.ui.view.physical.Contract.Invoice.AddContractInvoiceWindow;
 import com.bpt.ui.view.physical.Contract.Invoice.CompleteInvoiceWindow;
@@ -42,7 +43,7 @@ import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.data.util.IndexedContainer;
 import com.vaadin.event.ItemClickEvent;
 import com.vaadin.event.ItemClickEvent.ItemClickListener;
-import com.vaadin.server.FileDownloader;
+//import com.vaadin.server.FileDownloader;
 import com.vaadin.server.FontAwesome;
 import com.vaadin.server.StreamResource;
 import com.vaadin.ui.Alignment;
@@ -464,7 +465,7 @@ public class InvoiceSearch extends CustomComponent {
 		tableExport = context.getBean(TableExport.class);
 		tableExport.initData("Invoice Report", table);
 
-		FileDownloader xlsxDownloader = new FileDownloader(new StreamResource(tableExport, "Invoice_Report.xlsx"));
+		CustFileDownloader xlsxDownloader = new CustFileDownloader(new StreamResource(tableExport, "Invoice_Report.xlsx"));
 		xlsxDownloader.extend(export);
 
 		table.addValueChangeListener(e -> {
@@ -478,7 +479,7 @@ public class InvoiceSearch extends CustomComponent {
 			tableExport.clear();
 			tableExport.initData("Invoice Report", table);
 
-			FileDownloader downloader = new FileDownloader(new StreamResource(tableExport, "Invoice_Report.xlsx"));
+			CustFileDownloader downloader = new CustFileDownloader(new StreamResource(tableExport, "Invoice_Report.xlsx"));
 			downloader.extend(exportBT);
 		});
 

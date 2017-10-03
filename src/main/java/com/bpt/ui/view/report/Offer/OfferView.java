@@ -11,9 +11,11 @@ import javax.annotation.PostConstruct;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 import org.tepi.filtertable.paged.PagedFilterControlConfig;
+
 import com.bpt.entity.Contract;
 import com.bpt.service.ContractService;
 import com.bpt.service.ReportService;
+import com.bpt.ui.component.CustFileDownloader;
 import com.bpt.ui.component.ErpIndexedContainer;
 import com.bpt.ui.component.ErpPagedFilterTable;
 import com.bpt.ui.view.BaseView;
@@ -26,7 +28,7 @@ import com.vaadin.data.util.IndexedContainer;
 import com.vaadin.event.ItemClickEvent;
 import com.vaadin.event.ItemClickEvent.ItemClickListener;
 import com.vaadin.navigator.ViewChangeListener.ViewChangeEvent;
-import com.vaadin.server.FileDownloader;
+//import com.vaadin.server.FileDownloader;
 import com.vaadin.server.FontAwesome;
 import com.vaadin.server.StreamResource;
 import com.vaadin.shared.ui.MarginInfo;
@@ -123,7 +125,7 @@ public class OfferView extends CustomComponent implements BaseView {
 		tableExport = context.getBean(TableExport.class);
 		tableExport.initData("Offer Report", pagedFilterTable);
 
-		FileDownloader xlsxDownloader = new FileDownloader(new StreamResource(tableExport, "Offer_Report.xlsx"));
+		CustFileDownloader xlsxDownloader = new CustFileDownloader(new StreamResource(tableExport, "Offer_Report.xlsx"));
 		xlsxDownloader.extend(export);
 
 		pagedFilterTable.addValueChangeListener(e -> {
@@ -137,7 +139,7 @@ public class OfferView extends CustomComponent implements BaseView {
 			tableExport.clear();
 			tableExport.initData("Offer Report", pagedFilterTable);
 
-			FileDownloader downloader = new FileDownloader(new StreamResource(tableExport, "Offer_Report.xlsx"));
+			CustFileDownloader downloader = new CustFileDownloader(new StreamResource(tableExport, "Offer_Report.xlsx"));
 			downloader.extend(exportBT);
 		});
 

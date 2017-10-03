@@ -4,11 +4,13 @@ import java.text.SimpleDateFormat;
 import java.util.Calendar;
 import java.util.Date;
 import java.util.List;
+
 import org.activiti.engine.HistoryService;
 import org.activiti.engine.history.HistoricProcessInstance;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 import org.tepi.filtertable.paged.PagedFilterControlConfig;
+
 import com.bpt.entity.Contract;
 import com.bpt.entity.ContractResourcePrice;
 import com.bpt.entity.ContractShipmentEvent;
@@ -23,6 +25,7 @@ import com.bpt.service.ContractresourcePriceService;
 import com.bpt.service.ContractresourceService;
 import com.bpt.service.ResourcePriceQPService;
 import com.bpt.ui.component.ConfirmButton;
+import com.bpt.ui.component.CustFileDownloader;
 import com.bpt.ui.component.ErpPagedFilterTable;
 import com.bpt.ui.view.ExtendedBaseView;
 import com.bpt.ui.view.physical.PhysicalView;
@@ -43,7 +46,7 @@ import com.vaadin.data.util.IndexedContainer;
 import com.vaadin.event.ItemClickEvent;
 import com.vaadin.event.ItemClickEvent.ItemClickListener;
 import com.vaadin.navigator.ViewChangeListener.ViewChangeEvent;
-import com.vaadin.server.FileDownloader;
+//import com.vaadin.server.FileDownloader;
 import com.vaadin.server.FontAwesome;
 import com.vaadin.server.StreamResource;
 import com.vaadin.server.VaadinSession;
@@ -940,7 +943,7 @@ public class ContractView extends ExtendedBaseView{
 		tableExport = context.getBean(TableExport.class);
 		tableExport.initData("Contract Report", pagedFilterTable);
 
-		FileDownloader xlsxDownloader = new FileDownloader(new StreamResource(tableExport, "Contract_Report.xlsx"));
+		CustFileDownloader xlsxDownloader = new CustFileDownloader(new StreamResource(tableExport, "Contract_Report.xlsx"));
 		xlsxDownloader.extend(export);
 
 		pagedFilterTable.addValueChangeListener(e -> {
@@ -954,7 +957,7 @@ public class ContractView extends ExtendedBaseView{
 			tableExport.clear();
 			tableExport.initData("Contract Report", pagedFilterTable);
 
-			FileDownloader downloader = new FileDownloader(new StreamResource(tableExport, "Contract_Report.xlsx"));
+			CustFileDownloader downloader = new CustFileDownloader(new StreamResource(tableExport, "Contract_Report.xlsx"));
 			downloader.extend(exportBT);
 		});
 

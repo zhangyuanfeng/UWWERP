@@ -2,7 +2,9 @@ package com.bpt.ui.view.physical.Contract.Payment.search;
 
 import java.text.SimpleDateFormat;
 import java.util.List;
+
 import javax.annotation.PostConstruct;
+
 import org.activiti.engine.HistoryService;
 import org.activiti.engine.history.HistoricProcessInstance;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -10,12 +12,14 @@ import org.springframework.context.ApplicationContext;
 import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
 import org.tepi.filtertable.paged.PagedFilterControlConfig;
+
 import com.bpt.entity.ContractPayment;
 import com.bpt.entity.Item;
 import com.bpt.service.ContractPaymentService;
 import com.bpt.service.ItemService;
 import com.bpt.service.PaymentSearchService;
 import com.bpt.ui.component.ConfirmButton;
+import com.bpt.ui.component.CustFileDownloader;
 import com.bpt.ui.component.ErpPagedFilterTable;
 import com.bpt.ui.view.physical.Contract.Payment.AddContractPaymentWindow;
 import com.bpt.ui.view.physical.Contract.Payment.BrowsePaymentWindow;
@@ -31,7 +35,7 @@ import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.data.util.IndexedContainer;
 import com.vaadin.event.ItemClickEvent;
 import com.vaadin.event.ItemClickEvent.ItemClickListener;
-import com.vaadin.server.FileDownloader;
+//import com.vaadin.server.FileDownloader;
 import com.vaadin.server.FontAwesome;
 import com.vaadin.server.StreamResource;
 import com.vaadin.ui.Alignment;
@@ -423,7 +427,7 @@ public class PaymentSearch extends CustomComponent {
 		tableExport = context.getBean(TableExport.class);
 		tableExport.initData("Payment Report", table);
 
-		FileDownloader xlsxDownloader = new FileDownloader(new StreamResource(tableExport, "Payment_Report.xlsx"));
+		CustFileDownloader xlsxDownloader = new CustFileDownloader(new StreamResource(tableExport, "Payment_Report.xlsx"));
 		xlsxDownloader.extend(export);
 
 		table.addValueChangeListener(e -> {
@@ -437,7 +441,7 @@ public class PaymentSearch extends CustomComponent {
 			tableExport.clear();
 			tableExport.initData("Payment Report", table);
 
-			FileDownloader downloader = new FileDownloader(new StreamResource(tableExport, "Payment_Report.xlsx"));
+			CustFileDownloader downloader = new CustFileDownloader(new StreamResource(tableExport, "Payment_Report.xlsx"));
 			downloader.extend(exportBT);
 		});
 
