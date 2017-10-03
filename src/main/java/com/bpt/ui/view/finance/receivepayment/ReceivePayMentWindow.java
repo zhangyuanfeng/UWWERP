@@ -320,8 +320,8 @@ public class ReceivePayMentWindow extends Window implements SelectContractAfter 
 
 			// TO-DO templete hard core PSU. Need Dependent on Login User
 			// company
-			Company PSU = companyService.findByCode("PSU");
-			List<BankAccount> AccountValueList = bankAccountService.findByCompanyAndBank(PSU,
+			Company intLE = companyService.findByCode(appConfig.getDefaultIntLE());
+			List<BankAccount> AccountValueList = bankAccountService.findByCompanyAndBank(intLE,
 					(Company) bankBox.getValue());
 			BeanItemContainer<BankAccount> AccountValueContainer = new BeanItemContainer<BankAccount>(
 					BankAccount.class);

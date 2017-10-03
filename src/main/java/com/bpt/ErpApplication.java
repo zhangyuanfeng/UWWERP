@@ -9,6 +9,7 @@ import org.springframework.boot.web.servlet.ServletComponentScan;
 import org.springframework.cache.annotation.EnableCaching;
 import org.springframework.scheduling.annotation.EnableScheduling;
 
+import com.bpt.configuration.ApplicationConfiguration;
 import com.bpt.configuration.EmailConfiguration;
 import com.bpt.configuration.FtpConfiguration;
 
@@ -16,7 +17,7 @@ import com.bpt.configuration.FtpConfiguration;
 @SpringBootApplication
 @EnableAutoConfiguration
 @EnableCaching
-@EnableConfigurationProperties({ FtpConfiguration.class, BPTSettings.class, EmailConfiguration.class })
+@EnableConfigurationProperties({ FtpConfiguration.class, BPTSettings.class, EmailConfiguration.class,ApplicationConfiguration.class})
 @ServletComponentScan
 public class ErpApplication {
 
