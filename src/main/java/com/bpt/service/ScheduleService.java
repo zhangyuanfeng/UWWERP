@@ -27,7 +27,7 @@ import com.constant.ItemEnum;
 import com.constant.StringConstants;
 
 @Service
-public class ScheduleServoce {
+public class ScheduleService {
 
 	@Autowired
 	private ContractRemindServiceDelegate contractRemindServiceDelegate;
@@ -58,7 +58,7 @@ public class ScheduleServoce {
 	@Autowired
 	private NewFutureBalanceInterface newFutureBalanceInterface;
 
-	private final Logger logger = LoggerFactory.getLogger(ScheduleServoce.class);
+	private final Logger logger = LoggerFactory.getLogger(ScheduleService.class);
 	@Autowired
 	private TSISwapService tsiSwapTmpService;
 
@@ -124,8 +124,15 @@ public class ScheduleServoce {
 		logger.info("DerivativeBalance...end");
 	}
 
-	@Scheduled(cron = "0 40 0 * * ?")
+	@Scheduled(cron = "0 00 08 * * ?")
 	public void resouceCheck() throws Exception {
+		logger.info("ResourceBalance...start");
+		contractresourceService.resourceBalance();
+		logger.info("ResourceBalance...end");
+	}
+	
+	@Scheduled(cron = "0 00 12 * * ?")
+	public void resouceCheckIntraDay() throws Exception {
 		logger.info("ResourceBalance...start");
 		contractresourceService.resourceBalance();
 		logger.info("ResourceBalance...end");

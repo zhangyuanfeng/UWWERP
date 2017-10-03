@@ -22,7 +22,7 @@ import com.bpt.entity.DerivativeProduct;
 import com.bpt.entity.DerivativeProductPrice;
 import com.bpt.service.DerivativeProductPriceService;
 import com.bpt.service.DerivativeProductService;
-import com.bpt.service.ScheduleServoce;
+import com.bpt.service.ScheduleService;
 import com.constant.ItemEnum;
 
 /**
@@ -44,7 +44,7 @@ public class SinaInterface {
 	@Autowired
 	private DerivativeProductPriceService derivativeProductPriceService;
 	
-	private final Logger logger = LoggerFactory.getLogger(ScheduleServoce.class);
+	private final Logger logger = LoggerFactory.getLogger(ScheduleService.class);
 
 	// 数据同步逻辑
 	public void synchronousData() {

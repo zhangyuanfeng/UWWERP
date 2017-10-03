@@ -38,7 +38,7 @@ import com.bpt.service.DerivativeStockBalanceService;
 import com.bpt.service.DerivativeTrustDetailService;
 import com.bpt.service.DerivativeTrustService;
 import com.bpt.service.ItemService;
-import com.bpt.service.ScheduleServoce;
+import com.bpt.service.ScheduleService;
 import com.bpt.ui.view.BaseView;
 import com.bpt.ui.view.derivative.DerivativeView;
 import com.bpt.util.NumberUtils;
@@ -117,7 +117,7 @@ public class DerivativeTrustView extends CustomComponent implements BaseView {
 	
 	private List<Item> typeList;
 	
-	private final Logger logger = LoggerFactory.getLogger(ScheduleServoce.class);
+	private final Logger logger = LoggerFactory.getLogger(ScheduleService.class);
 	
 	private Date tradeDate;
 	private Date validTradeDate;

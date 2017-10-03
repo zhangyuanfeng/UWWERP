@@ -23,7 +23,7 @@ import com.bpt.interfaces.derivative.UpdateFutureGroupBalanceInterface;
 import com.bpt.service.ContractresourceService;
 import com.bpt.service.DerivativeBalanceService;
 import com.bpt.service.DerivativeStockBalanceService;
-import com.bpt.service.ScheduleServoce;
+import com.bpt.service.ScheduleService;
 import com.bpt.ui.view.BaseView;
 import com.bpt.ui.view.derivative.DerivativeView;
 import com.bpt.ui.view.excel.ExcelView;
@@ -52,7 +52,7 @@ public class DerivativeActionView extends CustomComponent implements BaseView {
 	private DerivativeBalanceService derivativeBalanceService;
 	
 	@Autowired
-	private ScheduleServoce ScheduleServoce;
+	private ScheduleService ScheduleServoce;
 	
 	@Autowired
 	private SinaInterface sinaInterface;
