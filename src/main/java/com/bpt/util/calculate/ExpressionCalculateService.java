@@ -542,7 +542,7 @@ public class ExpressionCalculateService {
 
 					BigDecimal totalValue = new BigDecimal(0);
 					for (MarketElement element : elementLists) {
-						if(element!=null&element.getValue()!=null)
+						if(element!=null&&element.getValue()!=null)
 							totalValue = totalValue.add(element.getValue());
 					}
 					if (elementLists.size() > 0) {
