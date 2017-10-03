@@ -9,12 +9,12 @@ import org.springframework.context.ApplicationContext;
 import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
 
+import com.bpt.configuration.ApplicationConfiguration;
 import com.bpt.entity.BankAccount;
 import com.bpt.entity.Company;
 import com.bpt.entity.Contract;
 import com.bpt.entity.ContractPayment;
 import com.bpt.entity.Item;
-import com.bpt.entity.ItemGroup;
 import com.bpt.entity.LcResourceMapping;
 import com.bpt.entity.Letterofcredit;
 import com.bpt.entity.User;
@@ -30,6 +30,7 @@ import com.vaadin.data.Validator.InvalidValueException;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.data.validator.RegexpValidator;
 import com.vaadin.server.VaadinSession;
+import com.vaadin.ui.AbstractSelect.ItemCaptionMode;
 import com.vaadin.ui.Alignment;
 import com.vaadin.ui.Button;
 import com.vaadin.ui.ComboBox;
@@ -42,7 +43,6 @@ import com.vaadin.ui.TextField;
 import com.vaadin.ui.UI;
 import com.vaadin.ui.VerticalLayout;
 import com.vaadin.ui.Window;
-import com.vaadin.ui.AbstractSelect.ItemCaptionMode;
 
 @SuppressWarnings("serial")
 @Component
@@ -76,6 +76,9 @@ public class ReceivePayMentWindow extends Window implements SelectContractAfter 
 
 	private BeanItemContainer<Item> itemContainer;
 
+	@Autowired
+	private ApplicationConfiguration appConfig;
+	
 	public ReceivePayMentWindow(@Autowired ApplicationContext context) {
 		super();
 		center();
@@ -87,7 +90,7 @@ public class ReceivePayMentWindow extends Window implements SelectContractAfter 
 		itemService = context.getBean(ItemService.class);
 		contractPaymentService = context.getBean(ContractPaymentService.class);
 		itemGroupService = context.getBean(ItemGroupService.class);
-
+		appConfig = context.getBean(ApplicationConfiguration.class);
 		initUI();
 		initEvent();
 	}
@@ -181,8 +184,8 @@ public class ReceivePayMentWindow extends Window implements SelectContractAfter 
 		bankBox.addStyleName("erp-form-control");
 		editGrid.addComponent(bankBox, 3, 1);
 
-		Company PSU = companyService.findByCode("PSU");
-		List<Company> BankValueList = bankAccountService.findCompanyBank(PSU);
+		Company intLE = companyService.findByCode(appConfig.getDefaultIntLE());
+		List<Company> BankValueList = bankAccountService.findCompanyBank(intLE);
 		BeanItemContainer<Company> BankValueContainer = new BeanItemContainer<Company>(Company.class);
 		BankValueContainer.addAll(BankValueList);
 		bankBox.setContainerDataSource(BankValueContainer);

@@ -19,6 +19,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 import org.springframework.stereotype.Component;
 
+import com.bpt.configuration.ApplicationConfiguration;
 import com.bpt.entity.BLDDMapping;
 import com.bpt.entity.Company;
 import com.bpt.entity.Contract;
@@ -119,13 +120,15 @@ public class ConfirmLoiView extends CustomComponent {
 
 	@Autowired
 	private ApplicationContext context;
-
+	@Autowired
+	private ApplicationConfiguration appConfig;
 	@PostConstruct
 	private void init() {
 		initUI();
 	}
 
 	public void initData(Loi loi) {
+		appConfig = context.getBean(ApplicationConfiguration.class);
 		this.loi = loi;
 		if (loi.getContract() != null)
 			this.contract = loi.getContract();
@@ -313,9 +316,9 @@ public class ConfirmLoiView extends CustomComponent {
 		if (loi.getImportIssuer() != null) {
 			importIssuerValue.setValue(loi.getImportIssuer());
 		} else {
-			Company PSU = companyService.findByCode("PSU");
+			Company intLE = companyService.findByCode(appConfig.getDefaulLE());
 
-			importIssuerValue.setValue(PSU);
+			importIssuerValue.setValue(intLE);
 		}
 
 		if (loi.getImportDeliver() != null) {
