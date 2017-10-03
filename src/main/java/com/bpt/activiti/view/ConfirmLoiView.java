@@ -316,7 +316,7 @@ public class ConfirmLoiView extends CustomComponent {
 		if (loi.getImportIssuer() != null) {
 			importIssuerValue.setValue(loi.getImportIssuer());
 		} else {
-			Company intLE = companyService.findByCode(appConfig.getDefaulLE());
+			Company intLE = companyService.findByCode(appConfig.getDefaultIntLE());
 
 			importIssuerValue.setValue(intLE);
 		}
