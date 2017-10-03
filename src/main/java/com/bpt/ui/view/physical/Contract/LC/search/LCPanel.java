@@ -348,13 +348,16 @@ public class LCPanel extends CustomComponent {
 
 		table.setColumnHeader("lcNo", StringConstants.LC_No);
 		table.setColumnHeader("lcDate", StringConstants.LC_Date);
-		if (lcRole.getId() == ItemConstants.ITEM_LC_IMPORT) {
-			table.setColumnHeader("beneficiary", StringConstants.Beneficiary);
-			table.setColumnHeader("counterCompanyCode", StringConstants.COUNTER_PARTY);
-		} else {
-			table.setColumnHeader("counterCompanyCode", StringConstants.Beneficiary);
-			table.setColumnHeader("beneficiary", StringConstants.COUNTER_PARTY);
-		}
+//		if (lcRole.getId() == ItemConstants.ITEM_LC_IMPORT) {
+//			table.setColumnHeader("beneficiary", StringConstants.Beneficiary);
+//			table.setColumnHeader("counterCompanyCode", StringConstants.COUNTER_PARTY);
+//		} else {
+//			table.setColumnHeader("counterCompanyCode", StringConstants.Beneficiary);
+//			table.setColumnHeader("beneficiary", StringConstants.COUNTER_PARTY);
+//		}
+		table.setColumnHeader("beneficiary", StringConstants.Beneficiary);
+		table.setColumnHeader("applicant", StringConstants.Applicant);
+		table.setColumnHeader("counterCompanyCode", StringConstants.COUNTER_PARTY);
 		table.setColumnHeader("commodity", StringConstants.COMMODITY);
 		table.setColumnHeader("settlementTimes", StringConstants.Settlement_Times);
 		table.setColumnHeader("price", StringConstants.LC_Price);
@@ -373,12 +376,12 @@ public class LCPanel extends CustomComponent {
 
 		if (lcRole.getId() == ItemConstants.ITEM_LC_IMPORT) {
 			table.setVisibleColumns("lxStatus", "resourceRef", "contractRef", "vesselMovement", "latestLCIssueDate",
-					"lcNo", "lcDate", "beneficiary", "counterCompanyCode", "commodity", "settlementTimes", "price",
+					"lcNo", "lcDate", "beneficiary", "applicant","counterCompanyCode", "commodity", "settlementTimes", "price",
 					"quantity", "amount", "issuingBank", "expiryDate", "dueDate", "documentsPresentationDate",
 					"finaceOperater", "group", "keyinDate", "updateDate", "action");
 		} else {
 			table.setVisibleColumns("lxStatus", "resourceRef", "contractRef", "vesselMovement", "latestLCIssueDate",
-					"lcNo", "lcDate", "beneficiary", "counterCompanyCode", "commodity", "settlementTimes", "price",
+					"lcNo", "lcDate", "beneficiary","applicant", "counterCompanyCode", "commodity", "settlementTimes", "price",
 					"quantity", "amount", "issuingBank", "expiryDate", "dueDate", "presentedDocsActionDate",
 					"finaceOperater", "group", "keyinDate", "updateDate", "action");
 		}

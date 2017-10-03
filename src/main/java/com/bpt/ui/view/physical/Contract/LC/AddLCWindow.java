@@ -26,6 +26,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 import org.springframework.util.ObjectUtils;
 
+import com.bpt.configuration.ApplicationConfiguration;
 import com.bpt.entity.Company;
 import com.bpt.entity.Contract;
 import com.bpt.entity.ContractEventFile;
@@ -183,6 +184,9 @@ public class AddLCWindow extends Window implements AddLC {
 	@Autowired
 	private EnumUtil eu;
 
+	@Autowired
+	private ApplicationConfiguration appConfig;
+	
 	public AddLCWindow(@Autowired ApplicationContext context, LCRefresh lcRefresh) {
 		super(); // Set window caption
 		center();
@@ -211,6 +215,9 @@ public class AddLCWindow extends Window implements AddLC {
 		contractEventFileService = context.getBean(ContractEventFileService.class);
 
 		contractShipmentEventService = context.getBean(ContractShipmentEventService.class);
+		
+		appConfig = context.getBean(ApplicationConfiguration.class);
+		
 		ftpService = context.getBean(FtpService.class);
 		eu = context.getBean(EnumUtil.class);
 
@@ -1043,17 +1050,20 @@ public class AddLCWindow extends Window implements AddLC {
 	private void initEvent() {
 		ImportedValue.addValueChangeListener(e -> {
 			if (ImportedValue.getValue() != null) {
-				Company PSU = companyService.findByCode("PSU");
-
-				List<Company> companyList = companyService
-						.findByCompanyTypeId(ItemEnum.getInstance().COMPANY_TYPE_COMMERCIAL_TRADER.getId());
-				companyList.remove(PSU);
+				//Company PSU = companyService.findByCode("PSU");
+				Company intLe = companyService.findByCode(appConfig.getDefaultIntLE());
+				List<Company> companyList = companyService.findByCompanyTypeId(ItemEnum.getInstance().COMPANY_TYPE_COMMERCIAL_TRADER.getId());
+				companyList.remove(intLe);
 
 				if (StringUtils.equals((String) ImportedValue.getValue(), "Import")) {
 					// 进口默认PSU/出口默认出口合同方，设下拉菜单可选出口合同相关开证公司
 					ApplicantValueContainer.removeAllItems();
-					ApplicantValueContainer.addItem(PSU);
-					ApplicantValue.setValue(PSU);
+					ApplicantValueContainer.addItem(intLe);
+					for(String x : appConfig.getEquivalentIntLe()){
+						ApplicantValueContainer.addItem(companyService.findByCode(x));
+					}
+					
+					ApplicantValue.setValue(intLe);
 
 					BeneficiaryValueContainer.removeAllItems();
 					BeneficiaryValueContainer.addAll(companyList);
@@ -1079,8 +1089,8 @@ public class AddLCWindow extends Window implements AddLC {
 						ApplicantValue.setValue(contract.getCounterpartyId());
 
 					BeneficiaryValueContainer.removeAllItems();
-					BeneficiaryValueContainer.addItem(PSU);
-					BeneficiaryValue.setValue(PSU);
+					BeneficiaryValueContainer.addItem(intLe);
+					BeneficiaryValue.setValue(intLe);
 
 					// 进口不填，出口默认为advising bank，允许修改
 					NegotiatingBankValue.setEnabled(true);

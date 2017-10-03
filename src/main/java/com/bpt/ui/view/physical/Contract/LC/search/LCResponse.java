@@ -32,6 +32,15 @@ public class LCResponse {
 	private Date lcDate;
 	// 受益人
 	private String beneficiary;
+	private String applicant;
+	public String getApplicant() {
+		return applicant;
+	}
+
+	public void setApplicant(String applicant) {
+		this.applicant = applicant;
+	}
+
 	// 合同方
 	private String counterCompanyCode;
 	// 品名

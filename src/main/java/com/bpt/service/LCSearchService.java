@@ -31,7 +31,7 @@ public class LCSearchService {
 				+ "  LEFT JOIN contract ctr on ctr.id = cr.contract_id  "
 				+ "  LEFT JOIN contractresource cont on cont.id=cr.counterparty_resource "
 				+ " GROUP BY lrm.lc_id) AS lcrm"
-				+ " ON lc.id = lcrm.lc_id LEFT JOIN company cp ON lc.applicant = cp.id "
+				+ " ON lc.id = lcrm.lc_id LEFT JOIN company cp ON lc.counterparty_id = cp.id "
 				+ " LEFT JOIN item st ON lc.status_id = st.id" + " LEFT JOIN company ib ON lc.issue_bank_id = ib.id"
 				+ " LEFT JOIN item cy ON lc.lc_currency_id = cy.id" + " LEFT JOIN item ty ON lc.lc_type_id = ty.id"
 				+ " LEFT JOIN `user` us ON lc.create_by = us.id where 1=1";
