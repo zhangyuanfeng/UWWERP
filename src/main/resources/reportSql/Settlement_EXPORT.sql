@@ -128,6 +128,7 @@ LEFT JOIN (
 				) cid
 			LEFT JOIN (
 				SELECT
+					contract_invoice.invoice_status_id,
 					contract_invoice.id,
 					contract_invoice.update_time,
 					contract_invoice.invoice_type_id,
@@ -141,6 +142,7 @@ LEFT JOIN (
 			LEFT JOIN contract_cost cc ON cc.id = cid.cost_id
 			WHERE
 				ci.invoice_type_id = 141
+				and ci.invoice_status_id in (63,64,152,153)
 			GROUP BY
 				cid.cost_id
 			ORDER BY
@@ -172,6 +174,7 @@ LEFT JOIN (
 				) cid
 			LEFT JOIN (
 				SELECT
+					contract_invoice.invoice_status_id,
 					contract_invoice.id,
 					contract_invoice.update_time,
 					contract_invoice.invoice_type_id,
@@ -185,6 +188,7 @@ LEFT JOIN (
 			LEFT JOIN contract_cost cc ON cc.id = cid.cost_id
 			WHERE
 				ci.invoice_type_id = 155
+				and ci.invoice_status_id in (63,64,152,153)
 			GROUP BY
 				cid.cost_id
 			ORDER BY
@@ -216,6 +220,7 @@ LEFT JOIN (
 				) cid
 			LEFT JOIN (
 				SELECT
+					contract_invoice.invoice_status_id,
 					contract_invoice.id,
 					contract_invoice.update_time,
 					contract_invoice.invoice_type_id,
@@ -229,6 +234,7 @@ LEFT JOIN (
 			LEFT JOIN contract_cost cc ON cc.id = cid.cost_id
 			WHERE
 				ci.invoice_type_id = 156
+				and ci.invoice_status_id in (63,64,152,153)
 			GROUP BY
 				cid.cost_id
 			ORDER BY
