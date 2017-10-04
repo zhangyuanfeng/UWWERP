@@ -687,14 +687,11 @@ public class AddContractEventWindow extends Window {
 								return;
 							}
 						}
-					} else if (eventType.getId().intValue() == ItemEnum.getInstance().CONTRACT_EVENT_ACTUAL_RESULTS
-							.getId()) {
-						List<ContractShipmentEvent> actualList = contractShipmentEventService
-								.findByContractresourceAndEventId(contractresource, eventType);
+					} else if (eventType.getId().intValue() == ItemEnum.getInstance().CONTRACT_EVENT_ACTUAL_RESULTS.getId()) {
+						List<ContractShipmentEvent> actualList = contractShipmentEventService.findByContractresourceAndEventId(contractresource, eventType);
 						for (ContractShipmentEvent actualEvent : actualList) {
 							if (actualEvent.getEventName().equals(eventName)) {
-								NotificationUtil.error("Resource:" + actualEvent.getContractresource().getResourceRef()
-										+ " has an event-type event named " + eventName);
+								NotificationUtil.error("Resource:" + actualEvent.getContractresource().getResourceRef()+ " has an event-type event named " + eventName);
 								submit.setEnabled(true);
 								return;
 							}
@@ -760,7 +757,7 @@ public class AddContractEventWindow extends Window {
 						if (contractresource.getContract().getRoleId().getId() == ItemConstants.ITEM_ROLE_SELLER
 								&& (eventType.getId().equals(ItemConstants.ITEM_VESSEL_NOMINATION)
 										|| eventType.getId().equals(ItemConstants.ITEM_VESSEL_MOVEMENT)
-										|| eventType.equals(aResultsEvent))) {
+										)) {
 
 							Contractresource buyRes = contractresource.getCounterpartyResource();
 							if (buyRes == null) {
@@ -795,8 +792,7 @@ public class AddContractEventWindow extends Window {
 									contractEventFileList);
 
 						if (eventType.getId().intValue() == ItemConstants.ITEM_ACTUAL_RESULTS) {
-							List<ResourceComponent> resourceComponentList = getActualResultsParameter(contractresource,
-									contractShipmentEvent);
+							List<ResourceComponent> resourceComponentList = getActualResultsParameter(contractresource,contractShipmentEvent);
 							if (!ObjectUtils.isEmpty(eventTypeContainer.getItemIds())) {
 								for (ResourceComponent component : resourceComponentList) {
 									resourceComponentService.save(component);

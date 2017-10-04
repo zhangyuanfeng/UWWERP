@@ -454,8 +454,7 @@ public class ContractDetailEventView extends CustomComponent implements Contract
 				// 如果不是Vessel Nomination 和 Vessel Movement这两种状态 以及Actual
 				// Results状态
 				if (event.getEventId().getId() != ItemConstants.ITEM_VESSEL_NOMINATION
-						&& event.getEventId().getId() != ItemConstants.ITEM_VESSEL_MOVEMENT
-						&& event.getEventId().getId() != aResultsEvent.getId()) {
+						&& event.getEventId().getId() != ItemConstants.ITEM_VESSEL_MOVEMENT) {
 
 					list.add(event);
 				}
@@ -475,10 +474,7 @@ public class ContractDetailEventView extends CustomComponent implements Contract
 				List<ContractShipmentEvent> MoveEvents = contractShipmentEventService
 						.findByContractresourceAndEventId(contractResource.getCounterpartyResource(), itemMove);
 				list.addAll(MoveEvents);
-				/// 添加进口的结算指标事件
-				List<ContractShipmentEvent> arEvents = contractShipmentEventService
-						.findByContractresourceAndEventId(contractResource.getCounterpartyResource(), aResultsEvent);
-				list.addAll(arEvents);
+
 			}
 			container.removeAllItems();
 			container.addAll(list);

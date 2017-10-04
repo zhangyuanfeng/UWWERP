@@ -584,6 +584,9 @@ public class BLParameter extends CustomComponent {
 		// blResourceMappingService.findByLadingbill(ladingbill).getContractResource();
 		// 根据出口提单获取相应的宣港
 		List<BLDDMapping> bLDDMappings = blDDMappingService.findByBl(ladingbill);
+		if(bLDDMappings.size()==0 && actualEvents.size()>0){
+			NotificationUtil.show("Actual Event Detected But No Disport Event Declared");
+		}
 		String propertyName = "";
 		for (BLDDMapping bLDDMapping : bLDDMappings) {
 			propertyName = ladingbill.getBlRef() + "|Disport|"
