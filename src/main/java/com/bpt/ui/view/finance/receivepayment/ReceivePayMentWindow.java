@@ -184,7 +184,7 @@ public class ReceivePayMentWindow extends Window implements SelectContractAfter 
 		bankBox.addStyleName("erp-form-control");
 		editGrid.addComponent(bankBox, 3, 1);
 
-		Company intLE = companyService.findByCode(appConfig.getDefaultIntLE());
+		Company intLE = appConfig.getDefaultIntLE();
 		List<Company> BankValueList = bankAccountService.findCompanyBank(intLE);
 		BeanItemContainer<Company> BankValueContainer = new BeanItemContainer<Company>(Company.class);
 		BankValueContainer.addAll(BankValueList);
@@ -320,7 +320,7 @@ public class ReceivePayMentWindow extends Window implements SelectContractAfter 
 
 			// TO-DO templete hard core PSU. Need Dependent on Login User
 			// company
-			Company intLE = companyService.findByCode(appConfig.getDefaultIntLE());
+			Company intLE = appConfig.getDefaultIntLE();
 			List<BankAccount> AccountValueList = bankAccountService.findByCompanyAndBank(intLE,
 					(Company) bankBox.getValue());
 			BeanItemContainer<BankAccount> AccountValueContainer = new BeanItemContainer<BankAccount>(

@@ -11,6 +11,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
+
+import com.bpt.configuration.ApplicationConfiguration;
 import com.bpt.entity.BankAccount;
 import com.bpt.entity.Company;
 import com.bpt.entity.ContractEventFile;
@@ -61,6 +63,9 @@ public class UpdatePayMentWindow extends Window {
 	private ContractPaymentDetailService contractPaymentDetailService;
 	@Autowired
 	private ApplicationContext context;
+	@Autowired
+	private ApplicationConfiguration appConfig;
+	
 	private Label PaymentRefValue;
 	private Label CounterpartyValue;
 	private Label OperationUserValue;
@@ -107,6 +112,7 @@ public class UpdatePayMentWindow extends Window {
 		contractPaymentService = context.getBean(ContractPaymentService.class);
 		trustReceiptService = context.getBean(TrustReceiptService.class);
 		contractEventFileService = context.getBean(ContractEventFileService.class);
+		appConfig = context.getBean(ApplicationConfiguration.class);
 		initUI();
 		initEvent();
 		setModal(true);
@@ -353,9 +359,8 @@ public class UpdatePayMentWindow extends Window {
 		grid.addComponent(bankLabel, 2, 0);
 		BankBox = new ComboBox();
 		BankBox.addStyleName("erp-form-control");
-		Company PSU = new Company();
-		PSU.setId(ItemConstants.COMPANY_PSU);
-		List<Company> BankValueList = bankAccountService.findCompanyBank(PSU);
+		Company intLE = appConfig.getDefaultIntLE();
+		List<Company> BankValueList = bankAccountService.findCompanyBank(intLE);
 		bankValueContainer = new BeanItemContainer<Company>(Company.class);
 		bankValueContainer.addAll(BankValueList);
 		BankBox.setContainerDataSource(bankValueContainer);
@@ -540,8 +545,8 @@ public class UpdatePayMentWindow extends Window {
 	}
 
 	private void updateAccountBox(){
-		Company PSU = new Company();
-		PSU.setId(ItemConstants.COMPANY_PSU);
+		Company intLE = appConfig.getDefaultIntLE();
+		
 		Item accountType = new Item();
 		Item ptSel = (Item)paymentTermsBox.getValue();
 		//accountType item
@@ -558,9 +563,9 @@ public class UpdatePayMentWindow extends Window {
 
 		// if the payment term is mixed then have to choose account manually. However, the mix payment term is not properly designed.
 		if(ptSel.getId() == ItemEnum.getInstance().PAYMENT_TERM_MIX.getId()){
-			accountValueList = bankAccountService.findByCompanyAndBank(PSU,(Company) BankBox.getValue());
+			accountValueList = bankAccountService.findByCompanyAndBank(intLE,(Company) BankBox.getValue());
 		}else{
-			accountValueList = bankAccountService.findByCompanyAndBankAndAccountType(PSU,(Company) BankBox.getValue(),atItem);
+			accountValueList = bankAccountService.findByCompanyAndBankAndAccountType(intLE,(Company) BankBox.getValue(),atItem);
 		}
 		accountValueContainer = new BeanItemContainer<BankAccount>(BankAccount.class);
 		accountValueContainer.addAll(accountValueList);
