@@ -1,6 +1,7 @@
 package com.bpt.service;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.List;
@@ -60,14 +61,26 @@ public class MarketElementService {
 		return marketElementRepository.findByElement(element);
 	}
 
+	/**
+	 * @param element
+	 * @param Start
+	 * @param End
+	 * @return
+	 */
 	public BigDecimal findByElementAndPeriod(PriceIndex element, Date Start, Date End) {
 		List<BigDecimal> ret = marketElementRepository.findByElementAndPeriod(element, Start, End);
 		BigDecimal sum = new BigDecimal("0");
 		for(BigDecimal b:ret){
 			sum = sum.add(b);
 		}
-		
-		return sum.divide(new BigDecimal(ret.size()));
+
+		if(ret.size()==0){
+			return new BigDecimal("0");
+		}else{
+//			sum.setScale(9, RoundingMode.HALF_EVEN);
+//			sum.divide(new BigDecimal(ret.size()),RoundingMode.HALF_EVEN);
+			return sum.divide(new BigDecimal(ret.size()),9,RoundingMode.HALF_EVEN);
+		}
 	}
 
 	public List<MarketElement> findListByElementAndPeriod(PriceIndex element, Date Start, Date End) {
