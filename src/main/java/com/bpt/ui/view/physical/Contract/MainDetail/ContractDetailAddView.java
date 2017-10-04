@@ -8,6 +8,8 @@ import java.util.List;
 import javax.annotation.PostConstruct;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
+
+import com.bpt.configuration.ApplicationConfiguration;
 import com.bpt.entity.Company;
 import com.bpt.entity.CompanyDepartment;
 import com.bpt.entity.CompanyTeam;
@@ -86,7 +88,10 @@ public class ContractDetailAddView extends CustomComponent implements BaseView {
 	private CompanyTeamService companyTeamService;
 	@Autowired
 	ApplicationContext context;
-
+	@Autowired
+	private ApplicationConfiguration appConfig ;
+	
+	
 	private ComboBox paymentDueDatePre;
 	private TextField paymentDueDateTxt;
 	private Button Edit;
@@ -121,7 +126,7 @@ public class ContractDetailAddView extends CustomComponent implements BaseView {
 	private BeanItemContainer<CompanyTeam> TeamContainer;
 	private BeanItemContainer<LongTermContract> longTermContractContainer;
 	private Label paymentDueDate;
-
+	
 	@PostConstruct
 	private void init() {
 		initUI();
@@ -366,10 +371,10 @@ public class ContractDetailAddView extends CustomComponent implements BaseView {
 	private ERPPanel buildEditMainInfo() {
 
 		List<Company> companyList = new ArrayList<>();
-		companyList.add(companyService.findByCode(StringConstants.RGL));
-		companyList.add(companyService.findByCode(StringConstants.RYL));
-		companyList.add(companyService.findByCode(StringConstants.SPRING));
+		for(String c:appConfig.getEquivalentIntLe()){
+			companyList.add(companyService.findByCode(c));
 
+		}
 		// 自定义面板
 		ERPPanel panel = new ERPPanel();
 		panel.setHeader(StringConstants.Main_Detail);
