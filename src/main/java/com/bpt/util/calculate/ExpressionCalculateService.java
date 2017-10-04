@@ -22,7 +22,6 @@ import com.bpt.entity.ContractShipmentEvent;
 import com.bpt.entity.Country;
 import com.bpt.entity.Ladingbill;
 import com.bpt.entity.MarketElement;
-import com.bpt.entity.MarketFutureElement;
 import com.bpt.entity.PriceIndex;
 import com.bpt.entity.ResourceComponent;
 import com.bpt.entity.ResourcePriceQp;
@@ -33,11 +32,11 @@ import com.bpt.repository.ContractResourcePriceForcastRepository;
 import com.bpt.repository.ContractShipmentEventRepository;
 import com.bpt.repository.ItemRepository;
 import com.bpt.repository.MarketElementRepository;
-import com.bpt.repository.MarketFutureElementRepository;
 import com.bpt.repository.PriceIndexRepository;
 import com.bpt.repository.ResourceComponentRepository;
 import com.bpt.repository.ResourcePriceQpRepository;
 import com.bpt.service.ContractShipmentEventService;
+import com.bpt.service.MarketElementService;
 import com.bpt.service.MarketFutureElementService;
 import com.bpt.util.StringUtils;
 import com.constant.ItemConstants;
@@ -79,6 +78,9 @@ public class ExpressionCalculateService {
 
 	@Autowired
 	private MarketElementRepository marketElementRepository;
+	
+	@Autowired
+	private MarketElementService marketElementSvc;
 
 	@Autowired
 	private MarketFutureElementService marketFutureElementRepository;
@@ -466,7 +468,7 @@ public class ExpressionCalculateService {
 					gcLast.add(Calendar.MONTH, 1);
 					gcLast.add(Calendar.DATE, -1);
 					endDay = gcLast.getTime();
-					value = marketElementRepository.findByElementAndPeriod(priceIndex, startDay, endDay);
+					value = marketElementSvc.findByElementAndPeriod(priceIndex, startDay, endDay);
 				} else if (resourcePriceQp.getPeriodTypeId().getId() == ItemConstants.ITEM_QP_Event_MonthPlus1) {
 					if (eventDate == null) {
 						MathematicalElement me = NumberFactory.createReal(value.doubleValue());
@@ -480,7 +482,7 @@ public class ExpressionCalculateService {
 					gcLast.add(Calendar.MONTH, 1);
 					gcLast.add(Calendar.DATE, -1);
 					endDay = gcLast.getTime();
-					value = marketElementRepository.findByElementAndPeriod(priceIndex, startDay, endDay);
+					value = marketElementSvc.findByElementAndPeriod(priceIndex, startDay, endDay);
 				} else if (resourcePriceQp.getPeriodTypeId().getId() == ItemConstants.ITEM_QP_Event_MonthPlus2) {
 					if (eventDate == null) {
 						MathematicalElement me = NumberFactory.createReal(value.doubleValue());
@@ -494,7 +496,7 @@ public class ExpressionCalculateService {
 					gcLast.add(Calendar.MONTH, 1);
 					gcLast.add(Calendar.DATE, -1);
 					endDay = gcLast.getTime();
-					value = marketElementRepository.findByElementAndPeriod(priceIndex, startDay, endDay);
+					value = marketElementSvc.findByElementAndPeriod(priceIndex, startDay, endDay);
 				} else if (resourcePriceQp.getPeriodTypeId().getId() == ItemConstants.ITEM_QP_Event_MonthPlus3) {
 					if (eventDate == null) {
 						MathematicalElement me = NumberFactory.createReal(value.doubleValue());
@@ -508,7 +510,7 @@ public class ExpressionCalculateService {
 					gcLast.add(Calendar.MONTH, 1);
 					gcLast.add(Calendar.DATE, -1);
 					endDay = gcLast.getTime();
-					value = marketElementRepository.findByElementAndPeriod(priceIndex, startDay, endDay);
+					value = marketElementSvc.findByElementAndPeriod(priceIndex, startDay, endDay);
 				} else if (resourcePriceQp.getPeriodTypeId().getId() == ItemConstants.ITEM_QP_Event_MonthPlus4) {
 					if (eventDate == null) {
 						MathematicalElement me = NumberFactory.createReal(value.doubleValue());
@@ -522,7 +524,7 @@ public class ExpressionCalculateService {
 					gcLast.add(Calendar.MONTH, 1);
 					gcLast.add(Calendar.DATE, -1);
 					endDay = gcLast.getTime();
-					value = marketElementRepository.findByElementAndPeriod(priceIndex, startDay, endDay);
+					value = marketElementSvc.findByElementAndPeriod(priceIndex, startDay, endDay);
 				} else if (resourcePriceQp.getPeriodTypeId().getId() == ItemConstants.ITEM_QP_Continue_Index) {
 					if (eventDate == null) {
 						MathematicalElement me = NumberFactory.createReal(value.doubleValue());
@@ -586,7 +588,7 @@ public class ExpressionCalculateService {
 					gcLast.setTime(eventDate);
 					gcLast.set(Calendar.DATE, gcLast.get(Calendar.DATE) + resourcePriceQp.getDayAfter() + 1);
 					endDay = gcLast.getTime();
-					value = marketElementRepository.findByElementAndPeriod(priceIndex, startDay, endDay);
+					value = marketElementSvc.findByElementAndPeriod(priceIndex, startDay, endDay);
 				} else if (resourcePriceQp.getPeriodTypeId().getId() == ItemConstants.ITEM_QP_Date_Range) {
 					if (resourcePriceQp.getStartDay() != null)
 						startDay = resourcePriceQp.getStartDay();

@@ -18,8 +18,8 @@ public interface MarketElementRepository extends CrudRepository<MarketElement, I
 
 	public List<MarketElement> findByElement(PriceIndex element);
 
-	@Query("SELECT AVG(value) FROM MarketElement p where element = ?1 AND date >= ?2 AND date <= ?3")
-	public BigDecimal findByElementAndPeriod(PriceIndex element,Date Start, Date End);
+	@Query("SELECT value FROM MarketElement p where element = ?1 AND date >= ?2 AND date <= ?3")
+	public List<BigDecimal> findByElementAndPeriod(PriceIndex element,Date Start, Date End);
 	
 	@Query("SELECT MAX(date) FROM MarketElement p where element = ?1")
 	public Date findLastDateByElement(PriceIndex element);

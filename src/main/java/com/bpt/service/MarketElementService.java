@@ -61,7 +61,13 @@ public class MarketElementService {
 	}
 
 	public BigDecimal findByElementAndPeriod(PriceIndex element, Date Start, Date End) {
-		return marketElementRepository.findByElementAndPeriod(element, Start, End);
+		List<BigDecimal> ret = marketElementRepository.findByElementAndPeriod(element, Start, End);
+		BigDecimal sum = new BigDecimal("0");
+		for(BigDecimal b:ret){
+			sum = sum.add(b);
+		}
+		
+		return sum.divide(new BigDecimal(ret.size()));
 	}
 
 	public List<MarketElement> findListByElementAndPeriod(PriceIndex element, Date Start, Date End) {

@@ -11,14 +11,9 @@ import java.util.Vector;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
-import com.bpt.entity.BLTransfer;
-import com.bpt.entity.BLTransferMapping;
-import com.bpt.entity.MarketCalendar;
 import com.bpt.entity.MarketElement;
 import com.bpt.entity.MarketFutureElement;
 import com.bpt.entity.PriceIndex;
-import com.bpt.repository.BLTransferMappingRepository;
-import com.bpt.repository.MarkeCalendarRepository;
 import com.bpt.repository.MarketElementRepository;
 import com.bpt.repository.MarketFutureElementRepository;
 import com.bpt.repository.PriceIndexRepository;
@@ -30,6 +25,8 @@ public class MarketFutureElementService {
 	private MarketFutureElementRepository marketFutureElementRepository;
 	@Autowired
 	private MarketElementRepository marketElementRepository;
+	@Autowired
+	private MarketElementService marketElementSvc;
 	@Autowired
 	private PriceIndexRepository priceIndexRepository;
 	
@@ -53,7 +50,7 @@ public class MarketFutureElementService {
 			return value;
 		}
 		if(lastDate.after(End)){
-			value = marketElementRepository.findByElementAndPeriod(element, Start, End);
+			value = marketElementSvc.findByElementAndPeriod(element, Start, End);
 		}else{
 			if(element.getId()==ItemConstants.TSI_62||element.getId()==ItemConstants.TSI_65||element.getId()==ItemConstants.TSI_58
 					||element.getId()==ItemConstants.Platts_58||element.getId()==ItemConstants.Platts_62||element.getId()==ItemConstants.Platts_65
