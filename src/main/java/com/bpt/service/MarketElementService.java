@@ -13,6 +13,7 @@ import com.bpt.entity.MarketElement;
 import com.bpt.entity.PriceIndex;
 import com.bpt.repository.MarketElementRepository;
 import com.bpt.util.ObjectUtils;
+import com.constant.SysConst;
 
 @Service
 public class MarketElementService {
@@ -79,7 +80,7 @@ public class MarketElementService {
 		}else{
 //			sum.setScale(9, RoundingMode.HALF_EVEN);
 //			sum.divide(new BigDecimal(ret.size()),RoundingMode.HALF_EVEN);
-			return sum.divide(new BigDecimal(ret.size()),9,RoundingMode.HALF_EVEN);
+			return sum.divide(new BigDecimal(ret.size()),SysConst.DEFAULT_SCALE,RoundingMode.HALF_EVEN);
 		}
 	}
 

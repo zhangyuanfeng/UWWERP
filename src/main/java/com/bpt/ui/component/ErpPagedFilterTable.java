@@ -18,6 +18,7 @@ import com.bpt.service.ContractService;
 import com.bpt.ui.view.physical.Contract.ContractDetail;
 import com.bpt.ui.view.report.SelectFilterPopup;
 import com.bpt.util.FormatUtil;
+import com.constant.SysConst;
 import com.bpt.entity.PersonalizeColumn;
 import com.bpt.entity.PersonalizeConfigure;
 import com.bpt.entity.PersonalizeTable;
@@ -376,13 +377,13 @@ public class ErpPagedFilterTable<IndexedContainer> extends PagedFilterTable {
 
 			StringBuffer footer = new StringBuffer();
 			if (columnOperation.isSum())
-				footer.append(FormatUtil.formatBigDecimal(columnOperation.getSumValue())).append(" ");
+				footer.append(FormatUtil.formatIndexReportBigDecimal(columnOperation.getSumValue()));
 			if (columnOperation.isAvg())
-				footer.append(FormatUtil.formatBigDecimal(columnOperation.getAvgValue())).append(" ");
+				footer.append(FormatUtil.formatIndexReportBigDecimal(columnOperation.getAvgValue()));
 			if (columnOperation.isMax())
-				footer.append(FormatUtil.formatBigDecimal(columnOperation.getMaxValue())).append(" ");
+				footer.append(FormatUtil.formatIndexReportBigDecimal(columnOperation.getMaxValue()));
 			if (columnOperation.isMin())
-				footer.append(FormatUtil.formatBigDecimal(columnOperation.getMinValue())).append(" ");
+				footer.append(FormatUtil.formatIndexReportBigDecimal(columnOperation.getMinValue()));
 
 			setColumnFooter(columnOperation.getColumn(), footer.toString());
 		}
@@ -552,7 +553,7 @@ public class ErpPagedFilterTable<IndexedContainer> extends PagedFilterTable {
 				sumValue = sumValue.add(value);
 			}
 
-			avgValue = sumValue.divide(new BigDecimal(valueList.size()), BigDecimal.ROUND_HALF_UP);
+			avgValue = sumValue.divide(new BigDecimal(valueList.size()), SysConst.DEFAULT_SCALE, BigDecimal.ROUND_HALF_UP);
 
 			// 清空，为了下次处理
 			valueList.clear();

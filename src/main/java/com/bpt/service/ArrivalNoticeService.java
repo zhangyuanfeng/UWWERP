@@ -56,14 +56,26 @@ public class ArrivalNoticeService {
 		CompanyTeam financeTeam = new CompanyTeam();
 		financeTeam.setId(3);
 		UserMemeber financeMember = userMemberRepository.findByUserAndTeam(user,financeTeam);
+		
 		Boolean isFiance = false;
 		if(financeMember!=null){
 			isFiance = true;
 		}
+		
+		CompanyTeam riskTeam = new CompanyTeam();
+		riskTeam.setId(1);
+		UserMemeber riskMember = userMemberRepository.findByUserAndTeam(user,riskTeam);
+		Boolean isRisk = false;
+		if(riskMember!=null){
+			isRisk = true;
+		}
+		
+		
+		
 		for(ArrivalNotice item :list){
 			NoticeArrivalResponse response = new NoticeArrivalResponse();
 			if(item.getContractId()!=null){
-				if(!isFiance){
+				if(!isFiance&&!isRisk){
 					CompanyTeam profitTeam = item.getContractId().getProfitCenter();
 					CompanyTeam operateTeam = item.getContractId().getCostCenter();
 					financeTeam.setId(3);
