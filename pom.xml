@@ -173,7 +173,7 @@
 	</dependencyManagement>
 
 	<build>
-		<finalName>v8</finalName>
+		<finalName>erp</finalName>
 
 		<resources>
 			<resource>
