@@ -43,9 +43,6 @@ public class ContractEventFileService {
 	
 	public void save(ContractEventFile contractEventFile){
 		String fileName = contractEventFile.getFileName();
-		if(fileName!=null){
-			fileName.replaceAll("超", "Chao");
-		}
 		if(contractEventFile.getStatus()==null){
 			contractEventFile.setStatus(ItemEnum.getInstance().ATTACHMENT_STATUS_VALID.getItem());
 		}
