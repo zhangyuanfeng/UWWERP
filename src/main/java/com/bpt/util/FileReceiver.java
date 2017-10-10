@@ -8,7 +8,7 @@ import java.util.UUID;
 
 import com.vaadin.server.Page;
 import com.vaadin.ui.Notification;
-import com.vaadin.ui.Upload.Receiver;
+import com.vaadin.v7.ui.Upload.Receiver;
 
 /**
  * 用于文件上传的接收器

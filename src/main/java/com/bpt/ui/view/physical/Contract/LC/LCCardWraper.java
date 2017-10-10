@@ -7,7 +7,7 @@ import org.springframework.stereotype.Component;
 
 import com.bpt.entity.LetterofcreditHist;
 import com.vaadin.ui.CustomComponent;
-import com.vaadin.ui.VerticalLayout;
+import com.vaadin.v7.ui.VerticalLayout;
 
 @SuppressWarnings("serial")
 @Component

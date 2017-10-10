@@ -25,15 +25,19 @@
 
     
 
-    <inherits name="org.vaadin.addon.loadpanel.Load_panelWidgetset" />
+    
+
+    
 
     <inherits name="com.vaadin.DefaultWidgetSet" />
 
+    <inherits name="com.vaadin.addon.charts.Widgetset" />
+
+    
+
+    <inherits name="org.tepi.filtertable.WidgetSet" />
+
     <inherits name="org.vaadin.hene.popupbutton.widgetset.PopupbuttonWidgetset" />
 
-    <inherits name="org.tepi.filtertable.gwt.FilterTableWidgetset" />
-
-    <inherits name="org.vaadin.teemu.ratingstars.gwt.RatingStarsWidgetset" />
-
-    <inherits name="com.vaadin.addon.charts.Widgetset" />
+    <inherits name="com.vaadin.v7.Vaadin7WidgetSet" />
 </module>

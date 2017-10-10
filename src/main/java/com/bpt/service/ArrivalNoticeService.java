@@ -20,7 +20,7 @@ import com.bpt.repository.LCResourceRepository;
 import com.bpt.repository.UserMemeberRepository;
 import com.bpt.ui.view.finance.noticeofarrival.NoticeArrivalResponse;
 import com.vaadin.server.VaadinSession;
-import com.vaadin.ui.Label;
+import com.vaadin.v7.ui.Label;
 
 @Service
 public class ArrivalNoticeService {

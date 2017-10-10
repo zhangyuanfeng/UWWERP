@@ -25,18 +25,18 @@ import com.bpt.util.ObjectUtils;
 import com.bpt.util.StringUtils;
 import com.constant.ItemEnum;
 import com.constant.StringConstants;
-import com.vaadin.data.util.BeanItemContainer;
-import com.vaadin.ui.AbstractSelect.ItemCaptionMode;
+import com.vaadin.v7.data.util.BeanItemContainer;
+import com.vaadin.v7.ui.AbstractSelect.ItemCaptionMode;
 import com.vaadin.ui.Alignment;
 import com.vaadin.ui.Button;
-import com.vaadin.ui.CheckBox;
-import com.vaadin.ui.ComboBox;
+import com.vaadin.v7.ui.CheckBox;
+import com.vaadin.v7.ui.ComboBox;
 import com.vaadin.ui.GridLayout;
-import com.vaadin.ui.Label;
+import com.vaadin.v7.ui.Label;
 import com.vaadin.ui.Panel;
-import com.vaadin.ui.Table;
-import com.vaadin.ui.TextField;
-import com.vaadin.ui.VerticalLayout;
+import com.vaadin.v7.ui.Table;
+import com.vaadin.v7.ui.TextField;
+import com.vaadin.v7.ui.VerticalLayout;
 import com.vaadin.ui.Window;
 
 @SuppressWarnings("serial")
@@ -226,7 +226,7 @@ public class SelectInvoiceWindow extends Window {
 			paymentDetailList.clear();
 			for (Iterator ids = table.getItemIds().iterator(); ids.hasNext();) {
 				int iid = (Integer) ids.next();
-				com.vaadin.data.Item item = table.getItem(iid);
+				com.vaadin.v7.data.Item item = table.getItem(iid);
 				CheckBox select = (CheckBox) (item.getItemProperty("select").getValue());
 				// 判断combox是否选中,且处于可用状态，是则新建发票详细，用来存放发票信息(即屏蔽掉已选过的发票)
 				if (select.getValue() == true && select.isEnabled()) {

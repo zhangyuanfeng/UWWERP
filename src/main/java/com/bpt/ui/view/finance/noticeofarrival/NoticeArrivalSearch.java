@@ -12,17 +12,17 @@ import com.bpt.service.ArrivalNoticeService;
 import com.bpt.ui.component.ErpPagedFilterTable;
 import com.bpt.ui.view.physical.Contract.Payment.PaymentDecorator;
 import com.constant.StringConstants;
-import com.vaadin.data.util.BeanItemContainer;
-import com.vaadin.data.util.IndexedContainer;
+import com.vaadin.v7.data.util.BeanItemContainer;
+import com.vaadin.v7.data.util.IndexedContainer;
 import com.vaadin.server.FontAwesome;
 import com.vaadin.ui.Button;
 import com.vaadin.ui.CssLayout;
 import com.vaadin.ui.CustomComponent;
-import com.vaadin.ui.CustomTable;
-import com.vaadin.ui.Label;
+import com.vaadin.v7.ui.Table;
+import com.vaadin.v7.ui.Label;
 import com.vaadin.ui.UI;
-import com.vaadin.ui.VerticalLayout;
-import com.vaadin.ui.CustomTable.ColumnGenerator;
+import com.vaadin.v7.ui.VerticalLayout;
+import com.vaadin.v7.ui.Table.ColumnGenerator;
 
 @SuppressWarnings("serial")
 @Component
@@ -99,7 +99,7 @@ public class NoticeArrivalSearch extends CustomComponent {
 		SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
 		table.addGeneratedColumn("paymentDueDate", new ColumnGenerator() {
 			@Override
-			public Object generateCell(CustomTable source, Object itemId, Object columnId) {
+			public Object generateCell(Table source, Object itemId, Object columnId) {
 				NoticeArrivalResponse item = (NoticeArrivalResponse) itemId;
 				if (item.getPaymentDueDate() != null) {
 					return new Label(sdf.format(item.getPaymentDueDate()));
@@ -111,7 +111,7 @@ public class NoticeArrivalSearch extends CustomComponent {
 
 		table.addGeneratedColumn("createDate", new ColumnGenerator() {
 			@Override
-			public Object generateCell(CustomTable source, Object itemId, Object columnId) {
+			public Object generateCell(Table source, Object itemId, Object columnId) {
 				NoticeArrivalResponse item = (NoticeArrivalResponse) itemId;
 				if (item.getCreateDate() != null) {
 					return new Label(sdf.format(item.getCreateDate()));
@@ -123,7 +123,7 @@ public class NoticeArrivalSearch extends CustomComponent {
 
 		table.addGeneratedColumn("noticeDate", new ColumnGenerator() {
 			@Override
-			public Object generateCell(CustomTable source, Object itemId, Object columnId) {
+			public Object generateCell(Table source, Object itemId, Object columnId) {
 				NoticeArrivalResponse item = (NoticeArrivalResponse) itemId;
 				if (item.getNoticeDate() != null) {
 					return new Label(sdf.format(item.getNoticeDate()));

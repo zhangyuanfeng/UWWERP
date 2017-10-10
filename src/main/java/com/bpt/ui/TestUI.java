@@ -4,14 +4,16 @@ import org.springframework.beans.factory.annotation.Autowired;
 
 import com.bpt.fin.integration.ArApGenerator;
 import com.bpt.fin.integration.PayRecGenerator;
+import com.vaadin.annotations.Widgetset;
 import com.vaadin.server.VaadinRequest;
 import com.vaadin.spring.annotation.SpringUI;
 import com.vaadin.ui.Button;
-import com.vaadin.ui.DateField;
 import com.vaadin.ui.UI;
-import com.vaadin.ui.VerticalLayout;
+import com.vaadin.v7.ui.DateField;
+import com.vaadin.v7.ui.VerticalLayout;
 @SuppressWarnings("serial")
 @SpringUI(path = "Test")
+@Widgetset("com.vaadin.v7.Vaadin7WidgetSet")
 public class TestUI extends UI {
 
 	@Autowired

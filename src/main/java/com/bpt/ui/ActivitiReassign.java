@@ -11,15 +11,17 @@ import org.activiti.engine.identity.UserQuery;
 import org.activiti.engine.task.IdentityLink;
 import org.springframework.beans.factory.annotation.Autowired;
 
+import com.vaadin.annotations.Widgetset;
 import com.vaadin.server.VaadinRequest;
 import com.vaadin.spring.annotation.SpringUI;
 import com.vaadin.ui.Button;
-import com.vaadin.ui.Label;
-import com.vaadin.ui.TextField;
 import com.vaadin.ui.UI;
-import com.vaadin.ui.VerticalLayout;
+import com.vaadin.v7.ui.Label;
+import com.vaadin.v7.ui.TextField;
+import com.vaadin.v7.ui.VerticalLayout;
 @SuppressWarnings("serial")
 @SpringUI(path = "Reassign")
+@Widgetset("com.vaadin.v7.Vaadin7WidgetSet")
 public class ActivitiReassign extends UI {
 
 	@Autowired

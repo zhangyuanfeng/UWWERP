@@ -12,13 +12,13 @@ import org.tepi.filtertable.numberfilter.NumberFilterPopup;
 
 import com.bpt.ui.view.report.SelectFilterPopup;
 import com.bpt.ui.view.report.SelectInterval;
-import com.vaadin.data.Container.Filter;
-import com.vaadin.data.util.filter.Compare;
-import com.vaadin.data.util.filter.Or;
-import com.vaadin.data.util.filter.SimpleStringFilter;
+import com.vaadin.v7.data.Container.Filter;
+import com.vaadin.v7.data.util.filter.Compare;
+import com.vaadin.v7.data.util.filter.Or;
+import com.vaadin.v7.data.util.filter.SimpleStringFilter;
 import com.vaadin.server.Sizeable.Unit;
-import com.vaadin.ui.AbstractField;
-import com.vaadin.ui.Field;
+import com.vaadin.v7.ui.AbstractField;
+import com.vaadin.v7.ui.Field;
 
 @SuppressWarnings("serial")
 public class ErpFilterGenerator implements FilterGenerator {

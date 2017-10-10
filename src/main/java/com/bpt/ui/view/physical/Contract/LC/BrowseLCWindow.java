@@ -11,7 +11,7 @@ import com.bpt.entity.LetterofcreditHist;
 import com.bpt.service.LetterofcreditHistoryService;
 import com.constant.StringConstants;
 import com.vaadin.ui.TabSheet;
-import com.vaadin.ui.VerticalLayout;
+import com.vaadin.v7.ui.VerticalLayout;
 import com.vaadin.ui.Window;
 
 @SuppressWarnings("serial")

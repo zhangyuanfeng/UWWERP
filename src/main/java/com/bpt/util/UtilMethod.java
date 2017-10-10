@@ -1,6 +1,6 @@
 package com.bpt.util;
 import java.lang.reflect.Field;
-import com.vaadin.ui.Table;
+import com.vaadin.v7.ui.Table;
 
 /**
  * @author zcx

@@ -12,10 +12,10 @@ import com.bpt.activiti.view.CostConfirmComponent;
 import com.bpt.entity.ContractCost;
 import com.constant.StringConstants;
 import com.vaadin.ui.Alignment;
-import com.vaadin.ui.Label;
+import com.vaadin.v7.ui.Label;
 import com.vaadin.ui.Panel;
 import com.vaadin.ui.TabSheet;
-import com.vaadin.ui.VerticalLayout;
+import com.vaadin.v7.ui.VerticalLayout;
 import com.vaadin.ui.Window;
 
 @SuppressWarnings("serial")

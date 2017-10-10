@@ -1,13 +1,13 @@
 package com.bpt.ui.view.company.query;
 
 import java.util.List;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
-import org.vaadin.addon.loadpanel.LoadHandler;
-import org.vaadin.addon.loadpanel.LoadPanel;
+
 import com.bpt.entity.Company;
 import com.bpt.entity.Item;
 import com.bpt.ui.view.BaseView;
@@ -17,9 +17,7 @@ import com.bpt.ui.view.company.create.CreateCompanyWindowImpl;
 import com.bpt.ui.view.company.edit.info.CompanyInfoView;
 import com.constant.ItemConstants;
 import com.constant.StringConstants;
-import com.vaadin.data.util.BeanItemContainer;
-import com.vaadin.event.FieldEvents.TextChangeEvent;
-import com.vaadin.event.FieldEvents.TextChangeListener;
+import com.google.gwt.event.dom.client.LoadHandler;
 import com.vaadin.navigator.Navigator;
 import com.vaadin.navigator.ViewChangeListener.ViewChangeEvent;
 import com.vaadin.server.FontAwesome;
@@ -29,14 +27,18 @@ import com.vaadin.ui.Button;
 import com.vaadin.ui.CssLayout;
 import com.vaadin.ui.CustomComponent;
 import com.vaadin.ui.GridLayout;
-import com.vaadin.ui.HorizontalLayout;
-import com.vaadin.ui.Label;
-import com.vaadin.ui.Table;
-import com.vaadin.ui.Table.ColumnGenerator;
-import com.vaadin.ui.TextField;
+import com.vaadin.ui.Panel;
 import com.vaadin.ui.UI;
-import com.vaadin.ui.VerticalLayout;
 import com.vaadin.ui.themes.ValoTheme;
+import com.vaadin.v7.data.util.BeanItemContainer;
+import com.vaadin.v7.event.FieldEvents.TextChangeEvent;
+import com.vaadin.v7.event.FieldEvents.TextChangeListener;
+import com.vaadin.v7.ui.HorizontalLayout;
+import com.vaadin.v7.ui.Label;
+import com.vaadin.v7.ui.Table;
+import com.vaadin.v7.ui.Table.ColumnGenerator;
+import com.vaadin.v7.ui.TextField;
+import com.vaadin.v7.ui.VerticalLayout;
 
 @SuppressWarnings("serial")
 @UIScope
@@ -56,7 +58,7 @@ public class QueryCompanyViewImpl extends CustomComponent implements BaseView, Q
 
 	private Pageable pageable;
 	private Page<Company> page;
-	private LoadPanel panel;
+	private Panel panel;
 	
 	// 2017-02-20 BE-46
 	private Table table;
@@ -156,8 +158,8 @@ public class QueryCompanyViewImpl extends CustomComponent implements BaseView, Q
 		return headerLayout;
 	}
 	//内容布局
-	public LoadPanel buildLoadPanel(){
-		panel = new LoadPanel();
+	public Panel buildLoadPanel(){
+		panel = new Panel();
 		panel.setStyleName("erp-scrollpanel erp-noborder");
 		panel.setSizeFull();
 
@@ -288,7 +290,7 @@ public class QueryCompanyViewImpl extends CustomComponent implements BaseView, Q
 
 	public void showCompanyList(Page<Company> list) {
 		partyListLayout.removeAllComponents();	
-		panel.init();
+//		panel.init();
 		
 		page = list;
 		for (Company entity : list.getContent()) {
@@ -396,29 +398,29 @@ public class QueryCompanyViewImpl extends CustomComponent implements BaseView, Q
 
 	public void buttonSearch(){
 		partyListLayout.removeAllComponents();	
-		panel.init();
+//		panel.init();
 
 		pageable = new PageRequest(0, 12);
 
 		presenter.search(searchtext.getValue());
-
-		panel.setLoadHandler(new LoadHandler() {
-
-			@Override
-			public void load() {
-				search();
-			}
-
-			@Override
-			public boolean hasMore() {
-				if (page.hasNext()) {
-					pageable = page.nextPageable();
-					return true;
-				}
-				return false;
-			}
-
-		});
+		search();
+//		panel.setLoadHandler(new LoadHandler() {
+//
+//			@Override
+//			public void load() {
+//				search();
+//			}
+//
+//			@Override
+//			public boolean hasMore() {
+//				if (page.hasNext()) {
+//					pageable = page.nextPageable();
+//					return true;
+//				}
+//				return false;
+//			}
+//
+//		});
 	}
 
 	@Override

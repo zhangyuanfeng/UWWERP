@@ -78,34 +78,34 @@ import com.bpt.util.downloader.WaterRemarkContract;
 import com.constant.ItemConstants;
 import com.constant.ItemEnum;
 import com.constant.StringConstants;
-import com.vaadin.data.Validator.InvalidValueException;
-import com.vaadin.data.util.BeanItemContainer;
-import com.vaadin.data.validator.RegexpValidator;
-import com.vaadin.data.validator.StringLengthValidator;
+import com.vaadin.v7.data.Validator.InvalidValueException;
+import com.vaadin.v7.data.util.BeanItemContainer;
+import com.vaadin.v7.data.validator.RegexpValidator;
+import com.vaadin.v7.data.validator.StringLengthValidator;
 import com.vaadin.navigator.View;
 import com.vaadin.server.FileDownloader;
 import com.vaadin.server.FontAwesome;
 import com.vaadin.server.StreamResource;
 import com.vaadin.server.VaadinSession;
 import com.vaadin.server.StreamResource.StreamSource;
-import com.vaadin.ui.AbstractSelect.ItemCaptionMode;
+import com.vaadin.v7.ui.AbstractSelect.ItemCaptionMode;
 import com.vaadin.ui.Alignment;
 import com.vaadin.ui.Button;
 import com.vaadin.ui.Button.ClickEvent;
-import com.vaadin.ui.CheckBox;
-import com.vaadin.ui.ComboBox;
-import com.vaadin.ui.DateField;
+import com.vaadin.v7.ui.CheckBox;
+import com.vaadin.v7.ui.ComboBox;
+import com.vaadin.v7.ui.DateField;
 import com.vaadin.ui.GridLayout;
-import com.vaadin.ui.HorizontalLayout;
-import com.vaadin.ui.Label;
-import com.vaadin.ui.Table;
-import com.vaadin.ui.Table.ColumnGenerator;
-import com.vaadin.ui.TextField;
+import com.vaadin.v7.ui.HorizontalLayout;
+import com.vaadin.v7.ui.Label;
+import com.vaadin.v7.ui.Table;
+import com.vaadin.v7.ui.Table.ColumnGenerator;
+import com.vaadin.v7.ui.TextField;
 import com.vaadin.ui.UI;
-import com.vaadin.ui.Upload;
-import com.vaadin.ui.Upload.SucceededEvent;
-import com.vaadin.ui.Upload.SucceededListener;
-import com.vaadin.ui.VerticalLayout;
+import com.vaadin.v7.ui.Upload;
+import com.vaadin.v7.ui.Upload.SucceededEvent;
+import com.vaadin.v7.ui.Upload.SucceededListener;
+import com.vaadin.v7.ui.VerticalLayout;
 import com.vaadin.ui.Window;
 
 //import io.searchbox.action.Action;
@@ -1571,7 +1571,7 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 
 		for (Iterator<?> ids = table.getItemIds().iterator(); ids.hasNext();) {
 			int iid = (Integer) ids.next();
-			com.vaadin.data.Item item = table.getItem(iid);
+			com.vaadin.v7.data.Item item = table.getItem(iid);
 
 			Label label = (Label) (item.getItemProperty("counterParty").getValue());
 
@@ -1658,7 +1658,7 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 
 		for (Iterator<?> ids = linkInvoiceTable.getItemIds().iterator(); ids.hasNext();) {
 			int iid = (Integer) ids.next();
-			com.vaadin.data.Item item = linkInvoiceTable.getItem(iid);
+			com.vaadin.v7.data.Item item = linkInvoiceTable.getItem(iid);
 			TextField offsetAmount = (TextField) (item.getItemProperty("offsetAmount").getValue());
 			Label invoiceRef = (Label) (item.getItemProperty("invoiceRef").getValue());
 			ContractInvoice linkInvoice = contractInvoiceService.findByInvoiceRefAndStatus(invoiceRef.getValue(),
@@ -2068,7 +2068,7 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 	// 删除Cost
 	public void deleteCost(Object rowId) {
 
-		com.vaadin.data.Item item = table.getItem(rowId);
+		com.vaadin.v7.data.Item item = table.getItem(rowId);
 		Label contractCostid = (Label) (item.getItemProperty("costId").getValue());
 		ContractCost contractCost = contractCostService.findById(new Integer(contractCostid.getValue()).intValue());
 		ContractInvoiceDetail InvoiceDetail = contractInvoiceDetailService
@@ -2113,7 +2113,7 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 	// Offset删除方法
 	public void deleteOffset(Object rowId) {
 
-		com.vaadin.data.Item item = linkInvoiceTable.getItem(rowId);
+		com.vaadin.v7.data.Item item = linkInvoiceTable.getItem(rowId);
 		Label invoiceRef = (Label) (item.getItemProperty("invoiceRef").getValue());
 		ContractInvoice linkInvoice = contractInvoiceService.findByInvoiceRefAndStatus(invoiceRef.getValue(),
 				ItemEnum.getInstance().INV_STATUS_Approved.getId(),
@@ -2422,7 +2422,7 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 
 		for (Iterator<?> ids = linkInvoiceTable.getItemIds().iterator(); ids.hasNext();) {
 			int id = (Integer) ids.next();
-			com.vaadin.data.Item item = linkInvoiceTable.getItem(id);
+			com.vaadin.v7.data.Item item = linkInvoiceTable.getItem(id);
 
 			Label invoiceRef = (Label) (item.getItemProperty("invoiceRef").getValue());
 			TextField offsetAmountSelect = (TextField) (item.getItemProperty("offsetAmount").getValue());

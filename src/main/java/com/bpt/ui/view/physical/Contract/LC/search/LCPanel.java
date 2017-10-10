@@ -34,8 +34,8 @@ import com.bpt.util.StringUtils;
 import com.constant.ItemConstants;
 import com.constant.LCStatus;
 import com.constant.StringConstants;
-import com.vaadin.data.util.BeanItemContainer;
-import com.vaadin.data.util.IndexedContainer;
+import com.vaadin.v7.data.util.BeanItemContainer;
+import com.vaadin.v7.data.util.IndexedContainer;
 //import com.vaadin.server.FileDownloader;
 import com.vaadin.server.FontAwesome;
 import com.vaadin.server.StreamResource;
@@ -43,15 +43,15 @@ import com.vaadin.ui.Alignment;
 import com.vaadin.ui.Button;
 import com.vaadin.ui.CssLayout;
 import com.vaadin.ui.CustomComponent;
-import com.vaadin.ui.CustomTable;
-import com.vaadin.ui.CustomTable.ColumnGenerator;
-import com.vaadin.ui.HorizontalLayout;
-import com.vaadin.ui.Label;
+import com.vaadin.v7.ui.Table;
+import com.vaadin.v7.ui.Table.ColumnGenerator;
+import com.vaadin.v7.ui.HorizontalLayout;
+import com.vaadin.v7.ui.Label;
 import com.vaadin.ui.MenuBar;
 import com.vaadin.ui.MenuBar.Command;
 import com.vaadin.ui.MenuBar.MenuItem;
 import com.vaadin.ui.UI;
-import com.vaadin.ui.VerticalLayout;
+import com.vaadin.v7.ui.VerticalLayout;
 import com.vaadin.ui.Window;
 
 @SuppressWarnings("serial")
@@ -154,7 +154,7 @@ public class LCPanel extends CustomComponent {
 
 		table.addGeneratedColumn("latestLCIssueDate", new ColumnGenerator() {
 			@Override
-			public Object generateCell(CustomTable source, Object itemId, Object columnId) {
+			public Object generateCell(Table source, Object itemId, Object columnId) {
 				LCResponse lc = (LCResponse) itemId;
 				String latestLCIssueDate = lc.getLatestLCIssueDate();
 				String txt = "";
@@ -183,7 +183,7 @@ public class LCPanel extends CustomComponent {
 		SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
 		table.addGeneratedColumn("lcDate", new ColumnGenerator() {
 			@Override
-			public Object generateCell(CustomTable source, Object itemId, Object columnId) {
+			public Object generateCell(Table source, Object itemId, Object columnId) {
 				LCResponse lc = (LCResponse) itemId;
 				if (lc.getLcDate() != null) {
 					return new Label(sdf.format(lc.getLcDate()));
@@ -196,7 +196,7 @@ public class LCPanel extends CustomComponent {
 		table.addGeneratedColumn("price", new ColumnGenerator() {
 
 			@Override
-			public Object generateCell(CustomTable source, Object itemId, Object columnId) {
+			public Object generateCell(Table source, Object itemId, Object columnId) {
 				LCResponse lc = (LCResponse) itemId;
 				return new NumberLabel(lc.getPrice());
 
@@ -206,7 +206,7 @@ public class LCPanel extends CustomComponent {
 		table.addGeneratedColumn("quantity", new ColumnGenerator() {
 
 			@Override
-			public Object generateCell(CustomTable source, Object itemId, Object columnId) {
+			public Object generateCell(Table source, Object itemId, Object columnId) {
 				LCResponse lc = (LCResponse) itemId;
 				return new NumberLabel(lc.getQuantity());
 
@@ -216,7 +216,7 @@ public class LCPanel extends CustomComponent {
 		table.addGeneratedColumn("amount", new ColumnGenerator() {
 
 			@Override
-			public Object generateCell(CustomTable source, Object itemId, Object columnId) {
+			public Object generateCell(Table source, Object itemId, Object columnId) {
 				LCResponse lc = (LCResponse) itemId;
 				return new NumberLabel(lc.getAmount());
 
@@ -225,7 +225,7 @@ public class LCPanel extends CustomComponent {
 
 		table.addGeneratedColumn("keyinDate", new ColumnGenerator() {
 			@Override
-			public Object generateCell(CustomTable source, Object itemId, Object columnId) {
+			public Object generateCell(Table source, Object itemId, Object columnId) {
 				LCResponse lc = (LCResponse) itemId;
 				if (lc.getKeyinDate() != null) {
 					return new Label(sdf.format(lc.getKeyinDate()));
@@ -237,7 +237,7 @@ public class LCPanel extends CustomComponent {
 
 		table.addGeneratedColumn("updateDate", new ColumnGenerator() {
 			@Override
-			public Object generateCell(CustomTable source, Object itemId, Object columnId) {
+			public Object generateCell(Table source, Object itemId, Object columnId) {
 				LCResponse lc = (LCResponse) itemId;
 				if (lc.getKeyinDate() != null) {
 					return new Label(sdf.format(lc.getUpdateDate()));
@@ -250,7 +250,7 @@ public class LCPanel extends CustomComponent {
 		table.addGeneratedColumn("action", new ColumnGenerator() {
 
 			@Override
-			public Object generateCell(CustomTable source, Object itemId, Object columnId) {
+			public Object generateCell(Table source, Object itemId, Object columnId) {
 				LCResponse lc = (LCResponse) itemId;
 				Letterofcredit elementData = lcService.findById(lc.getLcId());
 

@@ -21,18 +21,18 @@ import com.bpt.ui.view.physical.noticeofdebet.NoticeDebetDecorator;
 import com.bpt.ui.view.physical.noticeofdebet.NoticeDebetView;
 import com.constant.ItemEnum;
 import com.constant.StringConstants;
-import com.vaadin.data.util.BeanItemContainer;
-import com.vaadin.data.util.IndexedContainer;
+import com.vaadin.v7.data.util.BeanItemContainer;
+import com.vaadin.v7.data.util.IndexedContainer;
 import com.vaadin.server.FontAwesome;
 import com.vaadin.ui.Button;
 import com.vaadin.ui.CssLayout;
 import com.vaadin.ui.CustomComponent;
-import com.vaadin.ui.CustomTable;
-import com.vaadin.ui.CustomTable.ColumnGenerator;
-import com.vaadin.ui.HorizontalLayout;
-import com.vaadin.ui.Label;
+import com.vaadin.v7.ui.Table;
+import com.vaadin.v7.ui.Table.ColumnGenerator;
+import com.vaadin.v7.ui.HorizontalLayout;
+import com.vaadin.v7.ui.Label;
 import com.vaadin.ui.UI;
-import com.vaadin.ui.VerticalLayout;
+import com.vaadin.v7.ui.VerticalLayout;
 
 @SuppressWarnings("serial")
 @Component
@@ -118,7 +118,7 @@ public class NoticeDebetSearch extends CustomComponent {
 		SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
 		table.addGeneratedColumn("noticeDate", new ColumnGenerator() {
 			@Override
-			public Object generateCell(CustomTable source, Object itemId, Object columnId) {
+			public Object generateCell(Table source, Object itemId, Object columnId) {
 				NoticeDebetResponse noticeDebetResponse = (NoticeDebetResponse) itemId;
 				if (noticeDebetResponse.getNoticeDate() != null) {
 					return new Label(sdf.format(noticeDebetResponse.getNoticeDate()));
@@ -130,7 +130,7 @@ public class NoticeDebetSearch extends CustomComponent {
 
 		table.addGeneratedColumn("action", new ColumnGenerator() {
 			@Override
-			public Object generateCell(CustomTable source, Object itemId, Object columnId) {
+			public Object generateCell(Table source, Object itemId, Object columnId) {
 				NoticeDebetResponse noticeDebetResponse = (NoticeDebetResponse) itemId;
 				HorizontalLayout btnLayout = new HorizontalLayout();
 				Button browseBtn = new Button(StringConstants.Browse);
