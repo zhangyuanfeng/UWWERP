@@ -16,6 +16,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
 
+import com.bpt.configuration.ApplicationConfiguration;
 import com.bpt.entity.BLDDMapping;
 import com.bpt.entity.Company;
 import com.bpt.entity.Contract;
@@ -53,6 +54,8 @@ public class IssueContactSheet {
 	private CompanyService companyService;
     @Autowired
     private HistoryService historyService;
+    @Autowired
+    private ApplicationConfiguration applicationConfiguration;
 	
 	public Map<String, String> getConfig(Loi loi) {
 		// 将信息转换称Map
@@ -209,7 +212,7 @@ public class IssueContactSheet {
 		if (loiMain.get("${lcStatus}") == null)
 			loiMain.put("${lcStatus}", "未开证");
 		
-		Company PSU = companyService.findByCode("PSU");
+		Company PSU = applicationConfiguration.getDefaultIntLE();
 		
 		if(loi.getIssuer() != null){
 			loiMain.put("${issuer}", "");// loi.getIssuer().getCompanyName());

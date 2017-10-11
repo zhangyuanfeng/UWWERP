@@ -24,6 +24,7 @@ import org.springframework.context.ApplicationContext;
 import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
 
+import com.bpt.configuration.ApplicationConfiguration;
 import com.bpt.entity.BLDDMapping;
 import com.bpt.entity.Company;
 import com.bpt.entity.Contract;
@@ -113,6 +114,8 @@ public class AddLoiWindow extends Window {
 	private ContractEventFileService contractEventFileService;
 	@Autowired
 	private FtpService ftpService;
+	@Autowired
+	private ApplicationConfiguration applicationConfiguration;
 
 	private VerticalLayout cardsLayout;
 
@@ -323,9 +326,7 @@ public class AddLoiWindow extends Window {
 		if (loi.getImportIssuer() != null) {
 			importIssuerValue.setValue(loi.getImportIssuer());
 		} else {
-			Company PSU = companyService.findByCode("PSU");
-
-			importIssuerValue.setValue(PSU);
+			importIssuerValue.setValue(applicationConfiguration.getDefaultIntLE());
 		}
 
 		if (loi.getImportDeliver() != null) {

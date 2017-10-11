@@ -11,6 +11,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
+import com.bpt.configuration.ApplicationConfiguration;
 import com.bpt.entity.CompanyDepartment;
 import com.bpt.entity.CompanyTeam;
 import com.bpt.entity.Contract;
@@ -60,7 +61,8 @@ public class GetCandidateListinerImpl implements TaskListener {
 
 	@Autowired
 	private CompanyDepartmentService companyDepartmentService;
-	
+	@Autowired
+	private ApplicationConfiguration applicationConfiguration;
     @Autowired
     public LCService lcService;
     
@@ -161,7 +163,7 @@ public class GetCandidateListinerImpl implements TaskListener {
 						delegateTask.addCandidateGroup(assignTeam2.getCostCenterCode() + role.getValue(delegateTask).toString());
 					}else{
 						CompanyDepartment olddepartment = companyDepartmentService
-								.findByCompanyAndName(companyService.findByCode("PSU"), department.getValue(delegateTask).toString());
+								.findByCompanyAndName(applicationConfiguration.getDefaultIntLE(), department.getValue(delegateTask).toString());
 						delegateTask.addCandidateGroup(olddepartment.getDepartmentCode() + role.getValue(delegateTask).toString());
 					}
 				}
@@ -171,7 +173,7 @@ public class GetCandidateListinerImpl implements TaskListener {
 				delegateTask.addCandidateGroup(olddepartment.getDepartmentCode() + role.getValue(delegateTask).toString());
 			}else{
 				CompanyDepartment olddepartment = companyDepartmentService
-						.findByCompanyAndName(companyService.findByCode("PSU"), department.getValue(delegateTask).toString());
+						.findByCompanyAndName(applicationConfiguration.getDefaultIntLE(), department.getValue(delegateTask).toString());
 				delegateTask.addCandidateGroup(olddepartment.getDepartmentCode() + role.getValue(delegateTask).toString());
 			}
 		}

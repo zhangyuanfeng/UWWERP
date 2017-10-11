@@ -8,6 +8,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
 
+import com.bpt.configuration.ApplicationConfiguration;
 import com.bpt.entity.BankAccount;
 import com.bpt.entity.Company;
 import com.bpt.entity.TrustReceipt;
@@ -41,6 +42,8 @@ public class EditBandAccountWindow extends Window {
 	private BankAccountService bankAccountService;
 	@Autowired
 	private TrustReceiptService trustReceiptService;
+	@Autowired
+	private ApplicationConfiguration applicationConfiguration;
 
 	private BeanItemContainer<BankAccount> accountContainer;
 	private BeanItemContainer<Company> bankContainer;
@@ -60,7 +63,7 @@ public class EditBandAccountWindow extends Window {
 	private void initData() {
 		
 		//查询出PSU公司
-		Company company = companyService.findByCode(StringConstants.PSU);
+		Company company = applicationConfiguration.getDefaultIntLE();
 		
 		// 将PSU下的银行设置可选择的银行
 		List<Company> banks = bankAccountService.findCompanyBank(company);

@@ -1014,7 +1014,7 @@ public class StringConstants {
 	public static final String ResourceLayout_Info = "ResourceLayout Info";
 	public static final String Attachment_Info = "Attachment Info";
 	// DisportDeclarationCard
-	public static final String PSU = "PSU";
+	//public static final String PSU = "PSU";
 	public static final String RGL = "RGL";
 	public static final String RYL = "RYL";
 	public static final String SPRING = "SPRING CENTURY";

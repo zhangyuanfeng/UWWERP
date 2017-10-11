@@ -219,9 +219,9 @@ public class IntentionDetailAddView extends CustomComponent implements BaseView 
 		profitCenterBox.setRequired(true);
 		profitCenterBox.setRequiredError("Offer Counterparty can not be null.");
 		profitCenterBox.addStyleName("erp-form-control");
-		CompanyDepartment psu = new CompanyDepartment();
-		psu.setId(ItemConstants.Business_Department);
-		List<CompanyTeam> priceCenterValueList = companyTeamService.findByDepartment(psu);
+		CompanyDepartment department = new CompanyDepartment();
+		department.setId(ItemConstants.Business_Department);
+		List<CompanyTeam> priceCenterValueList = companyTeamService.findByDepartment(department);
 		BeanItemContainer<CompanyTeam> priceCenterValueContainer = new BeanItemContainer<CompanyTeam>(
 				CompanyTeam.class);
 		priceCenterValueContainer.addAll(priceCenterValueList);

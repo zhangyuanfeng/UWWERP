@@ -13,6 +13,7 @@ import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
 import org.springframework.util.ObjectUtils;
 
+import com.bpt.configuration.ApplicationConfiguration;
 import com.bpt.entity.Company;
 import com.bpt.entity.LoiDetail;
 import com.bpt.service.CompanyService;
@@ -63,7 +64,9 @@ public class LoiDetailCard extends CustomComponent {
 	
 	@Autowired
 	private CompanyService companyService;
-
+	@Autowired
+	private ApplicationConfiguration applicationConfiguration;
+	
 	public LoiDetailCard() {
 
 	}
@@ -396,10 +399,8 @@ public class LoiDetailCard extends CustomComponent {
 		
 		if (loiDetail.getDeliver() != null) {
 			deliverValue.select(loiDetail.getDeliver());
-		} else {
-			Company PSU = companyService.findByCode("PSU");
-			
-			deliverValue.select(PSU);
+		} else {			
+			deliverValue.select(applicationConfiguration.getDefaultIntLE());
 		}
 		
 		if(loiDetail.getLoiStatus() != null 
