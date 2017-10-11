@@ -31,6 +31,8 @@ import com.vaadin.ui.Button;
 import com.vaadin.v7.ui.Table;
 import com.vaadin.ui.UI;
 import com.vaadin.ui.UniqueSerializable;
+import com.vaadin.event.Action;
+import com.vaadin.event.Action.Handler;
 import com.vaadin.server.VaadinSession;
 import com.vaadin.v7.shared.ui.table.TableConstants;
 import com.vaadin.v7.ui.Table.ColumnCollapseEvent;
@@ -78,7 +80,7 @@ public class ErpPagedFilterTable<IndexedContainer> extends PagedFilterTable {
 		setMultiSelect(true);
 		setRowHeaderMode(RowHeaderMode.INDEX);
 		addStyleName("erp-table erp-table-striped");
-		
+
 	}
 
 	/**
@@ -181,7 +183,8 @@ public class ErpPagedFilterTable<IndexedContainer> extends PagedFilterTable {
 				.findByPersonalizeColumnPersonalizeTableAndUserOrderByOrderNo(personalizeTable, user);
 		List<String> columns = new ArrayList<>();
 		for (PersonalizeConfigure personalizeConfigure : personalizeConfigures) {
-			columns.add(personalizeConfigure.getPersonalizeColumn().getName());
+			String propertyId = personalizeConfigure.getPersonalizeColumn().getName();
+			columns.add(propertyId);
 
 			// 设置列宽
 			setColumnWidth(personalizeConfigure.getPersonalizeColumn().getName(), personalizeConfigure.getWidth());
@@ -189,6 +192,24 @@ public class ErpPagedFilterTable<IndexedContainer> extends PagedFilterTable {
 			// 设置是否显示
 			setColumnCollapsed(personalizeConfigure.getPersonalizeColumn().getName(),
 					personalizeConfigure.getIsCollapsed());
+			// 格式化数据
+			String pattern = personalizeConfigure.getPattern();
+			if (pattern != null && !pattern.equals("")) {
+
+				// 获取属性的数据类型，以便使用合适的转换器。
+				Class type = getContainerDataSource().getType(propertyId);
+				// 对于Action，返回值为null
+				if (type != null) {
+					switch (type.getSimpleName()) {
+					case "BigDecimal":
+						setConverter(propertyId, new StringBigDecimalConverter(pattern));
+						break;
+					case "Date":
+						setConverter(propertyId, new StringDateConverter(pattern));
+						break;
+					}
+				}
+			}
 		}
 		setVisibleColumns(columns.toArray());
 
@@ -198,6 +219,21 @@ public class ErpPagedFilterTable<IndexedContainer> extends PagedFilterTable {
 	 * 当用户对Table做了任何个性化设置后会自动更新
 	 */
 	private void initEvent() {
+		
+		addActionHandler(new Handler() {
+			
+			@Override
+			public void handleAction(Action action, Object sender, Object target) {
+				// TODO Auto-generated method stub
+				System.out.println(action.getClass().getName());
+			}
+			
+			@Override
+			public Action[] getActions(Object target, Object sender) {
+				System.out.println("dd");
+				return null;
+			}
+		});
 
 		addColumnResizeListener((e) -> {
 			saveConfigure();
@@ -318,15 +354,16 @@ public class ErpPagedFilterTable<IndexedContainer> extends PagedFilterTable {
 				}
 				super.setColumnFooter(property, sum.setScale(2, BigDecimal.ROUND_HALF_UP).toString());
 			}
-			
-//			if ("PNL".equals(erpFilterGenerator.getReportMark())) {
-//				if (super.getColumnFooter("buy_sum") != null && super.getColumnFooter("sell_sum") != null) {
-//					super.setColumnFooter("buy_pro_amount",
-//							"Profit:  " + (new BigDecimal(super.getColumnFooter("sell_sum"))
-//									.subtract(new BigDecimal(super.getColumnFooter("buy_sum")))
-//									.setScale(2, BigDecimal.ROUND_HALF_UP).toString()));
-//				}
-//			}
+
+			// if ("PNL".equals(erpFilterGenerator.getReportMark())) {
+			// if (super.getColumnFooter("buy_sum") != null &&
+			// super.getColumnFooter("sell_sum") != null) {
+			// super.setColumnFooter("buy_pro_amount",
+			// "Profit: " + (new BigDecimal(super.getColumnFooter("sell_sum"))
+			// .subtract(new BigDecimal(super.getColumnFooter("buy_sum")))
+			// .setScale(2, BigDecimal.ROUND_HALF_UP).toString()));
+			// }
+			// }
 		}
 	}
 
@@ -554,7 +591,8 @@ public class ErpPagedFilterTable<IndexedContainer> extends PagedFilterTable {
 				sumValue = sumValue.add(value);
 			}
 
-			avgValue = sumValue.divide(new BigDecimal(valueList.size()), SysConst.DEFAULT_SCALE, BigDecimal.ROUND_HALF_UP);
+			avgValue = sumValue.divide(new BigDecimal(valueList.size()), SysConst.DEFAULT_SCALE,
+					BigDecimal.ROUND_HALF_UP);
 
 			// 清空，为了下次处理
 			valueList.clear();
