@@ -10,8 +10,7 @@ import com.vaadin.v7.ui.VerticalLayout;
 import com.vaadin.ui.Window;
 
 /**
- * @author 周昌旭
- * BankAccount 的浏览界面
+ * @author 周昌旭 BankAccount 的浏览界面
  */
 @SuppressWarnings("serial")
 @Component
@@ -21,6 +20,7 @@ public class BrowseBankAccountDetailWindow extends Window {
 	private Label BankLabel;
 	private Label AccountNoLabel;
 	private Label SwiftCodeLabel;
+	private Label AccountCcyTypeLabel;
 	private Label AccountTypeLabel;
 
 	public BrowseBankAccountDetailWindow() {
@@ -29,10 +29,10 @@ public class BrowseBankAccountDetailWindow extends Window {
 		initUI();
 
 	}
+
 	private void initUI() {
 		setModal(true);
 		setCaption(StringConstants.Bank_Account_Detail);
-		setWidth("500");
 
 		VerticalLayout mainLayout = new VerticalLayout();
 		mainLayout.addStyleName("erp-p-15 erp-componentAutoHeight erp-scrollable-y");
@@ -40,10 +40,9 @@ public class BrowseBankAccountDetailWindow extends Window {
 		setContent(mainLayout);
 
 		// 表单布局
-		GridLayout gridLayout = new GridLayout(2, 5);
+		GridLayout gridLayout = new GridLayout(2, 6);
 		gridLayout.addStyleName("erp-form-view");
 		mainLayout.addComponents(gridLayout);
-		gridLayout.setWidth("100%");
 
 		Label Company = new Label(StringConstants.DEPARTMENT_COMPANY);
 		gridLayout.addComponent(Company, 0, 0);
@@ -73,17 +72,24 @@ public class BrowseBankAccountDetailWindow extends Window {
 		gridLayout.addComponent(SwiftCodeLabel, 1, 3);
 		SwiftCodeLabel.addStyleName("erp-form-control");
 
+		Label AccountCcyType = new Label(StringConstants.Currency);
+		gridLayout.addComponent(AccountCcyType, 0, 4);
+		AccountCcyType.addStyleName("erp-control-label");
+		AccountCcyTypeLabel = new Label();
+		gridLayout.addComponent(AccountCcyTypeLabel, 1, 4);
+		AccountCcyTypeLabel.addStyleName("erp-form-control");
+
 		Label AccountType = new Label(StringConstants.Account_Type);
-		gridLayout.addComponent(AccountType, 0, 4);
+		gridLayout.addComponent(AccountType, 0, 5);
 		AccountType.addStyleName("erp-control-label");
 		AccountTypeLabel = new Label();
-		gridLayout.addComponent(AccountTypeLabel, 1, 4);
+		gridLayout.addComponent(AccountTypeLabel, 1, 5);
 		AccountTypeLabel.addStyleName("erp-form-control");
 
 	}
 
 	public void initBrowseData(BankAccount bankAccount) {
-		
+
 		if (bankAccount.getCompany() != null)
 			CompanyLabel.setValue(bankAccount.getCompany().getCompanyName());
 		if (bankAccount.getBank() != null)
@@ -92,8 +98,10 @@ public class BrowseBankAccountDetailWindow extends Window {
 			AccountNoLabel.setValue(bankAccount.getAccountNo());
 		if (bankAccount.getSwiftCode() != null)
 			SwiftCodeLabel.setValue(bankAccount.getSwiftCode());
-		if (bankAccount.getAccountCcyType() !=null)
-			AccountTypeLabel.setValue(bankAccount.getAccountCcyType().getName());
-		
+		if (bankAccount.getAccountCcyType() != null)
+			AccountCcyTypeLabel.setValue(bankAccount.getAccountCcyType().getName());
+		if (bankAccount.getAccountType() != null)
+			AccountTypeLabel.setValue(bankAccount.getAccountType().getName());
+
 	}
 }

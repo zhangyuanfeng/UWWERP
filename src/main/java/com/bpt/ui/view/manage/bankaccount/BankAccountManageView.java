@@ -97,6 +97,7 @@ public class BankAccountManageView extends CustomComponent implements BaseView {
 		table.setColumnHeader("bank", StringConstants.Bank);
 		table.setColumnHeader("accountNo", StringConstants.Account_No);
 		table.setColumnHeader("swiftCode", StringConstants.SwiftCode);
+		table.setColumnHeader("accountCcyType", StringConstants.Currency);
 		table.setColumnHeader("accountType", StringConstants.Account_Type);
 		table.setColumnHeader("ufidaAccountCode", StringConstants.Ufida_Account_Code);
 		table.setColumnHeader("ufidaAccountName", StringConstants.Ufida_Account_Name);
@@ -156,12 +157,23 @@ public class BankAccountManageView extends CustomComponent implements BaseView {
 			}
 		});
 		// 账户类型
-		table.addGeneratedColumn("accountType", new ColumnGenerator() {
+		table.addGeneratedColumn("accountCcyType", new ColumnGenerator() {
 			@Override
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
 				BankAccount bankAccount = (BankAccount) itemId;
 				if (bankAccount.getAccountCcyType() != null) {
 					return new Label(bankAccount.getAccountCcyType().getName());
+				} else
+					return null;
+			}
+		});
+		// 账户类型
+		table.addGeneratedColumn("accountType", new ColumnGenerator() {
+			@Override
+			public Object generateCell(final Table source, final Object itemId, Object columnId) {
+				BankAccount bankAccount = (BankAccount) itemId;
+				if (bankAccount.getAccountType() != null) {
+					return new Label(bankAccount.getAccountType().getName());
 				} else
 					return null;
 			}
@@ -195,7 +207,8 @@ public class BankAccountManageView extends CustomComponent implements BaseView {
 				return horLayout;
 			}
 		});
-		table.setVisibleColumns("id", "company", "bank", "accountNo", "swiftCode", "accountType","ufidaAccountCode" ,"ufidaAccountName" ,"action");
+		table.setVisibleColumns("id", "company", "bank", "accountNo", "swiftCode", "accountCcyType", "accountType",
+				"ufidaAccountCode", "ufidaAccountName", "action");
 		container.addAll(bankAccountService.findAll());
 		return table;
 	}
