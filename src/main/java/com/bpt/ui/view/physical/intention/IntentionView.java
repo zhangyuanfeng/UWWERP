@@ -1,13 +1,17 @@
 package com.bpt.ui.view.physical.intention;
 
 import java.text.SimpleDateFormat;
+import java.util.Date;
 import java.util.List;
 
 import org.activiti.engine.HistoryService;
 import org.activiti.engine.history.HistoricProcessInstance;
+import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
+import org.springframework.util.ObjectUtils;
 import org.tepi.filtertable.paged.PagedFilterControlConfig;
+
 import com.bpt.entity.Contract;
 import com.bpt.entity.ContractStatus;
 import com.bpt.entity.Contractresource;
@@ -15,6 +19,7 @@ import com.bpt.entity.User;
 import com.bpt.service.ContractService;
 import com.bpt.service.ContractStatusService;
 import com.bpt.service.ContractresourceService;
+import com.bpt.ui.component.ConfirmButton;
 import com.bpt.ui.component.ErpPagedFilterTable;
 import com.bpt.ui.view.ExtendedBaseView;
 import com.bpt.ui.view.physical.PhysicalView;
@@ -24,11 +29,9 @@ import com.bpt.ui.view.physical.intention.queryrespond.OfferRequest;
 import com.bpt.ui.view.physical.intention.queryrespond.OfferRespond;
 import com.bpt.ui.view.physical.intention.queryrespond.SearchOfferWindow;
 import com.bpt.ui.view.report.export.TableExport;
+import com.bpt.util.NotificationUtil;
+import com.constant.ContractStatusEnum;
 import com.constant.StringConstants;
-import com.vaadin.v7.data.util.BeanItemContainer;
-import com.vaadin.v7.data.util.IndexedContainer;
-import com.vaadin.v7.event.ItemClickEvent;
-import com.vaadin.v7.event.ItemClickEvent.ItemClickListener;
 import com.vaadin.navigator.ViewChangeListener.ViewChangeEvent;
 import com.vaadin.server.FileDownloader;
 import com.vaadin.server.FontAwesome;
@@ -39,16 +42,20 @@ import com.vaadin.spring.annotation.UIScope;
 import com.vaadin.ui.Alignment;
 import com.vaadin.ui.Button;
 import com.vaadin.ui.CssLayout;
-import com.vaadin.v7.ui.Table;
 import com.vaadin.ui.MenuBar;
-import com.vaadin.v7.ui.VerticalLayout;
-import com.vaadin.ui.Window;
-import com.vaadin.v7.ui.Table.ColumnGenerator;
-import com.vaadin.v7.ui.HorizontalLayout;
-import com.vaadin.v7.ui.Label;
 import com.vaadin.ui.MenuBar.Command;
 import com.vaadin.ui.MenuBar.MenuItem;
 import com.vaadin.ui.UI;
+import com.vaadin.ui.Window;
+import com.vaadin.v7.data.util.BeanItemContainer;
+import com.vaadin.v7.data.util.IndexedContainer;
+import com.vaadin.v7.event.ItemClickEvent;
+import com.vaadin.v7.event.ItemClickEvent.ItemClickListener;
+import com.vaadin.v7.ui.HorizontalLayout;
+import com.vaadin.v7.ui.Label;
+import com.vaadin.v7.ui.Table;
+import com.vaadin.v7.ui.Table.ColumnGenerator;
+import com.vaadin.v7.ui.VerticalLayout;
 
 @SuppressWarnings("serial")
 @UIScope
@@ -223,6 +230,21 @@ public class IntentionView extends ExtendedBaseView {
 
 					});
 				}
+				
+				/* 复制Offer */
+				ConfirmButton copyBtn = new ConfirmButton(StringConstants.COPY, StringConstants.CONFIRM_COPY);
+				operationLayout.addComponent(copyBtn);
+				copyBtn.addStyleName("link erp-txt-blue");
+				copyBtn.addClickListener(e -> {
+					copyOffer(respondOffer);
+					NotificationUtil.success("Cloning success!");
+					UI.getCurrent().getNavigator().navigateTo(IntentionView.INTENTION_VIEW);
+					IntentionView view = (IntentionView) UI.getCurrent().getNavigator().getCurrentView();
+
+					ContractStatus contractStatus = ContractStatusEnum.getInstance().Offer_Draft.getStatus();
+					view.searchOfferDraft(contractStatus);
+				});
+				
 				return operationLayout;
 			}
 		});
@@ -232,6 +254,40 @@ public class IntentionView extends ExtendedBaseView {
 				"price", "operationUser", "offerDate", "createDate", "action");
 		
 		return filterTable;
+	}
+	
+	private void copyOffer(OfferRespond respondOffer) {
+		Contract contract = contractService.findById(respondOffer.getContractId());
+		
+		/* 创建新草稿意向 */
+		Contract newContract = new Contract();
+		
+		// 复制contract
+		BeanUtils.copyProperties(contract, newContract, "id");
+		
+		newContract.setContractId(contractService.findContractSequeue(contract.getRoleId()));
+		newContract.setStatusId(ContractStatusEnum.getInstance().Offer_Draft.getStatus());
+		newContract.setOfferDate(new Date());
+		newContract.setOperationUserId(getCurrentUser());
+		newContract.setCreateBy(getCurrentUser());
+		newContract.setCreateTime(new Date());
+		
+		newContract = contractService.save(newContract);
+		
+		// 复制resource
+		List<Contractresource> resourceList = contractresourceService.findByContract(contract);
+		if (!ObjectUtils.isEmpty(resourceList)) {
+			for (Contractresource resource : resourceList) {
+				Contractresource contractResource = new Contractresource();
+				
+				BeanUtils.copyProperties(resource, contractResource, "id");
+				
+				contractResource.setContract(newContract);
+				contractResource.setResourceRef(contractresourceService.findResourceRef(newContract, resource.getCommodity()));
+				
+				contractresourceService.save(contractResource);
+			}
+		}
 	}
 
 	public void deleteOffer(OfferRespond respondOffer) {
