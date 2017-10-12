@@ -217,7 +217,7 @@ LEFT JOIN (
 					'已确认',
 					advance.`status`
 				)
-			WHEN contract_cost.cost_status = 374 THEN
+			WHEN contract_cost.cost_status in (127,374) THEN
 				CONCAT(
 					'未确认',
 					advance.`status`
@@ -242,7 +242,11 @@ LEFT JOIN (
 			WHEN contract_invoice.invoice_status_id IN (64, 152, 153) THEN
 				'已出票'
 			ELSE
-				'未出票'
+				CASE 
+					WHEN contract_invoice.invoice_type_id=157 THEN '已单独出票'
+					ELSE
+					'未出票'
+				END
 			END
 			END AS 'status',
 			company.company_code AS 'counterparty'
@@ -286,7 +290,7 @@ LEFT JOIN (
 				CASE
 			WHEN contract_cost.cost_status = 129 THEN
 				CONCAT('已确认', pro.`status`)
-			WHEN contract_cost.cost_status = 374 THEN
+			WHEN contract_cost.cost_status in (127,374) THEN
 				CONCAT('未确认', pro.`status`)
 			ELSE
 				pro.`status`
@@ -308,7 +312,11 @@ LEFT JOIN (
 			WHEN contract_invoice.invoice_status_id IN (64, 152, 153) THEN
 				'已出票'
 			ELSE
-				'未出票'
+				CASE 
+					WHEN contract_invoice.invoice_type_id=157 THEN '已单独出票'
+					ELSE
+					'未出票'
+				END
 			END
 			END AS 'status',
 			company.company_code AS 'counterparty'
@@ -352,7 +360,7 @@ LEFT JOIN (
 				CASE
 			WHEN contract_cost.cost_status = 129 THEN
 				CONCAT('已确认', pa.`status`)
-			WHEN contract_cost.cost_status = 374 THEN
+			WHEN contract_cost.cost_status in (127,374) THEN
 				CONCAT('未确认', pa.`status`)
 			ELSE
 				pa.`status`
@@ -374,7 +382,11 @@ LEFT JOIN (
 			WHEN contract_invoice.invoice_status_id IN (64, 152, 153) THEN
 				'已出票'
 			ELSE
-				'未出票'
+				CASE 
+					WHEN contract_invoice.invoice_type_id=157 THEN '已单独出票'
+					ELSE
+					'未出票'
+				END
 			END
 			END AS 'status',
 			company.company_code AS 'counterparty'
@@ -418,7 +430,7 @@ LEFT JOIN (
 				CASE
 			WHEN contract_cost.cost_status = 129 THEN
 				CONCAT('已确认', final.`status`)
-			WHEN contract_cost.cost_status = 374 THEN
+			WHEN contract_cost.cost_status in (127,374) THEN
 				CONCAT('未确认', final.`status`)
 			ELSE
 				final.`status`
@@ -440,7 +452,11 @@ LEFT JOIN (
 			WHEN contract_invoice.invoice_status_id IN (64, 152, 153) THEN
 				'已出票'
 			ELSE
-				'未出票'
+				CASE 
+					WHEN contract_invoice.invoice_type_id=157 THEN '已单独出票'
+					ELSE
+					'未出票'
+				END
 			END
 			END AS 'status',
 			company.company_code AS 'counterparty'
@@ -484,7 +500,7 @@ LEFT JOIN (
 				CASE
 			WHEN contract_cost.cost_status = 129 THEN
 				CONCAT('已确认', fd.`status`)
-			WHEN contract_cost.cost_status = 374 THEN
+			WHEN contract_cost.cost_status in (127,374) THEN
 				CONCAT('未确认', fd.`status`)
 			ELSE
 				fd.`status`
@@ -506,7 +522,11 @@ LEFT JOIN (
 			WHEN contract_invoice.invoice_status_id IN (64, 152, 153) THEN
 				'已出票'
 			ELSE
-				'未出票'
+				CASE 
+					WHEN contract_invoice.invoice_type_id=157 THEN '已单独出票'
+					ELSE
+					'未出票'
+				END
 			END
 			END AS 'status',
 			company.company_code AS 'counterparty'
@@ -552,7 +572,7 @@ LEFT JOIN (
 					'已确认',
 					laytime.`status`
 				)
-			WHEN contract_cost.cost_status = 374 THEN
+			WHEN contract_cost.cost_status in (127,374) THEN
 				CONCAT(
 					'未确认',
 					laytime.`status`
@@ -577,7 +597,11 @@ LEFT JOIN (
 			WHEN contract_invoice.invoice_status_id IN (64, 152, 153) THEN
 				'已出票'
 			ELSE
-				'未出票'
+				CASE 
+					WHEN contract_invoice.invoice_type_id=157 THEN '已单独出票'
+					ELSE
+					'未出票'
+				END
 			END
 			END AS 'status',
 			company.company_code AS 'counterparty'
