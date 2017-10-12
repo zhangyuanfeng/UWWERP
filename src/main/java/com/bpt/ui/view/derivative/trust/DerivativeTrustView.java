@@ -130,6 +130,8 @@ public class DerivativeTrustView extends CustomComponent implements BaseView {
 	
 	@PostConstruct
 	private void init() {
+		tradeDate = new Date();
+		
 		initUI();
 	}
 	
@@ -609,8 +611,14 @@ public class DerivativeTrustView extends CustomComponent implements BaseView {
 				totalProfitLabels.add(totalProfitLabel);
 				mainInfo.addComponent(totalProfitLabel,i,5);
 			} else {
-				Label yestProfitLabel = new Label(NumberUtils.numberToMoneryString(balance.getTotalGrossProfit().subtract(balance.getTodayGrossProfit()).setScale(2,BigDecimal.ROUND_HALF_UP), true));
+				BigDecimal subtract = new BigDecimal(0);
+				if (balance.getTotalGrossProfit() != null) 
+					subtract = balance.getTotalGrossProfit();
+				if (balance.getTodayGrossProfit() != null)
+					subtract = subtract.subtract(balance.getTodayGrossProfit()).setScale(2,BigDecimal.ROUND_HALF_UP);
 				
+				Label yestProfitLabel = new Label(NumberUtils.numberToMoneryString(subtract, true));
+
 				formatLabel(yestProfitLabel);
 				
 				yestProfitLabels.add(yestProfitLabel);
