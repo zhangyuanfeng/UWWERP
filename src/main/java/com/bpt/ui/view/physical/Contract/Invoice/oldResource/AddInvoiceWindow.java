@@ -56,6 +56,8 @@ import com.bpt.service.ShipService;
 import com.bpt.ui.component.BigDecimalField;
 import com.bpt.ui.component.ERPPanel;
 import com.bpt.ui.component.MessageBox;
+import com.bpt.ui.view.manage.ship.ship.create.CreateShipWindow;
+import com.bpt.ui.view.manage.ship.ship.query.QueryShipSheetImpl;
 import com.bpt.ui.view.physical.Contract.ContractDetail;
 import com.bpt.ui.view.physical.Contract.Cost.AddCostWindow;
 import com.bpt.ui.view.physical.Contract.Cost.ContractDetailCostView;
@@ -108,6 +110,7 @@ public class AddInvoiceWindow extends Window {
 	private TextField resourceRefValue;
 	private ComboBox commodityValue;
 	private ComboBox incotermsValue;
+	private BeanItemContainer<Ship> shipContainer;
 	private ComboBox vesselNameValue;
 
 	private TextField invoiceRefValue;
@@ -122,6 +125,7 @@ public class AddInvoiceWindow extends Window {
 	private TextArea statusValue;
 	private TextArea detailValue;
 
+	private Button addVessel;
 	private Button save;
 	private Button submit;
 
@@ -232,6 +236,22 @@ public class AddInvoiceWindow extends Window {
 	}
 
 	private void initEvent() {
+		addVessel.addClickListener(e -> {
+			AddShipWindow addShipWindow = new AddShipWindow(context);
+			addShipWindow.initData();
+			addShipWindow.setWidth("900px");
+			UI.getCurrent().addWindow(addShipWindow);
+			
+			
+			addShipWindow.addCloseListener(event ->{
+				shipContainer.removeAllItems();
+				shipContainer.addAll(shipService.findAll());
+				
+				AddShipWindow addWindow = (AddShipWindow) event.getSource();
+				vesselNameValue.setValue(addWindow.getShip());
+			});
+		});
+		
 		save.addClickListener(e -> {
 			save.setEnabled(false);
 
@@ -377,7 +397,7 @@ public class AddInvoiceWindow extends Window {
 		ERPPanel panel = new ERPPanel();
 		panel.setHeader(StringConstants.Invoice_Detail);
 
-		GridLayout mainInfo = new GridLayout(6, 6);
+		GridLayout mainInfo = new GridLayout(6, 7);
 		panel.addBodyContent(mainInfo);
 
 		mainInfo.setSpacing(true);
@@ -587,11 +607,14 @@ public class AddInvoiceWindow extends Window {
 
 		Label vesselName = new Label(StringConstants.Vessel_Name);
 		vesselName.addStyleName("erp-form-label");
+		HorizontalLayout vesselLayout = new HorizontalLayout();
+		vesselLayout.setSpacing(true);
 		vesselNameValue = new ComboBox();
 		vesselNameValue.setRequired(true);
 		vesselNameValue.setRequiredError(StringConstants.Vessel_Name + " can not be null.");
-		vesselNameValue.addStyleName("erp-form-control");
-		BeanItemContainer<Ship> shipContainer = new BeanItemContainer<Ship>(Ship.class);
+//		vesselNameValue.addStyleName("erp-form-control");
+		shipContainer = new BeanItemContainer<Ship>(Ship.class);
+		shipContainer.removeAllItems();
 		shipContainer.addAll(shipService.findAll());
 		vesselNameValue.setContainerDataSource(shipContainer);
 		vesselNameValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
@@ -609,6 +632,11 @@ public class AddInvoiceWindow extends Window {
 				submit.setEnabled(false);
 			}
 		});
+		
+		addVessel = new Button("Add Vessel");
+		addVessel.addStyleName("erp-btn erp-primary");
+		
+		vesselLayout.addComponents(vesselNameValue, addVessel);
 
 		Label invoiceRef = new Label(StringConstants.Invoice_Ref);
 		invoiceRef.addStyleName("erp-form-label");
@@ -806,8 +834,8 @@ public class AddInvoiceWindow extends Window {
 		Label detail = new Label(StringConstants.Detail);
 		detailValue = new TextArea();
 		detailValue.addValidator(new StringLengthValidator("The Detail must be 0-255 characters.", 0, 255, true));
-		detailValue.setWidth("100%");
-		detailValue.setHeight("60px");
+		detailValue.setWidth("90%");
+		detailValue.setHeight("70px");
 		detailValue.addValueChangeListener(e -> {
 			try {
 				detailValue.validate();
@@ -836,11 +864,7 @@ public class AddInvoiceWindow extends Window {
 		mainInfo.addComponent(porfitCenterValue, 5, 1);
 
 		mainInfo.addComponent(vesselName, 0, 2);
-		mainInfo.addComponent(vesselNameValue, 1, 2);
-		mainInfo.addComponent(invoiceDate, 2, 2);
-		mainInfo.addComponent(invoiceDateValue, 3, 2);
-		mainInfo.addComponent(status, 4, 2);
-		mainInfo.addComponent(statusValue, 5, 2);
+		mainInfo.addComponent(vesselLayout, 1, 2, 5, 2);
 
 		mainInfo.addComponent(invoiceRef, 0, 3);
 		mainInfo.addComponent(invoiceRefValue, 1, 3);
@@ -857,7 +881,12 @@ public class AddInvoiceWindow extends Window {
 		mainInfo.addComponent(currencyValue, 5, 4);
 
 		mainInfo.addComponent(detail, 0, 5);
-		mainInfo.addComponent(detailValue, 1, 5, 5, 5);
+		mainInfo.addComponent(detailValue, 1, 5, 3, 6);
+		
+		mainInfo.addComponent(invoiceDate, 4, 5);
+		mainInfo.addComponent(invoiceDateValue, 5, 5);
+		mainInfo.addComponent(status, 4, 6);
+		mainInfo.addComponent(statusValue, 5, 6);
 
 		return panel;
 	}
