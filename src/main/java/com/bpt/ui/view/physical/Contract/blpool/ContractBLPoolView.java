@@ -132,7 +132,7 @@ public class ContractBLPoolView extends ExtendedBaseView implements ContractBLPo
 
 		table.addGeneratedColumn("issueBank", new ColumnGenerator() {
 			@Override
-			public Object generateCell(CustomTable source, Object itemId, Object columnId) {
+			public Object generateCell(Table source, Object itemId, Object columnId) {
 				BLPoolResponse bLPoolResponse = (BLPoolResponse) itemId;
 				Contractresource resource = contractresourceService.findByResourceRef(bLPoolResponse.getResourceRef());
 				if(resource!=null){
