@@ -418,6 +418,7 @@ public class ResourceView extends CustomComponent implements BaseView {
 					}
 				}
 			container.removeAllItems();
+			container.removeAllContainerFilters();
 			container.addAll(datas);
 	}
 

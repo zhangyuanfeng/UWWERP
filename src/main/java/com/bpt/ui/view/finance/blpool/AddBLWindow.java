@@ -1,6 +1,7 @@
 package com.bpt.ui.view.finance.blpool;
 
 import java.util.ArrayList;
+import java.util.Date;
 import java.util.List;
 
 import javax.annotation.PostConstruct;
@@ -182,6 +183,7 @@ public class AddBLWindow extends Window {
 					bLPool.setLadingbill(ladingbill);
 
 					bLPool.setStatus(status);
+					bLPool.setCreateDate(new Date());
 
 					bLPools.add(bLPool);
 				}

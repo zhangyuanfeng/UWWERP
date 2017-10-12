@@ -193,10 +193,10 @@ select * from lc_resource_mapping as export_lc_map
 LEFT JOIN letterofcredit exportLC ON exportLC.id = export_lc_map.lc_id
 WHERE exportLC.status_id IN (121,122,149,150,254,376,378) AND export_lc_map.resource_id = export_res.id)
 ) AS export_lc ON export_lc.id = cpidTocsid.ci
-LEFT JOIN (select contractresource_id,item.`name` as eventName,date_format(event_time,'%y%m%d') as eventTime from 
-(SELECT * from contract_shipment_event 
-where event_id = 224 ORDER BY event_time desc ) a
+LEFT JOIN (select contractresource_id,item.`name` as eventName,date_format(max(event_time),'%y%m%d') as eventTime from 
+contract_shipment_event 
 LEFT JOIN item on item.id = subevent_type
+where event_id = 224  
 GROUP BY contractresource_id) shipevent on contractresource.id = shipevent.contractresource_id
 LEFT JOIN (select cr.id,'1' as payed from contractresource cr where EXISTS ( 
 select * from contract_cost ccd

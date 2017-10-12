@@ -66,6 +66,15 @@ public class ContractResourcePriceForcast {
 	@Column(name = "out_lc_amount")
 	private BigDecimal outLCAmount;
 	
+	@Column(name = "nor_date")
+	private Date norDate;	
+	
+	@Column(name = "market_price")
+	private BigDecimal marketPrice;
+	
+	@Column(name = "market_amount")
+	private BigDecimal marketAmount;
+	
 	public Integer getId() {
 		return id;
 	}
@@ -184,6 +193,30 @@ public class ContractResourcePriceForcast {
 
 	public void setOutLCAmount(BigDecimal outLCAmount) {
 		this.outLCAmount = outLCAmount;
+	}
+
+	public Date getNorDate() {
+		return norDate;
+	}
+
+	public void setNorDate(Date norDate) {
+		this.norDate = norDate;
+	}
+
+	public BigDecimal getMarketPrice() {
+		return marketPrice;
+	}
+
+	public void setMarketPrice(BigDecimal marketPrice) {
+		this.marketPrice = marketPrice;
+	}
+
+	public BigDecimal getMarketAmount() {
+		return marketAmount;
+	}
+
+	public void setMarketAmount(BigDecimal marketAmount) {
+		this.marketAmount = marketAmount;
 	}
 
 	

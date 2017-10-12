@@ -11,10 +11,13 @@ import org.tepi.filtertable.paged.PagedFilterControlConfig;
 import com.bpt.entity.Contract;
 import com.bpt.entity.Contractresource;
 import com.bpt.entity.Item;
+import com.bpt.entity.Letterofcredit;
 import com.bpt.service.BLPoolService;
 import com.bpt.service.ContractService;
+import com.bpt.service.ContractresourceService;
 import com.bpt.service.ItemGroupService;
 import com.bpt.service.ItemService;
+import com.bpt.service.LCResourceService;
 import com.bpt.ui.component.ErpPagedFilterTable;
 import com.bpt.ui.view.ExtendedBaseView;
 import com.bpt.ui.view.finance.blpool.BLPoolRequest;
@@ -62,6 +65,10 @@ public class ContractBLPoolView extends ExtendedBaseView implements ContractBLPo
 	private BLPoolService bLPoolService;
 	@Autowired
 	private ContractService contractService;
+	@Autowired
+	private ContractresourceService contractresourceService;
+	@Autowired
+	private LCResourceService lcResourceService;
 
 	private ErpPagedFilterTable<IndexedContainer> table;
 	private BeanItemContainer<BLPoolResponse> container;
@@ -112,6 +119,8 @@ public class ContractBLPoolView extends ExtendedBaseView implements ContractBLPo
 		table.setColumnHeader("weight", StringConstants.BL_WEIGHT);
 		table.setColumnHeader("dischargePort", StringConstants.BL_DISCHARGE_PORT);
 		table.setColumnHeader("loadingPort", StringConstants.LOADING_PORT);
+		table.setColumnHeader("issueBank", StringConstants.Issuing_Bank);
+		table.setColumnHeader("createDate", StringConstants.Creat_Date);
 	
 		table.addGeneratedColumn("weight", new ColumnGenerator() {
 			@Override
@@ -121,6 +130,23 @@ public class ContractBLPoolView extends ExtendedBaseView implements ContractBLPo
 			}
 		});
 
+		table.addGeneratedColumn("issueBank", new ColumnGenerator() {
+			@Override
+			public Object generateCell(CustomTable source, Object itemId, Object columnId) {
+				BLPoolResponse bLPoolResponse = (BLPoolResponse) itemId;
+				Contractresource resource = contractresourceService.findByResourceRef(bLPoolResponse.getResourceRef());
+				if(resource!=null){
+					List<Letterofcredit> lcList = lcResourceService.findIssuedLCByResouce(resource);
+					for(Letterofcredit lc:lcList){
+						if(lc.getIssueBank()!=null){
+							return new Label(lc.getIssueBank().getCompanyName());
+						}
+					}
+				}
+				return new Label("");
+			}
+		});
+		
 		table.addItemClickListener(new ItemClickListener() {
 
 			@Override
@@ -139,7 +165,7 @@ public class ContractBLPoolView extends ExtendedBaseView implements ContractBLPo
 		});
 		
 		table.setVisibleColumns("bLRef", "status", "contractRef", "resourceRef", "commodity", "vessel", "issueDate",
-				"weight", "loadingPort", "dischargePort");
+				"weight", "loadingPort", "dischargePort","issueBank","createDate");
 
 		return table;
 	}

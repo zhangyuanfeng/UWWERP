@@ -330,7 +330,6 @@ public class ContractresourceService {
 //			if(resource.getId().intValue() != 657){
 //				continue;
 //			}
-			System.out.println("resource"+resource.getId());
 			ContractResourcePriceForcast priceForcast = contractResourcePriceForcastRepository.findByContractresource(resource);
 			if(priceForcast==null){
 				priceForcast = new ContractResourcePriceForcast();
@@ -342,7 +341,6 @@ public class ContractresourceService {
 				priceForcast.setQuantity(resource.getQuantity());
 			}
 			
-			if (priceForcast.getQpEventDate() == null) {
 				List<ContractResourcePrice> priceList = contractResourcePriceRepository
 						.findByContractResource(resource);
 				ContractResourcePrice mainPrice = null;
@@ -454,7 +452,8 @@ public class ContractresourceService {
 							priceForcast.setHasQP(0);
 						}
 					}
-			}
+			
+			priceForcast.setNorDate(getNorDate(resource));
 			
 			priceForcast = contractResourcePriceForcastRepository.save(priceForcast);
 			
@@ -675,34 +674,7 @@ public class ContractresourceService {
 			}
 		}
 		if (elementData.getReferenceEventId().getId() == ItemConstants.ITEM_Discharge_Port_Nor_date) {
-					List<Ladingbill> bl = blResourceMappingService.findBLByResource(elementData.getContractResourcePrice().getContractResource());
-					Date loadDate = null;
-					if (bl.size() > 0) {
-						loadDate = bl.get(0).getIssueDate();
-					} else if (elementData.getContractResourcePrice().getContractResource()
-							.getLaycanEndDate() != null) {
-						loadDate = elementData.getContractResourcePrice().getContractResource().getLaycanEndDate();
-					} else if (elementData.getContractResourcePrice().getContractResource()
-							.getLatestShipmentDate() != null) {
-						loadDate = elementData.getContractResourcePrice().getContractResource().getLatestShipmentDate();
-					}
-
-					if (loadDate != null) {
-						Country country = elementData.getContractResourcePrice().getContractResource().getCommodity()
-								.getCountry();
-						if (country.getName().equalsIgnoreCase("BRAZIL") || country.getName().equalsIgnoreCase("CHILE")
-								|| country.getName().equalsIgnoreCase("PERU")) {
-							GregorianCalendar gcLast = (GregorianCalendar) Calendar.getInstance();
-							gcLast.setTime(loadDate);
-							gcLast.add(Calendar.DATE, 45);
-							LabelValue = gcLast.getTime();
-						} else {
-							GregorianCalendar gcLast = (GregorianCalendar) Calendar.getInstance();
-							gcLast.setTime(loadDate);
-							gcLast.add(Calendar.DATE, 15);
-							LabelValue = gcLast.getTime();
-						}
-					}
+			LabelValue = getNorDate(elementData.getContractResourcePrice().getContractResource());
 		}
 
 		if (elementData.getReferenceEventId().getId() == ItemConstants.ITEM_BL_date) {
@@ -718,6 +690,52 @@ public class ContractresourceService {
 		if (elementData.getPeriodTypeId().getId() == ItemConstants.ITEM_QP_LAYCAN_BEFORE) {
 			LabelValue = elementData.getContractResourcePrice().getContractResource().getLaycanStartDate();
 		}
+		return LabelValue;
+	}
+	
+	private Date getNorDate(Contractresource resource){
+		List<Ladingbill> bl = blResourceMappingService.findBLByResource(resource);
+		Date LabelValue = null;
+		Date loadDate = null;
+		
+		List<ContractShipmentEvent> contractShipmentEvent = contractShipmentEventService.findByContractresourceAndSubeventType(
+				resource,itemService.findById(ItemConstants.ITEM_Discharge_Port_Nor));
+		if (contractShipmentEvent.size() > 0) {
+			LabelValue = contractShipmentEvent.get(0).getEventTime();
+			return LabelValue;
+		} else if (resource.getCounterpartyResource() != null) {
+			contractShipmentEvent = contractShipmentEventService.findByContractresourceAndSubeventType(
+					resource,itemService.findById(ItemConstants.ITEM_Discharge_Port_Nor));
+			if (contractShipmentEvent.size() > 0) {
+				LabelValue = contractShipmentEvent.get(0).getEventTime();
+				return LabelValue;
+			}
+		}
+		
+		if (bl.size() > 0) {
+			loadDate = bl.get(0).getIssueDate();
+		} else if (resource.getLaycanEndDate() != null) {
+			loadDate = resource.getLaycanEndDate();
+		} else if (resource.getLatestShipmentDate() != null) {
+			loadDate = resource.getLatestShipmentDate();
+		}
+
+		if (loadDate != null) {
+			Country country = resource.getCommodity().getCountry();
+			if (country.getName().equalsIgnoreCase("BRAZIL") || country.getName().equalsIgnoreCase("CHILE")
+					|| country.getName().equalsIgnoreCase("PERU")) {
+				GregorianCalendar gcLast = (GregorianCalendar) Calendar.getInstance();
+				gcLast.setTime(loadDate);
+				gcLast.add(Calendar.DATE, 45);
+				LabelValue = gcLast.getTime();
+			} else {
+				GregorianCalendar gcLast = (GregorianCalendar) Calendar.getInstance();
+				gcLast.setTime(loadDate);
+				gcLast.add(Calendar.DATE, 15);
+				LabelValue = gcLast.getTime();
+			}
+		}
+		
 		return LabelValue;
 	}
 

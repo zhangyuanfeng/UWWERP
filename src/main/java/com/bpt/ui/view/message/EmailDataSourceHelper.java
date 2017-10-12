@@ -724,18 +724,10 @@ public class EmailDataSourceHelper {
 				// 公司
 				buffer.append("PSU");
 				// 船名
-				buffer.append(" 	");
+				buffer.append(" ");
 				buffer.append(vessel);
-				// 商品
-				buffer.append("		");
-				buffer.append(resource.getCommodity().getName());
-				// 数量
-				buffer.append("		");
-				buffer.append(FormatUtil.formatBigDecimal(resource.getQuantity()));
-				// 单位
-				buffer.append(resource.getUint().getName());
 				// 资源号
-				buffer.append("		");
+				buffer.append("-");
 				buffer.append(resource.getResourceRef());
 				return buffer.toString();
 			}
@@ -744,12 +736,12 @@ public class EmailDataSourceHelper {
 			public List<String> getContent() {
 				List<String> content = new ArrayList<>();
 				// 船舶名称
-				content.add("1.船舶名称：" + vessel);
+				content.add("1.Vessel Name：" + vessel);
 				// 货物名称
-				content.add("2.货物名称：" + resource.getCommodity().getName() + " " + resource.getCommodity().getCnName());
+				content.add("2.Commodity Name：" + resource.getCommodity().getName() + " " + resource.getCommodity().getCnName());
 				// 货物重量
 				StringBuffer weight = new StringBuffer();
-				weight.append("3.货物重量：");
+				weight.append("3.Commodity Quantity：");
 				weight.append(FormatUtil.formatBigDecimal(resource.getQuantity()));
 				weight.append(resource.getUint().getName());
 				weight.append("(");
@@ -767,23 +759,23 @@ public class EmailDataSourceHelper {
 				weight.append("%)");
 				content.add(weight.toString());
 				// 装货港口
-				StringBuffer loadPort = new StringBuffer("4.装货港口：");
+				StringBuffer loadPort = new StringBuffer("4.Load Port：");
 				if (resource.getLoadPort() != null) {
 					loadPort.append(resource.getLoadPort().getName());
 				}
 				content.add(loadPort.toString());
 				// 卸货港口
-				StringBuffer unloadPort = new StringBuffer("5.卸货港口：");
+				StringBuffer unloadPort = new StringBuffer("5.Discharge Port：");
 				if (resource.getDischargingPort() != null) {
 					unloadPort.append(resource.getDischargingPort().getName());
 				}
 				content.add(unloadPort.toString());
 				//
-				content.add("6.船只动态：" + getVesselMoveInfo(resource));
+				content.add("6.Vessel MoveInfo：" + getVesselMoveInfo(resource));
 
 				// 预保金额
 				StringBuffer insuredAmountBuffer = new StringBuffer();
-				insuredAmountBuffer.append("7.预保金额： USD ");
+				insuredAmountBuffer.append("7.Insurance Amount： USD ");
 				insuredAmountBuffer.append(FormatUtil.formatBigDecimal(event.getInsuredAmount()));
 				insuredAmountBuffer.append("(+");
 				if (event.getDemurrageRate() != null) {

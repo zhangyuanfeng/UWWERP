@@ -98,6 +98,7 @@ public class OutstandingExportPaymentView extends CustomComponent implements Bas
 		tabsMap.put("QTY", BigDecimal.class.getName());
 		tabsMap.put("VESSEL_NAME", String.class.getName());
 		tabsMap.put("PROPRICE", BigDecimal.class.getName());
+		tabsMap.put("PROAMOUNT", BigDecimal.class.getName());
 		tabsMap.put("PAYMENTDUE", String.class.getName());
 	}
 

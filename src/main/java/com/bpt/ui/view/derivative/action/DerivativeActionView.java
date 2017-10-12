@@ -108,7 +108,7 @@ public class DerivativeActionView extends CustomComponent implements BaseView {
 		
 		action.addClickListener(e->{
 			try {
-				ScheduleServoce.derivativeStockBalance();
+				ScheduleServoce.resouceCheckIntraDay();
 			} catch (Exception e1) {
 				// TODO Auto-generated catch block
 				e1.printStackTrace();

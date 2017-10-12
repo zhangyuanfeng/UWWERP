@@ -8,6 +8,7 @@ select c.contract_id AS 'CONTRACTREF',
 		cr.quantity END AS 'QTY',
  shipcse.ship_name AS 'VESSEL_NAME',
  crf.pro_unit_price AS 'PROPRICE',
+ crf.pro_price AS 'PROAMOUNT',
  c.payment_due_date AS 'PAYMENTDUE'
 from 
 contractresource cr
