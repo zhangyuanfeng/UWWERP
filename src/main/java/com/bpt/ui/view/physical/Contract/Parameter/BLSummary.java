@@ -11,8 +11,8 @@ import com.bpt.ui.component.ERPPanel;
 import com.bpt.util.FormatUtil;
 import com.vaadin.ui.CustomComponent;
 import com.vaadin.ui.GridLayout;
-import com.vaadin.ui.Label;
-import com.vaadin.ui.TextField;
+import com.vaadin.v7.ui.Label;
+import com.vaadin.v7.ui.TextField;
 
 @SuppressWarnings("serial")
 public class BLSummary extends CustomComponent {

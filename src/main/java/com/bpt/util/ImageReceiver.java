@@ -3,7 +3,7 @@ package com.bpt.util;
 import java.io.ByteArrayOutputStream;
 import java.io.OutputStream;
 
-import com.vaadin.ui.Upload.Receiver;
+import com.vaadin.v7.ui.Upload.Receiver;
 
 @SuppressWarnings("serial")
 public class ImageReceiver implements Receiver {

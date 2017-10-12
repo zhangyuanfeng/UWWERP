@@ -41,10 +41,10 @@ import com.bpt.ui.view.report.export.TableExport;
 import com.bpt.util.NotificationUtil;
 import com.constant.ItemConstants;
 import com.constant.StringConstants;
-import com.vaadin.data.util.BeanItemContainer;
-import com.vaadin.data.util.IndexedContainer;
-import com.vaadin.event.ItemClickEvent;
-import com.vaadin.event.ItemClickEvent.ItemClickListener;
+import com.vaadin.v7.data.util.BeanItemContainer;
+import com.vaadin.v7.data.util.IndexedContainer;
+import com.vaadin.v7.event.ItemClickEvent;
+import com.vaadin.v7.event.ItemClickEvent.ItemClickListener;
 import com.vaadin.navigator.ViewChangeListener.ViewChangeEvent;
 //import com.vaadin.server.FileDownloader;
 import com.vaadin.server.FontAwesome;
@@ -55,15 +55,15 @@ import com.vaadin.spring.annotation.UIScope;
 import com.vaadin.ui.Alignment;
 import com.vaadin.ui.Button;
 import com.vaadin.ui.CssLayout;
-import com.vaadin.ui.CustomTable;
-import com.vaadin.ui.CustomTable.ColumnGenerator;
-import com.vaadin.ui.HorizontalLayout;
-import com.vaadin.ui.Label;
+import com.vaadin.v7.ui.Table;
+import com.vaadin.v7.ui.Table.ColumnGenerator;
+import com.vaadin.v7.ui.HorizontalLayout;
+import com.vaadin.v7.ui.Label;
 import com.vaadin.ui.MenuBar;
 import com.vaadin.ui.MenuBar.Command;
 import com.vaadin.ui.MenuBar.MenuItem;
 import com.vaadin.ui.UI;
-import com.vaadin.ui.VerticalLayout;
+import com.vaadin.v7.ui.VerticalLayout;
 import com.vaadin.ui.Window;
 
 @SuppressWarnings("serial")
@@ -217,7 +217,7 @@ public class ContractView extends ExtendedBaseView{
 
 		filterTable.addGeneratedColumn("contractRef", new ColumnGenerator() {
 			@Override
-			public Object generateCell(CustomTable source, Object itemId, Object columnId) {
+			public Object generateCell(Table source, Object itemId, Object columnId) {
 				ContractRespond contractRespond = (ContractRespond) itemId;
 				HorizontalLayout btnLayout = new HorizontalLayout();
 				Button btn = new Button(contractRespond.getContractRef());
@@ -236,7 +236,7 @@ public class ContractView extends ExtendedBaseView{
 		filterTable.addGeneratedColumn("createDate", new ColumnGenerator() {
 
 			@Override
-			public Object generateCell(CustomTable source, Object itemId, Object columnId) {
+			public Object generateCell(Table source, Object itemId, Object columnId) {
 				ContractRespond contractRespond = (ContractRespond) itemId;
 				SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
 				if (contractRespond.getCreateDate() == null)
@@ -249,7 +249,7 @@ public class ContractView extends ExtendedBaseView{
 		filterTable.addGeneratedColumn("contractDate", new ColumnGenerator() {
 
 			@Override
-			public Object generateCell(CustomTable source, Object itemId, Object columnId) {
+			public Object generateCell(Table source, Object itemId, Object columnId) {
 				ContractRespond contractRespond = (ContractRespond) itemId;
 				SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
 				if (contractRespond.getContractDate() == null)
@@ -262,7 +262,7 @@ public class ContractView extends ExtendedBaseView{
 		filterTable.addGeneratedColumn("updateDate", new ColumnGenerator() {
 
 			@Override
-			public Object generateCell(CustomTable source, Object itemId, Object columnId) {
+			public Object generateCell(Table source, Object itemId, Object columnId) {
 				ContractRespond contractRespond = (ContractRespond) itemId;
 				SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
 				if (contractRespond.getUpdateDate() == null)
@@ -275,7 +275,7 @@ public class ContractView extends ExtendedBaseView{
 		filterTable.addGeneratedColumn("laycan", new ColumnGenerator() {
 
 			@Override
-			public Object generateCell(CustomTable source, Object itemId, Object columnId) {
+			public Object generateCell(Table source, Object itemId, Object columnId) {
 				ContractRespond contractRespond = (ContractRespond) itemId;
 				// SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
 				if (contractRespond.getLaycan() == null)
@@ -288,7 +288,7 @@ public class ContractView extends ExtendedBaseView{
 		filterTable.addGeneratedColumn("lastLC", new ColumnGenerator() {
 
 			@Override
-			public Object generateCell(CustomTable source, Object itemId, Object columnId) {
+			public Object generateCell(Table source, Object itemId, Object columnId) {
 				ContractRespond contractRespond = (ContractRespond) itemId;
 				SimpleDateFormat format = new SimpleDateFormat("yyyy-MM-dd");
 				Contract contract = contractService.findById(contractRespond.getContractId());
@@ -469,7 +469,7 @@ public class ContractView extends ExtendedBaseView{
 		filterTable.addGeneratedColumn("action", new ColumnGenerator() {
 
 			@Override
-			public Object generateCell(CustomTable source, Object itemId, Object columnId) {
+			public Object generateCell(Table source, Object itemId, Object columnId) {
 				ContractRespond contractRespond = (ContractRespond) itemId;
 				HorizontalLayout horLayout = new HorizontalLayout();
 

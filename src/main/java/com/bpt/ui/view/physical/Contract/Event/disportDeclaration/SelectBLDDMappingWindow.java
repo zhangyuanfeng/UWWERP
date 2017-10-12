@@ -22,14 +22,14 @@ import com.bpt.util.NotificationUtil;
 import com.bpt.util.ObjectUtils;
 import com.bpt.util.StringUtils;
 import com.constant.StringConstants;
-import com.vaadin.data.Validator.InvalidValueException;
-import com.vaadin.data.validator.RegexpValidator;
+import com.vaadin.v7.data.Validator.InvalidValueException;
+import com.vaadin.v7.data.validator.RegexpValidator;
 import com.vaadin.ui.Button;
-import com.vaadin.ui.CheckBox;
-import com.vaadin.ui.Label;
-import com.vaadin.ui.Table;
-import com.vaadin.ui.TextField;
-import com.vaadin.ui.VerticalLayout;
+import com.vaadin.v7.ui.CheckBox;
+import com.vaadin.v7.ui.Label;
+import com.vaadin.v7.ui.Table;
+import com.vaadin.v7.ui.TextField;
+import com.vaadin.v7.ui.VerticalLayout;
 import com.vaadin.ui.Window;
 
 @SuppressWarnings("serial")
@@ -101,7 +101,7 @@ public class SelectBLDDMappingWindow extends Window {
 				for (Iterator ids = table.getItemIds().iterator(); ids.hasNext();) {
 					int iid = (Integer) ids.next();
 					
-				    com.vaadin.data.Item item = table.getItem(iid);
+				    com.vaadin.v7.data.Item item = table.getItem(iid);
 				    
 				    CheckBox select = (CheckBox) (item.getItemProperty("select").getValue());
 				    Label blId = (Label) (item.getItemProperty("blId").getValue());

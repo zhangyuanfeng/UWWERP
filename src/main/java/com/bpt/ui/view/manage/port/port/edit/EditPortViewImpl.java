@@ -12,24 +12,24 @@ import com.bpt.ui.view.BaseView;
 import com.bpt.ui.view.manage.port.PortManageView;
 import com.bpt.util.NotificationUtil;
 import com.constant.StringConstants;
-import com.vaadin.data.Validator.InvalidValueException;
-import com.vaadin.data.util.BeanItemContainer;
-import com.vaadin.data.validator.StringLengthValidator;
+import com.vaadin.v7.data.Validator.InvalidValueException;
+import com.vaadin.v7.data.util.BeanItemContainer;
+import com.vaadin.v7.data.validator.StringLengthValidator;
 import com.vaadin.navigator.ViewChangeListener.ViewChangeEvent;
 import com.vaadin.server.FontAwesome;
-import com.vaadin.shared.ui.combobox.FilteringMode;
-import com.vaadin.shared.ui.label.ContentMode;
+import com.vaadin.v7.shared.ui.combobox.FilteringMode;
+import com.vaadin.v7.shared.ui.label.ContentMode;
 import com.vaadin.spring.annotation.SpringView;
 import com.vaadin.spring.annotation.UIScope;
-import com.vaadin.ui.AbstractSelect.ItemCaptionMode;
+import com.vaadin.v7.ui.AbstractSelect.ItemCaptionMode;
 import com.vaadin.ui.Button;
-import com.vaadin.ui.ComboBox;
+import com.vaadin.v7.ui.ComboBox;
 import com.vaadin.ui.CustomComponent;
-import com.vaadin.ui.HorizontalLayout;
-import com.vaadin.ui.Label;
-import com.vaadin.ui.TextField;
+import com.vaadin.v7.ui.HorizontalLayout;
+import com.vaadin.v7.ui.Label;
+import com.vaadin.v7.ui.TextField;
 import com.vaadin.ui.UI;
-import com.vaadin.ui.VerticalLayout;
+import com.vaadin.v7.ui.VerticalLayout;
 
 @SuppressWarnings("serial")
 @UIScope
@@ -40,6 +40,7 @@ public class EditPortViewImpl extends CustomComponent implements BaseView, EditP
 	private BeanItemContainer<Place> placeContainer;
 	private ComboBox placeComboBox;
 	private TextField portName;
+	private TextField shortname;
 	private TextField portDesc;
 	private Button commit;
 	private Button back;
@@ -101,9 +102,8 @@ public class EditPortViewImpl extends CustomComponent implements BaseView, EditP
 		placeComboBox.setNullSelectionItemId("");
 		placeLayout.addComponent(placeComboBox);
 
-		
 		HorizontalLayout nameLayout = new HorizontalLayout();
-		mainLayout.addStyleName("erp-form-group erp-form-control-required");
+		nameLayout.addStyleName("erp-form-group erp-form-control-required");
 		formLayout.addComponent(nameLayout);
 		Label nameLabel = new Label(StringConstants.PORT_NAME);
 		nameLabel.addStyleName("erp-form-label");
@@ -113,9 +113,24 @@ public class EditPortViewImpl extends CustomComponent implements BaseView, EditP
 		portName.addStyleName("erp-form-control");
 		portName.setRequired(true);
 		portName.setRequiredError(StringConstants.PORT_NAME_CANNOT_BE_NULL);
-		portName.addValidator(new StringLengthValidator("The Port Name must be 1-255 characters.", 1, 255, false));
+		portName.addValidator(new StringLengthValidator("The Port Name must be 1-50 characters.", 1, 50, false));
 		portName.setImmediate(true);
 		nameLayout.addComponent(portName);
+		
+		HorizontalLayout shortnameLayout = new HorizontalLayout();
+		shortnameLayout.addStyleName("erp-form-group erp-form-control-required");
+		formLayout.addComponent(shortnameLayout);
+		Label shortnameLabel = new Label(StringConstants.PORT_SHORT_NAME);
+		shortnameLabel.setWidth("160px");
+		shortnameLabel.addStyleName("erp-form-label");
+		shortnameLayout.addComponent(shortnameLabel);
+		shortname = new TextField();
+		shortname.addStyleName("erp-form-control");
+		shortname.setRequired(true);
+		shortname.setRequiredError(StringConstants.PORT_NAME_CANNOT_BE_NULL);
+		shortname.addValidator(new StringLengthValidator("The "+StringConstants.PORT_SHORT_NAME+" must be 1-50 characters.", 1, 50, false));
+		shortname.setImmediate(true);
+		shortnameLayout.addComponent(shortname);
 
 		HorizontalLayout descLayout = new HorizontalLayout();
 		descLayout.addStyleName("erp-form-group");
@@ -146,6 +161,17 @@ public class EditPortViewImpl extends CustomComponent implements BaseView, EditP
 			}
 		});
 		
+		shortname.addValueChangeListener(e -> {
+			try {
+				shortname.validate();
+				commit.setEnabled(true);
+			} catch (InvalidValueException invalidValueException) {
+				NotificationUtil.error(invalidValueException.getMessage());
+				shortname.setValidationVisible(true);
+				commit.setEnabled(false);
+			}
+		});
+		
 		portDesc.addValueChangeListener(e -> {
 			try {
 				portDesc.validate();
@@ -160,6 +186,18 @@ public class EditPortViewImpl extends CustomComponent implements BaseView, EditP
 		// 保存
 		commit.addClickListener(e -> {
 			commit.setEnabled(false);
+			
+			if (portName.getValue().isEmpty()) {
+				showInfo(StringConstants.PORT_NAME_CANNOT_BE_NULL);
+				commit.setEnabled(true);
+				return;
+			}
+			
+			if (shortname.getValue().isEmpty()) {
+				showInfo(StringConstants.PORT_SHORT_NAME_CANNOT_BE_NULL);
+				commit.setEnabled(true);
+				return;
+			}
 
 			Port port = presenter.getPort();
 
@@ -173,14 +211,12 @@ public class EditPortViewImpl extends CustomComponent implements BaseView, EditP
 			}
 
 			port.setName(portName.getValue());
+			port.setShortname(shortname.getValue());
 			port.setDesc(portDesc.getValue());
 
-			if (portName.getValue().isEmpty())
-				showInfo(StringConstants.PORT_NAME_CANNOT_BE_NULL);
-			else {
-				presenter.save();
-			}
+			presenter.save();
 		});
+		
 		// 删除
 		delete.addClickListener(e-> {
 				presenter.delete();
@@ -205,6 +241,11 @@ public class EditPortViewImpl extends CustomComponent implements BaseView, EditP
 			portName.clear();
 		else
 			portName.setValue(port.getName());
+		
+		if (port.getShortname()==null)
+			shortname.clear();
+		else
+			shortname.setValue(port.getShortname());
 		
 		if (port.getDesc() == null)
 			portDesc.clear();

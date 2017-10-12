@@ -33,20 +33,20 @@ import com.bpt.util.StringUtils;
 import com.bpt.util.calculate.ExpressionCalculateService;
 import com.constant.ItemConstants;
 import com.constant.StringConstants;
-import com.vaadin.data.Validator.InvalidValueException;
-import com.vaadin.data.validator.RegexpValidator;
-import com.vaadin.data.validator.StringLengthValidator;
+import com.vaadin.v7.data.Validator.InvalidValueException;
+import com.vaadin.v7.data.validator.RegexpValidator;
+import com.vaadin.v7.data.validator.StringLengthValidator;
 import com.vaadin.ui.Alignment;
 import com.vaadin.ui.Button;
 import com.vaadin.ui.Component;
-import com.vaadin.ui.DateField;
-import com.vaadin.ui.HorizontalLayout;
-import com.vaadin.ui.Label;
+import com.vaadin.v7.ui.DateField;
+import com.vaadin.v7.ui.HorizontalLayout;
+import com.vaadin.v7.ui.Label;
 import com.vaadin.ui.Panel;
-import com.vaadin.ui.Table;
-import com.vaadin.ui.TextField;
+import com.vaadin.v7.ui.Table;
+import com.vaadin.v7.ui.TextField;
 import com.vaadin.ui.UI;
-import com.vaadin.ui.VerticalLayout;
+import com.vaadin.v7.ui.VerticalLayout;
 import com.vaadin.ui.Window;
 import com.vaadin.ui.Button.ClickEvent;
 
@@ -103,7 +103,7 @@ public class EditLCAmendResourceWindow extends Window {
 			int count = 0;
 			for (Iterator ids = table.getItemIds().iterator(); ids.hasNext();) {
 				int iid = (Integer) ids.next();
-				com.vaadin.data.Item item = table.getItem(iid);
+				com.vaadin.v7.data.Item item = table.getItem(iid);
 				Label resourceRef = (Label) (item.getItemProperty("resourceRef").getValue());
 				Contractresource resource = contractResourceService.findByResourceRef(resourceRef.getValue());
 				existSet.add(resource.getId());
@@ -141,7 +141,7 @@ public class EditLCAmendResourceWindow extends Window {
 
 			for (Iterator ids = table.getItemIds().iterator(); ids.hasNext();) {
 				int iid = (Integer) ids.next();
-				com.vaadin.data.Item item = table.getItem(iid);
+				com.vaadin.v7.data.Item item = table.getItem(iid);
 
 				Label contractRef = (Label) (item.getItemProperty("contractRef").getValue());
 				if (count == 0) {

@@ -22,8 +22,8 @@ import com.constant.DisplayConstants;
 import com.constant.StringConstants;
 import com.google.common.eventbus.EventBus;
 import com.google.common.eventbus.Subscribe;
-
 import com.vaadin.annotations.Theme;
+import com.vaadin.annotations.Widgetset;
 import com.vaadin.server.Page;
 import com.vaadin.server.VaadinRequest;
 import com.vaadin.server.VaadinService;
@@ -41,6 +41,7 @@ import com.vaadin.ui.UI;
 @SuppressWarnings("serial")
 @Theme("steward")
 @SpringUI(path = "main")
+//@Widgetset("com.vaadin.v7.Vaadin7WidgetSet")
 public class MainUI extends UI {
 
 	@Autowired

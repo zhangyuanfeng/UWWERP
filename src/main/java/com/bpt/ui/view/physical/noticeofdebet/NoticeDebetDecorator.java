@@ -7,7 +7,7 @@ import org.tepi.filtertable.FilterDecorator;
 import org.tepi.filtertable.numberfilter.NumberFilterPopupConfig;
 
 import com.vaadin.server.Resource;
-import com.vaadin.shared.ui.datefield.Resolution;
+import com.vaadin.v7.shared.ui.datefield.Resolution;
 
 @SuppressWarnings("serial")
 public class NoticeDebetDecorator implements FilterDecorator, Serializable {
@@ -94,6 +94,12 @@ public class NoticeDebetDecorator implements FilterDecorator, Serializable {
 
 	@Override
 	public String getEnumFilterDisplayName(Object propertyId, Object value) {
+		// TODO Auto-generated method stub
+		return null;
+	}
+
+	@Override
+	public String getNumberValidationErrorMessage() {
 		// TODO Auto-generated method stub
 		return null;
 	}

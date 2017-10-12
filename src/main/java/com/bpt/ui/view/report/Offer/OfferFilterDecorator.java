@@ -10,7 +10,7 @@ import org.tepi.filtertable.numberfilter.NumberFilterPopupConfig;
 import com.bpt.ui.view.report.Settlement.SettlementView.PAYMODE;
 import com.vaadin.server.Resource;
 import com.vaadin.server.ThemeResource;
-import com.vaadin.shared.ui.datefield.Resolution;
+import com.vaadin.v7.shared.ui.datefield.Resolution;
  
 @SuppressWarnings("serial")
 public class OfferFilterDecorator implements FilterDecorator, Serializable {
@@ -132,4 +132,10 @@ public class OfferFilterDecorator implements FilterDecorator, Serializable {
         // TODO Auto-generated method stub
         return null;
     }
+
+	@Override
+	public String getNumberValidationErrorMessage() {
+		// TODO Auto-generated method stub
+		return null;
+	}
 }

@@ -16,15 +16,15 @@ import com.bpt.ui.view.physical.confirmPreInsurance.search.ConfirmPreInsuranceRe
 import com.bpt.ui.view.physical.confirmPreInsurance.search.ConfirmPreInsuranceResponse;
 import com.bpt.ui.view.physical.confirmPreInsurance.search.ConfirmPreInsuranceSearch;
 import com.constant.StringConstants;
-import com.vaadin.data.util.BeanItemContainer;
-import com.vaadin.data.util.IndexedContainer;
+import com.vaadin.v7.data.util.BeanItemContainer;
+import com.vaadin.v7.data.util.IndexedContainer;
 import com.vaadin.ui.Button;
 import com.vaadin.ui.CustomComponent;
-import com.vaadin.ui.CustomTable;
-import com.vaadin.ui.CustomTable.ColumnGenerator;
-import com.vaadin.ui.HorizontalLayout;
+import com.vaadin.v7.ui.Table;
+import com.vaadin.v7.ui.Table.ColumnGenerator;
+import com.vaadin.v7.ui.HorizontalLayout;
 import com.vaadin.ui.UI;
-import com.vaadin.ui.VerticalLayout;
+import com.vaadin.v7.ui.VerticalLayout;
 
 @SuppressWarnings("serial")
 @Component
@@ -82,7 +82,7 @@ public class ConfirmPreInsuranceView extends CustomComponent {
 		table.addGeneratedColumn("action", new ColumnGenerator() {
 
 			@Override
-			public Object generateCell(CustomTable source, Object itemId, Object columnId) {
+			public Object generateCell(Table source, Object itemId, Object columnId) {
 				ConfirmPreInsuranceResponse response = (ConfirmPreInsuranceResponse) itemId;
 				HorizontalLayout operationLayout = new HorizontalLayout();
 

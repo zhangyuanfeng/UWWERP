@@ -24,17 +24,17 @@ import com.bpt.ui.view.finance.LC.LCFinanceRefresh;
 import com.bpt.ui.view.physical.Contract.ContractDetail;
 import com.bpt.util.NumberUtils;
 import com.constant.StringConstants;
-import com.vaadin.data.util.BeanItemContainer;
-import com.vaadin.data.util.IndexedContainer;
+import com.vaadin.v7.data.util.BeanItemContainer;
+import com.vaadin.v7.data.util.IndexedContainer;
 import com.vaadin.server.VaadinSession;
 import com.vaadin.spring.annotation.UIScope;
 import com.vaadin.ui.Button;
 import com.vaadin.ui.CustomComponent;
-import com.vaadin.ui.CustomTable;
-import com.vaadin.ui.Label;
+import com.vaadin.v7.ui.Table;
+import com.vaadin.v7.ui.Label;
 import com.vaadin.ui.UI;
-import com.vaadin.ui.VerticalLayout;
-import com.vaadin.ui.CustomTable.ColumnGenerator;
+import com.vaadin.v7.ui.VerticalLayout;
+import com.vaadin.v7.ui.Table.ColumnGenerator;
 
 @SuppressWarnings("serial")
 @Component
@@ -120,7 +120,7 @@ public class MyRemindTaskView extends CustomComponent implements LCFinanceRefres
 
 		table.addGeneratedColumn("lcDueDate", new ColumnGenerator() {
 			@Override
-			public Object generateCell(CustomTable source, Object itemId, Object columnId) {
+			public Object generateCell(Table source, Object itemId, Object columnId) {
 				RemindTaskRespond taskRespond = (RemindTaskRespond) itemId;
 				if (taskRespond.getLcDueDate() == null)
 					return null;
@@ -130,7 +130,7 @@ public class MyRemindTaskView extends CustomComponent implements LCFinanceRefres
 
 		table.addGeneratedColumn("ciqDueDate", new ColumnGenerator() {
 			@Override
-			public Object generateCell(CustomTable source, Object itemId, Object columnId) {
+			public Object generateCell(Table source, Object itemId, Object columnId) {
 				RemindTaskRespond taskRespond = (RemindTaskRespond) itemId;
 				if (taskRespond.getCiqDueDate() == null)
 					return null;
@@ -140,7 +140,7 @@ public class MyRemindTaskView extends CustomComponent implements LCFinanceRefres
 
 		table.addGeneratedColumn("action", new ColumnGenerator() {
 			@Override
-			public Object generateCell(CustomTable source, Object itemId, Object columnId) {
+			public Object generateCell(Table source, Object itemId, Object columnId) {
 				RemindTaskRespond taskRespond = (RemindTaskRespond) itemId;
 				Button button = new Button("Go to the Contract");
 				button.addStyleName("link erp-txt-blue");

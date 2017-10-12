@@ -5,15 +5,13 @@ import org.springframework.context.ApplicationContext;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
-import org.vaadin.addon.loadpanel.LoadHandler;
-import org.vaadin.addon.loadpanel.LoadPanel;
+
 import com.bpt.entity.User;
 import com.bpt.ui.view.BaseView;
 import com.bpt.ui.view.user.UserMemberView;
 import com.bpt.ui.view.user.user.create.CreateUserWindowImpl;
 import com.constant.StringConstants;
-import com.vaadin.event.FieldEvents.TextChangeEvent;
-import com.vaadin.event.FieldEvents.TextChangeListener;
+import com.google.gwt.event.dom.client.LoadHandler;
 import com.vaadin.navigator.ViewChangeListener.ViewChangeEvent;
 import com.vaadin.server.FontAwesome;
 import com.vaadin.spring.annotation.SpringView;
@@ -21,10 +19,13 @@ import com.vaadin.spring.annotation.UIScope;
 import com.vaadin.ui.Button;
 import com.vaadin.ui.CssLayout;
 import com.vaadin.ui.CustomComponent;
-import com.vaadin.ui.TextField;
+import com.vaadin.ui.Panel;
 import com.vaadin.ui.UI;
-import com.vaadin.ui.VerticalLayout;
 import com.vaadin.ui.themes.ValoTheme;
+import com.vaadin.v7.event.FieldEvents.TextChangeEvent;
+import com.vaadin.v7.event.FieldEvents.TextChangeListener;
+import com.vaadin.v7.ui.TextField;
+import com.vaadin.v7.ui.VerticalLayout;
 
 @SuppressWarnings("serial")
 @UIScope
@@ -44,7 +45,7 @@ public class QueryUserViewImpl extends CustomComponent implements BaseView, Quer
 
 	private Pageable pageable;
 	private Page<User> page;
-	private LoadPanel panel;
+	private Panel panel;
 	private CssLayout panellyt;
 
 	public QueryUserViewImpl(@Autowired ApplicationContext context) {
@@ -111,9 +112,9 @@ public class QueryUserViewImpl extends CustomComponent implements BaseView, Quer
 	}
 
 	// 内容布局
-	public LoadPanel buildLoadPanel() {
+	public Panel buildLoadPanel() {
 		// 自定义布局
-		panel = new LoadPanel();
+		panel = new Panel();
 		panel.setSizeFull();
 
 		panellyt = new CssLayout();
@@ -157,24 +158,24 @@ public class QueryUserViewImpl extends CustomComponent implements BaseView, Quer
 				String str = event.getText();
 				presenter.search(str);
 
-				panel.setLoadHandler(new LoadHandler() {
-
-					@Override
-					public void load() {
-						String str = event.getText();
-						presenter.search(str);
-					}
-
-					@Override
-					public boolean hasMore() {
-						if (page.hasNext()) {
-							pageable = page.nextPageable();
-							return true;
-						}
-						return false;
-					}
-
-				});
+//				panel.setLoadHandler(new LoadHandler() {
+//
+//					@Override
+//					public void load() {
+//						String str = event.getText();
+//						presenter.search(str);
+//					}
+//
+//					@Override
+//					public boolean hasMore() {
+//						if (page.hasNext()) {
+//							pageable = page.nextPageable();
+//							return true;
+//						}
+//						return false;
+//					}
+//
+//				});
 
 			}
 		});
@@ -218,23 +219,23 @@ public class QueryUserViewImpl extends CustomComponent implements BaseView, Quer
 
 		presenter.search(searchtext.getValue());
 
-		panel.setLoadHandler(new LoadHandler() {
-
-			@Override
-			public void load() {
-				search();
-			}
-
-			@Override
-			public boolean hasMore() {
-				if (page.hasNext()) {
-					pageable = page.nextPageable();
-					return true;
-				}
-				return false;
-			}
-
-		});
+//		panel.setLoadHandler(new LoadHandler() {
+//
+//			@Override
+//			public void load() {
+//				search();
+//			}
+//
+//			@Override
+//			public boolean hasMore() {
+//				if (page.hasNext()) {
+//					pageable = page.nextPageable();
+//					return true;
+//				}
+//				return false;
+//			}
+//
+//		});
 
 	}
 

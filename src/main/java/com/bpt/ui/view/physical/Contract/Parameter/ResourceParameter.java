@@ -18,7 +18,7 @@ import com.bpt.entity.ResourceComponent;
 import com.bpt.service.BLResourceMappingService;
 import com.constant.ItemConstants;
 import com.vaadin.ui.CustomComponent;
-import com.vaadin.ui.VerticalLayout;
+import com.vaadin.v7.ui.VerticalLayout;
 
 /**
  * 显示资源Parameter界面，每笔资源一个

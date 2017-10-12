@@ -11,10 +11,10 @@ import com.bpt.entity.User;
 import com.bpt.ui.component.ERPPanel;
 import com.bpt.util.StringUtils;
 import com.constant.StringConstants;
-import com.vaadin.shared.ui.label.ContentMode;
+import com.vaadin.v7.shared.ui.label.ContentMode;
 import com.vaadin.ui.CustomComponent;
 import com.vaadin.ui.GridLayout;
-import com.vaadin.ui.Label;
+import com.vaadin.v7.ui.Label;
 
 @SuppressWarnings("serial")
 @Component

@@ -29,18 +29,18 @@ import com.bpt.ui.view.physical.Contract.ContractDetail;
 import com.bpt.ui.view.physical.Contract.Payment.PaymentDecorator;
 import com.constant.ItemConstants;
 import com.constant.StringConstants;
-import com.vaadin.data.util.BeanItemContainer;
-import com.vaadin.data.util.IndexedContainer;
+import com.vaadin.v7.data.util.BeanItemContainer;
+import com.vaadin.v7.data.util.IndexedContainer;
 import com.vaadin.server.VaadinSession;
 import com.vaadin.ui.Button;
 import com.vaadin.ui.CustomComponent;
-import com.vaadin.ui.CustomTable;
-import com.vaadin.ui.Label;
+import com.vaadin.v7.ui.Table;
+import com.vaadin.v7.ui.Label;
 import com.vaadin.ui.UI;
-import com.vaadin.ui.VerticalLayout;
-import com.vaadin.ui.CustomTable.ColumnGenerator;
-import com.vaadin.ui.CustomTable.RowHeaderMode;
-import com.vaadin.ui.HorizontalLayout;
+import com.vaadin.v7.ui.VerticalLayout;
+import com.vaadin.v7.ui.Table.ColumnGenerator;
+import com.vaadin.v7.ui.Table.RowHeaderMode;
+import com.vaadin.v7.ui.HorizontalLayout;
 
 @SuppressWarnings("serial")
 @Component
@@ -124,7 +124,7 @@ public class NoticePaymentArrivalSearch extends CustomComponent {
 
 		table.addGeneratedColumn("paymentDueDate", new ColumnGenerator() {
 			@Override
-			public Object generateCell(CustomTable source, Object itemId, Object columnId) {
+			public Object generateCell(Table source, Object itemId, Object columnId) {
 				NoticeArrivalResponse item = (NoticeArrivalResponse) itemId;
 				if (item.getPaymentDueDate() == null)
 					return null;
@@ -135,7 +135,7 @@ public class NoticePaymentArrivalSearch extends CustomComponent {
 
 		table.addGeneratedColumn("action", new ColumnGenerator() {
 			@Override
-			public Object generateCell(CustomTable source, Object itemId, Object columnId) {
+			public Object generateCell(Table source, Object itemId, Object columnId) {
 				NoticeArrivalResponse item = (NoticeArrivalResponse) itemId;
 				HorizontalLayout horLayout = new HorizontalLayout();
 
@@ -210,7 +210,7 @@ public class NoticePaymentArrivalSearch extends CustomComponent {
 
 		table.addGeneratedColumn("createDate", new ColumnGenerator() {
 			@Override
-			public Object generateCell(CustomTable source, Object itemId, Object columnId) {
+			public Object generateCell(Table source, Object itemId, Object columnId) {
 				NoticeArrivalResponse item = (NoticeArrivalResponse) itemId;
 				if (item.getCreateDate() == null)
 					return null;
@@ -221,7 +221,7 @@ public class NoticePaymentArrivalSearch extends CustomComponent {
 
 		table.addGeneratedColumn("noticeDate", new ColumnGenerator() {
 			@Override
-			public Object generateCell(CustomTable source, Object itemId, Object columnId) {
+			public Object generateCell(Table source, Object itemId, Object columnId) {
 				NoticeArrivalResponse item = (NoticeArrivalResponse) itemId;
 				if (item.getNoticeDate() == null)
 					return null;

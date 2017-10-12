@@ -65,7 +65,7 @@ import com.constant.ItemConstants;
 
 import com.constant.ItemEnum;
 import com.constant.StringConstants;
-import com.vaadin.ui.Label;
+import com.vaadin.v7.ui.Label;
 
 import fr.expression4j.basic.MathematicalElement;
 import fr.expression4j.factory.NumberFactory;
