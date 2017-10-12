@@ -4,6 +4,8 @@ import java.io.File;
 
 public class StringConstants {
 
+	public static final String PATTERN = "Pattern";
+	
 	public static final String BL_POOL = "BL Pool";
 	public static final String BL_STATUS = "BL Status";
 
@@ -311,7 +313,7 @@ public class StringConstants {
 
 	public static final String LASTNAME = "姓";
 	public static final String FIRSTNAME = "名";
-	public static final String NAME = "姓名";
+	public static final String NAME = "Name";
 
 	public static final String MALE = "男";
 	public static final String FEMALE = "女";

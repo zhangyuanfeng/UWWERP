@@ -139,31 +139,6 @@ public class InsuranceSearch extends CustomComponent {
 		filterTable.setColumnHeader("compensateRecord", StringConstants.compensateRecord);
 		filterTable.setColumnHeader("action", StringConstants.ACTION);
 
-		SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
-		filterTable.addGeneratedColumn("issueDate", new ColumnGenerator() {
-			@Override
-			public Object generateCell(Table source, Object itemId, Object columnId) {
-				InsuranceRespond insuranceRespond = (InsuranceRespond) itemId;
-				if (insuranceRespond.getIssueDate() != null) {
-					return new Label(sdf.format(insuranceRespond.getIssueDate()));
-				} else {
-					return new Label();
-				}
-			}
-		});
-
-		filterTable.addGeneratedColumn("payDate", new ColumnGenerator() {
-			@Override
-			public Object generateCell(Table source, Object itemId, Object columnId) {
-				InsuranceRespond insuranceRespond = (InsuranceRespond) itemId;
-				if (insuranceRespond.getPayDate() != null) {
-					return new Label(sdf.format(insuranceRespond.getPayDate()));
-				} else {
-					return new Label();
-				}
-			}
-		});
-
 		filterTable.addGeneratedColumn("action", new ColumnGenerator() {
 
 			@Override

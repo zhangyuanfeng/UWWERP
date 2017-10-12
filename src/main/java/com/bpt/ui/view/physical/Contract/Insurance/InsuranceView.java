@@ -30,11 +30,11 @@ public class InsuranceView extends CustomComponent {
 	private ERPPanel panel;
 	private BeanItemContainer<Insurance> container;
 	private Table table;
-	
+
 	private Contract contract;
-	
+
 	private InsuranceService insuranceService;
-	
+
 	public InsuranceView(@Autowired ApplicationContext context) {
 		contract = new Contract();
 
@@ -49,7 +49,7 @@ public class InsuranceView extends CustomComponent {
 		mainLayout.setSizeFull();
 		mainLayout.addStyleName("erp-box-block erp-p-15");
 
-		//自定义容器
+		// 自定义容器
 		panel = new ERPPanel();
 		mainLayout.addComponent(panel);
 		panel.setHeight("");
@@ -65,7 +65,7 @@ public class InsuranceView extends CustomComponent {
 			addInsuranceWindow.setWidth("500px");
 			UI.getCurrent().addWindow(addInsuranceWindow);
 		});
-		
+
 		// 表格
 		table = new Table();
 		panel.addBodyContent(table);
@@ -97,19 +97,6 @@ public class InsuranceView extends CustomComponent {
 				}
 			}
 		});
-		
-		SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
-		table.addGeneratedColumn("issueDate", new ColumnGenerator() {
-			@Override
-			public Object generateCell(final Table source, final Object itemId, Object columnId) {
-				Insurance elementData = (Insurance) itemId;
-				if (elementData.getIssueDate() != null) {
-					return new Label(sdf.format(elementData.getIssueDate()));
-				} else {
-					return new Label();
-				}
-			}
-		});
 
 		table.addGeneratedColumn("company", new ColumnGenerator() {
 			@Override
@@ -135,18 +122,6 @@ public class InsuranceView extends CustomComponent {
 				}
 			}
 		});
-		
-		table.addGeneratedColumn("paymentDate", new ColumnGenerator() {
-			@Override
-			public Object generateCell(final Table source, final Object itemId, Object columnId) {
-				Insurance elementData = (Insurance) itemId;
-				if (elementData.getPaymentDate() != null) {
-					return new Label(sdf.format(elementData.getPaymentDate()));
-				} else {
-					return new Label();
-				}
-			}
-		});
 
 		table.addGeneratedColumn("status", new ColumnGenerator() {
 			@Override
@@ -157,7 +132,7 @@ public class InsuranceView extends CustomComponent {
 			}
 		});
 
-		table.addGeneratedColumn("Action", new ColumnGenerator() { 
+		table.addGeneratedColumn("Action", new ColumnGenerator() {
 			@Override
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
 				Insurance elementData = (Insurance) itemId;
@@ -185,20 +160,18 @@ public class InsuranceView extends CustomComponent {
 			}
 		});
 
-		table.setVisibleColumns(
-				"insuranceRef", "resource", "issueDate", "company", "resourceCost", "ratio", "fee", "paymentDate", "status", 
-				"Action");
+		table.setVisibleColumns("insuranceRef", "resource", "issueDate", "company", "resourceCost", "ratio", "fee",
+				"paymentDate", "status", "Action");
 	}
 
-
-	public void initDate(Contract contract){
+	public void initDate(Contract contract) {
 		this.contract = contract;
-		
-		panel.setHeader("Contract Reference: "+contract.getContractId());
+
+		panel.setHeader("Contract Reference: " + contract.getContractId());
 		container.removeAllItems();
 		container.addAll(insuranceService.findByResourceContract(contract));
 	}
-	
+
 	public Contract getContract() {
 		return contract;
 	}

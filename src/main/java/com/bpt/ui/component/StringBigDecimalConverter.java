@@ -12,6 +12,9 @@ public class StringBigDecimalConverter implements Converter<String, BigDecimal> 
 	private DecimalFormat formater;
 
 	public StringBigDecimalConverter(String pattern) {
+		// 默认格式
+		if (pattern == null || pattern.equals(""))
+			pattern = getDefaultPattern();
 		formater = new DecimalFormat(pattern);
 	}
 
@@ -24,7 +27,7 @@ public class StringBigDecimalConverter implements Converter<String, BigDecimal> 
 	@Override
 	public String convertToPresentation(BigDecimal value, Class<? extends String> targetType, Locale locale)
 			throws com.vaadin.v7.data.util.converter.Converter.ConversionException {
-		if(value==null)
+		if (value == null)
 			return "";
 		return formater.format(value);
 	}
@@ -37,6 +40,10 @@ public class StringBigDecimalConverter implements Converter<String, BigDecimal> 
 	@Override
 	public Class<String> getPresentationType() {
 		return String.class;
+	}
+
+	public static String getDefaultPattern() {
+		return "#,000.00";
 	}
 
 }

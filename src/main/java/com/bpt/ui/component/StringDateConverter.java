@@ -8,10 +8,12 @@ import com.vaadin.v7.data.util.converter.Converter;
 
 @SuppressWarnings({ "deprecation", "serial" })
 public class StringDateConverter implements Converter<String, Date> {
-
 	private SimpleDateFormat formater;
 
 	public StringDateConverter(String pattern) {
+		// 默认格式
+		if (pattern == null || pattern.equals(""))
+			pattern = getDefaultPattern();
 		formater = new SimpleDateFormat(pattern);
 	}
 
@@ -37,6 +39,10 @@ public class StringDateConverter implements Converter<String, Date> {
 	@Override
 	public Class<String> getPresentationType() {
 		return String.class;
+	}
+
+	public static String getDefaultPattern() {
+		return "yyyy-MM-dd";
 	}
 
 }

@@ -41,13 +41,13 @@ public class MakePaymentSearch extends CustomComponent {
 	private MakePaymentRequest makePaymentRequest = new MakePaymentRequest();
 
 	private ErpPagedFilterTable<IndexedContainer> table;
-	
+
 	@Autowired
 	private ContractPaymentService contractPaymentService;
-	
+
 	@Autowired
 	private ContractEventFileService contractEventFileService;
-	
+
 	@Autowired
 	private ApplicationContext context;
 
@@ -57,12 +57,12 @@ public class MakePaymentSearch extends CustomComponent {
 	public MakePaymentRequest getMakePaymentRequest() {
 		return makePaymentRequest;
 	}
-	
+
 	@PostConstruct
 	private void init() {
 		initUI();
 	}
-	
+
 	private void initUI() {
 		setSizeFull();
 
@@ -80,12 +80,11 @@ public class MakePaymentSearch extends CustomComponent {
 
 	}
 
-
 	@SuppressWarnings("unchecked")
 	private ErpPagedFilterTable<IndexedContainer> buildPagedFilterTable() {
 		table = context.getBean(ErpPagedFilterTable.class, "c23c3cc4-896b-11e7-8868-005056be5fdf");
 		table.setSizeFull();
-		table.setFilterBarVisible(true);		
+		table.setFilterBarVisible(true);
 		table.setFilterDecorator(new PaymentDecorator());
 		container = new BeanItemContainer<>(MakePaymentResponse.class);
 		table.setContainerDataSource(container);
@@ -100,49 +99,12 @@ public class MakePaymentSearch extends CustomComponent {
 		table.setColumnHeader("paymentStatus", StringConstants.STATUS);
 		table.setColumnHeader("paymentRole", StringConstants.Payment_Role);
 		table.setColumnHeader("paymentDueDate", StringConstants.PAYMENT_DUE_DATE);
-		table.setColumnHeader("paymentDate", StringConstants.Receive_Date);		
+		table.setColumnHeader("paymentDate", StringConstants.Receive_Date);
 		table.setColumnHeader("createDate", StringConstants.Creat_Date);
 		table.setColumnHeader("createBy", StringConstants.Requestor);
 		table.setColumnHeader("detail", StringConstants.Detail);
 		table.setColumnHeader("action", StringConstants.ACTION);
 
-		SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
-		table.addGeneratedColumn("paymentDueDate", new ColumnGenerator() {
-			@Override
-			public Object generateCell(Table source, Object itemId, Object columnId) {
-				MakePaymentResponse makePaymentResponse = (MakePaymentResponse) itemId;
-				if (makePaymentResponse.getPaymentDueDate() != null) {
-					return new Label(sdf.format(makePaymentResponse.getPaymentDueDate()));
-				} else {
-					return new Label("");
-				}
-			}
-		});
-		
-	
-		table.addGeneratedColumn("paymentDate", new ColumnGenerator() {
-			@Override
-			public Object generateCell(Table source, Object itemId, Object columnId) {
-				MakePaymentResponse makePaymentResponse = (MakePaymentResponse) itemId;
-				if (makePaymentResponse.getPaymentDate() != null) {
-					return new Label(sdf.format(makePaymentResponse.getPaymentDate()));
-				} else {
-					return new Label("");
-				}
-			}
-		});
-		table.addGeneratedColumn("createDate", new ColumnGenerator() {
-			@Override
-			public Object generateCell(Table source, Object itemId, Object columnId) {
-				MakePaymentResponse makePaymentResponse = (MakePaymentResponse) itemId;
-				if (makePaymentResponse.getCreateDate() != null) {
-					return new Label(sdf.format(makePaymentResponse.getCreateDate()));
-				} else {
-					return new Label("");
-				}
-			}
-		});
-		
 		table.addGeneratedColumn("action", new ColumnGenerator() {
 			@Override
 			public Object generateCell(Table source, Object itemId, Object columnId) {
@@ -152,20 +114,18 @@ public class MakePaymentSearch extends CustomComponent {
 				editBtn.addStyleName("link");
 				ContractPayment contractPayment = contractPaymentService.findByPaymentRef(elementData.getPaymentRef());
 				editBtn.addClickListener(e -> {
-					UpdatePayMentWindow window = context.getBean(UpdatePayMentWindow.class);					
+					UpdatePayMentWindow window = context.getBean(UpdatePayMentWindow.class);
 					window.initData(contractPayment);
 					window.setWidth("1200px");
 					UI.getCurrent().addWindow(window);
 
 				});
-			
+
 				horLayout.addComponents(editBtn);
 				return horLayout;
 			}
 		});
-		
-		
-		
+
 		table.setVisibleColumns("paymentRef", "invoiceRef", "counterParty", "paymentTerm", "amount", "currency",
 				"paymentStatus", "paymentRole", "paymentDueDate", "paymentDate", "createDate", "createBy", "detail",
 				"action");
