@@ -33,7 +33,7 @@ OR crf.pricecenter_final IS NULL THEN
 	crf.pricecenter_mtd
 END AS 'MTD_Price',
  crf.pricecenter_final AS 'Final_Price',
- IFNULL(settled_ar.amount, 0) - IFNULL(settled_ap.amount, 0) AS 'Settled_Value',
+ settled.amount AS 'Settled_Value',
  (
 	(
 		CASE
@@ -46,9 +46,7 @@ END AS 'MTD_Price',
 		END
 	) * (
 		bls.issue_weight * (1 - h2o.h2o / 100)
-	) - (
-		IFNULL(settled_ar.amount, 0) - IFNULL(settled_ap.amount, 0)
-	)
+	) - (IFNULL(settled.amount, 0))
 ) AS 'Est_Outstanding',
  crf.final_unit_price 'Est_Price',
  crf.out_lc_amount 'LC_OutSide_Amount',
@@ -257,30 +255,15 @@ LEFT JOIN (
 	SELECT
 		contractresource_id,
 		sum(
-			contract_payment_detail.amount
-		) AS amount
-	FROM
-		contract_payment_detail
-	LEFT JOIN contract_payment ON contract_payment.id = contract_payment_detail.payment_id
-	LEFT JOIN (
-		SELECT DISTINCT
-			contract_cost.contractresource_id,
-			contract_invoice_detail.invoice_id
-		FROM
-			contract_invoice_detail
-		LEFT JOIN contract_cost ON contract_cost.id = contract_invoice_detail.cost_id
-	) invoiceResource ON invoiceResource.invoice_id = contract_payment_detail.contract_invoice_id
-	WHERE
-		contract_payment.payment_status = 38
-	AND contract_payment.payment_role_id = 191
-	GROUP BY
-		invoiceResource.contractresource_id
-) settled_ap ON settled_ap.contractresource_id = contractresource.id
-LEFT JOIN (
-	SELECT
-		contractresource_id,
-		sum(
-			contract_payment_detail.amount
+			CASE
+			WHEN contract_payment.payment_role_id = 191 THEN
+				0 - IFNULL(
+					contract_payment_detail.amount,
+					0
+				)
+			ELSE
+				contract_payment_detail.amount
+			END
 		) AS amount
 	FROM
 		contract_payment_detail
@@ -298,7 +281,7 @@ LEFT JOIN (
 	AND contract_payment.payment_role_id = 192
 	GROUP BY
 		invoiceResource.contractresource_id
-) settled_ar ON settled_ar.contractresource_id = contractresource.id
+) settled ON settled.contractresource_id = contractresource.id
 LEFT JOIN (
 	SELECT
 		cr.id,
