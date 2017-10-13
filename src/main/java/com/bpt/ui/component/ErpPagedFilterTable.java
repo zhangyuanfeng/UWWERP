@@ -26,16 +26,13 @@ import com.bpt.entity.User;
 import com.bpt.service.PersonalizeColumnService;
 import com.bpt.service.PersonalizeConfigureService;
 import com.bpt.service.PersonalizeTableService;
-import com.vaadin.v7.data.Container;
 import com.vaadin.ui.Button;
 import com.vaadin.v7.ui.Table;
 import com.vaadin.ui.UI;
-import com.vaadin.ui.UniqueSerializable;
 import com.vaadin.server.VaadinSession;
+import com.vaadin.v7.data.Container;
 import com.vaadin.v7.shared.ui.table.TableConstants;
-import com.vaadin.v7.ui.Table.ColumnCollapseEvent;
-import com.vaadin.v7.ui.Table.ColumnCollapseListener;
-
+import com.vaadin.v7.data.Container.Ordered;
 /**
  * ErpPagedFilterTable:分页过滤表格，修复了原有表格有关分页的BUG，同时动态生成连接列，以及实现个性化设置。
  * 
@@ -43,7 +40,7 @@ import com.vaadin.v7.ui.Table.ColumnCollapseListener;
  *
  * @param <IndexedContainer>
  */
-@SuppressWarnings({ "serial", "rawtypes" })
+@SuppressWarnings({ "serial", "rawtypes", "deprecation" })
 @Component
 @Scope("prototype")
 public class ErpPagedFilterTable<IndexedContainer> extends PagedFilterTable {

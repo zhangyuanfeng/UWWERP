@@ -20,7 +20,7 @@ import com.vaadin.server.Sizeable.Unit;
 import com.vaadin.v7.ui.AbstractField;
 import com.vaadin.v7.ui.Field;
 
-@SuppressWarnings("serial")
+@SuppressWarnings({ "serial", "deprecation" })
 public class ErpFilterGenerator implements FilterGenerator {
 
 	private HashMap<String, SelectFilterPopup> selectMap = new HashMap<>();
