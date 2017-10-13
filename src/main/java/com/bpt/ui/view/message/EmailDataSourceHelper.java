@@ -774,12 +774,7 @@ public class EmailDataSourceHelper {
 				insuredAmountBuffer.append("7.Insurance Amount： USD ");
 				insuredAmountBuffer.append(FormatUtil.formatBigDecimal(event.getInsuredAmount()));
 				insuredAmountBuffer.append("(+");
-				if (event.getDemurrageRate() != null) {
-					insuredAmountBuffer.append(event.getDemurrageRate().toString());
-				} else {
-					insuredAmountBuffer.append("0");
-				}
-				insuredAmountBuffer.append("%)");
+				insuredAmountBuffer.append("10%)");
 				content.add(insuredAmountBuffer.toString());
 				return content;
 			}

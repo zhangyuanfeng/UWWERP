@@ -28,5 +28,7 @@ public class ContractresourcePriceForecastService {
 		return contractResourcePriceForecastRepository.findByContractresource(contractresource);
 	}
 
-	
+	public void deleteByContractResource(Contractresource contractresource){
+		contractResourcePriceForecastRepository.deleteByContractresource(contractresource);
+	}
 }

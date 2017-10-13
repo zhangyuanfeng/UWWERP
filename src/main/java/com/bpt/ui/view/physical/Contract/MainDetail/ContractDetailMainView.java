@@ -63,6 +63,7 @@ import com.bpt.service.ContractService;
 import com.bpt.service.ContractShipmentEventService;
 import com.bpt.service.ContractStatusService;
 import com.bpt.service.ContractresourceAmendService;
+import com.bpt.service.ContractresourcePriceForecastService;
 import com.bpt.service.ContractresourcePriceService;
 import com.bpt.service.ContractresourceService;
 import com.bpt.service.FtpService;
@@ -183,6 +184,8 @@ public class ContractDetailMainView extends CustomComponent {
 
 	private PriceIndexService priceComponentService;
 
+	private ContractresourcePriceForecastService contractresourcePriceForecastService;
+	
 	private LongTermContractService longTermContractService;
 
 	private VerticalLayout commodityLayout;
@@ -355,6 +358,7 @@ public class ContractDetailMainView extends CustomComponent {
 		resourceComponentPenaltyService = context.getBean(ResourceComponentPenaltyService.class);
 		commodityTypicalValueService = context.getBean(CommodityTypicalValueService.class);
 		longTermContractService = context.getBean(LongTermContractService.class);
+		contractresourcePriceForecastService = context.getBean(ContractresourcePriceForecastService.class);
 
 		setCaption(StringConstants.Main);
 
@@ -4192,6 +4196,7 @@ public class ContractDetailMainView extends CustomComponent {
 		if (!deleteResourceBefore(resourceItem))
 			return;
 
+		contractresourcePriceForecastService.deleteByContractResource(resourceItem);
 		// 删除操作
 		resourcePriceQPService.deleteByContractresource(resourceItem);
 		// 删除resourceComponent之前，先删除resourceComponentPenalty
