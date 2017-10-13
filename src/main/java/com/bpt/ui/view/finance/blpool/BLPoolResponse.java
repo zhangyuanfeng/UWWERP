@@ -27,6 +27,8 @@ public class BLPoolResponse {
 	private String dischargePort;
 
 	private String loadingPort;
+	
+	private String counterparty;
 
 	public boolean isSelected() {
 		return isSelected;
@@ -124,4 +126,11 @@ public class BLPoolResponse {
 		this.loadingPort = loadingPort;
 	}
 
+	public String getCounterparty() {
+		return counterparty;
+	}
+
+	public void setCounterparty(String counterparty) {
+		this.counterparty = counterparty;
+	}
 }

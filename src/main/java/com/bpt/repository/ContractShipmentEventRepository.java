@@ -8,9 +8,9 @@ import org.springframework.data.repository.CrudRepository;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.bpt.entity.Company;
 import com.bpt.entity.Contract;
 import com.bpt.entity.ContractShipmentEvent;
-import com.bpt.entity.Contractresource;
 import com.bpt.entity.Item;
 
 /**
@@ -28,6 +28,8 @@ public interface ContractShipmentEventRepository extends CrudRepository<Contract
 	public List<ContractShipmentEvent> findByContractOrderByEventTime(Contract contract);
 
 	public List<ContractShipmentEvent> findByContractOrderById(Contract contract);
+	
+	public List<ContractShipmentEvent> findByContractCounterpartyIdOrderById(Company counterpartyId);
 
 	public List<ContractShipmentEvent> findByContract(Contract contract);
 
