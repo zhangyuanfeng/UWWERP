@@ -417,8 +417,8 @@ public class ResourceView extends CustomComponent implements BaseView {
 						}
 					}
 				}
-			container.removeAllItems();
-			container.removeAllContainerFilters();
+			
+			container = new ErpIndexedContainer(tabsMap);
 			container.addAll(datas);
 	}
 
