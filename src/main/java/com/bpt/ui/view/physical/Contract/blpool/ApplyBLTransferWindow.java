@@ -457,6 +457,11 @@ public class ApplyBLTransferWindow extends Window {
 			counterparty = mapping.getContractResource().getContract().getCounterpartyId();
 			counterpartyValue.setValue(counterparty.getCompanyCode());
 		}
+		
+		List<Ladingbill> ladingBillList = new ArrayList<>();
+		ladingBillList.add(ladingBillId);
+		
+		addLading(ladingBillList);
 	}
 	
 	public Company getCounterparty() {
