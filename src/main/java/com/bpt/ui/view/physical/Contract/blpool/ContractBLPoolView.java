@@ -25,7 +25,6 @@ import com.bpt.ui.view.finance.blpool.BLPoolResponse;
 import com.bpt.ui.view.physical.PhysicalView;
 import com.bpt.ui.view.physical.Contract.ContractDetail;
 import com.bpt.ui.view.physical.Contract.LC.LCDecorator;
-import com.bpt.ui.view.physical.intention.IntentionDetail;
 import com.bpt.util.FormatUtil;
 import com.constant.StringConstants;
 import com.vaadin.v7.data.util.BeanItemContainer;
@@ -148,7 +147,6 @@ public class ContractBLPoolView extends ExtendedBaseView implements ContractBLPo
 		});
 		
 		table.addItemClickListener(new ItemClickListener() {
-
 			@Override
 			public void itemClick(ItemClickEvent event) {
 				if (event.isDoubleClick()) {
