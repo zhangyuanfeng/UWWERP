@@ -126,20 +126,16 @@ public class SendEmailWindow extends Window {
 			contentBuffer.append(line);
 			contentBuffer.append("<br>");
 		}
-		emailContent.setValue(contentBuffer.toString());
 		container.addAll(emailDataSource.getAttachments());
 
-		List<EmailLog> emailLogs = emailLogService.findByLinkIdAndLinkType(emailDataSource.getLinkId(),
-				emailDataSource.getLinkType());
-		for (EmailLog emailLog : emailLogs) {
-			String caption = dateFormat.format(emailLog.getSendTime()) + " - " + emailLog.getSendUser().getUserid();
-			RichTextArea richTextArea = new RichTextArea(caption);
-			richTextArea.setHeightUndefined();
-			richTextArea.setValue(emailLog.getContent());
-			richTextArea.setWidth("100%");
-			richTextArea.setReadOnly(true);
-			emailLogLayout.addComponent(richTextArea);
+		
+		if(emailDataSource.getLinkId()!=null){
+			List<EmailLog> emailLogs = emailLogService.findByLinkId(emailDataSource.getLinkId());
+			for (EmailLog emailLog : emailLogs) {
+				contentBuffer.append(emailLog.getContent());
+			}
 		}
+		emailContent.setValue(contentBuffer.toString());
 	}
 
 	private HorizontalLayout buildBtn() {

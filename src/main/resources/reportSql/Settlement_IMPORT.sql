@@ -33,7 +33,7 @@ OR crf.pricecenter_final IS NULL THEN
 	crf.pricecenter_mtd
 END AS 'MTD_Price',
  crf.pricecenter_final AS 'Final_Price',
- IFNULL(settled_ar.amount, 0) - IFNULL(settled_ap.amount, 0) AS 'Settled_Value',
+ settled.amount AS 'Settled_Value',
  (
 	(
 		CASE
@@ -46,9 +46,7 @@ END AS 'MTD_Price',
 		END
 	) * (
 		bls.issue_weight * (1 - h2o.h2o / 100)
-	) - (
-		IFNULL(settled_ar.amount, 0) - IFNULL(settled_ap.amount, 0)
-	)
+	) - (IFNULL(settled.amount, 0))
 ) AS 'Est_Outstanding',
  crf.final_unit_price 'Est_Price',
  crf.out_lc_amount 'LC_OutSide_Amount',
@@ -116,7 +114,7 @@ LEFT JOIN (
 		t.contractresource_id
 ) h2o ON h2o.contractresource_id = contractresource.id
 LEFT JOIN (
-	/*妫ｆ牗顑欓崣鎴犮偍*/
+	/*棣栨鍙戠エ*/
 	SELECT
 		pro.contractresource_id,
 		pro.Invoice_Party
@@ -162,7 +160,7 @@ LEFT JOIN (
 		pro.contractresource_id
 ) pro ON pro.contractresource_id = contractresource.id
 LEFT JOIN (
-	/*娴滃本顐奸崣鎴犮偍*/
+	/*浜屾鍙戠エ*/
 	SELECT
 		adj.contractresource_id,
 		adj.Invoice_Party
@@ -208,7 +206,7 @@ LEFT JOIN (
 		adj.contractresource_id
 ) adj ON adj.contractresource_id = contractresource.id
 LEFT JOIN (
-	/*鐏忕偓顑欓崣鎴犮偍*/
+	/*灏炬鍙戠エ*/
 	SELECT
 		final.contractresource_id,
 		final.Invoice_Party
@@ -257,30 +255,15 @@ LEFT JOIN (
 	SELECT
 		contractresource_id,
 		sum(
-			contract_payment_detail.amount
-		) AS amount
-	FROM
-		contract_payment_detail
-	LEFT JOIN contract_payment ON contract_payment.id = contract_payment_detail.payment_id
-	LEFT JOIN (
-		SELECT DISTINCT
-			contract_cost.contractresource_id,
-			contract_invoice_detail.invoice_id
-		FROM
-			contract_invoice_detail
-		LEFT JOIN contract_cost ON contract_cost.id = contract_invoice_detail.cost_id
-	) invoiceResource ON invoiceResource.invoice_id = contract_payment_detail.contract_invoice_id
-	WHERE
-		contract_payment.payment_status = 38
-	AND contract_payment.payment_role_id = 191
-	GROUP BY
-		invoiceResource.contractresource_id
-) settled_ap ON settled_ap.contractresource_id = contractresource.id
-LEFT JOIN (
-	SELECT
-		contractresource_id,
-		sum(
-			contract_payment_detail.amount
+			CASE
+			WHEN contract_payment.payment_role_id = 191 THEN
+				0 - IFNULL(
+					contract_payment_detail.amount,
+					0
+				)
+			ELSE
+				contract_payment_detail.amount
+			END
 		) AS amount
 	FROM
 		contract_payment_detail
@@ -298,7 +281,7 @@ LEFT JOIN (
 	AND contract_payment.payment_role_id = 192
 	GROUP BY
 		invoiceResource.contractresource_id
-) settled_ar ON settled_ar.contractresource_id = contractresource.id
+) settled ON settled.contractresource_id = contractresource.id
 LEFT JOIN (
 	SELECT
 		cr.id,

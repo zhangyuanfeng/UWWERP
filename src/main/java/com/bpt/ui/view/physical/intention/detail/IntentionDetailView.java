@@ -276,7 +276,7 @@ public class IntentionDetailView extends CustomComponent {
 					.processVariableValueEquals("eventId", new Integer(contract.getId()).toString()).list();
 			boolean cancelPostFlag = true;
 			for (Task task : taskList) {
-				if (task.getName().equalsIgnoreCase("Team Leader Approve")) {
+				if (task.getName().equalsIgnoreCase("Biz Dept Mgr Approve")) {
 					runtimeService.messageEventReceived("cancelMessage", task.getExecutionId());
 				} else {
 					cancelPostFlag = false;
