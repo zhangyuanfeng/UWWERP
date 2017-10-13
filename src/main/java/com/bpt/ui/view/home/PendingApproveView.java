@@ -649,9 +649,12 @@ public class PendingApproveView extends CustomComponent implements BaseView, LCF
 				Set<String> resourceNameSet = new HashSet<String>();
 				BLTransfer blTransfer = bLTransferService.findById(NumberUtils.parseInt(costId));
 
-				// 编号为：合同编号+接收方
-				refNo = blTransfer.getContract().getContractId() + "/"
-						+ blTransfer.getContract().getCounterpartyId().getCompanyCode();
+				if (blTransfer.getContract() != null) {
+					// 编号为：合同编号+接收方
+					refNo = blTransfer.getContract().getContractId() + "/"
+							+ blTransfer.getContract().getCounterpartyId().getCompanyCode();
+				}
+				
 				List<BLTransferMapping> blTransferMapList = blTransferMappingService
 						.findByBLTransferMapping(blTransfer);
 				for (BLTransferMapping blTransferMap : blTransferMapList) {
@@ -660,6 +663,10 @@ public class PendingApproveView extends CustomComponent implements BaseView, LCF
 								.findByLadingbill(blTransferMap.getLadingBillId()).getContractResource()
 								.getCounterpartyResource();
 
+						if (refNo.equals("")) {
+							refNo = tmp.getContract().getCounterpartyId().getCompanyCode();
+						}
+						
 						if (!resourceNoSet.contains(tmp.getResourceRef())) {
 							resourceNo.append(resourceNoSet.size() > 0 ? "/" : "").append(tmp.getResourceRef());
 

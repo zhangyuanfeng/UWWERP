@@ -26,6 +26,7 @@ import com.bpt.entity.BLTransfer;
 import com.bpt.entity.BLTransferDetail;
 import com.bpt.entity.BLTransferMapping;
 import com.bpt.entity.Company;
+import com.bpt.entity.CompanyTeam;
 import com.bpt.entity.ContractEventFile;
 import com.bpt.entity.Item;
 import com.bpt.entity.Ladingbill;
@@ -37,10 +38,12 @@ import com.bpt.service.BLTransferMappingService;
 import com.bpt.service.BLTransferService;
 import com.bpt.service.FtpService;
 import com.bpt.service.ItemService;
+import com.bpt.service.UserMemeberService;
 import com.bpt.service.UserService;
 import com.bpt.ui.component.ConfirmButton;
 import com.bpt.util.NotificationUtil;
 import com.bpt.util.NumberUtils;
+import com.bpt.util.ObjectUtils;
 import com.constant.ItemConstants;
 import com.constant.ItemEnum;
 import com.constant.StringConstants;
@@ -85,6 +88,8 @@ public class ApplyBLTransferWindow extends Window {
 	private BLTransferMappingService blTransferMappingService;
 	@Autowired
 	private BLPoolService bLPoolService;
+	@Autowired
+    private UserMemeberService userMemeberService;
 	@Autowired
 	private RepositoryService repositoryService;
 	@Autowired
@@ -157,24 +162,14 @@ public class ApplyBLTransferWindow extends Window {
 				NotificationUtil.error("Ref No. can not be null!");
 				return;
 			}
+			
+			User user = getCurrentUser();
 
 			if (operationUserValue.getValue() != null)
 				bLTransfer.setOperationUser((User) operationUserValue.getValue());
 
-			// paymentmethod 取合同的payment term
-			if (bLTransfer.getContract().getPaymentTermId() != null)
-				bLTransfer.setPaymentMethod(bLTransfer.getContract().getPaymentTermId());
-
-			// 如果合同paymnet term是tt保存后状态为pending approve
-			// 如果合同paymnet term是L/C保存后状态为approved
-			Item status = new Item();
-			if (bLTransfer.getContract().getPaymentTermId().getId() == ItemConstants.ITEM_PAYMENT_TT) {
-				status.setId(ItemConstants.ITEM_LB_PENDING_APPROVE);
-				bLTransfer.setStatus(status);
-			} else if (bLTransfer.getContract().getPaymentTermId().getId() == ItemConstants.ITEM_PAYMENT_LC) {
-				status.setId(ItemConstants.ITEM_LB_APPROVED);
-				bLTransfer.setStatus(status);
-			}
+			// 状态为pending approve
+			bLTransfer.setStatus(ItemEnum.getInstance().BL_TRANSFER_STATUS_PENDING_APPROVE.getItem());
 
 			if (transferTypeValue.getValue() != null)
 				bLTransfer.setTransferType((Item) transferTypeValue.getValue());
@@ -186,7 +181,7 @@ public class ApplyBLTransferWindow extends Window {
 			bLTransfer.setNotes(notesValue.getValue());
 
 			if (bLTransfer.getId() == null) {
-				bLTransfer.setCreateUser(getCurrentUser());
+				bLTransfer.setCreateUser(user);
 				bLTransfer.setCreateDate(new Date());
 			}
 
@@ -200,7 +195,6 @@ public class ApplyBLTransferWindow extends Window {
 			// 保存提单与转单匹配信息
 			for (BLTransferMapping blTransferMapping : blTransferMappingList) {
 				blTransferMappingService.save(blTransferMapping);
-				
 				
 				BLPool bLPool = bLPoolService.findByLadingbill(blTransferMapping.getLadingBillId());
 				bLPool.setStatus(ItemEnum.getInstance().BL_PENDING_APPROVAL.getItem());
@@ -219,26 +213,34 @@ public class ApplyBLTransferWindow extends Window {
 
 			// 这里需要再保存一次，以便触发状态更新事件
 			bLTransferService.save(bLTransfer);
-
-			if (bLTransfer.getContract().getPaymentTermId().getId().intValue() == ItemConstants.ITEM_PAYMENT_TT) {
-
-				status.setId(ItemConstants.ITEM_LB_PENDING_APPROVE);
-				bLTransfer.setStatus(status);
-				ProcessDefinition processDefintition = repositoryService.createProcessDefinitionQuery()
-						.processDefinitionKey("BLTransferConfirm").latestVersion().singleResult();
-				Map<String, String> variables = new HashMap<String, String>();
-				variables.put("costCenter", bLTransfer.getContract().getCostCenter().getCostCenterCode());
-				variables.put("eventType", "BLTransfer");
-				variables.put("eventAction", "Submit");
-				variables.put("eventUser", getCurrentUser().getUserid());
-				variables.put("eventId", bLTransfer.getId().toString());
-
-				formService.submitStartFormData(processDefintition.getId(), variables);
+			
+			CompanyTeam costCenter = null;
+			List<CompanyTeam> teamList = 
+					userMemeberService.findTeamByUserAndDepartmentName(user, "Business Department");
+			if (!ObjectUtils.isEmpty(teamList)) {
+				costCenter = teamList.get(0);
 			}
+			
+			if (costCenter == null) {
+				teamList = userMemeberService.findTeamByDepartmentName("Business Department");
+				if (!ObjectUtils.isEmpty(teamList)) {
+					costCenter = teamList.get(0);
+				}
+			}
+
+			ProcessDefinition processDefintition = repositoryService.createProcessDefinitionQuery()
+					.processDefinitionKey("BLTransferConfirm").latestVersion().singleResult();
+			Map<String, String> variables = new HashMap<String, String>();
+			variables.put("costCenter", costCenter.getCostCenterCode());
+			variables.put("eventType", "BLTransfer");
+			variables.put("eventAction", "Submit");
+			variables.put("eventUser", getCurrentUser().getUserid());
+			variables.put("eventId", bLTransfer.getId().toString());
+
+			formService.submitStartFormData(processDefintition.getId(), variables);
 
 			commitAfter();
 		});
-
 	}
 
 	private GridLayout buildGridLayout() {
