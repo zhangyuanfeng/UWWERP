@@ -33,6 +33,7 @@ import com.vaadin.ui.Window;
 public class CreatePortWindowImpl extends Window implements CreatePortWindow {
 
 	private TextField name;
+	private TextField shortname;
 	private TextField desc;
 	private CreatePortPresenter presenter;
 	private ComboBox placeComboBox;
@@ -59,6 +60,17 @@ public class CreatePortWindowImpl extends Window implements CreatePortWindow {
 			}
 		});
 		
+		shortname.addValueChangeListener(e -> {
+			try {
+				shortname.validate();
+				submit.setEnabled(true);
+			} catch (InvalidValueException invalidValueException) {
+				NotificationUtil.error(invalidValueException.getMessage());
+				shortname.setValidationVisible(true);
+				submit.setEnabled(false);
+			}
+		});
+		
 		desc.addValueChangeListener(e -> {
 			try {
 				desc.validate();
@@ -75,6 +87,13 @@ public class CreatePortWindowImpl extends Window implements CreatePortWindow {
 			
 			if (name.getValue().isEmpty()) {
 				showError(StringConstants.PORT_NAME_CANNOT_BE_NULL);
+				submit.setEnabled(true);
+				return;
+			}
+			
+			if (shortname.getValue().isEmpty()) {
+				showError(StringConstants.PORT_SHORT_NAME_CANNOT_BE_NULL);
+				submit.setEnabled(true);
 				return;
 			}
 
@@ -88,6 +107,7 @@ public class CreatePortWindowImpl extends Window implements CreatePortWindow {
 			}
 			
 			port.setName(name.getValue());
+			port.setShortname(shortname.getValue());
 			port.setDesc(desc.getValue());
 			
 			presenter.submit();
@@ -136,9 +156,24 @@ public class CreatePortWindowImpl extends Window implements CreatePortWindow {
 		name.addStyleName("erp-form-control");
 		name.setRequired(true);
 		name.setRequiredError(StringConstants.PORT_NAME_CANNOT_BE_NULL);
-		name.addValidator(new StringLengthValidator("The Port Name must be 1-255 characters.", 1, 255, false));
+		name.addValidator(new StringLengthValidator("The Port Name must be 1-50 characters.", 1, 50, false));
 		name.setImmediate(true);
 		nameLayout.addComponent(name);
+		
+		HorizontalLayout shortnameLayout = new HorizontalLayout();
+		shortnameLayout.addStyleName("erp-form-group erp-form-control-required");
+		mainLayout.addComponent(shortnameLayout);
+		Label shortnameLabel = new Label(StringConstants.PORT_SHORT_NAME);
+		shortnameLabel.setWidth("130px");
+		shortnameLabel.addStyleName("erp-form-label");
+		shortnameLayout.addComponent(shortnameLabel);
+		shortname = new TextField();
+		shortname.addStyleName("erp-form-control");
+		shortname.setRequired(true);
+		shortname.setRequiredError(StringConstants.PORT_NAME_CANNOT_BE_NULL);
+		shortname.addValidator(new StringLengthValidator("The "+StringConstants.PORT_SHORT_NAME+" must be 1-50 characters.", 1, 50, false));
+		shortname.setImmediate(true);
+		shortnameLayout.addComponent(shortname);
 		
 		HorizontalLayout descLayout = new HorizontalLayout();
 		mainLayout.addComponent(descLayout);
@@ -151,13 +186,11 @@ public class CreatePortWindowImpl extends Window implements CreatePortWindow {
 		desc.addValidator(new StringLengthValidator("The Port Description must be 0-255 characters.", 0, 255, true));
 		descLayout.addComponent(desc);
 		
-		// 保存按钮
+		// 淇濆瓨鎸夐挳
 		submit = new Button(StringConstants.SAVE);
 		submit.addStyleName("erp-btn erp-dark");
 		mainLayout.addComponent(submit);
 		mainLayout.setComponentAlignment(submit, Alignment.MIDDLE_CENTER);
-
-	
 	}
 
 	@Override
@@ -179,6 +212,9 @@ public class CreatePortWindowImpl extends Window implements CreatePortWindow {
 		
 		if (port.getName() != null)
 			name.setValue(port.getName());
+		
+		if (port.getShortname() != null)
+			shortname.setValue(port.getShortname());
 		
 		if (port.getDesc() != null)
 			desc.setValue(port.getDesc());

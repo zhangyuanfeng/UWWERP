@@ -490,8 +490,10 @@ public class StringConstants {
 	// Port
 	public static final String PORT_PLACE = "Port Place";
 	public static final String PORT_NAME = "Port Name";
+	public static final String PORT_SHORT_NAME = "Port Short Name";
 	public static final String PORT_DESC = "Port Description";
 	public static final String PORT_NAME_CANNOT_BE_NULL = "Port Name can not be null.";
+	public static final String PORT_SHORT_NAME_CANNOT_BE_NULL = "Port Short Name can not be null.";
 	public static final String PORT_NAME_ALREADY_EXISTS = "Port Name already exists.";
 	public static final String PORT_USED_CANNOT_DELETE = "The Port is used and can not be deleted.";
 	// Ship

@@ -40,6 +40,7 @@ public class EditPortViewImpl extends CustomComponent implements BaseView, EditP
 	private BeanItemContainer<Place> placeContainer;
 	private ComboBox placeComboBox;
 	private TextField portName;
+	private TextField shortname;
 	private TextField portDesc;
 	private Button commit;
 	private Button back;
@@ -60,13 +61,13 @@ public class EditPortViewImpl extends CustomComponent implements BaseView, EditP
 		mainLayout.addStyleName("erp-box-block");
 		setCompositionRoot(mainLayout);
 		
-		//自定义容器
+		//鑷畾涔夊鍣�
 		ERPPanel panel = new ERPPanel();
 		panel.setWidth("500");
 		panel.setHeader("Detail");
 		mainLayout.addComponent(panel);
 
-		//返回
+		//杩斿洖
 		back = new Button(StringConstants.BACK);
 		back.addStyleName("erp-btn erp-secondary");
 		panel.addHeaderComponents(back);
@@ -74,12 +75,12 @@ public class EditPortViewImpl extends CustomComponent implements BaseView, EditP
 		delete = new Button(StringConstants.DELETE);
 //		operation.addComponent(delete);
 //		operation.setComponentAlignment(delete, Alignment.MIDDLE_RIGHT);
-		//提交
+		//鎻愪氦
 		commit = new Button(StringConstants.SUBMIT);
 		commit.addStyleName("erp-btn erp-dark");
 		panel.addHeaderComponents(commit);
 		
-		//表单
+		//琛ㄥ崟
 		VerticalLayout formLayout = new VerticalLayout();
 		formLayout.addStyleName("erp-form");
 		panel.addBodyContent(formLayout);
@@ -101,9 +102,8 @@ public class EditPortViewImpl extends CustomComponent implements BaseView, EditP
 		placeComboBox.setNullSelectionItemId("");
 		placeLayout.addComponent(placeComboBox);
 
-		
 		HorizontalLayout nameLayout = new HorizontalLayout();
-		mainLayout.addStyleName("erp-form-group erp-form-control-required");
+		nameLayout.addStyleName("erp-form-group erp-form-control-required");
 		formLayout.addComponent(nameLayout);
 		Label nameLabel = new Label(StringConstants.PORT_NAME);
 		nameLabel.addStyleName("erp-form-label");
@@ -113,9 +113,24 @@ public class EditPortViewImpl extends CustomComponent implements BaseView, EditP
 		portName.addStyleName("erp-form-control");
 		portName.setRequired(true);
 		portName.setRequiredError(StringConstants.PORT_NAME_CANNOT_BE_NULL);
-		portName.addValidator(new StringLengthValidator("The Port Name must be 1-255 characters.", 1, 255, false));
+		portName.addValidator(new StringLengthValidator("The Port Name must be 1-50 characters.", 1, 50, false));
 		portName.setImmediate(true);
 		nameLayout.addComponent(portName);
+		
+		HorizontalLayout shortnameLayout = new HorizontalLayout();
+		shortnameLayout.addStyleName("erp-form-group erp-form-control-required");
+		formLayout.addComponent(shortnameLayout);
+		Label shortnameLabel = new Label(StringConstants.PORT_SHORT_NAME);
+		shortnameLabel.setWidth("160px");
+		shortnameLabel.addStyleName("erp-form-label");
+		shortnameLayout.addComponent(shortnameLabel);
+		shortname = new TextField();
+		shortname.addStyleName("erp-form-control");
+		shortname.setRequired(true);
+		shortname.setRequiredError(StringConstants.PORT_NAME_CANNOT_BE_NULL);
+		shortname.addValidator(new StringLengthValidator("The "+StringConstants.PORT_SHORT_NAME+" must be 1-50 characters.", 1, 50, false));
+		shortname.setImmediate(true);
+		shortnameLayout.addComponent(shortname);
 
 		HorizontalLayout descLayout = new HorizontalLayout();
 		descLayout.addStyleName("erp-form-group");
@@ -146,6 +161,17 @@ public class EditPortViewImpl extends CustomComponent implements BaseView, EditP
 			}
 		});
 		
+		shortname.addValueChangeListener(e -> {
+			try {
+				shortname.validate();
+				commit.setEnabled(true);
+			} catch (InvalidValueException invalidValueException) {
+				NotificationUtil.error(invalidValueException.getMessage());
+				shortname.setValidationVisible(true);
+				commit.setEnabled(false);
+			}
+		});
+		
 		portDesc.addValueChangeListener(e -> {
 			try {
 				portDesc.validate();
@@ -157,9 +183,21 @@ public class EditPortViewImpl extends CustomComponent implements BaseView, EditP
 			}
 		});
 		
-		// 保存
+		// 淇濆瓨
 		commit.addClickListener(e -> {
 			commit.setEnabled(false);
+			
+			if (portName.getValue().isEmpty()) {
+				showInfo(StringConstants.PORT_NAME_CANNOT_BE_NULL);
+				commit.setEnabled(true);
+				return;
+			}
+			
+			if (shortname.getValue().isEmpty()) {
+				showInfo(StringConstants.PORT_SHORT_NAME_CANNOT_BE_NULL);
+				commit.setEnabled(true);
+				return;
+			}
 
 			Port port = presenter.getPort();
 
@@ -173,20 +211,18 @@ public class EditPortViewImpl extends CustomComponent implements BaseView, EditP
 			}
 
 			port.setName(portName.getValue());
+			port.setShortname(shortname.getValue());
 			port.setDesc(portDesc.getValue());
 
-			if (portName.getValue().isEmpty())
-				showInfo(StringConstants.PORT_NAME_CANNOT_BE_NULL);
-			else {
-				presenter.save();
-			}
+			presenter.save();
 		});
-		// 删除
+		
+		// 鍒犻櫎
 		delete.addClickListener(e-> {
 				presenter.delete();
 				back();
 			});
-		// 返回
+		// 杩斿洖
 		back.addClickListener(e->{back();});
 	}
 
@@ -194,7 +230,7 @@ public class EditPortViewImpl extends CustomComponent implements BaseView, EditP
 		return presenter;
 	}
 
-	// 将卡片上的信息带过来
+	// 灏嗗崱鐗囦笂鐨勪俊鎭甫杩囨潵
 	public void initPort(Port port) {
 		if (port.getPlace()==null)
 			placeComboBox.clear();
@@ -206,13 +242,18 @@ public class EditPortViewImpl extends CustomComponent implements BaseView, EditP
 		else
 			portName.setValue(port.getName());
 		
+		if (port.getShortname()==null)
+			shortname.clear();
+		else
+			shortname.setValue(port.getShortname());
+		
 		if (port.getDesc() == null)
 			portDesc.clear();
 		else
 			portDesc.setValue(port.getDesc());
 	}
 
-	// 初始化国家下拉框
+	// 鍒濆鍖栧浗瀹朵笅鎷夋
 	public void initPlaceCombox(List<Place> placeList) {
 		placeContainer.removeAllItems();
 		placeContainer.addAll(placeList);
@@ -223,7 +264,7 @@ public class EditPortViewImpl extends CustomComponent implements BaseView, EditP
 		// TODO Auto-generated method stub
 	}
 
-	// 返回并刷新
+	// 杩斿洖骞跺埛鏂�
 	public void back() {
 		UI.getCurrent().getNavigator().navigateTo(PortManageView.PORT_MANAGE_VIEW);
 		PortManageView portManageView = (PortManageView) UI.getCurrent().getNavigator().getCurrentView();
