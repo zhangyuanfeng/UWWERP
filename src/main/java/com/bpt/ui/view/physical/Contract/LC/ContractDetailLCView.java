@@ -1,8 +1,8 @@
 package com.bpt.ui.view.physical.Contract.LC;
 
-import java.math.BigDecimal;
-import java.text.DecimalFormat;
 import java.text.SimpleDateFormat;
+import java.util.HashSet;
+import java.util.Set;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
@@ -14,18 +14,18 @@ import com.bpt.service.LCResourceService;
 import com.bpt.ui.component.ERPPanel;
 import com.bpt.ui.component.NumberLabel;
 import com.bpt.ui.view.physical.Contract.LC.lcamend.LCAmendWindow;
-import com.bpt.util.StringUtils;
 import com.constant.ItemConstants;
+import com.constant.ItemEnum;
 import com.constant.StringConstants;
-import com.vaadin.v7.data.util.BeanItemContainer;
 import com.vaadin.spring.annotation.UIScope;
 import com.vaadin.ui.Button;
 import com.vaadin.ui.CustomComponent;
+import com.vaadin.ui.UI;
+import com.vaadin.v7.data.util.BeanItemContainer;
 import com.vaadin.v7.ui.HorizontalLayout;
 import com.vaadin.v7.ui.Label;
 import com.vaadin.v7.ui.Table;
 import com.vaadin.v7.ui.Table.ColumnGenerator;
-import com.vaadin.ui.UI;
 import com.vaadin.v7.ui.VerticalLayout;
 
 @SuppressWarnings("serial")
@@ -42,6 +42,7 @@ public class ContractDetailLCView extends CustomComponent implements LCRefresh {
 	private BeanItemContainer<Letterofcredit> container;
 
 	private AddLCWindow addLCWindow;
+	private UpdateLCWindow updateLCWindow;
 
 	private ERPPanel panel;
 
@@ -184,8 +185,13 @@ public class ContractDetailLCView extends CustomComponent implements LCRefresh {
 					browseLCWindow.setWidth("1200px");
 					UI.getCurrent().addWindow(browseLCWindow);
 				});
-				if(elementData.getStatus()==null || elementData.getStatus().getId() == ItemConstants.ITEM_LC_DRAFT||elementData.getStatus().getId() == ItemConstants.ITEM_LC_Rejected
-						||elementData.getStatus().getId() == ItemConstants.ITEM_LC_Approved){
+				
+				Set<Integer> set = new HashSet<>();
+				set.add(ItemEnum.getInstance().LC_BANK_DRAFT.getId());
+				set.add(ItemEnum.getInstance().LC_BANK_APPROVED.getId());
+				set.add(ItemEnum.getInstance().LC_BANK_REJECTED.getId());
+				
+				if(elementData.getStatus()==null || set.contains(elementData.getStatus().getId())){
 					Button EditBtn = new Button(StringConstants.EDIT);
 					horLayout.addComponents(EditBtn);
 					EditBtn.addStyleName("link erp-txt-blue");
@@ -196,6 +202,24 @@ public class ContractDetailLCView extends CustomComponent implements LCRefresh {
 						UI.getCurrent().addWindow(addLCWindow);
 					});
 				}
+				
+				set = new HashSet<>();
+				set.add(ItemEnum.getInstance().LC_BANK_APPROVED.getId());
+				set.add(ItemEnum.getInstance().LC_BANK_ISSUED.getId());
+				set.add(ItemEnum.getInstance().LC_BANK_SUBMITTED.getId());
+				
+				if(elementData.getStatus()==null || set.contains(elementData.getStatus().getId())){
+					Button updateBtn = new Button(StringConstants.UPDATE);
+					horLayout.addComponents(updateBtn);
+					updateBtn.addStyleName("link erp-txt-blue");
+					updateBtn.addClickListener(e -> {
+						updateLCWindow = new UpdateLCWindow(context, ContractDetailLCView.this);
+						updateLCWindow.initUpdateLCData(elementData, contract);
+						updateLCWindow.setWidth("1200");
+						UI.getCurrent().addWindow(updateLCWindow);
+					});
+				}
+				
 				if(elementData.getStatus().getId() == ItemConstants.ITEM_Bank_Issued){
 					Button amendBtn=new Button(StringConstants.Amend);				
 					amendBtn.addStyleName("link erp-txt-blue");
