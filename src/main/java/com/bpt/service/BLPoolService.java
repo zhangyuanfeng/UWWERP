@@ -9,6 +9,7 @@ import org.springframework.jdbc.core.RowMapper;
 import org.springframework.stereotype.Service;
 
 import com.bpt.entity.BLPool;
+import com.bpt.entity.Company;
 import com.bpt.entity.Contractresource;
 import com.bpt.entity.Item;
 import com.bpt.entity.Ladingbill;
@@ -49,11 +50,12 @@ public class BLPoolService {
 		RowMapper<BLPoolResponse> rowMappernew = new BeanPropertyRowMapper<BLPoolResponse>(BLPoolResponse.class);
 		String sql = " SELECT bp.id, s. NAME AS status, cbl.bl_ref AS bLRef, cbl.issue_date AS issueDate,"
 				+ " cbl.weight, cbl.id AS bLId, dp. NAME AS dischargePort, lp. NAME AS loadingPort, cc.contract_id AS contractRef,"
-				+ "	pcr.resource_ref AS resourceRef, cm.name AS commodity, ve.name AS vessel, bp.create_date AS createDate "
+				+ "	pcr.resource_ref AS resourceRef, cm.name AS commodity, ve.name AS vessel, cy.company_code counterparty "
 				+ " FROM bl_pool bp LEFT JOIN item s ON s.id = bp.status_id"
 				+ " LEFT JOIN ladingbill cbl ON cbl.id = bp.bl_id LEFT JOIN `port` dp ON dp.id = cbl.discharge_port"
 				+ " LEFT JOIN `port` lp ON lp.id = cbl.loading_port LEFT JOIN bl_resource_mapping cbrm ON cbrm.bl_id = cbl.id"
 				+ " LEFT JOIN contractresource ccr ON ccr.id = cbrm.resource_id LEFT JOIN contract cc ON cc.id = ccr.contract_id"
+				+ " LEFT JOIN company cy ON cy.id = cc.counterparty_id"
 				+ " LEFT JOIN bl_mapping bm ON bm.c_bl_id = cbl.id LEFT JOIN ladingbill pbl ON pbl.id = bm.p_bl_id"
 				+ " LEFT JOIN bl_resource_mapping pbrm on pbrm.bl_id = pbl.id LEFT JOIN contractresource pcr ON pcr.id = pbrm.resource_id"
 				+ " LEFT JOIN commodity cm ON cm.id = pcr.commodity_id"
@@ -73,9 +75,11 @@ public class BLPoolService {
 		RowMapper<BLPoolResponse> rowMappernew = new BeanPropertyRowMapper<>(BLPoolResponse.class);
 		String sql = "SELECT cbl.id AS bLId, cbl.bl_ref AS bLRef, cbl.issue_date AS issueDate, cbl.weight, dp. NAME AS dischargePort,"
 				+ "	lp. NAME AS loadingPort, cc.contract_id AS contractRef, pcr.resource_ref AS resourceRef, cm. NAME AS commodity,"
-				+ "	ve. NAME AS vessel FROM ladingbill cbl LEFT JOIN `port` dp ON dp.id = cbl.discharge_port"
+				+ "	ve. NAME AS vessel, cy.company_code counterparty "
+				+ " FROM ladingbill cbl LEFT JOIN `port` dp ON dp.id = cbl.discharge_port"
 				+ " LEFT JOIN `port` lp ON lp.id = cbl.loading_port LEFT JOIN bl_resource_mapping cbrm ON cbrm.bl_id = cbl.id"
 				+ " LEFT JOIN contractresource ccr ON ccr.id = cbrm.resource_id LEFT JOIN contract cc ON cc.id = ccr.contract_id"
+				+ " LEFT JOIN company cy ON cy.id = cc.counterparty_id"
 				+ " LEFT JOIN bl_mapping bm ON bm.c_bl_id = cbl.id LEFT JOIN ladingbill pbl ON pbl.id = bm.p_bl_id"
 				+ " LEFT JOIN bl_resource_mapping pbrm ON pbrm.bl_id = pbl.id LEFT JOIN contractresource pcr ON pcr.id = pbrm.resource_id"
 				+ " LEFT JOIN commodity cm ON cm.id = pcr.commodity_id LEFT JOIN (SELECT r.id, 	s.`name` FROM contractresource r "
@@ -101,6 +105,10 @@ public class BLPoolService {
 	public List<Ladingbill> findUsableBLFromBLPoolByResource(Contractresource contractresource) {
 		return bLPoolRepository.findBLFromBLPoolByResourceAndStatus(contractresource,
 				ItemEnum.getInstance().BL_USABLE.getItem());
+	}
+	
+	public List<Ladingbill> findBLFromBLPoolByCounterparty(Company counterparty) {
+		return bLPoolRepository.findBLFromBLPoolByCounterpartyAndStatus(counterparty, ItemEnum.getInstance().BL_USABLE.getItem());
 	}
 
 	public BLPool findByLadingbill(Ladingbill bl) {
