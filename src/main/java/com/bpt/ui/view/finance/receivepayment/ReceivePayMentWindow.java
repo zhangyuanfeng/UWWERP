@@ -29,6 +29,7 @@ import com.constant.StringConstants;
 import com.vaadin.v7.data.Validator.InvalidValueException;
 import com.vaadin.v7.data.util.BeanItemContainer;
 import com.vaadin.v7.data.validator.RegexpValidator;
+import com.vaadin.v7.shared.ui.combobox.FilteringMode;
 import com.vaadin.server.VaadinSession;
 import com.vaadin.v7.ui.AbstractSelect.ItemCaptionMode;
 import com.vaadin.ui.Alignment;
@@ -78,7 +79,7 @@ public class ReceivePayMentWindow extends Window implements SelectContractAfter 
 
 	@Autowired
 	private ApplicationConfiguration appConfig;
-	
+
 	public ReceivePayMentWindow(@Autowired ApplicationContext context) {
 		super();
 		center();
@@ -142,10 +143,14 @@ public class ReceivePayMentWindow extends Window implements SelectContractAfter 
 		BeanItemContainer<Company> CounterpartyValueContainer = new BeanItemContainer<Company>(Company.class);
 		CounterpartyValueContainer.addAll(CounterpartyValueList);
 		counterPartyBox.setContainerDataSource(CounterpartyValueContainer);
-		counterPartyBox.setItemCaptionMode(ItemCaptionMode.PROPERTY);
-		counterPartyBox.setItemCaptionPropertyId("companyCode");
+		counterPartyBox.setItemCaptionMode(ItemCaptionMode.EXPLICIT);	
+		counterPartyBox.setFilteringMode(FilteringMode.CONTAINS);
 		counterPartyBox.setNullSelectionAllowed(false);
 		counterPartyBox.addStyleName("erp-form-control");
+		for (Company company : CounterpartyValueList) {
+			counterPartyBox.setItemCaption(company, company.getCompanyCode() + " [" + company.getCompanyName() + "]");
+		}
+
 		editGrid.addComponent(counterPartyBox, 3, 0);
 
 		Label amountLabel = new Label(StringConstants.AMOUNT);

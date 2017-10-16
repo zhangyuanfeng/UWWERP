@@ -170,6 +170,7 @@ public class ContractDetailEventView extends CustomComponent implements Contract
 			@Override
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
 				ContractShipmentEvent elementData = (ContractShipmentEvent) itemId;
+
 				if (elementData.getLoadingPort() != null)
 					return new Label(elementData.getLoadingPort().getName());
 				else if (elementData.getUnloadingPort() != null)
