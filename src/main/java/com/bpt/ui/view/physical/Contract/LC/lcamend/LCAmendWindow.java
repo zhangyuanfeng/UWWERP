@@ -26,6 +26,7 @@ import org.springframework.context.ApplicationContext;
 import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
 
+import com.bpt.configuration.ApplicationConfiguration;
 import com.bpt.entity.Company;
 import com.bpt.entity.Contract;
 import com.bpt.entity.ContractEventFile;
@@ -170,7 +171,9 @@ public class LCAmendWindow extends Window implements AddLC {
 	private ContractEventFileService contractEventFileService;
 	@Autowired
 	private ContractShipmentEventService contractShipmentEventService;
-
+	@Autowired
+	private ApplicationConfiguration applicationConfiguration;
+	
 	private LCRefresh lcRefresh;
 
 	@Autowired
@@ -646,7 +649,7 @@ public class LCAmendWindow extends Window implements AddLC {
 
 		ImportedValue.addValueChangeListener(e -> {
 			if (ImportedValue.getValue() != null) {
-				Company PSU = companyService.findByCode("PSU");
+				Company PSU = applicationConfiguration.getDefaultIntLE();
 
 				List<Company> companyList = companyService
 						.findByCompanyTypeId(ItemEnum.getInstance().COMPANY_TYPE_COMMERCIAL_TRADER.getId());

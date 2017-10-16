@@ -116,7 +116,7 @@ public class InvoiceSearch extends CustomComponent {
 			addContractInvoiceWindow.setWidth("1500px");
 			UI.getCurrent().addWindow(addContractInvoiceWindow);
 		});
-		
+
 		addoldResourceInvoice.addClickListener(e -> {
 			AddInvoiceWindow addInvoiceWindow = new AddInvoiceWindow(context);
 			addInvoiceWindow.initNewData(invoiceRequest.getRole());
@@ -182,19 +182,6 @@ public class InvoiceSearch extends CustomComponent {
 		});
 
 		table.setFilterDecorator(new PaymentDecorator());
-
-		SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
-		table.addGeneratedColumn("createDate", new ColumnGenerator() {
-			@Override
-			public Object generateCell(Table source, Object itemId, Object columnId) {
-				InvoiceResponse invoiceResponse = (InvoiceResponse) itemId;
-				if (invoiceResponse.getCreateDate() != null) {
-					return new Label(sdf.format(invoiceResponse.getCreateDate()));
-				} else {
-					return new Label();
-				}
-			}
-		});
 
 		table.addGeneratedColumn("action", new ColumnGenerator() {
 
@@ -390,7 +377,7 @@ public class InvoiceSearch extends CustomComponent {
 		for (Item item : paymentStatusList) {
 			statusMenuBar.addItem(item.getName(), new SearchCommand(item)).setCheckable(true);
 		}
-		
+
 		addoldResourceInvoice = new Button(StringConstants.Old_Resource_Invoice);
 		addoldResourceInvoice.setIcon(FontAwesome.PLUS);
 		addoldResourceInvoice.addStyleName("erp-btn erp-primary erp-pull-right");
@@ -465,7 +452,8 @@ public class InvoiceSearch extends CustomComponent {
 		tableExport = context.getBean(TableExport.class);
 		tableExport.initData("Invoice Report", table);
 
-		CustFileDownloader xlsxDownloader = new CustFileDownloader(new StreamResource(tableExport, "Invoice_Report.xlsx"));
+		CustFileDownloader xlsxDownloader = new CustFileDownloader(
+				new StreamResource(tableExport, "Invoice_Report.xlsx"));
 		xlsxDownloader.extend(export);
 
 		table.addValueChangeListener(e -> {
@@ -479,7 +467,8 @@ public class InvoiceSearch extends CustomComponent {
 			tableExport.clear();
 			tableExport.initData("Invoice Report", table);
 
-			CustFileDownloader downloader = new CustFileDownloader(new StreamResource(tableExport, "Invoice_Report.xlsx"));
+			CustFileDownloader downloader = new CustFileDownloader(
+					new StreamResource(tableExport, "Invoice_Report.xlsx"));
 			downloader.extend(exportBT);
 		});
 

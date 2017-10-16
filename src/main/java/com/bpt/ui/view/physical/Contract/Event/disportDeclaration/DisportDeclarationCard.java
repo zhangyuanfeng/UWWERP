@@ -17,6 +17,7 @@ import org.springframework.context.ApplicationContext;
 import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
 
+import com.bpt.configuration.ApplicationConfiguration;
 import com.bpt.entity.BLDDMapping;
 import com.bpt.entity.Company;
 import com.bpt.entity.Contract;
@@ -91,7 +92,9 @@ public class DisportDeclarationCard extends CustomComponent {
 	private BillLadingService billLadingService;
 	@Autowired
 	private ResourceComponentService resourceComponentService;
-
+	@Autowired
+	private ApplicationConfiguration applicationConfiguration;
+	
 	public DisportDeclarationCard() {
 		
 	}
@@ -153,8 +156,7 @@ public class DisportDeclarationCard extends CustomComponent {
 		}
 		
 		// PSU
-		Company PSU = companyService.findByCode(StringConstants.PSU);
-		nominators.add(PSU);
+		nominators.add(applicationConfiguration.getDefaultIntLE());
 		
 		AgentNominatorContainer.removeAllItems();
 		AgentNominatorContainer.addAll(nominators);

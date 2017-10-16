@@ -19,6 +19,7 @@ import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
 import org.springframework.util.ObjectUtils;
 
+import com.bpt.configuration.ApplicationConfiguration;
 import com.bpt.entity.Contract;
 import com.bpt.entity.ContractCost;
 import com.bpt.entity.ContractInvoice;
@@ -60,6 +61,8 @@ public class PaymentContact {
     private LCResourceService lcResourceService;
     @Autowired
     private HistoryService historyService;
+    @Autowired
+    private ApplicationConfiguration applicationConfiguration;
     
 	public Map<String, Object> getConfig(ContractPayment contractPayment) {
     	// 将信息转换称Map
@@ -359,8 +362,8 @@ public class PaymentContact {
         	}
         }
         
-        // ERP-296 公司名称统一为 BPT付款联系单
-        contractPaymentMap.put("${CompanyCode}", "BPT");
+        // BE-349 公司名称统一为 PSU付款联系单
+        contractPaymentMap.put("${CompanyCode}", applicationConfiguration.getDefaultIntLE().getCompanyCode());
  
         // 部门 Int. BU
         contractPaymentMap.put("${DepartmentName}", departmentName.toString());

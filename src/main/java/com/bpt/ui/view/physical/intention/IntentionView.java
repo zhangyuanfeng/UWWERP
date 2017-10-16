@@ -172,18 +172,6 @@ public class IntentionView extends ExtendedBaseView {
 		filterTable.setColumnHeader("operationUser", StringConstants.OPERATION_USER);
 		filterTable.setColumnHeader("action", StringConstants.ACTION);
 
-		filterTable.addGeneratedColumn("offerDate", new ColumnGenerator() {
-
-			@Override
-			public Object generateCell(Table source, Object itemId, Object columnId) {
-				OfferRespond contractRespond = (OfferRespond) itemId;
-				SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
-				if (contractRespond.getOfferDate() == null)
-					return new Label();
-				else
-					return new Label(sdf.format(contractRespond.getOfferDate()));
-			}
-		});
 
 		filterTable.addGeneratedColumn("contractRef", new ColumnGenerator() {
 

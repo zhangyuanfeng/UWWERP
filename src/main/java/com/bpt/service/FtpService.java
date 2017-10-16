@@ -64,7 +64,6 @@ public class FtpService {
 				throw new RuntimeException("FTP：根目录切换失败！");
 			}
 		}
-
 		return ftpClient;
 	}
 
@@ -186,6 +185,7 @@ public class FtpService {
 			ftpHandler.handle(ftpClient);
 
 		} catch (Exception e) {
+			e.printStackTrace();
 			throw new RuntimeException(ftpHandler.getExceptionInfo());
 		} finally {
 			if (ftpClient != null && ftpClient.isConnected()) {

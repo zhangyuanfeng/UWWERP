@@ -353,21 +353,7 @@ public class ResourceView extends CustomComponent implements BaseView {
 			filterTable.setColumnHeader(entry.getKey(), entry.getValue());
 		}
 		
-		// 格式化ISSUE_DATE日期
-		SimpleDateFormat formatter = new SimpleDateFormat("yyyy-MM-dd");
-		filterTable.addGeneratedColumn("ISSUE_DATE", new ColumnGenerator() {
-			@Override
-			public Object generateCell(Table source, Object itemId, Object columnId) {
-
-				Object d = container.getContainerProperty(itemId, columnId).getValue();
-				if (d != null) {
-					Date elementData = (Date) d;
-					return formatter.format(elementData);
-				} else {
-					return "";
-				}
-			}
-		});
+		
 
 		container.addAll(datas);
 		return filterTable;

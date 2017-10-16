@@ -31,6 +31,9 @@ public class PersonalizeConfigure {
 	@Column(name = "order_no")
 	private Integer orderNo;
 
+	@Column(name = "pattern")
+	private String pattern;
+
 	@ManyToOne(fetch = FetchType.EAGER)
 	@JoinColumn(name = "user_id")
 	private User user;
@@ -81,6 +84,14 @@ public class PersonalizeConfigure {
 
 	public void setUser(User user) {
 		this.user = user;
+	}
+
+	public String getPattern() {
+		return pattern;
+	}
+
+	public void setPattern(String pattern) {
+		this.pattern = pattern;
 	}
 
 }

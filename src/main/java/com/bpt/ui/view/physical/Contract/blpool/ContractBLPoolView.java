@@ -161,7 +161,7 @@ public class ContractBLPoolView extends ExtendedBaseView implements ContractBLPo
 
 			}
 		});
-		
+
 		table.setVisibleColumns("bLRef", "status", "contractRef", "resourceRef", "commodity", "vessel", "issueDate",
 				"weight", "loadingPort", "dischargePort","issueBank","createDate");
 

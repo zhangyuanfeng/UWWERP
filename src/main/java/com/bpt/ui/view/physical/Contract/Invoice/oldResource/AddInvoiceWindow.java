@@ -21,6 +21,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 import org.springframework.util.ObjectUtils;
 
+import com.bpt.configuration.ApplicationConfiguration;
 import com.bpt.entity.Commodity;
 import com.bpt.entity.Company;
 import com.bpt.entity.CompanyDepartment;
@@ -166,11 +167,13 @@ public class AddInvoiceWindow extends Window {
 	private TaskService taskService;
 	@Autowired
 	private FtpService ftpService;
+	@Autowired
+	private ApplicationConfiguration applicationConfiguration;
 
 	public AddInvoiceWindow(@Autowired ApplicationContext context) {
 		super();
 		this.context = context;
-
+		applicationConfiguration = context.getBean(ApplicationConfiguration.class);
 		contractService = context.getBean(ContractService.class);
 		contractStatusService = context.getBean(ContractStatusService.class);
 		itemGroupService = context.getBean(ItemGroupService.class);
@@ -470,7 +473,7 @@ public class AddInvoiceWindow extends Window {
 		porfitCenterValue.setRequired(true);
 		porfitCenterValue.setRequiredError(StringConstants.ProfitCenter + " can not be null.");
 		CompanyDepartment psu = companyDepartmentService
-				.findByCompanyAndName(companyService.findByCode(StringConstants.PSU), StringConstants.BUSS_DEPARTMENT);
+				.findByCompanyAndName(applicationConfiguration.getDefaultIntLE(), StringConstants.BUSS_DEPARTMENT);
 		List<CompanyTeam> priceCenterValueList = companyTeamService.findByDepartment(psu);
 		BeanItemContainer<CompanyTeam> priceCenterValueContainer = new BeanItemContainer<CompanyTeam>(
 				CompanyTeam.class);

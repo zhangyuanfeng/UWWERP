@@ -46,7 +46,7 @@ import com.vaadin.v7.ui.VerticalLayout;
 @SuppressWarnings("serial")
 @UIScope
 @SpringView(name = LongTermContractView.LONGTERMCONTRACT_VIEW)
-public class LongTermContractView extends ExtendedBaseView{
+public class LongTermContractView extends ExtendedBaseView {
 
 	public final static String LONGTERMCONTRACT_VIEW = "longTermContractView";
 
@@ -183,46 +183,10 @@ public class LongTermContractView extends ExtendedBaseView{
 			}
 		});
 
-		SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
-		table.addGeneratedColumn("contractCreateDate", new ColumnGenerator() {
-			@Override
-			public Object generateCell(Table source, Object itemId, Object columnId) {
-				LongTermContractResponse contractRespond = (LongTermContractResponse) itemId;
-				if (contractRespond.getContractCreateDate() == null)
-					return new Label();
-				else
-					return new Label(sdf.format(contractRespond.getContractCreateDate()));
-			}
-		});
-
-		table.addGeneratedColumn("contractDate", new ColumnGenerator() {
-			@Override
-			public Object generateCell(Table source, Object itemId, Object columnId) {
-				LongTermContractResponse contractRespond = (LongTermContractResponse) itemId;
-				SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
-				if (contractRespond.getContractDate() == null)
-					return new Label();
-				else
-					return new Label(sdf.format(contractRespond.getContractDate()));
-			}
-		});
-
-		table.addGeneratedColumn("contractExpiredDate", new ColumnGenerator() {
-			@Override
-			public Object generateCell(Table source, Object itemId, Object columnId) {
-				LongTermContractResponse contractRespond = (LongTermContractResponse) itemId;
-				SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
-				if (contractRespond.getContractExpiredDate() == null)
-					return new Label();
-				else
-					return new Label(sdf.format(contractRespond.getContractExpiredDate()));
-			}
-		});
-
 		table.setVisibleColumns("ltContractRef", "statusName", "counterparty", "brokerCompany", "regardAsCompany",
 				"counterpartyRef", "traderUser", "intBu", "quantity", "quantityUnit", "contractDate",
 				"contractExpiredDate", "operatorUser", "contractCreateDate");
-		
+
 		return table;
 	}
 
@@ -253,9 +217,9 @@ public class LongTermContractView extends ExtendedBaseView{
 
 	@Override
 	public void enter(ViewChangeEvent event) {
-		if(isAccessible()){
+		if (isAccessible()) {
 			refresh();
-		}else{
+		} else {
 			setCompositionRoot(new Label("You have no access to this view."));
 		}
 	}

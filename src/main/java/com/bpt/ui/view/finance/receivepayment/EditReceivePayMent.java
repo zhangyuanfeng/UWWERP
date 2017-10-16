@@ -10,6 +10,7 @@ import org.springframework.context.ApplicationContext;
 import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
 
+import com.bpt.configuration.ApplicationConfiguration;
 import com.bpt.entity.BankAccount;
 import com.bpt.entity.Company;
 import com.bpt.entity.Contract;
@@ -65,6 +66,8 @@ public class EditReceivePayMent extends Window implements SelectContractAfter {
 	private BeanItemContainer<Contract> contractContainer;
 	@Autowired
 	private BankAccountService bankAccountService;
+	@Autowired
+	private ApplicationConfiguration applicationConfiguration;
 	@Autowired
 	private ItemService itemService;
 	@Autowired
@@ -178,7 +181,7 @@ public class EditReceivePayMent extends Window implements SelectContractAfter {
 		bankBox.addStyleName("erp-form-control");
 		editGrid.addComponent(bankBox, 3, 1);
 
-		Company PSU = companyService.findByCode("PSU");
+		Company PSU = applicationConfiguration.getDefaultIntLE();
 		List<Company> BankValueList = bankAccountService.findCompanyBank(PSU);
 		BeanItemContainer<Company> BankValueContainer = new BeanItemContainer<Company>(Company.class);
 		BankValueContainer.addAll(BankValueList);
@@ -284,7 +287,7 @@ public class EditReceivePayMent extends Window implements SelectContractAfter {
 		 */
 		bankBox.addValueChangeListener(e -> {
 			accountValueContainer.removeAllItems();
-			Company PSU = companyService.findByCode("PSU");
+			Company PSU = applicationConfiguration.getDefaultIntLE();
 			List<BankAccount> accountValueList = bankAccountService.findByCompanyAndBank(PSU,
 					(Company) bankBox.getValue());
 			accountValueContainer.addAll(accountValueList);
