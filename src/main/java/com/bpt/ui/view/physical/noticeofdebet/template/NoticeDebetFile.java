@@ -16,14 +16,17 @@ import com.bpt.entity.Company;
 import com.bpt.entity.ContractCost;
 import com.bpt.entity.ContractInvoice;
 import com.bpt.entity.ContractInvoiceDetail;
+import com.bpt.entity.ContractShipmentEvent;
 import com.bpt.entity.Item;
 import com.bpt.entity.NoticeDebet;
 import com.bpt.entity.NoticeDebetDetail;
 import com.bpt.service.ContractInvoiceDetailService;
+import com.bpt.service.ContractShipmentEventService;
 import com.bpt.service.NoticeDebetDetailService;
 import com.bpt.util.ObjectUtils;
 import com.bpt.util.StringUtils;
 import com.constant.ItemConstants;
+import com.constant.ItemEnum;
 
 @Component
 @Scope("prototype")
@@ -33,6 +36,8 @@ public class NoticeDebetFile {
 	private NoticeDebetDetailService noticeDebetDetailService;
 	@Autowired
 	private ContractInvoiceDetailService contractInvoiceDetailService;
+	@Autowired
+    private ContractShipmentEventService contractShipmentEventService;
 	
 	public Map<String, Object> getConfig(NoticeDebet noticeDebet) {
 		// 将信息转换称Map
@@ -66,8 +71,7 @@ public class NoticeDebetFile {
 		String currency = "";
 		List<NoticeDebetDetail> detailList = noticeDebetDetailService.findByNoticeDebet(noticeDebet);
 		if (!ObjectUtils.isEmpty(detailList)) {
-			Item eventType = new Item();
-			eventType.setId(ItemConstants.ITEM_VESSEL_NOMINATION);
+			Item eventType = ItemEnum.getInstance().CONTRACT_EVENT_NOMINATION.getItem();
 			
 			for (NoticeDebetDetail datail : detailList) {
 				ContractInvoice invoice = datail.getContractInvoice();
@@ -81,15 +85,28 @@ public class NoticeDebetFile {
 				tmp.put("${invoiceRef}", StringUtils.ObjectToString(invoice.getInvoiceRef()));
 				
 				String resourceRef = "";
+				String vslName = "";
 				List<ContractInvoiceDetail> invoiceDetailList = contractInvoiceDetailService.findByContractInvoice(invoice);
 				if (!ObjectUtils.isEmpty(invoiceDetailList)) {
 					ContractCost contractCost = invoiceDetailList.get(0).getContractCost();
 					
 					if (contractCost != null) {
 						if (StringUtils.isTrimEmpty(resourceRef)) {
-							if (contractCost.getContractresource() != null)
+							if (contractCost.getContractresource() != null) {
 								resourceRef = 
-								StringUtils.ObjectToString(contractCost.getContractresource().getResourceRef());
+										StringUtils.ObjectToString(contractCost.getContractresource().getResourceRef());
+								
+								List<ContractShipmentEvent> events = 
+					                    contractShipmentEventService.findByContractresourceAndEventId(contractCost.getContractresource(), eventType);
+					        	
+					            if (!ObjectUtils.isEmpty(events)) {
+					                for (ContractShipmentEvent event : events) {
+					                    if (event.getVessel() != null) {
+					                    	vslName = event.getVessel().getName();
+					                    }
+					                }
+					            }
+							}
 							else if (contractCost.getContract() != null)
 								resourceRef = 
 								StringUtils.ObjectToString(contractCost.getContract().getContractId());
@@ -98,6 +115,7 @@ public class NoticeDebetFile {
 				}
 				
 				tmp.put("${resourceRef}", resourceRef);
+				tmp.put("${MVName}", vslName);
 				
 				String invoiceType = invoice.getInvoiceType() == null ? "" :invoice.getInvoiceType().getName();
 				tmp.put("${invoiceType}", StringUtils.ObjectToString(invoiceType));
