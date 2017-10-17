@@ -245,41 +245,6 @@ public class IntentionView extends ExtendedBaseView {
 	}
 	
 	private void copyOffer(OfferRespond respondOffer) {
-		Contract contract = contractService.findById(respondOffer.getContractId());
-		
-		/* 创建新草稿意向 */
-		Contract newContract = new Contract();
-		
-		// 复制contract
-		BeanUtils.copyProperties(contract, newContract, "id");
-		
-		newContract.setContractId(contractService.findContractSequeue(contract.getRoleId()));
-		newContract.setStatusId(ContractStatusEnum.getInstance().Offer_Draft.getStatus());
-		newContract.setOfferDate(new Date());
-		newContract.setOperationUserId(getCurrentUser());
-		newContract.setCreateBy(getCurrentUser());
-		newContract.setCreateTime(new Date());
-		
-		newContract = contractService.save(newContract);
-		
-		// 复制resource
-		List<Contractresource> resourceList = contractresourceService.findByContract(contract);
-		if (!ObjectUtils.isEmpty(resourceList)) {
-			for (Contractresource resource : resourceList) {
-				Contractresource contractResource = new Contractresource();
-				
-				BeanUtils.copyProperties(resource, contractResource, "id");
-				
-				contractResource.setContract(newContract);
-				contractResource.setResourceRef(contractresourceService.findResourceRef(newContract, resource.getCommodity()));
-				
-				contractresourceService.save(contractResource);
-			}
-		}
-	}
-
-	
-	private void copyOffer(OfferRespond respondOffer) {
 	      Contract contract = contractService.findById(respondOffer.getContractId());
 			
 	      /* 创建新草稿意向 */
