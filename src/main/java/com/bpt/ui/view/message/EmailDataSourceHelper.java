@@ -292,7 +292,7 @@ public class EmailDataSourceHelper {
 					// 优先取Laycan
 					vesselDate.append("Laycan ");
 					vesselDate.append(dateFormat.format(resource.getLaycanStartDate()) + "	to	"
-							+ dateFormat.format(resource.getLaycanStartDate()));
+							+ dateFormat.format(resource.getLaycanEndDate()));
 				} else if (resource.getLatestShipmentDate() != null) {
 					// 最晚装期
 					vesselDate.append("Latest Shipment ");

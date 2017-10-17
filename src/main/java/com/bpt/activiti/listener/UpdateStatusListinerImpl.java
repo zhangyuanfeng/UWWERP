@@ -1,6 +1,7 @@
 package com.bpt.activiti.listener;
 
 import java.util.Date;
+import java.util.List;
 
 import org.activiti.engine.delegate.DelegateExecution;
 import org.activiti.engine.delegate.DelegateTask;
@@ -13,7 +14,10 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
 
+import com.bpt.entity.BLPool;
 import com.bpt.entity.BLTransfer;
+import com.bpt.entity.BLTransferDetail;
+import com.bpt.entity.BLTransferMapping;
 import com.bpt.entity.Company;
 import com.bpt.entity.Contract;
 import com.bpt.entity.ContractCost;
@@ -24,6 +28,9 @@ import com.bpt.entity.Item;
 import com.bpt.entity.ItemGroup;
 import com.bpt.entity.Letterofcredit;
 import com.bpt.entity.Loi;
+import com.bpt.service.BLPoolService;
+import com.bpt.service.BLTransferDetailService;
+import com.bpt.service.BLTransferMappingService;
 import com.bpt.service.BLTransferService;
 import com.bpt.entity.LongTermContract;
 import com.bpt.entity.User;
@@ -40,6 +47,7 @@ import com.bpt.service.LongTermContractService;
 import com.bpt.service.UserService;
 import com.bpt.util.NumberUtils;
 import com.constant.ItemConstants;
+import com.constant.ItemEnum;
 import com.vaadin.server.VaadinSession;
 
 @Component
@@ -83,6 +91,12 @@ public class UpdateStatusListinerImpl implements TaskListener, ExecutionListener
 
 	@Autowired
 	private BLTransferService bLTransferService;
+	
+	@Autowired
+	private BLPoolService bLPoolService;
+	
+	@Autowired
+	private BLTransferMappingService bLTransferMappingService;
 
 	private FixedValue statusUpdate;
 
@@ -398,6 +412,14 @@ public class UpdateStatusListinerImpl implements TaskListener, ExecutionListener
 				if (status != null) {
 					blTransfer.setStatus(status);
 					bLTransferService.save(blTransfer);
+				}
+				
+				List<BLTransferMapping> transferMappings = bLTransferMappingService.findByBLTransferMapping(blTransfer);
+				
+				for(BLTransferMapping transferMapping:transferMappings){
+					BLPool blPool = bLPoolService.findByLadingbill(transferMapping.getLadingBillId());
+					blPool.setStatus(ItemEnum.getInstance().BL_COMPLETED.getItem());
+					bLPoolService.save(blPool);
 				}
 			}
 		}
