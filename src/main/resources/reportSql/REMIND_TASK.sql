@@ -8,7 +8,7 @@ SELECT
 	IFNULL(lc.lc_status, 'Normal') AS lcStatus,
 	str_to_date(lc.last_day, '%Y-%m-%d') as lcDueDate,
 	IFNULL(ciq.ciq_status, 'Normal') as ciqStatus,
-	DATE_FORMAT(str_to_date(ciq.norDate, '%Y-%m-%d'),'%Y-%m-%d') as notDate,
+	DATE_FORMAT(str_to_date(ciq.norDate, '%Y-%m-%d'),'%Y-%m-%d') as norDate,
 	DATE_FORMAT(str_to_date(ciq.last_day, '%Y-%m-%d'),'%Y-%m-%d') as ciqDueDate	
 
 
