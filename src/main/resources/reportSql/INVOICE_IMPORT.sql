@@ -38,12 +38,23 @@ FROM
 		GROUP_CONCAT(
 			DISTINCT (ci.Settled_Date) SEPARATOR '/'
 		) AS 'Settled_Date',
-		ci.Outstanding AS 'Outstanding'
+		ci.Outstanding AS 'Outstanding',cid.fd_amount,cid.laytime_amount
 	FROM
 		(
 			SELECT
-				contract_invoice_detail.*, contract_cost.contractresource_id,
-				contract_invoice.update_time
+				contract_invoice_detail.*, contract_cost.contractresource_id,contract_invoice.update_time,
+				CASE WHEN contract_cost.cost_type=288 THEN (
+					CASE
+					WHEN contract_cost.payment_role=191 THEN 0-contract_cost.amount
+					WHEN contract_cost.payment_role=192 THEN contract_cost.amount
+					END
+				) END AS 'fd_amount',
+				CASE WHEN contract_cost.cost_type IN (251,290) THEN (
+					CASE
+					WHEN contract_cost.payment_role=191 THEN 0-contract_cost.amount
+					WHEN contract_cost.payment_role=192 THEN contract_cost.amount
+					END
+				) END AS 'laytime_amount'
 			FROM
 				contract_invoice_detail
 			LEFT JOIN contract_invoice ON contract_invoice.id = contract_invoice_detail.invoice_id
