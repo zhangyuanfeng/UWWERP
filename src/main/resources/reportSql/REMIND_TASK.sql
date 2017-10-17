@@ -1,12 +1,31 @@
 SELECT
 	c.id,
 	c.contract_id as contractRef,
+	cr.resourceRef,
+	cr.exportContractRef,
 	IFNULL(lc.lc_status, 'Normal') AS lcStatus,
 	str_to_date(lc.last_day, '%Y-%m-%d') as lcDueDate,
 	IFNULL(ciq.ciq_status, 'Normal') as ciqStatus,
 	str_to_date(ciq.last_day, '%Y-%m-%d') as ciqDueDate
+	
 FROM
 	contract c
+
+LEFT JOIN (	
+	-- 获取资源编号和出口合同编号
+	SELECT
+		i.name,
+		c.id AS contractId,
+		GROUP_CONCAT(DISTINCT (CASE WHEN i.`name` = 'Buy' THEN r.resource_ref ELSE cr.resource_ref END) SEPARATOR ' / ') resourceRef,
+		GROUP_CONCAT(DISTINCT (CASE WHEN i.`name` = 'Buy' THEN cc.contract_id ELSE NULL END) SEPARATOR ' / ') AS exportContractRef
+	FROM contract c
+	LEFT JOIN item i ON i.id = c.role_id
+	LEFT JOIN  contractresource r on r.contract_id = c.id
+	LEFT JOIN contractresource cr on CASE WHEN i.`name` = 'Buy' THEN cr.counterparty_resource = r.id ELSE cr.id = r.counterparty_resource END
+	LEFT JOIN contract cc on cc.id = cr.contract_id	
+	GROUP BY c.id
+
+) cr ON cr.contractId = c.id
 LEFT JOIN (
 	-- 对日期进行比较，并以lc_date作为是否存在lc的依据
 	SELECT
