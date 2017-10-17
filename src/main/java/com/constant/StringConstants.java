@@ -176,7 +176,7 @@ public class StringConstants {
 	public static final String issuingDateTo = "issuingDate To";
 
 	// 意向
-	public static final String OFFER_REF = "Offer Ref";
+	public static final String OFFER_REF = "Offer Ref.";
 	public static final String CONTRACT_RESOURCE_REF = "Resource Ref";
 	public static final String OPERATION_USER = "Operator";
 	public static final String OFFER_COUNTERY_PARTY = "Offer CounteryParty";
