@@ -158,10 +158,13 @@ public class RemindTaskView extends CustomComponent implements BaseView {
 	private void processingData() {
 		// 获取所需数据
 		tabsMap.put("contractRef", String.class.getName());
-		// tabsMap.put("lcStatus", String.class.getName());
-		// tabsMap.put("lcDueDate", Date.class.getName());
+		tabsMap.put("resourceRef", String.class.getName());
+		tabsMap.put("exportContractRef", String.class.getName());
+		tabsMap.put("blDate", String.class.getName());
+		tabsMap.put("vesselName", String.class.getName());
+		tabsMap.put("notDate", String.class.getName());		
+		tabsMap.put("ciqDueDate", String.class.getName());
 		tabsMap.put("ciqStatus", String.class.getName());
-		tabsMap.put("ciqDueDate", Date.class.getName());
 	}
 
 	@Override
