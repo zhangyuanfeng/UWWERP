@@ -1,17 +1,19 @@
 package com.bpt.ui.view.physical.Contract.blpool;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import javax.annotation.PostConstruct;
 
-import org.apache.commons.codec.binary.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
+import org.springframework.util.ObjectUtils;
 import org.tepi.filtertable.paged.PagedFilterControlConfig;
 
 import com.bpt.entity.Contract;
 import com.bpt.entity.Contractresource;
 import com.bpt.entity.Item;
+import com.bpt.entity.Ladingbill;
 import com.bpt.entity.Letterofcredit;
 import com.bpt.service.BLPoolService;
 import com.bpt.service.BillLadingService;
@@ -19,6 +21,7 @@ import com.bpt.service.ContractService;
 import com.bpt.service.ContractresourceService;
 import com.bpt.service.ItemGroupService;
 import com.bpt.service.ItemService;
+import com.bpt.ui.component.ConfirmButton;
 import com.bpt.service.LCResourceService;
 import com.bpt.ui.component.ErpPagedFilterTable;
 import com.bpt.ui.view.ExtendedBaseView;
@@ -28,6 +31,8 @@ import com.bpt.ui.view.physical.PhysicalView;
 import com.bpt.ui.view.physical.Contract.ContractDetail;
 import com.bpt.ui.view.physical.Contract.LC.LCDecorator;
 import com.bpt.util.FormatUtil;
+import com.bpt.util.NotificationUtil;
+import com.bpt.util.StringUtils;
 import com.constant.ItemEnum;
 import com.constant.StringConstants;
 import com.vaadin.navigator.ViewChangeListener.ViewChangeEvent;
@@ -44,6 +49,7 @@ import com.vaadin.v7.data.util.BeanItemContainer;
 import com.vaadin.v7.data.util.IndexedContainer;
 import com.vaadin.v7.event.ItemClickEvent;
 import com.vaadin.v7.event.ItemClickEvent.ItemClickListener;
+import com.vaadin.v7.ui.CheckBox;
 import com.vaadin.v7.ui.HorizontalLayout;
 import com.vaadin.v7.ui.Label;
 import com.vaadin.v7.ui.Table;
@@ -79,6 +85,9 @@ public class ContractBLPoolView extends ExtendedBaseView implements ContractBLPo
 	private ErpPagedFilterTable<IndexedContainer> table;
 	private BeanItemContainer<BLPoolResponse> container;
 	private BLPoolRequest bLPoolRequest = new BLPoolRequest();
+	
+	private String counterparty;
+	private List<Ladingbill> blList;
 
 	@PostConstruct
 	private void init() {
@@ -99,7 +108,8 @@ public class ContractBLPoolView extends ExtendedBaseView implements ContractBLPo
 		mainLayout.addComponent(table);
 		mainLayout.addComponent(table.createControls(new PagedFilterControlConfig()));
 		mainLayout.setExpandRatio(table, 1.0f);
-
+		
+		blList = new ArrayList<>();
 	}
 
 	@SuppressWarnings("unchecked")
@@ -116,8 +126,10 @@ public class ContractBLPoolView extends ExtendedBaseView implements ContractBLPo
 		table.setContainerDataSource(container);
 
 		// 控制标题
+		table.setColumnHeader("isSeleted", StringConstants.IS_SELETED);
 		table.setColumnHeader("bLRef", StringConstants.BL_REF);
 		table.setColumnHeader("contractRef", StringConstants.CONTRACT_REFERENCE);
+		table.setColumnHeader("counterparty", StringConstants.COUNTERPARTY);
 		table.setColumnHeader("resourceRef", StringConstants.RESOURCE_REF);
 		table.setColumnHeader("commodity", StringConstants.COMMODITY);
 		table.setColumnHeader("vessel", StringConstants.Vessel);
@@ -129,6 +141,48 @@ public class ContractBLPoolView extends ExtendedBaseView implements ContractBLPo
 		table.setColumnHeader("createDate", StringConstants.Creat_Date);
 		table.setColumnHeader("counterparty", StringConstants.COUNTERPARTY);
 		table.setColumnHeader("action", StringConstants.ACTION);
+		
+		table.addGeneratedColumn("isSeleted", new ColumnGenerator() {
+			@Override
+			public Object generateCell(Table source, Object itemId, Object columnId) {
+				BLPoolResponse bLPoolResponse = (BLPoolResponse) itemId;
+				
+				HorizontalLayout operationLayout = new HorizontalLayout();
+				
+				if (StringUtils.equals(bLPoolResponse.getStatus(), ItemEnum.getInstance().BL_USABLE.getName())) {
+					CheckBox checkBox = new CheckBox();
+					operationLayout.addComponent(checkBox);
+					
+					checkBox.addValueChangeListener((e) -> {
+						Ladingbill bl = billLadingService.findById(bLPoolResponse.getbLId());
+						if (checkBox.getValue()) {
+							String tmp = StringUtils.ObjectToString(bLPoolResponse.getCounterparty());
+							
+							if (counterparty == null) {
+								counterparty = tmp;
+							} else {
+								if (!counterparty.equals(tmp)) {
+									NotificationUtil.error("Please select the same Counterparty("+counterparty+").");
+									
+									checkBox.setValue(false);
+									return;
+								}
+							}
+							
+							blList.add(bl);
+						} else {
+							blList.remove(bl);
+							
+							if (blList.isEmpty()) {
+								counterparty = null;
+							}
+						}
+					});
+				}
+
+				return operationLayout;
+			}
+		});
 	
 		table.addGeneratedColumn("weight", new ColumnGenerator() {
 			@Override
@@ -197,7 +251,7 @@ public class ContractBLPoolView extends ExtendedBaseView implements ContractBLPo
 			}
 		});
 
-		table.setVisibleColumns("bLRef", "status", "contractRef", "resourceRef", "commodity", "vessel", "issueDate",
+		table.setVisibleColumns("isSeleted", "bLRef", "status", "contractRef", "resourceRef", "commodity", "vessel", "issueDate",
 				"weight", "loadingPort", "dischargePort","issueBank","createDate", "counterparty", "action");
 
 		return table;
@@ -215,6 +269,28 @@ public class ContractBLPoolView extends ExtendedBaseView implements ContractBLPo
 		for (Item lcStatus : statusList) {
 			statusMenuBar.addItem(lcStatus.getName(), new SearchCommand(lcStatus)).setCheckable(true);
 		}
+		
+		Button applyBtn = new Button("Batch Apply");
+		mainLayout.addComponent(applyBtn);
+		applyBtn.addStyleName("erp-btn erp-primary erp-pull-right");
+		applyBtn.addClickListener(e -> {
+			if (ObjectUtils.isEmpty(blList)) {
+				NotificationUtil.error("Please select LadingBill.");
+
+				return;
+			}
+			
+			if (StringUtils.isTrimEmpty(counterparty)) {
+				NotificationUtil.error("Please select Counterparty.");
+
+				return;
+			}
+			
+			ApplyBLTransferWindow window = context.getBean(ApplyBLTransferWindow.class);
+			window.initData(blList);
+			window.setWidth("1200");
+			UI.getCurrent().addWindow(window);
+		});
 
 		return mainLayout;
 	}
