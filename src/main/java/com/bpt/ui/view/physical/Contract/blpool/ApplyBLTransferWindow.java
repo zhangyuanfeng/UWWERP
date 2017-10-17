@@ -44,6 +44,7 @@ import com.bpt.ui.component.ConfirmButton;
 import com.bpt.util.NotificationUtil;
 import com.bpt.util.NumberUtils;
 import com.bpt.util.ObjectUtils;
+import com.bpt.util.StringUtils;
 import com.constant.ItemConstants;
 import com.constant.ItemEnum;
 import com.constant.StringConstants;
@@ -159,7 +160,24 @@ public class ApplyBLTransferWindow extends Window {
 		submit.addClickListener(e -> {
 
 			if (transferRefValue.getValue().trim().equals("")) {
-				NotificationUtil.error("Ref No. can not be null!");
+				NotificationUtil.error(StringConstants.BLTRANSFER_REF + "can not be null.");
+				return;
+			}
+			
+			if (dhlNoValue.getValue().trim().equals("")) {
+				NotificationUtil.error(StringConstants.DHL_NO + "can not be null.");
+				return;
+			}
+			
+			if (ObjectUtils.isEmpty(blTransferMappingList)) {
+				NotificationUtil.error("Please select LadingBill.");
+
+				return;
+			}
+			
+			if (StringUtils.isTrimEmpty(counterpartyValue.getValue())) {
+				NotificationUtil.error("Please select Counterparty.");
+
 				return;
 			}
 			
@@ -192,6 +210,7 @@ public class ApplyBLTransferWindow extends Window {
 					blTransferMappingService.delete(blTransferMapping);
 				}
 			}
+			
 			// 保存提单与转单匹配信息
 			for (BLTransferMapping blTransferMapping : blTransferMappingList) {
 				blTransferMappingService.save(blTransferMapping);
@@ -255,6 +274,7 @@ public class ApplyBLTransferWindow extends Window {
 		gridLayout.addComponent(transferRefLabel, 0, 0);
 		transferRefValue = new TextField();
 		transferRefValue.setRequired(true);
+		transferRefValue.setRequiredError(StringConstants.BLTRANSFER_REF + "can not be null.");
 		gridLayout.addComponent(transferRefValue, 1, 0);
 
 		// 合同号
@@ -292,6 +312,8 @@ public class ApplyBLTransferWindow extends Window {
 		Label dhlNoLabel = new Label(StringConstants.DHL_NO);
 		gridLayout.addComponent(dhlNoLabel, 2, 2);
 		dhlNoValue = new TextField();
+		dhlNoValue.setRequired(true);
+		dhlNoValue.setRequiredError(StringConstants.DHL_NO + "can not be null.");
 		gridLayout.addComponent(dhlNoValue, 3, 2);
 
 		// notes
@@ -323,7 +345,7 @@ public class ApplyBLTransferWindow extends Window {
 		GridLayout gridLayout = buildGridLayout();
 		mainLayout.addComponent(gridLayout);
 		// 选择提单按钮
-		selectLBBtn = new Button(StringConstants.Select_LadingBill);
+		selectLBBtn = new Button(StringConstants.Select_LadingBill + " By Counterparty");
 		selectLBBtn.addStyleName("erp-btn erp-primary");
 		mainLayout.addComponents(selectLBBtn);
 
@@ -331,7 +353,7 @@ public class ApplyBLTransferWindow extends Window {
 		lbTable = buildLBTable();
 		mainLayout.addComponents(lbTable);
 		// 选择附件按钮
-		selectFile = new Button(StringConstants.CHOOSE_FILE);
+		selectFile = new Button(StringConstants.CHOOSE_FILE + " By Counterparty");
 		selectFile.addStyleName("erp-btn erp-primary");
 		mainLayout.addComponents(selectFile);
 		// 附件信息显示table
@@ -462,6 +484,23 @@ public class ApplyBLTransferWindow extends Window {
 		
 		List<Ladingbill> ladingBillList = new ArrayList<>();
 		ladingBillList.add(ladingBillId);
+		
+		addLading(ladingBillList);
+	}
+	
+	public void initData(List<Ladingbill> ladingBillList) {
+		this.bLTransfer = new BLTransfer();
+		
+		if (ObjectUtils.isEmpty(ladingBillList))
+			return;
+		
+		BLResourceMapping mapping = bLResourceMappingService.findByLadingbill(ladingBillList.get(0));
+		if (mapping.getContractResource() != null 
+				&& mapping.getContractResource().getContract() != null
+				&& mapping.getContractResource().getContract().getCounterpartyId() != null) {
+			counterparty = mapping.getContractResource().getContract().getCounterpartyId();
+			counterpartyValue.setValue(counterparty.getCompanyCode());
+		}
 		
 		addLading(ladingBillList);
 	}
