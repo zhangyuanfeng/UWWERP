@@ -31,10 +31,10 @@ import com.bpt.ui.view.report.export.TableExport;
 import com.bpt.util.NotificationUtil;
 import com.constant.ItemConstants;
 import com.constant.StringConstants;
-import com.vaadin.data.util.BeanItemContainer;
-import com.vaadin.data.util.IndexedContainer;
-import com.vaadin.event.ItemClickEvent;
-import com.vaadin.event.ItemClickEvent.ItemClickListener;
+import com.vaadin.v7.data.util.BeanItemContainer;
+import com.vaadin.v7.data.util.IndexedContainer;
+import com.vaadin.v7.event.ItemClickEvent;
+import com.vaadin.v7.event.ItemClickEvent.ItemClickListener;
 //import com.vaadin.server.FileDownloader;
 import com.vaadin.server.FontAwesome;
 import com.vaadin.server.StreamResource;
@@ -42,15 +42,15 @@ import com.vaadin.ui.Alignment;
 import com.vaadin.ui.Button;
 import com.vaadin.ui.CssLayout;
 import com.vaadin.ui.CustomComponent;
-import com.vaadin.ui.CustomTable;
-import com.vaadin.ui.CustomTable.ColumnGenerator;
-import com.vaadin.ui.HorizontalLayout;
-import com.vaadin.ui.Label;
+import com.vaadin.v7.ui.Table;
+import com.vaadin.v7.ui.Table.ColumnGenerator;
+import com.vaadin.v7.ui.HorizontalLayout;
+import com.vaadin.v7.ui.Label;
 import com.vaadin.ui.MenuBar;
 import com.vaadin.ui.MenuBar.Command;
 import com.vaadin.ui.MenuBar.MenuItem;
 import com.vaadin.ui.UI;
-import com.vaadin.ui.VerticalLayout;
+import com.vaadin.v7.ui.VerticalLayout;
 import com.vaadin.ui.Window;
 
 @SuppressWarnings("serial")
@@ -103,7 +103,8 @@ public class PaymentSearch extends CustomComponent {
 
 			table.setVisibleColumns("paymentRef", "dnRef", "statusName", "resourceRef", "contractRef", "roleName",
 					"counterCompanyCode", "settlementCompanyCode", "amount", "operationUserName", "paymentTermsName",
-					"bankCompanyCode", "account", "paymentDate","MT", "inputDate", "inputUserName", "updateTime", "action");
+					"bankCompanyCode", "account", "paymentDate", "MT", "inputDate", "inputUserName", "updateTime",
+					"action");
 		} else {
 			table.setColumnHeader("paymentRef", StringConstants.Payment_Ref);
 			table.setColumnHeader("bankCompanyCode", StringConstants.Payment_bank);
@@ -112,7 +113,8 @@ public class PaymentSearch extends CustomComponent {
 
 			table.setVisibleColumns("paymentRef", "statusName", "resourceRef", "contractRef", "roleName",
 					"counterCompanyCode", "settlementCompanyCode", "amount", "operationUserName", "paymentTermsName",
-					"bankCompanyCode", "account", "paymentDate","MT", "inputDate", "inputUserName", "updateTime", "action");
+					"bankCompanyCode", "account", "paymentDate", "MT", "inputDate", "inputUserName", "updateTime",
+					"action");
 		}
 	}
 
@@ -188,21 +190,9 @@ public class PaymentSearch extends CustomComponent {
 
 		table.setFilterDecorator(new PaymentDecorator());
 
-		SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
-		table.addGeneratedColumn("paymentDate", new ColumnGenerator() {
-			@Override
-			public Object generateCell(CustomTable source, Object itemId, Object columnId) {
-				PaymentResponse paymentResponse = (PaymentResponse) itemId;
-				if (paymentResponse.getPaymentDate() != null) {
-					return new Label(sdf.format(paymentResponse.getPaymentDate()));
-				} else {
-					return new Label();
-				}
-			}
-		});
 		table.addGeneratedColumn("MT", new ColumnGenerator() {
 			@Override
-			public Object generateCell(CustomTable source, Object itemId, Object columnId) {
+			public Object generateCell(Table source, Object itemId, Object columnId) {
 				PaymentResponse paymentResponse = (PaymentResponse) itemId;
 				return new Label(paymentResponse.getMT());
 			}
@@ -210,7 +200,7 @@ public class PaymentSearch extends CustomComponent {
 		table.addGeneratedColumn("action", new ColumnGenerator() {
 
 			@Override
-			public Object generateCell(CustomTable source, Object itemId, Object columnId) {
+			public Object generateCell(Table source, Object itemId, Object columnId) {
 				PaymentResponse paymentResponse = (PaymentResponse) itemId;
 				HorizontalLayout operationLayout = new HorizontalLayout();
 				ContractPayment contractPayment = contractPaymentService.findById(paymentResponse.getPaymentId());
@@ -218,7 +208,7 @@ public class PaymentSearch extends CustomComponent {
 				browseButton.addStyleName("link erp-txt-blue");
 				operationLayout.addComponents(browseButton);
 				browseButton.addClickListener(e -> {
-					
+
 					BrowsePaymentWindow browsePaymentWindow = context.getBean(BrowsePaymentWindow.class);
 					browsePaymentWindow.initData(contractPayment);
 					browsePaymentWindow.setWidth("1500");
@@ -227,20 +217,20 @@ public class PaymentSearch extends CustomComponent {
 				Button uploadBtn = new Button("Upload");
 				uploadBtn.addStyleName("link erp-txt-blue");
 				uploadBtn.setIcon(FontAwesome.UPLOAD);
-				uploadBtn.addClickListener((e)->{
+				uploadBtn.addClickListener((e) -> {
 					UploadAttachmentWindow window = context.getBean(UploadAttachmentWindow.class);
 					window.initData(contractPayment);
 					window.setWidth("1200px");
 					UI.getCurrent().addWindow(window);
 				});
-				
+
 				operationLayout.addComponent(uploadBtn);
 				if (paymentResponse.getStatusId() != null
 						&& (paymentResponse.getStatusId() == ItemConstants.ITEM_PAYMENT_DRAFT
 								|| paymentResponse.getStatusId() == ItemConstants.ITEM_PAYMENT_REJECT)) {
 					Button editButton = new Button(StringConstants.EDIT);
 					editButton.addClickListener(e -> {
-						
+
 						AddContractPaymentWindow addContractPaymentWindow = new AddContractPaymentWindow(context,
 								paymentView);
 						addContractPaymentWindow.initEditData(contractPayment);
@@ -427,7 +417,8 @@ public class PaymentSearch extends CustomComponent {
 		tableExport = context.getBean(TableExport.class);
 		tableExport.initData("Payment Report", table);
 
-		CustFileDownloader xlsxDownloader = new CustFileDownloader(new StreamResource(tableExport, "Payment_Report.xlsx"));
+		CustFileDownloader xlsxDownloader = new CustFileDownloader(
+				new StreamResource(tableExport, "Payment_Report.xlsx"));
 		xlsxDownloader.extend(export);
 
 		table.addValueChangeListener(e -> {
@@ -441,7 +432,8 @@ public class PaymentSearch extends CustomComponent {
 			tableExport.clear();
 			tableExport.initData("Payment Report", table);
 
-			CustFileDownloader downloader = new CustFileDownloader(new StreamResource(tableExport, "Payment_Report.xlsx"));
+			CustFileDownloader downloader = new CustFileDownloader(
+					new StreamResource(tableExport, "Payment_Report.xlsx"));
 			downloader.extend(exportBT);
 		});
 

@@ -29,25 +29,25 @@ import com.bpt.ui.component.ConfirmButton;
 import com.bpt.util.NotificationUtil;
 import com.constant.ItemEnum;
 import com.constant.StringConstants;
-import com.vaadin.data.Validator.InvalidValueException;
-import com.vaadin.data.util.BeanItemContainer;
-import com.vaadin.data.validator.RegexpValidator;
-import com.vaadin.data.validator.StringLengthValidator;
+import com.vaadin.v7.data.Validator.InvalidValueException;
+import com.vaadin.v7.data.util.BeanItemContainer;
+import com.vaadin.v7.data.validator.RegexpValidator;
+import com.vaadin.v7.data.validator.StringLengthValidator;
 import com.vaadin.server.VaadinSession;
 import com.vaadin.ui.Alignment;
 import com.vaadin.ui.Button;
-import com.vaadin.ui.ComboBox;
-import com.vaadin.ui.DateField;
+import com.vaadin.v7.ui.ComboBox;
+import com.vaadin.v7.ui.DateField;
 import com.vaadin.ui.GridLayout;
-import com.vaadin.ui.HorizontalLayout;
-import com.vaadin.ui.Label;
+import com.vaadin.v7.ui.HorizontalLayout;
+import com.vaadin.v7.ui.Label;
 import com.vaadin.ui.Panel;
-import com.vaadin.ui.Table;
-import com.vaadin.ui.TextField;
+import com.vaadin.v7.ui.Table;
+import com.vaadin.v7.ui.TextField;
 import com.vaadin.ui.UI;
-import com.vaadin.ui.VerticalLayout;
+import com.vaadin.v7.ui.VerticalLayout;
 import com.vaadin.ui.Window;
-import com.vaadin.ui.AbstractSelect.ItemCaptionMode;
+import com.vaadin.v7.ui.AbstractSelect.ItemCaptionMode;
 import com.vaadin.ui.Button.ClickEvent;
 
 @SuppressWarnings("serial")
@@ -275,7 +275,7 @@ public class AddNoticeDebetWindow extends Window {
 	public void deleteInvoice(Object rowId) {
 
 		// 得到移除行的顺序号
-		com.vaadin.data.Item item = infoTable.getItem(rowId);
+		com.vaadin.v7.data.Item item = infoTable.getItem(rowId);
 		// 取到表格中显示的发票Id
 		Label invoiceRef = (Label) (item.getItemProperty("invoiceRef").getValue());
 
@@ -291,7 +291,7 @@ public class AddNoticeDebetWindow extends Window {
 		BigDecimal totalAmount = new BigDecimal("0");
 		for (Iterator ids = infoTable.getItemIds().iterator(); ids.hasNext();) {
 			int iid = (Integer) ids.next();
-			com.vaadin.data.Item items = infoTable.getItem(iid);
+			com.vaadin.v7.data.Item items = infoTable.getItem(iid);
 			Label invoiceRefSelect = (Label) (items.getItemProperty("invoiceRef").getValue());
 
 			// 根据发票Id得到发票
@@ -318,7 +318,7 @@ public class AddNoticeDebetWindow extends Window {
 
 		for (Iterator ids = infoTable.getItemIds().iterator(); ids.hasNext();) {
 			int iid = (Integer) ids.next();
-			com.vaadin.data.Item item = infoTable.getItem(iid);
+			com.vaadin.v7.data.Item item = infoTable.getItem(iid);
 
 			Label counterParty = (Label) item.getItemProperty("counterParty").getValue();
 

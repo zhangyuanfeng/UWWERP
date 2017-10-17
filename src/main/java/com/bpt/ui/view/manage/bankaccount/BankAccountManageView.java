@@ -9,7 +9,7 @@ import com.bpt.ui.view.BaseView;
 import com.bpt.ui.view.manage.ManageView;
 import com.bpt.ui.view.manage.bankaccount.create.AddBankAccountWindow;
 import com.constant.StringConstants;
-import com.vaadin.data.util.BeanItemContainer;
+import com.vaadin.v7.data.util.BeanItemContainer;
 import com.vaadin.navigator.ViewChangeListener.ViewChangeEvent;
 import com.vaadin.server.FontAwesome;
 import com.vaadin.spring.annotation.SpringView;
@@ -17,12 +17,12 @@ import com.vaadin.spring.annotation.UIScope;
 import com.vaadin.ui.Button;
 import com.vaadin.ui.CssLayout;
 import com.vaadin.ui.CustomComponent;
-import com.vaadin.ui.HorizontalLayout;
-import com.vaadin.ui.Label;
-import com.vaadin.ui.Table;
+import com.vaadin.v7.ui.HorizontalLayout;
+import com.vaadin.v7.ui.Label;
+import com.vaadin.v7.ui.Table;
 import com.vaadin.ui.UI;
-import com.vaadin.ui.VerticalLayout;
-import com.vaadin.ui.Table.ColumnGenerator;
+import com.vaadin.v7.ui.VerticalLayout;
+import com.vaadin.v7.ui.Table.ColumnGenerator;
 
 @SuppressWarnings("serial")
 @UIScope
@@ -97,6 +97,7 @@ public class BankAccountManageView extends CustomComponent implements BaseView {
 		table.setColumnHeader("bank", StringConstants.Bank);
 		table.setColumnHeader("accountNo", StringConstants.Account_No);
 		table.setColumnHeader("swiftCode", StringConstants.SwiftCode);
+		table.setColumnHeader("accountCcyType", StringConstants.Currency);
 		table.setColumnHeader("accountType", StringConstants.Account_Type);
 		table.setColumnHeader("ufidaAccountCode", StringConstants.Ufida_Account_Code);
 		table.setColumnHeader("ufidaAccountName", StringConstants.Ufida_Account_Name);
@@ -156,12 +157,23 @@ public class BankAccountManageView extends CustomComponent implements BaseView {
 			}
 		});
 		// 账户类型
-		table.addGeneratedColumn("accountType", new ColumnGenerator() {
+		table.addGeneratedColumn("accountCcyType", new ColumnGenerator() {
 			@Override
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
 				BankAccount bankAccount = (BankAccount) itemId;
 				if (bankAccount.getAccountCcyType() != null) {
 					return new Label(bankAccount.getAccountCcyType().getName());
+				} else
+					return null;
+			}
+		});
+		// 账户类型
+		table.addGeneratedColumn("accountType", new ColumnGenerator() {
+			@Override
+			public Object generateCell(final Table source, final Object itemId, Object columnId) {
+				BankAccount bankAccount = (BankAccount) itemId;
+				if (bankAccount.getAccountType() != null) {
+					return new Label(bankAccount.getAccountType().getName());
 				} else
 					return null;
 			}
@@ -195,7 +207,8 @@ public class BankAccountManageView extends CustomComponent implements BaseView {
 				return horLayout;
 			}
 		});
-		table.setVisibleColumns("id", "company", "bank", "accountNo", "swiftCode", "accountType","ufidaAccountCode" ,"ufidaAccountName" ,"action");
+		table.setVisibleColumns("id", "company", "bank", "accountNo", "swiftCode", "accountCcyType", "accountType",
+				"ufidaAccountCode", "ufidaAccountName", "action");
 		container.addAll(bankAccountService.findAll());
 		return table;
 	}

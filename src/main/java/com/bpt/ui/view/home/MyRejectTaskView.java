@@ -59,19 +59,19 @@ import com.bpt.util.NumberUtils;
 import com.constant.ItemConstants;
 import com.constant.ItemEnum;
 import com.constant.StringConstants;
-import com.vaadin.data.util.BeanItemContainer;
-import com.vaadin.data.util.IndexedContainer;
+import com.vaadin.v7.data.util.BeanItemContainer;
+import com.vaadin.v7.data.util.IndexedContainer;
 import com.vaadin.navigator.ViewChangeListener.ViewChangeEvent;
 import com.vaadin.server.FontAwesome;
 import com.vaadin.server.VaadinSession;
 import com.vaadin.spring.annotation.UIScope;
 import com.vaadin.ui.Button;
 import com.vaadin.ui.CustomComponent;
-import com.vaadin.ui.CustomTable;
-import com.vaadin.ui.Label;
+import com.vaadin.v7.ui.Table;
+import com.vaadin.v7.ui.Label;
 import com.vaadin.ui.UI;
-import com.vaadin.ui.VerticalLayout;
-import com.vaadin.ui.CustomTable.ColumnGenerator;
+import com.vaadin.v7.ui.VerticalLayout;
+import com.vaadin.v7.ui.Table.ColumnGenerator;
 
 @SuppressWarnings("serial")
 @Component
@@ -663,7 +663,7 @@ public class MyRejectTaskView extends CustomComponent implements BaseView, LCFin
 
 		table.addGeneratedColumn("action", new ColumnGenerator() {
 			@Override
-			public Object generateCell(CustomTable source, Object itemId, Object columnId) {
+			public Object generateCell(Table source, Object itemId, Object columnId) {
 				TaskRespond taskRespond = (TaskRespond) itemId;
 				Button approve = new Button("View");
 				approve.addStyleName("link erp-txt-blue");

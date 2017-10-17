@@ -59,20 +59,20 @@ import com.bpt.util.NumberUtils;
 import com.constant.ItemConstants;
 import com.constant.ItemEnum;
 import com.constant.StringConstants;
-import com.vaadin.data.util.BeanItemContainer;
-import com.vaadin.data.util.IndexedContainer;
+import com.vaadin.v7.data.util.BeanItemContainer;
+import com.vaadin.v7.data.util.IndexedContainer;
 import com.vaadin.navigator.ViewChangeListener.ViewChangeEvent;
 import com.vaadin.server.FontAwesome;
 import com.vaadin.server.VaadinSession;
 import com.vaadin.spring.annotation.UIScope;
 import com.vaadin.ui.Button;
 import com.vaadin.ui.CustomComponent;
-import com.vaadin.ui.CustomTable;
-import com.vaadin.ui.CustomTable.ColumnGenerator;
-import com.vaadin.ui.HorizontalLayout;
-import com.vaadin.ui.Label;
+import com.vaadin.v7.ui.Table;
+import com.vaadin.v7.ui.Table.ColumnGenerator;
+import com.vaadin.v7.ui.HorizontalLayout;
+import com.vaadin.v7.ui.Label;
 import com.vaadin.ui.UI;
-import com.vaadin.ui.VerticalLayout;
+import com.vaadin.v7.ui.VerticalLayout;
 
 @SuppressWarnings("serial")
 @Component
@@ -239,7 +239,7 @@ public class PendingApproveView extends CustomComponent implements BaseView, LCF
 
 		table.addGeneratedColumn("action", new ColumnGenerator() {
 			@Override
-			public Object generateCell(CustomTable source, Object itemId, Object columnId) {
+			public Object generateCell(Table source, Object itemId, Object columnId) {
 				TaskRespond taskRespond = (TaskRespond) itemId;
 				Button Approve = new Button("Action");
 				if (taskRespond.isAction()) {
@@ -649,9 +649,12 @@ public class PendingApproveView extends CustomComponent implements BaseView, LCF
 				Set<String> resourceNameSet = new HashSet<String>();
 				BLTransfer blTransfer = bLTransferService.findById(NumberUtils.parseInt(costId));
 
-				// 编号为：合同编号+接收方
-				refNo = blTransfer.getContract().getContractId() + "/"
-						+ blTransfer.getContract().getCounterpartyId().getCompanyCode();
+				if (blTransfer.getContract() != null) {
+					// 编号为：合同编号+接收方
+					refNo = blTransfer.getContract().getContractId() + "/"
+							+ blTransfer.getContract().getCounterpartyId().getCompanyCode();
+				}
+				
 				List<BLTransferMapping> blTransferMapList = blTransferMappingService
 						.findByBLTransferMapping(blTransfer);
 				for (BLTransferMapping blTransferMap : blTransferMapList) {
@@ -660,6 +663,10 @@ public class PendingApproveView extends CustomComponent implements BaseView, LCF
 								.findByLadingbill(blTransferMap.getLadingBillId()).getContractResource()
 								.getCounterpartyResource();
 
+						if (refNo.equals("")) {
+							refNo = tmp.getContract().getCounterpartyId().getCompanyCode();
+						}
+						
 						if (!resourceNoSet.contains(tmp.getResourceRef())) {
 							resourceNo.append(resourceNoSet.size() > 0 ? "/" : "").append(tmp.getResourceRef());
 

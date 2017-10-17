@@ -4,6 +4,7 @@ import java.util.List;
 
 import javax.annotation.PostConstruct;
 
+import org.apache.commons.codec.binary.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 import org.tepi.filtertable.paged.PagedFilterControlConfig;
@@ -13,6 +14,7 @@ import com.bpt.entity.Contractresource;
 import com.bpt.entity.Item;
 import com.bpt.entity.Letterofcredit;
 import com.bpt.service.BLPoolService;
+import com.bpt.service.BillLadingService;
 import com.bpt.service.ContractService;
 import com.bpt.service.ContractresourceService;
 import com.bpt.service.ItemGroupService;
@@ -25,26 +27,28 @@ import com.bpt.ui.view.finance.blpool.BLPoolResponse;
 import com.bpt.ui.view.physical.PhysicalView;
 import com.bpt.ui.view.physical.Contract.ContractDetail;
 import com.bpt.ui.view.physical.Contract.LC.LCDecorator;
-import com.bpt.ui.view.physical.intention.IntentionDetail;
 import com.bpt.util.FormatUtil;
+import com.constant.ItemEnum;
 import com.constant.StringConstants;
-import com.vaadin.data.util.BeanItemContainer;
-import com.vaadin.data.util.IndexedContainer;
-import com.vaadin.event.ItemClickEvent;
-import com.vaadin.event.ItemClickEvent.ItemClickListener;
 import com.vaadin.navigator.ViewChangeListener.ViewChangeEvent;
 import com.vaadin.server.FontAwesome;
 import com.vaadin.spring.annotation.SpringView;
 import com.vaadin.spring.annotation.UIScope;
+import com.vaadin.ui.Button;
 import com.vaadin.ui.CssLayout;
-import com.vaadin.ui.CustomTable;
-import com.vaadin.ui.Label;
 import com.vaadin.ui.MenuBar;
-import com.vaadin.ui.UI;
-import com.vaadin.ui.VerticalLayout;
-import com.vaadin.ui.CustomTable.ColumnGenerator;
 import com.vaadin.ui.MenuBar.Command;
 import com.vaadin.ui.MenuBar.MenuItem;
+import com.vaadin.ui.UI;
+import com.vaadin.v7.data.util.BeanItemContainer;
+import com.vaadin.v7.data.util.IndexedContainer;
+import com.vaadin.v7.event.ItemClickEvent;
+import com.vaadin.v7.event.ItemClickEvent.ItemClickListener;
+import com.vaadin.v7.ui.HorizontalLayout;
+import com.vaadin.v7.ui.Label;
+import com.vaadin.v7.ui.Table;
+import com.vaadin.v7.ui.Table.ColumnGenerator;
+import com.vaadin.v7.ui.VerticalLayout;
 
 @SuppressWarnings("serial")
 @UIScope
@@ -65,6 +69,8 @@ public class ContractBLPoolView extends ExtendedBaseView implements ContractBLPo
 	private BLPoolService bLPoolService;
 	@Autowired
 	private ContractService contractService;
+	@Autowired
+	private BillLadingService billLadingService;
 	@Autowired
 	private ContractresourceService contractresourceService;
 	@Autowired
@@ -121,18 +127,46 @@ public class ContractBLPoolView extends ExtendedBaseView implements ContractBLPo
 		table.setColumnHeader("loadingPort", StringConstants.LOADING_PORT);
 		table.setColumnHeader("issueBank", StringConstants.Issuing_Bank);
 		table.setColumnHeader("createDate", StringConstants.Creat_Date);
+		table.setColumnHeader("counterparty", StringConstants.COUNTERPARTY);
+		table.setColumnHeader("action", StringConstants.ACTION);
 	
 		table.addGeneratedColumn("weight", new ColumnGenerator() {
 			@Override
-			public Object generateCell(CustomTable source, Object itemId, Object columnId) {
+			public Object generateCell(Table source, Object itemId, Object columnId) {
 				BLPoolResponse bLPoolResponse = (BLPoolResponse) itemId;
 				return new Label(FormatUtil.formatBigDecimal(bLPoolResponse.getWeight()));
+			}
+		});
+		
+		table.addGeneratedColumn("action", new ColumnGenerator() {
+			@Override
+			public Object generateCell(Table source, Object itemId, Object columnId) {
+				BLPoolResponse bLPoolResponse = (BLPoolResponse) itemId;
+				
+				int status = ItemEnum.getInstance().BL_USABLE.getId();
+				
+				HorizontalLayout operationLayout = new HorizontalLayout();
+				
+				/** 编辑cost */
+				if (StringUtils.equals(bLPoolResponse.getStatus(), ItemEnum.getInstance().BL_USABLE.getName())) {
+					Button editButton = new Button(StringConstants.Apply);
+					operationLayout.addComponent(editButton);
+					editButton.addStyleName("link erp-txt-blue");
+					editButton.addClickListener(e -> {
+						ApplyBLTransferWindow window = context.getBean(ApplyBLTransferWindow.class);
+						window.initData(billLadingService.findById(bLPoolResponse.getbLId()));
+						window.setWidth("1200");
+						UI.getCurrent().addWindow(window);
+					});
+				}
+				
+				return operationLayout;
 			}
 		});
 
 		table.addGeneratedColumn("issueBank", new ColumnGenerator() {
 			@Override
-			public Object generateCell(CustomTable source, Object itemId, Object columnId) {
+			public Object generateCell(Table source, Object itemId, Object columnId) {
 				BLPoolResponse bLPoolResponse = (BLPoolResponse) itemId;
 				Contractresource resource = contractresourceService.findByResourceRef(bLPoolResponse.getResourceRef());
 				if(resource!=null){
@@ -148,11 +182,10 @@ public class ContractBLPoolView extends ExtendedBaseView implements ContractBLPo
 		});
 		
 		table.addItemClickListener(new ItemClickListener() {
-
 			@Override
 			public void itemClick(ItemClickEvent event) {
 				if (event.isDoubleClick()) {
-					com.vaadin.data.Item item = event.getItem();
+					com.vaadin.v7.data.Item item = event.getItem();
 					String contractId = (String) item.getItemProperty("contractRef").getValue();
 					Contract contract = contractService.findByContractId(contractId);
 					UI.getCurrent().getNavigator().navigateTo(ContractDetail.CONTRACT_DETAIL);
@@ -163,9 +196,9 @@ public class ContractBLPoolView extends ExtendedBaseView implements ContractBLPo
 
 			}
 		});
-		
+
 		table.setVisibleColumns("bLRef", "status", "contractRef", "resourceRef", "commodity", "vessel", "issueDate",
-				"weight", "loadingPort", "dischargePort","issueBank","createDate");
+				"weight", "loadingPort", "dischargePort","issueBank","createDate", "counterparty", "action");
 
 		return table;
 	}

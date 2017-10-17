@@ -17,18 +17,18 @@ import com.bpt.util.ERPPanel;
 import com.bpt.util.NotificationUtil;
 import com.constant.ItemEnum;
 import com.constant.StringConstants;
-import com.vaadin.data.util.BeanItemContainer;
+import com.vaadin.v7.data.util.BeanItemContainer;
 import com.vaadin.server.VaadinSession;
 import com.vaadin.spring.annotation.UIScope;
 import com.vaadin.ui.Button;
 import com.vaadin.ui.CustomComponent;
-import com.vaadin.ui.HorizontalLayout;
-import com.vaadin.ui.Label;
-import com.vaadin.ui.Table;
-import com.vaadin.ui.Table.ColumnGenerator;
-import com.vaadin.ui.TextField;
+import com.vaadin.v7.ui.HorizontalLayout;
+import com.vaadin.v7.ui.Label;
+import com.vaadin.v7.ui.Table;
+import com.vaadin.v7.ui.Table.ColumnGenerator;
+import com.vaadin.v7.ui.TextField;
 import com.vaadin.ui.UI;
-import com.vaadin.ui.VerticalLayout;
+import com.vaadin.v7.ui.VerticalLayout;
 
 @SuppressWarnings("serial")
 @Component
@@ -211,8 +211,6 @@ public class BLTransferView extends CustomComponent {
 					bLTransfer.setDhlNo(dhlNoTextField.getValue());
 					NotificationUtil.success("Status has changed.");
 				});
-				dhlNoTextField.setEnabled(
-						bLTransfer.getStatus().equals(ItemEnum.getInstance().BL_TRANSFER_STATUS_APPROVED.getItem()));
 
 				return dhlNoTextField;
 			}
@@ -245,27 +243,27 @@ public class BLTransferView extends CustomComponent {
 					UI.getCurrent().addWindow(window);
 				});
 
-				ConfirmButton sendBtn = new ConfirmButton("Send");
-				operationLayout.addComponent(sendBtn);
-				sendBtn.setInfo("Do you want to change the status of this transfer to the Send?");
-				sendBtn.setStyleName("link");
-				sendBtn.setVisible(
-						bLTransfer.getStatus().equals(ItemEnum.getInstance().BL_TRANSFER_STATUS_APPROVED.getItem()));
-				sendBtn.addClickListener(e -> {
-					bLTransfer.setStatus(ItemEnum.getInstance().BL_TRANSFER_STATUS_SEND.getItem());
-					bLTransferService.save(bLTransfer);
-					table.refreshRowCache();
-				});
+//				ConfirmButton sendBtn = new ConfirmButton("Send");
+//				operationLayout.addComponent(sendBtn);
+//				sendBtn.setInfo("Do you want to change the status of this transfer to the Send?");
+//				sendBtn.setStyleName("link");
+//				sendBtn.setVisible(
+//						bLTransfer.getStatus().equals(ItemEnum.getInstance().BL_TRANSFER_STATUS_APPROVED.getItem()));
+//				sendBtn.addClickListener(e -> {
+//					bLTransfer.setStatus(ItemEnum.getInstance().BL_TRANSFER_STATUS_SEND.getItem());
+//					bLTransferService.save(bLTransfer);
+//					table.refreshRowCache();
+//				});
 
-				ConfirmButton costomerRecivedBtn = new ConfirmButton("Costomer Recived");
+				ConfirmButton costomerRecivedBtn = new ConfirmButton("Update");
 				operationLayout.addComponent(costomerRecivedBtn);
 				costomerRecivedBtn
-						.setInfo("Do you want to change the status of this transfer to the Costomer Recived?");
+						.setInfo("Do you want to update the DHL No of this transfer?");
 				costomerRecivedBtn.setStyleName("link");
 				costomerRecivedBtn.setVisible(
-						bLTransfer.getStatus().equals(ItemEnum.getInstance().BL_TRANSFER_STATUS_SEND.getItem()));
+						bLTransfer.getStatus().equals(ItemEnum.getInstance().BL_TRANSFER_STATUS_APPROVED.getItem()));
 				costomerRecivedBtn.addClickListener(e -> {
-					bLTransfer.setStatus(ItemEnum.getInstance().BL_TRANSFER_STATUS_COSTOMER_RECIVED.getItem());
+					//bLTransfer.setStatus(ItemEnum.getInstance().BL_TRANSFER_STATUS_COSTOMER_RECIVED.getItem());
 					bLTransferService.save(bLTransfer);
 					table.refreshRowCache();
 				});

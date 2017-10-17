@@ -9,6 +9,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 import org.springframework.stereotype.Component;
 
+import com.bpt.configuration.ApplicationConfiguration;
 import com.bpt.entity.CommodityTypicalValue;
 import com.bpt.entity.ContractEventFile;
 import com.bpt.entity.ContractShipmentEvent;
@@ -46,6 +47,8 @@ public class EmailDataSourceHelper {
 	private EmailLogService emailLogService;
 	@Autowired
 	private FtpService ftpService;
+	@Autowired
+	private ApplicationConfiguration applicationConfiguration;
 
 	private SimpleDateFormat dateFormat = new SimpleDateFormat("yyyy-MM-dd");
 
@@ -285,7 +288,7 @@ public class EmailDataSourceHelper {
 					// 优先取Laycan
 					vesselDate.append("Laycan ");
 					vesselDate.append(dateFormat.format(resource.getLaycanStartDate()) + "	to	"
-							+ dateFormat.format(resource.getLaycanStartDate()));
+							+ dateFormat.format(resource.getLaycanEndDate()));
 				} else if (resource.getLatestShipmentDate() != null) {
 					// 最晚装期
 					vesselDate.append("Latest Shipment ");
@@ -718,7 +721,7 @@ public class EmailDataSourceHelper {
 			public String getSubjetct() {
 				StringBuffer buffer = new StringBuffer();
 				// 公司
-				buffer.append("PSU");
+				buffer.append(applicationConfiguration.getDefaultIntLE().getCompanyCode());
 				// 船名
 				buffer.append(" ");
 				buffer.append(vessel);

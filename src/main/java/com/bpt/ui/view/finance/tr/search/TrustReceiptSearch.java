@@ -27,19 +27,19 @@ import com.bpt.util.NotificationUtil;
 import com.bpt.util.StringUtils;
 import com.constant.ItemConstants;
 import com.constant.StringConstants;
-import com.vaadin.data.util.BeanItemContainer;
-import com.vaadin.data.util.IndexedContainer;
+import com.vaadin.v7.data.util.BeanItemContainer;
+import com.vaadin.v7.data.util.IndexedContainer;
 import com.vaadin.ui.Button;
 import com.vaadin.ui.CustomComponent;
-import com.vaadin.ui.CustomTable;
-import com.vaadin.ui.VerticalLayout;
+import com.vaadin.v7.ui.Table;
+import com.vaadin.v7.ui.VerticalLayout;
 import com.vaadin.ui.Window;
-import com.vaadin.ui.CustomTable.ColumnGenerator;
+import com.vaadin.v7.ui.Table.ColumnGenerator;
 import com.vaadin.ui.Window.CloseEvent;
 import com.vaadin.ui.Window.CloseListener;
-import com.vaadin.ui.DateField;
-import com.vaadin.ui.HorizontalLayout;
-import com.vaadin.ui.TextField;
+import com.vaadin.v7.ui.DateField;
+import com.vaadin.v7.ui.HorizontalLayout;
+import com.vaadin.v7.ui.TextField;
 import com.vaadin.ui.UI;
 
 @SuppressWarnings("serial")
@@ -150,7 +150,7 @@ public class TrustReceiptSearch extends CustomComponent {
 		table.addGeneratedColumn("settledAmt", new ColumnGenerator() {
 
 			@Override
-			public Object generateCell(CustomTable source, Object itemId, Object columnId) {
+			public Object generateCell(Table source, Object itemId, Object columnId) {
 				TrustReceiptResponse trustReceipt = (TrustReceiptResponse) itemId;
 				return trustReceipt.getSettledAmt() == null ? 0D : trustReceipt.getSettledAmt();
 
@@ -160,7 +160,7 @@ public class TrustReceiptSearch extends CustomComponent {
 		table.addGeneratedColumn("remainingAmt", new ColumnGenerator() {
 
 			@Override
-			public Object generateCell(CustomTable source, Object itemId, Object columnId) {
+			public Object generateCell(Table source, Object itemId, Object columnId) {
 				TrustReceiptResponse trustReceipt = (TrustReceiptResponse) itemId;
 				BigDecimal settled = new BigDecimal("0");
 				if (trustReceipt.getSettledAmt() != null) {
@@ -180,7 +180,7 @@ public class TrustReceiptSearch extends CustomComponent {
 		table.addGeneratedColumn("expireDate", new ColumnGenerator() {
 
 			@Override
-			public Object generateCell(CustomTable source, Object itemId, Object columnId) {
+			public Object generateCell(Table source, Object itemId, Object columnId) {
 				TrustReceiptResponse trustReceipt = (TrustReceiptResponse) itemId;
 				DateField expireDateField = new DateField();
 				expireDateField.setDateFormat("yyyy-MM-dd");
@@ -209,7 +209,7 @@ public class TrustReceiptSearch extends CustomComponent {
 		table.addGeneratedColumn("settlingAmt", new ColumnGenerator() {
 
 			@Override
-			public Object generateCell(CustomTable source, Object itemId, Object columnId) {
+			public Object generateCell(Table source, Object itemId, Object columnId) {
 				DecimalFormat df = new DecimalFormat("#0.00");
 				TrustReceiptResponse trustReceipt = (TrustReceiptResponse) itemId;
 				BigDecimal initAmt = trustReceipt.getSettlingAmt();
@@ -231,7 +231,7 @@ public class TrustReceiptSearch extends CustomComponent {
 		table.addGeneratedColumn("action", new ColumnGenerator() {
 
 			@Override
-			public Object generateCell(CustomTable source, Object itemId, Object columnId) {
+			public Object generateCell(Table source, Object itemId, Object columnId) {
 				TrustReceiptResponse trustReceipt = (TrustReceiptResponse) itemId;
 
 				HorizontalLayout horLayout = new HorizontalLayout();

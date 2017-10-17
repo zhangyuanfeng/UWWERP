@@ -30,7 +30,7 @@ import org.tepi.filtertable.paged.PagedFilterTable;
 import com.bpt.ui.component.ErpPagedFilterTable;
 import com.bpt.util.ObjectUtils;
 import com.bpt.util.StringUtils;
-import com.vaadin.data.util.IndexedContainer;
+import com.vaadin.v7.data.util.IndexedContainer;
 import com.vaadin.server.StreamResource.StreamSource;
 
 @SuppressWarnings("serial")
@@ -126,7 +126,7 @@ public class TablesExport implements StreamSource {
 				for (Iterator<?> i = pagedFilterTable.getItemIds().iterator(); i.hasNext();) {
 					//int iid = (Integer) i.next();
 					Object iid = i.next();
-					com.vaadin.data.Item item = pagedFilterTable.getItem(iid);
+					com.vaadin.v7.data.Item item = pagedFilterTable.getItem(iid);
 					Row row = sheet.createRow(r);
 					col = 0;
 					for(Object property:titlesProperty){

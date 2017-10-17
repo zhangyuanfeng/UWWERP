@@ -35,7 +35,7 @@ import com.bpt.util.StringUtils;
 import com.bpt.util.downloader.StreamSourceAsWordTemplate;
 import com.constant.ItemEnum;
 import com.constant.StringConstants;
-import com.vaadin.data.util.BeanItemContainer;
+import com.vaadin.v7.data.util.BeanItemContainer;
 import com.vaadin.server.FileDownloader;
 import com.vaadin.server.FontAwesome;
 import com.vaadin.server.StreamResource;
@@ -43,11 +43,11 @@ import com.vaadin.server.StreamResource.StreamSource;
 import com.vaadin.ui.Alignment;
 import com.vaadin.ui.Button;
 import com.vaadin.ui.GridLayout;
-import com.vaadin.ui.Label;
+import com.vaadin.v7.ui.Label;
 import com.vaadin.ui.Panel;
-import com.vaadin.ui.Table;
-import com.vaadin.ui.Table.ColumnGenerator;
-import com.vaadin.ui.VerticalLayout;
+import com.vaadin.v7.ui.Table;
+import com.vaadin.v7.ui.Table.ColumnGenerator;
+import com.vaadin.v7.ui.VerticalLayout;
 import com.vaadin.ui.Window;
 
 @SuppressWarnings("serial")
@@ -69,10 +69,6 @@ public class BrowseBLTransferWindow extends Window {
 
 	private Label transferRefValue;
 	private Label contractRefValue;
-	private Label paymentMethodValue;
-	private Label paymentStageValue;
-	private Label importLCValue;
-	private Label exportLCValue;
 	private Label operationUserValue;
 	private Label finaceUserValue;
 	private Label statusValue;
@@ -90,16 +86,6 @@ public class BrowseBLTransferWindow extends Window {
 
 	public void initData(BLTransfer bLTransfer) {
 		transferRefValue.setValue(bLTransfer.getTransferRef());
-		paymentMethodValue.setValue(bLTransfer.getPaymentMethod().getName());
-		contractRefValue.setValue(bLTransfer.getContract().getContractId());
-		if (bLTransfer.getPaymentStage() != null)
-			paymentStageValue.setValue(bLTransfer.getPaymentStage().getName());
-
-		if (bLTransfer.getImportLetterofcredit() != null)
-			importLCValue.setValue(bLTransfer.getImportLetterofcredit().getLcReference());
-
-		if (bLTransfer.getExportLetterofcredit() != null)
-			exportLCValue.setValue(bLTransfer.getExportLetterofcredit().getLcReference());
 
 		if (bLTransfer.getOperationUser() != null) {
 			User user = bLTransfer.getOperationUser();
@@ -224,113 +210,77 @@ public class BrowseBLTransferWindow extends Window {
 		contractRefValue.addStyleName("erp-form-control");
 		gridLayout.addComponent(contractRefValue, 3, 0);
 
-		// 付款方法
-		Label paymentMethodLabel = new Label(StringConstants.PAYMEHT_METHOD);
-		paymentMethodLabel.addStyleName("erp-control-label");
-		gridLayout.addComponent(paymentMethodLabel, 0, 1);
-
-		paymentMethodValue = new Label();
-		paymentMethodValue.addStyleName("erp-form-control");
-		gridLayout.addComponent(paymentMethodValue, 1, 1);
-
-		// 付款阶段
-		Label paymentStageLabel = new Label(StringConstants.PAYMEHT_STAGE);
-		paymentStageLabel.addStyleName("erp-control-label");
-		gridLayout.addComponent(paymentStageLabel, 2, 1);
-
-		paymentStageValue = new Label();
-		paymentStageValue.addStyleName("erp-form-control");
-		gridLayout.addComponent(paymentStageValue, 3, 1);
-
-		// 进口LC
-		Label importLCLabel = new Label(StringConstants.IMPORT_LC_NO);
-		importLCLabel.addStyleName("erp-control-label");
-		gridLayout.addComponent(importLCLabel, 0, 2);
-
-		importLCValue = new Label();
-		importLCValue.addStyleName("erp-form-control");
-		gridLayout.addComponent(importLCValue, 1, 2);
-
-		// 出口LC
-		Label exportLCLabel = new Label(StringConstants.EXPORT_LC_NO);
-		exportLCLabel.addStyleName("erp-control-label");
-		gridLayout.addComponent(exportLCLabel, 2, 2);
-
-		exportLCValue = new Label();
-		exportLCValue.addStyleName("erp-form-control");
-		gridLayout.addComponent(exportLCValue, 3, 2);
-
 		// 操作人员
 		Label operationUserLabel = new Label(StringConstants.OPERATION_USER);
 		operationUserLabel.addStyleName("erp-control-label");
-		gridLayout.addComponent(operationUserLabel, 0, 3);
+		gridLayout.addComponent(operationUserLabel, 0, 1);
 
 		operationUserValue = new Label();
 		operationUserValue.addStyleName("erp-form-control");
-		gridLayout.addComponent(operationUserValue, 1, 3);
+		gridLayout.addComponent(operationUserValue, 1, 1);
 
 		// 操作人员
 		Label finaceUserLabel = new Label(StringConstants.FINACE_USER);
 		finaceUserLabel.addStyleName("erp-control-label");
-		gridLayout.addComponent(finaceUserLabel, 2, 3);
+		gridLayout.addComponent(finaceUserLabel, 2, 1);
 
 		finaceUserValue = new Label();
 		finaceUserValue.addStyleName("erp-form-control");
-		gridLayout.addComponent(finaceUserValue, 3, 3);
+		gridLayout.addComponent(finaceUserValue, 3, 1);
 
 		// 状态
 		Label statusLabel = new Label(StringConstants.STATUS);
 		statusLabel.addStyleName("erp-control-label");
-		gridLayout.addComponent(statusLabel, 0, 4);
+		gridLayout.addComponent(statusLabel, 0, 2);
 
 		statusValue = new Label();
 		statusValue.addStyleName("erp-form-control");
-		gridLayout.addComponent(statusValue, 1, 4);
+		gridLayout.addComponent(statusValue, 1, 2);
 
 		// 发送日期
 		Label sendDateLabel = new Label(StringConstants.SEND_DATE);
 		sendDateLabel.addStyleName("erp-control-label");
-		gridLayout.addComponent(sendDateLabel, 2, 4);
+		gridLayout.addComponent(sendDateLabel, 2, 2);
 
 		sendDateValue = new Label();
 		sendDateValue.addStyleName("erp-form-control");
-		gridLayout.addComponent(sendDateValue, 3, 4);
+		gridLayout.addComponent(sendDateValue, 3, 2);
 
 		// 类型
 		Label transferTypeLabel = new Label(StringConstants.TRANSFER_TYPE);
 		transferTypeLabel.addStyleName("erp-control-label");
-		gridLayout.addComponent(transferTypeLabel, 0, 5);
+		gridLayout.addComponent(transferTypeLabel, 0, 3);
 
 		transferTypeValue = new Label();
 		transferTypeValue.addStyleName("erp-form-control");
-		gridLayout.addComponent(transferTypeValue, 1, 5);
+		gridLayout.addComponent(transferTypeValue, 1, 3);
 
 		// dhl_no
 		Label dhlNoLabel = new Label(StringConstants.DHL_NO);
 		dhlNoLabel.addStyleName("erp-control-label");
-		gridLayout.addComponent(dhlNoLabel, 2, 5);
+		gridLayout.addComponent(dhlNoLabel, 2, 3);
 
 		dhlNoValue = new Label();
 		dhlNoValue.addStyleName("erp-form-control");
-		gridLayout.addComponent(dhlNoValue, 3, 5);
+		gridLayout.addComponent(dhlNoValue, 3, 3);
 
 		// counterparty
 		Label counterPartyLabel = new Label(StringConstants.COUNTER_PARTY);
 		counterPartyLabel.addStyleName("erp-control-label");
-		gridLayout.addComponent(counterPartyLabel, 0, 6);
+		gridLayout.addComponent(counterPartyLabel, 0, 4);
 
 		counterPartyValue = new Label();
 		counterPartyValue.addStyleName("erp-form-control");
-		gridLayout.addComponent(counterPartyValue, 1, 6, 3, 6);
+		gridLayout.addComponent(counterPartyValue, 1, 4, 3, 4);
 
 		// notes
 		Label notesLabel = new Label(StringConstants.Notes);
 		notesLabel.addStyleName("erp-control-label");
-		gridLayout.addComponent(notesLabel, 0, 7);
+		gridLayout.addComponent(notesLabel, 0, 4);
 
 		notesValue = new Label();
 		notesValue.addStyleName("erp-form-control");
-		gridLayout.addComponent(notesValue, 1, 7, 3, 7);
+		gridLayout.addComponent(notesValue, 1, 4, 3, 4);
 
 		return gridLayout;
 	}

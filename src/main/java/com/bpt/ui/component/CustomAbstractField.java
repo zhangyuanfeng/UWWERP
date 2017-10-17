@@ -1,7 +1,7 @@
 package com.bpt.ui.component;
 
 import com.vaadin.ui.CustomComponent;
-import com.vaadin.ui.Label;
+import com.vaadin.v7.ui.Label;
 
 @SuppressWarnings("serial")
 public abstract class CustomAbstractField extends CustomComponent{

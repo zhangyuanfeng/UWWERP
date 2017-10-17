@@ -10,6 +10,7 @@ import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import com.bpt.entity.Commodity;
+import com.bpt.entity.Company;
 import com.bpt.entity.Contract;
 import com.bpt.entity.ContractStatus;
 import com.bpt.entity.Contractresource;
@@ -29,6 +30,8 @@ public interface ContractresourceRepository extends CrudRepository<Contractresou
 	public Contractresource findByResourceRef(String resourceRef);
 
 	public List<Contractresource> findByContract(Contract contract);
+	
+	public List<Contractresource> findByContractCounterpartyId(Company counterpartyId);
 
 	public List<Contractresource> findByCommodity(Commodity commodity);
 

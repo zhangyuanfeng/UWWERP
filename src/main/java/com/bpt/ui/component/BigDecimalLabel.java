@@ -21,7 +21,7 @@ import java.text.DecimalFormat;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-import com.vaadin.ui.Label;
+import com.vaadin.v7.ui.Label;
 
 @SuppressWarnings("serial")
 public class BigDecimalLabel extends Label {

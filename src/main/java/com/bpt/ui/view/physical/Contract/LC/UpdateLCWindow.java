@@ -60,20 +60,20 @@ import com.vaadin.ui.Button;
 import com.vaadin.ui.GridLayout;
 import com.vaadin.ui.UI;
 import com.vaadin.ui.Window;
-import com.vaadin.data.Validator.InvalidValueException;
-import com.vaadin.data.util.BeanItemContainer;
-import com.vaadin.data.validator.RegexpValidator;
-import com.vaadin.data.validator.StringLengthValidator;
-import com.vaadin.ui.AbstractSelect.ItemCaptionMode;
-import com.vaadin.ui.ComboBox;
-import com.vaadin.ui.DateField;
-import com.vaadin.ui.HorizontalLayout;
-import com.vaadin.ui.Label;
-import com.vaadin.ui.OptionGroup;
-import com.vaadin.ui.Table;
-import com.vaadin.ui.Table.ColumnGenerator;
-import com.vaadin.ui.TextField;
-import com.vaadin.ui.VerticalLayout;
+import com.vaadin.v7.data.Validator.InvalidValueException;
+import com.vaadin.v7.data.util.BeanItemContainer;
+import com.vaadin.v7.data.validator.RegexpValidator;
+import com.vaadin.v7.data.validator.StringLengthValidator;
+import com.vaadin.v7.ui.AbstractSelect.ItemCaptionMode;
+import com.vaadin.v7.ui.ComboBox;
+import com.vaadin.v7.ui.DateField;
+import com.vaadin.v7.ui.HorizontalLayout;
+import com.vaadin.v7.ui.Label;
+import com.vaadin.v7.ui.OptionGroup;
+import com.vaadin.v7.ui.Table;
+import com.vaadin.v7.ui.Table.ColumnGenerator;
+import com.vaadin.v7.ui.TextField;
+import com.vaadin.v7.ui.VerticalLayout;
 
 @SuppressWarnings("serial")
 public class UpdateLCWindow extends Window implements AddLC {
@@ -118,7 +118,7 @@ public class UpdateLCWindow extends Window implements AddLC {
 	private ComboBox availableByBankValue;
 
 	private ApplicationContext context;
-	/* 鏂囦欢涓婁紶 */
+	/* 文件上传 */
 	private BeanItemContainer<ContractEventFile> contractEventFileContainer;
 //	private Upload upload;
 //	private FtpFileReceiver receiver;
@@ -216,7 +216,7 @@ public class UpdateLCWindow extends Window implements AddLC {
 		// mainLayout.setMargin(true);
 		setContent(mainLayout);
 
-		// 琛ㄥ崟甯冨眬
+		// 表单布局
 		GridLayout gridLayout = new GridLayout(6, 5);
 		gridLayout.addStyleName("erp-form");
 		mainLayout.addComponents(gridLayout);
@@ -268,7 +268,7 @@ public class UpdateLCWindow extends Window implements AddLC {
 		ApplicationRuleValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
 		ApplicationRuleValue.setItemCaptionPropertyId("name");
 		ApplicationRuleValue.setValue(itemService.findById(ItemConstants.ITEM_UCP));
-		// 缁撶畻娆℃暟
+		// 结算次数
 		Label settlementTimes = new Label(StringConstants.Settlement_Times);
 		settlementTimes.addStyleName("erp-form-label");
 		SettlementTimesValue = new ComboBox();
@@ -831,13 +831,13 @@ public class UpdateLCWindow extends Window implements AddLC {
 		HorizontalLayout financeLayout = new HorizontalLayout();
 		mainLayout.addComponents(financeLayout);
 
-		// æ–°å¢žLCæ—¶ï¼Œfinanceä¸‹æ–¹çš„å†…å®¹ä¸å…è®¸ä¿®æ”¹ï¼ŒBE-659
+		// 新增LC时，finance下方的内容不允许修改，BE-659
 		Label financeLabel = new Label(StringConstants.Finance);
 		financeLayout.addComponent(financeLabel);
 		financeLayout.setExpandRatio(financeLabel, 1.0f);
 		financeLayout.setComponentAlignment(financeLabel, Alignment.MIDDLE_LEFT);
 
-		// è¡¨å•å¸ƒå±€
+		// 表单布局
 		GridLayout financeGrid = new GridLayout(6, 3);
 		financeGrid.addStyleName("erp-form");
 		mainLayout.addComponents(financeGrid);
@@ -926,11 +926,11 @@ public class UpdateLCWindow extends Window implements AddLC {
 		financeGrid.addComponent(LCDate, 4, 1);
 		financeGrid.addComponent(LCDateValue, 5, 1);
 
-		// é™„ä»¶è¡¨æ ¼å¸ƒå±€
+		// 附件表格布局
 		VerticalLayout tableLayout = buildFile();
 		mainLayout.addComponents(tableLayout);
 
-		// æäº¤
+		// 提交
 		HorizontalLayout ActionLayout = new HorizontalLayout();
 		ActionLayout.addStyleName("erp-mb-15");
 		mainLayout.addComponent(ActionLayout);
@@ -959,7 +959,7 @@ public class UpdateLCWindow extends Window implements AddLC {
 				companyList.remove(intLe);
 
 				if (StringUtils.equals((String) ImportedValue.getValue(), "Import")) {
-					// è¿›å£é»˜è®¤PSU/å‡ºå£é»˜è®¤å‡ºå£åˆåŒæ–¹ï¼Œè®¾ä¸‹æ‹‰èœå•å¯é€‰å‡ºå£åˆåŒç›¸å…³å¼€è¯å…¬å¸
+					// 进口默认PSU/出口默认出口合同方，设下拉菜单可选出口合同相关开证公司
 					ApplicantValueContainer.removeAllItems();
 					ApplicantValueContainer.addItem(intLe);
 					for(String x : appConfig.getEquivalentIntLe()){
@@ -975,7 +975,7 @@ public class UpdateLCWindow extends Window implements AddLC {
 						BeneficiaryValue.setValue(contract.getCounterpartyId());
 					}
 
-					// è¿›å£ä¸å¡«ï¼Œå‡ºå£é»˜è®¤ä¸ºadvising bankï¼Œå…è®¸ä¿®æ”¹
+					// 进口不填，出口默认为advising bank，允许修改
 					NegotiatingBankValue.setValue(null);
 					NegotiatingBankValue.setEnabled(false);
 
@@ -984,7 +984,7 @@ public class UpdateLCWindow extends Window implements AddLC {
 					IssuingBankValue.setEnabled(false);
 					LCDateValue.setEnabled(false);
 				} else if (StringUtils.equals((String) ImportedValue.getValue(), "Export")) {
-					// è¿›å£é»˜è®¤è¿›å£åˆåŒæ–¹ï¼Œè®¾ä¸‹æ‹‰èœå•å¯é€‰å‡ºå£åˆåŒç›¸å…³å¼€è¯å…¬å¸/å‡ºå£é»˜è®¤PSU
+					// 进口默认进口合同方，设下拉菜单可选出口合同相关开证公司/出口默认PSU
 					ApplicantValueContainer.removeAllItems();
 					ApplicantValueContainer.addAll(companyList);
 
@@ -995,7 +995,7 @@ public class UpdateLCWindow extends Window implements AddLC {
 					BeneficiaryValueContainer.addItem(intLe);
 					BeneficiaryValue.setValue(intLe);
 
-					// è¿›å£ä¸å¡«ï¼Œå‡ºå£é»˜è®¤ä¸ºadvising bankï¼Œå…è®¸ä¿®æ”¹
+					// 进口不填，出口默认为advising bank，允许修改
 					NegotiatingBankValue.setEnabled(true);
 
 					LCReferenceValue.setEnabled(true);
@@ -1029,10 +1029,10 @@ public class UpdateLCWindow extends Window implements AddLC {
 			}
 		});
 		
-		// ä¿å­˜
+		// 保存
 		submit.addClickListener(e -> {
 			submit.setEnabled(false);
-			// åˆ¤æ–­å¿…è¾“é¡¹
+			// 判断必输项
 			if (!judgment()) {
 				submit.setEnabled(true);
 				return;
@@ -1141,7 +1141,7 @@ public class UpdateLCWindow extends Window implements AddLC {
 		ContractShipmentEvent contractShipmentEvent = 
 				contractShipmentEventService.findByContractAndEventName(contract, "Contract Create");
 
-		// ä¸Šä¼ çš„æ–‡ä»¶è®¾ç½®event_link_idçš„å€¼
+		// 上传的文件设置event_link_id的值
 		for (ContractEventFile contractEventFile : contractEventFileList) {
 			contractEventFile.setContractShipmentEvent(contractShipmentEvent);
 			contractEventFile.setEventLinkId(lc.getId());
@@ -1277,7 +1277,7 @@ public class UpdateLCWindow extends Window implements AddLC {
 
 		table.setPageLength(table.getItemIds().size());
 		BigDecimal totalAmount = new BigDecimal("0");
-		// åˆ›å»ºCalendarå¯¹è±¡
+		// 创建Calendar对象
 		Calendar calendar = Calendar.getInstance();
 		Date first = null;
 		if (!ObjectUtils.isEmpty(LcResourceMappingList)) {
@@ -1298,7 +1298,7 @@ public class UpdateLCWindow extends Window implements AddLC {
 
 				if (first != null && lcresource.getResource() != null
 						&& lcresource.getResource().getLatestShipmentDate() != null)
-					// å°†æœ€æ—©çš„æ—¥æœŸèµ‹å€¼ç»™LatestShipmentDateValue
+					// 将最早的日期赋值给LatestShipmentDateValue
 					if (calendar.getTime().compareTo(lcresource.getResource().getLatestShipmentDate()) > 0) {
 						first = lcresource.getResource().getLatestShipmentDate();
 					}
@@ -1454,7 +1454,7 @@ public class UpdateLCWindow extends Window implements AddLC {
 		availableByBankValue.setEnabled(false);
 	}
 	
-	// æäº¤åŽå…³é—­
+	// 提交后关闭
 	public void commitAfter() {
 		close();
 		lcRefresh.refresh(contract);
@@ -1496,7 +1496,7 @@ public class UpdateLCWindow extends Window implements AddLC {
 		return (User) VaadinSession.getCurrent().getAttribute(User.class.getName());
 	}
 
-	// åˆ¤æ–­å¿…è¾“é¡¹
+	// 判断必输项
 	public boolean judgment() {
 		if (ImportedValue.getValue() == null || ImportedValue.getValue().equals("")) {
 			NotificationUtil.error("Import/Export can not be null!");
@@ -1562,7 +1562,7 @@ public class UpdateLCWindow extends Window implements AddLC {
 
 	}
 
-	// é™„ä»¶å¸ƒå±€
+	// 附件布局
 	private VerticalLayout buildFile() {
 		VerticalLayout filelayout = new VerticalLayout();
 		Label attachLabel = new Label(StringConstants.Attachment_upload);
@@ -1582,7 +1582,7 @@ public class UpdateLCWindow extends Window implements AddLC {
 		fileTable.setColumnHeader("uploadTime", StringConstants.File_Upload_Time);
 		fileTable.setColumnHeader("action", StringConstants.ACTION);
 
-		// é™„ä»¶ç±»åž‹
+		// 附件类型
 		fileTable.addGeneratedColumn("attachmentType", new ColumnGenerator() {
 			@Override
 			public Object generateCell(Table source, Object itemId, Object columnId) {
@@ -1654,10 +1654,10 @@ public class UpdateLCWindow extends Window implements AddLC {
 
 //		filelayout.addComponents(attachLabel, upload, fileTable);
 		
-		// é™„ä»¶ç±»åž‹
+		// 附件类型
 		Item typeItem = itemService.findById(ItemConstants.ITEM_LC_SWIFT);
 
-		// ç‚¹å‡»ä¸Šä¼ 
+		// 点击上传
 /*		upload.addSucceededListener(new SucceededListener() {
 			@Override
 			public void uploadSucceeded(SucceededEvent event) {

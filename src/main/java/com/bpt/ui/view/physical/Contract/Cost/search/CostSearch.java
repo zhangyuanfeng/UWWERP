@@ -37,23 +37,23 @@ import com.bpt.util.NotificationUtil;
 import com.constant.ItemConstants;
 import com.constant.ItemEnum;
 import com.constant.StringConstants;
-import com.vaadin.data.util.BeanItemContainer;
-import com.vaadin.data.util.IndexedContainer;
-import com.vaadin.event.ItemClickEvent;
-import com.vaadin.event.ItemClickEvent.ItemClickListener;
+import com.vaadin.v7.data.util.BeanItemContainer;
+import com.vaadin.v7.data.util.IndexedContainer;
+import com.vaadin.v7.event.ItemClickEvent;
+import com.vaadin.v7.event.ItemClickEvent.ItemClickListener;
 import com.vaadin.server.FontAwesome;
 import com.vaadin.ui.Button;
 import com.vaadin.ui.CssLayout;
 import com.vaadin.ui.CustomComponent;
-import com.vaadin.ui.CustomTable;
-import com.vaadin.ui.CustomTable.ColumnGenerator;
-import com.vaadin.ui.HorizontalLayout;
-import com.vaadin.ui.Label;
+import com.vaadin.v7.ui.Table;
+import com.vaadin.v7.ui.Table.ColumnGenerator;
+import com.vaadin.v7.ui.HorizontalLayout;
+import com.vaadin.v7.ui.Label;
 import com.vaadin.ui.MenuBar;
 import com.vaadin.ui.MenuBar.Command;
 import com.vaadin.ui.MenuBar.MenuItem;
 import com.vaadin.ui.UI;
-import com.vaadin.ui.VerticalLayout;
+import com.vaadin.v7.ui.VerticalLayout;
 import com.vaadin.ui.Window;
 
 @SuppressWarnings("serial")
@@ -180,22 +180,9 @@ public class CostSearch extends CustomComponent {
 
 		table.setFilterDecorator(new CostDecorator());
 
-		SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
-		table.addGeneratedColumn("applyDate", new ColumnGenerator() {
-			@Override
-			public Object generateCell(CustomTable source, Object itemId, Object columnId) {
-				CostResponse costResponse = (CostResponse) itemId;
-				if (costResponse.getApplyDate() != null) {
-					return new Label(sdf.format(costResponse.getApplyDate()));
-				} else {
-					return new Label();
-				}
-			}
-		});
-
 		table.addGeneratedColumn("action", new ColumnGenerator() {
 			@Override
-			public Object generateCell(CustomTable source, Object itemId, Object columnId) {
+			public Object generateCell(Table source, Object itemId, Object columnId) {
 				CostResponse costResponse = (CostResponse) itemId;
 				HorizontalLayout operationLayout = new HorizontalLayout();
 				// 浏览
@@ -208,8 +195,10 @@ public class CostSearch extends CustomComponent {
 						ComodityCostWindows browseContractCostWindow = context.getBean(ComodityCostWindows.class);
 						browseContractCostWindow.initData(contractCost);
 						UI.getCurrent().addWindow(browseContractCostWindow);
-					} else if (contractCost.getCostType().getItemGroup().getId() == ItemConstants.GROUP_OTHER_COST_TYPE) {
-						BrowseContractCostWindow browseContractCostWindow = context.getBean(BrowseContractCostWindow.class);
+					} else if (contractCost.getCostType().getItemGroup()
+							.getId() == ItemConstants.GROUP_OTHER_COST_TYPE) {
+						BrowseContractCostWindow browseContractCostWindow = context
+								.getBean(BrowseContractCostWindow.class);
 						browseContractCostWindow.initBrowseData(contractCost);
 						browseContractCostWindow.setWidth("1000px");
 						UI.getCurrent().addWindow(browseContractCostWindow);

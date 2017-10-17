@@ -4,10 +4,10 @@ import com.bpt.entity.ItemGroup;
 import com.bpt.ui.view.manage.group.group.edit.EditItemGroupView;
 import com.bpt.ui.view.manage.group.group.edit.EditItemGroupViewImpl;
 import com.vaadin.ui.CustomComponent;
-import com.vaadin.ui.Label;
+import com.vaadin.v7.ui.Label;
 import com.vaadin.ui.Panel;
 import com.vaadin.ui.UI;
-import com.vaadin.ui.VerticalLayout;
+import com.vaadin.v7.ui.VerticalLayout;
 import com.vaadin.ui.themes.ValoTheme;
 
 @SuppressWarnings("serial")

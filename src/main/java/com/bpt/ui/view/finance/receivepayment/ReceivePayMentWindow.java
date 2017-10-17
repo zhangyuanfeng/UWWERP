@@ -26,22 +26,23 @@ import com.bpt.service.ItemService;
 import com.bpt.util.NotificationUtil;
 import com.constant.ItemConstants;
 import com.constant.StringConstants;
-import com.vaadin.data.Validator.InvalidValueException;
-import com.vaadin.data.util.BeanItemContainer;
-import com.vaadin.data.validator.RegexpValidator;
+import com.vaadin.v7.data.Validator.InvalidValueException;
+import com.vaadin.v7.data.util.BeanItemContainer;
+import com.vaadin.v7.data.validator.RegexpValidator;
+import com.vaadin.v7.shared.ui.combobox.FilteringMode;
 import com.vaadin.server.VaadinSession;
-import com.vaadin.ui.AbstractSelect.ItemCaptionMode;
+import com.vaadin.v7.ui.AbstractSelect.ItemCaptionMode;
 import com.vaadin.ui.Alignment;
 import com.vaadin.ui.Button;
-import com.vaadin.ui.ComboBox;
-import com.vaadin.ui.DateField;
+import com.vaadin.v7.ui.ComboBox;
+import com.vaadin.v7.ui.DateField;
 import com.vaadin.ui.GridLayout;
-import com.vaadin.ui.HorizontalLayout;
-import com.vaadin.ui.Label;
+import com.vaadin.v7.ui.HorizontalLayout;
+import com.vaadin.v7.ui.Label;
 import com.vaadin.ui.Panel;
-import com.vaadin.ui.TextField;
+import com.vaadin.v7.ui.TextField;
 import com.vaadin.ui.UI;
-import com.vaadin.ui.VerticalLayout;
+import com.vaadin.v7.ui.VerticalLayout;
 import com.vaadin.ui.Window;
 
 @SuppressWarnings("serial")
@@ -78,7 +79,7 @@ public class ReceivePayMentWindow extends Window implements SelectContractAfter 
 
 	@Autowired
 	private ApplicationConfiguration appConfig;
-	
+
 	public ReceivePayMentWindow(@Autowired ApplicationContext context) {
 		super();
 		center();
@@ -142,10 +143,14 @@ public class ReceivePayMentWindow extends Window implements SelectContractAfter 
 		BeanItemContainer<Company> CounterpartyValueContainer = new BeanItemContainer<Company>(Company.class);
 		CounterpartyValueContainer.addAll(CounterpartyValueList);
 		counterPartyBox.setContainerDataSource(CounterpartyValueContainer);
-		counterPartyBox.setItemCaptionMode(ItemCaptionMode.PROPERTY);
-		counterPartyBox.setItemCaptionPropertyId("companyCode");
+		counterPartyBox.setItemCaptionMode(ItemCaptionMode.EXPLICIT);	
+		counterPartyBox.setFilteringMode(FilteringMode.CONTAINS);
 		counterPartyBox.setNullSelectionAllowed(false);
 		counterPartyBox.addStyleName("erp-form-control");
+		for (Company company : CounterpartyValueList) {
+			counterPartyBox.setItemCaption(company, company.getCompanyCode() + " [" + company.getCompanyName() + "]");
+		}
+
 		editGrid.addComponent(counterPartyBox, 3, 0);
 
 		Label amountLabel = new Label(StringConstants.AMOUNT);

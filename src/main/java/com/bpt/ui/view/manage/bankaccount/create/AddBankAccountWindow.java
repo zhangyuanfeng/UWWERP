@@ -1,5 +1,6 @@
 package com.bpt.ui.view.manage.bankaccount.create;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import javax.annotation.PostConstruct;
@@ -17,22 +18,21 @@ import com.bpt.ui.view.manage.bankaccount.BankAccountManageView;
 import com.bpt.util.NotificationUtil;
 import com.constant.ItemConstants;
 import com.constant.StringConstants;
-import com.vaadin.data.Validator.InvalidValueException;
-import com.vaadin.data.util.BeanItemContainer;
+import com.vaadin.v7.data.Validator.InvalidValueException;
+import com.vaadin.v7.data.util.BeanItemContainer;
 import com.vaadin.ui.Alignment;
 import com.vaadin.ui.Button;
-import com.vaadin.ui.ComboBox;
+import com.vaadin.v7.ui.ComboBox;
 import com.vaadin.ui.GridLayout;
-import com.vaadin.ui.Label;
-import com.vaadin.ui.TextField;
+import com.vaadin.v7.ui.Label;
+import com.vaadin.v7.ui.TextField;
 import com.vaadin.ui.UI;
-import com.vaadin.ui.VerticalLayout;
+import com.vaadin.v7.ui.VerticalLayout;
 import com.vaadin.ui.Window;
-import com.vaadin.ui.AbstractSelect.ItemCaptionMode;
+import com.vaadin.v7.ui.AbstractSelect.ItemCaptionMode;
 
 /**
- * @author 周昌旭
- * BankAccount 的新增编辑界面
+ * @author 周昌旭 BankAccount 的新增编辑界面
  */
 @SuppressWarnings("serial")
 @Component
@@ -43,6 +43,7 @@ public class AddBankAccountWindow extends Window {
 	private ComboBox bankValue;
 	private TextField AccountValue;
 	private TextField SwiftCodeValue;
+	private ComboBox AccountCcyTypeValue;
 	private ComboBox AccountTypeValue;
 	private Button submit;
 	private BankAccount bankAccount;
@@ -64,37 +65,48 @@ public class AddBankAccountWindow extends Window {
 
 	private void initEvent() {
 
-
 		submit.addClickListener(e -> {
 			submit.setEnabled(false);
-			if(bankAccount==null){
+			if (bankAccount == null) {
 				bankAccount = new BankAccount();
 			}
 
 			if (companyValue.getValue() == null) {
 				NotificationUtil.error("Company can not be null.");
+				submit.setEnabled(true);
 				return;
 			}
 			if (bankValue.getValue() == null) {
 				NotificationUtil.error("Bank can not be null.");
+				submit.setEnabled(true);
 				return;
 			}
 
 			if (AccountValue.getValue() == null || AccountValue.getValue().equals("")) {
 				NotificationUtil.error("AccountNo can not be null.");
+				submit.setEnabled(true);
 				return;
 			}
 
 			if (SwiftCodeValue.getValue() == null || SwiftCodeValue.getValue().equals("")) {
 				NotificationUtil.error("SwiftCode can not be null.");
+				submit.setEnabled(true);
+				return;
+			}
+
+			if (AccountCcyTypeValue.getValue() == null) {
+				NotificationUtil.error("Account Currency Type can not be null.");
+				submit.setEnabled(true);
 				return;
 			}
 
 			if (AccountTypeValue.getValue() == null) {
 				NotificationUtil.error("Account Type can not be null.");
+				submit.setEnabled(true);
 				return;
 			}
-			if(companyValue.getValue() !=null)
+
+			if (companyValue.getValue() != null)
 				bankAccount.setCompany((Company) companyValue.getValue());
 
 			if (bankValue.getValue() != null)
@@ -106,7 +118,10 @@ public class AddBankAccountWindow extends Window {
 			if (SwiftCodeValue.getValue() != null)
 				bankAccount.setSwiftCode(SwiftCodeValue.getValue());
 
-			if (AccountTypeValue.getValue() !=null)
+			if (AccountCcyTypeValue.getValue() != null)
+				bankAccount.setAccountCcyType((Item) AccountCcyTypeValue.getValue());
+
+			if (AccountTypeValue.getValue() != null)
 				bankAccount.setAccountType((Item) AccountTypeValue.getValue());
 
 			bankAccountService.save(bankAccount);
@@ -138,7 +153,7 @@ public class AddBankAccountWindow extends Window {
 		setContent(mainLayout);
 
 		// 表单布局
-		GridLayout gridLayout = new GridLayout(2, 5);
+		GridLayout gridLayout = new GridLayout(2, 6);
 		gridLayout.addStyleName("erp-form");
 		mainLayout.addComponents(gridLayout);
 		gridLayout.setSpacing(true);
@@ -193,19 +208,45 @@ public class AddBankAccountWindow extends Window {
 				submit.setEnabled(false);
 			}
 		});
+
+		ItemGroup bankAccountTypeValueGroup = new ItemGroup();
+		bankAccountTypeValueGroup.setId(ItemConstants.Bank_Account_Type);
+		List<Item> bankAccountValueList = itemService.findByItemGroup(bankAccountTypeValueGroup);
+
+		List<Item> currencyTypes = new ArrayList<>();
+		List<Item> accountTypes = new ArrayList<>();
+		for (Item item : bankAccountValueList) {
+			if (item.getName().contains("TR") || item.getName().contains("Current")) {
+				accountTypes.add(item);
+			} else {
+				currencyTypes.add(item);
+			}
+		}
+
+		// 账户币种类型
+		Label accountCcyType = new Label(StringConstants.Currency);
+		accountCcyType.addStyleName("erp-form-label");
+		gridLayout.addComponent(accountCcyType, 0, 4);
+		AccountCcyTypeValue = new ComboBox();
+		AccountCcyTypeValue.addStyleName("erp-form-control");
+		BeanItemContainer<Item> currencyValueContainer = new BeanItemContainer<Item>(Item.class);
+		currencyValueContainer.addAll(currencyTypes);
+		gridLayout.addComponent(AccountCcyTypeValue, 1, 4);
+		AccountCcyTypeValue.setContainerDataSource(currencyValueContainer);
+		AccountCcyTypeValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
+		AccountCcyTypeValue.setItemCaptionPropertyId("name");
+		AccountCcyTypeValue.setNullSelectionAllowed(false);
+
 		// 账户类型
 		Label accountType = new Label(StringConstants.Account_Type);
 		accountType.addStyleName("erp-form-label");
-		gridLayout.addComponent(accountType, 0, 4);
+		gridLayout.addComponent(accountType, 0, 5);
 		AccountTypeValue = new ComboBox();
 		AccountTypeValue.addStyleName("erp-form-control");
-		ItemGroup bankAccounttypeValueGroup = new ItemGroup();
-		bankAccounttypeValueGroup.setId(ItemConstants.Bank_Account_Type);
-		List<Item> bankAccountValueList = itemService.findByItemGroup(bankAccounttypeValueGroup);
-		BeanItemContainer<Item> currencyValueContainer = new BeanItemContainer<Item>(Item.class);
-		currencyValueContainer.addAll(bankAccountValueList);
-		gridLayout.addComponent(AccountTypeValue, 1, 4);
-		AccountTypeValue.setContainerDataSource(currencyValueContainer);
+		BeanItemContainer<Item> accountTypeValueContainer = new BeanItemContainer<Item>(Item.class);
+		accountTypeValueContainer.addAll(accountTypes);
+		gridLayout.addComponent(AccountTypeValue, 1, 5);
+		AccountTypeValue.setContainerDataSource(accountTypeValueContainer);
 		AccountTypeValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
 		AccountTypeValue.setItemCaptionPropertyId("name");
 		AccountTypeValue.setNullSelectionAllowed(false);
@@ -237,11 +278,15 @@ public class AddBankAccountWindow extends Window {
 		if (bankAccount.getAccountNo() != null)
 			AccountValue.setValue(bankAccount.getAccountNo());
 
-		if(bankAccount.getSwiftCode() !=null)
+		if (bankAccount.getSwiftCode() != null)
 			SwiftCodeValue.setValue(bankAccount.getSwiftCode());
 
-		if(bankAccount.getAccountCcyType() !=null)
-			AccountTypeValue.setValue(bankAccount.getAccountCcyType());
+		if (bankAccount.getAccountCcyType() != null)
+			AccountCcyTypeValue.setValue(bankAccount.getAccountCcyType());
+
+		if (bankAccount.getAccountType() != null)
+			AccountTypeValue.setValue(bankAccount.getAccountType());
+
 	}
 
 }

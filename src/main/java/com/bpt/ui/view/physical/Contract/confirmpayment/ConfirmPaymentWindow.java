@@ -34,19 +34,19 @@ import com.bpt.util.NotificationUtil;
 import com.bpt.util.NumberUtils;
 import com.constant.ItemConstants;
 import com.constant.StringConstants;
-import com.vaadin.data.Validator.InvalidValueException;
-import com.vaadin.data.validator.RegexpValidator;
+import com.vaadin.v7.data.Validator.InvalidValueException;
+import com.vaadin.v7.data.validator.RegexpValidator;
 import com.vaadin.server.VaadinSession;
 import com.vaadin.ui.Alignment;
 import com.vaadin.ui.Button;
 import com.vaadin.ui.GridLayout;
-import com.vaadin.ui.HorizontalLayout;
-import com.vaadin.ui.Label;
+import com.vaadin.v7.ui.HorizontalLayout;
+import com.vaadin.v7.ui.Label;
 import com.vaadin.ui.Panel;
-import com.vaadin.ui.Table;
-import com.vaadin.ui.TextField;
+import com.vaadin.v7.ui.Table;
+import com.vaadin.v7.ui.TextField;
 import com.vaadin.ui.UI;
-import com.vaadin.ui.VerticalLayout;
+import com.vaadin.v7.ui.VerticalLayout;
 import com.vaadin.ui.Window;
 import com.vaadin.ui.Button.ClickEvent;
 
@@ -359,7 +359,7 @@ public class ConfirmPaymentWindow extends Window implements InvoiceSelect {
 					BigDecimal totalAmount = new BigDecimal("0.0");
 					for (Iterator ids = infoTable.getItemIds().iterator(); ids.hasNext();) {
 						int iid = (Integer) ids.next();
-						com.vaadin.data.Item item = infoTable.getItem(iid);
+						com.vaadin.v7.data.Item item = infoTable.getItem(iid);
 						TextField payAmountSelect = (TextField) (item.getItemProperty("payAmount").getValue());
 						totalAmount = totalAmount.add(new BigDecimal(payAmountSelect.getValue()));
 					}
@@ -401,7 +401,7 @@ public class ConfirmPaymentWindow extends Window implements InvoiceSelect {
 
 		public void buttonClick(ClickEvent event) {
 			// 得到移除行的顺序号
-			com.vaadin.data.Item item = infoTable.getItem(rowId);
+			com.vaadin.v7.data.Item item = infoTable.getItem(rowId);
 			// 取到表格中显示的发票Id
 			Label contractInvoiceid = (Label) (item.getItemProperty("invoiceId").getValue());
 			// 根据Id找到发票
@@ -444,7 +444,7 @@ public class ConfirmPaymentWindow extends Window implements InvoiceSelect {
 		BigDecimal totalAmount = new BigDecimal("0.0"); // 用来存放总的付款金额
 		for (Iterator ids = infoTable.getItemIds().iterator(); ids.hasNext();) {
 			int iid = (Integer) ids.next();
-			com.vaadin.data.Item item = infoTable.getItem(iid);
+			com.vaadin.v7.data.Item item = infoTable.getItem(iid);
 
 			Label counterParty = (Label) item.getItemProperty("counterParty").getValue();
 			Label paymentRole = (Label) item.getItemProperty("paymentRole").getValue();

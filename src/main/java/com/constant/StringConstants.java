@@ -4,6 +4,8 @@ import java.io.File;
 
 public class StringConstants {
 
+	public static final String PATTERN = "Pattern";
+	
 	public static final String BL_POOL = "BL Pool";
 	public static final String BL_STATUS = "BL Status";
 
@@ -184,6 +186,7 @@ public class StringConstants {
 
 	// 合同
 	public static final String COUNTER_PARTY = "CounterParty";
+	public static final String COUNTERPARTY = "Counterparty";
 	public static final String ORIGIN = "Origin";
 	// public static final String CREATE_DATE = "Create Date";
 	public static final String TEAM = "Team";
@@ -311,7 +314,7 @@ public class StringConstants {
 
 	public static final String LASTNAME = "姓";
 	public static final String FIRSTNAME = "名";
-	public static final String NAME = "姓名";
+	public static final String NAME = "Name";
 
 	public static final String MALE = "男";
 	public static final String FEMALE = "女";
@@ -1016,7 +1019,7 @@ public class StringConstants {
 	public static final String ResourceLayout_Info = "ResourceLayout Info";
 	public static final String Attachment_Info = "Attachment Info";
 	// DisportDeclarationCard
-	public static final String PSU = "PSU";
+	//public static final String PSU = "PSU";
 	public static final String RGL = "RGL";
 	public static final String RYL = "RYL";
 	public static final String SPRING = "SPRING CENTURY";

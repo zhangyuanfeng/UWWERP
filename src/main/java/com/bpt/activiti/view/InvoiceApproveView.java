@@ -62,7 +62,7 @@ import com.bpt.util.downloader.StreamSourceAsExcelTemplate;
 import com.constant.ItemConstants;
 import com.constant.ItemEnum;
 import com.constant.StringConstants;
-import com.vaadin.data.util.BeanItemContainer;
+import com.vaadin.v7.data.util.BeanItemContainer;
 import com.vaadin.server.FileDownloader;
 import com.vaadin.server.FontAwesome;
 import com.vaadin.server.StreamResource;
@@ -74,14 +74,14 @@ import com.vaadin.ui.Button;
 import com.vaadin.ui.Button.ClickEvent;
 import com.vaadin.ui.CustomComponent;
 import com.vaadin.ui.GridLayout;
-import com.vaadin.ui.HorizontalLayout;
-import com.vaadin.ui.Label;
+import com.vaadin.v7.ui.HorizontalLayout;
+import com.vaadin.v7.ui.Label;
 import com.vaadin.ui.Panel;
-import com.vaadin.ui.Table;
-import com.vaadin.ui.Table.ColumnGenerator;
-import com.vaadin.ui.TextField;
+import com.vaadin.v7.ui.Table;
+import com.vaadin.v7.ui.Table.ColumnGenerator;
+import com.vaadin.v7.ui.TextField;
 import com.vaadin.ui.UI;
-import com.vaadin.ui.VerticalLayout;
+import com.vaadin.v7.ui.VerticalLayout;
 
 @SuppressWarnings("serial")
 @Component
@@ -515,7 +515,7 @@ public class InvoiceApproveView extends CustomComponent implements LinkInvoiceSe
 	 * int count = 0; String companyName = "";
 	 * 
 	 * for (Iterator ids = table.getItemIds().iterator(); ids.hasNext();) { int
-	 * iid = (Integer) ids.next(); com.vaadin.data.Item item =
+	 * iid = (Integer) ids.next(); com.vaadin.v7.data.Item item =
 	 * table.getItem(iid);
 	 * 
 	 * Label label = (Label) (item.getItemProperty("counterParty").getValue());
@@ -934,7 +934,7 @@ public class InvoiceApproveView extends CustomComponent implements LinkInvoiceSe
 		}
 
 		public void buttonClick(ClickEvent event) {
-			com.vaadin.data.Item item = table.getItem(rowId);
+			com.vaadin.v7.data.Item item = table.getItem(rowId);
 			Label contractCostid = (Label) (item.getItemProperty("costId").getValue());
 			ContractCost contractCost = contractCostService.findById(new Integer(contractCostid.getValue()).intValue());
 			ContractInvoiceDetail InvoiceDetail = contractInvoiceDetailService
@@ -1066,7 +1066,7 @@ public class InvoiceApproveView extends CustomComponent implements LinkInvoiceSe
 		BigDecimal amount = new BigDecimal(0);
 		for (Iterator ids = table.getItemIds().iterator(); ids.hasNext();) {
 			int id = (Integer) ids.next();
-			com.vaadin.data.Item item = table.getItem(id);
+			com.vaadin.v7.data.Item item = table.getItem(id);
 			TextField payAmountSelect = (TextField) (item.getItemProperty("payAmount").getValue());
 			amount = amount.add(StringUtils.isTrimEmpty(payAmountSelect.getValue()) ? new BigDecimal(0)
 					: new BigDecimal(payAmountSelect.getValue()));

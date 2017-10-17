@@ -13,7 +13,8 @@ import com.bpt.entity.Contractresource;
 @Repository
 public interface BLTransferRepository extends CrudRepository<BLTransfer, Integer> {
 
-	public List<BLTransfer> findByContract(Contract contract);
+	@Query("select distinct m.blTransferId from BLTransferMapping m, BLResourceMapping r where r.contractResource.contract = ?1 and m.ladingBillId = r.bl ")
+	public List<BLTransfer> findBLTransferByContract(Contract contract);
 	
 	@Query("select distinct r.contractResource from BLTransferMapping m, BLResourceMapping r where m.blTransferId = ?1 and m.ladingBillId = r.bl")
 	public List<Contractresource> findContractresourceByBLTransfer(BLTransfer blTransfer);

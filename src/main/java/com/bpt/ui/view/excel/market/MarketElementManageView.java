@@ -6,6 +6,7 @@ import java.util.List;
 import javax.annotation.PostConstruct;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.ApplicationContext;
 
 import com.bpt.entity.Item;
 import com.bpt.entity.MarketElement;
@@ -14,25 +15,28 @@ import com.bpt.service.MarketElementService;
 import com.bpt.service.PriceIndexService;
 import com.bpt.ui.view.BaseView;
 import com.bpt.ui.view.excel.ExcelView;
+import com.bpt.ui.view.physical.Contract.Payment.AddContractPaymentWindow;
 import com.bpt.util.NotificationUtil;
 import com.bpt.util.NumberUtils;
 import com.constant.ItemConstants;
-import com.vaadin.data.util.BeanItemContainer;
+import com.constant.StringConstants;
+import com.vaadin.v7.data.util.BeanItemContainer;
 import com.vaadin.navigator.ViewChangeListener.ViewChangeEvent;
 import com.vaadin.server.FontAwesome;
 import com.vaadin.spring.annotation.SpringView;
 import com.vaadin.spring.annotation.UIScope;
-import com.vaadin.ui.AbstractSelect.ItemCaptionMode;
+import com.vaadin.v7.ui.AbstractSelect.ItemCaptionMode;
 import com.vaadin.ui.Alignment;
 import com.vaadin.ui.Button;
-import com.vaadin.ui.ComboBox;
+import com.vaadin.v7.ui.ComboBox;
 import com.vaadin.ui.CustomComponent;
-import com.vaadin.ui.DateField;
-import com.vaadin.ui.HorizontalLayout;
-import com.vaadin.ui.Label;
-import com.vaadin.ui.Table;
-import com.vaadin.ui.VerticalLayout;
-import com.vaadin.ui.Table.ColumnGenerator;
+import com.vaadin.ui.UI;
+import com.vaadin.v7.ui.DateField;
+import com.vaadin.v7.ui.HorizontalLayout;
+import com.vaadin.v7.ui.Label;
+import com.vaadin.v7.ui.Table;
+import com.vaadin.v7.ui.VerticalLayout;
+import com.vaadin.v7.ui.Table.ColumnGenerator;
 
 @SuppressWarnings("serial")
 @UIScope
@@ -57,7 +61,8 @@ public class MarketElementManageView extends CustomComponent implements BaseView
 	private MarketElementService marketElementService;
 	@Autowired
 	private PriceIndexService priceComponentService;
-
+	@Autowired
+	private ApplicationContext context;
 	
 	@PostConstruct
 	private void init() {
@@ -193,7 +198,7 @@ public class MarketElementManageView extends CustomComponent implements BaseView
 		});
 	}
 	
-	private void updatePriceIndex(List<MarketElement> marketList){
+	public void updatePriceIndex(List<MarketElement> marketList){
 		container.removeAllItems();
 		container.addAll(marketList);
 	}
@@ -219,6 +224,7 @@ public class MarketElementManageView extends CustomComponent implements BaseView
 		table.setColumnHeader("date", "Date");
 		table.setColumnHeader("element", "Element");
 		table.setColumnHeader("value", "Value");
+		table.setColumnHeader("action", "Action");
 
 		table.addGeneratedColumn("id", new ColumnGenerator() {
 			@Override
@@ -263,8 +269,32 @@ public class MarketElementManageView extends CustomComponent implements BaseView
 					return new Label();
 			}
 		});
+		
+		table.addGeneratedColumn("action", new ColumnGenerator() {
+			@Override
+			public Object generateCell(final Table source, final Object itemId, Object columnId) {
+				MarketElement elementData = (MarketElement) itemId;
+				
+				HorizontalLayout operationLayout = new HorizontalLayout();
+				
+				Button editButton = new Button(StringConstants.EDIT);
+				operationLayout.addComponents(editButton);
+				
+				editButton.setStyleName("link erp-txt-blue");
+				
+				editButton.addClickListener(e -> {
+					
+					MarketElementEditView editView = new MarketElementEditView(context);
+					editView.initData(elementData);
+					editView.setWidth("400px");
+					UI.getCurrent().addWindow(editView);
+				});
+				
+				return operationLayout;
+			}
+		});
 
-		table.setVisibleColumns("id", "date", "element", "value");
+		table.setVisibleColumns("id", "date", "element", "value", "action");
 
 		container.addAll(marketElementService.findAll());
 

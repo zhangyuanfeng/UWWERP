@@ -32,6 +32,7 @@ import com.bpt.service.ContractShipmentEventService;
 import com.bpt.service.ContractresourceService;
 import com.bpt.service.LCResourceService;
 import com.constant.ItemConstants;
+import com.constant.ItemEnum;
 import com.constant.StringConstants;
 
 @Configuration
@@ -70,17 +71,17 @@ public class ContractRemindServiceDelegate implements JavaDelegate, Serializable
 				taskService.complete(task.getId());
 			}
 			logger.info("清空任务：" + tasks.size());
+
 			// 封装需要生成的任务的基础信息
 			List<ContractInfo> contractInfos = new ArrayList<>();
-
 			// 获取所有合同
 			List<Contract> contracts = contractService.findAll();
 			for (Contract contract : contracts) {
 				Result lcResult = getLcStatusByContract(contract);
 				Result ciqResult = getCiqStatusByContract(contract);
-
+				String vessel = getVesselByContract(contract);
 				if (isNeedRemind(lcResult.getStatus(), ciqResult.getStatus())) {
-					contractInfos.add(new ContractInfo(contract, lcResult, ciqResult));
+					contractInfos.add(new ContractInfo(contract, lcResult, ciqResult, vessel));
 				}
 			}
 
@@ -98,6 +99,7 @@ public class ContractRemindServiceDelegate implements JavaDelegate, Serializable
 				variables.put("ciqStatus", contractInfo.getCiqResult().getStatus());
 				variables.put("ciqDueDate", contractInfo.getCiqResult().getDueDate() == null ? null
 						: dateFormat.format(contractInfo.getCiqResult().getDueDate()));
+				variables.put("vessel", contractInfo.getVessel() == null ? "" : contractInfo.getVessel());
 				formService.submitStartFormData(processDefintition.getId(), variables);
 			}
 			logger.info("新增任务：" + contractInfos.size());
@@ -108,6 +110,31 @@ public class ContractRemindServiceDelegate implements JavaDelegate, Serializable
 		long end = System.currentTimeMillis();
 		logger.info(format.format(new Date(end)) + ":ContractRemindServiceDelegate...END");
 		logger.info("ContractRemindServiceDelegate耗时：" + (end - start) / 1000 + "s");
+	}
+
+	private String getVesselByContract(Contract contract) {
+		List<ContractShipmentEvent> nominationEvents = new ArrayList<>();
+		List<Contractresource> resources = contractresourceService.findByContract(contract);
+		for (Contractresource resource : resources) {
+			Contractresource buyResource = resource.getCounterpartyResource() == null ? resource
+					: resource.getCounterpartyResource();
+			List<ContractShipmentEvent> events = contractShipmentEventService.findByContractresourceAndEventId(
+					buyResource, ItemEnum.getInstance().CONTRACT_EVENT_NOMINATION.getItem());
+			nominationEvents.addAll(events);
+		}
+
+		StringBuffer vessel = new StringBuffer();
+		for (ContractShipmentEvent event : nominationEvents) {
+			if (event.getVessel() != null) {
+				vessel.append("/").append(event.getVessel().getName());
+			}
+		}
+		if (vessel.length() == 0) {
+			return null;
+		} else {
+			// 从索引为1的位置开始取子字符串。
+			return vessel.substring(1).toString();
+		}
 	}
 
 	private boolean isNeedRemind(String lcStatus, String ciqStatus) {
@@ -415,11 +442,14 @@ public class ContractRemindServiceDelegate implements JavaDelegate, Serializable
 
 		private Result ciqResult;
 
-		public ContractInfo(Contract contract, Result lcResult, Result ciqResult) {
+		private String vessel;
+
+		public ContractInfo(Contract contract, Result lcResult, Result ciqResult, String vessel) {
 			super();
 			this.contract = contract;
 			this.lcResult = lcResult;
 			this.ciqResult = ciqResult;
+			this.vessel = vessel;
 		}
 
 		public Contract getContract() {
@@ -444,6 +474,14 @@ public class ContractRemindServiceDelegate implements JavaDelegate, Serializable
 
 		public void setCiqResult(Result ciqResult) {
 			this.ciqResult = ciqResult;
+		}
+
+		public String getVessel() {
+			return vessel;
+		}
+
+		public void setVessel(String vessel) {
+			this.vessel = vessel;
 		}
 
 	}

@@ -25,7 +25,7 @@ public class BLTransferService {
 	private BLPoolService bLPoolService;
 
 	public List<BLTransfer> findByContract(Contract contract) {
-		return bLTransferRepository.findByContract(contract);
+		return bLTransferRepository.findBLTransferByContract(contract);
 	}
 
 	public void save(BLTransfer bLTransfer) {

@@ -19,19 +19,19 @@ import com.bpt.util.ObjectUtils;
 import com.bpt.util.StringUtils;
 import com.constant.ItemEnum;
 import com.constant.StringConstants;
-import com.vaadin.data.util.BeanItemContainer;
+import com.vaadin.v7.data.util.BeanItemContainer;
 import com.vaadin.ui.Alignment;
 import com.vaadin.ui.Button;
-import com.vaadin.ui.CheckBox;
-import com.vaadin.ui.ComboBox;
-import com.vaadin.ui.HorizontalLayout;
-import com.vaadin.ui.Label;
+import com.vaadin.v7.ui.CheckBox;
+import com.vaadin.v7.ui.ComboBox;
+import com.vaadin.v7.ui.HorizontalLayout;
+import com.vaadin.v7.ui.Label;
 import com.vaadin.ui.Panel;
-import com.vaadin.ui.Table;
-import com.vaadin.ui.TextField;
-import com.vaadin.ui.VerticalLayout;
+import com.vaadin.v7.ui.Table;
+import com.vaadin.v7.ui.TextField;
+import com.vaadin.v7.ui.VerticalLayout;
 import com.vaadin.ui.Window;
-import com.vaadin.ui.AbstractSelect.ItemCaptionMode;
+import com.vaadin.v7.ui.AbstractSelect.ItemCaptionMode;
 
 @SuppressWarnings("serial")
 @Component
@@ -186,7 +186,7 @@ public class SelectDebetInvoiceWindow extends Window {
 			submitBtn.setEnabled(false);
 			for (Iterator ids = infoTable.getItemIds().iterator(); ids.hasNext();) {
 				int iid = (Integer) ids.next();
-				com.vaadin.data.Item item = infoTable.getItem(iid);
+				com.vaadin.v7.data.Item item = infoTable.getItem(iid);
 				CheckBox select = (CheckBox) (item.getItemProperty("select").getValue());
 				// 判断combox是否选中,且处于可用状态，是则新建催款单详细，用来存放催款单信息(即屏蔽掉已选过的催款单)
 				if (select.getValue() == true && select.isEnabled()) {

@@ -35,6 +35,9 @@ public class BankAccountHistory implements BaseEntityHistory {
 	@Column(name = "account_type")
 	private Integer accountType;
 
+	@Column(name = "account_ccy_type")
+	private Integer accountCcyType;
+
 	@Column(name = "bank_account_id")
 	private Integer bankAccountId;
 
@@ -87,6 +90,14 @@ public class BankAccountHistory implements BaseEntityHistory {
 
 	public void setSwiftCode(String swiftCode) {
 		this.swiftCode = swiftCode;
+	}
+
+	public Integer getAccountCcyType() {
+		return accountCcyType;
+	}
+
+	public void setAccountCcyType(Integer accountCcyType) {
+		this.accountCcyType = accountCcyType;
 	}
 
 	public Integer getAccountType() {
@@ -142,10 +153,8 @@ public class BankAccountHistory implements BaseEntityHistory {
 		BankAccount bankAccount = (BankAccount) obj;
 		this.bankAccountId = bankAccount.getId();
 		this.accountNo = bankAccount.getAccountNo();
-		if (bankAccount.getAccountCcyType() != null) {
-			this.accountType = bankAccount.getAccountCcyType().getId();
-		} else {
-			this.accountType = null;
+		if (bankAccount.getAccountType() != null) {
+			this.accountType = bankAccount.getAccountType().getId();
 		}
 		if (bankAccount.getCompany() != null) {
 			this.company = bankAccount.getCompany().getId();
@@ -157,6 +166,8 @@ public class BankAccountHistory implements BaseEntityHistory {
 		} else {
 			this.bank = null;
 		}
+		if (bankAccount.getAccountCcyType() != null)
+			this.accountCcyType = bankAccount.getAccountCcyType().getId();
 		this.swiftCode = bankAccount.getSwiftCode();
 	}
 

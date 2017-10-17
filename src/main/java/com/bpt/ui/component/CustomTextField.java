@@ -1,8 +1,8 @@
 package com.bpt.ui.component;
 
 import com.vaadin.ui.CssLayout;
-import com.vaadin.ui.Label;
-import com.vaadin.ui.TextField;
+import com.vaadin.v7.ui.Label;
+import com.vaadin.v7.ui.TextField;
 
 @SuppressWarnings("serial")
 public class CustomTextField extends CustomAbstractField {

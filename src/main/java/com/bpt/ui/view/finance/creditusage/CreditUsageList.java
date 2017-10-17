@@ -11,10 +11,10 @@ import org.springframework.stereotype.Component;
 import com.bpt.service.CreditUsageService;
 import com.bpt.ui.component.ErpPagedFilterTable;
 import com.constant.StringConstants;
-import com.vaadin.data.util.BeanItemContainer;
-import com.vaadin.data.util.IndexedContainer;
+import com.vaadin.v7.data.util.BeanItemContainer;
+import com.vaadin.v7.data.util.IndexedContainer;
 import com.vaadin.ui.CustomComponent;
-import com.vaadin.ui.VerticalLayout;
+import com.vaadin.v7.ui.VerticalLayout;
 
 @SuppressWarnings("serial")
 @Component
@@ -46,7 +46,7 @@ public class CreditUsageList extends CustomComponent {
 		VerticalLayout mainLayout = new VerticalLayout();
 		mainLayout.setSpacing(true);
 		mainLayout.addStyleName("erp-box-block");
-		setSizeFull();
+		mainLayout.setSizeFull();
 		setCompositionRoot(mainLayout);
 
 		// 表格

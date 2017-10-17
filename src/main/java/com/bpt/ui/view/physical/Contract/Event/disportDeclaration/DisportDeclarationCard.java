@@ -17,6 +17,7 @@ import org.springframework.context.ApplicationContext;
 import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
 
+import com.bpt.configuration.ApplicationConfiguration;
 import com.bpt.entity.BLDDMapping;
 import com.bpt.entity.Company;
 import com.bpt.entity.Contract;
@@ -40,19 +41,19 @@ import com.bpt.util.ObjectUtils;
 import com.bpt.util.StringUtils;
 import com.constant.ItemEnum;
 import com.constant.StringConstants;
-import com.vaadin.data.Validator.InvalidValueException;
-import com.vaadin.data.util.BeanItemContainer;
-import com.vaadin.data.validator.RegexpValidator;
+import com.vaadin.v7.data.Validator.InvalidValueException;
+import com.vaadin.v7.data.util.BeanItemContainer;
+import com.vaadin.v7.data.validator.RegexpValidator;
 import com.vaadin.server.VaadinSession;
-import com.vaadin.ui.AbstractSelect.ItemCaptionMode;
+import com.vaadin.v7.ui.AbstractSelect.ItemCaptionMode;
 import com.vaadin.ui.Button;
-import com.vaadin.ui.ComboBox;
+import com.vaadin.v7.ui.ComboBox;
 import com.vaadin.ui.CustomComponent;
 import com.vaadin.ui.GridLayout;
-import com.vaadin.ui.Label;
-import com.vaadin.ui.Table;
-import com.vaadin.ui.Table.ColumnGenerator;
-import com.vaadin.ui.TextField;
+import com.vaadin.v7.ui.Label;
+import com.vaadin.v7.ui.Table;
+import com.vaadin.v7.ui.Table.ColumnGenerator;
+import com.vaadin.v7.ui.TextField;
 import com.vaadin.ui.UI;
 
 @SuppressWarnings("serial")
@@ -91,7 +92,9 @@ public class DisportDeclarationCard extends CustomComponent {
 	private BillLadingService billLadingService;
 	@Autowired
 	private ResourceComponentService resourceComponentService;
-
+	@Autowired
+	private ApplicationConfiguration applicationConfiguration;
+	
 	public DisportDeclarationCard() {
 		
 	}
@@ -153,8 +156,7 @@ public class DisportDeclarationCard extends CustomComponent {
 		}
 		
 		// PSU
-		Company PSU = companyService.findByCode(StringConstants.PSU);
-		nominators.add(PSU);
+		nominators.add(applicationConfiguration.getDefaultIntLE());
 		
 		AgentNominatorContainer.removeAllItems();
 		AgentNominatorContainer.addAll(nominators);

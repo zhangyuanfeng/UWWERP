@@ -14,28 +14,21 @@ import com.bpt.service.MarketElementTmpSearchService;
 import com.bpt.service.MarketElementTmpService;
 import com.bpt.ui.component.ConfirmButton;
 import com.bpt.ui.component.ErpPagedFilterTable;
-import com.bpt.ui.component.MessageBox;
 import com.bpt.util.FormatUtil;
 import com.bpt.util.NotificationUtil;
-import com.bpt.util.ObjectUtils;
-import com.bpt.util.StringUtils;
 import com.constant.StringConstants;
-import com.vaadin.data.Container;
-import com.vaadin.data.Item;
-import com.vaadin.data.Property.ReadOnlyException;
-import com.constant.StringConstants;
-import com.vaadin.data.Property.ValueChangeEvent;
-import com.vaadin.data.Property.ValueChangeListener;
-import com.vaadin.data.util.BeanItemContainer;
-import com.vaadin.data.util.IndexedContainer;
+import com.vaadin.v7.data.Property.ValueChangeEvent;
+import com.vaadin.v7.data.Property.ValueChangeListener;
+import com.vaadin.v7.data.util.BeanItemContainer;
+import com.vaadin.v7.data.util.IndexedContainer;
 import com.vaadin.server.VaadinSession;
-import com.vaadin.ui.CheckBox;
+import com.vaadin.v7.ui.CheckBox;
 import com.vaadin.ui.CssLayout;
 import com.vaadin.ui.CustomComponent;
-import com.vaadin.ui.CustomTable;
-import com.vaadin.ui.CustomTable.ColumnGenerator;
-import com.vaadin.ui.HorizontalLayout;
-import com.vaadin.ui.VerticalLayout;
+import com.vaadin.v7.ui.Table;
+import com.vaadin.v7.ui.Table.ColumnGenerator;
+import com.vaadin.v7.ui.HorizontalLayout;
+import com.vaadin.v7.ui.VerticalLayout;
 
 @SuppressWarnings("serial")
 @Component
@@ -178,7 +171,7 @@ public class MarketElementTmpSearch extends CustomComponent {
 
 		filterTable.addGeneratedColumn("isSeleted", new ColumnGenerator() {
 			@Override
-			public Object generateCell(CustomTable source, Object itemId, Object columnId) {
+			public Object generateCell(Table source, Object itemId, Object columnId) {
 				MarketElementTmpResponse marketElementTmpResponse = (MarketElementTmpResponse) itemId;
 				CheckBox checkBox = new CheckBox();
 				checkBox.setValue(marketElementTmpResponse.getIsSeleted());
@@ -193,7 +186,7 @@ public class MarketElementTmpSearch extends CustomComponent {
 
 		filterTable.addGeneratedColumn("elementValue", new ColumnGenerator() {
 			@Override
-			public Object generateCell(CustomTable source, Object itemId, Object columnId) {
+			public Object generateCell(Table source, Object itemId, Object columnId) {
 				MarketElementTmpResponse marketElementTmpResponse = (MarketElementTmpResponse) itemId;
 				return FormatUtil.formatBigDecimalForNumber(marketElementTmpResponse.getElementValue());
 			}
@@ -201,7 +194,7 @@ public class MarketElementTmpSearch extends CustomComponent {
 
 		filterTable.addGeneratedColumn("action", new ColumnGenerator() {
 			@Override
-			public Object generateCell(CustomTable source, Object itemId, Object columnId) {
+			public Object generateCell(Table source, Object itemId, Object columnId) {
 				MarketElementTmpResponse marketElementTmpResponse = (MarketElementTmpResponse) itemId;
 
 				HorizontalLayout operationLayout = new HorizontalLayout();

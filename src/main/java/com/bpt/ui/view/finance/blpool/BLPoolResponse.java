@@ -29,6 +29,8 @@ public class BLPoolResponse {
 
 	private String loadingPort;
 	
+	private String counterparty;
+	
 	private Date createDate;
 
 	public boolean isSelected() {
@@ -127,6 +129,13 @@ public class BLPoolResponse {
 		this.loadingPort = loadingPort;
 	}
 
+	public String getCounterparty() {
+		return counterparty;
+	}
+
+	public void setCounterparty(String counterparty) {
+		this.counterparty = counterparty;
+	}
 	public Date getCreateDate() {
 		return createDate;
 	}

@@ -13,6 +13,7 @@ import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
 import org.springframework.util.ObjectUtils;
 
+import com.bpt.configuration.ApplicationConfiguration;
 import com.bpt.entity.Company;
 import com.bpt.entity.LoiDetail;
 import com.bpt.service.CompanyService;
@@ -20,18 +21,18 @@ import com.bpt.ui.component.ERPPanel;
 import com.bpt.util.NotificationUtil;
 import com.constant.ItemEnum;
 import com.constant.StringConstants;
-import com.vaadin.data.Validator.InvalidValueException;
-import com.vaadin.data.util.BeanItemContainer;
+import com.vaadin.v7.data.Validator.InvalidValueException;
+import com.vaadin.v7.data.util.BeanItemContainer;
 import com.vaadin.event.LayoutEvents.LayoutClickEvent;
 import com.vaadin.event.LayoutEvents.LayoutClickListener;
 import com.vaadin.event.MouseEvents.ClickEvent;
-import com.vaadin.ui.AbstractSelect.ItemCaptionMode;
-import com.vaadin.ui.CheckBox;
-import com.vaadin.ui.ComboBox;
+import com.vaadin.v7.ui.AbstractSelect.ItemCaptionMode;
+import com.vaadin.v7.ui.CheckBox;
+import com.vaadin.v7.ui.ComboBox;
 import com.vaadin.ui.CssLayout;
 import com.vaadin.ui.CustomComponent;
 import com.vaadin.ui.GridLayout;
-import com.vaadin.ui.Label;
+import com.vaadin.v7.ui.Label;
 
 @SuppressWarnings("serial")
 @Component
@@ -63,7 +64,9 @@ public class LoiDetailCard extends CustomComponent {
 	
 	@Autowired
 	private CompanyService companyService;
-
+	@Autowired
+	private ApplicationConfiguration applicationConfiguration;
+	
 	public LoiDetailCard() {
 
 	}
@@ -396,10 +399,8 @@ public class LoiDetailCard extends CustomComponent {
 		
 		if (loiDetail.getDeliver() != null) {
 			deliverValue.select(loiDetail.getDeliver());
-		} else {
-			Company PSU = companyService.findByCode("PSU");
-			
-			deliverValue.select(PSU);
+		} else {			
+			deliverValue.select(applicationConfiguration.getDefaultIntLE());
 		}
 		
 		if(loiDetail.getLoiStatus() != null 

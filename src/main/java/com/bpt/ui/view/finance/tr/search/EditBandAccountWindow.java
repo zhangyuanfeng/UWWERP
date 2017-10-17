@@ -8,6 +8,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
 
+import com.bpt.configuration.ApplicationConfiguration;
 import com.bpt.entity.BankAccount;
 import com.bpt.entity.Company;
 import com.bpt.entity.TrustReceipt;
@@ -17,14 +18,14 @@ import com.bpt.service.TrustReceiptService;
 import com.bpt.util.NotificationUtil;
 import com.constant.ItemEnum;
 import com.constant.StringConstants;
-import com.vaadin.data.util.BeanItemContainer;
-import com.vaadin.ui.AbstractSelect.ItemCaptionMode;
+import com.vaadin.v7.data.util.BeanItemContainer;
+import com.vaadin.v7.ui.AbstractSelect.ItemCaptionMode;
 import com.vaadin.ui.Alignment;
 import com.vaadin.ui.Button;
-import com.vaadin.ui.ComboBox;
+import com.vaadin.v7.ui.ComboBox;
 import com.vaadin.ui.GridLayout;
-import com.vaadin.ui.Label;
-import com.vaadin.ui.VerticalLayout;
+import com.vaadin.v7.ui.Label;
+import com.vaadin.v7.ui.VerticalLayout;
 import com.vaadin.ui.Window;
 
 @SuppressWarnings("serial")
@@ -41,6 +42,8 @@ public class EditBandAccountWindow extends Window {
 	private BankAccountService bankAccountService;
 	@Autowired
 	private TrustReceiptService trustReceiptService;
+	@Autowired
+	private ApplicationConfiguration applicationConfiguration;
 
 	private BeanItemContainer<BankAccount> accountContainer;
 	private BeanItemContainer<Company> bankContainer;
@@ -60,7 +63,7 @@ public class EditBandAccountWindow extends Window {
 	private void initData() {
 		
 		//查询出PSU公司
-		Company company = companyService.findByCode(StringConstants.PSU);
+		Company company = applicationConfiguration.getDefaultIntLE();
 		
 		// 将PSU下的银行设置可选择的银行
 		List<Company> banks = bankAccountService.findCompanyBank(company);

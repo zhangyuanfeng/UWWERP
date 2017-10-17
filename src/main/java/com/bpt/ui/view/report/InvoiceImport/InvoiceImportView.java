@@ -26,10 +26,10 @@ import com.bpt.ui.view.physical.intention.IntentionDetail;
 import com.bpt.ui.view.report.ReportView;
 import com.bpt.ui.view.report.export.TableExport;
 import com.constant.StringConstants;
-import com.vaadin.data.Property;
-import com.vaadin.data.util.IndexedContainer;
-import com.vaadin.event.ItemClickEvent;
-import com.vaadin.event.ItemClickEvent.ItemClickListener;
+import com.vaadin.v7.data.Property;
+import com.vaadin.v7.data.util.IndexedContainer;
+import com.vaadin.v7.event.ItemClickEvent;
+import com.vaadin.v7.event.ItemClickEvent.ItemClickListener;
 import com.vaadin.navigator.ViewChangeListener.ViewChangeEvent;
 import com.vaadin.server.FileDownloader;
 import com.vaadin.server.FontAwesome;
@@ -40,11 +40,11 @@ import com.vaadin.spring.annotation.UIScope;
 import com.vaadin.ui.Alignment;
 import com.vaadin.ui.Button;
 import com.vaadin.ui.CustomComponent;
-import com.vaadin.ui.CustomTable;
-import com.vaadin.ui.HorizontalLayout;
+import com.vaadin.v7.ui.Table;
+import com.vaadin.v7.ui.HorizontalLayout;
 import com.vaadin.ui.UI;
-import com.vaadin.ui.VerticalLayout;
-import com.vaadin.ui.CustomTable.ColumnGenerator;
+import com.vaadin.v7.ui.VerticalLayout;
+import com.vaadin.v7.ui.Table.ColumnGenerator;
 
 @UIScope
 @SpringView(name = InvoiceImportView.InvoiceImport_VIEW)
@@ -202,7 +202,7 @@ public class InvoiceImportView extends CustomComponent implements BaseView {
 			@Override
 			public void itemClick(ItemClickEvent event) {
 				if (event.isDoubleClick()) {
-					com.vaadin.data.Item item = event.getItem();
+					com.vaadin.v7.data.Item item = event.getItem();
 					String contractid = (String) item.getItemProperty("Crt_No.").getValue();
 					Contract contract = contractService.findByContractId(contractid);
 					if (contract.getStatusId().getStatusName().startsWith("Offer")) {
@@ -251,7 +251,7 @@ public class InvoiceImportView extends CustomComponent implements BaseView {
 		SimpleDateFormat formatter = new SimpleDateFormat("yyyy-MM-dd");
 		filterTable.addGeneratedColumn("BL_Date", new ColumnGenerator() {
 			@Override
-			public Object generateCell(CustomTable source, Object itemId, Object columnId) {
+			public Object generateCell(Table source, Object itemId, Object columnId) {
 
 				Object d = container.getContainerProperty(itemId, columnId).getValue();
 				if (d != null) {
@@ -264,7 +264,7 @@ public class InvoiceImportView extends CustomComponent implements BaseView {
 		});
 		filterTable.addGeneratedColumn("Inv_Date", new ColumnGenerator() {
 			@Override
-			public Object generateCell(CustomTable source, Object itemId, Object columnId) {
+			public Object generateCell(Table source, Object itemId, Object columnId) {
 
 				Object d = container.getContainerProperty(itemId, columnId).getValue();
 				if (d != null) {
@@ -278,7 +278,7 @@ public class InvoiceImportView extends CustomComponent implements BaseView {
 		// 格式化Inv_Value
 		filterTable.addGeneratedColumn("Inv_Value", new ColumnGenerator() {
 			@Override
-			public Object generateCell(CustomTable source, Object itemId, Object columnId) {
+			public Object generateCell(Table source, Object itemId, Object columnId) {
 
 				Object value = container.getContainerProperty(itemId, columnId).getValue();
 				if (value != null) {

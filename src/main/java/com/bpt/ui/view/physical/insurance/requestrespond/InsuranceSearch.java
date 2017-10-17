@@ -17,17 +17,17 @@ import com.bpt.ui.component.ErpFilterGenerator;
 import com.bpt.ui.component.ErpPagedFilterTable;
 import com.bpt.ui.view.physical.insurance.EditInsuranceMainWindow;
 import com.constant.StringConstants;
-import com.vaadin.data.util.BeanItemContainer;
-import com.vaadin.data.util.IndexedContainer;
+import com.vaadin.v7.data.util.BeanItemContainer;
+import com.vaadin.v7.data.util.IndexedContainer;
 import com.vaadin.ui.Button;
 import com.vaadin.ui.CssLayout;
 import com.vaadin.ui.CustomComponent;
-import com.vaadin.ui.CustomTable;
-import com.vaadin.ui.CustomTable.ColumnGenerator;
-import com.vaadin.ui.HorizontalLayout;
-import com.vaadin.ui.Label;
+import com.vaadin.v7.ui.Table;
+import com.vaadin.v7.ui.Table.ColumnGenerator;
+import com.vaadin.v7.ui.HorizontalLayout;
+import com.vaadin.v7.ui.Label;
 import com.vaadin.ui.UI;
-import com.vaadin.ui.VerticalLayout;
+import com.vaadin.v7.ui.VerticalLayout;
 
 @SuppressWarnings("serial")
 @Component
@@ -139,35 +139,10 @@ public class InsuranceSearch extends CustomComponent {
 		filterTable.setColumnHeader("compensateRecord", StringConstants.compensateRecord);
 		filterTable.setColumnHeader("action", StringConstants.ACTION);
 
-		SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
-		filterTable.addGeneratedColumn("issueDate", new ColumnGenerator() {
-			@Override
-			public Object generateCell(CustomTable source, Object itemId, Object columnId) {
-				InsuranceRespond insuranceRespond = (InsuranceRespond) itemId;
-				if (insuranceRespond.getIssueDate() != null) {
-					return new Label(sdf.format(insuranceRespond.getIssueDate()));
-				} else {
-					return new Label();
-				}
-			}
-		});
-
-		filterTable.addGeneratedColumn("payDate", new ColumnGenerator() {
-			@Override
-			public Object generateCell(CustomTable source, Object itemId, Object columnId) {
-				InsuranceRespond insuranceRespond = (InsuranceRespond) itemId;
-				if (insuranceRespond.getPayDate() != null) {
-					return new Label(sdf.format(insuranceRespond.getPayDate()));
-				} else {
-					return new Label();
-				}
-			}
-		});
-
 		filterTable.addGeneratedColumn("action", new ColumnGenerator() {
 
 			@Override
-			public Object generateCell(CustomTable source, Object itemId, Object columnId) {
+			public Object generateCell(Table source, Object itemId, Object columnId) {
 				InsuranceRespond insuranceRespond = (InsuranceRespond) itemId;
 				Contractresource contractresource = contractresourceService.findById(insuranceRespond.getResourceId());
 				Insurance insurance = insuranceService.findById(insuranceRespond.getInsuranceId());

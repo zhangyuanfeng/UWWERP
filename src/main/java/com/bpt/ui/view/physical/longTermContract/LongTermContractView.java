@@ -20,10 +20,10 @@ import com.bpt.ui.view.physical.longTermContract.search.LongTermContractResponse
 import com.bpt.ui.view.physical.longTermContract.search.LongTermContractSearch;
 import com.bpt.ui.view.report.export.TableExport;
 import com.constant.StringConstants;
-import com.vaadin.data.util.BeanItemContainer;
-import com.vaadin.data.util.IndexedContainer;
-import com.vaadin.event.ItemClickEvent;
-import com.vaadin.event.ItemClickEvent.ItemClickListener;
+import com.vaadin.v7.data.util.BeanItemContainer;
+import com.vaadin.v7.data.util.IndexedContainer;
+import com.vaadin.v7.event.ItemClickEvent;
+import com.vaadin.v7.event.ItemClickEvent.ItemClickListener;
 import com.vaadin.navigator.ViewChangeListener.ViewChangeEvent;
 import com.vaadin.server.FileDownloader;
 import com.vaadin.server.FontAwesome;
@@ -33,20 +33,20 @@ import com.vaadin.spring.annotation.UIScope;
 import com.vaadin.ui.Alignment;
 import com.vaadin.ui.Button;
 import com.vaadin.ui.CssLayout;
-import com.vaadin.ui.CustomTable;
-import com.vaadin.ui.CustomTable.ColumnGenerator;
-import com.vaadin.ui.HorizontalLayout;
-import com.vaadin.ui.Label;
+import com.vaadin.v7.ui.Table;
+import com.vaadin.v7.ui.Table.ColumnGenerator;
+import com.vaadin.v7.ui.HorizontalLayout;
+import com.vaadin.v7.ui.Label;
 import com.vaadin.ui.MenuBar;
 import com.vaadin.ui.MenuBar.Command;
 import com.vaadin.ui.MenuBar.MenuItem;
 import com.vaadin.ui.UI;
-import com.vaadin.ui.VerticalLayout;
+import com.vaadin.v7.ui.VerticalLayout;
 
 @SuppressWarnings("serial")
 @UIScope
 @SpringView(name = LongTermContractView.LONGTERMCONTRACT_VIEW)
-public class LongTermContractView extends ExtendedBaseView{
+public class LongTermContractView extends ExtendedBaseView {
 
 	public final static String LONGTERMCONTRACT_VIEW = "longTermContractView";
 
@@ -166,7 +166,7 @@ public class LongTermContractView extends ExtendedBaseView{
 
 		table.addGeneratedColumn("ltContractRef", new ColumnGenerator() {
 			@Override
-			public Object generateCell(CustomTable source, Object itemId, Object columnId) {
+			public Object generateCell(Table source, Object itemId, Object columnId) {
 				LongTermContractResponse contractRespond = (LongTermContractResponse) itemId;
 				HorizontalLayout btnLayout = new HorizontalLayout();
 				Button btn = new Button(contractRespond.getLtContractRef());
@@ -183,46 +183,10 @@ public class LongTermContractView extends ExtendedBaseView{
 			}
 		});
 
-		SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
-		table.addGeneratedColumn("contractCreateDate", new ColumnGenerator() {
-			@Override
-			public Object generateCell(CustomTable source, Object itemId, Object columnId) {
-				LongTermContractResponse contractRespond = (LongTermContractResponse) itemId;
-				if (contractRespond.getContractCreateDate() == null)
-					return new Label();
-				else
-					return new Label(sdf.format(contractRespond.getContractCreateDate()));
-			}
-		});
-
-		table.addGeneratedColumn("contractDate", new ColumnGenerator() {
-			@Override
-			public Object generateCell(CustomTable source, Object itemId, Object columnId) {
-				LongTermContractResponse contractRespond = (LongTermContractResponse) itemId;
-				SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
-				if (contractRespond.getContractDate() == null)
-					return new Label();
-				else
-					return new Label(sdf.format(contractRespond.getContractDate()));
-			}
-		});
-
-		table.addGeneratedColumn("contractExpiredDate", new ColumnGenerator() {
-			@Override
-			public Object generateCell(CustomTable source, Object itemId, Object columnId) {
-				LongTermContractResponse contractRespond = (LongTermContractResponse) itemId;
-				SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
-				if (contractRespond.getContractExpiredDate() == null)
-					return new Label();
-				else
-					return new Label(sdf.format(contractRespond.getContractExpiredDate()));
-			}
-		});
-
 		table.setVisibleColumns("ltContractRef", "statusName", "counterparty", "brokerCompany", "regardAsCompany",
 				"counterpartyRef", "traderUser", "intBu", "quantity", "quantityUnit", "contractDate",
 				"contractExpiredDate", "operatorUser", "contractCreateDate");
-		
+
 		return table;
 	}
 
@@ -253,9 +217,9 @@ public class LongTermContractView extends ExtendedBaseView{
 
 	@Override
 	public void enter(ViewChangeEvent event) {
-		if(isAccessible()){
+		if (isAccessible()) {
 			refresh();
-		}else{
+		} else {
 			setCompositionRoot(new Label("You have no access to this view."));
 		}
 	}

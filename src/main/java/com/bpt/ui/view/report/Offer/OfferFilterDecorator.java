@@ -7,34 +7,33 @@ import java.util.Locale;
 import org.tepi.filtertable.FilterDecorator;
 import org.tepi.filtertable.numberfilter.NumberFilterPopupConfig;
  
-import com.bpt.ui.view.report.Settlement.SettlementView.PAYMODE;
 import com.vaadin.server.Resource;
 import com.vaadin.server.ThemeResource;
-import com.vaadin.shared.ui.datefield.Resolution;
+import com.vaadin.v7.shared.ui.datefield.Resolution;
  
 @SuppressWarnings("serial")
 public class OfferFilterDecorator implements FilterDecorator, Serializable {
 
  
-	@Override
-    public String getEnumFilterDisplayName(Object propertyId, Object value) {
-        if ("PAYMODE".equals(propertyId)) {
-            PAYMODE state = (PAYMODE) value;
-            switch (state) {
-            case TT:
-                return "TT";
-            case DD:
-                return "DD";
-            case CHQ:
-                return "CHQ";
-            case LC:
-                return "LC";
-            case TT_LC:
-                return "TT_LC";
-            }
-        }
-        return null;
-    }
+//	@Override
+//    public String getEnumFilterDisplayName(Object propertyId, Object value) {
+//        if ("PAYMODE".equals(propertyId)) {
+//           // PAYMODE state = (PAYMODE) value;
+//            switch (state) {
+//            case TT:
+//                return "TT";
+//            case DD:
+//                return "DD";
+//            case CHQ:
+//                return "CHQ";
+//            case LC:
+//                return "LC";
+//            case TT_LC:
+//                return "TT_LC";
+//            }
+//        }
+//        return null;
+//    }
  
     @Override
     public Resource getEnumFilterIcon(Object propertyId, Object value) {
@@ -132,4 +131,16 @@ public class OfferFilterDecorator implements FilterDecorator, Serializable {
         // TODO Auto-generated method stub
         return null;
     }
+
+	@Override
+	public String getNumberValidationErrorMessage() {
+		// TODO Auto-generated method stub
+		return null;
+	}
+
+	@Override
+	public String getEnumFilterDisplayName(Object propertyId, Object value) {
+		// TODO Auto-generated method stub
+		return null;
+	}
 }

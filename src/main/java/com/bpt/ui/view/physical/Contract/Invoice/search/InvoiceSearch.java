@@ -39,10 +39,10 @@ import com.bpt.ui.view.report.export.TableExport;
 import com.bpt.util.NotificationUtil;
 import com.constant.ItemConstants;
 import com.constant.StringConstants;
-import com.vaadin.data.util.BeanItemContainer;
-import com.vaadin.data.util.IndexedContainer;
-import com.vaadin.event.ItemClickEvent;
-import com.vaadin.event.ItemClickEvent.ItemClickListener;
+import com.vaadin.v7.data.util.BeanItemContainer;
+import com.vaadin.v7.data.util.IndexedContainer;
+import com.vaadin.v7.event.ItemClickEvent;
+import com.vaadin.v7.event.ItemClickEvent.ItemClickListener;
 //import com.vaadin.server.FileDownloader;
 import com.vaadin.server.FontAwesome;
 import com.vaadin.server.StreamResource;
@@ -50,15 +50,15 @@ import com.vaadin.ui.Alignment;
 import com.vaadin.ui.Button;
 import com.vaadin.ui.CssLayout;
 import com.vaadin.ui.CustomComponent;
-import com.vaadin.ui.CustomTable;
-import com.vaadin.ui.CustomTable.ColumnGenerator;
-import com.vaadin.ui.HorizontalLayout;
-import com.vaadin.ui.Label;
+import com.vaadin.v7.ui.Table;
+import com.vaadin.v7.ui.Table.ColumnGenerator;
+import com.vaadin.v7.ui.HorizontalLayout;
+import com.vaadin.v7.ui.Label;
 import com.vaadin.ui.MenuBar;
 import com.vaadin.ui.MenuBar.Command;
 import com.vaadin.ui.MenuBar.MenuItem;
 import com.vaadin.ui.UI;
-import com.vaadin.ui.VerticalLayout;
+import com.vaadin.v7.ui.VerticalLayout;
 import com.vaadin.ui.Window;
 
 @SuppressWarnings("serial")
@@ -116,7 +116,7 @@ public class InvoiceSearch extends CustomComponent {
 			addContractInvoiceWindow.setWidth("1500px");
 			UI.getCurrent().addWindow(addContractInvoiceWindow);
 		});
-		
+
 		addoldResourceInvoice.addClickListener(e -> {
 			AddInvoiceWindow addInvoiceWindow = new AddInvoiceWindow(context);
 			addInvoiceWindow.initNewData(invoiceRequest.getRole());
@@ -183,23 +183,10 @@ public class InvoiceSearch extends CustomComponent {
 
 		table.setFilterDecorator(new PaymentDecorator());
 
-		SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
-		table.addGeneratedColumn("createDate", new ColumnGenerator() {
-			@Override
-			public Object generateCell(CustomTable source, Object itemId, Object columnId) {
-				InvoiceResponse invoiceResponse = (InvoiceResponse) itemId;
-				if (invoiceResponse.getCreateDate() != null) {
-					return new Label(sdf.format(invoiceResponse.getCreateDate()));
-				} else {
-					return new Label();
-				}
-			}
-		});
-
 		table.addGeneratedColumn("action", new ColumnGenerator() {
 
 			@Override
-			public Object generateCell(CustomTable source, Object itemId, Object columnId) {
+			public Object generateCell(Table source, Object itemId, Object columnId) {
 				InvoiceResponse invoiceResponse = (InvoiceResponse) itemId;
 				HorizontalLayout operationLayout = new HorizontalLayout();
 				// 浏览按钮
@@ -390,7 +377,7 @@ public class InvoiceSearch extends CustomComponent {
 		for (Item item : paymentStatusList) {
 			statusMenuBar.addItem(item.getName(), new SearchCommand(item)).setCheckable(true);
 		}
-		
+
 		addoldResourceInvoice = new Button(StringConstants.Old_Resource_Invoice);
 		addoldResourceInvoice.setIcon(FontAwesome.PLUS);
 		addoldResourceInvoice.addStyleName("erp-btn erp-primary erp-pull-right");
@@ -465,7 +452,8 @@ public class InvoiceSearch extends CustomComponent {
 		tableExport = context.getBean(TableExport.class);
 		tableExport.initData("Invoice Report", table);
 
-		CustFileDownloader xlsxDownloader = new CustFileDownloader(new StreamResource(tableExport, "Invoice_Report.xlsx"));
+		CustFileDownloader xlsxDownloader = new CustFileDownloader(
+				new StreamResource(tableExport, "Invoice_Report.xlsx"));
 		xlsxDownloader.extend(export);
 
 		table.addValueChangeListener(e -> {
@@ -479,7 +467,8 @@ public class InvoiceSearch extends CustomComponent {
 			tableExport.clear();
 			tableExport.initData("Invoice Report", table);
 
-			CustFileDownloader downloader = new CustFileDownloader(new StreamResource(tableExport, "Invoice_Report.xlsx"));
+			CustFileDownloader downloader = new CustFileDownloader(
+					new StreamResource(tableExport, "Invoice_Report.xlsx"));
 			downloader.extend(exportBT);
 		});
 
