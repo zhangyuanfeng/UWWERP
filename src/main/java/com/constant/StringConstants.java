@@ -1621,6 +1621,8 @@ public class StringConstants {
 
 	public static final String SOLDED = "Sold";
 	public static final String Refresh = "Refresh";
+	
+	public static final String DeclearDisport = "DeclearDisport?";
 
 	public static final String Old_Resource_Invoice = "Old Resource Invoice";
 	public static final String Contract_No = "Contract No.";

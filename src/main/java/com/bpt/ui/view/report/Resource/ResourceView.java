@@ -151,7 +151,7 @@ public class ResourceView extends CustomComponent implements BaseView {
 		Button refreshBtn = new Button(StringConstants.Refresh);
 		refreshBtn.setIcon(FontAwesome.REFRESH);
 		refreshBtn.addStyleName("erp-btn erp-primary erp-pull-right");
-		refreshBtn.addClickListener(e->{
+		refreshBtn.addClickListener(e->{ 
 			updateData();
 		});
 		mainLayout.addComponent(refreshBtn);
@@ -353,8 +353,6 @@ public class ResourceView extends CustomComponent implements BaseView {
 			filterTable.setColumnHeader(entry.getKey(), entry.getValue());
 		}
 		
-		
-
 		container.addAll(datas);
 		return filterTable;
 	}
@@ -404,7 +402,8 @@ public class ResourceView extends CustomComponent implements BaseView {
 					}
 				}
 			
-			container = new ErpIndexedContainer(tabsMap);
+			container.removeAllItems();
+			container.removeAllContainerFilters();
 			container.addAll(datas);
 	}
 

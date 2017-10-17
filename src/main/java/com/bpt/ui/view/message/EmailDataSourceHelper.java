@@ -132,11 +132,11 @@ public class EmailDataSourceHelper {
 				SimpleDateFormat dateFormat = new SimpleDateFormat("yyyy-MM-dd");
 				StringBuffer vesselDate = new StringBuffer("8.预计船期：");
 
-				if (resource.getLaycanStartDate() != null && resource.getLaycanStartDate() != null) {
+				if (resource.getLaycanStartDate() != null && resource.getLaycanEndDate() != null) {
 					// 优先取Laycan
 					vesselDate.append("Laycan ");
 					vesselDate.append(dateFormat.format(resource.getLaycanStartDate()) + "	to	"
-							+ dateFormat.format(resource.getLaycanStartDate()));
+							+ dateFormat.format(resource.getLaycanEndDate()));
 				} else if (resource.getLatestShipmentDate() != null) {
 					// 最晚装期
 					vesselDate.append("Latest Shipment ");
@@ -284,7 +284,7 @@ public class EmailDataSourceHelper {
 				SimpleDateFormat dateFormat = new SimpleDateFormat("yyyy-MM-dd");
 				StringBuffer vesselDate = new StringBuffer("8.预计船期：");
 
-				if (resource.getLaycanStartDate() != null && resource.getLaycanStartDate() != null) {
+				if (resource.getLaycanStartDate() != null && resource.getLaycanEndDate() != null) {
 					// 优先取Laycan
 					vesselDate.append("Laycan ");
 					vesselDate.append(dateFormat.format(resource.getLaycanStartDate()) + "	to	"
@@ -488,11 +488,11 @@ public class EmailDataSourceHelper {
 				SimpleDateFormat dateFormat = new SimpleDateFormat("yyyy-MM-dd");
 				StringBuffer vesselDate = new StringBuffer("8.预计船期：");
 
-				if (resource.getLaycanStartDate() != null && resource.getLaycanStartDate() != null) {
+				if (resource.getLaycanStartDate() != null && resource.getLaycanEndDate() != null) {
 					// 优先取Laycan
 					vesselDate.append("Laycan ");
 					vesselDate.append(dateFormat.format(resource.getLaycanStartDate()) + "		"
-							+ dateFormat.format(resource.getLaycanStartDate()));
+							+ dateFormat.format(resource.getLaycanEndDate()));
 				} else if (resource.getLatestShipmentDate() != null) {
 					// 最晚装期
 					vesselDate.append("Latest Shipment ");
@@ -599,11 +599,11 @@ public class EmailDataSourceHelper {
 				SimpleDateFormat dateFormat = new SimpleDateFormat("yyyy-MM-dd");
 				StringBuffer vesselDate = new StringBuffer("8.预计船期：");
 
-				if (resource.getLaycanStartDate() != null && resource.getLaycanStartDate() != null) {
+				if (resource.getLaycanStartDate() != null && resource.getLaycanEndDate() != null) {
 					// 优先取Laycan
 					vesselDate.append("Laycan ");
 					vesselDate.append(dateFormat.format(resource.getLaycanStartDate()) + "		"
-							+ dateFormat.format(resource.getLaycanStartDate()));
+							+ dateFormat.format(resource.getLaycanEndDate()));
 				} else if (resource.getLatestShipmentDate() != null) {
 					// 最晚装期
 					vesselDate.append("Latest Shipment ");

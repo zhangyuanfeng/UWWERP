@@ -469,6 +469,7 @@ public class ApplyBLTransferWindow extends Window {
 			operationUserValue.setItemCaption(user, user.getLastname() + user.getFirstname());
 		}
 
+		operationUserValue.setValue(getCurrentUser());
 	}
 
 	public void initData(Ladingbill ladingBillId) {

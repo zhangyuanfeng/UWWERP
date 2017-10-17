@@ -212,3 +212,6 @@ LEFT JOIN contract_payment_detail cpd on cpd.contract_invoice_id = cid.invoice_i
 LEFT JOIN contract_payment cp on cp.id = cpd.payment_id
 WHERE cp.payment_status = 38 and ccd.contractresource_id = cr.id 
 and ccd.cost_type = 29 )) as export_pay on export_pay.id = cpidTocsid.ci 
+LEFT JOIN (select brm.resource_id,'Decleared' info from bl_disport_mapping bdm
+LEFT JOIN bl_resource_mapping brm on bdm.bl_id = brm.bl_id
+GROUP BY  brm.resource_id ) ddinfo ON ddinfo.resource_id = cpidTocsid.ci

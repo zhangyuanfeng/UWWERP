@@ -58,6 +58,7 @@ public class ResourceRequestWindow extends Window {
 	private DateField startBLValue;
 	private DateField endBLValue;
 	private DateField monthValue;
+	private ComboBox ddValue;
 	
 	private BeanItemContainer<User> userContainer;
 	private BeanItemContainer<Item> commodityContainer;
@@ -118,6 +119,7 @@ public class ResourceRequestWindow extends Window {
 		endBLValue.setValue(resourceReportRespond.getBlToDate());
 		monthValue.setValue(resourceReportRespond.getMonth());
 		soldValue.setValue(resourceReportRespond.getSold());
+		ddValue.setValue(resourceReportRespond.getDeclearDisport());
 		
 	}
 
@@ -137,6 +139,7 @@ public class ResourceRequestWindow extends Window {
 			resourceReportRespond.setBlToDate(endBLValue.getValue());
 			resourceReportRespond.setMonth(monthValue.getValue());
 			resourceReportRespond.setSold((String) soldValue.getValue());
+			resourceReportRespond.setDeclearDisport((String) ddValue.getValue());
 			panel.setResourceReportRespond(resourceReportRespond);
 			panel.updateData();
 			close();
@@ -158,6 +161,7 @@ public class ResourceRequestWindow extends Window {
 			endBLValue.setValue(null);
 			monthValue.setValue(null);
 			soldValue.setValue(null);
+			ddValue.setValue(null);
 		});
 
 	}
@@ -193,7 +197,7 @@ public class ResourceRequestWindow extends Window {
 	}
 
 	private GridLayout buildInput() {
-		GridLayout grid = new GridLayout(4, 7);
+		GridLayout grid = new GridLayout(4, 8);
 		grid.setWidth("100%");
 		grid.addStyleName("erp-form");
 		grid.setSpacing(true);
@@ -352,6 +356,16 @@ public class ResourceRequestWindow extends Window {
 		blLayout.addComponent(endBLValue);
 		grid.addComponent(blLayout, 1, 6, 3, 6);
 
+		Label ddLabel = new Label(StringConstants.DeclearDisport);
+		ddLabel.addStyleName("erp-form-label");
+		grid.addComponent(ddLabel, 0, 7);
+		ddValue = new ComboBox();
+		ddValue.addItem("Decleared");
+		ddValue.addItem("UnDelcear");
+		ddValue.setNullSelectionAllowed(true);
+		ddValue.addStyleName("erp-form-control");
+		grid.addComponent(ddValue,1,7);
+		
 		return grid;
 	}
 }
