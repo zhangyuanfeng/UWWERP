@@ -454,9 +454,11 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 				contractInvoice.setNoNeedFd(0);
 			}
 
-			contractInvoice.setInvoiceType((Item) InvoiceTypeValue.getValue());
+			Item oldInvoiceType = contractInvoice.getInvoiceType();
+			Item newInvoiceType = (Item) InvoiceTypeValue.getValue();
+			contractInvoice.setInvoiceType(newInvoiceType);
 
-			if (contractInvoice.getId() == null) {
+			if (contractInvoice.getId() == null || !oldInvoiceType.equals(newInvoiceType)) {
 				Contractresource resource = null;
 				Contract contractTmp = null;
 				if (!ObjectUtils.isEmpty(contractInvoiceDetails)) {
@@ -474,9 +476,9 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 				if (contractTmp == null)
 					contractTmp = contract;
 
-				if (contractInvoice.getInvoiceRef() == null)
-					contractInvoice.setInvoiceRef(
-							contractInvoiceService.findInvoiceRef(resource, contractTmp, contractInvoice));
+				// if (contractInvoice.getInvoiceRef() == null)
+				contractInvoice
+						.setInvoiceRef(contractInvoiceService.findInvoiceRef(resource, contractTmp, contractInvoice));
 			}
 
 			contractInvoice.setCounterpartyId((Company) CounterpartyValue.getValue());
@@ -544,6 +546,7 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 					contractShipmentEventService.save(contractShipmentEventt, fileList);
 				}
 			}
+			NotificationUtil.success("Save success!");
 			commitAfter();
 		});
 
@@ -611,7 +614,6 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 			contractInvoice.setUpdateBy(getCurrentUser());
 			contractInvoice.setUpdateTime(new Date());
 			contractInvoice.setLc((Letterofcredit) LCValue.getValue());
-			contractInvoice.setInvoiceType((Item) InvoiceTypeValue.getValue());
 
 			if (fdcheckbox.getValue()) {
 				contractInvoice.setNoNeedFd(1);
@@ -619,7 +621,11 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 				contractInvoice.setNoNeedFd(0);
 			}
 
-			if (contractInvoice.getId() == null) {
+			Item oldInvoiceType = contractInvoice.getInvoiceType();
+			Item newInvoiceType = (Item) InvoiceTypeValue.getValue();
+			contractInvoice.setInvoiceType(newInvoiceType);
+
+			if (contractInvoice.getId() == null || !oldInvoiceType.equals(newInvoiceType)) {
 				Contractresource resource = null;
 				Contract contractTmp = null;
 				if (!ObjectUtils.isEmpty(contractInvoiceDetails)) {
@@ -643,9 +649,9 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 
 				if (contractTmp == null)
 					contractTmp = contract;
-				if (contractInvoice.getInvoiceRef() == null)
-					contractInvoice.setInvoiceRef(
-							contractInvoiceService.findInvoiceRef(resource, contractTmp, contractInvoice));
+				// if (contractInvoice.getInvoiceRef() == null)
+				contractInvoice
+						.setInvoiceRef(contractInvoiceService.findInvoiceRef(resource, contractTmp, contractInvoice));
 			}
 
 			contractInvoice.setCounterpartyId((Company) CounterpartyValue.getValue());
@@ -826,9 +832,12 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 			contractInvoice.setUpdateBy(getCurrentUser());
 			contractInvoice.setUpdateTime(new Date());
 			contractInvoice.setLc((Letterofcredit) LCValue.getValue());
-			contractInvoice.setInvoiceType((Item) InvoiceTypeValue.getValue());
 
-			if (contractInvoice.getId() == null) {
+			Item oldInvoiceType = contractInvoice.getInvoiceType();
+			Item newInvoiceType = (Item) InvoiceTypeValue.getValue();
+			contractInvoice.setInvoiceType(newInvoiceType);
+
+			if (contractInvoice.getId() == null || !oldInvoiceType.equals(newInvoiceType)) {
 				Contractresource resource = null;
 				Contract contractTmp = null;
 				if (!ObjectUtils.isEmpty(contractInvoiceDetails)) {
@@ -2448,8 +2457,8 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 				arAmount = arAmount.subtract(value);
 			}
 		}
-		System.out.println("AR:" + arAmount);
-		System.out.println("AP:" + apAmount);
+		// System.out.println("AR:" + arAmount);
+		// System.out.println("AP:" + apAmount);
 		amount = apAmount.subtract(arAmount).setScale(2, BigDecimal.ROUND_HALF_UP);
 		if (amount.compareTo(new BigDecimal("0")) >= 0) {
 			Item paymentRole = itemService.findById(ItemConstants.ITEM_PAYMENT_ROLE_CREDIT);
