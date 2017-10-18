@@ -7,13 +7,11 @@ import org.springframework.context.ApplicationContext;
 
 import com.bpt.ui.view.BaseView;
 import com.bpt.ui.view.finance.FinanceView;
-import com.bpt.ui.view.finance.payment.search.MakePaymentSearch;
 import com.constant.StringConstants;
 import com.vaadin.navigator.ViewChangeListener.ViewChangeEvent;
 import com.vaadin.server.FontAwesome;
 import com.vaadin.spring.annotation.SpringView;
 import com.vaadin.spring.annotation.UIScope;
-import com.vaadin.ui.Button;
 import com.vaadin.ui.CustomComponent;
 import com.vaadin.ui.TabSheet;
 import com.vaadin.v7.ui.VerticalLayout;
@@ -33,7 +31,6 @@ public class NoticeLCArrivalView extends CustomComponent implements BaseView {
 	@PostConstruct
 	private void init() {
 		initUI();
-		initData();
 	}
 
 	private void initUI() {
@@ -54,9 +51,8 @@ public class NoticeLCArrivalView extends CustomComponent implements BaseView {
 
 		setSizeFull();
 		setCompositionRoot(mainLayout);
-		
-	}
 
+	}
 
 	private void initData() {
 		noticeArrivalSearch.updateData();
@@ -88,7 +84,7 @@ public class NoticeLCArrivalView extends CustomComponent implements BaseView {
 	}
 
 	public void refresh() {
-		initData();
+		// initData();
 	}
 
 }
