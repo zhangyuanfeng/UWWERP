@@ -21,6 +21,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 
 import com.bpt.entity.BLDDMapping;
+import com.bpt.entity.Commodity;
 import com.bpt.entity.Contract;
 import com.bpt.entity.ContractConfirmedTransfer;
 import com.bpt.entity.ContractEventFile;
@@ -687,11 +688,14 @@ public class AddContractEventWindow extends Window {
 								return;
 							}
 						}
-					} else if (eventType.getId().intValue() == ItemEnum.getInstance().CONTRACT_EVENT_ACTUAL_RESULTS.getId()) {
-						List<ContractShipmentEvent> actualList = contractShipmentEventService.findByContractresourceAndEventId(contractresource, eventType);
+					} else if (eventType.getId().intValue() == ItemEnum.getInstance().CONTRACT_EVENT_ACTUAL_RESULTS
+							.getId()) {
+						List<ContractShipmentEvent> actualList = contractShipmentEventService
+								.findByContractresourceAndEventId(contractresource, eventType);
 						for (ContractShipmentEvent actualEvent : actualList) {
 							if (actualEvent.getEventName().equals(eventName)) {
-								NotificationUtil.error("Resource:" + actualEvent.getContractresource().getResourceRef()+ " has an event-type event named " + eventName);
+								NotificationUtil.error("Resource:" + actualEvent.getContractresource().getResourceRef()
+										+ " has an event-type event named " + eventName);
 								submit.setEnabled(true);
 								return;
 							}
@@ -756,8 +760,7 @@ public class AddContractEventWindow extends Window {
 
 						if (contractresource.getContract().getRoleId().getId() == ItemConstants.ITEM_ROLE_SELLER
 								&& (eventType.getId().equals(ItemConstants.ITEM_VESSEL_NOMINATION)
-										|| eventType.getId().equals(ItemConstants.ITEM_VESSEL_MOVEMENT)
-										)) {
+										|| eventType.getId().equals(ItemConstants.ITEM_VESSEL_MOVEMENT))) {
 
 							Contractresource buyRes = contractresource.getCounterpartyResource();
 							if (buyRes == null) {
@@ -792,7 +795,8 @@ public class AddContractEventWindow extends Window {
 									contractEventFileList);
 
 						if (eventType.getId().intValue() == ItemConstants.ITEM_ACTUAL_RESULTS) {
-							List<ResourceComponent> resourceComponentList = getActualResultsParameter(contractresource,contractShipmentEvent);
+							List<ResourceComponent> resourceComponentList = getActualResultsParameter(contractresource,
+									contractShipmentEvent);
 							if (!ObjectUtils.isEmpty(eventTypeContainer.getItemIds())) {
 								for (ResourceComponent component : resourceComponentList) {
 									resourceComponentService.save(component);
@@ -1169,6 +1173,7 @@ public class AddContractEventWindow extends Window {
 
 	private List<ResourceComponent> getActualResultsParameter(Contractresource contractresource,
 			ContractShipmentEvent event) {
+
 		List<ResourceComponent> list = new ArrayList<ResourceComponent>();
 
 		if (contractresource == null || contractresource.getId() == null || event == null || event.getId() == null)
@@ -1177,43 +1182,53 @@ public class AddContractEventWindow extends Window {
 		// 合同类型：买盘、卖盘
 		boolean isSell = contractresource.getContract().getRoleId().getId().equals(ItemConstants.ITEM_ROLE_SELLER);
 
+		// 根据资源获取所有指标，包括合同值、装港、卸港、结算等。
 		List<ResourceComponent> resourceComponents = resourceComponentService.findByContractresource(contractresource);
 
 		if (ObjectUtils.isEmpty(resourceComponents))
 			return list;
 
+		// 根据提单值来过滤，刚好可以将合同指标排除在外，后续的操作基于此集合来处理。
 		List<ResourceComponent> resourceComponentList = new ArrayList<ResourceComponent>();
 		for (ResourceComponent component : resourceComponents) {
 			if (component.getBl() == null)
 				continue;
-
+			if (StringUtils.isTrimEmpty(component.getComponentValueStage()))
+				continue;
 			resourceComponentList.add(component);
 		}
 
+		// 存值
 		List<List<BigDecimal>> arrList = new ArrayList<>();
+		// 存值对应的阶段类型
 		List<List<Integer>> mrkList = new ArrayList<>();
+		// 提单编号_宣港ID_#priceCode: index
 		Map<String, Integer> count = new HashMap<>();
+		// index: 提单编号_宣港ID_#priceCode
 		Map<Integer, String> key = new HashMap<>();
+		// index: resourceComponent
 		Map<Integer, ResourceComponent> componentMap = new HashMap<>();
+
+		// 索引，该值会自增长。
 		int index = 0;
 
 		for (ResourceComponent component : resourceComponentList) {
-			if (StringUtils.isTrimEmpty(component.getComponentValueStage()))
-				continue;
-
-			if (component.getBl() == null)
-				continue;
-
+			// 提单编号
 			String blRef = "";
+
+			// 当前指标的阶段类型
 			int mark = 0;
 
 			String componentName = component.getComponentValueStage();
 			StringTokenizer st = new StringTokenizer(componentName, "|");
+			// 对名称进行分割，如“I/E SHP-083/2017|Load|SAN NICOLAS PORT,PERU”
+			// 分割成：“I/ESHP-083/2017”、“Load”、“SAN NICOLAS PORT,PERU”。
 			Vector<String> elements = new Vector<>();
 			while (st.hasMoreElements()) {
 				elements.addElement(st.nextToken().trim());
 			}
 
+			// 应该都是3个
 			if (elements.size() >= 2) {
 				blRef = (String) elements.get(0);
 				String flag = (String) elements.get(1);
@@ -1231,6 +1246,8 @@ public class AddContractEventWindow extends Window {
 
 			String name = blRef + "_";
 
+			// 装港逻辑，这里有点类似Parameter，以装港为主。
+			// 对于一个装港指标来说，有几个宣港，就有几个对应的结算指标
 			if (mark == 1) {
 				Ladingbill bl = component.getBl();
 
@@ -1242,9 +1259,12 @@ public class AddContractEventWindow extends Window {
 						component.setComponentValueStage(componentName);
 						component.setDisportDeclaration(null);
 
-						name += 0;
+						// name += 0;
+						String tempName = name + 0;
 
-						index = setList(name, mark, component, arrList, mrkList, index, count, key, componentMap);
+						// index = setList(name, mark, component, arrList,
+						// mrkList, index, count, key, componentMap);
+						index = setList(tempName, mark, component, arrList, mrkList, index, count, key, componentMap);
 					} else {
 						for (BLDDMapping bLDDMapping : bLDDMappings) {
 							if (bLDDMapping.getDisportDeclaration() == null)
@@ -1258,9 +1278,14 @@ public class AddContractEventWindow extends Window {
 							component.setComponentValueStage(componentName);
 							component.setDisportDeclaration(bLDDMapping.getDisportDeclaration());
 
-							name += bLDDMapping.getDisportDeclaration().getId();
+							// name +=
+							// bLDDMapping.getDisportDeclaration().getId();
+							String tempName = name + bLDDMapping.getDisportDeclaration().getId();
 
-							index = setList(name, mark, component, arrList, mrkList, index, count, key, componentMap);
+							// index = setList(name, mark, component, arrList,
+							// mrkList, index, count, key, componentMap);
+							index = setList(tempName, mark, component, arrList, mrkList, index, count, key,
+									componentMap);
 						}
 					}
 				} else {// 买盘
@@ -1287,9 +1312,14 @@ public class AddContractEventWindow extends Window {
 							component.setDisportDeclaration(bLDDMapping.getDisportDeclaration());
 							component.setBl(bLDDMapping.getBl());
 
-							name += bLDDMapping.getDisportDeclaration().getId();
+							// name +=
+							// bLDDMapping.getDisportDeclaration().getId();
+							String tempName = name + bLDDMapping.getDisportDeclaration().getId();
 
-							index = setList(name, mark, component, arrList, mrkList, index, count, key, componentMap);
+							// index = setList(name, mark, component, arrList,
+							// mrkList, index, count, key, componentMap);
+							index = setList(tempName, mark, component, arrList, mrkList, index, count, key,
+									componentMap);
 						}
 					}
 
@@ -1299,21 +1329,26 @@ public class AddContractEventWindow extends Window {
 						component.setComponentValueStage(componentName);
 						component.setDisportDeclaration(null);
 
-						name += 0;
+						// name += 0;
+						String tempName = name + 0;
 
-						index = setList(name, mark, component, arrList, mrkList, index, count, key, componentMap);
+						// index = setList(name, mark, component, arrList,
+						// mrkList, index, count, key, componentMap);
+						index = setList(tempName, mark, component, arrList, mrkList, index, count, key, componentMap);
 					}
 				}
+			} else {
+				// 下面的是宣港和结算
+				if (component.getDisportDeclaration() == null)
+					continue;
 
-				continue;
+				// name += component.getDisportDeclaration().getId();
+				String tempName = name + component.getDisportDeclaration().getId();
+
+				// index = setList(name, mark, component, arrList, mrkList,
+				// index, count, key, componentMap);
+				index = setList(tempName, mark, component, arrList, mrkList, index, count, key, componentMap);
 			}
-
-			if (component.getDisportDeclaration() == null)
-				continue;
-
-			name += component.getDisportDeclaration().getId();
-
-			index = setList(name, mark, component, arrList, mrkList, index, count, key, componentMap);
 		}
 
 		return getResourceComponentList(contractresource, event, arrList, mrkList, count, key, componentMap);
@@ -1383,7 +1418,7 @@ public class AddContractEventWindow extends Window {
 				continue;
 
 			String name = code.split("#")[0];
-			String componentCode = key.get(index).split("#")[1];
+			String componentCode = code.split("#")[1];
 
 			if (name.split("_").length < 2)
 				continue;
@@ -1419,21 +1454,26 @@ public class AddContractEventWindow extends Window {
 			tmp.setEvent(event);
 			tmp.setPriceComponent(component.getPriceComponent());
 
+			Commodity commodity = contractresource.getCommodity();
+
 			switch (componentType) {
 			case ItemConstants.ITEM_COMMODITY_COMPONENT:
+				// 化学指标
 				if (componentCode.toLowerCase().equals("fe"))
-					tmp.setValue(average(arr, mrk, FeSettlement));
+					tmp.setValue(average(arr, mrk, FeSettlement, commodity, componentType));
 				else
-					tmp.setValue(average(arr, mrk, ChemicalSettlement));
+					tmp.setValue(average(arr, mrk, ChemicalSettlement, commodity, componentType));
 				break;
 			case ItemConstants.ITEM_PHYSICAL_COMPONENT:
-				tmp.setValue(average(arr, mrk, ChemicalSettlement));
+				// 物理指标
+				tmp.setValue(average(arr, mrk, ChemicalSettlement, commodity, componentType));
 				break;
 			case ItemConstants.ITEM_QUANTITY_COMPONENT:
-				tmp.setValue(average(arr, mrk, WeightSettlement));
+				// 重量指标
+				tmp.setValue(average(arr, mrk, WeightSettlement, commodity, componentType));
 				break;
 			default:
-				tmp.setValue(average(arr, mrk, "CIQ"));
+				tmp.setValue(average(arr, mrk, "CIQ", commodity, componentType));
 				break;
 			}
 
@@ -1450,7 +1490,8 @@ public class AddContractEventWindow extends Window {
 	 * @param mrk
 	 * @return
 	 */
-	protected BigDecimal average(List<BigDecimal> arr, List<Integer> mrk, String settlement) {
+	protected BigDecimal average(List<BigDecimal> arr, List<Integer> mrk, String settlement, Commodity commodity,
+			int componentType) {
 		BigDecimal ave = new BigDecimal(0);
 
 		if (ObjectUtils.isEmpty(arr) || ObjectUtils.isEmpty(mrk) || arr.size() != mrk.size())
@@ -1462,6 +1503,7 @@ public class AddContractEventWindow extends Window {
 		int countCIQ = 0;
 		BigDecimal sumSGS = new BigDecimal(0);
 		int countSGS = 0;
+		// 下面的循环代码没问题，但用汇总这个概念不太合适，各种类型的值，最多只会有一个。
 		for (int i = 0; i < arr.size(); i++) {
 			switch (mrk.get(i)) {
 			case 1:
@@ -1500,15 +1542,77 @@ public class AddContractEventWindow extends Window {
 				ave = sumCIQ.divide(new BigDecimal(countCIQ), 3, BigDecimal.ROUND_HALF_UP);
 			break;
 		case "LP VS CIQ":
-			sum = sumLP.add(sumCIQ);
-			count = countLP + countCIQ;
+			// 这里需要针对FMG、BHP这两种做特殊处理。
+			if (commodity.getDescription().contains("FMG")) {
+				if (componentType == ItemConstants.ITEM_QUANTITY_COMPONENT) {
+					// 重量指标：|CIQ QUANTITY-BL QUANTITY|/BL QUANTITY
+					// >0.005时取平均，小于等于0.005时取CIQ值
+					if (sumCIQ.subtract(sumLP).abs().divide(sumLP, 3, BigDecimal.ROUND_HALF_UP)
+							.compareTo(new BigDecimal("0.005")) > 0) {
+						sum = sumLP.add(sumCIQ);
+						count = countLP + countCIQ;
 
-			if (count > 0)
-				ave = sum.divide(new BigDecimal(count), 3, BigDecimal.ROUND_HALF_UP);
+						if (count > 0)
+							ave = sum.divide(new BigDecimal(count), 3, BigDecimal.ROUND_HALF_UP);
+					} else {
+						ave = sumCIQ;
+					}
+
+				} else {
+					// 其他指标：当CIQ与LOADPORT RESULT的差距>0.5时取平均，小于等于0.5时，取CIQ值；
+					if (sumLP.subtract(sumCIQ).abs().compareTo(new BigDecimal("0.5")) > 0) {
+						sum = sumLP.add(sumCIQ);
+						count = countLP + countCIQ;
+
+						if (count > 0)
+							ave = sum.divide(new BigDecimal(count), 3, BigDecimal.ROUND_HALF_UP);
+					} else {
+						ave = sumCIQ;
+					}
+				}
+
+			} else if (commodity.getDescription().contains("BHP")) {
+				if (componentType == ItemConstants.ITEM_QUANTITY_COMPONENT) {
+					// 重量指标：0.003<|bl quantity-ciq quantity|/bl
+					// quantity<0.008时取平均，小于等于0.003时取CIQ值，>0.8时协商决定
+					BigDecimal dv = sumCIQ.subtract(sumLP).abs().divide(sumLP, 3, BigDecimal.ROUND_HALF_UP);
+					if (dv.compareTo(new BigDecimal("0.003")) > 0 && dv.compareTo(new BigDecimal("0.008")) < 0) {
+						sum = sumLP.add(sumCIQ);
+						count = countLP + countCIQ;
+
+						if (count > 0)
+							ave = sum.divide(new BigDecimal(count), 3, BigDecimal.ROUND_HALF_UP);
+					} else if (dv.compareTo(new BigDecimal("0.003")) <= 0) {
+						ave = sumCIQ;
+					}
+
+				} else {
+					// 其他指标：0.3<load port
+					// result与ciq值的差距<0.8时，取平均，小于等于0.3时取CIQ值，>0.8时双方协商决定
+					BigDecimal dv = sumLP.subtract(sumCIQ).abs();
+					if (dv.compareTo(new BigDecimal("0.3")) > 0 && dv.compareTo(new BigDecimal("0.8")) < 0) {
+						sum = sumLP.add(sumCIQ);
+						count = countLP + countCIQ;
+
+						if (count > 0)
+							ave = sum.divide(new BigDecimal(count), 3, BigDecimal.ROUND_HALF_UP);
+					} else if (dv.compareTo(new BigDecimal("0.3")) <= 0) {
+						ave = sumCIQ;
+					} else {
+						ave = new BigDecimal("0");
+					}
+				}
+			} else {
+				sum = sumLP.add(sumCIQ);
+				count = countLP + countCIQ;
+
+				if (count > 0)
+					ave = sum.divide(new BigDecimal(count), 3, BigDecimal.ROUND_HALF_UP);
+			}
 			break;
 		case "CIQ VS SGS":
-			sum = sumLP.add(sumSGS);
-			count = countLP + countSGS;
+			sum = sumCIQ.add(sumSGS);
+			count = countCIQ + countSGS;
 
 			if (count > 0)
 				ave = sum.divide(new BigDecimal(count), 3, BigDecimal.ROUND_HALF_UP);
