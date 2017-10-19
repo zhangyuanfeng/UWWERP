@@ -37,6 +37,8 @@ public class RMBUSDSearchService {
 			if (rmbUSDRequest.getDateEnd() != null)
 				sql += "and tmp.date <= UNIX_TIMESTAMP("+ sdf.format(rmbUSDRequest.getDateEnd()) +") ";
 		}
+		
+		sql += "order by tmp.date asc ";
 
 		return jdbcTemplate.query(sql, rowMappernew);
 	}
