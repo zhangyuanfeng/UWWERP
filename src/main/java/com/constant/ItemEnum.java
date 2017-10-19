@@ -209,6 +209,7 @@ public class ItemEnum {
 	// Folder
 	public Content SWAP_FOLDER = new Content("Swap数据文件夹路径", "Folder");
 	public Content STOCK_FOLDER = new Content("Stock数据文件夹路径", "Folder");
+	public Content RMB_USD_FOLDER = new Content("RMB-USD数据文件夹路径", "Folder");
 
 	// Derivative Trading Type
 	public Content DERIVATIVE_TRADING_TYPE_BUY = new Content("Buy", "Derivative Trading Type");

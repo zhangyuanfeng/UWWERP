@@ -4,6 +4,7 @@ import com.bpt.ui.view.excel.market.MarketElementExcelView;
 import com.bpt.ui.view.excel.market.MarketElementManageView;
 import com.bpt.ui.view.excel.market.approval.MarketElementTmpApproval;
 import com.bpt.ui.view.excel.market.summary.MarketElementSummaryView;
+import com.bpt.ui.view.excel.rmbUSD.RMBUSDManageView;
 import com.bpt.ui.view.excel.tsiSwap.TsiSwapExcelView;
 import com.bpt.ui.view.excel.tsiSwap.TsiSwapManageView;
 
@@ -13,8 +14,9 @@ public enum ExcelType {
 	MARKET_APPROVAL("市场数据审批", MarketElementTmpApproval.MARK_ETELEMENT_TMP_APPROVAL,"市场数据审批"),
     MARKET_MANAGE("市场数据查询", MarketElementManageView.MARKET_ELEMENT_MANAGE_VIEW,"市场数据查询"),
 	MARKET_SUMMARY("市场数据摘要", MarketElementSummaryView.MARKET_ELEMENT__VIEW,"市场数据摘要"),
-	TSI_SWAP_EXCEL("TSI-Swap数据导入", TsiSwapExcelView.TSI_SWAP_EXCEL_VIEW, "TSI-Swap数据Excel导入、模版"),
-	TSI_SWAP_MANAGE("TSI-Swap数据查询",TsiSwapManageView.TSI_SWAP_EXCEL_MANAGE_VIEW,"TSI-Swap数据查询");	
+	TSI_SWAP_EXCEL("掉期价格数据导入", TsiSwapExcelView.TSI_SWAP_EXCEL_VIEW, "掉期价格数据Excel导入、模版"),
+	TSI_SWAP_MANAGE("掉期价格数据查询",TsiSwapManageView.TSI_SWAP_EXCEL_MANAGE_VIEW,"掉期价格数据查询"),
+	 RMB_US_MANAGE("外汇数据查询",RMBUSDManageView.RMB_USD_EXCEL_MANAGE_VIEW,"外汇数据查询");	
 
 	/**
 	 * 模块

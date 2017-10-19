@@ -220,7 +220,7 @@ public class BigDecimalLabel extends Label {
     }
     
     private String getPattern(int length, boolean setSeparate) {
-    	StringBuffer sb = new StringBuffer("#");
+    	StringBuffer sb = new StringBuffer();
     	
     	// 设置千分号
     	if (setSeparate) {
@@ -230,13 +230,15 @@ public class BigDecimalLabel extends Label {
     			for (int i = 0; i < (count - 1); i ++) {
     				sb.append("###,");
     			}
-    			
-    			sb.append("###");
     		}
+    		
+    		sb.append("##0");
     	} else {
-    		for (int i = 0; i < length; i ++) {
+    		for (int i = 0; i < length - 1; i ++) {
         		sb.append("#");
         	}
+    		
+    		sb.append("0");
     	}
     	
     	return sb.toString();

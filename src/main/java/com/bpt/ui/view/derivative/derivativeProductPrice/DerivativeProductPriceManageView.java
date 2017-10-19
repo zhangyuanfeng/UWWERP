@@ -85,22 +85,12 @@ public class DerivativeProductPriceManageView extends CustomComponent implements
 
 		table.setSelectable(true);
 
-		table.setColumnHeader("id", "ID");
-		table.setColumnHeader("tradeDate", "Trading Date");
-		table.setColumnHeader("productCode", "Product Name");
-		table.setColumnHeader("closePrice", "Close Price");
-		table.setColumnHeader("settlementPrice", "Settlement Price");
+		table.setColumnHeader("tradeDate", "交易日期");
+		table.setColumnHeader("productCode", "产品代码");
+		table.setColumnHeader("productName", "产品名");
+		table.setColumnHeader("closePrice", "收盘价");
+		table.setColumnHeader("settlementPrice", "结算价");
 
-		table.addGeneratedColumn("id", new ColumnGenerator() {
-			@Override
-			public Object generateCell(final Table source, final Object itemId, Object columnId) {
-				DerivativeProductPrice elementData = (DerivativeProductPrice) itemId;
-				if (elementData.getId() != null) {
-					return new Label(elementData.getId().toString());
-				} else
-					return new Label();
-			}
-		});
 		
 		SimpleDateFormat dateFormat = new SimpleDateFormat("yyyy-MM-dd");
 		table.addGeneratedColumn("tradeDate", new ColumnGenerator() {
@@ -122,6 +112,14 @@ public class DerivativeProductPriceManageView extends CustomComponent implements
 			}
 		});
 		
+		table.addGeneratedColumn("productName", new ColumnGenerator() {
+			@Override
+			public Object generateCell(final Table source, final Object itemId, Object columnId) {
+				DerivativeProductPrice elementData = (DerivativeProductPrice) itemId;
+				return new Label(elementData.getProduct().getProductName());
+			}
+		});
+		
 		table.addGeneratedColumn("closePrice", new ColumnGenerator() {
 			@Override
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
@@ -136,7 +134,7 @@ public class DerivativeProductPriceManageView extends CustomComponent implements
 			return new Label(NumberUtils.toString(elementData.getSettlementPrice(), true));}
 		});
 		
-		table.setVisibleColumns("id", "tradeDate", "productCode", "closePrice", "settlementPrice");
+		table.setVisibleColumns("tradeDate", "productCode", "closePrice", "settlementPrice");
 
 		container.addAll(derivativeProductPriceService.findAll());
 
