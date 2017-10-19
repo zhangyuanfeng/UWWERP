@@ -232,7 +232,7 @@ public class CostImportView extends CustomComponent implements BaseView {
 	@SuppressWarnings({ "unchecked", "serial" })
 	private ErpPagedFilterTable<IndexedContainer> buildPagedFilterTable() {
 		ErpPagedFilterTable<IndexedContainer> filterTable = context.getBean(ErpPagedFilterTable.class,
-				"64da5589-8978-11e7-8868-005056be5fdf");
+				"8600f9f8-b4b5-11e7-9a79-0894ef04d72b");
 		filterTable.setSizeFull();
 
 		ErpFilterGenerator settlementImportFilterGenerator = new ErpFilterGenerator();

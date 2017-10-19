@@ -125,6 +125,9 @@ public class AddInvoiceWindow extends Window {
 	private DateField invoiceDateValue;
 	private TextArea statusValue;
 	private TextArea detailValue;
+	
+	private ComboBox costTypeValue;
+	private BeanItemContainer<Item> costTypeValueContainer;
 
 	private Button addVessel;
 	private Button save;
@@ -852,6 +855,26 @@ public class AddInvoiceWindow extends Window {
 			}
 		});
 
+		Label CostType = new Label(StringConstants.Cost_Type);
+		costTypeValue = new ComboBox();
+		costTypeValueContainer = new BeanItemContainer<Item>(Item.class);
+		costTypeValue.setContainerDataSource(costTypeValueContainer);
+		costTypeValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
+		costTypeValue.setItemCaptionPropertyId("name");
+		costTypeValue.setNullSelectionAllowed(false);
+		
+		List<Item> costTypeValueList = new ArrayList<Item>();
+		
+		ItemGroup typeGroup = new ItemGroup();
+		typeGroup.setId(ItemConstants.GROUP_OTHER_COST_TYPE);
+		List<Item> typeList = itemService.findByItemGroup(typeGroup);
+		if (!ObjectUtils.isEmpty(typeList)) {
+			costTypeValueList.addAll(typeList);
+		}
+
+		costTypeValueContainer.removeAllItems();
+		costTypeValueContainer.addAll(costTypeValueList);
+		
 		mainInfo.addComponent(resourceRef, 0, 0);
 		mainInfo.addComponent(resourceRefValue, 1, 0);
 		mainInfo.addComponent(commodity, 2, 0);
@@ -867,7 +890,10 @@ public class AddInvoiceWindow extends Window {
 		mainInfo.addComponent(porfitCenterValue, 5, 1);
 
 		mainInfo.addComponent(vesselName, 0, 2);
-		mainInfo.addComponent(vesselLayout, 1, 2, 5, 2);
+		mainInfo.addComponent(vesselLayout, 1, 2, 3, 2);
+		
+		mainInfo.addComponent(CostType, 4, 0);
+		mainInfo.addComponent(costTypeValue, 5, 0);
 
 		mainInfo.addComponent(invoiceRef, 0, 3);
 		mainInfo.addComponent(invoiceRefValue, 1, 3);
@@ -1033,7 +1059,9 @@ public class AddInvoiceWindow extends Window {
 		
 		if (typeMap.containsKey(invoiceType.getId())) {
 			contractCost.setCostType(typeMap.get(invoiceType.getId()));
-		} else {
+		} else if(costTypeValue.getValue()!=null){
+			contractCost.setCostType((Item) costTypeValue.getValue());
+		}else{
 			contractCost.setCostType(ItemEnum.getInstance().COST_TYPE_OTHERS.getItem());
 		}
 
