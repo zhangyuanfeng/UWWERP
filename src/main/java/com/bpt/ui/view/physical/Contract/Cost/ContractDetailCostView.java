@@ -334,7 +334,7 @@ public class ContractDetailCostView extends CustomComponent implements CostRefre
 						ContractCost cost = contractCostService.findById(elementData.getId());
 						cost.setStatus(item);
 						contractCostService.save(cost);
-						initDate(contract);
+						initDate(contract,true);
 					});
 				}
 
@@ -382,7 +382,7 @@ public class ContractDetailCostView extends CustomComponent implements CostRefre
 							cost.setStatus(item);
 							contractCostService.save(cost);
 
-							initDate(contract);
+							initDate(contract,true);
 
 							List<Task> taskList = taskService.createTaskQuery()
 									.processVariableValueEquals("eventType", "ComodityCost")
@@ -656,7 +656,7 @@ public class ContractDetailCostView extends CustomComponent implements CostRefre
 								cost.setStatus(item);
 								contractCostService.save(cost);
 
-								initDate(contract);
+								initDate(contract,true);
 							} else {
 								NotificationUtil.error("The Cost associated invoice(" + sb.toString()
 										+ ") is not cancelled and can not be cancelled.");
@@ -670,7 +670,7 @@ public class ContractDetailCostView extends CustomComponent implements CostRefre
 							cost.setStatus(item);
 							contractCostService.save(cost);
 
-							initDate(contract);
+							initDate(contract,true);
 						}
 					});
 
@@ -686,7 +686,7 @@ public class ContractDetailCostView extends CustomComponent implements CostRefre
 						ContractCost cost = contractCostService.findById(elementData.getId());
 						cost.setStatus(item);
 						contractCostService.save(cost);
-						initDate(contract);
+						initDate(contract,true);
 
 					});
 				}
@@ -703,11 +703,23 @@ public class ContractDetailCostView extends CustomComponent implements CostRefre
 		tabSheet.addTab(otherPanel).setCaption(StringConstants.Other_Cost);
 	}
 
-	public void initDate(Contract contract) {
+	public void initDate(Contract contract, Boolean edit) {
 		this.contract = contract;
 		// 隐藏addCost按钮
-		if (this.contract != null) {
+		if (this.contract != null&&edit) {
 			switch (this.contract.getStatusId().getId()) {
+			case ItemConstants.CONTRACT_STATUS_ContractPosted:
+				addCost.setVisible(true);
+				addOtherCost.setVisible(true);
+				break;
+			case ItemConstants.CONTRACT_STATUS_ContractAmendPost:
+				addCost.setVisible(true);
+				addOtherCost.setVisible(true);
+				break;
+			case ItemConstants.CONTRACT_STATUS_ContractAmendReject:
+				addCost.setVisible(true);
+				addOtherCost.setVisible(true);
+				break;
 			case ItemConstants.CONTRACT_STATUS_ContractConfirmed:
 				addCost.setVisible(true);
 				addOtherCost.setVisible(true);
@@ -729,6 +741,11 @@ public class ContractDetailCostView extends CustomComponent implements CostRefre
 				addOtherCost.setVisible(false);
 				break;
 			}
+		}
+		
+		if(!edit){
+			addCost.setVisible(false);
+			addOtherCost.setVisible(false);
 		}
 
 		ItemGroup group = new ItemGroup();
@@ -764,6 +781,6 @@ public class ContractDetailCostView extends CustomComponent implements CostRefre
 
 	@Override
 	public void refresh(Contract contract) {
-		initDate(contract);
+		initDate(contract,true);
 	}
 }

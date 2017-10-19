@@ -289,6 +289,7 @@ public class StringConstants {
 	public static final String LAST_PAYMENT_DATE_CAN_NOT_BE_NULL = "Last Payment Date can not be null";
 	public static final String PLEASE_SELECT_A_CONTRACT = "Please select a contract";
 	public static final String PLEASE_UPLOAD_A_FILE = "Please upload a file";
+	public static final String PLEASE_UPLOAD_FAIL = "Upload File Fail, Please try again.";
 
 	// 历史
 	public static final String TRANSACTION_DETAIL_INFO = "业务详细信息";

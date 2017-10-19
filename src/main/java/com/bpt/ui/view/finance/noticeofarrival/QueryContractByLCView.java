@@ -497,7 +497,8 @@ public class QueryContractByLCView extends CustomComponent implements BaseView {
 								new ByteArrayInputStream(map.get(contractEventFile)));
 						contractEventFileLis.add(contractEventFile);
 					} catch (Exception e1) {
-						//
+						NotificationUtil.error(StringConstants.PLEASE_UPLOAD_FAIL);
+						return;
 					}
 
 				}

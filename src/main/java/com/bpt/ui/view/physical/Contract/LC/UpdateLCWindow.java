@@ -9,14 +9,17 @@ import java.text.DecimalFormat;
 import java.text.SimpleDateFormat;
 import java.util.Calendar;
 import java.util.Date;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.Vector;
 
 import org.activiti.engine.FormService;
 import org.activiti.engine.RepositoryService;
 import org.activiti.engine.TaskService;
+import org.activiti.engine.repository.ProcessDefinition;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 import org.springframework.util.ObjectUtils;
@@ -49,6 +52,7 @@ import com.bpt.util.NumberUtils;
 import com.bpt.util.StringUtils;
 import com.constant.ItemConstants;
 import com.constant.ItemEnum;
+import com.constant.LCStatus;
 import com.constant.StringConstants;
 import com.vaadin.server.FileDownloader;
 import com.vaadin.server.FontAwesome;
@@ -1039,6 +1043,27 @@ public class UpdateLCWindow extends Window implements AddLC {
 			}
 
 			saveData();
+			
+			if (lc.getImported().equals("Import")) {
+				ProcessDefinition processDefintition = repositoryService.createProcessDefinitionQuery()
+						.processDefinitionKey("LCUpdateConfirm").latestVersion().singleResult();
+
+				Map<String, String> variables = new HashMap<String, String>();
+				variables.put("costCenter", contract.getCostCenter().getCostCenterCode());
+				variables.put("eventType", "LC");
+				variables.put("eventAction", "Submit");
+				variables.put("eventUser", getCurrentUser().getUserid());
+				variables.put("eventId", new Integer(lc.getId()).toString());
+
+				formService.submitStartFormData(processDefintition.getId(), variables);
+
+			} else {
+				// 出口LC不需要审批，直接由财务通知
+				Item approved = new Item();
+				approved.setId(eu.getId(LCStatus.Submit));
+				lc.setStatus(approved);
+				lc = lcService.save(lc);
+			}
 
 			commitAfter();
 		});
@@ -1122,7 +1147,7 @@ public class UpdateLCWindow extends Window implements AddLC {
 
 		lc = lcService.save(lc);
 
-/*		List<LcResourceMapping> LcOldResourceMappingList = lcResourceService.findByLetterofcredit(lc);
+		List<LcResourceMapping> LcOldResourceMappingList = lcResourceService.findByLetterofcredit(lc);
 
 		for (LcResourceMapping lcresource : LcOldResourceMappingList) {
 			if (!LcResourceMappingList.contains(lcresource)) {
@@ -1147,7 +1172,7 @@ public class UpdateLCWindow extends Window implements AddLC {
 			contractEventFile.setEventLinkId(lc.getId());
 			contractEventFileService.save(contractEventFile);
 		}
-*/	}
+	}
 
 	private Table buildTable() {
 		table = new Table();
@@ -1416,42 +1441,42 @@ public class UpdateLCWindow extends Window implements AddLC {
 	}
 
 	private void setEnabled() {
-		ImportedValue.setEnabled(false);
-		RequestDateValue.setEnabled(false);
-		StatusValue.setEnabled(false);
-		SightUsanceValue.setEnabled(false);
-		LCTypeValue.setEnabled(false);
-		ApplicationRuleValue.setEnabled(false);
-		SettlementTimesValue.setEnabled(false);
-		ApplicantValue.setEnabled(false);
-		BeneficiaryValue.setEnabled(false);
-		ReImbursementValue.setEnabled(false);
-		IssuingBankValue.setEnabled(false);
+		ImportedValue.setEnabled(true);
+		RequestDateValue.setEnabled(true);
+		StatusValue.setEnabled(true);
+		SightUsanceValue.setEnabled(true);
+		LCTypeValue.setEnabled(true);
+		ApplicationRuleValue.setEnabled(true);
+		SettlementTimesValue.setEnabled(true);
+		ApplicantValue.setEnabled(true);
+		BeneficiaryValue.setEnabled(true);
+		ReImbursementValue.setEnabled(true);
+		IssuingBankValue.setEnabled(true);
 		AdvisingBankValue.setEnabled(true);
-		NegotiatingBankValue.setEnabled(false);
+		NegotiatingBankValue.setEnabled(true);
 		// AvailableByValue.setEnabled(false);
-		LCDateValue.setEnabled(false);
+		LCDateValue.setEnabled(true);
 		// ExpiryDateValue.setEnabled(false);
-		ExpiryDatePre.setEnabled(false);
-		ExpiryDateTxt.setEnabled(false);
-		ExpiryDateDte.setEnabled(false);
-		PlaceOfExpiryValue.setEnabled(false);
-		LCAmountValue.setEnabled(false);
-		LCAmountCalculationValue.setEnabled(false);
-		LCCurrencyValue.setEnabled(false);
-		UsanceDaysValue.setEnabled(false);
-		AnnualInterestRateValue.setEnabled(false);
-		PositiveToleranceValue.setEnabled(false);
-		NegativeToleranceValue.setEnabled(false);
-		DocPresentationDaysValue.setEnabled(false);
-		PresentationValue.setEnabled(false);
-		PresentationBasisValue.setEnabled(false);
-		PartialShipmentAllowedValue.setEnabled(false);
-		TranshipmentAllowedValue.setEnabled(false);
-		LCReferenceValue.setEnabled(false);
-		LCDescValue.setEnabled(false);
-		LatestShipmentDateValue.setEnabled(false);
-		availableByBankValue.setEnabled(false);
+		ExpiryDatePre.setEnabled(true);
+		ExpiryDateTxt.setEnabled(true);
+		ExpiryDateDte.setEnabled(true);
+		PlaceOfExpiryValue.setEnabled(true);
+		LCAmountValue.setEnabled(true);
+		LCAmountCalculationValue.setEnabled(true);
+		LCCurrencyValue.setEnabled(true);
+		UsanceDaysValue.setEnabled(true);
+		AnnualInterestRateValue.setEnabled(true);
+		PositiveToleranceValue.setEnabled(true);
+		NegativeToleranceValue.setEnabled(true);
+		DocPresentationDaysValue.setEnabled(true);
+		PresentationValue.setEnabled(true);
+		PresentationBasisValue.setEnabled(true);
+		PartialShipmentAllowedValue.setEnabled(true);
+		TranshipmentAllowedValue.setEnabled(true);
+		LCReferenceValue.setEnabled(true);
+		LCDescValue.setEnabled(true);
+		LatestShipmentDateValue.setEnabled(true);
+		availableByBankValue.setEnabled(true);
 	}
 	
 	// 提交后关闭

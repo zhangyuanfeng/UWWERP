@@ -33,6 +33,7 @@ import com.bpt.service.FtpService;
 import com.bpt.ui.component.ERPPanel;
 import com.bpt.ui.component.FilePreviewWindow;
 import com.bpt.ui.view.physical.Contract.AttachmentBrowseCenter.BrowseCenterView;
+import com.bpt.ui.view.physical.Contract.Cost.ContractDetailCostView;
 import com.bpt.ui.view.physical.Contract.MainDetail.ViewPriceComponentWindow;
 import com.bpt.ui.view.physical.Contract.Parameter.ContractDetailParameterView;
 import com.bpt.ui.view.physical.Contract.PriceCenter.ContractPriceCenterView;
@@ -120,6 +121,8 @@ public class BrowContractDetailWindow extends Window {
 	private ContractDetailParameterView parameterSheet;
 
 	private ContractPriceCenterView contractPriceCenterView;
+	
+	private ContractDetailCostView contractCostView;
 
 	private BrowseCenterView browseCenterView;
 
@@ -169,6 +172,8 @@ public class BrowContractDetailWindow extends Window {
 		tabSheet.addTab(parameterSheet, "Parameter");
 		contractPriceCenterView = context.getBean(ContractPriceCenterView.class);
 		tabSheet.addTab(contractPriceCenterView, "Price Center");
+		contractCostView = context.getBean(ContractDetailCostView.class);
+		tabSheet.addTab(contractCostView, "Price Center");
 		browseCenterView = context.getBean(BrowseCenterView.class);
 		tabSheet.addTab(browseCenterView, "Contract File Center");
 
@@ -469,6 +474,7 @@ public class BrowContractDetailWindow extends Window {
 		parameterSheet.initDate(contract, false);
 		parameterSheet.setEnabled(false);
 		contractPriceCenterView.initDate(contract, false);
+		contractCostView.initDate(contract,false);
 		browseCenterView.initDate(contract);
 
 		if (contract.getRoleId().getId() == ItemConstants.ITEM_ROLE_BUYER) {

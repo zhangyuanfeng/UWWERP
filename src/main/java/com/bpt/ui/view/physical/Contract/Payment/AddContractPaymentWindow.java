@@ -844,6 +844,8 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 				contractPayment.setPayRole(null);
 			else
 				contractPayment.setPayRole((Item) payRoleBox.getValue());
+			
+			contractPayment.setDetail(detailValue.getValue());
 
 			Item paymentStatus = new Item();
 			paymentStatus.setId(ItemConstants.ITEM_PAYMENT_REQUEST);
