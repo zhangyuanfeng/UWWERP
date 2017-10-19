@@ -9,8 +9,10 @@ import org.slf4j.LoggerFactory;
 
 import com.bpt.ui.component.ERPPanel;
 import com.bpt.util.FormatUtil;
+import com.vaadin.ui.Alignment;
 import com.vaadin.ui.CustomComponent;
 import com.vaadin.ui.GridLayout;
+import com.vaadin.ui.HorizontalLayout;
 import com.vaadin.v7.ui.Label;
 import com.vaadin.v7.ui.TextField;
 
@@ -22,8 +24,18 @@ public class BLSummary extends CustomComponent {
 	private BigDecimal wmtSum = new BigDecimal("0");
 	private BigDecimal dmtSum = new BigDecimal("0");
 
+	private BigDecimal ciqWmtSum = new BigDecimal("0");
+	private BigDecimal ciqDmtSum = new BigDecimal("0");
+
+	private BigDecimal ciqWmtPercentage = new BigDecimal("0");
+	private BigDecimal ciqDmtPercentage = new BigDecimal("0");
+
 	private Label wmtValueLabel;
 	private Label dmtValueLabel;
+	private Label ciqWmtValueLabel;
+	private Label ciqDmtValueLabel;
+	private Label ciqWmtPercentageValueLabel;
+	private Label ciqDmtPercentageValueLabel;
 
 	private static final Logger logger = LoggerFactory.getLogger(BLSummary.class);
 
@@ -32,8 +44,8 @@ public class BLSummary extends CustomComponent {
 		panel.setHeader("BL Summary");
 		setCompositionRoot(panel);
 
-		GridLayout gridLayout = new GridLayout(4, 1);
-		gridLayout.setWidth("800px");
+		GridLayout gridLayout = new GridLayout(4, 2);
+		gridLayout.setWidth("1000px");
 		gridLayout.addStyleName("erp-form-view");
 		panel.addBodyContent(gridLayout);
 
@@ -51,9 +63,52 @@ public class BLSummary extends CustomComponent {
 		dmtValueLabel = new Label();
 		dmtValueLabel.addStyleName("erp-form-control");
 		gridLayout.addComponent(dmtValueLabel, 3, 0);
-		
+		//
+		Label ciqWmtLabel = new Label("CIQ WMT SUM");
+		ciqWmtLabel.addStyleName("erp-control-label");
+		gridLayout.addComponent(ciqWmtLabel, 0, 1);
+
+		HorizontalLayout ciqWmtLayout = new HorizontalLayout();
+		ciqWmtLayout.addStyleName("erp-form-control");
+		gridLayout.addComponent(ciqWmtLayout, 1, 1);
+
+		ciqWmtValueLabel = new Label();
+		ciqWmtLayout.addComponent(ciqWmtValueLabel);
+
+		ciqWmtPercentageValueLabel = new Label();
+		ciqWmtLayout.addComponent(ciqWmtPercentageValueLabel);
+		//ciqWmtLayout.setComponentAlignment(ciqWmtPercentageValueLabel, Alignment.MIDDLE_RIGHT);
+
+		Label ciqWmtpercentageLabel = new Label("%");
+		ciqWmtLayout.addComponent(ciqWmtpercentageLabel);
+		//ciqWmtLayout.setComponentAlignment(ciqWmtpercentageLabel, Alignment.MIDDLE_RIGHT);
+
+		//
+		Label ciqDmtLabel = new Label("CIQ DMT SUM");
+		ciqDmtLabel.addStyleName("erp-control-label");
+		gridLayout.addComponent(ciqDmtLabel, 2, 1);
+
+		HorizontalLayout ciqDmtLayout = new HorizontalLayout();
+		ciqDmtLayout.addStyleName("erp-form-control");
+		gridLayout.addComponent(ciqDmtLayout, 3, 1);
+
+		ciqDmtValueLabel = new Label();
+		ciqDmtLayout.addComponent(ciqDmtValueLabel);
+
+		ciqDmtPercentageValueLabel = new Label();
+		ciqDmtLayout.addComponent(ciqDmtPercentageValueLabel);
+		//ciqDmtLayout.setComponentAlignment(ciqDmtPercentageValueLabel, Alignment.MIDDLE_RIGHT);
+
+		Label ciqDmtpercentageLabel = new Label("%");
+		ciqDmtLayout.addComponent(ciqDmtpercentageLabel);
+		//ciqDmtLayout.setComponentAlignment(ciqDmtpercentageLabel, Alignment.MIDDLE_RIGHT);
+
 		wmtValueLabel.setValue(FormatUtil.formatBigDecimalForNumber(wmtSum));
 		dmtValueLabel.setValue(FormatUtil.formatBigDecimalForNumber(dmtSum));
+		ciqWmtValueLabel.setValue(FormatUtil.formatBigDecimalForNumber(ciqWmtSum));
+		ciqDmtValueLabel.setValue(FormatUtil.formatBigDecimalForNumber(ciqDmtSum));
+		ciqWmtPercentageValueLabel.setValue(FormatUtil.formatBigDecimalForNumber(ciqWmtPercentage));
+		ciqDmtPercentageValueLabel.setValue(FormatUtil.formatBigDecimalForNumber(ciqDmtPercentage));
 	}
 
 	public void refreshSummary() {
@@ -61,21 +116,25 @@ public class BLSummary extends CustomComponent {
 
 		wmtSum = new BigDecimal("0");
 		dmtSum = new BigDecimal("0");
+		ciqWmtSum = new BigDecimal("0");
+		ciqDmtSum = new BigDecimal("0");
 
 		for (BLParameter bLParameter : bLParameters) {
-			TextField wmtLoadTextField = bLParameter.getWmtLoadTextField();
-			if (wmtLoadTextField != null && !wmtLoadTextField.getValue().trim().isEmpty()) {
-				wmtSum = wmtSum.add(new BigDecimal(wmtLoadTextField.getValue().trim()));
-			}
+			wmtSum = wmtSum.add(bLParameter.getWmtValue());
+			dmtSum = dmtSum.add(bLParameter.getDmtValue());
+			ciqWmtSum = ciqWmtSum.add(bLParameter.getCiqWmtValue());
+			ciqDmtSum = ciqDmtSum.add(bLParameter.getCiqDmtValue());
 
-			TextField dmtLoadTextField = bLParameter.getDmtLoadTextField();
-			if (dmtLoadTextField != null && !dmtLoadTextField.getValue().trim().isEmpty()) {
-				dmtSum = dmtSum.add(new BigDecimal(dmtLoadTextField.getValue().trim()));
-			}
+			ciqWmtPercentage = ciqWmtSum.subtract(wmtSum).divide(wmtSum, 3, BigDecimal.ROUND_HALF_UP);
+			ciqDmtPercentage = ciqDmtSum.subtract(dmtSum).divide(dmtSum, 3, BigDecimal.ROUND_HALF_UP);
 		}
 
 		wmtValueLabel.setValue(FormatUtil.formatBigDecimalForNumber(wmtSum));
 		dmtValueLabel.setValue(FormatUtil.formatBigDecimalForNumber(dmtSum));
+		ciqWmtValueLabel.setValue(FormatUtil.formatBigDecimalForNumber(ciqWmtSum));
+		ciqDmtValueLabel.setValue(FormatUtil.formatBigDecimalForNumber(ciqDmtSum));
+		ciqWmtPercentageValueLabel.setValue(FormatUtil.formatBigDecimalForNumber(ciqWmtPercentage));
+		ciqDmtPercentageValueLabel.setValue(FormatUtil.formatBigDecimalForNumber(ciqDmtPercentage));
 	}
 
 	public void addBLParameter(BLParameter bLParameter) {
