@@ -7,6 +7,7 @@ import org.springframework.stereotype.Service;
 
 import com.bpt.entity.BLTransfer;
 import com.bpt.entity.BLTransferMapping;
+import com.bpt.entity.Ladingbill;
 import com.bpt.repository.BLTransferMappingRepository;
 
 @Service
@@ -31,4 +32,12 @@ public class BLTransferMappingService {
 		return blTransferMappingRepository.findOne(id);
 	}
 
+	public BLTransfer findBLTransferByBL(Ladingbill bl){
+		List<BLTransfer> blList = blTransferMappingRepository.findBLTransferByBL(bl);
+		if(blList.size()>0){
+			return blList.get(0);
+		}else{
+			return null;
+		}
+	}
 }

@@ -102,9 +102,9 @@ public class UpdateStatusListinerImpl implements TaskListener, ExecutionListener
 
 	private final Logger logger = LoggerFactory.getLogger(UpdateStatusListinerImpl.class);
 
-	private User getCurrentUser() {
-		return (User) VaadinSession.getCurrent().getAttribute(User.class.getName());
-	}
+//	private User getCurrentUser() {
+//		return (User) VaadinSession.getCurrent().getAttribute(User.class.getName());
+//	}
 
 	public void notify(DelegateTask delegateTask) {
 		String costId = (String) delegateTask.getVariable("eventId");
@@ -123,7 +123,7 @@ public class UpdateStatusListinerImpl implements TaskListener, ExecutionListener
 				if (status != null) {
 					contractCost.setStatus(status);
 					contractCost.setUpdateTime(new Date());
-					contractCost.setUpdateBy(getCurrentUser());
+					//contractCost.setUpdateBy(getCurrentUser());
 					contractCostService.save(contractCost);
 				}
 			}
@@ -141,7 +141,7 @@ public class UpdateStatusListinerImpl implements TaskListener, ExecutionListener
 				if (status != null) {
 					contractPayment.setPaymentStatus(status);
 					contractPayment.setUpdateTime(new Date());
-					contractPayment.setUpdateBy(getCurrentUser());
+					//contractPayment.setUpdateBy(getCurrentUser());
 					contractPaymentService.save(contractPayment);
 				}
 			}
@@ -159,7 +159,7 @@ public class UpdateStatusListinerImpl implements TaskListener, ExecutionListener
 				if (status != null) {
 					contractInvoice.setInvoiceStatusId(status);
 					contractInvoice.setUpdateTime(new Date());
-					contractInvoice.setUpdateBy(getCurrentUser());
+					//contractInvoice.setUpdateBy(getCurrentUser());
 					contractInvoiceService.save(contractInvoice);
 				}
 			}
@@ -206,7 +206,7 @@ public class UpdateStatusListinerImpl implements TaskListener, ExecutionListener
 				if (status != null) {
 					LC.setStatus(status);
 					LC.setUpdateTime(new Date());
-					LC.setUpdateBy(getCurrentUser());
+					//LC.setUpdateBy(getCurrentUser());
 					;
 					lcService.save(LC);
 				}

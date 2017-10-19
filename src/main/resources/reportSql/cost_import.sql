@@ -187,7 +187,7 @@ LEFT JOIN (
 				'已结算'
 			ELSE
 				CASE
-			WHEN contract_invoice.invoice_status_id IN (64, 152, 153) THEN
+			WHEN contract_invoice.invoice_status_id IN (63, 64, 152, 153) THEN
 				'已出票'
 			ELSE
 				'未出票'
@@ -221,10 +221,10 @@ LEFT JOIN (
 			contract_cost.cost_stage_id DESC
 		) advance2
 	GROUP BY
-		advance2.contract_id
+		advance2.contractresource_id
 	ORDER BY
 		advance2.contractresource_id
-) advance ON advance.contract_id = contractresource.contract_id /*首款发票*/
+) advance ON advance.contractresource_id = contractresource.id /*首款发票*/
 LEFT JOIN (
 	SELECT
 		pro2.contractresource_id,
@@ -262,7 +262,7 @@ LEFT JOIN (
 				'已结算'
 			ELSE
 				CASE
-			WHEN contract_invoice.invoice_status_id IN (64, 152, 153) THEN
+			WHEN contract_invoice.invoice_status_id IN (63, 64, 152, 153) THEN
 				'已出票'
 			ELSE
 				'未出票'
@@ -296,10 +296,10 @@ LEFT JOIN (
 			contract_cost.cost_stage_id DESC
 		) pro2
 	GROUP BY
-		pro2.contract_id
+		pro2.contractresource_id
 	ORDER BY
 		pro2.contractresource_id
-) pro ON pro.contract_id = contractresource.contract_id /*二次发票*/
+) pro ON pro.contractresource_id = contractresource.id /*二次发票*/
 LEFT JOIN (
 	SELECT
 		pa2.contractresource_id,
@@ -337,7 +337,7 @@ LEFT JOIN (
 				'已结算'
 			ELSE
 				CASE
-			WHEN contract_invoice.invoice_status_id IN (64, 152, 153) THEN
+			WHEN contract_invoice.invoice_status_id IN (63, 64, 152, 153) THEN
 				'已出票'
 			ELSE
 				'未出票'
@@ -371,10 +371,10 @@ LEFT JOIN (
 			contract_cost.cost_stage_id DESC
 		) pa2
 	GROUP BY
-		pa2.contract_id
+		pa2.contractresource_id
 	ORDER BY
 		pa2.contractresource_id
-) pa ON pa.contract_id = contractresource.contract_id /*尾款发票*/
+) pa ON pa.contractresource_id = contractresource.id /*尾款发票*/
 LEFT JOIN (
 	SELECT
 		final2.contractresource_id,
@@ -420,7 +420,7 @@ LEFT JOIN (
 				'已结算'
 			ELSE
 				CASE
-			WHEN contract_invoice.invoice_status_id IN (64, 152, 153) THEN
+			WHEN contract_invoice.invoice_status_id IN (63, 64, 152, 153) THEN
 				'已出票'
 			ELSE
 				'未出票'
@@ -454,10 +454,10 @@ LEFT JOIN (
 			contract_cost.cost_stage_id DESC
 		) final2
 	GROUP BY
-		final2.contract_id
+		final2.contractresource_id
 	ORDER BY
 		final2.contractresource_id
-) final ON final.contract_id = contractresource.contract_id /*FreightDiff*/
+) final ON final.contractresource_id = contractresource.id /*FreightDiff*/
 LEFT JOIN (
 	SELECT
 		fd2.contractresource_id,
@@ -495,7 +495,7 @@ LEFT JOIN (
 				'已结算'
 			ELSE
 				CASE
-			WHEN contract_invoice.invoice_status_id IN (64, 152, 153) THEN
+			WHEN contract_invoice.invoice_status_id IN (63, 64, 152, 153) THEN
 				'已出票'
 			ELSE
 				'未出票'
@@ -577,7 +577,7 @@ LEFT JOIN (
 				'已结算'
 			ELSE
 				CASE
-			WHEN contract_invoice.invoice_status_id IN (64, 152, 153) THEN
+			WHEN contract_invoice.invoice_status_id IN (63, 64, 152, 153) THEN
 				'已出票'
 			ELSE
 				'未出票'
@@ -613,7 +613,7 @@ LEFT JOIN (
 		laytime2.contractresource_id
 	ORDER BY
 		laytime2.contractresource_id
-) laytime ON laytime.contract_id = contractresource.contract_id
+) laytime ON laytime.contractresource_id = contractresource.id
 /*OTHER*/
 LEFT JOIN (
 	SELECT
@@ -660,7 +660,7 @@ LEFT JOIN (
 				'已结算'
 			ELSE
 				CASE
-			WHEN contract_invoice.invoice_status_id IN (64, 152, 153) THEN
+			WHEN contract_invoice.invoice_status_id IN (63, 64, 152, 153) THEN
 				'已出票'
 			ELSE
 				'未出票'

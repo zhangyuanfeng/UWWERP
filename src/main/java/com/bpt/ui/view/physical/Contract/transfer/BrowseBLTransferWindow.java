@@ -76,7 +76,6 @@ public class BrowseBLTransferWindow extends Window {
 	private Label transferTypeValue;
 	private Label dhlNoValue;
 	private Label notesValue;
-	private Label counterPartyValue;
 
 	private SimpleDateFormat formater = new SimpleDateFormat("yyyy-MM-dd");
 	private BeanItemContainer<BLTransferDetail> container;
@@ -103,13 +102,7 @@ public class BrowseBLTransferWindow extends Window {
 		}
 		if (bLTransfer.getTransferType() != null)
 			transferTypeValue.setValue(bLTransfer.getTransferType().getName());
-
-		if (bLTransfer.getContract().getCounterpartyId() != null) {
-			counterPartyValue.setValue(bLTransfer.getContract().getCounterpartyId().getCompanyCode());
-		} else {
-			counterPartyValue.setValue("");
-		}
-
+		
 		if (bLTransfer.getDhlNo() != null)
 			dhlNoValue.setValue(bLTransfer.getDhlNo());
 
@@ -263,15 +256,6 @@ public class BrowseBLTransferWindow extends Window {
 		dhlNoValue = new Label();
 		dhlNoValue.addStyleName("erp-form-control");
 		gridLayout.addComponent(dhlNoValue, 3, 3);
-
-		// counterparty
-		Label counterPartyLabel = new Label(StringConstants.COUNTER_PARTY);
-		counterPartyLabel.addStyleName("erp-control-label");
-		gridLayout.addComponent(counterPartyLabel, 0, 4);
-
-		counterPartyValue = new Label();
-		counterPartyValue.addStyleName("erp-form-control");
-		gridLayout.addComponent(counterPartyValue, 1, 4, 3, 4);
 
 		// notes
 		Label notesLabel = new Label(StringConstants.Notes);

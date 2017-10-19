@@ -1,5 +1,6 @@
 package com.bpt.ui.view.physical.Contract.blpool;
 
+import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -10,12 +11,14 @@ import org.springframework.context.ApplicationContext;
 import org.springframework.util.ObjectUtils;
 import org.tepi.filtertable.paged.PagedFilterControlConfig;
 
+import com.bpt.entity.BLTransfer;
 import com.bpt.entity.Contract;
 import com.bpt.entity.Contractresource;
 import com.bpt.entity.Item;
 import com.bpt.entity.Ladingbill;
 import com.bpt.entity.Letterofcredit;
 import com.bpt.service.BLPoolService;
+import com.bpt.service.BLTransferMappingService;
 import com.bpt.service.BillLadingService;
 import com.bpt.service.ContractService;
 import com.bpt.service.ContractresourceService;
@@ -81,7 +84,9 @@ public class ContractBLPoolView extends ExtendedBaseView implements ContractBLPo
 	private ContractresourceService contractresourceService;
 	@Autowired
 	private LCResourceService lcResourceService;
-
+	@Autowired
+	private BLTransferMappingService bLTransferMappingService;
+	
 	private ErpPagedFilterTable<IndexedContainer> table;
 	private BeanItemContainer<BLPoolResponse> container;
 	private BLPoolRequest bLPoolRequest = new BLPoolRequest();
@@ -135,11 +140,11 @@ public class ContractBLPoolView extends ExtendedBaseView implements ContractBLPo
 		table.setColumnHeader("vessel", StringConstants.Vessel);
 		table.setColumnHeader("issueDate", StringConstants.ISSUE_DATE);
 		table.setColumnHeader("weight", StringConstants.BL_WEIGHT);
-		table.setColumnHeader("dischargePort", StringConstants.BL_DISCHARGE_PORT);
-		table.setColumnHeader("loadingPort", StringConstants.LOADING_PORT);
 		table.setColumnHeader("issueBank", StringConstants.Issuing_Bank);
-		table.setColumnHeader("createDate", StringConstants.Creat_Date);
-		table.setColumnHeader("counterparty", StringConstants.COUNTERPARTY);
+		table.setColumnHeader("createDate", StringConstants.Finace_Date);
+		table.setColumnHeader("counterparty", StringConstants.Receiver);
+		table.setColumnHeader("dhl", StringConstants.DHL_NO);
+		table.setColumnHeader("deliverDate", StringConstants.Deliver_Date);
 		table.setColumnHeader("action", StringConstants.ACTION);
 		
 		table.addGeneratedColumn("isSeleted", new ColumnGenerator() {
@@ -184,6 +189,43 @@ public class ContractBLPoolView extends ExtendedBaseView implements ContractBLPo
 			}
 		});
 	
+		table.addGeneratedColumn("dhl", new ColumnGenerator() {
+			@Override
+			public Object generateCell(Table source, Object itemId, Object columnId) {
+				BLPoolResponse bLPoolResponse = (BLPoolResponse) itemId;
+				Ladingbill bl = billLadingService.findById(bLPoolResponse.getbLId());
+				if(bl!=null){
+					BLTransfer blTransfer = bLTransferMappingService.findBLTransferByBL(bl);
+					if(blTransfer!=null){
+						return new Label(blTransfer.getDhlNo());
+					}else{
+						return new Label("");
+					}
+				}else{
+					return new Label("");
+				}
+			}
+		});
+		
+		table.addGeneratedColumn("deliverDate", new ColumnGenerator() {
+			@Override
+			public Object generateCell(Table source, Object itemId, Object columnId) {
+				BLPoolResponse bLPoolResponse = (BLPoolResponse) itemId;
+				Ladingbill bl = billLadingService.findById(bLPoolResponse.getbLId());
+				SimpleDateFormat format = new SimpleDateFormat("yyyy-MM-dd");
+				if(bl!=null){
+					BLTransfer blTransfer = bLTransferMappingService.findBLTransferByBL(bl);
+					if(blTransfer!=null){
+						return new Label(format.format(blTransfer.getCreateDate()));
+					}else{
+						return new Label("");
+					}
+				}else{
+					return new Label("");
+				}
+			}
+		});
+		
 		table.addGeneratedColumn("weight", new ColumnGenerator() {
 			@Override
 			public Object generateCell(Table source, Object itemId, Object columnId) {
@@ -252,7 +294,7 @@ public class ContractBLPoolView extends ExtendedBaseView implements ContractBLPo
 		});
 
 		table.setVisibleColumns("isSeleted", "bLRef", "status", "contractRef", "resourceRef", "commodity", "vessel", "issueDate",
-				"weight", "loadingPort", "dischargePort","issueBank","createDate", "counterparty", "action");
+				"weight","issueBank","createDate", "counterparty","dhl","deliverDate","action");
 
 		return table;
 	}

@@ -35,7 +35,7 @@ public class StringConstants {
 	public static final String ACK_ED_DATE = "Ack-ed Date";
 	public static final String UPLOAD_ED_BY = "Uploaded By";
 
-	public static final String IS_SELETED = "IsSeleted";
+	public static final String IS_SELETED = "IsSelected";
 	public static final String ELEMENT_DATE = "ElementDate";
 	public static final String ELEMENT_CODE = "ElementCode";
 	public static final String ELEMENT_NAME = "ElementName";
@@ -942,6 +942,8 @@ public class StringConstants {
 	public static final String Payment_Date = "Payment Date";
 	public static final String Creat_Date = "Creation Date";
 	public static final String Creat_By = "Creat By";
+	public static final String Finace_Date = "Finace Creat Date";
+	public static final String Deliver_Date = "Deliver Date";
 
 	public static final String CREATE_USER = "Create User";
 	public static final String UPDATE_USER = "Update User";
@@ -1635,5 +1637,7 @@ public class StringConstants {
 	public static final String REF = "REF";
 
 	public static final String SETTLEMENT_STATUS = "Settlement Status";
+	
+	public static final String Receiver = "Receiver";
 
 }

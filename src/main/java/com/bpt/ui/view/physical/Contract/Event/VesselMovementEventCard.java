@@ -163,7 +163,11 @@ public class VesselMovementEventCard extends CustomComponent {
 		ContractShipmentEvent contractShipmentEvent = getContractShipmentEvent();
 		
 		contractShipmentEvent.setContract(event.getContract());
-		contractShipmentEvent.setContractresource(event.getContractresource());
+		if(event.getContractresource().getCounterpartyResource()!=null){
+			contractShipmentEvent.setContractresource(event.getContractresource().getCounterpartyResource());
+		}else{
+			contractShipmentEvent.setContractresource(event.getContractresource());
+		}
 		contractShipmentEvent.setCreateBy(event.getCreateBy());
 		contractShipmentEvent.setEventName("Vessel Movement");
 		
