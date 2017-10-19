@@ -1571,6 +1571,9 @@ public class StringConstants {
 	// TSI-Swap数据
 	public static final int TSI_Swap_Data_Column_Start = 2;
 	public static final int TSI_Swap_Data_Column_End = 6;
+	
+	// RMB-USD数据
+	public static final int RMB_USD_Data_Row_Header = 2;
 
 	// 每日期货交易
 	public static final String Trade_Date = "Trade Date";

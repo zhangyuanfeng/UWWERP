@@ -12,6 +12,7 @@ import com.bpt.activiti.delegate.ContractRemindServiceDelegate;
 import com.bpt.activiti.listener.MarketValueListinerInterface;
 import com.bpt.entity.Item;
 import com.bpt.entity.TSISwap;
+import com.bpt.interfaces.RMBUSDInterface;
 import com.bpt.interfaces.SinaInterface;
 import com.bpt.interfaces.derivative.BalanceInterface;
 import com.bpt.interfaces.derivative.FutureGroupBalanceInterface;
@@ -57,6 +58,8 @@ public class ScheduleService {
 	private TrustDetailInterface trustDetailInterface;
 	@Autowired
 	private NewFutureBalanceInterface newFutureBalanceInterface;
+	@Autowired
+	private RMBUSDInterface rmbUSDInterface;
 
 	private final Logger logger = LoggerFactory.getLogger(ScheduleService.class);
 	@Autowired
@@ -114,6 +117,18 @@ public class ScheduleService {
 		}
 
 		marketValueListinerInterface.savefutureValue();
+	}
+	
+	// 读取外汇数据
+	@Scheduled(cron = "0 0 22 * * ?")
+	public void RMBUSDData() throws Exception {
+		// 文件默认在本地
+		Item directory = ItemEnum.getInstance().RMB_USD_FOLDER.getItem();
+		if (directory != null && !StringUtils.isTrimEmpty(directory.getDescription())) {
+			logger.info("SinaInterface...start");
+			rmbUSDInterface.readData(directory.getDescription(), StringConstants.RMB_USD_Data_Row_Header);
+			logger.info("SinaInterface...end");
+		}
 	}
 
 	// 期货数据
