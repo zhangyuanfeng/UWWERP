@@ -22,6 +22,7 @@ import com.vaadin.ui.Button;
 import com.vaadin.ui.CustomComponent;
 import com.vaadin.v7.data.util.BeanItemContainer;
 import com.vaadin.v7.shared.ui.datefield.Resolution;
+import com.vaadin.v7.shared.ui.label.ContentMode;
 import com.vaadin.v7.ui.DateField;
 import com.vaadin.v7.ui.HorizontalLayout;
 import com.vaadin.v7.ui.Label;
@@ -132,8 +133,10 @@ public class RMBUSDManageView extends CustomComponent implements BaseView {
 		
 		int i = 0;
 		for (RMBUSDResponse response : rmbUSDList) {
-			if (i == 0)
+			if (i == 0) {
+				i ++;
 				continue;
+			}
 			
 			RMBUSDResponse tmp = rmbUSDList.get(i - 1);
 			
@@ -141,7 +144,7 @@ public class RMBUSDManageView extends CustomComponent implements BaseView {
 			BigDecimal safeVariety = response.getSafeMiddleRate().subtract(tmp.getSafeMiddleRate());
 			
 			response.setVariety(variety);
-			response.setSafeMiddleRate(safeVariety);
+			response.setSafeVariety(safeVariety);
 			
 			i ++;
 		}
@@ -209,7 +212,27 @@ public class RMBUSDManageView extends CustomComponent implements BaseView {
 			@Override
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
 				RMBUSDResponse elementData = (RMBUSDResponse) itemId;
-				return new BigDecimalLabel(elementData.getVariety(), 2, true);
+				
+				HorizontalLayout operationLayout = new HorizontalLayout();
+				
+				if (elementData.getVariety() == null) 
+					return operationLayout;
+				
+				Label label = new Label();
+				label.setContentMode(ContentMode.HTML);
+				label.setWidth("20px");
+				if (elementData.getVariety().compareTo(new BigDecimal(0)) > 0)
+					label.setValue("<span class=\"erp-txt-green\">↑</span>");
+				else if (elementData.getVariety().compareTo(new BigDecimal(0)) < 0)
+					label.setValue("<span class=\"erp-txt-red\">↓</span>");
+				else 
+					label.setValue("<span class=\"erp-txt-orange\">→</span>");
+				
+				BigDecimalLabel dataLabel = new BigDecimalLabel(elementData.getVariety(), 2, true);
+				
+				operationLayout.addComponents(label, dataLabel);
+						
+				return operationLayout;
 			}
 		});
 		
@@ -225,7 +248,27 @@ public class RMBUSDManageView extends CustomComponent implements BaseView {
 			@Override
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
 				RMBUSDResponse elementData = (RMBUSDResponse) itemId;
-				return new BigDecimalLabel(elementData.getSafeVariety(), 2, true);
+
+				HorizontalLayout operationLayout = new HorizontalLayout();
+				
+				if (elementData.getSafeVariety() == null) 
+					return operationLayout;
+				
+				Label label = new Label();
+				label.setContentMode(ContentMode.HTML);
+				label.setWidth("20px");
+				if (elementData.getSafeVariety().compareTo(new BigDecimal(0)) > 0)
+					label.setValue("<span class=\"erp-txt-green\">↑</span>");
+				else if (elementData.getSafeVariety().compareTo(new BigDecimal(0)) < 0)
+					label.setValue("<span class=\"erp-txt-red\">↓</span>");
+				else 
+					label.setValue("<span class=\"erp-txt-orange\">→</span>");
+				
+				BigDecimalLabel dataLabel = new BigDecimalLabel(elementData.getSafeVariety(), 2, true);
+				
+				operationLayout.addComponents(label, dataLabel);
+						
+				return operationLayout;
 			}
 		});
 
