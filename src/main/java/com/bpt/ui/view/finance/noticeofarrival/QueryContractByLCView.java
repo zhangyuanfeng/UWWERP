@@ -103,8 +103,10 @@ public class QueryContractByLCView extends CustomComponent implements BaseView {
 
 	public void initUI() {
 		setSizeFull();
+
 		// 主布局
 		Panel panel = new Panel();
+		setCompositionRoot(panel);
 
 		VerticalLayout mainLayout = new VerticalLayout();
 		mainLayout.setMargin(true);
@@ -129,7 +131,6 @@ public class QueryContractByLCView extends CustomComponent implements BaseView {
 		submitBtn.addStyleName("erp-btn erp-primary");
 		mainLayout.addComponent(submitBtn);
 		mainLayout.setComponentAlignment(submitBtn, Alignment.BOTTOM_CENTER);
-		setCompositionRoot(panel);
 
 	}
 
@@ -157,7 +158,7 @@ public class QueryContractByLCView extends CustomComponent implements BaseView {
 		contractContainer = new BeanItemContainer<LcResourceMapping>(LcResourceMapping.class);
 		table.setContainerDataSource(contractContainer);
 
-		table.setColumnHeader("action", StringConstants.ACTION);
+		table.setColumnHeader("select", StringConstants.Select);
 		table.setColumnHeader("LCRef", StringConstants.LC_Reference);
 		table.setColumnHeader("resourceId", StringConstants.RESOURCE_REF);
 		table.setColumnHeader("counterpartyId", StringConstants.COUNTER_PARTY);
@@ -165,7 +166,7 @@ public class QueryContractByLCView extends CustomComponent implements BaseView {
 		table.setColumnHeader("paymentTermId", StringConstants.Payment_Terms);
 		table.setColumnHeader("operationUserId", StringConstants.OPERATION_USER);
 
-		table.addGeneratedColumn("action", new ColumnGenerator() {
+		table.addGeneratedColumn("select", new ColumnGenerator() {
 			@Override
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
 				LcResourceMapping elementData = (LcResourceMapping) itemId;
@@ -247,7 +248,7 @@ public class QueryContractByLCView extends CustomComponent implements BaseView {
 			}
 		});
 
-		table.setVisibleColumns("action", "LCRef", "resourceId", "counterpartyId", "roleId", "paymentTermId",
+		table.setVisibleColumns("select", "LCRef", "resourceId", "counterpartyId", "roleId", "paymentTermId",
 				"operationUserId");
 		return table;
 	}
@@ -313,7 +314,8 @@ public class QueryContractByLCView extends CustomComponent implements BaseView {
 			public Object generateCell(Table source, Object itemId, Object columnId) {
 				ContractEventFile contractEventFile = (ContractEventFile) itemId;
 				TextField descriptiontxt = new TextField();
-				descriptiontxt.setValue(contractEventFile.getFileDescription());
+				if (contractEventFile.getFileDescription() != null)
+					descriptiontxt.setValue(contractEventFile.getFileDescription());
 				descriptiontxt.addValueChangeListener(e -> {
 					contractEventFile.setFileDescription(descriptiontxt.getValue());
 
@@ -328,7 +330,7 @@ public class QueryContractByLCView extends CustomComponent implements BaseView {
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
 				ContractEventFile contractEventFile = (ContractEventFile) itemId;
 				HorizontalLayout operationLayout = new HorizontalLayout();
-				
+
 				// Delete Button
 				ConfirmButton deleteBtn = new ConfirmButton(FontAwesome.TRASH_O, StringConstants.CONFIRM_DELETE);
 				deleteBtn.addClickListener(e -> {
@@ -382,6 +384,10 @@ public class QueryContractByLCView extends CustomComponent implements BaseView {
 					contractContainer.addBean(lcResourceMapping);
 				}
 			}
+		});
+
+		upload.addFailedListener((e) -> {
+			NotificationUtil.error("Upload failed, Try again!");
 		});
 
 		// 上传按钮
@@ -439,13 +445,18 @@ public class QueryContractByLCView extends CustomComponent implements BaseView {
 		 */
 		// 提交按钮
 		submitBtn.addClickListener(e -> {
-			if (contractList.size() < 1) {
+			if (contractList.size() == 0) {
 				NotificationUtil.error(StringConstants.PLEASE_SELECT_A_CONTRACT);
 				return;
 			}
 
 			if (lastPaymentDate.getValue() == null) {
 				NotificationUtil.error(StringConstants.LAST_PAYMENT_DATE_CAN_NOT_BE_NULL);
+				return;
+			}
+
+			if (contractEventFileList.size() == 0) {
+				NotificationUtil.error(StringConstants.PLEASE_UPLOAD_A_FILE);
 				return;
 			}
 
@@ -513,7 +524,7 @@ public class QueryContractByLCView extends CustomComponent implements BaseView {
 		// 初始化合同模版
 		// fileTemplateContainer.addAll(fileTemplateService.findAll());
 		// FTP文件处理器
-		
+
 	}
 
 	public void submitAfter() {

@@ -5,9 +5,6 @@ import java.util.StringJoiner;
 import java.util.Vector;
 
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.jdbc.core.BeanPropertyRowMapper;
-import org.springframework.jdbc.core.JdbcTemplate;
-import org.springframework.jdbc.core.RowMapper;
 import org.springframework.stereotype.Service;
 
 import com.bpt.entity.ArrivalNotice;
@@ -20,7 +17,6 @@ import com.bpt.repository.LCResourceRepository;
 import com.bpt.repository.UserMemeberRepository;
 import com.bpt.ui.view.finance.noticeofarrival.NoticeArrivalResponse;
 import com.vaadin.server.VaadinSession;
-import com.vaadin.v7.ui.Label;
 
 @Service
 public class ArrivalNoticeService {
@@ -31,9 +27,6 @@ public class ArrivalNoticeService {
 	private LCResourceRepository lcResourceRepository;
 	@Autowired
 	private UserMemeberRepository userMemberRepository;
-	
-	@Autowired
-	private JdbcTemplate jdbcTemplate;
 
 	public ArrivalNotice save(ArrivalNotice arrivalNotice) {
 		return arrivalNoticeRepository.save(arrivalNotice);
@@ -48,62 +41,60 @@ public class ArrivalNoticeService {
 	public List<ArrivalNotice> findAll() {
 		return (List<ArrivalNotice>) arrivalNoticeRepository.findAll();
 	}
-	
-	public List<NoticeArrivalResponse> findAllResponse(){
+
+	public List<NoticeArrivalResponse> findAllResponse() {
 		List<ArrivalNotice> list = (List<ArrivalNotice>) arrivalNoticeRepository.findAllByOrderByCreateDateDesc();
 		List<NoticeArrivalResponse> responseList = new Vector();
-		User user =  getCurrentUser();		
+		User user = getCurrentUser();
 		CompanyTeam financeTeam = new CompanyTeam();
 		financeTeam.setId(3);
-		UserMemeber financeMember = userMemberRepository.findByUserAndTeam(user,financeTeam);
-		
+		UserMemeber financeMember = userMemberRepository.findByUserAndTeam(user, financeTeam);
+
 		Boolean isFiance = false;
-		if(financeMember!=null){
+		if (financeMember != null) {
 			isFiance = true;
 		}
-		
+
 		CompanyTeam riskTeam = new CompanyTeam();
 		riskTeam.setId(1);
-		UserMemeber riskMember = userMemberRepository.findByUserAndTeam(user,riskTeam);
+		UserMemeber riskMember = userMemberRepository.findByUserAndTeam(user, riskTeam);
 		Boolean isRisk = false;
-		if(riskMember!=null){
+		if (riskMember != null) {
 			isRisk = true;
 		}
-		
-		
-		
-		for(ArrivalNotice item :list){
+
+		for (ArrivalNotice item : list) {
 			NoticeArrivalResponse response = new NoticeArrivalResponse();
-			if(item.getContractId()!=null){
-				if(!isFiance&&!isRisk){
+			if (item.getContractId() != null) {
+				if (!isFiance && !isRisk) {
 					CompanyTeam profitTeam = item.getContractId().getProfitCenter();
 					CompanyTeam operateTeam = item.getContractId().getCostCenter();
 					financeTeam.setId(3);
-					UserMemeber profitMember = userMemberRepository.findByUserAndTeam(user,profitTeam);
-					UserMemeber operateMember = userMemberRepository.findByUserAndTeam(user,operateTeam);
-					if(profitMember==null&&operateMember==null){
+					UserMemeber profitMember = userMemberRepository.findByUserAndTeam(user, profitTeam);
+					UserMemeber operateMember = userMemberRepository.findByUserAndTeam(user, operateTeam);
+					if (profitMember == null && operateMember == null) {
 						continue;
 					}
 				}
 				response.setContractRef(item.getContractId().getContractId());
 			}
-			
-			if(item.getLcId()!=null){
+
+			if (item.getLcId() != null) {
 				response.setLcReference(item.getLcId().getLcReference());
 				List<LcResourceMapping> lcresourceMappings = lcResourceRepository.findByLetterofcredit(item.getLcId());
 				StringJoiner result = new StringJoiner("/");
-				for(LcResourceMapping lcmap:lcresourceMappings){
+				for (LcResourceMapping lcmap : lcresourceMappings) {
 					result.add(lcmap.getResource().getResourceRef());
 				}
 				response.setResourceRef(result.toString());
 			}
 			if (item.getOperatorId() != null) {
 				response.setNoticeOperatorUserName(item.getOperatorId().getUserid());
-			} 
+			}
 			if (item.getNotice() != null) {
 				response.setNoticeUserName(item.getNotice().getUserid());
-			} 
-			if(item.getPayment()!=null){
+			}
+			if (item.getPayment() != null) {
 				response.setPaymentStatusName(item.getPayment().getPaymentStatus().getName());
 			}
 			response.setId(item.getId());
@@ -112,7 +103,7 @@ public class ArrivalNoticeService {
 			response.setPaymentDueDate(item.getPaymentDueDate());
 			responseList.add(response);
 		}
-		
+
 		return responseList;
 	}
 
