@@ -38,6 +38,7 @@ public class ItemEnum {
 	public Content COMPANY_TYPE_TRADE_BROKER = new Content("Trade Broker", "Company Type");
 	public Content COMPANY_TYPE_INSURANCE = new Content("Insurance", "Company Type");
 	public Content COMPANY_TYPE_PORT_AGENCY = new Content("Port Agency", "Company Type");
+	public Content COMPANY_TYPE_SHIPMENT_OWNER = new Content("Shipment Owner", "Company Type");
 
 	// BL Status
 	public Content BL_USABLE = new Content("Usable", "BL Status");
@@ -144,6 +145,11 @@ public class ItemEnum {
 	// L/C Status
 	public Content LC_BANK_CANCEL = new Content("Cancel", "L/C Status");
 	public Content LC_BANK_REJECT = new Content("Bank Rejected", "L/C Status");
+	public Content LC_BANK_DRAFT = new Content("Draft", "L/C Status");
+	public Content LC_BANK_APPROVED = new Content("Approved", "L/C Status");
+	public Content LC_BANK_REJECTED = new Content("Rejected", "L/C Status");
+	public Content LC_BANK_ISSUED = new Content("Issued", "L/C Status");
+	public Content LC_BANK_SUBMITTED = new Content("Application Submitted", "L/C Status");
 
 	// LOI Status
 	public Content LOI_STATUS_CONFIRM = new Content("Confirm", "LOI Status");

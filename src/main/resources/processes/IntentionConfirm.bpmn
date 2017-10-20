@@ -91,6 +91,19 @@
     <sequenceFlow id="flow12" sourceRef="startevent1" targetRef="Approve2">
       <conditionExpression xsi:type="tFormalExpression"><![CDATA[${eventAction == 'Submit'}]]></conditionExpression>
     </sequenceFlow>
+    <boundaryEvent id="boundarymessage1" name="Message" attachedToRef="Approve2" cancelActivity="true">
+      <messageEventDefinition messageRef="cancelMessage"></messageEventDefinition>
+    </boundaryEvent>
+    <endEvent id="endevent3" name="End">
+      <extensionElements>
+        <activiti:executionListener event="start" delegateExpression="${updateStatusListinerImpl}">
+          <activiti:field name="statusUpdate">
+            <activiti:string><![CDATA[Offer Draft]]></activiti:string>
+          </activiti:field>
+        </activiti:executionListener>
+      </extensionElements>
+    </endEvent>
+    <sequenceFlow id="flow13" sourceRef="boundarymessage1" targetRef="endevent3"></sequenceFlow>
   </process>
   <bpmndi:BPMNDiagram id="BPMNDiagram_IntentionConfirm">
     <bpmndi:BPMNPlane bpmnElement="IntentionConfirm" id="BPMNPlane_IntentionConfirm">
@@ -106,17 +119,23 @@
       <bpmndi:BPMNShape bpmnElement="Approve2" id="BPMNShape_Approve2">
         <omgdc:Bounds height="55.0" width="105.0" x="127.0" y="150.0"></omgdc:Bounds>
       </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape bpmnElement="boundarymessage1" id="BPMNShape_boundarymessage1">
+        <omgdc:Bounds height="30.0" width="30.0" x="120.0" y="190.0"></omgdc:Bounds>
+      </bpmndi:BPMNShape>
       <bpmndi:BPMNShape bpmnElement="Approve3" id="BPMNShape_Approve3">
         <omgdc:Bounds height="55.0" width="105.0" x="127.0" y="270.0"></omgdc:Bounds>
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape bpmnElement="Reject" id="BPMNShape_Reject">
         <omgdc:Bounds height="55.0" width="105.0" x="330.0" y="150.0"></omgdc:Bounds>
       </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape bpmnElement="endevent3" id="BPMNShape_endevent3">
+        <omgdc:Bounds height="35.0" width="35.0" x="20.0" y="187.0"></omgdc:Bounds>
+      </bpmndi:BPMNShape>
       <bpmndi:BPMNEdge bpmnElement="flow2" id="BPMNEdge_flow2">
         <omgdi:waypoint x="197.0" y="104.0"></omgdi:waypoint>
         <omgdi:waypoint x="365.0" y="104.0"></omgdi:waypoint>
         <bpmndi:BPMNLabel>
-          <omgdc:Bounds height="14.0" width="100.0" x="259.0" y="87.0"></omgdc:Bounds>
+          <omgdc:Bounds height="14.0" width="30.0" x="259.0" y="87.0"></omgdc:Bounds>
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge bpmnElement="flow5" id="BPMNEdge_flow5">
@@ -164,6 +183,10 @@
       <bpmndi:BPMNEdge bpmnElement="flow12" id="BPMNEdge_flow12">
         <omgdi:waypoint x="179.0" y="122.0"></omgdi:waypoint>
         <omgdi:waypoint x="179.0" y="150.0"></omgdi:waypoint>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge bpmnElement="flow13" id="BPMNEdge_flow13">
+        <omgdi:waypoint x="120.0" y="205.0"></omgdi:waypoint>
+        <omgdi:waypoint x="55.0" y="204.0"></omgdi:waypoint>
       </bpmndi:BPMNEdge>
     </bpmndi:BPMNPlane>
   </bpmndi:BPMNDiagram>

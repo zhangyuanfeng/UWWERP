@@ -156,12 +156,12 @@ public class CostExportView extends CustomComponent implements BaseView {
 		headerEndatas.put("pa_Inv_Status", "PA Status");
 		headerEndatas.put("final_Inv", "Final Inv");		
 		headerEndatas.put("final_Inv_Status", "Final Status");
-		headerEndatas.put("fd_Inv", "FD Inv");		
+		headerEndatas.put("fd_Inv", "FD");		
 		headerEndatas.put("fd_Inv_Status", "FD Status");
-		headerEndatas.put("laytime_Inv", "LAYTIME Inv");		
+		headerEndatas.put("laytime_Inv", "LAYTIME");		
 		headerEndatas.put("laytime_Inv_Status", "LAYTIME Status");
 		headerEndatas.put("OTHERCOST", "OTHERCOST");		
-		headerEndatas.put("Unsettled_Cost", "Unsettled Cost");
+		headerEndatas.put("Unsettled_Cost", "Unsettled Other Cost");
 		headerEndatas.put("TotalSettled_Value", "TotalSettled Value");
 		headerEndatas.put("Outstanding", "Outstanding");
 	}
@@ -232,7 +232,7 @@ public class CostExportView extends CustomComponent implements BaseView {
 	@SuppressWarnings({ "unchecked", "serial" })
 	private ErpPagedFilterTable<IndexedContainer> buildPagedFilterTable() {
 		ErpPagedFilterTable<IndexedContainer> filterTable = context.getBean(ErpPagedFilterTable.class,
-				"64da5589-8978-11e7-8868-005056be5fdf");
+				"9c043299-b4b5-11e7-9a79-0894ef04d72b");
 		filterTable.setSizeFull();
 
 		ErpFilterGenerator settlementImportFilterGenerator = new ErpFilterGenerator();

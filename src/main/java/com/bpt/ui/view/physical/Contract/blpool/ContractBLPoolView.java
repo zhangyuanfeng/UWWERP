@@ -1,20 +1,31 @@
 package com.bpt.ui.view.physical.Contract.blpool;
 
+import java.text.SimpleDateFormat;
+import java.util.ArrayList;
 import java.util.List;
 
 import javax.annotation.PostConstruct;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
+import org.springframework.util.ObjectUtils;
 import org.tepi.filtertable.paged.PagedFilterControlConfig;
 
+import com.bpt.entity.BLTransfer;
 import com.bpt.entity.Contract;
 import com.bpt.entity.Contractresource;
 import com.bpt.entity.Item;
+import com.bpt.entity.Ladingbill;
+import com.bpt.entity.Letterofcredit;
 import com.bpt.service.BLPoolService;
+import com.bpt.service.BLTransferMappingService;
+import com.bpt.service.BillLadingService;
 import com.bpt.service.ContractService;
+import com.bpt.service.ContractresourceService;
 import com.bpt.service.ItemGroupService;
 import com.bpt.service.ItemService;
+import com.bpt.ui.component.ConfirmButton;
+import com.bpt.service.LCResourceService;
 import com.bpt.ui.component.ErpPagedFilterTable;
 import com.bpt.ui.view.ExtendedBaseView;
 import com.bpt.ui.view.finance.blpool.BLPoolRequest;
@@ -22,26 +33,31 @@ import com.bpt.ui.view.finance.blpool.BLPoolResponse;
 import com.bpt.ui.view.physical.PhysicalView;
 import com.bpt.ui.view.physical.Contract.ContractDetail;
 import com.bpt.ui.view.physical.Contract.LC.LCDecorator;
-import com.bpt.ui.view.physical.intention.IntentionDetail;
 import com.bpt.util.FormatUtil;
+import com.bpt.util.NotificationUtil;
+import com.bpt.util.StringUtils;
+import com.constant.ItemEnum;
 import com.constant.StringConstants;
-import com.vaadin.v7.data.util.BeanItemContainer;
-import com.vaadin.v7.data.util.IndexedContainer;
-import com.vaadin.v7.event.ItemClickEvent;
-import com.vaadin.v7.event.ItemClickEvent.ItemClickListener;
 import com.vaadin.navigator.ViewChangeListener.ViewChangeEvent;
 import com.vaadin.server.FontAwesome;
 import com.vaadin.spring.annotation.SpringView;
 import com.vaadin.spring.annotation.UIScope;
+import com.vaadin.ui.Button;
 import com.vaadin.ui.CssLayout;
-import com.vaadin.v7.ui.Table;
-import com.vaadin.v7.ui.Label;
 import com.vaadin.ui.MenuBar;
-import com.vaadin.ui.UI;
-import com.vaadin.v7.ui.VerticalLayout;
-import com.vaadin.v7.ui.Table.ColumnGenerator;
 import com.vaadin.ui.MenuBar.Command;
 import com.vaadin.ui.MenuBar.MenuItem;
+import com.vaadin.ui.UI;
+import com.vaadin.v7.data.util.BeanItemContainer;
+import com.vaadin.v7.data.util.IndexedContainer;
+import com.vaadin.v7.event.ItemClickEvent;
+import com.vaadin.v7.event.ItemClickEvent.ItemClickListener;
+import com.vaadin.v7.ui.CheckBox;
+import com.vaadin.v7.ui.HorizontalLayout;
+import com.vaadin.v7.ui.Label;
+import com.vaadin.v7.ui.Table;
+import com.vaadin.v7.ui.Table.ColumnGenerator;
+import com.vaadin.v7.ui.VerticalLayout;
 
 @SuppressWarnings("serial")
 @UIScope
@@ -62,10 +78,21 @@ public class ContractBLPoolView extends ExtendedBaseView implements ContractBLPo
 	private BLPoolService bLPoolService;
 	@Autowired
 	private ContractService contractService;
-
+	@Autowired
+	private BillLadingService billLadingService;
+	@Autowired
+	private ContractresourceService contractresourceService;
+	@Autowired
+	private LCResourceService lcResourceService;
+	@Autowired
+	private BLTransferMappingService bLTransferMappingService;
+	
 	private ErpPagedFilterTable<IndexedContainer> table;
 	private BeanItemContainer<BLPoolResponse> container;
 	private BLPoolRequest bLPoolRequest = new BLPoolRequest();
+	
+	private String counterparty;
+	private List<Ladingbill> blList;
 
 	@PostConstruct
 	private void init() {
@@ -86,7 +113,8 @@ public class ContractBLPoolView extends ExtendedBaseView implements ContractBLPo
 		mainLayout.addComponent(table);
 		mainLayout.addComponent(table.createControls(new PagedFilterControlConfig()));
 		mainLayout.setExpandRatio(table, 1.0f);
-
+		
+		blList = new ArrayList<>();
 	}
 
 	@SuppressWarnings("unchecked")
@@ -103,16 +131,101 @@ public class ContractBLPoolView extends ExtendedBaseView implements ContractBLPo
 		table.setContainerDataSource(container);
 
 		// 控制标题
+		table.setColumnHeader("isSeleted", StringConstants.IS_SELETED);
 		table.setColumnHeader("bLRef", StringConstants.BL_REF);
 		table.setColumnHeader("contractRef", StringConstants.CONTRACT_REFERENCE);
+		table.setColumnHeader("counterparty", StringConstants.COUNTERPARTY);
 		table.setColumnHeader("resourceRef", StringConstants.RESOURCE_REF);
 		table.setColumnHeader("commodity", StringConstants.COMMODITY);
 		table.setColumnHeader("vessel", StringConstants.Vessel);
 		table.setColumnHeader("issueDate", StringConstants.ISSUE_DATE);
 		table.setColumnHeader("weight", StringConstants.BL_WEIGHT);
-		table.setColumnHeader("dischargePort", StringConstants.BL_DISCHARGE_PORT);
-		table.setColumnHeader("loadingPort", StringConstants.LOADING_PORT);
+		table.setColumnHeader("issueBank", StringConstants.Issuing_Bank);
+		table.setColumnHeader("createDate", StringConstants.Finace_Date);
+		table.setColumnHeader("counterparty", StringConstants.Receiver);
+		table.setColumnHeader("dhl", StringConstants.DHL_NO);
+		table.setColumnHeader("deliverDate", StringConstants.Deliver_Date);
+		table.setColumnHeader("action", StringConstants.ACTION);
+		
+		table.addGeneratedColumn("isSeleted", new ColumnGenerator() {
+			@Override
+			public Object generateCell(Table source, Object itemId, Object columnId) {
+				BLPoolResponse bLPoolResponse = (BLPoolResponse) itemId;
+				
+				HorizontalLayout operationLayout = new HorizontalLayout();
+				
+				if (StringUtils.equals(bLPoolResponse.getStatus(), ItemEnum.getInstance().BL_USABLE.getName())) {
+					CheckBox checkBox = new CheckBox();
+					operationLayout.addComponent(checkBox);
+					
+					checkBox.addValueChangeListener((e) -> {
+						Ladingbill bl = billLadingService.findById(bLPoolResponse.getbLId());
+						if (checkBox.getValue()) {
+							String tmp = StringUtils.ObjectToString(bLPoolResponse.getCounterparty());
+							
+							if (counterparty == null) {
+								counterparty = tmp;
+							} else {
+								if (!counterparty.equals(tmp)) {
+									NotificationUtil.error("Please select the same Counterparty("+counterparty+").");
+									
+									checkBox.setValue(false);
+									return;
+								}
+							}
+							
+							blList.add(bl);
+						} else {
+							blList.remove(bl);
+							
+							if (blList.isEmpty()) {
+								counterparty = null;
+							}
+						}
+					});
+				}
+
+				return operationLayout;
+			}
+		});
 	
+		table.addGeneratedColumn("dhl", new ColumnGenerator() {
+			@Override
+			public Object generateCell(Table source, Object itemId, Object columnId) {
+				BLPoolResponse bLPoolResponse = (BLPoolResponse) itemId;
+				Ladingbill bl = billLadingService.findById(bLPoolResponse.getbLId());
+				if(bl!=null){
+					BLTransfer blTransfer = bLTransferMappingService.findBLTransferByBL(bl);
+					if(blTransfer!=null){
+						return new Label(blTransfer.getDhlNo());
+					}else{
+						return new Label("");
+					}
+				}else{
+					return new Label("");
+				}
+			}
+		});
+		
+		table.addGeneratedColumn("deliverDate", new ColumnGenerator() {
+			@Override
+			public Object generateCell(Table source, Object itemId, Object columnId) {
+				BLPoolResponse bLPoolResponse = (BLPoolResponse) itemId;
+				Ladingbill bl = billLadingService.findById(bLPoolResponse.getbLId());
+				SimpleDateFormat format = new SimpleDateFormat("yyyy-MM-dd");
+				if(bl!=null){
+					BLTransfer blTransfer = bLTransferMappingService.findBLTransferByBL(bl);
+					if(blTransfer!=null){
+						return new Label(format.format(blTransfer.getCreateDate()));
+					}else{
+						return new Label("");
+					}
+				}else{
+					return new Label("");
+				}
+			}
+		});
+		
 		table.addGeneratedColumn("weight", new ColumnGenerator() {
 			@Override
 			public Object generateCell(Table source, Object itemId, Object columnId) {
@@ -120,9 +233,51 @@ public class ContractBLPoolView extends ExtendedBaseView implements ContractBLPo
 				return new Label(FormatUtil.formatBigDecimal(bLPoolResponse.getWeight()));
 			}
 		});
+		
+		table.addGeneratedColumn("action", new ColumnGenerator() {
+			@Override
+			public Object generateCell(Table source, Object itemId, Object columnId) {
+				BLPoolResponse bLPoolResponse = (BLPoolResponse) itemId;
+				
+				int status = ItemEnum.getInstance().BL_USABLE.getId();
+				
+				HorizontalLayout operationLayout = new HorizontalLayout();
+				
+				/** 编辑cost */
+				if (StringUtils.equals(bLPoolResponse.getStatus(), ItemEnum.getInstance().BL_USABLE.getName())) {
+					Button editButton = new Button(StringConstants.Apply);
+					operationLayout.addComponent(editButton);
+					editButton.addStyleName("link erp-txt-blue");
+					editButton.addClickListener(e -> {
+						ApplyBLTransferWindow window = context.getBean(ApplyBLTransferWindow.class);
+						window.initData(billLadingService.findById(bLPoolResponse.getbLId()));
+						window.setWidth("1200");
+						UI.getCurrent().addWindow(window);
+					});
+				}
+				
+				return operationLayout;
+			}
+		});
 
+		table.addGeneratedColumn("issueBank", new ColumnGenerator() {
+			@Override
+			public Object generateCell(Table source, Object itemId, Object columnId) {
+				BLPoolResponse bLPoolResponse = (BLPoolResponse) itemId;
+				Contractresource resource = contractresourceService.findByResourceRef(bLPoolResponse.getResourceRef());
+				if(resource!=null){
+					List<Letterofcredit> lcList = lcResourceService.findIssuedLCByResouce(resource);
+					for(Letterofcredit lc:lcList){
+						if(lc.getIssueBank()!=null){
+							return new Label(lc.getIssueBank().getCompanyName());
+						}
+					}
+				}
+				return new Label("");
+			}
+		});
+		
 		table.addItemClickListener(new ItemClickListener() {
-
 			@Override
 			public void itemClick(ItemClickEvent event) {
 				if (event.isDoubleClick()) {
@@ -137,9 +292,9 @@ public class ContractBLPoolView extends ExtendedBaseView implements ContractBLPo
 
 			}
 		});
-		
-		table.setVisibleColumns("bLRef", "status", "contractRef", "resourceRef", "commodity", "vessel", "issueDate",
-				"weight", "loadingPort", "dischargePort");
+
+		table.setVisibleColumns("isSeleted", "bLRef", "status", "contractRef", "resourceRef", "commodity", "vessel", "issueDate",
+				"weight","issueBank","createDate", "counterparty","dhl","deliverDate","action");
 
 		return table;
 	}
@@ -156,6 +311,28 @@ public class ContractBLPoolView extends ExtendedBaseView implements ContractBLPo
 		for (Item lcStatus : statusList) {
 			statusMenuBar.addItem(lcStatus.getName(), new SearchCommand(lcStatus)).setCheckable(true);
 		}
+		
+		Button applyBtn = new Button("Batch Apply");
+		mainLayout.addComponent(applyBtn);
+		applyBtn.addStyleName("erp-btn erp-primary erp-pull-right");
+		applyBtn.addClickListener(e -> {
+			if (ObjectUtils.isEmpty(blList)) {
+				NotificationUtil.error("Please select LadingBill.");
+
+				return;
+			}
+			
+			if (StringUtils.isTrimEmpty(counterparty)) {
+				NotificationUtil.error("Please select Counterparty.");
+
+				return;
+			}
+			
+			ApplyBLTransferWindow window = context.getBean(ApplyBLTransferWindow.class);
+			window.initData(blList);
+			window.setWidth("1200");
+			UI.getCurrent().addWindow(window);
+		});
 
 		return mainLayout;
 	}

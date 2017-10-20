@@ -167,6 +167,10 @@ public class EditVesselNominationCard extends CustomComponent implements ShipSub
 
 		if (contractShipmentEvent.getInsuredAmount() != null)
 			insuredAmountValue.setValue(contractShipmentEvent.getInsuredAmount().toString());
+		else if(resource!=null){
+			BigDecimal proAmount = contractresourceService.getProAmount(resource);
+			insuredAmountValue.setValue(proAmount.toString());
+		}
 
 		insuranceCoverValue.setValue(contractShipmentEvent.getInsuranceCover());
 

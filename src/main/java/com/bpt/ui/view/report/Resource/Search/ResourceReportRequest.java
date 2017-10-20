@@ -98,6 +98,14 @@ public class ResourceReportRequest {
 			sql = sql + " and bls.issue_date  <= str_to_date('"+yymmdd+"','%Y-%m-%d')";
 		}
 		
+		if(resourceReportRespond.getDeclearDisport()!=null){
+			if(resourceReportRespond.getDeclearDisport().equalsIgnoreCase("Decleared")){
+				sql = sql + " and ddinfo.info is not null ";
+			}else{
+				sql = sql + " and ddinfo.info is null ";
+			}
+		}
+	
 		return reportRepository.findMapObj(sql);
 
 	}

@@ -35,15 +35,23 @@ END AS 'MTD_Price',
  crf.pricecenter_final AS 'Final_Price',
  settled.amount AS 'Settled_Value',
  (
-( case when crf.pricecenter_final > 10 then crf.pricecenter_final
-when crf.pricecenter_mtd > 10 then crf.pricecenter_mtd
-else crf.pricecenter_pro end ) * (
-	bls.issue_weight * (1 - h2o.h2o / 100)
- )  - IFNULL(settled.amount, 0)
+	(
+		CASE
+		WHEN crf.pricecenter_final > 10 THEN
+			crf.pricecenter_final
+		WHEN crf.pricecenter_mtd > 10 THEN
+			crf.pricecenter_mtd
+		ELSE
+			crf.pricecenter_pro
+		END
+	) * (
+		bls.issue_weight * (1 - h2o.h2o / 100)
+	) - IFNULL(settled.amount, 0)
 ) AS 'Est_Outstanding',
-crf.final_unit_price 'Est_Price',
-crf.out_lc_amount 'LC_OutSide_Amount'
-,crf.qp_start_time,crf.qp_end_time
+ crf.final_unit_price 'Est_Price',
+ crf.out_lc_amount 'LC_OutSide_Amount',
+ crf.qp_start_time,
+ crf.qp_end_time
 FROM
 	contractresource
 LEFT JOIN contract_resource_forcast crf ON crf.contract_resource_id = contractresource.id
@@ -142,7 +150,7 @@ LEFT JOIN (
 			LEFT JOIN contract_cost cc ON cc.id = cid.cost_id
 			WHERE
 				ci.invoice_type_id = 141
-				and ci.invoice_status_id in (63,64,152,153)
+			AND ci.invoice_status_id IN (63, 64, 152, 153)
 			GROUP BY
 				cid.cost_id
 			ORDER BY
@@ -188,7 +196,7 @@ LEFT JOIN (
 			LEFT JOIN contract_cost cc ON cc.id = cid.cost_id
 			WHERE
 				ci.invoice_type_id = 155
-				and ci.invoice_status_id in (63,64,152,153)
+			AND ci.invoice_status_id IN (63, 64, 152, 153)
 			GROUP BY
 				cid.cost_id
 			ORDER BY
@@ -234,7 +242,7 @@ LEFT JOIN (
 			LEFT JOIN contract_cost cc ON cc.id = cid.cost_id
 			WHERE
 				ci.invoice_type_id = 156
-				and ci.invoice_status_id in (63,64,152,153)
+			AND ci.invoice_status_id IN (63, 64, 152, 153)
 			GROUP BY
 				cid.cost_id
 			ORDER BY
@@ -244,13 +252,35 @@ LEFT JOIN (
 		final.contractresource_id
 ) final ON final.contractresource_id = contractresource.id
 LEFT JOIN (
-SELECT contractresource_id,sum(contract_payment_detail.amount) AS amount 
-FROM contract_payment_detail
-LEFT JOIN contract_payment ON contract_payment.id = contract_payment_detail.payment_id
-LEFT JOIN ( SELECT DISTINCT contract_cost.contractresource_id,contract_invoice_detail.invoice_id
-FROM contract_invoice_detail LEFT JOIN contract_cost ON contract_cost.id = contract_invoice_detail.cost_id
-) invoiceResource ON invoiceResource.invoice_id = contract_payment_detail.contract_invoice_id
-WHERE contract_payment.payment_status = 38 GROUP BY invoiceResource.contractresource_id
+	SELECT
+		contractresource_id,
+		sum(
+			CASE
+			WHEN contract_payment.payment_role_id = 191 THEN
+				0 - IFNULL(
+					contract_payment_detail.amount,
+					0
+				)
+			ELSE
+				contract_payment_detail.amount
+			END
+		) AS amount
+	FROM
+		contract_payment_detail
+	LEFT JOIN contract_payment ON contract_payment.id = contract_payment_detail.payment_id
+	LEFT JOIN (
+		SELECT DISTINCT
+			contract_cost.contractresource_id,
+			contract_invoice_detail.invoice_id
+		FROM
+			contract_invoice_detail
+		LEFT JOIN contract_cost ON contract_cost.id = contract_invoice_detail.cost_id
+	) invoiceResource ON invoiceResource.invoice_id = contract_payment_detail.contract_invoice_id
+	WHERE
+		contract_payment.payment_status = 38
+	AND contract_payment.payment_role_id = 192
+	GROUP BY
+		invoiceResource.contractresource_id
 ) settled ON settled.contractresource_id = contractresource.id
 LEFT JOIN (
 	SELECT

@@ -1,6 +1,7 @@
 package com.bpt.activiti.listener;
 
 import java.util.Date;
+import java.util.List;
 
 import org.activiti.engine.delegate.DelegateExecution;
 import org.activiti.engine.delegate.DelegateTask;
@@ -13,7 +14,10 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
 
+import com.bpt.entity.BLPool;
 import com.bpt.entity.BLTransfer;
+import com.bpt.entity.BLTransferDetail;
+import com.bpt.entity.BLTransferMapping;
 import com.bpt.entity.Company;
 import com.bpt.entity.Contract;
 import com.bpt.entity.ContractCost;
@@ -24,6 +28,9 @@ import com.bpt.entity.Item;
 import com.bpt.entity.ItemGroup;
 import com.bpt.entity.Letterofcredit;
 import com.bpt.entity.Loi;
+import com.bpt.service.BLPoolService;
+import com.bpt.service.BLTransferDetailService;
+import com.bpt.service.BLTransferMappingService;
 import com.bpt.service.BLTransferService;
 import com.bpt.entity.LongTermContract;
 import com.bpt.entity.User;
@@ -40,6 +47,7 @@ import com.bpt.service.LongTermContractService;
 import com.bpt.service.UserService;
 import com.bpt.util.NumberUtils;
 import com.constant.ItemConstants;
+import com.constant.ItemEnum;
 import com.vaadin.server.VaadinSession;
 
 @Component
@@ -83,14 +91,20 @@ public class UpdateStatusListinerImpl implements TaskListener, ExecutionListener
 
 	@Autowired
 	private BLTransferService bLTransferService;
+	
+	@Autowired
+	private BLPoolService bLPoolService;
+	
+	@Autowired
+	private BLTransferMappingService bLTransferMappingService;
 
 	private FixedValue statusUpdate;
 
 	private final Logger logger = LoggerFactory.getLogger(UpdateStatusListinerImpl.class);
 
-	private User getCurrentUser() {
-		return (User) VaadinSession.getCurrent().getAttribute(User.class.getName());
-	}
+//	private User getCurrentUser() {
+//		return (User) VaadinSession.getCurrent().getAttribute(User.class.getName());
+//	}
 
 	public void notify(DelegateTask delegateTask) {
 		String costId = (String) delegateTask.getVariable("eventId");
@@ -109,7 +123,7 @@ public class UpdateStatusListinerImpl implements TaskListener, ExecutionListener
 				if (status != null) {
 					contractCost.setStatus(status);
 					contractCost.setUpdateTime(new Date());
-					contractCost.setUpdateBy(getCurrentUser());
+					//contractCost.setUpdateBy(getCurrentUser());
 					contractCostService.save(contractCost);
 				}
 			}
@@ -127,7 +141,7 @@ public class UpdateStatusListinerImpl implements TaskListener, ExecutionListener
 				if (status != null) {
 					contractPayment.setPaymentStatus(status);
 					contractPayment.setUpdateTime(new Date());
-					contractPayment.setUpdateBy(getCurrentUser());
+					//contractPayment.setUpdateBy(getCurrentUser());
 					contractPaymentService.save(contractPayment);
 				}
 			}
@@ -145,7 +159,7 @@ public class UpdateStatusListinerImpl implements TaskListener, ExecutionListener
 				if (status != null) {
 					contractInvoice.setInvoiceStatusId(status);
 					contractInvoice.setUpdateTime(new Date());
-					contractInvoice.setUpdateBy(getCurrentUser());
+					//contractInvoice.setUpdateBy(getCurrentUser());
 					contractInvoiceService.save(contractInvoice);
 				}
 			}
@@ -192,7 +206,7 @@ public class UpdateStatusListinerImpl implements TaskListener, ExecutionListener
 				if (status != null) {
 					LC.setStatus(status);
 					LC.setUpdateTime(new Date());
-					LC.setUpdateBy(getCurrentUser());
+					//LC.setUpdateBy(getCurrentUser());
 					;
 					lcService.save(LC);
 				}
@@ -398,6 +412,14 @@ public class UpdateStatusListinerImpl implements TaskListener, ExecutionListener
 				if (status != null) {
 					blTransfer.setStatus(status);
 					bLTransferService.save(blTransfer);
+				}
+				
+				List<BLTransferMapping> transferMappings = bLTransferMappingService.findByBLTransferMapping(blTransfer);
+				
+				for(BLTransferMapping transferMapping:transferMappings){
+					BLPool blPool = bLPoolService.findByLadingbill(transferMapping.getLadingBillId());
+					blPool.setStatus(ItemEnum.getInstance().BL_COMPLETED.getItem());
+					bLPoolService.save(blPool);
 				}
 			}
 		}

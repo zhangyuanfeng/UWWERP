@@ -211,8 +211,6 @@ public class BLTransferView extends CustomComponent {
 					bLTransfer.setDhlNo(dhlNoTextField.getValue());
 					NotificationUtil.success("Status has changed.");
 				});
-				dhlNoTextField.setEnabled(
-						bLTransfer.getStatus().equals(ItemEnum.getInstance().BL_TRANSFER_STATUS_APPROVED.getItem()));
 
 				return dhlNoTextField;
 			}
@@ -245,27 +243,27 @@ public class BLTransferView extends CustomComponent {
 					UI.getCurrent().addWindow(window);
 				});
 
-				ConfirmButton sendBtn = new ConfirmButton("Send");
-				operationLayout.addComponent(sendBtn);
-				sendBtn.setInfo("Do you want to change the status of this transfer to the Send?");
-				sendBtn.setStyleName("link");
-				sendBtn.setVisible(
-						bLTransfer.getStatus().equals(ItemEnum.getInstance().BL_TRANSFER_STATUS_APPROVED.getItem()));
-				sendBtn.addClickListener(e -> {
-					bLTransfer.setStatus(ItemEnum.getInstance().BL_TRANSFER_STATUS_SEND.getItem());
-					bLTransferService.save(bLTransfer);
-					table.refreshRowCache();
-				});
+//				ConfirmButton sendBtn = new ConfirmButton("Send");
+//				operationLayout.addComponent(sendBtn);
+//				sendBtn.setInfo("Do you want to change the status of this transfer to the Send?");
+//				sendBtn.setStyleName("link");
+//				sendBtn.setVisible(
+//						bLTransfer.getStatus().equals(ItemEnum.getInstance().BL_TRANSFER_STATUS_APPROVED.getItem()));
+//				sendBtn.addClickListener(e -> {
+//					bLTransfer.setStatus(ItemEnum.getInstance().BL_TRANSFER_STATUS_SEND.getItem());
+//					bLTransferService.save(bLTransfer);
+//					table.refreshRowCache();
+//				});
 
-				ConfirmButton costomerRecivedBtn = new ConfirmButton("Costomer Recived");
+				ConfirmButton costomerRecivedBtn = new ConfirmButton("Update");
 				operationLayout.addComponent(costomerRecivedBtn);
 				costomerRecivedBtn
-						.setInfo("Do you want to change the status of this transfer to the Costomer Recived?");
+						.setInfo("Do you want to update the DHL No of this transfer?");
 				costomerRecivedBtn.setStyleName("link");
 				costomerRecivedBtn.setVisible(
-						bLTransfer.getStatus().equals(ItemEnum.getInstance().BL_TRANSFER_STATUS_SEND.getItem()));
+						bLTransfer.getStatus().equals(ItemEnum.getInstance().BL_TRANSFER_STATUS_APPROVED.getItem()));
 				costomerRecivedBtn.addClickListener(e -> {
-					bLTransfer.setStatus(ItemEnum.getInstance().BL_TRANSFER_STATUS_COSTOMER_RECIVED.getItem());
+					//bLTransfer.setStatus(ItemEnum.getInstance().BL_TRANSFER_STATUS_COSTOMER_RECIVED.getItem());
 					bLTransferService.save(bLTransfer);
 					table.refreshRowCache();
 				});

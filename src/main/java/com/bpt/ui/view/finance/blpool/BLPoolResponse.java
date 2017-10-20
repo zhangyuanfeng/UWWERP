@@ -1,6 +1,7 @@
 package com.bpt.ui.view.finance.blpool;
 
 import java.math.BigDecimal;
+import java.util.Date;
 
 public class BLPoolResponse {
 
@@ -27,6 +28,10 @@ public class BLPoolResponse {
 	private String dischargePort;
 
 	private String loadingPort;
+	
+	private String counterparty;
+	
+	private Date createDate;
 
 	public boolean isSelected() {
 		return isSelected;
@@ -124,4 +129,20 @@ public class BLPoolResponse {
 		this.loadingPort = loadingPort;
 	}
 
+	public String getCounterparty() {
+		return counterparty;
+	}
+
+	public void setCounterparty(String counterparty) {
+		this.counterparty = counterparty;
+	}
+	public Date getCreateDate() {
+		return createDate;
+	}
+
+	public void setCreateDate(Date createDate) {
+		this.createDate = createDate;
+	}
+
+	
 }

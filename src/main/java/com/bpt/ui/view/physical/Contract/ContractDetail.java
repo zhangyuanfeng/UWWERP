@@ -135,7 +135,7 @@ public class ContractDetail extends TabSheet implements BaseView, EntityInit {
 					lcSheet.initDate(contractItem);
 				}
 				if (caption.equals("Contract Cost")) {
-					contractCostView.initDate(contractItem);
+					contractCostView.initDate(contractItem,true);
 				}
 				if (caption.equals("Contract Event")) {
 					contractDetailEventView.initDate(contractItem);

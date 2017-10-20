@@ -10,6 +10,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.util.ObjectUtils;
 
+import com.bpt.entity.Company;
 import com.bpt.entity.Contract;
 import com.bpt.entity.ContractConfirmedTransfer;
 import com.bpt.entity.ContractEventFile;
@@ -44,6 +45,10 @@ public class ContractShipmentEventService {
 
 	public List<ContractShipmentEvent> findByContractOrderById(Contract type) {
 		return contractShipmentEventRepository.findByContractOrderById(type);
+	}
+	
+	public List<ContractShipmentEvent> findByContractCounterpartyOrderById(Company counterpartyId) {
+		return contractShipmentEventRepository.findByContractCounterpartyIdOrderById(counterpartyId);
 	}
 
 	public void deleteByContractresource(Contractresource resource) {

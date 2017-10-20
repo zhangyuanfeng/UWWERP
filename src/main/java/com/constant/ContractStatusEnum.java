@@ -23,6 +23,13 @@ public class ContractStatusEnum {
 	public Content Contract_Amend_Rejected = new Content("Contract Amend Rejected");
 	public Content Contract_Terminated = new Content("Contract Terminated");
 	public Content Contract_Hedged = new Content("Contract Hedged");
+	
+	// Offer Status
+	public Content Offer_Draft = new Content("Offer Draft");
+	public Content Offer_Posted = new Content("Offer Posted");
+	public Content Offer_Confirmed = new Content("Offer Confirm");
+	public Content Offer_Cancel = new Content("Offer Cancel");
+	public Content Offer_Rejected = new Content("Offer Rejected");
 
 	// Long Term Status
 	public Content Long_Term_Draft = new Content("Long Term Draft");

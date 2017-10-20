@@ -186,7 +186,7 @@ public class CreatePortWindowImpl extends Window implements CreatePortWindow {
 		desc.addValidator(new StringLengthValidator("The Port Description must be 0-255 characters.", 0, 255, true));
 		descLayout.addComponent(desc);
 		
-		// 保存按钮
+		// 淇濆瓨鎸夐挳
 		submit = new Button(StringConstants.SAVE);
 		submit.addStyleName("erp-btn erp-dark");
 		mainLayout.addComponent(submit);

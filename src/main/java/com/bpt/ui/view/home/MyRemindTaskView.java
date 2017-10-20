@@ -110,6 +110,7 @@ public class MyRemindTaskView extends CustomComponent implements LCFinanceRefres
 		table.setColumnHeader("processName", StringConstants.Process_Name);
 		table.setColumnHeader("taskName", StringConstants.Task_Name);
 		table.setColumnHeader("taskRef", StringConstants.Task_Reference);
+		table.setColumnHeader("vessel", StringConstants.Vessel);
 		table.setColumnHeader("lcStatus", StringConstants.LC_STATUS);
 		table.setColumnHeader("lcDueDate", StringConstants.LC_DUE_DATE);
 		table.setColumnHeader("ciqStatus", StringConstants.CIQ_STATUS);
@@ -157,8 +158,8 @@ public class MyRemindTaskView extends CustomComponent implements LCFinanceRefres
 			}
 		});
 
-		table.setVisibleColumns("taskId", "processName", "taskName", "taskRef", "lcStatus", "lcDueDate", "ciqStatus",
-				"ciqDueDate", "action");
+		table.setVisibleColumns("taskId", "processName", "taskName", "taskRef", "vessel", "lcStatus", "lcDueDate",
+				"ciqStatus", "ciqDueDate", "action");
 		table.setWidth("100%");
 		return table;
 	}
@@ -194,6 +195,9 @@ public class MyRemindTaskView extends CustomComponent implements LCFinanceRefres
 
 			String ciqStatus = (String) taskService.getVariable(task.getId(), "ciqStatus");
 			taskRespond.setCiqStatus(ciqStatus);
+
+			String vessel = (String) taskService.getVariable(task.getId(), "vessel");
+			taskRespond.setVessel(vessel);
 
 			try {
 				Object lcDueDate = taskService.getVariable(task.getId(), "lcDueDate");

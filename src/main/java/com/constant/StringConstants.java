@@ -4,6 +4,8 @@ import java.io.File;
 
 public class StringConstants {
 
+	public static final String PATTERN = "Pattern";
+
 	public static final String BL_POOL = "BL Pool";
 	public static final String BL_STATUS = "BL Status";
 
@@ -33,7 +35,7 @@ public class StringConstants {
 	public static final String ACK_ED_DATE = "Ack-ed Date";
 	public static final String UPLOAD_ED_BY = "Uploaded By";
 
-	public static final String IS_SELETED = "IsSeleted";
+	public static final String IS_SELETED = "IsSelected";
 	public static final String ELEMENT_DATE = "ElementDate";
 	public static final String ELEMENT_CODE = "ElementCode";
 	public static final String ELEMENT_NAME = "ElementName";
@@ -184,6 +186,7 @@ public class StringConstants {
 
 	// 合同
 	public static final String COUNTER_PARTY = "CounterParty";
+	public static final String COUNTERPARTY = "Counterparty";
 	public static final String ORIGIN = "Origin";
 	// public static final String CREATE_DATE = "Create Date";
 	public static final String TEAM = "Team";
@@ -285,6 +288,8 @@ public class StringConstants {
 	public static final String LAST_PAYMENT_DATE = "Last Payment Date";
 	public static final String LAST_PAYMENT_DATE_CAN_NOT_BE_NULL = "Last Payment Date can not be null";
 	public static final String PLEASE_SELECT_A_CONTRACT = "Please select a contract";
+	public static final String PLEASE_UPLOAD_A_FILE = "Please upload a file";
+	public static final String PLEASE_UPLOAD_FAIL = "Upload File Fail, Please try again.";
 
 	// 历史
 	public static final String TRANSACTION_DETAIL_INFO = "业务详细信息";
@@ -311,7 +316,7 @@ public class StringConstants {
 
 	public static final String LASTNAME = "姓";
 	public static final String FIRSTNAME = "名";
-	public static final String NAME = "姓名";
+	public static final String NAME = "Name";
 
 	public static final String MALE = "男";
 	public static final String FEMALE = "女";
@@ -772,7 +777,7 @@ public class StringConstants {
 	public static final String DEPARTMENT_NAME_ALREADY_EXISTS = "Department Name already exists.";
 	public static final String ADD_DEPARTMENT = "Add Department";
 	public static final String EDIT_DEPARTMENT = "Edit Department Details";
-	
+
 	public static final String COMPONENT_DESC = "Component Desc";
 	public static final String COMPONENT_CODE = "Component Code";
 	public static final String COMPONENT_TYPE = "Component Type";
@@ -897,7 +902,7 @@ public class StringConstants {
 	public static final String PNL_SellToBuy_QUERY = "reportSql" + File.separator + "pnl_SellToBuy.sql";
 
 	public static final String INDEX_QUERY = "reportSql" + File.separator + "index.sql";
-	
+
 	public static final String WMT = "WMT";
 	public static final String DMT = "DMT";
 	public static final String WATER = "Moisture";
@@ -939,6 +944,8 @@ public class StringConstants {
 	public static final String Payment_Date = "Payment Date";
 	public static final String Creat_Date = "Creation Date";
 	public static final String Creat_By = "Creat By";
+	public static final String Finace_Date = "Finace Creat Date";
+	public static final String Deliver_Date = "Deliver Date";
 
 	public static final String CREATE_USER = "Create User";
 	public static final String UPDATE_USER = "Update User";
@@ -1016,7 +1023,7 @@ public class StringConstants {
 	public static final String ResourceLayout_Info = "ResourceLayout Info";
 	public static final String Attachment_Info = "Attachment Info";
 	// DisportDeclarationCard
-	public static final String PSU = "PSU";
+	// public static final String PSU = "PSU";
 	public static final String RGL = "RGL";
 	public static final String RYL = "RYL";
 	public static final String SPRING = "SPRING CENTURY";
@@ -1622,6 +1629,8 @@ public class StringConstants {
 	public static final String SOLDED = "Sold";
 	public static final String Refresh = "Refresh";
 
+	public static final String DeclearDisport = "DeclearDisport?";
+
 	public static final String Old_Resource_Invoice = "Old Resource Invoice";
 	public static final String Contract_No = "Contract No.";
 	public static final String Vessel_Name = "Vessel Name";
@@ -1633,5 +1642,7 @@ public class StringConstants {
 	public static final String REF = "REF";
 
 	public static final String SETTLEMENT_STATUS = "Settlement Status";
+	
+	public static final String Receiver = "Receiver";
 
 }

@@ -1,6 +1,10 @@
 package com.bpt.activiti.view;
 
+import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
+import java.io.InputStream;
 import java.math.BigDecimal;
+import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.StringTokenizer;
@@ -13,6 +17,7 @@ import org.springframework.util.ObjectUtils;
 import com.bpt.entity.ContractCost;
 import com.bpt.entity.ContractCostDetail;
 import com.bpt.entity.ContractCostPriceDetail;
+import com.bpt.entity.ContractEventFile;
 import com.bpt.entity.ContractResourcePrice;
 import com.bpt.entity.Contractresource;
 import com.bpt.entity.Ladingbill;
@@ -22,16 +27,25 @@ import com.bpt.service.BLMappingService;
 import com.bpt.service.BLResourceMappingService;
 import com.bpt.service.ContractCostDetailService;
 import com.bpt.service.ContractCostPriceDetailService;
+import com.bpt.service.ContractEventFileService;
 import com.bpt.service.ContractresourcePriceService;
 import com.bpt.service.ContractresourceService;
+import com.bpt.service.FtpService;
 import com.bpt.service.PriceIndexService;
 import com.bpt.service.ResourceComponentService;
+import com.bpt.ui.component.ConfirmButton;
+import com.bpt.ui.component.FilePreviewWindow;
 import com.bpt.ui.view.physical.Contract.PriceCenter.ViewPriceComponentDetailWindow;
 import com.bpt.util.FormatUtil;
+import com.bpt.util.NotificationUtil;
 import com.bpt.util.StringUtils;
 import com.constant.ItemConstants;
 import com.constant.StringConstants;
 import com.vaadin.v7.data.util.BeanItemContainer;
+import com.vaadin.server.FileDownloader;
+import com.vaadin.server.FontAwesome;
+import com.vaadin.server.StreamResource;
+import com.vaadin.server.StreamResource.StreamSource;
 import com.vaadin.spring.annotation.UIScope;
 import com.vaadin.ui.Button;
 import com.vaadin.ui.CustomComponent;
@@ -68,11 +82,12 @@ public class CostConfirmComponent extends CustomComponent {
 	private Label QuantityPeriodLabel;
 	private String ParameterPeriod;
 	private Label ParameterPeriodLabel;
-		
+
 	private Table pricetable;
 	private BeanItemContainer<ContractCostDetail> container;
 	private Table changedValueTable = new Table();
-
+	private Table attachmentTable;
+	private BeanItemContainer<ContractEventFile> paymentEventFileContainer;
 	private Label TotalPrice;
 
 	private ContractCost contractCost;
@@ -87,10 +102,13 @@ public class CostConfirmComponent extends CustomComponent {
 	private BLMappingService blmap;
 	private BLResourceMappingService blResourcemap;
 	private ContractresourceService crSvc;
+	private FtpService ftpService;
+	private ContractEventFileService contractEventFileService;
 
 	public CostConfirmComponent(@Autowired ApplicationContext context) {
 		super(); // Set window caption
-
+		contractEventFileService = context.getBean(ContractEventFileService.class);
+		ftpService = context.getBean(FtpService.class);
 		contractCostPriceDetailService = context.getBean(ContractCostPriceDetailService.class);
 		priceComponentService = context.getBean(PriceIndexService.class);
 		contractCostDetailService = context.getBean(ContractCostDetailService.class);
@@ -245,6 +263,7 @@ public class CostConfirmComponent extends CustomComponent {
 
 		pricetable = new Table();
 		pricetable.setWidth("100%");
+		pricetable.setPageLength(5);
 		pricetable.setCaption("Price Detail");
 		pricetable.addStyleName("erp-table erp-table-striped erp-mb-10");
 		pricetable.addStyleName("components-inside");
@@ -385,6 +404,7 @@ public class CostConfirmComponent extends CustomComponent {
 		mainLayout.addComponent(pricetable);
 
 		changedValueTable.setWidth("100%");
+		changedValueTable.setPageLength(5);
 		changedValueTable.setCaption("The changed value of Price Index");
 
 		changedValueTable.addStyleName("erp-table erp-table-striped erp-mb-10");
@@ -409,6 +429,84 @@ public class CostConfirmComponent extends CustomComponent {
 		TotalPrice.setWidth("100%");
 		TotalPrice.addStyleName("erp-txt-red erp-fs-22 txt-right");
 		mainLayout.addComponent(TotalPrice);
+
+		// 附件
+		attachmentTable = new Table();
+		attachmentTable.setCaption("Attachment");
+		mainLayout.addComponent(attachmentTable);
+		attachmentTable.addStyleName("erp-table erp-table-striped");
+		attachmentTable.setWidth("100%");
+		attachmentTable.setPageLength(3);
+		paymentEventFileContainer = new BeanItemContainer<>(ContractEventFile.class);
+		attachmentTable.setContainerDataSource(paymentEventFileContainer);
+		attachmentTable.setColumnHeader("fileName", StringConstants.FILE_NAME);
+		attachmentTable.setColumnHeader("upLoadUser", StringConstants.UpLoad_User);
+		attachmentTable.setColumnHeader("uploadTime", StringConstants.File_Upload_Time);
+		attachmentTable.setColumnHeader("action", StringConstants.ACTION);
+
+		// 文件列表
+		attachmentTable.addGeneratedColumn("upLoadUser", new ColumnGenerator() {
+			@Override
+			public Object generateCell(Table source, Object itemId, Object columnId) {
+				ContractEventFile contractEventFile = (ContractEventFile) itemId;
+				if (contractEventFile.getUpLoadUser() == null)
+					return null;
+				else
+					return new Label(contractEventFile.getUpLoadUser().getUserid());
+			}
+		});
+		SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
+		attachmentTable.addGeneratedColumn("uploadTime", new ColumnGenerator() {
+			@Override
+			public Object generateCell(Table source, Object itemId, Object columnId) {
+				ContractEventFile contractEventFile = (ContractEventFile) itemId;
+				if (contractEventFile.getUploadTime() == null)
+					return null;
+				else
+					return new Label(sdf.format(contractEventFile.getUploadTime()));
+			}
+		});
+		attachmentTable.addGeneratedColumn("action", new ColumnGenerator() {
+			@Override
+			public Object generateCell(final Table source, final Object itemId, Object columnId) {
+				ContractEventFile contractEventFile = (ContractEventFile) itemId;
+				HorizontalLayout operationLayout = new HorizontalLayout();
+
+				// Download Button
+				Button downloadButton = new Button(FontAwesome.DOWNLOAD);
+				operationLayout.addComponents(downloadButton);
+				String oldname = contractEventFile.getFileName();
+				String newName = contractEventFile.getFileLocation();
+
+				StreamSource streamSource = new StreamSource() {
+
+					@Override
+					public InputStream getStream() {
+						ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
+						try {
+							ftpService.retrieveFile("EventFile", newName, outputStream);
+						} catch (Exception e) {
+							NotificationUtil.error(e.getMessage());
+							return null;
+						}
+						return new ByteArrayInputStream(outputStream.toByteArray());
+					}
+				};
+				FileDownloader fileDownloader = new FileDownloader(new StreamResource(streamSource, oldname));
+				fileDownloader.extend(downloadButton);
+
+				if (contractEventFile.getFileName().endsWith(".eml")) {
+					Button filePreviewBtn = new Button(FontAwesome.SEARCH);
+					operationLayout.addComponent(filePreviewBtn);
+					filePreviewBtn.addClickListener((e) -> {
+						UI.getCurrent().addWindow(context.getBean(FilePreviewWindow.class, contractEventFile));
+					});
+				}
+				return operationLayout;
+			}
+		});
+
+		attachmentTable.setVisibleColumns("fileName", "upLoadUser", "uploadTime", "action");
 
 		setCompositionRoot(mainLayout);
 	}
@@ -440,7 +538,6 @@ public class CostConfirmComponent extends CustomComponent {
 	public void initData(ContractCost contractCost) {
 		this.contractCost = contractCost;
 		changedValueTable.getContainerDataSource().removeAllItems();
-
 
 		if (contractCost.getContractresource() != null)
 			CostCenterLabel.setValue(contractCost.getContractresource().getResourceRef());
@@ -542,16 +639,15 @@ public class CostConfirmComponent extends CustomComponent {
 			quantityDry = contractCost.getQuantity();
 
 			if (quantityDry != null)
-				quantity = quantityDry.multiply(new BigDecimal(100)).divide(dry, 3 ,BigDecimal.ROUND_HALF_UP);
+				quantity = quantityDry.multiply(new BigDecimal(100)).divide(dry, 3, BigDecimal.ROUND_HALF_UP);
 		} else {
 			quantity = contractCost.getQuantity();
 
 			if (quantity != null)
-				quantityDry = quantity.multiply(dry).divide(new BigDecimal(100), 3 ,BigDecimal.ROUND_HALF_UP);
+				quantityDry = quantity.multiply(dry).divide(new BigDecimal(100), 3, BigDecimal.ROUND_HALF_UP);
 		}
 
 		quantityLabel.setValue(FormatUtil.formatBigDecimalForValue(quantity));
-
 
 		quantityDryLabel.setValue(FormatUtil.formatBigDecimalForValue(quantityDry));
 
@@ -643,5 +739,11 @@ public class CostConfirmComponent extends CustomComponent {
 
 			changedValueTable.setPageLength(changedValueTable.getItemIds().size());
 		}
+
+		// 查询该cost的附件
+		List<ContractEventFile> list = contractEventFileService.findByEventLinkTypeAndEventLinkId("Cost",
+				contractCost.getId());
+		paymentEventFileContainer.removeAllItems();
+		paymentEventFileContainer.addAll(list);
 	}
 }

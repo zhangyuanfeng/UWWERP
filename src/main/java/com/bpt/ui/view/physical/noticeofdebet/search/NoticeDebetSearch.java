@@ -115,19 +115,6 @@ public class NoticeDebetSearch extends CustomComponent {
 
 		table.setFilterDecorator(new NoticeDebetDecorator());
 
-		SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
-		table.addGeneratedColumn("noticeDate", new ColumnGenerator() {
-			@Override
-			public Object generateCell(Table source, Object itemId, Object columnId) {
-				NoticeDebetResponse noticeDebetResponse = (NoticeDebetResponse) itemId;
-				if (noticeDebetResponse.getNoticeDate() != null) {
-					return new Label(sdf.format(noticeDebetResponse.getNoticeDate()));
-				} else {
-					return new Label();
-				}
-			}
-		});
-
 		table.addGeneratedColumn("action", new ColumnGenerator() {
 			@Override
 			public Object generateCell(Table source, Object itemId, Object columnId) {
@@ -159,11 +146,11 @@ public class NoticeDebetSearch extends CustomComponent {
 				return btnLayout;
 			}
 		});
-		
+
 		ErpFilterGenerator erpFilterGenerator = new ErpFilterGenerator();
 		erpFilterGenerator.setSelectFilterColumns("debetNoticeRef");
 		table.setFilterGenerator(erpFilterGenerator);
-		
+
 		container = new BeanItemContainer<>(NoticeDebetResponse.class);
 		table.setContainerDataSource(container);
 

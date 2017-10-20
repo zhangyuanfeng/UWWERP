@@ -46,10 +46,13 @@ public class ErpIndexedContainer extends IndexedContainer {
 				if (value == null)
 					continue;
 
+				if(getContainerProperty(i, property)==null)
+					continue;
+				
 				if (value instanceof Long || value instanceof Double || value instanceof BigDecimal) {
 					getContainerProperty(i, property).setValue(new BigDecimal(value.toString()));
 				} else if (value instanceof Timestamp) {
-					getContainerProperty(i, property).setValue(new Date(((Timestamp) value).getTime()));
+					getContainerProperty(i, property).setValue(new Date(((Timestamp) value).getTime())); 
 				} else if (value instanceof Date) {
 					getContainerProperty(i, property).setValue(value);
 				} else {

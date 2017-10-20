@@ -2,7 +2,8 @@ SELECT
 	c.contract_id AS 'Ref',
 	cs.status_name AS 'Status',
 	itm. NAME AS 'ContractRole',
-	co.company_code AS 'Counterparty',
+	case when co.company_code is not null then co.company_code
+	else cooffer.company_code END AS 'Counterparty',
 	rr.resourceRef AS 'ContractResourceRef',
 	cr.commodityName AS 'Commodity',
 	cr.quantity AS 'Quantity',
@@ -16,6 +17,7 @@ LEFT JOIN contract_status cs ON cs.id = c.status_id
 LEFT JOIN item itm ON itm.id = c.role_id
 LEFT JOIN `user` u ON u.id = c.operation_user_id
 LEFT JOIN company co ON co.id = c.counterparty_id
+LEFT JOIN company cooffer ON cooffer.id = c.offer_counterparty_id
 LEFT JOIN company_team ct ON ct.id = c.cost_center
 LEFT JOIN (
 	SELECT
@@ -71,56 +73,3 @@ LEFT JOIN (
 	GROUP BY
 		r.contract_id
 ) AS cr ON cr.contract_id = c.id
-WHERE
-	(
-		CASE
-		WHEN cs.status_name = 'Contract Draft' THEN
-			c.create_by = '1'
-		ELSE
-			cs.status_name LIKE 'Contract%'
-		END
-	)
-UNION
-	SELECT
-		c.contract_id AS 'Ref',
-		cs.status_name AS 'Status',
-		it. NAME AS 'ContractRole',
-		co.company_code AS 'Counterparty',
-		rr.contractResourceRef AS 'ContractResourceRef',
-		cr.commodity AS 'Commodity',
-		cr.quantity AS 'Quantity',
-		cr.priceShortForm AS 'Price',
-		u.userid AS 'OperationUser',
-		c.offer_date AS 'OfferDate',
-		c.create_time AS 'createDate'
-	FROM
-		contract c
-	LEFT JOIN item it ON it.id = c.role_id
-	LEFT JOIN contract_status cs ON cs.id = c.status_id
-	LEFT JOIN `user` u ON u.id = c.operation_user_id
-	LEFT JOIN company co ON co.id = c.offer_counterparty_id
-	LEFT JOIN (
-		SELECT
-			r.contract_id,
-			group_concat(r.resource_ref SEPARATOR '/') AS contractResourceRef
-		FROM
-			contractresource AS r
-		GROUP BY
-			r.contract_id
-	) AS rr ON rr.contract_id = c.id
-	LEFT JOIN (
-		SELECT
-			r.contract_id,
-			group_concat(m.`name` SEPARATOR '/') AS commodity,
-			SUM(quantity) AS quantity,
-			group_concat(
-				r.price_short_form SEPARATOR '/'
-			) AS priceShortForm,
-			r.id
-		FROM
-			contractresource AS r
-		LEFT JOIN commodity m ON m.id = r.commodity_id
-		LEFT JOIN item i ON i.id = m.group_id
-		GROUP BY
-			r.contract_id
-	) AS cr ON cr.contract_id = c.id

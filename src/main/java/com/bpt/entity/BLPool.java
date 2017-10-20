@@ -1,6 +1,7 @@
 package com.bpt.entity;
 
 import java.io.Serializable;
+import java.util.Date;
 
 import javax.persistence.Entity;
 import javax.persistence.FetchType;
@@ -30,6 +31,9 @@ public class BLPool implements Serializable, BaseEntity {
 	@ManyToOne(fetch = FetchType.EAGER)
 	@JoinColumn(name = "status_id")
 	private Item status;
+	
+	@JoinColumn(name = "create_date")
+	private Date createDate;
 
 	public Integer getId() {
 		return id;
@@ -53,6 +57,16 @@ public class BLPool implements Serializable, BaseEntity {
 
 	public void setStatus(Item status) {
 		this.status = status;
+	}
+	
+	
+
+	public Date getCreateDate() {
+		return createDate;
+	}
+
+	public void setCreateDate(Date createDate) {
+		this.createDate = createDate;
 	}
 
 	@Override

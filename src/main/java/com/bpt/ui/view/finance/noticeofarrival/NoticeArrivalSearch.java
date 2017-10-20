@@ -1,6 +1,5 @@
 package com.bpt.ui.view.finance.noticeofarrival;
 
-import java.text.SimpleDateFormat;
 import javax.annotation.PostConstruct;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -18,11 +17,8 @@ import com.vaadin.server.FontAwesome;
 import com.vaadin.ui.Button;
 import com.vaadin.ui.CssLayout;
 import com.vaadin.ui.CustomComponent;
-import com.vaadin.v7.ui.Table;
-import com.vaadin.v7.ui.Label;
 import com.vaadin.ui.UI;
 import com.vaadin.v7.ui.VerticalLayout;
-import com.vaadin.v7.ui.Table.ColumnGenerator;
 
 @SuppressWarnings("serial")
 @Component
@@ -95,43 +91,6 @@ public class NoticeArrivalSearch extends CustomComponent {
 		table.setColumnHeader("noticeDate", StringConstants.NOTICEDATE);
 		table.setColumnHeader("createDate", StringConstants.Creat_Date);
 		table.setColumnHeader("noticeOperatorUserName", StringConstants.Requestor);
-
-		SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
-		table.addGeneratedColumn("paymentDueDate", new ColumnGenerator() {
-			@Override
-			public Object generateCell(Table source, Object itemId, Object columnId) {
-				NoticeArrivalResponse item = (NoticeArrivalResponse) itemId;
-				if (item.getPaymentDueDate() != null) {
-					return new Label(sdf.format(item.getPaymentDueDate()));
-				} else {
-					return new Label("");
-				}
-			}
-		});
-
-		table.addGeneratedColumn("createDate", new ColumnGenerator() {
-			@Override
-			public Object generateCell(Table source, Object itemId, Object columnId) {
-				NoticeArrivalResponse item = (NoticeArrivalResponse) itemId;
-				if (item.getCreateDate() != null) {
-					return new Label(sdf.format(item.getCreateDate()));
-				} else {
-					return new Label("");
-				}
-			}
-		});
-
-		table.addGeneratedColumn("noticeDate", new ColumnGenerator() {
-			@Override
-			public Object generateCell(Table source, Object itemId, Object columnId) {
-				NoticeArrivalResponse item = (NoticeArrivalResponse) itemId;
-				if (item.getNoticeDate() != null) {
-					return new Label(sdf.format(item.getNoticeDate()));
-				} else {
-					return new Label("");
-				}
-			}
-		});
 
 		table.setVisibleColumns("resourceRef", "lcReference", "paymentDueDate", "noticeUserName", "noticeDate",
 				"noticeOperatorUserName", "createDate");

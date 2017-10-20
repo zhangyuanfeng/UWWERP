@@ -1072,7 +1072,8 @@ public class ContractPriceCenterView extends CustomComponent {
 		
 		for (Entry<String, ResourceComponent> entry : resourceDMTComponents.entrySet()) {
 			ResourceComponent resourceComponentValue = entry.getValue();
-			DMTamount = DMTamount.add(resourceComponentValue.getValue());
+			if(resourceComponentValue.getValue()!=null)
+				DMTamount = DMTamount.add(resourceComponentValue.getValue());
 		}
 		
 

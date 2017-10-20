@@ -276,7 +276,7 @@ public class IntentionDetailView extends CustomComponent {
 					.processVariableValueEquals("eventId", new Integer(contract.getId()).toString()).list();
 			boolean cancelPostFlag = true;
 			for (Task task : taskList) {
-				if (task.getName().equalsIgnoreCase("Team Leader Approve")) {
+				if (task.getName().equalsIgnoreCase("Biz Dept Mgr Approve")) {
 					runtimeService.messageEventReceived("cancelMessage", task.getExecutionId());
 				} else {
 					cancelPostFlag = false;
@@ -555,9 +555,9 @@ public class IntentionDetailView extends CustomComponent {
 		profitCenterBox.setRequired(true);
 		profitCenterBox.setRequiredError("Offer Counterparty can not be null.");
 		profitCenterBox.addStyleName("erp-form-control");
-		CompanyDepartment psu = new CompanyDepartment();
-		psu.setId(ItemConstants.Business_Department);
-		List<CompanyTeam> priceCenterValueList = companyTeamService.findByDepartment(psu);
+		CompanyDepartment department = new CompanyDepartment();
+		department.setId(ItemConstants.Business_Department);
+		List<CompanyTeam> priceCenterValueList = companyTeamService.findByDepartment(department);
 		BeanItemContainer<CompanyTeam> priceCenterValueContainer = new BeanItemContainer<CompanyTeam>(
 				CompanyTeam.class);
 		priceCenterValueContainer.addAll(priceCenterValueList);

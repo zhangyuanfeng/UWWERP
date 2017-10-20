@@ -176,7 +176,7 @@ public class OfferView extends CustomComponent implements BaseView {
 		filterTable.setFilterBarVisible(true);
 		// filterTable.setFilterDecorator(new OfferFilterDecorator());
 		OfferFilterGenerator offerFilterGenerator = new OfferFilterGenerator();
-		offerFilterGenerator.setSelectFilterColumns("Ref", "ContractResourceRef","Commodity");
+		offerFilterGenerator.setSelectFilterColumns("Ref","Counterparty", "ContractResourceRef","Commodity");
 		filterTable.setFilterGenerator(offerFilterGenerator);
 		ErpIndexedContainer container = new ErpIndexedContainer(tabsMap);
 		filterTable.setContainerDataSource(container);

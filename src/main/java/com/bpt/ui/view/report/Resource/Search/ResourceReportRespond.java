@@ -35,6 +35,8 @@ public class ResourceReportRespond {
 	private Company regardAs;
 	//Profit Center
 	private CompanyTeam porfitCenter;
+	//宣港
+	private String declearDisport;
 
 	// 查询意向时间时用到的一个时间段(from..to..)
 	private Date blFromDate;
@@ -127,6 +129,12 @@ public class ResourceReportRespond {
 	}
 	public void setLaycanToDate(Date laycanToDate) {
 		this.laycanToDate = laycanToDate;
+	}
+	public String getDeclearDisport() {
+		return declearDisport;
+	}
+	public void setDeclearDisport(String declearDisport) {
+		this.declearDisport = declearDisport;
 	}
 
 	

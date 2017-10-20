@@ -34,6 +34,7 @@ import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
 import org.springframework.util.ObjectUtils;
 
+import com.bpt.configuration.ApplicationConfiguration;
 import com.bpt.entity.Contract;
 import com.bpt.entity.ContractCost;
 import com.bpt.entity.ContractInvoice;
@@ -87,6 +88,9 @@ public class ContractPaymentWordTemplate implements ContractPaymentTemplate {
 	private HistoryService historyService;
 	@Autowired
 	private FtpService ftpService;
+	@Autowired
+	private ApplicationConfiguration applicationConfiguration;
+	
 	private final Logger logger = LoggerFactory.getLogger(ContractPaymentWordTemplate.class);
 
 	public void initData(ContractPayment contractPayment, String templateName) {
@@ -389,7 +393,7 @@ public class ContractPaymentWordTemplate implements ContractPaymentTemplate {
 		}
 
 		// BE-349 公司名称统一为 PSU付款联系单
-		contractPaymentMap.put("${CompanyCode}", "PSU");
+		contractPaymentMap.put("${CompanyCode}", applicationConfiguration.getDefaultIntLE().getCompanyCode());
 
 		// 部门 Int. BU
 		contractPaymentMap.put("${DepartmentName}", departmentName.toString());

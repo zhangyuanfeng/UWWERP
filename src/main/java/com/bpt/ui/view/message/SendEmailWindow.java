@@ -10,6 +10,8 @@ import java.util.List;
 
 import javax.annotation.PostConstruct;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
@@ -20,6 +22,7 @@ import com.bpt.service.EmailLogService;
 import com.bpt.service.email.Email;
 import com.bpt.service.email.EmailService;
 import com.bpt.ui.component.ConfirmButton;
+import com.bpt.ui.view.physical.Contract.Event.ContractDetailEventView;
 import com.bpt.util.FtpFileReceiver;
 import com.bpt.util.NotificationUtil;
 import com.constant.ItemEnum;
@@ -65,6 +68,8 @@ public class SendEmailWindow extends Window {
 
 	private EmailDataSource emailDataSource;
 	private SimpleDateFormat dateFormat = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
+	
+	private final Logger logger = LoggerFactory.getLogger(SendEmailWindow.class);
 	
 	//控制是否显示
 	private HorizontalLayout btnLayout;
@@ -121,20 +126,16 @@ public class SendEmailWindow extends Window {
 			contentBuffer.append(line);
 			contentBuffer.append("<br>");
 		}
-		emailContent.setValue(contentBuffer.toString());
 		container.addAll(emailDataSource.getAttachments());
 
-		List<EmailLog> emailLogs = emailLogService.findByLinkIdAndLinkType(emailDataSource.getLinkId(),
-				emailDataSource.getLinkType());
-		for (EmailLog emailLog : emailLogs) {
-			String caption = dateFormat.format(emailLog.getSendTime()) + " - " + emailLog.getSendUser().getUserid();
-			RichTextArea richTextArea = new RichTextArea(caption);
-			richTextArea.setHeightUndefined();
-			richTextArea.setValue(emailLog.getContent());
-			richTextArea.setWidth("100%");
-			richTextArea.setReadOnly(true);
-			emailLogLayout.addComponent(richTextArea);
+		
+		if(emailDataSource.getLinkId()!=null){
+			List<EmailLog> emailLogs = emailLogService.findByLinkId(emailDataSource.getLinkId());
+			for (EmailLog emailLog : emailLogs) {
+				contentBuffer.append(emailLog.getContent());
+			}
 		}
+		emailContent.setValue(contentBuffer.toString());
 	}
 
 	private HorizontalLayout buildBtn() {
@@ -314,11 +315,12 @@ public class SendEmailWindow extends Window {
 			emailLog.setLinkType(emailDataSource.getLinkType());
 			emailLog.setLinkId(emailDataSource.getLinkId());
 			emailLogService.save(emailLog);
-			NotificationUtil.success("Lucky, Send success!");
+			NotificationUtil.success("Send success!");
 			close();
 		} catch (Exception e) {
 			e.printStackTrace();
-			NotificationUtil.error("Unlucky, Send Failed!");
+			logger.error(e.getMessage());
+			NotificationUtil.error("Send Failed!");
 			sendBtn.setEnabled(true);
 		}
 	}

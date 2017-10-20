@@ -56,7 +56,7 @@ public class EmailService {
 
 	private void sendMail(Email email, InternetAddress[] addresses) throws AddressException, MessagingException {
 		// 获取邮件服务器与代理的会话连接
-		Session session = Session.getDefaultInstance(properties,
+		Session session = Session.getInstance(properties,
 				new EmailAuthenticator(properties.getProperty("userName"), properties.getProperty("password")));
 
 		// 调试邮件的发送过程
@@ -85,6 +85,6 @@ public class EmailService {
 		message.saveChanges();
 		// 发送邮件
 		transport.sendMessage(message, message.getAllRecipients());
-
+		
 	}
 }

@@ -7,12 +7,14 @@ import javax.persistence.GenerationType;
 import javax.persistence.Id;
 import javax.persistence.JoinColumn;
 import javax.persistence.ManyToOne;
+import javax.persistence.NamedQuery;
 import javax.persistence.Table;
 import javax.persistence.Transient;
 
 
 @Entity
 @Table(name = "bl_transfer_mapping")
+@NamedQuery(name = "BLTransferMapping.findAll", query = "SELECT i FROM BLTransferMapping i")
 public class BLTransferMapping {
 	@Id
 	@GeneratedValue(strategy = GenerationType.AUTO)

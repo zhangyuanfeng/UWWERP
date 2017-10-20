@@ -61,13 +61,13 @@ public class EditPortViewImpl extends CustomComponent implements BaseView, EditP
 		mainLayout.addStyleName("erp-box-block");
 		setCompositionRoot(mainLayout);
 		
-		//自定义容器
+		//鑷畾涔夊鍣�
 		ERPPanel panel = new ERPPanel();
 		panel.setWidth("500");
 		panel.setHeader("Detail");
 		mainLayout.addComponent(panel);
 
-		//返回
+		//杩斿洖
 		back = new Button(StringConstants.BACK);
 		back.addStyleName("erp-btn erp-secondary");
 		panel.addHeaderComponents(back);
@@ -75,12 +75,12 @@ public class EditPortViewImpl extends CustomComponent implements BaseView, EditP
 		delete = new Button(StringConstants.DELETE);
 //		operation.addComponent(delete);
 //		operation.setComponentAlignment(delete, Alignment.MIDDLE_RIGHT);
-		//提交
+		//鎻愪氦
 		commit = new Button(StringConstants.SUBMIT);
 		commit.addStyleName("erp-btn erp-dark");
 		panel.addHeaderComponents(commit);
 		
-		//表单
+		//琛ㄥ崟
 		VerticalLayout formLayout = new VerticalLayout();
 		formLayout.addStyleName("erp-form");
 		panel.addBodyContent(formLayout);
@@ -183,7 +183,7 @@ public class EditPortViewImpl extends CustomComponent implements BaseView, EditP
 			}
 		});
 		
-		// 保存
+		// 淇濆瓨
 		commit.addClickListener(e -> {
 			commit.setEnabled(false);
 			
@@ -222,7 +222,7 @@ public class EditPortViewImpl extends CustomComponent implements BaseView, EditP
 				presenter.delete();
 				back();
 			});
-		// 返回
+		// 杩斿洖
 		back.addClickListener(e->{back();});
 	}
 
@@ -230,7 +230,7 @@ public class EditPortViewImpl extends CustomComponent implements BaseView, EditP
 		return presenter;
 	}
 
-	// 将卡片上的信息带过来
+	// 灏嗗崱鐗囦笂鐨勪俊鎭甫杩囨潵
 	public void initPort(Port port) {
 		if (port.getPlace()==null)
 			placeComboBox.clear();
@@ -253,7 +253,7 @@ public class EditPortViewImpl extends CustomComponent implements BaseView, EditP
 			portDesc.setValue(port.getDesc());
 	}
 
-	// 初始化国家下拉框
+	// 鍒濆鍖栧浗瀹朵笅鎷夋
 	public void initPlaceCombox(List<Place> placeList) {
 		placeContainer.removeAllItems();
 		placeContainer.addAll(placeList);
@@ -264,7 +264,7 @@ public class EditPortViewImpl extends CustomComponent implements BaseView, EditP
 		// TODO Auto-generated method stub
 	}
 
-	// 返回并刷新
+	// 杩斿洖骞跺埛鏂�
 	public void back() {
 		UI.getCurrent().getNavigator().navigateTo(PortManageView.PORT_MANAGE_VIEW);
 		PortManageView portManageView = (PortManageView) UI.getCurrent().getNavigator().getCurrentView();

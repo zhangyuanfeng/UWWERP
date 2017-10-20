@@ -170,6 +170,7 @@ public class ContractDetailEventView extends CustomComponent implements Contract
 			@Override
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
 				ContractShipmentEvent elementData = (ContractShipmentEvent) itemId;
+
 				if (elementData.getLoadingPort() != null)
 					return new Label(elementData.getLoadingPort().getName());
 				else if (elementData.getUnloadingPort() != null)
@@ -267,9 +268,7 @@ public class ContractDetailEventView extends CustomComponent implements Contract
 					operationLayout.addComponent(buildSendEmailBtn(elementData));
 				}
 				// 对于资源的为CRF的报船事件需要有特殊的邮件模版
-				if (elementData.getEventId().equals(ItemEnum.getInstance().CONTRACT_EVENT_NOMINATION.getItem())
-						&& elementData.getContractresource().getIncoterms()
-								.equals(ItemEnum.getInstance().INCORTERM_TYPE_CFR.getItem())) {
+				if (elementData.getEventId().equals(ItemEnum.getInstance().CONTRACT_EVENT_NOMINATION.getItem())) {
 					operationLayout.addComponent(buildSendInsuranceEmailBtn(elementData));
 				}
 

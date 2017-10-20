@@ -9,6 +9,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 import org.springframework.stereotype.Component;
 
+import com.bpt.configuration.ApplicationConfiguration;
 import com.bpt.entity.CommodityTypicalValue;
 import com.bpt.entity.ContractEventFile;
 import com.bpt.entity.ContractShipmentEvent;
@@ -46,6 +47,8 @@ public class EmailDataSourceHelper {
 	private EmailLogService emailLogService;
 	@Autowired
 	private FtpService ftpService;
+	@Autowired
+	private ApplicationConfiguration applicationConfiguration;
 
 	private SimpleDateFormat dateFormat = new SimpleDateFormat("yyyy-MM-dd");
 
@@ -129,11 +132,11 @@ public class EmailDataSourceHelper {
 				SimpleDateFormat dateFormat = new SimpleDateFormat("yyyy-MM-dd");
 				StringBuffer vesselDate = new StringBuffer("8.预计船期：");
 
-				if (resource.getLaycanStartDate() != null && resource.getLaycanStartDate() != null) {
+				if (resource.getLaycanStartDate() != null && resource.getLaycanEndDate() != null) {
 					// 优先取Laycan
 					vesselDate.append("Laycan ");
 					vesselDate.append(dateFormat.format(resource.getLaycanStartDate()) + "	to	"
-							+ dateFormat.format(resource.getLaycanStartDate()));
+							+ dateFormat.format(resource.getLaycanEndDate()));
 				} else if (resource.getLatestShipmentDate() != null) {
 					// 最晚装期
 					vesselDate.append("Latest Shipment ");
@@ -225,11 +228,7 @@ public class EmailDataSourceHelper {
 				insuredAmountBuffer.append(FormatUtil.formatBigDecimal(event.getInsuredAmount()));
 
 				insuredAmountBuffer.append("(+");
-				if (event.getDemurrageRate() != null) {
-					insuredAmountBuffer.append(event.getDemurrageRate().toString());
-				} else {
-					insuredAmountBuffer.append("0");
-				}
+				insuredAmountBuffer.append("10");
 				insuredAmountBuffer.append("%)");
 
 				content.add(insuredAmountBuffer.toString());
@@ -285,11 +284,11 @@ public class EmailDataSourceHelper {
 				SimpleDateFormat dateFormat = new SimpleDateFormat("yyyy-MM-dd");
 				StringBuffer vesselDate = new StringBuffer("8.预计船期：");
 
-				if (resource.getLaycanStartDate() != null && resource.getLaycanStartDate() != null) {
+				if (resource.getLaycanStartDate() != null && resource.getLaycanEndDate() != null) {
 					// 优先取Laycan
 					vesselDate.append("Laycan ");
 					vesselDate.append(dateFormat.format(resource.getLaycanStartDate()) + "	to	"
-							+ dateFormat.format(resource.getLaycanStartDate()));
+							+ dateFormat.format(resource.getLaycanEndDate()));
 				} else if (resource.getLatestShipmentDate() != null) {
 					// 最晚装期
 					vesselDate.append("Latest Shipment ");
@@ -489,11 +488,11 @@ public class EmailDataSourceHelper {
 				SimpleDateFormat dateFormat = new SimpleDateFormat("yyyy-MM-dd");
 				StringBuffer vesselDate = new StringBuffer("8.预计船期：");
 
-				if (resource.getLaycanStartDate() != null && resource.getLaycanStartDate() != null) {
+				if (resource.getLaycanStartDate() != null && resource.getLaycanEndDate() != null) {
 					// 优先取Laycan
 					vesselDate.append("Laycan ");
 					vesselDate.append(dateFormat.format(resource.getLaycanStartDate()) + "		"
-							+ dateFormat.format(resource.getLaycanStartDate()));
+							+ dateFormat.format(resource.getLaycanEndDate()));
 				} else if (resource.getLatestShipmentDate() != null) {
 					// 最晚装期
 					vesselDate.append("Latest Shipment ");
@@ -600,11 +599,11 @@ public class EmailDataSourceHelper {
 				SimpleDateFormat dateFormat = new SimpleDateFormat("yyyy-MM-dd");
 				StringBuffer vesselDate = new StringBuffer("8.预计船期：");
 
-				if (resource.getLaycanStartDate() != null && resource.getLaycanStartDate() != null) {
+				if (resource.getLaycanStartDate() != null && resource.getLaycanEndDate() != null) {
 					// 优先取Laycan
 					vesselDate.append("Laycan ");
 					vesselDate.append(dateFormat.format(resource.getLaycanStartDate()) + "		"
-							+ dateFormat.format(resource.getLaycanStartDate()));
+							+ dateFormat.format(resource.getLaycanEndDate()));
 				} else if (resource.getLatestShipmentDate() != null) {
 					// 最晚装期
 					vesselDate.append("Latest Shipment ");
@@ -722,20 +721,12 @@ public class EmailDataSourceHelper {
 			public String getSubjetct() {
 				StringBuffer buffer = new StringBuffer();
 				// 公司
-				buffer.append("PSU");
+				buffer.append(applicationConfiguration.getDefaultIntLE().getCompanyCode());
 				// 船名
-				buffer.append(" 	");
+				buffer.append(" ");
 				buffer.append(vessel);
-				// 商品
-				buffer.append("		");
-				buffer.append(resource.getCommodity().getName());
-				// 数量
-				buffer.append("		");
-				buffer.append(FormatUtil.formatBigDecimal(resource.getQuantity()));
-				// 单位
-				buffer.append(resource.getUint().getName());
 				// 资源号
-				buffer.append("		");
+				buffer.append("-");
 				buffer.append(resource.getResourceRef());
 				return buffer.toString();
 			}
@@ -744,12 +735,12 @@ public class EmailDataSourceHelper {
 			public List<String> getContent() {
 				List<String> content = new ArrayList<>();
 				// 船舶名称
-				content.add("1.船舶名称：" + vessel);
+				content.add("1.Vessel Name：" + vessel);
 				// 货物名称
-				content.add("2.货物名称：" + resource.getCommodity().getName() + " " + resource.getCommodity().getCnName());
+				content.add("2.Commodity Name：" + resource.getCommodity().getName() + " " + resource.getCommodity().getCnName());
 				// 货物重量
 				StringBuffer weight = new StringBuffer();
-				weight.append("3.货物重量：");
+				weight.append("3.Commodity Quantity：");
 				weight.append(FormatUtil.formatBigDecimal(resource.getQuantity()));
 				weight.append(resource.getUint().getName());
 				weight.append("(");
@@ -767,31 +758,26 @@ public class EmailDataSourceHelper {
 				weight.append("%)");
 				content.add(weight.toString());
 				// 装货港口
-				StringBuffer loadPort = new StringBuffer("4.装货港口：");
+				StringBuffer loadPort = new StringBuffer("4.Load Port：");
 				if (resource.getLoadPort() != null) {
 					loadPort.append(resource.getLoadPort().getName());
 				}
 				content.add(loadPort.toString());
 				// 卸货港口
-				StringBuffer unloadPort = new StringBuffer("5.卸货港口：");
+				StringBuffer unloadPort = new StringBuffer("5.Discharge Port：");
 				if (resource.getDischargingPort() != null) {
 					unloadPort.append(resource.getDischargingPort().getName());
 				}
 				content.add(unloadPort.toString());
 				//
-				content.add("6.船只动态：" + getVesselMoveInfo(resource));
+				content.add("6.Vessel MoveInfo：" + getVesselMoveInfo(resource));
 
 				// 预保金额
 				StringBuffer insuredAmountBuffer = new StringBuffer();
-				insuredAmountBuffer.append("7.预保金额： USD ");
+				insuredAmountBuffer.append("7.Insurance Amount： USD ");
 				insuredAmountBuffer.append(FormatUtil.formatBigDecimal(event.getInsuredAmount()));
 				insuredAmountBuffer.append("(+");
-				if (event.getDemurrageRate() != null) {
-					insuredAmountBuffer.append(event.getDemurrageRate().toString());
-				} else {
-					insuredAmountBuffer.append("0");
-				}
-				insuredAmountBuffer.append("%)");
+				insuredAmountBuffer.append("10%)");
 				content.add(insuredAmountBuffer.toString());
 				return content;
 			}
