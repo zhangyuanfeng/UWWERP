@@ -19,6 +19,7 @@ import com.bpt.entity.ContractCostPriceDetail;
 import com.bpt.entity.ContractResourcePrice;
 import com.bpt.entity.ContractResourcePriceForcast;
 import com.bpt.entity.ContractShipmentEvent;
+import com.bpt.entity.Contractresource;
 import com.bpt.entity.Country;
 import com.bpt.entity.Ladingbill;
 import com.bpt.entity.MarketElement;
@@ -267,6 +268,115 @@ public class ExpressionCalculateService {
 		return new BigDecimal("0");
 
 	}
+	
+	public BigDecimal getMarketPrice(ContractResourcePriceForcast forcast, String formuale){
+		try {
+			
+			ExpressionModel customOperatorExpressionModel = ExpressionModelFactory.getExpressionModel("CustomOperatorExpressionModel");
+			
+			if(customOperatorExpressionModel==null){
+				
+				customOperatorExpressionModel = ExpressionModelFactory
+							.createExpressionModel("CustomOperatorExpressionModel");
+				
+				// create the new operator
+				Operator maxOperator = OperatorFactory.createOperator("max", "$", false);
+				Operator supOperator = OperatorFactory.createOperator("sup", "#", false);
+				Operator plusOperator = OperatorFactory.createOperator("plus", "+", false);
+				Operator minusOperator = OperatorFactory.createOperator("minus", "-", false);
+				Operator divOperator = OperatorFactory.createOperator("div", "/", false);
+				Operator timeOperator = OperatorFactory.createOperator("time", "*", false);
+				// add binary operator supported by the specific expression model
+				customOperatorExpressionModel.addBinaryOperator(supOperator, 1);
+				customOperatorExpressionModel.addBinaryOperator(plusOperator, 2);
+				customOperatorExpressionModel.addBinaryOperator(minusOperator, 3);
+				customOperatorExpressionModel.addBinaryOperator(divOperator, 4);
+				customOperatorExpressionModel.addBinaryOperator(timeOperator, 5);
+				customOperatorExpressionModel.addBinaryOperator(maxOperator, 6);
+	
+				// add standardexpression element
+				customOperatorExpressionModel.addExpressionElement(new ComplexOrRealExpressionElement(), 1);
+				customOperatorExpressionModel.addExpressionElement(new FunctionExpressionElement(), 2);
+				customOperatorExpressionModel.addExpressionElement(new ConstantOrVariableExpressionElement(), 3);
+				customOperatorExpressionModel.addExpressionElement(new ParenthesisExpressionElement(), 4);
+				
+				Expression expression = ExpressionFactory.createExpression("ROUND(x,y)=x#y", ExpressionFactory.getCatalog(),customOperatorExpressionModel);
+
+				Expression expression3 = ExpressionFactory.createExpression("MAX(x,y)=x$y", ExpressionFactory.getCatalog(),customOperatorExpressionModel);
+				
+			}
+
+			OperatorManager supOperatorManager = OperatorManagerFactory.getOperatorManager("supOperatorManager");
+
+			if(supOperatorManager==null){
+				supOperatorManager = OperatorManagerFactory.createOperatorManager("supOperatorManager");
+				supOperatorManager.addOperatorImpl(new OperatorSupRealReal());
+				supOperatorManager.addOperatorImpl(new OperatorPlussRealReal());
+				supOperatorManager.addOperatorImpl(new OperatorMinusRealReal());
+				supOperatorManager.addOperatorImpl(new OperatorDivRealReal());
+				supOperatorManager.addOperatorImpl(new OperatorTimeRealReal());
+				supOperatorManager.addOperatorImpl(new OperatorMaxRealReal());
+			}
+
+			String userexpression = formuale.replaceAll(" ", "");
+
+			if (StringUtils.isTrimEmpty(userexpression)) {
+				return new BigDecimal("0");
+			}
+
+			if (userexpression != null && userexpression.startsWith("-")) {
+				userexpression = "0" + userexpression;
+			}
+
+			userexpression = userexpression.toUpperCase();
+
+			StringTokenizer st = new StringTokenizer(userexpression, "(,)+-*/");
+
+			Vector<String> elements = new Vector<String>();
+			while (st.hasMoreElements()) {
+				String element = st.nextToken().trim();
+				if (!element.equals("ROUND") && !element.equals("MAX")) {
+					Pattern pattern = Pattern.compile("^(-?\\d+)(\\.\\d+)?");
+					if (!pattern.matcher(element).matches()) {
+						elements.addElement(element);
+					}
+				}
+			}
+
+			String expreessionString = "f(";
+			Parameters parameters = ExpressionFactory.createParameters();
+
+			for (int i = 0; i < elements.size(); i++) {
+				if (i == 0) {
+					expreessionString = expreessionString + elements.get(i);
+				} else {
+					expreessionString = expreessionString + "," + elements.get(i);
+				}
+
+				MathematicalElement elementValue;
+				elementValue = getMartetValue(forcast,elements.get(i).toString());
+				parameters.addParameter((String) elements.get(i), elementValue);
+			}
+
+			expreessionString = expreessionString + ")=" + userexpression;
+
+			Expression expression2 = ExpressionFactory.createExpression(expreessionString,
+					ExpressionFactory.getCatalog(), customOperatorExpressionModel);
+
+			MathematicalElement result = expression2.evaluate(supOperatorManager, parameters);
+
+			return new BigDecimal(result.getRealValue());
+
+		} catch (ParsingException | EvalException e) {
+			// TODO Auto-generated catch block
+			e.printStackTrace();
+		} catch (ModelException e) {
+			// TODO Auto-generated catch block
+			e.printStackTrace();
+		}
+
+		return new BigDecimal("0");
+	}
 
 	public BigDecimal getPrice(ContractResourcePrice contractResourcePrice, String ParameterPeriod) {
 
@@ -398,6 +508,49 @@ public class ExpressionCalculateService {
 		return costPriceDetailValue.getPriceIndexValue();
 	}
 
+	public MathematicalElement getMartetValue(ContractResourcePriceForcast forcast, String indexName){
+		BigDecimal value = new BigDecimal("0");
+		
+		PriceIndex priceIndex = priceComponentRepository.findByCode(indexName);
+		if (priceIndex == null) {
+			MathematicalElement me = NumberFactory.createReal(value.doubleValue());
+			return me;
+		}
+		
+		if (forcast.getNorDate() == null) {
+			MathematicalElement me = NumberFactory.createReal(value.doubleValue());
+			return me;
+		}
+		
+		if (priceIndex.getComponentType().getId() == 15) {
+				List<ResourceComponent> resourceComponentlist = resourceComponentRepository
+						.findByContractresourceAndComponentValueStageAndPriceComponent(
+								forcast.getContractresource(), "Contract Value", priceIndex);
+				if (resourceComponentlist != null && resourceComponentlist.size() > 0) {
+					value = resourceComponentlist.get(0).getValue();
+				}
+		} else if (priceIndex.getComponentType().getId() == 14) {
+
+			GregorianCalendar gcLast = (GregorianCalendar) Calendar.getInstance();
+			gcLast.setTime(forcast.getNorDate());
+			gcLast.add(Calendar.MONTH, 0);
+			gcLast.set(Calendar.DAY_OF_MONTH, 1);
+			Date startDay = gcLast.getTime();
+			gcLast.add(Calendar.MONTH, 1);
+			gcLast.add(Calendar.DATE, -1);
+			Date endDay = gcLast.getTime();
+		
+			value = marketFutureElementRepository.findByElementAndPeriod(priceIndex, startDay, endDay);
+			if (value == null) {
+				value = new BigDecimal(0);
+			}
+			value = value.setScale(2, BigDecimal.ROUND_HALF_UP);
+		}
+
+		MathematicalElement me = NumberFactory.createReal(value.doubleValue());
+		return me;
+	}
+	
 	public MathematicalElement getValue(ContractResourcePrice contractResourcePrice, String ParameterPeriod,
 			String indexName) {
 		BigDecimal value = new BigDecimal("0");

@@ -1094,8 +1094,9 @@ public class IntentionDetailView extends CustomComponent {
 		Button btn = new Button(StringConstants.EMAIL);
 		btn.addStyleName("erp-btn erp-primary");
 		btn.addClickListener((e) -> {
-			Window window = context.getBean(SendEmailWindow.class,
+			SendEmailWindow window = context.getBean(SendEmailWindow.class,
 					emailDataSourceHelper.buildEmailDataSource(resource));
+			window.setAddress("tangying@psu.com.sg; luchen@psu.com.sg; xieminling@psu.com.sg; Zhonglisha@PSU.com.sg; zhangwen@psu.com.sg; fan.longyujie@psu.com.sg; zhangsp96@163.com; chongnyukling@psu.com.sg; peikai@psu.com.sg; jiangjiang@psu.com.sg; mengxiaoyu@psu.com.sg; guanyoufang@psu.com.sg; zhanglinlin@chinargl.com; xueni@chinargl.com; rm@psu.com.sg; operation@psu.com.sg");
 			UI.getCurrent().addWindow(window);
 		});
 		return btn;

@@ -26,6 +26,7 @@ import org.springframework.util.ObjectUtils;
 
 import com.bpt.entity.BLDDMapping;
 import com.bpt.entity.Commodity;
+import com.bpt.entity.CommodityMarketValue;
 import com.bpt.entity.CompanyTeam;
 import com.bpt.entity.Contract;
 import com.bpt.entity.ContractCost;
@@ -130,6 +131,9 @@ public class ContractresourceService {
 
 	@Autowired
 	private ExpressionCalculateService expressionCalculateService;
+	
+	@Autowired
+	private CommodityMarketValueService commodityMarketValueService;
 
 	private BigDecimal totalValue;
 	private BigDecimal priceValue;
@@ -576,6 +580,17 @@ public class ContractresourceService {
 				priceForcast.setPricecenterPro(proValue);
 				priceForcast.setOutLCAmount(outLCAmount);
 			}
+			
+			if(resource.getContract().getRoleId().getId()==ItemConstants.ITEM_ROLE_BUYER){
+				List<Contractresource> resourceList = contractresourceRepository.findByCounterpartyResourceId(resource.getId());
+				if(resourceList.size() == 0){
+					CommodityMarketValue marketValue = commodityMarketValueService.findByCommodity(resource.getCommodity());
+					if(marketValue!=null){
+						countMktPrice(priceForcast,marketValue.getPriceFormule());
+					}
+				}
+			}
+			
 			contractResourcePriceForcastRepository.save(priceForcast);
 		}
 
@@ -841,6 +856,13 @@ public class ContractresourceService {
 			}
 			totalValue = totalValue.setScale(2, BigDecimal.ROUND_HALF_UP);
 		}
+	}
+	
+	private void countMktPrice(ContractResourcePriceForcast forcast,String formula){
+		BigDecimal unitValue = expressionCalculateService.getMarketPrice(forcast, formula);
+		BigDecimal amount = unitValue.multiply(forcast.getQuantity());
+		forcast.setMarketPrice(unitValue);
+		forcast.setMarketAmount(amount);
 	}
 	
 	private BigDecimal countPrice(Contractresource resourceItem, String parameterPeriod, BigDecimal unitPrice,int PriceType) {

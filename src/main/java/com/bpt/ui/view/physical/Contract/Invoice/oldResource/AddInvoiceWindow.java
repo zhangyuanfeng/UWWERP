@@ -892,8 +892,8 @@ public class AddInvoiceWindow extends Window {
 		mainInfo.addComponent(vesselName, 0, 2);
 		mainInfo.addComponent(vesselLayout, 1, 2, 3, 2);
 		
-		mainInfo.addComponent(CostType, 4, 0);
-		mainInfo.addComponent(costTypeValue, 5, 0);
+		mainInfo.addComponent(CostType, 4, 2);
+		mainInfo.addComponent(costTypeValue, 5, 2);
 
 		mainInfo.addComponent(invoiceRef, 0, 3);
 		mainInfo.addComponent(invoiceRefValue, 1, 3);
