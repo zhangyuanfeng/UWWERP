@@ -88,8 +88,10 @@ public class ConfirmBLTransferView extends CustomComponent {
 
 	public void initData(BLTransfer bLTransfer) {
 		transferRefValue.setValue(bLTransfer.getTransferRef());
-		paymentMethodValue.setValue(bLTransfer.getPaymentMethod().getName());
-		contractRefValue.setValue(bLTransfer.getContract().getContractId());
+		if (bLTransfer.getPaymentMethod() != null)
+			paymentMethodValue.setValue(bLTransfer.getPaymentMethod().getName());
+		if (bLTransfer.getContract() != null)
+			contractRefValue.setValue(bLTransfer.getContract().getContractId());
 		if (bLTransfer.getPaymentStage() != null)
 			paymentStageValue.setValue(bLTransfer.getPaymentStage().getName());
 		else
@@ -133,7 +135,7 @@ public class ConfirmBLTransferView extends CustomComponent {
 		else
 			transferTypeValue.setValue("");
 
-		if (bLTransfer.getContract().getCounterpartyId() != null) {
+		if (bLTransfer.getContract() != null && bLTransfer.getContract().getCounterpartyId() != null) {
 			counterPartyValue.setValue(bLTransfer.getContract().getCounterpartyId().getCompanyCode());
 		} else {
 			counterPartyValue.setValue("");
