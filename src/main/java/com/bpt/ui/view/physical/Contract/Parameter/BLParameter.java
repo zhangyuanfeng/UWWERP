@@ -118,6 +118,8 @@ public class BLParameter extends CustomComponent {
 	// 提单的装港干吨，湿吨输入框，存起来以便进行汇总
 	private TextField wmtLoadTextField;
 	private TextField dmtLoadTextField;
+	private List<TextField> ciqWmtTextFieldList = new ArrayList<>();
+	private List<TextField> ciqDmtTextFieldList = new ArrayList<>();
 	// 存放典型值的映射
 	private Map<PriceIndex, CommodityTypicalValue> typicalValueMap = new HashMap<>();
 
@@ -324,6 +326,21 @@ public class BLParameter extends CustomComponent {
 				break;
 			case ItemConstants.PRICE_INDEX_DMT:
 				dmtLoadTextField = textField;
+				textField.addValueChangeListener((e) -> {
+					bLSummary.refreshSummary();
+				});
+				break;
+			}
+		} else if (itemProperty.contains("|Disport|")) {
+			switch (priceIndex.getId()) {
+			case ItemConstants.PRICE_INDEX_WMT:
+				ciqWmtTextFieldList.add(textField);
+				textField.addValueChangeListener((e) -> {
+					bLSummary.refreshSummary();
+				});
+				break;
+			case ItemConstants.PRICE_INDEX_DMT:
+				ciqDmtTextFieldList.add(textField);
 				textField.addValueChangeListener((e) -> {
 					bLSummary.refreshSummary();
 				});
@@ -584,7 +601,7 @@ public class BLParameter extends CustomComponent {
 		// blResourceMappingService.findByLadingbill(ladingbill).getContractResource();
 		// 根据出口提单获取相应的宣港
 		List<BLDDMapping> bLDDMappings = blDDMappingService.findByBl(ladingbill);
-		if(bLDDMappings.size()==0 && actualEvents.size()>0){
+		if (bLDDMappings.size() == 0 && actualEvents.size() > 0) {
 			NotificationUtil.show("Actual Event Detected But No Disport Event Declared");
 		}
 		String propertyName = "";
@@ -910,12 +927,38 @@ public class BLParameter extends CustomComponent {
 
 	}
 
-	public TextField getWmtLoadTextField() {
-		return wmtLoadTextField;
+	public BigDecimal getWmtValue() {
+		if (wmtLoadTextField != null && !wmtLoadTextField.getValue().trim().isEmpty()) {
+			return new BigDecimal(wmtLoadTextField.getValue().trim());
+		}
+		return new BigDecimal("0");
 	}
 
-	public TextField getDmtLoadTextField() {
-		return dmtLoadTextField;
+	public BigDecimal getDmtValue() {
+		if (dmtLoadTextField != null && !dmtLoadTextField.getValue().trim().isEmpty()) {
+			return new BigDecimal(dmtLoadTextField.getValue().trim());
+		}
+		return new BigDecimal("0");
+	}
+
+	public BigDecimal getCiqWmtValue() {
+		BigDecimal value = new BigDecimal("0");
+		for (TextField textField : ciqWmtTextFieldList) {
+			if (!textField.getValue().trim().isEmpty()) {
+				value = value.add(new BigDecimal(textField.getValue().trim()));
+			}
+		}
+		return value;
+	}
+
+	public BigDecimal getCiqDmtValue() {
+		BigDecimal value = new BigDecimal("0");
+		for (TextField textField : ciqDmtTextFieldList) {
+			if (!textField.getValue().trim().isEmpty()) {
+				value = value.add(new BigDecimal(textField.getValue().trim()));
+			}
+		}
+		return value;
 	}
 
 	public void setbLSummary(BLSummary bLSummary) {
