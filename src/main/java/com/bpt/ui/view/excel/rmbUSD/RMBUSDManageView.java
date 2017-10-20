@@ -1,19 +1,35 @@
 package com.bpt.ui.view.excel.rmbUSD;
 
 import java.math.BigDecimal;
-import java.text.SimpleDateFormat;
 import java.util.List;
 
 import javax.annotation.PostConstruct;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.ApplicationContext;
+import org.tepi.filtertable.paged.PagedFilterControlConfig;
 
 import com.bpt.service.RMBUSDSearchService;
 import com.bpt.ui.component.BigDecimalLabel;
+import com.bpt.ui.component.ErpPagedFilterTable;
 import com.bpt.ui.view.BaseView;
 import com.bpt.ui.view.excel.ExcelView;
 import com.bpt.ui.view.excel.rmbUSD.search.RMBUSDRequest;
 import com.bpt.ui.view.excel.rmbUSD.search.RMBUSDResponse;
+import com.vaadin.addon.charts.Chart;
+import com.vaadin.addon.charts.model.AxisTitle;
+import com.vaadin.addon.charts.model.AxisType;
+import com.vaadin.addon.charts.model.ChartType;
+import com.vaadin.addon.charts.model.Configuration;
+import com.vaadin.addon.charts.model.DataSeries;
+import com.vaadin.addon.charts.model.DataSeriesItem;
+import com.vaadin.addon.charts.model.DateTimeLabelFormats;
+import com.vaadin.addon.charts.model.HorizontalAlign;
+import com.vaadin.addon.charts.model.LayoutDirection;
+import com.vaadin.addon.charts.model.Legend;
+import com.vaadin.addon.charts.model.PlotOptionsSpline;
+import com.vaadin.addon.charts.model.VerticalAlign;
+import com.vaadin.addon.charts.model.YAxis;
 import com.vaadin.navigator.ViewChangeListener.ViewChangeEvent;
 import com.vaadin.server.FontAwesome;
 import com.vaadin.spring.annotation.SpringView;
@@ -21,6 +37,7 @@ import com.vaadin.spring.annotation.UIScope;
 import com.vaadin.ui.Button;
 import com.vaadin.ui.CustomComponent;
 import com.vaadin.v7.data.util.BeanItemContainer;
+import com.vaadin.v7.data.util.IndexedContainer;
 import com.vaadin.v7.shared.ui.datefield.Resolution;
 import com.vaadin.v7.shared.ui.label.ContentMode;
 import com.vaadin.v7.ui.DateField;
@@ -36,17 +53,23 @@ import com.vaadin.v7.ui.VerticalLayout;
 public class RMBUSDManageView extends CustomComponent implements BaseView {
 
 	public final static String RMB_USD_EXCEL_MANAGE_VIEW = "rmbUSDManageView";
-
-	private BeanItemContainer<RMBUSDResponse> container;
-
-	private Button searchBtn;
-	private DateField startDateValue;
-	private DateField endDateValue;
-	private Label dateLabel;
-	private Label toLabel;
 	
 	@Autowired
 	private RMBUSDSearchService rmbUSDSearchService;
+	
+	@Autowired
+	private ApplicationContext context;
+	
+	private RMBUSDRequest request = new RMBUSDRequest();
+	
+	private Button searchBtn;
+	private DateField startDateValue;
+	private DateField endDateValue;
+	
+	private BeanItemContainer<RMBUSDResponse> container;
+	private ErpPagedFilterTable<IndexedContainer> pagedFilterTable;
+	
+	private VerticalLayout chartTableLayout;
 	
 	@PostConstruct
 	private void init() {
@@ -57,17 +80,39 @@ public class RMBUSDManageView extends CustomComponent implements BaseView {
 	private void initUI() {
 		// 主布局
 		VerticalLayout mainLayout = new VerticalLayout();
-		mainLayout.addStyleName("erp-box-block");
+		mainLayout.addStyleName("erp-box-block v-scrollable erp-componentAutoHeight");
 		mainLayout.setSizeFull();
 		mainLayout.setSpacing(true);
-		setCompositionRoot(mainLayout);
 
 		// 工具条布局
-		HorizontalLayout barlayout = new HorizontalLayout();
+		HorizontalLayout barlayout = buildBarlayout();
 		mainLayout.addComponent(barlayout);
 
+		// 表格数据布局
+		VerticalLayout contentLayout = new VerticalLayout();
+		mainLayout.addComponent(contentLayout);
+		mainLayout.setExpandRatio(contentLayout, 1f);
+
+		// 数据表
+		pagedFilterTable = buildPagedFilterTable();
+		contentLayout.addComponent(pagedFilterTable);
+		contentLayout.setExpandRatio(pagedFilterTable, 1.0f);
+		contentLayout.addComponent(pagedFilterTable.createControls(new PagedFilterControlConfig()));
+		contentLayout.setExpandRatio(pagedFilterTable, 1.0f);
+		
+		// 图
+		chartTableLayout = new VerticalLayout();
+		mainLayout.addComponent(chartTableLayout);
+		
+		setSizeFull();
+		setCompositionRoot(mainLayout);
+	}
+	
+	private HorizontalLayout buildBarlayout() {
+		HorizontalLayout barlayout = new HorizontalLayout();
+		
 		// 按照起止时间段搜索
-		dateLabel = new Label("Date:");
+		Label dateLabel = new Label("Date:");
 		dateLabel.setStyleName("erp-form-label");
 		barlayout.addComponent(dateLabel);
 		startDateValue = new DateField();
@@ -77,7 +122,7 @@ public class RMBUSDManageView extends CustomComponent implements BaseView {
 		startDateValue.setDateFormat("yyyy-MM");
 		barlayout.addComponent(startDateValue);
 		
-		toLabel = new Label("--");
+		Label toLabel = new Label("--");
 		toLabel.setStyleName("erp-form-label ");
 		barlayout.addComponent(toLabel);
 
@@ -93,122 +138,31 @@ public class RMBUSDManageView extends CustomComponent implements BaseView {
 		searchBtn.setWidth("120px");
 		searchBtn.addStyleName("erp-form-control");
 		barlayout.addComponent(searchBtn);
-		
-		// 表格数据布局
-		VerticalLayout contentLayout = new VerticalLayout();
-		contentLayout.setSpacing(true);
-		contentLayout.setSizeFull();
-		mainLayout.addComponent(contentLayout);
-		mainLayout.setExpandRatio(contentLayout, 1f);
 
-		// 数据表
-		Table table = buildTable();
-		table.setSizeFull();
-		contentLayout.addComponent(table);
-		contentLayout.setExpandRatio(table, 1f);
-
-		setSizeFull();
-		setCompositionRoot(mainLayout);
-	}
-
-	private void initEvent() {
-		searchBtn.addClickListener(e -> {
-			RMBUSDRequest request = new RMBUSDRequest();
-			
-			if(startDateValue.getValue() != null){
-				request.setDateStart(startDateValue.getValue());
-			}
-			if(endDateValue.getValue() != null){
-				request.setDateEnd(endDateValue.getValue());
-			}
-			
-			// 搜索结果列表
-			List<RMBUSDResponse> rmbUSDList = rmbUSDSearchService.findRMBUSDBySql(request);
-			updateRMBUSD(rmbUSDList);
-		});
+		return barlayout;
 	}
 	
-	private void updateRMBUSD(List<RMBUSDResponse> rmbUSDList){
-		container.removeAllItems();
-		
-		int i = 0;
-		for (RMBUSDResponse response : rmbUSDList) {
-			if (i == 0) {
-				i ++;
-				continue;
-			}
-			
-			RMBUSDResponse tmp = rmbUSDList.get(i - 1);
-			
-			BigDecimal variety = response.getMiddleRate().subtract(tmp.getMiddleRate());
-			BigDecimal safeVariety = response.getSafeMiddleRate().subtract(tmp.getSafeMiddleRate());
-			
-			response.setVariety(variety);
-			response.setSafeVariety(safeVariety);
-			
-			i ++;
-		}
-		
-		container.addAll(rmbUSDList);
-	}
-
-	private Table buildTable() {
-
-		Table table = new Table();
+	@SuppressWarnings("unchecked")
+	private ErpPagedFilterTable<IndexedContainer> buildPagedFilterTable() {
+		ErpPagedFilterTable<IndexedContainer> filterTable = 
+				context.getBean(ErpPagedFilterTable.class, "80cf7404-b55f-11e7-8868-005056be5fdf");
+		filterTable.setSizeFull();
+		filterTable.setFilterBarVisible(true);
+		filterTable.setWidth("100%");
+		filterTable.setHeight("500px");;
 
 		container = new BeanItemContainer<RMBUSDResponse>(RMBUSDResponse.class);
-		table.setContainerDataSource(container);
-		// 表格样式
-		table.addStyleName("erp-table erp-table-striped");
+		filterTable.setContainerDataSource(container);
 
-		table.setSelectable(true);
-
-		table.setColumnHeader("id", "ID");
-		table.setColumnHeader("date", "Date");
-		table.setColumnHeader("buyingRate", "Buying Rate");
-		table.setColumnHeader("sellingRate", "Selling Rate");
-		table.setColumnHeader("middleRate", "Middle Rate");
-		table.setColumnHeader("variety", "Variety");
-		table.setColumnHeader("safeMiddleRate", "SAFE Middle Rate");
-		table.setColumnHeader("safeVariety", "SAFE Variety");
-
-		SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
-		table.addGeneratedColumn("date", new ColumnGenerator() {
-			@Override
-			public Object generateCell(final Table source, final Object itemId, Object columnId) {
-				RMBUSDResponse elementData = (RMBUSDResponse) itemId;
-				if (elementData.getDate() != null) {
-					return new Label(sdf.format(elementData.getDate()));
-				} else
-					return new Label();
-			}
-		});
-
-		table.addGeneratedColumn("buyingRate", new ColumnGenerator() {
-			@Override
-			public Object generateCell(final Table source, final Object itemId, Object columnId) {
-				RMBUSDResponse elementData = (RMBUSDResponse) itemId;
-				return new BigDecimalLabel(elementData.getBuyingRate(), 2, true);
-			}
-		});
+		filterTable.setColumnHeader("date", "日期");
+		filterTable.setColumnHeader("buyingRate", "现汇买入价");
+		filterTable.setColumnHeader("sellingRate", "现汇卖出价");
+		filterTable.setColumnHeader("middleRate", "中间价");
+		filterTable.setColumnHeader("variety", "变化");
+		filterTable.setColumnHeader("safeMiddleRate", "外管局中间价");
+		filterTable.setColumnHeader("safeVariety", "变化");
 		
-		table.addGeneratedColumn("sellingRate", new ColumnGenerator() {
-			@Override
-			public Object generateCell(final Table source, final Object itemId, Object columnId) {
-				RMBUSDResponse elementData = (RMBUSDResponse) itemId;
-				return new BigDecimalLabel(elementData.getSellingRate(), 2, true);
-			}
-		});
-		
-		table.addGeneratedColumn("middleRate", new ColumnGenerator() {
-			@Override
-			public Object generateCell(final Table source, final Object itemId, Object columnId) {
-				RMBUSDResponse elementData = (RMBUSDResponse) itemId;
-				return new BigDecimalLabel(elementData.getMiddleRate(), 2, true);
-			}
-		});
-		
-		table.addGeneratedColumn("variety", new ColumnGenerator() {
+		filterTable.addGeneratedColumn("variety", new ColumnGenerator() {
 			@Override
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
 				RMBUSDResponse elementData = (RMBUSDResponse) itemId;
@@ -236,15 +190,7 @@ public class RMBUSDManageView extends CustomComponent implements BaseView {
 			}
 		});
 		
-		table.addGeneratedColumn("safeMiddleRate", new ColumnGenerator() {
-			@Override
-			public Object generateCell(final Table source, final Object itemId, Object columnId) {
-				RMBUSDResponse elementData = (RMBUSDResponse) itemId;
-				return new BigDecimalLabel(elementData.getSafeMiddleRate(), 2, true);
-			}
-		});
-		
-		table.addGeneratedColumn("safeVariety", new ColumnGenerator() {
+		filterTable.addGeneratedColumn("safeVariety", new ColumnGenerator() {
 			@Override
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
 				RMBUSDResponse elementData = (RMBUSDResponse) itemId;
@@ -272,17 +218,131 @@ public class RMBUSDManageView extends CustomComponent implements BaseView {
 			}
 		});
 
-		table.setVisibleColumns("id", "date", "buyingRate", "sellingRate", "middleRate", "variety", "safeMiddleRate", "safeVariety");
+		filterTable.setVisibleColumns("date", "buyingRate", "sellingRate", "middleRate", "variety", "safeMiddleRate", "safeVariety");
+		
+		return filterTable;
+	}
 
-		List<RMBUSDResponse> rmbUSDList = rmbUSDSearchService.findRMBUSDBySql(null);
-		updateRMBUSD(rmbUSDList);
+	private Chart varietyChart(){
+		Chart chart = new Chart();
+		chart.setHeight("450px");
+		chart.setWidth("70%");
+		
+		Configuration configuration = chart.getConfiguration();
+        configuration.getChart().setType(ChartType.LINE);
+        configuration.getChart().setMarginRight(130);
+        configuration.getChart().setMarginBottom(25);
+        
+        configuration.getTitle().setText("");
+        
+        configuration.getxAxis().setType(AxisType.DATETIME);
+        configuration.getxAxis().setMinRange(24*3600*1000);
+        configuration.getxAxis().setDateTimeLabelFormats(new DateTimeLabelFormats("%b", "%Y"));
 
-		return table;
+        DataSeries ls = new DataSeries();
+        ls.setPlotOptions(new PlotOptionsSpline());
+        ls.setName("中间价");
+        
+        DataSeries safeLs = new DataSeries();
+        safeLs.setPlotOptions(new PlotOptionsSpline());
+        safeLs.setName("外管局中间价");
+        
+        List<RMBUSDResponse> rmbUSDList = rmbUSDSearchService.findRMBUSDBySql(request);
+        
+        BigDecimal min = null;
+        for (RMBUSDResponse response : rmbUSDList) {
+        	DataSeriesItem item = new DataSeriesItem(response.getDate(), response.getMiddleRate());
+            ls.add(item);
+            
+            DataSeriesItem safeItem = new DataSeriesItem(response.getDate(), response.getSafeMiddleRate());
+            safeLs.add(safeItem);
+            
+            if (min == null) {
+            	min = response.getMiddleRate();
+            }
+            
+            if (min.compareTo(response.getMiddleRate()) > 0)
+            	min = response.getMiddleRate();
+            
+            if (min.compareTo(response.getSafeMiddleRate()) > 0)
+            	min = response.getSafeMiddleRate();
+        }
+
+        configuration.addSeries(ls);  
+        configuration.addSeries(safeLs);  
+        
+        YAxis yAxis = configuration.getyAxis();
+        yAxis.setTitle(new AxisTitle(""));
+        yAxis.setMin(min.setScale(-2, BigDecimal.ROUND_DOWN).intValue());
+        yAxis.setStartOnTick(false);
+        yAxis.setShowFirstLabel(false);
+        
+        Legend legend = configuration.getLegend();
+        legend.setLayout(LayoutDirection.VERTICAL);
+        legend.setAlign(HorizontalAlign.RIGHT);
+        legend.setVerticalAlign(VerticalAlign.TOP);
+        legend.setX(-10d);
+        legend.setY(100d);
+        legend.setBorderWidth(0);
+        
+		return chart;
+	}
+
+	private void initEvent() {
+		searchBtn.addClickListener(e -> {
+			if(startDateValue.getValue() == null)
+				request.setDateStart(null);
+			else
+				request.setDateStart(startDateValue.getValue());
+			
+			if(endDateValue.getValue() != null)
+				request.setDateEnd(null);
+			else
+				request.setDateEnd(endDateValue.getValue());
+			
+			// 搜索结果列表
+			updateRMBUSD();
+		});
+	}
+	
+	private void updateRMBUSD(){
+		container.removeAllItems();
+		
+		List<RMBUSDResponse> rmbUSDList = rmbUSDSearchService.findRMBUSDBySql(request);
+		
+		int i = 0;
+		for (RMBUSDResponse response : rmbUSDList) {
+			if (i == 0) {
+				i ++;
+				continue;
+			}
+			
+			RMBUSDResponse tmp = rmbUSDList.get(i - 1);
+			
+			if (response.getMiddleRate() != null && tmp.getMiddleRate() != null) {
+				BigDecimal variety = response.getMiddleRate().subtract(tmp.getMiddleRate());
+				response.setVariety(variety);
+			}
+			
+			if (response.getSafeMiddleRate() != null && tmp.getSafeMiddleRate() != null) {
+				BigDecimal safeVariety = response.getSafeMiddleRate().subtract(tmp.getSafeMiddleRate());
+				response.setSafeVariety(safeVariety);
+			}
+			
+			i ++;
+		}
+		
+		container.addAll(rmbUSDList);
+		
+		chartTableLayout.removeAllComponents();
+		
+		Chart varietyChart = varietyChart();
+		chartTableLayout.addComponent(varietyChart);
 	}
 
 	@Override
 	public void enter(ViewChangeEvent event) {
-		init();
+		updateRMBUSD();
 	}
 
 	@Override
