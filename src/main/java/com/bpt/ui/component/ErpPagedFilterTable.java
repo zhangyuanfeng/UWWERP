@@ -376,15 +376,6 @@ public class ErpPagedFilterTable<IndexedContainer> extends PagedFilterTable {
 				super.setColumnFooter(property, sum.setScale(2, BigDecimal.ROUND_HALF_UP).toString());
 			}
 
-			// if ("PNL".equals(erpFilterGenerator.getReportMark())) {
-			// if (super.getColumnFooter("buy_sum") != null &&
-			// super.getColumnFooter("sell_sum") != null) {
-			// super.setColumnFooter("buy_pro_amount",
-			// "Profit: " + (new BigDecimal(super.getColumnFooter("sell_sum"))
-			// .subtract(new BigDecimal(super.getColumnFooter("buy_sum")))
-			// .setScale(2, BigDecimal.ROUND_HALF_UP).toString()));
-			// }
-			// }
 		}
 	}
 
