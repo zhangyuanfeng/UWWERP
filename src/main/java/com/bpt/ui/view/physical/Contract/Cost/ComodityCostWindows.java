@@ -66,6 +66,7 @@ public class ComodityCostWindows extends Window {
 		mainLayout.addComponent(costConfirmComponent);
 		
 		setWidth("1000px");
+		setHeight("80%");
 		setContent(mainLayout);
 	}
 }

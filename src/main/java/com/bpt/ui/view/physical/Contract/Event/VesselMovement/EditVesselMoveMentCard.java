@@ -152,21 +152,27 @@ public class EditVesselMoveMentCard extends CustomComponent implements ShipSubmi
 	private ContractShipmentEvent getContractShipmentEvent() {
 
 		// Movement Type
-		if (movementTypeValue.getValue() == null || movementTypeValue.getValue().equals(""))
+		if (movementTypeValue.getValue() == null || movementTypeValue.getValue().equals("")) {
 			contractShipmentEvent.setSubeventType(null);
-		else {
+			contractShipmentEvent.setDetail(null);
+		} else {
 			Item item = (Item) movementTypeValue.getValue();
 			contractShipmentEvent.setSubeventType(item);
 			contractShipmentEvent.setDetail(item.getName());
 		}
 		// port
-		if (portValue.getValue() == null || portValue.getValue().equals(""))
+		if (portValue.getValue() == null || portValue.getValue().equals("")) {
 			contractShipmentEvent.setInsuredAmount(null);
-		else {
-			if (judgeMovementType())
+			contractShipmentEvent.setLoadingPort(null);
+			contractShipmentEvent.setUnloadingPort(null);
+		} else {
+			if (judgeMovementType()) {
 				contractShipmentEvent.setLoadingPort((Port) portValue.getValue());
-			else
+				contractShipmentEvent.setUnloadingPort(null);
+			} else {
 				contractShipmentEvent.setUnloadingPort((Port) portValue.getValue());
+				contractShipmentEvent.setLoadingPort(null);
+			}
 		}
 
 		// Movement Time

@@ -46,7 +46,7 @@ public class CreditUsageList extends CustomComponent {
 		VerticalLayout mainLayout = new VerticalLayout();
 		mainLayout.setSpacing(true);
 		mainLayout.addStyleName("erp-box-block");
-		setSizeFull();
+		mainLayout.setSizeFull();
 		setCompositionRoot(mainLayout);
 
 		// 表格

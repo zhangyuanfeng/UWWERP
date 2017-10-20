@@ -25,6 +25,8 @@ public class RemindTaskRespond {
 
 	private Date ciqDueDate;
 
+	private String vessel;
+
 	public String getTaskId() {
 		return taskId;
 	}
@@ -103,6 +105,14 @@ public class RemindTaskRespond {
 
 	public void setCiqDueDate(Date ciqDueDate) {
 		this.ciqDueDate = ciqDueDate;
+	}
+
+	public String getVessel() {
+		return vessel;
+	}
+
+	public void setVessel(String vessel) {
+		this.vessel = vessel;
 	}
 
 }
