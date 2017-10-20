@@ -24,8 +24,8 @@ import com.vaadin.v7.ui.Field;
 public class ErpFilterGenerator implements FilterGenerator {
 
 	private HashMap<String, SelectFilterPopup> selectMap = new HashMap<>();
-	private List<String> calList=new ArrayList<>();
-	
+	private List<String> calList = new ArrayList<>();
+
 	public void setSelectFilterColumns(String... columns) {
 		selectMap.clear();
 		for (String column : columns) {
@@ -39,7 +39,7 @@ public class ErpFilterGenerator implements FilterGenerator {
 			calList.add(column);
 		}
 	}
-	
+
 	public List<String> getCalList() {
 		return calList;
 	}
@@ -68,7 +68,7 @@ public class ErpFilterGenerator implements FilterGenerator {
 				String searchItem = ((SelectInterval) value).getItem();
 				Set<String> items = ((SelectInterval) value).getItems();
 				if (searchItem != null && !"".equals(searchItem)) {
-					if(items!=null&&items.size()>0){
+					if (items != null && items.size() > 0) {
 						List<Compare.Equal> equals = new ArrayList<Compare.Equal>();
 						for (String item : items) {
 							equals.add(new Compare.Equal(propertyId, (String) item));
@@ -93,21 +93,32 @@ public class ErpFilterGenerator implements FilterGenerator {
 		return null;
 	}
 
+	/**
+	 * 当点击输入框时，通过此方法返回用于搜索的弹窗
+	 */
 	@Override
 	public AbstractField<?> getCustomFilterComponent(Object propertyId) {
 		if (selectMap.containsKey(propertyId.toString())) {
-			SelectFilterPopup selectFilterPopup = new SelectFilterPopup(new FilterTable().getFilterDecorator());
+
+			SelectFilterPopup selectFilterPopup = selectMap.get(propertyId.toString());
+			// 如果已经存在，则取存在的；否则新建一个
+			if (selectFilterPopup != null)
+				return selectFilterPopup;
+
+			selectFilterPopup = new SelectFilterPopup(new FilterTable().getFilterDecorator());
 			selectFilterPopup.setWidth(200, Unit.PERCENTAGE);
 			selectFilterPopup.setImmediate(true);
 			selectMap.put(propertyId.toString(), selectFilterPopup);
 			return selectFilterPopup;
+
 		}
-		if("Outstanding".equals(propertyId.toString())){
+		if ("Outstanding".equals(propertyId.toString())) {
 			NumberFilterPopup numberFilterPopup = new NumberFilterPopup(new FilterTable().getFilterDecorator());
 			numberFilterPopup.setWidth(200, Unit.PERCENTAGE);
 			numberFilterPopup.setImmediate(true);
 			return numberFilterPopup;
 		}
+
 		return null;
 	}
 

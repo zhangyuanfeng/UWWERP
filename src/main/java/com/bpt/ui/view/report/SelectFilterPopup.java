@@ -1,6 +1,7 @@
 package com.bpt.ui.view.report;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
@@ -22,6 +23,7 @@ import com.vaadin.v7.ui.OptionGroup;
 import com.vaadin.v7.ui.TextField;
 import com.vaadin.ui.Button.ClickEvent;
 import com.vaadin.ui.Button.ClickListener;
+import com.vaadin.ui.CheckBox;
 
 /**
  * 下拉筛选界面
@@ -35,6 +37,7 @@ public class SelectFilterPopup extends CustomField<SelectInterval> {
 	private FilterDecorator decorator;
 	private boolean settingValue;
 	private SelectInterval interval;
+	private CheckBox isAllSelected;
 
 	private OptionGroup select;
 	private TextField searchInput;
@@ -78,11 +81,32 @@ public class SelectFilterPopup extends CustomField<SelectInterval> {
 		grid.setSpacing(true);
 		grid.setMargin(true);
 		grid.setSizeUndefined();
+
+		grid.addComponent(new Label("模糊查询:"), 0, 0, 1, 0);
+
 		searchInput = new TextField();
 		searchInput.setNullRepresentation("");
-		grid.addComponent(new Label("模糊查询:"), 0, 0, 1, 0);
 		grid.addComponent(searchInput, 0, 1, 1, 1);
-		grid.addComponent(new Label("多选查询:"), 0, 2, 1, 2);
+
+		HorizontalLayout horizontalLayout = new HorizontalLayout();
+		horizontalLayout.setWidth("100%");
+		grid.addComponent(horizontalLayout, 0, 2, 1, 2);
+
+		horizontalLayout.addComponent(new Label("多选查询:"));
+		isAllSelected = new CheckBox("All/Not All");
+		horizontalLayout.addComponent(isAllSelected);
+		horizontalLayout.setComponentAlignment(isAllSelected, Alignment.MIDDLE_RIGHT);
+		isAllSelected.addValueChangeListener((e) -> {
+
+			// 如果勾选，则将所有条目items设置为select的value，否则给个空
+			if (isAllSelected.getValue()) {
+				select.setValue(items);
+			} else {
+				select.setValue(null);
+			}
+
+		});
+
 		select = new OptionGroup();
 		select.addStyleName("erp-scrollable-y");
 		select.addItems(items);
@@ -105,6 +129,7 @@ public class SelectFilterPopup extends CustomField<SelectInterval> {
 		reset = new Button(DEFAULT_RESET_CAPTION, new ClickListener() {
 			@Override
 			public void buttonClick(ClickEvent event) {
+				isAllSelected.setValue(false);
 				setValue(null);
 				SelectFilterPopup.this.content.setPopupVisible(false);
 			}
@@ -132,7 +157,7 @@ public class SelectFilterPopup extends CustomField<SelectInterval> {
 			throws com.vaadin.v7.data.Property.ReadOnlyException, ConversionException {
 		settingValue = true;
 		boolean nullValue = false;
-		if (newFieldValue == null || (newFieldValue.getItem() == null && newFieldValue.getItems() == null)) {
+		if (newFieldValue == null || (newFieldValue.getItem().equals("") && newFieldValue.getItems().size() == 0)) {
 			nullValue = true;
 			searchInput.setEnabled(true);
 			select.setEnabled(true);
