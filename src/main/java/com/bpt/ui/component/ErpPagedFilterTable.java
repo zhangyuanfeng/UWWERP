@@ -14,27 +14,33 @@ import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
 import org.tepi.filtertable.paged.PagedFilterTable;
 
-import com.bpt.service.ContractService;
-import com.bpt.ui.view.physical.Contract.ContractDetail;
-import com.bpt.ui.view.report.SelectFilterPopup;
-import com.bpt.util.FormatUtil;
-import com.constant.SysConst;
 import com.bpt.entity.PersonalizeColumn;
 import com.bpt.entity.PersonalizeConfigure;
 import com.bpt.entity.PersonalizeTable;
 import com.bpt.entity.User;
+import com.bpt.service.ContractService;
 import com.bpt.service.PersonalizeColumnService;
 import com.bpt.service.PersonalizeConfigureService;
 import com.bpt.service.PersonalizeTableService;
-import com.vaadin.v7.data.Container;
-import com.vaadin.ui.Button;
-import com.vaadin.v7.ui.Table;
-import com.vaadin.ui.UI;
-import com.vaadin.ui.UniqueSerializable;
+import com.bpt.ui.view.physical.Contract.ContractDetail;
+import com.bpt.ui.view.report.SelectFilterPopup;
+import com.bpt.util.FormatUtil;
+import com.constant.StringConstants;
+import com.constant.SysConst;
 import com.vaadin.server.VaadinSession;
+import com.vaadin.shared.MouseEventDetails;
+import com.vaadin.ui.Alignment;
+import com.vaadin.ui.Button;
+import com.vaadin.ui.UI;
+import com.vaadin.ui.VerticalLayout;
+import com.vaadin.ui.Window;
+import com.vaadin.v7.data.Container;
+import com.vaadin.v7.data.util.BeanItemContainer;
+import com.vaadin.v7.data.util.converter.Converter;
+import com.vaadin.v7.data.util.converter.DefaultConverterFactory;
 import com.vaadin.v7.shared.ui.table.TableConstants;
-import com.vaadin.v7.ui.Table.ColumnCollapseEvent;
-import com.vaadin.v7.ui.Table.ColumnCollapseListener;
+import com.vaadin.v7.ui.Table;
+import com.vaadin.v7.ui.TextField;
 
 /**
  * ErpPagedFilterTable:分页过滤表格，修复了原有表格有关分页的BUG，同时动态生成连接列，以及实现个性化设置。
@@ -78,7 +84,7 @@ public class ErpPagedFilterTable<IndexedContainer> extends PagedFilterTable {
 		setMultiSelect(true);
 		setRowHeaderMode(RowHeaderMode.INDEX);
 		addStyleName("erp-table erp-table-striped");
-		
+
 	}
 
 	/**
@@ -112,9 +118,10 @@ public class ErpPagedFilterTable<IndexedContainer> extends PagedFilterTable {
 	public void attach() {
 		super.attach();
 		if (personalizeTable == null) {
-			// 初始化
+			// 根据用户配置初始化表格显示
 			initTable();
 
+			// 为表格添加相关的监听事件
 			initEvent();
 		}
 	}
@@ -136,7 +143,7 @@ public class ErpPagedFilterTable<IndexedContainer> extends PagedFilterTable {
 		Integer count = personalizeConfigureService.countByPersonalizeColumnPersonalizeTableAndUser(personalizeTable,
 				user);
 
-		// 如果列尚未维护，就自动新增;对于不存在的遗留数据还要删除
+		// 如果列尚未维护，就自动新增；对于不存在的遗留数据还要删除
 		// 处理新增
 		List<String> visibleColumns = new ArrayList<>();
 		for (Object obj : getVisibleColumns()) {
@@ -172,6 +179,7 @@ public class ErpPagedFilterTable<IndexedContainer> extends PagedFilterTable {
 		for (PersonalizeColumn personalizeColumn : personalizeColumns) {
 			// 数据库有的，界面没有的就需要删除掉
 			if (!visibleColumns.contains(personalizeColumn.getName())) {
+				// 删除一个列，同时删除所有用户关于该列的个性化配置
 				personalizeColumnService.delete(personalizeColumn);
 			}
 		}
@@ -189,8 +197,37 @@ public class ErpPagedFilterTable<IndexedContainer> extends PagedFilterTable {
 			// 设置是否显示
 			setColumnCollapsed(personalizeConfigure.getPersonalizeColumn().getName(),
 					personalizeConfigure.getIsCollapsed());
+
+			// 格式化数据
+			setColumnConverter(personalizeConfigure);
 		}
 		setVisibleColumns(columns.toArray());
+
+	}
+
+	/**
+	 * 对于一些数据的显示，可以根据用户的个性化设置，使用相应的转换器来格式化数据。
+	 * 
+	 * @param personalizeConfigure
+	 */
+	private void setColumnConverter(PersonalizeConfigure personalizeConfigure) {
+		String propertyId = personalizeConfigure.getPersonalizeColumn().getName();
+		// 注意：对于pattern为空的情况，交由特定的Converter内部做默认值处理。
+		String pattern = personalizeConfigure.getPattern();
+
+		// 获取属性的数据类型，以便使用合适的转换器。
+		Class type = getContainerDataSource().getType(propertyId);
+		// 对于类似Action这样是一个布局等类型的，这里会返回值为null
+		if (type != null) {
+			switch (type.getSimpleName()) {
+			case "BigDecimal":
+				setConverter(propertyId, new StringBigDecimalConverter(pattern));
+				break;
+			case "Date":
+				setConverter(propertyId, new StringDateConverter(pattern));
+				break;
+			}
+		}
 
 	}
 
@@ -199,18 +236,36 @@ public class ErpPagedFilterTable<IndexedContainer> extends PagedFilterTable {
 	 */
 	private void initEvent() {
 
+		// 当使用右键点击列头时，打开更新格式弹窗
+		addHeaderClickListener((e) -> {
+			updateFormat(e);
+		});
+
+		// 当调整列的宽度时的触发事件
 		addColumnResizeListener((e) -> {
 			saveConfigure();
 		});
 
+		// 当调整列的顺序时的触发事件
 		addColumnReorderListener((e) -> {
 			saveConfigure();
 		});
 
+		// 当调整列的显示时的触发事件
 		addColumnCollapseListener((e) -> {
 			saveConfigure();
 		});
 
+	}
+
+	private void updateFormat(HeaderClickEvent e) {
+		// 这里使用右键来触发
+		if (e.getButton() == MouseEventDetails.BUTTON_RIGHT) {
+			FormatWindow window = new FormatWindow();
+			window.initData(e.getPropertyId().toString(), personalizeConfigureService
+					.findByPersonalizeColumnPersonalizeTableAndUserOrderByOrderNo(personalizeTable, user));
+			UI.getCurrent().addWindow(window);
+		}
 	}
 
 	/**
@@ -282,7 +337,9 @@ public class ErpPagedFilterTable<IndexedContainer> extends PagedFilterTable {
 			setCurrentPage(1);
 			// 计算列
 			addCalFilterGenerator();
+			// 处理过滤下拉框中的选项
 			handleFilterGenerator();
+			// 数据操作：汇总、平均值等
 			dataOperation();
 		});
 	}
@@ -318,15 +375,16 @@ public class ErpPagedFilterTable<IndexedContainer> extends PagedFilterTable {
 				}
 				super.setColumnFooter(property, sum.setScale(2, BigDecimal.ROUND_HALF_UP).toString());
 			}
-			
-//			if ("PNL".equals(erpFilterGenerator.getReportMark())) {
-//				if (super.getColumnFooter("buy_sum") != null && super.getColumnFooter("sell_sum") != null) {
-//					super.setColumnFooter("buy_pro_amount",
-//							"Profit:  " + (new BigDecimal(super.getColumnFooter("sell_sum"))
-//									.subtract(new BigDecimal(super.getColumnFooter("buy_sum")))
-//									.setScale(2, BigDecimal.ROUND_HALF_UP).toString()));
-//				}
-//			}
+
+			// if ("PNL".equals(erpFilterGenerator.getReportMark())) {
+			// if (super.getColumnFooter("buy_sum") != null &&
+			// super.getColumnFooter("sell_sum") != null) {
+			// super.setColumnFooter("buy_pro_amount",
+			// "Profit: " + (new BigDecimal(super.getColumnFooter("sell_sum"))
+			// .subtract(new BigDecimal(super.getColumnFooter("buy_sum")))
+			// .setScale(2, BigDecimal.ROUND_HALF_UP).toString()));
+			// }
+			// }
 		}
 	}
 
@@ -392,7 +450,7 @@ public class ErpPagedFilterTable<IndexedContainer> extends PagedFilterTable {
 	}
 
 	/**
-	 * 重写，以便修复分页BUG
+	 * 重写，修复分页BUG
 	 */
 	@Override
 	public int getPageLength() {
@@ -554,7 +612,8 @@ public class ErpPagedFilterTable<IndexedContainer> extends PagedFilterTable {
 				sumValue = sumValue.add(value);
 			}
 
-			avgValue = sumValue.divide(new BigDecimal(valueList.size()), SysConst.DEFAULT_SCALE, BigDecimal.ROUND_HALF_UP);
+			avgValue = sumValue.divide(new BigDecimal(valueList.size()), SysConst.DEFAULT_SCALE,
+					BigDecimal.ROUND_HALF_UP);
 
 			// 清空，为了下次处理
 			valueList.clear();
@@ -595,4 +654,120 @@ public class ErpPagedFilterTable<IndexedContainer> extends PagedFilterTable {
 
 	}
 
+	/**
+	 * 设置格式的弹窗
+	 * 
+	 * @author 宋永
+	 *
+	 */
+	class FormatWindow extends Window {
+
+		private BeanItemContainer<PersonalizeConfigure> container;
+		private Table table;
+		private String propertyId;
+
+		public FormatWindow() {
+			setModal(true);
+			setCaption("Format Setting");
+			center();
+
+			VerticalLayout mailLayout = new VerticalLayout();
+			setContent(mailLayout);
+
+			table = new Table();
+			table.addStyleName("erp-table erp-table-striped");
+			mailLayout.addComponent(table);
+			table.setColumnHeader("name", StringConstants.NAME);
+			table.setColumnHeader("pattern", StringConstants.PATTERN);
+
+			table.addGeneratedColumn("name", new ColumnGenerator() {
+
+				@Override
+				public Object generateCell(Table source, Object itemId, Object columnId) {
+					PersonalizeConfigure personalizeConfigure = (PersonalizeConfigure) itemId;
+					return getColumnHeader(personalizeConfigure.getPersonalizeColumn().getName());
+				}
+			});
+
+			table.addGeneratedColumn("pattern", new ColumnGenerator() {
+
+				@Override
+				public Object generateCell(Table source, Object itemId, Object columnId) {
+					PersonalizeConfigure personalizeConfigure = (PersonalizeConfigure) itemId;
+
+					TextField textField = new TextField();
+					String pattern = personalizeConfigure.getPattern();
+					if (pattern != null) {
+						textField.setValue(pattern);
+					}
+					textField.addValueChangeListener((e) -> {
+						personalizeConfigure.setPattern(textField.getValue());
+					});
+
+					Class type = getContainerDataSource()
+							.getType(personalizeConfigure.getPersonalizeColumn().getName());
+					if (type != null && !type.getSimpleName().equals("String")) {
+						switch (type.getSimpleName()) {
+						case "BigDecimal":
+							textField.setInputPrompt(StringBigDecimalConverter.getDefaultPattern());
+							break;
+
+						case "Date":
+							textField.setInputPrompt(StringDateConverter.getDefaultPattern());
+							break;
+						}
+
+					}
+
+					// 如果用户在某列头上右击了，在打开的弹窗中如果该列可修改，则自动获取焦点
+					if (propertyId.equals(personalizeConfigure.getPersonalizeColumn().getName())) {
+						textField.focus();
+					}
+					return textField;
+				}
+			});
+
+			container = new BeanItemContainer<>(PersonalizeConfigure.class);
+			table.setContainerDataSource(container);
+
+			table.setVisibleColumns("name", "pattern");
+
+			Button submitBtn = new Button(StringConstants.SUBMIT);
+			submitBtn.setWidth("100%");
+			submitBtn.addStyleName("erp-btn erp-primary");
+			mailLayout.addComponent(submitBtn);
+			mailLayout.setComponentAlignment(submitBtn, Alignment.MIDDLE_CENTER);
+			submitBtn.addClickListener((e) -> {
+				List<PersonalizeConfigure> personalizeConfigures = container.getItemIds();
+				personalizeConfigureService.save(personalizeConfigures);
+				close();
+
+				// 刷新界面
+				for (PersonalizeConfigure personalizeConfigure : personalizeConfigures) {
+					setColumnConverter(personalizeConfigure);
+				}
+			});
+		}
+
+		/**
+		 * 初始化
+		 * 
+		 * @param propertyId
+		 * @param personalizeConfigures
+		 */
+		public void initData(String propertyId, List<PersonalizeConfigure> personalizeConfigures) {
+			this.propertyId = propertyId;
+			// 过滤掉特殊的属性
+			for (PersonalizeConfigure personalizeConfigure : personalizeConfigures) {
+				Class type = getContainerDataSource().getType(personalizeConfigure.getPersonalizeColumn().getName());
+				if (type == null || type.getSimpleName().equals("String")|| type.getSimpleName().equals("Integer")) {
+					continue;
+				}
+				container.addItem(personalizeConfigure);
+			}
+
+			// 十个字段以上，下拉处理；否则全部展示
+			table.setPageLength(container.size() < 10 ? container.size() : 10);
+		}
+	}
 }

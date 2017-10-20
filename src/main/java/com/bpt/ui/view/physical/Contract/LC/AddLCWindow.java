@@ -1050,7 +1050,7 @@ public class AddLCWindow extends Window implements AddLC {
 	private void initEvent() {
 		ImportedValue.addValueChangeListener(e -> {
 			if (ImportedValue.getValue() != null) {
-				//Company PSU = companyService.findByCode("PSU");
+				
 				Company intLe = appConfig.getDefaultIntLE();
 				List<Company> companyList = companyService.findByCompanyTypeId(ItemEnum.getInstance().COMPANY_TYPE_COMMERCIAL_TRADER.getId());
 				companyList.remove(intLe);

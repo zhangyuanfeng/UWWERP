@@ -37,17 +37,17 @@ public class BankAccount implements Serializable, BaseEntity {
 	@ManyToOne(fetch = FetchType.EAGER)
 	@JoinColumn(name = "account_ccy_type")
 	private Item accountCcyType;
-	
+
 	@ManyToOne(fetch = FetchType.EAGER)
 	@JoinColumn(name = "account_type")
 	private Item accountType;
-	
+
 	@Column(name = "ufida_account_code")
 	private String ufidaAccountCode;
-	
+
 	@Column(name = "ufida_account_name")
 	private String ufidaAccountName;
-	
+
 	public BankAccount() {
 	}
 
@@ -91,14 +91,6 @@ public class BankAccount implements Serializable, BaseEntity {
 		this.swiftCode = swiftCode;
 	}
 
-	public Item getAccountCcyType() {
-		return accountCcyType;
-	}
-
-	public void setAccountType(Item accountType) {
-		this.accountCcyType = accountType;
-	}
-
 	public String getUfidaAccountCode() {
 		return ufidaAccountCode;
 	}
@@ -113,6 +105,22 @@ public class BankAccount implements Serializable, BaseEntity {
 
 	public void setUfidaAccountName(String ufidaAccountName) {
 		this.ufidaAccountName = ufidaAccountName;
+	}
+
+	public void setAccountCcyType(Item accountCcyType) {
+		this.accountCcyType = accountCcyType;
+	}
+
+	public Item getAccountCcyType() {
+		return accountCcyType;
+	}
+
+	public Item getAccountType() {
+		return accountType;
+	}
+
+	public void setAccountType(Item accountType) {
+		this.accountType = accountType;
 	}
 
 	@Override
@@ -159,6 +167,11 @@ public class BankAccount implements Serializable, BaseEntity {
 				return false;
 		} else if (!accountCcyType.equals(other.accountCcyType))
 			return false;
+		if (accountType == null) {
+			if (other.accountType != null)
+				return false;
+		} else if (!accountType.equals(other.accountType))
+			return false;
 		if (bank == null) {
 			if (other.bank != null)
 				return false;
@@ -180,10 +193,6 @@ public class BankAccount implements Serializable, BaseEntity {
 		} else if (!swiftCode.equals(other.swiftCode))
 			return false;
 		return true;
-	}
-
-	public Item getAccountType() {
-		return accountType;
 	}
 
 }

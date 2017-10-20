@@ -2,6 +2,8 @@ package com.bpt.service;
 
 import java.util.List;
 
+import javax.transaction.Transactional;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -33,6 +35,13 @@ public class PersonalizeConfigureService {
 
 	public PersonalizeConfigure save(PersonalizeConfigure personalizeConfigure) {
 		return personalizeConfigureRepository.save(personalizeConfigure);
+	}
+	
+	@Transactional
+	public void save(List<PersonalizeConfigure> personalizeConfigures) {
+		for(PersonalizeConfigure personalizeConfigure: personalizeConfigures){
+			personalizeConfigureRepository.save(personalizeConfigure);
+		}
 	}
 
 	public void deleteByPersonalizeColumn(PersonalizeColumn personalizeColumn) {

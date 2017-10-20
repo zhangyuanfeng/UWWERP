@@ -96,43 +96,6 @@ public class NoticeArrivalSearch extends CustomComponent {
 		table.setColumnHeader("createDate", StringConstants.Creat_Date);
 		table.setColumnHeader("noticeOperatorUserName", StringConstants.Requestor);
 
-		SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
-		table.addGeneratedColumn("paymentDueDate", new ColumnGenerator() {
-			@Override
-			public Object generateCell(Table source, Object itemId, Object columnId) {
-				NoticeArrivalResponse item = (NoticeArrivalResponse) itemId;
-				if (item.getPaymentDueDate() != null) {
-					return new Label(sdf.format(item.getPaymentDueDate()));
-				} else {
-					return new Label("");
-				}
-			}
-		});
-
-		table.addGeneratedColumn("createDate", new ColumnGenerator() {
-			@Override
-			public Object generateCell(Table source, Object itemId, Object columnId) {
-				NoticeArrivalResponse item = (NoticeArrivalResponse) itemId;
-				if (item.getCreateDate() != null) {
-					return new Label(sdf.format(item.getCreateDate()));
-				} else {
-					return new Label("");
-				}
-			}
-		});
-
-		table.addGeneratedColumn("noticeDate", new ColumnGenerator() {
-			@Override
-			public Object generateCell(Table source, Object itemId, Object columnId) {
-				NoticeArrivalResponse item = (NoticeArrivalResponse) itemId;
-				if (item.getNoticeDate() != null) {
-					return new Label(sdf.format(item.getNoticeDate()));
-				} else {
-					return new Label("");
-				}
-			}
-		});
-
 		table.setVisibleColumns("resourceRef", "lcReference", "paymentDueDate", "noticeUserName", "noticeDate",
 				"noticeOperatorUserName", "createDate");
 

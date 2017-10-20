@@ -120,19 +120,6 @@ public class NoticePaymentArrivalSearch extends CustomComponent {
 		table.setColumnHeader("createDate", StringConstants.CREATE_DATE);
 		table.setColumnHeader("action", StringConstants.ACTION);
 
-		SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
-
-		table.addGeneratedColumn("paymentDueDate", new ColumnGenerator() {
-			@Override
-			public Object generateCell(Table source, Object itemId, Object columnId) {
-				NoticeArrivalResponse item = (NoticeArrivalResponse) itemId;
-				if (item.getPaymentDueDate() == null)
-					return null;
-				return new Label(sdf.format(item.getPaymentDueDate()));
-
-			}
-		});
-
 		table.addGeneratedColumn("action", new ColumnGenerator() {
 			@Override
 			public Object generateCell(Table source, Object itemId, Object columnId) {
@@ -208,30 +195,9 @@ public class NoticePaymentArrivalSearch extends CustomComponent {
 			}
 		});
 
-		table.addGeneratedColumn("createDate", new ColumnGenerator() {
-			@Override
-			public Object generateCell(Table source, Object itemId, Object columnId) {
-				NoticeArrivalResponse item = (NoticeArrivalResponse) itemId;
-				if (item.getCreateDate() == null)
-					return null;
-				return new Label(sdf.format(item.getCreateDate()));
-
-			}
-		});
-
-		table.addGeneratedColumn("noticeDate", new ColumnGenerator() {
-			@Override
-			public Object generateCell(Table source, Object itemId, Object columnId) {
-				NoticeArrivalResponse item = (NoticeArrivalResponse) itemId;
-				if (item.getNoticeDate() == null)
-					return null;
-				return new Label(sdf.format(item.getNoticeDate()));
-
-			}
-		});
-
 		table.setVisibleColumns("resourceRef", "lcReference", "loadValue", "paymentDueDate", "paymentStatusName",
-				"contractOperatorUserName", "noticeUserName", "noticeDate", "noticeOperatorUserName", "createDate","action");
+				"contractOperatorUserName", "noticeUserName", "noticeDate", "noticeOperatorUserName", "createDate",
+				"action");
 
 		return table;
 	}

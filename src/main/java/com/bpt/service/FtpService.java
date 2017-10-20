@@ -58,7 +58,6 @@ public class FtpService {
 		} catch (Exception e) {
 			connect(ftpClient);
 		}
-
 		return ftpClient;
 	}
 

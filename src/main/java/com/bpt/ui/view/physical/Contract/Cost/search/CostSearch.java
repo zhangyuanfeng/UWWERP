@@ -180,19 +180,6 @@ public class CostSearch extends CustomComponent {
 
 		table.setFilterDecorator(new CostDecorator());
 
-		SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
-		table.addGeneratedColumn("applyDate", new ColumnGenerator() {
-			@Override
-			public Object generateCell(Table source, Object itemId, Object columnId) {
-				CostResponse costResponse = (CostResponse) itemId;
-				if (costResponse.getApplyDate() != null) {
-					return new Label(sdf.format(costResponse.getApplyDate()));
-				} else {
-					return new Label();
-				}
-			}
-		});
-
 		table.addGeneratedColumn("action", new ColumnGenerator() {
 			@Override
 			public Object generateCell(Table source, Object itemId, Object columnId) {
@@ -208,8 +195,10 @@ public class CostSearch extends CustomComponent {
 						ComodityCostWindows browseContractCostWindow = context.getBean(ComodityCostWindows.class);
 						browseContractCostWindow.initData(contractCost);
 						UI.getCurrent().addWindow(browseContractCostWindow);
-					} else if (contractCost.getCostType().getItemGroup().getId() == ItemConstants.GROUP_OTHER_COST_TYPE) {
-						BrowseContractCostWindow browseContractCostWindow = context.getBean(BrowseContractCostWindow.class);
+					} else if (contractCost.getCostType().getItemGroup()
+							.getId() == ItemConstants.GROUP_OTHER_COST_TYPE) {
+						BrowseContractCostWindow browseContractCostWindow = context
+								.getBean(BrowseContractCostWindow.class);
 						browseContractCostWindow.initBrowseData(contractCost);
 						browseContractCostWindow.setWidth("1000px");
 						UI.getCurrent().addWindow(browseContractCostWindow);

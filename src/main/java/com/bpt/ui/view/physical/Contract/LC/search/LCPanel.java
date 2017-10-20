@@ -180,73 +180,6 @@ public class LCPanel extends CustomComponent {
 			}
 		});
 
-		SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
-		table.addGeneratedColumn("lcDate", new ColumnGenerator() {
-			@Override
-			public Object generateCell(Table source, Object itemId, Object columnId) {
-				LCResponse lc = (LCResponse) itemId;
-				if (lc.getLcDate() != null) {
-					return new Label(sdf.format(lc.getLcDate()));
-				} else {
-					return new Label();
-				}
-			}
-		});
-
-		table.addGeneratedColumn("price", new ColumnGenerator() {
-
-			@Override
-			public Object generateCell(Table source, Object itemId, Object columnId) {
-				LCResponse lc = (LCResponse) itemId;
-				return new NumberLabel(lc.getPrice());
-
-			}
-		});
-
-		table.addGeneratedColumn("quantity", new ColumnGenerator() {
-
-			@Override
-			public Object generateCell(Table source, Object itemId, Object columnId) {
-				LCResponse lc = (LCResponse) itemId;
-				return new NumberLabel(lc.getQuantity());
-
-			}
-		});
-
-		table.addGeneratedColumn("amount", new ColumnGenerator() {
-
-			@Override
-			public Object generateCell(Table source, Object itemId, Object columnId) {
-				LCResponse lc = (LCResponse) itemId;
-				return new NumberLabel(lc.getAmount());
-
-			}
-		});
-
-		table.addGeneratedColumn("keyinDate", new ColumnGenerator() {
-			@Override
-			public Object generateCell(Table source, Object itemId, Object columnId) {
-				LCResponse lc = (LCResponse) itemId;
-				if (lc.getKeyinDate() != null) {
-					return new Label(sdf.format(lc.getKeyinDate()));
-				} else {
-					return new Label();
-				}
-			}
-		});
-
-		table.addGeneratedColumn("updateDate", new ColumnGenerator() {
-			@Override
-			public Object generateCell(Table source, Object itemId, Object columnId) {
-				LCResponse lc = (LCResponse) itemId;
-				if (lc.getKeyinDate() != null) {
-					return new Label(sdf.format(lc.getUpdateDate()));
-				} else {
-					return new Label();
-				}
-			}
-		});
-
 		table.addGeneratedColumn("action", new ColumnGenerator() {
 
 			@Override
@@ -348,13 +281,15 @@ public class LCPanel extends CustomComponent {
 
 		table.setColumnHeader("lcNo", StringConstants.LC_No);
 		table.setColumnHeader("lcDate", StringConstants.LC_Date);
-//		if (lcRole.getId() == ItemConstants.ITEM_LC_IMPORT) {
-//			table.setColumnHeader("beneficiary", StringConstants.Beneficiary);
-//			table.setColumnHeader("counterCompanyCode", StringConstants.COUNTER_PARTY);
-//		} else {
-//			table.setColumnHeader("counterCompanyCode", StringConstants.Beneficiary);
-//			table.setColumnHeader("beneficiary", StringConstants.COUNTER_PARTY);
-//		}
+		// if (lcRole.getId() == ItemConstants.ITEM_LC_IMPORT) {
+		// table.setColumnHeader("beneficiary", StringConstants.Beneficiary);
+		// table.setColumnHeader("counterCompanyCode",
+		// StringConstants.COUNTER_PARTY);
+		// } else {
+		// table.setColumnHeader("counterCompanyCode",
+		// StringConstants.Beneficiary);
+		// table.setColumnHeader("beneficiary", StringConstants.COUNTER_PARTY);
+		// }
 		table.setColumnHeader("beneficiary", StringConstants.Beneficiary);
 		table.setColumnHeader("applicant", StringConstants.Applicant);
 		table.setColumnHeader("counterCompanyCode", StringConstants.COUNTER_PARTY);
@@ -376,13 +311,13 @@ public class LCPanel extends CustomComponent {
 
 		if (lcRole.getId() == ItemConstants.ITEM_LC_IMPORT) {
 			table.setVisibleColumns("lxStatus", "resourceRef", "contractRef", "vesselMovement", "latestLCIssueDate",
-					"lcNo", "lcDate", "beneficiary", "applicant","counterCompanyCode", "commodity", "settlementTimes", "price",
-					"quantity", "amount", "issuingBank", "expiryDate", "dueDate", "documentsPresentationDate",
+					"lcNo", "lcDate", "beneficiary", "applicant", "counterCompanyCode", "commodity", "settlementTimes",
+					"price", "quantity", "amount", "issuingBank", "expiryDate", "dueDate", "documentsPresentationDate",
 					"finaceOperater", "group", "keyinDate", "updateDate", "action");
 		} else {
 			table.setVisibleColumns("lxStatus", "resourceRef", "contractRef", "vesselMovement", "latestLCIssueDate",
-					"lcNo", "lcDate", "beneficiary","applicant", "counterCompanyCode", "commodity", "settlementTimes", "price",
-					"quantity", "amount", "issuingBank", "expiryDate", "dueDate", "presentedDocsActionDate",
+					"lcNo", "lcDate", "beneficiary", "applicant", "counterCompanyCode", "commodity", "settlementTimes",
+					"price", "quantity", "amount", "issuingBank", "expiryDate", "dueDate", "presentedDocsActionDate",
 					"finaceOperater", "group", "keyinDate", "updateDate", "action");
 		}
 
