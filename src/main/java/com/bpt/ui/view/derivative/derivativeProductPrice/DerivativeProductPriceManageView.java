@@ -1,27 +1,37 @@
 package com.bpt.ui.view.derivative.derivativeProductPrice;
 
-import java.text.SimpleDateFormat;
+import java.util.List;
 
 import javax.annotation.PostConstruct;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
+import org.tepi.filtertable.paged.PagedFilterControlConfig;
 
-import com.bpt.entity.DerivativeBalance;
+import com.bpt.entity.DerivativeProduct;
 import com.bpt.entity.DerivativeProductPrice;
 import com.bpt.service.DerivativeProductPriceService;
+import com.bpt.service.DerivativeProductService;
+import com.bpt.ui.component.ErpFilterGenerator;
+import com.bpt.ui.component.ErpPagedFilterTable;
 import com.bpt.ui.view.BaseView;
 import com.bpt.ui.view.derivative.DerivativeView;
-import com.bpt.ui.view.derivative.derivativeBalance.BrowseDerivativePositionWindow;
-import com.bpt.util.NumberUtils;
+import com.bpt.ui.view.derivative.derivativeProductPrice.search.DerivativeProductPriceRequest;
+import com.bpt.ui.view.derivative.derivativeProductPrice.search.DerivativeProductPriceResponse;
+import com.constant.ItemEnum;
 import com.vaadin.navigator.ViewChangeListener.ViewChangeEvent;
 import com.vaadin.server.FontAwesome;
 import com.vaadin.spring.annotation.SpringView;
 import com.vaadin.spring.annotation.UIScope;
 import com.vaadin.ui.Button;
 import com.vaadin.ui.CustomComponent;
-import com.vaadin.ui.UI;
 import com.vaadin.v7.data.util.BeanItemContainer;
+import com.vaadin.v7.data.util.IndexedContainer;
+import com.vaadin.v7.shared.ui.datefield.Resolution;
+import com.vaadin.v7.ui.AbstractSelect.ItemCaptionMode;
+import com.vaadin.v7.ui.ComboBox;
+import com.vaadin.v7.ui.DateField;
+import com.vaadin.v7.ui.HorizontalLayout;
 import com.vaadin.v7.ui.Label;
 import com.vaadin.v7.ui.Table;
 import com.vaadin.v7.ui.Table.ColumnGenerator;
@@ -34,17 +44,29 @@ public class DerivativeProductPriceManageView extends CustomComponent implements
 
 	public final static String DERIVATIVE_PRODUCT_PRICE_MANAGE_VIEW = "DerivativeProductPriceView";
 	
-	private BeanItemContainer<DerivativeProductPrice> container;
-	
+	@Autowired
+	private DerivativeProductService derivativeProductService;
 	@Autowired
 	private DerivativeProductPriceService derivativeProductPriceService;
 	
 	@Autowired
 	private ApplicationContext context;
 	
+	private DerivativeProductPriceRequest productPriceRequest = new DerivativeProductPriceRequest();
+	
+	private DateField startDateValue;
+	private DateField endDateValue;
+	private ComboBox productValue;
+	private BeanItemContainer<DerivativeProduct> productContainer;
+	private Button searchBtn;
+	
+	private BeanItemContainer<DerivativeProductPriceResponse> container;
+	private ErpPagedFilterTable<IndexedContainer> pagedFilterTable;
+	
 	@PostConstruct
 	private void init() {
 		initUI();
+		initEvent();
 	}
 	
 	private void initUI() {
@@ -53,97 +75,129 @@ public class DerivativeProductPriceManageView extends CustomComponent implements
 		mainLayout.addStyleName("erp-box-block");
 		mainLayout.setSizeFull();
 		mainLayout.setSpacing(true);
-		setCompositionRoot(mainLayout);
+		
+		// 工具条布局
+		HorizontalLayout barlayout = buildBarlayout();
+		mainLayout.addComponent(barlayout);
 
 		// 表格数据布局
 		VerticalLayout contentLayout = new VerticalLayout();
-		contentLayout.setSpacing(true);
-		contentLayout.setSizeFull();
 		mainLayout.addComponent(contentLayout);
 		mainLayout.setExpandRatio(contentLayout, 1f);
+		contentLayout.setSizeFull();
+		contentLayout.setSpacing(true);
+		contentLayout.setMargin(true);
 
-		// 数据表
-		Table table = buildTable();
-		table.setSizeFull();
-		contentLayout.addComponent(table);
-		contentLayout.setExpandRatio(table, 1f);
+		pagedFilterTable = buildPagedFilterTable();
+		contentLayout.addComponent(pagedFilterTable);
+		contentLayout.setExpandRatio(pagedFilterTable, 1.0f);
+		contentLayout.addComponent(pagedFilterTable.createControls(new PagedFilterControlConfig()));
+		contentLayout.setExpandRatio(pagedFilterTable, 1.0f);
 
 		setSizeFull();
 		setCompositionRoot(mainLayout);
 	}
 	
-	private Table buildTable() {
+	private HorizontalLayout buildBarlayout() {
+		HorizontalLayout barlayout = new HorizontalLayout();
 
-		Table table = new Table();
-
-		container = new BeanItemContainer<DerivativeProductPrice>(DerivativeProductPrice.class);
-		container.removeAllItems();
+		// 按照起止时间段搜索
+		Label dateLabel = new Label("Date:");
+		dateLabel.setStyleName("erp-form-label");
+		barlayout.addComponent(dateLabel);
+		startDateValue = new DateField();
+		startDateValue.setResolution(Resolution.MONTH);
+		startDateValue.addStyleName("erp-form-control");
+		startDateValue.setWidth("120px");
+		startDateValue.setDateFormat("yyyy-MM");
+		barlayout.addComponent(startDateValue);
 		
-		table.setContainerDataSource(container);
-		// 表格样式
-		table.addStyleName("erp-table erp-table-striped");
+		Label toLabel = new Label("--");
+		toLabel.setStyleName("erp-form-label ");
+		barlayout.addComponent(toLabel);
 
-		table.setSelectable(true);
-
-		table.setColumnHeader("tradeDate", "交易日期");
-		table.setColumnHeader("productCode", "产品代码");
-		table.setColumnHeader("productName", "产品名");
-		table.setColumnHeader("closePrice", "收盘价");
-		table.setColumnHeader("settlementPrice", "结算价");
-
+		endDateValue = new DateField();
+		endDateValue.setResolution(Resolution.MONTH);
+		endDateValue.addStyleName("erp-form-control");
+		endDateValue.setWidth("120px");
+		endDateValue.setDateFormat("yyyy-MM");
+		barlayout.addComponent(endDateValue);
 		
-		SimpleDateFormat dateFormat = new SimpleDateFormat("yyyy-MM-dd");
-		table.addGeneratedColumn("tradeDate", new ColumnGenerator() {
-			@Override
-			public Object generateCell(final Table source, final Object itemId, Object columnId) {
-				DerivativeProductPrice elementData = (DerivativeProductPrice) itemId;
-				if (elementData.getTradeDate() != null) {
-					return new Label(dateFormat.format(elementData.getTradeDate()));
-				} else
-					return new Label();
-			}
+		productContainer = new BeanItemContainer<DerivativeProduct>(DerivativeProduct.class);
+		
+		List<DerivativeProduct> productList = 
+				derivativeProductService.findByProductTypeId(ItemEnum.getInstance().DERIVATIVE_PRODUCT_TYPE.getId());
+		productContainer.addAll(productList);
+		
+		Label productLabel = new Label("Product:");
+		productLabel.setStyleName("erp-form-label");
+		productValue = new ComboBox();
+		productValue.addStyleName("erp-form-control");
+		productValue.setImmediate(true);
+		productValue.setContainerDataSource(productContainer);
+		productValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
+		productValue.setItemCaptionPropertyId("productName");
+		barlayout.addComponent(productValue);
+		
+		//Search
+		searchBtn = new Button("Search");
+		searchBtn.setWidth("120px");
+		searchBtn.addStyleName("erp-form-control");
+		barlayout.addComponent(searchBtn);
+		
+		return barlayout;
+	}
+	
+	@SuppressWarnings("unchecked")
+	private ErpPagedFilterTable<IndexedContainer> buildPagedFilterTable() {
+		ErpPagedFilterTable<IndexedContainer> filterTable = 
+				context.getBean(ErpPagedFilterTable.class, "edbb7b9c-b544-11e7-8868-005056be5fdf");
+		filterTable.setWidth("100%");
+		filterTable.setSizeFull();
+		filterTable.setFilterBarVisible(true);
+
+		ErpFilterGenerator filterGenerator = new ErpFilterGenerator();
+		filterGenerator.setSelectFilterColumns("productCode", "productName");
+		filterTable.setFilterGenerator(filterGenerator);
+
+		container = new BeanItemContainer<DerivativeProductPriceResponse>(DerivativeProductPriceResponse.class);
+		filterTable.setContainerDataSource(container);
+
+		filterTable.setColumnHeader("tradeDate", "交易日期");
+		filterTable.setColumnHeader("productCode", "产品代码");
+		filterTable.setColumnHeader("productName", "产品名");
+		filterTable.setColumnHeader("closePrice", "收盘价");
+		filterTable.setColumnHeader("settlementPrice", "结算价");
+
+		filterTable.setVisibleColumns("tradeDate", "productCode","productName", "closePrice", "settlementPrice");
+		
+		return filterTable;
+	}
+	
+	private void initEvent() {
+		searchBtn.addClickListener(e -> {
+			productPriceRequest.setTradeDateStart(startDateValue.getValue());
+			
+			productPriceRequest.setTradeDateEnd(endDateValue.getValue());
+			
+			if (productValue.getValue() == null)
+				productPriceRequest.setProduct(null);
+			else
+				
+			productPriceRequest.setProduct((DerivativeProduct) productValue.getValue());
+			
+			refresh();
 		});
-
-		table.addGeneratedColumn("productCode", new ColumnGenerator() {
-			@Override
-			public Object generateCell(final Table source, final Object itemId, Object columnId) {
-				DerivativeProductPrice elementData = (DerivativeProductPrice) itemId;
-				return new Label(elementData.getProduct().getProductCode());
-			}
-		});
-		
-		table.addGeneratedColumn("productName", new ColumnGenerator() {
-			@Override
-			public Object generateCell(final Table source, final Object itemId, Object columnId) {
-				DerivativeProductPrice elementData = (DerivativeProductPrice) itemId;
-				return new Label(elementData.getProduct().getProductName());
-			}
-		});
-		
-		table.addGeneratedColumn("closePrice", new ColumnGenerator() {
-			@Override
-			public Object generateCell(final Table source, final Object itemId, Object columnId) {
-				DerivativeProductPrice elementData = (DerivativeProductPrice) itemId;
-				return new Label(NumberUtils.toString(elementData.getClosePrice(), true));
-			}
-		});
-		
-		table.addGeneratedColumn("settlementPrice", new ColumnGenerator() {
-			@Override
-			public Object generateCell(final Table source, final Object itemId, Object columnId) {DerivativeProductPrice elementData = (DerivativeProductPrice) itemId;
-			return new Label(NumberUtils.toString(elementData.getSettlementPrice(), true));}
-		});
-		
-		table.setVisibleColumns("tradeDate", "productCode","productName", "closePrice", "settlementPrice");
-
-		container.addAll(derivativeProductPriceService.findAll());
-
-		return table;
 	}
 	
 	@Override
 	public void enter(ViewChangeEvent event) {
-		init();
+		refresh();
+	}
+	
+	public void refresh() {
+		container.removeAllItems();
+		container.addAll(derivativeProductPriceService.findDerivativeProductPriceBySql(productPriceRequest));
 	}
 
 	@Override

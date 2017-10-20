@@ -125,9 +125,9 @@ public class ScheduleService {
 		// 文件默认在本地
 		Item directory = ItemEnum.getInstance().RMB_USD_FOLDER.getItem();
 		if (directory != null && !StringUtils.isTrimEmpty(directory.getDescription())) {
-			logger.info("SinaInterface...start");
+			logger.info("RMBUSDInterface...start");
 			rmbUSDInterface.readData(directory.getDescription(), StringConstants.RMB_USD_Data_Row_Header);
-			logger.info("SinaInterface...end");
+			logger.info("RMBUSDInterface...end");
 		}
 	}
 
