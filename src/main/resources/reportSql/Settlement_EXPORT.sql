@@ -278,7 +278,6 @@ LEFT JOIN (
 	) invoiceResource ON invoiceResource.invoice_id = contract_payment_detail.contract_invoice_id
 	WHERE
 		contract_payment.payment_status = 38
-	AND contract_payment.payment_role_id = 192
 	GROUP BY
 		invoiceResource.contractresource_id
 ) settled ON settled.contractresource_id = contractresource.id
