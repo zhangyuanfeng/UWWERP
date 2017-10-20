@@ -134,7 +134,7 @@ public class DerivativeProductPriceManageView extends CustomComponent implements
 			return new Label(NumberUtils.toString(elementData.getSettlementPrice(), true));}
 		});
 		
-		table.setVisibleColumns("tradeDate", "productCode", "closePrice", "settlementPrice");
+		table.setVisibleColumns("tradeDate", "productCode","productName", "closePrice", "settlementPrice");
 
 		container.addAll(derivativeProductPriceService.findAll());
 
