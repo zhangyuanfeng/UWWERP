@@ -362,8 +362,9 @@ public class PaymentContact {
         	}
         }
         
-        // BE-349 公司名称统一为 PSU付款联系单
-        contractPaymentMap.put("${CompanyCode}", applicationConfiguration.getDefaultIntLE().getCompanyCode());
+
+        // ERP-296 公司名称统一为 BPT付款联系单
+        contractPaymentMap.put("${CompanyCode}", "BPT");
  
         // 部门 Int. BU
         contractPaymentMap.put("${DepartmentName}", departmentName.toString());
