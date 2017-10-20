@@ -1,6 +1,5 @@
 package com.bpt.ui.view.report.remindtask;
 
-import java.sql.Date;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -172,6 +171,8 @@ public class RemindTaskView extends CustomComponent implements BaseView {
 		tabsMap.put("norDate", String.class.getName());		
 		tabsMap.put("ciqDueDate", String.class.getName());
 		tabsMap.put("ciqStatus", String.class.getName());
+		tabsMap.put("ciqReceivedDate", String.class.getName());
+		tabsMap.put("finalInvoiceStatus", String.class.getName());
 		
 		headerEndatas.put("contractRef", "Contract No");
 		headerEndatas.put("resourceRef", "Ref No");
@@ -181,6 +182,8 @@ public class RemindTaskView extends CustomComponent implements BaseView {
 		headerEndatas.put("norDate", "Nor Date");
 		headerEndatas.put("ciqDueDate", "CIQ Due Date");
 		headerEndatas.put("ciqStatus", "CIQ Status");
+		headerEndatas.put("ciqReceivedDate", "CIQ Received Date");
+		headerEndatas.put("finalInvoiceStatus", "Final Invoice Status");
 	}
 
 	@Override

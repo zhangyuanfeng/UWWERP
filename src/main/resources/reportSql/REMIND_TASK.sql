@@ -9,9 +9,9 @@ SELECT
 	str_to_date(lc.last_day, '%Y-%m-%d') as lcDueDate,
 	IFNULL(ciq.ciq_status, 'Normal') as ciqStatus,
 	DATE_FORMAT(str_to_date(ciq.norDate, '%Y-%m-%d'),'%Y-%m-%d') as norDate,
-	DATE_FORMAT(str_to_date(ciq.last_day, '%Y-%m-%d'),'%Y-%m-%d') as ciqDueDate	
-
-
+	DATE_FORMAT(str_to_date(ciq.last_day, '%Y-%m-%d'),'%Y-%m-%d') as ciqDueDate,
+	DATE_FORMAT(str_to_date(ciq.disportDate, '%Y-%m-%d'),'%Y-%m-%d') as ciqReceivedDate,
+	i.status_name AS finalInvoiceStatus
 FROM
 	contract c
 
@@ -143,13 +143,15 @@ LEFT JOIN (
 		contract_id,
 		GROUP_CONCAT(last_day SEPARATOR ' / ') last_day,
 		GROUP_CONCAT(norDate SEPARATOR ' / ') norDate,
-		GROUP_CONCAT(ciq_status SEPARATOR ' / ') ciq_status
+		GROUP_CONCAT(ciq_status SEPARATOR ' / ') ciq_status,
+		GROUP_CONCAT(disportDate SEPARATOR ' / ') disportDate
 	FROM (
 		SELECT
 			contract_id,
 			resource_id,
 			last_day,
 			norDate,
+			disportDate,
 			CASE 
 				WHEN today < seven_day  THEN 'Normal'
 				WHEN today <= last_day  THEN
@@ -162,6 +164,7 @@ LEFT JOIN (
 						END
 					END		
 			END ciq_status
+			
 		FROM (
 			SELECT
 				c.id AS contract_id,
@@ -239,4 +242,22 @@ LEFT JOIN (
 	)d
 	GROUP BY d.contract_id
 ) ciq ON ciq.contract_id= c.id
+LEFT JOIN (	
+	SELECT 
+		contract_id,
+		status_name
+	FROM (
+		SELECT 
+			s.name AS status_name,
+			c.contract_id
+		FROM contract_invoice i
+		LEFT JOIN item s ON s.id = i.invoice_status_id
+		LEFT JOIN item t ON t.id = i.invoice_type_id
+		LEFT JOIN contract_invoice_detail ivd on ivd.invoice_id = i.id
+		LEFT JOIN contract_cost c ON c.id = ivd.cost_id
+		WHERE t.name = 'Final Invoice'
+		ORDER BY i.create_date
+	)i
+	GROUP BY i.contract_id
+) i ON i.contract_id = c.id
 WHERE lc.lc_status = 'Completed With Past Due' OR ciq.ciq_status = 'Completed With Past Due'
