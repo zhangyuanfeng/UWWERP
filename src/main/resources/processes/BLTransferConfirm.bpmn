@@ -55,7 +55,7 @@
     <sequenceFlow id="flow4" name="Approve" sourceRef="Approve1" targetRef="Approve3">
       <conditionExpression xsi:type="tFormalExpression"><![CDATA[${ApproveAction == 'Approve'}]]></conditionExpression>
     </sequenceFlow>
-    <userTask id="Approve3" name="Risk Dept Mgr Approve">
+    <userTask id="Approve3" name="Finance Dept Mgr Approve">
       <extensionElements>
         <activiti:taskListener event="create" delegateExpression="${getCandidateListinerImpl}">
           <activiti:field name="department">
@@ -63,9 +63,6 @@
           </activiti:field>
           <activiti:field name="role">
             <activiti:string><![CDATA[02]]></activiti:string>
-          </activiti:field>
-          <activiti:field name="team">
-            <activiti:string><![CDATA[ ]]></activiti:string>
           </activiti:field>
         </activiti:taskListener>
       </extensionElements>
@@ -153,7 +150,7 @@
         <omgdi:waypoint x="110.0" y="205.0"></omgdi:waypoint>
         <omgdi:waypoint x="65.0" y="204.0"></omgdi:waypoint>
         <bpmndi:BPMNLabel>
-          <omgdc:Bounds height="14.0" width="68.0" x="-9.0" y="131.0"></omgdc:Bounds>
+          <omgdc:Bounds height="14.0" width="68.0" x="-24.0" y="116.0"></omgdc:Bounds>
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNEdge>
     </bpmndi:BPMNPlane>

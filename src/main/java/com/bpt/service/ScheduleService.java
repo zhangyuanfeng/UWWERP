@@ -103,7 +103,7 @@ public class ScheduleService {
 	 * @throws Exception
 	 */
 	// @Scheduled(cron = "0 */3 * * * ?")
-	@Scheduled(cron = "0 0 22 * * ?")
+	@Scheduled(cron = "0 0 16 * * ?")
 	public void ReadSwapLocalData() throws Exception {
 		// 文件默认在本地
 		Item directory = ItemEnum.getInstance().SWAP_FOLDER.getItem();
@@ -120,7 +120,7 @@ public class ScheduleService {
 	}
 	
 	// 读取外汇数据
-	@Scheduled(cron = "0 0 22 * * ?")
+	@Scheduled(cron = "0 0 16 * * ?")
 	public void RMBUSDData() throws Exception {
 		// 文件默认在本地
 		Item directory = ItemEnum.getInstance().RMB_USD_FOLDER.getItem();

@@ -542,8 +542,6 @@ public class MyApprovalTaskView extends CustomComponent implements BaseView, LCF
 				BLTransfer blTransfer = bLTransferService.findById(NumberUtils.parseInt(costId));
 
 				// 编号为：合同编号+接收方
-				refNo = blTransfer.getContract().getContractId() + "/"
-						+ blTransfer.getContract().getCounterpartyId().getCompanyCode();
 				List<BLTransferMapping> blTransferMapList = blTransferMappingService
 						.findByBLTransferMapping(blTransfer);
 				for (BLTransferMapping blTransferMap : blTransferMapList) {
@@ -551,7 +549,6 @@ public class MyApprovalTaskView extends CustomComponent implements BaseView, LCF
 						Contractresource tmp = bLResourceMappingService
 								.findByLadingbill(blTransferMap.getLadingBillId()).getContractResource()
 								.getCounterpartyResource();
-
 						if (!resourceNoSet.contains(tmp.getResourceRef())) {
 							resourceNo.append(resourceNoSet.size() > 0 ? "/" : "").append(tmp.getResourceRef());
 
