@@ -45,7 +45,7 @@ public class BLSummary extends CustomComponent {
 		setCompositionRoot(panel);
 
 		GridLayout gridLayout = new GridLayout(4, 2);
-		gridLayout.setWidth("1000px");
+		//gridLayout.setWidth("1000px");
 		gridLayout.addStyleName("erp-form-view");
 		panel.addBodyContent(gridLayout);
 
