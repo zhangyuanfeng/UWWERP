@@ -1257,20 +1257,8 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 		int paymentId = contractPayment == null ? 0 : contractPayment.getId();
 		List<ContractCost> costList = contractCostService.findByPayment(paymentId);
 		if (!ObjectUtils.isEmpty(costList)) {
-			Set<Integer> typeSet = new HashSet<>();
-			typeSet.add(ItemEnum.getInstance().COST_TYPE_PROVISIONAL.getId());
-			typeSet.add(ItemEnum.getInstance().COST_TYPE_PRICE_ADJUSTMENT.getId());
-			typeSet.add(ItemEnum.getInstance().COST_TYPE_FINAL.getId());
-
-			Set<Integer> termSet = new HashSet<>();
-			termSet.add(ItemEnum.getInstance().CONTRACT_PAYMENT_TERM_LC.getId());
-			termSet.add(ItemEnum.getInstance().CONTRACT_PAYMENT_TERM_LC_TT.getId());
-
 			for (ContractCost cost : costList) {
-				if (cost.getCostType() != null && typeSet.contains(cost.getCostType().getId())
-						&& cost.getPaymentTerm() != null && termSet.contains(cost.getPaymentTerm().getId())) {
-					lcValueList.addAll(lcResourceService.findLCByResource(cost.getContractresource()));
-				}
+				lcValueList.addAll(lcResourceService.findLCByResource(cost.getContractresource()));
 			}
 		}
 
@@ -1432,15 +1420,6 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 			existSet.add(paymentOldDetail.getContractInvoice().getId());
 		}
 
-		Set<Integer> typeSet = new HashSet<>();
-		typeSet.add(ItemEnum.getInstance().COST_TYPE_PROVISIONAL.getId());
-		typeSet.add(ItemEnum.getInstance().COST_TYPE_PRICE_ADJUSTMENT.getId());
-		typeSet.add(ItemEnum.getInstance().COST_TYPE_FINAL.getId());
-
-		Set<Integer> termSet = new HashSet<>();
-		termSet.add(ItemEnum.getInstance().CONTRACT_PAYMENT_TERM_LC.getId());
-		termSet.add(ItemEnum.getInstance().CONTRACT_PAYMENT_TERM_LC_TT.getId());
-
 		DecimalFormat df = new DecimalFormat("########.###");
 
 		List<Letterofcredit> lcValueList = new ArrayList<>();
@@ -1454,10 +1433,7 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 
 			List<ContractCost> costList = contractCostService.findByInvoice(contractInvoice);
 			for (ContractCost cost : costList) {
-				if (cost.getCostType() != null && typeSet.contains(cost.getCostType().getId())
-						&& cost.getPaymentTerm() != null && termSet.contains(cost.getPaymentTerm().getId())) {
-					lcValueList.addAll(lcResourceService.findLCByResource(cost.getContractresource()));
-				}
+				lcValueList.addAll(lcResourceService.findLCByResource(cost.getContractresource()));
 			}
 
 			if (CurrencyValue.getValue() == null && paymentDetail.getCurrency() != null)
