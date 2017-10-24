@@ -38,6 +38,7 @@ import com.bpt.entity.Contractresource;
 import com.bpt.entity.Country;
 import com.bpt.entity.Item;
 import com.bpt.entity.Ladingbill;
+import com.bpt.entity.LcResourceMapping;
 import com.bpt.entity.Letterofcredit;
 import com.bpt.entity.PriceComponentDetail;
 import com.bpt.entity.PriceIndex;
@@ -540,26 +541,47 @@ public class ContractresourceService {
 							mtdValue = countPrice(resource , "Contract Value", mtdValue, ItemConstants.ITEM_FINAL_PRICE);
 						}
 					}
+					
 					List<ContractCost> costList = 
 							contractcostRepository.findByContractresourceAndBlAndCostType(resource,bl,ItemEnum.getInstance().COST_TYPE_FINAL.getItem());
 					
-					for(ContractCost finalcost:costList){
-						if(finalcost.getStatus().getId() != ItemEnum.getInstance().COST_STATUS_CANCEL.getId()){
-							finalValue = finalcost.getUnit_price();
-							mtdValue = finalcost.getUnit_price();
-							finalAmount = finalAmount.add(finalcost.getAmount());
+					if(costList.size() > 0){
+						for(ContractCost finalcost:costList){
+							if(finalcost.getStatus().getId() != ItemEnum.getInstance().COST_STATUS_CANCEL.getId()){
+								finalValue = finalcost.getUnit_price();
+								mtdValue = finalcost.getUnit_price();
+								finalAmount = finalAmount.add(finalcost.getAmount());
+							}
+						}
+					}else{
+						costList = 
+								contractcostRepository.findByContractresourceAndBlAndCostType(resource,bl,ItemEnum.getInstance().COST_TYPE_PRICE_ADJUSTMENT.getItem());
+						
+						if(costList.size() > 0){
+							for(ContractCost finalcost:costList){
+								if(finalcost.getStatus().getId() != ItemEnum.getInstance().COST_STATUS_CANCEL.getId()){
+									finalAmount = finalAmount.add(finalcost.getAmount());
+								}
+							}
+						}else{
+							finalAmount = priceForcast.getFinalPrice();
 						}
 					}
 					
+					
 					otherAmount = contractcostRepository.findTotalOtherCostByResource(resource.getId());
 					
-					List<Letterofcredit> lclist = lcResourceService.findIssuedLCByResouce(resource);
+					List<LcResourceMapping> lclist = lcResourceService.findByResource(resource);
 					
 
 					// 璁＄畻鎵€鏈塋C鐨勬渶澶у€�
-					for (Letterofcredit lc : lclist) {
-						LCMaxAmount = LCMaxAmount.add(lc.getLcAmount()
-								.multiply(new BigDecimal("100").add(lc.getPositiveTolerance())).divide(new BigDecimal("100")));
+					for (LcResourceMapping lcmap : lclist) {
+						if(lcmap.getLetterofcredit()!=null&&(lcmap.getLetterofcredit().getStatus().getId()==ItemConstants.ITEM_Bank_Issued||
+								lcmap.getLetterofcredit().getStatus().getId()==ItemConstants.ITEM_LC_AMEND||
+								lcmap.getLetterofcredit().getStatus().getId()==ItemConstants.ITEM_LC_AMEND_SUBMIT)){
+							LCMaxAmount = LCMaxAmount.add(lcmap.getAmount()
+								.multiply(new BigDecimal("100").add(lcmap.getLetterofcredit().getPositiveTolerance())).divide(new BigDecimal("100")));
+						}
 					}
 					
 					if(otherAmount!=null){

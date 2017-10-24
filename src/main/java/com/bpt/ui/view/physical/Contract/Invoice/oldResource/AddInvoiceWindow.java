@@ -199,7 +199,8 @@ public class AddInvoiceWindow extends Window {
 		taskService = context.getBean(TaskService.class);
 		repositoryService = context.getBean(RepositoryService.class);
 		formService = context.getBean(FormService.class);
-
+		ftpService = context.getBean(FtpService.class);
+		
 		receiver = new FtpFileReceiver();
 		upload = new Upload(null, receiver);
 		upload.addStyleName("erp-primary");
@@ -566,10 +567,13 @@ public class AddInvoiceWindow extends Window {
 		commodityValue.setRequired(true);
 		commodityValue.setRequiredError(StringConstants.COMMODITY + " can not be null.");
 		BeanItemContainer<Commodity> CommodityValueContainer = new BeanItemContainer<Commodity>(Commodity.class);
-		CommodityValueContainer.addAll(commodityService.findAll());
+		List<Commodity> commodityList = commodityService.findAll();
+		CommodityValueContainer.addAll(commodityList);
 		commodityValue.setContainerDataSource(CommodityValueContainer);
-		commodityValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
-		commodityValue.setItemCaptionPropertyId("name");
+		commodityValue.setItemCaptionMode(ItemCaptionMode.EXPLICIT);
+		for(Commodity commodityItem:commodityList){
+			commodityValue.setItemCaption(commodityItem, commodityItem.getName()+" "+commodityItem.getCnName());
+		}
 		commodityValue.setNullSelectionAllowed(false);
 		commodityValue.addValueChangeListener(e -> {
 			try {
@@ -1260,11 +1264,11 @@ public class AddInvoiceWindow extends Window {
 				contractEventFile.setUpLoadUser(getCurrentUser());
 				contractEventFile.setUploadTime(new Date());
 				if (!contractEventFile.getFileName().equals("") && contractEventFile.getFileName() != null) {
-
 					try {
 						ftpService.storeFile("EventFile", receiver.getNewName(),
 								new ByteArrayInputStream(receiver.getFos().toByteArray()));
 					} catch (Exception e) {
+						e.printStackTrace();
 						NotificationUtil.error(e.getMessage());
 						return;
 					}

@@ -669,6 +669,7 @@ LEFT JOIN (
 		contract.id,
 		contract.contract_id,
 		contract.role_id,
+		contract.status_id,
 		cc.company_code AS 'counterparty_name',
 		rc.company_code AS 'Regard_As',
 		shipcse.ship_name AS 'ship_name'
@@ -726,16 +727,7 @@ LEFT JOIN (
 ) h2o ON h2o.contractresource_id = contractresource.id
 WHERE
 	contractall.role_id = 2
-AND contractresource.id IN (
-	SELECT DISTINCT
-		(
-			contract_cost.contractresource_id
-		)
-	FROM
-		contract_cost
-	WHERE
-		contract_cost.cost_status IN (129, 374)
-)
+AND contractall.status_id IN (3,4,5,6,7,14,15,17,18,24,25) 
 ORDER BY
 	contractall.contract_id DESC
 

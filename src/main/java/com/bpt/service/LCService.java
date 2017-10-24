@@ -88,8 +88,7 @@ public class LCService {
 						+ ItemEnum.getInstance().CONTRACT_EVENT_MOVEMENT.getId()
 						+ " GROUP BY `contractresource_id` ) g LEFT OUTER JOIN `contract_shipment_event` e ON e.`id` = g.id 	) s"
 						+ " ON s.contractresource_id = r.`id` 	ORDER BY r.`id` ) cs ON cs.id = l.resource_id GROUP BY	l.`lc_id` ) "
-						+ " mvt ON mvt.lc_id = letterofcredit.id  WHERE	1 = 1 and AResourceR.`payment_term_id` = "
-						+ ItemEnum.getInstance().CONTRACT_PAYMENT_TERM_LC.getId());
+						+ " mvt ON mvt.lc_id = letterofcredit.id  WHERE	1 = 1 ");
 
 		// ��Դ�� Contract Reference
 		if (request.getResourceRef() != null && !"".equals(request.getResourceRef().trim())) {

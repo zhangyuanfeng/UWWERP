@@ -67,6 +67,8 @@ public class BLPoolService {
 		if (bLPoolRequest.getStatus() != null) {
 			sql += " AND bp.status_id = " + bLPoolRequest.getStatus().getId();
 		}
+		
+		sql += " Order By bp.create_date desc ";
 
 		return jdbcTemplate.query(sql, rowMappernew);
 	}

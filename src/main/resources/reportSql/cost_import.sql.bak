@@ -669,6 +669,7 @@ LEFT JOIN (
 		contract.id,
 		contract.contract_id,
 		contract.role_id,
+		contract.status_id,
 		cc.company_code AS 'counterparty_name',
 		rc.company_code AS 'Regard_As',
 		shipcse.ship_name AS 'ship_name'

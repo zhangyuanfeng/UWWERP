@@ -441,7 +441,18 @@ LEFT JOIN (
 		final2.contractresource_id
 ) final ON final.contractresource_id = contractresource.id /*FreightDiff*/
 LEFT JOIN (
-SELECT
+	SELECT
+		fd2.contractresource_id,
+		SUM(fd2.amount) AS 'amount',
+		GROUP_CONCAT(
+			fd2.`status` SEPARATOR '\\'
+		) AS 'status',
+		fd2.update_time,
+		fd2.counterparty,
+		fd2.contract_id
+	FROM
+		(
+		SELECT
 				contract_cost.contractresource_id,
 				CASE WHEN contract_cost.payment_role=192 THEN 0-contract_cost.amount
 				ELSE contract_cost.amount END AS 'amount',
@@ -496,10 +507,11 @@ SELECT
 			contract_cost.contractresource_id IS NOT NULL
 		AND contract_cost.cost_status IN (129,130)
 		AND contract_cost.cost_type = 288
-		GROUP BY
-			contract_cost.contractresource_id
-		ORDER BY
-			contract_cost.cost_stage_id DESC
+	) fd2
+	GROUP BY
+		fd2.contractresource_id
+	ORDER BY
+		fd2.contractresource_id
 ) fd ON fd.contractresource_id = contractresource.id /*LAYTIME*/
 LEFT JOIN (
 	SELECT
@@ -568,10 +580,6 @@ LEFT JOIN (
 			contract_cost.contractresource_id IS NOT NULL
 		AND contract_cost.cost_status IN (129,374)
 		AND contract_cost.cost_type IN (251, 290)
-		GROUP BY
-			contract_cost.contractresource_id
-		ORDER BY
-			contract_cost.cost_stage_id DESC
 		) laytime2
 	GROUP BY
 		laytime2.contractresource_id
@@ -654,10 +662,6 @@ LEFT JOIN (
 		AND contract_cost.cost_type NOT IN (288,251,290,29,142,144,252,31)
 		AND contract_cost.cost_status IN (129,374)
 		AND other1.invoice_type_id NOT IN (140,141,155,156,370)
-		GROUP BY
-			contract_cost.contractresource_id
-		ORDER BY
-			contract_cost.cost_stage_id DESC
 		) other2
 	GROUP BY
 		other2.contractresource_id
