@@ -1373,6 +1373,8 @@ public class StringConstants {
 	public static final String Bank_Rejected = "Bank Rejected";
 	public static final String UPDATE = "Update";
 	public static final String LC_Pending_Update = "LC Pending Update";
+	public static final String IMPORT_LC_Pending_Update = "Import LC Pending Update";
+	public static final String EXPORT_LC_Pending_Update = "Export LC Pending Update";
 	public static final String LC_Reference = "L/C Reference";
 	public static final String Notice_of_arrival = "Notice of arrival";
 	public static final String Add_New_Arrival = "Add New Arrival";

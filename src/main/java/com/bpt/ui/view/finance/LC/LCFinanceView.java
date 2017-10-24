@@ -19,15 +19,15 @@ import com.vaadin.v7.ui.VerticalLayout;
 @SuppressWarnings("serial")
 @UIScope
 @SpringView(name = LCFinanceView.FINANCE_LC_VIEW)
-public class LCFinanceView  extends CustomComponent implements BaseView {
+public class LCFinanceView extends CustomComponent implements BaseView {
 
 	public final static String FINANCE_LC_VIEW = "finance_LCView";
 
 	@Autowired
 	private ApplicationContext context;
 
-	private LCSearch lcSearch;
-	
+	private LCSearch importLcSearch;
+	private LCSearch exportLcSearch;
 
 	@PostConstruct
 	private void init() {
@@ -48,18 +48,22 @@ public class LCFinanceView  extends CustomComponent implements BaseView {
 		tabSheet.setSizeFull();
 		mainLayout.addComponent(tabSheet);
 
-		lcSearch = context.getBean(LCSearch.class,LCFinanceView.this);
-		tabSheet.addTab(lcSearch, StringConstants.LC_Pending_Update);
-		
+		importLcSearch = context.getBean(LCSearch.class, LCFinanceView.this, "Import");
+		tabSheet.addTab(importLcSearch, StringConstants.IMPORT_LC_Pending_Update);
+
+		exportLcSearch = context.getBean(LCSearch.class, LCFinanceView.this, "Export");
+		tabSheet.addTab(exportLcSearch, StringConstants.EXPORT_LC_Pending_Update);
+
 		setSizeFull();
 		setCompositionRoot(mainLayout);
-		
+
 	}
-	
+
 	private void initData() {
-		lcSearch.refresh();
+		importLcSearch.refresh();
+		exportLcSearch.refresh();
 	}
-	
+
 	@Override
 	public void enter(ViewChangeEvent event) {
 		initData();
@@ -84,6 +88,5 @@ public class LCFinanceView  extends CustomComponent implements BaseView {
 	public String getParentViewName() {
 		return FinanceView.FINANCE_VIEW;
 	}
-
 
 }

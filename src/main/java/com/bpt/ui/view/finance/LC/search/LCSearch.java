@@ -78,7 +78,8 @@ public class LCSearch extends CustomComponent implements LCFinanceRefresh {
 
 	private final Logger logger = LoggerFactory.getLogger(LCSearch.class);
 
-	public LCSearch(LCFinanceView lcFinanceView) {
+	public LCSearch(LCFinanceView lcFinanceView, String imported) {
+		lcPendingUpdateRequest.setImported(imported);
 	}
 
 	public LCPendingUpdateRequest getLCPendingUpdateRequest() {
@@ -129,7 +130,7 @@ public class LCSearch extends CustomComponent implements LCFinanceRefresh {
 		table.setColumnHeader("resourceRef", StringConstants.RESOURCE_REF);
 		table.setColumnHeader("lcDate", StringConstants.LC_Date);
 		table.setColumnHeader("beneficiary", StringConstants.Beneficiary);
-		table.setColumnHeader("importd", StringConstants.Import_Export);
+		// table.setColumnHeader("imported", StringConstants.Import_Export);
 		table.setColumnHeader("statusName", StringConstants.STATUS);
 		table.setColumnHeader("issuingBank", StringConstants.Issuing_Bank);
 		table.setColumnHeader("lcAmount", StringConstants.LC_Amount);
@@ -174,7 +175,7 @@ public class LCSearch extends CustomComponent implements LCFinanceRefresh {
 
 		});
 
-		table.setVisibleColumns("lcRef", "resourceRef", "lcDate", "beneficiary", "importd", "statusName", "issuingBank",
+		table.setVisibleColumns("lcRef", "resourceRef", "lcDate", "beneficiary", "statusName", "issuingBank",
 				"lcAmount", "lcSettled", "lcCurrency", "lcType", "expiryDate", "operator", "action");
 
 		return table;

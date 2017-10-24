@@ -6,16 +6,16 @@ import java.util.Date;
 public class LCPendingUpdateResponse {
 
 	private Integer lcId;
-	
+
 	private String lcRef;
 
 	private String resourceRef;
 
 	private Date lcDate;
-	
+
 	private String beneficiary;
 
-	private String importd;
+	private String imported;
 
 	private String statusName;
 
@@ -32,9 +32,9 @@ public class LCPendingUpdateResponse {
 	private Date expiryDate;
 
 	private String operator;
-	
+
 	private Integer statusId;
-	
+
 	public Integer getLcId() {
 		return lcId;
 	}
@@ -67,12 +67,12 @@ public class LCPendingUpdateResponse {
 		this.beneficiary = beneficiary;
 	}
 
-	public String getImportd() {
-		return importd;
+	public String getImported() {
+		return imported;
 	}
 
-	public void setImportd(String importd) {
-		this.importd = importd;
+	public void setImported(String imported) {
+		this.imported = imported;
 	}
 
 	public String getIssuingBank() {
