@@ -40,6 +40,12 @@ public class BLPoolHistory implements BaseEntityHistory {
 	@Column(name = "operation_type")
 	private Integer operationType;
 
+	@Column(name = "create_date")
+	private Date createDate;
+
+	@Column(name = "operator_user_id")
+	private Integer operatorId;
+
 	public Integer getId() {
 		return id;
 	}
@@ -104,12 +110,30 @@ public class BLPoolHistory implements BaseEntityHistory {
 		this.statusId = statusId;
 	}
 
+	public Date getCreateDate() {
+		return createDate;
+	}
+
+	public void setCreateDate(Date createDate) {
+		this.createDate = createDate;
+	}
+
+	public Integer getOperatorId() {
+		return operatorId;
+	}
+
+	public void setOperatorId(Integer operatorId) {
+		this.operatorId = operatorId;
+	}
+
 	@Override
 	public void paste(Object obj) {
 		BLPool bLPool = (BLPool) obj;
 		this.bLPoolId = bLPool.getId();
 		this.ladingbillId = bLPool.getLadingbill().getId();
 		this.statusId = bLPool.getStatus().getId();
+		this.createDate = bLPool.getCreateDate();
+		this.operatorId = bLPool.getOperator().getId();
 	}
 
 }

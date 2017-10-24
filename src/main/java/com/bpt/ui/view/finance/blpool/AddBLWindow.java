@@ -15,6 +15,7 @@ import org.tepi.filtertable.paged.PagedFilterControlConfig;
 import com.bpt.entity.BLPool;
 import com.bpt.entity.Item;
 import com.bpt.entity.Ladingbill;
+import com.bpt.entity.User;
 import com.bpt.service.BLPoolService;
 import com.bpt.ui.component.ConfirmButton;
 import com.bpt.ui.component.ErpPagedFilterTable;
@@ -23,6 +24,7 @@ import com.constant.ItemEnum;
 import com.constant.StringConstants;
 import com.vaadin.v7.data.util.BeanItemContainer;
 import com.vaadin.v7.data.util.IndexedContainer;
+import com.vaadin.server.VaadinSession;
 import com.vaadin.ui.Alignment;
 import com.vaadin.ui.Button;
 import com.vaadin.v7.ui.CheckBox;
@@ -184,7 +186,7 @@ public class AddBLWindow extends Window {
 
 					bLPool.setStatus(status);
 					bLPool.setCreateDate(new Date());
-
+					bLPool.setOperator(getCurrentUser());
 					bLPools.add(bLPool);
 				}
 			}
@@ -198,6 +200,11 @@ public class AddBLWindow extends Window {
 			close();
 		});
 		return submitBtn;
+	}
+
+	// 获取当前用户
+	private User getCurrentUser() {
+		return (User) VaadinSession.getCurrent().getAttribute(User.class.getName());
 	}
 
 	private void updateData() {
