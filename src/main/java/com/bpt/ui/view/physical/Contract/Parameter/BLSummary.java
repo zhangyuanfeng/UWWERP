@@ -45,7 +45,7 @@ public class BLSummary extends CustomComponent {
 		setCompositionRoot(panel);
 
 		GridLayout gridLayout = new GridLayout(4, 2);
-		gridLayout.setWidth("1000px");
+		//gridLayout.setWidth("1000px");
 		gridLayout.addStyleName("erp-form-view");
 		panel.addBodyContent(gridLayout);
 
@@ -77,11 +77,13 @@ public class BLSummary extends CustomComponent {
 
 		ciqWmtPercentageValueLabel = new Label();
 		ciqWmtLayout.addComponent(ciqWmtPercentageValueLabel);
-		//ciqWmtLayout.setComponentAlignment(ciqWmtPercentageValueLabel, Alignment.MIDDLE_RIGHT);
+		// ciqWmtLayout.setComponentAlignment(ciqWmtPercentageValueLabel,
+		// Alignment.MIDDLE_RIGHT);
 
 		Label ciqWmtpercentageLabel = new Label("%");
 		ciqWmtLayout.addComponent(ciqWmtpercentageLabel);
-		//ciqWmtLayout.setComponentAlignment(ciqWmtpercentageLabel, Alignment.MIDDLE_RIGHT);
+		// ciqWmtLayout.setComponentAlignment(ciqWmtpercentageLabel,
+		// Alignment.MIDDLE_RIGHT);
 
 		//
 		Label ciqDmtLabel = new Label("CIQ DMT SUM");
@@ -97,11 +99,13 @@ public class BLSummary extends CustomComponent {
 
 		ciqDmtPercentageValueLabel = new Label();
 		ciqDmtLayout.addComponent(ciqDmtPercentageValueLabel);
-		//ciqDmtLayout.setComponentAlignment(ciqDmtPercentageValueLabel, Alignment.MIDDLE_RIGHT);
+		// ciqDmtLayout.setComponentAlignment(ciqDmtPercentageValueLabel,
+		// Alignment.MIDDLE_RIGHT);
 
 		Label ciqDmtpercentageLabel = new Label("%");
 		ciqDmtLayout.addComponent(ciqDmtpercentageLabel);
-		//ciqDmtLayout.setComponentAlignment(ciqDmtpercentageLabel, Alignment.MIDDLE_RIGHT);
+		// ciqDmtLayout.setComponentAlignment(ciqDmtpercentageLabel,
+		// Alignment.MIDDLE_RIGHT);
 
 		wmtValueLabel.setValue(FormatUtil.formatBigDecimalForNumber(wmtSum));
 		dmtValueLabel.setValue(FormatUtil.formatBigDecimalForNumber(dmtSum));
@@ -124,10 +128,12 @@ public class BLSummary extends CustomComponent {
 			dmtSum = dmtSum.add(bLParameter.getDmtValue());
 			ciqWmtSum = ciqWmtSum.add(bLParameter.getCiqWmtValue());
 			ciqDmtSum = ciqDmtSum.add(bLParameter.getCiqDmtValue());
-
-			ciqWmtPercentage = ciqWmtSum.subtract(wmtSum).divide(wmtSum, 3, BigDecimal.ROUND_HALF_UP);
-			ciqDmtPercentage = ciqDmtSum.subtract(dmtSum).divide(dmtSum, 3, BigDecimal.ROUND_HALF_UP);
 		}
+		
+		ciqWmtPercentage = ciqWmtSum.subtract(wmtSum).divide(wmtSum, 3, BigDecimal.ROUND_HALF_UP)
+				.multiply(new BigDecimal("100"));
+		ciqDmtPercentage = ciqDmtSum.subtract(dmtSum).divide(dmtSum, 3, BigDecimal.ROUND_HALF_UP)
+				.multiply(new BigDecimal("100"));
 
 		wmtValueLabel.setValue(FormatUtil.formatBigDecimalForNumber(wmtSum));
 		dmtValueLabel.setValue(FormatUtil.formatBigDecimalForNumber(dmtSum));

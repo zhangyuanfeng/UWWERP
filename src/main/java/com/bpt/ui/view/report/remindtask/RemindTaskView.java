@@ -1,9 +1,9 @@
 package com.bpt.ui.view.report.remindtask;
 
-import java.sql.Date;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Map.Entry;
 
 import javax.annotation.PostConstruct;
 
@@ -60,6 +60,8 @@ public class RemindTaskView extends CustomComponent implements BaseView {
 	private TableExport tableExport;
 
 	private Map<String, Object> tabsMap = new LinkedHashMap<String, Object>();
+	private Map<String, String> headerEndatas = new LinkedHashMap<String, String>();
+	
 	private List<Map<String, Object>> datas = null;
 
 	@PostConstruct
@@ -96,6 +98,10 @@ public class RemindTaskView extends CustomComponent implements BaseView {
 		container = new ErpIndexedContainer(tabsMap);
 		filterTable.setContainerDataSource(container);
 
+		for(Entry<String, String> entry:  headerEndatas.entrySet()){
+			filterTable.setColumnHeader(entry.getKey(), entry.getValue());
+		}
+		
 		return filterTable;
 	}
 
@@ -158,10 +164,26 @@ public class RemindTaskView extends CustomComponent implements BaseView {
 	private void processingData() {
 		// 获取所需数据
 		tabsMap.put("contractRef", String.class.getName());
-		tabsMap.put("lcStatus", String.class.getName());
-		tabsMap.put("lcDueDate", Date.class.getName());
+		tabsMap.put("resourceRef", String.class.getName());
+		tabsMap.put("exportContractRef", String.class.getName());
+		tabsMap.put("blDate", String.class.getName());
+		tabsMap.put("vesselName", String.class.getName());
+		tabsMap.put("norDate", String.class.getName());		
+		tabsMap.put("ciqDueDate", String.class.getName());
 		tabsMap.put("ciqStatus", String.class.getName());
-		tabsMap.put("ciqDueDate", Date.class.getName());
+		tabsMap.put("ciqReceivedDate", String.class.getName());
+		tabsMap.put("finalInvoiceStatus", String.class.getName());
+		
+		headerEndatas.put("contractRef", "Contract No");
+		headerEndatas.put("resourceRef", "Ref No");
+		headerEndatas.put("exportContractRef", "Export Contract No");
+		headerEndatas.put("blDate", "BL Date");
+		headerEndatas.put("vesselName", "Vessel");
+		headerEndatas.put("norDate", "Nor Date");
+		headerEndatas.put("ciqDueDate", "CIQ Due Date");
+		headerEndatas.put("ciqStatus", "CIQ Status");
+		headerEndatas.put("ciqReceivedDate", "CIQ Received Date");
+		headerEndatas.put("finalInvoiceStatus", "Final Invoice Status");
 	}
 
 	@Override

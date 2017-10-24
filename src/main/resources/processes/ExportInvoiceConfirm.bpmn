@@ -9,7 +9,7 @@
         <activiti:formProperty id="contractOperator" name="contractOperator" type="string" required="true"></activiti:formProperty>
       </extensionElements>
     </startEvent>
-    <userTask id="Approve" name="Contract Operator Approve" activiti:async="true" activiti:candidateUsers="${contractOperator}">
+    <userTask id="Approve" name="Contract Operator Approve" activiti:candidateUsers="${contractOperator}">
       <extensionElements>
         <activiti:formProperty id="ApproveAction" name="ApproveAction" type="string" required="true"></activiti:formProperty>
         <activiti:formProperty id="ApproveCmnt" name="ApproveCmnt" type="string" required="true"></activiti:formProperty>

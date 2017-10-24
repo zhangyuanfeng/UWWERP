@@ -123,7 +123,8 @@ public class PendingApproveView extends CustomComponent implements BaseView, LCF
 	private LoiDetailService loiDetailService;
 	@Autowired
 	private LongTermContractService longTermContractService;
-	@Autowired	private LoiService loiService;
+	@Autowired
+	private LoiService loiService;
 	private BeanItemContainer<TaskRespond> container;
 
 	// private Table table;
@@ -173,14 +174,15 @@ public class PendingApproveView extends CustomComponent implements BaseView, LCF
 		mainLayout.setSpacing(true);
 
 		// mainLayout.addComponent(new Label("MainPage"));
-		
-		//HorizontalLayout actionLayout = new HorizontalLayout();
-		//mainLayout.addComponent(actionLayout);
-		//mainLayout.addComponent(new Label(StringConstants.Pending_Action_List));
+
+		// HorizontalLayout actionLayout = new HorizontalLayout();
+		// mainLayout.addComponent(actionLayout);
+		// mainLayout.addComponent(new
+		// Label(StringConstants.Pending_Action_List));
 		Button refreshBtn = new Button(StringConstants.Refresh);
 		refreshBtn.setIcon(FontAwesome.REFRESH);
 		refreshBtn.addStyleName("erp-btn erp-primary erp-pull-right");
-		refreshBtn.addClickListener(e->{
+		refreshBtn.addClickListener(e -> {
 			refreshPendingList();
 		});
 		mainLayout.addComponent(refreshBtn);
@@ -705,7 +707,7 @@ public class PendingApproveView extends CustomComponent implements BaseView, LCF
 					refNo = tmp.getLtContractRef();
 				}
 			}
-			
+
 			taskRespond.setTaskRef(refNo);
 			// 资源编号
 			taskRespond.setResourceRef(resourceRefNo);
