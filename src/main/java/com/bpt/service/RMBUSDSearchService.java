@@ -1,6 +1,7 @@
 package com.bpt.service;
 
 import java.text.SimpleDateFormat;
+import java.util.Calendar;
 import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -29,13 +30,19 @@ public class RMBUSDSearchService {
 
 		// 添加搜索条件
 		if (rmbUSDRequest != null) {
-			SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM");
+			SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
 
 			if (rmbUSDRequest.getDateStart() != null)
-				sql += "and tmp.date >= UNIX_TIMESTAMP("+ sdf.format(rmbUSDRequest.getDateStart()) +") ";
+				sql += "and tmp.date >= '"+ sdf.format(rmbUSDRequest.getDateStart()) +" 00:00:00' ";
 
-			if (rmbUSDRequest.getDateEnd() != null)
-				sql += "and tmp.date <= UNIX_TIMESTAMP("+ sdf.format(rmbUSDRequest.getDateEnd()) +") ";
+			if (rmbUSDRequest.getDateEnd() != null) {
+				Calendar calendar = Calendar.getInstance();
+				calendar.setTime(rmbUSDRequest.getDateEnd());
+				calendar.add(Calendar.MONTH, 1);
+				calendar.set(Calendar.DAY_OF_MONTH, 1);
+				
+				sql += "and tmp.date < '"+ sdf.format(calendar.getTime()) +" 00:00:00' ";
+			}
 		}
 		
 		sql += "order by tmp.date asc ";
