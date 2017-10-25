@@ -11,10 +11,12 @@ import org.springframework.context.ApplicationContext;
 import com.bpt.entity.Item;
 import com.bpt.entity.MarketElement;
 import com.bpt.entity.PriceIndex;
+import com.bpt.entity.TSISwap;
 import com.bpt.service.MarketElementService;
 import com.bpt.service.PriceIndexService;
 import com.bpt.ui.view.BaseView;
 import com.bpt.ui.view.excel.ExcelView;
+import com.bpt.ui.view.excel.tsiSwap.TsiSwapEditView;
 import com.bpt.ui.view.physical.Contract.Payment.AddContractPaymentWindow;
 import com.bpt.util.NotificationUtil;
 import com.bpt.util.NumberUtils;
@@ -28,6 +30,7 @@ import com.vaadin.spring.annotation.UIScope;
 import com.vaadin.v7.ui.AbstractSelect.ItemCaptionMode;
 import com.vaadin.ui.Alignment;
 import com.vaadin.ui.Button;
+import com.vaadin.ui.CssLayout;
 import com.vaadin.v7.ui.ComboBox;
 import com.vaadin.ui.CustomComponent;
 import com.vaadin.ui.UI;
@@ -57,6 +60,8 @@ public class MarketElementManageView extends CustomComponent implements BaseView
 	private Label averageValue ;
 	private BeanItemContainer<PriceIndex> priceIndexContainer;
 	
+	private Button addMarketElement;
+	
 	@Autowired
 	private MarketElementService marketElementService;
 	@Autowired
@@ -79,60 +84,8 @@ public class MarketElementManageView extends CustomComponent implements BaseView
 		setCompositionRoot(mainLayout);
 
 		// 工具条布局
-		HorizontalLayout barlayout = new HorizontalLayout();
+		CssLayout barlayout = buildBarlayout();
 		mainLayout.addComponent(barlayout);
-
-		// 按照price_index表搜索
-		elementLabel = new Label("Element:");
-		elementLabel.setStyleName("erp-form-label ");
-		barlayout.addComponent(elementLabel);
-		
-        Item it = new Item();
-        it.setId(ItemConstants.ITEM_Market_Index);
-		List<PriceIndex> priceIndexList = priceComponentService.findByComponentType(it);
-		priceIndexContainer = new BeanItemContainer<PriceIndex>(PriceIndex.class);
-		priceIndexContainer.addAll(priceIndexList);
-		priceIndexValue = new ComboBox();
-		priceIndexValue.setRequired(true);
-		priceIndexValue.addStyleName("erp-form-control");
-		priceIndexValue.setImmediate(true);
-		priceIndexValue.setContainerDataSource(priceIndexContainer);
-		priceIndexValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
-		priceIndexValue.setItemCaptionPropertyId("componentCode");
-		barlayout.addComponent(priceIndexValue);
-	
-		
-
-		// 按照起止时间段搜索
-		dateLabel = new Label("Date:");
-		dateLabel.setStyleName("erp-form-label");
-		barlayout.addComponent(dateLabel);
-		Label startDate = new Label("Start Date:");
-		startDate.addStyleName("erp-form-label");
-		startDateValue = new DateField();
-		startDateValue.setRequired(true);
-		startDateValue.addStyleName("erp-form-control");
-		startDateValue.setDateFormat("yyyy-MM-dd");
-		barlayout.addComponent(startDateValue);
-		
-		toLabel = new Label("--");
-		toLabel.setStyleName("erp-form-label ");
-		barlayout.addComponent(toLabel);
-
-		Label endDate = new Label("End Date:");
-		endDate.addStyleName("erp-form-label");
-		endDateValue = new DateField();
-		endDateValue.setRequired(true);
-		endDateValue.addStyleName("erp-form-control");
-		endDateValue.setDateFormat("yyyy-MM-dd");
-		barlayout.addComponent(endDateValue);
-		
-		//Search
-		searchBtn = new Button("Search");
-		searchBtn.setWidth("120px");
-		searchBtn.addStyleName("erp-form-control");
-		barlayout.addComponent(searchBtn);
-		
 		
 		// 表格数据布局
 		VerticalLayout contentLayout = new VerticalLayout();
@@ -154,7 +107,71 @@ public class MarketElementManageView extends CustomComponent implements BaseView
 
 		setSizeFull();
 		setCompositionRoot(mainLayout);
+	}
+	
+	private CssLayout buildBarlayout() {
+		CssLayout barlayout = new CssLayout();
+		barlayout.setWidth("100%");
+		
+		HorizontalLayout layout = new HorizontalLayout();
+		barlayout.addComponent(layout);
+		barlayout.setStyleName("erp-primary erp-pull-left");
+		
+		// 按照price_index表搜索
+		elementLabel = new Label("Element:");
+		elementLabel.setStyleName("erp-form-label ");
+		layout.addComponent(elementLabel);
+		
+        Item it = new Item();
+        it.setId(ItemConstants.ITEM_Market_Index);
+		List<PriceIndex> priceIndexList = priceComponentService.findByComponentType(it);
+		priceIndexContainer = new BeanItemContainer<PriceIndex>(PriceIndex.class);
+		priceIndexContainer.addAll(priceIndexList);
+		priceIndexValue = new ComboBox();
+		priceIndexValue.setRequired(true);
+		priceIndexValue.addStyleName("erp-form-control");
+		priceIndexValue.setImmediate(true);
+		priceIndexValue.setContainerDataSource(priceIndexContainer);
+		priceIndexValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
+		priceIndexValue.setItemCaptionPropertyId("componentCode");
+		layout.addComponent(priceIndexValue);
 
+		// 按照起止时间段搜索
+		dateLabel = new Label("Date:");
+		dateLabel.setStyleName("erp-form-label");
+		layout.addComponent(dateLabel);
+		Label startDate = new Label("Start Date:");
+		startDate.addStyleName("erp-form-label");
+		startDateValue = new DateField();
+		startDateValue.setRequired(true);
+		startDateValue.addStyleName("erp-form-control");
+		startDateValue.setDateFormat("yyyy-MM-dd");
+		layout.addComponent(startDateValue);
+		
+		toLabel = new Label("--");
+		toLabel.setStyleName("erp-form-label ");
+		layout.addComponent(toLabel);
+
+		Label endDate = new Label("End Date:");
+		endDate.addStyleName("erp-form-label");
+		endDateValue = new DateField();
+		endDateValue.setRequired(true);
+		endDateValue.addStyleName("erp-form-control");
+		endDateValue.setDateFormat("yyyy-MM-dd");
+		layout.addComponent(endDateValue);
+		
+		//Search
+		searchBtn = new Button("Search");
+		searchBtn.setWidth("120px");
+		searchBtn.addStyleName("erp-form-control");
+		layout.addComponent(searchBtn);
+		
+		addMarketElement = new Button("Add Market Element");
+		addMarketElement.setIcon(FontAwesome.PLUS);
+		addMarketElement.addStyleName("erp-btn erp-primary erp-pull-right");
+		barlayout.addComponent(addMarketElement);
+		
+		return barlayout;
 	}
 	
 	private HorizontalLayout buildArevageValue(){
@@ -195,6 +212,13 @@ public class MarketElementManageView extends CustomComponent implements BaseView
 			value = marketElementService.findByElementAndPeriod(priceIndex,startDateValue.getValue(),endDateValue.getValue());
 			updateValue(value);
 
+		});
+		
+		addMarketElement.addClickListener(e -> {
+			MarketElementEditView editView = new MarketElementEditView(context);
+			editView.initData(new MarketElement());
+			editView.setWidth("400px");
+			UI.getCurrent().addWindow(editView);
 		});
 	}
 	
