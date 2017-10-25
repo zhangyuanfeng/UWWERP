@@ -35,6 +35,7 @@ public class TsiSwapEditView extends Window {
 	private DateField dateValue;
 	private BigDecimalField valueValue;
 	
+	private Button save;
 	private ConfirmButton submit;
 	private Button cancel;
 	
@@ -83,6 +84,10 @@ public class TsiSwapEditView extends Window {
 		operationLayout.addStyleName("erp-pb-20");
 		mainLayout.setComponentAlignment(operationLayout, Alignment.MIDDLE_CENTER);
 		
+		save = new Button(StringConstants.SUBMIT);
+		operationLayout.addComponent(save);
+		save.addStyleName("erp-btn erp-secondary erp-mr-5");
+		
 		submit = new ConfirmButton(StringConstants.SUBMIT, StringConstants.CONFIRM_INFO);
 		operationLayout.addComponent(submit);
 		submit.addStyleName("erp-btn erp-secondary erp-mr-5");
@@ -96,6 +101,36 @@ public class TsiSwapEditView extends Window {
 	}
 
 	private void initEvent() {
+		save.addClickListener(e -> {
+			save.setEnabled(false);
+			
+			if (dateValue.getValue() == null) {
+				NotificationUtil.error("Date can not be null.");
+				save.setEnabled(true);
+				return;
+			}
+			
+			if (valueValue.getValue() == null) {
+				NotificationUtil.error("Value can not be null.");
+				save.setEnabled(true);
+				return;
+			}
+			
+			if (valueValue.getBigDecimalValue().compareTo(new BigDecimal(0)) == 0) {
+				NotificationUtil.error("Value is not equal to 0.");
+				save.setEnabled(true);
+				return;
+			}
+			
+			tsiSwap.setDate(dateValue.getValue());
+			
+			tsiSwap.setValue(valueValue.getBigDecimalValue());
+			
+			tsiSwapService.save(tsiSwap);
+			
+			commitAfter();
+		});
+		
 		submit.addClickListener(e -> {
 			submit.setEnabled(false);
 			
@@ -115,10 +150,6 @@ public class TsiSwapEditView extends Window {
 				NotificationUtil.error("Value is not equal to 0.");
 				submit.setEnabled(true);
 				return;
-			}
-			
-			if (tsiSwap.getId() == null) {
-				tsiSwap.setDate(dateValue.getValue());
 			}
 			
 			tsiSwap.setValue(valueValue.getBigDecimalValue());
@@ -146,6 +177,9 @@ public class TsiSwapEditView extends Window {
 		
 		if (tsiSwap.getValue() != null)
 			valueValue.setValue(NumberUtils.toString(tsiSwap.getValue(),false));
+		
+		save.setVisible(tsiSwap.getId() == null);
+		submit.setVisible(tsiSwap.getId() != null);
 	}
 	
 	private void commitAfter() {

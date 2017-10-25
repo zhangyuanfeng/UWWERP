@@ -46,6 +46,7 @@ public class MarketElementEditView extends Window {
 	private TextArea elementValue;
 	private BigDecimalField valueValue;
 	
+	private Button save;
 	private ConfirmButton submit;
 	private Button cancel;
 	
@@ -119,6 +120,10 @@ public class MarketElementEditView extends Window {
 		operationLayout.addStyleName("erp-pb-20");
 		mainLayout.setComponentAlignment(operationLayout, Alignment.MIDDLE_CENTER);
 		
+		save = new Button(StringConstants.SUBMIT);
+		operationLayout.addComponent(save);
+		save.addStyleName("erp-btn erp-secondary erp-mr-5");
+		
 		submit = new ConfirmButton(StringConstants.SUBMIT, StringConstants.CONFIRM_INFO);
 		operationLayout.addComponent(submit);
 		submit.addStyleName("erp-btn erp-secondary erp-mr-5");
@@ -138,6 +143,44 @@ public class MarketElementEditView extends Window {
 				
 				elementValue.setValue(priceIndex.getComponentName());
 			}
+		});
+		
+		save.addClickListener(e -> {
+			save.setEnabled(false);
+			
+			if (dateValue.getValue() == null) {
+				NotificationUtil.error("Date can not be null.");
+				save.setEnabled(true);
+				return;
+			}
+			
+			if (elementValue.getValue() == null) {
+				NotificationUtil.error("Element can not be null.");
+				save.setEnabled(true);
+				return;
+			}
+			
+			if (valueValue.getValue() == null) {
+				NotificationUtil.error("Value can not be null.");
+				save.setEnabled(true);
+				return;
+			}
+			
+			if (valueValue.getBigDecimalValue().compareTo(new BigDecimal(0)) == 0) {
+				NotificationUtil.error("Value is not equal to 0.");
+				save.setEnabled(true);
+				return;
+			}
+			
+			marketElement.setDate(dateValue.getValue());
+			marketElement.setElement((PriceIndex) priceIndexValue.getValue());
+			
+			marketElement.setValue(valueValue.getBigDecimalValue());
+			
+			marketElementService.save(marketElement);
+			
+			commitAfter();
+		
 		});
 		
 		submit.addClickListener(e -> {
@@ -165,11 +208,6 @@ public class MarketElementEditView extends Window {
 				NotificationUtil.error("Value is not equal to 0.");
 				submit.setEnabled(true);
 				return;
-			}
-			
-			if (marketElement.getId() == null) {
-				marketElement.setDate(dateValue.getValue());
-				marketElement.setElement((PriceIndex) priceIndexValue.getValue());
 			}
 			
 			marketElement.setValue(valueValue.getBigDecimalValue());
@@ -207,6 +245,9 @@ public class MarketElementEditView extends Window {
 		
 		if (marketElement.getValue() != null)
 			valueValue.setValue(NumberUtils.toString(marketElement.getValue(),marketElement.getElement().getPrecision(),false));
+	
+		save.setVisible(marketElement.getId() == null);
+		submit.setVisible(marketElement.getId() != null);
 	}
 	
 	private void commitAfter() {
