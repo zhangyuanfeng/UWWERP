@@ -102,6 +102,9 @@ public class ContractShipmentEventHistory implements BaseEntityHistory {
 	@Column(name = "operation_type")
 	private Integer operationType;
 
+	@Column(name = "dhl")
+	private String dhl;
+
 	public ContractShipmentEventHistory() {
 	}
 
@@ -313,6 +316,14 @@ public class ContractShipmentEventHistory implements BaseEntityHistory {
 		this.operationType = operationType;
 	}
 
+	public String getDhl() {
+		return dhl;
+	}
+
+	public void setDhl(String dhl) {
+		this.dhl = dhl;
+	}
+
 	@Override
 	public void paste(Object obj) {
 		ContractShipmentEvent contractShipmentEvent = (ContractShipmentEvent) obj;
@@ -385,6 +396,8 @@ public class ContractShipmentEventHistory implements BaseEntityHistory {
 		} else {
 			this.vesselId = null;
 		}
+
+		this.dhl = contractShipmentEvent.getDhl();
 	}
 
 }

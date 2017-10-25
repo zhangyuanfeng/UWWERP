@@ -13,8 +13,6 @@ import com.bpt.entity.Contract;
 import com.bpt.entity.ContractShipmentEvent;
 import com.bpt.entity.Contractresource;
 import com.bpt.entity.Item;
-import com.bpt.service.CommodityTypicalValueService;
-import com.bpt.service.ContractEventFileService;
 import com.bpt.service.ContractShipmentEventService;
 import com.bpt.service.ContractresourceService;
 import com.bpt.service.ItemService;
@@ -132,6 +130,7 @@ public class ContractDetailEventView extends CustomComponent implements Contract
 		table.setColumnHeader("Vessel", StringConstants.Vessel);
 		table.setColumnHeader("VesselMovement", StringConstants.Vessel_Movement);
 		table.setColumnHeader("Resource", StringConstants.RESOURCE_REF);
+		table.setColumnHeader("dhl", StringConstants.DHL);
 		table.setColumnHeader("CreateBy", StringConstants.OPERATION_USER);
 		table.setColumnHeader("Action", StringConstants.ACTION);
 
@@ -276,9 +275,6 @@ public class ContractDetailEventView extends CustomComponent implements Contract
 			}
 		});
 
-		table.setVisibleColumns("eventType", "eventName", "eventTime", "locationName", "Vessel", "VesselMovement",
-				"Resource", "CreateBy", "Action");
-
 		table.setWidth("100%");
 		panel.addBodyContent(table);
 
@@ -293,7 +289,7 @@ public class ContractDetailEventView extends CustomComponent implements Contract
 			SendEmailWindow window = context.getBean(SendEmailWindow.class, email);
 			UI.getCurrent().addWindow(window);
 			window.setAddress(ItemEnum.getInstance().EMAIL_RECEIVER_INSURANCE_RECEIVER.getItem().getDescription());
-			});
+		});
 		return btn;
 	}
 
@@ -413,6 +409,14 @@ public class ContractDetailEventView extends CustomComponent implements Contract
 		this.contract = contract;
 		panel.setHeader("Contract Reference: " + contract.getContractId());
 		logger.debug("init" + container.size());
+
+		if (contract.getRoleId().equals(ItemEnum.getInstance().CONTRACT_ROLE_SELLER.getItem())) {
+			table.setVisibleColumns("eventType", "eventName", "eventTime", "locationName", "Vessel", "VesselMovement",
+					"Resource", "dhl", "CreateBy", "Action");
+		} else {
+			table.setVisibleColumns("eventType", "eventName", "eventTime", "locationName", "Vessel", "VesselMovement",
+					"Resource", "CreateBy", "Action");
+		}
 
 		// 更新Event列表
 		updateTable();

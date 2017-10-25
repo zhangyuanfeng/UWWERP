@@ -107,7 +107,6 @@ public class AddContractEventWindow extends Window {
 	private TextField eventNameValue;
 	private GridLayout dateLayout;
 	private DateField eventDateValue;
-	private Label blankLabel;
 	private GridLayout resourceLayout;
 	private ComboBox resourceValue;
 	private BeanItemContainer<Contractresource> resourceValueContainer;
@@ -153,6 +152,8 @@ public class AddContractEventWindow extends Window {
 	private List<ContractShipmentEvent> contractShipmentEvents = new ArrayList<>();
 
 	private final Logger logger = LoggerFactory.getLogger(AddContractEventWindow.class);
+	private GridLayout dhlLayout;
+	private TextField dhlField;
 
 	public AddContractEventWindow(@Autowired ApplicationContext context) {
 		super();
@@ -260,27 +261,34 @@ public class AddContractEventWindow extends Window {
 		eventLayout.addComponent(EventName, 0, 1);
 		eventLayout.addComponent(eventNameValue, 1, 1);
 
-		dateLayout = new GridLayout(2, 2);
-		leftlayout.addComponent(dateLayout);
-
+		dateLayout = new GridLayout(2, 1);
 		dateLayout.setSpacing(true);
 		dateLayout.setWidth("400px");
+		leftlayout.addComponent(dateLayout);
 
 		dateLayout.addComponent(eventDateLabel, 0, 0);
 		dateLayout.addComponent(eventDateValue, 1, 0);
-		blankLabel = new Label();
-		blankLabel.setVisible(false);
-		dateLayout.addComponent(blankLabel, 0, 1, 1, 1);
 
-		resourceLayout = new GridLayout(2, 2);
-		leftlayout.addComponent(resourceLayout);
-
+		resourceLayout = new GridLayout(2, 1);
 		resourceLayout.setSpacing(true);
 		resourceLayout.setWidth("400px");
+		leftlayout.addComponent(resourceLayout);
 
 		resourceLayout.addComponent(resourceLabel, 0, 0);
 		resourceLayout.addComponent(resourceValue, 1, 0);
-		resourceLayout.addComponent(new Label(), 0, 1, 1, 1);
+
+		dhlLayout = new GridLayout(2, 1);
+		dhlLayout.setSpacing(true);
+		dhlLayout.setWidth("400px");
+		dhlLayout.setVisible(false);
+		leftlayout.addComponent(dhlLayout);
+
+		Label dhlLabel = new Label(StringConstants.DHL);
+		dhlLayout.addComponent(dhlLabel);
+
+		dhlField = new TextField();
+		dhlField.setRequired(true);
+		dhlLayout.addComponent(dhlField);
 
 		return leftlayout;
 	}
@@ -498,6 +506,7 @@ public class AddContractEventWindow extends Window {
 
 	private void initEvent() {
 		eventTypeValue.addValueChangeListener(e -> {
+
 			// 当选择值之后，如果Event Name为空，将Event Name的值设置为Event Type的名称
 			if (eventTypeValue.getValue() != null) {
 				Item eventType = (Item) eventTypeValue.getValue();
@@ -508,15 +517,17 @@ public class AddContractEventWindow extends Window {
 				}
 
 				dateLayout.setVisible(true);
-				blankLabel.setVisible(false);
 				resourceLayout.setVisible(true);
 
 				cardLayout.setVisible(false);
 				cardLayout.removeAllComponents();
 
+				dhlLayout.setVisible(false);
+				dhlField.setValue("");
+				submit.setCaption("Submit");
+
 				if (eventType.getId().intValue() == ItemEnum.getInstance().CONTRACT_EVENT_INTERNAL_TRANSFER.getId()
 						&& transferCard != null) {
-					blankLabel.setVisible(true);
 					resourceLayout.setVisible(false);
 
 					cardLayout.setVisible(true);
@@ -536,6 +547,8 @@ public class AddContractEventWindow extends Window {
 					dateLayout.setVisible(false);
 					cardLayout.setVisible(true);
 					cardLayout.addComponent(dischargePortNorCard);
+				} else if (eventType.getId().intValue() == ItemEnum.getInstance().CONTRACT_EVENT_OBL_RETURN.getId()) {
+					dhlLayout.setVisible(true);
 				}
 
 				if (eventType.getId().intValue() == ItemConstants.ITEM_DISPORT_DECLARATION) {
@@ -615,6 +628,20 @@ public class AddContractEventWindow extends Window {
 			// event类型
 			Item eventType = (Item) eventTypeValue.getValue();
 
+			if (eventType.getId() == ItemEnum.getInstance().CONTRACT_EVENT_OBL_RETURN.getId()) {
+				if (dhlField.getValue() == null || dhlField.getValue().equals("")) {
+					NotificationUtil.error("The OBL Return Event need the DHL!");
+					submit.setEnabled(true);
+					return;
+				}
+
+				if (contractEventFileList.size() == 0) {
+					NotificationUtil.error("The OBL Return Event need a attachment!");
+					submit.setEnabled(true);
+					return;
+				}
+			}
+
 			// 如果为空，表示新增
 			if (contractShipmentEvent == null) {
 
@@ -641,7 +668,7 @@ public class AddContractEventWindow extends Window {
 					contractShipmentEvent.setEventTime(eventDateValue.getValue());
 					contractShipmentEvent.setCreateBy(getCurrentUser());
 					contractShipmentEvent.setEventName(eventNameValue.getValue());
-
+					contractShipmentEvent.setDhl(dhlField.getValue());
 					ContractConfirmedTransfer contractConfirmedTransfer = transferCard.getContractConfirmedTransfer();
 
 					contractShipmentEvent = contractShipmentEventService.saveForTransfer(contractShipmentEvent,
@@ -778,6 +805,7 @@ public class AddContractEventWindow extends Window {
 							contractShipmentEvent.setContractresource(contractresource);
 						}
 
+						contractShipmentEvent.setDhl(dhlField.getValue());
 						contractShipmentEvent.setEventId((Item) eventTypeValue.getValue());
 						contractShipmentEvent.setEventTime(eventDateValue.getValue());
 						contractShipmentEvent.setCreateBy(getCurrentUser());
@@ -828,6 +856,7 @@ public class AddContractEventWindow extends Window {
 							contractShipmentEvent.setEventTime(eventDateValue.getValue());
 							contractShipmentEvent.setCreateBy(getCurrentUser());
 							contractShipmentEvent.setEventName(eventNameValue.getValue());
+							contractShipmentEvent.setDhl(dhlField.getValue());
 							contractShipmentEvent.setUnloadingPort(dd.getPort());
 							contractShipmentEvent = contractShipmentEventService.save(contractShipmentEvent,
 									contractEventFileList);
@@ -879,7 +908,7 @@ public class AddContractEventWindow extends Window {
 						}
 					}
 				}
-
+				contractShipmentEvent.setDhl(dhlField.getValue());
 				contractShipmentEvent.setEventId((Item) eventTypeValue.getValue());
 				contractShipmentEvent.setEventTime(eventDateValue.getValue());
 				if (eventNameValue.getValue() != null && !eventNameValue.getValue().equals(""))
@@ -976,6 +1005,8 @@ public class AddContractEventWindow extends Window {
 
 				Item it = itemService.findById(ItemConstants.ITEM_BL_TRANSFER);
 				eventTypeContainer.removeItem(it);
+
+				eventTypeContainer.removeItem(ItemEnum.getInstance().CONTRACT_EVENT_OBL_RETURN.getItem());
 			}
 
 			if (contract.getStatusId() == null && !statusSet.contains(contract.getStatusId().getId())) {
@@ -1009,6 +1040,8 @@ public class AddContractEventWindow extends Window {
 		eventNameValue.setValue(StringUtils.ObjectToString(contractShipmentEvent.getEventName()));
 		eventDateValue.setValue(contractShipmentEvent.getEventTime());
 		resourceValue.setValue(contractShipmentEvent.getContractresource());
+		if(contractShipmentEvent.getDhl()!=null)
+			dhlField.setValue(contractShipmentEvent.getDhl());
 
 		// Init already exists attachment
 		if (contractShipmentEvent.getContractEventFileList() != null) {
