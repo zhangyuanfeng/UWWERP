@@ -129,6 +129,7 @@ public class ItemEnum {
 	public Content CONTRACT_EVENT_DISPORT_DECLARATION = new Content("Disport Declaration", "Contract Event");
 	public Content CONTRACT_EVENT_LOAD_QUANTITY = new Content("Loading Quantity", "Contract Event");
 	public Content CONTRACT_EVENT_ACTUAL_RESULTS = new Content("Actual Results", "Contract Event");
+	public Content CONTRACT_EVENT_OBL_RETURN = new Content("OBL Return", "Contract Event");
 
 	// Cost Status
 	public Content COST_STATUS_DRAFT = new Content("Draft", "Cost Status");
