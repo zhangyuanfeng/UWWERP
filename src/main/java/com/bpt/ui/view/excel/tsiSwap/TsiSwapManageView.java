@@ -7,22 +7,29 @@ import java.util.List;
 import javax.annotation.PostConstruct;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.ApplicationContext;
 
+import com.bpt.entity.MarketElement;
+import com.bpt.entity.TSISwap;
+import com.bpt.service.TSISwapService;
 import com.bpt.service.TsiSwapSearchService;
 import com.bpt.ui.view.BaseView;
 import com.bpt.ui.view.excel.ExcelView;
+import com.bpt.ui.view.excel.market.MarketElementEditView;
 import com.bpt.ui.view.excel.tsiSwap.search.TsiSwapRequest;
 import com.bpt.ui.view.excel.tsiSwap.search.TsiSwapResponse;
-import com.bpt.util.NumberUtils;
-import com.vaadin.v7.data.util.BeanItemContainer;
+import com.constant.StringConstants;
 import com.vaadin.navigator.ViewChangeListener.ViewChangeEvent;
 import com.vaadin.server.FontAwesome;
-import com.vaadin.v7.shared.ui.datefield.Resolution;
 import com.vaadin.spring.annotation.SpringView;
 import com.vaadin.spring.annotation.UIScope;
 import com.vaadin.ui.Alignment;
 import com.vaadin.ui.Button;
+import com.vaadin.ui.CssLayout;
 import com.vaadin.ui.CustomComponent;
+import com.vaadin.ui.UI;
+import com.vaadin.v7.data.util.BeanItemContainer;
+import com.vaadin.v7.shared.ui.datefield.Resolution;
 import com.vaadin.v7.ui.DateField;
 import com.vaadin.v7.ui.HorizontalLayout;
 import com.vaadin.v7.ui.Label;
@@ -44,10 +51,17 @@ public class TsiSwapManageView extends CustomComponent implements BaseView {
 	private DateField endDateValue;
 	private Label dateLabel;
 	private Label toLabel;
-	private Label averageValue ;
+	private Label averageValue;
+	
+	private Button addTsiSwap;
 	
 	@Autowired
 	private TsiSwapSearchService tsiSwapSearchService;
+	@Autowired
+	private TSISwapService tsiSwapService;
+	
+	@Autowired
+	private ApplicationContext context;
 	
 	@PostConstruct
 	private void init() {
@@ -64,37 +78,9 @@ public class TsiSwapManageView extends CustomComponent implements BaseView {
 		setCompositionRoot(mainLayout);
 
 		// 工具条布局
-		HorizontalLayout barlayout = new HorizontalLayout();
+		CssLayout barlayout = buildBarlayout();
 		mainLayout.addComponent(barlayout);
 
-		// 按照起止时间段搜索
-		dateLabel = new Label("Date:");
-		dateLabel.setStyleName("erp-form-label");
-		barlayout.addComponent(dateLabel);
-		startDateValue = new DateField();
-		startDateValue.setResolution(Resolution.MONTH);
-		startDateValue.addStyleName("erp-form-control");
-		startDateValue.setWidth("120px");
-		startDateValue.setDateFormat("yyyy-MM");
-		barlayout.addComponent(startDateValue);
-		
-		toLabel = new Label("--");
-		toLabel.setStyleName("erp-form-label ");
-		barlayout.addComponent(toLabel);
-
-		endDateValue = new DateField();
-		endDateValue.setResolution(Resolution.MONTH);
-		endDateValue.addStyleName("erp-form-control");
-		endDateValue.setWidth("120px");
-		endDateValue.setDateFormat("yyyy-MM");
-		barlayout.addComponent(endDateValue);
-		
-		//Search
-		searchBtn = new Button("Search");
-		searchBtn.setWidth("120px");
-		searchBtn.addStyleName("erp-form-control");
-		barlayout.addComponent(searchBtn);
-		
 		// 表格数据布局
 		VerticalLayout contentLayout = new VerticalLayout();
 		contentLayout.setSpacing(true);
@@ -117,6 +103,50 @@ public class TsiSwapManageView extends CustomComponent implements BaseView {
 
 		setSizeFull();
 		setCompositionRoot(mainLayout);
+	}
+	
+	private CssLayout buildBarlayout() {
+		CssLayout barlayout = new CssLayout();
+		barlayout.setWidth("100%");
+		
+		HorizontalLayout layout = new HorizontalLayout();
+		barlayout.addComponent(layout);
+		barlayout.setStyleName("erp-primary erp-pull-left");
+		
+		// 按照起止时间段搜索
+		dateLabel = new Label("Date:");
+		dateLabel.setStyleName("erp-form-label");
+		layout.addComponent(dateLabel);
+		startDateValue = new DateField();
+		startDateValue.setResolution(Resolution.MONTH);
+		startDateValue.addStyleName("erp-form-control");
+		startDateValue.setWidth("120px");
+		startDateValue.setDateFormat("yyyy-MM");
+		layout.addComponent(startDateValue);
+		
+		toLabel = new Label("--");
+		toLabel.setStyleName("erp-form-label");
+		layout.addComponent(toLabel);
+
+		endDateValue = new DateField();
+		endDateValue.setResolution(Resolution.MONTH);
+		endDateValue.addStyleName("erp-form-control");
+		endDateValue.setWidth("120px");
+		endDateValue.setDateFormat("yyyy-MM");
+		layout.addComponent(endDateValue);
+		
+		//Search
+		searchBtn = new Button("Search");
+		searchBtn.setWidth("120px");
+		searchBtn.addStyleName("erp-form-control");
+		layout.addComponent(searchBtn);
+		
+		addTsiSwap = new Button("Add TSI Swap");
+		addTsiSwap.setIcon(FontAwesome.PLUS);
+		addTsiSwap.addStyleName("erp-btn erp-primary erp-pull-right");
+		barlayout.addComponent(addTsiSwap);
+		
+		return barlayout;
 	}
 	
 	private HorizontalLayout buildArevageValue(){
@@ -148,9 +178,16 @@ public class TsiSwapManageView extends CustomComponent implements BaseView {
 			//结果元素平均值
 			updateValue(tsiSwapSearchService.avgTsiSwapBySql(request));
 		});
+		
+		addTsiSwap.addClickListener(e -> {
+			TsiSwapEditView editView = new TsiSwapEditView(context);
+			editView.initData(new TSISwap());
+			editView.setWidth("400px");
+			UI.getCurrent().addWindow(editView);
+		});
 	}
 	
-	private void updateTsiSwap(List<TsiSwapResponse> tsiSwapList){
+	public void updateTsiSwap(List<TsiSwapResponse> tsiSwapList){
 		container.removeAllItems();
 		container.addAll(tsiSwapList);
 	}
@@ -178,6 +215,7 @@ public class TsiSwapManageView extends CustomComponent implements BaseView {
 		table.setColumnHeader("tsiSwapId", "ID");
 		table.setColumnHeader("tsiSwapDate", "Date");
 		table.setColumnHeader("tsiSwapValue", "Value");
+		table.setColumnHeader("action", "Action");
 
 		SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
 		table.addGeneratedColumn("tsiSwapDate", new ColumnGenerator() {
@@ -201,8 +239,32 @@ public class TsiSwapManageView extends CustomComponent implements BaseView {
 					return new Label();
 			}
 		});
+		
+		table.addGeneratedColumn("action", new ColumnGenerator() {
+			@Override
+			public Object generateCell(final Table source, final Object itemId, Object columnId) {
+				TsiSwapResponse elementData = (TsiSwapResponse) itemId;
+				
+				HorizontalLayout operationLayout = new HorizontalLayout();
+				
+				Button editButton = new Button(StringConstants.EDIT);
+				operationLayout.addComponents(editButton);
+				
+				editButton.setStyleName("link erp-txt-blue");
+				
+				editButton.addClickListener(e -> {
+					
+					TsiSwapEditView editView = new TsiSwapEditView(context);
+					editView.initData(tsiSwapService.findById(elementData.getTsiSwapId()));
+					editView.setWidth("400px");
+					UI.getCurrent().addWindow(editView);
+				});
+				
+				return operationLayout;
+			}
+		});
 
-		table.setVisibleColumns("tsiSwapId", "tsiSwapDate", "tsiSwapValue");
+		table.setVisibleColumns("tsiSwapId", "tsiSwapDate", "tsiSwapValue", "action");
 
 		container.removeAllItems();
 		container.addAll(tsiSwapSearchService.findTsiSwapBySql(null));

@@ -215,15 +215,6 @@
 					<module>AppWidgetset</module>
 				</configuration>
 				<executions>
-					<execution>
-						<goals>
-							<goal>clean</goal>
-							<goal>resources</goal>
-							<goal>update-widgetset</goal>
-							<goal>compile-theme</goal>
-							<goal>compile</goal>
-						</goals>
-					</execution>
 				</executions>
 			</plugin>
 
