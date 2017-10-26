@@ -189,50 +189,6 @@ public class ContractBLPoolView extends ExtendedBaseView implements ContractBLPo
 			}
 		});
 	
-		table.addGeneratedColumn("dhl", new ColumnGenerator() {
-			@Override
-			public Object generateCell(Table source, Object itemId, Object columnId) {
-				BLPoolResponse bLPoolResponse = (BLPoolResponse) itemId;
-				Ladingbill bl = billLadingService.findById(bLPoolResponse.getbLId());
-				if(bl!=null){
-					BLTransfer blTransfer = bLTransferMappingService.findBLTransferByBL(bl);
-					if(blTransfer!=null){
-						return new Label(blTransfer.getDhlNo());
-					}else{
-						return new Label("");
-					}
-				}else{
-					return new Label("");
-				}
-			}
-		});
-		
-		table.addGeneratedColumn("deliverDate", new ColumnGenerator() {
-			@Override
-			public Object generateCell(Table source, Object itemId, Object columnId) {
-				BLPoolResponse bLPoolResponse = (BLPoolResponse) itemId;
-				Ladingbill bl = billLadingService.findById(bLPoolResponse.getbLId());
-				SimpleDateFormat format = new SimpleDateFormat("yyyy-MM-dd");
-				if(bl!=null){
-					BLTransfer blTransfer = bLTransferMappingService.findBLTransferByBL(bl);
-					if(blTransfer!=null){
-						return new Label(format.format(blTransfer.getCreateDate()));
-					}else{
-						return new Label("");
-					}
-				}else{
-					return new Label("");
-				}
-			}
-		});
-		
-		table.addGeneratedColumn("weight", new ColumnGenerator() {
-			@Override
-			public Object generateCell(Table source, Object itemId, Object columnId) {
-				BLPoolResponse bLPoolResponse = (BLPoolResponse) itemId;
-				return new Label(FormatUtil.formatBigDecimal(bLPoolResponse.getWeight()));
-			}
-		});
 		
 		table.addGeneratedColumn("action", new ColumnGenerator() {
 			@Override

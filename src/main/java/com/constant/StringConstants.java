@@ -356,7 +356,7 @@ public class StringConstants {
 	public static final String TRANSACTION_DEMAND = "业务需求";
 	public static final String CODE = "编号";
 	public static final String INPUT_DATE = "录入日期";
-	public static final String OPERATOR = "操作员";
+	public static final String OPERATOR = "Operator";
 	public static final String TAG = "标签";
 	public static final String NOMINATION_INFO = "撮合信息";
 	public static final String NOMINATION_CODE = "撮合编号";
@@ -947,7 +947,7 @@ public class StringConstants {
 	public static final String Creat_By = "Creat By";
 	public static final String Finace_Date = "Finace Creat Date";
 	public static final String Deliver_Date = "Deliver Date";
-
+	public static final String APPLY_DATE = "Apply Date";
 	public static final String CREATE_USER = "Create User";
 	public static final String UPDATE_USER = "Update User";
 	// ConfirmPaymentView
