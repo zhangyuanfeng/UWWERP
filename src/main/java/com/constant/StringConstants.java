@@ -866,6 +866,7 @@ public class StringConstants {
 	public static final String Resource_Report_Query = "reportSql" + File.separator + "Resource.sql";
 	public static final String Operation_Report_Query = "reportSql" + File.separator + "Operation.sql";
 	public static final String Offer_Report_Query = "reportSql" + File.separator + "Offer.sql";
+	public static final String ISSUANCE_MANAGEMENT_Query = "reportSql" + File.separator + "issuance_management.sql";
 	public static final String WEEKLY_SUMMARY_BUY_Query = "reportSql" + File.separator + "WeeklySummaryBuy.sql";
 	public static final String WEEKLY_SUMMARY_SELL_Query = "reportSql" + File.separator + "WeeklySummarySell.sql";
 	public static final String BALANCE_PAYMENT_Query = "reportSql" + File.separator + "BALANCE_PAYMENT.sql";
