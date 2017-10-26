@@ -11,12 +11,12 @@ public class LCPendingUpdateRequest {
 	private String lcRef;
 
 	private String resourceRef;
-	
+
 	private Date lcDate;
 
 	private Company beneficiary;
 
-	private String importd;
+	private String imported;
 
 	private Item status;
 
@@ -58,12 +58,12 @@ public class LCPendingUpdateRequest {
 		this.beneficiary = beneficiary;
 	}
 
-	public String getImportd() {
-		return importd;
+	public String getImported() {
+		return imported;
 	}
 
-	public void setImportd(String importd) {
-		this.importd = importd;
+	public void setImported(String imported) {
+		this.imported = imported;
 	}
 
 	public Item getStatus() {
@@ -137,5 +137,5 @@ public class LCPendingUpdateRequest {
 	public void setLcDate(Date lcDate) {
 		this.lcDate = lcDate;
 	}
-	
+
 }
