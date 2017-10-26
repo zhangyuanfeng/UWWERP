@@ -687,54 +687,63 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 			contractInvoice.setDetail(detailValue.getValue());
 			contractInvoice.setPaymentRole((Item) paymentRoleValue.getValue());
 
-			if (checkCounterparty(contractInvoice.getCounterpartyId())) {
-				if (contractInvoice.getInvoiceType().equals(ItemEnum.getInstance().INV_TYPE_PROVISIONAL.getItem())) {
+			//如果不是RPO、 PA、 FIN直接审批通过
+			if (!newInvoiceType.equals(ItemEnum.getInstance().INV_TYPE_ADJUSTMENT.getItem())
+					&& !newInvoiceType.equals(ItemEnum.getInstance().INV_TYPE_FINAL.getItem())) {						
+				contractInvoice.setInvoiceStatusId(ItemEnum.getInstance().INV_STATUS_Approved.getItem());
+				contractInvoice = contractInvoiceService.save(contractInvoice);
+			} else {
+				if (applicationConfiguration.getEquivalentIntLe().contains(contractInvoice.getCounterpartyId().getCompanyCode())) {
+					if (contractInvoice.getInvoiceType().getId() == ItemEnum.getInstance().INV_TYPE_ADJUSTMENT.getId()) {
+						Item invoiceStatus = new Item();
+						invoiceStatus.setId(ItemConstants.ITEM_INVOICE_APPROVED);
+						contractInvoice.setInvoiceStatusId(invoiceStatus);
+						contractInvoice = contractInvoiceService.save(contractInvoice);
+					} else {
+						contractInvoice = contractInvoiceService.save(contractInvoice);
+						ContractInvoiceDetail contractInvoiceDetail = contractInvoiceDetails.get(0);
+						ContractCost contractCost = contractInvoiceDetail.getContractCost();
+						ProcessDefinition processDefintition;
+
+						processDefintition = repositoryService.createProcessDefinitionQuery()
+								.processDefinitionKey("FinalInvoiceConfirm").latestVersion().singleResult();
+
+						Map<String, String> variables = new HashMap<String, String>();
+						variables.put("costCenter", contractCost.getContract().getCostCenter().getCostCenterCode());
+						variables.put("eventType", "Invoice");
+						variables.put("eventAction", "Submit");
+						variables.put("eventUser", getCurrentUser().getUserid());
+						variables.put("contractOperator", contractCost.getContract().getOperationUserId().getUserid());
+						variables.put("eventId", new Integer(contractInvoice.getId()).toString());
+
+						ProcessInstance processInstance = formService.submitStartFormData(processDefintition.getId(),
+								variables);
+					}
+				} else {
 					Item invoiceStatus = new Item();
-					invoiceStatus.setId(ItemEnum.getInstance().INV_STATUS_Approved.getId());
+					invoiceStatus.setId(ItemConstants.ITEM_INVOICE_REQUEST);
 					contractInvoice.setInvoiceStatusId(invoiceStatus);
 					contractInvoice = contractInvoiceService.save(contractInvoice);
-				} else {
-					contractInvoice = contractInvoiceService.save(contractInvoice);
-					ContractInvoiceDetail contractInvoiceDetail = contractInvoiceDetails.get(0);
-					ContractCost contractCost = contractInvoiceDetail.getContractCost();
-					ProcessDefinition processDefintition;
 
-					processDefintition = repositoryService.createProcessDefinitionQuery()
-							.processDefinitionKey("FinalInvoiceConfirm").latestVersion().singleResult();
+					if (contractInvoiceDetails.size() > 0) {
+						ContractInvoiceDetail contractInvoiceDetail = contractInvoiceDetails.get(0);
+						ContractCost contractCost = contractInvoiceDetail.getContractCost();
+						ProcessDefinition processDefintition;
 
-					Map<String, String> variables = new HashMap<String, String>();
-					variables.put("costCenter", contractCost.getContract().getCostCenter().getCostCenterCode());
-					variables.put("eventType", "Invoice");
-					variables.put("eventAction", "Submit");
-					variables.put("eventUser", getCurrentUser().getUserid());
-					variables.put("contractOperator", contractCost.getContract().getOperationUserId().getUserid());
-					variables.put("eventId", new Integer(contractInvoice.getId()).toString());
+						processDefintition = repositoryService.createProcessDefinitionQuery()
+									.processDefinitionKey("ExportInvoiceConfirm").latestVersion().singleResult();
 
-					ProcessInstance processInstance = formService.submitStartFormData(processDefintition.getId(),
-							variables);
-				}
-			} else {
-				Item invoiceStatus = new Item();
-				invoiceStatus.setId(ItemConstants.ITEM_INVOICE_REQUEST);
-				contractInvoice.setInvoiceStatusId(invoiceStatus);
-				contractInvoice = contractInvoiceService.save(contractInvoice);
+						Map<String, String> variables = new HashMap<String, String>();
+						variables.put("costCenter", contractCost.getContract().getCostCenter().getCostCenterCode());
+						variables.put("eventType", "Invoice");
+						variables.put("eventAction", "Submit");
+						variables.put("eventUser", getCurrentUser().getUserid());
+						variables.put("contractOperator", contractCost.getContract().getOperationUserId().getUserid());
+						variables.put("eventId", new Integer(contractInvoice.getId()).toString());
 
-				if (contractInvoiceDetails.size() > 0) {
-					ContractInvoiceDetail contractInvoiceDetail = contractInvoiceDetails.get(0);
-					ContractCost contractCost = contractInvoiceDetail.getContractCost();
-					ProcessDefinition processDefintition = repositoryService.createProcessDefinitionQuery()
-							.processDefinitionKey("ExportInvoiceConfirm").latestVersion().singleResult();
-
-					Map<String, String> variables = new HashMap<String, String>();
-					variables.put("costCenter", contractCost.getContract().getCostCenter().getCostCenterCode());
-					variables.put("eventType", "Invoice");
-					variables.put("eventAction", "Submit");
-					variables.put("eventUser", getCurrentUser().getUserid());
-					variables.put("contractOperator", contractCost.getContract().getOperationUserId().getUserid());
-					variables.put("eventId", new Integer(contractInvoice.getId()).toString());
-
-					ProcessInstance processInstance = formService.submitStartFormData(processDefintition.getId(),
-							variables);
+						ProcessInstance processInstance = formService.submitStartFormData(processDefintition.getId(),
+								variables);
+					}
 				}
 			}
 
@@ -895,7 +904,11 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 						.processVariableValueEquals("eventId", new Integer(contractInvoice.getId()).toString()).list();
 
 				if (taskList.size() == 0) {
-					if (checkCounterparty(contractInvoice.getCounterpartyId())) {
+					if (!newInvoiceType.equals(ItemEnum.getInstance().INV_TYPE_ADJUSTMENT.getItem())
+							&& !newInvoiceType.equals(ItemEnum.getInstance().INV_TYPE_FINAL.getItem())) {						
+						contractInvoice.setInvoiceStatusId(ItemEnum.getInstance().INV_STATUS_Approved.getItem());
+						contractInvoice = contractInvoiceService.save(contractInvoice);
+					}else if (checkCounterparty(contractInvoice.getCounterpartyId())) {
 						if (contractInvoice.getInvoiceType()
 								.equals(ItemEnum.getInstance().INV_TYPE_PROVISIONAL.getItem())) {
 							invoiceStatus = new Item();

@@ -4128,6 +4128,10 @@ public class ContractDetailMainView extends CustomComponent {
 					|| item.equals(ItemEnum.getInstance().ATTACHMENT_TYPE_LOADING_DOCS.getItem())
 					|| item.equals(ItemEnum.getInstance().ATTACHMENT_TYPE_PRESENTED_DOCS.getItem())
 					|| item.equals(ItemEnum.getInstance().ATTACHMENT_TYPE_CIQ.getItem())
+					|| item.equals(ItemEnum.getInstance().ATTACHMENT_TYPE_PRO_INVOICE.getItem())
+					|| item.equals(ItemEnum.getInstance().ATTACHMENT_TYPE_PA_INVOICE.getItem())
+					|| item.equals(ItemEnum.getInstance().ATTACHMENT_TYPE_FINAL_INVOICE.getItem())
+					|| item.equals(ItemEnum.getInstance().ATTACHMENT_TYPE_INVOICE.getItem())
 					|| item.equals(ItemEnum.getInstance().ATTACHMENT_TYPE_LAYTIME.getItem())
 					|| item.equals(ItemEnum.getInstance().ATTACHMENT_TYPE_FRTDIFF.getItem())) {
 				typeList.add(item);

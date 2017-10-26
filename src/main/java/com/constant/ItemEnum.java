@@ -235,7 +235,10 @@ public class ItemEnum {
 	public Content ATTACHMENT_TYPE_LC_ISSUANCE = new Content("LC Issuance", "Attachment Type");
 	public Content ATTACHMENT_TYPE_ARRIVAL_NOTICE = new Content("Arrival Notice", "Attachment Type");
 	public Content ATTACHMENT_TYPE_LOADING_DOCS = new Content("Loading Docs", "Attachment Type");
-	public Content ATTACHMENT_TYPE_INVOICE = new Content("Invoice", "Attachment Type");
+	public Content ATTACHMENT_TYPE_INVOICE = new Content("Other Invoice", "Attachment Type");
+	public Content ATTACHMENT_TYPE_PRO_INVOICE = new Content("Pro Invoice", "Attachment Type");
+	public Content ATTACHMENT_TYPE_PA_INVOICE = new Content("PA Invoice", "Attachment Type");
+	public Content ATTACHMENT_TYPE_FINAL_INVOICE = new Content("Final Invoice", "Attachment Type");
 	public Content ATTACHMENT_TYPE_PRESENTED_DOCS = new Content("Presented Docs", "Attachment Type");
 	public Content ATTACHMENT_TYPE_CIQ = new Content("CIQ", "Attachment Type");
 	public Content ATTACHMENT_TYPE_LAYTIME = new Content("Laytime", "Attachment Type");
