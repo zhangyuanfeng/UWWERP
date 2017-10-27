@@ -1731,6 +1731,7 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 	}
 
 	public void initNewEvent(Contract contract) {
+		percentageValue.setValue("100");
 		contractInvoice = new ContractInvoice();
 		InvoiceDetailList = new Vector<ContractInvoiceDetail>();
 		InvoiceOffsetList = new ArrayList<>();
@@ -2417,6 +2418,9 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 
 	// 结算金额
 	private void calculateAmount() {
+		if (InvoiceDetailList == null)
+			return;
+
 		BigDecimal amount = new BigDecimal("0.0");
 		BigDecimal totalAmount = new BigDecimal("0.0");
 		BigDecimal payAmount = new BigDecimal("0.0");
@@ -2703,6 +2707,35 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 		fileContainer.removeAllItems();
 		fileContainer.addAll(fileList);
 		// table.setPageLength(table.getItemIds().size());
+	}
+
+	public void updateTypeByCost() {
+		Item invoiceType = null;
+		for (ContractInvoiceDetail contractInvoiceDetail : InvoiceDetailList) {
+			Item costType = contractInvoiceDetail.getContractCost().getCostType();
+			if (costType.equals(ItemEnum.getInstance().COST_TYPE_PROVISIONAL.getItem())) {
+				invoiceType = ItemEnum.getInstance().INV_TYPE_PROVISIONAL.getItem();
+				break;
+			} else if (costType.equals(ItemEnum.getInstance().COST_TYPE_PRICE_ADJUSTMENT.getItem())
+					|| costType.equals(ItemEnum.getInstance().OTHER_COST_TYPE_PRICE_ADJUSTMENT.getItem())) {
+				invoiceType = ItemEnum.getInstance().INV_TYPE_ADJUSTMENT.getItem();
+				break;
+			} else if (costType.equals(ItemEnum.getInstance().COST_TYPE_FINAL.getItem())) {
+				invoiceType = ItemEnum.getInstance().INV_TYPE_FINAL.getItem();
+				break;
+			}
+		}
+
+		if (invoiceType == null) {
+			Item paymentRole = (Item) paymentRoleValue.getValue();
+			if (paymentRole.equals(ItemEnum.getInstance().PAYMENT_ROLE_AP.getItem())) {
+				invoiceType = ItemEnum.getInstance().INV_TYPE_CREDIT_NOTE.getItem();
+			} else {
+				invoiceType = ItemEnum.getInstance().INV_TYPE_DEBIT_NOTE.getItem();
+			}
+		}
+
+		InvoiceTypeValue.setValue(invoiceType);
 	}
 
 }

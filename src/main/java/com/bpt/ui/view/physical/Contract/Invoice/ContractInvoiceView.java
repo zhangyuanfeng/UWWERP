@@ -101,7 +101,6 @@ public class ContractInvoiceView extends CustomComponent implements View, Invoic
 			addContractInvoiceWindow = new AddContractInvoiceWindow(context, ContractInvoiceView.this);
 			addContractInvoiceWindow.initNewEvent(contract);
 			addContractInvoiceWindow.setContract(contract);
-			addContractInvoiceWindow.setWidth("1500");
 			UI.getCurrent().addWindow(addContractInvoiceWindow);
 		});
 		panel.addHeaderComponents(addContract);
