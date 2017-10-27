@@ -75,10 +75,13 @@ public class LCSearch extends CustomComponent implements LCFinanceRefresh {
 	private EditLCWindow editLCWindow;
 
 	private ErpPagedFilterTable<IndexedContainer> table;
+	
+	private String imported;
 
 	private final Logger logger = LoggerFactory.getLogger(LCSearch.class);
 
 	public LCSearch(LCFinanceView lcFinanceView, String imported) {
+		this.imported = imported;
 		lcPendingUpdateRequest.setImported(imported);
 	}
 
@@ -129,7 +132,11 @@ public class LCSearch extends CustomComponent implements LCFinanceRefresh {
 		table.setColumnHeader("lcRef", StringConstants.LC_Reference);
 		table.setColumnHeader("resourceRef", StringConstants.RESOURCE_REF);
 		table.setColumnHeader("lcDate", StringConstants.LC_Date);
-		table.setColumnHeader("beneficiary", StringConstants.Beneficiary);
+		if(imported.equals("Import")){
+			table.setColumnHeader("beneficiary", StringConstants.Beneficiary);
+		}else{
+			table.setColumnHeader("beneficiary", StringConstants.Applicant);
+		}
 		// table.setColumnHeader("imported", StringConstants.Import_Export);
 		table.setColumnHeader("statusName", StringConstants.STATUS);
 		table.setColumnHeader("issuingBank", StringConstants.Issuing_Bank);
@@ -140,6 +147,18 @@ public class LCSearch extends CustomComponent implements LCFinanceRefresh {
 		table.setColumnHeader("expiryDate", StringConstants.Expiry_Date);
 		table.setColumnHeader("operator", StringConstants.Operater);
 		table.setColumnHeader("action", StringConstants.ACTION);
+		
+		table.addGeneratedColumn("beneficiary", new ColumnGenerator() {
+			@Override
+			public Object generateCell(Table source, Object itemId, Object columnId) {
+				LCPendingUpdateResponse elementData = (LCPendingUpdateResponse) itemId;
+				if(imported.equals("Import")){
+					return elementData.getBeneficiary();
+				}else{
+					return elementData.getApplicant();
+				}
+			}
+		});
 
 		table.addGeneratedColumn("action", new ColumnGenerator() {
 			@Override

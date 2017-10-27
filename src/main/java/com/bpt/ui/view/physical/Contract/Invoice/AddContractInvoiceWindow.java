@@ -607,6 +607,8 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 				return;
 			}
 
+			Item role = new Item();
+			role.setId(ItemConstants.ITEM_ROLE_SELLER);
 			for (ContractInvoiceDetail contractInvoiceDetail : contractInvoiceDetails) {
 				// 判断是否有Vessel Nomination事件，没有的话不允许提交
 				int cseNum = 0;
@@ -617,11 +619,12 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 						cseNum += 1;
 					}
 				}
-				if (cseNum < 1) {
+				if (cseNum < 1 && contractInvoiceDetail.getContractCost().getContract().getRoleId()
+						.getId() == ItemConstants.ITEM_ROLE_BUYER) {
 					NotificationUtil.error("please submit vessel nomination event first.");
 					return;
 				}
-
+				role = contractInvoiceDetail.getContractCost().getContract().getRoleId();
 			}
 
 			if (contractInvoice == null) {
@@ -730,8 +733,13 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 						ContractCost contractCost = contractInvoiceDetail.getContractCost();
 						ProcessDefinition processDefintition;
 
-						processDefintition = repositoryService.createProcessDefinitionQuery()
-									.processDefinitionKey("ExportInvoiceConfirm").latestVersion().singleResult();
+						if(role.getId() == ItemConstants.ITEM_ROLE_BUYER){
+							processDefintition = repositoryService.createProcessDefinitionQuery()
+									.processDefinitionKey("FinalInvoiceConfirm").latestVersion().singleResult();
+						}else{
+							processDefintition = repositoryService.createProcessDefinitionQuery()
+										.processDefinitionKey("ExportInvoiceConfirm").latestVersion().singleResult();
+						}
 
 						Map<String, String> variables = new HashMap<String, String>();
 						variables.put("costCenter", contractCost.getContract().getCostCenter().getCostCenterCode());
@@ -817,6 +825,7 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 			List<ContractInvoiceDetail> contractInvoiceDetails = new ArrayList<ContractInvoiceDetail>();
 
 			List<ContractInvoiceOffset> contractInvoiceOffsetDetails = new ArrayList<ContractInvoiceOffset>();
+			
 
 			String msg = checkDetailTable(contractInvoiceDetails);
 			if (!StringUtils.isTrimEmpty(msg)) {
@@ -831,6 +840,26 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 			if (!checkCostByType()) {
 				resubmit.setEnabled(true);
 				return;
+			}
+			
+			Item role = new Item();
+			role.setId(ItemConstants.ITEM_ROLE_SELLER);
+			for (ContractInvoiceDetail contractInvoiceDetail : contractInvoiceDetails) {
+				// 判断是否有Vessel Nomination事件，没有的话不允许提交
+				int cseNum = 0;
+				List<ContractShipmentEvent> contractshipmentevents = contractShipmentEventService
+						.findByContract(contractInvoiceDetail.getContractCost().getContract());
+				for (ContractShipmentEvent contractShipmentEvent : contractshipmentevents) {
+					if (contractShipmentEvent.getEventId().getId() == ItemConstants.ITEM_VESSEL_NOMINATION) {
+						cseNum += 1;
+					}
+				}
+				if (cseNum < 1 && contractInvoiceDetail.getContractCost().getContract().getRoleId()
+						.getId() == ItemConstants.ITEM_ROLE_BUYER) {
+					NotificationUtil.error("please submit vessel nomination event first.");
+					return;
+				}
+				role = contractInvoiceDetail.getContractCost().getContract().getRoleId();
 			}
 
 			if (contractInvoice == null) {
@@ -938,8 +967,13 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 
 						if (contractInvoiceDetails.size() > 0) {
 
-							processDefintition = repositoryService.createProcessDefinitionQuery()
-									.processDefinitionKey("ExportInvoiceConfirm").latestVersion().singleResult();
+							if(role.getId() == ItemConstants.ITEM_ROLE_BUYER){
+								processDefintition = repositoryService.createProcessDefinitionQuery()
+										.processDefinitionKey("FinalInvoiceConfirm").latestVersion().singleResult();
+							}else{
+								processDefintition = repositoryService.createProcessDefinitionQuery()
+											.processDefinitionKey("ExportInvoiceConfirm").latestVersion().singleResult();
+							}
 
 							Map<String, String> variables = new HashMap<String, String>();
 							variables.put("costCenter", contractCost.getContract().getCostCenter().getCostCenterCode());

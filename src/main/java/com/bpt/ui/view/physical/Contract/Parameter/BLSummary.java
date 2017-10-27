@@ -130,9 +130,11 @@ public class BLSummary extends CustomComponent {
 			ciqDmtSum = ciqDmtSum.add(bLParameter.getCiqDmtValue());
 		}
 		
-		ciqWmtPercentage = ciqWmtSum.subtract(wmtSum).divide(wmtSum, 3, BigDecimal.ROUND_HALF_UP)
+		if(wmtSum.compareTo(new BigDecimal("0"))>0)
+			ciqWmtPercentage = ciqWmtSum.subtract(wmtSum).divide(wmtSum, 4, BigDecimal.ROUND_HALF_UP)
 				.multiply(new BigDecimal("100"));
-		ciqDmtPercentage = ciqDmtSum.subtract(dmtSum).divide(dmtSum, 3, BigDecimal.ROUND_HALF_UP)
+		if(dmtSum.compareTo(new BigDecimal("0"))>0)
+			ciqDmtPercentage = ciqDmtSum.subtract(dmtSum).divide(dmtSum, 4, BigDecimal.ROUND_HALF_UP)
 				.multiply(new BigDecimal("100"));
 
 		wmtValueLabel.setValue(FormatUtil.formatBigDecimalForNumber(wmtSum));

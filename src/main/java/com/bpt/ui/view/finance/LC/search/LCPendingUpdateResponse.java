@@ -14,6 +14,8 @@ public class LCPendingUpdateResponse {
 	private Date lcDate;
 
 	private String beneficiary;
+	
+	private String applicant;
 
 	private String imported;
 
@@ -155,4 +157,13 @@ public class LCPendingUpdateResponse {
 		this.statusId = statusId;
 	}
 
+	public String getApplicant() {
+		return applicant;
+	}
+
+	public void setApplicant(String applicant) {
+		this.applicant = applicant;
+	}
+
+	
 }

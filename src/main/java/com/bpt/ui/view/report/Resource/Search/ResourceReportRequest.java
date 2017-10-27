@@ -11,9 +11,11 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.RowMapper;
 import org.springframework.stereotype.Service;
 
+import com.bpt.entity.User;
 import com.bpt.repository.ReportRepository;
 import com.bpt.util.StringUtils;
 import com.constant.StringConstants;
+import com.vaadin.server.VaadinSession;
 
 @Service
 public class ResourceReportRequest {
@@ -31,6 +33,14 @@ public class ResourceReportRequest {
 		String sql = StringUtils.file2String(new File(PATH + fileName), "UTF-8");
 
 		sql = sql + " where 1=1 ";
+		
+		sql += " and ( contractall.trader_id = '" + getCurrentUser().getId() + "' OR "
+				+ getCurrentUser().getId() + " in (select um.user_id from user_memeber um WHERE "
+				+ " um.team_id = 1 or um.team_id = 3 or um.team_id = contractall.profit_center_id or team_id = contractall.cost_center ) ) ";
+		
+		if(resourceReportRespond == null){
+			return reportRepository.findMapObj(sql);
+		}
 		
 		if(resourceReportRespond.getContractRef()!=null){
 			sql = sql + " and (cpidTocsid.contract_id like '"+resourceReportRespond.getContractRef()
@@ -110,4 +120,7 @@ public class ResourceReportRequest {
 
 	}
 
+	private User getCurrentUser() {
+		return (User) VaadinSession.getCurrent().getAttribute(User.class.getName());
+	}
 }

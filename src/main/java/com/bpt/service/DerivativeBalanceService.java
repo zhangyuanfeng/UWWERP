@@ -109,7 +109,7 @@ public class DerivativeBalanceService {
 			
 			List<DerivativeProduct> productList = 
 				derivativeProductRepository.findByFutureGroup(futureBalance.getFutureGroup().getId());
-			logger.debug("ProductGroup:"+futureBalance.getFutureGroup().getId()+" LastBalance "+sdfDate.format(lastFutureBalance.getTradeDate()));
+			//logger.debug("ProductGroup:"+futureBalance.getFutureGroup().getId()+" LastBalance "+sdfDate.format(lastFutureBalance.getTradeDate()));
 			BigDecimal todayPorfit = new BigDecimal("0");
 
 			for(DerivativeProduct product:productList){

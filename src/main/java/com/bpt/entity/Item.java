@@ -1,6 +1,7 @@
 package com.bpt.entity;
 
 import java.io.Serializable;
+import java.math.BigDecimal;
 import java.util.Date;
 
 import javax.persistence.Column;
@@ -50,6 +51,10 @@ public class Item implements Serializable, BaseEntity {
 
 	@Column(name = "update_time")
 	private Date updateTime;
+	
+	@Column(name = "sort")
+	private BigDecimal sort;
+	
 
 	public Item() {
 	}
@@ -120,6 +125,16 @@ public class Item implements Serializable, BaseEntity {
 
 	public void setUpdateTime(Date updateTime) {
 		this.updateTime = updateTime;
+	}
+	
+	
+
+	public BigDecimal getSort() {
+		return sort;
+	}
+
+	public void setSort(BigDecimal sort) {
+		this.sort = sort;
 	}
 
 	@Override

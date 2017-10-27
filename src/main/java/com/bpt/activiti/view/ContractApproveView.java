@@ -584,7 +584,7 @@ public class ContractApproveView extends CustomComponent {
 
 		if (contract.getOfferCounterparty() != null) {
 			String txt = contract.getOfferCounterparty().getCompanyCode();
-			if (amendContract != null) {
+			if (amendContract != null && amendContract.getOfferCounterparty()!=null) {
 				String amendTxt = amendContract.getOfferCounterparty().getCompanyCode();
 				offerCounterparty.setValue(this.getAmend(txt, amendTxt));
 			} else {

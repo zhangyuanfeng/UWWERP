@@ -22,7 +22,7 @@ public class ItemService {
 	}
 	
 	public List<Item> findByItemGroup(ItemGroup gourpid) {
-		return itemRepository.findByItemGroup(gourpid);
+		return itemRepository.findByItemGroupOrderBySortDesc(gourpid);
 	}
 	
 	public Item findOne(Integer id) {

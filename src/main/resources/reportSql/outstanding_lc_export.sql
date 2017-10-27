@@ -54,4 +54,4 @@ cs.active_resource_flag = 2 and
 cr.id not in (SELECT resource_id FROM lc_resource_mapping lcr 
 LEFT JOIN letterofcredit lcs ON lcr.lc_id = lcs.id 
 WHERE lcs.status_id in (121,122,254,378)
-) ORDER BY c.update_time desc
+) 
