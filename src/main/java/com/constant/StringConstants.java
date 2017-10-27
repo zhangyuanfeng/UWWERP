@@ -152,11 +152,11 @@ public class StringConstants {
 	public static final String EFFECTIVE_DATE_TO = "Receiving date";
 
 	// 合同号
-	public static final String CONTRACT_REF = "Ctr No.";
+	public static final String CONTRACT_REF = "Ctr No";
 	// 发票号
-	public static final String INVOICE_REF = "Invoice No.";
+	public static final String INVOICE_REF = "Invoice No";
 	// 资源号
-	public static final String RESOURCE_REF = "Resource Ref.";
+	public static final String RESOURCE_REF = "Resource Ref";
 
 	public static final String PAYMENT_PARTY = "Payment Party";
 	// 录入人员
@@ -260,7 +260,7 @@ public class StringConstants {
 	public static final String TRADE_TERMS = "Trade terms";
 	public static final String ISSUING_DATE = "Issuing date";
 	public static final String PRE_INSURANCE_STATUS = "Pre Insurance status";
-	public static final String INSURANCE_REF = "Insurance ref";
+	public static final String INSURANCE_REF = "Insurance Ref";
 
 	// bl transfer
 	public static final String LADING_BILL_REF = "LadingBill Ref.";
@@ -1101,7 +1101,7 @@ public class StringConstants {
 	public static final String Ratio = "Ratio";
 	public static final String Fee = "Fee";
 	public static final String Insurance_Status = "Insurance Status";
-	public static final String Insurance_Ref = "Insurance Ref.";
+	public static final String Insurance_Ref = "Insurance Ref";
 	public static final String Insurance = "Insurance";
 	public static final String New_Insurance = "New Insurance";
 	public static final String Buy_Insurance = "Buy Insurance";
@@ -1578,7 +1578,7 @@ public class StringConstants {
 	// TSI-Swap数据
 	public static final int TSI_Swap_Data_Column_Start = 2;
 	public static final int TSI_Swap_Data_Column_End = 6;
-	
+
 	// RMB-USD数据
 	public static final int RMB_USD_Data_Row_Header = 2;
 
@@ -1642,7 +1642,13 @@ public class StringConstants {
 	public static final String REF = "REF";
 
 	public static final String SETTLEMENT_STATUS = "Settlement Status";
-	
+
 	public static final String Receiver = "Receiver";
+
+	public static final String VESSEL_DATE = "Vessel Date";
+	public static final String VESSEL_NAME = "Vessel Name";
+
+	public static final String INSURANCE_ISSUE_DATE = "Insurance Issue Date";
+	public static final String VESSEL_INSURANCE_LIST = "Vessel Insurance List";
 
 }

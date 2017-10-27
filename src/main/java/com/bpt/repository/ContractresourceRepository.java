@@ -16,21 +16,23 @@ import com.bpt.entity.ContractStatus;
 import com.bpt.entity.Contractresource;
 import com.bpt.entity.Item;
 
-
-
 /**
  * @author 周昌旭
  *
  */
 @Repository
-public interface ContractresourceRepository extends CrudRepository<Contractresource, Integer>, JpaSpecificationExecutor<Contractresource> {
+public interface ContractresourceRepository
+		extends CrudRepository<Contractresource, Integer>, JpaSpecificationExecutor<Contractresource> {
 
 	public Contractresource findById(Integer id);
 
 	public Contractresource findByResourceRef(String resourceRef);
 
 	public List<Contractresource> findByContract(Contract contract);
-	
+
+	@Query("select c from Contractresource c where  c.contract = ?1 AND c.id not in (select i.resource.id from Insurance i) ")
+	public List<Contractresource> findByContractWithoutInsurance(Contract contract);
+
 	public List<Contractresource> findByContractCounterpartyId(Company counterpartyId);
 
 	public List<Contractresource> findByCommodity(Commodity commodity);
@@ -38,11 +40,12 @@ public interface ContractresourceRepository extends CrudRepository<Contractresou
 	public List<Contractresource> findByCounterpartyResourceId(Integer contractresourceId);
 
 	@Query("select c from Contractresource c where c.contract.roleId = ?1 AND c.commodity = ?2 AND c.balQty >0")
-	public List<Contractresource> findCounterPartyResource(Item Role,Commodity commodity);
+	public List<Contractresource> findCounterPartyResource(Item Role, Commodity commodity);
 
 	@Query("select c from Contractresource c where c.contract.roleId = ?1 AND c.commodity = ?2 AND c.balQty >0 AND c.contract.statusId in ?3 ")
-	public List<Contractresource> findActiveCounterPartyResource(Item Role,Commodity commodity,List<ContractStatus> statusList);
-	
+	public List<Contractresource> findActiveCounterPartyResource(Item Role, Commodity commodity,
+			List<ContractStatus> statusList);
+
 	@Query("select c from Contractresource c where  c.contract.statusId in ?1 ")
 	public List<Contractresource> findActiveResource(List<ContractStatus> statusList);
 
@@ -52,11 +55,12 @@ public interface ContractresourceRepository extends CrudRepository<Contractresou
 	public List<Contractresource> findAll();
 
 	@Query("select max(c.resourceRef) from Contractresource c where c.commodity = ?2 and c.contract = ?1 ")
-	public String findforResourceRef(Contract contract,Commodity commodity);
+	public String findforResourceRef(Contract contract, Commodity commodity);
 
 	@Query("select max(c.resourceRef) from Contractresource c where c.contract = ?1 ")
 	public String findforResourceRef(Contract contract);
 
 	@Query("select c from Contractresource c where c.contract.id = :contractId AND lower(c.resourceRef) like %:resourceRef%")
-	public List<Contractresource> findByContractAndResourceRef(@Param("contractId") Integer contractId, @Param("resourceRef") String resourceRef);
+	public List<Contractresource> findByContractAndResourceRef(@Param("contractId") Integer contractId,
+			@Param("resourceRef") String resourceRef);
 }

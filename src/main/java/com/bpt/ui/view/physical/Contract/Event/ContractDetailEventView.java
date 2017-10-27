@@ -291,9 +291,9 @@ public class ContractDetailEventView extends CustomComponent implements Contract
 		btn.addClickListener((e) -> {
 			EmailDataSource email = buildInsuranceEmailDataSource(event);
 			SendEmailWindow window = context.getBean(SendEmailWindow.class, email);
-			UI.getCurrent().addWindow(window);
 			window.setAddress(ItemEnum.getInstance().EMAIL_RECEIVER_INSURANCE_RECEIVER.getItem().getDescription());
-			});
+			UI.getCurrent().addWindow(window);
+		});
 		return btn;
 	}
 
