@@ -52,7 +52,7 @@ public enum ReportType {
 	INDEX_VIEW("Index", IndexView.INDEX_VIEW, "Index Report"),
 	Cost_Import_VIEW("Cost_Import", CostImportView.Cost_Import_VIEW, "Cost Report-Import"),
 	Cost_Export_VIEW("Cost_Export", CostExportView.Cost_Export_VIEW, "Cost Report-Export"),
-	ISSUANCE_MANAGEMENT_VIEW("B/L Issuance Management",IssuanceManagementView.ISSUANCE_MANAGEMENT_VIEW,"");
+	ISSUANCE_MANAGEMENT_VIEW("L/C Management Report",IssuanceManagementView.ISSUANCE_MANAGEMENT_VIEW,"");
 	/**
 	 * 模块
 	 */

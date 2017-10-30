@@ -776,6 +776,16 @@ public class EmailDataSourceHelper {
 				content.add(insuredAmountBuffer.toString());
 				return content;
 			}
+			
+			@Override
+			public Integer getLinkId() {
+				return resource.getId();
+			}
+
+			@Override
+			public String getLinkType() {
+				return "Insurance";
+			}
 		};
 
 		return email;

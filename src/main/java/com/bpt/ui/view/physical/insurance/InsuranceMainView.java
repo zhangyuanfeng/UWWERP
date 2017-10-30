@@ -5,19 +5,16 @@ import javax.annotation.PostConstruct;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 
-import com.bpt.entity.Item;
-import com.bpt.ui.view.BaseView;
 import com.bpt.ui.view.ExtendedBaseView;
 import com.bpt.ui.view.physical.PhysicalView;
 import com.bpt.ui.view.physical.confirmPreInsurance.ConfirmPreInsuranceView;
 import com.bpt.ui.view.physical.insurance.requestrespond.InsuranceSearch;
 import com.bpt.ui.view.physical.insurance.requestrespond.PreInsuranceSearch;
-import com.constant.ItemConstants;
+import com.bpt.ui.view.physical.insurance.vesselinsurance.VesselInsuranceView;
 import com.constant.StringConstants;
 import com.vaadin.navigator.ViewChangeListener.ViewChangeEvent;
 import com.vaadin.server.FontAwesome;
 import com.vaadin.spring.annotation.SpringView;
-import com.vaadin.ui.CustomComponent;
 import com.vaadin.v7.ui.Label;
 import com.vaadin.ui.TabSheet;
 import com.vaadin.v7.ui.VerticalLayout;
@@ -34,18 +31,20 @@ public class InsuranceMainView extends ExtendedBaseView {
 	private InsuranceSearch insuranceSearch;
 	private ConfirmPreInsuranceView confirmPreInsuranceView;
 	private PreInsuranceSearch preInsuranceSearch;
+	private VesselInsuranceView vesselInsuranceView;
 
 	private void initData() {
 		insuranceSearch.refresh();
 		confirmPreInsuranceView.refresh();
 		preInsuranceSearch.updateData();
+		vesselInsuranceView.refresh();
 	}
 
 	@Override
 	public void enter(ViewChangeEvent event) {
-		if(isAccessible()){
+		if (isAccessible()) {
 			initData();
-		}else{
+		} else {
 			setCompositionRoot(new Label("You have no access to this view."));
 		}
 	}
@@ -69,24 +68,23 @@ public class InsuranceMainView extends ExtendedBaseView {
 		tabSheet.setSizeFull();
 		mainLayout.addComponent(tabSheet);
 
-		Item buyRole = new Item();
-		buyRole.setId(ItemConstants.ITEM_PAYMENT_ROLE_CREDIT);
 		insuranceSearch = context.getBean(InsuranceSearch.class);
 		tabSheet.addTab(insuranceSearch, StringConstants.INSURANCE_LIST);
-		
+
 		confirmPreInsuranceView = context.getBean(ConfirmPreInsuranceView.class);
 		tabSheet.addTab(confirmPreInsuranceView, StringConstants.CONFIRM_PRE_INSURANCE_VIEW);
-		
-		Item selleRole = new Item();
-		selleRole.setId(ItemConstants.ITEM_PAYMENT_ROLE_DEBET);
+
 		preInsuranceSearch = context.getBean(PreInsuranceSearch.class);
 		tabSheet.addTab(preInsuranceSearch, StringConstants.PRE_INSURANCE_LIST);
+
+		vesselInsuranceView = context.getBean(VesselInsuranceView.class);
+		tabSheet.addTab(vesselInsuranceView, StringConstants.VESSEL_INSURANCE_LIST);
 
 	}
 
 	@Override
 	public String getPathName() {
-		return "Invoice Book";
+		return "Insurance Book";
 	}
 
 	@Override

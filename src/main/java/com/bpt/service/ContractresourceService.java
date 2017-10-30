@@ -165,6 +165,10 @@ public class ContractresourceService {
 	public List<Contractresource> findByContract(Contract contractid) {
 		return contractresourceRepository.findByContract(contractid);
 	}
+	
+	public List<Contractresource> findByContractWithoutInsurance(Contract contractid) {
+		return contractresourceRepository.findByContractWithoutInsurance(contractid);
+	}
 
 	public List<Contractresource> findAll() {
 		return contractresourceRepository.findAll();

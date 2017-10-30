@@ -47,7 +47,7 @@ import com.vaadin.v7.ui.VerticalLayout;
 @UIScope
 @SpringView(name = IssuanceManagementView.ISSUANCE_MANAGEMENT_VIEW)
 public class IssuanceManagementView extends CustomComponent implements BaseView {
-	public final static String ISSUANCE_MANAGEMENT_VIEW = "B/L Issuance Management View";
+	public final static String ISSUANCE_MANAGEMENT_VIEW = "L/C Management View";
 	@Autowired
 	private ReportService reportService;
 	@Autowired
