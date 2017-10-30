@@ -1585,6 +1585,8 @@ public class StringConstants {
 
 	// RMB-USD数据
 	public static final int RMB_USD_Data_Row_Header = 2;
+	// RMB-USD数据
+	public static final int RMB_HKD_Data_Row_Header = 2;
 
 	// 每日期货交易
 	public static final String Trade_Date = "Trade Date";

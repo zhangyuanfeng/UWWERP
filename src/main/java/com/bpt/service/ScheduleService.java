@@ -12,6 +12,7 @@ import com.bpt.activiti.delegate.ContractRemindServiceDelegate;
 import com.bpt.activiti.listener.MarketValueListinerInterface;
 import com.bpt.entity.Item;
 import com.bpt.entity.TSISwap;
+import com.bpt.interfaces.RMBHKDInterface;
 import com.bpt.interfaces.RMBUSDInterface;
 import com.bpt.interfaces.SinaInterface;
 import com.bpt.interfaces.derivative.BalanceInterface;
@@ -60,6 +61,8 @@ public class ScheduleService {
 	private NewFutureBalanceInterface newFutureBalanceInterface;
 	@Autowired
 	private RMBUSDInterface rmbUSDInterface;
+	@Autowired
+	private RMBHKDInterface rmbHKDInterface;
 
 	private final Logger logger = LoggerFactory.getLogger(ScheduleService.class);
 	@Autowired
@@ -119,15 +122,27 @@ public class ScheduleService {
 		marketValueListinerInterface.savefutureValue();
 	}
 	
-	// 读取外汇数据
+	// 读取美元外汇数据
 	@Scheduled(cron = "0 0 16 * * ?")
 	public void RMBUSDData() throws Exception {
 		// 文件默认在本地
 		Item directory = ItemEnum.getInstance().RMB_USD_FOLDER.getItem();
 		if (directory != null && !StringUtils.isTrimEmpty(directory.getDescription())) {
 			logger.info("RMBUSDInterface...start");
-			rmbUSDInterface.readData(directory.getDescription(), StringConstants.RMB_USD_Data_Row_Header);
+			rmbUSDInterface.readData(directory.getDescription(), StringConstants.RMB_HKD_Data_Row_Header);
 			logger.info("RMBUSDInterface...end");
+		}
+	}
+	
+	// 读取港元外汇数据
+	@Scheduled(cron = "0 0 16 * * ?")
+	public void RMBHKDData() throws Exception {
+		// 文件默认在本地
+		Item directory = ItemEnum.getInstance().RMB_HKD_FOLDER.getItem();
+		if (directory != null && !StringUtils.isTrimEmpty(directory.getDescription())) {
+			logger.info("RMBHKDInterface...start");
+			rmbHKDInterface.readData(directory.getDescription(), StringConstants.RMB_HKD_Data_Row_Header);
+			logger.info("RMBHKDInterface...end");
 		}
 	}
 
