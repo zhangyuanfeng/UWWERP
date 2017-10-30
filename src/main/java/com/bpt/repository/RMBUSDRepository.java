@@ -8,12 +8,11 @@ import org.springframework.data.repository.CrudRepository;
 import org.springframework.stereotype.Repository;
 
 import com.bpt.entity.RMBUSD;
-import com.bpt.entity.TSISwap;
 
 @Repository
 public interface RMBUSDRepository extends CrudRepository<RMBUSD, Integer> {
 
-	public TSISwap findById(Integer id);
+	public RMBUSD findById(Integer id);
 	
 	public List<RMBUSD> findAll();
 	
