@@ -16,14 +16,15 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
+import org.springframework.util.ObjectUtils;
 
 import com.bpt.entity.Contract;
-import com.bpt.entity.ContractCost;
 import com.bpt.entity.ContractInvoice;
 import com.bpt.entity.ContractInvoiceDetail;
 import com.bpt.entity.Contractresource;
 import com.bpt.entity.Item;
 import com.bpt.entity.Letterofcredit;
+import com.bpt.entity.Ship;
 import com.bpt.repository.ContractInvoiceDetailRepository;
 import com.bpt.repository.ContractInvoiceRepository;
 import com.bpt.repository.LCResourceRepository;
@@ -243,20 +244,16 @@ public class ContractInvoiceService {
 		return jdbcTemplate.queryForObject(sql, Integer.class);
 	}
 	
-	public boolean existsByInvoiceRef(ContractInvoice contractInvoice) {
-		if (contractInvoice == null || StringUtils.isTrimEmpty(contractInvoice.getInvoiceRef()))
+	public boolean existsByInvoiceRef(String invoiceRef) {
+		if (StringUtils.isTrimEmpty(invoiceRef))
 			return false;
 		
-		String invoiceRef = contractInvoice.getInvoiceRef().trim().toLowerCase();
+		invoiceRef = invoiceRef.trim().toLowerCase();
 		
 		String sql = "select count(ci.id) "
 				+ "from contract_invoice ci "
 				+" where lower(ci.invoice_ref) = '" +invoiceRef+ "' ";
 
-		// 添加搜索条件
-		if (contractInvoice.getId() != null) 
-			sql += "and ci.id !=" + contractInvoice.getId() + " ";
-		
 		logger.debug("SQL:"+sql);
 		int count = jdbcTemplate.queryForObject(sql, Integer.class);
 		
@@ -323,5 +320,42 @@ public class ContractInvoiceService {
 		}
 		
 		return bal;
+	}
+	
+	public ContractInvoice findByResourceAndAmountAndVessel(String resourceRef, BigDecimal amount, Ship vessel) {
+		resourceRef = StringUtils.isTrimEmpty(resourceRef) ? null : resourceRef.trim().toLowerCase();
+		
+		if (resourceRef == null && amount == null && vessel == null)
+			return null;
+		
+		if (amount == null) 
+			return null;
+		
+		String sql = "select distinct ci.id "
+				+ "from contract_invoice ci "
+				+ "left outer join contract_invoice_detail cid on cid.invoice_id = ci.id "
+				+ "left outer join contract_cost cc on cc.id = cid.cost_id "
+				+ "left outer join contractresource cr on cr.id = cc.contractresource_id "
+				+ "left outer join contract_shipment_event cs on cs.event_id = cr.contract_id "
+				+ "left outer join ship s on s.id = cs.vessel_id "
+				+" where ci.amount=" + amount.toString() + " ";
+
+		if (!StringUtils.isTrimEmpty(resourceRef)) {
+			sql += "and lower(cr.resource_ref)='" + resourceRef + "' ";
+		}
+		
+		if (vessel != null) {
+			sql += "and cs.event_id=" + ItemEnum.getInstance().CONTRACT_EVENT_NOMINATION.getId() + " "
+				+ "and cs.event_id=" + vessel.getId() + " ";
+		}
+		
+		logger.debug("SQL:"+sql);
+		
+		List<Integer> invoiceIds = jdbcTemplate.queryForList(sql.toString(), Integer.class);
+		
+		if (!ObjectUtils.isEmpty(invoiceIds)) 
+			return contractInvoiceRepository.findById(invoiceIds.get(0));
+			
+		return null;
 	}
 }
