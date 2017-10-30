@@ -57,8 +57,6 @@ import com.bpt.service.ShipService;
 import com.bpt.ui.component.BigDecimalField;
 import com.bpt.ui.component.ERPPanel;
 import com.bpt.ui.component.MessageBox;
-import com.bpt.ui.view.manage.ship.ship.create.CreateShipWindow;
-import com.bpt.ui.view.manage.ship.ship.query.QueryShipSheetImpl;
 import com.bpt.ui.view.physical.Contract.ContractDetail;
 import com.bpt.ui.view.physical.Contract.Cost.AddCostWindow;
 import com.bpt.ui.view.physical.Contract.Cost.ContractDetailCostView;
@@ -72,21 +70,23 @@ import com.constant.ItemConstants;
 import com.constant.ItemEnum;
 import com.constant.ItemGroupConst;
 import com.constant.StringConstants;
-import com.vaadin.v7.data.Validator.InvalidValueException;
-import com.vaadin.v7.data.util.BeanItemContainer;
-import com.vaadin.v7.data.validator.StringLengthValidator;
 import com.vaadin.navigator.View;
 import com.vaadin.server.FileDownloader;
 import com.vaadin.server.FontAwesome;
 import com.vaadin.server.StreamResource;
-import com.vaadin.server.VaadinSession;
 import com.vaadin.server.StreamResource.StreamSource;
-import com.vaadin.v7.ui.AbstractSelect.ItemCaptionMode;
+import com.vaadin.server.VaadinSession;
 import com.vaadin.ui.Alignment;
 import com.vaadin.ui.Button;
+import com.vaadin.ui.GridLayout;
+import com.vaadin.ui.UI;
+import com.vaadin.ui.Window;
+import com.vaadin.v7.data.Validator.InvalidValueException;
+import com.vaadin.v7.data.util.BeanItemContainer;
+import com.vaadin.v7.data.validator.StringLengthValidator;
+import com.vaadin.v7.ui.AbstractSelect.ItemCaptionMode;
 import com.vaadin.v7.ui.ComboBox;
 import com.vaadin.v7.ui.DateField;
-import com.vaadin.ui.GridLayout;
 import com.vaadin.v7.ui.HorizontalLayout;
 import com.vaadin.v7.ui.Label;
 import com.vaadin.v7.ui.OptionGroup;
@@ -94,12 +94,10 @@ import com.vaadin.v7.ui.Table;
 import com.vaadin.v7.ui.Table.ColumnGenerator;
 import com.vaadin.v7.ui.TextArea;
 import com.vaadin.v7.ui.TextField;
-import com.vaadin.ui.UI;
 import com.vaadin.v7.ui.Upload;
 import com.vaadin.v7.ui.Upload.SucceededEvent;
 import com.vaadin.v7.ui.Upload.SucceededListener;
 import com.vaadin.v7.ui.VerticalLayout;
-import com.vaadin.ui.Window;
 
 @SuppressWarnings("serial")
 public class AddInvoiceWindow extends Window {
@@ -241,6 +239,22 @@ public class AddInvoiceWindow extends Window {
 		center();
 		setWidth("1200px");
 	}
+	
+	private ContractInvoice getExistsInvoice() {
+		Ship vessel = null;
+		if (vesselNameValue.getValue() != null)
+			vessel = (Ship) vesselNameValue.getValue();
+		
+		BigDecimal amount = null;
+		if (!StringUtils.isTrimEmpty(amountValue.getValue()))
+			amount = NumberUtils.toBigDecimal(amountValue.getValue());
+		
+		ContractInvoice invoice = 
+				contractInvoiceService.findByResourceAndAmountAndVessel(
+						resourceRefValue.getValue(), amount, vessel);
+		
+		return invoice;
+	}
 
 	private void initEvent() {
 		addVessel.addClickListener(e -> {
@@ -262,62 +276,9 @@ public class AddInvoiceWindow extends Window {
 		save.addClickListener(e -> {
 			save.setEnabled(false);
 
-			try {
-				contractNoValue.validate();
-				roleValue.validate();
-				porfitCenterValue.validate();
-
-				resourceRefValue.validate();
-				commodityValue.validate();
-				incotermsValue.validate();
-				vesselNameValue.validate();
-
-				invoiceRefValue.validate();
-				counterpartyValue.validate();
-				paymentRoleValue.validate();
-
-				invoiceTypeValue.validate();
-				amountValue.validate();
-				currencyValue.validate();
-
-				invoiceDateValue.validate();
-
-				detailValue.validate();
-			} catch (InvalidValueException invalidValueException) {
-				NotificationUtil.show(invalidValueException.getMessage());
-				contractNoValue.setValidationVisible(true);
-				roleValue.setValidationVisible(true);
-				porfitCenterValue.setValidationVisible(true);
-
-				resourceRefValue.setValidationVisible(true);
-				commodityValue.setValidationVisible(true);
-				incotermsValue.setValidationVisible(true);
-				vesselNameValue.setValidationVisible(true);
-
-				invoiceRefValue.setValidationVisible(true);
-				counterpartyValue.setValidationVisible(true);
-				paymentRoleValue.setValidationVisible(true);
-
-				invoiceTypeValue.setValidationVisible(true);
-				amountValue.setValidationVisible(true);
-				currencyValue.setValidationVisible(true);
-
-				invoiceDateValue.setValidationVisible(true);
-
-				detailValue.setValidationVisible(true);
-
+			if (!checkForm()) {
 				save.setEnabled(true);
 
-				return;
-			}
-
-			ContractInvoice request = new ContractInvoice();
-			request.setInvoiceRef(invoiceRefValue.getValue());
-
-			if (contractInvoiceService.existsByInvoiceRef(request)) {
-				NotificationUtil.show(StringConstants.Invoice_Ref + " already exists.");
-				invoiceRefValue.setValidationVisible(true);
-				save.setEnabled(true);
 				return;
 			}
 
@@ -329,67 +290,13 @@ public class AddInvoiceWindow extends Window {
 		submit.addClickListener(e -> {
 			submit.setEnabled(false);
 
-			try {
-				contractNoValue.validate();
-				roleValue.validate();
-				porfitCenterValue.validate();
+			if (!checkForm()) {
+				submit.setEnabled(true);
 
-				resourceRefValue.validate();
-				commodityValue.validate();
-				incotermsValue.validate();
-				vesselNameValue.validate();
-
-				invoiceRefValue.validate();
-				counterpartyValue.validate();
-				paymentRoleValue.validate();
-
-				invoiceTypeValue.validate();
-				amountValue.validate();
-				currencyValue.validate();
-
-				invoiceDateValue.validate();
-
-				detailValue.validate();
-			} catch (InvalidValueException invalidValueException) {
-				NotificationUtil.show(invalidValueException.getMessage());
-				contractNoValue.setValidationVisible(true);
-				roleValue.setValidationVisible(true);
-				porfitCenterValue.setValidationVisible(true);
-
-				resourceRefValue.setValidationVisible(true);
-				commodityValue.setValidationVisible(true);
-				incotermsValue.setValidationVisible(true);
-				vesselNameValue.setValidationVisible(true);
-
-				invoiceRefValue.setValidationVisible(true);
-				counterpartyValue.setValidationVisible(true);
-				paymentRoleValue.setValidationVisible(true);
-
-				invoiceTypeValue.setValidationVisible(true);
-				amountValue.setValidationVisible(true);
-				currencyValue.setValidationVisible(true);
-
-				invoiceDateValue.setValidationVisible(true);
-
-				detailValue.setValidationVisible(true);
-
-				save.setEnabled(true);
-
-				return;
-			}
-
-			ContractInvoice request = new ContractInvoice();
-			request.setInvoiceRef(invoiceRefValue.getValue());
-
-			if (contractInvoiceService.existsByInvoiceRef(request)) {
-				NotificationUtil.show(StringConstants.Invoice_Ref + " already exists.");
-				invoiceRefValue.setValidationVisible(true);
-				save.setEnabled(true);
 				return;
 			}
 
 			submitForm();
-
 			
 			contractInvoice.setInvoiceStatusId(ItemEnum.getInstance().INV_STATUS_Completed.getItem());
 
@@ -397,6 +304,88 @@ public class AddInvoiceWindow extends Window {
 
 			commitAfter();
 		});
+	}
+	
+	private Boolean checkForm() {
+		try {
+			contractNoValue.validate();
+			roleValue.validate();
+			porfitCenterValue.validate();
+
+			resourceRefValue.validate();
+			commodityValue.validate();
+			incotermsValue.validate();
+			vesselNameValue.validate();
+
+			invoiceRefValue.validate();
+			counterpartyValue.validate();
+			paymentRoleValue.validate();
+
+			invoiceTypeValue.validate();
+			amountValue.validate();
+			currencyValue.validate();
+
+			invoiceDateValue.validate();
+
+			detailValue.validate();
+		} catch (InvalidValueException invalidValueException) {
+			NotificationUtil.show(invalidValueException.getMessage());
+			contractNoValue.setValidationVisible(true);
+			roleValue.setValidationVisible(true);
+			porfitCenterValue.setValidationVisible(true);
+
+			resourceRefValue.setValidationVisible(true);
+			commodityValue.setValidationVisible(true);
+			incotermsValue.setValidationVisible(true);
+			vesselNameValue.setValidationVisible(true);
+
+			invoiceRefValue.setValidationVisible(true);
+			counterpartyValue.setValidationVisible(true);
+			paymentRoleValue.setValidationVisible(true);
+
+			invoiceTypeValue.setValidationVisible(true);
+			amountValue.setValidationVisible(true);
+			currencyValue.setValidationVisible(true);
+
+			invoiceDateValue.setValidationVisible(true);
+
+			detailValue.setValidationVisible(true);
+
+			save.setEnabled(true);
+
+			return false;
+		}
+		
+		Ship vessel = null;
+		if (vesselNameValue.getValue() != null)
+			vessel = (Ship) vesselNameValue.getValue();
+		
+		BigDecimal amount = null;
+		if (!StringUtils.isTrimEmpty(amountValue.getValue()))
+			amount = NumberUtils.toBigDecimal(amountValue.getValue());
+		
+		ContractInvoice invoice = 
+				contractInvoiceService.findByResourceAndAmountAndVessel(
+						invoiceRefValue.getValue(), amount, vessel);
+		
+		if (invoice != null) {
+			NotificationUtil.show("Resource Ref., Amount, Vessel Name to determine the Invoice already exists.");
+			resourceRefValue.setValidationVisible(true);
+			amountValue.setValidationVisible(true);
+			vesselNameValue.setValidationVisible(true);
+			save.setEnabled(false);
+			submit.setEnabled(false);
+			return false;
+		}
+
+		if (contractInvoiceService.existsByInvoiceRef(invoiceRefValue.getValue())) {
+			NotificationUtil.show(StringConstants.Invoice_Ref + " already exists.");
+			invoiceRefValue.setValidationVisible(true);
+			save.setEnabled(true);
+			return false;
+		}
+		
+		return true;
 	}
 
 	private ERPPanel buildMainInfo() {
@@ -518,6 +507,15 @@ public class AddInvoiceWindow extends Window {
 			}
 		});
 		resourceRefValue.addBlurListener(e -> {
+			ContractInvoice invoice = getExistsInvoice();;
+			if (invoice != null) {
+				NotificationUtil.show("Resource Ref., Amount, Vessel Name to determine the Invoice already exists.");
+				invoiceRefValue.setValidationVisible(true);
+				save.setEnabled(false);
+				submit.setEnabled(false);
+				return;
+			}
+			
 			resource = null;
 
 			commodityValue.setEnabled(true);
@@ -642,6 +640,16 @@ public class AddInvoiceWindow extends Window {
 				submit.setEnabled(false);
 			}
 		});
+		vesselNameValue.addBlurListener(e -> {
+			ContractInvoice invoice = getExistsInvoice();
+			if (invoice != null) {
+				NotificationUtil.show("Resource Ref., Amount, Vessel Name to determine the Invoice already exists.");
+				vesselNameValue.setValidationVisible(true);
+				save.setEnabled(false);
+				submit.setEnabled(false);
+				return;
+			}
+		});
 		
 		addVessel = new Button("Add Vessel");
 		addVessel.addStyleName("erp-btn erp-primary");
@@ -671,7 +679,7 @@ public class AddInvoiceWindow extends Window {
 				ContractInvoice request = new ContractInvoice();
 				request.setInvoiceRef(invoiceRefValue.getValue());
 
-				if (contractInvoiceService.existsByInvoiceRef(request)) {
+				if (contractInvoiceService.existsByInvoiceRef(invoiceRefValue.getValue())) {
 					NotificationUtil.show(StringConstants.Invoice_Ref + " already exists.");
 					invoiceRefValue.setValidationVisible(true);
 					save.setEnabled(false);
@@ -785,6 +793,16 @@ public class AddInvoiceWindow extends Window {
 			if (!StringUtils.isTrimEmpty(amountValue.getValue())) {
 				BigDecimal num = NumberUtils.toBigDecimal(amountValue.getValue());
 				amountValue.setBigDecimalValue(NumberUtils.toString(num, 2, true));
+			}
+		});
+		amountValue.addBlurListener(e -> {
+			ContractInvoice invoice = getExistsInvoice();;
+			if (invoice != null) {
+				NotificationUtil.show("Resource Ref., Amount, Vessel Name to determine the Invoice already exists.");
+				amountValue.setValidationVisible(true);
+				save.setEnabled(false);
+				submit.setEnabled(false);
+				return;
 			}
 		});
 
