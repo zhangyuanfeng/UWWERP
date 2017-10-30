@@ -170,9 +170,6 @@ public class ContractDetailCostView extends CustomComponent implements CostRefre
 				if (contractInvoiceDetailService.findByContractCost(commodityCost).size() > 0)
 					return null;
 
-				if (!commodityCost.getStatus().equals(ItemEnum.getInstance().COST_STATUS_CONFIRM.getItem()))
-					return null;
-
 				CheckBox checkBox = new CheckBox();
 				checkBox.setValue(commodityCostList.contains(commodityCost));
 				checkBox.addValueChangeListener((e) -> {

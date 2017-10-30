@@ -132,7 +132,7 @@ public class ScheduleService {
 	}
 
 	// 期货数据
-	@Scheduled(cron = "0 30 17 * * ?")
+	//@Scheduled(cron = "0 30 17 * * ?")
 	public void derivativeBalance() throws Exception {
 		logger.info("DerivativeBalance...start");
 		derivativeBalanceService.dailyBalance();

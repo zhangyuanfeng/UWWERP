@@ -799,6 +799,17 @@ public class ContractresourceService {
 			}
 		}
 
+		PriceIndex priceDMTIndex = priceIndexRepository.findByComponentCode("DMT");
+		List<ResourceComponent> componentDMTList = resourceComponentService
+				.findByContractresourceAndPriceIndex(resourceItem, priceDMTIndex);
+
+		for (ResourceComponent component : componentDMTList) {
+			if (component.getComponentValueStage() != null
+					&& component.getComponentValueStage().contains(parameterPeriod)) {
+				DMTamount = DMTamount.add(component.getValue());
+			}
+		}
+		
 		for (ResourceComponent component : componentList) {
 			if (component.getComponentValueStage() != null && component.getComponentValueStage().contains("|Load|")) {
 				BLamount = BLamount.add(component.getValue());
@@ -821,7 +832,6 @@ public class ContractresourceService {
 		}
 		
 		if (unitComponent != null) {
-			DMTamount = moisture.multiply(WMTamount).divide(new BigDecimal(100), 3, BigDecimal.ROUND_HALF_UP);
 			if (!ObjectUtils.isEmpty(provisionaltypicalValueList)) {
 				for (ContractResourcePrice crPrice : provisionaltypicalValueList) {
 					String uomType = crPrice.getUomType() == null ? "" : crPrice.getUomType().getName();
