@@ -9,13 +9,16 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 import org.tepi.filtertable.paged.PagedFilterControlConfig;
 
+import com.bpt.entity.RMBHKD;
 import com.bpt.service.RMBHKDSearchService;
+import com.bpt.service.RMBHKDService;
 import com.bpt.ui.component.BigDecimalLabel;
 import com.bpt.ui.component.ErpPagedFilterTable;
 import com.bpt.ui.view.BaseView;
 import com.bpt.ui.view.excel.ExcelView;
 import com.bpt.ui.view.excel.rmbHKD.search.RMBHKDRequest;
 import com.bpt.ui.view.excel.rmbHKD.search.RMBHKDResponse;
+import com.constant.StringConstants;
 import com.vaadin.addon.charts.Chart;
 import com.vaadin.addon.charts.model.AxisTitle;
 import com.vaadin.addon.charts.model.AxisType;
@@ -35,7 +38,9 @@ import com.vaadin.server.FontAwesome;
 import com.vaadin.spring.annotation.SpringView;
 import com.vaadin.spring.annotation.UIScope;
 import com.vaadin.ui.Button;
+import com.vaadin.ui.CssLayout;
 import com.vaadin.ui.CustomComponent;
+import com.vaadin.ui.UI;
 import com.vaadin.v7.data.util.BeanItemContainer;
 import com.vaadin.v7.data.util.IndexedContainer;
 import com.vaadin.v7.shared.ui.datefield.Resolution;
@@ -56,6 +61,8 @@ public class RMBHKDManageView extends CustomComponent implements BaseView {
 	
 	@Autowired
 	private RMBHKDSearchService rmbHKDSearchService;
+	@Autowired
+	private RMBHKDService rmbHKDService;
 	
 	@Autowired
 	private ApplicationContext context;
@@ -65,6 +72,8 @@ public class RMBHKDManageView extends CustomComponent implements BaseView {
 	private Button searchBtn;
 	private DateField startDateValue;
 	private DateField endDateValue;
+	
+	private Button addRMBHKD;
 	
 	private BeanItemContainer<RMBHKDResponse> container;
 	private ErpPagedFilterTable<IndexedContainer> pagedFilterTable;
@@ -85,7 +94,7 @@ public class RMBHKDManageView extends CustomComponent implements BaseView {
 		mainLayout.setSpacing(true);
 
 		// 工具条布局
-		HorizontalLayout barlayout = buildBarlayout();
+		CssLayout barlayout = buildBarlayout();
 		mainLayout.addComponent(barlayout);
 
 		// 表格数据布局
@@ -108,36 +117,46 @@ public class RMBHKDManageView extends CustomComponent implements BaseView {
 		setCompositionRoot(mainLayout);
 	}
 	
-	private HorizontalLayout buildBarlayout() {
-		HorizontalLayout barlayout = new HorizontalLayout();
+	private CssLayout buildBarlayout() {
+		CssLayout barlayout = new CssLayout();
+		barlayout.setWidth("100%");
+		
+		HorizontalLayout layout = new HorizontalLayout();
+		barlayout.addComponent(layout);
+		barlayout.setStyleName("erp-primary erp-pull-left");
 		
 		// 按照起止时间段搜索
 		Label dateLabel = new Label("Date:");
 		dateLabel.setStyleName("erp-form-label");
-		barlayout.addComponent(dateLabel);
+		layout.addComponent(dateLabel);
 		startDateValue = new DateField();
 		startDateValue.setResolution(Resolution.MONTH);
 		startDateValue.addStyleName("erp-form-control");
 		startDateValue.setWidth("120px");
 		startDateValue.setDateFormat("yyyy-MM");
-		barlayout.addComponent(startDateValue);
+		layout.addComponent(startDateValue);
 		
 		Label toLabel = new Label("--");
 		toLabel.setStyleName("erp-form-label ");
-		barlayout.addComponent(toLabel);
+		layout.addComponent(toLabel);
 
 		endDateValue = new DateField();
 		endDateValue.setResolution(Resolution.MONTH);
 		endDateValue.addStyleName("erp-form-control");
 		endDateValue.setWidth("120px");
 		endDateValue.setDateFormat("yyyy-MM");
-		barlayout.addComponent(endDateValue);
+		layout.addComponent(endDateValue);
 		
 		//Search
 		searchBtn = new Button("Search");
 		searchBtn.setWidth("120px");
 		searchBtn.addStyleName("erp-form-control");
-		barlayout.addComponent(searchBtn);
+		layout.addComponent(searchBtn);
+		
+		addRMBHKD = new Button("Add RMB-HKD");
+		addRMBHKD.setIcon(FontAwesome.PLUS);
+		addRMBHKD.addStyleName("erp-btn erp-primary erp-pull-right");
+		barlayout.addComponent(addRMBHKD);
 
 		return barlayout;
 	}
@@ -161,6 +180,7 @@ public class RMBHKDManageView extends CustomComponent implements BaseView {
 		filterTable.setColumnHeader("variety", "变化");
 		filterTable.setColumnHeader("safeMiddleRate", "外管局中间价");
 		filterTable.setColumnHeader("safeVariety", "变化");
+		filterTable.setColumnHeader("action", "操作");
 		
 		filterTable.addGeneratedColumn("variety", new ColumnGenerator() {
 			@Override
@@ -217,8 +237,32 @@ public class RMBHKDManageView extends CustomComponent implements BaseView {
 				return operationLayout;
 			}
 		});
+		
+		filterTable.addGeneratedColumn("action", new ColumnGenerator() {
+			@Override
+			public Object generateCell(final Table source, final Object itemId, Object columnId) {
+				RMBHKDResponse elementData = (RMBHKDResponse) itemId;
+				
+				HorizontalLayout operationLayout = new HorizontalLayout();
+				
+				Button editButton = new Button(StringConstants.EDIT);
+				operationLayout.addComponents(editButton);
+				
+				editButton.setStyleName("link erp-txt-blue");
+				
+				editButton.addClickListener(e -> {
+					
+					RMBHKDEditView editView = new RMBHKDEditView(context);
+					editView.initData(rmbHKDService.findById(elementData.getId()));
+					editView.setWidth("400px");
+					UI.getCurrent().addWindow(editView);
+				});
+				
+				return operationLayout;
+			}
+		});
 
-		filterTable.setVisibleColumns("date", "buyingRate", "sellingRate", "middleRate", "variety", "safeMiddleRate", "safeVariety");
+		filterTable.setVisibleColumns("date", "buyingRate", "sellingRate", "middleRate", "variety", "safeMiddleRate", "safeVariety", "action");
 		
 		return filterTable;
 	}
@@ -271,11 +315,13 @@ public class RMBHKDManageView extends CustomComponent implements BaseView {
         configuration.addSeries(ls);  
         configuration.addSeries(safeLs);  
         
-        YAxis yAxis = configuration.getyAxis();
-        yAxis.setTitle(new AxisTitle(""));
-        yAxis.setMin(min.setScale(-2, BigDecimal.ROUND_DOWN).intValue());
-        yAxis.setStartOnTick(false);
-        yAxis.setShowFirstLabel(false);
+        if (min != null) {
+        	 YAxis yAxis = configuration.getyAxis();
+             yAxis.setTitle(new AxisTitle(""));
+             yAxis.setMin(min.setScale(-2, BigDecimal.ROUND_DOWN).intValue());
+             yAxis.setStartOnTick(false);
+             yAxis.setShowFirstLabel(false);
+        }
         
         Legend legend = configuration.getLegend();
         legend.setLayout(LayoutDirection.VERTICAL);
@@ -295,7 +341,7 @@ public class RMBHKDManageView extends CustomComponent implements BaseView {
 			else
 				request.setDateStart(startDateValue.getValue());
 			
-			if(endDateValue.getValue() != null)
+			if(endDateValue.getValue() == null)
 				request.setDateEnd(null);
 			else
 				request.setDateEnd(endDateValue.getValue());
@@ -303,9 +349,16 @@ public class RMBHKDManageView extends CustomComponent implements BaseView {
 			// 搜索结果列表
 			updateRMBHKD();
 		});
+		
+		addRMBHKD.addClickListener(e -> {
+			RMBHKDEditView editView = new RMBHKDEditView(context);
+			editView.initData(new RMBHKD());
+			editView.setWidth("400px");
+			UI.getCurrent().addWindow(editView);
+		});
 	}
 	
-	private void updateRMBHKD(){
+	public void updateRMBHKD(){
 		container.removeAllItems();
 		
 		List<RMBHKDResponse> rmbHKDList = rmbHKDSearchService.findRMBHKDBySql(request);
@@ -364,5 +417,4 @@ public class RMBHKDManageView extends CustomComponent implements BaseView {
 	public String getParentViewName() {
 		return ExcelView.EXCEL_VIEW;
 	}
-
 }
