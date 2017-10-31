@@ -132,7 +132,7 @@ END AS 'Qty(DMT)',
 		other.amount
 	END,
 	0
-) AS 'Outstanding',,crf.qp_start_time AS 'QPStartTime',crf.qp_end_time AS 'QPEndTime'
+) AS 'Outstanding',crf.qp_start_time AS 'QPStartTime',crf.qp_end_time AS 'QPEndTime'
 FROM
 	contractresource
 LEFT JOIN  contractresource cr ON contractresource.counterparty_resource = cr.id

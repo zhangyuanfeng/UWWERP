@@ -38,10 +38,6 @@ public class LCSearchService {
 				+ " LEFT JOIN item cy ON lc.lc_currency_id = cy.id" + " LEFT JOIN item ty ON lc.lc_type_id = ty.id"
 				+ " LEFT JOIN `user` us ON lc.create_by = us.id where 1=1";
 		
-		sql += " AND ( ctr.id is null OR ctr.trader_id = '" + getCurrentUser().getId() + "' OR "
-				+ getCurrentUser().getId() + " in (select um.user_id from user_memeber um WHERE "
-				+ " um.team_id = 1 or um.team_id = 3 or um.team_id = ctr.profit_center_id or team_id = ctr.cost_center ) ) ";
-
 		if (request.getLcRef() != null) {
 			sql += " and lc.lc_reference = '" + request.getLcRef() + "'";
 		}
