@@ -5,13 +5,14 @@ SELECT
 	cr.exportContractRef,
 	cr.blDate,
 	cr.vesselName,
-	IFNULL(lc.lc_status, 'Normal') AS lcStatus,
-	str_to_date(lc.last_day, '%Y-%m-%d') as lcDueDate,
 	IFNULL(ciq.ciq_status, 'Normal') as ciqStatus,
 	DATE_FORMAT(str_to_date(ciq.norDate, '%Y-%m-%d'),'%Y-%m-%d') as norDate,
 	DATE_FORMAT(str_to_date(ciq.last_day, '%Y-%m-%d'),'%Y-%m-%d') as ciqDueDate,
 	DATE_FORMAT(str_to_date(ciq.disportDate, '%Y-%m-%d'),'%Y-%m-%d') as ciqReceivedDate,
-	i.status_name AS finalInvoiceStatus
+	i.status_name AS finalInvoiceStatus,
+	cq.final_inv_warning,
+	ic.import_inv_warning,
+	ec.export_inv_warning
 FROM
 	contract c
 
@@ -42,102 +43,6 @@ LEFT JOIN (
 	GROUP BY c.id
 
 ) cr ON cr.contractId = c.id
-
-LEFT JOIN (
-	-- 对日期进行比较，并以lc_date作为是否存在lc的依据
-	SELECT
-		id,
-		last_day,
-		CASE 
-			WHEN today < seven_day THEN 'Normal'
-			WHEN today <= last_day THEN 
-					CASE WHEN lc_date IS NULL THEN 'Soon Due'
-					ELSE 'Normal' END			
-			ELSE 
-					CASE WHEN lc_date IS NULL THEN 'Past Due'
-					ELSE 
-							CASE WHEN  lc_date <= last_day THEN 'Normal'
-							ELSE 'Completed With Past Due'  END
-					END
-			END lc_status
-	FROM(
-		-- 对日期进行预处理
-		SELECT
-			id,
-			CURDATE() as today,
-			CASE 
-					WHEN date_type = 'CD' THEN DATE_ADD(cd_event_date,INTERVAL date_value DAY)
-					WHEN date_type = 'LD' THEN DATE_ADD(ld_event_date,INTERVAL date_value DAY)
-					WHEN date_type = 'DD' THEN date_value
-					WHEN date_type = 'SD' THEN DATE_ADD(sd_event_date,INTERVAL date_value DAY)
-					WHEN date_type = 'DC' THEN DATE_ADD(dc_event_date,INTERVAL date_value DAY)
-			ELSE NULL END last_day,
-			CASE 
-					WHEN date_type = 'CD' THEN DATE_SUB(DATE_ADD(cd_event_date,INTERVAL date_value DAY), INTERVAL 7 DAY) 
-					WHEN date_type = 'LD' THEN DATE_SUB(DATE_ADD(ld_event_date,INTERVAL date_value DAY), INTERVAL 7 DAY) 
-					WHEN date_type = 'DD' THEN DATE_SUB(date_value, INTERVAL 7 DAY) 
-					WHEN date_type = 'SD' THEN DATE_SUB(DATE_ADD(sd_event_date,INTERVAL date_value DAY), INTERVAL 7 DAY) 
-					WHEN date_type = 'DC' THEN DATE_SUB(DATE_ADD(dc_event_date,INTERVAL date_value DAY), INTERVAL 7 DAY) 
-			ELSE NULL END seven_day,
-			lc_date
-		FROM (
-			-- 找出合同在不同纬度上相关的日期
-			SELECT
-				c.id,
-				SUBSTR(c.payment_due_date FROM 1 FOR 2) AS date_type,
-				SUBSTR(c.payment_due_date FROM 3 FOR LENGTH(c.payment_due_date)) AS date_value,
-				DATE(lg.lc_date) AS lc_date,
-				DATE(c.contract_date) AS cd_event_date,
-				DATE(ld.event_time) AS ld_event_date,
-				DATE(sd.event_time) AS sd_event_date,
-				DATE(dc.event_time) AS dc_event_date				
-			FROM contract c
-			LEFT JOIN (
-				SELECT lr.contract_id, lr.lc_date
-				FROM (
-					SELECT r.contract_id, l.lc_date
-					FROM contractresource r
-					LEFT JOIN lc_resource_mapping lm ON lm.resource_id = r.id
-					LEFT JOIN letterofcredit l ON l.id = lm.lc_id
-					WHERE l.status_id = 121
-					ORDER BY l.request_date 
-				)lr 
-				GROUP BY lr.contract_id	
-			) lg on lg.contract_id = c.id
-			LEFT JOIN (
-				SELECT e.contract_id, e.event_time
-				FROM (
-					SELECT e.contract_id, e.event_time
-					FROM contract_shipment_event e 
-					WHERE e.event_id = 18
-					ORDER BY e.event_time 
-				)e 
-				GROUP BY e.contract_id
-			)ld ON ld.contract_id = c.id
-			LEFT JOIN (
-				SELECT e.contract_id, e.event_time
-				FROM (
-					SELECT e.contract_id, e.event_time
-					FROM contract_shipment_event e 
-					WHERE e.event_id = 313
-					ORDER BY e.event_time 
-				)e 
-				GROUP BY e.contract_id
-			)sd ON sd.contract_id = c.id
-			LEFT JOIN (
-				SELECT e.contract_id, e.event_time
-				FROM (
-					SELECT e.contract_id, e.event_time
-					FROM contract_shipment_event e 
-					WHERE e.event_id = 356
-					ORDER BY e.event_time 
-				)e 
-				GROUP BY e.contract_id
-			)dc ON dc.contract_id = c.id	
-			WHERE IFNULL(c.payment_term_id, -1) = 12 AND LENGTH(IFNULL(c.payment_due_date, '')) > 2
-		)lx
-	)lm WHERE last_day IS NOT NULL
-) lc ON lc.id = c.id
 LEFT JOIN (
 	SELECT
 		contract_id,
@@ -260,4 +165,176 @@ LEFT JOIN (
 	)i
 	GROUP BY i.contract_id
 ) i ON i.contract_id = c.id
-WHERE lc.lc_status = 'Completed With Past Due' OR ciq.ciq_status = 'Completed With Past Due'
+LEFT JOIN (
+	SELECT 
+		iv.contract_id,
+		GROUP_CONCAT(DISTINCT iv.final_inv_info SEPARATOR ' / ') AS final_inv_warning
+	FROM (
+		SELECT 
+			rd.contract_id,
+			rd.resource_id,
+			rd.today,
+			rd.inv_due_date,
+			rd.final_inv_date,
+			CASE WHEN rd.inv_due_date IS NOT NULL AND rd.today > rd.inv_due_date THEN
+					CASE WHEN rd.final_inv_date IS NULL OR rd.final_inv_date > rd.inv_due_date THEN
+						'Out OF Date'
+					ELSE NULL END
+			ELSE NULL END final_inv_info
+		FROM(
+			SELECT
+				c.id AS contract_id,
+				r.id AS resource_id,
+				CASE 
+					WHEN ci.ciq_date IS NULL AND qi.qp_date IS NULL THEN NULL
+					WHEN ci.ciq_date IS NOT NULL AND qi.qp_date IS NULL THEN 
+							CASE WHEN c.role_id = 1 THEN DATE_ADD(ci.ciq_date, INTERVAL 9 DAY) 
+							ELSE DATE_ADD(ci.ciq_date, INTERVAL 6 DAY) END
+					WHEN ci.ciq_date IS NULL AND qi.qp_date IS NOT NULL THEN 
+							CASE WHEN c.role_id = 1 THEN  DATE_ADD(qi.qp_date, INTERVAL 9 DAY) 
+							ELSE DATE_ADD(qi.qp_date, INTERVAL 6 DAY) END
+					WHEN ci.ciq_date > qi.qp_date THEN 
+							CASE WHEN c.role_id = 1 THEN DATE_ADD(ci.ciq_date,INTERVAL 9 DAY) 
+							ELSE DATE_ADD(ci.ciq_date, INTERVAL 6 DAY) END
+					ELSE 
+							CASE WHEN c.role_id = 1 THEN DATE_ADD(qi.qp_date, INTERVAL 9 DAY) 
+							ELSE DATE_ADD(qi.qp_date, INTERVAL 6 DAY) END
+				END inv_due_date,
+				ii.final_inv_date,
+				CURDATE() as today
+			FROM contractresource r
+			LEFT JOIN contract c ON c.id = r.contract_id
+			LEFT JOIN (
+				-- 资源的CIQ情况
+				SELECT
+					contractresource_id,
+					MIN(update_date) AS ciq_date
+				FROM resource_component_history
+				WHERE dd_id IS NOT NULL AND event_id IS NULL AND component_id = 2
+				GROUP BY contractresource_id
+			)ci ON ci.contractresource_id = r.id
+			LEFT JOIN (
+				SELECT
+					contract_resource_id,
+					MAX(qp_end_time) AS qp_date
+				FROM contract_resource_forcast
+				GROUP BY contract_resource_id
+			)qi ON qi.contract_resource_id = r.id
+			LEFT JOIN (	
+				SELECT					
+					MAX(h.update_time) AS final_inv_date,
+					c.contractresource_id
+				FROM contract_invoice i
+				LEFT JOIN contract_invoice_detail d ON d.invoice_id = i.id
+				LEFT JOIN contract_cost c ON c.id = d.cost_id
+				LEFT JOIN contract_invoice_history h ON h.contract_invoice_id = i.id
+				LEFT JOIN item s ON s.id = h.invoice_status_id
+				WHERE h.invoice_type_id = 156	AND s.`name` = 'Approved'
+				GROUP BY c.contractresource_id
+			) ii ON ii.contractresource_id = r.id
+		) rd
+	) iv
+	GROUP BY iv.contract_id
+) cq ON cq.contract_id = c.id
+LEFT JOIN (
+	-- import
+	SELECT 
+		it.contract_id,
+		GROUP_CONCAT(DISTINCT it.import_inv_info SEPARATOR ' / ') AS import_inv_warning
+	FROM (
+		SELECT
+			ii.contract_id,
+			ii.invoice_ref,
+			CASE WHEN ii.import_inv_due_date IS NOT NULL AND today > ii.import_inv_due_date THEN
+				CASE WHEN ii.inv_complete_date IS NULL OR ii.inv_complete_date > ii.import_inv_due_date THEN
+					'Out OF Date'
+				ELSE NULL END
+			ELSE NULL END	import_inv_info
+		FROM  (
+			SELECT
+				c.id AS contract_id,
+				i.invoice_ref,
+				iah.inv_approve_date,
+				DATE_ADD(iah.inv_approve_date ,INTERVAL 6 DAY) AS import_inv_due_date,
+				CURDATE() as today,
+				ich.inv_complete_date
+			FROM contract c
+			LEFT JOIN contractresource r ON  c.id = r.contract_id
+			LEFT JOIN contract_cost co ON CASE WHEN co.contractresource_id IS NULL THEN co.contract_id = c.id ELSE co.contractresource_id = r.id END
+			LEFT JOIN contract_invoice_detail d ON co.id = d.cost_id
+			LEFT JOIN  contract_invoice i ON d.invoice_id = i.id
+			LEFT JOIN (
+				SELECT 
+					h.contract_invoice_id,
+					MIN(h.update_time) AS inv_approve_date
+				FROM contract_invoice_history h
+				LEFT JOIN item s ON s.id = h.invoice_status_id
+				WHERE s.`name` = 'Approved'
+				GROUP BY h.contract_invoice_id
+			) iah ON iah.contract_invoice_id = i.id
+			LEFT JOIN (
+				SELECT 
+					h.contract_invoice_id,
+					MIN(h.update_time) AS inv_complete_date
+				FROM contract_invoice_history h
+				LEFT JOIN item s ON s.id = h.invoice_status_id
+				WHERE s.`name` = 'Completed' OR s.`name` = 'Customer Confirmed'
+				GROUP BY h.contract_invoice_id
+			) ich ON ich.contract_invoice_id = i.id
+			WHERE c.role_id = 1
+		) ii
+	)it
+	GROUP BY it.contract_id
+) ic ON ic.contract_id = c.id AND c.role_id = 1
+LEFT JOIN (
+	-- export
+	SELECT 
+		it.contract_id,
+		GROUP_CONCAT(DISTINCT it.import_inv_info SEPARATOR ' / ') AS export_inv_warning
+	FROM (
+		SELECT
+			ii.contract_id,
+			ii.invoice_ref,
+			CASE WHEN ii.import_inv_due_date IS NOT NULL AND today > ii.import_inv_due_date THEN
+				CASE WHEN ii.inv_complete_date IS NULL OR ii.inv_complete_date > ii.import_inv_due_date THEN
+					'Out OF Date'
+				ELSE NULL END
+			ELSE NULL END	import_inv_info
+		FROM  (
+			SELECT
+				c.id AS contract_id,
+				i.invoice_ref,
+				iah.inv_approve_date,
+				DATE_ADD(iah.inv_approve_date ,INTERVAL 14 DAY) AS import_inv_due_date,
+				CURDATE() as today,
+				ich.inv_complete_date
+			FROM contract c
+			LEFT JOIN contractresource r ON  c.id = r.contract_id
+			LEFT JOIN contract_cost co ON CASE WHEN co.contractresource_id IS NULL THEN co.contract_id = c.id ELSE co.contractresource_id = r.id END
+			LEFT JOIN contract_invoice_detail d ON co.id = d.cost_id
+			LEFT JOIN  contract_invoice i ON d.invoice_id = i.id
+			LEFT JOIN (
+				SELECT 
+					h.contract_invoice_id,
+					MIN(h.update_time) AS inv_approve_date
+				FROM contract_invoice_history h
+				LEFT JOIN item s ON s.id = h.invoice_status_id
+				WHERE s.`name` = 'Approved'
+				GROUP BY h.contract_invoice_id
+			) iah ON iah.contract_invoice_id = i.id
+			LEFT JOIN (
+				SELECT 
+					h.contract_invoice_id,
+					MIN(h.update_time) AS inv_complete_date
+				FROM contract_invoice_history h
+				LEFT JOIN item s ON s.id = h.invoice_status_id
+				WHERE s.`name` = 'Completed' OR s.`name` = 'Customer Confirmed'
+				GROUP BY h.contract_invoice_id
+			) ich ON ich.contract_invoice_id = i.id
+			WHERE c.role_id = 2
+		) ii
+	)it
+	GROUP BY it.contract_id
+) ec ON ec.contract_id = c.id AND c.role_id = 2
+
+WHERE ciq.ciq_status = 'Completed With Past Due' OR ec.export_inv_warning = 'Out OF Date' OR ic.import_inv_warning = 'Out OF Date' OR cq.final_inv_warning = 'Out OF Date'
