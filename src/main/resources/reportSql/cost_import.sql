@@ -132,7 +132,7 @@ END AS 'Qty(DMT)',
 		other.amount
 	END,
 	0
-) AS 'Outstanding'
+) AS 'Outstanding',crf.qp_start_time AS 'QPStartTime',crf.qp_end_time AS 'QPEndTime'
 FROM
 	contractresource
 LEFT JOIN contract_resource_forcast crf ON crf.contract_resource_id = contractresource.id /*预付款发票*/

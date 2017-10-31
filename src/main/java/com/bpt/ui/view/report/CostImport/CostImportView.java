@@ -135,6 +135,8 @@ public class CostImportView extends CustomComponent implements BaseView {
 		tabsMap.put("Unsettled_Cost", BigDecimal.class.getName());
 		tabsMap.put("TotalSettled_Value", BigDecimal.class.getName());
 		tabsMap.put("Outstanding", BigDecimal.class.getName());
+		tabsMap.put("QPStartTime", Date.class.getName());
+		tabsMap.put("QPEndTime", Date.class.getName());
 
 		headerEndatas.put("Crt_No.", "Crt No.");
 		headerEndatas.put("Res_No.", "Res No.");
@@ -164,6 +166,8 @@ public class CostImportView extends CustomComponent implements BaseView {
 		headerEndatas.put("Unsettled_Cost", "Unsettled other Cost");
 		headerEndatas.put("TotalSettled_Value", "TotalSettled Value");
 		headerEndatas.put("Outstanding", "Outstanding");
+		headerEndatas.put("QPStartTime", "QPStartTime");
+		headerEndatas.put("QPEndTime", "QPEndTime");
 	}
 
 	/**
@@ -237,9 +241,13 @@ public class CostImportView extends CustomComponent implements BaseView {
 
 		ErpFilterGenerator settlementImportFilterGenerator = new ErpFilterGenerator();
 		settlementImportFilterGenerator.setSelectFilterColumns("Crt_No.", "Res_No.","Commodity_CN","Commodity");
+		settlementImportFilterGenerator.setCalFilterColumns("PrePaid_Inv","pro_Inv","pa_Inv","final_Inv","fd_Inv","laytime_Inv","OTHERCOST","Unsettled_Cost","TotalSettled_Value","Outstanding");
 		filterTable.setFilterGenerator(settlementImportFilterGenerator);
 
 		filterTable.setFilterBarVisible(true);
+		filterTable.setFooterVisible(true);
+		// Summary标志
+		filterTable.setColumnFooter("Crt_No.", "Summary");
 
 		container = new ErpIndexedContainer(tabsMap);
 		filterTable.setContainerDataSource(container);

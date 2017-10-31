@@ -135,7 +135,7 @@ public class ScheduleService {
 	}
 	
 	// 读取港元外汇数据
-	@Scheduled(cron = "0 0 16 * * ?")
+	//@Scheduled(cron = "0 0 16 * * ?")
 	public void RMBHKDData() throws Exception {
 		// 文件默认在本地
 		Item directory = ItemEnum.getInstance().RMB_HKD_FOLDER.getItem();

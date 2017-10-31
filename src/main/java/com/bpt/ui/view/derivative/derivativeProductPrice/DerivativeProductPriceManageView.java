@@ -109,7 +109,7 @@ public class DerivativeProductPriceManageView extends CustomComponent implements
 		startDateValue.setResolution(Resolution.MONTH);
 		startDateValue.addStyleName("erp-form-control");
 		startDateValue.setWidth("120px");
-		startDateValue.setDateFormat("yyyy-MM");
+		startDateValue.setDateFormat("yyyy-MM-dd");
 		barlayout.addComponent(startDateValue);
 		
 		Label toLabel = new Label("--");
@@ -120,7 +120,7 @@ public class DerivativeProductPriceManageView extends CustomComponent implements
 		endDateValue.setResolution(Resolution.MONTH);
 		endDateValue.addStyleName("erp-form-control");
 		endDateValue.setWidth("120px");
-		endDateValue.setDateFormat("yyyy-MM");
+		endDateValue.setDateFormat("yyyy-MM-dd");
 		barlayout.addComponent(endDateValue);
 		
 		productContainer = new BeanItemContainer<DerivativeProduct>(DerivativeProduct.class);

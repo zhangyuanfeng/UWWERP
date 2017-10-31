@@ -133,7 +133,7 @@ public class RMBHKDManageView extends CustomComponent implements BaseView {
 		startDateValue.setResolution(Resolution.MONTH);
 		startDateValue.addStyleName("erp-form-control");
 		startDateValue.setWidth("120px");
-		startDateValue.setDateFormat("yyyy-MM");
+		startDateValue.setDateFormat("yyyy-MM-dd");
 		layout.addComponent(startDateValue);
 		
 		Label toLabel = new Label("--");
@@ -144,7 +144,7 @@ public class RMBHKDManageView extends CustomComponent implements BaseView {
 		endDateValue.setResolution(Resolution.MONTH);
 		endDateValue.addStyleName("erp-form-control");
 		endDateValue.setWidth("120px");
-		endDateValue.setDateFormat("yyyy-MM");
+		endDateValue.setDateFormat("yyyy-MM-dd");
 		layout.addComponent(endDateValue);
 		
 		//Search

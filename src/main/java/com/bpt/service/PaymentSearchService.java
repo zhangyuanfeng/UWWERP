@@ -9,9 +9,11 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.RowMapper;
 import org.springframework.stereotype.Service;
 
+import com.bpt.entity.User;
 import com.bpt.ui.view.physical.Contract.Payment.search.PaymentRequest;
 import com.bpt.ui.view.physical.Contract.Payment.search.PaymentResponse;
 import com.bpt.ui.view.physical.Contract.Payment.search.ResourceResponse;
+import com.vaadin.server.VaadinSession;
 
 @Service
 public class PaymentSearchService {
@@ -48,6 +50,10 @@ public class PaymentSearchService {
 				+ " LEFT JOIN item ti ON f.attachment_type = ti.id WHERE ti.`name` = 'MT' GROUP BY p.id ) mt ON p.id = mt.id "
 				+" WHERE 1 = 1 ";
 
+		sql += " AND ( c.trader_id = '" + getCurrentUser().getId() + "' OR "
+				+ getCurrentUser().getId() + " in (select um.user_id from user_memeber um WHERE "
+				+ " um.team_id = 1 or um.team_id = 3 or um.team_id = c.profit_center_id or team_id = c.cost_center ) ) ";
+		
 		// 添加条件
 		if (request.getResourceRef() != null && !request.getResourceRef().isEmpty())
 			sql += " and cc.resourceRef like '%" + request.getResourceRef() + "%'";
@@ -89,5 +95,9 @@ public class PaymentSearchService {
 				+ "where cpd.payment_id = " + paymentId;
 
 		return jdbcTemplate.query(sql, rowMappernew);
+	}
+	
+	private User getCurrentUser() {
+		return (User) VaadinSession.getCurrent().getAttribute(User.class.getName());
 	}
 }

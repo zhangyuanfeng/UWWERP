@@ -352,25 +352,21 @@ public class ContractresourceService {
 			
 				List<ContractResourcePrice> priceList = contractResourcePriceRepository
 						.findByContractResource(resource);
-				ContractResourcePrice mainPrice = null;
+				ResourcePriceQp mainQP = null;
 				for (ContractResourcePrice price : priceList) {
 					if (price.getPriceType().getId() == ItemConstants.ITEM_FINAL_PRICE) {
-						PriceComponentDetail priceComponet = priceComponentDetailRepository.findByComponentNameAndComponentType(price.getComponentName(), price.getPriceType());
-						if (priceComponet != null && priceComponet.getMainComponent() != null&& priceComponet.getMainComponent() > 0) {
-							mainPrice = price;
+						List<ResourcePriceQp> qpList = resourcePriceQpRepository.findByContractResourcePrice(price);
+						for(ResourcePriceQp qp:qpList){
+							if(qp.getPriceIndexNameId().getShip()==null){
+								mainQP = qp;
+								break;
+							}
+						}
+						if(mainQP!=null){
 							break;
 						}
 					}
 				}
-				if(mainPrice!=null){
-					ResourcePriceQp mainQP = null;
-					List<ResourcePriceQp> qpList = resourcePriceQpRepository.findByContractResourcePrice(mainPrice);
-					for(ResourcePriceQp qp:qpList){
-						if(qp.getPriceIndexNameId().getShip()==null){
-							mainQP = qp;
-							break;
-						}
-					}
 					
 					if(mainQP!=null){
 						if (mainQP.getPeriodTypeId().getId() == ItemConstants.ITEM_QP_Date_Range){
@@ -460,7 +456,7 @@ public class ContractresourceService {
 						}else{
 							priceForcast.setHasQP(0);
 						}
-					}
+					
 			
 			priceForcast.setNorDate(getNorDate(resource));
 			

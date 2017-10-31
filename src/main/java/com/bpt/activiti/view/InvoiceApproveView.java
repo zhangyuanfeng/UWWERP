@@ -400,7 +400,7 @@ public class InvoiceApproveView extends CustomComponent implements LinkInvoiceSe
 		linkInvoiceTable.setColumnHeader("paymentStatus", StringConstants.PAYMENT_STATUS);
 
 		linkInvoiceTable.setColumnHeader("amount", StringConstants.AMOUNT);
-		linkInvoiceTable.setColumnHeader("offsetamount", StringConstants.AMOUNT);
+		linkInvoiceTable.setColumnHeader("offsetamount", StringConstants.Offset_Amount);
 		linkInvoiceTable.setColumnHeader("currency", StringConstants.Currency);
 		linkInvoiceTable.setColumnHeader("detail", StringConstants.Detail);
 
