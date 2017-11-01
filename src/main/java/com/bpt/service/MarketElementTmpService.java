@@ -296,7 +296,7 @@ public class MarketElementTmpService {
 
 	// 每天早上10点运行一次
 	@Scheduled(cron = "0 0 10 * * ?")
-	private void uploadTask() {
+	public void uploadTask() {
 		logger.info("MarketElementUploadService Start....");
 
 		// 根据指定路径读取文件列表

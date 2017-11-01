@@ -54,7 +54,8 @@ public class MarketFutureElementService {
 		}else{
 			if(element.getId()==ItemConstants.TSI_62||element.getId()==ItemConstants.TSI_65||element.getId()==ItemConstants.TSI_58
 					||element.getId()==ItemConstants.Platts_58||element.getId()==ItemConstants.Platts_62||element.getId()==ItemConstants.Platts_65
-					||element.getId()==ItemConstants.MB_58||element.getId()==ItemConstants.MB_62||element.getId()==ItemConstants.MB_65){
+					||element.getId()==ItemConstants.MB_58||element.getId()==ItemConstants.MB_62||element.getId()==ItemConstants.MB_65
+					||element.getId()==ItemConstants.FOB_NB_DMTU){
 				value = marketFutureElementRepository.findByElementAndPeriod(element, Start, End);
 			}else{
 				SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");  

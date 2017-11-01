@@ -11,10 +11,11 @@ SELECT
 	DATE_FORMAT(str_to_date(ciq.norDate, '%Y-%m-%d'),'%Y-%m-%d') as norDate,
 	DATE_FORMAT(str_to_date(ciq.last_day, '%Y-%m-%d'),'%Y-%m-%d') as ciqDueDate,
 	DATE_FORMAT(str_to_date(ciq.disportDate, '%Y-%m-%d'),'%Y-%m-%d') as ciqReceivedDate,
-	i.status_name AS finalInvoiceStatus
+	i.status_name AS finalInvoiceStatus,
+	company.company_code AS couterParty
 FROM
 	contract c
-
+LEFT JOIN company ON company.id = c.counterparty_id
 LEFT JOIN (	
 	-- 获取资源编号(出口资源取对应的进口资源编号)、出口合同编号、合同的资源的提单日、合同的资源的船只
 	SELECT
@@ -227,16 +228,9 @@ LEFT JOIN (
 				)f
 			)dpo ON dpo.resource_id = r.id
 			LEFT JOIN(
-				SELECT contractresource_id , event_date
-				FROM (				
-					SELECT 
-							e.contractresource_id,
-							date(e.event_time) as event_date
-					FROM contract_shipment_event e 
-					WHERE e.event_id = 20
-					ORDER BY e.event_time
-				)e
-				GROUP BY e.contractresource_id
+					select contractresource_id,min(update_date) as event_date from resource_component_history 
+					WHERE dd_id is not null and event_id is null and component_id =2
+					GROUP BY contractresource_id
 			) dr ON dr.contractresource_id = r.id
 		)c WHERE  last_day IS NOT NULL		
 	)d

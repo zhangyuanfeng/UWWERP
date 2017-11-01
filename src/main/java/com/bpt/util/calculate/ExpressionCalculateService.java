@@ -15,6 +15,7 @@ import java.util.regex.Pattern;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import com.bpt.entity.CommodityMarketValue;
 import com.bpt.entity.ContractCostPriceDetail;
 import com.bpt.entity.ContractResourcePrice;
 import com.bpt.entity.ContractResourcePriceForcast;
@@ -36,6 +37,7 @@ import com.bpt.repository.MarketElementRepository;
 import com.bpt.repository.PriceIndexRepository;
 import com.bpt.repository.ResourceComponentRepository;
 import com.bpt.repository.ResourcePriceQpRepository;
+import com.bpt.service.BLResourceMappingService;
 import com.bpt.service.ContractShipmentEventService;
 import com.bpt.service.MarketElementService;
 import com.bpt.service.MarketFutureElementService;
@@ -103,6 +105,9 @@ public class ExpressionCalculateService {
 
 	@Autowired
 	private ContractCostPriceDetailRepository contractCostPriceDetailRepository;
+	
+	@Autowired
+	private BLResourceMappingService blResourceMappingService;
 
 	public String getCalculateExpreession(ContractResourcePrice contractResourcePrice, String ParameterPeriod) {
 
@@ -269,7 +274,7 @@ public class ExpressionCalculateService {
 
 	}
 	
-	public BigDecimal getMarketPrice(ContractResourcePriceForcast forcast, String formuale){
+	public BigDecimal getMarketPrice(ContractResourcePriceForcast forcast, CommodityMarketValue commodityMarketValue){
 		try {
 			
 			ExpressionModel customOperatorExpressionModel = ExpressionModelFactory.getExpressionModel("CustomOperatorExpressionModel");
@@ -318,7 +323,7 @@ public class ExpressionCalculateService {
 				supOperatorManager.addOperatorImpl(new OperatorMaxRealReal());
 			}
 
-			String userexpression = formuale.replaceAll(" ", "");
+			String userexpression = commodityMarketValue.getPriceFormule().replaceAll(" ", "");
 
 			if (StringUtils.isTrimEmpty(userexpression)) {
 				return new BigDecimal("0");
@@ -354,7 +359,7 @@ public class ExpressionCalculateService {
 				}
 
 				MathematicalElement elementValue;
-				elementValue = getMartetValue(forcast,elements.get(i).toString());
+				elementValue = getMartetValue(forcast,elements.get(i).toString(),commodityMarketValue);
 				parameters.addParameter((String) elements.get(i), elementValue);
 			}
 
@@ -365,7 +370,10 @@ public class ExpressionCalculateService {
 
 			MathematicalElement result = expression2.evaluate(supOperatorManager, parameters);
 
-			return new BigDecimal(result.getRealValue());
+			if(commodityMarketValue.getPremium()!=null)
+				return new BigDecimal(result.getRealValue()).add(commodityMarketValue.getPremium());
+			else
+				return new BigDecimal(result.getRealValue());
 
 		} catch (ParsingException | EvalException e) {
 			// TODO Auto-generated catch block
@@ -508,8 +516,24 @@ public class ExpressionCalculateService {
 		return costPriceDetailValue.getPriceIndexValue();
 	}
 
-	public MathematicalElement getMartetValue(ContractResourcePriceForcast forcast, String indexName){
+	public MathematicalElement getMartetValue(ContractResourcePriceForcast forcast, String indexName,CommodityMarketValue commodityMarketValue){
 		BigDecimal value = new BigDecimal("0");
+		
+		if(indexName.equalsIgnoreCase("Discount")){
+			if(commodityMarketValue.getDiscount()!=null){
+				return NumberFactory.createReal(commodityMarketValue.getDiscount().doubleValue());
+			}else{
+				return NumberFactory.createReal(value.doubleValue());
+			}
+		}
+		
+		if(indexName.equalsIgnoreCase("LPDiscount")){
+			if(commodityMarketValue.getLpDiscount()!=null){
+				return NumberFactory.createReal(commodityMarketValue.getLpDiscount().doubleValue());
+			}else{
+				return NumberFactory.createReal(value.doubleValue());
+			}
+		}
 		
 		PriceIndex priceIndex = priceComponentRepository.findByCode(indexName);
 		if (priceIndex == null) {
@@ -517,10 +541,6 @@ public class ExpressionCalculateService {
 			return me;
 		}
 		
-		if (forcast.getNorDate() == null) {
-			MathematicalElement me = NumberFactory.createReal(value.doubleValue());
-			return me;
-		}
 		
 		if (priceIndex.getComponentType().getId() == 15) {
 				List<ResourceComponent> resourceComponentlist = resourceComponentRepository
@@ -530,15 +550,46 @@ public class ExpressionCalculateService {
 					value = resourceComponentlist.get(0).getValue();
 				}
 		} else if (priceIndex.getComponentType().getId() == 14) {
-
-			GregorianCalendar gcLast = (GregorianCalendar) Calendar.getInstance();
-			gcLast.setTime(forcast.getNorDate());
-			gcLast.add(Calendar.MONTH, 0);
-			gcLast.set(Calendar.DAY_OF_MONTH, 1);
-			Date startDay = gcLast.getTime();
-			gcLast.add(Calendar.MONTH, 1);
-			gcLast.add(Calendar.DATE, -1);
-			Date endDay = gcLast.getTime();
+			Date startDay;
+			Date endDay;
+			if(commodityMarketValue.getMainQP().startsWith("NOR")){				
+				if (forcast.getNorDate() == null) {
+					MathematicalElement me = NumberFactory.createReal(value.doubleValue());
+					return me;
+				}
+				GregorianCalendar gcLast = (GregorianCalendar) Calendar.getInstance();
+				gcLast.setTime(forcast.getNorDate());
+				gcLast.add(Calendar.MONTH, 0);
+				gcLast.set(Calendar.DAY_OF_MONTH, 1);
+				startDay = gcLast.getTime();
+				gcLast.add(Calendar.MONTH, 1);
+				gcLast.add(Calendar.DATE, -1);
+				endDay = gcLast.getTime();
+			}else{
+				Date loadDate = null;
+				
+				List<Ladingbill> bl = blResourceMappingService.findBLByResource(forcast.getContractresource());
+				if (bl.size() > 0) {
+					loadDate = bl.get(0).getIssueDate();
+				} else if (forcast.getContractresource().getLaycanEndDate() != null) {
+					loadDate = forcast.getContractresource().getLaycanEndDate();
+				} else if (forcast.getContractresource().getLatestShipmentDate() != null) {
+					loadDate = forcast.getContractresource().getLatestShipmentDate();
+				}
+				
+				if(loadDate!=null){
+					GregorianCalendar gcLast = (GregorianCalendar) Calendar.getInstance();
+					gcLast.setTime(forcast.getNorDate());
+					gcLast.add(Calendar.MONTH, 2);
+					gcLast.set(Calendar.DAY_OF_MONTH, 1);
+					startDay = gcLast.getTime();
+					gcLast.add(Calendar.MONTH, 1);
+					gcLast.add(Calendar.DATE, -1);
+					endDay = gcLast.getTime();
+				}else{
+					return NumberFactory.createReal(value.doubleValue());
+				}
+			}
 		
 			value = marketFutureElementRepository.findByElementAndPeriod(priceIndex, startDay, endDay);
 			if (value == null) {

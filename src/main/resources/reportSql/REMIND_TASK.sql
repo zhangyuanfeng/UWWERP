@@ -11,10 +11,11 @@ SELECT
 	DATE_FORMAT(str_to_date(ciq.norDate, '%Y-%m-%d'),'%Y-%m-%d') as norDate,
 	DATE_FORMAT(str_to_date(ciq.last_day, '%Y-%m-%d'),'%Y-%m-%d') as ciqDueDate,
 	DATE_FORMAT(str_to_date(ciq.disportDate, '%Y-%m-%d'),'%Y-%m-%d') as ciqReceivedDate,
-	i.status_name AS finalInvoiceStatus
+	i.status_name AS finalInvoiceStatus,
+	company.company_code AS couterParty, IFNULL(port.DISPORT,sport.DISPORT) AS disport
 FROM
 	contract c
-
+LEFT JOIN company ON company.id = c.counterparty_id
 LEFT JOIN (	
 	-- 获取资源编号(出口资源取对应的进口资源编号)、出口合同编号、合同的资源的提单日、合同的资源的船只
 	SELECT
@@ -42,7 +43,6 @@ LEFT JOIN (
 	GROUP BY c.id
 
 ) cr ON cr.contractId = c.id
-
 LEFT JOIN (
 	-- 对日期进行比较，并以lc_date作为是否存在lc的依据
 	SELECT
@@ -253,4 +253,29 @@ LEFT JOIN (
 	)i
 	GROUP BY i.contract_id
 ) i ON i.contract_id = c.id
-WHERE lc.lc_status = 'Completed With Past Due' OR ciq.ciq_status = 'Completed With Past Due'
+LEFT JOIN(
+    SELECT
+				ccr.contract_id as 'CPORT_ID',
+        TRIM(
+            GROUP_CONCAT(`port`.`name` SEPARATOR '/')
+        ) AS 'DISPORT'
+    FROM
+        disport_declaration
+    LEFT JOIN `port` ON `port`.id = disport_declaration.port_id
+    LEFT JOIN contractresource ON disport_declaration.resource_id = contractresource.id
+    LEFT JOIN contractresource ccr ON contractresource.counterparty_resource = ccr.id
+    GROUP BY
+        ccr.contract_id ) port ON port.CPORT_ID = c.id
+LEFT JOIN(
+    SELECT
+				contractresource.contract_id as 'CPORT_ID',
+        TRIM(
+            GROUP_CONCAT(`port`.`name` SEPARATOR '/')
+        ) AS 'DISPORT'
+    FROM
+        disport_declaration
+    LEFT JOIN `port` ON `port`.id = disport_declaration.port_id
+    LEFT JOIN contractresource ON disport_declaration.resource_id = contractresource.id
+    GROUP BY
+        contractresource.contract_id ) sport ON sport.CPORT_ID = c.id
+WHERE c.status_id NOT IN ('8','9','10','11','12','13')

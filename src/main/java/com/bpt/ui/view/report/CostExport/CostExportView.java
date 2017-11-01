@@ -240,12 +240,12 @@ public class CostExportView extends CustomComponent implements BaseView {
 		filterTable.setSizeFull();
 
 		ErpFilterGenerator settlementImportFilterGenerator = new ErpFilterGenerator();
-		settlementImportFilterGenerator.setSelectFilterColumns("Crt_No.", "Res_No.","Commodity_CN","Commodity");
-		filterTable.setFilterGenerator(settlementImportFilterGenerator);
+		settlementImportFilterGenerator.setSelectFilterColumns("Crt_No.", "Res_No.","Crt_Party","Regard_As","Invoice_Party","Commodity_CN","Commodity");
 		settlementImportFilterGenerator.setCalFilterColumns("PrePaid_Inv","pro_Inv","pa_Inv","final_Inv","fd_Inv","laytime_Inv","OTHERCOST","Unsettled_Cost","TotalSettled_Value","Outstanding");
-
+		filterTable.setFilterGenerator(settlementImportFilterGenerator);
 		filterTable.setFilterBarVisible(true);
-
+		filterTable.setFooterVisible(true);
+		
 		container = new ErpIndexedContainer(tabsMap);
 		filterTable.setContainerDataSource(container);
 

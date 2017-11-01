@@ -32,7 +32,11 @@ public class ActivityControlService {
 	}
 	
 	public String findByTeamIdAndProcessName(CompanyTeam teamId,String processName) {
-		return activityControlRepository.findByTeamIdAndProcessName(teamId,processName).getFlowName();
+		ActivityControl activityControl = activityControlRepository.findByTeamIdAndProcessName(teamId,processName);
+		if(activityControl!=null)
+			return activityControl.getFlowName();
+		else
+			return null;
 
 	}
 

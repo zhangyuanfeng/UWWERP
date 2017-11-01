@@ -12,7 +12,7 @@ SELECT
 	c.offer_date AS 'OfferDate',
 	c.create_time AS 'createDate'
 FROM
-	contract c
+(select * from contract WHERE status_id NOT IN ('8','12')) c
 LEFT JOIN contract_status cs ON cs.id = c.status_id
 LEFT JOIN item itm ON itm.id = c.role_id
 LEFT JOIN `user` u ON u.id = c.operation_user_id

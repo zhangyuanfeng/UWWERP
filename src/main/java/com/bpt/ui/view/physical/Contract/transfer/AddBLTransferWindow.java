@@ -32,6 +32,7 @@ import com.bpt.entity.Item;
 import com.bpt.entity.Ladingbill;
 import com.bpt.entity.Letterofcredit;
 import com.bpt.entity.User;
+import com.bpt.service.ActivityControlService;
 import com.bpt.service.BLTransferDetailService;
 import com.bpt.service.BLTransferMappingService;
 import com.bpt.service.BLTransferService;
@@ -96,6 +97,8 @@ public class AddBLTransferWindow extends Window {
 	private FormService formService;
 	@Autowired
 	private FtpService ftpService;
+	@Autowired
+	private ActivityControlService acService;
 
 	private TextField transferRefValue;
 	private Label contractRefValue;
@@ -239,16 +242,24 @@ public class AddBLTransferWindow extends Window {
 
 				status.setId(ItemConstants.ITEM_LB_PENDING_APPROVE);
 				bLTransfer.setStatus(status);
+				
+				String proceeName = acService.findByTeamIdAndProcessName(bLTransfer.getContract().getProfitCenter(), "BLTransfer");
+				
 				ProcessDefinition processDefintition = repositoryService.createProcessDefinitionQuery()
-						.processDefinitionKey("BLTransferConfirm").latestVersion().singleResult();
-				Map<String, String> variables = new HashMap<String, String>();
-				variables.put("costCenter", bLTransfer.getContract().getCostCenter().getCostCenterCode());
-				variables.put("eventType", "BLTransfer");
-				variables.put("eventAction", "Submit");
-				variables.put("eventUser", getCurrentUser().getUserid());
-				variables.put("eventId", bLTransfer.getId().toString());
-
-				formService.submitStartFormData(processDefintition.getId(), variables);
+						.processDefinitionKey(proceeName).latestVersion().singleResult();
+				if(processDefintition!=null){
+					Map<String, String> variables = new HashMap<String, String>();
+					variables.put("costCenter", bLTransfer.getContract().getCostCenter().getCostCenterCode());
+					variables.put("eventType", "BLTransfer");
+					variables.put("eventAction", "Submit");
+					variables.put("eventUser", getCurrentUser().getUserid());
+					variables.put("eventId", bLTransfer.getId().toString());
+	
+					formService.submitStartFormData(processDefintition.getId(), variables);
+				}else{
+					NotificationUtil.error("Cannot found approve loop!");
+					return;
+				}
 			}
 
 			commitAfter();

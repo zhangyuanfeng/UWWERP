@@ -608,7 +608,7 @@ public class ContractresourceService {
 				if(resourceList.size() == 0){
 					CommodityMarketValue marketValue = commodityMarketValueService.findByCommodity(resource.getCommodity());
 					if(marketValue!=null){
-						countMktPrice(priceForcast,marketValue.getPriceFormule());
+						countMktPrice(priceForcast,marketValue);
 					}
 				}
 			}
@@ -890,8 +890,8 @@ public class ContractresourceService {
 		}
 	}
 	
-	private void countMktPrice(ContractResourcePriceForcast forcast,String formula){
-		BigDecimal unitValue = expressionCalculateService.getMarketPrice(forcast, formula);
+	private void countMktPrice(ContractResourcePriceForcast forcast,CommodityMarketValue commodityMarketValue){
+		BigDecimal unitValue = expressionCalculateService.getMarketPrice(forcast, commodityMarketValue);
 		BigDecimal amount = unitValue.multiply(forcast.getQuantity());
 		forcast.setMarketPrice(unitValue);
 		forcast.setMarketAmount(amount);

@@ -46,6 +46,7 @@ import com.bpt.entity.PriceIndex;
 import com.bpt.entity.ResourcePriceQp;
 import com.bpt.entity.ResourcePriceQpAmend;
 import com.bpt.entity.User;
+import com.bpt.service.ActivityControlService;
 import com.bpt.service.CompanyService;
 import com.bpt.service.ContractAmendService;
 import com.bpt.service.ContractEventFileService;
@@ -159,6 +160,8 @@ public class ContractDetaiAmendView extends CustomComponent {
 	private ContractShipmentEventService contractShipmentEventService;
 
 	private PriceIndexService priceComponentService;
+	
+	private ActivityControlService acService;
 
 	private VerticalLayout commodityLayout;
 
@@ -286,6 +289,7 @@ public class ContractDetaiAmendView extends CustomComponent {
 		priceComponentService = context.getBean(PriceIndexService.class);
 		contractInvoiceService = context.getBean(ContractInvoiceService.class);
 		contractPaymentService = context.getBean(ContractPaymentService.class);
+		acService = context.getBean(ActivityControlService.class);
 
 		setCaption("Main");
 
@@ -520,17 +524,21 @@ public class ContractDetaiAmendView extends CustomComponent {
 
 		amendPost.addClickListener(e -> {
 			if (contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractAmend) {
+				
+				String processName = acService.findByTeamIdAndProcessName(contract.getProfitCenter(), "ContractAmend");
+				
 				ProcessDefinition processDefintition = repositoryService.createProcessDefinitionQuery()
 						.processDefinitionKey("ContractAmend").latestVersion().singleResult();
-
-				Map<String, String> variables = new HashMap<String, String>();
-				variables.put("costCenter", contract.getCostCenter().getCostCenterCode());
-				variables.put("eventType", "Contract");
-				variables.put("eventAction", "Submit");
-				variables.put("eventUser", getCurrentUser().getUserid());
-				variables.put("eventId", new Integer(contract.getId()).toString());
-
-				formService.submitStartFormData(processDefintition.getId(), variables);
+				if(processDefintition!=null){
+					Map<String, String> variables = new HashMap<String, String>();
+					variables.put("costCenter", contract.getCostCenter().getCostCenterCode());
+					variables.put("eventType", "Contract");
+					variables.put("eventAction", "Submit");
+					variables.put("eventUser", getCurrentUser().getUserid());
+					variables.put("eventId", new Integer(contract.getId()).toString());
+	
+					formService.submitStartFormData(processDefintition.getId(), variables);
+				}
 			}
 
 			if (contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractAmendReject) {

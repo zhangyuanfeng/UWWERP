@@ -32,6 +32,15 @@ public class CommodityMarketValue {
 	@ManyToOne(fetch = FetchType.EAGER)
 	@JoinColumn(name = "commodity_id")
 	private Commodity commodity;
+	
+	@Column(name = "lp_discount")
+	private BigDecimal lpDiscount;
+	
+	@Column(name = "main_qp")
+	private String mainQP;
+	
+	@Column(name = "lp_qp")
+	private String lpQP;
 
 
 	public CommodityMarketValue() {
@@ -76,5 +85,31 @@ public class CommodityMarketValue {
 	public void setCommodity(Commodity commodity) {
 		this.commodity = commodity;
 	}
+
+	public BigDecimal getLpDiscount() {
+		return lpDiscount;
+	}
+
+	public void setLpDiscount(BigDecimal lpDiscount) {
+		this.lpDiscount = lpDiscount;
+	}
+
+	public String getMainQP() {
+		return mainQP;
+	}
+
+	public void setMainQP(String mainQP) {
+		this.mainQP = mainQP;
+	}
+
+	public String getLpQP() {
+		return lpQP;
+	}
+
+	public void setLpQP(String lpQP) {
+		this.lpQP = lpQP;
+	}
+	
+	
 
 }
