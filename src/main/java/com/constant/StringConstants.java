@@ -1623,6 +1623,7 @@ public class StringConstants {
 	public static final String CONFIRM_HEDGE = "Do You Want to Hedge this Contract?";
 	public static final String UPLOAD_SUCCESS = "File upload successful !";
 	public static final String UPLOAD_ERR = "Please select a file first !";
+	public static final String CONFIRM_REQUEST_LC = "Do you want to request LC for this resource!";
 
 	// long term contract
 	public static final String Amend_Post = "Amend Post";
@@ -1659,5 +1660,7 @@ public class StringConstants {
 
 	public static final String INSURANCE_ISSUE_DATE = "Insurance Issue Date";
 	public static final String VESSEL_INSURANCE_LIST = "Vessel Insurance List";
+
+	public static final String REQUEST_LC = "Request LC";
 
 }

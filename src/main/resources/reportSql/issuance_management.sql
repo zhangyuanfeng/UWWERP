@@ -292,4 +292,4 @@ LEFT JOIN (
 ) lc ON lc.id = contractresource.contract_id
 WHERE
 	contract.payment_term_id IS NOT NULL
-AND lc.last_day IS NOT NULL
+AND lc.last_day IS NOT NULL AND contractresource.is_request_lc = true

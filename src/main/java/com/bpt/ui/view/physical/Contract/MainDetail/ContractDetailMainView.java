@@ -185,7 +185,7 @@ public class ContractDetailMainView extends CustomComponent {
 	private PriceIndexService priceComponentService;
 
 	private ContractresourcePriceForecastService contractresourcePriceForecastService;
-	
+
 	private LongTermContractService longTermContractService;
 
 	private VerticalLayout commodityLayout;
@@ -4102,6 +4102,21 @@ public class ContractDetailMainView extends CustomComponent {
 			commEdit.setVisible(false);
 			commDel.setVisible(false);
 		}
+
+		// Request LC
+		if (resourceItem.getIsRequestLc().booleanValue() == false) {
+			ConfirmButton requestLc = new ConfirmButton(StringConstants.REQUEST_LC, StringConstants.CONFIRM_REQUEST_LC);
+			requestLc.addStyleName("erp-btn erp-secondary");
+			commodityInfoPanel.addHeaderComponents(requestLc);
+			requestLc.addClickListener(e -> {
+				resourceItem.setIsRequestLc(true);
+				contractresourceService.save(resourceItem);
+				NotificationUtil.success("Request LC success!");
+				// refresh
+				buildResourceInfo();
+			});
+		}
+
 		return resourceLayout;
 	}
 
@@ -4111,7 +4126,8 @@ public class ContractDetailMainView extends CustomComponent {
 		btn.addClickListener((e) -> {
 			SendEmailWindow window = context.getBean(SendEmailWindow.class,
 					emailDataSourceHelper.buildEmailDataSource(resource));
-			window.setAddress("tangying@psu.com.sg; luchen@psu.com.sg; xieminling@psu.com.sg; Zhonglisha@PSU.com.sg; zhangwen@psu.com.sg; fan.longyujie@psu.com.sg; zhangsp96@163.com; chongnyukling@psu.com.sg; peikai@psu.com.sg; jiangjiang@psu.com.sg; mengxiaoyu@psu.com.sg; guanyoufang@psu.com.sg; zhanglinlin@chinargl.com; xueni@chinargl.com; rm@psu.com.sg; operation@psu.com.sg");
+			window.setAddress(
+					"tangying@psu.com.sg; luchen@psu.com.sg; xieminling@psu.com.sg; Zhonglisha@PSU.com.sg; zhangwen@psu.com.sg; fan.longyujie@psu.com.sg; zhangsp96@163.com; chongnyukling@psu.com.sg; peikai@psu.com.sg; jiangjiang@psu.com.sg; mengxiaoyu@psu.com.sg; guanyoufang@psu.com.sg; zhanglinlin@chinargl.com; xueni@chinargl.com; rm@psu.com.sg; operation@psu.com.sg");
 			UI.getCurrent().addWindow(window);
 		});
 		return btn;

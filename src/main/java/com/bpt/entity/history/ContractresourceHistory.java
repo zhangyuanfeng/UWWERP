@@ -124,6 +124,9 @@ public class ContractresourceHistory implements BaseEntityHistory {
 	@Column(name = "contractresource_id")
 	private Integer contractresourceId;
 
+	@Column(name = "is_request_lc")
+	private Boolean isRequestLc;
+
 	private Integer version;
 
 	@Column(name = "update_user_id")
@@ -450,6 +453,14 @@ public class ContractresourceHistory implements BaseEntityHistory {
 		this.operationType = operationType;
 	}
 
+	public Boolean getIsRequestLc() {
+		return isRequestLc;
+	}
+
+	public void setIsRequestLc(Boolean isRequestLc) {
+		this.isRequestLc = isRequestLc;
+	}
+
 	@Override
 	public void paste(Object obj) {
 		Contractresource contractresource = (Contractresource) obj;
@@ -524,6 +535,8 @@ public class ContractresourceHistory implements BaseEntityHistory {
 		} else {
 			this.settlementId = null;
 		}
+
+		this.isRequestLc = contractresource.getIsFloorPrice();
 	}
 
 }
