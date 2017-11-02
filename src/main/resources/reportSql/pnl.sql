@@ -31,7 +31,7 @@ END AS 'BL_DMT',
 		0
 	) + IFNULL(ap.amount, 0) + IFNULL(p.amount, 0) + IFNULL(s.amount, 0) + IFNULL(sio2.amount, 0) + IFNULL(h2o.amount, 0) + IFNULL(al.amount, 0) + IFNULL(lump.amount, 0) + IFNULL(ni.amount, 0) + IFNULL(size.amount, 0) + IFNULL(fe.amount, 0)
 ) AS 'ImportAmount',
- mtd.mtd AS 'Buy_Price_Fixed'
+ mtd.mtd AS 'Buy_Price_Final', crf.pro_unit_price 'Buy_Price_Pro',crf.market_price 'Market_Price',crf.market_amount 'Market_Amount'
 FROM
 	contractresource /*上家、船名*/
 LEFT JOIN (
@@ -39,7 +39,8 @@ LEFT JOIN (
 		contract.id,
 		contract.role_id,
 		company.company_code,
-		shipcse.ship_name
+		shipcse.ship_name,
+		contract.status_id
 	FROM
 		contract
 	LEFT JOIN company ON company.id = contract.regard_counterparty_id
@@ -380,13 +381,7 @@ LEFT JOIN (
 	WHERE
 		adj.amount IS NOT NULL
 ) selltobuy ON selltobuy.buy_id = contractresource.id
+LEFT JOIN contract_resource_forcast crf on crf.contract_resource_id = contractresource.id
 WHERE
-	(adj.amount IS NOT NULL OR final.amount IS NOT NULL)
-AND contractresource.id NOT IN (
-	SELECT
-		cr.id
-	FROM
-		contractresource
-	INNER JOIN contractresource cr ON cr.counterparty_resource = contractresource.id
-)
-AND 	contractall.role_id = 1
+contractall.role_id = 1 AND
+contractall.status_id not in (7,8,9,10,11,12,13)

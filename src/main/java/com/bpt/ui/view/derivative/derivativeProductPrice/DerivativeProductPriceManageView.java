@@ -106,7 +106,7 @@ public class DerivativeProductPriceManageView extends CustomComponent implements
 		dateLabel.setStyleName("erp-form-label");
 		barlayout.addComponent(dateLabel);
 		startDateValue = new DateField();
-		startDateValue.setResolution(Resolution.MONTH);
+		startDateValue.setResolution(Resolution.DAY);
 		startDateValue.addStyleName("erp-form-control");
 		startDateValue.setWidth("120px");
 		startDateValue.setDateFormat("yyyy-MM-dd");
@@ -117,7 +117,7 @@ public class DerivativeProductPriceManageView extends CustomComponent implements
 		barlayout.addComponent(toLabel);
 
 		endDateValue = new DateField();
-		endDateValue.setResolution(Resolution.MONTH);
+		endDateValue.setResolution(Resolution.DAY);
 		endDateValue.addStyleName("erp-form-control");
 		endDateValue.setWidth("120px");
 		endDateValue.setDateFormat("yyyy-MM-dd");

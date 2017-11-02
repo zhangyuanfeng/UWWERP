@@ -328,6 +328,26 @@ public class ContractresourceService {
 
 		return contractresourceRepository.findByContractAndResourceRef(contractId, resourceRef);
 	}
+	
+	public void resourceMktPrice(){
+		List<ContractStatus> activeStatusList = new ArrayList<>();
+		activeStatusList.addAll(contractStatusRepository.findByActiveResourceFlag("1"));
+		activeStatusList.addAll(contractStatusRepository.findByActiveResourceFlag("2"));
+		List<Contractresource> contractResourceList = contractresourceRepository.findActiveResource(activeStatusList);
+		
+		for(Contractresource resource:contractResourceList){
+			ContractResourcePriceForcast priceForcast = contractResourcePriceForcastRepository.findByContractresource(resource);
+			if(priceForcast!=null){
+				if(resource.getContract().getRoleId().getId()==ItemConstants.ITEM_ROLE_BUYER){
+					CommodityMarketValue marketValue = commodityMarketValueService.findByCommodity(resource.getCommodity());
+					if(marketValue!=null){
+						countMktPrice(priceForcast,marketValue);
+					}
+				}
+				contractResourcePriceForcastRepository.save(priceForcast);
+			}
+		}
+	}
 
 	public void resourceBalance() {
 		List<ContractStatus> activeStatusList = new ArrayList<>();

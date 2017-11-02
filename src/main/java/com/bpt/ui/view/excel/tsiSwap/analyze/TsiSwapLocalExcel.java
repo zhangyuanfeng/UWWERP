@@ -92,7 +92,7 @@ public class TsiSwapLocalExcel {
 			
 			return getTSISwapList(bigExcel.getList(), colStart, colEnd);
 		}
-		
+			
 		try {
 			FileInputStream fileInputStream = new FileInputStream(file);
 			
@@ -108,13 +108,19 @@ public class TsiSwapLocalExcel {
 				throw new RuntimeException("文件格式不支持");
 			}
 			
+			fileInputStream.close();
+			
 		} catch (FileNotFoundException e) {
 			e.printStackTrace();
 			NotificationUtil.error("模版解析失败");
 		} catch (IOException e) {
 			e.printStackTrace();
 			NotificationUtil.error("模版解析失败");
-		} 
+		} catch (Exception e){
+			e.printStackTrace();
+		}
+		
+		
 
 		return analyzeWorkbook(book, colStart, colEnd);
 	}
