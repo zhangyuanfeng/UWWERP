@@ -1616,10 +1616,9 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 		contractInvoice.setUpdateTime(new Date());
 
 		if (PaymentDetail != null) {
-			contractInvoice.setAmount(contractInvoice.getAmount().subtract(PaymentDetail.getAmount()));
-			contractInvoiceService.save(contractInvoice);
 			contractPaymentDetailService.delete(PaymentDetail);
 		}
+		
 		table.removeItem(rowId);
 
 		for (ContractPaymentDetail PaymentDetailOld : PaymentDetailList) {

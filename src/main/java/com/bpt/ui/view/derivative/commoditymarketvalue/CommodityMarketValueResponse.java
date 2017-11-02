@@ -8,6 +8,8 @@ public class CommodityMarketValueResponse {
 
 	private String commodityName;
 
+	private String commodityCNName;
+	
 	private String priceFormule;
 
 	private BigDecimal premium;
@@ -84,4 +86,13 @@ public class CommodityMarketValueResponse {
 		this.lpQP = lpQP;
 	}
 
+	public String getCommodityCNName() {
+		return commodityCNName;
+	}
+
+	public void setCommodityCNName(String commodityCNName) {
+		this.commodityCNName = commodityCNName;
+	}
+
+	
 }

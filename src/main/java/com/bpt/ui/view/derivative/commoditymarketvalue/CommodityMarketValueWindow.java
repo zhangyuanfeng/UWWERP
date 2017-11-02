@@ -81,6 +81,7 @@ public class CommodityMarketValueWindow extends Window {
 		commodityValue.setContainerDataSource(commodityContainer);
 		commodityValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
 		commodityValue.setItemCaptionPropertyId("name");
+		commodityValue.setEnabled(false);
 		gridLayout.addComponent(commodityValue, 1, 0);
 
 		// price formule

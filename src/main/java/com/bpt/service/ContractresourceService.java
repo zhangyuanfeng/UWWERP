@@ -1,6 +1,7 @@
 package com.bpt.service;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.text.DecimalFormat;
 import java.util.ArrayList;
 import java.util.Calendar;
@@ -911,8 +912,8 @@ public class ContractresourceService {
 	}
 	
 	private void countMktPrice(ContractResourcePriceForcast forcast,CommodityMarketValue commodityMarketValue){
-		BigDecimal unitValue = expressionCalculateService.getMarketPrice(forcast, commodityMarketValue);
-		BigDecimal amount = unitValue.multiply(forcast.getQuantity());
+		BigDecimal unitValue = expressionCalculateService.getMarketPrice(forcast, commodityMarketValue).setScale(4, RoundingMode.HALF_UP);
+		BigDecimal amount = unitValue.multiply(forcast.getQuantity()).setScale(2,RoundingMode.HALF_UP);
 		forcast.setMarketPrice(unitValue);
 		forcast.setMarketAmount(amount);
 	}

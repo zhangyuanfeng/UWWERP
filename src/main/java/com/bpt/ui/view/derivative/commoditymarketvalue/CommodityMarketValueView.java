@@ -9,6 +9,7 @@ import org.tepi.filtertable.paged.PagedFilterControlConfig;
 import com.bpt.entity.Commodity;
 import com.bpt.service.CommodityMarketValueService;
 import com.bpt.service.CommodityService;
+import com.bpt.service.ContractresourceService;
 import com.bpt.ui.component.ErpFilterGenerator;
 import com.bpt.ui.component.ErpPagedFilterTable;
 import com.bpt.ui.view.BaseView;
@@ -56,6 +57,8 @@ public class CommodityMarketValueView extends CustomComponent implements BaseVie
 	private CommodityService commodityService;
 	@Autowired
 	private CommodityMarketValueService commodityMarketValueService;
+	@Autowired
+	private ContractresourceService contractresourceService;
 
 	@PostConstruct
 	private void init() {
@@ -126,6 +129,16 @@ public class CommodityMarketValueView extends CustomComponent implements BaseVie
 
 			refreshData();
 		});
+		
+		// Search
+		Button sumulateBtn = new Button("Run Simulate");
+		sumulateBtn.setWidth("120px");
+		sumulateBtn.addStyleName("erp-btn erp-primary");
+		barlayout.addComponent(sumulateBtn);
+		barlayout.setComponentAlignment(sumulateBtn, Alignment.MIDDLE_CENTER);
+		sumulateBtn.addClickListener((e) -> {
+			contractresourceService.resourceMktPrice();
+		});
 
 		return barlayout;
 	}
@@ -174,6 +187,7 @@ public class CommodityMarketValueView extends CustomComponent implements BaseVie
 		filterTable.setContainerDataSource(container);
 
 		filterTable.setColumnHeader("commodityName", "Commodity Name");
+		filterTable.setColumnHeader("commodityCNName", "Commodity CN");
 		filterTable.setColumnHeader("priceFormule", "Price Formule");
 		filterTable.setColumnHeader("premium", "Premium");
 		filterTable.setColumnHeader("discount", "Discount");
@@ -182,7 +196,7 @@ public class CommodityMarketValueView extends CustomComponent implements BaseVie
 		filterTable.setColumnHeader("lpQP", "LP QP");
 		filterTable.setColumnHeader("action", StringConstants.ACTION);
 
-		filterTable.setVisibleColumns("commodityName", "priceFormule", "premium", "discount", "lpDiscount", "mainQP",
+		filterTable.setVisibleColumns("commodityName","commodityCNName", "priceFormule", "premium", "discount", "lpDiscount", "mainQP",
 				"lpQP", "action");
 
 		return filterTable;

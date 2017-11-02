@@ -150,8 +150,8 @@ LEFT JOIN (
 		(
 			SELECT
 				contract_cost.contractresource_id,
-				CASE WHEN advance1.payment_role=192 THEN 0-advance1.amount
-				ELSE advance1.amount END AS 'amount',
+				CASE WHEN advance1.payment_role=192 THEN 0-contract_invoice.amount
+				ELSE contract_invoice.amount END AS 'amount',
 				CASE
 			WHEN contract_cost.cost_status = 129 THEN
 				CONCAT(
@@ -170,7 +170,8 @@ LEFT JOIN (
 			advance1.counterparty,
 			contract_cost.contract_id
 		FROM
-			contract_invoice_detail
+		contract_invoice
+		LEFT JOIN contract_invoice_detail on contract_invoice_detail.invoice_id = contract_invoice.id
 		RIGHT JOIN (
 			SELECT
 				contract_invoice.id,
@@ -210,6 +211,7 @@ LEFT JOIN (
 		LEFT JOIN contract_cost ON contract_cost.id = contract_invoice_detail.cost_id
 		WHERE
 			contract_cost.contractresource_id IS NOT NULL AND contract_cost.cost_type = 252
+		GROUP BY contract_invoice.id
 		) advance2
 	GROUP BY
 		advance2.contractresource_id
@@ -228,8 +230,8 @@ LEFT JOIN (
 		(
 			SELECT
 				contract_cost.contractresource_id,
-				CASE WHEN pro1.payment_role=192 THEN 0-pro1.amount
-				ELSE pro1.amount END AS 'amount',
+				CASE WHEN pro1.payment_role=192 THEN 0-contract_invoice.amount
+				ELSE contract_invoice.amount END AS 'amount',
 				CASE
 			WHEN contract_cost.cost_status = 129 THEN
 				CONCAT('已确认', pro1.`status`)
@@ -242,7 +244,8 @@ LEFT JOIN (
 			pro1.counterparty,
 			contract_cost.contract_id
 		FROM
-			contract_invoice_detail
+			contract_invoice
+		LEFT JOIN contract_invoice_detail on contract_invoice_detail.invoice_id = contract_invoice.id
 		RIGHT JOIN (
 			SELECT
 				contract_invoice.id,
@@ -282,6 +285,7 @@ LEFT JOIN (
 		LEFT JOIN contract_cost ON contract_cost.id = contract_invoice_detail.cost_id
 		WHERE
 			contract_cost.contractresource_id IS NOT NULL AND contract_cost.cost_type = 29
+			GROUP BY contract_invoice.id
 		) pro2
 	GROUP BY
 		pro2.contractresource_id
@@ -300,8 +304,8 @@ LEFT JOIN (
 		(
 			SELECT
 				contract_cost.contractresource_id,
-				CASE WHEN pa1.payment_role=192 THEN 0-pa1.amount
-				ELSE pa1.amount END AS 'amount',
+				CASE WHEN pa1.payment_role=192 THEN 0-contract_invoice.amount
+				ELSE contract_invoice.amount END AS 'amount',
 				CASE
 			WHEN contract_cost.cost_status = 129 THEN
 				CONCAT('已确认', pa1.`status`)
@@ -314,7 +318,8 @@ LEFT JOIN (
 			pa1.counterparty,
 			contract_cost.contract_id
 		FROM
-			contract_invoice_detail
+					contract_invoice
+		LEFT JOIN contract_invoice_detail on contract_invoice_detail.invoice_id = contract_invoice.id
 		RIGHT JOIN (
 			SELECT
 				contract_invoice.id,
@@ -354,6 +359,7 @@ LEFT JOIN (
 		LEFT JOIN contract_cost ON contract_cost.id = contract_invoice_detail.cost_id
 		WHERE
 			contract_cost.contractresource_id IS NOT NULL AND contract_cost.cost_type = 142
+			GROUP BY contract_invoice.id
 		) pa2
 	GROUP BY
 		pa2.contractresource_id
@@ -374,8 +380,8 @@ LEFT JOIN (
 		(
 			SELECT
 				contract_cost.contractresource_id,
-				CASE WHEN final1.payment_role=192 THEN 0-final1.amount
-				ELSE final1.amount END AS 'amount',
+				CASE WHEN final1.payment_role=192 THEN 0-contract_invoice.amount
+				ELSE contract_invoice.amount END AS 'amount',
 				CASE
 			WHEN contract_cost.cost_status = 129 THEN
 				CONCAT(
@@ -394,7 +400,8 @@ LEFT JOIN (
 			final1.counterparty,
 			contract_cost.contract_id
 		FROM
-			contract_invoice_detail
+					contract_invoice
+		LEFT JOIN contract_invoice_detail on contract_invoice_detail.invoice_id = contract_invoice.id
 		RIGHT JOIN (
 			SELECT
 				contract_invoice.id,
@@ -434,6 +441,7 @@ LEFT JOIN (
 		LEFT JOIN contract_cost ON contract_cost.id = contract_invoice_detail.cost_id
 		WHERE
 			contract_cost.contractresource_id IS NOT NULL AND contract_cost.cost_type = 144
+			GROUP BY contract_invoice.id
 		) final2
 	GROUP BY
 		final2.contractresource_id

@@ -171,7 +171,8 @@ LEFT JOIN (
 			advance1.counterparty,
 			contract_cost.contract_id
 		FROM
-			contract_invoice_detail
+					contract_invoice
+		LEFT JOIN contract_invoice_detail on contract_invoice_detail.invoice_id = contract_invoice.id
 		RIGHT JOIN (
 			SELECT
 				contract_invoice.id,
@@ -211,6 +212,7 @@ LEFT JOIN (
 		LEFT JOIN contract_cost ON contract_cost.id = contract_invoice_detail.cost_id
 		WHERE
 			contract_cost.contractresource_id IS NOT NULL AND contract_cost.cost_type = 252
+			GROUP BY contract_invoice.id
 		) advance2
 	GROUP BY
 		advance2.contractresource_id
@@ -243,7 +245,8 @@ LEFT JOIN (
 			pro1.counterparty,
 			contract_cost.contract_id
 		FROM
-			contract_invoice_detail
+					contract_invoice
+		LEFT JOIN contract_invoice_detail on contract_invoice_detail.invoice_id = contract_invoice.id
 		RIGHT JOIN (
 			SELECT
 				contract_invoice.id,
@@ -283,6 +286,7 @@ LEFT JOIN (
 		LEFT JOIN contract_cost ON contract_cost.id = contract_invoice_detail.cost_id
 		WHERE
 			contract_cost.contractresource_id IS NOT NULL AND contract_cost.cost_type = 29
+			GROUP BY contract_invoice.id
 		) pro2
 	GROUP BY
 		pro2.contractresource_id
@@ -315,7 +319,8 @@ LEFT JOIN (
 			pa1.counterparty,
 			contract_cost.contract_id
 		FROM
-			contract_invoice_detail
+					contract_invoice
+		LEFT JOIN contract_invoice_detail on contract_invoice_detail.invoice_id = contract_invoice.id
 		RIGHT JOIN (
 			SELECT
 				contract_invoice.id,
@@ -355,6 +360,7 @@ LEFT JOIN (
 		LEFT JOIN contract_cost ON contract_cost.id = contract_invoice_detail.cost_id
 		WHERE
 			contract_cost.contractresource_id IS NOT NULL AND contract_cost.cost_type = 142
+			GROUP BY contract_invoice.id
 		) pa2
 	GROUP BY
 		pa2.contractresource_id
@@ -395,7 +401,8 @@ LEFT JOIN (
 			final1.counterparty,
 			contract_cost.contract_id
 		FROM
-			contract_invoice_detail
+					contract_invoice
+		LEFT JOIN contract_invoice_detail on contract_invoice_detail.invoice_id = contract_invoice.id
 		RIGHT JOIN (
 			SELECT
 				contract_invoice.id,
@@ -435,6 +442,7 @@ LEFT JOIN (
 		LEFT JOIN contract_cost ON contract_cost.id = contract_invoice_detail.cost_id
 		WHERE
 			contract_cost.contractresource_id IS NOT NULL AND contract_cost.cost_type = 144
+			GROUP BY contract_invoice.id
 		) final2
 	GROUP BY
 		final2.contractresource_id
