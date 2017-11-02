@@ -1,33 +1,34 @@
 package com.bpt.service;
 
-import java.math.BigDecimal;
-import java.util.ArrayList;
 import java.util.List;
 
-import javax.persistence.criteria.CriteriaBuilder;
-import javax.persistence.criteria.CriteriaQuery;
-import javax.persistence.criteria.JoinType;
-import javax.persistence.criteria.Predicate;
-import javax.persistence.criteria.Root;
-
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.data.jpa.domain.Specification;
+import org.springframework.jdbc.core.BeanPropertyRowMapper;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.jdbc.core.RowMapper;
 import org.springframework.stereotype.Service;
 
 import com.bpt.entity.Commodity;
 import com.bpt.entity.CommodityMarketValue;
-import com.bpt.entity.CommodityTypicalValue;
-import com.bpt.entity.PriceIndex;
 import com.bpt.repository.CommodityMarketValueRepository;
-import com.bpt.repository.CommodityTypicalValueRepository;
-import com.bpt.util.Condition;
-import com.bpt.util.StringUtils;
+import com.bpt.ui.view.derivative.commoditymarketvalue.CommodityMarketValueRequest;
+import com.bpt.ui.view.derivative.commoditymarketvalue.CommodityMarketValueResponse;
 
 @Service
 public class CommodityMarketValueService {
 
 	@Autowired
 	private CommodityMarketValueRepository commodityMarketValueRepository;
+
+	@Autowired
+	private JdbcTemplate jdbcTemplate;
+
+	public CommodityMarketValue save(CommodityMarketValue commodityMarketValue) {
+		return commodityMarketValueRepository.save(commodityMarketValue);
+	}
+
+	private RowMapper<CommodityMarketValueResponse> rowMapper = new BeanPropertyRowMapper<>(
+			CommodityMarketValueResponse.class);
 
 	public CommodityMarketValue findById(int id) {
 		return commodityMarketValueRepository.findById(id);
@@ -36,8 +37,18 @@ public class CommodityMarketValueService {
 	public CommodityMarketValue findByCommodity(Commodity commodity) {
 		return commodityMarketValueRepository.findByCommodity(commodity);
 	}
-	
-	public List<CommodityMarketValue> findAll(){
+
+	public List<CommodityMarketValue> findAll() {
 		return commodityMarketValueRepository.findAll();
+	}
+
+	public List<CommodityMarketValueResponse> findByCommodityMarketValueRequest(CommodityMarketValueRequest request) {
+		String sql = "SELECT cmv.id, cmv.discount,	cmv.lp_discount AS lpDiscount, cmv.lp_qp lpQP,	cmv.main_qp AS mainQP, cmv.premium,"
+				+ "cmv.price_formule AS priceFormule, c.`name` AS commodityName FROM commodity_market_value cmv "
+				+ "LEFT JOIN commodity c ON c.id = cmv.commodity_id WHERE 1=1 ";
+		if (request.getCommodity() != null)
+			sql += " AND cmv.commodity_id = " + request.getCommodity().getId().toString();
+
+		return jdbcTemplate.query(sql, rowMapper);
 	}
 }

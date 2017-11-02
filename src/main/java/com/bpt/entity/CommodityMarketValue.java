@@ -1,11 +1,8 @@
 package com.bpt.entity;
 
-import java.io.Serializable;
 import java.math.BigDecimal;
 
 import javax.persistence.*;
-
-import com.bpt.aop.history.BaseEntity;
 
 /**
  * The persistent class for the commodity_typical_value database table.
@@ -32,16 +29,15 @@ public class CommodityMarketValue {
 	@ManyToOne(fetch = FetchType.EAGER)
 	@JoinColumn(name = "commodity_id")
 	private Commodity commodity;
-	
+
 	@Column(name = "lp_discount")
 	private BigDecimal lpDiscount;
-	
+
 	@Column(name = "main_qp")
 	private String mainQP;
-	
+
 	@Column(name = "lp_qp")
 	private String lpQP;
-
 
 	public CommodityMarketValue() {
 	}
@@ -109,7 +105,5 @@ public class CommodityMarketValue {
 	public void setLpQP(String lpQP) {
 		this.lpQP = lpQP;
 	}
-	
-	
 
 }
