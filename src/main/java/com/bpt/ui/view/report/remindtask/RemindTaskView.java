@@ -61,7 +61,7 @@ public class RemindTaskView extends CustomComponent implements BaseView {
 
 	private Map<String, Object> tabsMap = new LinkedHashMap<String, Object>();
 	private Map<String, String> headerEndatas = new LinkedHashMap<String, String>();
-	
+
 	private List<Map<String, Object>> datas = null;
 
 	@PostConstruct
@@ -98,10 +98,10 @@ public class RemindTaskView extends CustomComponent implements BaseView {
 		container = new ErpIndexedContainer(tabsMap);
 		filterTable.setContainerDataSource(container);
 
-		for(Entry<String, String> entry:  headerEndatas.entrySet()){
+		for (Entry<String, String> entry : headerEndatas.entrySet()) {
 			filterTable.setColumnHeader(entry.getKey(), entry.getValue());
 		}
-		
+
 		return filterTable;
 	}
 
@@ -168,11 +168,15 @@ public class RemindTaskView extends CustomComponent implements BaseView {
 		tabsMap.put("exportContractRef", String.class.getName());
 		tabsMap.put("blDate", String.class.getName());
 		tabsMap.put("vesselName", String.class.getName());
-		tabsMap.put("norDate", String.class.getName());		
+		tabsMap.put("norDate", String.class.getName());
 		tabsMap.put("ciqDueDate", String.class.getName());
 		tabsMap.put("ciqStatus", String.class.getName());
 		tabsMap.put("ciqReceivedDate", String.class.getName());
 		tabsMap.put("finalInvoiceStatus", String.class.getName());
+		tabsMap.put("final_inv_warning", String.class.getName());
+		tabsMap.put("import_inv_warning", String.class.getName());
+		tabsMap.put("export_inv_warning", String.class.getName());
+
 		tabsMap.put("couterParty", String.class.getName());
 		tabsMap.put("disport", String.class.getName());
 		
@@ -186,6 +190,9 @@ public class RemindTaskView extends CustomComponent implements BaseView {
 		headerEndatas.put("ciqStatus", "CIQ Status");
 		headerEndatas.put("ciqReceivedDate", "CIQ Received Date");
 		headerEndatas.put("finalInvoiceStatus", "Final Invoice Status");
+		headerEndatas.put("final_inv_warning", "Final Invoice Warning");
+		headerEndatas.put("import_inv_warning", "Import Invoice Warning");
+		headerEndatas.put("export_inv_warning", "Export Invoice Warning");
 		headerEndatas.put("couterParty", "Couter Party");
 		headerEndatas.put("disport", "Disport");
 	}
