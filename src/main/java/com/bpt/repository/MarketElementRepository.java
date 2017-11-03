@@ -21,6 +21,9 @@ public interface MarketElementRepository extends CrudRepository<MarketElement, I
 	@Query("SELECT value FROM MarketElement p where element = ?1 AND date >= ?2 AND date <= ?3")
 	public List<BigDecimal> findByElementAndPeriod(PriceIndex element,Date Start, Date End);
 	
+	@Query("SELECT value FROM MarketElement p where element = ?1 AND ((date >= ?2 AND date < ?4 ) OR (date >= ?5  AND date < ?3))")
+	public List<BigDecimal> findValueByElementAndUnContinuePeriod(PriceIndex element,Date Start1, Date End1,Date eventDay,Date eventNextDay);
+	
 	@Query("SELECT MAX(date) FROM MarketElement p where element = ?1")
 	public Date findLastDateByElement(PriceIndex element);
 

@@ -798,7 +798,7 @@ public class ExpressionCalculateService {
 						startDay = resourcePriceQp.getStartDay();
 					if (resourcePriceQp.getEndDay() != null)
 						endDay = resourcePriceQp.getEndDay();
-					value = marketElementRepository.findByElementAndLEPeriod(priceIndex, startDay, endDay);
+					value = marketElementSvc.findByElementAndPeriod(priceIndex, startDay, endDay);
 				} else if (resourcePriceQp.getPeriodTypeId().getId() == ItemConstants.ITEM_QP_UnContinue_Period) {
 					if (eventDate == null) {
 						MathematicalElement me = NumberFactory.createReal(value.doubleValue());
@@ -818,7 +818,7 @@ public class ExpressionCalculateService {
 					gcLast.set(Calendar.DATE, gcLast.get(Calendar.DATE) + resourcePriceQp.getDayAfter() + 1);
 					endDay = gcLast.getTime();
 
-					value = marketElementRepository.findByElementAndUnContinuePeriod(priceIndex, startDay, endDay,
+					value = marketElementSvc.findValueByElementAndUnContinuePeriod(priceIndex, startDay, endDay,
 							eventDate, startDay2);
 				} else if (resourcePriceQp.getPeriodTypeId().getId() == ItemConstants.ITEM_QP_LAYCAN_BEFORE) {
 					if (eventDate == null) {
