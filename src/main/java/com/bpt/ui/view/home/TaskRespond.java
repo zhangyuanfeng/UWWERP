@@ -39,6 +39,8 @@ public class TaskRespond {
 	private String vessel;
 	
 	private String commidity;
+	
+	private String amount;
 
 	public String getTaskId() {
 		return taskId;
@@ -144,5 +146,14 @@ public class TaskRespond {
 	public void setCommidity(String commidity) {
 		this.commidity = commidity;
 	}
+
+	public String getAmount() {
+		return amount;
+	}
+
+	public void setAmount(String amount) {
+		this.amount = amount;
+	}
 		
+	
 }

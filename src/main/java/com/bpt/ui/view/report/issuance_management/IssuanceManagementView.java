@@ -101,6 +101,7 @@ public class IssuanceManagementView extends CustomComponent implements BaseView 
 		// 获取所需数据
 		datas = reportService.findMapObj(fileName);
 		tabsMap.put("due_date", Date.class.getName());
+		tabsMap.put("request_latest_issue_date", Date.class.getName());
 		tabsMap.put("resource_ref", String.class.getName());
 		tabsMap.put("bene", String.class.getName());
 		tabsMap.put("price", String.class.getName());
@@ -114,10 +115,10 @@ public class IssuanceManagementView extends CustomComponent implements BaseView 
 		tabsMap.put("issuingBank", String.class.getName());
 		tabsMap.put("status", String.class.getName());
 		
-		
+		headerEndatas.put("request_latest_issue_date", "L/C REQUEST LATEST ISSUE DATE");
 		headerEndatas.put("due_date", "L/C DUE DATE");
 		headerEndatas.put("resource_ref", "RESOURCES REF");
-		headerEndatas.put("bene", "L/C BENE");
+		headerEndatas.put("bene", "L/C BENEFICIARY");
 		headerEndatas.put("price", "PRICE");
 		headerEndatas.put("amount", "AMOUNT");
 		headerEndatas.put("tolerance", "L/C TOLERANCE");

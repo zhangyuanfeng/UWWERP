@@ -1,5 +1,6 @@
 SELECT
 	STR_TO_DATE(lc.last_day,"%Y-%m-%d") AS 'due_date',
+	STR_TO_DATE(contractresource.request_lc_issue_date,"%Y-%m-%d") AS 'request_latest_issue_date',
 	contractresource.resource_ref,
 	beneficiarycompany.company_code AS 'bene',
 	contractresource.price_short_form AS 'price',
@@ -291,5 +292,4 @@ LEFT JOIN (
 		last_day IS NOT NULL
 ) lc ON lc.id = contractresource.contract_id
 WHERE
-	contract.payment_term_id IS NOT NULL
-AND lc.last_day IS NOT NULL AND contractresource.is_request_lc = true
+	contract.payment_term_id IS NOT NULL AND contractresource.is_request_lc = true

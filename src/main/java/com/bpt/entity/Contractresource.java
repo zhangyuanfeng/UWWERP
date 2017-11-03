@@ -167,6 +167,9 @@ public class Contractresource implements Serializable, BaseEntity {
 
 	@Column(name = "is_request_lc")
 	private Boolean isRequestLc;
+	
+	@Column(name = "request_lc_issue_date")
+	private Date requestLCIssueDate;
 
 	// 用于增加资源单 设置价格信息时 临时存储价格信息
 	@Transient
@@ -552,6 +555,15 @@ public class Contractresource implements Serializable, BaseEntity {
 
 	public void setIsRequestLc(Boolean isRequestLc) {
 		this.isRequestLc = isRequestLc;
+	}
+
+	
+	public Date getRequestLCIssueDate() {
+		return requestLCIssueDate;
+	}
+
+	public void setRequestLCIssueDate(Date requestLCIssueDate) {
+		this.requestLCIssueDate = requestLCIssueDate;
 	}
 
 	@Override

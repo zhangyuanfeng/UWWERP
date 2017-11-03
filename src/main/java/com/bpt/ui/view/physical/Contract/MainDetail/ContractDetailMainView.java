@@ -85,6 +85,7 @@ import com.bpt.ui.view.message.EmailDataSourceHelper;
 import com.bpt.ui.view.message.SendEmailWindow;
 import com.bpt.ui.view.message.SendEmailWindow.EmailDataSource;
 import com.bpt.ui.view.physical.Contract.ContractView;
+import com.bpt.ui.view.physical.intention.IntentionCopyView;
 import com.bpt.util.FormatUtil;
 import com.bpt.util.FtpFileReceiver;
 import com.bpt.util.NotificationUtil;
@@ -4104,16 +4105,15 @@ public class ContractDetailMainView extends CustomComponent {
 		}
 
 		// Request LC
-		if (resourceItem.getIsRequestLc().booleanValue() == false) {
-			ConfirmButton requestLc = new ConfirmButton(StringConstants.REQUEST_LC, StringConstants.CONFIRM_REQUEST_LC);
+		if (resourceItem.getIsRequestLc().booleanValue() == false && contract.getRoleId().getId() == ItemConstants.ITEM_ROLE_BUYER) {
+			Button requestLc = new Button(StringConstants.REQUEST_LC);
 			requestLc.addStyleName("erp-btn erp-secondary");
 			commodityInfoPanel.addHeaderComponents(requestLc);
 			requestLc.addClickListener(e -> {
-				resourceItem.setIsRequestLc(true);
-				contractresourceService.save(resourceItem);
-				NotificationUtil.success("Request LC success!");
-				// refresh
-				buildResourceInfo();
+				RequestLCView lcrequestView = new RequestLCView(context);	
+				lcrequestView.initData(resourceItem);
+				lcrequestView.setWidth("400px");			
+				UI.getCurrent().addWindow(lcrequestView);
 			});
 		}
 

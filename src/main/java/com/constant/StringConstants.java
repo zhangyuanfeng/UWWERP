@@ -1131,6 +1131,7 @@ public class StringConstants {
 	public static final String PPC = "Provisional Price Calculation";
 	public static final String Edit_LC = "Edit LC.";
 	public static final String Request_Date = "Request Date";
+	public static final String Request_LC_ISSUE_Date = "Request L/C Issue Date";
 	public static final String Lc_status = "L/C Status";
 	public static final String Sight_Usance = "Sight/Usance";
 	public static final String Applicable_Rule = "Applicable Rule";

@@ -236,9 +236,9 @@ public class PendingApproveView extends CustomComponent implements BaseView, LCF
 		table.setColumnHeader("resourceRef", StringConstants.RESOURCE_REF);
 		table.setColumnHeader("vessel", StringConstants.Vessel);
 		table.setColumnHeader("commidity", StringConstants.COMMODITY);
-
+		table.setColumnHeader("amount", StringConstants.AMOUNT);
 		table.setColumnHeader("action", StringConstants.ACTION);
-
+		
 		table.addGeneratedColumn("action", new ColumnGenerator() {
 			@Override
 			public Object generateCell(Table source, Object itemId, Object columnId) {
@@ -266,7 +266,7 @@ public class PendingApproveView extends CustomComponent implements BaseView, LCF
 			}
 		});
 
-		table.setVisibleColumns("taskId", "processName", "taskName", "taskRef", "resourceRef", "vessel", "commidity",
+		table.setVisibleColumns("taskId", "processName", "taskName", "taskRef","amount", "resourceRef", "vessel", "commidity",
 				"eventUser", "taskTime", "action");
 		table.setWidth("100%");
 
@@ -542,6 +542,9 @@ public class PendingApproveView extends CustomComponent implements BaseView, LCF
 					vesselName = vessel.toString();
 				if (commidity.length() > 0)
 					commidityName = commidity.toString();
+				String amount = "";
+				amount = contractPayment.getPayRole().getName()+": "+contractPayment.getAmount();
+				taskRespond.setAmount(amount);
 			} else if (costType.equals("Invoice")) {
 				Set<String> resourceNoSet = new HashSet<String>();
 				Set<String> vesselSet = new HashSet<String>();
@@ -592,6 +595,9 @@ public class PendingApproveView extends CustomComponent implements BaseView, LCF
 					resourceRefNo = resourceNo.toString();
 				if (vessel.length() > 0)
 					vesselName = vessel.toString();
+				String amount = "";
+				amount = contractInvoice.getPaymentRole().getName()+": "+contractInvoice.getAmount();
+				taskRespond.setAmount(amount);
 			} else if (costType.equals("Event")) {
 				refNo = contractShipmentEventService.findById(NumberUtils.parseInt(costId)).getContract()
 						.getContractId();
