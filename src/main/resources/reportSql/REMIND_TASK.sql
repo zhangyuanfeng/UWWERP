@@ -10,9 +10,10 @@ SELECT
 	DATE_FORMAT(str_to_date(ciq.last_day, '%Y-%m-%d'),'%Y-%m-%d') as ciqDueDate,
 	DATE_FORMAT(str_to_date(ciq.disportDate, '%Y-%m-%d'),'%Y-%m-%d') as ciqReceivedDate,
 	i.status_name AS finalInvoiceStatus,
-	cq.final_inv_warning,
-	ic.import_inv_warning,
-	ec.export_inv_warning,
+	cq.final_inv_warning AS finalInvWarning,
+	cq.final_inv_due_date AS finalInvDueDate,
+	ic.import_inv_warning AS importInvWarning,
+	ec.export_inv_warning AS exportInvWarning,
 	i.status_name AS finalInvoiceStatus,
 	company.company_code AS couterParty, IFNULL(port.DISPORT,sport.DISPORT) AS disport
 FROM
@@ -163,19 +164,23 @@ LEFT JOIN (
 LEFT JOIN (
 	SELECT 
 		iv.contract_id,
-		GROUP_CONCAT(DISTINCT iv.final_inv_info SEPARATOR ' / ') AS final_inv_warning
+		GROUP_CONCAT(DISTINCT iv.final_inv_status SEPARATOR ' / ') AS final_inv_warning,
+		GROUP_CONCAT(DISTINCT iv.inv_due_date SEPARATOR ' / ') AS final_inv_due_date
 	FROM (
 		SELECT 
 			rd.contract_id,
 			rd.resource_id,
 			rd.today,
-			rd.inv_due_date,
-			rd.final_inv_date,
-			CASE WHEN rd.inv_due_date IS NOT NULL AND rd.today > rd.inv_due_date THEN
-					CASE WHEN rd.final_inv_date IS NULL OR rd.final_inv_date > rd.inv_due_date THEN
-						'Out OF Date'
-					ELSE NULL END
-			ELSE NULL END final_inv_info
+			rd.inv_due_date,	
+			CASE WHEN rd.inv_due_date IS NULL OR rd.today <= rd.inv_due_date THEN
+				CASE WHEN rd.final_inv_date IS NULL THEN 'In OF Date Not Completed' ELSE 'In OF Date Completed' END 
+			ELSE
+				CASE WHEN rd.final_inv_date IS NULL THEN 'Out OF Date Not Completed' 
+				ELSE
+					CASE WHEN rd.final_inv_date > rd.inv_due_date THEN 'Out OF Date Completed' ELSE 'In OF Date Completed' END
+				END
+			END final_inv_status
+
 		FROM(
 			SELECT
 				c.id AS contract_id,
@@ -203,7 +208,7 @@ LEFT JOIN (
 				-- 资源的CIQ情况
 				SELECT
 					contractresource_id,
-					MIN(update_date) AS ciq_date
+					DATE(MAX(update_date)) AS ciq_date
 				FROM resource_component_history
 				WHERE dd_id IS NOT NULL AND event_id IS NULL AND component_id = 2
 				GROUP BY contractresource_id
@@ -211,20 +216,20 @@ LEFT JOIN (
 			LEFT JOIN (
 				SELECT
 					contract_resource_id,
-					MAX(qp_end_time) AS qp_date
+					DATE(MAX(qp_end_time)) AS qp_date
 				FROM contract_resource_forcast
 				GROUP BY contract_resource_id
 			)qi ON qi.contract_resource_id = r.id
 			LEFT JOIN (	
 				SELECT					
-					MAX(h.update_time) AS final_inv_date,
+					DATE(MAX(h.update_time)) AS final_inv_date,
 					c.contractresource_id
 				FROM contract_invoice i
 				LEFT JOIN contract_invoice_detail d ON d.invoice_id = i.id
 				LEFT JOIN contract_cost c ON c.id = d.cost_id
 				LEFT JOIN contract_invoice_history h ON h.contract_invoice_id = i.id
 				LEFT JOIN item s ON s.id = h.invoice_status_id
-				WHERE h.invoice_type_id = 156	AND s.`name` = 'Approved'
+				WHERE h.invoice_type_id = 156	AND s.`name` = 'Pending Approval'
 				GROUP BY c.contractresource_id
 			) ii ON ii.contractresource_id = r.id
 		) rd
@@ -235,16 +240,21 @@ LEFT JOIN (
 	-- import
 	SELECT 
 		it.contract_id,
-		GROUP_CONCAT(DISTINCT it.import_inv_info SEPARATOR ' / ') AS import_inv_warning
+		GROUP_CONCAT(DISTINCT it.import_inv_status SEPARATOR ' / ') AS import_inv_warning,
+		GROUP_CONCAT(DISTINCT it.import_inv_due_date SEPARATOR ' / ') AS import_inv_due_date
 	FROM (
 		SELECT
 			ii.contract_id,
 			ii.invoice_ref,
-			CASE WHEN ii.import_inv_due_date IS NOT NULL AND today > ii.import_inv_due_date THEN
-				CASE WHEN ii.inv_complete_date IS NULL OR ii.inv_complete_date > ii.import_inv_due_date THEN
-					'Out OF Date'
-				ELSE NULL END
-			ELSE NULL END	import_inv_info
+			ii.import_inv_due_date,
+			CASE WHEN ii.import_inv_due_date IS NULL OR today <= ii.import_inv_due_date THEN
+						CASE WHEN ii.inv_complete_date IS NULL THEN 'In OF Date Not Completed' ELSE 'In OF Date Completed' END
+					ELSE
+						CASE WHEN ii.inv_complete_date IS NULL THEN 'Out OF Date Not Completed'
+						ELSE
+							CASE WHEN ii.inv_complete_date > ii.import_inv_due_date  THEN 'Out OF Date Completed' ELSE 'In OF Date Completed' END
+						END
+					END import_inv_status
 		FROM  (
 			SELECT
 				c.id AS contract_id,
@@ -261,16 +271,16 @@ LEFT JOIN (
 			LEFT JOIN (
 				SELECT 
 					h.contract_invoice_id,
-					MIN(h.update_time) AS inv_approve_date
+					DATE(MAX(h.update_time)) AS inv_approve_date
 				FROM contract_invoice_history h
 				LEFT JOIN item s ON s.id = h.invoice_status_id
-				WHERE s.`name` = 'Approved'
+				WHERE s.`name` = 'Pending Approval'
 				GROUP BY h.contract_invoice_id
 			) iah ON iah.contract_invoice_id = i.id
 			LEFT JOIN (
 				SELECT 
 					h.contract_invoice_id,
-					MIN(h.update_time) AS inv_complete_date
+					DATE(MAX(h.update_time)) AS inv_complete_date
 				FROM contract_invoice_history h
 				LEFT JOIN item s ON s.id = h.invoice_status_id
 				WHERE s.`name` = 'Completed' OR s.`name` = 'Customer Confirmed'
@@ -285,22 +295,28 @@ LEFT JOIN (
 	-- export
 	SELECT 
 		it.contract_id,
-		GROUP_CONCAT(DISTINCT it.import_inv_info SEPARATOR ' / ') AS export_inv_warning
+		GROUP_CONCAT(DISTINCT it.export_inv_status SEPARATOR ' / ') AS export_inv_warning,
+		GROUP_CONCAT(DISTINCT it.export_inv_due_date SEPARATOR ' / ') AS export_inv_due_date
 	FROM (
 		SELECT
 			ii.contract_id,
 			ii.invoice_ref,
-			CASE WHEN ii.import_inv_due_date IS NOT NULL AND today > ii.import_inv_due_date THEN
-				CASE WHEN ii.inv_complete_date IS NULL OR ii.inv_complete_date > ii.import_inv_due_date THEN
-					'Out OF Date'
-				ELSE NULL END
-			ELSE NULL END	import_inv_info
+			ii.export_inv_due_date,
+			CASE WHEN ii.export_inv_due_date IS NULL OR today <= ii.export_inv_due_date THEN
+				CASE WHEN ii.inv_complete_date IS NULL THEN 'In OF Date Not Completed' ELSE 'In OF Date Completed' END
+			ELSE
+				CASE WHEN ii.inv_complete_date IS NULL THEN 'Out OF Date Not Completed' 
+				ELSE
+					CASE WHEN ii.inv_complete_date > ii.export_inv_due_date THEN 'Out OF Date Completed' ELSE 'In OF Date Completed' END
+				END
+			END export_inv_status
+
 		FROM  (
 			SELECT
 				c.id AS contract_id,
 				i.invoice_ref,
 				iah.inv_approve_date,
-				DATE_ADD(iah.inv_approve_date ,INTERVAL 14 DAY) AS import_inv_due_date,
+				DATE_ADD(iah.inv_approve_date ,INTERVAL 14 DAY) AS export_inv_due_date,
 				CURDATE() as today,
 				ich.inv_complete_date
 			FROM contract c
@@ -311,16 +327,16 @@ LEFT JOIN (
 			LEFT JOIN (
 				SELECT 
 					h.contract_invoice_id,
-					MIN(h.update_time) AS inv_approve_date
+					DATE(MAX(h.update_time)) AS inv_approve_date
 				FROM contract_invoice_history h
 				LEFT JOIN item s ON s.id = h.invoice_status_id
-				WHERE s.`name` = 'Approved'
+				WHERE s.`name` = 'Pending Approval'
 				GROUP BY h.contract_invoice_id
 			) iah ON iah.contract_invoice_id = i.id
 			LEFT JOIN (
 				SELECT 
 					h.contract_invoice_id,
-					MIN(h.update_time) AS inv_complete_date
+					DATE(MAX(h.update_time)) AS inv_complete_date
 				FROM contract_invoice_history h
 				LEFT JOIN item s ON s.id = h.invoice_status_id
 				WHERE s.`name` = 'Completed' OR s.`name` = 'Customer Confirmed'

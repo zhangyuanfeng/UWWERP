@@ -3,6 +3,8 @@ SELECT distinct
 	contractresource.resource_ref AS 'Res_No.',
 	contractall.counterparty_name AS 'Crt_Party',
 	contractall.Regard_As,
+	iv.import_inv_warning AS importInvWarning,
+	iv.import_inv_due_date AS importInvDueDate,
 	CASE
 WHEN final.counterparty IS NOT NULL THEN
 	final.counterparty
@@ -737,6 +739,57 @@ LEFT JOIN (
 	GROUP BY
 		t.contractresource_id
 ) h2o ON h2o.contractresource_id = contractresource.id
+--
+LEFT JOIN (
+	SELECT 
+		it.resource_id,
+		GROUP_CONCAT(DISTINCT it.import_inv_status SEPARATOR ' / ') AS import_inv_warning,
+		GROUP_CONCAT(DISTINCT it.import_inv_due_date SEPARATOR ' / ') AS import_inv_due_date
+	FROM (
+		SELECT
+			ii.resource_id,
+			ii.import_inv_due_date,
+			CASE WHEN ii.import_inv_due_date IS NULL OR today <= ii.import_inv_due_date THEN
+						CASE WHEN ii.inv_complete_date IS NULL THEN 'In OF Date Not Completed' ELSE 'In OF Date Completed' END
+					ELSE
+						CASE WHEN ii.inv_complete_date IS NULL THEN 'Out OF Date Not Completed'
+						ELSE
+							CASE WHEN ii.inv_complete_date > ii.import_inv_due_date  THEN 'Out OF Date Completed' ELSE 'In OF Date Completed' END
+						END
+					END import_inv_status
+		FROM  (
+			SELECT
+				r.id AS resource_id,
+				DATE_ADD(iah.inv_approve_date ,INTERVAL 6 DAY) AS import_inv_due_date,
+				CURDATE() as today,
+				ich.inv_complete_date
+			FROM contract c
+			LEFT JOIN contractresource r ON  c.id = r.contract_id
+			LEFT JOIN contract_cost co ON CASE WHEN co.contractresource_id IS NULL THEN co.contract_id = c.id ELSE co.contractresource_id = r.id END
+			LEFT JOIN contract_invoice_detail d ON co.id = d.cost_id
+			LEFT JOIN  contract_invoice i ON d.invoice_id = i.id AND i.invoice_type_id in(155, 156)
+			LEFT JOIN (
+				SELECT 
+					h.contract_invoice_id,
+					DATE(MAX(h.update_time)) AS inv_approve_date
+				FROM contract_invoice_history h			
+				WHERE h.invoice_status_id = 62
+				GROUP BY h.contract_invoice_id
+			) iah ON iah.contract_invoice_id = i.id
+			LEFT JOIN (
+				SELECT 
+					h.contract_invoice_id,
+					DATE(MAX(h.update_time)) AS inv_complete_date
+				FROM contract_invoice_history h
+				WHERE h.invoice_status_id = 64 OR h.invoice_status_id = 154
+				GROUP BY h.contract_invoice_id
+			) ich ON ich.contract_invoice_id = i.id
+			WHERE c.role_id = 1 
+		) ii
+	)it
+	GROUP BY it.resource_id
+) iv ON iv.resource_id = contractresource.id
+--
 WHERE
 	contractall.role_id = 1
 AND contractall.status_id IN (3,4,5,6,7,14,15,17,18,24,25) 
