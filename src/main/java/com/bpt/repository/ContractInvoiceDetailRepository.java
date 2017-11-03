@@ -14,6 +14,7 @@ import com.bpt.entity.Contract;
 import com.bpt.entity.ContractCost;
 import com.bpt.entity.ContractInvoice;
 import com.bpt.entity.ContractInvoiceDetail;
+import com.bpt.entity.Contractresource;
 import com.bpt.entity.Item;
 
 /**
@@ -49,6 +50,9 @@ public interface ContractInvoiceDetailRepository extends CrudRepository<Contract
 
 	@Query("select distinct o.contractInvoice from ContractInvoiceDetail o  where o.contractCost.contract = ?1 ")
 	public List<ContractInvoice> findContractInvoiceByContract(Contract contract);
+	
+	@Query("select distinct o.contractInvoice from ContractInvoiceDetail o  where o.contractCost.contractresource = ?1 ")
+	public List<ContractInvoice> findContractInvoiceByContractresource(Contractresource contract);
 
 	@Query("select distinct t.contractInvoice from ContractInvoiceDetail t where t.contractInvoice.counterpartyId.id= :counterpartyId")
 	public List<ContractInvoice> findByCounterpartyId(@Param("counterpartyId") int counterpartyId);

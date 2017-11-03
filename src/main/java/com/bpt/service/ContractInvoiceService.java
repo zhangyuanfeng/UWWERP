@@ -21,12 +21,14 @@ import org.springframework.util.ObjectUtils;
 import com.bpt.entity.Contract;
 import com.bpt.entity.ContractInvoice;
 import com.bpt.entity.ContractInvoiceDetail;
+import com.bpt.entity.ContractPaymentDetail;
 import com.bpt.entity.Contractresource;
 import com.bpt.entity.Item;
 import com.bpt.entity.Letterofcredit;
 import com.bpt.entity.Ship;
 import com.bpt.repository.ContractInvoiceDetailRepository;
 import com.bpt.repository.ContractInvoiceRepository;
+import com.bpt.repository.ContractPaymentDetailRepository;
 import com.bpt.repository.LCResourceRepository;
 import com.bpt.util.StringUtils;
 import com.constant.ItemConstants;
@@ -40,6 +42,9 @@ public class ContractInvoiceService {
 	
 	@Autowired
 	private ContractInvoiceDetailRepository contractInvoiceDetailRepository;
+	
+	@Autowired
+	private ContractPaymentDetailRepository contractPaymentDetailRepository;
 	
 	@Autowired
 	private JdbcTemplate jdbcTemplate;
@@ -84,6 +89,21 @@ public class ContractInvoiceService {
 
 	public List<ContractInvoice> findByContract(Contract contract) {
 		return contractInvoiceDetailRepository.findContractInvoiceByContract(contract);
+	}
+	
+	public List<ContractInvoice> findUnPayInvoiceByContractresouce(Contractresource contractresouce) {
+		List<ContractInvoice> invoiceList =  contractInvoiceDetailRepository.findContractInvoiceByContractresource(contractresouce);
+		List<ContractInvoice> unpayinvoiceList = new Vector();
+		for(ContractInvoice invoice:invoiceList){
+			if((invoice.getInvoiceStatusId().getId()!=ItemConstants.ITEM_INVOICE_APPROVED||
+					invoice.getInvoiceStatusId().getId()!=ItemConstants.ITEM_INVOICE_COMPLETED)&&invoice.getLc()!=null){
+				List<ContractPaymentDetail> paymentDetail = contractPaymentDetailRepository.findByContractInvoice(invoice);
+				if(paymentDetail == null || paymentDetail.size()==0){
+					unpayinvoiceList.add(invoice);
+				}
+			}
+		}
+		return unpayinvoiceList;
 	}
 
 	public List<ContractInvoice> findByPaymentStatus(Item status) {

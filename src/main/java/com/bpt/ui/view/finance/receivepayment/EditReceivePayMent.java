@@ -360,6 +360,8 @@ public class EditReceivePayMent extends Window implements SelectContractAfter {
 			contractPayment.setContractId(((Contract) contractIdBox.getValue()).getId());
 			contractPayment.setPaymentParty(paymentParty.getValue());
 			contractPaymentService.save(contractPayment);
+			
+			contractPaymentService.autoLinkLCPayment(contractPayment);
 
 			submitAfter();
 		});

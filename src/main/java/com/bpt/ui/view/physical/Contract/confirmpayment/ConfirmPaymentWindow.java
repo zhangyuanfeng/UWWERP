@@ -301,6 +301,9 @@ public class ConfirmPaymentWindow extends Window implements InvoiceSelect {
 			bankValue.setValue(contractPayment.getBankAccount().getBank().getCompanyName());
 			accountValue.setValue(contractPayment.getBankAccount().getAccountNo());
 		}
+		if(contractPayment.getLc()!=null){
+			lcNoValue.setValue(contractPayment.getLc().getLcReference());
+		}
 		if (contractPayment.getPaymentDate() != null)
 			paymentDateValue.setValue(contractPayment.getPaymentDate().toString());
 		if (contractPayment.getContractId() != null) {
@@ -317,7 +320,68 @@ public class ConfirmPaymentWindow extends Window implements InvoiceSelect {
 		if (contractPayment.getPaymentParty() != null)
 			paymentPartyValue.setValue(contractPayment.getPaymentParty());
 
-		paymentDetailList = new Vector();
+		this.paymentDetailList = contractPaymentDetailService.findByPayment(contractPayment);
+		// 遍历由"发票弹出窗选出的发票"
+		for (ContractPaymentDetail paymentDetail : paymentDetailList) {
+			Label invoiceRef = new Label(paymentDetail.getContractInvoice().getInvoiceRef());
+			Label invoiceType = new Label();
+			if (paymentDetail.getContractInvoice().getInvoiceType() != null) {
+				invoiceType.setValue(paymentDetail.getContractInvoice().getInvoiceType().getName());
+			}
+			Label invoiceDetail = new Label(paymentDetail.getContractInvoice().getDetail());
+			Label counterParty = new Label(paymentDetail.getContractInvoice().getCounterpartyId().getCompanyCode());
+			Label amount = new Label(NumberUtils.bigDecimalToString(paymentDetail.getContractInvoice().getAmount()));
+			Label paymentRole = new Label(paymentDetail.getContractInvoice().getPaymentRole().getName());
+			BigDecimal bal = paymentDetail.getContractInvoice().getAmount();
+			Label balAmount = new Label(NumberUtils.bigDecimalToString(bal));
+			Label currency = new Label(paymentDetail.getContractInvoice().getCurrency().getName());
+			TextField payAmount = new TextField();
+			payAmount.addValidator(new RegexpValidator("^[-+]?[0-9]+(.\\d{0,3})?$",
+					"The Pay Amount Value is a BigDecimal and has 1-3 decimal places."));
+			payAmount.setValue(NumberUtils.bigDecimalToString(paymentDetail.getAmount()));
+			payAmount.addValueChangeListener(e -> {
+				try {
+					String value = payAmount.getValue();
+					String newstr = payAmount.getValue().trim().replaceAll(",", "");
+
+					if (!value.equals(newstr)) {
+						payAmount.setValue(newstr);
+						return;
+					}
+
+					payAmount.validate();
+					BigDecimal totalAmount = new BigDecimal("0.0");
+					for (Iterator ids = infoTable.getItemIds().iterator(); ids.hasNext();) {
+						int iid = (Integer) ids.next();
+						com.vaadin.v7.data.Item item = infoTable.getItem(iid);
+						TextField payAmountSelect = (TextField) (item.getItemProperty("payAmount").getValue());
+						totalAmount = totalAmount.add(new BigDecimal(payAmountSelect.getValue()));
+					}
+				} catch (InvalidValueException e2) {
+					NotificationUtil.error(e2.getMessage());
+					payAmount.setValidationVisible(true);
+				}
+			});
+			Label invoiceId = new Label(paymentDetail.getContractInvoice().getId().toString());
+
+			ConfirmButton remove = new ConfirmButton(StringConstants.DELETE, StringConstants.CONFIRM_DELETE);
+			remove.addClickListener(new RowDeleteListener(new Integer(j)));
+
+			Object[] linesTypical = new Object[11];
+			linesTypical[0] = invoiceId;
+			linesTypical[1] = invoiceRef;
+			linesTypical[2] = invoiceType;
+			linesTypical[3] = counterParty;
+			linesTypical[4] = invoiceDetail;
+			linesTypical[5] = paymentRole;
+			linesTypical[6] = amount;
+			linesTypical[7] = balAmount;
+			linesTypical[8] = payAmount;
+			linesTypical[9] = currency;
+			linesTypical[10] = remove;
+			infoTable.addItem(linesTypical, new Integer(j));
+			j++;
+		}
 	}
 
 	// 在选择发票弹出窗，选择了发票提交后，进行table中数据的添加
