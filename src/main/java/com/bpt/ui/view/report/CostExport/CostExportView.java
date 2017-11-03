@@ -60,7 +60,7 @@ public class CostExportView extends CustomComponent implements BaseView {
 	private ApplicationContext context;
 	@Autowired
 	private ContractService contractService;
-	
+
 	private ErpIndexedContainer container;
 
 	private ErpPagedFilterTable<IndexedContainer> pagedFilterTable;
@@ -119,24 +119,26 @@ public class CostExportView extends CustomComponent implements BaseView {
 		tabsMap.put("BL_Qty", BigDecimal.class.getName());
 		tabsMap.put("Qty(DMT)", BigDecimal.class.getName());
 		tabsMap.put("Price", String.class.getName());
-		tabsMap.put("PrePaid_Inv", BigDecimal.class.getName());		
+		tabsMap.put("PrePaid_Inv", BigDecimal.class.getName());
 		tabsMap.put("PrePaid_Inv_Status", String.class.getName());
-		tabsMap.put("pro_Inv", BigDecimal.class.getName());		
+		tabsMap.put("pro_Inv", BigDecimal.class.getName());
 		tabsMap.put("pro_Inv_Status", String.class.getName());
-		tabsMap.put("pa_Inv", BigDecimal.class.getName());		
+		tabsMap.put("pa_Inv", BigDecimal.class.getName());
 		tabsMap.put("pa_Inv_Status", String.class.getName());
-		tabsMap.put("final_Inv", BigDecimal.class.getName());		
+		tabsMap.put("final_Inv", BigDecimal.class.getName());
 		tabsMap.put("final_Inv_Status", String.class.getName());
-		tabsMap.put("fd_Inv", BigDecimal.class.getName());		
+		tabsMap.put("fd_Inv", BigDecimal.class.getName());
 		tabsMap.put("fd_Inv_Status", String.class.getName());
-		tabsMap.put("laytime_Inv", BigDecimal.class.getName());		
+		tabsMap.put("laytime_Inv", BigDecimal.class.getName());
 		tabsMap.put("laytime_Inv_Status", String.class.getName());
-		tabsMap.put("OTHERCOST", BigDecimal.class.getName());		
+		tabsMap.put("OTHERCOST", BigDecimal.class.getName());
 		tabsMap.put("Unsettled_Cost", BigDecimal.class.getName());
 		tabsMap.put("TotalSettled_Value", BigDecimal.class.getName());
 		tabsMap.put("Outstanding", BigDecimal.class.getName());
 		tabsMap.put("QPStartTime", Date.class.getName());
 		tabsMap.put("QPEndTime", Date.class.getName());
+		tabsMap.put("exportInvWarning", String.class.getName());
+		tabsMap.put("exportInvDueDate", String.class.getName());
 
 		headerEndatas.put("Crt_No.", "Crt No.");
 		headerEndatas.put("Res_No.", "Res No.");
@@ -150,24 +152,26 @@ public class CostExportView extends CustomComponent implements BaseView {
 		headerEndatas.put("BL_Qty", "BL Qty");
 		headerEndatas.put("Qty(DMT)", "Qty(DMT)");
 		headerEndatas.put("Price", "Price");
-		headerEndatas.put("PrePaid_Inv", "PrePaid Inv");		
+		headerEndatas.put("PrePaid_Inv", "PrePaid Inv");
 		headerEndatas.put("PrePaid_Inv_Status", "PrePaid Status");
-		headerEndatas.put("pro_Inv", "Pro Inv");		
+		headerEndatas.put("pro_Inv", "Pro Inv");
 		headerEndatas.put("pro_Inv_Status", "Pro Status");
-		headerEndatas.put("pa_Inv", "PA Inv");		
+		headerEndatas.put("pa_Inv", "PA Inv");
 		headerEndatas.put("pa_Inv_Status", "PA Status");
-		headerEndatas.put("final_Inv", "Final Inv");		
+		headerEndatas.put("final_Inv", "Final Inv");
 		headerEndatas.put("final_Inv_Status", "Final Status");
-		headerEndatas.put("fd_Inv", "FD");		
+		headerEndatas.put("fd_Inv", "FD");
 		headerEndatas.put("fd_Inv_Status", "FD Status");
-		headerEndatas.put("laytime_Inv", "LAYTIME");		
+		headerEndatas.put("laytime_Inv", "LAYTIME");
 		headerEndatas.put("laytime_Inv_Status", "LAYTIME Status");
-		headerEndatas.put("OTHERCOST", "OTHERCOST");		
+		headerEndatas.put("OTHERCOST", "OTHERCOST");
 		headerEndatas.put("Unsettled_Cost", "Unsettled Other Cost");
 		headerEndatas.put("TotalSettled_Value", "TotalSettled Value");
 		headerEndatas.put("Outstanding", "Outstanding");
 		headerEndatas.put("QPStartTime", "QPStartTime");
 		headerEndatas.put("QPEndTime", "QPEndTime");
+		headerEndatas.put("exportInvWarning", "Export Inv Warning");
+		headerEndatas.put("exportInvDueDate", "Export Inv Due Date");
 	}
 
 	/**
@@ -189,8 +193,7 @@ public class CostExportView extends CustomComponent implements BaseView {
 		tableExport = context.getBean(TableExport.class);
 		tableExport.initData("Resource Report", pagedFilterTable);
 
-		FileDownloader xlsxDownloader = new FileDownloader(
-				new StreamResource(tableExport, "Cost Report-Export.xlsx"));
+		FileDownloader xlsxDownloader = new FileDownloader(new StreamResource(tableExport, "Cost Report-Export.xlsx"));
 		xlsxDownloader.extend(export);
 
 		pagedFilterTable.addValueChangeListener(e -> {
@@ -204,8 +207,7 @@ public class CostExportView extends CustomComponent implements BaseView {
 			tableExport.clear();
 			tableExport.initData("Resource Report", pagedFilterTable);
 
-			FileDownloader downloader = new FileDownloader(
-					new StreamResource(tableExport, "Cost Report-Export.xlsx"));
+			FileDownloader downloader = new FileDownloader(new StreamResource(tableExport, "Cost Report-Export.xlsx"));
 			downloader.extend(exportBT);
 		});
 
@@ -229,7 +231,7 @@ public class CostExportView extends CustomComponent implements BaseView {
 
 			}
 		});
-		
+
 		return ActionLayout;
 	}
 
@@ -240,12 +242,14 @@ public class CostExportView extends CustomComponent implements BaseView {
 		filterTable.setSizeFull();
 
 		ErpFilterGenerator settlementImportFilterGenerator = new ErpFilterGenerator();
-		settlementImportFilterGenerator.setSelectFilterColumns("Crt_No.", "Res_No.","Crt_Party","Regard_As","Invoice_Party","Commodity_CN","Commodity");
-		settlementImportFilterGenerator.setCalFilterColumns("PrePaid_Inv","pro_Inv","pa_Inv","final_Inv","fd_Inv","laytime_Inv","OTHERCOST","Unsettled_Cost","TotalSettled_Value","Outstanding");
+		settlementImportFilterGenerator.setSelectFilterColumns("Crt_No.", "Res_No.", "Crt_Party", "Regard_As",
+				"Invoice_Party", "Commodity_CN", "Commodity");
+		settlementImportFilterGenerator.setCalFilterColumns("PrePaid_Inv", "pro_Inv", "pa_Inv", "final_Inv", "fd_Inv",
+				"laytime_Inv", "OTHERCOST", "Unsettled_Cost", "TotalSettled_Value", "Outstanding");
 		filterTable.setFilterGenerator(settlementImportFilterGenerator);
 		filterTable.setFilterBarVisible(true);
 		filterTable.setFooterVisible(true);
-		
+
 		container = new ErpIndexedContainer(tabsMap);
 		filterTable.setContainerDataSource(container);
 
