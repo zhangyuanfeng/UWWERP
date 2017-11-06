@@ -6,7 +6,6 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.math.BigDecimal;
 import java.sql.Timestamp;
-import java.text.DateFormat;
 import java.text.SimpleDateFormat;
 import java.util.Collection;
 import java.util.Date;
@@ -14,8 +13,10 @@ import java.util.HashMap;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
-import org.apache.poi.hssf.usermodel.HSSFFont;
+import org.apache.poi.hssf.usermodel.HSSFDataFormat;
 import org.apache.poi.ss.usermodel.Cell;
 import org.apache.poi.ss.usermodel.CellStyle;
 import org.apache.poi.ss.usermodel.Font;
@@ -30,8 +31,8 @@ import org.tepi.filtertable.paged.PagedFilterTable;
 import com.bpt.ui.component.ErpPagedFilterTable;
 import com.bpt.util.ObjectUtils;
 import com.bpt.util.StringUtils;
-import com.vaadin.v7.data.util.IndexedContainer;
 import com.vaadin.server.StreamResource.StreamSource;
+import com.vaadin.v7.data.util.IndexedContainer;
 
 @SuppressWarnings("serial")
 @Component
@@ -107,6 +108,13 @@ public class TablesExport implements StreamSource {
 				cellColoumnStyle.setBorderLeft(CellStyle.BORDER_THIN);//左边框
 				cellColoumnStyle.setBorderTop(CellStyle.BORDER_THIN);//上边框
 				cellColoumnStyle.setBorderRight(CellStyle.BORDER_THIN);//右边框
+				
+				CellStyle numberStyle = workbook.createCellStyle(); 
+				numberStyle.setDataFormat(HSSFDataFormat.getBuiltinFormat("0.00"));
+				numberStyle.setBorderBottom(CellStyle.BORDER_THIN); //下边框
+				numberStyle.setBorderLeft(CellStyle.BORDER_THIN);//左边框
+				numberStyle.setBorderTop(CellStyle.BORDER_THIN);//上边框
+				numberStyle.setBorderRight(CellStyle.BORDER_THIN);//右边框
 			
 			       
 				Sheet sheet = (Sheet) workbook.createSheet(tableName);
@@ -121,6 +129,8 @@ public class TablesExport implements StreamSource {
 					cell.setCellStyle(cellStyle);
 					col++;
 				}
+				
+				SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
 
 				int r = 1;
 				for (Iterator<?> i = pagedFilterTable.getItemIds().iterator(); i.hasNext();) {
@@ -131,18 +141,52 @@ public class TablesExport implements StreamSource {
 					col = 0;
 					for(Object property:titlesProperty){
 						Cell cell = row.createCell(col);
-						cell.setCellStyle(cellColoumnStyle);
 						if (item.getItemProperty(property).getValue() != null){
 							if(item.getItemProperty(property).getValue().getClass()==String.class){
-								cell.setCellValue(item.getItemProperty(property).getValue().toString());
+								String value = item.getItemProperty(property).getValue().toString();
+								Pattern pattern = Pattern.compile("^[+-]?(\\d+[,，\\s]?)*\\d+(\\.\\d*)?$");
+								if (pattern.matcher(value).matches()) {
+									// 过滤分隔符
+						    		Pattern separatePattern = Pattern.compile("[,，\\s]");
+									Matcher separateMatcher = separatePattern.matcher(value);
+
+									value = separateMatcher.replaceAll("");
+									
+									BigDecimal data = new BigDecimal(value);
+									
+									cell.setCellStyle(numberStyle);
+									cell.setCellValue(data.setScale(2, BigDecimal.ROUND_UP).doubleValue());
+								} else {
+									cell.setCellStyle(cellColoumnStyle);
+									cell.setCellValue(item.getItemProperty(property).getValue().toString());
+								}
 							}else if(item.getItemProperty(property).getValue().getClass()==BigDecimal.class || item.getItemProperty(property).getValue().getClass()==BigDecimal.class){
 								BigDecimal data = (BigDecimal)item.getItemProperty(property).getValue();
-								cell.setCellValue(data.setScale(2, BigDecimal.ROUND_UP).toString());
+								
+								cell.setCellStyle(numberStyle);
+								cell.setCellValue(data.setScale(2, BigDecimal.ROUND_UP).doubleValue());
 							}else if(item.getItemProperty(property).getValue().getClass()==Date.class || item.getItemProperty(property).getValue().getClass() == Timestamp.class ){
-								SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
+								cell.setCellStyle(cellColoumnStyle);
+								
 								cell.setCellValue(sdf.format(item.getItemProperty(property).getValue()));
 							}else{
-								cell.setCellValue(item.getItemProperty(property).getValue().toString());
+								String value = item.getItemProperty(property).getValue().toString();
+								Pattern pattern = Pattern.compile("^[+-]?(\\d+[,，\\s]?)*\\d+(\\.\\d*)?$");
+								if (pattern.matcher(value).matches()) {
+									// 过滤分隔符
+						    		Pattern separatePattern = Pattern.compile("[,，\\s]");
+									Matcher separateMatcher = separatePattern.matcher(value);
+
+									value = separateMatcher.replaceAll("");
+									
+									BigDecimal data = new BigDecimal(value);
+									
+									cell.setCellStyle(numberStyle);
+									cell.setCellValue(data.setScale(2, BigDecimal.ROUND_UP).doubleValue());
+								} else {
+									cell.setCellStyle(cellColoumnStyle);
+									cell.setCellValue(item.getItemProperty(property).getValue().toString());
+								}
 							}
 						}
 						col++;
