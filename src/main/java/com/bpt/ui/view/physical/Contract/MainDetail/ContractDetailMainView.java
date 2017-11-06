@@ -4118,7 +4118,7 @@ public class ContractDetailMainView extends CustomComponent {
 		}
 
 		// Request LC
-		if (resourceItem.getIsRequestLc().booleanValue() == false && contract.getRoleId().getId() == ItemConstants.ITEM_ROLE_BUYER) {
+		if ((resourceItem.getIsRequestLc()==null || resourceItem.getIsRequestLc().booleanValue() == false) && contract.getRoleId().getId() == ItemConstants.ITEM_ROLE_BUYER) {
 			Button requestLc = new Button(StringConstants.REQUEST_LC);
 			requestLc.addStyleName("erp-btn erp-secondary");
 			commodityInfoPanel.addHeaderComponents(requestLc);

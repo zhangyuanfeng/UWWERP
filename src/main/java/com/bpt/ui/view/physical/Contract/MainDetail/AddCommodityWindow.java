@@ -2,6 +2,7 @@ package com.bpt.ui.view.physical.Contract.MainDetail;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+import java.sql.Timestamp;
 import java.text.DecimalFormat;
 import java.util.ArrayList;
 import java.util.Calendar;
@@ -30,6 +31,7 @@ import com.bpt.entity.Port;
 import com.bpt.entity.PriceIndex;
 import com.bpt.entity.ResourceComponent;
 import com.bpt.entity.ResourcePriceQp;
+import com.bpt.entity.User;
 import com.bpt.service.CommodityService;
 import com.bpt.service.CommodityTypicalValueService;
 import com.bpt.service.ContractResourcePriceAmendService;
@@ -56,6 +58,7 @@ import com.vaadin.v7.data.util.BeanItemContainer;
 import com.vaadin.v7.data.validator.RegexpValidator;
 import com.vaadin.v7.data.validator.StringLengthValidator;
 import com.vaadin.v7.ui.AbstractSelect.ItemCaptionMode;
+import com.vaadin.server.VaadinSession;
 import com.vaadin.ui.Alignment;
 import com.vaadin.ui.Button;
 import com.vaadin.v7.ui.CheckBox;
@@ -2033,10 +2036,40 @@ public class AddCommodityWindow extends Window {
 		if (counterpartyResource != null) {
 			refreshCounterPartyResourceBal(counterpartyResource);
 		}
+		
+		if (resourceItem.getCounterpartyResource() != null) {
+			Item item = itemService.findById(ItemConstants.ITEM_VESSEL_NOMINATION);
+			List<ContractShipmentEvent> eventList = contractShipmentEventService
+					.findByContractresourceAndEventId(resourceItem.getCounterpartyResource(), item);
+			
+			List<ContractShipmentEvent> currenteventList = contractShipmentEventService
+					.findByContractresourceAndEventId(resourceItem, item);
+			if (eventList.size() > 0 && currenteventList.size() == 0) {
+				ContractShipmentEvent contractShipmentEvent = eventList.get(0);
+				ContractShipmentEvent event = new ContractShipmentEvent();
+				event.setContract(resourceItem.getContract());
+				event.setContractresource(resourceItem);
+				event.setEventId(contractShipmentEvent.getEventId());
+				event.setEventName(contractShipmentEvent.getEventName());
+				event.setEventTime(new Date());
+				event.setUpdatedTime(new Timestamp(new Date().getTime()));
+				event.setUpdatedBy(getCurrentUser());
+				event.setVessel(contractShipmentEvent.getVessel());
+				event.setDemurrageRate(contractShipmentEvent.getDemurrageRate());
+				event.setInsuredAmount(contractShipmentEvent.getInsuredAmount());
+				event.setInsuranceCover(contractShipmentEvent.getInsuranceCover());
+				event.setUponObl(contractShipmentEvent.getUponObl());
+				contractShipmentEventService.save(event);
+			}
+		}
 
 		commitAfter();
 	}
 
+	private User getCurrentUser() {
+		return (User) VaadinSession.getCurrent().getAttribute(User.class.getName());
+	}
+	
 	public void initData(Contractresource initResourceItem) {
 		this.resourceItem = initResourceItem;
 		DecimalFormat df = new DecimalFormat("###,###,##0.000");

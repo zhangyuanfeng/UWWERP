@@ -115,7 +115,8 @@ public class DerivativeActionView extends CustomComponent implements BaseView {
 		
 		action.addClickListener(e->{
 			try {
-				contractPaymentService.autoLinkLCPayment();
+				ScheduleServoce.derivativeStockBalance();
+				//contractPaymentService.autoLinkLCPayment();
 				//contractresourceService.resourceMktPrice();
 				//marketElementTmpService.uploadTask();
 			} catch (Exception e1) {

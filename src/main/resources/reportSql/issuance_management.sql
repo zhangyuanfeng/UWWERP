@@ -2,6 +2,7 @@ SELECT
 	STR_TO_DATE(lc.last_day,"%Y-%m-%d") AS 'due_date',
 	STR_TO_DATE(contractresource.request_lc_issue_date,"%Y-%m-%d") AS 'request_latest_issue_date',
 	contractresource.resource_ref,
+	contract.contract_id AS 'contract_ref',
 	beneficiarycompany.company_code AS 'bene',
 	contractresource.price_short_form AS 'price',
 	loc.lc_amount AS 'amount',

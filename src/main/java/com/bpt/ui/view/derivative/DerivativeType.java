@@ -7,6 +7,8 @@ import com.bpt.ui.view.derivative.derivativeProductPrice.DerivativeProductPriceM
 import com.bpt.ui.view.derivative.derivativeTransaction.DerivativeTransactionExcelView;
 import com.bpt.ui.view.derivative.derivativeTransaction.DerivativeTransactionManageView;
 import com.bpt.ui.view.derivative.trust.DerivativeTrustView;
+import com.bpt.ui.view.report.Position.PositionView;
+import com.bpt.ui.view.report.pnl.PNLView;
 
 public enum DerivativeType {
 
@@ -16,8 +18,10 @@ public enum DerivativeType {
 	TSI_SWAP_MANAGE("每日期货交易账户数据查询",DerivativeBalanceManageView.DERIVATIVE_BALANCE_MANAGE_VIEW,"每日期货交易账户数据查询"),
 	TRSUT_MANAGE("基金净值查询",DerivativeTrustView.DERIVATIVE_TRUST_VIEW,"基金净值查询"),
 	DERIVATIVE_PRODUCT_PRICE("期货价格查询",DerivativeProductPriceManageView.DERIVATIVE_PRODUCT_PRICE_MANAGE_VIEW,"期货价格查询"),
-	DERIVATIVE_ACTION("每日期货交易账户结算",DerivativeActionView.DERIVATIVE_ACTION_VIEW,"每日期货交易账户结算"),
-	COMMODITY_MARKET_VALUE("商品市值公式", CommodityMarketValueView.COMMODITY_MARKET_VALUE_VIEW, "商品市值公式");
+	//DERIVATIVE_ACTION("每日期货交易账户结算",DerivativeActionView.DERIVATIVE_ACTION_VIEW,"每日期货交易账户结算"),
+	COMMODITY_MARKET_VALUE("商品市值公式", CommodityMarketValueView.COMMODITY_MARKET_VALUE_VIEW, "商品市值公式"),
+	PNL_VIEW("PNL", PNLView.PNL_VIEW, "PNL Report"),
+	Position_VIEW("Position Report", PositionView.POSITION_VIEW, "Position Report");
 	/**
 	 * 模块
 	 */

@@ -102,6 +102,7 @@ public class IssuanceManagementView extends CustomComponent implements BaseView 
 		datas = reportService.findMapObj(fileName);
 		tabsMap.put("due_date", Date.class.getName());
 		tabsMap.put("request_latest_issue_date", Date.class.getName());
+		tabsMap.put("contract_ref", String.class.getName());
 		tabsMap.put("resource_ref", String.class.getName());
 		tabsMap.put("bene", String.class.getName());
 		tabsMap.put("price", String.class.getName());
@@ -117,6 +118,7 @@ public class IssuanceManagementView extends CustomComponent implements BaseView 
 		
 		headerEndatas.put("request_latest_issue_date", "L/C REQUEST LATEST ISSUE DATE");
 		headerEndatas.put("due_date", "L/C DUE DATE");
+		headerEndatas.put("contract_ref", "CONTRACT ID");
 		headerEndatas.put("resource_ref", "RESOURCES REF");
 		headerEndatas.put("bene", "L/C BENEFICIARY");
 		headerEndatas.put("price", "PRICE");
@@ -150,7 +152,7 @@ public class IssuanceManagementView extends CustomComponent implements BaseView 
 		tableExport = context.getBean(TableExport.class);
 		tableExport.initData("B/L Issuance Management", pagedFilterTable);
 
-		CustFileDownloader xlsxDownloader = new CustFileDownloader(new StreamResource(tableExport, "B/L Issuance Management.xlsx"));
+		CustFileDownloader xlsxDownloader = new CustFileDownloader(new StreamResource(tableExport, "L/C Issuance Management.xlsx"));
 		xlsxDownloader.extend(export);
 
 		pagedFilterTable.addValueChangeListener(e -> {
@@ -164,7 +166,7 @@ public class IssuanceManagementView extends CustomComponent implements BaseView 
 			tableExport.clear();
 			tableExport.initData("B/L Issuance Management", pagedFilterTable);
 
-			CustFileDownloader downloader = new CustFileDownloader(new StreamResource(tableExport, "B/L Issuance Management.xlsx"));
+			CustFileDownloader downloader = new CustFileDownloader(new StreamResource(tableExport, "L/C Issuance Management.xlsx"));
 			downloader.extend(exportBT);
 		});
 
@@ -174,17 +176,12 @@ public class IssuanceManagementView extends CustomComponent implements BaseView 
 			public void itemClick(ItemClickEvent event) {
 				if (event.isDoubleClick()) {
 					com.vaadin.v7.data.Item item = event.getItem();
-					String contractId = (String) item.getItemProperty("resource_ref").getValue();
+					String contractId = (String) item.getItemProperty("contract_ref").getValue();
 					Contract contract = contractService.findByContractId(contractId);
-					if (contract.getStatusId().getStatusName().startsWith("Offer")) {
-						UI.getCurrent().getNavigator().navigateTo(IntentionDetail.INTENTION_DETAIL);
-						IntentionDetail view = (IntentionDetail) UI.getCurrent().getNavigator().getCurrentView();
-						view.initData(contract);
-					} else {
-						UI.getCurrent().getNavigator().navigateTo(ContractDetail.CONTRACT_DETAIL);
-						ContractDetail view = (ContractDetail) UI.getCurrent().getNavigator().getCurrentView();
-						view.initData(contract);
-					}
+					UI.getCurrent().getNavigator().navigateTo(ContractDetail.CONTRACT_DETAIL);
+					ContractDetail view = (ContractDetail) UI.getCurrent().getNavigator().getCurrentView();
+					view.initData(contract);
+					view.setSelectedTab(view.getLcSheet());
 				}
 
 			}
