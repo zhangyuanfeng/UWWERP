@@ -650,7 +650,8 @@ public class ResourceCard extends CustomComponent {
 		ResourceComponent moistureComponent = resourceComponentService
 				.findByContractresourceAndComponentNameAndPriceComponent(resource,
 						(String) provisionalparameterPeriod.getValue(), moistureIndex);
-
+		
+		//获取水份
 		moisture = new BigDecimal(0);
 		if (moistureComponent != null && moistureComponent.getValue() != null)
 			moisture = moistureComponent.getValue();
@@ -661,6 +662,7 @@ public class ResourceCard extends CustomComponent {
 		BigDecimal totalQty = new BigDecimal("0");
 		BigDecimal unitPrice = new BigDecimal("0");
 
+		//获取非水份
 		BigDecimal noMoisture = new BigDecimal("100");
 		if (moisture.compareTo(new BigDecimal(0)) > 0)
 			noMoisture = new BigDecimal(100).subtract(moisture);
@@ -668,6 +670,7 @@ public class ResourceCard extends CustomComponent {
 		BigDecimal WMTamount = new BigDecimal(0);
 		BigDecimal DMTamount = new BigDecimal(0);
 
+		//获取湿吨，界面上显示的也是湿吨
 		PriceIndex priceIndex = priceComponentService.findByComponentCode("WMT");
 		ResourceComponent resourceComponent = resourceComponentService
 				.findByContractresourceAndComponentNameAndPriceComponent(resourceItem,
@@ -685,8 +688,9 @@ public class ResourceCard extends CustomComponent {
 			}
 		}
 
+		//获取干吨
 		DMTamount = noMoisture.multiply(WMTamount).divide(new BigDecimal(100), 5, BigDecimal.ROUND_HALF_UP);
-
+		
 		if (!ObjectUtils.isEmpty(contractResourcePrices)) {
 			for (ContractResourcePrice contractResourcePrice : contractResourcePrices) {
 				String componentName = StringUtils.ObjectToString(contractResourcePrice.getComponentName());
@@ -694,7 +698,7 @@ public class ResourceCard extends CustomComponent {
 						: contractResourcePrice.getUomType().getName();
 				Integer precision = contractResourcePrice.getPrecision() == null ? 0
 						: contractResourcePrice.getPrecision();
-
+				//价格公式通过计算产生的单价
 				BigDecimal unitValue = expressionCalculateService.getPrice(contractResourcePrice,
 						provisionalparameterPeriod.getValue().toString());
 
@@ -744,7 +748,8 @@ public class ResourceCard extends CustomComponent {
 				totalValue = totalValue.add(totalamount);
 			}
 		}
-
+		totalamountValue.setValue(format.format(totalValue));
+		
 		if (totalValue != null) {
 			if (uintSettlement.equals("DMT")) {
 				if (DMTamount.compareTo(new BigDecimal(0)) > 0)
