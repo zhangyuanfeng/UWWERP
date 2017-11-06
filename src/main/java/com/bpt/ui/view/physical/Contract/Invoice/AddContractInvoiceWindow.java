@@ -47,6 +47,7 @@ import com.bpt.entity.LcResourceMapping;
 import com.bpt.entity.Letterofcredit;
 import com.bpt.entity.Ship;
 import com.bpt.entity.User;
+import com.bpt.service.ActivityControlService;
 import com.bpt.service.BLResourceMappingService;
 import com.bpt.service.BillLadingService;
 import com.bpt.service.CompanyService;
@@ -192,6 +193,8 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 	private FtpService ftpService;
 	@Autowired
 	private ApplicationConfiguration applicationConfiguration;
+	@Autowired
+	private ActivityControlService activityControlService;
 
 	public AddContractInvoiceWindow(@Autowired ApplicationContext context, InvoiceRefresh invoiceRefresh) {
 		super();
@@ -199,6 +202,7 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 		setWidth("1500px");
 		this.context = context;
 		this.invoiceRefresh = invoiceRefresh;
+		activityControlService = context.getBean(ActivityControlService.class);
 		applicationConfiguration = context.getBean(ApplicationConfiguration.class);
 		itemService = context.getBean(ItemService.class);
 		companyService = context.getBean(CompanyService.class);
@@ -656,11 +660,10 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 				Contract contractTmp = null;
 				if (!ObjectUtils.isEmpty(contractInvoiceDetails)) {
 					/*
-					 * ContractInvoiceDetail ciDetail =
-					 * contractInvoiceDetails.get(0); if
+					 * ContractInvoiceDetail ciDetail = contractInvoiceDetails.get(0); if
 					 * (ciDetail.getContractCost() != null) { resource =
-					 * ciDetail.getContractCost().getContractresource();
-					 * contractTmp = ciDetail.getContractCost().getContract(); }
+					 * ciDetail.getContractCost().getContractresource(); contractTmp =
+					 * ciDetail.getContractCost().getContract(); }
 					 */
 					for (ContractInvoiceDetail ciDetail : contractInvoiceDetails) {
 						if (resource == null && ciDetail.getContractCost() != null) {
@@ -689,15 +692,17 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 
 			contractInvoice.setDetail(detailValue.getValue());
 			contractInvoice.setPaymentRole((Item) paymentRoleValue.getValue());
-
-			//如果不是RPO、 PA、 FIN直接审批通过
+			
+			// 如果不是RPO、 PA、 FIN直接审批通过
 			if (!newInvoiceType.equals(ItemEnum.getInstance().INV_TYPE_ADJUSTMENT.getItem())
-					&& !newInvoiceType.equals(ItemEnum.getInstance().INV_TYPE_FINAL.getItem())) {						
+					&& !newInvoiceType.equals(ItemEnum.getInstance().INV_TYPE_FINAL.getItem())) {
 				contractInvoice.setInvoiceStatusId(ItemEnum.getInstance().INV_STATUS_Approved.getItem());
 				contractInvoice = contractInvoiceService.save(contractInvoice);
 			} else {
-				if (applicationConfiguration.getEquivalentIntLe().contains(contractInvoice.getCounterpartyId().getCompanyCode())) {
-					if (contractInvoice.getInvoiceType().getId() == ItemEnum.getInstance().INV_TYPE_ADJUSTMENT.getId()) {
+				if (applicationConfiguration.getEquivalentIntLe()
+						.contains(contractInvoice.getCounterpartyId().getCompanyCode())) {
+					if (contractInvoice.getInvoiceType().getId() == ItemEnum.getInstance().INV_TYPE_ADJUSTMENT
+							.getId()) {
 						Item invoiceStatus = new Item();
 						invoiceStatus.setId(ItemConstants.ITEM_INVOICE_APPROVED);
 						contractInvoice.setInvoiceStatusId(invoiceStatus);
@@ -708,8 +713,11 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 						ContractCost contractCost = contractInvoiceDetail.getContractCost();
 						ProcessDefinition processDefintition;
 
+						String finalInvoiceConfirmFlowName = activityControlService
+								.findByTeamIdAndProcessName(contractCost.getContract().getProfitCenter(), "ImportInvoiceConfirm");
+						
 						processDefintition = repositoryService.createProcessDefinitionQuery()
-								.processDefinitionKey("FinalInvoiceConfirm").latestVersion().singleResult();
+								.processDefinitionKey(finalInvoiceConfirmFlowName).latestVersion().singleResult();
 
 						Map<String, String> variables = new HashMap<String, String>();
 						variables.put("costCenter", contractCost.getContract().getCostCenter().getCostCenterCode());
@@ -733,12 +741,18 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 						ContractCost contractCost = contractInvoiceDetail.getContractCost();
 						ProcessDefinition processDefintition;
 
-						if(role.getId() == ItemConstants.ITEM_ROLE_BUYER){
+						String finalInvoiceConfirmFlowName = activityControlService
+								.findByTeamIdAndProcessName(contractCost.getContract().getProfitCenter(), "ImportInvoiceConfirm");
+						
+						String exportInvoiceConfirmFlowName = activityControlService
+								.findByTeamIdAndProcessName(contractCost.getContract().getProfitCenter(), "FinalInvoiceConfirm");
+
+						if (role.getId() == ItemConstants.ITEM_ROLE_BUYER) {
 							processDefintition = repositoryService.createProcessDefinitionQuery()
-									.processDefinitionKey("FinalInvoiceConfirm").latestVersion().singleResult();
-						}else{
+									.processDefinitionKey(finalInvoiceConfirmFlowName).latestVersion().singleResult();
+						} else {
 							processDefintition = repositoryService.createProcessDefinitionQuery()
-										.processDefinitionKey("ExportInvoiceConfirm").latestVersion().singleResult();
+									.processDefinitionKey(exportInvoiceConfirmFlowName).latestVersion().singleResult();
 						}
 
 						Map<String, String> variables = new HashMap<String, String>();
@@ -825,7 +839,6 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 			List<ContractInvoiceDetail> contractInvoiceDetails = new ArrayList<ContractInvoiceDetail>();
 
 			List<ContractInvoiceOffset> contractInvoiceOffsetDetails = new ArrayList<ContractInvoiceOffset>();
-			
 
 			String msg = checkDetailTable(contractInvoiceDetails);
 			if (!StringUtils.isTrimEmpty(msg)) {
@@ -841,7 +854,7 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 				resubmit.setEnabled(true);
 				return;
 			}
-			
+
 			Item role = new Item();
 			role.setId(ItemConstants.ITEM_ROLE_SELLER);
 			for (ContractInvoiceDetail contractInvoiceDetail : contractInvoiceDetails) {
@@ -885,11 +898,10 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 				Contract contractTmp = null;
 				if (!ObjectUtils.isEmpty(contractInvoiceDetails)) {
 					/*
-					 * ContractInvoiceDetail ciDetail =
-					 * contractInvoiceDetails.get(0); if
+					 * ContractInvoiceDetail ciDetail = contractInvoiceDetails.get(0); if
 					 * (ciDetail.getContractCost() != null) { resource =
-					 * ciDetail.getContractCost().getContractresource();
-					 * contractTmp = ciDetail.getContractCost().getContract(); }
+					 * ciDetail.getContractCost().getContractresource(); contractTmp =
+					 * ciDetail.getContractCost().getContract(); }
 					 */
 					for (ContractInvoiceDetail ciDetail : contractInvoiceDetails) {
 						if (resource == null && ciDetail.getContractCost() != null) {
@@ -933,11 +945,16 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 						.processVariableValueEquals("eventId", new Integer(contractInvoice.getId()).toString()).list();
 
 				if (taskList.size() == 0) {
+					String finalInvoiceConfirmFlowName = activityControlService
+							.findByTeamIdAndProcessName(contract.getProfitCenter(), "ImportInvoiceConfirm");
+					String exportInvoiceConfirmFlowName = activityControlService
+							.findByTeamIdAndProcessName(contract.getProfitCenter(), "FinalInvoiceConfirm");
+
 					if (!newInvoiceType.equals(ItemEnum.getInstance().INV_TYPE_ADJUSTMENT.getItem())
-							&& !newInvoiceType.equals(ItemEnum.getInstance().INV_TYPE_FINAL.getItem())) {						
+							&& !newInvoiceType.equals(ItemEnum.getInstance().INV_TYPE_FINAL.getItem())) {
 						contractInvoice.setInvoiceStatusId(ItemEnum.getInstance().INV_STATUS_Approved.getItem());
 						contractInvoice = contractInvoiceService.save(contractInvoice);
-					}else if (checkCounterparty(contractInvoice.getCounterpartyId())) {
+					} else if (checkCounterparty(contractInvoice.getCounterpartyId())) {
 						if (contractInvoice.getInvoiceType()
 								.equals(ItemEnum.getInstance().INV_TYPE_PROVISIONAL.getItem())) {
 							invoiceStatus = new Item();
@@ -946,7 +963,7 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 							contractInvoice = contractInvoiceService.save(contractInvoice);
 						} else {
 							processDefintition = repositoryService.createProcessDefinitionQuery()
-									.processDefinitionKey("FinalInvoiceConfirm").latestVersion().singleResult();
+									.processDefinitionKey(finalInvoiceConfirmFlowName).latestVersion().singleResult();
 							Map<String, String> variables = new HashMap<String, String>();
 							variables.put("costCenter", contractCost.getContract().getCostCenter().getCostCenterCode());
 							variables.put("eventType", "Invoice");
@@ -967,12 +984,14 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 
 						if (contractInvoiceDetails.size() > 0) {
 
-							if(role.getId() == ItemConstants.ITEM_ROLE_BUYER){
+							if (role.getId() == ItemConstants.ITEM_ROLE_BUYER) {
 								processDefintition = repositoryService.createProcessDefinitionQuery()
-										.processDefinitionKey("FinalInvoiceConfirm").latestVersion().singleResult();
-							}else{
+										.processDefinitionKey(finalInvoiceConfirmFlowName).latestVersion()
+										.singleResult();
+							} else {
 								processDefintition = repositoryService.createProcessDefinitionQuery()
-											.processDefinitionKey("ExportInvoiceConfirm").latestVersion().singleResult();
+										.processDefinitionKey(exportInvoiceConfirmFlowName).latestVersion()
+										.singleResult();
 							}
 
 							Map<String, String> variables = new HashMap<String, String>();
