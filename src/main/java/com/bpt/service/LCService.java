@@ -10,11 +10,13 @@ import org.springframework.stereotype.Service;
 import com.bpt.entity.Item;
 import com.bpt.entity.LcResourceMapping;
 import com.bpt.entity.Letterofcredit;
+import com.bpt.entity.User;
 import com.bpt.repository.LCResourceRepository;
 import com.bpt.repository.LetterofcreditRepository;
 import com.bpt.ui.view.physical.Contract.LC.search.LCRequest;
 import com.bpt.ui.view.physical.Contract.LC.search.LCResponse;
 import com.constant.ItemEnum;
+import com.vaadin.server.VaadinSession;
 
 @Service
 public class LCService {
@@ -65,7 +67,7 @@ public class LCService {
 						+ " WHEN 1 THEN 	cr.resource_ref ELSE cont.resource_ref END SEPARATOR '/ ' ) AS resource_ref, 		"
 						+ " group_concat(lrm.provisional_price SEPARATOR '/' ) AS provisional_price, "
 						+ " group_concat( cm.`name` SEPARATOR '/') AS commodity_name, c.contract_id, c.payment_due_date, c.payment_term_id, "
-						+ "	ct.team_name, ct.id, u.userid FROM 	lc_resource_mapping lrm LEFT JOIN contractresource cr ON lrm.resource_id = cr.id "
+						+ "	ct.team_name, ct.id, u.userid,c.id as contractId, c.trader_id,c.profit_center_id,c.cost_center FROM lc_resource_mapping lrm LEFT JOIN contractresource cr ON lrm.resource_id = cr.id "
 						+ "	LEFT JOIN contractresource cont ON cont.id = cr.counterparty_resource 	"
 						+ " LEFT JOIN commodity cm ON cm.id = cr.commodity_id "
 						+ "	LEFT JOIN contract c on c.id = cr.contract_id "
@@ -88,9 +90,13 @@ public class LCService {
 						+ ItemEnum.getInstance().CONTRACT_EVENT_MOVEMENT.getId()
 						+ " GROUP BY `contractresource_id` ) g LEFT OUTER JOIN `contract_shipment_event` e ON e.`id` = g.id 	) s"
 						+ " ON s.contractresource_id = r.`id` 	ORDER BY r.`id` ) cs ON cs.id = l.resource_id GROUP BY	l.`lc_id` ) "
-						+ " mvt ON mvt.lc_id = letterofcredit.id  WHERE	1 = 1 and AResourceR.`payment_term_id` = "
-						+ ItemEnum.getInstance().CONTRACT_PAYMENT_TERM_LC.getId());
+						+ " mvt ON mvt.lc_id = letterofcredit.id  WHERE	1 = 1 ");
 
+		sql.append(" AND ( AResourceR.contractId is null OR AResourceR.trader_id = '" + getCurrentUser().getId() + "' OR "
+				+ getCurrentUser().getId() + " in (select um.user_id from user_memeber um WHERE "
+				+ " um.team_id = 1 or um.team_id = 3 or um.team_id = AResourceR.profit_center_id or team_id = AResourceR.cost_center ) ) ");
+
+		
 		// ��Դ�� Contract Reference
 		if (request.getResourceRef() != null && !"".equals(request.getResourceRef().trim())) {
 			sql.append(" and AResourceR.resource_ref like'%" + request.getResourceRef() + "%'");
@@ -170,6 +176,10 @@ public class LCService {
 		return jdbcTemplate.query(sql.toString(), rowMappernew);
 	}
 
+	private User getCurrentUser() {
+		return (User) VaadinSession.getCurrent().getAttribute(User.class.getName());
+	}
+	
 	public Letterofcredit findById(Integer id) {
 		return lcRepository.findById(id);
 	}

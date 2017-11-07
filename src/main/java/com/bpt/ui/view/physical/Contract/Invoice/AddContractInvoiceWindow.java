@@ -28,6 +28,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 import org.springframework.util.ObjectUtils;
 
+import com.bpt.configuration.ApplicationConfiguration;
 import com.bpt.entity.BLResourceMapping;
 import com.bpt.entity.Company;
 import com.bpt.entity.Contract;
@@ -189,6 +190,8 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 	private TaskService taskService;
 	@Autowired
 	private FtpService ftpService;
+	@Autowired
+	private ApplicationConfiguration applicationConfiguration;
 
 	public AddContractInvoiceWindow(@Autowired ApplicationContext context, InvoiceRefresh invoiceRefresh) {
 		super();
@@ -196,7 +199,7 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 		setWidth("1500px");
 		this.context = context;
 		this.invoiceRefresh = invoiceRefresh;
-
+		applicationConfiguration = context.getBean(ApplicationConfiguration.class);
 		itemService = context.getBean(ItemService.class);
 		companyService = context.getBean(CompanyService.class);
 		contractInvoiceService = context.getBean(ContractInvoiceService.class);
@@ -381,6 +384,26 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 			}
 		}
 		return true;
+	}
+
+	/**
+	 * 检查公司是不是特定公司，RGL、RYL、ST，以及关联公司<br/>
+	 * true 如果包含，否则 false。
+	 * 
+	 * @param counterparty
+	 * @return
+	 */
+	private boolean checkCounterparty(Company counterparty) {
+
+		List<Company> companys = new ArrayList<>();
+		for (String code : applicationConfiguration.getEquivalentIntLe()) {
+			companys.add(companyService.findByCode(code));
+		}
+
+		if (companys.contains(counterparty))
+			return true;
+
+		return false;
 	}
 
 	private void initEvent() {
@@ -584,6 +607,8 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 				return;
 			}
 
+			Item role = new Item();
+			role.setId(ItemConstants.ITEM_ROLE_SELLER);
 			for (ContractInvoiceDetail contractInvoiceDetail : contractInvoiceDetails) {
 				// 判断是否有Vessel Nomination事件，没有的话不允许提交
 				int cseNum = 0;
@@ -594,11 +619,12 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 						cseNum += 1;
 					}
 				}
-				if (cseNum < 1) {
+				if (cseNum < 1 && contractInvoiceDetail.getContractCost().getContract().getRoleId()
+						.getId() == ItemConstants.ITEM_ROLE_BUYER) {
 					NotificationUtil.error("please submit vessel nomination event first.");
 					return;
 				}
-
+				role = contractInvoiceDetail.getContractCost().getContract().getRoleId();
 			}
 
 			if (contractInvoice == null) {
@@ -664,72 +690,68 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 			contractInvoice.setDetail(detailValue.getValue());
 			contractInvoice.setPaymentRole((Item) paymentRoleValue.getValue());
 
-			if (contractInvoice.getCounterpartyId().getCompanyCode().equals("RGL")
-					|| contractInvoice.getCounterpartyId().getCompanyCode().equals("RYL")
-					|| contractInvoice.getCounterpartyId().getCompanyCode().equals("SPRING CENTURY")) {
-				if (contractInvoice.getInvoiceType().getId() == ItemConstants.ITEM_INVOICE_PROVISION) {
-					Item invoiceStatus = new Item();
-					invoiceStatus.setId(ItemConstants.ITEM_INVOICE_APPROVED);
-					contractInvoice.setInvoiceStatusId(invoiceStatus);
-					contractInvoice = contractInvoiceService.save(contractInvoice);
-				} else {
-					contractInvoice = contractInvoiceService.save(contractInvoice);
-					ContractInvoiceDetail contractInvoiceDetail = contractInvoiceDetails.get(0);
-					ContractCost contractCost = contractInvoiceDetail.getContractCost();
-					ProcessDefinition processDefintition;
-
-					processDefintition = repositoryService.createProcessDefinitionQuery()
-							.processDefinitionKey("FinalInvoiceConfirm").latestVersion().singleResult();
-
-					Map<String, String> variables = new HashMap<String, String>();
-					variables.put("costCenter", contractCost.getContract().getCostCenter().getCostCenterCode());
-					variables.put("eventType", "Invoice");
-					variables.put("eventAction", "Submit");
-					variables.put("eventUser", getCurrentUser().getUserid());
-					variables.put("contractOperator", contractCost.getContract().getOperationUserId().getUserid());
-					variables.put("eventId", new Integer(contractInvoice.getId()).toString());
-
-					ProcessInstance processInstance = formService.submitStartFormData(processDefintition.getId(),
-							variables);
-				}
-			} else {
-				Item invoiceStatus = new Item();
-				invoiceStatus.setId(ItemConstants.ITEM_INVOICE_REQUEST);
-				contractInvoice.setInvoiceStatusId(invoiceStatus);
+			//如果不是RPO、 PA、 FIN直接审批通过
+			if (!newInvoiceType.equals(ItemEnum.getInstance().INV_TYPE_ADJUSTMENT.getItem())
+					&& !newInvoiceType.equals(ItemEnum.getInstance().INV_TYPE_FINAL.getItem())) {						
+				contractInvoice.setInvoiceStatusId(ItemEnum.getInstance().INV_STATUS_Approved.getItem());
 				contractInvoice = contractInvoiceService.save(contractInvoice);
+			} else {
+				if (applicationConfiguration.getEquivalentIntLe().contains(contractInvoice.getCounterpartyId().getCompanyCode())) {
+					if (contractInvoice.getInvoiceType().getId() == ItemEnum.getInstance().INV_TYPE_ADJUSTMENT.getId()) {
+						Item invoiceStatus = new Item();
+						invoiceStatus.setId(ItemConstants.ITEM_INVOICE_APPROVED);
+						contractInvoice.setInvoiceStatusId(invoiceStatus);
+						contractInvoice = contractInvoiceService.save(contractInvoice);
+					} else {
+						contractInvoice = contractInvoiceService.save(contractInvoice);
+						ContractInvoiceDetail contractInvoiceDetail = contractInvoiceDetails.get(0);
+						ContractCost contractCost = contractInvoiceDetail.getContractCost();
+						ProcessDefinition processDefintition;
 
-				if (contractInvoiceDetails.size() > 0) {
-					ContractInvoiceDetail contractInvoiceDetail = contractInvoiceDetails.get(0);
-					ContractCost contractCost = contractInvoiceDetail.getContractCost();
-					ProcessDefinition processDefintition;
-
-					if (contractInvoice.getInvoiceType().getId() == ItemConstants.ITEM_INVOICE_PROVISION) {
-						if (contractCost.getPaymentRole().getId() == ItemConstants.ITEM_PAYMENT_TT) {
-							processDefintition = repositoryService.createProcessDefinitionQuery()
-									.processDefinitionKey("ProvisionalInvoiceConfirm").latestVersion().singleResult();
-						} else {
-							processDefintition = repositoryService.createProcessDefinitionQuery()
-									.processDefinitionKey("LCInvoiceConfirm").latestVersion().singleResult();
-						}
-					} else if (contractCost.getContract().getRoleId().getId() == ItemConstants.ITEM_ROLE_BUYER) {
 						processDefintition = repositoryService.createProcessDefinitionQuery()
 								.processDefinitionKey("FinalInvoiceConfirm").latestVersion().singleResult();
-						// 历史原因 首款的名称只能用Final
-					} else {
-						processDefintition = repositoryService.createProcessDefinitionQuery()
-								.processDefinitionKey("ExportInvoiceConfirm").latestVersion().singleResult();
+
+						Map<String, String> variables = new HashMap<String, String>();
+						variables.put("costCenter", contractCost.getContract().getCostCenter().getCostCenterCode());
+						variables.put("eventType", "Invoice");
+						variables.put("eventAction", "Submit");
+						variables.put("eventUser", getCurrentUser().getUserid());
+						variables.put("contractOperator", contractCost.getContract().getOperationUserId().getUserid());
+						variables.put("eventId", new Integer(contractInvoice.getId()).toString());
+
+						ProcessInstance processInstance = formService.submitStartFormData(processDefintition.getId(),
+								variables);
 					}
+				} else {
+					Item invoiceStatus = new Item();
+					invoiceStatus.setId(ItemConstants.ITEM_INVOICE_REQUEST);
+					contractInvoice.setInvoiceStatusId(invoiceStatus);
+					contractInvoice = contractInvoiceService.save(contractInvoice);
 
-					Map<String, String> variables = new HashMap<String, String>();
-					variables.put("costCenter", contractCost.getContract().getCostCenter().getCostCenterCode());
-					variables.put("eventType", "Invoice");
-					variables.put("eventAction", "Submit");
-					variables.put("eventUser", getCurrentUser().getUserid());
-					variables.put("contractOperator", contractCost.getContract().getOperationUserId().getUserid());
-					variables.put("eventId", new Integer(contractInvoice.getId()).toString());
+					if (contractInvoiceDetails.size() > 0) {
+						ContractInvoiceDetail contractInvoiceDetail = contractInvoiceDetails.get(0);
+						ContractCost contractCost = contractInvoiceDetail.getContractCost();
+						ProcessDefinition processDefintition;
 
-					ProcessInstance processInstance = formService.submitStartFormData(processDefintition.getId(),
-							variables);
+						if(role.getId() == ItemConstants.ITEM_ROLE_BUYER){
+							processDefintition = repositoryService.createProcessDefinitionQuery()
+									.processDefinitionKey("FinalInvoiceConfirm").latestVersion().singleResult();
+						}else{
+							processDefintition = repositoryService.createProcessDefinitionQuery()
+										.processDefinitionKey("ExportInvoiceConfirm").latestVersion().singleResult();
+						}
+
+						Map<String, String> variables = new HashMap<String, String>();
+						variables.put("costCenter", contractCost.getContract().getCostCenter().getCostCenterCode());
+						variables.put("eventType", "Invoice");
+						variables.put("eventAction", "Submit");
+						variables.put("eventUser", getCurrentUser().getUserid());
+						variables.put("contractOperator", contractCost.getContract().getOperationUserId().getUserid());
+						variables.put("eventId", new Integer(contractInvoice.getId()).toString());
+
+						ProcessInstance processInstance = formService.submitStartFormData(processDefintition.getId(),
+								variables);
+					}
 				}
 			}
 
@@ -803,6 +825,7 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 			List<ContractInvoiceDetail> contractInvoiceDetails = new ArrayList<ContractInvoiceDetail>();
 
 			List<ContractInvoiceOffset> contractInvoiceOffsetDetails = new ArrayList<ContractInvoiceOffset>();
+			
 
 			String msg = checkDetailTable(contractInvoiceDetails);
 			if (!StringUtils.isTrimEmpty(msg)) {
@@ -817,6 +840,26 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 			if (!checkCostByType()) {
 				resubmit.setEnabled(true);
 				return;
+			}
+			
+			Item role = new Item();
+			role.setId(ItemConstants.ITEM_ROLE_SELLER);
+			for (ContractInvoiceDetail contractInvoiceDetail : contractInvoiceDetails) {
+				// 判断是否有Vessel Nomination事件，没有的话不允许提交
+				int cseNum = 0;
+				List<ContractShipmentEvent> contractshipmentevents = contractShipmentEventService
+						.findByContract(contractInvoiceDetail.getContractCost().getContract());
+				for (ContractShipmentEvent contractShipmentEvent : contractshipmentevents) {
+					if (contractShipmentEvent.getEventId().getId() == ItemConstants.ITEM_VESSEL_NOMINATION) {
+						cseNum += 1;
+					}
+				}
+				if (cseNum < 1 && contractInvoiceDetail.getContractCost().getContract().getRoleId()
+						.getId() == ItemConstants.ITEM_ROLE_BUYER) {
+					NotificationUtil.error("please submit vessel nomination event first.");
+					return;
+				}
+				role = contractInvoiceDetail.getContractCost().getContract().getRoleId();
 			}
 
 			if (contractInvoice == null) {
@@ -890,10 +933,13 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 						.processVariableValueEquals("eventId", new Integer(contractInvoice.getId()).toString()).list();
 
 				if (taskList.size() == 0) {
-					if (contractInvoice.getCounterpartyId().getCompanyCode().equals("RGL")
-							|| contractInvoice.getCounterpartyId().getCompanyCode().equals("RYL")
-							|| contractInvoice.getCounterpartyId().getCompanyCode().equals("SPRING CENTURY")) {
-						if (contractInvoice.getInvoiceType().getId() == ItemConstants.ITEM_INVOICE_PROVISION) {
+					if (!newInvoiceType.equals(ItemEnum.getInstance().INV_TYPE_ADJUSTMENT.getItem())
+							&& !newInvoiceType.equals(ItemEnum.getInstance().INV_TYPE_FINAL.getItem())) {						
+						contractInvoice.setInvoiceStatusId(ItemEnum.getInstance().INV_STATUS_Approved.getItem());
+						contractInvoice = contractInvoiceService.save(contractInvoice);
+					}else if (checkCounterparty(contractInvoice.getCounterpartyId())) {
+						if (contractInvoice.getInvoiceType()
+								.equals(ItemEnum.getInstance().INV_TYPE_PROVISIONAL.getItem())) {
 							invoiceStatus = new Item();
 							invoiceStatus.setId(ItemConstants.ITEM_INVOICE_APPROVED);
 							contractInvoice.setInvoiceStatusId(invoiceStatus);
@@ -920,23 +966,13 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 						contractInvoice = contractInvoiceService.save(contractInvoice);
 
 						if (contractInvoiceDetails.size() > 0) {
-							if (contractInvoice.getInvoiceType().getId() == ItemConstants.ITEM_INVOICE_PROVISION) {
-								if (contractCost.getPaymentRole().getId() == ItemConstants.ITEM_PAYMENT_TT) {
-									processDefintition = repositoryService.createProcessDefinitionQuery()
-											.processDefinitionKey("ProvisionalInvoiceConfirm").latestVersion()
-											.singleResult();
-								} else {
-									processDefintition = repositoryService.createProcessDefinitionQuery()
-											.processDefinitionKey("LCInvoiceConfirm").latestVersion().singleResult();
-								}
-							} else if (contractCost.getContract().getRoleId()
-									.getId() == ItemConstants.ITEM_ROLE_BUYER) {
+
+							if(role.getId() == ItemConstants.ITEM_ROLE_BUYER){
 								processDefintition = repositoryService.createProcessDefinitionQuery()
 										.processDefinitionKey("FinalInvoiceConfirm").latestVersion().singleResult();
-								// 历史原因 首款的名称只能用Final
-							} else {
+							}else{
 								processDefintition = repositoryService.createProcessDefinitionQuery()
-										.processDefinitionKey("ExportInvoiceConfirm").latestVersion().singleResult();
+											.processDefinitionKey("ExportInvoiceConfirm").latestVersion().singleResult();
 							}
 
 							Map<String, String> variables = new HashMap<String, String>();
@@ -1695,6 +1731,7 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 	}
 
 	public void initNewEvent(Contract contract) {
+		percentageValue.setValue("100");
 		contractInvoice = new ContractInvoice();
 		InvoiceDetailList = new Vector<ContractInvoiceDetail>();
 		InvoiceOffsetList = new ArrayList<>();
@@ -2381,6 +2418,9 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 
 	// 结算金额
 	private void calculateAmount() {
+		if (InvoiceDetailList == null)
+			return;
+
 		BigDecimal amount = new BigDecimal("0.0");
 		BigDecimal totalAmount = new BigDecimal("0.0");
 		BigDecimal payAmount = new BigDecimal("0.0");
@@ -2457,8 +2497,7 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 				arAmount = arAmount.subtract(value);
 			}
 		}
-		// System.out.println("AR:" + arAmount);
-		// System.out.println("AP:" + apAmount);
+
 		amount = apAmount.subtract(arAmount).setScale(2, BigDecimal.ROUND_HALF_UP);
 		if (amount.compareTo(new BigDecimal("0")) >= 0) {
 			Item paymentRole = itemService.findById(ItemConstants.ITEM_PAYMENT_ROLE_CREDIT);
@@ -2668,6 +2707,35 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 		fileContainer.removeAllItems();
 		fileContainer.addAll(fileList);
 		// table.setPageLength(table.getItemIds().size());
+	}
+
+	public void updateTypeByCost() {
+		Item invoiceType = null;
+		for (ContractInvoiceDetail contractInvoiceDetail : InvoiceDetailList) {
+			Item costType = contractInvoiceDetail.getContractCost().getCostType();
+			if (costType.equals(ItemEnum.getInstance().COST_TYPE_PROVISIONAL.getItem())) {
+				invoiceType = ItemEnum.getInstance().INV_TYPE_PROVISIONAL.getItem();
+				break;
+			} else if (costType.equals(ItemEnum.getInstance().COST_TYPE_PRICE_ADJUSTMENT.getItem())
+					|| costType.equals(ItemEnum.getInstance().OTHER_COST_TYPE_PRICE_ADJUSTMENT.getItem())) {
+				invoiceType = ItemEnum.getInstance().INV_TYPE_ADJUSTMENT.getItem();
+				break;
+			} else if (costType.equals(ItemEnum.getInstance().COST_TYPE_FINAL.getItem())) {
+				invoiceType = ItemEnum.getInstance().INV_TYPE_FINAL.getItem();
+				break;
+			}
+		}
+
+		if (invoiceType == null) {
+			Item paymentRole = (Item) paymentRoleValue.getValue();
+			if (paymentRole.equals(ItemEnum.getInstance().PAYMENT_ROLE_AP.getItem())) {
+				invoiceType = ItemEnum.getInstance().INV_TYPE_CREDIT_NOTE.getItem();
+			} else {
+				invoiceType = ItemEnum.getInstance().INV_TYPE_DEBIT_NOTE.getItem();
+			}
+		}
+
+		InvoiceTypeValue.setValue(invoiceType);
 	}
 
 }

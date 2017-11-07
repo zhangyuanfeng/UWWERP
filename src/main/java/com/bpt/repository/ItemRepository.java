@@ -15,7 +15,7 @@ public interface ItemRepository extends CrudRepository<Item, Integer> {
 
 	public List<Item> findAll();
 	
-	public List<Item> findByItemGroup(ItemGroup gourpid);
+	public List<Item> findByItemGroupOrderBySortDesc(ItemGroup gourpid);
 	
 	public Item findById(Integer id);
 

@@ -541,10 +541,7 @@ public class MyRejectTaskView extends CustomComponent implements BaseView, LCFin
 				Set<String> vesselSet = new HashSet<String>();
 				Set<String> resourceNameSet = new HashSet<String>();
 				BLTransfer blTransfer = bLTransferService.findById(NumberUtils.parseInt(costId));
-
-				// 编号为：合同编号+接收方
-				refNo = blTransfer.getContract().getContractId() + "/"
-						+ blTransfer.getContract().getCounterpartyId().getCompanyCode();
+				
 				List<BLTransferMapping> blTransferMapList = blTransferMappingService
 						.findByBLTransferMapping(blTransfer);
 				for (BLTransferMapping blTransferMap : blTransferMapList) {

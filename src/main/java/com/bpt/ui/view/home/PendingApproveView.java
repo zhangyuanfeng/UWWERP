@@ -123,7 +123,8 @@ public class PendingApproveView extends CustomComponent implements BaseView, LCF
 	private LoiDetailService loiDetailService;
 	@Autowired
 	private LongTermContractService longTermContractService;
-	@Autowired	private LoiService loiService;
+	@Autowired
+	private LoiService loiService;
 	private BeanItemContainer<TaskRespond> container;
 
 	// private Table table;
@@ -173,14 +174,15 @@ public class PendingApproveView extends CustomComponent implements BaseView, LCF
 		mainLayout.setSpacing(true);
 
 		// mainLayout.addComponent(new Label("MainPage"));
-		
-		//HorizontalLayout actionLayout = new HorizontalLayout();
-		//mainLayout.addComponent(actionLayout);
-		//mainLayout.addComponent(new Label(StringConstants.Pending_Action_List));
+
+		// HorizontalLayout actionLayout = new HorizontalLayout();
+		// mainLayout.addComponent(actionLayout);
+		// mainLayout.addComponent(new
+		// Label(StringConstants.Pending_Action_List));
 		Button refreshBtn = new Button(StringConstants.Refresh);
 		refreshBtn.setIcon(FontAwesome.REFRESH);
 		refreshBtn.addStyleName("erp-btn erp-primary erp-pull-right");
-		refreshBtn.addClickListener(e->{
+		refreshBtn.addClickListener(e -> {
 			refreshPendingList();
 		});
 		mainLayout.addComponent(refreshBtn);
@@ -234,9 +236,9 @@ public class PendingApproveView extends CustomComponent implements BaseView, LCF
 		table.setColumnHeader("resourceRef", StringConstants.RESOURCE_REF);
 		table.setColumnHeader("vessel", StringConstants.Vessel);
 		table.setColumnHeader("commidity", StringConstants.COMMODITY);
-
+		table.setColumnHeader("amount", StringConstants.AMOUNT);
 		table.setColumnHeader("action", StringConstants.ACTION);
-
+		
 		table.addGeneratedColumn("action", new ColumnGenerator() {
 			@Override
 			public Object generateCell(Table source, Object itemId, Object columnId) {
@@ -264,7 +266,7 @@ public class PendingApproveView extends CustomComponent implements BaseView, LCF
 			}
 		});
 
-		table.setVisibleColumns("taskId", "processName", "taskName", "taskRef", "resourceRef", "vessel", "commidity",
+		table.setVisibleColumns("taskId", "processName", "taskName", "taskRef","amount", "resourceRef", "vessel", "commidity",
 				"eventUser", "taskTime", "action");
 		table.setWidth("100%");
 
@@ -540,6 +542,9 @@ public class PendingApproveView extends CustomComponent implements BaseView, LCF
 					vesselName = vessel.toString();
 				if (commidity.length() > 0)
 					commidityName = commidity.toString();
+				String amount = "";
+				amount = contractPayment.getPayRole().getName()+": "+contractPayment.getAmount();
+				taskRespond.setAmount(amount);
 			} else if (costType.equals("Invoice")) {
 				Set<String> resourceNoSet = new HashSet<String>();
 				Set<String> vesselSet = new HashSet<String>();
@@ -590,6 +595,9 @@ public class PendingApproveView extends CustomComponent implements BaseView, LCF
 					resourceRefNo = resourceNo.toString();
 				if (vessel.length() > 0)
 					vesselName = vessel.toString();
+				String amount = "";
+				amount = contractInvoice.getPaymentRole().getName()+": "+contractInvoice.getAmount();
+				taskRespond.setAmount(amount);
 			} else if (costType.equals("Event")) {
 				refNo = contractShipmentEventService.findById(NumberUtils.parseInt(costId)).getContract()
 						.getContractId();
@@ -649,12 +657,6 @@ public class PendingApproveView extends CustomComponent implements BaseView, LCF
 				Set<String> resourceNameSet = new HashSet<String>();
 				BLTransfer blTransfer = bLTransferService.findById(NumberUtils.parseInt(costId));
 
-				if (blTransfer.getContract() != null) {
-					// 编号为：合同编号+接收方
-					refNo = blTransfer.getContract().getContractId() + "/"
-							+ blTransfer.getContract().getCounterpartyId().getCompanyCode();
-				}
-				
 				List<BLTransferMapping> blTransferMapList = blTransferMappingService
 						.findByBLTransferMapping(blTransfer);
 				for (BLTransferMapping blTransferMap : blTransferMapList) {
@@ -711,7 +713,7 @@ public class PendingApproveView extends CustomComponent implements BaseView, LCF
 					refNo = tmp.getLtContractRef();
 				}
 			}
-			
+
 			taskRespond.setTaskRef(refNo);
 			// 资源编号
 			taskRespond.setResourceRef(resourceRefNo);

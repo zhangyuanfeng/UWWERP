@@ -152,11 +152,11 @@ public class StringConstants {
 	public static final String EFFECTIVE_DATE_TO = "Receiving date";
 
 	// 合同号
-	public static final String CONTRACT_REF = "Ctr No.";
+	public static final String CONTRACT_REF = "Ctr No";
 	// 发票号
-	public static final String INVOICE_REF = "Invoice No.";
+	public static final String INVOICE_REF = "Invoice No";
 	// 资源号
-	public static final String RESOURCE_REF = "Resource Ref.";
+	public static final String RESOURCE_REF = "Resource Ref";
 
 	public static final String PAYMENT_PARTY = "Payment Party";
 	// 录入人员
@@ -176,7 +176,7 @@ public class StringConstants {
 	public static final String issuingDateTo = "issuingDate To";
 
 	// 意向
-	public static final String OFFER_REF = "Offer Ref";
+	public static final String OFFER_REF = "Offer Ref.";
 	public static final String CONTRACT_RESOURCE_REF = "Resource Ref";
 	public static final String OPERATION_USER = "Operator";
 	public static final String OFFER_COUNTERY_PARTY = "Offer CounteryParty";
@@ -260,7 +260,7 @@ public class StringConstants {
 	public static final String TRADE_TERMS = "Trade terms";
 	public static final String ISSUING_DATE = "Issuing date";
 	public static final String PRE_INSURANCE_STATUS = "Pre Insurance status";
-	public static final String INSURANCE_REF = "Insurance ref";
+	public static final String INSURANCE_REF = "Insurance Ref";
 
 	// bl transfer
 	public static final String LADING_BILL_REF = "LadingBill Ref.";
@@ -356,7 +356,7 @@ public class StringConstants {
 	public static final String TRANSACTION_DEMAND = "业务需求";
 	public static final String CODE = "编号";
 	public static final String INPUT_DATE = "录入日期";
-	public static final String OPERATOR = "操作员";
+	public static final String OPERATOR = "Operator";
 	public static final String TAG = "标签";
 	public static final String NOMINATION_INFO = "撮合信息";
 	public static final String NOMINATION_CODE = "撮合编号";
@@ -866,6 +866,7 @@ public class StringConstants {
 	public static final String Resource_Report_Query = "reportSql" + File.separator + "Resource.sql";
 	public static final String Operation_Report_Query = "reportSql" + File.separator + "Operation.sql";
 	public static final String Offer_Report_Query = "reportSql" + File.separator + "Offer.sql";
+	public static final String ISSUANCE_MANAGEMENT_Query = "reportSql" + File.separator + "issuance_management.sql";
 	public static final String WEEKLY_SUMMARY_BUY_Query = "reportSql" + File.separator + "WeeklySummaryBuy.sql";
 	public static final String WEEKLY_SUMMARY_SELL_Query = "reportSql" + File.separator + "WeeklySummarySell.sql";
 	public static final String BALANCE_PAYMENT_Query = "reportSql" + File.separator + "BALANCE_PAYMENT.sql";
@@ -946,7 +947,7 @@ public class StringConstants {
 	public static final String Creat_By = "Creat By";
 	public static final String Finace_Date = "Finace Creat Date";
 	public static final String Deliver_Date = "Deliver Date";
-
+	public static final String APPLY_DATE = "Apply Date";
 	public static final String CREATE_USER = "Create User";
 	public static final String UPDATE_USER = "Update User";
 	// ConfirmPaymentView
@@ -1080,6 +1081,7 @@ public class StringConstants {
 	public static final String Insured_Amount = "Insured Amount";
 	public static final String Insurance_Cover = "Insurance Cover";
 	public static final String Upon_OBL = "Upon OBL";
+	public static final String DHL = "DHL";
 	// EditVesselNominationCard
 	public static final String Add_Ship = "Add Ship";
 	// EditVesselNominationWindow
@@ -1101,7 +1103,7 @@ public class StringConstants {
 	public static final String Ratio = "Ratio";
 	public static final String Fee = "Fee";
 	public static final String Insurance_Status = "Insurance Status";
-	public static final String Insurance_Ref = "Insurance Ref.";
+	public static final String Insurance_Ref = "Insurance Ref";
 	public static final String Insurance = "Insurance";
 	public static final String New_Insurance = "New Insurance";
 	public static final String Buy_Insurance = "Buy Insurance";
@@ -1129,6 +1131,7 @@ public class StringConstants {
 	public static final String PPC = "Provisional Price Calculation";
 	public static final String Edit_LC = "Edit LC.";
 	public static final String Request_Date = "Request Date";
+	public static final String Request_LC_ISSUE_Date = "Request L/C Issue Date";
 	public static final String Lc_status = "L/C Status";
 	public static final String Sight_Usance = "Sight/Usance";
 	public static final String Applicable_Rule = "Applicable Rule";
@@ -1373,6 +1376,8 @@ public class StringConstants {
 	public static final String Bank_Rejected = "Bank Rejected";
 	public static final String UPDATE = "Update";
 	public static final String LC_Pending_Update = "LC Pending Update";
+	public static final String IMPORT_LC_Pending_Update = "Import LC Pending Update";
+	public static final String EXPORT_LC_Pending_Update = "Export LC Pending Update";
 	public static final String LC_Reference = "L/C Reference";
 	public static final String Notice_of_arrival = "Notice of arrival";
 	public static final String Add_New_Arrival = "Add New Arrival";
@@ -1578,9 +1583,11 @@ public class StringConstants {
 	// TSI-Swap数据
 	public static final int TSI_Swap_Data_Column_Start = 2;
 	public static final int TSI_Swap_Data_Column_End = 6;
-	
+
 	// RMB-USD数据
 	public static final int RMB_USD_Data_Row_Header = 2;
+	// RMB-USD数据
+	public static final int RMB_HKD_Data_Row_Header = 2;
 
 	// 每日期货交易
 	public static final String Trade_Date = "Trade Date";
@@ -1617,6 +1624,7 @@ public class StringConstants {
 	public static final String CONFIRM_HEDGE = "Do You Want to Hedge this Contract?";
 	public static final String UPLOAD_SUCCESS = "File upload successful !";
 	public static final String UPLOAD_ERR = "Please select a file first !";
+	public static final String CONFIRM_REQUEST_LC = "Do you want to request LC for this resource!";
 
 	// long term contract
 	public static final String Amend_Post = "Amend Post";
@@ -1642,7 +1650,18 @@ public class StringConstants {
 	public static final String REF = "REF";
 
 	public static final String SETTLEMENT_STATUS = "Settlement Status";
-	
+
 	public static final String Receiver = "Receiver";
+	public static final String OBL_STATUS = "OBL Status";
+	public static final String OBL_PENDING = "Pending";
+	public static final String OBL_RETURNED = "Returned";
+
+	public static final String VESSEL_DATE = "Vessel Date";
+	public static final String VESSEL_NAME = "Vessel Name";
+
+	public static final String INSURANCE_ISSUE_DATE = "Insurance Issue Date";
+	public static final String VESSEL_INSURANCE_LIST = "Vessel Insurance List";
+
+	public static final String REQUEST_LC = "Request LC";
 
 }

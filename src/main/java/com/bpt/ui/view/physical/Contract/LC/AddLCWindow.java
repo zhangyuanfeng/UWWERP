@@ -1623,7 +1623,7 @@ public class AddLCWindow extends Window implements AddLC {
 		contractEventFileContainer.removeAllItems();
 		contractEventFileContainer.addAll(contractEventFileListt);
 
-		if (lc.getStatus().getId() == ItemConstants.ITEM_LC_DRAFT) {
+		if (lc.getStatus().getId() == ItemConstants.ITEM_LC_DRAFT || lc.getStatus().getId() == ItemConstants.ITEM_Bank_Rejected) {
 			save.setVisible(true);
 			submit.setVisible(true);
 			resubmit.setVisible(false);

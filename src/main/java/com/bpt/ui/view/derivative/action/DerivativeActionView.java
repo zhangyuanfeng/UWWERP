@@ -20,9 +20,11 @@ import com.bpt.interfaces.derivative.StockInterface;
 import com.bpt.interfaces.derivative.TransactionInterface;
 import com.bpt.interfaces.derivative.TrustDetailInterface;
 import com.bpt.interfaces.derivative.UpdateFutureGroupBalanceInterface;
+import com.bpt.service.ContractPaymentService;
 import com.bpt.service.ContractresourceService;
 import com.bpt.service.DerivativeBalanceService;
 import com.bpt.service.DerivativeStockBalanceService;
+import com.bpt.service.MarketElementTmpService;
 import com.bpt.service.ScheduleService;
 import com.bpt.ui.view.BaseView;
 import com.bpt.ui.view.derivative.DerivativeView;
@@ -79,6 +81,11 @@ public class DerivativeActionView extends CustomComponent implements BaseView {
 	private UpdateFutureGroupBalanceInterface updateFutureGroupBalanceInterface;
 	@Autowired
 	private NewFutureBalanceInterface newFutureBalanceInterface;
+	@Autowired
+	private MarketElementTmpService marketElementTmpService;
+	@Autowired
+	private ContractPaymentService contractPaymentService;
+
 	
 	private final Logger logger = LoggerFactory.getLogger(DerivativeActionView.class);
 	
@@ -108,7 +115,9 @@ public class DerivativeActionView extends CustomComponent implements BaseView {
 		
 		action.addClickListener(e->{
 			try {
-				ScheduleServoce.derivativeStockBalance();
+				contractPaymentService.autoLinkLCPayment();
+				//contractresourceService.resourceMktPrice();
+				//marketElementTmpService.uploadTask();
 			} catch (Exception e1) {
 				// TODO Auto-generated catch block
 				e1.printStackTrace();

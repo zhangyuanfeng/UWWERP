@@ -827,7 +827,7 @@ public class AddContractCostWindow extends Window {
 			costCenterValue.addItem(contractresource.getResourceRef());
 		}
 
-		counterpartyValue.setValue(contract.getCounterpartyId());
+		counterpartyValue.setValue(contract.getInvoiceCounterpartyId());
 		Item it = itemService.findById(ItemConstants.ITEM_USD);
 		currencyValue.setValue(it);
 

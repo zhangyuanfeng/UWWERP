@@ -5,7 +5,7 @@ SELECT DISTINCT
     contractall.counterparty_name AS 'SELLER',
     contractresource.resource_ref AS 'SCTRREF',
     commodity.cn_name AS 'GRADE',
-		CONCAT(shipevent.eventName,shipevent.eventTime) AS 'VESSELMOV',
+    CONCAT(shipevent.eventName,shipevent.eventTime) AS 'VESSELMOV',
     commodity.description AS 'COMGROUP',
     CASE
 	WHEN bls.issue_date IS NOT NULL THEN
@@ -193,11 +193,17 @@ select * from lc_resource_mapping as export_lc_map
 LEFT JOIN letterofcredit exportLC ON exportLC.id = export_lc_map.lc_id
 WHERE exportLC.status_id IN (121,122,149,150,254,376,378) AND export_lc_map.resource_id = export_res.id)
 ) AS export_lc ON export_lc.id = cpidTocsid.ci
-LEFT JOIN (select contractresource_id,item.`name` as eventName,date_format(max(event_time),'%y%m%d') as eventTime from 
+LEFT JOIN (SELECT t.contractresource_id,max(item.`name`) as eventName,max(event_time)  as eventTime FROM
 contract_shipment_event 
-LEFT JOIN item on item.id = subevent_type
-where event_id = 224  
-GROUP BY contractresource_id) shipevent on contractresource.id = shipevent.contractresource_id
+LEFT JOIN ( select contractresource_id, max(event_time) as eventTime from 
+contract_shipment_event 
+where event_id = 224 
+GROUP BY contractresource_id) t ON t.contractresource_id = contract_shipment_event.contractresource_id
+LEFT JOIN item ON item.id = contract_shipment_event.subevent_type
+WHERE contract_shipment_event.event_time = t.eventTime 
+AND contract_shipment_event.event_id = 224
+GROUP BY t.contractresource_id
+) shipevent on contractresource.id = shipevent.contractresource_id
 LEFT JOIN (select cr.id,'1' as payed from contractresource cr where EXISTS ( 
 select * from contract_cost ccd
 LEFT JOIN contract_invoice_detail cid on ccd.id = cid.cost_id

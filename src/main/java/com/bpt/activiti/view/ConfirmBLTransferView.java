@@ -72,10 +72,6 @@ public class ConfirmBLTransferView extends CustomComponent {
 
 	private Label transferRefValue;
 	private Label contractRefValue;
-	//private Label paymentMethodValue;
-	//private Label paymentStageValue;
-	//private Label importLCValue;
-	//private Label exportLCValue;
 	private Label operationUserValue;
 	private Label finaceUserValue;
 	private Label statusValue;
@@ -120,6 +116,11 @@ public class ConfirmBLTransferView extends CustomComponent {
 		else
 			transferTypeValue.setValue("");
 
+		if (bLTransfer.getContract() != null && bLTransfer.getContract().getCounterpartyId() != null) {
+			counterPartyValue.setValue(bLTransfer.getContract().getCounterpartyId().getCompanyCode());
+		} else {
+			counterPartyValue.setValue("");
+		}
 
 		if (bLTransfer.getDhlNo() != null)
 			dhlNoValue.setValue(bLTransfer.getDhlNo());

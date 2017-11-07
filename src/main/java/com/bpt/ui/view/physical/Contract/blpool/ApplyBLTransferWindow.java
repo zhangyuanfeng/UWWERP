@@ -31,6 +31,7 @@ import com.bpt.entity.ContractEventFile;
 import com.bpt.entity.Item;
 import com.bpt.entity.Ladingbill;
 import com.bpt.entity.User;
+import com.bpt.service.ActivityControlService;
 import com.bpt.service.BLPoolService;
 import com.bpt.service.BLResourceMappingService;
 import com.bpt.service.BLTransferDetailService;
@@ -97,6 +98,8 @@ public class ApplyBLTransferWindow extends Window {
 	private FormService formService;
 	@Autowired
 	private FtpService ftpService;
+	@Autowired
+	private ActivityControlService acService;
 	
 	@Autowired
 	private ApplicationContext context;
@@ -247,16 +250,23 @@ public class ApplyBLTransferWindow extends Window {
 				}
 			}
 
+			String proceeName = acService.findByTeamIdAndProcessName(costCenter, "BLTransfer");
+			
 			ProcessDefinition processDefintition = repositoryService.createProcessDefinitionQuery()
-					.processDefinitionKey("BLTransferConfirm").latestVersion().singleResult();
-			Map<String, String> variables = new HashMap<String, String>();
-			variables.put("costCenter", costCenter.getCostCenterCode());
-			variables.put("eventType", "BLTransfer");
-			variables.put("eventAction", "Submit");
-			variables.put("eventUser", getCurrentUser().getUserid());
-			variables.put("eventId", bLTransfer.getId().toString());
-
-			formService.submitStartFormData(processDefintition.getId(), variables);
+					.processDefinitionKey(proceeName).latestVersion().singleResult();
+			if(processDefintition!=null){
+				Map<String, String> variables = new HashMap<String, String>();
+				variables.put("costCenter", costCenter.getCostCenterCode());
+				variables.put("eventType", "BLTransfer");
+				variables.put("eventAction", "Submit");
+				variables.put("eventUser", getCurrentUser().getUserid());
+				variables.put("eventId", bLTransfer.getId().toString());
+	
+				formService.submitStartFormData(processDefintition.getId(), variables);
+			}else{
+				NotificationUtil.error("Cannot found approve loop!");
+				return;
+			}	
 
 			commitAfter();
 		});

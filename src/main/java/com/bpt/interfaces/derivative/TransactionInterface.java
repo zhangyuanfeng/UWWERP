@@ -294,8 +294,9 @@ public class TransactionInterface {
 				
 				if (!isCNY) {
 					if (tmp.getExchangeRate() == null) {
-						msg.append("Row " + i + ":参考汇率 is empty. ");
-						continue;
+						//msg.append("Row " + i + ":参考汇率 is empty. ");
+						//continue;
+						tmp.setExchangeRate(new BigDecimal(1));
 					}
 					
 					BigDecimal price = tmp.getPrice().multiply(tmp.getExchangeRate()).setScale(3, BigDecimal.ROUND_HALF_UP);

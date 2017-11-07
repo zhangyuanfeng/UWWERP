@@ -28,10 +28,16 @@ public class BLPoolResponse {
 	private String dischargePort;
 
 	private String loadingPort;
-	
+
 	private String counterparty;
-	
+
 	private Date createDate;
+
+	private String operator;
+
+	private Date deliverDate;
+
+	private String dhl;
 
 	public boolean isSelected() {
 		return isSelected;
@@ -136,6 +142,7 @@ public class BLPoolResponse {
 	public void setCounterparty(String counterparty) {
 		this.counterparty = counterparty;
 	}
+
 	public Date getCreateDate() {
 		return createDate;
 	}
@@ -144,5 +151,28 @@ public class BLPoolResponse {
 		this.createDate = createDate;
 	}
 
-	
+	public String getOperator() {
+		return operator;
+	}
+
+	public void setOperator(String operator) {
+		this.operator = operator;
+	}
+
+	public Date getDeliverDate() {
+		return deliverDate;
+	}
+
+	public void setDeliverDate(Date deliverDate) {
+		this.deliverDate = deliverDate;
+	}
+
+	public String getDhl() {
+		return dhl;
+	}
+
+	public void setDhl(String dhl) {
+		this.dhl = dhl;
+	}
+
 }

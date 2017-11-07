@@ -3,6 +3,7 @@ package com.bpt.entity;
 import java.io.Serializable;
 import java.util.Date;
 
+import javax.persistence.Column;
 import javax.persistence.Entity;
 import javax.persistence.FetchType;
 import javax.persistence.GeneratedValue;
@@ -31,9 +32,13 @@ public class BLPool implements Serializable, BaseEntity {
 	@ManyToOne(fetch = FetchType.EAGER)
 	@JoinColumn(name = "status_id")
 	private Item status;
-	
-	@JoinColumn(name = "create_date")
+
+	@Column(name = "create_date")
 	private Date createDate;
+
+	@ManyToOne(fetch = FetchType.EAGER)
+	@JoinColumn(name = "operator_user_id")
+	private User operator;
 
 	public Integer getId() {
 		return id;
@@ -58,8 +63,6 @@ public class BLPool implements Serializable, BaseEntity {
 	public void setStatus(Item status) {
 		this.status = status;
 	}
-	
-	
 
 	public Date getCreateDate() {
 		return createDate;
@@ -67,6 +70,14 @@ public class BLPool implements Serializable, BaseEntity {
 
 	public void setCreateDate(Date createDate) {
 		this.createDate = createDate;
+	}
+
+	public User getOperator() {
+		return operator;
+	}
+
+	public void setOperator(User operator) {
+		this.operator = operator;
 	}
 
 	@Override
@@ -117,6 +128,18 @@ public class BLPool implements Serializable, BaseEntity {
 			if (other.status != null)
 				return false;
 		} else if (!status.equals(other.status))
+			return false;
+
+		if (createDate == null) {
+			if (other.createDate != null)
+				return false;
+		} else if (!createDate.equals(other.createDate))
+			return false;
+
+		if (operator == null) {
+			if (other.operator != null)
+				return false;
+		} else if (!operator.equals(other.operator))
 			return false;
 		return true;
 	}

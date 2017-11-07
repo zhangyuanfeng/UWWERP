@@ -385,7 +385,7 @@ public class ApprovePriceViewWindow extends Window {
 	public void initData(Contractresource contractResource, String ParameterPeriod, String QuantityPeriod,
 			List<ContractResourcePrice> typicalValueList, BigDecimal unitPrice, BigDecimal unitAmount,
 			List<String> quantityPeriods) {
-		counterPartyValue.setValue(contractResource.getContract().getCounterpartyId());
+		counterPartyValue.setValue(contractResource.getContract().getInvoiceCounterpartyId());
 
 		this.QuantityPeriod = QuantityPeriod;
 		this.quantityPeriods = quantityPeriods;

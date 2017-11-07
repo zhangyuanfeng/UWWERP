@@ -50,6 +50,8 @@ public class BrowseContractEventWindow extends Window {
 	private Label EventTimeLabel;
 	private Label resourceLabel;
 	private Label resourceValue;
+	private Label dhlValue;
+	private GridLayout dhlLayout;
 	private VerticalLayout cardLayout;
 	private Label operatorLabel;
 	private BeanItemContainer<ContractEventFile> contractEventFileContainer;
@@ -104,7 +106,7 @@ public class BrowseContractEventWindow extends Window {
 		mainLayout.addComponent(leftLayout);
 
 		// 表单布局放在垂直布局中
-		GridLayout gridLayout = new GridLayout(2, 4);
+		GridLayout gridLayout = new GridLayout(2, 6);
 		gridLayout.addStyleName("crm-form-view");
 		gridLayout.setSpacing(true);
 		gridLayout.setWidth("100%");
@@ -145,19 +147,28 @@ public class BrowseContractEventWindow extends Window {
 		cardLayout = new VerticalLayout();
 		leftLayout.addComponent(cardLayout);
 
-		GridLayout operatorLayout = new GridLayout(2, 1);
-		operatorLayout.addStyleName("crm-form-view");
-		operatorLayout.setSpacing(true);
-		operatorLayout.setWidth("100%");
-		leftLayout.addComponent(operatorLayout);
-
 		Label operator = new Label(StringConstants.OPERATION_USER);
 		operator.addStyleName("crm-control-label");
-		operatorLayout.addComponent(operator, 0, 0);
-		operatorLayout.setComponentAlignment(operator, Alignment.MIDDLE_CENTER);
+		gridLayout.addComponent(operator, 0, 4);
+		gridLayout.setComponentAlignment(operator, Alignment.MIDDLE_CENTER);
 		operatorLabel = new Label();
 		operatorLabel.addStyleName("crm-form-control");
-		operatorLayout.addComponent(operatorLabel, 1, 0);
+		gridLayout.addComponent(operatorLabel, 1, 4);
+
+		dhlLayout = new GridLayout(2, 1);
+		dhlLayout.addStyleName("crm-form-view");
+		dhlLayout.setSpacing(true);
+		dhlLayout.setWidth("100%");
+		dhlLayout.setVisible(false);		
+		leftLayout.addComponent(dhlLayout);
+		
+		Label dhlLabel = new Label(StringConstants.DHL);
+		dhlLabel.addStyleName("crm-control-label");
+		dhlLayout.addComponent(dhlLabel, 0, 0);
+		dhlLayout.setComponentAlignment(dhlLabel, Alignment.MIDDLE_CENTER);
+		dhlValue = new Label();
+		dhlValue.addStyleName("crm-form-control");
+		dhlLayout.addComponent(dhlValue, 1, 0);
 
 		Table table = new Table();
 		table.addStyleName("erp-table erp-table-striped");
@@ -209,8 +220,7 @@ public class BrowseContractEventWindow extends Window {
 							return new ByteArrayInputStream(outputStream.toByteArray());
 						}
 					};
-					FileDownloader fileDownloader = new FileDownloader(
-							new StreamResource(streamSource, oldname));
+					FileDownloader fileDownloader = new FileDownloader(new StreamResource(streamSource, oldname));
 					fileDownloader.extend(downloadButton);
 				});
 				operationLayout.addComponents(downloadButton);
@@ -250,6 +260,12 @@ public class BrowseContractEventWindow extends Window {
 				contractEventFileContainer.removeAllItems();
 				contractEventFileContainer.addAll(contractEventFileList);
 			}
+		}
+		if (contractShipmentEvent.getContract().getRoleId()
+				.equals(ItemEnum.getInstance().CONTRACT_ROLE_SELLER.getItem())) {
+			dhlLayout.setVisible(true);
+			if (contractShipmentEvent.getDhl() != null)
+				dhlValue.setValue(contractShipmentEvent.getDhl());
 		}
 
 		cardLayout.removeAllComponents();

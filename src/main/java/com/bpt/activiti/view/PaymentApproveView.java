@@ -23,6 +23,7 @@ import com.bpt.entity.ContractPayment;
 import com.bpt.entity.ContractPaymentDetail;
 import com.bpt.entity.ContractShipmentEvent;
 import com.bpt.entity.Contractresource;
+import com.bpt.service.ContractCostService;
 import com.bpt.service.ContractEventFileService;
 import com.bpt.service.ContractInvoiceDetailService;
 import com.bpt.service.ContractPaymentDetailService;
@@ -102,6 +103,8 @@ public class PaymentApproveView extends CustomComponent implements InvoiceRefres
 	private FtpService ftpService;
 	@Autowired
 	private ContractShipmentEventService contractShipmentEventService;
+	@Autowired
+	private ContractCostService contractCostService;
 
 	public PaymentApproveView(@Autowired ApplicationContext context) {
 		super(); // Set window caption
@@ -293,6 +296,7 @@ public class PaymentApproveView extends CustomComponent implements InvoiceRefres
 		table.setColumnHeader("balAmount", StringConstants.Bal_Amount);
 		table.setColumnHeader("payAmount", StringConstants.Pay_Amount);
 		table.setColumnHeader("currency", StringConstants.Currency);
+		table.setColumnHeader("oblStatus", StringConstants.OBL_STATUS);
 
 		table.setPageLength(3);
 
@@ -305,9 +309,10 @@ public class PaymentApproveView extends CustomComponent implements InvoiceRefres
 		table.addContainerProperty("payAmount", Label.class, null);
 		table.addContainerProperty("currency", Label.class, null);
 		table.addContainerProperty("invoiceId", Label.class, null);
+		table.addContainerProperty("oblStatus", Label.class, null);
 		table.setWidth("100%");
 		table.setVisibleColumns("invoiceId", "invoiceRef", "invoiceType", "counterParty", "invoiceDetail", "amount",
-				"payAmount", "currency");
+				"payAmount", "currency", "oblStatus");
 		mainLayout.addComponent(table);
 
 		// Download File
@@ -583,7 +588,15 @@ public class PaymentApproveView extends CustomComponent implements InvoiceRefres
 			Label payAmount = new Label(df.format(paymentDetail.getAmount()));
 			Label invoiceId = new Label(paymentDetail.getContractInvoice().getId().toString());
 
-			Object[] linesTypical = new Object[8];
+			// 发票-费用-资源，是否有OBL Return事件
+			Label oblStatus = new Label(StringConstants.OBL_PENDING);
+			if (contractShipmentEventService.findByContractresourceAndEventId(
+					contractCostService.findByInvoice(contractInvoice).get(0).getContractresource(),
+					ItemEnum.getInstance().CONTRACT_EVENT_OBL_RETURN.getItem()).size() > 0) {
+				oblStatus.setValue(StringConstants.OBL_RETURNED);
+			}
+
+			Object[] linesTypical = new Object[9];
 			linesTypical[0] = invoiceId;
 			linesTypical[1] = invoiceRef;
 			linesTypical[2] = invoiceType;
@@ -592,6 +605,7 @@ public class PaymentApproveView extends CustomComponent implements InvoiceRefres
 			linesTypical[5] = amount;
 			linesTypical[6] = payAmount;
 			linesTypical[7] = currency;
+			linesTypical[8] = oblStatus;
 			table.addItem(linesTypical, new Integer(j));
 			j++;
 		}
@@ -611,14 +625,14 @@ public class PaymentApproveView extends CustomComponent implements InvoiceRefres
 		StreamSourceAsWordTemplate wordTemplate = context.getBean(StreamSourceAsWordTemplate.class);
 		PaymentContact paymentContact = context.getBean(PaymentContact.class);
 
-		try{
+		try {
 			// 根据合同数据以及模板文件，进行初始化
 			wordTemplate.initData(paymentContact.getConfig(contractPayment),
 					StringConstants.ContractPaymentWordTemplateName);
 			DownloaderUtil confirmationReceiptDownloader = new DownloaderUtil(wordTemplate,
 					contractPayment.getPaymentRef() + "付款联系单.docx");
 			confirmationReceiptDownloader.extend(downloadFile);
-		}catch(Exception e){
+		} catch (Exception e) {
 			e.printStackTrace();
 		}
 		// // 查询该显示该payment的附件 可下载。

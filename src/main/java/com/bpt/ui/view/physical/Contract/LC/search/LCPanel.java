@@ -201,6 +201,7 @@ public class LCPanel extends CustomComponent {
 				if (elementData.getStatus() != null) {
 					if (elementData.getStatus().getId() == ItemConstants.ITEM_LC_DRAFT
 							|| elementData.getStatus().getId() == ItemConstants.ITEM_LC_Rejected
+							|| elementData.getStatus().getId() == ItemConstants.ITEM_LC_BANK_REJECT
 							|| elementData.getStatus().getId() == ItemConstants.ITEM_LC_Approved) {
 						Button EditBtn = new Button(StringConstants.EDIT);
 						horLayout.addComponents(EditBtn);

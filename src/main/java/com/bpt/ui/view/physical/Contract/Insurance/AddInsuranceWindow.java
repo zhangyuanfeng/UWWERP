@@ -343,7 +343,7 @@ public class AddInsuranceWindow extends Window {
 		this.contract = contract;
 
 		resourceContainer.removeAllItems();
-		resourceContainer.addAll(contractresourceService.findByContract(contract));
+		resourceContainer.addAll(contractresourceService.findByContractWithoutInsurance(contract));
 
 		initCostCombox();
 

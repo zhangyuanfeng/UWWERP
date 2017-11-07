@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <definitions xmlns="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:activiti="http://activiti.org/bpmn" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:omgdc="http://www.omg.org/spec/DD/20100524/DC" xmlns:omgdi="http://www.omg.org/spec/DD/20100524/DI" typeLanguage="http://www.w3.org/2001/XMLSchema" expressionLanguage="http://www.w3.org/1999/XPath" targetNamespace="http://www.activiti.org/test">
-  <process id="FinalInvoiceConfirm" name="Confirm Adjust/Final Invoice" isExecutable="true">
+  <process id="FinalInvoiceConfirm" name="Confirm Import/RGL Invoice" isExecutable="true">
     <startEvent id="startevent1" name="Start Cost Confirm ">
       <extensionElements>
         <activiti:formProperty id="eventType" name="type" type="string" required="true"></activiti:formProperty>
@@ -8,7 +8,7 @@
         <activiti:formProperty id="costCenter" name="costCenter" type="string" required="true"></activiti:formProperty>
       </extensionElements>
     </startEvent>
-    <userTask id="Approve" name="MO Bill Mgr Approve" activiti:async="true">
+    <userTask id="Approve" name="MO Bill Mgr Approve">
       <extensionElements>
         <activiti:formProperty id="ApproveAction" name="ApproveAction" type="string" required="true"></activiti:formProperty>
         <activiti:formProperty id="ApproveCmnt" name="ApproveCmnt" type="string" required="true"></activiti:formProperty>
@@ -84,7 +84,7 @@
       <conditionExpression xsi:type="tFormalExpression"><![CDATA[${ApproveAction == 'Approve'}]]></conditionExpression>
     </sequenceFlow>
     <textAnnotation id="textannotation1">
-      <text>Provisional Invoice Approve Loop</text>
+      <text>RGL Invoice Approve Loop</text>
     </textAnnotation>
   </process>
   <bpmndi:BPMNDiagram id="BPMNDiagram_FinalInvoiceConfirm">

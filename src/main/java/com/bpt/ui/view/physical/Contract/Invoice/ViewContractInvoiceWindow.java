@@ -406,7 +406,7 @@ public class ViewContractInvoiceWindow extends Window {
 
 	private Table buildFileTable() {
 		fileTable = new Table();
-		fileTable.setVisible(false);
+		//fileTable.setVisible(false);
 		fileTable.addStyleName("erp-table erp-table-striped");
 		fileTable.setPageLength(5);
 		fileTable.setWidth("100%");
@@ -852,11 +852,7 @@ public class ViewContractInvoiceWindow extends Window {
 			}
 		}
 
-		if (contractInvoice.getInvoiceStatusId().getId() == ItemConstants.ITEM_INVOICE_COMPLETED) {
-			fileTable.setVisible(true);
-			// 根据发票获取他的附件
-			contractEventFileContainer.addAll(list);
-		}
+		contractEventFileContainer.addAll(list);
 	}
 
 	// 控制当前发票的交易单位

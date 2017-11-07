@@ -9,8 +9,10 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.RowMapper;
 import org.springframework.stereotype.Service;
 
+import com.bpt.entity.User;
 import com.bpt.ui.view.physical.Contract.Invoice.search.InvoiceRequest;
 import com.bpt.ui.view.physical.Contract.Invoice.search.InvoiceResponse;
+import com.vaadin.server.VaadinSession;
 
 @Service
 public class InvoiceSearchService {
@@ -50,6 +52,10 @@ public class InvoiceSearchService {
 				+ " FROM contract_payment p	LEFT JOIN contract_payment_detail pd ON pd.payment_id = p.id"
 				+ " LEFT JOIN item s ON s.id = p.payment_status	WHERE s.`name` = 'Completed'"
 				+ " GROUP BY pd.contract_invoice_id)ps on ps.contract_invoice_id = ci.id" + " where 1= 1 ";
+		
+		sql += " AND ( c.trader_id = '" + getCurrentUser().getId() + "' OR "
+				+ getCurrentUser().getId() + " in (select um.user_id from user_memeber um WHERE "
+				+ " um.team_id = 1 or um.team_id = 3 or um.team_id = c.profit_center_id or team_id = c.cost_center ) ) ";
 
 		// 根据参数来添加查询条件
 		if (request.getRole() != null)
@@ -78,5 +84,9 @@ public class InvoiceSearchService {
 		sql += "  GROUP BY ci.id  order by ci.update_time desc";
 
 		return jdbcTemplate.query(sql, rowMappernew);
+	}
+	
+	private User getCurrentUser() {
+		return (User) VaadinSession.getCurrent().getAttribute(User.class.getName());
 	}
 }

@@ -1,6 +1,7 @@
 package com.bpt.ui.view.physical.Contract.Cost;
 
 import java.text.SimpleDateFormat;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -23,6 +24,9 @@ import com.bpt.service.ContractCostService;
 import com.bpt.service.ContractInvoiceDetailService;
 import com.bpt.service.ContractPaymentDetailService;
 import com.bpt.ui.component.ConfirmButton;
+import com.bpt.ui.view.physical.Contract.Invoice.AddContractInvoiceWindow;
+import com.bpt.ui.view.physical.Contract.Invoice.ContractInvoiceView;
+import com.bpt.ui.view.physical.Contract.Invoice.InvoiceRefresh;
 import com.bpt.util.ERPPanel;
 import com.bpt.util.NotificationUtil;
 import com.constant.ItemConstants;
@@ -32,6 +36,7 @@ import com.vaadin.v7.data.util.BeanItemContainer;
 import com.vaadin.spring.annotation.UIScope;
 import com.vaadin.ui.Button;
 import com.vaadin.ui.CustomComponent;
+import com.vaadin.v7.ui.CheckBox;
 import com.vaadin.v7.ui.HorizontalLayout;
 import com.vaadin.v7.ui.Label;
 import com.vaadin.ui.TabSheet;
@@ -63,16 +68,22 @@ public class ContractDetailCostView extends CustomComponent implements CostRefre
 	private Table otherTable;
 	private Button addCost;
 	private Button addOtherCost;
+	private Button addInvoice;
+	private Button addOtherInvoice;
 	private TabSheet tabSheet;
 	@Autowired
 	private ContractInvoiceDetailService contractInvoiceDetailService;
 	private TaskService taskService;
 	private RuntimeService runtimeService;
 
+	private List<ContractCost> commodityCostList = new ArrayList<>();
+	private List<ContractCost> otherCostList = new ArrayList<>();
+	private ApplicationContext context;
+
 	public ContractDetailCostView(@Autowired ApplicationContext context) {
 		// this.context = context;
 		contract = new Contract();
-
+		this.context = context;
 		contractCostService = context.getBean(ContractCostService.class);
 		contractPaymentDetailService = context.getBean(ContractPaymentDetailService.class);
 		taskService = context.getBean(TaskService.class);
@@ -113,6 +124,14 @@ public class ContractDetailCostView extends CustomComponent implements CostRefre
 			UI.getCurrent().addWindow(addContractEventWindow);
 		});
 
+		// 生成发票
+		addInvoice = new Button(StringConstants.New_Invoice);
+		panel.addHeaderBtns(addInvoice);
+		addInvoice.addStyleName("erp-btn erp-primary");
+		addInvoice.addClickListener(e -> {
+			addInvoiceByCost(commodityCostList);
+		});
+
 		// Commodity Cost
 		Label commodityCost = new Label(StringConstants.Commodity_Cost);
 		panel.addBodyContent(commodityCost);
@@ -122,11 +141,12 @@ public class ContractDetailCostView extends CustomComponent implements CostRefre
 		panel.addBodyContent(table);
 		table.setWidth("100%");
 		table.setHeight("500px");
-		table.addStyleName("erp-table erp-table-striped erp-mb-10");
+		table.addStyleName("erp-table erp-table-striped components-inside erp-mb-10");
 
 		container = new BeanItemContainer<ContractCost>(ContractCost.class);
 		table.setContainerDataSource(container);
 
+		table.setColumnHeader("isSelected", StringConstants.IS_SELETED);
 		table.setColumnHeader("contractResource", StringConstants.Cost_Center);
 		table.setColumnHeader("costType", StringConstants.Cost_Type);
 		table.setColumnHeader("counterparty", StringConstants.COUNTER_PARTY);
@@ -143,7 +163,38 @@ public class ContractDetailCostView extends CustomComponent implements CostRefre
 		table.setColumnHeader("PaymentStatus", "Payment" + StringConstants.STATUS);
 		table.setColumnHeader("Action", StringConstants.ACTION);
 
-		table.addStyleName("components-inside");
+		table.addGeneratedColumn("isSelected", new ColumnGenerator() {
+			@Override
+			public Object generateCell(final Table source, final Object itemId, Object columnId) {
+				ContractCost commodityCost = (ContractCost) itemId;
+				if (contractInvoiceDetailService.findByContractCost(commodityCost).size() > 0)
+					return null;
+
+				CheckBox checkBox = new CheckBox();
+				checkBox.setValue(commodityCostList.contains(commodityCost));
+				checkBox.addValueChangeListener((e) -> {
+					if (checkBox.getValue()) {
+						if (commodityCostList.size() > 0) {
+							if (!commodityCostList.get(0).getContractresource().getId()
+									.equals(commodityCost.getContractresource().getId())) {
+								NotificationUtil.error("Please select the cost of the same resource!");
+								checkBox.setValue(false);
+							} else {
+								commodityCostList.add(commodityCost);
+							}
+						} else {
+							commodityCostList.add(commodityCost);
+						}
+					} else {
+						if (commodityCostList.contains(commodityCost))
+							commodityCostList.remove(commodityCost);
+					}
+					table.refreshRowCache();
+				});
+
+				return checkBox;
+			}
+		});
 
 		table.addGeneratedColumn("contractResource", new ColumnGenerator() {
 			@Override
@@ -334,7 +385,7 @@ public class ContractDetailCostView extends CustomComponent implements CostRefre
 						ContractCost cost = contractCostService.findById(elementData.getId());
 						cost.setStatus(item);
 						contractCostService.save(cost);
-						initDate(contract,true);
+						initDate(contract, true);
 					});
 				}
 
@@ -382,7 +433,7 @@ public class ContractDetailCostView extends CustomComponent implements CostRefre
 							cost.setStatus(item);
 							contractCostService.save(cost);
 
-							initDate(contract,true);
+							initDate(contract, true);
 
 							List<Task> taskList = taskService.createTaskQuery()
 									.processVariableValueEquals("eventType", "ComodityCost")
@@ -403,8 +454,8 @@ public class ContractDetailCostView extends CustomComponent implements CostRefre
 			}
 		});
 
-		table.setVisibleColumns("contractResource", "costType", "counterparty", "date", "unit_price", "quantity",
-				"amount", "currency", "detail", "paymentTerm", "paymentRole", "status", "InvoiceStatus",
+		table.setVisibleColumns("isSelected", "contractResource", "costType", "counterparty", "date", "unit_price",
+				"quantity", "amount", "currency", "detail", "paymentTerm", "paymentRole", "status", "InvoiceStatus",
 				"PaymentStatus", "Action");
 
 		// 2017-02-24 BE-67
@@ -425,6 +476,15 @@ public class ContractDetailCostView extends CustomComponent implements CostRefre
 			UI.getCurrent().addWindow(addContractEventWindow);
 		});
 
+		//
+		// 生成发票
+		addOtherInvoice = new Button(StringConstants.New_Invoice);
+		otherPanel.addHeaderBtns(addOtherInvoice);
+		addOtherInvoice.addStyleName("erp-btn erp-primary");
+		addOtherInvoice.addClickListener(e -> {
+			addInvoiceByCost(otherCostList);
+		});
+
 		// Other Cost
 		Label otherCost = new Label(StringConstants.Other_Cost);
 		otherPanel.addBodyContent(otherCost);
@@ -439,6 +499,7 @@ public class ContractDetailCostView extends CustomComponent implements CostRefre
 		otherContainer = new BeanItemContainer<ContractCost>(ContractCost.class);
 		otherTable.setContainerDataSource(otherContainer);
 
+		otherTable.setColumnHeader("isSelected", StringConstants.IS_SELETED);
 		otherTable.setColumnHeader("contractResource", StringConstants.Cost_Center);
 		otherTable.setColumnHeader("costType", StringConstants.Cost_Type);
 		otherTable.setColumnHeader("counterparty", StringConstants.COUNTER_PARTY);
@@ -456,6 +517,41 @@ public class ContractDetailCostView extends CustomComponent implements CostRefre
 		otherTable.setColumnHeader("Action", StringConstants.ACTION);
 		otherTable.addStyleName("components-inside");
 
+		otherTable.addGeneratedColumn("isSelected", new ColumnGenerator() {
+			@Override
+			public Object generateCell(final Table source, final Object itemId, Object columnId) {
+				ContractCost commodityCost = (ContractCost) itemId;
+				if (contractInvoiceDetailService.findByContractCost(commodityCost).size() > 0)
+					return null;
+
+				if (!commodityCost.getStatus().equals(ItemEnum.getInstance().COST_STATUS_CONFIRM.getItem()))
+					return null;
+
+				CheckBox checkBox = new CheckBox();
+				checkBox.setValue(otherCostList.contains(commodityCost));
+				checkBox.addValueChangeListener((e) -> {
+					if (checkBox.getValue()) {
+						if (otherCostList.size() > 0) {
+							if (!otherCostList.get(0).getContractresource().getId()
+									.equals(commodityCost.getContractresource().getId())) {
+								NotificationUtil.error("Please select the cost of the same resource!");
+								checkBox.setValue(false);
+							} else {
+								otherCostList.add(commodityCost);
+							}
+						} else {
+							otherCostList.add(commodityCost);
+						}
+					} else {
+						if (otherCostList.contains(commodityCost))
+							otherCostList.remove(commodityCost);
+					}
+					otherTable.refreshRowCache();
+				});
+
+				return checkBox;
+			}
+		});
 		otherTable.addGeneratedColumn("contractResource", new ColumnGenerator() {
 			@Override
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
@@ -656,7 +752,7 @@ public class ContractDetailCostView extends CustomComponent implements CostRefre
 								cost.setStatus(item);
 								contractCostService.save(cost);
 
-								initDate(contract,true);
+								initDate(contract, true);
 							} else {
 								NotificationUtil.error("The Cost associated invoice(" + sb.toString()
 										+ ") is not cancelled and can not be cancelled.");
@@ -670,7 +766,7 @@ public class ContractDetailCostView extends CustomComponent implements CostRefre
 							cost.setStatus(item);
 							contractCostService.save(cost);
 
-							initDate(contract,true);
+							initDate(contract, true);
 						}
 					});
 
@@ -686,7 +782,7 @@ public class ContractDetailCostView extends CustomComponent implements CostRefre
 						ContractCost cost = contractCostService.findById(elementData.getId());
 						cost.setStatus(item);
 						contractCostService.save(cost);
-						initDate(contract,true);
+						initDate(contract, true);
 
 					});
 				}
@@ -695,8 +791,8 @@ public class ContractDetailCostView extends CustomComponent implements CostRefre
 			}
 		});
 
-		otherTable.setVisibleColumns("contractResource", "costType", "counterparty", "date", "unit_price", "quantity",
-				"amount", "currency", "detail", "paymentTerm", "paymentRole", "status", "InvoiceStatus",
+		otherTable.setVisibleColumns("isSelected", "contractResource", "costType", "counterparty", "date", "unit_price",
+				"quantity", "amount", "currency", "detail", "paymentTerm", "paymentRole", "status", "InvoiceStatus",
 				"PaymentStatus", "Action");
 
 		tabSheet.addTab(panel).setCaption(StringConstants.Commodity_Cost);
@@ -706,7 +802,7 @@ public class ContractDetailCostView extends CustomComponent implements CostRefre
 	public void initDate(Contract contract, Boolean edit) {
 		this.contract = contract;
 		// 隐藏addCost按钮
-		if (this.contract != null&&edit) {
+		if (this.contract != null && edit) {
 			switch (this.contract.getStatusId().getId()) {
 			case ItemConstants.CONTRACT_STATUS_ContractPosted:
 				addCost.setVisible(true);
@@ -742,11 +838,14 @@ public class ContractDetailCostView extends CustomComponent implements CostRefre
 				break;
 			}
 		}
-		
-		if(!edit){
+
+		if (!edit) {
 			addCost.setVisible(false);
 			addOtherCost.setVisible(false);
 		}
+
+		commodityCostList.clear();
+		otherCostList.clear();
 
 		ItemGroup group = new ItemGroup();
 		group.setId(ItemConstants.GROUP_COMODITY_COST_TYPE);
@@ -771,6 +870,32 @@ public class ContractDetailCostView extends CustomComponent implements CostRefre
 				.collect(Collectors.toList());
 	}
 
+	private void addInvoiceByCost(List<ContractCost> costs) {
+		if (costs.size() == 0) {
+			NotificationUtil.error("Please select a cost!");
+			return;
+		}
+
+		List<ContractInvoiceDetail> newInvoiceDetailList = new ArrayList<>();
+		for (ContractCost cost : costs) {
+			ContractInvoiceDetail contractInvoiceDetail = new ContractInvoiceDetail();
+			contractInvoiceDetail.setContractCost(cost);
+			contractInvoiceDetail.setCurrency(cost.getCurrency());
+			newInvoiceDetailList.add(contractInvoiceDetail);
+		}
+
+		AddContractInvoiceWindow addContractInvoiceWindow = new AddContractInvoiceWindow(context, new InvoiceRefresh() {
+			public void refresh() {
+				initDate(contract, true);
+			};
+		});
+		addContractInvoiceWindow.initNewEvent(contract);
+		addContractInvoiceWindow.setContract(contract);
+		addContractInvoiceWindow.initEditInvoiceData(newInvoiceDetailList);
+		addContractInvoiceWindow.updateTypeByCost();
+		UI.getCurrent().addWindow(addContractInvoiceWindow);
+	}
+
 	public Contract getContract() {
 		return contract;
 	}
@@ -781,6 +906,6 @@ public class ContractDetailCostView extends CustomComponent implements CostRefre
 
 	@Override
 	public void refresh(Contract contract) {
-		initDate(contract,true);
+		initDate(contract, true);
 	}
 }

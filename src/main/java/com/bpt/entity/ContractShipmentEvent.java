@@ -31,7 +31,7 @@ import com.bpt.listener.ContractShipmentEventListener;
  */
 @Entity
 @Table(name = "contract_shipment_event")
-@EntityListeners({ContractShipmentEventListener.class})
+@EntityListeners({ ContractShipmentEventListener.class })
 @NamedQuery(name = "ContractShipmentEvent.findAll", query = "SELECT c FROM ContractShipmentEvent c")
 public class ContractShipmentEvent implements Serializable, BaseEntity {
 	private static final long serialVersionUID = 1L;
@@ -134,6 +134,9 @@ public class ContractShipmentEvent implements Serializable, BaseEntity {
 	 */
 	@OneToMany(mappedBy = "contractShipmentEvent", fetch = FetchType.EAGER)
 	private Set<ContractEventFile> contractEventFileList;
+
+	@Column(name = "dhl")
+	private String dhl;
 
 	public Set<ContractEventFile> getContractEventFileList() {
 		return contractEventFileList;
@@ -360,6 +363,14 @@ public class ContractShipmentEvent implements Serializable, BaseEntity {
 		this.contractresourceId = contractresourceId;
 	}
 
+	public String getDhl() {
+		return dhl;
+	}
+
+	public void setDhl(String dhl) {
+		this.dhl = dhl;
+	}
+
 	@Override
 	public int hashCode() {
 		final int prime = 35;
@@ -503,6 +514,11 @@ public class ContractShipmentEvent implements Serializable, BaseEntity {
 			if (other.vessel != null)
 				return false;
 		} else if (!vessel.equals(other.vessel))
+			return false;
+		if (dhl == null) {
+			if (other.dhl != null)
+				return false;
+		} else if (!dhl.equals(other.dhl))
 			return false;
 		return true;
 	}

@@ -77,7 +77,10 @@ LEFT JOIN (
 		bls.issue_weight AS 'BL_Qty',
 		contractall.counterparty_name AS 'Crt_Party',
 		contractall.Regard_As AS 'Regard_As',
-		contractresource.price_short_form AS 'Price'
+		contractresource.price_short_form AS 'Price',
+			contractall.trader_id,
+			contractall.profit_center_id,
+			contractall.cost_center
 	FROM
 		contractresource
 	LEFT JOIN (
@@ -88,6 +91,9 @@ LEFT JOIN (
 	LEFT JOIN (
 		SELECT
 			contract.id,
+			contract.trader_id,
+			contract.profit_center_id,
+			contract.cost_center,
 			contract.contract_id,
 			contract.role_id,
 			company.company_code AS 'counterparty_name',
@@ -182,5 +188,3 @@ GROUP BY
 ORDER BY
 	cid.update_time DESC
 	) t
-GROUP BY
-	t.invoice_ref

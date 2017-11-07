@@ -111,8 +111,10 @@ public class BLPoolView extends CustomComponent implements BaseView {
 		table.setColumnHeader("vessel", StringConstants.Vessel);
 		table.setColumnHeader("issueDate", StringConstants.ISSUE_DATE);
 		table.setColumnHeader("weight", StringConstants.BL_WEIGHT);
-		table.setColumnHeader("dischargePort", StringConstants.BL_DISCHARGE_PORT);
-		table.setColumnHeader("loadingPort", StringConstants.LOADING_PORT);
+		table.setColumnHeader("counterparty", StringConstants.Receiver);
+		table.setColumnHeader("deliverDate", StringConstants.Deliver_Date);
+		table.setColumnHeader("createDate", StringConstants.APPLY_DATE);
+		table.setColumnHeader("operator", StringConstants.OPERATOR);
 
 		table.addItemClickListener(new ItemClickListener() {
 
@@ -132,7 +134,7 @@ public class BLPoolView extends CustomComponent implements BaseView {
 		});
 
 		table.setVisibleColumns("bLRef", "status", "contractRef", "resourceRef", "commodity", "vessel", "issueDate",
-				"weight", "loadingPort", "dischargePort");
+				"weight", "counterparty", "deliverDate", "createDate", "operator");
 
 		return table;
 	}

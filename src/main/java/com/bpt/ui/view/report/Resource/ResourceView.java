@@ -170,7 +170,7 @@ public class ResourceView extends CustomComponent implements BaseView {
 	 */
 	private void ProcessingData(String fileName) {
 		// 获取所需数据
-		datas = reportService.findMapObj(fileName);
+		datas = resourceReportRequest.queryContract(resourceReportRespond);
 		elementDatas = reportService.findMapObj(StringConstants.ELEMENT_Report_Query);
 		sellDatas = reportService.findMapObj(StringConstants.RESOURCE_BUYTOSELL_Report_Query);
 		portDatas = reportService.findMapObj(StringConstants.RESOURCE_PORT_Report_Query);

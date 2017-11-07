@@ -107,42 +107,29 @@ public class PNLView extends CustomComponent implements BaseView {
 					break out;
 				}
 			}
-			// 同一个进口合同有多个出口合同  合并出口合同的amount
-			if(!tempSum.contains(data.get("id"))&&data.get("sell_id")!=null){
-				tempSum.add(data.get("id"));
-				data.put("PNLExportAmount", data.get("ExportAmount"));
-				data.put("PNLImportAmount", data.get("ImportAmount"));
-				tempPNL.add(data);
+		
+			BigDecimal ex;
+			BigDecimal im;
+			if(data.get("ExportAmount")!=null&&(new BigDecimal(data.get("ExportAmount").toString())).compareTo(new BigDecimal("0"))>0){
+				ex=new BigDecimal(data.get("ExportAmount").toString());
+			}else if(data.get("Market_Amount")!=null){
+				ex=new BigDecimal(data.get("Market_Amount").toString()); 
 			}else{
-				for(Map<String,Object> tMap:tempPNL){
-					if(tMap.get("id").equals(data.get("id"))){
-						if(tMap.get("ExportAmount")!=null&&data.get("ExportAmount")!=null){
-							BigDecimal ex=new BigDecimal(tMap.get("ExportAmount").toString());
-							BigDecimal im=new BigDecimal(data.get("ExportAmount").toString());
-							if(!ex.equals(0)&&!im.equals(0)){
-								tMap.put("PNLExportAmount", ex.add(im));
-							}
-						}
-					}
-				}
+				data.put("PNL", null);
+				continue;
 			}
 			
-		}
-		// 给PNL赋值 并且删除多余的进口Amount
-		for(Map<String,Object> data:datas){
-			for(Map<String,Object> tMap:tempPNL){
-				if(tMap.get("PNLExportAmount")!=null&&tMap.get("PNLImportAmount")!=null&&tMap.get("id").equals(data.get("id"))){
-					BigDecimal ex=new BigDecimal(tMap.get("PNLExportAmount").toString());
-					BigDecimal im=new BigDecimal(tMap.get("PNLImportAmount").toString());
-					data.put("PNL", ex.subtract(im));
-				}
+			if(data.get("PNLImportAmount")!=null){
+				im=new BigDecimal(data.get("ImportAmount").toString());
+			}else if(data.get("ImportAmount_Forcast")!=null){
+				im=new BigDecimal(data.get("ImportAmount_Forcast").toString());
+			} else{
+				data.put("PNL", null);
+				continue;
 			}
-			if(!temp.contains(data.get("id"))){
-	            temp.add(data.get("id"));
-	        }else{
-	            data.put("ImportAmount", null);
-	        }
+			data.put("PNL", ex.subtract(im));
 		}
+
 
 		tabsMap.put("resource_ref", String.class.getName());
 		tabsMap.put("ship_name", String.class.getName());
@@ -153,8 +140,9 @@ public class PNLView extends CustomComponent implements BaseView {
 		tabsMap.put("Sell_To", String.class.getName());
 		tabsMap.put("Sell_Price", String.class.getName());
 		tabsMap.put("Buy_Price_Fixed", BigDecimal.class.getName());
-		tabsMap.put("Sell_Price_Fixed", BigDecimal.class.getName());
 		tabsMap.put("ImportAmount", BigDecimal.class.getName());
+		tabsMap.put("ImportAmount_Forcast", BigDecimal.class.getName());
+		tabsMap.put("Market_Amount", BigDecimal.class.getName());
 		tabsMap.put("ExportAmount", BigDecimal.class.getName());
 		tabsMap.put("PNL", BigDecimal.class.getName());
 
@@ -167,8 +155,9 @@ public class PNLView extends CustomComponent implements BaseView {
 		headerEndatas.put("Sell_To", "Sell To");
 		headerEndatas.put("Sell_Price", "Sell Price");
 		headerEndatas.put("Buy_Price_Fixed", "Buy Price-Fixed");
-		headerEndatas.put("Sell_Price_Fixed", "Sell Price-Fixed");
 		headerEndatas.put("ImportAmount", "ImportAmount");
+		headerEndatas.put("ImportAmount_Forcast", "ImportAmount_Forcast");
+		headerEndatas.put("Market_Amount", "Market_Amount");
 		headerEndatas.put("ExportAmount", "ExportAmount");
 		headerEndatas.put("PNL", "PNL");
 	}

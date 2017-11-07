@@ -34,6 +34,15 @@ public class ReportService {
 	 */
 	private static final String PATH = Thread.currentThread().getContextClassLoader().getResource("").toString()
 			.replace("file:", "") + File.separator;
+	
+	public String getSQL(String fileName){
+		String path = StringUtils.file2String(new File(PATH + fileName), "UTF-8");
+		return path;
+	}
+	
+	public List<Map<String, Object>>  findMapObjBySQL(String SQL){
+		return reportRepository.findMapObj(SQL);
+	}
 
 	public List<Map<String, Object>> findMapObj(String fileName) {
 		String path = StringUtils.file2String(new File(PATH + fileName), "UTF-8");

@@ -508,10 +508,10 @@ public class ContractParameter extends CustomComponent {
 	// 根据合同状态控制按钮操作
 	private void controlBtn(Contractresource resource) {
 		Contract contract = resource.getContract();
-		if (contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractPosted) {
-			save.setVisible(false);
-			addOneRow.setVisible(false);
-		}
+//		if (contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractPosted) {
+//			save.setVisible(false);
+//			addOneRow.setVisible(false);
+//		}
 	}
 
 	// 根据合同类型显示标题

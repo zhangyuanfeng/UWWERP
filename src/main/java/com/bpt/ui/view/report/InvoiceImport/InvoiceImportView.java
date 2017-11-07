@@ -16,6 +16,7 @@ import org.springframework.context.ApplicationContext;
 import org.tepi.filtertable.paged.PagedFilterControlConfig;
 
 import com.bpt.entity.Contract;
+import com.bpt.entity.User;
 import com.bpt.service.ContractService;
 import com.bpt.service.ReportService;
 import com.bpt.ui.component.ErpIndexedContainer;
@@ -34,6 +35,7 @@ import com.vaadin.navigator.ViewChangeListener.ViewChangeEvent;
 import com.vaadin.server.FileDownloader;
 import com.vaadin.server.FontAwesome;
 import com.vaadin.server.StreamResource;
+import com.vaadin.server.VaadinSession;
 import com.vaadin.shared.ui.MarginInfo;
 import com.vaadin.spring.annotation.SpringView;
 import com.vaadin.spring.annotation.UIScope;
@@ -95,7 +97,13 @@ public class InvoiceImportView extends CustomComponent implements BaseView {
 		refreshBtn.addStyleName("erp-btn erp-primary erp-pull-right");
 		refreshBtn.addClickListener(e->{
 			container.removeAllItems();
-			datas = reportService.findMapObj(StringConstants.INVOICE_EXPORT);
+			String sql = reportService.getSQL(StringConstants.INVOICE_IMPORT);
+			
+			sql += " where ( t.trader_id = '" + getCurrentUser().getId() + "' OR "
+					+ getCurrentUser().getId() + " in (select um.user_id from user_memeber um WHERE "
+					+ " um.team_id = 1 or um.team_id = 3 or um.team_id = t.profit_center_id or team_id = t.cost_center ) )"
+					+ " GROUP BY t.invoice_ref";
+			datas = reportService.findMapObjBySQL(sql);
 			container.addAll(datas);
 		});
 		mainLayout.addComponent(refreshBtn);
@@ -110,13 +118,23 @@ public class InvoiceImportView extends CustomComponent implements BaseView {
 		setSizeFull();
 		setCompositionRoot(mainLayout);
 	}
+	
+	private User getCurrentUser() {
+		return (User) VaadinSession.getCurrent().getAttribute(User.class.getName());
+	}
 
 	/**
 	 * 查询和处理数据
 	 */
 	private void ProcessingData(String fileName) {
 		// 获取所需数据
-		datas = reportService.findMapObj(fileName);
+		String sql = reportService.getSQL(fileName);
+		
+		sql += " where ( t.trader_id = '" + getCurrentUser().getId() + "' OR "
+				+ getCurrentUser().getId() + " in (select um.user_id from user_memeber um WHERE "
+				+ " um.team_id = 1 or um.team_id = 3 or um.team_id = t.profit_center_id or team_id = t.cost_center ) )"
+				+ " GROUP BY t.invoice_ref";
+		datas = reportService.findMapObjBySQL(sql);
 
 		tabsMap.put("Crt_No.", String.class.getName());
 		tabsMap.put("Res_No.", String.class.getName());

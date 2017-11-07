@@ -68,17 +68,12 @@ public class EmailDataSourceHelper {
 				// 船名，如果有
 				if (!vessel.equals("")) {
 					buffer.append(vessel);
-					buffer.append("		");
+					buffer.append("	");
 				}
 				// 商品
-				buffer.append(resource.getCommodity().getName());
-				// 数量
-				buffer.append("		");
-				buffer.append(FormatUtil.formatBigDecimal(resource.getQuantity()));
-				// 单位
-				buffer.append(resource.getUint().getName());
+				buffer.append(resource.getCommodity().getCnName());
 				// 资源号
-				buffer.append("		");
+				buffer.append("	");
 				buffer.append(resource.getResourceRef());
 				return buffer.toString();
 			}
@@ -780,6 +775,16 @@ public class EmailDataSourceHelper {
 				insuredAmountBuffer.append("10%)");
 				content.add(insuredAmountBuffer.toString());
 				return content;
+			}
+			
+			@Override
+			public Integer getLinkId() {
+				return resource.getId();
+			}
+
+			@Override
+			public String getLinkType() {
+				return "Insurance";
 			}
 		};
 

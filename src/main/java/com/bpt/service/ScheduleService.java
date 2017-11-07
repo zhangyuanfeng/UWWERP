@@ -12,6 +12,7 @@ import com.bpt.activiti.delegate.ContractRemindServiceDelegate;
 import com.bpt.activiti.listener.MarketValueListinerInterface;
 import com.bpt.entity.Item;
 import com.bpt.entity.TSISwap;
+import com.bpt.interfaces.RMBHKDInterface;
 import com.bpt.interfaces.RMBUSDInterface;
 import com.bpt.interfaces.SinaInterface;
 import com.bpt.interfaces.derivative.BalanceInterface;
@@ -60,6 +61,8 @@ public class ScheduleService {
 	private NewFutureBalanceInterface newFutureBalanceInterface;
 	@Autowired
 	private RMBUSDInterface rmbUSDInterface;
+	@Autowired
+	private RMBHKDInterface rmbHKDInterface;
 
 	private final Logger logger = LoggerFactory.getLogger(ScheduleService.class);
 	@Autowired
@@ -103,7 +106,7 @@ public class ScheduleService {
 	 * @throws Exception
 	 */
 	// @Scheduled(cron = "0 */3 * * * ?")
-	@Scheduled(cron = "0 0 22 * * ?")
+	@Scheduled(cron = "0 0 16 * * ?")
 	public void ReadSwapLocalData() throws Exception {
 		// 文件默认在本地
 		Item directory = ItemEnum.getInstance().SWAP_FOLDER.getItem();
@@ -119,20 +122,48 @@ public class ScheduleService {
 		marketValueListinerInterface.savefutureValue();
 	}
 	
-	// 读取外汇数据
-	@Scheduled(cron = "0 0 22 * * ?")
+	@Scheduled(cron = "0 0 4 * * ?")
+	public void AMReadSwapLocalData() throws Exception {
+		// 文件默认在本地
+		Item directory = ItemEnum.getInstance().SWAP_FOLDER.getItem();
+		if (directory != null && !StringUtils.isTrimEmpty(directory.getDescription())) {
+			TsiSwapLocalExcel tsiSwapLocalExcel = new TsiSwapLocalExcel(directory.getDescription());
+
+			List<TSISwap> list = tsiSwapLocalExcel.readData(StringConstants.TSI_Swap_Data_Column_Start,
+					StringConstants.TSI_Swap_Data_Column_End);
+
+			tsiSwapTmpService.save(list);
+		}
+
+		marketValueListinerInterface.savefutureValue();
+	}
+	
+	// 读取美元外汇数据
+	@Scheduled(cron = "0 0 16 * * ?")
 	public void RMBUSDData() throws Exception {
 		// 文件默认在本地
 		Item directory = ItemEnum.getInstance().RMB_USD_FOLDER.getItem();
 		if (directory != null && !StringUtils.isTrimEmpty(directory.getDescription())) {
-			logger.info("SinaInterface...start");
-			rmbUSDInterface.readData(directory.getDescription(), StringConstants.RMB_USD_Data_Row_Header);
-			logger.info("SinaInterface...end");
+			logger.info("RMBUSDInterface...start");
+			rmbUSDInterface.readData(directory.getDescription(), StringConstants.RMB_HKD_Data_Row_Header);
+			logger.info("RMBUSDInterface...end");
+		}
+	}
+	
+	// 读取港元外汇数据
+	//@Scheduled(cron = "0 0 16 * * ?")
+	public void RMBHKDData() throws Exception {
+		// 文件默认在本地
+		Item directory = ItemEnum.getInstance().RMB_HKD_FOLDER.getItem();
+		if (directory != null && !StringUtils.isTrimEmpty(directory.getDescription())) {
+			logger.info("RMBHKDInterface...start");
+			rmbHKDInterface.readData(directory.getDescription(), StringConstants.RMB_HKD_Data_Row_Header);
+			logger.info("RMBHKDInterface...end");
 		}
 	}
 
 	// 期货数据
-	@Scheduled(cron = "0 30 17 * * ?")
+	//@Scheduled(cron = "0 30 17 * * ?")
 	public void derivativeBalance() throws Exception {
 		logger.info("DerivativeBalance...start");
 		derivativeBalanceService.dailyBalance();

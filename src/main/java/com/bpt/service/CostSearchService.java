@@ -9,8 +9,10 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.RowMapper;
 import org.springframework.stereotype.Service;
 
+import com.bpt.entity.User;
 import com.bpt.ui.view.physical.Contract.Cost.search.CostRequest;
 import com.bpt.ui.view.physical.Contract.Cost.search.CostResponse;
+import com.vaadin.server.VaadinSession;
 
 @Service
 public class CostSearchService {
@@ -36,6 +38,10 @@ public class CostSearchService {
 				+ " LEFT JOIN ship AS vs ON vs.id = cse.vessel_id"
 				+ " LEFT JOIN `port` AS pt ON pt.id = r.discharging_port_id"
 				+ " LEFT JOIN `user` AS us ON us.id = cc.create_by " + "WHERE 1 = 1";
+		
+		sql += " AND ( c.trader_id = '" + getCurrentUser().getId() + "' OR "
+				+ getCurrentUser().getId() + " in (select um.user_id from user_memeber um WHERE "
+				+ " um.team_id = 1 or um.team_id = 3 or um.team_id = c.profit_center_id or team_id = c.cost_center ) ) ";
 
 		// 添加搜索条件
 		if (request.getResourceRef() != null)
@@ -75,4 +81,7 @@ public class CostSearchService {
 		return jdbcTemplate.query(sql, rowMappernew);
 	}
 
+	private User getCurrentUser() {
+		return (User) VaadinSession.getCurrent().getAttribute(User.class.getName());
+	}
 }

@@ -199,13 +199,13 @@ public class ContractDetail extends TabSheet implements BaseView, EntityInit {
 		mainSheet.initDate(contract);
 		this.setSelectedTab(mainSheet);
 
-		if (contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractDraft
-				|| contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractPosted
-				|| contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractRejected) {
-			setTabVisible(false);
-		} else {
-			setTabVisible(true);
-		}
+//		if (contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractDraft
+//				|| contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractPosted
+//				|| contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractRejected) {
+//			setTabVisible(false);
+//		} else {
+//			setTabVisible(true);
+//		}
 		setTabVisible(contract);
 		getTab(processView).setVisible(false);
 	}

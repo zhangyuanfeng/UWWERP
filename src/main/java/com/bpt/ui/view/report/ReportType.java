@@ -22,21 +22,22 @@ import com.bpt.ui.view.report.SettlementExport.SettlementExportView;
 import com.bpt.ui.view.report.SettlementImport.SettlementImportView;
 import com.bpt.ui.view.report.WeeklyPayment.WeeklyPaymentView;
 import com.bpt.ui.view.report.WeeklySummary.WeeklySummaryView;
+import com.bpt.ui.view.report.issuance_management.IssuanceManagementView;
 import com.bpt.ui.view.report.pnl.PNLView;
 import com.bpt.ui.view.report.remindtask.RemindTaskView;
 
 public enum ReportType {
 
-	INVENTORY_VIEW("Inventory",InventoryView.INVENTORY_VIEW,"Inventory Report"),
+	//INVENTORY_VIEW("Inventory",InventoryView.INVENTORY_VIEW,"Inventory Report"),
 	RESOURCE_VIEW("Resource", ResourceView.RESOURCE_VIEW, "Resource Report"),
-	WEEKLY_SUMMARY_VIEW("WeeklySummary", WeeklySummaryView.WEEKLY_SUMMARY_VIEW, "WeeklySummary Report"),
-	BALANCEPAYMENT_VIEW("BalancePayment", BalancePaymentView.BALANCEPAYMENT_VIEW, "BalancePayment Report"),
-	BALANCE_PAYMENT_SUMMARY_VIEW("BalancePaymentSummary", BalancePaymentSummaryView.BALANCE_PAYMENT_SUMMARY_VIEW, "BalancePaymentSummary Report"),
-	WEEKLY_PAYMENT_VIEW("WeeklyPayment", WeeklyPaymentView.WEEKLY_PAYMENT_VIEW, "WeeklyPayment Report"),
-	OPERATION_VIEW("Operation", OperationView.OPERATION_VIEW, "Operation Report"),
+	//WEEKLY_SUMMARY_VIEW("WeeklySummary", WeeklySummaryView.WEEKLY_SUMMARY_VIEW, "WeeklySummary Report"),
+	//BALANCEPAYMENT_VIEW("BalancePayment", BalancePaymentView.BALANCEPAYMENT_VIEW, "BalancePayment Report"),
+	//BALANCE_PAYMENT_SUMMARY_VIEW("BalancePaymentSummary", BalancePaymentSummaryView.BALANCE_PAYMENT_SUMMARY_VIEW, "BalancePaymentSummary Report"),
+	//WEEKLY_PAYMENT_VIEW("WeeklyPayment", WeeklyPaymentView.WEEKLY_PAYMENT_VIEW, "WeeklyPayment Report"),
+	//OPERATION_VIEW("Operation", OperationView.OPERATION_VIEW, "Operation Report"),
 	OFFER_VIEW("Offer", OfferView.OFFER_VIEW, "Offer Report"),
-	PSU_Purchse_VIEW("PSU-Purchse", PurchaseView.PURCHASE_VIEW, "PSU-Purchse Report"),
-	PSU_Sales_VIEW("PSU-Sales", SalesView.SALES_VIEW, "PSU-Sales Report"),
+	//PSU_Purchse_VIEW("PSU-Purchse", PurchaseView.PURCHASE_VIEW, "PSU-Purchse Report"),
+	//PSU_Sales_VIEW("PSU-Sales", SalesView.SALES_VIEW, "PSU-Sales Report"),
 	Settlement_Import_VIEW("Settlement_Import", SettlementImportView.Settlement_Import_VIEW, "Settlement Report-Import"),
 	Settlement_Export_VIEW("Settlement_Export", SettlementExportView.Settlement_Export_VIEW, "Settlement Report-Export"),
 	Invoice_Import_VIEW("Invoice_Import", InvoiceImportView.InvoiceImport_VIEW, "Invoice Report-Import"),
@@ -50,7 +51,8 @@ public enum ReportType {
 	Position_VIEW("Position Report", PositionView.POSITION_VIEW, "Position Report"),
 	INDEX_VIEW("Index", IndexView.INDEX_VIEW, "Index Report"),
 	Cost_Import_VIEW("Cost_Import", CostImportView.Cost_Import_VIEW, "Cost Report-Import"),
-	Cost_Export_VIEW("Cost_Export", CostExportView.Cost_Export_VIEW, "Cost Report-Export");
+	Cost_Export_VIEW("Cost_Export", CostExportView.Cost_Export_VIEW, "Cost Report-Export"),
+	ISSUANCE_MANAGEMENT_VIEW("L/C Management Report",IssuanceManagementView.ISSUANCE_MANAGEMENT_VIEW,"");
 	/**
 	 * 模块
 	 */

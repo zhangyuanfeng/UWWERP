@@ -1,6 +1,5 @@
 package com.bpt.service;
 
-import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
@@ -9,7 +8,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import com.bpt.entity.RMBUSD;
-import com.bpt.entity.TSISwap;
 import com.bpt.repository.RMBUSDRepository;
 import com.bpt.util.ObjectUtils;
 
@@ -19,7 +17,7 @@ public class RMBUSDService {
 	@Autowired
 	private RMBUSDRepository rmbUSDRepository;
 
-	public TSISwap findById(int id) {
+	public RMBUSD findById(int id) {
 		return rmbUSDRepository.findById(id);
 	}
 
@@ -31,15 +29,7 @@ public class RMBUSDService {
 		RMBUSD tmp = rmbUSDRepository.findByDate(rmbUSD.getDate());
 
 		if (tmp != null) {
-			SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
-			
-			String tmpDate = sdf.format(tmp.getDate());
-			String date = sdf.format(rmbUSD.getDate());
-			if (date.compareTo(tmpDate) >= 0) {
-				rmbUSD.setId(tmp.getId());
-			} else {
-				return tmp;
-			}
+			rmbUSD.setId(tmp.getId());
 		}
 		
 		return rmbUSDRepository.save(rmbUSD);

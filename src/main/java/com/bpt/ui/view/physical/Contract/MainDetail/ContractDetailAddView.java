@@ -945,7 +945,8 @@ public class ContractDetailAddView extends CustomComponent implements BaseView {
 		} else {
 			contract.setLongTermContract(null);
 		}
-
+		
+		contract.setOfferCounterparty((Company) CounterpartyValue.getValue());
 		contract.setOfferConfirmationDate(offerConfirmationDateValue.getValue());
 
 		//

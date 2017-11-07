@@ -129,6 +129,7 @@ public class ItemEnum {
 	public Content CONTRACT_EVENT_DISPORT_DECLARATION = new Content("Disport Declaration", "Contract Event");
 	public Content CONTRACT_EVENT_LOAD_QUANTITY = new Content("Loading Quantity", "Contract Event");
 	public Content CONTRACT_EVENT_ACTUAL_RESULTS = new Content("Actual Results", "Contract Event");
+	public Content CONTRACT_EVENT_OBL_RETURN = new Content("OBL Return", "Contract Event");
 
 	// Cost Status
 	public Content COST_STATUS_DRAFT = new Content("Draft", "Cost Status");
@@ -210,6 +211,7 @@ public class ItemEnum {
 	public Content SWAP_FOLDER = new Content("Swap数据文件夹路径", "Folder");
 	public Content STOCK_FOLDER = new Content("Stock数据文件夹路径", "Folder");
 	public Content RMB_USD_FOLDER = new Content("RMB-USD数据文件夹路径", "Folder");
+	public Content RMB_HKD_FOLDER = new Content("RMB-HKD数据文件夹路径", "Folder");
 
 	// Derivative Trading Type
 	public Content DERIVATIVE_TRADING_TYPE_BUY = new Content("Buy", "Derivative Trading Type");
@@ -235,7 +237,10 @@ public class ItemEnum {
 	public Content ATTACHMENT_TYPE_LC_ISSUANCE = new Content("LC Issuance", "Attachment Type");
 	public Content ATTACHMENT_TYPE_ARRIVAL_NOTICE = new Content("Arrival Notice", "Attachment Type");
 	public Content ATTACHMENT_TYPE_LOADING_DOCS = new Content("Loading Docs", "Attachment Type");
-	public Content ATTACHMENT_TYPE_INVOICE = new Content("Invoice", "Attachment Type");
+	public Content ATTACHMENT_TYPE_INVOICE = new Content("Other Invoice", "Attachment Type");
+	public Content ATTACHMENT_TYPE_PRO_INVOICE = new Content("Pro Invoice", "Attachment Type");
+	public Content ATTACHMENT_TYPE_PA_INVOICE = new Content("PA Invoice", "Attachment Type");
+	public Content ATTACHMENT_TYPE_FINAL_INVOICE = new Content("Final Invoice", "Attachment Type");
 	public Content ATTACHMENT_TYPE_PRESENTED_DOCS = new Content("Presented Docs", "Attachment Type");
 	public Content ATTACHMENT_TYPE_CIQ = new Content("CIQ", "Attachment Type");
 	public Content ATTACHMENT_TYPE_LAYTIME = new Content("Laytime", "Attachment Type");

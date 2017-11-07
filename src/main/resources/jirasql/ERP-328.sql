@@ -4,7 +4,7 @@ CREATE TABLE `rmb_usd` (
   `buying_rate` double DEFAULT NULL,
   `selling_rate` double DEFAULT NULL,
   `middle_rate` double DEFAULT NULL,
-  `safe_middle_rate` double DEFAULT NULL
+  `safe_middle_rate` double DEFAULT NULL,
   PRIMARY KEY (`id`)
 );
 

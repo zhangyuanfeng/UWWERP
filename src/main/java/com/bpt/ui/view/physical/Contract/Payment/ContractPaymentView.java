@@ -217,8 +217,8 @@ public class ContractPaymentView extends CustomComponent implements PaymentRefre
 				});
 				browseButton.setStyleName("link");
 				if (elementData.getPaymentStatus() != null
-						&& elementData.getPaymentStatus().getId() == ItemConstants.ITEM_APPROVED
-						&& elementData.getPayRole().getId() == ItemConstants.ITEM_PAYMENT_ROLE_CREDIT) {
+						&& elementData.getPaymentStatus().getId() != ItemConstants.ITEM_PAYMENT_CANCEL
+						&& elementData.getPaymentStatus().getId() != ItemConstants.ITEM_PAYMENT_REQUEST) {
 					ConfirmButton cancelButton = new ConfirmButton(StringConstants.Cancel,
 							StringConstants.CONFIRM_CANCEL);
 					cancelButton.addClickListener(e -> {

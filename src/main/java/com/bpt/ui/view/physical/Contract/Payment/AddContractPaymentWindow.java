@@ -34,6 +34,7 @@ import com.bpt.entity.ContractInvoiceDetail;
 import com.bpt.entity.ContractPayment;
 import com.bpt.entity.ContractPaymentDetail;
 import com.bpt.entity.ContractShipmentEvent;
+import com.bpt.entity.Contractresource;
 import com.bpt.entity.Item;
 import com.bpt.entity.ItemGroup;
 import com.bpt.entity.Letterofcredit;
@@ -431,6 +432,7 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 		table.setColumnHeader("balAmount", StringConstants.Bal_Amount);
 		table.setColumnHeader("payAmount", StringConstants.Pay_Amount);
 		table.setColumnHeader("currency", StringConstants.Currency);
+		table.setColumnHeader("oblStatus", StringConstants.OBL_STATUS);
 		table.setColumnHeader("action", StringConstants.ACTION);
 
 		table.setPageLength(3);
@@ -445,10 +447,11 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 		table.addContainerProperty("payAmount", TextField.class, null);
 		table.addContainerProperty("currency", Label.class, null);
 		table.addContainerProperty("invoiceId", Label.class, null);
+		table.addContainerProperty("oblStatus", Label.class, null);
 		table.addContainerProperty("action", Button.class, null);
 		table.setWidth("90%");
 		table.setVisibleColumns("invoiceId", "invoiceRef", "invoiceType", "counterParty", "invoiceDetail", "amount",
-				"balAmount", "payAmount", "currency", "action");
+				"balAmount", "payAmount", "currency", "oblStatus", "action");
 		mainLayout.addComponent(table);
 		/**
 		 * zcx 新增Payment时的文件上传功能
@@ -678,6 +681,8 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 
 			contractPayment.setPaymentDueDate(estimatePaymentDateValue.getValue());
 
+			contractPayment.setDetail(detailValue.getValue());
+
 			if (payRoleBox.getValue() == null) {
 				NotificationUtil.error("Payment Role can not be null.");
 				return;
@@ -844,7 +849,7 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 				contractPayment.setPayRole(null);
 			else
 				contractPayment.setPayRole((Item) payRoleBox.getValue());
-			
+
 			contractPayment.setDetail(detailValue.getValue());
 
 			Item paymentStatus = new Item();
@@ -1040,6 +1045,8 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 				contractPayment.setPayRole(null);
 			else
 				contractPayment.setPayRole((Item) payRoleBox.getValue());
+
+			contractPayment.setDetail(detailValue.getValue());
 
 			Item paymentStatus = new Item();
 			paymentStatus.setId(ItemConstants.ITEM_PAYMENT_REQUEST);
@@ -1253,20 +1260,8 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 		int paymentId = contractPayment == null ? 0 : contractPayment.getId();
 		List<ContractCost> costList = contractCostService.findByPayment(paymentId);
 		if (!ObjectUtils.isEmpty(costList)) {
-			Set<Integer> typeSet = new HashSet<>();
-			typeSet.add(ItemEnum.getInstance().COST_TYPE_PROVISIONAL.getId());
-			typeSet.add(ItemEnum.getInstance().COST_TYPE_PRICE_ADJUSTMENT.getId());
-			typeSet.add(ItemEnum.getInstance().COST_TYPE_FINAL.getId());
-
-			Set<Integer> termSet = new HashSet<>();
-			termSet.add(ItemEnum.getInstance().CONTRACT_PAYMENT_TERM_LC.getId());
-			termSet.add(ItemEnum.getInstance().CONTRACT_PAYMENT_TERM_LC_TT.getId());
-
 			for (ContractCost cost : costList) {
-				if (cost.getCostType() != null && typeSet.contains(cost.getCostType().getId())
-						&& cost.getPaymentTerm() != null && termSet.contains(cost.getPaymentTerm().getId())) {
-					lcValueList.addAll(lcResourceService.findLCByResource(cost.getContractresource()));
-				}
+				lcValueList.addAll(lcResourceService.findLCByResource(cost.getContractresource()));
 			}
 		}
 
@@ -1303,6 +1298,16 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 			if (bal != null) {
 				balAmount.setValue(decimalFormat.format(bal));
 			}
+			
+			// 发票-费用-资源，是否有OBL Return事件
+			Label oblStatus = new Label(StringConstants.OBL_PENDING);
+			if (contractShipmentEventService.findByContractresourceAndEventId(
+					contractCostService.findByInvoice(contractInvoice).get(0).getContractresource(),
+					ItemEnum.getInstance().CONTRACT_EVENT_OBL_RETURN.getItem()).size() > 0) {
+				oblStatus.setValue(StringConstants.OBL_RETURNED);
+			}
+
+			//
 
 			Label currency = new Label();
 			if (contractInvoice.getCurrency() != null) {
@@ -1363,7 +1368,7 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 			ConfirmButton remove = new ConfirmButton(StringConstants.DELETE, StringConstants.CONFIRM_DELETE);
 			remove.addClickListener(new RowDeleteListener(new Integer(j)));
 
-			Object[] linesTypical = new Object[10];
+			Object[] linesTypical = new Object[11];
 			linesTypical[0] = invoiceId;
 			linesTypical[1] = invoiceRef;
 			linesTypical[2] = invoiceType;
@@ -1373,7 +1378,8 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 			linesTypical[6] = balAmount;
 			linesTypical[7] = payAmount;
 			linesTypical[8] = currency;
-			linesTypical[9] = remove;
+			linesTypical[9] = oblStatus;
+			linesTypical[10] = remove;
 			table.addItem(linesTypical, new Integer(j));
 			j++;
 		}
@@ -1428,15 +1434,6 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 			existSet.add(paymentOldDetail.getContractInvoice().getId());
 		}
 
-		Set<Integer> typeSet = new HashSet<>();
-		typeSet.add(ItemEnum.getInstance().COST_TYPE_PROVISIONAL.getId());
-		typeSet.add(ItemEnum.getInstance().COST_TYPE_PRICE_ADJUSTMENT.getId());
-		typeSet.add(ItemEnum.getInstance().COST_TYPE_FINAL.getId());
-
-		Set<Integer> termSet = new HashSet<>();
-		termSet.add(ItemEnum.getInstance().CONTRACT_PAYMENT_TERM_LC.getId());
-		termSet.add(ItemEnum.getInstance().CONTRACT_PAYMENT_TERM_LC_TT.getId());
-
 		DecimalFormat df = new DecimalFormat("########.###");
 
 		List<Letterofcredit> lcValueList = new ArrayList<>();
@@ -1450,10 +1447,7 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 
 			List<ContractCost> costList = contractCostService.findByInvoice(contractInvoice);
 			for (ContractCost cost : costList) {
-				if (cost.getCostType() != null && typeSet.contains(cost.getCostType().getId())
-						&& cost.getPaymentTerm() != null && termSet.contains(cost.getPaymentTerm().getId())) {
-					lcValueList.addAll(lcResourceService.findLCByResource(cost.getContractresource()));
-				}
+				lcValueList.addAll(lcResourceService.findLCByResource(cost.getContractresource()));
 			}
 
 			if (CurrencyValue.getValue() == null && paymentDetail.getCurrency() != null)
@@ -1484,7 +1478,16 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 				Label currency = new Label();
 				if (contractInvoice.getCurrency() != null)
 					currency.setValue(contractInvoice.getCurrency().getName());
+			
+				// 发票-费用-资源，是否有OBL Return事件
+				Label oblStatus = new Label(StringConstants.OBL_PENDING);
+				if (contractShipmentEventService.findByContractresourceAndEventId(
+						contractCostService.findByInvoice(contractInvoice).get(0).getContractresource(),
+						ItemEnum.getInstance().CONTRACT_EVENT_OBL_RETURN.getItem()).size() > 0) {
+					oblStatus.setValue(StringConstants.OBL_RETURNED);
+				}
 
+				//
 				TextField payAmount = new TextField();
 				payAmount.addValidator(new RegexpValidator("^\\d{1,10}(.\\d{0,3})?$",
 						"The Pay Amount Value is a BigDecimal and has 1-3 decimal places."));
@@ -1535,7 +1538,7 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 				ConfirmButton remove = new ConfirmButton(StringConstants.Remove, StringConstants.CONFIRM_DELETE);
 				remove.addClickListener(new RowDeleteListener(new Integer(j)));
 
-				Object[] linesTypical = new Object[10];
+				Object[] linesTypical = new Object[11];
 				linesTypical[0] = invoiceId;
 				linesTypical[1] = invoiceRef;
 				linesTypical[2] = invoiceType;
@@ -1545,7 +1548,8 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 				linesTypical[6] = balAmount;
 				linesTypical[7] = payAmount;
 				linesTypical[8] = currency;
-				linesTypical[9] = remove;
+				linesTypical[9] = oblStatus;
+				linesTypical[10] = remove;
 				table.addItem(linesTypical, new Integer(j));
 				j++;
 			}
@@ -1612,10 +1616,9 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 		contractInvoice.setUpdateTime(new Date());
 
 		if (PaymentDetail != null) {
-			contractInvoice.setAmount(contractInvoice.getAmount().subtract(PaymentDetail.getAmount()));
-			contractInvoiceService.save(contractInvoice);
 			contractPaymentDetailService.delete(PaymentDetail);
 		}
+		
 		table.removeItem(rowId);
 
 		for (ContractPaymentDetail PaymentDetailOld : PaymentDetailList) {

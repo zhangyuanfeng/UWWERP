@@ -18,8 +18,10 @@ import com.bpt.entity.ContractEventFile;
 import com.bpt.entity.ContractInvoice;
 import com.bpt.entity.ContractPayment;
 import com.bpt.entity.ContractPaymentDetail;
+import com.bpt.service.ContractCostService;
 import com.bpt.service.ContractEventFileService;
 import com.bpt.service.ContractPaymentDetailService;
+import com.bpt.service.ContractShipmentEventService;
 import com.bpt.service.FtpService;
 import com.bpt.ui.component.FilePreviewWindow;
 import com.bpt.ui.view.physical.Contract.Invoice.InvoiceRefresh;
@@ -29,6 +31,7 @@ import com.bpt.util.DownloaderUtil;
 import com.bpt.util.NotificationUtil;
 import com.bpt.util.NumberUtils;
 import com.bpt.util.downloader.StreamSourceAsWordTemplate;
+import com.constant.ItemEnum;
 import com.constant.StringConstants;
 import com.vaadin.v7.data.util.BeanItemContainer;
 import com.vaadin.server.FileDownloader;
@@ -60,6 +63,10 @@ public class BrowsePaymentWindow extends Window implements InvoiceRefresh {
 	private ApplicationContext context;
 	@Autowired
 	private FtpService ftpService;
+	@Autowired
+	private ContractShipmentEventService contractShipmentEventService;
+	@Autowired
+	private ContractCostService contractCostService;
 
 	private Label PaymentRefValue;
 	private Label CounterpartyValue;
@@ -237,6 +244,7 @@ public class BrowsePaymentWindow extends Window implements InvoiceRefresh {
 		table.setColumnHeader("balAmount", StringConstants.Bal_Amount);
 		table.setColumnHeader("payAmount", StringConstants.Pay_Amount);
 		table.setColumnHeader("currency", StringConstants.Currency);
+		table.setColumnHeader("oblStatus", StringConstants.OBL_STATUS);
 
 		table.setPageLength(3);
 
@@ -249,10 +257,11 @@ public class BrowsePaymentWindow extends Window implements InvoiceRefresh {
 		table.addContainerProperty("payAmount", Label.class, null);
 		table.addContainerProperty("currency", Label.class, null);
 		table.addContainerProperty("invoiceId", Label.class, null);
+		table.addContainerProperty("oblStatus", Label.class, null);
 		table.setWidth("100%");
 
 		table.setVisibleColumns("invoiceId", "invoiceRef", "invoiceType", "counterParty", "invoiceDetail", "amount",
-				"payAmount", "currency");
+				"payAmount", "currency", "oblStatus");
 		mainLayout.addComponent(table);
 
 		// 下载按钮
@@ -456,7 +465,15 @@ public class BrowsePaymentWindow extends Window implements InvoiceRefresh {
 			Label payAmount = new Label(decimalFormat.format(paymentDetail.getAmount()));
 			Label invoiceId = new Label(paymentDetail.getContractInvoice().getId().toString());
 
-			Object[] linesTypical = new Object[8];
+			// 发票-费用-资源，是否有OBL Return事件
+			Label oblStatus = new Label(StringConstants.OBL_PENDING);
+			if (contractShipmentEventService.findByContractresourceAndEventId(
+					contractCostService.findByInvoice(contractInvoice).get(0).getContractresource(),
+					ItemEnum.getInstance().CONTRACT_EVENT_OBL_RETURN.getItem()).size() > 0) {
+				oblStatus.setValue(StringConstants.OBL_RETURNED);
+			}
+
+			Object[] linesTypical = new Object[9];
 			linesTypical[0] = invoiceId;
 			linesTypical[1] = invoiceRef;
 			linesTypical[2] = invoiceType;
@@ -465,10 +482,12 @@ public class BrowsePaymentWindow extends Window implements InvoiceRefresh {
 			linesTypical[5] = amount;
 			linesTypical[6] = payAmount;
 			linesTypical[7] = currency;
+			linesTypical[8] = oblStatus;
 			table.addItem(linesTypical, new Integer(j));
 			j++;
 		}
 		table.setPageLength(table.getItemIds().size());
 
 	}
+
 }

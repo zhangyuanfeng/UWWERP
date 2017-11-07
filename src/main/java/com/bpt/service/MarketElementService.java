@@ -83,6 +83,20 @@ public class MarketElementService {
 			return sum.divide(new BigDecimal(ret.size()),SysConst.DEFAULT_SCALE,RoundingMode.HALF_EVEN);
 		}
 	}
+	
+	public BigDecimal findValueByElementAndUnContinuePeriod(PriceIndex element,Date Start1, Date End1,Date eventDay,Date eventNextDay){
+		List<BigDecimal> ret = marketElementRepository.findValueByElementAndUnContinuePeriod(element, Start1, End1, eventDay, eventNextDay);
+		BigDecimal sum = new BigDecimal("0");
+		for(BigDecimal b:ret){
+			sum = sum.add(b);
+		}
+
+		if(ret.size()==0){
+			return new BigDecimal("0");
+		}else{
+			return sum.divide(new BigDecimal(ret.size()),SysConst.DEFAULT_SCALE,RoundingMode.HALF_EVEN);
+		}
+	}
 
 	public List<MarketElement> findListByElementAndPeriod(PriceIndex element, Date Start, Date End) {
 		return marketElementRepository.findListByElementAndPeriodOrderByDate(element, Start, End);

@@ -26,7 +26,7 @@ import com.bpt.listener.ContractresourceListener;
  *
  */
 @Entity
-@EntityListeners({ContractresourceListener.class})
+@EntityListeners({ ContractresourceListener.class })
 @NamedQuery(name = "Contractresource.findAll", query = "SELECT c FROM Contractresource c")
 public class Contractresource implements Serializable, BaseEntity {
 	private static final long serialVersionUID = 1L;
@@ -165,6 +165,12 @@ public class Contractresource implements Serializable, BaseEntity {
 	@Column(name = "pre_insurance")
 	private String preInsurance;
 
+	@Column(name = "is_request_lc")
+	private Boolean isRequestLc;
+	
+	@Column(name = "request_lc_issue_date")
+	private Date requestLCIssueDate;
+
 	// 用于增加资源单 设置价格信息时 临时存储价格信息
 	@Transient
 	private List<ContractResourcePrice> contractResourcePrices = new ArrayList<ContractResourcePrice>();
@@ -257,10 +263,10 @@ public class Contractresource implements Serializable, BaseEntity {
 	}
 
 	public void setCounterpartyResource(Contractresource counterpartyResource) {
-		if(counterpartyResource!=null){
+		if (counterpartyResource != null) {
 			this.counterpartyResourceId = counterpartyResource.getId();
 			this.counterpartyResource = counterpartyResource;
-		}else{
+		} else {
 			this.counterpartyResourceId = null;
 			this.counterpartyResource = null;
 		}
@@ -442,7 +448,6 @@ public class Contractresource implements Serializable, BaseEntity {
 		this.demurrageRate = demurrageRate;
 	}
 
-
 	public Integer getCounterpartyResourceId() {
 		return counterpartyResourceId;
 	}
@@ -542,6 +547,23 @@ public class Contractresource implements Serializable, BaseEntity {
 
 	public void setBasisPort(Port basisPort) {
 		this.basisPort = basisPort;
+	}
+
+	public Boolean getIsRequestLc() {
+		return isRequestLc;
+	}
+
+	public void setIsRequestLc(Boolean isRequestLc) {
+		this.isRequestLc = isRequestLc;
+	}
+
+	
+	public Date getRequestLCIssueDate() {
+		return requestLCIssueDate;
+	}
+
+	public void setRequestLCIssueDate(Date requestLCIssueDate) {
+		this.requestLCIssueDate = requestLCIssueDate;
 	}
 
 	@Override
@@ -758,6 +780,11 @@ public class Contractresource implements Serializable, BaseEntity {
 			if (other.unloadDateEnd != null)
 				return false;
 		} else if (!unloadDateEnd.equals(other.unloadDateEnd))
+			return false;
+		if (isRequestLc == null) {
+			if (other.isRequestLc != null)
+				return false;
+		} else if (!isRequestLc.equals(other.isRequestLc))
 			return false;
 		return true;
 	}

@@ -173,7 +173,7 @@ public class BrowContractDetailWindow extends Window {
 		contractPriceCenterView = context.getBean(ContractPriceCenterView.class);
 		tabSheet.addTab(contractPriceCenterView, "Price Center");
 		contractCostView = context.getBean(ContractDetailCostView.class);
-		tabSheet.addTab(contractCostView, "Price Center");
+		tabSheet.addTab(contractCostView, "Contract Cost");
 		browseCenterView = context.getBean(BrowseCenterView.class);
 		tabSheet.addTab(browseCenterView, "Contract File Center");
 

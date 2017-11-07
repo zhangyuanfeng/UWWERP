@@ -94,6 +94,8 @@ public class MarketValueListinerInterface{
     	mb62Element.setId(ItemConstants.MB_62);
     	PriceIndex mb65Element = new PriceIndex();
     	mb65Element.setId(ItemConstants.MB_65);
+    	PriceIndex FOB_NB_DMTUElement = new PriceIndex();
+    	FOB_NB_DMTUElement.setId(ItemConstants.FOB_NB_DMTU);
     	List<MarketElement> curElementList = marketElementService.findCurrnetMonthDataByElement(ItemConstants.TSI_62, month);
     	List<MarketCalendar> curCalendarList = marketCalendarService.findByMonth(month);
     	MarketElement lastMarketElement = marketElementService.findByElementAndBeforeIndex(ItemConstants.TSI_62, day, 1).get(0);
@@ -114,6 +116,8 @@ public class MarketValueListinerInterface{
 		BigDecimal MB62ValueDif = marketElementService.findByElementAndPeriod(mb62Element, startDay, new Date()).subtract(TSI62Value).setScale(4, BigDecimal.ROUND_HALF_UP);
 		BigDecimal MB65ValueDif = marketElementService.findByElementAndPeriod(mb65Element, startDay, new Date()).subtract(TSI62Value).setScale(4, BigDecimal.ROUND_HALF_UP);
 		BigDecimal MB58ValueDif = marketElementService.findByElementAndPeriod(mb58Element, startDay, new Date()).subtract(TSI62Value).setScale(4, BigDecimal.ROUND_HALF_UP);
+		
+		BigDecimal value = marketElementService.findByElementAndBeforeIndex(ItemConstants.NB_AU, sdf.format(new Date()),1).get(0).getValue();
 		
     	marketFutureElementService.deleteAll();
     	
@@ -136,6 +140,7 @@ public class MarketValueListinerInterface{
 		lastMonthElementList.addAll(marketElementService.findListByElementAndPeriod(mb62Element, lastMonthStartDay, lastMonthEndDay));
 		lastMonthElementList.addAll(marketElementService.findListByElementAndPeriod(mb65Element, lastMonthStartDay, lastMonthEndDay));
 		lastMonthElementList.addAll(marketElementService.findListByElementAndPeriod(mb58Element, lastMonthStartDay, lastMonthEndDay));
+		lastMonthElementList.addAll(marketElementService.findListByElementAndPeriod(FOB_NB_DMTUElement, lastMonthStartDay, lastMonthEndDay));
 		
 		for(MarketElement mktElement:lastMonthElementList){
 			MarketFutureElement element = new  MarketFutureElement();
@@ -238,6 +243,13 @@ public class MarketValueListinerInterface{
     			elementM58.setElement(mb58Element);
     			elementM58.setValue(element.getValue().add(MB58ValueDif));
     			futureElementList.add(elementM58);
+    			
+    			BigDecimal FOB_NB_DMTU = element.getValue().subtract(value.divide(new BigDecimal(0.9197),4)).divide(new BigDecimal(62),4);
+    			MarketFutureElement elementFOB_NB_DMTU = new  MarketFutureElement();
+    			elementFOB_NB_DMTU.setDate(curCalendar.getDate());
+    			elementFOB_NB_DMTU.setElement(FOB_NB_DMTUElement);
+    			elementFOB_NB_DMTU.setValue(FOB_NB_DMTU);
+    			futureElementList.add(elementFOB_NB_DMTU);
     		}
     	}
     	
@@ -317,6 +329,13 @@ public class MarketValueListinerInterface{
 	    			elementM58.setElement(mb58Element);
 	    			elementM58.setValue(element.getValue().add(MB58ValueDif));
 	    			futureElementList.add(elementM58);
+	    			
+	    			BigDecimal FOB_NB_DMTU = element.getValue().subtract(value.divide(new BigDecimal(0.9197),4)).divide(new BigDecimal(62),4);
+	    			MarketFutureElement elementFOB_NB_DMTU = new  MarketFutureElement();
+	    			elementFOB_NB_DMTU.setDate(futureCalendar.getDate());
+	    			elementFOB_NB_DMTU.setElement(FOB_NB_DMTUElement);
+	    			elementFOB_NB_DMTU.setValue(FOB_NB_DMTU);
+	    			futureElementList.add(elementFOB_NB_DMTU);
 	    		}
 	    	}
     	}
