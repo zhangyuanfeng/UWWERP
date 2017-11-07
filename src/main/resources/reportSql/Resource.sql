@@ -67,7 +67,7 @@ SELECT DISTINCT
 		)
 	END AS 'SELL_Laycan_Date',
 contractall.ImpCrt_Status,
-cpidTocsid.ExpCrt_Status
+cpidTocsid.ExpCrt_Status,ciq.ciq_fe,ciq.ciq_s,ciq.ciq_h2o,ciq.ciq_p,ciq.ciq_al,ciq.ciq_si
 FROM
     contractresource
 INNER JOIN (
@@ -221,3 +221,68 @@ and ccd.cost_type = 29 )) as export_pay on export_pay.id = cpidTocsid.ci
 LEFT JOIN (select brm.resource_id,'Decleared' info from bl_disport_mapping bdm
 LEFT JOIN bl_resource_mapping brm on bdm.bl_id = brm.bl_id
 GROUP BY  brm.resource_id ) ddinfo ON ddinfo.resource_id = cpidTocsid.ci
+LEFT JOIN (
+SELECT
+	rc.contractresource_id,
+	round(
+		AVG(
+			CASE
+			WHEN rc.component_id = 2 THEN
+				rc.`value`
+			END
+		),
+		2
+	) AS 'ciq_fe',
+	round(
+		AVG(
+			CASE
+			WHEN rc.component_id = 3 THEN
+				rc.`value`
+			END
+		),
+		2
+	) AS 'ciq_s',
+	round(
+		AVG(
+			CASE
+			WHEN rc.component_id = 9 THEN
+				rc.`value`
+			END
+		),
+		2
+	) AS 'ciq_h2o',
+	round(
+		AVG(
+			CASE
+			WHEN rc.component_id = 10 THEN
+				rc.`value`
+			END
+		),
+		2
+	) AS 'ciq_p',
+	round(
+		AVG(
+			CASE
+			WHEN rc.component_id = 11 THEN
+				rc.`value`
+			END
+		),
+		2
+	) AS 'ciq_al',
+	round(
+		AVG(
+			CASE
+			WHEN rc.component_id = 12 THEN
+				rc.`value`
+			END
+		),
+		2
+	) AS 'ciq_si'
+FROM
+	resource_component rc
+WHERE
+	rc.component_value_stage LIKE '%|DISPORT|%'
+AND rc.component_id IN (2, 3, 9, 10, 11, 12)
+GROUP BY
+	rc.contractresource_id
+) ciq ON ciq.contractresource_id=contractresource.id
