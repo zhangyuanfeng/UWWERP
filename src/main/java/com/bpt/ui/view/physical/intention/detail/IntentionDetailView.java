@@ -41,6 +41,7 @@ import com.bpt.entity.ItemGroup;
 import com.bpt.entity.PriceIndex;
 import com.bpt.entity.ResourceComponent;
 import com.bpt.entity.User;
+import com.bpt.service.ActivityControlService;
 import com.bpt.service.CommodityTypicalValueService;
 import com.bpt.service.CompanyService;
 import com.bpt.service.CompanyTeamService;
@@ -123,6 +124,8 @@ public class IntentionDetailView extends CustomComponent {
 	private CompanyTeamService companyTeamService;
 	@Autowired
 	private FtpService ftpService;
+	@Autowired
+	private ActivityControlService activityControlService;
 	private EmailDataSourceHelper emailDataSourceHelper;
 
 	private Contract contract;
@@ -198,7 +201,7 @@ public class IntentionDetailView extends CustomComponent {
 		itemService = context.getBean(ItemService.class);
 		ftpService = context.getBean(FtpService.class);
 		companyService = context.getBean(CompanyService.class);
-
+		activityControlService= context.getBean(ActivityControlService.class);
 		userService = context.getBean(UserService.class);
 
 		contractStatusService = context.getBean(ContractStatusService.class);
@@ -296,6 +299,7 @@ public class IntentionDetailView extends CustomComponent {
 			}
 		});
 
+		
 		// 审批
 		postBtn.addClickListener(e -> {
 			// 先判断是否有资源
@@ -312,9 +316,11 @@ public class IntentionDetailView extends CustomComponent {
 			contract.setCreateTime(new Date());
 
 			contractService.save(contract);
+			
+			String flowName = activityControlService.findByTeamIdAndProcessName(contract.getProfitCenter(), "OfferConfirm");
 
 			List<Task> taskList = taskService.createTaskQuery().processVariableValueEquals("eventType", "Contract")
-					.processDefinitionKey("IntentionConfirm")
+					.processDefinitionKey(flowName)
 					.processVariableValueEquals("eventId", new Integer(contract.getId()).toString()).list();
 			for (Task task : taskList) {
 				Map<String, String> processInsteanceVariables = new HashMap<>();
@@ -326,7 +332,7 @@ public class IntentionDetailView extends CustomComponent {
 
 			if (taskList.size() == 0) {
 				ProcessDefinition processDefintition = repositoryService.createProcessDefinitionQuery()
-						.processDefinitionKey("IntentionConfirm").latestVersion().singleResult();
+						.processDefinitionKey(flowName).latestVersion().singleResult();
 
 				Map<String, String> variables = new HashMap<String, String>();
 				variables.put("costCenter", contract.getCostCenter().getCostCenterCode());
@@ -343,9 +349,11 @@ public class IntentionDetailView extends CustomComponent {
 		});
 
 		deleteBtn.addClickListener(e -> {
-
+			
+			String flowName = activityControlService.findByTeamIdAndProcessName(contract.getProfitCenter(), "OfferConfirm");
+			
 			List<Task> taskList = taskService.createTaskQuery().processVariableValueEquals("eventType", "Contract")
-					.processDefinitionKey("IntentionConfirm")
+					.processDefinitionKey(flowName)
 					.processVariableValueEquals("eventId", new Integer(contract.getId()).toString()).list();
 			for (Task task : taskList) {
 				Map<String, String> processInsteanceVariables = new HashMap<>();
@@ -357,7 +365,7 @@ public class IntentionDetailView extends CustomComponent {
 
 			if (taskList.size() == 0) {
 				ProcessDefinition processDefintition = repositoryService.createProcessDefinitionQuery()
-						.processDefinitionKey("IntentionConfirm").latestVersion().singleResult();
+						.processDefinitionKey(flowName).latestVersion().singleResult();
 
 				Map<String, String> variables = new HashMap<String, String>();
 				variables.put("costCenter", "R");

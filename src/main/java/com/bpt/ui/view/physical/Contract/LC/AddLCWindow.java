@@ -37,6 +37,7 @@ import com.bpt.entity.LcResourceMapping;
 import com.bpt.entity.Letterofcredit;
 import com.bpt.entity.Place;
 import com.bpt.entity.User;
+import com.bpt.service.ActivityControlService;
 import com.bpt.service.CompanyService;
 import com.bpt.service.ContractEventFileService;
 import com.bpt.service.ContractShipmentEventService;
@@ -186,6 +187,8 @@ public class AddLCWindow extends Window implements AddLC {
 
 	@Autowired
 	private ApplicationConfiguration appConfig;
+	@Autowired
+	private ActivityControlService activityControlService;
 	
 	public AddLCWindow(@Autowired ApplicationContext context, LCRefresh lcRefresh) {
 		super(); // Set window caption
@@ -193,7 +196,7 @@ public class AddLCWindow extends Window implements AddLC {
 
 		this.context = context;
 		this.lcRefresh = lcRefresh;
-
+		activityControlService = context.getBean(ActivityControlService.class);
 		itemService = context.getBean(ItemService.class);
 
 		companyService = context.getBean(CompanyService.class);
@@ -1150,8 +1153,9 @@ public class AddLCWindow extends Window implements AddLC {
 			saveData();
 
 			if (lc.getImported().equals("Import")) {
+				String flowName = activityControlService.findByTeamIdAndProcessName(contract.getProfitCenter(), "LCConfirm");
 				ProcessDefinition processDefintition = repositoryService.createProcessDefinitionQuery()
-						.processDefinitionKey("LCConfirm").latestVersion().singleResult();
+						.processDefinitionKey(flowName).latestVersion().singleResult();
 
 				Map<String, String> variables = new HashMap<String, String>();
 				variables.put("costCenter", contract.getCostCenter().getCostCenterCode());
@@ -1207,8 +1211,9 @@ public class AddLCWindow extends Window implements AddLC {
 				taskService.complete(task.getId());
 			}
 
+			String flowName = activityControlService.findByTeamIdAndProcessName(contract.getProfitCenter(), "LCConfirm");
 			ProcessDefinition processDefintition = repositoryService.createProcessDefinitionQuery()
-					.processDefinitionKey("LCConfirm").latestVersion().singleResult();
+					.processDefinitionKey(flowName).latestVersion().singleResult();
 			if (taskList.size() == 0) {
 				Map<String, String> variables = new HashMap<String, String>();
 				variables.put("costCenter", contract.getCostCenter().getCostCenterCode());
