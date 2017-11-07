@@ -125,20 +125,24 @@ public class SendEmailWindow extends Window {
 		for (String line : content) {
 			contentBuffer.append(line);
 			contentBuffer.append("<br>");
-		}
+		}			
 		
 		contentBuffer.append("<br>").append("------------------").append("<br>");
 		contentBuffer.append("顺祝商祺！").append("<br>");
 		contentBuffer.append(getCurrentUser().getUserid());
-		container.addAll(emailDataSource.getAttachments());
 		
 		if(emailDataSource.getLinkId()!=null){
 			List<EmailLog> emailLogs = emailLogService.findByLinkId(emailDataSource.getLinkId());
 			for (EmailLog emailLog : emailLogs) {
 				contentBuffer.append(emailLog.getContent());
 			}
-		}
+		}	
+		
 		emailContent.setValue(contentBuffer.toString());
+	
+		
+		//附件
+		container.addAll(emailDataSource.getAttachments());
 	}
 
 	private HorizontalLayout buildBtn() {
