@@ -273,13 +273,13 @@ public class ResourceView extends CustomComponent implements BaseView {
 		headerEndatas.put("P", "P");
 		headerEndatas.put("S", "S");
 		headerEndatas.put("Moisture", "H2O");
+		headerEndatas.put("ELEMENT_STAGE", "Element Stage");
 		headerEndatas.put("ciq_fe", "CIQ FE");
 		headerEndatas.put("ciq_si", "CIQ SI");
 		headerEndatas.put("ciq_al", "CIQ AL");
 		headerEndatas.put("ciq_p", "CIQ P");
 		headerEndatas.put("ciq_s", "CIQ S");
 		headerEndatas.put("ciq_h2o", "CIQ H2O");
-		headerEndatas.put("ELEMENT_STAGE", "Element Stage");
 	}
 
 	/**
