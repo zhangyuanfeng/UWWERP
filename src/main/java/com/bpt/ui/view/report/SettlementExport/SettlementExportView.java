@@ -23,6 +23,7 @@ import com.bpt.ui.view.BaseView;
 import com.bpt.ui.view.physical.Contract.ContractDetail;
 import com.bpt.ui.view.physical.intention.IntentionDetail;
 import com.bpt.ui.view.report.ReportView;
+import com.bpt.ui.view.report.elementvalue.ElementValueWindow;
 import com.bpt.ui.view.report.export.TableExport;
 import com.constant.StringConstants;
 import com.vaadin.v7.data.util.IndexedContainer;
@@ -41,6 +42,7 @@ import com.vaadin.ui.CustomComponent;
 import com.vaadin.v7.ui.Table;
 import com.vaadin.v7.ui.HorizontalLayout;
 import com.vaadin.ui.UI;
+import com.vaadin.ui.Window;
 import com.vaadin.v7.ui.VerticalLayout;
 import com.vaadin.v7.ui.Table.ColumnGenerator;
 
@@ -91,7 +93,21 @@ public class SettlementExportView extends CustomComponent implements BaseView {
 		mainLayout.setMargin(new MarginInfo(true, false, false, false));
 		mainLayout.setSizeFull();
 		
+		HorizontalLayout actionLayout = new HorizontalLayout();
+		actionLayout.setSpacing(true);
+		actionLayout.addStyleName("erp-pull-right");
+		mainLayout.addComponent(actionLayout);
+		
+		Button elementValueBtn = new Button(StringConstants.ELEMENT_VALUE);
+		actionLayout.addComponent(elementValueBtn);
+		elementValueBtn.addStyleName("erp-btn erp-primary");
+		elementValueBtn.addClickListener((e) -> {
+			Window window = context.getBean(ElementValueWindow.class);
+			UI.getCurrent().addWindow(window);
+		});
+		
 		Button refreshBtn = new Button(StringConstants.Refresh);
+		actionLayout.addComponent(refreshBtn);
 		refreshBtn.setIcon(FontAwesome.REFRESH);
 		refreshBtn.addStyleName("erp-btn erp-primary erp-pull-right");
 		refreshBtn.addClickListener(e->{
@@ -99,7 +115,6 @@ public class SettlementExportView extends CustomComponent implements BaseView {
 			datas = reportService.findMapObj(StringConstants.Settlement_IMPORT);
 			container.addAll(datas);
 		});
-		mainLayout.addComponent(refreshBtn);
 
 		pagedFilterTable = buildPagedFilterTable();
 		mainLayout.setSpacing(true);
