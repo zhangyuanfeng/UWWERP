@@ -6,6 +6,7 @@ import java.util.List;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.CrudRepository;
 import org.springframework.stereotype.Repository;
+import org.springframework.transaction.annotation.Transactional;
 
 import com.bpt.entity.BLResourceMapping;
 import com.bpt.entity.Contract;
@@ -45,4 +46,7 @@ public interface BLResourceMappingRepository extends CrudRepository<BLResourceMa
 
 	@Query("select i.bl from BLResourceMapping i where i.contractResource = ?1 and lower(i.bl.blRef) = lower(?2)")
 	public List<Ladingbill> findBLByContractResourceAndBLRef(Contractresource contractresource, String BLRef);
+	
+	@Transactional
+	public void deleteByContractResource(Contractresource contractresource);
 }
