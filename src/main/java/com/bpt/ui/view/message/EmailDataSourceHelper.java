@@ -20,6 +20,7 @@ import com.bpt.entity.Item;
 import com.bpt.entity.Port;
 import com.bpt.entity.ResourceComponent;
 import com.bpt.service.CommodityTypicalValueService;
+import com.bpt.service.CompanyService;
 import com.bpt.service.ContractEventFileService;
 import com.bpt.service.ContractShipmentEventService;
 import com.bpt.service.DisportDeclarationService;
@@ -49,6 +50,8 @@ public class EmailDataSourceHelper {
 	private FtpService ftpService;
 	@Autowired
 	private ApplicationConfiguration applicationConfiguration;
+	@Autowired
+	private CompanyService companyService;
 
 	private SimpleDateFormat dateFormat = new SimpleDateFormat("yyyy-MM-dd");
 
@@ -302,7 +305,9 @@ public class EmailDataSourceHelper {
 				// 结算
 				String settlement = resource.getSettlement() == null ? "" : resource.getSettlement().getName();
 				content.add("12.结算方式：" + settlement);
-
+				// 是否Oldendorff船
+				String isOldendorff = event.getVessel().getOwnerId().equals(companyService.findByCode("OLDENDORFF").getId())? "是":"否";
+				content.add("13.是否Oldendorff船：" + isOldendorff);
 				return content;
 			}
 

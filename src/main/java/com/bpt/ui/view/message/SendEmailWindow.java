@@ -98,7 +98,7 @@ public class SendEmailWindow extends Window {
 		setContent(mainLayout);
 
 		Panel panel = new Panel();
-		panel.setHeight("600px");
+		panel.setHeight("580px");
 		panel.addStyleName("erp-p-0 erp-nobackground erp-noshadow erp-noborder");
 		mainLayout.addComponent(panel);
 		mainLayout.setExpandRatio(panel, 1.0f);
@@ -125,17 +125,23 @@ public class SendEmailWindow extends Window {
 		for (String line : content) {
 			contentBuffer.append(line);
 			contentBuffer.append("<br>");
-		}
-		container.addAll(emailDataSource.getAttachments());
-
+		}			
+		
+		contentBuffer.append("<br>").append("------------------").append("<br>");
+		contentBuffer.append(getCurrentUser().getUserid());
 		
 		if(emailDataSource.getLinkId()!=null){
 			List<EmailLog> emailLogs = emailLogService.findByLinkId(emailDataSource.getLinkId());
 			for (EmailLog emailLog : emailLogs) {
 				contentBuffer.append(emailLog.getContent());
 			}
-		}
+		}	
+		
 		emailContent.setValue(contentBuffer.toString());
+	
+		
+		//附件
+		container.addAll(emailDataSource.getAttachments());
 	}
 
 	private HorizontalLayout buildBtn() {
@@ -188,7 +194,7 @@ public class SendEmailWindow extends Window {
 		// 邮件内容
 		emailContent = new RichTextArea(StringConstants.CONTENT);
 		emailContent.setWidth("100%");
-		emailContent.setHeight("350px");
+		emailContent.setHeight("450px");
 		mainLayout.addComponent(emailContent);
 
 		upload = buildUpload();
